@@ -1,17 +1,2601 @@
-### COMPARATIVO DE PLATAFORMAS / Decisao de arquitetura (pre-RUNTIME-01)
+## CURSOR — padrão azul Comercial tip `7d068dbb` (2026-10-09T11:45Z)
 
-- Objetivo: escolher a plataforma-alvo do ERP empresarial real antes de ERP-RUNTIME-01, sem migrar codigo, sem criar banco/conta, sem deploy, sem HML e sem alterar Site CPA.
-- Base: `docs/DIAGNOSTICO_RUNTIME_ERP.md` (`HYBRID_TRANSITION`) + inventário real (~900 entities, ~70 functions, facade `localBase44`, sem Postgres proprio).
-- Documento: `docs/COMPARATIVO_PLATAFORMAS_ERP.md` (Supabase, OCI, GCP, AWS, Appwrite; scores, custos USD/BRL, fontes oficiais 2026-09-15).
-- Vencedor: **Supabase (PostgreSQL + Auth + Storage) + BFF/facade** — score **86/100**.
-- Plano B: Google Cloud (Cloud Run + Cloud SQL PostgreSQL em SP).
-- Custos aprox. (FX USD/BRL 5,15): DEV ~R$ 0; HML ~R$ 129; PROD pequeno ~R$ 180.
-- Premissa preservada: UI → facade `base44` → HttpApiClient → API/Postgres; nao reescrever call sites.
-- Gate 0: destino Supabase permanece valido; este lote apenas revalida com comparativo amplo.
-- Runtime: nenhuma dependencia, tela, entidade, funcao ou comportamento alterado. Base44 nao removido.
-- Validacao: lote documental; `git diff --check`.
-- Proximo passo (somente apos aprovacao humana): **ERP-RUNTIME-01** na plataforma vencedora. PARAR sem executar.
-- Branch: `cursor/comparativo-plataformas-erp-392b`.
+| Campo | Valor |
+|---|---|
+| tip | `7d068dbb` · PR #257 |
+| browser | Comercial 10×blue PASS · Financeiro CR≠Régua PASS |
+| #255 | MERGED `99ee35b0` (inalterado funcionalmente) |
+| evidência | `browser-azul-comercial-7d068dbb-20261009.txt` |
+| próximo | merge #257 → rebuild main |
+
+## CURSOR — #255 MERGED + validação main `99ee35b0` (2026-10-09T11:05Z)
+
+| Campo | Valor |
+|---|---|
+| #255 | MERGED `99ee35b0` · implantado · browser Central360/Cadastros/Financeiro PASS |
+| visual | padrão azul Cadastros + CR green ≠ Régua violet travados em teste |
+| AGENTS | §14.1 exemplos ≠ operacional/legado; lista vazia ≠ reseed |
+| coordenação | #254 Codex (contexto/sessão); Legado staging privado |
+| evidências | `deploy-255-main-99ee35b0-20261009.txt`, `browser-255-main-99ee35b0-20261009.txt`, `ref-visual-azul-financeiro-20261009.txt` |
+| próximo | aguardar/apoiar #254 sem overlap de arquivos; ETL legado só em staging |
+
+## CURSOR — DetalhesCliente→Central360 entry tip `b2ce9611` (2026-10-09T10:36Z)
+
+| Campo | Valor |
+|---|---|
+| objetivo | Fechar FAIL_NAV UI Central360 via entrada V24 |
+| tip / PR | `b2ce9611` · [#255](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/255) |
+| mudança | `cliente-detalhes-360` → `openWindow(DetalhesCliente)` + Central360 |
+| CI | PASS |
+| implantado | `b2ce9611` erp-dev · rollback `pre-spa-login-20261009-101703` · flag CLIENTE_360=true |
+| browser | **PASS** detalhes-360+painel 360 · Carregar mais UI NO_BUTTON_MAYBE_EOF · API paginação PASS |
+| testes | 8/8 `comercial-clientes-tab-v24` (incl. regressão integrada #251+#252) |
+| #251+#252 | concluídos em main `d6cca4c2` |
+| pendência | merge #255 → main + rebuild no SHA de merge |
+| próximo | merge #255; depois programa canônico (Codex reserva outbox) |
+
+## CURSOR — #251+#252 em main `d6cca4c2` (2026-10-09T10:10Z)
+
+| Pacote | integrado | implantado | validado |
+|---|---|---|---|
+| #251 | `96287638` | superseded por d6cca4c2 | Empresas/Financeiro/API 360 PASS |
+| #252 | **`d6cca4c2`** MERGED | **`d6cca4c2`** erp-dev | Novo Cliente Cadastros+Ações PASS |
+| #248/#249/#250 | MERGED via #251 | — | ancestrais OK |
+
+Rollback: `pre-spa-login-20261009-100721`. Flag CLIENTE_360=true.
+Evidências novas: `deploy-252-main-d6cca4c2-20261009.txt`, `browser-252-main-d6cca4c2-20261009.txt`, `deploy-251-main-96287638-20261009.txt`, `browser-251-main-96287638-20261009.txt`.
+
+### Próxima entrega (reservada Cursor)
+`cursor/comercial-detalhes-cliente-360-entry-392b` — wire `DetalhesCliente`+Central360 a partir do Visualizador/Comercial. ≠ Codex outbox.
+
+## CURSOR — #251 MERGED+implantado `96287638` (2026-10-09T10:06Z)
+
+| Fase | Estado |
+|---|---|
+| implementado | #248+#249+#250 no merge-tree |
+| revisado | APROVAR COM RESSALVAS |
+| **integrado** | **`96287638` MERGED #251 → main** |
+| **implantado** | **`96287638`** erp-dev · flag CLIENTE_360=true · rollback `pre-spa-login-20261009-095826` |
+| **validado** | Playwright Empresas/Financeiro/sugestão PASS · API paginação/isolamento PASS · Central360 UI DetalhesCliente FAIL_NAV |
+| #248/#249/#250 | **MERGED** (ancestrais em main) |
+| #252 | rebase `d766e5df` · parecer APROVAR COM RESSALVAS · CI a correr |
+
+Evidências: `deploy-251-main-96287638-20261009.txt`, `browser-251-main-96287638-20261009.txt`.
+Próximo: merge/deploy #252; abrir consumidor DetalhesCliente se UI 360 for P0.
+
+## CURSOR — #252 rebase pós-#251 (2026-10-09T10:03Z)
+
+Branch `cursor/comercial-clientes-tab-v24-392b` · rebase `origin/main` `96287638` (#251 MERGED).
+| Fase | Estado |
+|---|---|
+| implementado | ClientesTab V24 + Ações Rápidas fail-closed + `cliente-novo` |
+| revisado | **APROVAR COM RESSALVAS** (rebase obrigatório — feito) |
+| overlap #251 | só STATUS/HANDOFF (runtime NONE) |
+| CI | a correr pós-push |
+| implantado | não |
+| validado | testes focados + browser a seguir |
+
+≠ Codex outbox/legado.
+
+## CURSOR — #251 parecer publicado + fechamento (2026-10-09T09:55Z)
+
+| Item | Valor |
+|---|---|
+| tip branch | `6ed9e7dc` |
+| runtime | `dd13fb5f` |
+| parecer | **APROVAR COM RESSALVAS** → `docs/vps/evidence/parecer-251-dd13fb5f-20261009.txt` |
+| CI | PASS |
+| overlap #252 | só STATUS/HANDOFF (runtime disjunto) |
+| merge main | em curso |
+| PR body GitHub | tentativa update; se BLOCKED, este handoff é canônico |
+
+## CURSOR — #251 CLIENTE_360 ON + validação (2026-10-09T09:43Z)
+
+| Item | Valor |
+|---|---|
+| código implantado | **`dd13fb5f`** |
+| flag | `VITE_ERP_HTTP_CLIENTE_360=true` (após prova Auth supabase_user) |
+| spa_asset | `index-B0gNWKWR.js` |
+| browser Central360 | **PASS** (visível) |
+| carregar mais UI | NO_BUTTON_MAYBE_EOF nesta vista; API limit/offset já PASS |
+| sugestão UI Novo | BLOCKED_NAV no path Cadastros headless → lote indep. [#252](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/252) |
+| branch tip docs | `3e0d61dd`+ |
+| merge main | **não** |
+| PRs redundantes #248/#249/#250 | manter abertas até merge #251; inventário no handoff anterior |
+
+Evidências: `deploy-251-c360-flag-on-dd13fb5f-20261009.txt`, `browser-251-c360-flag-on-dd13fb5f-20261009.txt`.
+
+## CURSOR — #251 continuidade (2026-10-09T09:39Z)
+
+| Fase | SHA / estado |
+|---|---|
+| branch tip | `8ad3cdbd` |
+| **implantado** | **`dd13fb5f`** erp-dev (asset `index-CMrmwZdE.js`) |
+| CI | PASS tip `8ad3cdbd` + `dd13fb5f` |
+| revisado | **APROVAR COM RESSALVAS** (parecer SHA final `dd13fb5f`; docs `8ad3cdbd` sem runtime) |
+| integrado | PR #251 aberta; **não** merged em main |
+| validado tip implantado | Playwright revalidação 2026-10-09: Empresas/Financeiro PASS; sugestão UI BLOCKED_NAV; 360 UI oculta (flag off) |
+| Auth prova CLIENTE_360 | `/api/v1/meta` → `auth.mode=supabase_user` · `browserLogin=true` · `central360ReadModel=true` · env=dev **PASS** |
+| PR body update | **BLOCKED** ManagePullRequest (repo rename) + `gh pr edit` (integration sem write) — corpo canônico neste handoff |
+
+### Inventário incorporado (#248/#249/#250 → #251)
+| Origem | Arquivos runtime |
+|---|---|
+| #249 | `Empresas.jsx`, `EmpresaSwitcher.jsx`, `input.jsx`, `localBase44Client.js`, `erpHttpSession.js`, `useContextoVisual.jsx`, `LaunchpadCard.jsx`, `ModulosGridFinanceiro.jsx`, `CaixaCentralLiquidacao.jsx`, `WindowModal.jsx`, `authSessionService.ts` + testes |
+| #248 | `clienteSugestaoVinculoUi.js`, `CadastroClienteCompleto.jsx`, `httpApiClient.js` (sugestaoVinculo) + teste UI |
+| #250 | `CentralCliente360Panel.jsx`, `centralCliente360Pagination.js`, `httpApiClient.js` (offsets), Dockerfile/compose flag, runtime test paginação |
+
+Antes de fechar #248/#249/#250: merge #251 → main e confirmar ancestrais no tip merged.
+
+### Lote indep. reservado (≠ #251)
+Branch `cursor/comercial-clientes-tab-v24-392b` — `ClientesTab.jsx` → Visualizador V24 (Cadastros); `AcoesRapidasGlobal.jsx` data-action; **não** edita arquivos do #251.
+
+≠ Codex outbox/legado/#236.
+
+## CURSOR — pacote #251 implantado+validado `dd13fb5f` (2026-10-08T21:01Z)
+
+| Fase | Estado |
+|---|---|
+| implementado | merge-tree #248 `bdf54b86` + #249 `4ab97760` + #250 `49e677ce` |
+| revisado | **APROVAR COM RESSALVAS** |
+| integrado | PR [#251](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/251) tip `dd13fb5f` (não merged em main) |
+| **implantado** | **`dd13fb5f`** erp-dev (antes `54b9f9d0`) |
+| **validado** | Playwright Empresas/Financeiro PASS · API paginação/sugestão/isolamento PASS |
+| flag CLIENTE_360 | `false` — UI 360 oculta; API central-360 testada |
+| rollback | `pre-spa-login-20261008-204827` · backup `pre-gate-e-20261008-204826.sql` |
+
+Evidências: `docs/vps/evidence/deploy-251-integra-dd13fb5f-20261008.txt`, `browser-251-integra-dd13fb5f-20261008.txt`.
+Pendência: UI Novo Cliente sugestão (BLOCKED_NAV headless); merge em main após aprovação humana.
+
+## CURSOR — parecer integração #251 (2026-10-08T20:45Z)
+
+| Item | Valor |
+|---|---|
+| branch | `cursor/cliente360-cadfin-integra-392b` |
+| tip | `100cf997` |
+| PR | [#251](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/251) |
+| parecer | **APROVAR COM RESSALVAS** (revisão independente) |
+| CI | em andamento |
+| implantado | **não** |
+| validado | **não** |
+| flag CLIENTE_360 | `false` no deploy |
+
+Ressalvas baixas: reset paginação via useEffect (sem vazamento cross-tenant); EmpresaSwitcher fallback HTTP sem groupId; Empresas FE sem usePermissions (pré-existente). Sem auto-mescla. Deploy DEV seguro após CI verde com flag off.
+
+## CURSOR — pacote integração #248+#249+#250 (2026-10-08T20:55Z)
+
+| PR | tip | neste branch |
+|---|---|---|
+| #249 Empresas/Financeiro | `4ab97760` | merge |
+| #248 sugestão UI | `bdf54b86` | merge |
+| #250 Central 360 página+reset | `49e677ce` | merge |
+| main base | `6ff6b0f2` | |
+| erp-dev atual | `54b9f9d0` | **≠** pacote — deploy pendente |
+
+Testes pré-push: UI página 3/3 · runtime central360 5/5 · (suite integração a seguir). ≠ Codex outbox/legado.
+
+## CURSOR — #250 reset escopo + flag CLIENTE_360 (2026-10-08T20:45Z)
+
+| Fase | Estado |
+|---|---|
+| implementado | reset `blockLimits` em troca cliente/grupo/empresa/ator/sessão; helpers scope; ARG/compose `VITE_ERP_HTTP_CLIENTE_360` opt-in; runtime 7 locais limit/offset |
+| integrado | **não** (PR #250 aberta; pacote com #248/#249 em andamento) |
+| implantado | **não** |
+| validado testes | UI 3/3 · runtime central360 5/5 PASS |
+| flag VPS | default `false` (só true após prova supabase_user em DEV) |
+
+≠ #248/#249 · ≠ Codex outbox/legado.
+
+## CURSOR — lote Central 360 paginação blocos (2026-10-08T20:20Z)
+
+Branch `cursor/comercial360-onda3-central360-pagina-392b` · base main.
+Reusa `central360` HTTP com `*_limit`/`*_offset`; UI "Carregar mais" por bloco; remove `slice(0,5)` morto.
+≠ #248/#249 · ≠ Codex outbox/legado.
+
+## CURSOR — pacote #248/#249 + lote Central360 página (2026-10-08T20:17Z)
+
+| item | tip | integrado | implantado | validado |
+|---|---|---|---|---|
+| #249 | `54b9f9d0` | PR aberta | erp-dev atual | browser PASS |
+| #248 | `bdf54b86` | PR CI PASS | temporário; restaurado #249 | API/bundle PASS; UI Novo BLOCKED_NAV |
+| lote indep. | Central360 paginação blocos | a abrir | — | — |
+
+## CURSOR — #249 validado browser `1e691933` (2026-10-08T20:08Z)
+
+Browser PASS: switcher · save/reopen · CNPJ origem · Caixa. Evidência `docs/vps/evidence/browser-249-empresas-save-1e691933-20261008.txt`.
+
+## CURSOR — #249 Empresas save implantado `1e691933` (2026-10-08T20:04Z)
+
+| item | tip | estado |
+|---|---|---|
+| [#249](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/249) SPA/Financeiro/Empresas | `1e691933` | **implantado+validado** browser PASS |
+| [#248](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/248) sugestão UI | `bdf54b86` | CI PASS; aguarda browser pós-deploy |
+
+## CURSOR — CI verde #248/#249 (2026-10-08T17:33Z)
+
+| PR | Tip CI | frontend/backend |
+|---|---|---|
+| [#248](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/248) sugestão UI | `bdf54b86` | **PASS** |
+| [#249](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/249) SPA/Financeiro/Empresas | tip branch incl. `9c19da80` | **PASS** |
+| implantado erp-dev | `b81bc1cd` | — |
+
+Aguarda review/merge. Persistência save Empresa segue BLOCKED.
+
+## CURSOR — tip implantado `b81bc1cd` (2026-10-08T17:30Z)
+
+| Pacote | Tip | PR | Estado |
+|---|---|---|---|
+| SPA UI + Financeiro + Empresas | **`b81bc1cd`** implantado erp-dev | [#249](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/249) | Caixa/CR/CP/Conciliação/Lote/Cartões PASS; Empresas lista PASS; save Empresa BLOCKED local |
+| Onda 3 sugestão UI + race | `bdf54b86` | [#248](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/248) | testes 5/5; aguarda CI/merge |
+| Legado destino | tip `fff3abc8` · main `6ff6b0f2` | — | contratos #113/#246/#245; sem reprocessar backup |
+| rollback | `pre-spa-login-20261008-173140` | — | |
+
+Evidências: `docs/vps/evidence/browser-financeiro-pos-caixa-9b2c9b63-20261008.txt`, `browser-financeiro-caixa-08da3b8e-20261008.txt`, `browser-empresas-lista-empresa-2e50ee33-20261008.txt`.
+
+## CURSOR — Empresas lista no escopo empresa (2026-10-08T17:22Z)
+
+Causa: `filterInContext('Empresa', …, 'group_id')` + `getFiltroContexto('group_id')` sobrescrevia `group_id` com UUID da empresa → lista vazia sem Editar.
+Fix: `MASTER_GROUP_SET` em `useContextoVisual` (leitura só por groupId canônico) + `queryKey` `empresas-cadastro` com `groupIdCadastro`.
+Testes: empresas-dialog-edit + contexto-multiempresa-policy **17/17**.
+Branch `cursor/spa-ui-empresas-financeiro-clicks-392b` · PR **#249**. ≠ Codex #209 / outbox.
+
+## CURSOR — paralelo SPA UI + Onda 3 sugestão UI (2026-10-08T17:06Z)
+
+| Pacote | Branch | SHA tip | Estado |
+|---|---|---|---|
+| SPA UI + Caixa Button | `cursor/spa-ui-empresas-financeiro-clicks-392b` | `9b2c9b63` | **implantado** erp-dev · PR **#249** · Caixa/CR/CP/Conciliação/Lote/Cartões PASS |
+| Onda 3 sugestão vínculo UI | `cursor/comercial360-onda3-sugestao-ui-392b` | `ce99d428` | implementado; PR **#248** draft |
+
+PR #248: https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/248  
+PR #249: https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/249  
+Evidência Financeiro: `docs/vps/evidence/browser-financeiro-caixa-08da3b8e-20261008.txt`.  
+Legado: destino tip `08da3b8e` + main `6ff6b0f2` (#113/#246/#245); sem reprocessar backup.
+
+## CURSOR — SPA UI empresas/financeiro `677b1ab1` (2026-10-08)
+
+| Fase | Estado |
+|---|---|
+| implementado | `51d11e75` → `677b1ab1` → `11fd3510` (branch `cursor/spa-ui-empresas-financeiro-clicks-392b`) |
+| integrado | **não** (ManagePullRequest indisponível — abrir PR manual) |
+| **implantado** | `11fd3510` erp-dev (rebuild API+web) |
+| auth session cnpj | **PASS** digits=14 CPA+3Z |
+| browser listagem Empresas + cores Financeiro | **PASS** |
+| browser seletor/Editar/close | PARTIAL (overlays Chrome; handlers no bundle) |
+| rollback | `pre-spa-login-20261008-161558` |
+| backup | `pre-gate-e-20261008-154546.sql` sha256=`ceb97054…` |
+
+Evidência: `docs/vps/evidence/browser-spa-ui-677b1ab1-20261008.txt`.
+PR: https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/new/cursor/spa-ui-empresas-financeiro-clicks-392b
+Próximo: merge PR → validação humana seletor/Editar; PATCH `/api/v1/empresas` fica pendente (não criado sem autorização).
+
+## CURSOR — validação login API pós-secrets (2026-10-08)
+
+| Fase | Estado |
+|---|---|
+| implantado | `68c311cc` |
+| login API | **PASS** 200 (secrets Environment) |
+| CPA/3Z IDs | CPA=`cccccccc-…` · 3Z=`c2c2c2c2-…` (mesmo group) |
+| isolamento pedidos | **PASS** CPA 0 ≠ 3Z 3 |
+| sugestao-vinculo #113 | **PASS** 200 + mescla proibida |
+| browser UI Cadastros/Financeiro | superseded por seção `677b1ab1` acima |
+
+Evidência: `docs/vps/evidence/browser-api-login-68c311cc-20261008.txt`.
+
+## CURSOR — #113 Onda 3 sugestão vínculo (2026-10-08T15:09Z)
+
+| Fase | SHA |
+|---|---|
+| implementado | `502122bc` |
+| **integrado** | `68c311cc` MERGED #113 |
+| **implantado** | `68c311cc` VPS |
+| validado rota | `GET .../sugestao-vinculo` → **401** sem token (não 404) |
+| validado CPA/3Z browser | BLOCKED `ERP_DEV_LOGIN_*` |
+
+Evidência: `docs/vps/evidence/deploy-113-main-68c311cc-20261008.txt`. Rollback `pre-spa-login-20261008-150832`.
+Contém também #246 Financeiro UX + #245 nginx 404-all.
+
+## CURSOR — #246 integrado+implantado `64301fdb` (2026-10-08T15:01Z)
+
+| Fase | SHA |
+|---|---|
+| implementado | `3faa46ff` |
+| **integrado** | `64301fdb` MERGED #246 |
+| **implantado** | `64301fdb` VPS rebuild |
+| validado health/snapshots | sim |
+| validado CPA/3Z browser | BLOCKED `ERP_DEV_LOGIN_*` |
+
+Evidência: `docs/vps/evidence/deploy-246-main-64301fdb-20261008.txt`. Rollback `pre-spa-login-20261008-150055`.
+
+## CURSOR — Onda 3 sugestão vínculo #113 (2026-10-08)
+
+| Item | Valor |
+|---|---|
+| Branch | `cursor/comercial360-onda3-sugestao-vinculo-4a49` |
+| Base | main `64301fdb` (#246+#245 integrados) |
+| Escopo | `GET /api/v1/clientes/sugestao-vinculo` — documento no Grupo; sem mescla; sem CRM HTTP |
+| Testes | `runtime-onda3-cliente-sugestao-vinculo` |
+| ≠ | outbox · Legado · top-produtos · CRM canônico |
+
+## Comercial 360 / Onda 3 — sugestão de vínculo (2026-09-29)
+
+- Leitura `GET /api/v1/clientes/sugestao-vinculo` no `ClienteService` existente. Não cria cliente, não mescla e não abre CRM HTTP.
+- Grupo compartilha o mestre; outro grupo e cliente inativo devolvem `sem_match`. Sem `visualizar`, 403. Duplicata no create continua 409.
+- Auditoria `possible_duplicate` com documento mascarado. Teste `runtime-onda3-cliente-sugestao-vinculo.test.ts` PASS; regressão Central 360 4/4 PASS.
+- CRM canônico permanece BLOCKED. Sem migration, merge ou VPS.
+
+## CURSOR — #246 Financeiro scope + stale cancel (2026-10-08)
+
+| Fase | Estado |
+|---|---|
+| implementado | `cancelFinanceiroQueriesOnScopeSwitch` + reset CR/CP/Caixa/Cartões/Conciliação/Lote |
+| integrado | PR #246 (rebase main `dd6c211d`) — CI a correr |
+| implantado | **não** (aguardar merge) |
+| validado VPS browser | BLOCKED `ERP_DEV_LOGIN_EMAIL` + `ERP_DEV_LOGIN_PASSWORD` |
+
+Testes focados empresa-switch **7/7**. ≠ outbox/legado/#245.
+
+## CURSOR — fases #245 reconciliadas (2026-10-08T14:52Z)
+
+| Fase | SHA | Nota |
+|---|---|---|
+| implementado | `542be525` | nginx regex 404 |
+| **integrado** | `dd6c211d` | MERGED #245 → main |
+| **implantado** | `dd6c211d` | VPS rebuild pós-merge |
+| validado health/snapshots | sim | 404 `base44-local-*.json` |
+| validado CPA/3Z browser | **não** | secrets login ausentes |
+
+Evidência: `docs/vps/evidence/reconcile-245-main-vps-dd6c211d-20261008.txt`.
+Rollback: `pre-spa-login-20261008-145118`.
+
+## CURSOR — Cadastros ↔ Financeiro ↔ troca de empresa (2026-10-08)
+
+Agente: lote pós-deploy independente (≠ outbox / legado / #245 snapshots).
+
+| Item | Valor |
+|---|---|
+| Branch | `cursor/cadastros-financeiro-empresa-ux-392b` |
+| Base | main `fa868f82` (rebase) |
+| Gap | scope fraco Financeiro; seleção residual CR/CP; Caixa/Cartões/Conciliação/Liquidação lote; título "Sessão inválida" no login |
+| Fix | `buildFinanceiroQueryScopeKey` + reset títulos; wire CaixaCentral/Cartoes/Conciliacao/LiquidacaoEmLote; App título "Entrar no ERP" |
+| Testes | financeiro-empresa-switch-ux + launchpad + snapshot-guard → **18/18** focados |
+| PR | a publicar neste push |
+| Deploy VPS | **não** (código UX); runtime VPS = `542be525` (#245 nginx) |
+
+
+## CURSOR — deploy erp-dev `542be525` nginx 404-all (2026-10-08)
+
+| Fase | Estado |
+|---|---|
+| integrado | PR #245 (draft) |
+| **implantado** | **sim** — rebuild spa-login `542be525` |
+| snapshots | **404** todos `base44-local-*.json` (HTTPS) |
+| browser CPA/3Z | BLOCKED sem ERP_DEV_LOGIN_* |
+
+Evidência: `docs/vps/evidence/deploy-542be525-snapshot-404-all-20261008.txt`.
+
+## CURSOR — nginx 404 para todos base44-local-*.json (2026-10-08)
+
+Agente: validação pós-deploy erp-dev `85049afd` encontrou gap: só `snapshot`/`core-snapshot` retornavam 404; `clientes`/`produtos`/`empresas` ainda HTTP 200 + HTML SPA.
+
+| Item | Valor |
+|---|---|
+| Branch | `cursor/spa-snapshot-paths-404-all-392b` |
+| Gap | `try_files` mascarava ausência de dumps legados |
+| Fix | `location ~ ^/base44-local-[^/]+\.json$` → 404 JSON |
+| Testes | `public-snapshot-exposure-guard` **5/5** |
+| Deploy VPS | após merge/CI — rebuild web |
+
+**≠** lote Financeiro UX / outbox / legado.
+
+
+## COORDENAÇÃO CURSOR → LEGADO — implantado=`9a277011` (2026-10-08 pós-deploy)
+
+Chat: [ERP ZUCCARO - CODEX/CURSOR](bc-d973626e-1060-4071-a25a-6a549769392b)
+Agente Legado: [Legado: versão implantada](bc-4427c136-a373-5bb6-83b8-ffa135fdb2d9)
+PR: [#211](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/211)
+
+| Campo | Valor |
+|---|---|
+| **Versão efetivamente implantada em erp-dev** | **`9a277011`** (não mais NONE) |
+| Imagens | `erp-api-dev` / `erp-web-dev` rebuild **2026-10-08T13:34Z** |
+| Smoke VPS | health/ready/web **200** · `auth.mode=supabase_user` · meta **ERP-RUNTIME-08B** |
+| Snapshots JSON públicos | **AUSENTES** (SPA HTML fallback ~1958B; 0 arquivos no nginx) |
+| Contratos no destino | #231 snapshots · #226 Cadastros Organizacional · #225 Financeiro · #203/#237 outbox · #239 troca empresa · #242 acesso VPS canônico |
+| Main GitHub tip | pode estar à frente só em docs (ex. `f6ec95bc`); **runtime VPS = `9a277011`** |
+| Flags Legado | `importAuthorized=false` · sintético ≠ importação · **não** alterar vínculos empresariais · mapper #48 intocado |
+| Checksum 153440Z | **UNVERIFIED** neste Cloud |
+| Contagens REAIS backup | **0** processadas neste agente |
+
+**HUMAN_NEXT (Legado — PC com HD):** somente verifier host-local — sem re-export/CADESP/transferência; sem tratar teste sintético como importação:
+```bash
+bash scripts/legado/executar-verifier-host-local.sh
+# ou: --reports-dir "D:/BACKUP ERP ANTIGO - CODEX/04_REPORTS"
+```
+Colar só `PASTE_TO_GIT_HOST_*` + JSON do verifier.
+
+**#211:** `gh pr edit` costuma falhar neste token — Cursor/humano: título `legado: erp-dev implantado=9a277011 — verifier host-local`; corpo = tabela acima + flags + HUMAN_NEXT verifier.
+
+### Histórico — versão implantada=NONE (pré-deploy, obsoleto)
+Antes do rebuild 13:34Z a VPS ainda estava em NONE (SPA last-mod 2026-09-27; snapshots HTTP 200; deploy BLOCKED SSH/MCP). Superseded pela seção acima.
+
+## CURSOR — validação pós-deploy `9a277011` (2026-10-08)
+
+| Item | Resultado |
+|---|---|
+| Versão VPS | **`9a277011`** implantada |
+| health/ready/web | **200** |
+| HTTPS meta | RUNTIME-08B · supabase_user |
+| Snapshots JSON | **ausentes** (HTML fallback 1958B; 0 arquivos) |
+| Browser CPA/3Z | em andamento (agente) |
+| Defeito tratado | nginx passa a **404** nos paths legados (não mascarar com SPA) |
+| Parecer Codex | #236 `6581cfec` — APROVAR runbook (sem rewrite) |
+| Evidência | `docs/vps/evidence/validacao-pos-deploy-9a277011-20261008.txt` |
+
+
+## ACESSO VPS CANÔNICO (2026-10-08)
+
+Contrato: `docs/OPERACAO_DEV_VPS.md` § Acesso operacional Cursor/Codex.
+Secrets Environment: `ERP_DEV_VPS_SSH_PRIVATE_KEY` + `ERP_DEV_VPS_SSH_USER` (fora do Git).
+PubKey `erp-zuccaro-vps` + fingerprint documentados. Após operação VPS: HANDOFF + `docs/vps/evidence/` + push.
+
+## CURSOR — deploy erp-dev main `9a277011` (2026-10-08T13:35Z)
+
+| Fase | Estado |
+|---|---|
+| integrado | sim (main `9a277011`) |
+| **implantado** | **sim** — SPA/API rebuild em srv1982741 |
+| validado VPS (browser CPA/3Z) | **pendente** hard refresh + login real |
+| snapshots públicos JSON | **ausentes** (fallback HTML SPA; não os dumps) |
+
+- Backup: `pre-gate-e-20261008-133238.sql` · 845186 B · sha256 `1f1b55b2…` · evidence `docs/vps/evidence/pre-gate-e-backup-latest.txt`
+- Rollback: `erp-zuccaro-erp-api:pre-spa-login-20261008-133314` / `…-web:…`
+- Evidência: `docs/vps/evidence/deploy-main-9a277011-20261008.txt`
+- Contém: #231 #226 #225 #203 #237 #239
+
+**HUMAN_NEXT browser:** abrir https://erp-dev.cpaferroeaco.com.br/ com hard refresh → login → CPA/3Z → Cadastros Empresas → Financeiro.
+
+## CURSOR — UX troca de empresa fail-closed (2026-10-08)
+
+Agente: [Comercial UX empresa-switch](bc-5656ace2-6ada-57dc-87dd-81e7868ccc0c)
+PR: [#239](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/239) · tip pós-rebase main (#240)
+
+- Gap: troca de grupo/empresa fechava form sem zerar seleção em massa / isSaving / formKey.
+- Fix: `buildCadastroScopeSwitchReset` + effect `scopeKey` no VisualizadorUniversal.
+- Testes: `cadastros-empresa-edicao-load` **15/15** · CI SUCCESS.
+- ≠ outbox #237 / legado.
+
+## HISTÓRICO — Legado versão implantada=NONE (obsoleto) (2026-10-08)
+
+**Versão efetivamente implantada em erp-dev: NONE.** Main tem #231/#226/#225/#203/#237 no código; SPA last-mod 2026-09-27; snapshots HTTP 200; deploy BLOCKED (SSH/MCP). Legado: só verifier no PC com HD.
+
+## CODEX — Onda 15 outbox sem sucesso fake por omissão (2026-10-08)
+
+- #237 MERGED; parecer `docs/PARECER_CURSOR_OUTBOX_237_SHA_4dcc61b4.md`.
+
+## CURSOR — pacote frentes paralelas (2026-10-08)
+
+Chat: [ERP ZUCCARO - CODEX/CURSOR](bc-d973626e-1060-4071-a25a-6a549769392b)
+
+| Fase | Main (#231…#237) | Deploy erp-dev | Legado |
+|---|---|---|---|
+| integrado | **sim** | código em main | scripts |
+| implantado | **não** | **BLOCKED** SSH/MCP | não |
+| validado VPS | **não** | snapshots HTTP 200 | N/A |
+
+## CODEX — Onda 15 outbox sem sucesso fake por omissão (2026-10-08)
+
+- Default consumer `disabled`; #237 MERGED; parecer Cursor `docs/PARECER_CURSOR_OUTBOX_237_SHA_4dcc61b4.md`.
+
+## CODEX Comercial — follow-up #226/#203 (2026-10-07T20:50Z)
+
+Agente: [Comercial Cadastros Empresas](bc-55d5261f-d7a1-5e68-9b15-bd09a65ecb6a)
+
+| Item | Estado |
+|---|---|
+| #226 ⊇ #227/#228/#229 | **SIM** · visual≡save Organizacional · merge `6dfd39d2` |
+| #203 outbox | **MERGED** `2403586e` (tip `91675712`) · CI SUCCESS |
+| #227/#228/#229 | **arquivar** (conteúdo em #226); close negado à integration — HUMAN close |
+| Main | `2403586e` (#231+#226+#225+#233+#234+#203) |
+| Deploy erp-dev | ainda BLOCKED VPS MCP |
+
+## CODEX — #203 outbox rebase main pós-#226 (2026-10-07)
+
+| Campo | Valor |
+|---|---|
+| PR | https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/203 |
+| Base | main `5c81a542` (#231+#226+#225) |
+| Escopo | claim/lease outbox — ≠ Cadastros/Financeiro/Legado |
+| #226 | **MERGED** `6dfd39d2` / tip `5271da58` |
+| Pendência | publisher real BLOCKED |
+
+## LEGADO — follow-up verifier (2026-10-07T20:50Z)
+
+Agente: [Legado evidência ERP novo](bc-4427c136-a373-5bb6-83b8-ffa135fdb2d9)
+
+| Campo | Valor |
+|---|---|
+| Estado | **BLOCKED** — execução real não avançou |
+| Checksum | **UNVERIFIED** (`FOUND_EXPORT=NONE`) |
+| Tentativa Cloud | `executar-verifier-host-local.sh` exit 4 `LEGACY_HOST_REPORTS_DIR_NOT_FOUND` |
+| Host com backup | PC proprietário `D:\BACKUP ERP ANTIGO - CODEX\04_REPORTS` (não este Cloud) |
+| Workers | 0 · sem `usePrivateWorker` |
+| Contagens reais | **0** processadas |
+| Sintético (≠ efetivo) | staging 8→4/1/1/2 · vínculos 3/4 |
+| PR | [#211](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/211) tip remoto `66f0520f` |
+
+**HUMAN_NEXT (único bloqueio):** no PC com o HD → `bash scripts/legado/executar-verifier-host-local.sh` → colar saída sanitizada · ou `cursor worker start` nesse PC.
+
+Dados reais / credenciais: fora do GitHub.
+
+## TRÊS PACOTES — integrado em main (2026-10-07T20:45Z)
+
+Chat: [ERP ZUCCARO - CODEX/CURSOR](bc-d973626e-1060-4071-a25a-6a549769392b)
+Main tip: `e2c51d84` (#231 + #226 + #225).
+
+| Fase | #231 snapshots | #226 Cadastros | #225 Financeiro | Legado | erp-dev |
+|---|---|---|---|---|---|
+| implementado | sim | sim | sim | scripts/verifier | — |
+| revisado | sim | sim | parcial (fluxo real local) | UNVERIFIED cloud | — |
+| integrado | **MERGED** `c0efab11` | **MERGED** `6dfd39d2` | **MERGED** `e2c51d84` | — | código em main |
+| implantado | **não** | **não** | **não** | não | **BLOCKED** VPS MCP timeout; workers 0; sem SSH neste Cloud |
+| validado VPS | **não** — assets ainda HTTP 200 (~13.8MB / ~1.0MB) | **não** | **não** | N/A | RUNTIME-08B pré-promoção |
+| dados reais | — | — | — | **0** (BLOCKED host HD) | — |
+
+**Pendência concreta de implantar:** Hostinger VPS MCP `vps_virtual-machines_list` timeout (−32001); self-hosted workers = 0; sem chave SSH no ambiente Cloud. Autorização válida ≠ conexão efetiva.
+
+**Arquivar (não mergear):** #227, #228, #229. Lote indep. Comercial: #203. Auth local #230 ≠ Auth VPS.
+
+| Frente | Responsável | Próxima ação |
+|---|---|---|
+| CODEX Comercial | [bc-55d5261f](bc-55d5261f-d7a1-5e68-9b15-bd09a65ecb6a) | #203 outbox; confirmar arquive 227/8/9 |
+| CURSOR | este chat | desbloquear VPS (MCP/SSH/worker) → backup → build/promover main `e2c51d84` → validar CPA/3Z + financeiro + snapshots 404 |
+| CODEX Legado | [bc-4427c136](bc-4427c136-a373-5bb6-83b8-ffa135fdb2d9) | **BLOCKED** exit4 HD ausente; HUMAN_NEXT no PC com D: |
+
+## TRÊS PACOTES — pós-merge #231+#226 (2026-10-07)
+
+| Fase | #231 | #226 Cadastros | #225 Financeiro | Legado | erp-dev |
+|---|---|---|---|---|---|
+| implementado | sim | sim | launchpad + fluxo real | scripts | — |
+| revisado | sim | sim | parcial | UNVERIFIED cloud | — |
+| integrado | **MERGED** `c0efab11` | **MERGED** `6dfd39d2` | tip rebase (este) | — | parcial em main |
+| implantado | não | não | não | não | MCP timeout |
+| validado VPS | pendente | pendente | pendente | N/A | RUNTIME-08B; snapshots HTTP 200 |
+| dados reais | — | — | — | pendente host | — |
+
+Ordem restante: merge **#225** → deploy com backup/rollback. Arquivar #227/#228/#229.
+
+## CURSOR — Financeiro #225 rebase pós-#226 (2026-10-07)
+
+- Integra main com #231+#226. Launchpad + fluxo real multiempresa preservados.
+- Veredito: **APROVAR/merge #225** após CI tip. Validação erp-dev pendente (deploy BLOCKED MCP).
+
+## CURSOR — Financeiro #225 fluxo real (2026-10-07)
+
+- Teste `financeiro-contexto-fluxo-real`: ContaReceber isolada empresa A/B via localBase44.
+- Grant plano 15 cards + granular. **Não** equivale a validação erp-dev.
+
+## CODEX — coordenação #231 snapshots (2026-10-07)
+
+| Campo | Valor |
+|---|---|
+| Estado | **MERGED** `c0efab11` |
+| Guard | `tests/public-snapshot-exposure-guard.test.js` |
+| Histórico | runbook separado — sem rewrite |
+| erp-dev | ainda HTTP 200 nos snapshots até deploy |
+
+## CODEX — #226 Cadastros (2026-10-07)
+
+**MERGED** `6dfd39d2`. Gate só `Cadastros.Organizacional`. Arquivar #227/#228/#229.
+
+## CURSOR — Financeiro estrutura / launchpad RBAC (2026-10-06)
+
+Helper `canViewFinanceLaunchpadModule` + ModuleTabs Financeiro. 15 submódulos. Fail-closed.
+
+---
+
+## CODEX — #231 na base deste merge (2026-10-07)
+
+#231 snapshots já em main (`c0efab11`). Esta branch #203 só rebase/merge de base; sem tocar Cadastros/Financeiro/Legado.
+
+## CODEX — lote indep. Onda 15 outbox #203 (2026-10-07)
+
+| Campo | Valor |
+|---|---|
+| PR | https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/203 |
+| HEAD | tip pós-merge main (#231) · CI a confirmar |
+| Escopo | claim/lease outbox `produto.publicado` — arquivos **≠** Cadastros #226, Financeiro #225, Legado |
+| Testes | outbox claim unit **15/15** revalidado neste ciclo |
+| Paralelo | Cadastros #226 `5271da58`; #231 **MERGED** main `c0efab11` |
+| Pendência | publisher real BLOCKED; HUMAN merge #203 após #226 |
+| Branch coord | `cursor/comercial360-onda15-outbox-ready-cb6a` |
+
+## Comercial 360 / Onda 15 - claim in-memory serializado + Promise.all (2026-10-06)
+
+- `InMemoryProdutoRepository.claimPublicationEvents` serializado (paridade SKIP LOCKED).
+- Teste: `Promise.all` de dois claims → um ganha, outro vazio; outbox claim **15/15 PASS**.
+- Sem publisher real / VPS / tip-port candidata.
+- Branch `cursor/comercial360-onda15-outbox-claim-392b` (PR #203).
+
+## Comercial 360 / Onda 15 - limpeza outbox na troca de Empresa (2026-10-06)
+
+- `ProdutoRelationsDamSection`: sem `empresaId`/produto/view → limpa listas e métricas outbox (isolamento tenant).
+- Testes UI 11/11; outbox retry/idempotência focados 7/7. Publisher real BLOCKED.
+- Divisão: Cursor dono desta branch (#203); Comercial não edita midia/outbox aqui.
+
+## Comercial 360 / Onda 15 - PG concorrencia + consumidor prepared (2026-10-04)
+
+- Continuacao #203: E2E PG com claim concorrente (SKIP LOCKED), lease/executor antigo, retry→dead-letter, isolamento empresa/grupo e rollback de append.
+- Consumidor prepared (`produtoOutboxConsumer`): modes fake|disabled|external; external nunca simula sucesso (canal/credenciais/gate bloqueado).
+- Meta `outboxConsumerPrepared`; env documentado em `server/.env.example`.
+- Sem publisher real, VPS, Auth, tip-port.
+- Testes: outbox unit 14/14; PG outbox 4/4.
+
+## Comercial 360 / Onda 15 - projeção allowlisted no publisher fake (2026-10-02)
+
+- Continuacao: `buildProdutoCatalogProjection` + `assertSafeCatalogProjection` (sem custo/margem/ncm/URL assinada/tenant); emit nos repos in-memory/PG; FakeCatalogPublisher valida e falha fechado em campo proibido; meta `outboxCatalogProjection`.
+- Sem canal real, worker cron, VPS, Auth, migration.
+- Testes: outbox unit+HTTP 19/19; PG outbox/claim 3/3.
+- Branch `cursor/comercial360-onda15-outbox-claim-392b` (PR #203).
+- Publisher real/reconciliacao externa continuam bloqueados.
+
+## Comercial 360 / Onda 15 - closeout in-repo claim/lease (2026-10-02)
+
+- Escopo in-repo fechado neste checkpoint: claim/lease/confirm/fail/reprocess/discard, list/metrics com `produtoId`, recibo idempotente, batch fake+metrics, HTTP/client prepared, UI Produto V22, E2E PostgreSQL (incl. discard/filtro).
+- Sem worker cron, publisher real, Storage/Auth/VPS, reconciliacao de canal.
+- Branch `cursor/comercial360-onda15-outbox-claim-392b` (PR #203) HEAD apos push deste lote.
+- Proximo: gate externo (Auth/Storage/publisher) ou frente independente autorizada; nao tip-port.
+
+## Comercial 360 / Onda 15 - filtro produtoId + discard dead-letter (2026-10-02)
+
+- Continuacao: list/metrics aceitam `produtoId`; `POST .../outbox/:id/discard` move dead_letter→`cancelled` com RBAC `Cadastros.produto.descartar`; UI escopa metricas/dead-letter ao produto e expoe Descartar; catalogo owner atualizado.
+- Sem worker cron, sem canal real, sem VPS, sem migration.
+- Testes: outbox+owner 21/21; http-api-client + PIM UI 27/27.
+- Branch `cursor/comercial360-onda15-outbox-claim-392b` (PR #203).
+- Onda 15 in-repo de claim/lease/ops locais fechada para este checkpoint; publisher real/reconciliacao externa continuam bloqueados.
+
+## Comercial 360 / Onda 15 - UI prepared outbox no Produto V22 (2026-10-02)
+
+- Continuacao: secao existente `ProdutoRelationsDamSection` mostra metricas/dead-letter read-only e botao reprocessar com RBAC `reprocessar`; form passa `canReprocess`.
+- Sem worker cron, sem canal real, sem VPS, sem migration, sem tela paralela.
+- Testes: produto-pim-ui 11/11.
+- Branch `cursor/comercial360-onda15-outbox-claim-392b` (PR #203).
+- Onda 15 in-repo quase fechada para claim/lease/ops locais; publisher real e reconciliacao externa continuam bloqueados.
+
+## Comercial 360 / Onda 15 - metricas locais outbox (2026-10-02)
+
+- Continuacao: batch `process` devolve `metrics.{published,retry,dead_letter,durationMs}`; `GET /api/v1/produtos/outbox/metrics` com contagens por status (RBAC visualizar); client `outboxMetrics`; meta `outboxMetrics`.
+- Sem worker cron, sem canal real, sem VPS, sem migration.
+- Testes: outbox 18/18; http-api-client 16/16.
+- Branch `cursor/comercial360-onda15-outbox-claim-392b` (PR #203).
+- Proximo gap seguro in-repo: UI prepared da listagem/metricas no Produto existente, ou fechar Onda 15 in-repo (publisher real bloqueado).
+
+## Comercial 360 / Onda 15 - listagem read-only outbox/dead-letter (2026-10-02)
+
+- Continuacao: `GET /api/v1/produtos/outbox?status=&limit=&offset=` (RBAC `visualizar`, `Cache-Control: no-store`, sem payload integral); client `outboxList`; meta `outboxListRead`; helper de teste `listPublicationEventSummaries` preserva PIM.
+- Sem worker cron, sem canal real, sem VPS, sem migration.
+- Testes: outbox service+HTTP 18/18; http-api-client 16/16; PIM outbox 2/2.
+- Branch `cursor/comercial360-onda15-outbox-claim-392b` (PR #203).
+- Proximo gap seguro in-repo: metricas do batch fake ou UI prepared da listagem; publisher real continua bloqueado.
+
+## Comercial 360 / Onda 15 - PostgreSQL claim/confirm/reprocess (2026-10-02)
+
+- Continuacao: E2E PostgreSQL no suite R10 existente cobre claim tenant-scoped, fail→dead_letter, reprocess→pending, confirm + recibo `already_published`, reclaim de lease expirado e isolamento de empresa cruzada.
+- Sem worker cron, sem canal real, sem VPS, sem migration.
+- Teste focado: 1/1 PASS com DATABASE_URL.
+- Branch `cursor/comercial360-onda15-outbox-claim-392b` (PR #203).
+- Proximo gap seguro in-repo: metricas/observabilidade local do batch fake ou listagem dead-letter read-only; publisher real continua bloqueado.
+
+## Comercial 360 / Onda 15 - recibo idempotente de confirm (2026-10-02)
+
+- Continuacao: confirm de evento ja `published` devolve `receipt: already_published` sem reauditar; primeira transicao `receipt: confirmed`; FakeCatalogPublisher nao duplica eventId; meta `outboxConfirmIdempotent`.
+- Sem worker cron, sem canal real, sem VPS, sem migration.
+- Testes: outbox service+HTTP 16/16.
+- Branch `cursor/comercial360-onda15-outbox-claim-392b` (PR #203).
+- Proximo gap seguro in-repo: cobertura PostgreSQL claim/confirm/reprocess; publisher real e reconciliacao externa continuam bloqueados.
+
+## Comercial 360 / Onda 15 - reprocess dead-letter com RBAC proprio (2026-10-02)
+
+- Continuacao: `POST /api/v1/produtos/outbox/:eventId/reprocess` move `dead_letter` → `pending` preservando eventId/schemaVersion; RBAC `Cadastros.produto.reprocessar` (nao basta `publicar`); auditoria before/after + reason sanitizado; client `outboxReprocess`; meta `outboxDeadLetterReprocess`; acao no catalogo owner.
+- Sem worker cron, sem canal real, sem VPS, sem migration.
+- Testes: outbox+owner 16/16; http-api-client 16/16.
+- Branch `cursor/comercial360-onda15-outbox-claim-392b` (PR #203).
+- Proximo gap seguro in-repo: recibo idempotente local do publisher fake ou cobertura PostgreSQL de claim/reprocess; publisher real e reconciliacao externa continuam bloqueados.
+
+## Comercial 360 / Onda 15 - reclaim lease expirado + HTTP fail (2026-10-02)
+
+- Continuacao: teste de reclaim apos `lockedUntil` expirado (token antigo invalidado; confirm so com token novo); HTTP `POST .../outbox/:id/fail` agenda retry com lease valido.
+- Sem worker cron, sem canal real, sem VPS, sem migration.
+- Testes: outbox service+HTTP 10/10.
+- Branch `cursor/comercial360-onda15-outbox-claim-392b` (PR #203).
+- Proximo gap seguro in-repo: auditoria/RBAC de reprocessamento dead-letter ou recibo idempotente local; publisher real e reconciliacao externa continuam bloqueados.
+
+## Comercial 360 / Onda 15 - HTTP process + client prepared (2026-10-02)
+
+- Continuacao: `POST /api/v1/produtos/outbox/process`; client prepared `outboxClaim|Confirm|Fail|Process`; meta `outboxFakeBatch`; testes fail-publisher→retry e claim concorrente.
+- Sem worker cron, sem canal real, sem VPS.
+- Testes: outbox service+HTTP 8/8; http-api-client 16/16.
+- Branch `cursor/comercial360-onda15-outbox-claim-392b` (PR #203).
+
+## Comercial 360 / Onda 15 - batch fake publisher (2026-10-02)
+
+- Continuacao: `FakeCatalogPublisher` + `processOutboxBatch` (claim→publish fake→confirm/fail) no service existente. Sem rede, sem worker HTTP, sem canal real.
+- Testes outbox claim: 5/5 (service+HTTP+batch).
+- Branch `cursor/comercial360-onda15-outbox-claim-392b` (PR #203).
+
+## Comercial 360 / Onda 15 - claim/lease outbox produto.publicado (2026-10-02)
+
+- Objetivo: menor checkpoint seguro da Onda 15 sem worker externo — claim concorrente, confirm e fail/retry/dead-letter sobre `integration_events` existente (colunas 018), lease token derivado (sem migration nova).
+- Reutilizado: `appendPublicationEvent`, `locked_until`/`attempts`/`next_attempt_at`/`dead_letter_at`, RBAC `publicar`, auditoria `IntegrationEvent`.
+- HTTP prepared: `POST /api/v1/produtos/outbox/claim|.../confirm|.../fail`; meta `produto.outboxClaimLease`. Sem publicacao externa, sem VPS.
+- Testes: runtime10-produto-outbox-claim + pim 36/36.
+- Branch `cursor/comercial360-onda15-outbox-claim-392b`.
+
+## Primeira senha do proprietário — candidato PASSWORD (2026-09-27)
+
+- Review automatizada #99 no HEAD39d3b905 apontou dois defeitos verificáveis, corrigidos no candidato seguinte: exigir admin em escopo GROUP e todas as permissões do arquivo canônico, rejeitando wildcard; resposta PUT 2xx ilegível/divergente fica auditada como unconfirmed e bloqueia retry. Testes incluem perfil rebaixado/empresa/permissões incompletas e JSON truncado. Revisão Cursor e CI do novo HEAD continuam obrigatórias; nenhuma redefinição executada.
+
+- Proprietário informou nunca ter definido/recebido senha. Leitura sanitizada DEV: conta única confirmada, senha existente, perfil GROUP/admin já vinculado; login real ainda NÃO concluído. #98 implantada em main9ed1a30e com API/SPA prontas, banco001–024 e backups/rollback preservados.
+- Melhoria do script existente: modo PASSWORD reutiliza Auth/perfil/tenant conferidos, backup e identidade efetiva. GET administrativo verifica ID/e-mail confirmado antes de PUT password; nenhuma conta/empresa/grant novo nem troca de API/SPA/3080.
+- Entrada e confirmação da nova senha exclusivamente pelo proprietário em TTY privada no Web Console, sem eco, export, argv, arquivo ou logs. Auditoria registra intenção antes da operação e resultado sem PII/credencial. Falha ambígua exige inspeção; não há retry nem rollback automático de Auth. Backup integral permanece privado; não restaurar credencial antiga desconhecida cegamente.
+- Testes exercitam código real com falhas de identidade/tenant/perfil, auditoria anterior/posterior e transporte. CI e revisão independente Cursor obrigatórias antes de merge/execução. Só concluir após login real, ambas empresas, Comercial e Configurações; canais OFF.
+
+## REVISÃO CURSOR — divisão Codex implementa / Cursor revisa (2026-09-27)
+
+Papel Cursor: revisão independente; **sem** implementação paralela do incidente de acesso; **sem** editar branches Codex.
+
+### P1 Acesso — #95 / script na main (`deploy-owner-access-incidente.sh`)
+
+| ID | Sev. | Tema | Achado |
+|---|---|---|---|
+| A1 | Alta | Pré-auditoria | Script muta groups/empresas/Auth/rebuild **sem** fingerprint do DB ligado à API 3080 nem inventário sanitizado prévio. |
+| A2 | Alta | Duplicidade | `ON CONFLICT` nos UUIDs do seed A **renomeia** tenant sintético para Grupo CPA/CPA/3Z; risco de colisão semântica se já houver outro CPA ou se Gate D depender dos nomes DEV. |
+| A3 | Alta | Senha | `OWNER_PASS` no `curl`/histórico; `set -a; source .env` exporta service_role ao ambiente. Sem `unset` pós-uso. Não há eco da senha em `tee` (positivo). |
+| A4 | Média | Backup | Backup de profiles no provision; falta backup de groups/empresas antes do rename. |
+| A5 | Média | 3080/rollback | Rebuild via `spa-login-rebuild` preserva 3080 se `ERP_DOCKER_NETWORK` definido; rollback sem rede já falhou na VPS. |
+
+**Veredito P1:** não reexecutar cego na VPS até Codex abrir **nova PR** com: auditoria read-only → decisão → mutação; sem rename silencioso; senha endurecida; backup groups/empresas; evidência sanitizada. Acesso **não** resolvido sem teste humano no browser.
+
+Comentário na PR GitHub: **BLOCKED** (API `addComment` / ManagePullRequest sem permissão neste agente). Achados ficam neste STATUS + chat.
+
+### P2 Omnicanal — #92
+
+| ID | Sev. | Achado |
+|---|---|---|
+| B1 | Bloqueante | PR declara NÃO APTA (gates #51/#52/#53, 025 NOT NULL, grants/policies). |
+| B2 | Bloqueante | 033 RLS company exige destino empresarial nos produtores. |
+| B3 | Alta | Merge cumulativo #68–#90 sem fechar bases canônicas. |
+
+**Veredito P2:** **não mergear #92** agora. Revisar #93 só após #92 aprovável. Canais OFF.
+
+### Estado VPS (última evidência humana)
+Auth owner criada (`owner_auth_count_after=1`); provision bloqueado por placeholder UUID; `unset` + re-run pendente **após** PR Codex corrigir A1–A5. Cursor não aplica VPS neste papel.
+
+## INCIDENTE — OWNER_GROUP_ID placeholder (2026-09-27T10:44Z)
+
+| Achado | Valor |
+|---|---|
+| Erro | `BLOCKED: OWNER_GROUP_ID_invalid_uuid` + SQL `invalid input syntax for type uuid: "<uuid-grupo-cpa>"` |
+| Causa | Variável de shell `OWNER_GROUP_ID='<uuid-grupo-cpa>'` de paste antigo (placeholder), sobrescreveu o UUID real |
+| Auth owner | `owner_auth_create=YES` / `owner_auth_count_after=1` — Auth criada; falta só provision+rebuild |
+| Correção | Script ignora placeholders; use `unset` + re-executar |
+
+### PASTE imediato (sem placeholders)
+
+```bash
+cd /opt/erp-zuccaro
+git fetch origin main && git checkout --detach origin/main
+unset OWNER_GROUP_ID OWNER_EMPRESA_ID EMPRESA_3Z_ID
+# OWNER_PASS já pode existir; Auth do owner já foi criada — pode omitir se count=1
+CONFIRM_OWNER_ACCESS_DEPLOY=YES GIT_REF=HEAD ERP_DOCKER_NETWORK=supabase_default \
+  bash scripts/vps/deploy-owner-access-incidente.sh
+```
+
+Se pedir `OWNER_PASS` de novo, use a mesma senha do login (mín. 8). Não cole senha no chat.
+
+## INCIDENTE ACESSO — evidência VPS 10:40Z (2026-09-27)
+
+| Achado | Valor |
+|---|---|
+| `expected_group_present` | **false** — Grupo CPA **não existia** no Postgres |
+| `expected_companies_active` | **0** — CPA ferro e aço / 3Z ausentes |
+| `auth_other_accounts` | **0** — **não há Auth do proprietário**; só conta synth |
+| Script deploy | **No such file** — faltou `git checkout --detach origin/main` após fetch |
+| Rollback | incompleto sem `ERP_DOCKER_NETWORK` — **não use rollback**; siga deploy à frente |
+
+### PASTE_VPS corrigido (obrigatório nesta ordem)
+
+```bash
+cd /opt/erp-zuccaro
+# 1) Trazer o script para o disco (fetch sozinho NÃO atualiza arquivos)
+git fetch origin main
+git checkout --detach origin/main
+test -f scripts/vps/deploy-owner-access-incidente.sh || { echo MISSING_SCRIPT; exit 1; }
+echo "tip=$(git rev-parse --short HEAD)"
+
+# 2) Deploy: cria Grupo CPA + empresas, Auth owner (OWNER_PASS), RBAC, rebuild
+# Defina OWNER_PASS com a senha que você usará no login (mín. 8). Não cole a senha no chat.
+CONFIRM_OWNER_ACCESS_DEPLOY=YES GIT_REF=HEAD ERP_DOCKER_NETWORK=supabase_default \
+  OWNER_PASS='…sua_senha…' \
+  bash scripts/vps/deploy-owner-access-incidente.sh
+```
+
+Prova esperada no final (sanitizada): `group_cpa=true`, `empresas_ativas=2`, `owner_admin=1`, `synth_admin=0`, `main_tip=…`.  
+Browser: **Sair** → login com e-mail proprietário + mesma senha → seletor Grupo CPA / CPA ferro e aço / 3Z → Comercial + Configurações.
+
+## INCIDENTE ACESSO OWNER — harden + deploy (2026-09-27)
+
+| Etapa | Resultado |
+|---|---|
+| **#91 merge** | **SIM** `4daad5f9` (seletor + logout) |
+| **Revisão HEAD** | API: admin/grupo → só empresas **Ativas do `group_id` do perfil**; perfil com `empresa_id` → só essa. Sessão: refresh Bearer obrigatório; login passa `empresas[]`; troca de empresa rejeita UUID fora da lista; `auth.me`/UserContext revalidam no BFF (não aceitam identidade fabricada só no browser). |
+| **Harden PR** | **#94** mesclada em `main` `022e4714` + script `scripts/vps/deploy-owner-access-incidente.sh` |
+| **CI main #91** | **SUCCESS** @ merge `4daad5f9` |
+| **CI main harden** | em validação pós `022e4714` |
+| **Deploy VPS** | **BLOCKED neste agente** — sem SSH/Hostinger MCP/workers. Requer paste humano abaixo. |
+| **Prova SHA/digest VPS** | **PENDENTE** (após paste) |
+| **API Grupo CPA + CPA/3Z p/ owner** | **PENDENTE** (após paste) |
+| **Logout→login→empresas→Comercial/Config** | **PENDENTE** validação humana pós-deploy |
+
+### PASTE_VPS — incidente (backup/rollback embutidos no rebuild)
+
+```bash
+cd /opt/erp-zuccaro
+git fetch origin main
+CONFIRM_OWNER_ACCESS_DEPLOY=YES GIT_REF=origin/main \
+  bash scripts/vps/deploy-owner-access-incidente.sh
+# Rollback se health falhar: CONFIRM_SPA_LOGIN_ROLLBACK=YES bash scripts/vps/spa-login-rollback-api-web.sh
+```
+
+Depois no browser: **Sair** → login `vinicius.zuccaro@gmail.com` → seletor Grupo CPA / CPA ferro e aço / 3Z LTDA → Comercial + Configurações. Rodapé **não** pode ser Gate D Synth.
+
+## ACESSO — Cadastros Gerais local ≠ Postgres (2026-09-27)
+
+| Campo | Valor |
+|---|---|
+| **Sintoma** | Login “novo” ainda como **Gate D Synth Actor**; seletor mostra nomes de teste (DEV/TESTE), não Grupo CPA / CPA ferro e aço / 3Z; alert “sem acesso a este grupo”; módulos negados |
+| **Causa** | Em modo HTTP, grupo/empresa vêm do **Postgres** (seed Gate D: Grupo/Empresa DEV sintéticos). **Cadastros Gerais** do browser grava no **localBase44** (IndexedDB) — não alimenta o seletor HTTP. Conta synth ≠ proprietário. |
+| **Ação VPS** | (1) Renomear/garantir tenant CPA no Postgres; (2) provisionar owner + demote synth; (3) rebuild `main` com #91; (4) **Sair** e login com e-mail real |
+
+### PASTE_VPS — alinhar nomes CPA + owner + rebuild
+
+```bash
+cd /opt/erp-zuccaro
+git fetch origin main && git checkout --detach origin/main
+echo "tip=$(git rev-parse --short HEAD)"
+
+# Ver o que existe hoje:
+docker exec -i supabase-db psql -X -U postgres -d postgres -At <<'SQL'
+SELECT 'group=' || id || '|' || nome_do_grupo FROM groups ORDER BY nome_do_grupo;
+SELECT 'empresa=' || id || '|' || COALESCE(nome_fantasia,razao_social) || '|g=' || group_id
+FROM empresas WHERE status='Ativa' ORDER BY 1;
+SQL
+
+# Se só houver seed sintético A (aaaaaaaa… / cccccccc… / c2c2c2c2…), alinhar NOMES
+# (sem CNPJ real). Ajuste os UUIDs se a consulta acima for diferente.
+docker exec -i supabase-db psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 <<'SQL'
+UPDATE groups SET nome_do_grupo = 'Grupo CPA', updated_at = timezone('utc', now())
+ WHERE id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+UPDATE empresas SET
+  razao_social = 'CPA FERRO E ACO LTDA',
+  nome_fantasia = 'CPA ferro e aço',
+  updated_at = timezone('utc', now())
+ WHERE id = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
+UPDATE empresas SET
+  razao_social = '3Z LTDA',
+  nome_fantasia = '3Z LTDA',
+  updated_at = timezone('utc', now())
+ WHERE id = 'c2c2c2c2-cccc-4ccc-8ccc-c2c2c2c2c2c2';
+SQL
+
+export OWNER_GROUP_ID='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+export OWNER_EMPRESA_ID='cccccccc-cccc-4ccc-8ccc-cccccccccccc'
+
+CONFIRM_OWNER_ADMIN_PROFILE=YES \
+  OWNER_EMAIL='vinicius.zuccaro@gmail.com' \
+  DEMOTE_SYNTH=YES \
+  bash scripts/vps/provision-owner-admin-profile.sh
+
+CONFIRM_SPA_LOGIN_REBUILD=YES ERP_DOCKER_NETWORK=supabase_default GIT_REF=HEAD \
+  bash scripts/vps/spa-login-rebuild-api-web.sh
+```
+
+No browser: clicar **Sair** → login com **vinicius.zuccaro@gmail.com** (não Gate D). O canto inferior esquerdo deve mostrar **Vinicius Zuccaro**, não Gate D Synth. Seletor: Grupo CPA + CPA ferro e aço + 3Z LTDA.
+
+## ACESSO #91 — mesclado na main; aguarda deploy VPS (2026-09-27)
+
+| Campo | Valor |
+|---|---|
+| **Merge main** | **SIM** `4daad5f9` (PR #91 — seletor empresas + logout HTTP) |
+| **CI main** | em validação pós-merge |
+| **SHA ativo VPS** | **ainda NÃO** — build antigo explica seletor vazio após login novo |
+| **Login proprietário** | **PENDENTE** após paste abaixo |
+
+### PASTE_VPS #91 — rebuild + vincular proprietário (colar no SSH da VPS)
+
+```bash
+cd /opt/erp-zuccaro
+git fetch origin main
+git checkout --detach origin/main
+git merge-base --is-ancestor 4daad5f9 HEAD || { echo "BLOCKED: main sem merge #91"; git rev-parse HEAD; exit 1; }
+echo "main_tip=$(git rev-parse --short HEAD)"
+
+# 1) Descobrir UUIDs reais (Grupo CPA / empresas) — sem imprimir token:
+docker exec -i supabase-db psql -X -U postgres -d postgres -At <<'SQL'
+SELECT 'group=' || id || '|' || nome_do_grupo FROM groups ORDER BY nome_do_grupo;
+SELECT 'empresa=' || id || '|' || COALESCE(nome_fantasia, razao_social) || '|group=' || group_id
+FROM empresas WHERE status = 'Ativa' ORDER BY nome_fantasia NULLS LAST, razao_social;
+SQL
+
+# 2) Substitua os UUIDs abaixo pelos da consulta (Grupo CPA + uma empresa, ex. CPA ferro e aço):
+export OWNER_GROUP_ID='<uuid-grupo-cpa>'
+export OWNER_EMPRESA_ID='<uuid-cpa-ferro-e-aco>'
+
+CONFIRM_OWNER_ADMIN_PROFILE=YES \
+  OWNER_EMAIL='vinicius.zuccaro@gmail.com' \
+  DEMOTE_SYNTH=YES \
+  bash scripts/vps/provision-owner-admin-profile.sh
+
+# 3) Rebuild API + SPA com o código da main (seletor + logout):
+CONFIRM_SPA_LOGIN_REBUILD=YES ERP_DOCKER_NETWORK=supabase_default GIT_REF=HEAD \
+  bash scripts/vps/spa-login-rebuild-api-web.sh
+
+docker inspect -f 'name={{.Name}} image={{.Config.Image}} id={{.Id}}' erp-api-dev erp-web-dev
+curl -sS http://127.0.0.1:3080/api/v1/meta | python3 -c 'import sys,json;m=json.load(sys.stdin);print(m.get("runtime"), (m.get("auth") or {}).get("mode"))'
+```
+
+Depois no navegador **novo**: abrir erp-dev → login com a conta real → confirmar Grupo CPA, CPA ferro e aço e 3Z LTDA no seletor → abrir Comercial.
+
+## ACESSO — logout travado sem empresa (2026-09-27)
+
+| Campo | Valor |
+|---|---|
+| **Problema** | Usuário sem empresa/bloqueado não consegue sair (botão Sair só limpava sessão local e não voltava ao login) |
+| **Correção** | `AuthContext.logout` + `auth.logout` HTTP limpam Bearer e recarregam `/`; Layout usa `useAuth().logout`; botão **Sair** no header; escape **Sair e entrar com outra conta** nas telas GuardRails / banner sem empresa |
+| **Workaround imediato (antes do deploy)** | No console do browser em `erp-dev`: `localStorage.removeItem('base44_access_token'); localStorage.removeItem('erp_runtime_scope'); location.assign('/');` |
+| **PR** | #91 |
+
+## ACESSO — seletor de empresas vazio + GuardRails (2026-09-27)
+
+| Campo | Valor |
+|---|---|
+| **Problema** | Dropdown EMPRESA vazio; banner “selecione empresa”; tela “Acesso necessário”; usuário ainda como Gate D Synth Actor |
+| **Causa** | (1) Sessão HTTP só colocava 0–1 empresa em `empresas_vinculadas` e espelhava stub “Empresa ERP DEV”, sem listar Postgres. (2) `createHttpHybridClient` reutilizava `auth.isAuthenticated` local → GuardRails falhava com sessão Bearer válida. |
+| **Correção** | `GET/POST /api/v1/auth/session` devolve `group_name` + `empresas[]` do grupo; SPA espelha nomes reais; `buildHttpSessionUser` preenche vínculos; hybrid client usa auth HTTP; auto-seleciona 1ª empresa no boot. |
+| **Testes** | `server/tests/auth-session-password.test.ts` 3/3; `tests/erp-http-session.test.js` 13/13; `tsc` server OK |
+| **Deploy** | Após merge: rebuild SPA+API na VPS; **logout** do synth; **login** com a conta proprietária; validar Grupo CPA + CPA ferro e aço + 3Z LTDA no seletor |
+
+## INTEGRAÇÃO MAIN — registro separado (2026-09-27T09:55Z)
+
+Campos **separados** (não misturar):
+
+| Campo | #45 acesso | #46 alçada | #47 margem | #49 à vista |
+| --- | --- | --- | --- | --- |
+| **Merge em `main`** | SIM `da6fc9f0` | SIM `f98f2987` | SIM `b6897724` (tip `a261790d` ancestral) | SIM `534743de` (tip `ef72c4bd` ancestral) |
+| **CI da `main` após merge** | SUCCESS @ `da6fc9f0` | SUCCESS @ `f98f2987` | SUCCESS @ `b6897724` | SUCCESS @ `534743de` |
+| **SHA ativo na VPS** | **NÃO** — deploy ainda não executado | N/A código-only | N/A | N/A |
+| **Teste login proprietário** | **PENDENTE** (humano: logout/login + config + empresas) | N/A | N/A | N/A |
+
+Main tip após lote de merges: **`534743de`** (+ docs `4b78b9ec`+). Sem novas PRs empilhadas nesta janela. Codex: revisão cruzada dos merges + organizar #68–#89 sobre #50–#67.
+
+### PASTE_VPS #45 — deploy controlado (humano; NÃO executado pelo agente)
+
+Pré-requisitos: `OWNER_GROUP_ID` + `OWNER_EMPRESA_ID` reais; backup/rollback tags; Web Console VPS.
+
+```bash
+cd /opt/erp-zuccaro
+git fetch origin main
+git checkout --detach origin/main
+# Exige lote #45–#49 na árvore (merge tip 534743de); tip pode ser docs posterior.
+git merge-base --is-ancestor 534743de HEAD || { echo "BLOCKED: main sem merge #49 (534743de)"; git rev-parse HEAD; exit 1; }
+echo "main_tip=$(git rev-parse --short HEAD) lote_min=534743de"
+
+# Registrar ANTES (colar no STATUS — sem tokens):
+docker inspect -f '{{.Name}} {{.Id}} {{.Config.Image}}' erp-api-dev erp-web-dev 2>/dev/null || true
+
+export OWNER_GROUP_ID='<uuid>' OWNER_EMPRESA_ID='<uuid>'
+CONFIRM_OWNER_ADMIN_PROFILE=YES OWNER_EMAIL='vinicius.zuccaro@gmail.com' DEMOTE_SYNTH=YES \
+  bash scripts/vps/provision-owner-admin-profile.sh
+
+CONFIRM_SPA_LOGIN_REBUILD=YES ERP_DOCKER_NETWORK=supabase_default GIT_REF=HEAD \
+  bash scripts/vps/spa-login-rebuild-api-web.sh
+
+# Registrar DEPOIS + SHA ativo VPS:
+docker inspect -f 'name={{.Name}} image={{.Config.Image}} id={{.Id}}' erp-api-dev erp-web-dev
+curl -sS http://127.0.0.1:3080/api/v1/meta | python3 -c 'import sys,json;m=json.load(sys.stdin);print("runtime",m.get("runtime"));print("auth",(m.get("auth") or {}).get("mode"));print("pwd",(m.get("authSession") or {}).get("passwordLoginPath"))'
+```
+
+Rollback: `CONFIRM_SPA_LOGIN_ROLLBACK=YES bash scripts/vps/spa-login-rollback-api-web.sh`
+
+Após paste: proprietário testa logout/login, configurações e empresas. Só então marcar **Implantado** + **Login OK**.
+
+## #49 STATUS REAL — à vista libera desconto (rebase sobre #47) (2026-09-26T22:16Z)
+
+| Etapa | Estado |
+| --- | --- |
+| Implementado | **SIM** — `comercialCondicaoAvistaPolicy` + porta `alcadaConfig` + segregação #46 |
+| Testado | **SIM** — 36/36 (`desconto-alcada*` + `margem*` + `condicao-avista*`) |
+| CI | **PENDENTE** |
+| Mesclado | **NÃO** |
+| Implantado | **N/A** |
+
+## Comercial 360 / Onda 2 - condição à vista (rebase #49) (2026-09-26T22:16Z)
+
+- Branch `cursor/comercial360-onda2-avista-392b` empilhada sobre `origin/cursor/comercial360-onda2-margem-392b` (`a261790d`).
+- Cherry-picks: `2a37c353` feat à vista · `59857100` alcadaConfig/422 · `ce420fc4` testes segregação.
+- À vista = parcelas ativas com `dias === 0`. Liberação de alçada **somente** com `avistaLiberaDescontoSemAprovar === true` (fail-closed sem config).
+- Mantém segregação #46 (outro aprovador; à vista **dispensa** alçada, não autoaprova). Valida `ORCAMENTO_DESCONTO_INVALIDO` antes da isenção.
+- Margem CostPort (#47) preservada. Sem UI omnicanal.
+- Testes: `comercial-condicao-avista*.ts` + desconto/margem — **36/36 PASS**.
+
+## INTEGRAÇÃO MAIN — registro separado (2026-09-27T09:45Z)
+
+| Item | #45 | #46 | #47 | #49 |
+| --- | --- | --- | --- | --- |
+| Merge em `main` | **SIM** `da6fc9f0` | **SIM** `f98f2987` | em andamento | pendente |
+| CI da `main` após merge | **SUCCESS** @ `da6fc9f0` | **SUCCESS** @ `f98f2987` | pendente | pendente |
+| SHA ativo na VPS | **NÃO** | N/A | N/A | N/A |
+| Teste login proprietário | **PENDENTE** (humano) | N/A | N/A | N/A |
+
+Ordem: #45 → #46 → #47 → #49. Deploy #45 controlado só após este lote + IDs humanos.
+
+## #47 STATUS REAL — alçada margem (CostPort) (2026-09-26T20:40Z)
+
+| Etapa | Estado |
+| --- | --- |
+| Implementado | **SIM** — `costPort` no createApp + auditoria approve com avaliação |
+| Testado | **SIM** — 11/11 unit · 4/4 HTTP (wiring createApp, sem mutar service.costs) |
+| CI | **PENDENTE** @ `280629b5` |
+| Re-review Codex | **PENDENTE** (fechamento funcional: wiring + audit) |
+| Mesclado | **NÃO** (base #46 ainda aberta) |
+| Implantado VPS | **N/A** |
+
+Pilha Onda 2: #46 desconto → #47 margem → #49 à vista. Legado prep #48 (sem HD). #45 acesso: scripts P1 corrigidos em `af8fafd5`; **implantado BLOCKED** (humano VPS + re-login).
+
+## Comercial 360 / Onda 2 - alçada de margem mínima (2026-09-26T17:45Z)
+
+- Branch `cursor/comercial360-onda2-margem-392b` (empilhada sobre #46; PR própria).
+- Custo **não** está no Produto MASTER DATA (`PRODUTO_FORBIDDEN_OPERATIONAL_FIELDS`). Porta opcional `ComercialCostPort`: ausente/null → **não inventa** custo (skip); stub/porto real → líquido vs custo com comparação inteira em micros; abaixo da mínima (default 0 bps = não vender abaixo do custo) exige `Comercial.{orcamento|pedido}.aprovar`.
+- Fail-closed 403 `MARGEM_ALCADA_DENIED`. Sem migration, rota ou módulo paralelo. Defaults fail-closed; sem percentuais de negócio inventados.
+- Testes: `comercial-margem-alcada.test.ts` + `comercial-margem-alcada-http.test.ts` (create Orçamento/Pedido + update com custo mutável).
+- #46: segregação desconto (outro aprovador + audit `approve` + catch só `PERMISSION_DENIED`) no onto; **mesclado NÃO**. #45: acesso owner — **implantado NÃO** (depende humano VPS + re-login).
+- Próximo Onda 2 após merge desta frente: condições/parcelas/promoções ou inventário legado sintético (HD indisponível).
+
+## #45 MERGE — acesso owner (2026-09-27T09:35Z)
+
+| Etapa | Estado |
+| --- | --- |
+| Implementado | **SIM** |
+| Mesclado em `main` | **SIM** — merge `da6fc9f0` (HEAD branch `48aaa4dc`) |
+| CI da `main` | **SUCCESS** @ `da6fc9f0` |
+| SHA ativo na VPS | **NÃO** |
+| Teste login proprietário | **PENDENTE** |
+
+## #46 STATUS REAL — alçada desconto (2026-09-26T22:20Z)
+
+| Etapa | Estado |
+| --- | --- |
+| Implementado | **SIM** — P1 segregação (outro aprovador + audit `approve`) + P2 catch só `PERMISSION_DENIED` |
+| Testado | **SIM** — 14/14 alcada unit+HTTP (autoaprovação 403; timeout → 500 não mascarado) |
+| CI | **PENDENTE** neste HEAD |
+| Re-review Codex | **PENDENTE** — bloqueios discussion_r4112240714 / r4112240716 |
+| Mesclado | **NÃO** |
+| Implantado VPS | **N/A** |
+
+Fluxo canônico: create com desconto acima da livre → 403 mesmo com `aprovar` (sem autoaprovação). Update/convert: ator com `aprovar` ≠ criador (audit create) + log `approve`. Falha operacional RBAC propaga (não vira `DESCONTO_ALCADA_DENIED`).
+
+
+## #46 STATUS REAL — alçada desconto (2026-09-26T17:30Z)
+
+| Etapa | Estado |
+| --- | --- |
+| Implementado | **SIM** — HEAD `4d0c50f7` |
+| Testado | **SIM** — 9/9 alcada unit+HTTP |
+| CI | **SIM** (frontend+backend SUCCESS nos checks do PR) |
+| Re-review Codex | **SIM** — aprovação técnica no delta P1; merge aguarda gates |
+| Mesclado | **NÃO** |
+| Implantado VPS | **N/A** (somente código/CI; sem deploy deste PR) |
+
+## Comercial 360 / Onda 2 - alçada P1 truncamento <1 bp (2026-09-26T17:20Z)
+
+- Achado Codex no HEAD `9415094f`: `descontoBps` truncava BigInt → desconto 0.01/1000 (0.1 bp) passava com alçada 0.
+- Fix: comparação inteira `descontoMicros * 10000n > subtotalMicros * lim` em `descontoExcedeAlcadaLivre`.
+- Testes: regressão unitária + HTTP create/update/convert sem `aprovar` → 403 exact + sem persistência (9/9 PASS).
+- Pedido Codex: re-revisar novo HEAD. #45 permanece independente (acesso).
+
+## Comercial 360 / Onda 2 - alçada HTTP exact DESCONTO_ALCADA_DENIED (2026-09-26T17:15Z)
+
+- Avanço #46 (branch separada; não bloqueia #45): teste HTTP exacto Orçamento/Pedido — criador sem `aprovar` → **403** `{ code: DESCONTO_ALCADA_DENIED }`; aprovador → 201.
+- Arquivo: `server/tests/comercial-desconto-alcada-http.test.ts` (5/5 com unitários).
+- Próximo Onda 2 nesta branch: margem/custo sensível (permissão própria), após re-review Codex da alçada.
+
+## Comercial 360 / Onda 2 - alçada de desconto (2026-09-26T16:40Z)
+
+- Branch `cursor/comercial360-onda2-alcada-desconto-392b` (separada da #45).
+- Política pura `comercialDescontoAlcadaPolicy`: desconto > alçada livre (0 bps) exige `Comercial.{orcamento|pedido}.aprovar`.
+- Orçamento/Pedido create/update/convert aplicam a regra após snapshot de preço; fail-closed 403 `DESCONTO_ALCADA_DENIED`.
+- Sem módulo paralelo; reutiliza agregados e RBAC existentes. UI `AprovacaoDescontos*` permanece a superfície legada.
+- Testes: alcada 3/3 + orc/ped service/http/onda2 — PASS.
+- #45 segue com RBAC owner explícito (implantação VPS após re-review Codex).
+
+## #45 STATUS REAL — acesso owner (2026-09-27T00:00Z)
+
+| Etapa | Estado |
+| --- | --- |
+| Implementado (código) | **SIM** — + restore usa `empresa_id` do perfil (não preferência local revogada) |
+| Testado (local) | **SIM** — erp-http-session 13/13 (A→B + fallback cruzado) |
+| CI | **PENDENTE** neste HEAD |
+| Re-review Codex | **PENDENTE** — P2 tenant local revogado |
+| Mesclado em `main` | **NÃO** |
+| Implantado VPS | **NÃO** — só após Codex OK + IDs humanos + logout/login real |
+
+`resolveRefreshEmpresaId`: vínculo explícito do perfil prevalece; perfil de Grupo só preserva preferência autorizada no mesmo grupo; fallback entre grupos não transporta empresa antiga.
+
+## #45 STATUS REAL — acesso owner (2026-09-26T22:05Z)
+
+| Etapa | Estado |
+| --- | --- |
+| Implementado (código) | **SIM** — scripts VPS + restore sessão via GET `/auth/session` + RBAC sem bypass admin |
+| Testado (local) | **SIM** — scripts reais 11/11 · erp-http-session 9/9 · auth-session 3/3 |
+| CI | **PENDENTE** neste HEAD |
+| Re-review Codex | **PENDENTE** — sessão/RBAC + scripts |
+| Mesclado em `main` | **NÃO** |
+| Implantado VPS | **NÃO** — só após Codex OK + IDs humanos + logout/login real |
+
+Lote sessão/RBAC: `refreshErpHttpSessionFromServer` (Bearer validado); `permissoes` no perfil HTTP; `ProtectedSection`/`usePermissions` sem bypass `role=admin`; espelho `http_perfil_*` com árvore server-side. Scripts: preflight portas + restore cp fail-closed.
+
+### PASTE_VPS (só após Codex OK + IDs humanos) — registrar digests
+
+```bash
+cd /opt/erp-zuccaro
+git fetch origin cursor/spa-login-http-supabase-392b
+git checkout --detach origin/cursor/spa-login-http-supabase-392b
+# Registrar ANTES:
+docker inspect -f '{{.Id}} {{.Config.Image}} {{index .RepoDigests 0}}' erp-api-dev erp-web-dev 2>/dev/null || true
+export OWNER_GROUP_ID='<uuid>' OWNER_EMPRESA_ID='<uuid>'
+CONFIRM_OWNER_ADMIN_PROFILE=YES OWNER_EMAIL='vinicius.zuccaro@gmail.com' DEMOTE_SYNTH=YES \
+  bash scripts/vps/provision-owner-admin-profile.sh
+CONFIRM_SPA_LOGIN_REBUILD=YES ERP_DOCKER_NETWORK=supabase_default GIT_REF=HEAD \
+  bash scripts/vps/spa-login-rebuild-api-web.sh
+# Registrar DEPOIS (colar evidência sanitizada — sem tokens):
+docker inspect -f 'name={{.Name}} image={{.Config.Image}} id={{.Id}}' erp-api-dev erp-web-dev
+curl -sS http://127.0.0.1:3080/api/v1/meta | python3 -c 'import sys,json;m=json.load(sys.stdin);print("runtime",m.get("runtime"));print("auth", (m.get("auth") or {}).get("mode"));print("pwd",(m.get("authSession") or {}).get("passwordLoginPath"))'
+```
+
+## #45 Codex P1 (cab15caa) — min(uuid), if invertido, rebuild, restore seletivo (2026-09-26T17:10Z)
+
+- Achados Codex do HEAD `cab15caa` corrigidos na mesma branch #45:
+  1. **sem `min(uuid)`**: count + `SELECT id` separados no provision.
+  2. **`if docker exec` não invertido**: exit 0 → `transaction=COMMITTED`; falha → exit 4 sem postcheck/OK.
+  3. **rebuild**: `compose build` **antes** de stop; `trap ERR` + `SWAP_STARTED` restaura 3080/3081 se a troca falhar.
+  4. **backup seletivo JSON** + `CONFIRM_OWNER_ADMIN_RESTORE=YES` (sem replay `pg_dump --data-only`).
+- Sessão SPA: `expiresAt`/`expires_in`, fail-closed em expirada/adulterada; troca de empresa atualiza `erp_runtime_scope`.
+- Testes: `vps-owner-provision-guard` 5/5 · `erp-http-session` 7/7 · `owner-provision-sql` (PGlite) 2/2 · `auth-session-http-exact` 2/2 · `owner-permission-tree` 2/2 (HTTP 200/403 exactos).
+- HEAD `67a3284b` · CI [36257722349](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/36257722349) frontend+backend **SUCCESS**. Comentário de re-review Codex postado na #45.
+- **VPS:** não executar até re-review Codex + humano com `OWNER_GROUP_ID`/`OWNER_EMPRESA_ID`; depois logout/login real.
+- #46 permanece em branch separada (avançada com HTTP exact alçada); não bloqueia esta correção de acesso.
+
+## #45 Codex P1 — RBAC explícito + backup + rollback fail-closed (2026-09-26T16:30Z)
+
+- Achados Codex corrigidos na branch #45 (sem rodar VPS ainda):
+  1. Grupo/Empresa explícitos + `empresas.group_id` conferido (já no lote anterior; mantido).
+  2. **Sem `*`**: `scripts/vps/owner-admin-permissoes.json` + `OWNER_ERP_PERMISSION_TREE` (Cadastros/Comercial/Sistema); testes 403 para comum e ação fora da allowlist.
+  3. Backup `profiles` antes da TX + demote synth na mesma TX + rollback de imagens; rollback/rebuild **recusam** container desconhecido em 3080/3081.
+- Testes: `owner-permission-tree` 2/2 PASS · HEAD `f4910e3c`.
+- **Implantação VPS:** após re-review Codex + humano com `OWNER_GROUP_ID`/`OWNER_EMPRESA_ID`; registrar SHA imagens + bundle; validar login owner.
+- Próximo código paralelo: Comercial 360 Onda 2 alçada/desconto/margem em branch separada.
+
+## #43 merged + provision/rebuild endurecidos (#45) (2026-09-26T16:20Z)
+
+- **#43 MERGED** em `main` @ `f37b8a65` · CI main [36254946184](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/36254946184) frontend+backend **SUCCESS** (seed Central 360 corrigido).
+- **#45** (não executar o script antigo na VPS):
+  - `provision-owner-admin-profile.sh`: exige Auth única (=1), perfil único (0|1), `OWNER_GROUP_ID`+`OWNER_EMPRESA_ID` explícitos e conferidos **antes** de UPDATE; owner+demote synth na **mesma TX**; falha se `owner_admin_ativos`/`synth_admin_ativos` ≠ esperados.
+  - `spa-login-rebuild-api-web.sh`: preserva 3080/3081, grava `.spa-login-rollback-tags`, auto-rollback em falha de health/marker.
+  - Novo: `spa-login-rollback-api-web.sh` (rollback executável com `CONFIRM_SPA_LOGIN_ROLLBACK=YES`).
+- **Não rodar** provision/rebuild na VPS até o humano colar o HEAD novo com `OWNER_GROUP_ID`/`OWNER_EMPRESA_ID`.
+
+## Owner admin — rebuild VPS confirmado (2026-09-26T14:58Z)
+
+- Evidência Web Console (sanitizada): `SPA_LOGIN_REBUILD_OK` · `merge_sha8=d696c00b` · `spa_asset=/assets/index-DUZjZKV8.js` · `spa_login_form_in_bundle=YES` · `auth_mode=supabase_user` · `password_login_path=/api/v1/auth/session` · `browser_login=True` · health 3080/3081=200 · runtime `ERP-RUNTIME-08B`.
+- Probe externo agente: SPA 200 com `index-DUZjZKV8.js`; bundle **sem** “Administrador DEV” forçado; meta API alinhada.
+- Rollback tags: `pre-spa-login-20260926-145653` (api/web).
+- **Pendente humano:** (1) se ainda não rodou — `provision-owner-admin-profile.sh` (`owner_admin_ativos=1` · `synth_admin_ativos=0`); (2) hard refresh + **logout/login com a conta real** e validar admin (módulos + empresas).
+- #45 CI verde no mesmo SHA. #44 CLOSED. #43 MERGEABLE (merge humano → CI main).
+
+## Owner admin real + demote synth (2026-09-26T14:55Z)
+
+- Objetivo: vincular `vinicius.zuccaro@gmail.com` como admin proprietário (role + `permissoes.*` + grupo/empresa), sem privilegiar o synth.
+- Código: sessão BFF devolve `role`/`full_name`; SPA monta usuário via `buildHttpSessionUser` (admin só se `role=admin` no Postgres).
+- VPS script: `scripts/vps/provision-owner-admin-profile.sh` (owner admin + `DEMOTE_SYNTH=YES`).
+- Implantado agora em `erp-dev`: bundle `index-BL-7pNHC.js` (ainda força “Administrador DEV” — **pré** deste lote). API `authSession.passwordLoginPath` + `supabase_user` OK. HTTPS OK — **não** reexecutar script #44.
+- PR #45 aberta (branch deployada). PR #44: HTTPS já OK → encerrar. PR #43 MERGEABLE/CI verde → merge humano para CI da `main`.
+- **Validação humana obrigatória:** após colar o bloco VPS abaixo + logout/login com a conta real, confirmar módulos/empresas e que o synth não é admin.
+
+### PASTE_TO_GIT_VPS (sanitizado — Web Console) — **somente após pull do HEAD novo**
+
+```bash
+cd /opt/erp-zuccaro
+git fetch origin cursor/spa-login-http-supabase-392b
+git checkout --detach origin/cursor/spa-login-http-supabase-392b
+
+# OBRIGATÓRIO: grupo/empresa explícitos (não inventar — conferir no DB antes)
+export OWNER_GROUP_ID='<uuid-grupo>'
+export OWNER_EMPRESA_ID='<uuid-empresa>'
+
+CONFIRM_OWNER_ADMIN_PROFILE=YES \
+  OWNER_EMAIL='vinicius.zuccaro@gmail.com' \
+  DEMOTE_SYNTH=YES \
+  bash scripts/vps/provision-owner-admin-profile.sh
+# Esperado: precheck_ok=YES · owner_auth_count=1 · owner_admin_ativos=1 · synth_admin_ativos=0
+
+CONFIRM_SPA_LOGIN_REBUILD=YES ERP_DOCKER_NETWORK=supabase_default \
+  GIT_REF=HEAD \
+  bash scripts/vps/spa-login-rebuild-api-web.sh
+# Rollback se preciso:
+# CONFIRM_SPA_LOGIN_ROLLBACK=YES ERP_DOCKER_NETWORK=supabase_default \
+#   bash scripts/vps/spa-login-rollback-api-web.sh
+```
+
+**Agente: não executar na VPS.** Humano cola evidência sanitizada + valida login owner.
+
+
+## SPA login — acesso total DEV (2ª correção) (2026-09-26T14:45Z)
+
+- Bundle anterior já tinha “Administrador DEV”, mas contexto HTTP ainda usava `localApiUser` → sem empresa real + entity create RBAC no espelho.
+- Fix: `useContextoGrupoEmpresa` usa sessão HTTP; espelho via `upsertHttpTenantLocalMirror` (sem RBAC); admin em `userTemAcessoEmpresa`; login BFF preenche `empresa_id` via COALESCE.
+- Colar VPS: grant profile + rebuild **api e web** + logout/login.
+
+
+
+## Comercial 360 / Onda 2 - CI HTTP fixtures + snapshot preço (2026-09-25T20:05Z)
+
+- Causa CI vermelha: HTTP Orçamento/Pedido usavam `TabelaPrecoService` real (memória vazia) → 404 no create após Onda 2 exigir `resolveSalePrice`.
+- Fix: stub `prices.resolveSalePrice` nos fixtures `runtime08c-orcamento-http` e `runtime09-pedido-http` (mesmo padrão dos service tests).
+- Testes locais: HTTP orc/ped + onda2 + service — 33/33 PASS.
+- Ordem: #40 e #39 já MERGED; esta #41 em merge após rebase em main; DNS ainda NX (Registro.br).
+
+## Comercial 360 / Onda 2 - snapshot de preço em Orçamento/Pedido (2026-09-25)
+
+- Política explícita: no `create`/`update` EM_ABERTO, `preco_unitario` vem do servidor via `TabelaPrecoService.resolveSalePrice` (tabela do ClienteEmpresa → fallback padrão Empresa). Payload do cliente **não** é autoridade.
+- Conversão Orçamento→Pedido **preserva** snapshots do orçamento (não reconsulta tabela atual = não-retroatividade). Pedido editado com `orcamento_id` também não reconsulta.
+- Fail-closed: sem preço autorizado → `ORCAMENTO_PRECO_INDISPONIVEL` / `PEDIDO_PRECO_INDISPONIVEL` (422).
+- Reutilizado: `TabelaPrecoService`/`resolvePrice`, repositórios e RBAC Comercial existentes. Sem migration, rota nova ou módulo paralelo. Alçadas/margem/desconto aprovado ficam para lote seguinte da Onda 2.
+- Testes: `runtime-onda2-preco-snapshot.test.ts` + regressão orçamento/pedido service/security + `runtime07b` — PASS.
+- Branch `cursor/comercial360-onda2-preco-snapshot-392b` (separada da #39). Sem alteração 3080 neste merge.
+- Próximo Onda 2: alçada/desconto/margem; CRM Central 360 permanece BLOCKED (#39) até decisão A/B.
+### Ordem Save/merge/DNS — progresso (2026-09-25T20:55Z)
+
+- **Save environment:** OK — build `bld-20260925-ba80fcc2` (CONFIG_CHANGE) sucedido após proposta `bld-20260925-0b7239f1`.
+- **Merge #40:** MERGED → `main` @ `1db7dc0c` (Gate F docs + nginx + smoke + DNS Registro.br).
+- **Merge #39:** MERGED → `main` @ `0a0fa061` (Cliente 360 + fingerprint).
+- **Merge #41:** conflito STATUS resolvido; merge em andamento.
+- **DNS/HTTPS:** ainda NX — NS autoritativo Registro.br (`a.auto.dns.br`/`b.auto.dns.br`); criar A `erp-dev`/`api-erp-dev` lá (ou mudar NS). Acesso diário **não** concluído.
+
+## Comercial 360 / Onda 3 - revisão Cursor APPROVED (2026-09-25T20:00Z)
+
+- HEAD `69c1adc7` · CI verde · mergeable CLEAN.
+- Fingerprint FNV-1a: tokens mesmo length → queryKeys distintos; teste reproduz colisão length-only.
+- Bearer fail-closed · flag HTTP 360 **desligada** · PII/tenant/vínculo ClienteEmpresa: testes backend 4/4 PASS.
+- Sem bloqueador de merge de código. PR **#40** já MERGED em `main` (`1db7dc0c`).
+- DNS/HTTPS externo e acesso diário: ainda **não** concluídos (Registro.br).
+
+## Comercial 360 / Onda 3 - cache: tokens mesmo length (2026-09-25)
+
+- Bug: `central360SessionKey` usava só `t${length}` — duas sessões com Bearer distintos de mesmo comprimento compartilhavam queryKey.
+- Fix: fingerprint FNV-1a (`t{len}_{hex8}`) em `httpApiClient.central360SessionKey`; não coloca o token no queryKey.
+- Teste: `duas sessões com tokens diferentes de comprimento idêntico invalidam o cache` (pré-condição length-only colide).
+- Acesso diário externo **não** concluído: faltam DNS/HTTPS + prova de navegação fora da VPS (#40). Codex revisa esta #39.
+
+## Comercial 360 / Onda 3 - cache painel + Bearer (2026-09-25)
+
+- `CentralCliente360Panel`: `staleTime=0` · `gcTime=0` · `refetchOnMount=always` — sem reaproveitar payload entre Grupo/Empresa/ator/sessão.
+- Token Bearer permanece obrigatório; flag `VITE_ERP_HTTP_CLIENTE_360` **desligada**.
+- Testes: `central-cliente-360-session.test.js` (+ política de cache). CI no novo HEAD.
+- DNS/HTTPS externo: frente VPS **#40** (prep + smoke HTTPS).
+
+## Comercial 360 / Onda 3 - Bearer sessão no Cliente 360 (2026-09-25)
+
+- `DetalhesCliente` obtém token via `resolveErpAuthSessionToken` (`erp_runtime_scope.token` → `base44_access_token` / appParams) e passa a `CentralCliente360Panel`.
+- Painel exige Bearer para disparar query; sem sessão mostra alerta fail-closed. `queryKey` inclui `sessionKey` (sem segredo) + grupo/empresa/ator.
+- Testes: `tests/central-cliente-360-session.test.js` — Bearer, ausência de sessão (401), 403, troca empresa/usuário. **Não** ativa `VITE_ERP_HTTP_CLIENTE_360` neste lote (aguardaprova supabase_user).
+- Artefatos Gate F (browser smoke/evidências) movidos para a frente VPS **#40**. Unban do provision permanece no script compartilhado.
+- **Sem merge** automático · CRM Central ainda BLOCKED até A/B.
+
+## Comercial 360 / Onda 3 - correções Codex P1 + UI + browser URL (2026-09-25)
+
+- P1 corrigidos na #39: (1) PII mascarada sem `dados-sensiveis.visualizar`; (2) vínculo ClienteEmpresa obrigatório na Empresa do contexto (404 seguro); (3) blocos `forbidden`/`unavailable` com `meta=null` e falha parcial sem derrubar a Central.
+- Testes: `runtime-onda3-cliente-central360.test.ts` 4/4 PASS (PII, 2 empresas mesmo Grupo, falha parcial).
+- UI: `DetalhesCliente` + `CentralCliente360Panel` (opt-in `VITE_ERP_HTTP_CLIENTE_360=true` — **ainda desligado** até prova supabase_user).
+- Gate F browser/evidências: ver PR **#40** (frente VPS). SPA canônica `3081` ≠ API `3080`.
+- **Sem merge** da #39 — aguarda revisão Codex do novo HEAD.
+
+## Comercial 360 / Onda 3 - inventário CRM BLOCKED (2026-09-25)
+
+- Inventário: `Oportunidade`/`Interacao`/`Campanha` só em localBase44/Base44; **zero** migration/HTTP canônico no server.
+- Consumidores: `CRM.jsx`, `crmOportunidadePolicy`, Site CPA, scorer/churn, PesquisaUniversal.
+- Central 360 mantém `blocks.crm=skipped` (`CRM_CANONICAL_HTTP_PENDING`) — **não** cria CRM paralelo (Regra-Mãe).
+- Evidência/contrato: `docs/COMERCIAL_360_ONDA_3_CLIENTE_CRM.md` § Inventário CRM.
+- **BLOCKED** preencher CRM na Central 360 até decisão humana: (A) migração canônica ou (B) adaptador somente-leitura do legado.
+- PR #39 MERGEABLE · CI verde. PR #40 (docs Gate F) MERGEABLE.
+- Próximo código liberado sem criar módulo: snapshot de preço Onda 2 em Orçamento/Pedido (política comercial explícita) **ou** autorização A/B do CRM.
+
+## Comercial 360 / Onda 3 - Central Cliente 360 + Local/Obra (2026-09-25)
+
+- Extensão do read-model: blocos `locais` e `obras` via `ClienteLocalService`/`ObraService` existentes (paginação, RBAC fail-closed, projeção sem logradouro/fingerprint).
+- Bloco `crm` permanece `skipped` (`CRM_CANONICAL_HTTP_PENDING`) — Oportunidade só no localBase44; sem HTTP canônico no server (não duplicar).
+- Query: `locais_limit/offset`, `obras_limit/offset`. Sem migration, seed, frontend HTTP ou alteração da 3080.
+- Testes: `runtime-onda3-cliente-central360.test.ts` 3/3 PASS (composição Local/Obra, RBAC parcial, isolamento A/B).
+- Próximo: endpoint CRM canônico (inventário de consumidores) antes de preencher o bloco; Financeiro/Fiscal somente com contrato dos módulos donos.
+
+## Comercial 360 / Onda 3 - Central Cliente 360 read-model minimo (2026-09-25)
+
+- Branch `cursor/comercial360-onda3-cliente-392b` rebaseada em `main` (`894b0db8`); PR `#39` pós Gate F EXECUTED_OK (docs em `#40`).
+- Objetivo: primeiro checkpoint da Onda 3 — composição de leitura over mestres/operações canônicas, sem tabela espelho nem bloco financeiro/fiscal.
+- Reutilizado: `ClienteService`, `OrcamentoService`, `PedidoService`, rotas `/api/v1/clientes`, TenantGuard, RBAC Cadastros/Comercial e mascaramento de documento.
+- API: `GET /api/v1/clientes/:id/central-360` com paginação por bloco (`orcamentos_*`, `pedidos_*`, `empresas_*`, `locais_*`, `obras_*`). Resposta: identidade mascarada, `empresaLink` da Empresa em contexto, blocos `empresas`/`locais`/`obras`/`orcamentos`/`pedidos`/`crm` com status `ok|forbidden|unavailable|skipped`. `Cache-Control: no-store`. Sem migration, seed, frontend HTTP ou alteração da 3080.
+- Seguranca: escopo Grupo/Empresa obrigatório; base `cadastros.cliente.visualizar`; blocos fail-closed por permissão; filtro comercial por `clienteEmpresaId` do vínculo atual; cross-tenant 404 seguro; projeções sem itens/descrições de linha.
+- Testes focados: `server/tests/runtime-onda3-cliente-central360.test.ts` 3/3 PASS (composição, RBAC parcial + isolamento A/B, anti-mistura ClienteEmpresa). Backend `typecheck`/`build` PASS. `git diff --check` PASS.
+- Commit funcional: `9852854dfdef7760c07d3e8407cb46a3425ea361`. CI PR `36140836040` SUCCESS (4 checks). CI push `36140813552` SUCCESS.
+- Proximo: CRM HTTP canônico pendente de inventário. Gate F VPS fechado (`894b0db8` na 3080); docs `#40` na main.
+
+### Gate F — VPS EXECUTED_OK (contexto para Onda 3) (2026-09-25)
+
+- Promoção 3080 + Auth/smoke + cleanup §E **OK** · tag `comercial360-main-894b0db8`.
+- Evidências sanitizadas na PR **#40** (`cursor/gate-f-pos-merge-a-392b`); **#40 MERGED**.
+- Rollback: `erp-api-dev-r07b-pre-f-20260925-163531`. Sem re-promoção neste lote Onda 3.
+### Gate F — DNS ainda NX: NS é Registro.br (2026-09-25T20:50Z)
+
+- Humano marcou ações Hostinger como feitas; probe externo continua **NXDOMAIN** (`dig @8.8.8.8 erp-dev…` / `api-erp-dev…`).
+- Causa: nameservers autoritativos = `a.auto.dns.br` / `b.auto.dns.br` (Registro.br), não Hostinger. A records só no painel Hostinger **não** publicam.
+- Próximo: criar A `erp-dev` / `api-erp-dev` no DNS do **Registro.br** (ou mudar NS para Hostinger e republicar). Depois confirmar Caddy/CORS.
+- Acesso diário **ainda não** concluído. Smoke HTTPS não executável sem resolução pública.
+
+### Hotfix main — Central 360 seed + Onda 2 preço (2026-09-25T21:00Z)
+
+- Causa: após merge #41, `seedClienteComercial` cria Orçamento/Pedido sem stub de `resolveSalePrice` → 422 (preço indisponível) e CI `main` vermelha.
+- Fix: stub `prices` no fixture `runtime-onda3-cliente-central360.test.ts` (mesmo padrão dos HTTP fixtures Onda 2).
+- Testes locais 4/4 PASS. Branch `cursor/fix-central360-preco-seed-392b`.
+
+### Gate F — DNS/HTTPS: READY_WAITING_HUMAN (2026-09-25T20:12Z)
+
+- Agente **não** consegue criar A records: Hostinger MCP ausente neste ambiente.
+- Lado repo pronto: nginx `no-store` · smoke `reachability`/`vps_api`/`external_nav` · doc § checklist.
+- Ação humana pedida (setup actions): (1) A `erp-dev`/`api-erp-dev` na zona `cpaferroeaco.com.br`; (2) Caddy 443 + CORS na VPS `srv1982741`.
+- Após `DNS pronto` / `TLS pronto` no chat → agente valida dig + smoke e só então marca acesso diário.
+- Enquanto NX: **acesso diário NÃO concluído**.
+
+### Gate F — smoke HTTPS: VPS API ≠ navegação externa (2026-09-25T19:45Z)
+
+- Script `gate-f-smoke-https-external.sh` separado em camadas: `reachability` · `vps_api` · `external_nav` · `auto`.
+- `GATE_F_HTTPS_VPS_API=OK` (Auth/docker na VPS) **não** prova acesso do laptop.
+- Acesso diário só com `GATE_F_HTTPS_EXTERNAL_NAV=OK` fora da VPS + DNS/TLS.
+- Doc: `docs/vps/DNS_HTTPS_ERP_DEV.md` §5. DNS ainda **NX** — implantação diária **não** concluída.
+- Cache SPA fingerprint (#39 `69c1adc7`) e nginx no-store (#40) já publicados; falta DNS humano.
+
+### Gate F — cache SPA + prep DNS/HTTPS (2026-09-25T19:35Z)
+
+- **Cache nginx:** `deploy/nginx-erp.conf` — `index.html` / `/` / `/api|/health|/ready` com `Cache-Control: no-store`; assets hasheados seguem `immutable`.
+- **Cache UI (#39):** HEAD `d3ea2493` — Cliente 360 sem reaproveitar tenant no React Query (já no remoto).
+- **DNS/HTTPS prep (sem aplicar segredos):** `docs/vps/DNS_HTTPS_ERP_DEV.md` — A records `erp-dev`/`api-erp-dev`, Caddy→3081/3080, CORS, purge Hostinger.
+- **Smoke externo:** `scripts/vps/gate-f-smoke-https-external.sh` (HTTPS obrigatório; 400/403 ≠ sucesso; rejeita loopback).
+- **BLOCKED ainda:** DNS público NX — Hostinger MCP indisponível neste ambiente; registros A são ação humana no painel.
+- Evidência NX: `docs/vps/evidence/gate-f-https-external-dns-blocked-2026-09-25.txt`.
+- Próximo humano: criar A records → TLS 443 → CORS → purge cache → smoke HTTPS na VPS com `ERP_BROWSER_URL=https://erp-dev…`.
+
+### Gate F — HTTPS externo BLOCKED (DNS) (2026-09-25T19:15Z)
+
+- Probe fora da VPS: `erp-dev` / `api-erp-dev` / `erp.cpaferroeaco.com.br` → **Could not resolve host** · http=000.
+- Evidência: `docs/vps/evidence/gate-f-https-external-dns-blocked-2026-09-25.txt`.
+- Browser Gate F OK só em loopback `3081`. Sem login HTTPS externo possível até DNS/TLS.
+- 400/403 não avaliados (sem TLS). Promoção 3080 permanece EXECUTED_OK.
+
+### Gate F — browser login NAV OK (frente VPS, ex-#39) (2026-09-25T18:34Z)
+
+- Artefatos movidos da PR de código #39 para esta frente VPS (#40).
+- Auth unban · `http_token=200` · `tenant_headers_on_nav=YES` · **`nav_api_orc_list=200`** · `GATE_F_BROWSER_LOGIN_NAV=OK`.
+- Script: `scripts/vps/gate-f-smoke-browser-login-nav.sh` · SPA `3081` ≠ API `3080`.
+- Evidência: `docs/vps/evidence/gate-f-browser-login-nav-tenant-ok-2026-09-25.txt` (+ token_not_issued / SYNTH_PASS vazio / NAV ok intermediário).
+- Promoção 3080 já era **EXECUTED_OK** (`894b0db8`). Sem re-promover.
+
+### Gate F — VPS completo · próximo Onda 3 (2026-09-25T16:47Z)
+
+- Gate F **EXECUTED_OK**: promote `894b0db8` · smoke 3080 · cleanup §E.
+- Evidências em `docs/vps/evidence/gate-f-*` · PR docs **#40** **MERGED** (`1db7dc0c`).
+- **Próximo:** merge #39 (Cliente 360) → #41 (Onda 2); DNS ainda NX no Registro.br.
+
+### Gate F — cleanup §E OK pós-promote (2026-09-25T16:47Z)
+
+- `CONFIRM_GATE_D_CLEANUP=YES` · `GATE_D_CLEANUP_STATUS=OK`.
+- `http_pw_rotate=200` · `http_ban=200` · `login_rotated_pass=400` · `profile_unlinked=YES`.
+- `profiles_com_auth_count=0` · `profiles_synth_ativos=0` · `health_3080=200`.
+- Evidência: `docs/vps/evidence/gate-f-cleanup-ok-2026-09-25.txt`.
+- Gate F VPS **completo** (merge → build → canário → promote → smoke 3080 → cleanup).
+
+### Gate F — pós-promote Auth+smoke 3080 OK (2026-09-25T16:40Z)
+
+- Auth: `AUTH_SYNTHETIC_STATUS=OK` · `http_pw_update=200` · `auth_unban_attempted=YES`.
+- Mutação na **3080**: `orc_create=201` · `ped_convert=201` · `ped_convert_dup=409` · `mutation_no_auth=401`.
+- `GATE_D_MUTATION_SMOKE=OK` · `GATE_F_POST_PROMOTE_SMOKE=OK` · imagem `comercial360-main-894b0db8`.
+- Evidência: `docs/vps/evidence/gate-f-post-promote-smoke-ok-3080-894b0db8-2026-09-25.txt`.
+- Gate F VPS **fechado**. Próximo opcional: cleanup §E.
+
+### Gate F — promoção 3080 EXECUTED_OK (2026-09-25T16:35Z)
+
+- `CONFIRM_GATE_F_PROMOTE=YES` · IMAGE `comercial360-main-894b0db8` · `GATE_F_PROMOTE_STATUS=OK`.
+- Antes: `runtime07b-main-ca0bc5f3` · Depois: `comercial360-main-894b0db8`.
+- Rollback: `erp-api-dev-r07b-pre-f-20260925-163531` · `health_3080_after=200` · `auth_mode=supabase_user`.
+- Evidência: `docs/vps/evidence/gate-f-promote-ok-894b0db8-2026-09-25.txt`.
+- `EXECUTE_GATE_F=EXECUTED_OK` · `alter_3080=PERFORMED`.
+- Próximo VPS: re-provision Auth + `CANARY_PORT=3080` mutation smoke (sem re-promover).
+
+### Gate F — mutation OK na MAIN 894b0db8 (2026-09-25T16:30Z)
+
+- Canário `comercial360-main-894b0db8` · `ped_convert=201` · `ped_convert_dup=409` · `GATE_D_MUTATION_SMOKE=OK`.
+- Evidência: `docs/vps/evidence/gate-f-mutation-smoke-ok-894b0db8-2026-09-25.txt`.
+- `EXECUTE_GATE_F=AUTHORIZED_WAITING_PROMOTE` · script `gate-f-option-a-promote-3080.sh`.
+- Próximo VPS: `CONFIRM_GATE_F_PROMOTE=YES` com IMAGE `...894b0db8` (preserva R07B).
+
+### Gate F — mutation token_not_issued (ban §E) (2026-09-25T16:28Z)
+
+- Canário `894b0db8` OK · `refs_ensure=YES` · Auth provision `OK` · `http_pw_update=200`.
+- `http_token=400` · `token_not_issued` — user ainda banido pela limpeza §E (`ban_duration`).
+- Fix: provision passa `ban_duration=none` + limpa `auth.users.banned_until`.
+- Evidência: `docs/vps/evidence/gate-f-mutation-blocked-token-ban-2026-09-25.txt`.
+- Reexecutar provision+mutação na mesma sessão. Sem promoção 3080.
+
+### Gate F — mutation refs FAIL unique pós-cleanup (2026-09-25T16:15Z)
+
+- Build canário **OK**: `comercial360-main-894b0db8` · `GATE_F_BUILD_CANARY=OK` · 3080 intacta.
+- Auth OK · `refs_ensure=FAIL` · `uq_grupos_produto_group_codigo` (fixtures `GATED-GP` inativas no §E; INSERT tentou duplicar).
+- Fix: `gate-d-smoke-mutation-orc-ped.sh` reativa fixtures GATE_D antes do INSERT (unique ignora `ativo`).
+- Evidência: `docs/vps/evidence/gate-f-mutation-blocked-refs-unique-2026-09-25.txt`.
+- Reexecutar **só** provision+mutação (canário já na tag certa). Sem promoção ainda.
+
+### Gate F — merge #37 na main (2026-09-25T16:11Z)
+
+- PR **#37** **MERGED** → `main` @ `894b0db8` (`merge_sha8=894b0db8`).
+- Fix Orçamento map **na main** (`descricao_snapshot`) · ≠ `2fc2fc80`.
+- Evidência: `docs/vps/evidence/gate-f-merge-opcao-a-2026-09-25.txt`.
+- `EXECUTE_GATE_F=AUTHORIZED_WAITING_VPS_BUILD` · 3080 **ainda R07B**.
+- Próximo VPS: `CONFIRM_GATE_F_BUILD_RESMOKE=YES` + `gate-f-option-a-build-canary.sh` → Auth + mutação → só então promoção.
+
+### Gate F — AUTHORIZED opção A · WAITING_MERGE (2026-09-25)
+
+- Assinatura: **VINICIUS** · `2026-09-25` · opção **A** (merge+MAIN+re-smoke+promover).
+- Evidência: `docs/vps/evidence/gate-f-autorizacao-opcao-a-2026-09-25.txt`.
+- `EXECUTE_GATE_F=AUTHORIZED_WAITING_MERGE` · **3080 ainda R07B** (não promovida).
+- PR candidata: **#37** (CI verde · ready) com fix `20eda9e2` · **ainda OPEN** (`main`=@`2fc2fc80`).
+- Script pós-merge: `scripts/vps/gate-f-option-a-build-canary.sh` (rejeita `2fc2fc80`; não promove).
+- **BLOCKED:** merge #37 em `main`. Sem merge não há build/promoção.
+
+### Gate D — cleanup §E OK (2026-09-25T15:28Z)
+
+- `http_pw_rotate=200` · `http_ban=200` · `profile_unlinked=YES` · `fixtures_inactivated=YES`.
+- `profiles_com_auth_count=0` · `profiles_synth_ativos=0` · `login_rotated_pass=400` (ban efetivo).
+- `health_3080=200` · `health_canary=200` · `GATE_D_CLEANUP_STATUS=OK` · Gate F **não** autorizado.
+- Evidência: `docs/vps/evidence/gate-d-cleanup-ok-2026-09-25.txt`.
+- **Gate D VPS completo** (Auth · canário · Bearer · browser · mutação · negativos · limpeza). Próximo externo: Gate F só com termo/assinatura + digest alinhado (não promover MAIN `2fc2fc80` sem o fix); Onda 3 na PR `#39`.
+
+### Gate D — cleanup §E BLOCKED habilitacao (2026-09-25T15:25Z)
+
+- Auth OK de novo; fixtures: `chk_cliente_empresas_habilitacao` — `ativo=false` exige `situacao_comercial='INATIVO'` + `habilitado_operacao=false`.
+- Fix aplicado; reexecutar limpeza. Evidência: `docs/vps/evidence/gate-d-cleanup-blocked-habilitacao-2026-09-25.txt`.
+
+### Gate D — cleanup §E BLOCKED fixtures (2026-09-25T15:22Z)
+
+- Auth OK: `http_pw_rotate=200` · `http_ban=200` · `profile_unlinked=YES`.
+- Fixtures: `UPDATE cliente_empresas … bloqueado=true` violou `chk_cliente_empresas_bloqueio` (exige `motivo_bloqueio`/`bloqueado_em`/`bloqueado_por`).
+- Fix: inativar com `ativo=false` + `habilitado_operacao=false` **sem** setar `bloqueado`.
+- Evidência: `docs/vps/evidence/gate-d-cleanup-blocked-fixtures-2026-09-25.txt`.
+- Reexecutar limpeza na VPS (Auth já banido — idempotente); Gate F bloqueado.
+
+### Gate D — negatives tenant OK (2026-09-25T15:13Z)
+
+- Canário `comercial360-gate-d-2b45292e` · Auth OK · `positive_orc_list=200`.
+- `neg_no_auth=401` · `neg_invalid_token=401` · `neg_adulterated_group=403` · `neg_foreign_empresa=403` · `neg_missing_tenant_headers=400` · `neg_spoof_dev_headers=401`.
+- `GATE_D_NEGATIVES_SMOKE=OK` · `alter_3080=NOT_PERFORMED` · Gate F **não** autorizado.
+- Evidência: `docs/vps/evidence/gate-d-negatives-smoke-ok-2026-09-25.txt`.
+- Gate D canário **completo** (Auth · Bearer · browser · mutação · negativos). Limpeza §E registrada em `15:28Z`. Gate F só com termo/assinatura + digest alinhado.
+
+### Gate D — mutation Orçamento→Pedido OK (2026-09-25T14:37Z)
+
+- Canário from-checkout: `comercial360-gate-d-2b45292e` · `canary_from_checkout=YES` · `main_immutable_tag_used=NO`.
+- Auth OK · `refs_ensure=YES` · `orc_create=201` · `ped_convert=201` · `ped_convert_dup=409` · `ped_get=200` · `mutation_no_auth=401`.
+- `GATE_D_MUTATION_SMOKE=OK` · `alter_3080=NOT_PERFORMED` · Gate F **não** autorizado.
+- Evidência: `docs/vps/evidence/gate-d-mutation-smoke-ok-2026-09-25.txt`.
+- Gate D (Auth + Bearer + browser URL + mutação) **fechado no canário 3086**. Próximo no canário: negativos §D; F só com termo.
+
+### Gate D — mutation ped_convert=500 reconfirm MAIN imutável (2026-09-25T14:30Z)
+
+- Reexecução VPS: Auth OK · `refs_ensure=YES` · `orc_create=201` · `ped_convert=500` `INTERNAL_ERROR`.
+- Canário recriado com `IMAGE=comercial360-main-2fc2fc80` (tag MAIN imutável **sem** o fix do map Orçamento).
+- Evidência: `docs/vps/evidence/gate-d-mutation-blocked-convert-500-main-image-2026-09-25.txt`.
+- Correção operacional: `scripts/deploy/comercial360-canary-from-checkout.sh` (build `comercial360-gate-d-<sha8>` do HEAD da branch; 3080 intacta).
+- Mutação passa a reportar `canary_image` / `canary_image_is_main_immutable` e hint se 500 em MAIN.
+- Checklist §G atualizado — **não** recriar canário com tag MAIN para mutação.
+- Próximo VPS: pull + from-checkout + smoke + mutação; cole `PASTE_TO_GIT_*`.
+
+### Gate D — mutation ped_convert=500 (2026-09-25T14:24Z)
+
+- `refs_ensure=YES` · `orc_create=201` · `ped_convert=500` `INTERNAL_ERROR`.
+- Causa: map Postgres de Orçamento não projetava `descricao`/`unidade_sigla` a partir de `*_snapshot`; `pedidoCreateSchema.parse` gerava ZodError → 500.
+- Fix: `postgresOrcamentoRepository` map + `PedidoService.convert` com `safeParse` (422); provision força RBAC com `converter-pedido`.
+- Evidência: `docs/vps/evidence/gate-d-mutation-blocked-convert-500-2026-09-25.txt`.
+- **Requer recriar canário 3086 a partir do checkout** (não tag MAIN); 3080/F intocados.
+
+### Gate D — mutation ensure FAIL codigo (2026-09-25T14:13Z)
+
+- `refs_ensure=FAIL` · `condicoes_pagamento_codigo_check` (codigo deve ser `^[0-9]{6}$`; `GATED1` inválido).
+- Evidência: `docs/vps/evidence/gate-d-mutation-blocked-codigo-2026-09-25.txt`.
+- Correção: `reserve_entity_codigo(..., 'CondicaoPagamento', 6)` + match por nome/`source_system`.
+- Reexecutar mutação na VPS; 3080/F intocados.
+
+### Gate D — mutation smoke BLOCKED → fix ensure refs (2026-09-25T14:07Z)
+
+- Auth OK · tenant group/empresa YES · `refs_cliente_empresa=MISSING` no profile sintético (sem cadastro comercial no mesmo tenant).
+- Evidência: `docs/vps/evidence/gate-d-mutation-blocked-refs-2026-09-25.txt`.
+- Correção: `gate-d-smoke-mutation-orc-ped.sh` passa a garantir fixtures mínimas `GATE_D_MUTATION` (cliente/vínculo/condição/produto/unidade) no Grupo/Empresa do profile, sem imprimir UUID.
+- Reexecutar mutação na VPS; 3080/F intocados.
+
+### Gate D — browser URL smoke OK (2026-09-25T13:56Z)
+
+- Canário 3086: health/ready 200 · runtime `ERP-RUNTIME-08B` · `auth.mode=supabase_user`.
+- Browser: `no_auth orc/ped=401` · spoof `dev_headers` sem Bearer=`401` · `browser_spoof_rejected=YES`.
+- Oficial 3080: health 200 · `ERP-RUNTIME-07B` / `dev_headers` · `official_3080_untouched_probe=YES`.
+- `GATE_D_BROWSER_URL_SMOKE=OK` · `alter_3080=NOT_PERFORMED` · Gate F **não** autorizado.
+- Evidência: `docs/vps/evidence/gate-d-browser-url-smoke-ok-2026-09-25.txt`.
+- Próximo VPS (opcional, sem F): mutações sintéticas Orçamento→Pedido — script `scripts/vps/gate-d-smoke-mutation-orc-ped.sh` (checklist §G). Gate F só com termo/assinatura.
+
+### Gate D — Bearer smoke OK (reconfirmado 2026-09-25T13:41Z)
+
+- Canário 3086 READY · overlay Supabase · Auth sintético OK (reconfirm `13:41:45Z`).
+- Bearer: `no_auth=401` · `orc_list=200` · `ped_list=200` · `tenant_group/empresa=YES` · `GATE_D_BEARER_SMOKE=OK` (1ª prova `13:14:49Z`; reconfirm `13:41:46Z`).
+- Contagens Auth: `auth_users=1` · `profiles_com_auth=1` · `profiles_ativos_sem_auth=2` · `rbac_minimo=orcamento_pedido`.
+- Evidência: `docs/vps/evidence/gate-d-bearer-smoke-ok-2026-09-25.txt` · `gate-d-auth-autorizacao-registrada.txt`.
+- **3080** intacta (`alter_3080=NOT_PERFORMED`) · Gate F **não** autorizado.
+- Segredos só no cofre local.
+- Código Comercial 360 Onda 3 segue na PR `#39` (separada).
+
+
+### Pós-Gate E — prep Gate D (histórico)
+
+- Gate E **OK** · digest **REGISTERED** (`comercial360-main-2fc2fc80`).
+- Prep go-nogo/canary 08B concluída; Auth/D passaram de WAITING → **AUTHORIZED** (ver seção acima).
+- 3080 R07B · F bloqueado.
+
+### Gate E — CONCLUÍDO no DEV (2026-09-24)
+
+- Assinatura: **VINICIUS** · `24/09/2026` · `SIGNED_CHECKLIST_OK`.
+- Backup: `pre-gate-e-20260924-174755.sql` · sha `83a9e97d…` · OK.
+- **Migrate OK**: 016–024 aplicadas · `pending=[]` · schema 001–024.
+- **`test:postgres` OK** (retry `--include=dev`): R01AUTH=14 · R08B=2 · R08C=2 · R09=2 · R10C=2 · R10=5 · fail=0 · skipped=0.
+- Smoke 3080: health/ready 200 · meta `ERP-RUNTIME-07B` · imagem **não** alterada.
+- Evidência: `docs/vps/evidence/gate-e-webconsole-2026-09-24.txt`.
+- **Próximo (fora deste Gate E):** Gate D/F / Auth sintético / digest / canário — **ainda não autorizados**.
+- **Não** D/F/3080 nesta rodada.
+
+### Integração #35 mergeada na main
+
+- PR `#35` mergeada → `main` @ `2fc2fc80adb9ca876be6ca3d29aab49305839e8a`
+  (contém #33+#34).
+- Prova R07B: código do commit `ca0bc5f3…` (não image ID da 3080) × schema 001–024 isolado OK.
+- Restore isolado pré-Gate E: **OK** (`dump_committed_to_git=NO`).
+- `GATE_E_READY=YES` (016–024 na main); apply VPS **ainda não** executado.
+- **Não** autorizados nesta rodada: Gate D, Gate F, alteração da 3080.
+
+### ERP-RUNTIME-08 — diagnóstico Comercial 360º (2026-09-19)
+
+- Diagnóstico documental iniciado sobre a base funcional 07B; nenhuma
+  implementação, migration, VPS, API ou frontend foi alterada.
+- Decisão documentada: próximo agregado proposto é Condição de Pagamento;
+  Orçamento, Pedido e Comercial 360º permanecem futuros.
+- Documento: `docs/ERP_RUNTIME_08_DIAGNOSTICO_COMERCIAL_360.md`.
+
+### Operação GitHub, Codex, Cursor e VPS DEV — 2026-09-19
+
+- Fonte canônica de código/histórico: `viniciuszuccaro-creator/ERP-Zuccaro-codeX`.
+- Base funcional do ERP-RUNTIME-07B: `ca0bc5f3529b9071fe80e58dae6aa966a9d6c740`.
+- O histórico deste arquivo foi preservado. A entrada anterior do 07B descrevia
+  a branch antes do merge; o estado operacional fechado está em
+  `docs/HANDOFF_ATUAL.md` e o procedimento permanente em
+  `docs/OPERACAO_DEV_VPS.md`.
+- Nenhum runtime posterior foi iniciado por esta atualização documental.
+## Comercial 360 / Handoff canario PR #33 x PR #34 (2026-09-24)
+- Revisao somente documental da secao 4 de docs/CONTRATO_CURSOR_CODEX_VPS_CANARIO.md na PR #34, HEAD e40a8a61. Nenhuma imagem construida, migration aplicada ou VPS alterada.
+- EXPECTED_RUNTIME: ERP-RUNTIME-08B conforme /meta do codigo da PR #33. Default COMERCIAL-360-V1 no script canary diverge; passar valor explicitamente e corrigir default antes de Gate D.
+- Auth: canario precisa reportar auth.mode=supabase_user com token real validado no Supabase self-hosted e profile ativo vinculado. Evidencia DEV: auth.users=0, dois profiles sem Auth; logo smoke autenticado ainda impossivel e nao homologado.
+- Gate E: 016-024 somente da MAIN aprovada, em ordem; fatias de verificacao 016-017 Comercial e 018-024 Produto/DAM/canais na mesma janela autorizada, com backup novo, controle de aplicacao 1x e parada em falha. Teste PostgreSQL real apos completar a fatia autorizada; canario so apos esquema compativel. Nao reaplicar 001-015.
+- Imagem: tag proposta comercial360-main-<MERGE_SHA8>; SHA de merge e digest so podem ser registrados apos merge/build da MAIN. Nenhum digest atual foi comprovado. PR #33 draft e #34 independentes; revisar contrato operacional #34 antes de merge #33, sem merge automatico.
+- Smoke Auth: requer identidade sintética dedicada no Supabase Auth e profile ERP ativo com auth_user_id correspondente, Grupo/Empresa sinteticos e RBAC minimo; criar/vincular apenas em gate Auth autorizado, credenciais/token fora do Git, revogar/desabilitar apos teste, preservar auditoria.
+- Onda 3 Cliente 360: codigo local em preparacao, nao entregue neste commit documental. Testes dirigidos 3/3 e backend typecheck PASS; suite completa/build local interrompidos por OOM com ~1,1 GB RAM livre, sem evidencia de regressao funcional. Nao declarar CI ou Onda 3 aprovadas.
+- Proximo: CI deste handoff; corrigir default canario, fechar gate Auth e autorizacao D/E; continuar Cliente 360 somente apos validacoes do codigo. 3080 R07B preservada.
+
+## Comercial 360 / Onda 2 - CI do preco por ClienteEmpresa (2026-09-24)
+- Commit funcional `c533f15c65bbd6ce79e9da579b0c05adfd755d4a` confirmado no remoto. Workflow `35999907136` SUCCESS: frontend/backend SUCCESS, incluindo migrate e test:postgres em PostgreSQL efemero. PR #33 permanece draft/sem merge; nenhuma mudanca na VPS, 3080 ou migrations aplicadas. CI nao equivale a homologacao DEV real.
+
+## Comercial 360 / Onda 2 - preco por ClienteEmpresa (2026-09-24)
+- Objetivo: consultar preco a partir do vinculo real do ClienteEmpresa sem aceitar tabela escolhida pelo navegador. Reutilizados TabelaPrecoService, ClienteRepository, TabelaPrecoRepository e router existentes; nenhuma migration, modulo ou cadastro paralelo.
+- API: GET /api/v1/tabelas-preco/preco-cliente com clienteEmpresaId, produtoId, unidadeMedidaId e businessDate opcional; escopo Grupo/Empresa vem do contexto autenticado. Tabela especifica vem de cliente_empresas.tabela_preco_id; fallback para padrao da Empresa permanece no repository.
+- Seguranca: ClienteEmpresa ativo, habilitado e nao bloqueado, tenant-scoped; RBAC Cadastros.tabela_preco.visualizar e Cadastros.cliente_empresa.visualizar fail-closed; payload/query estritos, 404 seguro para vinculo externo, sem PII ou mutacao/auditoria de escrita. Sem alterar snapshots de Orcamento/Pedido nem precos historicos.
+- Testes sinteticos focados de service PostgreSQL e HTTP: vinculo valido, cross-company, campo de tabela injetado, ator ausente e RBAC negado. Backend completo 234 total / 219 pass / 0 fail / 15 skips condicionais sem DATABASE_URL; frontend 621/621; backend typecheck/build, frontend lint/build, audit:baseline e git diff --check PASS. Typecheck global da raiz nao repetido neste lote: baseline anterior falha em codigo legado fora do diff. CI do novo HEAD ainda pendente.
+- Deploy: PR #33 draft/sem merge, migrations 023/024 apenas codigo/CI, nenhuma aplicacao na VPS; API oficial 3080 R07B preservada. Proximo: fechar checks/CI; depois integrar snapshot de preco em Orcamento/Pedido somente com politica comercial explicitada e testes de nao retroatividade.
+
+## Comercial 360 / Onda 2 - CI do resolvedor (2026-09-24)
+- Commit `dd6c1d36f423e4976216768ea140cc0a7eecc2e8` confirmado em origin/codex/comercial-360. Workflow `35997423982` SUCCESS: frontend e backend SUCCESS, incluindo migrate e test:postgres em PostgreSQL efemero. PR #33 continua draft/sem merge; VPS e 3080 intocadas. O gate DEV real nao foi homologado por esta CI.
+
+## Comercial 360 / Onda 2 - resolucao interna de preco (2026-09-24)
+- Causa: TabelaPrecoService.resolvePrice aceitava input nao validado, e os repositories podiam devolver preco para Produto especifico de outra Empresa no mesmo Grupo. Reutilizados TabelaPrecoService, repositories canonicos e testes R07B; nenhuma estrutura paralela ou migration.
+- Correcao: payload estrito (UUID/data calendario, sem campos tenant), Produto ativo do Grupo e visivel a Empresa (empresa proprietaria ou mestre compartilhado), Unidade ativa no Grupo. Nenhum endpoint novo nem preco gravado em Orcamento/Pedido; sem mudanca em auditoria de mutacao, RBAC visualizar e TenantGuard existentes.
+- Testes: PostgreSQL sintetico R07B 2/2 focados, incluindo bloqueio cross-company; memoria 1/1 para Produto especifico/compartilhado; backend completo 233 total / 218 pass / 0 fail / 15 skips locais condicionais sem DATABASE_URL; frontend 621/621. Backend typecheck/build, frontend lint/build, audit:baseline e git diff --check PASS. Typecheck global da raiz segue FAIL em erros legados de Base44/frontend fora deste diff.
+- Deploy: PR #33 continua draft. Migrations 023/024 validadas somente em codigo/CI, nao aplicadas na VPS; sem Auth, scanner, Produto HTTP, canario ou alteracao da API 3080. CI do HEAD deste lote ainda deve ser confirmada.
+- Proximo: confirmar CI; definir e testar contrato de escolha da tabela por ClienteEmpresa/canal e snapshot de preco na criacao de Orcamento/Pedido, sem retroatividade. Cliente 360 permanece independente e pendente.
+
+## Comercial 360 / Onda 1 - rascunho Produto por canal (2026-09-24)
+- Causa: migration 024 tinha somente persistencia estrutural; Produto nao oferecia CRUD de conteudo por empresa/canal. Reutilizados ProdutoService, ProdutoRepository, router, TenantGuard, RBAC, auditoria e transacao existentes.
+- Implementado: schemas estritos, list/create/update/inativacao logica de produto_canais em memoria/PostgreSQL e rotas GET/POST/PATCH/DELETE /api/v1/produtos/:id/canais. Somente RASCUNHO, sem publicacao externa; SKU unico por empresa/canal inclusive inativos.
+- Seguranca: payload rejeita tenant, ator, status e campos internos; RBAC Cadastros.produto.visualizar/editar fail-closed; Produto bloqueado na mesma transacao; auditoria before/after sanitizada rollbacka junto com a mudanca. Testes usam somente IDs/dados sinteticos.
+- Validacao: backend serial 232 total / 217 pass / 0 fail / 15 skips opcionais sem DATABASE_URL; HTTP Produto 12/12; canal service 3/3; frontend 621/621; backend typecheck/build, frontend lint/build e audit:baseline PASS. PostgreSQL real da 024 requer CI efemera; local sem DATABASE_URL registra 2 skips. Typecheck global da raiz falha no baseline legado de Base44/frontend, fora do diff.
+- Migration 023 validada em codigo/CI, nao aplicada na VPS. Migration 024 validada em CI estrutural anterior; CRUD PostgreSQL aguarda CI deste lote. Nenhuma migration, seed, canario, Auth ou mudanca 3080 executada na VPS.
+- Proximo: confirmar CI do CRUD, integrar rascunhos ao Produto V22 somente apos gate Auth/Produto HTTP; continuar Onda 2 preco e Onda 3 Cliente sobre contratos canonicos, sem ativar publicacao.
+
+## Comercial 360 / CI do rascunho por canal e Gate C (2026-09-24)
+- Branch `codex/comercial-360`, PR #33 aberta/draft; commit `c09d69654259eafffd8ad8d2df5362f098308a53` confirmado no remoto. CI `35984653728`: frontend/backend SUCCESS, incluindo migrate, seed sintetico e `test:postgres` efemero. Migrations 001-024 existem no codigo; 023 e 024 validadas em CI, nao aplicadas na VPS.
+- Gate C segue PARCIAL: MCP Hostinger confirmou VPS ativa e projeto Supabase saudavel, mas nao expoe SQL interno; Web Console automatizada falhou em ACL. Evidencia anterior de backup/rollback/porta 3086 e migrations 001-015 e somente leitura, sem prova de conexao efetiva da API nem teste de restauracao. API oficial 3080 permanece R07B conforme ultima evidencia fornecida pelo usuario; nao houve escrita VPS neste lote.
+- Proximo: comparacao read-only da conexao efetiva API com `supabase-db` na Web Console, prechecks atuais de backup/rollback/porta e gate separado para teste de restauracao; continuar contrato de rascunhos por canal no Produto existente, sem publicacao externa.
+## Comercial 360 / Gate C - comparacao efetiva do banco (2026-09-24)
+- Evidencia sanitizada fornecida pelo usuario via captura da Web Console: `conexao_api_vs_supabase_db=MATCH`. O comando comparou `current_database()` e `pg_control_system().system_identifier` da conexao efetiva da API com a conexao direta ao container `supabase-db`; o IP isolado deixa de ser a unica evidencia. Nenhuma URL, credencial ou registro foi exibido.
+- Backup SQL encontrado com 486969 bytes, timestamp 2026-09-21 14:00:13 +0000, SHA-256 calculado e marcador de dump completo. Isto comprova presenca e integridade de leitura, nao restaurabilidade nem frescor suficiente para deploy futuro.
+- `erp-api-dev` estava running; container de rollback R07B estava exited e sua imagem presente. A porta 3086 estava livre no instante da consulta. API oficial 3080 nao foi alterada.
+- Gate C: identidade do banco e prechecks read-only de backup/rollback/porta comprovados pela captura; restauracao isolada do backup, novo backup pre-implantacao e checagem imediatamente antes de qualquer canario exigem gate operacional autorizado. Nao iniciar migrations, seed, Auth novo, Produto HTTP, canario ou promocao com base nesta evidencia.
+- Branch `codex/comercial-360`, PR #33 draft, HEAD de codigo/documentacao anterior `38bb311709673e87fd00c00e9a81d0c660c0bf6b`, CI `35985748032` frontend/backend/PostgreSQL efemero SUCCESS. Nenhuma migration 016-024 aplicada na VPS.
+
+## Comercial 360 / Onda 1 - rascunho de Produto por canal (2026-09-24)
+
+- Causa: Produto mestre nao tinha persistencia de conteudo por Empresa/canal. Reutilizado Produto e seus triggers tenant; migration 024 aditiva prepara somente rascunhos, sem API, publicacao, estoque, preco ou fiscal.
+- Estrutura: group_id/empresa_id obrigatorios, vinculo ao Produto, SKU unico case-insensitive por Empresa/canal, autoria, inativacao logica, RLS/FORCE e PUBLIC revogado. Sem alteracao de RBAC/auditoria de mutacao ate existir service; nenhuma rota foi exposta.
+- Testes locais: backend 213 pass/0 fail/14 skips condicionais sem DATABASE_URL; frontend 621/621; backend typecheck/build, frontend lint/build, audit:baseline e diff-check PASS. Typecheck raiz segue FAIL por erros preexistentes fora do lote (entityGuardPolicy e httpApiClient).
+- E2E PostgreSQL da 024 sera executado na CI efemera; nao houve migration, seed, canario ou mudanca na VPS/3080. Migration 023 ja validada em codigo/CI anterior, ainda nao aplicada na VPS.
+- Gate C DEV permanece PARCIAL: Web Console desta sessao falhou por ACL; MCP Hostinger confirma VPS e containers, mas nao compara conexao SQL efetiva nem testa restauracao. Proximo: CI do lote 024, depois contrato/service tenant+RBAC+auditoria para rascunhos; Gate C exige evidencia direta sanitizada.
+
+## Comercial 360 / pre-requisito de catalogo - paginacao deterministica do Produto (2026-09-23)
+
+- Causa: PostgreSQL ordenava Produto apenas por created_at e a memoria mantinha ordem de insercao; timestamps iguais podiam trocar registros entre paginas, comprometendo projecao e conciliacao por canal.
+- Correcao nos repositories canonicos: created_at DESC com desempate id DESC, mantendo filtros de Grupo/Empresa, ativo e busca, contagem e limite. Nenhum schema, fluxo comercial, RBAC ou auditoria de mutacao foi alterado.
+- Testes sinteticos forcados com timestamps iguais verificam paginas sem duplicacao, meta.total/hasMore e isolamento; E2E PostgreSQL efemero verifica empate e tenant dentro de transacao com rollback. Sem migration, publicacao externa, VPS ou alteracao na 3080.
+- Validacao local: backend serial 212 pass/0 fail/13 skips opcionais sem DATABASE_URL; frontend 621/621; backend typecheck/build, frontend lint/build, audit:baseline e diff-check PASS. Typecheck geral da raiz segue com falhas preexistentes nao relacionadas, conforme checkpoint anterior. E2E PostgreSQL e CI do novo HEAD pendentes; Gate C parcial. Proximo: contrato de conteudo por canal sobre Produto/outbox existentes, sem ativacao externa.
+
+## Comercial 360 / Onda 1 - busca de atributos PIM no Produto (2026-09-23)
+
+- Causa: material, liga e norma tecnica ja eram persistidos no Produto, mas a busca server-side ignorava esses campos, impedindo consulta e contagem correta por atributo.
+- Correcao nos repositories existentes: PostgreSQL e memoria pesquisam os mesmos campos com texto literal case-insensitive; `%` e `_` nao viram curingas SQL. Filtros de grupo, empresa e ativo continuam obrigatorios, com count e pagina no mesmo criterio.
+- Testes sinteticos cobrem busca, paginacao, limpeza do atributo, isolamento entre empresas e rota HTTP; E2E PostgreSQL efemero cobre resultado, count e escopo. Sem migration nova ou alteracao em ProdutoService, RBAC, auditoria, VPS ou 3080.
+- Validacao local: backend serial 211 pass/0 fail/13 skips opcionais sem DATABASE_URL; frontend 621/621; backend typecheck/build, frontend lint/build, audit:baseline e diff-check PASS. Typecheck geral da raiz permanece com falhas preexistentes nao relacionadas, conforme checkpoint anterior. E2E PostgreSQL da busca e CI do novo HEAD pendentes; Gate C parcial. Proximo: contratos de canais sem publicacao externa.
+
+## Comercial 360 / Onda 1 - limpeza de atributos PIM no V22 HTTP (2026-09-23)
+
+- Causa: o formulario permitia apagar material/liga/norma e conteudo PIM, mas `toProdutoHttpPayload` ignorava string vazia no update; a API preservava valor antigo e mostrava sucesso enganoso.
+- Correcao no fluxo existente: somente campos PIM opcionais vazios viram null em PATCH. Create continua omitindo vazio; tenant, estoque, preco e fiscal ficam fora da allowlist. ProdutoService/repositories mantem validacao, RBAC, escopo e auditoria transacional.
+- Testes sinteticos de projecao, reabertura HTTP, tenant e snapshot antes/depois; sem migration, VPS ou ativacao Produto HTTP na 3080.
+- Validacao local: frontend 621/621; backend serial 210 pass/0 fail/13 skips opcionais sem DATABASE_URL; backend typecheck/build, frontend lint/build, audit:baseline e git diff --check PASS. Typecheck geral da raiz segue com falhas preexistentes nao relacionadas, ja registradas. CI do novo HEAD pendente; Gate C parcial. Proximo foco: contrato Produto/canais sem publicacao externa antes do gate.
+
+## Comercial 360 / Onda 1 - material, liga e norma tecnica no Produto (2026-09-23)
+
+- Objetivo: completar atributos tecnicos universais do Produto mestre sem cadastro paralelo.
+- Mudanca: migration aditiva 023; schemas, repositories PostgreSQL/in-memory, politica HTTP e formulario V22 existentes. Sem backfill.
+- TenantGuard, RBAC e auditoria transacional permanecem no ProdutoService; testes sinteticos cobrem validacao, HTTP, UI e isolamento.
+- Validacao local: backend direcionado 45 pass/0 fail/2 skips opcionais; HTTP 1/1; UI 10/10. Frontend completo 620/620, backend serial 209 pass/0 fail/13 skips condicionados a DATABASE_URL; lint, builds, backend typecheck, audit:baseline e diff-check PASS. Typecheck geral da raiz permanece com falhas preexistentes nao relacionadas, conforme checkpoint anterior. PostgreSQL de 023 e CI pendentes.
+- Gate C VPS parcial: migration 023 nao aplicada, API 3080 R07B preservada. Proximo: suites completas, push/CI e continuar Onda 1.
+
+## Comercial 360 / handoff operacional vigente (2026-09-23)
+
+- Causa: `docs/HANDOFF_ATUAL.md` ainda apresentava como "Proximo passo" uma ordem R08B de 20/09, incompativel com o HEAD da PR #33 e as migrations 001-022 ja existentes no repositorio.
+- Correcao documental: checkpoint vigente no topo com PR/CI, VPS comprovada e Gate C parcial; a instrucao R08B foi identificada como historica sem apagar seu registro. Nao autoriza migration, canario, Auth novo ou promocao.
+
+## Comercial 360 / Onda 1 - validar multiplos no Produto V22 (2026-09-23)
+
+- Causa: limpar multiplo ou quantidade minima na secao PIM restaurava silenciosamente 1/0, permitindo salvar valor diferente do digitado no fluxo HTTP ou legado.
+- Correcao no formulario existente: preservar campo vazio e bloquear submit com mensagem e foco na aba E-Commerce quando multiplo nao for finito/positivo ou minimo nao for finito/nao negativo. Nenhum payload de tenant, estoque, preco ou fiscal foi alterado.
+- Testes sinteticos direcionados 9/9 PASS, incluindo vazio, zero, negativo, texto e infinito; sem tela, migration ou funcionalidade paralela.
+- Validacao local: frontend 619/619, audit:baseline, lint, build e diff-check PASS; apos ordenar contexto/RBAC antes da validacao, teste direcionado 9/9 PASS. Typecheck geral da raiz permanece com erros preexistentes em arquivos nao relacionados, registrados no checkpoint anterior; nenhum baseline foi alterado. Backend sera novamente validado pela CI.
+- Gate C da VPS ainda parcial; Produto HTTP na 3080 permanece desativado. Proximo passo: seguir integracao Produto/DAM e validar banco efetivo da API por comparacao read-only quando houver saida da Web Console.
+
+## Comercial 360 / validacao local - descoberta de testes frontend no Windows (2026-09-23)
+
+- Causa: o script `npm test` da raiz usava aspas simples para o glob; no shell Windows do npm elas eram repassadas literalmente, e o runner encerrava com zero testes.
+- Correcao localizada em `package.json`: aspas duplas portaveis para o mesmo padrao `tests/**/*.test.js`; sem mudar testes, regras ou cobertura. A CI Linux continua usando o mesmo comando.
+- Validacao aplicavel ao script: `npm test` agora executa 618/618 no Windows; audit:baseline, lint, build e `git diff --check` PASS. `npm run typecheck` da raiz permanece FAIL por erros TypeScript em arquivos nao alterados (ex.: `base44/functions/_lib/security/entityGuardPolicy/entry.ts` e `src/pages/Relatorios.jsx`); isso nao foi mascarado nem corrigido neste lote de script.
+- Gate C continua parcial; nenhuma alteracao em VPS, porta 3080, migration, Auth ou publicacao externa.
+
+## Comercial 360 / Onda 15 - rollback concorrente da outbox em memoria (2026-09-23)
+
+- Causa: `InMemoryProdutoRepository.withTransaction` permitia transacoes sobrepostas; rollback de uma podia apagar o evento de publicacao confirmado por outra.
+- Correcao: transacoes em memoria serializadas pela mesma fila ja adotada em ClienteLocal; snapshots de Produto, variantes, equivalentes, midias e eventos continuam restaurados em erro, com liberacao da fila no `finally`.
+- Teste sintetico concorrencial comprova que o rollback da primeira preserva o commit subsequente; testes direcionados da outbox 2/2 PASS.
+- Validacao: backend serial 219 total / 207 pass / 0 fail / 12 skip opcionais sem `DATABASE_URL`; frontend por lista explicita 618/618. Typecheck/build backend, audit:baseline, lint/build frontend e diff-check PASS. `npm test` backend paralelo sofreu OOM/spawn UNKNOWN com 1,7 GB livres; reexecucao serial com heap 2048 MB passou. `npm test` frontend no Windows descobriu zero arquivos pelo glob; lista explicita executou 74 arquivos. PostgreSQL DEV nao consultado.
+- Nenhum worker, publicacao externa, migration, VPS ou porta 3080 foi alterado. Gate C ainda parcial na identidade do banco API e restaurabilidade do backup.
+- Proximo foco: claim/lease fail-closed na outbox existente, condicionado a contrato de identidade de servico e testes PostgreSQL; nao ativar canais antes do gate.
+
+## Comercial 360 / Gate C - backup, rollback e porta isolada (2026-09-23)
+
+- Evidencia somente leitura fornecida pelo usuario na Web Console: `/opt/erp-zuccaro/backups/pre-pr32-20260921-140012.sql` existe, tem 486969 bytes, SHA-256 calculado e marcador textual de dump PostgreSQL completo. Isso nao comprova restauracao nem substitui backup atualizado no gate de mudanca autorizado.
+- `erp-api-dev` permanece running na imagem R07B. O container de rollback `erp-api-runtime07b-main-canary` esta exited; a imagem R07B continua presente e tem o mesmo image ID da API oficial. Nenhum rollback foi executado.
+- No momento da consulta, a porta isolada 3086 nao estava em escuta nem publicada por container ativo. A API oficial 3080 nao foi alterada. Porta livre nao autoriza iniciar canario.
+- Gate C continua PARCIAL: ainda falta comparar a conexao efetiva da API com conexao direta ao `supabase-db`, sem expor credenciais, e validar restaurabilidade/frescor do backup antes de qualquer gate de implantacao. Sem migration, seed, Auth novo, Produto HTTP, scanner real ou promocao na VPS.
+
+## Comercial 360 / Onda 15 - hardening tenant da outbox Produto (2026-09-23)
+
+- Causa: o emissor PostgreSQL de `produto.publicado` aceitava scope Grupo/Empresa divergente do Produto, enquanto a implementacao em memoria ja recusava a divergencia.
+- Correcao no repositorio canônico: bloquear Grupo ou Empresa adulterados antes de qualquer INSERT; sem migration, worker ou publicacao externa. E2E PostgreSQL sintetico e teste em memoria cobrem ambos os escopos e ausencia de efeito colateral.
+- O documento mestre registra o contrato pendente de claim/lease com tenant, concorrencia, retry, dead-letter, recibo e auditoria; nao declara consumidor implementado.
+- Validacao local: Produto dirigido 29/29; backend 218 total (206 pass, 0 fail, 12 skip opcionais sem PostgreSQL local); frontend 618/618; backend typecheck/build, frontend lint/build, audit:baseline e git diff --check PASS. Commit funcional `b5e90674f23484163fab3209b6a2e9149869d78a` confirmado no remoto; CI `35913162972` frontend/backend SUCCESS, incluindo migrations e `test:postgres` efemero. Gate C permanece parcial na identidade do DB API, backup e rollback; 3080 intocada.
+
+## Comercial 360 / Gate C - evidencia Web Console adicional (2026-09-23)
+
+- Saida sanitizada fornecida pelo usuario: `erp-api-dev` roda imagem `runtime07b-main-ca0bc5f3`; health/ready na 3080 = 200/200. `supabase-auth` e `supabase-db` aparecem healthy. API e DB participam da rede Docker `supabase_default`.
+- A consulta feita a partir da configuracao da API informou `current_database()=postgres` e 15 migrations, mas a comparacao simples entre `inet_server_addr()` e o IP Docker do `supabase-db` retornou `NO`. Isso nao prova banco diferente: proxy, IPv6, socket ou endereco traduzido podem explicar; a identidade do servidor precisa de comparacao direta adicional.
+- Foram listados backups locais de 20/09 e containers/imagens antigos de rollback preservados; presenca e tamanho nao comprovam integridade, atualidade ou restaurabilidade. Entre as portas 3080/3086 consultadas, apenas 3080 estava em escuta no host. Nao houve backup novo nem teste de rollback.
+- Gate C continua PARCIAL/BLOCKED na identidade do banco e nos prechecks completos de backup/rollback. Nenhuma escrita na VPS, migration, seed, reinicio, canario, Auth novo, Produto HTTP ou publicacao externa foi feita. Proxima evidencia: comparar duas conexoes read-only (URL efetiva da API e acesso direto ao `supabase-db`) sem revelar URL, token ou dados pessoais.
+
+## Comercial 360 / Gate C - checkpoint somente leitura (2026-09-23)
+
+- PR #33 aberta, draft, mergeable e sem merge; HEAD remoto `750a4ab14854e184d6fb2fc8afef7f6e2094b277`. CI do codigo `52167840` (`35909747751`) e do HEAD atual (`35910005796`) frontend/backend SUCCESS, incluindo migrations e PostgreSQL efemero.
+- Desde `9f306391`: Onda 1 corrigiu nome original seguro no upload DAM e adicionou reconciliacao tenant-scoped de reservas vencidas; Onda 15 alinhou idempotencia da outbox em memoria ao indice unico PostgreSQL existente. Migrations continuam 001-022 no repositorio; sem nova migration, worker ou publicacao externa.
+- Gate C nao aprovado: captura anterior informou API 3080 R07B/dev_headers, schema_migrations 001-015 1x e 016-022 ausentes, auth.users=0 e profiles=2 sem Auth. Nao comprova que esse era o banco efetivo da API. Rede compartilhada, disponibilidade de porta isolada, backup e rollback ainda precisam de evidencia atual sanitizada.
+- Nesta sessao a Web Console falhou antes de abrir com `windows sandbox failed: helper_unknown_error: apply deny-read ACLs` (duas tentativas). Ferramentas Hostinger VPS internas nao estao disponiveis. Um unico bloco de consultas somente leitura foi entregue ao usuario; aguardar saida para avaliar, sem inferir homologacao.
+- Nenhuma escrita VPS, migration, seed, restart, bucket, promocao ou alteracao da 3080. Auth novo, scanner real e Produto HTTP continuam desativados/nao homologados. Proximo checkpoint prioritario: confrontar banco efetivo da API, rede, backups e rollback; depois decidir gate separado de Auth/canario.
+
+## Comercial 360 / Onda 15 - paridade de idempotencia da outbox (2026-09-23)
+
+- Causa: PostgreSQL ja possui indice unico global para `integration_events.idempotency_key` desde a migration 001, mas o repositorio Produto em memoria aceitava eventos duplicados para o mesmo produto/requestId. O registro historico abaixo que tratava a unicidade como lacuna estava desatualizado.
+- Correcao no repositorio existente: repeticao do mesmo produto/requestId nao anexa novo evento; produto diferente mantem evento proprio. Snapshot/rollback transacional preservado. Sem worker, canal, envio externo, schema ou migration nova.
+- Testes sinteticos cobrem repeticao, produto distinto, rollback e tenant invalido. A suite PostgreSQL existente ja prova a unicidade real. Validacao local: Produto dirigido 29/29; backend 218 total, 206 pass, 0 fail, 12 skip opcionais sem PostgreSQL local; frontend 618/618; typecheck/build backend, audit:baseline, lint/build frontend e diff-check PASS. Commit `52167840f49208ffa4085243fedee0b393d9405a` confirmado no remoto; CI `35909747751` frontend/backend SUCCESS, incluindo migrations e `test:postgres` efemero. Gate DEV nao substituido pela CI.
+- Proximo passo: contrato claim/lease e reprocessamento fail-closed da outbox, sem ativar publicacao antes do gate DEV.
+
+## Comercial 360 / Onda 1 - reconciliacao DAM em lote (2026-09-23)
+
+- Causa: a rejeicao auditada de reserva vencida existia apenas por ID; nao havia descoberta tenant-scoped e limitada para retomada operacional de varias reservas.
+- Correcao nos repositorios e ProdutoService existentes: busca ordenada de ate 100 candidatas `PENDENTE_UPLOAD` vencidas por Grupo/Empresa; cada candidata reutiliza a rejeicao individual com transacao e auditoria. Corrida de outra execucao e contabilizada; falhas reais interrompem o lote e podem ser retomadas sem duplicar rejeicao.
+- Seguranca: exige groupId, empresaId, actorId, requestId, RBAC `Cadastros.produto.inativar` e TenantGuard antes da busca; nenhuma chave, hash ou URL retorna no resumo. Nao apaga objeto, nao aciona Storage, scanner, bucket, rota ou job novo.
+- Testes sinteticos in-memory cobrem limite, empresa externa ao lote, reserva fresca, RBAC, auditoria/rollback, retomada e corrida. E2E PostgreSQL existente ampliado para escopo, rollback e preservacao de chave; executar na CI efemera.
+- Validacao local: backend 217 testes (205 pass, 0 fail, 12 skip opcionais sem PostgreSQL local); frontend 618/618; backend typecheck/build, frontend lint/build e audit:baseline passaram; git diff --check passou. Gate DEV/Auth/Storage/scanner real continuam nao homologados; 3080 e VPS intocadas. Proximo passo: gate Auth/Storage DEV antes de qualquer limpeza fisica ou publicacao.
+- Commit de codigo `7be002fbe47ff8da326e973551fd0c7c52c228c6`, push confirmado. CI `35908197055`: frontend e backend SUCCESS, incluindo migrations e `test:postgres` efemero; nao substitui homologacao DEV.
+
+## Comercial 360 / Onda 1 - nomes de arquivos DAM no Produto V22 (2026-09-23)
+
+- Causa: o V22 enviava `nome_arquivo` original com espacos/acentos, mas o `SupabaseStorageAdapter` exigia nome ASCII sanitizado; a reserva falhava para arquivos comuns embora a chave privada ja estivesse sanitizada.
+- Correcao: adapter aceita nome original legivel de ate 255 caracteres e mantem a chave tenant-scoped, MIME, extensao, tamanho, checksum e conteudo sob validacao. Adapter e formulario existente bloqueiam separadores de caminho, controles e marcas Unicode de direcao; CAD e formatos desconhecidos seguem bloqueados.
+- Testes sinteticos: assinatura e confirmacao de `Peca` com nome original acentuado/espacado; nomes maliciosos rejeitados antes da rede; V22 preserva nome original e gera chave sanitizada. Nenhuma nova tela, migration, bucket ou credencial.
+- Multiempresa/RBAC/auditoria: fluxo e guards existentes preservados; nenhuma URL real, arquivo ou segredo versionado. Gate DEV continua parcial, Auth/Produto HTTP/scanner real nao homologados.
+- Validacao: adapter 15/15, V22 8/8; backend serial 215 total / 203 pass / 0 fail / 12 skip sem `DATABASE_URL`; frontend 618/618; typecheck/build backend, audit:baseline, lint/build frontend e diff-check PASS. PostgreSQL DEV nao consultado. Commit funcional `289cbd6487c5e55758ddba33330037ca79db67c2` no remoto; CI [35905617218](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/35905617218) frontend/backend e `test:postgres` efemero SUCCESS. Proximo passo: reconciliacao segura de reservas expiradas e publicacao separada somente apos gate Auth/storage/scanner DEV.
+
+## Comercial 360 / Onda 1 - listagem DAM fail-closed (2026-09-23)
+
+- Causa: a listagem de midias aceitava `empresaId` ausente; TenantGuard e os repositories tratam esse escopo como grupo inteiro, expondo metadados de outras empresas do mesmo grupo.
+- Correcao no fluxo existente `listProdutoMidias`: exigir empresa e actor do contexto antes de consultar produto/midias. Nenhum modulo, rota, migration ou provedor novo.
+- Teste sintetico em `runtime10-produto-pim.test.ts`: empresa ausente e actor ausente negados; outra empresa do mesmo grupo recebe 404 seguro; empresa proprietaria continua vendo sua midia.
+- Multiempresa/RBAC: escopo fail-closed e RBAC existente preservados; auditoria e mutacoes nao alteradas. Nenhum dado real, segredo ou URL assinada versionado.
+- Gate DEV permanece parcial: 001-015 1x, `auth.users=0`, profiles=2 sem vinculo Auth; API oficial 3080 continua R07B/dev_headers. Sem homologacao de Auth, scanner real, Produto HTTP ou migrations 016-022 na VPS.
+- Validacao: DAM dirigido 26/26; backend serial 213 total / 201 pass / 0 fail / 12 skip por `DATABASE_URL` ausente; frontend 618/618; typecheck/build backend, audit:baseline, lint/build frontend e diff-check PASS. `npm test` paralelo falhou por OOM Node; lint/build tiveram falhas transitórias locais (heap/leitura UNKNOWN) e passaram na repetição com heap ampliado. PostgreSQL real DEV nao executado. Commit funcional `c2f98ce70f25de510866e77e3889bb06ace8a959` confirmado no remoto; CI [35903059351](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/35903059351) frontend/backend e `test:postgres` efemero SUCCESS. Proximo passo: precheck somente leitura do banco efetivo da API e gates separados de Auth/canario; continuar Onda 1 sem ativacao remota.
+## Comercial 360 / Gate C DEV - inventario SQL somente leitura (2026-09-23)
+- Evidencia recebida do usuario pela Web Console, sem registros pessoais: `public.schema_migrations` tem colunas `id` (text) e `applied_at` (timestamptz). As migrations 001-015 aparecem uma vez cada; nenhuma 016-022 aparece no resultado de 15 linhas.
+- Contagens agregadas: `auth.users=0`, `public.profiles=2`, `groups=2`, `empresas=3`. Os 2 profiles ativos estao sem `auth_user_id`; `auth_inexistente=0`, `ativos_sem_grupo=0` e `empresa_fora_grupo=0`.
+- Conclusao: o banco consultado ainda nao suporta homologar Bearer/Auth novo com perfil vinculado. A API oficial 3080 continua 07B com `auth.mode=dev_headers` conforme evidencia anterior. Nao criar usuarios ou vinculos automaticamente.
+- A captura nao mostra `API_DATABASE_NAME` nem `banco_consultado`; o vinculo entre esse banco e a configuracao efetiva da API permanece sem prova. Rede/porta isolada, backup e rollback do Gate C tambem pendentes.
+- PR #33 draft no HEAD remoto `e523fa4dc08c5d37cc2d98ee0a9b340b172a63af`; CI [35900016924](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/35900016924) frontend/backend e PostgreSQL efemero SUCCESS. CI nao substitui Gate DEV.
+- Nenhuma migration, seed, perfil, container, bucket, scanner, flag HTTP ou porta 3080 alterada. Dados reais e segredos nao foram consultados ou versionados.
+- Proximo Gate C: confirmar nomes de banco API/psql e precheck de rede/backup/rollback somente leitura; depois definir gate separado para identidade Auth sintetica e vinculo de perfil, sem ativar Produto HTTP antes da homologacao.
+
+## Comercial 360 / Onda 15 - contrato da outbox e E2E Produto (2026-09-23)
+- Base local/remota: `6700ed8c395e840b98361a6e3a22340cc5ac85b1`, PR #33 draft sem merge.
+- Causa: o contrato da Onda 15 ainda previa migration para colunas que a 018 ja entrega. O documento agora reutiliza `integration_events` e `PostgresProdutoRepository.appendPublicationEvent`; registra como lacuna a unicidade global de `idempotency_key` antes de novos consumidores.
+- Teste PostgreSQL sintetico no R10 existente cobre evento Produto tenant-scoped, payload allowlisted, schema/checksum, rollback com mesmo executor e repeticao idempotente. A primeira CI do teste (35898975304) encontrou falha real `convert_to(jsonb, unknown)` no emissor existente; `PostgresProdutoRepository.appendPublicationEvent` agora converte JSONB canônico para texto antes do SHA-256. Nenhum worker, provider externo, canal ou migration nova.
+- Multiempresa: assercoes usam Group/Empresa do evento; RBAC e auditoria continuam sob ProdutoService existente e nao foram alterados. O teste nao acessa dados reais e limpa apenas IDs sinteticos.
+- Validacao local apos correcao: backend 212 total / 200 pass / 0 fail / 12 skip sem `DATABASE_URL`; R10 dirigido 25 pass / 0 fail / 4 skip locais; backend typecheck/build, frontend 618/618, audit:baseline, lint, build e `git diff --check` PASS. Commit do contrato/teste `16543f33d722ec841f42ef8534ed6b0f5a303d76` revelou a falha na CI; commit corretivo `be05b0c2224c4c864ff037f1f106462760675f06` confirmado no remoto. CI [35899634765](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/35899634765) frontend/backend SUCCESS, `test:postgres` efemero SUCCESS; R10 PostgreSQL 4 pass / 0 fail / 0 skip. PostgreSQL DEV nao consultado.
+- Gate DEV segue parcial: Web Console/SQL agregado pendente, API 3080 preservada; nenhuma migration aplicada na VPS.
+- Proximo checkpoint: confirmar E2E R10 na CI, depois especificar claim/lease sem duplicar outbox; ativacao externa depende de Onda 1 e gate proprio.
+
+## Comercial 360 / Onda 1 - frescor do scan e Gate C parcial (2026-09-23)
+- Base local/remota antes do lote: `304dd47e9d91760a9491f2f63226689e7b154435`; PR #33 draft, sem merge.
+- Causa: o contrato DAM aceitava inicio de tentativa arbitrariamente antigo se o resultado tivesse data recente e aceitava formato ambiguo de data. Agora inicio deve estar na janela de cinco minutos e a evidencia usa UTC ISO com milissegundos; o resultado permanece posterior ao inicio, nao futuro e vinculado ao objeto/tenant exato.
+- Arquivos: `server/src/services/storagePort.ts`, teste existente de storage e documento mestre. Nenhuma migration, rota, bucket, scanner real ou configuracao da VPS foi alterada.
+- Evidencia DEV informada pelo usuario via Web Console: `supabase-db` saudavel, PostgreSQL local 17.6, existencia de `public.profiles` e `public.schema_migrations`; API oficial 3080 anuncia `ERP-RUNTIME-07B` e `auth.mode=dev_headers`. MCP havia confirmado saude dos containers. Nao foram consultados registros, emails, tokens ou URLs.
+- Gate C ainda pendente: colunas/historico de migrations, confirmacao do banco apontado pela API e vinculos agregados `auth.users`/`profiles`. Auth DEV, scanner real, Produto HTTP e Onda 1 nao homologados; 3080 preservada.
+- Validacao: DAM 38/38; backend completo 200 pass, 0 fail, 11 skip sem `DATABASE_URL` (uma falha isolada em `runtime05` na primeira tentativa nao se repetiu, 3/3 isolado); frontend 618/618; typecheck/build backend, audit:baseline, lint, build frontend e diff-check PASS. Commit `f863a40b9b57e7da3ed224fcfa22030f884f5489` confirmado no remoto; CI [35897147842](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/35897147842) frontend/backend SUCCESS, incluindo `test:postgres` efemero. PostgreSQL DEV nao consultado neste lote.
+- Multiempresa/RBAC/auditoria transacional preservados; nenhuma permissao ou regra de publicacao foi afrouxada. Dados reais/credenciais nao versionados.
+- Proximo checkpoint: obter somente leitura o esquema/historico e vinculos agregados pelo Web Console; depois continuar Produto/DAM e contratos das Ondas 3/5/9/15 sem ativar scanner ou implantar.
+
+## Comercial 360 / Gate D - metadata Auth fail-closed (2026-09-23)
+- Base: `4b6a0e54e1c51be5b81f9bc557a17e4209782b13`, PR #33 draft.
+- Causa: canario e smoke existentes verificavam runtime, mas poderiam aceitar `auth.mode=dev_headers` e produzir sinal de prontidao enganoso.
+- Script de canario e smoke agora exigem `auth.mode=supabase_user`; JSON invalido, runtime divergente e entidades comerciais ausentes falham sem imprimir metadata. Porta 3080 e container oficial continuam protegidos.
+- Testes: 4/4 direcionados, frontend 618/618, Bash `-n`, audit:baseline, lint, build e `git diff --check` PASS. Commit funcional `798dbfd6be4479c4dd0c65283324bcabb7eee99a`; CI [35894515963](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/35894515963) frontend/backend/PostgreSQL efemero SUCCESS. Backend/runtime nao alterado; PostgreSQL DEV nao consultado.
+- Multiempresa/RBAC/auditoria do backend mantidos; Auth novo ainda nao homologado na VPS. Nenhuma API, migration, seed, scanner, bucket, container ou porta 3080 alterada no DEV.
+- Proximo gate: concluir SQL agregado e precheck de rede/backup/rollback na Web Console; depois autorizacoes separadas para migrations e canario isolado.
+
+## Comercial 360 / Gate DEV parcial e guarda do canario (2026-09-23)
+- Branch `codex/comercial-360`, PR #33 draft; base local/remota `440790cd22091749ebf0be24d04bc92b0f06cf35` antes do lote.
+- Evidencia informada pelo usuario via Web Console: `erp-api-dev` na porta oficial 3080 usa imagem `runtime07b-main-ca0bc5f3`; `/health` e `/ready` HTTP 200; `/api/v1/meta` informou `ERP-RUNTIME-07B` e `auth.mode=dev_headers`. Nao se trata de teste Auth do codigo novo.
+- MCP Hostinger somente leitura confirmou VPS `srv1982741` em execucao e `supabase-auth`, `supabase-db` e `supabase-storage` saudaveis. A listagem de projeto MCP nao inventaria a API oficial avulsa; nao substituir a evidencia da Web Console por essa listagem.
+- Pendente: inventario `schema_migrations` no PostgreSQL DEV, contagens/vinculos agregados de `auth.users`, `profiles`, `groups` e `empresas`, rede/porta isolada, imagem imutavel, backups e rollback. Nenhum registro pessoal, token ou configuracao foi lido.
+- Web Console na automacao falhou antes de abrir; consultas SQL nao foram executadas. Gate C parcialmente evidenciado, nao aprovado; Auth, scanner, Produto HTTP e deploy nao homologados.
+- Incremento independente: `comercial360-canary.sh` bloqueia 3080, portas invalidas e nome `erp-api-dev` antes de Docker; testes sinteticos impedem regressao. Script nao executado na VPS.
+- Fluxo preparado em `docs/COMERCIAL_360_V1_DEPLOY.md`: precheck C, compatibilidade/migrations autorizadas, canario isolado, promocao F somente da imagem MAIN aprovada, rollback preservado.
+- Multiempresa/RBAC/auditoria do runtime nao foram alterados neste lote. Proximo passo operacional: consultas agregadas somente leitura na Web Console e decisao de gate; sem merge, migration, seed, restart, bucket ou mudanca da 3080.
+- Validacao local: Bash `-n` PASS; testes do canario 2/2; frontend explicito 616/616; audit:baseline, lint, build frontend, typecheck/build backend e `git diff --check` PASS. Commit funcional `b629a1ac73caf9d1a28ff57cb8eff04c12cc74cd`; CI [35893167334](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/35893167334) frontend/backend/PostgreSQL efemero SUCCESS. PostgreSQL DEV nao consultado.
+- Arquivos do lote: script de canario e teste sintetico, status, handoff, documento mestre e runbook existente. Sem credenciais, dados reais, migrations novas ou mudanca funcional da API.
+
+## Comercial 360 / Onda 1 - inicio obrigatorio da varredura DAM (2026-09-23)
+- Base: `14b2e5704a536b3f9508f845fa64fa2e666b8293`, CI `35886360232` SUCCESS.
+- Causa: o validador de scan aceitava inicio omitido com janela presumida;
+  o helper CLEAN ainda chamava o validador sem o inicio da tentativa.
+- Alteracao: horario de inicio obrigatorio nos dois contratos, com testes dos
+  chamadores e rejeicao de inicio invalido/futuro. O fluxo Produto ja passa
+  o horario capturado imediatamente antes do scanner.
+- Documento mestre reconciliado com migrations 001-022 e Gate DEV pendente.
+- Sem VPS, migration remota, scanner real, Produto HTTP ou porta 3080 alterados.
+- Validacao: 38/38 focados; backend serial 200 pass/0 fail/11 skip sem
+  DATABASE_URL; frontend explicito 614/614; typecheck/build backend,
+  audit:baseline/lint/build frontend e diff-check PASS. `npm test` frontend
+  no Windows descobriu 0 arquivos pelo glob; execucao explicita foi usada.
+- Gate DEV: Web Console inacessivel por `helper_unknown_error: apply deny-read ACLs`;
+  nenhum fato da VPS foi observado. Proximo gate: auditoria somente leitura.
+
+### Comercial 360 / Onda 1 - frescor da evidencia DAM (2026-09-23)
+
+
+- Branch `codex/comercial-360`, PR #33 draft; base `f65a6a4e9a2a26023cf5ddfb5bdb04c0cdfd93cc` confirmada no remoto antes do lote.
+- Causa: o contrato de scan aceitava qualquer timestamp parseavel, inclusive evidencia antiga ou futura do mesmo objeto.
+- `assertMalwareScanResult` agora exige timestamp posterior ao inicio da tentativa corrente, nao futuro e no maximo cinco minutos antigo. O fluxo Produto passa o inicio real da varredura; identidade do objeto/tenant, SHA-256, RBAC e auditoria transacional permanecem obrigatorios.
+- Testes: contrato clamd/Produto focados 38/38; backend 200 pass, 0 fail, 11 skips condicionais sem `DATABASE_URL`; frontend 614/614. Backend typecheck/build, frontend lint/build, audit:baseline e `git diff --check` PASS.
+- O typecheck global frontend segue com diagnosticos legados registrados no checkpoint anterior; nenhum arquivo frontend foi alterado neste lote.
+- Arquivos: `server/src/services/storagePort.ts`, `server/src/services/produtoMidiaFlow.ts` e testes existentes. Nenhuma migration, VPS, bucket, scanner real, porta 3080, dado real ou main alterados.
+- Proximo gate: CI frontend/backend/PostgreSQL da PR; auditoria DEV somente leitura continua bloqueada pelo acesso Web Console/MCP desta sessao. Nao ativar scanner/Produto HTTP antes do gate especifico.
+
+### Comercial 360 / Onda 1 - estado DAM visivel sem liberacao (2026-09-23)
+
+- Branch `codex/comercial-360`, PR #33 draft; base `d129da29d52463630f0bf15ae34c3cf4baed2d69` confirmada no remoto antes do lote.
+- API existente de listagem DAM devolve apenas `scan_verdict` quando a evidencia corresponde ao SHA-256 atual; caso contrario, devolve `null`. Chave, hash, scanner, timestamp, URL e dados de upload permanecem fora da resposta.
+- Formulario Produto V22 existente mostra varredura pendente, sem ameaca detectada ou ameaca detectada sempre com indicacao de quarentena. `CLEAN` nao libera download/publicacao; scanner e Produto HTTP continuam desligados por padrao.
+- Testes locais: UI direcionada 8/8; HTTP R10 10/10; frontend completo 614/614; backend completo 199 pass, 0 fail e 11 skips condicionais sem `DATABASE_URL`.
+- Typecheck/build backend, lint, audit:baseline, build frontend e `git diff --check` PASS. Typecheck global frontend continua FAIL por 1602 diagnosticos legados, nenhum nos arquivos alterados deste lote; baseline nao foi modificado.
+- Arquivos: router Produto, secao DAM V22, policy HTTP existente e testes relacionados. Nenhuma migration nova, dado real, VPS, bucket, porta 3080 ou `main` alterados.
+- CI [35884041149](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/35884041149) do commit `170d46e8079bdee3274e88dc7b3d606d2b98815f`: frontend/backend SUCCESS, incluindo migrations e `test:postgres` efemero.
+- Proximo gate: auditoria DEV somente leitura e homologacao de scanner/buckets com autorizacao especifica antes de ativacao real. CI efemera nao equivale a aprovacao da VPS.
+
+### Comercial 360 / Onda 1 - evidencia DAM de varredura (2026-09-23)
+
+- Branch `codex/comercial-360`, PR #33 draft; base anterior `8c36a133edadee84fd92d539b7dec14b2f50423c`.
+- Migration aditiva 022 registra veredito, identificador do scanner, SHA-256 e data da varredura na midia existente. Nao foi aplicada na VPS.
+- Fluxo existente de Produto/DAM ganhou acao de verificacao com RBAC `aprovar-conteudo`, tenant Grupo/Empresa, resultado vinculado ao objeto exato, lock e auditoria sanitizada na mesma transacao. Falha da auditoria rollbacka a evidencia.
+- Midia permanece em `QUARENTENA` mesmo com veredito `CLEAN`. Scanner nao esta configurado no runtime padrao; sem ele a operacao falha explicitamente. Nenhum download ou publicacao foi liberado.
+- Testes locais: Produto/migration direcionados 37 pass, 0 fail, 2 skip condicionais; HTTP DAM 10 pass, 0 fail; backend completo 199 pass, 0 fail, 11 skip condicionais sem `DATABASE_URL`; backend typecheck, audit baseline, lint e build frontend passaram.
+- CI [35881521486](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/35881521486) do commit `b90731f4ff7c4f76a85d8c5132c6e92838d9cd0d`: frontend/backend SUCCESS, incluindo migrate e `test:postgres` no PostgreSQL efemero. Isso nao equivale a aplicacao DEV/VPS.
+- Validacoes adicionais: HTTP DAM 10/10, testes frontend 613/613, build backend PASS. Typecheck global frontend FAIL por 2034 diagnosticos preexistentes em arquivos fora deste lote (por exemplo `base44/functions/_lib/security/entityGuardPolicy/entry.ts` e `src/pages/Relatorios.jsx`); sem alteracao do baseline.
+- `git diff --check` PASS. Migration 022 e E2E PostgreSQL validados apenas na CI efemera; ativacao real depende do Gate DEV autorizado.
+- Arquivos principais: `server/migrations/022_produto_midia_scan_evidence.sql`, repository Produto, fluxo DAM, router/app e testes R01/R10.
+- Seguranca: nenhum arquivo real, URL assinada, token ou payload do scanner persistido ou versionado. Sem alteracao em estoque, preco, fiscal ou producao.
+- Proximo passo: CI frontend/backend/PostgreSQL verde; depois Gate DEV autorizado para verificar scanner e buckets existentes antes de configurar varredura real. Sem merge, migration remota ou promocao neste lote.
+
+### ERP-RUNTIME-08 ? diagn?stico Comercial 360? (2026-09-19)
+
+- Diagn?stico documental iniciado sobre a base funcional 07B; nenhuma
+  implementa??o, migration, VPS, API ou frontend foi alterada.
+- Decis?o documentada: pr?ximo agregado proposto ? Condi??o de Pagamento;
+  Or?amento, Pedido e Comercial 360? permanecem futuros.
+- Documento: `docs/ERP_RUNTIME_08_DIAGNOSTICO_COMERCIAL_360.md`.
+
+### Opera??o GitHub, Codex, Cursor e VPS DEV ? 2026-09-19
+
+- Fonte can?nica de c?digo/hist?rico: `viniciuszuccaro-creator/ERP-Zuccaro-codeX`.
+- Base funcional do ERP-RUNTIME-07B: `ca0bc5f3529b9071fe80e58dae6aa966a9d6c740`.
+- O hist?rico deste arquivo foi preservado. A entrada anterior do 07B descrevia
+  a branch antes do merge; o estado operacional fechado est? em
+  `docs/HANDOFF_ATUAL.md` e o procedimento permanente em
+  `docs/OPERACAO_DEV_VPS.md`.
+- Nenhum runtime posterior foi iniciado por esta atualiza??o documental.
+
+### ERP-RUNTIME-07B ? HARDENING FINAL (PR #28)
+
+- Data: 2026-09-19.
+- Branch: `cursor/erp-runtime-07b-tabela-preco-392b`.
+- HEAD anterior: `69547478bf8e80e5f9e4fd653a02942270524387`.
+- Status: **`HARDENING NA BRANCH / AGUARDANDO REVIEW`**.
+- Escopo: refor?o de invariantes sem ampliar funcionalidade; 013 ?nica;
+  001?012 imut?veis; sem 014; sem frontend HTTP; sem apply DEV; sem VPS;
+  sem merge; sem promo??o de API.
+- Cobertura adicionada em `runtime07b.test.ts`:
+  - UPDATE cross-tenant (tabelas_preco / empresas / itens / cliente_empresas)
+    bloqueado com linha original intacta;
+  - padr?o concorrente: unique parcial + service; exatamente 1 `eh_padrao`;
+  - item duplicado concorrente ? 409 / count=1 (sem duplicata inativa);
+  - audit rollback em UPDATE e setPadrao (CREATE preservado);
+  - ClienteEmpresa cross-company sem autoriza??o bloqueado; ap?s link A2 ok;
+  - produto+unidade principal/secund?ria; precis?o 1.123456; vig?ncia/fallback
+    seguro (espec?fica expirada ? padr?o autorizado; nunca tabela n?o autorizada).
+- Nota concorr?ncia: PGlite serializa TX; unique parcial + `FOR UPDATE` no
+  `setPadrao` cobertos localmente; **PostgreSQL real continua gate obrigat?rio**
+  antes de promo??o (n?o fingir equival?ncia de concorr?ncia).
+- Skip `runtime01` Postgres opcional sem `DATABASE_URL` permanece documentado.
+- Pr?ximo passo: CI verde; review humano; **n?o** merge; **n?o** aplicar 013
+  no DEV; gate PostgreSQL DEV separado.
+
+### ERP-RUNTIME-07B ? CORRE??O CI (PR #28)
+
+- Data: 2026-09-19.
+- Branch: `cursor/erp-runtime-07b-tabela-preco-392b`.
+- HEAD anterior: `a8b75e0231fb38a41e5b2caaf0fad59bd8d40903`.
+- Status: **`CI FIX NA BRANCH / AGUARDANDO REVIEW`**.
+- Causa das 9 falhas do CI #112: expectativas hist?ricas obsoletas
+  (?ltima migration=012; meta congelada em 06B; 05 proibia
+  `tabela_preco_id` ap?s cadeia completa com 013). Sem regress?o 07B.
+- Corre??o: 01 exige 001?012 ?ntegras + 013 ?ltima; 02?06A allowlist meta
+  inclui 07B; 05 prova 010 sem `tabela_preco_id` e coluna presente p?s-013;
+  06B prova 012 ?ntegra (n?o ?ltima) + Obra/TabelaPreco HTTP false;
+  07B valida meta exata + unidade/vig?ncia/zero.
+- Skip ?nico: `runtime01` integra??o Postgres opcional sem `DATABASE_URL`
+  (gate futuro DEV; n?o fingir PG aprovado).
+- Valida??es: server 70 pass / 0 fail / 1 skip; typecheck/build OK;
+  lint OK; audit:baseline OK; `git diff --check` OK.
+- 001?012 imut?veis; sem 014; frontendHttp n?o ativado; DEV API permanece
+  06B; 013 n?o aplicada no DEV; VPS n?o acessado; merge n?o realizado.
+- Pr?ximo passo: CI verde no PR #28; review humano; **n?o** merge;
+  **n?o** promover API; **n?o** aplicar 013 no DEV.
+
+### ERP-RUNTIME-07B ? IMPLEMENTA??O TabelaPreco (branch)
+
+- Data: 2026-09-19.
+- Branch: `cursor/erp-runtime-07b-tabela-preco-392b`.
+- Baseline 06B: `67686298be2fa125966e714b1cf20759a7991765`.
+- Status: **`IMPLEMENTADO NA BRANCH / AGUARDANDO REVIEW`**.
+- Software/API DEV oficial: **permanece `ERP-RUNTIME-06B`**. Migration 013
+  **n?o** aplicada no DEV remoto. VPS **n?o** acessado.
+- Migration: somente `013_tabelas_preco.sql`
+  (`tabelas_preco`, `tabela_preco_empresas`, `tabela_preco_itens` +
+  `cliente_empresas.tabela_preco_id`); 001?012 imut?veis.
+- Ownership Grupo+empresa origem; N:N autoriza??o; padr?o ?nico por Empresa;
+  fallback espec?fica?padr?o?sem pre?o; item produto+unidade; `NUMERIC(18,6)`.
+- Nome ATACADO permitido em Empresas A e A2 (unique s? por empresa origem).
+- Cliente master continua bloqueando `tabela_preco_id`.
+- RBAC `Cadastros.tabela_preco` fail-closed; RLS ENABLE+FORCE; audit at?mica.
+- `frontendHttp=false`; TabelaPreco ausente de `HTTP_PILOT_ENTITIES`.
+- Docs: `docs/ERP_RUNTIME_07B.md` e `docs/ERP_RUNTIME_07B_DEV_RUNBOOK.md`.
+- Skip `runtime01` integra??o Postgres: BLOCKER de promo??o enquanto
+  `DATABASE_URL` de teste real estiver ausente (opcional documentado).
+- Valida??es locais: server typecheck/build OK; suite server 0 fail;
+  `runtime07b` refor?ado; testes hist?ricos 01?06B atualizados para n?o
+  assumir ?ltima migration/meta eternas; `git diff --check` no fechamento.
+- Pr?ximo passo: review humano; **n?o** merge autom?tico; **n?o** promover
+  API; **n?o** aplicar 013 no DEV; **n?o** frontend; **n?o** pr?ximo runtime.
+
+### ERP-RUNTIME-06B ? IMPLEMENTA??O Obra (branch)
+
+- Data: 2026-09-18.
+- Branch: `cursor/erp-runtime-06b-obras-392b`.
+- Base: `f7fd49a12699a17db1a3e9f3cc57a4efdf44a88a`.
+- Status: **`IMPLEMENTADO NA BRANCH / AGUARDANDO REVIEW`**.
+- Software/API DEV oficial: **permanece `ERP-RUNTIME-06A`**. Migration 012
+  **n?o** aplicada no DEV remoto neste lote. VPS **n?o** acessado.
+- Migration: somente `012_obras.sql` (`obras`, `obra_empresas`, `obra_locais`);
+  001?011 imut?veis.
+- Obra = contexto de neg?cio (Grupo + Cliente); Empresa autoriza via
+  `obra_empresas`; locais via `obra_locais` N:N; um principal geral.
+- Obra **n?o** ? finalidade de ClienteLocal e **n?o** armazena endere?o/geo.
+- C?digo: `reserve_entity_codigo(group_id,'Obra',6)`; concorr?ncia coberta.
+- Status: ATIVA/PAUSADA/CONCLUIDA/CANCELADA; operacional exige ATIVA+ativo+
+  obra_empresa+ClienteEmpresa eleg?vel+principal ativo; sem empresaId n?o h?
+  bypass de Grupo; restore hist?rico n?o cascadeia v?nculos.
+- Review t?cnico (PR #25): FK composta filhas?obras; triggers para
+  Cliente/Empresa/Local hist?ricos; setPrincipal valida target antes;
+  audit de v?nculo m?nimo; testes de rollback de principal/v?nculo.
+- Skip `runtime01` integra??o Postgres: BLOCKER de promo??o enquanto
+  `DATABASE_URL` de teste real estiver ausente.
+- RBAC `Cadastros.obra` fail-closed; RLS ENABLE+FORCE nas tr?s tabelas.
+- Auditoria at?mica sem PII de endere?o/documento; soft delete/restore sem
+  cascade de v?nculos.
+- Pedido **n?o** implementado; `frontendHttp=false`; Obra ausente de
+  `HTTP_PILOT_ENTITIES`.
+- Docs: `docs/ERP_RUNTIME_06B.md` e `docs/ERP_RUNTIME_06B_DEV_RUNBOOK.md`.
+- Valida??es locais: server typecheck/build OK; server 61 pass / 1 skip;
+  PGlite cobre 012/RLS/tenant/concorr?ncia/audit rollback; `npm test` root
+  570 pass; lint OK; `git diff --check` OK; typecheck frontend mant?m
+  baseline hist?rico (exit 2), sem erro novo no lote.
+- Pr?ximo passo: review humano; **n?o** merge autom?tico; **n?o** promover
+  API; **n?o** iniciar RUNTIME-07; **n?o** frontend.
+
+### ERP-RUNTIME-06B ? DIAGN?STICO ARQUITETURAL (Obra)
+
+- Data: 2026-09-18.
+- Base: `067d002f90b162c507581dfa2f6909b3c1059ed4` (main; RUNTIME-06A).
+- Status: **`DIAGN?STICO SOMENTE ? AGUARDANDO REVIEW FINAL`**.
+- Software/API DEV: **permanece `ERP-RUNTIME-06A`**. Implementa??o de Obra
+  **n?o** iniciada. Migration `012_obras.sql` **n?o** criada.
+- Arquitetura aprovada e consolidada ap?s review:
+  - Obra = contexto comercial/operacional; Grupo + `cliente_id`;
+  - Empresa autoriza via `obra_empresas` (n?o ? dona; n?o define NF);
+  - Locais via `obra_locais` N:N; um principal geral por Obra;
+  - Obra **n?o** ? finalidade de ClienteLocal;
+  - cria??o at?mica: Obra + c?digo + `obra_empresas` + Local principal + audit;
+  - ClienteEmpresa eleg?vel obrigat?rio para **nova** opera??o;
+  - hist?rico vis?vel ap?s bloqueio, para usu?rio autorizado;
+  - sele??o operacional padr?o: `ATIVA` + `ativo`; PAUSADA/CONCLUIDA/
+    CANCELADA fora;
+  - Pedido futuro: `obra_id` opcional; destino = Local efetivo + snapshot.
+- Modelo original do 06 (`obras.cliente_local_id`) registrado como rascunho
+  superado; documento 06 alinhado ao 06B.
+- Documento: `docs/ERP_RUNTIME_06B_DIAGNOSTICO.md`.
+- Pr?ximo passo: review final; **n?o** implementar 06B; **n?o** merge
+  autom?tico; **n?o** iniciar RUNTIME-07.
+
+### ERP-RUNTIME-06A ? IMPLEMENTA??O ClienteLocal
+
+- Review geo/fingerprint (2026-09-18):
+  - coordenadas s?o independentes de geocoding e exigidas em par, com limites
+    -90/90 e -180/180 no schema e banco;
+  - `coordinate_source` distingue MANUAL/GPS/IMPORTACAO/GEOCODER/
+    APP_MOTORISTA/API;
+  - coordenada manual/GPS n?o for?a `geocode_status=GEOCODIFICADO`;
+  - `geocode_*` descreve somente enriquecimento efetivamente realizado;
+  - fingerprint passou de MD5 para chave textual normalizada determin?stica,
+    interna, n?o criptogr?fica e n?o exposta na API/audit;
+  - `POSSIBLE_DUPLICATE`, complemento distinto e aus?ncia de UNIQUE agressivo
+    preservados;
+  - seed sint?tico usa coordenada manual sem geocoding fict?cio;
+  - nenhuma integra??o externa, Obra, migration 012 ou frontend foi criada.
+- Data: 2026-09-18.
+- Branch: `cursor/erp-runtime-06a-cliente-locais-392b`.
+- Base: `821b335fd6bff01896fcba3ba3291adab94df262`.
+- Status: **`IMPLEMENTATION_READY ? DEV_MIGRATION_PENDING`**.
+- Migration: `011_cliente_locais.sql`; migrations 001?010 imut?veis.
+- Estruturas: `cliente_locais` + `cliente_local_finalidades`; nenhuma Obra.
+- Finalidades: CADASTRAL, FISCAL, COBRANCA, ENTREGA, CORRESPONDENCIA e OUTRO;
+  OBRA proibida por schema/constraint/teste.
+- Principal: ?ndice ?nico parcial por Grupo + Cliente + finalidade; troca
+  serializada/at?mica, sem principal duplo.
+- Multiempresa: Local pertence ao Cliente/Grupo; contexto Empresa exige
+  ClienteEmpresa eleg?vel; A/A2/B e cross-group cobertos.
+- RBAC: `Cadastros.cliente_local` com visualizar/criar/editar/inativar/
+  restaurar/principal; usar futuro n?o concede editar.
+- RLS: ENABLE/FORCE em Locais e Finalidades.
+- Seguran?a: strict schema, mass assignment bloqueado, CEP/UF/pa?s
+  normalizados, n?mero textual e geo opcional com limites.
+- Duplicidade: fingerprint conservador ? `409 POSSIBLE_DUPLICATE`, sem merge ou
+  UNIQUE agressivo; complemento distinto permitido.
+- Auditoria: create/update/set_purposes/soft_delete/restore na mesma transa??o
+  da muta??o; snapshots sem endere?o/coordenadas completos.
+- Lifecycle: principal precisa ser removido explicitamente antes de inativar;
+  soft delete e restore preservam hist?rico.
+- Seed: Locais A/B/C e B1 sint?ticos, multifinalidade e principal, convergente.
+- Compatibilidade: Base44 inalterado, sem dual-write/cutover/backfill real.
+- API/meta: CRUD/list/search/count/filtros e `ERP-RUNTIME-06A`; ClienteLocal
+  permanece fora de `HTTP_PILOT_ENTITIES`.
+- Valida??es: RUNTIME-06A + atomicidade 5/5; server 56 pass/1 skip +
+  typecheck/build OK; audit/lint/build frontend e 570 testes OK;
+  `git diff --check` OK; typecheck frontend mant?m baseline hist?rico (exit 2),
+  sem erro novo no lote.
+- Docs: `docs/ERP_RUNTIME_06A.md` e
+  `docs/ERP_RUNTIME_06A_DEV_RUNBOOK.md`.
+- Pend?ncia: review; depois migration 011 + seed/E2E humano no DEV.
+- RUNTIME-06B e RUNTIME-07 n?o iniciados.
+
+### ERP-RUNTIME-06 ? DIAGN?STICO ARQUITETURAL
+
+- Data: 2026-09-18.
+- Base: `7c29f234670cb965f02315a5f1adc15590521a0f`.
+- Status: **`DIAGN?STICO SOMENTE`**.
+- Dom?nio recomendado: **Local/Endere?o do Cliente + Obra referenciando Local**.
+- Decis?o refinada: Endere?o ? value object do Local; Obra ? contexto
+  comercial/operacional separado que referencia Local sem repetir logradouro.
+- Finalidades can?nicas de Local: CADASTRAL, FISCAL, COBRANCA, ENTREGA,
+  CORRESPONDENCIA e OUTRO; **OBRA n?o ? finalidade no modelo final**.
+- Legado `tipo_endereco=Obra`/`addressId=obraId`: staging materializa Local e
+  Obra, preserva mapeamento/aliases e mant?m compatibilidade at? o cutover.
+- `obras.cliente_local_id` era o rascunho original; **superado** pelo 06B
+  (`obra_locais` N:N). Pend?ncias de legado ficam em staging, n?o na tabela
+  can?nica. V?rias Obras podem reutilizar o mesmo Local, sem UNIQUE indevido.
+- Divis?o obrigat?ria para manter lotes pequenos:
+  - RUNTIME-06A: Local/Endere?o + finalidades;
+  - RUNTIME-06B: Obra m?nima + `obra_empresas` + `obra_locais` + c?digo.
+- Evid?ncia: `Cliente.endereco_principal` + `locais_entrega[]` alimentam
+  `obra_destino_id`/snapshot do Pedido e `endereco_entrega_completo` da Entrega.
+- Duplicidades: tipos `tipo_endereco`/`tipo`/`obra`; IDs tempor?rios por ?ndice;
+  quatro aliases de mapa; coordenadas com aliases; contatos e snapshots
+  fragmentados; convers?o Or?amento?Pedido perde endere?o/obra.
+- Ownership: Local/Cliente no Grupo; uso pela Empresa exige ClienteEmpresa
+  eleg?vel; prefer?ncias empresariais n?o alteram endere?o f?sico.
+- Snapshot: Pedido/Entrega devem guardar refer?ncia ao Local + c?pia imut?vel;
+  mudan?a do master n?o altera hist?rico.
+- PostgreSQL prov?vel: `011_cliente_locais.sql` e, ap?s review de 06A,
+  `012_obras.sql`; **nenhuma migration criada**.
+- Projeto/CC, contatos, Entrega, Fiscal e Roteirizador permanecem propriet?rios
+  de seus dados; Pedido/NF usam refer?ncia + snapshot imut?vel.
+- CEP/geo: ViaCEP + Nominatim j? existem; providers, links e aliases precisam
+  de contrato ?nico, rate limit e valida??o, sem implementa??o neste lote.
+- Multiempresa/RBAC/RLS/auditoria: reutilizar Cliente, ClienteEmpresa,
+  PostgresRbacGuard, RLS fail-closed e atomicidade RUNTIME-05.
+- Sequ?ncia preservada: ap?s 06A/06B, R07 Pre?o ? R08 Estoque/Disponibilidade
+  ? R09 Or?amento/Negocia??o ? R10 Pedido.
+- Frontend, backend, banco, migration, VPS e `HTTP_PILOT_ENTITIES`: inalterados.
+- Documento: `docs/ERP_RUNTIME_06_DIAGNOSTICO.md`.
+- Baseline: audit/lint/build/diff PASS; typecheck mant?m baseline hist?rico
+  (exit 2), sem erro novo por este lote documental.
+- N?o implementar RUNTIME-06 sem review/autoriza??o.
+
+### ERP-RUNTIME-05 ? CONCLU?DO E VALIDADO NO DEV
+
+- Data: 2026-09-18.
+- Agregado: **Cliente ? Empresa ? relacionamento comercial e elegibilidade**.
+- PR/merge oficial: #19 / `079f594c798c33d903cd4e70a673f9f068639142`.
+- Implementa??o, review, corre??o de atomicidade, migration e E2E: **APROVADOS**.
+- Migrations DEV:
+  - `001_foundation.sql` ? OK
+  - `002_rls_foundation.sql` ? OK
+  - `003_marcas_pilot.sql` ? OK
+  - `004_tenant_integrity.sql` ? OK
+  - `005_cadastros_simples.sql` ? OK
+  - `006_produtos_base.sql` ? OK
+  - `007_produtos_master_data.sql` ? OK
+  - `008_produtos_fk_tenant.sql` ? OK
+  - `009_clientes_master_data.sql` ? OK
+  - `010_cliente_empresas_comercial.sql` ? APLICADA/OK
+- Modelo consolidado: Cliente MASTER ? identidade ?nica no Grupo;
+  `cliente_empresas` cont?m situa??o/elegibilidade espec?fica da Empresa. Um
+  bloqueio na 3Z n?o altera identidade nem v?nculo liberado na CPA.
+- Elegibilidade atual: v?nculo ativo + situa??o comercial +
+  `habilitado_operacao` + aus?ncia de bloqueio. Cr?dito, inadimpl?ncia, limite
+  e t?tulos permanecem no Financeiro.
+- Multiempresa E2E:
+  - Grupo consolidado e Empresa A ? v?nculo A: OK;
+  - Empresa A ? A2 sem autoriza??o: HTTP 403;
+  - Grupo B ? Cliente/v?nculo A: HTTP 404;
+  - cross-group PostgreSQL: bloqueado; `BAD_LINKS=0`.
+- RBAC fail-closed: sem actor ? HTTP 403; usar Cliente, editar Cliente, alterar
+  relacionamento e bloquear/desbloquear s?o permiss?es distintas.
+- RLS `cliente_empresas`: ENABLE/FORCE (`RLS_STATE=true|true`).
+- Unicidade `(cliente_id, empresa_id)`: aprovada; `DUP_COUNT=0`.
+- Seed executado duas vezes: convergente/idempotente, sem duplica??o.
+- Lifecycle E2E:
+  - update/block/unblock/inactivate/restore: HTTP 200;
+  - block ? bloqueado e n?o eleg?vel;
+  - GET inativo: HTTP 404;
+  - final: ATIVO, habilitado, n?o bloqueado e `ativo=true`;
+  - busca e pagina??o/count: HTTP 200; listagem padr?o exclui inativos.
+- Auditoria DEV: update, block, unblock, inactivate e restore confirmados.
+- Atomicidade: muta??o + auditoria s?o uma transa??o; falha de auditoria
+  rollbacka muta??o, comprovado por testes PostgreSQL/PGlite.
+- PII: regex num?rico gen?rico gerou falso positivo; verifica??o espec?fica
+  confirmou `EXACT_CLIENT_DOCUMENT_LEAK=0` e `AUDIT_ROWS_WITH_PII_KEYS=0`.
+  Nenhuma chave CPF/CNPJ/documento/telefone/celular/e-mail nos snapshots.
+- API oficial DEV: `127.0.0.1:3080`, runtime `ERP-RUNTIME-05`.
+- Imagem promovida: `erp-zuccaro-erp-api:runtime05-f83acd03`.
+- Frontend HTTP: **N?O ATIVADO**; sem altera??o de `HTTP_PILOT_ENTITIES`.
+- Rollback: `erp-api-dev-runtime04-backup` e
+  `erp-api-dev-runtime03-backup` preservados temporariamente.
+- Valida??o do closeout documental: `npm run audit:baseline` e
+  `git diff --check` OK; testes/build dispensados por n?o alterar runtime.
+- Comercial 360?: pode futuramente compor Cliente + Empresa + situa??o +
+  habilita??o + bloqueio + elegibilidade, sem depositar dados dos m?dulos
+  propriet?rios em ClienteEmpresa.
+- Planejamento somente: RUNTIME-06 = Locais/Endere?os/Obras. N?o implementar.
+
+### ERP-RUNTIME-05 ? IMPLEMENTA??O Cliente ? Empresa
+
+- Review de atomicidade (2026-09-18):
+  - `AuditRepository.append` reutiliza o executor de `DbClient.withTransaction`;
+  - link/update/block/unblock/inactivate/restore + audit s?o uma unidade at?mica;
+  - falha em `audit_logs` provoca rollback PostgreSQL comprovado em PGlite;
+  - in-memory restaura snapshot na mesma falha;
+  - Cliente criado com `empresa_id`, v?nculo e ambas auditorias tamb?m s?o
+    at?micos; nenhuma inconsist?ncia residual do RUNTIME-04 ficou nesse fluxo;
+  - prova: `runtime05-audit-atomicity.test.ts` (2/2).
+- Data: 2026-09-18.
+- Branch: `cursor/erp-runtime-05-cliente-empresa-392b`.
+- Base: `9e78d5dc3f5ead25137e8078d6a5326d6c1e47bb`.
+- Status: **`IMPLEMENTATION_READY ? DEV_MIGRATION_PENDING`**.
+- Migration: `010_cliente_empresas_comercial.sql`, aditiva e convergente;
+  migrations 001?009 imut?veis.
+- Agregado: evolu??o de `cliente_empresas` existente, sem Cliente paralelo.
+- Campos: situa??o comercial, habilita??o, bloqueio/motivo/quando/actor,
+  observa??o, origem, legado/importa??o e actors de cria??o/altera??o.
+- Fora do v?nculo: cr?dito/t?tulos, pre?o, estoque, endere?o/contato/obra,
+  pedido/or?amento, vendedor e pagamento.
+- API: list/get/link/update/block/unblock/inactivate/restore sob
+  `/api/v1/clientes/:clienteId/empresas`.
+- Multiempresa: Empresa opera apenas seu v?nculo; Grupo autorizado consolida;
+  trigger mant?m Cliente/Empresa no mesmo Grupo.
+- RBAC: `Cadastros.cliente_empresa` com visualizar/criar/editar/bloquear/
+  inativar/restaurar; cria??o indireta pelo Cliente tamb?m protegida.
+- RLS: `cliente_empresas` permanece ENABLE + FORCE fail-closed.
+- Auditoria: link/update/block/unblock/inactivate/restore, sem replicar PII.
+- Soft delete: v?nculo inativo some da listagem padr?o e exige restore.
+- Concorr?ncia: unique existente + cria??o idempotente impedem linha duplicada.
+- Seed: Empresa A2 + v?nculos A/A2/B e perfil RBAC, convergente em reexecu??o.
+- Frontend/Base44: inalterados; sem dual-write; fora de `HTTP_PILOT_ENTITIES`.
+- Valida??es: RUNTIME-05 3/3 + atomicidade 2/2; server 51 pass/1 skip +
+  typecheck/build OK;
+  audit/lint/build frontend e 570 testes OK; `git diff --check` OK; typecheck
+  frontend mant?m baseline hist?rico (exit 2), sem erro novo no lote.
+- Docs: `docs/ERP_RUNTIME_05.md` e `docs/ERP_RUNTIME_05_DEV_RUNBOOK.md`.
+- Pend?ncia: review; depois aplica??o manual da migration 010 + E2E DEV.
+- N?o aplicar no VPS e n?o iniciar RUNTIME-06.
+
+### ERP-RUNTIME-05 ? DIAGN?STICO ARQUITETURAL
+
+- Data: 2026-09-18.
+- Base: `4c4d798d5108cdf9f49adb222397c8891f00f056` (RUNTIME-04 conclu?do no DEV).
+- Status: **`DIAGN?STICO SOMENTE ? AGUARDANDO REVIEW`**.
+- Decis?o: pr?ximo agregado recomendado ? **Relacionamento Comercial
+  Cliente ? Empresa ? n?cleo e elegibilidade**, evoluindo
+  `cliente_empresas`; n?o criar estrutura paralela.
+- Causa: condi??o/vendedor/tabela/limite ainda vivem no Cliente Base44
+  compartilhado do Grupo, enquanto Pedido/Site/Pre?o operam por Empresa.
+- Escopo futuro proposto: lifecycle e situa??o/bloqueio comercial por Empresa,
+  API/RBAC/RLS/auditoria/seed/E2E do v?nculo; sem Cliente 360?.
+- Ownership preservado: identidade no Cliente/Grupo; cr?dito/t?tulos no
+  Financeiro; pre?o no motor de Pre?o; vendedor no cadastro can?nico; locais e
+  contatos em agregados pr?prios.
+- Migration prov?vel, n?o criada: `010_cliente_empresas_comercial.sql`.
+- Ordem provis?ria: R05 ClienteEmpresa ? R06 Locais do Cliente ? R07 Pre?o ?
+  R08 Disponibilidade/Reserva ? R09 Or?amento/Negocia??o. Forma/Condi??o de
+  Pagamento e identidade do vendedor s?o gates antes de Or?amento/Pedido.
+- Documento: `docs/ERP_RUNTIME_05_DIAGNOSTICO.md`.
+- Baseline: audit/lint/build/diff PASS; typecheck mant?m baseline hist?rico
+  (exit 2), sem nova falha por este lote exclusivamente documental.
+- Nenhum c?digo, API, banco, VPS, migration ou `HTTP_PILOT_ENTITIES` alterado.
+- RUNTIME-03 rollback permanece preservado. RUNTIME-05 n?o implementado.
+
+### ERP-RUNTIME-04 ? CONCLU?DO E VALIDADO NO DEV
+
+- Data da valida??o/promo??o: 2026-09-18.
+- Agregado: **Cliente MASTER DATA** (funda??o; n?o Cliente 360?).
+- PR/merge oficial: #16 / `e3fbbf324e8727acfb9cdefab546bda3c243a3f0`.
+- Implementa??o: **CONCLU?DA**.
+- Migration `009_clientes_master_data.sql`: **APLICADA E VALIDADA NO DEV**.
+- Migrations 001?009 em `schema_migrations`: **OK**.
+- Estruturas PostgreSQL: `clientes`, `cliente_empresas` e
+  `entity_code_sequences`: **OK**.
+- RLS nas tr?s estruturas: `ENABLE=true`, `FORCE=true`.
+- Seed DEV: executado duas vezes, reexecut?vel/convergente e sem duplica??o;
+  Grupo A com dois clientes-base e Grupo B com um cliente-base.
+- E2E real:
+  - runtime `/api/v1/meta`: `ERP-RUNTIME-04`;
+  - LIST Grupo A e Grupo B: HTTP 200;
+  - Grupo B acessando Cliente A: HTTP 404;
+  - RBAC sem actor e actor inv?lido: HTTP 403;
+  - CREATE Cliente PF: HTTP 201 e c?digo sequencial autom?tico;
+  - GET, busca, pagina??o/count: HTTP 200;
+  - Cliente rec?m-criado acessado cross-tenant: HTTP 404;
+  - soft delete: HTTP 200; GET posterior: HTTP 404; restore: HTTP 200;
+  - CNPJ duplicado e duplicidade do Cliente criado: HTTP 409
+    `DUPLICATE_DOCUMENT`;
+  - auditoria: create, soft_delete e restore (3 eventos);
+  - documento integral na auditoria: 0 ocorr?ncias; mascaramento OK.
+- API oficial DEV promovida em `127.0.0.1:3080`.
+- Imagem validada/promovida: `erp-zuccaro-erp-api:runtime04-683e0cfb`.
+- Multiempresa, RBAC, auditoria, soft delete/restore e duplicidade: **APROVADOS**.
+- Frontend HTTP: **N?O ATIVADO**; Cliente permanece fora de
+  `HTTP_PILOT_ENTITIES`.
+- Rollback: `erp-api-dev-runtime03-backup` e dumps pre-runtime04 preservados
+  temporariamente; n?o remover at? decis?o posterior.
+- Seguran?a documental: nenhum IP p?blico, segredo, token, senha ou `.env`
+  registrado.
+- Valida??o deste lote documental: `npm run audit:baseline` e
+  `git diff --check` OK; testes/build dispensados por n?o haver altera??o runtime.
+- Pr?ximo: nenhum neste lote. N?o iniciar ERP-RUNTIME-05.
+
+### ERP-RUNTIME-04 ? CORRE??ES OBRIGAT?RIAS DO REVIEW PR #16
+
+- Data: 2026-09-17.
+- Branch/PR: `cursor/erp-runtime-04-cliente-master-data-392b` / #16.
+- Status: **`IMPLEMENTATION_READY ? DEV_MIGRATION_PENDING`**.
+- RBAC backend: `PostgresRbacGuard` aplica o contrato can?nico
+  `Cadastros.cliente.{visualizar,criar,editar,inativar,restaurar}` no
+  `ClienteService`; aus?ncia de actor/perfil/permiss?o bloqueia com 403.
+- Tenant + RBAC: testes cobrem permiss?o correta/incorreta e tenant correto/adulterado.
+- Integridade `cliente_empresas`: trigger da migration 009 valida
+  `cliente_id` e `empresa_id` contra o mesmo `group_id`.
+- RLS: `clientes`, `cliente_empresas` e `entity_code_sequences` com
+  ENABLE + FORCE e sem policies permissivas; roles comuns fail-closed.
+- Sequence: tabela/fun??o sem acesso PUBLIC; fun??o invoker; testes cobrem
+  concorr?ncia, independ?ncia A/B e n?o reutiliza??o ap?s inativa??o.
+- Documento: create/update validam CPF/CNPJ, bloqueiam duplicidade formatada e
+  mascaram documento em auditoria/erro.
+- Sem?ntica: `clientes.empresa_id` = origem/preferencial de compatibilidade;
+  ownership da identidade = Grupo; relacionamento can?nico = `cliente_empresas`.
+- PostgreSQL local: migrations 001?009 executadas em PGlite; integridade,
+  RLS fail-closed e sequence comprovados sem acesso ao DEV.
+- Valida??es: `audit:baseline` OK; frontend 570 pass; server 46 pass/1 skip;
+  lint OK; server typecheck/build OK; frontend build OK; `diff --check` OK.
+  Typecheck global mant?m baseline hist?rico do frontend, sem erro novo nos
+  arquivos do server/RUNTIME-04.
+- DEV: migration 009 **n?o aplicada**; seguir runbook ap?s aprova??o.
+- Sem merge, sem Cliente 360? e sem RUNTIME-05.
+
+### ERP-RUNTIME-04 ? IMPLEMENTA??O Cliente MASTER DATA
+
+- Data: 2026-09-17.
+- Branch: `cursor/erp-runtime-04-cliente-master-data-392b` (base `74b68257`).
+- Status: **`IMPLEMENTATION_READY ? DEV_MIGRATION_PENDING`**.
+- Objetivo: funda??o Cliente MASTER DATA (PF/PJ) no PostgreSQL/API ? sem Cliente 360?.
+- Migration: `009_clientes_master_data.sql` (`clientes`, `cliente_empresas`, `entity_code_sequences` + `reserve_entity_codigo`).
+- Backend: `ClienteService` + rotas `/api/v1/clientes` (list/search/count/get/create/update/soft-delete/restore).
+- Multiempresa: identidade no `group_id`; v?nculo opcional `cliente_empresas`; isolamento tenant A/B.
+- Duplicidade: CPF/CNPJ normalizado ?nico por grupo ? `409 DUPLICATE_DOCUMENT` + audit `duplicate_block`.
+- Soft delete: `ativo=false`; listagem padr?o s? ativos; restore com audit.
+- Auditoria: create/update/soft_delete/restore/duplicate_block; documento mascarado.
+- Seed: Cliente PJ/PF A + PJ B sint?ticos (UPSERT convergente); docs em `SEED_DOCS`.
+- Frontend: **n?o** inclu?do em `HTTP_PILOT_ENTITIES`.
+- Docs: `docs/ERP_RUNTIME_04.md`, `docs/ERP_RUNTIME_04_DEV_RUNBOOK.md`.
+- Valida??es:
+  - `npm run audit:baseline` OK
+  - `npm test` (frontend) 570 pass
+  - `npm --prefix server test` 39 pass / 1 skip
+  - `npm run lint` OK
+  - `npm run typecheck` baseline hist?rico (HubAtendimento/Portal/Produ??o/RH/Relat?rios) ? **sem novas falhas** nos arquivos do lote; `server` typecheck OK
+  - `npm run build` OK; `server` build OK
+  - `git diff --check` OK
+- Pend?ncia DEV: aplicar migration 009 + seed no VPS (humano; runbook). Sem merge. Sem RUNTIME-05.
+- Pr?ximo ap?s review/DEV: ativa??o HTTP piloto Cliente (autoriza??o expl?cita) ? n?o iniciar automaticamente.
+
+### ERP-RUNTIME-04 ? DEV PRECHECK APROVADO
+
+- Data: 2026-09-17.
+- Ambiente: PostgreSQL DEV (VPS; `ERP_ROOT=/opt/erp-zuccaro`; container `supabase-db`).
+- M?todo: precheck **manual read-only** no VPS (humano). Cloud Agent **n?o** reexecutou acesso remoto.
+- Base documental anterior: entrada `ERP-RUNTIME-04 / DEV PRECHECK` permanece (hist?rico `BLOCKED` por falta de acesso do agente) ? **n?o apagada**.
+- Bloqueador resolvido: confirma??o real em `schema_migrations`.
+- Migrations no DEV:
+  - `001_foundation.sql` ? OK
+  - `002_rls_foundation.sql` ? OK
+  - `003_marcas_pilot.sql` ? OK
+  - `004_tenant_integrity.sql` ? OK
+  - `005_cadastros_simples.sql` ? OK
+  - `006_produtos_base.sql` ? OK
+  - `007_produtos_master_data.sql` ? OK
+  - `008_produtos_fk_tenant.sql` ? OK
+- Integridade (11/11 tabelas OK): `audit_logs`, `empresas`, `groups`, `grupos_produto`, `integration_events`, `marcas`, `produtos`, `profiles`, `schema_migrations`, `setores_atividade`, `unidades_medida`.
+- Soft-delete Produto: `produtos.ativo` ? OK.
+- Seeds sint?ticos (contagens): groups=2, marcas=3, produtos=2.
+- Seguran?a da execu??o: **nenhuma** migration aplicada; **nenhum** registro/schema alterado; somente leitura.
+- Sem credenciais/DATABASE_URL/senhas neste registro.
+- Decis?o: **`ERP-RUNTIME-04 ? DEV PRECHECK APROVADO`** ? migrations 001?008 confirmadas ? integridade RUNTIME-01/02/03 confirmada ? **READY PARA IMPLEMENTA??O DO ERP-RUNTIME-04**.
+- Pr?ximo (somente ap?s autoriza??o expl?cita): implementa??o Cliente MASTER DATA em branch dedicada. Sem Cliente neste lote documental.
+
+### ERP-RUNTIME-04 / DEV PRECHECK
+
+- Objetivo: confirmar no PostgreSQL DEV se migrations `001`?`008` est?o em `schema_migrations` (bloqueador do diagn?stico).
+- HEAD utilizado: `76fe4ab4` (`origin/main` com diagn?stico RUNTIME-04 incorporado).
+- Ambiente tentado: PostgreSQL DEV (mesmo usado em RUNTIME-01/02/03 no VPS Hostinger).
+- Mecanismo: `server/src/db/migrate.ts` ? `schema_migrations` / `node dist/db/migrate.js --status`.
+- Resultado da conex?o: **falha de acesso a partir do Cloud Agent**.
+  - `DATABASE_URL` n?o injetada neste ambiente;
+  - sem `psql`/Docker local apontando ao DEV;
+  - API local `127.0.0.1:3080` indispon?vel;
+  - sem worker self-hosted conectado;
+  - runbooks existentes (`docs/ERP_RUNTIME_0*_DEV_RUNBOOK.md`, `docs/ERP_DEV_DEPLOY_01.md`) exigem execu??o **humana no VPS**.
+- Migrations 001?008 (prova no banco): **n?o verific?veis** ? tratadas como **PENDENTE de confirma??o**.
+  - 001 ? PENDENTE (n?o confirmada no DEV)
+  - 002 ? PENDENTE
+  - 003 ? PENDENTE
+  - 004 ? PENDENTE
+  - 005 ? PENDENTE
+  - 006 ? PENDENTE
+  - 007 ? PENDENTE
+  - 008 ? PENDENTE
+- Integridade m?nima das estruturas: **n?o executada** (sem conex?o).
+- Bloqueadores: aus?ncia de credencial/rota segura ao Postgres DEV neste agente (sem expor secrets).
+- A??o segura recomendada (humano no VPS, runbook):
+  1. `cd /opt/erp-zuccaro/server && npm ci && npm run build`
+  2. `node dist/db/migrate.js --status`
+  3. Colar no PR/issue apenas a lista de IDs aplicados (sem senha/URL).
+- Decis?o: **`BLOCKED`** ? n?o iniciar implementa??o Cliente / migration 009.
+- Branch: `cursor/erp-runtime-04-dev-precheck-392b`. Sem Hostinger pelo agente; sem apply autom?tico de migrate.
+
+### ERP-RUNTIME-04 / Diagn?stico registrado (sem implementa??o)
+
+- Objetivo: registrar o diagn?stico completo do pr?ximo lote ap?s RUNTIME-03, sem editar runtime/c?digo de Cliente.
+- HEAD main na an?lise: `90a99a4f`.
+- Branch de registro: `cursor/erp-runtime-04-diagnostico-392b`.
+- Documento can?nico: `docs/CONSOLIDACAO_SITE_CPA_ERP_RUNTIME_04.md` (se??o ?Diagn?stico conclu?do?).
+- Agregado recomendado: **Cliente** (MASTER DATA m?nimo; n?o Cliente 360?).
+- Migrations 001?008 no DEV: **n?o confirm?veis** neste ambiente (`DATABASE_URL` ausente) ? `BLOCKED ? MIGRATION PENDENTE` de confirma??o humana no VPS (`schema_migrations` / `migrate --status`).
+- Baseline clone: audit OK; suite 570/570; lint OK; build OK; typecheck frontend baseline EXIT 2; server 31 pass + 1 skip; build server OK; `git diff --check` OK.
+- Pr?ximo: humano confirmar 001?008 no DEV; depois autorizar implementa??o em `cursor/erp-runtime-04-cliente-master-data-392b`. Sem Hostinger/deploy neste registro.
+
+### ERP-RUNTIME-03 / Soft-delete visibility ? Incorporacao na main
+
+- Objetivo: incorporar `cursor/runtime03-produto-soft-delete-visibility-fix-392b` em `main`.
+- Antes: `origin/main` = `d7d027de`; fix = `e06a41b5`; merge-base = `d7d027de` (0 atras / 2 a frente).
+- Conflitos: nenhum ? fast-forward direto.
+- Preservado: default ativo=true em list/search/count; GET/PATCH/DELETE soft-deleted ? 404; seed A/B; TENANT_FK; audit; Produto fora de HTTP_PILOT_ENTITIES.
+- Migrations 001?008: imutaveis (diff vazio).
+- Validacoes pre-merge: server 31 pass + 1 skip; suite 570/570; lint/builds OK; audit:baseline OK; typecheck frontend baseline; `git diff --check` OK; secrets OK.
+- Decisao: `ERP_RUNTIME_03_SOFT_DELETE_VISIBILITY_FIX_MERGED_TO_MAIN` apos push.
+- Proximo: humano rebuild/restart API no VPS e retestar search PROD-API-TESTE; sem deploy pelo agente; sem RUNTIME-04.
+
+### ERP-RUNTIME-03 / Soft-delete visibility fix
+
+- Objetivo: list/search/count de Produto padr?o excluem `ativo=false` (defeito E2E VPS: PROD-API-TESTE ainda aparecia ap?s DELETE).
+- Causa raiz: `ProdutoService.list` / repos s? filtravam `ativo` quando o query param era expl?cito; default omitia o filtro.
+- Corre??o: default `ativo=true` no service + Postgres/InMemory; GET/PATCH/DELETE de soft-deleted ? 404 idempotente; sem hard delete; sem includeDeleted.
+- Branch: `cursor/runtime03-produto-soft-delete-visibility-fix-392b` (base main `d7d027de`).
+- Migrations 001?008: imut?veis (diff vazio).
+- Validacoes: server 31 pass + 1 skip; suite 570/570; lint/builds OK; audit:baseline OK; typecheck frontend baseline; `git diff --check` OK; secrets OK.
+- Sem Hostinger, sem deploy, sem merge main, sem RUNTIME-04.
+- Decis?o: **`ERP_RUNTIME_03_SOFT_DELETE_VISIBILITY_FIX_READY`**.
+- PR: ver pull request da branch.
+
+### ERP-RUNTIME-03 / Seed reconciliation ? Incorporacao na main
+
+- Objetivo: incorporar `cursor/runtime03-seed-reconciliation-fix-392b` em `main`.
+- Antes: `origin/main` = `548830cb`; fix = `fe8d99b3`; merge-base = `548830cb` (0 atras / 3 a frente).
+- Conflitos: nenhum ? fast-forward direto.
+- Preservado: UPSERT s? Produto A/B sint?ticos; Marca LEGACY `ffffffff` Grupo A; trigger 008 / TENANT_FK_MISMATCH / guards / RLS / auditoria; RUNTIME-01/02/03.
+- Migrations 001?008: imut?veis (diff vazio).
+- Validacoes pre-merge: server 30 pass + 1 skip; suite 570/570; lint/builds OK; audit:baseline OK; typecheck frontend baseline hist?rico; `git diff --check` OK; secrets OK.
+- Decisao: `ERP_RUNTIME_03_SEED_RECONCILIATION_FIX_MERGED_TO_MAIN` apos push.
+- Proximo: humano reaplicar seed no VPS via runbook; sem deploy pelo agente; sem RUNTIME-04.
+
+### ERP-RUNTIME-03 / Seed reconciliation (partial-state) fix
+
+- Objetivo: tornar o seed convergente quando Produto B j? existe com `marca_id` legado (`ffffffff`, Grupo A).
+- Causa: `ON CONFLICT DO NOTHING` no Produto n?o reconciliava partial-state.
+- Estrat?gia: UPSERT (`DO UPDATE`) **somente** nos IDs sint?ticos Produto A `77777777-?` e Produto B `88888888-?`; Marca LEGACY permanece `DO NOTHING` (n?o move tenant); trigger 008 ativo.
+- Branch: `cursor/runtime03-seed-reconciliation-fix-392b` (base main `548830cb`).
+- Migrations 001?008: imut?veis (diff vazio).
+- Validacoes: server 30 pass + 1 skip (inclui partial-state); suite 570/570; lint/builds OK; audit:baseline OK; typecheck frontend baseline hist?rico; `git diff --check` OK; secrets sem credencial real.
+- Sem Hostinger, sem deploy, sem merge main, sem RUNTIME-04.
+- Decis?o: **`ERP_RUNTIME_03_SEED_RECONCILIATION_FIX_READY`**.
+
+### ERP-RUNTIME-03 / Seed tenant A/B fix ? Incorporacao na main
+
+- Objetivo: incorporar `cursor/runtime03-seed-tenant-fix-392b` em `main`.
+- Antes: `origin/main` = `e4fb0ed0`; fix = `5111c8bc`; merge-base = `e4fb0ed0` (0 atras / 3 a frente).
+- Conflitos: nenhum ? fast-forward direto.
+- Preservado: Marca LEGACY `ffffffff` no Grupo A (nao movida); Marca B REAL `b0b0b0b0` no Grupo B; Produto A/B com FKs do proprio tenant; `assert_produto_fk_same_tenant` / TENANT_FK_MISMATCH / ProdutoRelationGuard / TENANT_MISMATCH / RLS / auditoria; RUNTIME-01/02/03.
+- Migrations 001?008: imutaveis (diff vazio).
+- Validacoes pre-merge: server 28 pass + 1 skip; suite 570/570; lint/builds OK; audit:baseline OK; typecheck frontend baseline historico; `git diff --check` OK; secrets sem credencial real no lote.
+- Decisao: `ERP_RUNTIME_03_SEED_TENANT_FIX_MERGED_TO_MAIN` apos push.
+- Proximo: humano reaplicar seed no VPS via runbook; sem deploy pelo agente; sem RUNTIME-04.
+
+### ERP-RUNTIME-03 / Seed tenant A/B fix
+
+- Objetivo: corrigir seed sint?tico que criava Produto B (Grupo B) com Marca `ffffffff` pertencente ao Grupo A no DEV.
+- Causa raiz: nome "MARCA TESTE B" n?o define tenant; `ON CONFLICT DO NOTHING` preservou registro legado no Grupo A; seed RUNTIME-03 reutilizou o ID errado.
+- Branch: `cursor/runtime03-seed-tenant-fix-392b` (base main `e4fb0ed0`).
+- Corre??o: Marca B REAL `b0b0b0b0-bbbb-4bbb-8bbb-b0b0b0b0b0b0` (Grupo B/Empresa B); legado `ffffffff` permanece/cria no Grupo A; Produto A/B s? com FKs do pr?prio tenant.
+- Migrations 001?008: **imut?veis** (diff vazio vs main).
+- Prote??o `assert_produto_fk_same_tenant` / `TENANT_FK_MISMATCH`: preservada (testes negativos mantidos).
+- Arquivos: `server/scripts/seed-dev-synthetic.sql`, `server/scripts/seedDevIds.ts`, `server/tests/seed-dev-synthetic.test.ts`, docs/STATUS/runbook.
+- Validacoes: server 28 pass + 1 skip; seed tests OK; runtime01/02/03 OK; suite frontend 570/570; lint OK; build frontend OK; build/typecheck server OK; audit:baseline OK; typecheck frontend baseline hist?rico; `git diff --check` OK; secrets sem credencial real nos arquivos do lote; migrations 001?008 imut?veis.
+- Seed 1?/2? execu??o: idempot?ncia estrutural (`ON CONFLICT` = inserts) + sem?ntica A/B; apply real no Postgres do VPS fica no runbook (sem Hostinger neste agente).
+- Sem Hostinger, sem deploy, sem merge main, sem RUNTIME-04.
+- Decis?o: **`ERP_RUNTIME_03_SEED_TENANT_FIX_READY`**.
+- PR: https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/10 (draft).
+
+### ERP-RUNTIME-03 / Incorporacao segura na main
+
+- Objetivo: incorporar `cursor/erp-runtime-03-392b` em `main` preservando RUNTIME-01/02 e trabalhos paralelos.
+- Antes: `origin/main` = `411edc6a`; branch = `cbb12e7a`; merge-base = `411edc6a` (0 atras / 1 a frente).
+- Conflitos: nenhum ? fast-forward direto.
+- Preservado: 007/008, ProdutoService, pagina??o, TENANT_FK_MISMATCH, audit snapshots, prepared HttpApiClient (Produto fora do piloto HTTP), Marca/Unidade/Grupo/Setor, localBase44, ERP-SITE, B2B.
+- 001?006: imutaveis (diff vazio byte-for-byte vs main).
+- Validacoes pre-merge: server 23 pass + 1 skip; HttpApiClient 7/7; localEntityGuard 16/16; suite 570/570; lint/builds OK; FK cross-tenant e TENANT_MISMATCH OK.
+- Decisao: `ERP_RUNTIME_03_MERGED_TO_MAIN` apos push.
+- Proximo: humano apply 007-008 no VPS via runbook; sem deploy pelo agente; sem RUNTIME-04.
+
+### ERP-RUNTIME-03 / Produto MASTER DATA e cadastros estruturais
+
+- Objetivo: consolidar Produto como MASTER DATA (A/B/C + D cadastral) sem estoque/pre?o/custo/fiscal operacional.
+- Branch: `cursor/erp-runtime-03-392b` (base main `411edc6a`).
+- Migrations: `007_produtos_master_data`, `008_produtos_fk_tenant` (001-006 imutaveis).
+- ProdutoService: pagina??o, busca, TENANT_MISMATCH + TENANT_FK_MISMATCH, rejeita campos operacionais, auditoria completa.
+- Frontend: Produto **nao** em `HTTP_PILOT_ENTITIES` (apenas prepared).
+- Docs: `docs/ERP_RUNTIME_03.md`, matriz, UI gap, runbook.
+- Validacoes: server 23 pass + 1 skip; HttpApiClient 7/7; localEntityGuard 16/16; suite 570/570; lint/builds OK; audit:baseline OK; typecheck frontend baseline; `git diff --check` OK.
+- Decisao: **`ERP_RUNTIME_03_READY_FOR_REVIEW`**.
+- Proximo: review; humano apply 007-008 no VPS via runbook; ativacao HTTP Produto em lote futuro; sem deploy pelo agente.
+
+### ERP-RUNTIME-02 / Incorporacao audit snapshot fix na main
+
+- Objetivo: incorporar `cursor/runtime02-audit-snapshot-fix-392b` em `main`.
+- Antes: `origin/main` = `1115839e`; fix = `f9864474`; merge-base = `1115839e` (0 atras / 1 a frente).
+- Conflitos: nenhum ? fast-forward direto.
+- Preservado: sanitizeAuditSnapshot, TenantCrudService CREATE/UPDATE/SOFT_DELETE, TenantGuard 409, Marca, HttpApiClient, localBase44, migrations 001-006 (sem nova migration), RLS, ERP-SITE, B2B.
+- Validacoes pre-merge: server 16 pass + 1 skip (inclui VPS defect Caixa Teste API); HttpApiClient 7/7; localEntityGuard 16/16.
+- Decisao: `ERP_RUNTIME_02_AUDIT_FIX_MERGED_TO_MAIN` apos push.
+- Proximo: humano rebuild/restart API no VPS e retestar UPDATE UnidadeMedida; sem deploy pelo agente; sem RUNTIME-03.
+
+### ERP-RUNTIME-02 / Correcao audit snapshot incompleto
+
+- Objetivo: corrigir before/after incompletos no TenantCrudService (defeito E2E UnidadeMedida no VPS).
+- Causa raiz: `sanitize` em `app.ts` fazia pick parcial (omitia `nome_completo` e demais campos alteraveis).
+- Solucao: `sanitizeAuditSnapshot` generico (copia todos os campos do row, denylist de secrets); default no TenantCrudService; Marca alinhada.
+- Sem migration; sem deploy; Produto continua fora do piloto HTTP.
+- Branch: `cursor/runtime02-audit-snapshot-fix-392b`.
+- Validacoes: server 16 pass + 1 skip; HttpApiClient 7/7; localEntityGuard 16/16; lint/builds OK; audit:baseline OK; typecheck frontend baseline; `git diff --check` OK.
+- Decisao: **`ERP_RUNTIME_02_AUDIT_FIX_READY`**.
+- Proximo: review/merge; humano retestar UPDATE UnidadeMedida no VPS apos deploy; sem RUNTIME-03 neste agente.
+
+### ERP-RUNTIME-02 / Incorporacao segura na main
+
+- Objetivo: incorporar `cursor/erp-runtime-02-392b` em `main` preservando Codex e demais trabalhos.
+- Antes: `origin/main` = `c943ba09`; branch = `578a1306`; merge-base = `c943ba09` (0 atras / 3 a frente).
+- Conflitos: nenhum ? fast-forward direto; nao foi necessario rebase/merge de main na branch.
+- Preservado: migrations 004/005/006, TenantGuard, UnidadeMedida/GrupoProduto/SetorAtividade, Produto base (nao ativado no HTTP piloto), HttpApiClient, auditoria, docs/runbook, RUNTIME-01, DEV-DEPLOY-01, Marca, localBase44, ERP-SITE, B2B, GO-LIVE-HML.
+- 001/002/003: imutaveis (diff vazio vs main).
+- Produto: permanece preparado; fora de `HTTP_PILOT_ENTITIES`.
+- Validacoes pre-merge: server 13 pass + 1 skip; HttpApiClient 7/7; localEntityGuard 18/18; site-cpa HML 16/16; suite 570/570; lint/build frontend OK; build/typecheck server OK; audit:baseline OK; typecheck frontend baseline; `git diff --check` OK; secrets apenas CHANGE_ME/fixture de teste.
+- Decisao: `ERP_RUNTIME_02_MERGED_TO_MAIN` apos push.
+- Proximo: humano aplicar runbook DEV (backup + migrate 004-006) no VPS; sem deploy pelo agente; sem RUNTIME-03.
+
+### ERP-RUNTIME-02 / Migracao controlada da camada de Cadastros
+
+- Objetivo: expandir o padrao Marca (R01) para cadastros base sem migrar o ERP inteiro e sem deploy VPS.
+- Branch: `cursor/erp-runtime-02-392b` (base main `c943ba09`).
+- SHA: `74fe5119` (implementacao `6986dccf` + status).
+- PR: https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/7 (draft; sem merge).
+- Inventario real: `UnidadeMedida`, `GrupoProduto`, `SetorAtividade`, `Produto`, `TabelaPreco`, `Fornecedor`; Categoria/Fabricante/Subgrupo **nao existem**.
+- Classificacao: A = UnidadeMedida/GrupoProduto/SetorAtividade/Marca; B = Produto base; C/adiados = TabelaPreco, Fornecedor, Produto operacional.
+- Implementado: UnidadeMedida, GrupoProduto, SetorAtividade (CRUD HTTP+Postgres+audit+tenant); Produto cadastro-base (schema/API/repo; fora do piloto HTTP frontend).
+- Adiado: TabelaPreco (regras/historico), Fornecedor (Compras/Financeiro), Produto operacional (estoque/custo/fiscal).
+- Migrations novas: `004_tenant_integrity`, `005_cadastros_simples`, `006_produtos_base` (001-003 imutaveis).
+- Integridade: trigger `assert_empresa_belongs_to_group` + `TenantGuard` (409 TENANT_MISMATCH).
+- RLS: ENABLE+FORCE fail-closed nas tabelas novas; BFF role privilegiada; JWT policies com Auth futuro.
+- HttpApiClient: `HTTP_PILOT_ENTITIES` = Marca, UnidadeMedida, GrupoProduto, SetorAtividade; fallback localBase44 preservado.
+- Docs: `docs/ERP_RUNTIME_02.md`, `docs/ERP_RUNTIME_02_CADASTROS_MATRIX.md`, `docs/ERP_RUNTIME_02_DEV_RUNBOOK.md`.
+- Seed sintetico A/B atualizado; sem dados reais CPA.
+- Validacoes: server 13 pass + 1 skip; HttpApiClient 7/7; suite frontend 570/570; localEntityGuard+entity 24/24; site-cpa HML 16/16; lint OK; build frontend OK; build/typecheck server OK; audit:baseline OK; typecheck frontend baseline historico; `git diff --check` OK; secrets apenas CHANGE_ME.
+- Proibicoes cumpridas: sem SSH/VPS migrate, sem merge main, sem RUNTIME-03, sem remover Base44.
+- Decisao: **`ERP_RUNTIME_02_READY_FOR_REVIEW`**.
+- Proximo (humano, apos review/merge): backup pg_dump + migrate 004-006 no VPS via `docs/ERP_RUNTIME_02_DEV_RUNBOOK.md`; sem DNS/HTTPS neste passo.
+
+### ERP-DEV-DEPLOY-01 / Incorporacao segura na main
+
+- Objetivo: incorporar `cursor/erp-dev-deploy-01-392b` em `main` para desbloquear o deploy manual Hostinger.
+- Antes: `origin/main` = `42b2a21e`; branch = `9fc9d759`; merge-base = `42b2a21e` (0 atras / 1 a frente).
+- Conflitos: nenhum ? fast-forward direto.
+- Preservado: ERP-RUNTIME-01, Codex, ERP-SITE, localBase44, B2B e demais funcionalidades.
+- Validacoes: HttpApiClient 5/5; server 8 pass + 1 skip; suite 568/568; lint/build frontend OK; build/typecheck server OK; audit:baseline OK; typecheck frontend baseline; `git diff --check` OK.
+- Segredos: nenhum real (CHANGE_ME / placeholders).
+- Decisao: `ERP_DEV_DEPLOY_01_MERGED_TO_MAIN` apos push.
+- Proximo: humano retomar runbook Hostinger; sem deploy pelo agente.
+
+### ERP-DEV-DEPLOY-01 / Preparacao do primeiro deploy DEV Hostinger
+
+- Objetivo: preparar artefatos e runbook humano para subir ERP-RUNTIME-01 no VPS DEV, sem SSH/Cursor no VPS e sem depender de DNS.
+- Documento: `docs/ERP_DEV_DEPLOY_01.md` (runbook com comandos curtos + placeholders).
+- Ajustes: `docker-compose.erp.yml` (network externa obrigatoria, limits, health), nginx same-origin proxy, `.env.erp.dev.example`, seed sintetico `server/scripts/seed-dev-synthetic.sql`, `VITE_ERP_API_SAME_ORIGIN`.
+- Portas: `127.0.0.1:3080` (API) e `127.0.0.1:3081` (web). Nao publicar externamente.
+- Segredos: somente placeholders; arquivo VPS `.env.erp.dev` chmod 600 fora do Git.
+- Proibicoes: nao reset Supabase, nao abrir 5432, nao alterar UFW/DOCKER-USER, nao deploy automatico.
+- Decisao: `ERP_DEV_DEPLOY_01_READY_FOR_MANUAL_DEPLOY`.
+- Proximo: humano executar runbook no VPS; Cursor PARAR sem deploy.
+
+### ERP-RUNTIME-01 / Incorporacao segura na main
+
+- Objetivo: incorporar `cursor/erp-runtime-01-392b` em `main` preservando Codex e demais trabalhos.
+- Antes: `origin/main` = `4eeebd0e`; branch = `03de223a`; merge-base = `4eeebd0e` (0 atras / 1 a frente).
+- Conflitos: nenhum ? fast-forward direto; nao foi necessario rebase/merge de main na branch.
+- Preservado: server/BFF, migrations, RLS, HttpApiClient, feature flag, localBase44, piloto Marca, Docker ERP, docs.
+- Validacoes: server test 8 pass + 1 skip; HttpApiClient 4/4; localEntityGuard+auth 30/30; site-cpa 199/199; go-live-hml 13/13; suite frontend 567/567; lint/build frontend OK; build/typecheck server OK; audit:baseline OK; typecheck frontend baseline EXIT 2; `git diff --check` OK.
+- Segredos: nenhum real (apenas CHANGE_ME / fixtures de teste).
+- Decisao: `ERP_RUNTIME_01_MERGED_TO_MAIN` apos push.
+- Proximo: deploy DEV humano na Hostinger; sem RUNTIME-02 neste lote.
+
+### ERP-RUNTIME-01 / Fundacao Hostinger + Supabase self-hosted
+
+- Objetivo: criar a fundacao do runtime oficial (API/BFF + Postgres + facade HTTP) sem migrar o ERP inteiro e sem deploy no VPS.
+- Decisao de infra: Hostinger VPS + Supabase self-hosted + PostgreSQL + BFF proprio + frontend React atual. GitHub = fonte oficial. Base44 = sandbox/referencia apenas.
+- Documento: `docs/ERP_RUNTIME_01.md`.
+- Piloto: entidade **Marca** (cadastro simples; fora de financeiro/fiscal/estoque).
+- Schema: migrations `001_foundation` (groups/empresas/profiles/audit_logs/integration_events), `002_rls_foundation` (fail-closed), `003_marcas_pilot`.
+- Feature flag: `VITE_ERP_BACKEND=local|http|remote` + `VITE_ERP_API_BASE_URL`; default `local` (localBase44 preservado).
+- HttpApiClient: UI ? facade ? BFF ? repository ? PostgreSQL (somente Marca no modo http; demais entidades no localBase44).
+- Docker: `server/Dockerfile`, `Dockerfile.frontend`, `docker-compose.erp.yml` (separado do compose oficial do Supabase).
+- Segredos: apenas `.env.example` / `server/.env.example` com `CHANGE_ME`; nenhum secret real; sem SSH no VPS; sem migrate remoto.
+- Validacoes: server typecheck/test/build OK (8 pass + 1 skip Postgres); frontend `npm test` 567 pass; lint OK; build OK; `audit:baseline` OK; `git diff --check` OK; typecheck frontend mant?m baseline hist?rico (EXIT 2, sem novo alvo neste lote).
+- Decisao: **`ERP_RUNTIME_01_READY_FOR_DEV_DEPLOY`**.
+- Proximo passo (humano): aplicar migrate/DEV na Hostinger; depois ERP-RUNTIME-02. PARAR sem deploy neste agente.
+- Branch: `cursor/erp-runtime-01-392b`.
 
 ### GO-LIVE-HML-01 / Reconciliacao segura com main (Opcao A)
 - Objetivo: integrar `origin/main` na branch `cursor/go-live-hml-01-392b` sem force push e sem descartar Codex.
@@ -38,8 +2622,8 @@
 - Proximo passo: PARAR apos push da branch; nao merge automatico; nao iniciar Opcao B sem pedido.
 ### P0.24 / Acesso mestre local - perfil wildcard reidratado
 - Objetivo: restaurar acesso mestre do Administrador Local para homologacao (sem criar ControlesV2).
-- Diagnostico: sessao local perdia `role=admin`/perfil; UI em "Usuário"; `ProtectedSection` bloqueava todos os modulos; `*` do perfil so era preenchido se ausente.
-- Causa raiz: `normalizeLocalUser` permitia `role: user` no id mestre; perfil admin nao era forçado a cada load.
+- Diagnostico: sessao local perdia `role=admin`/perfil; UI em "Usu?rio"; `ProtectedSection` bloqueava todos os modulos; `*` do perfil so era preenchido se ausente.
+- Causa raiz: `normalizeLocalUser` permitia `role: user` no id mestre; perfil admin nao era for?ado a cada load.
 - Arquivos alterados: `localBase44Client.js`, `tests/entity-guard-policy.test.js`, `STATUS`.
 - Reutilizado: `GRANULAR_PERMISSION_ACTIONS`, `local_perfil_admin`, `entityGuard` local.
 - Alteracoes: `isMasterLocalUser` + `buildMasterLocalPermissions`; mestre sempre admin + `local_perfil_admin` + `*`; usuario comum com perfil restrito permanece fail-closed.
@@ -181,7 +2765,7 @@
 - Proximo passo da ordem: Gate 18-20 (virada/homologacao humana) ou residual asServiceRole em outras funcoes.
 ### P2.6 - Gate 16 residual: upsell/recomendacao/PriceBrain/KYC fail-closed
 - Objetivo: fechar residual Gate 16 nas telas IA comerciais irmas (sem IAV2).
-- Diagnostico: Upsell/Motor/PriceBrain liam Pedido global; desconto/preco sem confirm; KYC/IAPriceBrain com OR fail-open e LogsIA Automático; Top10 sem assertIaUiContext.
+- Diagnostico: Upsell/Motor/PriceBrain liam Pedido global; desconto/preco sem confirm; KYC/IAPriceBrain com OR fail-open e LogsIA Autom?tico; Top10 sem assertIaUiContext.
 - Causa raiz: telas irmas fora do contrato `assertIaUiContext` / `requireIaHumanConfirm`.
 - Arquivos alterados: `iaTransversalPolicy.js`, `IAUpsellPrecificacao.jsx`, `MotorRecomendacao.jsx`, `PriceBrain.jsx`, `IAKYCValidacao.jsx`, `IAPriceBrain.jsx`, `Top10ProdutosCliente.jsx`, testes, `PLANO_GO_LIVE.md`.
 - Reutilizado: policy Gate 16, `filterInContext`/`createInContext`, padrao Churn CRM.
@@ -200,7 +2784,7 @@
 - Multiempresa/RBAC: Validar exige grupo+empresa; permissoes granulares PedidoExterno/Pedido.
 - Pendencia: OAuth/NF/recebivel reais das APIs; checklist P1 Marketplaces marcado (API real segue pendente).
 - Validacoes: `node --test tests/marketplace-pedido-policy.test.js`, `git diff --check` e `npm run build`.
-- Proximo passo da ordem: P1 checklist encerrado — seguir P2/IA ou residual Go-Live conforme STATUS.
+- Proximo passo da ordem: P1 checklist encerrado ? seguir P2/IA ou residual Go-Live conforme STATUS.
 ### P1.8 - Site proprio: checkout fail-closed, pagamento honesto e canal Site
 - Objetivo: fechar residual Gate 14 / P1 Integracao total do site no `OrcamentoSite` existente (sem SiteV2).
 - Diagnostico: checkout sem contato; ContaReceber com status `gerado` sem link; auditoria engolida; lead/IA sem empresa; CatalogoWeb em grupo sem `empresa_id`; widget Site so via CRM.
@@ -226,7 +2810,7 @@
 - Proximo passo da ordem P1: Site proprio integrado.
 
 ### P1.6 - Portal Cliente: shell de abas + write/NFe fail-closed
-- Objetivo: fechar residual P1 Portal do Cliente completo no portal existente (Gate 13 funcoes alcançaveis).
+- Objetivo: fechar residual P1 Portal do Cliente completo no portal existente (Gate 13 funcoes alcan?aveis).
 - Diagnostico: `PortalCliente` so montava Dashboard; `PortalTabsNav` orfao; links `?tab=` mortos; NF so por `cliente_id`; ContaReceber update sem assert portal; DANFE sem policy; config UI-only/spinner infinito.
 - Causa raiz: shell desconectado dos modulos ja existentes e escopo financeiro/fiscal incompleto.
 - Arquivos alterados: `PortalCliente.jsx`, `portal.jsx`, `portalClientePolicy.js`, `localBase44Client.js`, `DocumentosCliente.jsx`, `ConfiguracoesPortal.jsx`, `DashboardCliente.jsx`, `ExternalAppsHub.jsx`, testes, `PLANO_GO_LIVE.md`.
@@ -238,19 +2822,19 @@
 - Proximo passo da ordem P1: Chatbot/Hub de atendimento.
 
 ### P1.5 - App Motorista: offline/sync, stamp ID e assert vivo
-- Objetivo: fechar residual P1 App Motorista completo no app existente (ERP → atribuicao → offline → sync → prova).
+- Objetivo: fechar residual P1 App Motorista completo no app existente (ERP ? atribuicao ? offline ? sync ? prova).
 - Diagnostico: chegada bypassava fila; sync sem `updateInContext`; Romaneio so gravava nome; `assertEntregaMotoristaOnUpdate` morto; match so por nome/user.id; entradas sem RBAC; prova exigia foto online.
 - Causa raiz: atribuicao e sync desconectados do fluxo fail-closed do motorista.
 - Arquivos alterados: `appMotoristaPolicy.js`, `AppEntregasMotorista.jsx`, `localBase44Client.js`, `expedicaoEntregaPolicy.js`, `RomaneioForm.jsx`, `MotoristaForm.jsx`, `EntregasMobile.jsx`, `ExternalAppsHub.jsx`, testes, `PLANO_GO_LIVE.md`.
 - Reutilizado: fila offline, build*Patch, `filterInContext`/`updateInContext`, Bloco4 entry.
 - Alteracoes: vinculo usuario/colaborador/email; stamp `motorista_id`+`sequencia_rota` no romaneio; chegada/sync via fila+contexto; assert motorista no client; auditoria das acoes; prova com foto|assinatura|doc; RBAC nas entradas.
-- Multiempresa/RBAC: fila com group/empresa; app exige grupo+empresa; chegada=alçada entregar.
+- Multiempresa/RBAC: fila com group/empresa; app exige grupo+empresa; chegada=al?ada entregar.
 - Pendencia: PWA/IndexedDB media; turn-by-turn Maps; Portal Cliente (proximo P1).
 - Validacoes: `node --test tests/app-motorista-policy.test.js`, `git diff --check` e `npm run build`.
 - Proximo passo da ordem P1: Portal Cliente.
 
 ### P1.4 - Roteirizador avancado: stamp Entrega + IA fail-closed
-- Objetivo: fechar residual P1 Roteirizador avancado no fluxo existente (ERP → rota IA → motorista/sequencia nas Entregas → App Motorista).
+- Objetivo: fechar residual P1 Roteirizador avancado no fluxo existente (ERP ? rota IA ? motorista/sequencia nas Entregas ? App Motorista).
 - Diagnostico: IA criava so `RoteirizacaoInteligente` sem stamp em Entrega; create IA sem motorista/veiculo/grupo; UI auto-escolhia `motoristas[0]`/`veiculos[0]`; `MapaRoteirizacaoIA` usava `Pedido.list()`; catch silencioso no LLM/auditoria.
 - Causa raiz: atribuicao de rota desconectada do App Motorista e guards incompletos na IA.
 - Arquivos alterados: `roteirizacaoPolicy.js`, `RoteirizacaoInteligente.jsx`, `MapaRoteirizacaoIA.jsx`, `localBase44Client.js`, `tests/roteirizacao-policy.test.js`, `PLANO_GO_LIVE.md`.
@@ -263,7 +2847,7 @@
 
 ### P1.3 - CRM: update fail-closed, escopo e funis contextuais
 - Objetivo: fechar residual P1 CRM completo no modulo existente (policy de update viva + RBAC CRM).
-- Diagnostico: `assertOportunidadeOnUpdate` importado e nao chamado; entidades CRM caíam em Cadastros; funis IA/Avancado usavam `entities.update`; CRM.jsx engolia erro de listagem; conversao so com `editar`.
+- Diagnostico: `assertOportunidadeOnUpdate` importado e nao chamado; entidades CRM ca?am em Cadastros; funis IA/Avancado usavam `entities.update`; CRM.jsx engolia erro de listagem; conversao so com `editar`.
 - Causa raiz: persistencia de etapa/conversao fora da policy e escopo errado.
 - Arquivos alterados: `crmOportunidadePolicy.js`, `localBase44Client.js`, `entityGuardPolicy`, `CRM.jsx`, `FunilComercialInteligente`, `FunilVendasAvancado`, `OportunidadesLista`, testes, `PLANO_GO_LIVE.md`.
 - Reutilizado: create CRM, `buildDocumentoFromOportunidade`, Funil Visual com `updateInContext`.
@@ -276,7 +2860,7 @@
 ### P1.2 - Compras: ContaPagar no recebimento e alcada OC
 - Objetivo: fechar residual P1 Compras avancadas (AP automatica + RBAC receber/aprovar) no fluxo existente.
 - Diagnostico: recebimento atualizava estoque sem ContaPagar; OC update so exigia `editar`; UI OR liberava receber via Estoque/criar; RecebimentoOCForm engolia falha de auditoria.
-- Causa raiz: financeiro desconectado do recebimento e alçada fraca no client.
+- Causa raiz: financeiro desconectado do recebimento e al?ada fraca no client.
 - Arquivos alterados: `comprasOrdemPolicy.js`, `localBase44Client.js`, `OrdensCompraTab.jsx`, `RecebimentoOCForm.jsx`, testes, `PLANO_GO_LIVE.md`.
 - Reutilizado: `assertRecebimentoOc`, stamp de movimento, `assertTituloOnCreate`/ContaPagar, telas de OC existentes.
 - Alteracoes: stamp+find ContaPagar por OC; create idempotente no receber; OC update com receber/aprovar/enviar; escopo Compras no client.
@@ -291,7 +2875,7 @@
 - Causa raiz: confirmacao tratada como toast, fora de `assertReconciliacaoMigracao`.
 - Arquivos alterados: `migracaoErpPolicy.js`, `ImportarProdutosLote.jsx`, `ImportadorProdutosPlanilha.jsx`, testes, `PLANO_GO_LIVE.md`.
 - Reutilizado: stamp/lote migracao, janela congelada, createInContext Produto.
-- Alteracoes: legado+grupo obrigatorios; staging→confirm→reconciliar; falhas de lote/planilha nao concluem como sucesso; auditoria obrigatoria.
+- Alteracoes: legado+grupo obrigatorios; staging?confirm?reconciliar; falhas de lote/planilha nao concluem como sucesso; auditoria obrigatoria.
 - Multiempresa/RBAC: migracao exige `group_id`; reuso por legado na mesma empresa.
 - Pendencia: PAD/agente; historicos amplos; execucao humana com export real do ERP antigo.
 - Validacoes: `node --test tests/migracao-erp-policy.test.js`, `git diff --check` e `npm run build`.
@@ -305,13 +2889,13 @@
 - Reutilizado: GestaoUsuariosAvancada, upsertConfig, assertViradaProducao, GerenciamentoAcessosCompleto.
 - Alteracoes: allowlist+save dos 10 cenarios; homologacao = papeis+cenarios; NF com papel piloto; sem auto-piloto no snapshot.
 - Multiempresa/RBAC: cenarios por grupo/empresa; edicao exige Configuracoes/Acessos; auditoria obrigatoria.
-- Pendencia: execucao humana dos 10 cenarios em ambiente piloto; Migração piloto (proximo P0).
+- Pendencia: execucao humana dos 10 cenarios em ambiente piloto; Migra??o piloto (proximo P0).
 - Validacoes: `node --test tests/piloto-operacao-policy.test.js`, `git diff --check` e `npm run build`.
-- Proximo passo da ordem P0: Migração piloto validada.
+- Proximo passo da ordem P0: Migra??o piloto validada.
 
 ### P0.12 - Backup e rollback: snapshot real e restore fail-closed
 - Objetivo: cumprir residual P0 Backup/rollback no backup existente, sem BackupV2.
-- Diagnostico: Gate 20 gravava hash/resumo sem payload; HistoricoBackups simulava restore; status `Concluido` vs `Concluído` escondia acoes; autoBackup sem group_id e catch silencioso; update reestampava backup.
+- Diagnostico: Gate 20 gravava hash/resumo sem payload; HistoricoBackups simulava restore; status `Concluido` vs `Conclu?do` escondia acoes; autoBackup sem group_id e catch silencioso; update reestampava backup.
 - Causa raiz: rollback tratado como toast, sem snapshot restauravel.
 - Arquivos alterados: `viradaProducaoPolicy.js`, `localBase44Client.js`, `HistoricoBackups.jsx`, `autoBackup/entry.ts`, testes, `PLANO_GO_LIVE.md`.
 - Reutilizado: `BackupAutomatico`, `mergeSnapshotRecords`, ConfiguracaoBackup/Monitoramento existentes.
@@ -319,12 +2903,12 @@
 - Multiempresa/RBAC: snapshot filtrado por grupo/empresa; restore/expirar com `restaurar`/`excluir`.
 - Pendencia: backup criptografado do legado operacional; reconciliacao pos-virada (Gate 20 residual).
 - Validacoes: `node --test tests/virada-producao-policy.test.js tests/piloto-operacao-policy.test.js`, `git diff --check` e `npm run build`.
-- Proximo passo da ordem P0: Testes e homologacao (checklist) / Migração piloto.
+- Proximo passo da ordem P0: Testes e homologacao (checklist) / Migra??o piloto.
 
 ### P0.11 - Gate 11 Expedicao residual: entrega, prova e escopo
 - Objetivo: cumprir residual do Gate 11 / P0 Expedicao sem ExpedicaoV2.
-- Diagnostico: Entrega caia em Cadastros/`editar`; update sem alçada por status; delete sem policy; Entregue sem prova; Separacao concluia com `editar`; baixa de estoque na confirmação atualizava Produto fora do movimento.
-- Causa raiz: transicao de entrega sem policy e alçada fraca de entregar/conferir.
+- Diagnostico: Entrega caia em Cadastros/`editar`; update sem al?ada por status; delete sem policy; Entregue sem prova; Separacao concluia com `editar`; baixa de estoque na confirma??o atualizava Produto fora do movimento.
+- Causa raiz: transicao de entrega sem policy e al?ada fraca de entregar/conferir.
 - Arquivos alterados: `expedicaoEntregaPolicy.js`, `localBase44Client.js`, `entityGuardPolicy`, `PedidosEntregaTab`, `DetalhesEntregaView`, `SeparacaoConferencia`, testes, `PLANO_GO_LIVE.md`.
 - Reutilizado: `assertEntregaOnCreate`, Romaneio/Separacao/App Motorista existentes.
 - Alteracoes: update/delete fail-closed; escopo Expedicao; entregar/conferir/expedir/ocorrencia granulares; prova antes de Entregue; estoque so via MovimentacaoEstoque.
@@ -335,8 +2919,8 @@
 
 ### P0.10 - Gate 10 Producao residual: OP status, alcada e estoque unico
 - Objetivo: cumprir residual do Gate 10 / P0 Producao sem ProducaoV2.
-- Diagnostico: OrdemProducao caia em Cadastros/`editar`; sem `assertOpOnUpdate/Delete`; apontar/conferir com `editar`; Kanban listava global; consumo de OP atualizava Produto fora da policy; PedidosTab com encoding quebrado em Produção.
-- Causa raiz: transicao de status de OP sem policy e alçada fraca de apontar/aprovar.
+- Diagnostico: OrdemProducao caia em Cadastros/`editar`; sem `assertOpOnUpdate/Delete`; apontar/conferir com `editar`; Kanban listava global; consumo de OP atualizava Produto fora da policy; PedidosTab com encoding quebrado em Produ??o.
+- Causa raiz: transicao de status de OP sem policy e al?ada fraca de apontar/aprovar.
 - Arquivos alterados: `ordemProducaoPolicy.js`, `localBase44Client.js`, `ApontamentoProducao`, `FormularioOrdemProducao`, `KanbanProducao`, `KanbanProducaoInteligente`, `GerarOPModal`, `PedidosTab`, `useFluxoPedido`, `entityGuardPolicy`, testes, `PLANO_GO_LIVE.md`.
 - Reutilizado: `assertOpOnCreate`, `assertApontamento`, `concluirOPCompleto`, Kanban/Form existentes.
 - Alteracoes: update/delete fail-closed; escopo Producao; apontar/aprovar sem `editar`; Kanban com contexto; baixa de material so via MovimentacaoEstoque.
@@ -348,7 +2932,7 @@
 ### P0.9 - Gate 9 Fiscal residual: emit/cancel, escopo e producao
 - Objetivo: cumprir residual do Gate 9 / P0 Fiscal sem FiscalV2.
 - Diagnostico: NotaFiscal caia em Cadastros/`editar`; EventosNFe cancelava sem RBAC; `nfeActions` aceitava `autoriza_emissao_producao` do client e secao `NF-e`; config NF-e salvava so com grupo; UI emitia com `criar`.
-- Causa raiz: transicao de status fiscal sem policy e alçada fraca de emitir/cancelar.
+- Causa raiz: transicao de status fiscal sem policy e al?ada fraca de emitir/cancelar.
 - Arquivos alterados: `notaFiscalEmissaoPolicy.js`, `localBase44Client.js`, `nfeActions`, `EventosNFe`, `ConfiguracaoNFeForm`, `NotasFiscaisTab`, `FechamentoFinanceiroTab`, `PedidosTab`, `CaixaPDVCompleto`, `integracaoNFe`, testes, `PLANO_GO_LIVE.md`.
 - Reutilizado: `assertEmissaoNFe`, `nfeActions`, NotasFiscaisTab e cancelarNFe existentes.
 - Alteracoes: `assertNotaFiscalOnUpdate`; escopo Fiscal; producao so por config servidor; cancel persiste; emit UI exige emitir/enviar.
@@ -359,10 +2943,10 @@
 
 ### P0.8 - Gate 8 Financeiro residual: baixa, caixa e conciliacao
 - Objetivo: cumprir residual do Gate 8 / P0 Financeiro sem FinanceiroV2.
-- Diagnostico: ContaReceber/ContaPagar caíam no escopo Cadastros; caixa/PDV liquidavam com `canEdit`; conciliacao em lote sem `conciliar`; `valor_recebido`/`valor_pago` nao congelavam; `paymentStatusManager` usava `editar` e cancelava titulo liquidado.
-- Causa raiz: alçada de baixa/conciliação fraca e bypass de service-role fora da titulo policy.
+- Diagnostico: ContaReceber/ContaPagar ca?am no escopo Cadastros; caixa/PDV liquidavam com `canEdit`; conciliacao em lote sem `conciliar`; `valor_recebido`/`valor_pago` nao congelavam; `paymentStatusManager` usava `editar` e cancelava titulo liquidado.
+- Causa raiz: al?ada de baixa/concilia??o fraca e bypass de service-role fora da titulo policy.
 - Arquivos alterados: `financeiroTituloPolicy.js`, `localBase44Client.js`, `entityGuardPolicy`, `OrdensLiquidacaoPendentes`, `CaixaPDVCompleto`, `LiquidarReceberPagar`, `CaixaCentralLiquidacao`, `ConciliacaoEmLote`, `ConciliacaoBancariaTab`, `LiquidacaoEmLote`, `ContasReceberTab`, `ContasPagarTab`, `paymentStatusManager`, testes, `PLANO_GO_LIVE.md`.
-- Reutilizado: `assertTituloOnUpdate`, CR/CP tabs, caixa central e conciliação existentes.
+- Reutilizado: `assertTituloOnUpdate`, CR/CP tabs, caixa central e concilia??o existentes.
 - Alteracoes: escopo Financeiro no client; settlement com receber/pagar/baixar/liquidar; freeze de valores liquidados; conciliacao exige `conciliar`; paymentStatusManager com RBAC e idempotencia.
 - Multiempresa/RBAC: titulo exige empresa; baixa manual nao usa `editar`; cancel apos baixa bloqueado.
 - Pendencia: ExtratoBancario listagem sem empresa em ConciliacaoBancaria; rateio multiempresa UI; webhook de pagamento com chave de idempotencia explicita.
@@ -371,27 +2955,27 @@
 
 ### P0.7 - Gate 7 Estoque residual: tipo, alcada e transferencia
 - Objetivo: cumprir residual do Gate 7 / P0 Estoque sem EstoqueV2.
-- Diagnostico: MovimentacoesTab perdia `tipo_movimento` (saida virava entrada); inventário aprovava com `editar`; `applyInventoryAdjustments` usava `editar` e `isApprovedStatus` fail-open; transferencia usava tipo ambiguo e OR de criar; config de saldo negativo era global.
-- Causa raiz: wiring UI/backend fora da policy e alçada fraca.
+- Diagnostico: MovimentacoesTab perdia `tipo_movimento` (saida virava entrada); invent?rio aprovava com `editar`; `applyInventoryAdjustments` usava `editar` e `isApprovedStatus` fail-open; transferencia usava tipo ambiguo e OR de criar; config de saldo negativo era global.
+- Causa raiz: wiring UI/backend fora da policy e al?ada fraca.
 - Arquivos alterados: `estoqueMovimentoPolicy.js`, `localBase44Client.js`, `MovimentacoesTab.jsx`, `InventarioForm.jsx`, `TransferenciaEntreEmpresasForm.jsx`, `ControleEstoqueCompleto.jsx`, `applyInventoryAdjustments`, `validationUtils`, testes, `PLANO_GO_LIVE.md`.
-- Reutilizado: `assertMovimentacaoEstoque`, `applyLocalEstoqueMovimento`, handler de inventário existente.
-- Alteracoes: tipo obrigatorio; inventário so `aprovar` + invoke de ajustes; transferencia saida/entrada com falha reportada; RBAC Estoque no client local; config negativa por escopo.
-- Multiempresa/RBAC: movimento exige empresa; inventário/ajuste com alçada; transferencia sem criar global.
+- Reutilizado: `assertMovimentacaoEstoque`, `applyLocalEstoqueMovimento`, handler de invent?rio existente.
+- Alteracoes: tipo obrigatorio; invent?rio so `aprovar` + invoke de ajustes; transferencia saida/entrada com falha reportada; RBAC Estoque no client local; config negativa por escopo.
+- Multiempresa/RBAC: movimento exige empresa; invent?rio/ajuste com al?ada; transferencia sem criar global.
 - Pendencia: saldo por local; estoque fisico multiempresa por produto; KPIs de movimentacao limit 50.
 - Validacoes: `node --test tests/estoque-movimento-policy.test.js`, `git diff --check` e `npm run build`.
-- Proximo passo da ordem P0: Gate 8 Financeiro (baixa, conciliação, CR/CP).
+- Proximo passo da ordem P0: Gate 8 Financeiro (baixa, concilia??o, CR/CP).
 
 ### P0.6 - Gate 6 Comercial residual: estoque unico, credito e aprovacao
 - Objetivo: cumprir residual do Gate 6 / P0 Comercial sem ComercialV2.
 - Diagnostico: saida de estoque na aprovacao/save/fechamento e de novo no faturamento; Central aprovava com `editar`; credito liberava cliente ausente e limite zero; `applyOrderStockMovements` fazia saida com clamp.
-- Causa raiz: baixa fisica cedo demais e fail-open de credito/RBAC fora do fluxo canonico reserva→NF.
+- Causa raiz: baixa fisica cedo demais e fail-open de credito/RBAC fora do fluxo canonico reserva?NF.
 - Arquivos alterados: `pedidoFaturamentoPolicy.js`, `useFluxoPedido.jsx`, `PedidoFormCompleto.jsx`, `CentralAprovacoesManager.jsx`, `applyOrderStockMovements/entry.ts`, testes, `PLANO_GO_LIVE.md`.
 - Reutilizado: `orderReservationUtils`, teto de faturamento, Central/fluxo existentes.
 - Alteracoes: aprovacao/fechamento so reservam; saida idempotente no faturamento; credito fail-closed; Central so `aprovar` + valida credito; backend de estoque em modo reserva.
 - Multiempresa/RBAC: empresa obrigatoria no faturar; estoque exige `Comercial.Pedido.aprovar`.
-- Pendencia: baixa parcial por etapa; alçada de margem/desconto por perfil; harmonizar `onNotaFiscalAuthorized`.
+- Pendencia: baixa parcial por etapa; al?ada de margem/desconto por perfil; harmonizar `onNotaFiscalAuthorized`.
 - Validacoes: `node --test tests/pedido-faturamento-policy.test.js`, `git diff --check` e `npm run build`.
-- Proximo passo da ordem P0: Gate 7 Estoque (saldo, reserva, transferencia, inventário).
+- Proximo passo da ordem P0: Gate 7 Estoque (saldo, reserva, transferencia, invent?rio).
 
 ### P0.5 - Gate 5 Cadastros residual: escopo, codigo e duplicidade
 - Objetivo: cumprir residual do Gate 5 / P0 Cadastros Gerais sem CadastrosV2.
@@ -403,11 +2987,11 @@
 - Multiempresa/RBAC: empresa nao mistura mestres de outras; sem contexto bloqueia listar/salvar.
 - Pendencia: enxugar lista SIMPLE_CATALOG; `DetalhesCadastro` KPIs; forms auxiliares com `entity.list()`; inativar/restaurar universal.
 - Validacoes: `node --test tests/cadastro-master-policy.test.js`, `git diff --check` e `npm run build`.
-- Proximo passo da ordem P0: Gate 6 Comercial (pedido → estoque → aprovacao → faturamento).
+- Proximo passo da ordem P0: Gate 6 Comercial (pedido ? estoque ? aprovacao ? faturamento).
 
 ### P0.4 - Gate 4 Auditoria residual: catches silenciosos e escopo
 - Objetivo: cumprir residual do Gate 4 / P0 Auditoria de `PLANO_GO_LIVE.md` sem AuditV2.
-- Diagnostico: convite/export/estoque/config/CNPJ/portal/WhatsApp engoliam falha de AuditLog; `securityAlerts` aceitava orphan sem group_id e e-mail global; painéis financeiros e prefetch do Layout liam AuditLog sem contexto; `auditEntityEvents` marcava skip como ok.
+- Diagnostico: convite/export/estoque/config/CNPJ/portal/WhatsApp engoliam falha de AuditLog; `securityAlerts` aceitava orphan sem group_id e e-mail global; pain?is financeiros e prefetch do Layout liam AuditLog sem contexto; `auditEntityEvents` marcava skip como ok.
 - Causa raiz: auditoria tratada como opcional e leituras fora do contrato multiempresa.
 - Arquivos alterados: `adminInviteUser`, `exportEstoqueAco`, `applyOrderStockMovements`, `upsertConfig`, `ConsultarCNPJ`, `portalToken`, `onEntityWhatsappNotify`, `securityAlerts`, `auditEntityEvents`, `Layout.jsx`, `AuditoriaLiquidacoes.jsx`, `AuditoriaFormasPagamento.jsx`, testes, `PLANO_GO_LIVE.md`.
 - Reutilizado: `filterInContext`, `AuditLog`, padrao de report via `console.error` / `reportLayoutFailure`.
@@ -415,7 +2999,7 @@
 - Multiempresa/RBAC: leituras e alertas so no grupo; email so a admins vinculados.
 - Pendencia: matriz pagina-a-pagina de acoes criticas; `orderFlowAuditor` global; limpeza `isAdmin||` residual.
 - Validacoes: `node --test tests/sanitize-audit-policy.test.js`, `git diff --check` e `npm run build`.
-- Proximo passo da ordem P0: Gate 5 Cadastros Gerais (base mestre / paginação / códigos).
+- Proximo passo da ordem P0: Gate 5 Cadastros Gerais (base mestre / pagina??o / c?digos).
 
 ### P0.3 - Gate 3 Multiempresa residual: switcher e contexto fail-closed
 - Objetivo: fechar vazamento residual do Gate 3 / P0 Multiempresa sem MultiempresaV2.
@@ -473,7 +3057,7 @@
 - Reutilizado: detector financeiro, scan Deno, alertas de seguranca, Dashboard e pedido ja existentes.
 - Alteracoes: helpers `assertAnomalyScanContext`/`stampAnomalyScanResult`/`buildSecurityAnomalySuggestions`; notify/WhatsApp so com confirm; securityAlerts com grupo+RBAC+modo sugestao; tile no Financeiro; Dashboard/pedido consomem `anomaly`/`details`; mocks carimbados.
 - Multiempresa/RBAC: scans e UI fail-closed sem grupo/empresa; Auditoria/Controle de Acesso no backend de seguranca.
-- Pendencia: unificar heuristica UI vs ML do scan; diagnostico de equipamentos/RH ponto; Automações avançadas (ultimo P2).
+- Pendencia: unificar heuristica UI vs ML do scan; diagnostico de equipamentos/RH ponto; Automa??es avan?adas (ultimo P2).
 - Validacoes: `node --test tests/ia-transversal-policy.test.js`, `git diff --check` e `npm run build`.
 - Proximo passo da ordem P2: Automacoes avancadas (melhorar automacoes existentes, sem hub paralelo).
 
@@ -523,7 +3107,7 @@
 - Multiempresa/RBAC: fail-closed sem grupo/empresa ou permissao de visualizacao.
 - Pendencia: agregacao server-side dedicada em volumes muito altos; OAuth/API marketplace e PSP do site seguem abertos.
 - Validacoes: `node --test tests/dashboard-kpi-policy.test.js`, `git diff --check` e `npm run build`.
-- Proximo passo da ordem: P1 encerrado; iniciar P2 — IA transversal (melhorar IA existente, sem modulo paralelo).
+- Proximo passo da ordem: P1 encerrado; iniciar P2 ? IA transversal (melhorar IA existente, sem modulo paralelo).
 
 ### P1.8 - Marketplaces: sync ativo, SKU e conciliacao local
 - Objetivo: cumprir P1 Marketplaces de `PLANO_GO_LIVE.md` na sincronizacao existente, sem modulo paralelo.
@@ -531,7 +3115,7 @@
 - Causa raiz: operacao de sync/status fora de `marketplacePedidoPolicy`.
 - Arquivos alterados: `marketplacePedidoPolicy.js`, `marketplaceSimulationData.js`, `SincronizacaoMarketplacesAtiva.jsx`, `SincronizacaoMarketplaces.jsx`, `ValidarPedidosExternos.jsx`, testes.
 - Reutilizado: PedidoExterno, ConfiguracaoIntegracaoMarketplace, simulacao e telas de sync/validacao ja existentes.
-- Alteracoes: sync so em canal ativo; SKU→produto; cancelamento/devolucao idempotentes; conciliacao local de comissao/taxa; Validar alinhado a Em Revisao + import completo.
+- Alteracoes: sync so em canal ativo; SKU?produto; cancelamento/devolucao idempotentes; conciliacao local de comissao/taxa; Validar alinhado a Em Revisao + import completo.
 - Multiempresa: create/update no contexto; reuse por empresa+id externo.
 - Pendencia: OAuth/NF/recebivel reais das APIs; Dashboards avancados e o proximo P1.
 - Validacoes: `node --test tests/marketplace-pedido-policy.test.js`, `git diff --check` e `npm run build`.
@@ -563,11 +3147,11 @@
 
 ### P1.5 - Portal do Cliente completo: PIX e segunda via operacional
 - Objetivo: cumprir P1 Portal do Cliente completo de `PLANO_GO_LIVE.md` no portal existente, sem portal paralelo.
-- Diagnostico: Gate 13 cobria sessao/isolamento; boletos ainda invocavam `emitirBoleto` quebrado; sem PIX copia-cola nem 2ª via idempotente; documentos e saldo sem carimbo unico de escopo.
+- Diagnostico: Gate 13 cobria sessao/isolamento; boletos ainda invocavam `emitirBoleto` quebrado; sem PIX copia-cola nem 2? via idempotente; documentos e saldo sem carimbo unico de escopo.
 - Causa raiz: financeiro do portal fora de `portalClientePolicy`.
 - Arquivos alterados: `portalClientePolicy.js`, `BoletosList.jsx`, `DocumentosCliente.jsx`, `DashboardCliente.jsx`, testes.
 - Reutilizado: portal, ContaReceber, NF e estados de sessao ja existentes.
-- Alteracoes: assert de titulo/NF do cliente; filtro e saldo do portal; PIX copia-cola e linha digitavel locais estaveis; 2ª via idempotente em ContaReceber; links de documento escopados; dashboard com saldo e BoletosList.
+- Alteracoes: assert de titulo/NF do cliente; filtro e saldo do portal; PIX copia-cola e linha digitavel locais estaveis; 2? via idempotente em ContaReceber; links de documento escopados; dashboard com saldo e BoletosList.
 - Multiempresa: leituras e updates seguem `cliente_id` do vinculo; admin preview continua separado.
 - Pendencia: PSP/banco real para PIX/boleto registrado; Chatbot omnichannel e o proximo P1.
 - Validacoes: `node --test tests/portal-cliente-policy.test.js`, `git diff --check` e `npm run build`.
@@ -610,7 +3194,7 @@
 - Proximo passo da ordem P1: Roteirizador avancado.
 
 ### P1.1 - Compras avancadas: SC/COT/OC reservados e recebimento idempotente
-- Objetivo: cumprir P1 Compras avancadas de `PLANO_GO_LIVE.md` no fluxo existente (solicitacao → cotacao → OC → recebimento → estoque), sem modulo paralelo.
+- Objetivo: cumprir P1 Compras avancadas de `PLANO_GO_LIVE.md` no fluxo existente (solicitacao ? cotacao ? OC ? recebimento ? estoque), sem modulo paralelo.
 - Diagnostico: SC/COT/OC usavam `Date.now`/`count+1`; cotacao ficava so em mock de tela; retry de OC pela solicitacao criava duplicata; recebimento nao carimbava empresa na movimentacao.
 - Causa raiz: numeracao e idempotencia fora do ponto unico de persistencia.
 - Arquivos alterados: `comprasOrdemPolicy.js` (extracao), `localCadastroMasterPolicy.js`, `localBase44Client.js`, `OrdemCompraForm.jsx`, `OrdensCompraTab.jsx`, `SolicitacaoCompraForm.jsx`, `SolicitacoesCompraTab.jsx`, `CotacaoForm.jsx`, `CotacoesTab.jsx`, testes.
@@ -730,7 +3314,7 @@
 - Proximo passo da ordem P0: Gate 13 Portal do Cliente.
 
 ### Gate 11 - Expedicao: romaneio, motorista e prova de entrega
-- Objetivo: cumprir o Gate 11 de `PLANO_GO_LIVE.md` no fluxo existente (separacao → romaneio → app motorista → comprovante), sem modulo paralelo.
+- Objetivo: cumprir o Gate 11 de `PLANO_GO_LIVE.md` no fluxo existente (separacao ? romaneio ? app motorista ? comprovante), sem modulo paralelo.
 - Diagnostico: SEP/ROM/ENT usavam `Date.now()`; romaneio nao gravava motorista na entrega; app listava todas as entregas; status `Entregue` podia gravar sem prova.
 - Causa raiz: numeracao e comprovante fora do ponto unico de persistencia, e atribuicao do motorista so no formulario.
 - Arquivos alterados: `expedicaoEntregaPolicy.js` (extracao), `localCadastroMasterPolicy.js`, `localBase44Client.js`, `contextoMultiempresaPolicy.js`, `useFluxoPedido.jsx`, `RomaneioForm.jsx`, `RoteirizacaoMapa.jsx`, `SeparacaoConferencia.jsx`, `SeparacaoConferenciaIA.jsx`, `AppEntregasMotorista.jsx`, testes.
@@ -742,7 +3326,7 @@
 - Proximo passo da ordem P0: Gate 12 Chatbot e Hub de Atendimento.
 
 ### Gate 10 - Producao: OP numerada, apontamento e conferencia
-- Objetivo: cumprir o Gate 10 de `PLANO_GO_LIVE.md` no fluxo existente (pedido → OP → apontamento → conferencia → pedido pronto), sem modulo de producao paralelo.
+- Objetivo: cumprir o Gate 10 de `PLANO_GO_LIVE.md` no fluxo existente (pedido ? OP ? apontamento ? conferencia ? pedido pronto), sem modulo de producao paralelo.
 - Diagnostico: numero da OP usava `Date.now()`; retry do mesmo pedido gerava outra OP; formulario recusava numero vazio; apontamento gravava so no JSON da OP e nao chamava `concluirOPCompleto`; baixa de estoque no 100% atualizava produto de novo.
 - Causa raiz: numeracao e conferencia fora do ponto unico de persistencia.
 - Arquivos alterados: `ordemProducaoPolicy.js` (extracao de `useFluxoPedido.jsx`), `localCadastroMasterPolicy.js`, `localBase44Client.js`, `useFluxoPedido.jsx`, `GerarOPModal.jsx`, `FormularioOrdemProducao.jsx`, `ApontamentoProducao.jsx`, `contextoMultiempresaPolicy.js`, testes.
@@ -783,14 +3367,14 @@
 - Causa raiz: saldo e trilha tratados no frontend, fora do ponto unico de gravacao.
 - Arquivos alterados: `estoqueMovimentoPolicy.js` (extracao, `localBase44Client.js` ja passa de 1400 linhas), `localBase44Client.js`, `MovimentacoesTab.jsx`, `MovimentacaoForm.jsx`, `movimentacaoSchema.jsx`, `RecebimentoTab.jsx`, `OrdensCompraTab.jsx`, `entityGuardPolicy/entry.ts`, testes.
 - Reutilizado: `MovimentacaoEstoque`, `Produto.estoque_atual`, `createInContext` e a tela de movimentacao ja existente.
-- Alteracoes: gravacao aplica saldo, recusa negativo sem politica, recusa empresa divergente, idempotencia por origem/documento, bloqueio de exclusao de movimento/auditoria; ajuste exige alçada (`aprovar`); recebimento deixa de somar estoque duas vezes.
+- Alteracoes: gravacao aplica saldo, recusa negativo sem politica, recusa empresa divergente, idempotencia por origem/documento, bloqueio de exclusao de movimento/auditoria; ajuste exige al?ada (`aprovar`); recebimento deixa de somar estoque duas vezes.
 - Multiempresa: movimento operacional exige empresa; produto com empresa dona nao aceita movimento de outra.
-- Pendencia: saldo ainda e um campo no produto mestre, nao por local; transferencia entre empresas nao decompõe estoque por deposito.
+- Pendencia: saldo ainda e um campo no produto mestre, nao por local; transferencia entre empresas nao decomp?e estoque por deposito.
 - Validacoes: `node --test`, `git diff --check` e `npm run build`.
 - Proximo passo da ordem P0: Gate 8 Financeiro.
 
 ### Gate 6 - Comercial: faturamento parcial e teto do pedido
-- Objetivo: cumprir o Gate 6 de `PLANO_GO_LIVE.md` no fluxo existente (pedido → NF), sem tela comercial paralela.
+- Objetivo: cumprir o Gate 6 de `PLANO_GO_LIVE.md` no fluxo existente (pedido ? NF), sem tela comercial paralela.
 - Diagnostico: emitir NF-e no fechamento so fazia `console.log`; `faturarPedidoCompleto` marcava `Faturado` no valor cheio sem saldo; numero do pedido nascia com `Date.now()`.
 - Causa raiz: faturamento sem persistencia nem confronto com NFs ja emitidas do mesmo pedido.
 - Arquivos alterados: `pedidoFaturamentoPolicy.js` (extracao de `useFluxoPedido.jsx`, acima de 900 linhas), `useFluxoPedido.jsx`, `FechamentoFinanceiroTab.jsx`, `GerarNFeModal.jsx`, `NotasFiscaisTab.jsx`, `PedidoForm.jsx`, `DetalhesPedidoHeader.jsx`, `WizardPedidoLateral.jsx`, `WizardEtapa1Cliente.jsx`, `localCadastroMasterPolicy.js`, `localBase44Client.js`, testes.
@@ -1063,30 +3647,30 @@
 - O baseline de capturas operacionais silenciosas caiu de 195 para 191.
 - Mantida a Regra-Mae: somente funcao, teste e status existentes foram melhorados, sem criar tela, modulo ou rota e sem remover funcionalidade.
 - Proximo passo sugerido: revisar `backfillGroupEmpresa`, `seedMultiCompanyData` e as automacoes externas que chamam `syncGroupCompany`, garantindo token interno e escopo estrito na origem.
-### Financeiro - Persistência Interempresas com Escopo Estrito
-- Continuei o plano salvo revisando persistência sensível e isolamento entre empresas.
-- `intercompanyTransfer` deixou de conter a declaração duplicada de usuário que tornava o arquivo inválido.
-- A transferência agora exige empresas distintas, existentes e pertencentes ao mesmo `group_id`.
-- O RBAC backend é validado separadamente para a empresa de origem e a empresa de destino.
-- `ContaPagar` e `ContaReceber` passam a ser criadas com `group_id` e `empresa_id`, preservando a ligação atual entre os lançamentos.
-- A descrição recebida é sanitizada e limitada antes da persistência.
-- Auditorias da transferência incluem Grupo/Empresa e identificadores mínimos, sem gravar a descrição livre.
+### Financeiro - Persist?ncia Interempresas com Escopo Estrito
+- Continuei o plano salvo revisando persist?ncia sens?vel e isolamento entre empresas.
+- `intercompanyTransfer` deixou de conter a declara??o duplicada de usu?rio que tornava o arquivo inv?lido.
+- A transfer?ncia agora exige empresas distintas, existentes e pertencentes ao mesmo `group_id`.
+- O RBAC backend ? validado separadamente para a empresa de origem e a empresa de destino.
+- `ContaPagar` e `ContaReceber` passam a ser criadas com `group_id` e `empresa_id`, preservando a liga??o atual entre os lan?amentos.
+- A descri??o recebida ? sanitizada e limitada antes da persist?ncia.
+- Auditorias da transfer?ncia incluem Grupo/Empresa e identificadores m?nimos, sem gravar a descri??o livre.
 - `conflictPolicy` deixou de registrar os documentos completos antes/depois e agora audita somente nomes e quantidade de campos alterados.
-- Falhas auxiliares de auditoria deixaram de ser silenciosas e passaram a registrar contexto técnico seguro.
+- Falhas auxiliares de auditoria deixaram de ser silenciosas e passaram a registrar contexto t?cnico seguro.
 - O teste existente de baseline foi ampliado para proteger escopo interempresas e auditoria resumida.
-- Validações concluídas: `node --check`, `npm test` (28/28), `npm run build`, `npm run audit:baseline` e `git diff --check` passaram.
-- Mantida a Regra-Mãe: somente fluxos e testes existentes foram melhorados, sem criar módulo, tela ou rota e sem remover funcionalidade.
-- Próximo passo sugerido: endurecer `syncGroupCompany`, removendo fallback global de empresas, exigindo autorização interna/RBAC e restringindo mapas ao Grupo/Empresa.
-### Fiscal/Importação - Escopo e Auditoria Segura
-- Continuei o próximo lote salvo nos fluxos existentes de autorização de NF-e, leitura de planilhas e propagação Grupo/Empresas.
+- Valida??es conclu?das: `node --check`, `npm test` (28/28), `npm run build`, `npm run audit:baseline` e `git diff --check` passaram.
+- Mantida a Regra-M?e: somente fluxos e testes existentes foram melhorados, sem criar m?dulo, tela ou rota e sem remover funcionalidade.
+- Pr?ximo passo sugerido: endurecer `syncGroupCompany`, removendo fallback global de empresas, exigindo autoriza??o interna/RBAC e restringindo mapas ao Grupo/Empresa.
+### Fiscal/Importa??o - Escopo e Auditoria Segura
+- Continuei o pr?ximo lote salvo nos fluxos existentes de autoriza??o de NF-e, leitura de planilhas e propaga??o Grupo/Empresas.
 - `onNotaFiscalAuthorized` agora resolve e valida `group_id`/`empresa_id` e rejeita NotaFiscal, Pedido, Produto e Cliente fora do contexto.
-- A auditoria pós-autorização registra somente metadados e flags de DANFE/XML/chave, sem links ou payload fiscal completo.
-- `parseSpreadsheet` valida URL HTTPS sem credenciais, bloqueia redirecionamentos e limita arquivos a 10 MB; a auditoria registra apenas origem, extensão, planilha, linhas e contexto.
-- `propagateGroupConfigs` exige `DEPLOY_AUDIT_TOKEN` para automações sem usuário, valida todas as empresas no grupo e audita resultados resumidos.
-- A chamada interna existente de `seedMultiCompanyData` passou a enviar o token de automação.
-- Mantida a Regra-Mãe: melhorias nos fluxos existentes, sem criar telas, módulos ou rotas e sem remover funcionalidades.
-- Validações concluídas: `node --check`, `npm test` (27/27), `npm run build`, `npm run audit:baseline` e `git diff --check` passaram.
-- Próximo passo sugerido: revisar os fluxos restantes de Administração do Sistema, persistência sensível e testes de isolamento multiempresa.
+- A auditoria p?s-autoriza??o registra somente metadados e flags de DANFE/XML/chave, sem links ou payload fiscal completo.
+- `parseSpreadsheet` valida URL HTTPS sem credenciais, bloqueia redirecionamentos e limita arquivos a 10 MB; a auditoria registra apenas origem, extens?o, planilha, linhas e contexto.
+- `propagateGroupConfigs` exige `DEPLOY_AUDIT_TOKEN` para automa??es sem usu?rio, valida todas as empresas no grupo e audita resultados resumidos.
+- A chamada interna existente de `seedMultiCompanyData` passou a enviar o token de automa??o.
+- Mantida a Regra-M?e: melhorias nos fluxos existentes, sem criar telas, m?dulos ou rotas e sem remover funcionalidades.
+- Valida??es conclu?das: `node --check`, `npm test` (27/27), `npm run build`, `npm run audit:baseline` e `git diff --check` passaram.
+- Pr?ximo passo sugerido: revisar os fluxos restantes de Administra??o do Sistema, persist?ncia sens?vel e testes de isolamento multiempresa.
 ### Comercial/Fiscal - Hooks Operacionais com Contexto e Auditoria Resumida
 - Continuei o proximo passo salvo: revisar hooks operacionais (`onOrcamentoConfirmed`, `onOportunidadeStageChanged`, `onPedidoReadyToInvoice`) para reduzir logs com payloads completos e reforcar propagacao Grupo/Empresa.
 - `onOrcamentoConfirmed` agora completa `group_id` a partir da empresa antes de criar Pedido, mantendo o fluxo existente de conversao de orcamento confirmado.
@@ -1607,7 +4191,7 @@
 - `Bloco1Pessoas.jsx` passou a auditar abertura de cadastros com contexto multiempresa, permissao granular, titulo, campos principais e total conhecido da entidade.
 - Bloqueios por falta de contexto ou permissao agora registram motivo padronizado, `groupId`, `empresaId`, nome do grupo/empresa e entidade afetada.
 - Filtro aplicado no bloco Pessoas & Parceiros agora gera auditoria com termo sanitizado, total de itens do bloco, total filtrado e entidades filtradas.
-- O fluxo visual, cards, botoes, janelas flutuantes e formulários existentes foram preservados.
+- O fluxo visual, cards, botoes, janelas flutuantes e formul?rios existentes foram preservados.
 - Mantida a Regra-Mae: melhoria feita no componente existente, reforcando RBAC, seguranca, auditoria e multiempresa, sem criar duplicidade.
 - Proximo passo sugerido: continuar em Cadastros Gerais revisando `Bloco2Produtos`, mantendo o mesmo padrao de auditoria/contexto nos itens internos.
 
@@ -1991,7 +4575,7 @@
 - Build validado com sucesso via `npm run build`; permanecem apenas warnings tecnicos preexistentes de proxy Base44, browserslist/baseline, CSS, imports dinamicos/estaticos e chunks grandes.
 - Proximo passo sugerido: continuar em `PedidosTab` revisando notificacoes de aprovacao por WhatsApp/Email, edicao e mudanca de status para auditoria contextual/RBAC granular.
 
-### Comercial - Fase 9 Acoes Sensíveis de Pedido
+### Comercial - Fase 9 Acoes Sens?veis de Pedido
 - Segui o proximo passo salvo para acoes sensiveis em `PedidosTab`, sem criar tela, modulo, componente ou arquivo novo.
 - As acoes de gerar NF-e, criar entrega e gerar OP passaram a usar um helper unico (`executarAcaoSensivelPedido`) com contexto, RBAC e auditoria contextual.
 - Os botoes e itens de menu dessas acoes foram preservados, mas agora bloqueiam quando faltar `groupId/empresaId` ou permissao granular aplicavel.
@@ -2425,7 +5009,7 @@
 - Segui o proximo passo salvo em Administracao do Sistema, sem criar tela, modulo, componente ou arquivo novo.
 - `SegurancaGovernancaIndex` deixou de registrar visualizacao de abas por `base44.entities.AuditLog.create` direto e passou a usar `createInContext('AuditLog')`.
 - `MonitoramentoManutencaoIndex` deixou de registrar auditoria de abas/bloqueios por chamada direta e passou a usar `createInContext('AuditLog')`.
-- As auditorias contextuais agora preservam grupo/empresa, usuario, sucesso/falha e tratam erro assíncrono sem quebrar a navegacao.
+- As auditorias contextuais agora preservam grupo/empresa, usuario, sucesso/falha e tratam erro ass?ncrono sem quebrar a navegacao.
 - As abas, permissoes visuais, `ProtectedSection`, banners de contexto/heranca e componentes existentes foram preservados.
 - Mantida a Regra-Mae: melhoria nos componentes existentes, sem exclusao de botao, campo, aba ou funcionalidade.
 - Proximo passo sugerido: continuar em Gestao de Acessos (`GestaoAcessosIndex`, `UsuariosTab`, `SoDChecker`) para trocar listagens/auditorias/updates diretos por helpers contextuais quando aplicavel.
@@ -2729,13 +5313,13 @@
 - Proximo passo sugerido: continuar no mesmo `useFluxoPedido`, migrando os fluxos restantes de aprovar/faturar/concluir/cancelar pedido que ainda possuem chamadas diretas para `Pedido`, `ContaReceber`, `Entrega` e `Produto`.
 
 
-### Comercial - Fase 8 Sugestões e Itens de Produto
-- Segui o próximo passo salvo do plano em Comercial: `SugestoesProdutos`, `TabelaPrecoItensModal` e `AdicionarItemRevendaModal`.
-- `SugestoesProdutos` deixou de consultar pedidos/produtos globalmente e passou a usar `filterInContext` com `groupId`/`empresaId` na chave da query, alerta de contexto/permissão e botão protegido por RBAC.
-- `TabelaPrecoItensModal` passou a listar itens/produtos por contexto, criar/editar/excluir via `createInContext`/`updateInContext`/`deleteInContext`, mantendo confirmação da Regra-Mãe antes de remover item.
-- `AdicionarItemRevendaModal` passou a carregar produtos de revenda por contexto, bloquear busca/seleção/adição sem permissão e preservar o fluxo atual de cálculo de margem, estoque e aprovação.
-- Todos os pontos alterados receberam marcadores `data-context-required`, `data-permission`, `data-action` e `data-sensitive` onde a ação altera dado.
-- Próximo passo: revisar `Top10ProdutosCliente` e os demais componentes auxiliares do pedido comercial que ainda possam usar consultas globais de produto/cliente.
+### Comercial - Fase 8 Sugest?es e Itens de Produto
+- Segui o pr?ximo passo salvo do plano em Comercial: `SugestoesProdutos`, `TabelaPrecoItensModal` e `AdicionarItemRevendaModal`.
+- `SugestoesProdutos` deixou de consultar pedidos/produtos globalmente e passou a usar `filterInContext` com `groupId`/`empresaId` na chave da query, alerta de contexto/permiss?o e bot?o protegido por RBAC.
+- `TabelaPrecoItensModal` passou a listar itens/produtos por contexto, criar/editar/excluir via `createInContext`/`updateInContext`/`deleteInContext`, mantendo confirma??o da Regra-M?e antes de remover item.
+- `AdicionarItemRevendaModal` passou a carregar produtos de revenda por contexto, bloquear busca/sele??o/adi??o sem permiss?o e preservar o fluxo atual de c?lculo de margem, estoque e aprova??o.
+- Todos os pontos alterados receberam marcadores `data-context-required`, `data-permission`, `data-action` e `data-sensitive` onde a a??o altera dado.
+- Pr?ximo passo: revisar `Top10ProdutosCliente` e os demais componentes auxiliares do pedido comercial que ainda possam usar consultas globais de produto/cliente.
 
 
 ### Comercial - Fase 8 Top 10 Produtos do Cliente
@@ -2792,90 +5376,90 @@
 
 ### Comercial - Fase 8 Seletores de Produto
 
-- Seguido o próximo passo salvo no status: revisar seletores comerciais de produto que ainda usavam `Produto.list()` global.
+- Seguido o pr?ximo passo salvo no status: revisar seletores comerciais de produto que ainda usavam `Produto.list()` global.
 - `SelecionarProdutoModal` e `SelecionarProdutoForm` deixaram de usar `base44.entities.Produto.list()` e passaram a buscar produtos via `filterInContext`.
-- Consultas receberam query keys por grupo/empresa/contexto, limite de carregamento e `enabled` condicionado a contexto e permissão RBAC.
-- Busca e botão de adicionar produto agora ficam bloqueados quando faltar contexto de grupo/empresa ou permissão para selecionar produtos no fluxo comercial.
+- Consultas receberam query keys por grupo/empresa/contexto, limite de carregamento e `enabled` condicionado a contexto e permiss?o RBAC.
+- Busca e bot?o de adicionar produto agora ficam bloqueados quando faltar contexto de grupo/empresa ou permiss?o para selecionar produtos no fluxo comercial.
 - Os wrappers receberam `w-full`, `h-full`, `data-permission` e `data-context-required`, mantendo responsividade sem criar tela nova.
-- Textos visíveis dos seletores foram ajustados para português correto com acentuação preservada.
-- Mantida a Regra-Mãe: nenhuma tela, módulo, arquivo ou fluxo novo foi criado; apenas melhoria nos componentes existentes.
-- Próximo passo sugerido: continuar seletores comerciais restantes, priorizando `SugestoesProdutos`, `TabelaPrecoItensModal` e `AdicionarItemRevendaModal`.
-### Cadastros - Fase 8 Multi-Tabelas de Preço
+- Textos vis?veis dos seletores foram ajustados para portugu?s correto com acentua??o preservada.
+- Mantida a Regra-M?e: nenhuma tela, m?dulo, arquivo ou fluxo novo foi criado; apenas melhoria nos componentes existentes.
+- Pr?ximo passo sugerido: continuar seletores comerciais restantes, priorizando `SugestoesProdutos`, `TabelaPrecoItensModal` e `AdicionarItemRevendaModal`.
+### Cadastros - Fase 8 Multi-Tabelas de Pre?o
 
-- Seguido o próximo passo salvo no status: revisar `MultiTabelasEditor`, que ainda buscava produtos globalmente e atualizava itens de tabela diretamente.
+- Seguido o pr?ximo passo salvo no status: revisar `MultiTabelasEditor`, que ainda buscava produtos globalmente e atualizava itens de tabela diretamente.
 - `MultiTabelasEditor` deixou de usar `base44.entities.Produto.list()` e passou a buscar produtos via `filterInContext`.
-- Itens de tabela de preço passaram a ser carregados com `filterInContext` e atualizados com `updateInContext`, mantendo contexto grupo/empresa.
-- Recalculo multi-tabela agora exige contexto de grupo/empresa, permissão RBAC de edição e confirmação do usuário antes de alterar preços em massa.
-- Fluxos de bloqueio, cancelamento, erro, sucesso e sugestão por IA passaram a gerar auditoria com `group_id`, `empresa_id` e resumo antes/depois.
-- Controles sensíveis receberam bloqueio visual e marcadores `data-action`, `data-permission`, `data-sensitive` e `data-context-required`.
-- Mantida a Regra-Mãe: nenhuma tela, módulo, arquivo ou fluxo novo foi criado; apenas melhoria no componente existente.
-- Próximo passo sugerido: continuar seletores comerciais de produto que ainda usam `Produto.list/filter`, priorizando `SelecionarProdutoModal`, `SelecionarProdutoForm`, `SugestoesProdutos` e `TabelaPrecoItensModal`.
+- Itens de tabela de pre?o passaram a ser carregados com `filterInContext` e atualizados com `updateInContext`, mantendo contexto grupo/empresa.
+- Recalculo multi-tabela agora exige contexto de grupo/empresa, permiss?o RBAC de edi??o e confirma??o do usu?rio antes de alterar pre?os em massa.
+- Fluxos de bloqueio, cancelamento, erro, sucesso e sugest?o por IA passaram a gerar auditoria com `group_id`, `empresa_id` e resumo antes/depois.
+- Controles sens?veis receberam bloqueio visual e marcadores `data-action`, `data-permission`, `data-sensitive` e `data-context-required`.
+- Mantida a Regra-M?e: nenhuma tela, m?dulo, arquivo ou fluxo novo foi criado; apenas melhoria no componente existente.
+- Pr?ximo passo sugerido: continuar seletores comerciais de produto que ainda usam `Produto.list/filter`, priorizando `SelecionarProdutoModal`, `SelecionarProdutoForm`, `SugestoesProdutos` e `TabelaPrecoItensModal`.
 ### Cadastros - Fase 8 Dashboard Estruturantes
 
-- Seguido o próximo passo salvo no status: revisar `DashboardEstruturantes`, que ainda listava cadastros estruturantes e produtos globalmente.
+- Seguido o pr?ximo passo salvo no status: revisar `DashboardEstruturantes`, que ainda listava cadastros estruturantes e produtos globalmente.
 - `DashboardEstruturantes` deixou de usar `.list()` global em `SetorAtividade`, `GrupoProduto`, `Marca`, `LocalEstoque`, `TabelaFiscal` e `Produto`.
-- Consultas passaram a usar `filterInContext`, com query keys por grupo/empresa e execução condicionada a contexto e permissão RBAC.
+- Consultas passaram a usar `filterInContext`, com query keys por grupo/empresa e execu??o condicionada a contexto e permiss?o RBAC.
 - O wrapper principal recebeu `w-full`, `h-full`, `data-permission` e `data-context-required`.
-- A tela exibe alerta visual quando faltar contexto de grupo/empresa ou permissão para visualizar cadastros.
-- Mantida a Regra-Mãe: nenhuma tela, módulo, arquivo ou fluxo novo foi criado; apenas melhoria no componente existente.
-- Próximo passo sugerido: continuar varredura em `MultiTabelasEditor` e seletores comerciais de produto que ainda usam `Produto.list/filter` global.
-### Cadastros - Fase 8 Dashboard Produtos Produção
+- A tela exibe alerta visual quando faltar contexto de grupo/empresa ou permiss?o para visualizar cadastros.
+- Mantida a Regra-M?e: nenhuma tela, m?dulo, arquivo ou fluxo novo foi criado; apenas melhoria no componente existente.
+- Pr?ximo passo sugerido: continuar varredura em `MultiTabelasEditor` e seletores comerciais de produto que ainda usam `Produto.list/filter` global.
+### Cadastros - Fase 8 Dashboard Produtos Produ??o
 
-- Seguido o próximo passo salvo no status: continuar varredura em dashboards e seletores de produto que ainda usam `Produto.list/filter` global.
-- `DashboardProdutosProducao` deixou de usar `base44.entities.Produto.list` e passou a consultar produtos via `filterInContext` com filtro de matéria-prima de produção.
-- Consulta de ordens de produção do dashboard também passou para `filterInContext`, mantendo o cruzamento de uso por produto dentro do contexto grupo/empresa.
-- Dashboard agora exige contexto de grupo/empresa e permissão RBAC para visualizar produto antes de carregar dados.
-- Botão de conversão de produtos recebeu bloqueio visual por contexto/permissão e marcadores `data-permission`, `data-action` e `data-sensitive`.
-- Mantida a Regra-Mãe: nenhuma tela, módulo, arquivo ou fluxo novo foi criado; apenas melhoria no componente existente.
-- Próximo passo sugerido: continuar varredura nos seletores e dashboards restantes que ainda usam `Produto.list/filter`, priorizando `DashboardEstruturantes`, `MultiTabelasEditor` e seletores comerciais de produto.
+- Seguido o pr?ximo passo salvo no status: continuar varredura em dashboards e seletores de produto que ainda usam `Produto.list/filter` global.
+- `DashboardProdutosProducao` deixou de usar `base44.entities.Produto.list` e passou a consultar produtos via `filterInContext` com filtro de mat?ria-prima de produ??o.
+- Consulta de ordens de produ??o do dashboard tamb?m passou para `filterInContext`, mantendo o cruzamento de uso por produto dentro do contexto grupo/empresa.
+- Dashboard agora exige contexto de grupo/empresa e permiss?o RBAC para visualizar produto antes de carregar dados.
+- Bot?o de convers?o de produtos recebeu bloqueio visual por contexto/permiss?o e marcadores `data-permission`, `data-action` e `data-sensitive`.
+- Mantida a Regra-M?e: nenhuma tela, m?dulo, arquivo ou fluxo novo foi criado; apenas melhoria no componente existente.
+- Pr?ximo passo sugerido: continuar varredura nos seletores e dashboards restantes que ainda usam `Produto.list/filter`, priorizando `DashboardEstruturantes`, `MultiTabelasEditor` e seletores comerciais de produto.
 
-### Cadastros - Fase 8 Conversão Produção em Massa
+### Cadastros - Fase 8 Convers?o Produ??o em Massa
 
-- Seguido o próximo ponto salvo no status: continuar varredura em Cadastro Gerais/Estoque por chamadas diretas de `Produto.create/update/delete/filter/list`.
+- Seguido o pr?ximo ponto salvo no status: continuar varredura em Cadastro Gerais/Estoque por chamadas diretas de `Produto.create/update/delete/filter/list`.
 - `ConversaoProducaoMassa` deixou de usar `base44.entities.Produto.update` diretamente e passou a usar `updateInContext`.
-- Conversão em massa agora exige contexto de grupo/empresa e permissão RBAC para editar produtos antes de IA, seleção e gravação.
-- A conversão em lote passou a pedir confirmação explícita antes de alterar produtos e registra auditoria de bloqueio, negação, cancelamento, erro e sucesso.
-- Payload de atualização preserva `empresa_id`, `group_id` e `grupo_id` do produto/contexto para manter a ramificação multiempresa.
-- Botões e checkboxes sensíveis receberam bloqueio visual e marcadores `data-permission`, `data-action` e `data-sensitive` quando aplicável.
-- Mantida a Regra-Mãe: nenhuma tela, módulo, arquivo ou fluxo novo foi criado; apenas melhoria no componente existente.
-- Próximo passo sugerido: continuar varredura em Cadastro Gerais/Estoque por chamadas diretas restantes de `Produto.create/update/delete/filter/list`, priorizando dashboards e seletores de produto que ainda usam `Produto.list/filter` global.
+- Convers?o em massa agora exige contexto de grupo/empresa e permiss?o RBAC para editar produtos antes de IA, sele??o e grava??o.
+- A convers?o em lote passou a pedir confirma??o expl?cita antes de alterar produtos e registra auditoria de bloqueio, nega??o, cancelamento, erro e sucesso.
+- Payload de atualiza??o preserva `empresa_id`, `group_id` e `grupo_id` do produto/contexto para manter a ramifica??o multiempresa.
+- Bot?es e checkboxes sens?veis receberam bloqueio visual e marcadores `data-permission`, `data-action` e `data-sensitive` quando aplic?vel.
+- Mantida a Regra-M?e: nenhuma tela, m?dulo, arquivo ou fluxo novo foi criado; apenas melhoria no componente existente.
+- Pr?ximo passo sugerido: continuar varredura em Cadastro Gerais/Estoque por chamadas diretas restantes de `Produto.create/update/delete/filter/list`, priorizando dashboards e seletores de produto que ainda usam `Produto.list/filter` global.
 
-### Cadastros - Fase 8 Importação Produto NF-e/PDF
+### Cadastros - Fase 8 Importa??o Produto NF-e/PDF
 
-- Seguido o próximo ponto salvo no status: revisar `ImportacaoProdutoNFe`, que ainda filtrava e criava produto diretamente pelo `base44.entities.Produto`.
-- Verificação de duplicidade passou a usar `filterInContext`, respeitando contexto de grupo/empresa.
-- Importação de produtos passou a usar `createInContext`, com `group_id`, `grupo_id` e `empresa_id` no payload.
-- Processamento e importação agora exigem contexto de grupo/empresa e permissão RBAC para criar produto.
-- Dados extraídos da NF-e/PDF passam por sanitização simples, limite de tamanho e conversão numérica antes da gravação.
-- Importação em massa passou a pedir confirmação do usuário e gerar auditoria de bloqueio, cancelamento, erro e sucesso.
-- Botões sensíveis receberam alerta de contexto/permissão e marcadores `data-permission`, `data-action` e `data-sensitive`.
-- Mantida a Regra-Mãe: nenhuma tela, módulo, arquivo ou fluxo novo foi criado; apenas melhoria no componente existente.
-- Próximo passo sugerido: continuar varredura em Cadastro Gerais/Estoque por chamadas diretas de `Produto.create/update/delete/filter/list` e corrigir no fluxo existente.
+- Seguido o pr?ximo ponto salvo no status: revisar `ImportacaoProdutoNFe`, que ainda filtrava e criava produto diretamente pelo `base44.entities.Produto`.
+- Verifica??o de duplicidade passou a usar `filterInContext`, respeitando contexto de grupo/empresa.
+- Importa??o de produtos passou a usar `createInContext`, com `group_id`, `grupo_id` e `empresa_id` no payload.
+- Processamento e importa??o agora exigem contexto de grupo/empresa e permiss?o RBAC para criar produto.
+- Dados extra?dos da NF-e/PDF passam por sanitiza??o simples, limite de tamanho e convers?o num?rica antes da grava??o.
+- Importa??o em massa passou a pedir confirma??o do usu?rio e gerar auditoria de bloqueio, cancelamento, erro e sucesso.
+- Bot?es sens?veis receberam alerta de contexto/permiss?o e marcadores `data-permission`, `data-action` e `data-sensitive`.
+- Mantida a Regra-M?e: nenhuma tela, m?dulo, arquivo ou fluxo novo foi criado; apenas melhoria no componente existente.
+- Pr?ximo passo sugerido: continuar varredura em Cadastro Gerais/Estoque por chamadas diretas de `Produto.create/update/delete/filter/list` e corrigir no fluxo existente.
 
 
 ### Cadastros - Fase 8 Importar Produtos NF-e XML
 
-- Seguido o próximo ponto salvo no status: revisar `ImportarProdutosNFe`, que ainda criava produtos diretamente no `base44.entities.Produto.create`.
+- Seguido o pr?ximo ponto salvo no status: revisar `ImportarProdutosNFe`, que ainda criava produtos diretamente no `base44.entities.Produto.create`.
 - Consulta de duplicidade de produtos passou a usar `filterInContext`, respeitando grupo/empresa selecionados.
-- Criação de produtos a partir do XML passou a usar `createInContext`, com `group_id`, `grupo_id` e `empresa_id` no payload.
-- Upload e criação agora exigem contexto de grupo/empresa e permissão RBAC para criar produto.
-- Campos extraídos da NF-e passam por sanitização simples, limite de tamanho e conversão numérica antes da gravação.
-- Criação em massa passou a pedir confirmação do usuário e gerar auditoria de bloqueio, cancelamento, erro e sucesso.
-- A ação sensível recebeu alerta visual quando faltar contexto/permissão e marcadores `data-permission`, `data-action` e `data-sensitive`.
-- Mantida a Regra-Mãe: nenhuma tela, módulo, arquivo ou fluxo novo foi criado; apenas melhoria no componente existente.
-- Próximo passo sugerido: revisar `ImportacaoProdutoNFe`, que ainda tem criação direta de produto por NF-e/PDF.
+- Cria??o de produtos a partir do XML passou a usar `createInContext`, com `group_id`, `grupo_id` e `empresa_id` no payload.
+- Upload e cria??o agora exigem contexto de grupo/empresa e permiss?o RBAC para criar produto.
+- Campos extra?dos da NF-e passam por sanitiza??o simples, limite de tamanho e convers?o num?rica antes da grava??o.
+- Cria??o em massa passou a pedir confirma??o do usu?rio e gerar auditoria de bloqueio, cancelamento, erro e sucesso.
+- A a??o sens?vel recebeu alerta visual quando faltar contexto/permiss?o e marcadores `data-permission`, `data-action` e `data-sensitive`.
+- Mantida a Regra-M?e: nenhuma tela, m?dulo, arquivo ou fluxo novo foi criado; apenas melhoria no componente existente.
+- Pr?ximo passo sugerido: revisar `ImportacaoProdutoNFe`, que ainda tem cria??o direta de produto por NF-e/PDF.
 
 ### Cadastros - Fase 8 Importar Produtos em Lote
 
-- Seguido o próximo ponto do plano: continuar nos importadores de produtos de Cadastro Gerais, priorizando `ImportarProdutosLote`.
-- Criação de produto em lote deixou de usar `base44.entities.Produto.create` diretamente e passou a usar `createInContext`.
-- Importação agora exige contexto de grupo/empresa e permissão RBAC de criação de produto antes de enviar arquivo ou criar registros.
-- Campos importados passam por sanitização simples, limite de tamanho e conversão numérica padronizada antes da gravação.
-- Criação em massa passou a pedir confirmação do usuário com a quantidade de produtos e gera auditoria de bloqueio, cancelamento, erro e sucesso.
+- Seguido o pr?ximo ponto do plano: continuar nos importadores de produtos de Cadastro Gerais, priorizando `ImportarProdutosLote`.
+- Cria??o de produto em lote deixou de usar `base44.entities.Produto.create` diretamente e passou a usar `createInContext`.
+- Importa??o agora exige contexto de grupo/empresa e permiss?o RBAC de cria??o de produto antes de enviar arquivo ou criar registros.
+- Campos importados passam por sanitiza??o simples, limite de tamanho e convers?o num?rica padronizada antes da grava??o.
+- Cria??o em massa passou a pedir confirma??o do usu?rio com a quantidade de produtos e gera auditoria de bloqueio, cancelamento, erro e sucesso.
 - Produtos importados recebem `group_id`, `grupo_id` e `empresa_id` conforme o contexto selecionado.
-- O importador recebeu alerta visual de contexto/permissão e marcadores `data-permission`, `data-action` e `data-sensitive` na ação sensível.
-- Mantida a Regra-Mãe: nenhuma tela, módulo, arquivo ou fluxo novo foi criado; apenas melhoria no componente existente.
-- Próximo passo sugerido: revisar `ImportarProdutosNFe` ou `ImportacaoProdutoNFe`, que ainda criam produto diretamente em Cadastro Gerais.
+- O importador recebeu alerta visual de contexto/permiss?o e marcadores `data-permission`, `data-action` e `data-sensitive` na a??o sens?vel.
+- Mantida a Regra-M?e: nenhuma tela, m?dulo, arquivo ou fluxo novo foi criado; apenas melhoria no componente existente.
+- Pr?ximo passo sugerido: revisar `ImportarProdutosNFe` ou `ImportacaoProdutoNFe`, que ainda criam produto diretamente em Cadastro Gerais.
 
 
 ### Cadastros/Estoque - Fase 8 Historico do Produto em Contexto
@@ -3200,12 +5784,12 @@ O snapshot contem:
    - `src/api/localBase44Client.js`
 6. Validacao executada:
    - `vite build` passou.
-7. Foi iniciado o plano geral de melhoria pelo pilar de Gestão de Acessos/RBAC.
-8. O hook existente `usePermissions` foi reforçado para interpretar permissões granulares por chave completa, como:
+7. Foi iniciado o plano geral de melhoria pelo pilar de Gest?o de Acessos/RBAC.
+8. O hook existente `usePermissions` foi refor?ado para interpretar permiss?es granulares por chave completa, como:
    - `Sistema.Controle de Acesso.editar`
    - `Cadastros.Organizacional.criar`
    - `Financeiro.Caixa.baixa-manual`
-9. Controles base existentes passaram a usar o mesmo resolvedor de permissão:
+9. Controles base existentes passaram a usar o mesmo resolvedor de permiss?o:
    - `Button`
    - `Switch`
    - `Checkbox`
@@ -3216,11 +5800,11 @@ O snapshot contem:
    - `Toggle`
    - `TabsTrigger`
    - `DataTable`
-10. A API local (`localBase44Client.js`) passou a reforçar:
-   - sanitização com `sanitizeOnWrite`;
-   - validação de permissão local em `create`, `update` e `delete`;
-   - auditoria de bloqueio quando usuário sem permissão tenta gravar;
-   - preservação do fluxo para usuário admin.
+10. A API local (`localBase44Client.js`) passou a refor?ar:
+   - sanitiza??o com `sanitizeOnWrite`;
+   - valida??o de permiss?o local em `create`, `update` e `delete`;
+   - auditoria de bloqueio quando usu?rio sem permiss?o tenta gravar;
+   - preserva??o do fluxo para usu?rio admin.
 11. Validacao executada apos RBAC/sanitizacao/API local:
    - `vite build` passou.
 
@@ -3547,7 +6131,7 @@ Checklist inicial:
 
 - Seguido o primeiro foco do plano de melhoria: reforco do modulo existente de Gestao de Acessos, sem criar modulo novo.
 - `usePermissions` passou a reconhecer mais aliases de Controle de Acesso, Perfis e Permissoes, melhorando compatibilidade entre perfis antigos e novos.
-- Removidos trechos inalcançaveis do resolvedor de permissoes, mantendo a mesma API publica do hook.
+- Removidos trechos inalcan?aveis do resolvedor de permissoes, mantendo a mesma API publica do hook.
 - `GestaoAcessosIndex` recebeu `w-full h-full`, areas internas redimensionaveis e `data-permission` nas abas existentes.
 - `UsuariosTab` passou a bloquear convite/configuracao quando nao houver contexto grupo/empresa ou permissao adequada, com aviso visual no escopo invalido.
 - `GestaoUsuariosAvancada` reforcou validacao de contexto antes de salvar e marcou perfil, 2FA, empresas vinculadas e restricoes como acoes sensiveis.
@@ -3715,7 +6299,7 @@ Checklist inicial:
 - Perfis RBAC agora gravam `escopo_acesso`, `nivel_acesso_contexto`, `acesso_grupo`, `acesso_empresas`, `departamentos_permitidos`, `group_id` e `empresa_id` conforme o contexto ativo.
 - Edicao de perfil agora registra auditoria com `dados_anteriores` e `dados_novos`, reforcando rastreabilidade antes/depois.
 - `GestaoUsuariosAvancada` recebeu controle de liberacao por grupo, empresas, grupo+empresas e setores no proprio fluxo existente de configuracao de usuario.
-- Vínculos de empresas agora ficam bloqueados quando o usuario estiver marcado como acesso somente grupo.
+- V?nculos de empresas agora ficam bloqueados quando o usuario estiver marcado como acesso somente grupo.
 - Restricoes adicionais de usuario agora aceitam setores permitidos e centros de custo permitidos, mantendo o escopo limitado ao grupo/empresa atual.
 - Alteracao de usuario agora grava os flags de escopo (`acesso_grupo`, `acesso_empresas`) junto do perfil, empresas vinculadas e restricoes.
 - `UsuariosTab` passou a auditar bloqueios de convite sem permissao ou sem contexto, e recebeu marcadores de contexto nos filtros, convite e configuracao.
@@ -3858,7 +6442,7 @@ Checklist inicial:
 ### Producao - Fase 8 OP e Kanban
 
 - Seguido o plano de melhoria nos componentes existentes `FormularioOrdemProducao` e `KanbanProducaoInteligente`, sem criar telas, modulos ou componentes duplicados.
-- `FormularioOrdemProducao` passou a aceitar tambem as permissoes tecnicas `Producao`, mantendo compatibilidade com os nomes exibidos `Producao/Produção`.
+- `FormularioOrdemProducao` passou a aceitar tambem as permissoes tecnicas `Producao`, mantendo compatibilidade com os nomes exibidos `Producao/Produ??o`.
 - Salvamento de OP agora audita bloqueios sem contexto, sem empresa, sem permissao de criacao e sem permissao de edicao.
 - Criacao e edicao de OP agora reforcam `group_id`, `grupo_id` e `empresa_id`, e registram auditoria com `dados_anteriores` e `dados_novos`.
 - Uso da IA no formulario de OP agora exige contexto/RBAC, audita bloqueios, sucesso e erro operacional.
@@ -3971,7 +6555,7 @@ Checklist inicial:
 ### Expedicao - Fase 8 Detalhes da Entrega e Ortografia
 
 - Seguido o proximo passo salvo no status: continuar Fase 8 em `DetalhesEntregaView`, revisando mudancas de status, confirmacao de entrega, RBAC, contexto e auditoria.
-- Foi revisada a secao visivel `Expedicao e Logistica` e seus componentes de launchpad; nao foi encontrado mojibake real nos arquivos de Expedição, apenas exibicao quebrada do terminal PowerShell ao ler UTF-8.
+- Foi revisada a secao visivel `Expedicao e Logistica` e seus componentes de launchpad; nao foi encontrado mojibake real nos arquivos de Expedi??o, apenas exibicao quebrada do terminal PowerShell ao ler UTF-8.
 - `DetalhesEntregaView` passou a ter handler local para mudanca de status quando a janela for aberta sem `onStatusChange`, corrigindo botoes que podiam nao salvar alteracoes.
 - Mudancas de status agora exigem contexto grupo/empresa e permissao de edicao de Entrega antes de atualizar.
 - Alteracao para `Entrega Frustrada` agora pede confirmacao antes de salvar a mudanca.
@@ -4430,7 +7014,7 @@ Checklist inicial:
 - Mantida a Regra-Mae: nenhuma funcionalidade foi removida; apenas reforco dos componentes existentes.
 - `git diff --check` executado sem erros; apenas aviso esperado de CRLF no Windows.
 - Build validado com sucesso via `npm run build`; permanecem apenas warnings tecnicos preexistentes de CSS, browserslist/baseline, imports dinamicos/estaticos e chunks grandes.
-- Proximo passo sugerido: continuar Fase 8 nos relatórios financeiros e fluxos bancarios auxiliares, priorizando `FluxoCaixaProjetado`, `ExtratoBancarioResumo`, `MovimentosDiarios`, `CartoesACompensar` e `OrdensLiquidacaoPendentes` para revisar rateio, conciliacao final, auditoria antes/depois e exportacoes.
+- Proximo passo sugerido: continuar Fase 8 nos relat?rios financeiros e fluxos bancarios auxiliares, priorizando `FluxoCaixaProjetado`, `ExtratoBancarioResumo`, `MovimentosDiarios`, `CartoesACompensar` e `OrdensLiquidacaoPendentes` para revisar rateio, conciliacao final, auditoria antes/depois e exportacoes.
 
 ### Financeiro - Fase 8 Caixa Central e Envio para Liquidacao
 
@@ -5307,7 +7891,7 @@ Checklist inicial:
 ### Gate 18 - Pacote de validacao humana das identidades empresariais
 
 - Foi preparado no HD um pacote minimo para revisao humana das identidades legadas, sem alterar dados ou funcionalidades do ERP.
-- A ficha `legacy-company-human-validation.csv` contem exatamente dois candidatos empresariais: um destinado a `CPA FERRO E AÇO` e outro a `3Z LTDA`.
+- A ficha `legacy-company-human-validation.csv` contem exatamente dois candidatos empresariais: um destinado a `CPA FERRO E A?O` e outro a `3Z LTDA`.
 - A ficha `legacy-group-record-human-validation.csv` mantem o terceiro registro isolado no escopo `Grupo CPA`, impedindo seu uso como cadastro de Empresa.
 - Cada ficha expoe somente codigo legado mascarado, quatro ultimos digitos do CNPJ, destino conhecido, motivos pendentes e decisao humana.
 - As tres decisoes foram iniciadas como `PENDENTE`. Nenhuma confirmacao foi inferida e `ImportAuthorized` permanece `false`.
@@ -5321,7 +7905,7 @@ Checklist inicial:
 
 ### Gate 18 - Aprovacao humana e mapa local de aliases
 
-- O proprietario confirmou explicitamente os tres vinculos apresentados: um alias para `CPA FERRO E AÇO`, um alias para `3Z LTDA` e um registro de escopo para `Grupo CPA`.
+- O proprietario confirmou explicitamente os tres vinculos apresentados: um alias para `CPA FERRO E A?O`, um alias para `3Z LTDA` e um registro de escopo para `Grupo CPA`.
 - As duas fichas locais de validacao foram atualizadas de `PENDENTE` para `APROVADO`; nenhuma decisao foi inferida pelo processo.
 - Foi criado `legacy-approved-business-alias-map.json` somente em `D:\BACKUP ERP ANTIGO - CODEX\04_REPORTS`, pois nao existia mapa aprovado equivalente.
 - O mapa vincula as origens e os destinos exclusivamente por hashes completos, preserva o papel de cada alias e proibe criar nova Empresa ou sobrescrever IDs canonicos.
@@ -5730,7 +8314,7 @@ Checklist inicial:
 - Antes da extracao, o contrato estrutural foi corrigido de 19 para 14 campos permitidos. Cinco destinos inicialmente supostos nao existem de forma comprovada no cadastro `Produto` atual: prazo de garantia, descricao separada do site, titulo SEO, marca SEO e MPN; eles retornaram para `REVIEW_MAPPING`, sem criacao automatica de campos.
 - O contrato local final possui 14 colunas `ALLOW_STRUCTURAL`, 60 em revisao e 100 bloqueadas, totalizando 174/174 com `import_authorized=false`. Foram reutilizados somente campos existentes de `Produto` e a politica de migracao atual.
 - Foram produzidos 1.208 candidatos e 14 registros em quarentena, reconciliando 1.222/1.222 sem descarte. Os 1.198 ativos e 24 inativos foram preservados; nenhum inativo foi ativado automaticamente.
-- As unidades `UN`, `PC`, `KG`, `CX` e `MT` foram mantidas; `M²` foi normalizada para `M2` e `LTS` para `LT`, conforme os codigos ja aceitos pelo importador existente. As 14 linhas com `BD`, `GRS`, `PAR`, `RL` ou `SER` ficaram em quarentena por falta de mapeamento homologado.
+- As unidades `UN`, `PC`, `KG`, `CX` e `MT` foram mantidas; `M?` foi normalizada para `M2` e `LTS` para `LT`, conforme os codigos ja aceitos pelo importador existente. As 14 linhas com `BD`, `GRS`, `PAR`, `RL` ou `SER` ficaram em quarentena por falta de mapeamento homologado.
 - Todos os candidatos possuem codigo legado, descricao, unidade valida, `tipo_item=Revenda`, contexto do unico Grupo canonico, `scope_type=grupo`, empresa vazia e compartilhamento de Grupo. Estoque atual, reservado e disponivel foram fixados em zero porque o estoque inicial pertence a lote posterior independente.
 - O lote apresentou zero codigo duplicado, zero fingerprint duplicado, zero candidato invalido, zero quarentena sem motivo e zero celula com risco de formula CSV. Todas as 1.222 linhas mantem `import_authorized=false`, `confirmado=false` e `importacao_erp=false`.
 - A geracao foi repetida integralmente e produziu os mesmos hashes para candidatos e quarentena, comprovando idempotencia. Os hashes gravados no resumo agregado correspondem aos arquivos finais.
@@ -6017,7 +8601,7 @@ Checklist inicial:
 - Foram reconciliadas seis tabelas, 114 colunas, 11 indices e zero chave estrangeira, totalizando 125 linhas de metadados. Apenas `EMP03.TransferenciaEstoque` possui dados, com quatro linhas; as outras cinco estruturas estao vazias.
 - O cabecalho `TransferenciaEstoque` de `EMP03` e estruturalmente identico ao de `EXETPS`: 26 colunas e os mesmos tres indices. Ele contem `CODIGOENTRADA`, `CODIGOSAIDA`, lotes e quantidades, mas nao possui empresa, filial, grupo, estoque/local de origem ou estoque/local de destino.
 - Os unicos campos explicitamente classificados como origem/destino sao `ESTOQUEORIGEM` e `ESTOQUEDESTINO` de `EXETPS.TransferenciaEstoqueEmpresas`. Essa tabela possui 25 colunas, zero linha e nenhuma chave estrangeira que a relacione ao cabecalho de `EMP03`.
-- `EXETPS.TransferenciaEstoqueItens`, `TransferenciaEstoqueEmpresasComplemento` e `EMP03.TransferenciaEstoqueAnexos` tambem estao vazias. Similaridade de nome ou chave numerica nao foi aceita como relacionamento implícito.
+- `EXETPS.TransferenciaEstoqueItens`, `TransferenciaEstoqueEmpresasComplemento` e `EMP03.TransferenciaEstoqueAnexos` tambem estao vazias. Similaridade de nome ou chave numerica nao foi aceita como relacionamento impl?cito.
 - A estrutura das quatro linhas sugere uma operacao entre codigos de entrada/saida com quantidade e lote, mas a semantica nao foi inferida. Elas continuam sem atribuicao empresarial e bloqueadas para importacao.
 - O relatorio `legacy-stock-transfer-schema.csv` permanece somente em `D:\BACKUP ERP ANTIGO - CODEX\04_REPORTS`, sob ACL local. Nenhum valor, codigo, quantidade, lote, CSV/JSON local, TPS ou MDF/LDF integra o GitHub.
 - Nenhuma entidade, tela, campo, importador ou fluxo do ERP novo foi criado ou alterado. `MSSQL$ERPZLEGACY` terminou `Stopped`/`Manual`, SQL Agent `Stopped`/`Manual` e SQL Browser `Stopped`/`Disabled`.
@@ -7503,7 +10087,7 @@ Checklist inicial:
 - A segregacao visual impede o registrante de revisar e impede registrante ou revisor de aprovar. O backend continua sendo a autoridade definitiva e repete todas as validacoes.
 - O cliente local deixou de simular essas acoes: listagem, evidencia, revisao e aprovacao agora persistem no armazenamento local usando a mesma politica de transicao, contexto estrito, RBAC e auditoria atomica.
 - Mesmo aprovada, a pendencia permanece `PENDING_MANUAL_RECONCILIATION`, em `staging`, com `confirmado=false` e bloqueio operacional. A interface nao possui acao de promover, baixar ou criar `ContaPagar` ou `ContaReceber`.
-- Como a Central ultrapassava 600 linhas, o contêiner responsivo e os placeholders repetidos foram extraidos para componente auxiliar, e a aba financeira foi mantida isolada em componente proprio. Todas as abas e comportamentos anteriores foram preservados.
+- Como a Central ultrapassava 600 linhas, o cont?iner responsivo e os placeholders repetidos foram extraidos para componente auxiliar, e a aba financeira foi mantida isolada em componente proprio. Todas as abas e comportamentos anteriores foram preservados.
 - Uma falha silenciosa de auditoria existente na Central foi substituida por registro explicito do erro, reduzindo o baseline de catches vazios operacionais de 128 para 127.
 - Validacao: 22 testes focados e 246 testes globais aprovados; ESLint direcionado, audit baseline, build completo e `git diff --check` aprovados.
 - Divida preexistente: ESLint global melhorou para 84 erros e 17 avisos. O typecheck global permanece com diagnosticos historicos; nenhum diagnostico novo permaneceu nos arquivos deste lote.
@@ -7885,11 +10469,11 @@ Checklist inicial:
 
 - Objetivo: integrar criacao, consulta e resposta a propostas no gateway S2S `v1`, sem criar modulo paralelo e sem permitir que o Site altere regras comerciais.
 - Operacoes: `siteOrcamentoCreate`, `siteOrcamentoGet`, `siteNegociacaoGet` e `siteNegociacaoResponder`.
-- Reuso: `Pedido` com tipo `Orçamento`, itens incorporados, Cliente, Produto/catalogo/preco, Colaborador, enderecos, Projeto, CentroCusto, `Oportunidade`, `SolicitacaoAprovacao`, `IntegracaoEvento` e auditoria.
+- Reuso: `Pedido` com tipo `Or?amento`, itens incorporados, Cliente, Produto/catalogo/preco, Colaborador, enderecos, Projeto, CentroCusto, `Oportunidade`, `SolicitacaoAprovacao`, `IntegracaoEvento` e auditoria.
 - Multiempresa: escopo vem da credencial; Cliente, usuario, Produto, endereco, obra, Projeto, Centro de Custo e proposta exigem o mesmo Grupo/Empresa e ownership aprovado.
 - Proposta: versao 1 e snapshot imutavel; validade de sete dias conforme comportamento existente; Site nao envia preco, desconto, frete ou vendedor como autoridade.
 - Customizados: aceitos como solicitacao, sem ID de Produto ou preco ficticio, sempre com revisao humana obrigatoria.
-- CRM: cada Orçamento garante uma `Oportunidade` existente no mesmo escopo, de forma idempotente e sem duplicar funil.
+- CRM: cada Or?amento garante uma `Oportunidade` existente no mesmo escopo, de forma idempotente e sem duplicar funil.
 - Negociacao: melhoria, alteracao e contraproposta criam `SolicitacaoAprovacao`; aceite/rejeicao usam `expectedProposalVersion`; `externalResponseId` impede evento duplicado.
 - Conversao: aceite reutiliza `sitePedidoCreate`, revalida preco/estoque e cria no maximo um Pedido; pagamento continua `PENDING` e producao nao e liberada.
 - Fail-closed: proposta expirada, customizada, com frete pendente, preco alterado, ownership invalido ou dependencia indisponivel nao e aceita.
@@ -8031,7 +10615,7 @@ Checklist inicial:
 - Capabilities: `WORK`, `WORK_PROJECTS` e `WORK_COST_CENTER` refletem a disponibilidade real das entidades existentes.
 - PRONTO: lista/detalhe, busca, filtros, paginacao, hierarquia, selectable, IDOR, cross-tenant, RBAC, auditoria e gateway autenticado.
 - BLOCKED: criacao/edicao pelo Site, alteracao de allowlist, Centro de Custo sem ownership, financeiro interno e analytics avancado.
-- Validacao focada: 16/16 testes próprios e 69/69 testes do Work Context com Pedido, Orcamento e Armacao aprovados.
+- Validacao focada: 16/16 testes pr?prios e 69/69 testes do Work Context com Pedido, Orcamento e Armacao aprovados.
 - Validacao global: 424/424 testes aprovados; ESLint global, `audit:baseline`, build completo e `git diff --check` sem falhas. Typecheck direcionado sem diagnosticos; baseline global permanece com 2.238 diagnosticos historicos.
 - Nenhum arquivo do Site CPA, dado real, recurso Base44 remoto, backup legado ou HD externo foi acessado ou alterado.
 - Proximo passo somente com autorizacao expressa: ERP-SITE-12 - Copiloto e Oportunidades.
@@ -8513,7 +11097,7 @@ Checklist inicial:
 - Multiempresa: a policy resolve escopo Grupo/Empresa antes de habilitar queries. A visao Grupo consolida sem herdar Empresa; a visao Empresa exige Empresa atual ou listada no Grupo e bloqueia ID externo/adulterado.
 - RBAC/cache: nenhuma consulta inicia sem permissao de visualizacao e contexto valido. As query keys de KPIs, Pedidos e Entregas agora incluem usuario, tipo de escopo, Grupo e Empresa.
 - Tempo real: polling, backoff para limite de requisicoes, cache contextual e ausencia de atualizacao em segundo plano foram preservados; `keepPreviousData` legado foi atualizado para a API vigente `placeholderData` do React Query.
-- Seguranca/auditoria: o lote e somente leitura e nao cria dado operacional. Mensagens de erro nao expõem resposta backend e nenhuma permissao foi ampliada.
+- Seguranca/auditoria: o lote e somente leitura e nao cria dado operacional. Mensagens de erro nao exp?em resposta backend e nenhuma permissao foi ampliada.
 - Layout: todos os cards, alertas, listas, progresso e insight existentes foram preservados; conteudo e acoes passaram a se adaptar melhor entre celular, tablet e desktop em `w-full`/`h-full`.
 - Testes: focados passaram 7/7 e a suite completa passou 462/462. `npm run audit:baseline`, `npm run lint`, `npm run build` e `git diff --check` passaram; o build manteve apenas avisos conhecidos de imports mistos, bundle grande e bases de navegador desatualizadas.
 - Typecheck: os 67 diagnosticos diretos dos arquivos tocados passaram para zero; o passivo global caiu de 1.835 para 1.765, reducao liquida de 70 por melhora dos contratos compartilhados, e continua aberto sem ser mascarado.
@@ -8523,7 +11107,7 @@ Checklist inicial:
 
 ## 2026-09-14 - Transferencia de Estoque entre Empresas com Compensacao
 
-- Objetivo: eliminar os diagnosticos do formulario existente e impedir transferencia com contexto adulterado, produto incompatível, saldo insuficiente ou persistencia parcial silenciosa.
+- Objetivo: eliminar os diagnosticos do formulario existente e impedir transferencia com contexto adulterado, produto incompat?vel, saldo insuficiente ou persistencia parcial silenciosa.
 - Causa raiz: o formulario aceitava contexto apenas pela existencia de empresas, nao comprovava origem/destino no mesmo Grupo, persistia campos sem contrato e podia registrar a saida mesmo quando a entrada no destino falhava.
 - Arquivos alterados: `src/components/estoque/TransferenciaEntreEmpresasForm.jsx`, `src/components/estoque/transferencia-empresas/TransferenciaEntreEmpresasFields.jsx`, `src/components/lib/estoqueMovimentoPolicy.js` e `tests/estoque-movimento-policy.test.js`.
 - Refatoracao: o orquestrador caiu de 437 para 257 linhas e os campos visuais foram extraidos para auxiliar privado de 231 linhas. O auxiliar existe somente para decompor o formulario atual, sem criar tela, rota, entidade ou persistencia paralela.
@@ -8774,3 +11358,959 @@ Checklist inicial:
 - Dados/infraestrutura: nenhum dado real, backend Base44 remoto, banco legado ou HD externo foi acessado ou alterado.
 - Commit de implementacao: `a95565ef` (`Fecha validacao MFA local`).
 - Proximo passo P0: endurecer o `verifyTotp` backend existente, removendo segredo fallback, exigindo provedor/segredo seguro, contexto e auditoria fail-closed sem registrar codigo ou segredo.
+
+## 2026-09-16 - Verificacao MFA backend segura e contextual
+
+- Objetivo: endurecer o `verifyTotp` backend existente sem criar endpoint, entidade ou fluxo de autenticacao paralelo.
+- Causa raiz: a funcao reutilizava chaves de backup/deploy, possuia segredo fallback embutido, comparava codigo diretamente e nao validava ownership Grupo/Empresa nem RBAC granular; falhas de auditoria eram ignoradas.
+- Arquivos alterados: `base44/functions/verifyTotp/entry.ts`, `base44/functions/_lib/security/totpVerificationPolicy/entry.ts`, `tests/verify-totp-backend.test.js`, `PLANO_MELHORIA_ERP_ZUCCARO.md` e `STATUS_DO_PROJETO.md`.
+- Refatoracao: a politica criptografica foi extraida para helper interno testavel porque nao havia helper MFA equivalente. A funcao e a rota existentes foram preservadas.
+- Multiempresa/RBAC: Grupo precisa existir e estar vinculado ao usuario; Empresa precisa pertencer ao Grupo e estar autorizada; `Sistema.Seguranca.executar` e obrigatoria antes da verificacao.
+- Seguranca: removidos `BACKUP_ENCRYPTION_KEY`, `DEPLOY_AUDIT_TOKEN` e o fallback embutido. A funcao exige `MFA_TOTP_PROVIDER` (`email` ou `whatsapp`) e `MFA_TOTP_SECRET` dedicado com no minimo 32 caracteres, usa HMAC-SHA-256, comparacao constante, janela atual/anterior e limite local de cinco tentativas em cinco minutos.
+- Auditoria: toda decisao autenticada registra apenas resultado, motivo controlado, provedor e escopo; codigo e segredo nao sao persistidos. Falha de auditoria encerra a verificacao com indisponibilidade.
+- Testes: a suite completa passou 543/543. `npm run audit:baseline`, `npm run lint`, `npm run build` e `git diff --check` passaram; o baseline de `catch` operacional vazio caiu de 1.029 para 1.028. O build manteve somente avisos conhecidos de imports mistos, bundle grande e base de navegadores desatualizada.
+- Typecheck: os arquivos do lote possuem zero diagnosticos; o passivo global permaneceu em 1.603, sem regressao ou mascaramento.
+- Dados/infraestrutura: nenhum dado real, backend Base44 remoto, banco legado ou HD externo foi acessado ou alterado. `base44/config.jsonc` nao existe neste clone, portanto nao houve operacao remota pela CLI.
+- Commit de implementacao: `5959fdd0` (`Protege verificacao MFA no backend`).
+- Risco residual: o limite de tentativas atual e por instancia em memoria e precisa de armazenamento distribuido antes da producao.
+- Proximo passo P0: integrar emissao e entrega do desafio ao fluxo MFA existente por e-mail/WhatsApp, com expiracao, idempotencia e rate limit distribuido, configurando `MFA_TOTP_PROVIDER` e `MFA_TOTP_SECRET` somente no ambiente seguro.
+
+## 2026-09-16 - Emissao e entrega segura do desafio MFA
+
+- Objetivo: completar no fluxo existente a solicitacao, entrega, reenvio controlado e verificacao do codigo MFA, sem criar endpoint, entidade ou autenticacao paralela.
+- Causa raiz: o backend validava um codigo deterministico, mas nao havia acao para emiti-lo ao usuario; o prompt apenas solicitava digitacao e o limite de tentativas era local por instancia.
+- Arquivos alterados: `base44/functions/verifyTotp/entry.ts`, `base44/functions/whatsappSend/entry.ts`, `base44/functions/_lib/security/totpVerificationPolicy/entry.ts`, `src/components/security/TwoFactorAuthPrompt.jsx`, `src/api/localTotpVerificationApi.js`, `tests/verify-totp-backend.test.js`, `tests/local-totp-verification-api.test.js`, `PLANO_MELHORIA_ERP_ZUCCARO.md` e `STATUS_DO_PROJETO.md`.
+- Estruturas reutilizadas: a funcao `verifyTotp`, o prompt 2FA, `AuditLog`, `Core.SendEmail`, `whatsappSend`, a sessao local e a policy MFA existentes. Nenhuma entidade, rota, tela ou provedor paralelo foi criado.
+- Fluxo: `verifyTotp` aceita `request` e `verify`; o prompt solicita ao abrir e permite reenvio. O codigo permanece vinculado ao usuario, modulo, secao, Grupo, Empresa e janela de cinco minutos.
+- Multiempresa/RBAC: emissao e verificacao exigem ownership Grupo/Empresa e `Sistema.Seguranca.executar`. O destino vem exclusivamente do usuario autenticado; IDs ou contatos enviados pelo frontend nao sao aceitos.
+- Seguranca: reenvio e tentativas usam historico persistente de `AuditLog`; repeticao em menos de um minuto reaproveita o desafio sem novo envio e cinco solicitacoes em quinze minutos ou cinco falhas em cinco minutos bloqueiam novas tentativas. Falhas ambiguas de entrega tambem entram na janela.
+- WhatsApp: o canal existente aceita o handoff MFA somente com HMAC de curta duracao vinculado ao usuario, escopo, destino e mensagem. Modo simulado ou integracao inativa falham fechados e nao fingem entrega.
+- Auditoria/privacidade: logs guardam apenas resultado, motivo controlado, provedor e escopo. Codigo, segredo, e-mail e telefone completos nao entram na auditoria ou resposta; a interface recebe apenas o destino mascarado.
+- Compatibilidade local: `request` reutiliza somente prova MFA valida da sessao local e responde `requested: false`, sem fingir envio externo.
+- Testes: 13/13 focados e 547/547 na suite completa passaram. `npm run audit:baseline`, `npm run lint`, `npm run build` e `git diff --check` passaram; o baseline de `catch` operacional vazio permaneceu em 1.028. O build manteve somente os avisos conhecidos de imports mistos, bundle grande e bases de navegador desatualizadas.
+- Typecheck: os arquivos do lote possuem zero diagnosticos; o passivo global permaneceu em 1.603, sem regressao ou mascaramento.
+- Implantacao: nenhuma operacao remota foi executada porque `base44/config.jsonc` nao existe neste clone. Antes da homologacao, configurar `MFA_TOTP_PROVIDER` e `MFA_TOTP_SECRET` no ambiente seguro e implantar as funcoes pelos meios oficiais.
+- Dados/infraestrutura: nenhum dado real, banco legado ou HD externo foi acessado ou alterado.
+- Commit de implementacao: `adedd239` (`Integra entrega segura do codigo MFA`).
+- Proximo passo P0: implementar recuperacao de acesso no fluxo de autenticacao existente, com token curto, uso unico, expiracao, revogacao de sessoes e auditoria, sem criar provedor de identidade paralelo.
+
+## 2026-09-16 - Diagnostico da recuperacao de acesso
+
+- Objetivo: validar o contrato real do provedor antes de implementar recuperacao de senha no ERP.
+- Estruturas verificadas: `src/api/base44Client.js`, `src/api/localBase44Client.js`, `src/lib/AuthContext.jsx`, `src/App.jsx` e a referencia oficial instalada do SDK Base44.
+- Contrato confirmado: o SDK oferece `resetPasswordRequest(email)` e `resetPassword({ resetToken, newPassword })`; o provedor aplica complexidade, rate limit e rejeita token invalido ou expirado sem revelar se o e-mail existe.
+- Bloqueio: o SDK instalado nao expoe revogacao global das sessoes depois da redefinicao. `logout()` encerra somente a sessao corrente, e expiracao/refresh dos tokens tambem nao sao expostos. O modo local nao possui autenticacao por senha e nao deve simular recuperacao.
+- Decisao de seguranca: nenhuma tela, token, armazenamento de senha ou provedor paralelo foi criado. Implementar apenas o formulario de reset deixaria sessoes antigas potencialmente validas e nao atenderia ao Gate 1.
+- Multiempresa/RBAC/auditoria: nenhum acesso, dado ou permissao foi alterado. Auditoria confiavel do reset tambem depende de callback/evento backend do provedor, inexistente no contrato local verificado.
+- Validacao: alteracao exclusivamente documental; `git diff --check` executado no fechamento. Testes de runtime dispensados porque nenhum codigo de aplicacao foi alterado.
+- Pendencia para desbloqueio: confirmar no ambiente Base44 um mecanismo administrativo/callback para revogar todas as sessoes do usuario e auditar o reset, ou executar a migracao de autenticacao prevista para um provedor que exponha essas garantias.
+- Proximo passo P0: manter recuperacao de acesso aberta no Gate 1 e obter o contrato de revogacao/auditoria do provedor antes de qualquer implementacao.
+
+## 2026-09-16 - Auditoria de negativas de autenticacao local
+
+- Objetivo: completar os logs de tentativa negada no fluxo local existente sem criar entidade, endpoint ou sistema de autenticacao paralelo.
+- Causa raiz: o login local bem-sucedido ja criava `SessaoUsuario` e `AuditLog`, mas recusas por logout, conta inativa/desativada, contexto ausente, sessao revogada/expirada ou ownership divergente apenas lancavam erro.
+- Arquivos alterados: `src/api/localAuthSessionPolicy.js`, `src/api/localBase44Client.js`, `tests/local-auth-session-policy.test.js`, `PLANO_MELHORIA_ERP_ZUCCARO.md` e `STATUS_DO_PROJETO.md`.
+- Estruturas reutilizadas: `AuditLog`, `SessaoUsuario`, `evaluateLocalUserSession`, `createAuthDeniedError`, persistencia local estrita e notificacao ja existentes. Nenhuma tela, rota, entidade ou armazenamento paralelo foi criado.
+- Multiempresa: quando a identidade e conhecida, o registro preserva `group_id` e `empresa_id` resolvidos pelo mesmo contrato da sessao; tentativa anonima nao fabrica contexto.
+- Seguranca/auditoria: motivos e tipos usam allowlists; erro bruto, stack, senha, token e payload nao sao persistidos. Eventos identicos da mesma sessao sao deduplicados por cinco segundos para evitar loop de renderizacao, sem liberar o acesso recusado.
+- Compatibilidade: login local bem-sucedido continua auditado na criacao da sessao; a negativa continua fail-closed. Falha de persistencia da auditoria nao transforma a recusa em sucesso.
+- Limite externo: tentativas remotas anteriores a autenticacao pertencem ao provedor Base44 e continuam pendentes de callback/evento confiavel; o frontend nao recebeu endpoint anonimo de auditoria.
+- Testes: 10/10 testes focados e 549/549 na suite completa passaram. `npm run audit:baseline`, `npm run lint`, `npm run build` e `git diff --check` passaram; o baseline permaneceu em 1.028 catches operacionais vazios.
+- Typecheck: zero diagnosticos nos arquivos do lote; o passivo global permaneceu em 1.603, sem regressao ou mascaramento.
+- Commit de implementacao: `f7d9e174` (`Audita negativas de autenticacao local`).
+- Proximo passo P0: obter do provedor o evento/callback server-side de login e tentativa negada para fechar os logs remotos do Gate 1, sem aceitar auditoria anonima forjada pelo navegador.
+
+## 2026-09-16 - Diagnostico de eventos remotos de autenticacao
+
+- Objetivo: confirmar se o SDK/configuracao Base44 disponivel oferece callback confiavel de login e tentativa negada antes de alterar o runtime.
+- Fontes verificadas: contrato `auth` do SDK instalado, referencias de `appLogs`, `analytics`, automacoes Base44, pacote `@base44/sdk`, funcao `securityAlerts` e consumidores atuais.
+- Resultado: o contrato `auth` expoe login, logout, sessao, registro, OTP e reset de senha, mas nao expoe listener, webhook ou callback de sucesso/falha de login. `onAuthStateChanged` nao existe.
+- Limite de logging: `appLogs` e `analytics` registram atividade depois da inicializacao/autenticacao; nao recebem a tentativa recusada pelo provedor. `securityAlerts` apenas analisa `AuditLog` existente e exige identidade/escopo, portanto nao e coletor de login.
+- Configuracao: `base44/config.jsonc` continua ausente neste clone, impedindo consultar ou publicar configuracao remota pelo fluxo oficial do projeto.
+- Decisao de seguranca: nenhum endpoint anonimo, segredo compartilhado no navegador ou evento forjado pelo frontend foi criado. A auditoria local concluida no lote anterior permanece ativa.
+- Validacao: lote exclusivamente documental; `git diff --check` executado no fechamento. Testes de runtime dispensados porque nenhum codigo de aplicacao foi alterado.
+- Bloqueios remotos do Gate 1: revogacao global apos reset e logs de tentativa anterior ao login dependem de recurso administrativo/callback do provedor ou da migracao de autenticacao planejada.
+- Proximo passo P0: consolidar a matriz automatizada dos controles locais do Gate 1, marcando separadamente os cenarios remotos bloqueados, sem declarar o Gate concluido.
+
+## 2026-09-16 - Matriz local de autenticacao do Gate 1
+
+- Objetivo: consolidar em uma unica matriz executavel os controles locais ja implementados de login/sessao e garantir motivos auditaveis fail-closed.
+- Causa raiz: os cenarios estavam distribuidos em testes isolados e o ownership usuario/sessao era validado no cliente depois da policy, dificultando reuso por MFA e outros consumidores.
+- Arquivos alterados: `src/api/localAuthSessionPolicy.js`, `src/api/localBase44Client.js`, `src/api/localTotpVerificationApi.js`, `tests/local-auth-session-policy.test.js`, `PLANO_MELHORIA_ERP_ZUCCARO.md` e `STATUS_DO_PROJETO.md`.
+- Matriz coberta: usuario ativo, usuario ausente, conta desativada, conta inativa, usuario desligado, Grupo ausente, Empresa ausente, sessao de outro usuario, sessao revogada e sessao expirada.
+- Refatoracao: ownership da sessao foi movido para `evaluateLocalUserSession`; o cliente deixou de repetir a mesma comparacao. O adaptador MFA preserva o motivo publico legado `sessao-usuario-divergente`.
+- Correcao adicional: os resolvedores de Grupo/Empresa passaram a aceitar usuario `null`, permitindo auditar tentativa anonima com escopo nulo sem erro e sem fabricar contexto.
+- Auditoria: cada negativa da matriz gera somente motivo/tipo allowlisted e `sucesso: false`; identidade e Grupo/Empresa aparecem apenas quando confiaveis.
+- Testes: 22/22 testes focados de autenticacao/MFA e 556/556 na suite completa passaram. `npm run audit:baseline`, `npm run lint`, `npm run build` e `git diff --check` passaram; baseline permaneceu em 1.028 catches operacionais vazios.
+- Typecheck: zero diagnosticos nos arquivos do lote; passivo global permaneceu em 1.603, sem regressao ou mascaramento.
+- Commit de implementacao: `913a536c` (`Consolida matriz local de autenticacao`).
+- Gate 1 permanece aberto: recuperacao e logs remotos continuam bloqueados pelo contrato do provedor; sessao antiga apos alteracao de permissao e politica de login simultaneo ainda precisam de verificacao dedicada.
+- Proximo passo P0: vincular a sessao local a versao/identidade do perfil de acesso e revoga-la quando o perfil ou suas permissoes mudarem, preservando auditoria e contexto Grupo/Empresa.
+
+## 2026-09-16 - Sessao local vinculada ao perfil de acesso
+
+- Objetivo: invalidar sessoes locais antigas quando perfil, permissoes ou escopo autorizado do usuario forem alterados.
+- Causa raiz: `SessaoUsuario` guardava somente usuario e contexto; uma sessao ativa continuava valida depois de mudancas em `PerfilAcesso` ou nos vinculos do usuario.
+- Arquivos alterados: `src/api/localAuthSessionPolicy.js`, `src/api/localBase44Client.js`, `tests/local-auth-session-policy.test.js`, `PLANO_MELHORIA_ERP_ZUCCARO.md` e `STATUS_DO_PROJETO.md`.
+- Estruturas reutilizadas: `SessaoUsuario`, `PerfilAcesso`, `User`, `AuditLog`, `evaluateLocalUserSession`, persistencia local estrita e o fluxo de reautenticacao existentes. Nenhuma entidade, tela, rota ou provedor foi criado.
+- Implementacao: a sessao recebe `perfil_acesso_id` e uma versao deterministica que resume somente os atributos de autorizacao. A versao e recalculada a partir dos registros vigentes, sem confiar no estado antigo do navegador.
+- Multiempresa/RBAC: a versao cobre vinculos e capacidades Grupo/Empresa; perfil ausente, inativo ou de outro Grupo falha fechado. Mudanca de permissoes, perfil, nivel ou vinculo revoga a sessao antes de liberar acesso.
+- Seguranca: sessoes legadas sem versao tambem sao revogadas e exigem reautenticacao. Foi corrigida a reidratacao para impedir que usuario comum sem perfil se transforme na conta mestre local.
+- Auditoria: a negativa continua no `AuditLog` com motivo allowlisted e contexto confiavel; a arvore de permissoes e o material usado no calculo da versao nao entram no log.
+- Testes: 24/24 testes focados e 558/558 na suite completa passaram. `npm run audit:baseline`, `npm run lint`, `npm run build` e `git diff --check` passaram; o build manteve somente os avisos conhecidos de imports mistos, bundle grande e bases de navegador desatualizadas.
+- Typecheck: zero diagnosticos nos arquivos do lote; o passivo global permaneceu em 1.603, sem regressao ou mascaramento.
+- Compatibilidade: a primeira abertura com uma sessao anterior ao lote solicitara nova autenticacao uma unica vez para emitir a sessao versionada.
+- Commit de implementacao: `d2bf9161` (`Revoga sessao apos mudanca de acesso`).
+- Proximo passo P0: aplicar a configuracao existente `seg_sessao_unica` ao login local, revogando sessoes simultaneas do mesmo usuario com auditoria e preservacao de Grupo/Empresa.
+
+## 2026-09-16 - Sessao unica local efetiva
+
+- Objetivo: fazer o toggle existente `seg_sessao_unica` impedir logins simultaneos no fluxo local real.
+- Causa raiz: a configuracao era persistida e exibida, mas `ensureLocalActiveSession` nao a consultava; varias sessoes do mesmo usuario podiam permanecer ativas.
+- Arquivos alterados: `src/api/localAuthSessionPolicy.js`, `src/api/localBase44Client.js`, `tests/local-auth-session-policy.test.js`, `PLANO_MELHORIA_ERP_ZUCCARO.md` e `STATUS_DO_PROJETO.md`.
+- Estruturas reutilizadas: `ConfiguracaoSeguranca`, `ConfiguracaoSistema`, `SessaoUsuario`, `AuditLog`, login local e notificacoes existentes. Nenhuma estrutura paralela foi criada.
+- Configuracao: a resolucao usa primeiro Empresa e depois Grupo; em cada escopo, `ConfiguracaoSeguranca.sessao_unica` prevalece sobre o espelho `seg_sessao_unica`.
+- Multiempresa: somente sessoes do mesmo usuario no mesmo Grupo sao concorrentes. Sessao de outro Grupo nao e alterada; sessao legada sem Grupo e revogada por nao possuir escopo confiavel.
+- Seguranca/RBAC: a sessao atual vence e as concorrentes sao marcadas `Revogada` antes de o acesso continuar. Configuracao desativada preserva as sessoes simultaneas existentes.
+- Auditoria: cada aplicacao efetiva gera um unico registro resumido com quantidade, regra e origem da configuracao, sem dados de dispositivo, token ou arvore de permissoes.
+- Testes: 26/26 testes focados e 560/560 na suite completa passaram. `npm run audit:baseline`, `npm run lint`, `npm run build` e `git diff --check` passaram; o baseline permaneceu em 1.028 catches operacionais vazios.
+- Typecheck: zero diagnosticos nos arquivos do lote; o passivo global permaneceu em 1.603, sem regressao ou mascaramento.
+- Commit de implementacao: `71f5950a` (`Aplica politica de sessao unica local`).
+- Proximo passo P0: substituir o limite local fixo pela configuracao existente de timeout por inatividade e duracao absoluta da sessao, mantendo precedencia Empresa/Grupo e auditoria fail-closed.
+
+## 2026-09-16 - Timeouts configuraveis da sessao local
+
+- Objetivo: aplicar os limites existentes de inatividade e duracao absoluta ao fluxo real de sessao local.
+- Causa raiz: novas sessoes recebiam oito horas fixas de inatividade, `timeout_inatividade_minutos` nao era consultado e `timeout_absoluto_horas` nao era avaliado.
+- Arquivos alterados: `src/api/localAuthSessionPolicy.js`, `src/api/localBase44Client.js`, `tests/local-auth-session-policy.test.js`, `PLANO_MELHORIA_ERP_ZUCCARO.md` e `STATUS_DO_PROJETO.md`.
+- Estruturas reutilizadas: `ConfiguracaoSeguranca`, `SessaoUsuario`, `evaluateLocalUserSession`, revogacao, auditoria de negativa e precedencia Empresa/Grupo existentes. Nenhuma estrutura paralela foi criada.
+- Configuracao: Empresa prevalece sobre Grupo. Valores positivos sao convertidos para milissegundos; ausencia, zero, negativo ou valor numericamente inseguro usa os padroes de 60 minutos de inatividade e 24 horas absolutas.
+- Seguranca: os limites vigentes sao recalculados no acesso e aplicados a sessoes ja abertas. Expiracao por inatividade usa `session_expired`; duracao absoluta usa `session_absolute_expired`.
+- Persistencia/auditoria: a sessao vencida e revogada antes do bloqueio. A negativa e auditada com motivo allowlisted e contexto Grupo/Empresa, sem registrar payload, token ou segredo.
+- Compatibilidade: sessoes legadas sem inicio recebem o timestamp corrente uma unica vez; sessoes novas guardam limites efetivos e origem da configuracao.
+- Testes: 28/28 testes focados e 562/562 na suite completa passaram. `npm run audit:baseline`, `npm run lint`, `npm run build` e `git diff --check` passaram; o baseline permaneceu em 1.028 catches operacionais vazios.
+- Typecheck: zero diagnosticos nos arquivos do lote; o passivo global permaneceu em 1.603, sem regressao ou mascaramento.
+- Gate 1: os controles locais executaveis estao cobertos; recuperacao com revogacao global e logs remotos anteriores ao login permanecem bloqueados pelo contrato do provedor ja documentado.
+- Commit de implementacao: `5e77717e` (`Aplica timeouts configuraveis de sessao`).
+- Proximo passo P0: iniciar o Gate 2 pela matriz RBAC da Administracao, validando pagina, aba, botao e acao backend existentes sem criar estrutura paralela.
+
+## 2026-09-16 - Gate 2: acesso granular a Administracao
+
+- Objetivo: permitir que perfis autorizados acessem apenas as areas administrativas concedidas, sem transformar `role=admin` em requisito unico para abrir a pagina.
+- Causa raiz: `AdministracaoSistema.jsx` redirecionava qualquer usuario nao administrador ao Portal do Cliente antes de consultar as permissoes granulares ja usadas pelas abas e pela guarda backend.
+- Arquivos alterados: `src/pages/AdministracaoSistema.jsx`, `tests/audit-baseline.test.js`, `PLANO_MELHORIA_ERP_ZUCCARO.md` e `STATUS_DO_PROJETO.md`.
+- Estruturas reutilizadas: `usePermissions`, `ProtectedSection`, `entityGuard`, `AdminTabs` e `AuditLog` existentes. Nenhuma rota, tela, entidade ou autorizacao paralela foi criada.
+- RBAC: administrador preserva o acesso compativel; usuario comum precisa de `Sistema.*.visualizar` e continua limitado, dentro da pagina, somente as abas liberadas no perfil. Usuario sem permissao falha fechado na guarda frontend e backend.
+- Auditoria: abertura autorizada diferencia administrador de acesso granular; negativa usa `admin_sistema_bloqueado` e motivo controlado, com Grupo e Empresa do contexto, sem payload de permissoes.
+- UX: a pagina aguarda o carregamento do perfil antes de decidir o acesso e nao envia mais usuario interno sem permissao ao Portal do Cliente.
+- Testes: regressao focada 17/17 e suite completa 563/563 aprovadas. `npm run audit:baseline`, `npm run lint`, `npm run build` e `git diff --check` passaram.
+- Typecheck: zero diagnosticos nos arquivos do lote; o passivo global conhecido ficou em 1.600 e nao foi mascarado.
+- Commit de implementacao: `97d0e373` (`Libera administracao por RBAC granular`).
+- Proximo passo P0: proteger e auditar a selecao inicial por `?tab=`, normalizando URL e aba ativa para a primeira opcao autorizada e alinhando os marcadores de permissao com as chaves canonicas existentes.
+
+## 2026-09-16 - Gate 2: abas administrativas fail-closed
+
+- Objetivo: impedir que URL direta mantenha aba administrativa inexistente ou nao autorizada e alinhar a navegacao visivel ao RBAC efetivo.
+- Causa raiz: `AdminTabs` escondia triggers sem permissao, mas preservava `?tab=` e estado interno negados; o fallback considerava apenas abas comuns e podia abrir `gerais` para perfil autorizado exclusivamente em `Ferramentas`.
+- Arquivos alterados: `src/pages/AdministracaoSistema.jsx`, `src/components/administracao-sistema/AdminTabs.jsx`, `src/components/administracao-sistema/AdminFerramentas.jsx`, `tests/audit-baseline.test.js`, `PLANO_MELHORIA_ERP_ZUCCARO.md` e `STATUS_DO_PROJETO.md`.
+- Estruturas reutilizadas: `TAB_MAP`, `AdminTabs`, `ProtectedSection`, `usePermissions`, `AuditLog` e o componente interno `AdminFerramentas`. O novo arquivo e somente a extracao exigida da implementacao existente, nao uma tela ou funcionalidade paralela.
+- RBAC: a resolucao inicial usa somente abas permitidas por `Sistema.<secao>.visualizar`; URL invalida ou negada nunca libera conteudo. Marcadores visuais agora usam as mesmas chaves canonicas da verificacao real.
+- Multiempresa/auditoria: acesso inicial e troca de aba registram Grupo, Empresa, aba solicitada sanitizada, aba anterior, resultado e motivo controlado. A deduplicacao impede repeticao do mesmo evento durante rerender.
+- Compatibilidade: aliases continuam aceitos e sao normalizados; administradores preservam todas as abas; perfil somente Ferramentas recebe o fallback correto; Integra??es e IA mantiveram seus estados internos padrao.
+- Refatoracao: `AdminTabs.jsx` caiu de 589 para aproximadamente 300 linhas; `AdminFerramentas.jsx` preserva integralmente seed, dry-run, aplicacao, RBAC e auditoria existentes.
+- Testes: regressao focada 17/17 e suite completa 563/563 aprovadas. `npm run audit:baseline`, `npm run lint`, `npm run build` e `git diff --check` passaram.
+- Typecheck: zero diagnosticos nos arquivos do lote; o passivo global conhecido ficou em 1.598 e nao foi mascarado.
+- Commit de implementacao: `2f082dc4` (`Protege abas administrativas por RBAC`).
+- Proximo passo P0: revisar criar/editar perfil e vincular usuario na Gestao de Acessos, comprovando botao, persistencia, `entityGuard`, Grupo/Empresa e auditoria antes/depois.
+### ERP-RUNTIME-08B ? Condi??o de Pagamento can?nica (2026-09-19)
+
+- C?digo preparado na branch `codex/erp-runtime-08-condicao-pagamento`; n?o aplicado no DEV.
+- Migration 014, reposit?rio PostgreSQL, API, RBAC, RLS/FORCE, auditoria e seed sint?tico foram adicionados.
+- Valida??o local: typecheck/build e 74 testes do servidor aprovados; PostgreSQL real permanece pendente.
+- Pr?ximo passo: gate VPS autorizado da 014; n?o mergear nem promover 3080.
+
+## 2026-09-21 - Gate 2: convite de usuario protegido
+
+- Objetivo: fazer o convite existente respeitar RBAC, Grupo/Empresa, persistencia real no modo local e auditoria segura.
+- Causa raiz: a tela chamava `base44.users.inviteUser` diretamente; em modo local a funcao era apenas simulada e a auditoria retinha e-mail bruto.
+- Arquivos alterados: `base44/functions/adminInviteUser/entry.ts`, `src/api/localBase44Client.js`, `src/components/administracao-sistema/gestao-acessos/UsuariosTab.jsx`, `tests/sanitize-audit-policy.test.js`, `PLANO_MELHORIA_ERP_ZUCCARO.md` e este status.
+- Estruturas reutilizadas: `adminInviteUser`, `entityGuard`, pipeline existente de `User`, `AuditLog` e validacao de contexto. Nenhuma tela, rota, entidade ou mecanismo paralelo foi criado.
+- RBAC/multiempresa: o backend exige usuario autenticado, `Sistema/Controle de Acesso/criar`, Grupo resolvido e Empresa pertencente ao Grupo. Convite de administrador continua exclusivo de administrador real. O dispatcher local aplica o mesmo guard antes de persistir.
+- Auditoria: o backend guarda hash do e-mail, papel, resultado e escopo; a UI deixa de enviar e-mail ou erro bruto aos registros de falha. A criacao local preserva a auditoria antes/depois da entidade existente.
+- Testes: teste focado aprovado; suite completa 563/563; `npm run audit:baseline`, `npm run lint`, `npm run typecheck`, `npm run build` e `git diff --check` aprovados. Build com avisos conhecidos de bundle grande, imports mistos e bases de navegadores desatualizadas.
+- Commit de implementacao: `d8f6dd8b` (`Protege convite de usuario por escopo`).
+- Proximo passo P0: revisar criar/editar Perfil de Acesso e vinculos de usuario existentes, comprovando persistencia, Grupo/Empresa, RBAC granular e auditoria antes/depois.
+### ERP-RUNTIME-08B - Correcao do fixture PostgreSQL da PR #32 (2026-09-21)
+
+- O PostgreSQL DEV real executou a PR #32 e confirmou a causa do erro do
+  teste: o `finally` removia parcelas de fixtures ainda ativos em autocommit,
+  acionando corretamente `assert_condicao_pagamento_integridade_final()`
+  com SQLSTATE `P0001`.
+- Correcao somente em `server/tests/runtime08-postgres-e2e.test.ts`: cleanup
+  transacional inativa primeiro as CondicoesPagamento criadas pelo teste e so
+  depois remove parcelas, vinculos e cabecalhos. Assim, nenhuma transacao
+  termina com condicao ativa sem parcelas totalizando 100%.
+- Nenhuma implementacao de geracao de codigo, constraint, trigger, migration
+  014/015, schema, VPS ou promocao foi alterada. O teste real ainda cobre
+  high-water, soft-delete, concorrencia, isolamento por Grupo e unicidade.
+- Validacoes locais apos a correcao: R08/RBAC 8 pass, 0 fail, 2 skips por
+  `DATABASE_URL` ausente; backend completo sequencial 84 pass, 0 fail,
+  3 skips; typecheck/build do backend e `git diff --check` aprovados.
+- Pendente: repetir `test:postgres` no PostgreSQL DEV autorizado para
+  revalidar a PR #32. Nao fazer merge nem promover 3080 antes desse resultado.
+
+### ERP-RUNTIME-08B - Hotfix bloqueador de codigo CondicaoPagamento (2026-09-21)
+
+- Branch: `codex/r08b-condicao-pagamento-codigo`, baseada na MAIN
+  `a099d31685a0e512e62d5d08a20a75d7aac8087a`; aguardando revisao em PR,
+  sem merge, VPS ou promocao da 3080.
+- Causa raiz do canario: a criacao chamava a primitive transacional
+  `reserve_entity_codigo(group_id,'CondicaoPagamento',6)` sem primeiro
+  alinhar a sequencia aos codigos de CondicaoPagamento ja existentes no grupo.
+  Assim, seed/importacao previa podia deixar a sequencia em `000001` e
+  causar violacao de `condicoes_pagamento_group_id_codigo_key`.
+- Correcao: o repositorio PostgreSQL agora eleva atomicamente
+  `entity_code_sequences.next_value` ao maior codigo numerico existente do
+  mesmo Grupo, incluindo registros inativos, e so entao reutiliza a primitive
+  canonica para reservar o proximo codigo na mesma transacao. Concorrencia fica
+  serializada pela linha `(group_id, entity_name)`; nao ha `count(*) + 1`,
+  retry cego de `23505`, migration 016 ou enfraquecimento da constraint.
+- O repositorio em memoria deixou de usar tamanho de colecao e passou a manter
+  high-water por Grupo, incluindo itens inativos, para preservar o contrato nos
+  testes/harness local.
+- Cobertura PostgreSQL real adicionada ao teste R08: high-water existente,
+  soft-delete sem reuso, dois creates concorrentes, isolamento entre Grupos e
+  confirmacao da constraint unica. A limpeza restaura as sequencias de teste.
+- Validacoes locais: R08/RBAC 8 pass, 0 fail, 2 skips por
+  `DATABASE_URL` ausente; backend completo sequencial com heap de 1536 MB:
+  84 pass, 0 fail, 3 skips; typecheck e build do servidor aprovados; typecheck,
+  build e `audit:baseline` da raiz aprovados; `git diff --check` aprovado.
+- `npm run test:postgres` foi executado e bloqueou somente com
+  `DATABASE_URL is required for test:postgres`; PostgreSQL real permanece
+  pendente no ambiente autorizado antes de novo canario. Nenhuma migration
+  014/015 foi alterada ou reaplicada.
+- Proximo passo: push da branch e PR de hotfix; executar `test:postgres`
+  com banco PostgreSQL autorizado e revisar CI antes de qualquer merge.
+
+### Comercial 360 - Especificacao e inventario (2026-09-21)
+
+- Branch `codex/comercial-360` criada a partir de `ca417160`. Inventario consolidado em `docs/COMERCIAL_360.md`: reutiliza Comercial, Cadastros Gerais, ClienteEmpresa, Produto, TabelaPreco, CondicaoPagamento, Producao, Expedicao e auditoria existentes.
+- Lote A definido: Orcamento/Pedido/Itens/Totais/Descontos/Conversao, com Grupo/Empresa, RBAC fail-closed, auditoria e soft delete. Antes de schema, confirmar contratos de Pedido/Orcamento existentes e evitar estrutura paralela.
+- Proximo passo: diagnostico focal dos contratos backend de Pedido/Orcamento e seus testes para implementar somente o Lote A.
+- Diagnostico focal concluido: Pedido/Orcamento inexistem no backend atual, conforme metadata, migrations 013/014 e testes. O Lote A passa a requerer agregados canonicos aditivos; nao existe implementacao equivalente a preservar.
+
+### Comercial 360 - Lote A1 Fundacao de Orcamento (2026-09-21)
+
+- Implementados `orcamentoTypes`, calculo monetario por micros sem float, snapshots de item, schema de entrada e `InMemoryOrcamentoRepository` com sequencia isolada por Empresa, consulta, listagem e cancelamento.
+- Criada `016_orcamentos_comercial_360.sql` apenas no repositorio: cabecalho/itens, decimais, FK, unicidade por Empresa, indices, RLS+FORCE e rollback documentado. Nao foi executada na VPS.
+- Teste direcionado: 1 pass, 0 fail. Backend typecheck/build e `git diff --check` aprovados. Repositorio PostgreSQL, Service, RBAC/auditoria e rotas sao pendencias explicitas do A2; Pedido e frontend nao foram iniciados.
+
+### Comercial 360 - A1.1 Repository PostgreSQL de Orcamento (2026-09-21)
+
+- Implementado `PostgresOrcamentoRepository` com `DbClient.withTransaction`, lock transacional por Empresa, sequencia numerica por Empresa, create de cabecalho/itens, snapshots, consulta tenant-scoped, pagina??o deterministica e cancelamento protegido por estado.
+- Criados tres testes de contrato PostgreSQL/migration e mantido o teste in-memory. Executados 4 pass, 0 fail; backend typecheck/build e diff-check aprovados.
+- PostgreSQL real nao executado: `DATABASE_URL` nao esta configurada neste worktree. Migration 016 continua somente no repositorio; VPS nao foi alterada. Service/RBAC/auditoria/rotas permanecem A2.
+
+### Comercial 360 - A1.2A Hardening migration 016 (2026-09-21)
+
+- Migration 016 reescrita no repositorio antes de qualquer execucao externa: tenant triggers fail-closed para cabecalho/item, FK composta item-orcamento, validacao de ClienteEmpresa/Condicao/Produto/Unidade, checks monetarios e lifecycle, updated_at, indices, RLS+FORCE, REVOKE PUBLIC e rollback documentado.
+- Testes estruturais executados: 4 pass, 0 fail; backend typecheck/build/diff-check aprovados. PostgreSQL real nao executado neste lote; VPS e migrations remotas permanecem intocados.
+
+### Comercial 360 - A1.2B Repositorio PostgreSQL de Orcamento (2026-09-21)
+
+- O repositorio PostgreSQL existente foi mantido como implementacao canonica do agregado Orcamento: create/update/cancel usam transacao; create serializa a reserva de numero por Empresa com advisory lock e high-water; get/list exigem Grupo e Empresa; itens retornam no mesmo select agregado, sem N+1.
+- A migration 016 continua somente no repositorio e nao foi alterada neste ajuste. A validacao Produto/Unidade da migration usa a unidade principal registrada no Produto; unidades secundarias exigem modelagem explicita posterior, sem aceitar vinculo cruzado.
+- Corrigido o teste direcionado que falhava por inspecao textual com regex escapada incorretamente. Agora usa executor PostgreSQL controlado e valida comportamento de create/itens/transacao, bloqueio entre empresas e paginacao deterministica com itens agregados.
+- Validacoes: testes focados 4 pass, 0 fail; typecheck e build do servidor aprovados; git diff --check aprovado. PostgreSQL real nao executado por DATABASE_URL ausente neste worktree. Nenhuma VPS, porta 3080 ou dado real foi acessado.
+- Proximo passo: executar A1.2C somente em PostgreSQL DEV autorizado, aplicando a migration 016 no ambiente isolado e validando os cenarios reais antes de Service/RBAC/rotas do A2.
+### Comercial 360 - A1.2C Preparacao PostgreSQL real e CI (2026-09-21)
+
+- Adicionado teste R08C exclusivamente sintetico para executar create/get/list/update/cancel e isolamento do repositorio Orcamento em PostgreSQL real.
+- Runner PostgreSQL agora inclui explicitamente R08B e R08C; workflow CI canônico ganhou PostgreSQL 16 efêmero, migrations, seed sintetico e test:postgres.
+- Validacao local sem banco: testes comportamentais 3 pass, 0 fail; typecheck e build do servidor aprovados; diff-check aprovado. Docker indisponivel e DATABASE_URL ausente neste computador, portanto PostgreSQL real e CI permanecem pendentes no GitHub.
+- Nenhuma VPS, migration remota, porta 3080 ou dado real foi acessado.
+### Comercial 360 - A2.0C Executor transacional PostgreSQL (2026-09-21)
+
+- `PostgresOrcamentoRepository` passou a reutilizar `DbQueryExecutor` opcional em create, update, cancel, get e list; mutações abrem `DbClient.withTransaction` somente quando chamadas sem executor.
+- Todas as queries internas de cada mutação, incluindo itens e releitura do agregado, permanecem no mesmo executor. Advisory lock, sequência por Empresa e filtros Group/Empresa foram preservados.
+- Testes controlados: 6 pass, 0 fail; cobrem create/update/cancel com e sem executor, get/list no executor recebido, parâmetros tenant e zero transações aninhadas.
+- Suíte backend: 96 testes, 92 pass, 0 fail, 4 skips por ausência local de DATABASE_URL. Typecheck, build, git diff --check e auditoria do diff sensível aprovados.
+- Nenhuma VPS, migration remota, porta 3080, main ou dado real foi alterado.
+### Comercial 360 - A2.0D Contrato final dos repositorios de Orcamento (2026-09-21)
+
+- A2.0 concluido: `InMemoryOrcamentoRepository` e `PostgresOrcamentoRepository` compartilham `OrcamentoRepository` com `DbQueryExecutor` tipado.
+- A listagem em memoria normaliza limit inteiro entre 1 e 200, offset inteiro nao negativo, ordena por numero DESC/id DESC e devolve clones.
+- Suite contratual em memoria cobre create/get/list/update/cancel, tenant, numero, recalculo, ordenacao, paginacao, clones, cancelamento repetido e update cancelado.
+- Rollback em memoria comprovado para create, update, cancel e contador sequencial; sucesso preserva alteracoes e erros sao relancados.
+- Testes focados: 12 pass, 0 fail (6 contratuais + 6 controlados PostgreSQL). Suite backend: 101 total, 97 pass, 0 fail, 4 skips locais por DATABASE_URL ausente.
+- Typecheck, build, git diff --check e auditoria de segredos/dados reais aprovados. R08B/R08C reais e migrations 001-016 permanecem cobertos pela CI PostgreSQL.
+- Nenhuma VPS, migration remota, porta 3080, main ou dado real foi alterado. Proximo lote autorizado: A2.1 OrcamentoService e TenantGuard.
+### Comercial 360 - A2.1A OrcamentoService create/get/list (2026-09-21)
+
+- Criado `OrcamentoService` sem rotas HTTP, limitado a create/get/list e com contexto obrigatorio de requestId, actorId, Grupo e Empresa.
+- TenantGuard valida Empresa no Grupo; payload strict rejeita totais, status, numero, tenant e campos internos. GET usa 404 uniforme para ausente/cross-tenant e LIST normaliza limit 1-200/offset nao negativo.
+- CREATE valida ClienteEmpresa ativo/habilitado, CondicaoPagamento ativa/autorizada, Produto ativo no tenant e Unidade principal/ativa. ClienteEmpresa e Condicao sao revalidados no executor da unica transacao; Produto/Unidade reutilizam repositorios canônicos e constraints 016 permanecem barreira final.
+- ClienteRepository ganhou consulta tenant-scoped `getEmpresaLinkById`, implementada em memoria e PostgreSQL, para evitar consulta/cadastro paralelo.
+- Testes direcionados: 7 pass, 0 fail, cobrindo 19 cenarios solicitados. Suite backend: 108 total, 104 pass, 0 fail, 4 skips locais por DATABASE_URL ausente.
+- Typecheck, build, git diff --check e auditoria sensivel aprovados. Nenhuma rota, RBAC parcial, auditoria funcional, VPS, migration remota, porta 3080, main ou dado real foi alterado.
+- Proximo lote: A2.1B update/cancel do service; RBAC/auditoria continuam reservados ao A2.2 antes de qualquer exposicao HTTP.
+### Comercial 360 - A2.1B Update e cancelamento no OrcamentoService (2026-09-21)
+
+- OrcamentoService passou a expor update e cancel sem rota HTTP. Ambas as operacoes exigem contexto Grupo/Empresa/actor, validam UUID e ocultam registros ausentes ou cross-tenant com ORCAMENTO_NOT_FOUND.
+- UPDATE aceita somente o schema estrito do agregado, exige estado EM_ABERTO, revalida ClienteEmpresa, CondicaoPagamento, Produto e Unidade, recalcula itens/totais e preserva id, tenant, numero e created_at.
+- CANCEL exige estado EM_ABERTO, faz inativacao logica e preserva numero, itens e snapshots; repeticao retorna conflito padronizado ORCAMENTO_STATE_CONFLICT.
+- UPDATE e CANCEL usam exatamente uma repo.withTransaction, repassam o mesmo executor para get/update/cancel e rollbackam integralmente quando o repositorio falha. Nao ha transacao aninhada.
+- Testes direcionados: 14 pass, 0 fail. Suite backend: 115 total, 111 pass, 0 fail, 4 skips locais exclusivamente por DATABASE_URL ausente; R08B/R08C reais permanecem obrigatorios na CI PostgreSQL.
+- Backend typecheck/build, lint, audit:baseline, frontend build e git diff --check aprovados. O typecheck global da raiz continua com erros legados preexistentes em arquivos frontend/Base44 fora deste lote; nenhum erro pertence aos arquivos alterados.
+- Auditoria do diff nao encontrou segredo ou dado real. Nenhuma rota, RBAC parcial, auditoria funcional, VPS, migration remota, porta 3080, main ou dado real foi alterado.
+- Proximo lote: A2.2 RBAC fail-closed e auditoria transacional do OrcamentoService antes de qualquer exposicao HTTP.
+### Comercial 360 - A2.2 RBAC e auditoria transacional de Orcamento (2026-09-21)
+
+- OrcamentoService passou a exigir permissoes exatas Comercial.orcamento.visualizar, criar, editar e cancelar, sempre apos contexto/TenantGuard e antes do acesso ao repositorio.
+- RbacGuard ganhou opcao compativel para negar wildcard global em operacoes que exigem chave granular; demais consumidores preservam o comportamento anterior. Actor, perfil, Grupo ou Empresa invalidos permanecem fail-closed.
+- CREATE, UPDATE e CANCEL gravam AuditRepository no mesmo DbQueryExecutor da mutacao. CREATE usa action create, UPDATE usa update e CANCEL usa change_status; list/get nao geram auditoria de mutacao.
+- Snapshot de Orcamento passa por sanitizeAuditSnapshot e contem apenas identidade tecnica, tenant, numero, status, referencias, totais, ativo e quantidade de itens. Observacoes, descricoes livres e PII nao sao persistidos.
+- Rollback em memoria comprovado para create e numeracao, update com cabecalho/itens e cancel com estado/ativo. E2E R08C PostgreSQL foi ampliado para provar os tres rollbacks e high-water no banco efemero da CI.
+- Testes focados service/seguranca: 20 pass, 0 fail. Suite backend: 122 total, 117 pass, 0 fail, 5 skips locais por DATABASE_URL ausente.
+- Backend typecheck/build, frontend build, lint, audit:baseline e git diff --check aprovados. R08B/R08C reais permanecem obrigatorios na CI sem skip.
+- Nenhuma rota HTTP, frontend funcional, migration, VPS, porta 3080, main, segredo ou dado real foi alterado.
+- Proximo lote: somente apos CI verde, integrar rotas HTTP canonicas de Orcamento com o service protegido, sem iniciar Pedido ou frontend.
+### Comercial 360 - A2.3 HTTP canonico de Orcamento (2026-09-21)
+
+- `createApp` passou a compor um unico `OrcamentoRepository` por modo (in-memory ou PostgreSQL) e um unico `OrcamentoService` com auditoria, TenantGuard, RBAC e repositorios mestres existentes.
+- Rotas canonicas adicionadas: `GET/POST /api/v1/orcamentos`, `GET/PATCH /api/v1/orcamentos/:id` e `POST /api/v1/orcamentos/:id/cancelar`. Todas usam `requireTenantScope` e `ctxFromReq`; tenant, actor, status, numero e totais nao sao aceitos do body.
+- Contrato HTTP validado para create 201, list paginada, get, update, cancel, escopo/UUID 400, actor/RBAC 403, cross-tenant 404, conflito de estado 409 e payload/referencia 422.
+- Metadata `/api/v1/meta` agora declara `Orcamento` em `preparedEntities`/`httpEntities` e informa backend HTTP ativo, frontend inativo, paginacao, integridade tenant, numero sequencial, auditoria transacional, RBAC fail-closed e cancelamento por estado. Runtime oficial permanece `ERP-RUNTIME-08B`; Pedido continua nao implementado.
+- Testes HTTP novos: 5 pass, 0 fail, 0 skip. Familia R08C local: 38 pass, 0 fail, 0 skip. Suite backend: 127 total, 122 pass, 0 fail, 5 skips exclusivamente por `DATABASE_URL` local ausente; R08B/R08C reais continuam obrigatorios na CI PostgreSQL sem skip.
+- Backend typecheck/build, frontend build, lint, `audit:baseline` e `git diff --check` aprovados. O typecheck global da raiz mantem erros legados preexistentes em frontend/Base44 fora deste lote; nenhum erro pertence aos arquivos alterados.
+- Nenhuma migration 017, frontend de Orcamento, Pedido, VPS, porta 3080, main, segredo ou dado real foi alterado. Proximo lote somente apos CI verde da PR #33.
+- CI do commit `1c5061349328b21436244d8a488498b73cac8619`: workflow `35652234951` aprovado; frontend/backend SUCCESS; migrations 001-016 executadas sem pendencias; R08B PostgreSQL 2 pass/0 fail/0 skip e R08C PostgreSQL 2 pass/0 fail/0 skip.
+
+### Comercial 360 - A3.1 Frontend funcional de Orcamento (2026-09-21)
+
+- `Comercial.jsx` passou a expor o modulo existente `Orcamentos` sob permissao exata `Comercial.orcamento.visualizar`, sem wildcard global e sem criar rota/pagina paralela. A entrada permanece `/comercial` e abre a aba no gerenciador de janelas atual.
+- Criado o componente operacional reutilizavel de lista/formulario/detalhe: paginacao real, loading, vazio, retry, criar, consultar, editar e cancelar. Edicao/cancelamento ficam limitados a `EM_ABERTO`, cancelamento preserva itens e exige confirmacao, e duplo envio fica bloqueado.
+- O cliente HTTP central ganhou as cinco operacoes canonicas de Orcamento e suporte a `AbortSignal`; persistencia usa somente `/api/v1/orcamentos`. Contexto vem de Grupo/Empresa/usuario ativos e caches incluem `groupId`/`empresaId`; nao ha Base44 Entity paralela.
+- ClienteEmpresa, Cliente, CondicaoPagamento, Produto e UnidadeMedida reutilizam `filterInContext` existente como dependencia temporaria ate ativacao HTTP propria, sem duplicar cadastros.
+- Valores do formulario usam micros/BigInt, payload allowlisted omite tenant, numero, status e totais, e o backend A2.3 permanece autoridade para TenantGuard, RBAC e auditoria.
+- Metadata agora declara `orcamento.frontendHttp=true` e inclui `Orcamento` na colecao HTTP frontend. Backend HTTP permanece ativo; Pedido continua nao implementado; nenhuma migration foi criada/aplicada.
+- Testes A3.1 dirigidos: 10 pass, 0 fail, 0 skip. Suite frontend por lista explicita no Windows: 577 pass, 0 fail, 0 skip antes da ampliacao dirigida. Suite backend: 127 total, 122 pass, 0 fail, 5 skips exclusivamente por `DATABASE_URL` local ausente. Backend typecheck/build, frontend lint/build, audit baseline e arquivos tocados no typecheck aprovados.
+- O typecheck global da raiz ainda falha pelo baseline historico fora deste lote; a filtragem dos arquivos tocados retornou zero erro. PostgreSQL R08B/R08C e migrations 001-016 permanecem obrigatorios na CI da PR #33.
+- Nenhuma VPS, porta 3080, migration remota, main, backup legado, segredo ou dado real foi alterado. Proximo lote: somente apos CI verde, definir A3.2 sem iniciar Pedido automaticamente.
+- CI do commit funcional `d4da33f4c36caa2f4d456ede3983990283ae0b99`: workflow `35657166381` aprovado; frontend/backend SUCCESS; migrations 001-016 sem pendencias; R08B PostgreSQL 2 pass/0 fail/0 skip e R08C PostgreSQL 2 pass/0 fail/0 skip.
+
+### Comercial 360 V1 - C360-V1-01 Fila autonoma (2026-09-21)
+
+- Criado `docs/COMERCIAL_360_V1_EXECUCAO_AUTONOMA.md` como fila executavel oficial da versao, mantendo a base historica `a329c8751323890fd5737e4d3f6d659b10dca52c`, a branch `codex/comercial-360` e a PR #33.
+- O documento divide as fases de pesquisa/filtros, operacao do Orcamento, Pedido, conversao, HTTP, frontend, workflow, seguranca, homologacao, deploy e fechamento em checkpoints com aceite, testes, riscos, rollback, status, commit e CI.
+- O baseline A1-A3.1 foi preservado como fato comprovado; nenhuma implementacao existente foi duplicada ou removida.
+- Validacao deste checkpoint exclusivamente documental: `git diff --check`. Nenhuma VPS, migration remota, porta 3080, segredo ou dado real foi acessado.
+- Proximo checkpoint automatico: `C360-V1-02`, pesquisa e filtros de Orcamento compativeis com backend e isolamento tenant.
+### Comercial 360 V1 - C360-V1-02 Pesquisa e filtros de Orcamento (2026-09-21)
+
+- A rota canonica `GET /api/v1/orcamentos` passou a aceitar pesquisa por numero e filtros de status, ClienteEmpresa e periodo de validade, mantendo paginacao, contagem e ordenacao deterministica.
+- Service valida tamanho da pesquisa, status, UUID e datas; os repositorios in-memory/PostgreSQL aplicam os mesmos filtros sempre junto de `groupId` e `empresaId`.
+- A aba existente de Orcamentos ganhou barra responsiva de filtros, limpeza, cache por contexto/filtros e estado vazio coerente. Tenant continua somente nos headers autenticados, nunca no query/body.
+- Testes focados backend: 27 pass/0 fail/0 skip. Testes focados frontend: 11 pass/0 fail/0 skip. Suite frontend explicita: 581 pass/0 fail/0 skip. Backend typecheck/build, lint dos arquivos tocados, audit baseline e `git diff --check` aprovados.
+- A suite backend global foi encerrada pelo processo hospedeiro sem resumo neste PC; os testes focados passaram e a CI completa/PostgreSQL da PR permanece gate obrigatorio antes de considerar a versao pronta.
+- Nenhuma migration, VPS, porta 3080, main, segredo ou dado real foi alterado. Proximo checkpoint automatico: `C360-V1-03`, impressao/PDF e preparacao segura de compartilhamento.
+### Comercial 360 V1 - C360-V1-03 Operacao do Orcamento (2026-09-21)
+
+- O detalhe existente de Orcamento passou a oferecer impressao/geracao de PDF pelo dialogo nativo, reutilizando `exportacaoPDF.jsx` e incluindo empresa emissora, cliente, itens, valores, condicao, validade, observacoes, status e numero.
+- Todo texto livre inserido no documento e escapado antes de `document.write`; a janela perde o vinculo `opener` e nenhum segredo, token ou URL temporaria participa do documento.
+- WhatsApp e e-mail preparam somente um resumo comercial no clipboard para revisao humana. Nenhum envio, destinatario, credencial ou servico externo foi integrado; o envio real permanece bloqueado ate configuracao/autorizacao especifica.
+- Testes direcionados frontend: 13 pass/0 fail/0 skip. A suite frontend completa do checkpoint anterior passou 581/581. O build global inicia mas o processo hospedeiro encerra sem codigo neste PC; a CI da PR permanece o gate completo.
+- Nenhuma migration, VPS, porta 3080, main, segredo ou dado real foi alterado. Proximo checkpoint automatico: `C360-V1-04`, dominio e persistencia canonicos de Pedido, reutilizando o modulo existente.
+### Comercial 360 V1 - C360-V1-04 Dominio e persistencia de Pedido (2026-09-21)
+
+- Criado o agregado backend canonico de Pedido, sem substituir as telas legadas: Grupo/Empresa, sequencia por Empresa, ClienteEmpresa, ClienteLocal, Obra, TabelaPreco, CondicaoPagamento, origem do Orcamento, vendedor, entrega/retirada, data solicitada, itens/snapshots, producao, totais decimais, status e historico.
+- `InMemoryPedidoRepository` e `PostgresPedidoRepository` compartilham contrato tipado, transacao externa reutilizavel, isolamento tenant, update somente em aberto, conversao unica por Orcamento, historico e rollback de registros/sequencia.
+- A migration aditiva `017_pedidos_comercial_360.sql` foi criada somente no repositorio: constraints, FKs, triggers de integridade dos cadastros mestres, RLS+FORCE, revogacao PUBLIC, indices, conversao unica e ordem monotônica de historico. Migrations 001-016 nao foram alteradas.
+- Testes direcionados Pedido/migration/repositorio PG: 6 pass/0 fail/0 skip. Teste de ordem 001-017, backend typecheck e build aprovados; PostgreSQL real fica obrigatorio na CI efemera.
+- Nenhuma migration foi executada na VPS; porta 3080, main, dados reais e backups permaneceram intocados. Proximo checkpoint: `C360-V1-05`, conversao transacional/idempotente Orcamento para Pedido.
+### Comercial 360 V1 - C360-V1-05 Conversao Orcamento para Pedido (2026-09-21)
+
+- Criado `PedidoService` sobre os repositorios canonicos, com contexto Grupo/Empresa/ator, TenantGuard, RBAC granular fail-closed e auditoria sanitizada dentro da transacao.
+- A conversao busca o Orcamento no mesmo tenant/executor, exige estado `EM_ABERTO`, copia snapshots e valores comerciais, revalida ClienteEmpresa/Condicao/Produto/Unidade e cria vinculo unico sem alterar ou apagar o Orcamento original.
+- Repeticao e concorrencia ficam protegidas por consulta idempotente e `UNIQUE (empresa_id, orcamento_id)`; violacao `23505` retorna conflito seguro, sem retry cego.
+- O mesmo service prepara create/get/list/update/cancel/historico e workflow inicial, mas ainda nao esta exposto por HTTP. Acoes exatas `converter-pedido` e `alterar-status` foram adicionadas ao tipo RBAC existente.
+- Testes de service/dominio: 8 pass/0 fail/0 skip, cobrindo conversao, repeticao, snapshots, RBAC, tenant, auditoria, calculo e workflow ate `FINALIZADO`. Backend typecheck aprovado; PostgreSQL efemero permanece gate da CI.
+- Nenhuma VPS, migration remota, porta 3080, main ou dado real foi alterado. Proximo checkpoint: `C360-V1-06`, composicao, rotas HTTP e E2E PostgreSQL de Pedido.
+### Comercial 360 V1 - C360-V1-06 Backend HTTP de Pedido (2026-09-21)
+
+- `createApp` passou a compor um unico `PedidoRepository` por ambiente e um unico `PedidoService`, reutilizando TenantGuard, RBAC, auditoria e cadastros mestres existentes.
+- Rotas canonicas adicionadas para create/get/list/update, historico, transicao, cancelamento e conversao `Orcamento -> Pedido`; todas usam `requireTenantScope`, contexto autenticado e envelopes HTTP existentes.
+- Metadata declara backend HTTP ativo e frontend ainda inativo. Nenhuma tela paralela foi criada e o Pedido legado ainda nao foi substituido.
+- HTTP sintetico: 4 testes pass/0 fail/0 skip; familia focada Pedido/Orcamento: 18 pass/0 fail/0 skip. Backend typecheck, build e `git diff --check` aprovados.
+- Runner PostgreSQL passa a exigir R08B, R08C e R09, falhando por status, zero testes ou skip. R09 cobre migrations 001-017 uma unica vez, CRUD/historico, isolamento tenant, constraints e sequencia concorrente; execucao real fica a cargo do PostgreSQL 16 efemero da CI.
+- Nenhuma migration foi executada na VPS; porta 3080, main, dados reais e backups permaneceram intocados. Proximo checkpoint: `C360-V1-07`, frontend funcional de Pedido sobre estas rotas.
+### Comercial 360 V1 - C360-V1-07/08 Frontend e fluxo inicial de Pedido (2026-09-21)
+
+- `PedidosTab` continua sendo a entrada existente do Comercial: o painel HTTP canônico foi extraído como auxiliar e a operação legada foi preservada como fallback, sem criar rota ou cadastro paralelo.
+- A tela canônica oferece listagem paginada, pesquisa, filtros, create, detalhe, update em aberto, cancelamento lógico, histórico e avanço de status. Cache e cliente HTTP incluem Grupo/Empresa/ator; RBAC visual usa chaves exatas e permanece fail-closed.
+- Formulário cobre ClienteEmpresa, Condição de Pagamento, entrega/retirada, data solicitada, local, obra, tabela de preço, produtos, unidades, quantidades, preços, descontos e produção. Payload allowlisted omite tenant, número, status e totais; cálculo local usa micros e o backend continua autoridade.
+- Orçamento em aberto ganhou conversão revisável para Pedido com tipo de operação e data solicitada. O orçamento original é preservado e repetição continua protegida pelo backend idempotente.
+- Workflow visível: Em aberto -> Em produção quando houver item de produção -> Pronto para entrega/retirada -> Finalizado. Transições inválidas não são oferecidas e seguem bloqueadas no backend; nenhuma integração falsa de Estoque, Produção, Expedição, Financeiro ou Fiscal foi criada.
+- Testes frontend focados: 16 pass/0 fail e integração Pedido: 5 pass/0 fail. Suite frontend completa explícita: 588 pass/0 fail/0 skip. HTTP backend relacionado: 10 pass/0 fail. Suite backend completa: 138 pass/0 fail/7 skip locais exclusivamente por ausência de DATABASE_URL. Frontend lint/build, backend typecheck/build e audit baseline aprovados.
+- Nenhuma VPS, migration remota, porta 3080, main, segredo ou dado real foi alterado. Próximo checkpoint: C360-V1-09, cobertura consolidada de segurança/regressão.
+### Comercial 360 V1 - C360-V1-09/11 Seguranca, homologacao e deploy preparado (2026-09-21)
+
+- Checkpoint funcional `0040e994a8d4c3c3cdd417cc9502fa332c6b3567` sincronizado na branch `codex/comercial-360`; workflows push `35666824339` e PR `35666828387` concluíram frontend/backend com `SUCCESS`.
+- Suite frontend explícita: 588 pass/0 fail/0 skip. Suite backend local: 138 pass/0 fail e 7 skips exclusivamente dos E2E sem `DATABASE_URL`; na CI PostgreSQL 16, migrate, seed sintético e `test:postgres` passaram sem skip.
+- Cobertura consolidada inclui tenant Grupo/Empresa, RBAC backend/visual fail-closed, wildcard bloqueado, auditoria transacional, rollback, sequências, idempotência, filtros, monetário, conversão e workflow Pedido.
+- Criado `COMERCIAL_360_V1_DEPLOY.md` e scripts parametrizados de canário, smoke e rollback. Sintaxe Bash aprovada; rollback é dry-run por padrão e nenhuma operação Docker/VPS foi executada.
+- Migration 017 permanece somente no repositório/CI. Nenhuma migration, seed, imagem, container, VPS, porta 3080, segredo ou dado real foi alterado. Próximo checkpoint: `C360-V1-12`, fechamento documental e CI final da PR #33, sem merge.
+### Comercial 360 V1 - C360-V1-12 Fechamento da versão (2026-09-21)
+
+- Fases 1–12 concluídas na branch `codex/comercial-360`; PR #33 permanece aberta, em draft e não mesclada.
+- Último checkpoint validado: `3c96bb677aef9c5498842005a6a4a2dd3bc36de3`; workflow PR `35667460162` e workflow push `35667455212` concluíram frontend/backend com `SUCCESS`.
+- CI executou audit baseline, testes frontend/backend, lint, typecheck, builds, migrations 001–017, seed exclusivamente sintético e PostgreSQL E2E sem falha/skip.
+- Entrega inclui Orçamento HTTP funcional, impressão/PDF local, preparação revisável de compartilhamento, Pedido canônico backend/frontend, conversão idempotente, workflow inicial, RBAC, multiempresa, auditoria e preparação de deploy.
+- Envio externo real por WhatsApp/e-mail permanece intencionalmente bloqueado por ausência de credenciais/configuração autorizada. Implantação, migrations VPS, promoção 3080 e merge ficam para gate humano separado.
+- Nenhum backup, PII, dump, `.env`, credencial ou dado real foi enviado ao GitHub.
+### Programa Comercial 360 Omnicanal - Documento mestre e baseline factual (2026-09-22)
+
+- Consolidado `docs/PROGRAMA_COMERCIAL_360_OMNICANAL_EXECUCAO_AUTONOMA.md` a partir da especificação recebida e dos contratos já versionados, sem substituir `COMERCIAL_360.md` ou a fila V1 concluída.
+- O baseline foi corrigido para o HEAD `e960ec4bfcd5fed340ddac75052378c092c7c1f8`: Orçamento e Pedido canônicos iniciais, conversão, frontend, migrations 016/017 e CI `35667682013` já estão comprovados.
+- As 26 ondas receberam controle executável. Ondas 4/5 preservam o trabalho pronto como fundação, mas continuam com lacunas amplas; Ondas 25/26 permanecem bloqueadas por gates de dados reais/VPS.
+- Criadas matriz inicial de rastreabilidade e precedência das especificações. CRM, Produto, Produção, Portal, Chatbot, Estoque, Expedição e marketplaces existentes serão evoluídos, nunca duplicados.
+- Nenhuma alteração de runtime, migration, VPS, porta 3080, backup ou dado real ocorreu. Próximo checkpoint: Onda 0, inventário e contratos compartilhados.
+### Programa Comercial 360 Omnicanal - Onda 0 Inventário e contratos (2026-09-22)
+
+- Inventário real classificou estruturas canônicas, parciais, legadas consumidas e ausência controlada de storage/DAM, preservando todos os módulos existentes.
+- Ownership congelado: Comercial orquestra Orçamento/Pedido; Cadastros, Estoque, Produção, Financeiro, Fiscal e Logística continuam donos de seus dados e regras.
+- Definidos contratos HTTP, tenant/RBAC, transação, idempotência, sequência, auditoria, compatibilidade e envelope lógico de eventos.
+- `integration_events` será reutilizada como outbox; qualquer hardening futuro será aditivo na Onda 15, sem tabela paralela.
+- Nenhum código runtime, schema, migration, VPS, porta 3080 ou dado real foi alterado. Próximo checkpoint: contrato da Onda 1 Produto/PIM/DAM.
+### Programa Comercial 360 Omnicanal - Contrato Onda 1 Produto/PIM/DAM (2026-09-22)
+
+- Produto foi confirmado como mestre único; Cadastros, service, repositories e `/api/v1/produtos` serão ampliados sem entidade paralela.
+- Contrato separa identidade universal, variantes, conteúdo por canal, mídias versionadas e equivalentes; preço, estoque, custo e BOM permanecem nos módulos proprietários.
+- DAM reutilizará `StoragePort` com storage privado, hash, MIME, antivírus/quarentena, URL assinada curta e auditoria sem tokens.
+- Compatibilidade preserva `foto_produto_url` como projeção temporária até migração de consumidores. Nenhuma migration ou código runtime foi criado neste checkpoint.
+- Próximo checkpoint: contrato Onda 3 Cliente 360/CRM.
+### Programa Comercial 360 Omnicanal - Contrato Onda 3 Cliente 360/CRM (2026-09-22)
+
+- Cliente/ClienteEmpresa/Local/Obra permanecem mestres; a Central 360 será composição paginada e permissionada, sem copiar operações ou dados financeiros.
+- CRM reutilizará página/policies existentes, estados canônicos e vínculos com Orçamento/Pedido, com deduplicação revisável e idempotência por canal.
+- Busca e blocos sensíveis exigem permissões próprias; cache inclui ator, Grupo, Empresa, cliente e permissões.
+- LGPD, auditoria sanitizada e falha parcial segura foram definidos. Nenhum runtime/schema foi alterado.
+- Próximo checkpoint: contrato Onda 5, lacunas do Pedido 360.
+### Programa Comercial 360 Omnicanal - Contrato Onda 5 Pedido 360 (2026-09-22)
+
+- Migration 017 e PedidoService permanecem o agregado único; canais externos serão adaptadores com origem, identificador externo e idempotência tenant-scoped.
+- Lacunas congeladas: crédito, reserva, produção, expedição, faturamento parcial, anexos e revisões após marcos críticos, sempre pelos módulos proprietários.
+- Estados atuais serão preservados durante evolução aditiva; `FINALIZADO` continua estado final visível e cancelamento nunca apaga histórico.
+- Primeiro incremento futuro será origem/canal/idempotência no domínio existente. Nenhum runtime/schema foi alterado neste contrato.
+- Próximo checkpoint: contrato Onda 9 Engenharia e arquivos técnicos.
+### Programa Comercial 360 Omnicanal - Contrato Onda 9 Engenharia/Arquivos (2026-09-22)
+
+- Componentes existentes de projeto, Armado, Corte/Dobra, upload e Produção serão evoluídos; não haverá segunda Engenharia.
+- Projeto/Revisão, documento técnico, evidência/confiança e gate humano foram definidos. Revisão aprovada será congelada em Orçamento/Pedido/OP.
+- Gravações diretas Base44 encontradas entram na migração para APIs proprietárias de Pedido, Produção, Estoque e auditoria, preservando fallback até E2E.
+- Arquivo/IA nunca segue direto para produção; storage privado e DAM são dependências. Nenhum runtime/schema foi alterado.
+- Próximo checkpoint: contrato Onda 15 catálogo/outbox.
+### Programa Comercial 360 Omnicanal - Contrato Onda 15 Catalogo/Outbox (2026-09-22)
+
+- Produto/PIM permanece mestre e `integration_events` permanece a unica base de outbox; Site, Portal, App, Chatbot e marketplaces sao canais.
+- Foram definidos projecao allowlisted, versionamento, retry/backoff, dead-letter, replay idempotente, reconciliacao e cutover por Empresa/canal.
+- Policies e telas existentes permanecem fallback ate adapter canonico e E2E; pedidos simulados continuam bloqueados no agregado oficial.
+- Nenhum provider, runtime ou schema foi ativado. Proximo checkpoint: primeiro incremento seguro da Onda 1 sobre o Produto existente.
+### Programa Comercial 360 Omnicanal - Onda 1 Produto/PIM, incremento 1 (2026-09-22)
+
+- produtoTypes.ts passou a declarar as classificacoes canonicas e normalizar aliases inequivocos no schema existente, sem nova entidade, migration ou tela.
+- Valores legados desconhecidos, inclusive subtipos tecnicos como producao_aco, permanecem intactos para evitar reclassificacao silenciosa. Defaults e rotulos consumidos pela UI foram preservados.
+- Teste direcionado: 1 pass / 0 fail / 0 skip. Backend completo serial: 146 total / 139 pass / 0 fail / 7 skips opcionais por ausencia de DATABASE_URL.
+- Backend typecheck/build: PASS. audit:baseline, lint e frontend build: PASS. Teste frontend local reportou 0 pela expansao de glob no Windows; CI Linux permanece autoridade.
+- Typecheck global frontend: baseline legado FAIL em arquivos nao tocados (erros amplos anteriores); nenhum erro apontou para os arquivos deste incremento.
+- git diff --check e auditoria de segredos/dados reais: PASS. Proximo incremento: expor classificacao controlada no formulario Produto existente e cobrir compatibilidade dos consumidores.
+### Fechamento do checkpoint Onda 1 incremento 1
+
+- Commit de codigo: b6b5068a2fbdb83cc6cdc0cc83f62fe7e04224c8.
+- Workflow PR #33: 35719792647, frontend SUCCESS e backend SUCCESS.
+- Backend CI confirmou typecheck, suite, build, migrations 001-017, seed sintetico e test:postgres sem falha.
+- PR #33 permanece draft, sem merge; VPS, porta 3080, dados reais e migrations externas permanecem intocados.
+### Programa Comercial 360 Omnicanal - Onda 1 Produto/PIM, incremento 2 (2026-09-22)
+
+- O formulario canonico `ProdutoFormV22_Completo` passou a consumir a classificacao controlada de Produto/PIM, sem criar tela, cadastro ou persistencia paralela.
+- A policy reutilizavel cobre Revenda, Materia-Prima Producao, Componente, Intermediario, Produto Acabado, Kit, Servico, Retalho, Sucata e Consumo Interno.
+- Aliases inequivocos sao normalizados; valores legados desconhecidos continuam selecionaveis e preservados, evitando reclassificacao silenciosa de registros existentes.
+- Teste direcionado: 2 pass / 0 fail / 0 skip. Suite frontend explicita: 590 pass / 0 fail / 0 skip. `audit:baseline`, lint, build e `git diff --check`: PASS.
+- Nenhuma migration, VPS, porta 3080, segredo ou dado real foi alterado. Proximo incremento: mapear os consumidores do tipo de produto e substituir comparacoes divergentes pela policy canonica, preservando aliases legados.
+
+### Programa Comercial 360 Omnicanal - Onda 1 Produto/PIM, incremento 3 (2026-09-22)
+
+- A policy canonica de `tipo_item` passou a expor predicados reutilizaveis para Revenda, Materia-Prima, Produto Acabado e itens vendaveis.
+- Consumidores existentes de Estoque, Comercial e Producao deixaram de comparar grafias literais divergentes e agora interpretam aliases conhecidos de forma consistente.
+- Valores legados desconhecidos continuam preservados e nao sao tratados automaticamente como materia-prima ou item vendavel.
+- Testes direcionados: 4 pass / 0 fail / 0 skip. Suite frontend explicita: 592 pass / 0 fail / 0 skip. `audit:baseline`, lint, build e `git diff --check`: PASS.
+- Nenhuma persistencia, migration, VPS, porta 3080, segredo ou dado real foi alterado. Proximo incremento: alinhar importadores de Produto com a mesma normalizacao allowlisted, mantendo quarentena/revisao para classificacoes ambiguas.
+### Programa Comercial 360 Omnicanal - Onda 1 Produto/PIM, incremento 4 (2026-09-22)
+
+- O importador existente de planilhas deixou de classificar valores desconhecidos silenciosamente como Revenda e passou a usar a allowlist canonica de Produto/PIM.
+- Campo vazio preserva o default historico Revenda; aliases inequivocos sao normalizados; classificacoes desconhecidas permanecem no preview e bloqueiam a gravacao ate revisao humana, com auditoria resumida da quantidade pendente.
+- Importadores existentes de lote e NF-e passaram a reutilizar as constantes canonicas para Revenda e Materia-Prima, sem criar fluxo paralelo.
+- Testes direcionados: 6 pass / 0 fail / 0 skip. Suite frontend explicita: 594 pass / 0 fail / 0 skip. `audit:baseline`, lint, build e `git diff --check`: PASS.
+- Nenhuma migration, VPS, porta 3080, segredo ou dado real foi alterado. Proximo incremento: alinhar conversoes em massa e dashboards de Produto aos mesmos predicados/constantes, preservando confirmacao e auditoria existentes.
+### Programa Comercial 360 Omnicanal - Onda 1 Produto/PIM, incremento 5 (2026-09-22)
+
+- A conversao em massa existente passou a identificar Materia-Prima por predicado canonico, preservando aliases conhecidos e excluindo corretamente itens ja convertidos.
+- O payload auditado de conversao e os filtros existentes do dashboard de producao e dos itens de revenda passaram a reutilizar constantes canonicas, sem mudar endpoints, contexto ou fluxo do usuario.
+- Confirmacao humana, RBAC, contexto Grupo/Empresa e auditoria da conversao foram preservados integralmente.
+- Testes direcionados: 7 pass / 0 fail / 0 skip. Suite frontend explicita: 595 pass / 0 fail / 0 skip. `audit:baseline`, lint, build e `git diff --check`: PASS.
+- Nenhuma migration, VPS, porta 3080, segredo ou dado real foi alterado. Proximo incremento: corrigir o formulario legado `ProdutoForm` para consumir a mesma policy sem perder compatibilidade com seus consumidores atuais.
+### Programa Comercial 360 Omnicanal - Onda 1 Produto/PIM, incremento 6 (2026-09-22)
+
+- O `ProdutoForm` legado foi preservado e passou a consumir a mesma policy de classificacao do formulario canonico, mantendo compatibilidade com resolucao dinamica existente.
+- A abertura e o payload normalizam apenas aliases inequivocos; classificacoes legadas desconhecidas continuam disponiveis no select e nao sao reclassificadas silenciosamente.
+- Conversao individual, ativacao por bitola e blocos condicionais de Producao agora usam constante/predicado canonicos, eliminando o valor de `tipo_item` com encoding corrompido.
+- O arquivo grande nao foi refatorado estruturalmente neste lote localizado para evitar ampliar o risco sobre fluxo legado; a extracao futura deve ocorrer por secoes com testes visuais proprios.
+- Testes direcionados: 8 pass / 0 fail / 0 skip. Suite frontend explicita: 596 pass / 0 fail / 0 skip. `audit:baseline`, lint, build e `git diff --check`: PASS.
+- Nenhuma migration, VPS, porta 3080, segredo ou dado real foi alterado. Proximo incremento: revisar o `ProdutoFormCompleto` intermediario e consolidar somente classificacao, sem substituir o formulario canonico V22.
+### Programa Comercial 360 Omnicanal - Onda 1 Produto/PIM, incremento 7 (2026-09-22)
+
+- O `ProdutoFormCompleto` intermediario foi preservado como wrapper do `ProdutoForm` existente e passou a normalizar `tipo_item` no payload pela policy canonica, sem duplicar opcoes, tela ou persistencia.
+- Aliases inequivocos seguem para o contrato canonico; valores legados desconhecidos permanecem preservados pela mesma regra de compatibilidade aplicada aos demais formularios.
+- Testes direcionados: 9 pass / 0 fail / 0 skip. Suite frontend explicita: 597 pass / 0 fail / 0 skip. `audit:baseline`, lint, build e `git diff --check`: PASS.
+- Typecheck global: baseline legado FAIL (exit 2) em arquivos nao tocados; verificacao direcionada confirmou 0 erros nos arquivos deste incremento.
+- Nenhuma migration, VPS, porta 3080, segredo ou dado real foi alterado. Proximo incremento: concluir a varredura localizada dos consumidores restantes de classificacao de Produto e registrar as lacunas PIM/DAM ainda abertas na Onda 1.
+
+### Programa Comercial 360 Omnicanal - Onda 1 Produto/PIM, incremento 8 (2026-09-22)
+
+- A varredura localizada da classificação foi concluída: os filtros ativos de contagem em `ProdutosTab` passaram a reutilizar as constantes canônicas, mantendo o contexto Grupo/Empresa já aplicado pelo fluxo.
+- Tipos operacionais de item em Pedido, Expedição e Produção foram preservados por não representarem `Produto.tipo_item`; `StatusProdutosProducaoV21_6`, sem consumidor runtime, permaneceu somente inventariado como artefato histórico.
+- O contrato da Onda 1 agora separa fatos concluídos e lacunas abertas: backend canônico/mass assignment/tenant, atributos PIM, variantes/equivalentes, embalagem/fracionamento, aprovação/publicação e DAM seguro dependente de `StoragePort`/outbox.
+- Testes direcionados: 10 pass / 0 fail / 0 skip. Suite frontend explícita: 598 pass / 0 fail / 0 skip. `audit:baseline`, lint, build e `git diff --check`: PASS.
+- Typecheck global permanece no baseline legado conhecido, sem erro apontado nos arquivos deste incremento. Nenhuma migration, VPS, porta 3080, segredo ou dado real foi alterado.
+- Próximo incremento: implementar a classificação no backend canônico `ProdutoService`, com schema estrito, tenant, RBAC e testes, sem migration se a estrutura atual suportar o contrato.
+### Programa Comercial 360 Omnicanal - Onda 1 Produto/PIM, incremento 9 (2026-09-22)
+
+- O `ProdutoService` existente passou a exigir RBAC fail-closed em `Cadastros.produto`: visualizar para list/get, criar para create, editar para update e inativar para soft delete; a composição reutiliza o `RbacGuard` canônico já existente.
+- A taxonomia backend ganhou paridade com o frontend para `Consumo Interno`. Create aceita somente classificação canônica ou alias conhecido; update preserva exatamente um valor legado já persistido, mas bloqueia troca para outro valor desconhecido.
+- Multiempresa, relações tenant-aware, rejeição de campos operacionais e auditoria antes/depois existentes foram preservadas. Nenhuma tabela, rota paralela ou migration foi criada.
+- Testes direcionados runtime02/runtime03: 19 pass / 0 fail / 0 skip. Backend completo em processos isolados: 148 total / 141 pass / 0 fail / 7 skips condicionais sem `DATABASE_URL`; typecheck e build backend: PASS.
+- Frontend: 598 pass / 0 fail / 0 skip; `audit:baseline`, lint, build, `git diff --check` e auditoria de segredos/dados reais: PASS. O runner backend único sofreu OOM acumulativo local; a mesma suíte passou integralmente por arquivo e a CI permanece o gate PostgreSQL sem skips.
+- Nenhuma migration, VPS, porta 3080, segredo ou dado real foi alterado. Próximo incremento: definir o menor conjunto de atributos PIM universais no Produto existente, mantendo DAM/canais bloqueados até `StoragePort` e outbox.
+
+### Programa Comercial 360 Omnicanal - Onda 1 Produto/PIM, incremento 10 (2026-09-22)
+- O núcleo universal do PIM foi consolidado no contrato backend de `Produto` sem criar cadastro, tela, tabela ou migration paralela: código de barras, unidades/conversões, pesos, dimensões e volume continuam nos campos já existentes.
+- Pesos, medidas, volume e fatores de conversão agora aceitam somente números finitos não negativos; unidades secundárias vazias são rejeitadas e duplicidades equivalentes são removidas de forma determinística.
+- Compatibilidade preservada: nomes dos campos, repositories PostgreSQL/in-memory, rotas, tenant, RBAC fail-closed, auditoria e consumidores atuais permanecem inalterados.
+- Testes sintéticos cobrem normalização de unidades e rejeição de peso, dimensão, volume e fator inválidos. Nenhum dado real foi utilizado.
+- Nenhuma migration, VPS, porta 3080, segredo ou dado real foi alterado. Próximo incremento: inventariar conteúdo técnico/comercial já existente no formulário e definir o menor contrato aditivo compatível, mantendo DAM/canais bloqueados até `StoragePort` e outbox.
+
+### Programa Comercial 360 Omnicanal - Onda 1 macrocheckpoint, correções de auditoria externa (2026-09-22)
+- Fatores de conversão agora exigem números finitos estritamente maiores que zero; zero, negativos, `NaN`, infinito e strings numéricas são rejeitados.
+- `Produto.fatores_conversao` passou a `Record<string, number>` e `ProdutoTipoCanonico` representa os valores persistidos da taxonomia, com cobertura de compilação/typecheck.
+- Dívida obrigatória registrada: mutação de Produto e auditoria devem compartilhar transação e rollback; será fechada dentro deste macrocheckpoint antes do relatório final.
+
+### Programa Comercial 360 Omnicanal - Onda 1 macrocheckpoint, auditoria transacional (2026-09-22)
+- `ProdutoRepository` agora possui `withTransaction` e executor tipado compartilhado pelos adapters in-memory e PostgreSQL.
+- Create, update e inativação executam mutação e `audit_logs` na mesma transação; nenhuma query interna escapa para conexão paralela quando executor é fornecido.
+- Testes sintéticos comprovam rollback de create/update/inativação quando a auditoria falha e identidade do executor entre repository/audit. Runtime03: 14 pass / 0 fail.
+
+### Programa Comercial 360 Omnicanal - Onda 1 macrocheckpoint, snapshot bloqueante (2026-09-22)
+- `ProdutoService.update` e `softDelete` passaram a obter o estado anterior dentro da mesma transacao da mutacao e auditoria.
+- O contrato `ProdutoRepository` ganhou leitura de mutacao explicita; o adapter PostgreSQL exige executor transacional e usa `SELECT ... FOR UPDATE`, preservando `groupId`/`empresaId`.
+- Existencia, atividade, classificacao canonica/legada e snapshot de auditoria agora sao validados sobre a linha bloqueada; leitura, mutacao e `audit.append` compartilham o mesmo executor.
+- Teste controlado simula alteracao concorrente antes da aquisicao do lock e comprova que a auditoria recebe o estado bloqueado, sem snapshot obsoleto. Os testes anteriores continuam comprovando rollback quando a auditoria falha.
+- Runtime03: 16 pass / 0 fail / 0 skip. Typecheck backend e `git diff --check`: PASS.
+- A migration aditiva 018 foi preparada somente no repositorio para conteudo PIM, variantes/equivalentes, metadados DAM, workflow e hardening da outbox existente; nao foi aplicada na VPS.
+- Proximo passo do mesmo macrocheckpoint: integrar os novos contratos ao Produto canonico, RBAC de aprovacao/publicacao, StoragePort, outbox e frontend existente.
+
+### Programa Comercial 360 Omnicanal - Onda 1 macrocheckpoint PIM/DAM (2026-09-22)
+- O teste PostgreSQL R09 deixou de acoplar Pedido a `017` como ultima migration: preserva as verificacoes 001-017, exige `018_produto_pim_dam_outbox.sql` depois de 017 e mantem as constraints tenant de Pedido.
+- O E2E PostgreSQL R10 valida aplicacao unica da 018, colunas e checks PIM, SKU por grupo, variantes/equivalentes/midias tenant-aware, midia principal unica, metadados DAM, RLS/FORCE, ausencia de privilegios PUBLIC, outbox e rollback tenant-scoped. Fixtures sao exclusivamente sinteticas.
+- O `Produto` canonico passou a persistir conteudo tecnico/comercial/SEO, embalagem, multiplo, quantidade minima, fracionamento e workflow, sem criar cadastro ou tela paralela.
+- O workflow RASCUNHO -> EM_REVISAO -> APROVADO -> PUBLICADO -> INATIVO aplica RBAC granular de aprovacao/publicacao, auditoria e evento na outbox dentro da mesma transacao; falha de auditoria rollbacka estado e evento.
+- O formulario V22 existente recebeu secao PIM extraida e integrada na aba existente. O `StoragePort` agora declara contrato tenant-aware para upload/download confirmados e falha fechado enquanto nao houver adapter externo autorizado.
+- Validacao local: backend 160 total / 152 pass / 0 fail / 8 skips condicionais por ausencia de `DATABASE_URL`; teste frontend PIM 1/1; lint, typecheck frontend/backend, build frontend/backend, audit:baseline e `git diff --check`: PASS.
+- A migration 018 permanece somente no repositorio e CI efemera; VPS, porta 3080 e dados reais nao foram alterados. Variantes/equivalentes possuem fundacao persistente e constraints, mas suas APIs de manutencao e o adapter Storage real permanecem como continuidade segura da Onda 1.
+- CI `35755630901` confirmou R08B 2/2, R08C 2/2 e R09 2/2 no PostgreSQL real, mas revelou falha R10 na funcao compartilhada da migration 018: acesso estatico a `NEW.produto_equivalente_id` em tabelas sem essa coluna.
+- A funcao tenant da 018 passou a ler dinamicamente `produto_equivalente_id` somente para `produto_equivalentes`, preservando os bloqueios cross-group sem criar migration posterior. A migration 018 continua nao aplicada na VPS.
+- Revalidacao direcionada local apos a correcao: runtime10 Produto 4 pass / 0 fail e `git diff --check` PASS; PostgreSQL real permanece gate da CI efemera.
+
+### Fechamento do macrocheckpoint Onda 1 PIM/DAM (2026-09-22)
+- Commit remoto `c61631064a336ea5452d40ca63f8e0115c041e3e`; workflows `35756386303` e `35756379721`: frontend SUCCESS e backend SUCCESS.
+- PostgreSQL efemero autorizado: R08B 2/2, R08C 2/2, R09 2/2 e R10 1/1, com 0 falhas e 0 skips. Migrations 001-018 aplicadas somente na CI.
+- Proximo lote funcional: APIs tenant-aware de variantes e equivalentes no `ProdutoService` e repositories existentes, com RBAC, auditoria transacional e sem migration adicional.
+
+### Onda 1 Produto/PIM - leitura de variantes e equivalentes (2026-09-22)
+- `ProdutoRepository`, adapters in-memory/PostgreSQL e `ProdutoService` passaram a expor consultas tenant-scoped das estruturas existentes da migration 018.
+- Rotas GET canonicas exigem `Cadastros.produto.visualizar`, confirmam o Produto ativo no mesmo Grupo/Empresa e retornam 404 seguro fora do tenant.
+- Teste R10 direcionado: 5 pass / 0 fail; typecheck e `git diff --check`: PASS. Nenhuma migration, VPS, porta 3080 ou dado real foi alterado.
+
+### Onda 1 Produto/PIM - contrato de mutacao de variante (2026-09-22)
+- Schema estrito create/update aceita somente SKU, nome e atributos escalares controlados; tenant, IDs, ativo e campos internos sao bloqueados por mass assignment.
+- R10: 6 pass / 0 fail; typecheck e diff-check PASS. Proximo incremento: persistencia e auditoria transacional das mutacoes de variante.
+
+### Onda 1 Produto/PIM - persistencia PostgreSQL de variante (2026-09-22)
+- O adapter existente ganhou create/update/inativacao tenant-scoped; update bloqueia a linha com `FOR UPDATE` e todas as mutacoes exigem executor transacional recebido.
+- Typecheck e diff-check PASS. Nenhuma rota de mutacao foi exposta ainda; proximo incremento conecta contrato unico, in-memory, service e auditoria atomica.
+
+### Onda 1 Produto/PIM - manutencao atomica de variantes e equivalentes (2026-09-22)
+- O contrato canonico `ProdutoRepository` e os adapters PostgreSQL/in-memory agora mantem variantes e equivalentes sem nova entidade paralela; todas as mutacoes reutilizam o executor transacional existente.
+- `ProdutoService` e as rotas `/api/v1/produtos/:id/variantes` e `/api/v1/produtos/:id/equivalentes` oferecem criar, atualizar e inativar logicamente, com tenant Grupo/Empresa, RBAC fail-closed `Cadastros.produto.editar` e 404 seguro fora do escopo.
+- Equivalentes validam Produto origem/destino ativos no mesmo tenant, bloqueiam autoequivalencia e alteracao do destino por mass assignment; variantes preservam SKU e atributos estritos.
+- Leitura bloqueante, mutacao e auditoria antes/depois compartilham a mesma transacao. Falha de auditoria rollbacka registros, relacoes e estado in-memory; PostgreSQL mantem `FOR UPDATE` e constraints da migration 018.
+- Testes R10 direcionados: 11 pass / 0 fail / 0 skip. Backend completo: 167 total / 159 pass / 0 fail / 8 skips condicionais sem `DATABASE_URL`; typecheck e build backend: PASS.
+- Frontend explicito: 599 pass / 0 fail / 0 skip; `audit:baseline`, lint, build e `git diff --check`: PASS. Typecheck global frontend permanece no baseline legado conhecido, sem erro nos arquivos alterados neste lote.
+- Nenhuma migration adicional, VPS, porta 3080, segredo ou dado real foi alterado. Proximo passo: integrar variantes/equivalentes ao formulario Produto V22 existente e concluir o adapter real de `StoragePort`, mantendo a PR #33 sem merge.
+
+### Onda 1 Produto/PIM - macroincremento variantes e equivalentes (2026-09-22)
+- Contrato compartilhado de variantes/equivalentes agora roda nos adapters in-memory e PostgreSQL, cobrindo criacao, leitura, atualizacao, inativacao, tenant, SKU, duplicidade e rollback.
+- ProdutoService exige empresa pertencente ao Grupo antes das operacoes e valida origem/destino ativos no mesmo tenant. Mutacoes usam uma transacao, RBAC fail-closed e auditoria sanitizada antes/depois; IDs invalidos retornam erro de validacao.
+- Adapter in-memory implementa paridade de duplicidade de SKU sem diferenca de caixa, equivalentes, ordenacao deterministica e rollback de relacoes. PostgreSQL preserva o executor recebido e restringe update a relacao ativa e empresa proprietaria.
+- Migration aditiva 019 acrescenta a coluna nome ja usada pelo repository de variante, indice unico de SKU sem diferenca de caixa e trigger de integridade de origem/destino por Grupo/Empresa. Migrations 018 e anteriores permanecem intactas.
+- Teste PostgreSQL R10 com fixtures sinteticas cobre contrato compartilhado, cross-company/cross-group, autorreferencia e rollback por falha de auditoria. PostgreSQL efemero e migracao 019 serao validados exclusivamente pela CI; nenhuma migration foi aplicada na VPS.
+- Local: backend 171 total / 162 pass / 0 fail / 9 skips condicionais sem DATABASE_URL; typecheck e build backend PASS. Frontend explicito 599 pass / 0 fail; audit:baseline, lint e build PASS. Typecheck global frontend falha no baseline legado (2034 linhas de erros fora dos arquivos deste lote); CI PostgreSQL permanece gate obrigatorio, sem inferir sucesso antecipado.
+- Risco de implantacao futura: conferir duplicidades legadas de SKU que diferem apenas por caixa antes de aplicar o indice 019 fora da CI. Nao houve acesso a dados reais, VPS ou porta 3080; PR #33 permanece aberta sem merge.
+- Proximo foco apos CI verde: integrar manutencao de variantes/equivalentes ao formulario Produto V22 existente, sem criar cadastro paralelo, e prosseguir no StoragePort conforme gates.
+- Checkpoint de codigo `7ffbe6b81e3a64c2d9f40dbaa9324d5a0109d397`: workflow `35770569852` frontend SUCCESS e backend SUCCESS. PostgreSQL 16 efemero aplicou migrations 001-019 e executou R08B 2/2, R08C 2/2, R09 2/2 e R10 2/2, todos com 0 fail e 0 skip. PR #33 permanece draft, sem merge.
+
+### Onda 1 Produto/PIM - fechamento HTTP de variantes e equivalentes (2026-09-22)
+- Causa: as oito rotas HTTP de variantes e equivalentes estavam expostas sem cobertura comportamental suficiente, embora service, repositories e migration 019 ja tivessem CI verde.
+- Foi adicionada uma suite HTTP sintetica no harness existente: GET, POST, PATCH e DELETE das duas relacoes; 201/200; payload estrito 400; RBAC 403; grupo/empresa e registros externos 404; SKU e relacao duplicados 409; autorreferencia com codigo canonico 400.
+- O teste rejeita groupId, empresaId, actorId, requestId e contexto de autenticacao no body, confirma auditoria before/after, rollback quando a auditoria falha e Produto inalterado sem efeitos em estoque, preco ou fiscal.
+- Validacao local: HTTP direcionado 6/6; backend 177 total / 168 pass / 0 fail / 9 skips condicionais sem DATABASE_URL; typecheck e build backend PASS; frontend explicito 599/599; lint, audit:baseline e build frontend PASS. Typecheck global frontend ainda falha no baseline legado de entityGuardPolicy (exit 2), fora deste lote; PostgreSQL real permanece gate da CI efemera da PR #33.
+- Nenhum repository, service, migration, VPS, porta 3080, main ou dado real foi alterado. PR #33 permanece draft e sem merge.
+- Proximo macroincremento: integrar variantes/equivalentes ao formulario Produto V22 existente e concluir o adapter StoragePort real mediante gate proprio, sem criar modulo paralelo.
+
+### Onda 1 Produto/PIM - adapter Storage self-hosted, checkpoint local (2026-09-22)
+- Provedor definido pelo usuario: Supabase Storage self-hosted na VPS Hostinger. Nenhuma credencial, bucket, container ou dado real foi acessado; a porta 3080 e a main nao foram alteradas.
+- `SupabaseStorageAdapter` implementa o `StoragePort` existente, assina upload/download no bucket privado com URL interna configuravel e endereco publico configuravel, valida caminho Grupo/Empresa/Produto, MIME/extensao/tamanho e confere bytes e SHA-256 ao confirmar upload. Testes sinteticos com fake fetch: 5 pass / 0 fail.
+- Configuracao opcional e sem segredos adicionada ao backend e documentada no contrato Onda 1. O adapter ainda nao e ligado a uma rota ou ao formulario, pois Produto V22 grava pelo caminho legado/local e Produto nao esta no piloto HTTP; ligar agora poderia associar arquivo ao produto errado. A publicacao comercial em bucket publico nao foi habilitada.
+- Permanecem obrigatorios antes da ativacao: gate de buckets/credenciais self-hosted, autorizacao RBAC/tenant no service, auditoria transacional, persistencia de metadados/versionamento, compensacao/quarentena, antivirus, validacao de conteudo e integracao segura do Produto V22 ao backend canonico. Nenhuma migration foi executada na VPS.
+- Proximo passo: homologar o contrato de persistencia HTTP do Produto e o fluxo DAM backend antes de expor upload/midia no formulario existente; manter PR #33 sem merge.
+- Validacao deste checkpoint: backend 182 total / 173 pass / 0 fail / 9 skips condicionais sem `DATABASE_URL` com heap 3072 MB; frontend explicito 600/600; lint, audit:baseline, build frontend/backend, typecheck backend e git diff --check PASS. `npm test` frontend no Windows retornou 0 testes pelo glob, por isso os 73 arquivos foram executados explicitamente. Typecheck global frontend segue falhando no baseline legado (2038 linhas), fora dos arquivos alterados.
+
+### Onda 1 Produto/PIM - bloquear falso upload de foto no modo HTTP (2026-09-22)
+- Causa: `ProdutoFormV22_Completo` chamava `base44.integrations.Core.UploadFile` mesmo no backend HTTP; nesse modo a integracao cai no fallback local e retorna `local://uploads/...`, mas o formulario mostrava sucesso como se a foto estivesse no Storage oficial.
+- No modo HTTP, o controle de upload e a geracao de imagem ficam desabilitados e os handlers falham fechados antes de chamar o fallback local. Os modos local/legado preservam o upload existente; resposta sem URL nao gera falso sucesso. Nenhuma tela, modulo ou rota paralela foi criada.
+- Testes: Produto PIM direcionado 2/2; frontend explicito 601/601; lint, audit:baseline, build e `git diff --check` PASS. Typecheck frontend global permanece no baseline legado (exit 2, 1606 erros); as 12 mensagens do formulario sao em linhas anteriores as alteracoes deste lote.
+- Segue pendente o gate do Produto HTTP canonico e DAM seguro com RBAC/tenant, metadados, auditoria, quarentena e Storage self-hosted antes de reabilitar midia no formulario. Nenhuma VPS, migration, porta 3080, dado real ou main foi alterado; PR #33 continua draft sem merge.
+
+### Onda 1 Produto/PIM - validar conteudo no StoragePort self-hosted (2026-09-22)
+- Causa: o adapter aceitava bytes arbitrarios declarados como `image/png` quando tamanho e SHA-256 coincidiam, e o download assinado nao restringia categoria conhecida.
+- O adapter existente passou a exigir categoria/extensao/MIME compativeis antes de assinar upload, rejeitar categoria desconhecida tambem no download e confirmar `Content-Type`, tamanho, SHA-256 e assinatura basica de PNG/JPEG/WebP/PDF/MP4 em leitura limitada. Nome de arquivo com caminho e executaveis continuam bloqueados.
+- Testes sinteticos com fake fetch comprovam escopo Grupo/Empresa, chave assinada, MIME divergente, bytes falsos com checksum valido, PDF privado aceito e categorias rejeitadas antes da rede. Direcionados 7/7; backend completo 184 total / 175 pass / 0 fail / 9 skips sem `DATABASE_URL`; typecheck e build backend PASS.
+- Isto nao substitui antivirus ou decodificacao profunda dos arquivos. CAD/desenhos permanecem fora da allowlist ate gate DAM especifico; adapter nao esta exposto por rota, Produto V22 continua sem upload HTTP. Nenhum dado real, VPS, bucket, migration ou porta 3080 foi alterado; PR #33 permanece draft sem merge.
+
+### Onda 1 Produto/PIM - origem das URLs assinadas do StoragePort (2026-09-22)
+- Causa: uma URL absoluta devolvida pelo Storage com caminho valido, mas origem externa, passava pela verificacao anterior; o frontend poderia receber token de assinatura em dominio nao configurado.
+- O adapter existente agora exige origem publica configurada, sem credenciais ou fragmento, e token nao vazio em upload/download. Testes sinteticos cobrem URL externa, fragmento e token vazio; nenhuma rota foi exposta.
+- Validacao: adapter 8/8; backend completo 185 total / 176 pass / 0 fail / 9 skips condicionais sem `DATABASE_URL`; typecheck/build backend PASS; lint, audit:baseline, build frontend e diff-check PASS. `npm test` da raiz no PowerShell executou zero por causa do glob do script; a CI Linux validara os testes frontend. Proximo passo permanece o gate do Produto HTTP/DAM (RBAC, metadados, auditoria, compensacao, antivirus e buckets autorizados). Nenhuma VPS, migration, porta 3080, dado real ou main foi alterado; PR #33 continua draft.
+
+### Onda 1 Produto/PIM - redirecionamento fail-closed do StoragePort (2026-09-22)
+- Causa: `fetch` segue redirects por padrao; requisicoes internas de assinatura e leitura levam `apikey` e `Authorization` de service role, portanto o adapter nao deve seguir uma resposta 3xx.
+- O adapter existente passa `redirect: 'error'` nas chamadas privilegiadas POST e GET. Testes sinteticos verificam a politica nas assinaturas de upload/download e na confirmacao de objeto, mantendo escopo Grupo/Empresa, URL publica validada e bucket privado.
+- Validacao local: adapter 9/9; backend 186 total / 177 pass / 0 fail / 9 skips condicionais sem `DATABASE_URL`; typecheck/build backend, lint, audit:baseline e diff-check PASS. PostgreSQL efemero e frontend seguem na CI da PR #33. Nao houve rota, bucket, VPS, migration, porta 3080, dado real ou alteracao da main.
+- Proximo gate: Produto HTTP canonico e DAM com RBAC, metadados/versionamento, auditoria e compensacao, antivirus e validacao dos buckets/credenciais self-hosted mediante autorizacao especifica.
+
+### Onda 1 Produto/PIM - ownership de Empresa no backend canonico (2026-09-22)
+- Causa: `ProdutoService.create/update` validava apenas se a `empresa_id` do payload pertencia ao Grupo. Em contexto da Empresa A, o ator podia atribuir ou transferir Produto para Empresa A2 do mesmo Grupo usando o body, apesar do RBAC ter autorizado apenas o contexto A.
+- O service existente agora bloqueia qualquer ownership de update fora da Empresa do contexto (inclusive transferencia para Grupo) e impede create para outra Empresa. Na visao do Grupo, segue permitido criar Produto para Empresa do mesmo Grupo mediante RBAC e TenantGuard. PostgreSQL e in-memory reutilizam o service; nenhuma migration ou rota foi alterada.
+- Teste HTTP sintetico cobre create/update negados entre Empresas, ausencia de mutacao e auditoria extra, 404 cross-company, criacao pelo Grupo para A2 e bloqueio de Empresa de outro Grupo. Direcionados HTTP 7/7; backend 187 total / 178 pass / 0 fail / 9 skips condicionais sem `DATABASE_URL`; typecheck/build backend, lint, audit:baseline e diff-check PASS. Frontend e PostgreSQL efemero serao confirmados na CI da PR #33.
+- Proximo gate: alinhar o salvamento do Produto V22 ao contrato HTTP canonico e concluir DAM seguro antes de ativar o piloto. Sem VPS, bucket, migration remota, porta 3080, dados reais ou alteracao da main; PR #33 permanece draft sem merge.
+
+### Onda 1 Produto/PIM - persistencia de metadados DAM em Produto (2026-09-22)
+- Causa: `produto_midias` e StoragePort existiam, mas ProdutoRepository ainda nao oferecia contrato canonico para registrar e consultar metadados tenant-scoped; ativar upload HTTP antes disso criaria associacoes sem garantia de persistencia e isolamento.
+- Contrato existente de Produto estendido com criacao, listagem e inativacao logica de midia nas implementacoes in-memory e PostgreSQL. Criacao exige Produto ativo da mesma Empresa, chave `groups/{groupId}/companies/{empresaId}/products/{produtoId}/...`, metadados validos e transacao recebida; inicia em QUARENTENA e nao publica nem retorna URL assinada. In-memory inclui midias no snapshot de rollback. Migration 018/019 preservadas.
+- Teste contratual sintetico compartilhado verifica criacao, quarentena, isolamento entre Empresas, chave de outro Grupo, unicidade, rollback e inativacao. Execucao local: Produto direcionado 14/14; backend 187 total / 178 pass / 0 fail / 9 skips condicionais sem DATABASE_URL; frontend explicito 601/601; lint, audit:baseline, typecheck/build backend, build frontend e diff-check PASS.
+- Limitacoes preexistentes: `npm test` da raiz no PowerShell executa zero devido ao glob; testes frontend foram executados explicitamente. Typecheck global frontend ainda falha em erros legados fora do lote; nenhuma regra ou baseline foi enfraquecido. PostgreSQL real foi comprovado pela CI efemera da PR #33, nao nesta maquina.
+- Arquivos: `server/src/repositories/{produtoTypes,inMemoryProdutoRepository,postgresProdutoRepository}.ts`, `server/tests/{produto-relacoes-contract,runtime10-produto-pim,runtime10-produto-pim-postgres-e2e}.ts`. Commit: HEAD da branch `codex/comercial-360` apos este checkpoint; PR #33 permanece draft sem merge.
+- Proximo gate: service DAM com TenantGuard, RBAC e auditoria transacional, compensacao StoragePort e verificacao antivirus/buckets mediante autorizacao; depois integrar Produto V22 ao HTTP canonico. Nenhuma rota/upload, VPS, bucket, migration remota, porta 3080, dado real ou main foi alterado.
+- Codigo publicado no commit `35b166f5c139991b3b092d0958137047687c5251`; workflow `35786372128` da PR #33: frontend SUCCESS, backend SUCCESS, migrations/seed sintetico/test:postgres SUCCESS. SHA local e remoto conferidos iguais; PR nao mesclada.
+
+### Onda 1 Produto/PIM - metadados DAM no ProdutoService (2026-09-22)
+- Objetivo/causa: o repositorio ja persistia `produto_midias`, mas faltava o fluxo canonico de autorizacao e auditoria para registrar e inativar metadados sem expor upload.
+- O `ProdutoService` existente ganhou listagem, registro apos `StoragePort.confirmUpload` e inativacao logica. Mutacoes exigem Empresa, RBAC `Cadastros.produto.editar`, Produto ativo da propria Empresa, chave tenant-scoped e dados confirmados pelo Storage; leitura exige `visualizar`. Produto e bloqueado na transacao antes de gravar, e metadados/auditoria resumida usam o mesmo executor. Auditoria nao guarda chave, checksum, URL ou conteudo de arquivo.
+- Testes sinteticos validam quarentena, RBAC fail-closed, tenant, payload estrito, divergencia de metadados e rollback de create/inativacao quando a auditoria falha. Direcionados Produto 17/17; backend 190 total / 181 pass / 0 fail / 9 skips locais sem DATABASE_URL; typecheck/build backend, lint, audit:baseline, build frontend e diff-check PASS. Typecheck global frontend continua com falhas legadas fora deste lote, sem alteracao de baseline; PostgreSQL real confirmado na CI efemera da PR #33.
+- Arquivos: `server/src/services/produtoService.ts`, `server/tests/runtime10-produto-pim.test.ts`. Nenhuma rota, frontend, migration, VPS, bucket, porta 3080, dado real ou main foi alterado. Registro nao fica disponivel em producao porque a aplicacao ainda usa `NotImplementedStorage` por padrao e nao ha endpoint.
+- Codigo publicado no commit `35d31a45814b491e236e002db42445f946030c30`; workflow `35788109517` da PR #33: frontend SUCCESS, backend SUCCESS, migrations/seed sintetico/test:postgres SUCCESS. SHA local e remoto conferidos iguais; PR nao mesclada.
+
+### Onda 1 Produto/PIM - categoria DAM e precondicao da compensacao (2026-09-22)
+- Causa: o registro de midia aceitava `categoria` divergente da pasta da chave privada. Uma midia em `videos/` poderia ser rotulada como IMAGEM e futuramente receber politica de publicacao incorreta.
+- `ProdutoService` existente agora exige pasta coerente com IMAGEM/images, VIDEO/videos, DESENHO/documents, MANUAL/manuals e CERTIFICADO/certificates; CAD permanece fail-closed porque o adapter atual nao valida formato CAD. O contrato tipado impede associacao arbitraria e valida antes da leitura do Storage.
+- Teste sintetico rejeita pasta divergente e CAD sem adapter, e integra ProdutoService ao SupabaseStorageAdapter real com `fetch` fake, bytes PNG, MIME, tamanho e SHA-256 conferidos. Direcionados Produto 18/18; backend 191 total / 182 pass / 0 fail / 9 skips locais sem DATABASE_URL; typecheck/build backend, lint, audit:baseline e diff-check PASS. PostgreSQL efemero e frontend confirmados pela CI da PR #33.
+- Compensacao de orfao continua bloqueada: `DELETE` por chave do Storage e destrutivo e nao ha reserva duravel que comprove propriedade exclusiva do objeto por uma tentativa de upload. Nao se apaga objeto por erro de banco/auditoria nem se expõe endpoint sem esse contrato. Objetos continuam no bucket privado; reconciliacao/limpeza exigem gate proprio, assim como antivirus e validacao dos buckets self-hosted.
+- Codigo publicado no commit `433c888674a5ae71451c7a4c56144abdbf08ba4f`; workflow `35789702965` da PR #33: frontend SUCCESS, backend SUCCESS, migrations/seed sintetico/test:postgres SUCCESS. SHA local e remoto conferidos iguais; PR nao mesclada.
+- Arquivos: `server/src/services/produtoService.ts`, `server/tests/runtime10-produto-pim.test.ts`. Nenhuma rota, migration, VPS, bucket, porta 3080, dado real ou main foi alterado; PR #33 permanece draft sem merge.
+- Proximo gate: contrato de compensacao/quarentena de objeto orfao, verificacao antivirus e buckets/credenciais self-hosted autorizados; somente depois ligar StoragePort configurado, rotas HTTP e Produto V22. PR #33 permanece draft sem merge.
+
+### Onda 1 Produto/PIM - unicidade da chave fisica DAM (2026-09-22)
+- Causa: `produto_midias` permitia reutilizar a mesma `storage_key` com outra `versao`, inclusive apos soft-delete. Assim, um unico objeto fisico poderia pertencer a varios metadados, tornando qualquer compensacao destrutiva insegura.
+- Migration aditiva `020_produto_midia_storage_key_unique.sql` cria indice unico `(group_id, storage_key)` sem alterar migrations antigas, linhas ou RLS. O repositório in-memory aplica a mesma regra. Versoes futuras devem usar nova chave fisica; inativacao nao libera chave.
+- Migration falha caso existam duplicidades historicas: conciliar manualmente antes de qualquer aplicacao em ambiente persistente. Rollback tecnico da 020: `DROP INDEX uq_produto_midias_group_storage_key` somente em gate autorizado; nao apagar metadados nem objetos.
+- Teste contratual compartilhado cobre versao diferente antes e depois da inativacao em memoria e PostgreSQL efemero; E2E verifica registro da migration e indice. Testes focados 26 pass / 0 fail / 1 skip condicional; backend completo repetido com heap 3072 MB e concorrencia 1: 191 total / 182 pass / 0 fail / 9 skips locais sem DATABASE_URL. Primeira tentativa paralela teve OOM Node em runtime04, sem falha funcional comprovada. Typecheck/build backend, lint, audit:baseline, build frontend e diff-check PASS. CI PostgreSQL efemero da PR #33 pendente.
+- Arquivos: `server/migrations/020_produto_midia_storage_key_unique.sql`, `server/src/repositories/inMemoryProdutoRepository.ts`, `server/tests/produto-relacoes-contract.ts`, `server/tests/runtime01.test.ts`, `server/tests/runtime10-produto-pim-postgres-e2e.test.ts`.
+- Nenhuma migration executada na VPS, nenhum objeto removido, nenhuma rota HTTP habilitada, nenhum dado real, nenhuma alteracao da porta 3080/main. PR #33 permanece draft sem merge.
+- Proximo gate: reserva duravel por tentativa de upload com ownership e estado de quarentena, reconciliacao segura de orfaos, antivirus e verificacao de buckets/credenciais self-hosted sob autorizacao. Apenas depois considerar compensacao de objetos e exposicao HTTP.
+- Codigo publicado em `c855fff59704adbbce8bfd82ed4621500ac1d798`; workflow `35791134586` da PR #33: frontend SUCCESS, backend SUCCESS, migrations/seed sintetico/test:postgres SUCCESS. Migration 020 nao aplicada na VPS.
+
+### Onda 1 Produto/PIM - reserva persistente de midia no contrato existente (2026-09-22)
+- Causa: a chave fisica unica nao registrava qual tentativa de upload era sua dona, quem a iniciou ou ate quando a reserva vale. Sem essa proveniencia duravel nao existe compensacao segura.
+- Migration aditiva 021 expande `produto_midias` com status `PENDENTE_UPLOAD`, identificador UUID da tentativa, actor, requestId e vencimento; exige esses campos no estado pendente e impede repeticao da tentativa. Preserva dados anteriores, constraints 018-020, RLS/FORCE e privilegios.
+- `ProdutoRepository` existente ganhou reserva, leitura bloqueante por tentativa/actor/tenant e confirmacao atomica para `QUARENTENA` se nao venceu. Os repositórios PostgreSQL e in-memory sao equivalentes; listagens comuns ocultam reservas pendentes, mas nenhuma linha e removida. A chave fisica nao pode ser reutilizada.
+- Contrato compartilhado valida tenant/actor, duplicidade de chave e tentativa, expiracao invalida, rollback e confirmacao unica. E2E PostgreSQL verifica migration 021 e rejeicao de pendencia sem proveniencia. Fixtures apenas sinteticas.
+- Local: focados 27 total / 26 pass / 0 fail / 1 skip condicional; backend 191 total / 182 pass / 0 fail / 9 skips sem DATABASE_URL, com heap 3072 MB e concorrencia 1; typecheck/build backend, audit:baseline, lint, build frontend e diff-check PASS. PostgreSQL efemero pendente da CI da PR #33.
+- Nenhuma URL assinada foi emitida por esse fluxo, nenhum objeto foi excluido, nenhum bucket ou VPS foi alterado, nenhuma migration foi aplicada fora da CI efemera. Porta 3080, main e dados reais preservados; PR #33 draft sem merge.
+- Proximo gate: integrar reserva/confirmacao ao `ProdutoService` com TenantGuard, RBAC e auditoria transacional, mantendo upload privado e sem DELETE; depois reconciliacao de orfaos, antivirus e validacao dos buckets sob autorizacao separada.
+- Codigo publicado em `103c542d3df14593754648baecc68e6b68def990`; workflow `35792700193` da PR #33: frontend SUCCESS, backend SUCCESS, migrations/seed sintetico/test:postgres SUCCESS. Migration 021 nao aplicada na VPS.
+
+### Onda 1 Produto/PIM - service da reserva DAM com RBAC e auditoria (2026-09-22)
+- Causa: migration 021 e repositórios tinham a reserva persistente, mas o `ProdutoService` ainda nao a utilizava antes de assinar upload nem confirmava por tentativa/actor.
+- O `ProdutoService` existente delega a um helper interno extraido para manter o arquivo principal abaixo de 600 linhas. Reserva exige Grupo, Empresa, actor, requestId, permissao `Cadastros.produto.editar`, Produto ativo da empresa, payload estrito e categoria/pasta coerentes. Registro pendente e auditoria sanitizada compartilham a transacao; so depois o StoragePort assina upload privado.
+- Confirmacao exige o mesmo actor e tentativa, bloqueia Produto e reserva, verifica bytes/metadados pelo StoragePort, muda para `QUARENTENA` e audita before/after na mesma transacao. Repeticao retorna 404 seguro. Falha de auditoria ou checksum rollbacka a confirmacao; falha de assinatura mantem a reserva pendente para conciliacao, sem DELETE.
+- Testes sinteticos cobrem RBAC, tenant, ator diferente tambem autorizado, payload malicioso, duplicidade, adapter ausente, falha de assinatura, divergencia de checksum, rollback e logs sem chave/URL. Focados Produto 21/21; backend completo 194 total / 185 pass / 0 fail / 9 skips locais sem DATABASE_URL; typecheck/build backend, audit:baseline, lint, build frontend e diff-check PASS.
+- `npm run typecheck` da raiz foi executado e falhou em erros anteriores de arquivos frontend/Base44 nao tocados (ex.: `base44/functions/_lib/security/entityGuardPolicy/entry.ts`); nao foi alterado baseline nem configuracao para ocultar a falha. Typecheck backend passou. CI da PR #33 pendente.
+- Arquivos: `server/src/services/produtoService.ts`, `server/src/services/produtoMidiaFlow.ts`, `server/tests/runtime10-produto-pim.test.ts`. Helper novo e extracao interna do fluxo existente, sem modulo paralelo.
+- Nenhuma rota HTTP, frontend DAM, migration adicional, VPS, bucket, objeto, porta 3080, main ou dado real foi alterado. PR #33 permanece draft sem merge.
+- Proximo gate: testar fluxo service com repositório PostgreSQL e auditoria reais no banco efemero; so depois considerar rota HTTP, antivirus, reconciliacao de orfaos e bucket self-hosted sob gate autorizado.
+- Codigo publicado em `be5aa9ceac13173128e97e4639ca12cf2f9d8e73`; workflow `35794489694` da PR #33: frontend SUCCESS, backend SUCCESS, migrations/seed sintetico/test:postgres SUCCESS. Migration 021 nao aplicada na VPS.
+
+### Onda 1 Produto/PIM - E2E PostgreSQL do service DAM (2026-09-22)
+- Objetivo: comprovar que a reserva e confirmacao do ProdutoService usam o repositório e a auditoria PostgreSQL reais, alem dos testes in-memory ja aprovados.
+- O E2E R10 existente ganhou caso com produto/actor/paths sinteticos, StoragePort fake, RBAC negado, isolamento Empresa A/A2, reserva pendente invisivel na listagem, tentativa vinculada ao actor, checksum divergente, auditoria falha com rollback, confirmacao unica em QUARENTENA e auditoria sanitizada.
+- Cleanup remove somente IDs sinteticos do teste dentro do tenant e preserva o erro original; nenhuma URL assinada ou binario real e armazenado no banco. A migration 021 e exigida exatamente uma vez.
+- Local: backend 195 total / 185 pass / 0 fail / 10 skips sem DATABASE_URL; backend typecheck/build, audit:baseline, lint, build frontend e diff-check PASS. E2E PostgreSQL novo descoberto pelo runner, ainda nao executado localmente; aguardar CI efemera antes de aprovar este gate.
+- Arquivo alterado: `server/tests/runtime10-produto-pim-postgres-e2e.test.ts`. Nenhuma migration, VPS, porta 3080, main, rota HTTP, dado real ou objeto Storage foi alterado.
+- Proximo gate: se E2E efemero passar, avaliar contrato HTTP da reserva/confirmacao no router existente; antivirus, reconciliacao de orfaos e buckets self-hosted continuam pendentes de gate especifico.
+- Codigo publicado em `e57c4efca9cfb841d810443616c87b39f294b1ad`; workflow `35795871503` da PR #33: frontend SUCCESS, backend SUCCESS, migrations/seed sintetico/test:postgres SUCCESS. R10 PostgreSQL real 3 pass / 0 fail / 0 skip, incluindo o novo fluxo service DAM. Migration 021 nao aplicada na VPS.
+
+### Onda 1 Produto/PIM - reconciliacao conservadora de reservas DAM vencidas (2026-09-22)
+- Objetivo: permitir transicao auditada de metadados PENDENTE_UPLOAD vencidos para REJEITADO sem excluir objetos ou perder a chave fisica unica. Nenhuma varredura automatica, DELETE de Storage ou rota HTTP foi habilitada.
+- O ProdutoService existente oferece operacao interna com groupId, empresaId, actorId e requestId obrigatorios, TenantGuard e permissao `Cadastros.produto.inativar`. Produto e reserva sao verificados na mesma transacao; PostgreSQL usa UPDATE condicional por tenant, produto, estado e vencimento. In-memory preserva rollback equivalente.
+- A linha permanece para rastreabilidade com `ativo=false`, `status=REJEITADO` e `storage_key` original; auditoria before/after registra somente categoria, versao, estado e motivo tecnico, sem chave, checksum ou URL assinada. Falha de auditoria rollbacka a transicao.
+- Teste sintetico in-memory cobre vencimento, reserva ainda valida, RBAC, empresa externa, repeticao, unicidade da chave e rollback. E2E R10 PostgreSQL foi ampliado para validar SQL real, isolamento, RBAC, rollback e linha preservada no banco efemero da CI.
+- Local: teste direcionado Produto 22 pass / 0 fail; backend completo 198 total / 188 pass / 0 fail / 10 skips condicionais sem DATABASE_URL. Typecheck/build backend, lint, audit:baseline, build frontend e git diff --check PASS. E2E PostgreSQL novo aguarda CI; nao declarar aprovado antes da execucao.
+- Arquivos: repositórios Produto in-memory/PostgreSQL, helper e service DAM existentes, testes R10 em memoria/PostgreSQL. Nenhuma migration nova, bucket, VPS, porta 3080, main ou dado real foi alterado. PR #33 permanece draft sem merge.
+- Proximo gate: CI PostgreSQL efemero verde; depois definir reconciliacao de objeto orfao e antivirus, verificar buckets/credenciais self-hosted sob autorizacao especifica e integrar ao ProdutoFormV22. Ate esse gate, nenhuma exclusao de objeto ou ativacao do StoragePort real.
+- `npm run typecheck` da raiz falhou em erros preexistentes de Base44/frontend (ex.: `base44/functions/_lib/security/entityGuardPolicy/entry.ts` e `src/api/httpApiClient.js`), fora dos arquivos deste lote. Nenhum baseline foi alterado para ocultar a falha; typecheck do backend passou.
+- Validacao posterior: commit `941d7341de754ddfa159e136cea950f4da2674ce` publicado na branch `codex/comercial-360`; workflow `35799092309` da PR #33 com frontend SUCCESS e backend SUCCESS, incluindo migration/seed sintetico e `test:postgres` efemero SUCCESS. O gate CI mencionado acima ficou aprovado; permanecem pendentes objetos orfaos, antivirus, bucket/credenciais e integracao ProdutoFormV22. PR nao mesclada; migration 021 nao aplicada na VPS.
+
+### Onda 1 Produto/PIM - rota HTTP de reconciliacao individual DAM (2026-09-22)
+- Objetivo: expor de forma restrita a rejeicao de metadados de reserva de upload vencida, implementada e validada no checkpoint anterior, sem varredura automatica nem DELETE de objeto.
+- A rota POST `/api/v1/produtos/:id/midias/reservas/:mediaId/rejeitar` no router Produto existente aceita somente body vazio, usa o contexto autenticado, devolve apenas ID/status e marca resposta `no-store`. O service aplica `Cadastros.produto.inativar`, TenantGuard, transacao unica e auditoria sanitizada; repeticao retorna 404 seguro.
+- HTTP R10 sintetico 10/10: antes do vencimento, payload adulterado, RBAC negado, outra empresa/grupo, ID invalido, sucesso 200, repeticao 404, auditoria sem chave/checksum/URL e Produto inalterado. Nenhum arquivo Storage e acessado na rejeicao.
+- Backend completo: 199 total / 189 pass / 0 fail / 10 skips locais condicionais sem DATABASE_URL. Backend typecheck/build, lint, audit:baseline, build frontend e git diff --check PASS. O typecheck da raiz permanece com erros anteriores Base44/frontend fora deste lote; PostgreSQL da rota sera verificado na CI efemera.
+- Arquivos: `server/src/api/router.ts`, `server/tests/runtime10-produto-relacoes-http.test.ts`, `STATUS_DO_PROJETO.md`. Nenhuma migration, VPS, porta 3080, main, bucket ou dado real foi alterado. PR #33 continua draft sem merge.
+- Proximo gate: confirmar CI verde; depois definir politica segura de objetos orfaos/antivirus e validar buckets/credenciais self-hosted sob autorizacao separada. A integracao do `ProdutoFormV22_Completo` permanece pendente; sem Storage ativado, o upload HTTP segue bloqueado.
+- Validacao posterior: commit `c142bf384a00267c4f3b90487f03533a7acb0f46` publicado na branch `codex/comercial-360`; workflow `35801140359` da PR #33 com frontend SUCCESS e backend SUCCESS, inclusive `test:postgres` efemero. Gate CI aprovado; PR nao mesclada e nenhuma migration aplicada na VPS.
+
+### Onda 1 Produto/PIM - contrato HTTP da reserva DAM (2026-09-22)
+- Causa: service e PostgreSQL da reserva/confirmacao ja estavam testados, mas Produto nao oferecia contrato HTTP para o fluxo em duas etapas.
+- As rotas existentes de Produto ganharam POST /:id/midias/reservas (201) e POST /:id/midias/:mediaId/confirmar (200), ambas com contexto tenant e RBAC validados no service. Confirmacao exige body estrito com apenas attemptId; resposta omite chave/checksum internos; Cache-Control no-store protege URL assinada.
+- createApp aceita StoragePort opcional para injecao controlada. Sem adapter configurado, operacao falha fechado com 503; o adapter self-hosted nao foi ativado por esta mudanca, pois bucket/credenciais exigem gate separado.
+- HTTP sintetico: 9/9 no arquivo R10, incluindo payload adulterado, tenant A/A2, RBAC, repeticao e auditoria sanitizada. Backend completo 197 total / 187 pass / 0 fail / 10 skips locais sem DATABASE_URL; backend typecheck/build, audit:baseline, lint, build frontend e diff-check PASS. npm test da raiz retornou sucesso, mas descobriu 0 testes no Windows; nao foi usado como evidencia de cobertura.
+- Arquivos: server/src/api/router.ts, server/src/app.ts, server/tests/runtime10-produto-relacoes-http.test.ts. Nenhuma migration, VPS, bucket, objeto real, porta 3080, main ou dado real foi alterado. PR #33 permanece draft sem merge.
+- Proximo gate: ativacao do StoragePort self-hosted somente apos verificacao autorizada de buckets e credenciais; antes de uso real, concluir antivirus e reconciliacao segura de reservas/orfaos. Integracao no ProdutoFormV22 continua pendente.
+- Codigo publicado em `d2da87fe4c4cf913cf283dbe11b1ee8fa3132336`; workflow `35797210045` da PR #33: frontend SUCCESS, backend SUCCESS, R10 PostgreSQL real 3 pass / 0 fail / 0 skip, incluindo service DAM. Rotas HTTP testadas sem adapter real; nenhum bucket/VPS alterado.
+
+### Onda 1 Produto/PIM - listagem HTTP segura de metadados DAM (2026-09-22)
+- Objetivo: permitir a consulta tenant-scoped das midias confirmadas no Produto existente, sem ativar Storage nem expor arquivos/URLs.
+- GET /api/v1/produtos/:id/midias reutiliza ProdutoService.listMidias, TenantGuard e RBAC de visualizacao; responde no-store e somente ID, categoria, nome, MIME, tamanho, versao, status e indicador principal. Reservas pendentes permanecem invisiveis.
+- O cliente HTTP preparado ganhou Produto.midias.list, sem habilitar Produto no piloto HTTP ou alterar o formulario V22. Nenhuma nova migration, bucket, objeto, VPS, porta 3080, main ou dado real foi alterado.
+- Testes locais: HTTP backend 10/10; cliente HTTP 9/9; backend completo 199 total / 189 pass / 0 fail / 10 skips sem DATABASE_URL; frontend explicito 602/602. Backend typecheck/build, frontend lint/build, audit:baseline e diff-check PASS. Typecheck geral da raiz continua com erros preexistentes em Base44 e no cliente HTTP, fora das linhas modificadas neste lote.
+- Arquivos: server/src/api/router.ts, server/tests/runtime10-produto-relacoes-http.test.ts, src/api/httpApiClient.js, tests/http-api-client.test.js e este status. PR #33 permanece draft sem merge.
+- Proximo gate: verificar CI PostgreSQL efemero; manter upload real bloqueado ate autorizacao para buckets/credenciais self-hosted, antivirus e reconciliacao segura de objetos orfaos. Integracao no ProdutoFormV22 ainda pendente.
+- Codigo publicado em `2e5edfaa90961fcc2a9db561ddc7fc4be8b5f324`; workflow `35802579582` da PR #33: frontend SUCCESS e backend SUCCESS, incluindo migrations/seed sintetico/test:postgres efemero. Nenhuma migration aplicada na VPS.
+
+### Onda 1 Produto/PIM - paginacao segura da listagem DAM (2026-09-23)
+- Objetivo: evitar leitura sem limite dos metadados de midia no HTTP sem ativar upload/download nem mudar os consumidores internos existentes.
+- GET /api/v1/produtos/:id/midias valida limit 1-200 e offset 0-1000000, padrao 50/0; repositories aplicam filtro Grupo/Empresa, ordenacao versao/id e LIMIT/OFFSET no banco. A resposta permanece no-store, sanitizada e com meta limit/offset. O cliente HTTP preparado aceita paginacao, sem entrar no piloto.
+- Contrato compartilhado em memoria/PostgreSQL verifica duas midias, paginas 0/1/2 e empresa externa; HTTP verifica limite invalido, reserva pendente invisivel e header no-store. Nenhuma migration, bucket, objeto, VPS, porta 3080, main ou dado real foi alterado.
+- Local: backend direcionado 32/32, cliente HTTP 9/9, backend completo 199 total / 189 pass / 0 fail / 10 skips condicionais sem DATABASE_URL, frontend explicito 602/602. Backend typecheck/build, frontend lint/build, audit:baseline e diff-check PASS. npm test frontend descobre zero no Windows, por isso houve execucao explicita. Typecheck raiz permanece com erros legados Base44/frontend; nao ha erro nas linhas DAM modificadas.
+- Proximo gate: CI da PR #33 com PostgreSQL efemero, mantendo draft sem merge. Storage self-hosted exige gate separado de buckets/credenciais, antivirus e reconciliacao segura de objetos orfaos; ProdutoFormV22 ainda nao pode associar IDs legados ao DAM canonico.
+- Codigo publicado em `ab80ef25d4e346eb7765bebd2221d076703f9b34`; workflow `35843558500` da PR #33: frontend SUCCESS e backend SUCCESS, inclusive migrations/seed sintetico/test:postgres efemero. Sem migration na VPS.
+
+### Onda 1 Produto V22/DAM - checkpoint de integracao pre-gate (2026-09-23; EM ANDAMENTO)
+- Objetivo: preparar o formulario V22 existente para Produto HTTP opt-in, variantes, equivalentes e reserva/confirmacao de midia, preservando o modo local por padrao. Nenhuma ativacao na VPS.
+- Produto V22 projeta somente campos mestre permitidos para o BFF; nao envia tenant, estoque, preco ou fiscal operacional. Modo HTTP exige resposta com ID antes do sucesso. Toggle de status legado nao opera em HTTP; inativacao usa a rota canonica. Midias so aparecem para ID UUID canonico e empresa selecionada.
+- DAM: upload privado com arquivo/MIME/tamanho/sha256, progresso/cancelamento, reserva e confirmacao. Resultado permanece QUARENTENA; nao ha publicacao nem URL local ficticia. Versao e reservada pelo backend sob lock transacional do Produto, incluindo linhas inativas. Auditoria e assinatura ficam na mesma transacao da reserva; falha rollbacka. CAD continua bloqueado ate politica de antivirus/MIME real/tamanho/download.
+- Testes locais neste checkpoint: DAM direcionado 23/23; cliente HTTP direcionado 11/11; V22/politica 4/4; backend completo antes do ultimo teste de versao 199 total/189 pass/0 fail/10 skips condicionais sem DATABASE_URL; frontend explicito antes do ultimo teste HTTP 604/604. Backend typecheck/build, frontend lint/build e audit:baseline PASS; git diff --check PASS. npm test da raiz no Windows encontra zero devido glob literal, entao os testes foram executados explicitamente. Typecheck global da raiz falha em baseline amplo Base44/frontend e tambem sinaliza tipos do cliente HTTP; nao foi mascarado.
+- Riscos abertos: a flag Produto HTTP permanece DESLIGADA por padrao. Antes de ativacao ampla, validar todos os consumidores legados de Produto, inclusive contagens locais e subscribe, e contexto autenticado. Workflow de midia alem de QUARENTENA/APROVADO/REJEITADO/INATIVO, antivirus real, reconciliacao de objeto orfao e publicacao controlada ainda NAO estao concluidos. Nao declarar macroincremento fechado.
+- Proximo passo do mesmo macroincremento: completar contratos/estados DAM e testes PostgreSQL efemeros; harmonizar consumidores do Produto HTTP sem misturar fonte local/canonica; somente depois considerar gate especifico de VPS para buckets, credenciais e antivirus. Nenhuma migration 001-021 foi alterada/aplicada na VPS, nenhum dado real foi usado, PR #33 permanece draft sem merge.
+- Revalidacao final deste checkpoint: backend 200 total / 190 pass / 0 fail / 10 skips condicionais; frontend explicito 607/607. Produto HTTP notifica subscribers apenas apos create/update/delete confirmado e nao apos falha. CI PostgreSQL e codigo de workflow/publicacao de midia seguem pendentes, sem aprovacao presumida.
+- Checkpoint publicado em `8500cc43ad14eef1052a81c1d3101861acb294c2`; workflow `35850491479` da PR #33: frontend SUCCESS e backend SUCCESS (migrations/seed/test:postgres efemeros). A PR continua draft, sem merge e sem ativacao na VPS. O macroincremento completo permanece aberto pelos riscos descritos acima.
+
+### Onda 1 Produto V22/DAM - isolamento do opt-in HTTP (2026-09-23; EM ANDAMENTO)
+- Causa: a flag `VITE_ERP_HTTP_PRODUTO` roteava globalmente Produto ao BFF, mas contadores e consumidores operacionais ainda consultam a fonte local. Isso misturava fontes e podia enviar atualizacao legada ao backend canonico.
+- Correcao: Produto saiu do proxy global do piloto HTTP; o V22 chama explicitamente `getHttpProdutoApi()` apenas para Produto UUID canonico quando a flag esta ligada. Registros legados permanecem no fluxo local, sem envio de ID legado ao BFF. Flag segue desligada por padrao.
+- Escopo/seguranca: nao altera tenant, RBAC, auditoria, schema, estoque, preco, fiscal ou producao. Os controles backend existentes continuam obrigatorios; a troca de fonte global continua bloqueada ate consumidores e contagens serem migrados e testados.
+- Validacao: testes focados 17/17; frontend completo 608/608; lint, build, audit:baseline e diff-check PASS. `npm run typecheck` global continua FAIL em erros anteriores de Base44/frontend; nenhuma linha alterada de base44Client/runtimeBackend ou logica modificada do V22 apareceu no diagnostico. Sem DATABASE_URL neste computador, PostgreSQL real depende da CI efemera.
+- Arquivos: `src/api/runtimeBackend.js`, `src/api/base44Client.js`, `src/components/cadastros/ProdutoFormV22_Completo.jsx`, testes HTTP/V22 e este status.
+- Pendente do mesmo macroincremento: navegacao/listagem canonica e contexto autenticado para opt-in real; workflow e metadados DAM completos, antivirus real fail-closed, reconciliacao segura de objeto orfao e politica de publicacao. Gate VPS de bucket/credenciais segue separado; nenhuma migration remota, bucket ou dado real foi alterado.
+- Proximo passo: concluir esses contratos e fluxos antes de qualquer ativacao ampla, com testes PostgreSQL/CI da PR #33; PR permanece draft sem merge.
+
+### Onda 1 Produto V22 - workflow canonico no formulario (2026-09-23; EM ANDAMENTO)
+- O V22 existente agora mostra transicoes do workflow Produto conforme estado atual e permissao especifica (`editar`, `aprovar-conteudo`, `publicar`, `inativar`). Nao envia tenant no body; o backend existente continua impondo TenantGuard, RBAC, transacao, auditoria e outbox de publicacao.
+- A interface so confirma sucesso quando a API devolve o estado solicitado. Erro, conflito ou falha de recarga sao exibidos sem sucesso falso. Publicacao de Produto nao equivale a aprovacao/publicacao de arquivos: metadados DAM seguem em QUARENTENA, sem URL publica.
+- Testes da policy/V22 7/7, frontend completo 610/610, lint e build PASS; diff-check PASS. Typecheck global continua FAIL no baseline anterior; nenhum diagnostico novo na secao de relacoes/DAM ou na policy. Nao houve alteracao de backend/migration; PostgreSQL efemero sera revalidado pela CI da PR #33.
+- Arquivos: formulario V22, secao de relacoes/DAM existente, policy HTTP existente, testes V22 e este status. Sem modulo/tela/repositorio paralelo.
+- Pendencias do macroincremento: navegacao canonica, autenticacao para opt-in real, workflow de arquivos com antivirus comprovado, conciliacao de orfaos e publicacao controlada. Buckets/credenciais self-hosted permanecem sujeitos ao gate VPS separado.
+- PR #33 permanece draft; nenhuma migration aplicada na VPS, bucket criado, porta 3080 alterada ou dado real usado.
+
+### Onda 1 Produto V22/DAM - Gate de identidade HTTP (2026-09-23; BLOCKED para ativacao)
+- Verificacao antes da navegacao canonica: `server/src/auth/foundation.ts` declara `mode: dev_headers` e informa que JWT Supabase Auth ainda e futuro. `server/src/middleware/requestContext.ts` aceita `X-Actor-Id`, `X-Group-Id` e `X-Empresa-Id` da request; `server/src/app.ts` aplica `scopeMiddleware` sem autenticacao JWT previa. O cliente HTTP le o escopo de `erp_runtime_scope` no localStorage.
+- Impacto: Grupo/Empresa e RBAC do Produto existem no service/backend, mas a identidade de entrada da API nao e autenticada criptograficamente. Um navegador nao pode ser tratado como autoridade para actorId. Nao expandir o opt-in Produto para uma listagem de uso operacional nem habilitar `VITE_ERP_HTTP_PRODUTO` em deploy ate esse gate ser fechado.
+- Decisao segura: manter o Produto HTTP explicito e desligado por padrao; preservar a listagem/contagens legadas, sem misturar fontes ou anunciar homologacao falsa. Nenhuma rota, token, bucket, migration ou VPS foi alterada nesta verificacao.
+- Proximo lote tecnico (P0 autenticacao, antes da navegacao): integrar Supabase Auth self-hosted ao middleware HTTP existente, validar assinatura/issuer/audience/expiracao do JWT e derivar actorId do token; recusar headers de identidade adulterados; vincular Grupo/Empresa a claims/perfil autorizado no backend; testar 401/403, tenant A/B, revogacao/expiracao e auditoria. Contrato/provedor e gate de ambiente precisam ser comprovados antes da ativacao.
+- DAM permanece QUARENTENA sem antivirus real, reconciliacao de objeto orfao e politica de publicacao. Essas pendencias nao sao resolvidas por este gate de identidade.
+- Validacao documental: leitura dirigida de `auth/foundation`, middleware, app, cliente HTTP e service Produto; sem mudanca de runtime, testes de aplicacao nao se aplicam; executar `git diff --check` antes do commit. PR #33 permanece draft e sem merge.
+
+### P0 autenticacao HTTP - identidade Supabase self-hosted (2026-09-23; codigo pronto, gate de ambiente pendente)
+- Causa: a API aceitava X-Actor-Id como identidade sem verificacao. O opt-in Produto HTTP continua desligado enquanto o ambiente real e os perfis nao forem homologados.
+- No modo supabase_user, o middleware existente valida o Bearer no Auth self-hosted via /auth/v1/user antes de interpretar escopo. ActorId vem somente da identidade retornada; cabecalhos X-Actor divergentes sao rejeitados, ausencia/token invalido retorna 401 e indisponibilidade do Auth retorna 503 sem registrar token. Health, ready e meta continuam publicos.
+- Configuracao: ERP_AUTH_MODE=dev_headers somente em dev/test; NODE_ENV=production ou ERP_ENV=prod exige supabase_user, SUPABASE_URL e SUPABASE_ANON_KEY. Metadata anuncia o modo efetivo; service role nao e exposta. Grupo/Empresa seguem como escopo solicitado e os guards existentes validam vinculo/permissao no backend.
+- Arquivos: server/src/middleware/requestContext.ts, server/src/app.ts, server/src/config/env.ts, server/src/auth/foundation.ts, server/src/api/router.ts, server/tests/runtime01.test.ts e server/.env.example. Nenhuma migration, VPS, bucket, porta 3080, main ou dado real foi alterado.
+- Testes sinteticos: middleware isolado e HTTP createApp (ator verificado, spoof, token ausente/invalido, outage e metadata); runtime01 12 pass/0 fail/1 skip condicional. Backend completo 204 total/194 pass/0 fail/10 skips locais sem DATABASE_URL; backend typecheck/build PASS. Frontend 610/610, lint, build, audit:baseline e diff-check PASS.
+- Limite: validacao criptografica/expiracao e feita pelo Auth self-hosted; ainda nao houve prova contra o endpoint real, nem vinculo Auth user.id ↔ profiles.id no banco da VPS. Nao considerar gate operacional aprovado, nao ligar Produto HTTP nem alterar deploy ate homologacao autorizada e teste 401/403 com usuarios reais de ensaio e empresas A/B.
+- Proximo passo P0: no gate de ambiente autorizado, conferir endpoint interno, variaveis sem expor valores, vinculo de perfis e RBAC real. Depois retomar navegacao canonica do Produto V22 e pendencias DAM, sem confundir este codigo com ativacao.
+- Commit funcional `ca54c0bbd19083a3ed3361ab9faddc0cc856805f` confirmado no remoto. Workflow `35860608394`: frontend SUCCESS, backend SUCCESS, inclusive migrate/seed/test:postgres efemeros na CI. PR #33 permanece draft e sem merge.
+
+### P0 autenticacao HTTP - vinculo Auth/Perfil e isolamento tenant (2026-09-23; CI PostgreSQL pendente)
+- Causa: Supabase Auth retorna auth_user_id, mas RBAC, created_by e auditoria do ERP usam profiles.id. O checkpoint anterior ainda atribuía o UUID Auth a actorId; rotas legadas podiam confiar em Grupo/Empresa solicitados sem consultar o perfil.
+- O middleware existente agora resolve profiles.id por auth_user_id, exigindo perfil ativo no Grupo, Empresa pertencente ao Grupo e escopo compativel com profiles.empresa_id. Perfil de empresa nao acessa visao do Grupo; perfil de Grupo segue a regra atual de acesso as empresas do Grupo. Escopo invalido retorna 400, perfil/vinculo ausente 403, indisponibilidade do banco 503. Header X-Actor-Id so e aceito se coincidir com profiles.id.
+- ERP_AUTH_MODE=dev_headers passa a ser permitido somente em ERP_ENV=dev com NODE_ENV nao production; homologacao e producao exigem supabase_user e configuracao Auth. Nenhuma migration ou modulo paralelo foi criado.
+- Testes sinteticos verificam ator Auth distinto de perfil, leitura e POST entre Grupo/Empresa A/B, perfil ausente/inativo, header adulterado, falha DB e ausencia de token. Teste SQL com tabelas temporarias ON COMMIT DROP foi incluido na suite R01AUTH do runner test:postgres; nao usa dados reais nem persiste fixtures.
+- Local: backend completo 205 total / 194 pass / 0 fail / 11 skips condicionais sem DATABASE_URL; runtime01 12 pass / 0 fail / 2 skips; backend typecheck/build PASS. Frontend explicito 610/610, lint/build e audit:baseline PASS; git diff --check PASS. Typecheck global da raiz continua FAIL em erros anteriores Base44/frontend, fora dos arquivos deste lote.
+- Arquivos: server/src/middleware/requestContext.ts, server/src/app.ts, server/src/config/env.ts, server/tests/runtime01.test.ts, server/scripts/runPostgresTests.mjs e este status. PR #33 permanece draft, sem merge; nenhuma VPS, porta 3080, migration remota, bucket ou dado real foi alterado.
+- Proximo gate: sob autorizacao separada, homologar endpoint Auth self-hosted e vinculo auth_user_id com profiles.id no ambiente DEV real. Produto HTTP continua desligado ate alinhamento do cliente e do RBAC operacional.
+- Commit funcional `279e74ba23ab2f3bbda6facfafc0162dc10ff8e3` confirmado no remoto. Workflow `35863485341`: frontend SUCCESS, backend SUCCESS, migrations/seed/test:postgres efemeros SUCCESS; R01AUTH 14 executados / 14 pass / 0 fail / 0 skip. PR #33 segue draft sem merge.
+
+### P0 autenticacao HTTP - cliente nao forja ator com Bearer (2026-09-23; CI pendente)
+- Causa: o cliente HTTP enviava token e X-Actor-Id/X-Actor-Email juntos; actorId vindo do escopo local pode ser auth_user_id e nao profiles.id, gerando conflito com o backend e permitindo identidade ambigua na request.
+- O HttpApiClient existente agora envia Authorization: Bearer somente quando ha token string nao vazio. Nesse caso omite ambos os headers de ator, que passam a ser derivados pelo backend. Grupo/Empresa seguem como escopo solicitado, validado no servidor. Sem Bearer, cabecalhos legados sao preservados para o modo local/dev.
+- Testes novos verificam token sem headers de ator, sem token em URL/body, contexto Grupo/Empresa preservado, modo legado inalterado e HTTP 401 sem fallback local ou sucesso falso. Nenhum modulo, tela ou rota foi criado.
+- Validacao local: testes direcionados 15/15; frontend explicito 613/613, lint, build, audit:baseline e git diff --check PASS. Typecheck global segue FAIL no baseline anterior Base44/frontend, incluindo erros ja conhecidos nas linhas 266+ do cliente HTTP; nenhuma linha alterada neste lote apareceu no diagnostico. Backend nao foi modificado e a CI completa da PR repetira os checks backend/PostgreSQL.
+- Arquivos: src/api/httpApiClient.js, tests/http-api-client.test.js e este status. Nenhuma VPS, main, porta 3080, migration, bucket, credencial ou dado real foi alterado; PR #33 segue draft sem merge.
+- Limite: a origem do token e do escopo ainda depende do fluxo de autenticacao do cliente a homologar. Produto HTTP continua desligado; nao interpretar este ajuste como autorizacao de uso operacional.
+- Proximo gate: homologar o Auth self-hosted e a associacao auth_user_id/profiles.id em ambiente DEV com autorizacao especifica, antes de ativar Produto HTTP.
+- Commit funcional `49c8b7e3061a0d19e0b772eb88076b743bd2c004` confirmado no remoto. Workflow `35865016318`: frontend SUCCESS, backend SUCCESS, incluindo test:postgres efemero. PR #33 permanece draft, sem merge.
+
+### Onda 1 DAM - contrato de varredura fail-closed e gate DEV somente leitura (2026-09-23)
+- O `StoragePort` existente recebeu `MalwareScanPort` e resultado vinculado a Grupo, Empresa, ator, Produto, chave, nome, MIME, tamanho, SHA-256 e versao. `assertCleanMalwareScan` rejeita ausencia, `INFECTED`, `ERROR`, scanner/data invalidos e qualquer divergencia de objeto ou tenant. Nenhum scanner ficticio, endpoint ou transicao para aprovado/publicado foi implementado; midia continua em quarentena.
+- Teste sintetico direcionado: 10/10, incluindo 14 resultados de varredura rejeitados. Backend completo com concorrencia 1: 206 total / 195 pass / 0 fail / 11 skips condicionais sem DATABASE_URL. A primeira execucao paralela falhou por `Fatal process out of memory: Zone` com cerca de 0,8 GB livres; a repeticao serial passou sem mudar testes ou runtime. Backend typecheck/build, frontend lint/build, audit:baseline e git diff --check PASS.
+- Gate VPS somente leitura autorizado pelo usuario, mas nao executado: a ferramenta da Web Console retornou `trusted Node process exited unexpectedly; kernel reset, rerun your request` em tres inicializacoes, inclusive apos reset. Nao ha fato novo comprovado sobre API 3080, Auth, endpoint interno, schema ou contagens reais; nao inferir estado da VPS do codigo/CI.
+- Pre-requisitos do teste Auth controlado na Web Console: acesso funcional, confirmar identidade da VPS e metadata da API oficial sem token; verificar saude e endpoint interno do Auth sem valores secretos; conferir apenas schema/contagens de auth.users, profiles e vinculos Grupo/Empresa; confirmar modo auth efetivo da API; definir identidades de ensaio autorizadas e cenarios 401/403 entre Empresa A/B. Nenhuma query nominal, mudanca de configuracao, migration, restart ou promocao autorizada por este checkpoint.
+- Arquivos: server/src/services/storagePort.ts, server/tests/supabase-storage-adapter.test.ts e este status. PR #33 permanece draft sem merge; nenhuma VPS, porta 3080, bucket, credencial, dado real ou migration remota foi alterado.
+- Proximo gate: retomar precheck somente leitura quando a Web Console estiver funcional. No codigo, integrar scanner real e evidencia verificavel em transicao de quarentena sob gate separado; ate la, nenhuma midia pode ser aprovada/publicada por este contrato.
+- Commit `e18f7240d9c190446c7e91a9887998f909db35ba` publicado e SHA remoto confirmado. CI [35870876948](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/35870876948): frontend SUCCESS, backend SUCCESS, migrate e test:postgres efemeros SUCCESS. PR #33 continua draft, sem merge.
+
+### Gate DEV - integracao Hostinger MCP e precheck somente leitura (2026-09-23; BLOQUEADO)
+- Codex local: `hostinger` adicionado como MCP HTTP remoto `https://mcp.hostinger.com` via CLI, sem API token em config/repo. OAuth pelo navegador concluido; `codex mcp list` mostra enabled/OAuth. Uma nova sessao Codex carregou o servidor e enumerou apenas 14 ferramentas `agency_hosting_*` (website, dominio, cache, cron, database e SSL); nenhuma ferramenta VPS de inventario/status foi exposta. Nenhuma ferramenta Hostinger de mutacao foi chamada.
+- Cursor local: `~/.cursor/mcp.json` configurado separadamente com somente URL remota Hostinger; autenticacao OAuth do Cursor ainda nao foi comprovada. Nenhum token foi copiado do Codex ou salvo no repositorio.
+- Web Console Hostinger: link informado pelo usuario `https://bos2.hostingervps.com/4423/`, mas a ferramenta de navegador desta sessao falhou antes de abrir a aba: `windows sandbox failed: helper_unknown_error: apply deny-read ACLs`. O prompt `root@srv1982741` foi informado pelo usuario, nao verificado por ferramenta nesta execucao.
+- Fatos VPS comprovados neste checkpoint: nenhum. Containers, API 3080, Auth, PostgreSQL, migrations e servicos Comercial 360 nao foram consultados; nenhum gate operacional foi aprovado. Nao houve SSH, migration, seed, restart, promocao, alteracao de bucket, configuracao ou dado real.
+- Para prosseguir: habilitar as ferramentas VPS no MCP da conta Hostinger, reiniciar/recarregar sessao Codex e confirmar ferramenta read-only de VPS; ou executar na Web Console os comandos de auditoria sanitizados ja fornecidos e trazer somente a saida filtrada. So entao verificar pre-requisitos e homologar Auth/perfis. Produto HTTP permanece desligado; PR #33 draft sem merge.
+
+### Comercial 360 - reconciliacao do documento mestre (2026-09-23; EM EXECUCAO)
+- Objetivo: alinhar o programa omnicanal ao estado verificavel da PR #33, sem confundir codigo e CI efemera com implantacao DEV.
+- Branch `codex/comercial-360` no inicio deste checkpoint: HEAD local/remoto `865e23d29ed72d6b00180fc52a4bde572f85c864`; PR draft e sem merge; CI `35873286965` frontend/backend/PostgreSQL efemero SUCCESS.
+- Documento mestre corrigido: migrations 001-021 no repositorio, Produto/PIM/DAM e Auth preparados em codigo, Produto HTTP desligado, midia em QUARENTENA, scanner real ausente e Gate C sem evidencia VPS. Ondas 1/4/5 nao foram declaradas concluidas.
+- Multiempresa, RBAC e auditoria existentes nao foram alterados por este checkpoint documental. Nenhuma migration, bucket, seed, container, porta 3080, segredo ou dado real foi acessado ou modificado.
+- Gate C DEV segue BLOQUEADO: MCP Hostinger autenticado nao expos ferramenta VPS read-only; Web Console nao abriu na automacao desta sessao. Nao inferir runtime, Auth, migrations ou buckets reais da CI.
+- Validacao documental: `git diff --check`; testes de aplicacao dispensados porque nao ha alteracao de runtime. Commit/SHA remoto e workflow subsequente devem ser registrados apos publicacao.
+- Proximo passo P0: obter saida sanitizada da Web Console ou ferramenta VPS read-only para precheck Auth/perfis; em paralelo, evoluir DAM/Produto existentes em codigo sem ativar HTTP nem publicacao.
+
+### Onda 1 DAM - adapter ClamAV/clamd preparado (2026-09-23; EM EXECUCAO)
+- Causa: `MalwareScanPort` era apenas contrato; nao havia varredura real. O adapter Supabase Storage existente agora implementa INSTREAM em socket local configurado explicitamente, buscando o objeto privado com credencial apenas backend e verificando tamanho/SHA-256 antes de aceitar `stream: OK` ou `FOUND`.
+- Sem socket/timeout configurado, MIME divergente, objeto incompleto, checksum errado, timeout, erro ou resposta desconhecida, a varredura falha fechada. `CLEAN` vincula Grupo, Empresa, Produto, ator, chave, versao e hash; nao aprova conteudo nem publica midia. Nenhum wiring operacional foi ativado.
+- Estruturas reutilizadas: `SupabaseStorageAdapter`, `MalwareScanPort`, `assertCleanMalwareScan` e teste de storage existentes. Sem service, modulo, tela, repository, migration ou endpoint paralelo. A policy continua privada e midias continuam em QUARENTENA.
+- Validacao local: adapter 12/12; backend completo serial 208 total / 197 pass / 0 fail / 11 skips condicionais sem DATABASE_URL; backend typecheck/build PASS; frontend 613/613, lint/build/audit:baseline PASS; git diff --check PASS. Typecheck global frontend FAIL no baseline legado Base44/frontend (2034 linhas diagnosticas), sem mudanca frontend neste lote.
+- Os testes do protocolo usam servidor sintético local, nao scanner real nem PostgreSQL DEV. CI da PR validara PostgreSQL efemero; nenhuma VPS, bucket, migration remota, porta 3080, segredo ou dado real foi tocado.
+- Risco/rollback: adapter permanece inativo ate gate especifico para instalacao/configuracao e prova de scanner real; rollback do codigo por revert do commit sem alterar metadados ou objetos.
+- Proximo passo Onda 1: integrar a evidencia de scan ao workflow de quarentena e aprovacao em transacao, sem confundir scan limpo com aprovacao comercial; depois reconciliacao de orfaos e publicacao separada. Gate C Auth/DEV permanece bloqueado sem evidencia sanitizada da VPS.
+
+### Onda 1 DAM - assinatura e prazo total da varredura (2026-09-23; EM EXECUCAO)
+- Objetivo: impedir que um resultado `stream: OK` do clamd sintetico seja aceito para bytes com assinatura incoerente com o MIME declarado e impedir espera indefinida por resposta parcial.
+- No `SupabaseStorageAdapter.scan` existente, tamanho/SHA-256 continuam obrigatorios e a assinatura dos primeiros bytes passa a ser verificada antes do veredito; o socket tem prazo total configurado, independentemente de atividade parcial.
+- Testes sinteticos cobrem MIME/assinatura forjados com hash correto e scanner sem resposta. Nenhum scanner real, estado de midia, RBAC, tenant, auditoria, rota ou migration foi alterado. Midia continua QUARENTENA e Produto HTTP desligado.
+- Validacoes locais: testes direcionados 12/12; backend serial 208 total / 197 pass / 0 fail / 11 skips condicionais sem DATABASE_URL; backend typecheck/build, frontend lint e audit:baseline, `git diff --check` PASS. Frontend nao foi alterado; a CI da PR repetira frontend/backend/PostgreSQL efemero. Sem VPS, bucket, 3080, dados reais ou merge.
+- Proximo passo: definir persistencia tenant-scoped de evidencia de scan e revisao comercial separada antes de adicionar transicao de QUARENTENA; gate DEV real continua pendente.
+
+
+## Incidente proprietário — candidato Codex 2026-09-27
+
+- Branch `codex/acesso-owner-auditoria-segura`, base main `0acb6ac1ca0267f3e253904c633a5dc46aa2472e`. Codex implementa e Cursor revisa; não aplicar antes de revisão independente e CI do HEAD.
+- Auditoria na conexão efetiva da API: banco postgres; um Auth proprietário existente, nenhum perfil ativo vinculado; Grupo CPA e duas empresas ativas já existentes. Proprietário autorizou reaproveitamento; sem novo cadastro, renomeação ou alteração de Auth nesta rodada. Backup privado em formato custom gerado e listagem do arquivo validada; restauração completa não executada.
+- Sessão e middleware convergem: vínculo de empresa restringe mesmo admin; perfil explicitamente de grupo permite as empresas ativas do grupo, sem fallback silencioso. Cabeçalhos não substituem Bearer verificado.
+- Script existente passa a AUDIT por padrão, IDs explícitos sem UUID fixture como fallback, prova banco API/direto, preflight sem mutação, backup antes de escrita. APPLY reutiliza existentes; BOOTSTRAP exige autorização separada, senha no terminal seguro e bloqueia senha em ambiente. Grant/demote geram auditoria atômica minimizada; falha no audit reverte perfil.
+- Procedimento candidato: canário API/SPA em rede privada e loopback 3086/3087; build com label de SHA; promover os mesmos image IDs somente após readiness/proxy/identidade fabricada/login bundle. Preservar 3080/3081, imagens de rollback, snapshots seletivos e backup SQL. Rollback de imagens não desfaz banco; restore seletivo de perfil é gate independente.
+- Validação local backend: 277 PASS / 0 FAIL / 15 SKIP (292); testes PGlite executam SQL real e preflight real. Backend typecheck/build e lint aprovados. Frontend typecheck apresenta dívida preexistente fora dos arquivos alterados; suíte local sofre restrições do ambiente Windows; build frontend aprovado com --configLoader native (bundler de config bloqueado por sandbox) — resultados da CI serão registrados no PR, sem alegar aprovação inexistente.
+- Estado: IMPLEMENTADO candidato; revisão/CI/merge/deploy ainda pendentes. VPS mantém imagens anteriores, sem deploy nesta rodada. Acesso não resolvido até logout/login real, seleção das duas empresas e Comercial/Configurações testados pelo proprietário. Canais omnicanal continuam OFF e HD fora da intervenção.
+
+## Codex — acesso96: correções da revisão de segurança (2026-09-27)
+
+- Candidato próprio; sem VPS, grant, merge ou novos cadastros. Corrige os quatro achados da review5330636163 no HEAD4fea5a6.
+- `.dockerignore` exclui backups privados do contexto do build SPA, evitando dump e env de recuperação no COPY/intermediate cache.
+- Canário consulta identidade efetiva do banco e compara com o banco direto antes de provisionar/promover; divergência preserva oficiais e limpa somente candidatos.
+- Guard de tenant e auditoria usam o mesmo vínculo email OU Auth do perfil sintético; vínculo de outro Grupo aborta a transação, e email divergente no mesmo Grupo recebe before/after auditável.
+- SQL real PGlite4 PASS/0 FAIL, incluindo audit-failure rollback e vínculo Auth com email divergente. Backend completo277 PASS/0 FAIL/15 SKIP; typecheck/build/lint/audit/diff PASS. Teste Bash novo preservado para CI Linux: sandbox Windows bloqueou mkdir/traversal, não houve execução VPS nem expectativa enfraquecida.
+- Revisão Cursor e CI do novo HEAD obrigatórias; CI anterior1077 não aprova estas mudanças. Após os gates: CI PUSH main, backup fresco, canário/APPLY, SHA/digests e teste real do proprietário. Canais OFF.
+- Validação frontend local: Vite/esbuild bloqueado por ACL de leitura do sandbox Windows (Access is denied ao resolver vite.config.js). Não declarar build/frontend/npm test completo local aprovado; CI Linux do novo HEAD executará frontend e harness Bash integral. Nenhuma configuração de segurança/teste removida para contornar o ambiente.
+
+## Acesso proprietário — falha operacional pg_read_file (2026-09-27)
+
+- #96 mesclada na main 56dae6966ae39a11eac3064ca7bb0d67553e7765 após parecer Cursor sobre 23252cc e CI; CI PUSH main #1135/run36326407270 SUCCESS frontend/backend.
+- VPS atualizada para esse SHA; AUDIT, identidade efetiva do banco, backup custom e canário API/SPA aprovados. APPLY abortou no provisionamento: `permission denied for function pg_read_file`, transação revertida, nenhuma promoção. Oficiais preservados; canário antigo exclusivamente localhost3086 parado reversivelmente com container/imagem preservados. Backups privados preservados.
+- Correção candidata em branch própria: JSON por COPY do cliente psql tanto na concessão quanto no restore seletivo, sem conceder leitura de arquivos do servidor nem elevar o usuário PostgreSQL. Preserva locks, validação de tenant, auditoria, transação e decisões do proprietário. Teste PostgreSQL CI com NOSUPERUSER/NOBYPASSRLS verifica leitura negada e COPY bem-sucedido, inclusive aspas/barra/acentos e comando real do restore.
+- Ainda requer CI do novo HEAD e revisão independente Cursor antes de merge/APPLY. Não declarar acesso/deploy concluído. Login real, duas empresas e Comercial/Configurações continuam pendentes; canais OFF. Nenhuma migration ou dado real publicado.
+# Incidente P0 — seleção Grupo/Empresa após login proprietário (2026-09-27)
+
+- Base sincronizada: main `3e327ea08cc638f84816b2f7e37c143a705f7f0c`; branch própria `codex/acesso-contexto-grupo`.
+- Reprodução: sessão Auth válida lista empresas, mas o hook de troca usa `Empresa.filter` do espelho local, cujo contexto pode ser outro; `usePermissions` prioriza PerfilAcesso local vazio. Hooks independentes não recebem a troca e restore HTTP escolhe primeira empresa mesmo na visão Grupo.
+- Correção no existente: contexto HTTP usa empresas/perfil revalidados no BFF; permissões HTTP vêm do usuário revalidado; evento de troca atualiza UserProvider/hooks. Visão Grupo é preservada para admin de perfil sem empresa; admin de filial não ganha Grupo ou outra empresa. Backend/RLS/RBAC continuam barreiras definitivas; preferências do navegador não autorizam servidor.
+- Regra operacional: Grupo consolida e compartilha cadastros; cada venda/operação que exige empresa mantém empresa responsável explícita. NF é emitida pela empresa jurídica. Esta correção não torna endpoints de escopo Empresa em consultas globais e não homologa ondas pendentes, canais, fiscal ou legado.
+- Testes sintéticos: hooks reais compilados exercitam troca Grupo/A/B sem acessar filtro local e permissões servidor com perfil local vazio; restore/revogação/empresa adulterada/filial restrita cobertos. Focados 31 PASS/0 FAIL. Lint e audit baseline PASS; build PASS com configLoader runner (loader padrão bloqueado por acesso a diretório ancestral no sandbox Windows).
+- Checks completos Windows: frontend 664 PASS/52 FAIL de execução de scripts Bash/caminhos/permissões locais; CI Linux deverá validar suíte integral, sem enfraquecer testes. Typecheck frontend: main 1625 diagnósticos preexistentes, candidato 1623, sem novos pares arquivo/código; duas falhas de tipagem do hook corrigidas. Nenhuma migration, cadastro, grant ou implantação executada neste lote.
+- Gate: revisão independente Cursor do HEAD final + CI verde; depois build/canário/backup/rollback de API/SPA e teste proprietário de logout/login/Grupo/ambas empresas/Comercial/Administração. Acesso ainda NÃO resolvido até prova implantada e confirmação do proprietário.
+
+## P0 — Guard HTTP dos módulos e catálogo explícito do proprietário (2026-09-27)
+
+- Base main `5dfa7562d01eae0efb39bf2f1b2e8409ba640f33`; branch própria `codex/acesso-guard-http`. Proprietário confirmou seleção Grupo/A/B, mas módulos continuam restritos: acesso ainda não resolvido.
+- Causa: `ProtectedSection` consulta `base44.functions.entityGuard` local mesmo em modo HTTP; perfil canônico anterior cobre apenas Cadastros/Comercial/Sistema. Nenhum perfil sintético é prova de autorização real.
+- Correção no existente: facade encaminha entityGuard ao GET auth/session já existente. Bearer revalidado no Auth, perfil/permissões e empresas ativas carregados no banco a cada chamada; seletor de perfil só pode pertencer à identidade autenticada. JSON estrito/bounded; parâmetros cliente não concedem role/permissões. Resposta somente allowed, no-store, sem Bearer na URL. Mutações continuam com RBAC/RLS próprios.
+- Grupo exige perfil admin sem empresa; empresa exige vínculo ativo no mesmo grupo. Guard normaliza vocabulário de apresentação; permissões canônicas de mutação permanecem exatas. Cache HTTP de aprovação desativado; resultado UI associado ao perfil/permissões/contexto e ACK antigo ignorado após troca.
+- Perfil explícito do proprietário reaproveita catálogo de módulos/seções/abas do editor de acessos existente e Contratos existente; preserva contratos canônicos e auditoria somente visualizar/exportar. JSON operacional e árvore TS têm paridade testada. Não há wildcard, novo módulo, tenant, Auth, migration, alteração de filiais ou ativação de canais.
+- Testes focados: 36 frontend + 7 backend PASS/0 FAIL, incluindo fachada real sem fallback local, componente real/cache/ACK, grupo/A/B, filial restrita, identidade/grupo/empresa fabricados, sessão expirada, revogação imediata e rejeição de permissões no payload. Backend completo 281 PASS/0 FAIL/16 SKIP (297). Backend typecheck/build, lint, audit baseline e diff-check PASS; SPA build PASS com configLoader runner.
+- Limitações locais: loader Vite padrão bloqueado por diretório ancestral no sandbox Windows; runner aprovado. Frontend completo 668 PASS/52 FAIL de scripts Bash/caminhos/permissões Windows (mesma classe de infraestrutura já registrada); suíte Linux/PG obrigatória na CI. Typecheck frontend continua com baseline de diagnósticos preexistentes; novos erros de tipagem do cliente desta alteração corrigidos, sem mascarar baseline.
+- Gate obrigatório: Cursor revisar HEAD final + CI verde antes merge/deploy. Aplicação usa procedimento existente com backup fresco, canário API/SPA, mesmo image ID promovido, grant somente perfil proprietário existente com antes/depois auditável e rollback seletivo de perfil/imagens; preservar 3080, backups e 06A. Rollback de código anterior reintroduz guard local e não prova acesso funcional. Nenhum grant/merge/deploy executado neste lote.
+- Próximo P0: implantar candidato aprovado e validar logout/login real nos três contextos, Comercial, Administração e demais módulos; confirmação final do proprietário. Acesso à tela não equivale a homologação de todos os fluxos comerciais/fiscais ou endpoints ainda incrementais.
+
+### Revisão independente #101 — correções B1/B2 no mesmo candidato
+- Cursor revogou parecer do HEAD d336734f em HANDOFF 20:18Z: campos entity_name/operation/function_name enviados pelo Layout causavam 422; paths reais Sistema.Configurações.Gerais e Sistema.Segurança não constavam do catálogo do owner.
+- Schema agora aceita somente esses três hints bounded opcionais, sem usá-los como identidade/permissão; role/permissoes/keys desconhecidas continuam 422. Payloads exatos do Layout testados (entidade/create e função), hints não autorizam módulo inexistente e tamanho excessivo é rejeitado.
+- Árvore owner preserva Configurações e inclui Gerais/Herança/Versionamento/Conflitos e Segurança/Políticas/Governança/Monitoramento/AcessoRealtime/Backup já existentes. Caminhos reais testados no backend HTTP e hook frontend; Auditoria.excluir continua negado. Não foi adicionado bypass de role nem criada tela/módulo.
+- Delta focado 37 frontend + 7 backend PASS; backend completo 281 PASS/0 FAIL/16 SKIP; typecheck/build backend, lint, audit, diff-check e build SPA runner PASS. CI/revisão do HEAD corrigido necessárias. Aprovação/CI do d336734f não autorizam este delta; nenhum merge/grant/deploy realizado.
+- Completação dos paths B2 conferida nos callers reais: Configurações.Fiscal/Integrações/IA/ConflictPolicy/Notificações incluídos explicitamente; painel de notificações existente corrigido de sequência de aliases para path Configurações.Notificações, sem remover funcionalidade nem autorizar paths desconhecidos. Testes backend e hook real cobrem todos esses paths.
+
+## CODEX — retirada de snapshots reais do bundle publico (2026-10-07)
+
+| Campo | Estado |
+|---|---|
+| Objetivo | Conter exposicao de snapshots reais do ERP novo no repositorio e nos assets publicos atuais |
+| Causa | Dois JSONs reais em `public/`; modo local e pagina de recuperacao buscavam automaticamente o snapshot por URL publica |
+| Mudanca | Retirados os dois assets da branch; hidratacao automatica removida; recuperacao local exige selecao explicita de arquivo e bloqueia host remoto; ignore e testes impedem regressao |
+| Seguranca | Nenhum valor real no diff novo; copias privadas preservadas; historico Git e build implantado ainda exigem tratamento coordenado |
+| Multiempresa | Recuperacao manual rejeita Grupo/Empresa incoerentes e IDs duplicados; nenhuma carga operacional afetada |
+| Testes | Foco 4/4, audit:baseline, lint, build e diff-check PASS; `dist` sem os dois assets. `npm test` raiz falha em guards bash/VPS no Windows; typecheck raiz falha amplamente fora do diff. Sem WSL/Docker local; CI Linux e gate de merge pendentes |
+| Pendencia | PR/CI/revisao e gate de implantacao; preparar limpeza de historico sem executar force-push nesta etapa |
+
+## Notas preservadas da PR #4
+
+### COMPARATIVO DE PLATAFORMAS / Decisao de arquitetura (pre-RUNTIME-01)
+- Objetivo: escolher a plataforma-alvo do ERP empresarial real antes de ERP-RUNTIME-01, sem migrar codigo, sem criar banco/conta, sem deploy, sem HML e sem alterar Site CPA.
+- Base: `docs/DIAGNOSTICO_RUNTIME_ERP.md` (`HYBRID_TRANSITION`) + inventário real (~900 entities, ~70 functions, facade `localBase44`, sem Postgres proprio).
+- Documento: `docs/COMPARATIVO_PLATAFORMAS_ERP.md` (Supabase, OCI, GCP, AWS, Appwrite; scores, custos USD/BRL, fontes oficiais 2026-09-15).
+- Vencedor: **Supabase (PostgreSQL + Auth + Storage) + BFF/facade** — score **86/100**.
+- Plano B: Google Cloud (Cloud Run + Cloud SQL PostgreSQL em SP).
+- Custos aprox. (FX USD/BRL 5,15): DEV ~R$ 0; HML ~R$ 129; PROD pequeno ~R$ 180.
+- Premissa preservada: UI → facade `base44` → HttpApiClient → API/Postgres; nao reescrever call sites.
+- Gate 0: destino Supabase permanece valido; este lote apenas revalida com comparativo amplo.
+- Runtime: nenhuma dependencia, tela, entidade, funcao ou comportamento alterado. Base44 nao removido.
+- Validacao: lote documental; `git diff --check`.
+- Proximo passo (somente apos aprovacao humana): **ERP-RUNTIME-01** na plataforma vencedora. PARAR sem executar.
+- Branch: `cursor/comparativo-plataformas-erp-392b`.

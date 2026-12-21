@@ -1,7 +1,14 @@
 #env
 .env
 .env.*
+!.env.example
+!.env.*.example
 !.env.site-cpa.hml.example
+!server/.env.example
+
+# Tags locais de rollback SPA (VPS) — sem commit
+.spa-login-rollback-tags
+backups/owner-provision/
 
 # Logs
 logs
@@ -15,6 +22,8 @@ lerna-debug.log*
 node_modules
 dist
 dist-ssr
+public/base44-local-core-snapshot.json
+public/base44-local-snapshot.json
 *.local
 
 # Editor directories and files
