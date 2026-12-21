@@ -18312,3 +18312,19 @@ No código `84640c6c`, a execução completa de `npm run typecheck` retornou 164
 ### Rechecagem após lock — defeito reproduzido e corrigido
 
 A jornada ampliada revoga a permissão no executor logo após a leitura bloqueante da Entrega. Contra o código publicado anterior, falhou com `Missing expected rejection`: o registro parcial era aceito. Na correção, tenant/RBAC são rechecados depois do lock de Entrega em separação, registro, devolução e patch; criação revalida depois da leitura bloqueante de Pedido e antes do INSERT. Romaneio preserva rechecagem após carregar/travar entregas. A mesma jornada passou localmente com 403, estado anterior preservado e rollback da revogação sintética. Typecheck backend aprovado. Exigir nova CI/revisão desse último delta; não atribuir a ele a CI de SHAs anteriores.
+
+## Notas preservadas da PR #458
+
+## CURSOR — VIGENTE (#458 tip 568adc969 CI SUCCESS) (2026-10-31 America/Sao_Paulo)
+| **Tip** | `568adc969` — CI SUCCESS 6/6 (Filial/Catálogo/Rota sky + PG16) |
+| Fora | merge · deploy · seed |
+| Paralelo | #459 Usuario/Grupo/Centro CI |
+**Próximo:** CI #459; CondicaoComercial/MoedaIndice/ContatoB2B/OperadorCaixa sky residual; Codex #446.
+## CURSOR — VIGENTE (Filial/Catálogo/Rota sky) (2026-10-31 America/Sao_Paulo)
+| **Branch** | `cursor/cadastros-filial-catalogo-rota-sky-392b` |
+| **Base** | `cursor/comercial360-proposta-347-evolucao-392b` |
+| **Delta** | Filial + CatalogoWeb + RotaPadrao: sky windowMode + ID técnico |
+| **CI** | PG16 ubuntu-24 incluso (port #453) |
+| Fora | merge · deploy · seed · alterar pin RecordState |
+**Irmãos:** #455/#456/#457 SUCCESS
+**Próximo:** CI deste tip; Codex #446.

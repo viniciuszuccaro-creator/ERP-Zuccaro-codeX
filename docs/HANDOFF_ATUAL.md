@@ -8380,3 +8380,10 @@ No código `84640c6c`, a execução completa de `npm run typecheck` retornou 164
 ### Rechecagem após lock — defeito reproduzido e corrigido
 
 A jornada ampliada revoga a permissão no executor logo após a leitura bloqueante da Entrega. Contra o código publicado anterior, falhou com `Missing expected rejection`: o registro parcial era aceito. Na correção, tenant/RBAC são rechecados depois do lock de Entrega em separação, registro, devolução e patch; criação revalida depois da leitura bloqueante de Pedido e antes do INSERT. Romaneio preserva rechecagem após carregar/travar entregas. A mesma jornada passou localmente com 403, estado anterior preservado e rollback da revogação sintética. Typecheck backend aprovado. Exigir nova CI/revisão desse último delta; não atribuir a ele a CI de SHAs anteriores.
+
+## Notas preservadas da PR #458
+
+## Checkpoint Cursor — #458 CI SUCCESS (2026-10-31 America/Sao_Paulo)
+- Tip `568adc969` SUCCESS 6/6. Sem merge.
+## Checkpoint Cursor — Filial/Catálogo/Rota sky (2026-10-31 America/Sao_Paulo)
+- Pacote indep. chrome sky+ID; CI PG16; sem merge.
