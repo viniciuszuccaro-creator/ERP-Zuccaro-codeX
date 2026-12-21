@@ -961,3 +961,12 @@ Branch isolada `codex/comercial-expedicao-fechamento-20261004`: #201 `59c4f506` 
 ## CODEX — complemento da candidata funcional autoritativa (2026-10-05)
 
 Branch própria `codex/comercial-ledger-multiitem-20261005` derivada da funcional autoritativa `codex/comercial-expedicao-cliente360-207-209-20261005` HEAD `72c9dba9`; #213 é espelho Cursor e não foi editada. #210 `cdc47456`, #212 `a37dca55`, #213 `b0b983aa` no precheck (depois avançou), #214 `1932b868` tinham CI verde; #214 homologou a #212 exata. A autoritativa já incorporou a prova de baseline da #212; este lote acrescenta dois itens: falha no segundo após dedução do primeiro, rollback integral, retry e compensação idempotente. Commit de código `5837b6e5` publicado na #215; `erp-runtime-ci` run 37341406770 SUCCESS (R11 PostgreSQL real 2/2, zero skips) e `omnicanal-postgres` run 37341407276 SUCCESS. O contrato de fonte oficial fica limitado ao HTTP/BFF opt-in; Base44/local continua separado e sem reconciliação comprovada. Cursor foi solicitado a revisar o HEAD exato da #215. Sem merge/main/VPS/importação/migration operacional. Próximo item executável: após parecer, integrar semanticamente #215 na branch funcional e executar gate isolado de reconciliação de saldos/unidades; não ativar ports antes disso.
+
+## Notas preservadas da PR #220
+
+## CURSOR — #219 `b6864875` + revalidação HEAD + legado `4b5d3b94` (2026-10-06)
+- Parecer #219: `docs/PARECER_CURSOR_219_SHA_b6864875.md` — comparador/CLI offline APPROVED COM RESSALVAS (R1 unidade no ledger; sem snapshots reais).
+- Revalidação #213 `72a4b8c7`: `docs/PARECER_CURSOR_213_HEAD_72a4b8c7.md` — #218 **não** transfere; #219 **não** ancestral.
+- Legado: `docs/PARECER_CURSOR_211_SHA_4b5d3b94.md` — pré-check pgcrypto/API; mapper #48 intocado; execução = paste Web Console.
+- Encaminhado sem duplicar: Comercial `bc-55d5261f-d7a1-5e68-9b15-bd09a65ecb6a`, Legado `bc-4427c136-a373-5bb6-83b8-ffa135fdb2d9`.
+- Telas/VPS BLOCKED (3080/5173 down; MCP timeout). Outbox #203 / DAM #202 independentes, CI verde, publisher bloqueado.
