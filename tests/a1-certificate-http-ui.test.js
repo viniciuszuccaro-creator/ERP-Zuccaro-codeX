@@ -119,11 +119,16 @@ test('formulario fiscal usa validade backend e nao serializa senha/arquivo em co
     config, empresaId: expected.empresaId, groupId: expected.groupId, empresa: {}, sanitizeAuditPayload: exports.sanitizeAuditPayload,
     base44: { entities: { ConfigFiscalEmpresa: { update: async (_id, data) => { saved = data; return { id: 'fixture' }; } } } } };
   const run = () => new Function(...Object.keys(env), `return (${mutation});`)(...Object.values(env))();
-  await assert.rejects(run(), /Confirme o regime tributário/);
-  assert.equal(saved, undefined);
-  env.empresa = { regime_tributario: 'Lucro Real' };
-  await run();
-  assert.equal(saved.regime_tributario, 'Lucro Real');
+  for (const regime of [undefined, null, '', 'Não informado']) {
+    env.empresa = { regime_tributario: regime };
+    await assert.rejects(run(), /Confirme o regime tributário/);
+    assert.equal(saved, undefined);
+  }
+  for (const regime of ['Lucro Real', 'Lucro Presumido', 'Simples Nacional', 'MEI']) {
+    env.empresa = { regime_tributario: regime };
+    await run();
+    assert.equal(saved.regime_tributario, regime);
+  }
   assert.equal(Object.hasOwn(saved, 'senha_certificado'), false);
   assert.equal(Object.hasOwn(saved, 'arquivo_certificado'), false);
   const history = JSON.stringify(saved.historico_alteracoes.at(-1));
