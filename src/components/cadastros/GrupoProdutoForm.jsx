@@ -6,6 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Loader2, Package, Trash2, Power, PowerOff } from "lucide-react";
+import { useConfirm } from "@/components/ui/confirm-dialog";
 import usePermissions from "@/components/lib/usePermissions";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
 import CadastroCodigoRegistroField from "@/components/cadastros/CadastroCodigoRegistroField";
@@ -66,17 +67,22 @@ export default function GrupoProdutoForm({ grupo, grupoProduto, item, data, init
     if (typeof closeSelf === 'function') closeSelf();
   };
 
-  const handleExcluir = () => {
+  const { confirm, ConfirmDialog: ConfirmExcluirDialog } = useConfirm();
+
+  const handleExcluir = async () => {
     if (!podeExcluir) {
       alert('Sem permissão para excluir grupo de produto.');
       return;
     }
-    if (!window.confirm(`Tem certeza que deseja excluir o grupo "${formData.nome_grupo}"? Esta ação não pode ser desfeita.`)) {
-      return;
-    }
+    const ok = await confirm({
+      title: 'Confirmar Exclusão',
+      description: `Tem certeza que deseja excluir o grupo "${formData.nome_grupo}"? Esta ação não pode ser desfeita.`,
+      confirmText: 'Excluir',
+    });
+    if (!ok) return;
     if (onSubmit) {
       onSubmit({ ...formData, _action: 'delete' });
-    if (typeof closeSelf === 'function') closeSelf();
+      if (typeof closeSelf === 'function') closeSelf();
     }
   };
 
@@ -175,7 +181,7 @@ export default function GrupoProdutoForm({ grupo, grupoProduto, item, data, init
               type="button"
               variant="destructive"
               onClick={handleExcluir}
-              disabled={!podeExcluir}
+              disabled={!podeExcluir || !contextoValido}
               data-permission="Cadastros.GrupoProduto.excluir"
               data-action="excluir-grupo-produto"
               data-sensitive="true"
@@ -198,6 +204,13 @@ export default function GrupoProdutoForm({ grupo, grupoProduto, item, data, init
     </form>
   );
 
+  const withDialog = (
+    <>
+      {formContent}
+      <ConfirmExcluirDialog />
+    </>
+  );
+
   if (windowMode) {
     return (
       <div className="w-full h-full overflow-auto bg-white p-6">
@@ -207,10 +220,10 @@ export default function GrupoProdutoForm({ grupo, grupoProduto, item, data, init
             {dadosIniciais ? 'Editar Grupo de Produto' : 'Novo Grupo de Produto'}
           </h2>
         </div>
-        {formContent}
+        {withDialog}
       </div>
     );
   }
 
-  return formContent;
+  return withDialog;
 }
