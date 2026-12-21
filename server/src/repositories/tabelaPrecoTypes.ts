@@ -17,7 +17,7 @@ const cleanText = (value: string) => value
   .replace(/\s+/g, ' ')
   .trim();
 
-const text = (max: number) => z.string().trim().min(1).max(max).transform(cleanText);
+const text = (max: number) => z.string().trim().max(max).transform(cleanText).pipe(z.string().min(1));
 const nullableText = (max: number) => z.string().trim().max(max)
   .transform((value) => cleanText(value) || null)
   .nullable()
@@ -48,7 +48,7 @@ const precoSchema = z.union([z.number(), z.string().trim()]).transform(String).s
 });
 
 export const tabelaPrecoItemCreateSchema = z.object({
-  produto_id: uuid,
+  produto_id: canonicalUuid,
   unidade_medida_id: canonicalUuid,
   preco: precoSchema,
 }).strict();
@@ -61,9 +61,13 @@ export const tabelaPrecoCreateSchema = z.object({
   vigencia_fim: dateOnly.nullable().optional(),
   moeda: z.literal('BRL').optional().default('BRL'),
   /** Código de registro (importação); novos sem código usam reserva concorrente. */
-  codigo: nullableText(80),
+  codigo: z.string().trim().regex(/^(?:[0-9]{6})?$/, 'invalid_codigo')
+    .transform((value) => value || null).nullable().optional(),
   codigo_tabela_legado: nullableText(64),
-  origem: z.string().trim().max(40).optional(),
+  origem: z.string().trim().max(40).pipe(z.enum([
+    'ERP', 'MIGRACAO', 'SITE_CPA', 'B2B', 'PORTAL', 'CHATBOT',
+    'WHATSAPP', 'MARKETPLACE', 'APP', 'API',
+  ], { message: 'invalid_origem' })).optional(),
   legacy_id: nullableText(120),
   legacy_code: nullableText(80),
   source_system: nullableText(80),
