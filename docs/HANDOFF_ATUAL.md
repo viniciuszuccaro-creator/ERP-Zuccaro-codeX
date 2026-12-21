@@ -1,6 +1,8 @@
-## Fiscal — retorno da emissão no Comercial 360 (20/12/2026)
+## Comercial 360 — pacote oficial repassado ao HD
 
-#601 (7890128481), base `2de2bbc12`. Conferir no CI os testes de emissão e políticas fiscais (42/42 isolados). Rejeição, processamento ou ausência de protocolo não devem gerar autorização nem data. Em caso de falha de gravação após envio, consultar a situação no provedor antes de reenviar. Nenhuma emissão real ou operação do HD neste lote.
+A #917 foi integrada em `8f6d3f8498cf8f9a3d8719c013a3cfa990c1e47d`. CI integrado aprovado 5/5. A Nuvem conferiu os 2.239 arquivos do manifesto, o SHA-256 do ZIP e do TAR e o marcador de API e web. O [repasse na #601](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7892802315) contém os checksums e o [artefato 17383036223](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/50666782315/artifacts/17383036223).
+
+Última versão servida comprovada `283178ab0`. HD Externo confirma o hash no destino e valida executor, acesso, espaço, proteção e retorno pareado antes da troca. Após servir a candidata, registrar o SHA de API/web, /ready, login e aceite do orçamento válido, vencimento na virada civil e troca CPA/3Z. O recibo de recebimento, a publicação e o aceite funcional têm provas separadas. A #903 fiscal está fora deste pacote.
 
 ## Acessos e integrações — primeira carga CPA e Grupo CPA
 
@@ -4386,3 +4388,8 @@ Arvore original EXETPS: 1.839 arquivos, 2.438.903.826 bytes, todos equivalentes 
 
 - HD Externo recebeu `15830208045` diretamente no D:. ZIP de 4.485.465 bytes conferido contra digest GitHub. Tar SHA-256 `c5703bb3b7d65a79692ed84e9f379f53a21bcf5f41fc56498fefcc982829c992` bateu com o checksum interno; manifestos interno/externo idênticos, 2.240 arquivos e 18.129.288 bytes reconferidos. Marcador web `e7697fa8`; bootstrap da API coincide com o blob do mesmo commit. Ausente `api/fornecedor-read.json`. Prova de recebimento e integridade, não aceite geral nem substituto dos dois pacotes de clone. Sem instalação.
 
+
+## Notas preservadas da PR #903
+
+## Fiscal — retorno da emissão no Comercial 360 (20/12/2026)
+#601 (7890128481), base `2de2bbc12`. Conferir no CI os testes de emissão e políticas fiscais (42/42 isolados). Rejeição, processamento ou ausência de protocolo não devem gerar autorização nem data. Em caso de falha de gravação após envio, consultar a situação no provedor antes de reenviar. Nenhuma emissão real ou operação do HD neste lote.
