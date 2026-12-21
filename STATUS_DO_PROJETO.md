@@ -1,32 +1,17 @@
-## CURSOR — VIGENTE (#442 tip 1570f35ab CI SUCCESS — residual ETAPA A) (2026-10-30 America/Sao_Paulo)
+## CURSOR — VIGENTE (#441 tip 6b2e7e42e CI SUCCESS — residual P2) (2026-10-30 America/Sao_Paulo)
 
 | Campo | Valor |
 |-------|-------|
-| **Tip** | `1570f35ab` — CI SUCCESS 6/6 (`41102422599` push · `41102429708` PR) |
-| **Fix** | created_at IA · sem heurística como confiança · catálogo≠mistura · Sugestões limit null |
-| **Policy** | compartilhada #441 — sem duplicar |
-| **Testes** | top10 + origem **31 PASS** |
+| **Tip** | `6b2e7e42e` — CI SUCCESS 6/6 (`41102222425` push · `41102230940` PR) |
+| **Código** | `9dfb956e4` — preço zero comprovado · ausente=null · created_at HTTP |
+| **Testes** | historico-origem-compras-http-failclosed **21 PASS** |
 | **Codex** | `@codex review` pedido — CI verde ≠ aceite montado |
 | **#401** | `34c4c0ee` — **fora**; não integrar |
-| Fora | merge main · deploy · seed |
-
-**Evidência:** `docs/evidence/recuperacao-top10-sugestoes-http-20261030.txt`
-**Próximo:** contraprova Codex montada; #401 intacta.
-
-## CURSOR — VIGENTE (#441 residual P2 preço zero + created_at) (2026-10-30 America/Sao_Paulo)
-
-| Campo | Valor |
-|-------|-------|
-| **Fix** | preço zero comprovado vence antigo; `ultimo_preco` null=desconhecido; Adicionar sem inventar preço |
-| **Policy** | `resolvePrecoUnitarioComprovado` · `created_at` HTTP já na data · `limit: null` |
-| **Testes** | historico-origem-compras-http-failclosed **21 PASS** |
-| **Base tip** | código `529c56741` CI5498 SUCCESS — CI verde ≠ aceite |
-| **#401** | `34c4c0ee` Codex montado — **fora**; não integrar |
-| **#442** | port policy compartilhada + resíduos Top10/Sugestões |
+| **#442** | `1570f35ab` rebase residual — CI em curso |
 | Fora | merge main · deploy · seed |
 
 **Evidência:** `docs/evidence/recuperacao-historico-origem-compras-http-20261030.txt`
-**Próximo:** push + CI + `@codex` montado; port #442.
+**Próximo:** contraprova Codex montada; #401 intacta.
 
 ## CURSOR — VIGENTE (#441 Pacote B tip 529c56741 CI SUCCESS) (2026-10-30 America/Sao_Paulo)
 
@@ -16210,3 +16195,12 @@ No código `84640c6c`, a execução completa de `npm run typecheck` retornou 164
 ### Rechecagem após lock — defeito reproduzido e corrigido
 
 A jornada ampliada revoga a permissão no executor logo após a leitura bloqueante da Entrega. Contra o código publicado anterior, falhou com `Missing expected rejection`: o registro parcial era aceito. Na correção, tenant/RBAC são rechecados depois do lock de Entrega em separação, registro, devolução e patch; criação revalida depois da leitura bloqueante de Pedido e antes do INSERT. Romaneio preserva rechecagem após carregar/travar entregas. A mesma jornada passou localmente com 403, estado anterior preservado e rollback da revogação sintética. Typecheck backend aprovado. Exigir nova CI/revisão desse último delta; não atribuir a ele a CI de SHAs anteriores.
+
+## Notas preservadas da PR #442
+
+## CURSOR — VIGENTE (#442 tip 1570f35ab CI SUCCESS — residual ETAPA A) (2026-10-30 America/Sao_Paulo)
+| **Tip** | `1570f35ab` — CI SUCCESS 6/6 (`41102422599` push · `41102429708` PR) |
+| **Fix** | created_at IA · sem heurística como confiança · catálogo≠mistura · Sugestões limit null |
+| **Policy** | compartilhada #441 — sem duplicar |
+| **Testes** | top10 + origem **31 PASS** |
+**Evidência:** `docs/evidence/recuperacao-top10-sugestoes-http-20261030.txt`
