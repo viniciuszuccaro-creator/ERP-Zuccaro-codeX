@@ -20,6 +20,14 @@ import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { runInNewContext } from 'node:vm';
 
+/** Sandbox VM legado: HTTP Expedição desligado — writers locais exercitados. */
+const fluxoEstoqueLegadoHttp = Object.freeze({
+  isHttpExpedicaoEnabled: () => false,
+  assertEscritaEstoqueLocalPermitida: () => {},
+  HTTP_ESTOQUE_LOCAL_BLOQUEADO:
+    'MovimentacaoEstoque local indisponível no modo HTTP Expedição. Use o ledger de Expedição.',
+});
+
 const pedido = { id: 'ped-1', valor_total: 1000 };
 
 test('partial billing keeps remaining balance on the order', () => {
@@ -80,6 +88,7 @@ test('etapa com revenda estocavel bloqueia antes da NF; etapa de armado preserva
     setFormData: () => {},
     setModalNFeOpen: () => {},
   };
+  ctx.isHttpExpedicaoEnabled = () => false;
   const emitir = runInNewContext('(' + handlerSource + ')', ctx);
   await emitir({ pedido_id: 'ped-1', numero_pedido: 'PED-1', valor_total: 20,
     escopo: 'etapa_especifica', etapa_id: 'et2' });
@@ -114,6 +123,7 @@ test('etapa sem estoque seguida de NF residual baixa só revenda aberta', async 
   const baixaStart = fluxo.indexOf('async function baixarEstoqueItem');
   const baixaSource = fluxo.slice(baixaStart, fluxo.indexOf('/**', baixaStart + 1));
   const baixar = runInNewContext(baixaSource + '; baixarEstoqueItem', {
+    ...fluxoEstoqueLegadoHttp,
     normalizarContextoOperacao: () => ({ empresaId: 'e1', groupId: 'g1' }),
     filterScoped: async (entity, criteria) => entity === 'Produto' ? [produto]
       : movimentos.filter((mov) => Object.entries(criteria).every(([key, value]) => mov[key] === value)),
@@ -130,6 +140,7 @@ test('etapa sem estoque seguida de NF residual baixa só revenda aberta', async 
   const faturarStart = fluxo.indexOf('export async function faturarPedidoCompleto');
   const faturarSource = fluxo.slice(faturarStart, fluxo.indexOf('async function baixarEstoqueItem', faturarStart)).replace('export ', '');
   const faturar = runInNewContext(faturarSource + '; faturarPedidoCompleto', {
+    ...fluxoEstoqueLegadoHttp,
     normalizarContextoOperacao: () => ({ empresaId: 'e1', groupId: 'g1' }),
     filterScoped: async (entity) => entity === 'NotaFiscal' ? notas : [],
     assertFaturamentoDentroDoPedido, validarItensReservaEstoque, baixarEstoqueItem: baixar,
@@ -158,6 +169,7 @@ test('etapa sem estoque seguida de NF residual baixa só revenda aberta', async 
     setFormData: (updater) => { ctx.formData = updater(ctx.formData); },
     setModalNFeOpen: () => {},
   };
+  ctx.isHttpExpedicaoEnabled = () => false;
   const emitir = runInNewContext('(' + handlerSource + ')', ctx);
   await emitir({ pedido_id: 'ped-1', numero_pedido: 'PED-1', valor_total: 30,
     escopo: 'etapa_especifica', etapa_id: 'et-armado' });
@@ -206,6 +218,7 @@ test('NF residual absorve etapa B aberta e impede segunda emissão dela', async 
     setFormData: (updater) => { ctx.formData = updater(ctx.formData); },
     setModalNFeOpen: () => {},
   };
+  ctx.isHttpExpedicaoEnabled = () => false;
   const emitir = runInNewContext('(' + handlerSource + ')', ctx);
   await emitir({ pedido_id: 'ped-1', numero_pedido: 'PED-1', valor_total: 30,
     escopo: 'etapa_especifica', etapa_id: 'et-a' });
@@ -251,6 +264,7 @@ test('frete remanescente entra na ultima NF de etapa sem nota vazia', async () =
     setFormData: (updater) => { ctx.formData = updater(ctx.formData); },
     setModalNFeOpen: () => {},
   };
+  ctx.isHttpExpedicaoEnabled = () => false;
   const emitir = runInNewContext('(' + handlerSource + ')', ctx);
   await emitir({ pedido_id: 'ped-1', numero_pedido: 'PED-1', escopo: 'etapa_especifica',
     etapa_id: 'et-1', valor_total: 100, itens: pedidoFrete.itens_armado_padrao });
@@ -377,6 +391,7 @@ test('fluxo real baixa depois de compensar e reserva de novo, sem dupla baixa', 
   ];
   const produto = { id: 'p1', descricao: 'Produto', estoque_atual: 20, estoque_reservado: 4 };
   const ctx = {
+    ...fluxoEstoqueLegadoHttp,
     normalizarContextoOperacao: () => ({ empresaId: 'e1', groupId: 'g1' }),
     filterScoped: async (entity, criteria) => entity === 'Produto' ? [produto]
       : movimentos.filter((mov) => Object.entries(criteria).every(([key, value]) => mov[key] === value)),
@@ -421,6 +436,7 @@ test('fluxo real cancela só saldo aberto do pedido após retry menor', async ()
   const produto = { id: 'p1', descricao: 'Produto', estoque_atual: 20, estoque_reservado: 11 };
   const pedidoEstado = { id: 'ped-1', numero_pedido: 'PED-1', status: 'Aprovado' };
   const ctx = {
+    ...fluxoEstoqueLegadoHttp,
     normalizarContextoOperacao: () => ({ empresaId: 'e1', groupId: 'g1' }),
     filterScoped: async (entity, criteria) => entity === 'Produto' ? [produto]
       : entity === 'ContaReceber' ? [] : movimentos.filter((mov) => Object.entries(criteria).every(([key, value]) => mov[key] === value)),
@@ -459,6 +475,7 @@ test('retry de quantidade igual cria nova reserva na deduplicação real', async
   ];
   const produto = { id: 'p1', descricao: 'Produto', estoque_atual: 20, estoque_reservado: 0 };
   const ctx = {
+    ...fluxoEstoqueLegadoHttp,
     normalizarContextoOperacao: () => ({ empresaId: 'e1', groupId: 'g1' }),
     filterScoped: async (entity, criteria) => entity === 'Produto' ? [produto]
       : movimentos.filter((mov) => Object.entries(criteria).every(([key, value]) => mov[key] === value)),
@@ -509,6 +526,7 @@ test('falha da baixa bloqueia Entrega e status no faturamento real', async () =>
   const fnSource = source.slice(start, source.indexOf('async function baixarEstoqueItem', start)).replace('export ', '');
   const efeitos = [];
   const ctx = {
+    ...fluxoEstoqueLegadoHttp,
     normalizarContextoOperacao: () => ({ empresaId: 'e1', groupId: 'g1' }),
     filterScoped: async () => [],
     assertFaturamentoDentroDoPedido: () => ({ status: 'Faturado' }),
@@ -566,6 +584,7 @@ test('handler real de NF rejeita pendente e preserva Pedido quando baixa falha',
     setFormData: () => { efeitos.push('setFormData'); },
     setModalNFeOpen: () => {},
   };
+  ctx.isHttpExpedicaoEnabled = () => false;
   const emitir = runInNewContext('(' + handlerSource + ')', ctx);
   await assert.rejects(() => emitir({ pedido_id: 'ped-1', numero_pedido: 'PED-1',
     cliente_id: 'c1', cliente_nome: 'Cliente', valor_total: 10, escopo: 'pedido_inteiro' }), /baixa falhou/);
@@ -594,6 +613,7 @@ test('falha ao atualizar Pedido após baixa não rejeita NF válida', async () =
     setFormData: () => {},
     setModalNFeOpen: () => {},
   };
+  ctx.isHttpExpedicaoEnabled = () => false;
   const emitir = runInNewContext('(' + handlerSource + ')', ctx);
   await assert.rejects(() => emitir({ pedido_id: 'ped-1', numero_pedido: 'PED-1',
     cliente_id: 'c1', cliente_nome: 'Cliente', valor_total: 10, escopo: 'pedido_inteiro' }), /conciliacao manual/);
@@ -675,6 +695,7 @@ test('aprovacao real para no item sem recibo, compensa e nao aciona producao ou 
   const approvalSource = source.slice(start, end).replace(/^export /, '');
   const efeitos = [];
   const approve = runInNewContext(`(${approvalSource})`, {
+    ...fluxoEstoqueLegadoHttp,
     normalizarContextoOperacao: () => ({ groupId: 'g1', empresaId: 'e1' }),
     validarLimiteCredito: async () => ({ aprovado: true }),
     validarItensReservaEstoque,

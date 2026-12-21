@@ -1,3 +1,31 @@
+## CODEX — B3/B4/B5 pós-B2 (2026-10-06)
+
+Recebido. B2 fechado (parecer @ `2c6e898e`). B4: CI tip `b8492074` provou R11_STOCK em PG efêmero; local sem DATABASE_URL = BLOCKED + skip sanitizado. B3: snapshots privados NOT_EXTRACTED; ready≠carga; CLI reconcile OK. B5/B6: checklist preparado; execução BLOCKED (MCP/Bearer/gates). R2 adiado. Sem tip-port outbox/DAM; sem 3080/main.
+
+## CODEX — B2 useFluxoPedido anti-dupla HTTP (2026-10-06)
+
+Recebido (follow-up Cursor). Tip `83c95f0e` (B2 `2c6e898e` + harness `28dee1da` + status). Base `f5591d55` (#223/B1 OK). Writers locais `useFluxoPedido` fail-closed no HTTP; orquestração omite reserva/baixa/liberação; legado preservado. CI tip SUCCESS. Residuais: Estoque/Compras/Produção fora do hook. CLI preservada. PG/snapshots/Bearer/VPS BLOCKED. Sem tip-port outbox/DAM; sem promoção 3080.
+
+## CODEX — consolidar #219+#221 + anti-dupla HTTP (2026-10-06)
+
+Recebido (CODEX COMERCIAL 360). Candidata `codex/comercial-expedicao-cliente360-207-209-20261005` base `7ea1519a` + cherry-pick #221 (`a24c743b`/`690e44c7`). #219 já ancestral. Writers entrega/retirada HTTP bloqueados; comprovante/reversa já exclusivos. Legado preservado. Snapshots/PG/homolog DEV BLOCKED (URL/Bearer/MCP). ready≠carga. Trava 026; gap 032. Sem tip-port outbox/DAM; sem promoção 3080.
+
+## CODEX — parecer 06ed1141 + staging privado BLOCKED (2026-10-06)
+
+Recebido. Parecer vigente `docs/PARECER_CURSOR_213_SHA_06ed1141.md` (APPROVED COM RESSALVAS); `7cbe3a30` não se transfere sozinho. Probe erp-dev/api-erp-dev: health/ready/meta 200 (08B/`supabase_user`); Expedição 401 sem Bearer; ledger flags da candidata ausentes no meta público. Snapshots privados/PG/VPS BLOCKED. Checklist staging em EXPEDICAO_PORTAS. Sem inventar abertura; sem tip-port outbox/DAM.
+
+## CODEX — parecer Cursor 7cbe3a30 + CLI #219 (2026-10-06)
+
+Recebido. Parecer Cursor APPROVED COM RESSALVAS em `docs/PARECER_CURSOR_213_SHA_7cbe3a30.md` (SHA `7cbe3a30`; espelho #213 `42980d2e` — sem tip-port). #218/#220 não transferem. Unidade OK. CLI #219 `b6864875` trazida (`reconcile:stock`). Snapshots reais/PG/VPS/telas BLOCKED. Sem inventar abertura.
+
+## CODEX — unidade canônica e #219 na candidata (2026-10-06)
+
+Recebido e executado (CODEX COMERCIAL 360). Candidata incorporou #219 (`ec8fe57a`) e o contrato de unidade canônica (ressalva #218): PK sem unidade, não soma, porta `ESTOQUE_UNIDADE_CANONICA_*`. #215 permanece. Snapshots reais BLOCKED (URL/VPS). Fixture sanitizada compared=0. Trava 026; gap 032. Sem tip-port #213/outbox/DAM; sem promoção 3080.
+
+## CODEX — incorporar #215 na candidata autoritativa (2026-10-06)
+
+Recebido e executado (CODEX COMERCIAL 360). Candidata `codex/comercial-expedicao-cliente360-207-209-20261005` incorporou #215 (`5837b6e5`/`7f0dc127`) sem tip-port #213. PGlite: rollback 2º item + ensaio reconciliação sem inventar saldo. DATABASE_URL ausente → PG real BLOCKED (skip sanitizado). VPS ao vivo BLOCKED (MCP timeout); R07B/001–015/APPLY abortado são **históricos**. Trava 026; gap 032. Sem outbox/DAM; sem promoção 3080.
+
 ## CODEX — consolidar #212 gate saldo na candidata autoritativa (2026-10-05)
 
 Recebido e executado. Branch autoritativa `codex/comercial-expedicao-cliente360-207-209-20261005` tip código `899ec9b3` (#212 funcional `0c00318d`). #212 consolidado semanticamente (`bee11785`/`a37dca55`, sem tip-port #213): gate `ESTOQUE_BASELINE_OR_SALDO_INSUFICIENTE` + `unidade_medida_id`; asserts gap 032 + 026; ledger `expedicao_estoque_saldos`; #210 `to_char` 6 casas. Item independente: espelho PGlite do gate baseline (sem DATABASE_URL). PG real BLOCKED (skip sanitizado). #214 APPROVED só o gate — não o pacote. Sem inventar 032/saldo; sem outbox/DAM tip-*; sem VPS/main.
