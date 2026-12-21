@@ -12298,3 +12298,14 @@ Checklist inicial:
 | Multiempresa | Recuperacao manual rejeita Grupo/Empresa incoerentes e IDs duplicados; nenhuma carga operacional afetada |
 | Testes | Foco 4/4, audit:baseline, lint, build e diff-check PASS; `dist` sem os dois assets. `npm test` raiz falha em guards bash/VPS no Windows; typecheck raiz falha amplamente fora do diff. Sem WSL/Docker local; CI Linux e gate de merge pendentes |
 | Pendencia | PR/CI/revisao e gate de implantacao; preparar limpeza de historico sem executar force-push nesta etapa |
+
+## Notas preservadas da PR #3
+
+### DIAGNOSTICO-RUNTIME-ERP / Pre-HML
+- Objetivo: mapear runtime real do ERP principal (GitHub) sem assumir Base44 ativo; recomendar arquitetura sem migrar codigo.
+- Premissa: repositorio oficial e o GitHub; copia Base44 paralela nao e runtime oficial; HML Base44 nao configurado.
+- Achados: default sem appId/serverUrl usa `localBase44`+localStorage; ~900 calls `entities`; ~70 functions Deno; sem Postgres proprio; S2S Site CPA e policy testavel com entry Deno acoplada.
+- Entrega: `docs/DIAGNOSTICO_RUNTIME_ERP.md`.
+- Decisao: `HYBRID_TRANSITION` (destino fora do Base44; facade atual preservada; sem big-bang).
+- Nao feito: migracao, banco, HML, Site CPA, merge main, PROVISIONAMENTO Fase 2.
+- Proximo passo: aprovacao humana da stack alvo; so entao provisionar HML na arquitetura escolhida.
