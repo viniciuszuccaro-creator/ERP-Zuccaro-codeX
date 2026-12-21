@@ -1,3 +1,416 @@
+## CURSOR — padrão azul Comercial + auxiliares (2026-10-09T11:40Z)
+
+| Item | Valor |
+|---|---|
+| responsável | Cursor |
+| branch | `cursor/comercial-azul-padrao-visual-392b` |
+| mudança | hub Comercial tiles → blue uniforme; V24 fallback Nome→descricao/nome_grupo; colunas auxiliares codigo-first |
+| preservado | todos os módulos Comercial; auxiliares existentes; Financeiro CR≠Régua |
+| testes | `comercial-azul-padrao-visual` + inventário + clientes-tab |
+| #255 | já MERGED/validado `99ee35b0` |
+| #254 Codex | não tocado |
+| ref | `ref-visual-azul-aprovado-proprietario-20261009.txt` + artifacts `ref-visual-aprovado/*` |
+| próxima ação | CI → merge → rebuild tip → browser Comercial azul + Cadastros auxiliares |
+
+## CURSOR — #255 MERGED main `99ee35b0` + ajuste proprietário (2026-10-09T11:05Z)
+
+| Item | Valor |
+|---|---|
+| responsável | Cursor |
+| #255 | **MERGED** `99ee35b0` · implantado erp-dev · rollback `pre-spa-login-20261009-110013` |
+| validado | Central360 PASS · Cadastros+azul PASS · Financeiro+CR≠Régua PASS |
+| regras | AGENTS.md §14.1 — exemplos/sintéticos ≠ carga operacional/legado; sem reseed por lista vazia |
+| visual | ref `ref-visual-azul-financeiro-20261009.txt` · testes regressão cores no inventário Financeiro |
+| Codex #254 | **reservado Codex** — `erpHttpSession` / `useContextoGrupoEmpresa` / `useContextoVisual` · Cursor **não** edita |
+| Codex Legado | staging privado + backup original; conflitos/lacunas; dados reais **fora** do GitHub |
+| próxima ação | Codex concluir #254 (sessão/troca empresa); Cursor não reseed; legado prepara ETL staging |
+
+Evidências: `deploy-255-main-99ee35b0-20261009.txt`, `browser-255-main-99ee35b0-20261009.txt`.
+
+## CURSOR — DetalhesCliente→Central360 entry tip `b2ce9611` (2026-10-09T10:36Z)
+
+| Item | Valor |
+|---|---|
+| responsável | Cursor |
+| branch / PR | `cursor/comercial-detalhes-cliente-360-entry-392b` · [#255](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/255) |
+| tip | **`b2ce9611`** |
+| CI | **PASS** (erp-runtime-ci) |
+| parecer | APROVAR COM RESSALVAS → `parecer-detalhes-cliente-360-entry-20261009.txt` |
+| implantado | **`b2ce9611`** erp-dev · asset `index-DbVDch1Q.js` · CLIENTE_360=true |
+| rollback | `pre-spa-login-20261009-101703` |
+| validado browser | login/CPA · v24 · cliente-novo · **cliente-detalhes-360→Central360 PASS** · Carregar mais UI NO_BUTTON_MAYBE_EOF · API limit/offset PASS |
+| #251/#252 | MERGED em main `d6cca4c2` (ancestrais); tip entry ainda **não** em main |
+| próxima ação | **merge #255 → main** → rebuild spa-login no tip main → revalidar browser com evidência nova do SHA de merge |
+
+≠ Codex outbox/legado. Evidências: `deploy-360-entry-b2ce9611-20261009.txt`, `browser-360-entry-b2ce9611-20261009.txt`.
+
+## CURSOR — #251+#252 em main `d6cca4c2` (2026-10-09T10:10Z)
+
+| Pacote | integrado | implantado | validado |
+|---|---|---|---|
+| #251 | `96287638` | superseded por d6cca4c2 | Empresas/Financeiro/API 360 PASS |
+| #252 | **`d6cca4c2`** MERGED | **`d6cca4c2`** erp-dev | Novo Cliente Cadastros+Ações PASS |
+| #248/#249/#250 | MERGED via #251 | — | ancestrais OK |
+
+Rollback: `pre-spa-login-20261009-100721`. Flag CLIENTE_360=true.
+Evidências novas: `deploy-252-main-d6cca4c2-20261009.txt`, `browser-252-main-d6cca4c2-20261009.txt`, `deploy-251-main-96287638-20261009.txt`, `browser-251-main-96287638-20261009.txt`.
+
+### Próxima entrega (reservada Cursor)
+`cursor/comercial-detalhes-cliente-360-entry-392b` — wire `DetalhesCliente`+Central360 a partir do Visualizador/Comercial. ≠ Codex outbox.
+
+## CURSOR — #251 MERGED+implantado `96287638` (2026-10-09T10:06Z)
+
+| Fase | Estado |
+|---|---|
+| implementado | #248+#249+#250 no merge-tree |
+| revisado | APROVAR COM RESSALVAS |
+| **integrado** | **`96287638` MERGED #251 → main** |
+| **implantado** | **`96287638`** erp-dev · flag CLIENTE_360=true · rollback `pre-spa-login-20261009-095826` |
+| **validado** | Playwright Empresas/Financeiro/sugestão PASS · API paginação/isolamento PASS · Central360 UI DetalhesCliente FAIL_NAV |
+| #248/#249/#250 | **MERGED** (ancestrais em main) |
+| #252 | rebase `d766e5df` · parecer APROVAR COM RESSALVAS · CI a correr |
+
+Evidências: `deploy-251-main-96287638-20261009.txt`, `browser-251-main-96287638-20261009.txt`.
+Próximo: merge/deploy #252; abrir consumidor DetalhesCliente se UI 360 for P0.
+
+## CURSOR — #252 rebase pós-#251 (2026-10-09T10:03Z)
+
+Branch `cursor/comercial-clientes-tab-v24-392b` · rebase `origin/main` `96287638` (#251 MERGED).
+| Fase | Estado |
+|---|---|
+| implementado | ClientesTab V24 + Ações Rápidas fail-closed + `cliente-novo` |
+| revisado | **APROVAR COM RESSALVAS** (rebase obrigatório — feito) |
+| overlap #251 | só STATUS/HANDOFF (runtime NONE) |
+| CI | a correr pós-push |
+| implantado | não |
+| validado | testes focados + browser a seguir |
+
+≠ Codex outbox/legado.
+
+## CURSOR — #251 parecer publicado + fechamento (2026-10-09T09:55Z)
+
+| Item | Valor |
+|---|---|
+| tip branch | `6ed9e7dc` |
+| runtime | `dd13fb5f` |
+| parecer | **APROVAR COM RESSALVAS** → `docs/vps/evidence/parecer-251-dd13fb5f-20261009.txt` |
+| CI | PASS |
+| overlap #252 | só STATUS/HANDOFF (runtime disjunto) |
+| merge main | em curso |
+| PR body GitHub | tentativa update; se BLOCKED, este handoff é canônico |
+
+## CURSOR — #251 CLIENTE_360 ON + validação (2026-10-09T09:43Z)
+
+| Item | Valor |
+|---|---|
+| código implantado | **`dd13fb5f`** |
+| flag | `VITE_ERP_HTTP_CLIENTE_360=true` (após prova Auth supabase_user) |
+| spa_asset | `index-B0gNWKWR.js` |
+| browser Central360 | **PASS** (visível) |
+| carregar mais UI | NO_BUTTON_MAYBE_EOF nesta vista; API limit/offset já PASS |
+| sugestão UI Novo | BLOCKED_NAV no path Cadastros headless → lote indep. [#252](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/252) |
+| branch tip docs | `3e0d61dd`+ |
+| merge main | **não** |
+| PRs redundantes #248/#249/#250 | manter abertas até merge #251; inventário no handoff anterior |
+
+Evidências: `deploy-251-c360-flag-on-dd13fb5f-20261009.txt`, `browser-251-c360-flag-on-dd13fb5f-20261009.txt`.
+
+## CURSOR — #251 continuidade (2026-10-09T09:39Z)
+
+| Fase | SHA / estado |
+|---|---|
+| branch tip | `8ad3cdbd` |
+| **implantado** | **`dd13fb5f`** erp-dev (asset `index-CMrmwZdE.js`) |
+| CI | PASS tip `8ad3cdbd` + `dd13fb5f` |
+| revisado | **APROVAR COM RESSALVAS** (parecer SHA final `dd13fb5f`; docs `8ad3cdbd` sem runtime) |
+| integrado | PR #251 aberta; **não** merged em main |
+| validado tip implantado | Playwright revalidação 2026-10-09: Empresas/Financeiro PASS; sugestão UI BLOCKED_NAV; 360 UI oculta (flag off) |
+| Auth prova CLIENTE_360 | `/api/v1/meta` → `auth.mode=supabase_user` · `browserLogin=true` · `central360ReadModel=true` · env=dev **PASS** |
+| PR body update | **BLOCKED** ManagePullRequest (repo rename) + `gh pr edit` (integration sem write) — corpo canônico neste handoff |
+
+### Inventário incorporado (#248/#249/#250 → #251)
+| Origem | Arquivos runtime |
+|---|---|
+| #249 | `Empresas.jsx`, `EmpresaSwitcher.jsx`, `input.jsx`, `localBase44Client.js`, `erpHttpSession.js`, `useContextoVisual.jsx`, `LaunchpadCard.jsx`, `ModulosGridFinanceiro.jsx`, `CaixaCentralLiquidacao.jsx`, `WindowModal.jsx`, `authSessionService.ts` + testes |
+| #248 | `clienteSugestaoVinculoUi.js`, `CadastroClienteCompleto.jsx`, `httpApiClient.js` (sugestaoVinculo) + teste UI |
+| #250 | `CentralCliente360Panel.jsx`, `centralCliente360Pagination.js`, `httpApiClient.js` (offsets), Dockerfile/compose flag, runtime test paginação |
+
+Antes de fechar #248/#249/#250: merge #251 → main e confirmar ancestrais no tip merged.
+
+### Lote indep. reservado (≠ #251)
+Branch `cursor/comercial-clientes-tab-v24-392b` — `ClientesTab.jsx` → Visualizador V24 (Cadastros); `AcoesRapidasGlobal.jsx` data-action; **não** edita arquivos do #251.
+
+≠ Codex outbox/legado/#236.
+
+## CURSOR — pacote #251 implantado+validado `dd13fb5f` (2026-10-08T21:01Z)
+
+| Fase | Estado |
+|---|---|
+| implementado | merge-tree #248 `bdf54b86` + #249 `4ab97760` + #250 `49e677ce` |
+| revisado | **APROVAR COM RESSALVAS** |
+| integrado | PR [#251](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/251) tip `dd13fb5f` (não merged em main) |
+| **implantado** | **`dd13fb5f`** erp-dev (antes `54b9f9d0`) |
+| **validado** | Playwright Empresas/Financeiro PASS · API paginação/sugestão/isolamento PASS |
+| flag CLIENTE_360 | `false` — UI 360 oculta; API central-360 testada |
+| rollback | `pre-spa-login-20261008-204827` · backup `pre-gate-e-20261008-204826.sql` |
+
+Evidências: `docs/vps/evidence/deploy-251-integra-dd13fb5f-20261008.txt`, `browser-251-integra-dd13fb5f-20261008.txt`.
+Pendência: UI Novo Cliente sugestão (BLOCKED_NAV headless); merge em main após aprovação humana.
+
+## CURSOR — parecer integração #251 (2026-10-08T20:45Z)
+
+| Item | Valor |
+|---|---|
+| branch | `cursor/cliente360-cadfin-integra-392b` |
+| tip | `100cf997` |
+| PR | [#251](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/251) |
+| parecer | **APROVAR COM RESSALVAS** (revisão independente) |
+| CI | em andamento |
+| implantado | **não** |
+| validado | **não** |
+| flag CLIENTE_360 | `false` no deploy |
+
+Ressalvas baixas: reset paginação via useEffect (sem vazamento cross-tenant); EmpresaSwitcher fallback HTTP sem groupId; Empresas FE sem usePermissions (pré-existente). Sem auto-mescla. Deploy DEV seguro após CI verde com flag off.
+
+## CURSOR — pacote integração #248+#249+#250 (2026-10-08T20:55Z)
+
+Branch `cursor/cliente360-cadfin-integra-392b` · base main `6ff6b0f2`.
+Merge-tree: #249 `4ab97760` + #248 `bdf54b86` + #250 `49e677ce` (reset escopo + flag CLIENTE_360).
+
+| Fase | Estado |
+|---|---|
+| implementado | HEADs das 3 PRs no branch de integração |
+| revisado | pendente |
+| integrado | merge-tree neste branch; **não** merged em main |
+| implantado | **não** — erp-dev tip anterior `54b9f9d0` ≠ pacote |
+| validado VPS | **não** |
+
+Flag `VITE_ERP_HTTP_CLIENTE_360` default `false`. ≠ Codex outbox/legado.
+
+## CURSOR — Onda 3 sugestão UI race-guard (#248)
+
+Arquivos: `clienteSugestaoVinculoUi.js`, `CadastroClienteCompleto.jsx`, `httpApiClient.js` sugestaoVinculo.
+Race: `buildClienteSugestaoVinculoRaceKey` + `shouldApplyClienteSugestaoVinculoBanner` descartam resposta atrasada.
+Sem mescla automática. HEAD `bdf54b86`.
+
+## CURSOR — #248 validado API/bundle + #249 restaurado (2026-10-08T20:17Z)
+
+| frente | integrado | implantado | validado |
+|---|---|---|---|
+| [#249](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/249) Empresas/Financeiro | tip `54b9f9d0` / save `1e691933` | **`54b9f9d0`** erp-dev (atual) | browser PASS save/seletor/CNPJ/Caixa |
+| [#248](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/248) sugestão UI | `bdf54b86` CI PASS | temporário `bdf54b86` → restaurado | API ausente+401+mescla proibida+bundle PASS; UI Novo janela BLOCKED_NAV headless |
+
+Evidências: `browser-249-empresas-save-1e691933-20261008.txt`, `browser-248-sugestao-bdf54b86-20261008.txt`, `deploy-249-restored-54b9f9d0-20261008.txt`.
+
+Lote independente reservado: Central 360 paginação por bloco → branch `cursor/comercial360-onda3-central360-pagina-392b`. ≠ Codex outbox/legado.
+
+## CURSOR — #249 validado browser `1e691933` (2026-10-08T20:08Z)
+
+| fase | estado |
+|---|---|
+| integrado | PR [#249](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/249) tip docs `b297b50d` / código save `1e691933` |
+| implantado | **`1e691933`** erp-dev |
+| validado | **PASS** switcher Grupo×Empresa · lista · save/reopen fantasia · CNPJ origem · Caixa open |
+
+Evidência: `docs/vps/evidence/browser-249-empresas-save-1e691933-20261008.txt`. ≠ #248 / Codex.
+
+## CURSOR — implantado #249 `1e691933` (2026-10-08T20:04Z)
+
+| fase | estado |
+|---|---|
+| integrado | PR [#249](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/249) tip `1e691933` · CI no tip |
+| implantado | **`1e691933`** erp-dev · rollback `pre-spa-login-20261008-200329` · backup `pre-gate-e-20261008-200329.sql` |
+| validado browser | **PASS** (ver bloco abaixo) |
+
+Causa save: RHF perdia digitação (`Input` spread após onChange) + remirror sessão sobrescrevia `nome_fantasia`. Testes focados 5/5. ≠ Codex outbox/legado. ≠ #248.
+
+## CURSOR — CI verde #248/#249 (2026-10-08T17:33Z)
+
+| PR | Tip CI | frontend/backend |
+|---|---|---|
+| [#248](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/248) sugestão UI | `bdf54b86` | **PASS** |
+| [#249](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/249) SPA/Financeiro/Empresas | tip branch incl. `9c19da80` | **PASS** |
+| implantado erp-dev | `b81bc1cd` | — |
+
+Aguarda review/merge. Persistência save Empresa segue BLOCKED.
+
+## CURSOR — tip implantado `b81bc1cd` (2026-10-08T17:30Z)
+
+| Pacote | Tip | PR | Estado |
+|---|---|---|---|
+| SPA UI + Financeiro + Empresas | **`b81bc1cd`** implantado erp-dev | [#249](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/249) | Caixa/CR/CP/Conciliação/Lote/Cartões PASS; Empresas lista PASS; save Empresa BLOCKED local |
+| Onda 3 sugestão UI + race | `bdf54b86` | [#248](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/248) | testes 5/5; aguarda CI/merge |
+| Legado destino | tip `fff3abc8` · main `6ff6b0f2` | — | contratos #113/#246/#245; sem reprocessar backup |
+| rollback | `pre-spa-login-20261008-173140` | — | |
+
+Evidências: `docs/vps/evidence/browser-financeiro-pos-caixa-9b2c9b63-20261008.txt`, `browser-financeiro-caixa-08da3b8e-20261008.txt`, `browser-empresas-lista-empresa-2e50ee33-20261008.txt`.
+
+## CURSOR — Empresas save regime + carimbar group_id (2026-10-08T17:25Z)
+
+| Item | Estado |
+|---|---|
+| tip | tip local pós-regime/carimbar (base `2e50ee33` implantado) |
+| lista escopo empresa | PASS edits=2 |
+| save falhava | regime_tributario vazio no edit + carimbar `group_id`←empresaId |
+| fix | defaults REGIMES/TIPOS no handleEdit; carimbar não estampa group_id como campo empresa; payload preserva group_id |
+| testes | empresas-dialog-edit + contexto-multiempresa-policy PASS |
+
+## CURSOR — Empresas lista no escopo empresa (2026-10-08T17:22Z)
+
+Causa: `filterInContext('Empresa', …, 'group_id')` + `getFiltroContexto('group_id')` sobrescrevia `group_id` com UUID da empresa → lista vazia sem Editar.
+Fix: `MASTER_GROUP_SET` em `useContextoVisual` (leitura só por groupId canônico) + `queryKey` `empresas-cadastro` com `groupIdCadastro`.
+Testes: empresas-dialog-edit + contexto-multiempresa-policy **17/17**.
+Branch `cursor/spa-ui-empresas-financeiro-clicks-392b` · PR **#249**. ≠ Codex #209 / outbox.
+
+## CURSOR — paralelo SPA UI + Onda 3 sugestão UI (2026-10-08T17:06Z)
+
+| Pacote | Branch | SHA tip | Estado |
+|---|---|---|---|
+| SPA UI + Caixa Button | `cursor/spa-ui-empresas-financeiro-clicks-392b` | `9b2c9b63` | **implantado** erp-dev · PR **#249** |
+| Onda 3 sugestão vínculo UI | `cursor/comercial360-onda3-sugestao-ui-392b` | `ce99d428` | implementado; PR **#248** draft |
+
+PR sugestão UI: https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/248  
+PR SPA UI / Financeiro: https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/249
+
+### Legado / destino erp-dev (contratos; sem reprocessar backup)
+| Campo | Valor |
+|---|---|
+| **implantado tip** | **`9b2c9b63`** |
+| main integrado | `6ff6b0f2` (#247) · contém #113/#246/#245 |
+| contratos no destino | #231 snapshots · #226 Cadastros · #225/#246 Financeiro · #113 sugestão API · #203/#237 outbox · #239 troca empresa · #242 acesso VPS |
+| snapshots públicos | ausentes |
+| escrita títulos reais | proibida neste lote (só sintético/isolado) |
+| rollback | `pre-spa-login-20261008-170810` |
+
+Evidência: `docs/vps/evidence/browser-financeiro-caixa-08da3b8e-20261008.txt` · `docs/vps/evidence/browser-financeiro-pos-caixa-9b2c9b63-20261008.txt`.
+
+## CURSOR — SPA UI empresas/financeiro implantado `677b1ab1` (2026-10-08)
+
+| Fase | Estado |
+|---|---|
+| implementado | `11fd3510` |
+| integrado | PR pendente (`cursor/spa-ui-empresas-financeiro-clicks-392b` → main) |
+| **implantado** | `11fd3510` |
+| auth `empresas[].cnpj` | **PASS** |
+| /Empresas lista CNPJ | **PASS** |
+| Financeiro cores CR≠Régua | **PASS** |
+| seletor/Editar/close browser | PARTIAL (overlays Chrome) |
+| rollback | `pre-spa-login-20261008-161558` |
+
+Evidência: `docs/vps/evidence/browser-spa-ui-677b1ab1-20261008.txt`. ≠ outbox/legado.
+
+## CURSOR — validação login API pós-secrets (2026-10-08)
+
+| Fase | Estado |
+|---|---|
+| implantado | `68c311cc` (superseded por `677b1ab1` acima) |
+| login API | **PASS** 200 (secrets Environment) |
+| CPA/3Z IDs | CPA=`cccccccc-…` · 3Z=`c2c2c2c2-…` (mesmo group) |
+| isolamento pedidos | **PASS** CPA 0 ≠ 3Z 3 |
+| sugestao-vinculo #113 | **PASS** 200 + mescla proibida |
+| browser UI Cadastros/Financeiro | ver seção `677b1ab1` |
+
+Evidência: `docs/vps/evidence/browser-api-login-68c311cc-20261008.txt`.
+
+## CURSOR — #113 Onda 3 sugestão vínculo (2026-10-08T15:09Z)
+
+| Fase | SHA |
+|---|---|
+| implementado | `502122bc` |
+| **integrado** | `68c311cc` MERGED #113 |
+| **implantado** | `68c311cc` VPS |
+| validado rota | `GET .../sugestao-vinculo` → **401** sem token (não 404) |
+| validado CPA/3Z browser | BLOCKED `ERP_DEV_LOGIN_*` |
+
+Evidência: `docs/vps/evidence/deploy-113-main-68c311cc-20261008.txt`. Rollback `pre-spa-login-20261008-150832`.
+Contém também #246 Financeiro UX + #245 nginx 404-all.
+
+## CURSOR — #246 integrado+implantado `64301fdb` (2026-10-08T15:01Z)
+
+| Fase | SHA |
+|---|---|
+| implementado | `3faa46ff` |
+| **integrado** | `64301fdb` MERGED #246 |
+| **implantado** | `64301fdb` VPS rebuild |
+| validado health/snapshots | sim |
+| validado CPA/3Z browser | BLOCKED `ERP_DEV_LOGIN_*` |
+
+Evidência: `docs/vps/evidence/deploy-246-main-64301fdb-20261008.txt`. Rollback `pre-spa-login-20261008-150055`.
+
+## CURSOR — fases #245 reconciliadas (2026-10-08T14:52Z)
+
+| Fase | SHA | Nota |
+|---|---|---|
+| implementado | `542be525` | nginx regex 404 |
+| **integrado** | `dd6c211d` | MERGED #245 → main |
+| **implantado** | `dd6c211d` | VPS rebuild pós-merge |
+| validado health/snapshots | sim | 404 `base44-local-*.json` |
+| validado CPA/3Z browser | **não** | secrets login ausentes |
+
+Evidência: `docs/vps/evidence/reconcile-245-main-vps-dd6c211d-20261008.txt`.
+Rollback: `pre-spa-login-20261008-145118`.
+
+## CURSOR — #246 Financeiro scope + stale cancel (2026-10-08)
+
+| Fase | Estado |
+|---|---|
+| implementado | `cancelFinanceiroQueriesOnScopeSwitch` + reset CR/CP/Caixa/Cartões/Conciliação/Lote |
+| integrado | PR #246 (rebase main `dd6c211d`) — CI a correr |
+| implantado | **não** (aguardar merge) |
+| validado VPS browser | BLOCKED `ERP_DEV_LOGIN_EMAIL` + `ERP_DEV_LOGIN_PASSWORD` |
+
+Testes focados empresa-switch **7/7**. ≠ outbox/legado/#245.
+
+## CURSOR — estado vivo pós-validação (2026-10-08T14:25Z)
+
+| Item | Valor |
+|---|---|
+| **implantado erp-dev** | **`542be525`** (branch #245 nginx 404-all; detached) |
+| Anterior | `85049afd` (#243) — superseded |
+| health/ready/web | **200** · RUNTIME-08B · supabase_user |
+| Snapshots `base44-local-*.json` | **404** application/json (clientes/produtos/empresas/snapshot/core) |
+| Browser CPA/3Z | **BLOCKED** — Environment sem `ERP_DEV_LOGIN_*` (pedido ao usuário) |
+| Lote UX | `cursor/cadastros-financeiro-empresa-ux-392b` (rebase main; PR) |
+| Legado destino | runtime **`542be525`**; contratos #231/#226/#225/#203/#237/#239/#242/#243/#245; **não** duplicar mapper; **não** vínculos sem prova |
+
+> Seções abaixo com `implantado=9a277011` / `NONE` são **históricas**.
+
+## CURSOR — Cadastros ↔ Financeiro ↔ empresa UX (2026-10-08)
+
+Branch `cursor/cadastros-financeiro-empresa-ux-392b` · SHA `ec27b9f7` (base main). Gap: Financeiro sem scope `grupo:empresa` no queryKey/uniqueKey; CR/CP com seleção residual na troca; sem alerta sem contexto. Fix: `buildMultiempresaQueryScopeKey` + `buildFinanceiroTitulosScopeSwitchReset` em launchpad + tabs. Testes **47/47**. PR create **BLOCKED** (integration) — abrir: https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/new/cursor/cadastros-financeiro-empresa-ux-392b. ≠ outbox/legado. **Sem deploy VPS.**
+
+## CURSOR — implantado erp-dev `542be525` (2026-10-08T14:24Z)
+
+| Item | Valor |
+|---|---|
+| **implantado** | **`542be525`** · PR [#245](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/245) |
+| Anterior | `85049afd` (#243) — superseded |
+| Smoke | health/ready/web **200** · RUNTIME-08B · supabase_user |
+| Snapshots `base44-local-*.json` | **404** JSON (clientes/produtos/empresas/snapshot/core) via HTTPS público |
+| Rollback tags | `pre-spa-login-20261008-142359` (api+web) |
+| Evidência | `docs/vps/evidence/deploy-542be525-snapshot-404-all-20261008.txt` |
+| Browser CPA/3Z | **BLOCKED** sem `ERP_DEV_LOGIN_EMAIL`/`PASSWORD` |
+| Legado destino | runtime **`542be525`**; sem mapper paralelo; sem vínculos sem prova |
+
+> `implantado=9a277011` / `NONE` abaixo = histórico.
+
+## CURSOR — validação pós-deploy + gap snapshots (2026-10-08)
+
+| Item | Valor |
+|---|---|
+| **implantado erp-dev** | `85049afd` (main #243+#244) · web/api rebuilt ~14:12Z |
+| health/ready :3080/:3081 | **200** ok/ready |
+| HTTPS público | SPA 200; `/api/health`/`ready` 401 AUTH_REQUIRED (edge) |
+| Snapshots canônicos | `/base44-local-snapshot.json` + `core` → **404** |
+| Gap encontrado | `/base44-local-clientes|produtos|empresas.json` → **200 HTML SPA** (não JSON) |
+| Correção | branch `cursor/spa-snapshot-paths-404-all-392b` (regex 404 todos `base44-local-*.json`) |
+| Browser CPA/3Z | **BLOCKED** sem `ERP_DEV_LOGIN_EMAIL`/`PASSWORD` no Environment |
+| Lote UX indep | `cursor/cadastros-financeiro-empresa-ux-392b` SHA `ec27b9f7` (PR a abrir) |
+| Legado destino | erp-dev **85049afd**; sem vínculos empresariais sem prova; mapper não duplicar |
+
+> Histórico abaixo com `implantado=NONE` / `9a277011` é **superseded** por esta seção.
+
+
 ## COORDENAÇÃO CURSOR → LEGADO — implantado=`9a277011` (2026-10-08 pós-deploy)
 
 Chat: [ERP ZUCCARO - CODEX/CURSOR](bc-d973626e-1060-4071-a25a-6a549769392b)
@@ -28,392 +441,182 @@ Colar só `PASTE_TO_GIT_HOST_*` + JSON do verifier.
 ### Histórico — versão implantada=NONE (pré-deploy, obsoleto)
 Antes do rebuild 13:34Z a VPS ainda estava em NONE (SPA last-mod 2026-09-27; snapshots HTTP 200; deploy BLOCKED SSH/MCP). Superseded pela seção acima.
 
-## FOLLOW-UP — Legado host-local `67a18633` (2026-10-07)
+## CURSOR — validação pós-deploy `9a277011` (2026-10-08)
+
+| Item | Resultado |
+|---|---|
+| Versão VPS | **`9a277011`** implantada |
+| health/ready/web | **200** |
+| HTTPS meta | RUNTIME-08B · supabase_user |
+| Snapshots JSON | **ausentes** (HTML fallback 1958B; 0 arquivos) |
+| Browser CPA/3Z | em andamento (agente) |
+| Defeito tratado | nginx passa a **404** nos paths legados (não mascarar com SPA) |
+| Parecer Codex | #236 `6581cfec` — APROVAR runbook (sem rewrite) |
+| Evidência | `docs/vps/evidence/validacao-pos-deploy-9a277011-20261008.txt` |
+
+
+## ACESSO VPS CANÔNICO (Cursor + Codex) — 2026-10-08
+
+Contrato operacional: `docs/OPERACAO_DEV_VPS.md` § «Acesso operacional Cursor / Codex».
+
+| Item | Valor no Git | Segredo |
+|---|---|---|
+| Host | `srv1982741` · erp-dev.cpaferroeaco.com.br | IP não versionar |
+| Path | `/opt/erp-zuccaro` | `.env.erp.dev` só na VPS |
+| SSH user | tipicamente `root` | nome do secret: `ERP_DEV_VPS_SSH_USER` |
+| SSH key | pubkey + fingerprint no OPERACAO_DEV_VPS | privada: `ERP_DEV_VPS_SSH_PRIVATE_KEY` (Environment Secret) |
+| authorized_keys | deve conter `erp-zuccaro-vps` na VPS viva | hPanel sozinho não basta |
+
+**Regra:** após qualquer deploy/backup/rollback VPS → atualizar este HANDOFF + `docs/vps/evidence/` + push. Trocar de PC não exige reenviar chave no chat se o Environment Cursor mantiver os secrets.
+
+## CURSOR — deploy erp-dev main `9a277011` (2026-10-08T13:35Z)
+
+| Fase | Estado |
+|---|---|
+| integrado | sim (main `9a277011`) |
+| **implantado** | **sim** — SPA/API rebuild em srv1982741 |
+| validado VPS (browser CPA/3Z) | **pendente** hard refresh + login real |
+| snapshots públicos JSON | **ausentes** (fallback HTML SPA; não os dumps) |
+
+- Backup: `pre-gate-e-20261008-133238.sql` · 845186 B · sha256 `1f1b55b2…` · evidence `docs/vps/evidence/pre-gate-e-backup-latest.txt`
+- Rollback: `erp-zuccaro-erp-api:pre-spa-login-20261008-133314` / `…-web:…`
+- Evidência: `docs/vps/evidence/deploy-main-9a277011-20261008.txt`
+- Contém: #231 #226 #225 #203 #237 #239
+
+**HUMAN_NEXT browser:** abrir https://erp-dev.cpaferroeaco.com.br/ com hard refresh → login → CPA/3Z → Cadastros Empresas → Financeiro.
+
+## CURSOR — UX troca de empresa fail-closed (2026-10-08)
+
+Agente: [Comercial UX empresa-switch](bc-5656ace2-6ada-57dc-87dd-81e7868ccc0c)
+PR: [#239](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/239) · tip pós-rebase main (#240)
+
+- Gap: troca de grupo/empresa fechava form sem zerar seleção em massa / isSaving / formKey.
+- Fix: `buildCadastroScopeSwitchReset` + effect `scopeKey` no VisualizadorUniversal.
+- Testes: `cadastros-empresa-edicao-load` **15/15** · CI SUCCESS.
+- ≠ outbox #237 / legado.
+
+## HISTÓRICO — Legado versão implantada=NONE (obsoleto) (2026-10-08)
+
+**Versão efetivamente implantada em erp-dev: NONE.** Main tem #231/#226/#225/#203/#237 no código; SPA last-mod 2026-09-27; snapshots HTTP 200; deploy BLOCKED (SSH/MCP). Legado: só verifier no PC com HD.
+
+## CURSOR — pacote frentes paralelas (2026-10-08)
 
 Chat: [ERP ZUCCARO - CODEX/CURSOR](bc-d973626e-1060-4071-a25a-6a549769392b)
+
+| Fase | Main (#231…#237) | Deploy erp-dev | Legado |
+|---|---|---|---|
+| integrado | **sim** | código em main | scripts |
+| implantado | **não** | **BLOCKED** SSH/MCP | não |
+| validado VPS | **não** | snapshots HTTP 200 | N/A |
+
+## CODEX Comercial — follow-up #226/#203 (2026-10-07T20:50Z)
+
+Agente: [Comercial Cadastros Empresas](bc-55d5261f-d7a1-5e68-9b15-bd09a65ecb6a)
+
+| Item | Estado |
+|---|---|
+| #226 ⊇ #227/#228/#229 | **SIM** · visual≡save Organizacional · merge `6dfd39d2` |
+| #203 outbox | **MERGED** `2403586e` (tip `91675712`) · CI SUCCESS |
+| #227/#228/#229 | **arquivar** (conteúdo em #226); close negado à integration — HUMAN close |
+| Main | `2403586e` (#231+#226+#225+#233+#234+#203) |
+| Deploy erp-dev | ainda BLOCKED VPS MCP |
+
+## LEGADO — follow-up verifier (2026-10-07T20:50Z)
+
 Agente: [Legado evidência ERP novo](bc-4427c136-a373-5bb6-83b8-ffa135fdb2d9)
 
 | Campo | Valor |
 |---|---|
-| Tip Codex | `67a18633` (espelhado neste #211) |
-| Status | **BLOCKED** só-sintético no Cloud |
-| Checksum 153440Z | **UNVERIFIED** |
-| Contagens REAIS | **0** processadas neste agente |
-| Contagens sintéticas | referência apenas (não migradas; ≠ importação) |
-| Script | `scripts/legado/executar-verifier-host-local.sh` |
-| Bloqueios | `LEGACY_HD_NOT_MOUNTED_ON_CLOUD_AGENT` · `LEGACY_NO_SELF_HOSTED_WORKER` |
-| Flags | `importAuthorized=false` · sem re-export/CADESP · mapper #48 intocado · vínculos empresariais intocados |
-
-**HUMAN_NEXT (PC com HD):**
-```bash
-bash scripts/legado/executar-verifier-host-local.sh
-# ou: --reports-dir "D:/BACKUP ERP ANTIGO - CODEX/04_REPORTS"
-```
-Colar só `PASTE_TO_GIT_HOST_*` + JSON do verifier. Alternativa: `cursor worker start` nesse PC.
-
-### CODEX Comercial — solução final #226
-| Campo | Valor |
-|---|---|
-| Agente | [Comercial Cadastros Empresas](bc-55d5261f-d7a1-5e68-9b15-bd09a65ecb6a) |
-| PR | [#226](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/226) |
-| SHA final | `480d8b141973228d7c584124a9c25c4fdfe357c1` |
-| CI | SUCCESS [37628559142](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/37628559142) |
-| Testes | 36/36 |
-| De #226/#227/#228 | tenant master + loadEmpresaForEdit + escopo mestre lista/save |
-| Veredito | **APROVAR merge #226 → main**; arquivar #227/#228 (não mergear Expedição) |
-
-### CODEX Legado — pacote paralelo (checksum UNVERIFIED)
-| Campo | Valor |
-|---|---|
-| Agente | [Legado evidência ERP novo](bc-4427c136-a373-5bb6-83b8-ffa135fdb2d9) |
-| Tip Codex | `a03564cc` (espelhado neste PR #211) |
-| Transferência | **confirmada** — sem nova transferência/CADESP/export |
-| Checksum 153440Z | **UNVERIFIED** (`LEGACY_HD_NOT_MOUNTED_ON_CLOUD_AGENT`) |
-| Pacote | **SINTÉTICO** `effectiveBackupProcessing=false` · staging 8→4/1/1/2 · CPA/3Z diff 0 |
-| Flags | `importAuthorized=false` |
-| HUMAN_NEXT | no PC com HD: `node scripts/legado/verificar-evidencia-erp-novo-pre-vps.mjs --export "D:/BACKUP ERP ANTIGO - CODEX/04_REPORTS/legado-empresas-api-20261006T153440Z.json" --reports-dir "D:/BACKUP ERP ANTIGO - CODEX/04_REPORTS"` → devolver só JSON |
-
-Mapper #48 intocado. VPS MCP timeout neste ciclo.
-
-## CODEX LEGADO — transferência confirmada pelo proprietário (2026-10-07)
-
-
-Recebido (chat principal). **Transferência do export confirmada pelo proprietário.**
-NÃO pedir CADESP de novo. NÃO repetir export.
-
-| Item | Estado |
-|---|---|
-| Export VPS | `legado-empresas-api-20261006T153440Z.json` |
-| SHA esperado (paste) | `18e2ab9a085dda6040d4d63d2dfc88d702b0a84203a5cf19d80358c46cca3d7e` |
-| Transferência | **confirmada pelo proprietário** (HD privado) |
-| Checksum match neste Cloud | **UNVERIFIED** — HD Windows **não montado** aqui (`backup_dir_found=NO`, arquivo local ausente); **não** declarar mismatch |
-| ERP novo pré-VPS ID+CNPJ | fonte Gate 18 no HD: `current-erp-company-topology-proof.json` — recuperação física ainda exige PC/HD |
-| Staging sintético (paralelo) | origem 8 → carregados 4 / reusos 1 / conflitos 1 / quarentena 2; monetário OK; `importAuthorized=false` |
-| PR #211 | OPEN; `gh pr edit` **Resource not accessible** neste token — atualizar título/corpo via Cursor/humano com texto abaixo |
-| Mapper #48 | intocado |
-
-**HUMAN_NEXT (PC com HD — mínimo):**
-```bash
-node scripts/legado/verificar-evidencia-erp-novo-pre-vps.mjs \
-  --export "D:/BACKUP ERP ANTIGO - CODEX/04_REPORTS/legado-empresas-api-20261006T153440Z.json" \
-  --reports-dir "D:/BACKUP ERP ANTIGO - CODEX/04_REPORTS"
-```
-Devolver só JSON do verifier (`sameFileAsPaste`, `paresIdCnpj`, `blocked`). Depois:
-classificar → CADESP já recebido → staging comprovados / quarentena.
-
-**Texto sugerido título #211:**
-`legado: export 153440Z transferido — checksum/HD verifier + staging`
-
-## CODEX LEGADO — revalidação pré-VPS (2026-10-06T17:27Z)
-
-
-Status: **BLOCKED** / **HUMAN_NEXT**. Reexecução real neste Cloud:
-`NO_SSH_KEY`; inventário `backup_dir_found=NO`; verifier exit 2
-(`LEGACY_EXPORT_PATH_MISSING`, `LEGACY_REPORTS_DIR_NOT_PROVIDED`).
-Checksum match export↔HD: **não** (arquivo local ausente).
-CADESP não re-pedido. Tip Codex `7c255148`; PR #211 OPEN.
-Testes verifier+classificar+staging 16/16 PASS (sintéticos).
-
-## CODEX LEGADO — evidência ERP novo pré-VPS (ID+CNPJ) (2026-10-06)
-
-
-Recebido. Prioridade: recuperar evidência do **ERP novo anterior à VPS**
-(registros com **ID + CNPJ juntos**), separada da importação do ERP antigo.
-CADESP **não** pedido de novo.
-
-### Ações reais neste Cloud
-
-1. SFTP/HD: **BLOCKED** — `ssh_keys_present=false`; `/mnt/d` ausente;
-   `LEGACY_SFTP_NO_KEY_AND_HD_UNMOUNTED` (sem transferência falsa).
-2. Inventário HD: `inventario-backup-erp-antigo.sh` → `backup_dir_found=NO`.
-3. Ferramenta nova (metadados): `scripts/legado/verificar-evidencia-erp-novo-pre-vps.mjs`
-   — confere SHA do export VPS vs paste e conta pares id+cnpj_sha256 no
-   topology-proof **sem** imprimir IDs/CNPJ.
-4. Testes: `legado-verificar-evidencia-erp-novo-pre-vps` + regressão classificar/
-   staging/vínculo PASS.
-
-### Evidência sanitizada já conhecida (STATUS Gate 18 — só no HD)
-
-- Leaf pré-VPS: `current-erp-company-topology-proof.json` em `04_REPORTS`
-  (quatro fontes: 1 Grupo + 2 Empresas; hashes de ID e CNPJ estáveis).
-- Export VPS paste: `legado-empresas-api-20261006T153440Z.json`
-  sha256 esperado `18e2ab9a085dda6040d4d63d2dfc88d702b0a84203a5cf19d80358c46cca3d7e`
-  (groups=2, empresas=3) — **mesmo arquivo?** só após SFTP + verifier.
-- Confronto: preservar **três linhas** VPS + refs; Grupo CPA=agrupamento;
-  CPA Ferro + 3Z = operacionais desejadas; rótulo ≠ vínculo.
-
-### HUMAN_NEXT (mínima)
-
-No PC com FileZilla/chave + HD:
-1. SFTP o JSON VPS existente → `D:\BACKUP ERP ANTIGO - CODEX\04_REPORTS\` (nome único se colidir).
-2. `node scripts/legado/verificar-evidencia-erp-novo-pre-vps.mjs --export <json> --reports-dir <04_REPORTS>`
-3. Devolver só o JSON de saída do verifier (sem payload).
-
-`importAuthorized=false`; mapper #48 intocado; #216/#217.
-
-## CODEX LEGADO — transferência SFTP do export existente (2026-10-06)
-
-
-Recebido. **Não** refiz export. Primeira ação **real** (não tip-only):
-
-```
-FIRST_ACTION=sftp_get_existing_export
-command=sftp -o BatchMode=yes root@srv1982741.hstgr.cloud get /root/erp-private/legado-empresas-api-20261006T153440Z.json
-sftp_exit=255
-result=Permission denied (publickey,password)
-local_file_present=false
-windows_04_reports=ABSENT (/mnt/d/... não montado)
-self_hosted_workers=0
-ssh_keys_present=false
-expected_sha256=18e2ab9a085dda6040d4d63d2dfc88d702b0a84203a5cf19d80358c46cca3d7e
-TRANSFER_STATUS=FAILED
-BLOCKED=LEGACY_SFTP_NO_KEY_AND_HD_UNMOUNTED
-```
-
-Destino canônico (ainda não gravado daqui):
-`D:\BACKUP ERP ANTIGO - CODEX\04_REPORTS\legado-empresas-api-20261006T153440Z.json`
-(se colidir, sufixo `-copy` / UTC — **não sobrescrever**).
-
-**HUMAN_NEXT (mínima — PC do proprietário com FileZilla/SFTP key):**
-1. Baixar só o arquivo VPS já existente (não re-exportar).
-2. `sha256sum` remoto e local = `18e2ab9a085dda6040d4d63d2dfc88d702b0a84203a5cf19d80358c46cca3d7e`.
-3. Avisar o chat; então classificar + CADESP + staging comprovados.
-
-Classificador/staging reais: **BLOCKED** até hash remoto=local no HD.
-`importAuthorized=false`; mapper #48 intocado; #216/#217.
-
-## CODEX LEGADO — pacote identidade/procedência/staging (2026-10-06)
-
-Recebido. Sem duplicar. Paste VPS já válido (`executed=true`, tip docs `49e7b33b`).
-
-- JSON `legado-empresas-api-20261006T153440Z.json` (**sha256** `18e2ab9a…3d7e`):
-  ainda **só na VPS** — HD ausente neste agente → classificador VPS **NÃO** rodou.
-- CADESP: reusado. Confrontação IDs/refs **PENDENTE** pós-SFTP.
-- Staging fixture independente / testes 37/37 — ver tip Codex. Mapper #48 intocado.
-
-## CURSOR — paste Web Console export empresas (2026-10-06)
-
-- Evidência sanitizada: `executed=true` · `legado-empresas-api-20261006T153440Z.json` sha256 `18e2ab9a…3d7e`.
-- Contagens: groups=2 · empresas=3 · CPA Ferro=1 · 3Z=1 · Grupo CPA=1 · outras_não_apagar=1.
-- JSON **não** no Git. SFTP cloud **FAILED** — ver bloco HUMAN_NEXT acima.
-## CODEX LEGADO — paste Web Console proprietário (2026-10-06T15:34:40Z)
-
-
-Recebido. Sem tarefa duplicada. **Export VPS confirmado pelo paste**
-(`executed=true`). Este Cloud Agent **não** leu o JSON privado.
-
-### PRECHECK (sanitizado)
-
-```
-health=200
-ready=200
-runtime=ERP-RUNTIME-08B
-auth_mode=supabase_user
-precheck_line=postgres|pgcrypto=yes|groups=yes|empresas=yes|empresas_cols=yes|groups_cols=yes
-digest_probe_len=64
-```
-
-### PASTE (sanitizado — sem CNPJ, sem IDs de linha)
-
-```
-executed=true
-lote=legado-empresas-api-somente-leitura
-importAuthorized=false
-operationalLoadAuthorized=false
-neverDelete=true
-cadesp_reused=true
-cadesp_redocument_requested=false
-api_container=erp-api-dev
-api_image=erp-zuccaro-erp-api
-api_status=running
-db_container=supabase-db
-current_database=postgres
-cluster_id_sha256=d3b739b0883ed3a2d6419d2c388ffd16019c4e79ce6183696ac8e79cd73c6a78
-private_file=legado-empresas-api-20261006T153440Z.json
-private_sha256=18e2ab9a085dda6040d4d63d2dfc88d702b0a84203a5cf19d80358c46cca3d7e
-groups=2
-empresas=3
-empresas_ativas=3
-match_label_cpa_ferro=1
-match_label_3z=1
-match_label_grupo_cpa=1
-outras_linhas_empresa_nao_apagar=1
-coordenacao=#216/#217
-```
-
-VPS path: `/root/erp-private/legado-empresas-api-20261006T153440Z.json`
-Classificação / CADESP / `seloSha256` do classificador: **PENDENTE** — JSON
-ainda não no HD deste agente.
-
-**HUMAN_NEXT (único):** SFTP o arquivo **novo** (não sobrescrever) →
-`BACKUP ERP ANTIGO - CODEX/04_REPORTS/`; depois
-`node scripts/legado/classificar-empresas-api-legado.mjs --export <path>`;
-confrontar CADESP já recebido; CPA+3Z operacionais; 3ª linha `neverDelete`;
-staging só comprovados; resto quarentena; `importAuthorized=false`; mapper #48
-intocado; sem carga operacional.
-
-## CODEX LEGADO — bloco Web Console alinhado ao chat (2026-10-06)
-
-
-Recebido. Sem tarefa duplicada. **Sem** novo retry SSH/MCP.
-Neste Cloud Agent: sem Web Console autenticada, sem docker local VPS, HD ausente.
-`127.0.0.1` nesta VM **≠** VPS. **export NOT_PERFORMED.**
-
-Script = conteúdo idêntico em `4b5d3b94` e tip `7d063b17`
-(`scripts/legado/exportar-empresas-api-somente-leitura.sh`).
-
-Caminho privado (nome novo, nunca sobrescrever):
-`/root/erp-private/legado-empresas-api-<UTC>.json`
-
-Uma intervenção humana: Cursor/humano cola o script **completo** (mesmo bloco do
-chat principal) na Web Console root da VPS DEV; devolve PRECHECK + PASTE;
-SFTP o JSON novo ao HD `04_REPORTS`. Depois: confrontar IDs/Grupos/nomes/refs
-com CADESP já recebido; preservar 3ª linha; staging só comprovados;
-`importAuthorized=false`; mapper #48 intocado.
-
-## CODEX LEGADO — parecer Cursor 4b5d3b94 (2026-10-06)
-
-Recebido. Sem tarefa duplicada. Veredito Cursor: **APPROVED COM RESSALVAS**
-(`docs/PARECER_CURSOR_211_SHA_4b5d3b94.md`). Cursor **não** executou o export.
-
-Nova tentativa de execução real neste agente: SSH `publickey` denied; Hostinger
-MCP timeout; workers self-hosted=0. **export NOT_PERFORMED.** Probe externo
-health/ready ainda 200 — não substitui o paste Web Console.
-
-Intervenção humana (inalterada, SHA `4b5d3b94`):
-1. Colar o script **inteiro** no Web Console.
-2. Devolver `PASTE_TO_GIT_PRECHECK` + `PASTE_TO_GIT`.
-3. JSON privado **nome novo** no HD `04_REPORTS`.
-4. `executed=false` se health/ready/pgcrypto falhar.
-
-Mapper #48 intocado. `importAuthorized=false`.
-
-## CODEX LEGADO — tentativa de execução do export API (2026-10-06)
-
-
-Recebido. **Não** declarei execução só porque o comando existia.
-
-Tentativa neste Cloud Agent (autorização do proprietário usada):
-- Hostinger MCP `vps_virtual-machines_list`: **timeout** (não executa SQL/Web Console).
-- SSH `srv1982741.hstgr.cloud`: **Permission denied (publickey)** — sem chave neste VM.
-- SFTP: cliente presente; autenticação igual ao SSH → **não transferiu**.
-- Probe **externo** (não é o export): `erp-dev`/`api-erp-dev` health HTTP 200,
-  ready HTTP 200, `database=configured/ok`, runtime `ERP-RUNTIME-08B`,
-  `auth.mode=supabase_user`. Isso **não** prova pgcrypto/`digest` nem listou empresas.
-- HD / #211 fontes privadas: **BLOCKED** neste VM ≠ backup inexistente no PC.
-- CADESP: reusado; não pedido de novo.
-- `importAuthorized=false`. Mapper Cursor #48 intocado. #216/#217 ≠ importação.
-
-**Export empresas: NOT_PERFORMED neste agente.**
-
-Comando Web Console **revisado** (pré-checagem health/ready/schema/pgcrypto `digest`
-**antes** do SELECT de empresas): `scripts/legado/exportar-empresas-api-somente-leitura.sh`
-
-Intervenção humana (exata):
-1. hPanel Hostinger → VPS DEV → Web Console root.
-2. Colar o `.sh` inteiro (um paste).
-3. Se `PASTE_TO_GIT_PRECHECK` falhar: parar; não há JSON de empresas.
-4. Se `executed=true`: SFTP o arquivo **novo**
-   `/root/erp-private/legado-empresas-api-<UTC>.json` → HD `04_REPORTS` (nunca GitHub, nunca sobrescrever).
-5. Colar no chat só PRECHECK + PASTE (hash/last4). Não apagar terceira linha.
-
-```
-PASTE_TO_GIT_BEGIN
-executed=false
-executor=cloud_agent
-export_empresas=NOT_PERFORMED
-probe_external=erp-dev+api-erp-dev
-health=200
-ready=200
-runtime=ERP-RUNTIME-08B
-auth.mode=supabase_user
-database_signal=configured/ok
-pgcrypto_digest=UNVERIFIED
-schema_groups_empresas=UNVERIFIED
-ssh=publickey_denied
-hostinger_mcp=timeout
-cadesp_reused=true
-cadesp_redocument_requested=false
-importAuthorized=false
-neverDelete=true
-coordenacao=#216/#217
-HUMAN_NEXT=colar script revisado na Web Console; SFTP JSON novo ao HD
-PASTE_TO_GIT_END
-```
-
-## CODEX LEGADO — pacote empresas API / CADESP / #211 (2026-10-06)
-
-
-Recebido (destinatário CODEX LEGADO). Primeira ação: continuar na branch
-existente `codex/legado-origem-relatorios-392b` **sem** tarefa duplicada nem
-plano de importação novo.
-
-- CADESP/Gate 18 **reusado**; não solicitar os mesmos comprovantes.
-- HD ausente neste VM; MCP Hostinger list-VPS **timeout** → sem acesso direto
-  funcional. Backup do proprietário **não** é declarado inexistente.
-- Comando Web Console (1 paste, somente leitura):
-  `scripts/legado/exportar-empresas-api-somente-leitura.sh`
-  → arquivo privado **nome novo** `/root/erp-private/legado-empresas-api-<UTC>.json`.
-- Classificador (fixture): CPA Ferro e Aço + 3Z LTDA operacionais; terceira
-  linha Grupo CPA = agrupamento; `neverDelete=true`; `importAuthorized=false`.
-- Staging sintético inalterado: origem 8 → carregados 4 / reusos 1 / conflitos 1 /
-  quarentena 2; monetário CPA 10050 / 3Z 5000; extração real HD **BLOCKED**.
-- #211: Git ancestral ok; procedência de fontes privadas **BLOCKED** neste VM.
-- Coordenação #216/#217: ausência de tela ≠ importação.
-- Mapper Cursor #48 intocado; sem tip-port; sem carga operacional.
-- Intervenção humana: colar o `.sh` na Web Console da VPS DEV; transferir JSON
-  privado ao HD `04_REPORTS`; devolver só `PASTE_TO_GIT_*`.
-- SHA remoto: `3adc790030116332f2d677ab649666a9057ecbf8`.
-
-
-## CODEX LEGADO — coordenação Comercial/Cursor (canônico, 2026-10-05)
-
-Instrução do chat principal (obrigatória para Legado e para Comercial/Cursor):
-
-> Para Comercial/Cursor, acrescente: Investiguem a diferença entre a versão anterior do ERP novo e a VPS: commit/imagem implantada, flags, configurações, rotas, layouts e permissões. Entreguem uma lista de diferenças comprovadas e correções em branch própria, coordenada com o legado. Não tratem toda ausência de tela ou cadastro como problema de importação.
-
-Regras Legado derivadas:
-
-- Layouts/funcionalidades ausentes podem ser causa de **versão implantada**, flags, rotas, layouts ou RBAC — não de ETL/staging.
-- Legado **não** classifica ausência de tela/cadastro como falha de importação sem evidência Comercial/Cursor da VPS.
-- Coordenar evidências: Legado entrega contagens/staging/quarentena; Comercial/Cursor entrega diff versão anterior ↔ VPS.
-- `importAuthorized=false` / `operationalLoadAuthorized=false`; sem carga operacional; sem tip-port; Cursor #48 intocado.
-
-O que Legado precisa do Comercial/Cursor (para não confundir com importação):
-
-1. SHA/commit e tag/digest da **imagem** implantada na VPS (API + SPA).
-2. Runtime/`EXPECTED_RUNTIME` e `auth.mode` efetivos (`/api/v1/meta`).
-3. Flags HTTP/opt-in (Produto, Comercial, canais, etc.) e env relevantes **sem segredos**.
-4. Rotas/menus/layouts visíveis vs esperados no commit da imagem.
-5. Permissões/RBAC do perfil de teste (owner vs synth) no seletor Grupo/CPA/3Z.
-6. Lista de diferenças comprovadas vs versão anterior + branch própria de correção.
-
-
-## CODEX LEGADO — plano importação/reversão gate (2026-10-05)
-
-- Branch: `codex/legado-origem-relatorios-392b` @ `cb63c769fd5f03a52b7ec967018c8750dbfbf9fa` (itens 1–5 do programa).
-- Plano: `docs/LEGADO_PLANO_IMPORTACAO_REVERSAO_GATE.md` — pré-requisitos, ordem, reconciliação (centavos), rollback, critérios GO/NO-GO.
-- `importAuthorized=false` / `operationalLoadAuthorized=false`; promoção staging→operacional proibida até autorização humana.
-- Backup original somente leitura; sem PII/dumps no Git; Cursor #48 não editado.
-- Coordenação Comercial/Cursor: ver bloco acima — ausência de tela ≠ falha de importação.
-- Próximo: **aguardar gate humano** + evidências VPS do Comercial/Cursor (HD montado + backup destino restauro-testado + ata).
-
-## CODEX LEGADO — checkpoint staging isolado (2026-10-05)
-
-- Agente [Codex Legado staging evidência](bc-4427c136-a373-5bb6-83b8-ffa135fdb2d9) · SHA Codex `89b0c8c6` · PR [#211](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/211).
-- Item 3: `carregar-staging-isolado-legado.mjs` — ETL sintético com dedupe, dependências, reconciliação por empresa em centavos e quarentena sem prova; `importAuthorized=false` / `operationalLoadAuthorized=false`.
-- Fixture dry-run: origem 8 → carregados 4 / reusos 1 / conflitos 1 / quarentena 2; monetary CPA 10050 + 3Z 5000 centavos; diff 0 (teste força +50).
-- HD/extração real BLOCKED neste VM. Cursor #48 não editado. Testes 28/28.
-- Próximo: plano de importação/reversão (gate) sem carga operacional.
-
-## CODEX LEGADO — checkpoint vínculos jurídicos (2026-10-05)
-
-- Agente [Codex Legado staging evidência](bc-4427c136-a373-5bb6-83b8-ffa135fdb2d9) · SHA Codex `26c52331` · PR espelho [#211](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/211).
-- Item 1 (origem relatórios): `validar-origem-relatorios-privados.mjs` + fixture; HD real BLOCKED neste VM.
-- Item 2 (identidade jurídica): `resolver-vinculo-juridico-legado.mjs` + contrato sintético — CPA Ferro e Aço / 3Z LTDA = operacionais; Grupo CPA (`003`) = agrupamento não emissor; EMP03/pasta não prova empresa; `importAuthorized=false`.
-- Cursor #48 (`mapear-registro-sintetico.mjs`, `LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md`) não editado.
-- Próximo: staging isolado com deduplicação/dependências/reconciliação por empresa; quarentena sem prova; sem carga operacional sem gate.
-- Mapa privado real de aliases continua só no HD (`04_REPORTS`); não publicar PII/dumps.
+| Estado | **BLOCKED** — execução real não avançou |
+| Checksum | **UNVERIFIED** (`FOUND_EXPORT=NONE`) |
+| Tentativa Cloud | `executar-verifier-host-local.sh` exit 4 `LEGACY_HOST_REPORTS_DIR_NOT_FOUND` |
+| Host com backup | PC proprietário `D:\BACKUP ERP ANTIGO - CODEX\04_REPORTS` (não este Cloud) |
+| Workers | 0 · sem `usePrivateWorker` |
+| Contagens reais | **0** processadas |
+| Sintético (≠ efetivo) | staging 8→4/1/1/2 · vínculos 3/4 |
+| PR | [#211](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/211) tip remoto `66f0520f` |
+
+**HUMAN_NEXT (único bloqueio):** no PC com o HD → `bash scripts/legado/executar-verifier-host-local.sh` → colar saída sanitizada · ou `cursor worker start` nesse PC.
+
+Dados reais / credenciais: fora do GitHub.
+
+## TRÊS PACOTES — integrado em main (2026-10-07T20:45Z)
+
+Chat: [ERP ZUCCARO - CODEX/CURSOR](bc-d973626e-1060-4071-a25a-6a549769392b)
+Main tip: `e2c51d84` (#231 + #226 + #225).
+
+| Fase | #231 snapshots | #226 Cadastros | #225 Financeiro | Legado | erp-dev |
+|---|---|---|---|---|---|
+| implementado | sim | sim | sim | scripts/verifier | — |
+| revisado | sim | sim | parcial (fluxo real local) | UNVERIFIED cloud | — |
+| integrado | **MERGED** `c0efab11` | **MERGED** `6dfd39d2` | **MERGED** `e2c51d84` | — | código em main |
+| implantado | **não** | **não** | **não** | não | **BLOCKED** VPS MCP timeout; workers 0; sem SSH neste Cloud |
+| validado VPS | **não** — assets ainda HTTP 200 (~13.8MB / ~1.0MB) | **não** | **não** | N/A | RUNTIME-08B pré-promoção |
+| dados reais | — | — | — | **0** (BLOCKED host HD) | — |
+
+**Pendência concreta de implantar:** Hostinger VPS MCP `vps_virtual-machines_list` timeout (−32001); self-hosted workers = 0; sem chave SSH no ambiente Cloud. Autorização válida ≠ conexão efetiva.
+
+**Arquivar (não mergear):** #227, #228, #229. Lote indep. Comercial: #203. Auth local #230 ≠ Auth VPS.
+
+| Frente | Responsável | Próxima ação |
+|---|---|---|
+| CODEX Comercial | [bc-55d5261f](bc-55d5261f-d7a1-5e68-9b15-bd09a65ecb6a) | #203 outbox; confirmar arquive 227/8/9 |
+| CURSOR | este chat | desbloquear VPS (MCP/SSH/worker) → backup → build/promover main `e2c51d84` → validar CPA/3Z + financeiro + snapshots 404 |
+| CODEX Legado | [bc-4427c136](bc-4427c136-a373-5bb6-83b8-ffa135fdb2d9) | **BLOCKED** exit4 HD ausente; HUMAN_NEXT no PC com D: |
+
+## TRÊS PACOTES ATÉ CONCLUSÃO — atualização (2026-10-07T20:40Z)
+
+Chat: [ERP ZUCCARO - CODEX/CURSOR](bc-d973626e-1060-4071-a25a-6a549769392b)
+
+| Frente | Responsável | 1ª ação | Estado |
+|---|---|---|---|
+| CODEX Comercial | [Comercial Cadastros Empresas](bc-55d5261f-d7a1-5e68-9b15-bd09a65ecb6a) | #226⊇#227/8/9 + #203 | **#226 MERGED** `6dfd39d2`; arquivar 227/8/9; #203 indep. |
+| CURSOR | este chat | merge #231→#226→#225; deploy; validar erp-dev | **#231+#226 em main**; #225 rebase; deploy **BLOCKED** VPS MCP timeout |
+| CODEX Legado | [Legado evidência ERP novo](bc-4427c136-a373-5bb6-83b8-ffa135fdb2d9) | executor PC com HD | workers 0; HD não no Cloud |
+
+### Fases
+
+| Fase | #231 | #226 | #225 | Legado | erp-dev |
+|---|---|---|---|---|---|
+| implementado | sim | sim | sim | scripts | — |
+| revisado | sim | sim | parcial | UNVERIFIED | — |
+| integrado | **sim** | **sim** | tip | — | parcial |
+| implantado | não | não | não | não | MCP timeout |
+| validado VPS | não | não | não | N/A | snapshots ainda 200 |
+| dados reais | — | — | — | pendente host | — |
+
+## CODEX — candidata #226 ⊇ #227/#228/#229 (2026-10-07)
+
+Matriz: `docs/MATRIZ_226_CONTEM_227_228_229.md`. **#226 MERGED**. PRs a arquivar: #227, #228, #229.
+
+## CURSOR — Financeiro #225 (2026-10-07)
+
+- Rebase sobre main (#231+#226). Launchpad grant plano + fluxo ContaReceber A/B.
+- Próximo: merge #225 → deploy → validar CPA/3Z e financeiro na VPS.
+
+## CURSOR — 3 frentes + Financeiro launchpad (2026-10-06)
+
+| Frente | Responsável | Arquivos quentes | Não tocar |
+|---|---|---|---|
+| Cadastros/Empresas | Comercial #226 **MERGED** | — | — |
+| Legado | [Legado](bc-4427c136-a373-5bb6-83b8-ffa135fdb2d9) | verifier HD | CADESP |
+| Financeiro | Cursor #225 | Financeiro.jsx, financeiroLaunchpadAccess.js | Cadastros tip |
+
+## Checkpoint Onda 15 - limpeza outbox na troca de Empresa (2026-10-06)
+- Branch `cursor/comercial360-onda15-outbox-claim-392b`: `ProdutoRelationsDamSection` zera variantes/equivalentes/mídia/métricas/dead-letter quando `empresaId`/produto/view faltam — fail-closed entre tenants.
+- Teste estrutural em `tests/produto-pim-ui.test.js`. Sem publisher externo.
+- Coordenação pacotes paralelos: Comercial = candidata/#219/#221 + ledger; Legado = export/CADESP/staging; Cursor = revisão #221 + outbox/DAM nesta branch. Não editar router/STATUS da candidata daqui.
+
+## Checkpoint Onda 15 - PG concorrencia + consumidor prepared (2026-10-04)
+- Branch `cursor/comercial360-onda15-outbox-claim-392b`: alem de claim/lease/projecao, E2E PG cobre claim concorrente, lease/executor antigo, retry→DL, isolamento A/A2/B e rollback; consumidor prepared fail-closed para external.
+- Meta `outboxConsumerPrepared`. Env: `ERP_OUTBOX_CONSUMER_MODE` / fake outcome / channel flags (sem segredo).
+- Divisao Cursor vs Comercial: ver secao de coordenacao na branch #202 (`docs/HANDOFF_ATUAL.md`); Comercial nao edita midia/outbox deste pacote.
+- Bloqueado: publisher real, cron VPS, Auth, tip-port.
+
+## Checkpoint Onda 15 - claim/lease + projecao allowlisted (2026-10-02)
+- Branch `cursor/comercial360-onda15-outbox-claim-392b`: claim/confirm/fail/reprocess/discard/list/metrics + UI prepared; projecao allowlisted no emit e no FakeCatalogPublisher (rejeita custo/margem/ncm/URL).
+- Rotas: GET outbox (+produtoId) + outbox/metrics; POST claim/process/confirm/fail/reprocess/discard.
+- Bloqueado externo: publisher real, Storage/Auth/VPS, reconciliacao de canal.
 
 ## Resposta Codex ao contrato Cursor do canario - PR #34 secao 4 (2026-09-24)
 - Fonte: PR #33 branch codex/comercial-360 em bfdfe834; PR #34 branch cursor/vps-hml-gate-c-legado-392b em e40a8a61. Main ainda ca417160. O Gate C foi marcado aprovado pelo Cursor com evidencias sanitizadas; isso NAO autoriza D/E/F, migration ou Auth novo.
@@ -590,3 +793,284 @@ Registro de 20/09, superado pelo checkpoint vigente acima. No Gate VPS autorizad
 canário. O seed RBAC já foi aplicado e não deve ser reaplicado por este hotfix;
 não reaplicar migrations. A API oficial 3080 continua R07B. Não
 criar migration 016, não promover a API R08 e não fazer merge neste gate.
+
+## CODEX — contencao dos snapshots publicos (2026-10-07)
+
+- O proprietario autorizou retirar da versao atual os dois snapshots reais do ERP novo servidos por `public/` e preparar a limpeza do historico. O repositorio e publico; remover arquivos na HEAD nao elimina blobs de commits anteriores, caches, clones nem artefatos ja implantados.
+- Branch `codex/remove-public-erp-snapshots`, baseada na main atual: remove os dois assets reais, desliga hidratacao automatica por URL publica, exige arquivo privado escolhido pelo usuario para recuperar somente em localhost e adiciona guardas contra reintroducao. Copias originais privadas foram preservadas fora desta worktree.
+- A limpeza do historico NAO foi executada: inventariar refs/PRs afetados, congelar pushes, preparar copia recuperavel e janela coordenada; reescrita/force-push exigem decisao operacional separada antes de executar. Nao publicar dados, IDs, hashes ou credenciais no PR.
+- Implantacao na VPS tambem e separada: antes de trocar imagem/build, conferir gates, backup, rollback e eliminar assets antigos da distribuicao/CDN. Nao presumir que merge remove arquivos ja servidos.
+- Runbook separado: `docs/LIMPEZA_HISTORICA_SNAPSHOTS_PUBLICOS.md`. CI tip SUCCESS. Coordenacao Cadastros #226 tip `7bfd3f93` (port #229 completo).
+
+## Notas preservadas da PR #211
+
+## FOLLOW-UP — Legado host-local `67a18633` (2026-10-07)
+| Tip Codex | `67a18633` (espelhado neste #211) |
+| Status | **BLOCKED** só-sintético no Cloud |
+| Checksum 153440Z | **UNVERIFIED** |
+| Contagens REAIS | **0** processadas neste agente |
+| Contagens sintéticas | referência apenas (não migradas; ≠ importação) |
+| Script | `scripts/legado/executar-verifier-host-local.sh` |
+| Bloqueios | `LEGACY_HD_NOT_MOUNTED_ON_CLOUD_AGENT` · `LEGACY_NO_SELF_HOSTED_WORKER` |
+| Flags | `importAuthorized=false` · sem re-export/CADESP · mapper #48 intocado · vínculos empresariais intocados |
+**HUMAN_NEXT (PC com HD):**
+Colar só `PASTE_TO_GIT_HOST_*` + JSON do verifier. Alternativa: `cursor worker start` nesse PC.
+### CODEX Comercial — solução final #226
+| Agente | [Comercial Cadastros Empresas](bc-55d5261f-d7a1-5e68-9b15-bd09a65ecb6a) |
+| PR | [#226](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/226) |
+| SHA final | `480d8b141973228d7c584124a9c25c4fdfe357c1` |
+| CI | SUCCESS [37628559142](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/37628559142) |
+| Testes | 36/36 |
+| De #226/#227/#228 | tenant master + loadEmpresaForEdit + escopo mestre lista/save |
+| Veredito | **APROVAR merge #226 → main**; arquivar #227/#228 (não mergear Expedição) |
+### CODEX Legado — pacote paralelo (checksum UNVERIFIED)
+| Agente | [Legado evidência ERP novo](bc-4427c136-a373-5bb6-83b8-ffa135fdb2d9) |
+| Tip Codex | `a03564cc` (espelhado neste PR #211) |
+| Transferência | **confirmada** — sem nova transferência/CADESP/export |
+| Checksum 153440Z | **UNVERIFIED** (`LEGACY_HD_NOT_MOUNTED_ON_CLOUD_AGENT`) |
+| Pacote | **SINTÉTICO** `effectiveBackupProcessing=false` · staging 8→4/1/1/2 · CPA/3Z diff 0 |
+| Flags | `importAuthorized=false` |
+| HUMAN_NEXT | no PC com HD: `node scripts/legado/verificar-evidencia-erp-novo-pre-vps.mjs --export "D:/BACKUP ERP ANTIGO - CODEX/04_REPORTS/legado-empresas-api-20261006T153440Z.json" --reports-dir "D:/BACKUP ERP ANTIGO - CODEX/04_REPORTS"` → devolver só JSON |
+Mapper #48 intocado. VPS MCP timeout neste ciclo.
+## CODEX LEGADO — transferência confirmada pelo proprietário (2026-10-07)
+Recebido (chat principal). **Transferência do export confirmada pelo proprietário.**
+NÃO pedir CADESP de novo. NÃO repetir export.
+| Export VPS | `legado-empresas-api-20261006T153440Z.json` |
+| SHA esperado (paste) | `18e2ab9a085dda6040d4d63d2dfc88d702b0a84203a5cf19d80358c46cca3d7e` |
+| Transferência | **confirmada pelo proprietário** (HD privado) |
+| Checksum match neste Cloud | **UNVERIFIED** — HD Windows **não montado** aqui (`backup_dir_found=NO`, arquivo local ausente); **não** declarar mismatch |
+| ERP novo pré-VPS ID+CNPJ | fonte Gate 18 no HD: `current-erp-company-topology-proof.json` — recuperação física ainda exige PC/HD |
+| Staging sintético (paralelo) | origem 8 → carregados 4 / reusos 1 / conflitos 1 / quarentena 2; monetário OK; `importAuthorized=false` |
+| PR #211 | OPEN; `gh pr edit` **Resource not accessible** neste token — atualizar título/corpo via Cursor/humano com texto abaixo |
+| Mapper #48 | intocado |
+**HUMAN_NEXT (PC com HD — mínimo):**
+node scripts/legado/verificar-evidencia-erp-novo-pre-vps.mjs \
+  --export "D:/BACKUP ERP ANTIGO - CODEX/04_REPORTS/legado-empresas-api-20261006T153440Z.json" \
+  --reports-dir "D:/BACKUP ERP ANTIGO - CODEX/04_REPORTS"
+Devolver só JSON do verifier (`sameFileAsPaste`, `paresIdCnpj`, `blocked`). Depois:
+classificar → CADESP já recebido → staging comprovados / quarentena.
+**Texto sugerido título #211:**
+`legado: export 153440Z transferido — checksum/HD verifier + staging`
+## CODEX LEGADO — revalidação pré-VPS (2026-10-06T17:27Z)
+Status: **BLOCKED** / **HUMAN_NEXT**. Reexecução real neste Cloud:
+`NO_SSH_KEY`; inventário `backup_dir_found=NO`; verifier exit 2
+(`LEGACY_EXPORT_PATH_MISSING`, `LEGACY_REPORTS_DIR_NOT_PROVIDED`).
+Checksum match export↔HD: **não** (arquivo local ausente).
+CADESP não re-pedido. Tip Codex `7c255148`; PR #211 OPEN.
+Testes verifier+classificar+staging 16/16 PASS (sintéticos).
+## CODEX LEGADO — evidência ERP novo pré-VPS (ID+CNPJ) (2026-10-06)
+Recebido. Prioridade: recuperar evidência do **ERP novo anterior à VPS**
+(registros com **ID + CNPJ juntos**), separada da importação do ERP antigo.
+CADESP **não** pedido de novo.
+### Ações reais neste Cloud
+1. SFTP/HD: **BLOCKED** — `ssh_keys_present=false`; `/mnt/d` ausente;
+   `LEGACY_SFTP_NO_KEY_AND_HD_UNMOUNTED` (sem transferência falsa).
+2. Inventário HD: `inventario-backup-erp-antigo.sh` → `backup_dir_found=NO`.
+3. Ferramenta nova (metadados): `scripts/legado/verificar-evidencia-erp-novo-pre-vps.mjs`
+   — confere SHA do export VPS vs paste e conta pares id+cnpj_sha256 no
+   topology-proof **sem** imprimir IDs/CNPJ.
+4. Testes: `legado-verificar-evidencia-erp-novo-pre-vps` + regressão classificar/
+   staging/vínculo PASS.
+### Evidência sanitizada já conhecida (STATUS Gate 18 — só no HD)
+- Leaf pré-VPS: `current-erp-company-topology-proof.json` em `04_REPORTS`
+  (quatro fontes: 1 Grupo + 2 Empresas; hashes de ID e CNPJ estáveis).
+- Export VPS paste: `legado-empresas-api-20261006T153440Z.json`
+  sha256 esperado `18e2ab9a085dda6040d4d63d2dfc88d702b0a84203a5cf19d80358c46cca3d7e`
+  (groups=2, empresas=3) — **mesmo arquivo?** só após SFTP + verifier.
+- Confronto: preservar **três linhas** VPS + refs; Grupo CPA=agrupamento;
+  CPA Ferro + 3Z = operacionais desejadas; rótulo ≠ vínculo.
+### HUMAN_NEXT (mínima)
+No PC com FileZilla/chave + HD:
+1. SFTP o JSON VPS existente → `D:\BACKUP ERP ANTIGO - CODEX\04_REPORTS\` (nome único se colidir).
+2. `node scripts/legado/verificar-evidencia-erp-novo-pre-vps.mjs --export <json> --reports-dir <04_REPORTS>`
+3. Devolver só o JSON de saída do verifier (sem payload).
+`importAuthorized=false`; mapper #48 intocado; #216/#217.
+## CODEX LEGADO — transferência SFTP do export existente (2026-10-06)
+Recebido. **Não** refiz export. Primeira ação **real** (não tip-only):
+FIRST_ACTION=sftp_get_existing_export
+command=sftp -o BatchMode=yes root@srv1982741.hstgr.cloud get /root/erp-private/legado-empresas-api-20261006T153440Z.json
+sftp_exit=255
+result=Permission denied (publickey,password)
+local_file_present=false
+windows_04_reports=ABSENT (/mnt/d/... não montado)
+self_hosted_workers=0
+ssh_keys_present=false
+expected_sha256=18e2ab9a085dda6040d4d63d2dfc88d702b0a84203a5cf19d80358c46cca3d7e
+TRANSFER_STATUS=FAILED
+BLOCKED=LEGACY_SFTP_NO_KEY_AND_HD_UNMOUNTED
+Destino canônico (ainda não gravado daqui):
+`D:\BACKUP ERP ANTIGO - CODEX\04_REPORTS\legado-empresas-api-20261006T153440Z.json`
+(se colidir, sufixo `-copy` / UTC — **não sobrescrever**).
+**HUMAN_NEXT (mínima — PC do proprietário com FileZilla/SFTP key):**
+1. Baixar só o arquivo VPS já existente (não re-exportar).
+2. `sha256sum` remoto e local = `18e2ab9a085dda6040d4d63d2dfc88d702b0a84203a5cf19d80358c46cca3d7e`.
+3. Avisar o chat; então classificar + CADESP + staging comprovados.
+Classificador/staging reais: **BLOCKED** até hash remoto=local no HD.
+## CODEX LEGADO — pacote identidade/procedência/staging (2026-10-06)
+Recebido. Sem duplicar. Paste VPS já válido (`executed=true`, tip docs `49e7b33b`).
+- JSON `legado-empresas-api-20261006T153440Z.json` (**sha256** `18e2ab9a…3d7e`):
+  ainda **só na VPS** — HD ausente neste agente → classificador VPS **NÃO** rodou.
+- CADESP: reusado. Confrontação IDs/refs **PENDENTE** pós-SFTP.
+- Staging fixture independente / testes 37/37 — ver tip Codex. Mapper #48 intocado.
+## CURSOR — paste Web Console export empresas (2026-10-06)
+- Evidência sanitizada: `executed=true` · `legado-empresas-api-20261006T153440Z.json` sha256 `18e2ab9a…3d7e`.
+- Contagens: groups=2 · empresas=3 · CPA Ferro=1 · 3Z=1 · Grupo CPA=1 · outras_não_apagar=1.
+- JSON **não** no Git. SFTP cloud **FAILED** — ver bloco HUMAN_NEXT acima.
+## CODEX LEGADO — paste Web Console proprietário (2026-10-06T15:34:40Z)
+Recebido. Sem tarefa duplicada. **Export VPS confirmado pelo paste**
+(`executed=true`). Este Cloud Agent **não** leu o JSON privado.
+### PRECHECK (sanitizado)
+health=200
+ready=200
+runtime=ERP-RUNTIME-08B
+auth_mode=supabase_user
+precheck_line=postgres|pgcrypto=yes|groups=yes|empresas=yes|empresas_cols=yes|groups_cols=yes
+digest_probe_len=64
+### PASTE (sanitizado — sem CNPJ, sem IDs de linha)
+executed=true
+lote=legado-empresas-api-somente-leitura
+importAuthorized=false
+operationalLoadAuthorized=false
+neverDelete=true
+cadesp_reused=true
+cadesp_redocument_requested=false
+api_container=erp-api-dev
+api_image=erp-zuccaro-erp-api
+api_status=running
+db_container=supabase-db
+current_database=postgres
+cluster_id_sha256=d3b739b0883ed3a2d6419d2c388ffd16019c4e79ce6183696ac8e79cd73c6a78
+private_file=legado-empresas-api-20261006T153440Z.json
+private_sha256=18e2ab9a085dda6040d4d63d2dfc88d702b0a84203a5cf19d80358c46cca3d7e
+groups=2
+empresas=3
+empresas_ativas=3
+match_label_cpa_ferro=1
+match_label_3z=1
+match_label_grupo_cpa=1
+outras_linhas_empresa_nao_apagar=1
+coordenacao=#216/#217
+VPS path: `/root/erp-private/legado-empresas-api-20261006T153440Z.json`
+Classificação / CADESP / `seloSha256` do classificador: **PENDENTE** — JSON
+ainda não no HD deste agente.
+**HUMAN_NEXT (único):** SFTP o arquivo **novo** (não sobrescrever) →
+`BACKUP ERP ANTIGO - CODEX/04_REPORTS/`; depois
+`node scripts/legado/classificar-empresas-api-legado.mjs --export <path>`;
+confrontar CADESP já recebido; CPA+3Z operacionais; 3ª linha `neverDelete`;
+staging só comprovados; resto quarentena; `importAuthorized=false`; mapper #48
+intocado; sem carga operacional.
+## CODEX LEGADO — bloco Web Console alinhado ao chat (2026-10-06)
+Recebido. Sem tarefa duplicada. **Sem** novo retry SSH/MCP.
+Neste Cloud Agent: sem Web Console autenticada, sem docker local VPS, HD ausente.
+`127.0.0.1` nesta VM **≠** VPS. **export NOT_PERFORMED.**
+Script = conteúdo idêntico em `4b5d3b94` e tip `7d063b17`
+(`scripts/legado/exportar-empresas-api-somente-leitura.sh`).
+Caminho privado (nome novo, nunca sobrescrever):
+`/root/erp-private/legado-empresas-api-<UTC>.json`
+Uma intervenção humana: Cursor/humano cola o script **completo** (mesmo bloco do
+chat principal) na Web Console root da VPS DEV; devolve PRECHECK + PASTE;
+SFTP o JSON novo ao HD `04_REPORTS`. Depois: confrontar IDs/Grupos/nomes/refs
+com CADESP já recebido; preservar 3ª linha; staging só comprovados;
+`importAuthorized=false`; mapper #48 intocado.
+## CODEX LEGADO — parecer Cursor 4b5d3b94 (2026-10-06)
+Recebido. Sem tarefa duplicada. Veredito Cursor: **APPROVED COM RESSALVAS**
+(`docs/PARECER_CURSOR_211_SHA_4b5d3b94.md`). Cursor **não** executou o export.
+Nova tentativa de execução real neste agente: SSH `publickey` denied; Hostinger
+MCP timeout; workers self-hosted=0. **export NOT_PERFORMED.** Probe externo
+health/ready ainda 200 — não substitui o paste Web Console.
+Intervenção humana (inalterada, SHA `4b5d3b94`):
+1. Colar o script **inteiro** no Web Console.
+2. Devolver `PASTE_TO_GIT_PRECHECK` + `PASTE_TO_GIT`.
+3. JSON privado **nome novo** no HD `04_REPORTS`.
+4. `executed=false` se health/ready/pgcrypto falhar.
+Mapper #48 intocado. `importAuthorized=false`.
+## CODEX LEGADO — tentativa de execução do export API (2026-10-06)
+Recebido. **Não** declarei execução só porque o comando existia.
+Tentativa neste Cloud Agent (autorização do proprietário usada):
+- Hostinger MCP `vps_virtual-machines_list`: **timeout** (não executa SQL/Web Console).
+- SSH `srv1982741.hstgr.cloud`: **Permission denied (publickey)** — sem chave neste VM.
+- SFTP: cliente presente; autenticação igual ao SSH → **não transferiu**.
+- Probe **externo** (não é o export): `erp-dev`/`api-erp-dev` health HTTP 200,
+  ready HTTP 200, `database=configured/ok`, runtime `ERP-RUNTIME-08B`,
+  `auth.mode=supabase_user`. Isso **não** prova pgcrypto/`digest` nem listou empresas.
+- HD / #211 fontes privadas: **BLOCKED** neste VM ≠ backup inexistente no PC.
+- CADESP: reusado; não pedido de novo.
+- `importAuthorized=false`. Mapper Cursor #48 intocado. #216/#217 ≠ importação.
+**Export empresas: NOT_PERFORMED neste agente.**
+Comando Web Console **revisado** (pré-checagem health/ready/schema/pgcrypto `digest`
+**antes** do SELECT de empresas): `scripts/legado/exportar-empresas-api-somente-leitura.sh`
+Intervenção humana (exata):
+1. hPanel Hostinger → VPS DEV → Web Console root.
+2. Colar o `.sh` inteiro (um paste).
+3. Se `PASTE_TO_GIT_PRECHECK` falhar: parar; não há JSON de empresas.
+4. Se `executed=true`: SFTP o arquivo **novo**
+   `/root/erp-private/legado-empresas-api-<UTC>.json` → HD `04_REPORTS` (nunca GitHub, nunca sobrescrever).
+5. Colar no chat só PRECHECK + PASTE (hash/last4). Não apagar terceira linha.
+PASTE_TO_GIT_BEGIN
+executed=false
+executor=cloud_agent
+export_empresas=NOT_PERFORMED
+probe_external=erp-dev+api-erp-dev
+auth.mode=supabase_user
+database_signal=configured/ok
+pgcrypto_digest=UNVERIFIED
+schema_groups_empresas=UNVERIFIED
+ssh=publickey_denied
+hostinger_mcp=timeout
+HUMAN_NEXT=colar script revisado na Web Console; SFTP JSON novo ao HD
+PASTE_TO_GIT_END
+## CODEX LEGADO — pacote empresas API / CADESP / #211 (2026-10-06)
+Recebido (destinatário CODEX LEGADO). Primeira ação: continuar na branch
+existente `codex/legado-origem-relatorios-392b` **sem** tarefa duplicada nem
+plano de importação novo.
+- CADESP/Gate 18 **reusado**; não solicitar os mesmos comprovantes.
+- HD ausente neste VM; MCP Hostinger list-VPS **timeout** → sem acesso direto
+  funcional. Backup do proprietário **não** é declarado inexistente.
+- Comando Web Console (1 paste, somente leitura):
+  `scripts/legado/exportar-empresas-api-somente-leitura.sh`
+  → arquivo privado **nome novo** `/root/erp-private/legado-empresas-api-<UTC>.json`.
+- Classificador (fixture): CPA Ferro e Aço + 3Z LTDA operacionais; terceira
+  linha Grupo CPA = agrupamento; `neverDelete=true`; `importAuthorized=false`.
+- Staging sintético inalterado: origem 8 → carregados 4 / reusos 1 / conflitos 1 /
+  quarentena 2; monetário CPA 10050 / 3Z 5000; extração real HD **BLOCKED**.
+- #211: Git ancestral ok; procedência de fontes privadas **BLOCKED** neste VM.
+- Coordenação #216/#217: ausência de tela ≠ importação.
+- Mapper Cursor #48 intocado; sem tip-port; sem carga operacional.
+- Intervenção humana: colar o `.sh` na Web Console da VPS DEV; transferir JSON
+  privado ao HD `04_REPORTS`; devolver só `PASTE_TO_GIT_*`.
+- SHA remoto: `3adc790030116332f2d677ab649666a9057ecbf8`.
+## CODEX LEGADO — coordenação Comercial/Cursor (canônico, 2026-10-05)
+Instrução do chat principal (obrigatória para Legado e para Comercial/Cursor):
+> Para Comercial/Cursor, acrescente: Investiguem a diferença entre a versão anterior do ERP novo e a VPS: commit/imagem implantada, flags, configurações, rotas, layouts e permissões. Entreguem uma lista de diferenças comprovadas e correções em branch própria, coordenada com o legado. Não tratem toda ausência de tela ou cadastro como problema de importação.
+Regras Legado derivadas:
+- Layouts/funcionalidades ausentes podem ser causa de **versão implantada**, flags, rotas, layouts ou RBAC — não de ETL/staging.
+- Legado **não** classifica ausência de tela/cadastro como falha de importação sem evidência Comercial/Cursor da VPS.
+- Coordenar evidências: Legado entrega contagens/staging/quarentena; Comercial/Cursor entrega diff versão anterior ↔ VPS.
+- `importAuthorized=false` / `operationalLoadAuthorized=false`; sem carga operacional; sem tip-port; Cursor #48 intocado.
+O que Legado precisa do Comercial/Cursor (para não confundir com importação):
+1. SHA/commit e tag/digest da **imagem** implantada na VPS (API + SPA).
+2. Runtime/`EXPECTED_RUNTIME` e `auth.mode` efetivos (`/api/v1/meta`).
+3. Flags HTTP/opt-in (Produto, Comercial, canais, etc.) e env relevantes **sem segredos**.
+4. Rotas/menus/layouts visíveis vs esperados no commit da imagem.
+5. Permissões/RBAC do perfil de teste (owner vs synth) no seletor Grupo/CPA/3Z.
+6. Lista de diferenças comprovadas vs versão anterior + branch própria de correção.
+## CODEX LEGADO — plano importação/reversão gate (2026-10-05)
+- Branch: `codex/legado-origem-relatorios-392b` @ `cb63c769fd5f03a52b7ec967018c8750dbfbf9fa` (itens 1–5 do programa).
+- Plano: `docs/LEGADO_PLANO_IMPORTACAO_REVERSAO_GATE.md` — pré-requisitos, ordem, reconciliação (centavos), rollback, critérios GO/NO-GO.
+- `importAuthorized=false` / `operationalLoadAuthorized=false`; promoção staging→operacional proibida até autorização humana.
+- Backup original somente leitura; sem PII/dumps no Git; Cursor #48 não editado.
+- Coordenação Comercial/Cursor: ver bloco acima — ausência de tela ≠ falha de importação.
+- Próximo: **aguardar gate humano** + evidências VPS do Comercial/Cursor (HD montado + backup destino restauro-testado + ata).
+## CODEX LEGADO — checkpoint staging isolado (2026-10-05)
+- Agente [Codex Legado staging evidência](bc-4427c136-a373-5bb6-83b8-ffa135fdb2d9) · SHA Codex `89b0c8c6` · PR [#211](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/211).
+- Item 3: `carregar-staging-isolado-legado.mjs` — ETL sintético com dedupe, dependências, reconciliação por empresa em centavos e quarentena sem prova; `importAuthorized=false` / `operationalLoadAuthorized=false`.
+- Fixture dry-run: origem 8 → carregados 4 / reusos 1 / conflitos 1 / quarentena 2; monetary CPA 10050 + 3Z 5000 centavos; diff 0 (teste força +50).
+- HD/extração real BLOCKED neste VM. Cursor #48 não editado. Testes 28/28.
+- Próximo: plano de importação/reversão (gate) sem carga operacional.
+## CODEX LEGADO — checkpoint vínculos jurídicos (2026-10-05)
+- Agente [Codex Legado staging evidência](bc-4427c136-a373-5bb6-83b8-ffa135fdb2d9) · SHA Codex `26c52331` · PR espelho [#211](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/211).
+- Item 1 (origem relatórios): `validar-origem-relatorios-privados.mjs` + fixture; HD real BLOCKED neste VM.
+- Item 2 (identidade jurídica): `resolver-vinculo-juridico-legado.mjs` + contrato sintético — CPA Ferro e Aço / 3Z LTDA = operacionais; Grupo CPA (`003`) = agrupamento não emissor; EMP03/pasta não prova empresa; `importAuthorized=false`.
+- Cursor #48 (`mapear-registro-sintetico.mjs`, `LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md`) não editado.
+- Próximo: staging isolado com deduplicação/dependências/reconciliação por empresa; quarentena sem prova; sem carga operacional sem gate.
+- Mapa privado real de aliases continua só no HD (`04_REPORTS`); não publicar PII/dumps.
