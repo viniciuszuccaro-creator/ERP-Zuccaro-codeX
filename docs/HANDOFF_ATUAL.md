@@ -1,6 +1,54 @@
-## CURSOR — #530 ContasPagar Empresa CI SUCCESS (2026-11-05 America/Sao_Paulo)
-- Tip `972b66ce5` — frontend+backend+compose PASS. Empresa filterInContext + pin remainder.
-- #522–#530 verdes. #531/#532 em curso. FF #401 aguarda Codex. Homolog BLOCKED.
+## CURSOR — #401 tip `76cd4e299` CI SUCCESS (2026-11-06 America/Sao_Paulo)
+- **CI SUCCESS 3/3** em `76cd4e299`: Integrações reconnect + `initialTab={null}` (typecheck).
+- Base `912bc7b0f` P1/Dashboard. Pacote Codex: `docs/evidence/codex-review-pack-401-p1-dashboard-20261106.txt`.
+- Fornecedor WIP · Banco #462 rebase · Homolog BLOCKED. Sem merge/deploy/VPS.
+
+## CURSOR — #401 pacote Codex + Integrações (2026-11-06 America/Sao_Paulo)
+- Ref HEAD docs `c63f5047e`; tip código CI `912bc7b0f` SUCCESS. Pacote: `docs/evidence/codex-review-pack-401-p1-dashboard-20261106.txt`.
+- Não refazer P1 sem achado. Integrações: página vazia → `IntegracoesIndex` canônico + rota.
+- Fornecedor #467 CONFLICTING/#580 WIP — sem port. Banco #462 = cadastro mestre ≠ infra DB.
+- Cadastros servido = `pages/Cadastros.jsx`. Homolog/registros BLOCKED. Sem merge/deploy/VPS.
+- `1cd06d087` FAIL typecheck → `76cd4e299`.
+
+## CURSOR — #401 tip `912bc7b0f` CI SUCCESS (2026-11-06 America/Sao_Paulo)
+- **CI SUCCESS 3/3** em `912bc7b0f`: P1 remainder 6684093828 + #518 Grupo + WidgetFechamento recuperado + peel Dashboard.
+- P1 isolado `730d41398` também CI SUCCESS. Fornecedor #467 WIP. Banco #462 base desalinhada. Homolog BLOCKED.
+- Sem merge/deploy/VPS/dados reais.
+
+## CURSOR — #401 P1 + #518 + recuperação fechamento (2026-11-06 America/Sao_Paulo)
+- P1 `730d41398` + path-checkout #518 GrupoEmpresarial InContext + WidgetFechamento no Dashboard / página wrapper.
+- Fornecedor #467 NÃO integrado (WIP). Banco #462 base desalinhada. Homolog BLOCKED.
+- Visual Cadastros: cores por bloco já em `Cadastros.jsx`; PageLayout slate órfão ≠ canônico.
+- Sem merge/deploy/VPS/dados reais.
+
+## CURSOR — #401 P1 remainder 6684093828 (2026-11-06 America/Sao_Paulo)
+- Parecer Codex: STAGE44 full-swap escondia append fora do escopo.
+- Fix: igualdade exacta tip autorizado → STAGE44; vulnerable export só para contraprova.
+- Negativos: append/alter/omit/repeat/extra/markers+smuggle. Homolog BLOCKED.
+- Sem merge/deploy/VPS. Fornecedor WIP intocado.
+
+## CURSOR — #401 composto CI SUCCESS (2026-11-06 America/Sao_Paulo)
+- Tip `d44ad52cb` **CI SUCCESS** 3/3. Integra #542+#544+#545 sobre `b888b2c00` (path-checkout).
+- Remainder Monitoramento autorizado (pré-P1). Fornecedor WIP intocado. Homolog BLOCKED. Sem merge/deploy/VPS.
+- Fila #580–#590 publicada ≠ integrada.
+
+## CURSOR — #401 remainder Monitoramento adversarial (2026-11-06 America/Sao_Paulo)
+- `dc4570234` FAIL: remainder full-swap ocultava fórmula ausente. Agora exige contagem exata stage45 antes do swap.
+- Homolog BLOCKED.
+
+## CURSOR — #401 remainder Monitoramento (2026-11-06 America/Sao_Paulo)
+- CI composto FAIL: stage44/date-arithmetic em MonitoramentoCanaisRealtime.
+- Remainder autorizado + fixture stage44; testes #545 intactos. Sem FF fraco. Homolog BLOCKED.
+
+## CURSOR — fila #580–#590 (2026-11-06 America/Sao_Paulo)
+- Todas CI SUCCESS na origem; **não** integradas no composto #401 `4f76d3de3`.
+- #580 Fornecedor: WIP reservado — não editar. Admin/audit/users: contratos próprios, sem fallback global.
+
+## CURSOR — #401 composição #542+#544+#545 (2026-11-06 America/Sao_Paulo)
+- Base `b888b2c00` confirmada. Path-checkout dos tips `3c6c855bb` / `b3b450539` / `6c6827bed` (CI SUCCESS; Codex 11 montados).
+- #544/#545 sem ancestral comum com #401 → sem FF cego. Fornecedor WIP intocado.
+- Negativos locais 20 PASS. Homolog BLOCKED. Sem merge/deploy/VPS.
+- Fila #543/#546–#590 publicada ≠ integrada; admin/audit preservam contratos próprios.
 
 ## CURSOR — #401 composto recebido e publicado (2026-10-31 America/Sao_Paulo)
 - Recebido coordenação Codex: aceite #446/`900a3fcc`/6545437006; port #453/`cda612`/6545449667; #454/`b4d8`/6545487624; ação #401/6547965046.
@@ -5245,3 +5293,9 @@ No código `84640c6c`, a execução completa de `npm run typecheck` retornou 164
 ### Rechecagem após lock — defeito reproduzido e corrigido
 
 A jornada ampliada revoga a permissão no executor logo após a leitura bloqueante da Entrega. Contra o código publicado anterior, falhou com `Missing expected rejection`: o registro parcial era aceito. Na correção, tenant/RBAC são rechecados depois do lock de Entrega em separação, registro, devolução e patch; criação revalida depois da leitura bloqueante de Pedido e antes do INSERT. Romaneio preserva rechecagem após carregar/travar entregas. A mesma jornada passou localmente com 403, estado anterior preservado e rollback da revogação sintética. Typecheck backend aprovado. Exigir nova CI/revisão desse último delta; não atribuir a ele a CI de SHAs anteriores.
+
+## Notas preservadas da PR #530
+
+## CURSOR — #530 ContasPagar Empresa CI SUCCESS (2026-11-05 America/Sao_Paulo)
+- Tip `972b66ce5` — frontend+backend+compose PASS. Empresa filterInContext + pin remainder.
+- #522–#530 verdes. #531/#532 em curso. FF #401 aguarda Codex. Homolog BLOCKED.
