@@ -16,7 +16,7 @@ O servidor retorna um agregado de uma leitura consistente, com resultado complet
 - Grupo: consolidar somente empresas ativas e explicitamente autorizadas do grupo selecionado. Uma carteira de outra empresa nunca aparece por correspondência parcial de ID ou ausência de proprietário.
 - Verificar acesso ao relatório e leitura da carteira no servidor a cada pedido. Se uma carteira for vedada, devolver estado de acesso restrito para ela, sem números ou metadados dos títulos. Ausência de acesso ao próprio relatório retorna 403. Exportação continua com autorização separada. Auditar ator, escopo, operação e resultado, com as mesmas regras de minimização do ERP.
 - A resposta identifica filtros efetivos e data civil de referência. Cada carteira tem estado `completo`, `restrito` ou `indisponivel`. Só `completo` fornece valores. Contagens são inteiros e valores monetários são strings em centavos com sinal quando aplicável. Respostas restritas ou indisponíveis não incluem zeros de substituição.
-- Cliente/empresa/grupo, período, forma de recebimento, identidade e revisão da sessão/política integram a chave de cache. Na troca de contexto ou revogação, descartar a resposta tardia. Sem fallback para baixar o histórico.
+- A chave de cache inclui carteira, cliente/empresa/grupo, período, identidade, revisão da sessão/política e todos os filtros efetivos da carteira. Incluir `formaRecebimento` em Receber e `formaPagamento` em Pagar. Se a consulta retornar ambas as carteiras em conjunto, incluir os dois filtros na chave. Na troca de contexto ou revogação, descartar a resposta tardia. Sem fallback para baixar o histórico.
 
 ## Fórmula e reaproveitamento
 
@@ -36,4 +36,5 @@ Datas que já são dias civis válidos permanecem com esse dia. Timestamps são 
 - Fim inclusivo em 20/12/2026 inclui `2026-12-20`, `2026-12-20T15:00:00Z` e `2026-12-21T02:00:00Z`, exclui `2026-12-21` e `2026-12-21T03:00:00Z`.
 - R$ 10,10 + R$ 10,20 resulta em `2030` centavos. Desconto integral mantém zero. O cenário de 501 títulos da #921 agrega `51025` centavos em uma resposta, sem baixar página de títulos.
 - Referência 20/12/2026: vencidos, hoje e limites D+30/31/60/61/90/91 caem nas faixas previstas. Grupo consolida somente as empresas autorizadas; troca CPA/3Z, resposta atrasada e revogação não reutilizam números de outro contexto.
+- Em Pagar, alternar forma A → B → A com cache e totais de 1000 → 2500 → 1000 centavos. Mudança isolada em Pagar preserva o resultado de Receber.
 - Exercitar ausência de linhas, fonte indisponível, falha parcial, acesso negado por domínio, exportação sem autorização e filtros inválidos. Conferir planos e volume em ambiente isolado antes de homologar.
