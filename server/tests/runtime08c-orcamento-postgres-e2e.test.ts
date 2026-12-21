@@ -32,6 +32,29 @@ test('R08C PostgreSQL real: orcamento create get list update cancel e isolamento
     const updated = await repo.update(scope, id, { ...input, itens: [{ ...input.itens[0], quantidade: '3.000000' }] });
     assert.equal(updated?.total, '30.000000'); assert.equal(updated?.itens.length, 1);
     assert.equal(updated?.itens[0].requer_producao, true);
+    // Uma edição esperando a trava deve reler os itens após o commit concorrente.
+    let waiting: Promise<boolean | undefined> | undefined;
+    try {
+      await db.withTransaction(async (writer) => {
+        await repo.update(scope, id!, {
+          ...input, itens: [{ ...input.itens[0], requer_producao: false }],
+        }, writer);
+        waiting = db.withTransaction(async (reader) =>
+          (await repo.get(scope, id!, reader, true))?.itens[0].requer_producao);
+        for (let attempts = 0; ; attempts++) {
+          const observed = await writer.query<{ waiting: boolean }>(
+            "SELECT EXISTS (SELECT 1 FROM pg_stat_activity WHERE pg_backend_pid() = ANY(pg_blocking_pids(pid)) AND query LIKE 'SELECT id FROM orcamentos%FOR UPDATE') AS waiting",
+          );
+          if (observed.rows[0].waiting) break;
+          assert.ok(attempts < 100, 'segunda conexão deve aguardar a trava do orçamento');
+          await new Promise(resolve => setTimeout(resolve, 10));
+        }
+      });
+      assert.equal(await waiting, false);
+    } finally {
+      await waiting;
+    }
+
     assert.equal(await repo.update(other, id, input), null);
     const cancelled = await repo.cancel(scope, id); assert.equal(cancelled?.status, 'CANCELADO'); assert.equal(cancelled?.ativo, false);
     assert.equal(await repo.cancel(scope, id), null);

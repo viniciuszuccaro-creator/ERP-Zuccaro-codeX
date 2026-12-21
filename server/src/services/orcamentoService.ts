@@ -134,7 +134,7 @@ export class OrcamentoService {
     return this.repo.withTransaction(async (executor) => {
       if(executor)await executor.query("SELECT set_config('app.group_id',$1,true),set_config('app.empresa_id',$2,true)",[scope.groupId,scope.empresaId]);
       await this.prepare(ctx, 'editar', executor);
-      const before = await this.requireOrcamento(scope, id, executor);
+      const before = await this.requireOrcamento(scope, id, executor, true);
       this.requireOpen(before);
       if (before.itens.some((item) => item.requer_producao === true)
         && data.itens.some((item) => item.requer_producao === undefined)) {
@@ -357,8 +357,8 @@ export class OrcamentoService {
     }
   }
 
-  private async requireOrcamento(scope: OrcamentoScope, id: string, executor?: DbQueryExecutor): Promise<Orcamento> {
-    const row = await this.repo.get(scope, id, executor);
+  private async requireOrcamento(scope: OrcamentoScope, id: string, executor?: DbQueryExecutor, lock = false): Promise<Orcamento> {
+    const row = await this.repo.get(scope, id, executor, lock);
     if (!row) throw new AppError(404, 'ORCAMENTO_NOT_FOUND', 'Orcamento not found');
     return row;
   }
