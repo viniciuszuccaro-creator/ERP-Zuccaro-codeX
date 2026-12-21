@@ -32,7 +32,7 @@ const orcamentoPayload = {
   itens: [{ produto_id: produtoId, unidade_id: unidadeId, descricao: 'Produto sintetico', unidade_sigla: 'UN', quantidade: '2', preco_unitario: '10', desconto: '0' }],
 };
 
-function fixture() {
+function fixture(local: unknown = null) {
   const config = loadConfig({ NODE_ENV: 'test', ERP_ENV: 'dev', REQUIRE_DATABASE: 'false' });
   const tenant = new InMemoryTenantGuard();
   tenant.link(empresaId, groupId);
@@ -58,7 +58,7 @@ function fixture() {
   const tabelaPrecoId = '99999999-9999-4999-8999-999999999999';
   const prices = { resolveSalePrice: async () => ({ preco: '10.000000', tabela_preco_id: tabelaPrecoId }) };
   const tabelas = { get: async (_scope: unknown, id: string) => (id === tabelaPrecoId ? { id: tabelaPrecoId, ativo: true } : null) };
-  Object.assign(pedidoRefs, { clientes, produtos, unidades, condicoes, locais: { get: async () => null }, obras: { get: async () => null }, tabelas, prices });
+  Object.assign(pedidoRefs, { clientes, produtos, unidades, condicoes, locais: { get: async () => local }, obras: { get: async () => null }, tabelas, prices });
   Object.assign(orcamentoRefs, { clientes, produtos, unidades, condicoes, tabelas, prices });
   return runtime;
 }
@@ -147,4 +147,39 @@ test('HTTP Pedido exige motivo e preserva pedido historico e isolamento quando i
  assert.equal(cancelled.body.data.numero,before.row.numero);assert.deepEqual(cancelled.body.data.itens,before.row.itens);
  const after=await read();assert.deepEqual(after.history.map((row:any)=>row.status_novo),['EM_ABERTO','CANCELADO']);
  assert.equal(after.history[1].motivo,'Motivo sintetico autorizado');
+});
+
+
+test('HTTP conversão exige local para Entrega e permite Retirada sem local', async () => {
+  const localId = '55555555-5555-4555-8555-555555555555';
+  const { app } = fixture({ id: localId, ativo: true, endereco_incompleto: false,
+    finalidades: [{ ativo: true, finalidade: 'ENTREGA' }] });
+  const post = (path: string, payload: unknown) => request(app, path, {
+    method: 'POST', headers: headers(), body: JSON.stringify(payload),
+  });
+  const quote = await post('/api/v1/orcamentos', orcamentoPayload);
+  assert.equal(quote.status, 201);
+  const path = `/api/v1/orcamentos/${quote.body.data.id}/converter-pedido`;
+  const conversion = { tipo_operacao: 'ENTREGA', data_entrega_solicitada: '2027-03-10T00:00:00.000Z' };
+  for (const local of [{}, { cliente_local_id: null }]) {
+    const response = await post(path, { ...conversion, ...local });
+    assert.equal(response.status, 422);
+    assert.equal(response.body.error.code, 'PEDIDO_LOCAL_INVALIDO');
+  }
+  const listed = await request(app, '/api/v1/pedidos', { headers: headers() });
+  assert.equal(listed.body.meta.total, 0);
+  const delivered = await post(path, { ...conversion, cliente_local_id: localId });
+  assert.equal(delivered.status, 201);
+  assert.equal(delivered.body.data.cliente_local_id, localId);
+  const edited = await request(app, `/api/v1/pedidos/${delivered.body.data.id}`, {
+    method: 'PATCH', headers: headers(),
+    body: JSON.stringify({ ...pedidoPayload, orcamento_id: quote.body.data.id }),
+  });
+  assert.equal(edited.status, 422);
+  assert.equal(edited.body.error.code, 'PEDIDO_LOCAL_INVALIDO');
+  const pickupQuote = await post('/api/v1/orcamentos', orcamentoPayload);
+  const pickup = await post(`/api/v1/orcamentos/${pickupQuote.body.data.id}/converter-pedido`,
+    { ...conversion, tipo_operacao: 'RETIRADA' });
+  assert.equal(pickup.status, 201);
+  assert.equal(pickup.body.data.cliente_local_id, null);
 });

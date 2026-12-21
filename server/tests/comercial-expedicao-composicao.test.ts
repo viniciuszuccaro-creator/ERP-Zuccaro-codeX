@@ -32,7 +32,7 @@ async function journey(f: Awaited<ReturnType<typeof localCrmFixture>>, postgres?
   const quote = await runtime.orcamentoService.create(ctx, input);
   assert.notEqual(quote.itens[0].preco_unitario, '999.000000');
   const edited = await runtime.orcamentoService.update(ctx, quote.id, { ...input, itens: [{ ...input.itens[0], quantidade: '3' }] });
-  const conversion = { tipo_operacao: 'ENTREGA', data_entrega_solicitada: '2027-06-01T00:00:00.000Z' };
+  const conversion = { tipo_operacao: 'ENTREGA', cliente_local_id: ID.clienteLocalB, data_entrega_solicitada: '2027-06-01T00:00:00.000Z' };
   const attempts = await Promise.allSettled(Array.from({ length: 3 }, () => runtime.pedidoService.convert(ctx, quote.id, conversion)));
   assert.equal(attempts.filter(r => r.status === 'fulfilled').length, 1);
   for (const r of attempts) if (r.status === 'rejected') assert.equal(r.reason.statusCode, 409);

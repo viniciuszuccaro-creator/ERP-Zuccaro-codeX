@@ -454,6 +454,9 @@ export class PedidoService {
   private async validateReferences(scope: PedidoScope, data: PedidoCreate, executor?: DbQueryExecutor) {
     const link = await this.clientes.getEmpresaLinkById(scope, data.cliente_empresa_id, executor);
     if (!link || !link.ativo || link.bloqueado || !link.habilitado_operacao) throw new AppError(422, 'PEDIDO_CLIENTE_INVALIDO', 'ClienteEmpresa unavailable in tenant scope');
+    if (data.orcamento_id && data.tipo_operacao === 'ENTREGA' && !data.cliente_local_id) {
+      throw new AppError(422, 'PEDIDO_LOCAL_INVALIDO', 'Complete operational delivery address required in tenant scope');
+    }
     if (data.cliente_local_id) {
       const local = await this.locais.get({ groupId: scope.groupId, clienteId: link.cliente_id }, data.cliente_local_id, executor);
       if (!local?.ativo || local.endereco_incompleto !== false

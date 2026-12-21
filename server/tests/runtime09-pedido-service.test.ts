@@ -347,7 +347,10 @@ test('Pedido Group summary: post-snapshot permission revocation and changed comp
 
 test('conversão preserva Produção e a modalidade final do orçamento', async () => {
   for (const [tipo, pronto] of [['ENTREGA', 'PRONTO_ENTREGA'], ['RETIRADA', 'PRONTO_RETIRADA']] as const) {
-    const f = fixture();
+    const localId = '55555555-5555-4555-8555-555555555555';
+    const f = fixture({ id: localId, ativo: true, endereco_incompleto: false,
+      finalidades: [{ ativo: true, finalidade: 'ENTREGA' }] });
+    const delivery = tipo === 'ENTREGA' ? { cliente_local_id: localId } : {};
     const scope = { groupId, empresaId };
     const created = await f.orcamentos.create(scope, {
       ...quote,
@@ -356,6 +359,7 @@ test('conversão preserva Produção e a modalidade final do orçamento', async 
     assert.equal((await f.orcamentos.get(scope, created.id))?.itens[0].requer_producao, true);
     const order = await f.service.convert(ctx, created.id, {
       tipo_operacao: tipo,
+      ...delivery,
       data_entrega_solicitada: direct.data_entrega_solicitada,
     });
     assert.equal(order.tipo_operacao, tipo);
@@ -365,6 +369,7 @@ test('conversão preserva Produção e a modalidade final do orçamento', async 
         ...direct,
         orcamento_id: created.id,
         tipo_operacao: tipo,
+        ...delivery,
         itens: [{ ...quote.itens[0], preco_unitario: order.itens[0].preco_unitario, requer_producao }],
       });
       assert.equal(edited.itens[0].requer_producao, true);
