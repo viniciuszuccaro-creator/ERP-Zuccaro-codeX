@@ -8,6 +8,7 @@ import {
 import {
   createTabelaPrecoAtomicHttp,
   getTabelaPrecoHttp,
+  listTabelaPrecoHttp,
   updateTabelaPrecoAtomicHttp,
 } from '../src/api/tabelaPrecoHttp.js';
 
@@ -167,4 +168,38 @@ test('TabelaPrecoFormCompleto liga gravacao atomica HTTP opt-in sem remover flux
   assert.match(source, /createTabelaPrecoAtomicHttp/);
   assert.match(source, /updateTabelaPrecoAtomicHttp/);
   assert.match(source, /buildTabelaPrecoUpdateAtomicPayload/);
+});
+
+test('lista oficial de Preços preserva paginação, busca, escopo e zero confirmado', async () => {
+  const controller = new AbortController();
+  const options = {
+    baseUrl: 'https://erp.example.test',
+    getScope: () => ({ token: 'sintetico', groupId: GROUP_ID, empresaId: PROD_1 }),
+    fetchImpl: async (url, request) => {
+      const route = new URL(url);
+      assert.equal(route.pathname, '/api/v1/tabelas-preco');
+      assert.deepEqual(Object.fromEntries(route.searchParams), {
+        limit: '20', offset: '20', search: '001', order_by: 'codigo', order_dir: 'asc',
+      });
+      assert.equal(request.headers['X-Empresa-Id'], PROD_1);
+      assert.equal(request.signal, controller.signal);
+      return Response.json({ data: [], meta: { total: 0, hasMore: false } });
+    },
+  };
+  assert.deepEqual(await listTabelaPrecoHttp({
+    limit: 20, offset: 20, search: '001', orderBy: 'codigo', orderDir: 'asc', signal: controller.signal,
+  }, options), { items: [], total: 0, hasMore: false });
+});
+
+test('lista oficial de Preços distingue falha e resposta incompleta de zero', async () => {
+  const options = {
+    baseUrl: 'https://erp.example.test',
+    getScope: () => ({ token: 'sintetico', groupId: GROUP_ID, empresaId: PROD_1 }),
+  };
+  await assert.rejects(listTabelaPrecoHttp({}, {
+    ...options, fetchImpl: async () => Response.json({ error: { code: 'UNAVAILABLE' } }, { status: 503 }),
+  }), { status: 503, code: 'UNAVAILABLE' });
+  await assert.rejects(listTabelaPrecoHttp({}, {
+    ...options, fetchImpl: async () => Response.json({ data: [] }),
+  }), { status: 502, code: 'TABELA_PRECO_INVALID_RESPONSE' });
 });

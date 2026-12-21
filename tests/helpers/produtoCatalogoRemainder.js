@@ -170,7 +170,60 @@ const clientePageHunks = {
   ]
 };
 
+const tabelaPrecoPageHunks = [
+  {
+    "before": "",
+    "after": "import { listTabelaPrecoHttp } from '@/api/tabelaPrecoHttp';\n"
+  },
+  {
+    "before": "  const canonicalRead = fornecedorHttp || produtoHttp;\n",
+    "after": "  const tabelaPrecoHttp = ENTITY === \"TabelaPreco\" && isHttpBackendMode && import.meta.env.VITE_ERP_HTTP_TABELA_PRECO === 'true';\n  const canonicalRead = fornecedorHttp || produtoHttp || tabelaPrecoHttp;\n"
+  },
+  {
+    "before": "  const canCreateCadastro = !produtoHttp && hasCadastroEntityPermission(ENTITY, \"criar\", permCheckers);\n  const canEditCadastro = !produtoHttp && hasCadastroEntityPermission(ENTITY, \"editar\", permCheckers);\n  const canDeleteCadastro = !produtoHttp && hasCadastroEntityPermission(ENTITY, \"excluir\", permCheckers);\n",
+    "after": "  const canCreateCadastro = !produtoHttp && !tabelaPrecoHttp && hasCadastroEntityPermission(ENTITY, \"criar\", permCheckers);\n  const canEditCadastro = !produtoHttp && !tabelaPrecoHttp && hasCadastroEntityPermission(ENTITY, \"editar\", permCheckers);\n  const canDeleteCadastro = !produtoHttp && !tabelaPrecoHttp && hasCadastroEntityPermission(ENTITY, \"excluir\", permCheckers);\n"
+  },
+  {
+    "before": "",
+    "after": "      if (tabelaPrecoHttp) {\n        assertSupplierScope();\n        const result = await listTabelaPrecoHttp({\n          search: debouncedSearch?.trim(), limit: pageSize, offset: skip,\n          orderBy: backendSortField === 'created_date' ? 'created_at' : backendSortField,\n          orderDir: backendSortDir, signal,\n        });\n        assertSupplierScope();\n        signal?.throwIfAborted();\n        return result;\n      }\n"
+  },
+  {
+    "before": "    enabled: !!ENTITY && contextoValido && canViewCadastro && !clienteHttpSemPiloto && (!scopedPageRead || supplierMatches) && search === debouncedSearch,\n",
+    "after": "    enabled: !!ENTITY && contextoValido && canViewCadastro && !clienteHttpSemPiloto && (!scopedPageRead || supplierMatches) && (!tabelaPrecoHttp || Boolean(empresaId)) && search === debouncedSearch,\n"
+  },
+  {
+    "before": "  const produtoTotal = produtoHttp && supplierMatches && canViewCadastro && !isError ? rawItems?.total : undefined;\n",
+    "after": "  const pageTotal = (produtoHttp || tabelaPrecoHttp) && supplierMatches && canViewCadastro && !isError ? rawItems?.total : undefined;\n"
+  },
+  {
+    "before": "",
+    "after": "    if (tabelaPrecoHttp && !empresaId) {\n      return <div className=\"py-8 text-center text-sm text-slate-500\" role=\"status\">Selecione uma Empresa para consultar tabelas de preço.</div>;\n    }\n"
+  },
+  {
+    "before": "            {produtoTotal !== undefined ? produtoTotal.toLocaleString(\"pt-BR\") : countsUnavailable\n",
+    "after": "            {pageTotal !== undefined ? pageTotal.toLocaleString(\"pt-BR\") : countsUnavailable\n"
+  },
+  {
+    "before": "            : produtoTotal !== undefined ? produtoTotal + \" total\" : countsUnavailable\n",
+    "after": "            : pageTotal !== undefined ? pageTotal + \" total\" : countsUnavailable\n"
+  }
+];
+
 export function produtoCatalogoRemainder(file, source) {
+  if (file === "src/components/cadastros/VisualizadorUniversalEntidadeV24.jsx" && source.includes("if (tabelaPrecoHttp)")) {
+    const crlf = source.includes('\r\n');
+    let projected = source.replace(/\r\n/g, '\n');
+    for (const { before, after } of tabelaPrecoPageHunks) {
+      assert.equal(projected.split(after).length, 2, `Exact TabelaPreco page hunk: ${file}`);
+      projected = projected.replace(after, () => before);
+    }
+    source = crlf ? projected.replace(/\n/g, '\r\n') : projected;
+  }
+  if (file === 'tests/perfil-pedido-contract-reconciliation.test.js' && source.includes('tabelaPrecoHttp: false')) {
+    const binding = 'produtoHttp: false, tabelaPrecoHttp: false, hasCadastroEntityPermission';
+    assert.equal(source.split(binding).length, 2);
+    source = source.replace(binding, 'produtoHttp: false, hasCadastroEntityPermission');
+  }
   if (file === "src/components/cadastros/VisualizadorUniversalEntidadeV24.jsx" && source.includes("pageChosenDuringSearchRef")) {
     source = cadastroBuscaPendenteRemainder(source);
   }

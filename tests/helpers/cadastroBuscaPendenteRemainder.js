@@ -24,6 +24,12 @@ const hunks = [
 ];
 
 export function cadastroBuscaPendenteRemainder(source) {
+  const deferred = "enabled: !!ENTITY && contextoValido && canViewCadastro && !clienteHttpSemPiloto && (!scopedPageRead || supplierMatches) && search === debouncedSearch,";
+  const original = "enabled: !!ENTITY && contextoValido && canViewCadastro && !clienteHttpSemPiloto && (!scopedPageRead || supplierMatches),";
+  if (source.includes(deferred)) {
+    assert.equal(source.split(deferred).length, 2, "Exact deferred search query hunk");
+    source = source.replace(deferred, () => original);
+  }
   for (const { before, after } of hunks) {
     assert.equal(source.split(after).length, 2, "Exact cadastro search pagination hunk");
     source = source.replace(after, () => before);

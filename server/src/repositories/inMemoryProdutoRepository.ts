@@ -260,6 +260,7 @@ export class InMemoryProdutoRepository implements ProdutoRepository {
     const all = [...this.rows.values()].filter((r) => this.matches(filter, r))
       .sort((a, b) => b.created_at.localeCompare(a.created_at) || b.id.localeCompare(a.id));
     const total = all.length;
+    if (filter.forCatalog && filter.limit === 0) return { rows: [], total };
     const offset = Math.max(filter.offset ?? 0, 0);
     const limit = Math.min(Math.max(filter.limit ?? 50, 1), 200);
     return { rows: all.slice(offset, offset + limit), total };
