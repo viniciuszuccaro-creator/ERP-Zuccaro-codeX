@@ -125,8 +125,16 @@ function reconcileReceipt(receipt,batch) {
 
 async function bindRun(audit,ctx,plan,q,mustExist=false) {
   const runEntity='LegacyClientImportRun';
-  await q.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))',[`${kind}:${ctx.groupId.toLowerCase()}:run:${plan.manifest.runId}`]);
-  const stored=await receiptFor(audit,ctx,plan.manifest.runId,q,runEntity);
+  const runKey=plan.manifest.runId.toLowerCase();
+  await q.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))',[`${kind}:${ctx.groupId.toLowerCase()}:run:${runKey}`]);
+  // Audit keys are text. Resolve the original spelling under the UUID lock,
+  // preserving both the approved manifest and the repository's exact lookup.
+  const {rows}=await q.query(`SELECT DISTINCT entity_id FROM audit_logs
+    WHERE entity=$1 AND group_id=$2 AND empresa_id IS NULL AND lower(entity_id)=$3
+    LIMIT 2`,[runEntity,ctx.groupId,runKey]);
+  need(rows.length<=1,'LEGACY_RECEIPT_AMBIGUOUS');
+  const stored=await receiptFor(audit,ctx,rows[0]?.entity_id ?? plan.manifest.runId,q,runEntity);
+  need(!rows.length || stored.applied,'LEGACY_RECEIPT_AMBIGUOUS');
   if(stored.applied) need(stored.applied.manifestSha256===plan.manifestSha256,'LEGACY_MANIFEST_CHANGED');
   else {
     need(!mustExist,'LEGACY_RUN_NOT_FOUND');
