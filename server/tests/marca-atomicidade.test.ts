@@ -163,6 +163,38 @@ if(process.env.DATABASE_URL)test('Marca Grupo: origem, checkpoint, replay e reve
   assert.deepEqual((await f.admin.query("SELECT nome_marca,ativo FROM marcas WHERE group_id=$1 AND codigo IN ('007','008') AND empresa_id IS NULL",[I.groupA])).rows,
    [{nome_marca:first.nome_marca,ativo:false}]);
   assert.equal((await f.admin.query("SELECT count(*)::int n FROM audit_logs WHERE entity='Marca' AND entity_id=$1 AND action='inactivate'",[receipts[0]])).rows[0].n,1);
+
+  for(const [index,originEmpresaId] of [[I.empresaA],[[I.empresaA]]].entries()){
+   const valid={...rows[1],id:'valid-'+index,codigo:index===0?'009':'011',nome_marca:'Prior '+index};
+   const invalid={...rows[2],id:'invalid-'+index,codigo:index===0?'010':'012',originEmpresaId};
+   const history=options([valid,invalid]);
+   assert.throws(()=>bindMarcaImport(history),/MARCA_IMPORT_MANIFEST_INVALID/);
+   // Seed only the committed first row, recording the original two-row hash in its link.
+   const historicalAudit:Pick<typeof audit,'append'>={append:(entry,q)=>{
+    assert.equal(entry.action,'link');
+    return audit.append({...entry,afterData:{...(entry.afterData as object),manifest:history.sha256}},q);
+   }};
+   const seeded=await bindMarcaImport({...options([valid]),audit:historicalAudit}).apply(valid.id);
+   assert.equal(seeded.state,'inserted');
+   const snapshot=await effects();
+   const recoveryOptions={...history,reverseOnly:true};
+   const recover=bindMarcaImport(recoveryOptions);
+   const unauthorized=bindMarcaImport({...recoveryOptions,ctx:{...ctx,actorId:I.runtimeActorB}});
+   for(const id of [valid.id,invalid.id]){
+    await assert.rejects(()=>unauthorized.reverse(id),{code:'PERMISSION_DENIED'});
+    assert.throws(()=>recover.apply(id),/MARCA_IMPORT_REVERSE_ONLY/);
+   }
+   await assert.rejects(recover.runManifest(apply),/MARCA_IMPORT_REVERSE_ONLY/);
+   await assert.rejects(()=>bind([valid]).reverse(valid.id),/MARCA_IMPORT_MANIFEST_CHANGED/);
+   const conflict=bindMarcaImport({...options([{...valid,originEmpresaId}]),reverseOnly:true});
+   await assert.rejects(()=>conflict.reverse(valid.id),/MARCA_IMPORT_CHECKPOINT_CONFLICT/);
+   assert.deepEqual(await recover.reverse(invalid.id),{state:'not_applied'});
+   assert.deepEqual(await effects(),snapshot);
+   for(let i=0;i<2;i++)assert.deepEqual(await bindMarcaImport(recoveryOptions).runManifest({mode:'reverse'}),{reversed:1,not_applied:1});
+   assert.deepEqual((await f.admin.query('SELECT id,ativo FROM marcas WHERE group_id=$1 AND codigo IN ($2,$3) AND empresa_id IS NULL',[I.groupA,valid.codigo,invalid.codigo])).rows,
+    [{id:seeded.id,ativo:false}]);
+   assert.equal((await f.admin.query("SELECT count(*)::int n FROM audit_logs WHERE entity='Marca' AND entity_id=$1 AND action='inactivate'",[seeded.id])).rows[0].n,1);
+  }
   assert.deepEqual((await privateMarks()).rows,privateBefore);
  }finally{await f.close();}
 });
