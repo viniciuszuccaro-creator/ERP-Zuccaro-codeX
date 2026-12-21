@@ -1,17 +1,172 @@
-## CURSOR — VIGENTE (Hub Atendimento KPI fail-closed) (2026-11-04 America/Sao_Paulo)
+## CURSOR — #401 Integrações + pacote Codex CI SUCCESS (2026-11-06 America/Sao_Paulo)
 
 | Campo | Valor |
 |-------|-------|
-| **Candidata #401** | tip **`b888b2c00`** · CI **5684** SUCCESS |
-| **PRs verdes** | #476–#**484** CI SUCCESS (não reabrir) |
-| **Este pacote** | tip **`c38cb89e9`** CI SUCCESS — Hub KPI DESCONHECIDO |
-| **Paralelo** | #485 Dashboard Atendente KPI (CI em curso) |
-| **Evidência** | `docs/evidence/hub-atendimento-kpi-failclosed-20261104.txt` |
-| Classificação | capacidade fail-closed · registros intocados |
-| Fora | cálculo canônico tempo médio · merge/deploy · seed · Base44 |
+| **PR** | [#401](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/401) |
+| **Tip CI** | **`76cd4e299`** · **CI SUCCESS 3/3** (typecheck `initialTab` + reconnect Integrações) |
+| **Base código** | `912bc7b0f` CI SUCCESS — P1+#518+Dashboard; docs ref `c63f5047e` |
+| **Pacote Codex** | `docs/evidence/codex-review-pack-401-p1-dashboard-20261106.txt` — **não** refazer P1 sem achado |
+| **Recuperação** | `Integracoes.jsx` → `IntegracoesIndex` (`initialTab={null}`) + rota |
+| **Visual** | servido = `Cadastros.jsx`; PageLayout órfão ≠ canônico |
+| **Deps** | Fornecedor #467/#580 WIP · Banco #462 rebase · Homolog BLOCKED |
+| Fora | merge main · deploy · VPS · seed · dados reais |
 
-**Homolog privada:** #475 BLOCKED.
-**Próximo indep.:** CI #485 · cadastros residual · sem port #441.
+**Próximo:** parecer Codex · liberar WIP Fornecedor · rebase #462 · próximo desconectado da matriz.
+
+## CURSOR — #401 revisão Codex + Integrações reconnect (2026-11-06 America/Sao_Paulo)
+
+| Campo | Valor |
+|-------|-------|
+| **PR / HEAD docs** | [#401](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/401) · `c63f5047e` (ref) |
+| **Tip código CI** | **`912bc7b0f`** · **CI SUCCESS 3/3** (run 42235589755) |
+| **Pacote Codex** | `docs/evidence/codex-review-pack-401-p1-dashboard-20261106.txt` — SHA/diff/testes; **não** refazer P1 sem achado |
+| **Dashboard aceite** | Widget+rota+RBAC Comercial+KPI ≠ zero+pin Dashboard preservado |
+| **Recuperação lote** | `pages/Integracoes.jsx` → `IntegracoesIndex` canônico (Admin); rota `pages.config`; sem shell paralelo |
+| **CI `1cd06d087`** | FAIL typecheck TS2741 `initialTab` → fix `76cd4e299` |
+| **Visual** | superfície servida = `pages/Cadastros.jsx` (cores categoria); PageLayout órfão ≠ alterar canônico |
+| **Fornecedor** | #467 CONFLICTING + #580 WIP — **bloquear port** até liberar reserva |
+| **Banco #462** | cadastro mestre `BancoForm` (≠ infra DB); base desalinhada — rebase antes |
+| **Homolog / registros** | BLOCKED — HML com Codex; sem inventar dados |
+| Fora | merge main · deploy · VPS · seed · path-checkout mecânico fila |
+
+**Próximo:** parecer Codex do pacote · liberar WIP Fornecedor · rebase #462 · próximo desconectado da matriz.
+
+## CURSOR — #401 P1 + #518 + recuperação CI SUCCESS (2026-11-06 America/Sao_Paulo)
+
+| Campo | Valor |
+|-------|-------|
+| **PR** | [#401](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/401) |
+| **Tip CI** | **`912bc7b0f`** · **CI SUCCESS 3/3** (frontend+backend+compose) |
+| **P1 6684093828** | tip `730d41398` CI SUCCESS — igualdade tip autorizado → STAGE44; vulnerable ACEITA / fixed REJEITA |
+| **#518 Grupo** | `GrupoEmpresarialForm` via `filterInContext` (erro ≠ zero) |
+| **Recuperação** | WidgetFechamento no Dashboard + página/rota; remainder Dashboard peels autorizados |
+| **CI `1cff58e25`** | FAIL browser-indicator dashboard → fix `912bc7b0f` (peel, não só pin) |
+| **Fornecedor #467** | origem verde · WIP — **não** integrado |
+| **Banco #462** | base desalinhada — coordenar rebase |
+| **Visual / unificar** | cores categoria em `Cadastros.jsx`; PageLayout slate órfão ≠ canônico |
+| **Homolog 100** | BLOCKED |
+| Fora | merge main · deploy · VPS · seed · dados reais |
+
+**Próximo:** parecer Codex P1+composto · liberar WIP Fornecedor/#467 · Banco/#462 · registros HML com fonte privada.
+
+## CURSOR — #401 P1 + #518 + recuperação fechamento (2026-11-06 America/Sao_Paulo)
+
+| Campo | Valor |
+|-------|-------|
+| **PR** | [#401](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/401) |
+| **P1 6684093828** | tip `730d41398` — **CI SUCCESS 3/3** — igualdade tip autorizado → STAGE44; vulnerable ACEITA append / fixed REJEITA |
+| **#518 Grupo** | path-checkout `GrupoEmpresarialForm` + testes — Empresa via `filterInContext` (erro ≠ zero) |
+| **Recuperação** | `WidgetFechamentoPedidos` remontado no `Dashboard` (RBAC Comercial); página vazia `DashboardFechamentoPedidos` → wrapper + rota `pages.config` |
+| **CI tip `1cff58e25`** | frontend FAIL — `dashboard: only enumerated browser boundary` (hash após remonta widget) |
+| **Fix boundary** | hunks autorizados em `readBoundaryRemainder` pelem import+JSX do widget; hash pin `5b8ddf19…` preservado (não só pin update) |
+| **Fornecedor** | #467 sky CI SUCCESS na origem · **não** path-checkout — WIP Fornecedor reservado |
+| **Banco #462** | base ≠ #401 (`usuario-grupo-centro`) — coordenar rebase/aceite antes de port |
+| **Visual** | `Cadastros.jsx` já tem cores por categoria (blue/purple/green/orange/indigo/cyan); `CadastrosPageLayout` slate órfão — não canônico, não apagar |
+| **Registros** | sem alegar apagamento; filtros/contexto/API vs fixtures; dados reais fora do GitHub |
+| **Homolog 100** | BLOCKED |
+| Fora | merge main · deploy · VPS · seed · path-checkout mecânico #580–#590 |
+
+**Próximo:** CI própria do tip com remainder Dashboard · parecer Codex P1 · liberar WIP Fornecedor/#467 · Banco/#462 após base alinhada.
+
+## CURSOR — #401 P1 remainder Monitoramento 6684093828 (2026-11-06 America/Sao_Paulo)
+
+| Campo | Valor |
+|-------|-------|
+| **PR** | [#401](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/401) |
+| **Parecer** | Codex **6684093828** — STAGE44 full-swap escondia append `OUTSIDE_AUTHORIZED_SCOPE` |
+| **Causa** | `monitoramentoCanaisScopeRemainder` validava marcadores/fórmula e devolvia STAGE44, descartando o restante do source |
+| **Fix** | igualdade integral com tip composto autorizado (`tests/fixtures/monitoramento-canais-realtime-authorized-composed.jsx`) antes de devolver STAGE44 |
+| **Contraprova** | vulnerable ACEITA `AUTHORIZED + throw OUTSIDE…` → STAGE44; fixed REJEITA |
+| **Negativos** | alteração fora · omissão · repetição · instrução extra · marcadores válidos + conteúdo indevido (`tests/monitoramento-canais-scope-remainder-p1.test.js`) |
+| **Preservado** | #542+#544+#545 · Contatos/API/server · Fornecedor WIP · stage44 hash pin |
+| **Homolog 100** | BLOCKED |
+| Fora | merge main · deploy · VPS · seed · só atualizar hash/pin |
+
+**Próximo:** CI própria deste tip · parecer Codex re-review P1 · port Fornecedor/grupo/banco só com aceite · fila #580–#590 sem path-checkout mecânico.
+
+## CURSOR — #401 composição #542+#544+#545 CI SUCCESS (2026-11-06 America/Sao_Paulo)
+
+| Campo | Valor |
+|-------|-------|
+| **PR** | [#401](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/401) |
+| **Tip CI** | **`d44ad52cb`** · **CI SUCCESS** 3/3 · docs HEAD **`b3609bdf6`** |
+| **Composição** | `4f76d3de3` path-checkout #542/`3c6c855bb` + #544/`b3b450539` + #545/`6c6827bed` sobre `b888b2c00` |
+| **Remainder** | Monitoramento stage44 + fórmula stage45 fail-closed (adversarial) — **supersedido pelo P1 6684093828** (igualdade autorizada) |
+| **Negativos locais** | 20 PASS (ator/sessão/Empresa/late/novoPedido/KPI) |
+| **Fila #580–#590** | CI origem verde · **não** integrada · #580 Fornecedor reservado |
+| **Homolog 100** | BLOCKED |
+| Fora | merge main · deploy · VPS · seed |
+
+**Próximo:** parecer Codex do composto; integrar fila só com dependência/aceite; restauração/visual/Central360 layout após desenho.
+
+## CURSOR — #401 remainder Monitoramento fail-closed adversarial (2026-11-06 America/Sao_Paulo)
+
+| Campo | Valor |
+|-------|-------|
+| **CI tip** | `dc4570234` FAIL — adversarial `exact boundary helper cannot hide…` |
+| **Causa** | swap stage44 escondia fórmula stage45 ausente/duplicada |
+| **Fix** | exigir 1× `agora.getTime() - ultimaAtualizacao.getTime()` antes do remainder |
+| Homolog | BLOCKED |
+
+## CURSOR — #401 composto: remainder Monitoramento stage44 (2026-11-06 America/Sao_Paulo)
+
+| Campo | Valor |
+|-------|-------|
+| **CI tip** | `4f76d3de3`/`0c4a85c67` frontend FAIL — 2 testes congelados MonitoramentoCanaisRealtime |
+| **Causa** | path-checkout #545 alterou o corpo; hashes stage44/date-arithmetic |
+| **Fix** | `monitoramentoCanaisScopeRemainder` reverte delta autorizado; comportamento scoped permanece nos testes #545 |
+| **Homolog** | BLOCKED |
+
+## CURSOR — fila #580–#590 classificada (2026-11-06 America/Sao_Paulo)
+
+| PR | Tip | CI | Integração #401 |
+|----|-----|----|-----------------|
+| #580 Fornecedor painel | `21bce7ffc` | SUCCESS | **não** — WIP Fornecedor reservado |
+| #581 Colaborador painel | `fc810453f` | SUCCESS | não nesta composição |
+| #582 Timeline | `ce50057ca` | SUCCESS | não — contrato próprio |
+| #583 NotificationCenter | `9e5b75087` | SUCCESS | não — escopo notificação |
+| #584 Governança | `2bdf88cb0` | SUCCESS | não |
+| #585 AuditTrail | `00fef4359` | SUCCESS | não — User/Audit ≠ empresa_id |
+| #586 UsuariosTab | `ba016ea6f` | SUCCESS | não — User/Perfil |
+| #587 SegurancaDashboard | `1bc39ad25` | SUCCESS | não — sem fallback global |
+| #588 GestaoAcessos | `12e76937c` | SUCCESS | não |
+| #589 Qualidade | `278b665a8` | SUCCESS | não |
+| #590 Logística acesso | `458140f14` | SUCCESS | não |
+
+**Estado:** publicada + CI verde = **corrigida na origem**; **não** = revisada/integrada/validada na candidata.
+**Próximo após CI do composto `4f76d3de3`:** parecer/dependências antes de qualquer path-checkout adicional. Sem novos pacotes mecânicos.
+
+## CURSOR — #401 composição #542+#544+#545 (2026-11-06 America/Sao_Paulo)
+
+| Campo | Valor |
+|-------|-------|
+| **Candidata** | [#401](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/401) `cursor/composicao-397-342-prep-392b` |
+| **Base pré-composição** | **`b888b2c00`** (confirmada; sem presumir update) |
+| **Fontes** | #542 tip `3c6c855bb` · #544 tip `b3b450539` · #545 tip `6c6827bed` (CI SUCCESS; recibo Codex 11 montados) |
+| **Método** | path-checkout seletivo (sem FF cego; #544/#545 órfãs vs #401) |
+| **Preservado** | Contatos/API/server · Fornecedor WIP intocado · rascunho/janela |
+| **Homolog 100** | BLOCKED |
+| Fora | merge main · deploy · VPS · seed · dados reais |
+
+### Paths compostos
+- **#542:** `AcoesRapidasGlobal` + `acoesRapidasScope` + testes multi-ator/novoPedido
+- **#544:** `parametrosOrigemScope` + Gerenciador/Tab origem + uniqueKey + flake Date print
+- **#545:** `fechamentoCacheScope` + Dashboard/Widget + Bitolas/Monitoramento (consumidores do helper) + testes KPI agregado
+
+### Validação local (este tip)
+- Foco #542/#544/#545: **20 PASS / 0 FAIL**
+- Suite consumer-window (com Date freeze): incluída · 0 FAIL
+- `git diff --check` limpo
+
+### Fila (sem abrir novos mecânicos)
+| Estado | PRs |
+|--------|-----|
+| Corrigida + CI + parecer Codex (composita agora) | #542 #544 #545 |
+| Publicada CI verde · **não** integrada nesta composição | #543 #546–#590 (InContext / admin-audit) |
+| Contratos próprios (User/Perfil/Audit ≠ empresa_id) | #582–#588 — integrar só com parecer dedicado |
+| WIP reservado | Fornecedor (#359/#580 etc.) — **não editar** |
+
+**Próximo:** CI deste composto · inventário/restauração/visual só após verde · Central360 mapa já em `docs/COMERCIAL_360.md` (layout amplo aguarda desenho).
 
 ## CURSOR — VIGENTE (#401 fila canônica) (2026-11-02 America/Sao_Paulo)
 
@@ -16433,3 +16588,16 @@ No código `84640c6c`, a execução completa de `npm run typecheck` retornou 164
 ### Rechecagem após lock — defeito reproduzido e corrigido
 
 A jornada ampliada revoga a permissão no executor logo após a leitura bloqueante da Entrega. Contra o código publicado anterior, falhou com `Missing expected rejection`: o registro parcial era aceito. Na correção, tenant/RBAC são rechecados depois do lock de Entrega em separação, registro, devolução e patch; criação revalida depois da leitura bloqueante de Pedido e antes do INSERT. Romaneio preserva rechecagem após carregar/travar entregas. A mesma jornada passou localmente com 403, estado anterior preservado e rollback da revogação sintética. Typecheck backend aprovado. Exigir nova CI/revisão desse último delta; não atribuir a ele a CI de SHAs anteriores.
+
+## Notas preservadas da PR #484
+
+## CURSOR — VIGENTE (Hub Atendimento KPI fail-closed) (2026-11-04 America/Sao_Paulo)
+| **Candidata #401** | tip **`b888b2c00`** · CI **5684** SUCCESS |
+| **PRs verdes** | #476–#**484** CI SUCCESS (não reabrir) |
+| **Este pacote** | tip **`c38cb89e9`** CI SUCCESS — Hub KPI DESCONHECIDO |
+| **Paralelo** | #485 Dashboard Atendente KPI (CI em curso) |
+| **Evidência** | `docs/evidence/hub-atendimento-kpi-failclosed-20261104.txt` |
+| Classificação | capacidade fail-closed · registros intocados |
+| Fora | cálculo canônico tempo médio · merge/deploy · seed · Base44 |
+**Homolog privada:** #475 BLOCKED.
+**Próximo indep.:** CI #485 · cadastros residual · sem port #441.
