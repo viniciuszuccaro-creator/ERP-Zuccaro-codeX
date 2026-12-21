@@ -121,8 +121,15 @@ export default function RelatorioFinanceiro({ empresaId, windowMode = false }) {
       data-context-required="group-or-company"
       data-can-export={canExportRelatorio ? "true" : "false"}
     >
-      {(!contextoValido || !canViewRelatorio) && (
-        <Alert className="border-amber-300 bg-amber-50">
+      {!contextoValido && (
+        <Alert className="border-amber-300 bg-amber-50" data-estado="sem-contexto">
+          <AlertDescription>
+            Selecione grupo ou empresa e confirme permissao para visualizar relatorios financeiros.
+          </AlertDescription>
+        </Alert>
+      )}
+      {contextoValido && !canViewRelatorio && (
+        <Alert className="border-amber-300 bg-amber-50" data-estado="negado">
           <AlertDescription>
             Selecione grupo ou empresa e confirme permissao para visualizar relatorios financeiros.
           </AlertDescription>
@@ -182,7 +189,7 @@ export default function RelatorioFinanceiro({ empresaId, windowMode = false }) {
         </CardContent>
       </Card>
 
-      {(leituraPronta || !contextoValido || !canViewRelatorio) && (
+      {leituraPronta && (
       <Tabs defaultValue="formas-pagamento">
         <TabsList className="bg-white border flex-wrap h-auto">
           <TabsTrigger value="formas-pagamento">

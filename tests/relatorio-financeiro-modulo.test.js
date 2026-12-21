@@ -160,5 +160,9 @@ test('título recebido da segunda página entra no total paginado e some na leit
   assert.match(src, /user\?\.id \|\| 'anon'/);
   assert.match(src, /data-estado="erro"/);
   assert.match(src, /data-estado="vazio"/);
+  assert.match(src, /data-estado="negado"/);
+  assert.match(src, /data-estado="sem-contexto"/);
+  assert.match(src, /\{leituraPronta && \(/);
+  assert.doesNotMatch(src, /leituraPronta \|\| !contextoValido \|\| !canViewRelatorio/);
   assert.match(src, /canViewRelatorio/);
 });
