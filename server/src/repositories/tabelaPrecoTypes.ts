@@ -17,18 +17,19 @@ const cleanText = (value: string) => value
   .replace(/\s+/g, ' ')
   .trim();
 
-const text = (max: number) => z.string().trim().min(1).max(max).transform(cleanText);
+const text = (max: number) => z.string().trim().max(max).transform(cleanText).pipe(z.string().min(1));
 const nullableText = (max: number) => z.string().trim().max(max)
   .transform((value) => cleanText(value) || null)
   .nullable()
   .optional();
 
 const uuid = z.string().uuid();
+const canonicalUuid = uuid.transform((id) => id.toLowerCase());
 
-const dateOnly = z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'date_yyyy_mm_dd');
+export const dateOnly = z.string().date('date_yyyy_mm_dd')
+  .refine((value) => !value.startsWith('0000-'), 'date_yyyy_mm_dd');
 
-const precoSchema = z.union([z.number(), z.string()]).superRefine((value, ctx) => {
-  const raw = typeof value === 'number' ? value.toString() : value.trim();
+const precoSchema = z.union([z.number(), z.string().trim()]).transform(String).superRefine((raw, ctx) => {
   if (!/^\d+(\.\d+)?$/.test(raw)) {
     ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'invalid_price' });
     return;
@@ -38,23 +39,17 @@ const precoSchema = z.union([z.number(), z.string()]).superRefine((value, ctx) =
     ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'price_scale_gt_6' });
     return;
   }
-  const num = Number(raw);
-  if (!Number.isFinite(num) || num < 0) {
-    ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'price_must_be_gte_0' });
+  // NUMERIC(18,6) allows 12 integer digits. Check the decimal text without rounding.
+  if (parts[0].replace(/^0+/, '').length > 12) {
+    ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'price_integer_digits_gt_12' });
   }
-}).transform((value) => {
-  const raw = typeof value === 'number' ? value.toFixed(6).replace(/\.?0+$/, '') : value.trim();
-  // Keep exact decimal string with up to 6 places, without silent round-up beyond input.
-  if (typeof value === 'number') {
-    const fixed = value.toFixed(6);
-    return fixed.replace(/(\.\d*?[1-9])0+$/, '$1').replace(/\.0+$/, '') || '0';
-  }
+}).transform((raw) => {
   return raw.includes('.') ? raw.replace(/(\.\d*?[1-9])0+$/, '$1').replace(/\.$/, '') : raw;
 });
 
 export const tabelaPrecoItemCreateSchema = z.object({
-  produto_id: uuid,
-  unidade_medida_id: uuid,
+  produto_id: canonicalUuid,
+  unidade_medida_id: canonicalUuid,
   preco: precoSchema,
 }).strict();
 
@@ -66,9 +61,13 @@ export const tabelaPrecoCreateSchema = z.object({
   vigencia_fim: dateOnly.nullable().optional(),
   moeda: z.literal('BRL').optional().default('BRL'),
   /** Código de registro (importação); novos sem código usam reserva concorrente. */
-  codigo: nullableText(80),
+  codigo: z.string().trim().regex(/^(?:[0-9]{6})?$/, 'invalid_codigo')
+    .transform((value) => value || null).nullable().optional(),
   codigo_tabela_legado: nullableText(64),
-  origem: z.string().trim().max(40).optional(),
+  origem: z.string().trim().max(40).pipe(z.enum([
+    'ERP', 'MIGRACAO', 'SITE_CPA', 'B2B', 'PORTAL', 'CHATBOT',
+    'WHATSAPP', 'MARKETPLACE', 'APP', 'API',
+  ], { message: 'invalid_origem' })).optional(),
   legacy_id: nullableText(120),
   legacy_code: nullableText(80),
   source_system: nullableText(80),
@@ -91,8 +90,8 @@ export const tabelaPrecoItemUpdateSchema = z.object({
 export const tabelaPrecoUpdateSchema = z.object({
   itens: z.object({
     criar: z.array(tabelaPrecoItemCreateSchema).max(1000).default([]),
-    atualizar: z.array(tabelaPrecoItemUpdateSchema.extend({ id: uuid })).max(1000).default([]),
-    inativar: z.array(uuid).max(1000).default([]),
+    atualizar: z.array(tabelaPrecoItemUpdateSchema.extend({ id: canonicalUuid })).max(1000).default([]),
+    inativar: z.array(canonicalUuid).max(1000).default([]),
   }).strict().optional(),
   nome: text(160).optional(),
   descricao: nullableText(500),
