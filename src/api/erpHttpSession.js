@@ -137,6 +137,26 @@ export function clearErpHttpSession(storage = null) {
   store.removeItem(SCOPE_KEY);
 }
 
+/** @param {Storage} store */
+function notifyExpiredHttpSession(store) {
+  if (typeof window === 'undefined' || typeof window.dispatchEvent !== 'function') return;
+  if (store !== resolveStorage(null)) return;
+  const target = window;
+  // A leitura pode ocorrer durante o render. Um novo login já emite seu próprio evento.
+  // Aguarde também a conclusão de checkUserAuth em primeiro plano.
+  setTimeout(() => {
+    if (globalThis.window !== target) return;
+    const activeStore = resolveStorage(null);
+    if (activeStore && activeStore !== store) return;
+    try {
+      if (store.getItem(SCOPE_KEY) !== null || store.getItem(TOKEN_KEY) !== null) return;
+    } catch {
+      console.warn('[Auth] Armazenamento indisponível após expiração. Revalidando sessão.');
+    }
+    target.dispatchEvent(new Event(HTTP_CONTEXT_CHANGED));
+  }, 0);
+}
+
 /**
  * Lê sessão HTTP. Fail-closed: JSON inválido, campos adulterados ou expirada → null + limpa.
  * @param {Storage | null} [storage]
@@ -196,6 +216,7 @@ export function readErpHttpSession(storage = null, options = {}) {
       const now = typeof options.now === 'number' ? options.now : Date.now();
       if (ms <= now) {
         clearErpHttpSession(store);
+        notifyExpiredHttpSession(store);
         return null;
       }
     }
