@@ -37,6 +37,11 @@ export class MarcaService {
     };
     return executor ? read(executor) : this.mutate(ctx, read);
   }
+
+  isCreatePayloadValid(payload: unknown): boolean {
+    return marcaCreateSchema.safeParse(payload).success;
+  }
+
   async create(ctx: RequestContext, payload: unknown) {
     return this.mutate(ctx, q => this.createWithExecutor(ctx, payload, q));
   }
