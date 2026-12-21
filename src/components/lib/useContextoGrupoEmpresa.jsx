@@ -1,10 +1,18 @@
 import { useState, useEffect } from "react";
-import { base44, isApiKeyMode, isLocalOnlyMode, localApiUser } from "@/api/base44Client";
+import { base44, isApiKeyMode, isHttpBackendMode, isLocalOnlyMode, localApiUser } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { empresaPertenceAoGrupo, userTemAcessoEmpresa, userTemAcessoGrupo } from "./contextoMultiempresaPolicy";
+import {
+  buildHttpSessionUser,
+  HTTP_CONTEXT_CHANGED,
+  ensureHttpTenantLocalMirror,
+  readErpHttpSession,
+  refreshErpHttpSessionFromServer,
+  switchErpHttpSessionEmpresa,
+} from "@/api/erpHttpSession";
 
 export function useContextoGrupoEmpresa() {
-  const isRemoteApiKeyMode = isApiKeyMode && !isLocalOnlyMode;
+  const isRemoteApiKeyMode = isApiKeyMode && !isLocalOnlyMode && !isHttpBackendMode;
   const [user, setUser] = useState(null);
   const [contexto, setContexto] = useState(() => {
     try {
@@ -18,13 +26,34 @@ export function useContextoGrupoEmpresa() {
   const [empresaAtual, setEmpresaAtual] = useState(null);
   const queryClient = useQueryClient();
 
+  const resolveSessionUser = async () => {
+    if (isHttpBackendMode) {
+      const session = await refreshErpHttpSessionFromServer({});
+      if (!session?.token) return null;
+      await ensureHttpTenantLocalMirror({
+        groupId: session.groupId,
+        empresaId: session.empresaId,
+        groupName: session.groupName,
+        empresas: session.empresas,
+        permissoes: session.permissoes || {},
+        perfilAcessoId: `http_perfil_${session.actorId}`,
+        perfilNome: session.fullName || session.email,
+      });
+      return buildHttpSessionUser(session);
+    }
+    if (isRemoteApiKeyMode) return localApiUser;
+    return await base44.auth.me();
+  };
+
   const carregarGrupoPorIdOuPadrao = async (currentUser) => {
     const grupoId = currentUser?.grupo_atual_id || currentUser?.grupo_padrao_id || localStorage.getItem('group_atual_id');
     if (!grupoId || !userTemAcessoGrupo(currentUser, grupoId)) {
       return null;
     }
 
-    const grupos = await base44.entities.GrupoEmpresarial.filter({ id: grupoId });
+    const grupos = isHttpBackendMode
+      ? [{ id: grupoId, nome_do_grupo: currentUser.group_name, status: 'Ativo' }]
+      : await base44.entities.GrupoEmpresarial.filter({ id: grupoId });
     if (grupos[0]) {
       setGrupoAtual(grupos[0]);
       try { localStorage.setItem('group_atual_id', grupos[0].id); } catch { /* Estado em memoria permanece valido. */ }
@@ -36,12 +65,22 @@ export function useContextoGrupoEmpresa() {
 
   useEffect(() => {
     carregarContextoInicial();
+    if (isHttpBackendMode) {
+      window.addEventListener(HTTP_CONTEXT_CHANGED, carregarContextoInicial);
+      return () => window.removeEventListener(HTTP_CONTEXT_CHANGED, carregarContextoInicial);
+    }
   }, []);
 
   const carregarContextoInicial = async () => {
     setIsLoadingContexto(true);
     try {
-      const currentUser = isRemoteApiKeyMode ? localApiUser : await base44.auth.me();
+      const currentUser = await resolveSessionUser();
+      if (!currentUser) {
+        setUser(null);
+        setGrupoAtual(null);
+        setEmpresaAtual(null);
+        return;
+      }
       setUser(currentUser);
 
       // Detecta contexto: prioridade user.contexto_atual, senão localStorage
@@ -53,17 +92,31 @@ export function useContextoGrupoEmpresa() {
       try { localStorage.setItem('contexto_atual', ctx); } catch { /* Estado em memoria permanece valido. */ }
 
       if (ctx === 'grupo') {
+        setEmpresaAtual(null);
         await carregarGrupoPorIdOuPadrao(currentUser);
       } else {
         const grupo = await carregarGrupoPorIdOuPadrao(currentUser);
         const groupId = grupo?.id || currentUser.grupo_atual_id || currentUser.grupo_padrao_id;
-        const empresaId = currentUser.empresa_atual_id || currentUser.empresa_padrao_id || localStorage.getItem('empresa_atual_id');
+        let empresaId = currentUser.empresa_atual_id || currentUser.empresa_padrao_id || localStorage.getItem('empresa_atual_id');
+        // HTTP: se ainda sem empresa, auto-seleciona a primeira vinculada (desbloqueia GuardRails).
+        if (!empresaId && Array.isArray(currentUser.empresas_vinculadas) && currentUser.empresas_vinculadas.length > 0) {
+          const first = currentUser.empresas_vinculadas.find((v) => {
+            const id = typeof v === 'string' ? v : v?.empresa_id;
+            return id && (v?.ativo !== false);
+          });
+          empresaId = typeof first === 'string' ? first : first?.empresa_id;
+        }
         if (empresaId && groupId) {
-          const empresas = await base44.entities.Empresa.filter({ id: empresaId });
+          const empresas = isHttpBackendMode
+            ? (readErpHttpSession()?.empresas || []).filter(e => e.id === empresaId)
+            : await base44.entities.Empresa.filter({ id: empresaId });
           const empresa = empresas[0];
           if (empresa && empresaPertenceAoGrupo(empresa, groupId) && userTemAcessoEmpresa(currentUser, empresa)) {
             setEmpresaAtual(empresa);
             try { localStorage.setItem('empresa_atual_id', empresa.id); } catch { /* Estado em memoria permanece valido. */ }
+            if (isHttpBackendMode) {
+              setUser((prev) => prev ? { ...prev, empresa_atual_id: empresa.id, contexto_atual: 'empresa' } : prev);
+            }
           } else {
             try { localStorage.removeItem('empresa_atual_id'); } catch { /* Estado em memoria permanece valido. */ }
           }
@@ -81,14 +134,34 @@ export function useContextoGrupoEmpresa() {
   };
 
   const trocarParaGrupo = useMutation({
+    /** @param {string} grupoId */
     mutationFn: async (grupoId) => {
+      if (isHttpBackendMode) {
+        const session = await refreshErpHttpSessionFromServer({});
+        const serverUser = session && buildHttpSessionUser(session);
+        if (!serverUser?.pode_operar_em_grupo || session.groupId !== grupoId) {
+          throw new Error('Grupo não autorizado para este perfil');
+        }
+        switchErpHttpSessionEmpresa({ empresaId: null });
+        return { id: grupoId, nome_do_grupo: session.groupName, status: 'Ativo' };
+      }
       const grupos = await base44.entities.GrupoEmpresarial.filter({ id: grupoId });
       const grupo = grupos[0];
       if (!grupo || !userTemAcessoGrupo(user, grupoId)) {
         throw new Error("Você não tem acesso a este grupo. Configure os vínculos em Cadastros > Acesso.");
       }
 
-      if (isRemoteApiKeyMode) {
+      if (isRemoteApiKeyMode || isHttpBackendMode) {
+        if (isHttpBackendMode) {
+          switchErpHttpSessionEmpresa({ empresaId: null });
+          const session = readErpHttpSession();
+          await ensureHttpTenantLocalMirror({
+            groupId: grupo.id,
+            empresaId: null,
+            groupName: session?.groupName || grupo.nome_do_grupo,
+            empresas: session?.empresas || [],
+          });
+        }
         return grupo;
       }
 
@@ -127,14 +200,32 @@ export function useContextoGrupoEmpresa() {
   });
 
   const trocarParaEmpresa = useMutation({
+    /** @param {string} empresaId */
     mutationFn: async (empresaId) => {
+      if (isHttpBackendMode) {
+        const session = await refreshErpHttpSessionFromServer({});
+        const empresa = session?.empresas?.find(e => e.id === empresaId && e.group_id === session.groupId && e.status === 'Ativa');
+        if (!empresa) throw new Error('Empresa não autorizada para este perfil');
+        switchErpHttpSessionEmpresa({ empresaId });
+        return empresa;
+      }
       const empresas = await base44.entities.Empresa.filter({ id: empresaId });
       const empresa = empresas[0];
       if (!empresa || !userTemAcessoEmpresa(user, empresa)) {
         throw new Error("Você não tem acesso a esta empresa. Configure os vínculos em Cadastros > Acesso.");
       }
 
-      if (isRemoteApiKeyMode) {
+      if (isRemoteApiKeyMode || isHttpBackendMode) {
+        if (isHttpBackendMode) {
+          switchErpHttpSessionEmpresa({ empresaId });
+          const session = readErpHttpSession();
+          await ensureHttpTenantLocalMirror({
+            groupId: empresa.group_id || empresa.grupo_id || user?.grupo_atual_id,
+            empresaId,
+            groupName: session?.groupName,
+            empresas: session?.empresas || [],
+          });
+        }
         return empresa;
       }
 
@@ -175,6 +266,7 @@ export function useContextoGrupoEmpresa() {
     queryKey: ['empresas-grupo', grupoAtual?.id],
     queryFn: async () => {
       if (!grupoAtual?.id) return [];
+      if (isHttpBackendMode) return (readErpHttpSession()?.empresas || []).filter(e => e.group_id === grupoAtual.id && e.status === 'Ativa');
       return await base44.entities.Empresa.filter({
         $or: [
           { group_id: grupoAtual.id },
