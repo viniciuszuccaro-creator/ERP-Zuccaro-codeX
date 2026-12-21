@@ -8,20 +8,23 @@ const fields = ['codigo', 'sigla', 'nome_completo', 'tipo_grandeza',
 const createPayload = row => Object.fromEntries(fields.filter(k => Object.hasOwn(row, k)).map(k => [k, row[k]]));
 
 // Adapter for the pinned Base44 manifest; creation still uses TenantCrudService.
-export function bindUnidadeImport({ db, service, audit, rbacGuard, ctx, bytes, sha256 }) {
+export function bindUnidadeImport({ db, service, audit, rbacGuard, ctx, bytes, sha256, reverseOnly = false }) {
   ctx = Object.freeze({ ...ctx });
   if (!db.withTenantContext || !ctx.groupId || ctx.empresaId != null || !ctx.actorId ||
       hash(bytes) !== sha256) throw new Error('UNIT_IMPORT_SCOPE_OR_HASH');
   const manifest = JSON.parse(bytes.toString());
   const rows = manifest.rows;
-  const validId = id => typeof id === 'string' ? id.trim().length > 0 : Number.isSafeInteger(id) && id !== 0;
+  // Legacy imports accepted any truthy ID. Only recovery can reuse those original bytes.
+  const validId = id => reverseOnly === true ? Boolean(id) :
+    typeof id === 'string' ? id.trim().length > 0 : Number.isSafeInteger(id) && id !== 0;
   if (manifest.destination?.groupId !== ctx.groupId || manifest.source?.entity !== entity ||
       !Array.isArray(rows) || rows.length !== manifest.source.count || rows.length === 0 ||
       rows.some(row => !validId(row?.id) || typeof row.codigo !== 'string' || !row.codigo.trim() ||
         typeof row.sigla !== 'string' || !row.sigla.trim() ||
         row.empresa_id != null || row.ativo !== true || row.usa_em_producao !== false ||
         row.observacoes || row.group_id !== rows[0].group_id || !row.group_id ||
-        !service.isCreatePayloadValid(createPayload(row))) ||
+        // Reversing a partial legacy run requires the original hash even if a later payload was invalid.
+        (reverseOnly !== true && !service.isCreatePayloadValid(createPayload(row)))) ||
       new Set(rows.map(row => row.id)).size !== rows.length ||
       new Set(rows.map(row => row.codigo.trim().toLowerCase())).size !== rows.length ||
       new Set(rows.map(row => row.sigla.trim().toUpperCase())).size !== rows.length) {
@@ -29,6 +32,7 @@ export function bindUnidadeImport({ db, service, audit, rbacGuard, ctx, bytes, s
   }
   const group = ctx.groupId;
   const run = (id, reverse) => {
+    if (reverseOnly === true && !reverse) throw new Error('UNIT_IMPORT_REVERSE_ONLY');
     const source = rows.find(row => row.id === id);
     if (!source) throw new Error('UNIT_IMPORT_SOURCE_UNKNOWN');
     const key = 'legacy-unit:' + hash(JSON.stringify([group, sha256, id]));
@@ -45,6 +49,11 @@ export function bindUnidadeImport({ db, service, audit, rbacGuard, ctx, bytes, s
       const reverted = checks.filter(row => row.action === 'inactivate');
       if (created.length > 1 || reverted.length > 1 || (!created.length && reverted.length) ||
           (reverted.length && reverted[0].entity_id !== created[0].entity_id)) {
+        throw new Error('UNIT_IMPORT_CHECKPOINT_CONFLICT');
+      }
+      // Distinct legacy objects can share a serialized key. Never guess which row was linked.
+      if (created.length && typeof id === 'object' &&
+          rows.some(row => row !== source && JSON.stringify(row.id) === JSON.stringify(id))) {
         throw new Error('UNIT_IMPORT_CHECKPOINT_CONFLICT');
       }
       if (reverted.length) return { state: 'reversed', id: created[0].entity_id };
