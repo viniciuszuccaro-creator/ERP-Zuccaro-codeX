@@ -47,7 +47,7 @@ export function validarDirecionamentoPedido({
 
   const temFabricacao = (pedido?.itens_armado_padrao?.length || 0) > 0
     || (pedido?.itens_corte_dobra?.length || 0) > 0
-    || (Array.isArray(pedido?.itens) && pedido.itens.some((i) => i?.tipo === 'fabricacao'));
+    || (Array.isArray(pedido?.itens) && pedido.itens.some((i) => i?.requer_producao === true || i?.tipo === 'fabricacao'));
 
   if (temFabricacao && destino !== 'producao') {
     return {
@@ -56,11 +56,13 @@ export function validarDirecionamentoPedido({
     };
   }
 
+  const operacaoFinal = ['ENTREGA', 'RETIRADA'].includes(pedido?.tipo_operacao) ? pedido.tipo_operacao : null;
   return {
     ok: true,
     motivo: null,
     destino,
     etapasIniciaisConcluidas: false,
-    tipoOperacaoSugerido: destino === 'retira' ? 'RETIRADA' : destino === 'entrega' ? 'ENTREGA' : 'PRODUCAO',
+    proximaEtapa: destino === 'producao' ? 'EM_PRODUCAO' : null,
+    tipoOperacaoSugerido: destino === 'producao' ? operacaoFinal : destino === 'retira' ? 'RETIRADA' : 'ENTREGA',
   };
 }

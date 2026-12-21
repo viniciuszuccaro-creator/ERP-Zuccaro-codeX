@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { build } from 'esbuild';
 import { createServer } from 'node:http';
+import { once } from 'node:events';
 import { spawn } from 'node:child_process';
 import { existsSync, readdirSync } from 'node:fs';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -35,6 +36,20 @@ test('destinoPedido: sem salto de etapas, RBAC e escopo empresa/grupo', () => {
   const ok = validarDirecionamentoPedido({ podeCriar: true, destino: 'producao', groupId: 'g1', empresaId: 'e1', pedido: fab });
   assert.equal(ok.ok, true);
   assert.equal(ok.etapasIniciaisConcluidas, false);
+  assert.equal(ok.proximaEtapa, 'EM_PRODUCAO');
+  assert.equal(ok.tipoOperacaoSugerido, null);
+
+  for (const tipoOperacao of ['ENTREGA', 'RETIRADA']) {
+    const pedido = { group_id: 'g1', empresa_id: 'e1', tipo_operacao: tipoOperacao, itens: [{ requer_producao: true }] };
+    const contexto = { podeCriar: true, groupId: 'g1', empresaId: 'e1', pedido };
+    for (const destino of ['entrega', 'retira']) {
+      assert.equal(validarDirecionamentoPedido({ ...contexto, destino }).ok, false);
+    }
+    const producao = validarDirecionamentoPedido({ ...contexto, destino: 'producao' });
+    assert.equal(producao.proximaEtapa, 'EM_PRODUCAO');
+    assert.equal(producao.tipoOperacaoSugerido, tipoOperacao);
+  }
+
 });
 
 test('Chrome real: AcoesRapidas360 renderiza tema azul-claro, desabilita sem RBAC e dispara ação por clique', { timeout: 30000 }, async () => {
@@ -61,6 +76,16 @@ test('Chrome real: AcoesRapidas360 renderiza tema azul-claro, desabilita sem RBA
             const btn = document.querySelector('[data-acao-id="reaproveitar"]');
             if (btn) btn.click();
           }, []);
+          useEffect(() => {
+            if (clicada === 'nenhuma') return;
+            fetch('/resultado', {
+              method: 'POST',
+              body: JSON.stringify({
+                dom: document.getElementById('root').innerHTML,
+                fecharDesabilitado: document.querySelector('[data-acao-id="fechar"]')?.disabled,
+              }),
+            });
+          }, [clicada]);
           return (
             <div>
               <AcoesRapidas360 acoes={acoes} />
@@ -80,39 +105,41 @@ test('Chrome real: AcoesRapidas360 renderiza tema azul-claro, desabilita sem RBA
 
   const js = bundle.outputFiles[0].text;
   const html = `<!doctype html><html><body><div id="root"></div><script type="module">${js}</script></body></html>`;
-  const server = createServer((req, res) => {
+  let received;
+  const server = createServer(async (req, res) => {
+    if (req.url === '/resultado' && req.method === 'POST') {
+      const chunks = [];
+      for await (const chunk of req) chunks.push(chunk);
+      received = Buffer.concat(chunks).toString('utf8');
+      res.writeHead(204).end();
+      return;
+    }
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
     res.end(html);
   });
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const { port } = server.address();
   const userDataDir = await mkdtemp(join(tmpdir(), 'chrome-acoes360-'));
-
+  const child = spawn(binary, [
+    '--headless=new', '--no-sandbox', '--disable-gpu',
+    `--user-data-dir=${userDataDir}`, `http://127.0.0.1:${port}/`,
+  ], { stdio: 'ignore' });
+  const exited = once(child, 'close').catch(() => null);
   try {
-    const dom = await new Promise((resolve, reject) => {
-      const child = spawn(binary, [
-        '--headless=new',
-        '--no-sandbox',
-        '--disable-gpu',
-        `--user-data-dir=${userDataDir}`,
-        '--virtual-time-budget=3000',
-        '--dump-dom',
-        `http://127.0.0.1:${port}/`,
-      ]);
-      let out = '';
-      let err = '';
-      child.stdout.on('data', (d) => { out += d; });
-      child.stderr.on('data', (d) => { err += d; });
-      child.on('error', reject);
-      child.on('close', (code) => (code === 0 ? resolve(out) : reject(new Error(err || `exit ${code}`))));
-    });
-
+    for (let i = 0; i < 160 && !received && child.exitCode === null; i++) {
+      await new Promise(resolve => setTimeout(resolve, 50));
+    }
+    assert.ok(received, 'Chrome deve devolver a tela renderizada');
+    const { dom, fecharDesabilitado } = JSON.parse(received);
     assert.match(dom, /data-testid="central360-acoes-rapidas"/);
     assert.match(dom, /bg-sky-50/);
-    assert.match(dom, /data-acao-id="fechar"[^>]*disabled/);
+    assert.equal(fecharDesabilitado, true);
     assert.match(dom, /<div data-testid="resultado">reaproveitar<\/div>/);
   } finally {
+    child.kill();
+    await exited;
+    server.closeAllConnections();
     server.close();
-    await rm(userDataDir, { recursive: true, force: true });
+    await rm(userDataDir, { recursive: true, force: true, maxRetries: 3 });
   }
 });
