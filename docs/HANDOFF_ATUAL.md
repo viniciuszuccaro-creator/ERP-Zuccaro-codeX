@@ -1,10 +1,146 @@
+## Comercial 360 — pacote oficial repassado ao HD
+
+A #917 foi integrada em `8f6d3f8498cf8f9a3d8719c013a3cfa990c1e47d`. CI integrado aprovado 5/5. A Nuvem conferiu os 2.239 arquivos do manifesto, o SHA-256 do ZIP e do TAR e o marcador de API e web. O [repasse na #601](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7892802315) contém os checksums e o [artefato 17383036223](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/50666782315/artifacts/17383036223).
+
+Última versão servida comprovada `283178ab0`. HD Externo confirma o hash no destino e valida executor, acesso, espaço, proteção e retorno pareado antes da troca. Após servir a candidata, registrar o SHA de API/web, /ready, login e aceite do orçamento válido, vencimento na virada civil e troca CPA/3Z. O recibo de recebimento, a publicação e o aceite funcional têm provas separadas. A #903 fiscal está fora deste pacote.
+
+## Acessos e integrações — primeira carga CPA e Grupo CPA
+
+A [matriz sanitizada](MATRIZ_ACESSOS_INTEGRACOES.md) separa configuração, teste sintético e operação comprovada por identidade. Nuvem confirmou acesso de desenvolvimento, leitura de PRs e checks GitHub e 73 testes locais no recorte Site CPA/fiscal/canais, sobre `2de2bbc1`. Para Cursor e Antigravity, cada executor confirma o acesso da sua identidade ao HEAD e à branch do recorte quando disponível.
+
+HD Externo mantém publicação, cargas e restauração. O recibo da guarda externa comprova 3/3 objetos cifrados e hashes conferidos. A primeira carga ainda aguarda restauração SQL isolada, conciliação SCI no corte correto e prévia autorizada. O ensaio #906 exige executor isolado com armazenamento privado e ClamAV. O HD comprovou leitura via MCP Hostinger e saúde em `283178ab0`. Console/SSH operacional, SFTP, espaço de pico e proteção no host seguem pendentes. O SQLCMD existe e a instância isolada está parada. [Recibo de acessos do HD](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7892267387). Responsáveis Fiscal, Financeiro e Comunicação liberam as contas de homologação dos provedores antes de qualquer prova autenticada. [Guarda externa](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7891316225)
+
+## HML — sucessora com correção de Condições de Pagamento
+
+Nuvem prepara a sucessora mínima de #795 com a correção da #800. O CI de `4dde1995` passou, e a composição local com #797 passou em 48 testes HTTP/PG16. A #797 segue em revisão própria.
+
+Última HML comprovada: API e web em `283178ab0`, /ready 200. O HD Externo precisa do manifesto e dos hashes do novo pacote e do executor aprovado para a troca e o retorno a `283178ab0`. A #795 ficou em staging. O R2 e as cargas conservam decisões próprias. [Recibo do HD Externo](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7734130735)
+
+## Condições de pagamento — edição concorrente
+
+Fila #601 (7733830042), sobre 28ca46561. Validar a regressão HTTP com PostgreSQL 16 nas duas ordens, incluindo nome, descrição, código legado e encadeamento da auditoria. A entrega segue separada de #795. O HD não tem operação neste recorte.
+
+## Primeira onda — entrega e reconciliação
+
+Nuvem prepara a candidata de Cadastros, legado e condições. A [fila da primeira onda](LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md#primeira-onda--15122026-brt) registra EMP01/CPA, EMP03/Grupo CPA e EMP02/3Z na migração completa. HD Externo deve confirmar ACK oficial da proteção 7a741b19, retorno e aceite autenticado. O [recibo do HD](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7732738713) confirma cópia física e progresso da origem. Entrega de pacote, escrita e decisão R2 têm recibos próprios.
+
+## Comercial 360 — auditoria de trocas concorrentes (15/12/2026)
+
+Nuvem, #601 (7732252838). Candidata cumulativa sobre #791 `2b7889b9e` desde `283178ab0`. Compor a cadeia uma só vez. No R08 HTTP/PG16, conferir duas trocas na mesma filial com auditorias B e A de falso para verdadeiro, somente A como padrão final e outra filial preservada. Manter as provas de disputa com inativação. Validar o CI conjunto antes de repassar ao HD. Sem alteração de HML ou aceite.
+
+## Comercial 360 — troca da condição padrão (15/12/2026)
+
+Nuvem, #601 (7730624903). Candidata cumulativa sobre #790 `27553a5da`, desde `283178ab0`. Incluir a cadeia uma única vez. Conferir no CI R08 HTTP/PG16 um evento de troca com eh_padrao de falso para verdadeiro apenas na filial alvo e nenhum evento da operação recusada. Preservar a trava da #790. Validar a composição antes do repasse ao HD. Sem mudança de HML ou de aceite.
+
+## Condição de pagamento — padrão por empresa (15/12/2026)
+
+Nuvem, #601 (7729075233). Candidata cumulativa sobre #789 `10683e79d`, desde `283178ab0`. Incluir a cadeia uma única vez. No R08 HTTP/PG16, conferir que definir o padrão primeiro impede a inativação com 409. Se a inativação vencer, a definição deve retornar 404 e manter o padrão anterior. Exigir somente a auditoria da vencedora. Validar o CI conjunto antes de repassar ao HD. Sem alteração da HML ou aceite nesta etapa.
+
+## Cliente–Empresa — condição de pagamento na restauração, criação e edição (15/12/2026)
+
+Nuvem, #601 (7727703901). Candidata cumulativa sobre #788 `beab91918`, desde `283178ab0`. Incluir a cadeia uma única vez. Conferir o rollback em R05 e as duas ordens de cada disputa no R08 HTTP/PG16. A operação que perde deve receber 409 sem registrar sucesso e nenhum vínculo ativo pode apontar para condição inativa. Validar a composição antes do repasse ao HD Externo. Sem alteração da HML ou aceite nesta etapa.
+
+## Cliente–Empresa — tabela explícita na criação e na edição (15/12/2026)
+
+Nuvem, #601 (7726339667). Candidata cumulativa sobre #787 `ee26ff776`, desde `283178ab0`. Incluir a cadeia uma vez. Conferir no R08 HTTP com PostgreSQL 16 as duas ordens de POST e PATCH contra inativação. Se o vínculo vencer, a inativação deve retornar 409. Se a tabela for inativada primeiro, a gravação deve retornar 404. Exigir espera entre transações, estado consistente e uma auditoria por disputa. Validar o CI conjunto antes de repassar ao HD Externo. Sem alteração da HML ou aceite nesta etapa.
+
+## Cliente–Empresa — concorrência de restauração (15/12/2026)
+
+Fila #601 (7725042269). Candidata cumulativa sobre #786 `400c3d1b2`. Conferir em R08 as duas ordens de restauração do vínculo e inativação da tabela, com espera entre transações, 409 para a perdedora e só uma auditoria. Incluir a cadeia uma vez e validar o CI da composição. Sem publicação na HML ou aceite nesta etapa.
+
+## Cliente–Empresa — tabela inativa na restauração em 15/12/2026
+
+Nuvem, #601 (7723897055). Composição cumulativa sobre #785 desde 283178ab0. Integrar uma vez. Conferir no R08 de runtime08-postgres-e2e.test.ts o 409 com compartilhamento ativo e tabela inativa, preservação do vínculo e auditoria, 403 sem permissão e 200 após reativação ou com preferência nula. Validar CI conjunto antes do repasse ao HD Externo, único operador da HML. Sem publicação em ambiente ou aceite.
+
+## Cliente–Empresa — restaurar e desbloquear em 15/12/2026
+
+Nuvem, #601 (7722708210). Composição cumulativa sobre #784 desde 283178ab0. Integrar uma vez. Em postgresClienteRepository.ts, revalidar a autorização da tabela compartilhada na empresa junto com a condição. O teste de preservação mantém a comparação com a integração fora dos trechos revisados. Conferir no R08 os dois conflitos 409, estado, motivo, auditoria, 403 e sucesso com tabela autorizada ou nula. HD Externo continua como único operador. Sem alteração de HML ou aceite.
+
+## Cliente–Empresa — edição após revogação da tabela de preço em 14/12/2026
+
+Nuvem, fila #601 (7721571891). Composição sobre #783 em 2a6be482b desde 283178ab0. Falha reproduzida na #783 com os gatilhos 013 e 014 e 16 testes isolados aprovados em PGlite (PostgreSQL 18.3). Conferir os sete casos HTTP do R08 em PostgreSQL 16, incluindo auditoria e retorno ao preço padrão. Integrar a composição uma única vez. Sem operação ou aceite em HML.
+
+## Cliente–Empresa — tabela de preço na criação em 14/12/2026
+
+Nuvem, fila #601 (7720383519). Composição sobre #782 em c3df99cb4, incluindo #781 e #778 desde 283178ab0. Reproduzida a perda da tabela específica. Passaram 11 testes isolados com PGlite (PostgreSQL 18.3). Conferir os seis casos HTTP com PostgreSQL 16 em runtime08-postgres-e2e.test.ts e integrar a composição apenas uma vez. HML e aceite pendentes para esta mudança.
+
+## Cliente–Empresa — desbloqueio em 14/12/2026
+
+Nuvem, fila #601 (7719358380). Composição sobre #781 em a206300b8, incluindo #778 desde a integração 283178ab0. Onze testes isolados passaram com PGlite (PostgreSQL 18.3), incluindo as duas reproduções na #781 e a preservação dos demais trechos. Conferir no CI o teste HTTP de bloqueio e desbloqueio com PostgreSQL 16 em runtime08-postgres-e2e.test.ts e integrar a composição uma única vez. Sem intervenção ou aceite na HML.
+
+## Cliente–Empresa — restauração do vínculo em 14/12/2026
+
+Nuvem, fila #601 (7717858148). Alteração cumulativa sobre a #778 em b71aa06c3, com base de integração 283178ab0. Seis provas isoladas passaram com PGlite (PostgreSQL 18.3) e o gatilho da migração 014, incluindo duas reproduções na versão anterior. Conferir o teste HTTP com PostgreSQL 16 no CI do novo SHA, inclusive 403, 409, 200 e auditoria. Integrar a composição uma única vez. Sem alteração em HML ou aceite nesta entrega.
+
+## Cliente–Empresa — edição com condição indisponível em 14/12/2026
+
+Nuvem — achado da revisão EXETPS na #601 (7706186513). O PATCH regravava a condição omitida, acionava a validação do banco e devolvia 500. O recorte preserva o valor nas edições cadastrais e mantém a validação em alterações operacionais e na condição explicitada. Revisar CI no SHA entregue. HD Externo ainda deve comprovar elegibilidade por Empresa e corte para o lote EXETPS.
+
+## Dashboard Corporativo — total de Clientes ativos em 14/12/2026
+
+Nuvem — base #763 `0fb377ff`. Conferir o cartão de Clientes Ativos em Grupo, troca para filial e acesso restrito. O teste sintético contrasta as 200 linhas da página com 15.972 no total oficial sem baixar registros. A contagem por Empresa exige definir o vínculo ativo e o contrato oficial. HD Externo — sem execução nesta rodada.
+
+## Fornecedores — conferência de vínculos em 14/12/2026
+
+Nuvem — #601 (7701314209), base `283178ab0`. Inclui #761 `d4e0b4fa3`. Conferir CI e evitar reaplicar a #761. Preservar as verificações de empresa e fornecedor ao conciliar com a #642.
+
+HD Externo — sem operação neste lote. Se houver aplicação parcial anterior, reconciliar antes de reverter. Ensaio sintético sem carga nem aceite na HML.
+
 ## Fornecedores — escopo da prévia histórica em 14/12/2026
 
 Nuvem — #601 (7701174406), base `283178ab0`. Conferir CI no SHA desta correção isolada. A prévia inclui as duas grafias da mesma Empresa, exclui a outra e recusa vínculo divergente. HD Externo — sem operação neste lote de código. A prévia real e a carga histórica seguem os recibos e autorizações próprios.
 
+## Retomada e reversão de endereços — 14/12/2026
+
+Nuvem — #601 (7699430945), base `283178ab0`. Inclui #731 `776419a4d`. Evitar reaplicá-la. Conferir no CI o teste de PostgreSQL com variação de caixa do UUID, uma criação e uma reversão, recusa de outro cliente e preservação literal do identificador legado.
+
+HD Externo — sem operação nesta entrega. Integração e aceite na HML pendentes.
+
+## Legado — identidade na reversão de endereço em 13/12/2026
+
+Nuvem — #601 (7673457478), base `283178ab0`. Conferir no CI a suíte PostgreSQL de endereços regulares e pendentes. Com mesma chave e cliente, outro `legacy_id` deve falhar antes da escrita. Repetir a reversão correta deve gerar apenas uma inativação ou cancelamento. Conciliar este registro com as outras entradas de integração.
+
+HD Externo — validação restrita a dados sintéticos. Publicação e aceite na HML seguem pendentes.
+
+## Legado de Clientes — identidade da execução em 14/12/2026
+
+Nuvem — #601 (7697843658), base `283178ab0`, inclui #757. Conferir CI e revisão da composição corrigida antes de integrar uma única vez. Recibos com múltiplas grafias para a mesma execução no Grupo bloqueiam a operação para conciliação. HD Externo — sem carga ou publicação neste lote. Aceite da sessão na HML continua separado.
+
+## Composição de legado, sessão e estoque — 14/12/2026
+
+Base 283178ab0. Reúne #753 cb833171 (inclui #752), #754 a105fb8a e #756 9c37b396. Passaram 74 testes web e 26 de servidor em conjunto. Sem conclusão sobre a causa do sintoma de sessão na HML. Coordenador valida CI e revisão da composição. HD mantém o aceite autenticado e os lotes reais em separado.
+
+## Unidades — reversão de lote interrompido em 14/12/2026
+
+Nuvem, #601 (7694372237) — a composição corrigida sobre `283178ab0` inclui a #752. Não reaplicar as PRs de origem. A reversão exige o manifesto e o hash originais. Se houver vínculo com ID ambíguo, preservar a unidade e conferir a auditoria antes de prosseguir. Passaram 21 testes de Unidades em PGlite, inclusive repetição, negação por permissão e edição posterior. HD Externo permanece responsável pela HML. Sem carga ou aceite nesta etapa.
+
+## Retomada do legado — 14/12/2026
+
+Nuvem revisa a composição de Unidades, Marcas e Clientes sobre `283178ab0`. Evitar reaplicar as PRs de origem. HD Externo mantém a operação de HML e a investigação SCI. A VM EMP03 registrou execução com console 0×0, sem prova de acesso ao SCI. Para Clientes, aguardar evidência de origem do CADASTRAL e do vínculo por Empresa. Para Receber, usar totais nativos por empresa, modalidade e corte.
+
+## Legado — consistência do conjunto de arquivos em 14/12/2026
+
+Nuvem — complemento da #770 em `234994e8c`, conforme #601 (7704806553). Revalidação final do conjunto impede atestar o par sintético alterado durante o inventário. Próximo passo: revisão independente e CI da composição selecionada. HD Externo mantém a operação do acervo isolada. Não há operação de cópia, carga ou HML nesta entrega.
+
+## Legado — estabilidade da origem durante o inventário em 14/12/2026
+
+Nuvem — confirmação de pares MDF/LDF com o inventário existente, base `283178ab0`. O teste sintético distingue cópia idêntica, variante do mesmo tamanho e par misto. A leitura agora recusa mudança de ctime/dispositivo durante o hash. HD Externo — conservar os pares por manifesto. A equivalência de bytes não estabelece a data de corte nem autoriza restauração ou carga.
+
+## Legado — condições EXETPS em 14/12/2026
+
+Os 2.639 pares Cliente–Condição têm vínculos únicos na origem. A [fila canônica](LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md#exetps--condições-de-pagamento-e-vínculo-de-cliente-em-14122026) registra 2.617 com padrão positivo, 22 sem padrão e zero aptos para carga. HD Externo cruza o par nativo com os 2.217 candidatos anteriores e obtém a elegibilidade por Empresa, tipo e corte no SCI. Nuvem resolve os IDs oficiais, compara o valor existente e prepara prévia por Empresa. Preservar as duas divergências anteriores e as configurações já editadas.
+
+## Legado — fila de EMP04 e EMP05 em 14/12/2026
+
+O HD Externo conferiu os pares e leu os snapshots em clone isolado. A [fila canônica](LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md#emp04-e-emp05--recortes-conferidos-em-14122026) registra seis entradas em revisão, zero aptas. Próximo do HD: demonstrar chave, Empresa e corte pelas fontes nativas, além de titularidade e local para estoque. A Nuvem confere os vínculos e destinação com o contrato oficial quando chegarem as provas.
+
 ## Clientes e Comercial 360 — composição de 12/12/2026
 
 Nuvem — composição sobre 391f6fb94, incluindo #701 e #703 a #710. Conferir revisão independente, CI e pacote da integração. Não reaplicar as PRs individuais. #702 é exclusiva da validação local de Windows. HD Externo — última saúde em 2f60ce119 (recibo HD-601 7660299034). Confirmar acesso autorizado e proteção externa antes da troca. Conferir login CPA e 3Z, reabrir endereços sintéticos distintos, verificar preservação das finalidades e atualização dos indicadores após conversão. Aceite e carga permanecem separados.
+
+## Legado de Fornecedores — 14/12/2026, #601 (7703011109)
+
+Conferir o CI e compor o ajuste de limite inteiro com #763, preservando os testes de UUID. Para lotes parciais antigos, reconciliar recibos e usar o manifesto e o hash originais. O ensaio sintético confirmou a reversão do primeiro bloco, sem atestar reversão integral. Sem carga, alteração da HML ou aceite.
 
 ## Comercial 360 — reentrada da filial em 12/12/2026
 
@@ -4251,4 +4387,3 @@ Arvore original EXETPS: 1.839 arquivos, 2.438.903.826 bytes, todos equivalentes 
 - Prova de banco para o papel da política existente, não teste de autenticação HTTP ou autorização de dois papéis. Próximo: reunir restauração, hashes, ACLs, RLS e rejeição de truncamento no recibo do fluxo externo de ensaio; a captura fresca ainda depende da folga e da identidade da HML. Sem escrita na HML ou no operacional.
 
 - HD Externo recebeu `15830208045` diretamente no D:. ZIP de 4.485.465 bytes conferido contra digest GitHub. Tar SHA-256 `c5703bb3b7d65a79692ed84e9f379f53a21bcf5f41fc56498fefcc982829c992` bateu com o checksum interno; manifestos interno/externo idênticos, 2.240 arquivos e 18.129.288 bytes reconferidos. Marcador web `e7697fa8`; bootstrap da API coincide com o blob do mesmo commit. Ausente `api/fornecedor-read.json`. Prova de recebimento e integridade, não aceite geral nem substituto dos dois pacotes de clone. Sem instalação.
-

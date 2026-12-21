@@ -2,8 +2,10 @@ import { createHash } from 'node:crypto';
 
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
+const isUuid = value => typeof value === 'string' && uuid.test(value);
 const digest = /^[a-f0-9]{64}$/;
 const historyClass = 'BAIXA_HISTORICA_SEM_COMPROVANTE';
+const pgIntMax = 2_147_483_647;
 const entity = 'LegacySupplierSettlementHistory';
 
 // O cruzamento aprovado carrega o código literal e o UUID esperado, por Grupo.
@@ -11,7 +13,7 @@ export async function verifySupplierHistoryLinks(q, groupId, links) {
   if (typeof groupId !== 'string' || !uuid.test(groupId) || !Array.isArray(links) || !links.length
       || links.some(link => !link || typeof link.sourceSystem !== 'string' || !link.sourceSystem.trim()
         || typeof link.legacyCode !== 'string' || !link.legacyCode.trim()
-        || typeof link.supplierId !== 'string' || !uuid.test(link.supplierId))) {
+        || !isUuid(link.supplierId))) {
     throw new Error('HISTORY_SUPPLIER_LINK_INVALID');
   }
   const identities = links.map(link => JSON.stringify([link.sourceSystem, link.legacyCode]));
@@ -23,7 +25,8 @@ export async function verifySupplierHistoryLinks(q, groupId, links) {
       AND f.codigo_legado=i.link->>'legacyCode'
     ORDER BY i.ordinal`, [groupId, JSON.stringify(links)]);
   if (rows.length !== links.length || rows.some((row, index) =>
-    row.ordinal !== index + 1 || row.supplierId !== links[index].supplierId)) {
+    row.ordinal !== index + 1 || !isUuid(row.supplierId)
+      || row.supplierId.toLowerCase() !== links[index].supplierId.toLowerCase())) {
     throw new Error('HISTORY_SUPPLIER_LINK_MISMATCH');
   }
   return rows.length;
@@ -57,8 +60,9 @@ export function bindSupplierSettlementRehearsal({ db, audit, authorize, ctx, byt
     for (const row of m.rows) {
       const link = row.supplierLink;
       if (!link || link.sourceSupplier !== row.fornecedor) throw new Error('HISTORY_SUPPLIER_LINK_COVERAGE');
+      if (!isUuid(link.supplierId)) throw new Error('HISTORY_SUPPLIER_LINK_INVALID');
       const key = JSON.stringify([row.empresaId.toLowerCase(), row.fornecedor]);
-      const identity = JSON.stringify([link.sourceSystem, link.legacyCode, link.supplierId]);
+      const identity = JSON.stringify([link.sourceSystem, link.legacyCode, link.supplierId.toLowerCase()]);
       if (byNativeSupplier.has(key) && byNativeSupplier.get(key) !== identity) {
         throw new Error('HISTORY_SUPPLIER_LINK_MISMATCH');
       }
@@ -96,7 +100,7 @@ export function bindSupplierSettlementRehearsal({ db, audit, authorize, ctx, byt
         const links = new Map();
         for (const { supplierLink } of block) {
           const key = JSON.stringify([supplierLink.sourceSystem, supplierLink.legacyCode]);
-          if (links.has(key) && links.get(key).supplierId !== supplierLink.supplierId) {
+          if (links.has(key) && links.get(key).supplierId.toLowerCase() !== supplierLink.supplierId.toLowerCase()) {
             throw new Error('HISTORY_SUPPLIER_LINK_MISMATCH');
           }
           links.set(key, supplierLink);
@@ -145,6 +149,11 @@ export function bindSupplierSettlementRehearsal({ db, audit, authorize, ctx, byt
   return async ({ mode, batchSize = 1000, onCommitted = () => {} }) => {
     if (!['apply', 'reverse', 'preflight'].includes(mode) || !Number.isInteger(batchSize) || batchSize < 1 || batchSize > 1000) {
       throw new Error('HISTORY_INVALID_RUN_OPTIONS');
+    }
+    // A reversão de lotes antigos parcialmente aplicados precisa do manifesto original.
+    if (mode !== 'reverse' && m.rows.some(r =>
+      [r.relatorio, r.fornecedor, r.nota, r.dataBaixa].some(n => n > pgIntMax))) {
+      throw new Error('HISTORY_INVALID_MANIFEST');
     }
     if (mode === 'preflight' && !linksRequired) throw new Error('HISTORY_SUPPLIER_LINK_COVERAGE');
     let total = 0;
