@@ -6,7 +6,7 @@ import {
   validateMultiempresaContext,
 } from "@/components/lib/contextoMultiempresaPolicy";
 import { sanitizeAuditPayload, sanitizeOnWrite } from "@/components/lib/sanitizeOnWrite";
-import { createAuthDeniedError, evaluateLocalUserSession, markLocalLoggedOut, prepareLocalReauthentication, readLocalAuthState, writeLocalAuthState, LOCAL_SESSION_ID_KEY } from "@/api/localAuthSessionPolicy";
+import { buildLocalAccessVersion, buildLocalAuthDeniedAuditRecord, buildLocalSingleSessionRevocations, createAuthDeniedError, evaluateLocalUserSession, markLocalLoggedOut, prepareLocalReauthentication, readLocalAuthState, resolveLocalSessionTimeoutConfig, resolveLocalSingleSessionConfig, writeLocalAuthState, LOCAL_SESSION_ID_KEY } from "@/api/localAuthSessionPolicy";
 import { createLocalStorageAdapter } from "@/api/localStorageAdapter";
 import { createLocalEntityProxy, createLocalEntityReadApi, runLocalEntityReadFunction } from "@/api/localEntityReadApi";
 import { runLocalEntityCreatePipeline } from "@/api/localEntityCreatePipeline";
@@ -363,6 +363,113 @@ const ensureRecord = (db, entityName, id, factory) => {
   return next;
 };
 
+/**
+ * Espelho tenant HTTP→local sem passar por RBAC de create (bootstrap de sessão).
+ * @param {{ groupId: string, empresaId?: string | null }} input
+ */
+export function upsertHttpTenantLocalMirror(input = {}) {
+  const groupId = String(input.groupId || '').trim();
+  const empresaId = input.empresaId ? String(input.empresaId).trim() : '';
+  if (!groupId) return { group: false, empresa: false, perfil: false };
+  const db = loadDb();
+  const groupName = String(input.groupName || '').trim() || 'Grupo ERP';
+  const groupStore = getEntityStore(db, 'GrupoEmpresarial');
+  const groupIdx = groupStore.findIndex((item) => String(item.id) === groupId);
+  const groupRow = {
+    id: groupId,
+    nome_do_grupo: groupName,
+    nome: groupName,
+    status: 'Ativo',
+    updated_date: now(),
+    created_date: groupIdx >= 0 ? (groupStore[groupIdx].created_date || now()) : now(),
+  };
+  if (groupIdx >= 0) groupStore[groupIdx] = { ...groupStore[groupIdx], ...groupRow };
+  else groupStore.push(groupRow);
+
+  const empresasInput = Array.isArray(input.empresas) ? input.empresas : [];
+  const empresaStore = getEntityStore(db, 'Empresa');
+  let mirroredEmpresas = 0;
+  const upsertEmpresa = (row) => {
+    const id = row?.id ? String(row.id).trim() : '';
+    if (!id) return;
+    const nome = String(row.nome_fantasia || row.razao_social || 'Empresa').trim() || 'Empresa';
+    const razao = String(row.razao_social || row.nome_fantasia || nome).trim() || nome;
+    const cnpjRaw = row?.cnpj == null ? '' : String(row.cnpj).trim();
+    const idx = empresaStore.findIndex((item) => String(item.id) === id);
+    const prev = idx >= 0 ? empresaStore[idx] : null;
+    // CNPJ do servidor (sessão) prevalece; se ausente, preserva o já espelhado (não apagar).
+    const cnpj = cnpjRaw || (prev?.cnpj ? String(prev.cnpj) : '');
+    // Espelho de sessão é projeção enxuta: não sobrescrever cadastro local
+    // (nome/razão/tipo/regime/endereço/contato) já persistido no IndexedDB.
+    if (prev) {
+      empresaStore[idx] = {
+        ...prev,
+        id,
+        cnpj,
+        group_id: groupId,
+        grupo_id: groupId,
+        status: String(row.status || prev.status || 'Ativa'),
+        nome_fantasia: prev.nome_fantasia || nome,
+        razao_social: prev.razao_social || razao,
+        tipo: prev.tipo || 'Matriz',
+        ativo: prev.ativo !== false,
+        created_date: prev.created_date || now(),
+        // updated_date do cadastro local permanece; remirror não "atualiza" a empresa
+        updated_date: prev.updated_date || now(),
+        _cnpj_origem: cnpjRaw ? 'sessao_http' : (prev._cnpj_origem || 'local'),
+      };
+    } else {
+      empresaStore.push({
+        id,
+        nome_fantasia: nome,
+        razao_social: razao,
+        cnpj,
+        group_id: groupId,
+        grupo_id: groupId,
+        status: String(row.status || 'Ativa'),
+        tipo: 'Matriz',
+        ativo: true,
+        updated_date: now(),
+        created_date: now(),
+        _cnpj_origem: cnpjRaw ? 'sessao_http' : 'local',
+      });
+    }
+    mirroredEmpresas += 1;
+  };
+  empresasInput.forEach(upsertEmpresa);
+  if (empresaId && !empresasInput.some((e) => String(e?.id) === empresaId)) {
+    upsertEmpresa({
+      id: empresaId,
+      nome_fantasia: 'Empresa ERP',
+      razao_social: 'Empresa ERP',
+      status: 'Ativa',
+    });
+  }
+
+  const perfilId = String(input.perfilAcessoId || '').trim() || 'local_perfil_admin';
+  const permissoes = input.permissoes && typeof input.permissoes === 'object' && !Array.isArray(input.permissoes)
+    ? input.permissoes
+    : (perfilId === 'local_perfil_admin' ? { '*': [...GRANULAR_PERMISSION_ACTIONS] } : {});
+  const perfilNome = String(input.perfilNome || '').trim()
+    || (perfilId === 'local_perfil_admin' ? 'Administrador Local' : 'Perfil HTTP');
+  // Upsert forçado: atualiza árvore server-side a cada restore/login.
+  const store = getEntityStore(db, 'PerfilAcesso');
+  const idx = store.findIndex((item) => String(item.id) === perfilId);
+  const row = {
+    id: perfilId,
+    nome: perfilNome,
+    ativo: true,
+    permissoes,
+    group_id: groupId,
+    updated_date: now(),
+    created_date: idx >= 0 ? (store[idx].created_date || now()) : now(),
+  };
+  if (idx >= 0) store[idx] = { ...store[idx], ...row };
+  else store.push(row);
+  saveDb(db);
+  return { group: true, empresa: mirroredEmpresas > 0 || Boolean(empresaId), perfil: true, empresas: mirroredEmpresas };
+}
+
 const uniqueByString = (items = []) => {
   const seen = new Set();
   return items.filter((item) => {
@@ -610,6 +717,11 @@ const readUser = () => {
       user = normalizeLocalUser(JSON.parse(raw));
     } catch (error) { reportLocalClientFailure('Falha ao carregar usuario local', error); }
   }
+  if (user?.id) {
+    const db = loadDb();
+    const current = (db.User || []).find((item) => String(item.id) === String(user.id));
+    if (current) user = normalizeLocalUser(current);
+  }
   if (!user) {
     const db = loadDb();
     user = normalizeLocalUser(
@@ -617,7 +729,7 @@ const readUser = () => {
     );
   }
   // Sessao local orfã (sem perfil) reidrata o mestre — usuario comum com perfil restrito permanece fail-closed.
-  if (!user.perfil_acesso_id) {
+  if (!user.perfil_acesso_id && isMasterLocalUser(user)) {
     user = normalizeLocalUser({ ...localApiUser, mestre_local: true });
   }
   safeStorage.setItem(USER_KEY, JSON.stringify(user));
@@ -633,6 +745,36 @@ const writeUser = (updates) => {
   return user;
 };
 
+let lastLocalAuthDenial = { key: null, at: 0 };
+
+/**
+ * @param {{
+ *   error?: Error & { status?: number, authReason?: string, authType?: string },
+ *   user?: LocalRecord | null,
+ *   sessionId?: string | null,
+ * }} options
+ */
+const recordLocalAuthDenied = ({ error, user = null, sessionId = null } = {}) => {
+  if (error?.status !== 403) return;
+  const timestamp = now();
+  const record = buildLocalAuthDeniedAuditRecord({
+    error,
+    user,
+    sessionId,
+    id: makeId('audit'),
+    timestamp,
+  });
+  const key = [record.usuario_id || 'anonymous', record.registro_id || 'no-session', record.dados_novos.motivo].join(':');
+  const currentMs = new Date(timestamp).getTime();
+  if (lastLocalAuthDenial.key === key && currentMs - lastLocalAuthDenial.at < 5_000) return;
+
+  const db = loadDb();
+  getEntityStore(db, 'AuditLog').unshift(record);
+  saveDbStrict(db);
+  lastLocalAuthDenial = { key, at: currentMs };
+  notify('AuditLog', 'create', record);
+};
+
 const loadLocalSessionById = async (sessaoId) => {
   if (!sessaoId || !entities?.SessaoUsuario?.filter) return null;
   try {
@@ -644,39 +786,142 @@ const loadLocalSessionById = async (sessaoId) => {
   }
 };
 
+const revokeLocalSessionRecord = (db, session, motivo) => {
+  if (!session?.id) return;
+  const sessions = getEntityStore(db, 'SessaoUsuario');
+  const index = sessions.findIndex((item) => String(item.id) === String(session.id));
+  if (index < 0) return;
+  sessions[index] = {
+    ...sessions[index],
+    ativa: false,
+    status: 'Revogada',
+    data_hora_encerramento: now(),
+    motivo_encerramento: motivo,
+    updated_date: now(),
+  };
+  saveDbStrict(db);
+  notify('SessaoUsuario', 'update', sessions[index]);
+};
+
+const enforceLocalSingleSession = (db, { user, currentSessionId, groupId, empresaId, timestamp }) => {
+  const config = resolveLocalSingleSessionConfig({
+    securityConfigs: getEntityStore(db, 'ConfiguracaoSeguranca'),
+    systemConfigs: getEntityStore(db, 'ConfiguracaoSistema'),
+    groupId,
+    empresaId,
+  });
+  const sessions = getEntityStore(db, 'SessaoUsuario');
+  const revoked = buildLocalSingleSessionRevocations({
+    sessions,
+    userId: user?.id,
+    currentSessionId,
+    groupId,
+    enabled: config.enabled,
+    timestamp,
+  });
+  for (const record of revoked) {
+    const index = sessions.findIndex((item) => String(item.id) === String(record.id));
+    if (index >= 0) sessions[index] = record;
+  }
+  if (revoked.length === 0) return { config, revoked, audit: null };
+  const audit = {
+    id: makeId('audit'),
+    usuario: user?.full_name || user?.email || 'Usuario Local',
+    usuario_id: user?.id || null,
+    acao: 'Revogacao',
+    modulo: 'Sistema Local',
+    tipo_auditoria: 'seguranca',
+    entidade: 'SessaoUsuario',
+    registro_id: currentSessionId,
+    descricao: 'Sessoes simultaneas revogadas pela politica de sessao unica',
+    empresa_id: empresaId || null,
+    group_id: groupId,
+    dados_novos: {
+      quantidade: revoked.length,
+      regra: 'seg_sessao_unica',
+      origem_configuracao: config.source,
+    },
+    sucesso: true,
+    local: true,
+    created_date: timestamp,
+    updated_date: timestamp,
+    data_hora: timestamp,
+  };
+  getEntityStore(db, 'AuditLog').unshift(audit);
+  return { config, revoked, audit };
+};
+
+const notifyLocalSingleSession = ({ revoked = [], audit = null } = {}) => {
+  revoked.forEach((record) => notify('SessaoUsuario', 'update', record));
+  if (audit) notify('AuditLog', 'create', audit);
+};
+
 const ensureLocalActiveSession = async (user) => {
   const authState = readLocalAuthState(safeStorage);
   const sessaoId = safeStorage.getItem(LOCAL_SESSION_ID_KEY) || authState.sessao_id || null;
   let session = await loadLocalSessionById(sessaoId);
+  const db = loadDb();
+  const currentUser = getEntityStore(db, 'User').find((item) => String(item.id) === String(user?.id));
+  const currentProfile = currentUser?.perfil_acesso_id
+    ? getEntityStore(db, 'PerfilAcesso').find((item) => String(item.id) === String(currentUser.perfil_acesso_id))
+    : null;
+  const accessVersion = buildLocalAccessVersion(currentUser, currentProfile);
+  const groupId = user.grupo_atual_id || user.grupo_padrao_id || null;
+  const empresaId = user.empresa_atual_id || user.empresa_padrao_id || null;
+  const sessionTimeout = resolveLocalSessionTimeoutConfig({
+    securityConfigs: getEntityStore(db, 'ConfiguracaoSeguranca'),
+    groupId,
+    empresaId,
+  });
+
+  if (!accessVersion) {
+    revokeLocalSessionRecord(db, session, 'Alteracao de acesso');
+    throw createAuthDeniedError({ reason: 'session_access_changed', type: 'auth_required' });
+  }
 
   if (session) {
-    const evaluation = evaluateLocalUserSession(user, session);
+    const evaluation = evaluateLocalUserSession(user, session, Date.now(), accessVersion, sessionTimeout);
     if (!evaluation.allowed) {
+      if (evaluation.reason === 'session_access_version_missing' || evaluation.reason === 'session_access_changed') {
+        revokeLocalSessionRecord(db, session, 'Alteracao de acesso');
+      }
+      if (evaluation.reason === 'session_expired') {
+        revokeLocalSessionRecord(db, session, 'Expiracao por inatividade');
+      }
+      if (evaluation.reason === 'session_absolute_expired') {
+        revokeLocalSessionRecord(db, session, 'Expiracao absoluta');
+      }
       throw createAuthDeniedError(evaluation);
     }
-    if (String(session.usuario_id || '') !== String(user.id || '')) {
-      throw createAuthDeniedError({ reason: 'session_owner_mismatch', type: 'auth_required' });
-    }
-    const db = loadDb();
     const sessions = getEntityStore(db, 'SessaoUsuario');
     const index = sessions.findIndex((item) => String(item.id) === String(session.id));
     if (index < 0) throw createAuthDeniedError({ reason: 'session_not_found', type: 'auth_required' });
+    const timestamp = now();
+    const singleSession = enforceLocalSingleSession(db, {
+      user,
+      currentSessionId: session.id,
+      groupId,
+      empresaId,
+      timestamp,
+    });
     session = {
       ...sessions[index],
-      data_hora_ultimo_acesso: now(),
+      data_hora_ultimo_acesso: timestamp,
+      data_hora_inicio: sessions[index].data_hora_inicio || timestamp,
+      max_idle_ms: sessionTimeout.maxIdleMs,
+      max_absolute_ms: sessionTimeout.maxAbsoluteMs,
+      timeout_config_source: sessionTimeout.source,
       ativa: true,
       status: 'Ativa',
-      updated_date: now(),
+      updated_date: timestamp,
     };
     sessions[index] = session;
     saveDbStrict(db);
+    notifyLocalSingleSession(singleSession);
     writeLocalAuthState({ logged_in: true, sessao_id: String(session.id || sessaoId) }, safeStorage);
     return session;
   }
 
-  const db = loadDb();
-  const groupId = user.grupo_atual_id || user.grupo_padrao_id || null;
-  const empresaId = user.empresa_atual_id || user.empresa_padrao_id || null;
   const empresa = empresaId
     ? getEntityStore(db, 'Empresa').find((item) => String(item.id) === String(empresaId))
     : null;
@@ -684,19 +929,31 @@ const ensureLocalActiveSession = async (user) => {
     throw createAuthDeniedError({ reason: 'company_outside_group', type: 'auth_required' });
   }
   const timestamp = now();
+  const sessionId = makeId('sessao');
+  const singleSession = enforceLocalSingleSession(db, {
+    user,
+    currentSessionId: sessionId,
+    groupId,
+    empresaId,
+    timestamp,
+  });
   session = {
-    id: makeId('sessao'),
+    id: sessionId,
     usuario_id: user.id,
     usuario_email: user.email,
     ativa: true,
     status: 'Ativa',
     data_hora_inicio: timestamp,
     data_hora_ultimo_acesso: timestamp,
-    max_idle_ms: 8 * 60 * 60 * 1000,
+    max_idle_ms: sessionTimeout.maxIdleMs,
+    max_absolute_ms: sessionTimeout.maxAbsoluteMs,
+    timeout_config_source: sessionTimeout.source,
     group_id: groupId,
     empresa_id: empresaId,
     dispositivo: 'local',
     origem: 'localBase44Client',
+    perfil_acesso_id: currentProfile.id,
+    access_version: accessVersion,
     created_date: timestamp,
     updated_date: timestamp,
   };
@@ -720,6 +977,7 @@ const ensureLocalActiveSession = async (user) => {
     data_hora: timestamp,
   });
   saveDbStrict(db);
+  notifyLocalSingleSession(singleSession);
   notify('SessaoUsuario', 'create', session);
   notify('AuditLog', 'create', getEntityStore(db, 'AuditLog')[0]);
   writeLocalAuthState({ logged_in: true, sessao_id: String(session.id) }, safeStorage);
@@ -928,10 +1186,14 @@ const expandLocalContextFilter = (entityName, filter = {}) => {
   if (!isPlainObject(filter)) return filter || {};
 
   const { contexto, groupId: ctxGroupId, empresaId: ctxEmpresaId } = getCurrentContext();
+  const tenantMaster = entityName === 'Empresa' || entityName === 'GrupoEmpresarial';
   const hasEmpresaKey = Object.prototype.hasOwnProperty.call(filter, 'empresa_id');
-  const empresaId = hasEmpresaKey
-    ? filter.empresa_id
-    : (contexto === 'empresa' ? ctxEmpresaId : null);
+  // Tenant masters (Empresa/Grupo): listar/filtrar só por grupo — nunca por empresa_id do contexto.
+  const empresaId = tenantMaster
+    ? null
+    : (hasEmpresaKey
+      ? filter.empresa_id
+      : (contexto === 'empresa' ? ctxEmpresaId : null));
   const explicitGroupId = filter.group_id || filter.grupo_id || filter.grupo_empresarial_id;
   const groupId = explicitGroupId || ctxGroupId || null;
 
@@ -1176,9 +1438,11 @@ const auditLocalTotpAttempt = ({ success, reason, groupId, empresaId, sessionId 
 
 const assertLocalMutationAllowed = (entityName, action, recordId = null) => {
   if (entityName === 'AuditLog') return;
+  // #229/#226: mestres Empresa/GrupoEmpresarial usam só Cadastros.Organizacional
+  // (ENTITY_PERMISSION_SCOPE) — sem aliases Sistema.Empresas/Grupos.
   const scope = getEntityPermissionScope(entityName);
-  const result = evaluateLocalPermission({ ...scope, entityName, action });
-  if (!result.allowed) {
+  const allowed = evaluateLocalPermission({ ...scope, entityName, action }).allowed;
+  if (!allowed) {
     auditLocalPermissionDenied(entityName, action, recordId);
     throw new Error(`Permissao negada para ${action} em ${entityName}.`);
   }
@@ -1196,7 +1460,9 @@ const assertLocalTituloSettlementAllowed = (entityName, recordId = null) => {
 
 const assertLocalPermissionAny = (entityName, actions = [], recordId = null) => {
   const scope = getEntityPermissionScope(entityName);
-  const allowed = actions.some((action) => evaluateLocalPermission({ ...scope, entityName, action }).allowed);
+  const allowed = actions.some((action) => (
+    evaluateLocalPermission({ ...scope, entityName, action }).allowed
+  ));
   if (!allowed) {
     const primary = actions[0] || 'editar';
     auditLocalPermissionDenied(entityName, primary, recordId);
@@ -1736,8 +2002,9 @@ const normalizeSnapshotRecord = (entityName, raw, topology) => {
   return record;
 };
 
-export const hydrateLocalBase44FromSnapshot = async ({ force = false, includeAuditLog = false, sourceUrl = '/base44-local-core-snapshot.json', onlyEntities = null } = {}) => {
+export const hydrateLocalBase44FromSnapshot = async ({ force = false, includeAuditLog = false, sourceUrl = null, onlyEntities = null } = {}) => {
   if (typeof window === 'undefined') return { imported: false, reason: 'server' };
+  if (!sourceUrl) return { imported: false, reason: 'snapshot-source-required' };
 
   let snapshot;
   try {
@@ -2314,6 +2581,65 @@ const functions = {
             auditDenied: auditLocalPermissionDenied,
           });
         }
+      case 'adminInviteUser': {
+        const email = String(payload.email || '').trim().toLowerCase().slice(0, 254);
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+          throw new Error('E-mail invalido para convite.');
+        }
+
+        const currentUser = readUser();
+        const role = payload.role === 'admin' ? 'admin' : 'user';
+        if (role === 'admin' && currentUser?.role !== 'admin') {
+          throw new Error('Convite administrativo restrito.');
+        }
+
+        const groupId = String(payload.group_id || payload.grupo_id || getCurrentGroupId() || '').trim();
+        const empresaId = String(payload.empresa_id || getCurrentEmpresaId() || '').trim() || null;
+        const guard = runLocalEntityGuard({
+          module: 'Sistema',
+          section: 'Controle de Acesso',
+          action: 'criar',
+          group_id: groupId,
+          empresa_id: empresaId,
+        }, {
+          normalizeAction: normalizeGuardAction,
+          validateContext: validateGuardContext,
+          evaluatePermission: evaluateLocalPermission,
+          loadScopeData: () => {
+            const db = loadDb();
+            return {
+              user: currentUser,
+              groups: getEntityStore(db, 'GrupoEmpresarial'),
+              companies: getEntityStore(db, 'Empresa'),
+            };
+          },
+          auditDenied: auditLocalPermissionDenied,
+        });
+        if (guard?.data?.allowed !== true) {
+          throw new Error('Convite bloqueado por escopo ou permissao.');
+        }
+
+        const user = await entities.User.create({
+          email,
+          role,
+          full_name: email,
+          disabled: false,
+          is_verified: false,
+          convite_local: true,
+          group_id: groupId,
+          ...(empresaId ? { empresa_id: empresaId, empresas_vinculadas: [empresaId] } : {}),
+        });
+        return {
+          data: {
+            ok: true,
+            local: true,
+            user_id: user.id,
+            role,
+            group_id: groupId,
+            empresa_id: empresaId,
+          },
+        };
+      }
       case 'verifyTotp':
         return runLocalTotpVerification(payload, {
           validateContext: validateGuardContext,
@@ -2520,17 +2846,25 @@ export const localBase44 = {
   },
   auth: {
     async me() {
-      const authState = readLocalAuthState(safeStorage);
-      if (authState.logged_in === false) {
-        throw createAuthDeniedError({ reason: 'logged_out', type: 'auth_required' });
+      let user = null;
+      let sessionId = null;
+      try {
+        const authState = readLocalAuthState(safeStorage);
+        sessionId = safeStorage.getItem(LOCAL_SESSION_ID_KEY) || authState.sessao_id || null;
+        if (authState.logged_in === false) {
+          throw createAuthDeniedError({ reason: 'logged_out', type: 'auth_required' });
+        }
+        user = readUser();
+        const userEvaluation = evaluateLocalUserSession(user);
+        if (!userEvaluation.allowed) throw createAuthDeniedError(userEvaluation);
+        const session = await ensureLocalActiveSession(user);
+        const evaluation = evaluateLocalUserSession(user, session);
+        if (!evaluation.allowed) throw createAuthDeniedError(evaluation);
+        return user;
+      } catch (error) {
+        recordLocalAuthDenied({ error, user, sessionId });
+        throw error;
       }
-      const user = readUser();
-      const userEvaluation = evaluateLocalUserSession(user);
-      if (!userEvaluation.allowed) throw createAuthDeniedError(userEvaluation);
-      const session = await ensureLocalActiveSession(user);
-      const evaluation = evaluateLocalUserSession(user, session);
-      if (!evaluation.allowed) throw createAuthDeniedError(evaluation);
-      return user;
     },
     async isAuthenticated() {
       try {

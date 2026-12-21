@@ -4,12 +4,18 @@ import test from 'node:test';
 
 import {
   assertInteractiveAuthAllowed,
+  buildLocalAccessVersion,
+  buildLocalAuthDeniedAuditRecord,
+  buildLocalSingleSessionRevocations,
+  createAuthDeniedError,
   evaluateLocalUserSession,
   markLocalLoggedOut,
   prepareLocalReauthentication,
   readLocalAuthState,
   resolveUserEmpresaId,
   resolveUserGroupId,
+  resolveLocalSingleSessionConfig,
+  resolveLocalSessionTimeoutConfig,
   writeLocalAuthState,
 } from '../src/api/localAuthSessionPolicy.js';
 import { createLocalStorageAdapter } from '../src/api/localStorageAdapter.js';
@@ -23,39 +29,96 @@ const admin = {
   empresa_atual_id: 'local_empresa_3z',
 };
 
-test('active local admin with group and company is allowed', () => {
-  const result = evaluateLocalUserSession(admin);
-  assert.equal(result.allowed, true);
-  assert.equal(result.groupId, 'local_grupo_cpa');
-  assert.equal(result.empresaId, 'local_empresa_3z');
-});
+const adminProfile = {
+  id: 'local_perfil_admin',
+  ativo: true,
+  group_id: 'local_grupo_cpa',
+  permissoes: { Sistema: { Seguranca: ['visualizar', 'executar'] } },
+};
 
-test('missing user, disabled, inactive and dismissed accounts fail closed', () => {
-  assert.equal(evaluateLocalUserSession(null).type, 'auth_required');
-  assert.equal(evaluateLocalUserSession({ ...admin, disabled: true }).type, 'account_disabled');
-  assert.equal(evaluateLocalUserSession({ ...admin, ativo: false }).type, 'account_inactive');
-  assert.equal(evaluateLocalUserSession({ ...admin, status: 'Desligado' }).type, 'account_inactive');
-});
-
-test('profile without group or company is blocked', () => {
-  assert.equal(evaluateLocalUserSession({ ...admin, grupo_atual_id: null, grupo_padrao_id: null, group_id: null, grupos_vinculados: [] }).type, 'missing_group');
-  assert.equal(evaluateLocalUserSession({
-    ...admin,
-    pode_operar_em_grupo: false,
-    empresa_atual_id: null,
-    empresa_padrao_id: null,
-    empresas_vinculadas: [],
-  }).type, 'missing_company');
-});
-
-test('revoked and idle sessions are rejected', () => {
-  assert.equal(evaluateLocalUserSession(admin, { ativa: false, status: 'Revogada' }).reason, 'session_revoked');
-  const expired = evaluateLocalUserSession(admin, {
+test('Gate 1 local authentication matrix fails closed with auditable reasons', async (t) => {
+  const activeSession = {
+    usuario_id: admin.id,
     ativa: true,
-    data_hora_ultimo_acesso: '2020-01-01T00:00:00.000Z',
+    status: 'Ativa',
+    data_hora_ultimo_acesso: '2026-09-16T11:59:30.000Z',
     max_idle_ms: 60_000,
-  }, Date.parse('2020-01-01T01:00:00.000Z'));
-  assert.equal(expired.reason, 'session_expired');
+  };
+  const cases = [
+    { name: 'active user', user: admin, session: activeSession, expected: { allowed: true, reason: null, type: null } },
+    { name: 'missing user', user: null, expected: { allowed: false, reason: 'unauthenticated', type: 'auth_required' } },
+    { name: 'disabled account', user: { ...admin, disabled: true }, expected: { allowed: false, reason: 'disabled', type: 'account_disabled' } },
+    { name: 'inactive account', user: { ...admin, ativo: false }, expected: { allowed: false, reason: 'inactive', type: 'account_inactive' } },
+    { name: 'dismissed account', user: { ...admin, status: 'Desligado' }, expected: { allowed: false, reason: 'inactive', type: 'account_inactive' } },
+    {
+      name: 'missing group',
+      user: { ...admin, grupo_atual_id: null, grupo_padrao_id: null, group_id: null, grupos_vinculados: [] },
+      expected: { allowed: false, reason: 'missing_group', type: 'missing_group' },
+    },
+    {
+      name: 'missing company',
+      user: { ...admin, pode_operar_em_grupo: false, empresa_atual_id: null, empresa_padrao_id: null, empresas_vinculadas: [] },
+      expected: { allowed: false, reason: 'missing_company', type: 'missing_company' },
+    },
+    {
+      name: 'session owned by another user',
+      user: admin,
+      session: { ...activeSession, usuario_id: 'outro-usuario' },
+      expected: { allowed: false, reason: 'session_owner_mismatch', type: 'auth_required' },
+    },
+    {
+      name: 'revoked session',
+      user: admin,
+      session: { ...activeSession, ativa: false, status: 'Revogada' },
+      expected: { allowed: false, reason: 'session_revoked', type: 'auth_required' },
+    },
+    {
+      name: 'expired session',
+      user: admin,
+      session: { ...activeSession, data_hora_ultimo_acesso: '2020-01-01T00:00:00.000Z' },
+      expected: { allowed: false, reason: 'session_expired', type: 'auth_required' },
+      nowMs: Date.parse('2020-01-01T01:00:00.000Z'),
+    },
+    {
+      name: 'absolute session lifetime expired',
+      user: admin,
+      session: {
+        ...activeSession,
+        data_hora_inicio: '2020-01-01T00:00:00.000Z',
+        data_hora_ultimo_acesso: '2020-01-01T01:59:30.000Z',
+        max_absolute_ms: 60 * 60 * 1000,
+      },
+      expected: { allowed: false, reason: 'session_absolute_expired', type: 'auth_required' },
+      nowMs: Date.parse('2020-01-01T02:00:00.000Z'),
+    },
+  ];
+
+  for (const scenario of cases) {
+    await t.test(scenario.name, () => {
+      const result = evaluateLocalUserSession(
+        scenario.user,
+        scenario.session || null,
+        scenario.nowMs || Date.parse('2026-09-16T12:00:00.000Z'),
+      );
+      assert.equal(result.allowed, scenario.expected.allowed);
+      assert.equal(result.reason, scenario.expected.reason);
+      assert.equal(result.type, scenario.expected.type);
+      if (result.allowed) {
+        assert.equal(result.groupId, 'local_grupo_cpa');
+        assert.equal(result.empresaId, 'local_empresa_3z');
+        return;
+      }
+      const record = buildLocalAuthDeniedAuditRecord({
+        error: createAuthDeniedError(result),
+        user: scenario.user,
+        sessionId: scenario.session ? 'sessao-gate-1' : null,
+        id: `audit-${scenario.name}`,
+        timestamp: '2026-09-16T12:00:00.000Z',
+      });
+      assert.deepEqual(record.dados_novos, { motivo: scenario.expected.reason, tipo: scenario.expected.type });
+      assert.equal(record.sucesso, false);
+    });
+  }
 });
 
 test('linked group and company ids resolve from active vinculos', () => {
@@ -83,6 +146,214 @@ test('auth state logout and api-key interactive gate', () => {
   assert.equal(assertInteractiveAuthAllowed({ isLocalOnlyMode: true, hasApiKey: true, hasUserToken: false }).allowed, true);
   assert.equal(assertInteractiveAuthAllowed({ isLocalOnlyMode: false, hasApiKey: true, hasUserToken: false }).allowed, false);
   assert.equal(assertInteractiveAuthAllowed({ isLocalOnlyMode: false, hasApiKey: true, hasUserToken: true }).allowed, true);
+});
+
+test('access version is stable and changes with profile permissions or user scope', () => {
+  const version = buildLocalAccessVersion(admin, adminProfile);
+  const reorderedProfile = {
+    ...adminProfile,
+    permissoes: { Sistema: { Seguranca: ['executar', 'visualizar'] } },
+  };
+  assert.equal(buildLocalAccessVersion(admin, reorderedProfile), version);
+  assert.notEqual(
+    buildLocalAccessVersion(admin, { ...adminProfile, permissoes: { Sistema: { Seguranca: ['visualizar'] } } }),
+    version,
+  );
+  assert.notEqual(buildLocalAccessVersion({ ...admin, pode_operar_em_grupo: false }, adminProfile), version);
+  assert.equal(buildLocalAccessVersion(admin, { ...adminProfile, ativo: false }), null);
+  assert.equal(buildLocalAccessVersion(admin, { ...adminProfile, group_id: 'outro-grupo' }), null);
+  assert.equal(buildLocalAccessVersion({ ...admin, perfil_acesso_id: null }, null), null);
+});
+
+test('session access binding fails closed when version is absent or changed', () => {
+  const accessVersion = buildLocalAccessVersion(admin, adminProfile);
+  const session = {
+    usuario_id: admin.id,
+    ativa: true,
+    status: 'Ativa',
+    data_hora_ultimo_acesso: '2026-09-16T11:59:30.000Z',
+    max_idle_ms: 60_000,
+  };
+  const nowMs = Date.parse('2026-09-16T12:00:00.000Z');
+
+  assert.deepEqual(
+    evaluateLocalUserSession(admin, session, nowMs, accessVersion),
+    { allowed: false, reason: 'session_access_version_missing', type: 'auth_required' },
+  );
+  assert.deepEqual(
+    evaluateLocalUserSession(admin, { ...session, access_version: 'access-v1:old' }, nowMs, accessVersion),
+    { allowed: false, reason: 'session_access_changed', type: 'auth_required' },
+  );
+  assert.equal(
+    evaluateLocalUserSession(admin, { ...session, access_version: accessVersion }, nowMs, accessVersion).allowed,
+    true,
+  );
+
+  const audit = buildLocalAuthDeniedAuditRecord({
+    error: createAuthDeniedError({ reason: 'session_access_changed', type: 'auth_required' }),
+    user: admin,
+    sessionId: 'sessao-access',
+    id: 'audit-access',
+    timestamp: '2026-09-16T12:00:00.000Z',
+  });
+  assert.deepEqual(audit.dados_novos, { motivo: 'session_access_changed', tipo: 'auth_required' });
+});
+
+test('single-session configuration prefers company then group without crossing scope', () => {
+  const resolved = resolveLocalSingleSessionConfig({
+    groupId: 'g1',
+    empresaId: 'e1',
+    securityConfigs: [
+      { id: 'security-group', group_id: 'g1', empresa_id: null, sessao_unica: false },
+    ],
+    systemConfigs: [
+      { id: 'mirror-company', chave: 'seg_sessao_unica', group_id: 'g1', empresa_id: 'e1', ativa: true },
+      { id: 'external', chave: 'seg_sessao_unica', group_id: 'g2', empresa_id: 'e1', ativa: false },
+    ],
+  });
+  assert.deepEqual(resolved, {
+    enabled: true,
+    source: 'ConfiguracaoSistema:empresa',
+    configId: 'mirror-company',
+  });
+
+  const primary = resolveLocalSingleSessionConfig({
+    groupId: 'g1',
+    empresaId: 'e1',
+    securityConfigs: [
+      { id: 'security-company', group_id: 'g1', empresa_id: 'e1', sessao_unica: false },
+    ],
+    systemConfigs: [
+      { id: 'mirror-company', chave: 'seg_sessao_unica', group_id: 'g1', empresa_id: 'e1', ativa: true },
+    ],
+  });
+  assert.deepEqual(primary, {
+    enabled: false,
+    source: 'ConfiguracaoSeguranca:empresa',
+    configId: 'security-company',
+  });
+
+  const groupFallback = resolveLocalSingleSessionConfig({
+    groupId: 'g1',
+    empresaId: 'e1',
+    securityConfigs: [
+      { id: 'security-group', group_id: 'g1', empresa_id: null, sessao_unica: true },
+    ],
+  });
+  assert.deepEqual(groupFallback, {
+    enabled: true,
+    source: 'ConfiguracaoSeguranca:grupo',
+    configId: 'security-group',
+  });
+});
+
+test('single-session policy revokes only competing sessions from the same user and group', () => {
+  const timestamp = '2026-09-16T15:00:00.000Z';
+  const revoked = buildLocalSingleSessionRevocations({
+    enabled: true,
+    userId: 'u1',
+    currentSessionId: 'current',
+    groupId: 'g1',
+    timestamp,
+    sessions: [
+      { id: 'current', usuario_id: 'u1', group_id: 'g1', ativa: true },
+      { id: 'same-scope', usuario_id: 'u1', group_id: 'g1', ativa: true },
+      { id: 'legacy-unscoped', usuario_id: 'u1', ativa: true },
+      { id: 'other-group', usuario_id: 'u1', group_id: 'g2', ativa: true },
+      { id: 'other-user', usuario_id: 'u2', group_id: 'g1', ativa: true },
+      { id: 'closed', usuario_id: 'u1', group_id: 'g1', ativa: false },
+    ],
+  });
+
+  assert.equal(revoked.length, 2);
+  assert.deepEqual(revoked[0], {
+    id: 'same-scope',
+    usuario_id: 'u1',
+    group_id: 'g1',
+    ativa: false,
+    status: 'Revogada',
+    data_hora_encerramento: timestamp,
+    motivo_encerramento: 'Sessao unica: novo login',
+    updated_date: timestamp,
+  });
+  assert.equal(revoked[1].id, 'legacy-unscoped');
+  assert.equal(revoked[1].status, 'Revogada');
+  assert.deepEqual(buildLocalSingleSessionRevocations({
+    enabled: false,
+    userId: 'u1',
+    currentSessionId: 'current',
+    groupId: 'g1',
+    sessions: [{ id: 'other', usuario_id: 'u1', group_id: 'g1', ativa: true }],
+  }), []);
+});
+
+test('session timeout configuration prefers company, falls back to group and validates durations', () => {
+  const company = resolveLocalSessionTimeoutConfig({
+    groupId: 'g1',
+    empresaId: 'e1',
+    securityConfigs: [
+      { id: 'group', group_id: 'g1', empresa_id: null, timeout_inatividade_minutos: 30, timeout_absoluto_horas: 12 },
+      { id: 'company', group_id: 'g1', empresa_id: 'e1', timeout_inatividade_minutos: 15, timeout_absoluto_horas: 8 },
+      { id: 'external', group_id: 'g2', empresa_id: 'e1', timeout_inatividade_minutos: 1, timeout_absoluto_horas: 1 },
+    ],
+  });
+  assert.deepEqual(company, {
+    maxIdleMs: 15 * 60 * 1000,
+    maxAbsoluteMs: 8 * 60 * 60 * 1000,
+    source: 'ConfiguracaoSeguranca:empresa',
+    configId: 'company',
+  });
+
+  const group = resolveLocalSessionTimeoutConfig({
+    groupId: 'g1',
+    empresaId: 'e1',
+    securityConfigs: [
+      { id: 'group', group_id: 'g1', empresa_id: null, timeout_inatividade_minutos: 30, timeout_absoluto_horas: 12 },
+    ],
+  });
+  assert.equal(group.source, 'ConfiguracaoSeguranca:grupo');
+  assert.equal(group.maxIdleMs, 30 * 60 * 1000);
+  assert.equal(group.maxAbsoluteMs, 12 * 60 * 60 * 1000);
+
+  const invalid = resolveLocalSessionTimeoutConfig({
+    groupId: 'g1',
+    securityConfigs: [
+      { id: 'invalid', group_id: 'g1', timeout_inatividade_minutos: 0, timeout_absoluto_horas: -1 },
+    ],
+  });
+  assert.equal(invalid.maxIdleMs, 60 * 60 * 1000);
+  assert.equal(invalid.maxAbsoluteMs, 24 * 60 * 60 * 1000);
+});
+
+test('denied authentication audit keeps controlled reason and scope without raw error data', () => {
+  const error = createAuthDeniedError({ reason: 'session_revoked', type: 'auth_required' });
+  error.stack = 'sensitive stack';
+  const record = buildLocalAuthDeniedAuditRecord({
+    error,
+    user: { ...admin, full_name: 'Vinicius' },
+    sessionId: 'sessao-1',
+    id: 'audit-1',
+    timestamp: '2026-09-16T12:00:00.000Z',
+  });
+
+  assert.equal(record.usuario, 'Vinicius');
+  assert.equal(record.group_id, 'local_grupo_cpa');
+  assert.equal(record.empresa_id, 'local_empresa_3z');
+  assert.equal(record.registro_id, 'sessao-1');
+  assert.deepEqual(record.dados_novos, { motivo: 'session_revoked', tipo: 'auth_required' });
+  assert.equal(record.sucesso, false);
+  assert.doesNotMatch(JSON.stringify(record), /sensitive stack/);
+});
+
+test('denied authentication audit replaces unknown provider details with safe values', () => {
+  const record = buildLocalAuthDeniedAuditRecord({
+    error: { status: 403, message: 'token=secret-value', authType: 'provider_internal' },
+    id: 'audit-2',
+  });
+
+  assert.equal(record.usuario, 'Usuario nao autenticado');
+  assert.deepEqual(record.dados_novos, { motivo: 'auth_required', tipo: 'auth_required' });
+  assert.doesNotMatch(JSON.stringify(record), /secret-value|provider_internal/);
 });
 
 test('local storage adapter tolerates optional writes and confirms strict writes', () => {
@@ -124,7 +395,13 @@ test('local auth stack binds session and refuses api-key browser bypass', async 
 
   assert.match(policy, /ensureLocalActiveSession/);
   assert.match(policy, /markLocalLoggedOut/);
-  assert.match(policy, /evaluateLocalUserSession\(user, session\)/);
+  assert.match(policy, /evaluateLocalUserSession\(user, session, Date\.now\(\), accessVersion, sessionTimeout\)/);
+  assert.match(policy, /max_absolute_ms: sessionTimeout\.maxAbsoluteMs/);
+  assert.match(policy, /access_version: accessVersion/);
+  assert.match(policy, /revokeLocalSessionRecord\(db, session, 'Alteracao de acesso'\)/);
+  assert.match(policy, /enforceLocalSingleSession/);
+  assert.match(policy, /regra: 'seg_sessao_unica'/);
+  assert.match(policy, /!user\.perfil_acesso_id && isMasterLocalUser\(user\)/);
   assert.match(policy, /async logout\(\)/);
   assert.match(client, /assertInteractiveAuthAllowed/);
   assert.doesNotMatch(client, /isAuthenticated = async \(\) => true/);
