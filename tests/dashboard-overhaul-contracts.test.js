@@ -243,8 +243,9 @@ test("buildDashboardViewModel monta estados corretos para Grupo, CPA, 3Z, perfil
   assert.ok(vmErro.failedSources.includes("Clientes"));
 });
 
-test("filterFinancialReportItems e isDashboardReceivableOverdue reproduzem exatamente a inadimplência do Dashboard", () => {
+test("filterFinancialReportItems e isDashboardReceivableOverdue reproduzem exatamente a inadimplência do Dashboard", (t) => {
   const ref = new Date("2026-11-28T12:00:00Z");
+  t.mock.timers.enable({ apis: ["Date"], now: ref });
   const contasReceber = [
     { id: "r1", status: "Pendente", valor: 500, data_vencimento: "2026-09-15" }, // vencido antes do mês atual
     { id: "r2", status: "Pendente", valor: 300, data_vencimento: "2026-11-10" }, // vencido dentro do mês

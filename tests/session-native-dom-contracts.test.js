@@ -29,7 +29,16 @@ const emit=source=>ts.transpileModule(source,{compilerOptions:{target:ts.ScriptT
 for(const [file,beforeHash] of hashes)test(`${file}: stage45 runtime retained outside exact numeric DOM attributes`,()=>{
   const current = file === 'src/api/localBase44Client.js' ? httpGroupScopeRemainder(read(file)) : read(file);
   const guarded = file === 'src/components/comercial/FechamentoFinanceiroTab.jsx' ? financialUiBoundaryRemainder(file,current) : current;
-  const source=nativeDomAttributeRemainder(file,iaResponseValidationRemainder(file,guarded));
+  let source=nativeDomAttributeRemainder(file,iaResponseValidationRemainder(file,guarded));
+  if (file === 'src/components/crm/crmFormSubmission.js') {
+    // Reconstituir somente a ordem anterior para verificar o hash do restante.
+    const reordered = `validateCrmQuoteOrderResult(row,result,scope);
+      await invalidate();
+      assertCurrent(true);
+      return result;`;
+    assert.equal(source.split(reordered).length, 2);
+    source = source.replace(reordered, 'assertCurrent(true);validateCrmQuoteOrderResult(row,result,scope);await invalidate();return result;');
+  }
   assert.equal(crypto.createHash('sha256').update(emit(source)).digest('hex'),beforeHash);
 });
 
