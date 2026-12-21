@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { pending, health, tick, exclusive, runMode } from './erp-601-hd.mjs';
+import { pending, readCoordinator, health, tick, exclusive, runMode } from './erp-601-hd.mjs';
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 test('watch bloqueia um segundo processo durante a espera e libera ao sair',async()=>{
@@ -133,4 +133,23 @@ test('instalador só publica o atalho depois da primeira consulta no processo in
   assert.ok(start > 0 && start < proof && proof < save);
   assert.equal(save,ps.lastIndexOf('$shortcut.Save()'));
   assert.ok(ps.includes("if (!$proc.HasExited) { $proc.Kill(); $proc.WaitForExit() }"));
+});
+
+test('coordenação opt-in só pede saúde e o recibo oficial bloqueia reentrega', () => {
+  const coordinator = readCoordinator('Bot:42');
+  const request = { ...command, user: { type: 'Bot', id: 42 } };
+  const receipt = { ...command, id: 6, body: '[HD-601 5] OK' };
+
+  assert.equal(readCoordinator(undefined), null);
+  for (const config of ['', 'Bot:0', 'User:251593534', 'Bot:9007199254740992', 'Agent:42']) {
+    assert.throws(() => readCoordinator(config), /Identidade/);
+  }
+  assert.equal(pending([request], now), null);
+  assert.equal(pending([request], now, coordinator), 5);
+  assert.equal(pending([{ ...request, user: { type: 'User', id: 42 } }], now, coordinator), null);
+  assert.equal(pending([{ ...request, user: { type: 'Bot', id: 43 } }], now, coordinator), null);
+  assert.equal(pending([{ ...request, body: '[ERP-601 HD DEPLOY]' }], now, coordinator), null);
+  assert.equal(pending([request], now + 86400000, coordinator), null);
+  assert.equal(pending([request, { ...receipt, user: request.user }], now, coordinator), 5);
+  assert.equal(pending([request, request, receipt], now, coordinator), null);
 });
