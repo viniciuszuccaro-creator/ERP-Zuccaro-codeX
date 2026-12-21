@@ -87,6 +87,10 @@ export async function persistirEnderecoClienteGrupoLegado(source, options = {}) 
     if (action === 'revert') {
       if (!known) failure('WORKER_REVERSAL_SCOPE_DENIED');
       if (source.payload.legacy_id !== known.snapshot?.legacy_id) failure('LEGACY_ADDRESS_IDENTITY_CHANGED');
+      if ((source.payload.source_system ?? null) !== (known.snapshot.source_system ?? null)
+          || (source.payload.migration_batch ?? null) !== (known.snapshot.migration_batch ?? null)) {
+        failure('WORKER_REVERSAL_SCOPE_DENIED');
+      }
       if (known.state === 'REVERTED') return { reverted: false };
     } else if (known?.state === 'REVERTED') failure('WORKER_RECORD_REVERTED');
     const payloadHash = fingerprintEnderecoLegado(source.payload);
@@ -150,12 +154,21 @@ function validarPatchEndereco(patch, payload) {
   return structuredClone(patch);
 }
 
+// O banco ordena por finalidade. Preserve a ordem original nos hashes de origem e no snapshot.
+function ordenarFinalidades(rows) {
+  if (new Set(rows.map(row => row.finalidade)).size !== rows.length) {
+    failure('LEGACY_ADDRESS_FIELD_RECONCILIATION_FAILED');
+  }
+  return [...rows].sort((a, b) => a.finalidade.localeCompare(b.finalidade));
+}
+
 function reconcile(actual, payload) {
   for (const [field, value] of Object.entries(payload)) {
     const found = field === 'finalidades'
-      ? actual.finalidades.map(item => ({ finalidade: item.finalidade, principal: item.principal }))
+      ? ordenarFinalidades(actual.finalidades.map(item => ({ finalidade: item.finalidade, principal: item.principal })))
       : actual[field] ?? null;
-    if (fingerprintEnderecoLegado(found) !== fingerprintEnderecoLegado(value ?? null)) {
+    const expected = field === 'finalidades' ? ordenarFinalidades(value) : value ?? null;
+    if (fingerprintEnderecoLegado(found) !== fingerprintEnderecoLegado(expected)) {
       failure('LEGACY_ADDRESS_FIELD_RECONCILIATION_FAILED');
     }
   }
