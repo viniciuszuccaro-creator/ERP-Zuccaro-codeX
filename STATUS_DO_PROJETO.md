@@ -12298,3 +12298,12 @@ Checklist inicial:
 | Multiempresa | Recuperacao manual rejeita Grupo/Empresa incoerentes e IDs duplicados; nenhuma carga operacional afetada |
 | Testes | Foco 4/4, audit:baseline, lint, build e diff-check PASS; `dist` sem os dois assets. `npm test` raiz falha em guards bash/VPS no Windows; typecheck raiz falha amplamente fora do diff. Sem WSL/Docker local; CI Linux e gate de merge pendentes |
 | Pendencia | PR/CI/revisao e gate de implantacao; preparar limpeza de historico sem executar force-push nesta etapa |
+
+## Notas preservadas da PR #175
+
+## Onda 9 — Gate de upload técnico nas telas existentes (2026-09-29)
+- Branch `codex/onda9-upload-tecnico-gates`, independente da candidata Comercial #155. Arquivos: `ArquivosProjetosTab`, `CorteDobraIATab`, `UploadProjetos`, política compartilhada e teste sintético.
+- Upload legado bloqueado no modo HTTP até existir armazenamento canônico de Projeto. No sandbox legado, apenas PDF/JPG/PNG até 10 MB com extensão, MIME e assinatura coerentes; CAD aguarda antivírus e política de download. Nenhum anexo ou Pedido pode ser confirmado por URL `local://`, sem HTTPS, com credenciais ou query de assinatura.
+- Reutiliza telas e fluxo existentes; não adiciona entidade, migration, importador, credencial ou integração externa. Esta validação frontend não substitui a validação backend, RBAC/tenant, auditoria, StoragePort ou revisão técnica humana da Onda 9. Não libera IA para produção.
+- Focados: 5 PASS/0 FAIL; lint, build, audit baseline e `git diff --check` PASS. O teste frontend completo no Windows ainda falha em scripts Bash/VPS; typecheck global mantém diagnósticos anteriores sem relação com esta alteração. CI Linux ainda exigida. Nenhum upload real, VPS ou porta 3080 alterados.
+- Próximo gate: backend Projeto/Revisão e storage privado com antivírus comprovado, escopo Grupo/Empresa, auditoria e revisão humana antes de habilitar upload no modo HTTP.
