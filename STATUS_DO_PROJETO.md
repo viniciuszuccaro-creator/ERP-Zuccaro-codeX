@@ -18712,3 +18712,18 @@ No código `84640c6c`, a execução completa de `npm run typecheck` retornou 164
 ### Rechecagem após lock — defeito reproduzido e corrigido
 
 A jornada ampliada revoga a permissão no executor logo após a leitura bloqueante da Entrega. Contra o código publicado anterior, falhou com `Missing expected rejection`: o registro parcial era aceito. Na correção, tenant/RBAC são rechecados depois do lock de Entrega em separação, registro, devolução e patch; criação revalida depois da leitura bloqueante de Pedido e antes do INSERT. Romaneio preserva rechecagem após carregar/travar entregas. A mesma jornada passou localmente com 403, estado anterior preservado e rollback da revogação sintética. Typecheck backend aprovado. Exigir nova CI/revisão desse último delta; não atribuir a ele a CI de SHAs anteriores.
+
+## Notas preservadas da PR #398
+
+## CURSOR — ApiExterna reopen canônico (2026-10-27)
+| Branch / tip | `cursor/cadastros-apiexterna-reopen-392b` **`8918b326e`** |
+| Base | `cursor/integracao-350-351-352-392b` (`eaad0b84`) |
+| Mudança | `ApiExternaForm` → `useCadastroReopenOnIdentity` + `apiExternaBoundId`; preserva `headers_autenticacao` |
+| Pin | saiu de `cursor-callback-record-state` names; publication reverse ApiExterna |
+| Testes | reopen behavioral 6 PASS; callback 41 PASS; publication 36 PASS |
+| CI tip `bc3149b6d` | **SUCCESS** push `40524266231` / PR `40524274386` — **≠ aprovação** |
+| Tip HEAD | **`bc3149b6d`** |
+| Pedido | **@codex review** tip `bc3149b6d` (código `8918b326e`) |
+| Próximo | ParametroRoteirizacao / ChatbotCanal; parecer Codex; demo Codespace 403 |
+| Fora | merge/deploy/carga; Codespace |
+(2026-10-27 11:50 America/Sao_Paulo)
