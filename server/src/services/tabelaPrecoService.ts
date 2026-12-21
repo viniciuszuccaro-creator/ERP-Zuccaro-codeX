@@ -9,6 +9,7 @@ import type { ClienteRepository } from '../repositories/inMemoryClienteRepositor
 import type { TabelaPrecoRepository, TabelaPrecoScope } from '../repositories/inMemoryTabelaPrecoRepository.js';
 import {
   businessDateSaoPaulo,
+  dateOnly,
   publicTabelaPreco,
   publicTabelaPrecoItem,
   tabelaPrecoAuditSnapshot,
@@ -120,13 +121,11 @@ export class TabelaPrecoService {
     try {
       const updated = await this.repo.withTransaction(async (executor) => {
         if (itens && !executor) this.requireAtomicStorage();
+        await this.repo.lock(this.scope(ctx), tabelaId, executor);
         const before = await this.requireActive(ctx, tabelaId, executor);
-        if (
-          cabecalho.vigencia_inicio
-          && cabecalho.vigencia_fim === undefined
-          && before.vigencia_fim
-          && before.vigencia_fim < cabecalho.vigencia_inicio
-        ) {
+        const inicio = cabecalho.vigencia_inicio ?? before.vigencia_inicio;
+        const fim = cabecalho.vigencia_fim === undefined ? before.vigencia_fim : cabecalho.vigencia_fim;
+        if (fim !== null && fim < inicio) {
           this.validationError({ vigencia_fim: 'vigencia_fim_before_inicio' });
         }
         const after = await this.repo.update(this.scope(ctx), tabelaId, cabecalho, ctx.actorId, executor);
@@ -190,11 +189,13 @@ export class TabelaPrecoService {
   async linkEmpresa(ctx: RequestContext, tabelaId: string, empresaId: string) {
     await this.prepare(ctx, 'vincular-empresa', { requireEmpresa: true, tabelaId });
     this.assertUuid(empresaId, 'empresaId');
-    await this.tenantGuard.assertEmpresaInGroup(ctx.groupId, empresaId);
+    const targetEmpresaId = empresaId.toLowerCase();
+    await this.tenantGuard.assertEmpresaInGroup(ctx.groupId, targetEmpresaId);
     const updated = await this.repo.withTransaction(async (executor) => {
       await this.requireActive(ctx, tabelaId, executor);
-      const after = await this.repo.linkEmpresa(this.scope(ctx), tabelaId, empresaId, ctx.actorId, executor);
-      const link = after.empresas.find((row) => row.empresa_id === empresaId)!;
+      const after = await this.repo.linkEmpresa(this.scope(ctx), tabelaId, targetEmpresaId, ctx.actorId, executor);
+      const link = after.empresas.find((row) => row.ativo && row.empresa_id === targetEmpresaId);
+      if (!link) this.notFound();
       await this.appendLinkAudit(ctx, 'link', tabelaId, link, executor);
       return after;
     });
@@ -327,6 +328,7 @@ export class TabelaPrecoService {
     const parsed = tabelaPrecoItemUpdateSchema.safeParse(payload);
     if (!parsed.success) this.validationError(parsed.error.flatten());
     const item = await this.repo.withTransaction(async (executor) => {
+      await this.repo.lock(this.scope(ctx), tabelaId, executor);
       await this.requireActive(ctx, tabelaId, executor);
       return this.updateAuditedItem(ctx, tabelaId, itemId, parsed.data, executor);
     });
@@ -336,6 +338,7 @@ export class TabelaPrecoService {
   async softDeleteItem(ctx: RequestContext, tabelaId: string, itemId: string) {
     await this.prepare(ctx, 'gerenciar-itens', { requireEmpresa: true, tabelaId });
     const item = await this.repo.withTransaction(async (executor) => {
+      await this.repo.lock(this.scope(ctx), tabelaId, executor);
       await this.requireActive(ctx, tabelaId, executor);
       return this.inactivateAuditedItem(ctx, tabelaId, itemId, executor);
     });
@@ -392,10 +395,7 @@ export class TabelaPrecoService {
       clienteEmpresaId: z.string().uuid(),
       produtoId: z.string().uuid(),
       unidadeMedidaId: z.string().uuid(),
-      businessDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((value) => {
-        const date = new Date(`${value}T00:00:00.000Z`);
-        return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
-      }).optional(),
+      businessDate: dateOnly.optional(),
     }).strict().safeParse(input);
     if (!parsed.success) this.validationError(parsed.error.flatten());
     return this.resolvePriceForClienteEmpresaLink(ctx, parsed.data,executor);
@@ -408,10 +408,7 @@ export class TabelaPrecoService {
       clienteEmpresaId: z.string().uuid(),
       produtoId: z.string().uuid(),
       unidadeMedidaId: z.string().uuid(),
-      businessDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((value) => {
-        const date = new Date(`${value}T00:00:00.000Z`);
-        return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
-      }).optional(),
+      businessDate: dateOnly.optional(),
     }).strict().safeParse(input);
     if (!parsed.success) this.validationError(parsed.error.flatten());
     return this.resolvePriceForClienteEmpresaLink(ctx, parsed.data);
@@ -455,10 +452,7 @@ export class TabelaPrecoService {
       clienteEmpresaTabelaId: z.string().uuid().nullable().optional(),
       produtoId: z.string().uuid(),
       unidadeMedidaId: z.string().uuid(),
-      businessDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((value) => {
-        const date = new Date(`${value}T00:00:00.000Z`);
-        return !Number.isNaN(date.getTime()) && date.toISOString().slice(0, 10) === value;
-      }).optional(),
+      businessDate: dateOnly.optional(),
     }).strict().safeParse(input);
     if (!parsed.success) this.validationError(parsed.error.flatten());
     return this.repo.resolvePrice({
