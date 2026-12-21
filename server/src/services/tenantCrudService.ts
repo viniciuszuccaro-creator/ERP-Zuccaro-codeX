@@ -74,6 +74,10 @@ export class TenantCrudService<TRow, TCreate, TUpdate> {
     return row;
   }
 
+  isCreatePayloadValid(payload: unknown): boolean {
+    return this.opts.createSchema.safeParse(payload).success;
+  }
+
   async create(ctx: RequestContext, payload: unknown) {
     ctx = Object.freeze({ ...ctx });
     await this.assertAccess(ctx, 'criar');

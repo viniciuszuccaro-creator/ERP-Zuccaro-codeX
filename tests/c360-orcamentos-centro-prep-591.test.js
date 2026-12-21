@@ -14,7 +14,8 @@ test('Comercial launchpad: Central de Vendas360° hospeda Orcamentos (sem Orcame
   assert.match(src, /component: CentralVendas360Shell/);
   assert.match(src, /data-proposta=\{propostaIntegrada \? 'comercial360'/);
   assert.match(src, /proposalMode: propostaIntegrada/);
-  assert.match(src, /proposta-pedido-bloqueado/);
+  assert.doesNotMatch(src, /handleCreateNewPedido/);
+  assert.match(src, /handleModuleClick\(centralVendasModule\)/);
   assert.match(src, /disabled=\{propostaIntegrada\}/);
   assert.match(src, /Proposta visual — abra apenas a Central de Vendas360°/);
   assert.match(src, /proposalMode: true/);

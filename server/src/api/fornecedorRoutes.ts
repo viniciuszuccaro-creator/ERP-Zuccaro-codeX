@@ -18,7 +18,7 @@ const reversalSchema = z.object({
   expectedFingerprint: z.string().regex(/^[a-f0-9]{64}$/),
 }).strict();
 
-// Import master only: never use this reduced contract as the general UI save.
+// Import and operational editing use separate contracts.
 export function mountFornecedorRoutes(router: Router, service: FornecedorService | null | undefined,
   context: (req: Request) => RequestContext, readOnly: boolean) {
   const run = (fn: (s: FornecedorService, req: Request, res: Response) => Promise<void>, write = false) =>
@@ -40,11 +40,17 @@ export function mountFornecedorRoutes(router: Router, service: FornecedorService
     if (!filters.success) throw new AppError(422, 'VALIDATION_ERROR', 'Invalid supplier filters');
     res.json({ data: await s.list(context(req), filters.data) });
   }));
+  router.get('/api/v1/fornecedores/resumo', requireTenantScope, run(async (s, req, res) => {
+    res.json({ data: await s.count(context(req)) });
+  }));
   router.get('/api/v1/fornecedores/:id', requireTenantScope, run(async (s, req, res) => {
     const id = idSchema.safeParse(req.params.id);
     if (!id.success) throw new AppError(422, 'VALIDATION_ERROR', 'Invalid supplier identity');
     res.json({ data: await s.get(context(req), id.data) });
   }));
+  router.patch('/api/v1/fornecedores/:id', requireTenantScope, run(async (s, req, res) => {
+    res.json({ data: await s.update(context(req), req.params.id, req.body) });
+  }, true));
   router.post('/api/v1/fornecedores/:id/reverter', requireTenantScope, run(async (s, req, res) => {
     const id = idSchema.safeParse(req.params.id), body = reversalSchema.safeParse(req.body);
     if (!id.success || !body.success) throw new AppError(422, 'VALIDATION_ERROR', 'Invalid supplier reversal');

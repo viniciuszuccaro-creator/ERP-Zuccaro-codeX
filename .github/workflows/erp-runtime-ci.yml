@@ -323,7 +323,7 @@ jobs:
         run: |
           set -euo pipefail
           node scripts/vps/package-hml-runtime.mjs "$HML_PACKAGE_DIR" --integration
-          node --input-type=module <<'NODE'
+          HML_TABELA_PRECO_HTTP="$(git show -s --format='%(trailers:key=HML-Tabela-Preco-Http,valueonly,unfold)' "$GITHUB_SHA")" node --input-type=module <<'NODE'
           import assert from 'node:assert/strict';
           import fs from 'node:fs';
           import path from 'node:path';
@@ -339,6 +339,9 @@ jobs:
           assert.equal(version.apiSha, manifest.sha);
           assert.equal(version.webSha, manifest.sha);
           assert.equal(version.dataInBuild, false);
+          const tabelaPrecoHttp = process.env.HML_TABELA_PRECO_HTTP === 'required';
+          assert.equal(manifest.tabelaPrecoHttp, tabelaPrecoHttp ? true : undefined);
+          assert.equal(version.tabelaPrecoHttp, manifest.tabelaPrecoHttp);
           assert.deepEqual(fileManifest(root).filter(file => file.path !== 'manifest.json'), manifest.files);
           console.log('HML_RUNTIME_PACKAGE_VERIFIED=' + manifest.sha);
           NODE
