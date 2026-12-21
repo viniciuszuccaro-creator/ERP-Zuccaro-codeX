@@ -801,3 +801,11 @@ criar migration 016, não promover a API R08 e não fazer merge neste gate.
 - A limpeza do historico NAO foi executada: inventariar refs/PRs afetados, congelar pushes, preparar copia recuperavel e janela coordenada; reescrita/force-push exigem decisao operacional separada antes de executar. Nao publicar dados, IDs, hashes ou credenciais no PR.
 - Implantacao na VPS tambem e separada: antes de trocar imagem/build, conferir gates, backup, rollback e eliminar assets antigos da distribuicao/CDN. Nao presumir que merge remove arquivos ja servidos.
 - Runbook separado: `docs/LIMPEZA_HISTORICA_SNAPSHOTS_PUBLICOS.md`. CI tip SUCCESS. Coordenacao Cadastros #226 tip `7bfd3f93` (port #229 completo).
+
+## Notas preservadas da PR #192
+
+## CURSOR — Expedição filtros listagem/romaneio (2026-09-30T15:45Z)
+Draft PR **#192**. Filtros empresa/cidade/data cliente/futuras na listagem + romaneio.
+**Reservados Codex #178:** pedido/orcamento services+types+repos, saleIngress, app.ts, mig 035, ORDEM_INTEGRACAO. Sem tip-port. Vigília candidato final #178.
+Sem merge/VPS. CI em curso.
+---
