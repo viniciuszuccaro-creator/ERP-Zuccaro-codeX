@@ -121,6 +121,7 @@ export class TabelaPrecoService {
     try {
       const updated = await this.repo.withTransaction(async (executor) => {
         if (itens && !executor) this.requireAtomicStorage();
+        await this.repo.lock(this.scope(ctx), tabelaId, executor);
         const before = await this.requireActive(ctx, tabelaId, executor);
         const inicio = cabecalho.vigencia_inicio ?? before.vigencia_inicio;
         const fim = cabecalho.vigencia_fim === undefined ? before.vigencia_fim : cabecalho.vigencia_fim;
@@ -327,6 +328,7 @@ export class TabelaPrecoService {
     const parsed = tabelaPrecoItemUpdateSchema.safeParse(payload);
     if (!parsed.success) this.validationError(parsed.error.flatten());
     const item = await this.repo.withTransaction(async (executor) => {
+      await this.repo.lock(this.scope(ctx), tabelaId, executor);
       await this.requireActive(ctx, tabelaId, executor);
       return this.updateAuditedItem(ctx, tabelaId, itemId, parsed.data, executor);
     });
@@ -336,6 +338,7 @@ export class TabelaPrecoService {
   async softDeleteItem(ctx: RequestContext, tabelaId: string, itemId: string) {
     await this.prepare(ctx, 'gerenciar-itens', { requireEmpresa: true, tabelaId });
     const item = await this.repo.withTransaction(async (executor) => {
+      await this.repo.lock(this.scope(ctx), tabelaId, executor);
       await this.requireActive(ctx, tabelaId, executor);
       return this.inactivateAuditedItem(ctx, tabelaId, itemId, executor);
     });
