@@ -1,16 +1,355 @@
-## CURSOR — VIGENTE (#434 tip 6678c23d6 CI SUCCESS 6/6) (2026-10-30 America/Sao_Paulo)
+## CURSOR — #401 Integrações + pacote Codex CI SUCCESS (2026-11-06 America/Sao_Paulo)
 
 | Campo | Valor |
 |-------|-------|
-| **PR** | **#434** tip **`6678c23d6`** — CI SUCCESS 6/6 (`41050886646` / `41050882082`) |
-| **Codex** | tip limpo; P1 skipped ENCERRADO |
-| **Base** | #401 tip `686ae3224` — **sem merge oficial** |
-| **Keep-both** | Cliente.get/bind · draft≠save · persistInFlight · `#424` skipped/epoch |
-| **Ancestral** | `48da23bc0` FAIL 4 — **não atribuir** a este HEAD |
-| **Fora** | merge oficial · counts Pacote A · deploy · seed |
-| Preferir | candidata #401 estável; indep. HistoricoProduto HTTP fail-closed |
+| **PR** | [#401](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/401) |
+| **Tip CI** | **`76cd4e299`** · **CI SUCCESS 3/3** (typecheck `initialTab` + reconnect Integrações) |
+| **Base código** | `912bc7b0f` CI SUCCESS — P1+#518+Dashboard; docs ref `c63f5047e` |
+| **Pacote Codex** | `docs/evidence/codex-review-pack-401-p1-dashboard-20261106.txt` — **não** refazer P1 sem achado |
+| **Recuperação** | `Integracoes.jsx` → `IntegracoesIndex` (`initialTab={null}`) + rota |
+| **Visual** | servido = `Cadastros.jsx`; PageLayout órfão ≠ canônico |
+| **Deps** | Fornecedor #467/#580 WIP · Banco #462 rebase · Homolog BLOCKED |
+| Fora | merge main · deploy · VPS · seed · dados reais |
 
-**Evidência:** `docs/evidence/prep-401-contatos-get-draft-20261030.txt`
+**Próximo:** parecer Codex · liberar WIP Fornecedor · rebase #462 · próximo desconectado da matriz.
+
+## CURSOR — #401 revisão Codex + Integrações reconnect (2026-11-06 America/Sao_Paulo)
+
+| Campo | Valor |
+|-------|-------|
+| **PR / HEAD docs** | [#401](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/401) · `c63f5047e` (ref) |
+| **Tip código CI** | **`912bc7b0f`** · **CI SUCCESS 3/3** (run 42235589755) |
+| **Pacote Codex** | `docs/evidence/codex-review-pack-401-p1-dashboard-20261106.txt` — SHA/diff/testes; **não** refazer P1 sem achado |
+| **Dashboard aceite** | Widget+rota+RBAC Comercial+KPI ≠ zero+pin Dashboard preservado |
+| **Recuperação lote** | `pages/Integracoes.jsx` → `IntegracoesIndex` canônico (Admin); rota `pages.config`; sem shell paralelo |
+| **CI `1cd06d087`** | FAIL typecheck TS2741 `initialTab` → fix `76cd4e299` |
+| **Visual** | superfície servida = `pages/Cadastros.jsx` (cores categoria); PageLayout órfão ≠ alterar canônico |
+| **Fornecedor** | #467 CONFLICTING + #580 WIP — **bloquear port** até liberar reserva |
+| **Banco #462** | cadastro mestre `BancoForm` (≠ infra DB); base desalinhada — rebase antes |
+| **Homolog / registros** | BLOCKED — HML com Codex; sem inventar dados |
+| Fora | merge main · deploy · VPS · seed · path-checkout mecânico fila |
+
+**Próximo:** parecer Codex do pacote · liberar WIP Fornecedor · rebase #462 · próximo desconectado da matriz.
+
+## CURSOR — #401 P1 + #518 + recuperação CI SUCCESS (2026-11-06 America/Sao_Paulo)
+
+| Campo | Valor |
+|-------|-------|
+| **PR** | [#401](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/401) |
+| **Tip CI** | **`912bc7b0f`** · **CI SUCCESS 3/3** (frontend+backend+compose) |
+| **P1 6684093828** | tip `730d41398` CI SUCCESS — igualdade tip autorizado → STAGE44; vulnerable ACEITA / fixed REJEITA |
+| **#518 Grupo** | `GrupoEmpresarialForm` via `filterInContext` (erro ≠ zero) |
+| **Recuperação** | WidgetFechamento no Dashboard + página/rota; remainder Dashboard peels autorizados |
+| **CI `1cff58e25`** | FAIL browser-indicator dashboard → fix `912bc7b0f` (peel, não só pin) |
+| **Fornecedor #467** | origem verde · WIP — **não** integrado |
+| **Banco #462** | base desalinhada — coordenar rebase |
+| **Visual / unificar** | cores categoria em `Cadastros.jsx`; PageLayout slate órfão ≠ canônico |
+| **Homolog 100** | BLOCKED |
+| Fora | merge main · deploy · VPS · seed · dados reais |
+
+**Próximo:** parecer Codex P1+composto · liberar WIP Fornecedor/#467 · Banco/#462 · registros HML com fonte privada.
+
+## CURSOR — #401 P1 + #518 + recuperação fechamento (2026-11-06 America/Sao_Paulo)
+
+| Campo | Valor |
+|-------|-------|
+| **PR** | [#401](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/401) |
+| **P1 6684093828** | tip `730d41398` — **CI SUCCESS 3/3** — igualdade tip autorizado → STAGE44; vulnerable ACEITA append / fixed REJEITA |
+| **#518 Grupo** | path-checkout `GrupoEmpresarialForm` + testes — Empresa via `filterInContext` (erro ≠ zero) |
+| **Recuperação** | `WidgetFechamentoPedidos` remontado no `Dashboard` (RBAC Comercial); página vazia `DashboardFechamentoPedidos` → wrapper + rota `pages.config` |
+| **CI tip `1cff58e25`** | frontend FAIL — `dashboard: only enumerated browser boundary` (hash após remonta widget) |
+| **Fix boundary** | hunks autorizados em `readBoundaryRemainder` pelem import+JSX do widget; hash pin `5b8ddf19…` preservado (não só pin update) |
+| **Fornecedor** | #467 sky CI SUCCESS na origem · **não** path-checkout — WIP Fornecedor reservado |
+| **Banco #462** | base ≠ #401 (`usuario-grupo-centro`) — coordenar rebase/aceite antes de port |
+| **Visual** | `Cadastros.jsx` já tem cores por categoria (blue/purple/green/orange/indigo/cyan); `CadastrosPageLayout` slate órfão — não canônico, não apagar |
+| **Registros** | sem alegar apagamento; filtros/contexto/API vs fixtures; dados reais fora do GitHub |
+| **Homolog 100** | BLOCKED |
+| Fora | merge main · deploy · VPS · seed · path-checkout mecânico #580–#590 |
+
+**Próximo:** CI própria do tip com remainder Dashboard · parecer Codex P1 · liberar WIP Fornecedor/#467 · Banco/#462 após base alinhada.
+
+## CURSOR — #401 P1 remainder Monitoramento 6684093828 (2026-11-06 America/Sao_Paulo)
+
+| Campo | Valor |
+|-------|-------|
+| **PR** | [#401](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/401) |
+| **Parecer** | Codex **6684093828** — STAGE44 full-swap escondia append `OUTSIDE_AUTHORIZED_SCOPE` |
+| **Causa** | `monitoramentoCanaisScopeRemainder` validava marcadores/fórmula e devolvia STAGE44, descartando o restante do source |
+| **Fix** | igualdade integral com tip composto autorizado (`tests/fixtures/monitoramento-canais-realtime-authorized-composed.jsx`) antes de devolver STAGE44 |
+| **Contraprova** | vulnerable ACEITA `AUTHORIZED + throw OUTSIDE…` → STAGE44; fixed REJEITA |
+| **Negativos** | alteração fora · omissão · repetição · instrução extra · marcadores válidos + conteúdo indevido (`tests/monitoramento-canais-scope-remainder-p1.test.js`) |
+| **Preservado** | #542+#544+#545 · Contatos/API/server · Fornecedor WIP · stage44 hash pin |
+| **Homolog 100** | BLOCKED |
+| Fora | merge main · deploy · VPS · seed · só atualizar hash/pin |
+
+**Próximo:** CI própria deste tip · parecer Codex re-review P1 · port Fornecedor/grupo/banco só com aceite · fila #580–#590 sem path-checkout mecânico.
+
+## CURSOR — #401 composição #542+#544+#545 CI SUCCESS (2026-11-06 America/Sao_Paulo)
+
+| Campo | Valor |
+|-------|-------|
+| **PR** | [#401](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/401) |
+| **Tip CI** | **`d44ad52cb`** · **CI SUCCESS** 3/3 · docs HEAD **`b3609bdf6`** |
+| **Composição** | `4f76d3de3` path-checkout #542/`3c6c855bb` + #544/`b3b450539` + #545/`6c6827bed` sobre `b888b2c00` |
+| **Remainder** | Monitoramento stage44 + fórmula stage45 fail-closed (adversarial) — **supersedido pelo P1 6684093828** (igualdade autorizada) |
+| **Negativos locais** | 20 PASS (ator/sessão/Empresa/late/novoPedido/KPI) |
+| **Fila #580–#590** | CI origem verde · **não** integrada · #580 Fornecedor reservado |
+| **Homolog 100** | BLOCKED |
+| Fora | merge main · deploy · VPS · seed |
+
+**Próximo:** parecer Codex do composto; integrar fila só com dependência/aceite; restauração/visual/Central360 layout após desenho.
+
+## CURSOR — #401 remainder Monitoramento fail-closed adversarial (2026-11-06 America/Sao_Paulo)
+
+| Campo | Valor |
+|-------|-------|
+| **CI tip** | `dc4570234` FAIL — adversarial `exact boundary helper cannot hide…` |
+| **Causa** | swap stage44 escondia fórmula stage45 ausente/duplicada |
+| **Fix** | exigir 1× `agora.getTime() - ultimaAtualizacao.getTime()` antes do remainder |
+| Homolog | BLOCKED |
+
+## CURSOR — #401 composto: remainder Monitoramento stage44 (2026-11-06 America/Sao_Paulo)
+
+| Campo | Valor |
+|-------|-------|
+| **CI tip** | `4f76d3de3`/`0c4a85c67` frontend FAIL — 2 testes congelados MonitoramentoCanaisRealtime |
+| **Causa** | path-checkout #545 alterou o corpo; hashes stage44/date-arithmetic |
+| **Fix** | `monitoramentoCanaisScopeRemainder` reverte delta autorizado; comportamento scoped permanece nos testes #545 |
+| **Homolog** | BLOCKED |
+
+## CURSOR — fila #580–#590 classificada (2026-11-06 America/Sao_Paulo)
+
+| PR | Tip | CI | Integração #401 |
+|----|-----|----|-----------------|
+| #580 Fornecedor painel | `21bce7ffc` | SUCCESS | **não** — WIP Fornecedor reservado |
+| #581 Colaborador painel | `fc810453f` | SUCCESS | não nesta composição |
+| #582 Timeline | `ce50057ca` | SUCCESS | não — contrato próprio |
+| #583 NotificationCenter | `9e5b75087` | SUCCESS | não — escopo notificação |
+| #584 Governança | `2bdf88cb0` | SUCCESS | não |
+| #585 AuditTrail | `00fef4359` | SUCCESS | não — User/Audit ≠ empresa_id |
+| #586 UsuariosTab | `ba016ea6f` | SUCCESS | não — User/Perfil |
+| #587 SegurancaDashboard | `1bc39ad25` | SUCCESS | não — sem fallback global |
+| #588 GestaoAcessos | `12e76937c` | SUCCESS | não |
+| #589 Qualidade | `278b665a8` | SUCCESS | não |
+| #590 Logística acesso | `458140f14` | SUCCESS | não |
+
+**Estado:** publicada + CI verde = **corrigida na origem**; **não** = revisada/integrada/validada na candidata.
+**Próximo após CI do composto `4f76d3de3`:** parecer/dependências antes de qualquer path-checkout adicional. Sem novos pacotes mecânicos.
+
+## CURSOR — #401 composição #542+#544+#545 (2026-11-06 America/Sao_Paulo)
+
+| Campo | Valor |
+|-------|-------|
+| **Candidata** | [#401](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/401) `cursor/composicao-397-342-prep-392b` |
+| **Base pré-composição** | **`b888b2c00`** (confirmada; sem presumir update) |
+| **Fontes** | #542 tip `3c6c855bb` · #544 tip `b3b450539` · #545 tip `6c6827bed` (CI SUCCESS; recibo Codex 11 montados) |
+| **Método** | path-checkout seletivo (sem FF cego; #544/#545 órfãs vs #401) |
+| **Preservado** | Contatos/API/server · Fornecedor WIP intocado · rascunho/janela |
+| **Homolog 100** | BLOCKED |
+| Fora | merge main · deploy · VPS · seed · dados reais |
+
+### Paths compostos
+- **#542:** `AcoesRapidasGlobal` + `acoesRapidasScope` + testes multi-ator/novoPedido
+- **#544:** `parametrosOrigemScope` + Gerenciador/Tab origem + uniqueKey + flake Date print
+- **#545:** `fechamentoCacheScope` + Dashboard/Widget + Bitolas/Monitoramento (consumidores do helper) + testes KPI agregado
+
+### Validação local (este tip)
+- Foco #542/#544/#545: **20 PASS / 0 FAIL**
+- Suite consumer-window (com Date freeze): incluída · 0 FAIL
+- `git diff --check` limpo
+
+### Fila (sem abrir novos mecânicos)
+| Estado | PRs |
+|--------|-----|
+| Corrigida + CI + parecer Codex (composita agora) | #542 #544 #545 |
+| Publicada CI verde · **não** integrada nesta composição | #543 #546–#590 (InContext / admin-audit) |
+| Contratos próprios (User/Perfil/Audit ≠ empresa_id) | #582–#588 — integrar só com parecer dedicado |
+| WIP reservado | Fornecedor (#359/#580 etc.) — **não editar** |
+
+**Próximo:** CI deste composto · inventário/restauração/visual só após verde · Central360 mapa já em `docs/COMERCIAL_360.md` (layout amplo aguarda desenho).
+
+## CURSOR — VIGENTE (#401 fila canônica) (2026-11-02 America/Sao_Paulo)
+
+| Distinção | SHA / estado |
+|-----------|----------------|
+| **HEAD docs** | (este commit) — STATUS + P1 assertScopeCurrent |
+| **Código runtime prévio** | `ae4fdc86f` P2 hostWindowMode · `dbbee42ea` P1 filterInContextRef · `749bc0201` stage54 |
+| **CI SUCCESS tip** | `57479b67d` 3/3 (frontend+backend+compose) — própria do SHA; ≠ herdar ancestral |
+| **Parecer Codex P1+P2** | tip `70a333197` — “no major issues” /6548107136 (pré-stage54) |
+| **Composto aceito** | `075fc2260` = FF #446+#453+#454+pedido-detail (`80d1393ee`) |
+| **Branch / PR** | `cursor/composicao-397-342-prep-392b` = **#401** (sem merge main / deploy / VPS) |
+| **Preservado** | Contatos/contagens · `src/api` · `server/src` · RBAC · persistência · aceites sessão/tabela/late/duplo-clique |
+
+**Delta em curso:** P1 #4425981924 — `assertScopeCurrent` alinhado a `buildPainelContatosScopeKey` (ator+sessão); seams Contatos **15 PASS**.
+**Não repetir:** port #453/#446; nova candidata paralela.
+**Próximo:** CI deste tip · `@codex review` deltas Contatos guard · indep. cadastros sky (#455–#463 CI SUCCESS) / C360 residual.
+
+## CURSOR — VIGENTE (#401 P1+P2 modal janela + composto) (2026-10-31 America/Sao_Paulo)
+
+| Campo | Valor |
+|-------|-------|
+| **Branch** | `cursor/composicao-397-342-prep-392b` (= PR #401) |
+| **HEAD docs** | `57479b67d` |
+| **CI tip** | `57479b67d` / `f01e69110` SUCCESS 3/3 |
+| **Código P2/P1** | `ae4fdc86f` / `dbbee42ea` |
+| **Parecer** | Codex `70a333197` limpo /6548107136 |
+| **Composto** | `075fc2260` |
+| Fora | merge main · deploy · VPS |
+
+**Próximo:** supersedido pela fila canônica 2026-11-02 (assertScopeCurrent).
+
+## CURSOR — VIGENTE (#401 composto #446+#453+#454+pedido-detail) (2026-10-31 America/Sao_Paulo)
+
+| Campo | Valor |
+|-------|-------|
+| **Branch** | `cursor/composicao-397-342-prep-392b` (= PR #401) |
+| **Tip composto** | `80d1393ee` / docs `075fc2260` |
+| **Cadeia FF** | `34c4c0ee` ← #453 `cda612186` ← #454 `b4d8c1e02` ← pedido-detail `80d1393ee` |
+| **Aceites Codex** | #446 `900a3fcc` /6545437006 · #453 `cda612` /6545449667 · #454 `b4d8` /6545487624 · ação #401 /6547965046 |
+| **Preservado** | Contatos/contagens #401 · `src/api` · `server/src` produto · RBAC · persistência |
+| **CI tip** | própria deste SHA (≠ herdar CI ancestral) |
+| Fora | merge main · deploy · VPS · edição Codex em branches Cursor |
+
+**Testes locais:** comercial360 modal/wire/mount + orc/pedido-ui **56 PASS**
+**Próximo:** supersedido por tip P1 `dbbee42ea`.
+
+## CURSOR — VIGENTE (Pacote B Pedido detail reopen) (2026-10-31 America/Sao_Paulo)
+
+| Campo | Valor |
+|-------|-------|
+| **Branch** | `cursor/comercial360-pedido-detail-reopen-392b` ← `orc-pedido-persist` `b4d8c1e02` |
+| **Gap** | pós-salvar Pedido fechava form sem reabrir detalhe (orçamento #454 já corrigia) |
+| **Fix** | `setDetailOpen(true)` + `loadHistory` no sucesso; detalhe com cliente/condição/`tabelaLabel` |
+| **Marcadores** | `pedido-detalhe-tabela-preco` · Não informada/Desconhecida |
+| **Testes** | `pedido-ui-policy` **28 PASS** |
+| **Pacote A** | BLOCKED — #446 `900a3fcc9` CI SUCCESS; #401 `34c4c0ee` CI SUCCESS; falta mount Codex do tip #446 antes de consolidar |
+| Fora | merge main · deploy · inventar preço · seed |
+
+**Próximo:** CI deste tip; `@codex review` tip Pedido; indep. sky residual (Empresa/PerfilAcesso) sem violar pin ID-only.
+
+## CURSOR — VIGENTE (#401 port seletivo #446) (2026-10-31 America/Sao_Paulo)
+
+| Campo | Valor |
+|-------|-------|
+| **Branch** | `cursor/comercial360-446-port-401-392b` ← `34c4c0ee` |
+| **Fonte** | #446 `43a385777` (P1 PedidoA→B + pickTabela + CI PG16) |
+| **Hunks** | UI histórico/modal/policy/calculador + Painel wire keep-both + CI ubuntu-24/fixture |
+| **Preservado** | Contatos #401 · backend · pacotes composição |
+| Fora | merge · deploy · substituir API |
+
+**Teste:** wire+modal 17/17 · toolchain 4/4
+**Próximo:** CI composição; continuar Comercial360/cadastros/integra lacunas.
+
+## CURSOR — VIGENTE (#401 tip 8ddde92c1 CI SUCCESS) (2026-10-30 America/Sao_Paulo)
+
+| Campo | Valor |
+|-------|-------|
+| **Tip** | `8ddde92c1` — CI SUCCESS (remainder Visualizador + P1/P2 Contatos) |
+| **Código** | P2 geração `04a1d713e` · P1 ator/sessão `42c63e538` · contagens |
+| **Provas** | atorA→B · A→B→A · tenant-switch · load ≠ 0 · 32 PASS locais |
+| Fora | merge main · deploy · seed |
+
+**Evidência:** `docs/evidence/prova-401-contatos-save-contexto-20261030.txt`
+**Próximo:** `@codex review` tip `8ddde92c1` / `04a1d713e` — aceite candidata.
+
+## CURSOR — VIGENTE (#401 P2 geração A→B→A + P1 ator/sessão) (2026-10-30 America/Sao_Paulo)
+
+| Campo | Valor |
+|-------|-------|
+| **Tip código** | `04a1d713e` — contatosScopeGenerationRef A→B→A |
+| **Fix** | geração de escopo: save antigo descartado mesmo se chave final = início |
+| **P1** | ator/sessão + counts sessionKey + Visualizador load ≠ 0 (`42c63e538`) |
+| **Testes** | contatos-painel + count-erro-vazio **32 PASS** |
+| **Keep** | tenant-switch · epoch/skipped/hydrate |
+| Fora | merge main · seed · relaxar asserts |
+
+**Evidência:** `docs/evidence/prova-401-contatos-save-contexto-20261030.txt`
+**Próximo:** CI + `@codex review` tip `04a1d713e`.
+
+## CURSOR — VIGENTE (#401 P1 ator/sessão Contatos + counts) (2026-10-30 America/Sao_Paulo)
+
+| Campo | Valor |
+|-------|-------|
+| **Fix** | `painelScopeKey` + ator/sessão (`buildPainelContatosScopeKey`); counts `sessionKey`; Visualizador loading ≠ `0 total` |
+| **Provas** | save atorA→B CONTEXT_CHANGED (função REAL); tenant-switch preservado; counts queryKey sessionKey |
+| **Testes** | contatos-painel-counterproof-seams + count-erro-vazio **31 PASS** |
+| **Keep** | tenant-switch #4425429376 · epoch/skipped/hydrate |
+| Fora | merge main · jsdom/Chrome privado Codex · seed · relaxar asserts |
+
+**Evidência:** `docs/evidence/prova-401-contatos-save-contexto-20261030.txt`
+**Próximo:** CI + `@codex review` (reprova ReactDOM montado se ainda disponível).
+
+## CURSOR — VIGENTE (#401 tip 3a80e0ffe CI SUCCESS — aceite Contatos) (2026-10-30 America/Sao_Paulo)
+
+| Campo | Valor |
+|-------|-------|
+| **Tip** | `3a80e0ffe` — CI SUCCESS frontend+backend+compose |
+| **Base** | `a99483870` CI5459 SUCCESS (Contatos P2 + contagens + Codex limpo) |
+| **Prova** | job REAL: CONTEXT_CHANGED sem bump; rascunho novo intacto; GET novo aplica; late/erro≠vazio |
+| **Testes** | contatos-painel-counterproof-seams **11 PASS** |
+| **Keep** | guardas epoch/skipped/hydrate; sem pin cego / relaxar asserts |
+| **Indep.** | #441 `d46cf79dc` provas session/perm · #442 Top10/Sugestões — fora candidata |
+| Fora | merge main · ampliar candidata · deploy · harness VPS |
+
+**Evidência:** `docs/evidence/prova-401-contatos-save-contexto-20261030.txt`
+**Próximo:** `@codex review` tip `3a80e0ffe`; aceite estável; indep. recuperação.
+
+## CURSOR — VIGENTE (#401 prova save×contexto comportamental) (2026-10-30 America/Sao_Paulo)
+
+| Campo | Valor |
+|-------|-------|
+| **Base** | tip `a99483870` CI5459 SUCCESS (Contatos P2 + contagens + Codex limpo) |
+| **Prova** | job `persistContatosPainel` REAL: CONTEXT_CHANGED sem bump; rascunho novo intacto; GET novo aplica |
+| **Testes** | contatos-painel-counterproof-seams **11 PASS** · count-erro-vazio 18 PASS |
+| **Keep** | guardas epoch/skipped/hydrate; sem pin cego |
+| **#441** | tip `836b7e333` CI SUCCESS · Codex limpo `a1a6aa10e` — pacote separado |
+| Fora | merge main · ampliar candidata · relaxar asserts |
+
+**Evidência:** `docs/evidence/prova-401-contatos-save-contexto-20261030.txt`
+**Próximo:** CI deste tip; indep. #441 docs closeout / recuperação.
+
+## CURSOR — VIGENTE (#401 Contatos P2 + contagens CI/Codex limpo) (2026-10-30 America/Sao_Paulo)
+
+| Campo | Valor |
+|-------|-------|
+| **Tip código Contatos P2** | `45d067d68` — CI **41083156927 SUCCESS** |
+| **Tip docs** | `63b186008` — CI **41083216569 SUCCESS** · Codex **sem major** (6526891094) |
+| **Contagens** | `88332170e` CI **41080598445 SUCCESS** · INCORPORADAS |
+| **P2 #4425429376** | FECHADO — CONTEXT_CHANGED sem bump epoch |
+| **Indep.** | #441 tip `a1a6aa10e` CI SUCCESS — aguarda Codex |
+| Fora | merge main · 2ª candidata · harness VPS |
+
+**Evidência:** `docs/evidence/incorporacao-contagens-431-into-401-20261030.txt`
+**Próximo:** indep. recuperação / C360; candidata estável para aceite Contatos+contagens.
+
+## CURSOR — VIGENTE (#401 P2 save×contexto Contatos) (2026-10-30 America/Sao_Paulo)
+
+| Campo | Valor |
+|-------|-------|
+| **Base** | tip código `88332170e` CI SUCCESS + docs `0adf9a732` |
+| **P2 Codex** | #4425429376 — save Contatos após troca de empresa não bump epoch / não reaplica rascunho |
+| **Fix** | `painelScopeKeyRef` + `CONTEXT_CHANGED` skip antes do bump |
+| **Contagens** | INCORPORADAS (mantidas) |
+| **Indep.** | #441 tip `a1a6aa10e` P2 canal/total |
+| Fora | merge main · 2ª candidata |
+
+**Próximo:** CI + `@codex review` deste tip Contatos P2.
+
+## CURSOR — VIGENTE (#401 contagens INCORPORADAS tip 88332170e) (2026-10-30 America/Sao_Paulo)
+
+| Campo | Valor |
+|-------|-------|
+| **#401 tip** | **`88332170e`** — CI run **41080598445 SUCCESS** 6/6 |
+| **Cadeia** | `eab13aa5f` (port #431) → `62cf79469` (CI5444) → `88332170e` (P2 Visualizador) |
+| **Contagens** | **INCORPORADAS** (#431 via mapa #440) — erro≠vazio · ator no queryKey · sem page.length |
+| **P2** | Visualizador `countsUnavailable` → totalCount null / badge "—" (discussion_r4425266951) |
+| **Keep** | #434 Contatos/Endereços/Completo · API/backend · Cliente.get/draft/skipped |
+| **Indep.** | #441 HistoricoOrigem/Compras HTTP (fora candidata) |
+| Fora | merge main · pin cego · 2ª candidata · harness VPS |
+
+**Evidência:** `docs/evidence/incorporacao-contagens-431-into-401-20261030.txt`
+**Próximo:** `@codex review` tip `88332170e`; resolver thread P2 se limpo.
+
 
 ## Estado vigente - composicao integrada em revisao (2026-10-29)
 
@@ -16249,3 +16588,15 @@ No código `84640c6c`, a execução completa de `npm run typecheck` retornou 164
 ### Rechecagem após lock — defeito reproduzido e corrigido
 
 A jornada ampliada revoga a permissão no executor logo após a leitura bloqueante da Entrega. Contra o código publicado anterior, falhou com `Missing expected rejection`: o registro parcial era aceito. Na correção, tenant/RBAC são rechecados depois do lock de Entrega em separação, registro, devolução e patch; criação revalida depois da leitura bloqueante de Pedido e antes do INSERT. Romaneio preserva rechecagem após carregar/travar entregas. A mesma jornada passou localmente com 403, estado anterior preservado e rollback da revogação sintética. Typecheck backend aprovado. Exigir nova CI/revisão desse último delta; não atribuir a ele a CI de SHAs anteriores.
+
+## Notas preservadas da PR #434
+
+## CURSOR — VIGENTE (#434 tip 6678c23d6 CI SUCCESS 6/6) (2026-10-30 America/Sao_Paulo)
+| **PR** | **#434** tip **`6678c23d6`** — CI SUCCESS 6/6 (`41050886646` / `41050882082`) |
+| **Codex** | tip limpo; P1 skipped ENCERRADO |
+| **Base** | #401 tip `686ae3224` — **sem merge oficial** |
+| **Keep-both** | Cliente.get/bind · draft≠save · persistInFlight · `#424` skipped/epoch |
+| **Ancestral** | `48da23bc0` FAIL 4 — **não atribuir** a este HEAD |
+| **Fora** | merge oficial · counts Pacote A · deploy · seed |
+| Preferir | candidata #401 estável; indep. HistoricoProduto HTTP fail-closed |
+**Evidência:** `docs/evidence/prep-401-contatos-get-draft-20261030.txt`
