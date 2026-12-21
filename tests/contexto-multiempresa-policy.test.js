@@ -6,6 +6,7 @@ import {
   buildMultiempresaReadFilter,
   empresaPertenceAoGrupo,
   entityRequiresEmpresaOnWrite,
+  isTenantMasterEntity,
   normalizeIdentifier,
   normalizeMultiempresaContext,
   recordMatchesEmpresaScope,
@@ -100,6 +101,31 @@ test('company of another group is rejected for switch and match', () => {
   assert.equal(userTemAcessoEmpresa(user, { id: 'local_empresa_3z', group_id: 'local_grupo_cpa' }), true);
 });
 
+test('tenant masters are Empresa and GrupoEmpresarial', () => {
+  assert.equal(isTenantMasterEntity('Empresa'), true);
+  assert.equal(isTenantMasterEntity('GrupoEmpresarial'), true);
+  assert.equal(isTenantMasterEntity('Cliente'), false);
+});
+
+test('userTemAcessoEmpresa accepts string[] vínculos without disabling security', () => {
+  const user = {
+    grupo_atual_id: 'local_grupo_cpa',
+    empresas_vinculadas: ['local_empresa_3z', 'local_empresa_cpa'],
+  };
+  assert.equal(userTemAcessoEmpresa(user, { id: 'local_empresa_3z', group_id: 'local_grupo_cpa' }), true);
+  assert.equal(userTemAcessoEmpresa(user, { id: 'outra', group_id: 'local_grupo_cpa' }), false);
+});
+
+test('tenant-master read filter scopes by group only (no empresa_id of context)', () => {
+  const filter = buildMultiempresaReadFilter({
+    groupId: 'local_grupo_cpa',
+    empresaId: null,
+    rest: {},
+  });
+  assert.ok(filter.$or?.some((item) => item.group_id === 'local_grupo_cpa'));
+  assert.equal(JSON.stringify(filter).includes('"empresa_id":"local_empresa_3z"'), false);
+});
+
 test('fiscal and commercial operations require an emitting company', () => {
   assert.equal(entityRequiresEmpresaOnWrite('NotaFiscal'), true);
   assert.equal(entityRequiresEmpresaOnWrite('Pedido'), true);
@@ -149,6 +175,9 @@ test('existing multiempresa call sites fail closed against cross-company leak', 
   assert.match(entityReadApi, /applyReadScope/);
   assert.doesNotMatch(policy, /if \(filter\.\$or \|\| filter\.\$and\) return filter/);
   assert.match(visual, /buildMultiempresaReadFilter/);
+  assert.match(visual, /TENANT_MASTER_ENTITIES/);
+  assert.match(visual, /Cadastro mestre de Empresa\/Grupo/);
+  assert.match(visual, /stampEmpresaField/);
   assert.doesNotMatch(visual, /Empresa\.list\(\)/);
   assert.match(visual, /item\[campo\] === filtroEmpresa \|\| item\.empresa_id === filtroEmpresa/);
   assert.match(visual, /Sem contexto valido: fail-closed/);
