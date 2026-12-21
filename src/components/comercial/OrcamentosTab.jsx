@@ -37,6 +37,8 @@ import {
 } from './comercialMasterPicker';
 import { gerarPDFOrcamento } from '@/components/lib/exportacaoPDF';
 import { isCanonicalComercialId } from './centralCliente360Navigation';
+import PainelValidacaoFechamento from './PainelValidacaoFechamento';
+import { diasAteSaoPaulo, validarFechamentoNegociacao } from './centralFechamentoValidacao.js';
 import ValidadorEstoquePedido, { conversionStockOkFromAvailability } from './ValidadorEstoquePedido';
 import SeletorEnderecoEntregaPedido from './SeletorEnderecoEntregaPedido';
 import {
@@ -252,6 +254,20 @@ export default function OrcamentosTab({
     staleTime: 30000,
     retry: false,
   });
+  const conversionClienteEmpresaId = pendingConversion?.cliente_empresa_id;
+  const conversionClienteQuery = useQuery({
+    queryKey: ['orcamento-conversao-cliente', groupId, empresaId, actorId, sessionCacheGeneration,
+      pendingConversion?.id, conversionClienteEmpresaId],
+    enabled: contextReady && canView && canConvert && !proposalMode && isCanonicalComercialId(conversionClienteEmpresaId),
+    retry: false,
+    queryFn: async ({ signal }) => {
+      const opened = conversionScope.current;
+      if (!sameOrcamentoScope(opened, renderedScope.current, activeScope())) throw new Error('CONTEXT_CHANGED');
+      const page = await http.comercialMasters.resolveClienteEmpresa({ clienteEmpresaId: conversionClienteEmpresaId, signal });
+      if (signal?.aborted || !sameOrcamentoScope(opened, renderedScope.current, activeScope())) throw new Error('CONTEXT_CHANGED');
+      return resolveComercialSelectedCliente(page, opened, conversionClienteEmpresaId);
+    },
+  });
   const neededClienteEmpresaIds = useMemo(() => {
     const ids = new Set();
     for (const row of listRows) {
@@ -347,6 +363,28 @@ export default function OrcamentosTab({
     next = unionComercialClienteCatalog(next, mastersQuery.data || {});
     return next;
   }, [proposalMode, proposalMasters, mastersQuery.data, clienteCatalog, selectedClienteQuery.data, rowClienteQueries]);
+  const conversionLoading = conversionClienteQuery.isFetching || mastersQuery.isFetching;
+  const conversionMaster = canView && canConvert && conversionClienteQuery.isSuccess && !conversionLoading
+    ? conversionClienteQuery.data?.clientes?.[0] : null;
+  const conversionLink = conversionClienteQuery.data?.clientesEmpresa?.[0];
+  const conversionCondicao = !mastersQuery.isError && masters.condicoes.find(
+    (row) => row.id === pendingConversion?.condicao_pagamento_id,
+  );
+  const conversionValidation = pendingConversion ? {
+    ...validarFechamentoNegociacao({
+      negociacao: {
+        origem: 'orcamento',
+        cliente_id: conversionLink?.cliente_id,
+        condicao_pagamento: conversionCondicao?.nome || conversionCondicao?.codigo,
+        registro: { data_validade: pendingConversion.validade_em },
+        itens: (pendingConversion.itens || []).map((item) => ({
+          ...item, valor_unitario: item.preco_unitario, valor_total: item.total,
+        })),
+      },
+      cliente: conversionMaster,
+    }),
+    carregando: conversionLoading,
+  } : null;
   const clientesById = useMemo(() => new Map(masters.clientes.map((item) => [item.id, item])), [masters.clientes]);
   const clienteLabel = (linkId) => {
     const link = masters.clientesEmpresa.find((item) => item.id === linkId);
@@ -625,6 +663,15 @@ const convertToPedido = async () => {
       toast.error('Seu perfil não possui permissão para esta ação.'); return;
     }
     if (!assertOrcamentoProntoParaFechar(pendingConversion)) return;
+    if (!conversionValidation?.ok || conversionValidation.carregando) {
+      toast.error('Revise a validação do fechamento antes de converter.');
+      return;
+    }
+    const diasValidade = diasAteSaoPaulo(pendingConversion.validade_em);
+    if (diasValidade === null || diasValidade < 0) {
+      toast.error('Orçamento com validade vencida ou inválida. Revise a validade antes de converter.');
+      return;
+    }
     if (!conversion.data_entrega_solicitada) { toast.error('Informe a data solicitada pelo cliente.'); return; }
     if (conversion.tipo_operacao === 'ENTREGA' && !conversion.cliente_local_id) {
       toast.error('Entrega exige local operacional ativo com identidade canônica. Selecione o endereço antes de fechar.');
@@ -952,11 +999,7 @@ const convertToPedido = async () => {
     nota: '',
     cobranca: '',
   };
-  const conversionClienteId = (() => {
-    if (!pendingConversion) return null;
-    const link = masters.clientesEmpresa.find((item) => item.id === pendingConversion.cliente_empresa_id);
-    return link?.cliente_id || pendingConversion.cliente_id || null;
-  })();
+  const conversionClienteId = conversionMaster?.id || null;
   const notifyCentralSelect = (row, epoch = selectionEpochLiveRef.current) => {
     if (typeof onCentralSelect !== 'function') return;
     const link = masters.clientesEmpresa.find((item) => item.id === row?.cliente_empresa_id);
@@ -1543,7 +1586,8 @@ const convertToPedido = async () => {
     ? <div data-block="central360-fechar-local-entrega" className="space-y-1"><Label>Local de entrega *</Label><SeletorEnderecoEntregaPedido cliente={{ id: conversionClienteId }} enderecoSelecionado={conversionEndereco || {}} groupId={groupId} empresaId={empresaId} onSelect={(endereco) => { setConversionEndereco(endereco); setConversion((current) => ({ ...current, cliente_local_id: endereco?.cliente_local_id || endereco?.id || '' })); }} /></div>
     : <p className="text-xs text-amber-800" role="status" data-block="central360-fechar-local-sem-cliente">Cliente do orçamento sem vínculo canônico — não é possível selecionar local de entrega.</p>
 )}
-{pendingConversion && <ValidadorEstoquePedido orcamento={pendingConversion} empresaId={empresaId} onAvailabilityChange={(state) => { setConversionStockOk(conversionStockOkFromAvailability(state)); }} />}</div><DialogFooter><Button variant="outline" onClick={() => { setPendingConversion(null); setConversionEndereco(null); setConversionStockOk(true); }} disabled={submitting}>Voltar</Button><Button onClick={convertToPedido} disabled={submitting || !conversionStockOk || !conversion.data_entrega_solicitada || (conversion.tipo_operacao === 'ENTREGA' && !conversion.cliente_local_id)} data-action="orcamento-converter-pedido" data-permission="Comercial.pedido.converter-pedido">{submitting ? 'Fechando...' : 'Confirmar fechamento'}</Button></DialogFooter></DialogContent></Dialog>    <ConfirmDialog
+{conversionValidation && <PainelValidacaoFechamento validacao={conversionValidation} abertoInicial />}
+{pendingConversion && <ValidadorEstoquePedido orcamento={pendingConversion} empresaId={empresaId} onAvailabilityChange={(state) => { setConversionStockOk(conversionStockOkFromAvailability(state)); }} />}</div><DialogFooter><Button variant="outline" onClick={() => { setPendingConversion(null); setConversionEndereco(null); setConversionStockOk(true); }} disabled={submitting}>Voltar</Button><Button onClick={convertToPedido} disabled={submitting || !conversionValidation?.ok || conversionValidation.carregando || !conversionStockOk || !conversion.data_entrega_solicitada || (conversion.tipo_operacao === 'ENTREGA' && !conversion.cliente_local_id)} data-action="orcamento-converter-pedido" data-permission="Comercial.pedido.converter-pedido">{submitting ? 'Fechando...' : 'Confirmar fechamento'}</Button></DialogFooter></DialogContent></Dialog>    <ConfirmDialog
       open={Boolean(pendingCancel)}
       onOpenChange={(open) => { if (!open) setPendingCancel(null); }}
       onConfirm={() => { const row = pendingCancel; setPendingCancel(null); void performCancel(row); }}

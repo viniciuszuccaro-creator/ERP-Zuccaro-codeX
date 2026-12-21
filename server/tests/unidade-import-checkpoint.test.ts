@@ -136,5 +136,63 @@ await t.test('Unit import reverses only unchanged checkpoints of a partially com
   assert.deepEqual((await pg.query("SELECT entity_id FROM audit_logs WHERE request_id=$1 AND action='inactivate'", [key])).rows,
     [{ entity_id: committed[0] }]);
 });
+
+for (const [index, { invalidId, edited = false, repeated = false }] of [
+  { invalidId: ['0012'] }, { invalidId: '   ' }, { invalidId: true }, { invalidId: { code: '0012' }, edited: true },
+  { invalidId: ['legacy'], repeated: true },
+].entries()) {
+  await t.test(`Unit rollback keeps the original hash with a later invalid ID (${JSON.stringify(invalidId)})`, async () => {
+    const ctx = { groupId: group, actorId: '77777777-1111-4111-8111-777777777777' };
+    const first = { ...m.rows[0], id: '0012', codigo: 'RX' + index, sigla: 'RX' + index };
+    const second = { ...m.rows[1], id: invalidId, codigo: 'RY' + index, sigla: 'RY' + index };
+    const rows = [first, second];
+    if (repeated) rows.push({ ...second, codigo: 'RZ' + index, sigla: 'RZ' + index });
+    const original = Buffer.from(JSON.stringify({ ...m, source: { ...m.source, count: rows.length }, rows }));
+    const digest = createHash('sha256').update(original).digest('hex');
+    const options = { db, service, audit, ctx, bytes: original, sha256: digest,
+      rbacGuard: { assertAllowed: async (c, module, section, action) => {
+        assert.deepEqual([c.groupId, module, section, action], [group, 'Cadastros', 'unidade_medida', 'inativar']);
+      } },
+    };
+    assert.throws(() => bindUnidadeImport(options), /UNIT_IMPORT_MANIFEST_INVALID/);
+
+    // Recreate the old first commit, keyed by the original manifest.
+    const requestId = 'legacy-unit:' + createHash('sha256').update(JSON.stringify([group, digest, first.id])).digest('hex');
+    const createCheckpoint = (row: Pick<typeof first, 'codigo' | 'sigla' | 'nome_completo' | 'ativo'>, requestId: string) => db.withTransaction(async q => {
+      await q.query("SET LOCAL TIME ZONE 'UTC'");
+      const { codigo, sigla, nome_completo, ativo } = row;
+      const created = await service.create({ ...ctx, requestId }, { codigo, sigla, nome_completo, ativo });
+      const image = (await q.query('SELECT to_jsonb(u)::text AS image FROM unidades_medida u WHERE id=$1', [created.id])).rows[0].image;
+      await audit.append({ ...ctx, requestId, entity: 'UnidadeMedida', entityId: created.id, action: 'link',
+        afterData: { fingerprint: createHash('sha256').update(image).digest('hex') } }, q);
+      return created;
+    });
+    const unit = await createCheckpoint(first, requestId);
+    const recovery = { ...options, reverseOnly: true };
+    const denied = bindUnidadeImport({ ...recovery, rbacGuard: { assertAllowed: async () => { throw new Error('RBAC_DENIED'); } } });
+    await assert.rejects(async () => denied.reverse(first.id), /RBAC_DENIED/);
+    const job = bindUnidadeImport(recovery);
+    assert.throws(() => job.apply(first.id), /UNIT_IMPORT_REVERSE_ONLY/);
+    await assert.rejects(job.runManifest({ mode: 'apply' }), /UNIT_IMPORT_REVERSE_ONLY/);
+    const changedBytes = Buffer.concat([original, Buffer.from('\n')]);
+    const changed = bindUnidadeImport({ ...recovery, bytes: changedBytes, sha256: createHash('sha256').update(changedBytes).digest('hex') });
+    assert.deepEqual(await changed.reverse(first.id), { state: 'not_applied' });
+    if (edited) await pg.query("UPDATE unidades_medida SET nome_completo='Later edit' WHERE id=$1", [unit.id]);
+    const expected = { [edited ? 'changed' : 'reversed']: 1, not_applied: rows.length - 1 };
+    for (let attempt = 0; attempt < 2; attempt++) {
+      assert.deepEqual(await bindUnidadeImport(recovery).runManifest({ mode: 'reverse' }), expected);
+    }
+    assert.deepEqual((await pg.query('SELECT id,ativo FROM unidades_medida WHERE codigo IN ($1,$2)', [first.codigo, second.codigo])).rows,
+      [{ id: unit.id, ativo: edited }]);
+    assert.deepEqual((await pg.query("SELECT entity_id FROM audit_logs WHERE request_id=$1 AND action='inactivate'", [requestId])).rows,
+      edited ? [] : [{ entity_id: unit.id }]);
+    if (repeated) {
+      const sharedKey = 'legacy-unit:' + createHash('sha256').update(JSON.stringify([group, digest, second.id])).digest('hex');
+      const ambiguous = await createCheckpoint(second, sharedKey);
+      await assert.rejects(job.runManifest({ mode: 'reverse' }), /UNIT_IMPORT_CHECKPOINT_CONFLICT/);
+      assert.equal((await pg.query('SELECT ativo FROM unidades_medida WHERE id=$1', [ambiguous.id])).rows[0].ativo, true);
+    }
+  });
+}
 }finally{await pg.close()}
 });

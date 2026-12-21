@@ -14,7 +14,9 @@ export function bindUnidadeImport({ db, service, audit, rbacGuard, ctx, bytes, s
       hash(bytes) !== sha256) throw new Error('UNIT_IMPORT_SCOPE_OR_HASH');
   const manifest = JSON.parse(bytes.toString());
   const rows = manifest.rows;
-  const validId = id => typeof id === 'string' ? id.trim().length > 0 : Number.isSafeInteger(id) && id !== 0;
+  // Legacy imports accepted any truthy ID. Only recovery can reuse those original bytes.
+  const validId = id => reverseOnly === true ? Boolean(id) :
+    typeof id === 'string' ? id.trim().length > 0 : Number.isSafeInteger(id) && id !== 0;
   if (manifest.destination?.groupId !== ctx.groupId || manifest.source?.entity !== entity ||
       !Array.isArray(rows) || rows.length !== manifest.source.count || rows.length === 0 ||
       rows.some(row => !validId(row?.id) || typeof row.codigo !== 'string' || !row.codigo.trim() ||
@@ -47,6 +49,11 @@ export function bindUnidadeImport({ db, service, audit, rbacGuard, ctx, bytes, s
       const reverted = checks.filter(row => row.action === 'inactivate');
       if (created.length > 1 || reverted.length > 1 || (!created.length && reverted.length) ||
           (reverted.length && reverted[0].entity_id !== created[0].entity_id)) {
+        throw new Error('UNIT_IMPORT_CHECKPOINT_CONFLICT');
+      }
+      // Distinct legacy objects can share a serialized key. Never guess which row was linked.
+      if (created.length && typeof id === 'object' &&
+          rows.some(row => row !== source && JSON.stringify(row.id) === JSON.stringify(id))) {
         throw new Error('UNIT_IMPORT_CHECKPOINT_CONFLICT');
       }
       if (reverted.length) return { state: 'reversed', id: created[0].entity_id };
