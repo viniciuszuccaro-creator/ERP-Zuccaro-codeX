@@ -1,48 +1,65 @@
-## PARECER CURSOR — #226 consolidada `f64e89a5` (2026-10-07)
+## TRÊS PACOTES — integrado em main (2026-10-07T20:45Z)
 
-| Campo | Valor |
-|---|---|
-| Veredito | **APROVAR merge #226 → main** |
-| Código | `92799ccf` (unifica #227 Completo/testes; ancestral `f64e89a5` CI `37613106916`) |
-| Testes locais tip | **29/29** |
-| #227 | **não mergear** (base Expedição); conteúdo portado — arquivar após merge #226 |
-| Parecer | `docs/PARECER_CURSOR_226_SHA_f64e89a5.md` |
-| Agente | [Comercial Cadastros Empresas](bc-55d5261f-d7a1-5e68-9b15-bd09a65ecb6a) |
+Chat: [ERP ZUCCARO - CODEX/CURSOR](bc-d973626e-1060-4071-a25a-6a549769392b)
+Main tip: `e2c51d84` (#231 + #226 + #225).
 
-## UNIFICACAO Cadastros #226+#227 (2026-10-07)
-
-- SHA unificado pós-complemento: (ver commit deste push).
-- Base Comercial `f64e89a5` + teste `cadastro-empresa-edicao` + Completo Organizacional/ID.
-- Veículo merge: PR #226 → `main`. Tip #227 arquivar/não mergear.
-
-## CODEX — consolidação #226+#227 Cadastros (2026-10-07)
-
-Recebido e **executado**. Solução única na **#226** contra `main` (sem merge Expedição). De #226: tenant master, policy, getInContext, deep-merge, string[]. De #227 `5e50e6b1`: loadEmpresaForEdit, ID visível, Organizacional+certificado, invalida escopo. Testes 29/29. Tip `f64e89a5` CI SUCCESS `37613106916`. #227 tip Expedição não mergear. VPS MCP timeout neste turno. Próximo: HUMAN merge #226; Expedição persistência em arquivos separados.
-
-## CURSOR/CODEX — ordem 3 frentes paralelas (2026-10-07)
-
-Chat principal: [ERP ZUCCARO - CODEX/CURSOR](bc-d973626e-1060-4071-a25a-6a549769392b)
-
-| Frente | Responsável | Tarefa recebida | Arquivos quentes | Não tocar | Estado |
+| Fase | #231 snapshots | #226 Cadastros | #225 Financeiro | Legado | erp-dev |
 |---|---|---|---|---|---|
-| Comercial 360 | este executor Cadastros | Consolidar #227+#226; validar Cadastros; admin empresas | Visualizador, EmpresaForm*, Bloco5, policies, localBase44 | Financeiro #225; Legado staging | **#226 consolidada** (código) |
-| Cursor | chat principal | Parecer #227; fechar #225; pareceres por SHA | `docs/PARECER_*`, Financeiro.* | EmpresaForm concorrente | Pareceres `5e50e6b1` / `1f1f8cf6` |
-| Legado | [Legado evidência ERP novo](bc-4427c136-a373-5bb6-83b8-ffa135fdb2d9) | checksum 153440Z; ETL staging; #211 | scripts/legado/*, #211 | CADESP; mapper paralelo | BLOCKED / transferência |
+| implementado | sim | sim | sim | scripts/verifier | — |
+| revisado | sim | sim | parcial (fluxo real local) | UNVERIFIED cloud | — |
+| integrado | **MERGED** `c0efab11` | **MERGED** `6dfd39d2` | **MERGED** `e2c51d84` | — | código em main |
+| implantado | **não** | **não** | **não** | não | **BLOCKED** VPS MCP timeout; workers 0; sem SSH neste Cloud |
+| validado VPS | **não** — assets ainda HTTP 200 (~13.8MB / ~1.0MB) | **não** | **não** | N/A | RUNTIME-08B pré-promoção |
+| dados reais | — | — | — | pendente host com HD | — |
 
-- Pareceres Cursor: `docs/PARECER_CURSOR_227_SHA_5e50e6b1.md`, `docs/PARECER_CURSOR_FINANCEIRO_225_SHA_1f1f8cf6.md`
-- Autorização VPS/SFTP/GitHub válida; VPS list timeout neste turno.
+**Pendência concreta de implantar:** Hostinger VPS MCP `vps_virtual-machines_list` timeout (−32001); self-hosted workers = 0; sem chave SSH no ambiente Cloud. Autorização válida ≠ conexão efetiva.
 
-## CURSOR — 3 frentes (atualizado 2026-10-07)
+**Arquivar (não mergear):** #227, #228, #229. Lote indep. Comercial: #203. Auth local #230 ≠ Auth VPS.
 
-| Frente | Responsável | Branch/PR | Estado |
+| Frente | Responsável | Próxima ação |
+|---|---|---|
+| CODEX Comercial | [bc-55d5261f](bc-55d5261f-d7a1-5e68-9b15-bd09a65ecb6a) | #203 outbox; confirmar arquive 227/8/9 |
+| CURSOR | este chat | desbloquear VPS (MCP/SSH/worker) → backup → build/promover main `e2c51d84` → validar CPA/3Z + financeiro + snapshots 404 |
+| CODEX Legado | [bc-4427c136](bc-4427c136-a373-5bb6-83b8-ffa135fdb2d9) | `executar-verifier-host-local.sh` no PC com D:; staging real |
+
+## TRÊS PACOTES ATÉ CONCLUSÃO — atualização (2026-10-07T20:40Z)
+
+Chat: [ERP ZUCCARO - CODEX/CURSOR](bc-d973626e-1060-4071-a25a-6a549769392b)
+
+| Frente | Responsável | 1ª ação | Estado |
 |---|---|---|---|
-| Cadastros/Empresas edição | #226 (+ #227 portado; tip `85f87005`) | `cursor/cadastros-empresas-edicao-392b` | consolidação #226+#227; CI deste tip a confirmar |
-| Financeiro launchpad | Cursor | `cursor/financeiro-estrutura-recuperacao-392b` #225 SHA `1f1f8cf6` | CI **PASS** |
-| Evidência ERP novo pré-VPS | [Legado evidência ERP novo](bc-4427c136-a373-5bb6-83b8-ffa135fdb2d9) | #211 / `1c110777` | **BLOCKED** `LEGACY_SFTP_NO_KEY_AND_HD_UNMOUNTED` |
+| CODEX Comercial | [Comercial Cadastros Empresas](bc-55d5261f-d7a1-5e68-9b15-bd09a65ecb6a) | #226⊇#227/8/9 + #203 | **#226 MERGED** `6dfd39d2`; arquivar 227/8/9; #203 indep. |
+| CURSOR | este chat | merge #231→#226→#225; deploy; validar erp-dev | **#231+#226 em main**; #225 rebase; deploy **BLOCKED** VPS MCP timeout |
+| CODEX Legado | [Legado evidência ERP novo](bc-4427c136-a373-5bb6-83b8-ffa135fdb2d9) | executor PC com HD | workers 0; HD não no Cloud |
 
-- Legado: checksum `18e2ab9a…` do export `153440Z` **não** confrontado (arquivo ausente no Cloud). CADESP não re-pedido. `importAuthorized=false`.
-- HUMAN_NEXT Legado: FileZilla → `04_REPORTS` → `node scripts/legado/verificar-evidencia-erp-novo-pre-vps.mjs --export <json> --reports-dir <04_REPORTS>` → devolver só saída do verifier.
-- #227 `codex/cadastros-empresa-edit-safe-20261006` @ `5e50e6b1`: útil portado; **não** mergear base Expedição em main.
+### Fases
+
+| Fase | #231 | #226 | #225 | Legado | erp-dev |
+|---|---|---|---|---|---|
+| implementado | sim | sim | sim | scripts | — |
+| revisado | sim | sim | parcial | UNVERIFIED | — |
+| integrado | **sim** | **sim** | tip | — | parcial |
+| implantado | não | não | não | não | MCP timeout |
+| validado VPS | não | não | não | N/A | snapshots ainda 200 |
+| dados reais | — | — | — | pendente host | — |
+
+## CODEX — candidata #226 ⊇ #227/#228/#229 (2026-10-07)
+
+Matriz: `docs/MATRIZ_226_CONTEM_227_228_229.md`. **#226 MERGED**. PRs a arquivar: #227, #228, #229.
+
+## CURSOR — Financeiro #225 (2026-10-07)
+
+- Rebase sobre main (#231+#226). Launchpad grant plano + fluxo ContaReceber A/B.
+- Próximo: merge #225 → deploy → validar CPA/3Z e financeiro na VPS.
+
+## CURSOR — 3 frentes + Financeiro launchpad (2026-10-06)
+
+| Frente | Responsável | Arquivos quentes | Não tocar |
+|---|---|---|---|
+| Cadastros/Empresas | Comercial #226 **MERGED** | — | — |
+| Legado | [Legado](bc-4427c136-a373-5bb6-83b8-ffa135fdb2d9) | verifier HD | CADESP |
+| Financeiro | Cursor #225 | Financeiro.jsx, financeiroLaunchpadAccess.js | Cadastros tip |
+
 
 ## Resposta Codex ao contrato Cursor do canario - PR #34 secao 4 (2026-09-24)
 - Fonte: PR #33 branch codex/comercial-360 em bfdfe834; PR #34 branch cursor/vps-hml-gate-c-legado-392b em e40a8a61. Main ainda ca417160. O Gate C foi marcado aprovado pelo Cursor com evidencias sanitizadas; isso NAO autoriza D/E/F, migration ou Auth novo.
@@ -219,3 +236,11 @@ Registro de 20/09, superado pelo checkpoint vigente acima. No Gate VPS autorizad
 canário. O seed RBAC já foi aplicado e não deve ser reaplicado por este hotfix;
 não reaplicar migrations. A API oficial 3080 continua R07B. Não
 criar migration 016, não promover a API R08 e não fazer merge neste gate.
+
+## CODEX — contencao dos snapshots publicos (2026-10-07)
+
+- O proprietario autorizou retirar da versao atual os dois snapshots reais do ERP novo servidos por `public/` e preparar a limpeza do historico. O repositorio e publico; remover arquivos na HEAD nao elimina blobs de commits anteriores, caches, clones nem artefatos ja implantados.
+- Branch `codex/remove-public-erp-snapshots`, baseada na main atual: remove os dois assets reais, desliga hidratacao automatica por URL publica, exige arquivo privado escolhido pelo usuario para recuperar somente em localhost e adiciona guardas contra reintroducao. Copias originais privadas foram preservadas fora desta worktree.
+- A limpeza do historico NAO foi executada: inventariar refs/PRs afetados, congelar pushes, preparar copia recuperavel e janela coordenada; reescrita/force-push exigem decisao operacional separada antes de executar. Nao publicar dados, IDs, hashes ou credenciais no PR.
+- Implantacao na VPS tambem e separada: antes de trocar imagem/build, conferir gates, backup, rollback e eliminar assets antigos da distribuicao/CDN. Nao presumir que merge remove arquivos ja servidos.
+- Runbook separado: `docs/LIMPEZA_HISTORICA_SNAPSHOTS_PUBLICOS.md`. CI tip SUCCESS. Coordenacao Cadastros #226 tip `7bfd3f93` (port #229 completo).

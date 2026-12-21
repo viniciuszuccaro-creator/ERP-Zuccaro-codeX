@@ -30,6 +30,7 @@ export function hasCadastroEntityPermission(entityName, action, checkers = {}) {
   const canEdit = typeof checkers.canEdit === 'function' ? checkers.canEdit : null;
   const canDelete = typeof checkers.canDelete === 'function' ? checkers.canDelete : null;
 
+  // #229: mestres = gate Organizacional do backend local (sem Sistema.* / Cadastros.Empresa sozinho).
   if (isTenantMasterEntity(entity)) {
     if (act === 'visualizar') return Boolean(hasPermission && hasPermission('Cadastros', 'Organizacional', 'visualizar'));
     if (act === 'criar') return Boolean(canCreate && canCreate('Cadastros', 'Organizacional'));
@@ -38,20 +39,15 @@ export function hasCadastroEntityPermission(entityName, action, checkers = {}) {
     return false;
   }
 
-  const cadastrosOk = (() => {
-    if (act === 'visualizar') {
-      return Boolean(
-        hasPermission
-        && (hasPermission('Cadastros', entity, 'visualizar') || hasPermission('Cadastros', null, 'visualizar')),
-      );
-    }
-    if (act === 'criar') return Boolean(canCreate && (canCreate('Cadastros', entity) || canCreate('Cadastros', null)));
-    if (act === 'editar') return Boolean(canEdit && (canEdit('Cadastros', entity) || canEdit('Cadastros', null)));
-    if (act === 'excluir') return Boolean(canDelete && (canDelete('Cadastros', entity) || canDelete('Cadastros', null)));
-    return false;
-  })();
-  if (cadastrosOk) return true;
-
+  if (act === 'visualizar') {
+    return Boolean(
+      hasPermission
+      && (hasPermission('Cadastros', entity, 'visualizar') || hasPermission('Cadastros', null, 'visualizar')),
+    );
+  }
+  if (act === 'criar') return Boolean(canCreate && (canCreate('Cadastros', entity) || canCreate('Cadastros', null)));
+  if (act === 'editar') return Boolean(canEdit && (canEdit('Cadastros', entity) || canEdit('Cadastros', null)));
+  if (act === 'excluir') return Boolean(canDelete && (canDelete('Cadastros', entity) || canDelete('Cadastros', null)));
   return false;
 }
 

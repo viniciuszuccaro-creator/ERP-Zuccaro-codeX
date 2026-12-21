@@ -1,81 +1,96 @@
-## SHA FINAL consolidacao Cadastros (2026-10-07)
-
-- Codigo unificado: `92799ccf` (teste `cadastro-empresa-edicao` + Completo sobre tip Comercial `f64e89a5`).
-- HEAD PR #226: `43cc2d74` (parecer Cursor docs acima do codigo).
-- Tip #227 `5e50e6b1`: referencia apenas — nao mergear (base Expedicao).
-- Testes locais: `cadastro-empresa-edicao` + `cadastros-empresa-edicao-load` **19/19**.
-- Diff vs `main`: ~16 arquivos Cadastros (sem Expedicao).
-
-## PARECER CURSOR — #226 consolidada `f64e89a5` (2026-10-07)
+## CODEX — #226 MERGED; tip branch pós-merge limpo (2026-10-07)
 
 | Campo | Valor |
 |---|---|
-| Veredito | **APROVAR merge #226 → main** |
-| Código | `f64e89a5` CI SUCCESS `37613106916` |
-| Testes locais tip | **29/29** |
-| #227 | **não mergear** (base Expedição); conteúdo portado — arquivar após merge #226 |
-| Parecer | `docs/PARECER_CURSOR_226_SHA_f64e89a5.md` |
-| Agente | [Comercial Cadastros Empresas](bc-55d5261f-d7a1-5e68-9b15-bd09a65ecb6a) |
+| Merge | `6dfd39d2` · tip código `5271da58` |
+| Matriz | #226 ⊇ #227/#228/#229 — `docs/MATRIZ_226_CONTEM_227_228_229.md` |
+| Gate | UI ≡ localBase44 só Organizacional |
+| PRs arquivar | #227, #228, #229 (sem close sem HUMAN; gh comment negado) |
+| Main | `5c81a542` (#231+#226+#225+#233) |
+| Indep. | #203 rebase main |
+| VPS | MCP timeout |
 
-## UNIFICACAO tip Comercial+Cursor #227→#226 (2026-10-07)
+## TRÊS PACOTES — integrado em main (2026-10-07T20:45Z)
 
-- Base única: tip Comercial `f64e89a5` em #226 (`main`).
-- Complemento Cursor: `tests/cadastro-empresa-edicao.test.js` (leitura/auditoria/sessão local) + `EmpresaFormCompleto` gate Organizacional/ID.
-- Branch agente: `cursor/cadastros-empresas-227-no-226-593f`. Tip #227 `5e50e6b1` **não** mergear (Expedição).
-
-## CODEX — consolidação #226+#227 Cadastros Empresa (2026-10-07)
+## CODEX — tip #226 CI verde pós-matriz (2026-10-07)
 
 | Campo | Valor |
 |---|---|
-| Destinatário | CODEX COMERCIAL 360 |
-| Veículo | **#226** `cursor/cadastros-empresas-edicao-392b` contra `main` — **sem** merge da base Expedição |
-| De #226 | tenant master `group_id`; `cadastroEditLoadPolicy`; `getInContext`; deep-merge forms; `userTemAcessoEmpresa` string[]; `localBase44` |
-| De #227 `5e50e6b1` | `loadEmpresaForEdit` + `isEditRequestCurrent`; edição Empresa só após leitura completa; ID somente leitura; não reenvia `configuracao_fiscal` no update; certificado `Cadastros.Empresa.Certificado.editar`; Bloco5 gate `Organizacional` |
-| RBAC unificado | `Cadastros.Organizacional` **ou** `Cadastros.Empresa` **ou** `Sistema.Empresas` (fail-closed; sem bypass role=admin) |
-| Testes | `cadastros-empresa-edicao-load` + `contexto-multiempresa-policy` **29/29** |
-| Tip | `f64e89a570411dc130f504d277c0b1f8ba81d4b0` |
-| CI | SUCCESS [37613106916](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/37613106916) frontend+backend |
-| PR | https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/226 |
-| #227 | permanece na base Expedição — **não** mergear em main; conteúdo útil portado |
-| Fora | tip-port outbox/DAM; Financeiro; legado; merge main sem HUMAN; promoção 3080 |
-| Próximo | HUMAN merge #226; Expedição (persistência/rollback/idempotência) em arquivos **separados** da candidata |
+| Tip | `5271da58` |
+| Matriz | `docs/MATRIZ_226_CONTEM_227_228_229.md` — #226 ⊇ #227/#228/#229 |
+| Visual ≡ save | só `Cadastros.Organizacional` (UI + localBase44) |
+| Testes | Empresa+policy+snapshot guard **40/40** |
+| CI | SUCCESS frontend+backend |
+| PRs arquivar | #227, #228, #229 (não fechar sem HUMAN; `gh comment` negado) |
+| Indep. | #203 `8784842f` CI SUCCESS |
+| VPS | MCP timeout (auth válida) |
+| Próximo | HUMAN merge #226 → #225 → #203 |
 
-## ORDEM 3 FRENTES — chat principal (2026-10-07)
+## TRÊS PACOTES — integração pós-#231 (2026-10-07)
 
-| Frente | Agente / PR | Primeira ação executada |
+
+
+Chat: [ERP ZUCCARO - CODEX/CURSOR](bc-d973626e-1060-4071-a25a-6a549769392b)
+Main tip: `e2c51d84` (#231 + #226 + #225).
+
+| Fase | #231 snapshots | #226 Cadastros | #225 Financeiro | Legado | erp-dev |
+|---|---|---|---|---|---|
+| implementado | sim | sim | sim | scripts/verifier | — |
+| revisado | sim | sim | parcial (fluxo real local) | UNVERIFIED cloud | — |
+| integrado | **MERGED** `c0efab11` | **MERGED** `6dfd39d2` | **MERGED** `e2c51d84` | — | código em main |
+| implantado | **não** | **não** | **não** | não | **BLOCKED** VPS MCP timeout; workers 0; sem SSH neste Cloud |
+| validado VPS | **não** — assets ainda HTTP 200 (~13.8MB / ~1.0MB) | **não** | **não** | N/A | RUNTIME-08B pré-promoção |
+| dados reais | — | — | — | pendente host com HD | — |
+
+**Pendência concreta de implantar:** Hostinger VPS MCP `vps_virtual-machines_list` timeout (−32001); self-hosted workers = 0; sem chave SSH no ambiente Cloud. Autorização válida ≠ conexão efetiva.
+
+**Arquivar (não mergear):** #227, #228, #229. Lote indep. Comercial: #203. Auth local #230 ≠ Auth VPS.
+
+| Frente | Responsável | Próxima ação |
 |---|---|---|
-| Comercial | bc-55d5261f + bc-88244dac · #226/#227 | Consolidação #227→#226 **executada** (código neste tip) |
-| Cursor | chat principal · pareceres + #225 | Pareceres SHA `5e50e6b1` e `1f1f8cf6` |
-| Legado | bc-4427c136 · #211 | Retomado: transferência confirmada → checksum |
+| CODEX Comercial | [bc-55d5261f](bc-55d5261f-d7a1-5e68-9b15-bd09a65ecb6a) | #203 outbox; confirmar arquive 227/8/9 |
+| CURSOR | este chat | desbloquear VPS (MCP/SSH/worker) → backup → build/promover main `e2c51d84` → validar CPA/3Z + financeiro + snapshots 404 |
+| CODEX Legado | [bc-4427c136](bc-4427c136-a373-5bb6-83b8-ffa135fdb2d9) | `executar-verifier-host-local.sh` no PC com D:; staging real |
 
-Encaminhamento ≠ implementação concluída. Checksum Legado continua entrega separada.
+## TRÊS PACOTES — pós-merge #231+#226 (2026-10-07)
 
-## CI — Cadastros #226 consolidado (2026-10-06)
+| Fase | #231 | #226 Cadastros | #225 Financeiro | Legado | erp-dev |
+|---|---|---|---|---|---|
+| implementado | sim | sim | launchpad + fluxo real | scripts | — |
+| revisado | sim | sim | parcial | UNVERIFIED cloud | — |
+| integrado | **MERGED** `c0efab11` | **MERGED** `6dfd39d2` | tip rebase (este) | — | parcial em main |
+| implantado | não | não | não | não | MCP timeout |
+| validado VPS | pendente | pendente | pendente | N/A | RUNTIME-08B; snapshots HTTP 200 |
+| dados reais | — | — | — | pendente host | — |
 
-- SHA `f9b926e2`: `erp-runtime-ci` frontend/backend **PASS** (4 checks).
-- Tip Comercial `85f87005` permanece referência; merge via #226 apenas.
+Ordem restante: merge **#225** → deploy com backup/rollback. Arquivar #227/#228/#229.
 
-## PARECER — tip Comercial Cadastros `85f87005` vs #226 (2026-10-06)
+## CURSOR — Financeiro #225 rebase pós-#226 (2026-10-07)
 
-- Tip [Comercial Cadastros Empresas](bc-55d5261f-d7a1-5e68-9b15-bd09a65ecb6a): CI PASS, helpers `getInContext`/merge/RBAC Sistema.Empresas.
-- **Não mergear** a branch tip (base Expedição). Conteúdo portado para #226 + `cadastroEditLoadPolicy.js`.
-- Detalhe: `docs/PARECER_CURSOR_CADASTROS_EMPRESA_85f87005.md`.
+- Integra main com #231+#226. Launchpad + fluxo real multiempresa preservados.
+- Veredito: **APROVAR/merge #225** após CI tip. Validação erp-dev pendente (deploy BLOCKED MCP).
 
-## CURSOR — Cadastros Gerais Empresas edição (2026-10-06)
+## CURSOR — Financeiro #225 fluxo real (2026-10-07)
+
+- Teste `financeiro-contexto-fluxo-real`: ContaReceber isolada empresa A/B via localBase44.
+- Grant plano 15 cards + granular. **Não** equivale a validação erp-dev.
+
+## CODEX — coordenação #231 snapshots (2026-10-07)
 
 | Campo | Valor |
 |---|---|
-| Tarefa | Primeira entrega 3 frentes: abrir/visualizar/editar/salvar Empresa sem perda |
-| Branch | `cursor/cadastros-empresas-edicao-392b` |
-| Base | `main` |
-| Causa raiz | (1) lista Empresa filtrava por `empresa_id` do contexto; (2) edição usava row parcial sem get completo; (3) save carimbava `empresa_id` do contexto; (4) form sem deep-merge nested; (5) vínculos string[] falhavam em `userTemAcessoEmpresa` |
-| Mudança | Tenant masters por `group_id`; load `getEntityRecord` + bloqueio save incompleto; forms preservam id/group; vínculos string\|objeto |
-| Arquivos | `VisualizadorUniversalEntidadeV24.jsx`, `EmpresaForm.jsx`, `EmpresaFormCompleto.jsx`, `localBase44Client.js`, `contextoMultiempresaPolicy.js`, testes |
-| Multiempresa/RBAC | Fail-closed preservado; sem desligar segurança |
-| Testes | `contexto-multiempresa-policy` + `cadastros-empresa-edicao-load` |
-| Pendências | HTTP Postgres Empresa fora do piloto (IndexedDB); admin vínculos HTTP = gate separado |
-| CI | `erp-runtime-ci` frontend/backend **PASS** no SHA `1c9f8234` |
-| Frentes | Financeiro #225 CI PASS; Legado BLOCKED FileZilla; este lote = Cadastros #226 |
+| Estado | **MERGED** `c0efab11` |
+| Guard | `tests/public-snapshot-exposure-guard.test.js` |
+| Histórico | runbook separado — sem rewrite |
+| erp-dev | ainda HTTP 200 nos snapshots até deploy |
+
+## CODEX — #226 Cadastros (2026-10-07)
+
+**MERGED** `6dfd39d2`. Gate só `Cadastros.Organizacional`. Arquivar #227/#228/#229.
+
+## CURSOR — Financeiro estrutura / launchpad RBAC (2026-10-06)
+
+Helper `canViewFinanceLaunchpadModule` + ModuleTabs Financeiro. 15 submódulos. Fail-closed.
 
 ---
 
@@ -11636,8 +11651,21 @@ Checklist inicial:
 - Delta focado 37 frontend + 7 backend PASS; backend completo 281 PASS/0 FAIL/16 SKIP; typecheck/build backend, lint, audit, diff-check e build SPA runner PASS. CI/revisão do HEAD corrigido necessárias. Aprovação/CI do d336734f não autorizam este delta; nenhum merge/grant/deploy realizado.
 - Completação dos paths B2 conferida nos callers reais: Configurações.Fiscal/Integrações/IA/ConflictPolicy/Notificações incluídos explicitamente; painel de notificações existente corrigido de sequência de aliases para path Configurações.Notificações, sem remover funcionalidade nem autorizar paths desconhecidos. Testes backend e hook real cobrem todos esses paths.
 
-## CODEX — gate único de mestres organizacionais após #226 (2026-10-07)
+## CODEX — retirada de snapshots reais do bundle publico (2026-10-07)
 
+| Campo | Estado |
+|---|---|
+| Objetivo | Conter exposicao de snapshots reais do ERP novo no repositorio e nos assets publicos atuais |
+| Causa | Dois JSONs reais em `public/`; modo local e pagina de recuperacao buscavam automaticamente o snapshot por URL publica |
+| Mudanca | Retirados os dois assets da branch; hidratacao automatica removida; recuperacao local exige selecao explicita de arquivo e bloqueia host remoto; ignore e testes impedem regressao |
+| Seguranca | Nenhum valor real no diff novo; copias privadas preservadas; historico Git e build implantado ainda exigem tratamento coordenado |
+| Multiempresa | Recuperacao manual rejeita Grupo/Empresa incoerentes e IDs duplicados; nenhuma carga operacional afetada |
+| Testes | Foco 4/4, audit:baseline, lint, build e diff-check PASS; `dist` sem os dois assets. `npm test` raiz falha em guards bash/VPS no Windows; typecheck raiz falha amplamente fora do diff. Sem WSL/Docker local; CI Linux e gate de merge pendentes |
+| Pendencia | PR/CI/revisao e gate de implantacao; preparar limpeza de historico sem executar force-push nesta etapa |
+
+## Notas preservadas da PR #229
+
+## CODEX — gate único de mestres organizacionais após #226 (2026-10-07)
 - Base #226 `566d4552` (que já consolida conteúdo #227); #228 `9ab5ec5a` mantém recorte alternativo em base Expedição e não foi mesclada. Causa comprovada: o helper/Bloco5 liberavam Empresa e GrupoEmpresarial por aliases `Sistema.*` ou Cadastros amplo, enquanto o cliente local exige `Cadastros.Organizacional`, gerando botão acionável e gravação negada.
 - Corrigidos helper e cartão existentes para usar somente o gate efetivo, preservando os demais cadastros. Teste cobre negação de aliases, autorização Organizacional, abertura completa, falha/retentativa e troca de contexto: 19/19 focados. Não houve alteração de CNPJ real, migration, VPS ou importação.
 - Próximo P0: CI e revisão independente deste HEAD; homologação visual com sessão administrativa legítima e API/PostgreSQL isolados permanecem gates antes de merge/deploy.

@@ -1413,9 +1413,11 @@ const auditLocalTotpAttempt = ({ success, reason, groupId, empresaId, sessionId 
 
 const assertLocalMutationAllowed = (entityName, action, recordId = null) => {
   if (entityName === 'AuditLog') return;
+  // #229/#226: mestres Empresa/GrupoEmpresarial usam só Cadastros.Organizacional
+  // (ENTITY_PERMISSION_SCOPE) — sem aliases Sistema.Empresas/Grupos.
   const scope = getEntityPermissionScope(entityName);
-  const result = evaluateLocalPermission({ ...scope, entityName, action });
-  if (!result.allowed) {
+  const allowed = evaluateLocalPermission({ ...scope, entityName, action }).allowed;
+  if (!allowed) {
     auditLocalPermissionDenied(entityName, action, recordId);
     throw new Error(`Permissao negada para ${action} em ${entityName}.`);
   }
@@ -1433,7 +1435,9 @@ const assertLocalTituloSettlementAllowed = (entityName, recordId = null) => {
 
 const assertLocalPermissionAny = (entityName, actions = [], recordId = null) => {
   const scope = getEntityPermissionScope(entityName);
-  const allowed = actions.some((action) => evaluateLocalPermission({ ...scope, entityName, action }).allowed);
+  const allowed = actions.some((action) => (
+    evaluateLocalPermission({ ...scope, entityName, action }).allowed
+  ));
   if (!allowed) {
     const primary = actions[0] || 'editar';
     auditLocalPermissionDenied(entityName, primary, recordId);
@@ -1973,8 +1977,9 @@ const normalizeSnapshotRecord = (entityName, raw, topology) => {
   return record;
 };
 
-export const hydrateLocalBase44FromSnapshot = async ({ force = false, includeAuditLog = false, sourceUrl = '/base44-local-core-snapshot.json', onlyEntities = null } = {}) => {
+export const hydrateLocalBase44FromSnapshot = async ({ force = false, includeAuditLog = false, sourceUrl = null, onlyEntities = null } = {}) => {
   if (typeof window === 'undefined') return { imported: false, reason: 'server' };
+  if (!sourceUrl) return { imported: false, reason: 'snapshot-source-required' };
 
   let snapshot;
   try {
