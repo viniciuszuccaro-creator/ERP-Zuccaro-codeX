@@ -184,6 +184,7 @@ export default function DashboardCorporativo() {
 
   const { data: produtos = [], isError: erroProdutos, isPending: carregandoProdutos } = useQuery({
     queryKey: ['produtos-dashboard', grupoAtual?.id],
+    enabled: !isHttpBackendMode,
     queryFn: () => estaNoGrupo
       ? base44.entities.Produto.filter({ group_id: grupoAtual?.id }, '-created_date', 9999)
       : base44.entities.Produto.list('-created_date', 9999),
