@@ -1,6 +1,24 @@
-## Expedição — contrato de leitura para Central 360
+## Comercial 360 — pacote oficial repassado ao HD
 
-Sobre 28ca46561, o endpoint `GET /api/v1/entregas/resumo?data_solicitada=YYYY-MM-DD` usa o intervalo civil America/Sao_Paulo no campo solicitado. Exige Empresa e permissão de visualizar Entrega. Retorna data, fuso, inclusão de canceladas e total `solicitadas`, sem itens ou páginas. Grupo segue fora desse contrato. Antigravity pode usar o total apenas com o rótulo de entregas solicitadas e preservar estados de acesso, erro e zero. Sem publicação em HML nesta entrega.
+A #917 foi integrada em `8f6d3f8498cf8f9a3d8719c013a3cfa990c1e47d`. CI integrado aprovado 5/5. A Nuvem conferiu os 2.239 arquivos do manifesto, o SHA-256 do ZIP e do TAR e o marcador de API e web. O [repasse na #601](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7892802315) contém os checksums e o [artefato 17383036223](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/50666782315/artifacts/17383036223).
+
+Última versão servida comprovada `283178ab0`. HD Externo confirma o hash no destino e valida executor, acesso, espaço, proteção e retorno pareado antes da troca. Após servir a candidata, registrar o SHA de API/web, /ready, login e aceite do orçamento válido, vencimento na virada civil e troca CPA/3Z. O recibo de recebimento, a publicação e o aceite funcional têm provas separadas. A #903 fiscal está fora deste pacote.
+
+## Acessos e integrações — primeira carga CPA e Grupo CPA
+
+A [matriz sanitizada](MATRIZ_ACESSOS_INTEGRACOES.md) separa configuração, teste sintético e operação comprovada por identidade. Nuvem confirmou acesso de desenvolvimento, leitura de PRs e checks GitHub e 73 testes locais no recorte Site CPA/fiscal/canais, sobre `2de2bbc1`. Para Cursor e Antigravity, cada executor confirma o acesso da sua identidade ao HEAD e à branch do recorte quando disponível.
+
+HD Externo mantém publicação, cargas e restauração. O recibo da guarda externa comprova 3/3 objetos cifrados e hashes conferidos. A primeira carga ainda aguarda restauração SQL isolada, conciliação SCI no corte correto e prévia autorizada. O ensaio #906 exige executor isolado com armazenamento privado e ClamAV. O HD comprovou leitura via MCP Hostinger e saúde em `283178ab0`. Console/SSH operacional, SFTP, espaço de pico e proteção no host seguem pendentes. O SQLCMD existe e a instância isolada está parada. [Recibo de acessos do HD](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7892267387). Responsáveis Fiscal, Financeiro e Comunicação liberam as contas de homologação dos provedores antes de qualquer prova autenticada. [Guarda externa](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7891316225)
+
+## HML — sucessora com correção de Condições de Pagamento
+
+Nuvem prepara a sucessora mínima de #795 com a correção da #800. O CI de `4dde1995` passou, e a composição local com #797 passou em 48 testes HTTP/PG16. A #797 segue em revisão própria.
+
+Última HML comprovada: API e web em `283178ab0`, /ready 200. O HD Externo precisa do manifesto e dos hashes do novo pacote e do executor aprovado para a troca e o retorno a `283178ab0`. A #795 ficou em staging. O R2 e as cargas conservam decisões próprias. [Recibo do HD Externo](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7734130735)
+
+## Condições de pagamento — edição concorrente
+
+Fila #601 (7733830042), sobre 28ca46561. Validar a regressão HTTP com PostgreSQL 16 nas duas ordens, incluindo nome, descrição, código legado e encadeamento da auditoria. A entrega segue separada de #795. O HD não tem operação neste recorte.
 
 ## Primeira onda — entrega e reconciliação
 
@@ -4370,3 +4388,8 @@ Arvore original EXETPS: 1.839 arquivos, 2.438.903.826 bytes, todos equivalentes 
 
 - HD Externo recebeu `15830208045` diretamente no D:. ZIP de 4.485.465 bytes conferido contra digest GitHub. Tar SHA-256 `c5703bb3b7d65a79692ed84e9f379f53a21bcf5f41fc56498fefcc982829c992` bateu com o checksum interno; manifestos interno/externo idênticos, 2.240 arquivos e 18.129.288 bytes reconferidos. Marcador web `e7697fa8`; bootstrap da API coincide com o blob do mesmo commit. Ausente `api/fornecedor-read.json`. Prova de recebimento e integridade, não aceite geral nem substituto dos dois pacotes de clone. Sem instalação.
 
+
+## Notas preservadas da PR #797
+
+## Expedição — contrato de leitura para Central 360
+Sobre 28ca46561, o endpoint `GET /api/v1/entregas/resumo?data_solicitada=YYYY-MM-DD` usa o intervalo civil America/Sao_Paulo no campo solicitado. Exige Empresa e permissão de visualizar Entrega. Retorna data, fuso, inclusão de canceladas e total `solicitadas`, sem itens ou páginas. Grupo segue fora desse contrato. Antigravity pode usar o total apenas com o rótulo de entregas solicitadas e preservar estados de acesso, erro e zero. Sem publicação em HML nesta entrega.
