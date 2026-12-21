@@ -13221,3 +13221,9 @@ Objetivo: complementar a branch funcional autoritativa `codex/comercial-expedica
 | Testes | VM HTTP com retries sem efeitos, inclusive NF; foco fiscal+legado 50/50. Audit, lint (1 warning preexistente), build, diff-check PASS no diff final; CI Linux do SHA publicado é gate. `npm test` raiz falha em guards VPS sob Windows e typecheck raiz falha em JSX fora do diff |
 | Pendências | Snapshots privados comparáveis e homologação operacional continuam BLOCKED; sem saldo de abertura, importação ou VPS |
 | Próximo P0 | Prova HTTP integrada por fluxo completo em PostgreSQL isolado e mapeamento de origem/unidade/corte antes da ativação |
+
+## Notas preservadas da PR #219
+
+| Arquivos | `server/src/services/expedicaoStockReconciliation.ts`, CLI offline em `server/scripts/reconcileExpedicaoStock.ts`, testes focados e documentação da Expedição |
+| Mudança | Comparador puro e CLI offline com corte UTC, evidência por linha, precisão decimal, detecção de duplicidade, falta, unidade, quantidade, snapshots vazios e cruzamento de empresas; saída agregada sem IDs/saldos e falha fechado |
+| Testes | Focado final 8/8 (inclui parecer #219 para UTC sem milissegundos e CLI sem vazamento); server `npm test` final 491 pass/0 fail/50 skip; server typecheck, audit, lint (1 warning preexistente), build e diff-check PASS. Typecheck raiz falha em páginas JSX fora do lote; `npm test` raiz falha em guards de VPS sob Windows (ex.: `vps-owner-provision-guard.test.js:478`, esperado 2/obtido null). CI Linux necessária para confirmar SHA remoto |
