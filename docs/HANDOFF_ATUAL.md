@@ -801,3 +801,10 @@ criar migration 016, não promover a API R08 e não fazer merge neste gate.
 - A limpeza do historico NAO foi executada: inventariar refs/PRs afetados, congelar pushes, preparar copia recuperavel e janela coordenada; reescrita/force-push exigem decisao operacional separada antes de executar. Nao publicar dados, IDs, hashes ou credenciais no PR.
 - Implantacao na VPS tambem e separada: antes de trocar imagem/build, conferir gates, backup, rollback e eliminar assets antigos da distribuicao/CDN. Nao presumir que merge remove arquivos ja servidos.
 - Runbook separado: `docs/LIMPEZA_HISTORICA_SNAPSHOTS_PUBLICOS.md`. CI tip SUCCESS. Coordenacao Cadastros #226 tip `7bfd3f93` (port #229 completo).
+
+## Notas preservadas da PR #217
+
+## CURSOR — espelho Comercial diff VPS (2026-10-05)
+- Tip Codex `65fe8fba` espelhado; cruzado com [#216](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/216) e Legado [#211](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/211).
+## CODEX — diagnóstico ERP novo × VPS layouts/flags (2026-10-05)
+Recebido. Branch própria `codex/erp-novo-vps-layout-diff-20261005` (não toca candidata `899ec9b3`). Primeira ação: inventário comprovado em `docs/OPERACAO_DEV_VPS.md` — commit/imagem R07B vs main/candidata, migrations 015 vs 024 vs 037, flags `VITE_*`/`EXPEDICAO_*`, pilotos HTTP, rotas (46 páginas iguais), RBAC/Auth. VPS ao vivo BLOCKED (MCP timeout). Legado: não tratar ausência de tela/cadastro só como importação.
