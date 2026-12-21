@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { createHash } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
+export { preverCondicoesClienteLegado } from './cliente-condicao-previa.mjs';
 export { mapLegadoClienteMasterFields } from './cliente-master-field-mapping.mjs';
 import { resolveProdutoTipoImportacao } from '../../src/components/cadastros/produto/produtoTipoPolicy.js';
 /**
