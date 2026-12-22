@@ -1,5 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { setTimeout as delay } from 'node:timers/promises';
+import { isAppError } from '../src/api/errors.ts';
+import { InMemoryAuditRepository } from '../src/audit/auditRepository.ts';
+import { InMemoryRbacGuard } from '../src/db/rbacGuard.ts';
+import { InMemoryTenantGuard } from '../src/db/tenantGuard.ts';
+import { InMemoryOrcamentoRepository } from '../src/repositories/inMemoryOrcamentoRepository.ts';
+import { PedidoService } from '../src/services/pedidoService.ts';
 import { createDbClient } from '../src/db/client.ts';
 import { loadConfig } from '../src/config/env.ts';
 import { PostgresPedidoRepository } from '../src/repositories/postgresPedidoRepository.ts';
@@ -57,6 +64,78 @@ test('R09 PostgreSQL real: migration de Pedido e posteriores existem uma vez e c
     assert.ok(constraints.rows.some((row) => row.name === 'pedidos_empresa_id_orcamento_id_key'));
   } finally { let error: unknown; try { await cleanup(db, ids); } catch (cause) { error = cause; } finally { await db.end(); } if (error) throw error; }
 });
+
+for (const winner of ['CANCELADO', 'EM_PRODUCAO'] as const) {
+  test(`R09 PostgreSQL real: ${winner} vence e a operação concorrente recebe 409`, {
+    skip: !enabled && 'DATABASE_URL not available', timeout: 30_000,
+  }, async () => {
+    const db = createDbClient(loadConfig({ NODE_ENV: 'test', ERP_ENV: 'dev', REQUIRE_DATABASE: 'true', DATABASE_URL: process.env.DATABASE_URL }));
+    const repo = new PostgresPedidoRepository(db);
+    const ctx = { ...scope, actorId: SEED_IDS.runtimeActorA, requestId: 'r09-status-race' };
+    const audit = new InMemoryAuditRepository();
+    const tenant = new InMemoryTenantGuard();
+    tenant.link(scope.empresaId, scope.groupId);
+    const rbac = new InMemoryRbacGuard();
+    rbac.link({ ...ctx, permissions: { Comercial: { pedido: ['cancelar', 'alterar-status'] } } });
+    const unused = async (): Promise<never> => assert.fail('status não consulta cadastros ou preços');
+    const service = new PedidoService(repo, new InMemoryOrcamentoRepository(), audit, tenant, rbac,
+      { getEmpresaLinkById: unused, getEmpresaLink: unused }, { getById: unused }, { getById: unused },
+      { get: unused }, { get: unused }, { get: unused }, { get: unused }, { resolveSalePrice: unused });
+    const ids: string[] = [];
+    let contender: Promise<unknown> = Promise.resolve(null);
+    try {
+      const { id } = await db.withTenantContext!(scope, async () => repo.create(scope, await input(db), ctx.actorId));
+      ids.push(id);
+      // A primeira transação usa o executor explícito, sem contexto assíncrono herdado pela segunda.
+      await db.withTransaction(async first => {
+        await first.query("SELECT set_config('app.group_id',$1,true),set_config('app.empresa_id',$2,true)", [scope.groupId, scope.empresaId]);
+        const written = await repo.changeStatus(scope, id, winner, ctx.actorId, 'R09 vencedor', first);
+        assert.equal(written?.status, winner);
+        // A segunda sessão reutiliza a própria transação durante a chamada do serviço.
+        let pid: number | undefined;
+        let finished = false;
+        contender = db.withTenantContext!(scope, () => db.withTransaction(async second => {
+          await second.query("SET LOCAL lock_timeout = '10s'");
+          pid = (await second.query<{ pid: number }>('SELECT pg_backend_pid() AS pid')).rows[0].pid;
+          return winner === 'CANCELADO'
+            ? service.transition(ctx, id, 'EM_PRODUCAO')
+            : service.cancel(ctx, id, 'R09 concorrente');
+        })).then(() => null, (error: unknown) => error).finally(() => { finished = true; });
+
+        // Só liberar o COMMIT após o PostgreSQL provar a espera, sem depender do tempo de escalonamento.
+        const deadline = Date.now() + 5000;
+        while (Date.now() < deadline) {
+          if (finished) {
+            const early = await contender;
+            if (early instanceof Error) throw early;
+            assert.fail('A operação concorrente terminou antes do COMMIT');
+          }
+          if (pid && (await first.query<{ blocked: boolean }>(
+            'SELECT pg_backend_pid() = ANY(pg_blocking_pids($1)) AS blocked', [pid],
+          )).rows[0].blocked) return;
+          await delay(10);
+        }
+        assert.fail('A segunda conexão não aguardou a primeira');
+      });
+      const error = await contender;
+      assert.ok(isAppError(error), 'A operação concorrente deve falhar com conflito de estado');
+      assert.equal(error.statusCode, 409);
+      assert.equal(error.code, 'PEDIDO_STATE_CONFLICT');
+      const final = await db.withTenantContext!(scope, () => repo.get(scope, id));
+      assert.equal(final?.status, winner);
+      assert.equal(final?.ativo, winner !== 'CANCELADO');
+      const history = await db.withTenantContext!(scope, () => repo.history(scope, id));
+      assert.deepEqual(history.map(row => [row.status_anterior, row.status_novo, row.motivo]), [
+        [null, 'EM_ABERTO', null],
+        ['EM_ABERTO', winner, 'R09 vencedor'],
+      ]);
+      assert.equal(audit.entries.length, 0);
+    } finally {
+      await contender;
+      try { await db.withTenantContext!(scope, () => cleanup(db, ids)); } finally { await db.end(); }
+    }
+  });
+}
 
 test('R09 PostgreSQL real: sequencia concorrente na empresa nao colide', { skip: !enabled && 'DATABASE_URL not available' }, async () => {
   const db = createDbClient(loadConfig({ NODE_ENV: 'test', ERP_ENV: 'dev', REQUIRE_DATABASE: 'true', DATABASE_URL: process.env.DATABASE_URL }));

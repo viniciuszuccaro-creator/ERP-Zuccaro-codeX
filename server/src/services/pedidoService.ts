@@ -375,7 +375,7 @@ export class PedidoService {
     return this.repo.withTransaction(async (executor) => {
       if(executor)await executor.query("SELECT set_config('app.group_id',$1,true),set_config('app.empresa_id',$2,true)",[scope.groupId,scope.empresaId]);
       await this.prepare(ctx,'alterar-status',executor);
-      const before = await this.requirePedido(scope, id, executor);
+      const before = await this.requirePedido(scope, id, executor, true);
       if (!this.allowedTransition(before, target as PedidoStatus)) this.stateConflict();
       await this.prepare(ctx,'alterar-status',executor);
       const after = await this.repo.changeStatus(scope, id, target as PedidoStatus, ctx.actorId!, motivo as string | undefined, executor);
@@ -392,7 +392,7 @@ export class PedidoService {
     return this.repo.withTransaction(async (executor) => {
       if(executor)await executor.query("SELECT set_config('app.group_id',$1,true),set_config('app.empresa_id',$2,true)",[scope.groupId,scope.empresaId]);
       await this.prepare(ctx,'cancelar',executor);
-      const before = await this.requirePedido(scope, id, executor);
+      const before = await this.requirePedido(scope, id, executor, true);
       if (before.status !== 'EM_ABERTO') this.stateConflict();
       await this.prepare(ctx,'cancelar',executor);
       const after = await this.repo.changeStatus(scope, id, 'CANCELADO', ctx.actorId!, motivo as string | undefined, executor);
@@ -574,7 +574,7 @@ export class PedidoService {
     }, executor);
   }
 
-  private async requirePedido(scope: PedidoScope, id: string, executor?: DbQueryExecutor) { const row = await this.repo.get(scope, id, executor); if (!row) throw new AppError(404, 'PEDIDO_NOT_FOUND', 'Pedido not found'); return row; }
+  private async requirePedido(scope: PedidoScope, id: string, executor?: DbQueryExecutor, lock = false) { const row = await this.repo.get(scope, id, executor, lock); if (!row) throw new AppError(404, 'PEDIDO_NOT_FOUND', 'Pedido not found'); return row; }
   private async auditRow(ctx: RequestContext, action: AuditAction, before: Pedido | null, after: Pedido, executor?: DbQueryExecutor) { await this.audit.append({ groupId: ctx.groupId, empresaId: ctx.empresaId, actorId: ctx.actorId, actorEmail: ctx.actorEmail, entity: 'Pedido', entityId: after.id, action, beforeData: before ? pedidoAuditSnapshot(before) : undefined, afterData: pedidoAuditSnapshot(after), requestId: ctx.requestId, ipAddress: ctx.ipAddress }, executor); }
   private assertId(id: string, field: string) { if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) throw new AppError(400, 'VALIDATION_ERROR', `Invalid ${field}`); }
   private validation(details: unknown): never { throw new AppError(422, 'VALIDATION_ERROR', 'Invalid Pedido payload', details); }
