@@ -166,3 +166,13 @@ test('título recebido da segunda página entra no total paginado e some na leit
   assert.doesNotMatch(src, /leituraPronta \|\| !contextoValido \|\| !canViewRelatorio/);
   assert.match(src, /canViewRelatorio/);
 });
+
+test('página inválida após primeira página cheia rejeita o relatório sem liberar total parcial', async () => {
+  const primeira = Array.from({ length: 200 }, (_, id) => ({ id, valor: 1 }));
+  for (const paginaInvalida of [null, { data: [] }, [null]]) {
+    await assert.rejects(
+      lerTitulosPaginados(async (_filtro, _ordem, _limite, skip) => skip === 0 ? primeira : paginaInvalida, {}),
+      { message: 'RELATORIO_FINANCEIRO_PAGINA_INVALIDA' },
+    );
+  }
+});

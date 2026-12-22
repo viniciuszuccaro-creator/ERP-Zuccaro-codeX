@@ -87,7 +87,11 @@ export async function lerTitulosPaginados(lerPagina, filtro, order = '-data_venc
   let skip = 0;
   for (;;) {
     const batch = await lerPagina(filtro, order, RELATORIO_FINANCEIRO_BATCH, skip);
-    if (!Array.isArray(batch) || batch.length === 0) break;
+    if (!Array.isArray(batch) || batch.length > RELATORIO_FINANCEIRO_BATCH
+      || batch.some((titulo) => !titulo || typeof titulo !== 'object' || Array.isArray(titulo))) {
+      throw new Error('RELATORIO_FINANCEIRO_PAGINA_INVALIDA');
+    }
+    if (batch.length === 0) break;
     todos.push(...batch);
     if (batch.length < RELATORIO_FINANCEIRO_BATCH) break;
     skip += batch.length;

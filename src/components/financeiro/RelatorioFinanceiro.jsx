@@ -84,9 +84,7 @@ export default function RelatorioFinanceiro({ empresaId, windowMode = false }) {
   });
   const contasReceber = receberQuery.data || [];
   const contasPagar = pagarQuery.data || [];
-  const leituraFalhou = receberQuery.isError || pagarQuery.isError;
-  const leituraPendente = receberQuery.isPending || pagarQuery.isPending;
-  const leituraPronta = contextoValido && canViewRelatorio && !leituraFalhou && !leituraPendente;
+  const leituraPronta = contextoValido && canViewRelatorio && receberQuery.isSuccess;
 
   const receberFiltradas = filtrarTitulosRelatorio(contasReceber, {
     empresaId: empresaSelecionadaId,
@@ -135,21 +133,28 @@ export default function RelatorioFinanceiro({ empresaId, windowMode = false }) {
           </AlertDescription>
         </Alert>
       )}
-      {contextoValido && canViewRelatorio && leituraFalhou && (
-        <Alert className="border-red-300 bg-red-50" data-estado="erro">
-          <AlertDescription>
-            Não foi possível ler os títulos deste relatório. O total não foi confirmado.
-          </AlertDescription>
-        </Alert>
+      {contextoValido && canViewRelatorio && (
+        [['Contas a Receber', receberQuery], ['Contas a Pagar', pagarQuery]].map(([carteira, consulta]) => {
+          if (consulta.isError) {
+            return (
+              <Alert key={carteira} className="border-red-300 bg-red-50" data-estado="erro">
+                <AlertDescription>{carteira} indisponível. O total da carteira não foi confirmado.</AlertDescription>
+              </Alert>
+            );
+          }
+          if (consulta.isPending) {
+            return (
+              <Alert key={carteira} className="border-slate-200 bg-white" data-estado="carregando">
+                <AlertDescription>Carregando {carteira}.</AlertDescription>
+              </Alert>
+            );
+          }
+          return null;
+        })
       )}
-      {contextoValido && canViewRelatorio && !leituraFalhou && leituraPendente && (
-        <Alert className="border-slate-200 bg-white" data-estado="carregando">
-          <AlertDescription>Carregando títulos do relatório financeiro.</AlertDescription>
-        </Alert>
-      )}
-      {leituraPronta && contasReceber.length === 0 && contasPagar.length === 0 && (
+      {leituraPronta && contasReceber.length === 0 && (
         <Alert className="border-slate-200 bg-white" data-estado="vazio">
-          <AlertDescription>Nenhum título confirmado neste grupo e empresa.</AlertDescription>
+          <AlertDescription>Nenhum título a receber confirmado neste contexto.</AlertDescription>
         </Alert>
       )}
       {/* Filtros */}
