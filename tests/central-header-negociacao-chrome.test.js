@@ -63,16 +63,27 @@ test('Chrome real: HeaderNegociacao exibe contexto, edita prazo e atualiza estad
             return () => clearTimeout(t);
           }, []);
           return (
-            <HeaderNegociacao
-              negociacao={negociacao}
-              empresa={{ id: 'e1', nome: 'Zuccaro Matriz' }}
-              dados={dados}
-              sujo={sujo}
-              onAlterar={(campo, valor) => {
-                setDados((d) => ({ ...d, [campo]: valor }));
-                setSujo(true);
-              }}
-            />
+            <div>
+              <HeaderNegociacao
+                negociacao={negociacao}
+                empresa={{ id: 'e1', nome: 'Zuccaro Matriz' }}
+                dados={dados}
+                sujo={sujo}
+                onAlterar={(campo, valor) => {
+                  setDados((d) => ({ ...d, [campo]: valor }));
+                  setSujo(true);
+                }}
+              />
+              <div id="leitura-invalida-1">
+                <HeaderNegociacao negociacao={{ ...negociacao, validade: '2026-02-31' }} empresa={{ id: 'e1', nome: 'Zuccaro Matriz' }} />
+              </div>
+              <div id="leitura-invalida-2">
+                <HeaderNegociacao negociacao={{ ...negociacao, validade: '2026-02-31T12:00:00Z' }} empresa={{ id: 'e1', nome: 'Zuccaro Matriz' }} />
+              </div>
+              <div id="leitura-bissexto">
+                <HeaderNegociacao negociacao={{ ...negociacao, validade: '2028-02-29' }} empresa={{ id: 'e1', nome: 'Zuccaro Matriz' }} />
+              </div>
+            </div>
           );
         }
         createRoot(document.getElementById('root')).render(<App />);
@@ -124,6 +135,9 @@ test('Chrome real: HeaderNegociacao exibe contexto, edita prazo e atualiza estad
     assert.match(dom, /ORC-777/);
     assert.match(dom, /Obra Centro/);
     assert.match(dom, /Alterações não salvas/);
+    assert.match(dom, /id="leitura-invalida-1"[\s\S]*?Validade:(?:<!-- -->)?\s*—/);
+    assert.match(dom, /id="leitura-invalida-2"[\s\S]*?Validade:(?:<!-- -->)?\s*—/);
+    assert.match(dom, /id="leitura-bissexto"[\s\S]*?Validade:(?:<!-- -->)?\s*29\/02\/2028/);
   } finally {
     server.close();
     await rm(userDataDir, { recursive: true, force: true });

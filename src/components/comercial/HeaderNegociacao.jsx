@@ -18,14 +18,27 @@ const ESTILO_SITUACAO = Object.freeze({
   cancelado: 'bg-red-100 text-red-800 border-red-200',
 });
 
+const SP_FMT = new Intl.DateTimeFormat('pt-BR', { timeZone: 'America/Sao_Paulo' });
+
+const dataCalendarioValida = (ano, mes, dia) => {
+  const dt = new Date(Date.UTC(ano, mes - 1, dia));
+  return dt.getUTCFullYear() === ano && dt.getUTCMonth() === mes - 1 && dt.getUTCDate() === dia;
+};
+
 const dataCurtaSP = (valor) => {
   if (!valor) return '—';
-  if (typeof valor === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(valor)) {
-    const [a, m, d] = valor.split('-');
-    return `${d}/${m}/${a}`;
+  if (typeof valor === 'string') {
+    const m = /^(\d{4})-(\d{2})-(\d{2})(?:$|T)/.exec(valor.trim());
+    if (m) {
+      const [ano, mes, dia] = [Number(m[1]), Number(m[2]), Number(m[3])];
+      if (!dataCalendarioValida(ano, mes, dia)) return '—';
+      if (/^\d{4}-\d{2}-\d{2}$/.test(valor.trim())) {
+        return `${String(dia).padStart(2, '0')}/${String(mes).padStart(2, '0')}/${ano}`;
+      }
+    }
   }
-  const d = new Date(valor);
-  return Number.isNaN(d.getTime()) ? String(valor) : d.toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
+  const d = valor instanceof Date ? valor : new Date(valor);
+  return Number.isNaN(d.getTime()) ? '—' : SP_FMT.format(d);
 };
 
 function Chip({ icon: Icon, children, testId }) {
