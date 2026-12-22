@@ -134,7 +134,10 @@ export default function RelatorioFinanceiro({ empresaId, windowMode = false }) {
         </Alert>
       )}
       {contextoValido && canViewRelatorio && (
-        [['Contas a Receber', receberQuery], ['Contas a Pagar', pagarQuery]].map(([carteira, consulta]) => {
+        [
+          { carteira: 'Contas a Receber', consulta: receberQuery },
+          { carteira: 'Contas a Pagar', consulta: pagarQuery },
+        ].map(({ carteira, consulta }) => {
           if (consulta.isError) {
             return (
               <Alert key={carteira} className="border-red-300 bg-red-50" data-estado="erro">
