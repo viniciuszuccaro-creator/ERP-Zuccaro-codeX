@@ -138,7 +138,7 @@ export function contextoAtendimentoConfirmado({
       confirmado: false,
     };
   }
-  if (cliente.id && String(cliente.id) !== String(clienteId)) {
+  if (!cliente.id || String(cliente.id) !== String(clienteId)) {
     return {
       completo: true,
       clienteCorresponde: false,
@@ -201,7 +201,7 @@ export function contextoAtendimentoConfirmado({
       confirmado: false,
     };
   }
-  if (negCli && String(negCli) !== String(clienteId)) {
+  if (!negCli || String(negCli) !== String(clienteId)) {
     return {
       completo: true,
       clienteCorresponde: true,

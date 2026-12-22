@@ -88,7 +88,8 @@ export default function PainelAtendimento({
 
   const empresaId = empresaAtual?.id || null;
   const groupId = grupoAtual?.id || null;
-  const clienteId = negociacao?.cliente_id || cliente?.id || null;
+  const clienteId =
+    negociacao?.cliente_id || negociacao?.registro?.cliente_id || null;
   const negociacaoChave =
     negociacao?.chave || negociacao?.id || negociacao?.numero || null;
   const contextoChave = `${groupId || ''}:${empresaId || ''}:${negociacaoChave || ''}:${clienteId || ''}`;

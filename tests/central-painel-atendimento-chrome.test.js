@@ -207,6 +207,28 @@ test('PainelAtendimento renderiza em Chrome real com vinculo de contexto, origem
               }}
             />
           </div>
+
+          <div data-testid="cenario-neg-sem-cliente-id">
+            <PainelAtendimento
+              permitido={true}
+              podeInteragir={true}
+              negociacao={{
+                ...NEG_A,
+                empresa_id: 'emp-B',
+                cliente_id: null,
+                registro: { ...NEG_A.registro, empresa_id: 'emp-B', cliente_id: null },
+              }}
+              cliente={CLIENTE_B}
+              interacoes={[
+                { id: 'ib2', group_id: 'grp-1', empresa_id: 'emp-B', cliente_id: 'cli-2', titulo: 'Historico de B', tipo: 'WhatsApp', data_interacao: '2026-12-22', resultado: 'Positivo' },
+              ]}
+              empresaAtual={{ id: 'emp-B' }}
+              grupoAtual={{ id: 'grp-1' }}
+              onRegistrarInteracao={() => {
+                document.body.setAttribute('data-neg-sem-cli-enviada', 'true');
+              }}
+            />
+          </div>
         </div>
       );
     }
@@ -232,6 +254,10 @@ test('PainelAtendimento renderiza em Chrome real com vinculo de contexto, origem
       // Tenta clicar Registrar interacao no cenario onde negociacao ainda e de A com empresa B
       const negAemB = document.querySelector('[data-testid="cenario-neg-a-em-b"]');
       negAemB?.querySelector('[data-testid="atendimento-btn-interacao"]')?.click();
+
+      // Tenta clicar Registrar interacao sem cliente_id na negociacao e registro
+      const semCli = document.querySelector('[data-testid="cenario-neg-sem-cliente-id"]');
+      semCli?.querySelector('[data-testid="atendimento-btn-interacao"]')?.click();
 
       // Transicao A -> incompleto -> B
       const trans = document.querySelector('[data-testid="cenario-transicao"]');
@@ -338,13 +364,23 @@ test('PainelAtendimento renderiza em Chrome real com vinculo de contexto, origem
     assert.match(transMatch[1], /data-testid="atendimento-interacoes-indisponiveis"/);
 
     // 5. Mesmo cliente e empresa/historico em B, mas negociacao ainda de A -> bloqueia contexto, oculta notas e nao envia A ao callback
-    const negAemBMatch = dom.match(/data-testid="cenario-neg-a-em-b">([\s\S]*)$/);
+    const negAemBMatch = dom.match(/data-testid="cenario-neg-a-em-b">([\s\S]*?)data-testid="cenario-neg-sem-cliente-id"/);
     assert.ok(negAemBMatch, 'bloco neg-a-em-b deve existir');
     assert.match(negAemBMatch[1], /data-testid="atendimento-contexto-pendente"/);
     assert.doesNotMatch(negAemBMatch[1], /Enviar boleto atualizado/);
     assert.doesNotMatch(negAemBMatch[1], /Cliente VIP/);
     assert.match(negAemBMatch[1], /data-testid="atendimento-btn-interacao"[^>]*disabled/);
     assert.doesNotMatch(dom, /data-neg-a-enviada="true"/);
+
+    // 6. Negociacao A e registro sem cliente_id na empresa B com cliente/historico B -> bloqueia contexto e nao mistura notas de A com historico de B
+    const semCliMatch = dom.match(/data-testid="cenario-neg-sem-cliente-id">([\s\S]*)$/);
+    assert.ok(semCliMatch, 'bloco neg-sem-cliente-id deve existir');
+    assert.match(semCliMatch[1], /data-testid="atendimento-contexto-pendente"/);
+    assert.doesNotMatch(semCliMatch[1], /Enviar boleto atualizado/);
+    assert.doesNotMatch(semCliMatch[1], /Cliente VIP/);
+    assert.doesNotMatch(semCliMatch[1], /Historico de B/);
+    assert.match(semCliMatch[1], /data-testid="atendimento-btn-interacao"[^>]*disabled/);
+    assert.doesNotMatch(dom, /data-neg-sem-cli-enviada="true"/);
   } finally {
     server.closeAllConnections?.();
     server.close();
