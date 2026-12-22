@@ -23,13 +23,11 @@ const rotuloCondicao = (condicao) =>
 
 function pertenceAoEscopo(registro, groupId, empresaId) {
   if (!registro || typeof registro !== 'object') return false;
-  if (groupId && registro.group_id && registro.group_id !== groupId) return false;
-  if (empresaId && registro.empresa_id && registro.empresa_id !== empresaId) {
-    const comp = Array.isArray(registro.empresas_compartilhadas_ids)
-      && registro.empresas_compartilhadas_ids.includes(empresaId);
-    if (!comp) return false;
-  }
-  return true;
+  if (!groupId || !empresaId) return false;
+  if (registro.group_id !== groupId) return false;
+  if (registro.empresa_id === empresaId) return true;
+  return Array.isArray(registro.empresas_compartilhadas_ids)
+    && registro.empresas_compartilhadas_ids.includes(empresaId);
 }
 
 export default function NovaNegociacaoDialog({

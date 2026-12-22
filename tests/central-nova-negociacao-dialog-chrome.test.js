@@ -41,10 +41,12 @@ test('Chrome real: NovaNegociacaoDialog envia condicao_pagamento_id oficial e in
           { id: 'c1', group_id: 'g1', empresa_id: 'e1', nome: 'Carlos Silva', cpf_cnpj: '111.111.111-11', cidade: 'São Paulo', ativo: true },
           { id: 'c2', group_id: 'g1', empresa_id: 'e1', nome: 'Carlos Silva', cpf_cnpj: '222.222.222-22', cidade: 'Campinas', ativo: true },
           { id: 'c3', group_id: 'g1', empresa_id: 'e2', nome: 'Maria Filial', cpf_cnpj: '333.333.333-33', cidade: 'Santos', ativo: true },
+          { id: 'cOrfao', nome: 'Sem Escopo', cpf_cnpj: '999.999.999-99', cidade: 'Nenhuma', ativo: true },
         ];
         const condicoes = [
           { id: 'cond-e1', group_id: 'g1', empresa_id: 'e1', nome: '30 dias E1', ativo: true },
           { id: 'cond-e2', group_id: 'g1', empresa_id: 'e2', nome: 'À Vista E2', ativo: true },
+          { id: 'cond-orfa', nome: 'Condição Sem Escopo', ativo: true },
         ];
 
         function App() {
@@ -146,6 +148,7 @@ test('Chrome real: NovaNegociacaoDialog envia condicao_pagamento_id oficial e in
       child.on('close', (code) => (code === 0 ? resolve(out) : reject(new Error(err || `exit ${code}`))));
     });
 
+    assert.doesNotMatch(dom, /cOrfao|cond-orfa/);
     assert.equal(dom.match(/data-testid="nova-neg-resultado"[^>]*>([^<]*)</)?.[1], 'orcamento:e1:c2:cond-e1');
     assert.equal(dom.match(/data-testid="nova-neg-bloqueio-troca"[^>]*>([^<]*)</)?.[1], 'bloqueado');
   } finally {
