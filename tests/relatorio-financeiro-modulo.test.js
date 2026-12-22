@@ -193,3 +193,17 @@ test('vencimento com dia impossível é recusado antes da normalização pelo Da
   assert.equal(dataCivilTitulo('2024-02-29'), '2024-02-29');
   assert.equal(dataCivilTitulo('2024-02-29T00:00:00.000Z'), '2024-02-29');
 });
+
+test('vencimento com horário exige fuso explícito para compor o relatório', async () => {
+  for (const data_vencimento of ['2026-12-21T01:00:00', '2026-12-21 01:00:00']) {
+    assert.equal(dataCivilTitulo(data_vencimento), null);
+    await assert.rejects(
+      lerTitulosPaginados(async () => [{ id: 'sintetico', valor: 100, data_vencimento }], {}),
+      { message: 'RELATORIO_FINANCEIRO_PAGINA_INVALIDA' },
+    );
+  }
+  for (const timestamp of ['2026-12-21T01:00:00Z', '2026-12-20T22:00:00-03:00']) {
+    assert.equal(dataCivilTitulo(timestamp), '2026-12-20');
+    assert.equal(tituloNoPeriodo({ data_vencimento: timestamp }, '2026-12-01', '2026-12-20'), true);
+  }
+});

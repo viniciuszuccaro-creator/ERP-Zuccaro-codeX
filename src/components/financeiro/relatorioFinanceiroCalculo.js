@@ -3,6 +3,7 @@ export const RELATORIO_FINANCEIRO_BATCH = 200;
 
 const DECIMAL_RE = /^(-?)(\d+)(?:\.(\d+))?$/;
 const DATE_ONLY_RE = /^\d{4}-\d{2}-\d{2}$/;
+const ZONED_TIMESTAMP_RE = /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})$/;
 const SQL_UTC_MIDNIGHT_RE = /^(\d{4}-\d{2}-\d{2})T00:00:00(?:\.0+)?Z$/;
 
 export function hojeCivilSaoPaulo(agora = new Date()) {
@@ -29,7 +30,8 @@ export function dataCivilTitulo(raw) {
   if (DATE_ONLY_RE.test(texto)) return dia;
   const sqlDate = SQL_UTC_MIDNIGHT_RE.exec(texto);
   if (sqlDate) return sqlDate[1];
-  const instante = new Date(texto);
+  if (!ZONED_TIMESTAMP_RE.test(texto)) return null;
+  const instante = new Date(texto.replace(' ', 'T'));
   if (Number.isNaN(instante.getTime())) return null;
   return hojeCivilSaoPaulo(instante);
 }
