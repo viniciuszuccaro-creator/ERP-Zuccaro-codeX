@@ -39,10 +39,11 @@ test('PainelRetornos renderiza em Chrome real com RBAC fail-closed, traco para i
     import PainelRetornos from '@/components/comercial/PainelRetornos.jsx';
 
     const REGISTROS = [
-      { id: 'r1', titulo: 'Cobrar boleto vencido', proxima_acao: 'Ligar financeiro', data_proxima_acao: '2026-12-20' },
-      { id: 'r2', titulo: 'Confirmar entrega obra', proxima_acao: 'WhatsApp motorista', data_proxima_acao: '2026-12-22' },
+      { id: 'r1', titulo: 'Cobrar boleto vencido', proxima_acao: 'Ligar financeiro', data_proxima_acao: '2026-12-19' },
+      { id: 'r2', titulo: 'Confirmar entrega obra', proxima_acao: 'WhatsApp motorista', data_proxima_acao: '2026-12-21T01:00:00Z' },
       { id: 'r3', titulo: 'Retornar orcamento vergalhao', proxima_acao: 'Enviar revisao', data_proxima_acao: '2026-12-25' },
-      { id: 'r4', titulo: 'Data impossivel', proxima_acao: 'Checar', data_proxima_acao: '2026-02-31' },
+      { id: 'r4', titulo: 'Timestamp malformado', proxima_acao: 'Checar', data_proxima_acao: '2026-12-21T99:99:99Z' },
+      { id: 'r5', titulo: 'Timestamp sem fuso', proxima_acao: 'Checar', data_proxima_acao: '2026-12-21T12:00:00' },
     ];
 
     function Harness() {
@@ -67,7 +68,7 @@ test('PainelRetornos renderiza em Chrome real com RBAC fail-closed, traco para i
               permitido={true}
               editarPermitido={false}
               clienteId="cli-1"
-              hojeReferencia="2026-12-22"
+              hojeReferencia="2026-12-20"
               registros={[REGISTROS[0]]}
             />
           </div>
@@ -77,7 +78,7 @@ test('PainelRetornos renderiza em Chrome real com RBAC fail-closed, traco para i
               permitido={true}
               editarPermitido={true}
               clienteId="cli-1"
-              hojeReferencia="2026-12-22"
+              hojeReferencia="2026-12-20"
               registros={REGISTROS}
               onRegistrarDesfecho={(reg) => setSelecionadoId(reg.id)}
             />
@@ -100,6 +101,18 @@ test('PainelRetornos renderiza em Chrome real com RBAC fail-closed, traco para i
           hoje: ativo?.querySelector('[data-testid="retornos-resumo-hoje"] dd')?.textContent,
           agendados: ativo?.querySelector('[data-testid="retornos-resumo-agendados"] dd')?.textContent,
         })
+      );
+      document.body.setAttribute(
+        'data-r2-texto',
+        ativo?.querySelector('[data-testid="retorno-card-r2"]')?.textContent || ''
+      );
+      document.body.setAttribute(
+        'data-r4-texto',
+        ativo?.querySelector('[data-testid="retorno-card-r4"]')?.textContent || ''
+      );
+      document.body.setAttribute(
+        'data-r5-texto',
+        ativo?.querySelector('[data-testid="retorno-card-r5"]')?.textContent || ''
       );
 
       ativo?.querySelector('[data-testid="retornos-chip-Cobrança"]')?.click();
@@ -161,8 +174,13 @@ test('PainelRetornos renderiza em Chrome real com RBAC fail-closed, traco para i
     assert.match(dom, /data-cards-apos-filtro="1"/);
     assert.match(
       dom,
-      /data-totais-antes="\{&quot;total&quot;:&quot;4&quot;,&quot;atrasados&quot;:&quot;1&quot;,&quot;hoje&quot;:&quot;1&quot;,&quot;agendados&quot;:&quot;1&quot;\}"/
+      /data-totais-antes="\{&quot;total&quot;:&quot;5&quot;,&quot;atrasados&quot;:&quot;1&quot;,&quot;hoje&quot;:&quot;1&quot;,&quot;agendados&quot;:&quot;1&quot;\}"/
     );
+    // Virada UTC/SP: 2026-12-21T01:00:00Z eh 20/12 em Sao Paulo -> Hoje
+    assert.match(dom, /data-r2-texto="[^"]*Hoje[^"]*20\/12\/2026/);
+    // Malformado e sem fuso rejeitados -> Sem data e —
+    assert.match(dom, /data-r4-texto="[^"]*Sem data[^"]*—/);
+    assert.match(dom, /data-r5-texto="[^"]*Sem data[^"]*—/);
 
     // 1. Fail-closed RBAC
     assert.match(dom, /data-testid="painel-retornos-bloqueado"[^>]*>Sem permissão de leitura no módulo CRM\./);

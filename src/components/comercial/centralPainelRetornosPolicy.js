@@ -23,20 +23,52 @@ export const ESTILOS_SITUACAO_RETORNO = {
 export function extrairDiaIsoValido(valor) {
   if (!valor) return null;
   const texto = String(valor).trim();
-  const match = texto.match(/^(\d{4})-(\d{2})-(\d{2})(?:$|T)/);
-  if (!match) return null;
-  const ano = Number(match[1]);
-  const mes = Number(match[2]);
-  const dia = Number(match[3]);
-  const dt = new Date(Date.UTC(ano, mes - 1, dia));
+
+  // DATE literal (YYYY-MM-DD): preserva o dia civil literal após validação de calendário.
+  const matchData = texto.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (matchData) {
+    const ano = Number(matchData[1]);
+    const mes = Number(matchData[2]);
+    const dia = Number(matchData[3]);
+    const dt = new Date(Date.UTC(ano, mes - 1, dia));
+    if (
+      dt.getUTCFullYear() === ano &&
+      dt.getUTCMonth() === mes - 1 &&
+      dt.getUTCDate() === dia
+    ) {
+      return `${matchData[1]}-${matchData[2]}-${matchData[3]}`;
+    }
+    return null;
+  }
+
+  // Timestamp ISO completo com fuso explícito (Z ou ±HH:MM): valida e converte para dia civil de São Paulo.
+  const matchTs = texto.match(
+    /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d{1,9})?(Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/
+  );
+  if (!matchTs) return null;
+
+  const ano = Number(matchTs[1]);
+  const mes = Number(matchTs[2]);
+  const dia = Number(matchTs[3]);
+  const hora = Number(matchTs[4]);
+  const min = Number(matchTs[5]);
+  const seg = Number(matchTs[6]);
+
+  if (hora > 23 || min > 59 || seg > 59) return null;
+
+  const dtCalendario = new Date(Date.UTC(ano, mes - 1, dia));
   if (
-    dt.getUTCFullYear() !== ano ||
-    dt.getUTCMonth() !== mes - 1 ||
-    dt.getUTCDate() !== dia
+    dtCalendario.getUTCFullYear() !== ano ||
+    dtCalendario.getUTCMonth() !== mes - 1 ||
+    dtCalendario.getUTCDate() !== dia
   ) {
     return null;
   }
-  return `${match[1]}-${match[2]}-${match[3]}`;
+
+  const instante = new Date(texto);
+  if (!Number.isFinite(instante.getTime())) return null;
+
+  return hojeCivilSaoPaulo(instante);
 }
 
 export function formatarDataRetornoSegura(valor) {
