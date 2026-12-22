@@ -1,4 +1,4 @@
-import React, { useId, useState } from 'react';
+import React, { useId, useRef, useState } from 'react';
 import { CalendarClock, Target, Ticket, TrendingUp } from 'lucide-react';
 import { formatCentral360Money } from '@/components/comercial/centralCliente360Money';
 
@@ -87,6 +87,8 @@ export default function PainelVendedor({
   const [metaTexto, setMetaTexto] = useState('');
   const [erroMeta, setErroMeta] = useState('');
   const [sucessoMeta, setSucessoMeta] = useState('');
+  const [salvandoLocal, setSalvandoLocal] = useState(false);
+  const salvandoRef = useRef(false);
 
   if (permitido !== true) {
     return (
@@ -111,25 +113,42 @@ export default function PainelVendedor({
   }
 
   const dadosResumo = resumo && typeof resumo === 'object' ? resumo : {};
-  const metaAtual = Number(dadosResumo.meta);
+  const metaDisponivel =
+    dadosResumo.meta !== null && dadosResumo.meta !== undefined && dadosResumo.meta !== '';
+  const metaAtual = metaDisponivel ? Number(dadosResumo.meta) : NaN;
   const temMeta = Number.isFinite(metaAtual) && metaAtual > 0;
-  const totalMesNum = Number(dadosResumo.totalMes);
+
+  const totalMesDisponivel =
+    dadosResumo.totalMes !== null && dadosResumo.totalMes !== undefined && dadosResumo.totalMes !== '';
+  const totalMesNum = totalMesDisponivel ? Number(dadosResumo.totalMes) : NaN;
+
+  const atingimentoDisponivel =
+    dadosResumo.atingimento !== null &&
+    dadosResumo.atingimento !== undefined &&
+    dadosResumo.atingimento !== '';
   const atingimentoCalculado =
-    temMeta && Number.isFinite(dadosResumo.atingimento)
+    temMeta && atingimentoDisponivel && Number.isFinite(Number(dadosResumo.atingimento))
       ? Number(dadosResumo.atingimento)
       : temMeta && Number.isFinite(totalMesNum)
         ? (totalMesNum / metaAtual) * 100
         : null;
+
+  const aFaltarDisponivel =
+    dadosResumo.aFaltar !== null &&
+    dadosResumo.aFaltar !== undefined &&
+    dadosResumo.aFaltar !== '';
   const aFaltarCalculado =
-    temMeta && Number.isFinite(dadosResumo.aFaltar)
+    temMeta && aFaltarDisponivel && Number.isFinite(Number(dadosResumo.aFaltar))
       ? Number(dadosResumo.aFaltar)
       : temMeta && Number.isFinite(totalMesNum)
         ? Math.max(metaAtual - totalMesNum, 0)
         : null;
 
   const listaRetornos = Array.isArray(retornosVencidos) ? retornosVencidos : null;
+  const emSalvamento = Boolean(salvando) || salvandoLocal;
 
   const gravarMeta = async () => {
+    if (emSalvamento || salvandoRef.current) return;
     setErroMeta('');
     setSucessoMeta('');
     if (podeEditar !== true) {
@@ -146,12 +165,17 @@ export default function PainelVendedor({
       setErroMeta('Canal de gravação de meta indisponível no momento.');
       return;
     }
+    salvandoRef.current = true;
+    setSalvandoLocal(true);
     try {
       await onSalvarMeta(numero);
       setMetaTexto('');
       setSucessoMeta('Meta mensal registrada para o seu usuário.');
     } catch (erro) {
       setErroMeta(erro?.message || 'Não foi possível salvar a meta.');
+    } finally {
+      salvandoRef.current = false;
+      setSalvandoLocal(false);
     }
   };
 
@@ -265,9 +289,12 @@ export default function PainelVendedor({
                 onKeyDown={(evento) => {
                   if (evento.key === 'Enter') {
                     evento.preventDefault();
-                    gravarMeta();
+                    if (!emSalvamento && !salvandoRef.current) {
+                      gravarMeta();
+                    }
                   }
                 }}
+                readOnly={emSalvamento}
                 placeholder={temMeta ? String(metaAtual) : 'Meta mensal (R$)'}
                 className="h-7 w-full rounded border border-sky-200 bg-white px-2 text-[11px] text-slate-800 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
               />
@@ -275,10 +302,10 @@ export default function PainelVendedor({
                 type="button"
                 data-testid="vendedor-meta-salvar"
                 onClick={gravarMeta}
-                disabled={salvando}
+                disabled={emSalvamento}
                 className="h-7 shrink-0 rounded-md border border-sky-300 bg-sky-50 px-2.5 text-[11px] font-semibold text-sky-800 hover:bg-sky-100 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 disabled:opacity-60"
               >
-                {salvando ? 'Salvando…' : 'Salvar'}
+                {emSalvamento ? 'Salvando…' : 'Salvar'}
               </button>
             </div>
             {erroMeta && (
