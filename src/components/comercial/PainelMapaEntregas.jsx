@@ -1,6 +1,7 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Clock, MapPin, Navigation, Truck } from 'lucide-react';
 import {
+  filtrarEntregasNoContexto,
   ordenarPontosEntrega,
   resumirMapaEntregas,
 } from '@/components/comercial/centralPainelMapaEntregasPolicy';
@@ -25,7 +26,8 @@ function formatarMetricaRota(distanciaM, duracaoS) {
 
 /**
  * Painel lateral de Mapa de Entregas da Central 360 (Base44).
- * Fail-closed em RBAC (`permitido !== true`) e exibe `—` quando entregas estão indisponíveis.
+ * Fail-closed em RBAC (`permitido !== true`), vincula lista e resposta de rota
+ * ao escopo (grupo/empresa/negociação) e descarta respostas tardias após troca A -> B.
  *
  * @param {object} [props]
  * @param {object|null} [props.negociacao]
@@ -57,13 +59,38 @@ export default function PainelMapaEntregas({
   const [erroRota, setErroRota] = useState('');
   const [sucessoRota, setSucessoRota] = useState('');
   const otimizandoRef = useRef(false);
+  const requestTokenRef = useRef(0);
+  const contextoAtivoRef = useRef('');
 
   const pedidoId = negociacao?.pedido_id || negociacao?.id || null;
   const clienteId = negociacao?.cliente_id || null;
+  const empresaId = empresaAtual?.id || null;
+  const groupId = grupoAtual?.id || null;
+  const contextoChave = `${groupId || ''}:${empresaId || ''}:${pedidoId || ''}:${clienteId || ''}`;
+  contextoAtivoRef.current = contextoChave;
+
+  useEffect(() => {
+    requestTokenRef.current += 1;
+    otimizandoRef.current = false;
+    setOtimizandoLocal(false);
+    setRota(null);
+    setOrdem([]);
+    setErroRota('');
+    setSucessoRota('');
+  }, [contextoChave]);
+
+  const entregasContexto = useMemo(() => {
+    if (permitido !== true) return null;
+    return filtrarEntregasNoContexto(entregas, {
+      empresaId,
+      groupId,
+      pedidoId,
+    });
+  }, [permitido, entregas, empresaId, groupId, pedidoId]);
 
   const resumo = useMemo(
-    () => (permitido === true ? resumirMapaEntregas(entregas) : null),
-    [permitido, entregas]
+    () => (permitido === true ? resumirMapaEntregas(entregasContexto) : null),
+    [permitido, entregasContexto]
   );
 
   const pontosOrdenados = useMemo(
@@ -115,11 +142,11 @@ export default function PainelMapaEntregas({
       setErroRota('Sem permissão para otimizar rotas de entrega.');
       return;
     }
-    if (!empresaAtual?.id) {
+    if (!empresaId) {
       setErroRota('Selecione uma empresa para otimizar a rota.');
       return;
     }
-    if (!Array.isArray(entregas) || entregas.length === 0) {
+    if (!Array.isArray(entregasContexto) || entregasContexto.length === 0) {
       setErroRota('Não há entregas disponíveis para otimizar.');
       return;
     }
@@ -128,15 +155,25 @@ export default function PainelMapaEntregas({
       return;
     }
 
+    const meuToken = ++requestTokenRef.current;
+    const contextoSolicitado = contextoChave;
+    const entregaIdsSolicitados = entregasContexto.map((e) => e?.id).filter(Boolean);
+
     otimizandoRef.current = true;
     setOtimizandoLocal(true);
     try {
       const dados =
         (await onOtimizarRota({
-          empresa_id: empresaAtual.id,
-          group_id: grupoAtual?.id || null,
-          entrega_ids: entregas.map((e) => e?.id).filter(Boolean),
+          empresa_id: empresaId,
+          group_id: groupId,
+          entrega_ids: entregaIdsSolicitados,
         })) || {};
+      if (
+        requestTokenRef.current !== meuToken ||
+        contextoAtivoRef.current !== contextoSolicitado
+      ) {
+        return;
+      }
       if (dados.error) throw new Error(dados.error);
       setRota({
         distancia: dados.total_distance_m ?? null,
@@ -149,10 +186,17 @@ export default function PainelMapaEntregas({
       );
       setSucessoRota('Rota otimizada para as entregas desta negociação.');
     } catch (erro) {
-      setErroRota(erro?.message || 'Otimização indisponível agora.');
+      if (
+        requestTokenRef.current === meuToken &&
+        contextoAtivoRef.current === contextoSolicitado
+      ) {
+        setErroRota(erro?.message || 'Otimização indisponível agora.');
+      }
     } finally {
-      otimizandoRef.current = false;
-      setOtimizandoLocal(false);
+      if (requestTokenRef.current === meuToken) {
+        otimizandoRef.current = false;
+        setOtimizandoLocal(false);
+      }
     }
   };
 

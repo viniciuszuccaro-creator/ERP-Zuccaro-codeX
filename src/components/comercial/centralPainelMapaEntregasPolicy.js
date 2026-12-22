@@ -6,11 +6,22 @@ export const STATUS_EM_ROTA = [
 
 export function janelaDeEntrega(entrega) {
   const inicio = String(entrega?.janela_entrega_inicio || '').trim();
-  const match = inicio.match(/^(\d{2})(?::(\d{2}))?/);
+  const match = inicio.match(/^(\d{2}):(\d{2})(?::(\d{2}))?$/);
   if (!match) return 'Sem janela';
   const hora = Number(match[1]);
-  const minuto = match[2] !== undefined ? Number(match[2]) : 0;
-  if (!Number.isFinite(hora) || hora < 0 || hora > 23 || minuto < 0 || minuto > 59) {
+  const minuto = Number(match[2]);
+  const segundo = match[3] !== undefined ? Number(match[3]) : 0;
+  if (
+    !Number.isFinite(hora) ||
+    !Number.isFinite(minuto) ||
+    !Number.isFinite(segundo) ||
+    hora < 0 ||
+    hora > 23 ||
+    minuto < 0 ||
+    minuto > 59 ||
+    segundo < 0 ||
+    segundo > 59
+  ) {
     return 'Sem janela';
   }
   if (hora < 12) return 'Manhã (até 12h)';
@@ -20,24 +31,42 @@ export function janelaDeEntrega(entrega) {
 
 export function coordenadasDeEntrega(entrega) {
   const endereco = entrega?.endereco_entrega_completo || {};
-  const latRaw = endereco.latitude;
-  const lngRaw = endereco.longitude;
-  if (
-    latRaw === null ||
-    latRaw === undefined ||
-    latRaw === '' ||
-    lngRaw === null ||
-    lngRaw === undefined ||
-    lngRaw === ''
-  ) {
-    return null;
-  }
-  const latitude = Number(latRaw);
-  const longitude = Number(lngRaw);
+  const latStr =
+    endereco.latitude === null || endereco.latitude === undefined
+      ? ''
+      : String(endereco.latitude).trim();
+  const lngStr =
+    endereco.longitude === null || endereco.longitude === undefined
+      ? ''
+      : String(endereco.longitude).trim();
+  if (!latStr || !lngStr) return null;
+
+  const latitude = Number(latStr);
+  const longitude = Number(lngStr);
   if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return null;
   if (latitude === 0 && longitude === 0) return null;
   if (latitude < -90 || latitude > 90 || longitude < -180 || longitude > 180) return null;
   return [latitude, longitude];
+}
+
+export function filtrarEntregasNoContexto(
+  entregas,
+  { empresaId = null, groupId = null, pedidoId = null } = {}
+) {
+  if (!Array.isArray(entregas)) return null;
+  return entregas.filter((entrega) => {
+    if (!entrega || typeof entrega !== 'object') return false;
+    if (empresaId && entrega.empresa_id && String(entrega.empresa_id) !== String(empresaId)) {
+      return false;
+    }
+    if (groupId && entrega.group_id && String(entrega.group_id) !== String(groupId)) {
+      return false;
+    }
+    if (pedidoId && entrega.pedido_id && String(entrega.pedido_id) !== String(pedidoId)) {
+      return false;
+    }
+    return true;
+  });
 }
 
 export function resumirMapaEntregas(entregas) {

@@ -26,7 +26,7 @@ function resolveChromeBinary() {
   return null;
 }
 
-test('PainelMapaEntregas renderiza em Chrome real com RBAC fail-closed, traco para indisponivel e otimizacao de rota', async (t) => {
+test('PainelMapaEntregas renderiza em Chrome real com RBAC fail-closed, rejeicao de 09:xx/latitude em branco e isolamento A -> B', async (t) => {
   const chromeBin = resolveChromeBinary();
   if (!chromeBin) {
     t.skip('Chrome/Chromium nao disponivel neste ambiente');
@@ -39,9 +39,10 @@ test('PainelMapaEntregas renderiza em Chrome real com RBAC fail-closed, traco pa
     import PainelMapaEntregas from '@/components/comercial/PainelMapaEntregas.jsx';
 
     const NEGOCIACAO = { id: 'ped-1', cliente_id: 'cli-1' };
-    const ENTREGAS = [
+    const ENTREGAS_A = [
       {
         id: 'e1',
+        empresa_id: 'emp-A',
         cliente_nome: 'Aco Alfa',
         status: 'Em Trânsito',
         janela_entrega_inicio: '09:00',
@@ -49,6 +50,7 @@ test('PainelMapaEntregas renderiza em Chrome real com RBAC fail-closed, traco pa
       },
       {
         id: 'e2',
+        empresa_id: 'emp-A',
         cliente_nome: 'Construtora Beta',
         status: 'Entregue',
         janela_entrega_inicio: '14:30',
@@ -56,24 +58,33 @@ test('PainelMapaEntregas renderiza em Chrome real com RBAC fail-closed, traco pa
       },
       {
         id: 'e3',
-        cliente_nome: 'Ponto Zero Ignorado',
+        empresa_id: 'emp-A',
+        cliente_nome: 'Janela Invalida 09:xx',
         status: 'Entrega Frustrada',
-        janela_entrega_inicio: '99:99',
-        endereco_entrega_completo: { latitude: 0, longitude: 0 },
+        janela_entrega_inicio: '09:xx',
+        endereco_entrega_completo: { latitude: '   ', longitude: -45 },
       },
     ];
 
     function Harness() {
       const [chamadasRota, setChamadasRota] = useState(0);
+      const [empresaTroca, setEmpresaTroca] = useState({ id: 'emp-A' });
+      const [entregasTroca, setEntregasTroca] = useState(ENTREGAS_A);
+      const [payloadsTroca, setPayloadsTroca] = useState([]);
 
       return (
         <div className="space-y-4 p-2">
           <div data-testid="cenario-bloqueado">
-            <PainelMapaEntregas negociacao={NEGOCIACAO} entregas={ENTREGAS} />
+            <PainelMapaEntregas negociacao={NEGOCIACAO} entregas={ENTREGAS_A} />
           </div>
 
           <div data-testid="cenario-indisponivel">
-            <PainelMapaEntregas permitido={true} negociacao={NEGOCIACAO} entregas={null} />
+            <PainelMapaEntregas
+              permitido={true}
+              negociacao={NEGOCIACAO}
+              entregas={null}
+              empresaAtual={{ id: 'emp-A' }}
+            />
           </div>
 
           <div data-testid="cenario-sem-empresa">
@@ -81,7 +92,7 @@ test('PainelMapaEntregas renderiza em Chrome real com RBAC fail-closed, traco pa
               permitido={true}
               editarPermitido={true}
               negociacao={NEGOCIACAO}
-              entregas={ENTREGAS}
+              entregas={ENTREGAS_A}
               empresaAtual={null}
               onOtimizarRota={async () => ({ total_distance_m: 1000, total_duration_s: 60 })}
             />
@@ -92,12 +103,12 @@ test('PainelMapaEntregas renderiza em Chrome real com RBAC fail-closed, traco pa
               permitido={true}
               editarPermitido={true}
               negociacao={NEGOCIACAO}
-              entregas={ENTREGAS}
-              empresaAtual={{ id: 'emp-1' }}
+              entregas={ENTREGAS_A}
+              empresaAtual={{ id: 'emp-A' }}
               grupoAtual={{ id: 'grp-1' }}
               onOtimizarRota={async () => {
                 setChamadasRota((n) => n + 1);
-                await new Promise((resolve) => setTimeout(resolve, 100));
+                await new Promise((resolve) => setTimeout(resolve, 80));
                 return {
                   total_distance_m: 12400,
                   total_duration_s: 1500,
@@ -106,6 +117,54 @@ test('PainelMapaEntregas renderiza em Chrome real com RBAC fail-closed, traco pa
               }}
             />
             <span data-testid="chamadas-rota">{chamadasRota}</span>
+          </div>
+
+          <div data-testid="cenario-troca-ab">
+            <PainelMapaEntregas
+              permitido={true}
+              editarPermitido={true}
+              negociacao={NEGOCIACAO}
+              entregas={entregasTroca}
+              empresaAtual={empresaTroca}
+              grupoAtual={{ id: 'grp-1' }}
+              onOtimizarRota={async (payload) => {
+                setPayloadsTroca((prev) => [...prev, payload]);
+                await new Promise((resolve) => setTimeout(resolve, 140));
+                return {
+                  total_distance_m: 12400,
+                  total_duration_s: 1500,
+                  ordered: [{ entrega_id: 'e2' }, { entrega_id: 'e1' }],
+                };
+              }}
+            />
+            <button
+              type="button"
+              data-testid="btn-trocar-emp-b"
+              onClick={() => {
+                setEmpresaTroca({ id: 'emp-B' });
+              }}
+            >
+              Trocar B
+            </button>
+            <button
+              type="button"
+              data-testid="btn-carregar-entregas-b"
+              onClick={() => {
+                setEntregasTroca([
+                  {
+                    id: 'b1',
+                    empresa_id: 'emp-B',
+                    cliente_nome: 'Cliente B',
+                    status: 'Em Trânsito',
+                    janela_entrega_inicio: '10:00',
+                    endereco_entrega_completo: { latitude: -23.51, longitude: -46.61 },
+                  },
+                ]);
+              }}
+            >
+              Entregas B
+            </button>
+            <span data-testid="payloads-troca">{JSON.stringify(payloadsTroca)}</span>
           </div>
         </div>
       );
@@ -123,13 +182,20 @@ test('PainelMapaEntregas renderiza em Chrome real com RBAC fail-closed, traco pa
       btnOtimizar?.click();
       btnOtimizar?.click();
 
+      // A -> B com atraso: inicia otimizacao em A, troca para B antes da resposta (40ms)
+      const ab = document.querySelector('[data-testid="cenario-troca-ab"]');
+      ab?.querySelector('[data-testid="mapa-otimizar-btn"]')?.click();
+      setTimeout(() => {
+        ab?.querySelector('[data-testid="btn-trocar-emp-b"]')?.click();
+      }, 40);
+
       setTimeout(() => {
         const itens = [...(ativo?.querySelectorAll('[data-testid^="mapa-ponto-"]') || [])].map(
           (el) => el.getAttribute('data-testid')
         );
         document.body.setAttribute('data-ordem-pontos', JSON.stringify(itens));
         document.body.setAttribute('data-harness-ready', 'true');
-      }, 180);
+      }, 260);
     }, 120);
   `;
 
@@ -194,13 +260,25 @@ test('PainelMapaEntregas renderiza em Chrome real com RBAC fail-closed, traco pa
     assert.ok(semEmpMatch, 'bloco sem empresa deve existir');
     assert.match(semEmpMatch[1], /data-testid="mapa-rota-erro"[^>]*>Selecione uma empresa para otimizar a rota\./);
 
-    // 4. Ativo -> dupla chamada bloqueada (1), e2 antes de e1, e3 [0,0] ignorado, metricas exibidas
-    assert.match(dom, /data-testid="chamadas-rota">1<\/span>/);
+    // 4. Ativo -> dupla chamada bloqueada (1), e2 antes de e1, e3 (09:xx e latitude em branco) rejeitado, Manha=1
+    const ativoMatch = dom.match(/data-testid="cenario-ativo">([\s\S]*?)data-testid="cenario-troca-ab"/);
+    assert.ok(ativoMatch, 'bloco ativo deve existir');
+    assert.match(ativoMatch[1], /data-testid="chamadas-rota">1<\/span>/);
     assert.match(
       dom,
       /data-ordem-pontos="\[&quot;mapa-ponto-e2&quot;,&quot;mapa-ponto-e1&quot;\]"/
     );
-    assert.match(dom, /data-testid="mapa-rota-metricas"[^>]*>12\.4 km • 25 min<\/span>/);
+    assert.match(ativoMatch[1], /Manhã \(até 12h\)<\/span><span[^>]*>1<\/span>/);
+    assert.match(ativoMatch[1], /Sem janela<\/span><span[^>]*>1<\/span>/);
+    assert.match(ativoMatch[1], /data-testid="mapa-rota-metricas"[^>]*>12\.4 km • 25 min<\/span>/);
+
+    // 5. Troca A -> B com atraso: B nao herda entregas de A, nao mostra sucesso nem 12.4 km de A, e payload nao mistura B com IDs de A
+    const abMatch = dom.match(/data-testid="cenario-troca-ab">([\s\S]*)$/);
+    assert.ok(abMatch, 'bloco troca A->B deve existir');
+    assert.doesNotMatch(abMatch[1], /12\.4 km/);
+    assert.doesNotMatch(abMatch[1], /Rota otimizada para as entregas desta negociação/);
+    assert.match(abMatch[1], /data-testid="mapa-entregas-vazio"/);
+    assert.doesNotMatch(abMatch[1], /"empresa_id":"emp-B"[^}]*"e1"/);
   } finally {
     server.closeAllConnections?.();
     server.close();
