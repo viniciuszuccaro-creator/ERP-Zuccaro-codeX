@@ -37,7 +37,7 @@ const dataCurtaSP = (valor) => {
 
 export function montarMensagemProposta(negociacao = {}, contexto = '') {
   const primeiroNome = String(negociacao?.cliente_nome || '').trim().split(/\s+/)[0] || 'tudo bem';
-  const itens = (Array.isArray(negociacao?.itens) ? negociacao.itens : []).slice(0, 12).map((item, i) =>
+  const itens = (Array.isArray(negociacao?.itens) ? negociacao.itens : []).map((item, i) =>
     `${i + 1}. ${item.descricao} — ${item.quantidade} ${item.unidade || 'UN'} × ${formatCentral360Money(item.valor_unitario || 0)} = ${formatCentral360Money(item.valor_total || 0)}`
   );
   return [
