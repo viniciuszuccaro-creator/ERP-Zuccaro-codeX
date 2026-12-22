@@ -2,16 +2,21 @@ import React, { useId, useRef, useState } from 'react';
 import { CalendarClock, Target, Ticket, TrendingUp } from 'lucide-react';
 import { formatCentral360Money } from '@/components/comercial/centralCliente360Money';
 
-const formatarMoedaOuTraco = (valor) => {
-  if (valor === null || valor === undefined || valor === '') return '—';
+const parseNumeroOpcional = (valor) => {
+  if (valor === null || valor === undefined || typeof valor === 'boolean') return NaN;
+  if (typeof valor === 'string' && valor.trim() === '') return NaN;
   const numero = Number(valor);
+  return Number.isFinite(numero) ? numero : NaN;
+};
+
+const formatarMoedaOuTraco = (valor) => {
+  const numero = parseNumeroOpcional(valor);
   if (!Number.isFinite(numero)) return '—';
   return formatCentral360Money(numero);
 };
 
 const formatarInteiroOuTraco = (valor) => {
-  if (valor === null || valor === undefined || valor === '') return '—';
-  const numero = Number(valor);
+  const numero = parseNumeroOpcional(valor);
   if (!Number.isFinite(numero)) return '—';
   return String(Math.trunc(numero));
 };
@@ -113,33 +118,22 @@ export default function PainelVendedor({
   }
 
   const dadosResumo = resumo && typeof resumo === 'object' ? resumo : {};
-  const metaDisponivel =
-    dadosResumo.meta !== null && dadosResumo.meta !== undefined && dadosResumo.meta !== '';
-  const metaAtual = metaDisponivel ? Number(dadosResumo.meta) : NaN;
+  const metaAtual = parseNumeroOpcional(dadosResumo.meta);
   const temMeta = Number.isFinite(metaAtual) && metaAtual > 0;
+  const totalMesNum = parseNumeroOpcional(dadosResumo.totalMes);
 
-  const totalMesDisponivel =
-    dadosResumo.totalMes !== null && dadosResumo.totalMes !== undefined && dadosResumo.totalMes !== '';
-  const totalMesNum = totalMesDisponivel ? Number(dadosResumo.totalMes) : NaN;
-
-  const atingimentoDisponivel =
-    dadosResumo.atingimento !== null &&
-    dadosResumo.atingimento !== undefined &&
-    dadosResumo.atingimento !== '';
+  const atingimentoProp = parseNumeroOpcional(dadosResumo.atingimento);
   const atingimentoCalculado =
-    temMeta && atingimentoDisponivel && Number.isFinite(Number(dadosResumo.atingimento))
-      ? Number(dadosResumo.atingimento)
+    temMeta && Number.isFinite(atingimentoProp)
+      ? atingimentoProp
       : temMeta && Number.isFinite(totalMesNum)
         ? (totalMesNum / metaAtual) * 100
         : null;
 
-  const aFaltarDisponivel =
-    dadosResumo.aFaltar !== null &&
-    dadosResumo.aFaltar !== undefined &&
-    dadosResumo.aFaltar !== '';
+  const aFaltarProp = parseNumeroOpcional(dadosResumo.aFaltar);
   const aFaltarCalculado =
-    temMeta && aFaltarDisponivel && Number.isFinite(Number(dadosResumo.aFaltar))
-      ? Number(dadosResumo.aFaltar)
+    temMeta && Number.isFinite(aFaltarProp)
+      ? aFaltarProp
       : temMeta && Number.isFinite(totalMesNum)
         ? Math.max(metaAtual - totalMesNum, 0)
         : null;

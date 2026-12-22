@@ -61,6 +61,30 @@ test('PainelVendedor renderiza em Chrome real com RBAC fail-closed, traco para i
             />
           </div>
 
+          <div data-testid="cenario-espacos">
+            <PainelVendedor
+              permitido={true}
+              resumo={{ totalMes: 20000, meta: 40000, atingimento: '   ', aFaltar: '   ' }}
+              retornosVencidos={[]}
+            />
+          </div>
+
+          <div data-testid="cenario-booleans">
+            <PainelVendedor
+              permitido={true}
+              resumo={{ totalMes: 20000, meta: 40000, atingimento: false, aFaltar: false }}
+              retornosVencidos={[]}
+            />
+          </div>
+
+          <div data-testid="cenario-zero-numerico">
+            <PainelVendedor
+              permitido={true}
+              resumo={{ totalHoje: 0, totalMes: 0, qtdMes: 0, ticket: 0, meta: 40000 }}
+              retornosVencidos={[]}
+            />
+          </div>
+
           <div data-testid="cenario-ativo">
             <PainelVendedor
               permitido={true}
@@ -191,10 +215,29 @@ test('PainelVendedor renderiza em Chrome real com RBAC fail-closed, traco para i
     assert.match(indisponivelHtml, /Retornos indisponíveis no momento\./);
 
     // 2b. Meta configurada com totalMes null -> atingimento em — (nunca 0.0%)
-    const totalMesIndMatch = dom.match(/data-testid="cenario-total-mes-indisponivel">([\s\S]*?)data-testid="cenario-ativo"/);
+    const totalMesIndMatch = dom.match(/data-testid="cenario-total-mes-indisponivel">([\s\S]*?)data-testid="cenario-espacos"/);
     assert.ok(totalMesIndMatch, 'bloco totalMes indisponivel deve existir');
     assert.match(totalMesIndMatch[1], /data-testid="vendedor-meta-atingimento"[^>]*>—<\/span>/);
     assert.match(totalMesIndMatch[1], /Aguardando total do mês para calcular atingimento\./);
+
+    // 2c. Espacos em atingimento/aFaltar recalculam pelo totalMes (50.0% e Faltam R$ 20.000,00)
+    const espacosMatch = dom.match(/data-testid="cenario-espacos">([\s\S]*?)data-testid="cenario-booleans"/);
+    assert.ok(espacosMatch, 'bloco espacos deve existir');
+    assert.match(espacosMatch[1], /data-testid="vendedor-meta-atingimento"[^>]*>50\.0%<\/span>/);
+    assert.match(espacosMatch[1], /Faltam R\$(?:&nbsp;|\s)*20\.000,00 para a meta\./);
+
+    // 2d. Booleanos false em atingimento/aFaltar recalculam pelo totalMes (50.0% e Faltam R$ 20.000,00)
+    const booleansMatch = dom.match(/data-testid="cenario-booleans">([\s\S]*?)data-testid="cenario-zero-numerico"/);
+    assert.ok(booleansMatch, 'bloco booleans deve existir');
+    assert.match(booleansMatch[1], /data-testid="vendedor-meta-atingimento"[^>]*>50\.0%<\/span>/);
+    assert.match(booleansMatch[1], /Faltam R\$(?:&nbsp;|\s)*20\.000,00 para a meta\./);
+
+    // 2e. Zero numerico preservado (0.0% e Faltam R$ 40.000,00)
+    const zeroMatch = dom.match(/data-testid="cenario-zero-numerico">([\s\S]*?)data-testid="cenario-ativo"/);
+    assert.ok(zeroMatch, 'bloco zero numerico deve existir');
+    assert.match(zeroMatch[1], /data-testid="vendedor-kpi-hoje"[\s\S]*?>R\$(?:&nbsp;|\s)*0,00<\/p>/);
+    assert.match(zeroMatch[1], /data-testid="vendedor-meta-atingimento"[^>]*>0\.0%<\/span>/);
+    assert.match(zeroMatch[1], /Faltam R\$(?:&nbsp;|\s)*40\.000,00 para a meta\./);
 
     // 3. Cenario ativo + Enter pendente nao duplica chamada ([50000] unico) + meta atualizada (40.0%) + data valida e impossivel
     assert.match(dom, /data-testid="salvos-json">\[50000\]<\/span>/);
