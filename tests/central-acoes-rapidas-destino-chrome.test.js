@@ -11,16 +11,27 @@ import { join } from 'node:path';
 import { DESTINOS_PEDIDO, validarDirecionamentoPedido } from '../src/components/comercial/centralDestinoPedidoPolicy.js';
 
 function resolveChromeBinary() {
+  if (process.env.CHROME_BIN) return process.env.CHROME_BIN;
+  if (process.platform === 'win32') {
+    return [
+      'C:/Program Files/Google/Chrome/Application/chrome.exe',
+      'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
+    ].find(existsSync);
+  }
+
   const cache = join(homedir(), '.cache', 'ms-playwright');
   const installed = existsSync(cache)
     ? readdirSync(cache)
       .filter((name) => /^chromium-\d+$/.test(name))
       .flatMap((name) => ['chrome-linux/chrome', 'chrome-linux64/chrome'].map((file) => join(cache, name, file)))
     : [];
-  return (
-    process.env.CHROME_BIN
-    || ['/usr/local/bin/google-chrome', '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser', ...installed].find(existsSync)
-  );
+  return [
+    '/usr/local/bin/google-chrome',
+    '/usr/bin/google-chrome',
+    '/usr/bin/chromium',
+    '/usr/bin/chromium-browser',
+    ...installed,
+  ].find(existsSync);
 }
 
 test('destinoPedido: sem salto de etapas, RBAC e escopo empresa/grupo', () => {
