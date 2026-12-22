@@ -1,7 +1,7 @@
 // Diálogo de abertura de negociação da Central 360 (recuperado do Base44: NovaNegociacaoDialog.jsx).
-// Começa pelo cliente (exibindo documento/cidade contra homônimos) e permite escolher
-// Orçamento (proposta) ou Pedido direto, com tema azul-claro e foco por teclado.
-import React, { useMemo, useState } from 'react';
+// Usa exclusivamente clientes e condições de pagamento oficiais do escopo atual (condicao_pagamento_id),
+// sem rótulos fixos inventados, e revalida cliente + condição quando a empresa/lista muda.
+import React, { useEffect, useMemo, useState } from 'react';
 import { FileText, Loader2, Search, ShoppingCart } from 'lucide-react';
 import {
   Dialog,
@@ -12,55 +12,98 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 
-const CONDICOES_PAGAMENTO = Object.freeze([
-  'À Vista',
-  '30 dias',
-  '30/60 dias',
-  '30/60/90 dias',
-  'Cartão de Crédito',
-  'Boleto',
-  'Entrada + Saldo na Entrega',
-]);
-
 const rotuloCliente = (cliente) =>
   cliente?.nome_fantasia || cliente?.razao_social || cliente?.nome || cliente?.nome_completo || 'Cliente sem nome';
 
 const documentoCliente = (cliente) =>
   cliente?.cpf_cnpj || cliente?.cnpj || cliente?.cpf || '';
 
+const rotuloCondicao = (condicao) =>
+  condicao?.nome || condicao?.descricao || condicao?.codigo || String(condicao?.id || '');
+
+function pertenceAoEscopo(registro, groupId, empresaId) {
+  if (!registro || typeof registro !== 'object') return false;
+  if (groupId && registro.group_id && registro.group_id !== groupId) return false;
+  if (empresaId && registro.empresa_id && registro.empresa_id !== empresaId) {
+    const comp = Array.isArray(registro.empresas_compartilhadas_ids)
+      && registro.empresas_compartilhadas_ids.includes(empresaId);
+    if (!comp) return false;
+  }
+  return true;
+}
+
 export default function NovaNegociacaoDialog({
   aberto = false,
   onOpenChange,
+  groupId = null,
+  empresaId = null,
   clientes = [],
+  condicoesPagamento = [],
   onConfirmar,
   salvando = false,
   validadePadrao = '',
 }) {
   const [tipo, setTipo] = useState('orcamento');
   const [busca, setBusca] = useState('');
-  const [cliente, setCliente] = useState(null);
+  const [clienteId, setClienteId] = useState(null);
+  const [condicaoId, setCondicaoId] = useState('');
   const [validade, setValidade] = useState(validadePadrao);
-  const [condicao, setCondicao] = useState('À Vista');
   const [prazo, setPrazo] = useState('7 dias úteis');
   const [observacoes, setObservacoes] = useState('');
 
+  const clientesEscopo = useMemo(() => (
+    (Array.isArray(clientes) ? clientes : []).filter((item) => (
+      item?.id
+      && item.ativo !== false
+      && item.status !== 'Inativo'
+      && pertenceAoEscopo(item, groupId, empresaId)
+    ))
+  ), [clientes, groupId, empresaId]);
+
+  const condicoesEscopo = useMemo(() => (
+    (Array.isArray(condicoesPagamento) ? condicoesPagamento : []).filter((item) => (
+      item?.id
+      && item.ativo !== false
+      && item.status !== 'Inativo'
+      && pertenceAoEscopo(item, groupId, empresaId)
+    ))
+  ), [condicoesPagamento, groupId, empresaId]);
+
+  const clienteAtual = useMemo(
+    () => clientesEscopo.find((c) => c.id === clienteId) || null,
+    [clientesEscopo, clienteId]
+  );
+
+  const condicaoAtual = useMemo(
+    () => condicoesEscopo.find((c) => c.id === condicaoId) || null,
+    [condicoesEscopo, condicaoId]
+  );
+
+  // Ao trocar de empresa ou atualizar listas, limpa seleção anterior que saiu do escopo
+  useEffect(() => {
+    if (clienteId && !clienteAtual) setClienteId(null);
+  }, [clienteId, clienteAtual]);
+
+  useEffect(() => {
+    if (condicaoId && !condicaoAtual) setCondicaoId('');
+  }, [condicaoId, condicaoAtual]);
+
   const encontrados = useMemo(() => {
     const termo = busca.trim().toLowerCase();
-    const lista = (Array.isArray(clientes) ? clientes : []).filter((item) => item?.ativo !== false && item?.status !== 'Inativo');
     const filtrados = termo
-      ? lista.filter((item) => [rotuloCliente(item), documentoCliente(item), item.cidade, item.telefone, item.celular]
+      ? clientesEscopo.filter((item) => [rotuloCliente(item), documentoCliente(item), item.cidade, item.telefone, item.celular]
         .filter(Boolean)
         .some((valor) => String(valor).toLowerCase().includes(termo)))
-      : lista;
+      : clientesEscopo;
     return filtrados.slice(0, 8);
-  }, [clientes, busca]);
+  }, [clientesEscopo, busca]);
 
   const limpar = () => {
     setTipo('orcamento');
     setBusca('');
-    setCliente(null);
+    setClienteId(null);
+    setCondicaoId('');
     setValidade(validadePadrao);
-    setCondicao('À Vista');
     setPrazo('7 dias úteis');
     setObservacoes('');
   };
@@ -71,13 +114,21 @@ export default function NovaNegociacaoDialog({
     if (!valor) limpar();
   };
 
+  const podeConfirmar = Boolean(!salvando && clienteAtual?.id && condicaoAtual?.id);
+
   const confirmar = () => {
-    if (!cliente?.id || salvando) return;
+    // Revalida contra o escopo atual no momento da confirmação
+    const cliValido = clientesEscopo.find((c) => c.id === clienteId) || null;
+    const condValida = condicoesEscopo.find((c) => c.id === condicaoId) || null;
+    if (!cliValido || !condValida || salvando) return;
     onConfirmar?.({
       tipo,
-      cliente,
+      groupId,
+      empresaId,
+      cliente: cliValido,
+      condicao_pagamento_id: condValida.id,
+      condicaoPagamento: rotuloCondicao(condValida),
       validade,
-      condicaoPagamento: condicao,
       prazo,
       observacoes: observacoes.trim() || null,
     });
@@ -92,7 +143,7 @@ export default function NovaNegociacaoDialog({
         <DialogHeader>
           <DialogTitle className="text-slate-900">Nova negociação</DialogTitle>
           <DialogDescription className="text-slate-600">
-            Comece pelo cliente e escolha se a negociação nasce como proposta (orçamento) ou como pedido direto.
+            Selecione um cliente e uma condição de pagamento oficial do estabelecimento atual.
           </DialogDescription>
         </DialogHeader>
 
@@ -146,14 +197,14 @@ export default function NovaNegociacaoDialog({
           </div>
           <div className="max-h-40 overflow-auto rounded-md border border-sky-200 divide-y divide-slate-100">
             {encontrados.map((item) => {
-              const selecionado = cliente?.id === item.id;
+              const selecionado = clienteAtual?.id === item.id;
               return (
                 <button
                   key={item.id}
                   type="button"
                   data-cliente-id={item.id}
                   aria-pressed={selecionado}
-                  onClick={() => setCliente(item)}
+                  onClick={() => setClienteId(item.id)}
                   className={`w-full flex items-center justify-between gap-2 px-2.5 py-1.5 text-left text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${
                     selecionado ? 'bg-sky-100 text-sky-950 font-semibold' : 'hover:bg-sky-50 text-slate-700'
                   }`}
@@ -166,7 +217,7 @@ export default function NovaNegociacaoDialog({
               );
             })}
             {!encontrados.length && (
-              <p className="px-2.5 py-3 text-center text-xs text-slate-500">Nenhum cliente ativo encontrado.</p>
+              <p className="px-2.5 py-3 text-center text-xs text-slate-500">Nenhum cliente ativo encontrado neste escopo.</p>
             )}
           </div>
         </div>
@@ -174,17 +225,20 @@ export default function NovaNegociacaoDialog({
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
           <div className="space-y-1.5">
             <label htmlFor="nova-neg-condicao" className="block text-xs font-medium text-slate-700">
-              Condição de pagamento
+              Condição de pagamento *
             </label>
             <select
               id="nova-neg-condicao"
               data-testid="nova-neg-condicao"
-              value={condicao}
-              onChange={(e) => setCondicao(e.target.value)}
+              value={condicaoAtual?.id || ''}
+              onChange={(e) => setCondicaoId(e.target.value)}
               className="w-full h-9 rounded-md border border-sky-200 bg-white px-2 text-xs text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
             >
-              {CONDICOES_PAGAMENTO.map((c) => (
-                <option key={c} value={c}>{c}</option>
+              <option value="">
+                {condicoesEscopo.length ? 'Selecione a condição oficial…' : 'Nenhuma condição ativa no escopo'}
+              </option>
+              {condicoesEscopo.map((c) => (
+                <option key={c.id} value={c.id}>{rotuloCondicao(c)}</option>
               ))}
             </select>
           </div>
@@ -238,7 +292,7 @@ export default function NovaNegociacaoDialog({
           <button
             type="button"
             data-testid="nova-neg-confirmar"
-            disabled={Boolean(salvando || !cliente?.id)}
+            disabled={!podeConfirmar}
             onClick={confirmar}
             className="inline-flex h-9 items-center justify-center rounded-md bg-sky-600 px-3 text-xs font-medium text-white hover:bg-sky-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 disabled:cursor-not-allowed disabled:opacity-50"
           >
