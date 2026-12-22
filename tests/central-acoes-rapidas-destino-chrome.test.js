@@ -28,7 +28,7 @@ test('destinoPedido: sem salto de etapas, RBAC e escopo empresa/grupo', () => {
   assert.equal(validarDirecionamentoPedido({ podeCriar: false, destino: 'entrega', groupId: 'g1', empresaId: 'e1' }).ok, false);
   assert.equal(validarDirecionamentoPedido({ podeCriar: true, destino: 'entrega', groupId: 'g1', empresaId: 'e1', pedido: { empresa_id: 'e2' } }).ok, false);
 
-  const fab = { group_id: 'g1', empresa_id: 'e1', itens_corte_dobra: [{ descricao: 'Estribo' }] };
+  const fab = { group_id: 'g1', empresa_id: 'e1', status: 'EM_ABERTO', itens_corte_dobra: [{ descricao: 'Estribo' }] };
   const bloqueado = validarDirecionamentoPedido({ podeCriar: true, destino: 'entrega', groupId: 'g1', empresaId: 'e1', pedido: fab });
   assert.equal(bloqueado.ok, false);
   assert.match(bloqueado.motivo, /Produção/);
@@ -40,7 +40,7 @@ test('destinoPedido: sem salto de etapas, RBAC e escopo empresa/grupo', () => {
   assert.equal(ok.tipoOperacaoSugerido, null);
 
   for (const tipoOperacao of ['ENTREGA', 'RETIRADA']) {
-    const pedido = { group_id: 'g1', empresa_id: 'e1', tipo_operacao: tipoOperacao, itens: [{ requer_producao: true }] };
+    const pedido = { group_id: 'g1', empresa_id: 'e1', tipo_operacao: tipoOperacao, status: 'EM_ABERTO', itens: [{ requer_producao: true }] };
     const contexto = { podeCriar: true, groupId: 'g1', empresaId: 'e1', pedido };
     for (const destino of ['entrega', 'retira']) {
       assert.equal(validarDirecionamentoPedido({ ...contexto, destino }).ok, false);
@@ -48,6 +48,11 @@ test('destinoPedido: sem salto de etapas, RBAC e escopo empresa/grupo', () => {
     const producao = validarDirecionamentoPedido({ ...contexto, destino: 'producao' });
     assert.equal(producao.proximaEtapa, 'EM_PRODUCAO');
     assert.equal(producao.tipoOperacaoSugerido, tipoOperacao);
+    for (const status of ['CANCELADO', 'FINALIZADO', 'EM_PRODUCAO', undefined]) {
+      const resultado = validarDirecionamentoPedido({ ...contexto, destino: 'producao', pedido: { ...pedido, status } });
+      assert.equal(resultado.ok, false);
+      assert.match(resultado.motivo, /em aberto/);
+    }
   }
 
 });

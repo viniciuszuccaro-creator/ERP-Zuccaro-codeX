@@ -61,6 +61,10 @@ export function validarDirecionamentoPedido({
     return { ok: false, motivo: 'Produção exige item de fabricação.' };
   }
 
+  if (destino === 'producao' && pedido.status !== 'EM_ABERTO') {
+    return { ok: false, motivo: 'Apenas pedidos em aberto podem iniciar Produção.' };
+  }
+
   const operacaoFinal = ['ENTREGA', 'RETIRADA'].includes(pedido?.tipo_operacao) ? pedido.tipo_operacao : null;
   return {
     ok: true,
