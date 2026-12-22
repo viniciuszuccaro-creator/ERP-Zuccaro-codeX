@@ -39,10 +39,11 @@ export function validarDirecionamentoPedido({
   empresaId = null,
   podeCriar = false,
 } = {}) {
-  if (!podeCriar) return { ok: false, motivo: 'Sem permissão para direcionar pedido.' };
+  if (podeCriar !== true) return { ok: false, motivo: 'Sem permissão para direcionar pedido.' };
   if (!groupId || !empresaId) return { ok: false, motivo: 'Contexto de grupo e empresa obrigatório.' };
-  if (pedido?.group_id && pedido.group_id !== groupId) return { ok: false, motivo: 'Pedido pertence a outro grupo.' };
-  if (pedido?.empresa_id && pedido.empresa_id !== empresaId) return { ok: false, motivo: 'Pedido pertence a outra empresa.' };
+  if (!pedido?.group_id || !pedido?.empresa_id) return { ok: false, motivo: 'Pedido sem grupo ou empresa comprovados.' };
+  if (pedido.group_id !== groupId) return { ok: false, motivo: 'Pedido pertence a outro grupo.' };
+  if (pedido.empresa_id !== empresaId) return { ok: false, motivo: 'Pedido pertence a outra empresa.' };
   if (!IDS_VALIDOS.has(destino)) return { ok: false, motivo: 'Destino operacional inválido.' };
 
   const temFabricacao = (pedido?.itens_armado_padrao?.length || 0) > 0
@@ -54,6 +55,10 @@ export function validarDirecionamentoPedido({
       ok: false,
       motivo: 'Pedido com itens de fabricação deve ser direcionado primeiro para Produção (sem salto de etapas).',
     };
+  }
+
+  if (!temFabricacao && destino === 'producao') {
+    return { ok: false, motivo: 'Produção exige item de fabricação.' };
   }
 
   const operacaoFinal = ['ENTREGA', 'RETIRADA'].includes(pedido?.tipo_operacao) ? pedido.tipo_operacao : null;
