@@ -181,3 +181,15 @@ test('página inválida após primeira página cheia rejeita o relatório sem li
     { message: 'RELATORIO_FINANCEIRO_PAGINA_SOBREPOSTA' },
   );
 });
+
+test('vencimento com dia impossível é recusado antes da normalização pelo Date', async () => {
+  for (const data_vencimento of ['2026-02-30', '2026-02-30T00:00:00.000Z', '2025-02-29T15:00:00Z']) {
+    assert.equal(dataCivilTitulo(data_vencimento), null);
+    await assert.rejects(
+      lerTitulosPaginados(async () => [{ id: 'sintetico', valor: 100, data_vencimento }], {}),
+      { message: 'RELATORIO_FINANCEIRO_PAGINA_INVALIDA' },
+    );
+  }
+  assert.equal(dataCivilTitulo('2024-02-29'), '2024-02-29');
+  assert.equal(dataCivilTitulo('2024-02-29T00:00:00.000Z'), '2024-02-29');
+});

@@ -1,5 +1,3 @@
-import { isDateInCalendarRange } from '../lib/dashboardKpiPolicy.js';
-
 /** Lote da leitura paginada. O teto canônico da API é 200; o leitor local aceita até 500. */
 export const RELATORIO_FINANCEIRO_BATCH = 200;
 
@@ -24,10 +22,11 @@ export function somarDiasCivis(isoDate, dias) {
 
 export function dataCivilTitulo(raw) {
   const texto = String(raw || '').trim();
-  if (!texto) return null;
-  if (DATE_ONLY_RE.test(texto)) {
-    return isDateInCalendarRange(texto, '', '') ? texto : null;
-  }
+  const dia = /^(\d{4}-\d{2}-\d{2})(?:$|[T ])/.exec(texto)?.[1];
+  if (!dia) return null;
+  const meiaNoite = new Date(`${dia}T00:00:00Z`);
+  if (Number.isNaN(meiaNoite.getTime()) || meiaNoite.toISOString().slice(0, 10) !== dia) return null;
+  if (DATE_ONLY_RE.test(texto)) return dia;
   const sqlDate = SQL_UTC_MIDNIGHT_RE.exec(texto);
   if (sqlDate) return sqlDate[1];
   const instante = new Date(texto);
