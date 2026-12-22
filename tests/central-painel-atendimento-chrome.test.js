@@ -41,23 +41,27 @@ test('PainelAtendimento renderiza em Chrome real com vinculo de contexto, origem
     const NEG_A = {
       chave: 'orc-A',
       numero: 'ORC-101',
+      group_id: 'grp-1',
+      empresa_id: 'emp-A',
       cliente_id: 'cli-1',
       cliente_nome: 'Aco Alfa',
       canal: 'WhatsApp',
       vendedor: 'Marcos',
       proxima_acao: 'Enviar boleto atualizado',
-      registro: { updated_date: '2026-12-21T01:00:00Z', observacoes: 'Cliente VIP' },
+      registro: { group_id: 'grp-1', empresa_id: 'emp-A', updated_date: '2026-12-21T01:00:00Z', observacoes: 'Cliente VIP' },
     };
 
     const NEG_B = {
       chave: 'orc-B',
       numero: 'ORC-202',
+      group_id: 'grp-1',
+      empresa_id: 'emp-B',
       cliente_id: 'cli-2',
       cliente_nome: 'Obra Beta',
       canal: 'Telefone',
       vendedor: 'Ana',
       proxima_acao: 'Confirmar pedido B',
-      registro: { updated_date: '2026-12-22', observacoes: 'Obs B' },
+      registro: { group_id: 'grp-1', empresa_id: 'emp-B', updated_date: '2026-12-22', observacoes: 'Obs B' },
     };
 
     const CLIENTE_A = {
@@ -186,6 +190,23 @@ test('PainelAtendimento renderiza em Chrome real com vinculo de contexto, origem
               Ir B
             </button>
           </div>
+
+          <div data-testid="cenario-neg-a-em-b">
+            <PainelAtendimento
+              permitido={true}
+              podeInteragir={true}
+              negociacao={NEG_A}
+              cliente={{ ...CLIENTE_A, empresas_compartilhadas_ids: ['emp-A', 'emp-B'] }}
+              interacoes={[
+                { id: 'ib1', group_id: 'grp-1', empresa_id: 'emp-B', cliente_id: 'cli-1', titulo: 'Interacao em B', tipo: 'WhatsApp', data_interacao: '2026-12-22', resultado: 'Positivo' },
+              ]}
+              empresaAtual={{ id: 'emp-B' }}
+              grupoAtual={{ id: 'grp-1' }}
+              onRegistrarInteracao={() => {
+                document.body.setAttribute('data-neg-a-enviada', 'true');
+              }}
+            />
+          </div>
         </div>
       );
     }
@@ -207,6 +228,10 @@ test('PainelAtendimento renderiza em Chrome real com vinculo de contexto, origem
           ativo?.querySelector('[data-testid="atendimento-btn-hub"]')?.click();
         }, 40);
       }, 30);
+
+      // Tenta clicar Registrar interacao no cenario onde negociacao ainda e de A com empresa B
+      const negAemB = document.querySelector('[data-testid="cenario-neg-a-em-b"]');
+      negAemB?.querySelector('[data-testid="atendimento-btn-interacao"]')?.click();
 
       // Transicao A -> incompleto -> B
       const trans = document.querySelector('[data-testid="cenario-transicao"]');
@@ -306,11 +331,20 @@ test('PainelAtendimento renderiza em Chrome real com vinculo de contexto, origem
     assert.doesNotMatch(ativoMatch[1], /Interacao de outra empresa/);
 
     // 4. Transicao A -> incompleto -> B: resposta tardia de A nao aparece em B
-    const transMatch = dom.match(/data-testid="cenario-transicao">([\s\S]*)$/);
+    const transMatch = dom.match(/data-testid="cenario-transicao">([\s\S]*?)data-testid="cenario-neg-a-em-b"/);
     assert.ok(transMatch, 'bloco transicao deve existir');
     assert.doesNotMatch(transMatch[1], /Interacao exclusiva de A/);
     assert.doesNotMatch(transMatch[1], /Resposta tardia de A/);
     assert.match(transMatch[1], /data-testid="atendimento-interacoes-indisponiveis"/);
+
+    // 5. Mesmo cliente e empresa/historico em B, mas negociacao ainda de A -> bloqueia contexto, oculta notas e nao envia A ao callback
+    const negAemBMatch = dom.match(/data-testid="cenario-neg-a-em-b">([\s\S]*)$/);
+    assert.ok(negAemBMatch, 'bloco neg-a-em-b deve existir');
+    assert.match(negAemBMatch[1], /data-testid="atendimento-contexto-pendente"/);
+    assert.doesNotMatch(negAemBMatch[1], /Enviar boleto atualizado/);
+    assert.doesNotMatch(negAemBMatch[1], /Cliente VIP/);
+    assert.match(negAemBMatch[1], /data-testid="atendimento-btn-interacao"[^>]*disabled/);
+    assert.doesNotMatch(dom, /data-neg-a-enviada="true"/);
   } finally {
     server.closeAllConnections?.();
     server.close();

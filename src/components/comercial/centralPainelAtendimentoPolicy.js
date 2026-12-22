@@ -120,23 +120,131 @@ export function contextoAtendimentoConfirmado({
   empresaId = null,
   clienteId = null,
   cliente = null,
+  negociacao = null,
 } = {}) {
   if (!groupId || !empresaId || !clienteId) {
-    return { completo: false, clienteCorresponde: false, confirmado: false };
+    return {
+      completo: false,
+      clienteCorresponde: false,
+      negociacaoCorresponde: false,
+      confirmado: false,
+    };
   }
   if (!cliente || typeof cliente !== 'object') {
-    return { completo: true, clienteCorresponde: false, confirmado: false };
+    return {
+      completo: true,
+      clienteCorresponde: false,
+      negociacaoCorresponde: false,
+      confirmado: false,
+    };
   }
   if (cliente.id && String(cliente.id) !== String(clienteId)) {
-    return { completo: true, clienteCorresponde: false, confirmado: false };
-  }
-  if (cliente.empresa_id && String(cliente.empresa_id) !== String(empresaId)) {
-    return { completo: true, clienteCorresponde: false, confirmado: false };
+    return {
+      completo: true,
+      clienteCorresponde: false,
+      negociacaoCorresponde: false,
+      confirmado: false,
+    };
   }
   if (cliente.group_id && String(cliente.group_id) !== String(groupId)) {
-    return { completo: true, clienteCorresponde: false, confirmado: false };
+    return {
+      completo: true,
+      clienteCorresponde: false,
+      negociacaoCorresponde: false,
+      confirmado: false,
+    };
   }
-  return { completo: true, clienteCorresponde: true, confirmado: true };
+  if (cliente.empresa_id && String(cliente.empresa_id) !== String(empresaId)) {
+    const compartilhadas = Array.isArray(cliente.empresas_compartilhadas_ids)
+      ? cliente.empresas_compartilhadas_ids.map(String)
+      : [];
+    if (!compartilhadas.includes(String(empresaId))) {
+      return {
+        completo: true,
+        clienteCorresponde: false,
+        negociacaoCorresponde: false,
+        confirmado: false,
+      };
+    }
+  }
+
+  if (!negociacao || typeof negociacao !== 'object') {
+    return {
+      completo: true,
+      clienteCorresponde: true,
+      negociacaoCorresponde: false,
+      confirmado: false,
+    };
+  }
+
+  const reg = negociacao.registro && typeof negociacao.registro === 'object' ? negociacao.registro : null;
+  const negGroup =
+    negociacao.group_id ?? negociacao.groupId ?? reg?.group_id ?? reg?.groupId ?? null;
+  const negEmp =
+    negociacao.empresa_id ?? negociacao.empresaId ?? reg?.empresa_id ?? reg?.empresaId ?? null;
+  const negCli =
+    negociacao.cliente_id ?? negociacao.clienteId ?? reg?.cliente_id ?? reg?.clienteId ?? null;
+
+  if (!negGroup || !negEmp) {
+    return {
+      completo: true,
+      clienteCorresponde: true,
+      negociacaoCorresponde: false,
+      confirmado: false,
+    };
+  }
+  if (String(negGroup) !== String(groupId) || String(negEmp) !== String(empresaId)) {
+    return {
+      completo: true,
+      clienteCorresponde: true,
+      negociacaoCorresponde: false,
+      confirmado: false,
+    };
+  }
+  if (negCli && String(negCli) !== String(clienteId)) {
+    return {
+      completo: true,
+      clienteCorresponde: true,
+      negociacaoCorresponde: false,
+      confirmado: false,
+    };
+  }
+  if (reg) {
+    const regGroup = reg.group_id ?? reg.groupId;
+    const regEmp = reg.empresa_id ?? reg.empresaId;
+    const regCli = reg.cliente_id ?? reg.clienteId;
+    if (regGroup && String(regGroup) !== String(groupId)) {
+      return {
+        completo: true,
+        clienteCorresponde: true,
+        negociacaoCorresponde: false,
+        confirmado: false,
+      };
+    }
+    if (regEmp && String(regEmp) !== String(empresaId)) {
+      return {
+        completo: true,
+        clienteCorresponde: true,
+        negociacaoCorresponde: false,
+        confirmado: false,
+      };
+    }
+    if (regCli && String(regCli) !== String(clienteId)) {
+      return {
+        completo: true,
+        clienteCorresponde: true,
+        negociacaoCorresponde: false,
+        confirmado: false,
+      };
+    }
+  }
+
+  return {
+    completo: true,
+    clienteCorresponde: true,
+    negociacaoCorresponde: true,
+    confirmado: true,
+  };
 }
 
 /**

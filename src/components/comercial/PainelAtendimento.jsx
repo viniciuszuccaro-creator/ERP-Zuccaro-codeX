@@ -106,8 +106,9 @@ export default function PainelAtendimento({
         empresaId,
         clienteId,
         cliente,
+        negociacao,
       }),
-    [groupId, empresaId, clienteId, cliente]
+    [groupId, empresaId, clienteId, cliente, negociacao]
   );
 
   const listaInteracoes = useMemo(() => {
