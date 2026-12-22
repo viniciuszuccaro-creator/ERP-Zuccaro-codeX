@@ -28,10 +28,13 @@ const textoValido = (valor) => {
   return texto !== '' ? texto : null;
 };
 
-function clientePertenceAoContexto(cliente, { groupId, empresaId, clienteIdEsperado }) {
-  if (!groupId || !empresaId) return false;
-  if (!cliente || typeof cliente !== 'object') return false;
-  if (clienteIdEsperado && cliente.id && String(cliente.id) !== String(clienteIdEsperado)) {
+function clientePertenceAoContexto(
+  cliente,
+  { groupId, empresaId, clienteIdEsperado, negociacao = null }
+) {
+  if (!groupId || !empresaId || !clienteIdEsperado) return false;
+  if (!cliente || typeof cliente !== 'object' || !cliente.id) return false;
+  if (String(cliente.id) !== String(clienteIdEsperado)) {
     return false;
   }
   if (cliente.group_id && String(cliente.group_id) !== String(groupId)) {
@@ -44,6 +47,18 @@ function clientePertenceAoContexto(cliente, { groupId, empresaId, clienteIdEsper
     if (!compartilhadas.includes(String(empresaId))) {
       return false;
     }
+  }
+  if (negociacao && typeof negociacao === 'object') {
+    const reg =
+      negociacao.registro && typeof negociacao.registro === 'object'
+        ? negociacao.registro
+        : null;
+    const negGroup =
+      negociacao.group_id ?? negociacao.groupId ?? reg?.group_id ?? reg?.groupId;
+    const negEmp =
+      negociacao.empresa_id ?? negociacao.empresaId ?? reg?.empresa_id ?? reg?.empresaId;
+    if (negGroup && String(negGroup) !== String(groupId)) return false;
+    if (negEmp && String(negEmp) !== String(empresaId)) return false;
   }
   return true;
 }
@@ -82,7 +97,8 @@ export default function PainelCliente({
 
   const groupId = grupoAtual?.id || null;
   const empresaId = empresaAtual?.id || null;
-  const clienteIdEsperado = negociacao?.cliente_id || null;
+  const clienteIdEsperado =
+    negociacao?.cliente_id || negociacao?.registro?.cliente_id || null;
 
   if (!groupId || !empresaId) {
     return (
@@ -106,7 +122,14 @@ export default function PainelCliente({
     );
   }
 
-  if (!clientePertenceAoContexto(cliente, { groupId, empresaId, clienteIdEsperado })) {
+  if (
+    !clientePertenceAoContexto(cliente, {
+      groupId,
+      empresaId,
+      clienteIdEsperado,
+      negociacao,
+    })
+  ) {
     return (
       <section
         data-testid="painel-cliente-divergente"

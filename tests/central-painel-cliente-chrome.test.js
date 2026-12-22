@@ -109,6 +109,39 @@ test('PainelCliente renderiza em Chrome real com RBAC fail-closed, ocultacao fin
               grupoAtual={{ id: 'grp-1' }}
             />
           </div>
+
+          <div data-testid="cenario-neg-sem-cliente-id">
+            <PainelCliente
+              permitido={true}
+              podeFinanceiro={true}
+              cliente={CLIENTE_A}
+              negociacao={{ cliente_id: null }}
+              empresaAtual={{ id: 'emp-A' }}
+              grupoAtual={{ id: 'grp-1' }}
+            />
+          </div>
+
+          <div data-testid="cenario-cliente-sem-id">
+            <PainelCliente
+              permitido={true}
+              podeFinanceiro={true}
+              cliente={{ ...CLIENTE_A, id: undefined }}
+              negociacao={{ cliente_id: 'cli-2' }}
+              empresaAtual={{ id: 'emp-A' }}
+              grupoAtual={{ id: 'grp-1' }}
+            />
+          </div>
+
+          <div data-testid="cenario-b-confirmado">
+            <PainelCliente
+              permitido={true}
+              podeFinanceiro={true}
+              cliente={{ ...CLIENTE_B, empresa_id: 'emp-A', limite_credito: 5000 }}
+              negociacao={{ cliente_id: 'cli-2' }}
+              empresaAtual={{ id: 'emp-A' }}
+              grupoAtual={{ id: 'grp-1' }}
+            />
+          </div>
         </div>
       );
     }
@@ -187,10 +220,29 @@ test('PainelCliente renderiza em Chrome real com RBAC fail-closed, ocultacao fin
     assert.doesNotMatch(semFinMatch[1], /painel-cliente-campo-credito_disponivel/);
 
     // 5. Com financeiro -> preserva zero numerico (R$ 0,00) e rejeita espacos (—)
-    const comFinMatch = dom.match(/data-testid="cenario-com-financeiro">([\s\S]*)$/);
+    const comFinMatch = dom.match(/data-testid="cenario-com-financeiro">([\s\S]*?)data-testid="cenario-neg-sem-cliente-id"/);
     assert.ok(comFinMatch, 'bloco com financeiro deve existir');
     assert.match(comFinMatch[1], /data-testid="painel-cliente-campo-limite_credito"[\s\S]*?>R\$(?:&nbsp;|\s)*0,00<\/dd>/);
     assert.match(comFinMatch[1], /data-testid="painel-cliente-campo-credito_disponivel"[\s\S]*?>—<\/dd>/);
+
+    // 6. Negociacao sem cliente_id e cadastro sem id bloqueiam sem exibir nome/limite de A
+    const semCliIdMatch = dom.match(/data-testid="cenario-neg-sem-cliente-id">([\s\S]*?)data-testid="cenario-cliente-sem-id"/);
+    assert.ok(semCliIdMatch, 'bloco neg sem cliente_id deve existir');
+    assert.match(semCliIdMatch[1], /data-testid="painel-cliente-divergente"/);
+    assert.doesNotMatch(semCliIdMatch[1], /Aco Alfa Ltda/);
+    assert.doesNotMatch(semCliIdMatch[1], /painel-cliente-campo-limite_credito/);
+
+    const cadSemIdMatch = dom.match(/data-testid="cenario-cliente-sem-id">([\s\S]*?)data-testid="cenario-b-confirmado"/);
+    assert.ok(cadSemIdMatch, 'bloco cadastro sem id deve existir');
+    assert.match(cadSemIdMatch[1], /data-testid="painel-cliente-divergente"/);
+    assert.doesNotMatch(cadSemIdMatch[1], /Aco Alfa Ltda/);
+    assert.doesNotMatch(cadSemIdMatch[1], /painel-cliente-campo-limite_credito/);
+
+    // 7. B confirmado quando os IDs coincidem
+    const bConfMatch = dom.match(/data-testid="cenario-b-confirmado">([\s\S]*)$/);
+    assert.ok(bConfMatch, 'bloco B confirmado deve existir');
+    assert.match(bConfMatch[1], /Empresa B Secreta/);
+    assert.match(bConfMatch[1], /R\$(?:&nbsp;|\s)*5\.000,00/);
   } finally {
     server.closeAllConnections?.();
     server.close();
