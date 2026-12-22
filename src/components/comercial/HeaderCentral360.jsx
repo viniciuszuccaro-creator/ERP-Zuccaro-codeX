@@ -52,7 +52,9 @@ export default function HeaderCentral360({
   podeCriar = false,
   faixaCompacta = null,
 }) {
-  const contexto = empresa?.nome || grupo?.nome || 'Grupo não selecionado';
+  const nomeEmpresa = empresa?.nome_fantasia || empresa?.razao_social || empresa?.nome;
+  const nomeGrupo = grupo?.nome_do_grupo || grupo?.nome;
+  const contexto = nomeEmpresa || nomeGrupo || 'Grupo não selecionado';
   const temFiltroAtivo = ['vendedor', 'cidade', 'origem'].some(
     (campo) => filtros?.[campo] && filtros[campo] !== 'todos'
   );

@@ -40,22 +40,61 @@ test('Chrome real: HeaderCentral360 inicia em ORCAMENTOS_ABERTOS, troca para ENT
 
         function App() {
           const [situacao, setSituacao] = useState(CENTRAL_VENDAS360_DEFAULT_SITUACAO);
+          const [escopo, setEscopo] = useState({
+            grupo: { id: 'g1', nome_do_grupo: 'Grupo Zuccaro Oficial' },
+            empresa: { id: 'e1', nome_fantasia: 'Aço Matriz Fantasia' },
+          });
+          const [historicoContexto, setHistoricoContexto] = useState([]);
+
           useEffect(() => {
-            const t = setTimeout(() => {
-              document.querySelector('[data-situacao-id="ENTREGA"]')?.click();
-            }, 60);
-            return () => clearTimeout(t);
+            const capturar = () => document.querySelector('[data-testid="header-360-contexto"]')?.textContent?.trim() || '';
+            let step = 0;
+            const iv = setInterval(() => {
+              if (step === 0) {
+                const c1 = capturar();
+                if (c1.includes('Aço Matriz Fantasia')) {
+                  setHistoricoContexto((h) => [...h, c1]);
+                  setEscopo({
+                    grupo: { id: 'g1', nome_do_grupo: 'Grupo Zuccaro Oficial' },
+                    empresa: { id: 'e2', razao_social: 'Filial B Razão Ltda' },
+                  });
+                  step = 1;
+                }
+              } else if (step === 1) {
+                const c2 = capturar();
+                if (c2.includes('Filial B Razão Ltda')) {
+                  setHistoricoContexto((h) => [...h, c2]);
+                  setEscopo({
+                    grupo: { id: 'g1', nome_do_grupo: 'Grupo Zuccaro Oficial' },
+                    empresa: null,
+                  });
+                  step = 2;
+                }
+              } else if (step === 2) {
+                const c3 = capturar();
+                if (c3.includes('Grupo Zuccaro Oficial')) {
+                  setHistoricoContexto((h) => [...h, c3]);
+                  document.querySelector('[data-situacao-id="ENTREGA"]')?.click();
+                  step = 3;
+                  clearInterval(iv);
+                }
+              }
+            }, 40);
+            return () => clearInterval(iv);
           }, []);
+
           return (
             <div>
               <HeaderCentral360
-                empresa={{ id: 'e1', nome: 'Aço Matriz' }}
+                empresa={escopo.empresa}
+                grupo={escopo.grupo}
                 situacaoAtiva={situacao}
                 setSituacaoAtiva={setSituacao}
                 contadores={{ ORCAMENTOS_ABERTOS: 7, ENTREGA: null }}
                 podeCriar={false}
               />
               <div data-testid="situacao-atual">{situacao}</div>
+              <div data-testid="historico-contexto">{historicoContexto.join(' | ')}</div>
             </div>
           );
         }
@@ -104,8 +143,10 @@ test('Chrome real: HeaderCentral360 inicia em ORCAMENTOS_ABERTOS, troca para ENT
       child.on('close', (code) => (code === 0 ? resolve(out) : reject(new Error(err || `exit ${code}`))));
     });
 
-    assert.match(dom, /data-testid="header-360-contexto"/);
-    assert.match(dom, /Matriz/);
+    const hist = dom.match(/data-testid="historico-contexto"[^>]*>([^<]*)</)?.[1] || '';
+    assert.match(hist, /Aço Matriz Fantasia/);
+    assert.match(hist, /Filial B Razão Ltda/);
+    assert.match(hist, /Grupo Zuccaro Oficial/);
     assert.doesNotMatch(dom, /data-testid="header-360-novo"/);
     assert.match(dom, /aria-selected="true"[^>]*data-situacao-id="ENTREGA"/);
     assert.equal(dom.match(/data-testid="situacao-atual"[^>]*>([^<]*)</)?.[1], 'ENTREGA');
