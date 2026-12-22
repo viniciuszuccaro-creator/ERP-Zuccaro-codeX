@@ -98,21 +98,91 @@ export function montarUrlWhatsApp(numero, clienteFallback = null) {
   return `https://wa.me/${comPais}`;
 }
 
+export function origemCorrespondeAoContexto(
+  origem,
+  { groupId = null, empresaId = null, clienteId = null } = {}
+) {
+  if (!origem || typeof origem !== 'object') return false;
+  if (!groupId || !empresaId || !clienteId) return false;
+  const origGroup = origem.groupId ?? origem.group_id;
+  const origEmp = origem.empresaId ?? origem.empresa_id;
+  const origCli = origem.clienteId ?? origem.cliente_id;
+  if (!origGroup || !origEmp || !origCli) return false;
+  return (
+    String(origGroup) === String(groupId) &&
+    String(origEmp) === String(empresaId) &&
+    String(origCli) === String(clienteId)
+  );
+}
+
+export function contextoAtendimentoConfirmado({
+  groupId = null,
+  empresaId = null,
+  clienteId = null,
+  cliente = null,
+} = {}) {
+  if (!groupId || !empresaId || !clienteId) {
+    return { completo: false, clienteCorresponde: false, confirmado: false };
+  }
+  if (!cliente || typeof cliente !== 'object') {
+    return { completo: true, clienteCorresponde: false, confirmado: false };
+  }
+  if (cliente.id && String(cliente.id) !== String(clienteId)) {
+    return { completo: true, clienteCorresponde: false, confirmado: false };
+  }
+  if (cliente.empresa_id && String(cliente.empresa_id) !== String(empresaId)) {
+    return { completo: true, clienteCorresponde: false, confirmado: false };
+  }
+  if (cliente.group_id && String(cliente.group_id) !== String(groupId)) {
+    return { completo: true, clienteCorresponde: false, confirmado: false };
+  }
+  return { completo: true, clienteCorresponde: true, confirmado: true };
+}
+
+/**
+ * Filtra interações com vínculo estrito ao contexto canônico (grupo + empresa + cliente).
+ * - Contexto incompleto retorna null (fail-closed).
+ * - Se `interacoes` vier como envelope `{ items, groupId, empresaId, clienteId }` ou com `origemContexto`,
+ *   valida correspondência com o contexto vigente; divergência retorna null.
+ * - Registros sem metadados só entram quando há `origemContexto` vinculada ao escopo canônico vigente;
+ *   em array avulso sem origem vinculada, exige `group_id`, `empresa_id` e `cliente_id` explícitos no item.
+ */
 export function filtrarInteracoesNoContexto(
   interacoes,
-  { empresaId = null, groupId = null, clienteId = null } = {}
+  { empresaId = null, groupId = null, clienteId = null, origemContexto = null } = {}
 ) {
-  if (!Array.isArray(interacoes)) return null;
-  return interacoes.filter((item) => {
+  if (!groupId || !empresaId || !clienteId || !interacoes) return null;
+
+  const isEnvelope =
+    !Array.isArray(interacoes) &&
+    typeof interacoes === 'object' &&
+    Array.isArray(interacoes.items);
+
+  const lista = isEnvelope ? interacoes.items : Array.isArray(interacoes) ? interacoes : null;
+  if (!lista) return null;
+
+  const origemEfetiva = isEnvelope ? interacoes : origemContexto;
+  const temOrigemInformada = Boolean(origemEfetiva && typeof origemEfetiva === 'object');
+  const origemConfirmada = temOrigemInformada
+    ? origemCorrespondeAoContexto(origemEfetiva, { groupId, empresaId, clienteId })
+    : false;
+
+  if (temOrigemInformada && !origemConfirmada) {
+    return null;
+  }
+
+  return lista.filter((item) => {
     if (!item || typeof item !== 'object') return false;
-    if (empresaId && item.empresa_id && String(item.empresa_id) !== String(empresaId)) {
-      return false;
-    }
-    if (groupId && item.group_id && String(item.group_id) !== String(groupId)) {
-      return false;
-    }
-    if (clienteId && item.cliente_id && String(item.cliente_id) !== String(clienteId)) {
-      return false;
+    const itemGroup = item.group_id ?? item.groupId;
+    const itemEmp = item.empresa_id ?? item.empresaId;
+    const itemCli = item.cliente_id ?? item.clienteId;
+
+    if (itemGroup && String(itemGroup) !== String(groupId)) return false;
+    if (itemEmp && String(itemEmp) !== String(empresaId)) return false;
+    if (itemCli && String(itemCli) !== String(clienteId)) return false;
+
+    if (!origemConfirmada) {
+      return Boolean(itemGroup && itemEmp && itemCli);
     }
     return true;
   });

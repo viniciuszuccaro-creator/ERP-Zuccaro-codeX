@@ -26,7 +26,7 @@ function resolveChromeBinary() {
   return null;
 }
 
-test('PainelAtendimento renderiza em Chrome real com RBAC fail-closed, seletor multi-contato, Hub, datas SP e filtro por empresa', async (t) => {
+test('PainelAtendimento renderiza em Chrome real com vinculo de contexto, origem canonica e transicao A -> incompleto -> B', async (t) => {
   const chromeBin = resolveChromeBinary();
   if (!chromeBin) {
     t.skip('Chrome/Chromium nao disponivel neste ambiente');
@@ -38,8 +38,8 @@ test('PainelAtendimento renderiza em Chrome real com RBAC fail-closed, seletor m
     import { createRoot } from 'react-dom/client';
     import PainelAtendimento from '@/components/comercial/PainelAtendimento.jsx';
 
-    const NEG = {
-      chave: 'orc-1',
+    const NEG_A = {
+      chave: 'orc-A',
       numero: 'ORC-101',
       cliente_id: 'cli-1',
       cliente_nome: 'Aco Alfa',
@@ -49,8 +49,21 @@ test('PainelAtendimento renderiza em Chrome real com RBAC fail-closed, seletor m
       registro: { updated_date: '2026-12-21T01:00:00Z', observacoes: 'Cliente VIP' },
     };
 
-    const CLIENTE = {
+    const NEG_B = {
+      chave: 'orc-B',
+      numero: 'ORC-202',
+      cliente_id: 'cli-2',
+      cliente_nome: 'Obra Beta',
+      canal: 'Telefone',
+      vendedor: 'Ana',
+      proxima_acao: 'Confirmar pedido B',
+      registro: { updated_date: '2026-12-22', observacoes: 'Obs B' },
+    };
+
+    const CLIENTE_A = {
       id: 'cli-1',
+      group_id: 'grp-1',
+      empresa_id: 'emp-A',
       nome: 'Aco Alfa',
       whatsapp: '(11) 99999-0000',
       contatos: [
@@ -59,30 +72,58 @@ test('PainelAtendimento renderiza em Chrome real com RBAC fail-closed, seletor m
       ],
     };
 
-    const INTERACOES = [
-      { id: 'i1', empresa_id: 'emp-A', cliente_id: 'cli-1', titulo: 'Ligacao de alinhamento', tipo: 'Ligação', data_interacao: '2026-12-21T01:00:00Z', resultado: 'Positivo' },
-      { id: 'i2', empresa_id: 'emp-A', cliente_id: 'cli-1', titulo: 'Data invalida', tipo: 'E-mail', data_interacao: '2026-12-21T99:99:99Z', resultado: 'Neutro' },
-      { id: 'i3', empresa_id: 'emp-B', cliente_id: 'cli-1', titulo: 'Interacao de outra empresa', tipo: 'WhatsApp', data_interacao: '2026-12-20', resultado: 'Positivo' },
+    const CLIENTE_B = {
+      id: 'cli-2',
+      group_id: 'grp-1',
+      empresa_id: 'emp-B',
+      nome: 'Obra Beta',
+      whatsapp: '(11) 97777-6666',
+    };
+
+    const INTERACOES_AVULSAS = [
+      { id: 'i1', group_id: 'grp-1', empresa_id: 'emp-A', cliente_id: 'cli-1', titulo: 'Ligacao de alinhamento', tipo: 'Ligação', data_interacao: '2026-12-21T01:00:00Z', resultado: 'Positivo' },
+      { id: 'i2', group_id: 'grp-1', empresa_id: 'emp-A', cliente_id: 'cli-1', titulo: 'Data invalida', tipo: 'E-mail', data_interacao: '2026-12-21T99:99:99Z', resultado: 'Neutro' },
+      { id: 'i_sem_meta', titulo: 'Registro sem metadados em array avulso', tipo: 'Ligação', data_interacao: '2026-12-20', resultado: 'Positivo' },
+      { id: 'i3', group_id: 'grp-1', empresa_id: 'emp-B', cliente_id: 'cli-1', titulo: 'Interacao de outra empresa', tipo: 'WhatsApp', data_interacao: '2026-12-20', resultado: 'Positivo' },
     ];
 
     function Harness() {
       const [whatsUrl, setWhatsUrl] = useState('');
       const [hubUrl, setHubUrl] = useState('');
 
+      // Estado para testar A -> contexto incompleto -> B com resposta tardia de A
+      const [faseTransicao, setFaseTransicao] = useState('A');
+      const [negTrans, setNegTrans] = useState(NEG_A);
+      const [cliTrans, setCliTrans] = useState(CLIENTE_A);
+      const [empTrans, setEmpTrans] = useState({ id: 'emp-A' });
+      const [respTrans, setRespTrans] = useState({
+        items: [{ id: 'a1', titulo: 'Interacao exclusiva de A', tipo: 'WhatsApp', data_interacao: '2026-12-20', resultado: 'Positivo' }],
+        groupId: 'grp-1',
+        empresaId: 'emp-A',
+        clienteId: 'cli-1',
+      });
+
       return (
         <div className="space-y-4 p-2">
           <div data-testid="cenario-bloqueado">
-            <PainelAtendimento negociacao={NEG} cliente={CLIENTE} interacoes={INTERACOES} />
+            <PainelAtendimento
+              negociacao={NEG_A}
+              cliente={CLIENTE_A}
+              interacoes={INTERACOES_AVULSAS}
+              empresaAtual={{ id: 'emp-A' }}
+              grupoAtual={{ id: 'grp-1' }}
+            />
           </div>
 
           <div data-testid="cenario-indisponivel">
             <PainelAtendimento
               permitido={true}
               podeInteragir={false}
-              negociacao={NEG}
-              cliente={CLIENTE}
+              negociacao={NEG_A}
+              cliente={CLIENTE_A}
               interacoes={null}
               empresaAtual={{ id: 'emp-A' }}
+              grupoAtual={{ id: 'grp-1' }}
             />
           </div>
 
@@ -90,9 +131,9 @@ test('PainelAtendimento renderiza em Chrome real com RBAC fail-closed, seletor m
             <PainelAtendimento
               permitido={true}
               podeInteragir={true}
-              negociacao={NEG}
-              cliente={CLIENTE}
-              interacoes={INTERACOES}
+              negociacao={NEG_A}
+              cliente={CLIENTE_A}
+              interacoes={INTERACOES_AVULSAS}
               empresaAtual={{ id: 'emp-A' }}
               grupoAtual={{ id: 'grp-1' }}
               onAbrirWhatsApp={(url) => setWhatsUrl(url)}
@@ -100,6 +141,50 @@ test('PainelAtendimento renderiza em Chrome real com RBAC fail-closed, seletor m
             />
             <span data-testid="whats-url">{whatsUrl}</span>
             <span data-testid="hub-url">{hubUrl}</span>
+          </div>
+
+          <div data-testid="cenario-transicao">
+            <PainelAtendimento
+              permitido={true}
+              podeInteragir={true}
+              negociacao={negTrans}
+              cliente={cliTrans}
+              interacoes={respTrans}
+              empresaAtual={empTrans}
+              grupoAtual={{ id: 'grp-1' }}
+            />
+            <span data-testid="fase-transicao">{faseTransicao}</span>
+            <button
+              type="button"
+              data-testid="btn-ir-incompleto"
+              onClick={() => {
+                setFaseTransicao('incompleto');
+                setEmpTrans(null);
+              }}
+            >
+              Incompleto
+            </button>
+            <button
+              type="button"
+              data-testid="btn-ir-b-com-tardia-a"
+              onClick={() => {
+                setFaseTransicao('B');
+                setEmpTrans({ id: 'emp-B' });
+                setNegTrans(NEG_B);
+                setCliTrans(CLIENTE_B);
+                // Simula resposta tardia de A chegando ja em B
+                setTimeout(() => {
+                  setRespTrans({
+                    items: [{ id: 'a_tardia', titulo: 'Resposta tardia de A', tipo: 'WhatsApp', data_interacao: '2026-12-20', resultado: 'Positivo' }],
+                    groupId: 'grp-1',
+                    empresaId: 'emp-A',
+                    clienteId: 'cli-1',
+                  });
+                }, 40);
+              }}
+            >
+              Ir B
+            </button>
           </div>
         </div>
       );
@@ -120,10 +205,30 @@ test('PainelAtendimento renderiza em Chrome real com RBAC fail-closed, seletor m
         setTimeout(() => {
           ativo?.querySelector('[data-testid="atendimento-contato-c2"]')?.click();
           ativo?.querySelector('[data-testid="atendimento-btn-hub"]')?.click();
-          setTimeout(() => {
-            document.body.setAttribute('data-harness-ready', 'true');
-          }, 40);
-        }, 50);
+        }, 40);
+      }, 30);
+
+      // Transicao A -> incompleto -> B
+      const trans = document.querySelector('[data-testid="cenario-transicao"]');
+      trans?.querySelector('[data-testid="btn-ir-incompleto"]')?.click();
+      setTimeout(() => {
+        document.body.setAttribute(
+          'data-incompleto-bloqueado',
+          String(Boolean(trans?.querySelector('[data-testid="atendimento-contexto-pendente"]')))
+        );
+        document.body.setAttribute(
+          'data-incompleto-oculta-a',
+          String(!trans?.textContent?.includes('Interacao exclusiva de A'))
+        );
+        document.body.setAttribute(
+          'data-incompleto-whats-disabled',
+          String(Boolean(trans?.querySelector('[data-testid="atendimento-btn-whatsapp"]')?.disabled))
+        );
+
+        trans?.querySelector('[data-testid="btn-ir-b-com-tardia-a"]')?.click();
+        setTimeout(() => {
+          document.body.setAttribute('data-harness-ready', 'true');
+        }, 120);
       }, 40);
     }, 120);
   `;
@@ -172,6 +277,9 @@ test('PainelAtendimento renderiza em Chrome real com RBAC fail-closed, seletor m
 
     assert.match(dom, /data-harness-ready="true"/);
     assert.match(dom, /data-erro-email="Cliente sem e-mail cadastrado\."/);
+    assert.match(dom, /data-incompleto-bloqueado="true"/);
+    assert.match(dom, /data-incompleto-oculta-a="true"/);
+    assert.match(dom, /data-incompleto-whats-disabled="true"/);
 
     // 1. Fail-closed RBAC
     assert.match(
@@ -179,7 +287,7 @@ test('PainelAtendimento renderiza em Chrome real com RBAC fail-closed, seletor m
       /data-testid="painel-atendimento-bloqueado"[^>]*>Sem permissão de leitura no módulo CRM\/Comercial\./
     );
 
-    // 2. Indisponivel + somente leitura -> traco e botoes de criacao desabilitados
+    // 2. Indisponivel + somente leitura -> traco e botoes desabilitados
     const indMatch = dom.match(/data-testid="cenario-indisponivel">([\s\S]*?)data-testid="cenario-ativo"/);
     assert.ok(indMatch, 'bloco indisponivel deve existir');
     assert.match(indMatch[1], /Últimas interações \(<!-- -->—<!-- -->\)|Últimas interações \(—\)/);
@@ -187,14 +295,22 @@ test('PainelAtendimento renderiza em Chrome real com RBAC fail-closed, seletor m
     assert.match(indMatch[1], /data-testid="atendimento-btn-interacao"[^>]*disabled/);
     assert.match(indMatch[1], /data-testid="atendimento-btn-followup"[^>]*disabled/);
 
-    // 3. Ativo -> WhatsApp multi-contato, Hub URL, data SP (20/12/2026), timestamp malformado -> —, e emp-B filtrada fora
-    const ativoMatch = dom.match(/data-testid="cenario-ativo">([\s\S]*)$/);
+    // 3. Ativo -> WhatsApp multi-contato, Hub URL, data SP, sem metadados em array avulso excluido, emp-B excluida
+    const ativoMatch = dom.match(/data-testid="cenario-ativo">([\s\S]*?)data-testid="cenario-transicao"/);
     assert.ok(ativoMatch, 'bloco ativo deve existir');
     assert.match(ativoMatch[1], /data-testid="whats-url">https:\/\/wa\.me\/5511988887777<\/span>/);
     assert.match(ativoMatch[1], /data-testid="hub-url">\/HubAtendimento\?busca=11999990000<\/span>/);
     assert.match(ativoMatch[1], /data-testid="atendimento-interacao-i1"[\s\S]*?20\/12\/2026/);
     assert.match(ativoMatch[1], /data-testid="atendimento-interacao-i2"[\s\S]*?>—<\/span>/);
+    assert.doesNotMatch(ativoMatch[1], /Registro sem metadados em array avulso/);
     assert.doesNotMatch(ativoMatch[1], /Interacao de outra empresa/);
+
+    // 4. Transicao A -> incompleto -> B: resposta tardia de A nao aparece em B
+    const transMatch = dom.match(/data-testid="cenario-transicao">([\s\S]*)$/);
+    assert.ok(transMatch, 'bloco transicao deve existir');
+    assert.doesNotMatch(transMatch[1], /Interacao exclusiva de A/);
+    assert.doesNotMatch(transMatch[1], /Resposta tardia de A/);
+    assert.match(transMatch[1], /data-testid="atendimento-interacoes-indisponiveis"/);
   } finally {
     server.closeAllConnections?.();
     server.close();

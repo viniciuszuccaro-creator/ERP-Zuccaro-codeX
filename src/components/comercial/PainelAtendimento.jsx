@@ -11,13 +11,22 @@ import {
 import {
   apenasDigitosAtendimento,
   contatosDoTipo,
+  contextoAtendimentoConfirmado,
   filtrarInteracoesNoContexto,
   formatarDataAtendimentoSegura,
   montarUrlHubAtendimento,
   montarUrlWhatsApp,
 } from '@/components/comercial/centralPainelAtendimentoPolicy';
 
-function AtalhoAtendimento({ icone: Icone, label, onClick, disabled = false, cor = 'text-slate-700', rotulo, testId }) {
+function AtalhoAtendimento({
+  icone: Icone,
+  label,
+  onClick,
+  disabled = false,
+  cor = 'text-slate-700',
+  rotulo,
+  testId,
+}) {
   return (
     <button
       type="button"
@@ -36,12 +45,14 @@ function AtalhoAtendimento({ icone: Icone, label, onClick, disabled = false, cor
 /**
  * Painel lateral de Atendimento do Cliente 360 (Base44).
  * Fail-closed em RBAC (`permitido !== true` e `podeInteragir !== true`),
- * com seleção explícita quando há múltiplos contatos, vínculo de escopo e tema azul-claro (`sky`).
+ * exige confirmação de contexto canônico (grupo + empresa + cliente) e origem da lista
+ * antes de exibir dados ou liberar ações.
  *
  * @param {object} [props]
  * @param {object|null} [props.negociacao]
  * @param {object|null} [props.cliente]
- * @param {Array<object>|null} [props.interacoes]
+ * @param {Array<object>|{ items: Array<object>, groupId?: string, empresaId?: string, clienteId?: string }|null} [props.interacoes]
+ * @param {{ groupId?: string, empresaId?: string, clienteId?: string }|null} [props.origemContexto]
  * @param {object|null} [props.empresaAtual]
  * @param {object|null} [props.grupoAtual]
  * @param {boolean} [props.permitido=false]
@@ -58,6 +69,7 @@ export default function PainelAtendimento({
   negociacao = null,
   cliente = null,
   interacoes = null,
+  origemContexto = null,
   empresaAtual = null,
   grupoAtual = null,
   permitido = false,
@@ -87,14 +99,26 @@ export default function PainelAtendimento({
     setErro('');
   }, [contextoChave]);
 
+  const estadoContexto = useMemo(
+    () =>
+      contextoAtendimentoConfirmado({
+        groupId,
+        empresaId,
+        clienteId,
+        cliente,
+      }),
+    [groupId, empresaId, clienteId, cliente]
+  );
+
   const listaInteracoes = useMemo(() => {
-    if (permitido !== true) return null;
+    if (permitido !== true || !estadoContexto.confirmado) return null;
     return filtrarInteracoesNoContexto(interacoes, {
       empresaId,
       groupId,
       clienteId,
+      origemContexto,
     });
-  }, [permitido, interacoes, empresaId, groupId, clienteId]);
+  }, [permitido, estadoContexto.confirmado, interacoes, empresaId, groupId, clienteId, origemContexto]);
 
   if (permitido !== true) {
     return (
@@ -119,14 +143,18 @@ export default function PainelAtendimento({
   }
 
   const registro = negociacao.registro || {};
-  const proximaAcaoTexto =
-    negociacao.proxima_acao ||
-    registro.proxima_acao ||
-    'Nenhuma próxima ação registrada.';
+  const contextoOk = estadoContexto.confirmado;
+  const proximaAcaoTexto = contextoOk
+    ? negociacao.proxima_acao || registro.proxima_acao || 'Nenhuma próxima ação registrada.'
+    : '—';
 
-  const emailPrincipal = String(cliente?.email || '').trim();
+  const emailPrincipal = contextoOk ? String(cliente?.email || '').trim() : '';
 
   const escolherOuExecutar = (campo, tipos, executar) => {
+    if (!contextoOk) {
+      setErro('Contexto incompleto ou não confirmado para este atendimento.');
+      return;
+    }
     setErro('');
     setAviso('');
     const opcoes = contatosDoTipo(cliente, tipos);
@@ -139,6 +167,7 @@ export default function PainelAtendimento({
   };
 
   const handleWhatsApp = (numero) => {
+    if (!contextoOk) return;
     const url = montarUrlWhatsApp(numero, cliente);
     if (!url) {
       setErro('Cliente sem telefone cadastrado.');
@@ -155,6 +184,7 @@ export default function PainelAtendimento({
   };
 
   const handleLigar = (numero) => {
+    if (!contextoOk) return;
     const limpo = apenasDigitosAtendimento(
       numero || cliente?.whatsapp || cliente?.celular || cliente?.telefone
     );
@@ -170,6 +200,7 @@ export default function PainelAtendimento({
   };
 
   const handleEmail = (endereco) => {
+    if (!contextoOk) return;
     const alvo = String(endereco || emailPrincipal || '').trim();
     if (!alvo) {
       setErro('Cliente sem e-mail cadastrado.');
@@ -183,6 +214,10 @@ export default function PainelAtendimento({
   };
 
   const handleHub = () => {
+    if (!contextoOk) {
+      setErro('Contexto incompleto ou não confirmado para abrir o Hub.');
+      return;
+    }
     setErro('');
     setAviso('');
     const { url, termo } = montarUrlHubAtendimento({ cliente, negociacao });
@@ -194,12 +229,14 @@ export default function PainelAtendimento({
   };
 
   const linhasResumo = [
-    { label: 'Canal', valor: negociacao.canal || '—' },
-    { label: 'Responsável', valor: negociacao.vendedor || '—' },
+    { label: 'Canal', valor: contextoOk ? negociacao.canal || '—' : '—' },
+    { label: 'Responsável', valor: contextoOk ? negociacao.vendedor || '—' : '—' },
     { label: 'Próxima ação', valor: proximaAcaoTexto },
     {
       label: 'Última atualização',
-      valor: formatarDataAtendimentoSegura(registro.updated_date || negociacao.data),
+      valor: contextoOk
+        ? formatarDataAtendimentoSegura(registro.updated_date || negociacao.data)
+        : '—',
     },
   ];
 
@@ -209,6 +246,17 @@ export default function PainelAtendimento({
       aria-label="Atendimento ao cliente"
       className="w-full space-y-2 rounded-md border border-sky-200 bg-sky-50/40 p-2.5"
     >
+      {!contextoOk && (
+        <p
+          role="status"
+          data-testid="atendimento-contexto-pendente"
+          className="rounded border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[11px] font-medium text-amber-800"
+        >
+          Contexto incompleto ou pendente de confirmação (grupo, empresa e cliente). Dados e
+          ações bloqueados até confirmar a seleção vigente.
+        </p>
+      )}
+
       <div
         data-testid="atendimento-resumo"
         className="w-full rounded-md border border-sky-200/80 bg-white p-2"
@@ -235,15 +283,17 @@ export default function PainelAtendimento({
             testId="atendimento-btn-interacao"
             icone={Plus}
             label="Registrar interação"
-            disabled={podeInteragir !== true}
+            disabled={!contextoOk || podeInteragir !== true}
             rotulo={
-              podeInteragir === true
-                ? 'Registrar interação no CRM'
-                : 'Sem permissão para registrar interações'
+              !contextoOk
+                ? 'Aguardando confirmação do contexto'
+                : podeInteragir === true
+                  ? 'Registrar interação no CRM'
+                  : 'Sem permissão para registrar interações'
             }
             onClick={() => {
-              if (podeInteragir !== true) {
-                setErro('Sem permissão para registrar interações.');
+              if (!contextoOk || podeInteragir !== true) {
+                setErro('Sem permissão ou contexto não confirmado para registrar interações.');
                 return;
               }
               onRegistrarInteracao?.(negociacao);
@@ -254,15 +304,17 @@ export default function PainelAtendimento({
             testId="atendimento-btn-followup"
             icone={CalendarClock}
             label="Agendar follow-up"
-            disabled={podeInteragir !== true}
+            disabled={!contextoOk || podeInteragir !== true}
             rotulo={
-              podeInteragir === true
-                ? 'Agendar follow-up'
-                : 'Sem permissão para agendar follow-ups'
+              !contextoOk
+                ? 'Aguardando confirmação do contexto'
+                : podeInteragir === true
+                  ? 'Agendar follow-up'
+                  : 'Sem permissão para agendar follow-ups'
             }
             onClick={() => {
-              if (podeInteragir !== true) {
-                setErro('Sem permissão para agendar follow-ups.');
+              if (!contextoOk || podeInteragir !== true) {
+                setErro('Sem permissão ou contexto não confirmado para agendar follow-ups.');
                 return;
               }
               onAgendarFollowUp?.(negociacao);
@@ -273,6 +325,7 @@ export default function PainelAtendimento({
             testId="atendimento-btn-whatsapp"
             icone={MessageCircle}
             label="WhatsApp"
+            disabled={!contextoOk}
             onClick={() => escolherOuExecutar('whatsapp', ['whatsapp'], handleWhatsApp)}
             cor="text-emerald-700"
           />
@@ -280,6 +333,7 @@ export default function PainelAtendimento({
             testId="atendimento-btn-hub"
             icone={Headset}
             label="Hub de atendimento"
+            disabled={!contextoOk}
             onClick={handleHub}
             cor="text-sky-700"
           />
@@ -287,6 +341,7 @@ export default function PainelAtendimento({
             testId="atendimento-btn-ligar"
             icone={Phone}
             label="Ligar"
+            disabled={!contextoOk}
             rotulo="Telefonia — abre o discador do dispositivo"
             onClick={() =>
               escolherOuExecutar('telefone', ['telefone', 'celular', 'fixo'], handleLigar)
@@ -296,13 +351,16 @@ export default function PainelAtendimento({
             testId="atendimento-btn-email"
             icone={Mail}
             label="E-mail"
+            disabled={!contextoOk}
             onClick={() => escolherOuExecutar('email', ['e-mail', 'email'], handleEmail)}
           />
           <AtalhoAtendimento
             testId="atendimento-btn-proxima-acao"
             icone={MessageSquare}
             label="Próxima ação"
+            disabled={!contextoOk}
             onClick={() => {
+              if (!contextoOk) return;
               setErro('');
               setAviso(proximaAcaoTexto);
             }}
@@ -322,7 +380,7 @@ export default function PainelAtendimento({
         </p>
       )}
 
-      {escolhaContato && (
+      {contextoOk && escolhaContato && (
         <div
           data-testid="atendimento-escolha-contato"
           className="space-y-1 rounded-md border border-sky-300 bg-sky-50 p-2"
@@ -360,7 +418,11 @@ export default function PainelAtendimento({
         <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">
           Últimas interações ({listaInteracoes === null ? '—' : listaInteracoes.length})
         </p>
-        {isLoading ? (
+        {!contextoOk ? (
+          <p data-testid="atendimento-interacoes-bloqueadas" className="text-[11px] text-slate-500">
+            Interações ocultas até confirmação do contexto vigente.
+          </p>
+        ) : isLoading ? (
           <p className="text-[11px] text-slate-500">Carregando interações…</p>
         ) : listaInteracoes === null ? (
           <p data-testid="atendimento-interacoes-indisponiveis" className="text-[11px] text-slate-500">
@@ -394,11 +456,13 @@ export default function PainelAtendimento({
         )}
       </div>
 
-      <p className="text-[10px] leading-snug text-slate-500">
-        {registro.observacoes_internas ||
-          registro.observacoes ||
-          'Sem resumo registrado nesta negociação.'}
-      </p>
+      {contextoOk && (
+        <p className="text-[10px] leading-snug text-slate-500">
+          {registro.observacoes_internas ||
+            registro.observacoes ||
+            'Sem resumo registrado nesta negociação.'}
+        </p>
+      )}
     </section>
   );
 }
