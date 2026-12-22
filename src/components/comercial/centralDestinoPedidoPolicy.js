@@ -45,6 +45,7 @@ export function validarDirecionamentoPedido({
   if (pedido.group_id !== groupId) return { ok: false, motivo: 'Pedido pertence a outro grupo.' };
   if (pedido.empresa_id !== empresaId) return { ok: false, motivo: 'Pedido pertence a outra empresa.' };
   if (!IDS_VALIDOS.has(destino)) return { ok: false, motivo: 'Destino operacional inválido.' };
+  if (pedido.status !== 'EM_ABERTO') return { ok: false, motivo: 'Apenas pedidos em aberto podem ser direcionados.' };
 
   const temFabricacao = (pedido?.itens_armado_padrao?.length || 0) > 0
     || (pedido?.itens_corte_dobra?.length || 0) > 0
@@ -59,10 +60,6 @@ export function validarDirecionamentoPedido({
 
   if (!temFabricacao && destino === 'producao') {
     return { ok: false, motivo: 'Produção exige item de fabricação.' };
-  }
-
-  if (destino === 'producao' && pedido.status !== 'EM_ABERTO') {
-    return { ok: false, motivo: 'Apenas pedidos em aberto podem iniciar Produção.' };
   }
 
   const operacaoFinal = ['ENTREGA', 'RETIRADA'].includes(pedido?.tipo_operacao) ? pedido.tipo_operacao : null;

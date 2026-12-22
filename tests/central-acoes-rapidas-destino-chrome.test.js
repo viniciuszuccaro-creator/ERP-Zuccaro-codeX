@@ -151,10 +151,19 @@ test('Chrome real: AcoesRapidas360 renderiza tema azul-claro, desabilita sem RBA
 
 test('direcionamento recusa Produção para revenda, contexto ausente e permissão não booleana', () => {
   for (const tipo_operacao of ['ENTREGA', 'RETIRADA']) {
-    const pedido = { group_id: 'g1', empresa_id: 'e1', tipo_operacao, itens: [{ requer_producao: false }] };
+    const pedido = { group_id: 'g1', empresa_id: 'e1', tipo_operacao, status: 'EM_ABERTO', itens: [{ requer_producao: false }] };
     const contexto = { groupId: 'g1', empresaId: 'e1', podeCriar: true, pedido };
     const destino = tipo_operacao === 'ENTREGA' ? 'entrega' : 'retira';
     assert.equal(validarDirecionamentoPedido({ ...contexto, destino }).ok, true);
+    const destinoOposto = destino === 'entrega' ? 'retira' : 'entrega';
+    const troca = validarDirecionamentoPedido({ ...contexto, destino: destinoOposto });
+    assert.equal(troca.ok, true);
+    assert.equal(troca.tipoOperacaoSugerido, destino === 'entrega' ? 'RETIRADA' : 'ENTREGA');
+    for (const status of ['CANCELADO', 'FINALIZADO', 'EM_PRODUCAO', undefined]) {
+      const resultado = validarDirecionamentoPedido({ ...contexto, destino: destinoOposto, pedido: { ...pedido, status } });
+      assert.equal(resultado.ok, false);
+      assert.match(resultado.motivo, /em aberto/);
+    }
     assert.equal(validarDirecionamentoPedido({ ...contexto, destino: 'producao' }).ok, false);
     assert.equal(validarDirecionamentoPedido({ ...contexto, destino, podeCriar: 'false' }).ok, false);
     assert.equal(validarDirecionamentoPedido({ ...contexto, destino, pedido: { ...pedido, empresa_id: null } }).ok, false);
