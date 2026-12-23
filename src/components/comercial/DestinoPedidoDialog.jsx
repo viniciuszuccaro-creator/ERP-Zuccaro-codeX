@@ -36,6 +36,67 @@ function extrairConsistente(candidatos) {
   return { ok: true, vazio: false, valor: primeiro };
 }
 
+function validarDestinoPedido({ pedido, destinoId, empresaId, groupId, permitido }) {
+  if (permitido !== true) {
+    return { ok: false, motivo: 'Sem permissão para direcionar o destino operacional deste pedido.', codigo: 'bloqueado' };
+  }
+  if (!empresaId || !groupId) {
+    return { ok: false, motivo: 'Selecione um grupo e uma empresa antes de direcionar o pedido.', codigo: 'contexto-incompleto' };
+  }
+
+  const reg = pedido?.registro && typeof pedido.registro === 'object' ? pedido.registro : null;
+  const empPedido = extrairConsistente([
+    pedido?.empresa_id,
+    pedido?.empresaId,
+    reg?.empresa_id,
+    reg?.empresaId,
+  ]);
+  const grpPedido = extrairConsistente([
+    pedido?.group_id,
+    pedido?.groupId,
+    reg?.group_id,
+    reg?.groupId,
+  ]);
+
+  if (!empPedido.ok || !grpPedido.ok) {
+    return { ok: false, motivo: 'O pedido possui identificadores de grupo ou empresa contraditórios.', codigo: 'contexto-divergente' };
+  }
+  if (empPedido.vazio || grpPedido.vazio) {
+    return { ok: false, motivo: 'Pedido sem grupo ou empresa comprovados.', codigo: 'pedido-sem-escopo' };
+  }
+  if (empPedido.valor !== empresaId || grpPedido.valor !== groupId) {
+    return { ok: false, motivo: 'O pedido selecionado não pertence ao grupo e empresa vigentes.', codigo: 'contexto-divergente' };
+  }
+
+  const statusPedido = pedido?.status ?? reg?.status ?? '';
+  if (statusPedido !== 'EM_ABERTO') {
+    return { ok: false, motivo: 'Apenas pedidos em aberto podem ser direcionados.', codigo: 'pedido-nao-aberto' };
+  }
+
+  const temFabricacao =
+    (pedido?.itens_armado_padrao?.length || 0) > 0 ||
+    (pedido?.itens_corte_dobra?.length || 0) > 0 ||
+    (Array.isArray(pedido?.itens) &&
+      pedido.itens.some((i) => i?.requer_producao === true || i?.tipo === 'fabricacao'));
+
+  if (temFabricacao && destinoId !== 'producao') {
+    return {
+      ok: false,
+      motivo: 'Pedido com itens de fabricação deve ser direcionado primeiro para Produção (sem salto de etapas).',
+      codigo: 'fabricacao-exige-producao',
+    };
+  }
+  if (!temFabricacao && destinoId === 'producao') {
+    return {
+      ok: false,
+      motivo: 'Produção exige item de fabricação.',
+      codigo: 'producao-exige-fabricacao',
+    };
+  }
+
+  return { ok: true, motivo: null, codigo: null };
+}
+
 /**
  * Diálogo de escolha do destino operacional após fechamento do pedido na Central 360.
  *
@@ -71,31 +132,23 @@ export default function DestinoPedidoDialog({
     emEnvioRef.current = false;
   }, [contextoChave, salvando]);
 
-  const reg = pedido?.registro && typeof pedido.registro === 'object' ? pedido.registro : null;
-  const empPedido = extrairConsistente([
-    pedido?.empresa_id,
-    pedido?.empresaId,
-    reg?.empresa_id,
-    reg?.empresaId,
-  ]);
-  const grpPedido = extrairConsistente([
-    pedido?.group_id,
-    pedido?.groupId,
-    reg?.group_id,
-    reg?.groupId,
-  ]);
-
-  const contextoCompleto = Boolean(empresaId && groupId);
-  const contextoDivergente =
-    !empPedido.ok ||
-    !grpPedido.ok ||
-    (!empPedido.vazio && empPedido.valor !== empresaId) ||
-    (!grpPedido.vazio && grpPedido.valor !== groupId);
-  const bloqueado =
-    permitido !== true || !contextoCompleto || contextoDivergente || typeof onConfirmar !== 'function';
+  const validacaoGeral = validarDestinoPedido({
+    pedido,
+    destinoId: 'entrega',
+    empresaId,
+    groupId,
+    permitido,
+  });
+  const bloqueioGeral =
+    !validacaoGeral.ok &&
+    ['bloqueado', 'contexto-incompleto', 'contexto-divergente', 'pedido-sem-escopo', 'pedido-nao-aberto'].includes(
+      validacaoGeral.codigo
+    );
 
   const handleSelecionar = async (destinoId) => {
-    if (bloqueado || salvando || emEnvioRef.current) return;
+    if (salvando || emEnvioRef.current || typeof onConfirmar !== 'function') return;
+    const check = validarDestinoPedido({ pedido, destinoId, empresaId, groupId, permitido });
+    if (!check.ok) return;
     emEnvioRef.current = true;
     try {
       await onConfirmar(destinoId, {
@@ -119,45 +172,38 @@ export default function DestinoPedidoDialog({
           </DialogDescription>
         </DialogHeader>
 
-        {permitido !== true && (
+        {bloqueioGeral && (
           <p
-            data-testid="destino-pedido-bloqueado"
-            role="alert"
-            className="rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700"
+            data-testid={`destino-pedido-${validacaoGeral.codigo}`}
+            role={validacaoGeral.codigo === 'contexto-incompleto' ? 'status' : 'alert'}
+            className={`rounded-md border px-3 py-2 text-xs ${
+              validacaoGeral.codigo === 'bloqueado'
+                ? 'border-slate-200 bg-slate-50 text-slate-700'
+                : 'border-amber-200 bg-amber-50 text-amber-800'
+            }`}
           >
-            Sem permissão para direcionar o destino operacional deste pedido.
-          </p>
-        )}
-
-        {permitido === true && !contextoCompleto && (
-          <p
-            data-testid="destino-pedido-contexto-incompleto"
-            role="status"
-            className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800"
-          >
-            Selecione um grupo e uma empresa antes de direcionar o pedido.
-          </p>
-        )}
-
-        {permitido === true && contextoCompleto && contextoDivergente && (
-          <p
-            data-testid="destino-pedido-contexto-divergente"
-            role="alert"
-            className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800"
-          >
-            O pedido selecionado não pertence ao grupo e empresa vigentes.
+            {validacaoGeral.motivo}
           </p>
         )}
 
         <div className="flex flex-col gap-2">
           {DESTINOS_PEDIDO.map((destino) => {
             const Icon = destino.icon;
+            const checkOpcao = validarDestinoPedido({
+              pedido,
+              destinoId: destino.id,
+              empresaId,
+              groupId,
+              permitido,
+            });
+            const desabilitado = salvando || typeof onConfirmar !== 'function' || !checkOpcao.ok;
             return (
               <button
                 key={destino.id}
                 type="button"
                 data-testid={`destino-pedido-opcao-${destino.id}`}
-                disabled={bloqueado || salvando}
+                disabled={desabilitado}
+                title={!checkOpcao.ok ? checkOpcao.motivo || '' : destino.label}
                 onClick={() => handleSelecionar(destino.id)}
                 className="flex items-start gap-3 rounded-lg border border-sky-200 bg-white px-3 py-2.5 text-left hover:border-sky-400 hover:bg-sky-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 disabled:cursor-not-allowed disabled:opacity-60"
               >
@@ -176,3 +222,4 @@ export default function DestinoPedidoDialog({
     </Dialog>
   );
 }
+

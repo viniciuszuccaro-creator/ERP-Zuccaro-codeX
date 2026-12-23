@@ -21,7 +21,7 @@ function resolveChromeBinary() {
   return candidates.find((candidate) => fs.existsSync(candidate)) || null;
 }
 
-test('DestinoPedidoDialog renderiza em Chrome real com RBAC fail-closed, contexto e anti-duplo-clique', async () => {
+test('DestinoPedidoDialog bloqueia pedido sem escopo, cancelado e com fabricacao, e confirma revenda aberta em Chrome real', async () => {
   const chromeBin = resolveChromeBinary();
   assert.ok(chromeBin, 'Chrome/Chromium precisa estar instalado no ambiente');
 
@@ -40,28 +40,61 @@ test('DestinoPedidoDialog renderiza em Chrome real com RBAC fail-closed, context
           permitido: false,
           empresaAtual: { id: 'emp-A' },
           grupoAtual: { id: 'grp-1' },
-          pedido: { id: 'ped-1', empresa_id: 'emp-A', group_id: 'grp-1' },
+          pedido: { id: 'ped-1', empresa_id: 'emp-A', group_id: 'grp-1', status: 'EM_ABERTO' },
         },
         {
           id: 'sem-ctx',
           permitido: true,
           empresaAtual: null,
           grupoAtual: { id: 'grp-1' },
-          pedido: { id: 'ped-1' },
+          pedido: { id: 'ped-1', status: 'EM_ABERTO' },
         },
         {
           id: 'divergente',
           permitido: true,
           empresaAtual: { id: 'emp-A' },
           grupoAtual: { id: 'grp-1' },
-          pedido: { id: 'ped-1', empresa_id: 'emp-B', group_id: 'grp-1' },
+          pedido: { id: 'ped-1', empresa_id: 'emp-B', group_id: 'grp-1', status: 'EM_ABERTO' },
+        },
+        {
+          id: 'sem-escopo',
+          permitido: true,
+          empresaAtual: { id: 'emp-A' },
+          grupoAtual: { id: 'grp-1' },
+          pedido: { id: 'ped-sem-escopo', status: 'EM_ABERTO' },
+        },
+        {
+          id: 'cancelado',
+          permitido: true,
+          empresaAtual: { id: 'emp-A' },
+          grupoAtual: { id: 'grp-1' },
+          pedido: { id: 'ped-cancelado', empresa_id: 'emp-A', group_id: 'grp-1', status: 'CANCELADO' },
+        },
+        {
+          id: 'fabricacao',
+          permitido: true,
+          empresaAtual: { id: 'emp-A' },
+          grupoAtual: { id: 'grp-1' },
+          pedido: {
+            id: 'ped-fab',
+            empresa_id: 'emp-A',
+            group_id: 'grp-1',
+            status: 'EM_ABERTO',
+            itens_corte_dobra: [{ id: 'cd-1' }],
+          },
         },
         {
           id: 'ativo',
           permitido: true,
           empresaAtual: { id: 'emp-A' },
           grupoAtual: { id: 'grp-1' },
-          pedido: { id: 'ped-1', empresa_id: 'emp-A', group_id: 'grp-1' },
+          pedido: {
+            id: 'ped-ok',
+            empresa_id: 'emp-A',
+            group_id: 'grp-1',
+            status: 'EM_ABERTO',
+            itens: [{ id: 'r-1', tipo: 'revenda' }],
+          },
         },
       ];
       const atual = cenarios[etapa];
@@ -71,7 +104,9 @@ test('DestinoPedidoDialog renderiza em Chrome real com RBAC fail-closed, context
         const t = setTimeout(() => {
           const dlg = document.querySelector('[data-testid="destino-pedido-dialog"]');
           const btnEnt = dlg?.querySelector('[data-testid="destino-pedido-opcao-entrega"]');
-          document.body.setAttribute('data-disabled-' + c.id, String(Boolean(btnEnt?.disabled)));
+          const btnProd = dlg?.querySelector('[data-testid="destino-pedido-opcao-producao"]');
+          document.body.setAttribute('data-disabled-ent-' + c.id, String(Boolean(btnEnt?.disabled)));
+          document.body.setAttribute('data-disabled-prod-' + c.id, String(Boolean(btnProd?.disabled)));
           document.body.setAttribute(
             'data-aviso-' + c.id,
             dlg?.querySelector('[data-testid^="destino-pedido-"][role]')?.getAttribute('data-testid') || ''
@@ -148,7 +183,7 @@ test('DestinoPedidoDialog renderiza em Chrome real com RBAC fail-closed, context
         '--headless',
         '--disable-gpu',
         '--no-sandbox',
-        '--virtual-time-budget=3000',
+        '--virtual-time-budget=4000',
         '--dump-dom',
         `http://127.0.0.1:${port}/`,
       ],
@@ -156,16 +191,23 @@ test('DestinoPedidoDialog renderiza em Chrome real com RBAC fail-closed, context
     );
 
     assert.match(dom, /data-harness-ready="true"/);
-    assert.match(dom, /data-disabled-bloqueado="true"/);
+    assert.match(dom, /data-disabled-ent-bloqueado="true"/);
     assert.match(dom, /data-aviso-bloqueado="destino-pedido-bloqueado"/);
-    assert.match(dom, /data-disabled-sem-ctx="true"/);
+    assert.match(dom, /data-disabled-ent-sem-ctx="true"/);
     assert.match(dom, /data-aviso-sem-ctx="destino-pedido-contexto-incompleto"/);
-    assert.match(dom, /data-disabled-divergente="true"/);
+    assert.match(dom, /data-disabled-ent-divergente="true"/);
     assert.match(dom, /data-aviso-divergente="destino-pedido-contexto-divergente"/);
-    assert.match(dom, /data-disabled-ativo="false"/);
+    assert.match(dom, /data-disabled-ent-sem-escopo="true"/);
+    assert.match(dom, /data-aviso-sem-escopo="destino-pedido-pedido-sem-escopo"/);
+    assert.match(dom, /data-disabled-ent-cancelado="true"/);
+    assert.match(dom, /data-aviso-cancelado="destino-pedido-pedido-nao-aberto"/);
+    assert.match(dom, /data-disabled-ent-fabricacao="true"/);
+    assert.match(dom, /data-disabled-prod-fabricacao="false"/);
+    assert.match(dom, /data-disabled-ent-ativo="false"/);
+    assert.match(dom, /data-disabled-prod-ativo="true"/);
     assert.match(
       dom,
-      /data-testid="chamadas-json">\[\{"destinoId":"entrega","ctx":\{"empresa_id":"emp-A","group_id":"grp-1","pedido_id":"ped-1"\}\}\]<\/span>/
+      /data-testid="chamadas-json">\[\{"destinoId":"entrega","ctx":\{"empresa_id":"emp-A","group_id":"grp-1","pedido_id":"ped-ok"\}\}\]<\/span>/
     );
   } finally {
     server.closeAllConnections?.();
