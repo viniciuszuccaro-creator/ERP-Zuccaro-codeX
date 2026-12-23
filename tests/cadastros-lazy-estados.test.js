@@ -188,7 +188,7 @@ test('CadastrosTableUniversal forwards the page offset through the scoped reader
   const filter = reader.match(/const filterInContext = async[\s\S]+?(?=const getInContext = async)/);
   assert.ok(query && filter);
   const scope = { group_id: 'grupo-a', empresa_id: 'empresa-a' };
-  const ids = Array.from({ length: 25 }, (_, index) => index + 1);
+  let ids = [];
   const calls = [];
   const base44 = {
     entities: {},
@@ -208,13 +208,18 @@ test('CadastrosTableUniversal forwards the page offset through the scoped reader
   )(base44, [], () => scope, ({ rest }) => ({ ...rest, ...scope }), (_, field) => field, () => {});
   const loadPage = new Function('filterInContext', 'currentPage', 'requestSeq', 'signal', 'entityName', 'searchFilter', 'sortField', 'pageSize', 'return (async () => {' + query[1] + '})();');
   const load = (page) => loadPage(filterInContext, page, { current: 0 }, undefined, 'Produto', { ativo: true }, '-updated_date', 20);
-  assert.deepEqual(await load(1), ids.slice(0, 20));
-  assert.deepEqual(await load(2), ids.slice(20));
-  assert.deepEqual(await load(1), ids.slice(0, 20));
-  assert.deepEqual(calls.map(({ skip }) => skip), [0, 20, 0]);
+  for (const total of [0, 20, 25, 40]) {
+    ids = Array.from({ length: total }, (_, index) => index + 1);
+    assert.deepEqual(await load(1), { items: ids.slice(0, 20), hasNext: total > 20 });
+    if (total > 20) {
+      assert.deepEqual(await load(2), { items: ids.slice(20, 40), hasNext: false });
+      assert.deepEqual(await load(1), { items: ids.slice(0, 20), hasNext: true });
+    }
+  }
+  assert.deepEqual(calls.map(({ skip }) => skip), [0, 0, 0, 20, 0, 0, 20, 0]);
   for (const { scoped, order, limit } of calls) {
     assert.deepEqual(scoped, { ativo: true, ...scope });
     assert.equal(order, '-updated_date');
-    assert.equal(limit, 20);
+    assert.equal(limit, 21);
   }
 });

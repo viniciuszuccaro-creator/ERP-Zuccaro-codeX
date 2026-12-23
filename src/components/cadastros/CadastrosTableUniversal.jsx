@@ -77,18 +77,19 @@ export default function CadastrosTableUniversal({
 
   const canFetch = activated && contextoValido && podeVisualizar;
 
-  const { data: items = [], isLoading, isError, error, refetch, isFetching } = useQuery({
-    queryKey: [entityName, "list", sortField, currentPage, debouncedSearch, groupId, empresaId],
+  const { data: pageData, isLoading, isError, error, refetch, isFetching } = useQuery({
+    queryKey: [entityName, "list", sortField, currentPage, pageSize, debouncedSearch, groupId, empresaId],
     queryFn: async ({ signal }) => {
       const seq = ++requestSeq.current;
       const skip = (currentPage - 1) * pageSize;
-      const page = await filterInContext(entityName, searchFilter, sortField, pageSize, undefined, skip);
+      const page = await filterInContext(entityName, searchFilter, sortField, pageSize + 1, undefined, skip);
       if (signal?.aborted || seq !== requestSeq.current) {
         const stale = new Error("STALE_CADASTROS_LIST");
         stale.name = "StaleCadastrosList";
         throw stale;
       }
-      return Array.isArray(page) ? page : [];
+      const records = Array.isArray(page) ? page : [];
+      return { items: records.slice(0, pageSize), hasNext: records.length > pageSize };
     },
     enabled: canFetch,
     staleTime: 45_000,
@@ -106,6 +107,9 @@ export default function CadastrosTableUniversal({
     });
     return unsub;
   }, [entityName, queryClient, canFetch]);
+
+  const items = pageData?.items ?? [];
+  const hasNext = pageData?.hasNext ?? false;
 
   const listState = resolveCadastroListGateState({
     activated,
@@ -317,7 +321,7 @@ export default function CadastrosTableUniversal({
         </CardContent>
       </Card>
 
-      {listState === "ok" && items.length > 0 && (
+      {(listState === "ok" || listState === "vazio") && (items.length > 0 || currentPage > 1) && (
         <div className="flex items-center justify-between px-2">
           <span className="text-xs text-slate-500">
             Página {currentPage} • {items.length} registro(s)
@@ -336,7 +340,7 @@ export default function CadastrosTableUniversal({
               size="sm"
               variant="outline"
               onClick={() => setCurrentPage(p => p + 1)}
-              disabled={items.length < pageSize}
+              disabled={!hasNext}
               className="h-8 text-xs rounded-sm"
             >
               Próxima →
