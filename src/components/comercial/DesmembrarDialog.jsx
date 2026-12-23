@@ -27,11 +27,19 @@ export default function DesmembrarDialog({
   const duplicar = modo === 'duplicar';
   const retomando = Boolean(controle && controle.fase !== 'concluida');
   const acaoCorreta = !retomando || controle.acao === modo;
-  const indicesChave = Array.isArray(controle?.indices) ? controle.indices.join(',') : '';
-  const indicesRetomada = useMemo(
-    () => (indicesChave ? indicesChave.split(',').map(Number) : ITENS_VAZIOS),
-    [indicesChave]
-  );
+  const indicesChave =
+    Array.isArray(controle?.indices) && controle.indices.length > 0
+      ? JSON.stringify(controle.indices)
+      : '';
+  const indicesRetomada = useMemo(() => {
+    if (!indicesChave) return ITENS_VAZIOS;
+    try {
+      const parsed = JSON.parse(indicesChave);
+      return Array.isArray(parsed) ? parsed : ITENS_VAZIOS;
+    } catch {
+      return ITENS_VAZIOS;
+    }
+  }, [indicesChave]);
 
   useEffect(() => {
     if (aberto) {

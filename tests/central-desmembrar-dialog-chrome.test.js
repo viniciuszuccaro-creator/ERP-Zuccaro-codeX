@@ -262,6 +262,8 @@ test('DesmembrarDialog bloqueia indices parciais [0, 7] em lista de 2 itens e pe
           const [resParcial, setResParcial] = useState('bloqueado');
           const [resNum0, setResNum0] = useState('bloqueado');
           const [resObj, setResObj] = useState('bloqueado');
+          const [resNull1, setResNull1] = useState('bloqueado');
+          const [resStr01, setResStr01] = useState('bloqueado');
           const [resValido, setResValido] = useState('pendente');
           const [resVinculada, setResVinculada] = useState('pendente');
 
@@ -269,6 +271,8 @@ test('DesmembrarDialog bloqueia indices parciais [0, 7] em lista de 2 itens e pe
             { id: 'parcial', operacao_id: 'op-07', acao: 'desmembrar', fase: 'pendente', indices: [0, 7], onDone: (ids, rev) => setResParcial(ids.join(',') + ':' + String(rev)) },
             { id: 'num0', operacao_id: 'op-num0', acao: 'desmembrar', fase: 'pendente', indices: 0, onDone: (ids, rev) => setResNum0(ids.join(',') + ':' + String(rev)) },
             { id: 'obj', operacao_id: 'op-obj', acao: 'desmembrar', fase: 'pendente', indices: {}, onDone: (ids, rev) => setResObj(ids.join(',') + ':' + String(rev)) },
+            { id: 'null1', operacao_id: 'op-null1', acao: 'desmembrar', fase: 'pendente', indices: [null, 1], onDone: (ids, rev) => setResNull1(ids.join(',') + ':' + String(rev)) },
+            { id: 'str01', operacao_id: 'op-str01', acao: 'desmembrar', fase: 'pendente', indices: ['0,1'], onDone: (ids, rev) => setResStr01(ids.join(',') + ':' + String(rev)) },
             { id: 'valido', operacao_id: 'op-01', acao: 'desmembrar', fase: 'pendente', indices: [0, 1], onDone: (ids, rev) => setResValido(ids.join(',') + ':' + String(rev)) },
             { id: 'vinculada', operacao_id: 'op-vinc', acao: 'desmembrar', fase: 'vinculada', indices: [], onDone: (ids, rev) => setResVinculada(ids.join(',') + ':' + String(rev)) },
           ];
@@ -311,6 +315,8 @@ test('DesmembrarDialog bloqueia indices parciais [0, 7] em lista de 2 itens e pe
               <div data-testid="res-parcial">{resParcial}</div>
               <div data-testid="res-num0">{resNum0}</div>
               <div data-testid="res-obj">{resObj}</div>
+              <div data-testid="res-null1">{resNull1}</div>
+              <div data-testid="res-str01">{resStr01}</div>
               <div data-testid="res-valido">{resValido}</div>
               <div data-testid="res-vinculada">{resVinculada}</div>
             </div>
@@ -370,6 +376,12 @@ test('DesmembrarDialog bloqueia indices parciais [0, 7] em lista de 2 itens e pe
     assert.match(dom, /data-aberto-obj="true"/);
     assert.match(dom, /data-disabled-obj="true"/);
     assert.match(dom, /data-invalida-obj="true"/);
+    assert.match(dom, /data-aberto-null1="true"/);
+    assert.match(dom, /data-disabled-null1="true"/);
+    assert.match(dom, /data-invalida-null1="true"/);
+    assert.match(dom, /data-aberto-str01="true"/);
+    assert.match(dom, /data-disabled-str01="true"/);
+    assert.match(dom, /data-invalida-str01="true"/);
     assert.match(dom, /data-disabled-valido="false"/);
     assert.match(dom, /data-invalida-valido="false"/);
     assert.match(dom, /data-disabled-vinculada="false"/);
@@ -377,6 +389,8 @@ test('DesmembrarDialog bloqueia indices parciais [0, 7] em lista de 2 itens e pe
     assert.equal(dom.match(/data-testid="res-parcial"[^>]*>([^<]*)</)?.[1], 'bloqueado');
     assert.equal(dom.match(/data-testid="res-num0"[^>]*>([^<]*)</)?.[1], 'bloqueado');
     assert.equal(dom.match(/data-testid="res-obj"[^>]*>([^<]*)</)?.[1], 'bloqueado');
+    assert.equal(dom.match(/data-testid="res-null1"[^>]*>([^<]*)</)?.[1], 'bloqueado');
+    assert.equal(dom.match(/data-testid="res-str01"[^>]*>([^<]*)</)?.[1], 'bloqueado');
     assert.equal(dom.match(/data-testid="res-valido"[^>]*>([^<]*)</)?.[1], 'i1,i2:true');
     assert.equal(dom.match(/data-testid="res-vinculada"[^>]*>([^<]*)</)?.[1], ':true');
   } finally {
