@@ -428,6 +428,12 @@ O Antigravity confirmou edição autenticada em PostgreSQL 16 com RLS, concorrê
 
 Codex reforçou o ensaio de composição na base `042284b2`. O PostgreSQL 16 isolado passou 4/4 testes. O percurso inclui conversão, entregas, baixa parcial e quitação. O provedor sintético em loopback emite novo token pelo endpoint oficial de sessão. O token anterior é recusado, a nova sessão relê saldo zero e o reenvio confirma a baixa existente sem novo movimento. Falta o percurso de navegador com perfil efetivo em CPA e 3Z. Codex mantém a validação da composição; o HD Externo atende a HML.
 
+## Cadastros #646 — revisão sobre a integração (08/12/2026)
+
+Cadastros e testes reproduzem o recorte de `532a0bf8`. A árvore de runtime coincide com `fa7814bd6`, que passou no CI, e com a reconstrução do mesmo patch sobre `e3d3ad4d`, base do ensaio autenticado do Antigravity. As diferenças entre as bases estão na documentação. O Antigravity registrou 7/7 em três rodadas sobre a composição anterior.
+
+CI de `f0394af0` aprovado. O recibo autenticado posterior, na composição local `9add2b4c`, comprovou Grupo CPA, CPA e 3Z, zero listagens antes do clique, página 2, busca e descarte de respostas atrasadas. Codex valida o SHA corrente da PR antes de encaminhar pacote. [Recibo](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7525996340).
+
 ## HML — cópia externa e espaço para Clientes (08/12/2026)
 
 **Réplica no Drive (08/12, HD Externo).** Teste sintético com a chave SSH Ed25519 existente passou. Backup HML `3e7ce19f` criptografado localmente e guardado em pasta privada. Após download, 48.805.716 bytes e SHA-256 da cifra `454ce1dc4385f86212b484a68edff9b1c39e887201eeb75d251b5bb0e66ff3dd` iguais. Descriptografia em fluxo reproduziu o SHA-256 `b5d56cfc9fa30c5a1fcc5180727f07ac83fbbee6fcdb496623967b06552d5fd2` do tar original de 48.793.600 bytes, preservado no HD. Sem cópia em claro adicional e sem envio da chave privada. Nuvem: validar esta prova de recuperação de bytes no procedimento oficial; ela não é nova restauração de banco nem ACK. Folga 22.086.500.352 bytes, rotina agendada em falha, Clientes em staging e R2 sem execução.
