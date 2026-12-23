@@ -238,3 +238,136 @@ test('Chrome real: DesmembrarDialog bloqueia confirmacao ao retomar pendente com
     await rm(userDataDir, { recursive: true, force: true });
   }
 });
+
+test('DesmembrarDialog bloqueia indices parciais [0, 7] em lista de 2 itens e permite [0, 1] e vinculada', async () => {
+  const binary = resolveChromeBinary();
+  assert.ok(binary && existsSync(binary), 'Chrome existente necessário');
+
+  const bundle = await build({
+    stdin: {
+      loader: 'jsx',
+      resolveDir: process.cwd(),
+      contents: `
+        import React, { useEffect, useState } from 'react';
+        import { createRoot } from 'react-dom/client';
+        import DesmembrarDialog from './src/components/comercial/DesmembrarDialog.jsx';
+
+        const itens = [
+          { id: 'i1', descricao: 'Vergalhão 10mm', quantidade: 5, unidade: 'BR', valor_total: 250 },
+          { id: 'i2', descricao: 'Arame Recozido', quantidade: 2, unidade: 'KG', valor_total: 40 },
+        ];
+
+        function App() {
+          const [etapa, setEtapa] = useState(0);
+          const [resParcial, setResParcial] = useState('bloqueado');
+          const [resValido, setResValido] = useState('pendente');
+          const [resVinculada, setResVinculada] = useState('pendente');
+
+          const cenarios = [
+            { id: 'parcial', operacao_id: 'op-07', acao: 'desmembrar', fase: 'pendente', indices: [0, 7], onDone: (ids, rev) => setResParcial(ids.join(',') + ':' + String(rev)) },
+            { id: 'valido', operacao_id: 'op-01', acao: 'desmembrar', fase: 'pendente', indices: [0, 1], onDone: (ids, rev) => setResValido(ids.join(',') + ':' + String(rev)) },
+            { id: 'vinculada', operacao_id: 'op-vinc', acao: 'desmembrar', fase: 'vinculada', indices: [], onDone: (ids, rev) => setResVinculada(ids.join(',') + ':' + String(rev)) },
+          ];
+          const atual = cenarios[etapa];
+
+          useEffect(() => {
+            const c = cenarios[etapa];
+            const timer = setTimeout(() => {
+              const rev = document.querySelector('[data-testid="desmembrar-revisado"]');
+              if (rev && !rev.checked) rev.click();
+              setTimeout(() => {
+                const btn = document.querySelector('[data-testid="desmembrar-confirmar"]');
+                const invalida = Boolean(document.querySelector('[data-testid="desmembrar-selecao-invalida"]'));
+                document.body.setAttribute('data-disabled-' + c.id, String(Boolean(btn?.disabled)));
+                document.body.setAttribute('data-invalida-' + c.id, String(invalida));
+                btn?.click();
+                setTimeout(() => {
+                  if (etapa < 2) {
+                    setEtapa(etapa + 1);
+                  } else {
+                    document.body.setAttribute('data-harness-ready', 'true');
+                  }
+                }, 40);
+              }, 40);
+            }, 60);
+            return () => clearTimeout(timer);
+          }, [etapa]);
+
+          return (
+            <div>
+              <DesmembrarDialog
+                key={atual.id}
+                aberto={true}
+                itens={itens}
+                modo="desmembrar"
+                controle={{ operacao_id: atual.operacao_id, acao: atual.acao, fase: atual.fase, indices: atual.indices }}
+                onConfirmar={atual.onDone}
+              />
+              <div data-testid="res-parcial">{resParcial}</div>
+              <div data-testid="res-valido">{resValido}</div>
+              <div data-testid="res-vinculada">{resVinculada}</div>
+            </div>
+          );
+        }
+        createRoot(document.getElementById('root')).render(<App />);
+      `,
+    },
+    bundle: true,
+    write: false,
+    format: 'esm',
+    platform: 'browser',
+    jsx: 'automatic',
+    define: { 'import.meta.env': '{}' },
+  });
+
+  const js = bundle.outputFiles[0].text;
+  const html = '<!doctype html><html><head><meta charset="utf-8"></head><body><div id="root"></div><script type="module" src="/app.js"></script></body></html>';
+  const server = createServer((req, res) => {
+    if (req.url === '/app.js') {
+      res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8' });
+      res.end(js);
+      return;
+    }
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+    res.end(html);
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const { port } = server.address();
+  const userDataDir = await mkdtemp(join(tmpdir(), 'chrome-desmembrar-idx07-'));
+
+  try {
+    const dom = await new Promise((resolve, reject) => {
+      const child = spawn(binary, [
+        '--headless=new',
+        '--no-sandbox',
+        '--disable-gpu',
+        `--user-data-dir=${userDataDir}`,
+        '--virtual-time-budget=5000',
+        '--dump-dom',
+        `http://127.0.0.1:${port}/`,
+      ]);
+      let out = '';
+      let err = '';
+      child.stdout.on('data', (d) => { out += d; });
+      child.stderr.on('data', (d) => { err += d; });
+      child.on('error', reject);
+      child.on('close', (code) => (code === 0 ? resolve(out) : reject(new Error(err || `exit ${code}`))));
+    });
+
+    assert.match(dom, /data-harness-ready="true"/);
+    assert.match(dom, /data-disabled-parcial="true"/);
+    assert.match(dom, /data-invalida-parcial="true"/);
+    assert.match(dom, /data-disabled-valido="false"/);
+    assert.match(dom, /data-invalida-valido="false"/);
+    assert.match(dom, /data-disabled-vinculada="false"/);
+    assert.match(dom, /data-invalida-vinculada="false"/);
+    assert.equal(dom.match(/data-testid="res-parcial"[^>]*>([^<]*)</)?.[1], 'bloqueado');
+    assert.equal(dom.match(/data-testid="res-valido"[^>]*>([^<]*)</)?.[1], 'i1,i2:true');
+    assert.equal(dom.match(/data-testid="res-vinculada"[^>]*>([^<]*)</)?.[1], ':true');
+  } finally {
+    server.closeAllConnections?.();
+    server.close();
+    await rm(userDataDir, { recursive: true, force: true });
+  }
+});
+

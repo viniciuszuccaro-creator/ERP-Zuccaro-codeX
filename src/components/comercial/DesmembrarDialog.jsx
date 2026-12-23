@@ -43,12 +43,20 @@ export default function DesmembrarDialog({
     setMarcados((atual) => (atual.includes(id) ? atual.filter((valor) => valor !== id) : [...atual, id]));
   };
 
+  const indicesRetomada = Array.isArray(controle?.indices) ? controle.indices : [];
   const exigeItensMarcados = controle?.fase !== 'vinculada';
+  const retomadaIndicesValidos =
+    !retomando ||
+    !exigeItensMarcados ||
+    (indicesRetomada.length > 0 &&
+      indicesRetomada.every((idx) => Number.isInteger(idx) && idx >= 0 && idx < lista.length) &&
+      marcados.length === indicesRetomada.length);
   const selecaoRetomadaInvalida =
-    retomando && acaoCorreta && exigeItensMarcados && marcados.length === 0;
+    retomando && acaoCorreta && exigeItensMarcados && !retomadaIndicesValidos;
   const podeConfirmar =
     !executando &&
     (!exigeItensMarcados || marcados.length > 0) &&
+    retomadaIndicesValidos &&
     revisado &&
     acaoCorreta;
 
