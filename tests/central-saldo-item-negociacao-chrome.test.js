@@ -96,6 +96,24 @@ test('SaldoItemNegociacao renderiza em Chrome real com RBAC granular, contexto e
               permissoes={{ financeiro: true }}
             />
           </div>
+
+          <div data-testid="cenario-sem-emp-ab">
+            <SaldoItemNegociacao
+              saldo={{ ...SALDO, empresa_id: undefined, empresaId: undefined }}
+              empresaAtual={{ id: 'emp-B' }}
+              grupoAtual={{ id: 'grp-1' }}
+              permissoes={{ financeiro: true }}
+            />
+          </div>
+
+          <div data-testid="cenario-sem-grp-gh">
+            <SaldoItemNegociacao
+              saldo={{ ...SALDO, group_id: undefined, groupId: undefined }}
+              empresaAtual={{ id: 'emp-A' }}
+              grupoAtual={{ id: 'grp-2' }}
+              permissoes={{ financeiro: true }}
+            />
+          </div>
         </div>
       );
     }
@@ -162,11 +180,21 @@ test('SaldoItemNegociacao renderiza em Chrome real com RBAC granular, contexto e
     assert.doesNotMatch(parcial, /Faturada:|Valor faturado:|Cobrado:/);
     assert.match(parcial, /data-testid="saldo-item-divergencia"/);
 
-    const fin = dom.match(/data-testid="cenario-financeiro">([\s\S]*)$/)?.[1] || '';
+    const fin = dom.match(/data-testid="cenario-financeiro">([\s\S]*?)data-testid="cenario-sem-emp-ab"/)?.[1] || '';
     assert.match(fin, /Valor faturado:.*?1\.500,00/);
     assert.match(fin, /Cobrado:.*?500,00/);
     assert.match(fin, /data-testid="saldo-item-nota-rateio"/);
     assert.doesNotMatch(fin, /Separada:|Entregue:|Faturada:/);
+
+    const semEmpAB = dom.match(/data-testid="cenario-sem-emp-ab">([\s\S]*?)data-testid="cenario-sem-grp-gh"/)?.[1] || '';
+    assert.match(semEmpAB, /data-testid="saldo-item-contexto-divergente"/);
+    assert.doesNotMatch(semEmpAB, /Valor faturado:|Cobrado:|Saldo a cobrar:|1\.500,00|500,00|1\.000,00/);
+    assert.doesNotMatch(semEmpAB, /data-testid="saldo-item-nota-rateio"/);
+
+    const semGrpGH = dom.match(/data-testid="cenario-sem-grp-gh">([\s\S]*)$/)?.[1] || '';
+    assert.match(semGrpGH, /data-testid="saldo-item-contexto-divergente"/);
+    assert.doesNotMatch(semGrpGH, /Valor faturado:|Cobrado:|Saldo a cobrar:|1\.500,00|500,00|1\.000,00/);
+    assert.doesNotMatch(semGrpGH, /data-testid="saldo-item-nota-rateio"/);
   } finally {
     server.closeAllConnections?.();
     server.close();

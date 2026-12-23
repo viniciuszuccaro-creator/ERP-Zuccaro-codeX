@@ -80,8 +80,10 @@ export default function SaldoItemNegociacao({
   const divergente =
     !empSaldo.ok ||
     !grpSaldo.ok ||
-    (!empSaldo.vazio && empSaldo.valor !== empresaId) ||
-    (!grpSaldo.vazio && grpSaldo.valor !== groupId);
+    empSaldo.vazio ||
+    grpSaldo.vazio ||
+    empSaldo.valor !== empresaId ||
+    grpSaldo.valor !== groupId;
 
   if (divergente) {
     return (
@@ -90,7 +92,7 @@ export default function SaldoItemNegociacao({
         role="alert"
         className="px-3 py-1 text-[11px] text-amber-800 bg-amber-50"
       >
-        O saldo informado não pertence ao grupo e empresa vigentes.
+        O saldo informado não possui grupo e empresa comprovados para o contexto vigente.
       </p>
     );
   }
