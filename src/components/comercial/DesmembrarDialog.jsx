@@ -43,7 +43,14 @@ export default function DesmembrarDialog({
     setMarcados((atual) => (atual.includes(id) ? atual.filter((valor) => valor !== id) : [...atual, id]));
   };
 
-  const podeConfirmar = !executando && (retomando || marcados.length > 0) && revisado && acaoCorreta;
+  const exigeItensMarcados = controle?.fase !== 'vinculada';
+  const selecaoRetomadaInvalida =
+    retomando && acaoCorreta && exigeItensMarcados && marcados.length === 0;
+  const podeConfirmar =
+    !executando &&
+    (!exigeItensMarcados || marcados.length > 0) &&
+    revisado &&
+    acaoCorreta;
 
   return (
     <Dialog open={Boolean(aberto)} onOpenChange={(valor) => { if (!executando) onOpenChange?.(valor); }}>
@@ -108,6 +115,12 @@ export default function DesmembrarDialog({
             {acaoCorreta
               ? 'Retomando a operação original, sem reenviar uma criação já iniciada.'
               : `Existe ${controle.acao} pendente. Feche e escolha a ação correspondente.`}
+          </p>
+        )}
+
+        {selecaoRetomadaInvalida && (
+          <p role="alert" data-testid="desmembrar-selecao-invalida" className="text-xs font-medium text-amber-800">
+            Nenhum item correspondente encontrado para retomar a seleção original.
           </p>
         )}
 
