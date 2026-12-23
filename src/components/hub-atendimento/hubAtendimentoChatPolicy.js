@@ -116,17 +116,39 @@ export function validarAprovacaoRascunho(
 
   const empresaId = String(empresaAtual.id);
   const groupId = String(grupoAtual.id);
+  const empAprov = extrairConsistente([aprovacao.empresa_id, aprovacao.empresaId]);
+  const grpAprov = extrairConsistente([
+    aprovacao.group_id,
+    aprovacao.groupId,
+    aprovacao.grupo_id,
+    aprovacao.grupoId,
+  ]);
+  const convAprov = extrairConsistente([aprovacao.conversa_id, aprovacao.conversaId]);
+  const sesAprov = extrairConsistente([aprovacao.sessao_id, aprovacao.sessaoId]);
+  const cliAprov = extrairConsistente([aprovacao.cliente_id, aprovacao.clienteId]);
+  const destAprov = extrairConsistente([
+    aprovacao.destinatario,
+    aprovacao.canal_id_externo,
+    aprovacao.cliente_telefone,
+  ]);
+
   if (
-    String(aprovacao.empresa_id || '') !== empresaId ||
-    String(aprovacao.group_id || '') !== groupId ||
-    String(aprovacao.conversa_id || '') !== idConv.conversaId ||
-    String(aprovacao.sessao_id || '') !== idConv.sessaoId ||
-    String(aprovacao.cliente_id || '') !== idConv.clienteId ||
-    String(aprovacao.destinatario || '') !== idConv.destinatario
+    !empAprov.ok ||
+    empAprov.valor !== empresaId ||
+    !grpAprov.ok ||
+    grpAprov.valor !== groupId ||
+    !convAprov.ok ||
+    convAprov.valor !== idConv.conversaId ||
+    !sesAprov.ok ||
+    sesAprov.valor !== idConv.sessaoId ||
+    !cliAprov.ok ||
+    cliAprov.valor !== idConv.clienteId ||
+    !destAprov.ok ||
+    destAprov.valor !== idConv.destinatario
   ) {
     return {
       ok: false,
-      motivo: 'Aprovação pertence a outro cliente, empresa, sessão ou destinatário.',
+      motivo: 'Aprovação pertence a outro cliente, grupo, empresa, sessão ou destinatário.',
       codigo: 'aprovacao-divergente',
     };
   }

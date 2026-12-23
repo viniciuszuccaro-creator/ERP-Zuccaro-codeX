@@ -65,6 +65,7 @@ test('HubAtendimentoChatPanel valida RBAC, homonimo, revogacao, edicao pos-aprov
       const [convTroca, setConvTroca] = useState(CONV_A);
       const [empTroca, setEmpTroca] = useState({ id: 'emp-A' });
       const [envios, setEnvios] = useState([]);
+      const [enviosAprovGrupo, setEnviosAprovGrupo] = useState([]);
       const [transferencias, setTransferencias] = useState([]);
 
       const aprovA = {
@@ -97,6 +98,10 @@ test('HubAtendimentoChatPanel valida RBAC, homonimo, revogacao, edicao pos-aprov
           const ativoBox = document.querySelector('[data-testid="cenario-ativo"]');
           ativoBox?.querySelector('[data-testid="hub-btn-enviar"]')?.click();
           ativoBox?.querySelector('[data-testid="hub-btn-transferir"]')?.click();
+
+          // Aprovacao com grupo contraditorio (G1/G2 -> 0) e controle (G1/G1 -> 1)
+          document.querySelector('[data-testid="cenario-aprovacao-grupo-divergente"] [data-testid="hub-btn-enviar"]')?.click();
+          document.querySelector('[data-testid="cenario-aprovacao-grupo-controle"] [data-testid="hub-btn-enviar"]')?.click();
 
           setTimeout(() => {
             document.body.setAttribute('data-harness-ready', 'true');
@@ -226,6 +231,41 @@ test('HubAtendimentoChatPanel valida RBAC, homonimo, revogacao, edicao pos-aprov
               grupoAtual={{ id: 'grp-1' }}
             />
           </div>
+
+          <div data-testid="cenario-aprovacao-grupo-divergente">
+            <HubAtendimentoChatPanel
+              permitido={true}
+              podeEditar={true}
+              conversaSelecionada={CONV_A}
+              mensagens={MSGS}
+              empresaAtual={{ id: 'emp-A' }}
+              grupoAtual={{ id: 'grp-1' }}
+              mensagemAtendente="Proposta A aprovada"
+              aprovacaoRascunho={{ ...aprovA, group_id: 'grp-1', grupo_id: 'grp-2' }}
+              onEnviarMensagem={async () => {
+                setEnviosAprovGrupo((prev) => [...prev, 'G1/G2']);
+                return {};
+              }}
+            />
+          </div>
+
+          <div data-testid="cenario-aprovacao-grupo-controle">
+            <HubAtendimentoChatPanel
+              permitido={true}
+              podeEditar={true}
+              conversaSelecionada={CONV_A}
+              mensagens={MSGS}
+              empresaAtual={{ id: 'emp-A' }}
+              grupoAtual={{ id: 'grp-1' }}
+              mensagemAtendente="Proposta A aprovada"
+              aprovacaoRascunho={{ ...aprovA, group_id: 'grp-1', grupo_id: 'grp-1' }}
+              onEnviarMensagem={async () => {
+                setEnviosAprovGrupo((prev) => [...prev, 'G1/G1']);
+                return {};
+              }}
+            />
+          </div>
+          <span data-testid="envios-aprov-grupo-json">{JSON.stringify(enviosAprovGrupo)}</span>
         </div>
       );
     }
@@ -308,9 +348,17 @@ test('HubAtendimentoChatPanel valida RBAC, homonimo, revogacao, edicao pos-aprov
     assert.match(convGrupoSozinhoMatch, /data-testid="hub-chat-erro-escopo"/);
     assert.doesNotMatch(convGrupoSozinhoMatch, /Oi A|CONTROLE_G1_G1/);
 
-    const convGrupoDivergenteMatch = dom.match(/data-testid="cenario-conv-grupo-divergente">([\s\S]*)$/)?.[1] || '';
+    const convGrupoDivergenteMatch = dom.match(/data-testid="cenario-conv-grupo-divergente">([\s\S]*?)data-testid="cenario-aprovacao-grupo-divergente"/)?.[1] || '';
     assert.match(convGrupoDivergenteMatch, /data-testid="hub-chat-erro-escopo"/);
     assert.doesNotMatch(convGrupoDivergenteMatch, /Oi A|CONTROLE_G1_G1/);
+
+    const aprovGrupoDivMatch = dom.match(/data-testid="cenario-aprovacao-grupo-divergente">([\s\S]*?)data-testid="cenario-aprovacao-grupo-controle"/)?.[1] || '';
+    assert.match(aprovGrupoDivMatch, /data-testid="hub-aprovacao-aprovacao-divergente"/);
+    assert.match(aprovGrupoDivMatch, /data-testid="hub-btn-enviar"[^>]*disabled/);
+
+    const enviosAprovMatch = dom.match(/data-testid="envios-aprov-grupo-json">([^<]*)<\/span>/);
+    assert.ok(enviosAprovMatch, 'envios-aprov-grupo-json presente');
+    assert.deepEqual(JSON.parse(enviosAprovMatch[1]), ['G1/G1']);
   } finally {
     server.closeAllConnections?.();
     server.close();
