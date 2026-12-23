@@ -28,7 +28,7 @@ import { BotaoBuscaAutomatica } from "@/components/lib/BuscaDadosPublicos";
 import { PRODUTO_TIPOS_CANONICOS, getProdutoTipoOptions, normalizeProdutoTipoItem } from "./produto/produtoTipoPolicy";
 const HistoricoProduto = React.lazy(() => import("./HistoricoProduto"));
 const FiscalContabilSection = React.lazy(() => import("./produto/FiscalContabilSection"));
-import { isProdutoHttpEditReady, toProdutoHttpPayload, validateProdutoPimQuantities } from './produto/produtoHttpPolicy';
+import { isProdutoHttpEditReady, requiresLegacyProductClassification, toProdutoHttpPayload, validateProdutoPimQuantities } from './produto/produtoHttpPolicy';
 import useProdutoHttpEditLoad from './produto/useProdutoHttpEditLoad';
 const EstoqueAvancadoSection = React.lazy(() => import("./produto/EstoqueAvancadoSection"));
 const PrecosSection = React.lazy(() => import("./produto/PrecosSection"));
@@ -578,28 +578,30 @@ Caso contrário, sugira:
       }
     }
 
-    if (!formData.setor_atividade_id) {
-      toast.error('Selecione o Setor de Atividade');
-      setAbaAtiva('dados-gerais');
-      return;
-    }
+    if (requiresLegacyProductClassification(produtoHttp, produto?.id)) {
+      if (!formData.setor_atividade_id) {
+        toast.error('Selecione o Setor de Atividade');
+        setAbaAtiva('dados-gerais');
+        return;
+      }
 
-    if (!formData.grupo_produto_id) {
-      toast.error('Selecione o Grupo de Produto');
-      setAbaAtiva('dados-gerais');
-      return;
-    }
+      if (!formData.grupo_produto_id) {
+        toast.error('Selecione o Grupo de Produto');
+        setAbaAtiva('dados-gerais');
+        return;
+      }
 
-    if (!formData.marca_id) {
-      toast.error('Selecione a Marca');
-      setAbaAtiva('dados-gerais');
-      return;
-    }
+      if (!formData.marca_id) {
+        toast.error('Selecione a Marca');
+        setAbaAtiva('dados-gerais');
+        return;
+      }
 
-    if (!formData.unidades_secundarias || formData.unidades_secundarias.length === 0) {
-      toast.error('Selecione pelo menos 1 unidade de venda/compra');
-      setAbaAtiva('conversoes');
-      return;
+      if (!formData.unidades_secundarias || formData.unidades_secundarias.length === 0) {
+        toast.error('Selecione pelo menos 1 unidade de venda/compra');
+        setAbaAtiva('conversoes');
+        return;
+      }
     }
 
     if (formData.eh_bitola && formData.peso_teorico_kg_m === 0) {
@@ -950,7 +952,7 @@ Caso contrário, sugira:
                 <div>
                   <Label>Código de Barras</Label>
                   <Input
-                    value={formData.codigo_barras}
+                    value={formData.codigo_barras || ''}
                     onChange={(e) => setFormData(prev => ({...prev, codigo_barras: e.target.value}))}
                     placeholder="7891234567890"
                     data-permission="Cadastros.Produto.editar"
