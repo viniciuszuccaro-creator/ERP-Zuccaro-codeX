@@ -24,20 +24,34 @@ export function resumirConcorrentesCliente(
   concorrentes = [],
   { negociacaoAtual = null, empresaId = null, groupId = null } = {}
 ) {
-  if (!Array.isArray(concorrentes) || !negociacaoAtual?.cliente_id) return [];
+  const clienteAtual =
+    negociacaoAtual?.cliente_id ??
+    negociacaoAtual?.clienteId ??
+    negociacaoAtual?.registro?.cliente_id ??
+    negociacaoAtual?.registro?.clienteId ??
+    null;
+  if (!Array.isArray(concorrentes) || !clienteAtual || !empresaId || !groupId) return [];
   const chaveAtual = negociacaoAtual.chave || negociacaoAtual.id || null;
 
   return concorrentes.filter((outra) => {
     if (!outra || typeof outra !== 'object') return false;
+    if (
+      !negociacaoPertenceAoContexto(outra, {
+        empresaAtual: { id: empresaId },
+        grupoAtual: { id: groupId },
+      })
+    ) {
+      return false;
+    }
     const outraChave = outra.chave || outra.id || null;
     if (chaveAtual && outraChave && String(outraChave) === String(chaveAtual)) return false;
-    if (String(outra.cliente_id || '') !== String(negociacaoAtual.cliente_id)) return false;
-    if (empresaId && outra.empresa_id && String(outra.empresa_id) !== String(empresaId)) {
-      return false;
-    }
-    if (groupId && outra.group_id && String(outra.group_id) !== String(groupId)) {
-      return false;
-    }
+    const outroCliente =
+      outra.cliente_id ??
+      outra.clienteId ??
+      outra.registro?.cliente_id ??
+      outra.registro?.clienteId ??
+      null;
+    if (!outroCliente || String(outroCliente) !== String(clienteAtual)) return false;
     return true;
   });
 }
