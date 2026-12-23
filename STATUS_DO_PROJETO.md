@@ -1,6 +1,6 @@
 ## VPS TESTE — prévia de arquivos da troca 3c193c58 → 283178ab0
 
-Recorte da #601 (7967547921). O pré-validador de arquivos confere os hashes de origem, os manifestos e o marcador conjunto de API/web. O ensaio local usou o TAR oficial da candidata e um ZIP sintético de retorno, em diretório descartável. Com os hashes oficiais, o ZIP sintético foi rejeitado. Falta executar a prévia com a cópia real do retorno no HD, confirmar o procedimento de troca e ensaiar o retorno operacional em ambiente TESTE autorizado.
+Recorte da #601 (7967547921). A Nuvem conferiu o TAR e o ZIP oficiais e executou `scripts/vps/hml-rehearse-runtime-pair.mjs` em loopback. API e web serviram `283178ab0` → `3c193c58` → `283178ab0`, com HTTP 200 em `/health`, marcadores coerentes e HTML e JavaScript dos pacotes. Em todas as fases, `/ready` retornou 503 com o cliente sem banco. O aceite da troca operacional ainda exige o procedimento aprovado pelo responsável HML, ensaio no executor autorizado e comprovação de `/ready` 200 e acesso autenticado após publicação pelo HD.
 
 ## KPI — subtração decimal do saldo disponível (20/12/2026)
 

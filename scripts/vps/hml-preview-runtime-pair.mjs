@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { fileManifest } from './package-hml-runtime.mjs';
 
 const candidate = {
@@ -39,36 +40,42 @@ function inspectRuntime(tar, root, sha) {
   return { sha, files: files.length, unpackedBytes: files.reduce((sum, file) => sum + file.bytes, 0) };
 }
 
-const [candidateTar, rollbackZip, extra] = process.argv.slice(2);
-if (!candidateTar || !rollbackZip || extra !== undefined) {
-  console.error('Usage: node scripts/vps/hml-preview-runtime-pair.mjs <candidate.tar.gz> <rollback.zip>');
-  process.exit(2);
+export async function withVerifiedRuntimePair(candidateTar, rollbackZip, inspect) {
+  const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'erp-hml-runtime-pair-'));
+  try {
+    const candidateCopy = path.join(workspace, 'candidate.tar.gz');
+    const rollbackCopy = path.join(workspace, 'rollback.zip');
+    fs.copyFileSync(candidateTar, candidateCopy);
+    fs.copyFileSync(rollbackZip, rollbackCopy);
+    verifyArchive(candidateCopy, candidate.archiveSha256);
+    verifyArchive(rollbackCopy, rollback.archiveSha256);
+
+    const rollbackTar = path.join(workspace, `hml-runtime-${rollback.sha}.tar.gz`);
+    const tarName = path.basename(rollbackTar);
+    const bytes = execFileSync('unzip', ['-p', rollbackCopy, tarName], { maxBuffer: 16 * 1024 * 1024 });
+    fs.writeFileSync(rollbackTar, bytes, { mode: 0o600 });
+    const sidecar = execFileSync('unzip', ['-p', rollbackCopy, `hml-runtime-${rollback.sha}.sha256`], { encoding: 'utf8' });
+    const [tarDigest, sidecarName] = sidecar.trim().split(/\s+/);
+    assert.match(tarDigest, /^[a-f0-9]{64}$/, 'HML_ROLLBACK_SIDECAR_INVALID');
+    assert.equal(sidecarName, tarName, 'HML_ROLLBACK_SIDECAR_NAME_MISMATCH');
+    verifyArchive(rollbackTar, tarDigest);
+
+    return await inspect({
+      status: 'PACKAGE_PAIR_VERIFIED',
+      candidate: inspectRuntime(candidateCopy, path.join(workspace, 'candidate'), candidate.sha),
+      rollback: inspectRuntime(rollbackTar, path.join(workspace, 'rollback'), rollback.sha),
+    }, workspace);
+  } finally {
+    fs.rmSync(workspace, { recursive: true, force: true });
+  }
 }
 
-const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'erp-hml-runtime-pair-'));
-try {
-  const candidateCopy = path.join(workspace, 'candidate.tar.gz');
-  const rollbackCopy = path.join(workspace, 'rollback.zip');
-  fs.copyFileSync(candidateTar, candidateCopy);
-  fs.copyFileSync(rollbackZip, rollbackCopy);
-  verifyArchive(candidateCopy, candidate.archiveSha256);
-  verifyArchive(rollbackCopy, rollback.archiveSha256);
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const [candidateTar, rollbackZip, extra] = process.argv.slice(2);
+  if (!candidateTar || !rollbackZip || extra !== undefined) {
+    console.error('Usage: node scripts/vps/hml-preview-runtime-pair.mjs <candidate.tar.gz> <rollback.zip>');
+    process.exit(2);
+  }
 
-  const rollbackTar = path.join(workspace, `hml-runtime-${rollback.sha}.tar.gz`);
-  const tarName = path.basename(rollbackTar);
-  const bytes = execFileSync('unzip', ['-p', rollbackCopy, tarName], { maxBuffer: 16 * 1024 * 1024 });
-  fs.writeFileSync(rollbackTar, bytes, { mode: 0o600 });
-  const sidecar = execFileSync('unzip', ['-p', rollbackCopy, `hml-runtime-${rollback.sha}.sha256`], { encoding: 'utf8' });
-  const [tarDigest, sidecarName] = sidecar.trim().split(/\s+/);
-  assert.match(tarDigest, /^[a-f0-9]{64}$/, 'HML_ROLLBACK_SIDECAR_INVALID');
-  assert.equal(sidecarName, tarName, 'HML_ROLLBACK_SIDECAR_NAME_MISMATCH');
-  verifyArchive(rollbackTar, tarDigest);
-
-  console.log(JSON.stringify({
-    status: 'PACKAGE_PAIR_VERIFIED',
-    candidate: inspectRuntime(candidateCopy, path.join(workspace, 'candidate'), candidate.sha),
-    rollback: inspectRuntime(rollbackTar, path.join(workspace, 'rollback'), rollback.sha),
-  }));
-} finally {
-  fs.rmSync(workspace, { recursive: true, force: true });
+  await withVerifiedRuntimePair(candidateTar, rollbackZip, result => console.log(JSON.stringify(result)));
 }
