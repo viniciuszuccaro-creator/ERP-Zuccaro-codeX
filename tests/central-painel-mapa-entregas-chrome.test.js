@@ -42,6 +42,7 @@ test('PainelMapaEntregas renderiza em Chrome real com RBAC fail-closed, rejeicao
     const ENTREGAS_A = [
       {
         id: 'e1',
+        group_id: 'grp-1',
         empresa_id: 'emp-A',
         pedido_id: 'ped-1',
         cliente_nome: 'Aco Alfa',
@@ -51,6 +52,7 @@ test('PainelMapaEntregas renderiza em Chrome real com RBAC fail-closed, rejeicao
       },
       {
         id: 'e2',
+        group_id: 'grp-1',
         empresa_id: 'emp-A',
         pedido_id: 'ped-1',
         cliente_nome: 'Construtora Beta',
@@ -60,6 +62,7 @@ test('PainelMapaEntregas renderiza em Chrome real com RBAC fail-closed, rejeicao
       },
       {
         id: 'e3',
+        group_id: 'grp-1',
         empresa_id: 'emp-A',
         pedido_id: 'ped-1',
         cliente_nome: 'Janela Invalida 09:xx',
@@ -77,6 +80,10 @@ test('PainelMapaEntregas renderiza em Chrome real com RBAC fail-closed, rejeicao
       const [negP1P2, setNegP1P2] = useState({ id: 'ped-1', cliente_id: 'cli-1' });
       const [payloadP2, setPayloadP2] = useState(null);
       const [ctxTransicao, setCtxTransicao] = useState({ emp: { id: 'emp-A' }, grp: { id: 'grp-1' } });
+      const [grpTransicao, setGrpTransicao] = useState({ id: 'grp-1' });
+      const [entregasGrp, setEntregasGrp] = useState(ENTREGAS_A);
+      const [chamadasG2, setChamadasG2] = useState(0);
+      const [payloadG2, setPayloadG2] = useState(null);
 
       return (
         <div className="space-y-4 p-2">
@@ -160,6 +167,7 @@ test('PainelMapaEntregas renderiza em Chrome real com RBAC fail-closed, rejeicao
                 setEntregasTroca([
                   {
                     id: 'b1',
+                    group_id: 'grp-1',
                     empresa_id: 'emp-B',
                     cliente_nome: 'Cliente B',
                     status: 'Em Trânsito',
@@ -182,6 +190,7 @@ test('PainelMapaEntregas renderiza em Chrome real com RBAC fail-closed, rejeicao
               entregas={[
                 {
                   id: 'ep2',
+                  group_id: 'grp-1',
                   empresa_id: 'emp-A',
                   pedido_id: 'ped-2',
                   cliente_nome: 'Entrega P2',
@@ -191,6 +200,7 @@ test('PainelMapaEntregas renderiza em Chrome real com RBAC fail-closed, rejeicao
                 },
                 {
                   id: 'e_sem_pedido',
+                  group_id: 'grp-1',
                   empresa_id: 'emp-A',
                   pedido_id: null,
                   cliente_nome: 'Entrega sem pedido_id',
@@ -239,6 +249,58 @@ test('PainelMapaEntregas renderiza em Chrome real com RBAC fail-closed, rejeicao
             >
               Contexto B
             </button>
+          </div>
+
+          <div data-testid="cenario-g1-sem-grp-g2">
+            <PainelMapaEntregas
+              permitido={true}
+              editarPermitido={true}
+              negociacao={NEGOCIACAO}
+              entregas={entregasGrp}
+              empresaAtual={{ id: 'emp-A' }}
+              grupoAtual={grpTransicao}
+              onOtimizarRota={async (payload) => {
+                setChamadasG2((n) => n + 1);
+                setPayloadG2(payload);
+                return { total_distance_m: 4100, total_duration_s: 700, ordered: [{ entrega_id: 'eg2' }] };
+              }}
+            />
+            <button
+              type="button"
+              data-testid="btn-sem-grp"
+              onClick={() => setGrpTransicao(null)}
+            >
+              Sem grupo
+            </button>
+            <button
+              type="button"
+              data-testid="btn-grp-g2"
+              onClick={() => setGrpTransicao({ id: 'grp-2' })}
+            >
+              Grupo G2
+            </button>
+            <button
+              type="button"
+              data-testid="btn-lista-g2"
+              onClick={() =>
+                setEntregasGrp([
+                  {
+                    id: 'eg2',
+                    group_id: 'grp-2',
+                    empresa_id: 'emp-A',
+                    pedido_id: 'ped-1',
+                    cliente_nome: 'Cliente G2',
+                    status: 'Em Trânsito',
+                    janela_entrega_inicio: '11:00',
+                    endereco_entrega_completo: { latitude: -23.54, longitude: -46.64 },
+                  },
+                ])
+              }
+            >
+              Lista G2
+            </button>
+            <span data-testid="chamadas-g2">{chamadasG2}</span>
+            <span data-testid="payload-g2">{JSON.stringify(payloadG2)}</span>
           </div>
         </div>
       );
@@ -296,6 +358,40 @@ test('PainelMapaEntregas renderiza em Chrome real com RBAC fail-closed, rejeicao
             'data-pontos-b',
             String((aSemB?.querySelectorAll('[data-testid^="mapa-ponto-"]') || []).length)
           );
+        }, 40);
+      }, 40);
+
+      // G1 -> sem grupo -> G2 mantendo empresa e pedido: sem pontos nem chamada ate receber lista de G2
+      const g1SemG2 = document.querySelector('[data-testid="cenario-g1-sem-grp-g2"]');
+      document.body.setAttribute(
+        'data-g1-pontos',
+        String((g1SemG2?.querySelectorAll('[data-testid^="mapa-ponto-"]') || []).length)
+      );
+      g1SemG2?.querySelector('[data-testid="btn-sem-grp"]')?.click();
+      setTimeout(() => {
+        document.body.setAttribute(
+          'data-sem-grp-pontos',
+          String((g1SemG2?.querySelectorAll('[data-testid^="mapa-ponto-"]') || []).length)
+        );
+        g1SemG2?.querySelector('[data-testid="btn-grp-g2"]')?.click();
+        setTimeout(() => {
+          document.body.setAttribute(
+            'data-g2-anterior-pontos',
+            String((g1SemG2?.querySelectorAll('[data-testid^="mapa-ponto-"]') || []).length)
+          );
+          g1SemG2?.querySelector('[data-testid="mapa-otimizar-btn"]')?.click();
+          document.body.setAttribute(
+            'data-g2-chamadas-antes',
+            g1SemG2?.querySelector('[data-testid="chamadas-g2"]')?.textContent || '0'
+          );
+          g1SemG2?.querySelector('[data-testid="btn-lista-g2"]')?.click();
+          setTimeout(() => {
+            document.body.setAttribute(
+              'data-g2-propria-pontos',
+              String((g1SemG2?.querySelectorAll('[data-testid^="mapa-ponto-"]') || []).length)
+            );
+            g1SemG2?.querySelector('[data-testid="mapa-otimizar-btn"]')?.click();
+          }, 40);
         }, 40);
       }, 40);
 
@@ -400,7 +496,7 @@ test('PainelMapaEntregas renderiza em Chrome real com RBAC fail-closed, rejeicao
     assert.match(p1p2Match[1], /data-testid="payload-p2">\{"empresa_id":"emp-A","group_id":"grp-1","entrega_ids":\["ep2"\]\}<\/span>/);
 
     // 7. A -> sem grupo nem empresa -> B: estado intermediario sem contexto zera pontos e exibe aviso (2 -> 0 -> 0)
-    const aSemCtxBMatch = dom.match(/data-testid="cenario-a-sem-ctx-b">([\s\S]*)$/);
+    const aSemCtxBMatch = dom.match(/data-testid="cenario-a-sem-ctx-b">([\s\S]*?)data-testid="cenario-g1-sem-grp-g2"/);
     assert.ok(aSemCtxBMatch, 'bloco A->sem ctx->B deve existir');
     assert.match(aSemCtxBMatch[1], /data-testid="mapa-entregas-vazio"/);
     assert.match(dom, /data-pontos-a="2"/);
@@ -408,6 +504,17 @@ test('PainelMapaEntregas renderiza em Chrome real com RBAC fail-closed, rejeicao
     assert.match(dom, /data-kpi-sem-ctx="—"/);
     assert.match(dom, /data-aviso-sem-ctx="1"/);
     assert.match(dom, /data-pontos-b="0"/);
+
+    // 8. G1 -> sem grupo -> G2 mantendo empresa e pedido: 2 -> 0 -> 0 e 0 chamadas ate G2 receber sua propria lista
+    const g1SemG2Match = dom.match(/data-testid="cenario-g1-sem-grp-g2">([\s\S]*)$/);
+    assert.ok(g1SemG2Match, 'bloco G1->sem grp->G2 deve existir');
+    assert.match(dom, /data-g1-pontos="2"/);
+    assert.match(dom, /data-sem-grp-pontos="0"/);
+    assert.match(dom, /data-g2-anterior-pontos="0"/);
+    assert.match(dom, /data-g2-chamadas-antes="0"/);
+    assert.match(dom, /data-g2-propria-pontos="1"/);
+    assert.match(g1SemG2Match[1], /data-testid="chamadas-g2">1<\/span>/);
+    assert.match(g1SemG2Match[1], /data-testid="payload-g2">\{"empresa_id":"emp-A","group_id":"grp-2","entrega_ids":\["eg2"\]\}<\/span>/);
   } finally {
     server.closeAllConnections?.();
     server.close();

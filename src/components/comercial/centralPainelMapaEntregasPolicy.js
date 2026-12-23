@@ -67,7 +67,7 @@ export function filtrarEntregasNoContexto(
     if (!entEmp || String(entEmp) !== String(empresaId)) {
       return false;
     }
-    if (entGroup && String(entGroup) !== String(groupId)) {
+    if (!entGroup || String(entGroup) !== String(groupId)) {
       return false;
     }
     if (pedidoId) {
