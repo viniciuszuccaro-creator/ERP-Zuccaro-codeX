@@ -248,7 +248,15 @@ export default function PainelMapaEntregas({
         </div>
       </div>
 
-      {resumo === null ? (
+      {!groupId || !empresaId ? (
+        <p
+          data-testid="mapa-contexto-incompleto"
+          role="status"
+          className="rounded border border-amber-200 bg-amber-50 px-2.5 py-1.5 text-[11px] text-amber-800"
+        >
+          Selecione um grupo e uma empresa para exibir as entregas e otimizar a rota.
+        </p>
+      ) : resumo === null ? (
         <p data-testid="mapa-entregas-indisponivel" className="text-[11px] text-slate-500">
           Entregas indisponíveis no momento.
         </p>

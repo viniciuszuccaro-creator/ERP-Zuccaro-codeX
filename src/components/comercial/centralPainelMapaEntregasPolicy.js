@@ -53,6 +53,7 @@ export function filtrarEntregasNoContexto(
   entregas,
   { empresaId = null, groupId = null, pedidoId = null, clienteId = null } = {}
 ) {
+  if (!groupId || !empresaId) return null;
   if (!Array.isArray(entregas)) return null;
   if (!pedidoId && !clienteId) return [];
 
@@ -63,10 +64,10 @@ export function filtrarEntregasNoContexto(
     const entPed = entrega.pedido_id ?? entrega.pedidoId;
     const entCli = entrega.cliente_id ?? entrega.clienteId;
 
-    if (empresaId && (!entEmp || String(entEmp) !== String(empresaId))) {
+    if (!entEmp || String(entEmp) !== String(empresaId)) {
       return false;
     }
-    if (groupId && entGroup && String(entGroup) !== String(groupId)) {
+    if (entGroup && String(entGroup) !== String(groupId)) {
       return false;
     }
     if (pedidoId) {

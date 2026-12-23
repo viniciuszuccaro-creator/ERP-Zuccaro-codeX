@@ -76,6 +76,7 @@ test('PainelMapaEntregas renderiza em Chrome real com RBAC fail-closed, rejeicao
       const [payloadsTroca, setPayloadsTroca] = useState([]);
       const [negP1P2, setNegP1P2] = useState({ id: 'ped-1', cliente_id: 'cli-1' });
       const [payloadP2, setPayloadP2] = useState(null);
+      const [ctxTransicao, setCtxTransicao] = useState({ emp: { id: 'emp-A' }, grp: { id: 'grp-1' } });
 
       return (
         <div className="space-y-4 p-2">
@@ -89,6 +90,7 @@ test('PainelMapaEntregas renderiza em Chrome real com RBAC fail-closed, rejeicao
               negociacao={NEGOCIACAO}
               entregas={null}
               empresaAtual={{ id: 'emp-A' }}
+              grupoAtual={{ id: 'grp-1' }}
             />
           </div>
 
@@ -213,6 +215,31 @@ test('PainelMapaEntregas renderiza em Chrome real com RBAC fail-closed, rejeicao
             </button>
             <span data-testid="payload-p2">{JSON.stringify(payloadP2)}</span>
           </div>
+
+          <div data-testid="cenario-a-sem-ctx-b">
+            <PainelMapaEntregas
+              permitido={true}
+              editarPermitido={true}
+              negociacao={NEGOCIACAO}
+              entregas={ENTREGAS_A}
+              empresaAtual={ctxTransicao.emp}
+              grupoAtual={ctxTransicao.grp}
+            />
+            <button
+              type="button"
+              data-testid="btn-sem-ctx"
+              onClick={() => setCtxTransicao({ emp: null, grp: null })}
+            >
+              Sem contexto
+            </button>
+            <button
+              type="button"
+              data-testid="btn-ctx-b"
+              onClick={() => setCtxTransicao({ emp: { id: 'emp-B' }, grp: { id: 'grp-1' } })}
+            >
+              Contexto B
+            </button>
+          </div>
         </div>
       );
     }
@@ -242,6 +269,35 @@ test('PainelMapaEntregas renderiza em Chrome real com RBAC fail-closed, rejeicao
       setTimeout(() => {
         p1p2?.querySelector('[data-testid="mapa-otimizar-btn"]')?.click();
       }, 60);
+
+      // A -> sem grupo nem empresa -> B com lista anterior preservada
+      const aSemB = document.querySelector('[data-testid="cenario-a-sem-ctx-b"]');
+      document.body.setAttribute(
+        'data-pontos-a',
+        String((aSemB?.querySelectorAll('[data-testid^="mapa-ponto-"]') || []).length)
+      );
+      aSemB?.querySelector('[data-testid="btn-sem-ctx"]')?.click();
+      setTimeout(() => {
+        document.body.setAttribute(
+          'data-pontos-sem-ctx',
+          String((aSemB?.querySelectorAll('[data-testid^="mapa-ponto-"]') || []).length)
+        );
+        document.body.setAttribute(
+          'data-kpi-sem-ctx',
+          aSemB?.querySelector('[data-testid="mapa-kpi-total"] p:last-child')?.textContent || ''
+        );
+        document.body.setAttribute(
+          'data-aviso-sem-ctx',
+          aSemB?.querySelector('[data-testid="mapa-contexto-incompleto"]') ? '1' : '0'
+        );
+        aSemB?.querySelector('[data-testid="btn-ctx-b"]')?.click();
+        setTimeout(() => {
+          document.body.setAttribute(
+            'data-pontos-b',
+            String((aSemB?.querySelectorAll('[data-testid^="mapa-ponto-"]') || []).length)
+          );
+        }, 40);
+      }, 40);
 
       setTimeout(() => {
         const itens = [...(ativo?.querySelectorAll('[data-testid^="mapa-ponto-"]') || [])].map(
@@ -309,10 +365,12 @@ test('PainelMapaEntregas renderiza em Chrome real com RBAC fail-closed, rejeicao
     assert.match(indMatch[1], /data-testid="mapa-kpi-total"[\s\S]*?>—<\/p>/);
     assert.match(indMatch[1], /data-testid="mapa-entregas-indisponivel"[^>]*>Entregas indisponíveis no momento\./);
 
-    // 3. Sem empresa -> alerta inline
+    // 3. Sem empresa -> contexto incompleto (nao exibe pontos nem KPI numerico)
     const semEmpMatch = dom.match(/data-testid="cenario-sem-empresa">([\s\S]*?)data-testid="cenario-ativo"/);
     assert.ok(semEmpMatch, 'bloco sem empresa deve existir');
-    assert.match(semEmpMatch[1], /data-testid="mapa-rota-erro"[^>]*>Selecione uma empresa para otimizar a rota\./);
+    assert.match(semEmpMatch[1], /data-testid="mapa-contexto-incompleto"/);
+    assert.match(semEmpMatch[1], /data-testid="mapa-kpi-total"[\s\S]*?>—<\/p>/);
+    assert.doesNotMatch(semEmpMatch[1], /mapa-ponto-/);
 
     // 4. Ativo -> dupla chamada bloqueada (1), e2 antes de e1, e3 (09:xx e latitude em branco) rejeitado, Manha=1
     const ativoMatch = dom.match(/data-testid="cenario-ativo">([\s\S]*?)data-testid="cenario-troca-ab"/);
@@ -335,11 +393,21 @@ test('PainelMapaEntregas renderiza em Chrome real com RBAC fail-closed, rejeicao
     assert.doesNotMatch(abMatch[1], /"empresa_id":"emp-B"[^}]*"e1"/);
 
     // 6. P1 -> P2 na mesma empresa: entrega sem pedido_id nao entra na lista nem na otimizacao de P2
-    const p1p2Match = dom.match(/data-testid="cenario-p1-p2">([\s\S]*)$/);
+    const p1p2Match = dom.match(/data-testid="cenario-p1-p2">([\s\S]*?)data-testid="cenario-a-sem-ctx-b"/);
     assert.ok(p1p2Match, 'bloco P1->P2 deve existir');
     assert.match(p1p2Match[1], /data-testid="mapa-ponto-ep2"/);
     assert.doesNotMatch(p1p2Match[1], /e_sem_pedido/);
     assert.match(p1p2Match[1], /data-testid="payload-p2">\{"empresa_id":"emp-A","group_id":"grp-1","entrega_ids":\["ep2"\]\}<\/span>/);
+
+    // 7. A -> sem grupo nem empresa -> B: estado intermediario sem contexto zera pontos e exibe aviso (2 -> 0 -> 0)
+    const aSemCtxBMatch = dom.match(/data-testid="cenario-a-sem-ctx-b">([\s\S]*)$/);
+    assert.ok(aSemCtxBMatch, 'bloco A->sem ctx->B deve existir');
+    assert.match(aSemCtxBMatch[1], /data-testid="mapa-entregas-vazio"/);
+    assert.match(dom, /data-pontos-a="2"/);
+    assert.match(dom, /data-pontos-sem-ctx="0"/);
+    assert.match(dom, /data-kpi-sem-ctx="—"/);
+    assert.match(dom, /data-aviso-sem-ctx="1"/);
+    assert.match(dom, /data-pontos-b="0"/);
   } finally {
     server.closeAllConnections?.();
     server.close();
