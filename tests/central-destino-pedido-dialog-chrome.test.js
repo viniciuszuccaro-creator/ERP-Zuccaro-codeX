@@ -82,6 +82,35 @@ test('DestinoPedidoDialog bloqueia pedido sem escopo, cancelado e com fabricacao
             status: 'EM_ABERTO',
             itens_corte_dobra: [{ id: 'cd-1' }],
           },
+          clicarProducao: true,
+        },
+        {
+          id: 'fab-reg-cd',
+          permitido: true,
+          empresaAtual: { id: 'emp-A' },
+          grupoAtual: { id: 'grp-1' },
+          pedido: {
+            id: 'ped-fab-reg-cd',
+            empresa_id: 'emp-A',
+            group_id: 'grp-1',
+            status: 'EM_ABERTO',
+            registro: { itens_corte_dobra: [{ id: 'cd-reg-1' }] },
+          },
+          clicarProducao: true,
+        },
+        {
+          id: 'fab-reg-req',
+          permitido: true,
+          empresaAtual: { id: 'emp-A' },
+          grupoAtual: { id: 'grp-1' },
+          pedido: {
+            id: 'ped-fab-reg-req',
+            empresa_id: 'emp-A',
+            group_id: 'grp-1',
+            status: 'EM_ABERTO',
+            registro: { itens: [{ id: 'it-reg-1', requer_producao: true }] },
+          },
+          clicarProducao: true,
         },
         {
           id: 'ativo',
@@ -104,15 +133,22 @@ test('DestinoPedidoDialog bloqueia pedido sem escopo, cancelado e com fabricacao
         const t = setTimeout(() => {
           const dlg = document.querySelector('[data-testid="destino-pedido-dialog"]');
           const btnEnt = dlg?.querySelector('[data-testid="destino-pedido-opcao-entrega"]');
+          const btnRet = dlg?.querySelector('[data-testid="destino-pedido-opcao-retira"]');
           const btnProd = dlg?.querySelector('[data-testid="destino-pedido-opcao-producao"]');
           document.body.setAttribute('data-disabled-ent-' + c.id, String(Boolean(btnEnt?.disabled)));
+          document.body.setAttribute('data-disabled-ret-' + c.id, String(Boolean(btnRet?.disabled)));
           document.body.setAttribute('data-disabled-prod-' + c.id, String(Boolean(btnProd?.disabled)));
           document.body.setAttribute(
             'data-aviso-' + c.id,
             dlg?.querySelector('[data-testid^="destino-pedido-"][role]')?.getAttribute('data-testid') || ''
           );
           btnEnt?.click();
-          btnEnt?.click();
+          btnRet?.click();
+          if (c.clicarProducao) {
+            btnProd?.click();
+          } else {
+            btnEnt?.click();
+          }
           setTimeout(() => {
             if (etapa < cenarios.length - 1) {
               setEtapa(etapa + 1);
@@ -202,12 +238,19 @@ test('DestinoPedidoDialog bloqueia pedido sem escopo, cancelado e com fabricacao
     assert.match(dom, /data-disabled-ent-cancelado="true"/);
     assert.match(dom, /data-aviso-cancelado="destino-pedido-pedido-nao-aberto"/);
     assert.match(dom, /data-disabled-ent-fabricacao="true"/);
+    assert.match(dom, /data-disabled-ret-fabricacao="true"/);
     assert.match(dom, /data-disabled-prod-fabricacao="false"/);
+    assert.match(dom, /data-disabled-ent-fab-reg-cd="true"/);
+    assert.match(dom, /data-disabled-ret-fab-reg-cd="true"/);
+    assert.match(dom, /data-disabled-prod-fab-reg-cd="false"/);
+    assert.match(dom, /data-disabled-ent-fab-reg-req="true"/);
+    assert.match(dom, /data-disabled-ret-fab-reg-req="true"/);
+    assert.match(dom, /data-disabled-prod-fab-reg-req="false"/);
     assert.match(dom, /data-disabled-ent-ativo="false"/);
     assert.match(dom, /data-disabled-prod-ativo="true"/);
     assert.match(
       dom,
-      /data-testid="chamadas-json">\[\{"destinoId":"entrega","ctx":\{"empresa_id":"emp-A","group_id":"grp-1","pedido_id":"ped-ok"\}\}\]<\/span>/
+      /data-testid="chamadas-json">\[\{"destinoId":"producao","ctx":\{"empresa_id":"emp-A","group_id":"grp-1","pedido_id":"ped-fab"\}\},\{"destinoId":"producao","ctx":\{"empresa_id":"emp-A","group_id":"grp-1","pedido_id":"ped-fab-reg-cd"\}\},\{"destinoId":"producao","ctx":\{"empresa_id":"emp-A","group_id":"grp-1","pedido_id":"ped-fab-reg-req"\}\},\{"destinoId":"entrega","ctx":\{"empresa_id":"emp-A","group_id":"grp-1","pedido_id":"ped-ok"\}\}\]<\/span>/
     );
   } finally {
     server.closeAllConnections?.();

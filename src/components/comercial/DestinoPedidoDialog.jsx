@@ -73,11 +73,18 @@ function validarDestinoPedido({ pedido, destinoId, empresaId, groupId, permitido
     return { ok: false, motivo: 'Apenas pedidos em aberto podem ser direcionados.', codigo: 'pedido-nao-aberto' };
   }
 
+  const itensArmado =
+    (pedido?.itens_armado_padrao?.length || 0) + (reg?.itens_armado_padrao?.length || 0);
+  const itensCorteDobra =
+    (pedido?.itens_corte_dobra?.length || 0) + (reg?.itens_corte_dobra?.length || 0);
+  const itensLista = [
+    ...(Array.isArray(pedido?.itens) ? pedido.itens : []),
+    ...(Array.isArray(reg?.itens) ? reg.itens : []),
+  ];
   const temFabricacao =
-    (pedido?.itens_armado_padrao?.length || 0) > 0 ||
-    (pedido?.itens_corte_dobra?.length || 0) > 0 ||
-    (Array.isArray(pedido?.itens) &&
-      pedido.itens.some((i) => i?.requer_producao === true || i?.tipo === 'fabricacao'));
+    itensArmado > 0 ||
+    itensCorteDobra > 0 ||
+    itensLista.some((i) => i?.requer_producao === true || i?.tipo === 'fabricacao');
 
   if (temFabricacao && destinoId !== 'producao') {
     return {
