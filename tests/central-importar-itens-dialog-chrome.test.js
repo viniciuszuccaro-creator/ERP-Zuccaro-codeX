@@ -84,11 +84,14 @@ test('ImportarItensDialog renderiza em Chrome real com RBAC, isolamento de escop
       const [importados, setImportados] = useState([]);
 
       const cenarios = [
-        { id: 'bloqueado', mountKey: 'bloqueado', permitido: false, emp: { id: 'emp-A' }, grp: { id: 'grp-1' }, cli: 'cli-1', pedidos: PEDIDOS },
-        { id: 'sem-ctx', mountKey: 'sem-ctx', permitido: true, emp: null, grp: { id: 'grp-1' }, cli: 'cli-1', pedidos: PEDIDOS },
-        { id: 'indisp', mountKey: 'indisp', permitido: true, emp: { id: 'emp-A' }, grp: { id: 'grp-1' }, cli: 'cli-1', pedidos: null },
-        { id: 'ativo', mountKey: 'montado', permitido: true, emp: { id: 'emp-A' }, grp: { id: 'grp-1' }, cli: 'cli-1', pedidos: PEDIDOS },
-        { id: 'ativo-b', mountKey: 'montado', permitido: true, emp: { id: 'emp-A' }, grp: { id: 'grp-1' }, cli: 'cli-2', pedidos: PEDIDOS },
+        { id: 'bloqueado', mountKey: 'bloqueado', aberto: true, permitido: false, emp: { id: 'emp-A' }, grp: { id: 'grp-1' }, cli: 'cli-1', pedidos: PEDIDOS },
+        { id: 'sem-ctx', mountKey: 'sem-ctx', aberto: true, permitido: true, emp: null, grp: { id: 'grp-1' }, cli: 'cli-1', pedidos: PEDIDOS },
+        { id: 'indisp', mountKey: 'indisp', aberto: true, permitido: true, emp: { id: 'emp-A' }, grp: { id: 'grp-1' }, cli: 'cli-1', pedidos: null },
+        { id: 'ativo', mountKey: 'montado', aberto: true, permitido: true, emp: { id: 'emp-A' }, grp: { id: 'grp-1' }, cli: 'cli-1', pedidos: PEDIDOS },
+        { id: 'ativo-b', mountKey: 'montado', aberto: true, permitido: true, emp: { id: 'emp-A' }, grp: { id: 'grp-1' }, cli: 'cli-2', pedidos: PEDIDOS },
+        { id: 'volta-a', mountKey: 'montado', aberto: true, permitido: true, emp: { id: 'emp-A' }, grp: { id: 'grp-1' }, cli: 'cli-1', pedidos: PEDIDOS },
+        { id: 'fecha-a', mountKey: 'montado', aberto: false, permitido: true, emp: { id: 'emp-A' }, grp: { id: 'grp-1' }, cli: 'cli-1', pedidos: PEDIDOS },
+        { id: 'reabre-a', mountKey: 'montado', aberto: true, permitido: true, emp: { id: 'emp-A' }, grp: { id: 'grp-1' }, cli: 'cli-1', pedidos: PEDIDOS },
       ];
       const atual = cenarios[etapa];
 
@@ -106,26 +109,36 @@ test('ImportarItensDialog renderiza em Chrome real com RBAC, isolamento de escop
             const btn = dlg?.querySelector('[data-testid="importar-pedido-item-ped-ok"]');
             btn?.click();
             btn?.click();
-            setTimeout(() => {
-              setEtapa(etapa + 1);
-            }, 20);
+            setTimeout(() => setEtapa(etapa + 1), 20);
             return;
           }
           if (c.id === 'ativo-b') {
             const btnB = dlg?.querySelector('[data-testid="importar-pedido-item-ped-b"]');
             btnB?.click();
+            btnB?.click();
+            setTimeout(() => setEtapa(etapa + 1), 20);
+            return;
+          }
+          if (c.id === 'volta-a') {
+            dlg?.querySelector('[data-testid="importar-pedido-item-ped-ok"]')?.click();
+            setTimeout(() => setEtapa(etapa + 1), 20);
+            return;
+          }
+          if (c.id === 'fecha-a') {
+            setTimeout(() => setEtapa(etapa + 1), 20);
+            return;
+          }
+          if (c.id === 'reabre-a') {
+            dlg?.querySelector('[data-testid="importar-pedido-item-ped-ok"]')?.click();
             setTimeout(() => {
-              btnB?.click();
-              setTimeout(() => {
-                document.body.setAttribute('data-harness-ready', 'true');
-              }, 160);
-            }, 100);
+              document.body.setAttribute('data-harness-ready', 'true');
+            }, 220);
             return;
           }
           setTimeout(() => {
             setEtapa(etapa + 1);
-          }, 70);
-        }, 50);
+          }, 40);
+        }, 35);
         return () => clearTimeout(t);
       }, [etapa]);
 
@@ -133,7 +146,7 @@ test('ImportarItensDialog renderiza em Chrome real com RBAC, isolamento de escop
         <div>
           <ImportarItensDialog
             key={atual.mountKey}
-            aberto={true}
+            aberto={atual.aberto}
             permitido={atual.permitido}
             empresaAtual={atual.emp}
             grupoAtual={atual.grp}
@@ -141,7 +154,7 @@ test('ImportarItensDialog renderiza em Chrome real com RBAC, isolamento de escop
             pedidos={atual.pedidos}
             onImportar={async (ped, ctx) => {
               setImportados((prev) => [...prev, { id: ped.id, ctx }]);
-              const atraso = ped.id === 'ped-ok' ? 90 : 220;
+              const atraso = ped.id === 'ped-ok' ? 240 : 80;
               await new Promise((resolve) => setTimeout(resolve, atraso));
             }}
           />

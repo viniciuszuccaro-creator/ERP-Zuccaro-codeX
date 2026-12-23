@@ -1,7 +1,7 @@
 // Repetir pedido: importa itens de um pedido anterior como base, com preço revalidado no cadastro de Produto
 // (recuperado do Base44: ImportarItensDialog.jsx).
 // Fail-closed em RBAC, contexto canônico (grupo/empresa/cliente) e proteção contra duplo clique.
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useMemo, useRef } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { formatCentral360Money } from '@/components/comercial/centralCliente360Money';
 
@@ -98,16 +98,10 @@ export default function ImportarItensDialog({
   permitido = false,
   onImportar,
 } = {}) {
-  const operacaoCounterRef = useRef(0);
-  const emImportacaoTokenRef = useRef(null);
+  const operacoesPendentesRef = useRef(new Set());
   const empresaId = empresaAtual?.id ? String(empresaAtual.id) : null;
   const groupId = grupoAtual?.id ? String(grupoAtual.id) : null;
   const clienteChave = clienteId ? String(clienteId) : null;
-  const contextoChave = `${groupId || ''}:${empresaId || ''}:${clienteChave || ''}:${aberto}`;
-
-  useEffect(() => {
-    emImportacaoTokenRef.current = null;
-  }, [contextoChave, importando]);
 
   const contextoCompleto = Boolean(empresaId && groupId);
 
@@ -125,7 +119,6 @@ export default function ImportarItensDialog({
       !contextoCompleto ||
       !clienteChave ||
       importando ||
-      emImportacaoTokenRef.current !== null ||
       typeof onImportar !== 'function'
     ) {
       return;
@@ -133,8 +126,12 @@ export default function ImportarItensDialog({
     if (!pedidoPertenceAoEscopo(pedido, { empresaId, groupId, clienteId: clienteChave })) {
       return;
     }
-    const meuToken = ++operacaoCounterRef.current;
-    emImportacaoTokenRef.current = meuToken;
+    const pedidoChave = String(pedido?.id || pedido?.numero_pedido || '');
+    const opKey = `${groupId}:${empresaId}:${clienteChave}:${pedidoChave}`;
+    if (operacoesPendentesRef.current.has(opKey)) {
+      return;
+    }
+    operacoesPendentesRef.current.add(opKey);
     try {
       await onImportar(pedido, {
         empresa_id: empresaId,
@@ -142,9 +139,7 @@ export default function ImportarItensDialog({
         cliente_id: clienteChave,
       });
     } finally {
-      if (emImportacaoTokenRef.current === meuToken) {
-        emImportacaoTokenRef.current = null;
-      }
+      operacoesPendentesRef.current.delete(opKey);
     }
   };
 
