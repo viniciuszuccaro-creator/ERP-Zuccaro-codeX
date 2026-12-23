@@ -1,3 +1,13 @@
+function resolverCampoConsistente(candidatos) {
+  const valores = candidatos
+    .filter((v) => v !== null && v !== undefined && String(v).trim() !== '')
+    .map((v) => String(v));
+  if (valores.length === 0) return { ok: false, valor: null };
+  const primeiro = valores[0];
+  if (valores.some((v) => v !== primeiro)) return { ok: false, valor: null };
+  return { ok: true, valor: primeiro };
+}
+
 export function negociacaoPertenceAoContexto(
   negociacao,
   { empresaAtual = null, grupoAtual = null } = {}
@@ -11,26 +21,38 @@ export function negociacaoPertenceAoContexto(
     negociacao.registro && typeof negociacao.registro === 'object'
       ? negociacao.registro
       : null;
-  const negEmp =
-    negociacao.empresa_id ?? negociacao.empresaId ?? reg?.empresa_id ?? reg?.empresaId ?? null;
-  const negGroup =
-    negociacao.group_id ?? negociacao.groupId ?? reg?.group_id ?? reg?.groupId ?? null;
+  const negEmp = resolverCampoConsistente([
+    negociacao.empresa_id,
+    negociacao.empresaId,
+    reg?.empresa_id,
+    reg?.empresaId,
+  ]);
+  const negGroup = resolverCampoConsistente([
+    negociacao.group_id,
+    negociacao.groupId,
+    reg?.group_id,
+    reg?.groupId,
+  ]);
 
-  if (!negEmp || !negGroup) return false;
-  return String(negEmp) === String(empresaId) && String(negGroup) === String(groupId);
+  if (!negEmp.ok || !negGroup.ok) return false;
+  return negEmp.valor === String(empresaId) && negGroup.valor === String(groupId);
 }
 
 export function resumirConcorrentesCliente(
   concorrentes = [],
   { negociacaoAtual = null, empresaId = null, groupId = null } = {}
 ) {
-  const clienteAtual =
-    negociacaoAtual?.cliente_id ??
-    negociacaoAtual?.clienteId ??
-    negociacaoAtual?.registro?.cliente_id ??
-    negociacaoAtual?.registro?.clienteId ??
-    null;
-  if (!Array.isArray(concorrentes) || !clienteAtual || !empresaId || !groupId) return [];
+  const regAtual =
+    negociacaoAtual?.registro && typeof negociacaoAtual.registro === 'object'
+      ? negociacaoAtual.registro
+      : null;
+  const clienteAtual = resolverCampoConsistente([
+    negociacaoAtual?.cliente_id,
+    negociacaoAtual?.clienteId,
+    regAtual?.cliente_id,
+    regAtual?.clienteId,
+  ]);
+  if (!Array.isArray(concorrentes) || !clienteAtual.ok || !empresaId || !groupId) return [];
   const chaveAtual = negociacaoAtual.chave || negociacaoAtual.id || null;
 
   return concorrentes.filter((outra) => {
@@ -45,13 +67,15 @@ export function resumirConcorrentesCliente(
     }
     const outraChave = outra.chave || outra.id || null;
     if (chaveAtual && outraChave && String(outraChave) === String(chaveAtual)) return false;
-    const outroCliente =
-      outra.cliente_id ??
-      outra.clienteId ??
-      outra.registro?.cliente_id ??
-      outra.registro?.clienteId ??
-      null;
-    if (!outroCliente || String(outroCliente) !== String(clienteAtual)) return false;
+    const regOutra =
+      outra.registro && typeof outra.registro === 'object' ? outra.registro : null;
+    const outroCliente = resolverCampoConsistente([
+      outra.cliente_id,
+      outra.clienteId,
+      regOutra?.cliente_id,
+      regOutra?.clienteId,
+    ]);
+    if (!outroCliente.ok || outroCliente.valor !== clienteAtual.valor) return false;
     return true;
   });
 }

@@ -57,10 +57,11 @@ test('MesaNegociacao renderiza em Chrome real com RBAC fail-closed, bloqueio cro
     const CONCORRENTES = [
       { chave: 'orc-11', numero: 'ORC-011', situacao: 'Pendente', cliente_id: 'cli-1', group_id: 'grp-1', empresa_id: 'emp-A' },
       { chave: 'orc-95', numero: 'ORC-SEM-ESCOPO', situacao: 'Aprovado', cliente_id: 'cli-1' },
-      { chave: 'orc-96', numero: 'ORC-OUTRA-EMP-CAMEL', situacao: 'Aprovado', clienteId: 'cli-1', groupId: 'grp-1', empresaId: 'emp-B' },
-      { chave: 'orc-97', numero: 'ORC-OUTRO-GRP-CAMEL', situacao: 'Aprovado', clienteId: 'cli-1', groupId: 'grp-2', empresaId: 'emp-A' },
-      { chave: 'orc-98', numero: 'ORC-REG-OUTRA-EMP', situacao: 'Aprovado', registro: { cliente_id: 'cli-1', group_id: 'grp-1', empresa_id: 'emp-B' } },
-      { chave: 'orc-99', numero: 'ORC-REG-OUTRO-GRP', situacao: 'Aprovado', registro: { cliente_id: 'cli-1', group_id: 'grp-2', empresa_id: 'emp-A' } },
+      { chave: 'orc-96', numero: 'ORC-OUTRA-EMP-CAMEL', situacao: 'Aprovado', clienteId: 'cli-1', group_id: 'grp-1', empresa_id: 'emp-A', groupId: 'grp-1', empresaId: 'emp-B' },
+      { chave: 'orc-97', numero: 'ORC-OUTRO-GRP-CAMEL', situacao: 'Aprovado', clienteId: 'cli-1', group_id: 'grp-1', empresa_id: 'emp-A', groupId: 'grp-2', empresaId: 'emp-A' },
+      { chave: 'orc-98', numero: 'ORC-REG-OUTRA-EMP', situacao: 'Aprovado', cliente_id: 'cli-1', group_id: 'grp-1', empresa_id: 'emp-A', registro: { cliente_id: 'cli-1', group_id: 'grp-1', empresa_id: 'emp-B' } },
+      { chave: 'orc-99', numero: 'ORC-REG-OUTRO-GRP', situacao: 'Aprovado', cliente_id: 'cli-1', group_id: 'grp-1', empresa_id: 'emp-A', registro: { cliente_id: 'cli-1', group_id: 'grp-2', empresa_id: 'emp-A' } },
+      { chave: 'orc-100', numero: 'ORC-CLI-CONFLITO', situacao: 'Aprovado', cliente_id: 'cli-1', clienteId: 'cli-2', group_id: 'grp-1', empresa_id: 'emp-A' },
     ];
 
     function Harness() {
@@ -181,11 +182,11 @@ test('MesaNegociacao renderiza em Chrome real com RBAC fail-closed, bloqueio cro
     assert.match(rascMatch[1], /A versão no servidor mudou/);
     assert.match(rascMatch[1], /data-testid="mesa-btn-avancar"[^>]*disabled/);
 
-    // 4. Ativo -> concorrentes filtrados (apenas ORC-011 (Pendente) de 6 registros), Enviar desabilitado por sujo=true, Fechar orcamento acionado
+    // 4. Ativo -> concorrentes filtrados (apenas ORC-011 (Pendente) de 7 registros), Enviar desabilitado por sujo=true, Fechar orcamento acionado
     const ativoMatch = dom.match(/data-testid="cenario-ativo">([\s\S]*)$/);
     assert.ok(ativoMatch, 'bloco ativo deve existir');
     assert.match(ativoMatch[1], /data-testid="mesa-concorrentes-alerta"[^>]*>.*?ORC-011 \(Pendente\)/);
-    assert.doesNotMatch(ativoMatch[1], /ORC-SEM-ESCOPO|ORC-OUTRA-EMP-CAMEL|ORC-OUTRO-GRP-CAMEL|ORC-REG-OUTRA-EMP|ORC-REG-OUTRO-GRP/);
+    assert.doesNotMatch(ativoMatch[1], /ORC-SEM-ESCOPO|ORC-OUTRA-EMP-CAMEL|ORC-OUTRO-GRP-CAMEL|ORC-REG-OUTRA-EMP|ORC-REG-OUTRO-GRP|ORC-CLI-CONFLITO/);
     assert.match(ativoMatch[1], /data-testid="avancou-count">1<\/span>/);
     assert.match(
       ativoMatch[1],
