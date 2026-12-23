@@ -21,7 +21,7 @@ function resolveChromeBinary() {
   return candidates.find((candidate) => fs.existsSync(candidate)) || null;
 }
 
-test('ImportarItensDialog renderiza em Chrome real com RBAC, isolamento de escopo/cliente e anti-duplo-clique', async () => {
+async function verificarImportacaoEmChrome({ valor, data, dataEsperada, valorEsperado }) {
   const chromeBin = resolveChromeBinary();
   assert.ok(chromeBin, 'Chrome/Chromium precisa estar instalado no ambiente');
 
@@ -37,9 +37,9 @@ test('ImportarItensDialog renderiza em Chrome real com RBAC, isolamento de escop
         group_id: 'grp-1',
         empresa_id: 'emp-A',
         cliente_id: 'cli-1',
-        data_pedido: '2026-12-23T01:30:00Z',
+        data_pedido: ${JSON.stringify(data)},
         status: 'ENTREGUE',
-        valor_total: 2500,
+        valor_total: ${JSON.stringify(valor)},
         itens_revenda: [{ id: 'r1' }],
         itens_corte_dobra: [{ id: 'cd1' }],
       },
@@ -286,7 +286,13 @@ test('ImportarItensDialog renderiza em Chrome real com RBAC, isolamento de escop
     assert.match(dom, /data-itens-ativos="1"/);
     const textoAtivo = dom.match(/data-texto-ativo="([^"]*)"/)?.[1] || '';
     assert.match(textoAtivo, /PED-201/);
-    assert.match(textoAtivo, /22\/12\/2026/);
+    if (dataEsperada === null && valorEsperado === null) {
+      assert.equal((textoAtivo.match(/—/g) || []).length, 2);
+      assert.doesNotMatch(textoAtivo, /29\/02\/2026|R\$/);
+    } else {
+      assert.ok(textoAtivo.includes(dataEsperada));
+      assert.ok(textoAtivo.replace(/&nbsp;/g, ' ').includes(valorEsperado));
+    }
     assert.match(textoAtivo, /2 item\(ns\)/);
     assert.doesNotMatch(textoAtivo, /PED-OUTRO-CLI|PED-OUTRA-EMP|PED-SEM-ESCOPO/);
     const importadosMatch = dom.match(/data-testid="importados-json">([^<]*)<\/span>/);
@@ -302,4 +308,14 @@ test('ImportarItensDialog renderiza em Chrome real com RBAC, isolamento de escop
     server.closeAllConnections?.();
     server.close();
   }
-});
+}
+
+const cenarios = [
+  { nome: 'data em São Paulo e moeda', data: '2026-12-23T01:30:00Z', valor: 2500, dataEsperada: '22/12/2026', valorEsperado: 'R$ 2.500,00' },
+  { nome: 'array e data civil inválidos', data: '2026-02-29', valor: [], dataEsperada: null, valorEsperado: null },
+  { nome: 'hexadecimal e data ISO inválidos', data: '2026-02-29T12:00:00Z', valor: '0x10', dataEsperada: null, valorEsperado: null },
+  { nome: 'zero e ano bissexto válidos', data: '2024-02-29', valor: 0, dataEsperada: '29/02/2024', valorEsperado: 'R$ 0,00' },
+];
+for (const cenario of cenarios) {
+  test('ImportarItensDialog em Chrome: ' + cenario.nome, () => verificarImportacaoEmChrome(cenario));
+}
