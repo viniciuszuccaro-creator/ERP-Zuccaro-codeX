@@ -66,6 +66,7 @@ export default function DesmembrarDialog({
     !retomando ||
     !exigeItensMarcados ||
     (indicesRetomada.length > 0 &&
+      new Set(indicesRetomada).size === indicesRetomada.length &&
       indicesRetomada.every((idx) => Number.isInteger(idx) && idx >= 0 && idx < lista.length) &&
       marcados.length === indicesRetomada.length);
   const selecaoRetomadaInvalida =

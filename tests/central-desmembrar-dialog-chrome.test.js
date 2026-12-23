@@ -264,17 +264,23 @@ test('DesmembrarDialog bloqueia indices parciais [0, 7] em lista de 2 itens e pe
           const [resObj, setResObj] = useState('bloqueado');
           const [resNull1, setResNull1] = useState('bloqueado');
           const [resStr01, setResStr01] = useState('bloqueado');
+          const [resDup00, setResDup00] = useState('bloqueado');
+          const [resDup11, setResDup11] = useState('bloqueado');
+          const [resDup01, setResDup01] = useState('pendente');
           const [resValido, setResValido] = useState('pendente');
           const [resVinculada, setResVinculada] = useState('pendente');
 
           const cenarios = [
-            { id: 'parcial', operacao_id: 'op-07', acao: 'desmembrar', fase: 'pendente', indices: [0, 7], onDone: (ids, rev) => setResParcial(ids.join(',') + ':' + String(rev)) },
-            { id: 'num0', operacao_id: 'op-num0', acao: 'desmembrar', fase: 'pendente', indices: 0, onDone: (ids, rev) => setResNum0(ids.join(',') + ':' + String(rev)) },
-            { id: 'obj', operacao_id: 'op-obj', acao: 'desmembrar', fase: 'pendente', indices: {}, onDone: (ids, rev) => setResObj(ids.join(',') + ':' + String(rev)) },
-            { id: 'null1', operacao_id: 'op-null1', acao: 'desmembrar', fase: 'pendente', indices: [null, 1], onDone: (ids, rev) => setResNull1(ids.join(',') + ':' + String(rev)) },
-            { id: 'str01', operacao_id: 'op-str01', acao: 'desmembrar', fase: 'pendente', indices: ['0,1'], onDone: (ids, rev) => setResStr01(ids.join(',') + ':' + String(rev)) },
-            { id: 'valido', operacao_id: 'op-01', acao: 'desmembrar', fase: 'pendente', indices: [0, 1], onDone: (ids, rev) => setResValido(ids.join(',') + ':' + String(rev)) },
-            { id: 'vinculada', operacao_id: 'op-vinc', acao: 'desmembrar', fase: 'vinculada', indices: [], onDone: (ids, rev) => setResVinculada(ids.join(',') + ':' + String(rev)) },
+            { id: 'parcial', modo: 'desmembrar', operacao_id: 'op-07', acao: 'desmembrar', fase: 'pendente', indices: [0, 7], onDone: (ids, rev) => setResParcial(ids.join(',') + ':' + String(rev)) },
+            { id: 'num0', modo: 'desmembrar', operacao_id: 'op-num0', acao: 'desmembrar', fase: 'pendente', indices: 0, onDone: (ids, rev) => setResNum0(ids.join(',') + ':' + String(rev)) },
+            { id: 'obj', modo: 'desmembrar', operacao_id: 'op-obj', acao: 'desmembrar', fase: 'pendente', indices: {}, onDone: (ids, rev) => setResObj(ids.join(',') + ':' + String(rev)) },
+            { id: 'null1', modo: 'desmembrar', operacao_id: 'op-null1', acao: 'desmembrar', fase: 'pendente', indices: [null, 1], onDone: (ids, rev) => setResNull1(ids.join(',') + ':' + String(rev)) },
+            { id: 'str01', modo: 'desmembrar', operacao_id: 'op-str01', acao: 'desmembrar', fase: 'pendente', indices: ['0,1'], onDone: (ids, rev) => setResStr01(ids.join(',') + ':' + String(rev)) },
+            { id: 'dup00', modo: 'duplicar', operacao_id: 'op-dup00', acao: 'duplicar', fase: 'pendente', indices: [0, 0], onDone: (ids, rev) => setResDup00(ids.join(',') + ':' + String(rev)) },
+            { id: 'dup11', modo: 'duplicar', operacao_id: 'op-dup11', acao: 'duplicar', fase: 'pendente', indices: [1, 1], onDone: (ids, rev) => setResDup11(ids.join(',') + ':' + String(rev)) },
+            { id: 'dup01', modo: 'duplicar', operacao_id: 'op-dup01', acao: 'duplicar', fase: 'pendente', indices: [0, 1], onDone: (ids, rev) => setResDup01(ids.join(',') + ':' + String(rev)) },
+            { id: 'valido', modo: 'desmembrar', operacao_id: 'op-01', acao: 'desmembrar', fase: 'pendente', indices: [0, 1], onDone: (ids, rev) => setResValido(ids.join(',') + ':' + String(rev)) },
+            { id: 'vinculada', modo: 'desmembrar', operacao_id: 'op-vinc', acao: 'desmembrar', fase: 'vinculada', indices: [], onDone: (ids, rev) => setResVinculada(ids.join(',') + ':' + String(rev)) },
           ];
           const atual = cenarios[etapa];
 
@@ -296,9 +302,9 @@ test('DesmembrarDialog bloqueia indices parciais [0, 7] em lista de 2 itens e pe
                   } else {
                     document.body.setAttribute('data-harness-ready', 'true');
                   }
-                }, 40);
-              }, 40);
-            }, 60);
+                }, 35);
+              }, 35);
+            }, 50);
             return () => clearTimeout(timer);
           }, [etapa]);
 
@@ -308,7 +314,7 @@ test('DesmembrarDialog bloqueia indices parciais [0, 7] em lista de 2 itens e pe
                 key={atual.id}
                 aberto={true}
                 itens={itens}
-                modo="desmembrar"
+                modo={atual.modo}
                 controle={{ operacao_id: atual.operacao_id, acao: atual.acao, fase: atual.fase, indices: atual.indices }}
                 onConfirmar={atual.onDone}
               />
@@ -317,6 +323,9 @@ test('DesmembrarDialog bloqueia indices parciais [0, 7] em lista de 2 itens e pe
               <div data-testid="res-obj">{resObj}</div>
               <div data-testid="res-null1">{resNull1}</div>
               <div data-testid="res-str01">{resStr01}</div>
+              <div data-testid="res-dup00">{resDup00}</div>
+              <div data-testid="res-dup11">{resDup11}</div>
+              <div data-testid="res-dup01">{resDup01}</div>
               <div data-testid="res-valido">{resValido}</div>
               <div data-testid="res-vinculada">{resVinculada}</div>
             </div>
@@ -355,7 +364,7 @@ test('DesmembrarDialog bloqueia indices parciais [0, 7] em lista de 2 itens e pe
         '--no-sandbox',
         '--disable-gpu',
         `--user-data-dir=${userDataDir}`,
-        '--virtual-time-budget=5000',
+        '--virtual-time-budget=6000',
         '--dump-dom',
         `http://127.0.0.1:${port}/`,
       ]);
@@ -382,6 +391,12 @@ test('DesmembrarDialog bloqueia indices parciais [0, 7] em lista de 2 itens e pe
     assert.match(dom, /data-aberto-str01="true"/);
     assert.match(dom, /data-disabled-str01="true"/);
     assert.match(dom, /data-invalida-str01="true"/);
+    assert.match(dom, /data-disabled-dup00="true"/);
+    assert.match(dom, /data-invalida-dup00="true"/);
+    assert.match(dom, /data-disabled-dup11="true"/);
+    assert.match(dom, /data-invalida-dup11="true"/);
+    assert.match(dom, /data-disabled-dup01="false"/);
+    assert.match(dom, /data-invalida-dup01="false"/);
     assert.match(dom, /data-disabled-valido="false"/);
     assert.match(dom, /data-invalida-valido="false"/);
     assert.match(dom, /data-disabled-vinculada="false"/);
@@ -391,6 +406,9 @@ test('DesmembrarDialog bloqueia indices parciais [0, 7] em lista de 2 itens e pe
     assert.equal(dom.match(/data-testid="res-obj"[^>]*>([^<]*)</)?.[1], 'bloqueado');
     assert.equal(dom.match(/data-testid="res-null1"[^>]*>([^<]*)</)?.[1], 'bloqueado');
     assert.equal(dom.match(/data-testid="res-str01"[^>]*>([^<]*)</)?.[1], 'bloqueado');
+    assert.equal(dom.match(/data-testid="res-dup00"[^>]*>([^<]*)</)?.[1], 'bloqueado');
+    assert.equal(dom.match(/data-testid="res-dup11"[^>]*>([^<]*)</)?.[1], 'bloqueado');
+    assert.equal(dom.match(/data-testid="res-dup01"[^>]*>([^<]*)</)?.[1], 'i1,i2:true');
     assert.equal(dom.match(/data-testid="res-valido"[^>]*>([^<]*)</)?.[1], 'i1,i2:true');
     assert.equal(dom.match(/data-testid="res-vinculada"[^>]*>([^<]*)</)?.[1], ':true');
   } finally {
