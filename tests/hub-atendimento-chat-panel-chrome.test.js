@@ -50,8 +50,12 @@ test('HubAtendimentoChatPanel valida RBAC, homonimo, revogacao, edicao pos-aprov
     };
 
     const MSGS = [
-      { id: 'm1', conversa_id: 'conv-A', empresa_id: 'emp-A', group_id: 'grp-1', tipo_remetente: 'Cliente', remetente_nome: 'João Silva', mensagem: 'Oi A', data_envio: '2026-12-23T12:00:00Z' },
-      { id: 'm2', conversa_id: 'conv-B', empresa_id: 'emp-B', group_id: 'grp-1', tipo_remetente: 'Cliente', remetente_nome: 'João Silva', mensagem: 'Oi B', data_envio: '2026-12-23T12:05:00Z' },
+      { id: 'm1', conversa_id: 'conv-A', empresa_id: 'emp-A', group_id: 'grp-1', cliente_id: 'cli-1', sessao_id: 'sess-A', tipo_remetente: 'Cliente', remetente_nome: 'João Silva', mensagem: 'Oi A', data_envio: '2026-12-23T12:00:00Z' },
+      { id: 'm1-c2', conversa_id: 'conv-A', empresa_id: 'emp-A', group_id: 'grp-1', cliente_id: 'cli-2', sessao_id: 'sess-A', tipo_remetente: 'Cliente', remetente_nome: 'Outro Cliente', mensagem: 'VAZOU_CLIENTE_SNAKE', data_envio: '2026-12-23T12:01:00Z' },
+      { id: 'm1-c2c', conversa_id: 'conv-A', empresa_id: 'emp-A', group_id: 'grp-1', clienteId: 'cli-2', sessaoId: 'sess-A', tipo_remetente: 'Cliente', remetente_nome: 'Outro Cliente', mensagem: 'VAZOU_CLIENTE_CAMEL', data_envio: '2026-12-23T12:02:00Z' },
+      { id: 'm1-s2', conversa_id: 'conv-A', empresa_id: 'emp-A', group_id: 'grp-1', cliente_id: 'cli-1', sessao_id: 'sess-2', tipo_remetente: 'Cliente', remetente_nome: 'Outra Sessao', mensagem: 'VAZOU_SESSAO_SNAKE', data_envio: '2026-12-23T12:03:00Z' },
+      { id: 'm1-s2c', conversa_id: 'conv-A', empresa_id: 'emp-A', group_id: 'grp-1', clienteId: 'cli-1', sessaoId: 'sess-2', tipo_remetente: 'Cliente', remetente_nome: 'Outra Sessao', mensagem: 'VAZOU_SESSAO_CAMEL', data_envio: '2026-12-23T12:04:00Z' },
+      { id: 'm2', conversa_id: 'conv-B', empresa_id: 'emp-B', group_id: 'grp-1', cliente_id: 'cli-2', sessao_id: 'sess-B', tipo_remetente: 'Cliente', remetente_nome: 'João Silva', mensagem: 'Oi B', data_envio: '2026-12-23T12:05:00Z' },
     ];
 
     function Harness() {
@@ -268,6 +272,8 @@ test('HubAtendimentoChatPanel valida RBAC, homonimo, revogacao, edicao pos-aprov
     assert.match(trocaMatch, /Oi B/);
 
     const ativoMatch = dom.match(/data-testid="cenario-ativo">([\s\S]*)$/)?.[1] || '';
+    assert.match(ativoMatch, /Oi A/);
+    assert.doesNotMatch(ativoMatch, /VAZOU_CLIENTE_SNAKE|VAZOU_CLIENTE_CAMEL|VAZOU_SESSAO_SNAKE|VAZOU_SESSAO_CAMEL/);
     assert.match(ativoMatch, /data-testid="hub-envio-sucesso"[^>]*>Enviado para \+5511999990001\./);
     assert.match(ativoMatch, /data-testid="hub-transferido-contexto"/);
     assert.match(ativoMatch, /"conversa_id":"conv-A","sessao_id":"sess-A","cliente_id":"cli-1","empresa_id":"emp-A","group_id":"grp-1","destinatario":"\+5511999990001"/);

@@ -151,17 +151,25 @@ export function filtrarMensagensConversa(
   const groupId = grupoAtual?.id ? String(grupoAtual.id) : null;
   if (!empresaId || !groupId) return [];
   const convId = String(conversa.id);
-  const sessaoId = conversa.sessao_id || conversa.sessaoId ? String(conversa.sessao_id || conversa.sessaoId) : null;
+  const sessaoConv = extrairOpcionalConsistente([conversa.sessao_id, conversa.sessaoId]);
+  const clienteConv = extrairOpcionalConsistente([conversa.cliente_id, conversa.clienteId]);
+  if (!sessaoConv.ok || !clienteConv.ok) return [];
 
   return mensagens.filter((msg) => {
     if (!msg || typeof msg !== 'object') return false;
-    if (String(msg.conversa_id || '') !== convId) return false;
+    const msgConv = extrairConsistente([msg.conversa_id, msg.conversaId]);
+    if (!msgConv.ok || msgConv.valor !== convId) return false;
+
     const emp = extrairOpcionalConsistente([msg.empresa_id, msg.empresaId]);
     const grp = extrairOpcionalConsistente([msg.group_id, msg.groupId]);
-    if (!emp.ok || !grp.ok) return false;
+    const ses = extrairOpcionalConsistente([msg.sessao_id, msg.sessaoId]);
+    const cli = extrairOpcionalConsistente([msg.cliente_id, msg.clienteId]);
+
+    if (!emp.ok || !grp.ok || !ses.ok || !cli.ok) return false;
     if (!emp.vazio && emp.valor !== empresaId) return false;
     if (!grp.vazio && grp.valor !== groupId) return false;
-    if (sessaoId && msg.sessao_id && String(msg.sessao_id) !== sessaoId) return false;
+    if (!ses.vazio && sessaoConv.valor && ses.valor !== sessaoConv.valor) return false;
+    if (!cli.vazio && clienteConv.valor && cli.valor !== clienteConv.valor) return false;
     return true;
   });
 }
