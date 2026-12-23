@@ -48,6 +48,33 @@ test('PainelRegistros renderiza em Chrome real com RBAC, filtro de escopo e data
         status: 'Em Aberto',
       },
       {
+        id: 'reg-arr',
+        group_id: 'grp-1',
+        empresa_id: 'emp-A',
+        descricao: 'Valor Array',
+        valor: [],
+        data_vencimento: '2026-02-29',
+        status: 'Pendente',
+      },
+      {
+        id: 'reg-hex',
+        group_id: 'grp-1',
+        empresa_id: 'emp-A',
+        descricao: 'Valor Hex',
+        valor: '0x10',
+        data_vencimento: '2026-02-29T12:00:00Z',
+        status: 'Pendente',
+      },
+      {
+        id: 'reg-zero',
+        group_id: 'grp-1',
+        empresa_id: 'emp-A',
+        descricao: 'Zero Bissexto',
+        valor: 0,
+        data_vencimento: '2024-02-29',
+        status: 'Pago',
+      },
+      {
         id: 'reg-sem-escopo',
         descricao: 'Sem Escopo',
         valor: 999,
@@ -147,6 +174,20 @@ test('PainelRegistros renderiza em Chrome real com RBAC, filtro de escopo e data
     assert.match(ativo, /1\.500,00/);
     assert.match(ativo, /22\/12\/2026/);
     assert.doesNotMatch(ativo, /Sem Escopo|Conflito Empresa/);
+
+    const arrCard = ativo.match(/data-testid="painel-registro-reg-arr"[\s\S]*?data-testid="painel-registro-reg-hex"/)?.[0] || '';
+    assert.doesNotMatch(arrCard, /0,00|29\/02\/2026|01\/03\/2026/);
+    assert.match(arrCard, /Valor<\/span><span[^>]*>—<\/span>/);
+    assert.match(arrCard, /Vencimento<\/span><span[^>]*>—<\/span>/);
+
+    const hexCard = ativo.match(/data-testid="painel-registro-reg-hex"[\s\S]*?data-testid="painel-registro-reg-zero"/)?.[0] || '';
+    assert.doesNotMatch(hexCard, /16,00|29\/02\/2026|01\/03\/2026/);
+    assert.match(hexCard, /Valor<\/span><span[^>]*>—<\/span>/);
+    assert.match(hexCard, /Vencimento<\/span><span[^>]*>—<\/span>/);
+
+    const zeroCard = ativo.match(/data-testid="painel-registro-reg-zero"[\s\S]*$/)?.[0] || '';
+    assert.match(zeroCard, /0,00/);
+    assert.match(zeroCard, /29\/02\/2024/);
   } finally {
     server.closeAllConnections?.();
     server.close();

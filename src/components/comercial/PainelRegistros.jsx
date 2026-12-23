@@ -25,19 +25,28 @@ function extrairConsistente(candidatos) {
   return { ok: true, valor: primeiro };
 }
 
-function parseNumeroEstrito(valor) {
-  if (valor === null || valor === undefined || typeof valor === 'boolean') return null;
-  if (typeof valor === 'string' && valor.trim() === '') return null;
-  const num = Number(valor);
-  return Number.isFinite(num) ? num : null;
+function dataCivilValida(anoStr, mesStr, diaStr) {
+  const ano = Number(anoStr);
+  const mes = Number(mesStr);
+  const dia = Number(diaStr);
+  if (!Number.isInteger(ano) || !Number.isInteger(mes) || !Number.isInteger(dia)) return false;
+  if (mes < 1 || mes > 12 || dia < 1 || dia > 31) return false;
+  const dt = new Date(Date.UTC(ano, mes - 1, dia));
+  return dt.getUTCFullYear() === ano && dt.getUTCMonth() === mes - 1 && dt.getUTCDate() === dia;
 }
 
 function formatarDataSP(valor) {
-  if (!valor) return '—';
-  const str = String(valor).trim();
+  if (typeof valor !== 'string') return '—';
+  const str = valor.trim();
+  if (!str) return '—';
   const matchLiteral = str.match(/^(\d{4})-(\d{2})-(\d{2})$/);
   if (matchLiteral) {
+    if (!dataCivilValida(matchLiteral[1], matchLiteral[2], matchLiteral[3])) return '—';
     return `${matchLiteral[3]}/${matchLiteral[2]}/${matchLiteral[1]}`;
+  }
+  const matchIsoPrefix = str.match(/^(\d{4})-(\d{2})-(\d{2})T/);
+  if (matchIsoPrefix && !dataCivilValida(matchIsoPrefix[1], matchIsoPrefix[2], matchIsoPrefix[3])) {
+    return '—';
   }
   const d = new Date(str);
   if (Number.isNaN(d.getTime())) return '—';
@@ -47,8 +56,8 @@ function formatarDataSP(valor) {
 function formatarCampo(valor, tipo) {
   if (valor === null || valor === undefined || valor === '') return '—';
   if (tipo === 'moeda') {
-    const num = parseNumeroEstrito(valor);
-    return num === null ? '—' : formatCentral360Money(num);
+    const formatado = formatCentral360Money(valor);
+    return formatado === 'Valor não informado' ? '—' : formatado;
   }
   if (tipo === 'data') {
     return formatarDataSP(valor);
