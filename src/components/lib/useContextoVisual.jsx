@@ -481,7 +481,7 @@ export function useContextoVisual() {
                        sortField,
                        sortDirection,
                        limit: limit || 100,
-                       skip,
+                       ...(skip > 0 ? { skip } : {}),
                      });
                      return Array.isArray(res?.data) ? res.data : [];
                    }
@@ -545,7 +545,7 @@ export function useContextoVisual() {
                      sortField,
                      sortDirection,
                      limit: limit || 100,
-                     skip,
+                     ...(skip > 0 ? { skip } : {}),
                    });
                    return Array.isArray(res?.data) ? res.data : [];
                  };
