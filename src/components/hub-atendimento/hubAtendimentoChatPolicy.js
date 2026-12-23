@@ -37,8 +37,12 @@ export function conversaPertenceAoContexto(
   const grp = extrairConsistente([
     conversa.group_id,
     conversa.groupId,
+    conversa.grupo_id,
+    conversa.grupoId,
     reg?.group_id,
     reg?.groupId,
+    reg?.grupo_id,
+    reg?.grupoId,
   ]);
 
   return emp.ok && emp.valor === empresaId && grp.ok && grp.valor === groupId;
@@ -147,9 +151,9 @@ export function filtrarMensagensConversa(
   { conversa = null, empresaAtual = null, grupoAtual = null } = {}
 ) {
   if (!Array.isArray(mensagens) || !conversa?.id) return [];
-  const empresaId = empresaAtual?.id ? String(empresaAtual.id) : null;
-  const groupId = grupoAtual?.id ? String(grupoAtual.id) : null;
-  if (!empresaId || !groupId) return [];
+  if (!conversaPertenceAoContexto(conversa, { empresaAtual, grupoAtual })) return [];
+  const empresaId = String(empresaAtual.id);
+  const groupId = String(grupoAtual.id);
   const convId = String(conversa.id);
   const sessaoConv = extrairOpcionalConsistente([conversa.sessao_id, conversa.sessaoId]);
   const clienteConv = extrairOpcionalConsistente([conversa.cliente_id, conversa.clienteId]);
@@ -161,7 +165,7 @@ export function filtrarMensagensConversa(
     if (!msgConv.ok || msgConv.valor !== convId) return false;
 
     const emp = extrairOpcionalConsistente([msg.empresa_id, msg.empresaId]);
-    const grp = extrairOpcionalConsistente([msg.group_id, msg.groupId]);
+    const grp = extrairOpcionalConsistente([msg.group_id, msg.groupId, msg.grupo_id, msg.grupoId]);
     const ses = extrairOpcionalConsistente([msg.sessao_id, msg.sessaoId]);
     const cli = extrairOpcionalConsistente([msg.cliente_id, msg.clienteId]);
 

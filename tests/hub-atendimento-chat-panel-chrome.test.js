@@ -55,6 +55,9 @@ test('HubAtendimentoChatPanel valida RBAC, homonimo, revogacao, edicao pos-aprov
       { id: 'm1-c2c', conversa_id: 'conv-A', empresa_id: 'emp-A', group_id: 'grp-1', clienteId: 'cli-2', sessaoId: 'sess-A', tipo_remetente: 'Cliente', remetente_nome: 'Outro Cliente', mensagem: 'VAZOU_CLIENTE_CAMEL', data_envio: '2026-12-23T12:02:00Z' },
       { id: 'm1-s2', conversa_id: 'conv-A', empresa_id: 'emp-A', group_id: 'grp-1', cliente_id: 'cli-1', sessao_id: 'sess-2', tipo_remetente: 'Cliente', remetente_nome: 'Outra Sessao', mensagem: 'VAZOU_SESSAO_SNAKE', data_envio: '2026-12-23T12:03:00Z' },
       { id: 'm1-s2c', conversa_id: 'conv-A', empresa_id: 'emp-A', group_id: 'grp-1', clienteId: 'cli-1', sessaoId: 'sess-2', tipo_remetente: 'Cliente', remetente_nome: 'Outra Sessao', mensagem: 'VAZOU_SESSAO_CAMEL', data_envio: '2026-12-23T12:04:00Z' },
+      { id: 'm1-g2-solo', conversa_id: 'conv-A', empresa_id: 'emp-A', grupo_id: 'grp-2', cliente_id: 'cli-1', sessao_id: 'sess-A', tipo_remetente: 'Cliente', remetente_nome: 'Outro Grupo', mensagem: 'VAZOU_GRUPO_SOZINHO', data_envio: '2026-12-23T12:04:10Z' },
+      { id: 'm1-g2-mix', conversa_id: 'conv-A', empresa_id: 'emp-A', group_id: 'grp-1', grupo_id: 'grp-2', cliente_id: 'cli-1', sessao_id: 'sess-A', tipo_remetente: 'Cliente', remetente_nome: 'Grupo Divergente', mensagem: 'VAZOU_GRUPO_DIVERGENTE', data_envio: '2026-12-23T12:04:20Z' },
+      { id: 'm1-g1-ok', conversa_id: 'conv-A', empresa_id: 'emp-A', group_id: 'grp-1', grupo_id: 'grp-1', cliente_id: 'cli-1', sessao_id: 'sess-A', tipo_remetente: 'Cliente', remetente_nome: 'João Silva', mensagem: 'CONTROLE_G1_G1', data_envio: '2026-12-23T12:04:30Z' },
       { id: 'm2', conversa_id: 'conv-B', empresa_id: 'emp-B', group_id: 'grp-1', cliente_id: 'cli-2', sessao_id: 'sess-B', tipo_remetente: 'Cliente', remetente_nome: 'João Silva', mensagem: 'Oi B', data_envio: '2026-12-23T12:05:00Z' },
     ];
 
@@ -201,6 +204,28 @@ test('HubAtendimentoChatPanel valida RBAC, homonimo, revogacao, edicao pos-aprov
             <span data-testid="envios-json">{JSON.stringify(envios)}</span>
             <span data-testid="transferencias-json">{JSON.stringify(transferencias)}</span>
           </div>
+
+          <div data-testid="cenario-conv-grupo-sozinho">
+            <HubAtendimentoChatPanel
+              permitido={true}
+              podeEditar={true}
+              conversaSelecionada={{ ...CONV_A, group_id: undefined, grupo_id: 'grp-2' }}
+              mensagens={MSGS}
+              empresaAtual={{ id: 'emp-A' }}
+              grupoAtual={{ id: 'grp-1' }}
+            />
+          </div>
+
+          <div data-testid="cenario-conv-grupo-divergente">
+            <HubAtendimentoChatPanel
+              permitido={true}
+              podeEditar={true}
+              conversaSelecionada={{ ...CONV_A, group_id: 'grp-1', grupo_id: 'grp-2' }}
+              mensagens={MSGS}
+              empresaAtual={{ id: 'emp-A' }}
+              grupoAtual={{ id: 'grp-1' }}
+            />
+          </div>
         </div>
       );
     }
@@ -271,12 +296,21 @@ test('HubAtendimentoChatPanel valida RBAC, homonimo, revogacao, edicao pos-aprov
     assert.doesNotMatch(trocaMatch, /Oi A/);
     assert.match(trocaMatch, /Oi B/);
 
-    const ativoMatch = dom.match(/data-testid="cenario-ativo">([\s\S]*)$/)?.[1] || '';
+    const ativoMatch = dom.match(/data-testid="cenario-ativo">([\s\S]*?)data-testid="cenario-conv-grupo-sozinho"/)?.[1] || '';
     assert.match(ativoMatch, /Oi A/);
-    assert.doesNotMatch(ativoMatch, /VAZOU_CLIENTE_SNAKE|VAZOU_CLIENTE_CAMEL|VAZOU_SESSAO_SNAKE|VAZOU_SESSAO_CAMEL/);
+    assert.match(ativoMatch, /CONTROLE_G1_G1/);
+    assert.doesNotMatch(ativoMatch, /VAZOU_CLIENTE_SNAKE|VAZOU_CLIENTE_CAMEL|VAZOU_SESSAO_SNAKE|VAZOU_SESSAO_CAMEL|VAZOU_GRUPO_SOZINHO|VAZOU_GRUPO_DIVERGENTE/);
     assert.match(ativoMatch, /data-testid="hub-envio-sucesso"[^>]*>Enviado para \+5511999990001\./);
     assert.match(ativoMatch, /data-testid="hub-transferido-contexto"/);
     assert.match(ativoMatch, /"conversa_id":"conv-A","sessao_id":"sess-A","cliente_id":"cli-1","empresa_id":"emp-A","group_id":"grp-1","destinatario":"\+5511999990001"/);
+
+    const convGrupoSozinhoMatch = dom.match(/data-testid="cenario-conv-grupo-sozinho">([\s\S]*?)data-testid="cenario-conv-grupo-divergente"/)?.[1] || '';
+    assert.match(convGrupoSozinhoMatch, /data-testid="hub-chat-erro-escopo"/);
+    assert.doesNotMatch(convGrupoSozinhoMatch, /Oi A|CONTROLE_G1_G1/);
+
+    const convGrupoDivergenteMatch = dom.match(/data-testid="cenario-conv-grupo-divergente">([\s\S]*)$/)?.[1] || '';
+    assert.match(convGrupoDivergenteMatch, /data-testid="hub-chat-erro-escopo"/);
+    assert.doesNotMatch(convGrupoDivergenteMatch, /Oi A|CONTROLE_G1_G1/);
   } finally {
     server.closeAllConnections?.();
     server.close();
