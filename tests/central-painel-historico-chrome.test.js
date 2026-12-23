@@ -96,6 +96,25 @@ test('PainelHistorico renderiza em Chrome real com RBAC fail-closed, isolamento 
               pedidosAnteriores={PEDIDOS}
             />
           </div>
+
+          <div data-testid="cenario-central-origem">
+            <PainelHistorico
+              permitido={true}
+              clienteId="cli-1"
+              empresaAtual={{ id: 'emp-A' }}
+              grupoAtual={{ id: 'grp-1' }}
+              eventos={[]}
+              pedidosAnteriores={{
+                items: [
+                  { id: 'pc1', numero: 'PED-360', situacao: 'Faturado', total: 1234.5 },
+                  { id: 'pc_b', empresa_id: 'emp-B', numero: 'PED-B-OUTRO', total: 500 },
+                ],
+                groupId: 'grp-1',
+                empresaId: 'emp-A',
+                clienteId: 'cli-1',
+              }}
+            />
+          </div>
         </div>
       );
     }
@@ -108,6 +127,7 @@ test('PainelHistorico renderiza em Chrome real com RBAC fail-closed, isolamento 
       const toggle = ativo?.querySelector('[data-testid="historico-toggle-pedidos"]');
       document.body.setAttribute('data-expanded-antes', toggle?.getAttribute('aria-expanded') || '');
       toggle?.click();
+      document.querySelector('[data-testid="cenario-central-origem"] [data-testid="historico-toggle-pedidos"]')?.click();
       setTimeout(() => {
         document.body.setAttribute('data-expanded-depois', toggle?.getAttribute('aria-expanded') || '');
         document.body.setAttribute('data-harness-ready', 'true');
@@ -178,7 +198,7 @@ test('PainelHistorico renderiza em Chrome real com RBAC fail-closed, isolamento 
     assert.match(indMatch[1], /data-testid="historico-eventos-indisponivel"/);
 
     // 4. Ativo -> virada SP (20/12/2026), timestamp malformado -> —, sem metadados/emp-B excluidos, accordion aberto com R$ 0,00 e —
-    const ativoMatch = dom.match(/data-testid="cenario-ativo">([\s\S]*)$/);
+    const ativoMatch = dom.match(/data-testid="cenario-ativo">([\s\S]*?)data-testid="cenario-central-origem"/);
     assert.ok(ativoMatch, 'bloco ativo deve existir');
     assert.match(ativoMatch[1], /data-testid="historico-evento-ev1"[\s\S]*?20\/12\/2026/);
     assert.match(ativoMatch[1], /data-testid="historico-evento-ev2"[\s\S]*?>—<\/span>/);
@@ -187,6 +207,14 @@ test('PainelHistorico renderiza em Chrome real com RBAC fail-closed, isolamento 
     assert.doesNotMatch(ativoMatch[1], /PED-B/);
     assert.match(ativoMatch[1], /data-testid="historico-pedido-p1"[\s\S]*?>R\$(?:&nbsp;|\s)*0,00<\/span>/);
     assert.match(ativoMatch[1], /data-testid="historico-pedido-p2"[\s\S]*?>—<\/span>/);
+
+    // 5. Origem confirmada com numero e total da Central + filtro de origem preservado (exclui emp-B)
+    const centralMatch = dom.match(/data-testid="cenario-central-origem">([\s\S]*)$/);
+    assert.ok(centralMatch, 'bloco central-origem deve existir');
+    assert.match(centralMatch[1], /PED-360/);
+    assert.match(centralMatch[1], /Faturado/);
+    assert.match(centralMatch[1], /R\$(?:&nbsp;|\s)*1\.234,50/);
+    assert.doesNotMatch(centralMatch[1], /PED-B-OUTRO/);
   } finally {
     server.closeAllConnections?.();
     server.close();

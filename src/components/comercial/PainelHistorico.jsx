@@ -191,12 +191,14 @@ export default function PainelHistorico({
                     className="rounded border border-sky-100 bg-sky-50/30 p-2 text-[11px]"
                   >
                     <p className="font-semibold text-slate-800">
-                      {pedido.numero_pedido || 'Pedido'}
+                      {String(pedido.numero_pedido ?? pedido.numero ?? '').trim() || 'Pedido'}
                     </p>
                     <div className="mt-0.5 flex items-center justify-between gap-2 text-[10px] text-slate-600">
-                      <span>Situação: {pedido.status || '—'}</span>
+                      <span>Situação: {pedido.status || pedido.situacao || '—'}</span>
                       <span className="font-medium tabular-nums text-slate-800">
-                        {formatarMoedaHistorico(pedido.valor_total)}
+                        {formatarMoedaHistorico(
+                          pedido.valor_total ?? pedido.total ?? pedido.totais?.total
+                        )}
                       </span>
                     </div>
                   </li>
