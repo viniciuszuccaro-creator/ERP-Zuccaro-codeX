@@ -22,17 +22,21 @@ export default function DesmembrarDialog({
   const duplicar = modo === 'duplicar';
   const retomando = Boolean(controle && controle.fase !== 'concluida');
   const acaoCorreta = !retomando || controle.acao === modo;
+  const indicesRetomada = useMemo(
+    () => (Array.isArray(controle?.indices) ? controle.indices : []),
+    [controle?.indices]
+  );
 
   useEffect(() => {
     if (aberto) {
       setMarcados(
         lista
-          .filter((_, i) => duplicar || (retomando && controle?.indices?.includes(i)))
+          .filter((_, i) => duplicar || (retomando && indicesRetomada.includes(i)))
           .map((item) => item.id)
       );
       setRevisado(false);
     }
-  }, [aberto, modo, controle?.operacao_id, duplicar, retomando, lista, controle?.indices]);
+  }, [aberto, modo, controle?.operacao_id, duplicar, retomando, lista, indicesRetomada]);
 
   const selecionados = useMemo(() => new Set(marcados), [marcados]);
   const totalMover = lista
@@ -43,7 +47,6 @@ export default function DesmembrarDialog({
     setMarcados((atual) => (atual.includes(id) ? atual.filter((valor) => valor !== id) : [...atual, id]));
   };
 
-  const indicesRetomada = Array.isArray(controle?.indices) ? controle.indices : [];
   const exigeItensMarcados = controle?.fase !== 'vinculada';
   const retomadaIndicesValidos =
     !retomando ||

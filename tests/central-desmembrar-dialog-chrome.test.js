@@ -260,11 +260,15 @@ test('DesmembrarDialog bloqueia indices parciais [0, 7] em lista de 2 itens e pe
         function App() {
           const [etapa, setEtapa] = useState(0);
           const [resParcial, setResParcial] = useState('bloqueado');
+          const [resNum0, setResNum0] = useState('bloqueado');
+          const [resObj, setResObj] = useState('bloqueado');
           const [resValido, setResValido] = useState('pendente');
           const [resVinculada, setResVinculada] = useState('pendente');
 
           const cenarios = [
             { id: 'parcial', operacao_id: 'op-07', acao: 'desmembrar', fase: 'pendente', indices: [0, 7], onDone: (ids, rev) => setResParcial(ids.join(',') + ':' + String(rev)) },
+            { id: 'num0', operacao_id: 'op-num0', acao: 'desmembrar', fase: 'pendente', indices: 0, onDone: (ids, rev) => setResNum0(ids.join(',') + ':' + String(rev)) },
+            { id: 'obj', operacao_id: 'op-obj', acao: 'desmembrar', fase: 'pendente', indices: {}, onDone: (ids, rev) => setResObj(ids.join(',') + ':' + String(rev)) },
             { id: 'valido', operacao_id: 'op-01', acao: 'desmembrar', fase: 'pendente', indices: [0, 1], onDone: (ids, rev) => setResValido(ids.join(',') + ':' + String(rev)) },
             { id: 'vinculada', operacao_id: 'op-vinc', acao: 'desmembrar', fase: 'vinculada', indices: [], onDone: (ids, rev) => setResVinculada(ids.join(',') + ':' + String(rev)) },
           ];
@@ -278,11 +282,12 @@ test('DesmembrarDialog bloqueia indices parciais [0, 7] em lista de 2 itens e pe
               setTimeout(() => {
                 const btn = document.querySelector('[data-testid="desmembrar-confirmar"]');
                 const invalida = Boolean(document.querySelector('[data-testid="desmembrar-selecao-invalida"]'));
+                document.body.setAttribute('data-aberto-' + c.id, String(Boolean(btn)));
                 document.body.setAttribute('data-disabled-' + c.id, String(Boolean(btn?.disabled)));
                 document.body.setAttribute('data-invalida-' + c.id, String(invalida));
                 btn?.click();
                 setTimeout(() => {
-                  if (etapa < 2) {
+                  if (etapa < cenarios.length - 1) {
                     setEtapa(etapa + 1);
                   } else {
                     document.body.setAttribute('data-harness-ready', 'true');
@@ -304,6 +309,8 @@ test('DesmembrarDialog bloqueia indices parciais [0, 7] em lista de 2 itens e pe
                 onConfirmar={atual.onDone}
               />
               <div data-testid="res-parcial">{resParcial}</div>
+              <div data-testid="res-num0">{resNum0}</div>
+              <div data-testid="res-obj">{resObj}</div>
               <div data-testid="res-valido">{resValido}</div>
               <div data-testid="res-vinculada">{resVinculada}</div>
             </div>
@@ -357,11 +364,19 @@ test('DesmembrarDialog bloqueia indices parciais [0, 7] em lista de 2 itens e pe
     assert.match(dom, /data-harness-ready="true"/);
     assert.match(dom, /data-disabled-parcial="true"/);
     assert.match(dom, /data-invalida-parcial="true"/);
+    assert.match(dom, /data-aberto-num0="true"/);
+    assert.match(dom, /data-disabled-num0="true"/);
+    assert.match(dom, /data-invalida-num0="true"/);
+    assert.match(dom, /data-aberto-obj="true"/);
+    assert.match(dom, /data-disabled-obj="true"/);
+    assert.match(dom, /data-invalida-obj="true"/);
     assert.match(dom, /data-disabled-valido="false"/);
     assert.match(dom, /data-invalida-valido="false"/);
     assert.match(dom, /data-disabled-vinculada="false"/);
     assert.match(dom, /data-invalida-vinculada="false"/);
     assert.equal(dom.match(/data-testid="res-parcial"[^>]*>([^<]*)</)?.[1], 'bloqueado');
+    assert.equal(dom.match(/data-testid="res-num0"[^>]*>([^<]*)</)?.[1], 'bloqueado');
+    assert.equal(dom.match(/data-testid="res-obj"[^>]*>([^<]*)</)?.[1], 'bloqueado');
     assert.equal(dom.match(/data-testid="res-valido"[^>]*>([^<]*)</)?.[1], 'i1,i2:true');
     assert.equal(dom.match(/data-testid="res-vinculada"[^>]*>([^<]*)</)?.[1], ':true');
   } finally {
