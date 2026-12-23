@@ -40,6 +40,13 @@ const totalItens = (pedido) =>
   (Array.isArray(pedido?.itens_corte_dobra) ? pedido.itens_corte_dobra.length : 0) +
   (Array.isArray(pedido?.itens) ? pedido.itens.length : 0);
 
+function extrairIdEstavelPedido(pedido) {
+  if (!pedido || typeof pedido !== 'object') return null;
+  const reg = pedido.registro && typeof pedido.registro === 'object' ? pedido.registro : null;
+  const res = extrairConsistente([pedido.id, reg?.id]);
+  return res.ok ? res.valor : null;
+}
+
 function pedidoPertenceAoEscopo(pedido, { empresaId, groupId, clienteId }) {
   if (!pedido || typeof pedido !== 'object' || !empresaId || !groupId || !clienteId) return false;
   const reg = pedido.registro && typeof pedido.registro === 'object' ? pedido.registro : null;
@@ -126,7 +133,10 @@ export default function ImportarItensDialog({
     if (!pedidoPertenceAoEscopo(pedido, { empresaId, groupId, clienteId: clienteChave })) {
       return;
     }
-    const pedidoChave = String(pedido?.id || pedido?.numero_pedido || '');
+    const pedidoChave = extrairIdEstavelPedido(pedido);
+    if (!pedidoChave) {
+      return;
+    }
     const opKey = `${groupId}:${empresaId}:${clienteChave}:${pedidoChave}`;
     if (operacoesPendentesRef.current.has(opKey)) {
       return;
@@ -205,12 +215,13 @@ export default function ImportarItensDialog({
               Array.isArray(pedidosFiltrados) &&
               pedidosFiltrados.map((pedido, idx) => {
                 const valorNum = parseNumeroEstrito(pedido.valor_total);
+                const pedidoIdEstavel = extrairIdEstavelPedido(pedido);
                 return (
                   <button
-                    key={pedido.id || pedido.numero_pedido || String(idx)}
+                    key={pedidoIdEstavel || pedido.numero_pedido || String(idx)}
                     type="button"
-                    data-testid={`importar-pedido-item-${pedido.id || idx}`}
-                    disabled={importando || typeof onImportar !== 'function'}
+                    data-testid={`importar-pedido-item-${pedidoIdEstavel || idx}`}
+                    disabled={importando || typeof onImportar !== 'function' || !pedidoIdEstavel}
                     onClick={() => handleImportar(pedido)}
                     className="w-full flex flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2 text-left text-xs hover:bg-sky-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 disabled:cursor-not-allowed disabled:opacity-60"
                   >

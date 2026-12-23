@@ -83,6 +83,45 @@ test('ImportarItensDialog renderiza em Chrome real com RBAC, isolamento de escop
       const [etapa, setEtapa] = useState(0);
       const [importados, setImportados] = useState([]);
 
+      const PEDIDOS_T1_INCOMPLETO = [
+        {
+          numero_pedido: 'PED-301',
+          empresa_id: 'emp-A',
+          group_id: 'grp-1',
+          cliente_id: 'cli-3',
+          valor_total: 100,
+        },
+      ];
+      const PEDIDOS_T1_COMPLETO = [
+        {
+          id: 'ped-301',
+          numero_pedido: 'PED-301',
+          empresa_id: 'emp-A',
+          group_id: 'grp-1',
+          cliente_id: 'cli-3',
+          valor_total: 100,
+        },
+      ];
+      const PEDIDOS_T2_SO_ID = [
+        {
+          id: 'ped-302',
+          empresa_id: 'emp-A',
+          group_id: 'grp-1',
+          cliente_id: 'cli-4',
+          valor_total: 200,
+        },
+      ];
+      const PEDIDOS_T2_COM_NUM = [
+        {
+          id: 'ped-302',
+          numero_pedido: 'PED-302',
+          empresa_id: 'emp-A',
+          group_id: 'grp-1',
+          cliente_id: 'cli-4',
+          valor_total: 200,
+        },
+      ];
+
       const cenarios = [
         { id: 'bloqueado', mountKey: 'bloqueado', aberto: true, permitido: false, emp: { id: 'emp-A' }, grp: { id: 'grp-1' }, cli: 'cli-1', pedidos: PEDIDOS },
         { id: 'sem-ctx', mountKey: 'sem-ctx', aberto: true, permitido: true, emp: null, grp: { id: 'grp-1' }, cli: 'cli-1', pedidos: PEDIDOS },
@@ -92,6 +131,10 @@ test('ImportarItensDialog renderiza em Chrome real com RBAC, isolamento de escop
         { id: 'volta-a', mountKey: 'montado', aberto: true, permitido: true, emp: { id: 'emp-A' }, grp: { id: 'grp-1' }, cli: 'cli-1', pedidos: PEDIDOS },
         { id: 'fecha-a', mountKey: 'montado', aberto: false, permitido: true, emp: { id: 'emp-A' }, grp: { id: 'grp-1' }, cli: 'cli-1', pedidos: PEDIDOS },
         { id: 'reabre-a', mountKey: 'montado', aberto: true, permitido: true, emp: { id: 'emp-A' }, grp: { id: 'grp-1' }, cli: 'cli-1', pedidos: PEDIDOS },
+        { id: 't1-sem-id', mountKey: 'montado', aberto: true, permitido: true, emp: { id: 'emp-A' }, grp: { id: 'grp-1' }, cli: 'cli-3', pedidos: PEDIDOS_T1_INCOMPLETO },
+        { id: 't1-com-id', mountKey: 'montado', aberto: true, permitido: true, emp: { id: 'emp-A' }, grp: { id: 'grp-1' }, cli: 'cli-3', pedidos: PEDIDOS_T1_COMPLETO },
+        { id: 't2-so-id', mountKey: 'montado', aberto: true, permitido: true, emp: { id: 'emp-A' }, grp: { id: 'grp-1' }, cli: 'cli-4', pedidos: PEDIDOS_T2_SO_ID },
+        { id: 't2-com-num', mountKey: 'montado', aberto: true, permitido: true, emp: { id: 'emp-A' }, grp: { id: 'grp-1' }, cli: 'cli-4', pedidos: PEDIDOS_T2_COM_NUM },
       ];
       const atual = cenarios[etapa];
 
@@ -130,9 +173,35 @@ test('ImportarItensDialog renderiza em Chrome real com RBAC, isolamento de escop
           }
           if (c.id === 'reabre-a') {
             dlg?.querySelector('[data-testid="importar-pedido-item-ped-ok"]')?.click();
+            setTimeout(() => setEtapa(etapa + 1), 20);
+            return;
+          }
+          if (c.id === 't1-sem-id') {
+            const btnSemId = dlg?.querySelector('[data-testid="importar-pedido-item-0"]');
+            document.body.setAttribute('data-t1-sem-id-disabled', String(Boolean(btnSemId?.disabled)));
+            btnSemId?.click();
+            setTimeout(() => setEtapa(etapa + 1), 20);
+            return;
+          }
+          if (c.id === 't1-com-id') {
+            const btnComId = dlg?.querySelector('[data-testid="importar-pedido-item-ped-301"]');
+            btnComId?.click();
+            btnComId?.click();
+            setTimeout(() => setEtapa(etapa + 1), 20);
+            return;
+          }
+          if (c.id === 't2-so-id') {
+            const btnSoId = dlg?.querySelector('[data-testid="importar-pedido-item-ped-302"]');
+            btnSoId?.click();
+            setTimeout(() => setEtapa(etapa + 1), 20);
+            return;
+          }
+          if (c.id === 't2-com-num') {
+            const btnComNum = dlg?.querySelector('[data-testid="importar-pedido-item-ped-302"]');
+            btnComNum?.click();
             setTimeout(() => {
               document.body.setAttribute('data-harness-ready', 'true');
-            }, 220);
+            }, 260);
             return;
           }
           setTimeout(() => {
@@ -154,7 +223,7 @@ test('ImportarItensDialog renderiza em Chrome real com RBAC, isolamento de escop
             pedidos={atual.pedidos}
             onImportar={async (ped, ctx) => {
               setImportados((prev) => [...prev, { id: ped.id, ctx }]);
-              const atraso = ped.id === 'ped-ok' ? 240 : 80;
+              const atraso = ped.id === 'ped-ok' || ped.id === 'ped-301' || ped.id === 'ped-302' ? 240 : 80;
               await new Promise((resolve) => setTimeout(resolve, atraso));
             }}
           />
@@ -202,7 +271,7 @@ test('ImportarItensDialog renderiza em Chrome real com RBAC, isolamento de escop
         '--headless',
         '--disable-gpu',
         '--no-sandbox',
-        '--virtual-time-budget=3000',
+        '--virtual-time-budget=4000',
         '--dump-dom',
         `http://127.0.0.1:${port}/`,
       ],
@@ -210,6 +279,7 @@ test('ImportarItensDialog renderiza em Chrome real com RBAC, isolamento de escop
     );
 
     assert.match(dom, /data-harness-ready="true"/);
+    assert.match(dom, /data-t1-sem-id-disabled="true"/);
     assert.match(dom, /data-estado-bloqueado="importar-itens-bloqueado"/);
     assert.match(dom, /data-estado-sem-ctx="importar-itens-contexto-incompleto"/);
     assert.match(dom, /data-estado-indisp="importar-itens-indisponivel"/);
@@ -219,10 +289,15 @@ test('ImportarItensDialog renderiza em Chrome real com RBAC, isolamento de escop
     assert.match(textoAtivo, /22\/12\/2026/);
     assert.match(textoAtivo, /2 item\(ns\)/);
     assert.doesNotMatch(textoAtivo, /PED-OUTRO-CLI|PED-OUTRA-EMP|PED-SEM-ESCOPO/);
-    assert.match(
-      dom,
-      /data-testid="importados-json">\[\{"id":"ped-ok","ctx":\{"empresa_id":"emp-A","group_id":"grp-1","cliente_id":"cli-1"\}\},\{"id":"ped-b","ctx":\{"empresa_id":"emp-A","group_id":"grp-1","cliente_id":"cli-2"\}\}\]<\/span>/
-    );
+    const importadosMatch = dom.match(/data-testid="importados-json">([^<]*)<\/span>/);
+    assert.ok(importadosMatch, 'importados-json presente');
+    const importados = JSON.parse(importadosMatch[1]);
+    assert.deepEqual(importados, [
+      { id: 'ped-ok', ctx: { empresa_id: 'emp-A', group_id: 'grp-1', cliente_id: 'cli-1' } },
+      { id: 'ped-b', ctx: { empresa_id: 'emp-A', group_id: 'grp-1', cliente_id: 'cli-2' } },
+      { id: 'ped-301', ctx: { empresa_id: 'emp-A', group_id: 'grp-1', cliente_id: 'cli-3' } },
+      { id: 'ped-302', ctx: { empresa_id: 'emp-A', group_id: 'grp-1', cliente_id: 'cli-4' } },
+    ]);
   } finally {
     server.closeAllConnections?.();
     server.close();
