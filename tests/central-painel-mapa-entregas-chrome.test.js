@@ -43,6 +43,7 @@ test('PainelMapaEntregas renderiza em Chrome real com RBAC fail-closed, rejeicao
       {
         id: 'e1',
         empresa_id: 'emp-A',
+        pedido_id: 'ped-1',
         cliente_nome: 'Aco Alfa',
         status: 'Em Trânsito',
         janela_entrega_inicio: '09:00',
@@ -51,6 +52,7 @@ test('PainelMapaEntregas renderiza em Chrome real com RBAC fail-closed, rejeicao
       {
         id: 'e2',
         empresa_id: 'emp-A',
+        pedido_id: 'ped-1',
         cliente_nome: 'Construtora Beta',
         status: 'Entregue',
         janela_entrega_inicio: '14:30',
@@ -59,6 +61,7 @@ test('PainelMapaEntregas renderiza em Chrome real com RBAC fail-closed, rejeicao
       {
         id: 'e3',
         empresa_id: 'emp-A',
+        pedido_id: 'ped-1',
         cliente_nome: 'Janela Invalida 09:xx',
         status: 'Entrega Frustrada',
         janela_entrega_inicio: '09:xx',
@@ -71,6 +74,8 @@ test('PainelMapaEntregas renderiza em Chrome real com RBAC fail-closed, rejeicao
       const [empresaTroca, setEmpresaTroca] = useState({ id: 'emp-A' });
       const [entregasTroca, setEntregasTroca] = useState(ENTREGAS_A);
       const [payloadsTroca, setPayloadsTroca] = useState([]);
+      const [negP1P2, setNegP1P2] = useState({ id: 'ped-1', cliente_id: 'cli-1' });
+      const [payloadP2, setPayloadP2] = useState(null);
 
       return (
         <div className="space-y-4 p-2">
@@ -166,6 +171,48 @@ test('PainelMapaEntregas renderiza em Chrome real com RBAC fail-closed, rejeicao
             </button>
             <span data-testid="payloads-troca">{JSON.stringify(payloadsTroca)}</span>
           </div>
+
+          <div data-testid="cenario-p1-p2">
+            <PainelMapaEntregas
+              permitido={true}
+              editarPermitido={true}
+              negociacao={negP1P2}
+              entregas={[
+                {
+                  id: 'ep2',
+                  empresa_id: 'emp-A',
+                  pedido_id: 'ped-2',
+                  cliente_nome: 'Entrega P2',
+                  status: 'Em Trânsito',
+                  janela_entrega_inicio: '10:00',
+                  endereco_entrega_completo: { latitude: -23.52, longitude: -46.62 },
+                },
+                {
+                  id: 'e_sem_pedido',
+                  empresa_id: 'emp-A',
+                  pedido_id: null,
+                  cliente_nome: 'Entrega sem pedido_id',
+                  status: 'Em Trânsito',
+                  janela_entrega_inicio: '11:00',
+                  endereco_entrega_completo: { latitude: -23.53, longitude: -46.63 },
+                },
+              ]}
+              empresaAtual={{ id: 'emp-A' }}
+              grupoAtual={{ id: 'grp-1' }}
+              onOtimizarRota={async (payload) => {
+                setPayloadP2(payload);
+                return { total_distance_m: 3200, total_duration_s: 600, ordered: [{ entrega_id: 'ep2' }] };
+              }}
+            />
+            <button
+              type="button"
+              data-testid="btn-ir-p2"
+              onClick={() => setNegP1P2({ id: 'ped-2', cliente_id: 'cli-1' })}
+            >
+              Ir P2
+            </button>
+            <span data-testid="payload-p2">{JSON.stringify(payloadP2)}</span>
+          </div>
         </div>
       );
     }
@@ -188,6 +235,13 @@ test('PainelMapaEntregas renderiza em Chrome real com RBAC fail-closed, rejeicao
       setTimeout(() => {
         ab?.querySelector('[data-testid="btn-trocar-emp-b"]')?.click();
       }, 40);
+
+      // P1 -> P2 na mesma empresa: muda para P2 e otimiza rota
+      const p1p2 = document.querySelector('[data-testid="cenario-p1-p2"]');
+      p1p2?.querySelector('[data-testid="btn-ir-p2"]')?.click();
+      setTimeout(() => {
+        p1p2?.querySelector('[data-testid="mapa-otimizar-btn"]')?.click();
+      }, 60);
 
       setTimeout(() => {
         const itens = [...(ativo?.querySelectorAll('[data-testid^="mapa-ponto-"]') || [])].map(
@@ -273,12 +327,19 @@ test('PainelMapaEntregas renderiza em Chrome real com RBAC fail-closed, rejeicao
     assert.match(ativoMatch[1], /data-testid="mapa-rota-metricas"[^>]*>12\.4 km • 25 min<\/span>/);
 
     // 5. Troca A -> B com atraso: B nao herda entregas de A, nao mostra sucesso nem 12.4 km de A, e payload nao mistura B com IDs de A
-    const abMatch = dom.match(/data-testid="cenario-troca-ab">([\s\S]*)$/);
+    const abMatch = dom.match(/data-testid="cenario-troca-ab">([\s\S]*?)data-testid="cenario-p1-p2"/);
     assert.ok(abMatch, 'bloco troca A->B deve existir');
     assert.doesNotMatch(abMatch[1], /12\.4 km/);
     assert.doesNotMatch(abMatch[1], /Rota otimizada para as entregas desta negociação/);
     assert.match(abMatch[1], /data-testid="mapa-entregas-vazio"/);
     assert.doesNotMatch(abMatch[1], /"empresa_id":"emp-B"[^}]*"e1"/);
+
+    // 6. P1 -> P2 na mesma empresa: entrega sem pedido_id nao entra na lista nem na otimizacao de P2
+    const p1p2Match = dom.match(/data-testid="cenario-p1-p2">([\s\S]*)$/);
+    assert.ok(p1p2Match, 'bloco P1->P2 deve existir');
+    assert.match(p1p2Match[1], /data-testid="mapa-ponto-ep2"/);
+    assert.doesNotMatch(p1p2Match[1], /e_sem_pedido/);
+    assert.match(p1p2Match[1], /data-testid="payload-p2">\{"empresa_id":"emp-A","group_id":"grp-1","entrega_ids":\["ep2"\]\}<\/span>/);
   } finally {
     server.closeAllConnections?.();
     server.close();

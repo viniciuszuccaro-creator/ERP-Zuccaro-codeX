@@ -51,19 +51,32 @@ export function coordenadasDeEntrega(entrega) {
 
 export function filtrarEntregasNoContexto(
   entregas,
-  { empresaId = null, groupId = null, pedidoId = null } = {}
+  { empresaId = null, groupId = null, pedidoId = null, clienteId = null } = {}
 ) {
   if (!Array.isArray(entregas)) return null;
+  if (!pedidoId && !clienteId) return [];
+
   return entregas.filter((entrega) => {
     if (!entrega || typeof entrega !== 'object') return false;
-    if (empresaId && entrega.empresa_id && String(entrega.empresa_id) !== String(empresaId)) {
+    const entEmp = entrega.empresa_id ?? entrega.empresaId;
+    const entGroup = entrega.group_id ?? entrega.groupId;
+    const entPed = entrega.pedido_id ?? entrega.pedidoId;
+    const entCli = entrega.cliente_id ?? entrega.clienteId;
+
+    if (empresaId && (!entEmp || String(entEmp) !== String(empresaId))) {
       return false;
     }
-    if (groupId && entrega.group_id && String(entrega.group_id) !== String(groupId)) {
+    if (groupId && entGroup && String(entGroup) !== String(groupId)) {
       return false;
     }
-    if (pedidoId && entrega.pedido_id && String(entrega.pedido_id) !== String(pedidoId)) {
-      return false;
+    if (pedidoId) {
+      if (!entPed || String(entPed) !== String(pedidoId)) {
+        return false;
+      }
+    } else if (clienteId) {
+      if (!entCli || String(entCli) !== String(clienteId)) {
+        return false;
+      }
     }
     return true;
   });

@@ -85,8 +85,9 @@ export default function PainelMapaEntregas({
       empresaId,
       groupId,
       pedidoId,
+      clienteId,
     });
-  }, [permitido, entregas, empresaId, groupId, pedidoId]);
+  }, [permitido, entregas, empresaId, groupId, pedidoId, clienteId]);
 
   const resumo = useMemo(
     () => (permitido === true ? resumirMapaEntregas(entregasContexto) : null),
