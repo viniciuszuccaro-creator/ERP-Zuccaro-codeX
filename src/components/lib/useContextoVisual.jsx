@@ -447,7 +447,7 @@ export function useContextoVisual() {
             }
           };
 
-          const filterInContext = async (entityName, criterios = {}, order = undefined, limit = undefined, campo = 'empresa_id') => {
+          const filterInContext = async (entityName, criterios = {}, order = undefined, limit = undefined, campo = 'empresa_id', skip = 0) => {
                    const ENTITY_CONTEXT_FIELD = { Fornecedor: 'empresa_dona_id', Transportadora: 'empresa_dona_id', Colaborador: 'empresa_alocada_id' };
                    const SHARED_SET = new Set(['Cliente','Fornecedor','Transportadora']);
                    const ctxCampo = ENTITY_CONTEXT_FIELD[entityName] || campo || 'empresa_id';
@@ -481,6 +481,7 @@ export function useContextoVisual() {
                        sortField,
                        sortDirection,
                        limit: limit || 100,
+                       skip,
                      });
                      return Array.isArray(res?.data) ? res.data : [];
                    }
@@ -544,6 +545,7 @@ export function useContextoVisual() {
                      sortField,
                      sortDirection,
                      limit: limit || 100,
+                     skip,
                    });
                    return Array.isArray(res?.data) ? res.data : [];
                  };

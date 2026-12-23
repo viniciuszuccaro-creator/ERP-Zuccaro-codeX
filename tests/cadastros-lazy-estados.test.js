@@ -179,3 +179,42 @@ test('Cadastros.jsx expõe openTiming na barra de status para aceite HML', async
   assert.match(src, /openTimingKind/);
   assert.match(src, /janelaCadastroAtiva/);
 });
+
+test('CadastrosTableUniversal forwards the page offset through the scoped reader', async () => {
+  const { runLocalEntityReadFunction } = await import('../src/api/localEntityReadApi.js');
+  const table = await readFile(new URL('../src/components/cadastros/CadastrosTableUniversal.jsx', import.meta.url), 'utf8');
+  const reader = await readFile(new URL('../src/components/lib/useContextoVisual.jsx', import.meta.url), 'utf8');
+  const query = table.match(/queryFn: async \(\{ signal \}\) => \{([\s\S]+?)\n\s*\},\n\s*enabled: canFetch/);
+  const filter = reader.match(/const filterInContext = async[\s\S]+?(?=const getInContext = async)/);
+  assert.ok(query && filter);
+  const scope = { group_id: 'grupo-a', empresa_id: 'empresa-a' };
+  const ids = Array.from({ length: 25 }, (_, index) => index + 1);
+  const calls = [];
+  const base44 = {
+    entities: {},
+    functions: {
+      invoke: (name, payload) => runLocalEntityReadFunction(name, payload, {
+        expandFilter: (_, scoped) => scoped,
+        listEntity: async (entity, scoped, order, limit, skip) => {
+          calls.push({ entity, scoped, order, limit, skip });
+          return ids.slice(skip, skip + limit);
+        },
+      }),
+    },
+  };
+  const filterInContext = new Function(
+    'base44', 'TENANT_MASTER_ENTITIES', 'getFiltroContexto', 'buildMultiempresaReadFilter', 'normalizeSortField', 'setLastSort',
+    filter[0] + 'return filterInContext;',
+  )(base44, [], () => scope, ({ rest }) => ({ ...rest, ...scope }), (_, field) => field, () => {});
+  const loadPage = new Function('filterInContext', 'currentPage', 'requestSeq', 'signal', 'entityName', 'searchFilter', 'sortField', 'pageSize', 'return (async () => {' + query[1] + '})();');
+  const load = (page) => loadPage(filterInContext, page, { current: 0 }, undefined, 'Produto', { ativo: true }, '-updated_date', 20);
+  assert.deepEqual(await load(1), ids.slice(0, 20));
+  assert.deepEqual(await load(2), ids.slice(20));
+  assert.deepEqual(await load(1), ids.slice(0, 20));
+  assert.deepEqual(calls.map(({ skip }) => skip), [0, 20, 0]);
+  for (const { scoped, order, limit } of calls) {
+    assert.deepEqual(scoped, { ativo: true, ...scope });
+    assert.equal(order, '-updated_date');
+    assert.equal(limit, 20);
+  }
+});

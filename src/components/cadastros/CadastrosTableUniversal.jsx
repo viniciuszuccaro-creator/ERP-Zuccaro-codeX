@@ -81,7 +81,8 @@ export default function CadastrosTableUniversal({
     queryKey: [entityName, "list", sortField, currentPage, debouncedSearch, groupId, empresaId],
     queryFn: async ({ signal }) => {
       const seq = ++requestSeq.current;
-      const page = await filterInContext(entityName, searchFilter, sortField, pageSize);
+      const skip = (currentPage - 1) * pageSize;
+      const page = await filterInContext(entityName, searchFilter, sortField, pageSize, undefined, skip);
       if (signal?.aborted || seq !== requestSeq.current) {
         const stale = new Error("STALE_CADASTROS_LIST");
         stale.name = "StaleCadastrosList";
