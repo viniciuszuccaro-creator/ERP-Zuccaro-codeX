@@ -386,3 +386,133 @@ test('DesmembrarDialog bloqueia indices parciais [0, 7] em lista de 2 itens e pe
   }
 });
 
+test('DesmembrarDialog estabiliza renderizacoes ao abrir sem itens, inclusive na fase vinculada', async () => {
+  const binary = resolveChromeBinary();
+  assert.ok(binary && existsSync(binary), 'Chrome existente necessário');
+
+  const bundle = await build({
+    stdin: {
+      loader: 'jsx',
+      resolveDir: process.cwd(),
+      contents: `
+        import React, { Profiler, useEffect, useRef, useState } from 'react';
+        import { createRoot } from 'react-dom/client';
+        import DesmembrarDialog from './src/components/comercial/DesmembrarDialog.jsx';
+
+        function App() {
+          const [etapa, setEtapa] = useState(0);
+          const [resVinculada, setResVinculada] = useState('pendente');
+          const rendersNormais = useRef(0);
+          const rendersVinculada = useRef(0);
+
+          useEffect(() => {
+            const t1 = setTimeout(() => {
+              const r1 = rendersNormais.current;
+              setTimeout(() => {
+                document.body.setAttribute('data-renders-sem-itens', String(rendersNormais.current));
+                document.body.setAttribute('data-delta-sem-itens', String(rendersNormais.current - r1));
+                setEtapa(1);
+                setTimeout(() => {
+                  const rev = document.querySelector('[data-testid="desmembrar-revisado"]');
+                  if (rev && !rev.checked) rev.click();
+                  setTimeout(() => {
+                    const btn = document.querySelector('[data-testid="desmembrar-confirmar"]');
+                    btn?.click();
+                    setTimeout(() => {
+                      const rv1 = rendersVinculada.current;
+                      setTimeout(() => {
+                        document.body.setAttribute('data-renders-vinculada-sem-itens', String(rendersVinculada.current));
+                        document.body.setAttribute('data-delta-vinculada-sem-itens', String(rendersVinculada.current - rv1));
+                        document.body.setAttribute('data-harness-ready', 'true');
+                      }, 100);
+                    }, 80);
+                  }, 40);
+                }, 150);
+              }, 100);
+            }, 120);
+            return () => clearTimeout(t1);
+          }, []);
+
+          return (
+            <div>
+              {etapa === 0 ? (
+                <Profiler id="sem-itens" onRender={() => { rendersNormais.current += 1; }}>
+                  <DesmembrarDialog aberto={true} modo="desmembrar" />
+                </Profiler>
+              ) : (
+                <Profiler id="vinculada-sem-itens" onRender={() => { rendersVinculada.current += 1; }}>
+                  <DesmembrarDialog
+                    aberto={true}
+                    modo="desmembrar"
+                    controle={{ operacao_id: 'op-vinc-sem-itens', acao: 'desmembrar', fase: 'vinculada', indices: [] }}
+                    onConfirmar={(ids, rev) => setResVinculada(ids.join(',') + ':' + String(rev))}
+                  />
+                </Profiler>
+              )}
+              <div data-testid="res-vinculada-sem-itens">{resVinculada}</div>
+            </div>
+          );
+        }
+        createRoot(document.getElementById('root')).render(<App />);
+      `,
+    },
+    bundle: true,
+    write: false,
+    format: 'esm',
+    platform: 'browser',
+    jsx: 'automatic',
+    define: { 'import.meta.env': '{}' },
+  });
+
+  const js = bundle.outputFiles[0].text;
+  const html = '<!doctype html><html><head><meta charset="utf-8"></head><body><div id="root"></div><script type="module" src="/app.js"></script></body></html>';
+  const server = createServer((req, res) => {
+    if (req.url === '/app.js') {
+      res.writeHead(200, { 'Content-Type': 'application/javascript; charset=utf-8' });
+      res.end(js);
+      return;
+    }
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
+    res.end(html);
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const { port } = server.address();
+  const userDataDir = await mkdtemp(join(tmpdir(), 'chrome-desmembrar-sem-itens-'));
+
+  try {
+    const dom = await new Promise((resolve, reject) => {
+      const child = spawn(binary, [
+        '--headless=new',
+        '--no-sandbox',
+        '--disable-gpu',
+        `--user-data-dir=${userDataDir}`,
+        '--virtual-time-budget=5000',
+        '--dump-dom',
+        `http://127.0.0.1:${port}/`,
+      ]);
+      let out = '';
+      let err = '';
+      child.stdout.on('data', (d) => { out += d; });
+      child.stderr.on('data', (d) => { err += d; });
+      child.on('error', reject);
+      child.on('close', (code) => (code === 0 ? resolve(out) : reject(new Error(err || `exit ${code}`))));
+    });
+
+    assert.match(dom, /data-harness-ready="true"/);
+    const rendersSemItens = Number(dom.match(/data-renders-sem-itens="(\d+)"/)?.[1] || '999');
+    const deltaSemItens = Number(dom.match(/data-delta-sem-itens="(\d+)"/)?.[1] || '999');
+    const rendersVincSemItens = Number(dom.match(/data-renders-vinculada-sem-itens="(\d+)"/)?.[1] || '999');
+    const deltaVincSemItens = Number(dom.match(/data-delta-vinculada-sem-itens="(\d+)"/)?.[1] || '999');
+    assert.ok(rendersSemItens > 0 && rendersSemItens <= 6, `renders sem itens deve estabilizar, recebido=${rendersSemItens}`);
+    assert.equal(deltaSemItens, 0, `delta ocioso sem itens deve ser 0, recebido=${deltaSemItens}`);
+    assert.ok(rendersVincSemItens > 0 && rendersVincSemItens <= 12, `renders vinculada sem itens deve estabilizar, recebido=${rendersVincSemItens}`);
+    assert.equal(deltaVincSemItens, 0, `delta ocioso vinculada sem itens deve ser 0, recebido=${deltaVincSemItens}`);
+    assert.equal(dom.match(/data-testid="res-vinculada-sem-itens"[^>]*>([^<]*)</)?.[1], ':true');
+  } finally {
+    server.closeAllConnections?.();
+    server.close();
+    await rm(userDataDir, { recursive: true, force: true });
+  }
+});
+
+

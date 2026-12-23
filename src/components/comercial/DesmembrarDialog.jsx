@@ -6,25 +6,31 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { formatCentral360Money } from './centralCliente360Money';
 
+const ITENS_VAZIOS = [];
+
 export default function DesmembrarDialog({
   aberto = false,
   onOpenChange,
-  itens = [],
+  itens = ITENS_VAZIOS,
   onConfirmar,
   executando = false,
   modo = 'desmembrar',
   erro = '',
   controle = null,
 }) {
-  const lista = useMemo(() => (Array.isArray(itens) ? itens : []), [itens]);
+  const lista = useMemo(
+    () => (Array.isArray(itens) && itens.length > 0 ? itens : ITENS_VAZIOS),
+    [itens]
+  );
   const [marcados, setMarcados] = useState([]);
   const [revisado, setRevisado] = useState(false);
   const duplicar = modo === 'duplicar';
   const retomando = Boolean(controle && controle.fase !== 'concluida');
   const acaoCorreta = !retomando || controle.acao === modo;
+  const indicesChave = Array.isArray(controle?.indices) ? controle.indices.join(',') : '';
   const indicesRetomada = useMemo(
-    () => (Array.isArray(controle?.indices) ? controle.indices : []),
-    [controle?.indices]
+    () => (indicesChave ? indicesChave.split(',').map(Number) : ITENS_VAZIOS),
+    [indicesChave]
   );
 
   useEffect(() => {
