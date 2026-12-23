@@ -52,6 +52,17 @@ test('ImportarItensDialog renderiza em Chrome real com RBAC, isolamento de escop
         valor_total: 900,
       },
       {
+        id: 'ped-b',
+        numero_pedido: 'PED-202',
+        group_id: 'grp-1',
+        empresa_id: 'emp-A',
+        cliente_id: 'cli-2',
+        data_pedido: '2026-12-23T12:00:00Z',
+        status: 'ENTREGUE',
+        valor_total: 1200,
+        itens_revenda: [{ id: 'r2' }],
+      },
+      {
         id: 'ped-outra-emp',
         numero_pedido: 'PED-OUTRA-EMP',
         group_id: 'grp-1',
@@ -73,10 +84,11 @@ test('ImportarItensDialog renderiza em Chrome real com RBAC, isolamento de escop
       const [importados, setImportados] = useState([]);
 
       const cenarios = [
-        { id: 'bloqueado', permitido: false, emp: { id: 'emp-A' }, grp: { id: 'grp-1' }, cli: 'cli-1', pedidos: PEDIDOS },
-        { id: 'sem-ctx', permitido: true, emp: null, grp: { id: 'grp-1' }, cli: 'cli-1', pedidos: PEDIDOS },
-        { id: 'indisp', permitido: true, emp: { id: 'emp-A' }, grp: { id: 'grp-1' }, cli: 'cli-1', pedidos: null },
-        { id: 'ativo', permitido: true, emp: { id: 'emp-A' }, grp: { id: 'grp-1' }, cli: 'cli-1', pedidos: PEDIDOS },
+        { id: 'bloqueado', mountKey: 'bloqueado', permitido: false, emp: { id: 'emp-A' }, grp: { id: 'grp-1' }, cli: 'cli-1', pedidos: PEDIDOS },
+        { id: 'sem-ctx', mountKey: 'sem-ctx', permitido: true, emp: null, grp: { id: 'grp-1' }, cli: 'cli-1', pedidos: PEDIDOS },
+        { id: 'indisp', mountKey: 'indisp', permitido: true, emp: { id: 'emp-A' }, grp: { id: 'grp-1' }, cli: 'cli-1', pedidos: null },
+        { id: 'ativo', mountKey: 'montado', permitido: true, emp: { id: 'emp-A' }, grp: { id: 'grp-1' }, cli: 'cli-1', pedidos: PEDIDOS },
+        { id: 'ativo-b', mountKey: 'montado', permitido: true, emp: { id: 'emp-A' }, grp: { id: 'grp-1' }, cli: 'cli-2', pedidos: PEDIDOS },
       ];
       const atual = cenarios[etapa];
 
@@ -94,22 +106,33 @@ test('ImportarItensDialog renderiza em Chrome real com RBAC, isolamento de escop
             const btn = dlg?.querySelector('[data-testid="importar-pedido-item-ped-ok"]');
             btn?.click();
             btn?.click();
+            setTimeout(() => {
+              setEtapa(etapa + 1);
+            }, 20);
+            return;
+          }
+          if (c.id === 'ativo-b') {
+            const btnB = dlg?.querySelector('[data-testid="importar-pedido-item-ped-b"]');
+            btnB?.click();
+            setTimeout(() => {
+              btnB?.click();
+              setTimeout(() => {
+                document.body.setAttribute('data-harness-ready', 'true');
+              }, 160);
+            }, 100);
+            return;
           }
           setTimeout(() => {
-            if (etapa < cenarios.length - 1) {
-              setEtapa(etapa + 1);
-            } else {
-              document.body.setAttribute('data-harness-ready', 'true');
-            }
-          }, 90);
-        }, 70);
+            setEtapa(etapa + 1);
+          }, 70);
+        }, 50);
         return () => clearTimeout(t);
       }, [etapa]);
 
       return (
         <div>
           <ImportarItensDialog
-            key={atual.id}
+            key={atual.mountKey}
             aberto={true}
             permitido={atual.permitido}
             empresaAtual={atual.emp}
@@ -118,7 +141,8 @@ test('ImportarItensDialog renderiza em Chrome real com RBAC, isolamento de escop
             pedidos={atual.pedidos}
             onImportar={async (ped, ctx) => {
               setImportados((prev) => [...prev, { id: ped.id, ctx }]);
-              await new Promise((resolve) => setTimeout(resolve, 60));
+              const atraso = ped.id === 'ped-ok' ? 90 : 220;
+              await new Promise((resolve) => setTimeout(resolve, atraso));
             }}
           />
           <span data-testid="importados-json">{JSON.stringify(importados)}</span>
@@ -184,7 +208,7 @@ test('ImportarItensDialog renderiza em Chrome real com RBAC, isolamento de escop
     assert.doesNotMatch(textoAtivo, /PED-OUTRO-CLI|PED-OUTRA-EMP|PED-SEM-ESCOPO/);
     assert.match(
       dom,
-      /data-testid="importados-json">\[\{"id":"ped-ok","ctx":\{"empresa_id":"emp-A","group_id":"grp-1","cliente_id":"cli-1"\}\}\]<\/span>/
+      /data-testid="importados-json">\[\{"id":"ped-ok","ctx":\{"empresa_id":"emp-A","group_id":"grp-1","cliente_id":"cli-1"\}\},\{"id":"ped-b","ctx":\{"empresa_id":"emp-A","group_id":"grp-1","cliente_id":"cli-2"\}\}\]<\/span>/
     );
   } finally {
     server.closeAllConnections?.();
