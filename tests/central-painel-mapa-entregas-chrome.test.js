@@ -84,6 +84,7 @@ test('PainelMapaEntregas renderiza em Chrome real com RBAC fail-closed, rejeicao
       const [entregasGrp, setEntregasGrp] = useState(ENTREGAS_A);
       const [chamadasG2, setChamadasG2] = useState(0);
       const [payloadG2, setPayloadG2] = useState(null);
+      const [entregasMesmoPedido, setEntregasMesmoPedido] = useState(ENTREGAS_A);
 
       return (
         <div className="space-y-4 p-2">
@@ -302,6 +303,45 @@ test('PainelMapaEntregas renderiza em Chrome real com RBAC fail-closed, rejeicao
             <span data-testid="chamadas-g2">{chamadasG2}</span>
             <span data-testid="payload-g2">{JSON.stringify(payloadG2)}</span>
           </div>
+
+          <div data-testid="cenario-troca-entregas-mesmo-pedido">
+            <PainelMapaEntregas
+              permitido={true}
+              editarPermitido={true}
+              negociacao={NEGOCIACAO}
+              entregas={entregasMesmoPedido}
+              empresaAtual={{ id: 'emp-A' }}
+              grupoAtual={{ id: 'grp-1' }}
+              onOtimizarRota={async () => {
+                await new Promise((resolve) => setTimeout(resolve, 140));
+                return {
+                  total_distance_m: 12400,
+                  total_duration_s: 1500,
+                  ordered: [{ entrega_id: 'e2' }, { entrega_id: 'e1' }],
+                };
+              }}
+            />
+            <button
+              type="button"
+              data-testid="btn-trocar-e4"
+              onClick={() =>
+                setEntregasMesmoPedido([
+                  {
+                    id: 'e4',
+                    group_id: 'grp-1',
+                    empresa_id: 'emp-A',
+                    pedido_id: 'ped-1',
+                    cliente_nome: 'Entrega E4',
+                    status: 'Em Trânsito',
+                    janela_entrega_inicio: '15:00',
+                    endereco_entrega_completo: { latitude: -23.58, longitude: -46.68 },
+                  },
+                ])
+              }
+            >
+              Trocar E4
+            </button>
+          </div>
         </div>
       );
     }
@@ -312,6 +352,13 @@ test('PainelMapaEntregas renderiza em Chrome real com RBAC fail-closed, rejeicao
     setTimeout(() => {
       const semEmp = document.querySelector('[data-testid="cenario-sem-empresa"]');
       semEmp?.querySelector('[data-testid="mapa-otimizar-btn"]')?.click();
+
+      // Troca de entregas no mesmo pedido/empresa/grupo: inicia e1/e2 e troca para e4 antes da resposta (40ms)
+      const mesmaLista = document.querySelector('[data-testid="cenario-troca-entregas-mesmo-pedido"]');
+      mesmaLista?.querySelector('[data-testid="mapa-otimizar-btn"]')?.click();
+      setTimeout(() => {
+        mesmaLista?.querySelector('[data-testid="btn-trocar-e4"]')?.click();
+      }, 40);
 
       const ativo = document.querySelector('[data-testid="cenario-ativo"]');
       const btnOtimizar = ativo?.querySelector('[data-testid="mapa-otimizar-btn"]');
@@ -506,7 +553,7 @@ test('PainelMapaEntregas renderiza em Chrome real com RBAC fail-closed, rejeicao
     assert.match(dom, /data-pontos-b="0"/);
 
     // 8. G1 -> sem grupo -> G2 mantendo empresa e pedido: 2 -> 0 -> 0 e 0 chamadas ate G2 receber sua propria lista
-    const g1SemG2Match = dom.match(/data-testid="cenario-g1-sem-grp-g2">([\s\S]*)$/);
+    const g1SemG2Match = dom.match(/data-testid="cenario-g1-sem-grp-g2">([\s\S]*?)data-testid="cenario-troca-entregas-mesmo-pedido"/);
     assert.ok(g1SemG2Match, 'bloco G1->sem grp->G2 deve existir');
     assert.match(dom, /data-g1-pontos="2"/);
     assert.match(dom, /data-sem-grp-pontos="0"/);
@@ -515,6 +562,14 @@ test('PainelMapaEntregas renderiza em Chrome real com RBAC fail-closed, rejeicao
     assert.match(dom, /data-g2-propria-pontos="1"/);
     assert.match(g1SemG2Match[1], /data-testid="chamadas-g2">1<\/span>/);
     assert.match(g1SemG2Match[1], /data-testid="payload-g2">\{"empresa_id":"emp-A","group_id":"grp-2","entrega_ids":\["eg2"\]\}<\/span>/);
+
+    // 9. Troca de entregas e1/e2 -> e4 no mesmo pedido/empresa/grupo: resposta tardia de e1/e2 nao marca sucesso nem 12.4 km em e4
+    const mesmaListaMatch = dom.match(/data-testid="cenario-troca-entregas-mesmo-pedido">([\s\S]*)$/);
+    assert.ok(mesmaListaMatch, 'bloco troca entregas no mesmo pedido deve existir');
+    assert.match(mesmaListaMatch[1], /data-testid="mapa-ponto-e4"/);
+    assert.doesNotMatch(mesmaListaMatch[1], /data-testid="mapa-ponto-e1"|data-testid="mapa-ponto-e2"/);
+    assert.doesNotMatch(mesmaListaMatch[1], /12\.4 km|25 min|data-testid="mapa-rota-metricas"/);
+    assert.doesNotMatch(mesmaListaMatch[1], /Rota otimizada para as entregas desta negociação/);
   } finally {
     server.closeAllConnections?.();
     server.close();

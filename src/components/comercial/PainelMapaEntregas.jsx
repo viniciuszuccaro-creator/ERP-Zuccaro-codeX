@@ -67,17 +67,6 @@ export default function PainelMapaEntregas({
   const empresaId = empresaAtual?.id || null;
   const groupId = grupoAtual?.id || null;
   const contextoChave = `${groupId || ''}:${empresaId || ''}:${pedidoId || ''}:${clienteId || ''}`;
-  contextoAtivoRef.current = contextoChave;
-
-  useEffect(() => {
-    requestTokenRef.current += 1;
-    otimizandoRef.current = false;
-    setOtimizandoLocal(false);
-    setRota(null);
-    setOrdem([]);
-    setErroRota('');
-    setSucessoRota('');
-  }, [contextoChave]);
 
   const entregasContexto = useMemo(() => {
     if (permitido !== true) return null;
@@ -88,6 +77,24 @@ export default function PainelMapaEntregas({
       clienteId,
     });
   }, [permitido, entregas, empresaId, groupId, pedidoId, clienteId]);
+
+  const entregasAssinatura = useMemo(() => {
+    if (!Array.isArray(entregasContexto)) return '';
+    return entregasContexto.map((e) => String(e?.id ?? '')).join('|');
+  }, [entregasContexto]);
+
+  const rotaChave = `${contextoChave}::${entregasAssinatura}`;
+  contextoAtivoRef.current = rotaChave;
+
+  useEffect(() => {
+    requestTokenRef.current += 1;
+    otimizandoRef.current = false;
+    setOtimizandoLocal(false);
+    setRota(null);
+    setOrdem([]);
+    setErroRota('');
+    setSucessoRota('');
+  }, [rotaChave]);
 
   const resumo = useMemo(
     () => (permitido === true ? resumirMapaEntregas(entregasContexto) : null),
@@ -157,7 +164,7 @@ export default function PainelMapaEntregas({
     }
 
     const meuToken = ++requestTokenRef.current;
-    const contextoSolicitado = contextoChave;
+    const rotaSolicitada = rotaChave;
     const entregaIdsSolicitados = entregasContexto.map((e) => e?.id).filter(Boolean);
 
     otimizandoRef.current = true;
@@ -171,7 +178,7 @@ export default function PainelMapaEntregas({
         })) || {};
       if (
         requestTokenRef.current !== meuToken ||
-        contextoAtivoRef.current !== contextoSolicitado
+        contextoAtivoRef.current !== rotaSolicitada
       ) {
         return;
       }
@@ -189,7 +196,7 @@ export default function PainelMapaEntregas({
     } catch (erro) {
       if (
         requestTokenRef.current === meuToken &&
-        contextoAtivoRef.current === contextoSolicitado
+        contextoAtivoRef.current === rotaSolicitada
       ) {
         setErroRota(erro?.message || 'Otimização indisponível agora.');
       }
