@@ -105,6 +105,12 @@ export default function HubAtendimentoPainelLateral({
   const [erroAcao, setErroAcao] = useState(null);
   const mountedRef = useRef(true);
   const transferLockRef = useRef(false);
+  const contextoSeqRef = useRef(0);
+
+  const empresaId = empresaAtual?.id ? String(empresaAtual.id) : null;
+  const groupId = grupoAtual?.id ? String(grupoAtual.id) : null;
+  const conversaId = conversaSelecionada?.id ? String(conversaSelecionada.id) : null;
+  const contextoChave = `${groupId || ''}:${empresaId || ''}:${conversaId || ''}`;
 
   useEffect(() => {
     mountedRef.current = true;
@@ -114,13 +120,18 @@ export default function HubAtendimentoPainelLateral({
   }, []);
 
   useEffect(() => {
+    contextoSeqRef.current += 1;
+    transferLockRef.current = false;
+    setMotivoTransferencia('');
+    setErroAcao(null);
+    setTransferindo(false);
+  }, [contextoChave]);
+
+  useEffect(() => {
     if (painelLateralConteudo) {
       setAbaLocal(painelLateralConteudo);
     }
   }, [painelLateralConteudo]);
-
-  const empresaId = empresaAtual?.id ? String(empresaAtual.id) : null;
-  const groupId = grupoAtual?.id ? String(grupoAtual.id) : null;
 
   if (permitido !== true) {
     return (
@@ -188,25 +199,27 @@ export default function HubAtendimentoPainelLateral({
     ) {
       return;
     }
+    const seqCaptura = contextoSeqRef.current;
+    const motivoCaptura = motivoTransferencia.trim() || 'Solicitação do operador';
     transferLockRef.current = true;
     setTransferindo(true);
     setErroAcao(null);
     try {
       await onTransferirHumano({
         ...ctxBase,
-        motivo: motivoTransferencia.trim() || 'Solicitação do operador',
+        motivo: motivoCaptura,
       });
-      if (mountedRef.current) {
+      if (mountedRef.current && seqCaptura === contextoSeqRef.current) {
         setMotivoTransferencia('');
         selecionarAba('info');
       }
     } catch (err) {
-      if (mountedRef.current) {
+      if (mountedRef.current && seqCaptura === contextoSeqRef.current) {
         setErroAcao(err instanceof Error ? err.message : 'Falha ao transferir conversa.');
       }
     } finally {
-      transferLockRef.current = false;
-      if (mountedRef.current) {
+      if (mountedRef.current && seqCaptura === contextoSeqRef.current) {
+        transferLockRef.current = false;
         setTransferindo(false);
       }
     }

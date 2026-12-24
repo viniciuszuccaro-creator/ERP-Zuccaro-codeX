@@ -53,12 +53,23 @@ test('HubAtendimentoPainelLateral valida RBAC, escopo grupo/empresa, parse estri
       mensagens_cliente: '',
     };
 
+    const CONV_B = {
+      ...CONV_VALIDA,
+      id: 'conv-B',
+      cliente_id: 'cli-B',
+      cliente_email: 'contato@beta.com.br',
+    };
+
     function Harness() {
       const [tab, setTab] = useState('info');
       const [respostas, setRespostas] = useState([]);
       const [transferencias, setTransferencias] = useState([]);
+      const [convTroca, setConvTroca] = useState(CONV_VALIDA);
+      const [tabTroca, setTabTroca] = useState('transferir');
+      const [transferenciasTroca, setTransferenciasTroca] = useState([]);
 
       useEffect(() => {
+        const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
         const t = setTimeout(() => {
           const box = document.querySelector('[data-testid="cenario-ativo"]');
           box?.querySelector('[data-testid="hub-lateral-tab-respostas"]')?.click();
@@ -69,11 +80,41 @@ test('HubAtendimentoPainelLateral valida RBAC, escopo grupo/empresa, parse estri
               const btnTransf = box?.querySelector('[data-testid="hub-lateral-btn-transferir"]');
               btnTransf?.click();
               btnTransf?.click();
-              setTimeout(() => {
-                document.body.setAttribute('data-harness-ready', 'true');
-              }, 160);
             }, 30);
           }, 30);
+
+          // Cenario A -> B sem desmontar
+          const trocaBox = document.querySelector('[data-testid="cenario-troca-a-b"]');
+          const inputA = trocaBox?.querySelector('[data-testid="hub-lateral-motivo-transferencia"]');
+          if (inputA) {
+            setter.call(inputA, 'Motivo de A');
+            inputA.dispatchEvent(new Event('input', { bubbles: true }));
+          }
+          setTimeout(() => {
+            trocaBox?.querySelector('[data-testid="hub-lateral-btn-transferir"]')?.click();
+            setTimeout(() => {
+              setConvTroca(CONV_B);
+              setTimeout(() => {
+                const inputB = trocaBox?.querySelector('[data-testid="hub-lateral-motivo-transferencia"]');
+                document.body.setAttribute('data-motivo-ao-trocar-para-b', inputB?.value ?? 'MISSING');
+                setTimeout(() => {
+                  const inputB2 = trocaBox?.querySelector('[data-testid="hub-lateral-motivo-transferencia"]');
+                  if (inputB2) {
+                    setter.call(inputB2, 'Motivo de B');
+                    inputB2.dispatchEvent(new Event('input', { bubbles: true }));
+                  }
+                  setTimeout(() => {
+                    const btnB = trocaBox?.querySelector('[data-testid="hub-lateral-btn-transferir"]');
+                    btnB?.click();
+                    btnB?.click();
+                    setTimeout(() => {
+                      document.body.setAttribute('data-harness-ready', 'true');
+                    }, 150);
+                  }, 25);
+                }, 110);
+              }, 25);
+            }, 20);
+          }, 25);
         }, 50);
         return () => clearTimeout(t);
       }, []);
@@ -128,6 +169,27 @@ test('HubAtendimentoPainelLateral valida RBAC, escopo grupo/empresa, parse estri
             />
             <span data-testid="respostas-json">{JSON.stringify(respostas)}</span>
             <span data-testid="transferencias-json">{JSON.stringify(transferencias)}</span>
+          </div>
+
+          <div data-testid="cenario-troca-a-b">
+            <HubAtendimentoPainelLateral
+              permitido={true}
+              podeEditar={true}
+              empresaAtual={{ id: 'emp-A' }}
+              grupoAtual={{ id: 'grp-1' }}
+              conversaSelecionada={convTroca}
+              painelLateralConteudo={tabTroca}
+              setPainelLateralConteudo={setTabTroca}
+              onTransferirHumano={async (payload) => {
+                if (payload.conversa_id === 'conv-1') {
+                  await new Promise((_, reject) => setTimeout(() => reject(new Error('Erro tardio de A')), 90));
+                  return;
+                }
+                setTransferenciasTroca((prev) => [...prev, payload]);
+                await new Promise((r) => setTimeout(r, 100));
+              }}
+            />
+            <span data-testid="transferencias-troca-json">{JSON.stringify(transferenciasTroca)}</span>
           </div>
         </div>
       );
@@ -190,7 +252,7 @@ test('HubAtendimentoPainelLateral valida RBAC, escopo grupo/empresa, parse estri
     assert.match(invMatch, /data-testid="hub-lateral-total-msgs"[^>]*>—</);
     assert.match(invMatch, /data-testid="hub-lateral-bot-msgs"[^>]*>—</);
 
-    const ativoMatch = dom.match(/data-testid="cenario-ativo">([\s\S]*)$/)?.[1] || '';
+    const ativoMatch = dom.match(/data-testid="cenario-ativo">([\s\S]*?)data-testid="cenario-troca-a-b"/)?.[1] || '';
     assert.match(ativoMatch, /data-testid="hub-lateral-email"[^>]*>contato@alpha\.com\.br</);
     const respMatch = ativoMatch.match(/data-testid="respostas-json">([^<]*)<\/span>/);
     assert.ok(respMatch, 'respostas-json presente');
@@ -209,6 +271,21 @@ test('HubAtendimentoPainelLateral valida RBAC, escopo grupo/empresa, parse estri
         empresa_id: 'emp-A',
         group_id: 'grp-1',
         motivo: 'Solicitação do operador',
+      },
+    ]);
+
+    assert.match(dom, /data-motivo-ao-trocar-para-b=""/);
+    const trocaMatch = dom.match(/data-testid="cenario-troca-a-b">([\s\S]*)$/)?.[1] || '';
+    assert.doesNotMatch(trocaMatch, /data-testid="hub-lateral-erro"|Erro tardio de A/);
+    const trocaJsonMatch = trocaMatch.match(/data-testid="transferencias-troca-json">([^<]*)<\/span>/);
+    assert.ok(trocaJsonMatch, 'transferencias-troca-json presente');
+    assert.deepEqual(JSON.parse(trocaJsonMatch[1]), [
+      {
+        conversa_id: 'conv-B',
+        cliente_id: 'cli-B',
+        empresa_id: 'emp-A',
+        group_id: 'grp-1',
+        motivo: 'Motivo de B',
       },
     ]);
   } finally {
