@@ -2945,3 +2945,8 @@ Arvore original EXETPS: 1.839 arquivos, 2.438.903.826 bytes, todos equivalentes 
 
 - API e web `117b6ac0`, prontidão HTTP 200, retorno `1936c057` preservado. Agendador recuperado com backup `0940a570` restaurado e verificado no HD. Aceite com login pendente. R2 não executado. [Recibo e roteiro](docs/HANDOFF_ATUAL.md).
 
+
+## Notas preservadas da PR #702
+
+## Revisões locais do Codex no Windows — 12/12/2026
+A #702 permite localizar os chats por título e validar o HD sozinho ou os dois chats locais. O menu CMD reúne os dois modos no mesmo instalador. Dez testes e duas simulações isoladas com GitHub e sessões fictícias passaram. Falta confirmar os turnos e a consulta após novo logon no Windows do HD. O executor GitHub permanece separado. Sem mudança na HML ou em produção.
