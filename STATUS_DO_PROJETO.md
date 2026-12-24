@@ -2945,3 +2945,8 @@ Arvore original EXETPS: 1.839 arquivos, 2.438.903.826 bytes, todos equivalentes 
 
 - API e web `117b6ac0`, prontidão HTTP 200, retorno `1936c057` preservado. Agendador recuperado com backup `0940a570` restaurado e verificado no HD. Aceite com login pendente. R2 não executado. [Recibo e roteiro](docs/HANDOFF_ATUAL.md).
 
+
+## Notas preservadas da PR #695
+
+## Proposta de MCP remoto de leitura na HML (12/12/2026)
+Branch isolada sobre `7eacc4227`. [Roteiro de validação](scripts/erp-mcp-hml.md). Passaram 18 testes locais sintéticos e inicialização, listagem e ping com cliente MCP HTTP. Sem publicação, alterações de acesso ou aceite. O HD deve confirmar identidade SSH e sessão de consulta por empresa, validar o proxy e comprovar renovação e recusa de escopo indevido antes de uso contínuo. A consulta operacional conta vínculos elegíveis, distinta do total do Grupo. A fila vigente de entrega do ERP permanece abaixo.
