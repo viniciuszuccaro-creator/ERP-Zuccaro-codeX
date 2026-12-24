@@ -96,7 +96,12 @@ export async function calcularImpostosItem(params) {
   const tipo_contribuinte_destinatario =
     tipoContribuinteParam || tipo_contribuinte || '1 - Contribuinte';
 
-  const round2 = (v) => Math.round((Number(v || 0) + Number.EPSILON) * 100) / 100;
+  const round2 = (v) => {
+    const num = Number(v || 0);
+    if (!Number.isFinite(num)) return 0;
+    const sign = num < 0 ? -1 : 1;
+    return (sign * Math.round(Number(`${Math.abs(num).toFixed(6)}e2`))) / 100;
+  };
   const valor_total = round2(valor_unitario * quantidade);
   const operacao_interna = uf_emitente === uf_destinatario;
   

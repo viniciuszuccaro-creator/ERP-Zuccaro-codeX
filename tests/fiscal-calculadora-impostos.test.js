@@ -84,6 +84,27 @@ test('calcularImpostosItem aceita chaves canonicas e legadas sem ignorar regime 
       assert.ok(resRegime.total_impostos >= 0, `${regime} nao pode ter total de impostos negativo`);
       assert.ok(resRegime.valor_com_impostos >= resRegime.valor_total, `${regime} nao pode gerar desconto indevido`);
     }
+
+    const resMeioCentavo = await calcularImpostosItem({
+      valor_unitario: 13.25,
+      quantidade: 1,
+      ncm: '73089090',
+      cfop: '5102',
+      uf_emitente: 'SP',
+      uf_destinatario: 'SP',
+      regime_tributario_emitente: 'Lucro Presumido',
+      tipo_contribuinte_destinatario: '1 - Contribuinte',
+      incluir_ipi: false,
+    });
+    assert.equal(resMeioCentavo.icms.valor, 2.39);
+    const somaMeioCentavo =
+      resMeioCentavo.icms.valor +
+      resMeioCentavo.ipi.valor +
+      resMeioCentavo.pis.valor +
+      resMeioCentavo.cofins.valor +
+      resMeioCentavo.difal.valor +
+      resMeioCentavo.difal.fcp_valor;
+    assert.equal(resMeioCentavo.total_impostos, Number(somaMeioCentavo.toFixed(2)));
   } finally {
     fs.unlinkSync(tmpFile);
   }
