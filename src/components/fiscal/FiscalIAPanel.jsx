@@ -200,17 +200,24 @@ export default function FiscalIAPanel({
     }
   };
 
-  const cbsIbs = rotuloCbsIbs(resumoFiscal);
+  const resumoValido =
+    resumoFiscal &&
+    typeof resumoFiscal === 'object' &&
+    notaPertenceAoEscopo(resumoFiscal, { empresaId, groupId })
+      ? resumoFiscal
+      : null;
+
+  const cbsIbs = rotuloCbsIbs(resumoValido);
   const regime = empresaAtual?.regime_tributario || 'Não informado';
   const vigencia = empresaAtual?.regime_vigencia || empresaAtual?.vigencia_regime || '—';
-  const finalidade = resumoFiscal?.finalidade_operacao || '—';
+  const finalidade = resumoValido?.finalidade_operacao || '—';
   const consumidorFinal =
-    resumoFiscal?.consumidor_final === true
+    resumoValido?.consumidor_final === true
       ? 'Sim'
-      : resumoFiscal?.consumidor_final === false
+      : resumoValido?.consumidor_final === false
       ? 'Não'
       : '—';
-  const contribuinte = resumoFiscal?.tipo_contribuinte || '—';
+  const contribuinte = resumoValido?.tipo_contribuinte || '—';
 
   const tipoIcon = { risco: AlertTriangle, oportunidade: TrendingUp, alerta: AlertTriangle };
   const tipoColor = {
@@ -250,22 +257,30 @@ export default function FiscalIAPanel({
             <span className="text-slate-500">Vigência:</span>{' '}
             <strong data-testid="fiscal-ia-vigencia">{vigencia}</strong>
           </div>
-          <div>
-            <span className="text-slate-500">Finalidade:</span>{' '}
-            <strong data-testid="fiscal-ia-finalidade">{finalidade}</strong>
-          </div>
-          <div>
-            <span className="text-slate-500">Consumidor final:</span>{' '}
-            <strong data-testid="fiscal-ia-consumidor-final">{consumidorFinal}</strong>
-          </div>
-          <div>
-            <span className="text-slate-500">Contribuinte:</span>{' '}
-            <strong data-testid="fiscal-ia-contribuinte">{contribuinte}</strong>
-          </div>
-          <div>
-            <span className="text-slate-500">CBS/IBS ({cbsIbs.texto}):</span>{' '}
-            <strong data-testid="fiscal-ia-cbs-ibs">{cbsIbs.cbs} / {cbsIbs.ibs}</strong>
-          </div>
+          {resumoValido ? (
+            <>
+              <div>
+                <span className="text-slate-500">Finalidade:</span>{' '}
+                <strong data-testid="fiscal-ia-finalidade">{finalidade}</strong>
+              </div>
+              <div>
+                <span className="text-slate-500">Consumidor final:</span>{' '}
+                <strong data-testid="fiscal-ia-consumidor-final">{consumidorFinal}</strong>
+              </div>
+              <div>
+                <span className="text-slate-500">Contribuinte:</span>{' '}
+                <strong data-testid="fiscal-ia-contribuinte">{contribuinte}</strong>
+              </div>
+              <div>
+                <span className="text-slate-500">CBS/IBS ({cbsIbs.texto}):</span>{' '}
+                <strong data-testid="fiscal-ia-cbs-ibs">{cbsIbs.cbs} / {cbsIbs.ibs}</strong>
+              </div>
+            </>
+          ) : (
+            <div data-testid="fiscal-ia-resumo-pendente" className="col-span-2 text-slate-500">
+              Resumo fiscal da operação ainda não carregado para este estabelecimento.
+            </div>
+          )}
         </div>
 
         <div className="grid grid-cols-2 gap-2 md:grid-cols-4">

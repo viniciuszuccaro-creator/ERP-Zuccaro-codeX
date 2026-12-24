@@ -41,6 +41,15 @@ test('FiscalIAPanel valida RBAC, contexto, escopo grupo/empresa, regime/CBS-IBS 
 
     function Harness() {
       const [empTroca, setEmpTroca] = useState(EMP_A);
+      const [resumoTroca, setResumoTroca] = useState({
+        empresa_id: 'emp-A',
+        group_id: 'grp-1',
+        finalidade_operacao: 'Revenda A',
+        consumidor_final: false,
+        tipo_contribuinte: '1 - Contribuinte',
+        cbs_valor: 9.0,
+        ibs_valor: 1.0,
+      });
 
       useEffect(() => {
         const t = setTimeout(() => {
@@ -48,10 +57,25 @@ test('FiscalIAPanel valida RBAC, contexto, escopo grupo/empresa, regime/CBS-IBS 
           document.querySelector('[data-testid="cenario-troca-tardia"] [data-testid="fiscal-ia-btn-analisar"]')?.click();
           setTimeout(() => {
             setEmpTroca(EMP_B);
+            setTimeout(() => {
+              const trocaBox = document.querySelector('[data-testid="cenario-troca-tardia"]');
+              const temFinalidade = Boolean(trocaBox?.querySelector('[data-testid="fiscal-ia-finalidade"]'));
+              const temPendente = Boolean(trocaBox?.querySelector('[data-testid="fiscal-ia-resumo-pendente"]'));
+              document.body.setAttribute('data-troca-sem-resumo-b-oculto', String(!temFinalidade && temPendente));
+              setTimeout(() => {
+                setResumoTroca({
+                  empresa_id: 'emp-B',
+                  group_id: 'grp-1',
+                  finalidade_operacao: 'Uso/Consumo B',
+                  consumidor_final: true,
+                  tipo_contribuinte: '9 - Não Contribuinte',
+                });
+                setTimeout(() => {
+                  document.body.setAttribute('data-harness-ready', 'true');
+                }, 80);
+              }, 80);
+            }, 30);
           }, 25);
-          setTimeout(() => {
-            document.body.setAttribute('data-harness-ready', 'true');
-          }, 180);
         }, 50);
         return () => clearTimeout(t);
       }, []);
@@ -76,7 +100,32 @@ test('FiscalIAPanel valida RBAC, contexto, escopo grupo/empresa, regime/CBS-IBS 
               empresaAtual={EMP_A}
               grupoAtual={{ id: 'grp-1' }}
               notas={[{ id: 'n-inv', status: 'Autorizada', valor_total: '0x10', empresa_id: 'emp-A', group_id: 'grp-1' }]}
-              resumoFiscal={{ finalidade_operacao: 'Uso/Consumo', consumidor_final: true, tipo_contribuinte: '9 - Não Contribuinte', cbs_ibs_status: 'indisponivel' }}
+              resumoFiscal={{
+                empresa_id: 'emp-A',
+                group_id: 'grp-1',
+                finalidade_operacao: 'Uso/Consumo',
+                consumidor_final: true,
+                tipo_contribuinte: '9 - Não Contribuinte',
+                cbs_ibs_status: 'indisponivel',
+              }}
+            />
+          </div>
+
+          <div data-testid="cenario-resumo-outro-grupo">
+            <FiscalIAPanel
+              permitido={true}
+              empresaAtual={EMP_A}
+              grupoAtual={{ id: 'grp-1' }}
+              notas={NOTAS}
+              resumoFiscal={{
+                empresa_id: 'emp-A',
+                group_id: 'grp-2',
+                finalidade_operacao: 'VAZOU_OUTRO_GRUPO',
+                consumidor_final: true,
+                tipo_contribuinte: '9 - Não Contribuinte',
+                cbs_valor: 5.0,
+                ibs_valor: 2.0,
+              }}
             />
           </div>
 
@@ -88,6 +137,8 @@ test('FiscalIAPanel valida RBAC, contexto, escopo grupo/empresa, regime/CBS-IBS 
               grupoAtual={{ id: 'grp-1' }}
               notas={NOTAS}
               resumoFiscal={{
+                empresa_id: 'emp-A',
+                group_id: 'grp-1',
                 finalidade_operacao: 'Revenda',
                 consumidor_final: false,
                 tipo_contribuinte: '1 - Contribuinte',
@@ -107,6 +158,7 @@ test('FiscalIAPanel valida RBAC, contexto, escopo grupo/empresa, regime/CBS-IBS 
               empresaAtual={empTroca}
               grupoAtual={{ id: 'grp-1' }}
               notas={NOTAS}
+              resumoFiscal={resumoTroca}
               onAnalisar={async () => {
                 await new Promise((r) => setTimeout(r, 90));
                 return { insights: [{ tipo: 'risco', titulo: 'VAZOU_RESPOSTA_A', descricao: 'Nao deve aparecer em B' }] };
@@ -168,11 +220,15 @@ test('FiscalIAPanel valida RBAC, contexto, escopo grupo/empresa, regime/CBS-IBS 
     assert.match(dom, /data-testid="fiscal-ia-contexto-incompleto"/);
     assert.match(dom, /data-testid="fiscal-ia-indisponivel"/);
 
-    const invMatch = dom.match(/data-testid="cenario-invalido">([\s\S]*?)data-testid="cenario-ativo"/)?.[1] || '';
+    const invMatch = dom.match(/data-testid="cenario-invalido">([\s\S]*?)data-testid="cenario-resumo-outro-grupo"/)?.[1] || '';
     assert.match(invMatch, /data-testid="fiscal-ia-faturado"[^>]*>—</);
     assert.match(invMatch, /Indisponível/);
     assert.match(invMatch, /Uso\/Consumo/);
     assert.doesNotMatch(invMatch, /0x10|NaN/);
+
+    const outroGrpMatch = dom.match(/data-testid="cenario-resumo-outro-grupo">([\s\S]*?)data-testid="cenario-ativo"/)?.[1] || '';
+    assert.match(outroGrpMatch, /data-testid="fiscal-ia-resumo-pendente"/);
+    assert.doesNotMatch(outroGrpMatch, /VAZOU_OUTRO_GRUPO|fiscal-ia-finalidade|fiscal-ia-cbs-ibs/);
 
     const ativoMatch = dom.match(/data-testid="cenario-ativo">([\s\S]*?)data-testid="cenario-troca-tardia"/)?.[1] || '';
     assert.match(ativoMatch, /Lucro Presumido/);
@@ -184,10 +240,12 @@ test('FiscalIAPanel valida RBAC, contexto, escopo grupo/empresa, regime/CBS-IBS 
     assert.match(ativoMatch, /Crédito PIS\/COFINS/);
     assert.doesNotMatch(ativoMatch, /99\.999|88\.888/);
 
+    assert.match(dom, /data-troca-sem-resumo-b-oculto="true"/);
     const trocaMatch = dom.match(/data-testid="cenario-troca-tardia">([\s\S]*)$/)?.[1] || '';
     assert.match(trocaMatch, /Simples Nacional/);
+    assert.match(trocaMatch, /Uso\/Consumo B/);
     assert.match(trocaMatch, /Ainda não calculado/);
-    assert.doesNotMatch(trocaMatch, /VAZOU_RESPOSTA_A/);
+    assert.doesNotMatch(trocaMatch, /VAZOU_RESPOSTA_A|Revenda A/);
   } finally {
     server.closeAllConnections?.();
     server.close();
