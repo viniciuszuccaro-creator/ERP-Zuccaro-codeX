@@ -123,16 +123,25 @@ export async function calcularImpostosItem(params) {
     icms_valor = (base_calculo * icms_aliquota) / 100;
   }
   
-  // Calcula DIFAL (apenas operações interestaduais para não contribuinte)
+  // Calcula DIFAL (apenas operações interestaduais para não contribuinte, sem gerar crédito negativo)
   let difal_valor = 0;
   let icms_destino_aliquota = 0;
   let icms_origem_aliquota = 0;
   
-  if (!operacao_interna && tipo_contribuinte_destinatario !== '1 - Contribuinte') {
+  if (
+    !operacao_interna &&
+    tipo_contribuinte_destinatario !== '1 - Contribuinte' &&
+    regime_tributario_emitente !== 'Simples Nacional' &&
+    regime_tributario_emitente !== 'MEI'
+  ) {
     icms_destino_aliquota = aliquotas.icms; // Alíquota interna do destino
     icms_origem_aliquota = ICMS_INTERESTADUAL[uf_destinatario] || 12;
-    difal_valor = ((icms_destino_aliquota - icms_origem_aliquota) * base_calculo) / 100;
+    const diff_aliquota = Math.max(0, icms_destino_aliquota - icms_origem_aliquota);
+    difal_valor = (diff_aliquota * base_calculo) / 100;
   }
+
+  const fcp_aliquota = difal_valor > 0 ? 2.0 : 0; // Fundo de Combate à Pobreza (padrão 2%)
+  const fcp_valor = difal_valor > 0 ? (difal_valor * fcp_aliquota) / 100 : 0;
   
   // Calcula PIS e COFINS
   const pis_aliquota = aliquotas.pis;
@@ -141,8 +150,8 @@ export async function calcularImpostosItem(params) {
   const cofins_aliquota = aliquotas.cofins;
   const cofins_valor = (valor_total * cofins_aliquota) / 100;
   
-  // Total de impostos
-  const total_impostos = icms_valor + ipi_valor + pis_valor + cofins_valor + difal_valor;
+  // Total de impostos (conciliado com as parcelas e calcularImpostosNFe)
+  const total_impostos = icms_valor + ipi_valor + pis_valor + cofins_valor + difal_valor + fcp_valor;
   
   return {
     valor_total,
@@ -171,12 +180,12 @@ export async function calcularImpostosItem(params) {
       valor: difal_valor,
       icms_destino_aliquota,
       icms_origem_aliquota,
-      fcp_aliquota: 2.0, // Fundo de Combate à Pobreza (padrão 2%)
-      fcp_valor: (difal_valor * 2) / 100
+      fcp_aliquota,
+      fcp_valor
     },
     total_impostos,
     valor_com_impostos: valor_total + total_impostos,
-    carga_tributaria_percentual: (total_impostos / valor_total) * 100
+    carga_tributaria_percentual: valor_total > 0 ? (total_impostos / valor_total) * 100 : 0
   };
 }
 

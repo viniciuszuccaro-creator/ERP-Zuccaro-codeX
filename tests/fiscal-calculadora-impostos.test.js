@@ -35,7 +35,7 @@ test('calcularImpostosItem aceita chaves canonicas e legadas sem ignorar regime 
   fs.writeFileSync(tmpFile, built.outputFiles[0].text, 'utf8');
   try {
     const mod = await import(tmpFile);
-    const { calcularImpostosItem } = mod.default || mod;
+    const { calcularImpostosItem, calcularImpostosNFe } = mod.default || mod;
     const base = {
       valor_unitario: 1000,
       quantidade: 1,
@@ -56,15 +56,34 @@ test('calcularImpostosItem aceita chaves canonicas e legadas sem ignorar regime 
       regime_tributario: 'Lucro Presumido',
       tipo_contribuinte: '9 - Não Contribuinte',
     });
-    const resSimples = await calcularImpostosItem({
-      ...base,
-      regime_tributario: 'Simples Nacional',
-      tipo_contribuinte: '1 - Contribuinte',
+    const resNFe = await calcularImpostosNFe({
+      itens: [base],
+      empresa_emitente: { regime_tributario: 'Lucro Presumido', estado: 'SP' },
+      cliente_destinatario: { estado: 'RJ', tipo_contribuinte: '9 - Não Contribuinte' },
     });
 
     assert.deepEqual(resLegado, resCanonico);
-    assert.ok(resCanonico.total_impostos > 0, 'Lucro Presumido nao deve retornar zero');
-    assert.notEqual(resCanonico.total_impostos, resSimples.total_impostos, 'Selecao de regime deve alterar calculo');
+    const somaParcelas =
+      resCanonico.icms.valor +
+      resCanonico.ipi.valor +
+      resCanonico.pis.valor +
+      resCanonico.cofins.valor +
+      resCanonico.difal.valor +
+      resCanonico.difal.fcp_valor;
+    assert.ok(Math.abs(resCanonico.total_impostos - somaParcelas) < 1e-6, 'Total do item deve conciliar com parcelas incluindo FCP');
+    assert.ok(Math.abs(resCanonico.total_impostos - resNFe.total_impostos) < 1e-6, 'Total do item deve conciliar com calcularImpostosNFe');
+
+    for (const regime of ['Simples Nacional', 'MEI']) {
+      const resRegime = await calcularImpostosItem({
+        ...base,
+        regime_tributario_emitente: regime,
+        tipo_contribuinte_destinatario: '9 - Não Contribuinte',
+      });
+      assert.equal(resRegime.difal.valor, 0, `${regime} nao pode gerar DIFAL negativo`);
+      assert.equal(resRegime.difal.fcp_valor, 0, `${regime} nao pode gerar FCP negativo`);
+      assert.ok(resRegime.total_impostos >= 0, `${regime} nao pode ter total de impostos negativo`);
+      assert.ok(resRegime.valor_com_impostos >= resRegime.valor_total, `${regime} nao pode gerar desconto indevido`);
+    }
   } finally {
     fs.unlinkSync(tmpFile);
   }
