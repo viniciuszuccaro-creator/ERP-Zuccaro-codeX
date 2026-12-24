@@ -82,12 +82,19 @@ export async function calcularImpostosItem(params) {
     quantidade,
     ncm,
     cfop,
-    regime_tributario_emitente = 'Simples Nacional',
+    regime_tributario_emitente: regimeEmitenteParam,
+    regime_tributario,
     uf_emitente,
     uf_destinatario,
-    tipo_contribuinte_destinatario = '1 - Contribuinte',
+    tipo_contribuinte_destinatario: tipoContribuinteParam,
+    tipo_contribuinte,
     incluir_ipi = false
   } = params;
+
+  const regime_tributario_emitente =
+    regimeEmitenteParam || regime_tributario || 'Simples Nacional';
+  const tipo_contribuinte_destinatario =
+    tipoContribuinteParam || tipo_contribuinte || '1 - Contribuinte';
 
   const valor_total = valor_unitario * quantidade;
   const operacao_interna = uf_emitente === uf_destinatario;

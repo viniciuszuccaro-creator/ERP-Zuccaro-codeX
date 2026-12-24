@@ -34,7 +34,11 @@ export default function CalculadoraImpostos({
   const [resultado, setResultado] = useState(null);
 
   const handleCalcular = async () => {
-    const calc = await calcularImpostosItem(dados);
+    const calc = await calcularImpostosItem({
+      ...dados,
+      regime_tributario_emitente: dados.regime_tributario,
+      tipo_contribuinte_destinatario: dados.tipo_contribuinte,
+    });
     setResultado(calc);
     
     if (onCalculado) {
