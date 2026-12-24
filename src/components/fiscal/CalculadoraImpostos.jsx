@@ -13,14 +13,15 @@ import { formatarMoeda, formatarPercentual } from '../lib/validacoes';
 function parseValorEstrito(valor) {
   if (typeof valor === 'number') {
     if (!Number.isFinite(valor) || valor <= 0) return 0;
-    const cents = Math.round(valor * 100);
-    if (cents <= 0 || Math.abs(valor * 100 - cents) > 1e-9) return 0;
-    return cents / 100;
+    const rounded = Number(valor.toFixed(2));
+    if (rounded <= 0 || Math.abs(valor - rounded) > 1e-12) return 0;
+    return rounded;
   }
   const trimmed = String(valor ?? '').trim();
   if (!/^\d+(?:\.\d{1,2})?$/.test(trimmed)) return 0;
-  const num = Number(trimmed);
-  return Number.isFinite(num) && num > 0 ? num : 0;
+  const [intPart, decPart = ''] = trimmed.split('.');
+  const cents = Number(intPart) * 100 + Number(decPart.padEnd(2, '0'));
+  return Number.isSafeInteger(cents) && cents > 0 ? cents / 100 : 0;
 }
 
 function parseQuantidadeEstrita(valor) {

@@ -109,6 +109,18 @@ test('calcularImpostosItem aceita chaves canonicas e legadas sem ignorar regime 
       incluir_ipi: false,
     });
     assert.equal(resSemDuplaAproximacao.valor_total, 13.24);
+    const resMeioCentavoAlto = await calcularImpostosItem({
+      valor_unitario: 45515.75,
+      quantidade: 1,
+      ncm: '73089090',
+      cfop: '5102',
+      uf_emitente: 'SP',
+      uf_destinatario: 'SP',
+      regime_tributario_emitente: 'Lucro Presumido',
+      tipo_contribuinte_destinatario: '1 - Contribuinte',
+      incluir_ipi: false,
+    });
+    assert.equal(resMeioCentavoAlto.icms.valor, 8192.84);
     const somaMeioCentavo =
       resMeioCentavo.icms.valor +
       resMeioCentavo.ipi.valor +
@@ -200,8 +212,20 @@ test('CalculadoraImpostos passa regime_tributario e tipo_contribuinte ao motor e
                               setTimeout(() => {
                                 valorBtn?.click();
                                 setTimeout(() => {
-                                  document.body.setAttribute('data-harness-ready', 'true');
-                                }, 80);
+                                  setInput(valorInput, '150000.14');
+                                  setTimeout(() => {
+                                    valorBtn?.click();
+                                    setTimeout(() => {
+                                      setInput(valorInput, '45515.75');
+                                      setTimeout(() => {
+                                        valorBtn?.click();
+                                        setTimeout(() => {
+                                          document.body.setAttribute('data-harness-ready', 'true');
+                                        }, 80);
+                                      }, 30);
+                                    }, 40);
+                                  }, 30);
+                                }, 40);
                               }, 30);
                             }, 40);
                           }, 30);
@@ -362,9 +386,9 @@ test('CalculadoraImpostos passa regime_tributario e tipo_contribuinte ao motor e
     assert.match(dom, /data-valor-0001-alerta="true"/);
     const valorMatch = dom.match(/data-testid="valor-calls-json">([^<]*)<\/span>/);
     assert.ok(valorMatch, 'valor-calls-json presente');
-    assert.deepEqual(JSON.parse(valorMatch[1]), [13.25]);
+    assert.deepEqual(JSON.parse(valorMatch[1]), [13.25, 150000.14, 45515.75]);
     const valorBoxDom = dom.match(/data-testid="cenario-valor-validacao">([\s\S]*?)<\/div><\/div><\/div>/)?.[0] || dom;
-    assert.match(valorBoxDom, /R\$(?:&nbsp;|\s)*13,25/);
+    assert.match(valorBoxDom, /R\$(?:&nbsp;|\s)*8\.192,84/);
   } finally {
     server.closeAllConnections?.();
     server.close();
