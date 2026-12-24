@@ -10,6 +10,22 @@ import { Calculator, TrendingUp, AlertTriangle } from 'lucide-react';
 import { calcularImpostosItem } from '../lib/calculoImpostos';
 import { formatarMoeda, formatarPercentual } from '../lib/validacoes';
 
+function parseValorEstrito(valor) {
+  if (typeof valor === 'number') return Number.isFinite(valor) && valor > 0 ? valor : 0;
+  const trimmed = String(valor ?? '').trim();
+  if (!/^\d+(?:\.\d+)?$/.test(trimmed)) return 0;
+  const num = Number(trimmed);
+  return Number.isFinite(num) && num > 0 ? num : 0;
+}
+
+function parseQuantidadeEstrita(valor) {
+  if (typeof valor === 'number') return Number.isSafeInteger(valor) && valor > 0 ? valor : 0;
+  const trimmed = String(valor ?? '').trim();
+  if (!/^\d+$/.test(trimmed)) return 0;
+  const num = Number(trimmed);
+  return Number.isSafeInteger(num) && num > 0 ? num : 0;
+}
+
 /**
  * Calculadora de Impostos Interativa
  * Calcula ICMS, PIS, COFINS, IPI e DIFAL
@@ -81,16 +97,18 @@ export default function CalculadoraImpostos({
               <Input
                 type="number"
                 step="0.01"
+                data-testid="calc-input-valor"
                 value={dados.valor_unitario}
-                onChange={(e) => setDados({...dados, valor_unitario: parseFloat(e.target.value) || 0})}
+                onChange={(e) => setDados({...dados, valor_unitario: parseValorEstrito(e.target.value)})}
               />
             </div>
             <div>
               <Label>Quantidade</Label>
               <Input
                 type="number"
+                data-testid="calc-input-quantidade"
                 value={dados.quantidade}
-                onChange={(e) => setDados({...dados, quantidade: parseInt(e.target.value, 10) || 0})}
+                onChange={(e) => setDados({...dados, quantidade: parseQuantidadeEstrita(e.target.value)})}
               />
             </div>
           </div>

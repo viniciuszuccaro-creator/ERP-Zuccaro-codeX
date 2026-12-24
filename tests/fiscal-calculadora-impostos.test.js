@@ -128,17 +128,52 @@ test('CalculadoraImpostos passa regime_tributario e tipo_contribuinte ao motor e
 
     function Harness() {
       const [calcLP, setCalcLP] = useState(null);
+      const [qtdCalls, setQtdCalls] = useState([]);
 
       useEffect(() => {
+        const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
         const t = setTimeout(() => {
-          document.querySelectorAll('button').forEach((b) => {
-            if (b.textContent?.includes('Calcular Impostos')) {
-              b.click();
-            }
+          ['cenario-simples', 'cenario-mei', 'cenario-lp-30'].forEach((id) => {
+            const btn = Array.from(document.querySelectorAll('[data-testid="' + id + '"] button')).find((b) =>
+              b.textContent?.includes('Calcular Impostos')
+            );
+            btn?.click();
           });
+
+          const qtdBox = document.querySelector('[data-testid="cenario-qtd-validacao"]');
+          const qtdInput = qtdBox?.querySelector('[data-testid="calc-input-quantidade"]');
+          const qtdBtn = Array.from(qtdBox?.querySelectorAll('button') || []).find((b) =>
+            b.textContent?.includes('Calcular Impostos')
+          );
+
+          const setQtdAndClick = (val) => {
+            if (qtdInput) {
+              setter.call(qtdInput, val);
+              qtdInput.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+          };
+
+          setQtdAndClick('1.5');
           setTimeout(() => {
-            document.body.setAttribute('data-harness-ready', 'true');
-          }, 140);
+            qtdBtn?.click();
+            setTimeout(() => {
+              document.body.setAttribute('data-qtd-15-alerta', String(Boolean(qtdBox?.textContent?.includes('Cálculo indisponível'))));
+              setQtdAndClick('1e2');
+              setTimeout(() => {
+                qtdBtn?.click();
+                setTimeout(() => {
+                  document.body.setAttribute('data-qtd-1e2-alerta', String(Boolean(qtdBox?.textContent?.includes('Cálculo indisponível'))));
+                  setQtdAndClick('2');
+                  setTimeout(() => {
+                    qtdBtn?.click();
+                    setTimeout(() => {
+                      document.body.setAttribute('data-harness-ready', 'true');
+                    }, 80);
+                  }, 30);
+                }, 40);
+              }, 30);
+            }, 40);
+          }, 30);
         }, 120);
         return () => clearTimeout(t);
       }, []);
@@ -172,6 +207,14 @@ test('CalculadoraImpostos passa regime_tributario e tipo_contribuinte ao motor e
                   onCalculado={setCalcLP}
                 />
                 <span data-testid="calc-json">{JSON.stringify(calcLP)}</span>
+              </div>
+              <div data-testid="cenario-qtd-validacao">
+                <CalculadoraImpostos
+                  valorInicial={100}
+                  regimeInicial="Lucro Presumido"
+                  onCalculado={(c) => setQtdCalls((prev) => [...prev, c.valor_total])}
+                />
+                <span data-testid="qtd-calls-json">{JSON.stringify(qtdCalls)}</span>
               </div>
             </TooltipProvider>
           </UserProvider>
@@ -240,7 +283,7 @@ test('CalculadoraImpostos passa regime_tributario e tipo_contribuinte ao motor e
     assert.match(meiMatch, /Resultado do Cálculo/);
     assert.doesNotMatch(meiMatch, /DIFAL Aplicável/);
 
-    const lpMatch = dom.match(/data-testid="cenario-lp-30">([\s\S]*)$/)?.[1] || '';
+    const lpMatch = dom.match(/data-testid="cenario-lp-30">([\s\S]*?)data-testid="cenario-qtd-validacao"/)?.[1] || '';
     assert.match(lpMatch, /DIFAL Aplicável/);
 
     const totalBrl = lpMatch.match(/Total Impostos<\/p><p[^>]*>(R\$(?:&nbsp;|\s)*[\d.,]+)<\/p>/)?.[1];
@@ -261,6 +304,12 @@ test('CalculadoraImpostos passa regime_tributario e tipo_contribuinte ao motor e
     assert.ok(totalImpostosCents > 0, 'Total de impostos exibido maior que zero');
     assert.equal(somaParcelasCents, totalImpostosCents, 'Soma dos centavos das parcelas exibidas deve bater com Total Impostos exibido');
     assert.equal(valorComImpCents, 3000 + totalImpostosCents, 'Valor com Impostos exibido deve bater com 30,00 + Total Impostos');
+
+    assert.match(dom, /data-qtd-15-alerta="true"/);
+    assert.match(dom, /data-qtd-1e2-alerta="true"/);
+    const qtdMatch = dom.match(/data-testid="qtd-calls-json">([^<]*)<\/span>/);
+    assert.ok(qtdMatch, 'qtd-calls-json presente');
+    assert.deepEqual(JSON.parse(qtdMatch[1]), [200]);
   } finally {
     server.closeAllConnections?.();
     server.close();
