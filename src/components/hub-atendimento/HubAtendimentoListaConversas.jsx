@@ -39,20 +39,43 @@ function conversaPertenceAoEscopo(conversa, { empresaId, groupId }) {
   return emp.ok && emp.valor === String(empresaId) && grp.ok && grp.valor === String(groupId);
 }
 
-function parseNumeroEstrito(valor) {
-  if (typeof valor === 'number') return Number.isFinite(valor) ? valor : null;
+function parseContagemNaoNegativa(valor) {
+  if (typeof valor === 'number') {
+    return Number.isSafeInteger(valor) && valor >= 0 ? valor : null;
+  }
   if (typeof valor === 'string') {
     const trimmed = valor.trim();
-    if (!/^-?\d+(?:\.\d+)?$/.test(trimmed)) return null;
+    if (!/^\d+$/.test(trimmed)) return null;
     const num = Number(trimmed);
-    return Number.isFinite(num) ? num : null;
+    return Number.isSafeInteger(num) && num >= 0 ? num : null;
   }
   return null;
 }
 
 function formatarHoraSP(valor) {
   if (!valor) return '—';
-  const d = new Date(valor);
+  const str = String(valor).trim();
+  const isoMatch = str.match(/^(\d{4})-(\d{2})-(\d{2})(?:T(\d{2}):(\d{2})(?::(\d{2}))?)?/);
+  if (isoMatch) {
+    const ano = Number(isoMatch[1]);
+    const mes = Number(isoMatch[2]);
+    const dia = Number(isoMatch[3]);
+    const check = new Date(Date.UTC(ano, mes - 1, dia));
+    if (
+      check.getUTCFullYear() !== ano ||
+      check.getUTCMonth() + 1 !== mes ||
+      check.getUTCDate() !== dia
+    ) {
+      return '—';
+    }
+    if (isoMatch[4] !== undefined) {
+      const hora = Number(isoMatch[4]);
+      const min = Number(isoMatch[5]);
+      const seg = isoMatch[6] !== undefined ? Number(isoMatch[6]) : 0;
+      if (hora > 23 || min > 59 || seg > 59) return '—';
+    }
+  }
+  const d = new Date(str);
   if (Number.isNaN(d.getTime())) return '—';
   return new Intl.DateTimeFormat('pt-BR', {
     hour: '2-digit',
@@ -124,7 +147,7 @@ export default function HubAtendimentoListaConversas({
     );
   }
 
-  const naoAtribuidasNum = parseNumeroEstrito(metricas?.naoAtribuidas);
+  const naoAtribuidasNum = parseContagemNaoNegativa(metricas?.naoAtribuidas);
   const selecionar = onSelecionarConversa || setConversaSelecionada;
 
   return (
@@ -135,7 +158,7 @@ export default function HubAtendimentoListaConversas({
             Conversas ({Array.isArray(conversasEscopo) ? conversasEscopo.length : '—'})
           </span>
           <Badge variant="outline" data-testid="hub-lista-novas" className="border-sky-200 bg-white text-xs tabular-nums">
-            {naoAtribuidasNum === null ? '—' : `${Math.round(naoAtribuidasNum)} novas`}
+            {naoAtribuidasNum === null ? '—' : `${naoAtribuidasNum} novas`}
           </Badge>
         </CardTitle>
       </CardHeader>

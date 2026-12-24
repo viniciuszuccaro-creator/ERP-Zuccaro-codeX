@@ -95,6 +95,24 @@ test('HubAtendimentoListaConversas valida RBAC, contexto, grupo/empresa divergen
             <HubAtendimentoListaConversas permitido={true} empresaAtual={{ id: 'emp-A' }} grupoAtual={{ id: 'grp-1' }} conversasFiltradas={null} metricas={{ naoAtribuidas: '0x10' }} />
           </div>
 
+          <div data-testid="cenario-negativo">
+            <HubAtendimentoListaConversas permitido={true} empresaAtual={{ id: 'emp-A' }} grupoAtual={{ id: 'grp-1' }} conversasFiltradas={[]} metricas={{ naoAtribuidas: -2 }} />
+          </div>
+
+          <div data-testid="cenario-decimal">
+            <HubAtendimentoListaConversas permitido={true} empresaAtual={{ id: 'emp-A' }} grupoAtual={{ id: 'grp-1' }} conversasFiltradas={[]} metricas={{ naoAtribuidas: '1.6' }} />
+          </div>
+
+          <div data-testid="cenario-data-impossivel">
+            <HubAtendimentoListaConversas
+              permitido={true}
+              empresaAtual={{ id: 'emp-A' }}
+              grupoAtual={{ id: 'grp-1' }}
+              conversasFiltradas={[{ ...CONVERSAS[0], id: 'conv-data-inv', data_ultima_mensagem: '2026-02-30T01:30:00Z' }]}
+              metricas={{ naoAtribuidas: 0 }}
+            />
+          </div>
+
           <div data-testid="cenario-ativo">
             <HubAtendimentoListaConversas
               permitido={true}
@@ -161,10 +179,23 @@ test('HubAtendimentoListaConversas valida RBAC, contexto, grupo/empresa divergen
     assert.match(dom, /data-testid="hub-lista-bloqueado"/);
     assert.match(dom, /data-testid="hub-lista-contexto-incompleto"/);
 
-    const indispMatch = dom.match(/data-testid="cenario-indisp">([\s\S]*?)data-testid="cenario-ativo"/)?.[1] || '';
+    const indispMatch = dom.match(/data-testid="cenario-indisp">([\s\S]*?)data-testid="cenario-negativo"/)?.[1] || '';
     assert.match(indispMatch, /data-testid="hub-lista-indisponivel"/);
     assert.match(indispMatch, /data-testid="hub-lista-novas"[^>]*>—</);
     assert.doesNotMatch(indispMatch, /0x10|NaN/);
+
+    const negMatch = dom.match(/data-testid="cenario-negativo">([\s\S]*?)data-testid="cenario-decimal"/)?.[1] || '';
+    assert.match(negMatch, /data-testid="hub-lista-novas"[^>]*>—</);
+    assert.doesNotMatch(negMatch, /-2 novas/);
+
+    const decMatch = dom.match(/data-testid="cenario-decimal">([\s\S]*?)data-testid="cenario-data-impossivel"/)?.[1] || '';
+    assert.match(decMatch, /data-testid="hub-lista-novas"[^>]*>—</);
+    assert.doesNotMatch(decMatch, /2 novas|1\.6/);
+
+    const dataImpMatch = dom.match(/data-testid="cenario-data-impossivel">([\s\S]*?)data-testid="cenario-ativo"/)?.[1] || '';
+    assert.match(dataImpMatch, /data-testid="hub-lista-novas"[^>]*>0 novas</);
+    assert.match(dataImpMatch, /<div class="shrink-0 text-xs tabular-nums text-slate-500">—<\/div>/);
+    assert.doesNotMatch(dataImpMatch, /22:30/);
 
     const ativoMatch = dom.match(/data-testid="cenario-ativo">([\s\S]*)$/)?.[1] || '';
     assert.match(ativoMatch, /data-testid="hub-lista-titulo"[^>]*>Conversas \(1\)</);
