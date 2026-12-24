@@ -33,11 +33,15 @@ test('ValidacaoCertificadoNFe valida RBAC, contexto, escopo grupo/empresa, troca
     const EMP_A = { id: 'emp-A', nome_fantasia: 'Zuccaro SP' };
     const EMP_B = { id: 'emp-B', nome_fantasia: 'Zuccaro RJ' };
     const CFG_FISCAL_A = { empresa_id: 'emp-A', group_id: 'grp-1', cnpj_emitente: '12345678000199', serie_nfe: '1' };
-    const CFG_SIS_A = { empresa_id: 'emp-A', group_id: 'grp-1', integracao_nfe: { tem_api_key: true } };
+    const CFG_SIS_A = { empresa_id: 'emp-A', group_id: 'grp-1', integracao_nfe: { ativo: true, tem_api_key: true } };
+    const CERT_A1_A = { empresa_id: 'emp-A', group_id: 'grp-1', status: 'ativo', valido: true, expires_at: '2027-12-31T23:59:59Z' };
 
     function Harness() {
       const [empTroca, setEmpTroca] = useState(EMP_A);
+      const [permPerda, setPermPerda] = useState(true);
+      const [loadPerda, setLoadPerda] = useState(false);
       const [statusLog, setStatusLog] = useState([]);
+      const [statusPerdaLog, setStatusPerdaLog] = useState([]);
       const [configClicks, setConfigClicks] = useState([]);
 
       useEffect(() => {
@@ -46,9 +50,14 @@ test('ValidacaoCertificadoNFe valida RBAC, contexto, escopo grupo/empresa, troca
           document.querySelector('[data-testid="cenario-pendente"] [data-testid="validacao-nfe-btn-configurar"]')?.click();
           setTimeout(() => {
             setEmpTroca(EMP_B);
+            setPermPerda(false);
             setTimeout(() => {
-              document.body.setAttribute('data-harness-ready', 'true');
-            }, 60);
+              setPermPerda(true);
+              setLoadPerda(true);
+              setTimeout(() => {
+                document.body.setAttribute('data-harness-ready', 'true');
+              }, 60);
+            }, 40);
           }, 40);
         }, 50);
         return () => clearTimeout(t);
@@ -57,15 +66,37 @@ test('ValidacaoCertificadoNFe valida RBAC, contexto, escopo grupo/empresa, troca
       return (
         <div className="space-y-4 p-2">
           <div data-testid="cenario-bloqueado">
-            <ValidacaoCertificadoNFe empresaAtual={EMP_A} grupoAtual={{ id: 'grp-1' }} configFiscal={CFG_FISCAL_A} configSistema={CFG_SIS_A} />
+            <ValidacaoCertificadoNFe empresaAtual={EMP_A} grupoAtual={{ id: 'grp-1' }} configFiscal={CFG_FISCAL_A} configSistema={CFG_SIS_A} certificadoA1={CERT_A1_A} />
           </div>
 
           <div data-testid="cenario-sem-ctx">
-            <ValidacaoCertificadoNFe permitido={true} empresaAtual={null} grupoAtual={{ id: 'grp-1' }} configFiscal={CFG_FISCAL_A} configSistema={CFG_SIS_A} />
+            <ValidacaoCertificadoNFe permitido={true} empresaAtual={null} grupoAtual={{ id: 'grp-1' }} configFiscal={CFG_FISCAL_A} configSistema={CFG_SIS_A} certificadoA1={CERT_A1_A} />
           </div>
 
           <div data-testid="cenario-indisp">
             <ValidacaoCertificadoNFe permitido={true} empresaAtual={EMP_A} grupoAtual={{ id: 'grp-1' }} erroCarregamento={true} />
+          </div>
+
+          <div data-testid="cenario-inativo">
+            <ValidacaoCertificadoNFe
+              permitido={true}
+              empresaAtual={EMP_A}
+              grupoAtual={{ id: 'grp-1' }}
+              configFiscal={CFG_FISCAL_A}
+              configSistema={{ empresa_id: 'emp-A', group_id: 'grp-1', integracao_nfe: { ativo: false, tem_api_key: true } }}
+              certificadoA1={CERT_A1_A}
+            />
+          </div>
+
+          <div data-testid="cenario-sem-a1">
+            <ValidacaoCertificadoNFe
+              permitido={true}
+              empresaAtual={EMP_A}
+              grupoAtual={{ id: 'grp-1' }}
+              configFiscal={CFG_FISCAL_A}
+              configSistema={CFG_SIS_A}
+              certificadoA1={null}
+            />
           </div>
 
           <div data-testid="cenario-escopo-div">
@@ -75,6 +106,7 @@ test('ValidacaoCertificadoNFe valida RBAC, contexto, escopo grupo/empresa, troca
               grupoAtual={{ id: 'grp-1' }}
               configFiscal={{ ...CFG_FISCAL_A, group_id: 'grp-1', grupo_id: 'grp-2' }}
               configSistema={CFG_SIS_A}
+              certificadoA1={CERT_A1_A}
             />
           </div>
 
@@ -97,7 +129,21 @@ test('ValidacaoCertificadoNFe valida RBAC, contexto, escopo grupo/empresa, troca
               grupoAtual={{ id: 'grp-1' }}
               configFiscal={CFG_FISCAL_A}
               configSistema={CFG_SIS_A}
+              certificadoA1={CERT_A1_A}
               onConfigurado={(ok, ctx) => setStatusLog((prev) => [...prev, { ok, ctx }])}
+            />
+          </div>
+
+          <div data-testid="cenario-perda-validacao">
+            <ValidacaoCertificadoNFe
+              permitido={permPerda}
+              isLoading={loadPerda}
+              empresaAtual={EMP_A}
+              grupoAtual={{ id: 'grp-1' }}
+              configFiscal={CFG_FISCAL_A}
+              configSistema={CFG_SIS_A}
+              certificadoA1={CERT_A1_A}
+              onConfigurado={(ok) => setStatusPerdaLog((prev) => [...prev, ok])}
             />
           </div>
 
@@ -108,10 +154,12 @@ test('ValidacaoCertificadoNFe valida RBAC, contexto, escopo grupo/empresa, troca
               grupoAtual={{ id: 'grp-1' }}
               configFiscal={CFG_FISCAL_A}
               configSistema={CFG_SIS_A}
+              certificadoA1={CERT_A1_A}
             />
           </div>
 
           <span data-testid="status-json">{JSON.stringify(statusLog)}</span>
+          <span data-testid="status-perda-json">{JSON.stringify(statusPerdaLog)}</span>
           <span data-testid="clicks-json">{JSON.stringify(configClicks)}</span>
         </div>
       );
@@ -168,11 +216,19 @@ test('ValidacaoCertificadoNFe valida RBAC, contexto, escopo grupo/empresa, troca
     assert.match(dom, /data-testid="validacao-nfe-contexto-incompleto"/);
     assert.match(dom, /data-testid="validacao-nfe-indisponivel"/);
 
+    const inativoMatch = dom.match(/data-testid="cenario-inativo">([\s\S]*?)data-testid="cenario-sem-a1"/)?.[1] || '';
+    assert.match(inativoMatch, /data-testid="validacao-nfe-pendente"/);
+    assert.doesNotMatch(inativoMatch, /data-testid="validacao-nfe-ok"/);
+
+    const semA1Match = dom.match(/data-testid="cenario-sem-a1">([\s\S]*?)data-testid="cenario-escopo-div"/)?.[1] || '';
+    assert.match(semA1Match, /data-testid="validacao-nfe-pendente"/);
+    assert.doesNotMatch(semA1Match, /data-testid="validacao-nfe-ok"/);
+
     const escopoMatch = dom.match(/data-testid="cenario-escopo-div">([\s\S]*?)data-testid="cenario-pendente"/)?.[1] || '';
     assert.match(escopoMatch, /data-testid="validacao-nfe-pendente"/);
     assert.doesNotMatch(escopoMatch, /data-testid="validacao-nfe-ok"/);
 
-    const okMatch = dom.match(/data-testid="cenario-ok">([\s\S]*?)data-testid="cenario-troca"/)?.[1] || '';
+    const okMatch = dom.match(/data-testid="cenario-ok">([\s\S]*?)data-testid="cenario-perda-validacao"/)?.[1] || '';
     assert.match(okMatch, /data-testid="validacao-nfe-ok"/);
     assert.match(okMatch, /Zuccaro SP/);
 
@@ -187,6 +243,12 @@ test('ValidacaoCertificadoNFe valida RBAC, contexto, escopo grupo/empresa, troca
     assert.ok(statusMatch, 'status-json presente');
     const statuses = JSON.parse(statusMatch[1]);
     assert.deepEqual(statuses[statuses.length - 1], { ok: true, ctx: { empresa_id: 'emp-A', group_id: 'grp-1' } });
+
+    const perdaMatch = dom.match(/data-testid="status-perda-json">([^<]*)<\/span>/);
+    assert.ok(perdaMatch, 'status-perda-json presente');
+    const perdas = JSON.parse(perdaMatch[1]);
+    assert.equal(perdas[0], true);
+    assert.equal(perdas[perdas.length - 1], false);
   } finally {
     server.closeAllConnections?.();
     server.close();

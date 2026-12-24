@@ -32,6 +32,35 @@ function registroPertenceAoEscopo(reg, { empresaId, groupId }) {
   return emp.ok && emp.valor === String(empresaId) && grp.ok && grp.valor === String(groupId);
 }
 
+function certificadoA1Vigente(cert, { empresaId, groupId }) {
+  if (!cert || typeof cert !== 'object') return false;
+  const temEscopoExplicitado =
+    cert.empresa_id !== undefined ||
+    cert.empresaId !== undefined ||
+    cert.group_id !== undefined ||
+    cert.groupId !== undefined ||
+    cert.grupo_id !== undefined ||
+    cert.grupoId !== undefined;
+  if (temEscopoExplicitado && !registroPertenceAoEscopo(cert, { empresaId, groupId })) {
+    return false;
+  }
+  if (cert.ativo === false || cert.revogado === true || cert.expirado === true) return false;
+  const status = String(cert.status || '').toLowerCase();
+  const statusOk =
+    cert.valido === true ||
+    cert.configurado === true ||
+    status === 'ativo' ||
+    status === 'valido' ||
+    status === 'valid';
+  if (!statusOk) return false;
+  const dataValidade = cert.expires_at || cert.validade || cert.data_validade || cert.valido_ate;
+  if (dataValidade) {
+    const d = new Date(dataValidade);
+    if (Number.isNaN(d.getTime()) || d.getTime() <= Date.now()) return false;
+  }
+  return true;
+}
+
 /**
  * Banner bloqueante/informativo que valida configuração de certificado A1 e API NF-e no escopo ativo.
  *
@@ -42,6 +71,7 @@ function registroPertenceAoEscopo(reg, { empresaId, groupId }) {
  * @param {object|null} [props.grupoAtual]
  * @param {object|null} [props.configFiscal]
  * @param {object|null} [props.configSistema]
+ * @param {object|null} [props.certificadoA1]
  * @param {boolean} [props.isLoading=false]
  * @param {boolean} [props.erroCarregamento=false]
  * @param {(configurado: boolean, ctx: object) => void} [props.onConfigurado]
@@ -54,6 +84,7 @@ export default function ValidacaoCertificadoNFe({
   grupoAtual = null,
   configFiscal = null,
   configSistema = null,
+  certificadoA1 = null,
   isLoading = false,
   erroCarregamento = false,
   onConfigurado,
@@ -89,10 +120,17 @@ export default function ValidacaoCertificadoNFe({
 
   const temCNPJ = Boolean(fiscalValido?.cnpj_emitente && String(fiscalValido.cnpj_emitente).trim());
   const temSerie = Boolean(fiscalValido?.serie_nfe && String(fiscalValido.serie_nfe).trim());
-  const temAPIKey = Boolean(
-    sistemaValido?.integracao_nfe?.habilitado === true ||
-      sistemaValido?.integracao_nfe?.tem_api_key === true ||
-      (sistemaValido?.integracao_nfe?.api_key && String(sistemaValido.integracao_nfe.api_key).trim())
+  const integracaoNfe = sistemaValido?.integracao_nfe;
+  const temIntegracaoAtiva = integracaoNfe?.ativo === true;
+  const temCredencial = Boolean(
+    integracaoNfe?.tem_api_key === true ||
+      (integracaoNfe?.api_key && String(integracaoNfe.api_key).trim())
+  );
+  const temAPIKey = temIntegracaoAtiva && temCredencial;
+  const temCertificadoA1 = Boolean(
+    empresaId &&
+      groupId &&
+      certificadoA1Vigente(certificadoA1 || fiscalValido?.certificado_a1, { empresaId, groupId })
   );
 
   const configurado =
@@ -102,13 +140,14 @@ export default function ValidacaoCertificadoNFe({
     !erroCarregamento &&
     temCNPJ &&
     temSerie &&
-    temAPIKey;
+    temAPIKey &&
+    temCertificadoA1;
 
   useEffect(() => {
-    if (permitido === true && empresaId && groupId && !isLoading && typeof onConfiguradoRef.current === 'function') {
+    if (typeof onConfiguradoRef.current === 'function') {
       onConfiguradoRef.current(configurado, { empresa_id: empresaId, group_id: groupId });
     }
-  }, [permitido, empresaId, groupId, isLoading, configurado]);
+  }, [permitido, empresaId, groupId, isLoading, erroCarregamento, configurado]);
 
   if (permitido !== true) {
     return (
@@ -176,7 +215,8 @@ export default function ValidacaoCertificadoNFe({
   const pendentes = [
     !temCNPJ && 'CNPJ Emitente (Config Fiscal)',
     !temSerie && 'Série da NF-e',
-    !temAPIKey && 'Certificado / API do provedor NF-e',
+    !temAPIKey && 'Integração NF-e ativa e credencial configurada',
+    !temCertificadoA1 && 'Certificado Digital A1 vigente',
   ].filter(Boolean);
 
   return (
