@@ -100,7 +100,9 @@ export async function calcularImpostosItem(params) {
     const num = Number(v || 0);
     if (!Number.isFinite(num)) return 0;
     const sign = num < 0 ? -1 : 1;
-    return (sign * Math.round(Number(`${Math.abs(num).toFixed(6)}e2`))) / 100;
+    const abs = Math.abs(num);
+    const scaled = abs === 0 ? 0 : Number(`${abs.toFixed(12).replace(/\.?0+$/, '')}e2`);
+    return (sign * Math.round(scaled)) / 100;
   };
   const valor_total = round2(valor_unitario * quantidade);
   const operacao_interna = uf_emitente === uf_destinatario;

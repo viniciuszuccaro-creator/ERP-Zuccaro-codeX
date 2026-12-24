@@ -97,6 +97,18 @@ test('calcularImpostosItem aceita chaves canonicas e legadas sem ignorar regime 
       incluir_ipi: false,
     });
     assert.equal(resMeioCentavo.icms.valor, 2.39);
+    const resSemDuplaAproximacao = await calcularImpostosItem({
+      valor_unitario: 13.2449999,
+      quantidade: 1,
+      ncm: '73089090',
+      cfop: '5102',
+      uf_emitente: 'SP',
+      uf_destinatario: 'SP',
+      regime_tributario_emitente: 'Lucro Presumido',
+      tipo_contribuinte_destinatario: '1 - Contribuinte',
+      incluir_ipi: false,
+    });
+    assert.equal(resSemDuplaAproximacao.valor_total, 13.24);
     const somaMeioCentavo =
       resMeioCentavo.icms.valor +
       resMeioCentavo.ipi.valor +
@@ -129,6 +141,7 @@ test('CalculadoraImpostos passa regime_tributario e tipo_contribuinte ao motor e
     function Harness() {
       const [calcLP, setCalcLP] = useState(null);
       const [qtdCalls, setQtdCalls] = useState([]);
+      const [valorCalls, setValorCalls] = useState([]);
 
       useEffect(() => {
         const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
@@ -146,29 +159,55 @@ test('CalculadoraImpostos passa regime_tributario e tipo_contribuinte ao motor e
             b.textContent?.includes('Calcular Impostos')
           );
 
-          const setQtdAndClick = (val) => {
-            if (qtdInput) {
-              setter.call(qtdInput, val);
-              qtdInput.dispatchEvent(new Event('input', { bubbles: true }));
+          const valorBox = document.querySelector('[data-testid="cenario-valor-validacao"]');
+          const valorInput = valorBox?.querySelector('[data-testid="calc-input-valor"]');
+          const valorBtn = Array.from(valorBox?.querySelectorAll('button') || []).find((b) =>
+            b.textContent?.includes('Calcular Impostos')
+          );
+
+          const setInput = (input, val) => {
+            if (input) {
+              setter.call(input, val);
+              input.dispatchEvent(new Event('input', { bubbles: true }));
             }
           };
 
-          setQtdAndClick('1.5');
+          setInput(qtdInput, '1.5');
           setTimeout(() => {
             qtdBtn?.click();
             setTimeout(() => {
               document.body.setAttribute('data-qtd-15-alerta', String(Boolean(qtdBox?.textContent?.includes('Cálculo indisponível'))));
-              setQtdAndClick('1e2');
+              setInput(qtdInput, '1e2');
               setTimeout(() => {
                 qtdBtn?.click();
                 setTimeout(() => {
                   document.body.setAttribute('data-qtd-1e2-alerta', String(Boolean(qtdBox?.textContent?.includes('Cálculo indisponível'))));
-                  setQtdAndClick('2');
+                  setInput(qtdInput, '2');
                   setTimeout(() => {
                     qtdBtn?.click();
                     setTimeout(() => {
-                      document.body.setAttribute('data-harness-ready', 'true');
-                    }, 80);
+                      setInput(valorInput, '13.2449999');
+                      setTimeout(() => {
+                        valorBtn?.click();
+                        setTimeout(() => {
+                          document.body.setAttribute('data-valor-132449999-alerta', String(Boolean(valorBox?.textContent?.includes('Cálculo indisponível'))));
+                          setInput(valorInput, '0.001');
+                          setTimeout(() => {
+                            valorBtn?.click();
+                            setTimeout(() => {
+                              document.body.setAttribute('data-valor-0001-alerta', String(Boolean(valorBox?.textContent?.includes('Cálculo indisponível'))));
+                              setInput(valorInput, '13.25');
+                              setTimeout(() => {
+                                valorBtn?.click();
+                                setTimeout(() => {
+                                  document.body.setAttribute('data-harness-ready', 'true');
+                                }, 80);
+                              }, 30);
+                            }, 40);
+                          }, 30);
+                        }, 40);
+                      }, 30);
+                    }, 40);
                   }, 30);
                 }, 40);
               }, 30);
@@ -215,6 +254,14 @@ test('CalculadoraImpostos passa regime_tributario e tipo_contribuinte ao motor e
                   onCalculado={(c) => setQtdCalls((prev) => [...prev, c.valor_total])}
                 />
                 <span data-testid="qtd-calls-json">{JSON.stringify(qtdCalls)}</span>
+              </div>
+              <div data-testid="cenario-valor-validacao">
+                <CalculadoraImpostos
+                  valorInicial={100}
+                  regimeInicial="Lucro Presumido"
+                  onCalculado={(c) => setValorCalls((prev) => [...prev, c.valor_total])}
+                />
+                <span data-testid="valor-calls-json">{JSON.stringify(valorCalls)}</span>
               </div>
             </TooltipProvider>
           </UserProvider>
@@ -310,6 +357,14 @@ test('CalculadoraImpostos passa regime_tributario e tipo_contribuinte ao motor e
     const qtdMatch = dom.match(/data-testid="qtd-calls-json">([^<]*)<\/span>/);
     assert.ok(qtdMatch, 'qtd-calls-json presente');
     assert.deepEqual(JSON.parse(qtdMatch[1]), [200]);
+
+    assert.match(dom, /data-valor-132449999-alerta="true"/);
+    assert.match(dom, /data-valor-0001-alerta="true"/);
+    const valorMatch = dom.match(/data-testid="valor-calls-json">([^<]*)<\/span>/);
+    assert.ok(valorMatch, 'valor-calls-json presente');
+    assert.deepEqual(JSON.parse(valorMatch[1]), [13.25]);
+    const valorBoxDom = dom.match(/data-testid="cenario-valor-validacao">([\s\S]*?)<\/div><\/div><\/div>/)?.[0] || dom;
+    assert.match(valorBoxDom, /R\$(?:&nbsp;|\s)*13,25/);
   } finally {
     server.closeAllConnections?.();
     server.close();

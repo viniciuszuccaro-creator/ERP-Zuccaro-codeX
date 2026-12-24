@@ -11,9 +11,14 @@ import { calcularImpostosItem } from '../lib/calculoImpostos';
 import { formatarMoeda, formatarPercentual } from '../lib/validacoes';
 
 function parseValorEstrito(valor) {
-  if (typeof valor === 'number') return Number.isFinite(valor) && valor > 0 ? valor : 0;
+  if (typeof valor === 'number') {
+    if (!Number.isFinite(valor) || valor <= 0) return 0;
+    const cents = Math.round(valor * 100);
+    if (cents <= 0 || Math.abs(valor * 100 - cents) > 1e-9) return 0;
+    return cents / 100;
+  }
   const trimmed = String(valor ?? '').trim();
-  if (!/^\d+(?:\.\d+)?$/.test(trimmed)) return 0;
+  if (!/^\d+(?:\.\d{1,2})?$/.test(trimmed)) return 0;
   const num = Number(trimmed);
   return Number.isFinite(num) && num > 0 ? num : 0;
 }
@@ -59,14 +64,20 @@ export default function CalculadoraImpostos({
   };
 
   const handleCalcular = async () => {
-    if (!Number.isFinite(dados.valor_unitario) || dados.valor_unitario <= 0 ||
-        !Number.isFinite(dados.quantidade) || dados.quantidade <= 0) {
+    const valorValidado = parseValorEstrito(dados.valor_unitario);
+    const qtdValidada = parseQuantidadeEstrita(dados.quantidade);
+    if (valorValidado <= 0 || qtdValidada <= 0) {
       setResultado(null);
       setErroCalculo(true);
       return;
     }
-    const calc = await calcularImpostosItem(dados);
-    if (!Number.isFinite(calc?.difal?.valor) || calc.difal.valor < 0 ||
+    const calc = await calcularImpostosItem({
+      ...dados,
+      valor_unitario: valorValidado,
+      quantidade: qtdValidada,
+    });
+    if (!Number.isFinite(calc?.valor_total) || calc.valor_total <= 0 ||
+        !Number.isFinite(calc?.difal?.valor) || calc.difal.valor < 0 ||
         !Number.isFinite(calc?.total_impostos) || calc.total_impostos < 0 ||
         !Number.isFinite(calc?.carga_tributaria_percentual) || calc.carga_tributaria_percentual < 0) {
       setResultado(null);
