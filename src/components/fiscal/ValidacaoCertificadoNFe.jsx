@@ -32,31 +32,55 @@ function registroPertenceAoEscopo(reg, { empresaId, groupId }) {
   return emp.ok && emp.valor === String(empresaId) && grp.ok && grp.valor === String(groupId);
 }
 
+function temEscopoExplicitoObjeto(obj) {
+  if (!obj || typeof obj !== 'object') return false;
+  return (
+    obj.empresa_id !== undefined ||
+    obj.empresaId !== undefined ||
+    obj.group_id !== undefined ||
+    obj.groupId !== undefined ||
+    obj.grupo_id !== undefined ||
+    obj.grupoId !== undefined
+  );
+}
+
 function certificadoA1Vigente(cert, { empresaId, groupId }) {
   if (!cert || typeof cert !== 'object') return false;
   const temEscopoExplicitado =
-    cert.empresa_id !== undefined ||
-    cert.empresaId !== undefined ||
-    cert.group_id !== undefined ||
-    cert.groupId !== undefined ||
-    cert.grupo_id !== undefined ||
-    cert.grupoId !== undefined;
+    temEscopoExplicitoObjeto(cert) || temEscopoExplicitoObjeto(cert.registro);
   if (temEscopoExplicitado && !registroPertenceAoEscopo(cert, { empresaId, groupId })) {
     return false;
   }
   if (cert.ativo === false || cert.revogado === true || cert.expirado === true) return false;
+  if (cert.state !== undefined && String(cert.state).toUpperCase() !== 'ACTIVE') {
+    return false;
+  }
   const status = String(cert.status || '').toLowerCase();
+  const stateUpper = String(cert.state || '').toUpperCase();
   const statusOk =
+    stateUpper === 'ACTIVE' ||
     cert.valido === true ||
     cert.configurado === true ||
     status === 'ativo' ||
+    status === 'active' ||
     status === 'valido' ||
     status === 'valid';
   if (!statusOk) return false;
-  const dataValidade = cert.expires_at || cert.validade || cert.data_validade || cert.valido_ate;
+
+  const agora = Date.now();
+  if (cert.validFrom !== undefined) {
+    const inicioMs = Date.parse(cert.validFrom);
+    if (!Number.isFinite(inicioMs)) return false;
+    if (cert.validTo !== undefined) {
+      const fimMs = Date.parse(cert.validTo);
+      if (!Number.isFinite(fimMs) || inicioMs >= fimMs) return false;
+    }
+  }
+  const dataValidade =
+    cert.validTo || cert.expires_at || cert.validade || cert.data_validade || cert.valido_ate;
   if (dataValidade) {
     const d = new Date(dataValidade);
-    if (Number.isNaN(d.getTime()) || d.getTime() <= Date.now()) return false;
+    if (Number.isNaN(d.getTime()) || d.getTime() <= agora) return false;
   }
   return true;
 }

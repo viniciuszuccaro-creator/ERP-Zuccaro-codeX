@@ -158,6 +158,58 @@ test('ValidacaoCertificadoNFe valida RBAC, contexto, escopo grupo/empresa, troca
             />
           </div>
 
+          <div data-testid="cenario-cofre-ok">
+            <ValidacaoCertificadoNFe
+              permitido={true}
+              empresaAtual={EMP_A}
+              grupoAtual={{ id: 'grp-1' }}
+              configFiscal={CFG_FISCAL_A}
+              configSistema={CFG_SIS_A}
+              certificadoA1={{
+                id: '11111111-1111-4111-8111-111111111111',
+                fingerprint: 'a'.repeat(64),
+                state: 'ACTIVE',
+                validFrom: '2025-01-01T00:00:00Z',
+                validTo: '2029-12-31T23:59:59Z',
+                revision: '1',
+                trustStoreVersion: 'v1',
+              }}
+            />
+          </div>
+
+          <div data-testid="cenario-cofre-vencido">
+            <ValidacaoCertificadoNFe
+              permitido={true}
+              empresaAtual={EMP_A}
+              grupoAtual={{ id: 'grp-1' }}
+              configFiscal={CFG_FISCAL_A}
+              configSistema={CFG_SIS_A}
+              certificadoA1={{
+                id: '22222222-2222-4222-8222-222222222222',
+                fingerprint: 'b'.repeat(64),
+                state: 'ACTIVE',
+                validFrom: '2023-01-01T00:00:00Z',
+                validTo: '2024-01-01T00:00:00Z',
+                revision: '1',
+                trustStoreVersion: 'v1',
+              }}
+            />
+          </div>
+
+          <div data-testid="cenario-registro-outro-escopo">
+            <ValidacaoCertificadoNFe
+              permitido={true}
+              empresaAtual={EMP_A}
+              grupoAtual={{ id: 'grp-1' }}
+              configFiscal={CFG_FISCAL_A}
+              configSistema={CFG_SIS_A}
+              certificadoA1={{
+                configurado: true,
+                registro: { empresa_id: 'emp-B', group_id: 'grp-2' },
+              }}
+            />
+          </div>
+
           <span data-testid="status-json">{JSON.stringify(statusLog)}</span>
           <span data-testid="status-perda-json">{JSON.stringify(statusPerdaLog)}</span>
           <span data-testid="clicks-json">{JSON.stringify(configClicks)}</span>
@@ -232,8 +284,19 @@ test('ValidacaoCertificadoNFe valida RBAC, contexto, escopo grupo/empresa, troca
     assert.match(okMatch, /data-testid="validacao-nfe-ok"/);
     assert.match(okMatch, /Zuccaro SP/);
 
-    const trocaMatch = dom.match(/data-testid="cenario-troca">([\s\S]*?)data-testid="status-json"/)?.[1] || '';
+    const trocaMatch = dom.match(/data-testid="cenario-troca">([\s\S]*?)data-testid="cenario-cofre-ok"/)?.[1] || '';
     assert.match(trocaMatch, /data-testid="validacao-nfe-pendente"/);
+
+    const cofreOkMatch = dom.match(/data-testid="cenario-cofre-ok">([\s\S]*?)data-testid="cenario-cofre-vencido"/)?.[1] || '';
+    assert.match(cofreOkMatch, /data-testid="validacao-nfe-ok"/);
+
+    const cofreVencidoMatch = dom.match(/data-testid="cenario-cofre-vencido">([\s\S]*?)data-testid="cenario-registro-outro-escopo"/)?.[1] || '';
+    assert.match(cofreVencidoMatch, /data-testid="validacao-nfe-pendente"/);
+    assert.doesNotMatch(cofreVencidoMatch, /data-testid="validacao-nfe-ok"/);
+
+    const regOutroEscopoMatch = dom.match(/data-testid="cenario-registro-outro-escopo">([\s\S]*?)data-testid="status-json"/)?.[1] || '';
+    assert.match(regOutroEscopoMatch, /data-testid="validacao-nfe-pendente"/);
+    assert.doesNotMatch(regOutroEscopoMatch, /data-testid="validacao-nfe-ok"/);
 
     const clicksMatch = dom.match(/data-testid="clicks-json">([^<]*)<\/span>/);
     assert.ok(clicksMatch, 'clicks-json presente');
