@@ -106,17 +106,18 @@ test('CalculadoraImpostos passa regime_tributario e tipo_contribuinte ao motor e
     });
 
     function Harness() {
-      const [calc, setCalc] = useState(null);
+      const [calcLP, setCalcLP] = useState(null);
 
       useEffect(() => {
         const t = setTimeout(() => {
-          const btn = Array.from(document.querySelectorAll('button')).find((b) =>
-            b.textContent?.includes('Calcular Impostos')
-          );
-          btn?.click();
+          document.querySelectorAll('button').forEach((b) => {
+            if (b.textContent?.includes('Calcular Impostos')) {
+              b.click();
+            }
+          });
           setTimeout(() => {
             document.body.setAttribute('data-harness-ready', 'true');
-          }, 120);
+          }, 140);
         }, 120);
         return () => clearTimeout(t);
       }, []);
@@ -125,12 +126,32 @@ test('CalculadoraImpostos passa regime_tributario e tipo_contribuinte ao motor e
         <QueryClientProvider client={queryClient}>
           <UserProvider>
             <TooltipProvider>
-              <CalculadoraImpostos
-                valorInicial={1000}
-                regimeInicial="Lucro Presumido"
-                onCalculado={setCalc}
-              />
-              <span data-testid="calc-json">{JSON.stringify(calc)}</span>
+              <div data-testid="cenario-simples">
+                <CalculadoraImpostos
+                  valorInicial={1000}
+                  regimeInicial="Simples Nacional"
+                  ufDestinatarioInicial="RJ"
+                  tipoContribuinteInicial="9 - Não Contribuinte"
+                />
+              </div>
+              <div data-testid="cenario-mei">
+                <CalculadoraImpostos
+                  valorInicial={1000}
+                  regimeInicial="MEI"
+                  ufDestinatarioInicial="RJ"
+                  tipoContribuinteInicial="9 - Não Contribuinte"
+                />
+              </div>
+              <div data-testid="cenario-lp-30">
+                <CalculadoraImpostos
+                  valorInicial={30}
+                  regimeInicial="Lucro Presumido"
+                  ufDestinatarioInicial="RJ"
+                  tipoContribuinteInicial="9 - Não Contribuinte"
+                  onCalculado={setCalcLP}
+                />
+                <span data-testid="calc-json">{JSON.stringify(calcLP)}</span>
+              </div>
             </TooltipProvider>
           </UserProvider>
         </QueryClientProvider>
@@ -169,6 +190,11 @@ test('CalculadoraImpostos passa regime_tributario e tipo_contribuinte ao motor e
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const { port } = server.address();
 
+  const parseBrlToCents = (brl) => {
+    const clean = brl.replace(/[^\d,]/g, '').replace(',', '.');
+    return Math.round(Number(clean) * 100);
+  };
+
   try {
     const { stdout: dom } = await execFileAsync(
       chromeBin,
@@ -184,11 +210,36 @@ test('CalculadoraImpostos passa regime_tributario e tipo_contribuinte ao motor e
     );
 
     assert.match(dom, /data-harness-ready="true"/);
-    const calcMatch = dom.match(/data-testid="calc-json">([^<]*)<\/span>/);
-    assert.ok(calcMatch, 'calc-json presente');
-    const calc = JSON.parse(calcMatch[1]);
-    assert.ok(calc && calc.total_impostos > 0, 'Lucro Presumido deve calcular impostos maiores que zero');
-    assert.ok((calc.icms?.valor ?? calc.icms_valor) > 0, 'Lucro Presumido deve calcular ICMS');
+
+    const simplesMatch = dom.match(/data-testid="cenario-simples">([\s\S]*?)data-testid="cenario-mei"/)?.[1] || '';
+    assert.match(simplesMatch, /Resultado do Cálculo/);
+    assert.doesNotMatch(simplesMatch, /DIFAL Aplicável/);
+
+    const meiMatch = dom.match(/data-testid="cenario-mei">([\s\S]*?)data-testid="cenario-lp-30"/)?.[1] || '';
+    assert.match(meiMatch, /Resultado do Cálculo/);
+    assert.doesNotMatch(meiMatch, /DIFAL Aplicável/);
+
+    const lpMatch = dom.match(/data-testid="cenario-lp-30">([\s\S]*)$/)?.[1] || '';
+    assert.match(lpMatch, /DIFAL Aplicável/);
+
+    const totalBrl = lpMatch.match(/Total Impostos<\/p><p[^>]*>(R\$(?:&nbsp;|\s)*[\d.,]+)<\/p>/)?.[1];
+    assert.ok(totalBrl, 'Total Impostos exibido');
+    const valorComImpBrl = lpMatch.match(/Valor com Impostos<\/p>[\s\S]*?<p[^>]*class="text-3xl[^"]*">(R\$(?:&nbsp;|\s)*[\d.,]+)<\/p>/)?.[1];
+    assert.ok(valorComImpBrl, 'Valor com Impostos exibido');
+
+    const parcelaLabels = ['ICMS', 'PIS', 'COFINS', 'DIFAL', 'FCP \\(Fundo Pobreza\\)'];
+    let somaParcelasCents = 0;
+    for (const label of parcelaLabels) {
+      const m = lpMatch.match(new RegExp(`>${label}</p>[\\s\\S]*?<div[^>]*>(R\\$(?:&nbsp;|\\s)*[\\d.,]+)</div>`));
+      if (m) {
+        somaParcelasCents += parseBrlToCents(m[1]);
+      }
+    }
+    const totalImpostosCents = parseBrlToCents(totalBrl);
+    const valorComImpCents = parseBrlToCents(valorComImpBrl);
+    assert.ok(totalImpostosCents > 0, 'Total de impostos exibido maior que zero');
+    assert.equal(somaParcelasCents, totalImpostosCents, 'Soma dos centavos das parcelas exibidas deve bater com Total Impostos exibido');
+    assert.equal(valorComImpCents, 3000 + totalImpostosCents, 'Valor com Impostos exibido deve bater com 30,00 + Total Impostos');
   } finally {
     server.closeAllConnections?.();
     server.close();

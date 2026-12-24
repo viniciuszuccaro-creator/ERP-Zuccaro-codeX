@@ -17,7 +17,9 @@ import { formatarMoeda, formatarPercentual } from '../lib/validacoes';
 export default function CalculadoraImpostos({ 
   onCalculado,
   valorInicial = 1000,
-  regimeInicial = 'Lucro Presumido'
+  regimeInicial = 'Lucro Presumido',
+  ufDestinatarioInicial = 'SP',
+  tipoContribuinteInicial = '1 - Contribuinte'
 }) {
   const [dados, setDados] = useState({
     valor_unitario: valorInicial,
@@ -26,8 +28,8 @@ export default function CalculadoraImpostos({
     cfop: '5102',
     regime_tributario: regimeInicial,
     uf_emitente: 'SP',
-    uf_destinatario: 'SP',
-    tipo_contribuinte: '1 - Contribuinte',
+    uf_destinatario: ufDestinatarioInicial,
+    tipo_contribuinte: tipoContribuinteInicial,
     incluir_ipi: false
   });
 
@@ -45,8 +47,6 @@ export default function CalculadoraImpostos({
       onCalculado(calc);
     }
   };
-
-  const operacaoInterna = dados.uf_emitente === dados.uf_destinatario;
 
   return (
     <div className="space-y-6">
@@ -187,7 +187,7 @@ export default function CalculadoraImpostos({
             </CardTitle>
           </CardHeader>
           <CardContent className="p-6 space-y-4">
-            {!operacaoInterna && dados.tipo_contribuinte !== '1 - Contribuinte' && (
+            {resultado.difal?.valor > 0 && (
               <Alert className="border-orange-300 bg-orange-50">
                 <AlertTriangle className="w-4 h-4 text-orange-600" />
                 <AlertDescription>
