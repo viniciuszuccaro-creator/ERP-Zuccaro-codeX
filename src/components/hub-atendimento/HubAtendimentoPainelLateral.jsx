@@ -46,20 +46,22 @@ function conversaPertenceAoEscopo(conversa, { empresaId, groupId }) {
   return emp.ok && emp.valor === String(empresaId) && grp.ok && grp.valor === String(groupId);
 }
 
-function parseNumeroEstrito(valor) {
-  if (typeof valor === 'number') return Number.isFinite(valor) ? valor : null;
+function parseContagemNaoNegativa(valor) {
+  if (typeof valor === 'number') {
+    return Number.isSafeInteger(valor) && valor >= 0 ? valor : null;
+  }
   if (typeof valor === 'string') {
     const trimmed = valor.trim();
-    if (!/^-?\d+(?:\.\d+)?$/.test(trimmed)) return null;
+    if (!/^\d+$/.test(trimmed)) return null;
     const num = Number(trimmed);
-    return Number.isFinite(num) ? num : null;
+    return Number.isSafeInteger(num) && num >= 0 ? num : null;
   }
   return null;
 }
 
 function formatarInteiro(valor) {
-  const num = parseNumeroEstrito(valor);
-  return num === null ? '—' : String(Math.round(num));
+  const num = parseContagemNaoNegativa(valor);
+  return num === null ? '—' : String(num);
 }
 
 function classeSentimento(sentimento) {
