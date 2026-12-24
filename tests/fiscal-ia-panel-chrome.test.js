@@ -34,6 +34,9 @@ test('FiscalIAPanel valida RBAC, contexto, escopo grupo/empresa, regime/CBS-IBS 
     const EMP_B = { id: 'emp-B', regime_tributario: 'Simples Nacional', regime_vigencia: '01/01/2026 a 31/12/2026' };
     const NOTAS = [
       { id: 'n1', status: 'Autorizada', valor_total: 1500, empresa_id: 'emp-A', group_id: 'grp-1', grupo_id: 'grp-1' },
+      { id: 'n-fat-a', status: 'Autorizada', valor_total: 200, empresa_faturamento_id: 'emp-A', group_id: 'grp-1' },
+      { id: 'n-fat-aa', status: 'Autorizada', valor_total: 300, empresa_id: 'emp-A', empresa_faturamento_id: 'emp-A', group_id: 'grp-1' },
+      { id: 'n-fat-ab', status: 'Autorizada', valor_total: 77777, empresa_id: 'emp-A', empresa_faturamento_id: 'emp-B', group_id: 'grp-1' },
       { id: 'n2', status: 'Rejeitada', valor_total: 300, empresa_id: 'emp-A', group_id: 'grp-1', grupo_id: 'grp-1' },
       { id: 'n-outro-grp', status: 'Autorizada', valor_total: 99999, empresa_id: 'emp-A', group_id: 'grp-1', grupo_id: 'grp-2' },
       { id: 'n-outra-emp', status: 'Autorizada', valor_total: 88888, empresa_id: 'emp-B', group_id: 'grp-1' },
@@ -125,6 +128,23 @@ test('FiscalIAPanel valida RBAC, contexto, escopo grupo/empresa, regime/CBS-IBS 
                 tipo_contribuinte: '9 - Não Contribuinte',
                 cbs_valor: 5.0,
                 ibs_valor: 2.0,
+              }}
+            />
+          </div>
+
+          <div data-testid="cenario-resumo-fat-ab">
+            <FiscalIAPanel
+              permitido={true}
+              empresaAtual={EMP_A}
+              grupoAtual={{ id: 'grp-1' }}
+              notas={NOTAS}
+              resumoFiscal={{
+                empresa_id: 'emp-A',
+                empresa_faturamento_id: 'emp-B',
+                group_id: 'grp-1',
+                finalidade_operacao: 'VAZOU_FAT_AB',
+                consumidor_final: true,
+                tipo_contribuinte: '9 - Não Contribuinte',
               }}
             />
           </div>
@@ -226,19 +246,23 @@ test('FiscalIAPanel valida RBAC, contexto, escopo grupo/empresa, regime/CBS-IBS 
     assert.match(invMatch, /Uso\/Consumo/);
     assert.doesNotMatch(invMatch, /0x10|NaN/);
 
-    const outroGrpMatch = dom.match(/data-testid="cenario-resumo-outro-grupo">([\s\S]*?)data-testid="cenario-ativo"/)?.[1] || '';
+    const outroGrpMatch = dom.match(/data-testid="cenario-resumo-outro-grupo">([\s\S]*?)data-testid="cenario-resumo-fat-ab"/)?.[1] || '';
     assert.match(outroGrpMatch, /data-testid="fiscal-ia-resumo-pendente"/);
     assert.doesNotMatch(outroGrpMatch, /VAZOU_OUTRO_GRUPO|fiscal-ia-finalidade|fiscal-ia-cbs-ibs/);
+
+    const fatAbMatch = dom.match(/data-testid="cenario-resumo-fat-ab">([\s\S]*?)data-testid="cenario-ativo"/)?.[1] || '';
+    assert.match(fatAbMatch, /data-testid="fiscal-ia-resumo-pendente"/);
+    assert.doesNotMatch(fatAbMatch, /VAZOU_FAT_AB|fiscal-ia-finalidade|fiscal-ia-cbs-ibs/);
 
     const ativoMatch = dom.match(/data-testid="cenario-ativo">([\s\S]*?)data-testid="cenario-troca-tardia"/)?.[1] || '';
     assert.match(ativoMatch, /Lucro Presumido/);
     assert.match(ativoMatch, /Revenda/);
-    assert.match(ativoMatch, /data-testid="fiscal-ia-autorizadas"[^>]*>1</);
+    assert.match(ativoMatch, /data-testid="fiscal-ia-autorizadas"[^>]*>3</);
     assert.match(ativoMatch, /data-testid="fiscal-ia-rejeitadas"[^>]*>1</);
-    assert.match(ativoMatch, /1\.500,00/);
+    assert.match(ativoMatch, /2\.000,00/);
     assert.match(ativoMatch, /9,00.*1,00/);
     assert.match(ativoMatch, /Crédito PIS\/COFINS/);
-    assert.doesNotMatch(ativoMatch, /99\.999|88\.888/);
+    assert.doesNotMatch(ativoMatch, /99\.999|88\.888|77\.777/);
 
     assert.match(dom, /data-troca-sem-resumo-b-oculto="true"/);
     const trocaMatch = dom.match(/data-testid="cenario-troca-tardia">([\s\S]*)$/)?.[1] || '';

@@ -17,7 +17,16 @@ function extrairConsistente(candidatos) {
 function notaPertenceAoEscopo(nota, { empresaId, groupId }) {
   if (!nota || typeof nota !== 'object' || !empresaId || !groupId) return false;
   const reg = nota.registro && typeof nota.registro === 'object' ? nota.registro : null;
-  const emp = extrairConsistente([nota.empresa_id, nota.empresaId, reg?.empresa_id, reg?.empresaId]);
+  const emp = extrairConsistente([
+    nota.empresa_id,
+    nota.empresaId,
+    nota.empresa_faturamento_id,
+    nota.empresaFaturamentoId,
+    reg?.empresa_id,
+    reg?.empresaId,
+    reg?.empresa_faturamento_id,
+    reg?.empresaFaturamentoId,
+  ]);
   const grp = extrairConsistente([
     nota.group_id,
     nota.groupId,
