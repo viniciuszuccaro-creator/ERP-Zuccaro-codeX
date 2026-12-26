@@ -16,3 +16,8 @@ recibos no [STATUS_DO_PROJETO](../STATUS_DO_PROJETO.md). O STATUS também indica
 
 Procedimentos: [publicação e retorno](OPERACAO_DEV_VPS.md#publicação-e-retorno-na-vps-teste),
 [migração e conciliação](../PLANO_GO_LIVE.md#migração-e-conciliação-do-legado).
+
+## Notas preservadas da PR #649
+
+## Comercial — Central Aprovações fail-closed UI (05/12/2026)
+- Nuvem, [PR #649](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/649): botões `analisar-aprovacao-desconto` / `aprovar-e-fechar-pedido` só montam com `contextoValido && podeEditarAprovacoes`. Proof SHA `3cd1cf8a…` mantido por remainder (CI `runtime-proof-source`). Browser: sem permissão → bloco `central-aprovacoes-acoes-sensiveis` vazio. Sem server/V24/Clientes.

@@ -437,108 +437,111 @@ function CentralAprovacoesManager({ windowMode = false, initialTab = "descontos"
                           {new Date(pedido.created_date).toLocaleDateString('pt-BR')}
                         </TableCell>
                         <TableCell>
-                          <div className="flex gap-2">
-                            <Button
-                              size="sm"
-                              onClick={() => {
-                                void auditAprovacao({
-                                  acao: "Analise iniciada",
-                                  pedido,
-                                  descricao: "Abrir analise de aprovacao de pedido",
-                                  detalhes: { executarFechamento: false }
-                                });
-                                openWindow(
-                                  AnalisePedidoAprovacao,
-                                  {
-                                    pedido,
-                                    onAprovar: (dados) => {
-                                      aprovarPedidoMutation.mutate({
-                                        pedidoId: pedido.id,
-                                        dados,
-                                        executarFechamento: false
-                                      });
-                                    },
-                                    onNegar: (comentarios) => {
-                                      if (!comentarios.trim()) {
-                                        toast({ title: "⚠️ Informe o motivo da negação", variant: "destructive" });
-                                        return;
+                          <div className="flex gap-2" data-block="central-aprovacoes-acoes-sensiveis">
+                            {/* Fail-closed UI: sem contexto/permissão os botões não aparecem (≠ só disabled). */}
+                            {contextoValido && podeEditarAprovacoes ? (
+                              <>
+                                <Button
+                                  size="sm"
+                                  onClick={() => {
+                                    void auditAprovacao({
+                                      acao: "Analise iniciada",
+                                      pedido,
+                                      descricao: "Abrir analise de aprovacao de pedido",
+                                      detalhes: { executarFechamento: false }
+                                    });
+                                    openWindow(
+                                      AnalisePedidoAprovacao,
+                                      {
+                                        pedido,
+                                        onAprovar: (dados) => {
+                                          aprovarPedidoMutation.mutate({
+                                            pedidoId: pedido.id,
+                                            dados,
+                                            executarFechamento: false
+                                          });
+                                        },
+                                        onNegar: (comentarios) => {
+                                          if (!comentarios.trim()) {
+                                            toast({ title: "⚠️ Informe o motivo da negação", variant: "destructive" });
+                                            return;
+                                          }
+                                          negarPedidoMutation.mutate({
+                                            pedidoId: pedido.id,
+                                            comentarios
+                                          });
+                                        },
+                                        windowMode: true
+                                      },
+                                      {
+                                        title: `🔐 Análise: ${pedido.numero_pedido}`,
+                                        width: 1400,
+                                        height: 800
                                       }
-                                      negarPedidoMutation.mutate({
-                                        pedidoId: pedido.id,
-                                        comentarios
-                                      });
-                                    },
-                                    windowMode: true
-                                  },
-                                  {
-                                    title: `🔐 Análise: ${pedido.numero_pedido}`,
-                                    width: 1400,
-                                    height: 800
-                                  }
-                                );
-                              }}
-                              className="bg-orange-600 hover:bg-orange-700"
-                              disabled={!contextoValido || !podeEditarAprovacoes}
-                              data-permission="Comercial.Pedido.aprovar"
-                              data-action="analisar-aprovacao-desconto"
-                              data-context-required="true"
-                              data-sensitive="true"
-                            >
-                              <ShieldCheck className="w-4 h-4 mr-1" />
-                              Analisar
-                            </Button>
+                                    );
+                                  }}
+                                  className="bg-orange-600 hover:bg-orange-700"
+                                  data-permission="Comercial.Pedido.aprovar"
+                                  data-action="analisar-aprovacao-desconto"
+                                  data-context-required="true"
+                                  data-sensitive="true"
+                                >
+                                  <ShieldCheck className="w-4 h-4 mr-1" />
+                                  Analisar
+                                </Button>
 
-                            {/* V21.6 NOVO: Aprovar + Fechar Automático */}
-                            <Button
-                              size="sm"
-                              onClick={() => {
-                                void auditAprovacao({
-                                  acao: "Analise com fechamento iniciada",
-                                  pedido,
-                                  descricao: "Abrir analise para aprovar e fechar pedido",
-                                  detalhes: { executarFechamento: true }
-                                });
-                                openWindow(
-                                  AnalisePedidoAprovacao,
-                                  {
-                                    pedido,
-                                    onAprovar: (dados) => {
-                                      aprovarPedidoMutation.mutate({
-                                        pedidoId: pedido.id,
-                                        dados,
-                                        executarFechamento: true
-                                      });
-                                    },
-                                    onNegar: (comentarios) => {
-                                      if (!comentarios.trim()) {
-                                        toast({ title: "⚠️ Informe o motivo da negação", variant: "destructive" });
-                                        return;
+                                {/* V21.6 NOVO: Aprovar + Fechar Automático */}
+                                <Button
+                                  size="sm"
+                                  onClick={() => {
+                                    void auditAprovacao({
+                                      acao: "Analise com fechamento iniciada",
+                                      pedido,
+                                      descricao: "Abrir analise para aprovar e fechar pedido",
+                                      detalhes: { executarFechamento: true }
+                                    });
+                                    openWindow(
+                                      AnalisePedidoAprovacao,
+                                      {
+                                        pedido,
+                                        onAprovar: (dados) => {
+                                          aprovarPedidoMutation.mutate({
+                                            pedidoId: pedido.id,
+                                            dados,
+                                            executarFechamento: true
+                                          });
+                                        },
+                                        onNegar: (comentarios) => {
+                                          if (!comentarios.trim()) {
+                                            toast({ title: "⚠️ Informe o motivo da negação", variant: "destructive" });
+                                            return;
+                                          }
+                                          negarPedidoMutation.mutate({
+                                            pedidoId: pedido.id,
+                                            comentarios
+                                          });
+                                        },
+                                        windowMode: true
+                                      },
+                                      {
+                                        title: `🔐 Análise: ${pedido.numero_pedido}`,
+                                        width: 1400,
+                                        height: 800
                                       }
-                                      negarPedidoMutation.mutate({
-                                        pedidoId: pedido.id,
-                                        comentarios
-                                      });
-                                    },
-                                    windowMode: true
-                                  },
-                                  {
-                                    title: `🔐 Análise: ${pedido.numero_pedido}`,
-                                    width: 1400,
-                                    height: 800
-                                  }
-                                );
-                              }}
-                              className="bg-gradient-to-r from-green-600 to-blue-600 hover:from-green-700 hover:to-blue-700"
-                              disabled={!contextoValido || !podeEditarAprovacoes}
-                              title="Aprovar e Fechar Pedido Automaticamente"
-                              data-permission="Comercial.Pedido.aprovar"
-                              data-action="aprovar-e-fechar-pedido"
-                              data-context-required="true"
-                              data-sensitive="true"
-                            >
-                              <Zap className="w-4 h-4 mr-1" />
-                              Aprovar + Fechar
-                            </Button>
+                                    );
+                                  }}
+                                  className="bg-gradient-to-r from-green-600 to-blue-600 hover:from-green-700 hover:to-blue-700"
+                                  title="Aprovar e Fechar Pedido Automaticamente"
+                                  data-permission="Comercial.Pedido.aprovar"
+                                  data-action="aprovar-e-fechar-pedido"
+                                  data-context-required="true"
+                                  data-sensitive="true"
+                                >
+                                  <Zap className="w-4 h-4 mr-1" />
+                                  Aprovar + Fechar
+                                </Button>
+                              </>
+                            ) : null}
                           </div>
                         </TableCell>
                       </TableRow>
