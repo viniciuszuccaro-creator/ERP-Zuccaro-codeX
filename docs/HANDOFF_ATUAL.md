@@ -16,3 +16,8 @@ recibos no [STATUS_DO_PROJETO](../STATUS_DO_PROJETO.md). O STATUS também indica
 
 Procedimentos: [publicação e retorno](OPERACAO_DEV_VPS.md#publicação-e-retorno-na-vps-teste),
 [migração e conciliação](../PLANO_GO_LIVE.md#migração-e-conciliação-do-legado).
+
+## Notas preservadas da PR #723
+
+## Produção launchpad — KPIs amostra≠total (13/12/2026)
+Cursor — branch `cursor/producao-kpis-amostra-total-3cfd`: `producaoLaunchpadKpis.js`, `Producao.jsx` sem swallow de erro, `KPIsProducao` com estados `…`/`Erro`/`—`/amostra. Contraprova 101 OPs / 1 Finalizada fora da página. 8 testes locais. Sem PR automática (pai abre ManagePullRequest). HD: após merge, validar Grupo/Empresa e cartão Finalizadas ≠ 0 falso.

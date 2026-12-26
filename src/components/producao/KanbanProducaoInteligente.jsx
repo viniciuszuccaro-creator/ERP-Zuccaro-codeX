@@ -13,6 +13,7 @@ import { PanelGroup, Panel, PanelResizeHandle } from "react-resizable-panels";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
 import usePermissions from "@/components/lib/usePermissions";
 import { useUser } from "@/components/lib/UserContext";
+import { isOrdemProducaoAtiva } from "@/components/producao/producao-launchpad/producaoLaunchpadKpis";
 
 const colunas = [
   { id: "Planejada", nome: "Planejada", cor: "bg-slate-100" },
@@ -238,7 +239,7 @@ export default function KanbanProducaoInteligente({ windowMode = false }) {
                 <div className="flex items-center justify-between">
                   <div>
                     <p className="text-sm text-slate-600">OPs Ativas</p>
-                    <p className="text-2xl font-bold">{opsFiltradas.filter(op => op.status !== "Concluída" && op.status !== "Cancelada").length}</p>
+                    <p className="text-2xl font-bold">{opsFiltradas.filter(isOrdemProducaoAtiva).length}</p>
                   </div>
                   <Package className="w-8 h-8 text-blue-500" />
                 </div>

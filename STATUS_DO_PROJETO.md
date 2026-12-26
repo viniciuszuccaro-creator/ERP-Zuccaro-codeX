@@ -2973,3 +2973,8 @@ Arvore original EXETPS: 1.839 arquivos, 2.438.903.826 bytes, todos equivalentes 
 
 - API e web `117b6ac0`, prontidão HTTP 200, retorno `1936c057` preservado. Agendador recuperado com backup `0940a570` restaurado e verificado no HD. Aceite com login pendente. R2 não executado. [Recibo e roteiro](docs/HANDOFF_ATUAL.md).
 
+
+## Notas preservadas da PR #723
+
+## Produção launchpad — KPIs amostra≠total fail-closed (13/12/2026)
+Branch `cursor/producao-kpis-amostra-total-3cfd`. Cartões do launchpad Produção passam a usar `countEntities` (filtro `buildMultiempresaReadFilter`) + `deriveProducaoStatusCounts` (teto 100 sem confirmar zeros no limite; total autoritativo quando count ok). Erro de lista não vira `[]` nem zero. Testes: `tests/producao-kpis-amostra-total.test.js` (8/8). Próximo: integrar na composição com Expedição/Fiscal/CRM e aceite HML com cenário 101 OPs.
