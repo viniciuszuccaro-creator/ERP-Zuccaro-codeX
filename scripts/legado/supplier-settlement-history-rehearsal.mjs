@@ -8,6 +8,14 @@ const historyClass = 'BAIXA_HISTORICA_SEM_COMPROVANTE';
 const pgIntMax = 2_147_483_647;
 const entity = 'LegacySupplierSettlementHistory';
 
+export async function authorizeSupplierHistory({ tenant, rbac }, scope, mode, tx) {
+  const actions = { preflight: 'visualizar', apply: 'importar', reverse: 'estornar' };
+  if (!Object.hasOwn(actions, mode)) throw new Error('HISTORY_HML_AUTHORIZATION_MODE');
+  await tenant.assertEmpresaInGroup(scope.groupId, scope.empresaId, tx);
+  await rbac.assertAllowed(scope, 'Financeiro', 'historico_baixas_fornecedores', actions[mode],
+    { allowGlobalWildcard: false, executor: tx });
+}
+
 // O cruzamento aprovado carrega o código literal e o UUID esperado, por Grupo.
 export async function verifySupplierHistoryLinks(q, groupId, links) {
   if (typeof groupId !== 'string' || !uuid.test(groupId) || !Array.isArray(links) || !links.length
