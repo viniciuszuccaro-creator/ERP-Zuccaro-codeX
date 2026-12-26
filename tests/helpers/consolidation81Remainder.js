@@ -92,6 +92,16 @@ function exactSourceRemainder(file,text,entry,verify){
  if(!entry)return text;
  let source=text.replace(/\r\n/g,'\n');
  for(const [after,before] of entry.hunks){assert.equal(source.split(after).length,2,file+': exact identity/checksum hunk');source=source.replace(after,()=>before);}
+ if(entry===clienteConferenciaHunks['tests/cursor-identidade-consolidacao.test.js']){
+   const start="// Exact copy and accessibility additions reviewed against 79e5a061.\n";
+   const end="test('ten ID-only additions retain every existing handler context permission and field'";
+   assert.equal(source.split(start).length,2,file+': registration presentation start');
+   assert.equal(source.split(end).length,2,file+': registration presentation end');
+   const from=source.indexOf(start),to=source.indexOf(end);
+   assert.ok(to>from,file+': registration presentation boundaries');
+   assert.equal(crypto.createHash('sha256').update(source.slice(from,to)).digest('hex'),'03526df7220bf48295d3e141ba656f25ea99276dd91b59645483764f0aef2697');
+   source=source.slice(0,from)+source.slice(to);
+ }
  if(verify)assert.equal(crypto.createHash('sha256').update(source).digest('hex'),entry.hash,file+': entire previous source');
  return text.includes('\r\n')?source.replace(/\n/g,'\r\n'):source;
 }
@@ -186,7 +196,8 @@ export const clienteConferenciaHunks={
       [
         "      if (name === 'GrupoEmpresarial') {\n        // Delta autorizado: Empresa via filterInContext (sem list unscoped).\n        for (const [before, after] of [\n          ['import { base44 } from \"@/api/base44Client\";\\n', ''],\n          [\n            '  const { empresaAtual, grupoAtual } = useContextoVisual();\\n',\n            '  const { empresaAtual, grupoAtual, filterInContext } = useContextoVisual();\\n',\n          ],\n          [\n            '  const { data: empresas = [] } = useQuery({\\n    queryKey: [\"empresas\", groupId || \"sem-grupo\"],\\n    queryFn: () => base44.entities.Empresa.list(),\\n  });\\n',\n            \"  // Escopo multiempresa: Empresa via filterInContext (group_id). Sem list unscoped.\\n  // enabled exige contexto; erro ≠ zero KPI fabricado.\\n  const { data: empresas = [], isError: isErrorEmpresas } = useQuery({\\n    queryKey: [\\\"empresas\\\", groupId || \\\"sem-grupo\\\"],\\n    queryFn: () => filterInContext('Empresa', groupId ? { group_id: groupId } : {}, 'razao_social', 500),\\n    enabled: contextoValido,\\n  });\\n\",\n          ],\n          [\n            '            {empresasDoGrupo.length === 0 && (\\n              <p className=\"text-sm text-slate-500 text-center py-4\">\\n                Nenhuma empresa cadastrada\\n              </p>\\n            )}\\n',\n            \"            {empresasDoGrupo.length === 0 && (\\n              <p className=\\\"text-sm text-slate-500 text-center py-4\\\">\\n                {isErrorEmpresas\\n                  ? 'Contagem de empresas indisponível (erro de carga ≠ zero).'\\n                  : 'Nenhuma empresa cadastrada'}\\n              </p>\\n            )}\\n\",\n          ],\n        ]) {\n          assert.equal(expected.split(before).length, 2, `GrupoEmpresarial expected hunk missing: ${before.slice(0, 60)}`);\n          expected = expected.replace(before, after);\n        }\n      }\n",
         ""
-      ]
+      ],
+      ["    const path = `src/components/cadastros/${name}Form.jsx`;\n    let source = readFileSync(path, \"utf8\").replace(/\\r\\n/g, \"\\n\");\n    for (const [current, previous] of reviewedIdFormPresentation[name]) {\n      assert.equal(source.split(current).length, 2, current);\n      source = source.replace(current, () => previous);\n    }\n    const ast = tree(path, organizacionalSourceForPath(path, source));\n", "    const path = `src/components/cadastros/${name}Form.jsx`, source = read(path), ast = tree(path, source);\n"]
     ]
   },
   "tests/financial-movement-http-client.test.js": {
