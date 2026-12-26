@@ -8666,3 +8666,15 @@ Remarge #353 ← Codex `e916d467` em `8d0580e1` (branch Codex intacta). Parecer 
 Pacote indep.: `RegiaoAtendimentoForm` — reopen HTTP `updated_at`, `mapRegiaoToForm` anti-wipe aninhados, boundId no submit. Testes `cursor-regiao-reopen` 8 PASS. Sem deploy/carga/merge main.
 (2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #488
+
+## Notas preservadas da PR #488
+## CURSOR — #488 CI SUCCESS (2026-11-04 America/Sao_Paulo)
+- Tip `0aae053e5` · PR #488 · CI SUCCESS 3/3 (runs 41880248563/41880266706).
+- Contas Receber/Pagar uniqueKey + pins batch/portal. Paralelo #489 verde. #490 em curso. Homolog #475 BLOCKED.
+## CURSOR — #488 pin residual Contas (2026-11-04)
+- CI frontend FAIL: pins batch/portal Contas*. Hashes renovados. uniqueKey intacto.
+## CURSOR — Financeiro Contas uniqueKey (2026-11-04 America/Sao_Paulo)
+- #401 tip `b888b2c00`. Branch `cursor/financeiro-contas-uniquekey-392b`.
+- ContasReceber/Pagar: uniqueKey create/edit/view. Pins renovados. #476–#487 verdes. Homolog #475 BLOCKED.
