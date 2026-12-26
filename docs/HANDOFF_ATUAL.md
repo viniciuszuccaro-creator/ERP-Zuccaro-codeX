@@ -8560,3 +8560,13 @@ Pacote indep.: `RegiaoAtendimentoForm` — reopen HTTP `updated_at`, `mapRegiaoT
 - Testes 36+16 PASS. Evidência apontamentos-397-parecer-6493733950-saldo-unidade.
 - #404 `4e4770592` CI SUCCESS. #405 reopen CI. #401 composição após tip validado.
 - Sem merge/deploy/carga.
+
+## Notas preservadas da PR #407
+
+## CURSOR — #407 tip a18a362ed CI SUCCESS (2026-10-29 10:03 America/Sao_Paulo)
+- Tip `a18a362ed` CI SUCCESS runs 40877458648 / 40877419771 (6/6).
+- #401 tip código `fbcca01b9` SUCCESS. Sem merge/deploy/carga.
+- Próximo indep.: Funil×3 / Separacao×IA keep-both.
+## CURSOR — #407 recuperação configs+comprovante (2026-10-29 09:55 America/Sao_Paulo)
+- Sky+ID residual WhatsApp/Integração/Despesa/Filial; contrato comprovante compartilhado.
+- #401 composição tip  (CI). #406  SUCCESS. Sem merge/deploy/carga.
