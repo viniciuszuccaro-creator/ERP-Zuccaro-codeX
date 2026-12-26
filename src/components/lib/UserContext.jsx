@@ -1,9 +1,44 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
-import { base44, isApiKeyMode, isLocalOnlyMode, localApiUser } from "@/api/base44Client";
+import { base44, isApiKeyMode, isHttpBackendMode, isLocalOnlyMode, localApiUser } from "@/api/base44Client";
+import { HTTP_CONTEXT_CHANGED } from "@/api/erpHttpSession";
 
 const UserContext = createContext(null);
 
 const resolveBootUser = async () => {
+  // HTTP/supabase_user: Bearer revalidado no BFF (não confiar em localStorage).
+  if (isHttpBackendMode) {
+    const { refreshErpHttpSessionFromServer, buildHttpSessionUser, ensureHttpTenantLocalMirror } = await import('@/api/erpHttpSession');
+    const session = await refreshErpHttpSessionFromServer({});
+    if (!session?.token) {
+      const err = new Error('Authentication required');
+      err.status = 401;
+      err.authType = 'auth_required';
+      throw err;
+    }
+    try {
+      await ensureHttpTenantLocalMirror({
+        groupId: session.groupId,
+        empresaId: session.empresaId,
+        groupName: session.groupName,
+        empresas: session.empresas,
+        perfilAcessoId: `http_perfil_${session.actorId}`,
+        permissoes: session.permissoes || {},
+        perfilNome: session.fullName || session.email,
+        base44Client: base44,
+      });
+    } catch (error) {
+      console.warn('[UserContext] espelho local tenant falhou.', error?.message || error);
+    }
+    const sessionUser = buildHttpSessionUser(session);
+    if (!sessionUser) {
+      const err = new Error('Authentication required');
+      err.status = 401;
+      err.authType = 'auth_required';
+      throw err;
+    }
+    return sessionUser;
+  }
+
   if (isApiKeyMode && !isLocalOnlyMode) {
     return localApiUser;
   }
@@ -53,9 +88,11 @@ export function UserProvider({ children }) {
     };
 
     loadUser();
+    if (isHttpBackendMode) window.addEventListener(HTTP_CONTEXT_CHANGED, loadUser);
 
     return () => {
       mounted = false;
+      if (isHttpBackendMode) window.removeEventListener(HTTP_CONTEXT_CHANGED, loadUser);
     };
   }, []);
 
