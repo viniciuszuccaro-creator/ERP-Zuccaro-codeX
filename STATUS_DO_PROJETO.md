@@ -19003,3 +19003,15 @@ Correção no existente: `mapRegiaoToForm` + versão `updated_at ?? updated_date
 Próximo independente (sem esperar leitores): continua matriz — HistóricoProdutos ainda `filterInContext("Pedido")` em HTTP; OperadorCaixa/CondicaoComercialForm sem reopen canônico. Coordenar leitores com Codex quando publicar.
 (Atualizado 2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #550
+
+## Notas preservadas da PR #550
+## CURSOR — HistoricoComunicacao escopo multiempresa (2026-11-05 America/Sao_Paulo)
+| **Branch** | `cursor/comercial-historico-comunicacao-scope-392b` ← #401 tip `b888b2c00` |
+| **Código** | `HistoricoCliente` via `filterInContext`; filtro legado pedido_id\|referencia_id; cache alvo+ator/sessão; STALE_SCOPE; loading/erro ≠ zero |
+| **Testes** | `tests/comercial-historico-comunicacao-scope.test.js` **5 PASS** |
+| **Central360** | componente de histórico reutilizável; sem UI paralela |
+| **Tip CI** | **`57750ad65`** · **CI SUCCESS** 6/6 (fix typecheck) |
+| **Fila** | #549/#551 SUCCESS · #552 PedidosTab UK em CI · FF #401 aguarda Codex |
+| Fora | merge/deploy · VPS · seed |
