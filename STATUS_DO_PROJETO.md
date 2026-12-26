@@ -19003,3 +19003,22 @@ Correção no existente: `mapRegiaoToForm` + versão `updated_at ?? updated_date
 Próximo independente (sem esperar leitores): continua matriz — HistóricoProdutos ainda `filterInContext("Pedido")` em HTTP; OperadorCaixa/CondicaoComercialForm sem reopen canônico. Coordenar leitores com Codex quando publicar.
 (Atualizado 2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #521
+
+## Notas preservadas da PR #521
+## CURSOR — #521 PontoForm pin date-arithmetic (2026-11-05 America/Sao_Paulo)
+| **PR / branch** | #521 `cursor/rh-ponto-form-scope-392b` |
+| **Causa CI** | `date-arithmetic-contracts` — SHA emitido PontoForm após filterInContext |
+| **Fix** | Renova `emittedBeforeSha256` em `date-arithmetic-stage21.json`; hunks `.getTime()` intactos |
+| **Base** | #401 `b888b2c00` | FF aguarda Codex |
+| **Próximo** | CI deste tip · sem FF #401 |
+## CURSOR — fila #516–#520 CI SUCCESS (2026-11-05 America/Sao_Paulo)
+| PR | Tip | Estado |
+|----|-----|--------|
+| #516–#518 scope | `36ca28040` / `e39bb88d4` / `b10c99a38` | CI SUCCESS |
+| #519 Gateways UK | `433d599d4` | CI SUCCESS |
+| #520 Despesas UK | `8c7209292` | CI SUCCESS |
+| #511–#515 | — | CI SUCCESS |
+| **Homolog 100** | BLOCKED | |
+| **Próximo** | PontoForm Colaborador scope | |
