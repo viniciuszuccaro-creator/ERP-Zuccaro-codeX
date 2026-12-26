@@ -174,15 +174,13 @@ export class ObraService {
 
   async restore(ctx: RequestContext, clienteId: string, obraId: string) {
     await this.prepare(ctx, clienteId, 'restaurar', { requireEligible: true, obraId });
+    const scope = this.scope(ctx, clienteId);
     const updated = await this.repo.withTransaction(async (executor) => {
-      const before = await this.repo.get(
-        { groupId: ctx.groupId, clienteId }, obraId, executor,
-      );
+      await this.repo.lock(scope, obraId, executor);
+      const before = await this.repo.get(scope, obraId, executor);
       if (!before || before.ativo) this.notFound();
-      const after = await this.repo.restore(
-        this.scope(ctx, clienteId), obraId, ctx.actorId, executor,
-      );
-      if (!after) this.notFound();
+      const after = await this.repo.restore(scope, obraId, ctx.actorId, executor);
+      if (!after?.ativo) this.notFound();
       await this.appendAudit(ctx, 'restore', before, after, executor);
       return after;
     });

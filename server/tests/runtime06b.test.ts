@@ -436,6 +436,51 @@ test('API Obra: o UUID do local principal aceita ambas as grafias sem cruzar emp
   }
 });
 
+test('API Obra: duas restaurações simultâneas reativam e auditam a obra uma única vez', async () => {
+  const { runtime: { app, auditRepo }, localA, base, company } = await obraFixture();
+  const { data: obra } = await fetchOk(app, base, {
+    method: 'POST', headers: company,
+    body: JSON.stringify({
+      nome: 'Obra em restauração',
+      locais: [{ cliente_local_id: localA.data.id, uso_na_obra: 'FISICO', principal: true }],
+    }),
+  });
+  const path = `${base}/${obra.id}`;
+  const restore = (headers = company) => fetchStatus(app, `${path}/restore`, { method: 'POST', headers });
+  const audit = () => auditRepo.listByEntity('Obra', obra.id);
+  await fetchOk(app, path, { method: 'DELETE', headers: company });
+  const before = await audit();
+  assert.equal((await restore(groupHeaders(ACTOR_VIEW))).statusCode, 403);
+  const otherCompany = await restore(groupHeaders(ACTOR_COMPANY_A2, EMPRESA_A2));
+  assert.equal(otherCompany.statusCode, 404);
+  assert.equal(otherCompany.body.error.code, 'OBRA_NOT_FOUND');
+  assert.deepEqual(await audit(), before);
+
+  const responses = await Promise.all([restore(), restore()]);
+  const [winner, loser] = responses.sort((a, b) => a.statusCode - b.statusCode);
+  assert.equal(winner.statusCode, 200);
+  assert.ok(winner.requestId && loser.requestId);
+  assert.notEqual(winner.requestId, loser.requestId);
+  assert.deepEqual(winner.body.data, { ...obra, updated_at: winner.body.data.updated_at });
+  for (const denied of [loser, await restore()]) {
+    assert.equal(denied.statusCode, 404);
+    assert.equal(denied.body.error.code, 'OBRA_NOT_FOUND');
+  }
+  assert.deepEqual((await fetchOk(app, path, { headers: company })).data, winner.body.data);
+  const logs = await audit();
+  assert.equal(logs.length, before.length + 1);
+  const event = logs.at(-1);
+  assert.ok(event);
+  assert.equal(event.action, 'restore');
+  assert.equal(event.requestId, winner.requestId);
+  assert.equal(event.actorId, ACTOR_COMPANY_A);
+  assert.equal(event.empresaId, EMPRESA_A);
+  const deletion = before.at(-1);
+  assert.ok(deletion && deletion.action === 'inactivate');
+  assert.deepEqual(event.beforeData, deletion.afterData);
+  assert.deepEqual(event.afterData, deletion.beforeData);
+});
+
 test('API Obra cobre create atômico, tenant, RBAC, lifecycle, duplicidade e paginação', async () => {
   const { runtime, clienteId, localA, localB, base, company } = await obraFixture();
   const { app, auditRepo } = runtime;
@@ -764,6 +809,19 @@ test('API Obra cobre create atômico, tenant, RBAC, lifecycle, duplicidade e pag
   await fetchOk(app, `${base}/${created.data.id}`, { method: 'DELETE', headers: groupHeaders() });
   const inactiveHist = await fetchOk(app, `${base}?ativo=false`, { headers: groupHeaders() });
   assert.ok(inactiveHist.data.some((row: { id: string }) => row.id === created.data.id));
+  const beforeGroupRestore = await auditRepo.listByEntity('Obra', created.data.id);
+  const wrongClient = await fetchStatus(app, `/api/v1/clientes/${otherClient.data.id}/obras/${created.data.id}/restore`, {
+    method: 'POST', headers: groupHeaders(),
+  });
+  const unlinkedCompany = await fetchStatus(app, `${base}/${created.data.id}/restore`, {
+    method: 'POST', headers: company,
+  });
+  for (const refusal of [wrongClient, unlinkedCompany]) {
+    assert.equal(refusal.statusCode, 404);
+    assert.equal(refusal.body.error.code, 'OBRA_NOT_FOUND');
+  }
+  assert.deepEqual(await auditRepo.listByEntity('Obra', created.data.id), beforeGroupRestore);
+  assert.deepEqual((await fetchOk(app, `${base}?ativo=false`, { headers: groupHeaders() })).data, inactiveHist.data);
   const restoredIdentity = await fetchOk(app, `${base}/${created.data.id}/restore`, {
     method: 'POST', headers: groupHeaders(),
   });
@@ -905,7 +963,9 @@ async function fetchStatus(
   try {
     const response = await fetch(`http://127.0.0.1:${address.port}${path}`, init);
     const text = await response.text();
-    return { statusCode: response.status, body: text ? JSON.parse(text) : null };
+    return {
+      statusCode: response.status, requestId: response.headers.get('x-request-id'), body: text ? JSON.parse(text) : null,
+    };
   } finally {
     await new Promise<void>((resolve, reject) => {
       server.close((error) => (error ? reject(error) : resolve()));
