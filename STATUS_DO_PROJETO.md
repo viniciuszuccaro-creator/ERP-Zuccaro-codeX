@@ -1,3 +1,31 @@
+# Histórico do projeto
+
+Consulte o [quadro de retomada](docs/HANDOFF_ATUAL.md#quadro-de-retomada) para
+a posição de trabalho. As entradas abaixo preservam o estado observado em
+cada rodada. O coordenador consolida novos recibos, referenciando a evidência
+da execução e evitando repetir a mesma entrada no handoff.
+
+
+O [histórico de repasses do handoff](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/blob/fbe7bd5a340017895e7984417445b267dcbc4698/docs/HANDOFF_ATUAL.md#histórico-de-repasses)
+permanece disponível na revisão anterior ao enxugamento. O
+[handoff Cursor de setembro](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/blob/b116a5c4e63b3e5d683323f9b613d6be4b87a07d/docs/HANDOFF_CURSOR_VPS_HML.md)
+também está disponível na revisão histórica.
+
+## Validação da retomada de publicação em TESTE
+
+Ensaio em leitura da skill `erp-continue` em 26/12/2026. O quadro levou ao
+[procedimento de publicação e retorno](docs/OPERACAO_DEV_VPS.md#publicação-e-retorno-na-vps-teste)
+e ao [repasse operacional na #601](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-8097084003).
+A candidata `3c193c58` estava conferida em staging no recibo. A consulta
+ao `/ready` confirmou a API em `283178ab0` e o banco disponível.
+Pendente da Nuvem/HML: aceite do executor API e web, backup recuperável
+e destino do retorno. O ensaio terminou na identificação desse bloqueio,
+antes da troca de versão, do login e do aceite funcional.
+
+## HML — incremento de paginação de Cadastros
+
+A correção de paginação contextual da #1082 foi reaplicada isoladamente sobre a base de homologação. O build de produção e 25 testes de leitura e contexto passaram. A tabela montada em DOM simulado exibiu duas páginas de 20 itens e voltou à primeira página ao trocar de empresa. CI, pacote HML e aceite operacional pendentes.
+
 ## KPI — subtração decimal do saldo disponível (20/12/2026)
 
 Fila #601, comentário 7893150922, integração `935de651` após o merge da #905. Com custo R$ 10,05, o saldo 0,3 − 0,2 virava `0,09999999999999998` na subtração em `Number` e o Disponível saía R$ 1,00; o saldo 0,1 − 0 já saía R$ 1,01. O mesmo ocorria com os textos `'0.3'`, `'0.2'` e `'10.05'`. O hook passou a subtrair o estoque atual e o reservado em dígitos decimais e só então multiplicar pelo custo e arredondar a linha ao centavo. Os quatro casos devolvem Disponível R$ 1,01. Reservado de 0,2 × 10,05 permanece R$ 2,01. Custo médio zero, a fronteira 1,005 e o controle 10,255 continuam cobertos pelos testes anteriores. Prova focada: `tests/estoque-baixo-kpi-tela.test.js` 14/14 e `tests/estoque-baixo-kpi-grupo-contexto.test.js` 1/1, com `TZ=America/Sao_Paulo` e com `TZ=UTC`. `audit:baseline`, lint (0 erros, 2 avisos anteriores), typecheck, build e `git diff --check` passaram. `npm test`: 3259 passaram; 2 falhas já presentes neste clone e nesta base (baseline de publicação e inventário legado). Dashboard, relatório financeiro, relatório de estoque, `Estoque.jsx` e `KPIsEstoque` não foram editados. Próximo: a Nuvem conferir o SHA e o CI. Sem merge e sem HML/VPS.
@@ -574,7 +602,7 @@ O [mapa canônico](docs/LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md) fixa os campos m
 
 ## Clientes — roteiro da prévia e aceite por contexto (04/12/2026)
 
-- Lote de 1.500 com artefato oficial `5244d0cc` já recebido e ensaiado. A última prévia em HML conferiu 1.500/1.500, sem escrita. HD Externo reconfirma a prévia no destino atual e registra backup novo restaurado e aprovação específica antes de aplicar. [Roteiro](docs/HANDOFF_ATUAL.md#clientes--roteiro-de-conferência-do-lote-de-1500-04122026).
+- Lote de 1.500 com artefato oficial `5244d0cc` já recebido e ensaiado. A última prévia em HML conferiu 1.500/1.500, sem escrita. HD Externo reconfirma a prévia no destino atual e registra backup novo restaurado e aprovação específica antes de aplicar. [Roteiro](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/blob/fbe7bd5a340017895e7984417445b267dcbc4698/docs/HANDOFF_ATUAL.md#clientes--roteiro-de-conferência-do-lote-de-1500-04122026).
 
 ## Leitor do legado — configuração do Windows conferida (04/12/2026)
 
@@ -611,7 +639,7 @@ O [mapa canônico](docs/LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md) fixa os campos m
 
 ## Vendas e Expedição — pacotes de clone conferidos (03/12/2026)
 
-- Nuvem verificou os pacotes de clone `77403099` e `56bd6690`, com API e web no SHA de cada composição. HD Externo confirma recebimento por hash e executa os ensaios autenticados. Integração `977e4ec9` com CI aprovado. [Recibo e próximos passos](docs/HANDOFF_ATUAL.md#vendas-e-expedição--verificação-dos-pacotes-de-clone-03122026).
+- Nuvem verificou os pacotes de clone `77403099` e `56bd6690`, com API e web no SHA de cada composição. HD Externo confirma recebimento por hash e executa os ensaios autenticados. Integração `977e4ec9` com CI aprovado. [Recibo e próximos passos](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/blob/fbe7bd5a340017895e7984417445b267dcbc4698/docs/HANDOFF_ATUAL.md#vendas-e-expedição--verificação-dos-pacotes-de-clone-03122026).
 
 ## Backup HML — prova de inicialização física (03/12/2026)
 
@@ -675,7 +703,7 @@ O [mapa canônico](docs/LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md) fixa os campos m
 
 ## Legado — importador e fila de conciliação (03/12/2026)
 
-- Em `6b6f9b18`, 86 testes sintéticos passaram. Clientes e baixas históricas têm prévias em leitura registradas. Os próximos recibos são backup fresco e decisão de escrita para Clientes, aprovação própria da #626, mapeamento de Revenda e exportação SCI por Empresa e corte. [Responsáveis e evidências](docs/HANDOFF_ATUAL.md#legado--contraprova-do-importador-e-próximos-lotes-03122026).
+- Em `6b6f9b18`, 86 testes sintéticos passaram. Clientes e baixas históricas têm prévias em leitura registradas. Os próximos recibos são backup fresco e decisão de escrita para Clientes, aprovação própria da #626, mapeamento de Revenda e exportação SCI por Empresa e corte. [Responsáveis e evidências](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/blob/fbe7bd5a340017895e7984417445b267dcbc4698/docs/HANDOFF_ATUAL.md#legado--contraprova-do-importador-e-próximos-lotes-03122026).
 
 ## Dashboard e Vendas — HTTP autenticado no clone (03/12/2026)
 
@@ -695,7 +723,7 @@ O [mapa canônico](docs/LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md) fixa os campos m
 
 ## Base44 — revisão publicada da V22.1 identificada (03/12/2026)
 
-- O histórico autenticado registra publicação de `5f8083af` em 09/11. O código desse SHA identifica V22.1 e registra Documentação com duas abas. A referência posterior `2d8afca3` acrescenta Documentação ao menu e tem quatro abas. Seu recibo de publicação continua pendente. [Dossiê comparativo](docs/HANDOFF_ATUAL.md#dossiê-v22--comparação-inicial-do-menu-por-código).
+- O histórico autenticado registra publicação de `5f8083af` em 09/11. O código desse SHA identifica V22.1 e registra Documentação com duas abas. A referência posterior `2d8afca3` acrescenta Documentação ao menu e tem quatro abas. Seu recibo de publicação continua pendente. [Dossiê comparativo](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/blob/fbe7bd5a340017895e7984417445b267dcbc4698/docs/HANDOFF_ATUAL.md#dossiê-v22--comparação-inicial-do-menu-por-código).
 
 ## Legado — correção de reativação integrada (03/12/2026)
 
@@ -1221,11 +1249,11 @@ O [mapa canônico](docs/LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md) fixa os campos m
 - HD Externo concluiu o ensaio do manifesto `e9af1359` em clone descartável, conforme o recibo acima. A escrita na HML continua condicionada a backup atualizado e autorização específica.
 - Nuvem confirmou o CI de Expedição da PR #625 no SHA `574771aa`: frontend, backend, A1 e composição aprovados. O pacote de runtime foi pulado. HD Externo segue responsável pelo aceite autenticado em CPA e 3Z.
 
-- Nuvem reproduziu o tar byte a byte a partir do Git. O comando e o conteúdo esperado do recibo estão no [HANDOFF](docs/HANDOFF_ATUAL.md#reprodução-do-pacote-de-ensaio-no-hd-externo).
+- Nuvem reproduziu o tar byte a byte a partir do Git. O comando e o conteúdo esperado do recibo estão no [HANDOFF](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/blob/fbe7bd5a340017895e7984417445b267dcbc4698/docs/HANDOFF_ATUAL.md#reprodução-do-pacote-de-ensaio-no-hd-externo).
 
 ## Migração em escala — fila atualizada
 
-- [HANDOFF](docs/HANDOFF_ATUAL.md#migração-em-escala--próximos-lotes-por-evidência) registra o ensaio privado de 10.104 baixas, a revisão do executor das 1.500 reativações e a evidência que falta para Revenda, Obras, Preços, Pedidos e Recebíveis.
+- [HANDOFF](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/blob/fbe7bd5a340017895e7984417445b267dcbc4698/docs/HANDOFF_ATUAL.md#migração-em-escala--próximos-lotes-por-evidência) registra o ensaio privado de 10.104 baixas, a revisão do executor das 1.500 reativações e a evidência que falta para Revenda, Obras, Preços, Pedidos e Recebíveis.
 
 - Reativação: `1aca05e8` identifica um artefato privado para runtime anterior. O HD Externo disponibiliza o sucessor de escrita para revisão da Nuvem. A aplicação e a reversão desse sucessor ainda precisam ser ensaiadas no runtime `1936c057`.
 

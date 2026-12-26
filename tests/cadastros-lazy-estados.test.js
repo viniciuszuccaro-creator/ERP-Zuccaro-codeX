@@ -184,7 +184,7 @@ test('CadastrosTableUniversal forwards the page offset through the scoped reader
   const { runLocalEntityReadFunction } = await import('../src/api/localEntityReadApi.js');
   const table = await readFile(new URL('../src/components/cadastros/CadastrosTableUniversal.jsx', import.meta.url), 'utf8');
   const reader = await readFile(new URL('../src/components/lib/useContextoVisual.jsx', import.meta.url), 'utf8');
-  const query = table.match(/queryFn: async \(\{ signal \}\) => \{([\s\S]+?)\n\s*\},\n\s*enabled: canFetch/);
+  const query = table.match(/queryFn: async \(\{ queryKey, signal \}\) => \{([\s\S]+?)\n\s*\},\n\s*enabled: canFetch/);
   const filter = reader.match(/const filterInContext = async[\s\S]+?(?=const getInContext = async)/);
   assert.ok(query && filter);
   const scope = { group_id: 'grupo-a', empresa_id: 'empresa-a' };
@@ -206,8 +206,10 @@ test('CadastrosTableUniversal forwards the page offset through the scoped reader
     'base44', 'TENANT_MASTER_ENTITIES', 'getFiltroContexto', 'buildMultiempresaReadFilter', 'normalizeSortField', 'setLastSort',
     filter[0] + 'return filterInContext;',
   )(base44, [], () => scope, ({ rest }) => ({ ...rest, ...scope }), (_, field) => field, () => {});
-  const loadPage = new Function('filterInContext', 'currentPage', 'requestSeq', 'signal', 'entityName', 'searchFilter', 'sortField', 'pageSize', 'return (async () => {' + query[1] + '})();');
-  const load = (page) => loadPage(filterInContext, page, { current: 0 }, undefined, 'Produto', { ativo: true }, '-updated_date', 20);
+  const queryClient = { cancelQueries: async () => {}, setQueriesData: () => {} };
+  const pageScopeKey = ['Produto', 'cadastros-table'];
+  const loadPage = new Function('filterInContext', 'currentPage', 'requestSeq', 'signal', 'entityName', 'searchFilter', 'sortField', 'pageSize', 'queryClient', 'pageScopeKey', 'queryKey', 'return (async () => {' + query[1] + '})();');
+  const load = (page) => loadPage(filterInContext, page, { current: 0 }, undefined, 'Produto', { ativo: true }, '-updated_date', 20, queryClient, pageScopeKey, [...pageScopeKey, page]);
   for (const total of [0, 20, 25, 40]) {
     ids = Array.from({ length: total }, (_, index) => index + 1);
     assert.deepEqual(await load(1), { items: ids.slice(0, 20), hasNext: total > 20 });
