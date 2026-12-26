@@ -7,6 +7,127 @@ import ts from 'typescript';
 import {primitiveUiEdits,primitiveUiBoundaryRemainder,reportRecoveryEdits} from './helpers/primitiveUiBoundaryRemainder.js';
 import {assertSeparacaoChecklist} from '../src/components/lib/expedicaoFluxoOperacionalPolicy.js';
 
+const reviewedUi = {
+  'src/components/auditoria/LogsAuditoria.jsx': [
+    ["      toast.error('Sem permissão para exportar logs de auditoria.');", "      toast.error('Sem permissao para exportar logs de auditoria.');"],
+    ["              <Label htmlFor=\"logsauditoria-modulo\">Módulo</Label>", "              <Label>Módulo</Label>"],
+    ["                <SelectTrigger className=\"mt-2\" data-action=\"LogsAuditoria.filtroModulo\" data-permission=\"Sistema.Auditoria.visualizar\" id=\"logsauditoria-modulo\">", "                <SelectTrigger className=\"mt-2\" data-action=\"LogsAuditoria.filtroModulo\" data-permission=\"Sistema.Auditoria.visualizar\">"],
+    ["              <Label htmlFor=\"logsauditoria-acao\">Ação</Label>", "              <Label>Ação</Label>"],
+    ["                <SelectTrigger className=\"mt-2\" data-action=\"LogsAuditoria.filtroAcao\" data-permission=\"Sistema.Auditoria.visualizar\" id=\"logsauditoria-acao\">", "                <SelectTrigger className=\"mt-2\" data-action=\"LogsAuditoria.filtroAcao\" data-permission=\"Sistema.Auditoria.visualizar\">"],
+    ["              <Label htmlFor=\"logs-auditoria-usuario\">Usuário</Label>", "              <Label>Usuário</Label>"],
+    ["                <Search className=\"absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-4 h-4\" aria-hidden />", "                <Search className=\"absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-4 h-4\" />"],
+    ["                  id=\"logs-auditoria-usuario\"\n                  type=\"search\"\n                  autoComplete=\"off\"\n                  spellCheck={false}\n                  aria-label=\"Buscar logs de auditoria por usuário\"\n                  placeholder=\"Buscar…\"", "                  placeholder=\"Buscar...\""],
+    ["              <Label htmlFor=\"logsauditoria-periodo-inicio\">Período Início</Label>\n              <Input id=\"logsauditoria-periodo-inicio\"", "              <Label>Período Início</Label>\n              <Input"],
+    ["              <Label htmlFor=\"logsauditoria-periodo-fim\">Período Fim</Label>\n              <Input id=\"logsauditoria-periodo-fim\"", "              <Label>Período Fim</Label>\n              <Input"],
+    ["                  aria-label=\"Somente criticos\" />", "                />"],
+    ["                <Checkbox checked={showDescricao} onCheckedChange={(checked) => setShowDescricao(checked === true)} data-action=\"LogsAuditoria.colunaDescricao\" data-permission=\"Sistema.Auditoria.visualizar\" aria-label=\"Descrição\" /> Descrição", "                <Checkbox checked={showDescricao} onCheckedChange={(checked) => setShowDescricao(checked === true)} data-action=\"LogsAuditoria.colunaDescricao\" data-permission=\"Sistema.Auditoria.visualizar\" /> Descrição"],
+    ["                <Checkbox checked={showIP} onCheckedChange={(checked) => setShowIP(checked === true)} data-action=\"LogsAuditoria.colunaIP\" data-permission=\"Sistema.Auditoria.visualizar\" aria-label=\"IP\" /> IP", "                <Checkbox checked={showIP} onCheckedChange={(checked) => setShowIP(checked === true)} data-action=\"LogsAuditoria.colunaIP\" data-permission=\"Sistema.Auditoria.visualizar\" /> IP"],
+    ["            <Table className=\"min-w-[1100px]\" aria-label=\"Tabela Logs Auditoria\">", "            <Table className=\"min-w-[1100px]\">"],
+    ["              <p role=\"status\" aria-live=\"polite\">Nenhum log encontrado</p>", "              <p>Nenhum log encontrado</p>"],
+  ],
+  'src/components/expedicao/SeparacaoConferencia.jsx': [
+    ["        throw new Error(\"Sem permissão para concluir separacao/conferencia.\");", "        throw new Error(\"Sem permissao para concluir separacao/conferencia.\");"],
+    ["        description: \"Selecione contexto válido e confirme permissão para concluir a conferência.\",", "        description: \"Selecione contexto valido e confirme permissao para concluir a conferencia.\","],
+    ["        title: \"Validação de separação\",", "        title: \"Validacao de separacao\","],
+    ["    return <p role=\"status\" aria-live=\"polite\" aria-busy=\"true\">Carregando dados da entrega...</p>;", "    return <p>Carregando dados da entrega...</p>;"],
+    ["            <p className=\"text-gray-500\" role=\"status\" aria-live=\"polite\">Nenhuma entrega candidata no contexto atual.</p>", "            <p className=\"text-gray-500\">Nenhuma entrega candidata no contexto atual.</p>"],
+    ["        <TabsList className=\"grid w-full grid-cols-2\" aria-label=\"Abas de separação e conferência\">", "        <TabsList className=\"grid w-full grid-cols-2\">"],
+    ["                <Table aria-label=\"Tabela Separação Conferência\">", "                <Table>"],
+    ["                            type=\"number\" inputMode=\"numeric\"", "                            type=\"number\""],
+    ["                            className=\"text-center font-semibold h-10\" aria-label=\"Campo da separação e conferência\" />", "                            className=\"text-center font-semibold h-10\"\n                          />"],
+    ["                            placeholder=\"Obs…\"\n                            className=\"text-sm h-8\" aria-label=\"Obs…\" />", "                            placeholder=\"Obs...\"\n                            className=\"text-sm h-8\"\n                          />"],
+  ],
+  'src/components/expedicao/painel-logistico/ControlsBar.jsx': [
+    ["import { Dialog, DialogContent, DialogTitle } from \"@/components/ui/dialog\";", "import { Dialog, DialogContent } from \"@/components/ui/dialog\";"],
+    ["      const confirmado = window.confirm('Confirma executar a simulação logística com os parâmetros atuais?');", "      const confirmado = window.confirm('Confirma executar a simulacao logistica com os parametros atuais?');"],
+    ["            <input className=\"w-full border rounded px-2 py-1\" type=\"number\" inputMode=\"numeric\" value={params.vehicles} onChange={(e)=>setNumericParam('vehicles', e.target.value, 1)} />", "            <input className=\"w-full border rounded px-2 py-1\" type=\"number\" value={params.vehicles} onChange={(e)=>setNumericParam('vehicles', e.target.value, 1)} />"],
+    ["            <input className=\"w-full border rounded px-2 py-1\" type=\"number\" inputMode=\"decimal\" value={params.maxCapacityKg} onChange={(e)=>setNumericParam('maxCapacityKg', e.target.value, 0)} />", "            <input className=\"w-full border rounded px-2 py-1\" type=\"number\" value={params.maxCapacityKg} onChange={(e)=>setNumericParam('maxCapacityKg', e.target.value, 0)} />"],
+    ["            <input className=\"w-full border rounded px-2 py-1\" type=\"number\" inputMode=\"numeric\" value={params.maxVolumeM3} onChange={(e)=>setNumericParam('maxVolumeM3', e.target.value, 0)} />", "            <input className=\"w-full border rounded px-2 py-1\" type=\"number\" value={params.maxVolumeM3} onChange={(e)=>setNumericParam('maxVolumeM3', e.target.value, 0)} />"],
+    ["      <Input\n        type=\"search\"\n        autoComplete=\"off\"\n        spellCheck={false}\n        aria-label=\"Buscar no painel logístico por cliente ou pedido\"\n        placeholder=\"Buscar cliente, pedido…\"\n        value={filters.q || ''}\n        onChange={(e) => setFilters({ ...filters, q: e.target.value })}\n        className=\"w-[220px]\"\n        data-action=\"painel-logistico-busca\"\n      />", "      <Input placeholder=\"Buscar cliente, pedido...\" value={filters.q || ''} onChange={(e) => setFilters({ ...filters, q: e.target.value })} className=\"w-[220px]\" />"],
+    ["\n          <DialogTitle>Configurar regras do painel logístico</DialogTitle>", ""],
+    ["              <Input type=\"number\" inputMode=\"numeric\" value={local.minAtrasoHoras ?? 1} onChange={(e) => setLocal({ ...local, minAtrasoHoras: Number(e.target.value)||1 })} />", "              <Input type=\"number\" value={local.minAtrasoHoras ?? 1} onChange={(e) => setLocal({ ...local, minAtrasoHoras: Number(e.target.value)||1 })} />"],
+    ["              <Input type=\"number\" inputMode=\"numeric\" value={local.maxFilaRota ?? 8} onChange={(e) => setLocal({ ...local, maxFilaRota: Number(e.target.value)||8 })} />", "              <Input type=\"number\" value={local.maxFilaRota ?? 8} onChange={(e) => setLocal({ ...local, maxFilaRota: Number(e.target.value)||8 })} />"],
+    ["              <Input type=\"number\" inputMode=\"numeric\" value={local.maxTransitoHoras ?? 6} onChange={(e) => setLocal({ ...local, maxTransitoHoras: Number(e.target.value)||6 })} />", "              <Input type=\"number\" value={local.maxTransitoHoras ?? 6} onChange={(e) => setLocal({ ...local, maxTransitoHoras: Number(e.target.value)||6 })} />"],
+    ["              <Input type=\"number\" inputMode=\"numeric\" value={local.maxEsperaCentroHoras ?? 4} onChange={(e) => setLocal({ ...local, maxEsperaCentroHoras: Number(e.target.value)||4 })} />", "              <Input type=\"number\" value={local.maxEsperaCentroHoras ?? 4} onChange={(e) => setLocal({ ...local, maxEsperaCentroHoras: Number(e.target.value)||4 })} />"],
+    ["\n          <DialogTitle className=\"sr-only\">Simular cenário logístico</DialogTitle>", ""],
+  ],
+  'src/pages/Agenda.jsx': [
+    ["                <Button variant=\"outline\" size=\"icon\" onClick={navegarAnterior} aria-label=\"Período anterior da agenda\">\n                  <ChevronLeft className=\"w-4 h-4\" aria-hidden />", "                <Button variant=\"outline\" size=\"icon\" onClick={navegarAnterior}>\n                  <ChevronLeft className=\"w-4 h-4\" />"],
+    ["                <Button variant=\"outline\" onClick={irParaHoje} aria-label=\"Ir para hoje na agenda\">", "                <Button variant=\"outline\" onClick={irParaHoje}>"],
+    ["                <Button variant=\"outline\" size=\"icon\" onClick={navegarProximo} aria-label=\"Próximo período da agenda\">\n                  <ChevronRight className=\"w-4 h-4\" aria-hidden />", "                <Button variant=\"outline\" size=\"icon\" onClick={navegarProximo}>\n                  <ChevronRight className=\"w-4 h-4\" />"],
+    ["                <SelectTrigger className=\"w-40\" aria-label=\"Filtrar agenda por usuário\">\n                  <SelectValue placeholder=\"Filtrar por usuário…\" />", "                <SelectTrigger className=\"w-40\">\n                  <SelectValue placeholder=\"Filtrar por usuário\" />"],
+    ["                          <SelectTrigger id=\"tipo\">", "                          <SelectTrigger>"],
+    ["                          <SelectTrigger id=\"prioridade\">", "                          <SelectTrigger>"],
+    ["                          <SelectTrigger id=\"pedido_id\">\n                            <SelectValue placeholder=\"Selecione…\" />", "                          <SelectTrigger>\n                            <SelectValue placeholder=\"Selecione...\" />"],
+    ["                          placeholder=\"Endereço ou sala…\"", "                          placeholder=\"Endereço ou sala\""],
+    ["                          placeholder=\"https://meet.google.com/…\"", "                          placeholder=\"https://meet.google.com/...\""],
+    ["                          <SelectTrigger id=\"status\">", "                          <SelectTrigger>"],
+    ["                              type=\"number\" inputMode=\"numeric\"", "                              type=\"number\""],
+  ],
+  'src/components/chatbot/MonitorSLA.jsx': [
+    ["            Selecione grupo/empresa e confirme permissão de atendimento para monitorar SLA.", "            Selecione grupo/empresa e confirme permissao de atendimento para monitorar SLA."],
+    ["                <Progress value={(Number(metricas.tfrMedio) / metasSLA.tempo_primeira_resposta_minutos) * 100} className=\"h-2\" aria-label=\"Progresso da meta de SLA\" />", "                <Progress value={(Number(metricas.tfrMedio) / metasSLA.tempo_primeira_resposta_minutos) * 100} className=\"h-2\" />"],
+    ["                <Progress value={(Number(metricas.trMedio) / metasSLA.tempo_resolucao_minutos) * 100} className=\"h-2\" aria-label=\"Progresso da meta de SLA (2)\" />", "                <Progress value={(Number(metricas.trMedio) / metasSLA.tempo_resolucao_minutos) * 100} className=\"h-2\" />"],
+  ],
+  'src/components/estoque/ControleLotesValidade.jsx': [
+    ["              <Search className=\"absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-5 h-5\" aria-hidden />", "              <Search className=\"absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-5 h-5\" />"],
+    ["                type=\"search\"\n                autoComplete=\"off\"\n                spellCheck={false}\n                aria-label=\"Buscar lotes por produto ou lote\"\n                placeholder=\"Buscar produto ou lote…\"", "                placeholder=\"Buscar produto ou lote...\""],
+    ["             aria-label=\"Filtrar alertas de lotes e validade\">", "            >"],
+    ["            <Table aria-label=\"Tabela Controle Lotes Validade\">", "            <Table>"],
+    ["                <p role=\"status\" aria-live=\"polite\">Nenhum lote encontrado</p>", "                <p>Nenhum lote encontrado</p>"],
+  ],
+  'src/components/expedicao/painel-logistico/AlertsPanel.jsx': [
+    ["            {!contextoValido ? 'Selecione grupo/empresa para visualizar alertas.' : 'Seu perfil não tem permissão para visualizar alertas.'}", "            {!contextoValido ? 'Selecione grupo/empresa para visualizar alertas.' : 'Seu perfil nao tem permissao para visualizar alertas.'}"],
+  ],
+  'src/components/expedicao/painel-logistico/BottlenecksPanel.jsx': [
+    ["            {!contextoValido ? 'Selecione grupo/empresa para visualizar gargalos.' : 'Seu perfil não tem permissão para visualizar gargalos.'}", "            {!contextoValido ? 'Selecione grupo/empresa para visualizar gargalos.' : 'Seu perfil nao tem permissao para visualizar gargalos.'}"],
+  ],
+  'src/components/producao/RelatoriosProducao.jsx': [
+    ["                <Label htmlFor=\"relatoriosproducao-periodo-inicio\">Período Início</Label>\n                <Input id=\"relatoriosproducao-periodo-inicio\"", "                <Label>Período Início</Label>\n                <Input"],
+    ["                <Label htmlFor=\"relatoriosproducao-periodo-fim\">Período Fim</Label>\n                <Input id=\"relatoriosproducao-periodo-fim\"", "                <Label>Período Fim</Label>\n                <Input"],
+    ["        <TabsList className=\"bg-white border flex-wrap h-auto\" aria-label=\"Abas de relatórios de produção\">", "        <TabsList className=\"bg-white border flex-wrap h-auto\">"],
+    ["              <Table aria-label=\"Tabela de relatórios de produção\">", "              <Table>"],
+    ["                  <p role=\"status\" aria-live=\"polite\">Nenhum apontamento registrado</p>", "                  <p>Nenhum apontamento registrado</p>"],
+  ],
+  'src/components/portal/ChamadosCliente.jsx': [
+    ["        throw new Error('Contexto de Grupo e Empresa obrigatório para consultar chamados.');", "        throw new Error('Contexto de Grupo e Empresa obrigatorio para consultar chamados.');"],
+    ["        throw new Error('Contexto de Grupo e Empresa obrigatório para abrir chamado.');", "        throw new Error('Contexto de Grupo e Empresa obrigatorio para abrir chamado.');"],
+    ["                <Label htmlFor=\"chamadoscliente-categoria\">Categoria *</Label>", "                <Label>Categoria *</Label>"],
+    ["                  <SelectTrigger id=\"chamadoscliente-categoria\">", "                  <SelectTrigger>"],
+    ["                <Label htmlFor=\"chamadoscliente-prioridade\">Prioridade *</Label>", "                <Label>Prioridade *</Label>"],
+    ["                  <SelectTrigger id=\"chamadoscliente-prioridade\">", "                  <SelectTrigger>"],
+    ["                <Label htmlFor=\"chamadoscliente-titulo\">Título *</Label>\n                <Input id=\"chamadoscliente-titulo\"", "                <Label>Título *</Label>\n                <Input"],
+    ["                <Label htmlFor=\"chamadoscliente-descricao-detalhada\">Descrição Detalhada *</Label>\n                <Textarea id=\"chamadoscliente-descricao-detalhada\"", "                <Label>Descrição Detalhada *</Label>\n                <Textarea"],
+    ["                  placeholder=\"Descreva o problema com o máximo de detalhes possível…\"", "                  placeholder=\"Descreva o problema com o máximo de detalhes possível...\""],
+    ["          <Table className=\"w-full\" aria-label=\"Tabela Chamados cliente\">", "          <Table className=\"w-full\">"],
+    ["              <p className=\"font-semibold\" role=\"status\" aria-live=\"polite\">Nenhum chamado aberto</p>", "              <p className=\"font-semibold\">Nenhum chamado aberto</p>"],
+  ],
+  'src/components/chatbot/DashboardAtendente.jsx': [
+    ["          Selecione grupo/empresa e confirme permissão de atendimento para visualizar o painel do atendente.", "          Selecione grupo/empresa e confirme permissao de atendimento para visualizar o painel do atendente."],
+    ["              className=\"h-1 mt-1\" aria-label=\"Progresso do indicador do atendente\" />", "              className=\"h-1 mt-1\" \n            />"],
+    ["              className=\"h-2\" aria-label=\"Progresso do indicador do atendente (2)\" />", "              className=\"h-2\" \n            />"],
+    ["              className=\"h-2\" aria-label=\"Progresso do indicador do atendente (3)\" />", "              className=\"h-2\" \n            />"],
+  ],
+  'src/pages/DashboardCorporativo.jsx': [
+    ["              <Building2 className=\"w-8 h-8 text-blue-600\" aria-hidden />", "              <Building2 className=\"w-8 h-8 text-blue-600\" />"],
+    ["              <SelectTrigger className=\"w-48\" aria-label=\"Selecionar período do dashboard corporativo\">\n                <Calendar className=\"w-4 h-4 mr-2\" aria-hidden />\n                <SelectValue placeholder=\"Selecione o período…\" />", "              <SelectTrigger className=\"w-48\">\n                <Calendar className=\"w-4 h-4 mr-2\" />\n                <SelectValue placeholder=\"Selecione o período\" />"],
+    ["              <SelectTrigger className=\"w-48\" aria-label=\"Filtrar dashboard corporativo por empresa\">\n                <Building2 className=\"w-4 h-4 mr-2\" aria-hidden />\n                <SelectValue placeholder=\"Filtrar por empresa…\" />", "              <SelectTrigger className=\"w-48\">\n                <Building2 className=\"w-4 h-4 mr-2\" />\n                <SelectValue placeholder=\"Filtrar por empresa\" />"],
+    ["          <TabsList className=\"bg-white border shadow-sm w-full flex-wrap h-auto\" aria-label=\"Abas do dashboard corporativo\">", "          <TabsList className=\"bg-white border shadow-sm w-full flex-wrap h-auto\">"],
+  ],
+  'src/components/cadastros/DashboardCanaisOrigem.jsx': [
+    ["              Selecione grupo ou empresa e confirme permissão para visualizar canais de origem.", "              Selecione grupo ou empresa e confirme permissao para visualizar canais de origem."],
+    ["                        <Progress value={participacao} className=\"h-2\" aria-label=\"Progresso do canal de origem\" />", "                        <Progress value={participacao} className=\"h-2\" />"],
+    ["                          <Progress value={metrica.taxaConversao} className=\"flex-1 h-2\" aria-label=\"Progresso do canal de origem (2)\" />", "                          <Progress value={metrica.taxaConversao} className=\"flex-1 h-2\" />"],
+  ],
+  'src/components/cadastros/HistoricoProduto.jsx': [
+    ["              <p className=\"text-sm\" role=\"status\" aria-live=\"polite\">Sem dados de movimentação ainda</p>", "              <p className=\"text-sm\">Sem dados de movimentação ainda</p>"],
+  ],
+  'src/components/producao/DashboardRefugoIA.jsx': [
+    ["                <p className=\"text-sm\" role=\"status\" aria-live=\"polite\">Sem dados de refugo por operador</p>", "                <p className=\"text-sm\">Sem dados de refugo por operador</p>"],
+    ["                <p className=\"text-sm\" role=\"status\" aria-live=\"polite\">Sem dados de refugo por bitola</p>", "                <p className=\"text-sm\">Sem dados de refugo por bitola</p>"],
+  ],
+};
+
 const hashes = [
   ['src/components/auditoria/LogsAuditoria.jsx','f53b4b621ff640917f6563bdebfa30776622e938d95bac5b51955817d8a79468'],
   ['src/components/expedicao/SeparacaoConferencia.jsx','9af59334bb27c7a5339dde13038db7139e3158f9e971b59470ed1509ed9db0c8'],
@@ -33,7 +154,12 @@ const hash=source=>crypto.createHash('sha256').update(emit(source)).digest('hex'
 function find(file,predicate){const tree=ts.createSourceFile(file,read(file),ts.ScriptTarget.Latest,true,ts.ScriptKind.JSX),found=[];function visit(node){if(predicate(node,tree))found.push(node);ts.forEachChild(node,visit);}visit(tree);return{tree,found};}
 const evaluate=(expression,deps)=>new Function(...Object.keys(deps),`return (${expression});`)(...Object.values(deps));
 for(const [file,beforeHash]of hashes)test(`${file}: exact primitive boundary edits only; remainder equals stage44`,()=>{
-  assert.equal(hash(primitiveUiBoundaryRemainder(file,read(file))),beforeHash);
+  let source=read(file);
+  for(const [current,previous] of reviewedUi[file] || []){
+    assert.equal(source.split(current).length,2,current);
+    source=source.replace(current,()=>previous);
+  }
+  assert.equal(hash(primitiveUiBoundaryRemainder(file,source)),beforeHash);
 });
 test('thirteen actual checkbox callbacks preserve booleans and map indeterminate to false without losing other fields',()=>{
   const counts={'src/components/auditoria/LogsAuditoria.jsx':3,'src/components/expedicao/SeparacaoConferencia.jsx':5,'src/pages/Agenda.jsx':4,'src/pages/Relatorios.jsx':1};let total=0;

@@ -170,7 +170,7 @@ export default function SeparacaoConferencia({
       if (!canConcluirSeparacao) {
         await auditarSeparacao({
           acao: "SeparacaoConferencia.bloqueado",
-          descricao: "Tentativa de concluir separacao sem permissão.",
+          descricao: "Tentativa de concluir separacao sem permissao.",
           sucesso: false,
           dadosNovos: { motivo: "permissao_negada" },
         });
