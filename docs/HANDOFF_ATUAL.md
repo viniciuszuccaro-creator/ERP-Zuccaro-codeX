@@ -8528,3 +8528,18 @@ Fechou provas Regiao (switch/dirty/late/boundId). Pacote: OperadorCaixa e Condic
 Remarge #353 ← Codex `e916d467` em `8d0580e1` (branch Codex intacta). Parecer 4/4 APROVADO no código real (Marca updated_at, contatos absence, sessionIdentity, stage48 dois hunks). WIP leitores Orçamento Codespace **não sincronizado/não alterado**.
 Pacote indep.: `RegiaoAtendimentoForm` — reopen HTTP `updated_at`, `mapRegiaoToForm` anti-wipe aninhados, boundId no submit. Testes `cursor-regiao-reopen` 8 PASS. Sem deploy/carga/merge main.
 (2026-10-26 18:14 America/Sao_Paulo)
+
+## Notas preservadas da PR #403
+
+## CURSOR — #403 CI SUCCESS tip 8b08b55ccd (2026-10-29 08:10 America/Sao_Paulo)
+- PR **#403** tip **`8b08b55ccd`** — CI SUCCESS `40862369100` / `40862326757` (frontend/backend/expedicao). **≠ aprovação/merge.**
+- Fecha Codex P1/P2 Contatos+ValidadorEstoque sobre #397 `83499de99`.
+- Evidência: `docs/evidence/apontamentos-397-codex-p1p2-contatos-estoque-20261029.txt`.
+- **#401 `8026b2298` isolada.** Prévia: `docs/evidence/previa-composicao-401-caminho-20261029.txt`.
+- Pedido `@codex review` tip `8b08b55ccd`. Próximo indep.: residual Cadastros sem violar pin ID-only. Sem merge/deploy/carga.
+## CURSOR — Codex P1/P2 Contatos+Estoque (2026-10-29 08:00 America/Sao_Paulo)
+- Branch: `cursor/comercial360-codex-p1p2-contatos-estoque-392b` sobre tip #397 `83499de995`/`754a05cfa`.
+- Fecha achados Codex tip: Contatos (empresa stamp / delete≠hydrate / principal escalar / draft revert / reopen get) + Validador (agregação + HTTP advisory ≠ store local).
+- Testes: 33+16 PASS. Evidência: `docs/evidence/apontamentos-397-codex-p1p2-contatos-estoque-20261029.txt`.
+- **#401 `8026b2298` isolada** — caminho prévia: `docs/evidence/previa-composicao-401-caminho-20261029.txt` (Private 5173 owner; runner sem URL contínua).
+- Sem re-resolver composição. Sem merge/deploy/carga. Pedido `@codex review` no tip desta branch.

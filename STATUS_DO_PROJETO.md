@@ -18529,3 +18529,28 @@ Defeito reproduzível pré-fix: reopen só observava `updated_date`; HTTP com `u
 Correção no existente: `mapRegiaoToForm` + versão `updated_at ?? updated_date` + submit ancora `prevIdRef` (boundId). Sem módulo paralelo; sem tocar Orçamento/Condicao/leitores.
 Próximo independente (sem esperar leitores): continua matriz — HistóricoProdutos ainda `filterInContext("Pedido")` em HTTP; OperadorCaixa/CondicaoComercialForm sem reopen canônico. Coordenar leitores com Codex quando publicar.
 (Atualizado 2026-10-26 18:14 America/Sao_Paulo)
+
+## Notas preservadas da PR #403
+
+## CURSOR — VIGENTE (#403 CI SUCCESS Contatos+Estoque) (2026-10-29 08:10 America/Sao_Paulo)
+| **PR** | **#403** ← #397 `operador-historico-persist` |
+| **Tip** | **`8b08b55ccd`** — CI SUCCESS `40862369100` / `40862326757` — **≠ aprovação/merge** |
+| **Achados** | P1 Contatos stamp · P1 estoque HTTP advisory · P2 agregação · delete≠hydrate · principal escalar · draft revert · reopen get |
+| **Composição #401** | tip **`8026b2298`** isolada |
+| Base Codex #342 | **`b5cb34e1`** — **não editada** |
+| Testes | 33+16 PASS + CI tip SUCCESS |
+| Pedido | `@codex review` tip `8b08b55ccd` (comentário PR) |
+| Fora | merge/deploy/carga/SQL |
+**Provas:** `docs/evidence/apontamentos-397-codex-p1p2-contatos-estoque-20261029.txt`
+**Próximo indep.:** residual Cadastros sem violar pin ID-only + delta recuperação. Sem merge/deploy.
+(2026-10-29 08:10 America/Sao_Paulo)
+## CURSOR — VIGENTE (Codex P1/P2 Contatos+Estoque sobre #397) (2026-10-29 08:00 America/Sao_Paulo)
+| **Candidata base** | **PR #397** tip `83499de995` / docs `754a05cfa` CI5081 SUCCESS — **≠ merge** |
+| **Branch correção** | `cursor/comercial360-codex-p1p2-contatos-estoque-392b` (este tip) |
+| **Achados** | P1 empresa stamp Contatos · P1 estoque HTTP advisory · P2 agregação linhas · P2 delete≠hydrate · P2 principal escalar · P2 draft revert · P2 reopen get |
+| **Composição #401** | tip **`8026b2298`** isolada — **não** refeita; caminho prévia `docs/evidence/previa-composicao-401-caminho-20261029.txt` |
+| Testes | 33+16 PASS focados (painel/validador/orçamento) |
+| Modalidade | runner `/workspace` · demo Private 5173 = owner |
+| Fora | merge/deploy/carga/SQL; nova composição; Codespace billing |
+**Próximo indep.:** cadastros residual (Gateway/TabelaFiscal/Config*) + delta recuperação; `@codex review` neste tip. Sem merge/deploy.
+(2026-10-29 08:00 America/Sao_Paulo)
