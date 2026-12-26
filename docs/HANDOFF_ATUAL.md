@@ -8666,3 +8666,19 @@ Remarge #353 ← Codex `e916d467` em `8d0580e1` (branch Codex intacta). Parecer 
 Pacote indep.: `RegiaoAtendimentoForm` — reopen HTTP `updated_at`, `mapRegiaoToForm` anti-wipe aninhados, boundId no submit. Testes `cursor-regiao-reopen` 8 PASS. Sem deploy/carga/merge main.
 (2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #490
+
+## Notas preservadas da PR #490
+## CURSOR — #490 CI SUCCESS (2026-11-04 America/Sao_Paulo)
+- Tip `7e46c7f32` · PR #490 · CI SUCCESS 3/3.
+- Estoque/Compras uniqueKey + pin date/runtime-proof. #488/#489 verdes. Homolog #475 BLOCKED.
+- Próximo indep.: C360/cadastros residual sem port #441.
+## CURSOR — #490 pin residual (2026-11-04)
+- CI frontend FAIL: date-arithmetic OrdensCompra + runtime-proof six suites.
+- Fix: fixture hash + baseline `8a128ccb8`. uniqueKey intacto.
+## CURSOR — Estoque/Compras uniqueKey (2026-11-04 America/Sao_Paulo)
+- #401 tip `b888b2c00`. Branch `cursor/estoque-compras-uniquekey-392b`.
+- uniqueKey em OrdensCompraTab (create/view/receber/avaliar), Compras Nova OC, CotacoesTab, MovimentacoesTab, RecebimentoTab, SolicitacoesTab.
+- Pins renovados: purchase-financial, shared-query, scoped, approval, purchase-request, command-payload.
+- Paralelos: #488 Contas · #489 Switcher identidade. Homolog #475 BLOCKED.
