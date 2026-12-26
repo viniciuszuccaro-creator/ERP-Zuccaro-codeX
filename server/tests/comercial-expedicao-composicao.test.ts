@@ -397,6 +397,7 @@ async function rehearseSettlement(f: Awaited<ReturnType<typeof realCrmFixture>>,
     await f.admin.query('UPDATE profiles SET permissoes=$1 WHERE id=$2',
       [{ Financeiro: { contas_receber: ['estornar'] } }, ctx.actorId]);
     assert.equal((await http('/titulos')).status, 403);
+    assert.equal((await http('/titulos/baixas?parcela=1')).status, 403);
     const reversals = await Promise.all([http(reverse, event), http(reverse, event)]);
     const results = await Promise.all(reversals.map(async response => {
       assert.equal(response.status, 200);
@@ -428,6 +429,10 @@ async function rehearseSettlement(f: Awaited<ReturnType<typeof realCrmFixture>>,
       (pedido_id, group_id, empresa_id, parcela, data_vencimento, valor, centro_custo_id, plano_contas_id)
       VALUES ($1,$2,$3,$4,CURRENT_DATE,1000,$5,$6)`,
       [orderId, ctx.groupId, ctx.empresaId, parcela, ...accounting]);
+    const list = '/titulos/baixas?parcela=120&limite=1';
+    assert.equal((await http(list, undefined, ID.empresaB)).status, 403);
+    assert.equal((await http(list, undefined, ID.empresaA2)).status, 404);
+    assert.deepEqual((await (await http(list)).json()).data, { baixas: [], proximo_cursor: null });
     const firstPayment = { parcela, evento: 'acceptance-partial', valor: '300.00' };
     const settlement = { parcela, evento: 'acceptance-settlement', valor: '700.00' };
     const readBalance = async () => {
@@ -447,6 +452,11 @@ async function rehearseSettlement(f: Awaited<ReturnType<typeof realCrmFixture>>,
     assert.equal((await (await http(reverse, reversal)).json()).data.replay, true);
     assert.equal(await readBalance(), '700.00');
     assert.equal((await audit.listByEntity('EstornoRecebimentoPedido', orderId)).length, 2);
+    const page = (await (await http(list)).json()).data;
+    assert.deepEqual(page, { baixas: [{ pedido_id: orderId, ...firstPayment, estornado: false }],
+      proximo_cursor: firstPayment.evento });
+    const last = (await (await http(list + '&cursor=' + page.proximo_cursor)).json()).data;
+    assert.deepEqual(last, { baixas: [{ pedido_id: orderId, ...settlement, estornado: true }], proximo_cursor: null });
   } finally {
     await Promise.all([listener, identityServer].map(server => new Promise<void>((resolve, reject) =>
       server.close(error => error ? reject(error) : resolve()))));
