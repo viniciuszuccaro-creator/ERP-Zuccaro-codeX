@@ -2956,3 +2956,9 @@ Arvore original EXETPS: 1.839 arquivos, 2.438.903.826 bytes, todos equivalentes 
 
 - API e web `117b6ac0`, prontidão HTTP 200, retorno `1936c057` preservado. Agendador recuperado com backup `0940a570` restaurado e verificado no HD. Aceite com login pendente. R2 não executado. [Recibo e roteiro](docs/HANDOFF_ATUAL.md).
 
+
+## Notas preservadas da PR #867
+
+## Comercial 360 — edição do código legado na tabela de preço (16/12/2026)
+Fila #601 (7793241577), base `2de2bbc12`. Em `inMemoryTabelaPrecoRepository.ts`, a escrita do cabeçalho verificava apenas o grupo. Agora `update` reutiliza `require` e exige tabela ativa. Se a tabela for inativada ou a empresa solicitante perder o vínculo após a validação, o serviço retorna 404 sem alterar o cabeçalho nem auditar a tentativa. RBAC preservado.
+Em `runtime07b.test.ts`, o ensaio isolado com trechos revisados e dependências simuladas passou de 1/3 para 3/3. Os dois casos de concorrência preservaram 001 e o controle válido gravou 002 com uma auditoria. Próximo passo P0 é conferir o CI e conciliar STATUS na composição. Sem mudança de banco ou operação em HML.

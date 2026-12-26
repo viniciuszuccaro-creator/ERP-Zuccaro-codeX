@@ -1172,6 +1172,41 @@ test('preço em memória preserva código explícito, avança a sequência e rej
   ]);
 });
 
+for (const cenario of ['inativação', 'perda de vínculo', 'vínculo ativo'] as const) {
+  test(`preço em memória revalida a edição do código legado na escrita: ${cenario}`, async () => {
+    const { repo, audit, svc, scope, runtimeActorA } = memoryPriceFixture();
+    const owner = { ...scope, empresaId: SEED_IDS.empresaA2 };
+    const { id } = await repo.create(owner, {
+      nome: 'Tabela compartilhada', moeda: 'BRL', vigencia_inicio: '2026-01-01', codigo_tabela_legado: '001',
+    }, runtimeActorA);
+    await repo.linkEmpresa(owner, id, scope.empresaId, runtimeActorA);
+    const edit = () => svc.update(ctxA, id, { codigo_tabela_legado: '002' });
+    if (cenario === 'vínculo ativo') {
+      assert.equal((await edit()).codigo_tabela_legado, '002');
+      assert.equal((await repo.get(owner, id))?.codigo_tabela_legado, '002');
+      assert.equal(audit.entries.length, 1);
+      const entry = audit.entries[0]!;
+      assert.deepEqual([entry.entity, entry.entityId, entry.action], ['TabelaPreco', id, 'update']);
+      assert.deepEqual([entry.groupId, entry.empresaId, entry.actorId], [scope.groupId, scope.empresaId, runtimeActorA]);
+      return;
+    }
+
+    const update = repo.update.bind(repo);
+    let interrupted: Awaited<ReturnType<typeof repo.get>> = null;
+    repo.update = async (...args) => {
+      interrupted = cenario === 'inativação'
+        ? await repo.softDelete(owner, id, runtimeActorA)
+        : await repo.unlinkEmpresa(owner, id, scope.empresaId, runtimeActorA);
+      return update(...args);
+    };
+    await assert.rejects(edit, { statusCode: 404, code: 'TABELA_PRECO_NOT_FOUND' });
+    const saved = await repo.get(owner, id);
+    assert.equal(saved?.codigo_tabela_legado, '001');
+    assert.deepEqual(saved, interrupted);
+    assert.equal(audit.entries.length, 0);
+  });
+}
+
 test('preço em memória reserva o código por grupo inclusive após inativar e não reduz a sequência', async () => {
   const { repo, scope } = memoryPriceFixture();
   const { empresaA2, groupB, empresaB } = SEED_IDS;
