@@ -3,6 +3,10 @@ import { useQuery } from '@tanstack/react-query';
 import { useContextoVisual } from '@/components/lib/useContextoVisual';
 import usePermissions from '@/components/lib/usePermissions';
 
+import { estadoLeituraPainel } from './estadoLeituraPainel';
+
+const LIMITE_TITULOS = 40;
+
 export const ESTILO_TITULO = {
   Pendente: 'bg-amber-100 text-amber-800 border-amber-200',
   Parcial: 'bg-blue-100 text-blue-800 border-blue-200',
@@ -46,17 +50,23 @@ export default function useTitulosFinanceiros({ clienteId, pedidoId, modo = 'cli
   const filtro = porPedido ? { pedido_id: pedidoId } : { cliente_id: clienteId };
   const contextoKey = `${grupoAtual?.id || 'sem-grupo'}-${empresaAtual?.id || 'sem-empresa'}`;
 
-  const { data = [], isLoading } = useQuery({
+  const consulta = useQuery({
     queryKey: ['ContaReceber-painel360', contextoKey, modo, pedidoId || null, clienteId || null],
-    queryFn: () => filterInContext('ContaReceber', filtro, porPedido ? 'data_vencimento' : '-data_vencimento', 40),
+    queryFn: () => filterInContext('ContaReceber', filtro, porPedido ? 'data_vencimento' : '-data_vencimento', LIMITE_TITULOS + 1),
     enabled: ativo && permitido && !!(porPedido ? pedidoId : clienteId),
     staleTime: 30000,
   });
 
+  const estado = estadoLeituraPainel(consulta, LIMITE_TITULOS);
+  const titulos = estado === 'completa' || estado === 'amostra'
+    ? consulta.data.slice(0, LIMITE_TITULOS)
+    : [];
+
   return {
-    titulos: data,
-    totais: totaisTitulos(data),
-    isLoading: isLoading || carregandoPermissao,
+    titulos,
+    totais: estado === 'completa' ? totaisTitulos(titulos) : null,
+    estado,
+    isLoading: consulta.isLoading || carregandoPermissao,
     permitido,
     porPedido,
   };

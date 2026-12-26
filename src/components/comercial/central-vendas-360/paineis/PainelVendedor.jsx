@@ -15,7 +15,7 @@ const Cartao = ({ titulo, valor, Icone, cor }) => (
 );
 
 export default function PainelVendedor({ onIrParaPainel }) {
-  const { resumo, retornosVencidos, salvarMeta, salvando, podeEditar, permitido, isLoading } = usePainelVendedor({ ativo: true });
+  const { resumo, retornosVencidos, salvarMeta, salvando, podeEditar, permitido, isLoading, estadoPedidos, metaDisponivel, erroRetornos } = usePainelVendedor({ ativo: true });
   const [metaTexto, setMetaTexto] = useState('');
 
   if (!permitido) {
@@ -38,18 +38,30 @@ export default function PainelVendedor({ onIrParaPainel }) {
 
   return (
     <div className="space-y-2">
-      <div className="grid grid-cols-2 gap-1.5">
-        <Cartao titulo="Hoje" valor={brl(resumo.totalHoje)} Icone={TrendingUp} cor="text-emerald-700" />
-        <Cartao titulo="Mês" valor={brl(resumo.totalMes)} Icone={TrendingUp} cor="text-slate-800" />
-        <Cartao titulo="Pedidos no mês" valor={resumo.qtdMes} Icone={CalendarClock} cor="text-slate-800" />
-        <Cartao titulo="Ticket médio" valor={brl(resumo.ticket)} Icone={Ticket} cor="text-slate-800" />
-      </div>
+      {estadoPedidos === 'completa' ? (
+        <div className="grid grid-cols-2 gap-1.5">
+          <Cartao titulo="Hoje" valor={brl(resumo.totalHoje)} Icone={TrendingUp} cor="text-emerald-700" />
+          <Cartao titulo="Mês" valor={brl(resumo.totalMes)} Icone={TrendingUp} cor="text-slate-800" />
+          <Cartao titulo="Pedidos no mês" valor={resumo.qtdMes} Icone={CalendarClock} cor="text-slate-800" />
+          <Cartao titulo="Ticket médio" valor={brl(resumo.ticket)} Icone={Ticket} cor="text-slate-800" />
+        </div>
+      ) : (
+        <p role="status" className="text-xs text-slate-600">
+          {estadoPedidos === 'amostra'
+            ? 'A consulta retornou uma amostra de pedidos. Totais e progresso da meta indisponíveis.'
+            : 'Indicadores de pedidos indisponíveis.'}
+        </p>
+      )}
 
       <div className="rounded border border-slate-200 bg-white p-2 space-y-1.5">
         <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 inline-flex items-center gap-1">
           <Target className="w-3.5 h-3.5" /> Meta do mês
         </p>
-        {resumo.meta > 0 ? (
+        {!metaDisponivel ? (
+          <p className="text-[11px] text-slate-500">Meta mensal indisponível.</p>
+        ) : estadoPedidos !== 'completa' && resumo.meta > 0 ? (
+          <p className="text-[11px] text-slate-500">Meta mensal de {brl(resumo.meta)}. Progresso indisponível.</p>
+        ) : resumo.meta > 0 ? (
           <>
             <div className="flex items-center justify-between text-[11px] text-slate-600">
               <span>{brl(resumo.totalMes)} de {brl(resumo.meta)}</span>
@@ -95,9 +107,11 @@ export default function PainelVendedor({ onIrParaPainel }) {
 
       <div className="rounded border border-slate-200 bg-white p-2">
         <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 mb-1 inline-flex items-center gap-1">
-          <CalendarClock className="w-3.5 h-3.5" /> Clientes para retornar ({retornosVencidos.length})
+          <CalendarClock className="w-3.5 h-3.5" /> Clientes para retornar{!erroRetornos && ` (${retornosVencidos.length})`}
         </p>
-        {retornosVencidos.length === 0 ? (
+        {erroRetornos ? (
+          <p className="text-[11px] text-slate-500">Retornos indisponíveis.</p>
+        ) : retornosVencidos.length === 0 ? (
           <p className="text-[11px] text-slate-500">Nenhum retorno vencido para o seu usuário.</p>
         ) : (
           <ul className="space-y-1">
@@ -109,7 +123,7 @@ export default function PainelVendedor({ onIrParaPainel }) {
             ))}
           </ul>
         )}
-        {retornosVencidos.length > 0 && (
+        {!erroRetornos && retornosVencidos.length > 0 && (
           <button
             type="button"
             onClick={() => onIrParaPainel?.('retornos')}

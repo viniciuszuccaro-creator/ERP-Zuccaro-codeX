@@ -52,14 +52,17 @@ export default function PainelCorpo({
       return <PainelHistorico clienteId={clienteId} />;
     case 'retornos':
       return <PainelRetornos clienteId={clienteId} ativo={painel === 'retornos'} />;
-    case 'financeiro':
+    case 'financeiro': {
+      const aviso = financeiro.estado === 'amostra'
+        ? 'Amostra de títulos. Total do cliente indisponível.'
+        : financeiro.isLoading ? 'Carregando títulos…' : 'Títulos financeiros indisponíveis.';
       return (
         <PainelResumo
-          linhas={[
+          linhas={financeiro.totais ? [
             { label: 'Em aberto', valor: `${brl(financeiro.totais.aberto)} · ${financeiro.totais.abertos} título(s)` },
             { label: 'Recebido', valor: brl(financeiro.totais.recebido) },
             { label: 'Total do cliente', valor: brl(financeiro.totais.total) },
-          ]}
+          ] : [{ label: 'Consulta financeira', valor: aviso }]}
           bloco={
             <PainelRegistros
               entity="ContaReceber"
@@ -67,7 +70,7 @@ export default function PainelCorpo({
               registros={financeiro.titulos}
               carregando={financeiro.isLoading}
               vazio={financeiro.permitido
-                ? 'Nenhum título financeiro para este cliente.'
+                ? (financeiro.totais ? 'Nenhum título financeiro para este cliente.' : aviso)
                 : 'Sem permissão de leitura no módulo Financeiro.'}
               campos={[
                 { key: 'descricao', destaque: true },
@@ -81,6 +84,7 @@ export default function PainelCorpo({
           nota="Títulos reais do cliente no contexto de grupo/empresa ativo. Cobranças e baixas permanecem no módulo Financeiro."
         />
       );
+    }
     case 'estoque':
       return (
         <PainelResumo
@@ -197,7 +201,10 @@ export default function PainelCorpo({
         />
       );
     case 'pagamento': {
-      const parcelas = pagamento.titulos.length
+      const aviso = pagamento.estado === 'amostra'
+        ? 'Amostra de parcelas. Totais indisponíveis.'
+        : pagamento.isLoading ? 'Carregando parcelas…' : 'Parcelas indisponíveis.';
+      const parcelas = pagamento.totais && pagamento.titulos.length
         ? `${pagamento.titulos.length}x`
         : (registro.numero_parcelas ? `${registro.numero_parcelas}x` : '—');
       return (
@@ -206,8 +213,8 @@ export default function PainelCorpo({
             { label: 'Forma de pagamento', valor: registro.forma_pagamento || negociacao?.condicao_pagamento },
             { label: 'Parcelas', valor: parcelas },
             { label: 'Total', valor: brl(negociacao?.totais?.total || 0) },
-            { label: 'Recebido', valor: brl(pagamento.totais.recebido) },
-            { label: 'Em aberto', valor: brl(pagamento.totais.aberto) },
+            { label: 'Recebido', valor: pagamento.totais ? brl(pagamento.totais.recebido) : aviso },
+            { label: 'Em aberto', valor: pagamento.totais ? brl(pagamento.totais.aberto) : aviso },
             { label: 'Previsão de entrega', valor: dataCurta(registro.data_prevista_entrega) },
           ]}
           bloco={
@@ -221,7 +228,7 @@ export default function PainelCorpo({
                 registros={pagamento.titulos}
                 carregando={pagamento.isLoading}
                 vazio={pagamento.permitido
-                  ? 'Nenhuma parcela registrada para esta negociação.'
+                  ? (pagamento.totais ? 'Nenhuma parcela registrada para esta negociação.' : aviso)
                   : 'Sem permissão de leitura no módulo Financeiro.'}
                 campos={[
                   { key: 'descricao', destaque: true },

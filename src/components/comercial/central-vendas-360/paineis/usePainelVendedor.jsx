@@ -5,6 +5,8 @@ import usePermissions from '@/components/lib/usePermissions';
 import { useUser } from '@/components/lib/UserContext';
 import { useContextoVisual } from '@/components/lib/useContextoVisual';
 
+import { estadoLeituraPainel } from './estadoLeituraPainel';
+
 const STATUS_IGNORADOS = ['Cancelado', 'Rascunho', 'Rejeitado'];
 const LIMITE = 200;
 
@@ -29,26 +31,29 @@ export default function usePainelVendedor({ ativo = false }) {
   const habilitado = ativo && podeVer && Boolean(usuarioId);
   const contextoKey = `${grupoAtual?.id || 'sem-grupo'}-${empresaAtual?.id || 'sem-empresa'}-${usuarioId || 'anon'}`;
 
-  const { data: pedidos = [], isLoading: carregandoPedidos } = useQuery({
+  const consultaPedidos = useQuery({
     queryKey: ['Pedido-painel-vendedor', contextoKey],
-    queryFn: () => filterInContext('Pedido', { vendedor_id: usuarioId }, '-created_date', LIMITE),
+    queryFn: () => filterInContext('Pedido', { vendedor_id: usuarioId }, '-created_date', LIMITE + 1),
     enabled: habilitado,
     staleTime: 60000,
   });
 
-  const { data: interacoes = [], isLoading: carregandoRetornos } = useQuery({
+  const { data: interacoes = [], isLoading: carregandoRetornos, isError: erroRetornos } = useQuery({
     queryKey: ['Interacao-painel-vendedor', contextoKey],
     queryFn: () => filterInContext('Interacao', { responsavel_id: usuarioId }, 'data_proxima_acao', LIMITE),
     enabled: habilitado,
     staleTime: 60000,
   });
 
-  const { data: metaConfig = [] } = useQuery({
+  const { data: metaConfig = [], isSuccess: metaDisponivel, isLoading: carregandoMeta } = useQuery({
     queryKey: ['ConfiguracaoSistema-meta-vendedor', contextoKey],
     queryFn: () => filterInContext('ConfiguracaoSistema', { chave: chaveMeta(usuarioId) }, '-updated_date', 1),
     enabled: habilitado,
     staleTime: 60000,
   });
+
+  const estadoPedidos = estadoLeituraPainel(consultaPedidos, LIMITE);
+  const pedidos = estadoPedidos === 'completa' ? consultaPedidos.data : null;
 
   const resumo = useMemo(() => {
     const inicio = inicioDoMesISO().slice(0, 10);
@@ -85,7 +90,7 @@ export default function usePainelVendedor({ ativo = false }) {
   }, [interacoes]);
 
   const salvarMeta = async (valor) => {
-    if (!podeEditar) throw new Error('Sem permissão para editar meta.');
+    if (!podeEditar || !metaDisponivel) throw new Error('Sem permissão para editar meta.');
     const numero = Number(String(valor).replace(',', '.')) || 0;
     if (numero <= 0) throw new Error('Informe um valor de meta maior que zero.');
     setSalvando(true);
@@ -113,8 +118,11 @@ export default function usePainelVendedor({ ativo = false }) {
     retornosVencidos,
     salvarMeta,
     salvando,
-    podeEditar,
+    podeEditar: podeEditar && metaDisponivel,
+    estadoPedidos,
+    metaDisponivel,
+    erroRetornos,
     permitido: podeVer,
-    isLoading: carregandoPermissao || carregandoPedidos || carregandoRetornos,
+    isLoading: carregandoPermissao || consultaPedidos.isLoading || carregandoRetornos || carregandoMeta,
   };
 }
