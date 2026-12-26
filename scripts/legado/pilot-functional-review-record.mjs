@@ -17,15 +17,19 @@ export const protectReviewValue = value => Array.isArray(value) ? value.map(prot
   : value && typeof value === 'object' ? Object.fromEntries(Object.entries(value)
     .filter(([key]) => !secret(key)).map(([key, item]) => [key, protectReviewValue(item)])) : value;
 
+export function validateAssistedReviewSource(sourceIndex, provenance, synthetic = false) {
+  if (!Number.isSafeInteger(sourceIndex) || sourceIndex < 0
+      || !hash(provenance?.fileSha256) || !hash(provenance.rowSha256)
+      || typeof provenance.sourceSystem !== 'string' || !provenance.sourceSystem || !provenance.file
+      || (synthetic && provenance.sourceSystem !== 'SYNTHETIC')) fail('REVIEW_SOURCE_CONTRACT_REQUIRED');
+}
 
 export function buildAssistedReviewRecord({ entity, sourceIndex, original, provenance, context, evidence,
   permissionSnapshot = {}, synthetic = false }) {
   if (!['cliente', 'fornecedor', 'produto', 'endereco-cliente', 'endereco-fornecedor'].includes(entity)
-      || !Number.isSafeInteger(sourceIndex) || sourceIndex < 0 || !original || typeof original !== 'object'
-      || !uuid(context?.groupId) || (context.empresaId != null && !uuid(context.empresaId))
-      || !hash(provenance?.fileSha256) || !hash(provenance.rowSha256)
-      || typeof provenance.sourceSystem !== 'string' || !provenance.sourceSystem || !provenance.file
-      || (synthetic && provenance.sourceSystem !== 'SYNTHETIC')) fail('REVIEW_SOURCE_CONTRACT_REQUIRED');
+      || !original || typeof original !== 'object'
+      || !uuid(context?.groupId) || (context.empresaId != null && !uuid(context.empresaId))) fail('REVIEW_SOURCE_CONTRACT_REQUIRED');
+  validateAssistedReviewSource(sourceIndex, provenance, synthetic);
   const projected = projectAssistedLegacyReview(evidence);
   const viewFields = Object.entries(original).filter(([key]) => fields.has(key) && !secret(key)).map(([name, value]) => ({
     name, originalPresent: true, original: protectReviewValue(value), protected: protectedFields.has(name), editable: !immutable.has(name),

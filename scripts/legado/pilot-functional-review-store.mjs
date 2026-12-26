@@ -1,4 +1,6 @@
-import { buildAssistedReviewRecord, prepareAssistedReviewProposal } from './pilot-functional-review-record.mjs';
+import {
+  buildAssistedReviewRecord, prepareAssistedReviewProposal, validateAssistedReviewSource,
+} from './pilot-functional-review-record.mjs';
 import { rowHash } from './pilot-functional-policy.mjs';
 import { isValidCpf, isValidCnpj } from '../../src/api/localCadastroMasterPolicy.js';
 export { reopenAssistedClientReview } from '../../server/src/services/legacyClientReviewRead.js';
@@ -31,13 +33,18 @@ export function saveAssistedClientDocumentCorrection(identity, command, scope, d
 const authorize = (rbac, ctx, action, q) =>
   rbac.assertAllowed(ctx, 'Cadastros', 'cliente', action, { executor: q, allowGlobalWildcard: false });
 
+function validateReviewIntake({ sourceStatus, reason, cpf, cnpj }) {
+  if (!states.has(sourceStatus) || !reasons.has(reason)
+      || (sourceStatus === 'At') === (reason === 'SITUACAO_FORA_ESCOPO_ATIVO')
+      || ![cpf, cnpj].every(value => typeof value === 'string' && value.length <= 200)) reject('REVIEW_INTAKE_INVALID');
+}
+
 export async function stageAssistedClientReview(input, scope, { db, audit, rbac }) {
   const ctx = captureScope(scope);
   const { nativeKey, cpf, cnpj, sourceStatus, reason, sourceIndex } = input ?? {};
   const provenance = structuredClone(input?.provenance);
-  if (!token(nativeKey) || !token(provenance?.sourceSystem) || !reasons.has(reason) || !states.has(sourceStatus)
-      || (sourceStatus === 'At') === (reason === 'SITUACAO_FORA_ESCOPO_ATIVO')
-      || ![cpf, cnpj].every(value => typeof value === 'string' && value.length <= 200)) reject('REVIEW_INTAKE_INVALID');
+  validateReviewIntake({ sourceStatus, reason, cpf, cnpj });
+  if (!token(nativeKey) || !token(provenance?.sourceSystem)) reject('REVIEW_INTAKE_INVALID');
   const sourceSystem = provenance.sourceSystem;
   const original = { codigo_legado: nativeKey, cpf, cnpj, status: sourceStatus };
   const record = { ...buildAssistedReviewRecord({
@@ -69,15 +76,16 @@ export async function stageAssistedClientReview(input, scope, { db, audit, rbac 
 
 export async function archiveAssistedClientReview(input, scope, { db, audit, rbac }) {
   const ctx = captureScope(scope);
-  const { sourceSystem, nativeKey, id, fingerprint } = input ?? {};
-  if (!token(sourceSystem) || !token(nativeKey) || !uuid(id) || typeof fingerprint !== 'string' || !/^[0-9a-f]{64}$/.test(fingerprint))
+  const { sourceSystem, nativeKey, id: receiptId, fingerprint } = input ?? {};
+  if (!token(sourceSystem) || !token(nativeKey) || !uuid(receiptId) || typeof fingerprint !== 'string' || !/^[0-9a-f]{64}$/.test(fingerprint))
     reject('REVIEW_ARCHIVE_RECEIPT_REQUIRED');
   return db.withTenantContext(ctx, () => db.withTransaction(async q => {
     await authorize(rbac, ctx, 'inativar', q);
     const found = (await q.query(`SELECT id, source_fingerprint, archived, correction IS NOT NULL AS has_correction
       FROM legacy_client_review WHERE group_id=$1 AND source_system=$2 AND native_key=$3 FOR UPDATE`,
     [ctx.groupId, sourceSystem, nativeKey])).rows[0];
-    if (found?.id !== id || found.source_fingerprint !== fingerprint) reject('REVIEW_ARCHIVE_RECEIPT_MISMATCH');
+    const id = found?.id;
+    if (id !== receiptId.toLowerCase() || found.source_fingerprint !== fingerprint) reject('REVIEW_ARCHIVE_RECEIPT_MISMATCH');
     if (found.has_correction) reject('REVIEW_ARCHIVE_POSTIMAGE_CHANGED');
     if (found.archived) return { id, replayed: true };
     const result = await q.query(`UPDATE legacy_client_review SET archived=true
@@ -102,6 +110,8 @@ export async function runAssistedClientReviewManifest(input, scope, deps, approv
   for (const row of rows) {
     if (!token(row?.nativeKey) || !token(row?.provenance?.sourceSystem)
         || (row.sourceStatus === 'In') !== (expectedState === 'HISTORY_ONLY')) reject('REVIEW_MANIFEST_INVALID');
+    validateReviewIntake(row);
+    validateAssistedReviewSource(row.sourceIndex, row.provenance);
     const key = JSON.stringify([row.provenance.sourceSystem, row.nativeKey]);
     if (keys.has(key)) reject('REVIEW_MANIFEST_DUPLICATE');
     keys.add(key);
