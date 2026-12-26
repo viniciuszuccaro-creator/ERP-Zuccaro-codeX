@@ -43,7 +43,20 @@ export default function CadastrosTableUniversal({
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [sortField, setSortField] = useState("-updated_date");
-  const [currentPage, setCurrentPage] = useState(1);
+  const scopeKey = JSON.stringify([entityName, grupoAtual?.id, empresaAtual?.id]);
+  const [pagination, setPagination] = useState({ scopeKey, page: 1 });
+  const currentPage = pagination.scopeKey === scopeKey ? pagination.page : 1;
+
+  useEffect(() => {
+    setPagination({ scopeKey, page: 1 });
+  }, [scopeKey]);
+
+  const setCurrentPage = (nextPage) => {
+    setPagination((previous) => {
+      const page = previous.scopeKey === scopeKey ? previous.page : 1;
+      return { scopeKey, page: typeof nextPage === "function" ? nextPage(page) : nextPage };
+    });
+  };
 
   // Debounce search 350ms
   useEffect(() => {
@@ -61,17 +74,21 @@ export default function CadastrosTableUniversal({
   }, [debouncedSearch, columns]);
 
   // Fetch data server-side
-  const { data: items = [], isLoading } = useQuery({
-    queryKey: [entityName, sortField, currentPage, debouncedSearch, empresaAtual?.id, grupoAtual?.id],
+  const { data: pageData, isLoading } = useQuery({
+    queryKey: [entityName, sortField, currentPage, pageSize, debouncedSearch, empresaAtual?.id, grupoAtual?.id],
     queryFn: async () => {
       const skip = (currentPage - 1) * pageSize;
-      return await filterInContext(entityName, searchFilter, sortField, pageSize);
+      const records = await filterInContext(entityName, searchFilter, sortField, pageSize + 1, undefined, skip);
+      return { items: records.slice(0, pageSize), hasNext: records.length > pageSize };
     },
     enabled: podeVisualizar,
     staleTime: 45_000,
     gcTime: 120_000,
     refetchOnWindowFocus: false,
   });
+
+  const items = pageData?.items ?? [];
+  const hasNext = pageData?.hasNext ?? false;
 
   // Real-time updates
   useEffect(() => {
@@ -263,7 +280,7 @@ export default function CadastrosTableUniversal({
               size="sm"
               variant="outline"
               onClick={() => setCurrentPage(p => p + 1)}
-              disabled={items.length < pageSize}
+              disabled={!hasNext}
               className="h-8 text-xs rounded-sm"
             >
               Próxima →

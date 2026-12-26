@@ -144,3 +144,30 @@ test('missing entity returns empty response without expanding or querying', asyn
   assert.deepEqual(result, { data: [] });
   assert.deepEqual(calls, []);
 });
+
+test('40 cadastros do mesmo escopo ocupam duas páginas, com uma linha de antecipação', async () => {
+  const rows = ['e1', 'e2'].flatMap(empresa_id => Array.from({ length: 40 }, (_, i) => ({
+    id: empresa_id + '-' + (i + 1),
+    empresa_id,
+    group_id: 'g1',
+  })));
+  const dependencies = {
+    expandFilter: (_entity, filter) => ({ ...filter, group_id: 'g1' }),
+    listEntity: async (_entity, filter, _order, limit, skip) =>
+      rows.filter(row => row.empresa_id === filter.empresa_id && row.group_id === filter.group_id)
+        .slice(skip, skip + limit),
+  };
+  const listPage = async (empresa_id, skip) => (await runLocalEntityReadFunction(
+    'entityListSorted', { entityName: 'Cliente', filter: { empresa_id }, limit: 21, skip }, dependencies,
+  )).data;
+
+  const primeira = await listPage('e1', 0);
+  const segunda = await listPage('e1', 20);
+  assert.equal(primeira.length, 21);
+  assert.equal(primeira[19].id, 'e1-20');
+  assert.equal(segunda.length, 20);
+  assert.equal(segunda[0].id, 'e1-21');
+  assert.equal(segunda[19].id, 'e1-40');
+  assert.deepEqual(await listPage('e1', 40), []);
+  assert.ok((await listPage('e2', 0)).every(row => row.empresa_id === 'e2'));
+});
