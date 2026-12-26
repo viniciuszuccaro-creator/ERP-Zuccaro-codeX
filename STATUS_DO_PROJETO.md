@@ -2973,3 +2973,17 @@ Arvore original EXETPS: 1.839 arquivos, 2.438.903.826 bytes, todos equivalentes 
 
 - API e web `117b6ac0`, prontidão HTTP 200, retorno `1936c057` preservado. Agendador recuperado com backup `0940a570` restaurado e verificado no HD. Aceite com login pendente. R2 não executado. [Recibo e roteiro](docs/HANDOFF_ATUAL.md).
 
+
+## Notas preservadas da PR #712
+
+## PRIORIDADE MÁXIMA — SSH autorizado + retomada 15 min (12/12/2026)
+- Destinatário: **Codex / HD Externo** via [PR #601](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601).
+- Nuvem (Cursor Cloud): Runtime Secrets `ERP_DEV_VPS_SSH_PRIVATE_KEY` / `ERP_DEV_VPS_SSH_USER` **ausentes** neste Environment — sem prova SSH daqui. Contrato canônico: `docs/OPERACAO_DEV_VPS.md` § Acesso operacional Cursor/Codex.
+- Pedido ao HD/Codex (somente canal já autorizado):
+  1. Diagnosticar a conexão SSH anteriormente autorizada (identidade configurada + sessão privada).
+  2. Verificar a retomada automática a cada 15 minutos.
+  3. **Não** instalar monitores duplicados (`docs/EQUIPE_601.md`).
+  4. Registrar prova sanitizada de funcionamento no GitHub (#601 / HANDOFF) — **sem** credenciais, alteração de permissões ou deploy.
+- Desenvolvimento independente Nuvem segue em paralelo (Caixa PDV fail-closed). [Handoff](docs/HANDOFF_ATUAL.md).
+## Caixa PDV — controles sensíveis fail-closed (12/12/2026)
+- Nuvem: [PR #712](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/712) `cursor/caixa-pdv-fail-closed-3cfd`. NF-e/boleto/baixa só montam com grant; `permissionsLoading` + `contas_receber`/`contas_pagar`. Remainder stage50 OK. 72/72. Pedido SSH 15 min encaminhado na [#601](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601). Sem server/V24/deploy. [Handoff](docs/HANDOFF_ATUAL.md).
