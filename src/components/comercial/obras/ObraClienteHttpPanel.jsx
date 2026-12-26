@@ -298,7 +298,7 @@ export default function ObraClienteHttpPanel({
 
       <div className="divide-y divide-slate-100">
         {rows.length === 0 && !loading && (
-          <p className="py-4 text-center text-xs text-slate-500">Nenhuma obra encontrada para este cliente.</p>
+          <p role="status" className="py-4 text-center text-xs text-slate-500">Nenhuma obra encontrada para este cliente.</p>
         )}
         {rows.map((obra) => {
           const principalLocal = (obra.locais || []).find((l) => l.principal && l.ativo !== false);
