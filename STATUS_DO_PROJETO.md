@@ -18652,3 +18652,22 @@ Próximo independente (sem esperar leitores): continua matriz — HistóricoProd
 | **Branch** | `cursor/cadastros-gateway-tabelafiscal-sky-392b` ← #409 |
 | **#411/#412** | CI pendente → compose #401 após SUCCESS |
 (2026-10-29 11:30 America/Sao_Paulo)
+
+## Notas preservadas da PR #415
+
+## CURSOR — VIGENTE (#415 tip a3d37ad7b CI SUCCESS) (2026-10-29 12:19 America/Sao_Paulo)
+| **PR** | **#415** tip **`a3d37ad7b`** — CI SUCCESS 6/6 Parametro* sky+ID |
+| **Boletos** | permanece ID-only (CANAL / bbcf55030) |
+| **#414** | tip `238dd7f38` typecheck fix — CI em andamento |
+| **#401** | código `094cb4b7e` estável · demo≠E2E · coordenação persistência isolada |
+| Fora | merge/deploy/carga / VPS write |
+**Evidência:** `docs/evidence/cadastros-param-sky-20261029.txt`
+**Próximo:** CI #414 · `@codex review` #415 · demo persistência isolada. Sem merge/deploy.
+(2026-10-29 12:19 America/Sao_Paulo)
+## CURSOR — VIGENTE (param forms sky+ID) (2026-10-29 12:08 America/Sao_Paulo)
+| **Branch** | `cursor/cadastros-boletos-paramcaixa-sky-392b` ← #413 |
+| **Escopo** | sky+ID ParamCaixa/Conciliacao/Portal/RecebimentoNFe/Roteirizacao |
+| **#414** | labels cliente — CI em andamento (indep. #401) |
+| **#401** | tip docs `1a2cfc31d` · código `094cb4b7e` · demo≠E2E |
+**Próximo:** CI deste tip · CI #414 · demo persistência isolada com Codex. Sem merge/deploy.
+(2026-10-29 12:08 America/Sao_Paulo)
