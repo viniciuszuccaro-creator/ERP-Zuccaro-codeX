@@ -249,6 +249,14 @@ export function buildFinanceiroDeepLinkSearchTerm(link) {
 /**
  * Fail-closed: deep-link só abre se o contexto visual bater com group/empresa da URL
  * (quando a URL informa esses campos). Sem permissão/contexto → bloqueio.
+ * @param {{
+ *   link?: ReturnType<typeof parseFinanceiroComercialDeepLink>,
+ *   contextoValido?: boolean,
+ *   activeGroupId?: string|null,
+ *   activeEmpresaId?: string|null,
+ *   activeScopeType?: string|null,
+ *   canOpenModule?: boolean
+ * }} [options]
  */
 export function evaluateFinanceiroDeepLinkGate({
   link,

@@ -125,8 +125,8 @@ test("CadastroEntitySelect não substitui ID salvo por rótulo homônimo fora da
 test("Rota /Cadastros e AcoesRapidasGlobal preservam abertura com seleção vazia e consulta somente após clique", () => {
   const cadastrosSrc = readFileSync("src/pages/Cadastros.jsx", "utf8");
   assert.match(cadastrosSrc, /const \[acordeonAberto, setAcordeonAberto\] = useState\(\[\]\)/);
-  assert.match(cadastrosSrc, /useCadastrosAllCounts\(podeVerCadastros && cadastroSelecionado && abaGerenciamento === "cadastros" \? acordeonAberto : \[\]\)/);
+  assert.match(cadastrosSrc, /useCadastrosAllCounts\(podeVerCadastros && cadastroSelecionado && abaGerenciamento === "cadastros" \? acordeonAberto : \[\], entidadeSelecionada\)/);
 
   const acoesSrc = readFileSync("src/components/AcoesRapidasGlobal.jsx", "utf8");
-  assert.match(acoesSrc, /enabled:\s*menuOpen\s*&&\s*podeNovoPedido/);
+  assert.doesNotMatch(acoesSrc, /novoPedido\s*:/);
 });

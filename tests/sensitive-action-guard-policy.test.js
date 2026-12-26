@@ -7,6 +7,8 @@ import {
   isSensitiveGuardAllowed,
 } from '../src/components/lib/sensitiveActionGuardPolicy.js';
 
+import { consultarAcaoSensivel } from '../src/components/lib/consultarAcaoSensivel.js';
+
 const storageWith = (values) => ({ getItem: (key) => values[key] || null });
 
 test('sensitive guard builds company context from the stable permission key', () => {
@@ -63,4 +65,31 @@ test('sensitive wrappers share one boolean cache and one inflight request map', 
 
   assert.equal(second.inflight.get('guard-key'), pending);
   assert.deepEqual(second.cache.get('guard-key'), { allowed: true, ts: 1 });
+});
+
+
+test('a decisão anterior não é reaproveitada por perfil ou sessão na mesma empresa', async () => {
+  const request = buildSensitiveGuardRequest({
+    permission: 'Cadastros.Produto.visualizar', groupId: 'grupo', empresaId: 'empresa',
+  });
+  let consultas = 0;
+  const invoke = async () => ({ data: { allowed: ++consultas === 2 } });
+  assert.equal(await consultarAcaoSensivel(request, invoke, () => true), false);
+  assert.equal(await consultarAcaoSensivel(request, invoke, () => true), true);
+  assert.equal(consultas, 2);
+});
+
+test('uma nova sessão faz sua própria consulta e descarta a autorização tardia da anterior', async () => {
+  const request = buildSensitiveGuardRequest({
+    permission: 'Cadastros.Produto.visualizar', groupId: 'grupo', empresaId: 'empresa',
+  });
+  let responder;
+  let sessao = 1;
+  const anterior = consultarAcaoSensivel(request, () => new Promise((resolve) => {
+    responder = resolve;
+  }), () => sessao === 1);
+  sessao = 2;
+  assert.equal(await consultarAcaoSensivel(request, async () => ({ data: { allowed: false } }), () => sessao === 2), false);
+  responder({ data: { allowed: true } });
+  assert.equal(await anterior, false);
 });
