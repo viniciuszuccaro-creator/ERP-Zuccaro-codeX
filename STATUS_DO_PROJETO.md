@@ -1,3 +1,10 @@
+# Histórico do projeto
+
+Consulte o [quadro de retomada](docs/HANDOFF_ATUAL.md#quadro-de-retomada) para
+a posição de trabalho. As entradas abaixo preservam o estado observado em
+cada rodada. O coordenador consolida novos recibos, referenciando a evidência
+da execução e evitando repetir a mesma entrada no handoff.
+
 ## HML — incremento de paginação de Cadastros
 
 A correção de paginação contextual da #1082 foi reaplicada isoladamente sobre a base de homologação. O build de produção e 25 testes de leitura e contexto passaram. A tabela montada em DOM simulado exibiu duas páginas de 20 itens e voltou à primeira página ao trocar de empresa. CI, pacote HML e aceite operacional pendentes.
