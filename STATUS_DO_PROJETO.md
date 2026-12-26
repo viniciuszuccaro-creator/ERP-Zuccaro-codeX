@@ -19003,3 +19003,14 @@ Correção no existente: `mapRegiaoToForm` + versão `updated_at ?? updated_date
 Próximo independente (sem esperar leitores): continua matriz — HistóricoProdutos ainda `filterInContext("Pedido")` em HTTP; OperadorCaixa/CondicaoComercialForm sem reopen canônico. Coordenar leitores com Codex quando publicar.
 (Atualizado 2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #426
+
+## Notas preservadas da PR #426
+## CURSOR — VIGENTE (Pacote B persist isolada — evidência) (2026-10-29 16:30 America/Sao_Paulo)
+| Backend | in-memory R08C orçamento 16/16 · R08C HTTP 6/6 · R09 pedido 11/11 · convert 3/3 |
+| SHA contexto | candidata #401 `0195acc66` / docs `7460c3a26` (não alterados) |
+| Recording UI | **não** — NO_DOCKER / sem Auth DEV; demo writes=0 ≠ esta prova |
+| Fora | VPS operacional · fold WIP13 · merge main |
+**Evidência:** `docs/evidence/pacote-b-persist-orcamento-pedido-isolado-20261029.txt`
+**Próximo:** API local + tenant sintético + gravação de tela quando franquia.
