@@ -419,9 +419,9 @@ permissoes: {
 ### Documentação
 - [FASE1_MANIFESTO_COMPLETO.md](./FASE1_MANIFESTO_COMPLETO.md)
 - [FASE2_MANIFESTO_COMPLETO.md](./FASE2_MANIFESTO_COMPLETO.md)
-- [FASE3_MANIFESTO_COMPLETO.md](./FASE3_MANIFESTO_COMPLETO.md)
-- [README_FASE1_FINAL_100.md](./README_FASE1_FINAL_100.md)
-- [README_FASE2_COMPLETA.md](./README_FASE2_COMPLETA.md)
+- `FASE3_MANIFESTO_COMPLETO.md` (citado no registro original, sem arquivo nessa revisão)
+- [README_FASE1_FINAL_100 — registro histórico](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/blob/440d0fdb15f90fa07dbb227ce2317475631aa176/src/components/sistema/README_FASE1_FINAL_100.md.jsx)
+- [README_FASE2_COMPLETA — registro histórico](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/blob/440d0fdb15f90fa07dbb227ce2317475631aa176/src/components/sistema/README_FASE2_COMPLETA.md.jsx)
 
 ### Páginas de Validação
 - `/ValidadorFase1` - Validador Fase 1

@@ -1,7 +1,7 @@
 # Parecer Cursor — #229 gate + #231 snapshots (SHA exato)
 
 **Data:** 2026-10-07  
-**Chat:** [ERP ZUCCARO - CODEX/CURSOR](bc-d973626e-1060-4071-a25a-6a549769392b)
+**Chat:** ERP ZUCCARO - CODEX/CURSOR (`bc-d973626e-1060-4071-a25a-6a549769392b`)
 
 ## #226 vs #229
 
