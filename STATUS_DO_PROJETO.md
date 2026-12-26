@@ -19003,3 +19003,20 @@ Correção no existente: `mapRegiaoToForm` + versão `updated_at ?? updated_date
 Próximo independente (sem esperar leitores): continua matriz — HistóricoProdutos ainda `filterInContext("Pedido")` em HTTP; OperadorCaixa/CondicaoComercialForm sem reopen canônico. Coordenar leitores com Codex quando publicar.
 (Atualizado 2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #582
+
+## Notas preservadas da PR #582
+## CURSOR — #582 TimelineCliente CI SUCCESS (2026-11-05 America/Sao_Paulo)
+| **PR / tip** | #582 `a836a30da` (código+remainder) |
+| **CI** | **SUCCESS 6/6** |
+| **Fila** | #579–#582 SUCCESS · #583 tip `99c8fc66f` em CI · FF #401 aguarda Codex |
+## CURSOR — #582 TimelineCliente CI fix date-arithmetic (2026-11-05 America/Sao_Paulo)
+| **PR** | #582 tip fix |
+| **Fix** | remainder baseline date-arithmetic-stage21; getTime canônico no JSX |
+| **Testes** | date-arithmetic Timeline + cliente-timeline-scope **PASS** |
+## CURSOR — TimelineCliente escopo (2026-11-05 America/Sao_Paulo)
+| **Branch / PR** | `cursor/cliente-timeline-scope-392b` ← #401 `b888b2c00` |
+| **Código** | filterInContext HistoricoCliente + createInContext; Resumo KPI ≠ 0; STALE_SCOPE |
+| **Testes** | `cliente-timeline-scope` **2 PASS** |
+| **Fila** | #580/#581 Painéis em CI · este PR · FF #401 aguarda Codex |

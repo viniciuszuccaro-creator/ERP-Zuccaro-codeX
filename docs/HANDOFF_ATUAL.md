@@ -8666,3 +8666,16 @@ Remarge #353 ← Codex `e916d467` em `8d0580e1` (branch Codex intacta). Parecer 
 Pacote indep.: `RegiaoAtendimentoForm` — reopen HTTP `updated_at`, `mapRegiaoToForm` anti-wipe aninhados, boundId no submit. Testes `cursor-regiao-reopen` 8 PASS. Sem deploy/carga/merge main.
 (2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #582
+
+## Notas preservadas da PR #582
+## CURSOR — #582 TimelineCliente CI SUCCESS (2026-11-05 America/Sao_Paulo)
+- #582 tip `a836a30da` CI **SUCCESS 6/6**.
+- #583 tip `99c8fc66f` em CI. Homolog BLOCKED. FF #401 aguarda Codex.
+## CURSOR — #582 TimelineCliente CI fix (2026-11-05 America/Sao_Paulo)
+- Remainder baseline para date-arithmetic; InContext intacto. Homolog BLOCKED.
+## CURSOR — TimelineCliente escopo (2026-11-05 America/Sao_Paulo)
+- Branch `cursor/cliente-timeline-scope-392b` ← #401.
+- filter/create InContext HistoricoCliente; Resumo KPI ≠ zeros. Testes 2 PASS.
+- #580 Fornecedor / #581 Colaborador em CI. Homolog BLOCKED. FF #401 aguarda Codex.
