@@ -1,6 +1,3 @@
-## Continuidade vigente - decisao desktop temporario (2026-10-28)
-
-<!-- Historico preservado da frente342 5d1fa0fc; o checkpoint inicial prevalece. -->
 ## Decisao vigente - Central de Vendas360 no acesso Pedidos (2026-11-10)
 
 Decisao expressa10/11 substitui a orientacao05/11: Central de Vendas360 ocupa
@@ -1341,3 +1338,11 @@ da transação; histórico/auditoria/tenant/RBAC e snapshots preservados.
 Contraprova anterior reproduzida; serviço+HTTP15PASS e checks do pacote
 registrados em HANDOFF/STATUS e recibo344/342. Nenhuma integração downstream
 ou gate operacional é considerado concluído por esta mudança.
+
+## Notas preservadas da PR #401
+
+## Continuidade vigente - decisao desktop temporario (2026-10-28)
+
+## Notas preservadas da PR #594
+
+<!-- Historico preservado da frente342 5d1fa0fc; o checkpoint inicial prevalece. -->

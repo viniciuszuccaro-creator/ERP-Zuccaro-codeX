@@ -1,1499 +1,3 @@
-## CPF/CNPJ PR594 validado em Ubuntu; sem promocao HML (2026-11-17)
-
-351ee09346bd544cd536c3fbb8a8149fcad1c410 / CI7246 SUCCESS,run44135912187.
-PR594 draft confirmada remotamente nesseSHA. Frontend2976PASS/0FAIL/0SKIP;
-auditbaseline/lint/typecheck/buildPASS. Backend testes/build/migrations e suite
-PostgreSQL obrigatoriaPASS,inclusive guard de DBisolado/R07B. ComposePGlite e
-PostgreSQLPASS. Sao3jobs desta branch;nao atribuir aela jobA1 de outra base.
-35testes locais afetadosPASS. Guards historicos mantidos,novo peelEXATO e
-contraprovas de adulteracaoPASS. Nenhum baseline/limite foi relaxado.
-
-Escopo autorizado entregue:commit de validacao eCI. NAO HOMOLOGADO na aplicacao;
-semmerge/deploy/carga/DDL/grants. HML nao foi alterada. Branchcasa e7c26c3f3/
-CI7245FAIL preservados como historico,nao sao o HEAD daPR594 nem prova verde.
-Este checkpoint documental reutiliza CI7246 do codigo351ee093 e diffcheck;
-nao dispara novamente suite intacta. Proximaacao:revisao/composicao com runtime
-HML aprovado preservando capacidades posteriores,antes do gate de publicacao.
-Nao promover a branch594 inteira sobreHML:base76dc anterior a esses pacotes.
-Planos privadosRG/fiscal continuam centrais naVPS e nao foram aplicados aqui.
-
-## CPF/CNPJ: port restrito na PR594 para CI Ubuntu (2026-11-17)
-
-NAO HOMOLOGADO para publicacaoHML. Dono autorizou somente commit validacao/CI,
-sem merge,deploy,carga,DDL ou permissoes. HML continua de17088c,5100ativos/
-1500inativos preservados. Nenhuma escrita ou acesso VPS neste lote de publicacao.
-
-Reconferencia GitHub detectou divergencia do acompanhamento: PR594 aponta para
-codex/continuidade-591-20261111/76dc3832,NAO codex/casa-fechamento-hml-20261114.
-7c26c3f3 foi enviado primeiro na branch de continuidade preservada;CI7245
-identificou guardas historicas nao compostas. Nao atribuir esse SHA aPR594.
-Sem reset/force:portados SOMENTE hunksCPF/testes para a branch existente daPR594,
-sem copiar as outras mudancas posteriores de locais/A1/servicos/repositorios.
-
-Dois defeitos reproduzidos no formulario real montado:primeira abertura nao
-hidratava documento->CPF/CNPJ;save do campo editado mantinha alias documento
-antigo. Reutiliza hydrateClienteHttpRowForUi e torna campoPF/PJ carregado dono
-do documento no save. Limpeza de documento anterior falha fechada,sem wipe.
-17asserts montados sinteticos cobrem PF/PJ,zeros,edicao,rejeicao,fio canonico,
-reabertura e omissao de contatos/locais. NAO e prova de navegador/API/PG real.
-
-Guardas de preservacao:camadaEXATA no helper operacional existente remove apenas
-os4hunks novos;hashes e expectativas ancestrais mantidos. Teste compara TODO
-formulario ao76dc3832 e rejeita omissao/repeticao/adulteracao;edicao externa
-permanece visivel. TesteRG projeta essa camada antes de adulterar o hunk antigo,
-sem remover suas negativas.35afetadosPASS;47adaptador/reabertura/gradePASS nesta
-base. Nao herdar contagem48 da branch mais recente(um teste de codigo nao existe
-nesta base). CIUbuntu do SHAportado deve fechar antes de qualquer aceite.
-FullWindows anterior falhou por Python/getuid e pelos guards corrigidos;nao
-declarar fullPASS local. Fonte/planos privados permanecem naVPS,foraGit.
-
-ATENCAO:PR594 tem base anterior a capacidades ja servidas naHML. CIverde deste
-port NAO autoriza substituir runtimeHML pela branch inteira. Proximaacao:
-conferir CI exata,registrarparecer;compor CPF com runtime aprovado preservando
-demais capacidades antes de preparar/promoverHML por gate especifico.
-
-## Fiscal canonico e callback: consumidor montado, sem ativacao (2026-11-14)
-
-FECHADO codigo38b4e1ecf5f88499ce4949f3eb4ed87fa731a4e2 remotoPR594,
-CI7038/7039SUCCESS frontend/backend/compose. Ubuntu root2974PASS/0FAIL/0SKIP,
-PostgreSQL obrigatorioPASS, audit/lint/typecheck/buildPASS; afetados locais64PASS.
-Coordenacao595/6878909054 entrega hunks e alcance ao Cursor; nao declarar
-integracao em595/596 enquanto seus HEADs nao a comprovarem. Reserva do lote
-liberada apos publicacao; manter Review/ENTREGA callbacks aprovados do Cursor
-no port, sem sobrepor arquivos inteiros ou reintroduzir fiscal no MASTER.
-
-Pacote HML produzido foraVPS pelo package-hml-runtime existente, checkout
-PUBLISHED_CLEAN; API/web38b4e1ec identicos.2214arquivos/17857555bytes conferidos
-individualmente; filesSha256ea3dadb0fd37d57fb1f3f35593f3ece43412f37f0cae500eb24dbdf46de3f1c6.
-Archive3957349bytes/SHA256c245b610cbe072e7f869219ce90c9f8775347992754136cdbaa8d11f1afcf5a4;
-paths do tar conferidos, nenhum segredo/banco/.env, sem executar migrations.
-Artefato e plano privado address-update-38b4e1ec preservados foraGit/build publico.
-Plano pinou imagens/IDs/config anteriores para rollback SOMENTE API/webHML;
-rollback de runtime NAO e reversao dos dados. Nenhum upload/deploy realizado.
-
-VPS leitura atual:29334904832byteslivres (27,32GiB), inodes6%, mesmos IDs e
-StartedAt HML; limites PG1GiB/0,40CPU,API512MiB/0,30CPU,web128MiB/0,05CPU.
-Backup service Resultsuccess/ExecMainStatus0; isso nao substitui backup fresco
-com ack externo antes da atualizacao. Marcador HTTPS confirma API/webd054e2b3.
-Nao alterar banco/permissoes para promover. Proxima acao concreta: compor hunks
-595 com preservacao dos consumidores, reservar janelaHML, backup atual/reversao
-e validar pacote/canario antes de apontar runtime. Escrita real exige gate de
-editar e reversao restrita; restaurar/principal/ativacao continuam separados.
-
-Retomada595 em f6bfffac/CI7031SUCCESS; os achados de9b876f33 nao sao
-automaticamente atuais. Reserva6878712054 delimita Review/opt-in FISCAL/testes
-na continuidade594; branch Cursor preservada,596/Central separados.
-Seletor portado por hunks desde ancestral comum7fa37aaf, sem portar servicos,
-repositorios ou branches inteiras. Adaptado ao snapshotLocais canonico completo
-(nao mudar listLocais legado para envelope e quebrar seus consumidores).
-Callback captura snapshot do proprio render; refs novas nao legitimam clique
-antigo A->B->A. Mapeamento conserva flag de completude; somente ativo/completo
-e finalidade ENTREGA ativa podem ser selecionados. Sem UN/preco/numero inventado.
-
-ClienteLocaisRevisao, ja presente em Dados Gerais/FISCAL, ganhou opt-in de
-edicao com permissao explicita editar. Le snapshot/reviewVersion ANTES da pagina,
-preserva ID/procedencia/finalidade e grava review activate:false no sync existente.
-Envia somente campos efetivamente alterados; nao carregado/omitido nao e vazio
-nem apaga valor persistido. Nao envia MASTER.endereco_principal; nao duplica
-cadastro/storage/endpoints. Cancelar recarrega CAS; conflito/rejeicao mantem
-rascunho. Token/ator/Grupo/Empresa/cliente/geracao validados antes/depois do await.
-Busy sincrono bloqueia duplo clique. Completar nao define principal nem ativa.
-
-Prova React/DOM real em Chrome existente: Review e LogisticaEntregaTab montados,
-HTTP client canonico; identidade/transporte e primitiva Select sinteticos.
-Confere payload fiscal mesmo ID, alteracao real do rascunho do Pedido, erros,
-conflito, callbacks antigos, sessao renovada, permissao e A->B->A. Inversao
-SOMENTE do fix do snapshot reproduz falha ABA; correcao passa. Nao e navegador
-integrado/API/PG/HML. Backend do pacote anterior permanece inalterado/CI7015.
-Contraprovas afetadas64PASS; fechamento completo/CI encerrados acima.
-
-HML continua d054e2b3,217locais INATIVOS e demais dados preservados; nenhuma
-escrita, carga, DDL, grants ou deploy operacional. Perfil HML visualizar nao
-foi ampliado. Atualizacao: preparar artefato foraVPS apos CI, conferir manifesto,
-identidade/espaco>=20GiB/backup/reversao e versao API/web unica. Ativacao e
-permissao editar/restaurar/principal nos dados reais continuam gates separados.
-Nao declarar fiscal operacional principal ou entrega real ativos nesta etapa.
-
-Git: unica ref local de rastreamento continuidado591 estava com41bytes nulos;
-preservada privadamente e fetch suportado recompôs a ref a partir do remoto
-1a202d22. Nenhuma branch/commit/WIP/reset/config/autenticacao alterados.
-
-## Enderecos operacionais: revisao e CAS preparados, sem ativacao (2026-11-14)
-
-FECHAMENTO: codigo da98af34670a784d46078cf69e7bfdc14258c456 remoto PR594,
-CI7015/43601548785 SUCCESS nos3jobs. Ubuntu frontend2974PASS/0FAIL/0SKIP,
-audit/lint/typecheck/buildPASS; backend e test:postgres obrigatorio PASS,
-compose PGlite/PostgreSQL PASS. Contraprovas root focadas finais26PASS.
-Essas provas encerram a validacao tecnica do pacote, nao a homologacao UI595
-nem a ativacao HML. Parecer novo595:6878200296; coordenacao:6878255851.
-Checkout limpo apos publicacao; reserva deste lote liberada, UI continua Cursor.
-
-Reserva PR594/6877839992 e parecer PR595/6877992789. PR595 revisada em
-3e6461929c745cb0cef724d9e49d5a93b354c079: callback antigo pode inserir local
-no novo rascunho; completude ausente e aceita; listLocais converte envelope
-invalido em vazio e limita a50; fiscal continua no payload MASTER rejeitado.
-Contraprovas de callbacks/HTTP, NAO React montado nem navegador/PG real.
-Nao portar esses hunks como aprovados. Branch Cursor nao foi editada.
-
-No backend existente, snapshot opcional include_review=true fornece reviewVersion
-separada sem mudar version ativa. Sync aceita review_version + op review,
-preservando IDs/procedencia/finalidades; exige editar explicito e, somente
-activate=true, restaurar explicito. Completar mantem inativo por padrao.
-Schema estrito exige dados comprovados; nao inventa numero/nome/pais.
-Lock/CAS/auditoria/rollback existentes reutilizados; noop nao duplica auditoria.
-Pedido rejeita local incompleto ou sem finalidade ENTREGA ativa.
-Fiscal deve usar ClienteLocal FISCAL, nao nova coluna/endereco paralelo MASTER.
-HTTP snapshotLocais/syncLocais usa as mesmas rotas/Auth, valida envelope/escopo
-e rejeita retorno tardio; helper extraido da factory grande, sem outro cliente.
-
-Atualizacao595: HEAD9b876f33 publicado durante a revisao; frontendFAIL,
-backend/composePASS. Completude agora exige false e envelope invalido e rejeitado;
-nao manter esses dois defeitos antigos como atuais. Nova contraprova no SHA:
-callback antigo usa operacionais antigos, mas bindingAllowsSelect consulta somente
-bindingRef.current novo. Com B autorizado e sessao B atual, insere local A no
-rascunho B pelo consumidor real. Falta comparar binding capturado com atual.
-Prova AST/callback, nao React montado. Fiscal MASTER permanece sem persistencia
-ClienteLocal integrada; nova UI nao foi portada.
-
-Contraprovas focadas backend29PASS; typecheck/build backend PASS. Suite inicial
-backend638PASS/1FAIL/42SKIP: CRM usava local FISCAL no positivo ENTREGA;
-fixture corrigida para local ENTREGA ja existente, com negativo fiscal mantido.
-Suite final backend639PASS/0FAIL/42SKIP (PG real condicionado nao executado aqui).
-CI encerrada no recibo acima. Root audit/lint
-(0erros/2warnings preexistentes), typecheck/build PASS. Guardas historicos mantem
-pins; apenas hunks exatos normalizados com contraprovas de adulteracao.
-Montado review usa React act, sem remover assercoes ou ampliar deadlines.
-Root completo interrompido no teste POSIX vps-gate-precheck no Windows;
-somente arvore propria encerrada. Falhas iniciais de pins corrigidas por peel
-exato, nao novos hashes; contraprovas focadas passaram. Publicacao draft usada
-para validacao Ubuntu conforme excecao vigente, agora verde, nao deploy.
-
-HML continua d054e2b3, sem escrita/config/DDL/deploy neste pacote;217locais
-inativos preservados. Perfil visualizar NAO foi ampliado. Aplicacao real depende
-de selecao completa comprovada, revisao UI, ledger/reversao restrita e gate
-especifico de editar/restaurar/principal. Nao chamar este preparo de fiscal
-editavel ou entrega operacional ja homologados. Proxima acao: fechar CI exata,
-coordenar correcao595 e provar formulario/consumidor montados antes da HML.
-
-## Backup HML automatizado e copia externa verificada (2026-11-14)
-
-Pacote fdaed3412c34ea3ec6c76e9ec644d4c5d6b06a64 publicado na mesmaPR594;
-CI6990 tentativa2 e6991 SUCCESS. CI6990 tentativa1 falhou no antigo montado
-cliente-locais-review-mounted/second_page_exact; mesmoSHA6991 passou. Reexecucao
-somente do jobfalho encerrou verde, sem alterar assercao/timeout/UI. Risco de
-timing desse teste permanece registrado; nao e falha atribuida ao backup.
-532aee58CI6983 e0a6c8135CI6984 tambem passaram; nao substituir prova do final.
-
-Executados backup manual e depois servico systemd com limites. Duas geracoes
-de11110400bytes cada, ambas restauradas em base NOVA temporaria do PGHML,
-16tabelas iguais em IDs/valores/relacoes. Bases temporarias proprias removidas
-apos sucesso; nenhuma restauracao sobre fonte/operacional. SnapshotREADONLY
-exportado compartilhado com pg_dump: nao comparar fontes de momentos distintos.
-Conteudo das16tabelas tambem igual entre as duas geracoes. Mantidos1600clientes,
-1500inativos,4200contatos,217locaisinativos e6613auditorias. Sem carga/ativacao.
-Primeira chamada shell parou antes do SQL por CRLF no artefato Windows;
-gitattributes agora fixa LF SOMENTE no entrypoint, com contraprova. Nao repetir
-esse diagnostico como falha de banco/restauracao. Arquivo Git canonico mantido.
-
-VPS hml-backup.timer enabled/active; servico Resultsuccess/CPU10%/192MiB,
-PG isolado mantem1GiB/0,40CPU. Proxima execucao15/11/2026 03:33:08Brasilia;
-regra diaria03:30+ate5min, persistente. Retencao7geracoesVPS; expirar apenas
-as proprias com restore e ack externo validos, nunca backups historicos.
-Se desktop nao copiar, pode exceder7; reserva20GiB bloqueia antes de esgotar.
-
-Copia externa foraVPS no desktopDELL-VINI, pasta privada hml-backup-external
-sob ERP-Integracao-Privada, ACLsomenteusuario/SYSTEM, duas geracoes SHA/bytes
-conferidos. Retencao30geracoes externas, preservando arquivos antigos alheios.
-Tarefa Windows ERP-HML-Backup-External registrada/Ready, executada com resultado0,
-Interactive/Limited, diario09:15Brasilia e logon, StartWhenAvailable/rede e
-IgnoreNew. Sem senha/chave nova, usa SSHalias ja existente com hostpin/BatchMode.
-Depende deste desktop ligado/logado/conectado; NAO offsite continuamente online.
-Cliente versionado privado hml-backup-client-fdaed341; log/XML protegidos.
-
-Recibo VPS backup-automation.private.json no diretorio privado existente,
-com manifests/acks em scheduled-backups e configprivada separada. Dados,
-globals/config/dumps NAO no GitHub. Livres29337047040bytes(27,32GiB), ERP real
-e HMLHTTPS200; containersoperacionais e StartedAt originais preservados.
-Runtime API/web continua d054e2b3, NAO redeployado pelo pacote de backup.
-
-Proprietario informou HML aberta no computador da empresa; isso registra
-acesso relatado naquele dispositivo, nao nova conferencia tecnica dos campos.
-Procedimento de recuperar/monitorar no OPERACAO existente. Restore logico e
-conteudo testados; NAO reconstruir host/roles/proxy automaticamente por isso.
-Proximo pacote: enderecos operacionais pelo contrato/gates existentes e revisao
-PR595, sem inferir permissao de ativacao a partir desta manutencao. Reserva
-6877168958 e lease liberados no fechamento; nenhum escritor agente background.
-
-## Backup HML - pacote em validacao, ainda nao agendado (2026-11-14)
-
-Codex desktop DELL-VINI, base7fa37aaf limpa/remota igual; reserva PR594/6877168958
-e lease privado hml-backup-retention. UI/enderecos/Central360 livres ao Cursor.
-Escopo deste lote: backupautomatico/retencao/copia externa e preparooutroPC,
-NAO ativacao dos enderecos ou nova carga. Impedimento operacional dos enderecos
-em revisao registrado pelo proprietario permanece aberto para pacote canonico.
-
-Reutilizado create-pre-gate-e-backup.sh por modo --hml <configprivada>, sem mudar
-defaults/comportamento legado. Auxiliares hml-backup.py (guarda fisica/snapshot/
-restore/retencao) e sync-hml-backup.mjs (transporte privado existente, sem outro
-servico SSH) necessarios: rotina anterior nao tinha contrato HML/restorerreal ou
-copia externa/ack. Nao criam outra HML/cadastro/importador. Unidades systemd
-propostas: diario03h30Brasilia+ate5min, PGmesmoisolado1GiB/0,40CPU; helper10%CPU,
-192MiB. Exporta snapshotREADONLY consistente e restaura dump em base temporaria
-criada pela propria execucao, compara IDs/valores de todas tabelas HML e remove
-somente essa base apos sucesso. Banco fonte e ERP operacional nao restaurados.
-
-Retencao proposta:7geracoesVPS, antigas elegiveis somente com copiaexterna
-confirmada;30geracoes no desktop privado. Nunca apagar backups historicos fora
-do diretorio proprio. Reserva>=20GiB+espaco para ensaio; bloquear sob conflito,
-hash/identidade/permissoes ou capacidade. Dump/globals/config e recibos sempre
-privados. Identidade administrativa somente manutencao, NAO leitor estrito.
-Transporte por SSHalias existente strictHostKeyChecking/BatchMode, checksum,
-recibos imutaveis e ack separado. Agendamento externo depende desktop ligado/
-conectado/logado; nao declarar offsite sempre atualizado ou scheduler instalado.
-
-Focados3PASS (inclui8contraprovasPython), bashsyntax/audit/lint/typecheck/buildPASS;
-lint2warnings antigos. Suite completa sera fechada na CIUbuntu pela excecao
-draft existente; nao repetir Windowsfull com prerequisitosPOSIX conhecidos.
-Nao ativar timer antes de CI/revisao e ensaio real/copiaexterna verificada.
-Preflight desktop detectou falha de autoload Get-Acl do PowerShell5 herdando
-ambiente PowerShell7. Corrigido SOMENTE acesso ao mesmo descritor ACL por API
-.NET nativa, mantendo allowlistSID/owner e sem relaxar politica/ACL. Leitura
-real da pasta externa privada PASS; nenhum dado copiado antes dessa guarda.
-Proximo: CI do pacote atualizado -> ensaio real -> timer/tarefa -> recibos reais.
-TesteoutroPC solicitado ao proprietario na URLHTTPS; ainda sem resultado novo.
-
-## Acesso autenticado HML confirmado - sem escrita de cadastro (2026-11-14)
-
-Proprietario confirmou abertura e100clientes na nova URL HTTPS. Chrome na mesma
-aba/origem conferiu sessao autenticada, Grupo CPA selecionado e duas empresas
-existentes disponiveis (CPA ferro e aco/3Z LTDA). Seletor aberto e fechado sem
-trocar contexto. Listagem:100total/20exibidos na primeira pagina, CPF/CNPJ
-unificado e PF/PJ. Leitura de cadastro real: codigo/documento/IE/fantasia,
-3contatos no exemplo aberto, fiscal recuperado em Dados Gerais e entregas
-separadas em Enderecos. Locais continuam INATIVOS/emrevisao/somenteleitura,
-com pendencias explicitas. Campos fiscais operacionais nao foram preenchidos
-automaticamente. Nenhum Salvar/Inativar/Adicionar ou troca de contexto executado.
-Modal de consulta fechado sem salvar; aba da HML mantida para o proprietario.
-
-Alcance: acesso real navegador -> API canonica -> PG HML, listagem/cadastro e
-leitura dos locais; NAO teste novo de edicao/replay/cross-tenant ou completude
-integral.100ativos nao substituem1600mestres/1500inativos preservados na base.
-Contagens auxiliares de produtos exibem indisponibilidade/parcial, nao aceitar
-isso como zero confirmado. Financeiro/compras historicos nao homologados aqui.
-Runtime d054e2b3 CI6969/6970SUCCESS, sem redeploy/importacao/DDL/grants neste lote.
-
-PROXIMO: backupautomatico/retencao da mesmaHML (nao concluido), aceiteoutroPC e
-matriz de completude/endereco fiscal/entrega conforme procedencia, preservando
-inativos. Dump atual/restauracao/copiaexterna ja verificados; nao recarregar100.
-Reserva documental liberada ao publicar; nenhum processo agente em background.
-
-## HTTPS dedicado HML ativo - login real aguardando (2026-11-14)
-
-Confirmacao pontual recebida. https://hml-erp.cpaferroeaco.com.br/ disponivel
-na VPS existente, sem Codespace/tunel/terminal desktop. Runtime d054e2b3,
-CI6969/6970 SUCCESS; marcador externo API/web do MESMO SHA conferido.
-DNS A hml-erp -> 2.25.222.180/TTL300 criado pelo hPanel; quatro registros antigos
-preservados (www,api-erp-dev,erp-dev,@). Zona observada sem MX/TXT; nao adicionar
-nem alterar email/verificacao. Snapshot DNS anterior183568015. Certificado TLS
-valido (curl ssl_verify_result0); pagina/ready/marcador200,clientes401 sem sessao.
-Chrome chegou a tela de login real; proprietario solicitado a entrar na aba
-existente. NAO afirmar sessao/Grupo/empresas/dados homologados por tela de login.
-
-Caddy: acrescentado SOMENTE bloco desse hostname ->127.0.0.1:13081;
-prefixo anterior preservado e comparado, caddy validatePASS, reload sem restart.
-ERP/API originais continuamHTTPS200 e mesmos IDs/StartedAt. Sem portas novas,
-grants/roles/Authuser, carga, seed ou mudanca de bancooperacional.
-Headers X-ERP-Environmenthml e X-Robots-Tagnoindex/nofollow/noarchive.
-Recibo privado https-application.private.json e backup Caddyfile.before-hml-https.private
-no diretorio de recuperacao existente. Config anteriorSHAd34ec046512d4bd3f4ebcb7d64596a8a5a06ea3b8898dcd8a9fee6fa2bde32c2;
-posterior36f1c4f8d5f3002b484e8690b33fe88f2de19de67b5d149abe489fb8cfe14b82.
-Rollback: comparar config atual ao hash posterior, preservar deltas alheios,
-restaurar somente bloco deste pacote e validar antes de reload; remover somente
-o A hml-erp se necessario, nunca resetar zona. Nao parar ERP/PG operacional.
-
-PROXIMO: conferir sessao Auth real/perfil/CPA/empresas/listagem/detalhes na HML;
-sem salvar cadastros durante primeiro aceite. Depois backupautomatico/retencao
-e acesso em outro computador. Dump atual/copia externa/restore continuam validos;
-nao repetir importacao. HML executa sem janela Codespace, mas sem promessa SLA24h.
-Reserva DNS/proxy liberada no fechamento; antes de escrever conferir processos
-e lease novamente. UI/Central360 nao reservadas por este pacote.
-
-## API/web HML prontas em loopback - HTTPS pendente (2026-11-14)
-
-Codigo publicado d054e2b33f6297bd39fcdec8f0e928e03d8bff13 na mesma PR594,
-CI6969/6970 SUCCESS (frontend/backend/compose). Nao confundir Windows com Linux:
-Windows2922PASS/5FAIL descritos abaixo; CI Ubuntu do proprio SHA encerrou verde.
-Pacote PUBLISHED_CLEAN novo,2214arquivos/17838841bytes, todos SHA/tamanhos
-conferidos no destino. Manifesto agregado3acfd6915d3796a3370dc4df10ec3b0758598df130f7f9f2145184aeab18b95c.
-
-erp-hml-pg ativo (volume privado restaurado/socket/networknone), erp-hml-api e
-erp-hml-web ativos em rede erp-hml-isolated, somente web127.0.0.1:13081.
-Mesmos limites aprovados, readonly mounts/rootfs API/web, logs limitados,
-sem portas PG/API publicadas. /,health,ready,marcador200;clientes401 sem sessao.
-Marcador API/web d054e2b3 conferido; identidade fisica/RBAC do preflight PASS.
-NAO login autenticado/aceite de dados/interface. Nenhuma carga/seed/DDL/grant.
-Container antigo de recuperacao parado e conservado. Nao iniciar simultaneamente.
-ERP operacional IDs/StartedAt intactos e HTTPS200; livres29377605632bytes.
-Recibo privado api-web-loopback.private.json no diretorio privado ja documentado.
-
-DNS hml-erp nao existe (resolver e zona hPanel conferidos); nenhum registro,
-proxy ou TLS alterado. Confirmacao pontual solicitada para A hml-erp -> IP da
-VPS/TTL300 e HTTPS dedicado com login/RBAC, sem alterar os sites existentes.
-PROXIMO: apos confirmacao, preservar zona/config proxy, adicionar somente essa
-rota, validar Caddy antes de reload e conferir HTTPS externo/401; depois login
-real/Grupo/empresas/clientes e aceite em outro computador. Backupautomatico e
-retencao ainda pendentes; dump atual/copia externa/restore ja comprovados.
-Reserva deste pacote liberada no fechamento; conferir exclusividade antes de
-retomar. Recursos persistentes continuam executando, sem promessa24h/SLA.
-
-## Bootstrap portavel HML - validacao privada (2026-11-14)
-
-Executor Codex desktop DELL-VINI; casa/empresa nao inferidos. Base dd82ada6,
-CI6963/6964 SUCCESS. Reserva PR594/6876586953, sem assumir arquivos UI Cursor.
-WIP: scripts/vps/hml-bootstrap.mjs, scripts/vps/package-hml-runtime.mjs e dois
-testes correspondentes. Extraem o bootstrap privado existente, reutilizando
-createApp/loadConfig/createRuntimeDbClients, compilacao TS/Vite e lockfile.
-Nao ha outro ERP, cadastro, endpoint ou candidato. Empacotamento fora da VPS,
-sem .env/dados/config privada, com manifesto por arquivo e marcador API/web.
-Pacote de validacao UNPUBLISHED_VALIDATION NAO autoriza ativacao publica.
-
-Focal 6PASS/0FAIL/0SKIP; audit/lint/typecheck/build PASS (lint2warnings antigos).
-Suite Windows2922PASS/5FAIL/0SKIP:3Python ausente/aliasStore,1getuidPOSIX,
-1workerBashprecheck encerrado somente na arvore propria apos55s sem conclusao.
-Duracao total166s; interrupcao nao e assercao funcional reprovada nem PASS.
-Publicacao SOMENTE draft para CI Linux pela excecao vigente registrada abaixo;
-nao atribuir CI ancestral ao WIP e nao ativar sem CI terminal do novo SHA.
-Contra PG restaurado real: preflight fisico PASS, /health200, /ready200,
-/api/v1/clientes401 sem sessao. App/login nao superuser, nao BYPASSRLS, sem
-membership perigoso; DB e Auth pool identicos, namespace/search_path explicitos.
-Teste com rede none/zeroportas: NAO prova login Auth real ou navegador/HTTPS.
-API de validacao e PG dedicados PARADOS ao concluir ensaio, operacional intacto.
-PG antigo conservado parado: nunca iniciar os dois sobre pgdata-restored.
-Socket privado compartilhado; limites PG1GiB/0,40CPU, API512MiB/0,30CPU.
-Somente senha da role app da COPIA HML foi substituida por credencial exclusiva
-privada; nenhuma role/grant/Authuser ou senha operacional alterada.
-Recibo: /root/erp-private/hml-recovery-20261114/api-validation.private.json;
-config privada separada do pacote. Espaco livre29407039488bytes (>20GiB).
-
-PROXIMO: fechar suite/checks, publicar mesmoPR/branch e conferir CI do SHA novo;
-gerar pacote PUBLISHED_CLEAN novo (nao relabel do WIP), revisar/ativar somente
-API/web HML com rede separada e HTTPS dedicado. DNS hml-erp ainda nao comprovado.
-Login real, RBAC HTTP, UI e backup automatico/retencao permanecem abertos.
-Nao reiniciar Codespace, importar clientes nem reexecutar restore.
-
-## Recuperacao final e restore HML - checkpoint executado (2026-11-14)
-
-Gate de recuperacao da fonte final superado; bloco anterior agora historico.
-MetodoGitHub cadastrado pelo proprietario; Codespaces1USD/stopusagechecked,
-demais orcamentos intactos. Start solicitado07:43:33BRT, stop07:52:29,
-Shutdown confirmado07:55; retencao nova14/12/2026 07:54BRT. Orcamento devolvido
-a0/Usageblocked no painel. Consumo final faturado ainda nao consolidado.
-Nao reiniciar Codespace para servir HML ou reabrir esta janela de custo.
-
-Origem parada,writer.lock ausente,sem processosPG. Docker nao acessivel no
-primeiro probe; apareceu no bootstrap posterior sem instalacao/rebuild nosso.
-Main checkout original so.vscode desconhecido preservado. Nenhum teste/importacao
-ou sincronizacao sobre ele. Arquivo frio gerado em
-/workspaces/.erp-private-344/recovery-export-20261114,389418721bytes/7469arquivos,
-SHA703febea271bc5778e51b6435f9a2d0a11dfa068cb83305c928f8e68d7c73f9e.
-ManifestoSHA4afdc7fe581830e6d7cf5ce0989a17ad84d95858d4e525beece6fca0f8f0a4ae.
-tarcompare com fonte fria0diferencas. Inclui PGdata atual,recibos/planos/guardas,
-imagemPGpinada e configuracao privada HML; NAO codigo/dados paraGitHub.
-ghcp falhou caminho; transferencia binaria pelo MESMOghSSH suportado conferiu
-bytes/SHA no desktop; SCP pelo aliasVPS existente strictHostKeyChecking=yes.
-Nenhuma chave copiada,gerada,rotacionada ou nova confianca de host criada.
-
-Copias privadas em C:/Users/cpaba/ERP-Integracao-Privada/hml-recovery-20261114
-(ACLrestrita ao dono/SYSTEM) e /root/erp-private/hml-recovery-20261114(mode0700).
-No destino:source-copy conserva extracao fonte; pgdata-restored e volume de
-ensaio separado. Container7d56486d/erp-hml-pg-recovery-20261114,redeNONE/0portas,
-1GiB/0,40CPU. Sem APIweb novas,grants,Authuser,DNS,proxy ou bancooperacional.
-Validacao inicial confundiu configdigest com indexOCI e parou ANTES de start.
-Resolvido por prova da cadeia index9e2cf628 -> manifestamd64f9d1e581 ->
-config066167ff, todos hashes conferidos; nenhum pin trocado/afrouxado.
-
-Restore fisico: clusterIdentifier7699932255610810414/PG16/schemaHML originais,
-1600clientes/4200contatos/1500inativos/217inativos e finalidades100FISCAL117ENTREGA.
-Comparacao integral com reconciled-before-commit do run217: clientes,locais,
-finalidades,perfil,Grupo,empresas e6613auditorias identicos,0auditorias extras.
-MestresSHA5437296ca5932f91fd027636045c60cab4bce9b798f54466b7f2b985d6670f73
-igual a master-execution/checkpoint-after. Nao apenas contagem ou nomes.
-Dump atual11090943bytes SHA748aef3e5676509f73eefc79b4d129899e0d4f33e971457290c9859a4cccaa18,
-TOC valido, restore transacional em hml344_recovery_verify_20261114:16tabelas
-iguais por contagem e hash de conteudo. Outro teste parou/iniciou somente apoio
-novo e reconferiu16tabelas. Final apoioPARADOocioso, dados persistentes semseed.
-Backup/dump e recibos externos verificados no desktop; nao backupautomatico.
-
-Recibosprivados:receipt/files,cold-control,restore-started,sql-verification,
-source-content-reconciliation,logical-backup,logical-restore-verified,
-restart-verified e full-content-verification (todos private.json).
-Operacional200antes/durante/depois,IDs/StartedAt preservados;livres29436858368
-bytes(27,41GiB). Apoio restaurado tem admin de manutencao; NAO chama-lo leitor
-restrito/aplicacao. LoginAPI naoBYPASS/RBAC/auth e preflight ainda gate proprio.
-
-CIe604092d frontend falhou em real_rows_not_draft e no rerun second_page_exact;
-backend/composePASS. Proposta focalact preservada em react-act-await.private.patch
-SHA0b0dae049f751b7c7dfeb7fd617bb56365aeeec9cb621d1341f659190618d656,
-2051bytes; aplicada focal1PASS e estacionada por apply_patch reverso SOMENTE da
-propria edicao. Nenhuma assercao/timeout reduzidos ou publicados sem fechamento.
-Windowsfull2916PASS/5FAIL/0SKIP:3prerequisitosPython,1getuidPOSIX,1workerprecheck
-preso236s encerrado somente na arvore propria. Audit/lint/typecheck/buildPASS,
-lint2warnings antigos. Nao repetir transporte ou alegar CIverde deste codigo.
-
-PROXIMO EXECUTAVEL: empacotar API/web mesmoSHA foraVPS e validar bootstrap
-portavel existente contra PG restaurado; banco/schema/principal/granularRBAC,
-Authreal e efeitos externosOFF. Depois redeHML/proxyHTTPS dedicados/reversiveis,
-login externo/aceite. Sem nova carga,sem promover ao operacional. Backupautomatico
-com retencao/copiaexterna requer pacote proprio da MESMAHML, nao esta concluido.
-
-## HML VPS autorizada - recuperar estado final primeiro (2026-11-14)
-
-HEAD local/remoto594 conferidos9a8b2f5b, checkout limpo; nenhum processo local
-associado ao checkout na consulta. Reserva documental594/6876010564; publicacao
-na mesma branch, sem merge/main. Aprovacao privada3e55b110 permite HML isolada,
-nao escrita no operacional nem novos custos sem decisao especifica.
-
-Gate atual BLOCKED: nao foi comprovado dump final externo com os217locais e
-suas auditorias. Recibo/arquivo de runtime nao substituem backup. Nos locais
-documentados do desktop ha manifestos/recibos, nao dump final; leitura limitada,
-sem busca indiscriminada. Na VPS, exame anterior maxdepth2 identificou dump de
-13/10, nao estado da HMLnovembro. Nao extrapolar essa busca para ausencia global.
-Backup611309c8/3099029bytes antecede aplicacao217; nao restaurar como continuidade
-completa. Nao repetir carga100/1500,4200contatos,extensoes ou217revisoes.
-
-GitHub API14/11: mesmo Codespace Shutdown, last_used12/11 17:52BRT,
-retention_expires_at12/12/2026 18:23:52BRT. Bloqueio402 de franquia/orcamento
-ja comprovado, sem repetir start. Export changes publica somente branchGit,
-nao e canal para volumePG/arquivos privados; nao executar para dados reais.
-Fonte: https://docs.github.com/en/codespaces/troubleshooting/exporting-changes-to-a-branch
-
-Alternativa sem custo: renovacao mensal prevista01/12, reconferir franquia e
-retencao antes de iniciar. Alternativa antecipada exige decisao de custo:
-janela no MESMO2core, tarifa oficialUSD0,18/h (30minUSD0,09 computacao estimada,
-fora impostos/cambio e eventual armazenamentoUSD0,07/GB-mes). Nao e teto nem
-autorizacao de cobranca; revalidar painel/forma de pagamento/orcamento antes
-de qualquer mudanca. Nenhum pagamento, novo recurso ou pedido de segredo.
-Fonte: https://docs.github.com/en/billing/concepts/product-billing/github-codespaces
-
-Quando canal liberar: ler recibos/bootstrap e processos antes de iniciar,
-conferir fisicoPG, recuperar dump atual+schema+recibos+fingerprints em canal
-privado, SHA256/TOC e cobertura posterior217; registrar lacunas, sem replay cego.
-So entao restore em PG separado na VPS, conferir conteudo/IDs/vinculos/auditoria
-e naoBYPASS/roles antes de configurar acesso; etapas no OPERACAO existente.
-
-## Retomada da previa apos janela expirada (2026-11-12)
-
-17h43BRT: encaminhamento anterior WINDOW_EXPIRED17h29, sem listener local;
-GitHub confirmou CodespaceShutdown17h42. Sem presumir causa do Shutdown.
-Iniciado somente o MESMO Codespace basicLinux32gb, sem rebuild/nova maquina.
-Controlador retomou API/web a376a825, sem carga/seed/migration. HTML/marker/
-ready200 e Cliente anonimo401 pelo localhost; externo voltou a302github.dev,
-nao404. Aceite/login autenticado do proprietario continua separado.
-Janela observada ate2026-11-12T21:05:27Z/18h05BRT. Acesso:
-http://127.0.0.1:15173/cadastros
-Encaminhamento GitHub autenticado somente127.0.0.1, sem portas publicas novas;
-helper privado agora conserva recibo distinto por prazo, sem sobrescrever o
-WINDOW_EXPIRED anterior. Recibo hml-loopback-a376a825-1794517527644.private.json
-no inspection-code-only, READY, processos proprios19712/7016, encerramento
-limitado a janela. Abertura no painel Codex solicitada (queued, nao atesta DOM).
-Nenhuma alteracao de codigo aplicativo; provas CI6955/6956 reutilizadas,
-apenas diffcheck para este checkpoint documental. Sem alteracao operacional.
-
-## Separacao fiscal/entrega - feedback autenticado PR594 (2026-11-12)
-
-Publicado/servido a376a82551be6968c191d389d5bdafe0d0b39821; CI6955/6956SUCCESS.
-API/web no mesmo SHA, backend tree preservado. Controlador health/ready200 e
-anonimo401, porta15173PRIVATE; frontend serve ambas as props de finalidade.
-Consulta nova bfac9ab7 no repositorio PostgreSQL canonico, sob roleAPI efetiva
-nao super/naoBYPASS: FISCAL1/ENTREGA5, identidades da fonte coincidem,
-crossGroup0, READ ONLY/ROLLBACK,0writes. Nao prova JWT/navegador autenticado;
-proprietario foi chamado para conferir a nova organizacao, sem salvar/ativar.
-
-URL externa anonima retornou404 mesmo com registroPRIVATE e encaminhamento
-suportado; nao repetir restart de servidor. Alternativa comprovada no MESMO
-desktop: http://127.0.0.1:15173/cadastros via gh autenticado, bind127.0.0.1.
-HTML/marker/health/ready200, Cliente anonimo401. Um probe ready5s expirou;
-diagnostico limitado seguinte confirmou200 em307ms, sem mudar timeout da app.
-Janela observada ate2026-11-12T20:29:00Z/17h29BRT. Encaminhamento limitado
-ao mesmo prazo por helper privado hml-loopback-window.private.mjs; recibo
-inspection-code-only/hml-loopback-a376a825.private.json, READY observado,
-processos proprios14952/20452. Nao e automacao permanente nem porta publica.
-Comando suportado de recuperacao do canal (nao inicia ERP nem importa):
-gh codespace ports forward 15173:15173 -c potential-xylophone-5gj7r9v9qqg637vxp
-Manter apenas durante a janela; nao usar --all-interfaces. Bootstrap anterior
-preservado para reversao, dados/IDs/217inativos e historicos nao alterados.
-
-Proprietario comprovou a leitura autenticada de seis locais no c93a5885,
-mas reprovou fiscal e entregas agrupados na mesma aba. Fonte privada confirmou
-1FISCAL do mestre e5ENTREGA de ClientesObras nesse recorte, todos ainda inativos.
-Primeiro da lista NAO significa principal: ordenacao nome/ID nao e finalidade.
-Nao escolher por posicao, quantidade de locais ou igualdade de logradouro.
-
-Correcao reutiliza ClienteLocaisRevisao: FISCAL em Dados Gerais junto ao bloco
-fiscal, ENTREGA somente na aba Enderecos. GET canonico filtra finalidade antes
-da paginacao/contagem; resposta com finalidade alheia/cancelada causa erro,
-nao mistura nem total falso. Mesmo local pode aparecer nas duas visoes apenas
-quando ambas as finalidades estiverem registradas. Nada copiado para campos
-operacionais; nenhum local ativado, novo registro, grant ou escrita de dados.
-Guards ancestrais c93 mantidos sob novo peel exato. Testes focados209PASS e
-contratos/React montado4PASS. Linux7e177d85/Node22:2960PASS/0FAIL/0SKIP;
-audit/lint/typecheck/build/diffcheckPASS, lint2warnings ancestrais. Backend
-inalterado; CI6955/6956 terminal e marcador do novo SHA confirmados.
-Revisao autenticada do
-layout corrigido sera separada da leitura comprovada nas capturas antigas.
-
-## Revisao visual217 e preparacao2295 - PR594 (2026-11-12)
-
-Publicado/servido c93a5885c41d1a106f3cfc78d585862e22f53725, CI6951/6952SUCCESS.
-API/web no mesmo SHA pelo marcador; health/ready200, Cliente anonimo401,
-modulo de revisao servidoHTTP200. Porta15173PRIVATE; URL externa anonima302
-para github.dev (nao404), nao equivale a aceite autenticado. Janela observada
-ate2026-11-12T19:25:29Z/16h25BRT; sem disponibilidade permanente.
-https://potential-xylophone-5gj7r9v9qqg637vxp-15173.app.github.dev/cadastros
-Roteiro: mesmo cliente -> aba Enderecos -> Enderecos inativos e em revisao.
-Nao ha ativacao/escrita nesse bloco. Aceite autenticado do proprietario pendente.
-Bootstrap/launch anteriores preservados privadamente; troca so de dois hunks
-de versao, backend tree igual a e53, pins e WIP canonico preservados. Nenhuma
-carga/seed/migration ao iniciar; nao houve alteracao operacional.
-
-Lote sobre947726e8. CadastroClienteCompleto reutiliza a aba Enderecos e o GET
-canonico de locais, ativo=false, paginacao50 e total autoritativo. Componente
-auxiliar ClienteLocaisRevisao extrai somente a consulta/visualizacao: nao recebe
-callback de escrita, nao integra formData/baseline de locais ativos e nao ativa
-enderecos. Fiscal principal aponta para a revisao sem copiar valores parciais.
-Ausencia, falha, parcial, permissao e contexto antigo ficam distintos; nenhum
-numero/pais/coordenada e inferido. Motivos detalhados de valores invalidos ficam
-na evidencia privada; campos em branco sao apresentados como pendentes.
-
-Provas focadas:197PASS das guardas/contratos ancestrais; API2PASS e React/DOM
-montado1PASS, transporte/identidade sinteticos, nao HML autenticada nem E2E PG.
-Linux905ad95f/Node22.23.4:2958PASS/0FAIL/0SKIP; audit/lint/typecheck/build e
-diffcheckPASS (lint2warnings ancestrais). Backend sem alteracao: type/buildPASS;
-Node24 teve encerramento nativo V8/JIT em R11, nao assercao nem OOM comprovado;
-retry sequencial do mesmo arquivo6PASS/0FAIL/0SKIP, sem flags/limites alterados.
-Nao chamar a primeira execucao de backend integralmente aprovada. CI terminal
-do SHA publicado e aceite da HML autenticada continuam provas separadas.
-Revisao e helpers conservam os pins ancestrais, com peel de hunks exatos.
-
-Preparacao privada e57783d8 revalidou1500pais por ID/codigo/Grupo no mesmo PG,
-READ ONLY/ROLLBACK administrativo, nao leitor estrito:2295Obras/1497pais com
-locais,3sem nesta fonte;1600clientes,
-1500inativos,4200contatos e217locais inativos incompletos conservados. Nao houve
-aplicacao nova. Raw e chaves CODIGOCLIENTE/ITEM/SEQUENCIA preservados. Proximo:
-contrato interno explicito para revisao com pai inativo, CAS/locks/RBAC/replay
-e reversao testados; gate2295 distinto dos217. Nao reativar pais para contornar.
-
-Historicos: recibo privado498c93be ampliou SOMENTE a consulta dos IDs nativos
-ja congelados1600 na copia EMP02 verificada:0pedidos/0itens/621titulos,
-621sem pedido candidato nessa copia. Nao e ausencia global nem comprovacao de
-pagamento/empresa/data. Consulta READ ONLY/ROLLBACK, leitor parado,0importacoes.
-Resumo final do driver falhou ao interpretar campo JSON omitido; recibo SQL
-ja salvo foi lido sem repetir a consulta. Datas, baixas e vinculos positivos
-continuam gates antes de qualquer historico operacional.
-
-Staging privado a771b245:621titulos extraidos por chave nativa NRPEDIDO/SEQUENCIA,
-da mesma populacao1600/copia EMP02. Seis campos monetarios preservados como
-strings sem arredondamento; datas nativas e estados sem interpretacao. Nenhuma
-Empresa atribuida, cobranca/baixa/importacao criada; leitor parado e originais
-nao montados. Proximo provar conversor de datas, semantica das baixas e vinculos
-com pedido/recibo/Empresa, sem usar o sufixo do arquivo como identidade fiscal.
-
-Plano privado71740920 liga621titulos a213clientes do snapshot1500inativo por
-codigo nativo/ID comprovado, sem mudar estado nem atribuir Empresa. Comparacao
-de fingerprints sera obrigatoria novamente antes de aplicar; nao e lancamento
-financeiro. Nao repetir a consulta621 para refazer o resumo ja preservado.
-
-## Aplicacao autorizada217 - checkpoint PR594 (2026-11-12)
-
-36a66ef7 CI6947/6948SUCCESS; runtime servidoe53bf833 CI6943/6944SUCCESS.
-Replay posCOMMIT3c0ddda2 aprovado217/0/0/0, sem reabrir permissoes: comandosDML
-proibidos, FOR UPDATE permitido; nao e transacao SQL READ ONLY.
-
-Obras1500 CONCLUIDA a extracao, nao manter NOT_EXTRACTED. Reciboe15d66ee em
-/workspaces/.erp-private-344/native-works-remaining1500-20261112-attempt03/
-native-works.private.json:2295locais/1497clientes,1500pais conferidos,3semObras
-nesta copia.100originais excluidos, chaves nativas unicas, HMLwrites0.
-Attempt01falhou RAM com HML ativa; attempt02falhou SQL VALUES1500. Contraprova
-sintetica Msg10738 e correcao1000+500 preservaram exatamente a selecao1500.
-Nao repetir extracao. Proximo preparar mapa alvo/campos/pendencias, respeitando
-parentes inativos e escopo de aplicacao ainda limitado aos217ja confirmados.
-
-Mapa direto901b5eb7: codigo explicito da operacao -> PK nativa -> CNPJ valido ->
-HML unica, mantendo codigo fonte.3fontes candidatas/1doc invalido/1sem destino,
-0operacoes mapeadas; nao usar arquivo/nome para preencher empresa ausente.
-Datas/baixas pendentes, nenhuma importacao financeira. Outras bases exigem
-capacidade/canal comprovados; nao utilizar VPS operacional como laboratorio.
-
-Nova janelaHML ate16:30:03Z(13:30Brasilia), API/webe53, PRIVATE e Auth real.
-Sessao atual/visualizacao das revisoes pendentes: editor existente le somente
-ativos. Nao apresentar217inativos como fiscal/entrega utilizaveis ou visiveis.
-Baseline mestre e dados originais continuam intactos; sem nova carga ao iniciar.
-
-CONCLUIDO o gate de ledger/criar/inativar:217revisoes INATIVAS,100fiscais/117Obras,
-COMMIT confirmado/reconciliado,0operacionais. NAO REAPLICAR af4003dc. Mantidos
-1600clientes/4200contatos/1500inativos/IDs/codigos/extensoes e auditorias anteriores.
-Permissoes temporarias invisiveis fora da transacao e restauradas antesCOMMIT;
-role=user conservada. Ledger owner-only/RLSFORCE, sem nova role/grant global/VPS.
-220auditorias novas incluem recibo SQL atomico de conclusao. Replaysemwrites;
-reversao ensaiada217 viaSAVEPOINT/ROLLBACK, nao reversao definitiva posCOMMIT.
-
-Execucao privada: /workspaces/.erp-private-344/scale-validation-efbde32d/
-address-execution-af4003dc-20261112-v03/result.private.json. Executor48f82777
-revisado apos6correcoes; guardar intent/runId/attemptId, estado de COMMIT e recibos.
-Nao repetir --execute; ler resultado/reciboSQL para recuperar qualquer interrupcao.
-Backup611309c8(3099029bytes) verificado, restore anterior reutilizado; arquivo novo
-nao restaurado. Recibos/masterbaseline62a56d06 intactos, conservacao7e873d63READONLY.
-APIrole774b3007:217proprioGrupo/0contextoalheio, criar/inativar negados. Nao JWT/browser.
-
-HML15173 retomada com API/webe53bf833/CI6943/6944SUCCESS; portPRIVATE,health/ready200,
-anonimo401 e externo302github.dev. Janela16:01:15Z(13:01Brasilia), nao permanente.
-Bootstrap mudou SOMENTE2hunks de versao, baseline/pins/guardas intactos; backup
-privado da configuracao anterior disponivel para retorno. Sessao atual nao validada.
-UI filtra ativos: revisoes persistidas ainda nao aparecem no editor normal. Proximo
-codigo: apresentar revisao somente leitura no cadastro existente, sem incluir no
-rascunho operacional/rota e sem inventar numero/pais/nome ou significado de vazio.
-
-Historicos b133b6ef: query100nativos READONLY/ROLLBACK na copiaEMP02 deu0/0/0
-pedidos/itens/duplicatas; NUNCA generalizar para outras bases. Datas int/baixas e
-empresa ambigua continuam sem contrato concluido; sem titulos/pagamentos criados.
-Obras1500: nova selecao NAO feita. Mesmos1500nativos derivados da matriz existente;
-tentativa bloqueada READER_CAPACITY antesSQL com HML ativa. Nao repetir nesta
-condicao. Quando ociosa, usar mesmo script/pins e diretorio novo de tentativa,
-preservando a tentativa privada vazia. Nao aplicar em pais inativos pelo contrato
-atual nem reativa-los. Par grandeEMP01 nao cabe nos2.91GBlivres; planejar capacidade.
-Reservas de runtime liberadas; somente fechamento documental desta execucao.
-
-## Retomada - enderecos nativos e historicos PR594 (2026-11-12)
-
-Checkpoint funcional e53bf833/PR594, CI6943/6944SUCCESS; PGenderecos7/0/0,
-inclusive negativa de continuar transacao falha. Runtime igual9511 revisado.
-Nao aplicar af4003dc sem gate6826377124: ledger ausente+criar/inativar negados;
-API/webHML continuam04eb39f6. Sem escritaHML/operacional ou grants automaticos.
-Fonte empresarial EMP02 agora copiada/verificada por3fronteiras,2arquivos120MB;
-nao repetir transferencia. Reciboc20f6304, filelistfb01c97f, catalogoa6972a7f em
-/workspaces/.erp-private-344/company-catalog-emp02-20261112, fonte em
-/workspaces/.erp-private-344/company-source-emp02-20261112 (privados).
-Copia anexada READ_ONLY ao mesmo leitor isolado;276tabelas/9678colunas, parado.
-Originais nunca montados. Sem valores financeiros importados nem empresa inferida.
-Proximo: PedidoVenda/CODIGOCLIENTE/NRPEDIDO -> PedidoVendaItens/ITEMPEDIDO;
-ClientesDuplicatas e baixas precisam cardinalidade/chaves/datas int comprovadas.
-Crosswalk5nativas/2HML conserva1unico/1ambiguo: nao escolher por nome/sufixo.
-Reservas de codigo encerradas; sem outro escritor ou promessa de processo continuo.
-
-9511d226 publicado; CI6941: frontend/composicaoPASS, negativa da nova suite PG
-falhou por reutilizar transacao apos restore rejeitado. Fixture corrigida:3negativas
-isoladas e contraprova adicional exige ROLLBACK_REQUIRED apos falha capturada;
-runtime/guardas inalterados. Backendtypecheck/guarda focadaPASS; validar novo SHA
-na CI pelo gate draft anterior, sem declarar PG aprovado ou HML aplicada.
-Revisao independente de9511:sem achados, alcance estatico, comentario6826395209.
-Catalogo Empresas confirmado:5nativas/2HML, documento1unico/1ambiguo,0sem match;
-recibo privadof06dd17b, READ ONLY/ROLLBACK. Nao inferir arquivo empresarial por
-sufixo, nem escolher entre documentos repetidos. Leitor parado, zero originais.
-
-Codex unico escritor temporario, reserva6825952251; branch existente preservada.
-Lote reutiliza ClienteLocal/flag SQL ja existente e importador transacional.
-Revisao interna: parcial sempre inativo, nao principal, sem ativacao/uso operacional;
-RBAC granular importar+local, lock/CAS, rollback de auditoria/revogacao, replay e
-reversao proprios. Endpoint publico continua estrito; restore de parcial rejeitado.
-Componentes de endereco na auditoria somente por hash; raw privado no recibo.
-
-Preflight51ed0c07 READ ONLY/ROLLBACK: mesmos100pais/doc/Grupo, cliente_locais
-compativel; pilot_worker_map ausente, criar/editar/inativar negados ao executor.
-Sem ampliacao automatica do perfil visualizador. Principal SQL nao leitor estrito.
-Plano imutavel privadoaf4003dc:100fiscais+117Obras para revisao,0rejeicoes de registro;
-supera31e6478f por coalescencia explicita de espacos, raw/recibo anterior mantidos.
-5CEPs invalidos no raw/pendentes, nao descartados silenciosamente. Nada aplicado.
-1500inativos continuam protegidos; suas Obras ainda nao extraidas, nao total zero.
-Fonte, bindings e bytes rechecados; nao duplicar100nem reconstruir coorte.
-
-Historicos EXETPS: catalogos privados v03/v04, adendos de escopo93b147d8/f38c1ff6;
-nenhum valor financeiro lido/importado, joins/empresa ainda sem prova. Leitor
-isolado parado, zero portas/rede, originais nao montados. Bases EMP01..05 existem
-no manifesto SQL21arquivos; nao estao no leitor EXETPS e nao inferem identidade
-CPA/3Z. Proximo: capacidade/copia dirigida verificada e catalogo nativo empresarial.
-
-Snapshot f436aec9368cf105:8checks Linux PASS; raiz2954PASS/0FAIL/0SKIP,
-backend648PASS/0FAIL/30SKIP,
-audit/lint/typechecks/builds/diff-check aprovados,76arquivos de codigo conferidos
-por hash, checkout remoto preservado.30SKIP nao sao prova PG. Suite real registrada
-no runner com URL explicita, nenhum skip aceito. Conferir CI do commit publicado
-antes de aplicar pacote. HML servida ainda04eb39f6, sem deploy/DDL/grant/carga.
-Proximo gate exato: ledger existente do importador + capacidades HML do executor,
-com backup/revisao/reversao, sem promover perfil admin nem mudar VPS operacional.
-
-## Aceite do dono - grade e leitura incompleta (2026-11-12)
-
-Publicado04eb39f6/PR594, CI6937/6938SUCCESS. HML15173 retomada pelo controlador,
-API/web04eb39f6; troca somente de versao com reversao privada de bootstrap/launch.
-Baseline62a56d06 e todas as guardas mantidos byte-a-byte fora dos2hunks de versao.
-Preflight/health/ready/401anonimo aprovados; modulosFormulario/Bloco1 HTTP200,
-formulario servido contem editLoadBlockedRef novo. Nao equivale a aceite visual.
-Janela atual ate13:20:55Z(10:20Brasilia), portaPRIVATE, sessao do dono a conferir.
-Sem carga, seed, DDL, grant ou operacao VPS. Clientes continuam parciais.
-Reservas dos arquivos publicados liberadas; proximo enderecos/historicos canonicos.
-
-Prints do dono apontaram duplicacao visual de documento e de identidade, e falta
-de endereco fiscal/entregas/historicos. Nao sao prova de cadastro completo.
-HML15173 observada STOPPED as12:31Z, apos janela12:10Z; prints mostram cache e
-erro de leitura. Nao inferir ausencia no banco pelos campos vazios do formulario.
-
-Defeito reproduzido no componente: props loadIncomplete/isLoadingRecord eram
-ignoradas pelo formulario self-managed; callback ainda gerava1write com aviso
-de bloqueio. Correcao reutiliza guard de contexto + ref viva do bloqueio: botao,
-callbacks antigos e mutation impedidos; recarga valida libera sem perder rascunho.
-Contraprova na fronteira sintetica antesFAIL1chamada; depoisPASS0chamadas e
-recarga1chamada, identidade preservada. Nao foi escrita SQL em clientes reais.
-
-GradeCliente: documento unico, Cidade/UF no lugar de CPF/CNPJ redundantes.
-Fallback generico nao projeta CNPJ em CPF nem CPF em CNPJ. PF nome completo;
-PJ razao social obrigatoria e alias distinto preservado; vazio/igual nao duplica
-campo, mas valores existentes continuam no payload. EnderecoPrincipal rotulado
-Fiscal por decisao vigente, SEM afirmar importacao dos componentes.
-40 testes focadosPASS; audit/lint/typecheck/build locaisPASS. RaizLinux no snapshot
-826957c23ed8ae38:2953PASS/0FAIL/0SKIP em297s, checkout remoto inalterado.
-Primeiro snapshot04988216:2951PASS/1FAIL na guarda do fallback antigo. Camada
-exata nova conserva a comparacao ancestral, omissao/repeticao/adulteracao rejeitadas;
-sem trocar pin. Backend nao alterado vsce5f1cfb; PG/647testes anteriores reutilizados.
-Peel exato7hunks e hashes ancestrais conservados; negativos rejeitam adulteracao.
-
-Enderecos/Obras continuam no ledger privado parcial, sem numero/pais inferidos;
-117Obras so pertencem aos100originais. Nao chamar campo renomeado de dado migrado.
-Financeiro deste formulario configura credito/condicoes; nao comprova migracao
-de compras/pagamentos/titulos. Historicos devem seguir entidades/vinculos/RBAC
-existentes, sem lancar cobranca/baixa/saldo por exibicao. Nenhuma carga/DDL/grant/VPS.
-Proximo: fechar/publicar delta, depois atualizar snapshot pelo controlador e
-conferir campos com sessao real; completar contratos de enderecos/historicos.
-
-## Continuidade unificada - conservacao HML comprovada (2026-11-12)
-
-Fechamento atual: ce5f1cfb/PR594 CI6933/6934 SUCCESS. UI6 publicada;
-checkout desktop limpo. HML retomada pelo controlador existente, API/webce5f1cfb,
-origem FINAL100 real, banco/schema privados anteriores, sem seed/carga/DDL/grant.
-Bootstrap privado e launch anteriores conservados e verificados para reversao;
-novo recibo62a56d06 ATIVADO apos guardas reais1positivo/5negativos e CI exata.
-Comparacao integral de linhas continua obrigatoria antesREADY/depoisparada.
-Controller confirmou health/ready200 e Cliente anonimo401. Porta15173PRIVATE;
-HTTP externo semsessao302 para github.dev, nao404, mas nao equivale a browser
-autenticado. ControleUI local/nativo falha antesChrome: kernel assets/oserror3.
-Aceite visual e sessao real desta versao PENDENTES, solicitado ao dono sem senha.
-Janela corrente encerra2026-11-12T12:10:51.606Z(09:10Brasilia), nao24h.
-URL https://potential-xylophone-5gj7r9v9qqg637vxp-15173.app.github.dev/cadastros
-Proximo: conferir sessao/UI documentos/RG/reabertura; depois ledger de enderecos
-e bindings comerciais existentes. Nao repetir carga1600/contatos/extensoes.
-
-Codex segue unico escritor temporario da frente Cursor por ordem do dono.
-Composicao d143ad4d/PR594: CI6931/6932 SUCCESS, inclusive PostgreSQL real.
-Fixture corrigida sem reaplicar045/DDL candidato; negativas preservadas.
-UI6 fechada separadamente: snapshot cc33d2bcbc06d28e, 8checks Linux PASS;
-raiz2949PASS/0FAIL/0SKIP, backend647PASS/0FAIL/30SKIP. Audit/lint/typechecks/
-buildsPASS.74 arquivos conferidos, checkout remoto inalterado, nenhuma dependencia
-instalada. Raiz333s/backend378s: tempos de testes, NAO prazo de migracao.
-RG preservado/clearNULL no formulario existente e cincoextras no adapter HTTP;
-campos omitidos nao apagam dados, whitespace/invalido chegam ao validador canonico.
-403/400 conservam valores e auditoria,1alteracao valida=1audit.13HTTP/memoriaPASS.
-Os outros quatroextras nao ganharam novos controles visiveis; nao declarar UI completa.
-
-Conservacao privada READ ONLY/ROLLBACK: 1600 mestres/4200 contatos/1500 inativos
-iguais ao checkpoint pos-extensoes por hash integral dos mestres E auditorias.
-100 originais comparados ao baseline IE20: demais campos preservados; cinco
-extras conferidos por plano/preflight/commands/provas NDJSON nativas.
-Driver inicialmente comparou pin do plano JSON com NDJSON: parou sem escrita;
-ligacao corrigida conforme executor original, nao por troca cega de pin.
-Recibo novo imutavel SHA62a56d06827e229ac1eca4a548d182e93503de85a4c4a8cf0ec3ace5b21292de,
-separado do baseline antigo; na prova isolada ainda NAO ativado. Suporte PG voltou parado,
-rede none/zero portas/imagem e mounts fixados preservados. Zero escrita SQL.
-Proximo: publicar UI apos fechamento, depois ativar revisao de bootstrap com
-novo recibo e API/web do mesmo SHA CI aprovado; nao recarregar/reimportar.
-Enderecos: ledger64f0/v02 continua parcial, nao ha permissao implicita de escrita.
-1500 ensaios continuam INATIVOS; nao promover/reaplicar automaticamente.
-
-## Composicao publicada - fechamento PostgreSQL pendente (2026-11-12)
-
-Publicado7d7ee5b2 naPR594, parents64f0dcf2+5d1fa0fc. CI6927 encontrou
-fixture PostgreSQL reaplicando cliente_contatos depois da045 canonica.
-Correcao restrita ao teste: comprovar coluna unica JSONB existente, sem
-reaplicar DDL candidato. Assercoes de CAS/replay/rollback/reversao mantidas.
-TypecheckbackendPASS e diffcheckPASS; CI Ubuntu deve fechar o teste real.
-WIPUI6 permanece separado. PGdata presente; /workspaces32G/27G/3.4Glivres89%.
-Nenhum startHML/carga/DDL/grant realizado. BaselineHML ainda exige revisao.
-
-## Composicao em validacao - Codex unico escritor (2026-11-12)
-
-Base publicada64f0dcf2/PR594 CI6925/6926SUCCESS. Integracao LOCAL dosparents
-64f0dcf2(UI591+continuacao) e3425d1fa0fc, mesma branchCodex; nao main/branchCursor.
-20conflitos reais resolvidos porhunk, historicos dasduasfrentes preservados abaixo.
-ClienteCAS/expectedVersion/timestampcanonico/buscasemacento/getEmpresaLink/clienteId
-convivem com5extensoes/reversao/master-only/localbatch da342. Nao aplicarHML ainda.
-Defeito real encontrado: POST jaaceitavacontatos mas repo podia ignora-los.
-Create agora completa contatos antesaudit naMESMAtransacao; falha reverte mestre,
-codigo/audit.12testesservicoHTTP/memoria e19PGlitePASS; nao provaPGreal/browser.
-Guardas: pinsancestrais mantidos, bridge exato de hunks com hash integral,
-whitelist de ancestrais conhecidos. Auxiliar test-only necessario para manter
-helperMasteroriginal imutavel, sem storage/importador novo. Semskipdehunkarbitrario.
-FechamentoLinux snapshot023603e841a7171a-deps-v03:8checksPASS, raiz2946PASS,
-backend646PASS/0FAIL/30SKIP (PGreal separado). TS2742 era linkexterno de tipos;
-deps existentes materializadas porhardlinks no teste, sem instalar/relaxarflags.
-V01/V02 preservados: CANAL precisava layeranteshunks e driverfs.stat foicorrigido
-antesnovoensaio.76guardasPASS,13blobsdepinsancestrais intactos,73blobsindexpinados.
-Publicar somenteindexcomposicao; WIPUI6arquivos separado e preservado em patch
-privado ui-extras-wip-v02-20261112.patch, SHA90ce2a73fbf5e08d47f3a76cc68b6bb998376d8da056e0d1c90bde3505a23ba4.
-WIPUI: RG/5extras noadapter, null explicito eomissao,33focados+13HTTPPASS,
-lint/typechecklocalPASS; fechamentoLinux proprio ainda necessario. Nao commitarjunto.
-HMLSTOPPED semwriter.lock; launch/boot8650fd4d. BaselineIE20 atual100/100nao
-contem nenhuma das5colunasextras: nao basta trocarSHA/pin ouafrouxarCAS. Preparar
-nova revisao de baseline porconservacao/audits/master-run, preservandoantigo.
-Authconfig existe; nenhuma carga/DDL/grant/startHML/VPS realizado neste lote.
-Proximoapospublicacao: preflight fisicoHML/controlador semseed; frontend/API
-doMESMOSHA e revisao dosbindings/componentes/RBACLocal.1500segueminativos.
-
-## Fila vigente - enderecos sem perda (2026-11-12)
-
-Codex permanece escritor temporario da frenteCursor por ordem do dono.
-90b860e5/PR594 CI6923/6924SUCCESS confirmadas; antigos pedidos depublicacao
-ou validacaoPOSIX encerrados. Checkout interno limpo na retomada, nenhum
-executor de projeto observado. Cursor591e3b32276/4015d9a7e37 e3425d1fa0fc intactas.
-
-ItemA: nova revisao do ledger existente, com decisaoOWNER_ADDRESS_PURPOSE_20261111
-e hash do recibo privado. Resultado: FISCALmestre/ENTREGAObras/cobrancaHISTORY,
-componentes parciais preservados, identidadeCODIGOCLIENTE/ITEM/SEQUENCIA semmerge.
-Aceite: fonte imutavel, nenhuma escrita, decisao nao vira autorizacao/RBAC/binding.
-Dependencia: componentes nao comprovados e revalidacao de vinculo fisicoHML.
-ExecutadoV02:1600FISCAL/117ENTREGA/15cobrancas excluidas.1717semnumero/pais;
-15CEPfiscais/1CEPObra invalidos,117bindingsdestino pendentes,0locaisaptos.
-Nomeausente refere-se ao rotuloLocal, nao ao nomeCliente preservado.
-3pinssourceconferidos e join117->100comprovado; zeroSQL/escritas/imports.
-V01imutavel supersedido porclassificacao correta decelulas soespacos.
-Recibo privado:scale-validation-efbde32d/address-purpose-v02-20261112-ccc72fcf1b6e8fe6.
-Linuxv08:2896PASS/0FAIL/0SKIP+audit/lint/typecheck/buildPASS,15/15blobs.
-Python3localWindows9009=infra, resolvido porLinuxsuportado semalterartestes.
-Proximaacao: composicao keep-bothbackend342/UI594; depois revalidarHML e
-componentes pendentes. Nao extrapolar117Obras aosoutros1500, nao repetircargas.
-
-ItemB: executar pipeline existente somente aposA/identidades/RBAC aptos;
-1500continuaminativos, semnovo replay/carga dos resultados concluidos.
-ItemC: pacoteVPS continua semautorizacao operacional implicita, principalBYPASS
-naoeisoloamento. ItemD/E: comporbackend482/87fe comUI594 porhunk,19conflitos
-mapeados; nao iniciarHML combackend ancestral nem criar outra candidata.
-
-## Retomada - Codex assume temporariamente a591 (2026-11-11)
-
-Ordem explicita do dono: Codex assume UI/composicao/Central enquantoCursor sem
-creditos. Nao aguardarACK. Clone interno limpo e nenhum escritor de projeto
-observado antes da troca rastreavel; branch codex/continuidade-591-20261111 baseada
-eme3b32276, sem editar Cursor. Base da591 e401, base401 e342: preservar cadeia.
-Esta continuacaoUI NAO contem automaticamente backend482/87fe da3425d1fa0fc;
-nao iniciar HML com backend antigo ou chamar isto de candidata integrada.
-Pacote: gate abrange await do detalhe inclusivefast-path antes da conversao;
-KG/quantidade/preco preservados; fontesPedidos/Orcamentos independentes por
-permissao com401failclosed e parcialexplicito.51focadosPASS; antesReactreal
-e3:5PASS/7FAIL com fronteiras sinteticas, nao provaHTTP/PG/HML.
-Pacote1 publicado32a0198b/PR594draft: Linuxv03 audit/raiz/lint/typecheck/buildPASS,
-6/6blobsconferidos; Reactreal12/12PASS (antes5/12), fronteiras sinteticas.
-Pacote2WIP separado: RBACcliente_local poracao, semdefaultsS/N/Centro/BRASIL,
-semtruncamento; pais/zero/origem/finalidades preservados.53focadosPASS.
-Preflight local antesMASTERwrite; sincronizacao continuaPARCIAL, naoatomica.
-Nao ampliarperfilHML; mapas/anexos/logistica nao suportados continuam bloqueados.
-Linuxv04 nao aprovado:2peels e tipagemSet; corrigidos com goldenintacto e15testes
-depreservacaoPASS, incluindo3adulteracoesnegativas. Linuxv05todoschecksPASS.
-Deltafinal protege rascunhoHTTP antesbuildPayload (nao truncar51oucamposlongos);
-68focados/lintdirecionado/typecheckPASS. Linuxv06:2890PASS/0FAIL/0SKIP,
-audit/lint/typecheck/buildPASS,13/13blobs antesfechamentodoc, zeroHMLwrites.
-PR594draft/32a0198b:CI6921/6922 aindaemfila, nao declararverde.
-Publicar pacoteLocais e liberarreserva; proximo comporbackend482/87fe sem
-substituir por ancestral. Merge-tree semeditarcheckout mapeou19conflitos:
-Cliente/Auth/docs/guardas exigemkeep-both porhunk. Nao iniciarHML antescomposicao.
-MestreFISCAL/ObrasENTREGA/cobrancadispensada definidos pelo dono; rawintacto.
-Referencias vigentes da migracao e recibos completos permanecem na3425d1fa0fc.
-
-## Historico Cursor — #591 CI SUCCESS Fechar≠Cancelar (2026-11-11 America/Sao_Paulo)
-- Tip **`ca9a88aa`** CI SUCCESS 9/9 (runtime `e71808a3` + peels).
-- Fechar → converter-pedido; Cancelar separado; Fechar janela só UI.
-- Freeze :15173 **`8650fd4d`** intacto (Codex). CI ≠ homologação.
-- **Próximo:** aceite :15173 · jornada API · #401 pós-aceite.
-
-## CURSOR — #591 Fechar≠Cancelar (2026-11-11 America/Sao_Paulo)
-- RECEBIDO: «Fechar (cancel)» estava errado em `de189e0d`.
-- Correção: Fechar Orçamento → `convertOrcamento` (validações + pedido no servidor); Cancelar separado; Fechar janela só UI.
-- Evidence: `c360-fechar-neq-cancelar-591-20261111.txt` · canais `c360-canais-bot-matriz-591-20261111.txt` · recovery `recuperacao-matriz-proxima-591-20261111.txt`.
-- Freeze cadastro :15173 **`8650fd4d`** (Codex/HML). Tip deste delta aguarda CI.
-- **Próximo:** CI · aceite :15173 coordenado · jornada API · #401 pós-aceite.
-
-## CURSOR — #591 CI SUCCESS ABERTO + visual privado (2026-11-11 America/Sao_Paulo)
-- Tip **`de189e0d`** CI SUCCESS — ABERTO toolbar (Novo/Imprimir/Enviar/Fechar/Duplicar/Itens; Desmembrar=limitação).
-- Screenshots privados: `/opt/cursor/artifacts/c360-v6-de189e0d/` · evidence `c360-visual-privado-de189e0d-20261111.txt`.
-- Estrutura v6 validada (faixa/situações/ABERTO/grades/Cliente360); listagem HTTP neste preview sem API = parcial.
-- Freeze :15173 runtime **`8650fd4d`** intacto. CI ≠ homologação completa.
-- **Próximo:** aceite Codex :15173 · HML com API · #401 pós-aceite.
-
-## CURSOR — #591 ABERTO Central (2026-11-11 America/Sao_Paulo)
-- Toolbar ABERTO: Novo · Imprimir · Enviar (texto) · Fechar (cancel) · Mais (Duplicar / Itens anteriores / Desmembrar=limitação).
-- Sem fingir sucesso; Desmembrar bloqueado sem contrato HTTP.
-- Freeze runtime cadastro :15173 permanece **`8650fd4d`**; tip ABERTO aguarda CI.
-- **Próximo:** CI deste tip · screenshots v6 privados · aceite :15173 com Codex · #401 pós-aceite.
-
-## CURSOR — #591 CI SUCCESS 8650fd4d + pack :15173 (2026-11-11 America/Sao_Paulo)
-- Tip freeze **`8650fd4d`** CI SUCCESS 9/9 (run 42999100236) — API+web mesmo SHA.
-- Resíduos pareceres fechados em `353cfa46` + peels Completo `8650fd4d`.
-- Pack Codex: `docs/evidence/hml-15173-aceite-codex-tip-591-20261109.txt` (roteiro + contratos).
-- CI ≠ homologação: aceite privado listagem/detalhe/contatos/reabertura com Codex.
-- **Próximo:** servir :15173 no tip · screenshots v6 · ABERTO restante · #401 pós-aceite.
-
-## CURSOR — #591 resíduos pareceres 6779554174/6779707769/6780153153 (2026-11-11 America/Sao_Paulo)
-- RECEBIDO + corrigido runtime (não só peels): create≠CAS; null omite; Completo rejeita 2001 sem truncar;
-  get/update captura+reauth; `enrichLegacyContacts` restaurado (29726).
-- Evidence: `docs/evidence/codex-parecer-6779554174-residuos-591-20261111.txt`.
-- Contraprovas: `server/tests/cliente-service-ctx-capture-591.test.ts`.
-- **Não** HML/:15173 até CI SUCCESS deste tip. Layout v6 `82b15566` + prefs `6b3c84c2` intactos.
-- **Próximo:** CI SUCCESS → freeze API+web mesmo SHA → aceite :15173; screenshots/ABERTO; #401 pós-aceite.
-
-## CURSOR — #591 CI SUCCESS c348d4d3 + prefs colunas Central (2026-11-10 America/Sao_Paulo)
-- Tip **`c348d4d3`** CI SUCCESS 9/9 — freeze candidato API+web p/ :15173 (pareceres CAS fechados).
-- Prefs colunas Central: storage `central360.cols.v6:actor:group:empresa` — fail-closed sem escopo.
-- Evidence: CAS pack + `hml-15173-aceite` + `c360-layout-v6` atualizados.
-- Sem deploy operacional automático / PII / #401. Ações ABERTO (Imprimir/Fechar/Mais) ainda parciais.
-- **Próximo:** publicação privada :15173 no tip · screenshots · ABERTO restante · #401 pós-aceite.
-
-## CURSOR — #591 CI typecheck Contatos Error.code (2026-11-10 America/Sao_Paulo)
-- Tip `8f23094c` typecheck FAIL: `err.code/status` em Completo sem cast.
-- Fix: helper `contatosValidationError` tipado + peel Completo; typecheck/boundaries PASS.
-- **Não** HML/:15173 até SUCCESS. Layout v6 `82b15566` intacto.
-- **Próximo:** CI SUCCESS → freeze API+web :15173; v6 prefs/screenshots; #401 pós-aceite.
-
-## CURSOR — #591 CI frontend CAS expectedVersion (2026-11-10 America/Sao_Paulo)
-- Tip `a59e1eda` peels OK; frontend 1 FAIL: update MASTER com `contatos[]` sem `contatos_version`.
-- Fix teste: `contatos_version`→`expectedVersion` no body; peels/RBAC intactos.
-- **Não** HML/:15173 até SUCCESS. Layout v6 `82b15566` intacto.
-- **Próximo:** CI SUCCESS → freeze API+web :15173; v6 prefs/screenshots; #401 pós-aceite.
-
-## CURSOR — #591 CI peels CAS tip fc1f870d (2026-11-10 America/Sao_Paulo)
-- CI tip `fc1f870d` falhou: peels inMemory/postgres (after fora do tip) + assert RBAC ainda em `clienteContatosSchema`.
-- Fix: peels `current→golden` (counterproof 14 PASS); RBAC exige `clienteContatosReplaceSchema`+`expectedVersion`.
-- **Não** HML/:15173 até SUCCESS deste tip. Layout v6 `82b15566` intacto.
-- **Próximo:** CI SUCCESS → freeze API+web :15173; v6 prefs/screenshots; #401 pós-aceite.
-
-## CURSOR — #591 CAS/preservação contatos (pareceres 6778237293/6778347806) (2026-11-10 America/Sao_Paulo)
-- RECEBIDO + delta: CAS `expectedVersion`/`contatos_version` (Codex `29726d3d`); sem truncamento (200/2000); omit≠[]; null≠[]; guardas id/principal/B2B.
-- Paths: `clienteContatos.ts`, types/repo/service, Completo + `clienteHttpPayload`, schema-candidate NULL, peels/tests.
-- Evidence: `docs/evidence/codex-parecer-6778237293-cas-preservacao-591-20261110.txt`. Layout v6 `82b15566` intacto.
-- **Não** atualizar HML/:15173 até tip+CI deste delta; sem ContatoClienteV2 / migration 046 numerada / PII.
-- **Próximo:** CI → freeze API+web mesmo SHA → aceite :15173; v6 prefs/screenshots.
-
-## CURSOR — #591 CI SUCCESS 82b15566 layout v6 Central (2026-11-10 America/Sao_Paulo)
-- Tip **`82b15566`** CI SUCCESS (12/12). Decisão 10/11: **Pedidos → Central de Vendas360°**; tile Orçamentos removido.
-- Shell no launchpad; `PedidosTab` peel/`PedidoCanonicoPanel` preservados p/ deep-link.
-- Contatos[] (a) tip **`ba21a342`** intacto. Aceite :15173 + #401 só pós-homolog.
-- Pendente: aceite visual privado vs v6. Sem CentralVendas360Nova · ContatoClienteV2 · merge/VPS · PII.
-
-## CURSOR — #591 CI SUCCESS 21fa888a (2026-11-10 America/Sao_Paulo)
-- Tip **`21fa888a`** CI SUCCESS (peel Completo documentos[]). Funcional **`ba21a342`** SUCCESS.
-- Contatos[] (a) · soft-landing C360 · docs[] fail-closed HTTP · locais sync.
-- Aceite :15173: alinhar API+web a ba21a342. #401 integração só pós-aceite.
-- Sem ContatoClienteV2 · port cego · redesign · merge/VPS · PII.
-
-## CURSOR — #591 soft-landing C360 + docs fail-closed (2026-11-10 America/Sao_Paulo)
-- Tip **`ba21a342`** / docs **`f9b11cf6`** CI SUCCESS. Contatos[] (a) integrado.
-- Completo HTTP: `documentos[]` não vazio → 422 antes do MASTER; vazio/omit não envia.
-- C360 soft-landing: pausa micro-toasts; proposalMode não contamina ERP; evidence pack.
-- Aceite :15173: alinhar API+web a ba21a342. Documentos[] (c) BLOCKED BFF.
-- Sem ContatoClienteV2 · DocumentosCliente paralelo · redesign · merge/VPS · PII.
-
-## CURSOR — #591 CI SUCCESS ba21a342 contatos[] (2026-11-10 America/Sao_Paulo)
-- Tip **`ba21a342`** CI SUCCESS (9/9). Decisão **(a)** contatos[] jsonb MASTER integrada.
-- Wire Completo/HTTP/PG + peels publication + entry fixture `045`.
-- Aceite :15173: alinhar API+web a **`ba21a342`** (não misturar freeze `0afd378f284` sem acordo).
-- 331 canais = agregados ≠ 331 clientes; 99 prontos / 1 parcial; comparações privadas.
-- Pendente: documentos[] BFF · batch locais atômico · soft-landing C360.
-- Sem ContatoClienteV2 · merge/VPS · PII · redesign C360.
-
-## CURSOR — #591 CI-fix publication+PG fixture contatos (2026-11-10 America/Sao_Paulo)
-- Tip **`5e109b2a`** FAIL: publication infra hash; legado refs; PG entry `column contatos does not exist`.
-- Fix: peels infra 34/045 · 2ª ref e362 no legado · `crmFixture` deltas `045` + GRANT UPDATE contatos.
-- Pack **(a)** permanece. Freeze `0afd378f284`. Homolog `77f11b28`. Aceite :15173 pendente.
-- Sem ContatoClienteV2 · merge/VPS · PII · redesign C360.
-
-## CURSOR — #591 CI-fix peels/mock/045 contatos[] (2026-11-10 America/Sao_Paulo)
-- Tip **`cc7c71f5`** FAIL (frontend Completo mock sem `partitionContatosByCanal`; backend rbac ainda reject; peels postgres counterproof; catálogo 33→34/`045`; legado SHA).
-- Fix: peels `mapContatos`≠import fold+ClienteContatoItem · `fornecedorHttpRemainder` tip `cc7c71f5` · mock Completo · rbac/http-api jsonb · infra/runtime01.
-- Pack **(a)** permanece. Freeze `0afd378f284`. Homolog `77f11b28`. Aceite :15173 pendente alinhamento SHA.
-- Sem ContatoClienteV2 · peels LaunchpadCard/Produto · merge/VPS · PII · redesign C360.
-
-## CURSOR — #591 contatos[] MASTER (a) Completo/HTTP/PG (2026-11-10 America/Sao_Paulo)
-- Pack a/b/c **encerrado**: decisão **(a)** `contatos[]` jsonb no Cliente MASTER. ContatoB2B FK **não** destrava.
-- Wire: `clienteHttpPayload` (ALLOWED+sanitize+espelho; WhatsApp≠celular) · Completo (banner jsonb + quarentena) · migration `045` · schema/repo.
-- CI consultados: **`9c2966a9`** · **`199cc570`**. Tip feat **`cc7c71f5`** FAIL→fix neste lote. Freeze `0afd378f284`. Homolog `77f11b28`. Aceite :15173 pendente.
-- Sem ContatoClienteV2 · peels LaunchpadCard/Produto · merge/VPS · PII · redesign C360.
-
-## CURSOR — #591 fix mock toast.message 347 (2026-11-10 America/Sao_Paulo)
-- Tip `8f7e8bbf` FAIL frontend: harness sem `toast.message`. Mock ampliado (error/success/message/info).
-- ContatoB2B MCP **20261110e** — (b) não destrava contatos[] (fluxo a). Freeze `0afd378f284`. Homolog `77f11b28`.
-- Sem peels Completo/Produto/LaunchpadCard · ContatoClienteV2.
-
-## CURSOR — #591 CI f6e0 + Aplicar sintética (2026-11-10 America/Sao_Paulo)
-- CI SUCCESS **`f6e0a11a`**. Proposta A: botão Aplicar (`proposta-filtrar`); toast ao criar sintética.
-- ContatoB2B MCP **20261110e** — (b) bloqueada. Freeze `0afd378f284`. Homolog `77f11b28`.
-- Sem peels Completo/Produto/LaunchpadCard · ContatoClienteV2.
-
-## CURSOR — #591 CI 5790 + search blur (2026-11-10 America/Sao_Paulo)
-- CI SUCCESS **`5790c783`**. Proposta A: busca aplica no blur (`proposta-filtro-search`).
-- ContatoB2B MCP **20261110e** — (b) bloqueada. Freeze `0afd378f284`. Homolog `77f11b28`.
-- Sem peels Completo/Produto/LaunchpadCard · ContatoClienteV2.
-
-## CURSOR — #591 CI 199c + validade auto (2026-11-10 America/Sao_Paulo)
-- CI SUCCESS **`199cc570`**. Proposta A: validade De/Até auto-apply (`proposta-filtro-validade-*`).
-- ContatoB2B MCP **20261110e** — (b) bloqueada. Freeze `0afd378f284`. Homolog `77f11b28`.
-- Sem peels Completo/Produto/LaunchpadCard · ContatoClienteV2.
-
-## CURSOR — #591 CI de85 + filtros auto proposta (2026-11-10 America/Sao_Paulo)
-- CI SUCCESS **`de8511eb`**. Proposta A: status/cliente aplicam na seleção; C: `proposta-acompanhamento-rascunho`.
-- ContatoB2B MCP **20261110e** — (b) bloqueada. Freeze `0afd378f284`. Homolog `77f11b28`.
-- Sem peels Completo/Produto/LaunchpadCard · ContatoClienteV2.
-
-## CURSOR — #591 CI b9d9 + rascunho preservado (2026-11-10 America/Sao_Paulo)
-- CI SUCCESS **`b9d9a180`**. Voltar à lista: toast + `proposta-rascunho-preservado` se dirty.
-- ContatoB2B MCP **20261110e** — (b) bloqueada. Freeze `0afd378f284`. Homolog `77f11b28`.
-- Sem peels Completo/Produto/LaunchpadCard · ContatoClienteV2.
-
-## CURSOR — #591 CI 3718/e682 + shell fluxo hint (2026-11-10 America/Sao_Paulo)
-- CI SUCCESS **`e682df34`** · **`3718fb01`**. Shell: `proposta-fluxo-hint` + ações topo aria-disabled.
-- ContatoB2B MCP **20261110e** — (b) bloqueada. Freeze `0afd378f284`. Homolog `77f11b28`.
-- Sem peels Completo/Produto/LaunchpadCard · ContatoClienteV2.
-
-## CURSOR — #591 fixture 2º cliente + CANCELADO (2026-11-10 America/Sao_Paulo)
-- Fixture sintética: 2º vínculo + ORC-SINT-003 CANCELADO para demo de filtros A.
-- CI verde lote anterior df3f→cf403. ContatoB2B MCP **20261110e** — (b) bloqueada.
-- Freeze `0afd378f284`. Homolog `77f11b28`. Sem peels Completo/Produto/LaunchpadCard.
-
-## CURSOR — #591 CI df3f→cf403 verde + aside painéis (2026-11-10 America/Sao_Paulo)
-- CI SUCCESS: `cf403` · `c1f8` · `8594` · `a35a` · `55e2` · `f215` · `df3f` · `ef356` · `90b8` · `23ac`.
-- Aside: `proposta-conteudo-*` + contagem produtos. ContatoB2B MCP **20261110e** — (b) bloqueada.
-- Freeze `0afd378f284`. Homolog `77f11b28`. Sem peels Completo/Produto/LaunchpadCard.
-
-## CURSOR — #591 ContatoB2B banner 20261110e (2026-11-10 America/Sao_Paulo)
-- Banner ContatoB2B: `data-evidence=contato-b2b-mcp-20261110e`. (b) bloqueada.
-- Verde **`23ac22f9`** · **`90b8fb7d`**. Freeze `0afd378f284`. Homolog `77f11b28`.
-- Sem peels Completo/Produto/LaunchpadCard · ContatoClienteV2.
-
-## CURSOR — #591 ContatoB2B MCP 20261110e + rascunho sujo (2026-11-10 America/Sao_Paulo)
-- Evidence: ContatoB2B MCP sem `cliente_id`/`empresa_id` — (b) bloqueada (**20261110e**).
-- Etapa B: `proposta-rascunho-sujo`. Grid Orçamentos `liberado`. Verde **`23ac`/`90b8`**.
-- Freeze `0afd378f284`. Homolog `77f11b28`. Sem peels Completo/Produto/LaunchpadCard.
-
-## CURSOR — #591 proposta rascunho sujo + grid liberado (2026-11-10 America/Sao_Paulo)
-- Etapa B: `proposta-rascunho-sujo` quando dirty. Grid Orçamentos `liberado` + ring.
-- Verde **`23ac22f9`** · **`90b8fb7d`**. ContatoB2B MCP sem FK — (b) bloqueada.
-- Freeze `0afd378f284`. Homolog `77f11b28`. Sem peels Completo/Produto/LaunchpadCard.
-
-## CURSOR — #591 grid Orçamentos liberado (2026-11-10 America/Sao_Paulo)
-- Grid proposta: card Orçamentos `liberado` + ring; bloqueados dim. LaunchpadCard intacto.
-- Verde **`23ac22f9`** · **`90b8fb7d`**. ContatoB2B MCP sem FK — (b) bloqueada.
-- Freeze `0afd378f284`. Homolog `77f11b28`. Sem peels Completo/Produto/LaunchpadCard.
-
-## CURSOR — #591 proposta limpar+aria-current (2026-11-10 America/Sao_Paulo)
-- Proposta A: limpar filtros na contagem; `aria-current=step`; placeholder nº/cliente.
-- Verde **`23ac22f9`** · **`90b8fb7d`**. ContatoB2B MCP sem FK — (b) bloqueada.
-- Freeze `0afd378f284`. Homolog `77f11b28`. Sem peels Completo/Produto/LaunchpadCard.
-
-## CURSOR — #591 proposta cliente/contagem + CI 23ac/90b8 (2026-11-10 America/Sao_Paulo)
-- Proposta A: filtro cliente + busca por label + `proposta-lista-contagem`.
-- Verde **`23ac22f9`** · **`90b8fb7d`** · **`86a4ad96`**. ContatoB2B MCP sem FK — (b) bloqueada.
-- Freeze `0afd378f284`. Homolog `77f11b28`. Sem peels Completo/Produto/LaunchpadCard.
-
-## CURSOR — #591 proposta filtros + empty + CI 86a4 (2026-11-10 America/Sao_Paulo)
-- Proposta A: validade + empty `proposta-lista-vazia` / limpar filtros. Verde **`86a4ad96`** · **`c8d7c134`**.
-- ContatoB2B fail-closed group/empresa. Freeze `0afd378f284`. Homolog `77f11b28`.
-- Sem peels Completo/Produto/LaunchpadCard · ContatoClienteV2.
-
-## CURSOR — #591 ContatoB2B fail-closed empresa + grid aria (2026-11-10 America/Sao_Paulo)
-- ContatoB2B: exige `group_id`; `empresa_id` no escopo empresa (toast). Sem Completo.
-- Grid proposta: `cursor-not-allowed` + `aria-disabled`. Verde peels **`c8d7c134`**.
-- Freeze `0afd378f284`. Homolog `77f11b28`. Sem peels Completo/Produto/LaunchpadCard.
-
-## CURSOR — #591 proposta-acao slug + peels Completo fix (2026-11-10 America/Sao_Paulo)
-- Aside: `proposta-acao-{slug}` (salvar-orcamento…). `88b9` FAIL = Completo herdado de `e09f`.
-- Fix peels Completo: **`c8d7c134`**. Verde **`77edc2ea`** · **`516497af`** · **`75aa36c1`**.
-- Freeze `0afd378f284`. Homolog `77f11b28`. Sem peels Completo/Produto/LaunchpadCard.
-
-## CURSOR — #591 fix peels Completo e09f (2026-11-10 America/Sao_Paulo)
-- FAIL `e09f882b` stage48 Completo → restaurado tip `516497af`.
-- Mantidos: ContatoB2B toast · Outro único no form · proposta-sem-paginacao.
-- Verde **`77edc2ea`** · **`516497af`** · **`75aa36c1`**. Sem peels Completo/Produto/LaunchpadCard.
-- Freeze `0afd378f284`. Homolog `77f11b28`.
-
-## CURSOR — #591 ContatoB2B toast + Completo locais UI (2026-11-10 America/Sao_Paulo)
-- ContatoB2B: validação via `toast.error` (sem `alert`); banner FK + Completo 20261110d.
-- Completo aba endereços: `cliente-locais-regras-ui` (Outro único / BATCH_ATOMIC).
-- Verde **`75aa36c1`** · **`3b5132de`**. Freeze `0afd378f284`. Homolog `77f11b28`.
-
-## CURSOR — #591 ContatoB2B banner FK 20261110d + Outro único (2026-11-10 America/Sao_Paulo)
-- ContatoB2BForm: `contatob2b-fk-ausente` (b bloqueada; sem Completo). FK MCP só `group_id`.
-- Endereços `outro-unico` · proposta `proposta-salvar-bloqueado`. Verde base **`3b5132de`**.
-- Freeze `0afd378f284`. Homolog `77f11b28`. Sem ContatoClienteV2/peels LaunchpadCard-Produto.
-
-## CURSOR — #591 Outro único + proposta-salvar (2026-11-10 America/Sao_Paulo)
-- Endereços: `outro-unico` (select+save). Proposta: `proposta-salvar-bloqueado`.
-- Verde base **`3b5132de`**. ContatoB2B (b) bloqueada. Sem ContatoClienteV2/peels LaunchpadCard-Produto.
-- Freeze `0afd378f284`. Homolog `77f11b28`.
-
-## CURSOR — #591 CI 3b5132de SUCCESS peels grid (2026-11-10 America/Sao_Paulo)
-- **`3b5132de` CI SUCCESS** — LaunchpadCard peels OK; bloqueio proposta no grid.
-- Verde: **`3b5132de`** · **`a51f162d`** · **`ae0773f4`** · **`b28fedaf`**. ContatoB2B (b) bloqueada.
-- Freeze `0afd378f284`. Homolog `77f11b28`.
-
-## CURSOR — #591 fix peels LaunchpadCard → wrapper grid (2026-11-10 America/Sao_Paulo)
-- FAIL peels `LaunchpadCard` (stage56) nos tips `31b66b6e`+.
-- Fix: card peels restaurado; dim/bloqueio só em `ModulosGridComercial` (`onClickCapture`).
-- Verde base: **`a51f162d`** · **`ae0773f4`** · **`b28fedaf`**. ContatoB2B (b) bloqueada.
-- Freeze `0afd378f284`. Homolog `77f11b28`.
-
-## CURSOR — #591 proposta disabledReason + FK 20261110c (2026-11-10 America/Sao_Paulo)
-- Verde: **`a51f162d`** · **`ae0773f4`** · **`b28fedaf`**. Tip código dim cards `31b66b6e` + tooltip `disabledReason`.
-- ContatoB2B MCP: só `group_id` → (b) bloqueada (evidence 20261110c). Sem ContatoClienteV2/merge/VPS/PII.
-- Freeze `0afd378f284`. Homolog `77f11b28`.
-
-## CURSOR — #591 proposta LaunchpadCard disabled + CI a51f (2026-11-10 America/Sao_Paulo)
-- Verde: **`52aed2c4`** · **`a92d7bd4`** · **`a51f162d`** (fix 347).
-- Lote: grid proposta dim cards (`proposta-modulo-bloqueado`); KPIs sintéticos; Pedido/externo off.
-- ContatoB2B sem FK → (b) bloqueada. Sem ContatoClienteV2/merge/VPS/PII.
-- Freeze `0afd378f284`. Homolog `77f11b28`.
-
-## CURSOR — #591 CI a51f SUCCESS + proposta KPIs/módulos (2026-11-10 America/Sao_Paulo)
-- Verde: **`52aed2c4`** · **`a92d7bd4`** · **`a51f162d`** (fix 347).
-- HEAD **`7d24f0f1`**: docs; tip `b28fedaf` KPIs ocultos; `ae0773f4` grid só Orçamentos.
-- ContatoB2B sem FK → (b) bloqueada. Sem ContatoClienteV2/merge/VPS/PII.
-- Freeze `0afd378f284`. Homolog `77f11b28`.
-
-## CURSOR — #591 proposta só Orçamentos + fix 347 + peels verde (2026-11-10 America/Sao_Paulo)
-- **`52aed2c4`** + **`a92d7bd4`** · **CI SUCCESS**. Fix 347: `proposta-nova-negociacao`.
-- Proposta: grid só Orçamentos; KPIs operacionais ocultos (`proposta-kpis-sinteticos`).
-- ContatoB2B sem FK → (b) bloqueada. Sem ContatoClienteV2/merge/VPS/PII.
-- Freeze `0afd378f284`. Homolog `77f11b28`.
-
-## CURSOR — #591 fix 347 proposta-nova-negociacao + peels verde (2026-11-10 America/Sao_Paulo)
-- **`52aed2c4`** + **`a92d7bd4`** · **CI SUCCESS** (peels Produto + dialog busy).
-- Tip `ba53dc05` FAIL 347: harness atualizado p/ `data-action=proposta-nova-negociacao`.
-- ContatoB2B sem FK → (b) bloqueada. Sem ContatoClienteV2/merge/VPS/PII.
-- Freeze `0afd378f284`. Homolog `77f11b28`.
-
-## CURSOR — #591 C360 painel 1/N + peels Produto adiado (2026-11-10 America/Sao_Paulo)
-- HEAD **`ff3243ac`**: shell `data-proposta` + Novo Pedido/externo bloqueados na proposta.
-- **`52aed2c4`**: banner Produto adiado (pin peels d312fbcd). Dialog busy ok.
-- Verde: `e6a31225`+`dc48c9ff`+`a92d7bd4`. ContatoB2B sem FK → (b) bloqueada.
-- Sem ContatoClienteV2/merge/VPS/PII. Freeze `0afd378f284`. Homolog `77f11b28`.
-
-## CURSOR — #591 C360 rótulo sintético + a11y + peels revert (2026-11-10 America/Sao_Paulo)
-- HEAD **`ba53dc05`**: proposta — Nova negociação sintética + aria-live etapa.
-- **`52aed2c4`**: banner Produto adiado (pin peels). Dialog busy ESC/overlay ok.
-- Verde: `e6a31225`+`dc48c9ff`. ContatoB2B sem FK → (b) bloqueada.
-- Sem ContatoClienteV2/merge/VPS/PII. Freeze `0afd378f284`. Homolog `77f11b28`.
-
-## CURSOR — #591 dialog busy ESC/overlay + Produto banner adiado (2026-11-10 America/Sao_Paulo)
-- Contatos/Endereços: dialog não fecha sob `bloqueado` (ESC/overlay).
-- Produto banner adiado (pin peels d312fbcd); toast+disabled HTTP ok.
-- Verde: `e6a31225`+`dc48c9ff`. ContatoB2B sem FK → (b) bloqueada.
-- Sem ContatoClienteV2/merge/VPS/PII. Freeze `0afd378f284`. Homolog `77f11b28`.
-
-## CURSOR — #591 Produto foto banner adiado (peels pin) (2026-11-10 America/Sao_Paulo)
-- `288947e4` FAIL runtime-proof-source (pin product-query-v5 @ d312fbcd).
-- Reverte banner; hashes peels restaurados; toast+disabled HTTP mantidos.
-- Pack: `recuperacao-produto-foto-banner-adiado-591`. Verde: `e6a31225`+`dc48c9ff`.
-- ContatoB2B sem FK → (b) bloqueada. Sem ContatoClienteV2/merge/VPS/PII.
-- Freeze `0afd378f284`. Homolog `77f11b28`.
-
-## CURSOR — #591 Contatos/Endereços busy dialog + peels Produto (2026-11-10 America/Sao_Paulo)
-- HEAD **`bb265744`**: dialog Contatos/Endereços gated por persistBusy.
-- Tip **`288947e4`**: peels ProdutoFormV22 (em CI). Verde: `e6a31225`+`dc48c9ff`.
-- ContatoB2B sem FK → (b) bloqueada. Sem ContatoClienteV2/merge/VPS/PII.
-- Freeze `0afd378f284`. Homolog `77f11b28`.
-
-## CURSOR — #591 C360 atalhos owner-only + peels Produto (2026-11-10 America/Sao_Paulo)
-- Tip **`288947e4`**: peels ProdutoFormV22 (ia/v5) após banner Storage.
-- Tip **`1d41562c`**: atalhos etapa C existente=`owner-only` (paridade Aside).
-- Base verde **`e6a31225`** + tip **`dc48c9ff`** · **CI SUCCESS**.
-- Tip peels **`288947e4`** em CI (corrige FAIL Produto banner). Homolog `77f11b28`.
-- ContatoB2B sem FK → (b) bloqueada. Sem ContatoClienteV2/merge/VPS/PII.
-
-## CURSOR — #591 CI fix peels Produto foto banner (2026-11-10 America/Sao_Paulo)
-- FAIL `0cee5367`/`80e581e3`: peels ProdutoFormV22 stage46/v5 após banner Storage.
-- Fix: hashes ia `db8787c4…` + v5 `448a0561…` (banner mantido; sem ContatoClienteV2).
-- Freeze `0afd378f284`. Homolog `77f11b28`. Tip verde base `e6a31225`.
-
-## CURSOR — #591 ContatoB2B FK reconfirm 20261110b (2026-11-10 America/Sao_Paulo)
-- Base MCP: ContatoB2B tem `group_id`; **sem** `cliente_id`/`empresa_id` → (b) bloqueada.
-- Pack: `codex-contatob2b-fk-reconfirm-591-20261110b`. UI WhatsApp campo próprio.
-- Sem ContatoClienteV2/wire Completo/merge/VPS/PII. Freeze `0afd378f284`. Homolog `77f11b28`.
-
-## CURSOR — #591 ContatoB2B WhatsApp UI + Endereços Cancelar busy (2026-11-10 America/Sao_Paulo)
-- ContatoB2BForm: `data-regra=whatsapp-campo-proprio` (sem auto-cópia). Sem wire Completo.
-- Endereços: Cancelar gated por persistBusy. Tip **`e6a31225`** CI SUCCESS.
-- ContatoB2B sem FK → (b) bloqueada. Sem ContatoClienteV2/merge/VPS/PII.
-- Freeze `0afd378f284`. Homolog `77f11b28`.
-
-## CURSOR — #591 Contatos Salvar gated persistBusy (2026-11-10 America/Sao_Paulo)
-- GerenciarContatos: Salvar dialog `disabled={bloqueado || !podeEditar}` (paridade Endereços).
-- Tip **`e6a31225`** CI SUCCESS. Pack aceite HML vigente.
-- ContatoB2B sem FK → (b) bloqueada. Sem ContatoClienteV2/merge/VPS/PII.
-- Freeze `0afd378f284`. Homolog `77f11b28`.
-
-## CURSOR — #591 C360 subtítulo etapa + pack aceite HML (2026-11-10 America/Sao_Paulo)
-- Proposta: título/subtítulo A/B/C (`proposta-subtitulo-etapa`).
-- Pack Codex: `hml-aceite-cursor-pronto-codex-591` p/ :15173 no tip `77f11b28`.
-- ContatoB2B sem FK → (b) bloqueada. Sem ContatoClienteV2/merge/VPS/PII.
-- Freeze `0afd378f284`. Homolog `77f11b28`.
-
-## CURSOR — #591 Cadastral/Fiscal≠Entrega UI (2026-11-10 America/Sao_Paulo)
-- GerenciarEnderecos: `data-regra=cadastral-fiscal-nao-entrega`; Outro único no select.
-- Contatos Celular≠WhatsApp + C360 B placeholder vigentes.
-- ContatoB2B sem FK → (b) bloqueada. Sem ContatoClienteV2/merge/VPS/PII.
-- Freeze `0afd378f284`. Homolog `77f11b28`.
-
-## CURSOR — #591 Celular≠WhatsApp UI + C360 B placeholder (2026-11-10 America/Sao_Paulo)
-- GerenciarContatos: `data-regra=celular-nao-whatsapp` (sem auto-conversão).
-- C360 etapa B: placeholder silencioso (`proposta-edicao-placeholder`).
-- ContatoB2B sem FK → (b) bloqueada. Sem ContatoClienteV2/merge/VPS/PII.
-- Freeze `0afd378f284`. Homolog `77f11b28`.
-
-## CURSOR — #591 produto foto banner HTTP + C360 filtros só A (2026-11-10 America/Sao_Paulo)
-- Tip **`e6a31225`** · **CI SUCCESS**. Produto V22: banner `produto-foto-storage-http`.
-- C360: filtros só etapa A (`lista`). Pack consumidores prontos vigente.
-- ContatoB2B sem FK → (b) bloqueada. Sem ContatoClienteV2/merge/VPS/PII.
-- Freeze `0afd378f284`. Homolog `77f11b28`.
-
-## CURSOR — #591 C360 etapa C filtros + consumidores prontos (2026-11-10 America/Sao_Paulo)
-- Etapa C: filtros operacionais ocultos (`proposta-filtros-lista` só A).
-- Pack Codex: `codex-consumidores-prontos-contatos-591` — ordem (a)/(b)/(c) pós-decisão.
-- ContatoB2B sem FK → (b) bloqueada. Sem ContatoClienteV2/merge/VPS/PII.
-- Freeze `0afd378f284`. Homolog `77f11b28`.
-
-## CURSOR — #591 C360 atalhos C + FK ContatoB2B reconfirm (2026-11-10 America/Sao_Paulo)
-- Base **`9ffae37b`/`b39e50ef`** CI SUCCESS. Etapa C: PROPOSTA_CAPACIDADES GoTo/Hub/Chatbot
-  com `data-integracao-pronta=false` (sem disparo). Subtitle Comercial A→B→C.
-- ContatoB2B MCP: ainda sem cliente_id/empresa_id → (b) bloqueada. Pedido Codex vigente.
-- Freeze `0afd378f284`. Homolog `77f11b28`. Sem ContatoClienteV2/merge/VPS/PII.
-
-## CURSOR — #591 C360 A/B/C tip 9ffae37b CI SUCCESS (2026-11-10 America/Sao_Paulo)
-- Tip **`9ffae37b`** · **CI SUCCESS** 9/9 (typecheck `proposalAcomp` + etapas A/B/C).
-- Pedido Codex objetivo: `codex-pedido-decisao-objetiva-contatos-591` — (b) sem FK = bloqueada.
-- C360: `?proposta=comercial360` A lista / B edição / C acompanhamento; sem paralelo.
-- Freeze `0afd378f284`. Homolog `77f11b28`. Sem ContatoClienteV2/merge/VPS/PII.
-
-## CURSOR — #591 CI 84325aac + C360 A/B/C + pedido Codex contatos (2026-11-10 America/Sao_Paulo)
-- Tip **`84325aac`** · **CI SUCCESS** 9/9. Base limpa antes do tip C360 `9ffae37b`.
-- ContatoB2B sem FK → não conectar Completo. Negativo: sem ContatoB2B/ContatoClienteV2.
-- Freeze `0afd378f284`. Homolog `77f11b28`. Sem ContatoClienteV2/merge/VPS/PII.
-
-## CURSOR — #591 CI FAIL 2d0bff6e → reverte Usuario/CANAL; Completo (b) (2026-11-10 America/Sao_Paulo)
-- Tip **`84325aac`** · **CI SUCCESS** (reverte Usuario/consolidacao; Completo (b) mantido).
-- `2d0bff6e` FAIL CANAL `53ed9f42`. Sky Usuario/Fiscal = futuro c/ hunk CANAL.
-- Freeze `0afd378f284`. Homolog `77f11b28`. Sem ContatoClienteV2/merge/VPS/PII.
-
-## CURSOR — #591 CI peels pós-bfe3e25d (Completo + Usuario sky) (2026-11-10 America/Sao_Paulo)
-- Tip **`bfe3e25d`** frontend FAIL: peels Completo banner FK + CadastroFiscal ID-only.
-- `2d0bff6e` tentou Usuario sky — FAIL CANAL. Superado pelo bloco acima.
-- Freeze `0afd378f284`. Homolog `77f11b28`. Sem ContatoClienteV2/merge/VPS/PII.
-
-## CURSOR — #591 CI 2e90587f + sky Usuario + FK ContatoB2B (2026-11-10 America/Sao_Paulo)
-- Tip decisão **`2e90587f`** · **CI SUCCESS** 9/9 (ref PR591a4a53dd2/CI6594SUCCESS).
-- ContatoB2B Base reconfirm: sem `cliente_id`/`empresa_id` → (b) ainda bloqueada no Completo.
-- Sky: UsuarioForm (Fiscal adiado — ID-only). Reservas ApiExterna/Roteirizacao/ChatbotCanal
-  intocadas. C360 chatbot owner: exceção→humano.
-- Freeze `0afd378f284`. Homolog `77f11b28`. Sem ContatoClienteV2/merge/VPS/PII.
-
-## CURSOR — #591 decisão contatos a/b/c + cadastral≠entrega (2026-11-10 America/Sao_Paulo)
-- Tip **`2e90587f`** · **CI SUCCESS**. Pack: `codex-decisao-contatos-abc-591-20261110.txt`
-  (a jsonb / b ContatoB2B com FK / c anexos) — amostra Base sem cliente_id → (b) bloqueada.
-- Completo: banners limitação HTTP contatos/anexos. Locais: CADASTRAL/FISCAL ≠ Entrega.
-- JobAgendado sky. Freeze `0afd378f284`. Homolog `77f11b28`. Sem ContatoClienteV2/merge/VPS/PII.
-
-## CURSOR — #591 locais≠integral + ContatoB2B tenant + sky params (2026-11-10 America/Sao_Paulo)
-- Tip **`13dde4a5`** · **CI SUCCESS** push+PR 9/9. Docs base **`6572b9ae`**. Homolog **`77f11b28`**.
-- Toast Completo: BATCH_ATOMIC=false → não declara salvamento integral; pedido BFF
-  `codex-locais-batch-atomico-pedido-591-20261110.txt`. Freeze `0afd378f284`.
-- ContatoB2B: cliente só do tenant; WhatsApp campo próprio; pack tenant 20261110.
-- Sky residual: Portal/Caixa/Conciliação/NFe/Origem — reservas ApiExterna/Roteirizacao/
-  ChatbotCanal intocadas. C360: data-integracao-pronta=false.
-- Sem ContatoClienteV2/merge/VPS/PII. Aceite :15173 no tip `77f11b28` com Codex.
-
-## CURSOR — #591 C360 capacidades + contrato contatos/docs (2026-11-09 America/Sao_Paulo)
-- Tip **`10a1dd8e`** · **CI SUCCESS** push+PR. Base locais **`77f11b28`** CI SUCCESS.
-- C360: `goPanelByDelta` + teclado; `PROPOSTA_CAPACIDADES` (existente/parcial/futuro).
-- Contatos/docs: pack ContatoB2B + GerenciarContatos — 422 MASTER ≠ conclusão; BFF com Codex.
-- Packs: `c360-capacidades-atalhos-591` · `codex-contrato-contatos-documentos-591`.
-- Freeze `0afd378f284` até acordo no tip `77f11b28`. Sem ContatoClienteV2/merge/VPS/PII.
-
-## CURSOR — #591 contraprova locais atomicidade + contexto (2026-11-09 America/Sao_Paulo)
-- Tip **`77f11b28`** · **CI SUCCESS** push+PR. Contraprova Codex (94d49): preflight; scope freeze;
-  PARTIAL ops+reconcile via listLocais; `CLIENTE_LOCAIS_BATCH_ATOMIC=false` (batch BLOCKED BFF).
-- Packs: `codex-contraprova-locais-atomicidade-591` + aceite :15173. C360 Voltar=setPanel.
-- Sem ContatoClienteV2/merge/VPS/PII. Aceite HML no tip `77f11b28` com acordo freeze.
-
-## CURSOR — #591 locais parcial + aceite :15173 + C360 etapas (2026-11-09 America/Sao_Paulo)
-- Tip **`898d8c32`** · **CI SUCCESS** push+PR 3/3 (parcial + typecheck + aceite + C360).
-- Pack aceite: `docs/evidence/hml-15173-aceite-codex-tip-591-20261109.txt`. Freeze `0afd378f284`.
-- Contatos/docs fail-closed MASTER; C360 Aside Voltar/Avançar. Sem ContatoClienteV2.
-
-## CURSOR — #591 write `/locais` + peels CI SUCCESS (2026-11-09 America/Sao_Paulo)
-- Tip **`d1b08f96`** · **CI SUCCESS** push+PR 3/3 (peels `14005f39` + write + RBAC assert).
-- Write canônico `/clientes/:id/locais`; baseline null≠delete; extras fail-closed.
-- Base44 MCP `Base` acessível — sem PII. Freeze **`0afd378f284`**.
-
-## CURSOR — #591 parecer 6746649125 + locais read + doc UI (2026-11-09 America/Sao_Paulo)
-- Recebido parecer **6746649125**: descarte silencioso de campos ricos/invalidos = defeito.
-- Tip peels `89eabf78` / fix **`14005f39`** **CI SUCCESS**.
-- Fail-closed: `endereco_principal`/`condicao`/`vínculos` significativos; `tipo`/`origem` inválidos — sem delete silencioso; rascunho preservado.
-- Leitura+escrita canônica `cliente_locais` (não MASTER). Documento hydrate PF-PJ/zeros.
-- Pack: `docs/evidence/codex-parecer-6746649125-descarte-locais-591-20261109.txt`. Sem storage paralelo/VPS/PII.
-
-## CURSOR — #591 lista só-nome → campos HTTP + Completo (2026-11-09 America/Sao_Paulo)
-- Owner confirmou **~100 clientes** HML **:15173**; grade Cadastros parecia só nomes.
-- Causa UI: colunas `cnpj`/`cpf` sem `documento` HTTP; e-mail/fone ausentes na grade; Contatos `|| []` escondia escalares.
-- Fix tip (este push): `hydrateClienteHttpRowForUi` (documento→cpf/cnpj); Bloco1/ClientesTab cols documento+email+telefone+celular; V24 variants/labels; Completo mapToForm espelha documento; `contatosViewForUi` (escalares sem wipe / Celular≠WhatsApp).
-- Freeze HML **`0afd378f284`** — **não trocar snapshot mid-teste**; tip API+web só após acordo Codex.
-- Base44 MCP: owner Declined / needsAuth — recuperação via `erp-integra-novo` sem Base44 neste lote.
-- Codex: conferir base persistente + backup campos; aceite privado em :15173 após tip CI. Sem VPS/PII/fixtures/recreate.
-
-## CURSOR — #591 HML :15173 + fail-closed rich fields + retomada (2026-11-09 America/Sao_Paulo)
-- Tip **`0df103e2`** · **CI SUCCESS** push+PR. Owner: **~100 clientes** HML **:15173** (Codex).
-- Vite: `allowedHosts` 5173+**15173**; `/__erp_preview` com `previewPorts` + purpose `private-hml-preview`.
-- HTTP Cliente: `locais_entrega`/`documentos` não vazios → `CLIENTE_HTTP_UNSUPPORTED_FIELDS` (sem drop silencioso).
-- Retomada: `docs/evidence/hml-15173-retomada-acesso-591-20261109.txt` — mesmo SHA API+web, sem seed.
-- Freeze `0afd378f284` só troca com acordo Codex. #401 `5d9a7e37` publicar≠integrar. Sem VPS/PII no GitHub.
-
-## CURSOR — #591 celular≠WhatsApp + lacunas HTTP + C360 prep (2026-11-09 America/Sao_Paulo)
-- Tip **`a287c80f`** · **CI SUCCESS** push+PR. HML freeze **`0afd378f284`** — passagem só com acordo Codex.
-- Celular escalar → tipo **Celular** (não WhatsApp automático) em payload + PainelDinamicoCliente.
-- Pack piloto atualizado: lacunas HTTP MASTER (`locais_entrega`/`documentos`/`contatos[]` ricos) — sem storage paralelo.
-- Mapa: POST ≠ reopen completo. C360 prep: OrcamentosTab + Aside + CentralCliente360Panel (sem paralelo).
-- Sem VPS/dados reais/merge/#401.
-
-## CURSOR — #591 Mapa persist + Funil peels + piloto contrato (2026-11-09 America/Sao_Paulo)
-- Tip **`9c29a392`** · **CI SUCCESS** push+PR. HML **congelado `0afd378f284`**.
-- MapaRoteirizacaoIA: HTTP `criarRomaneio` fail-closed (entregas ausentes → erro, sem create local); local Rota+Romaneio+stamp.
-- Funil peels: `funilAvancadoScopeEdits` CRLF-aware (fecha FAIL `f2c0b68e`).
-- Cliente: omit documentos/contatos/locais se undefined; pack piloto `docs/evidence/codex-piloto-cliente-contrato-hml-591-20261109.txt`.
-- Matriz próximo: cadastros param residual → C360 orçamentos. Sem VPS/dados reais/merge.
-
-## CURSOR — #591 HTTP fail-closed + Funil + titleToModule (2026-11-09 America/Sao_Paulo)
-- HML **congelado `0afd378f284`** (Codex coorte100); tip publicação em CI neste push.
-- Cliente HTTP sem piloto: **sem** fallback local; estados `http-piloto-cliente-off` / erro / permissão / vazia.
-- CRM Funil×3: RBAC `sectionKey` + invalidate/toast; Funil Avançado queryKey com groupId.
-- Layout `titleToModule`: Chatbot/Hub + Cadastros/Expedição/Produção/Contratos/Sistema.
-- Coord fluxo: `docs/evidence/codex-coord-fluxo-hml-591-20261109.txt`. Aceite real pendente HML. Sem VPS/dados reais.
-
-## CURSOR — #591 clientes UI fonte + preservação (2026-11-09 America/Sao_Paulo)
-- Tip publicação CI **`32796b6a`** SUCCESS; HML ensaio **congelado `0afd378f284`** (não trocar mid-teste).
-- Causa UI vazia vs contagem API: sem `VITE_ERP_HTTP_CLIENTE(_360)` em modo http → store local ≠ BFF.
-- V24: banner `data-fonte-dados` + empty/erro/contexto distintos.
-- `CadastroClienteCompleto`: omit `locais_entrega`/`contatos` se undefined; pendência `cliente-parcial`.
-- Pack: `docs/evidence/codex-clientes-fonte-ui-591-20261109.txt`. Aceite real/privado com Codex. Sem dados reais no GitHub.
-- #401 `5d9a7e37` — publicar ≠ integrar. Sem merge/deploy/VPS.
-
-## CURSOR — #591 aceite gaps + EmpresasForm + parecer pack (2026-11-09 America/Sao_Paulo)
-- HML **congelado** para Codex: **`0afd378f284`** (não mudar snapshot no meio do teste).
-- Tip docs CI: **`0385c2d2`**. Delta aceite (este lote): Separação seletor; ConfigFin AND; Empresas→EmpresaForm; Fechamento perm; ConfigUsuario onError.
-- Parecer **6694327032** pack: `docs/evidence/codex-parecer-6694327032-pack-591-20261109.txt` (snapshot+diff+testes).
-- Unificação Empresas: salvamento único via EmpresaForm (`data-unify=empresas-form-canonico`).
-- #401 `5d9a7e37` — publicação ≠ integração. Sem merge/deploy/VPS/dados reais.
-
-## CURSOR — #591 tip `0afd378f` CI SUCCESS (2026-11-09 America/Sao_Paulo)
-- PR #591 · tip **`0afd378f284`** · **CI SUCCESS** push+PR (`erp-runtime-ci`).
-- Achados **6694327032** fechados: ports f51376fa / 2f588154 / 9b5de2bc; upsertConfig HTTP fail-closed; parcial≠0; pin remainder stage81.
-- SHA composto para Codex HML: **`0afd378f284d8693b859477fa532b54a2367527f`** (API+web mesma versão).
-- Publicação #591 ≠ integração #401 (`5d9a7e37`). Homolog BLOCKED até aceite Codex com dados reais.
-- Sem merge/deploy/VPS.
-
-## CURSOR — #591 achados 6694327032 fechados (2026-11-09 America/Sao_Paulo)
-- Branch `cursor/hml-grupo-erro-fornecedor-392b` · PR #591 · tip a publicar (pós-c80cf05c).
-- Ports: pool/preflight **f51376fa**; Grupo granular **2f588154**; Fornecedor freeze **9b5de2bc**.
-- HTTP: `upsertConfig` → `UPSERT_CONFIG_HTTP_UNAVAILABLE` (sem local silencioso).
-- Contagens: parcial/`missing` → badge "—"; `total` null + `countsUnavailable`; fatia `counts:{}` não marca complete.
-- Testes: `hml-591-review-findings` + `count-layout-prop-types` + server suite auth/fornecedor PASS.
-- Publicação #591 ≠ integração #401 (`5d9a7e37`). Homolog HML BLOCKED (sem dados reais / mesmo SHA API+web Codex).
-- Sem merge/deploy/VPS.
-
-## CURSOR — recuperação + Empresas unify + C360 prep (2026-11-06 America/Sao_Paulo)
-- PR #591 HEAD **`b16b4865a`** · **CI SUCCESS 3/3** (push+PR).
-- Coord **6690425383**; parecer **6691042172** fechado; tip parecer **`3fc45c320`** SUCCESS.
-- Recuperação: Chatbot; Separacao keep both; Fechamento hub; ConfiguracoesUsuario; 404; MapaRoteirizacaoIA + ConfigFinanceiroLogistica.
-- Unificação Empresas×Cadastros + C360 prep (evidence, sem redesign).
-- Homolog BLOCKED. Sem merge/deploy/VPS.
-
-## CURSOR — HML Grupo UI + PARTIAL counts + Fornecedor `6b81004fc` (2026-11-06 America/Sao_Paulo)
-- Branch `cursor/hml-grupo-erro-fornecedor-392b` · PR #591 · tip **`bdb912541`** · **CI SUCCESS 9/9**. Coord 6690425383.
-- UI Grupo: `erpHttpSession` deixa de exigir `role===admin` para visão Grupo quando `profileEmpresaId` null. Negativa cross-tenant preservada.
-- Contagens: SetorAtividade 500 isolado (`READ_COUNT_PARTIAL` + `partialCounts`); Expedição KPI erro≠zero.
-- Fornecedor HTTP: port `6b81004fc` (flag OFF). Banco #462: aceite por `boundId`+sky+ID técnico (sem regressão path-checkout).
-- Recuperação: `Home` → `Dashboard` canônico. Homolog HML BLOCKED. Sem merge/deploy/VPS/dados reais.
-
-## CURSOR — #401 tip `76cd4e299` CI SUCCESS (2026-11-06 America/Sao_Paulo)
-- **CI SUCCESS 3/3** em `76cd4e299`: Integrações reconnect + `initialTab={null}` (typecheck).
-- Base `912bc7b0f` P1/Dashboard. Pacote Codex: `docs/evidence/codex-review-pack-401-p1-dashboard-20261106.txt`.
-- Fornecedor WIP · Banco #462 rebase · Homolog BLOCKED. Sem merge/deploy/VPS.
-
-## CURSOR — #401 pacote Codex + Integrações (2026-11-06 America/Sao_Paulo)
-- Ref HEAD docs `c63f5047e`; tip código CI `912bc7b0f` SUCCESS. Pacote: `docs/evidence/codex-review-pack-401-p1-dashboard-20261106.txt`.
-- Não refazer P1 sem achado. Integrações: página vazia → `IntegracoesIndex` canônico + rota.
-- Fornecedor #467 CONFLICTING/#580 WIP — sem port. Banco #462 = cadastro mestre ≠ infra DB.
-- Cadastros servido = `pages/Cadastros.jsx`. Homolog/registros BLOCKED. Sem merge/deploy/VPS.
-- `1cd06d087` FAIL typecheck → `76cd4e299`.
-
-## CURSOR — #401 tip `912bc7b0f` CI SUCCESS (2026-11-06 America/Sao_Paulo)
-- **CI SUCCESS 3/3** em `912bc7b0f`: P1 remainder 6684093828 + #518 Grupo + WidgetFechamento recuperado + peel Dashboard.
-- P1 isolado `730d41398` também CI SUCCESS. Fornecedor #467 WIP. Banco #462 base desalinhada. Homolog BLOCKED.
-- Sem merge/deploy/VPS/dados reais.
-
-## CURSOR — #401 P1 + #518 + recuperação fechamento (2026-11-06 America/Sao_Paulo)
-- P1 `730d41398` + path-checkout #518 GrupoEmpresarial InContext + WidgetFechamento no Dashboard / página wrapper.
-- Fornecedor #467 NÃO integrado (WIP). Banco #462 base desalinhada. Homolog BLOCKED.
-- Visual Cadastros: cores por bloco já em `Cadastros.jsx`; PageLayout slate órfão ≠ canônico.
-- Sem merge/deploy/VPS/dados reais.
-
-## CURSOR — #401 P1 remainder 6684093828 (2026-11-06 America/Sao_Paulo)
-- Parecer Codex: STAGE44 full-swap escondia append fora do escopo.
-- Fix: igualdade exacta tip autorizado → STAGE44; vulnerable export só para contraprova.
-- Negativos: append/alter/omit/repeat/extra/markers+smuggle. Homolog BLOCKED.
-- Sem merge/deploy/VPS. Fornecedor WIP intocado.
-
-## CURSOR — #401 composto CI SUCCESS (2026-11-06 America/Sao_Paulo)
-- Tip `d44ad52cb` **CI SUCCESS** 3/3. Integra #542+#544+#545 sobre `b888b2c00` (path-checkout).
-- Remainder Monitoramento autorizado (pré-P1). Fornecedor WIP intocado. Homolog BLOCKED. Sem merge/deploy/VPS.
-- Fila #580–#590 publicada ≠ integrada.
-
-## CURSOR — #401 remainder Monitoramento adversarial (2026-11-06 America/Sao_Paulo)
-- `dc4570234` FAIL: remainder full-swap ocultava fórmula ausente. Agora exige contagem exata stage45 antes do swap.
-- Homolog BLOCKED.
-
-## CURSOR — #401 remainder Monitoramento (2026-11-06 America/Sao_Paulo)
-- CI composto FAIL: stage44/date-arithmetic em MonitoramentoCanaisRealtime.
-- Remainder autorizado + fixture stage44; testes #545 intactos. Sem FF fraco. Homolog BLOCKED.
-
-## CURSOR — fila #580–#590 (2026-11-06 America/Sao_Paulo)
-- Todas CI SUCCESS na origem; **não** integradas no composto #401 `4f76d3de3`.
-- #580 Fornecedor: WIP reservado — não editar. Admin/audit/users: contratos próprios, sem fallback global.
-
-## CURSOR — #401 composição #542+#544+#545 (2026-11-06 America/Sao_Paulo)
-- Base `b888b2c00` confirmada. Path-checkout dos tips `3c6c855bb` / `b3b450539` / `6c6827bed` (CI SUCCESS; Codex 11 montados).
-- #544/#545 sem ancestral comum com #401 → sem FF cego. Fornecedor WIP intocado.
-- Negativos locais 20 PASS. Homolog BLOCKED. Sem merge/deploy/VPS.
-- Fila #543/#546–#590 publicada ≠ integrada; admin/audit preservam contratos próprios.
-
-## CURSOR — #401 composto recebido e publicado (2026-10-31 America/Sao_Paulo)
-- Recebido coordenação Codex: aceite #446/`900a3fcc`/6545437006; port #453/`cda612`/6545449667; #454/`b4d8`/6545487624; ação #401/6547965046.
-- Incorporação **FF-only** na MESMA branch #401 `cursor/composicao-397-342-prep-392b` até tip `80d1393ee` (inclui pedido-detail espelho #454, CI SUCCESS prévia).
-- Sem merge main/deploy. Backend produto/`src/api` intactos vs `34c4c0ee` (só fixture CI PG16 seletiva autorizada).
-- Testes 56 PASS. CI própria do tip exigida; Codex revisa deltas do composto.
-- Nenhuma edição Codex em branches Cursor.
-
-## CURSOR — Pacote B Pedido detail reopen (2026-10-31 America/Sao_Paulo)
-- Branch `cursor/comercial360-pedido-detail-reopen-392b` ← tip orc-pedido `b4d8c1e02`.
-- Espelho #454: salvar Pedido → fecha form → abre detalhe com gravado + histórico no mesmo ticket.
-- Detalhe: cliente, condição, tabela de preço (`pedido-detalhe-tabela-preco` / `tabelaLabel` Não informada|Desconhecida).
-- Testes: `pedido-ui-policy` 28 PASS. Sem merge/deploy.
-- Pacote A: #446 `900a3fcc9` e #401 `34c4c0ee` CI SUCCESS; BLOCKED até Codex montar tip #446 e aceitar hunks antes de portar à candidata.
-- Próximo indep.: sky residual Empresa/PerfilAcesso (fora coorte ID-only CadastroFiscal/CentroOperacao/GrupoEmpresarial/Usuario/Boletos/Webhook).
-
-## Estado vigente - codigo composto e testes revisados (2026-10-29)
-
-<!-- Historico preservado da frente342 5d1fa0fc; o checkpoint inicial prevalece. -->
 ## Retomada vigente - restante dos dados e Cliente-only (2026-11-11)
 
 NOVO significado confirmado pelo dono: mestre ENDERECO=FISCAL;
@@ -4702,457 +3206,6 @@ nova selecao, transferencia do HD ou consulta/carga real. Preparacao independent
 de consulta/classificacao/rejeicoes esta publicada no87db; executar so com fonte,
 destino, canal e escopo comprovados. Lista unica de gates/responsaveis no STATUS.
 
-## CURSOR — porta delta 1a03 OPDEV/STATUS (2026-10-29 17:30 America/Sao_Paulo)
-- OPDEV: prefixo vigente da 342/`1a03e6b2` sobre corpo histórico `c7176ef44` (prova endsWith do marker).
-- STATUS/HANDOFF: bloco «Estado vigente» 342 prepend + histórico Cursor 401 preservado.
-- Runtime intocado vs `77c0eacd3`. Prova browser sintética em andamento no mesmo checkout.
-
-## CURSOR — #401 composição 87db+424 (2026-10-29 17:00 America/Sao_Paulo)
-- Incorpora `87db6618` (backend) + #424 `0aca05c65` na candidata `7460c3a26`.
-- Pedido: freeze prepare + getEmpresaLink/clienteId/inativo preservados (mapa 6506547493).
-- Sem merge oficial/deploy. CI + @codex review no tip composto.
-
-## CURSOR — #414 tip 532ac595a CI SUCCESS + Codex limpo (2026-10-29 12:48 America/Sao_Paulo)
-
-- Tip `532ac595a`/`05a09e667` CI SUCCESS 6/6. Codex tip `05a09e667`: sem major/findings.
-- P1/P2 fechados. Próximo: compose #401 ← #414. Sem merge main/deploy/VPS write.
-
-## CURSOR — #414 P1/P2 N+1 + fila (2026-10-29 12:40 America/Sao_Paulo)
-
-- Fecha Codex P1/P2 tip `af1a86048`: `resolveClienteEmpresa` (1×/clientes) + catálogo acumula lotes.
-- Base `238dd7f38` CI5195. Incorporar #401 só após parecer deste tip. Sem merge/VPS write.
-
-## CURSOR — #414 tip 238dd7f38 CI SUCCESS (2026-10-29 12:23 America/Sao_Paulo)
-
-- Tip `238dd7f38` CI SUCCESS 6/6 — union catalog + merge fail-safe + useQueries mock + tipagem.
-- #415 `a3d37ad7b` SUCCESS. #401 estável; demo persistência isolada pedida ao Codex.
-- Sem merge/deploy/carga/VPS write.
-
-## CURSOR — #401 demo escopo/bloqueios + P2 label (2026-10-29 12:03 America/Sao_Paulo)
-
-- HEAD `41728cbe6` / código `094cb4b7e`. Demo sintética ≠ persistência E2E.
-- Novo P2 #4413844021 (cliente UUID fora da página) → branch independente #414.
-- Resíduos 649824* não reabertos. Sem merge/deploy/carga/VPS write.
-
-## CURSOR — #401 demo C360 writes=0 (2026-10-29 11:51 America/Sao_Paulo)
-
-- DEV 5173 SHA `46368fc2f` · sintético · salvar disabled · writes=0.
-- Codex review pedido tip `094cb4b7e`. Sem merge/deploy/carga.
-
-## CURSOR — #401 tip 094cb4b7e CI SUCCESS (2026-10-29 11:50 America/Sao_Paulo)
-
-- Composição tip `094cb4b7e` CI SUCCESS. @codex review + demo.
-- Sem merge/deploy/carga.
-
-## CURSOR — #401 + #411+#412+#407 (2026-10-29 11:43 America/Sao_Paulo)
-
-- Integra #411 Contatos/unidade + #412/#407 comprovante nome max200.
-- CI em seguida. Sem merge/deploy/carga.
-
-## CURSOR — #401 + #411 c8c5f24c7 (2026-10-29 11:43 America/Sao_Paulo)
-
-- Integra tip #411 Contatos escalar + unidade vs saldo (CI SUCCESS).
-- Em seguida #412+#407. Sem merge/deploy/carga.
-
-## CURSOR — #411 tip c8c5f24c7 CI SUCCESS (2026-10-29 11:43 America/Sao_Paulo)
-
-- Residual Contatos+unidade CI SUCCESS. Compose #401 com #412+#407 em seguida.
-## CURSOR — #401 tip 4dbfdc7cc CI SUCCESS (2026-10-29 10:54 America/Sao_Paulo)
-
-- Composição tip `4dbfdc7cc` = #410 `59ad3a5dc` + pin selected-reference + #406.
-- CI SUCCESS 6/6. @codex review. Sem merge/deploy/carga.
-
-## CURSOR — #401 pin selected-reference + acentos (2026-10-29 10:48 America/Sao_Paulo)
-
-- CI frontend fail: pin `postgresClienteRepository` após #410.
-- Hunks reverse autorizam foldSearchText; hash histórico preservado.
-
-## CURSOR — #401 composição + #410 59ad3a5dc (2026-10-29 10:39 America/Sao_Paulo)
-
-- Integra tip #410 **`59ad3a5dc`** (busca sem acentos CI SUCCESS) na composição #401.
-- Fecha P2 Codex tip `716dabdeb`. Sem merge/deploy/carga.
-
-## CURSOR — #410 tip 59ad3a5dc CI SUCCESS (2026-10-29 10:39 America/Sao_Paulo)
-
-- Tip `59ad3a5dc` CI SUCCESS 40882835856 / 40882816622.
-- Composição #401 atualizada. Sem merge/deploy/carga.
-## CURSOR — #412 tip c0ccadeae CI SUCCESS (2026-10-29 11:43 America/Sao_Paulo)
-
-- Parecer 6498241434 fechado. Compose #401 com #411+#407.
-
-## CURSOR — #407 tip a18a362ed CI SUCCESS (2026-10-29 10:03 America/Sao_Paulo)
-
-- Tip `a18a362ed` CI SUCCESS runs 40877458648 / 40877419771 (6/6).
-- #401 tip código `fbcca01b9` SUCCESS. Sem merge/deploy/carga.
-- Próximo indep.: Funil×3 / Separacao×IA keep-both.
-
-## CURSOR — #407 recuperação configs+comprovante (2026-10-29 09:55 America/Sao_Paulo)
-
-- Sky+ID residual WhatsApp/Integração/Despesa/Filial; contrato comprovante compartilhado.
-- #401 composição tip  (CI). #406  SUCCESS. Sem merge/deploy/carga.
-
-## CURSOR — #406 tip 90990801e CI SUCCESS (2026-10-29 09:50 America/Sao_Paulo)
-
-- Fecha A Contatos / B saldo DESCONHECIDO / C agregação produto+unidade + P2 mixed-doc.
-- CI SUCCESS runs 40867597095 / 40867588389. Thread P2 respondido.
-- Próximo: atualizar composição #401 com SHAs publicados. Sem merge/deploy/carga.
-
-## CURSOR — #406 CI SUCCESS ec4045679 + P2 mixed-doc (2026-10-29 08:43 America/Sao_Paulo)
-
-- CI tip docs `ec4045679` SUCCESS (40866588056 / 40866546457). Codex P2: mixed-doc.
-- Fix: `conversionStockOkFromAvailability` — algumIndisponivel bloqueia mesmo com fonte incompleta.
-- Composição #401 após CI deste tip. Sem merge/deploy/carga.
-
-## CURSOR — #397 parecer Contatos/saldo/unidade (2026-10-29 08:35 America/Sao_Paulo)
-
-- Fecha gaps pós-#403 nos pareceres `6493733950`/`6493809228`: principal preservado;
-  saldo DTO ausente = DESCONHECIDO; agregação produto+unidade sem conversão inventada.
-- Testes 36+16 PASS. Evidência apontamentos-397-parecer-6493733950-saldo-unidade.
-- #404 `4e4770592` CI SUCCESS. #405 reopen CI. #401 composição após tip validado.
-- Sem merge/deploy/carga.
-
-
-
-## CURSOR — #403 CI SUCCESS tip 8b08b55ccd (2026-10-29 08:10 America/Sao_Paulo)
-
-- PR **#403** tip **`8b08b55ccd`** — CI SUCCESS `40862369100` / `40862326757` (frontend/backend/expedicao). **≠ aprovação/merge.**
-- Fecha Codex P1/P2 Contatos+ValidadorEstoque sobre #397 `83499de99`.
-- Evidência: `docs/evidence/apontamentos-397-codex-p1p2-contatos-estoque-20261029.txt`.
-- **#401 `8026b2298` isolada.** Prévia: `docs/evidence/previa-composicao-401-caminho-20261029.txt`.
-- Pedido `@codex review` tip `8b08b55ccd`. Próximo indep.: residual Cadastros sem violar pin ID-only. Sem merge/deploy/carga.
-
-## CURSOR — Codex P1/P2 Contatos+Estoque (2026-10-29 08:00 America/Sao_Paulo)
-
-- Branch: `cursor/comercial360-codex-p1p2-contatos-estoque-392b` sobre tip #397 `83499de995`/`754a05cfa`.
-- Fecha achados Codex tip: Contatos (empresa stamp / delete≠hydrate / principal escalar / draft revert / reopen get) + Validador (agregação + HTTP advisory ≠ store local).
-- Testes: 33+16 PASS. Evidência: `docs/evidence/apontamentos-397-codex-p1p2-contatos-estoque-20261029.txt`.
-- **#401 `8026b2298` isolada** — caminho prévia: `docs/evidence/previa-composicao-401-caminho-20261029.txt` (Private 5173 owner; runner sem URL contínua).
-- Sem re-resolver composição. Sem merge/deploy/carga. Pedido `@codex review` no tip desta branch.
-
-## CURSOR checkpoint tip 83499de99 + composição #401 (2026-10-29 07:20 America/Sao_Paulo)
-
-- **PR #397 tip:** `83499de995` — CI SUCCESS `40853365201` (frontend/backend/expedicao). **≠ aprovação/merge/deploy.**
-- Cadeia: `4b74f058c`→`bb2a01ff3`(P2s)→`554ad7668`(mock Validador)→`bbcf55030`(Boletos ID-only)→`83499de99`(typecheck).
-- Provas Pacote1: Contatos e-mail/celular · paginação/concorrência/retry · sessão Grupo/Empresa · estoque líquido · vínculo elegível · simulação≠efetiva — `docs/evidence/apontamentos-397-pacote1-provas-20261029.txt`.
-- **Composição #401 (isolada):** tip `8026b2298` = 397@`83499de99` + 342@`b5cb34e1`. 3 conflitos resolvidos (STATUS/HANDOFF/remainder selected+historical). Branches oficiais Cursor/Codex **não** editadas. Sem merge oficial.
-- Base Codex #342 `b5cb34e1` draft — intocada.
-- Próximo indep.: param forms sky/reopen (fora branches reservadas) · demo C360 se franquia.
-- Sem deploy/carga/SQL/BYPASSRLS.
-
-## CURSOR checkpoint Pacotes 1–5 (2026-10-29 06:50 America/Sao_Paulo)
-
-- HEAD reconfirmado: tip publicado citado `d37c8dd5` ≠ tip trabalho `4b74f058c` (+lote atual). CI tip ≠ revisão.
-- Pacote1: evidência `docs/evidence/apontamentos-397-pacote1-provas-20261029.txt`; P2s #4402844008/#4404832148/#4404832162 tratados neste tip.
-- Pacote2: capacidades vs integra-novo em `recuperacao-erp-integra-capacidades-20261029.txt` (reusa inventário 26/10).
-- Pacote3: sky em ConfiguracaoBoletos/EventoNotificacao/ModeloDocumento; sem count+1 de código; registros reais = gate legado.
-- Pacote4: create C360 só vínculo elegível; estoque no converter (tip anterior); Contatos serializados.
-- Pacote5: matriz consolidação atualizada (Wizard→modal; sem 3º funil).
-- WIP `stash@{0}` preservado. Sem editar Codex. Sem deploy/carga.
-
-## CURSOR checkpoint Pacotes A/C (2026-10-29 06:33 America/Sao_Paulo)
-
-- HEADs: PR397 `d37c8dd5b` CI SUCCESS `40761941668`; PR342 `b5cb34e1` draft CI5052/5053 — reconfirmados antes do lote.
-- Pacote A: fechou P2 Contatos (`principal` falso na semente escalar; fila FIFO de gravação; Form aguarda `onChange`). Paginação Histórico permanece no guard `loadMoreAbortRef===controller` de `9474e7cb3`.
-- Pacote B: bloqueio documentado = SQL restrito (não SSH). Materiais/coorte/fingerprints privados fora do checkout; sem ampliar ACL/BYPASSRLS; carga sob gate.
-- Pacote C: ValidadorEstoque existente passou a líquido (atual−reservado) e entrou no diálogo Converter Orçamento→Pedido (fail-closed UI). Reserva/baixa backend do convert ainda não é dona — próximo backend no serviço canônico.
-- Pacote D: candidata operacional = PR397; sky Cadastros + Contatos + Orçamento/Pedido; aceite navegador Private 5173 = owner.
-- WIP: `stash@{0}` preservado. Sem force-push / sem editar Codex consolidação.
-
-## CURSOR — VIGENTE (candidata única #397) (2026-10-28 17:20 America/Sao_Paulo)
-
-**Executor:** runner `/workspace`. Stash `stash@{0}` preservado. gh codespaces **403** neste runner.
-**Chrome (owner / Codex desktop):** https://potential-xylophone-5gj7r9v9qqg637vxp.github.dev/ — SQL/reconciliação 100; não duplicar.
-**Candidata:** **PR #397** (não #353).
-
-| Pacote | Tip | Estado |
-|--------|-----|--------|
-| **Tip HEAD** | **`f464199fa`** | CI SUCCESS `40760871088` — **≠ aprovação** |
-| **Pacote1** | **`9474e7cb3`** | CI SUCCESS `40760609001` — P2/P1 |
-| **Sky** | **`7587652cb`** | Local/Segmento/Kit/TabelaPreco |
-| **Base** | **`bf150d217`** | CI5065 SUCCESS |
-
-**Próximo:** parecer Codex tip `9474e7cb3` → demo Private 5173. Sem merge/deploy/carga.
-
-## CURSOR — CI SUCCESS tip cc7ccb6c7 CatalogoWeb (2026-10-27)
-
-| Campo | Valor |
-|-------|-------|
-| Tip | **`cc7ccb6c7`** |
-| CI | frontend / backend / expedicao **SUCCESS** neste SHA |
-| Pacote | reopen …/RotaPadrao/**CatalogoWeb** |
-| Pedido | **@codex review** tip `cc7ccb6c7` — todos os deltas |
-| Parecer Codex | `b4e659af` APROVADO + remainder mestres Pedido |
-| Próximo indep. | ApiExterna / ParametroRoteirizacao / ChatbotCanal |
-| Modalidade | runner `/workspace` |
-| Fora | Orçamento leitores Codespace; merge/deploy/carga |
-
-(2026-10-27 11:12 America/Sao_Paulo)
-
-## CURSOR — CI SUCCESS tip final 151ae5590 (2026-10-27)
-
-| Campo | Valor |
-|-------|-------|
-| Tip | **`151ae5590`** |
-| CI | frontend / backend / expedicao **SUCCESS** neste SHA |
-| Pacote | reopen …/RotaPadrao + CodigoField + docs |
-| Pedido | **@codex review** tip `151ae5590` — todos os deltas |
-| Parecer Codex | `b4e659af` APROVADO + remainder mestres Pedido |
-| Próximo indep. | CatalogoWeb |
-| Modalidade | runner `/workspace` |
-| Fora | Orçamento leitores Codespace; merge/deploy/carga |
-
-(2026-10-27 10:55 America/Sao_Paulo)
-
-## CURSOR — RotaPadrao reopen tip (CI FAIL frontend 9460d682a) (2026-10-27)
-
-| Campo | Valor |
-|-------|-------|
-| Tip | **`9460d682a`** |
-| CI | frontend **FAIL**; backend/expedicao SUCCESS |
-| Pacote indep. | **RotaPadrao** reopen + pin callback |
-| Modalidade | runner `/workspace` |
-
-(2026-10-27 10:35 America/Sao_Paulo)
-
-## CURSOR — CI SUCCESS tip 40f9cb515 / d92659241 JobAgendado (2026-10-27)
-
-| Campo | Valor |
-|-------|-------|
-| Tip código | **`d92659241`** |
-| Tip docs | **`40f9cb515`** |
-| CI | frontend / backend / expedicao **SUCCESS** em ambos |
-| Pacote | reopen …/CentroResultado/**JobAgendado** + Historico HTTP |
-| Pedido | **@codex review** tip `40f9cb515` — todos os deltas |
-| Parecer Codex | `b4e659af` APROVADO + remainder mestres Pedido |
-| Próximo indep. | RotaPadrao |
-| Modalidade | runner `/workspace` |
-| Fora | Orçamento leitores Codespace; merge/deploy/carga |
-
-(2026-10-27 10:33 America/Sao_Paulo)
-
-## CURSOR — CI SUCCESS tip 5081a79c2 CentroResultado (2026-10-27)
-
-| Campo | Valor |
-|-------|-------|
-| Tip | **`5081a79c2`** |
-| CI | frontend / backend / expedicao **SUCCESS** neste SHA |
-| Pacote | reopen …/Filial/**CentroResultado** + Historico HTTP |
-| Pedido | **@codex review** tip `5081a79c2` — todos os deltas |
-| Parecer Codex | `b4e659af` APROVADO + remainder mestres Pedido |
-| Próximo indep. | JobAgendado |
-| Modalidade | runner `/workspace` |
-| Fora | Orçamento leitores Codespace; merge/deploy/carga |
-
-(2026-10-27 10:26 America/Sao_Paulo)
-
-## CURSOR — CI SUCCESS tip 0988697f3 Filial (2026-10-27)
-
-| Campo | Valor |
-|-------|-------|
-| Tip | **`0988697f3`** |
-| CI | frontend / backend / expedicao **SUCCESS** neste SHA |
-| Pacote | reopen …/KitProduto/**Filial** + Historico HTTP |
-| Pedido | **@codex review** tip `0988697f3` — todos os deltas |
-| Parecer Codex | `b4e659af` APROVADO + remainder mestres Pedido |
-| Próximo indep. | CentroResultado |
-| Modalidade | runner `/workspace` |
-| Fora | Orçamento leitores Codespace; merge/deploy/carga |
-
-(2026-10-27 10:18 America/Sao_Paulo)
-
-## CURSOR — CI SUCCESS tip d0ba56007 KitProduto (2026-10-27)
-
-| Campo | Valor |
-|-------|-------|
-| Tip | **`d0ba56007`** |
-| CI | frontend / backend / expedicao **SUCCESS** neste SHA |
-| Pacote | reopen …/SegmentoCliente/**KitProduto** + Historico HTTP |
-| Pedido | **@codex review** tip `d0ba56007` — todos os deltas |
-| Parecer Codex | `b4e659af` APROVADO + remainder mestres Pedido |
-| Próximo indep. | Filial |
-| Modalidade | runner `/workspace` |
-| Fora | Orçamento leitores Codespace; merge/deploy/carga |
-
-(2026-10-27 10:10 America/Sao_Paulo)
-
-## CURSOR — CI SUCCESS tip c319b20e3 SegmentoCliente (2026-10-27)
-
-| Campo | Valor |
-|-------|-------|
-| Tip | **`c319b20e3`** |
-| CI | frontend / backend / expedicao **SUCCESS** neste SHA |
-| Pacote | reopen ContatoB2B/Regiao/Operador/Condicao/Moeda/LocalEstoque/Servico/TipoFrete/**SegmentoCliente** + Historico HTTP |
-| Pedido | **@codex review** tip `c319b20e3` — todos os deltas |
-| Parecer Codex | `b4e659af` APROVADO + remainder mestres Pedido |
-| Próximo indep. | KitProduto (RecordState só `updated_date`; pin callback) |
-| Modalidade | runner `/workspace` |
-| Fora | Orçamento leitores Codespace; merge/deploy/carga |
-
-(2026-10-27 09:52 America/Sao_Paulo)
-
-## CURSOR — CI SUCCESS tip 7d9eade5 Servico/TipoFrete (2026-10-27)
-
-| Campo | Valor |
-|-------|-------|
-| Tip | **`7d9eade5`** |
-| CI | frontend / backend / expedicao **SUCCESS** neste SHA |
-| Pacote | ContatoB2B + Regiao REAL + reopen set + Historico + LocalEstoque + Servico/TipoFrete |
-| Pedido | **@codex review** tip `7d9eade5` (comment novo) — todos os deltas |
-| Parecer Codex | `b4e659af` APROVADO + remainder mestres Pedido |
-| Próximo indep. | SegmentoCliente / KitProduto (ainda RecordState só `updated_date`; pin callback) |
-| Fora | Orçamento leitores Codespace; merge/deploy/carga |
-| Modalidade | runner `/workspace` (não Codespace) |
-
-(2026-10-27 09:40 America/Sao_Paulo)
-
-## CURSOR — CI SUCCESS tip dd79932a LocalEstoque (2026-10-27)
-
-| Campo | Valor |
-|-------|-------|
-| Tip | **`dd79932a`** |
-| CI | frontend / backend / expedicao **SUCCESS** neste SHA |
-| Pacote | ContatoB2B pin + Regiao REAL + reopen set + Historico + LocalEstoque |
-| Pedido | **@codex review** tip `dd79932a` (comment 6441861597) — todos os deltas |
-| Parecer Codex | `b4e659af` APROVADO + remainder mestres Pedido |
-| Próximo indep. | Servico/TipoFrete/SegmentoCliente (RecordState só `updated_date`; pin callback) |
-| Fora | Orçamento leitores Codespace; merge/deploy/carga |
-
-(2026-10-27 09:30 America/Sao_Paulo)
-
-## CURSOR — LocalEstoque reopen + tip CI SUCCESS 47553607 (2026-10-27)
-
-| Campo | Valor |
-|-------|-------|
-| CI verde anterior | **`47553607`** frontend/backend/expedicao SUCCESS |
-| Pedido revisão | `@codex review` tip `47553607` (comment 6441681864) |
-| Pacote indep. | **LocalEstoque** — RecordState só `updated_date`; nested `estrutura_fisica` |
-| Correção | `useCadastroReopenOnIdentity` + `localBoundId` + map anti-wipe; sky |
-| Pin residual | graduação + publication reverse (`beforeSha256` `f6265528…` intacto) |
-| Provas | local-estoque behavioral + residual + publication + representante = PASS |
-| Fora | Orçamento leitores Codespace; Codex; merge/deploy/carga |
-
-Pedido: **@codex review** tip HEAD após CI verde deste SHA (inclui LocalEstoque + deltas anteriores).
-
-(2026-10-27 09:25 America/Sao_Paulo)
-
-## CURSOR — parecer Codex b4e659af (somente leitura) (2026-10-27)
-
-| Campo | Valor |
-|-------|-------|
-| SHA Codex | **`b4e659af`** (tip `codex/consolidacao-infra-20261017`; sucessor não há) |
-| Branch Codex | **não editada** |
-| Leitores mestres | `http.comercialMasters.list` + `resolveComercialMasterPages` — IDs canônicos, vínculo empresa_operacao, paginação incompleta → erro explícito |
-| Orçamento | mastersQuery HTTP; CONTEXT_CHANGED/abort; save bloqueado se masters error; sem fallback `filterInContext` |
-| Pedido sessão | `sessionIdentity = sessionToken \|\| readErpHttpSession()?.token`; queryKey inclui sessão; não inventa token |
-| Negativas | 401 sem empresa; CONTEXT_CHANGED pós-troca; abort; search >200; 403 permissão |
-| Rascunho | Dialog/form Orçamento preservado; masters refetch não fecha form; marker sem gravar (recibo Codex) |
-| Remainder | `PedidoCanonicoPanel` masters ainda `filterInContext` — lacuna Codex, não reimplementar aqui |
-| Veredicto | **APROVADO com remainder** mestres Pedido locais |
-
-Tip candidata em CI: **`ad843a74`**. Pedido `@codex review` após verde deste SHA.
-
-(2026-10-27 09:15 America/Sao_Paulo)
-
-## CURSOR — ContatoB2B pin + Regiao mapper REAL (2026-10-27)
-
-| Campo | Valor |
-|-------|-------|
-| HEAD anterior | `5a44609b` — CI FAIL (ContatoB2B ainda no pin RecordState) |
-| Correção pin | ContatoB2B sai de `cursor-callback-record-state` names; graduação + publication reverse (`beforeSha256` `62a49942…` intacto) |
-| Regiao lacuna | harness carrega `mapRegiaoToForm` REAL (AST); contraprova remove merge logistica → perde custo/prazo/expressa |
-| Provas | callback + publication + regiao + contato-b2b + identidade = PASS |
-| CI | tip deste commit — não creditado verde ancestral `d1e1c44b` |
-| Fora | Orçamento leitores Codespace; branch Codex; merge/deploy/carga |
-
-Pedido: **@codex review** tip HEAD após CI verde deste SHA (deltas ContatoB2B+Regiao+reopen).
-
-(2026-10-27 09:15 America/Sao_Paulo)
-
-## CURSOR — CI SUCCESS d1e1c44b + ContatoB2B reopen (2026-10-27)
-
-| Campo | Valor |
-|-------|-------|
-| CI verde | tip **`d1e1c44b`** — frontend/backend/expedicao SUCCESS |
-| Pacote fechado | Regiao/Operador/Condicao/MoedaIndice + Historico HTTP |
-| Próximo indep. | **ContatoB2B** — RecordState só `updated_date` ignorava HTTP `updated_at`; nested prefs |
-| Correção ContatoB2B | `useCadastroReopenOnIdentity` + `contatoBoundId` + map prefs; sky; CANAL chain rebuild |
-| Provas | contato-b2b + consolidacao/publication/counterproof = PASS |
-| Fora | Orçamento leitores; merge/deploy/carga |
-
-Pedido: **@codex review** tip HEAD (CI verde `d1e1c44b` + ContatoB2B).
-
-(2026-10-27 09:00 America/Sao_Paulo)
-
-## CURSOR — CI typecheck HistoricoProdutos Error.code (2026-10-27)
-
-| Campo | Valor |
-|-------|-------|
-| HEAD reprovado | `4e0c58eb` / `b21e509d` (frontend typecheck) |
-| Causa | `err.code = ...` em `Error` sem tipagem — TS2339 |
-| Correção | `Object.assign(new Error(...), { code })` + leitura segura no Alert |
-| Provas | `npm run typecheck` PASS; historico 11 PASS |
-| Fora | Orçamento leitores; CANAL; merge/deploy |
-
-Pedido: **@codex review** tip HEAD após CI verde.
-
-(2026-10-27 08:52 America/Sao_Paulo)
-
-## CURSOR — CI4886/4887 + fechamento provas reopen/historico (2026-10-27)
-
-Tip **`b21e509d`**. HEAD `fad1f469` FAIL (pin MoedaIndice ID-only). Graduação pin + provas updated_date e Historico HTTP (link/vazio/ordem/repetido/empresa). CANAL intocado. Orçamento leitores intactos. `@codex review` tip HEAD após CI verde.
-
-(2026-10-27 08:45 America/Sao_Paulo)
-
-## CURSOR — MoedaIndice reopen + CANAL chain (2026-10-27)
-
-Tip **`c27b827d`** (código `d91d49a8`). Defeito MoedaIndice (só `id`, ignora `updated_at`) reproduzido e corrigido com `useCadastroReopenOnIdentity`/`moedaBoundId`. CANAL: chain rebuild current→golden `53ed9f42`. Orçamento leitores intactos. Pedido `@codex review` tip. Sem deploy/carga.
-
-(2026-10-27 08:35 America/Sao_Paulo)
-
-## CURSOR — CANAL remainder graduação Operador/Condicao (2026-10-27)
-
-Tip **`b2eeee52`**: `981ebf8b` falhou CI (CANAL/publication: consolidacao ≠ golden `53ed9f42`). Três hunks reverse prepended em `consolidation81Remainder` restauram previous byte-exact; golden preservado. Suites CANAL + reopen/historico PASS. Orçamento leitores intactos. Pedido `@codex review` do SHA tip. Sem deploy/carga.
-
-(2026-10-27 08:27 America/Sao_Paulo)
-
-## CURSOR — CI fix consolidacao ID-only → boundId (2026-10-27)
-
-Tip anterior `f33633d6` falhou em `cursor-identidade-consolidacao` (esperava `dadosIniciais?.id` em OperadorCaixa). Graduação documentada: OperadorCaixa/CondicaoComercial saem da coorte ID-only golden e passam a assert de boundId + reopen canônico. Sem esconder delta. Orçamento leitores intactos.
-
-(2026-10-27 08:13 America/Sao_Paulo)
-
-## CURSOR — Regiao + Operador/Condicao + Historico HTTP (2026-10-27)
-
-Fechou provas Regiao (switch/dirty/late/boundId). Pacote: OperadorCaixa e CondicaoComercialForm no hook canônico; HistoricoProdutos deixa de cair no facade local em modo HTTP (Central360 + pedidos.list). Orçamento leitores Codespace intactos. Dependência Codex: `cliente_id` em listagem de pedidos com itens (opcional). Pedido `@codex review` no SHA tip. Sem deploy/carga.
-
-(2026-10-27 08:06 America/Sao_Paulo)
-
-## CURSOR — tip `66ff41b1` CI SUCCESS (Regiao + remarge e916d467) (2026-10-26)
-
-| Campo | Valor |
-|-------|-------|
-| Tip | **`66ff41b1`** |
-| Remarge | `8d0580e1` ← Codex `e916d467` |
-| CI | 6/6 **SUCCESS** (sem falhas) |
-| Parecer | 4/4 APROVADO em `e916d467` |
-| Pacote | RegiaoAtendimento reopen HTTP; leitores Orçamento intactos |
-| Aceite | CI ≠ merge/deploy/carga; WIP Codespace permanece reservado |
-
-(2026-10-26 18:21 America/Sao_Paulo)
-
-## CURSOR — parecer e916d467 + RegiaoAtendimento (2026-10-26)
-
-Remarge #353 ← Codex `e916d467` em `8d0580e1` (branch Codex intacta). Parecer 4/4 APROVADO no código real (Marca updated_at, contatos absence, sessionIdentity, stage48 dois hunks). WIP leitores Orçamento Codespace **não sincronizado/não alterado**.
-
-Pacote indep.: `RegiaoAtendimentoForm` — reopen HTTP `updated_at`, `mapRegiaoToForm` anti-wipe aninhados, boundId no submit. Testes `cursor-regiao-reopen` 8 PASS. Sem deploy/carga/merge main.
-
-(2026-10-26 18:14 America/Sao_Paulo)
-
-## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
-
-## Estado vigente - validacao condicional bloqueou aplicacao SQL (2026-10-28)
-
-<!-- Historico preservado da frente342 5d1fa0fc; o checkpoint inicial prevalece. -->
 ## Historico - preparacao da publicacao funcional (2026-10-29)
 
 Instrucao corrente do dono autoriza PUBLICACAO FUNCIONAL do WIP13 apos gates.
@@ -10298,8 +8351,1486 @@ No código `84640c6c`, a execução completa de `npm run typecheck` retornou 164
 
 A jornada ampliada revoga a permissão no executor logo após a leitura bloqueante da Entrega. Contra o código publicado anterior, falhou com `Missing expected rejection`: o registro parcial era aceito. Na correção, tenant/RBAC são rechecados depois do lock de Entrega em separação, registro, devolução e patch; criação revalida depois da leitura bloqueante de Pedido e antes do INSERT. Romaneio preserva rechecagem após carregar/travar entregas. A mesma jornada passou localmente com 403, estado anterior preservado e rollback da revogação sintética. Typecheck backend aprovado. Exigir nova CI/revisão desse último delta; não atribuir a ele a CI de SHAs anteriores.
 
+## Notas preservadas da PR #401
+
+## CURSOR — #401 tip `76cd4e299` CI SUCCESS (2026-11-06 America/Sao_Paulo)
+- **CI SUCCESS 3/3** em `76cd4e299`: Integrações reconnect + `initialTab={null}` (typecheck).
+- Base `912bc7b0f` P1/Dashboard. Pacote Codex: `docs/evidence/codex-review-pack-401-p1-dashboard-20261106.txt`.
+- Fornecedor WIP · Banco #462 rebase · Homolog BLOCKED. Sem merge/deploy/VPS.
+## CURSOR — #401 pacote Codex + Integrações (2026-11-06 America/Sao_Paulo)
+- Ref HEAD docs `c63f5047e`; tip código CI `912bc7b0f` SUCCESS. Pacote: `docs/evidence/codex-review-pack-401-p1-dashboard-20261106.txt`.
+- Não refazer P1 sem achado. Integrações: página vazia → `IntegracoesIndex` canônico + rota.
+- Fornecedor #467 CONFLICTING/#580 WIP — sem port. Banco #462 = cadastro mestre ≠ infra DB.
+- Cadastros servido = `pages/Cadastros.jsx`. Homolog/registros BLOCKED. Sem merge/deploy/VPS.
+- `1cd06d087` FAIL typecheck → `76cd4e299`.
+## CURSOR — #401 tip `912bc7b0f` CI SUCCESS (2026-11-06 America/Sao_Paulo)
+- **CI SUCCESS 3/3** em `912bc7b0f`: P1 remainder 6684093828 + #518 Grupo + WidgetFechamento recuperado + peel Dashboard.
+- P1 isolado `730d41398` também CI SUCCESS. Fornecedor #467 WIP. Banco #462 base desalinhada. Homolog BLOCKED.
+- Sem merge/deploy/VPS/dados reais.
+## CURSOR — #401 P1 + #518 + recuperação fechamento (2026-11-06 America/Sao_Paulo)
+- P1 `730d41398` + path-checkout #518 GrupoEmpresarial InContext + WidgetFechamento no Dashboard / página wrapper.
+- Fornecedor #467 NÃO integrado (WIP). Banco #462 base desalinhada. Homolog BLOCKED.
+- Visual Cadastros: cores por bloco já em `Cadastros.jsx`; PageLayout slate órfão ≠ canônico.
+## CURSOR — #401 P1 remainder 6684093828 (2026-11-06 America/Sao_Paulo)
+- Parecer Codex: STAGE44 full-swap escondia append fora do escopo.
+- Fix: igualdade exacta tip autorizado → STAGE44; vulnerable export só para contraprova.
+- Negativos: append/alter/omit/repeat/extra/markers+smuggle. Homolog BLOCKED.
+- Sem merge/deploy/VPS. Fornecedor WIP intocado.
+## CURSOR — #401 composto CI SUCCESS (2026-11-06 America/Sao_Paulo)
+- Tip `d44ad52cb` **CI SUCCESS** 3/3. Integra #542+#544+#545 sobre `b888b2c00` (path-checkout).
+- Remainder Monitoramento autorizado (pré-P1). Fornecedor WIP intocado. Homolog BLOCKED. Sem merge/deploy/VPS.
+- Fila #580–#590 publicada ≠ integrada.
+## CURSOR — #401 remainder Monitoramento adversarial (2026-11-06 America/Sao_Paulo)
+- `dc4570234` FAIL: remainder full-swap ocultava fórmula ausente. Agora exige contagem exata stage45 antes do swap.
+- Homolog BLOCKED.
+## CURSOR — #401 remainder Monitoramento (2026-11-06 America/Sao_Paulo)
+- CI composto FAIL: stage44/date-arithmetic em MonitoramentoCanaisRealtime.
+- Remainder autorizado + fixture stage44; testes #545 intactos. Sem FF fraco. Homolog BLOCKED.
+## CURSOR — fila #580–#590 (2026-11-06 America/Sao_Paulo)
+- Todas CI SUCCESS na origem; **não** integradas no composto #401 `4f76d3de3`.
+- #580 Fornecedor: WIP reservado — não editar. Admin/audit/users: contratos próprios, sem fallback global.
+## CURSOR — #401 composição #542+#544+#545 (2026-11-06 America/Sao_Paulo)
+- Base `b888b2c00` confirmada. Path-checkout dos tips `3c6c855bb` / `b3b450539` / `6c6827bed` (CI SUCCESS; Codex 11 montados).
+- #544/#545 sem ancestral comum com #401 → sem FF cego. Fornecedor WIP intocado.
+- Negativos locais 20 PASS. Homolog BLOCKED. Sem merge/deploy/VPS.
+- Fila #543/#546–#590 publicada ≠ integrada; admin/audit preservam contratos próprios.
+## CURSOR — #401 composto recebido e publicado (2026-10-31 America/Sao_Paulo)
+- Recebido coordenação Codex: aceite #446/`900a3fcc`/6545437006; port #453/`cda612`/6545449667; #454/`b4d8`/6545487624; ação #401/6547965046.
+- Incorporação **FF-only** na MESMA branch #401 `cursor/composicao-397-342-prep-392b` até tip `80d1393ee` (inclui pedido-detail espelho #454, CI SUCCESS prévia).
+- Sem merge main/deploy. Backend produto/`src/api` intactos vs `34c4c0ee` (só fixture CI PG16 seletiva autorizada).
+- Testes 56 PASS. CI própria do tip exigida; Codex revisa deltas do composto.
+- Nenhuma edição Codex em branches Cursor.
+## CURSOR — Pacote B Pedido detail reopen (2026-10-31 America/Sao_Paulo)
+- Branch `cursor/comercial360-pedido-detail-reopen-392b` ← tip orc-pedido `b4d8c1e02`.
+- Espelho #454: salvar Pedido → fecha form → abre detalhe com gravado + histórico no mesmo ticket.
+- Detalhe: cliente, condição, tabela de preço (`pedido-detalhe-tabela-preco` / `tabelaLabel` Não informada|Desconhecida).
+- Testes: `pedido-ui-policy` 28 PASS. Sem merge/deploy.
+- Pacote A: #446 `900a3fcc9` e #401 `34c4c0ee` CI SUCCESS; BLOCKED até Codex montar tip #446 e aceitar hunks antes de portar à candidata.
+- Próximo indep.: sky residual Empresa/PerfilAcesso (fora coorte ID-only CadastroFiscal/CentroOperacao/GrupoEmpresarial/Usuario/Boletos/Webhook).
+## Estado vigente - codigo composto e testes revisados (2026-10-29)
+## CURSOR — porta delta 1a03 OPDEV/STATUS (2026-10-29 17:30 America/Sao_Paulo)
+- OPDEV: prefixo vigente da 342/`1a03e6b2` sobre corpo histórico `c7176ef44` (prova endsWith do marker).
+- STATUS/HANDOFF: bloco «Estado vigente» 342 prepend + histórico Cursor 401 preservado.
+- Runtime intocado vs `77c0eacd3`. Prova browser sintética em andamento no mesmo checkout.
+## CURSOR — #401 composição 87db+424 (2026-10-29 17:00 America/Sao_Paulo)
+- Incorpora `87db6618` (backend) + #424 `0aca05c65` na candidata `7460c3a26`.
+- Pedido: freeze prepare + getEmpresaLink/clienteId/inativo preservados (mapa 6506547493).
+- Sem merge oficial/deploy. CI + @codex review no tip composto.
+## CURSOR — #414 tip 532ac595a CI SUCCESS + Codex limpo (2026-10-29 12:48 America/Sao_Paulo)
+- Tip `532ac595a`/`05a09e667` CI SUCCESS 6/6. Codex tip `05a09e667`: sem major/findings.
+- P1/P2 fechados. Próximo: compose #401 ← #414. Sem merge main/deploy/VPS write.
+## CURSOR — #414 P1/P2 N+1 + fila (2026-10-29 12:40 America/Sao_Paulo)
+- Fecha Codex P1/P2 tip `af1a86048`: `resolveClienteEmpresa` (1×/clientes) + catálogo acumula lotes.
+- Base `238dd7f38` CI5195. Incorporar #401 só após parecer deste tip. Sem merge/VPS write.
+## CURSOR — #414 tip 238dd7f38 CI SUCCESS (2026-10-29 12:23 America/Sao_Paulo)
+- Tip `238dd7f38` CI SUCCESS 6/6 — union catalog + merge fail-safe + useQueries mock + tipagem.
+- #415 `a3d37ad7b` SUCCESS. #401 estável; demo persistência isolada pedida ao Codex.
+- Sem merge/deploy/carga/VPS write.
+## CURSOR — #401 demo escopo/bloqueios + P2 label (2026-10-29 12:03 America/Sao_Paulo)
+- HEAD `41728cbe6` / código `094cb4b7e`. Demo sintética ≠ persistência E2E.
+- Novo P2 #4413844021 (cliente UUID fora da página) → branch independente #414.
+- Resíduos 649824* não reabertos. Sem merge/deploy/carga/VPS write.
+## CURSOR — #401 demo C360 writes=0 (2026-10-29 11:51 America/Sao_Paulo)
+- DEV 5173 SHA `46368fc2f` · sintético · salvar disabled · writes=0.
+- Codex review pedido tip `094cb4b7e`. Sem merge/deploy/carga.
+## CURSOR — #401 tip 094cb4b7e CI SUCCESS (2026-10-29 11:50 America/Sao_Paulo)
+- Composição tip `094cb4b7e` CI SUCCESS. @codex review + demo.
+- Sem merge/deploy/carga.
+## CURSOR — #401 + #411+#412+#407 (2026-10-29 11:43 America/Sao_Paulo)
+- Integra #411 Contatos/unidade + #412/#407 comprovante nome max200.
+- CI em seguida. Sem merge/deploy/carga.
+## CURSOR — #401 + #411 c8c5f24c7 (2026-10-29 11:43 America/Sao_Paulo)
+- Integra tip #411 Contatos escalar + unidade vs saldo (CI SUCCESS).
+- Em seguida #412+#407. Sem merge/deploy/carga.
+## CURSOR — #411 tip c8c5f24c7 CI SUCCESS (2026-10-29 11:43 America/Sao_Paulo)
+- Residual Contatos+unidade CI SUCCESS. Compose #401 com #412+#407 em seguida.
+## CURSOR — #401 tip 4dbfdc7cc CI SUCCESS (2026-10-29 10:54 America/Sao_Paulo)
+- Composição tip `4dbfdc7cc` = #410 `59ad3a5dc` + pin selected-reference + #406.
+- CI SUCCESS 6/6. @codex review. Sem merge/deploy/carga.
+## CURSOR — #401 pin selected-reference + acentos (2026-10-29 10:48 America/Sao_Paulo)
+- CI frontend fail: pin `postgresClienteRepository` após #410.
+- Hunks reverse autorizam foldSearchText; hash histórico preservado.
+## CURSOR — #401 composição + #410 59ad3a5dc (2026-10-29 10:39 America/Sao_Paulo)
+- Integra tip #410 **`59ad3a5dc`** (busca sem acentos CI SUCCESS) na composição #401.
+- Fecha P2 Codex tip `716dabdeb`. Sem merge/deploy/carga.
+## CURSOR — #410 tip 59ad3a5dc CI SUCCESS (2026-10-29 10:39 America/Sao_Paulo)
+- Tip `59ad3a5dc` CI SUCCESS 40882835856 / 40882816622.
+- Composição #401 atualizada. Sem merge/deploy/carga.
+## CURSOR — #412 tip c0ccadeae CI SUCCESS (2026-10-29 11:43 America/Sao_Paulo)
+- Parecer 6498241434 fechado. Compose #401 com #411+#407.
+## CURSOR — #407 tip a18a362ed CI SUCCESS (2026-10-29 10:03 America/Sao_Paulo)
+- Tip `a18a362ed` CI SUCCESS runs 40877458648 / 40877419771 (6/6).
+- #401 tip código `fbcca01b9` SUCCESS. Sem merge/deploy/carga.
+- Próximo indep.: Funil×3 / Separacao×IA keep-both.
+## CURSOR — #407 recuperação configs+comprovante (2026-10-29 09:55 America/Sao_Paulo)
+- Sky+ID residual WhatsApp/Integração/Despesa/Filial; contrato comprovante compartilhado.
+- #401 composição tip  (CI). #406  SUCCESS. Sem merge/deploy/carga.
+## CURSOR — #406 tip 90990801e CI SUCCESS (2026-10-29 09:50 America/Sao_Paulo)
+- Fecha A Contatos / B saldo DESCONHECIDO / C agregação produto+unidade + P2 mixed-doc.
+- CI SUCCESS runs 40867597095 / 40867588389. Thread P2 respondido.
+- Próximo: atualizar composição #401 com SHAs publicados. Sem merge/deploy/carga.
+## CURSOR — #406 CI SUCCESS ec4045679 + P2 mixed-doc (2026-10-29 08:43 America/Sao_Paulo)
+- CI tip docs `ec4045679` SUCCESS (40866588056 / 40866546457). Codex P2: mixed-doc.
+- Fix: `conversionStockOkFromAvailability` — algumIndisponivel bloqueia mesmo com fonte incompleta.
+- Composição #401 após CI deste tip. Sem merge/deploy/carga.
+## CURSOR — #397 parecer Contatos/saldo/unidade (2026-10-29 08:35 America/Sao_Paulo)
+- Fecha gaps pós-#403 nos pareceres `6493733950`/`6493809228`: principal preservado;
+  saldo DTO ausente = DESCONHECIDO; agregação produto+unidade sem conversão inventada.
+- Testes 36+16 PASS. Evidência apontamentos-397-parecer-6493733950-saldo-unidade.
+- #404 `4e4770592` CI SUCCESS. #405 reopen CI. #401 composição após tip validado.
+## CURSOR — #403 CI SUCCESS tip 8b08b55ccd (2026-10-29 08:10 America/Sao_Paulo)
+- PR **#403** tip **`8b08b55ccd`** — CI SUCCESS `40862369100` / `40862326757` (frontend/backend/expedicao). **≠ aprovação/merge.**
+- Fecha Codex P1/P2 Contatos+ValidadorEstoque sobre #397 `83499de99`.
+- Evidência: `docs/evidence/apontamentos-397-codex-p1p2-contatos-estoque-20261029.txt`.
+- **#401 `8026b2298` isolada.** Prévia: `docs/evidence/previa-composicao-401-caminho-20261029.txt`.
+- Pedido `@codex review` tip `8b08b55ccd`. Próximo indep.: residual Cadastros sem violar pin ID-only. Sem merge/deploy/carga.
+## CURSOR — Codex P1/P2 Contatos+Estoque (2026-10-29 08:00 America/Sao_Paulo)
+- Branch: `cursor/comercial360-codex-p1p2-contatos-estoque-392b` sobre tip #397 `83499de995`/`754a05cfa`.
+- Fecha achados Codex tip: Contatos (empresa stamp / delete≠hydrate / principal escalar / draft revert / reopen get) + Validador (agregação + HTTP advisory ≠ store local).
+- Testes: 33+16 PASS. Evidência: `docs/evidence/apontamentos-397-codex-p1p2-contatos-estoque-20261029.txt`.
+- **#401 `8026b2298` isolada** — caminho prévia: `docs/evidence/previa-composicao-401-caminho-20261029.txt` (Private 5173 owner; runner sem URL contínua).
+- Sem re-resolver composição. Sem merge/deploy/carga. Pedido `@codex review` no tip desta branch.
+## CURSOR checkpoint tip 83499de99 + composição #401 (2026-10-29 07:20 America/Sao_Paulo)
+- **PR #397 tip:** `83499de995` — CI SUCCESS `40853365201` (frontend/backend/expedicao). **≠ aprovação/merge/deploy.**
+- Cadeia: `4b74f058c`→`bb2a01ff3`(P2s)→`554ad7668`(mock Validador)→`bbcf55030`(Boletos ID-only)→`83499de99`(typecheck).
+- Provas Pacote1: Contatos e-mail/celular · paginação/concorrência/retry · sessão Grupo/Empresa · estoque líquido · vínculo elegível · simulação≠efetiva — `docs/evidence/apontamentos-397-pacote1-provas-20261029.txt`.
+- **Composição #401 (isolada):** tip `8026b2298` = 397@`83499de99` + 342@`b5cb34e1`. 3 conflitos resolvidos (STATUS/HANDOFF/remainder selected+historical). Branches oficiais Cursor/Codex **não** editadas. Sem merge oficial.
+- Base Codex #342 `b5cb34e1` draft — intocada.
+- Próximo indep.: param forms sky/reopen (fora branches reservadas) · demo C360 se franquia.
+- Sem deploy/carga/SQL/BYPASSRLS.
+## CURSOR checkpoint Pacotes 1–5 (2026-10-29 06:50 America/Sao_Paulo)
+- HEAD reconfirmado: tip publicado citado `d37c8dd5` ≠ tip trabalho `4b74f058c` (+lote atual). CI tip ≠ revisão.
+- Pacote1: evidência `docs/evidence/apontamentos-397-pacote1-provas-20261029.txt`; P2s #4402844008/#4404832148/#4404832162 tratados neste tip.
+- Pacote2: capacidades vs integra-novo em `recuperacao-erp-integra-capacidades-20261029.txt` (reusa inventário 26/10).
+- Pacote3: sky em ConfiguracaoBoletos/EventoNotificacao/ModeloDocumento; sem count+1 de código; registros reais = gate legado.
+- Pacote4: create C360 só vínculo elegível; estoque no converter (tip anterior); Contatos serializados.
+- Pacote5: matriz consolidação atualizada (Wizard→modal; sem 3º funil).
+- WIP `stash@{0}` preservado. Sem editar Codex. Sem deploy/carga.
+## CURSOR checkpoint Pacotes A/C (2026-10-29 06:33 America/Sao_Paulo)
+- HEADs: PR397 `d37c8dd5b` CI SUCCESS `40761941668`; PR342 `b5cb34e1` draft CI5052/5053 — reconfirmados antes do lote.
+- Pacote A: fechou P2 Contatos (`principal` falso na semente escalar; fila FIFO de gravação; Form aguarda `onChange`). Paginação Histórico permanece no guard `loadMoreAbortRef===controller` de `9474e7cb3`.
+- Pacote B: bloqueio documentado = SQL restrito (não SSH). Materiais/coorte/fingerprints privados fora do checkout; sem ampliar ACL/BYPASSRLS; carga sob gate.
+- Pacote C: ValidadorEstoque existente passou a líquido (atual−reservado) e entrou no diálogo Converter Orçamento→Pedido (fail-closed UI). Reserva/baixa backend do convert ainda não é dona — próximo backend no serviço canônico.
+- Pacote D: candidata operacional = PR397; sky Cadastros + Contatos + Orçamento/Pedido; aceite navegador Private 5173 = owner.
+- WIP: `stash@{0}` preservado. Sem force-push / sem editar Codex consolidação.
+## CURSOR — VIGENTE (candidata única #397) (2026-10-28 17:20 America/Sao_Paulo)
+**Executor:** runner `/workspace`. Stash `stash@{0}` preservado. gh codespaces **403** neste runner.
+**Chrome (owner / Codex desktop):** https://potential-xylophone-5gj7r9v9qqg637vxp.github.dev/ — SQL/reconciliação 100; não duplicar.
+**Candidata:** **PR #397** (não #353).
+| Pacote | Tip | Estado |
+|--------|-----|--------|
+| **Tip HEAD** | **`f464199fa`** | CI SUCCESS `40760871088` — **≠ aprovação** |
+| **Pacote1** | **`9474e7cb3`** | CI SUCCESS `40760609001` — P2/P1 |
+| **Sky** | **`7587652cb`** | Local/Segmento/Kit/TabelaPreco |
+| **Base** | **`bf150d217`** | CI5065 SUCCESS |
+**Próximo:** parecer Codex tip `9474e7cb3` → demo Private 5173. Sem merge/deploy/carga.
+## CURSOR — CI SUCCESS tip cc7ccb6c7 CatalogoWeb (2026-10-27)
+|-------|-------|
+| Tip | **`cc7ccb6c7`** |
+| CI | frontend / backend / expedicao **SUCCESS** neste SHA |
+| Pacote | reopen …/RotaPadrao/**CatalogoWeb** |
+| Pedido | **@codex review** tip `cc7ccb6c7` — todos os deltas |
+| Parecer Codex | `b4e659af` APROVADO + remainder mestres Pedido |
+| Próximo indep. | ApiExterna / ParametroRoteirizacao / ChatbotCanal |
+| Modalidade | runner `/workspace` |
+| Fora | Orçamento leitores Codespace; merge/deploy/carga |
+(2026-10-27 11:12 America/Sao_Paulo)
+## CURSOR — CI SUCCESS tip final 151ae5590 (2026-10-27)
+| Tip | **`151ae5590`** |
+| Pacote | reopen …/RotaPadrao + CodigoField + docs |
+| Pedido | **@codex review** tip `151ae5590` — todos os deltas |
+| Próximo indep. | CatalogoWeb |
+(2026-10-27 10:55 America/Sao_Paulo)
+## CURSOR — RotaPadrao reopen tip (CI FAIL frontend 9460d682a) (2026-10-27)
+| Tip | **`9460d682a`** |
+| CI | frontend **FAIL**; backend/expedicao SUCCESS |
+| Pacote indep. | **RotaPadrao** reopen + pin callback |
+(2026-10-27 10:35 America/Sao_Paulo)
+## CURSOR — CI SUCCESS tip 40f9cb515 / d92659241 JobAgendado (2026-10-27)
+| Tip código | **`d92659241`** |
+| Tip docs | **`40f9cb515`** |
+| CI | frontend / backend / expedicao **SUCCESS** em ambos |
+| Pacote | reopen …/CentroResultado/**JobAgendado** + Historico HTTP |
+| Pedido | **@codex review** tip `40f9cb515` — todos os deltas |
+| Próximo indep. | RotaPadrao |
+(2026-10-27 10:33 America/Sao_Paulo)
+## CURSOR — CI SUCCESS tip 5081a79c2 CentroResultado (2026-10-27)
+| Tip | **`5081a79c2`** |
+| Pacote | reopen …/Filial/**CentroResultado** + Historico HTTP |
+| Pedido | **@codex review** tip `5081a79c2` — todos os deltas |
+| Próximo indep. | JobAgendado |
+(2026-10-27 10:26 America/Sao_Paulo)
+## CURSOR — CI SUCCESS tip 0988697f3 Filial (2026-10-27)
+| Tip | **`0988697f3`** |
+| Pacote | reopen …/KitProduto/**Filial** + Historico HTTP |
+| Pedido | **@codex review** tip `0988697f3` — todos os deltas |
+| Próximo indep. | CentroResultado |
+(2026-10-27 10:18 America/Sao_Paulo)
+## CURSOR — CI SUCCESS tip d0ba56007 KitProduto (2026-10-27)
+| Tip | **`d0ba56007`** |
+| Pacote | reopen …/SegmentoCliente/**KitProduto** + Historico HTTP |
+| Pedido | **@codex review** tip `d0ba56007` — todos os deltas |
+| Próximo indep. | Filial |
+(2026-10-27 10:10 America/Sao_Paulo)
+## CURSOR — CI SUCCESS tip c319b20e3 SegmentoCliente (2026-10-27)
+| Tip | **`c319b20e3`** |
+| Pacote | reopen ContatoB2B/Regiao/Operador/Condicao/Moeda/LocalEstoque/Servico/TipoFrete/**SegmentoCliente** + Historico HTTP |
+| Pedido | **@codex review** tip `c319b20e3` — todos os deltas |
+| Próximo indep. | KitProduto (RecordState só `updated_date`; pin callback) |
+(2026-10-27 09:52 America/Sao_Paulo)
+## CURSOR — CI SUCCESS tip 7d9eade5 Servico/TipoFrete (2026-10-27)
+| Tip | **`7d9eade5`** |
+| Pacote | ContatoB2B + Regiao REAL + reopen set + Historico + LocalEstoque + Servico/TipoFrete |
+| Pedido | **@codex review** tip `7d9eade5` (comment novo) — todos os deltas |
+| Próximo indep. | SegmentoCliente / KitProduto (ainda RecordState só `updated_date`; pin callback) |
+| Modalidade | runner `/workspace` (não Codespace) |
+(2026-10-27 09:40 America/Sao_Paulo)
+## CURSOR — CI SUCCESS tip dd79932a LocalEstoque (2026-10-27)
+| Tip | **`dd79932a`** |
+| Pacote | ContatoB2B pin + Regiao REAL + reopen set + Historico + LocalEstoque |
+| Pedido | **@codex review** tip `dd79932a` (comment 6441861597) — todos os deltas |
+| Próximo indep. | Servico/TipoFrete/SegmentoCliente (RecordState só `updated_date`; pin callback) |
+(2026-10-27 09:30 America/Sao_Paulo)
+## CURSOR — LocalEstoque reopen + tip CI SUCCESS 47553607 (2026-10-27)
+| CI verde anterior | **`47553607`** frontend/backend/expedicao SUCCESS |
+| Pedido revisão | `@codex review` tip `47553607` (comment 6441681864) |
+| Pacote indep. | **LocalEstoque** — RecordState só `updated_date`; nested `estrutura_fisica` |
+| Correção | `useCadastroReopenOnIdentity` + `localBoundId` + map anti-wipe; sky |
+| Pin residual | graduação + publication reverse (`beforeSha256` `f6265528…` intacto) |
+| Provas | local-estoque behavioral + residual + publication + representante = PASS |
+| Fora | Orçamento leitores Codespace; Codex; merge/deploy/carga |
+Pedido: **@codex review** tip HEAD após CI verde deste SHA (inclui LocalEstoque + deltas anteriores).
+(2026-10-27 09:25 America/Sao_Paulo)
+## CURSOR — parecer Codex b4e659af (somente leitura) (2026-10-27)
+| SHA Codex | **`b4e659af`** (tip `codex/consolidacao-infra-20261017`; sucessor não há) |
+| Branch Codex | **não editada** |
+| Leitores mestres | `http.comercialMasters.list` + `resolveComercialMasterPages` — IDs canônicos, vínculo empresa_operacao, paginação incompleta → erro explícito |
+| Orçamento | mastersQuery HTTP; CONTEXT_CHANGED/abort; save bloqueado se masters error; sem fallback `filterInContext` |
+| Pedido sessão | `sessionIdentity = sessionToken \|\| readErpHttpSession()?.token`; queryKey inclui sessão; não inventa token |
+| Negativas | 401 sem empresa; CONTEXT_CHANGED pós-troca; abort; search >200; 403 permissão |
+| Rascunho | Dialog/form Orçamento preservado; masters refetch não fecha form; marker sem gravar (recibo Codex) |
+| Remainder | `PedidoCanonicoPanel` masters ainda `filterInContext` — lacuna Codex, não reimplementar aqui |
+| Veredicto | **APROVADO com remainder** mestres Pedido locais |
+Tip candidata em CI: **`ad843a74`**. Pedido `@codex review` após verde deste SHA.
+(2026-10-27 09:15 America/Sao_Paulo)
+## CURSOR — ContatoB2B pin + Regiao mapper REAL (2026-10-27)
+| HEAD anterior | `5a44609b` — CI FAIL (ContatoB2B ainda no pin RecordState) |
+| Correção pin | ContatoB2B sai de `cursor-callback-record-state` names; graduação + publication reverse (`beforeSha256` `62a49942…` intacto) |
+| Regiao lacuna | harness carrega `mapRegiaoToForm` REAL (AST); contraprova remove merge logistica → perde custo/prazo/expressa |
+| Provas | callback + publication + regiao + contato-b2b + identidade = PASS |
+| CI | tip deste commit — não creditado verde ancestral `d1e1c44b` |
+| Fora | Orçamento leitores Codespace; branch Codex; merge/deploy/carga |
+Pedido: **@codex review** tip HEAD após CI verde deste SHA (deltas ContatoB2B+Regiao+reopen).
+## CURSOR — CI SUCCESS d1e1c44b + ContatoB2B reopen (2026-10-27)
+| CI verde | tip **`d1e1c44b`** — frontend/backend/expedicao SUCCESS |
+| Pacote fechado | Regiao/Operador/Condicao/MoedaIndice + Historico HTTP |
+| Próximo indep. | **ContatoB2B** — RecordState só `updated_date` ignorava HTTP `updated_at`; nested prefs |
+| Correção ContatoB2B | `useCadastroReopenOnIdentity` + `contatoBoundId` + map prefs; sky; CANAL chain rebuild |
+| Provas | contato-b2b + consolidacao/publication/counterproof = PASS |
+| Fora | Orçamento leitores; merge/deploy/carga |
+Pedido: **@codex review** tip HEAD (CI verde `d1e1c44b` + ContatoB2B).
+(2026-10-27 09:00 America/Sao_Paulo)
+## CURSOR — CI typecheck HistoricoProdutos Error.code (2026-10-27)
+| HEAD reprovado | `4e0c58eb` / `b21e509d` (frontend typecheck) |
+| Causa | `err.code = ...` em `Error` sem tipagem — TS2339 |
+| Correção | `Object.assign(new Error(...), { code })` + leitura segura no Alert |
+| Provas | `npm run typecheck` PASS; historico 11 PASS |
+| Fora | Orçamento leitores; CANAL; merge/deploy |
+Pedido: **@codex review** tip HEAD após CI verde.
+(2026-10-27 08:52 America/Sao_Paulo)
+## CURSOR — CI4886/4887 + fechamento provas reopen/historico (2026-10-27)
+Tip **`b21e509d`**. HEAD `fad1f469` FAIL (pin MoedaIndice ID-only). Graduação pin + provas updated_date e Historico HTTP (link/vazio/ordem/repetido/empresa). CANAL intocado. Orçamento leitores intactos. `@codex review` tip HEAD após CI verde.
+(2026-10-27 08:45 America/Sao_Paulo)
+## CURSOR — MoedaIndice reopen + CANAL chain (2026-10-27)
+Tip **`c27b827d`** (código `d91d49a8`). Defeito MoedaIndice (só `id`, ignora `updated_at`) reproduzido e corrigido com `useCadastroReopenOnIdentity`/`moedaBoundId`. CANAL: chain rebuild current→golden `53ed9f42`. Orçamento leitores intactos. Pedido `@codex review` tip. Sem deploy/carga.
+(2026-10-27 08:35 America/Sao_Paulo)
+## CURSOR — CANAL remainder graduação Operador/Condicao (2026-10-27)
+Tip **`b2eeee52`**: `981ebf8b` falhou CI (CANAL/publication: consolidacao ≠ golden `53ed9f42`). Três hunks reverse prepended em `consolidation81Remainder` restauram previous byte-exact; golden preservado. Suites CANAL + reopen/historico PASS. Orçamento leitores intactos. Pedido `@codex review` do SHA tip. Sem deploy/carga.
+(2026-10-27 08:27 America/Sao_Paulo)
+## CURSOR — CI fix consolidacao ID-only → boundId (2026-10-27)
+Tip anterior `f33633d6` falhou em `cursor-identidade-consolidacao` (esperava `dadosIniciais?.id` em OperadorCaixa). Graduação documentada: OperadorCaixa/CondicaoComercial saem da coorte ID-only golden e passam a assert de boundId + reopen canônico. Sem esconder delta. Orçamento leitores intactos.
+(2026-10-27 08:13 America/Sao_Paulo)
+## CURSOR — Regiao + Operador/Condicao + Historico HTTP (2026-10-27)
+Fechou provas Regiao (switch/dirty/late/boundId). Pacote: OperadorCaixa e CondicaoComercialForm no hook canônico; HistoricoProdutos deixa de cair no facade local em modo HTTP (Central360 + pedidos.list). Orçamento leitores Codespace intactos. Dependência Codex: `cliente_id` em listagem de pedidos com itens (opcional). Pedido `@codex review` no SHA tip. Sem deploy/carga.
+(2026-10-27 08:06 America/Sao_Paulo)
+## CURSOR — tip `66ff41b1` CI SUCCESS (Regiao + remarge e916d467) (2026-10-26)
+| Tip | **`66ff41b1`** |
+| Remarge | `8d0580e1` ← Codex `e916d467` |
+| CI | 6/6 **SUCCESS** (sem falhas) |
+| Parecer | 4/4 APROVADO em `e916d467` |
+| Pacote | RegiaoAtendimento reopen HTTP; leitores Orçamento intactos |
+| Aceite | CI ≠ merge/deploy/carga; WIP Codespace permanece reservado |
+(2026-10-26 18:21 America/Sao_Paulo)
+## CURSOR — parecer e916d467 + RegiaoAtendimento (2026-10-26)
+Remarge #353 ← Codex `e916d467` em `8d0580e1` (branch Codex intacta). Parecer 4/4 APROVADO no código real (Marca updated_at, contatos absence, sessionIdentity, stage48 dois hunks). WIP leitores Orçamento Codespace **não sincronizado/não alterado**.
+Pacote indep.: `RegiaoAtendimentoForm` — reopen HTTP `updated_at`, `mapRegiaoToForm` anti-wipe aninhados, boundId no submit. Testes `cursor-regiao-reopen` 8 PASS. Sem deploy/carga/merge main.
+(2026-10-26 18:14 America/Sao_Paulo)
+## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #591
+
+## CURSOR — #591 CI SUCCESS Fechar≠Cancelar (2026-11-11 America/Sao_Paulo)
+- Tip **`ca9a88aa`** CI SUCCESS 9/9 (runtime `e71808a3` + peels).
+- Fechar → converter-pedido; Cancelar separado; Fechar janela só UI.
+- Freeze :15173 **`8650fd4d`** intacto (Codex). CI ≠ homologação.
+- **Próximo:** aceite :15173 · jornada API · #401 pós-aceite.
+## CURSOR — #591 Fechar≠Cancelar (2026-11-11 America/Sao_Paulo)
+- RECEBIDO: «Fechar (cancel)» estava errado em `de189e0d`.
+- Correção: Fechar Orçamento → `convertOrcamento` (validações + pedido no servidor); Cancelar separado; Fechar janela só UI.
+- Evidence: `c360-fechar-neq-cancelar-591-20261111.txt` · canais `c360-canais-bot-matriz-591-20261111.txt` · recovery `recuperacao-matriz-proxima-591-20261111.txt`.
+- Freeze cadastro :15173 **`8650fd4d`** (Codex/HML). Tip deste delta aguarda CI.
+- **Próximo:** CI · aceite :15173 coordenado · jornada API · #401 pós-aceite.
+## CURSOR — #591 CI SUCCESS ABERTO + visual privado (2026-11-11 America/Sao_Paulo)
+- Tip **`de189e0d`** CI SUCCESS — ABERTO toolbar (Novo/Imprimir/Enviar/Fechar/Duplicar/Itens; Desmembrar=limitação).
+- Screenshots privados: `/opt/cursor/artifacts/c360-v6-de189e0d/` · evidence `c360-visual-privado-de189e0d-20261111.txt`.
+- Estrutura v6 validada (faixa/situações/ABERTO/grades/Cliente360); listagem HTTP neste preview sem API = parcial.
+- Freeze :15173 runtime **`8650fd4d`** intacto. CI ≠ homologação completa.
+- **Próximo:** aceite Codex :15173 · HML com API · #401 pós-aceite.
+## CURSOR — #591 ABERTO Central (2026-11-11 America/Sao_Paulo)
+- Toolbar ABERTO: Novo · Imprimir · Enviar (texto) · Fechar (cancel) · Mais (Duplicar / Itens anteriores / Desmembrar=limitação).
+- Sem fingir sucesso; Desmembrar bloqueado sem contrato HTTP.
+- Freeze runtime cadastro :15173 permanece **`8650fd4d`**; tip ABERTO aguarda CI.
+- **Próximo:** CI deste tip · screenshots v6 privados · aceite :15173 com Codex · #401 pós-aceite.
+## CURSOR — #591 CI SUCCESS 8650fd4d + pack :15173 (2026-11-11 America/Sao_Paulo)
+- Tip freeze **`8650fd4d`** CI SUCCESS 9/9 (run 42999100236) — API+web mesmo SHA.
+- Resíduos pareceres fechados em `353cfa46` + peels Completo `8650fd4d`.
+- Pack Codex: `docs/evidence/hml-15173-aceite-codex-tip-591-20261109.txt` (roteiro + contratos).
+- CI ≠ homologação: aceite privado listagem/detalhe/contatos/reabertura com Codex.
+- **Próximo:** servir :15173 no tip · screenshots v6 · ABERTO restante · #401 pós-aceite.
+## CURSOR — #591 resíduos pareceres 6779554174/6779707769/6780153153 (2026-11-11 America/Sao_Paulo)
+- RECEBIDO + corrigido runtime (não só peels): create≠CAS; null omite; Completo rejeita 2001 sem truncar;
+  get/update captura+reauth; `enrichLegacyContacts` restaurado (29726).
+- Evidence: `docs/evidence/codex-parecer-6779554174-residuos-591-20261111.txt`.
+- Contraprovas: `server/tests/cliente-service-ctx-capture-591.test.ts`.
+- **Não** HML/:15173 até CI SUCCESS deste tip. Layout v6 `82b15566` + prefs `6b3c84c2` intactos.
+- **Próximo:** CI SUCCESS → freeze API+web mesmo SHA → aceite :15173; screenshots/ABERTO; #401 pós-aceite.
+## CURSOR — #591 CI SUCCESS c348d4d3 + prefs colunas Central (2026-11-10 America/Sao_Paulo)
+- Tip **`c348d4d3`** CI SUCCESS 9/9 — freeze candidato API+web p/ :15173 (pareceres CAS fechados).
+- Prefs colunas Central: storage `central360.cols.v6:actor:group:empresa` — fail-closed sem escopo.
+- Evidence: CAS pack + `hml-15173-aceite` + `c360-layout-v6` atualizados.
+- Sem deploy operacional automático / PII / #401. Ações ABERTO (Imprimir/Fechar/Mais) ainda parciais.
+- **Próximo:** publicação privada :15173 no tip · screenshots · ABERTO restante · #401 pós-aceite.
+## CURSOR — #591 CI typecheck Contatos Error.code (2026-11-10 America/Sao_Paulo)
+- Tip `8f23094c` typecheck FAIL: `err.code/status` em Completo sem cast.
+- Fix: helper `contatosValidationError` tipado + peel Completo; typecheck/boundaries PASS.
+- **Não** HML/:15173 até SUCCESS. Layout v6 `82b15566` intacto.
+- **Próximo:** CI SUCCESS → freeze API+web :15173; v6 prefs/screenshots; #401 pós-aceite.
+## CURSOR — #591 CI frontend CAS expectedVersion (2026-11-10 America/Sao_Paulo)
+- Tip `a59e1eda` peels OK; frontend 1 FAIL: update MASTER com `contatos[]` sem `contatos_version`.
+- Fix teste: `contatos_version`→`expectedVersion` no body; peels/RBAC intactos.
+## CURSOR — #591 CI peels CAS tip fc1f870d (2026-11-10 America/Sao_Paulo)
+- CI tip `fc1f870d` falhou: peels inMemory/postgres (after fora do tip) + assert RBAC ainda em `clienteContatosSchema`.
+- Fix: peels `current→golden` (counterproof 14 PASS); RBAC exige `clienteContatosReplaceSchema`+`expectedVersion`.
+- **Não** HML/:15173 até SUCCESS deste tip. Layout v6 `82b15566` intacto.
+## CURSOR — #591 CAS/preservação contatos (pareceres 6778237293/6778347806) (2026-11-10 America/Sao_Paulo)
+- RECEBIDO + delta: CAS `expectedVersion`/`contatos_version` (Codex `29726d3d`); sem truncamento (200/2000); omit≠[]; null≠[]; guardas id/principal/B2B.
+- Paths: `clienteContatos.ts`, types/repo/service, Completo + `clienteHttpPayload`, schema-candidate NULL, peels/tests.
+- Evidence: `docs/evidence/codex-parecer-6778237293-cas-preservacao-591-20261110.txt`. Layout v6 `82b15566` intacto.
+- **Não** atualizar HML/:15173 até tip+CI deste delta; sem ContatoClienteV2 / migration 046 numerada / PII.
+- **Próximo:** CI → freeze API+web mesmo SHA → aceite :15173; v6 prefs/screenshots.
+## CURSOR — #591 CI SUCCESS 82b15566 layout v6 Central (2026-11-10 America/Sao_Paulo)
+- Tip **`82b15566`** CI SUCCESS (12/12). Decisão 10/11: **Pedidos → Central de Vendas360°**; tile Orçamentos removido.
+- Shell no launchpad; `PedidosTab` peel/`PedidoCanonicoPanel` preservados p/ deep-link.
+- Contatos[] (a) tip **`ba21a342`** intacto. Aceite :15173 + #401 só pós-homolog.
+- Pendente: aceite visual privado vs v6. Sem CentralVendas360Nova · ContatoClienteV2 · merge/VPS · PII.
+## CURSOR — #591 CI SUCCESS 21fa888a (2026-11-10 America/Sao_Paulo)
+- Tip **`21fa888a`** CI SUCCESS (peel Completo documentos[]). Funcional **`ba21a342`** SUCCESS.
+- Contatos[] (a) · soft-landing C360 · docs[] fail-closed HTTP · locais sync.
+- Aceite :15173: alinhar API+web a ba21a342. #401 integração só pós-aceite.
+- Sem ContatoClienteV2 · port cego · redesign · merge/VPS · PII.
+## CURSOR — #591 soft-landing C360 + docs fail-closed (2026-11-10 America/Sao_Paulo)
+- Tip **`ba21a342`** / docs **`f9b11cf6`** CI SUCCESS. Contatos[] (a) integrado.
+- Completo HTTP: `documentos[]` não vazio → 422 antes do MASTER; vazio/omit não envia.
+- C360 soft-landing: pausa micro-toasts; proposalMode não contamina ERP; evidence pack.
+- Aceite :15173: alinhar API+web a ba21a342. Documentos[] (c) BLOCKED BFF.
+- Sem ContatoClienteV2 · DocumentosCliente paralelo · redesign · merge/VPS · PII.
+## CURSOR — #591 CI SUCCESS ba21a342 contatos[] (2026-11-10 America/Sao_Paulo)
+- Tip **`ba21a342`** CI SUCCESS (9/9). Decisão **(a)** contatos[] jsonb MASTER integrada.
+- Wire Completo/HTTP/PG + peels publication + entry fixture `045`.
+- Aceite :15173: alinhar API+web a **`ba21a342`** (não misturar freeze `0afd378f284` sem acordo).
+- 331 canais = agregados ≠ 331 clientes; 99 prontos / 1 parcial; comparações privadas.
+- Pendente: documentos[] BFF · batch locais atômico · soft-landing C360.
+- Sem ContatoClienteV2 · merge/VPS · PII · redesign C360.
+## CURSOR — #591 CI-fix publication+PG fixture contatos (2026-11-10 America/Sao_Paulo)
+- Tip **`5e109b2a`** FAIL: publication infra hash; legado refs; PG entry `column contatos does not exist`.
+- Fix: peels infra 34/045 · 2ª ref e362 no legado · `crmFixture` deltas `045` + GRANT UPDATE contatos.
+- Pack **(a)** permanece. Freeze `0afd378f284`. Homolog `77f11b28`. Aceite :15173 pendente.
+## CURSOR — #591 CI-fix peels/mock/045 contatos[] (2026-11-10 America/Sao_Paulo)
+- Tip **`cc7c71f5`** FAIL (frontend Completo mock sem `partitionContatosByCanal`; backend rbac ainda reject; peels postgres counterproof; catálogo 33→34/`045`; legado SHA).
+- Fix: peels `mapContatos`≠import fold+ClienteContatoItem · `fornecedorHttpRemainder` tip `cc7c71f5` · mock Completo · rbac/http-api jsonb · infra/runtime01.
+- Pack **(a)** permanece. Freeze `0afd378f284`. Homolog `77f11b28`. Aceite :15173 pendente alinhamento SHA.
+- Sem ContatoClienteV2 · peels LaunchpadCard/Produto · merge/VPS · PII · redesign C360.
+## CURSOR — #591 contatos[] MASTER (a) Completo/HTTP/PG (2026-11-10 America/Sao_Paulo)
+- Pack a/b/c **encerrado**: decisão **(a)** `contatos[]` jsonb no Cliente MASTER. ContatoB2B FK **não** destrava.
+- Wire: `clienteHttpPayload` (ALLOWED+sanitize+espelho; WhatsApp≠celular) · Completo (banner jsonb + quarentena) · migration `045` · schema/repo.
+- CI consultados: **`9c2966a9`** · **`199cc570`**. Tip feat **`cc7c71f5`** FAIL→fix neste lote. Freeze `0afd378f284`. Homolog `77f11b28`. Aceite :15173 pendente.
+## CURSOR — #591 fix mock toast.message 347 (2026-11-10 America/Sao_Paulo)
+- Tip `8f7e8bbf` FAIL frontend: harness sem `toast.message`. Mock ampliado (error/success/message/info).
+- ContatoB2B MCP **20261110e** — (b) não destrava contatos[] (fluxo a). Freeze `0afd378f284`. Homolog `77f11b28`.
+- Sem peels Completo/Produto/LaunchpadCard · ContatoClienteV2.
+## CURSOR — #591 CI f6e0 + Aplicar sintética (2026-11-10 America/Sao_Paulo)
+- CI SUCCESS **`f6e0a11a`**. Proposta A: botão Aplicar (`proposta-filtrar`); toast ao criar sintética.
+- ContatoB2B MCP **20261110e** — (b) bloqueada. Freeze `0afd378f284`. Homolog `77f11b28`.
+## CURSOR — #591 CI 5790 + search blur (2026-11-10 America/Sao_Paulo)
+- CI SUCCESS **`5790c783`**. Proposta A: busca aplica no blur (`proposta-filtro-search`).
+## CURSOR — #591 CI 199c + validade auto (2026-11-10 America/Sao_Paulo)
+- CI SUCCESS **`199cc570`**. Proposta A: validade De/Até auto-apply (`proposta-filtro-validade-*`).
+## CURSOR — #591 CI de85 + filtros auto proposta (2026-11-10 America/Sao_Paulo)
+- CI SUCCESS **`de8511eb`**. Proposta A: status/cliente aplicam na seleção; C: `proposta-acompanhamento-rascunho`.
+## CURSOR — #591 CI b9d9 + rascunho preservado (2026-11-10 America/Sao_Paulo)
+- CI SUCCESS **`b9d9a180`**. Voltar à lista: toast + `proposta-rascunho-preservado` se dirty.
+## CURSOR — #591 CI 3718/e682 + shell fluxo hint (2026-11-10 America/Sao_Paulo)
+- CI SUCCESS **`e682df34`** · **`3718fb01`**. Shell: `proposta-fluxo-hint` + ações topo aria-disabled.
+## CURSOR — #591 fixture 2º cliente + CANCELADO (2026-11-10 America/Sao_Paulo)
+- Fixture sintética: 2º vínculo + ORC-SINT-003 CANCELADO para demo de filtros A.
+- CI verde lote anterior df3f→cf403. ContatoB2B MCP **20261110e** — (b) bloqueada.
+- Freeze `0afd378f284`. Homolog `77f11b28`. Sem peels Completo/Produto/LaunchpadCard.
+## CURSOR — #591 CI df3f→cf403 verde + aside painéis (2026-11-10 America/Sao_Paulo)
+- CI SUCCESS: `cf403` · `c1f8` · `8594` · `a35a` · `55e2` · `f215` · `df3f` · `ef356` · `90b8` · `23ac`.
+- Aside: `proposta-conteudo-*` + contagem produtos. ContatoB2B MCP **20261110e** — (b) bloqueada.
+## CURSOR — #591 ContatoB2B banner 20261110e (2026-11-10 America/Sao_Paulo)
+- Banner ContatoB2B: `data-evidence=contato-b2b-mcp-20261110e`. (b) bloqueada.
+- Verde **`23ac22f9`** · **`90b8fb7d`**. Freeze `0afd378f284`. Homolog `77f11b28`.
+## CURSOR — #591 ContatoB2B MCP 20261110e + rascunho sujo (2026-11-10 America/Sao_Paulo)
+- Evidence: ContatoB2B MCP sem `cliente_id`/`empresa_id` — (b) bloqueada (**20261110e**).
+- Etapa B: `proposta-rascunho-sujo`. Grid Orçamentos `liberado`. Verde **`23ac`/`90b8`**.
+## CURSOR — #591 proposta rascunho sujo + grid liberado (2026-11-10 America/Sao_Paulo)
+- Etapa B: `proposta-rascunho-sujo` quando dirty. Grid Orçamentos `liberado` + ring.
+- Verde **`23ac22f9`** · **`90b8fb7d`**. ContatoB2B MCP sem FK — (b) bloqueada.
+## CURSOR — #591 grid Orçamentos liberado (2026-11-10 America/Sao_Paulo)
+- Grid proposta: card Orçamentos `liberado` + ring; bloqueados dim. LaunchpadCard intacto.
+## CURSOR — #591 proposta limpar+aria-current (2026-11-10 America/Sao_Paulo)
+- Proposta A: limpar filtros na contagem; `aria-current=step`; placeholder nº/cliente.
+## CURSOR — #591 proposta cliente/contagem + CI 23ac/90b8 (2026-11-10 America/Sao_Paulo)
+- Proposta A: filtro cliente + busca por label + `proposta-lista-contagem`.
+- Verde **`23ac22f9`** · **`90b8fb7d`** · **`86a4ad96`**. ContatoB2B MCP sem FK — (b) bloqueada.
+## CURSOR — #591 proposta filtros + empty + CI 86a4 (2026-11-10 America/Sao_Paulo)
+- Proposta A: validade + empty `proposta-lista-vazia` / limpar filtros. Verde **`86a4ad96`** · **`c8d7c134`**.
+- ContatoB2B fail-closed group/empresa. Freeze `0afd378f284`. Homolog `77f11b28`.
+## CURSOR — #591 ContatoB2B fail-closed empresa + grid aria (2026-11-10 America/Sao_Paulo)
+- ContatoB2B: exige `group_id`; `empresa_id` no escopo empresa (toast). Sem Completo.
+- Grid proposta: `cursor-not-allowed` + `aria-disabled`. Verde peels **`c8d7c134`**.
+## CURSOR — #591 proposta-acao slug + peels Completo fix (2026-11-10 America/Sao_Paulo)
+- Aside: `proposta-acao-{slug}` (salvar-orcamento…). `88b9` FAIL = Completo herdado de `e09f`.
+- Fix peels Completo: **`c8d7c134`**. Verde **`77edc2ea`** · **`516497af`** · **`75aa36c1`**.
+## CURSOR — #591 fix peels Completo e09f (2026-11-10 America/Sao_Paulo)
+- FAIL `e09f882b` stage48 Completo → restaurado tip `516497af`.
+- Mantidos: ContatoB2B toast · Outro único no form · proposta-sem-paginacao.
+- Verde **`77edc2ea`** · **`516497af`** · **`75aa36c1`**. Sem peels Completo/Produto/LaunchpadCard.
+- Freeze `0afd378f284`. Homolog `77f11b28`.
+## CURSOR — #591 ContatoB2B toast + Completo locais UI (2026-11-10 America/Sao_Paulo)
+- ContatoB2B: validação via `toast.error` (sem `alert`); banner FK + Completo 20261110d.
+- Completo aba endereços: `cliente-locais-regras-ui` (Outro único / BATCH_ATOMIC).
+- Verde **`75aa36c1`** · **`3b5132de`**. Freeze `0afd378f284`. Homolog `77f11b28`.
+## CURSOR — #591 ContatoB2B banner FK 20261110d + Outro único (2026-11-10 America/Sao_Paulo)
+- ContatoB2BForm: `contatob2b-fk-ausente` (b bloqueada; sem Completo). FK MCP só `group_id`.
+- Endereços `outro-unico` · proposta `proposta-salvar-bloqueado`. Verde base **`3b5132de`**.
+- Freeze `0afd378f284`. Homolog `77f11b28`. Sem ContatoClienteV2/peels LaunchpadCard-Produto.
+## CURSOR — #591 Outro único + proposta-salvar (2026-11-10 America/Sao_Paulo)
+- Endereços: `outro-unico` (select+save). Proposta: `proposta-salvar-bloqueado`.
+- Verde base **`3b5132de`**. ContatoB2B (b) bloqueada. Sem ContatoClienteV2/peels LaunchpadCard-Produto.
+## CURSOR — #591 CI 3b5132de SUCCESS peels grid (2026-11-10 America/Sao_Paulo)
+- **`3b5132de` CI SUCCESS** — LaunchpadCard peels OK; bloqueio proposta no grid.
+- Verde: **`3b5132de`** · **`a51f162d`** · **`ae0773f4`** · **`b28fedaf`**. ContatoB2B (b) bloqueada.
+## CURSOR — #591 fix peels LaunchpadCard → wrapper grid (2026-11-10 America/Sao_Paulo)
+- FAIL peels `LaunchpadCard` (stage56) nos tips `31b66b6e`+.
+- Fix: card peels restaurado; dim/bloqueio só em `ModulosGridComercial` (`onClickCapture`).
+- Verde base: **`a51f162d`** · **`ae0773f4`** · **`b28fedaf`**. ContatoB2B (b) bloqueada.
+## CURSOR — #591 proposta disabledReason + FK 20261110c (2026-11-10 America/Sao_Paulo)
+- Verde: **`a51f162d`** · **`ae0773f4`** · **`b28fedaf`**. Tip código dim cards `31b66b6e` + tooltip `disabledReason`.
+- ContatoB2B MCP: só `group_id` → (b) bloqueada (evidence 20261110c). Sem ContatoClienteV2/merge/VPS/PII.
+## CURSOR — #591 proposta LaunchpadCard disabled + CI a51f (2026-11-10 America/Sao_Paulo)
+- Verde: **`52aed2c4`** · **`a92d7bd4`** · **`a51f162d`** (fix 347).
+- Lote: grid proposta dim cards (`proposta-modulo-bloqueado`); KPIs sintéticos; Pedido/externo off.
+- ContatoB2B sem FK → (b) bloqueada. Sem ContatoClienteV2/merge/VPS/PII.
+## CURSOR — #591 CI a51f SUCCESS + proposta KPIs/módulos (2026-11-10 America/Sao_Paulo)
+- HEAD **`7d24f0f1`**: docs; tip `b28fedaf` KPIs ocultos; `ae0773f4` grid só Orçamentos.
+## CURSOR — #591 proposta só Orçamentos + fix 347 + peels verde (2026-11-10 America/Sao_Paulo)
+- **`52aed2c4`** + **`a92d7bd4`** · **CI SUCCESS**. Fix 347: `proposta-nova-negociacao`.
+- Proposta: grid só Orçamentos; KPIs operacionais ocultos (`proposta-kpis-sinteticos`).
+## CURSOR — #591 fix 347 proposta-nova-negociacao + peels verde (2026-11-10 America/Sao_Paulo)
+- **`52aed2c4`** + **`a92d7bd4`** · **CI SUCCESS** (peels Produto + dialog busy).
+- Tip `ba53dc05` FAIL 347: harness atualizado p/ `data-action=proposta-nova-negociacao`.
+## CURSOR — #591 C360 painel 1/N + peels Produto adiado (2026-11-10 America/Sao_Paulo)
+- HEAD **`ff3243ac`**: shell `data-proposta` + Novo Pedido/externo bloqueados na proposta.
+- **`52aed2c4`**: banner Produto adiado (pin peels d312fbcd). Dialog busy ok.
+- Verde: `e6a31225`+`dc48c9ff`+`a92d7bd4`. ContatoB2B sem FK → (b) bloqueada.
+- Sem ContatoClienteV2/merge/VPS/PII. Freeze `0afd378f284`. Homolog `77f11b28`.
+## CURSOR — #591 C360 rótulo sintético + a11y + peels revert (2026-11-10 America/Sao_Paulo)
+- HEAD **`ba53dc05`**: proposta — Nova negociação sintética + aria-live etapa.
+- **`52aed2c4`**: banner Produto adiado (pin peels). Dialog busy ESC/overlay ok.
+- Verde: `e6a31225`+`dc48c9ff`. ContatoB2B sem FK → (b) bloqueada.
+## CURSOR — #591 dialog busy ESC/overlay + Produto banner adiado (2026-11-10 America/Sao_Paulo)
+- Contatos/Endereços: dialog não fecha sob `bloqueado` (ESC/overlay).
+- Produto banner adiado (pin peels d312fbcd); toast+disabled HTTP ok.
+## CURSOR — #591 Produto foto banner adiado (peels pin) (2026-11-10 America/Sao_Paulo)
+- `288947e4` FAIL runtime-proof-source (pin product-query-v5 @ d312fbcd).
+- Reverte banner; hashes peels restaurados; toast+disabled HTTP mantidos.
+- Pack: `recuperacao-produto-foto-banner-adiado-591`. Verde: `e6a31225`+`dc48c9ff`.
+## CURSOR — #591 Contatos/Endereços busy dialog + peels Produto (2026-11-10 America/Sao_Paulo)
+- HEAD **`bb265744`**: dialog Contatos/Endereços gated por persistBusy.
+- Tip **`288947e4`**: peels ProdutoFormV22 (em CI). Verde: `e6a31225`+`dc48c9ff`.
+## CURSOR — #591 C360 atalhos owner-only + peels Produto (2026-11-10 America/Sao_Paulo)
+- Tip **`288947e4`**: peels ProdutoFormV22 (ia/v5) após banner Storage.
+- Tip **`1d41562c`**: atalhos etapa C existente=`owner-only` (paridade Aside).
+- Base verde **`e6a31225`** + tip **`dc48c9ff`** · **CI SUCCESS**.
+- Tip peels **`288947e4`** em CI (corrige FAIL Produto banner). Homolog `77f11b28`.
+## CURSOR — #591 CI fix peels Produto foto banner (2026-11-10 America/Sao_Paulo)
+- FAIL `0cee5367`/`80e581e3`: peels ProdutoFormV22 stage46/v5 após banner Storage.
+- Fix: hashes ia `db8787c4…` + v5 `448a0561…` (banner mantido; sem ContatoClienteV2).
+- Freeze `0afd378f284`. Homolog `77f11b28`. Tip verde base `e6a31225`.
+## CURSOR — #591 ContatoB2B FK reconfirm 20261110b (2026-11-10 America/Sao_Paulo)
+- Base MCP: ContatoB2B tem `group_id`; **sem** `cliente_id`/`empresa_id` → (b) bloqueada.
+- Pack: `codex-contatob2b-fk-reconfirm-591-20261110b`. UI WhatsApp campo próprio.
+- Sem ContatoClienteV2/wire Completo/merge/VPS/PII. Freeze `0afd378f284`. Homolog `77f11b28`.
+## CURSOR — #591 ContatoB2B WhatsApp UI + Endereços Cancelar busy (2026-11-10 America/Sao_Paulo)
+- ContatoB2BForm: `data-regra=whatsapp-campo-proprio` (sem auto-cópia). Sem wire Completo.
+- Endereços: Cancelar gated por persistBusy. Tip **`e6a31225`** CI SUCCESS.
+## CURSOR — #591 Contatos Salvar gated persistBusy (2026-11-10 America/Sao_Paulo)
+- GerenciarContatos: Salvar dialog `disabled={bloqueado || !podeEditar}` (paridade Endereços).
+- Tip **`e6a31225`** CI SUCCESS. Pack aceite HML vigente.
+## CURSOR — #591 C360 subtítulo etapa + pack aceite HML (2026-11-10 America/Sao_Paulo)
+- Proposta: título/subtítulo A/B/C (`proposta-subtitulo-etapa`).
+- Pack Codex: `hml-aceite-cursor-pronto-codex-591` p/ :15173 no tip `77f11b28`.
+## CURSOR — #591 Cadastral/Fiscal≠Entrega UI (2026-11-10 America/Sao_Paulo)
+- GerenciarEnderecos: `data-regra=cadastral-fiscal-nao-entrega`; Outro único no select.
+- Contatos Celular≠WhatsApp + C360 B placeholder vigentes.
+## CURSOR — #591 Celular≠WhatsApp UI + C360 B placeholder (2026-11-10 America/Sao_Paulo)
+- GerenciarContatos: `data-regra=celular-nao-whatsapp` (sem auto-conversão).
+- C360 etapa B: placeholder silencioso (`proposta-edicao-placeholder`).
+## CURSOR — #591 produto foto banner HTTP + C360 filtros só A (2026-11-10 America/Sao_Paulo)
+- Tip **`e6a31225`** · **CI SUCCESS**. Produto V22: banner `produto-foto-storage-http`.
+- C360: filtros só etapa A (`lista`). Pack consumidores prontos vigente.
+## CURSOR — #591 C360 etapa C filtros + consumidores prontos (2026-11-10 America/Sao_Paulo)
+- Etapa C: filtros operacionais ocultos (`proposta-filtros-lista` só A).
+- Pack Codex: `codex-consumidores-prontos-contatos-591` — ordem (a)/(b)/(c) pós-decisão.
+## CURSOR — #591 C360 atalhos C + FK ContatoB2B reconfirm (2026-11-10 America/Sao_Paulo)
+- Base **`9ffae37b`/`b39e50ef`** CI SUCCESS. Etapa C: PROPOSTA_CAPACIDADES GoTo/Hub/Chatbot
+  com `data-integracao-pronta=false` (sem disparo). Subtitle Comercial A→B→C.
+- ContatoB2B MCP: ainda sem cliente_id/empresa_id → (b) bloqueada. Pedido Codex vigente.
+- Freeze `0afd378f284`. Homolog `77f11b28`. Sem ContatoClienteV2/merge/VPS/PII.
+## CURSOR — #591 C360 A/B/C tip 9ffae37b CI SUCCESS (2026-11-10 America/Sao_Paulo)
+- Tip **`9ffae37b`** · **CI SUCCESS** 9/9 (typecheck `proposalAcomp` + etapas A/B/C).
+- Pedido Codex objetivo: `codex-pedido-decisao-objetiva-contatos-591` — (b) sem FK = bloqueada.
+- C360: `?proposta=comercial360` A lista / B edição / C acompanhamento; sem paralelo.
+## CURSOR — #591 CI 84325aac + C360 A/B/C + pedido Codex contatos (2026-11-10 America/Sao_Paulo)
+- Tip **`84325aac`** · **CI SUCCESS** 9/9. Base limpa antes do tip C360 `9ffae37b`.
+- ContatoB2B sem FK → não conectar Completo. Negativo: sem ContatoB2B/ContatoClienteV2.
+## CURSOR — #591 CI FAIL 2d0bff6e → reverte Usuario/CANAL; Completo (b) (2026-11-10 America/Sao_Paulo)
+- Tip **`84325aac`** · **CI SUCCESS** (reverte Usuario/consolidacao; Completo (b) mantido).
+- `2d0bff6e` FAIL CANAL `53ed9f42`. Sky Usuario/Fiscal = futuro c/ hunk CANAL.
+## CURSOR — #591 CI peels pós-bfe3e25d (Completo + Usuario sky) (2026-11-10 America/Sao_Paulo)
+- Tip **`bfe3e25d`** frontend FAIL: peels Completo banner FK + CadastroFiscal ID-only.
+- `2d0bff6e` tentou Usuario sky — FAIL CANAL. Superado pelo bloco acima.
+## CURSOR — #591 CI 2e90587f + sky Usuario + FK ContatoB2B (2026-11-10 America/Sao_Paulo)
+- Tip decisão **`2e90587f`** · **CI SUCCESS** 9/9 (ref PR591a4a53dd2/CI6594SUCCESS).
+- ContatoB2B Base reconfirm: sem `cliente_id`/`empresa_id` → (b) ainda bloqueada no Completo.
+- Sky: UsuarioForm (Fiscal adiado — ID-only). Reservas ApiExterna/Roteirizacao/ChatbotCanal
+  intocadas. C360 chatbot owner: exceção→humano.
+## CURSOR — #591 decisão contatos a/b/c + cadastral≠entrega (2026-11-10 America/Sao_Paulo)
+- Tip **`2e90587f`** · **CI SUCCESS**. Pack: `codex-decisao-contatos-abc-591-20261110.txt`
+  (a jsonb / b ContatoB2B com FK / c anexos) — amostra Base sem cliente_id → (b) bloqueada.
+- Completo: banners limitação HTTP contatos/anexos. Locais: CADASTRAL/FISCAL ≠ Entrega.
+- JobAgendado sky. Freeze `0afd378f284`. Homolog `77f11b28`. Sem ContatoClienteV2/merge/VPS/PII.
+## CURSOR — #591 locais≠integral + ContatoB2B tenant + sky params (2026-11-10 America/Sao_Paulo)
+- Tip **`13dde4a5`** · **CI SUCCESS** push+PR 9/9. Docs base **`6572b9ae`**. Homolog **`77f11b28`**.
+- Toast Completo: BATCH_ATOMIC=false → não declara salvamento integral; pedido BFF
+  `codex-locais-batch-atomico-pedido-591-20261110.txt`. Freeze `0afd378f284`.
+- ContatoB2B: cliente só do tenant; WhatsApp campo próprio; pack tenant 20261110.
+- Sky residual: Portal/Caixa/Conciliação/NFe/Origem — reservas ApiExterna/Roteirizacao/
+  ChatbotCanal intocadas. C360: data-integracao-pronta=false.
+- Sem ContatoClienteV2/merge/VPS/PII. Aceite :15173 no tip `77f11b28` com Codex.
+## CURSOR — #591 C360 capacidades + contrato contatos/docs (2026-11-09 America/Sao_Paulo)
+- Tip **`10a1dd8e`** · **CI SUCCESS** push+PR. Base locais **`77f11b28`** CI SUCCESS.
+- C360: `goPanelByDelta` + teclado; `PROPOSTA_CAPACIDADES` (existente/parcial/futuro).
+- Contatos/docs: pack ContatoB2B + GerenciarContatos — 422 MASTER ≠ conclusão; BFF com Codex.
+- Packs: `c360-capacidades-atalhos-591` · `codex-contrato-contatos-documentos-591`.
+- Freeze `0afd378f284` até acordo no tip `77f11b28`. Sem ContatoClienteV2/merge/VPS/PII.
+## CURSOR — #591 contraprova locais atomicidade + contexto (2026-11-09 America/Sao_Paulo)
+- Tip **`77f11b28`** · **CI SUCCESS** push+PR. Contraprova Codex (94d49): preflight; scope freeze;
+  PARTIAL ops+reconcile via listLocais; `CLIENTE_LOCAIS_BATCH_ATOMIC=false` (batch BLOCKED BFF).
+- Packs: `codex-contraprova-locais-atomicidade-591` + aceite :15173. C360 Voltar=setPanel.
+- Sem ContatoClienteV2/merge/VPS/PII. Aceite HML no tip `77f11b28` com acordo freeze.
+## CURSOR — #591 locais parcial + aceite :15173 + C360 etapas (2026-11-09 America/Sao_Paulo)
+- Tip **`898d8c32`** · **CI SUCCESS** push+PR 3/3 (parcial + typecheck + aceite + C360).
+- Pack aceite: `docs/evidence/hml-15173-aceite-codex-tip-591-20261109.txt`. Freeze `0afd378f284`.
+- Contatos/docs fail-closed MASTER; C360 Aside Voltar/Avançar. Sem ContatoClienteV2.
+## CURSOR — #591 write `/locais` + peels CI SUCCESS (2026-11-09 America/Sao_Paulo)
+- Tip **`d1b08f96`** · **CI SUCCESS** push+PR 3/3 (peels `14005f39` + write + RBAC assert).
+- Write canônico `/clientes/:id/locais`; baseline null≠delete; extras fail-closed.
+- Base44 MCP `Base` acessível — sem PII. Freeze **`0afd378f284`**.
+## CURSOR — #591 parecer 6746649125 + locais read + doc UI (2026-11-09 America/Sao_Paulo)
+- Recebido parecer **6746649125**: descarte silencioso de campos ricos/invalidos = defeito.
+- Tip peels `89eabf78` / fix **`14005f39`** **CI SUCCESS**.
+- Fail-closed: `endereco_principal`/`condicao`/`vínculos` significativos; `tipo`/`origem` inválidos — sem delete silencioso; rascunho preservado.
+- Leitura+escrita canônica `cliente_locais` (não MASTER). Documento hydrate PF-PJ/zeros.
+- Pack: `docs/evidence/codex-parecer-6746649125-descarte-locais-591-20261109.txt`. Sem storage paralelo/VPS/PII.
+## CURSOR — #591 lista só-nome → campos HTTP + Completo (2026-11-09 America/Sao_Paulo)
+- Owner confirmou **~100 clientes** HML **:15173**; grade Cadastros parecia só nomes.
+- Causa UI: colunas `cnpj`/`cpf` sem `documento` HTTP; e-mail/fone ausentes na grade; Contatos `|| []` escondia escalares.
+- Fix tip (este push): `hydrateClienteHttpRowForUi` (documento→cpf/cnpj); Bloco1/ClientesTab cols documento+email+telefone+celular; V24 variants/labels; Completo mapToForm espelha documento; `contatosViewForUi` (escalares sem wipe / Celular≠WhatsApp).
+- Freeze HML **`0afd378f284`** — **não trocar snapshot mid-teste**; tip API+web só após acordo Codex.
+- Base44 MCP: owner Declined / needsAuth — recuperação via `erp-integra-novo` sem Base44 neste lote.
+- Codex: conferir base persistente + backup campos; aceite privado em :15173 após tip CI. Sem VPS/PII/fixtures/recreate.
+## CURSOR — #591 HML :15173 + fail-closed rich fields + retomada (2026-11-09 America/Sao_Paulo)
+- Tip **`0df103e2`** · **CI SUCCESS** push+PR. Owner: **~100 clientes** HML **:15173** (Codex).
+- Vite: `allowedHosts` 5173+**15173**; `/__erp_preview` com `previewPorts` + purpose `private-hml-preview`.
+- HTTP Cliente: `locais_entrega`/`documentos` não vazios → `CLIENTE_HTTP_UNSUPPORTED_FIELDS` (sem drop silencioso).
+- Retomada: `docs/evidence/hml-15173-retomada-acesso-591-20261109.txt` — mesmo SHA API+web, sem seed.
+- Freeze `0afd378f284` só troca com acordo Codex. #401 `5d9a7e37` publicar≠integrar. Sem VPS/PII no GitHub.
+## CURSOR — #591 celular≠WhatsApp + lacunas HTTP + C360 prep (2026-11-09 America/Sao_Paulo)
+- Tip **`a287c80f`** · **CI SUCCESS** push+PR. HML freeze **`0afd378f284`** — passagem só com acordo Codex.
+- Celular escalar → tipo **Celular** (não WhatsApp automático) em payload + PainelDinamicoCliente.
+- Pack piloto atualizado: lacunas HTTP MASTER (`locais_entrega`/`documentos`/`contatos[]` ricos) — sem storage paralelo.
+- Mapa: POST ≠ reopen completo. C360 prep: OrcamentosTab + Aside + CentralCliente360Panel (sem paralelo).
+- Sem VPS/dados reais/merge/#401.
+## CURSOR — #591 Mapa persist + Funil peels + piloto contrato (2026-11-09 America/Sao_Paulo)
+- Tip **`9c29a392`** · **CI SUCCESS** push+PR. HML **congelado `0afd378f284`**.
+- MapaRoteirizacaoIA: HTTP `criarRomaneio` fail-closed (entregas ausentes → erro, sem create local); local Rota+Romaneio+stamp.
+- Funil peels: `funilAvancadoScopeEdits` CRLF-aware (fecha FAIL `f2c0b68e`).
+- Cliente: omit documentos/contatos/locais se undefined; pack piloto `docs/evidence/codex-piloto-cliente-contrato-hml-591-20261109.txt`.
+- Matriz próximo: cadastros param residual → C360 orçamentos. Sem VPS/dados reais/merge.
+## CURSOR — #591 HTTP fail-closed + Funil + titleToModule (2026-11-09 America/Sao_Paulo)
+- HML **congelado `0afd378f284`** (Codex coorte100); tip publicação em CI neste push.
+- Cliente HTTP sem piloto: **sem** fallback local; estados `http-piloto-cliente-off` / erro / permissão / vazia.
+- CRM Funil×3: RBAC `sectionKey` + invalidate/toast; Funil Avançado queryKey com groupId.
+- Layout `titleToModule`: Chatbot/Hub + Cadastros/Expedição/Produção/Contratos/Sistema.
+- Coord fluxo: `docs/evidence/codex-coord-fluxo-hml-591-20261109.txt`. Aceite real pendente HML. Sem VPS/dados reais.
+## CURSOR — #591 clientes UI fonte + preservação (2026-11-09 America/Sao_Paulo)
+- Tip publicação CI **`32796b6a`** SUCCESS; HML ensaio **congelado `0afd378f284`** (não trocar mid-teste).
+- Causa UI vazia vs contagem API: sem `VITE_ERP_HTTP_CLIENTE(_360)` em modo http → store local ≠ BFF.
+- V24: banner `data-fonte-dados` + empty/erro/contexto distintos.
+- `CadastroClienteCompleto`: omit `locais_entrega`/`contatos` se undefined; pendência `cliente-parcial`.
+- Pack: `docs/evidence/codex-clientes-fonte-ui-591-20261109.txt`. Aceite real/privado com Codex. Sem dados reais no GitHub.
+- #401 `5d9a7e37` — publicar ≠ integrar. Sem merge/deploy/VPS.
+## CURSOR — #591 aceite gaps + EmpresasForm + parecer pack (2026-11-09 America/Sao_Paulo)
+- HML **congelado** para Codex: **`0afd378f284`** (não mudar snapshot no meio do teste).
+- Tip docs CI: **`0385c2d2`**. Delta aceite (este lote): Separação seletor; ConfigFin AND; Empresas→EmpresaForm; Fechamento perm; ConfigUsuario onError.
+- Parecer **6694327032** pack: `docs/evidence/codex-parecer-6694327032-pack-591-20261109.txt` (snapshot+diff+testes).
+- Unificação Empresas: salvamento único via EmpresaForm (`data-unify=empresas-form-canonico`).
+- #401 `5d9a7e37` — publicação ≠ integração. Sem merge/deploy/VPS/dados reais.
+## CURSOR — #591 tip `0afd378f` CI SUCCESS (2026-11-09 America/Sao_Paulo)
+- PR #591 · tip **`0afd378f284`** · **CI SUCCESS** push+PR (`erp-runtime-ci`).
+- Achados **6694327032** fechados: ports f51376fa / 2f588154 / 9b5de2bc; upsertConfig HTTP fail-closed; parcial≠0; pin remainder stage81.
+- SHA composto para Codex HML: **`0afd378f284d8693b859477fa532b54a2367527f`** (API+web mesma versão).
+- Publicação #591 ≠ integração #401 (`5d9a7e37`). Homolog BLOCKED até aceite Codex com dados reais.
+- Sem merge/deploy/VPS.
+## CURSOR — #591 achados 6694327032 fechados (2026-11-09 America/Sao_Paulo)
+- Branch `cursor/hml-grupo-erro-fornecedor-392b` · PR #591 · tip a publicar (pós-c80cf05c).
+- Ports: pool/preflight **f51376fa**; Grupo granular **2f588154**; Fornecedor freeze **9b5de2bc**.
+- HTTP: `upsertConfig` → `UPSERT_CONFIG_HTTP_UNAVAILABLE` (sem local silencioso).
+- Contagens: parcial/`missing` → badge "—"; `total` null + `countsUnavailable`; fatia `counts:{}` não marca complete.
+- Testes: `hml-591-review-findings` + `count-layout-prop-types` + server suite auth/fornecedor PASS.
+- Publicação #591 ≠ integração #401 (`5d9a7e37`). Homolog HML BLOCKED (sem dados reais / mesmo SHA API+web Codex).
+## CURSOR — recuperação + Empresas unify + C360 prep (2026-11-06 America/Sao_Paulo)
+- PR #591 HEAD **`b16b4865a`** · **CI SUCCESS 3/3** (push+PR).
+- Coord **6690425383**; parecer **6691042172** fechado; tip parecer **`3fc45c320`** SUCCESS.
+- Recuperação: Chatbot; Separacao keep both; Fechamento hub; ConfiguracoesUsuario; 404; MapaRoteirizacaoIA + ConfigFinanceiroLogistica.
+- Unificação Empresas×Cadastros + C360 prep (evidence, sem redesign).
+- Homolog BLOCKED. Sem merge/deploy/VPS.
+## CURSOR — HML Grupo UI + PARTIAL counts + Fornecedor `6b81004fc` (2026-11-06 America/Sao_Paulo)
+- Branch `cursor/hml-grupo-erro-fornecedor-392b` · PR #591 · tip **`bdb912541`** · **CI SUCCESS 9/9**. Coord 6690425383.
+- UI Grupo: `erpHttpSession` deixa de exigir `role===admin` para visão Grupo quando `profileEmpresaId` null. Negativa cross-tenant preservada.
+- Contagens: SetorAtividade 500 isolado (`READ_COUNT_PARTIAL` + `partialCounts`); Expedição KPI erro≠zero.
+- Fornecedor HTTP: port `6b81004fc` (flag OFF). Banco #462: aceite por `boundId`+sky+ID técnico (sem regressão path-checkout).
+- Recuperação: `Home` → `Dashboard` canônico. Homolog HML BLOCKED. Sem merge/deploy/VPS/dados reais.
+
+## Notas preservadas da PR #594
+
+## CPF/CNPJ PR594 validado em Ubuntu; sem promocao HML (2026-11-17)
+351ee09346bd544cd536c3fbb8a8149fcad1c410 / CI7246 SUCCESS,run44135912187.
+PR594 draft confirmada remotamente nesseSHA. Frontend2976PASS/0FAIL/0SKIP;
+auditbaseline/lint/typecheck/buildPASS. Backend testes/build/migrations e suite
+PostgreSQL obrigatoriaPASS,inclusive guard de DBisolado/R07B. ComposePGlite e
+PostgreSQLPASS. Sao3jobs desta branch;nao atribuir aela jobA1 de outra base.
+35testes locais afetadosPASS. Guards historicos mantidos,novo peelEXATO e
+contraprovas de adulteracaoPASS. Nenhum baseline/limite foi relaxado.
+Escopo autorizado entregue:commit de validacao eCI. NAO HOMOLOGADO na aplicacao;
+semmerge/deploy/carga/DDL/grants. HML nao foi alterada. Branchcasa e7c26c3f3/
+CI7245FAIL preservados como historico,nao sao o HEAD daPR594 nem prova verde.
+Este checkpoint documental reutiliza CI7246 do codigo351ee093 e diffcheck;
+nao dispara novamente suite intacta. Proximaacao:revisao/composicao com runtime
+HML aprovado preservando capacidades posteriores,antes do gate de publicacao.
+Nao promover a branch594 inteira sobreHML:base76dc anterior a esses pacotes.
+Planos privadosRG/fiscal continuam centrais naVPS e nao foram aplicados aqui.
+## CPF/CNPJ: port restrito na PR594 para CI Ubuntu (2026-11-17)
+NAO HOMOLOGADO para publicacaoHML. Dono autorizou somente commit validacao/CI,
+sem merge,deploy,carga,DDL ou permissoes. HML continua de17088c,5100ativos/
+1500inativos preservados. Nenhuma escrita ou acesso VPS neste lote de publicacao.
+Reconferencia GitHub detectou divergencia do acompanhamento: PR594 aponta para
+codex/continuidade-591-20261111/76dc3832,NAO codex/casa-fechamento-hml-20261114.
+7c26c3f3 foi enviado primeiro na branch de continuidade preservada;CI7245
+identificou guardas historicas nao compostas. Nao atribuir esse SHA aPR594.
+Sem reset/force:portados SOMENTE hunksCPF/testes para a branch existente daPR594,
+sem copiar as outras mudancas posteriores de locais/A1/servicos/repositorios.
+Dois defeitos reproduzidos no formulario real montado:primeira abertura nao
+hidratava documento->CPF/CNPJ;save do campo editado mantinha alias documento
+antigo. Reutiliza hydrateClienteHttpRowForUi e torna campoPF/PJ carregado dono
+do documento no save. Limpeza de documento anterior falha fechada,sem wipe.
+17asserts montados sinteticos cobrem PF/PJ,zeros,edicao,rejeicao,fio canonico,
+reabertura e omissao de contatos/locais. NAO e prova de navegador/API/PG real.
+Guardas de preservacao:camadaEXATA no helper operacional existente remove apenas
+os4hunks novos;hashes e expectativas ancestrais mantidos. Teste compara TODO
+formulario ao76dc3832 e rejeita omissao/repeticao/adulteracao;edicao externa
+permanece visivel. TesteRG projeta essa camada antes de adulterar o hunk antigo,
+sem remover suas negativas.35afetadosPASS;47adaptador/reabertura/gradePASS nesta
+base. Nao herdar contagem48 da branch mais recente(um teste de codigo nao existe
+nesta base). CIUbuntu do SHAportado deve fechar antes de qualquer aceite.
+FullWindows anterior falhou por Python/getuid e pelos guards corrigidos;nao
+declarar fullPASS local. Fonte/planos privados permanecem naVPS,foraGit.
+ATENCAO:PR594 tem base anterior a capacidades ja servidas naHML. CIverde deste
+port NAO autoriza substituir runtimeHML pela branch inteira. Proximaacao:
+conferir CI exata,registrarparecer;compor CPF com runtime aprovado preservando
+demais capacidades antes de preparar/promoverHML por gate especifico.
+## Fiscal canonico e callback: consumidor montado, sem ativacao (2026-11-14)
+FECHADO codigo38b4e1ecf5f88499ce4949f3eb4ed87fa731a4e2 remotoPR594,
+CI7038/7039SUCCESS frontend/backend/compose. Ubuntu root2974PASS/0FAIL/0SKIP,
+PostgreSQL obrigatorioPASS, audit/lint/typecheck/buildPASS; afetados locais64PASS.
+Coordenacao595/6878909054 entrega hunks e alcance ao Cursor; nao declarar
+integracao em595/596 enquanto seus HEADs nao a comprovarem. Reserva do lote
+liberada apos publicacao; manter Review/ENTREGA callbacks aprovados do Cursor
+no port, sem sobrepor arquivos inteiros ou reintroduzir fiscal no MASTER.
+Pacote HML produzido foraVPS pelo package-hml-runtime existente, checkout
+PUBLISHED_CLEAN; API/web38b4e1ec identicos.2214arquivos/17857555bytes conferidos
+individualmente; filesSha256ea3dadb0fd37d57fb1f3f35593f3ece43412f37f0cae500eb24dbdf46de3f1c6.
+Archive3957349bytes/SHA256c245b610cbe072e7f869219ce90c9f8775347992754136cdbaa8d11f1afcf5a4;
+paths do tar conferidos, nenhum segredo/banco/.env, sem executar migrations.
+Artefato e plano privado address-update-38b4e1ec preservados foraGit/build publico.
+Plano pinou imagens/IDs/config anteriores para rollback SOMENTE API/webHML;
+rollback de runtime NAO e reversao dos dados. Nenhum upload/deploy realizado.
+VPS leitura atual:29334904832byteslivres (27,32GiB), inodes6%, mesmos IDs e
+StartedAt HML; limites PG1GiB/0,40CPU,API512MiB/0,30CPU,web128MiB/0,05CPU.
+Backup service Resultsuccess/ExecMainStatus0; isso nao substitui backup fresco
+com ack externo antes da atualizacao. Marcador HTTPS confirma API/webd054e2b3.
+Nao alterar banco/permissoes para promover. Proxima acao concreta: compor hunks
+595 com preservacao dos consumidores, reservar janelaHML, backup atual/reversao
+e validar pacote/canario antes de apontar runtime. Escrita real exige gate de
+editar e reversao restrita; restaurar/principal/ativacao continuam separados.
+Retomada595 em f6bfffac/CI7031SUCCESS; os achados de9b876f33 nao sao
+automaticamente atuais. Reserva6878712054 delimita Review/opt-in FISCAL/testes
+na continuidade594; branch Cursor preservada,596/Central separados.
+Seletor portado por hunks desde ancestral comum7fa37aaf, sem portar servicos,
+repositorios ou branches inteiras. Adaptado ao snapshotLocais canonico completo
+(nao mudar listLocais legado para envelope e quebrar seus consumidores).
+Callback captura snapshot do proprio render; refs novas nao legitimam clique
+antigo A->B->A. Mapeamento conserva flag de completude; somente ativo/completo
+e finalidade ENTREGA ativa podem ser selecionados. Sem UN/preco/numero inventado.
+ClienteLocaisRevisao, ja presente em Dados Gerais/FISCAL, ganhou opt-in de
+edicao com permissao explicita editar. Le snapshot/reviewVersion ANTES da pagina,
+preserva ID/procedencia/finalidade e grava review activate:false no sync existente.
+Envia somente campos efetivamente alterados; nao carregado/omitido nao e vazio
+nem apaga valor persistido. Nao envia MASTER.endereco_principal; nao duplica
+cadastro/storage/endpoints. Cancelar recarrega CAS; conflito/rejeicao mantem
+rascunho. Token/ator/Grupo/Empresa/cliente/geracao validados antes/depois do await.
+Busy sincrono bloqueia duplo clique. Completar nao define principal nem ativa.
+Prova React/DOM real em Chrome existente: Review e LogisticaEntregaTab montados,
+HTTP client canonico; identidade/transporte e primitiva Select sinteticos.
+Confere payload fiscal mesmo ID, alteracao real do rascunho do Pedido, erros,
+conflito, callbacks antigos, sessao renovada, permissao e A->B->A. Inversao
+SOMENTE do fix do snapshot reproduz falha ABA; correcao passa. Nao e navegador
+integrado/API/PG/HML. Backend do pacote anterior permanece inalterado/CI7015.
+Contraprovas afetadas64PASS; fechamento completo/CI encerrados acima.
+HML continua d054e2b3,217locais INATIVOS e demais dados preservados; nenhuma
+escrita, carga, DDL, grants ou deploy operacional. Perfil HML visualizar nao
+foi ampliado. Atualizacao: preparar artefato foraVPS apos CI, conferir manifesto,
+identidade/espaco>=20GiB/backup/reversao e versao API/web unica. Ativacao e
+permissao editar/restaurar/principal nos dados reais continuam gates separados.
+Nao declarar fiscal operacional principal ou entrega real ativos nesta etapa.
+Git: unica ref local de rastreamento continuidado591 estava com41bytes nulos;
+preservada privadamente e fetch suportado recompôs a ref a partir do remoto
+1a202d22. Nenhuma branch/commit/WIP/reset/config/autenticacao alterados.
+## Enderecos operacionais: revisao e CAS preparados, sem ativacao (2026-11-14)
+FECHAMENTO: codigo da98af34670a784d46078cf69e7bfdc14258c456 remoto PR594,
+CI7015/43601548785 SUCCESS nos3jobs. Ubuntu frontend2974PASS/0FAIL/0SKIP,
+audit/lint/typecheck/buildPASS; backend e test:postgres obrigatorio PASS,
+compose PGlite/PostgreSQL PASS. Contraprovas root focadas finais26PASS.
+Essas provas encerram a validacao tecnica do pacote, nao a homologacao UI595
+nem a ativacao HML. Parecer novo595:6878200296; coordenacao:6878255851.
+Checkout limpo apos publicacao; reserva deste lote liberada, UI continua Cursor.
+Reserva PR594/6877839992 e parecer PR595/6877992789. PR595 revisada em
+3e6461929c745cb0cef724d9e49d5a93b354c079: callback antigo pode inserir local
+no novo rascunho; completude ausente e aceita; listLocais converte envelope
+invalido em vazio e limita a50; fiscal continua no payload MASTER rejeitado.
+Contraprovas de callbacks/HTTP, NAO React montado nem navegador/PG real.
+Nao portar esses hunks como aprovados. Branch Cursor nao foi editada.
+No backend existente, snapshot opcional include_review=true fornece reviewVersion
+separada sem mudar version ativa. Sync aceita review_version + op review,
+preservando IDs/procedencia/finalidades; exige editar explicito e, somente
+activate=true, restaurar explicito. Completar mantem inativo por padrao.
+Schema estrito exige dados comprovados; nao inventa numero/nome/pais.
+Lock/CAS/auditoria/rollback existentes reutilizados; noop nao duplica auditoria.
+Pedido rejeita local incompleto ou sem finalidade ENTREGA ativa.
+Fiscal deve usar ClienteLocal FISCAL, nao nova coluna/endereco paralelo MASTER.
+HTTP snapshotLocais/syncLocais usa as mesmas rotas/Auth, valida envelope/escopo
+e rejeita retorno tardio; helper extraido da factory grande, sem outro cliente.
+Atualizacao595: HEAD9b876f33 publicado durante a revisao; frontendFAIL,
+backend/composePASS. Completude agora exige false e envelope invalido e rejeitado;
+nao manter esses dois defeitos antigos como atuais. Nova contraprova no SHA:
+callback antigo usa operacionais antigos, mas bindingAllowsSelect consulta somente
+bindingRef.current novo. Com B autorizado e sessao B atual, insere local A no
+rascunho B pelo consumidor real. Falta comparar binding capturado com atual.
+Prova AST/callback, nao React montado. Fiscal MASTER permanece sem persistencia
+ClienteLocal integrada; nova UI nao foi portada.
+Contraprovas focadas backend29PASS; typecheck/build backend PASS. Suite inicial
+backend638PASS/1FAIL/42SKIP: CRM usava local FISCAL no positivo ENTREGA;
+fixture corrigida para local ENTREGA ja existente, com negativo fiscal mantido.
+Suite final backend639PASS/0FAIL/42SKIP (PG real condicionado nao executado aqui).
+CI encerrada no recibo acima. Root audit/lint
+(0erros/2warnings preexistentes), typecheck/build PASS. Guardas historicos mantem
+pins; apenas hunks exatos normalizados com contraprovas de adulteracao.
+Montado review usa React act, sem remover assercoes ou ampliar deadlines.
+Root completo interrompido no teste POSIX vps-gate-precheck no Windows;
+somente arvore propria encerrada. Falhas iniciais de pins corrigidas por peel
+exato, nao novos hashes; contraprovas focadas passaram. Publicacao draft usada
+para validacao Ubuntu conforme excecao vigente, agora verde, nao deploy.
+HML continua d054e2b3, sem escrita/config/DDL/deploy neste pacote;217locais
+inativos preservados. Perfil visualizar NAO foi ampliado. Aplicacao real depende
+de selecao completa comprovada, revisao UI, ledger/reversao restrita e gate
+especifico de editar/restaurar/principal. Nao chamar este preparo de fiscal
+editavel ou entrega operacional ja homologados. Proxima acao: fechar CI exata,
+coordenar correcao595 e provar formulario/consumidor montados antes da HML.
+## Backup HML automatizado e copia externa verificada (2026-11-14)
+Pacote fdaed3412c34ea3ec6c76e9ec644d4c5d6b06a64 publicado na mesmaPR594;
+CI6990 tentativa2 e6991 SUCCESS. CI6990 tentativa1 falhou no antigo montado
+cliente-locais-review-mounted/second_page_exact; mesmoSHA6991 passou. Reexecucao
+somente do jobfalho encerrou verde, sem alterar assercao/timeout/UI. Risco de
+timing desse teste permanece registrado; nao e falha atribuida ao backup.
+532aee58CI6983 e0a6c8135CI6984 tambem passaram; nao substituir prova do final.
+Executados backup manual e depois servico systemd com limites. Duas geracoes
+de11110400bytes cada, ambas restauradas em base NOVA temporaria do PGHML,
+16tabelas iguais em IDs/valores/relacoes. Bases temporarias proprias removidas
+apos sucesso; nenhuma restauracao sobre fonte/operacional. SnapshotREADONLY
+exportado compartilhado com pg_dump: nao comparar fontes de momentos distintos.
+Conteudo das16tabelas tambem igual entre as duas geracoes. Mantidos1600clientes,
+1500inativos,4200contatos,217locaisinativos e6613auditorias. Sem carga/ativacao.
+Primeira chamada shell parou antes do SQL por CRLF no artefato Windows;
+gitattributes agora fixa LF SOMENTE no entrypoint, com contraprova. Nao repetir
+esse diagnostico como falha de banco/restauracao. Arquivo Git canonico mantido.
+VPS hml-backup.timer enabled/active; servico Resultsuccess/CPU10%/192MiB,
+PG isolado mantem1GiB/0,40CPU. Proxima execucao15/11/2026 03:33:08Brasilia;
+regra diaria03:30+ate5min, persistente. Retencao7geracoesVPS; expirar apenas
+as proprias com restore e ack externo validos, nunca backups historicos.
+Se desktop nao copiar, pode exceder7; reserva20GiB bloqueia antes de esgotar.
+Copia externa foraVPS no desktopDELL-VINI, pasta privada hml-backup-external
+sob ERP-Integracao-Privada, ACLsomenteusuario/SYSTEM, duas geracoes SHA/bytes
+conferidos. Retencao30geracoes externas, preservando arquivos antigos alheios.
+Tarefa Windows ERP-HML-Backup-External registrada/Ready, executada com resultado0,
+Interactive/Limited, diario09:15Brasilia e logon, StartWhenAvailable/rede e
+IgnoreNew. Sem senha/chave nova, usa SSHalias ja existente com hostpin/BatchMode.
+Depende deste desktop ligado/logado/conectado; NAO offsite continuamente online.
+Cliente versionado privado hml-backup-client-fdaed341; log/XML protegidos.
+Recibo VPS backup-automation.private.json no diretorio privado existente,
+com manifests/acks em scheduled-backups e configprivada separada. Dados,
+globals/config/dumps NAO no GitHub. Livres29337047040bytes(27,32GiB), ERP real
+e HMLHTTPS200; containersoperacionais e StartedAt originais preservados.
+Runtime API/web continua d054e2b3, NAO redeployado pelo pacote de backup.
+Proprietario informou HML aberta no computador da empresa; isso registra
+acesso relatado naquele dispositivo, nao nova conferencia tecnica dos campos.
+Procedimento de recuperar/monitorar no OPERACAO existente. Restore logico e
+conteudo testados; NAO reconstruir host/roles/proxy automaticamente por isso.
+Proximo pacote: enderecos operacionais pelo contrato/gates existentes e revisao
+PR595, sem inferir permissao de ativacao a partir desta manutencao. Reserva
+6877168958 e lease liberados no fechamento; nenhum escritor agente background.
+## Backup HML - pacote em validacao, ainda nao agendado (2026-11-14)
+Codex desktop DELL-VINI, base7fa37aaf limpa/remota igual; reserva PR594/6877168958
+e lease privado hml-backup-retention. UI/enderecos/Central360 livres ao Cursor.
+Escopo deste lote: backupautomatico/retencao/copia externa e preparooutroPC,
+NAO ativacao dos enderecos ou nova carga. Impedimento operacional dos enderecos
+em revisao registrado pelo proprietario permanece aberto para pacote canonico.
+Reutilizado create-pre-gate-e-backup.sh por modo --hml <configprivada>, sem mudar
+defaults/comportamento legado. Auxiliares hml-backup.py (guarda fisica/snapshot/
+restore/retencao) e sync-hml-backup.mjs (transporte privado existente, sem outro
+servico SSH) necessarios: rotina anterior nao tinha contrato HML/restorerreal ou
+copia externa/ack. Nao criam outra HML/cadastro/importador. Unidades systemd
+propostas: diario03h30Brasilia+ate5min, PGmesmoisolado1GiB/0,40CPU; helper10%CPU,
+192MiB. Exporta snapshotREADONLY consistente e restaura dump em base temporaria
+criada pela propria execucao, compara IDs/valores de todas tabelas HML e remove
+somente essa base apos sucesso. Banco fonte e ERP operacional nao restaurados.
+Retencao proposta:7geracoesVPS, antigas elegiveis somente com copiaexterna
+confirmada;30geracoes no desktop privado. Nunca apagar backups historicos fora
+do diretorio proprio. Reserva>=20GiB+espaco para ensaio; bloquear sob conflito,
+hash/identidade/permissoes ou capacidade. Dump/globals/config e recibos sempre
+privados. Identidade administrativa somente manutencao, NAO leitor estrito.
+Transporte por SSHalias existente strictHostKeyChecking/BatchMode, checksum,
+recibos imutaveis e ack separado. Agendamento externo depende desktop ligado/
+conectado/logado; nao declarar offsite sempre atualizado ou scheduler instalado.
+Focados3PASS (inclui8contraprovasPython), bashsyntax/audit/lint/typecheck/buildPASS;
+lint2warnings antigos. Suite completa sera fechada na CIUbuntu pela excecao
+draft existente; nao repetir Windowsfull com prerequisitosPOSIX conhecidos.
+Nao ativar timer antes de CI/revisao e ensaio real/copiaexterna verificada.
+Preflight desktop detectou falha de autoload Get-Acl do PowerShell5 herdando
+ambiente PowerShell7. Corrigido SOMENTE acesso ao mesmo descritor ACL por API
+.NET nativa, mantendo allowlistSID/owner e sem relaxar politica/ACL. Leitura
+real da pasta externa privada PASS; nenhum dado copiado antes dessa guarda.
+Proximo: CI do pacote atualizado -> ensaio real -> timer/tarefa -> recibos reais.
+TesteoutroPC solicitado ao proprietario na URLHTTPS; ainda sem resultado novo.
+## Acesso autenticado HML confirmado - sem escrita de cadastro (2026-11-14)
+Proprietario confirmou abertura e100clientes na nova URL HTTPS. Chrome na mesma
+aba/origem conferiu sessao autenticada, Grupo CPA selecionado e duas empresas
+existentes disponiveis (CPA ferro e aco/3Z LTDA). Seletor aberto e fechado sem
+trocar contexto. Listagem:100total/20exibidos na primeira pagina, CPF/CNPJ
+unificado e PF/PJ. Leitura de cadastro real: codigo/documento/IE/fantasia,
+3contatos no exemplo aberto, fiscal recuperado em Dados Gerais e entregas
+separadas em Enderecos. Locais continuam INATIVOS/emrevisao/somenteleitura,
+com pendencias explicitas. Campos fiscais operacionais nao foram preenchidos
+automaticamente. Nenhum Salvar/Inativar/Adicionar ou troca de contexto executado.
+Modal de consulta fechado sem salvar; aba da HML mantida para o proprietario.
+Alcance: acesso real navegador -> API canonica -> PG HML, listagem/cadastro e
+leitura dos locais; NAO teste novo de edicao/replay/cross-tenant ou completude
+integral.100ativos nao substituem1600mestres/1500inativos preservados na base.
+Contagens auxiliares de produtos exibem indisponibilidade/parcial, nao aceitar
+isso como zero confirmado. Financeiro/compras historicos nao homologados aqui.
+Runtime d054e2b3 CI6969/6970SUCCESS, sem redeploy/importacao/DDL/grants neste lote.
+PROXIMO: backupautomatico/retencao da mesmaHML (nao concluido), aceiteoutroPC e
+matriz de completude/endereco fiscal/entrega conforme procedencia, preservando
+inativos. Dump atual/restauracao/copiaexterna ja verificados; nao recarregar100.
+Reserva documental liberada ao publicar; nenhum processo agente em background.
+## HTTPS dedicado HML ativo - login real aguardando (2026-11-14)
+Confirmacao pontual recebida. https://hml-erp.cpaferroeaco.com.br/ disponivel
+na VPS existente, sem Codespace/tunel/terminal desktop. Runtime d054e2b3,
+CI6969/6970 SUCCESS; marcador externo API/web do MESMO SHA conferido.
+DNS A hml-erp -> 2.25.222.180/TTL300 criado pelo hPanel; quatro registros antigos
+preservados (www,api-erp-dev,erp-dev,@). Zona observada sem MX/TXT; nao adicionar
+nem alterar email/verificacao. Snapshot DNS anterior183568015. Certificado TLS
+valido (curl ssl_verify_result0); pagina/ready/marcador200,clientes401 sem sessao.
+Chrome chegou a tela de login real; proprietario solicitado a entrar na aba
+existente. NAO afirmar sessao/Grupo/empresas/dados homologados por tela de login.
+Caddy: acrescentado SOMENTE bloco desse hostname ->127.0.0.1:13081;
+prefixo anterior preservado e comparado, caddy validatePASS, reload sem restart.
+ERP/API originais continuamHTTPS200 e mesmos IDs/StartedAt. Sem portas novas,
+grants/roles/Authuser, carga, seed ou mudanca de bancooperacional.
+Headers X-ERP-Environmenthml e X-Robots-Tagnoindex/nofollow/noarchive.
+Recibo privado https-application.private.json e backup Caddyfile.before-hml-https.private
+no diretorio de recuperacao existente. Config anteriorSHAd34ec046512d4bd3f4ebcb7d64596a8a5a06ea3b8898dcd8a9fee6fa2bde32c2;
+posterior36f1c4f8d5f3002b484e8690b33fe88f2de19de67b5d149abe489fb8cfe14b82.
+Rollback: comparar config atual ao hash posterior, preservar deltas alheios,
+restaurar somente bloco deste pacote e validar antes de reload; remover somente
+o A hml-erp se necessario, nunca resetar zona. Nao parar ERP/PG operacional.
+PROXIMO: conferir sessao Auth real/perfil/CPA/empresas/listagem/detalhes na HML;
+sem salvar cadastros durante primeiro aceite. Depois backupautomatico/retencao
+e acesso em outro computador. Dump atual/copia externa/restore continuam validos;
+nao repetir importacao. HML executa sem janela Codespace, mas sem promessa SLA24h.
+Reserva DNS/proxy liberada no fechamento; antes de escrever conferir processos
+e lease novamente. UI/Central360 nao reservadas por este pacote.
+## API/web HML prontas em loopback - HTTPS pendente (2026-11-14)
+Codigo publicado d054e2b33f6297bd39fcdec8f0e928e03d8bff13 na mesma PR594,
+CI6969/6970 SUCCESS (frontend/backend/compose). Nao confundir Windows com Linux:
+Windows2922PASS/5FAIL descritos abaixo; CI Ubuntu do proprio SHA encerrou verde.
+Pacote PUBLISHED_CLEAN novo,2214arquivos/17838841bytes, todos SHA/tamanhos
+conferidos no destino. Manifesto agregado3acfd6915d3796a3370dc4df10ec3b0758598df130f7f9f2145184aeab18b95c.
+erp-hml-pg ativo (volume privado restaurado/socket/networknone), erp-hml-api e
+erp-hml-web ativos em rede erp-hml-isolated, somente web127.0.0.1:13081.
+Mesmos limites aprovados, readonly mounts/rootfs API/web, logs limitados,
+sem portas PG/API publicadas. /,health,ready,marcador200;clientes401 sem sessao.
+Marcador API/web d054e2b3 conferido; identidade fisica/RBAC do preflight PASS.
+NAO login autenticado/aceite de dados/interface. Nenhuma carga/seed/DDL/grant.
+Container antigo de recuperacao parado e conservado. Nao iniciar simultaneamente.
+ERP operacional IDs/StartedAt intactos e HTTPS200; livres29377605632bytes.
+Recibo privado api-web-loopback.private.json no diretorio privado ja documentado.
+DNS hml-erp nao existe (resolver e zona hPanel conferidos); nenhum registro,
+proxy ou TLS alterado. Confirmacao pontual solicitada para A hml-erp -> IP da
+VPS/TTL300 e HTTPS dedicado com login/RBAC, sem alterar os sites existentes.
+PROXIMO: apos confirmacao, preservar zona/config proxy, adicionar somente essa
+rota, validar Caddy antes de reload e conferir HTTPS externo/401; depois login
+real/Grupo/empresas/clientes e aceite em outro computador. Backupautomatico e
+retencao ainda pendentes; dump atual/copia externa/restore ja comprovados.
+Reserva deste pacote liberada no fechamento; conferir exclusividade antes de
+retomar. Recursos persistentes continuam executando, sem promessa24h/SLA.
+## Bootstrap portavel HML - validacao privada (2026-11-14)
+Executor Codex desktop DELL-VINI; casa/empresa nao inferidos. Base dd82ada6,
+CI6963/6964 SUCCESS. Reserva PR594/6876586953, sem assumir arquivos UI Cursor.
+WIP: scripts/vps/hml-bootstrap.mjs, scripts/vps/package-hml-runtime.mjs e dois
+testes correspondentes. Extraem o bootstrap privado existente, reutilizando
+createApp/loadConfig/createRuntimeDbClients, compilacao TS/Vite e lockfile.
+Nao ha outro ERP, cadastro, endpoint ou candidato. Empacotamento fora da VPS,
+sem .env/dados/config privada, com manifesto por arquivo e marcador API/web.
+Pacote de validacao UNPUBLISHED_VALIDATION NAO autoriza ativacao publica.
+Focal 6PASS/0FAIL/0SKIP; audit/lint/typecheck/build PASS (lint2warnings antigos).
+Suite Windows2922PASS/5FAIL/0SKIP:3Python ausente/aliasStore,1getuidPOSIX,
+1workerBashprecheck encerrado somente na arvore propria apos55s sem conclusao.
+Duracao total166s; interrupcao nao e assercao funcional reprovada nem PASS.
+Publicacao SOMENTE draft para CI Linux pela excecao vigente registrada abaixo;
+nao atribuir CI ancestral ao WIP e nao ativar sem CI terminal do novo SHA.
+Contra PG restaurado real: preflight fisico PASS, /health200, /ready200,
+/api/v1/clientes401 sem sessao. App/login nao superuser, nao BYPASSRLS, sem
+membership perigoso; DB e Auth pool identicos, namespace/search_path explicitos.
+Teste com rede none/zeroportas: NAO prova login Auth real ou navegador/HTTPS.
+API de validacao e PG dedicados PARADOS ao concluir ensaio, operacional intacto.
+PG antigo conservado parado: nunca iniciar os dois sobre pgdata-restored.
+Socket privado compartilhado; limites PG1GiB/0,40CPU, API512MiB/0,30CPU.
+Somente senha da role app da COPIA HML foi substituida por credencial exclusiva
+privada; nenhuma role/grant/Authuser ou senha operacional alterada.
+Recibo: /root/erp-private/hml-recovery-20261114/api-validation.private.json;
+config privada separada do pacote. Espaco livre29407039488bytes (>20GiB).
+PROXIMO: fechar suite/checks, publicar mesmoPR/branch e conferir CI do SHA novo;
+gerar pacote PUBLISHED_CLEAN novo (nao relabel do WIP), revisar/ativar somente
+API/web HML com rede separada e HTTPS dedicado. DNS hml-erp ainda nao comprovado.
+Login real, RBAC HTTP, UI e backup automatico/retencao permanecem abertos.
+Nao reiniciar Codespace, importar clientes nem reexecutar restore.
+## Recuperacao final e restore HML - checkpoint executado (2026-11-14)
+Gate de recuperacao da fonte final superado; bloco anterior agora historico.
+MetodoGitHub cadastrado pelo proprietario; Codespaces1USD/stopusagechecked,
+demais orcamentos intactos. Start solicitado07:43:33BRT, stop07:52:29,
+Shutdown confirmado07:55; retencao nova14/12/2026 07:54BRT. Orcamento devolvido
+a0/Usageblocked no painel. Consumo final faturado ainda nao consolidado.
+Nao reiniciar Codespace para servir HML ou reabrir esta janela de custo.
+Origem parada,writer.lock ausente,sem processosPG. Docker nao acessivel no
+primeiro probe; apareceu no bootstrap posterior sem instalacao/rebuild nosso.
+Main checkout original so.vscode desconhecido preservado. Nenhum teste/importacao
+ou sincronizacao sobre ele. Arquivo frio gerado em
+/workspaces/.erp-private-344/recovery-export-20261114,389418721bytes/7469arquivos,
+SHA703febea271bc5778e51b6435f9a2d0a11dfa068cb83305c928f8e68d7c73f9e.
+ManifestoSHA4afdc7fe581830e6d7cf5ce0989a17ad84d95858d4e525beece6fca0f8f0a4ae.
+tarcompare com fonte fria0diferencas. Inclui PGdata atual,recibos/planos/guardas,
+imagemPGpinada e configuracao privada HML; NAO codigo/dados paraGitHub.
+ghcp falhou caminho; transferencia binaria pelo MESMOghSSH suportado conferiu
+bytes/SHA no desktop; SCP pelo aliasVPS existente strictHostKeyChecking=yes.
+Nenhuma chave copiada,gerada,rotacionada ou nova confianca de host criada.
+Copias privadas em C:/Users/cpaba/ERP-Integracao-Privada/hml-recovery-20261114
+(ACLrestrita ao dono/SYSTEM) e /root/erp-private/hml-recovery-20261114(mode0700).
+No destino:source-copy conserva extracao fonte; pgdata-restored e volume de
+ensaio separado. Container7d56486d/erp-hml-pg-recovery-20261114,redeNONE/0portas,
+1GiB/0,40CPU. Sem APIweb novas,grants,Authuser,DNS,proxy ou bancooperacional.
+Validacao inicial confundiu configdigest com indexOCI e parou ANTES de start.
+Resolvido por prova da cadeia index9e2cf628 -> manifestamd64f9d1e581 ->
+config066167ff, todos hashes conferidos; nenhum pin trocado/afrouxado.
+Restore fisico: clusterIdentifier7699932255610810414/PG16/schemaHML originais,
+1600clientes/4200contatos/1500inativos/217inativos e finalidades100FISCAL117ENTREGA.
+Comparacao integral com reconciled-before-commit do run217: clientes,locais,
+finalidades,perfil,Grupo,empresas e6613auditorias identicos,0auditorias extras.
+MestresSHA5437296ca5932f91fd027636045c60cab4bce9b798f54466b7f2b985d6670f73
+igual a master-execution/checkpoint-after. Nao apenas contagem ou nomes.
+Dump atual11090943bytes SHA748aef3e5676509f73eefc79b4d129899e0d4f33e971457290c9859a4cccaa18,
+TOC valido, restore transacional em hml344_recovery_verify_20261114:16tabelas
+iguais por contagem e hash de conteudo. Outro teste parou/iniciou somente apoio
+novo e reconferiu16tabelas. Final apoioPARADOocioso, dados persistentes semseed.
+Backup/dump e recibos externos verificados no desktop; nao backupautomatico.
+Recibosprivados:receipt/files,cold-control,restore-started,sql-verification,
+source-content-reconciliation,logical-backup,logical-restore-verified,
+restart-verified e full-content-verification (todos private.json).
+Operacional200antes/durante/depois,IDs/StartedAt preservados;livres29436858368
+bytes(27,41GiB). Apoio restaurado tem admin de manutencao; NAO chama-lo leitor
+restrito/aplicacao. LoginAPI naoBYPASS/RBAC/auth e preflight ainda gate proprio.
+CIe604092d frontend falhou em real_rows_not_draft e no rerun second_page_exact;
+backend/composePASS. Proposta focalact preservada em react-act-await.private.patch
+SHA0b0dae049f751b7c7dfeb7fd617bb56365aeeec9cb621d1341f659190618d656,
+2051bytes; aplicada focal1PASS e estacionada por apply_patch reverso SOMENTE da
+propria edicao. Nenhuma assercao/timeout reduzidos ou publicados sem fechamento.
+Windowsfull2916PASS/5FAIL/0SKIP:3prerequisitosPython,1getuidPOSIX,1workerprecheck
+preso236s encerrado somente na arvore propria. Audit/lint/typecheck/buildPASS,
+lint2warnings antigos. Nao repetir transporte ou alegar CIverde deste codigo.
+PROXIMO EXECUTAVEL: empacotar API/web mesmoSHA foraVPS e validar bootstrap
+portavel existente contra PG restaurado; banco/schema/principal/granularRBAC,
+Authreal e efeitos externosOFF. Depois redeHML/proxyHTTPS dedicados/reversiveis,
+login externo/aceite. Sem nova carga,sem promover ao operacional. Backupautomatico
+com retencao/copiaexterna requer pacote proprio da MESMAHML, nao esta concluido.
+## HML VPS autorizada - recuperar estado final primeiro (2026-11-14)
+HEAD local/remoto594 conferidos9a8b2f5b, checkout limpo; nenhum processo local
+associado ao checkout na consulta. Reserva documental594/6876010564; publicacao
+na mesma branch, sem merge/main. Aprovacao privada3e55b110 permite HML isolada,
+nao escrita no operacional nem novos custos sem decisao especifica.
+Gate atual BLOCKED: nao foi comprovado dump final externo com os217locais e
+suas auditorias. Recibo/arquivo de runtime nao substituem backup. Nos locais
+documentados do desktop ha manifestos/recibos, nao dump final; leitura limitada,
+sem busca indiscriminada. Na VPS, exame anterior maxdepth2 identificou dump de
+13/10, nao estado da HMLnovembro. Nao extrapolar essa busca para ausencia global.
+Backup611309c8/3099029bytes antecede aplicacao217; nao restaurar como continuidade
+completa. Nao repetir carga100/1500,4200contatos,extensoes ou217revisoes.
+GitHub API14/11: mesmo Codespace Shutdown, last_used12/11 17:52BRT,
+retention_expires_at12/12/2026 18:23:52BRT. Bloqueio402 de franquia/orcamento
+ja comprovado, sem repetir start. Export changes publica somente branchGit,
+nao e canal para volumePG/arquivos privados; nao executar para dados reais.
+Fonte: https://docs.github.com/en/codespaces/troubleshooting/exporting-changes-to-a-branch
+Alternativa sem custo: renovacao mensal prevista01/12, reconferir franquia e
+retencao antes de iniciar. Alternativa antecipada exige decisao de custo:
+janela no MESMO2core, tarifa oficialUSD0,18/h (30minUSD0,09 computacao estimada,
+fora impostos/cambio e eventual armazenamentoUSD0,07/GB-mes). Nao e teto nem
+autorizacao de cobranca; revalidar painel/forma de pagamento/orcamento antes
+de qualquer mudanca. Nenhum pagamento, novo recurso ou pedido de segredo.
+Quando canal liberar: ler recibos/bootstrap e processos antes de iniciar,
+conferir fisicoPG, recuperar dump atual+schema+recibos+fingerprints em canal
+privado, SHA256/TOC e cobertura posterior217; registrar lacunas, sem replay cego.
+So entao restore em PG separado na VPS, conferir conteudo/IDs/vinculos/auditoria
+e naoBYPASS/roles antes de configurar acesso; etapas no OPERACAO existente.
+## Retomada da previa apos janela expirada (2026-11-12)
+17h43BRT: encaminhamento anterior WINDOW_EXPIRED17h29, sem listener local;
+GitHub confirmou CodespaceShutdown17h42. Sem presumir causa do Shutdown.
+Iniciado somente o MESMO Codespace basicLinux32gb, sem rebuild/nova maquina.
+Controlador retomou API/web a376a825, sem carga/seed/migration. HTML/marker/
+ready200 e Cliente anonimo401 pelo localhost; externo voltou a302github.dev,
+nao404. Aceite/login autenticado do proprietario continua separado.
+Janela observada ate2026-11-12T21:05:27Z/18h05BRT. Acesso:
+http://127.0.0.1:15173/cadastros
+Encaminhamento GitHub autenticado somente127.0.0.1, sem portas publicas novas;
+helper privado agora conserva recibo distinto por prazo, sem sobrescrever o
+WINDOW_EXPIRED anterior. Recibo hml-loopback-a376a825-1794517527644.private.json
+no inspection-code-only, READY, processos proprios19712/7016, encerramento
+limitado a janela. Abertura no painel Codex solicitada (queued, nao atesta DOM).
+Nenhuma alteracao de codigo aplicativo; provas CI6955/6956 reutilizadas,
+apenas diffcheck para este checkpoint documental. Sem alteracao operacional.
+## Separacao fiscal/entrega - feedback autenticado PR594 (2026-11-12)
+Publicado/servido a376a82551be6968c191d389d5bdafe0d0b39821; CI6955/6956SUCCESS.
+API/web no mesmo SHA, backend tree preservado. Controlador health/ready200 e
+anonimo401, porta15173PRIVATE; frontend serve ambas as props de finalidade.
+Consulta nova bfac9ab7 no repositorio PostgreSQL canonico, sob roleAPI efetiva
+nao super/naoBYPASS: FISCAL1/ENTREGA5, identidades da fonte coincidem,
+crossGroup0, READ ONLY/ROLLBACK,0writes. Nao prova JWT/navegador autenticado;
+proprietario foi chamado para conferir a nova organizacao, sem salvar/ativar.
+URL externa anonima retornou404 mesmo com registroPRIVATE e encaminhamento
+suportado; nao repetir restart de servidor. Alternativa comprovada no MESMO
+desktop: http://127.0.0.1:15173/cadastros via gh autenticado, bind127.0.0.1.
+HTML/marker/health/ready200, Cliente anonimo401. Um probe ready5s expirou;
+diagnostico limitado seguinte confirmou200 em307ms, sem mudar timeout da app.
+Janela observada ate2026-11-12T20:29:00Z/17h29BRT. Encaminhamento limitado
+ao mesmo prazo por helper privado hml-loopback-window.private.mjs; recibo
+inspection-code-only/hml-loopback-a376a825.private.json, READY observado,
+processos proprios14952/20452. Nao e automacao permanente nem porta publica.
+Comando suportado de recuperacao do canal (nao inicia ERP nem importa):
+gh codespace ports forward 15173:15173 -c potential-xylophone-5gj7r9v9qqg637vxp
+Manter apenas durante a janela; nao usar --all-interfaces. Bootstrap anterior
+preservado para reversao, dados/IDs/217inativos e historicos nao alterados.
+Proprietario comprovou a leitura autenticada de seis locais no c93a5885,
+mas reprovou fiscal e entregas agrupados na mesma aba. Fonte privada confirmou
+1FISCAL do mestre e5ENTREGA de ClientesObras nesse recorte, todos ainda inativos.
+Primeiro da lista NAO significa principal: ordenacao nome/ID nao e finalidade.
+Nao escolher por posicao, quantidade de locais ou igualdade de logradouro.
+Correcao reutiliza ClienteLocaisRevisao: FISCAL em Dados Gerais junto ao bloco
+fiscal, ENTREGA somente na aba Enderecos. GET canonico filtra finalidade antes
+da paginacao/contagem; resposta com finalidade alheia/cancelada causa erro,
+nao mistura nem total falso. Mesmo local pode aparecer nas duas visoes apenas
+quando ambas as finalidades estiverem registradas. Nada copiado para campos
+operacionais; nenhum local ativado, novo registro, grant ou escrita de dados.
+Guards ancestrais c93 mantidos sob novo peel exato. Testes focados209PASS e
+contratos/React montado4PASS. Linux7e177d85/Node22:2960PASS/0FAIL/0SKIP;
+audit/lint/typecheck/build/diffcheckPASS, lint2warnings ancestrais. Backend
+inalterado; CI6955/6956 terminal e marcador do novo SHA confirmados.
+Revisao autenticada do
+layout corrigido sera separada da leitura comprovada nas capturas antigas.
+## Revisao visual217 e preparacao2295 - PR594 (2026-11-12)
+Publicado/servido c93a5885c41d1a106f3cfc78d585862e22f53725, CI6951/6952SUCCESS.
+API/web no mesmo SHA pelo marcador; health/ready200, Cliente anonimo401,
+modulo de revisao servidoHTTP200. Porta15173PRIVATE; URL externa anonima302
+para github.dev (nao404), nao equivale a aceite autenticado. Janela observada
+ate2026-11-12T19:25:29Z/16h25BRT; sem disponibilidade permanente.
+Roteiro: mesmo cliente -> aba Enderecos -> Enderecos inativos e em revisao.
+Nao ha ativacao/escrita nesse bloco. Aceite autenticado do proprietario pendente.
+Bootstrap/launch anteriores preservados privadamente; troca so de dois hunks
+de versao, backend tree igual a e53, pins e WIP canonico preservados. Nenhuma
+carga/seed/migration ao iniciar; nao houve alteracao operacional.
+Lote sobre947726e8. CadastroClienteCompleto reutiliza a aba Enderecos e o GET
+canonico de locais, ativo=false, paginacao50 e total autoritativo. Componente
+auxiliar ClienteLocaisRevisao extrai somente a consulta/visualizacao: nao recebe
+callback de escrita, nao integra formData/baseline de locais ativos e nao ativa
+enderecos. Fiscal principal aponta para a revisao sem copiar valores parciais.
+Ausencia, falha, parcial, permissao e contexto antigo ficam distintos; nenhum
+numero/pais/coordenada e inferido. Motivos detalhados de valores invalidos ficam
+na evidencia privada; campos em branco sao apresentados como pendentes.
+Provas focadas:197PASS das guardas/contratos ancestrais; API2PASS e React/DOM
+montado1PASS, transporte/identidade sinteticos, nao HML autenticada nem E2E PG.
+Linux905ad95f/Node22.23.4:2958PASS/0FAIL/0SKIP; audit/lint/typecheck/build e
+diffcheckPASS (lint2warnings ancestrais). Backend sem alteracao: type/buildPASS;
+Node24 teve encerramento nativo V8/JIT em R11, nao assercao nem OOM comprovado;
+retry sequencial do mesmo arquivo6PASS/0FAIL/0SKIP, sem flags/limites alterados.
+Nao chamar a primeira execucao de backend integralmente aprovada. CI terminal
+do SHA publicado e aceite da HML autenticada continuam provas separadas.
+Revisao e helpers conservam os pins ancestrais, com peel de hunks exatos.
+Preparacao privada e57783d8 revalidou1500pais por ID/codigo/Grupo no mesmo PG,
+READ ONLY/ROLLBACK administrativo, nao leitor estrito:2295Obras/1497pais com
+locais,3sem nesta fonte;1600clientes,
+1500inativos,4200contatos e217locais inativos incompletos conservados. Nao houve
+aplicacao nova. Raw e chaves CODIGOCLIENTE/ITEM/SEQUENCIA preservados. Proximo:
+contrato interno explicito para revisao com pai inativo, CAS/locks/RBAC/replay
+e reversao testados; gate2295 distinto dos217. Nao reativar pais para contornar.
+Historicos: recibo privado498c93be ampliou SOMENTE a consulta dos IDs nativos
+ja congelados1600 na copia EMP02 verificada:0pedidos/0itens/621titulos,
+621sem pedido candidato nessa copia. Nao e ausencia global nem comprovacao de
+pagamento/empresa/data. Consulta READ ONLY/ROLLBACK, leitor parado,0importacoes.
+Resumo final do driver falhou ao interpretar campo JSON omitido; recibo SQL
+ja salvo foi lido sem repetir a consulta. Datas, baixas e vinculos positivos
+continuam gates antes de qualquer historico operacional.
+Staging privado a771b245:621titulos extraidos por chave nativa NRPEDIDO/SEQUENCIA,
+da mesma populacao1600/copia EMP02. Seis campos monetarios preservados como
+strings sem arredondamento; datas nativas e estados sem interpretacao. Nenhuma
+Empresa atribuida, cobranca/baixa/importacao criada; leitor parado e originais
+nao montados. Proximo provar conversor de datas, semantica das baixas e vinculos
+com pedido/recibo/Empresa, sem usar o sufixo do arquivo como identidade fiscal.
+Plano privado71740920 liga621titulos a213clientes do snapshot1500inativo por
+codigo nativo/ID comprovado, sem mudar estado nem atribuir Empresa. Comparacao
+de fingerprints sera obrigatoria novamente antes de aplicar; nao e lancamento
+financeiro. Nao repetir a consulta621 para refazer o resumo ja preservado.
+## Aplicacao autorizada217 - checkpoint PR594 (2026-11-12)
+36a66ef7 CI6947/6948SUCCESS; runtime servidoe53bf833 CI6943/6944SUCCESS.
+Replay posCOMMIT3c0ddda2 aprovado217/0/0/0, sem reabrir permissoes: comandosDML
+proibidos, FOR UPDATE permitido; nao e transacao SQL READ ONLY.
+Obras1500 CONCLUIDA a extracao, nao manter NOT_EXTRACTED. Reciboe15d66ee em
+/workspaces/.erp-private-344/native-works-remaining1500-20261112-attempt03/
+native-works.private.json:2295locais/1497clientes,1500pais conferidos,3semObras
+nesta copia.100originais excluidos, chaves nativas unicas, HMLwrites0.
+Attempt01falhou RAM com HML ativa; attempt02falhou SQL VALUES1500. Contraprova
+sintetica Msg10738 e correcao1000+500 preservaram exatamente a selecao1500.
+Nao repetir extracao. Proximo preparar mapa alvo/campos/pendencias, respeitando
+parentes inativos e escopo de aplicacao ainda limitado aos217ja confirmados.
+Mapa direto901b5eb7: codigo explicito da operacao -> PK nativa -> CNPJ valido ->
+HML unica, mantendo codigo fonte.3fontes candidatas/1doc invalido/1sem destino,
+0operacoes mapeadas; nao usar arquivo/nome para preencher empresa ausente.
+Datas/baixas pendentes, nenhuma importacao financeira. Outras bases exigem
+capacidade/canal comprovados; nao utilizar VPS operacional como laboratorio.
+Nova janelaHML ate16:30:03Z(13:30Brasilia), API/webe53, PRIVATE e Auth real.
+Sessao atual/visualizacao das revisoes pendentes: editor existente le somente
+ativos. Nao apresentar217inativos como fiscal/entrega utilizaveis ou visiveis.
+Baseline mestre e dados originais continuam intactos; sem nova carga ao iniciar.
+CONCLUIDO o gate de ledger/criar/inativar:217revisoes INATIVAS,100fiscais/117Obras,
+COMMIT confirmado/reconciliado,0operacionais. NAO REAPLICAR af4003dc. Mantidos
+1600clientes/4200contatos/1500inativos/IDs/codigos/extensoes e auditorias anteriores.
+Permissoes temporarias invisiveis fora da transacao e restauradas antesCOMMIT;
+role=user conservada. Ledger owner-only/RLSFORCE, sem nova role/grant global/VPS.
+220auditorias novas incluem recibo SQL atomico de conclusao. Replaysemwrites;
+reversao ensaiada217 viaSAVEPOINT/ROLLBACK, nao reversao definitiva posCOMMIT.
+Execucao privada: /workspaces/.erp-private-344/scale-validation-efbde32d/
+address-execution-af4003dc-20261112-v03/result.private.json. Executor48f82777
+revisado apos6correcoes; guardar intent/runId/attemptId, estado de COMMIT e recibos.
+Nao repetir --execute; ler resultado/reciboSQL para recuperar qualquer interrupcao.
+Backup611309c8(3099029bytes) verificado, restore anterior reutilizado; arquivo novo
+nao restaurado. Recibos/masterbaseline62a56d06 intactos, conservacao7e873d63READONLY.
+APIrole774b3007:217proprioGrupo/0contextoalheio, criar/inativar negados. Nao JWT/browser.
+HML15173 retomada com API/webe53bf833/CI6943/6944SUCCESS; portPRIVATE,health/ready200,
+anonimo401 e externo302github.dev. Janela16:01:15Z(13:01Brasilia), nao permanente.
+Bootstrap mudou SOMENTE2hunks de versao, baseline/pins/guardas intactos; backup
+privado da configuracao anterior disponivel para retorno. Sessao atual nao validada.
+UI filtra ativos: revisoes persistidas ainda nao aparecem no editor normal. Proximo
+codigo: apresentar revisao somente leitura no cadastro existente, sem incluir no
+rascunho operacional/rota e sem inventar numero/pais/nome ou significado de vazio.
+Historicos b133b6ef: query100nativos READONLY/ROLLBACK na copiaEMP02 deu0/0/0
+pedidos/itens/duplicatas; NUNCA generalizar para outras bases. Datas int/baixas e
+empresa ambigua continuam sem contrato concluido; sem titulos/pagamentos criados.
+Obras1500: nova selecao NAO feita. Mesmos1500nativos derivados da matriz existente;
+tentativa bloqueada READER_CAPACITY antesSQL com HML ativa. Nao repetir nesta
+condicao. Quando ociosa, usar mesmo script/pins e diretorio novo de tentativa,
+preservando a tentativa privada vazia. Nao aplicar em pais inativos pelo contrato
+atual nem reativa-los. Par grandeEMP01 nao cabe nos2.91GBlivres; planejar capacidade.
+Reservas de runtime liberadas; somente fechamento documental desta execucao.
+## Retomada - enderecos nativos e historicos PR594 (2026-11-12)
+Checkpoint funcional e53bf833/PR594, CI6943/6944SUCCESS; PGenderecos7/0/0,
+inclusive negativa de continuar transacao falha. Runtime igual9511 revisado.
+Nao aplicar af4003dc sem gate6826377124: ledger ausente+criar/inativar negados;
+API/webHML continuam04eb39f6. Sem escritaHML/operacional ou grants automaticos.
+Fonte empresarial EMP02 agora copiada/verificada por3fronteiras,2arquivos120MB;
+nao repetir transferencia. Reciboc20f6304, filelistfb01c97f, catalogoa6972a7f em
+/workspaces/.erp-private-344/company-catalog-emp02-20261112, fonte em
+/workspaces/.erp-private-344/company-source-emp02-20261112 (privados).
+Copia anexada READ_ONLY ao mesmo leitor isolado;276tabelas/9678colunas, parado.
+Originais nunca montados. Sem valores financeiros importados nem empresa inferida.
+Proximo: PedidoVenda/CODIGOCLIENTE/NRPEDIDO -> PedidoVendaItens/ITEMPEDIDO;
+ClientesDuplicatas e baixas precisam cardinalidade/chaves/datas int comprovadas.
+Crosswalk5nativas/2HML conserva1unico/1ambiguo: nao escolher por nome/sufixo.
+Reservas de codigo encerradas; sem outro escritor ou promessa de processo continuo.
+9511d226 publicado; CI6941: frontend/composicaoPASS, negativa da nova suite PG
+falhou por reutilizar transacao apos restore rejeitado. Fixture corrigida:3negativas
+isoladas e contraprova adicional exige ROLLBACK_REQUIRED apos falha capturada;
+runtime/guardas inalterados. Backendtypecheck/guarda focadaPASS; validar novo SHA
+na CI pelo gate draft anterior, sem declarar PG aprovado ou HML aplicada.
+Revisao independente de9511:sem achados, alcance estatico, comentario6826395209.
+Catalogo Empresas confirmado:5nativas/2HML, documento1unico/1ambiguo,0sem match;
+recibo privadof06dd17b, READ ONLY/ROLLBACK. Nao inferir arquivo empresarial por
+sufixo, nem escolher entre documentos repetidos. Leitor parado, zero originais.
+Codex unico escritor temporario, reserva6825952251; branch existente preservada.
+Lote reutiliza ClienteLocal/flag SQL ja existente e importador transacional.
+Revisao interna: parcial sempre inativo, nao principal, sem ativacao/uso operacional;
+RBAC granular importar+local, lock/CAS, rollback de auditoria/revogacao, replay e
+reversao proprios. Endpoint publico continua estrito; restore de parcial rejeitado.
+Componentes de endereco na auditoria somente por hash; raw privado no recibo.
+Preflight51ed0c07 READ ONLY/ROLLBACK: mesmos100pais/doc/Grupo, cliente_locais
+compativel; pilot_worker_map ausente, criar/editar/inativar negados ao executor.
+Sem ampliacao automatica do perfil visualizador. Principal SQL nao leitor estrito.
+Plano imutavel privadoaf4003dc:100fiscais+117Obras para revisao,0rejeicoes de registro;
+supera31e6478f por coalescencia explicita de espacos, raw/recibo anterior mantidos.
+5CEPs invalidos no raw/pendentes, nao descartados silenciosamente. Nada aplicado.
+1500inativos continuam protegidos; suas Obras ainda nao extraidas, nao total zero.
+Fonte, bindings e bytes rechecados; nao duplicar100nem reconstruir coorte.
+Historicos EXETPS: catalogos privados v03/v04, adendos de escopo93b147d8/f38c1ff6;
+nenhum valor financeiro lido/importado, joins/empresa ainda sem prova. Leitor
+isolado parado, zero portas/rede, originais nao montados. Bases EMP01..05 existem
+no manifesto SQL21arquivos; nao estao no leitor EXETPS e nao inferem identidade
+CPA/3Z. Proximo: capacidade/copia dirigida verificada e catalogo nativo empresarial.
+Snapshot f436aec9368cf105:8checks Linux PASS; raiz2954PASS/0FAIL/0SKIP,
+backend648PASS/0FAIL/30SKIP,
+audit/lint/typechecks/builds/diff-check aprovados,76arquivos de codigo conferidos
+por hash, checkout remoto preservado.30SKIP nao sao prova PG. Suite real registrada
+no runner com URL explicita, nenhum skip aceito. Conferir CI do commit publicado
+antes de aplicar pacote. HML servida ainda04eb39f6, sem deploy/DDL/grant/carga.
+Proximo gate exato: ledger existente do importador + capacidades HML do executor,
+com backup/revisao/reversao, sem promover perfil admin nem mudar VPS operacional.
+## Aceite do dono - grade e leitura incompleta (2026-11-12)
+Publicado04eb39f6/PR594, CI6937/6938SUCCESS. HML15173 retomada pelo controlador,
+API/web04eb39f6; troca somente de versao com reversao privada de bootstrap/launch.
+Baseline62a56d06 e todas as guardas mantidos byte-a-byte fora dos2hunks de versao.
+Preflight/health/ready/401anonimo aprovados; modulosFormulario/Bloco1 HTTP200,
+formulario servido contem editLoadBlockedRef novo. Nao equivale a aceite visual.
+Janela atual ate13:20:55Z(10:20Brasilia), portaPRIVATE, sessao do dono a conferir.
+Sem carga, seed, DDL, grant ou operacao VPS. Clientes continuam parciais.
+Reservas dos arquivos publicados liberadas; proximo enderecos/historicos canonicos.
+Prints do dono apontaram duplicacao visual de documento e de identidade, e falta
+de endereco fiscal/entregas/historicos. Nao sao prova de cadastro completo.
+HML15173 observada STOPPED as12:31Z, apos janela12:10Z; prints mostram cache e
+erro de leitura. Nao inferir ausencia no banco pelos campos vazios do formulario.
+Defeito reproduzido no componente: props loadIncomplete/isLoadingRecord eram
+ignoradas pelo formulario self-managed; callback ainda gerava1write com aviso
+de bloqueio. Correcao reutiliza guard de contexto + ref viva do bloqueio: botao,
+callbacks antigos e mutation impedidos; recarga valida libera sem perder rascunho.
+Contraprova na fronteira sintetica antesFAIL1chamada; depoisPASS0chamadas e
+recarga1chamada, identidade preservada. Nao foi escrita SQL em clientes reais.
+GradeCliente: documento unico, Cidade/UF no lugar de CPF/CNPJ redundantes.
+Fallback generico nao projeta CNPJ em CPF nem CPF em CNPJ. PF nome completo;
+PJ razao social obrigatoria e alias distinto preservado; vazio/igual nao duplica
+campo, mas valores existentes continuam no payload. EnderecoPrincipal rotulado
+Fiscal por decisao vigente, SEM afirmar importacao dos componentes.
+40 testes focadosPASS; audit/lint/typecheck/build locaisPASS. RaizLinux no snapshot
+826957c23ed8ae38:2953PASS/0FAIL/0SKIP em297s, checkout remoto inalterado.
+Primeiro snapshot04988216:2951PASS/1FAIL na guarda do fallback antigo. Camada
+exata nova conserva a comparacao ancestral, omissao/repeticao/adulteracao rejeitadas;
+sem trocar pin. Backend nao alterado vsce5f1cfb; PG/647testes anteriores reutilizados.
+Peel exato7hunks e hashes ancestrais conservados; negativos rejeitam adulteracao.
+Enderecos/Obras continuam no ledger privado parcial, sem numero/pais inferidos;
+117Obras so pertencem aos100originais. Nao chamar campo renomeado de dado migrado.
+Financeiro deste formulario configura credito/condicoes; nao comprova migracao
+de compras/pagamentos/titulos. Historicos devem seguir entidades/vinculos/RBAC
+existentes, sem lancar cobranca/baixa/saldo por exibicao. Nenhuma carga/DDL/grant/VPS.
+Proximo: fechar/publicar delta, depois atualizar snapshot pelo controlador e
+conferir campos com sessao real; completar contratos de enderecos/historicos.
+## Continuidade unificada - conservacao HML comprovada (2026-11-12)
+Fechamento atual: ce5f1cfb/PR594 CI6933/6934 SUCCESS. UI6 publicada;
+checkout desktop limpo. HML retomada pelo controlador existente, API/webce5f1cfb,
+origem FINAL100 real, banco/schema privados anteriores, sem seed/carga/DDL/grant.
+Bootstrap privado e launch anteriores conservados e verificados para reversao;
+novo recibo62a56d06 ATIVADO apos guardas reais1positivo/5negativos e CI exata.
+Comparacao integral de linhas continua obrigatoria antesREADY/depoisparada.
+Controller confirmou health/ready200 e Cliente anonimo401. Porta15173PRIVATE;
+HTTP externo semsessao302 para github.dev, nao404, mas nao equivale a browser
+autenticado. ControleUI local/nativo falha antesChrome: kernel assets/oserror3.
+Aceite visual e sessao real desta versao PENDENTES, solicitado ao dono sem senha.
+Janela corrente encerra2026-11-12T12:10:51.606Z(09:10Brasilia), nao24h.
+URL https://potential-xylophone-5gj7r9v9qqg637vxp-15173.app.github.dev/cadastros
+Proximo: conferir sessao/UI documentos/RG/reabertura; depois ledger de enderecos
+e bindings comerciais existentes. Nao repetir carga1600/contatos/extensoes.
+Codex segue unico escritor temporario da frente Cursor por ordem do dono.
+Composicao d143ad4d/PR594: CI6931/6932 SUCCESS, inclusive PostgreSQL real.
+Fixture corrigida sem reaplicar045/DDL candidato; negativas preservadas.
+UI6 fechada separadamente: snapshot cc33d2bcbc06d28e, 8checks Linux PASS;
+raiz2949PASS/0FAIL/0SKIP, backend647PASS/0FAIL/30SKIP. Audit/lint/typechecks/
+buildsPASS.74 arquivos conferidos, checkout remoto inalterado, nenhuma dependencia
+instalada. Raiz333s/backend378s: tempos de testes, NAO prazo de migracao.
+RG preservado/clearNULL no formulario existente e cincoextras no adapter HTTP;
+campos omitidos nao apagam dados, whitespace/invalido chegam ao validador canonico.
+403/400 conservam valores e auditoria,1alteracao valida=1audit.13HTTP/memoriaPASS.
+Os outros quatroextras nao ganharam novos controles visiveis; nao declarar UI completa.
+Conservacao privada READ ONLY/ROLLBACK: 1600 mestres/4200 contatos/1500 inativos
+iguais ao checkpoint pos-extensoes por hash integral dos mestres E auditorias.
+100 originais comparados ao baseline IE20: demais campos preservados; cinco
+extras conferidos por plano/preflight/commands/provas NDJSON nativas.
+Driver inicialmente comparou pin do plano JSON com NDJSON: parou sem escrita;
+ligacao corrigida conforme executor original, nao por troca cega de pin.
+Recibo novo imutavel SHA62a56d06827e229ac1eca4a548d182e93503de85a4c4a8cf0ec3ace5b21292de,
+separado do baseline antigo; na prova isolada ainda NAO ativado. Suporte PG voltou parado,
+rede none/zero portas/imagem e mounts fixados preservados. Zero escrita SQL.
+Proximo: publicar UI apos fechamento, depois ativar revisao de bootstrap com
+novo recibo e API/web do mesmo SHA CI aprovado; nao recarregar/reimportar.
+Enderecos: ledger64f0/v02 continua parcial, nao ha permissao implicita de escrita.
+1500 ensaios continuam INATIVOS; nao promover/reaplicar automaticamente.
+## Composicao publicada - fechamento PostgreSQL pendente (2026-11-12)
+Publicado7d7ee5b2 naPR594, parents64f0dcf2+5d1fa0fc. CI6927 encontrou
+fixture PostgreSQL reaplicando cliente_contatos depois da045 canonica.
+Correcao restrita ao teste: comprovar coluna unica JSONB existente, sem
+reaplicar DDL candidato. Assercoes de CAS/replay/rollback/reversao mantidas.
+TypecheckbackendPASS e diffcheckPASS; CI Ubuntu deve fechar o teste real.
+WIPUI6 permanece separado. PGdata presente; /workspaces32G/27G/3.4Glivres89%.
+Nenhum startHML/carga/DDL/grant realizado. BaselineHML ainda exige revisao.
+## Composicao em validacao - Codex unico escritor (2026-11-12)
+Base publicada64f0dcf2/PR594 CI6925/6926SUCCESS. Integracao LOCAL dosparents
+64f0dcf2(UI591+continuacao) e3425d1fa0fc, mesma branchCodex; nao main/branchCursor.
+20conflitos reais resolvidos porhunk, historicos dasduasfrentes preservados abaixo.
+ClienteCAS/expectedVersion/timestampcanonico/buscasemacento/getEmpresaLink/clienteId
+convivem com5extensoes/reversao/master-only/localbatch da342. Nao aplicarHML ainda.
+Defeito real encontrado: POST jaaceitavacontatos mas repo podia ignora-los.
+Create agora completa contatos antesaudit naMESMAtransacao; falha reverte mestre,
+codigo/audit.12testesservicoHTTP/memoria e19PGlitePASS; nao provaPGreal/browser.
+Guardas: pinsancestrais mantidos, bridge exato de hunks com hash integral,
+whitelist de ancestrais conhecidos. Auxiliar test-only necessario para manter
+helperMasteroriginal imutavel, sem storage/importador novo. Semskipdehunkarbitrario.
+FechamentoLinux snapshot023603e841a7171a-deps-v03:8checksPASS, raiz2946PASS,
+backend646PASS/0FAIL/30SKIP (PGreal separado). TS2742 era linkexterno de tipos;
+deps existentes materializadas porhardlinks no teste, sem instalar/relaxarflags.
+V01/V02 preservados: CANAL precisava layeranteshunks e driverfs.stat foicorrigido
+antesnovoensaio.76guardasPASS,13blobsdepinsancestrais intactos,73blobsindexpinados.
+Publicar somenteindexcomposicao; WIPUI6arquivos separado e preservado em patch
+privado ui-extras-wip-v02-20261112.patch, SHA90ce2a73fbf5e08d47f3a76cc68b6bb998376d8da056e0d1c90bde3505a23ba4.
+WIPUI: RG/5extras noadapter, null explicito eomissao,33focados+13HTTPPASS,
+lint/typechecklocalPASS; fechamentoLinux proprio ainda necessario. Nao commitarjunto.
+HMLSTOPPED semwriter.lock; launch/boot8650fd4d. BaselineIE20 atual100/100nao
+contem nenhuma das5colunasextras: nao basta trocarSHA/pin ouafrouxarCAS. Preparar
+nova revisao de baseline porconservacao/audits/master-run, preservandoantigo.
+Authconfig existe; nenhuma carga/DDL/grant/startHML/VPS realizado neste lote.
+Proximoapospublicacao: preflight fisicoHML/controlador semseed; frontend/API
+doMESMOSHA e revisao dosbindings/componentes/RBACLocal.1500segueminativos.
+## Fila vigente - enderecos sem perda (2026-11-12)
+Codex permanece escritor temporario da frenteCursor por ordem do dono.
+90b860e5/PR594 CI6923/6924SUCCESS confirmadas; antigos pedidos depublicacao
+ou validacaoPOSIX encerrados. Checkout interno limpo na retomada, nenhum
+executor de projeto observado. Cursor591e3b32276/4015d9a7e37 e3425d1fa0fc intactas.
+ItemA: nova revisao do ledger existente, com decisaoOWNER_ADDRESS_PURPOSE_20261111
+e hash do recibo privado. Resultado: FISCALmestre/ENTREGAObras/cobrancaHISTORY,
+componentes parciais preservados, identidadeCODIGOCLIENTE/ITEM/SEQUENCIA semmerge.
+Aceite: fonte imutavel, nenhuma escrita, decisao nao vira autorizacao/RBAC/binding.
+Dependencia: componentes nao comprovados e revalidacao de vinculo fisicoHML.
+ExecutadoV02:1600FISCAL/117ENTREGA/15cobrancas excluidas.1717semnumero/pais;
+15CEPfiscais/1CEPObra invalidos,117bindingsdestino pendentes,0locaisaptos.
+Nomeausente refere-se ao rotuloLocal, nao ao nomeCliente preservado.
+3pinssourceconferidos e join117->100comprovado; zeroSQL/escritas/imports.
+V01imutavel supersedido porclassificacao correta decelulas soespacos.
+Recibo privado:scale-validation-efbde32d/address-purpose-v02-20261112-ccc72fcf1b6e8fe6.
+Linuxv08:2896PASS/0FAIL/0SKIP+audit/lint/typecheck/buildPASS,15/15blobs.
+Python3localWindows9009=infra, resolvido porLinuxsuportado semalterartestes.
+Proximaacao: composicao keep-bothbackend342/UI594; depois revalidarHML e
+componentes pendentes. Nao extrapolar117Obras aosoutros1500, nao repetircargas.
+ItemB: executar pipeline existente somente aposA/identidades/RBAC aptos;
+1500continuaminativos, semnovo replay/carga dos resultados concluidos.
+ItemC: pacoteVPS continua semautorizacao operacional implicita, principalBYPASS
+naoeisoloamento. ItemD/E: comporbackend482/87fe comUI594 porhunk,19conflitos
+mapeados; nao iniciarHML combackend ancestral nem criar outra candidata.
+## Retomada - Codex assume temporariamente a591 (2026-11-11)
+Ordem explicita do dono: Codex assume UI/composicao/Central enquantoCursor sem
+creditos. Nao aguardarACK. Clone interno limpo e nenhum escritor de projeto
+observado antes da troca rastreavel; branch codex/continuidade-591-20261111 baseada
+eme3b32276, sem editar Cursor. Base da591 e401, base401 e342: preservar cadeia.
+Esta continuacaoUI NAO contem automaticamente backend482/87fe da3425d1fa0fc;
+nao iniciar HML com backend antigo ou chamar isto de candidata integrada.
+Pacote: gate abrange await do detalhe inclusivefast-path antes da conversao;
+KG/quantidade/preco preservados; fontesPedidos/Orcamentos independentes por
+permissao com401failclosed e parcialexplicito.51focadosPASS; antesReactreal
+e3:5PASS/7FAIL com fronteiras sinteticas, nao provaHTTP/PG/HML.
+Pacote1 publicado32a0198b/PR594draft: Linuxv03 audit/raiz/lint/typecheck/buildPASS,
+6/6blobsconferidos; Reactreal12/12PASS (antes5/12), fronteiras sinteticas.
+Pacote2WIP separado: RBACcliente_local poracao, semdefaultsS/N/Centro/BRASIL,
+semtruncamento; pais/zero/origem/finalidades preservados.53focadosPASS.
+Preflight local antesMASTERwrite; sincronizacao continuaPARCIAL, naoatomica.
+Nao ampliarperfilHML; mapas/anexos/logistica nao suportados continuam bloqueados.
+Linuxv04 nao aprovado:2peels e tipagemSet; corrigidos com goldenintacto e15testes
+depreservacaoPASS, incluindo3adulteracoesnegativas. Linuxv05todoschecksPASS.
+Deltafinal protege rascunhoHTTP antesbuildPayload (nao truncar51oucamposlongos);
+68focados/lintdirecionado/typecheckPASS. Linuxv06:2890PASS/0FAIL/0SKIP,
+audit/lint/typecheck/buildPASS,13/13blobs antesfechamentodoc, zeroHMLwrites.
+PR594draft/32a0198b:CI6921/6922 aindaemfila, nao declararverde.
+Publicar pacoteLocais e liberarreserva; proximo comporbackend482/87fe sem
+substituir por ancestral. Merge-tree semeditarcheckout mapeou19conflitos:
+Cliente/Auth/docs/guardas exigemkeep-both porhunk. Nao iniciarHML antescomposicao.
+MestreFISCAL/ObrasENTREGA/cobrancadispensada definidos pelo dono; rawintacto.
+Referencias vigentes da migracao e recibos completos permanecem na3425d1fa0fc.
+## Historico Cursor — #591 CI SUCCESS Fechar≠Cancelar (2026-11-11 America/Sao_Paulo)
+<!-- Historico preservado da frente342 5d1fa0fc; o checkpoint inicial prevalece. -->
+## Estado vigente - validacao condicional bloqueou aplicacao SQL (2026-10-28)
+
 ## Notas preservadas da PR #595
 
+## Notas preservadas da PR #595
 ## Cursor — merge Continuity591 38b4e1ec → PR595 (2026-11-14 America/Sao_Paulo)
 Composição após CI Continuity SUCCESS. Completo/ClienteLocaisRevisao/Seletor
 `renderedSnapshot`+`snapshotLocais` do tip Codex; sem HML.
