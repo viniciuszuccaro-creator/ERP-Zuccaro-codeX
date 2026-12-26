@@ -8666,3 +8666,18 @@ Remarge #353 ← Codex `e916d467` em `8d0580e1` (branch Codex intacta). Parecer 
 Pacote indep.: `RegiaoAtendimentoForm` — reopen HTTP `updated_at`, `mapRegiaoToForm` anti-wipe aninhados, boundId no submit. Testes `cursor-regiao-reopen` 8 PASS. Sem deploy/carga/merge main.
 (2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #468
+
+## Notas preservadas da PR #468
+## CURSOR — checkpoint contínuo (2026-11-02 America/Sao_Paulo)
+|------|--------|
+| **#401 tip** | `b888b2c0` CI SUCCESS 3/3 — P1 assertScope Contatos; `@codex review` pedido |
+| **#464 RepresentanteCompleto sky** | `96852279` CI SUCCESS — `@codex review` pedido |
+| **#465 TabelaPrecoCompleto sky** | `3a93037b` CI SUCCESS + Codex limpo |
+| **#466 ClienteCompleto sky** | tip flex `9a5ff8fa` (P1) — CI; base `a4b9e915` SUCCESS |
+| **#467 FornecedorCompleto sky** | tip flex `cad8eb78` (P2) — CI; base `a2b1d0cd` SUCCESS |
+| **#468 C360 Detalhes densidade** | `8a263229` CI SUCCESS 3/3 — ID/contatos/KPIs header sky |
+| **Dados desaparecidos** | **BLOCKED** — fonte pré-perda ERP novo não comprovada; não usar legado/seed/exemplos |
+| Fora | merge main · deploy · VPS · re-port #446/#453 · edição Codex em branches Cursor |
+Um escritor por checkout. Incorporação ≠ merge main.

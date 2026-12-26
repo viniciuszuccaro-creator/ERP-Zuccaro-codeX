@@ -19003,3 +19003,24 @@ Correção no existente: `mapRegiaoToForm` + versão `updated_at ?? updated_date
 Próximo independente (sem esperar leitores): continua matriz — HistóricoProdutos ainda `filterInContext("Pedido")` em HTTP; OperadorCaixa/CondicaoComercialForm sem reopen canônico. Coordenar leitores com Codex quando publicar.
 (Atualizado 2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #468
+
+## Notas preservadas da PR #468
+## CURSOR — VIGENTE (C360 DetalhesCliente densidade) (2026-11-02 America/Sao_Paulo)
+| **Branch / PR** | `cursor/comercial360-detalhes-densidade-392b` = **#468** |
+| **Código tip** | `d710b434` — ID/contatos/KPIs no header sky |
+| **HEAD docs** | `8a263229` — HANDOFF checkpoint |
+| **CI SUCCESS tip** | `8a263229` 3/3 — [41469521553](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/41469521553) |
+| **#465** | `3a93037b` CI SUCCESS + Codex limpo |
+| **#466 / #467** | P1/P2 flex tips em CI (`9a5ff8fa` / `cad8eb78`) |
+| Fora | merge main · deploy · VPS · novo Comercial 360 · dados legado/seed |
+**Próximo:** `@codex review` #468 · CI flex #466/#467 · dados BLOCKED (fonte pré-perda).
+| **HEAD docs** | `b888b2c0` — STATUS + P1 assertScopeCurrent |
+| **Código runtime prévio** | `ae4fdc86f` P2 hostWindowMode · `dbbee42ea` P1 filterInContextRef · `749bc0201` stage54 · `e340e170` assertScope |
+| **CI SUCCESS tip** | `b888b2c0` 3/3 — própria do SHA |
+| **Parecer Codex P1+P2** | tip `70a333197` limpo /6548107136 (deltas Contatos pós-parecer) |
+| **Composto aceito** | `075fc2260` = FF #446+#453+#454+pedido-detail |
+| **Branch / PR** | `cursor/composicao-397-342-prep-392b` = **#401** |
+| **Preservado** | Contatos/contagens · `src/api` · `server/src` · RBAC · aceites sessão/tabela/late/duplo-clique |
+**Próximo:** `@codex review` · indep. sky (#455–#467) / C360 densidade.
