@@ -57,6 +57,7 @@ export default function WidgetFechamentoPedidos({ empresaId = null }) {
   const empresaIdsDoGrupo = !empresaCtx && Array.isArray(empresasDoGrupo)
     ? empresasDoGrupo.map((empresa) => empresa.id).filter(Boolean)
     : [];
+  const empresaIdsKey = empresaIdsDoGrupo.slice().sort().join(',');
   const pedidosCountFilter = buildMultiempresaReadFilter({
     groupId,
     empresaId: empresaCtx,
@@ -105,7 +106,7 @@ export default function WidgetFechamentoPedidos({ empresaId = null }) {
     dataUpdatedAt: pedidosListUpdatedAt,
   } = useQuery({
     queryKey: buildFechamentoQueryKey('pedidos', {
-      ...scopeKeyArgs, extra: 'widget-fechamento',
+      ...scopeKeyArgs, extra: `widget-fechamento:${empresaIdsKey}`,
     }),
     queryFn: async ({ signal }) => {
       const rows = await filterInContext(
@@ -140,7 +141,7 @@ export default function WidgetFechamentoPedidos({ empresaId = null }) {
   } = useQuery({
     queryKey: buildFechamentoQueryKey('pedidos', {
       ...scopeKeyArgs,
-      extra: `widget-fechamento-count:${pedidosListUpdatedAt || 0}:${empresaIdsDoGrupo.slice().sort().join(',')}`,
+      extra: `widget-fechamento-count:${pedidosListUpdatedAt || 0}:${empresaIdsKey}`,
     }),
     queryFn: async ({ signal }) => {
       const response = await base44.functions.invoke('countEntities', {

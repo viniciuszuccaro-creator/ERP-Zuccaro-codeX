@@ -47,6 +47,8 @@ test('widget: Fechados = status canônico; amostra ≠ universo (limit 50)', () 
   assert.match(src, /buildMultiempresaReadFilter/);
   assert.match(src, /empresaIdsDoGrupo/);
   assert.match(src, /empresasDoGrupo/);
+  assert.match(src, /extra: `widget-fechamento:\$\{empresaIdsKey\}`/);
+  assert.match(src, /widget-fechamento-count:\$\{pedidosListUpdatedAt \|\| 0\}:\$\{empresaIdsKey\}/);
   const groupCount = buildMultiempresaReadFilter({
     groupId: 'grupo-1',
     empresaId: null,
