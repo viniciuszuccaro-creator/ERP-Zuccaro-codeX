@@ -207,3 +207,12 @@ test('vencimento com horário exige fuso explícito para compor o relatório', a
     assert.equal(tituloNoPeriodo({ data_vencimento: timestamp }, '2026-12-01', '2026-12-20'), true);
   }
 });
+
+
+test('período invertido bloqueia os totais sem perder a leitura parcial de Receber', () => {
+  const src = readFileSync('src/components/financeiro/RelatorioFinanceiro.jsx', 'utf8');
+  assert.match(src, /const periodoInvalido = Boolean\(periodoInicio && periodoFim && periodoInicio > periodoFim\)/);
+  assert.equal([...src.matchAll(/enabled: podeConsultar/g)].length, 2);
+  assert.match(src, /const leituraPronta = podeConsultar && receberQuery.isSuccess/);
+  assert.match(src, /data-estado="periodo-invalido"/);
+});

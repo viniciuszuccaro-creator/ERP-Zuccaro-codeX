@@ -57,6 +57,9 @@ export default function RelatorioFinanceiro({ empresaId, windowMode = false }) {
     hasPermission("Financeiro", "Relatorio Financeiro", "exportar") ||
     hasPermission("Financeiro", null, "exportar");
 
+  const periodoInvalido = Boolean(periodoInicio && periodoFim && periodoInicio > periodoFim);
+  const podeConsultar = contextoValido && canViewRelatorio && !periodoInvalido;
+
   const lerNoContexto = async (entityName) => {
     const filtroBase = getFiltroContexto('empresa_id', true) || {};
     if (!filtroBase.group_id) {
@@ -75,16 +78,16 @@ export default function RelatorioFinanceiro({ empresaId, windowMode = false }) {
   const receberQuery = useQuery({
     queryKey: ['contasReceber-analytics-financeiro', contextKey, user?.id || 'anon', groupId || 'sem-grupo'],
     queryFn: () => lerNoContexto('ContaReceber'),
-    enabled: contextoValido && canViewRelatorio,
+    enabled: podeConsultar,
   });
   const pagarQuery = useQuery({
     queryKey: ['contasPagar-analytics-financeiro', contextKey, user?.id || 'anon', groupId || 'sem-grupo'],
     queryFn: () => lerNoContexto('ContaPagar'),
-    enabled: contextoValido && canViewRelatorio,
+    enabled: podeConsultar,
   });
   const contasReceber = receberQuery.data || [];
   const contasPagar = pagarQuery.data || [];
-  const leituraPronta = contextoValido && canViewRelatorio && receberQuery.isSuccess;
+  const leituraPronta = podeConsultar && receberQuery.isSuccess;
 
   const receberFiltradas = filtrarTitulosRelatorio(contasReceber, {
     empresaId: empresaSelecionadaId,
@@ -133,7 +136,12 @@ export default function RelatorioFinanceiro({ empresaId, windowMode = false }) {
           </AlertDescription>
         </Alert>
       )}
-      {contextoValido && canViewRelatorio && (
+      {contextoValido && canViewRelatorio && periodoInvalido && (
+        <Alert role="alert" className="border-amber-300 bg-amber-50" data-estado="periodo-invalido">
+          <AlertDescription>A data inicial deve ser anterior ou igual à data final.</AlertDescription>
+        </Alert>
+      )}
+      {podeConsultar && (
         [
           { carteira: 'Contas a Receber', consulta: receberQuery },
           { carteira: 'Contas a Pagar', consulta: pagarQuery },
