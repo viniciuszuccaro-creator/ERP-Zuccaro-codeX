@@ -1,6 +1,6 @@
 # Equipe de execução da PR #601
 
-As atribuições dos 12 perfis ficam na seção de operação coordenada do PLANO_GO_LIVE. O primário usa erp_coordenador, reserva até dois executores por lote e uma vaga separada para erp_revisor_integracao. Só o coordenador publica o resultado consolidado. A sessão de monitoramento e a revisão por evento permanecem separadas.
+Consulte as atribuições dos perfis na [operação coordenada](../PLANO_GO_LIVE.md#operação-coordenada-de-desenvolvimento--29112026) e as configurações em [`.codex/agents/`](../.codex/agents/). O primário usa erp_coordenador, reserva até dois executores por lote e uma vaga separada para erp_revisor_integracao. Só o coordenador publica o resultado consolidado. A sessão de monitoramento e a revisão por evento permanecem separadas.
 
 ## Repasse manual
 

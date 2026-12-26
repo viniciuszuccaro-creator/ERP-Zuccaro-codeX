@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - name: Check governance links, skill identities and documentation diff
+      - name: Check governance links, skill and agent identities, and documentation diff
         env:
           BASE_SHA: ${{ github.event.before || github.event.pull_request.base.sha }}
         run: |
@@ -23,13 +23,17 @@ jobs:
           from pathlib import Path
           import re
           import subprocess
+          import tomllib
           from functools import lru_cache
           from urllib.parse import unquote, urlsplit
 
           tracked = subprocess.check_output(["git", "ls-files", "-z"]).decode().split("\0")
           sources = [
               Path(file) for file in tracked
-              if file in {"README.md", "AGENTS.md", "docs/HANDOFF_ATUAL.md", "docs/EQUIPE_601.md"}
+              if file in {
+                  "README.md", "AGENTS.md", "PLANO_GO_LIVE.md", "PLANO_MELHORIA_ERP_ZUCCARO.md",
+                  "docs/HANDOFF_ATUAL.md", "docs/EQUIPE_601.md", ".cursor/agents/erp-frontend.md",
+              }
               or (file.startswith(".cursor/rules/") and file.endswith(".mdc"))
               or (file.startswith(".agents/skills/") and file.endswith("/SKILL.md"))
           ]
@@ -59,6 +63,19 @@ jobs:
 
           names = {}
           errors = []
+          for file in tracked:
+              profile = Path(file)
+              if profile.parent != Path(".codex/agents") or profile.suffix != ".toml":
+                  continue
+              with profile.open("rb") as handle:
+                  settings = tomllib.load(handle)
+              if settings.get("name") != profile.stem:
+                  errors.append(f"{profile}: name deve corresponder ao nome do arquivo")
+              for field in ("description", "developer_instructions"):
+                  value = settings.get(field)
+                  if not isinstance(value, str) or not value.strip():
+                      errors.append(f"{profile}: {field} deve conter texto")
+
           for source in sources:
               content = source.read_text(encoding="utf-8")
               if source.name == "SKILL.md":

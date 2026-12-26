@@ -11,26 +11,11 @@ e a [Regra Mãe](AGENTS.md) para o escopo de execução.
 
 Este plano organiza o que deve ser feito para melhorar o ERP Zuccaro respeitando a regra-mae: melhorar o existente, nao duplicar, nao apagar funcionalidades, conferir escopo e autorizacoes vigentes antes de incluir ou excluir, manter multiempresa, RBAC, seguranca e auditoria.
 
-## Plano Mestre incorporado
+## Fundação do backlog
 
-O Plano Mestre de Evolucao passa a ser executado neste arquivo, sem criar plano concorrente. O Volume 01 de Fundacao e referencia metodologica; o clone `ERP-Zuccaro-codeX` e o GitHub sao a fonte de verdade do codigo.
-
-Ordem de liberacao aprovada:
-
-1. Baseline, inventario, testes e seguranca.
-2. Contrato multiempresa e RBAC backend/frontend.
-3. Simplificacao e ramificacao dos setores.
-4. Projetos tecnicos, BOM e produtos.
-5. Site existente e Mercado Livre.
-6. Roteirizacao e App Motorista PWA existente.
-7. IA governada e observabilidade.
-
-Regras de entrega por lote:
-
-1. Atualizar `STATUS_DO_PROJETO.md` com concluido, pendencias, testes e proximo passo.
-2. Executar `npm run audit:baseline`, `npm test`, `npm run lint`, `npm run typecheck`, `npm run build` e `git diff --check` conforme o escopo do lote.
-3. Fazer commit separado e push no GitHub depois das validacoes obrigatorias.
-4. Trabalhar em checkout do repositorio canonico vinculado ao GitHub, na localizacao autorizada pelo plano vigente. Nao usar a pasta de backup como projeto nem gravar artefatos da tarefa no C:.
+O Plano Mestre de Evolução originou os lotes de fundação abaixo. Para definir
+a sequência vigente e os critérios de aceite, consulte o [plano de go-live](PLANO_GO_LIVE.md).
+O fluxo de execução e os checks de fechamento estão na [Regra Mãe](AGENTS.md).
 
 ### Baseline reproduzivel - Lote 1
 
@@ -45,19 +30,6 @@ Regras de entrega por lote:
 ## Objetivo central
 
 Transformar o ERP em um sistema mais seguro, ramificado por grupo/empresa, auditavel, consistente e funcional em todos os setores, usando `Cadastros Gerais` como base estrutural para dados, relatorios, permissoes e configuracoes.
-
-## Ordem obrigatoria de trabalho
-
-1. Diagnosticar o que ja existe.
-2. Verificar duplicidades.
-3. Reutilizar e melhorar o existente; criar somente se necessario e sem equivalente viavel, conforme AGENTS.md.
-4. Conferir escopo e autorizacoes vigentes antes de criar ou excluir; pedir decisao somente quando indispensavel e ainda nao concedida. Preservar os gates de exclusao e operacoes destrutivas.
-5. Corrigir persistencia e funcionamento.
-6. Aplicar multiempresa.
-7. Aplicar RBAC.
-8. Aplicar seguranca e auditoria.
-9. Validar no fluxo real.
-10. Registrar o que foi feito.
 
 ## Fase 1 - Base de dados local, snapshot e contexto
 
@@ -440,9 +412,9 @@ Checklist por alteracao:
 8. Build passa.
 9. Escopo e autorizacoes aplicaveis conferidos, reutilizando a autorizacao vigente quando suficiente.
 
-## Primeira frente recomendada para executar agora
+## Recorte de fundação para Gestão de Acessos
 
-Comecar por:
+Área de referência:
 
 `Administracao do Sistema > Gestao de Acessos`
 

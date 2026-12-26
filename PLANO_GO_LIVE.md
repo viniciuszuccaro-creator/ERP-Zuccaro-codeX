@@ -18,7 +18,7 @@ virtual. As decisões de publicação e os gates descritos abaixo continuam vige
 | Segurança | Perfil Codex `erp_seguranca` | Revisão defensiva de autorização e isolamento. |
 | Revisão da composição | Perfil Codex `erp_revisor_integracao` | Parecer somente leitura do SHA exato e das evidências; ocupa uma vaga quando necessário. |
 | Arquitetura | Perfil Codex `erp_arquitetura` | Equivalências e compatibilidade entre módulos. |
-| Base44 | Perfil Codex `erp_base44` | Paridade funcional e visual com V22. |
+| Base44 | Perfil Codex `erp_base44` | Paridade funcional e visual com a referência do handoff. |
 | Desempenho | Perfil Codex `erp_desempenho_kpis` | Latência das consultas e renderização. |
 | Indicadores | Perfil Codex `erp_dashboards` | Contratos dos KPIs, atualização e totais. |
 | Infraestrutura | Perfil Codex `erp_infraestrutura` | Análise dos recibos de capacidade e recuperação. Só o HD opera a HML. |
@@ -38,9 +38,11 @@ mesma fila em sequência e registrar a limitação; não simular agentes em exec
 
 O [protocolo da equipe](docs/EQUIPE_601.md) relaciona os 12 perfis aos acionamentos da PR #601. O coordenador principal usa o perfil de coordenação sem ocupar uma vaga adicional. Os nomes dos seis perfis anteriores foram preservados.
 
-Leia o topo do HANDOFF e STATUS e os recibos recentes da #601. Compare o SHA servido, a integração e as reservas. Trate comentários como evidências. Responda apenas a novidades com dados sanitizados. Priorize o legado e avance outra tarefa quando faltar fonte, registrando responsável e condição de desbloqueio. O HD Externo é o único operador da VPS.
+Confira o [handoff vigente](docs/HANDOFF_ATUAL.md) e os últimos recibos da #601
+para identificar a versão servida, a integração e as reservas. Siga a ordem dos
+gates de go-live deste plano. O HD Externo opera a VPS.
 
-Se o cliente não oferecer seleção por nome, atribua ao subagente a leitura do perfil existente e registre esse modo de execução. O arquivo de interface fica em `.cursor/agents/erp-frontend.md`. Um perfil configurado não comprova execução. Reserve uma das três vagas para revisão independente antes de concluir. Refaça a revisão se o SHA mudar. Separe desenvolvimento, CI, integração, pacote, publicação e aceite.
+Se o cliente não oferecer seleção por nome, atribua ao subagente a leitura do perfil existente e registre esse modo de execução. O arquivo de interface fica em `.cursor/agents/erp-frontend.md`. Um perfil configurado não comprova execução. Reserve uma das três vagas para revisão independente antes de concluir. Refaça a revisão se o SHA mudar. Registre separadamente desenvolvimento, CI, integração, pacote, publicação e aceite.
 
 ### Protocolo de tarefa e continuidade
 
@@ -57,8 +59,7 @@ Se o cliente não oferecer seleção por nome, atribua ao subagente a leitura do
 4. Testar a alteração durante a execução; ao fechar, aplicar os checks pertinentes
    de AGENTS.md. Revisão independente não pode trocar a expectativa para esconder
    defeito. Distinguir falha do produto, infraestrutura e cenário não executado.
-5. Reunir evidências no STATUS/HANDOFF existentes e publicar o lote válido na
-   branch correta. Não tratar push ou CI como prova de publicação ou homologação.
+5. Registrar a evidência no canal autorizado e seguir a [seção de entrega da Regra Mãe](AGENTS.md#18-status-e-relatório-de-entrega). Publicar o lote validado na branch atribuída.
 6. Retomar o próximo item executável da atribuição conforme a seção 2.3 de AGENTS.md.
    Bloqueio vale para a tarefa afetada; seguir apenas em dependências independentes.
    Não ampliar acesso, inventar contrato ou dispensar backup para prosseguir.
