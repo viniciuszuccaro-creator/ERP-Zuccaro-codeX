@@ -22,9 +22,12 @@ import { obterEstatisticasAutomacao } from '@/components/lib/useFluxoPedido';
 import useContextoVisual from '@/components/lib/useContextoVisual';
 import { readErpHttpSession } from '@/api/erpHttpSession';
 import { central360SessionKey } from '@/api/httpApiClient';
-import { isHttpBackendMode } from '@/api/base44Client';
+import { base44, isHttpBackendMode } from '@/api/base44Client';
+import { resolveHttpPilotEntities } from '@/api/runtimeBackend';
 import {
+  FECHAMENTO_PEDIDOS_LIST_LIMIT,
   buildFechamentoQueryKey,
+  deriveFechamentoPedidos7dKpis,
   isFechamentoScopeCurrent,
   resolveFechamentoDashboardKpiState,
 } from '@/components/comercial/fechamentoCacheScope';
@@ -60,8 +63,16 @@ export default function DashboardFechamentoPedidos({ windowMode = false, empresa
   const { actorId, sessionKey } = readFechamentoActorAndSession();
   const contextoValido = Boolean(groupId || empresaCtx);
   const scopeCriteria = empresaCtx ? { empresa_id: empresaCtx } : {};
+  // Mesmo universo da listagem (prop empresaId / empresaAtual) — não misturar grupo inteiro.
+  const pedidosCountFilter = {
+    ...(groupId ? { group_id: groupId } : {}),
+    ...scopeCriteria,
+  };
   const scopeExpected = { actorId, sessionKey };
   const scopeKeyArgs = { groupId, empresaId: empresaCtx, actorId, sessionKey };
+  // HTTP: Pedido fora do piloto → countEntities cai no store local (≠ fonte oficial).
+  const pedidoCountAuthoritative = !isHttpBackendMode
+    || resolveHttpPilotEntities().includes('Pedido');
 
   // Estatísticas IA — limpa na troca de Empresa/ator; cancela resposta tardia (#545).
   const scopeLiveRef = React.useRef({ actorId, sessionKey, groupId, empresaId: empresaCtx });
@@ -90,7 +101,7 @@ export default function DashboardFechamentoPedidos({ windowMode = false, empresa
   }, [empresaCtx, contextoValido, groupId, actorId, sessionKey]);
 
   const fetchScoped = async (entity, signal, staleCode) => {
-    const rows = await filterInContext(entity, scopeCriteria, '-created_date', 100);
+    const rows = await filterInContext(entity, scopeCriteria, '-created_date', FECHAMENTO_PEDIDOS_LIST_LIMIT);
     if (signal?.aborted) {
       const err = new Error(`${staleCode}_ABORTED`);
       err.name = 'AbortError';
@@ -108,10 +119,58 @@ export default function DashboardFechamentoPedidos({ windowMode = false, empresa
   };
   
   // Namespaces raiz preservam invalidateQueries(['pedidos'|'movimentacoes'|…]) dos mutadores.
-  const { data: pedidos, isLoading: isLoadingPedidos, isError: isErrorPedidosFech, isFetching: isFetchingPedidos } = useQuery({
+  const {
+    data: pedidos,
+    isLoading: isLoadingPedidos,
+    isError: isErrorPedidosFech,
+    isFetching: isFetchingPedidos,
+    isSuccess: isSuccessPedidos,
+    dataUpdatedAt: pedidosListUpdatedAt,
+  } = useQuery({
     queryKey: buildFechamentoQueryKey('pedidos', { ...scopeKeyArgs, extra: 'fechamento' }),
     queryFn: ({ signal }) => fetchScoped('Pedido', signal, 'FECHAMENTO_PEDIDOS'),
     enabled: contextoValido,
+  });
+
+  // Contagem vinculada à lista (dataUpdatedAt): evita cache 30s confirmar 0% com total stale.
+  const {
+    data: pedidosCount,
+    isError: isErrorPedidosCount,
+    isSuccess: isSuccessPedidosCount,
+    isFetching: isFetchingPedidosCount,
+  } = useQuery({
+    queryKey: buildFechamentoQueryKey('pedidos', {
+      ...scopeKeyArgs,
+      extra: `fechamento-count:${pedidosListUpdatedAt || 0}`,
+    }),
+    queryFn: async ({ signal }) => {
+      const response = await base44.functions.invoke('countEntities', {
+        entityName: 'Pedido',
+        filter: pedidosCountFilter,
+      });
+      if (signal?.aborted) {
+        const err = new Error('FECHAMENTO_PEDIDOS_COUNT_ABORTED');
+        err.name = 'AbortError';
+        throw err;
+      }
+      const live = {
+        ...readFechamentoActorAndSession(),
+        groupId,
+        empresaId: empresaCtx,
+      };
+      if (!isFechamentoScopeCurrent({ ...scopeExpected, groupId, empresaId: empresaCtx }, live)) {
+        throw new Error('FECHAMENTO_PEDIDOS_COUNT_STALE_SCOPE');
+      }
+      const n = response.data?.count;
+      if (typeof n !== 'number' || !Number.isSafeInteger(n) || n < 0) {
+        throw new Error('READ_COUNT_UNAVAILABLE');
+      }
+      return n;
+    },
+    enabled: contextoValido && pedidoCountAuthoritative && isSuccessPedidos,
+    staleTime: 0,
+    refetchOnMount: 'always',
+    retry: 1,
   });
 
   const { data: movimentacoes, isLoading: isLoadingMov, isError: isErrorMovFech, isFetching: isFetchingMov } = useQuery({
@@ -158,26 +217,61 @@ export default function DashboardFechamentoPedidos({ windowMode = false, empresa
   const listaContas = kpiState === 'ready' && Array.isArray(contas) ? contas : [];
   const listaEntregas = kpiState === 'ready' && Array.isArray(entregas) ? entregas : [];
 
-  // Análise de pedidos fechados nos últimos 7 dias
+  // Análise de pedidos fechados nos últimos 7 dias (amostra ≠ universo).
   const dataLimite = new Date();
   dataLimite.setDate(dataLimite.getDate() - 7);
 
-  const pedidosRecentes = contagemIndisponivel ? [] : listaPedidos.filter(p => {
-    const dataPedido = new Date(p.created_date);
-    return dataPedido >= dataLimite;
+  const pedidosListStatus = isSuccessPedidos
+    ? (isFetchingPedidos ? 'refreshing' : 'ok')
+    : isFetchingPedidos
+      ? 'loading'
+      : isErrorPedidosFech
+        ? 'error'
+        : contagemIndisponivel
+          ? (kpiState === 'error' ? 'error' : 'loading')
+          : 'unknown';
+  const pedidosCountStatus = isSuccessPedidosCount
+    ? (isFetchingPedidosCount ? 'refreshing' : 'ok')
+    : isFetchingPedidosCount
+      ? 'loading'
+      : isErrorPedidosCount
+        ? 'error'
+        : 'unknown';
+
+  const pedidos7d = deriveFechamentoPedidos7dKpis({
+    pedidos: contagemIndisponivel ? [] : listaPedidos,
+    totalCount: typeof pedidosCount === 'number' ? pedidosCount : null,
+    listStatus: contagemIndisponivel && kpiState === 'error'
+      ? 'error'
+      : contagemIndisponivel
+        ? 'loading'
+        : pedidosListStatus,
+    countStatus: pedidoCountAuthoritative ? pedidosCountStatus : 'unknown',
+    countAuthoritative: pedidoCountAuthoritative,
+    listLimit: FECHAMENTO_PEDIDOS_LIST_LIMIT,
+    now: new Date(),
+    days: 7,
   });
 
-  const pedidosFechados = pedidosRecentes.filter(p => 
-    p.status === 'Pronto para Faturar' || 
-    p.status === 'Faturado' || 
-    p.status === 'Em Expedição'
+  const pedidosRecentes = contagemIndisponivel || pedidos7d.unavailable
+    ? []
+    : listaPedidos.filter((p) => {
+      const dataPedido = new Date(p.created_date);
+      return dataPedido >= dataLimite;
+    });
+
+  const pedidosFechados = pedidosRecentes.filter((p) =>
+    p.status === 'Pronto para Faturar'
+    || p.status === 'Faturado'
+    || p.status === 'Em Expedição'
   );
 
-  const pedidosComAutomacao = pedidosFechados.filter(p => 
+  const pedidosComAutomacao = pedidosFechados.filter((p) =>
     p.observacoes_internas?.includes('[AUTOMAÇÃO')
   );
 
-  const taxaAutomacao = contagemIndisponivel
+  // Taxa de sucesso/automação: só com cobertura confirmada (nunca 0% em amostra).
+  const taxaAutomacao = contagemIndisponivel || !pedidos7d.coverageConfirmed
     ? null
     : (pedidosFechados.length > 0
       ? (pedidosComAutomacao.length / pedidosFechados.length) * 100
@@ -200,50 +294,60 @@ export default function DashboardFechamentoPedidos({ windowMode = false, empresa
     new Date(e.created_date) >= dataLimite
   );
 
-  const kpiLabel = (value) => {
+  // Bloqueio de pedidos7d só nos cartões que dependem da cobertura 7d (não Itens/Contas/Entregas).
+  const kpiLabel = (value, { dependPedidos7d = false } = {}) => {
     if (kpiState === 'unavailable') return '—';
     if (kpiState === 'error') return 'Erro';
     if (kpiState === 'loading') return '…';
+    if (dependPedidos7d && pedidos7d.unavailable) return '…';
+    if (value == null) return '—';
     return value;
   };
 
   const metricas = [
     {
       label: 'Pedidos Fechados (7d)',
-      valor: contagemIndisponivel ? null : pedidosFechados.length,
-      total: contagemIndisponivel ? null : pedidosRecentes.length,
+      valor: contagemIndisponivel || pedidos7d.unavailable ? null : pedidos7d.fechados,
+      total: contagemIndisponivel || pedidos7d.unavailable ? null : pedidos7d.recentes,
       icon: ShoppingCart,
       cor: 'blue',
-      percentual: contagemIndisponivel ? null : (pedidosRecentes.length > 0 ? (pedidosFechados.length / pedidosRecentes.length) * 100 : 0)
+      percentual: contagemIndisponivel || pedidos7d.unavailable ? null : pedidos7d.percentual,
+      amostraLimitada: Boolean(pedidos7d.amostraLimitada),
+      dependPedidos7d: true,
     },
     {
       label: 'Taxa Automação',
-      valor: contagemIndisponivel ? null : pedidosComAutomacao.length,
-      total: contagemIndisponivel ? null : pedidosFechados.length,
+      valor: pedidos7d.coverageConfirmed ? pedidosComAutomacao.length : null,
+      total: pedidos7d.coverageConfirmed ? pedidosFechados.length : null,
       icon: Zap,
       cor: 'purple',
-      percentual: taxaAutomacao
+      percentual: taxaAutomacao,
+      amostraLimitada: Boolean(pedidos7d.amostraLimitada),
+      dependPedidos7d: true,
     },
     {
       label: 'Itens Baixados',
       valor: contagemIndisponivel ? null : movimentacoesAutomaticas.length,
       icon: Package,
       cor: 'green',
-      badge: 'AUTO'
+      badge: 'AUTO',
+      dependPedidos7d: false,
     },
     {
       label: 'Contas Geradas',
       valor: contagemIndisponivel ? null : contasAutomaticas.length,
       icon: DollarSign,
       cor: 'orange',
-      badge: 'AUTO'
+      badge: 'AUTO',
+      dependPedidos7d: false,
     },
     {
       label: 'Entregas Criadas',
       valor: contagemIndisponivel ? null : entregasAutomaticas.length,
       icon: Truck,
       cor: 'indigo',
-      badge: 'AUTO'
+      badge: 'AUTO',
+      dependPedidos7d: false,
     }
   ];
 
@@ -348,8 +452,16 @@ export default function DashboardFechamentoPedidos({ windowMode = false, empresa
                     <Badge className="text-xs bg-green-600 text-white">{metrica.badge}</Badge>
                   )}
                 </div>
-                <p className="text-2xl font-bold">{kpiLabel(metrica.valor)}</p>
-                <p className="text-xs text-slate-600">{metrica.label}</p>
+                <p className="text-2xl font-bold">{kpiLabel(metrica.valor, { dependPedidos7d: Boolean(metrica.dependPedidos7d) })}</p>
+                <p className="text-xs text-slate-600">
+                  {metrica.label}
+                  {metrica.amostraLimitada ? (
+                    <span className="ml-1 text-[10px] font-normal text-amber-700">amostra</span>
+                  ) : null}
+                </p>
+                {metrica.amostraLimitada && metrica.percentual == null && (
+                  <p className="text-xs text-amber-700 mt-1">Cobertura parcial · 0% não confirmado</p>
+                )}
                 {metrica.total != null && metrica.percentual != null && (
                   <div className="mt-2">
                     <Progress value={metrica.percentual} className="h-1" />
@@ -453,11 +565,13 @@ export default function DashboardFechamentoPedidos({ windowMode = false, empresa
                 <p className="font-semibold text-green-900">Taxa de Sucesso</p>
               </div>
               <p className="text-3xl font-bold text-green-600">
-                {kpiLabel(taxaAutomacao == null ? null : `${taxaAutomacao.toFixed(0)}%`)}
+                {kpiLabel(taxaAutomacao == null ? null : `${taxaAutomacao.toFixed(0)}%`, { dependPedidos7d: true })}
               </p>
               <p className="text-xs text-green-700 mt-1">
-                {contagemIndisponivel
-                  ? 'contagens indisponíveis ≠ zero'
+                {!pedidos7d.coverageConfirmed
+                  ? (pedidos7d.amostraLimitada
+                    ? 'cobertura parcial · taxa não confirmada'
+                    : 'contagens indisponíveis ≠ zero')
                   : `${pedidosComAutomacao.length} de ${pedidosFechados.length} pedidos`}
               </p>
             </div>
@@ -524,7 +638,13 @@ export default function DashboardFechamentoPedidos({ windowMode = false, empresa
             {pedidosComAutomacao.length === 0 && (
               <div className="text-center py-8 text-slate-500">
                 <Zap className="w-12 h-12 mx-auto mb-2 opacity-30" />
-                <p className="text-sm">Nenhum pedido fechado automaticamente ainda</p>
+                <p className="text-sm">
+                  {!pedidos7d.coverageConfirmed
+                    ? (pedidos7d.amostraLimitada
+                      ? 'Cobertura parcial: atividade automática não confirmada na amostra'
+                      : 'Atividade automática indisponível (sem fonte oficial)')
+                    : 'Nenhum pedido fechado automaticamente ainda'}
+                </p>
               </div>
             )}
           </div>
