@@ -19003,3 +19003,17 @@ Correção no existente: `mapRegiaoToForm` + versão `updated_at ?? updated_date
 Próximo independente (sem esperar leitores): continua matriz — HistóricoProdutos ainda `filterInContext("Pedido")` em HTTP; OperadorCaixa/CondicaoComercialForm sem reopen canônico. Coordenar leitores com Codex quando publicar.
 (Atualizado 2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #574
+
+## Notas preservadas da PR #574
+## CURSOR — #574 PainelConciliacao CI SUCCESS (2026-11-05 America/Sao_Paulo)
+| **PR / tip** | #574 `6b0b8eb2b` — frontend + backend + compose **SUCCESS** |
+| **Código** | filter/update InContext; mismatch empresa; KPI ≠ 0 |
+| **Fila** | #566–#574 SUCCESS · FF #401 aguarda Codex · Homolog BLOCKED |
+| Fora | merge/deploy · VPS · seed · PR ≠ candidata |
+## CURSOR — PainelConciliacao escopo (2026-11-05 America/Sao_Paulo)
+| **Branch / PR** | `cursor/financeiro-painel-conciliacao-scope-392b` ← #401 `b888b2c00` |
+| **Código** | filter/update InContext Extrato/CR/CP; mismatch empresa; KPI ≠ 0 |
+| **Testes** | `financeiro-painel-conciliacao-scope` **2 PASS** |
+| **Fila** | #566–#573 SUCCESS · este PR em CI · FF #401 aguarda Codex |
