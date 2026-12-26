@@ -19003,3 +19003,19 @@ Correção no existente: `mapRegiaoToForm` + versão `updated_at ?? updated_date
 Próximo independente (sem esperar leitores): continua matriz — HistóricoProdutos ainda `filterInContext("Pedido")` em HTTP; OperadorCaixa/CondicaoComercialForm sem reopen canônico. Coordenar leitores com Codex quando publicar.
 (Atualizado 2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #543
+
+## Notas preservadas da PR #543
+## CURSOR — PedidosRetirada mutações InContext (2026-11-05 America/Sao_Paulo)
+| **Branch / PR** | `cursor/comercial-pedidos-retirada-scope-392b` = **#543** |
+| **Tip CI** | **`bb807bc2e`** · **CI SUCCESS** 6/6 (pin InContext autorizado) |
+| **Código** | Pedido/Produto/Movimentacao/Entrega via *InContext; KPI ≠ zero; STALE_SCOPE |
+| **Testes** | scope **4** + approval-command-batch PedidosRetirada **PASS** |
+| **Fila** | #554–#565 SUCCESS · FF #401 aguarda Codex |
+| Fora | merge/deploy · VPS · seed |
+## CURSOR — #543 PedidosRetiradaTab CI SUCCESS (2026-11-05 America/Sao_Paulo)
+| **PR** | [#543](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/543) |
+| **Tip** | **`2ae991c1f`** · **CI SUCCESS** 6/6 |
+| **Código** | Pedido via `filterInContext`; fail-closed; banner erro≠zero; pin approval intacto |
+| **Paralelos** | #522–#542 verdes · #544 cache #511 em CI · FF #401 aguarda Codex |
