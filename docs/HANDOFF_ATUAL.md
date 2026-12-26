@@ -8666,3 +8666,48 @@ Remarge #353 ← Codex `e916d467` em `8d0580e1` (branch Codex intacta). Parecer 
 Pacote indep.: `RegiaoAtendimentoForm` — reopen HTTP `updated_at`, `mapRegiaoToForm` anti-wipe aninhados, boundId no submit. Testes `cursor-regiao-reopen` 8 PASS. Sem deploy/carga/merge main.
 (2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #473
+
+## Notas preservadas da PR #473
+## CURSOR — RH Férias #473 CI SUCCESS (2026-11-02 America/Sao_Paulo)
+- Tip `fe4332f98` CI SUCCESS 3/3 — pin MODULE + typecheck getTime/JSDoc.
+- Funcionalidade/aba recuperadas; registros NÃO. Sem merge/deploy/VPS.
+- Paralelo limpo: #471 CANAL · #474 Romaneio PDF.
+## CURSOR — RH Férias typecheck #473 (2026-11-02 America/Sao_Paulo)
+- Tip `8a74fda2` frontend FAIL typecheck: Date arithmetic FeriasForm + useMutation vars void.
+- Fix: `getTime()` + JSDoc mutate (padrão Ponto/Notas). Pin MODULE intacto.
+- Sem merge/deploy/VPS.
+## CURSOR — recuperação RH Férias pin #473 (2026-11-02 America/Sao_Paulo)
+- Tip `388ca88a`/`cb62dbc6` quebrava pin `useContextoVisual` (MODULE_BY_ENTITY +Colaborador/Ponto/Ferias).
+- Fix: reverte mapa; Ferias continua create/updateInContext com módulo auditoria fallback `Sistema`.
+## CURSOR — recuperação RH Férias (2026-11-02 America/Sao_Paulo)
+- Stub RH Férias → `FeriasTab` (referência integra) + `FeriasForm` existente.
+- create/updateInContext + RBAC Férias + sky windowMode. Registros NÃO restaurados.
+- Base #472 `59e4aa50`. Sem merge/deploy/VPS.
+## CURSOR — logística ID técnico residual (2026-11-02 America/Sao_Paulo)
+- Branch `cursor/cadastros-logistica-id-tecnico-sky-392b` ← #469 `058650a1`.
+- ID técnico (≠ código) em Banco/Transportadora/Motorista/Veiculo/UnidadeMedida; sky já existia.
+- UX ≠ registros. #452 tip antigo com flake backend CRM não reaberto. Sem merge/deploy/VPS.
+## CURSOR — #469 CI SUCCESS + Contatos limpo (2026-11-02 America/Sao_Paulo)
+- #469 tip `b47bfcdf` CI SUCCESS 3/3 (código `8f50540f` BOM+pin; overlaps Forma/Pedido NÃO-CANÔNICO `f14cde57`). Codex limpo `8f50540f`.
+- #401 tip `b888b2c0`: Codex limpo Contatos assertScope. C360 proposta densificação publicada (canvas + evidence).
+- Canônicos Completos + PedidoFormCompleto. Funil/Separação keep-both. Prévia Codespace BLOCKED. Dados pré-perda BLOCKED.
+- Próximo: densificar condição/tabela/forma no DetalhesCliente (#468 base) sem ComercialV2. Sem merge/deploy/VPS.
+## CURSOR — Contatos aceite + overlaps #469 (2026-11-02 America/Sao_Paulo)
+- #401 tip `b888b2c0`: Codex limpo Contatos assertScope (`has_any_findings: false`, 13:07 BRT). P2 generation/contexto confirmados tratados.
+- #469 HEAD `f14cde57`: FormaPagamento+PedidoForm NÃO-CANÔNICO; C360 proposta densificação (canvas + evidence). CI+`@codex review` em curso.
+- Canônicos: Cliente/Representante/TabelaPreco/FormaPagamento Completo · PedidoFormCompleto. Forms simples preservados.
+- Prévia Codespace BLOCKED (403). Dados pré-perda BLOCKED. Sem merge/deploy/VPS. Empresa Completo+windowMode = #463 (não editar aqui).
+## CURSOR — overlaps Form/Completo + C360 proposta (2026-11-02 America/Sao_Paulo)
+- Canônicos: Cliente Completo · Representante Completo · TabelaPreco Completo · FormaPagamento Completo · PedidoFormCompleto (Comercial).
+- Forms simples NÃO-CANÔNICO preservados (Regra-Mãe: não apagar). Testes consumidores 6 PASS.
+- C360 densificação: proposta navegável (canvas) + `docs/evidence/c360-proposta-densificacao-20261102.txt` — sem ComercialV2; consolidação visual só após aceite.
+- #401 tip `b888b2c0` CI SUCCESS; Contatos assertScope Codex limpo. Prévia Codespace BLOCKED (403). Dados pré-perda BLOCKED.
+- Branch #469 `cursor/cadastros-overlaps-cliente-form-392b` ← #401 `b888b2c0`. Sem merge/deploy/VPS.
+## CURSOR — unificação Cliente canônico (2026-11-02 America/Sao_Paulo)
+- Runtime canônico: `CadastroClienteCompleto` (ClientesTab/V24/AcoesRapidas/Painel/Bloco1).
+- `comercial/ClienteFormCompleto` e `ClienteForm` preservados, marcados NÃO-CANÔNICO (sem delete).
+- Branch `cursor/cadastros-overlaps-cliente-form-392b` ← #401 `b888b2c0`.
+- Sky/flex #465–#468 CI SUCCESS + Codex limpo. Dados desaparecidos BLOCKED (fonte pré-perda).
+- Sem merge main / deploy / VPS.
