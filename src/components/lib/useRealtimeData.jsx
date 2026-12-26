@@ -17,7 +17,7 @@ import {
 /** @typedef {{ vencendoHoje: number, valorHoje: number, atrasados: number, recebidosHoje: number, amostraLimitada?: boolean }} RealtimeFinanceiroKpi */
 /** @typedef {{ opsEmAndamento: number, percentualMedio: number, opsAtrasadas: number, opsFinalizadasHoje: number, amostraLimitada?: boolean }} RealtimeProducaoKpi */
 /** @typedef {{ entregasHoje: number, pendentes: number, realizadas: number, emRota: number, amostraLimitada?: boolean }} RealtimeExpedicaoKpi */
-/** @typedef {{ pedidos: RealtimePedidosKpi, financeiro: RealtimeFinanceiroKpi, producao: RealtimeProducaoKpi, expedicao: RealtimeExpedicaoKpi, ultimaAtualizacao: string | null }} RealtimeKpis */
+/** @typedef {{ pedidos: RealtimePedidosKpi, financeiro: RealtimeFinanceiroKpi, producao: RealtimeProducaoKpi, expedicao: RealtimeExpedicaoKpi, fontesIndisponiveis?: string[], ultimaAtualizacao: string | null }} RealtimeKpis */
 /** @typedef {{ id?: string, numero_pedido?: string, status?: string, prioridade?: string, cliente_nome?: string, valor_total?: number, created_date?: string }} RealtimePedido */
 /** @typedef {{ id?: string, numero_pedido?: string, status?: string, cliente_nome?: string, endereco_entrega_completo?: { cidade?: string }, motorista?: string, placa?: string, data_previsao?: string }} RealtimeEntrega */
 
@@ -154,7 +154,11 @@ export function useRealtimeKPIs(empresaId, intervalo = 30000, groupId = null, en
       const ops = results[2].status === 'fulfilled' ? results[2].value : [];
       const entregas = results[3].status === 'fulfilled' ? results[3].value : [];
 
-      return computeRealtimeKpisFromStores({ pedidos, contas, ops, entregas });
+      // Fonte rejeitada ≠ zero confirmado: a lista vira [] só para o cálculo e o domínio é sinalizado.
+      const fontesIndisponiveis = ['pedidos', 'financeiro', 'producao', 'expedicao']
+        .filter((_, index) => results[index].status === 'rejected');
+
+      return computeRealtimeKpisFromStores({ pedidos, contas, ops, entregas, fontesIndisponiveis });
     },
     { refetchInterval: intervalo, enabled: enabled && Boolean(empresaId || groupId), initialData: defaultKPIs, retry: false }
   );
