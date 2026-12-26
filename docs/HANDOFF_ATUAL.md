@@ -16,3 +16,9 @@ recibos no [STATUS_DO_PROJETO](../STATUS_DO_PROJETO.md). O STATUS também indica
 
 Procedimentos: [publicação e retorno](OPERACAO_DEV_VPS.md#publicação-e-retorno-na-vps-teste),
 [migração e conciliação](../PLANO_GO_LIVE.md#migração-e-conciliação-do-legado).
+
+## Notas preservadas da PR #732
+
+## Clientes do legado — hashes por lote em 13/12/2026
+Nuvem — #601 (7674411375), base `283178ab0`. Conferir no CI o teste de retomada 2+1 em PGlite. Para itens INSERTED, `payloadSha256` identifica o conteúdo aprovado e `appliedPayloadSha256` identifica o conteúdo com o ID do lote. O formato anterior só é convertido em memória após conferir o hash de lote. Conciliar as entradas de STATUS e HANDOFF na integração.
+HD Externo — sem carga ou publicação neste lote. HML e aceite pendentes.

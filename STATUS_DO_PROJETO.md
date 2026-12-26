@@ -2979,3 +2979,8 @@ Arvore original EXETPS: 1.839 arquivos, 2.438.903.826 bytes, todos equivalentes 
 
 - API e web `117b6ac0`, prontidão HTTP 200, retorno `1936c057` preservado. Agendador recuperado com backup `0940a570` restaurado e verificado no HD. Aceite com login pendente. R2 não executado. [Recibo e roteiro](docs/HANDOFF_ATUAL.md).
 
+
+## Notas preservadas da PR #732
+
+## Legado — conciliação de recibos de Clientes em 13/12/2026
+#601 (7674411375), base `283178ab0`. O recibo de inserção passa a distinguir o hash aprovado no manifesto do hash do conteúdo com o ID do lote. A retomada e a reversão conferem os recibos anteriores sem reescrever a auditoria. Em simulação isolada com três clientes e lotes 2+1, as divergências passaram de três a zero, com o mesmo manifesto. Oito testes locais com dependências simuladas passaram. Próximo passo é conferir o CI e a composição.
