@@ -18,6 +18,42 @@ import {iaResponseValidationRemainder} from './helpers/iaResponseValidationRemai
 import {readBoundaryRemainder} from './helpers/readBoundaryRemainder.js';
 import {componentContractRemainder} from './helpers/componentContractRemainder.js';
 
+const localizedDeliveryLabels = {
+  'src/components/expedicao/DetalhesEntregaView.jsx': [
+    ['Seu perfil não tem permissão para alterar entregas.', 'Seu perfil nao tem permissao para alterar entregas.'],
+    ['>Observações</Label>', '>Observacoes</Label>'],
+    [' role="status" aria-live="polite">Nenhum histórico disponível</p>', '>Nenhum historico disponivel</p>'],
+    [' role="status" aria-live="polite">Nenhuma notificacao enviada</p>', '>Nenhuma notificacao enviada</p>'],
+    [' aria-label="Abas de detalhes da entrega"', ''],
+    ['Selecione contexto válido e confirme permissão para alterar a entrega.', 'Selecione contexto valido e confirme permissao para alterar a entrega.'],
+    ['Sem permissão para registrar ocorrência.', 'Sem permissao para registrar ocorrencia.'],
+    ['Ocorrência exige motivo.', 'Ocorrencia exige motivo.'],
+    ['Quantidade entregue obrigatória na entrega parcial.', 'Quantidade entregue obrigatoria na entrega parcial.'],
+    ['>Informações</TabsTrigger>', '>Informacoes</TabsTrigger>'],
+    ['                Iniciar Separação', '                Iniciar Separacao'],
+  ],
+  'src/components/expedicao/painel-logistico/AlertsPanel.jsx': [
+    ['Seu perfil não tem permissão para visualizar alertas.', 'Seu perfil nao tem permissao para visualizar alertas.'],
+  ],
+  'src/components/expedicao/painel-logistico/BottlenecksPanel.jsx': [
+    ['Seu perfil não tem permissão para visualizar gargalos.', 'Seu perfil nao tem permissao para visualizar gargalos.'],
+  ],
+  'src/components/expedicao/painel-logistico/DriverChat.jsx': [
+    ['Seu perfil não tem permissão para enviar mensagens.', 'Seu perfil nao tem permissao para enviar mensagens.'],
+    [' aria-label="Escreva uma mensagem…"', ''],
+    ['placeholder="Escreva uma mensagem…"', 'placeholder="Escreva uma mensagem..."'],
+  ],
+  'src/components/expedicao/painel-logistico/OcorrenciasPanel.jsx': [
+    ['Seu perfil não tem permissão para registrar ocorrencias.', 'Seu perfil nao tem permissao para registrar ocorrencias.'],
+    ['>Descrição</label>', '>Descricao</label>'],
+    [' aria-label="Foto da ocorrência logística"', ''],
+    [' aria-label="Tipo da ocorrência logística"', ''],
+    [' role="status" aria-live="polite" aria-busy="true">Carregando...</span>', '>Carregando...</span>'],
+    ['>Ocorrências Logísticas</CardTitle>', '>Ocorrencias Logisticas</CardTitle>'],
+    ['Confirma incluir esta ocorrência na entrega selecionada?', 'Confirma incluir esta ocorrencia na entrega selecionada?'],
+  ],
+};
+
 const fixtures=JSON.parse(readOrganizacionalSource('tests/fixtures/date-arithmetic-stage21.json','utf8'));
 test('date arithmetic cohort is fixed at 28 modules and 79 proven native Date operands',()=>{
   assert.equal(fixtures.length,28);
@@ -29,24 +65,9 @@ for(const fixture of fixtures) test(`${fixture.file}: exact timestamp edits pres
   source=metricReportRemainder(fixture.file,boletoSourceRemainder(fixture.file,source));
   if(fixture.file==='src/components/rh/PontoTab.jsx')source=partialInputRemainder(fixture.file,source);
   if(fixture.file==='src/components/financeiro/contas-receber/TabelaReceber.jsx') source=consumerWindowRemainder(fixture.file,source);
-  if (fixture.file === 'src/components/expedicao/DetalhesEntregaView.jsx') {
-    const localizedLabels = [
-      ['Seu perfil não tem permissão para alterar entregas.', 'Seu perfil nao tem permissao para alterar entregas.'],
-      ['>Observações</Label>', '>Observacoes</Label>'],
-      [' role="status" aria-live="polite">Nenhum histórico disponível</p>', '>Nenhum historico disponivel</p>'],
-      [' role="status" aria-live="polite">Nenhuma notificacao enviada</p>', '>Nenhuma notificacao enviada</p>'],
-      [' aria-label="Abas de detalhes da entrega"', ''],
-      ['Selecione contexto válido e confirme permissão para alterar a entrega.', 'Selecione contexto valido e confirme permissao para alterar a entrega.'],
-      ['Sem permissão para registrar ocorrência.', 'Sem permissao para registrar ocorrencia.'],
-      ['Ocorrência exige motivo.', 'Ocorrencia exige motivo.'],
-      ['Quantidade entregue obrigatória na entrega parcial.', 'Quantidade entregue obrigatoria na entrega parcial.'],
-      ['>Informações</TabsTrigger>', '>Informacoes</TabsTrigger>'],
-      ['                Iniciar Separação', '                Iniciar Separacao'],
-    ];
-    for (const [current, historical] of localizedLabels) {
-      assert.equal(source.split(current).length - 1, 1, 'Localized delivery label occurrence count');
-      source = source.replace(current, historical);
-    }
+  for (const [current, historical] of localizedDeliveryLabels[fixture.file] ?? []) {
+    assert.equal(source.split(current).length - 1, 1, 'Localized delivery label occurrence count');
+    source = source.replace(current, historical);
   }
   const ast=ts.createSourceFile(fixture.file,source,ts.ScriptTarget.Latest,true,ts.ScriptKind.JSX);
   assert.equal(ast.parseDiagnostics.length,0);
