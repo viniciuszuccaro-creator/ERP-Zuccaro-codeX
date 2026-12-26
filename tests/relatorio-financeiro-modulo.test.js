@@ -166,3 +166,53 @@ test('título recebido da segunda página entra no total paginado e some na leit
   assert.doesNotMatch(src, /leituraPronta \|\| !contextoValido \|\| !canViewRelatorio/);
   assert.match(src, /canViewRelatorio/);
 });
+
+test('página inválida após primeira página cheia rejeita o relatório sem liberar total parcial', async () => {
+  const primeira = Array.from({ length: 200 }, (_, id) => ({ id: String(id), valor: 1, data_vencimento: '2026-12-22' }));
+  for (const paginaInvalida of [null, { data: [] }, [null], [{}], [{ error: 'indisponível' }],
+    [{ ...primeira[0], id: 'novo', valor_recebido: 'inválido' }]]) {
+    await assert.rejects(
+      lerTitulosPaginados(async (_filtro, _ordem, _limite, skip) => skip === 0 ? primeira : paginaInvalida, {}),
+      { message: 'RELATORIO_FINANCEIRO_PAGINA_INVALIDA' },
+    );
+  }
+  await assert.rejects(
+    lerTitulosPaginados(async (_filtro, _ordem, _limite, skip) => skip === 0 ? primeira : [primeira[199]], {}),
+    { message: 'RELATORIO_FINANCEIRO_PAGINA_SOBREPOSTA' },
+  );
+});
+
+test('vencimento com dia impossível é recusado antes da normalização pelo Date', async () => {
+  for (const data_vencimento of ['2026-02-30', '2026-02-30T00:00:00.000Z', '2025-02-29T15:00:00Z']) {
+    assert.equal(dataCivilTitulo(data_vencimento), null);
+    await assert.rejects(
+      lerTitulosPaginados(async () => [{ id: 'sintetico', valor: 100, data_vencimento }], {}),
+      { message: 'RELATORIO_FINANCEIRO_PAGINA_INVALIDA' },
+    );
+  }
+  assert.equal(dataCivilTitulo('2024-02-29'), '2024-02-29');
+  assert.equal(dataCivilTitulo('2024-02-29T00:00:00.000Z'), '2024-02-29');
+});
+
+test('vencimento com horário exige fuso explícito para compor o relatório', async () => {
+  for (const data_vencimento of ['2026-12-21T01:00:00', '2026-12-21 01:00:00']) {
+    assert.equal(dataCivilTitulo(data_vencimento), null);
+    await assert.rejects(
+      lerTitulosPaginados(async () => [{ id: 'sintetico', valor: 100, data_vencimento }], {}),
+      { message: 'RELATORIO_FINANCEIRO_PAGINA_INVALIDA' },
+    );
+  }
+  for (const timestamp of ['2026-12-21T01:00:00Z', '2026-12-20T22:00:00-03:00']) {
+    assert.equal(dataCivilTitulo(timestamp), '2026-12-20');
+    assert.equal(tituloNoPeriodo({ data_vencimento: timestamp }, '2026-12-01', '2026-12-20'), true);
+  }
+});
+
+
+test('período invertido bloqueia os totais sem perder a leitura parcial de Receber', () => {
+  const src = readFileSync('src/components/financeiro/RelatorioFinanceiro.jsx', 'utf8');
+  assert.match(src, /const periodoInvalido = Boolean\(periodoInicio && periodoFim && periodoInicio > periodoFim\)/);
+  assert.equal([...src.matchAll(/enabled: podeConsultar/g)].length, 2);
+  assert.match(src, /const leituraPronta = podeConsultar && receberQuery.isSuccess/);
+  assert.match(src, /data-estado="periodo-invalido"/);
+});

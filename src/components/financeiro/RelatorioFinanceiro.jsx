@@ -57,6 +57,9 @@ export default function RelatorioFinanceiro({ empresaId, windowMode = false }) {
     hasPermission("Financeiro", "Relatorio Financeiro", "exportar") ||
     hasPermission("Financeiro", null, "exportar");
 
+  const periodoInvalido = Boolean(periodoInicio && periodoFim && periodoInicio > periodoFim);
+  const podeConsultar = contextoValido && canViewRelatorio && !periodoInvalido;
+
   const lerNoContexto = async (entityName) => {
     const filtroBase = getFiltroContexto('empresa_id', true) || {};
     if (!filtroBase.group_id) {
@@ -75,18 +78,16 @@ export default function RelatorioFinanceiro({ empresaId, windowMode = false }) {
   const receberQuery = useQuery({
     queryKey: ['contasReceber-analytics-financeiro', contextKey, user?.id || 'anon', groupId || 'sem-grupo'],
     queryFn: () => lerNoContexto('ContaReceber'),
-    enabled: contextoValido && canViewRelatorio,
+    enabled: podeConsultar,
   });
   const pagarQuery = useQuery({
     queryKey: ['contasPagar-analytics-financeiro', contextKey, user?.id || 'anon', groupId || 'sem-grupo'],
     queryFn: () => lerNoContexto('ContaPagar'),
-    enabled: contextoValido && canViewRelatorio,
+    enabled: podeConsultar,
   });
   const contasReceber = receberQuery.data || [];
   const contasPagar = pagarQuery.data || [];
-  const leituraFalhou = receberQuery.isError || pagarQuery.isError;
-  const leituraPendente = receberQuery.isPending || pagarQuery.isPending;
-  const leituraPronta = contextoValido && canViewRelatorio && !leituraFalhou && !leituraPendente;
+  const leituraPronta = podeConsultar && receberQuery.isSuccess;
 
   const receberFiltradas = filtrarTitulosRelatorio(contasReceber, {
     empresaId: empresaSelecionadaId,
@@ -135,21 +136,36 @@ export default function RelatorioFinanceiro({ empresaId, windowMode = false }) {
           </AlertDescription>
         </Alert>
       )}
-      {contextoValido && canViewRelatorio && leituraFalhou && (
-        <Alert className="border-red-300 bg-red-50" data-estado="erro">
-          <AlertDescription>
-            Não foi possível ler os títulos deste relatório. O total não foi confirmado.
-          </AlertDescription>
+      {contextoValido && canViewRelatorio && periodoInvalido && (
+        <Alert role="alert" className="border-amber-300 bg-amber-50" data-estado="periodo-invalido">
+          <AlertDescription>A data inicial deve ser anterior ou igual à data final.</AlertDescription>
         </Alert>
       )}
-      {contextoValido && canViewRelatorio && !leituraFalhou && leituraPendente && (
-        <Alert className="border-slate-200 bg-white" data-estado="carregando">
-          <AlertDescription>Carregando títulos do relatório financeiro.</AlertDescription>
-        </Alert>
+      {podeConsultar && (
+        [
+          { carteira: 'Contas a Receber', consulta: receberQuery },
+          { carteira: 'Contas a Pagar', consulta: pagarQuery },
+        ].map(({ carteira, consulta }) => {
+          if (consulta.isError) {
+            return (
+              <Alert key={carteira} className="border-red-300 bg-red-50" data-estado="erro">
+                <AlertDescription>{carteira} indisponível. O total da carteira não foi confirmado.</AlertDescription>
+              </Alert>
+            );
+          }
+          if (consulta.isPending) {
+            return (
+              <Alert key={carteira} className="border-slate-200 bg-white" data-estado="carregando">
+                <AlertDescription>Carregando {carteira}.</AlertDescription>
+              </Alert>
+            );
+          }
+          return null;
+        })
       )}
-      {leituraPronta && contasReceber.length === 0 && contasPagar.length === 0 && (
+      {leituraPronta && contasReceber.length === 0 && (
         <Alert className="border-slate-200 bg-white" data-estado="vazio">
-          <AlertDescription>Nenhum título confirmado neste grupo e empresa.</AlertDescription>
+          <AlertDescription>Nenhum título a receber confirmado neste contexto.</AlertDescription>
         </Alert>
       )}
       {/* Filtros */}

@@ -1,9 +1,9 @@
-import { isDateInCalendarRange } from '../lib/dashboardKpiPolicy.js';
-
 /** Lote da leitura paginada. O teto canônico da API é 200; o leitor local aceita até 500. */
 export const RELATORIO_FINANCEIRO_BATCH = 200;
 
+const DECIMAL_RE = /^(-?)(\d+)(?:\.(\d+))?$/;
 const DATE_ONLY_RE = /^\d{4}-\d{2}-\d{2}$/;
+const ZONED_TIMESTAMP_RE = /^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})$/;
 const SQL_UTC_MIDNIGHT_RE = /^(\d{4}-\d{2}-\d{2})T00:00:00(?:\.0+)?Z$/;
 
 export function hojeCivilSaoPaulo(agora = new Date()) {
@@ -23,13 +23,15 @@ export function somarDiasCivis(isoDate, dias) {
 
 export function dataCivilTitulo(raw) {
   const texto = String(raw || '').trim();
-  if (!texto) return null;
-  if (DATE_ONLY_RE.test(texto)) {
-    return isDateInCalendarRange(texto, '', '') ? texto : null;
-  }
+  const dia = /^(\d{4}-\d{2}-\d{2})(?:$|[T ])/.exec(texto)?.[1];
+  if (!dia) return null;
+  const meiaNoite = new Date(`${dia}T00:00:00Z`);
+  if (Number.isNaN(meiaNoite.getTime()) || meiaNoite.toISOString().slice(0, 10) !== dia) return null;
+  if (DATE_ONLY_RE.test(texto)) return dia;
   const sqlDate = SQL_UTC_MIDNIGHT_RE.exec(texto);
   if (sqlDate) return sqlDate[1];
-  const instante = new Date(texto);
+  if (!ZONED_TIMESTAMP_RE.test(texto)) return null;
+  const instante = new Date(texto.replace(' ', 'T'));
   if (Number.isNaN(instante.getTime())) return null;
   return hojeCivilSaoPaulo(instante);
 }
@@ -37,7 +39,7 @@ export function dataCivilTitulo(raw) {
 export function valorEmCentavos(valor) {
   if (valor === null || valor === undefined || valor === '') return 0n;
   const texto = String(valor).trim().replace(',', '.');
-  const match = /^(-?)(\d+)(?:\.(\d+))?$/.exec(texto);
+  const match = DECIMAL_RE.exec(texto);
   if (!match) return 0n;
   const negativo = match[1] === '-';
   const inteiro = BigInt(match[2]);
@@ -82,12 +84,31 @@ export function filtrarTitulosRelatorio(lista, {
   });
 }
 
+const monetarioValido = (valor) =>
+  (typeof valor === 'number' || typeof valor === 'string')
+  && DECIMAL_RE.test(String(valor).trim().replace(',', '.'));
+
+const tituloValido = (titulo) =>
+  titulo && typeof titulo.id === 'string' && titulo.id.trim()
+  && monetarioValido(titulo.valor) && dataCivilTitulo(titulo.data_vencimento)
+  && [titulo.valor_recebido, titulo.juros, titulo.multa, titulo.desconto]
+    .every((valor) => valor == null || valor === '' || monetarioValido(valor));
+
 export async function lerTitulosPaginados(lerPagina, filtro, order = '-data_vencimento') {
   const todos = [];
+  const ids = new Set();
   let skip = 0;
   for (;;) {
     const batch = await lerPagina(filtro, order, RELATORIO_FINANCEIRO_BATCH, skip);
-    if (!Array.isArray(batch) || batch.length === 0) break;
+    if (!Array.isArray(batch) || batch.length > RELATORIO_FINANCEIRO_BATCH
+      || batch.some((titulo) => !tituloValido(titulo))) {
+      throw new Error('RELATORIO_FINANCEIRO_PAGINA_INVALIDA');
+    }
+    if (batch.length === 0) break;
+    for (const titulo of batch) {
+      if (ids.has(titulo.id)) throw new Error('RELATORIO_FINANCEIRO_PAGINA_SOBREPOSTA');
+      ids.add(titulo.id);
+    }
     todos.push(...batch);
     if (batch.length < RELATORIO_FINANCEIRO_BATCH) break;
     skip += batch.length;
