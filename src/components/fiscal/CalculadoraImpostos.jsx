@@ -10,6 +10,28 @@ import { Calculator, TrendingUp, AlertTriangle } from 'lucide-react';
 import { calcularImpostosItem } from '../lib/calculoImpostos';
 import { formatarMoeda, formatarPercentual } from '../lib/validacoes';
 
+function parseValorEstrito(valor) {
+  if (typeof valor === 'number') {
+    if (!Number.isFinite(valor) || valor <= 0) return 0;
+    const rounded = Number(valor.toFixed(2));
+    if (rounded <= 0 || Math.abs(valor - rounded) > 1e-12) return 0;
+    return rounded;
+  }
+  const trimmed = String(valor ?? '').trim();
+  if (!/^\d+(?:\.\d{1,2})?$/.test(trimmed)) return 0;
+  const [intPart, decPart = ''] = trimmed.split('.');
+  const cents = Number(intPart) * 100 + Number(decPart.padEnd(2, '0'));
+  return Number.isSafeInteger(cents) && cents > 0 ? cents / 100 : 0;
+}
+
+function parseQuantidadeEstrita(valor) {
+  if (typeof valor === 'number') return Number.isSafeInteger(valor) && valor > 0 ? valor : 0;
+  const trimmed = String(valor ?? '').trim();
+  if (!/^\d+$/.test(trimmed)) return 0;
+  const num = Number(trimmed);
+  return Number.isSafeInteger(num) && num > 0 ? num : 0;
+}
+
 /**
  * Calculadora de Impostos Interativa
  * Calcula ICMS, PIS, COFINS, IPI e DIFAL
@@ -17,32 +39,59 @@ import { formatarMoeda, formatarPercentual } from '../lib/validacoes';
 export default function CalculadoraImpostos({ 
   onCalculado,
   valorInicial = 1000,
-  regimeInicial = 'Lucro Presumido'
+  regimeInicial = 'Lucro Presumido',
+  ufDestinatarioInicial = 'SP',
+  tipoContribuinteInicial = '1 - Contribuinte'
 }) {
-  const [dados, setDados] = useState({
+  const [dados, setDadosFormulario] = useState({
     valor_unitario: valorInicial,
     quantidade: 1,
     ncm: '73089090',
     cfop: '5102',
-    regime_tributario: regimeInicial,
+    regime_tributario_emitente: regimeInicial,
     uf_emitente: 'SP',
-    uf_destinatario: 'SP',
-    tipo_contribuinte: '1 - Contribuinte',
+    uf_destinatario: ufDestinatarioInicial,
+    tipo_contribuinte_destinatario: tipoContribuinteInicial,
     incluir_ipi: false
   });
 
   const [resultado, setResultado] = useState(null);
+  const [erroCalculo, setErroCalculo] = useState(false);
+
+  const setDados = (novosDados) => {
+    setDadosFormulario(novosDados);
+    setResultado(null);
+    setErroCalculo(false);
+  };
 
   const handleCalcular = async () => {
-    const calc = await calcularImpostosItem(dados);
+    const valorValidado = parseValorEstrito(dados.valor_unitario);
+    const qtdValidada = parseQuantidadeEstrita(dados.quantidade);
+    if (valorValidado <= 0 || qtdValidada <= 0) {
+      setResultado(null);
+      setErroCalculo(true);
+      return;
+    }
+    const calc = await calcularImpostosItem({
+      ...dados,
+      valor_unitario: valorValidado,
+      quantidade: qtdValidada,
+    });
+    if (!Number.isFinite(calc?.valor_total) || calc.valor_total <= 0 ||
+        !Number.isFinite(calc?.difal?.valor) || calc.difal.valor < 0 ||
+        !Number.isFinite(calc?.total_impostos) || calc.total_impostos < 0 ||
+        !Number.isFinite(calc?.carga_tributaria_percentual) || calc.carga_tributaria_percentual < 0) {
+      setResultado(null);
+      setErroCalculo(true);
+      return;
+    }
+    setErroCalculo(false);
     setResultado(calc);
     
     if (onCalculado) {
       onCalculado(calc);
     }
   };
-
-  const operacaoInterna = dados.uf_emitente === dados.uf_destinatario;
 
   return (
     <div className="space-y-6">
@@ -60,16 +109,18 @@ export default function CalculadoraImpostos({
               <Input
                 type="number"
                 step="0.01"
+                data-testid="calc-input-valor"
                 value={dados.valor_unitario}
-                onChange={(e) => setDados({...dados, valor_unitario: parseFloat(e.target.value) || 0})}
+                onChange={(e) => setDados({...dados, valor_unitario: parseValorEstrito(e.target.value)})}
               />
             </div>
             <div>
               <Label>Quantidade</Label>
               <Input
                 type="number"
+                data-testid="calc-input-quantidade"
                 value={dados.quantidade}
-                onChange={(e) => setDados({...dados, quantidade: parseInt(e.target.value) || 1})}
+                onChange={(e) => setDados({...dados, quantidade: parseQuantidadeEstrita(e.target.value)})}
               />
             </div>
           </div>
@@ -97,7 +148,7 @@ export default function CalculadoraImpostos({
 
           <div>
             <Label>Regime Tributário do Emitente</Label>
-            <Select value={dados.regime_tributario} onValueChange={(v) => setDados({...dados, regime_tributario: v})}>
+            <Select value={dados.regime_tributario_emitente} onValueChange={(v) => setDados({...dados, regime_tributario_emitente: v})}>
               <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>
@@ -141,7 +192,7 @@ export default function CalculadoraImpostos({
             </div>
             <div>
               <Label>Tipo Contribuinte</Label>
-              <Select value={dados.tipo_contribuinte} onValueChange={(v) => setDados({...dados, tipo_contribuinte: v})}>
+              <Select value={dados.tipo_contribuinte_destinatario} onValueChange={(v) => setDados({...dados, tipo_contribuinte_destinatario: v})}>
                 <SelectTrigger>
                   <SelectValue />
                 </SelectTrigger>
@@ -174,6 +225,15 @@ export default function CalculadoraImpostos({
         </CardContent>
       </Card>
 
+      {erroCalculo && (
+        <Alert variant="destructive">
+          <AlertTriangle className="w-4 h-4" />
+          <AlertDescription>
+            Cálculo indisponível. Informe valor e quantidade positivos e confira o regime, as UFs e o tipo de contribuinte.
+          </AlertDescription>
+        </Alert>
+      )}
+
       {resultado && (
         <Card className="border-2 border-green-300 shadow-lg">
           <CardHeader className="bg-green-50 border-b">
@@ -183,7 +243,7 @@ export default function CalculadoraImpostos({
             </CardTitle>
           </CardHeader>
           <CardContent className="p-6 space-y-4">
-            {!operacaoInterna && dados.tipo_contribuinte !== '1 - Contribuinte' && (
+            {resultado.difal?.valor > 0 && (
               <Alert className="border-orange-300 bg-orange-50">
                 <AlertTriangle className="w-4 h-4 text-orange-600" />
                 <AlertDescription>

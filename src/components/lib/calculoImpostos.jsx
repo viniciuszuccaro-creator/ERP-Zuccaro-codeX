@@ -82,14 +82,37 @@ export async function calcularImpostosItem(params) {
     quantidade,
     ncm,
     cfop,
-    regime_tributario_emitente = 'Simples Nacional',
+    regime_tributario_emitente: regimeEmitenteParam,
+    regime_tributario,
     uf_emitente,
     uf_destinatario,
-    tipo_contribuinte_destinatario = '1 - Contribuinte',
+    tipo_contribuinte_destinatario: tipoContribuinteParam,
+    tipo_contribuinte,
     incluir_ipi = false
   } = params;
 
-  const valor_total = valor_unitario * quantidade;
+  const regime_tributario_emitente =
+    regimeEmitenteParam || regime_tributario || 'Simples Nacional';
+  const tipo_contribuinte_destinatario =
+    tipoContribuinteParam || tipo_contribuinte || '1 - Contribuinte';
+
+  const round2 = (v) => {
+    const num = Number(v || 0);
+    if (!Number.isFinite(num)) return 0;
+    const sign = num < 0 ? -1 : 1;
+    const abs = Math.abs(num);
+    const scaled = abs === 0 ? 0 : Number(`${abs.toFixed(12).replace(/\.?0+$/, '')}e2`);
+    return (sign * Math.round(scaled)) / 100;
+  };
+  const percentOf = (base, aliquota) => {
+    const baseCents = Math.round(Number(base || 0) * 100);
+    const aliq = Number(aliquota || 0);
+    if (!Number.isFinite(baseCents) || !Number.isFinite(aliq) || baseCents === 0) return 0;
+    const rawCents = (baseCents * aliq) / 100;
+    const sign = rawCents < 0 ? -1 : 1;
+    return (sign * Math.round(Math.abs(rawCents))) / 100;
+  };
+  const valor_total = round2(valor_unitario * quantidade);
   const operacao_interna = uf_emitente === uf_destinatario;
   
   // Busca alíquotas do regime
@@ -98,10 +121,10 @@ export async function calcularImpostosItem(params) {
   // Calcula IPI (se aplicável)
   const ncm_prefixo = ncm ? ncm.substring(0, 4) : 'default';
   const ipi_aliquota = incluir_ipi ? (TABELA_NCM_IPI[ncm_prefixo]?.ipi || TABELA_NCM_IPI[ncm]?.ipi || 0) : 0;
-  const ipi_valor = (valor_total * ipi_aliquota) / 100;
+  const ipi_valor = percentOf(valor_total, ipi_aliquota);
   
   // Base de cálculo (valor + IPI)
-  const base_calculo = valor_total + ipi_valor;
+  const base_calculo = round2(valor_total + ipi_valor);
   
   // Calcula ICMS
   let icms_aliquota = 0;
@@ -113,29 +136,38 @@ export async function calcularImpostosItem(params) {
     } else {
       icms_aliquota = ICMS_INTERESTADUAL[uf_destinatario] || 12;
     }
-    icms_valor = (base_calculo * icms_aliquota) / 100;
+    icms_valor = percentOf(base_calculo, icms_aliquota);
   }
   
-  // Calcula DIFAL (apenas operações interestaduais para não contribuinte)
+  // Calcula DIFAL (apenas operações interestaduais para não contribuinte, sem gerar crédito negativo)
   let difal_valor = 0;
   let icms_destino_aliquota = 0;
   let icms_origem_aliquota = 0;
   
-  if (!operacao_interna && tipo_contribuinte_destinatario !== '1 - Contribuinte') {
+  if (
+    !operacao_interna &&
+    tipo_contribuinte_destinatario !== '1 - Contribuinte' &&
+    regime_tributario_emitente !== 'Simples Nacional' &&
+    regime_tributario_emitente !== 'MEI'
+  ) {
     icms_destino_aliquota = aliquotas.icms; // Alíquota interna do destino
     icms_origem_aliquota = ICMS_INTERESTADUAL[uf_destinatario] || 12;
-    difal_valor = ((icms_destino_aliquota - icms_origem_aliquota) * base_calculo) / 100;
+    const diff_aliquota = Math.max(0, icms_destino_aliquota - icms_origem_aliquota);
+    difal_valor = percentOf(base_calculo, diff_aliquota);
   }
+
+  const fcp_aliquota = difal_valor > 0 ? 2.0 : 0; // Fundo de Combate à Pobreza (padrão 2%)
+  const fcp_valor = difal_valor > 0 ? percentOf(difal_valor, fcp_aliquota) : 0;
   
   // Calcula PIS e COFINS
   const pis_aliquota = aliquotas.pis;
-  const pis_valor = (valor_total * pis_aliquota) / 100;
+  const pis_valor = percentOf(valor_total, pis_aliquota);
   
   const cofins_aliquota = aliquotas.cofins;
-  const cofins_valor = (valor_total * cofins_aliquota) / 100;
+  const cofins_valor = percentOf(valor_total, cofins_aliquota);
   
-  // Total de impostos
-  const total_impostos = icms_valor + ipi_valor + pis_valor + cofins_valor + difal_valor;
+  // Total de impostos (conciliado em centavos com as parcelas e calcularImpostosNFe)
+  const total_impostos = round2(icms_valor + ipi_valor + pis_valor + cofins_valor + difal_valor + fcp_valor);
   
   return {
     valor_total,
@@ -164,12 +196,12 @@ export async function calcularImpostosItem(params) {
       valor: difal_valor,
       icms_destino_aliquota,
       icms_origem_aliquota,
-      fcp_aliquota: 2.0, // Fundo de Combate à Pobreza (padrão 2%)
-      fcp_valor: (difal_valor * 2) / 100
+      fcp_aliquota,
+      fcp_valor
     },
     total_impostos,
-    valor_com_impostos: valor_total + total_impostos,
-    carga_tributaria_percentual: (total_impostos / valor_total) * 100
+    valor_com_impostos: round2(valor_total + total_impostos),
+    carga_tributaria_percentual: valor_total > 0 ? (total_impostos / valor_total) * 100 : 0
   };
 }
 
