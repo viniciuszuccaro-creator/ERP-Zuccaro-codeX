@@ -9,7 +9,7 @@ import { useWindow } from "@/components/lib/useWindow";
 import { useUser } from "@/components/lib/UserContext";
 import usePermissions from "@/components/lib/usePermissions";
 import HeaderFiscalCompacto from "@/components/fiscal/fiscal-launchpad/HeaderFiscalCompacto";
-import KPIsFiscal from "@/components/fiscal/fiscal-launchpad/KPIsFiscal";
+import KPIsFiscal, { computeFiscalStatusCounts } from "@/components/fiscal/fiscal-launchpad/KPIsFiscal";
 import ModulosGridFiscal from "@/components/fiscal/fiscal-launchpad/ModulosGridFiscal";
 import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from "@/components/ui/resizable";
 import ModuleLayout from "@/components/layout/ModuleLayout";
@@ -67,32 +67,24 @@ export default function FiscalPage() {
     }
   };
 
-  const { data: notasFiscais = [] } = useQuery({
-    queryKey: ['notasFiscais', empresaAtual?.id, groupId, estaNoGrupo],
-    queryFn: async () => {
-      try {
-        const filtro = empresaAtual?.id ? { empresa_faturamento_id: empresaAtual.id } : {};
-        return await filtrarPorContexto('NotaFiscal', {}, '-created_date', 100, 'empresa_faturamento_id');
-      } catch (err) {
-        console.error('Erro ao buscar notas fiscais:', err);
-        return [];
-      }
-    },
+  const {
+    data: notasFiscais = [],
+    isLoading: loadingNotas,
+    isError: isErrorNotas,
+    error: errorNotas,
+    refetch: refetchNotas,
+  } = useQuery({
+    queryKey: ['notasFiscais', user?.id || 'anon', empresaAtual?.id, groupId, estaNoGrupo],
+    queryFn: async () => filtrarPorContexto('NotaFiscal', {}, '-created_date', 100, 'empresa_faturamento_id'),
     staleTime: 30000,
     retry: 2,
     enabled: Boolean(contextoValido && podeVerFiscal)
   });
 
   // Dados já vêm filtrados do servidor
-  const notasFiltradasContexto = notasFiscais;
-
-  const statusCounts = {
-    total: notasFiltradasContexto.length,
-    autorizadas: notasFiltradasContexto.filter(n => n.status === "Autorizada").length,
-    rascunho: notasFiltradasContexto.filter(n => n.status === "Rascunho").length,
-    rejeitadas: notasFiltradasContexto.filter(n => n.status === "Rejeitada").length,
-    canceladas: notasFiltradasContexto.filter(n => n.status === "Cancelada").length
-  };
+  const notasFiltradasContexto = Array.isArray(notasFiscais) ? notasFiscais : [];
+  const notasTruncadas = notasFiltradasContexto.length >= 100;
+  const statusCounts = computeFiscalStatusCounts(notasFiltradasContexto);
 
   if (loadingPermissions) {
     return (
@@ -260,6 +252,11 @@ export default function FiscalPage() {
             rascunho={statusCounts.rascunho}
             rejeitadas={statusCounts.rejeitadas}
             canceladas={statusCounts.canceladas}
+            isLoading={loadingNotas}
+            isError={isErrorNotas}
+            errorMessage={errorNotas?.message || ''}
+            amostraTruncada={notasTruncadas}
+            onRetry={refetchNotas}
           />
         </ModuleKPIs>
         <ModuleContent>
