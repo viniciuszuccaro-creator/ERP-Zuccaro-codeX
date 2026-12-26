@@ -128,6 +128,11 @@ test('persistSort false: não grava sort e escolha recente sobrevive a respostas
   // Default (persist) ainda grava — regressão de API.
   await filter('Pedido', {}, '-data_pedido', 20);
   assert.deepEqual(sorts, [['Pedido', { sortField: 'data_pedido', sortDirection: 'desc' }]]);
+  // A paginação de Cadastros passa o deslocamento numérico no mesmo 6º argumento.
+  await filter('Pedido', {}, '-data_pedido', 21, 'empresa_id', 20);
+  assert.equal(calls.at(-1)[1].skip, 20);
+  await filter('Pedido', {}, '-data_pedido', 21, 'empresa_id', 0);
+  assert.equal(calls.at(-1)[1].skip, undefined);
 });
 
 test('fifth field counterproof and compatibility: literal forwarded field, legacy second-field syntax retained', async () => {

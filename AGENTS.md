@@ -1,21 +1,18 @@
 # AGENTS.md — ERP ZUCCARO
 
-## Comece aqui: Codex e Cursor
+## Comece aqui
 
-Sincronize o repositório canônico e consulte a seção vigente
-[Publicação automática na VPS de teste](PLANO_GO_LIVE.md#publicação-automática-na-vps-de-teste--decisão-do-proprietário-em-27112026)
-na branch de integração `codex/casa-fechamento-hml-20261114`. Leia o topo de
-[`STATUS_DO_PROJETO.md`](STATUS_DO_PROJETO.md) e
-[`docs/HANDOFF_ATUAL.md`](docs/HANDOFF_ATUAL.md) para retomar do último estado
-comprovado. Codex conduz integração e publicação; Cursor trabalha na interface
-em sua branch, para integração.
+Confirme o repositório, a branch e o SHA. Consulte o quadro de retomada em
+[HANDOFF_ATUAL](docs/HANDOFF_ATUAL.md) e a seção aplicável de
+[PLANO_GO_LIVE](PLANO_GO_LIVE.md). Use o [STATUS](STATUS_DO_PROJETO.md) para
+rastrear decisões e recibos. Confira evidência mais recente antes de repetir uma ação.
 
-A operação em quatro frentes está definida em
-[Operação coordenada de desenvolvimento](PLANO_GO_LIVE.md#operação-coordenada-de-desenvolvimento--29112026).
-O agente primário coordena a fila existente e pode delegar tarefas independentes
-aos perfis de `.codex/agents/`; o Cursor usa `.cursor/agents/erp-frontend.md`.
-Esses arquivos configuram os executores de desenvolvimento, não agentes dentro
-do ERP. Preservar as autorizações e os controles de segurança da sessão.
+A Regra-Mãe deste arquivo é a referência permanente do repositório. O plano
+define prioridades e critérios de aceite. O procedimento operacional descreve
+como cumprir esses critérios. O handoff e a fila registram estado e responsáveis.
+Skills e perfis de agentes aplicam essas instruções no recorte atribuído.
+Decisões vigentes do proprietário definem o escopo, a autorização e o modo
+manual ou agendado. Uma instrução num recibo antigo não reativa um gatilho.
 
 ## 0. FINALIDADE, ESCOPO E PRIORIDADE
 
@@ -26,8 +23,6 @@ Antes de alterar código, ler este arquivo e cumprir as regras aplicáveis. Não
 Objetivo: evoluir o ERP Zuccaro rapidamente e com baixo consumo de contexto, sem duplicar estruturas, quebrar fluxos, perder dados ou enfraquecer multiempresa, RBAC, segurança, auditoria, rastreabilidade, responsividade e integrações.
 
 Quando houver conflito entre conveniência técnica e estas regras, preservar segurança, integridade de dados e Regra-Mãe. Se uma solicitação exigir violação de regra crítica, parar e registrar `BLOCKED`, motivo e alternativa segura.
-
-Após cada lote válido: atualizar status, commitar e fazer push para o GitHub. Não encerrar lote só no disco local.
 
 ---
 
@@ -52,9 +47,9 @@ Toda proposta de módulo deve registrar a finalidade, a rota e a fonte de dados 
 
 ## 1.2 Refatoração de estruturas grandes
 
-Arquivos acima de aproximadamente 400–600 linhas, ou cuja complexidade comprometa manutenção/testes, devem ser divididos quando forem tocados e quando isso for seguro. Extrair hooks, helpers, schemas, validators, componentes, serviços e funções puras reutilizáveis, preservando interface pública e comportamento.
+Avalie refatoração quando a complexidade prejudicar a manutenção ou os testes. O tamanho do arquivo é um sinal de revisão. Uma correção localizada pode preservar a estrutura quando a extração ampliar o risco ou exceder o escopo. Extrair hooks, helpers, schemas, validators, componentes, serviços e funções puras reutilizáveis, preservando interface pública e comportamento.
 
-## 1.3 Nunca apagar funcionalidades
+## 1.3 Preservação e retirada controlada
 
 Não apagar/remover/desativar de forma irreversível funcionalidades, botões, abas, campos, páginas, relatórios, integrações, dados históricos ou código legado ainda consumido.
 
@@ -185,11 +180,11 @@ um clone sincronizado desse repositório. Antes de editar, confirmar repositóri
 branch, HEAD e `git status`, e ler `docs/OPERACAO_DEV_VPS.md` e
 `docs/HANDOFF_ATUAL.md`.
 
-Na VPS de teste (HML), a publicação automática de API e web juntas está
-autorizada na branch de entrega quando os checks aplicáveis do SHA exato e
-as verificações de destino, backup e retorno passarem, conforme o plano
-vigente. Isso não autoriza publicação implícita fora da HML. A promoção
-à VPS final exige aceite do proprietário e usa o mesmo pacote e hashes.
+Na VPS de teste (HML), a autorização para publicar API e web cobre o fluxo
+e os critérios vigentes do plano. Verifique se o executor está configurado e
+se há prova de execução. Use o procedimento operacional aprovado quando a
+automação ainda não estiver comprovada. A promoção à VPS final exige
+aceite do proprietário e usa o mesmo pacote e hashes.
 Cargas, migrações e alterações de acesso exigem suas autorizações específicas.
 Outros acessos à VPS DEV continuam sujeitos à autorização explícita. Divergência
 entre GitHub, workspace, VPS ou handoff exige parar e diagnosticar; não resetar,
@@ -352,7 +347,7 @@ Controle que muda visualmente e não persiste é defeito.
 
 # 10. LAYOUT, RESPONSIVIDADE E MULTITAREFA
 
-Telas, páginas, modais e containers principais devem respeitar `w-full`, `h-full`, flex/grid responsivo, redimensionamento, tablet/desktop/celular quando aplicável, abas fixas, conteúdo rolável e rodapé acessível.
+Telas, páginas, modais e contêineres devem preservar responsividade, foco, rolagem e rodapé acessível nos tamanhos aplicáveis. Use o dimensionamento compatível com o componente e preserve a navegação por teclado.
 
 Evitar alturas rígidas que cortem conteúdo. Preservar estado ao minimizar/maximizar/restaurar janelas quando o fluxo existente oferecer multitarefa.
 
@@ -486,6 +481,9 @@ Não reescrever histórico, fazer force push, reset destrutivo ou apagar branch 
 Após commit de lote válido, fazer push somente para a branch de trabalho confirmada. Não usar `main` como destino implícito. A integração segue a branch, os responsáveis e os gates do plano vigente; push não equivale a merge, deploy ou aceite. Não deixar commits só na máquina local. Não esperar o usuário pedir push. Se as validações do lote falharem, não commitar nem enviar.
 
 Mensagem de commit deve descrever a finalidade, não apenas “ajustes”.
+Adicione somente os arquivos do lote e preserve os hooks de validação e
+a configuração Git do executor. Confirme o SHA no remoto após o push.
+Se o envio falhar, registre o erro e mantenha a entrega pendente.
 
 ---
 
@@ -508,26 +506,11 @@ Registrar:
 
 Resposta final do agente deve ser curta e verificável. Nunca apenas “implementado com sucesso”.
 
-## 18.1 COMMIT E PUSH OBRIGATÓRIOS EM TODO LOTE
-
-Cada lote concluído com validações deve ser gravado no GitHub imediatamente. Não deixar commit só na máquina local. Não esperar o usuário pedir “push”.
-
-Sequência obrigatória:
-
-1. Atualizar `STATUS_DO_PROJETO.md` com o lote, testes e o próximo passo da ordem P0/P1/P2.
-2. Executar as validações da seção 16 conforme o escopo.
-3. Se as validações do lote falharem: não fazer commit e não fazer push.
-4. `git add` somente dos arquivos do lote.
-5. `git commit` com mensagem curta em português, no estilo do repositório, explicando o porquê.
-6. Fazer push para a branch de trabalho confirmada, preservando a branch do outro executor.
-7. Informar o hash do commit e confirmar que o push chegou ao remoto.
-
-Regras:
-
-- Trabalhar em checkout do repositório canônico `ERP-Zuccaro-codeX`, ligado a `origin`, na localização autorizada pelo plano vigente. Não usar a pasta de backup do legado como projeto nem gravar artefatos da tarefa no C:.
-- Não misturar lotes não relacionados no mesmo commit.
-- Não usar `--no-verify`, force push, amend de commit já enviado, nem alterar `git config`.
-- Se o push falhar (auth, divergência, rede), reportar o erro e o comando; não marcar o lote como entregue no GitHub.
+Registre a entrega no canal autorizado. O coordenador mantém o quadro compartilhado
+do handoff e consolida o STATUS. O executor contribui com o recibo e, quando
+atribuído, com a documentação do seu recorte. Auditorias, diagnósticos e ensaios
+somente leitura entregam evidência conforme o escopo. Para alterações versionadas,
+o fluxo de commit e push está na seção 17.
 
 ---
 
