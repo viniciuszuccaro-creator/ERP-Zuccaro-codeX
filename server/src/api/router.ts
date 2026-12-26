@@ -1546,6 +1546,18 @@ function mountExpedicaoRoutes(router: Router, service: ExpedicaoService) {
     try { res.status(201).json({ data: await service.concluirSeparacao(ctxFromReq(req), req.params.id, req.body) }); }
     catch (error) { next(error); }
   });
+  router.post(`${entregas}/:id/comprovante/foto/upload`, requireTenantScope, async (req, res, next) => {
+    try {
+      res.set('Cache-Control', 'no-store');
+      res.json({ data: await service.prepareProofPhotoUpload(ctxFromReq(req), req.params.id, req.body) });
+    } catch (error) { next(error); }
+  });
+  router.post(`${entregas}/:id/comprovante/foto/confirmar`, requireTenantScope, async (req, res, next) => {
+    try {
+      res.set('Cache-Control', 'no-store');
+      res.json({ data: await service.confirmProofPhotoUpload(ctxFromReq(req), req.params.id, req.body) });
+    } catch (error) { next(error); }
+  });
   router.post(`${entregas}/:id/registrar`, requireTenantScope, async (req, res, next) => {
     try { res.json({ data: await service.registrarFinal(ctxFromReq(req), req.params.id, req.body) }); }
     catch (error) { next(error); }
