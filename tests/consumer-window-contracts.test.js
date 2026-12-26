@@ -26,8 +26,111 @@ function load(file,dependencies={},globals={},source=read(file)){
  new Function('require','exports',...Object.keys(globals),code)(name=>{assert.ok(Object.hasOwn(dependencies,name),name);return dependencies[name];},exports,...Object.values(globals));
  return exports;
 }
+// Exact presentation and focus wiring reviewed against 79e5a061.
+const reviewedPresentation = {
+  "src/components/sistema/ConfigCenter.jsx": [
+    [
+      "      <Tabs defaultValue=\"seguranca\" className=\"w-full space-y-4\">\n        <TabsList className=\"bg-white border\" aria-label=\"Abas do centro de configuração\">\n          <TabsTrigger value=\"seguranca\"><Key className=\"w-4 h-4 mr-2\" />Segurança</TabsTrigger>",
+      "      <Tabs defaultValue=\"seguranca\" className=\"w-full space-y-4\">\n        <TabsList className=\"bg-white border\">\n          <TabsTrigger value=\"seguranca\"><Key className=\"w-4 h-4 mr-2\" />Segurança</TabsTrigger>",
+    ],
+  ],
+  "src/components/governanca/PainelGovernanca.jsx": [
+    [
+      "  if (!podeVerGovernanca) {\n    return <div className=\"p-4 text-sm text-slate-500\">Sem permissão para visualizar governanca.</div>;\n  }",
+      "  if (!podeVerGovernanca) {\n    return <div className=\"p-4 text-sm text-slate-500\">Sem permissao para visualizar governanca.</div>;\n  }",
+    ],
+    [
+      "      <Tabs defaultValue=\"logs\" className=\"space-y-4\">\n        <TabsList aria-label=\"Abas de governança e auditoria\">\n          <TabsTrigger value=\"logs\" data-action=\"Governanca.tab.logs\" data-permission=\"Sistema.Seguranca.visualizar\" data-context-required=\"group-or-company\">Logs de Auditoria</TabsTrigger>",
+      "      <Tabs defaultValue=\"logs\" className=\"space-y-4\">\n        <TabsList>\n          <TabsTrigger value=\"logs\" data-action=\"Governanca.tab.logs\" data-permission=\"Sistema.Seguranca.visualizar\" data-context-required=\"group-or-company\">Logs de Auditoria</TabsTrigger>",
+    ],
+    [
+      "            <CardContent className=\"p-0\">\n              <Table aria-label=\"Tabela de governança\">\n                <TableHeader>",
+      "            <CardContent className=\"p-0\">\n              <Table>\n                <TableHeader>",
+    ],
+    [
+      "            <CardContent className=\"p-0\">\n              <Table aria-label=\"Tabela de governança (2)\">\n                <TableHeader>",
+      "            <CardContent className=\"p-0\">\n              <Table>\n                <TableHeader>",
+    ],
+    [
+      "            <CardContent className=\"p-0\">\n              <Table aria-label=\"Tabela de governança (3)\">\n                <TableHeader>",
+      "            <CardContent className=\"p-0\">\n              <Table>\n                <TableHeader>",
+    ],
+    [
+      "                  <CheckCircle className=\"w-16 h-16 mx-auto mb-3 opacity-30\" />\n                  <p role=\"status\" aria-live=\"polite\">Nenhuma ação de alto risco detectada</p>\n                </div>",
+      "                  <CheckCircle className=\"w-16 h-16 mx-auto mb-3 opacity-30\" />\n                  <p>Nenhuma ação de alto risco detectada</p>\n                </div>",
+    ],
+  ],
+  "src/components/integracoes/TesteGoogleMaps.jsx": [
+    [
+      "        title: \"Permissao negada\",\n        description: \"Seu perfil não permite executar testes de integrações.\",\n        variant: \"destructive\"",
+      "        title: \"Permissao negada\",\n        description: \"Seu perfil nao permite executar testes de integracoes.\",\n        variant: \"destructive\"",
+    ],
+    [
+      "      console.warn(\"[TesteGoogleMaps] Falha na simulacao:\", error);\n      setResultado({ status: 'error', mensagem: 'Não foi possível concluir o teste do Google Maps.' });\n      await auditarTeste(\"Erro Teste Google Maps\", \"Falha no teste simulado de Google Maps.\", { endereco_informado: Boolean(enderecoTeste), tipo_erro: error?.name || 'Error' });",
+      "      console.warn(\"[TesteGoogleMaps] Falha na simulacao:\", error);\n      setResultado({ status: 'error', mensagem: 'Nao foi possivel concluir o teste do Google Maps.' });\n      await auditarTeste(\"Erro Teste Google Maps\", \"Falha no teste simulado de Google Maps.\", { endereco_informado: Boolean(enderecoTeste), tipo_erro: error?.name || 'Error' });",
+    ],
+    [
+      "        title: \"Erro no teste\",\n        description: \"Não foi possível concluir o teste do Google Maps.\",\n        variant: \"destructive\"",
+      "        title: \"Erro no teste\",\n        description: \"Nao foi possivel concluir o teste do Google Maps.\",\n        variant: \"destructive\"",
+    ],
+    [
+      "              onChange={(e) => setEnderecoTeste(e.target.value)}\n              placeholder=\"Digite um endereço completo…\"\n              maxLength={200}",
+      "              onChange={(e) => setEnderecoTeste(e.target.value)}\n              placeholder=\"Digite um endereço completo...\"\n              maxLength={200}",
+    ],
+  ],
+  "src/components/financeiro/contas-receber/TabelaReceber.jsx": [
+    [
+      "  sortDirection = undefined,\n  onSortChange = undefined,\n  focusedRowId = null,\n}) {",
+      "  sortDirection = undefined,\n  onSortChange = undefined\n}) {",
+    ],
+    [
+      "          permission=\"Financeiro.ContasReceber.visualizar\"\n          focusedRowId={focusedRowId}\n        />",
+      "          permission=\"Financeiro.ContasReceber.visualizar\"\n        />",
+    ],
+    [
+      "        {contas.length === 0 && (\n          <div className=\"text-center py-12 text-slate-500\" role=\"status\" aria-live=\"polite\" data-testid=\"financeiro-receber-lista-vazia\">\n            <DollarSign className=\"w-16 h-16 mx-auto mb-4 opacity-30\" aria-hidden />\n            <p role=\"status\" aria-live=\"polite\">Nenhuma conta a receber encontrada</p>\n          </div>",
+      "        {contas.length === 0 && (\n          <div className=\"text-center py-12 text-slate-500\">\n            <DollarSign className=\"w-16 h-16 mx-auto mb-4 opacity-30\" />\n            <p>Nenhuma conta a receber encontrada</p>\n          </div>",
+    ],
+  ],
+  "src/components/lib/exportacaoPDF.jsx": [
+    [
+      "    <div class=\"title\">PROPOSTA COMERCIAL</div><section class=\"grid\"><div class=\"box\"><strong>Cliente</strong><br>${escapeDocumentText(clienteNome)}</div><div class=\"box\"><strong>Condição de pagamento</strong><br>${escapeDocumentText(condicaoPagamento)}<br><strong>Validade</strong>: ${escapeDocumentText(new Date(orcamento.validade_em).toLocaleDateString('pt-BR'))}</div></section>\n    <table aria-label=\"Tabela do PDF exportado\"><thead><tr><th>Item</th><th>Descrição</th><th>Un.</th><th class=\"right\">Quantidade</th><th class=\"right\">Preço</th><th class=\"right\">Desconto</th><th class=\"right\">Total</th></tr></thead><tbody>${(orcamento.itens || []).map((item, index) => `<tr><td>${index + 1}</td><td>${escapeDocumentText(item.descricao)}</td><td>${escapeDocumentText(item.unidade_sigla)}</td><td class=\"right\">${escapeDocumentText(item.quantidade)}</td><td class=\"right\">${escapeDocumentText(formatDocumentMoney(item.preco_unitario))}</td><td class=\"right\">${escapeDocumentText(formatDocumentMoney(item.desconto))}</td><td class=\"right\">${escapeDocumentText(formatDocumentMoney(item.total))}</td></tr>`).join('')}</tbody></table>\n    <div class=\"totals\"><div>Subtotal: <span style=\"float:right\">${escapeDocumentText(formatDocumentMoney(orcamento.subtotal))}</span></div><div>Desconto: <span style=\"float:right\">${escapeDocumentText(formatDocumentMoney(orcamento.desconto))}</span></div><div class=\"total\">Total: <span style=\"float:right\">${escapeDocumentText(formatDocumentMoney(orcamento.total))}</span></div></div>",
+      "    <div class=\"title\">PROPOSTA COMERCIAL</div><section class=\"grid\"><div class=\"box\"><strong>Cliente</strong><br>${escapeDocumentText(clienteNome)}</div><div class=\"box\"><strong>Condição de pagamento</strong><br>${escapeDocumentText(condicaoPagamento)}<br><strong>Validade</strong>: ${escapeDocumentText(new Date(orcamento.validade_em).toLocaleDateString('pt-BR'))}</div></section>\n    <table><thead><tr><th>Item</th><th>Descrição</th><th>Un.</th><th class=\"right\">Quantidade</th><th class=\"right\">Preço</th><th class=\"right\">Desconto</th><th class=\"right\">Total</th></tr></thead><tbody>${(orcamento.itens || []).map((item, index) => `<tr><td>${index + 1}</td><td>${escapeDocumentText(item.descricao)}</td><td>${escapeDocumentText(item.unidade_sigla)}</td><td class=\"right\">${escapeDocumentText(item.quantidade)}</td><td class=\"right\">${escapeDocumentText(formatDocumentMoney(item.preco_unitario))}</td><td class=\"right\">${escapeDocumentText(formatDocumentMoney(item.desconto))}</td><td class=\"right\">${escapeDocumentText(formatDocumentMoney(item.total))}</td></tr>`).join('')}</tbody></table>\n    <div class=\"totals\"><div>Subtotal: <span style=\"float:right\">${escapeDocumentText(formatDocumentMoney(orcamento.subtotal))}</span></div><div>Desconto: <span style=\"float:right\">${escapeDocumentText(formatDocumentMoney(orcamento.desconto))}</span></div><div class=\"total\">Total: <span style=\"float:right\">${escapeDocumentText(formatDocumentMoney(orcamento.total))}</span></div></div>",
+    ],
+    [
+      "        <h3 style=\"margin-top: 25px; color: #2563eb;\">Itens de Revenda</h3>\n        <table aria-label=\"Tabela do PDF exportado (2)\">\n          <thead>",
+      "        <h3 style=\"margin-top: 25px; color: #2563eb;\">Itens de Revenda</h3>\n        <table>\n          <thead>",
+    ],
+    [
+      "        <h3 style=\"margin-top: 25px; color: #2563eb;\">Itens de Produção</h3>\n        <table aria-label=\"Tabela do PDF exportado (3)\">\n          <thead>",
+      "        <h3 style=\"margin-top: 25px; color: #2563eb;\">Itens de Produção</h3>\n        <table>\n          <thead>",
+    ],
+    [
+      "      \n      <table aria-label=\"Tabela do PDF exportado (4)\">\n        <thead>",
+      "      \n      <table>\n        <thead>",
+    ],
+    [
+      "      \n      <table style=\"margin-top: 10px;\" aria-label=\"Tabela do PDF exportado (5)\">\n        <thead>",
+      "      \n      <table style=\"margin-top: 10px;\">\n        <thead>",
+    ],
+    [
+      "      <h3 style=\"color: #7c3aed; margin-top: 20px;\">ITENS A PRODUZIR</h3>\n      <table aria-label=\"Tabela do PDF exportado (6)\">\n        <thead>",
+      "      <h3 style=\"color: #7c3aed; margin-top: 20px;\">ITENS A PRODUZIR</h3>\n      <table>\n        <thead>",
+    ],
+    [
+      "      \n      <table aria-label=\"Tabela do PDF exportado (7)\">\n        <thead>",
+      "      \n      <table>\n        <thead>",
+    ],
+  ],
+};
+
 for(const file of Object.keys(hashes))test(`${file}: complete stage60 source preserved outside counted consumer hunks`,()=>{
- const source=read(file),before=consumerWindowRemainder(file,source);
+ let source = read(file);
+ for (const [current, previous] of reviewedPresentation[file] || []) {
+  assert.equal(source.split(current).length, 2, current);
+  source = source.replace(current, () => previous);
+ }
+ const before=consumerWindowRemainder(file,source);
  assert.equal(crypto.createHash('sha256').update(before).digest('hex'),hashes[file]);
  for(const [historical] of consumerWindowHunks[file]){
   const after=[historical,...(consolidation84Hunks[file]?.hunks||[]).map(h=>h[0])].find(h=>source.includes(h));assert.ok(after);
