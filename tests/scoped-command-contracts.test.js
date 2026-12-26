@@ -1,3 +1,4 @@
+import {purchaseOrderPresentationHunks} from './helpers/purchaseOrderPresentationHunks.js';
 import test from 'node:test';
 import {commandAuditRemainder} from './helpers/commandAuditRemainder.js';
 import assert from 'node:assert/strict';
@@ -62,8 +63,77 @@ function invalid(kind, name) {
   if (kind === 'cashier') return {...data, titulos: [{id: false, valor: 20}]};
   return {...data, distribuicao: [{...data.distribuicao[0], valor: false}]};
 }
+const reviewedPresentation = {
+  purchase: purchaseOrderPresentationHunks,
+  cashier: [
+    ["        throw new Error(\"Sem permissão para enviar títulos ao caixa.\");", "        throw new Error(\"Sem permissao para enviar titulos ao caixa.\");"],
+    ["      const confirmado = window.confirm(`Enviar ${lista.length} título(s) para o Caixa? Total R$ ${formatCurrency(total)}. Esta ação será auditada.`);", "      const confirmado = window.confirm(`Enviar ${lista.length} titulo(s) para o Caixa? Total R$ ${formatCurrency(total)}. Esta acao sera auditada.`);"],
+    ["          <Table aria-label=\"Tabela liquidar receber e pagar\">", "          <Table>"],
+    ["                  <Checkbox aria-label=\"Selecionar todos\"", "                  <Checkbox"],
+    ["                <TableHead>Descrição</TableHead>", "                <TableHead>Descricao</TableHead>"],
+    ["                      aria-label={`Selecionar ${conta.id}`} />", "                    />"],
+    ["              <p role=\"status\" aria-live=\"polite\">Nenhuma conta {isReceber ? \"a receber\" : \"a pagar\"} pendente</p>", "              <p>Nenhuma conta {isReceber ? \"a receber\" : \"a pagar\"} pendente</p>"],
+    ["              : \"Seu perfil não tem permissão para enviar títulos ao Caixa.\"}", "              : \"Seu perfil nao tem permissao para enviar titulos ao Caixa.\"}"],
+    ["        <TabsList className=\"bg-white border shadow-sm\" aria-label=\"Abas de liquidação receber e pagar\">", "        <TabsList className=\"bg-white border shadow-sm\">"],
+    ["                <p className=\"font-semibold text-green-900\">Liquidação de Contas a Receber</p>", "                <p className=\"font-semibold text-green-900\">Liquidacao de Contas a Receber</p>"],
+    ["                <p className=\"font-semibold text-red-900\">Liquidação de Contas a Pagar</p>", "                <p className=\"font-semibold text-red-900\">Liquidacao de Contas a Pagar</p>"],
+  ],
+  allocation: [
+    ["              <Label htmlFor=\"rateiomultiempre-tipo-de-documento\">Tipo de Documento *</Label>", "              <Label>Tipo de Documento *</Label>"],
+    ["                <SelectTrigger className=\"mt-2\" id=\"rateiomultiempre-tipo-de-documento\">", "                <SelectTrigger className=\"mt-2\">"],
+    ["              <Label htmlFor=\"rateiomultiempre-categoria\">Categoria</Label>", "              <Label>Categoria</Label>"],
+    ["                <SelectTrigger className=\"mt-2\" id=\"rateiomultiempre-categoria\">", "                <SelectTrigger className=\"mt-2\">"],
+    ["            <Label htmlFor=\"rateiomultiempresa-descricao\">Descrição *</Label>\n            <Input id=\"rateiomultiempresa-descricao\"", "            <Label>Descrição *</Label>\n            <Input"],
+    ["              <Label htmlFor=\"rateiomultiempresa-valor-total\">Valor Total *</Label>\n              <Input id=\"rateiomultiempresa-valor-total\"\n                type=\"number\" inputMode=\"decimal\"", "              <Label>Valor Total *</Label>\n              <Input\n                type=\"number\""],
+    ["              <Label htmlFor=\"rateiomultiempresa-data-vencimento\">Data Vencimento *</Label>\n              <Input id=\"rateiomultiempresa-data-vencimento\"", "              <Label>Data Vencimento *</Label>\n              <Input"],
+    ["                          type=\"number\" inputMode=\"decimal\"", "                          type=\"number\"", 2],
+  ],
+  config: [
+    ["      const confirmado = window.confirm(\"Confirma salvar a configuração financeira logística para o contexto atual?\");", "      const confirmado = window.confirm(\"Confirma salvar a configuracao financeira logistica para o contexto atual?\");"],
+    ["      <CardHeader><CardTitle>Configuração Financeira de Logística</CardTitle></CardHeader>", "      <CardHeader><CardTitle>Configuracao Financeira de Logistica</CardTitle></CardHeader>"],
+    ["            {!contextoValido ? \"Selecione Grupo e Empresa (ambos) para configurar financeiro logistico.\" : \"Seu perfil não tem permissão para alterar esta configuracao.\"}", "            {!contextoValido ? \"Selecione Grupo e Empresa (ambos) para configurar financeiro logistico.\" : \"Seu perfil nao tem permissao para alterar esta configuracao.\"}"],
+    ["              <SelectTrigger aria-label=\"Configuração financeira logística: Selecione…\"><SelectValue placeholder=\"Selecione…\" /></SelectTrigger>", "              <SelectTrigger><SelectValue placeholder=\"Selecione...\" /></SelectTrigger>", 2],
+    ["            <Input type=\"number\" inputMode=\"numeric\" value={form.custo_km} onChange={(e) => setForm({ ...form, custo_km: Math.max(0, Number(e.target.value)||0) })} disabled={!contextoValido || !canEditConfig} />", "            <Input type=\"number\" value={form.custo_km} onChange={(e) => setForm({ ...form, custo_km: Math.max(0, Number(e.target.value)||0) })} disabled={!contextoValido || !canEditConfig} />"],
+    ["            <Input type=\"number\" inputMode=\"numeric\" value={form.dias_vencimento} onChange={(e) => setForm({ ...form, dias_vencimento: Math.max(0, Number(e.target.value)||0) })} disabled={!contextoValido || !canEditConfig} />", "            <Input type=\"number\" value={form.dias_vencimento} onChange={(e) => setForm({ ...form, dias_vencimento: Math.max(0, Number(e.target.value)||0) })} disabled={!contextoValido || !canEditConfig} />"],
+    ["          <Button onClick={() => saveMutation.mutate(form)} disabled={saveMutation.isPending || !contextoValido || !canEditConfig} data-action=\"FinanceiroLogistica.config.salvar\" data-permission=\"Expedicao.FinanceiroLogistica.editar\" data-context-required=\"true\" data-sensitive=\"true\">Salvar Configuração</Button>", "          <Button onClick={() => saveMutation.mutate(form)} disabled={saveMutation.isPending || !contextoValido || !canEditConfig} data-action=\"FinanceiroLogistica.config.salvar\" data-permission=\"Expedicao.FinanceiroLogistica.editar\" data-context-required=\"true\" data-sensitive=\"true\">Salvar Configuracao</Button>"],
+  ],
+  stock: [
+    ["      if (!podeAnalisar) throw new Error('Sem permissão para executar análise de reposição.');", "      if (!podeAnalisar) throw new Error('Sem permissao para executar analise de reposicao.');"],
+    ["        title: 'Análise concluída (sugestão)',\n        description: `${lista.length} produto(s) precisam de reposição`,", "        title: 'Analise concluida (sugestao)',\n        description: `${lista.length} produto(s) precisam de reposicao`,"],
+    ["      toast({ title: 'Erro na análise', description: String(error?.message || error), variant: 'destructive' });", "      toast({ title: 'Erro na analise', description: String(error?.message || error), variant: 'destructive' });"],
+    ["      if (!podeSolicitar) throw new Error('Sem permissão para gerar solicitacao de compra.');", "      if (!podeSolicitar) throw new Error('Sem permissao para gerar solicitacao de compra.');"],
+    ["      toast({ title: 'Solicitação de compra gerada.' });", "      toast({ title: 'Solicitacao de compra gerada.' });"],
+    ["      toast({ title: 'Não gerou solicitação', description: String(error?.message || error), variant: 'destructive' });", "      toast({ title: 'Nao gerou solicitacao', description: String(error?.message || error), variant: 'destructive' });"],
+    ["        Selecione grupo e empresa para usar a previsão de reposição.", "        Selecione grupo e empresa para usar a previsao de reposicao."],
+    ["        Sem permissão para analisar reposição de estoque.", "        Sem permissao para analisar reposicao de estoque."],
+  ],
+  request: [
+    ["      if (!podeAprovarSolicitacao) throw new Error(\"Sem permissão para aprovar solicitacao.\");", "      if (!podeAprovarSolicitacao) throw new Error(\"Sem permissao para aprovar solicitacao.\");"],
+    ["      if (!podeAprovarSolicitacao) throw new Error(\"Sem permissão para rejeitar solicitacao.\");", "      if (!podeAprovarSolicitacao) throw new Error(\"Sem permissao para rejeitar solicitacao.\");"],
+    ["          <Search className=\"absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground\" aria-hidden />", "          <Search className=\"absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground\" />"],
+    ["            type=\"search\"\n            autoComplete=\"off\"\n            spellCheck={false}\n            aria-label=\"Buscar solicitações de estoque por produto, número, solicitante, setor ou status\"\n            placeholder=\"Buscar por produto, nº solicitação, solicitante, setor, status, aprovador…\"", "            placeholder=\"Buscar por produto, nº solicitação, solicitante, setor, status, aprovador...\""],
+    ["            data-action=\"estoque-solicitacoes-busca\"\n", ""],
+    ["          <Table aria-label=\"Tabela Solicitações\">", "          <Table>"],
+    ["            <p className=\"text-slate-500\" role=\"status\" aria-live=\"polite\">Nenhuma solicitação encontrada</p>", "            <p className=\"text-slate-500\">Nenhuma solicitação encontrada</p>"],
+  ],
+  crm: [
+    ["      if (!canConvert) throw new Error(\"Sem permissão para converter oportunidade.\");", "      if (!canConvert) throw new Error(\"Sem permissao para converter oportunidade.\");"],
+    ["            type=\"search\"\n            autoComplete=\"off\"\n            spellCheck={false}\n            aria-label=\"Buscar oportunidades por título, cliente ou código\"\n", ""],
+    ["            placeholder=\"Buscar título, cliente ou código…\"", "            placeholder=\"Buscar título, cliente ou código\""],
+    ["            data-action=\"crm-oportunidades-busca\"\n", ""],
+    ["          <p className=\"p-6 text-sm text-slate-500\" role=\"status\" aria-live=\"polite\">Nenhuma oportunidade no contexto atual.</p>", "          <p className=\"p-6 text-sm text-slate-500\">Nenhuma oportunidade no contexto atual.</p>"],
+  ],
+  funnel: [
+    ["  if (isLoading) return <div className=\"p-6\" role=\"status\" aria-live=\"polite\" aria-busy=\"true\">Carregando funil...</div>;", "  if (isLoading) return <div className=\"p-6\">Carregando funil...</div>;"],
+  ],
+};
 for (const [kind, entry] of Object.entries(entries)) test(`${entry.file}: whole executable remainder frozen before stage43`, () => {
-  let source = commandAuditRemainder('src/components/'+entry.file+'.jsx',read(kind));
+  let source = read(kind);
+  for (const [current, previous, count = 1] of reviewedPresentation[kind] ?? []) {
+    assert.equal(source.split(current).length - 1, count, current);
+    source = source.replaceAll(current, previous);
+  }
+  source = commandAuditRemainder('src/components/'+entry.file+'.jsx',source);
   if (kind === 'allocation') {
     const replace = (after, before, count) => { assert.equal(source.split(after).length - 1, count); source = source.split(after).join(before); };
     replace('Number(dist.valor) > 0', 'dist.valor > 0', 1);

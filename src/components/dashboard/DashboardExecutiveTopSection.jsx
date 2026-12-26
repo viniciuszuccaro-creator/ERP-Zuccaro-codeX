@@ -60,7 +60,7 @@ export default function DashboardExecutiveTopSection({
       ? effective.produtosBaixoEstoque
       : null;
   const confirmedInadimplencia =
-    states.inadimplência?.state === "ok" || states.inadimplência?.state === "zero_confirmado"
+    states.inadimplencia?.state === "ok" || states.inadimplencia?.state === "zero_confirmado"
       ? effective.taxaInadimplencia
       : null;
   const confirmedPedidosAguardando =
@@ -106,7 +106,7 @@ export default function DashboardExecutiveTopSection({
         onRetryAll={onRetryAll}
         drillDownUrls={{
           estoque: viewModel?.drillDownUrls?.estoque,
-          inadimplência: viewModel?.drillDownUrls?.inadimplência,
+          inadimplência: viewModel?.drillDownUrls?.inadimplencia,
           pedidos: viewModel?.drillDownUrls?.pedidosAprovacao,
           anomalia: viewModel?.drillDownUrls?.anomalia,
         }}

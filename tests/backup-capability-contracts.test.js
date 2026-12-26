@@ -9,7 +9,27 @@ import {applyBackupOnCreate, buildBackupEntitySnapshot, buildBackupResumo, asser
 import {backupCapabilityFile as file, backupCapabilityHunks as hunks, backupCapabilityRemainder as remainder} from './helpers/backupCapabilityRemainder.js';
 
 const source = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
-const previous = remainder(file, source);
+const reviewedPresentation = [
+  ["          registroId: backup?.id,\n        });\n        throw new Error('Sem permissão para restaurar backup.');\n      }\n      if (!isStatusBackupConcluido(backup?.status)) {\n", "          registroId: backup?.id,\n        });\n        throw new Error('Sem permissao para restaurar backup.');\n      }\n      if (!isStatusBackupConcluido(backup?.status)) {\n"],
+  ["          registroId: backupId,\n        });\n        throw new Error('Sem permissão para expirar backup.');\n      }\n\n", "          registroId: backupId,\n        });\n        throw new Error('Sem permissao para expirar backup.');\n      }\n\n"],
+  ["        </CardHeader>\n        <CardContent className=\"p-0\">\n          <Table aria-label=\"Tabela de histórico de backups\">\n            <TableHeader>\n              <TableRow className=\"bg-slate-50\">\n", "        </CardHeader>\n        <CardContent className=\"p-0\">\n          <Table>\n            <TableHeader>\n              <TableRow className=\"bg-slate-50\">\n"],
+  ["                        title=\"Ver detalhes\"\n                        data-action=\"Backup.Historico.verDetalhes\"\n                       aria-label=\"Ver detalhes\">\n                        <Eye className=\"w-4 h-4\"  aria-hidden />\n                      </Button>\n                      {isStatusBackupConcluido(backup.status) && (\n", "                        title=\"Ver detalhes\"\n                        data-action=\"Backup.Historico.verDetalhes\"\n                      >\n                        <Eye className=\"w-4 h-4\" />\n                      </Button>\n                      {isStatusBackupConcluido(backup.status) && (\n"],
+  ["                            data-action=\"Backup.Historico.restaurar\"\n                            disabled={restaurarMutation.isPending || !contextoValido || !canRestaurar}\n                           aria-label=\"Restaurar\">\n                            <RefreshCw className=\"w-4 h-4\"  aria-hidden />\n                          </Button>\n                          <Button\n", "                            data-action=\"Backup.Historico.restaurar\"\n                            disabled={restaurarMutation.isPending || !contextoValido || !canRestaurar}\n                          >\n                            <RefreshCw className=\"w-4 h-4\" />\n                          </Button>\n                          <Button\n"],
+  ["                            data-action=\"Backup.Historico.expirar\"\n                            disabled={excluirMutation.isPending || !contextoValido || !canExpirar}\n                           aria-label=\"Excluir\">\n                            <Trash2 className=\"w-4 h-4\"  aria-hidden />\n                          </Button>\n                        </>\n", "                            data-action=\"Backup.Historico.expirar\"\n                            disabled={excluirMutation.isPending || !contextoValido || !canExpirar}\n                          >\n                            <Trash2 className=\"w-4 h-4\" />\n                          </Button>\n                        </>\n"],
+  ["            <div className=\"text-center py-12 text-slate-500\">\n              <Database className=\"w-16 h-16 mx-auto mb-4 opacity-30\" />\n              <p role=\"status\" aria-live=\"polite\">Nenhum backup realizado</p>\n            </div>\n          )}\n", "            <div className=\"text-center py-12 text-slate-500\">\n              <Database className=\"w-16 h-16 mx-auto mb-4 opacity-30\" />\n              <p>Nenhum backup realizado</p>\n            </div>\n          )}\n"],
+];
+
+function historicalSource(text) {
+  if (text.includes('aria-label="Tabela de histórico de backups"')) {
+    for (const [current, previous] of reviewedPresentation) {
+      assert.equal(text.split(current).length - 1, 1, 'Exact backup presentation change');
+      text = text.replace(current, () => previous);
+    }
+  }
+  return remainder(file, text);
+}
+
+const previous = historicalSource(source);
 const digest = text => crypto.createHash('sha256').update(text).digest('hex');
 function command(text = source) {
   const ast = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, ts.ScriptKind.JSX); let found;
@@ -35,13 +55,13 @@ function environment({api, context = true, allowed = true, auditFailure = false}
 }
 const backup = {id: 'synthetic-backup', status: 'Concluido', numero_backup: 'SYNTHETIC'};
 
-test('whole stage72 backup source retained outside exactly four capability/receipt/type hunks', () => {
+test('whole stage72 backup source retained outside exact capability and reviewed presentation hunks', () => {
   assert.equal(digest(previous), 'a532b5f8fed213b93176620436c5bcdf2544f29e838b268caefd06faad595731');
   for (const [after, before] of hunks) {
-    assert.throws(() => remainder(file, source.replace(after, before)));
-    assert.throws(() => remainder(file, source.replace(after, after + after)));
+    assert.throws(() => historicalSource(source.replace(after, before)));
+    assert.throws(() => historicalSource(source.replace(after, after + after)));
   }
-  assert.notEqual(digest(remainder(file, '// unintended\n' + source)), digest(previous));
+  assert.notEqual(digest(historicalSource('// unintended\n' + source)), digest(previous));
 });
 test('capability is an existing local factory method delegating to the existing backup-only pipeline, not an invented endpoint', () => {
   const local = fs.readFileSync('src/api/localBase44Client.js', 'utf8');

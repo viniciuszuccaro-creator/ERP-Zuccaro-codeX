@@ -289,10 +289,7 @@ export const clienteImportedEditableHunks = [
 
 // Remove only the reviewed cadastral address presentation before checking earlier deltas.
 const cadastralAddressHunks = [
-  [
-    "                )}\n\n                {isHttpBackendMode && (\n                  <section className=\"col-span-2 space-y-2 border-t pt-4\" aria-labelledby=\"cliente-endereco-cadastral\">\n                    <h3 id=\"cliente-endereco-cadastral\" className=\"font-semibold\">Endereço cadastral</h3>\n                    {locaisViewForUi.filter(local => local._finalidades?.includes('CADASTRAL')\n                      || (locaisDraftOwnedRef.current && local.tipo_endereco === 'Cadastral')).map((local, index) => (\n                      <address key={local.id ?? index} className=\"text-sm not-italic\">\n                        {[local.logradouro, local.numero, local.complemento, local.bairro, local.cidade, local.estado, local.cep]\n                          .filter(Boolean).join(', ') || local.apelido || 'Endereço incompleto'}\n                      </address>\n                    ))}\n                    <Button type=\"button\" variant=\"outline\" onClick={() => setActiveTab('enderecos')}>\n                      Abrir endereços do cliente\n                    </Button>\n                  </section>\n                )}\n\n                <div className=\"col-span-2 pt-4 border-t\">\n                  {isHttpBackendMode ? (\n",
-    "                )}\n\n                <div className=\"col-span-2 pt-4 border-t\">\n                  {isHttpBackendMode ? (\n"
-  ],
+  ["                {isHttpBackendMode && (\n                  <section className=\"col-span-2 space-y-2 border-t pt-4\" aria-labelledby=\"cliente-endereco-cadastral\">\n                    <h3 id=\"cliente-endereco-cadastral\" className=\"font-semibold\">Endereço cadastral</h3>\n                    {locaisViewForUi.filter(local => local._finalidades?.includes('CADASTRAL')\n                      || (locaisDraftOwnedRef.current && local.tipo_endereco === 'Cadastral')).map((local, index) => (\n                      <address key={local.id ?? index} className=\"text-sm not-italic\">\n                        {[local.logradouro, local.numero, local.complemento, local.bairro, local.cidade, local.estado, local.cep]\n                          .filter(Boolean).join(', ') || local.apelido || 'Endereço incompleto'}\n                      </address>\n                    ))}\n                    <Button type=\"button\" variant=\"outline\" onClick={() => setActiveTab('enderecos')}>\n                      Abrir endereços do cliente\n                    </Button>\n                  </section>\n                )}\n", ''],
   [
     "              {formData.locais_entrega === undefined && Array.isArray(locaisHttpView) && locaisHttpView.length > 0 && (\n                <p className=\"mb-2 text-xs text-slate-600\" data-fonte=\"cliente-locais-http\" role=\"status\">\n                  Edite o local pela finalidade cadastrada. As alterações são gravadas ao salvar o cliente.\n                </p>\n              )}\n              <GerenciarEnderecosClienteForm\n                enderecos={locaisViewForUi}\n                title={isHttpBackendMode ? \"Endereços do cliente\" : undefined}\n                onChange={applyEnderecosDraft}\n                commitMode=\"draft\"\n",
     "              {formData.locais_entrega === undefined && Array.isArray(locaisHttpView) && locaisHttpView.length > 0 && (\n                <p className=\"mb-2 text-xs text-slate-600\" data-fonte=\"cliente-locais-http\" role=\"status\">\n                  Endereços lidos de cliente_locais (canônico). Editar assume o rascunho;\n                  ao Salvar, grava via `/locais` (não no MASTER). Entrega ≠ cadastral.\n                </p>\n              )}\n              <GerenciarEnderecosClienteForm\n                enderecos={locaisViewForUi}\n                onChange={applyEnderecosDraft}\n                commitMode=\"draft\"\n"
@@ -330,9 +327,163 @@ export function clienteInativacaoRemainder(text) {
   return text.replace(anchor + hunk, anchor);
 }
 
+// Reviewed presentation edits layered over the imported-client and address contracts.
+const clientePresentationHunks = [
+  [
+    "      if (targetId) {\n        if (!podeEditar) throw new Error(\"Seu perfil não permite editar clientes.\");\n        saved = await updateInContext('Cliente', targetId, payload);\n      } else {\n        if (!podeCriar) throw new Error(\"Seu perfil não permite criar clientes.\");\n        saved = await createInContext('Cliente', payload);",
+    "      if (targetId) {\n        if (!podeEditar) throw new Error(\"Seu perfil nao permite editar clientes.\");\n        saved = await updateInContext('Cliente', targetId, payload);\n      } else {\n        if (!podeCriar) throw new Error(\"Seu perfil nao permite criar clientes.\");\n        saved = await createInContext('Cliente', payload);",
+  ],
+  [
+    "      if (!contextoValido) throw new Error(\"Selecione um grupo ou empresa antes de excluir clientes.\");\n      if (!podeExcluir) throw new Error(\"Seu perfil não permite excluir clientes.\");\n      return deleteInContext('Cliente', id);",
+    "      if (!contextoValido) throw new Error(\"Selecione um grupo ou empresa antes de excluir clientes.\");\n      if (!podeExcluir) throw new Error(\"Seu perfil nao permite excluir clientes.\");\n      return deleteInContext('Cliente', id);",
+  ],
+  [
+    "    if (!podeEditar) {\n      toast({ title: \"Seu perfil não permite alterar status de clientes.\", variant: \"destructive\" });\n      return;",
+    "    if (!podeEditar) {\n      toast({ title: \"Seu perfil nao permite alterar status de clientes.\", variant: \"destructive\" });\n      return;",
+  ],
+  [
+    "      <Tabs value={activeTab} onValueChange={setActiveTab} className=\"flex-1 flex flex-col overflow-hidden\">\n        <TabsList className=\"grid w-full grid-cols-7 flex-shrink-0 px-6 bg-slate-50\" aria-label=\"Abas do cadastro de cliente\">\n            <TabsTrigger value=\"dados-gerais\" className=\"text-xs\">",
+    "      <Tabs value={activeTab} onValueChange={setActiveTab} className=\"flex-1 flex flex-col overflow-hidden\">\n        <TabsList className=\"grid w-full grid-cols-7 flex-shrink-0 px-6 bg-slate-50\">\n            <TabsTrigger value=\"dados-gerais\" className=\"text-xs\">",
+  ],
+  [
+    "                    <SelectTrigger id=\"tipo\">\n                      <SelectValue placeholder=\"Selecione o tipo…\" />\n                    </SelectTrigger>",
+    "                    <SelectTrigger id=\"tipo\">\n                      <SelectValue placeholder=\"Selecione o tipo...\" />\n                    </SelectTrigger>",
+  ],
+  [
+    "                    <SelectTrigger id=\"status\">\n                      <SelectValue placeholder=\"Selecione a situação…\" />\n                    </SelectTrigger>",
+    "                    <SelectTrigger id=\"status\">\n                      <SelectValue placeholder=\"Selecione a situação...\" />\n                    </SelectTrigger>",
+  ],
+  [
+    "                    id=\"nome\"\n                    type=\"text\"\n                    autoComplete=\"name\"\n                    spellCheck={false}\n                    value={formData.nome}",
+    "                    id=\"nome\"\n                    value={formData.nome}",
+  ],
+  [
+    "                    required={formData.tipo !== \"Pessoa Jurídica\"}\n                    placeholder={formData.tipo === \"Pessoa Jurídica\" ? \"Nome de exibição…\" : \"Nome completo…\"}\n                  />",
+    "                    required={formData.tipo !== \"Pessoa Jurídica\"}\n                  />",
+  ],
+  [
+    "                        id=\"razao_social\"\n                        type=\"text\"\n                        autoComplete=\"organization\"\n                        spellCheck={false}\n                        value={formData.razao_social}",
+    "                        id=\"razao_social\"\n                        value={formData.razao_social}",
+  ],
+  [
+    "                        required\n                        placeholder=\"Razão social…\"\n                      />",
+    "                        required\n                      />",
+  ],
+  [
+    "                        id=\"nome_fantasia\"\n                        type=\"text\"\n                        autoComplete=\"organization\"\n                        spellCheck={false}\n                        value={formData.nome_fantasia}\n                        onChange={(e) => setFormData({ ...formData, nome_fantasia: e.target.value })}\n                        placeholder=\"Nome fantasia…\"\n                      />",
+    "                        id=\"nome_fantasia\"\n                        value={formData.nome_fantasia}\n                        onChange={(e) => setFormData({ ...formData, nome_fantasia: e.target.value })}\n                      />",
+  ],
+  [
+    "                        id=\"cnpj\"\n                        type=\"text\"\n                        inputMode=\"numeric\"\n                        autoComplete=\"off\"\n                        spellCheck={false}\n                        value={formData.cnpj}",
+    "                        id=\"cnpj\"\n                        value={formData.cnpj}",
+  ],
+  [
+    "                        onBlur={(e) => { void consultarSugestaoVinculo(e.target.value); }}\n                        placeholder=\"00.000.000/0000-00…\"\n                        data-action=\"cliente-cnpj\"",
+    "                        onBlur={(e) => { void consultarSugestaoVinculo(e.target.value); }}\n                        placeholder=\"00.000.000/0000-00\"\n                        data-action=\"cliente-cnpj\"",
+  ],
+  [
+    "                        id=\"cpf\"\n                        type=\"text\"\n                        inputMode=\"numeric\"\n                        autoComplete=\"off\"\n                        spellCheck={false}\n                        value={formData.cpf}",
+    "                        id=\"cpf\"\n                        value={formData.cpf}",
+  ],
+  [
+    "                        onBlur={(e) => { void consultarSugestaoVinculo(e.target.value); }}\n                        placeholder=\"000.000.000-00…\"\n                        data-action=\"cliente-cpf\"",
+    "                        onBlur={(e) => { void consultarSugestaoVinculo(e.target.value); }}\n                        placeholder=\"000.000.000-00\"\n                        data-action=\"cliente-cpf\"",
+  ],
+  [
+    "                        id=\"cep\"\n                        type=\"text\"\n                        inputMode=\"numeric\"\n                        autoComplete=\"postal-code\"\n                        spellCheck={false}\n                        value={enderecoPrincipalDisplay?.cep || \"\"}",
+    "                        id=\"cep\"\n                        value={enderecoPrincipalDisplay?.cep || \"\"}",
+  ],
+  [
+    "                        })}\n                        placeholder=\"00000-000…\"\n                      />",
+    "                        })}\n                        placeholder=\"00000-000\"\n                      />",
+  ],
+  [
+    "                        id=\"logradouro\"\n                        type=\"text\"\n                        autoComplete=\"address-line1\"\n                        spellCheck={false}\n                        value={enderecoPrincipalDisplay?.logradouro || \"\"}",
+    "                        id=\"logradouro\"\n                        value={enderecoPrincipalDisplay?.logradouro || \"\"}",
+  ],
+  [
+    "                        })}\n                        placeholder=\"Logradouro…\"\n                      />",
+    "                        })}\n                      />",
+  ],
+  [
+    "                        id=\"numero\"\n                        type=\"text\"\n                        inputMode=\"text\"\n                        autoComplete=\"address-line2\"\n                        spellCheck={false}\n                        value={enderecoPrincipalDisplay?.numero || \"\"}",
+    "                        id=\"numero\"\n                        value={enderecoPrincipalDisplay?.numero || \"\"}",
+  ],
+  [
+    "                        })}\n                        placeholder=\"Nº…\"\n                      />",
+    "                        })}\n                      />",
+  ],
+  [
+    "                        id=\"bairro\"\n                        type=\"text\"\n                        autoComplete=\"address-level3\"\n                        spellCheck={false}\n                        value={enderecoPrincipalDisplay?.bairro || \"\"}",
+    "                        id=\"bairro\"\n                        value={enderecoPrincipalDisplay?.bairro || \"\"}",
+  ],
+  [
+    "                        })}\n                        placeholder=\"Bairro…\"\n                      />",
+    "                        })}\n                      />",
+  ],
+  [
+    "                        id=\"cidade\"\n                        type=\"text\"\n                        autoComplete=\"address-level2\"\n                        spellCheck={false}\n                        value={enderecoPrincipalDisplay?.cidade || \"\"}",
+    "                        id=\"cidade\"\n                        value={enderecoPrincipalDisplay?.cidade || \"\"}",
+  ],
+  [
+    "                        })}\n                        placeholder=\"Cidade…\"\n                      />",
+    "                        })}\n                      />",
+  ],
+  [
+    "                        id=\"estado\"\n                        type=\"text\"\n                        autoComplete=\"address-level1\"\n                        spellCheck={false}\n                        value={enderecoPrincipalDisplay?.estado || \"\"}",
+    "                        id=\"estado\"\n                        value={enderecoPrincipalDisplay?.estado || \"\"}",
+  ],
+  [
+    "                        maxLength={2}\n                        placeholder=\"UF…\"\n                      />",
+    "                        maxLength={2}\n                      />",
+  ],
+  [
+    "                    <SelectTrigger id=\"regiao_atendimento_id\">\n                      <SelectValue placeholder=\"Selecione a região…\" />\n                    </SelectTrigger>",
+    "                    <SelectTrigger id=\"regiao_atendimento_id\">\n                      <SelectValue placeholder=\"Selecione a região\" />\n                    </SelectTrigger>",
+  ],
+  [
+    "                    <SelectTrigger id=\"vendedor_responsavel_id\" className={!cliente?.id && formData.vendedor_responsavel_id ? 'border-green-300 bg-green-50' : ''}>\n                      <SelectValue placeholder=\"Selecione…\" />\n                    </SelectTrigger>",
+    "                    <SelectTrigger id=\"vendedor_responsavel_id\" className={!cliente?.id && formData.vendedor_responsavel_id ? 'border-green-300 bg-green-50' : ''}>\n                      <SelectValue placeholder=\"Selecione...\" />\n                    </SelectTrigger>",
+  ],
+  [
+    "                    <SelectTrigger id=\"indicador_id\" className=\"w-full\">\n                      <SelectValue placeholder=\"Quem indicou este cliente?…\" />\n                    </SelectTrigger>",
+    "                    <SelectTrigger id=\"indicador_id\" className=\"w-full\">\n                      <SelectValue placeholder=\"Quem indicou este cliente?\" />\n                    </SelectTrigger>",
+  ],
+  [
+    "                    id=\"limite_credito\"\n                    type=\"number\" inputMode=\"decimal\"\n                    step=\"0.01\"",
+    "                    id=\"limite_credito\"\n                    type=\"number\"\n                    step=\"0.01\"",
+  ],
+  [
+    "                    id=\"limite_utilizado\"\n                    type=\"number\" inputMode=\"decimal\"\n                    step=\"0.01\"",
+    "                    id=\"limite_utilizado\"\n                    type=\"number\"\n                    step=\"0.01\"",
+  ],
+  [
+    "                    <SelectTrigger id=\"tabela_preco_id\">\n                      <SelectValue placeholder=\"Selecione…\" />\n                    </SelectTrigger>",
+    "                    <SelectTrigger id=\"tabela_preco_id\">\n                      <SelectValue placeholder=\"Selecione...\" />\n                    </SelectTrigger>",
+  ],
+  [
+    "                    <SelectTrigger id=\"forma_pagamento_padrao_id\">\n                      <SelectValue placeholder=\"Selecione…\" />\n                    </SelectTrigger>",
+    "                    <SelectTrigger id=\"forma_pagamento_padrao_id\">\n                      <SelectValue placeholder=\"Selecione...\" />\n                    </SelectTrigger>",
+  ],
+  [
+    "                    id=\"percentual_desconto\"\n                    type=\"number\" inputMode=\"decimal\"\n                    step=\"0.01\"",
+    "                    id=\"percentual_desconto\"\n                    type=\"number\"\n                    step=\"0.01\"",
+  ],
+  [
+    "      <DialogContent className=\"max-w-[95vw] max-h-[95vh] w-full h-full flex flex-col p-0 overflow-hidden\">\n        <DialogTitle className=\"sr-only\">Cadastro completo de cliente</DialogTitle>\n        {content}",
+    "      <DialogContent className=\"max-w-[95vw] max-h-[95vh] w-full h-full flex flex-col p-0 overflow-hidden\">\n        {content}",
+  ],
+];
+
 export function clienteDocumentoRemainder(text) {
   text = clienteInativacaoRemainder(text);
   let source = text.replace(/\r\n/g, '\n');
+  if (source.includes('aria-label="Abas do cadastro de cliente"')) {
+    for (const [after, before] of clientePresentationHunks) {
+      assert.equal(source.split(after).length, 2, `exact client presentation: ${after.slice(0, 130)}`);
+      source = source.replace(after, () => before);
+    }
+  }
   if (clienteImportedEditableHunks.some(([after]) => source.includes(after))) {
     for (const [after, before, mode] of clienteImportedEditableHunks) {
       if (mode === 'all') {

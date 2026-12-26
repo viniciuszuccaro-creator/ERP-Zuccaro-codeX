@@ -13,9 +13,49 @@ test('Marketplace DTO declarations keep exactly the stage16 emitted JavaScript',
   assert.equal(crypto.createHash('sha256').update(emitted).digest('hex'), '992868b6b13b23bdad813fe3ee9cb73de3e3a3862fd4569bd1a8a7ec0f329c40');
 });
 
+const marketplacePresentation = [
+  [
+    "        await auditarMarketplace('Bloqueio por permissao', 'Tentativa de sincronizar marketplace sem permissao.', { marketplace });\n        throw new Error('Seu perfil não permite sincronizar marketplaces.');\n      }",
+    "        await auditarMarketplace('Bloqueio por permissao', 'Tentativa de sincronizar marketplace sem permissao.', { marketplace });\n        throw new Error('Seu perfil nao permite sincronizar marketplaces.');\n      }",
+  ],
+  [
+    "        title: `${resultado.marketplace} sincronizado (local)`,\n        description: `${resultado.novos_pedidos} pedidos simulados — não importáveis até API real.`\n      });",
+    "        title: `${resultado.marketplace} sincronizado (local)`,\n        description: `${resultado.novos_pedidos} pedidos simulados — nao importaveis ate API real.`\n      });",
+  ],
+  [
+    "      toast({\n        title: 'Sincronização bloqueada',\n        description: error?.message || 'Nao foi possivel concluir a sincronizacao.',",
+    "      toast({\n        title: 'Sincronizacao bloqueada',\n        description: error?.message || 'Nao foi possivel concluir a sincronizacao.',",
+  ],
+  [
+    "        title: !contextoValido ? 'Contexto obrigatorio' : 'Permissao negada',\n        description: !contextoValido ? 'Selecione grupo e empresa antes de alterar marketplaces.' : `Seu perfil não permite ${operacao} esta configuracao.`,\n        variant: 'destructive'",
+    "        title: !contextoValido ? 'Contexto obrigatorio' : 'Permissao negada',\n        description: !contextoValido ? 'Selecione grupo e empresa antes de alterar marketplaces.' : `Seu perfil nao permite ${operacao} esta configuracao.`,\n        variant: 'destructive'",
+  ],
+  [
+    "      );\n      toast({ title: 'Erro ao salvar marketplace', description: 'Não foi possível alterar o status.', variant: 'destructive' });\n    } finally {",
+    "      );\n      toast({ title: 'Erro ao salvar marketplace', description: 'Nao foi possivel alterar o status.', variant: 'destructive' });\n    } finally {",
+  ],
+  [
+    "                        data-context-required=\"company\"\n                        aria-label={`Marketplace ${mp.nome}`}\n                      />",
+    "                        data-context-required=\"company\"\n                      />",
+  ],
+  [
+    "        <CardContent className=\"p-0 overflow-x-auto\">\n          <Table aria-label=\"Tabela Sincronização marketplaces\">\n            <TableHeader>",
+    "        <CardContent className=\"p-0 overflow-x-auto\">\n          <Table>\n            <TableHeader>",
+  ],
+  [
+    "              <ShoppingCart className=\"w-16 h-16 mx-auto mb-3 opacity-30\" />\n              <p role=\"status\" aria-live=\"polite\">Nenhum pedido externo sincronizado</p>\n            </div>",
+    "              <ShoppingCart className=\"w-16 h-16 mx-auto mb-3 opacity-30\" />\n              <p>Nenhum pedido externo sincronizado</p>\n            </div>",
+  ],
+];
+
 test('Marketplace mutation variable typing keeps the complete existing runtime unchanged', () => {
   const file = 'src/components/integracoes/SincronizacaoMarketplaces.jsx';
-  const emitted = ts.transpileModule(fs.readFileSync(file, 'utf8'), { fileName: file,
+  let source = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
+  for (const [current, previous] of marketplacePresentation) {
+    assert.equal(source.split(current).length, 2, current);
+    source = source.replace(current, () => previous);
+  }
+  const emitted = ts.transpileModule(source, { fileName: file,
     compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext, jsx: ts.JsxEmit.ReactJSX, removeComments: true },
   }).outputText;
   assert.equal(crypto.createHash('sha256').update(emitted).digest('hex'), '7444f63f5983f952775354a2c020d32c907c22ed90afb13c0cdbe0e0bad4fa60');

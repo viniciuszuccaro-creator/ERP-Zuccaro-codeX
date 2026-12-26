@@ -155,7 +155,7 @@ test('CadastroClienteCompleto: saveMutation exige podeEditar e passa assertScope
   assert.ok(start > 0, 'saveMutation.mutationFn deve existir');
   const end = text.indexOf('onSuccess:', start);
   const slice = text.slice(start, end > start ? end : start + 6000);
-  assert.match(slice, /if \(!podeEditar\) throw new Error\("Seu perfil nao permite editar clientes\."\);/);
+  assert.match(slice, /if \(!podeEditar\) throw new Error\("Seu perfil não permite editar clientes\."\);/);
   // Write canônico: MASTER via updateInContext; locais via syncClienteLocaisViaHttp.
   assert.match(slice, /(?:return |saved = await )updateInContext\('Cliente'/);
   assert.match(slice, /syncClienteLocaisViaHttp/);

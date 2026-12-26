@@ -1,3 +1,4 @@
+import {portalDocumentsPresentationRemainder} from './helpers/portalDocumentsPresentationRemainder.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -16,7 +17,26 @@ function queries(file){
 }
 const bind=(source,deps)=>new Function(...Object.keys(deps),`return (${source});`)(...Object.values(deps));
 for(const file of Object.keys(consolidation82Hunks))test(file+': complete prior source outside precisely counted binding hunks',()=>{
- const source=fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n');consolidation82Remainder(file,source);
+ let source=fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n');
+ if(file===files[3])source=portalDocumentsPresentationRemainder(source);
+ const dashboardHunks={
+  [files[1]]:[
+   [' role="status" aria-live="polite">Nenhum pedido recente','>Nenhum pedido recente'],
+   [' role="status" aria-live="polite">Nenhuma entrega em andamento','>Nenhuma entrega em andamento'],
+  ],
+  [files[2]]:[
+   [' aria-label="Progresso do indicador" />',' />'],
+   [' role="status" aria-live="polite">Nenhum pedido ativo','>Nenhum pedido ativo'],
+   [' role="status" aria-live="polite">Nenhuma atividade recente','>Nenhuma atividade recente'],
+  ],
+ };
+ if(dashboardHunks[file]){
+  for(const [current,previous] of [['Sessão do portal indisponível.','Sessao do portal indisponivel.'],...dashboardHunks[file]]){
+   assert.equal(source.split(current).length,2,current);
+   source=source.replace(current,previous);
+  }
+ }
+ consolidation82Remainder(file,source);
  assert.throws(()=>consolidation82Remainder(file,source+'\n// unrelated'));
  for(const [historical] of consolidation82Hunks[file].hunks){const after=[historical,...(consolidation83Hunks[file]?.hunks||[]).map(h=>h[0]),...(consolidation84Hunks[file]?.hunks||[]).map(h=>h[0])].find(h=>source.includes(h));assert.ok(after);assert.throws(()=>consolidation82Remainder(file,source.replace(after,'')));assert.throws(()=>consolidation82Remainder(file,source+after));}
 });

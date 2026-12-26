@@ -35,7 +35,7 @@ export default function TesteTransportadoras({ configuracao, windowMode = false 
   const auditarTeste = async (acao, descricao, dadosNovos = null) => {
     try {
       await createInContext("AuditLog", {
-        usuario: user?.full_name || user?.email || "Usuário local",
+        usuario: user?.full_name || user?.email || "Usuario local",
         usuario_id: user?.id || null,
         empresa_id: empresaId,
         group_id: groupId,
@@ -68,7 +68,7 @@ export default function TesteTransportadoras({ configuracao, windowMode = false 
         description: "Seu perfil não permite executar testes de integrações.",
         variant: "destructive"
       });
-      await auditarTeste("Bloqueio por permissão", "Tentativa de testar transportadoras sem permissão.", { origem_informada: Boolean(cepOrigem), destino_informado: Boolean(cepDestino), peso_informado: Boolean(peso) });
+      await auditarTeste("Bloqueio por permissao", "Tentativa de testar transportadoras sem permissao.", { origem_informada: Boolean(cepOrigem), destino_informado: Boolean(cepDestino), peso_informado: Boolean(peso) });
       return;
     }
     if (!cepOrigem || !cepDestino || !peso) {

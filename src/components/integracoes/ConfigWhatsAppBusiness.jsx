@@ -61,7 +61,7 @@ export default function ConfigWhatsAppBusiness({ empresaId: empresaIdProp }) {
   const auditarWhatsApp = async (acao, descricao, dadosNovos = null, dadosAnteriores = null) => {
     try {
       await createInContext('AuditLog', {
-        usuario: user?.full_name || user?.email || 'Usuário local',
+        usuario: user?.full_name || user?.email || 'Usuario local',
         usuario_id: user?.id || null,
         empresa_id: empresaId,
         group_id: groupId,
@@ -107,7 +107,7 @@ export default function ConfigWhatsAppBusiness({ empresaId: empresaIdProp }) {
         throw new Error('Selecione grupo ou empresa antes de salvar.');
       }
       if (!podeSalvar) {
-        await auditarWhatsApp('Bloqueio por permissão', 'Tentativa de salvar WhatsApp Business sem permissão.', { operacao: operacaoSalvar });
+        await auditarWhatsApp('Bloqueio por permissao', 'Tentativa de salvar WhatsApp Business sem permissao.', { operacao: operacaoSalvar });
         throw new Error('Seu perfil não permite salvar integracoes.');
       }
       const telefoneNormalizado = String(dados.numero_whatsapp || '').replace(/\D/g, '').slice(0, 13);
@@ -177,7 +177,7 @@ export default function ConfigWhatsAppBusiness({ empresaId: empresaIdProp }) {
         description: 'Seu perfil não permite testar integrações.',
         variant: 'destructive'
       });
-      await auditarWhatsApp('Bloqueio por permissão', 'Tentativa de testar WhatsApp Business sem permissão.');
+      await auditarWhatsApp('Bloqueio por permissao', 'Tentativa de testar WhatsApp Business sem permissao.');
       return;
     }
     const telefoneNormalizado = String(config.numero_whatsapp || '').replace(/\D/g, '');

@@ -50,7 +50,7 @@ export default function SincronizacaoMarketplaces({ empresaId: empresaIdProp }) 
   ) => {
     try {
       await createInContext('AuditLog', {
-        usuario: user?.full_name || user?.email || 'Usuário local',
+        usuario: user?.full_name || user?.email || 'Usuario local',
         usuario_id: user?.id || null,
         empresa_id: empresaId,
         group_id: groupId,
@@ -111,7 +111,7 @@ export default function SincronizacaoMarketplaces({ empresaId: empresaIdProp }) 
         throw new Error('Selecione grupo e empresa antes de sincronizar marketplaces.');
       }
       if (!podeExecutar) {
-        await auditarMarketplace('Bloqueio por permissão', 'Tentativa de sincronizar marketplace sem permissão.', { marketplace });
+        await auditarMarketplace('Bloqueio por permissao', 'Tentativa de sincronizar marketplace sem permissao.', { marketplace });
         throw new Error('Seu perfil não permite sincronizar marketplaces.');
       }
       assertMarketplaceAtivo({ configs: configuracoesSalvas, origem: marketplace });
@@ -187,7 +187,7 @@ export default function SincronizacaoMarketplaces({ empresaId: empresaIdProp }) 
         variant: 'destructive'
       });
       await auditarMarketplace(
-        !contextoValido ? 'Bloqueio sem contexto' : 'Bloqueio por permissão',
+        !contextoValido ? 'Bloqueio sem contexto' : 'Bloqueio por permissao',
         'Tentativa de alterar status de marketplace bloqueada.',
         { marketplace: mp.nome, ativo, operacao },
         null,

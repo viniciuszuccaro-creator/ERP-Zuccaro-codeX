@@ -167,7 +167,7 @@ export default function RelatoriosProducao({ ops = [] }) {
     if (!confirmado) {
       await auditRelatorioProducao({
         acao: 'RelatoriosProducao.exportar_cancelado',
-        descricao: 'Exportação CSV cancelada pelo usuário.',
+        descricao: 'Exportacao CSV cancelada pelo usuario.',
         sucesso: false,
         dadosNovos: { motivo: 'confirmacao_cancelada', quantidade_ops: opsFiltradas.length },
       });

@@ -38,18 +38,99 @@ const hashes = {
   'src/components/expedicao/RoteirizacaoMapa.jsx': '598cfbd17611322a884d5653213f0ebc8bf2370ad2b0bf7ab745aee6e1a4918f',
   'src/components/comercial/pedidoUiPolicy.js': '78fd955d2ad2cd184bd2cce907ae7f47ffe89d2b7d094fe8ada6424d03d98585',
 };
+// Exact interface changes reviewed against 79e5a061.
+const reviewedPresentation = new Map([
+  ["src/components/estoque/RelatoriosEstoque.jsx", [
+    [
+      "    } catch (error) {\n      console.warn('Falha ao auditar relatórios de estoque:', error);\n    }",
+      "    } catch (error) {\n      console.warn('Falha ao auditar relatorios de estoque:', error);\n    }",
+    ],
+    [
+      "\n    const confirmado = window.confirm(`Confirma exportar ${rows.length} linhas do relatório de estoque (${tipo}) em ${String(formato).toUpperCase()}?`);\n    if (!confirmado) {",
+      "\n    const confirmado = window.confirm(`Confirma exportar ${rows.length} linhas do relatorio de estoque (${tipo}) em ${String(formato).toUpperCase()}?`);\n    if (!confirmado) {",
+    ],
+    [
+      "          <CardContent className=\"p-4 text-sm text-amber-900\">\n            Selecione grupo ou empresa e confirme permissão para visualizar relatórios de estoque.\n          </CardContent>",
+      "          <CardContent className=\"p-4 text-sm text-amber-900\">\n            Selecione grupo ou empresa e confirme permissao para visualizar relatorios de estoque.\n          </CardContent>",
+    ],
+    [
+      "      <Tabs defaultValue=\"abc\" className=\"w-full h-full\" data-permission=\"Estoque.Relatorios.visualizar\" data-context-required=\"group-or-company\">\n        <TabsList className=\"bg-white border flex-wrap h-auto\" aria-label=\"Abas de relatórios de estoque\">\n          <TabsTrigger value=\"abc\" data-action=\"RelatoriosEstoque.tab_abc\" data-permission=\"Estoque.Relatorios.visualizar\" data-context-required=\"group-or-company\">",
+      "      <Tabs defaultValue=\"abc\" className=\"w-full h-full\" data-permission=\"Estoque.Relatorios.visualizar\" data-context-required=\"group-or-company\">\n        <TabsList className=\"bg-white border flex-wrap h-auto\">\n          <TabsTrigger value=\"abc\" data-action=\"RelatoriosEstoque.tab_abc\" data-permission=\"Estoque.Relatorios.visualizar\" data-context-required=\"group-or-company\">",
+    ],
+    [
+      "            <CardContent className=\"p-0\">\n              <Table aria-label=\"Tabela de relatórios de estoque\">\n                <TableHeader>",
+      "            <CardContent className=\"p-0\">\n              <Table>\n                <TableHeader>",
+    ],
+    [
+      "            <CardContent className=\"p-0\">\n              <Table aria-label=\"Tabela de relatórios de estoque (2)\">\n                <TableHeader>",
+      "            <CardContent className=\"p-0\">\n              <Table>\n                <TableHeader>",
+    ],
+    [
+      "            <CardContent className=\"p-0\">\n              <Table aria-label=\"Tabela de relatórios de estoque (3)\">\n                <TableHeader>",
+      "            <CardContent className=\"p-0\">\n              <Table>\n                <TableHeader>",
+    ],
+    [
+      "                  <CheckCircle className=\"w-16 h-16 mx-auto mb-4 text-green-500 opacity-50\" />\n                  <p className=\"text-green-700 font-semibold\" role=\"status\" aria-live=\"polite\">Nenhum item parado!</p>\n                  <p className=\"text-sm\">Todo o estoque está em movimento</p>",
+      "                  <CheckCircle className=\"w-16 h-16 mx-auto mb-4 text-green-500 opacity-50\" />\n                  <p className=\"text-green-700 font-semibold\">Nenhum item parado!</p>\n                  <p className=\"text-sm\">Todo o estoque está em movimento</p>",
+    ],
+  ]],
+  ["src/components/expedicao/RoteirizacaoMapa.jsx", [
+    [
+      "      await auditRota({ acao: \"Rota.otimizar.bloqueado\", sucesso: false, motivo: !contextoValido ? \"contexto_obrigatorio\" : \"permissao_negada\" });\n      toast({ title: \"Acesso bloqueado\", description: \"Selecione um contexto e verifique sua permissão para otimizar rotas.\", variant: \"destructive\" });\n      return;",
+      "      await auditRota({ acao: \"Rota.otimizar.bloqueado\", sucesso: false, motivo: !contextoValido ? \"contexto_obrigatorio\" : \"permissao_negada\" });\n      toast({ title: \"Acesso bloqueado\", description: \"Selecione um contexto e verifique sua permissao para otimizar rotas.\", variant: \"destructive\" });\n      return;",
+    ],
+    [
+      "      await auditRota({ acao: \"Rota.gerar_romaneio.bloqueado\", sucesso: false, motivo: !contextoValido ? \"contexto_obrigatorio\" : \"permissao_negada\" });\n      toast({ title: \"Acesso bloqueado\", description: \"Selecione um contexto e verifique sua permissão para gerar romaneio.\", variant: \"destructive\" });\n      return;",
+      "      await auditRota({ acao: \"Rota.gerar_romaneio.bloqueado\", sucesso: false, motivo: !contextoValido ? \"contexto_obrigatorio\" : \"permissao_negada\" });\n      toast({ title: \"Acesso bloqueado\", description: \"Selecione um contexto e verifique sua permissao para gerar romaneio.\", variant: \"destructive\" });\n      return;",
+    ],
+    [
+      "              <Select value={cidadeFiltro} onValueChange={setCidadeFiltro}>\n                <SelectTrigger className=\"h-8\" data-testid=\"roteirizacao-filtro-cidade\" aria-label=\"Cidade\">\n                  <SelectValue placeholder=\"Cidade\" />",
+      "              <Select value={cidadeFiltro} onValueChange={setCidadeFiltro}>\n                <SelectTrigger className=\"h-8\" data-testid=\"roteirizacao-filtro-cidade\">\n                  <SelectValue placeholder=\"Cidade\" />",
+    ],
+    [
+      "              <Select value={clienteIdFiltro} onValueChange={setClienteIdFiltro}>\n                <SelectTrigger className=\"h-8\" data-testid=\"roteirizacao-filtro-cliente\" aria-label=\"Cliente\">\n                  <SelectValue placeholder=\"Cliente\" />",
+      "              <Select value={clienteIdFiltro} onValueChange={setClienteIdFiltro}>\n                <SelectTrigger className=\"h-8\" data-testid=\"roteirizacao-filtro-cliente\">\n                  <SelectValue placeholder=\"Cliente\" />",
+    ],
+    [
+      "              <label className=\"flex items-center gap-2 text-xs text-slate-700\" data-testid=\"roteirizacao-so-futuras\">\n                <Checkbox\n                  checked={soFuturas}\n                  onCheckedChange={(checked) => setSoFuturas(checked === true)}\n                  aria-label=\"Só entregas futuras\"\n                />\n                Só entregas futuras",
+      "              <label className=\"flex items-center gap-2 text-xs text-slate-700\" data-testid=\"roteirizacao-so-futuras\">\n                <Checkbox checked={soFuturas} onCheckedChange={(checked) => setSoFuturas(checked === true)} />\n                Só entregas futuras",
+    ],
+    [
+      "            {entregasPendentes.length === 0 ? (\n              <p className=\"text-sm text-slate-500 text-center\" role=\"status\" aria-live=\"polite\">Nenhuma entrega disponível para roteirização.</p>\n            ) : (",
+      "            {entregasPendentes.length === 0 ? (\n              <p className=\"text-sm text-slate-500 text-center\">Nenhuma entrega disponível para roteirização.</p>\n            ) : (",
+    ],
+    [
+      "                <Select value={motoristaSelecionado} onValueChange={setMotoristaSelecionado}>\n                  <SelectTrigger id=\"motorista-select\"><SelectValue placeholder=\"Selecione…\" /></SelectTrigger>\n                  <SelectContent>",
+      "                <Select value={motoristaSelecionado} onValueChange={setMotoristaSelecionado}>\n                  <SelectTrigger id=\"motorista-select\"><SelectValue placeholder=\"Selecione...\" /></SelectTrigger>\n                  <SelectContent>",
+    ],
+    [
+      "                <Select value={veiculoSelecionado} onValueChange={setVeiculoSelecionado}>\n                  <SelectTrigger id=\"veiculo-select\"><SelectValue placeholder=\"Selecione…\" /></SelectTrigger>\n                  <SelectContent>",
+      "                <Select value={veiculoSelecionado} onValueChange={setVeiculoSelecionado}>\n                  <SelectTrigger id=\"veiculo-select\"><SelectValue placeholder=\"Selecione...\" /></SelectTrigger>\n                  <SelectContent>",
+    ],
+    [
+      "                          <div className=\"flex items-center gap-1\">\n                            <Button type=\"button\" size=\"icon\" variant=\"ghost\" disabled={index === 0} onClick={() => moverPonto(index, -1)} aria-label=\"Mover para cima\">\n                              <ArrowUp className=\"w-4 h-4\"  aria-hidden />\n                            </Button>\n                            <Button type=\"button\" size=\"icon\" variant=\"ghost\" disabled={index === rotaOtimizada.pontos.length - 1} onClick={() => moverPonto(index, 1)} aria-label=\"Mover para baixo\">\n                              <ArrowDown className=\"w-4 h-4\"  aria-hidden />\n                            </Button>",
+      "                          <div className=\"flex items-center gap-1\">\n                            <Button type=\"button\" size=\"icon\" variant=\"ghost\" disabled={index === 0} onClick={() => moverPonto(index, -1)}>\n                              <ArrowUp className=\"w-4 h-4\" />\n                            </Button>\n                            <Button type=\"button\" size=\"icon\" variant=\"ghost\" disabled={index === rotaOtimizada.pontos.length - 1} onClick={() => moverPonto(index, 1)}>\n                              <ArrowDown className=\"w-4 h-4\" />\n                            </Button>",
+    ],
+  ]],
+]);
+
 for (const [file, expected] of Object.entries(hashes)) test(`${file}: full stage52 source outside exact component-contract hunks unchanged`, () => {
+  let source = read(file);
+  for (const [current, previous] of reviewedPresentation.get(file) || []) {
+    assert.equal(source.split(current).length, 2, current);
+    source = source.replace(current, () => previous);
+  }
   const digest = source => createHash('sha256').update(source).digest('hex');
-  assert.equal(digest(componentContractRemainder(file, read(file))), expected);
+  assert.equal(digest(componentContractRemainder(file, source)), expected);
   for (const [current, previous] of componentContractHunks[file]) {
-    assert.throws(() => componentContractRemainder(file, read(file).replace(current, () => previous)));
-    assert.throws(() => componentContractRemainder(file, read(file).replace(current, () => current + '\n' + current)));
+    assert.throws(() => componentContractRemainder(file, source.replace(current, () => previous)));
+    assert.throws(() => componentContractRemainder(file, source.replace(current, () => current + '\n' + current)));
     const midpoint = Math.floor(current.length / 2);
-    const mutated = read(file).replace(current, () => current.slice(0, midpoint) + '/* unintended */' + current.slice(midpoint));
-    assert.notEqual(mutated, read(file));
+    const mutated = source.replace(current, () => current.slice(0, midpoint) + '/* unintended */' + current.slice(midpoint));
+    assert.notEqual(mutated, source);
     assert.throws(() => componentContractRemainder(file, mutated));
   }
-  assert.notEqual(digest(componentContractRemainder(file, '// unintended edit\n' + read(file))), expected);
+  assert.notEqual(digest(componentContractRemainder(file, '// unintended edit\n' + source)), expected);
 });
 
 const permissionFile = 'src/components/lib/usePermissions.jsx';

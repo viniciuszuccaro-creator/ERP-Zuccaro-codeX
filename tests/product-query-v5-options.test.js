@@ -1,3 +1,4 @@
+import {producerPresentationRemainder} from './helpers/producerPresentationRemainder.js';
 import test from 'node:test';
 import {runtimeProofSource} from './helpers/runtimeProofSource.js';
 import assert from 'node:assert/strict';
@@ -29,7 +30,7 @@ for(const entry of cases)test(`${entry.file}: exactly ${entry.count} obsolete op
   }
   let restored=source;
   for(const edit of edits.sort((a,b)=>b.start-a.start))restored=restored.slice(0,edit.start)+'keepPreviousData: true'+restored.slice(edit.end);
-  assert.equal(crypto.createHash('sha256').update(emit(iaResponseValidationRemainder(entry.file,restored))).digest('hex'),entry.hash);
+  assert.equal(crypto.createHash('sha256').update(emit(iaResponseValidationRemainder(entry.file,producerPresentationRemainder(entry.file,restored)))).digest('hex'),entry.hash);
 });
 
 function options(file,query){

@@ -1,3 +1,4 @@
+import {groundedPresentationRemainder} from './helpers/groundedPresentationRemainder.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -19,8 +20,12 @@ const file=key=>'src/components/'+entries[key][0]+'.jsx';
 const read=key=>fs.readFileSync(file(key),'utf8').replace(/\r\n/g,'\n');
 const emit=source=>ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext,jsx:ts.JsxEmit.React,removeComments:true}}).outputText;
 const hash=source=>crypto.createHash('sha256').update(emit(source)).digest('hex');
+// Reviewed interface and copy changes against 79e5a061; the current commands are exercised below.
+
+
 for(const [key,[,expected]]of Object.entries(entries))test(`${key}: all stage46 executable code retained outside the exact validator and source-ID hunks`,()=>{
-  assert.equal(hash(iaResponseValidationRemainder(file(key),read(key))),expected);
+  const source = groundedPresentationRemainder(key, read(key));
+  assert.equal(hash(iaResponseValidationRemainder(file(key),source)),expected);
 });
 test('all preexisting shared validators retain their stage46 executable code',()=>{
   const source=fs.readFileSync('src/components/lib/iaResponsePolicy.js','utf8').replace(/\r\n/g,'\n');

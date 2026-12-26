@@ -34,8 +34,207 @@ function actual(key) {
   visit(tree); assert.ok(fn, key); return {tree, fn};
 }
 function bind(key, deps) {const {tree,fn}=actual(key);return new Function(...Object.keys(deps), `return (${fn.getText(tree)});`)(...Object.values(deps));}
+// Reviewed presentation changes against 79e5a061. Validators and command behavior are tested on current source.
+const reviewedPresentation = {
+  cut: [
+    [
+      "                  <div>\n                    <Label htmlFor=\"cortedobraia-codigo\" className=\"text-xs\">Código</Label>\n                    <Input id=\"cortedobraia-codigo\"\n                      placeholder=\"Ex: N1\"",
+      "                  <div>\n                    <Label className=\"text-xs\">Código</Label>\n                    <Input\n                      placeholder=\"Ex: N1\"",
+    ],
+    [
+      "                  <div>\n                    <Label htmlFor=\"cortedobraia-quantidade\" className=\"text-xs\">Quantidade</Label>\n                    <Input id=\"cortedobraia-quantidade\"\n                      type=\"number\" inputMode=\"numeric\"\n                      min=\"1\"",
+      "                  <div>\n                    <Label className=\"text-xs\">Quantidade</Label>\n                    <Input\n                      type=\"number\"\n                      min=\"1\"",
+    ],
+    [
+      "                  <div>\n                    <Label htmlFor=\"cortedobraia-bitola\" className=\"text-xs\">Bitola</Label>\n                    <Select",
+      "                  <div>\n                    <Label className=\"text-xs\">Bitola</Label>\n                    <Select",
+    ],
+    [
+      "                    >\n                      <SelectTrigger id=\"cortedobraia-bitola\">\n                        <SelectValue placeholder=\"Selecione\" />",
+      "                    >\n                      <SelectTrigger>\n                        <SelectValue placeholder=\"Selecione\" />",
+    ],
+    [
+      "                  <div>\n                    <Label htmlFor=\"cortedobraia-formato\" className=\"text-xs\">Formato</Label>\n                    <Select",
+      "                  <div>\n                    <Label className=\"text-xs\">Formato</Label>\n                    <Select",
+    ],
+    [
+      "                    >\n                      <SelectTrigger id=\"cortedobraia-formato\">\n                        <SelectValue />",
+      "                    >\n                      <SelectTrigger>\n                        <SelectValue />",
+    ],
+    [
+      "                  >\n                    <SelectTrigger aria-label=\"Seleção — Corte Dobra IATab: Selecione\">\n                      <SelectValue placeholder=\"Selecione\" />",
+      "                  >\n                    <SelectTrigger>\n                      <SelectValue placeholder=\"Selecione\" />",
+    ],
+    [
+      "                        <Input\n                          type=\"number\" inputMode=\"decimal\"\n                          step=\"0.1\"",
+      "                        <Input\n                          type=\"number\"\n                          step=\"0.1\"",
+    ],
+    [
+      "              <div className=\"max-h-96 overflow-auto\">\n                <Table aria-label=\"Tabela Corte Dobra IA\">\n                  <TableHeader>",
+      "              <div className=\"max-h-96 overflow-auto\">\n                <Table>\n                  <TableHeader>",
+    ],
+    [
+      "                            className=\"text-red-600\"\n                           aria-label=\"Excluir\">\n                            <Trash2 className=\"w-4 h-4\"  aria-hidden />\n                          </Button>",
+      "                            className=\"text-red-600\"\n                          >\n                            <Trash2 className=\"w-4 h-4\" />\n                          </Button>",
+    ],
+    [
+      "                <Upload className=\"w-16 h-16 mx-auto mb-4 opacity-30\" />\n                <p role=\"status\" aria-live=\"polite\">Nenhuma posição adicionada</p>\n                <p className=\"text-sm mt-1\">Use IA ou adicione manualmente</p>",
+      "                <Upload className=\"w-16 h-16 mx-auto mb-4 opacity-30\" />\n                <p>Nenhuma posição adicionada</p>\n                <p className=\"text-sm mt-1\">Use IA ou adicione manualmente</p>",
+    ],
+  ],
+  quote: [
+    [
+      "              <div>\n                <Label htmlFor=\"orcamentoautomatic-seu-nome\">Seu Nome *</Label>\n                <Input id=\"orcamentoautomatic-seu-nome\"\n                  value={dados.nome}",
+      "              <div>\n                <Label>Seu Nome *</Label>\n                <Input\n                  value={dados.nome}",
+    ],
+    [
+      "              <div>\n                <Label htmlFor=\"orcamentoautomatic-e-mail\">E-mail *</Label>\n                <Input id=\"orcamentoautomatic-e-mail\"\n                  type=\"email\" autoComplete=\"email\"\n                  value={dados.email}",
+      "              <div>\n                <Label>E-mail *</Label>\n                <Input\n                  type=\"email\"\n                  value={dados.email}",
+    ],
+    [
+      "              <div>\n                <Label htmlFor=\"orcamentoautomatic-telefone-whatsapp\">Telefone/WhatsApp *</Label>\n                <Input id=\"orcamentoautomatic-telefone-whatsapp\"\n                  value={dados.telefone}",
+      "              <div>\n                <Label>Telefone/WhatsApp *</Label>\n                <Input\n                  value={dados.telefone}",
+    ],
+    [
+      "              <div>\n                <Label htmlFor=\"orcamentoautomatic-cpf-cnpj-opcional\">CPF/CNPJ (opcional)</Label>\n                <Input id=\"orcamentoautomatic-cpf-cnpj-opcional\"\n                  value={dados.cpf_cnpj}",
+      "              <div>\n                <Label>CPF/CNPJ (opcional)</Label>\n                <Input\n                  value={dados.cpf_cnpj}",
+    ],
+    [
+      "            <div>\n              <Label htmlFor=\"orcamentoautomatic-descreva-o-que-voce-precisa-opcional\">Descreva o que você precisa (opcional)</Label>\n              <Textarea id=\"orcamentoautomatic-descreva-o-que-voce-precisa-opcional\"\n                value={dados.descricao}\n                onChange={(e) => setDados({...dados, descricao: e.target.value})}\n                placeholder=\"Ex: Preciso de 50 colunas de 3m x 20cm, bitola 10mm…\"\n                rows={4}",
+      "            <div>\n              <Label>Descreva o que você precisa (opcional)</Label>\n              <Textarea\n                value={dados.descricao}\n                onChange={(e) => setDados({...dados, descricao: e.target.value})}\n                placeholder=\"Ex: Preciso de 50 colunas de 3m x 20cm, bitola 10mm...\"\n                rows={4}",
+    ],
+  ],
+  price: [
+    [
+      "    if (!podeExcluir) {\n      toast.error('Seu perfil não permite excluir tabelas de preço');\n      return;",
+      "    if (!podeExcluir) {\n      toast.error('Seu perfil nao permite excluir tabelas de preco');\n      return;",
+    ],
+    [
+      "    if (!contextoValido) {\n      toast.error('Selecione um grupo ou empresa antes de salvar a tabela de preço');\n      return;",
+      "    if (!contextoValido) {\n      toast.error('Selecione um grupo ou empresa antes de salvar a tabela de preco');\n      return;",
+    ],
+    [
+      "    if (tabela?.id ? !podeEditar : !podeCriar) {\n      toast.error('Seu perfil não permite salvar tabelas de preço');\n      return;",
+      "    if (tabela?.id ? !podeEditar : !podeCriar) {\n      toast.error('Seu perfil nao permite salvar tabelas de preco');\n      return;",
+    ],
+    [
+      "      <Tabs value={activeTab} onValueChange={setActiveTab} className=\"flex-1 flex flex-col\">\n        <TabsList className=\"grid w-full grid-cols-3\" aria-label=\"Abas da tabela de preço\">\n          <TabsTrigger value=\"config\">",
+      "      <Tabs value={activeTab} onValueChange={setActiveTab} className=\"flex-1 flex flex-col\">\n        <TabsList className=\"grid w-full grid-cols-3\">\n          <TabsTrigger value=\"config\">",
+    ],
+    [
+      "                <div>\n                  <Label htmlFor=\"tabelaprecoform-nome-da-tabela\">Nome da Tabela *</Label>\n                  <Input id=\"tabelaprecoform-nome-da-tabela\"\n                    value={formData.nome}",
+      "                <div>\n                  <Label>Nome da Tabela *</Label>\n                  <Input\n                    value={formData.nome}",
+    ],
+    [
+      "                <div>\n                  <Label htmlFor=\"tabelaprecoform-codigo-da-tabela-no-erp-antigo\">Codigo da tabela no ERP antigo</Label>\n                  <Input id=\"tabelaprecoform-codigo-da-tabela-no-erp-antigo\"\n                    value={formData.codigo_tabela_legado || ''}",
+      "                <div>\n                  <Label>Codigo da tabela no ERP antigo</Label>\n                  <Input\n                    value={formData.codigo_tabela_legado || ''}",
+    ],
+    [
+      "                <div>\n                  <Label htmlFor=\"tabelaprecoform-descricao\">Descrição</Label>\n                  <Input id=\"tabelaprecoform-descricao\"\n                    value={formData.descricao}",
+      "                <div>\n                  <Label>Descrição</Label>\n                  <Input\n                    value={formData.descricao}",
+    ],
+    [
+      "                <div>\n                  <Label htmlFor=\"tabelaprecoform-tipo-de-tabela\">Tipo de Tabela *</Label>\n                  <Select value={formData.tipo} onValueChange={(v) => setFormData({...formData, tipo: v})}>\n                    <SelectTrigger data-permission=\"Cadastros.TabelaPreco.editar\" data-action=\"selecionar-tipo-tabela-preco\" data-sensitive id=\"tabelaprecoform-tipo-de-tabela\">\n                      <SelectValue />",
+      "                <div>\n                  <Label>Tipo de Tabela *</Label>\n                  <Select value={formData.tipo} onValueChange={(v) => setFormData({...formData, tipo: v})}>\n                    <SelectTrigger data-permission=\"Cadastros.TabelaPreco.editar\" data-action=\"selecionar-tipo-tabela-preco\" data-sensitive>\n                      <SelectValue />",
+    ],
+    [
+      "                  <div>\n                    <Label htmlFor=\"tabelaprecoform-data-inicio\">Data Início *</Label>\n                    <Input id=\"tabelaprecoform-data-inicio\"\n                      type=\"date\"",
+      "                  <div>\n                    <Label>Data Início *</Label>\n                    <Input\n                      type=\"date\"",
+    ],
+    [
+      "                  <div>\n                    <Label htmlFor=\"tabelaprecoform-data-fim-opcional\">Data Fim (Opcional)</Label>\n                    <Input id=\"tabelaprecoform-data-fim-opcional\"\n                      type=\"date\"",
+      "                  <div>\n                    <Label>Data Fim (Opcional)</Label>\n                    <Input\n                      type=\"date\"",
+    ],
+    [
+      "                    data-sensitive\n                    aria-label=\"Compartilhar com Grupo\" />\n                </div>",
+      "                    data-sensitive\n                  />\n                </div>",
+    ],
+    [
+      "                    data-sensitive\n                    aria-label=\"Tabela Ativa\" />\n                </div>",
+      "                    data-sensitive\n                  />\n                </div>",
+    ],
+    [
+      "                  <Input\n                    type=\"search\"\n                    autoComplete=\"off\"\n                    spellCheck={false}\n                    aria-label=\"Buscar produto para incluir na tabela de preço\"\n                    placeholder=\"Digite para buscar…\"\n                    value={searchProduto}",
+      "                  <Input\n                    placeholder=\"Digite para buscar...\"\n                    value={searchProduto}",
+    ],
+    [
+      "                    <div>\n                      <Label htmlFor=\"tabelaprecoform-setor-de-atividade\" className=\"text-xs\">Setor de Atividade</Label>\n                      <Select value={filtroLote.setor_id} onValueChange={(v) => setFiltroLote({...filtroLote, setor_id: v})}>\n                        <SelectTrigger className=\"h-9\" data-permission=\"Cadastros.TabelaPreco.editar\" data-action=\"filtrar-setor-tabela-preco\" id=\"tabelaprecoform-setor-de-atividade\">\n                          <SelectValue placeholder=\"Todos\" />",
+      "                    <div>\n                      <Label className=\"text-xs\">Setor de Atividade</Label>\n                      <Select value={filtroLote.setor_id} onValueChange={(v) => setFiltroLote({...filtroLote, setor_id: v})}>\n                        <SelectTrigger className=\"h-9\" data-permission=\"Cadastros.TabelaPreco.editar\" data-action=\"filtrar-setor-tabela-preco\">\n                          <SelectValue placeholder=\"Todos\" />",
+    ],
+    [
+      "                    <div>\n                      <Label htmlFor=\"tabelaprecoform-grupo-linha\" className=\"text-xs\">Grupo/Linha</Label>\n                      <Select value={filtroLote.grupo_id} onValueChange={(v) => setFiltroLote({...filtroLote, grupo_id: v})}>\n                        <SelectTrigger className=\"h-9\" data-permission=\"Cadastros.TabelaPreco.editar\" data-action=\"filtrar-grupo-tabela-preco\" id=\"tabelaprecoform-grupo-linha\">\n                          <SelectValue placeholder=\"Todos\" />",
+      "                    <div>\n                      <Label className=\"text-xs\">Grupo/Linha</Label>\n                      <Select value={filtroLote.grupo_id} onValueChange={(v) => setFiltroLote({...filtroLote, grupo_id: v})}>\n                        <SelectTrigger className=\"h-9\" data-permission=\"Cadastros.TabelaPreco.editar\" data-action=\"filtrar-grupo-tabela-preco\">\n                          <SelectValue placeholder=\"Todos\" />",
+    ],
+    [
+      "                    <div>\n                      <Label htmlFor=\"tabelaprecoform-marca\" className=\"text-xs\">Marca</Label>\n                      <Select value={filtroLote.marca_id} onValueChange={(v) => setFiltroLote({...filtroLote, marca_id: v})}>\n                        <SelectTrigger className=\"h-9\" data-permission=\"Cadastros.TabelaPreco.editar\" data-action=\"filtrar-marca-tabela-preco\" id=\"tabelaprecoform-marca\">\n                          <SelectValue placeholder=\"Todas\" />",
+      "                    <div>\n                      <Label className=\"text-xs\">Marca</Label>\n                      <Select value={filtroLote.marca_id} onValueChange={(v) => setFiltroLote({...filtroLote, marca_id: v})}>\n                        <SelectTrigger className=\"h-9\" data-permission=\"Cadastros.TabelaPreco.editar\" data-action=\"filtrar-marca-tabela-preco\">\n                          <SelectValue placeholder=\"Todas\" />",
+    ],
+    [
+      "                    <div>\n                      <Label htmlFor=\"tabelaprecoform-ncm-inicio\" className=\"text-xs\">NCM (Início)</Label>\n                      <Input id=\"tabelaprecoform-ncm-inicio\"\n                        className=\"h-9\"",
+      "                    <div>\n                      <Label className=\"text-xs\">NCM (Início)</Label>\n                      <Input\n                        className=\"h-9\"",
+    ],
+    [
+      "                    <div>\n                      <Label htmlFor=\"tabelaprecoform-curva-abc\" className=\"text-xs\">Curva ABC</Label>\n                      <Select value={filtroLote.curva_abc} onValueChange={(v) => setFiltroLote({...filtroLote, curva_abc: v})}>\n                        <SelectTrigger className=\"h-9\" data-permission=\"Cadastros.TabelaPreco.editar\" data-action=\"filtrar-curva-abc-tabela-preco\" id=\"tabelaprecoform-curva-abc\">\n                          <SelectValue placeholder=\"Todos\" />",
+      "                    <div>\n                      <Label className=\"text-xs\">Curva ABC</Label>\n                      <Select value={filtroLote.curva_abc} onValueChange={(v) => setFiltroLote({...filtroLote, curva_abc: v})}>\n                        <SelectTrigger className=\"h-9\" data-permission=\"Cadastros.TabelaPreco.editar\" data-action=\"filtrar-curva-abc-tabela-preco\">\n                          <SelectValue placeholder=\"Todos\" />",
+    ],
+    [
+      "                    <div>\n                      <Label htmlFor=\"tabelaprecoform-tipo\" className=\"text-xs\">Tipo</Label>\n                      <Select value={filtroLote.eh_bitola} onValueChange={(v) => setFiltroLote({...filtroLote, eh_bitola: v})}>\n                        <SelectTrigger className=\"h-9\" data-permission=\"Cadastros.TabelaPreco.editar\" data-action=\"filtrar-tipo-produto-tabela-preco\" id=\"tabelaprecoform-tipo\">\n                          <SelectValue placeholder=\"Todos\" />",
+      "                    <div>\n                      <Label className=\"text-xs\">Tipo</Label>\n                      <Select value={filtroLote.eh_bitola} onValueChange={(v) => setFiltroLote({...filtroLote, eh_bitola: v})}>\n                        <SelectTrigger className=\"h-9\" data-permission=\"Cadastros.TabelaPreco.editar\" data-action=\"filtrar-tipo-produto-tabela-preco\">\n                          <SelectValue placeholder=\"Todos\" />",
+    ],
+    [
+      "                <div>\n                  <Label htmlFor=\"tabelaprecoform-base-de-calculo\">Base de Cálculo</Label>\n                  <Select value={regraCalculo.base} onValueChange={(v) => setRegraCalculo({...regraCalculo, base: v})}>\n                    <SelectTrigger data-permission=\"Cadastros.TabelaPreco.editar\" data-action=\"selecionar-base-calculo-tabela-preco\" data-sensitive id=\"tabelaprecoform-base-de-calculo\">\n                      <SelectValue />",
+      "                <div>\n                  <Label>Base de Cálculo</Label>\n                  <Select value={regraCalculo.base} onValueChange={(v) => setRegraCalculo({...regraCalculo, base: v})}>\n                    <SelectTrigger data-permission=\"Cadastros.TabelaPreco.editar\" data-action=\"selecionar-base-calculo-tabela-preco\" data-sensitive>\n                      <SelectValue />",
+    ],
+    [
+      "                <div>\n                  <Label htmlFor=\"tabelaprecoform-tipo-de-calculo\">Tipo de Cálculo</Label>\n                  <Select value={regraCalculo.tipo} onValueChange={(v) => setRegraCalculo({...regraCalculo, tipo: v})}>\n                    <SelectTrigger data-permission=\"Cadastros.TabelaPreco.editar\" data-action=\"selecionar-tipo-calculo-tabela-preco\" data-sensitive id=\"tabelaprecoform-tipo-de-calculo\">\n                      <SelectValue />",
+      "                <div>\n                  <Label>Tipo de Cálculo</Label>\n                  <Select value={regraCalculo.tipo} onValueChange={(v) => setRegraCalculo({...regraCalculo, tipo: v})}>\n                    <SelectTrigger data-permission=\"Cadastros.TabelaPreco.editar\" data-action=\"selecionar-tipo-calculo-tabela-preco\" data-sensitive>\n                      <SelectValue />",
+    ],
+    [
+      "                  <Input\n                    type=\"number\" inputMode=\"decimal\"\n                    step=\"0.01\"",
+      "                  <Input\n                    type=\"number\"\n                    step=\"0.01\"",
+    ],
+    [
+      "                    data-action=\"editar-valor-calculo-tabela-preco\"\n                    data-sensitive aria-label=\"30\" />\n                  <p className=\"text-xs text-slate-500 mt-1\">",
+      "                    data-action=\"editar-valor-calculo-tabela-preco\"\n                    data-sensitive\n                  />\n                  <p className=\"text-xs text-slate-500 mt-1\">",
+    ],
+  ],
+  production: [
+    [
+      "      await auditConversao({ acao: 'Produto.conversao_producao_ia_negada', sucesso: false, motivo: 'Permissao negada para editar produtos.', dados: { etapa: 'ia' } });\n      toast.error('Sem permissão para editar produtos.');\n      return;",
+      "      await auditConversao({ acao: 'Produto.conversao_producao_ia_negada', sucesso: false, motivo: 'Permissao negada para editar produtos.', dados: { etapa: 'ia' } });\n      toast.error('Sem permissao para editar produtos.');\n      return;",
+    ],
+    [
+      "      await auditConversao({ acao: 'Produto.conversao_producao_negada', sucesso: false, motivo: 'Permissao negada para editar produtos.', dados: { total_produtos: produtosSelecionados.length } });\n      toast.error('Sem permissão para editar produtos.');\n      return;",
+      "      await auditConversao({ acao: 'Produto.conversao_producao_negada', sucesso: false, motivo: 'Permissao negada para editar produtos.', dados: { total_produtos: produtosSelecionados.length } });\n      toast.error('Sem permissao para editar produtos.');\n      return;",
+    ],
+    [
+      "            </div>\n            <Progress value={progresso} className=\"h-2\" aria-label=\"Progresso da conversão em massa\" />\n          </CardContent>",
+      "            </div>\n            <Progress value={progresso} className=\"h-2\" />\n          </CardContent>",
+    ],
+    [
+      "                          data-action=\"selecionar-produto-conversao-producao\"\n                          aria-label={produto.descricao} />\n                        ",
+      "                          data-action=\"selecionar-produto-conversao-producao\"\n                        />\n                        ",
+    ],
+  ],
+  support: [
+    [
+      "- Sentimento detectado: ${sanitizePromptText(conversa.sentimento_geral || 'Neutro', 80)}\n- Intent principal: ${sanitizePromptText(conversa.intent_principal || 'não identificado', 120)}\n- Status: ${sanitizePromptText(conversa.status, 80)}",
+      "- Sentimento detectado: ${sanitizePromptText(conversa.sentimento_geral || 'Neutro', 80)}\n- Intent principal: ${sanitizePromptText(conversa.intent_principal || 'nao identificado', 120)}\n- Status: ${sanitizePromptText(conversa.status, 80)}",
+    ],
+    [
+      "                    <p className=\"text-xs text-slate-700 flex-1\">{resp.texto}</p>\n                    <button className=\"opacity-0 group-hover:opacity-100 transition-opacity\" aria-label=\"Copiar\">\n                      <Copy className=\"w-3 h-3 text-slate-400\" />",
+      "                    <p className=\"text-xs text-slate-700 flex-1\">{resp.texto}</p>\n                    <button className=\"opacity-0 group-hover:opacity-100 transition-opacity\">\n                      <Copy className=\"w-3 h-3 text-slate-400\" />",
+    ],
+  ],
+};
+
 for (const [key, [,hash]] of Object.entries(entries)) test(`${key}: only exact validator boundary and grounded price sample; rest of executable code preserved`, () => {
-  const source = iaResponseValidationRemainder(file(key), read(key));
+  let source = read(key);
+  for (const [current, previous] of reviewedPresentation[key]) {
+    assert.equal(source.split(current).length, 2, current);
+    source = source.replace(current, () => previous);
+  }
+  source = iaResponseValidationRemainder(file(key), source);
   const output = ts.transpileModule(source, {compilerOptions: {target: ts.ScriptTarget.ES2022,module: ts.ModuleKind.ESNext,jsx: ts.JsxEmit.React,removeComments: true}}).outputText;
   assert.equal(crypto.createHash('sha256').update(output).digest('hex'), hash);
 });

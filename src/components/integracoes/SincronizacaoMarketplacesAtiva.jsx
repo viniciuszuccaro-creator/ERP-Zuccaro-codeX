@@ -58,7 +58,7 @@ export default function SincronizacaoMarketplacesAtiva() {
   const auditarMarketplace = async (acao, descricao, dadosNovos = null, dadosAnteriores = null) => {
     try {
       await createInContext('AuditLog', {
-        usuario: user?.full_name || user?.email || 'Usuário local',
+        usuario: user?.full_name || user?.email || 'Usuario local',
         usuario_id: user?.id || null,
         empresa_id: empresaId,
         group_id: groupId,
@@ -105,7 +105,7 @@ export default function SincronizacaoMarketplacesAtiva() {
         throw new Error('Selecione grupo e empresa antes de importar pedidos.');
       }
       if (!podeImportar) {
-        await auditarMarketplace('Bloqueio por permissão', 'Tentativa de importar pedido externo sem permissão.', { pedido_externo_id: pedidoExterno?.id });
+        await auditarMarketplace('Bloqueio por permissao', 'Tentativa de importar pedido externo sem permissao.', { pedido_externo_id: pedidoExterno?.id });
         throw new Error('Seu perfil não permite importar pedidos externos.');
       }
       assertPedidoExternoImportavel(pedidoExterno);
@@ -120,7 +120,7 @@ export default function SincronizacaoMarketplacesAtiva() {
       }
       const documento = String(pedidoExterno.cliente_cpf_cnpj || '').replace(/\D/g, '');
       if (![11, 14].includes(documento.length) || !Array.isArray(pedidoExterno.itens) || pedidoExterno.itens.length === 0) {
-        await auditarMarketplace('Bloqueio dados invalidos', 'Pedido externo rejeitado por dados obrigatórios inválidos.', {
+        await auditarMarketplace('Bloqueio dados invalidos', 'Pedido externo rejeitado por dados obrigatorios invalidos.', {
           pedido_externo_id: pedidoExterno.id,
           documento_valido: [11, 14].includes(documento.length),
           possui_itens: Array.isArray(pedidoExterno.itens) && pedidoExterno.itens.length > 0,
@@ -153,7 +153,7 @@ export default function SincronizacaoMarketplacesAtiva() {
       if (clienteId) {
         const clienteVinculado = await filterInContext('Cliente', { id: clienteId }, '-updated_date', 1);
         if (!clienteVinculado.length) {
-          await auditarMarketplace('Bloqueio cliente fora do escopo', 'Cliente vinculado ao pedido externo não pertence ao contexto.', { pedido_externo_id: pedidoExterno.id });
+          await auditarMarketplace('Bloqueio cliente fora do escopo', 'Cliente vinculado ao pedido externo nao pertence ao contexto.', { pedido_externo_id: pedidoExterno.id });
           throw new Error('Cliente fora do escopo');
         }
       } else {
@@ -253,7 +253,7 @@ export default function SincronizacaoMarketplacesAtiva() {
         description: 'Seu perfil não permite sincronizar marketplaces.',
         variant: 'destructive'
       });
-      await auditarMarketplace('Bloqueio por permissão', 'Tentativa de sincronizar marketplaces sem permissão.');
+      await auditarMarketplace('Bloqueio por permissao', 'Tentativa de sincronizar marketplaces sem permissao.');
       return;
     }
     setSincronizando(true);
@@ -271,7 +271,7 @@ export default function SincronizacaoMarketplacesAtiva() {
           description: 'Ative ao menos um marketplace na configuração antes de sincronizar.',
           variant: 'destructive'
         });
-        await auditarMarketplace('Bloqueio marketplace inativo', 'Sincronização sem canais ativos.');
+        await auditarMarketplace('Bloqueio marketplace inativo', 'Sincronizacao sem canais ativos.');
         return;
       }
 

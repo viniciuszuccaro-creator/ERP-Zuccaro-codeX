@@ -98,7 +98,7 @@ export default function SolicitacoesCompraTab({ solicitacoes, windowMode = false
         modulo: 'Compras',
         entidade: 'SolicitacaoCompra',
         tipo_auditoria: sucesso ? 'entidade' : 'seguranca',
-        descricao: motivo || 'Auditoria de solicitação de compra.',
+        descricao: motivo || 'Auditoria de solicitacao de compra.',
         usuario: user?.email || user?.full_name || 'Sistema',
         usuario_id: user?.id || null,
         group_id: groupId || dados.group_id || null,

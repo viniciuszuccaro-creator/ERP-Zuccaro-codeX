@@ -105,7 +105,7 @@ export default function ContasPagarTab({ contas, windowMode = false }) {
         registro_id: registroId || null,
         descricao,
         usuario_id: authUser?.id || null,
-        usuario: authUser?.full_name || authUser?.email || 'Usuário local',
+        usuario: authUser?.full_name || authUser?.email || 'Usuario local',
         empresa_id: empresaId,
         group_id: groupId,
         grupo_id: groupId,
@@ -131,7 +131,7 @@ export default function ContasPagarTab({ contas, windowMode = false }) {
         await auditarFinanceiro({
           acao: 'Cancelamento',
           entidade: 'CaixaOrdemLiquidacao',
-          descricao: 'Envio de contas a pagar ao Caixa cancelado pelo usuário',
+          descricao: 'Envio de contas a pagar ao Caixa cancelado pelo usuario',
           dadosNovos: { quantidade: titulos.length, valor_total: total },
           sucesso: false
         });
@@ -171,7 +171,7 @@ export default function ContasPagarTab({ contas, windowMode = false }) {
       await auditarFinanceiro({
         acao: 'Criacao',
         entidade: 'CaixaOrdemLiquidacao',
-        descricao: `${ordens.length} título(s) a pagar enviados para o Caixa`,
+        descricao: `${ordens.length} titulo(s) a pagar enviados para o Caixa`,
         dadosNovos: { quantidade: ordens.length, ordens_ids: ordens.map(ordem => ordem?.id).filter(Boolean) }
       });
       setContasSelecionadas([]);
@@ -238,7 +238,7 @@ export default function ContasPagarTab({ contas, windowMode = false }) {
         acao: 'Edicao',
         entidade: 'ContaPagar',
         registroId: vars?.id,
-        descricao: 'Baixa de título a pagar registrada',
+        descricao: 'Baixa de titulo a pagar registrada',
         dadosAnteriores: contaAntes,
         dadosNovos: { ...vars?.dados, status: 'Pago' }
       });
@@ -269,7 +269,7 @@ export default function ContasPagarTab({ contas, windowMode = false }) {
       await auditarFinanceiro({
         acao: 'Edicao',
         entidade: 'ContaPagar',
-        descricao: `Pagamento múltiplo de contas a pagar (${contasSelecionadas.length})`,
+        descricao: `Pagamento multiplo de contas a pagar (${contasSelecionadas.length})`,
         dadosNovos: { ids: contasSelecionadas, quantidade: contasSelecionadas.length }
       });
       setContasSelecionadas([]);
@@ -400,7 +400,7 @@ export default function ContasPagarTab({ contas, windowMode = false }) {
         acao: 'Cancelamento',
         entidade: 'ContaPagar',
         registroId: contaAtual?.id,
-        descricao: 'Usuário cancelou a confirmação de baixa de conta a pagar.',
+        descricao: 'Usuario cancelou a confirmacao de baixa de conta a pagar.',
         dadosNovos: { totalTitulos, dadosBaixa },
         sucesso: false
       });
@@ -431,7 +431,7 @@ export default function ContasPagarTab({ contas, windowMode = false }) {
             ? contasList.filter(c => contasSelecionadas.includes(c.id))
             : contasFiltradas;
           if (!window.confirm(`Exportar ${itens.length} título(s) a pagar com contexto grupo/empresa?`)) {
-            auditarFinanceiro({ acao: 'Cancelamento', entidade: 'ContaPagar', descricao: 'Exportação de contas a pagar cancelada pelo usuário', dadosNovos: { quantidade: itens.length }, sucesso: false });
+            auditarFinanceiro({ acao: 'Cancelamento', entidade: 'ContaPagar', descricao: 'Exportacao de contas a pagar cancelada pelo usuario', dadosNovos: { quantidade: itens.length }, sucesso: false });
             return;
           }
           const headers = ['fornecedor','descricao','empresa_id','group_id','grupo_id','data_vencimento','valor','status'];
@@ -443,7 +443,7 @@ export default function ContasPagarTab({ contas, windowMode = false }) {
           a.download = `contas_pagar_${new Date().toISOString().slice(0,10)}.csv`;
           a.click();
           URL.revokeObjectURL(url);
-          void auditarFinanceiro({ acao: 'Exportação', entidade: 'ContaPagar', descricao: `Exportados ${itens.length} títulos a pagar`, dadosNovos: { quantidade: itens.length, ids: itens.map(item => item.id).filter(Boolean) } })
+          void auditarFinanceiro({ acao: 'Exportacao', entidade: 'ContaPagar', descricao: `Exportados ${itens.length} titulos a pagar`, dadosNovos: { quantidade: itens.length, ids: itens.map(item => item.id).filter(Boolean) } })
             .catch((error) => console.error('[ContasPagarTab] Falha ao auditar exportacao', error));
         }}
         onBaixarMultipla={handleBaixarMultipla}
@@ -490,7 +490,7 @@ export default function ContasPagarTab({ contas, windowMode = false }) {
           if (!contextoValido) { toast({ title: 'Selecione grupo ou empresa para aprovar pagamento', variant: 'destructive' }); return; }
           const conta = contasList.find(c => c.id === contaId);
           if (!window.confirm(`Aprovar pagamento ${conta?.numero_documento || conta?.descricao || contaId}?`)) {
-            auditarFinanceiro({ acao: 'Cancelamento', entidade: 'ContaPagar', registroId: contaId, descricao: 'Aprovação de pagamento cancelada pelo usuário', dadosAnteriores: conta, sucesso: false });
+            auditarFinanceiro({ acao: 'Cancelamento', entidade: 'ContaPagar', registroId: contaId, descricao: 'Aprovacao de pagamento cancelada pelo usuario', dadosAnteriores: conta, sucesso: false });
             return;
           }
           aprovarPagamentoMutation.mutate(contaId);

@@ -34,7 +34,7 @@ export default function TesteGoogleMaps({ configuracao, windowMode = false }) {
   const auditarTeste = async (acao, descricao, dadosNovos = null) => {
     try {
       await createInContext("AuditLog", {
-        usuario: user?.full_name || user?.email || "Usuário local",
+        usuario: user?.full_name || user?.email || "Usuario local",
         usuario_id: user?.id || null,
         empresa_id: empresaId,
         group_id: groupId,
@@ -67,7 +67,7 @@ export default function TesteGoogleMaps({ configuracao, windowMode = false }) {
         description: "Seu perfil não permite executar testes de integrações.",
         variant: "destructive"
       });
-      await auditarTeste("Bloqueio por permissão", "Tentativa de testar Google Maps sem permissão.", { endereco_informado: Boolean(enderecoTeste) });
+      await auditarTeste("Bloqueio por permissao", "Tentativa de testar Google Maps sem permissao.", { endereco_informado: Boolean(enderecoTeste) });
       return;
     }
     if (!enderecoTeste) {

@@ -249,6 +249,14 @@ export function buildFinanceiroDeepLinkSearchTerm(link) {
 /**
  * Fail-closed: deep-link só abre se o contexto visual bater com group/empresa da URL
  * (quando a URL informa esses campos). Sem permissão/contexto → bloqueio.
+ * @param {{
+ *   link?: ReturnType<typeof parseFinanceiroComercialDeepLink>,
+ *   contextoValido?: boolean,
+ *   activeGroupId?: string | number | null,
+ *   activeEmpresaId?: string | number | null,
+ *   activeScopeType?: 'grupo' | 'empresa' | null,
+ *   canOpenModule?: boolean
+ * }} [options]
  */
 export function evaluateFinanceiroDeepLinkGate({
   link,
@@ -275,7 +283,7 @@ export function evaluateFinanceiroDeepLinkGate({
       message: 'Sem permissão para abrir Contas a Receber com o foco do Comercial 360.',
     };
   }
-  if (link.groupId && activeGroupId && String(link.groupId) !== String(activeGroupId)) {
+  if (link.groupId && String(link.groupId) !== String(activeGroupId ?? "")) {
     return {
       ok: false,
       kind: 'contexto_incompativel',
@@ -290,7 +298,7 @@ export function evaluateFinanceiroDeepLinkGate({
         message: 'Deep-link exige a Empresa responsável. Selecione a empresa antes de abrir o título.',
       };
     }
-    if (link.empresaId && activeEmpresaId && String(link.empresaId) !== String(activeEmpresaId)) {
+    if (link.empresaId && String(link.empresaId) !== String(activeEmpresaId ?? "")) {
       return {
         ok: false,
         kind: 'contexto_incompativel',

@@ -62,7 +62,16 @@ test('command rejects invalid title identities before confirmation, audit or per
  }
 });
 for(const [label,settings] of [['context',{context:false}],['company',{company:null}],['permission',{permission:false}],['cancel',{confirmed:false}]])test(`actual ${label} block is preserved before writes`,async()=>{
- const h=harness(settings);await assert.rejects(()=>h.run(title()));assert.deepEqual(h.writes,[]);assert.equal(h.audits.length,1);
+ const h=harness(settings);
+ await assert.rejects(()=>h.run(title()));
+ assert.deepEqual(h.writes,[]);
+ const expectedAudit = {
+  context: ['bloqueado_sem_contexto', false, { titulo_id: 'synthetic-title' }],
+  company: ['bloqueado_sem_contexto', false, { titulo_id: 'synthetic-title' }],
+  permission: ['bloqueado_sem_permissao', false, { titulo_id: 'synthetic-title', permissao: 'Financeiro.ContaReceber.editar' }],
+  cancel: ['cancelado_pelo_usuario', false, { titulo_id: 'synthetic-title', valor: 1 }],
+ };
+ assert.deepEqual(h.audits,[expectedAudit[label]]);
  if(label!=='cancel')assert.deepEqual(h.confirmations,[]);
 });
 test('existing artifacts preserve title/conversation payloads, callback result and audit behavior without issuing a bank instrument',async()=>{

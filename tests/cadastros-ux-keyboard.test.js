@@ -122,11 +122,13 @@ test("CadastroEntitySelect não substitui ID salvo por rótulo homônimo fora da
   assert.match(src, /if \(valueId\) \{\s*return options\.find\(\(o\) => o\.id === String\(valueId\)\) \|\| null;/);
 });
 
-test("Rota /Cadastros e AcoesRapidasGlobal preservam abertura com seleção vazia e consulta somente após clique", () => {
+test("Rota /Cadastros e AcoesRapidasGlobal preservam seleção inicial vazia e abrem ações autorizadas sob demanda", () => {
   const cadastrosSrc = readFileSync("src/pages/Cadastros.jsx", "utf8");
   assert.match(cadastrosSrc, /const \[acordeonAberto, setAcordeonAberto\] = useState\(\[\]\)/);
-  assert.match(cadastrosSrc, /useCadastrosAllCounts\(podeVerCadastros && cadastroSelecionado && abaGerenciamento === "cadastros" \? acordeonAberto : \[\]\)/);
+  assert.match(cadastrosSrc, /useCadastrosAllCounts\(podeVerCadastros && cadastroSelecionado && abaGerenciamento === "cadastros" \? acordeonAberto : \[\], entidadeSelecionada\)/);
 
   const acoesSrc = readFileSync("src/components/AcoesRapidasGlobal.jsx", "utf8");
-  assert.match(acoesSrc, /enabled:\s*menuOpen\s*&&\s*podeNovoPedido/);
+  assert.doesNotMatch(acoesSrc, /\buse(?:Infinite)?Query\s*\(/);
+  assert.match(acoesSrc, /ModuleMap\.quickActions\s*\.filter\(podeExecutarAcao\)/);
+  assert.match(acoesSrc, /onClick=\{acao\.action\}/);
 });
