@@ -135,18 +135,22 @@ export default function DashboardCanaisOrigem({ empresaId, windowMode = false })
   };
 
   const metricas = calcularMetricas();
-  const canaisAtivos = Object.values(metricas).filter(m => m.ativo);
-  const totalGeralPedidos = canaisAtivos.reduce((sum, m) => sum + m.totalPedidos, 0);
-  const totalGeralValor = canaisAtivos.reduce((sum, m) => sum + m.valorTotal, 0);
+  const canaisComHistorico = Object.values(metricas);
+  const canaisAtivos = canaisComHistorico.filter(m => m.ativo);
+  const totalGeralPedidos = canaisComHistorico.reduce((sum, m) => sum + m.totalPedidos, 0);
+  const totalGeralValor = canaisComHistorico.reduce((sum, m) => sum + m.valorTotal, 0);
 
   // Dados para gráficos
-  const dadosBarras = Object.values(metricas)
+  const dadosBarras = canaisComHistorico
     .filter(m => m.totalPedidos > 0)
     .sort((a, b) => b.totalPedidos - a.totalPedidos)
     .slice(0, 8);
 
-  const dadosPizza = Object.values(metricas)
-    .filter(m => m.totalPedidos > 0)
+  const canaisComPedidos = canaisComHistorico.filter(m => m.totalPedidos > 0);
+  const conversaoMedia = canaisComPedidos.length
+    ? canaisComPedidos.reduce((sum, m) => sum + m.taxaConversao, 0) / canaisComPedidos.length
+    : 0;
+  const dadosPizza = canaisComPedidos
     .map(m => ({
       name: m.canal,
       value: m.totalPedidos
@@ -283,11 +287,9 @@ export default function DashboardCanaisOrigem({ empresaId, windowMode = false })
             <CardContent className="p-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-xs text-slate-600">Taxa Conversão Média</p>
+                  <p className="text-xs text-slate-600">Conversão média dos canais com pedidos</p>
                   <p className="text-2xl font-bold text-orange-600">
-                    {canaisAtivos.length > 0 
-                      ? (canaisAtivos.reduce((sum, m) => sum + m.taxaConversao, 0) / canaisAtivos.length).toFixed(0)
-                      : 0}%
+                    {conversaoMedia.toFixed(0)}%
                   </p>
                 </div>
                 <Activity className="w-8 h-8 text-orange-600 opacity-20" />
