@@ -35,7 +35,7 @@ function replaceExact(text, after, before, count = 1) {
   assert.equal(text.split(after).length - 1, count, after);
   return text.split(after).join(before);
 }
-// Exact UI changes reviewed against 79e5a061. Dashboard composition has its own contract.
+// Exact UI changes reviewed against 79e5a061. Dashboard composition is enumerated separately.
 const reviewedPresentation = {
   modal: [
     [
@@ -219,6 +219,7 @@ for (const [key, [,hash]] of Object.entries(files)) test(`${key}: only enumerate
   }
   if (key === 'dashboard') {
     text = restoreDashboardCadastroCounts(text);
+    text = replaceExact(text, '<p className="text-sm text-slate-600" role="status" aria-live="polite">', '<p className="text-sm text-slate-600">');
     let count = 0;
     text = text.replace(/Number\((otd|aproveitamentoBarra|taxaInadimplencia)\)(?= (?:>=|<) \d)/g, (_, value) => { count++; return value; });
     assert.equal(count, 12);
