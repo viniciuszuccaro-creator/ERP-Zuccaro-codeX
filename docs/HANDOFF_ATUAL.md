@@ -16,3 +16,8 @@ recibos no [STATUS_DO_PROJETO](../STATUS_DO_PROJETO.md). O STATUS também indica
 
 Procedimentos: [publicação e retorno](OPERACAO_DEV_VPS.md#publicação-e-retorno-na-vps-teste),
 [migração e conciliação](../PLANO_GO_LIVE.md#migração-e-conciliação-do-legado).
+
+## Notas preservadas da PR #740
+
+## Legado — preservação da correção de nome de cliente inativo em 13/12/2026 (#601, pedido 7681976192)
+Nuvem — usar esta composição no lugar da #739 após confirmar revisão e CI. Conferir preservação histórica e regressão de correção e reversão nos dois bancos de teste. Não reaplicar a #739 nem sobrescrever o histórico das demais entregas. HD Externo — sem ação neste lote. Não houve carga, publicação ou aceite em HML.

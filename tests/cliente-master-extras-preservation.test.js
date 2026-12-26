@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
 import { clienteMasterExtraHunks } from './helpers/clienteMasterExtrasRemainder.js';
-import { clienteMasterExtrasRemainder, clienteMasterExtrasComposition } from './helpers/clienteMasterExtrasCompositionRemainder.js';
+import { clienteMasterExtrasRemainder as historicalRemainder, clienteMasterExtrasComposition } from './helpers/clienteMasterExtrasCompositionRemainder.js';
 import { clienteContatosHunks, clienteContatosRemainder } from './helpers/clienteContatosRemainder.js';
 import { fornecedorHttpRemainder } from './helpers/fornecedorHttpRemainder.js';
 import { consolidation81Remainder, clienteConferenciaRemainder, clienteSelectedReferenceRemainder,
@@ -44,6 +44,46 @@ test('new extension guard retains its complete reviewed bytes', () => {
   assert.equal(createHash('sha256').update(source).digest('hex'), expected);
   assert.notEqual(createHash('sha256').update(Buffer.concat([source, Buffer.from('// changed')])).digest('hex'), expected);
 });
+
+// Undo only the two name receipt comparisons before checking the historical extensions.
+const nameService = 'server/src/services/clienteLegacyNameCorrection.ts';
+const nameUuidHunks = [
+  ['      return r.success && r.data.operationId.toLowerCase() === command.operationId.toLowerCase();',
+    '      return r.success && r.data.operationId === command.operationId;'],
+  ["        return r.success && r.data.mode === 'apply' && r.data.operationId.toLowerCase() === command.originalOperationId.toLowerCase();",
+    "        return r.success && r.data.mode === 'apply' && r.data.operationId === command.originalOperationId;"],
+];
+
+function beforeNameUuidLookup(source) {
+  let previous = source;
+  for (const [after, before] of nameUuidHunks) {
+    assert.equal(previous.split(after).length, 2, 'Expected exactly one reviewed UUID comparison');
+    previous = previous.replace(after, () => before);
+  }
+  const digest = text => createHash('sha256').update(text).digest('hex');
+  assert.equal(digest(previous), '7d9b7bbfd7e05bb6afc5a5058e752eb2b5b5e4494c0872aa576f6ef9dc51c97d');
+  assert.equal(digest(source), '937f9a4b28a5b90313c241e6a668985356da3c9e56186e3c06db6f38e653a7c5');
+  return previous;
+}
+
+function clienteMasterExtrasRemainder(file, source) {
+  // The round-trip check below also passes the fully reconstructed ancestor.
+  if (file === nameService && createHash('sha256').update(source).digest('hex') !== clienteMasterExtraHunks[file].hash) {
+    return historicalRemainder(file, beforeNameUuidLookup(source));
+  }
+  return historicalRemainder(file, source);
+}
+
+test('name receipt lookup rejects partial, duplicate and unrelated changes', () => {
+  const source = readOrganizacionalSource(nameService, 'utf8').replace(/\r\n/g, '\n');
+  beforeNameUuidLookup(source);
+  for (const [after, before] of nameUuidHunks) {
+    assert.throws(() => beforeNameUuidLookup(source.replace(after, before)));
+    assert.throws(() => beforeNameUuidLookup(source + after));
+  }
+  assert.throws(() => beforeNameUuidLookup(source + '// OUTSIDE\n'));
+});
+
 for (const [file, entry] of Object.entries(clienteMasterExtraHunks)) {
   test(file + ': entire previous source survives only the exact reviewed extensions', () => {
     const current = readOrganizacionalSource(file, 'utf8').replace(/\r\n/g, '\n');

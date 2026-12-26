@@ -65,7 +65,7 @@ export async function correctInactiveLegacyName(deps: { repo: ClienteRepository;
       .filter(e => e.groupId === ctx.groupId && e.empresaId == null && e.action === 'update');
     const own = history.filter(e => {
       const r = receiptSchema.safeParse(e.afterData);
-      return r.success && r.data.operationId === command.operationId;
+      return r.success && r.data.operationId.toLowerCase() === command.operationId.toLowerCase();
     });
     if (own.length > 1) throw conflict();
     if (own.length === 1) {
@@ -82,7 +82,7 @@ export async function correctInactiveLegacyName(deps: { repo: ClienteRepository;
     else {
       const originals = history.filter(e => {
         const r = receiptSchema.safeParse(e.afterData);
-        return r.success && r.data.mode === 'apply' && r.data.operationId === command.originalOperationId;
+        return r.success && r.data.mode === 'apply' && r.data.operationId.toLowerCase() === command.originalOperationId.toLowerCase();
       });
       if (originals.length !== 1) throw conflict();
       const original = receiptSchema.parse(originals[0].afterData);
