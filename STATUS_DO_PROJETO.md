@@ -19003,3 +19003,22 @@ Correção no existente: `mapRegiaoToForm` + versão `updated_at ?? updated_date
 Próximo independente (sem esperar leitores): continua matriz — HistóricoProdutos ainda `filterInContext("Pedido")` em HTTP; OperadorCaixa/CondicaoComercialForm sem reopen canônico. Coordenar leitores com Codex quando publicar.
 (Atualizado 2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #570
+
+## Notas preservadas da PR #570
+## CURSOR — #570 RateioMultiempresa CI SUCCESS (2026-11-05 America/Sao_Paulo)
+| **PR / tip** | #570 `c8e9ee5ea` — frontend + backend + compose **SUCCESS** |
+| **Código** | create/update InContext; fail-closed Grupo; STALE_SCOPE; pin stage43 |
+| **Fila** | #566–#570 SUCCESS · FF #401 aguarda Codex · Homolog BLOCKED |
+| Fora | merge/deploy · VPS · seed · PR ≠ candidata |
+## CURSOR — #570 Rateio pin/contrato (2026-11-05 America/Sao_Paulo)
+| **Causa** | frontend FAIL: stage43 hash + bind mutationFn sem free vars InContext |
+| **Fix** | Renova hash `4015dd51…`; environment stubs scope/helpers; remove replace dist.valor |
+| **Testes** | scoped-command-contracts + rateio-scope **22 PASS** |
+| **Fila** | #566–#569 SUCCESS · #568 docs em CI · FF #401 aguarda Codex |
+## CURSOR — RateioMultiempresa escopo (2026-11-05 America/Sao_Paulo)
+| **Branch / PR** | `cursor/financeiro-rateio-multiempresa-scope-392b` ← #401 `b888b2c00` |
+| **Código** | createInContext/updateInContext; fail-closed Grupo; STALE_SCOPE |
+| **Testes** | `financeiro-rateio-multiempresa-scope` **5 PASS** |
+| **Fila** | #566–#569 SUCCESS · #568 docs tip em CI · FF #401 aguarda Codex |
