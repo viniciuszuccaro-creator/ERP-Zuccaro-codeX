@@ -8666,3 +8666,10 @@ Remarge #353 ← Codex `e916d467` em `8d0580e1` (branch Codex intacta). Parecer 
 Pacote indep.: `RegiaoAtendimentoForm` — reopen HTTP `updated_at`, `mapRegiaoToForm` anti-wipe aninhados, boundId no submit. Testes `cursor-regiao-reopen` 8 PASS. Sem deploy/carga/merge main.
 (2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #486
+
+## Notas preservadas da PR #486
+## CURSOR — Assinatura IP fail-closed (2026-11-04 America/Sao_Paulo)
+- #401 tip `b888b2c00`. Branch tip `80f570498` **CI SUCCESS**.
+- Remove IP `192.168.1.x` aleatório → DESCONHECIDO. #476–#486 verdes. Homolog #475 BLOCKED.

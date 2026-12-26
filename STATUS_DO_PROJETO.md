@@ -19003,3 +19003,16 @@ Correção no existente: `mapRegiaoToForm` + versão `updated_at ?? updated_date
 Próximo independente (sem esperar leitores): continua matriz — HistóricoProdutos ainda `filterInContext("Pedido")` em HTTP; OperadorCaixa/CondicaoComercialForm sem reopen canônico. Coordenar leitores com Codex quando publicar.
 (Atualizado 2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #486
+
+## Notas preservadas da PR #486
+## CURSOR — VIGENTE (Assinatura IP fail-closed) (2026-11-04 America/Sao_Paulo)
+| **Candidata #401** | tip **`b888b2c00`** · CI **5684** SUCCESS |
+| **PRs verdes** | #476–#**486** CI SUCCESS (não reabrir) |
+| **Este pacote** | tip **`80f570498`** CI SUCCESS — IP assinatura DESCONHECIDO |
+| **Evidência** | `docs/evidence/assinatura-ip-failclosed-20261104.txt` |
+| Classificação | auditoria fail-closed · registros intocados |
+| Fora | captura IP server-side · merge/deploy · seed · Base44 |
+**Homolog privada:** #475 BLOCKED.
+**Próximo indep.:** cadastros residual · C360 residual fora reservas · sem port #441.
