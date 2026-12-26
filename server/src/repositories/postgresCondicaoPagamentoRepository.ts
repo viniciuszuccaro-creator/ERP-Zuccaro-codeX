@@ -9,13 +9,15 @@ export class PostgresCondicaoPagamentoRepository implements CondicaoPagamentoRep
     scope: { groupId: string; empresaId: string },
     id: string,
     tx: DbQueryExecutor,
-    mode: 'link' | 'inactivate' | 'setDefault' | 'update',
+    mode: 'link' | 'inactivate' | 'setDefault' | 'update' | 'restore',
   ) {
+    const state = mode === 'restore' ? 'NOT c.ativo' : 'c.ativo';
+    const lock = mode === 'link' ? 'FOR SHARE OF c, ce' : mode === 'restore' ? 'FOR UPDATE OF c, ce' : 'FOR UPDATE OF c';
     const result = await tx.query(
       `SELECT c.id FROM condicoes_pagamento c
        JOIN condicao_pagamento_empresas ce ON ce.condicao_pagamento_id = c.id AND ce.group_id = c.group_id
-       WHERE c.id = $1 AND c.group_id = $2 AND c.ativo AND ce.empresa_id = $3 AND ce.ativo
-       ${mode === 'link' ? 'FOR SHARE OF c, ce' : 'FOR UPDATE OF c'}`,
+       WHERE c.id = $1 AND c.group_id = $2 AND ${state} AND ce.empresa_id = $3 AND ce.ativo
+       ${lock}`,
       [id, scope.groupId, scope.empresaId],
     );
     if (!result.rows.length) return false;
@@ -54,7 +56,22 @@ export class PostgresCondicaoPagamentoRepository implements CondicaoPagamentoRep
     );
     return result.rows.length ? this.row(id, scope.groupId, scope.empresaId, tx) : null;
   }
-  async softDelete(s:CondicaoPagamentoScope,id:string,a:string|null|undefined,tx?:DbQueryExecutor){await this.q(tx).query('UPDATE condicoes_pagamento SET ativo=false,updated_by=$3 WHERE id=$1 AND group_id=$2',[id,s.groupId,a??null]);return this.row(id,s.groupId,s.empresaId,tx);} async restore(s:CondicaoPagamentoScope,id:string,a:string|null|undefined,tx?:DbQueryExecutor){await this.q(tx).query('UPDATE condicoes_pagamento SET ativo=true,updated_by=$3 WHERE id=$1 AND group_id=$2',[id,s.groupId,a??null]);return this.row(id,s.groupId,s.empresaId,tx);}
+  async softDelete(s:CondicaoPagamentoScope,id:string,a:string|null|undefined,tx?:DbQueryExecutor){await this.q(tx).query('UPDATE condicoes_pagamento SET ativo=false,updated_by=$3 WHERE id=$1 AND group_id=$2',[id,s.groupId,a??null]);return this.row(id,s.groupId,s.empresaId,tx);}
+  async restore(scope: CondicaoPagamentoScope, id: string, actor: string | null | undefined, tx?: DbQueryExecutor) {
+    if (!scope.empresaId) return null;
+    const result = await this.q(tx).query(
+      `UPDATE condicoes_pagamento c
+       SET ativo=true, updated_by=$3
+       WHERE c.id=$1 AND c.group_id=$2 AND NOT c.ativo
+         AND EXISTS (
+           SELECT 1 FROM condicao_pagamento_empresas ce
+           WHERE ce.condicao_pagamento_id=c.id AND ce.group_id=c.group_id AND ce.empresa_id=$4 AND ce.ativo
+         )
+       RETURNING c.id`,
+      [id, scope.groupId, actor ?? null, scope.empresaId],
+    );
+    return result.rows.length ? this.row(id, scope.groupId, scope.empresaId, tx) : null;
+  }
   async linkEmpresa(s:CondicaoPagamentoScope,id:string,e:string,a:string|null|undefined,tx?:DbQueryExecutor){await this.q(tx).query(`INSERT INTO condicao_pagamento_empresas(group_id,condicao_pagamento_id,empresa_id,created_by,updated_by) VALUES($1,$2,$3,$4,$4) ON CONFLICT(condicao_pagamento_id,empresa_id) DO UPDATE SET ativo=true,updated_by=EXCLUDED.updated_by`,[s.groupId,id,e,a??null]);return this.row(id,s.groupId,s.empresaId,tx);} async unlinkEmpresa(s:CondicaoPagamentoScope,id:string,e:string,a:string|null|undefined,tx?:DbQueryExecutor){await this.q(tx).query('UPDATE condicao_pagamento_empresas SET ativo=false,eh_padrao=false,updated_by=$4 WHERE group_id=$1 AND condicao_pagamento_id=$2 AND empresa_id=$3',[s.groupId,id,e,a??null]);return this.row(id,s.groupId,s.empresaId,tx);} restoreEmpresa(s:CondicaoPagamentoScope,id:string,e:string,a:string|null|undefined,tx?:DbQueryExecutor){return this.linkEmpresa(s,id,e,a,tx);}
   async setPadrao(s:{groupId:string;empresaId:string},id:string,a:string|null|undefined,tx?:DbQueryExecutor){const q=this.q(tx);await q.query('UPDATE condicao_pagamento_empresas SET eh_padrao=false,updated_by=$3 WHERE group_id=$1 AND empresa_id=$2',[s.groupId,s.empresaId,a??null]);await q.query('UPDATE condicao_pagamento_empresas SET eh_padrao=true,updated_by=$4 WHERE group_id=$1 AND condicao_pagamento_id=$2 AND empresa_id=$3 AND ativo',[s.groupId,id,s.empresaId,a??null]);return this.row(id,s.groupId,s.empresaId,tx);}
   async replaceParcelas(s:CondicaoPagamentoScope,id:string,p:CondicaoPagamentoParcelaInput[],a:string|null|undefined,tx?:DbQueryExecutor){const q=this.q(tx);await q.query('DELETE FROM condicao_pagamento_parcelas WHERE group_id=$1 AND condicao_pagamento_id=$2',[s.groupId,id]);for(const x of p)await q.query('INSERT INTO condicao_pagamento_parcelas(group_id,condicao_pagamento_id,ordem,dias,percentual,created_by,updated_by) VALUES($1,$2,$3,$4,$5,$6,$6)',[s.groupId,id,x.ordem,x.dias,x.percentual,a??null]);return this.row(id,s.groupId,s.empresaId,tx);}

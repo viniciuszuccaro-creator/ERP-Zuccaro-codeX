@@ -1593,6 +1593,62 @@ for (const [firstPrice, lastPrice] of [['12.000000', '15.000000'], ['15.000000',
     });
 }
 
+testInactivationRace('restaurações concorrentes de condição preservam o código e auditam só a vencedora',
+  async ({ f, api, headers, race }) => {
+    const { groupA, empresaA, empresaA2, runtimeActorA, runtimeActorB } = SEED_IDS;
+    const repo = new PostgresCondicaoPagamentoRepository(f.admin);
+    const scope = { groupId: groupA, empresaId: empresaA };
+    const id = await setupPaymentCondition(f);
+    const inactive = await f.admin.withTransaction(tx => repo.softDelete(scope, id, runtimeActorA, tx));
+    assert.ok(inactive && !inactive.ativo);
+    const { codigo } = inactive;
+    const restore = (target: string, actor: string = runtimeActorA) => fetch(`${api}/condicoes-pagamento/${target}/restore`, {
+      method: 'POST', headers: { ...headers, 'x-actor-id': actor },
+    });
+    const { winner, loser } = await race(() => restore(id), () => restore(id));
+    assert.equal(winner.status, 200);
+    const { data } = await winner.json();
+    assert.deepEqual([data.id, data.codigo, data.ativo], [id, codigo, true]);
+    assert.deepEqual(data.empresas, [{ empresa_id: empresaA, ativo: true, eh_padrao: false }]);
+    const winnerId = winner.headers.get('x-request-id');
+    const loserId = loser.headers.get('x-request-id');
+    assert.ok(winnerId && loserId);
+    assert.notEqual(winnerId, loserId);
+
+    const sibling = { groupId: groupA, empresaId: empresaA2 };
+    const unlinked = await f.admin.withTransaction(async tx => {
+      const other = await repo.create(sibling, {
+        nome: 'Exclusiva da filial', parcelas: [{ ordem: 1, dias: 0, percentual: '100.000000' }],
+      }, null, tx);
+      return repo.softDelete(sibling, other.id, null, tx);
+    });
+    assert.ok(unlinked && !unlinked.ativo);
+    // xmin detects a redundant UPDATE even if every visible field stays the same.
+    const rows = async () => (await f.admin.query(`SELECT id, codigo, ativo, xmin::text AS version
+      FROM condicoes_pagamento WHERE group_id=$1 AND id IN ($2, $3) ORDER BY ativo DESC`, [groupA, id, unlinked.id])).rows;
+    const restored = await rows();
+    assert.deepEqual(restored.map(row => [row.id, row.codigo, row.ativo]),
+      [[id, codigo, true], [unlinked.id, unlinked.codigo, false]]);
+    assert.equal((await restore(unlinked.id, runtimeActorB)).status, 403);
+    for (const denied of [loser, await restore(id), await restore(unlinked.id)]) {
+      assert.equal(denied.status, 404);
+      assert.equal((await denied.json()).error.code, 'CONDICAO_PAGAMENTO_NOT_FOUND');
+    }
+    for (const target of [id, unlinked.id]) {
+      assert.equal(await f.admin.withTransaction(tx => repo.restore(scope, target, runtimeActorA, tx)), null);
+    }
+    assert.deepEqual(await rows(), restored);
+    const audit = await f.admin.query(`SELECT group_id, empresa_id, actor_id, entity_id, action, request_id,
+      before_data, after_data FROM audit_logs WHERE entity='CondicaoPagamento' AND entity_id IN ($1, $2)`,
+      [id, unlinked.id]);
+    assert.equal(audit.rows.length, 1);
+    const { before_data, after_data, ...event } = audit.rows[0];
+    assert.deepEqual(event, { group_id: groupA, empresa_id: empresaA, actor_id: runtimeActorA,
+      entity_id: id, action: 'restore', request_id: winnerId });
+    assert.deepEqual([before_data.id, before_data.codigo, before_data.ativo], [id, codigo, false]);
+    assert.deepEqual(after_data, { ...before_data, ativo: true });
+  });
+
 testInactivationRace('trocas concorrentes de condição padrão auditam o vínculo após a troca anterior',
   async ({ f, api, headers, race }) => {
     const { groupA, empresaA, empresaA2, runtimeActorA, condicaoPagamentoA: initial } = SEED_IDS;

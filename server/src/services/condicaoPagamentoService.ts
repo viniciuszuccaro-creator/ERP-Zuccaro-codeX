@@ -47,7 +47,20 @@ export class CondicaoPagamentoService {
     });
     return publicCondicaoPagamento(row, ctx.empresaId);
   }
-  async restore(ctx:RequestContext,id:string) { await this.prepare(ctx,'restaurar',id);const row=await this.repo.withTransaction(async(tx)=>{const before=await this.repo.get({groupId:ctx.groupId},id,tx);if(!before||before.ativo)this.notFound();const after=await this.repo.restore({groupId:ctx.groupId},id,ctx.actorId,tx);if(!after)this.notFound();await this.auditRow(ctx,'restore',before,after,tx);return after;});return publicCondicaoPagamento(row,ctx.empresaId); }
+  async restore(ctx: RequestContext, id: string) {
+    await this.prepare(ctx, 'restaurar', id);
+    const scope = { groupId: ctx.groupId, empresaId: ctx.empresaId! };
+    const row = await this.repo.withTransaction(async (tx) => {
+      if (tx && !(await this.repo.lockActive(scope, id, tx, 'restore'))) this.notFound();
+      const before = await this.repo.get(scope, id, tx);
+      if (!before || before.ativo) this.notFound();
+      const after = await this.repo.restore(scope, id, ctx.actorId, tx);
+      if (!after) this.notFound();
+      await this.auditRow(ctx, 'restore', before, after, tx);
+      return after;
+    });
+    return publicCondicaoPagamento(row, ctx.empresaId);
+  }
   async linkEmpresa(ctx:RequestContext,id:string,empresaId:string) { await this.prepare(ctx,'vincular-empresa',id);await this.tenantGuard.assertEmpresaInGroup(ctx.groupId,empresaId);return this.companyMutation(ctx,id,empresaId,'link',(tx)=>this.repo.linkEmpresa(this.scope(ctx),id,empresaId,ctx.actorId,tx)); }
   async unlinkEmpresa(ctx:RequestContext,id:string,empresaId:string) { await this.prepare(ctx,'vincular-empresa',id);return this.companyMutation(ctx,id,empresaId,'inactivate',(tx)=>this.repo.unlinkEmpresa(this.scope(ctx),id,empresaId,ctx.actorId,tx)); }
   async restoreEmpresa(ctx:RequestContext,id:string,empresaId:string) { await this.prepare(ctx,'vincular-empresa',id);await this.tenantGuard.assertEmpresaInGroup(ctx.groupId,empresaId);return this.companyMutation(ctx,id,empresaId,'restore',(tx)=>this.repo.restoreEmpresa(this.scope(ctx),id,empresaId,ctx.actorId,tx)); }
