@@ -17,6 +17,7 @@ import type { PedidoService } from '../services/pedidoService.js';
 import type { MarcaService } from '../services/marcaService.js';
 import type { ProdutoService } from '../services/produtoService.js';
 import type { TenantCrudService } from '../services/tenantCrudService.js';
+import { createPasswordAuthSession, resolveBearerAuthSession, resolveSessionEntityGuard } from '../services/authSessionService.js';
 
 type CrudLike = {
   list: (ctx: ReturnType<typeof ctxFromReq>, options?: { ativo?: boolean; search?: string; limit?: number }) => Promise<unknown>;
@@ -110,6 +111,90 @@ function mountCrud(router: Router, basePath: string, service: CrudLike) {
 }
 
 function mountProdutoRoutes(router: Router, service: ProdutoService) {
+  router.get('/api/v1/produtos/outbox', requireTenantScope, async (req, res, next) => {
+    try {
+      const data = await service.listPublicationEvents(ctxFromReq(req), {
+        status: req.query.status != null ? String(req.query.status) : undefined,
+        produtoId: req.query.produtoId != null ? String(req.query.produtoId) : undefined,
+        limit: req.query.limit != null ? Number(req.query.limit) : undefined,
+        offset: req.query.offset != null ? Number(req.query.offset) : undefined,
+      });
+      res.setHeader('Cache-Control', 'no-store');
+      res.json({ data });
+    } catch (error) { next(error); }
+  });
+
+  router.get('/api/v1/produtos/outbox/metrics', requireTenantScope, async (req, res, next) => {
+    try {
+      const data = await service.getOutboxMetrics(ctxFromReq(req), {
+        produtoId: req.query.produtoId != null ? String(req.query.produtoId) : undefined,
+      });
+      res.setHeader('Cache-Control', 'no-store');
+      res.json({ data });
+    } catch (error) { next(error); }
+  });
+
+  router.post('/api/v1/produtos/outbox/claim', requireTenantScope, async (req, res, next) => {
+    try {
+      const data = await service.claimPublicationEvents(ctxFromReq(req), {
+        limit: req.body?.limit != null ? Number(req.body.limit) : undefined,
+        leaseMs: req.body?.leaseMs != null ? Number(req.body.leaseMs) : undefined,
+      });
+      res.json({ data });
+    } catch (error) { next(error); }
+  });
+
+  router.post('/api/v1/produtos/outbox/process', requireTenantScope, async (req, res, next) => {
+    try {
+      const data = await service.processOutboxBatch(ctxFromReq(req), {
+        limit: req.body?.limit != null ? Number(req.body.limit) : undefined,
+        leaseMs: req.body?.leaseMs != null ? Number(req.body.leaseMs) : undefined,
+      });
+      res.json({ data });
+    } catch (error) { next(error); }
+  });
+
+  router.post('/api/v1/produtos/outbox/:eventId/confirm', requireTenantScope, async (req, res, next) => {
+    try {
+      const data = await service.confirmPublicationEvent(
+        ctxFromReq(req), req.params.eventId, String(req.body?.leaseToken || ''),
+      );
+      res.json({ data });
+    } catch (error) { next(error); }
+  });
+
+  router.post('/api/v1/produtos/outbox/:eventId/fail', requireTenantScope, async (req, res, next) => {
+    try {
+      const data = await service.failPublicationEvent(
+        ctxFromReq(req), req.params.eventId, String(req.body?.leaseToken || ''),
+        String(req.body?.errorMessage || 'delivery_failed'),
+      );
+      res.json({ data });
+    } catch (error) { next(error); }
+  });
+
+  router.post('/api/v1/produtos/outbox/:eventId/reprocess', requireTenantScope, async (req, res, next) => {
+    try {
+      const data = await service.reprocessPublicationEvent(
+        ctxFromReq(req),
+        req.params.eventId,
+        req.body?.reason != null ? String(req.body.reason) : undefined,
+      );
+      res.json({ data });
+    } catch (error) { next(error); }
+  });
+
+  router.post('/api/v1/produtos/outbox/:eventId/discard', requireTenantScope, async (req, res, next) => {
+    try {
+      const data = await service.discardPublicationEvent(
+        ctxFromReq(req),
+        req.params.eventId,
+        req.body?.reason != null ? String(req.body.reason) : undefined,
+      );
+      res.json({ data });
+    } catch (error) { next(error); }
+  });
+
   router.get('/api/v1/produtos', requireTenantScope, async (req, res, next) => {
     try {
       const ativoParam = req.query.ativo;
@@ -456,6 +541,16 @@ function mountClienteRoutes(
         offset: req.query.offset ? Number(req.query.offset) : undefined,
       });
       res.json(page);
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  router.get('/api/v1/clientes/sugestao-vinculo', requireTenantScope, async (req, res, next) => {
+    try {
+      const data = await service.sugerirVinculo(ctxFromReq(req), { documento: req.query.documento });
+      res.set('cache-control', 'no-store');
+      res.json({ data });
     } catch (error) {
       next(error);
     }
@@ -1120,6 +1215,75 @@ export function createApiRouter(deps: ApiDeps) {
     });
   });
 
+  router.post('/api/v1/auth/session', async (req, res, next) => {
+    try {
+      const session = await createPasswordAuthSession({
+        config: deps.config,
+        db: deps.db,
+        body: req.body,
+      });
+      res.setHeader('Cache-Control', 'no-store');
+      res.status(200).json({
+        data: {
+          access_token: session.accessToken,
+          token_type: session.tokenType,
+          expires_in: session.expiresIn,
+          user: session.user,
+          profiles: session.profiles.map((p) => ({
+            id: p.id,
+            group_id: p.groupId,
+            empresa_id: p.empresaId,
+            role: p.role,
+            full_name: p.fullName,
+            permissoes: p.permissoes,
+            group_name: p.groupName,
+            empresas: p.empresas,
+          })),
+        },
+      });
+    } catch (error) {
+      next(error);
+    }
+  });
+
+  /** Revalida Bearer + devolve perfil/permissões server-side (restore SPA fail-closed). */
+  router.get('/api/v1/auth/session', async (req, res, next) => {
+    try {
+      const session = await resolveBearerAuthSession({
+        config: deps.config,
+        db: deps.db,
+        authorizationHeader: req.header('authorization') || undefined,
+      });
+      res.setHeader('Cache-Control', 'no-store');
+      if (req.query.guard !== undefined) {
+        if (typeof req.query.guard !== 'string' || req.query.guard.length > 4096) throw new AppError(422, 'VALIDATION_ERROR', 'Invalid guard request');
+        let guard: unknown;
+        try { guard = JSON.parse(req.query.guard); } catch { throw new AppError(422, 'VALIDATION_ERROR', 'Invalid guard request'); }
+        res.status(200).json({ data: { allowed: resolveSessionEntityGuard(session.profiles, guard) } });
+        return;
+      }
+      res.status(200).json({
+        data: {
+          access_token: session.accessToken,
+          token_type: session.tokenType,
+          user: session.user,
+          profiles: session.profiles.map((p) => ({
+            id: p.id,
+            group_id: p.groupId,
+            empresa_id: p.empresaId,
+            role: p.role,
+            full_name: p.fullName,
+            permissoes: p.permissoes,
+            group_name: p.groupName,
+            empresas: p.empresas,
+          })),
+        },
+      });
+    } catch (error) {
+      next(error);
+    }
+  });
+
   router.get('/api/v1/meta', (_req, res) => {
     res.json({
       runtime: 'ERP-RUNTIME-08B',
@@ -1130,11 +1294,24 @@ export function createApiRouter(deps: ApiDeps) {
       httpEntities: ['Marca', 'UnidadeMedida', 'GrupoProduto', 'SetorAtividade', 'Produto', 'Cliente', 'ClienteEmpresa', 'ClienteLocal', 'Orcamento', 'Pedido'],
       rlsModel: 'ENABLE+FORCE fail-closed; BFF uses privileged DB role; JWT policies planned with Auth',
       note: 'TabelaPreco and CondicaoPagamento prepared in backend; Orcamento and Pedido use the canonical frontend HTTP client; Pedido backend HTTP is active',
+      authSession: {
+        passwordLoginPath: '/api/v1/auth/session',
+        browserLogin: deps.config.authMode === 'supabase_user',
+      },
       produto: {
         masterData: true,
         pagination: true,
         tenantFkIntegrity: true,
         frontendHttp: false,
+        outboxClaimLease: true,
+        outboxFakeBatch: true,
+        outboxCatalogProjection: true,
+        outboxConsumerPrepared: true,
+        outboxDeadLetterReprocess: true,
+        outboxConfirmIdempotent: true,
+        outboxListRead: true,
+        outboxMetrics: true,
+        outboxDeadLetterDiscard: true,
       },
       cliente: {
         masterData: true,
