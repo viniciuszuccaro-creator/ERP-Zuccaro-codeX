@@ -8630,3 +8630,11 @@ Pacote indep.: `RegiaoAtendimentoForm` — reopen HTTP `updated_at`, `mapRegiaoT
 ## CURSOR — #417 tip 8bf3cc5b4 CI SUCCESS (2026-10-29 12:48 America/Sao_Paulo)
 - Tip `8bf3cc5b4` CI SUCCESS + Codex limpo — ApiExterna+ChatbotCanal sky+ID.
 - Sem merge/deploy/VPS write.
+
+## Notas preservadas da PR #420
+
+## CURSOR — audit + WIP preserve (2026-10-29 14:06 America/Sao_Paulo)
+- #419 `c2de23f54`: snapshot WIP composição (não aplicado; sem reset).
+- Audit residual cadastros: count+1 só Bloco2; pins/embeds classificados.
+- #414 compose BLOCKED até Codex liberar WIP. Demo writes=0 ≠ E2E.
+- Sem merge/VPS write.
