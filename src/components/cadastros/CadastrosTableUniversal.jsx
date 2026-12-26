@@ -261,7 +261,7 @@ export default function CadastrosTableUniversal({
       </Card>
 
       {/* Pagination */}
-      {items.length > 0 && (
+      {(currentPage > 1 || items.length > 0) && (
         <div className="flex items-center justify-between px-2">
           <span className="text-xs text-slate-500">
             Página {currentPage} • {items.length} registro(s)

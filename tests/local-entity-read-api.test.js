@@ -170,4 +170,8 @@ test('40 cadastros do mesmo escopo ocupam duas páginas, com uma linha de anteci
   assert.equal(segunda[19].id, 'e1-40');
   assert.deepEqual(await listPage('e1', 40), []);
   assert.ok((await listPage('e2', 0)).every(row => row.empresa_id === 'e2'));
+
+  rows.splice(20, 20);
+  assert.deepEqual(await listPage('e1', 20), []);
+  assert.equal((await listPage('e1', 0)).length, 20);
 });
