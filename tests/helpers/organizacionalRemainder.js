@@ -1,3 +1,4 @@
+import { cadastroKpiRemainder } from './cadastroKpiRemainder.js';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { produtoCatalogoRemainder } from './produtoCatalogoRemainder.js';
@@ -766,7 +767,70 @@ export const pedidoSummaryClientHunks = [
   }
 ];
 
+const supplierPageTotalHunks = [
+  [
+    "        assertSupplierScope();\n        const result = await fornecedorReadApi.list({ search: debouncedSearch?.trim(), limit: pageSize, offset: skip, signal });\n        if (!Array.isArray(result?.items) || typeof result.hasMore !== 'boolean'\n          || (result.total !== undefined && (!Number.isSafeInteger(result.total) || result.total < result.items.length))) {\n          throw new Error('FORNECEDOR_PAGE_INVALID');\n        }\n        return result;\n      }\n",
+    "        assertSupplierScope();\n        const result = await fornecedorReadApi.list({ search: debouncedSearch?.trim(), limit: pageSize, offset: skip, signal });\n        if (!Array.isArray(result?.items) || typeof result.hasMore !== 'boolean') throw new Error('FORNECEDOR_PAGE_INVALID');\n        return result;\n      }\n"
+  ],
+  [
+    "    enabled: !!ENTITY && contextoValido && canViewCadastro && !clienteHttpSemPiloto && (!scopedPageRead || supplierMatches) && (!tabelaPrecoHttp || Boolean(empresaId)) && search === debouncedSearch,\n  });\n  const pageTotal = (produtoHttp || tabelaPrecoHttp || fornecedorHttp) && supplierMatches && canViewCadastro && !isError ? rawItems?.total : undefined;\n  const displayedCountUnavailable = pageTotal === undefined && countsUnavailable\n    && (!fornecedorHttp || isError || (!isFetching && status !== 'pending' && supplierMatches && canViewCadastro));\n  const clientePageTotal = clienteHttpPage && supplierMatches && canViewCadastro && !isError ? rawItems?.total : undefined;\n\n",
+    "    enabled: !!ENTITY && contextoValido && canViewCadastro && !clienteHttpSemPiloto && (!scopedPageRead || supplierMatches) && (!tabelaPrecoHttp || Boolean(empresaId)) && search === debouncedSearch,\n  });\n  const pageTotal = (produtoHttp || tabelaPrecoHttp) && supplierMatches && canViewCadastro && !isError ? rawItems?.total : undefined;\n  const clientePageTotal = clienteHttpPage && supplierMatches && canViewCadastro && !isError ? rawItems?.total : undefined;\n\n"
+  ],
+  [
+    "          <Badge\n            variant=\"outline\"\n            className={\"rounded-sm font-bold tabular-nums min-w-[32px] text-center \" + (displayedCountUnavailable ? \"bg-amber-50 text-amber-800 border-amber-200\" : \"bg-blue-50 text-blue-700 border-blue-200\")}\n            title={displayedCountUnavailable ? \"Contagem indisponível (erro de consulta — não é zero)\" : undefined}\n            data-counts-unavailable={displayedCountUnavailable ? \"true\" : \"false\"}\n          >\n            {pageTotal !== undefined ? pageTotal.toLocaleString(\"pt-BR\") : displayedCountUnavailable\n              ? <span aria-label=\"Contagem indisponível\">—</span>\n              : !countKnown\n",
+    "          <Badge\n            variant=\"outline\"\n            className={\"rounded-sm font-bold tabular-nums min-w-[32px] text-center \" + (countsUnavailable ? \"bg-amber-50 text-amber-800 border-amber-200\" : \"bg-blue-50 text-blue-700 border-blue-200\")}\n            title={countsUnavailable ? \"Contagem indisponível (erro de consulta — não é zero)\" : undefined}\n            data-counts-unavailable={countsUnavailable ? \"true\" : \"false\"}\n          >\n            {pageTotal !== undefined ? pageTotal.toLocaleString(\"pt-BR\") : countsUnavailable\n              ? <span aria-label=\"Contagem indisponível\">—</span>\n              : !countKnown\n"
+  ],
+  [
+    "          {scopedPageRead && !supplierMatches ? \"aguardando contexto\" : clienteHttpPage\n            ? clientePageTotal !== undefined ? clientePageTotal + \" total\" : isError ? \"total indisponível\" : \"total …\"\n            : pageTotal !== undefined ? pageTotal + \" total\" : displayedCountUnavailable\n            ? \"total indisponível\"\n            : !countKnown\n",
+    "          {scopedPageRead && !supplierMatches ? \"aguardando contexto\" : clienteHttpPage\n            ? clientePageTotal !== undefined ? clientePageTotal + \" total\" : isError ? \"total indisponível\" : \"total …\"\n            : pageTotal !== undefined ? pageTotal + \" total\" : countsUnavailable\n            ? \"total indisponível\"\n            : !countKnown\n"
+  ]
+];
+
+// Only the reviewed Cliente–Empresa POST, PATCH, unblock and restore changes are projected onto its pre-#778 source.
+export const clienteEmpresaPatchHunks = [
+  {
+    "after": "          created_by, updated_by, tabela_preco_id\n        ) VALUES (\n          $1,$2,$3,true,$4,$5,false,$6,$7,$8,$9,$10,$11,$12,$13,$14,$14,$15",
+    "before": "          created_by, updated_by\n        ) VALUES (\n          $1,$2,$3,true,$4,$5,false,$6,$7,$8,$9,$10,$11,$12,$13,$14,$14"
+  },
+  {
+    "after": "          data.imported_at ?? null,\n          actorId ?? null,\n          data.tabela_preco_id ?? null,",
+    "before": "          data.imported_at ?? null,\n          actorId ?? null,"
+  },
+  {
+    "after": "function rethrowEmpresaPreferenceError(error: unknown): never {\n  if (!(error instanceof Error) || (error as { code?: string }).code !== 'P0001') throw error;\n  if (error.message.startsWith('TABELA_PRECO_NOT_AUTHORIZED:')) {\n    throw new AppError(409, 'TABELA_PRECO_NOT_AUTHORIZED', 'Price table unavailable in company');\n  }\n  if (error.message.startsWith('CONDICAO_PAGAMENTO_NOT_AUTHORIZED:')) {\n    throw new AppError(409, 'CONDICAO_PAGAMENTO_NOT_AUTHORIZED', 'Payment condition unavailable in company');\n  }\n  throw error;\n}\n\nfunction mapClienteEmpresa(row: Record<string, unknown>): ClienteEmpresa {\n",
+    "before": "function mapClienteEmpresa(row: Record<string, unknown>): ClienteEmpresa {\n"
+  },
+  {
+    "after": "    const current = await this.getEmpresaLink(scope, clienteId, empresaId, executor);\n    if (!current) return null;\n    // PostgreSQL fires UPDATE OF even when SET assigns the previous value.\n    // Revalidate both locked preferences only on operational changes (triggers 013 and 014).\n    const operational = data.situacao_comercial !== undefined || data.habilitado_operacao !== undefined\n      || data.tabela_preco_id !== undefined || data.condicao_pagamento_id !== undefined;\n    const preferenceSql = operational ? ', tabela_preco_id=$14, condicao_pagamento_id=$15' : '';\n    const result = await client.query(\n      `UPDATE cliente_empresas SET\n        situacao_comercial=COALESCE($1,situacao_comercial), habilitado_operacao=COALESCE($2,habilitado_operacao), observacao_comercial=$3,\n        origem=$4, legacy_id=$5, legacy_code=$6, source_system=$7,\n        migration_batch=$8, imported_at=$9, updated_by=$10${preferenceSql}\n       WHERE group_id=$11 AND cliente_id=$12 AND empresa_id=$13\n       RETURNING *`,\n      [\n        data.situacao_comercial ?? null,\n        data.habilitado_operacao ?? null,\n        data.observacao_comercial === undefined\n          ? current.observacao_comercial\n          : data.observacao_comercial,\n        data.origem ?? current.origem,\n        data.legacy_id === undefined ? current.legacy_id : data.legacy_id,\n        data.legacy_code === undefined ? current.legacy_code : data.legacy_code,\n        data.source_system === undefined ? current.source_system : data.source_system,\n        data.migration_batch === undefined ? current.migration_batch : data.migration_batch,\n        data.imported_at === undefined ? current.imported_at : data.imported_at,\n        actorId ?? null,\n        scope.groupId,\n        clienteId,\n        empresaId,\n        ...(operational ? [\n          data.tabela_preco_id === undefined ? current.tabela_preco_id : data.tabela_preco_id,\n          data.condicao_pagamento_id === undefined ? current.condicao_pagamento_id : data.condicao_pagamento_id,\n        ] : []),\n      ],\n    ).catch(rethrowEmpresaPreferenceError);\n",
+    "before": "    const current = await this.getEmpresaLink(scope, clienteId, empresaId, executor);\n    if (!current) return null;\n    const result = await client.query(\n      `UPDATE cliente_empresas SET\n        situacao_comercial=$1, habilitado_operacao=$2, observacao_comercial=$3,\n        tabela_preco_id=$4, condicao_pagamento_id=$5,\n        origem=$6, legacy_id=$7, legacy_code=$8, source_system=$9,\n        migration_batch=$10, imported_at=$11, updated_by=$12\n       WHERE group_id=$13 AND cliente_id=$14 AND empresa_id=$15\n       RETURNING *`,\n      [\n        data.situacao_comercial ?? current.situacao_comercial,\n        data.habilitado_operacao ?? current.habilitado_operacao,\n        data.observacao_comercial === undefined\n          ? current.observacao_comercial\n          : data.observacao_comercial,\n        data.tabela_preco_id === undefined\n          ? current.tabela_preco_id\n          : data.tabela_preco_id,\n        data.condicao_pagamento_id === undefined ? current.condicao_pagamento_id : data.condicao_pagamento_id,\n        data.origem ?? current.origem,\n        data.legacy_id === undefined ? current.legacy_id : data.legacy_id,\n        data.legacy_code === undefined ? current.legacy_code : data.legacy_code,\n        data.source_system === undefined ? current.source_system : data.source_system,\n        data.migration_batch === undefined ? current.migration_batch : data.migration_batch,\n        data.imported_at === undefined ? current.imported_at : data.imported_at,\n        actorId ?? null,\n        scope.groupId,\n        clienteId,\n        empresaId,\n      ],\n    );\n"
+  },
+  {
+    "after": "    // Only unblock must fire the UPDATE OF triggers (013 and 014). Blocking must remain possible.\n    const preferenceSql = blocked ? '' : ', tabela_preco_id=tabela_preco_id, condicao_pagamento_id=condicao_pagamento_id';\n    const result = await (executor ?? this.db).query(\n      `UPDATE cliente_empresas SET\n        bloqueado=$1,\n        motivo_bloqueio=CASE WHEN $1 THEN $2 ELSE NULL END,\n        bloqueado_em=CASE WHEN $1 THEN timezone('utc', now()) ELSE NULL END,\n        bloqueado_por=CASE WHEN $1 THEN $3::uuid ELSE NULL END,\n        updated_by=$3${preferenceSql}\n       WHERE group_id=$4 AND cliente_id=$5 AND empresa_id=$6 AND ativo=true\n       RETURNING *`,\n      [blocked, motivo ?? null, actorId ?? null, scope.groupId, clienteId, empresaId],\n    ).catch(rethrowEmpresaPreferenceError);\n",
+    "before": "    const result = await (executor ?? this.db).query(\n      `UPDATE cliente_empresas SET\n        bloqueado=$1,\n        motivo_bloqueio=CASE WHEN $1 THEN $2 ELSE NULL END,\n        bloqueado_em=CASE WHEN $1 THEN timezone('utc', now()) ELSE NULL END,\n        bloqueado_por=CASE WHEN $1 THEN $3::uuid ELSE NULL END,\n        updated_by=$3\n       WHERE group_id=$4 AND cliente_id=$5 AND empresa_id=$6 AND ativo=true\n       RETURNING *`,\n      [blocked, motivo ?? null, actorId ?? null, scope.groupId, clienteId, empresaId],\n    );\n"
+  },
+  {
+    "after": "    // Revalidate both stored preferences via the UPDATE OF triggers (013 and 014).\n    const result = await (executor ?? this.db).query(\n      `UPDATE cliente_empresas SET\n        ativo=true, situacao_comercial='ATIVO', habilitado_operacao=true,\n        tabela_preco_id=tabela_preco_id, condicao_pagamento_id=condicao_pagamento_id, updated_by=$1\n       WHERE group_id=$2 AND cliente_id=$3 AND empresa_id=$4 AND ativo=false\n       RETURNING *`,\n      [actorId ?? null, scope.groupId, clienteId, empresaId],\n    ).catch(rethrowEmpresaPreferenceError);\n",
+    "before": "    const result = await (executor ?? this.db).query(\n      `UPDATE cliente_empresas SET\n        ativo=true, situacao_comercial='ATIVO', habilitado_operacao=true,\n        updated_by=$1\n       WHERE group_id=$2 AND cliente_id=$3 AND empresa_id=$4 AND ativo=false\n       RETURNING *`,\n      [actorId ?? null, scope.groupId, clienteId, empresaId],\n    );\n"
+  }
+];
+
+export function clienteEmpresaPatchRemainder(source) {
+ let result = source.replace(/\r\n/g, '\n');
+ for (const {after, before} of clienteEmpresaPatchHunks) {
+  assert.equal(result.split(after).length, 2, 'Exact Cliente–Empresa POST, PATCH, unblock or restore hunk');
+  result = result.replace(after, () => before);
+ }
+ return result;
+}
+
 export function organizacionalRemainder(file, source) {
+ if (file === 'src/components/cadastros/VisualizadorUniversalEntidadeV24.jsx' && source.includes('const displayedCountUnavailable =')) {
+  for (const [reviewed, historical] of supplierPageTotalHunks) {
+   assert.equal(source.split(reviewed).length, 2, 'Exact supplier page total hunk');
+   source = source.replace(reviewed, () => historical);
+  }
+ }
+ source=cadastroKpiRemainder(file,source);
  if(file==='src/api/httpApiClient.js' && pedidoSummaryClientHunks.some(({after})=>source.replace(/\r\n/g,'\n').includes(after))) {
   const crlf=source.includes('\r\n'); source=source.replace(/\r\n/g,'\n');
   for(const {after,before} of pedidoSummaryClientHunks) {
@@ -784,6 +848,13 @@ export function organizacionalRemainder(file, source) {
  source=produtoCatalogoRemainder(file,source);
  const entry=entries[file]; if(!entry) return source;
  let result=source.replace(/\r\n/g,'\n');
+ if(file==='server/src/repositories/postgresClienteRepository.ts' && result.includes('  private async setActive(')){
+  const reviewed="  private async setActive(scope: Scope, id: string, active: boolean, executor?: DbQueryExecutor): Promise<Cliente | null> {\n    if (!executor) return this.db.withTransaction(query => this.setActive(scope, id, active, query));\n    const current = await this.getById(scope, id, executor, { forUpdate: true });\n    if (!current) return null;\n    const result = await executor.query(\n      `UPDATE clientes SET ativo=$1, status=$2\n       WHERE group_id=$3 AND id=$4\n       RETURNING *, to_char(updated_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"') AS cliente_updated_at_canonical`,\n      [active, active ? 'Ativo' : 'Inativo', scope.groupId, id],\n    );\n    const row = result.rows[0] as Record<string, unknown> | undefined;\n    return row ? mapCliente(row) : null;\n  }\n\n  softDelete(scope: Scope, id: string,executor?:DbQueryExecutor) {\n    return this.setActive(scope, id, false, executor);\n  }\n\n  restore(scope: Scope, id: string,executor?:DbQueryExecutor) {\n    return this.setActive(scope, id, true, executor);\n  }\n\n";
+  const historical="  softDelete(scope: Scope, id: string,executor?:DbQueryExecutor) {\n    return this.update(scope, id, { ativo: false, status: 'Inativo' },executor);\n  }\n\n  restore(scope: Scope, id: string,executor?:DbQueryExecutor) {\n    return this.update(scope, id, { ativo: true, status: 'Ativo' },executor);\n  }\n\n";
+  assert.equal(result.split(reviewed).length,2,'Exact Cliente lifecycle update');
+  result=result.replace(reviewed,()=>historical);
+ }
+
  const supplierReadOnly = {
   'server/src/app.ts': [
    'const fornecedorService = (config.fornecedorHttpEnabled === true || config.fornecedorHttpReadOnly === true) && !useMemory',
@@ -797,6 +868,24 @@ export function organizacionalRemainder(file, source) {
  if(supplierReadOnly && result.includes(supplierReadOnly[0])){
   assert.equal(result.split(supplierReadOnly[0]).length,2,'Exact supplier read-only wiring');
   result=result.replace(...supplierReadOnly);
+ }
+ if(file==='src/components/cadastros/VisualizadorUniversalEntidadeV24.jsx') {
+  const supplierDetailHunks = [
+   [
+    "import FornecedorHttpDetalheDialog from '@/components/cadastros/fornecedor/FornecedorHttpDetalheDialog';",
+    "import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';",
+   ],
+   [
+    "      <FornecedorHttpDetalheDialog\n        open={showSupplierDetail}\n        onClose={() => setSupplierDetail(null)}\n        isPending={supplierDetailQuery.isPending}\n        isError={supplierDetailQuery.isError}\n        data={supplierDetailQuery.data}\n      />",
+    "      {showSupplierDetail && (\n        <Dialog open onOpenChange={open => { if (!open) setSupplierDetail(null); }}>\n          <DialogContent>\n            <DialogHeader><DialogTitle>Fornecedor</DialogTitle></DialogHeader>\n            {supplierDetailQuery.isPending && <span>Carregando...</span>}\n            {supplierDetailQuery.isError && <p role=\"alert\">Não foi possível consultar o fornecedor.</p>}\n            {supplierDetailQuery.data && (\n              <dl className=\"grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm\">\n                {[[\"codigo\", \"Código\"], [\"nome\", \"Nome\"], [\"razao_social\", \"Razão social\"],\n                  [\"nome_fantasia\", \"Nome fantasia\"], [\"status\", \"Status\"]].map(([field, label]) => (\n                  <React.Fragment key={field}>\n                    <dt className=\"text-slate-500\">{label}</dt>\n                    <dd className=\"min-w-0 break-words\">{supplierDetailQuery.data[field] || \"—\"}</dd>\n                  </React.Fragment>\n                ))}\n              </dl>\n            )}\n          </DialogContent>\n        </Dialog>\n      )}",
+   ],
+  ];
+  for (const [reviewed, historical] of supplierDetailHunks) {
+   if (result.includes(reviewed)) {
+    assert.equal(result.split(reviewed).length, 2, 'Exact FornecedorHttpDetalheDialog hunk');
+    result = result.replace(reviewed, () => historical);
+   }
+  }
  }
  if(file==='tests/legado-importador-consolidacao.test.js') {
   const approved="  // Include the reviewed 046 migration, while still rejecting any other catalogue change.\n  assert.equal(execFileSync('git',['diff','7d69e43ab','--','server/migrations'],{encoding:'utf8'}),'');\n";
@@ -817,5 +906,6 @@ export function organizacionalSourceForPath(file, source) {
  if(typeof source!=='string') return source;
  const name=decodeURIComponent(String(file)).replaceAll('\\','/');
  const key=Object.keys(entries).find(k=>name===k||name.endsWith('/'+k));
+ if (key === 'server/src/repositories/postgresClienteRepository.ts') source = clienteEmpresaPatchRemainder(source);
  return key?organizacionalRemainder(key,source):source;
 }

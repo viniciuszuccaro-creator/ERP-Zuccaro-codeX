@@ -68,7 +68,8 @@ test('Cadastros Gerais: inicio sem consulta; sem contexto nao fabrica total zero
   const page = read('src/pages/Cadastros.jsx');
   assert.match(page, /\[acordeonAberto, setAcordeonAberto\] = useState\(\[\]\)/);
   assert.match(page, /window.id === activeWindowId && !window.isMinimized/);
-  assert.match(page, /useCadastrosAllCounts\(podeVerCadastros && cadastroSelecionado && abaGerenciamento === "cadastros" \? acordeonAberto : \[\]\)/);
+  assert.match(page, /useCadastrosAllCounts\(podeVerCadastros && cadastroSelecionado && abaGerenciamento === "cadastros" \? acordeonAberto : \[\], entidadeSelecionada\)/);
+  assert.match(src, /\.filter\(entity => entity === selectedEntity\)/);
   assert.match(src, /const enabled = contextoValido && Boolean\(entitiesKey\)/);
   assert.match(src, /\benabled,\s*queryFn:/);
   assert.match(src, /entities: entitiesKey\.split\(","\)/);

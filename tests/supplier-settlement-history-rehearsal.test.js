@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { bindSupplierSettlementHmlWrite, bindSupplierSettlementHmlPreflight, bindSupplierSettlementRehearsal, verifySupplierHistoryLinks } from '../scripts/legado/supplier-settlement-history-rehearsal.mjs';
+import { bindSupplierSettlementRehearsal, verifySupplierHistoryLinks } from '../scripts/legado/supplier-settlement-history-rehearsal.mjs';
 
 const groupId = '11111111-1111-4111-8111-111111111111';
 const empresaId = '22222222-2222-4222-8222-222222222222';
@@ -16,14 +16,16 @@ function fixture(options = {}) {
       relatorio: 1, fornecedor: 2, nota: 3, dataBaixa: 4, sequenciaHex: '31', valor: '12.30' }],
     ...options.manifest,
   }));
+  const expectedSha = createHash('sha256').update(bytes).digest('hex');
+  let archived = 0;
   const calls = [];
   const targetPin = { cluster_id: '12345', database_oid: '123', schema_oid: '456', role: 'history_runner' };
   let probes = 0;
-  const q = { query: async text => {
+  const q = { query: async (text, args) => {
     if (text.includes('current_database()')) {
       assert.match(text, /current_schemas\(false\)::text\[\] AS schemas/);
       return { rows: [{
-      db: options.database ?? 'erp_history_rehearsal', schema: 'history_test', restricted: true, can_login: options.canLogin ?? true,
+      db: options.database ?? 'erp_history_rehearsal', schema: 'history_test', restricted: true,
       ...targetPin, login: targetPin.role, schemas: ['history_test', 'pg_catalog'],
       ...(++probes === 2 && options.drift ? options.drift : {}),
       }] };
@@ -32,15 +34,25 @@ function fixture(options = {}) {
       calls.push('verify-links');
       return { rows: [{ ordinal: 1, supplierId: options.supplierId }] };
     }
+    if (options.expectedRows && text.includes('legacy_supplier_settlement_history')) {
+      assert.equal(args[3], expectedSha);
+      assert.deepEqual(JSON.parse(args[4]), options.expectedRows);
+    }
     if (text.includes('AS occupied')) {
       calls.push('read-history');
+      if (options.expectedRows) assert.deepEqual(JSON.parse(args[4]), options.expectedRows);
       return { rows: [{ existing: options.replay ? 1 : 0, occupied: options.conflict || options.replay ? 1 : 0 }] };
     }
     if (text.includes('INSERT INTO')) { calls.push('insert'); return { rowCount: options.replay ? 0 : 1 }; }
-    if (text.includes('FILTER')) return { rows: [{ n: options.conflict ? 0 : 1, archived: 0 }] };
+    if (text.includes('UPDATE legacy_supplier_settlement_history h SET archived=true')) {
+      calls.push('archive');
+      archived = 1;
+      return { rowCount: 1 };
+    }
+    if (text.includes('FILTER')) return { rows: [{ n: options.conflict ? 0 : 1, archived }] };
     return {};
   } };
-  return { calls, input: { bytes, targetPin, expectedSha: createHash('sha256').update(bytes).digest('hex'),
+  return { calls, input: { bytes, targetPin, expectedSha,
     ctx: { groupId, empresaId, actorId },
     db: { withTenantContext: (_, fn) => fn(), withTransaction: fn => fn(q) },
     authorize: async (_, mode, tx) => { assert.equal(tx, q); calls.push(mode); },
@@ -55,6 +67,48 @@ test('rejects a changed hash, payable manifest, or non-rehearsal database', asyn
   const live = fixture({ database: 'hml344_restore_20261104' });
   await assert.rejects(bindSupplierSettlementRehearsal(live.input)({ mode: 'apply' }), /HISTORY_REHEARSAL_DESTINATION_REQUIRED/);
   assert.deepEqual(live.calls, []);
+});
+
+for (const mode of ['apply', 'preflight']) {
+  for (const field of ['relatorio', 'fornecedor', 'nota', 'dataBaixa']) {
+    test(`${mode} rejects an overflowing ${field} in row two before the first transaction`, async () => {
+      const first = JSON.parse(fixture().input.bytes).rows[0];
+      first.supplierLink = { sourceSupplier: first.fornecedor, sourceSystem: 'EXETPS', legacyCode: '00002', supplierId: actorId };
+      const second = { ...first, sequenciaHex: '32', [field]: 2147483648 };
+      second.supplierLink = { ...first.supplierLink, sourceSupplier: second.fornecedor };
+      const { input, calls } = fixture({ manifest: { count: 2, rows: [first, second] }, supplierId: actorId });
+      input.db.withTransaction = () => assert.fail('overflow opened a transaction');
+      const checkpoints = [];
+      await assert.rejects(bindSupplierSettlementRehearsal(input)({
+        mode, batchSize: 1, onCommitted: c => checkpoints.push(c),
+      }), /HISTORY_INVALID_MANIFEST/);
+      assert.deepEqual(calls, []);
+      assert.deepEqual(checkpoints, []);
+    });
+  }
+
+  test(`${mode} accepts the PostgreSQL integer maximum without changing the snapshot`, async () => {
+    const max = 2147483647;
+    const rows = [{ ...JSON.parse(fixture().input.bytes).rows[0],
+      relatorio: max, fornecedor: max, nota: max, dataBaixa: max,
+      supplierLink: { sourceSupplier: max, sourceSystem: 'EXETPS', legacyCode: String(max), supplierId: actorId } }];
+    const { input } = fixture({ manifest: { rows }, supplierId: actorId, expectedRows: rows });
+    assert.deepEqual(await bindSupplierSettlementRehearsal(input)({ mode, batchSize: 1 }),
+      mode === 'apply' ? { processed: 1, changed: 1 } : { processed: 1, existing: 0, pending: 1 });
+  });
+}
+
+test('reverse can archive the first committed block of an old partial run with the original manifest hash', async () => {
+  const first = JSON.parse(fixture().input.bytes).rows[0];
+  const rows = [first, { ...first, sequenciaHex: '32', relatorio: 2147483648 }];
+  const { input, calls } = fixture({ manifest: { count: 2, rows }, expectedRows: [first] });
+  const checkpoints = [];
+  await assert.rejects(bindSupplierSettlementRehearsal(input)({ mode: 'reverse', batchSize: 1, onCommitted: c => {
+    checkpoints.push(c);
+    throw new Error('INTERRUPTED_AFTER_COMMIT');
+  } }), /INTERRUPTED_AFTER_COMMIT/);
+  assert.deepEqual(checkpoints, [{ offset: 0, changed: 1 }]);
+  assert.deepEqual(calls, ['reverse', 'archive', 'inactivate']);
 });
 
 test('fails closed before authorizing the next batch when its destination changes', async () => {
@@ -189,6 +243,75 @@ test('preflight reconciles exact history and verifies supplier links without wri
   await assert.rejects(bindSupplierSettlementRehearsal(conflict.input)(runOptions), /HISTORY_CONFLICT_OR_ARCHIVED/);
   assert.deepEqual(conflict.calls, ['apply', 'verify-links', 'read-history']);
   await assert.rejects(bindSupplierSettlementRehearsal(fixture().input)(runOptions), /HISTORY_SUPPLIER_LINK_COVERAGE/);
+});
+
+test('preflight counts both UUID spellings of the same company and excludes another company', async () => {
+  const company = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+  const manifest = JSON.parse(fixture().input.bytes);
+  const row = { ...manifest.rows[0], empresaId: company,
+    supplierLink: { sourceSupplier: 2, sourceSystem: 'EXETPS', legacyCode: '00002', supplierId: actorId } };
+  manifest.rows = [row, { ...row, empresaId: company.toUpperCase(), sequenciaHex: '32' },
+    { ...row, empresaId, sequenciaHex: '33' }];
+  manifest.count = manifest.rows.length;
+
+  const valid = fixture({ manifest, supplierId: actorId });
+  valid.input.ctx.empresaId = company;
+  assert.deepEqual(await bindSupplierSettlementRehearsal(valid.input)({ mode: 'preflight' }),
+    { processed: 2, existing: 0, pending: 2 });
+  assert.deepEqual(valid.calls, ['apply', 'verify-links', 'read-history']);
+
+  const divergent = fixture({ manifest: { ...manifest, rows: [
+    row, { ...manifest.rows[1], supplierLink: { ...row.supplierLink, supplierId: empresaId } },
+    manifest.rows[2],
+  ] } });
+  divergent.input.ctx.empresaId = company;
+  assert.throws(() => bindSupplierSettlementRehearsal(divergent.input), /HISTORY_SUPPLIER_LINK_MISMATCH/);
+  assert.deepEqual(divergent.calls, []);
+});
+
+test('rejects a company UUID supplied as an array before any transaction', () => {
+  const manifest = JSON.parse(fixture().input.bytes);
+  manifest.rows.push({ ...manifest.rows[0], empresaId: [empresaId], sequenciaHex: '32' });
+  manifest.count = manifest.rows.length;
+  const invalid = fixture({ manifest });
+  invalid.input.db.withTransaction = () => assert.fail('invalid manifest must not open a transaction');
+  assert.throws(() => bindSupplierSettlementRehearsal(invalid.input), /HISTORY_INVALID_MANIFEST/);
+  assert.deepEqual(invalid.calls, []);
+});
+
+test('supplier UUID matches PostgreSQL lowercase output without rewriting the source link', async () => {
+  const supplierId = 'abcdefab-abcd-4abc-8abc-abcdefabcdef';
+  const link = { sourceSystem: 'EXETPS', legacyCode: '00002', supplierId: supplierId.toUpperCase() };
+  const original = JSON.stringify([link]);
+  const result = id => ({ query: async (_, args) => {
+    assert.deepEqual(args, [groupId, original]);
+    return { rows: [{ ordinal: 1, supplierId: id }] };
+  } });
+  assert.equal(await verifySupplierHistoryLinks(result(supplierId), groupId, [link]), 1);
+  for (const id of [null, [supplierId], actorId]) {
+    await assert.rejects(verifySupplierHistoryLinks(result(id), groupId, [link]), /HISTORY_SUPPLIER_LINK_MISMATCH/);
+  }
+});
+
+test('preflight matches mixed-case supplier UUIDs in one block and keeps literal snapshots', async () => {
+  const supplierId = 'abcdefab-abcd-4abc-8abc-abcdefabcdef';
+  const row = JSON.parse(fixture().input.bytes).rows[0];
+  const link = { sourceSupplier: 2, sourceSystem: 'EXETPS', legacyCode: '00002', supplierId };
+  const rows = [{ ...row, supplierLink: link },
+    { ...row, sequenciaHex: '32', supplierLink: { ...link, supplierId: supplierId.toUpperCase() } }];
+  const { input, calls } = fixture({ manifest: { count: 2, rows }, supplierId, expectedRows: rows });
+  assert.deepEqual(await bindSupplierSettlementRehearsal(input)({ mode: 'preflight' }),
+    { processed: 2, existing: 0, pending: 2 });
+  assert.deepEqual(calls, ['apply', 'verify-links', 'read-history']);
+  for (const delta of [{ sourceSystem: 'exetps' }, { legacyCode: '2' }, { supplierId: actorId }]) {
+    const changed = { ...rows[1], supplierLink: { ...link, ...delta } };
+    const invalid = fixture({ manifest: { count: 2, rows: [rows[0], changed] } });
+    assert.throws(() => bindSupplierSettlementRehearsal(invalid.input), /HISTORY_SUPPLIER_LINK_MISMATCH/);
+  }
+  for (const id of [null, [supplierId]]) {
+    const invalid = fixture({ manifest: { rows: [{ ...row, supplierLink: { ...link, supplierId: id } }] } });
+    assert.throws(() => bindSupplierSettlementRehearsal(invalid.input), /HISTORY_SUPPLIER_LINK_INVALID/);
+  }
 });
 
 test('HML preflight checks physical destination before reading links and records no write', async () => {

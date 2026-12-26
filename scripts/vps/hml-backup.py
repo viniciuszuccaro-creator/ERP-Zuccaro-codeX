@@ -163,6 +163,21 @@ class Snapshot:
             require(line.startswith(b'{') and line.endswith(b'}'), 'SNAPSHOT_ROW_INVALID')
             yield line
 
+    def proof_session(self):
+        return json.loads(self.query(
+            "SELECT json_build_object("
+            "'timeZone', current_setting('TimeZone'), "
+            "'dateStyle', current_setting('DateStyle'), "
+            "'intervalStyle', current_setting('IntervalStyle'), "
+            "'extraFloatDigits', current_setting('extra_float_digits'), "
+            "'byteaOutput', current_setting('bytea_output'), "
+            "'serverEncoding', current_setting('server_encoding'), "
+            "'serverVersion', current_setting('server_version_num'), "
+            "'collation', d.datcollate, 'ctype', d.datctype, "
+            "'localeProvider', d.datlocprovider, 'icuLocale', d.daticulocale, "
+            "'collationVersion', d.datcollversion) "
+            "FROM pg_database d WHERE d.datname = current_database()"))
+
     def table_proof(self, schema, table):
         return row_proof(self.rows(table_rows_query(schema, table)))
 
@@ -257,6 +272,7 @@ def backup(c):
             temp = pathlib.Path(temp)
             with contextlib.closing(Snapshot(db)) as snapshot:
                 schema = c['schema']
+                proof_session = snapshot.proof_session()
                 tables = json.loads(snapshot.query("SELECT COALESCE(json_agg(table_name ORDER BY table_name),'[]') "
                     f"FROM information_schema.tables WHERE table_schema='{schema}' AND table_type='BASE TABLE'"))
                 require(tables, 'NO_HML_TABLES')
@@ -278,7 +294,7 @@ def backup(c):
             db.run('dropdb', [verify_db])
             write_json(temp / 'recovery.private.json', {'database': c['database'], 'schema': schema,
                 'cluster': c['cluster'], 'image': c['image'], 'proofs': proofs,
-                'sourceSnapshot': snapshot.token, 'restoreVerified': True})
+                'sourceSnapshot': snapshot.token, 'proofSession': proof_session, 'restoreVerified': True})
             pending = root / ('.' + name + '.partial')
             with tarfile.open(pending, 'w') as tar:
                 for file in sorted(temp.iterdir()):

@@ -1,17 +1,32 @@
 import type { DbClient, DbQueryExecutor } from '../db/client.js';
 import { reserveEntityCodigo } from './reserveEntityCodigo.js';
-import { fornecedorRowSchema, type FornecedorImport, type Fornecedor } from './fornecedorTypes.js';
+import { fornecedorPatchFields, fornecedorRowSchema, type FornecedorImport, type Fornecedor, type FornecedorPatch } from './fornecedorTypes.js';
 
 /** Existing master fields, not a second entity store or opaque payload table. */
 export class PostgresFornecedorRepository {
   constructor(readonly db: DbClient) {}
 
   async list(groupId: string, search: string, limit: number, offset: number, q: DbQueryExecutor) {
-    const result = await q.query<Pick<Fornecedor, 'id' | 'codigo' | 'nome' | 'razao_social' | 'nome_fantasia' | 'status' | 'ativo'>>(
-      `SELECT id,codigo,nome,razao_social,nome_fantasia,status,ativo FROM fornecedores
-       WHERE group_id=$1 AND ($2='' OR strpos(lower(concat_ws(' ',codigo,nome,razao_social,nome_fantasia)),lower($2))>0)
-       ORDER BY codigo,id LIMIT $3 OFFSET $4`, [groupId, search, limit + 1, offset]);
-    return { items: result.rows.slice(0, limit), hasMore: result.rows.length > limit };
+    type ListItem = Pick<Fornecedor, 'id' | 'codigo' | 'nome' | 'razao_social' | 'nome_fantasia' | 'status' | 'ativo'>;
+    const { rows: [page] } = await q.query<{ items: ListItem[]; total: string }>(
+      `WITH matching AS (
+         SELECT id,codigo,nome,razao_social,nome_fantasia,status,ativo FROM fornecedores
+         WHERE group_id=$1 AND ($2='' OR strpos(lower(concat_ws(' ',codigo,nome,razao_social,nome_fantasia)),lower($2))>0)
+       ), page AS (
+         SELECT * FROM matching ORDER BY ($2 <> '' AND lower(codigo) = lower($2)) DESC, codigo, id LIMIT $3 OFFSET $4
+       )
+       SELECT coalesce(json_agg(page ORDER BY ($2 <> '' AND lower(codigo) = lower($2)) DESC, codigo, id), '[]'::json) AS items,
+         (SELECT count(*) FROM matching) AS total
+       FROM page`, [groupId, search, limit, offset]);
+    const total = Number(page.total);
+    return { items: page.items, total, hasMore: offset + page.items.length < total };
+  }
+
+  async count(groupId: string, q: DbQueryExecutor) {
+    const { rows } = await q.query<{ total: string; ativos: string }>(
+      'SELECT count(*) AS total, count(*) FILTER (WHERE ativo) AS ativos FROM fornecedores WHERE group_id=$1',
+      [groupId]);
+    return { total: Number(rows[0].total), ativos: Number(rows[0].ativos) };
   }
 
   async byIdentity(groupId: string, source: string, legacy: string, q: DbQueryExecutor) {
@@ -45,6 +60,18 @@ export class PostgresFornecedorRepository {
     const r = await q.query(sql, [...values, groupId, actor, data.status === 'Ativo']);
     if (r.rowCount !== 1) throw new Error('FORNECEDOR_INSERT_FAILED');
     return this.decode(r.rows[0]);
+  }
+  async update(groupId: string, actor: string, id: string, revision: number,
+    data: Pick<Fornecedor, keyof FornecedorPatch>, fields: (keyof FornecedorPatch)[], q: DbQueryExecutor) {
+    if (!fields.length || fields.some(field => !Object.hasOwn(fornecedorPatchFields.shape, field))) {
+      throw new Error('FORNECEDOR_INVALID_UPDATE_FIELDS');
+    }
+    const assignments = fields.map((field, index) => `"${field}"=$${index + 5}`);
+    const result = await q.query(`UPDATE fornecedores SET ${assignments.join(', ')},
+      updated_by=$1, updated_at=now(), revision=revision+1
+      WHERE group_id=$2 AND id=$3 AND revision=$4 RETURNING *`,
+    [actor, groupId, id, revision, ...fields.map(field => data[field])]);
+    return result.rows[0] ? this.decode(result.rows[0]) : null;
   }
   async deactivate(groupId: string, actor: string, id: string, revision: number, q: DbQueryExecutor) {
     const r = await q.query(`UPDATE fornecedores SET ativo=false,status='Inativo',updated_by=$1,
