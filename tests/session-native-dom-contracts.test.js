@@ -115,3 +115,34 @@ test('actual mirror input contract accepts the complete producer projection and 
   assert.equal(errors.length,invalid.length,JSON.stringify(errors.map(error=>ts.flattenDiagnosticMessageText(error.messageText,'\n'))));
   assert.deepEqual(errors.map(error=>error.file.getLineAndCharacterOfPosition(error.start).line),invalid.map((_,index)=>first+index));
 });
+
+test('delivery date suggestion saves the date and reports both lead times', () => {
+  const file = 'src/components/comercial/LogisticaEntregaTab.jsx';
+  const ast = ts.createSourceFile(file, read(file), ts.ScriptTarget.Latest, true, ts.ScriptKind.JSX);
+  let handler;
+  function visit(node) {
+    if (ts.isVariableDeclaration(node) && node.name.getText(ast) === 'sugerirDataEntrega') {
+      handler = node.initializer;
+    }
+    ts.forEachChild(node, visit);
+  }
+  visit(ast);
+  assert.ok(handler);
+  const formData = { itens_corte_dobra: [{}] };
+  let saved;
+  let message;
+  const clock = class extends Date {
+    constructor() { super(2026, 0, 8, 12); }
+  };
+  const run = new Function('formData', 'setFormData', 'toast', 'Date', `return (${handler.getText(ast)});`)(
+    formData,
+    update => { saved = update(formData); },
+    { success: value => { message = value; } },
+    clock,
+  );
+  run();
+  const expected = new clock();
+  expected.setDate(expected.getDate() + 10);
+  assert.deepEqual(saved, { ...formData, data_prevista_entrega: expected.toISOString().split('T')[0] });
+  assert.match(message, /7 dias de produção \+ 3 dias de frete/);
+});
