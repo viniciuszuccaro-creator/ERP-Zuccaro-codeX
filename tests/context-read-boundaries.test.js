@@ -112,7 +112,12 @@ test('three real five-argument consumers forward the requested field through the
     let call;
     function visit(node) { if (ts.isCallExpression(node) && node.expression.getText(ast) === 'filtrarPorContexto' && node.arguments.length === 5) { assert.ok(call === undefined); call = node; } ts.forEachChild(node, visit); }
     visit(ast); assert.ok(call);
-    await new Function('filtrarPorContexto', `return ${call.getText(ast)};`)(filter);
+    // Fiscal.jsx usa FISCAL_NOTAS_LIST_LIMIT no 4º arg — injetar no eval isolado.
+    await new Function(
+      'filtrarPorContexto',
+      'FISCAL_NOTAS_LIST_LIMIT',
+      `return ${call.getText(ast)};`,
+    )(filter, limit);
     assert.deepEqual(h.fields, [campo]);
     assert.deepEqual(h.calls[0][1], { entityName: entity, filter: expected(scope, {}, campo, entity === 'Fornecedor'), sortField: 'created_date', sortDirection: 'desc', limit });
   }
