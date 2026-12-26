@@ -12298,3 +12298,17 @@ Checklist inicial:
 | Multiempresa | Recuperacao manual rejeita Grupo/Empresa incoerentes e IDs duplicados; nenhuma carga operacional afetada |
 | Testes | Foco 4/4, audit:baseline, lint, build e diff-check PASS; `dist` sem os dois assets. `npm test` raiz falha em guards bash/VPS no Windows; typecheck raiz falha amplamente fora do diff. Sem WSL/Docker local; CI Linux e gate de merge pendentes |
 | Pendencia | PR/CI/revisao e gate de implantacao; preparar limpeza de historico sem executar force-push nesta etapa |
+
+## Notas preservadas da PR #50
+
+## #50 STATUS REAL — Onda 5 Pedido origem/canal/idempotency (2026-09-26T20:50Z)
+| Implementado | **SIM** — backfill ORCAMENTO + 23505 canal antes de converted |
+| Testado | **SIM** — service + HTTP + migration order |
+| CI | **SIM** @ `55fc45a0` frontend+backend SUCCESS |
+| Implantado VPS | **NÃO** (migration 025 só após gate) |
+## Comercial 360 / Onda 5 - origem/canal/idempotency no Pedido (2026-09-26T20:50Z)
+- Branch `cursor/comercial360-onda5-pedido-origem-392b` (base `main`; PR #50).
+- Campos aditivos no Pedido canônico: `origem`, `canal`, `external_id`, `idempotency_key`.
+- Backfill: pedidos com `orcamento_id` → `origem=ORCAMENTO` **antes** de DEFAULT/NOT NULL MANUAL.
+- Catch de convert: `rethrowChannelConflict` antes de `ORCAMENTO_ALREADY_CONVERTED` (ambos 23505).
+- Sem módulo paralelo; reutiliza Pedido 017. Migration **não** aplicada em VPS neste lote.
