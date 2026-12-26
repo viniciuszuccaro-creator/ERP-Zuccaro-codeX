@@ -8,8 +8,8 @@ import { pathToFileURL } from 'node:url';
 import { fileManifest } from './package-hml-runtime.mjs';
 
 const candidate = {
-  sha: '3c193c584ef0cd4a6090f8e82c955f467a55a371',
-  archiveSha256: 'be012caef6fd0c7da55bb1fbe12752d8284ec538f1165b21eeb8b4fd4fdcecbb',
+  sha: 'aabbdf099c369b47f3e1ee7cc272c5c064fe03b9',
+  archiveSha256: 'b849388fd3121c0ecaaf470fbe8bf5889d4b26f623d8b53022ffc1fbc0c043dc',
 };
 
 const rollback = {
