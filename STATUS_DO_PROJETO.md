@@ -19003,3 +19003,17 @@ Correção no existente: `mapRegiaoToForm` + versão `updated_at ?? updated_date
 Próximo independente (sem esperar leitores): continua matriz — HistóricoProdutos ainda `filterInContext("Pedido")` em HTTP; OperadorCaixa/CondicaoComercialForm sem reopen canônico. Coordenar leitores com Codex quando publicar.
 (Atualizado 2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #577
+
+## Notas preservadas da PR #577
+## CURSOR — #577 LiveMap CI SUCCESS (2026-11-05 America/Sao_Paulo)
+| **PR / tip** | #577 `5c2e722ef` — frontend + backend + compose **SUCCESS** |
+| **Código** | filterInContext Entrega; fail-closed; STALE_SCOPE |
+| **Fila** | #566–#577 SUCCESS · FF #401 aguarda Codex · Homolog BLOCKED |
+| Fora | merge/deploy · VPS · seed · PR ≠ candidata |
+## CURSOR — LiveMap escopo (2026-11-05 America/Sao_Paulo)
+| **Branch / PR** | `cursor/expedicao-livemap-scope-392b` ← #401 `b888b2c00` |
+| **Código** | filterInContext Entrega; fail-closed sem contexto/perm; STALE_SCOPE |
+| **Testes** | `expedicao-livemap-scope` **2 PASS** |
+| **Fila** | #566–#576 SUCCESS · este PR em CI · FF #401 aguarda Codex |
