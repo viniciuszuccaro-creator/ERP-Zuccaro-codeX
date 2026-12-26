@@ -14,8 +14,9 @@ test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout
   const cliente = entity === 'Cliente';
   const tabelaPreco = entity === 'TabelaPreco';
   const binary = process.env.CHROME_BIN || (process.platform === 'win32'
-    ? 'C:/Program Files/Google/Chrome/Application/chrome.exe' : '/usr/bin/google-chrome');
-  assert.ok(existsSync(binary), 'Chrome existente necessário');
+    ? 'C:/Program Files/Google/Chrome/Application/chrome.exe'
+    : ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].find(existsSync));
+  assert.ok(binary && existsSync(binary), 'Chrome ou Chromium existente necessário');
   const modules = {
     base44Client: `export const isHttpBackendMode=true,isHttpProdutoEnabled=${produto},isHttpClienteListMode=${cliente},isLocalOnlyMode=false,erpBackendMode='http';
       export const getHttpProdutoApi=()=>({
