@@ -12317,3 +12317,20 @@ Checklist inicial:
 | Próximo | CI; vigília candidato final #178; lote seguinte separação/acompanhamento residual se gaps |
 **Arquivos reservados Codex (#178 HEAD `90533c2c`, CI SUCCESS — aguarda candidato final declarado):**  
 `server/src/services/pedidoService.ts`, `orcamentoService.ts`, `orcamentoTypes.ts`, `pedidoTypes.ts`, repos orçamento, `saleIngressContract.ts`, `app.ts`, mig `035_*`, testes orçamento/recibo/runtime08c, `docs/ORDEM_INTEGRACAO_UNICA.md`. Cursor **não tip-porta** nem edita esses arquivos neste lote.
+
+## Notas preservadas da PR #193
+
+## CURSOR — Expedição #193 CI SUCCESS (2026-09-30T16:00Z)
+| Draft PR | **#193** CI SUCCESS |
+| HEAD | `29ef05b8` |
+| Codex #178 | `90533c2c` — candidato, **não** final declarado |
+| Próximo | Harden `RoteirizacaoMapa` contexto fail-closed + filas acompanhamento |
+## CURSOR — Expedição detalhe/separação fail-closed (pós-#192) (2026-09-30T15:55Z)
+| Tip anterior | **#192** filtros CI SUCCESS |
+| Branch | `cursor/expedicao-detalhe-separacao-failclosed-392b` |
+| Draft PR | **#193** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/193 |
+| Escopo | `DetalhesEntregaView` contexto∧ + `assertEntregaOnUpdate`/`hasProvaEntrega` + data cliente; `SeparacaoConferencia` + `assertSeparacaoOnCreate` |
+| Não tocado | Pedido/Orçamento services Codex; mig 026/035; Armado/Corte |
+| Testes | expedicao-entrega-policy 17/17 |
+| Colisão | Sem tip-port #178; sem merge/VPS |
+| Próximo | CI; vigília candidato final #178 |
