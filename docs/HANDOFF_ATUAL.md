@@ -8528,3 +8528,16 @@ Fechou provas Regiao (switch/dirty/late/boundId). Pacote: OperadorCaixa e Condic
 Remarge #353 ← Codex `e916d467` em `8d0580e1` (branch Codex intacta). Parecer 4/4 APROVADO no código real (Marca updated_at, contatos absence, sessionIdentity, stage48 dois hunks). WIP leitores Orçamento Codespace **não sincronizado/não alterado**.
 Pacote indep.: `RegiaoAtendimentoForm` — reopen HTTP `updated_at`, `mapRegiaoToForm` anti-wipe aninhados, boundId no submit. Testes `cursor-regiao-reopen` 8 PASS. Sem deploy/carga/merge main.
 (2026-10-26 18:14 America/Sao_Paulo)
+
+## Notas preservadas da PR #402
+
+## CURSOR — #402 CI SUCCESS tip deed8bee4 (2026-10-29 07:31 America/Sao_Paulo)
+- PR **#402** tip **`deed8bee4`** — CI SUCCESS `40857332994` / `40857323487`. **≠ aprovação/merge.**
+- Sky+idOnly: ParametroCaixa/Portal/NFe/Conciliação/OrigemPedido. CentroOperacao = golden ID-only (sky adiado).
+- Base #397 `754a05cfa` / código `83499de99`. Composição #401 `8026b2298` SUCCESS isolada.
+- Próximo indep.: Gateway/TabelaFiscal residual. Sem deploy/carga.
+## CURSOR — lote indep. param sky/reopen (2026-10-29 07:35 America/Sao_Paulo)
+- Branch `cursor/cadastros-param-sky-reopen-392b` sobre tip #397 `754a05cfa`.
+- Sky + ID técnico: CaixaDiario, PortalCliente, RecebimentoNFe, Conciliação, OrigemPedido; CentroOperacao ID-only.
+- Não toca branches reservadas ApiExterna/Roteirizacao/ChatbotCanal.
+- Evidência `docs/evidence/cadastros-param-sky-reopen-20261029.txt`. Sem deploy/carga.

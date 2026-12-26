@@ -18529,3 +18529,22 @@ Defeito reproduzível pré-fix: reopen só observava `updated_date`; HTTP com `u
 Correção no existente: `mapRegiaoToForm` + versão `updated_at ?? updated_date` + submit ancora `prevIdRef` (boundId). Sem módulo paralelo; sem tocar Orçamento/Condicao/leitores.
 Próximo independente (sem esperar leitores): continua matriz — HistóricoProdutos ainda `filterInContext("Pedido")` em HTTP; OperadorCaixa/CondicaoComercialForm sem reopen canônico. Coordenar leitores com Codex quando publicar.
 (Atualizado 2026-10-26 18:14 America/Sao_Paulo)
+
+## Notas preservadas da PR #402
+
+## CURSOR — param sky/reopen CI SUCCESS (2026-10-29 07:31 America/Sao_Paulo)
+| PR | **#402** `cursor/cadastros-param-sky-reopen-392b` ← tip #397 `754a05cfa` |
+| **Tip HEAD** | **`deed8bee4`** |
+| CI | SUCCESS runs `40857332994` / `40857323487` — **≠ aprovação/merge** |
+| Escopo | ParametroCaixa/Portal/NFe/Conciliação/OrigemPedido sky+idOnly |
+| Fix CI | CentroOperacao mantido no golden ID-only e36231b3 (sky adiado) |
+| Evidência | `docs/evidence/cadastros-param-sky-reopen-20261029.txt` |
+| Próximo indep. | Gateway/TabelaFiscal residual · demo C360 se franquia |
+| Fora | ApiExterna/Roteirizacao/ChatbotCanal; merge/deploy/carga |
+(2026-10-29 07:31 America/Sao_Paulo)
+## CURSOR — param sky/reopen (lote indep.) (2026-10-29 07:35 America/Sao_Paulo)
+| Branch | `cursor/cadastros-param-sky-reopen-392b` ← tip #397 `754a05cfa` |
+| Escopo | ParametroCaixa/Portal/NFe/Conciliação/OrigemPedido (CentroOperacao ID-only intacto) |
+| Mudança | chrome sky windowMode + ID técnico idOnly; pins RecordState/ID-only preservados |
+| Próximo | Gateway/TabelaFiscal residual · demo C360 se franquia |
+(2026-10-29 07:35 America/Sao_Paulo)
