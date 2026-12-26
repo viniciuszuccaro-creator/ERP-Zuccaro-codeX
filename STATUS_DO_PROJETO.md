@@ -19003,3 +19003,20 @@ Correção no existente: `mapRegiaoToForm` + versão `updated_at ?? updated_date
 Próximo independente (sem esperar leitores): continua matriz — HistóricoProdutos ainda `filterInContext("Pedido")` em HTTP; OperadorCaixa/CondicaoComercialForm sem reopen canônico. Coordenar leitores com Codex quando publicar.
 (Atualizado 2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #515
+
+## Notas preservadas da PR #515
+## CURSOR — #515 FilialForm CI SUCCESS (2026-11-05 America/Sao_Paulo)
+| **Branch / PR** | `cursor/cadastros-filial-form-scope-392b` = **#515** |
+| **Tip CI SUCCESS** | `32f93c80a` · 6/6 |
+| **Delta** | FilialForm · matrizes via filterInContext · select fail-closed |
+| **Paralelos** | #511–#514 · #507–#510 |
+| Fora | FF #401 sem aceite · merge/deploy |
+## CURSOR — FilialForm escopo multiempresa (2026-11-05 America/Sao_Paulo)
+| **Branch / PR** | `cursor/cadastros-filial-form-scope-392b` |
+| **Base** | #401 tip `b888b2c00` |
+| **Delta** | FilialForm · Empresas/matrizes via `filterInContext`; select fail-closed; reopen/sky preservados |
+| **Testes** | `tests/cadastros-filial-form-scope.test.js` |
+| **Paralelos** | #511–#514 CI SUCCESS |
+| Fora | FF #401 · merge/deploy · dados reais |
