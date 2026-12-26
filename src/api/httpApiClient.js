@@ -1229,6 +1229,49 @@ SeparacaoConferencia: {
         unwrap: false,
       });
     },
+    tabelasPreco: (() => {
+      /** @param {string} path @param {Parameters<typeof request>[1]} options */
+      async function requestPrice(path, options) {
+        if (!getScope()?.empresaId) {
+          throw createHttpError(400, { error: { code: 'EMPRESA_ID_REQUIRED' } }, undefined);
+        }
+        const controller = new AbortController();
+        const invalidate = () => controller.abort();
+        const target = typeof window === 'undefined' ? null : window;
+        const signal = options?.signal;
+        target?.addEventListener(HTTP_CONTEXT_CHANGED, invalidate);
+        signal?.addEventListener('abort', invalidate, { once: true });
+        if (signal?.aborted) invalidate();
+        try {
+          return await readFornecedor(path, { ...options, signal: controller.signal });
+        } finally {
+          target?.removeEventListener(HTTP_CONTEXT_CHANGED, invalidate);
+          signal?.removeEventListener('abort', invalidate);
+        }
+      }
+      return {
+        /** @param {Record<string, unknown>} [query] @param {{signal?: AbortSignal}} [options] */
+        list(query, { signal } = {}) {
+          return requestPrice('/api/v1/tabelas-preco', { query, signal, unwrap: false });
+        },
+        /** @param {string} id @param {{signal?: AbortSignal}} [options] */
+        get(id, { signal } = {}) {
+          return requestPrice(`/api/v1/tabelas-preco/${encodeURIComponent(id)}`, { signal });
+        },
+        /** @param {string} id @param {Record<string, unknown>} [query] @param {{signal?: AbortSignal}} [options] */
+        listItens(id, query, { signal } = {}) {
+          return requestPrice(`/api/v1/tabelas-preco/${encodeURIComponent(id)}/itens`, { query, signal, unwrap: false });
+        },
+        /** @param {unknown} body @param {{signal?: AbortSignal}} [options] */
+        create(body, { signal } = {}) {
+          return requestPrice('/api/v1/tabelas-preco', { method: 'POST', body, signal });
+        },
+        /** @param {string} id @param {unknown} body @param {{signal?: AbortSignal}} [options] */
+        update(id, body, { signal } = {}) {
+          return requestPrice(`/api/v1/tabelas-preco/${encodeURIComponent(id)}`, { method: 'PATCH', body, signal });
+        },
+      };
+    })(),
     comercialMasters,
     orcamentos,
     pedidos,
