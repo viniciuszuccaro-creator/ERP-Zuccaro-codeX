@@ -1115,3 +1115,21 @@ Próximo: CostPort BFF real **ou** CreditPort/#63–67 com mig 032 **ou** PDF/an
 | Meta | `entregaAddressRequiredFailClosed` + **Pedido backend HTTP is active** |
 | Testes | local-obra + integration + runtime07b/08c/09 **PASS** |
 Próximo: Data entrega UI gate (B) **ou** multi-select stub (C) **ou** CostPort/PDF sem colidir.
+
+## Notas preservadas da PR #159
+
+## LOTE CURSOR — Pedido Data entrega cliente fail-closed (pós entrega-address) (2026-09-29T22:30Z)
+| Choice | **B** Data entrega cliente — ENTREGA exige hoje+ (fail-closed UI+server) |
+| Branch | `cursor/comercial360-onda5-data-entrega-failclosed-392b` |
+| Base | tip `6d171316` (`cursor/comercial360-onda5-entrega-address-failclosed-392b`) |
+| Tip | feat `1170251f` · branch HEAD após docs |
+| Draft PR | **#159** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda5-entrega-address-failclosed-392b...cursor/comercial360-onda5-data-entrega-failclosed-392b?expand=1 |
+| Meta | `dataEntregaClienteFailClosed` + **Pedido backend HTTP is active** |
+| Testes | UI 14+2 · onda5 data-entrega 6 · runtime07b/08c/09 **PASS** |
+Próximo: multi-select stub (C) **ou** CostPort BFF **ou** PDF/anexos sem colidir.
+| Draft PR | **#159** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda4-margem-ui-failclosed-392b...cursor/comercial360-onda5-entrega-address-failclosed-392b?expand=1 |
+| #135 | `5b559c9a` | #159 | Pedido cancel fail-closed |
+| este | `cursor/comercial360-onda3-list-failclosed-392b` | #159 | List HTTP fail-closed + update CANCELADO |
+- Frente inde#159 Cliente 360 esta somente no workspace local, sem push e sem CI deste codigo; testes focados passaram, suite completa e build local sofreram OOM. Nao apresentar o endpoint como disponivel no remoto ou na VPS.
+- Backup SQL de 21/09/2026 encontrado com 486969 bytes, SHA-256 calculado e marcador de dump completo; restauracao nao testada e backup atualizado ainda #159 para o gate autorizado.
+- Nome do banco da API e `current_database()` nao visiveis na captura; identidade do banco da API ainda #159. Gate C nao aprovado para Auth/canario: API oficial 3080 permanece 07B/`dev_headers`.
