@@ -12338,3 +12338,11 @@ Checklist inicial:
 ## Marco DEV do acesso e atualização da candidata omnicanal (2026-09-27)
 - #101 foi aprovada pelo Cursor, mesclada na main `d02cd012948a597a734573ab0a5a7aed6d604a3b` e validada pela CI push #1209. API e SPA desse SHA foram implantadas em DEV com backup, canário e rollback preservado. O proprietário confirmou que consegue navegar em todo o sistema. Isso não homologa automaticamente fluxos comerciais, fiscais ou integrações externas.
 - #92 incorpora a main `d02cd012948a597a734573ab0a5a7aed6d604a3b`, preservando a correção de acesso e os contratos existentes. Os blobs de migration 025 e 028 permanecem idênticos aos HEADs atuais das PRs #50 e #53. Nenhuma migration 025–033 foi executada em DEV nesta atualização; canais e provedores continuam desligados. Revisão independente e CI do novo HEAD são necessárias antes de integração ou implantação da #92 e da #93 dependente.
+
+## Notas preservadas da PR #102
+
+## Comercial 360 — candidato de reconciliação histórica 026 (2026-09-27)
+- Usuário confirmou navegação pelo ERP após #101 implantada; isso não homologa pedidos, fiscal ou canais. API/SPA oficiais usam `d02cd012948a597a734573ab0a5a7aed6d604a3b`; DEV permanece em migrations001–024 e canais OFF.
+- Auditoria read-only DEV encontrou Pedidos/itens históricos sem snapshot de tipo. Origem Orçamento e `requer_producao=false` não determinam tipo; 026 deve continuar bloqueada até decisão por item baseada em evidência histórica.
+- Candidato em branch Codex independente adiciona aplicação transacional de um plano privado completo: valida banco, Grupo, perfil revisor, cobertura Pedido/Empresa/item e backup; preenche snapshots, executa 026 canônica e audita hash do plano sem publicar IDs/dados. Nenhuma mutation DEV feita. Testes sintéticos PGlite/PostgreSQL CI e revisão Cursor exigidos antes de merge; plano real revisado, backup restaurável e reconciliação exigidos antes de aplicar na VPS.
+- #92/#93 alinhadas à main `d02cd012948a597a734573ab0a5a7aed6d604a3b`, CI runtime/PG verde nos HEADs de alinhamento; revisão Cursor final pendente. 025 idêntica à #50 e 028 à #53 no HEAD consultado; 029–033/grants/provedores e ativação ainda têm gates próprios.
