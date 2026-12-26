@@ -8666,3 +8666,13 @@ Remarge #353 ← Codex `e916d467` em `8d0580e1` (branch Codex intacta). Parecer 
 Pacote indep.: `RegiaoAtendimentoForm` — reopen HTTP `updated_at`, `mapRegiaoToForm` anti-wipe aninhados, boundId no submit. Testes `cursor-regiao-reopen` 8 PASS. Sem deploy/carga/merge main.
 (2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #476
+
+## Notas preservadas da PR #476
+## CURSOR — C360 lacunas + continuidade #401 (2026-11-03 America/Sao_Paulo)
+- Candidata **#401** tip **`b888b2c00`** · CI **5684** SUCCESS 3/3 — não reabrir Contatos/prévia Orc→Pedido/densificação Detalhes.
+- Pacote independente `cursor/comercial360-central-lacunas-392b`: aside proposta remove estoque inventado “30” → **DESCONHECIDO**; evidências continuidade + densificação.
+- PedidoCanonicoPanel mestres já HTTP; remainder “filterInContext mestres” supersedido; residual = unidade_alternativa (contrato) + concorrência submit com Codex.
+- Classificação: apresentação · capacidade (sem alegar estoque) · registros intocados. Sem merge/deploy/VPS/seed/Base44.
+- Próximo indep.: inventário Contatos comercial×Form / matriz recuperação / cadastros sky — sem nova candidata.

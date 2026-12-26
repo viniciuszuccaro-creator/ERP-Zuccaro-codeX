@@ -19003,3 +19003,23 @@ Correção no existente: `mapRegiaoToForm` + versão `updated_at ?? updated_date
 Próximo independente (sem esperar leitores): continua matriz — HistóricoProdutos ainda `filterInContext("Pedido")` em HTTP; OperadorCaixa/CondicaoComercialForm sem reopen canônico. Coordenar leitores com Codex quando publicar.
 (Atualizado 2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #476
+
+## Notas preservadas da PR #476
+## CURSOR — VIGENTE (C360 lacunas + continuidade #401) (2026-11-03 America/Sao_Paulo)
+| **Candidata #401** | tip **`b888b2c00`** · CI **5684** SUCCESS 3/3 (`41465152391`) |
+| **Branch pacote** | `cursor/comercial360-central-lacunas-392b` ← `b888b2c00` (independente; sem nova candidata) |
+| **Aceites ENCERRADOS** | Contatos assertScope/Painel · prévia Codex Orc→Pedido (browser/API/PG sintético) · densificação Detalhes #468/#470 |
+| **Código deste tip** | `OrcamentoProposalAside`: saldo **DESCONHECIDO** (remove inventário “30”) |
+| **Evidência** | `docs/evidence/c360-continuidade-aceites-20261103.txt` · densificação atualizada |
+| **Classificação** | apresentação recuperada (aside) · capacidade: sem alegar estoque · registros: NÃO tocados |
+| **Pedido masters** | já HTTP (`comercialMasters`); remainder “filterInContext mestres” SUPERSEDIDO |
+| Fora | merge main · deploy · VPS · port #453/#446 · seed/legado · Base44 reauth |
+**Testes locais:** `comercial-proposal-aside` **3 PASS**.
+**Residual C360:** unidade_alternativa (contrato) · concorrência submit Codex · surface Central360 · inventário Contatos comercial×Form · homolog #475 BLOCKED.
+**Próximo indep.:** inventário Contatos overlap / cadastros sky residual / matriz apresentação×funcional×registros — sem esperar merge deste PR.
+| **HEAD docs** | tip `b888b2c00` — fila canônica HEAD vs código vs CI vs parecer |
+| **CI SUCCESS tip** | **`b888b2c00`** run **5684** SUCCESS 3/3 — própria do SHA; ≠ herdar ancestral |
+**Delta encerrado no tip:** P1 assertScopeCurrent (ator+sessão) + docs fila; aceites Contatos/prévia Orc→Pedido **não reabrir**.
+**Próximo:** supersedido pelo pacote C360 lacunas 2026-11-03 (aside DESCONHECIDO + continuidade).
