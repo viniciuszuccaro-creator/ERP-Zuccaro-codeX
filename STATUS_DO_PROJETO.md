@@ -2979,3 +2979,9 @@ Arvore original EXETPS: 1.839 arquivos, 2.438.903.826 bytes, todos equivalentes 
 
 - API e web `117b6ac0`, prontidão HTTP 200, retorno `1936c057` preservado. Agendador recuperado com backup `0940a570` restaurado e verificado no HD. Aceite com login pendente. R2 não executado. [Recibo e roteiro](docs/HANDOFF_ATUAL.md).
 
+
+## Notas preservadas da PR #727
+
+## Comercial 360 — frequência nas sugestões de produtos em 13/12/2026
+Na base `283178ab0`, o legado apresentava os 100 pedidos mais recentes como histórico completo. Na prova sintética, A e B empatavam em 50 compras, mas B tinha 51 no histórico completo. Em `SugestoesProdutos.jsx`, a consulta agora usa uma linha extra para detectar a amostra. Acima de 100, a tela indica frequência parcial e o pedido extra fica fora do cálculo. O fluxo HTTP, os filtros e as permissões permanecem iguais.
+Na #601 (7670031847), dois testes falharam antes do ajuste. Depois passaram 5 testes focados, 4 de ligação das telas e 10 cenários de renderização simulada. Aguardam CI, integração e aceite na HML.

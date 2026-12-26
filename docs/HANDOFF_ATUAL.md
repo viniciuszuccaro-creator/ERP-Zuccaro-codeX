@@ -16,3 +16,9 @@ recibos no [STATUS_DO_PROJETO](../STATUS_DO_PROJETO.md). O STATUS também indica
 
 Procedimentos: [publicação e retorno](OPERACAO_DEV_VPS.md#publicação-e-retorno-na-vps-teste),
 [migração e conciliação](../PLANO_GO_LIVE.md#migração-e-conciliação-do-legado).
+
+## Notas preservadas da PR #727
+
+## Comercial 360 — Sugestões pelo histórico em 13/12/2026
+Nuvem — #601 (7670031847), base `283178ab0`. Conferir o CI e testar a composição com #725 e #726, que alteram outras telas. Em `SugestoesProdutos.jsx`, o 101º pedido no legado indica que os 100 pedidos usados no cálculo são uma amostra. A consulta HTTP mantém seu contrato. A verificação de formato ocorre no retorno de `filterInContext`. O hook compartilhado ainda converte respostas internas malformadas em lista vazia.
+HD Externo — sem operação nesta entrega. Após integração e disponibilização autorizada na HML, conferir 100 e 101 pedidos sintéticos na aba de sugestões e a exclusão de itens já presentes no pedido. Aceite pendente.
