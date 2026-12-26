@@ -14,7 +14,7 @@ const hashes={
  [request]:'9e8789398e487531a0999ccbb451c70a20b9a35ec3121291e7385a0aa6d17436',
  [xml]:'05bb711a152d1282df6fdcf13ca0b971903680c6edee70a4774b1c501e5f6d96',
  [cnab]:'21dbf581aff477adc3ae9c67d21158a6609ec7e81335ef421545acac14d1b674',
- [crm]:'7411e59147125363149d393df40bb943720f07bc3b90ad022d703313573accbf',
+ [crm]:'27c712ffb9c150cd19b694c7071def56530b1dd6b0527837b853b37d74f90381',
  [delivery]:'0a2b2991456f4fd8cd86d67a6287fa4a6694fcf56aa7e9f9e950e7292a8f8621',
 };
 for(const file of Object.keys(hashes))test(`${file}: whole stage61 source retained outside exact command/audit hunks`,()=>{

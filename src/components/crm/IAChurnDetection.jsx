@@ -116,6 +116,7 @@ export default function IAChurnDetection({ clientes = [] }) {
     onSuccess: (criadas) => {
       setResultado((prev) => prev ? { ...prev, oportunidades_criadas: criadas.length, lista_criadas: criadas } : prev);
       queryClient.invalidateQueries({ queryKey: ['oportunidades'] });
+      queryClient.invalidateQueries({ queryKey: ['oportunidades-count-crm'] });
       toast.success(`${criadas.length} oportunidade(s) gravadas.`);
     },
     onError: (error) => toast.error(String(error?.message || error)),
