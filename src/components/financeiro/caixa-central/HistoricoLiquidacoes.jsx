@@ -1,31 +1,78 @@
-import React from 'react';
+import React, { useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { useQuery } from '@tanstack/react-query';
 import useContextoVisual from '@/components/lib/useContextoVisual';
 import usePermissions from '@/components/lib/usePermissions';
+import { useUser } from '@/components/lib/UserContext';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { CheckCircle2, TrendingUp, TrendingDown, AlertTriangle } from 'lucide-react';
 
-export default function HistoricoLiquidacoes() {
-  const { filterInContext, empresaAtual, grupoAtual } = useContextoVisual();
+export const HISTORICO_LIQUIDACOES_ENTITY_LIST_CAP = 500;
+const SAO_PAULO_TIMEZONE = 'America/Sao_Paulo';
+
+export function computeHistoricoLiquidacoes(ordensLiquidacao = [], { empresaId = null } = {}) {
+  const lista = Array.isArray(ordensLiquidacao) ? ordensLiquidacao : [];
+  const filtradas = empresaId
+    ? lista.filter((o) => !o?.empresa_id || o.empresa_id === empresaId)
+    : lista;
+
+  const ordensLiquidadas = filtradas.filter((o) => {
+    const st = String(o?.status || '').trim().toUpperCase();
+    return st === 'LIQUIDADO' || st === 'LIQUIDADA';
+  });
+  const ordensCanceladas = filtradas.filter((o) => {
+    const st = String(o?.status || '').trim().toUpperCase();
+    return st === 'CANCELADO' || st === 'CANCELADA';
+  });
+
+  const ordenadas = [...ordensLiquidadas, ...ordensCanceladas].sort((a, b) => {
+    const tA = Date.parse(a?.data_processamento || a?.created_date || '') || 0;
+    const tB = Date.parse(b?.data_processamento || b?.created_date || '') || 0;
+    if (tB !== tA) return tB - tA;
+    return String(a?.id || '').localeCompare(String(b?.id || ''), 'pt-BR');
+  });
+
+  return { ordensLiquidadas, ordensCanceladas, ordenadas };
+}
+
+export default function HistoricoLiquidacoes({ empresaId: empresaIdProp = null } = { empresaId: null }) {
+  const { filterInContext, empresaAtual, grupoAtual, contexto } = useContextoVisual();
   const { hasPermission } = usePermissions();
+  const { user } = useUser();
+
   const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
-  const empresaId = empresaAtual?.id || null;
+  const empresaId = contexto === 'grupo' ? null : (empresaIdProp || empresaAtual?.id || null);
+  const escopoId = empresaId || groupId || 'sem-contexto';
   const contextoValido = Boolean(groupId || empresaId);
+  const scopeKey = `${user?.id || 'anon'}:${contexto || 'empresa'}:${escopoId}`;
   const canViewHistorico = hasPermission('Financeiro', 'Caixa Central', 'visualizar') ||
     hasPermission('Financeiro', 'Caixa', 'visualizar') ||
     hasPermission('Financeiro', null, 'visualizar');
 
-  const { data: ordensLiquidacao = [], isLoading } = useQuery({
-    queryKey: ['caixa-ordens-liquidacao', groupId, empresaId],
-    queryFn: () => filterInContext('CaixaOrdemLiquidacao', {}, '-created_date'),
-    enabled: contextoValido && canViewHistorico
+  const {
+    data: ordensLiquidacao = [],
+    isLoading,
+    isError,
+    error,
+    refetch,
+  } = useQuery({
+    queryKey: ['caixa-ordens-liquidacao', scopeKey],
+    queryFn: async () => {
+      const result = await filterInContext('CaixaOrdemLiquidacao', {}, '-created_date', 9999);
+      return Array.isArray(result) ? result : [];
+    },
+    enabled: contextoValido && canViewHistorico,
   });
 
-  const ordensLiquidadas = ordensLiquidacao.filter(o => o.status === "Liquidado");
-  const ordensCanceladas = ordensLiquidacao.filter(o => o.status === "Cancelado");
+  const amostraTruncada = ordensLiquidacao.length >= HISTORICO_LIQUIDACOES_ENTITY_LIST_CAP;
+
+  const { ordensLiquidadas, ordensCanceladas, ordenadas } = useMemo(
+    () => computeHistoricoLiquidacoes(ordensLiquidacao, { empresaId }),
+    [ordensLiquidacao, empresaId]
+  );
 
   if (isLoading) {
     return (
@@ -37,12 +84,45 @@ export default function HistoricoLiquidacoes() {
     );
   }
 
+  if (!contextoValido || !canViewHistorico) {
+    return (
+      <div className="space-y-4 w-full" data-permission="Financeiro.CaixaCentral.visualizar" data-context-required="true">
+        <Alert className={contextoValido ? 'border-red-300 bg-red-50 text-red-900' : 'border-amber-300 bg-amber-50 text-amber-900'}>
+          <AlertTriangle className="h-5 w-5" />
+          <AlertDescription>
+            {!contextoValido
+              ? 'Selecione grupo ou empresa para visualizar historico de liquidacoes.'
+              : 'Acesso negado: seu perfil não possui permissão para visualizar historico de liquidacoes.'}
+          </AlertDescription>
+        </Alert>
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div className="space-y-4 w-full" data-permission="Financeiro.CaixaCentral.visualizar" data-context-required="true">
+        <Alert className="border-red-300 bg-red-50 text-red-900">
+          <AlertTriangle className="h-5 w-5" />
+          <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
+            <span>Falha ao carregar histórico de liquidações: {error?.message || 'Erro desconhecido'}.</span>
+            <Button type="button" variant="outline" size="sm" onClick={() => refetch()}>
+              Tentar novamente
+            </Button>
+          </AlertDescription>
+        </Alert>
+      </div>
+    );
+  }
+
   return (
-    <Card className="border-0 shadow-md">
-      {(!contextoValido || !canViewHistorico) && (
-        <Alert className="m-4 border-amber-300 bg-amber-50" data-permission="Financeiro.CaixaCentral.visualizar" data-context-required="true">
+    <Card className="border-0 shadow-md" data-permission="Financeiro.CaixaCentral.visualizar" data-context-required="true">
+      {amostraTruncada && (
+        <Alert className="m-4 border-amber-300 bg-amber-50 text-amber-900">
           <AlertTriangle className="h-5 w-5 text-amber-600" />
-          <AlertDescription>Selecione grupo ou empresa e confirme permissao para visualizar historico de liquidacoes.</AlertDescription>
+          <AlertDescription>
+            Amostra limitada aos primeiros {HISTORICO_LIQUIDACOES_ENTITY_LIST_CAP} registros retornados pela API. Os resultados exibidos podem estar parciais.
+          </AlertDescription>
         </Alert>
       )}
       <CardHeader className="bg-slate-50 border-b">
@@ -65,10 +145,10 @@ export default function HistoricoLiquidacoes() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {[...ordensLiquidadas, ...ordensCanceladas].map(ordem => (
-                <TableRow key={ordem.id} className={ordem.status === "Cancelado" ? "opacity-50" : ""}>
+              {ordenadas.map((ordem) => (
+                <TableRow key={ordem.id} className={String(ordem.status || '').trim().toUpperCase().startsWith('CANCELAD') ? 'opacity-50' : ''}>
                   <TableCell className="text-sm">
-                    {ordem.data_processamento ? new Date(ordem.data_processamento).toLocaleString('pt-BR') : '-'}
+                    {ordem.data_processamento ? new Date(ordem.data_processamento).toLocaleString('pt-BR', { timeZone: SAO_PAULO_TIMEZONE }) : '-'}
                   </TableCell>
                   <TableCell>
                     <Badge className={ordem.tipo_operacao === "Recebimento" ? "bg-green-100 text-green-700" : "bg-red-100 text-red-700"}>
