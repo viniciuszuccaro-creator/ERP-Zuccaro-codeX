@@ -13062,3 +13062,19 @@ Diagnóstico: backend CostPort/#47 já no tip; UI adiada por “sem custo invent
 - Testes apos reabertura: aceite incompleto resultou em `FALTAM DADOS`; chave inexistente em `CHAVE INVALIDA`; aceite completo de teste em `PRONTO PARA HOMOLOGACAO`; rejeicao em `REJEITADO`; restauracao final em `#157`.
 - Migration aditiva 021 expande `produto_midias` com status `#157_UPLOAD`, identificador UUID da tentativa, actor, requestId e vencimento; exige esses campos no estado pendente e impede repeticao da tentativa. Preserva dados anteriores, constraints 018-020, RLS/FORCE e privilegios.
 - Objetivo: permitir transicao auditada de metadados #157_UPLOAD vencidos para REJEITADO sem excluir objetos ou perder a chave fisica unica. Nenhuma varredura automatica, DELETE de Storage ou rota HTTP foi habilitada.
+
+## Notas preservadas da PR #158
+
+## LOTE CURSOR — Pedido Entrega endereço fail-closed (pós margem UI) (2026-09-29T22:15Z)
+| Choice | **A** Entrega vs Retirada toggle fail-closed — ENTREGA exige Local/Obra com endereço confirmado; incompleto bloqueia Salvar; Retirada não exige |
+| Branch | `cursor/comercial360-onda5-entrega-address-failclosed-392b` |
+| Base | `origin/cursor/comercial360-onda4-margem-ui-failclosed-392b` tip `3e668170` (#157) |
+| Tip | feat `aad233b1` · branch HEAD após docs |
+| Draft PR | **pendente** — ManagePullRequest indisponível; `gh pr create` 403 write. Abrir: https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda4-margem-ui-failclosed-392b...cursor/comercial360-onda5-entrega-address-failclosed-392b?expand=1 |
+| Escopo | `resolveDeliveryAddressUiState` blockSave na ENTREGA sem seleção/incompleto; painel `PedidoCanonicoPanel` visível na Entrega + Alert required; meta `entregaAddressRequiredFailClosed`; **sem migration** |
+| Meta | `entregaAddressRequiredFailClosed` + preserva **Pedido backend HTTP is active** |
+| Testes | local-obra UI **13/13** + frontend-integration **2/2**; runtime09 **4/4**; runtime08c **6/6**; runtime07b **13/13**; `git diff --check` PASS |
+| Colisão | anexos #59–62; CreditPort/#63–67 mig 032; sem Codex/#104/#48; sem merge/VPS; sem 025–028 |
+| Próximo | **B** Data de Entrega do Cliente UI gate (required when Entrega) **ou** multi-select stub fail-closed **ou** CostPort BFF / PDF-anexos sem colidir |
+Arquivos: `comercialClienteLocalObraHttpUiPolicy.js`, `PedidoCanonicoPanel.jsx`, `server/src/api/router.ts`, `tests/comercial-cliente-local-obra-http-ui-policy.test.js`, `tests/pedido-frontend-integration.test.js`, `server/tests/runtime07b.test.ts`, `server/tests/runtime08c-orcamento-http.test.ts`, `server/tests/runtime09-pedido-http.test.ts`, `STATUS_DO_PROJETO.md`, `docs/HANDOFF_ATUAL.md`.
+Diagnóstico: tip já tinha resumo de endereço pós-seleção, mas ENTREGA sem Local/Obra não bloqueava Salvar (`blockSave:false`) e o painel só aparecia após seleção — gap Onda 5 “endereço confirmado para Entrega”.

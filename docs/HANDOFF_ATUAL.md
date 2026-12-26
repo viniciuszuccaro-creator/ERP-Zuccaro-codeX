@@ -1103,3 +1103,15 @@ Próximo: CreditPort backend (#63/#67) com mig autorizada **ou** margem UI com c
 | Testes | margem-ui-policy + runtime08c/09 meta PASS |
 | Colisão | sem mig; sem anexos #59–62; sem merge/VPS |
 Próximo: CostPort BFF real **ou** CreditPort/#63–67 com mig 032 **ou** PDF/anexos sem colidir.
+
+## Notas preservadas da PR #158
+
+## LOTE CURSOR — Pedido Entrega endereço fail-closed (pós #157 margem) (2026-09-29T22:15Z)
+| Choice | **A** Entrega vs Retirada — endereço obrigatório na Entrega (fail-closed) |
+| Branch | `cursor/comercial360-onda5-entrega-address-failclosed-392b` |
+| Base | `#157` tip `3e668170` (`cursor/comercial360-onda4-margem-ui-failclosed-392b`) |
+| Tip | feat `aad233b1` · branch HEAD após docs |
+| Draft PR | **pendente** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda4-margem-ui-failclosed-392b...cursor/comercial360-onda5-entrega-address-failclosed-392b?expand=1 |
+| Meta | `entregaAddressRequiredFailClosed` + **Pedido backend HTTP is active** |
+| Testes | local-obra + integration + runtime07b/08c/09 **PASS** |
+Próximo: Data entrega UI gate (B) **ou** multi-select stub (C) **ou** CostPort/PDF sem colidir.
