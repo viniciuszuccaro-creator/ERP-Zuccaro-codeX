@@ -29,7 +29,7 @@ const LiquidacaoEmLote = React.lazy(() => import("./LiquidacaoEmLote"));
 
 export default function CaixaCentralLiquidacao({ windowMode = false }) {
   const { filterInContext, empresaAtual, grupoAtual } = useContextoVisual();
-  const { hasPermission, canCreate } = usePermissions();
+  const { hasPermission, canCreate, isLoading: permissionsLoading } = usePermissions();
   const { toast } = useToast();
   const { openWindow } = useWindow();
   const queryClient = useQueryClient();
@@ -45,16 +45,25 @@ export default function CaixaCentralLiquidacao({ windowMode = false }) {
     previousScopeRef.current = contextKey;
     cancelFinanceiroQueriesOnScopeSwitch(queryClient, previousScopeKey);
   }, [contextKey, queryClient]);
-  const canViewCaixa = hasPermission("Financeiro", "Caixa", "visualizar")
+  // Fail-closed: enquanto o perfil carrega, não liberar visão nem tiles sensíveis.
+  const canViewCaixa = !permissionsLoading && (
+    hasPermission("Financeiro", "Caixa", "visualizar")
     || hasPermission("Financeiro", "Caixa Central", "visualizar")
     || hasPermission("Financeiro", null, "visualizar")
-    || hasPermission("Financeiro", null, "ver");
-  const canOpenSensitive = canCreate("Financeiro", "Caixa")
-    || hasPermission("Financeiro", "ContaReceber", "receber")
-    || hasPermission("Financeiro", "ContaReceber", "baixar")
-    || hasPermission("Financeiro", "ContaPagar", "pagar")
-    || hasPermission("Financeiro", "ContaPagar", "baixar");
-  const bloqueado = !contextoValido || !empresaId || !canViewCaixa;
+    || hasPermission("Financeiro", null, "ver")
+  );
+  // Seções canônicas do perfil: contas_receber / contas_pagar (rbacPerfilConfig).
+  // ContaReceber/ContaPagar e "Contas a *" cobrem legado/HTTP; ContaReceber sozinho não aliasa.
+  const tituloReceberSections = ["contas_receber", "Contas a Receber", "ContaReceber"];
+  const tituloPagarSections = ["contas_pagar", "Contas a Pagar", "ContaPagar"];
+  const hasTituloGrant = (sections, actions) =>
+    sections.some((section) => actions.some((action) => hasPermission("Financeiro", section, action)));
+  const canOpenSensitive = !permissionsLoading && (
+    canCreate("Financeiro", "Caixa")
+    || hasTituloGrant(tituloReceberSections, ["receber", "baixar", "liquidar"])
+    || hasTituloGrant(tituloPagarSections, ["pagar", "baixar", "liquidar"])
+  );
+  const bloqueado = permissionsLoading || !contextoValido || !empresaId || !canViewCaixa;
 
   const withContext = (payload = {}) => ({
     ...payload,
@@ -112,8 +121,15 @@ export default function CaixaCentralLiquidacao({ windowMode = false }) {
     { title: "Conciliacao", description: "Matching automatico", icon: FileText, color: "indigo", component: ConciliacaoBancariaTab, windowTitle: "Conciliacao Bancaria", sensitive: true },
     { title: "Historico", description: "Liquidacoes realizadas", icon: FileText, color: "slate", component: HistoricoLiquidacoes, windowTitle: "Historico de Liquidacoes", sensitive: false },
   ];
+  // Tiles sensíveis só montam com permissão (mesmo padrão Cadastro Cliente360) — sem disabled visível.
+  const visibleModules = modules.filter((module) => !module.sensitive || canOpenSensitive);
 
   const handleModuleClick = async (module) => {
+    if (permissionsLoading) {
+      await auditCaixa("bloqueado_permissoes_carregando", false, { modulo_caixa: module.title });
+      toast({ title: "Aguarde o carregamento das permissões.", variant: "destructive" });
+      return;
+    }
     if (!contextoValido || !empresaId) {
       await auditCaixa("bloqueado_sem_contexto", false, { modulo_caixa: module.title });
       toast({ title: "Selecione uma empresa do grupo antes de abrir o Caixa.", variant: "destructive" });
@@ -150,7 +166,13 @@ export default function CaixaCentralLiquidacao({ windowMode = false }) {
         <Alert className="border-amber-300 bg-amber-50">
           <AlertCircle className="w-4 h-4 text-amber-600" />
           <AlertDescription className="flex items-center justify-between gap-3 text-amber-900">
-            <span>{!contextoValido || !empresaId ? "Selecione uma empresa do grupo para operar o Caixa Central." : "Seu perfil nao tem permissao para visualizar o Caixa Central."}</span>
+            <span>{
+              permissionsLoading
+                ? "Carregando permissoes do Caixa Central..."
+                : (!contextoValido || !empresaId
+                  ? "Selecione uma empresa do grupo para operar o Caixa Central."
+                  : "Seu perfil nao tem permissao para visualizar o Caixa Central.")
+            }</span>
             <Button variant="outline" size="sm" disabled data-action="caixa-contexto-bloqueado" data-context-required="group_id,empresa_id">
               Bloqueado
             </Button>
@@ -170,7 +192,7 @@ export default function CaixaCentralLiquidacao({ windowMode = false }) {
       <DistribuicaoFormasPagamento porForma={porForma} />
 
       <Suspense fallback={<div className="p-4 text-sm text-slate-500">Carregando modulos do Caixa...</div>}>
-        <CaixaModulosGrid modules={modules} onModuleClick={handleModuleClick} />
+        <CaixaModulosGrid modules={visibleModules} onModuleClick={handleModuleClick} />
       </Suspense>
     </div>
   );

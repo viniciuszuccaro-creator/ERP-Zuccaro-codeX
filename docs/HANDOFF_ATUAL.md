@@ -16,3 +16,8 @@ recibos no [STATUS_DO_PROJETO](../STATUS_DO_PROJETO.md). O STATUS também indica
 
 Procedimentos: [publicação e retorno](OPERACAO_DEV_VPS.md#publicação-e-retorno-na-vps-teste),
 [migração e conciliação](../PLANO_GO_LIVE.md#migração-e-conciliação-do-legado).
+
+## Notas preservadas da PR #652
+
+## Caixa Central — tiles sensíveis fail-closed (05/12/2026)
+- Nuvem, [PR #652](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/652): tiles sensíveis só com `canOpenSensitive` (`contas_receber`/`contas_pagar` canônicos + legado Conta*/Contas a *); `permissionsLoading` fail-closed. 11/11. Sem Shell/V24/server/Clientes. Roteiro HML: só visualizar → sem Liquidar/Lote; grant canônico baixar → tiles visíveis.
