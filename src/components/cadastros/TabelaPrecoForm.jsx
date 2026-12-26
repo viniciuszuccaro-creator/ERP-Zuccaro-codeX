@@ -5,7 +5,7 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { Loader2 } from "lucide-react";
+import { Loader2, Tags } from "lucide-react";
 import usePermissions from "@/components/lib/usePermissions";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
 import CadastroCodigoRegistroField from "@/components/cadastros/CadastroCodigoRegistroField";
@@ -32,7 +32,7 @@ export default function TabelaPrecoForm({ tabela, item, data, initialData, defau
     data_inicio: new Date().toISOString().split('T')[0],
     data_fim: '',
     ativo: true
-  }, JSON.stringify([dadosIniciais?.id ?? null, dadosIniciais?.updated_date ?? null, grupoAtual?.id ?? null, empresaAtual?.id ?? null, contexto]));
+  }, JSON.stringify([dadosIniciais?.id ?? null, dadosIniciais?.updated_at ?? dadosIniciais?.updated_date ?? null, grupoAtual?.id ?? null, empresaAtual?.id ?? null, contexto]));
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -125,6 +125,16 @@ export default function TabelaPrecoForm({ tabela, item, data, initialData, defau
     </form>
   );
 
-  if (windowMode) return <div className="w-full h-full overflow-auto bg-white p-6">{content}</div>;
+  if (windowMode) {
+    return (
+      <div className="w-full h-full flex flex-col bg-white">
+        <div className="flex items-center gap-3 p-4 border-b bg-gradient-to-r from-sky-50 to-sky-100">
+          <Tags className="w-6 h-6 text-sky-600" />
+          <h2 className="text-lg font-bold text-slate-900">{dadosIniciais ? 'Editar Tabela de Preço' : 'Nova Tabela de Preço'}</h2>
+        </div>
+        <div className="flex-1 overflow-auto p-6">{content}</div>
+      </div>
+    );
+  }
   return content;
 }

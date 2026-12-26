@@ -10,9 +10,18 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { MASTER_CODE_SPECS } from '../src/api/localCadastroMasterPolicy.js';
 import { clienteNavigationRemainder } from './helpers/clienteNavigationRemainder.js';
 import { perfilPolicyRemainder, perfilViewerRemainder } from './helpers/perfilGateRemainder.js';
+import { scopeListCacheRemainder } from './helpers/scopeListCacheRemainder.js';
 
-const forms = ['CadastroFiscal', 'ContatoB2B', 'CentroOperacao', 'GrupoEmpresarial', 'Usuario', 'OperadorCaixa',
-  'MoedaIndice', 'CondicaoComercial', 'ConfiguracaoBoletos', 'Webhook'];
+// Coorte ID-only restante (golden e36231b3). Operador/Condicao/MoedaIndice/ContatoB2B
+// graduaram para useCadastroReopenOnIdentity — cobertos no teste seguinte.
+const forms = ['CadastroFiscal', 'CentroOperacao', 'GrupoEmpresarial', 'Usuario',
+  'ConfiguracaoBoletos', 'Webhook'];
+const graduatedReopen = {
+  OperadorCaixa: 'operadorBoundId',
+  CondicaoComercial: 'condicaoBoundId',
+  MoedaIndice: 'moedaBoundId',
+  ContatoB2B: 'contatoBoundId',
+};
 const read = path => readFileSync(path, 'utf8').replace(/\r\n/g, '\n');
 const head = path => execFileSync('git', ['show', `e36231b3a7e546aa9fd2529abb8d5edb61d8189c:${path}`], { encoding: 'utf8' }).replace(/\r\n/g, '\n');
 const tree = (path, source) => ts.createSourceFile(path, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.JSX);
@@ -52,11 +61,11 @@ test('legacy MASTER_CODE readonly rendering remains equivalent by default', () =
   assert.doesNotMatch(read(fieldPath), /localStorage|sessionStorage|fetch\(|InvokeLLM|createInContext|updateInContext/);
 });
 
-test('ten ID-only additions retain every existing handler context permission and field', () => {
+test('remaining ID-only additions retain every existing handler context permission and field', () => {
   for (const name of forms) {
     assert.equal(Object.hasOwn(MASTER_CODE_SPECS, name), false, `Master code contract must not be hidden: ${name}`);
     const path = `src/components/cadastros/${name}Form.jsx`, source = read(path), ast = tree(path, source);
-    const reopened = ['CadastroFiscal', 'CentroOperacao', 'ContatoB2B', 'GrupoEmpresarial', 'Usuario', 'ConfiguracaoBoletos', 'Webhook'].includes(name);
+    const reopened = ['CadastroFiscal', 'CentroOperacao', 'GrupoEmpresarial', 'Usuario', 'ConfiguracaoBoletos', 'Webhook'].includes(name);
     const found = { imports: 0, fields: 0, reopenImports: 0, reopenCalls: 0 };
     const transform = context => {
       const visit = node => {
@@ -92,13 +101,60 @@ test('ten ID-only additions retain every existing handler context permission and
           expected = expected.replace(before, after);
         }
       }
+      if (name === 'GrupoEmpresarial') {
+        // Delta autorizado: Empresa via filterInContext (sem list unscoped).
+        for (const [before, after] of [
+          ['import { base44 } from "@/api/base44Client";\n', ''],
+          [
+            '  const { empresaAtual, grupoAtual } = useContextoVisual();\n',
+            '  const { empresaAtual, grupoAtual, filterInContext } = useContextoVisual();\n',
+          ],
+          [
+            '  const { data: empresas = [] } = useQuery({\n    queryKey: ["empresas", groupId || "sem-grupo"],\n    queryFn: () => base44.entities.Empresa.list(),\n  });\n',
+            "  // Escopo multiempresa: Empresa via filterInContext (group_id). Sem list unscoped.\n  // enabled exige contexto; erro ≠ zero KPI fabricado.\n  const { data: empresas = [], isError: isErrorEmpresas } = useQuery({\n    queryKey: [\"empresas\", groupId || \"sem-grupo\"],\n    queryFn: () => filterInContext('Empresa', groupId ? { group_id: groupId } : {}, 'razao_social', 500),\n    enabled: contextoValido,\n  });\n",
+          ],
+          [
+            '            {empresasDoGrupo.length === 0 && (\n              <p className="text-sm text-slate-500 text-center py-4">\n                Nenhuma empresa cadastrada\n              </p>\n            )}\n',
+            "            {empresasDoGrupo.length === 0 && (\n              <p className=\"text-sm text-slate-500 text-center py-4\">\n                {isErrorEmpresas\n                  ? 'Contagem de empresas indisponível (erro de carga ≠ zero).'\n                  : 'Nenhuma empresa cadastrada'}\n              </p>\n            )}\n",
+          ],
+        ]) {
+          assert.equal(expected.split(before).length, 2, `GrupoEmpresarial expected hunk missing: ${before.slice(0, 60)}`);
+          expected = expected.replace(before, after);
+        }
+      }
       assert.equal(emit(ts.createPrinter().printFile(transformed.transformed[0])), emit(expected), name);
     } finally { transformed.dispose(); }
   }
 });
 
+test('OperadorCaixa CondicaoComercial MoedaIndice e ContatoB2B graduaram ID-only → reopen canônico com boundId', () => {
+  for (const [name, boundId] of Object.entries(graduatedReopen)) {
+    assert.equal(Object.hasOwn(MASTER_CODE_SPECS, name), false, `Master code contract must not be hidden: ${name}`);
+    const path = `src/components/cadastros/${name}Form.jsx`;
+    const source = read(path);
+    const ast = tree(path, source);
+    assert.match(source, /useCadastroReopenOnIdentity/);
+    assert.match(source, new RegExp(boundId));
+    assert.doesNotMatch(source, /prevUpdatedRef/);
+    assert.doesNotMatch(source, /useCadastroRecordState/);
+    let fields = 0;
+    const visit = (node) => {
+      if (ts.isJsxSelfClosingElement(node) && node.tagName.getText(ast) === 'CadastroCodigoRegistroField') {
+        const attrs = node.attributes.properties;
+        assert.ok(attrs.some(a => a.name?.getText(ast) === 'idOnly' && !a.initializer));
+        assert.equal(attrs.find(a => a.name?.getText(ast) === 'entityId').initializer.expression.getText(ast), boundId);
+        assert.equal(attrs.find(a => a.name?.getText(ast) === 'hasId').initializer.expression.getText(ast), `Boolean(${boundId})`);
+        fields++;
+      }
+      ts.forEachChild(node, visit);
+    };
+    visit(ast);
+    assert.equal(fields, 1, name);
+  }
+});
+
 test('visualizer retains existing contracts after exact alias labels and initial-ID integration hunks', () => {
-  const path = 'src/components/cadastros/VisualizadorUniversalEntidadeV24.jsx', source = clienteNavigationRemainder(perfilViewerRemainder(read(path))), ast = tree(path, source);
+  const path = 'src/components/cadastros/VisualizadorUniversalEntidadeV24.jsx', source = clienteNavigationRemainder(perfilViewerRemainder(scopeListCacheRemainder(read(path)))), ast = tree(path, source);
   const aliases = ['cadastroFiscal', 'comissao', 'notaFiscal'];
   const found = { aliases: 0, labels: 0, fallback: 0 };
   const transform = context => {

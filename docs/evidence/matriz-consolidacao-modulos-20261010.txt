@@ -12,7 +12,7 @@
 | ProdutoFormCompleto legado | ProdutoFormV22_Completo | PIM/HTTP/DAM | **keep both** até portar Importacao NFe |
 | CRM FunilVisual × FunilComercialInteligente × FunilVendasAvancado | Funil Visual canônico UI · mesma fonte Oportunidade | funil/scoring/IA | **keep both curto** · HTTP schema **BLOCKED** Codex · C360 usa adaptador legado (opção B) |
 | SeparacaoConferencia × SeparacaoConferenciaIA | SeparacaoConferenciaIA | conferência+audit | keep both curto prazo |
-| ComprovanteDigital × ComprovanteEntregaDigital | diff payload pendente | POD | keep both |
+| ComprovanteDigital × ComprovanteEntregaDigital | `buildComprovanteRecebedorPayload` compartilhado (2026-10-29) | POD · HTTP/GPS/estoque só no EntregaDigital | keep both curto · contrato unificado |
 | Dashboard × DashboardCorporativo | escopos distintos | KPIs empresa vs grupo | keep both |
 | HubAtendimento × ChatbotAtendimento | papéis complementares | fila vs bot | keep both |
 
@@ -32,6 +32,17 @@ Cadastros: blocos multi-cor aprovados (#257) — não forçar tudo azul.
 | implantado erp-dev | `58e01754` · `index-Bl46Ykvq.js` |
 | merge #264→#261 | `861513cd` · main ainda `baba91a6` |
 Capacidades: form scope session freeze + actorId/token · assert delete · `useProdutoHttpEditLoad` · minify-safe `isSelfManagedCadastro` · cliente consolidado Grupo.
+
+## Atualização #397 (2026-10-29) — Pacote 5 capacidade
+| origem | destino canônico | decisão |
+|---|---|---|
+| WizardGatewayPagamento (integra) | GerarCobrancaModal orientação + simulação explícita | **keep** modal; sem Wizard paralelo |
+| Contatos aba Painel ausente | GerenciarContatosClienteForm existente | **recuperado** na aba Contatos |
+| Histórico produtos órfão | HistoricoProdutosCliente + TabsContent | **recuperado** |
+| ValidadorEstoque (aprovação) | mesmo componente no Converter Orçamento→Pedido | **reuso** líquido atual−reservado |
+| FunilVisual × FunilComercial × FunilAvancado | mesma fonte Oportunidade | **keep both curto** — sem 3º |
+| SeparacaoConferencia × IA | SeparacaoConferenciaIA alvo | keep both curto |
+Não apagar por nome parecido; sem terceiro módulo substituto.
 
 ## Inventário complementar (independente da integração)
 | módulo | canônico | duplicidade | status |

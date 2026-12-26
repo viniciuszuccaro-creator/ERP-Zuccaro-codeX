@@ -352,11 +352,60 @@ test('explainPedidoPersistenceError: body API com payload_fingerprint', () => {
   assert.match(msg, /idempotência/i);
 });
 
+test('explainPedidoPersistenceError: contrato público PEDIDO_SCHEMA_IDEMPOTENCY_MISSING (produção)', () => {
+  const msg = explainPedidoPersistenceError({
+    status: 503,
+    body: {
+      error: {
+        code: 'PEDIDO_SCHEMA_IDEMPOTENCY_MISSING',
+        message: 'Internal-facing stable code without SQL',
+      },
+    },
+  });
+  assert.ok(msg);
+  assert.match(msg, /044/);
+  assert.match(msg, /não foi confirmado como salvo/i);
+});
+
+test('explainPedidoPersistenceError: INTERNAL_ERROR genérico de produção NÃO é 044', () => {
+  assert.equal(
+    explainPedidoPersistenceError({
+      status: 500,
+      body: { error: { code: 'INTERNAL_ERROR', message: 'Internal server error' } },
+    }),
+    null,
+  );
+  assert.equal(
+    explainPedidoPersistenceError({
+      code: 'INTERNAL_ERROR',
+      message: 'Internal server error',
+    }),
+    null,
+  );
+});
+
 test('PedidoCanonicoPanel e OrcamentosTab usam explainPedidoPersistenceError (não mascaram 044)', async () => {
   const panel = await readFile(new URL('../src/components/comercial/PedidoCanonicoPanel.jsx', import.meta.url), 'utf8');
   const orc = await readFile(new URL('../src/components/comercial/OrcamentosTab.jsx', import.meta.url), 'utf8');
   assert.match(panel, /explainPedidoPersistenceError/);
   assert.match(orc, /explainPedidoPersistenceError/);
+});
+
+test('PedidoCanonicoPanel: salvar reabre detalhe com tabela_preco gravada (espelho #454 orçamento)', async () => {
+  const panel = await readFile(new URL('../src/components/comercial/PedidoCanonicoPanel.jsx', import.meta.url), 'utf8');
+  const saveLine = panel.split('\n').find((value) => value.includes('const save=async'));
+  assert.ok(saveLine);
+  // Pós-sucesso: fecha form, abre detalhe com o gravado e carrega histórico no mesmo ticket.
+  assert.match(saveLine, /setSelected\(saved\);setDirty\(false\);setFormOpen\(false\);setEditing\(null\);setDetailOpen\(true\)/);
+  assert.match(saveLine, /if\(saved\?\.id\)await loadHistory\(saved\.id,ticket\)/);
+  assert.match(panel, /pedido-detalhe-tabela-preco/);
+  assert.match(panel, /tabelaLabel/);
+  assert.match(panel, /condicaoLabel/);
+  assert.match(panel, /Não informada/);
+  assert.match(panel, /Desconhecida/);
+  assert.match(panel, /tabelaLabel\(selected\.tabela_preco_id\)/);
+  assert.match(panel, /condicaoLabel\(selected\.condicao_pagamento_id\)/);
+  assert.match(panel, /clientLabel\(selected\.cliente_empresa_id\)/);
 });
 
 

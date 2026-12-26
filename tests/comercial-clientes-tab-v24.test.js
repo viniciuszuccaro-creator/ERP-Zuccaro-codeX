@@ -38,7 +38,10 @@ test('AcoesRapidasGlobal: Novo Cliente exige contexto e expõe data-action', asy
   assert.match(source, /data-action="acoes-rapidas-novo"/);
   assert.match(source, /loadingPerms \|\| !user/);
   assert.match(source, /Selecione grupo ou empresa/);
-  assert.match(source, /queryKey: \['clientes', empresaAtual\?\.id/);
+  // #542: cache multi-ator — não reutilizar lista só por empresaAtual?.id
+  assert.match(source, /buildAcoesRapidasClientesQueryKey\(\{\s*groupId,\s*empresaId,\s*actorId,\s*sessionKey\s*\}\)/);
+  assert.match(source, /resolveClientesParaNovoPedido/);
+  assert.match(source, /ACOES_RAPIDAS_STALE_SCOPE/);
 });
 
 test('Visualizador V24: botão Novo Cliente usa data-action cliente-novo', async () => {
@@ -96,15 +99,17 @@ test('diff vs #251: runtime #252 não inclui Empresas/Financeiro/Central360', as
   assert.doesNotMatch(tab, /CentralCliente360|EmpresaSwitcher|LaunchpadCard/);
 });
 
-/** Cadastros Bloco1: padrão azul aprovado (não reverter para primary genérico). */
-test('regressão visual Cadastros Bloco1: tiles Clientes usam azul (bg-blue / text-blue)', async () => {
+/** Cadastros Bloco1: azul-claro (sky) de entrada em uso — não primary genérico nem purple. */
+test('regressão visual Cadastros Bloco1: tiles Clientes usam azul-claro sky', async () => {
   const bloco = await readFile(
     new URL('../src/components/cadastros/blocks/Bloco1Pessoas.jsx', import.meta.url),
     'utf8',
   );
-  assert.match(bloco, /from-blue-50/);
-  assert.match(bloco, /text-blue-600|text-blue-700/);
-  assert.match(bloco, /bg-blue-600/);
+  assert.match(bloco, /from-sky-50/);
+  assert.match(bloco, /text-sky-600|text-sky-700/);
+  assert.match(bloco, /bg-sky-600/);
+  assert.doesNotMatch(bloco, /from-blue-50 to-purple-50/);
+  assert.doesNotMatch(bloco, /from-purple-50/);
   assert.match(bloco, /data-action=\{`Cadastros\.\$\{k\}\.abrir`\}/);
   assert.match(bloco, /k: 'Cliente'/);
 });
@@ -128,4 +133,16 @@ test('integrado #251+#252: V24 expõe cliente-novo e cliente-detalhes-360; Detal
   assert.match(detalhes, /CentralCliente360Panel/);
   assert.match(panel, /Carregar mais/);
   assert.match(panel, /_limit|_offset|blockLimits/);
+});
+
+/** Recuperação funcional #397: Histórico de Produtos no DetalhesCliente (Comercial360), sem tela paralela. */
+test('DetalhesCliente monta HistoricoProdutosCliente no fluxo Comercial360', async () => {
+  const detalhes = await readFile(
+    new URL('../src/components/comercial/DetalhesCliente.jsx', import.meta.url),
+    'utf8',
+  );
+  assert.match(detalhes, /import HistoricoProdutosCliente from ["']\.\/HistoricoProdutosCliente["']/);
+  assert.match(detalhes, /data-action="cliente-360-historico-produtos"/);
+  assert.match(detalhes, /<HistoricoProdutosCliente\s+clienteId=\{cliente\.id\}\s*\/>/);
+  assert.equal((detalhes.match(/<HistoricoProdutosCliente\b/g) || []).length, 1);
 });

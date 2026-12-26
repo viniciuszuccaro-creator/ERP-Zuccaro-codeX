@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -13,44 +13,112 @@ import { toast } from "sonner";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
 import usePermissions from "@/components/lib/usePermissions";
 import CadastroCodigoRegistroField from "@/components/cadastros/CadastroCodigoRegistroField";
+import useCadastroReopenOnIdentity from "@/components/cadastros/useCadastroReopenOnIdentity";
 
-export default function OperadorCaixaForm({ operador, item, data, initialData, defaultValues, onSubmit, onSave, onClose, onCancel, windowMode = false }) {
-  const { empresaAtual, grupoAtual, filterInContext, createInContext, updateInContext } = useContextoVisual();
+const EMPTY_OPERADOR = {
+  usuario_id: "",
+  usuario_nome: "",
+  colaborador_id: "",
+  codigo_operador: "",
+  nome_caixa: "Caixa Principal",
+  turno_id: "",
+  status_caixa: "Fechado",
+  permissoes_especiais: [],
+  pode_emitir_nfe: false,
+  pode_gerar_boleto: false,
+  pode_fazer_sangria: false,
+  limite_desconto_percentual: 5,
+  limite_valor_venda: 0,
+  observacoes: "",
+  ativo: true,
+  empresa_id: "",
+  group_id: "",
+};
+
+const mapOperadorToForm = (record, defaults = {}) => {
+  if (!record) {
+    return {
+      ...EMPTY_OPERADOR,
+      empresa_id: defaults.empresa_id || "",
+      group_id: defaults.group_id || "",
+    };
+  }
+  return {
+    ...EMPTY_OPERADOR,
+    ...record,
+    permissoes_especiais: Array.isArray(record.permissoes_especiais) ? record.permissoes_especiais : [],
+    limite_desconto_percentual: Number.isFinite(Number(record.limite_desconto_percentual))
+      ? Number(record.limite_desconto_percentual) : 5,
+    limite_valor_venda: Number.isFinite(Number(record.limite_valor_venda))
+      ? Number(record.limite_valor_venda) : 0,
+    pode_emitir_nfe: Boolean(record.pode_emitir_nfe),
+    pode_gerar_boleto: Boolean(record.pode_gerar_boleto),
+    pode_fazer_sangria: Boolean(record.pode_fazer_sangria),
+    ativo: record.ativo !== false,
+  };
+};
+
+/**
+ * Reopen canônico (#353): useCadastroReopenOnIdentity — anti-wipe em troca de
+ * registro/updated_at|updated_date; código/ID vinculados ao boundId.
+ */
+/**
+ * Persistência canônica no formulário (create/updateInContext).
+ * Marcado self-managed para o VisualizadorUniversalEntidadeV24 passar
+ * handleCloseForm (conclusão) e NÃO handlePersistSubmit (evita 2ª gravação).
+ */
+export default function OperadorCaixaForm({
+  operador,
+  item,
+  data,
+  initialData,
+  defaultValues,
+  onSubmit,
+  onSave,
+  onClose,
+  onCancel,
+  onSuccess,
+  windowMode = false,
+  // Props canônicas do Visualizador V24 (buildFormProps) — self-managed também deve honrar.
+  isLoadingRecord = false,
+  loadIncomplete = false,
+  isSubmitting = false,
+}) {
+  const { empresaAtual, grupoAtual, contexto, filterInContext, createInContext, updateInContext } = useContextoVisual();
   const { canCreate, canEdit } = usePermissions();
   const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
   const contextKey = empresaAtual?.id || groupId || "sem-contexto";
   const contextoValido = contextKey !== "sem-contexto";
-  const podeSalvar = operador?.id
+  // Mesma identidade de tenant do RecordState (grupo+empresa+escopo) — rascunho A↛B.
+  const tenantKey = JSON.stringify([groupId ?? null, empresaAtual?.id ?? null, contexto ?? null]);
+  const dadosIniciais = item || data || initialData || defaultValues || operador;
+  const emptyForm = mapOperadorToForm(null, {
+    empresa_id: empresaAtual?.id || "",
+    group_id: groupId || "",
+  });
+  const [formData, setFormData] = useState(() => mapOperadorToForm(dadosIniciais, emptyForm));
+  const closeForm = onClose || onSave || onCancel || onSuccess;
+  // Trava de intenção antes do 1º await — estado visual sozinho não protege double-submit.
+  const persistInFlightRef = useRef(false);
+  const [persistBusy, setPersistBusy] = useState(false);
+
+  const { boundId: operadorBoundId } = useCadastroReopenOnIdentity(dadosIniciais, {
+    formData,
+    setFormData,
+    emptyForm,
+    tenantKey,
+    mapToForm: (record) => mapOperadorToForm(record, emptyForm),
+  });
+  // Refs lidas pós-await (closure do handler não vê re-render durante Promise).
+  const boundIdLiveRef = useRef(operadorBoundId);
+  const tenantKeyLiveRef = useRef(tenantKey);
+  boundIdLiveRef.current = operadorBoundId;
+  tenantKeyLiveRef.current = tenantKey;
+  const podeSalvar = operadorBoundId
     ? (canEdit("Cadastros", "OperadorCaixa") || canEdit("Financeiro", "Caixa") || canEdit("Cadastros", null))
     : (canCreate("Cadastros", "OperadorCaixa") || canCreate("Financeiro", "Caixa") || canCreate("Cadastros", null));
-  const dadosIniciais = item || data || initialData || defaultValues || operador;
-  const [formData, setFormData] = useState(dadosIniciais || {
-    usuario_id: "",
-    usuario_nome: "",
-    colaborador_id: "",
-    codigo_operador: "",
-    nome_caixa: "Caixa Principal",
-    turno_id: "",
-    status_caixa: "Fechado",
-    permissoes_especiais: [],
-    pode_emitir_nfe: false,
-    pode_gerar_boleto: false,
-    pode_fazer_sangria: false,
-    limite_desconto_percentual: 5,
-    limite_valor_venda: 0,
-    observacoes: "",
-    ativo: true,
-    empresa_id: empresaAtual?.id || "",
-    group_id: groupId || ""
-  });
-
-  const prevIdRef = React.useRef(dadosIniciais?.id);
-  useEffect(() => {
-    if (dadosIniciais?.id && dadosIniciais.id !== prevIdRef.current) {
-      prevIdRef.current = dadosIniciais.id;
-      setFormData({ ...dadosIniciais });
-    }
-  }, [dadosIniciais?.id]);
+  // P1 Codex: self-managed não passa por V24 handlePersistSubmit — bloquear no handler real.
+  const saveBlocked = Boolean(isLoadingRecord || loadIncomplete);
 
   const { data: colaboradores = [] } = useQuery({
     queryKey: ['colaboradores', contextKey],
@@ -70,7 +138,13 @@ export default function OperadorCaixaForm({ operador, item, data, initialData, d
     enabled: contextoValido,
   });
 
-  // prevIdRef já cobre a sincronização acima
+  const notifyCompletion = (savedPayload) => {
+    // Self-managed: onSubmit do visualizador = handleCloseForm(wasSaved).
+    // Não repassar payload a um writer — só sinalizar conclusão.
+    if (typeof onSubmit === "function") onSubmit(true);
+    if (typeof onSuccess === "function") onSuccess(savedPayload);
+    if (typeof closeForm === "function" && closeForm !== onSubmit) closeForm(true);
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -83,23 +157,45 @@ export default function OperadorCaixaForm({ operador, item, data, initialData, d
       toast.error("Seu perfil nao permite salvar operador de caixa.");
       return;
     }
+    // Botão desabilitado ≠ proteção: handler bloqueia mesmo se submit for disparado direto.
+    if (saveBlocked) {
+      toast.error("Carregamento incompleto do registro. Salvamento bloqueado.");
+      return;
+    }
+    if (persistInFlightRef.current || isSubmitting) {
+      return;
+    }
+    persistInFlightRef.current = true;
+    setPersistBusy(true);
+    const intentBoundId = operadorBoundId || null;
+    const intentTenantKey = tenantKey;
     const payload = {
       ...formData,
+      ...(intentBoundId ? { id: intentBoundId } : {}),
       nome: formData.nome_caixa || formData.usuario_nome || '',
+      permissoes_especiais: Array.isArray(formData.permissoes_especiais) ? formData.permissoes_especiais : [],
       ...(empresaAtual?.id && !formData.empresa_id ? { empresa_id: empresaAtual.id } : {}),
       ...(groupId && !formData.group_id ? { group_id: groupId } : {})
     };
     try {
-      if (operador?.id) {
-        await updateInContext('OperadorCaixa', operador.id, payload);
-        toast.success("✅ Operador atualizado!");
+      if (intentBoundId) {
+        await updateInContext('OperadorCaixa', intentBoundId, payload);
+        toast.success("Operador atualizado!");
       } else {
         await createInContext('OperadorCaixa', payload);
-        toast.success("✅ Operador criado!");
+        toast.success("Operador criado!");
       }
-      onSubmit?.();
+      // Troca de registro/contexto durante o await: não conclui com resultado antigo.
+      if (intentBoundId !== (boundIdLiveRef.current || null) || intentTenantKey !== tenantKeyLiveRef.current) {
+        return;
+      }
+      notifyCompletion(payload);
     } catch (error) {
       toast.error("Erro: " + error.message);
+      // Erro preserva rascunho: não fecha nem notifica conclusão. Libera nova tentativa.
+    } finally {
+      persistInFlightRef.current = false;
+      setPersistBusy(false);
     }
   };
 
@@ -136,15 +232,15 @@ export default function OperadorCaixaForm({ operador, item, data, initialData, d
       <form onSubmit={handleSubmit} className="space-y-6">
       <CadastroCodigoRegistroField
         idOnly
-        hasId={Boolean(dadosIniciais?.id)}
-        entityId={dadosIniciais?.id}
+        hasId={Boolean(operadorBoundId)}
+        entityId={operadorBoundId}
         action="id-tecnico-operador-caixa"
       />
         <Card>
-          <CardHeader className="bg-gradient-to-r from-emerald-50 to-green-50 border-b">
+          <CardHeader className="bg-gradient-to-r from-sky-50 to-blue-50 border-b">
             <CardTitle className="flex items-center gap-2">
-              <Wallet className="w-5 h-5 text-emerald-600" />
-              {operador ? 'Editar' : 'Novo'} Operador de Caixa
+              <Wallet className="w-5 h-5 text-sky-600" />
+              {operadorBoundId ? 'Editar' : 'Novo'} Operador de Caixa
             </CardTitle>
           </CardHeader>
           <CardContent className="p-6 space-y-4">
@@ -324,11 +420,16 @@ export default function OperadorCaixaForm({ operador, item, data, initialData, d
         </Card>
 
         <div className="flex justify-end gap-3">
-          <Button type="button" variant="outline" onClick={onCancel}>
+          <Button type="button" variant="outline" onClick={() => closeForm?.()}>
             <X className="w-4 h-4 mr-2" />
             Cancelar
           </Button>
-          <Button type="submit" className="bg-emerald-600 hover:bg-emerald-700" disabled={!contextoValido || !podeSalvar}>
+          <Button
+            type="submit"
+            className="bg-sky-600 hover:bg-sky-700"
+            disabled={!contextoValido || !podeSalvar || saveBlocked || persistBusy || Boolean(isSubmitting)}
+            data-action="salvar-operador-caixa"
+          >
             <Save className="w-4 h-4 mr-2" />
             Salvar Operador
           </Button>
@@ -337,3 +438,6 @@ export default function OperadorCaixaForm({ operador, item, data, initialData, d
     </div>
   );
 }
+
+OperadorCaixaForm.isSelfManagedCadastro = true;
+OperadorCaixaForm.displayName = "OperadorCaixaForm";

@@ -1338,3 +1338,7 @@ da transação; histórico/auditoria/tenant/RBAC e snapshots preservados.
 Contraprova anterior reproduzida; serviço+HTTP15PASS e checks do pacote
 registrados em HANDOFF/STATUS e recibo344/342. Nenhuma integração downstream
 ou gate operacional é considerado concluído por esta mudança.
+
+## Notas preservadas da PR #401
+
+## Continuidade vigente - decisao desktop temporario (2026-10-28)

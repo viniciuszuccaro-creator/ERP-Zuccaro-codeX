@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -27,39 +27,368 @@ import {
 import { useNavigate } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import usePermissions from "@/components/lib/usePermissions";
+import { useContextoVisual } from "@/components/lib/useContextoVisual";
+import { readErpHttpSession } from "@/api/erpHttpSession";
+import { central360SessionKey } from "@/api/httpApiClient";
 import TimelineCliente, { ResumoHistorico } from "@/components/cliente/TimelineCliente";
 import Top10ProdutosCliente from "@/components/comercial/Top10ProdutosCliente";
+import HistoricoComprasCliente from "@/components/comercial/HistoricoComprasCliente";
 import HistoricoOrigemCliente from "@/components/comercial/HistoricoOrigemCliente";
 import { Link } from "react-router-dom";
 import { useWindow } from "@/components/lib/useWindow";
 import CadastroClienteCompleto from "@/components/cadastros/CadastroClienteCompleto";
 import HistoricoProdutosCliente from "@/components/comercial/HistoricoProdutosCliente";
+import GerenciarContatosClienteForm from "@/components/cadastros/GerenciarContatosClienteForm";
+import { toast } from "sonner";
+
+/**
+ * Escopo vivo do painel Contatos — tenant + cliente + ator/sessão.
+ * Sem ator/sessão, save do ator A concluía no rascunho do ator B (Codex P1 a9948387).
+ */
+export function buildPainelContatosScopeKey({
+  groupId = null,
+  empresaId = null,
+  contexto = null,
+  clienteId = null,
+  actorId = null,
+  sessionKey = null,
+} = {}) {
+  return JSON.stringify([
+    groupId ?? null,
+    empresaId ?? null,
+    contexto ?? null,
+    clienteId ?? null,
+    actorId ?? null,
+    sessionKey ?? null,
+  ]);
+}
+
+/**
+ * Contrato escalar HTTP: contatos[] canônico ausente/vazio e só há
+ * contatos_escalares / campos e-mail|telefone|celular. Backends que
+ * persistem contatos[] completo NÃO entram neste modo (Codex P2 #4410814424).
+ */
+function usesContatosScalarHttpContract(cliente) {
+  if (Array.isArray(cliente?.contatos) && cliente.contatos.length > 0) return false;
+  if (Array.isArray(cliente?.contatos_escalares?.items) && cliente.contatos_escalares.items.length > 0) {
+    return true;
+  }
+  return Boolean(
+    (typeof cliente?.email === "string" && cliente.email.trim())
+    || (typeof cliente?.telefone === "string" && cliente.telefone.trim())
+    || (typeof cliente?.celular === "string" && cliente.celular.trim()),
+  );
+}
+
+/**
+ * Rascunho do Painel: preferir contatos[] canônico; se HTTP só trouxe escalares
+ * (contatos_escalares incompleto), semear a UI a partir deles — nunca começar
+ * vazio e gravar parcial que nullifica e-mail/telefone/celular existentes.
+ * Escalar não carrega preferência `principal`; não inventar (Codex P2 #4405581334).
+ */
+function seedContatosPainelDraft(cliente) {
+  if (Array.isArray(cliente?.contatos) && cliente.contatos.length > 0) {
+    return cliente.contatos.map((row) => ({ ...row }));
+  }
+  const items = cliente?.contatos_escalares?.items;
+  if (Array.isArray(items) && items.length > 0) {
+    return items.map((item) => ({
+      nome: "",
+      tipo: item.tipo || item.canal || "Telefone",
+      valor: item.valor || "",
+      principal: false,
+    }));
+  }
+  // Hidratação inicial a partir de escalares soltos (sem inventar principal).
+  const seeded = [];
+  const push = (tipo, valor) => {
+    if (valor == null || String(valor).trim() === "") return;
+    seeded.push({ nome: "", tipo, valor: String(valor).trim(), principal: false });
+  };
+  push("E-mail", cliente?.email);
+  push("Telefone", cliente?.telefone);
+  push("WhatsApp", cliente?.celular);
+  if (seeded.length > 0) return seeded;
+  return Array.isArray(cliente?.contatos) ? cliente.contatos.map((row) => ({ ...row })) : [];
+}
+
+function contatoDraftTemCanal(lista, hints) {
+  return (Array.isArray(lista) ? lista : []).some((row) => {
+    const tipo = String(row?.tipo || row?.canal || "").toLowerCase();
+    return hints.some((hint) => tipo.includes(hint));
+  });
+}
+
+/**
+ * Preferência `principal` no contrato escalar HTTP com ≥2 canais valorados:
+ * - hydrate (`onConflict: 'strip'`): limpa principal inventado na UI
+ * - persist (`onConflict: 'reject'`): rejeita — sem sucesso com perda silenciosa
+ *   (parecer 6498240997). Backends com contatos[] canônico não entram aqui.
+ */
+function stripPrincipalQuandoMultiCanal(lista, { scalarContract = false, onConflict = "strip" } = {}) {
+  const next = Array.isArray(lista) ? lista.map((row) => ({ ...row })) : [];
+  if (!scalarContract) return next;
+  const valued = next.filter((row) => String(row?.valor || "").trim() !== "");
+  if (valued.length <= 1) return next;
+  const hasPrincipal = valued.some((row) => row.principal === true);
+  if (!hasPrincipal) return next;
+  if (onConflict === "reject") {
+    throw Object.assign(
+      new Error(
+        "Preferência principal não representável no contrato escalar (e-mail/telefone/celular). Ajuste canais ou use o cadastro completo.",
+      ),
+      { code: "CONTATOS_SCALAR_OVERFLOW", reason: "principal_nao_representavel", status: 422 },
+    );
+  }
+  return next.map((row) => ({ ...row, principal: false }));
+}
+
+/**
+ * Hidratação inicial: preenche canais escalares ausentes no rascunho.
+ * NÃO usar no caminho de persistência após exclusão explícita
+ * (Codex P2 #4410814417) — exclusão do operador deve prevalecer.
+ */
+function ensureContatosPreserveEscalars(lista, cliente) {
+  const next = Array.isArray(lista) ? [...lista] : [];
+  const push = (tipo, valor, hints) => {
+    if (valor == null || String(valor).trim() === "") return;
+    if (contatoDraftTemCanal(next, hints)) return;
+    next.push({
+      nome: "",
+      tipo,
+      valor: String(valor).trim(),
+      principal: false,
+    });
+  };
+  push("E-mail", cliente?.email, ["email", "e-mail"]);
+  push("Telefone", cliente?.telefone, ["telefone", "fone", "phone"]);
+  push("WhatsApp", cliente?.celular, ["celular", "whatsapp", "whats"]);
+  return stripPrincipalQuandoMultiCanal(next, {
+    scalarContract: usesContatosScalarHttpContract(cliente),
+  });
+}
+
+/**
+ * Serializa gravações de contatos (Codex P2 #4405655243): mutações enfileiram
+ * em ordem; A completa antes de B gravar — evita A tardio sobrescrever B.
+ */
+function createContatosPersistQueue() {
+  let chain = Promise.resolve();
+  return (persistFn) => {
+    const run = chain.then(persistFn, persistFn);
+    chain = run.then(() => undefined, () => undefined);
+    return run;
+  };
+}
 
 /**
  * V21.1.2 - WINDOW MODE READY
  */
-export default function PainelDinamicoCliente({ cliente, isOpen, onClose, windowMode = false }) {
+export default function PainelDinamicoCliente({ cliente: clienteProp, isOpen, onClose, windowMode = false }) {
   const [activeTab, setActiveTab] = useState("enderecos");
+  /** Snapshot vivo: prop pode ser stale ao reabrir de janela pai (Codex P2 #4410939762). */
+  const [clienteLive, setClienteLive] = useState(clienteProp);
+  const [contatosDraft, setContatosDraft] = useState(() => seedContatosPainelDraft(clienteProp));
+  const [contatosSaving, setContatosSaving] = useState(false);
+  /** pending|ok|error — gravação bloqueada até GET bem-sucedido (Codex #4417291529/#4417291538). */
+  const [contatosHydrateStatus, setContatosHydrateStatus] = useState(
+    clienteProp?.id ? "pending" : "ok",
+  );
   const navigate = useNavigate();
   const { hasPermission } = usePermissions();
   const { openWindow } = useWindow();
+  const { updateInContext, empresaAtual, grupoAtual, contexto } = useContextoVisual();
+  const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
+  const empresaId = contexto === "empresa" ? empresaAtual?.id : null;
+  const sessionSnapshot = readErpHttpSession();
+  const sessionActorId = typeof sessionSnapshot?.actorId === "string" && sessionSnapshot.actorId.trim()
+    ? sessionSnapshot.actorId.trim()
+    : null;
+  const sessionCacheKey = central360SessionKey(sessionSnapshot?.token);
+  const painelScopeKey = buildPainelContatosScopeKey({
+    groupId,
+    empresaId,
+    contexto,
+    clienteId: clienteProp?.id ?? null,
+    actorId: sessionActorId,
+    sessionKey: sessionCacheKey,
+  });
+  const contatosPersistQueueRef = useRef(null);
+  /** Escopo vivo — conclusão de save antiga não aplica rascunho/epoch no contexto/ator novo (Codex #4425429376 / P1 a9948387). */
+  const painelScopeKeyRef = useRef(painelScopeKey);
+  /**
+   * Geração de escopo: A→B→A incrementa mesmo quando a chave final volta.
+   * Save antigo não pode bump epoch só porque scopeAtStart === key atual (Codex P2 3a80e0ffe).
+   */
+  const contatosScopeGenerationRef = useRef(0);
+  const painelScopeKeySeenRef = useRef(painelScopeKey);
+  if (painelScopeKeySeenRef.current !== painelScopeKey) {
+    painelScopeKeySeenRef.current = painelScopeKey;
+    contatosScopeGenerationRef.current += 1;
+  }
+  painelScopeKeyRef.current = painelScopeKey;
+  /** Trava contrato escalar na abertura — não promover rascunho a contatos[] após save (Codex #4413059634). */
+  const scalarContractLockedRef = useRef(usesContatosScalarHttpContract(clienteProp));
+  /** Epoch de hidratação: GET atrasado após mutação não sobrescreve rascunho confirmado (Codex #4414641595). */
+  const contatosHydrateEpochRef = useRef(0);
+  /** Dialog `isOpen` OU janela `windowMode` (IconeAcessoCliente não passa isOpen). */
+  const painelAberto = Boolean(isOpen || windowMode);
+  if (!contatosPersistQueueRef.current) {
+    contatosPersistQueueRef.current = createContatosPersistQueue();
+  }
+
+  useEffect(() => {
+    setClienteLive(clienteProp);
+    setContatosDraft(seedContatosPainelDraft(clienteProp));
+    scalarContractLockedRef.current = usesContatosScalarHttpContract(clienteProp);
+    if (clienteProp?.id && painelAberto) setContatosHydrateStatus("pending");
+  }, [clienteProp?.id, clienteProp?.contatos, clienteProp?.contatos_escalares, clienteProp?.email, clienteProp?.telefone, clienteProp?.celular, painelScopeKey, painelAberto]);
+
+  // Reabertura: recarregar registro persistido (não reutilizar só o snapshot do pai).
+  useEffect(() => {
+    if (!painelAberto || !clienteProp?.id) return undefined;
+    const epoch = ++contatosHydrateEpochRef.current;
+    let cancelled = false;
+    setContatosHydrateStatus("pending");
+    (async () => {
+      try {
+        const fresh = await base44.entities.Cliente.get(clienteProp.id);
+        if (cancelled || !fresh || epoch !== contatosHydrateEpochRef.current) return;
+        setClienteLive(fresh);
+        setContatosDraft(seedContatosPainelDraft(fresh));
+        scalarContractLockedRef.current = usesContatosScalarHttpContract(fresh);
+        setContatosHydrateStatus("ok");
+      } catch (error) {
+        if (cancelled || epoch !== contatosHydrateEpochRef.current) return;
+        // Fail-closed: não tratar snapshot do pai como base válida para wipe (Codex #4417291538).
+        setContatosHydrateStatus("error");
+        toast.error(error?.message || "Falha ao carregar contatos do cliente. Reabra o painel.");
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [painelAberto, clienteProp?.id, painelScopeKey]);
+
+  const persistContatosPainel = (next) => {
+    const incoming = Array.isArray(next) ? next.map((row) => ({ ...row })) : [];
+    const previousDraft = contatosDraft;
+    if (contatosHydrateStatus !== "ok") {
+      const err = new Error(
+        contatosHydrateStatus === "pending"
+          ? "Aguarde o carregamento dos contatos antes de salvar."
+          : "Contatos não carregados. Reabra o painel e tente novamente.",
+      );
+      toast.error(err.message);
+      return Promise.reject(err);
+    }
+    const scalarContract = scalarContractLockedRef.current
+      || usesContatosScalarHttpContract(clienteLive || clienteProp);
+    // Persistência: lista do operador vence — não re-hidratar escalares apagados
+    // (Codex P2 #4410814417). Principal multi-canal escalar → rejeita (6498240997).
+    let lista;
+    try {
+      lista = stripPrincipalQuandoMultiCanal(incoming, {
+        scalarContract,
+        onConflict: "reject",
+      });
+    } catch (error) {
+      toast.error(error?.message || "Contatos não representáveis no contrato escalar.");
+      setContatosDraft(previousDraft);
+      // Rejeita para o formulário não fechar/limpar (Codex #4415656862).
+      return Promise.reject(error);
+    }
+    return contatosPersistQueueRef.current(async () => {
+      const live = clienteLive || clienteProp;
+      if (!live?.id) {
+        const err = new Error("Cliente indisponível para salvar contatos.");
+        toast.error(err.message);
+        throw err;
+      }
+      if (!groupId && !empresaId) {
+        const err = new Error("Selecione grupo ou empresa antes de salvar contatos.");
+        toast.error(err.message);
+        throw err;
+      }
+      const hasScalars = Boolean(
+        (typeof live?.email === "string" && live.email.trim())
+        || (typeof live?.telefone === "string" && live.telefone.trim())
+        || (typeof live?.celular === "string" && live.celular.trim())
+        || (Array.isArray(live?.contatos_escalares?.items) && live.contatos_escalares.items.length > 0),
+      );
+      // Wipe total sem lista: ainda exige cadastro completo (proteção parcial HTTP).
+      if (hasScalars && lista.length === 0 && scalarContract) {
+        const err = new Error("Contatos incompletos neste painel. Abra o cadastro completo antes de limpar canais.");
+        toast.error(err.message);
+        throw err;
+      }
+      const scopeAtStart = painelScopeKeyRef.current;
+      const generationAtStart = contatosScopeGenerationRef.current;
+      setContatosSaving(true);
+      try {
+        // P1 #4410761980: não carimbar empresa_id no mestre — só group_id de escopo.
+        const updated = await updateInContext("Cliente", live.id, { contatos: lista }, "group_id");
+        // Contexto/ator/sessão trocou (ou A→B→A com geração nova): não bump epoch nem reaplicar
+        // rascunho — senão invalida o GET atual (Codex #4425429376 / P2 3a80e0ffe).
+        if (
+          scopeAtStart !== painelScopeKeyRef.current
+          || generationAtStart !== contatosScopeGenerationRef.current
+        ) {
+          toast.error("Contexto alterado durante a gravação de contatos. Reabra o painel no contexto atual.");
+          return { skipped: true, reason: "CONTEXT_CHANGED" };
+        }
+        // Invalida GET de abertura em voo — não reaplicar snapshot pré-save.
+        contatosHydrateEpochRef.current += 1;
+        const nextDraft = Array.isArray(updated?.contatos) && updated.contatos.length > 0 && !scalarContract
+          ? updated.contatos.map((row) => ({ ...row }))
+          : lista;
+        setContatosDraft(nextDraft);
+        if (updated && typeof updated === "object") {
+          setClienteLive((prev) => {
+            const merged = { ...(prev || live), ...updated };
+            if (scalarContract) {
+              // Rascunho fica em contatosDraft — não alterar identidade do contrato HTTP.
+              delete merged.contatos;
+            } else {
+              merged.contatos = nextDraft;
+            }
+            return merged;
+          });
+        }
+        toast.success("Contatos atualizados.");
+        return { skipped: false, lista: nextDraft };
+      } catch (error) {
+        // P2 #4410875120: reverter rascunho só se o escopo/geração ainda forem os da gravação.
+        if (
+          scopeAtStart === painelScopeKeyRef.current
+          && generationAtStart === contatosScopeGenerationRef.current
+        ) {
+          setContatosDraft(previousDraft);
+          toast.error(error?.message || "Falha ao salvar contatos.");
+        }
+        throw error;
+      } finally {
+        setContatosSaving(false);
+      }
+    });
+  };
+
+  const cliente = clienteLive || clienteProp;
 
   const { data: pedidos = [] } = useQuery({
-    queryKey: ['pedidos-cliente', cliente?.id],
-    queryFn: () => base44.entities.Pedido.filter({ cliente_id: cliente.id }, '-data_pedido', 10),
-    enabled: !!cliente?.id && isOpen,
+    queryKey: ['pedidos-cliente', clienteProp?.id, groupId, empresaId, sessionActorId, sessionCacheKey],
+    queryFn: () => base44.entities.Pedido.filter({ cliente_id: clienteProp.id }, '-data_pedido', 10),
+    enabled: !!clienteProp?.id && painelAberto,
   });
 
   const { data: entregas = [] } = useQuery({
-    queryKey: ['entregas-cliente', cliente?.id],
-    queryFn: () => base44.entities.Entrega.filter({ cliente_id: cliente.id }, '-created_date', 5),
-    enabled: !!cliente?.id && isOpen,
+    queryKey: ['entregas-cliente', clienteProp?.id, groupId, empresaId, sessionActorId, sessionCacheKey],
+    queryFn: () => base44.entities.Entrega.filter({ cliente_id: clienteProp.id }, '-created_date', 5),
+    enabled: !!clienteProp?.id && painelAberto,
   });
 
   const { data: contasReceber = [] } = useQuery({
-    queryKey: ['contas-receber-cliente', cliente?.id],
-    queryFn: () => base44.entities.ContaReceber.filter({ cliente_id: cliente.id }, '-data_vencimento', 5),
-    enabled: !!cliente?.id && isOpen,
+    queryKey: ['contas-receber-cliente', clienteProp?.id, groupId, empresaId, sessionActorId, sessionCacheKey],
+    queryFn: () => base44.entities.ContaReceber.filter({ cliente_id: clienteProp.id }, '-data_vencimento', 5),
+    enabled: !!clienteProp?.id && painelAberto,
   });
 
   if (!cliente) return null;
@@ -307,10 +636,14 @@ export default function PainelDinamicoCliente({ cliente, isOpen, onClose, window
             {/* COLUNA 3: Endereços e Top Produtos */}
             <div className="space-y-4">
               <Tabs value={activeTab} onValueChange={setActiveTab}>
-                <TabsList className="grid w-full grid-cols-4">
+                <TabsList className="grid w-full grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 h-auto gap-1">
                   <TabsTrigger value="enderecos" className="text-xs">
                     <MapPin className="w-3 h-3 mr-1" />
                     Endereços
+                  </TabsTrigger>
+                  <TabsTrigger value="contatos" className="text-xs" data-action="painel-cliente-tab-contatos">
+                    <Phone className="w-3 h-3 mr-1" />
+                    Contatos
                   </TabsTrigger>
                   <TabsTrigger value="produtos" className="text-xs">
                     <Package className="w-3 h-3 mr-1" />
@@ -422,8 +755,39 @@ export default function PainelDinamicoCliente({ cliente, isOpen, onClose, window
                   )}
                 </TabsContent>
 
-                <TabsContent value="produtos" className="mt-4">
+                <TabsContent value="contatos" className="mt-4" data-action="painel-cliente-contatos">
+                  {/* Capacidade recuperada: GerenciarContatosClienteForm já existia no cadastro completo;
+                      aba do Painel estava ausente — fluxo diário Cliente→contatos sem abrir form inteiro. */}
+                  {contatosHydrateStatus === "error" ? (
+                    <p className="text-sm text-destructive mb-3" role="alert" data-action="contatos-hydrate-error">
+                      Falha ao carregar contatos. Reabra o painel antes de editar.
+                    </p>
+                  ) : null}
+                  <GerenciarContatosClienteForm
+                    contatos={contatosDraft}
+                    onChange={persistContatosPainel}
+                    persistBusy={contatosSaving || contatosHydrateStatus !== "ok"}
+                    assertScopeCurrent={() => {
+                      // Codex P1 #4425981924: mesma chave 6-campos (ator+sessão) que painelScopeKey.
+                      const live = buildPainelContatosScopeKey({
+                        groupId: grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null,
+                        empresaId: contexto === "empresa" ? empresaAtual?.id : null,
+                        contexto,
+                        clienteId: cliente?.id ?? null,
+                        actorId: sessionActorId,
+                        sessionKey: sessionCacheKey,
+                      });
+                      if (live !== painelScopeKey) {
+                        throw new Error("Contexto alterado. Reabra o painel do cliente.");
+                      }
+                    }}
+                  />
+                </TabsContent>
+
+                <TabsContent value="produtos" className="mt-4 space-y-4">
                   <Top10ProdutosCliente clienteId={cliente.id} />
+                  {/* Keep-both: agregação compras (leitura; Adicionar só no Pedido). */}
+                  <HistoricoComprasCliente clienteId={cliente.id} />
                 </TabsContent>
 
                 <TabsContent value="canais" className="mt-4">
