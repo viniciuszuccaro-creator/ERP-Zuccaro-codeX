@@ -2956,3 +2956,9 @@ Arvore original EXETPS: 1.839 arquivos, 2.438.903.826 bytes, todos equivalentes 
 
 - API e web `117b6ac0`, prontidão HTTP 200, retorno `1936c057` preservado. Agendador recuperado com backup `0940a570` restaurado e verificado no HD. Aceite com login pendente. R2 não executado. [Recibo e roteiro](docs/HANDOFF_ATUAL.md).
 
+
+## Notas preservadas da PR #873
+
+## Comercial 360 — edição e inativação de condição de pagamento em memória (17/12/2026)
+Fila #601 (7800477569), base `2de2bbc12`. O PATCH revalida a condição ativa e o vínculo antes da gravação. Após inativação, responde 404 sem editar nem auditar. Edição e inativação em memória capturam o estado imediatamente anterior à escrita, preservando a sequência da auditoria. PostgreSQL mantém a leitura sob trava.
+Ensaio isolado de serviço e memória com dados sintéticos, validação de entrada e guardas simuladas. As três regressões passaram de 0/3 para 3/3. Seis controles adicionais passaram, incluindo perda de vínculo e transação simulada. Composição local de trechos com #872 e #861 passou em 7/7. Próximo passo P0 é conferir CI e revisão do SHA. Ao compor, manter as verificações de uso da #872 antes da captura em softDelete e validar o conjunto. Sem operação em HML.
