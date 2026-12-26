@@ -19003,3 +19003,23 @@ Correção no existente: `mapRegiaoToForm` + versão `updated_at ?? updated_date
 Próximo independente (sem esperar leitores): continua matriz — HistóricoProdutos ainda `filterInContext("Pedido")` em HTTP; OperadorCaixa/CondicaoComercialForm sem reopen canônico. Coordenar leitores com Codex quando publicar.
 (Atualizado 2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #466
+
+## Notas preservadas da PR #466
+## CURSOR — VIGENTE (CadastroClienteCompleto sky+ID) (2026-11-02 America/Sao_Paulo)
+| **Branch / PR** | `cursor/cadastros-cliente-completo-sky-392b` = **#466** |
+| **Código tip** | `b3c88a47` — sky+ID + `flex flex-col` (P1 Codex) |
+| **HEAD docs** | `9a5ff8fa` |
+| **CI SUCCESS tip** | `9a5ff8fa` 3/3 — [41470387278](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/41470387278) / [41470376577](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/41470376577) |
+| **Parecer Codex** | tip `9a5ff8fa` limpo · tip sky `a4b9e915` CI SUCCESS prévia |
+| **stage48** | `ae4f9b2cbdf1b9b66c70340bd464c956c80577a6f231d09ccf166bd6a7d301dd` |
+| **#465** | `3a93037b` / docs `b1769465` CI SUCCESS + Codex limpo |
+| Fora | merge main · deploy · VPS · dados legado/seed |
+**Próximo:** owner fold seletivo · #467 flex CI · #468.
+| **HEAD docs** | `b888b2c0` — STATUS + P1 assertScopeCurrent |
+| **Código runtime prévio** | `ae4fdc86f` P2 hostWindowMode · `dbbee42ea` P1 filterInContextRef · `749bc0201` stage54 · `e340e170` assertScope |
+| **CI SUCCESS tip** | `b888b2c0` 3/3 (frontend+backend+compose) — própria do SHA; ≠ herdar ancestral |
+| **Parecer Codex P1+P2** | tip `70a333197` — “no major issues” /6548107136 (pré-stage54; deltas Contatos pós-parecer) |
+**Delta tip:** P1 #4425981924 — `assertScopeCurrent` alinhado a `buildPainelContatosScopeKey` (ator+sessão); seams Contatos **15 PASS**.
+**Próximo:** `@codex review` deltas Contatos guard · indep. cadastros sky (#455–#465) / C360 residual.
