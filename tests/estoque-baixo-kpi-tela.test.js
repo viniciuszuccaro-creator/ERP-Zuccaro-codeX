@@ -572,4 +572,7 @@ test('Disponível subtrai o saldo em escala decimal antes de multiplicar o custo
   }
   assert.equal(useEstoqueDerivedData({ produtos: [casos[0]] }).totalReservado, 2.01);
   assert.doesNotMatch(estoqueDerivedSrc, /atual - reservado/);
+  assert.equal(useEstoqueDerivedData({
+    produtos: [{ estoque_atual: '0.2', estoque_reservado: '0.30', custo_medio: '10.05' }],
+  }).estoqueDisponivel, -1.01);
 });
