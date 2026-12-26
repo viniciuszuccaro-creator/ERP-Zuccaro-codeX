@@ -16,3 +16,8 @@ recibos no [STATUS_DO_PROJETO](../STATUS_DO_PROJETO.md). O STATUS também indica
 
 Procedimentos: [publicação e retorno](OPERACAO_DEV_VPS.md#publicação-e-retorno-na-vps-teste),
 [migração e conciliação](../PLANO_GO_LIVE.md#migração-e-conciliação-do-legado).
+
+## Notas preservadas da PR #755
+
+## R2 fiscal — prova da prévia de 14/12/2026
+O [contrato da prévia](R2_PREVIA_HML.md) registra as diferenças de versão e proteção. HD Externo fornece a interface privada e a relação de tabelas por geração. Nuvem valida a composição isolada.
