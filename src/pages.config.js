@@ -58,6 +58,7 @@ import ConfiguracoesUsuario from './pages/ConfiguracoesUsuario';
 import Contratos from './pages/Contratos';
 import Dashboard from './pages/Dashboard';
 import DashboardCorporativo from './pages/DashboardCorporativo';
+import DashboardFechamentoPedidos from './pages/DashboardFechamentoPedidos';
 import DemoMultitarefas from './pages/DemoMultitarefas';
 import Empresas from './pages/Empresas';
 import EntregasMobile from './pages/EntregasMobile';
@@ -67,6 +68,7 @@ import Financeiro from './pages/Financeiro';
 import Fiscal from './pages/Fiscal';
 import Home from './pages/Home';
 import HubAtendimento from './pages/HubAtendimento';
+import Integracoes from './pages/Integracoes';
 import OrcamentoSite from './pages/OrcamentoSite';
 import PortalCliente from './pages/PortalCliente';
 import Producao from './pages/Producao';
@@ -89,6 +91,7 @@ export const PAGES = {
     "Contratos": Contratos,
     "Dashboard": Dashboard,
     "DashboardCorporativo": DashboardCorporativo,
+    "DashboardFechamentoPedidos": DashboardFechamentoPedidos,
     "DemoMultitarefas": DemoMultitarefas,
     "Empresas": Empresas,
     "EntregasMobile": EntregasMobile,
@@ -98,6 +101,7 @@ export const PAGES = {
     "Fiscal": Fiscal,
     "Home": Home,
     "HubAtendimento": HubAtendimento,
+    "Integracoes": Integracoes,
     "OrcamentoSite": OrcamentoSite,
     "PortalCliente": PortalCliente,
     "Producao": Producao,
