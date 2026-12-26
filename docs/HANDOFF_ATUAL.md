@@ -1161,3 +1161,12 @@ Próximo: CostPort BFF **ou** PDF/anexos sem colidir **ou** CreditPort quando 03
 Próximo: Observações counter **ou** export CSV stub toolbar **ou** CostPort BFF / PDF-anexos.
 ## AUTÔNOMO — tip #160 multi-select → convert banner (2026-09-29T22:20Z)
 Empilhado: #154→#156→#157→#158→#159→#160→**(este) convert banner**. Continuando Comercial 360. Sem merge/VPS.
+
+## Notas preservadas da PR #162
+
+## AUTÔNOMO — tip #162 observações limit (2026-09-29T22:25Z)
+Draft PR **#162** empilhada em #161. Contador/maxLength 1000 Observações. CI em curso.
+Próximo: export CSV stub lista **ou** PDF/anexo sem colisão. Sem merge/VPS.
+## AUTÔNOMO — #162 observações limit UX (2026-09-29T22:25Z approx → 2026-09-29T22:23Z)
+Tip empilhada em #161: gate fail-closed Observações (max 1000 + contador) Orçamento/Pedido.
+Sem migration. Sem merge/VPS. Continuando Comercial 360.
