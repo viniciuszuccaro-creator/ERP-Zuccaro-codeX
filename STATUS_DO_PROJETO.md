@@ -11050,3 +11050,17 @@ Checklist inicial:
 - Allowlist: MANUAL/SITE/PORTAL_B2B/APP/CHATBOT/MARKETPLACE/IMPORTACAO/CRM.
 - 409 em conflito; imutáveis no update; versão herda canal e zera idempotency.
 - Sem módulo paralelo. Anexos/PDF/aprovação: próximo ck (DAM existente).
+
+## Notas preservadas da PR #54
+
+## #54 STATUS REAL — Onda 4 Orçamento anexos via DAM (2026-09-26T19:30Z)
+| Implementado | **SIM** — migration 029 + StoragePort entity Orcamento + CRUD metadados |
+| Testado | **SIM** — anexos + storage adapter + regressão onda4/01 |
+| CI | **SIM** — frontend+backend SUCCESS (`a2945ef8`) |
+| Mesclado | **NÃO** (empilhada #53→…) |
+## Comercial 360 / Onda 4 - anexos Orçamento (2026-09-26T19:40Z)
+- Branch `cursor/comercial360-onda4-orcamento-anexos-392b` (base #53).
+- Estende DAM existente: `StoragePort.entity` = `Produto | Orcamento`; path `/orcamentos/{id}/documents/`.
+- Metadados em `orcamento_anexos` (QUARENTENA→INATIVO); binário só no storage.
+- Rotas `GET/POST /anexos` e `POST /anexos/:id/inativar`. Path fora do escopo → 422.
+- Sem módulo DAM paralelo. PDF/impressão e aprovação continuam próximos.
