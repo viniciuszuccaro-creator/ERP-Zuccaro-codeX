@@ -2956,3 +2956,10 @@ Arvore original EXETPS: 1.839 arquivos, 2.438.903.826 bytes, todos equivalentes 
 
 - API e web `117b6ac0`, prontidão HTTP 200, retorno `1936c057` preservado. Agendador recuperado com backup `0940a570` restaurado e verificado no HD. Aceite com login pendente. R2 não executado. [Recibo e roteiro](docs/HANDOFF_ATUAL.md).
 
+
+## Notas preservadas da PR #863
+
+## Comercial 360 — criação avulsa em tabela de preço (16/12/2026)
+Fila #601 (7788334715), base `2de2bbc12173`. O POST de item avulso trava o cabeçalho antes de conferir se a tabela está ativa na transação. Em memória, a escrita revalida a situação da tabela e o vínculo da empresa. Se a inativação ou a desvinculação vencer, o serviço deve retornar 404 sem criar o item nem registrar sua criação.
+No ensaio sintético isolado com trechos do serviço e do repositório, guardas, validação de entrada e auditoria simulados, as duas regressões R07B falharam na base e passaram com o ajuste. Os seis casos passaram na candidata, incluindo as duas ordens com espera simulada.
+Próximo passo P0 é confirmar as duas ordens em HTTP com duas conexões PostgreSQL 16 no CI. Ao compor, preservar os casos de restauração da #862 e os demais testes de concorrência. Sem integração ou operação em HML.
