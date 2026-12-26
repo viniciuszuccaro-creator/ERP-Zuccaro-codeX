@@ -135,17 +135,18 @@ export default function DashboardCanaisOrigem({ empresaId, windowMode = false })
   };
 
   const metricas = calcularMetricas();
-  const canaisAtivos = Object.values(metricas).filter(m => m.ativo);
-  const totalGeralPedidos = canaisAtivos.reduce((sum, m) => sum + m.totalPedidos, 0);
-  const totalGeralValor = canaisAtivos.reduce((sum, m) => sum + m.valorTotal, 0);
+  const canaisComHistorico = Object.values(metricas);
+  const canaisAtivos = canaisComHistorico.filter(m => m.ativo);
+  const totalGeralPedidos = canaisComHistorico.reduce((sum, m) => sum + m.totalPedidos, 0);
+  const totalGeralValor = canaisComHistorico.reduce((sum, m) => sum + m.valorTotal, 0);
 
   // Dados para gráficos
-  const dadosBarras = Object.values(metricas)
+  const dadosBarras = canaisComHistorico
     .filter(m => m.totalPedidos > 0)
     .sort((a, b) => b.totalPedidos - a.totalPedidos)
     .slice(0, 8);
 
-  const dadosPizza = Object.values(metricas)
+  const dadosPizza = canaisComHistorico
     .filter(m => m.totalPedidos > 0)
     .map(m => ({
       name: m.canal,
