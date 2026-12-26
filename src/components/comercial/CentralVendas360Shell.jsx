@@ -46,6 +46,8 @@ import {
 import PedidoTimelineFluxo from './PedidoTimelineFluxo';
 
 const OrcamentosTab = React.lazy(() => import('./OrcamentosTab'));
+import { saoPauloCivilToday } from './centralEntregasResumo';
+
 const PedidoCanonicoPanel = React.lazy(() => import('./PedidoCanonicoPanel'));
 const CentralCliente360Panel = React.lazy(() => import('./CentralCliente360Panel'));
 const CentralAprovacoesManager = React.lazy(() => import('./CentralAprovacoesManager'));
@@ -274,11 +276,18 @@ export default function CentralVendas360Shell({
   };
 
   const openEntregas = () => {
-    openWindow(PedidosEntregaTab, { windowMode: true, groupId, empresaId }, {
+    const entregasDataCivil = saoPauloCivilToday();
+    openWindow(PedidosEntregaTab, {
+      windowMode: true,
+      groupId,
+      empresaId,
+      dataSolicitada: entregasDataCivil,
+    }, {
       title: 'Entregas do Dia',
       width: 1400,
       height: 850,
       uniqueKey: 'central360-entregas-dia',
+      refreshPropsOnReuse: true,
     });
   };
 
