@@ -97,7 +97,7 @@ export default function ApontamentoProducao({ opId, op, onApontamentoSalvo }) {
       if (!contextoValido) {
         await auditarApontamento({
           acao: "Apontamento.bloqueado",
-          descricao: "Tentativa de apontamento de produção sem contexto grupo/empresa.",
+          descricao: "Tentativa de apontamento de producao sem contexto grupo/empresa.",
           sucesso: false,
           dadosNovos: formApontamento
         });
@@ -106,7 +106,7 @@ export default function ApontamentoProducao({ opId, op, onApontamentoSalvo }) {
       if (!canApontar) {
         await auditarApontamento({
           acao: "Apontamento.bloqueado",
-          descricao: "Tentativa de apontamento de produção sem permissão.",
+          descricao: "Tentativa de apontamento de producao sem permissao.",
           sucesso: false,
           dadosNovos: formApontamento
         });
@@ -335,7 +335,7 @@ export default function ApontamentoProducao({ opId, op, onApontamentoSalvo }) {
       }
       await auditarApontamento({
         acao: "Conferencia",
-        descricao: `OP ${op.numero_op} conferida e liberada para expedição.`,
+        descricao: `OP ${op.numero_op} conferida e liberada para expedicao.`,
         dadosNovos: { status: "Finalizada" },
         dadosAnteriores: { status: op.status },
       });
