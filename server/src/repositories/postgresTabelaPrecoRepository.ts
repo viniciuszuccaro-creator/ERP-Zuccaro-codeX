@@ -1,5 +1,7 @@
 import type { DbClient, DbQueryExecutor } from '../db/client.js';
 import type {
+  AjusteHistoricoPreco,
+  AjusteHistoricoPrecoPage,
   TabelaPrecoItemListFilter,
   TabelaPrecoListFilter,
   TabelaPrecoRepository,
@@ -115,6 +117,23 @@ export class PostgresTabelaPrecoRepository implements TabelaPrecoRepository {
 
   private exec(executor?: DbQueryExecutor) {
     return executor ?? this.db;
+  }
+
+  async listHistoricoPage({ groupId, empresaId, limit, offset }: AjusteHistoricoPrecoPage) {
+    const result = await this.db.query<{ total: string; rows: AjusteHistoricoPreco[] }>(`
+      WITH scoped AS (
+        SELECT origem, chave_legada, produto_id, unidade_medida_id,
+          tipo_alteracao, conteudo_anterior, conteudo_atual
+        FROM ajustes_historicos_preco
+        WHERE group_id = $1 AND empresa_id = $2
+      ), page AS (
+        SELECT * FROM scoped ORDER BY origem, chave_legada LIMIT $3 OFFSET $4
+      )
+      SELECT (SELECT count(*) FROM scoped) AS total,
+        COALESCE(json_agg(page ORDER BY origem, chave_legada), '[]'::json) AS rows
+      FROM page
+    `, [groupId, empresaId, limit, offset]);
+    return { rows: result.rows[0].rows, total: Number(result.rows[0].total) };
   }
 
   async listPage(filter: TabelaPrecoListFilter, executor?: DbQueryExecutor) {
