@@ -8666,3 +8666,17 @@ Remarge #353 ← Codex `e916d467` em `8d0580e1` (branch Codex intacta). Parecer 
 Pacote indep.: `RegiaoAtendimentoForm` — reopen HTTP `updated_at`, `mapRegiaoToForm` anti-wipe aninhados, boundId no submit. Testes `cursor-regiao-reopen` 8 PASS. Sem deploy/carga/merge main.
 (2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #492
+
+## Notas preservadas da PR #492
+## CURSOR — #492 provas comportamentais (2026-11-04)
+- Provas WindowManager create/view. #401 tip b888b2c00 sem estas chaves. Integração só após aceite.
+## CURSOR — #492 CI SUCCESS (2026-11-04 America/Sao_Paulo)
+- Tip `6edb243a2` · PR #492 · CI SUCCESS 3/3.
+- Produção Nova OP / Kanban uniqueKey. #488–#491 verdes. Homolog #475 BLOCKED.
+- Próximo indep.: C360/fail-closed residual.
+## CURSOR — Produção OP uniqueKey (2026-11-04 America/Sao_Paulo)
+- #401 tip `b888b2c00`. Branch `cursor/producao-op-uniquekey-392b`.
+- Producao Nova OP + Kanban create/view uniqueKey. Pin production-command renovado.
+- #488–#491 verdes. Homolog #475 BLOCKED.
