@@ -11109,3 +11109,16 @@ Checklist inicial:
 ## #56 STATUS REAL — Onda 5 Pedido anexos via DAM (2026-09-26T19:42Z)
 | CI | **SIM** — frontend+backend SUCCESS (`2712fdee`) |
 - Sem módulo DAM paralelo. Próximo: campanha + marcos críticos no Pedido.
+
+## Notas preservadas da PR #58
+
+## #58 STATUS REAL — Onda 5 UI Pedido omnicanal (origem/tipo/campanha) (2026-09-26T19:55Z)
+| Implementado | **SIM** — PedidoCanonicoPanel + httpApiClient + pedidoUiPolicy |
+| Testado | **SIM** — pedido-ui-policy + pedido-frontend-integration |
+| CI | **SIM** — frontend+backend SUCCESS (`39cad18d`) |
+| Mesclado | **NÃO** (empilhada #57→…) |
+## Comercial 360 / Onda 5 - UI Pedido omnicanal (2026-09-26T19:55Z)
+- Branch `cursor/comercial360-onda5-pedido-ui-omni-392b` (base #57).
+- Reutiliza painel HTTP canônico: filtros/colunas/detalhe de origem, tipo comercial e campanha.
+- Campanha editável só na criação (imutável no update, alinhado ao backend).
+- Sem tela/módulo paralelo. Próximo: UI Orçamento versões/origem/anexos.
