@@ -8666,3 +8666,11 @@ Remarge #353 ← Codex `e916d467` em `8d0580e1` (branch Codex intacta). Parecer 
 Pacote indep.: `RegiaoAtendimentoForm` — reopen HTTP `updated_at`, `mapRegiaoToForm` anti-wipe aninhados, boundId no submit. Testes `cursor-regiao-reopen` 8 PASS. Sem deploy/carga/merge main.
 (2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #478
+
+## Notas preservadas da PR #478
+## CURSOR — Central360 surface condição/tabela (2026-11-03 America/Sao_Paulo)
+- Tip base `b888b2c00` / CI5684. Branch `cursor/comercial360-central-surface-condicao-392b`.
+- Projeta e exibe condição/tabela/itens/subtotal no viewport Central360 (empresa/orçamento/pedido).
+- IDs canônicos; labels resolvidos no Abrir detalhe. Sem inventar mestres. Sem merge/deploy.

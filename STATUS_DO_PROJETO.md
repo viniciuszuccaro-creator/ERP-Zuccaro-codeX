@@ -19003,3 +19003,17 @@ Correção no existente: `mapRegiaoToForm` + versão `updated_at ?? updated_date
 Próximo independente (sem esperar leitores): continua matriz — HistóricoProdutos ainda `filterInContext("Pedido")` em HTTP; OperadorCaixa/CondicaoComercialForm sem reopen canônico. Coordenar leitores com Codex quando publicar.
 (Atualizado 2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #478
+
+## Notas preservadas da PR #478
+## CURSOR — VIGENTE (Central360 surface condição/tabela) (2026-11-03 America/Sao_Paulo)
+| **Base** | #401 tip **`b888b2c00`** · CI **5684** SUCCESS |
+| **Branch / PR** | `cursor/comercial360-central-surface-condicao-392b` = **#478** |
+| **Delta** | projeção + UI: `condicao_pagamento_id` / `tabela_preco_id` / itens / subtotal nos blocos empresa·orçamento·pedido |
+| **Boundary** | stage51 pin Central360 → `ab22a667…` (hunks intactos; hash de propósito pós-surface) |
+| **Evidência** | `docs/evidence/c360-central-surface-condicao-20261103.txt` |
+| **Classificação** | apresentação + capacidade (IDs reais) · registros intocados |
+| **Paralelo** | #476 tip `55675c853` CI SUCCESS 6/6 · #477 inventário Contatos (CI em curso) |
+| Fora | resolver nomes mestres · unidade_alternativa · merge/deploy/VPS |
+**Próximo indep.:** CI tip #478 · fold seletivo sob Codex · homolog #475 BLOCKED.
