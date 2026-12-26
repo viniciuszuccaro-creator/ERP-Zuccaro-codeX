@@ -1,0 +1,57 @@
+Incorporação Pacote A contagens #431 → candidata #401 (2026-10-30 America/Sao_Paulo)
+=====================================================================================
+Mapa: #440 tip `e976c5ea0` / `prep-contagens-431-into-401-20261030.txt`
+Fonte: #431 tip `2b523fdf8` CI SUCCESS
+Alvo: #401 tip pré-port `50e90d0bc` (#434 Contatos já incorporado)
+
+## Keep #401 (não sobrescrito)
+- GerenciarContatosCliente.jsx / CadastroClienteCompleto.jsx (idênticos ou já canônicos)
+- GerenciarContatosClienteForm.jsx — sync-lock / persistInFlightRef / result.skipped
+- GerenciarEnderecosClienteForm.jsx — sync-lock
+- Cliente.get · draft≠saveMutation · commitMode
+- consolidation81Remainder / cursor-identidade (sem pin cego / sem tip #431 wholesale)
+- cadastro-query-payload-boundaries peels #401
+
+## Port #431 (contagens)
+- cadastroCountFilter.js + cadastrosAllCountsCore.js (ONLY)
+- useEntityCounts / useCadastrosAllCounts / GroupCountBadge
+- Cadastros.jsx banner + countsUnavailable
+- Visualizador: lastGoodData/everLoaded zerados na troca de escopo
+- tests: count-erro-vazio (+ contrato HTTP countEntities), registros-probes,
+  use-entity-counts-filter, master-policy asserts, scopeListCacheRemainder
+- evidence cadastros-count-erro-vazio
+
+## Provas (focado)
+erro≠vazio · parcial rejeitado · contagem válida · late/queryKey sem placeholder ·
+cross grupo/empresa · invoke('countEntities') com filtro canônico · bridge HTTP piloto ·
+Contatos Cliente.get/draft/sync-lock regressão
+
+## Fora
+Merge main · deploy · VPS · seed · 2ª candidata · swap serviço/repo
+
+## Fix CI5444 / eab (2026-10-30 America/Sao_Paulo)
+- Wire `scopeListCacheRemainder` no teste identidade + 2 hunks CANAL exact (hash 53ed9f42)
+- `useEntityCounts`: remove fallback entityListSorted/page.length → READ_COUNT_UNAVAILABLE
+- queryKey counts inclui actorId canônico (readErpHttpSession); sem token
+- Sem tocar Contatos/Endereços/Completo/Painel/API/backend
+
+## P2 Codex 62cf79469 — Visualizador countsUnavailable (2026-10-30 America/Sao_Paulo)
+discussion_r4425266951: erro de count não vira total 0 / seleção cross-page.
+Visualizador: totalCount null + badge "—" + bloqueio activate/delete-all.
+Remainder scopeListCache estendido (hunks exact); golden e36231b3 mantido.
+
+## Tip composto publicado (2026-10-30 America/Sao_Paulo)
+| Tip | CI | Nota |
+|-----|-----|------|
+| `eab13aa5f` | FAIL CI5444 | port inicial |
+| `62cf79469` | SUCCESS 41079280818 | identidade+ator+sem page.length |
+| `88332170e` | **SUCCESS 41080598445** | P2 Visualizador countsUnavailable |
+
+SHA remoto candidata: `88332170ed29f88fb002801f8d26b33349ddb484`
+Pedido `@codex review` neste tip. Sem merge main.
+
+## P2 Contatos save×contexto + Codex limpo (2026-10-30 America/Sao_Paulo)
+- Achado Codex tip `88332170e`: discussion_r4425429376 (epoch após troca de empresa).
+- Fix tip `45d067d68` — CI SUCCESS 41083156927.
+- Docs tip `63b186008` — CI SUCCESS 41083216569; Codex Review: sem major issues (receipt 6526891094).
+- Contagens tip `88332170e` permanece CI SUCCESS 41080598445.
