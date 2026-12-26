@@ -2979,3 +2979,8 @@ Arvore original EXETPS: 1.839 arquivos, 2.438.903.826 bytes, todos equivalentes 
 
 - API e web `117b6ac0`, prontidão HTTP 200, retorno `1936c057` preservado. Agendador recuperado com backup `0940a570` restaurado e verificado no HD. Aceite com login pendente. R2 não executado. [Recibo e roteiro](docs/HANDOFF_ATUAL.md).
 
+
+## Notas preservadas da PR #729
+
+## Comercial 360 — Top 10 no legado em 13/12/2026
+Na base `283178ab0`, o Top 10 do cliente tratava 200 pedidos como histórico completo mesmo com mais compras. Para a #601 (7671658503), a consulta usa o 201º apenas para detectar o corte. O ranking e as sugestões continuam limitados aos primeiros 200. Retorno inválido gera erro. Duas falhas reproduzidas antes do ajuste. Depois passaram 7 testes da consulta, 4 de ligação dos componentes e 10 cenários de renderização simulada. Sem publicação ou aceite.

@@ -118,11 +118,16 @@ export default function Top10ProdutosCliente({ clienteId, onSelecionarProduto = 
           expectedSessionKey: sessionCacheKey,
         });
       }
-      const rows = await filterInContext("Pedido", { cliente_id: clienteId }, "-data_pedido", PEDIDOS_TOP10_LIMIT);
-      const data = Array.isArray(rows) ? rows : [];
+      // O pedido extra só detecta o corte e não entra no ranking nem nas sugestões.
+      const rows = await filterInContext("Pedido", { cliente_id: clienteId }, "-data_pedido", PEDIDOS_TOP10_LIMIT + 1);
+      if (!Array.isArray(rows)) {
+        throw new Error("Resposta inválida do histórico de pedidos.");
+      }
+      const hasMore = rows.length > PEDIDOS_TOP10_LIMIT;
+      const data = rows.slice(0, PEDIDOS_TOP10_LIMIT);
       return {
         data,
-        meta: { limit: PEDIDOS_TOP10_LIMIT, offset: 0, total: data.length, hasMore: false },
+        meta: { limit: PEDIDOS_TOP10_LIMIT, offset: 0, total: hasMore ? null : data.length, hasMore },
       };
     },
     enabled: consultaHabilitada,

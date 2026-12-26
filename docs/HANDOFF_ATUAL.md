@@ -16,3 +16,8 @@ recibos no [STATUS_DO_PROJETO](../STATUS_DO_PROJETO.md). O STATUS também indica
 
 Procedimentos: [publicação e retorno](OPERACAO_DEV_VPS.md#publicação-e-retorno-na-vps-teste),
 [migração e conciliação](../PLANO_GO_LIVE.md#migração-e-conciliação-do-legado).
+
+## Notas preservadas da PR #729
+
+## Comercial 360 — Top 10 no legado em 13/12/2026
+Nuvem — #601 (7671658503) sobre `283178ab0`. Conferir CI e conciliar com #725–727 antes de integrar. Validar no Top 10 a indicação parcial acima de 200 pedidos e o limite HTTP preservado. HD Externo — sem operação nesta etapa. Publicação e aceite na HML continuam separados da validação sintética.
