@@ -19003,3 +19003,15 @@ Correção no existente: `mapRegiaoToForm` + versão `updated_at ?? updated_date
 Próximo independente (sem esperar leitores): continua matriz — HistóricoProdutos ainda `filterInContext("Pedido")` em HTTP; OperadorCaixa/CondicaoComercialForm sem reopen canônico. Coordenar leitores com Codex quando publicar.
 (Atualizado 2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #509
+
+## Notas preservadas da PR #509
+## CURSOR — PedidosEntrega uniqueKey (2026-11-04 America/Sao_Paulo)
+| **Branch / PR** | `cursor/comercial-pedidos-entrega-uniquekey-392b` = **#509** |
+| **Tip CI SUCCESS** | `1811626e6e2a672ea3a5d81b3bf359c34666679d` · 6/6 |
+| **Delta** | PedidosEntregaTab · abrirPainelLogistica por ação+escopo |
+| **Pins** | approval+audit-callback → f6063044… · command-audit → ccf58031… · runtime-proof → 53ab4a9c5 |
+| **Paralelos** | #491–#508 |
+| Classificação | navegação · registros intocados |
+| Fora | merge/deploy · FF #401 sem aceite |
