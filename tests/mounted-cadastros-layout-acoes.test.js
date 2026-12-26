@@ -146,26 +146,19 @@ test("Chrome montado: Layout + AcoesRapidasGlobal + Cadastros Gerais + Paginatio
             callsAfterExpandBlock,
           };
 
-          // 3) AcoesRapidasGlobal no Layout: abre menu -> dispara consulta de Cliente sob demanda + loading visual
-          let resolveClientes;
-          const deferredClientes = new Promise((resolve) => { resolveClientes = resolve; });
-          __setDeferredCliente(deferredClientes);
-
+          // 3) AcoesRapidasGlobal abre o menu sem consultar Cliente e sem atalho externo de pedido (#690)
           const quickBtn = rootEl.querySelector('[data-action="acoes-rapidas-novo"]');
           quickBtn.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, button: 0, pointerType: 'mouse' }));
           quickBtn.click();
 
-          await wait(() => Boolean(document.querySelector('[data-acoes-rapidas-status="loading"]')), 'acoes rapidas loading clientes');
-          const loadingText = document.querySelector('[data-acoes-rapidas-status="loading"]')?.textContent || '';
+          await wait(() => quickBtn.getAttribute('aria-expanded') === 'true', 'acoes rapidas menu aberto');
           const callsAfterOpen = __getCalls().slice();
 
-          resolveClientes([{ id: 'cli-1', nome: 'Cliente Sintetico A' }]);
-          await wait(() => !document.querySelector('[data-acoes-rapidas-status="loading"]'), 'acoes rapidas clientes prontos');
-
           results.acoesRapidas = {
-            loadingText,
+            menuOpened: quickBtn.getAttribute('aria-expanded') === 'true',
             callsAfterOpen,
-            readyState: document.querySelector('[data-acoes-rapidas-clientes-state]')?.getAttribute('data-acoes-rapidas-clientes-state'),
+            hasNovoPedido: Boolean(document.querySelector('[data-action="novoPedido"]')),
+            hasClientLoading: Boolean(document.querySelector('[data-acoes-rapidas-status="loading"]')),
           };
 
           // 4) PaginationControls: estado visual de carregamento + aria-busy + navegacao
@@ -356,10 +349,11 @@ test("Chrome montado: Layout + AcoesRapidasGlobal + Cadastros Gerais + Paginatio
     assert.equal(res.keyboardAndSearch.expandedByKeyboard, true);
     assert.deepEqual(res.keyboardAndSearch.callsAfterExpandBlock, []);
 
-    // 3) AcoesRapidasGlobal carrega Cliente apenas apos clique, com indicacao visual de carregamento
-    assert.match(res.acoesRapidas.loadingText, /Carregando clientes/);
-    assert.ok(res.acoesRapidas.callsAfterOpen.includes("Cliente"));
-    assert.equal(res.acoesRapidas.readyState, "ready");
+    // 3) AcoesRapidasGlobal abre sem consultar Cliente e sem criar pedido fora da Central 360
+    assert.equal(res.acoesRapidas.menuOpened, true);
+    assert.equal(res.acoesRapidas.callsAfterOpen.includes("Cliente"), false);
+    assert.equal(res.acoesRapidas.hasNovoPedido, false);
+    assert.equal(res.acoesRapidas.hasClientLoading, false);
 
     // 4) PaginationControls exibe loading visual, aria-busy e navega entre paginas
     assert.match(res.pagination.pagLoadingStatus, /Carregando/);

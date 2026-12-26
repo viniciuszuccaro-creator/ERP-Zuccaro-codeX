@@ -35,11 +35,12 @@ function filterTiles(tiles, searchTerm) {
 export default function Bloco4Logistica({ allCounts, isLoading, searchTerm = "", missingCounts = [], contextoCarregando = false }) {
   const { openWindow } = useWindow();
   const { hasPermission } = usePermissions();
-  const { empresaAtual, grupoAtual, createInContext, contextoValido } = useContextoVisual();
+  const { empresaAtual, grupoAtual, createInContext, contextoValido: contextoInformado } = useContextoVisual();
   const { user } = useUser();
   const { toast } = useToast();
   const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
   const empresaId = empresaAtual?.id || null;
+  const contextoValido = typeof contextoInformado === "boolean" ? contextoInformado : Boolean(groupId || empresaId);
 
   const missingSet = new Set(Array.isArray(missingCounts) ? missingCounts : []);
   const getTotalEntidade = (entidade) => {
@@ -251,6 +252,7 @@ export default function Bloco4Logistica({ allCounts, isLoading, searchTerm = "",
                   aria-busy={tileState === "carregando" ? "true" : undefined}
                   aria-label={tileState === "carregando" ? `Carregando ${t}` : `Abrir ${t}`}
                   data-action={`Cadastros.${k}.abrir`}
+                  data-sensitive="true"
                   data-context-required="group-or-company"
                   data-tile-state={tileState}
                 >

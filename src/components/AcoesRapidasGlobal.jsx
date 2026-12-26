@@ -8,7 +8,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Plus, Building2, Loader2 } from 'lucide-react';
+import { Plus, Building2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { useWindow } from '@/components/lib/useWindow';
@@ -151,7 +151,7 @@ export default function AcoesRapidasGlobal() {
           Novo
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-64" data-acoes-rapidas-clientes-state={kpiState}>
+      <DropdownMenuContent align="end" className="w-64">
         <DropdownMenuLabel className="flex items-center justify-between">
           <span>Ações Rápidas</span>
           {empresaAtual && (
@@ -161,20 +161,6 @@ export default function AcoesRapidasGlobal() {
             </Badge>
           )}
         </DropdownMenuLabel>
-        {podeNovoPedido && (kpiState === 'error' || kpiState === 'loading') && (
-          <p
-            className="px-2 py-1 text-xs text-slate-600 flex items-center gap-1.5"
-            role="status"
-            data-acoes-rapidas-status={kpiState}
-          >
-            {kpiState === 'loading' && <Loader2 className="w-3 h-3 animate-spin text-sky-600 shrink-0" aria-hidden />}
-            <span>
-              {kpiState === 'loading'
-                ? 'Carregando clientes…'
-                : 'Clientes indisponíveis (erro de carga ≠ zero).'}
-            </span>
-          </p>
-        )}
         <DropdownMenuSeparator />
         {acoes.map((acao) => {
           const Icon = acao.icon;

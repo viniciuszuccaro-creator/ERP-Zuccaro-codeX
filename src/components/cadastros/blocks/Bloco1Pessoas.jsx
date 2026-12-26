@@ -39,11 +39,12 @@ function filterTiles(tiles, searchTerm) {
 export default function Bloco1Pessoas({ allCounts, isLoading, searchTerm = "", missingCounts = [], contextoCarregando = false }) {
   const { openWindow } = useWindow();
   const { hasPermission } = usePermissions();
-  const { empresaAtual, grupoAtual, createInContext, contextoValido, contexto } = useContextoVisual();
+  const { empresaAtual, grupoAtual, createInContext, contextoValido: contextoInformado, contexto } = useContextoVisual();
   const { user } = useUser();
   const { toast } = useToast();
   const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
   const empresaId = empresaAtual?.id || null;
+  const contextoValido = typeof contextoInformado === "boolean" ? contextoInformado : Boolean(groupId || empresaId);
 
   // ContatoB2B/Segmento/Região → Cadastros.pessoas (aliases no hook); Cliente/etc. idem.
   const canViewEntity = (entidade) => (
@@ -260,6 +261,7 @@ export default function Bloco1Pessoas({ allCounts, isLoading, searchTerm = "", m
                 data-empresa-id={contexto === "grupo" ? null : empresaId}
                 data-scope-type={contexto === "grupo" ? "group" : "company"}
                 data-action={`Cadastros.${k}.abrir`}
+                data-sensitive="true"
                 data-context-required="group-or-company"
                 data-tile-state={tileState}
               >
