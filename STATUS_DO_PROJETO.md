@@ -2956,3 +2956,9 @@ Arvore original EXETPS: 1.839 arquivos, 2.438.903.826 bytes, todos equivalentes 
 
 - API e web `117b6ac0`, prontidão HTTP 200, retorno `1936c057` preservado. Agendador recuperado com backup `0940a570` restaurado e verificado no HD. Aceite com login pendente. R2 não executado. [Recibo e roteiro](docs/HANDOFF_ATUAL.md).
 
+
+## Notas preservadas da PR #870
+
+## Comercial 360 — auditoria da edição de tabelas de preço (17/12/2026)
+Fila #601 (7796765289), base `2de2bbc12`. O PATCH persistia descrição e código legado, mas a auditoria não distinguia os valores anteriores dos novos. Em `tabelaPrecoService.ts`, apenas a edição acrescenta os dois campos ao registro sanitizado. Criação, inativação e restauração preservam o formato anterior. Sem mudança de acesso ou de persistência da tabela.
+Ensaios isolados em memória com dados sintéticos, validação de entrada e cliente simulados. A regressão de `runtime07b.test.ts` e o controle passaram de 0/2 para 2/2. Com os trechos comuns de #860 e #862–869, os dois ensaios e os três casos de restauração da #869 passaram (5/5). Próximo P0 é conferir no CI o PATCH concorrente em HTTP/PostgreSQL 16 de `runtime08-postgres-e2e.test.ts`, conciliar STATUS e validar a composição. Sem operação em HML.
