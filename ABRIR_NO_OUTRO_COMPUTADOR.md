@@ -1,6 +1,9 @@
 # Abrir o ERP em outro computador
 
-## Pos-login: bloqueio atual confirmado (2026-10-22)
+O procedimento vigente para VPS fica em [OPERACAO_DEV_VPS](docs/OPERACAO_DEV_VPS.md) e a situação atual em [HANDOFF_ATUAL](docs/HANDOFF_ATUAL.md).
+O [guia do pacote portátil de maio de 2026](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/blob/440d0fdb15f90fa07dbb227ce2317475631aa176/COMO_LEVAR_PARA_OUTRO_COMPUTADOR.md) está arquivado na revisão correspondente.
+
+## Pós-login: diagnóstico registrado em 22/10/2026
 
 A API agora e alcancavel, mas Codespaces retorna403 Resource not accessible by
 integration mesmo apos login GitHub CLI oficial concluido pelo proprietario. A
