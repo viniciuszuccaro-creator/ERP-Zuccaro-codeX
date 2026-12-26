@@ -11148,3 +11148,16 @@ Checklist inicial:
 ## #59 STATUS REAL — Onda 4 UI Orçamento versões/origem/anexos (2026-09-26T20:02Z)
 | CI | **SIM** — frontend+backend SUCCESS (`6b2f3c21`) |
 - RBAC `versionar` fail-closed; sem módulo paralelo. Próximo: UI anexos Pedido no painel canônico.
+
+## Notas preservadas da PR #61
+
+## #61 STATUS REAL — Onda 5 registrar/inativar anexos Pedido (2026-09-26T19:14Z)
+| Implementado | **SIM** — httpApiClient + PedidoCanonicoPanel + preparePedidoAnexoFile |
+| Testado | **SIM** — pedido-ui-policy 3/3 · frontend-integration 2/2 · pedido-http-client 2/2 |
+| CI | **SIM** — frontend+backend SUCCESS (`20f44f0e`) |
+| Mesclado | **NÃO** (empilhada #60→…) |
+## Comercial 360 / Onda 5 - mutação anexos Pedido (2026-09-26T19:14Z)
+- Branch `cursor/comercial360-onda5-pedido-anexo-mutacao-392b` (base #60).
+- Registra metadados DAM (path tenant + sha256) e inativa anexos; RBAC `editar` + só `EM_ABERTO`.
+- Sem módulo/tela paralela; upload assinado StoragePort fica para ck posterior.
+- Cliente Orçamento também ganhou `registerAnexo`/`deactivateAnexo` no httpApiClient (endpoints já existiam). Ready for review. Próximo: UI mutação anexos Orçamento.
