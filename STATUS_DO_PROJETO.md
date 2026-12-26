@@ -19003,3 +19003,20 @@ Correção no existente: `mapRegiaoToForm` + versão `updated_at ?? updated_date
 Próximo independente (sem esperar leitores): continua matriz — HistóricoProdutos ainda `filterInContext("Pedido")` em HTTP; OperadorCaixa/CondicaoComercialForm sem reopen canônico. Coordenar leitores com Codex quando publicar.
 (Atualizado 2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #512
+
+## Notas preservadas da PR #512
+## CURSOR — RepresentantesTab uniqueKey CI SUCCESS (2026-11-05 America/Sao_Paulo)
+| **Branch / PR** | `cursor/cadastros-representantes-tab-uniquekey-392b` = **#512** |
+| **Tip CI SUCCESS** | `a18056fc0` · 6/6 |
+| **Delta** | RepresentantesTab · openWindow canônico + uniqueKey create/edit · filterInContext · métricas fail-closed |
+| **Paralelos** | #511 ParamOrigem · #513 origem-consumidores · #507–#510 |
+| Fora | merge/deploy · FF #401 sem aceite |
+## CURSOR — RepresentantesTab uniqueKey + escopo (2026-11-05 America/Sao_Paulo)
+| **Branch / PR** | `cursor/cadastros-representantes-tab-uniquekey-392b` |
+| **Base** | #401 tip `b888b2c00` |
+| **Delta** | RepresentantesTab · openWindow canônico + uniqueKey create/edit; `filterInContext`; métricas fail-closed |
+| **Testes** | `tests/cadastros-representantes-tab-uniquekey.test.js` |
+| **Paralelo** | #511 ParamOrigem · #507–#510 CI SUCCESS |
+| Fora | FF #401 · merge/deploy · dados reais |
