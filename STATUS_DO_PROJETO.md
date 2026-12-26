@@ -16612,3 +16612,14 @@ A jornada ampliada revoga a permissão no executor logo após a leitura bloquean
 | **Branch / PR** | `cursor/composicao-397-342-prep-392b` = **#401** |
 | **Preservado** | Contatos/contagens · `src/api` · `server/src` · RBAC · aceites sessão/tabela/late/duplo-clique |
 **Próximo:** `@codex review` · fold seletivo sky #455–#468.
+
+## Notas preservadas da PR #472
+
+## CURSOR — VIGENTE (logística ID técnico residual) (2026-11-02 America/Sao_Paulo)
+| **Branch / PR** | `cursor/cadastros-logistica-id-tecnico-sky-392b` (nova) |
+| **Base** | #469 tip `058650a1` |
+| **Pacote** | ID técnico Banco/Transportadora/Motorista/Veiculo/UnidadeMedida (sky já presente) |
+| **Preservado** | código registro · reopen · Completos · #462 reopen Banco |
+| **≠** | recuperação de registros · seed/legado · #452 tip antigo (flake CRM) |
+| **#401 tip** | `b888b2c0` CI SUCCESS (reconfirmado) |
+**Próximo:** CI+Codex deste tip · #471 pin `5c06aa53` em paralelo.

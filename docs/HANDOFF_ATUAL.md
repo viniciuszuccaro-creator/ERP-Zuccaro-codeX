@@ -5318,3 +5318,10 @@ A jornada ampliada revoga a permissão no executor logo após a leitura bloquean
 - Branch `cursor/cadastros-overlaps-cliente-form-392b` ← #401 `b888b2c0`.
 - Sky/flex #465–#468 CI SUCCESS + Codex limpo. Dados desaparecidos BLOCKED (fonte pré-perda).
 - Sem merge main / deploy / VPS.
+
+## Notas preservadas da PR #472
+
+## CURSOR — logística ID técnico residual (2026-11-02 America/Sao_Paulo)
+- Branch `cursor/cadastros-logistica-id-tecnico-sky-392b` ← #469 `058650a1`.
+- ID técnico (≠ código) em Banco/Transportadora/Motorista/Veiculo/UnidadeMedida; sky já existia.
+- UX ≠ registros. #452 tip antigo com flake backend CRM não reaberto. Sem merge/deploy/VPS.
