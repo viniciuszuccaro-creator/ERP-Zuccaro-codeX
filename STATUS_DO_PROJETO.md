@@ -2973,3 +2973,10 @@ Arvore original EXETPS: 1.839 arquivos, 2.438.903.826 bytes, todos equivalentes 
 
 - API e web `117b6ac0`, prontidão HTTP 200, retorno `1936c057` preservado. Agendador recuperado com backup `0940a570` restaurado e verificado no HD. Aceite com login pendente. R2 não executado. [Recibo e roteiro](docs/HANDOFF_ATUAL.md).
 
+
+## Notas preservadas da PR #747
+
+## Legado — validação de unidades antes da primeira transação em 14/12/2026
+Na #601 (7687956541), base `283178ab0`, o importador confirmava linhas antes de descobrir campos inválidos nas seguintes. `unidade-import-checkpoint.mjs` agora confere todos os dados de criação pelo schema do `TenantCrudService` antes de iniciar o lote. Cada criação mantém validação, RBAC, escopo de Grupo e auditoria. Inclui a #736. Oito casos falharam também na #736. Após o ajuste, passaram 14 testes focados extraídos de `unidade-import-checkpoint.test.ts` e 10 simulações com repositório em memória, inclusive retomada e negação de acesso. Conferir PGlite no CI. Sem carga ou mudança na HML.
+## Legado — retomada de unidades de medida em 13/12/2026
+Na base `283178ab0`, duas unidades com IDs em listas ou objetos iguais podiam compartilhar uma única chave de retomada. Na #601 (7678142322), `unidade-import-checkpoint.mjs` valida os IDs antes da transação e preserva os códigos literais. As cinco regressões de `unidade-import-checkpoint.test.ts` falharam na base e passaram após o ajuste. Seis casos adicionais com banco simulado passaram, incluindo retomada e preservação de edição manual. Sem carga ou mudança de RBAC.
