@@ -843,6 +843,17 @@ async function proveLegacyClient(engine: any) {
   const racers=await Promise.all([persistirClienteGrupoLegado(ctx,race,options),persistirClienteGrupoLegado(ctx,race,options)]);
   assert.equal(racers[0].registro.id,racers[1].registro.id);
   assert.equal(racers.filter(r=>!r.reutilizado).length,1);
+  let legacyReads=0;
+  const staleFirstRead={
+   findByLegacyIdentity: (...args: Parameters<typeof service.findByLegacyIdentity>) =>
+    ++legacyReads===1 ? Promise.resolve(null) : service.findByLegacyIdentity(...args),
+   sugerirVinculo: service.sugerirVinculo.bind(service),
+   create: () => { throw new Error('reconciled identity must not be written'); },
+  };
+  const reconciled=await persistirClienteGrupoLegado(ctx,race,{...options,service:staleFirstRead});
+  assert.equal(reconciled.registro.id,racers[0].registro.id);
+  assert.equal(reconciled.reutilizado,true);
+  assert.equal(legacyReads,2);
   assert.equal((await engine.query('SELECT count(*)::int n FROM clientes')).rows[0].n,2);
   await assert.rejects(()=>persistirClienteGrupoLegado(ctx,race,{...options,batch:'different-batch'}),/LEGACY_RECONCILIATION_REQUIRED/);
  } finally {await engine.close();}

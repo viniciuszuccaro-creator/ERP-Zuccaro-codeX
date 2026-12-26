@@ -338,9 +338,14 @@ export const persistirClienteGrupoLegado = async (ctx, mapped, options = {}) => 
   await rbacGuard.assertAllowed(ctx, 'Cadastros', 'cliente', 'importar', { allowGlobalWildcard: false });
   const reuseExisting = async () => {
     if (typeof service.findByLegacyIdentity !== 'function') throw new Error('LEGACY_CANONICAL_CONTRACT_REQUIRED');
-    const identity = await service.findByLegacyIdentity(ctx, sourceSystem, String(mapped.codigo_legado));
+    const codigoLegado = String(mapped.codigo_legado);
+    let identity = await service.findByLegacyIdentity(ctx, sourceSystem, codigoLegado);
     const suggestion = await service.sugerirVinculo(ctx, { documento: mapped.documento });
     if (!identity && !suggestion.sugestao) return null;
+    // The unique-document winner may commit between these two reads.
+    if (!identity && suggestion.sugestao) {
+      identity = await service.findByLegacyIdentity(ctx, sourceSystem, codigoLegado);
+    }
     if (!identity || identity.ativo === false || identity.empresa_id != null
       || !suggestion.sugestao || identity.id !== suggestion.cliente_id) throw new Error('LEGACY_RECONCILIATION_REQUIRED');
     const existing = identity;
