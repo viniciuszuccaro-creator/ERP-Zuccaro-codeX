@@ -215,7 +215,7 @@ test('commercial send no longer forges production auth and EventosNFe requires c
   assert.match(config, /empresa_id: empresaIdAtual/);
   assert.doesNotMatch(fechamento, /NotaFiscal', 'criar'/);
   assert.doesNotMatch(pedidos, /NotaFiscal', 'criar'/);
-  assert.match(pedidos, /Auditoria obrigatoria falhou para pedido/);
+  assert.match(pedidos, /Auditoria obrigatória falhou para pedido/);
   assert.match(pedidos, /groupId && \(contexto === 'grupo' \|\| empresaContextoId\)/);
   assert.doesNotMatch(pedidos, /catch \(_\) \{\}/);
   assert.doesNotMatch(pdv, /Notas Fiscais', 'criar'/);
