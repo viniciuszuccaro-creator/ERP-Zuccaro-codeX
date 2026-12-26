@@ -2979,3 +2979,8 @@ Arvore original EXETPS: 1.839 arquivos, 2.438.903.826 bytes, todos equivalentes 
 
 - API e web `117b6ac0`, prontidão HTTP 200, retorno `1936c057` preservado. Agendador recuperado com backup `0940a570` restaurado e verificado no HD. Aceite com login pendente. R2 não executado. [Recibo e roteiro](docs/HANDOFF_ATUAL.md).
 
+## Notas preservadas da PR #656
+
+## Cadastros #646 — revisão sobre a integração (08/12/2026)
+Cadastros e testes reproduzem o recorte de `532a0bf8`. A árvore de runtime coincide com `fa7814bd6`, que passou no CI, e com a reconstrução do mesmo patch sobre `e3d3ad4d`, base do ensaio autenticado do Antigravity. As diferenças entre as bases estão na documentação. O Antigravity registrou 7/7 em três rodadas sobre a composição anterior.
+Codex acompanha o CI deste SHA e valida o navegador com login em Grupo CPA, CPA e 3Z antes de encaminhar pacote ao HD Externo. [Recibo de referência](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/646#issuecomment-7525024162).

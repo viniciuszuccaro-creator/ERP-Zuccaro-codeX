@@ -40,7 +40,15 @@ export default function Cadastros() {
   const { windows, activeWindowId } = useWindowManager();
   const janelaAtiva = windows.find(window => window.id === activeWindowId && !window.isMinimized);
   const entidadeSelecionada = /^Cadastros\.(.+)\.visualizador$/.exec(janelaAtiva?.uniqueKey || "")?.[1];
+  const janelaCadastroAtiva = entidadeSelecionada ? janelaAtiva : null;
   const cadastroSelecionado = Boolean(entidadeSelecionada);
+  const openTimingKind = janelaCadastroAtiva?.props?.openTimingKind || null;
+  const openTimingMs = Number.isFinite(janelaCadastroAtiva?.props?.openTimingMs)
+    ? janelaCadastroAtiva.props.openTimingMs
+    : null;
+  const openCount = Number.isFinite(janelaCadastroAtiva?.props?.openCount)
+    ? janelaCadastroAtiva.props.openCount
+    : null;
   const { isAdmin, hasPermission } = usePermissions();
   const podeVerCadastros = isAdmin?.() || hasPermission("Cadastros", null, "visualizar") || hasPermission("Cadastros", null, "ver") || hasPermission("Cadastros", "Cadastros Gerais", "visualizar") || hasPermission("Cadastros", "Cadastros Gerais", "ver");
   const {
@@ -51,12 +59,13 @@ export default function Cadastros() {
     countsPartial,
     missing: countsMissing,
   } = useCadastrosAllCounts(podeVerCadastros && cadastroSelecionado && abaGerenciamento === "cadastros" ? acordeonAberto : [], entidadeSelecionada);
-  const { empresaAtual, grupoAtual, contexto, createInContext, contextoValido: contextoAtivo } = useContextoVisual();
+  const { empresaAtual, grupoAtual, contexto, createInContext, isLoading: contextoLoading, contextoValido: contextoAtivo } = useContextoVisual();
   const { user } = useUser();
   const { toast } = useToast();
   const groupId = grupoAtual?.id || empresaAtual?.group_id || null;
   const empresaId = empresaAtual?.id || null;
   const podeVerAppsExternos = isAdmin?.() || hasPermission("Sistema", "Integracoes", "visualizar") || hasPermission("Sistema", "Integracoes", "ver");
+  const contextoCarregando = Boolean(contextoLoading);
   const escopoLabel = contexto === "grupo"
     ? `Grupo: ${grupoAtual?.nome_do_grupo || grupoAtual?.nome || grupoAtual?.nome_grupo || "Consolidado"}`
     : empresaAtual
@@ -295,10 +304,21 @@ export default function Cadastros() {
                 <Layers className="w-3 h-3 mr-1" aria-hidden />
                 {escopoLabel}
               </Badge>
-              <span className="text-slate-600" data-cadastros-selection-state={cadastroSelecionado ? "selecionado" : "vazio"}>
-                {cadastroSelecionado
-                  ? "Cadastro aberto em janela flutuante"
-                  : "Abertura limpa: selecione um bloco e clique no cadastro para carregar os dados"}
+              <span
+                className="text-slate-600"
+                data-cadastros-selection-state={cadastroSelecionado ? "selecionado" : "vazio"}
+                data-contexto-carregando={contextoCarregando ? "true" : "false"}
+                data-open-timing-kind={openTimingKind || undefined}
+                data-open-timing-ms={openTimingMs != null ? String(openTimingMs) : undefined}
+                data-open-count={openCount != null ? String(openCount) : undefined}
+              >
+                {contextoCarregando
+                  ? "Sincronizando grupo/empresa…"
+                  : cadastroSelecionado
+                    ? (openTimingKind
+                      ? `Cadastro aberto (${openTimingKind}${openTimingMs != null ? ` · ${openTimingMs} ms` : ""}${openCount != null ? ` · #${openCount}` : ""})`
+                      : "Cadastro aberto em janela flutuante")
+                    : "Abertura limpa: selecione um bloco e clique no cadastro para carregar os dados"}
               </span>
             </div>
             <div className="flex items-center gap-2">

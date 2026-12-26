@@ -1,9 +1,9 @@
 /**
- * CadastrosTableUniversal — tabela super otimizada para cadastros
- * Paginação server-side, ordenação rápida, busca debounced, real-time updates
- * Sem travamento, sem pulos, UI moderna com status colors
+ * CadastrosTableUniversal — tabela sob demanda para Cadastros Gerais
+ * Zero fetch até activated=true; busca/paginação server-side; estados distintos
+ * (permissão / contexto / carregando / erro / vazio / ok); descarta stale ao trocar empresa.
  */
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useRef } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
@@ -14,6 +14,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Card, CardContent } from "@/components/ui/card";
 import { ChevronUp, ChevronDown, Search, Edit, Trash2, Eye } from "lucide-react";
+import { resolveCadastroListGateState } from "@/components/cadastros/cadastrosSearchFilter";
 
 const STATUS_COLORS = {
   Ativo: "bg-green-100 text-green-700 border-green-300",
@@ -30,11 +31,18 @@ export default function CadastrosTableUniversal({
   onEdit = null,
   onDelete = null,
   onView = null,
+  /** Só consulta após o clique/ativação explícita. */
+  activated = false,
 }) {
   const queryClient = useQueryClient();
   const { filterInContext, empresaAtual, grupoAtual, contexto } = useContextoVisual();
-  const { canEdit, canDelete, hasPermission, user, isLoading: carregandoPermissoes } = usePermissions();
-  const podeVisualizar = !carregandoPermissoes && (hasPermission("Cadastros", entityName, "visualizar") || hasPermission("Cadastros", null, "visualizar"));
+  const { canEdit, canDelete, hasPermission, user, isLoading: permissionsLoading } = usePermissions();
+  const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
+  const empresaId = empresaAtual?.id || null;
+  const contextoValido = Boolean(groupId || empresaId);
+  const podeVisualizar = !permissionsLoading && (
+    hasPermission("Cadastros", entityName, "visualizar") || hasPermission("Cadastros", null, "visualizar")
+  );
   const podeEditar = canEdit("Cadastros", entityName) || canEdit("Cadastros", null);
   const podeExcluir = canDelete("Cadastros", entityName) || canDelete("Cadastros", null);
   const permissaoVisualizar = `Cadastros.${entityName}.visualizar`;
@@ -43,13 +51,10 @@ export default function CadastrosTableUniversal({
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [sortField, setSortField] = useState("-updated_date");
-  const scopeKey = JSON.stringify([entityName, grupoAtual?.id, empresaAtual?.id, contexto, user?.id]);
+  const requestSeq = useRef(0);
+  const scopeKey = JSON.stringify([entityName, groupId, empresaId, contexto, user?.id]);
   const [pagination, setPagination] = useState({ scopeKey, page: 1 });
   const currentPage = pagination.scopeKey === scopeKey ? pagination.page : 1;
-
-  useEffect(() => {
-    setPagination({ scopeKey, page: 1 });
-  }, [scopeKey]);
 
   const setCurrentPage = (nextPage) => {
     setPagination((previous) => {
@@ -58,13 +63,18 @@ export default function CadastrosTableUniversal({
     });
   };
 
-  // Debounce search 350ms
   useEffect(() => {
     const timer = setTimeout(() => setDebouncedSearch(search), 350);
     return () => clearTimeout(timer);
   }, [search]);
 
-  // Build search filter
+  // Troca de empresa/grupo: reseta página e invalida lista anterior.
+  useEffect(() => {
+    setPagination({ scopeKey, page: 1 });
+    requestSeq.current += 1;
+    queryClient.removeQueries({ queryKey: [entityName], exact: false });
+  }, [scopeKey, entityName, queryClient]);
+
   const searchFilter = useMemo(() => {
     if (!debouncedSearch) return {};
     const term = debouncedSearch.toLowerCase();
@@ -73,20 +83,31 @@ export default function CadastrosTableUniversal({
     return { $or: searchableColumns.map(f => ({ [f]: { $regex: term, $options: "i" } })) };
   }, [debouncedSearch, columns]);
 
-  const pageScopeKey = [entityName, "cadastros-table", empresaAtual?.id, grupoAtual?.id, contexto, user?.id];
+  const canFetch = activated && contextoValido && podeVisualizar;
+  const pageScopeKey = useMemo(
+    () => [entityName, "cadastros-table", empresaAtual?.id, grupoAtual?.id, contexto, user?.id],
+    [entityName, empresaAtual?.id, grupoAtual?.id, contexto, user?.id],
+  );
 
-  // Fetch data server-side
-  const { data: pageData, isFetching, isError, isPaused } = useQuery({
-    queryKey: [...pageScopeKey, sortField, currentPage, pageSize, debouncedSearch],
-    queryFn: async ({ queryKey }) => {
+  const { data: pageData, isFetching, isError, error, refetch, isPaused } = useQuery({
+    queryKey: [...pageScopeKey, sortField, currentPage, pageSize, debouncedSearch, groupId, empresaId],
+    queryFn: async ({ queryKey, signal }) => {
+      const seq = ++requestSeq.current;
       const skip = (currentPage - 1) * pageSize;
       try {
         const records = await filterInContext(entityName, searchFilter, sortField, pageSize + 1, undefined, skip);
-        return { items: records.slice(0, pageSize), hasNext: records.length > pageSize };
-      } catch (error) {
-        const failure = /** @type {{status?: number, response?: {status?: number}} | null} */ (error);
+        if (signal?.aborted || seq !== requestSeq.current) {
+          const stale = new Error("STALE_CADASTROS_LIST");
+          stale.name = "StaleCadastrosList";
+          throw stale;
+        }
+        const rows = Array.isArray(records) ? records : [];
+        return { items: rows.slice(0, pageSize), hasNext: rows.length > pageSize };
+      } catch (caught) {
+        if (caught?.name === "StaleCadastrosList") throw caught;
+        const failure = /** @type {{status?: number, response?: {status?: number}} | null} */ (caught);
         const status = failure?.status ?? failure?.response?.status;
-        if (status !== 401 && status !== 403) throw error;
+        if (status !== 401 && status !== 403) throw caught;
 
         const otherPages = {
           queryKey: pageScopeKey,
@@ -97,27 +118,38 @@ export default function CadastrosTableUniversal({
         return null;
       }
     },
-    enabled: podeVisualizar,
+    enabled: canFetch,
     staleTime: (query) => query.state.data === null ? 0 : 45_000,
     gcTime: 120_000,
     refetchOnWindowFocus: false,
+    retry: (failureCount, err) => err?.name !== "StaleCadastrosList" && failureCount < 1,
   });
 
-  const paginaConfirmada = podeVisualizar && Boolean(pageData);
+  const paginaConfirmada = canFetch && Boolean(pageData);
   const items = paginaConfirmada ? pageData.items : [];
-  const carregandoPagina = podeVisualizar && !paginaConfirmada && isFetching;
-  const aguardandoConexao = podeVisualizar && !paginaConfirmada && isPaused;
+  const carregandoPagina = canFetch && !paginaConfirmada && isFetching;
+  const aguardandoConexao = canFetch && !paginaConfirmada && isPaused;
   const hasNext = paginaConfirmada && pageData.hasNext;
+  const leituraAnteriorVisivel = paginaConfirmada && isError && !isFetching && error?.name !== "StaleCadastrosList";
 
-  // Real-time updates
   useEffect(() => {
+    if (!canFetch) return undefined;
     const api = base44.entities?.[entityName];
-    if (!api?.subscribe) return;
-    const unsub = api.subscribe((evt) => {
-      queryClient.invalidateQueries({ queryKey: [entityName] });
+    if (!api?.subscribe) return undefined;
+    const unsub = api.subscribe(() => {
+      queryClient.invalidateQueries({ queryKey: pageScopeKey });
     });
     return unsub;
-  }, [entityName, queryClient]);
+  }, [entityName, queryClient, canFetch, pageScopeKey]);
+
+  const listState = resolveCadastroListGateState({
+    activated,
+    contextoValido,
+    permitido: podeVisualizar,
+    isLoading: carregandoPagina || permissionsLoading,
+    isError: !paginaConfirmada && isError && error?.name !== "StaleCadastrosList",
+    itemCount: items.length,
+  });
 
   const handleSort = (field) => {
     const isCurrentSort = sortField.replace(/^-/, "") === field;
@@ -137,22 +169,76 @@ export default function CadastrosTableUniversal({
     return STATUS_COLORS[value] || "bg-slate-50 text-slate-600 border-slate-200";
   };
 
-  const renderLoading = () => (
-    <div className="space-y-3 p-6">
-      {[...Array(5)].map((_, i) => (
-        <Skeleton key={i} className="h-10" />
-      ))}
-    </div>
-  );
+  const renderGate = () => {
+    if (aguardandoConexao) {
+      return (
+        <div role="status" className="p-8 text-center text-slate-600" data-list-state="carregando">
+          Aguardando conexão para carregar os registros.
+        </div>
+      );
+    }
+    switch (listState) {
+      case "idle":
+        return (
+          <div className="p-8 text-center text-slate-500" role="status" data-list-state="idle">
+            Clique em uma entidade para carregar a listagem.
+          </div>
+        );
+      case "sem_contexto":
+        return (
+          <div className="p-8 text-center text-amber-700" role="alert" data-list-state="sem_contexto">
+            Selecione grupo ou empresa antes de listar registros.
+          </div>
+        );
+      case "sem_permissao":
+        return (
+          <div className="p-8 text-center text-red-700" role="alert" data-list-state="sem_permissao">
+            Sem permissão para visualizar este cadastro.
+          </div>
+        );
+      case "carregando":
+        return (
+          <div className="space-y-3 p-6" role="status" aria-busy="true" data-list-state="carregando">
+            {[...Array(5)].map((_, i) => (
+              <Skeleton key={i} className="h-10" />
+            ))}
+          </div>
+        );
+      case "erro":
+        return (
+          <div className="p-8 text-center space-y-3" role="alert" data-list-state="erro">
+            <p className="text-red-700">Não foi possível carregar os registros.</p>
+            <Button type="button" size="sm" variant="outline" onClick={() => refetch()}>
+              Tentar novamente
+            </Button>
+          </div>
+        );
+      case "vazio":
+        return (
+          <div className="p-8 text-center text-slate-500" role="status" data-list-state="vazio">
+            Nenhum registro encontrado neste contexto.
+          </div>
+        );
+      default:
+        return null;
+    }
+  };
+
+  const mostrarTabela = listState === "ok" || (listState === "vazio" && currentPage > 1);
+  const mostrarPaginacao = canFetch && (currentPage > 1 || items.length > 0);
 
   return (
-    <div className="space-y-4">
-      {/* Search */}
+    <div className="space-y-4" data-cadastros-table={entityName} data-list-state={listState}>
       <div className="relative">
-        <Search className="absolute left-3 top-2.5 w-4 h-4 text-slate-400" />
+        <Search className="absolute left-3 top-2.5 w-4 h-4 text-slate-400" aria-hidden />
         <Input
-          placeholder="Buscar..."
+          type="search"
+          autoComplete="off"
+          spellCheck={false}
+          aria-label={`Buscar registros de ${entityName}`}
+          placeholder="Buscar…"
           value={search}
+          disabled={!canFetch}
           onChange={(e) => {
             setSearch(e.target.value);
             setCurrentPage(1);
@@ -163,27 +249,20 @@ export default function CadastrosTableUniversal({
         />
       </div>
 
-      {/* Table */}
       <Card className="rounded-sm border-slate-200 shadow-sm overflow-hidden">
         <CardContent className="p-0">
-          {paginaConfirmada && isError && !isFetching && (
+          {leituraAnteriorVisivel && (
             <div role="status" className="px-4 py-2 text-xs text-amber-800">Falha ao atualizar. Exibindo a última leitura.</div>
           )}
-          {carregandoPermissoes ? (
-            renderLoading()
-          ) : !podeVisualizar ? (
-            <div className="p-8 text-center text-slate-600">Sem permissão para visualizar os registros.</div>
-          ) : carregandoPagina ? (
-            renderLoading()
-          ) : aguardandoConexao ? (
-            <div role="status" className="p-8 text-center text-slate-600">Aguardando conexão para carregar os registros.</div>
-          ) : !paginaConfirmada ? (
-            <div role="alert" className="p-8 text-center text-slate-600">Não foi possível carregar os registros.</div>
+          {!mostrarTabela ? (
+            renderGate()
           ) : items.length === 0 ? (
-            <div className="p-8 text-center text-slate-500">Nenhum registro encontrado</div>
+            <div className="p-8 text-center text-slate-500" role="status" data-list-state="vazio">
+              Nenhum registro encontrado neste contexto.
+            </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <table className="w-full text-sm" aria-label={`Tabela de ${entityName}`}>
                 <thead className="bg-slate-50 border-b border-slate-200 sticky top-0">
                   <tr>
                     {columns.map((col) => (
@@ -290,8 +369,7 @@ export default function CadastrosTableUniversal({
         </CardContent>
       </Card>
 
-      {/* Pagination */}
-      {podeVisualizar && (currentPage > 1 || items.length > 0) && (
+      {mostrarPaginacao && (
         <div className="flex items-center justify-between px-2">
           <span className="text-xs text-slate-500" aria-live="polite">
             Página {currentPage}
