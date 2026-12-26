@@ -870,6 +870,14 @@ export function organizacionalRemainder(file, source) {
   result=result.replace(...supplierReadOnly);
  }
  if(file==='src/components/cadastros/VisualizadorUniversalEntidadeV24.jsx') {
+  const civilDateImport = "import { formatarDataCadastro } from './formatarDataCadastro';\n";
+  const civilDateFormat = '      const data = formatarDataCadastro(value);\n      if (data) return data;';
+  const historicalDateFormat = '      const d = new Date(value);\n      if (!isNaN(d.getTime())) return d.toLocaleDateString("pt-BR");';
+  if (result.includes(civilDateImport) || result.includes(civilDateFormat)) {
+   assert.equal(result.split(civilDateImport).length, 2, 'Exact civil date import');
+   assert.equal(result.split(civilDateFormat).length, 2, 'Exact civil date formatting');
+   result = result.replace(civilDateImport, '').replace(civilDateFormat, historicalDateFormat);
+  }
   const supplierDetailHunks = [
    [
     "import FornecedorHttpDetalheDialog from '@/components/cadastros/fornecedor/FornecedorHttpDetalheDialog';",

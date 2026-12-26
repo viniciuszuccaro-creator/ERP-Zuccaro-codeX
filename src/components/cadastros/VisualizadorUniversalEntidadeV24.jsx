@@ -6,7 +6,6 @@
  * - Erros mantêm cache visível com banner discreto
  */
 import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
-import { formatarDataCadastro } from './formatarDataCadastro';
 import { buildOrganizacionalPatch } from '@/api/organizacionalHttp';
 import { readErpHttpSession, HTTP_CONTEXT_CHANGED } from '@/api/erpHttpSession';
 import { fornecedorReadApi } from '@/api/httpApiClient';
@@ -26,6 +25,7 @@ import {
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
 import usePermissions from "@/components/lib/usePermissions";
 import useEntityCounts from "@/components/lib/useEntityCounts";
+import { formatarDataCadastro } from './formatarDataCadastro';
 import {
   assertCadastroFormScopeCurrent,
   buildCadastroScopeSwitchReset,
