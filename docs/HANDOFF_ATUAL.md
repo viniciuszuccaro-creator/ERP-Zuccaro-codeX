@@ -8388,3 +8388,14 @@ A jornada ampliada revoga a permissão no executor logo após a leitura bloquean
 - Continuar Pacote B/C/D independentes; sem merge/deploy.
 ## Checkpoint Cursor — Usuario/Grupo/Centro sky (2026-10-31 America/Sao_Paulo)
 - Pacote indep. ≠ #451. Sem merge.
+
+## Notas preservadas da PR #463
+
+## CURSOR — Pacote C Empresa+Perfil sky (2026-10-31 America/Sao_Paulo)
+- Branch `cursor/cadastros-empresa-perfil-sky-392b` ← #459 tip `248a8f52d`.
+- Sky windowMode + ID técnico em EmpresaForm e PerfilAcessoForm (espelho CentroResultado).
+- Pin ID-only intacto (Usuario/GrupoEmpresarial). Sem count+1.
+- Testes: empresa-perfil-sky + consolidacao + empresa-edicao PASS.
+- Pacote B tip `80d1393ee` publicado; ManagePullRequest OAuth BLOCKED (repo access). Abrir PR manual se necessário.
+- Pacote A: aguarda Codex montar #446 `900a3fcc9` antes de portar à #401.
+- Sem merge/deploy/carga.
