@@ -63,6 +63,16 @@ function invalid(kind, name) {
   return {...data, distribuicao: [{...data.distribuicao[0], valor: false}]};
 }
 const reviewedPresentation = {
+  stock: [
+    ["      if (!podeAnalisar) throw new Error('Sem permissão para executar análise de reposição.');", "      if (!podeAnalisar) throw new Error('Sem permissao para executar analise de reposicao.');"],
+    ["        title: 'Análise concluída (sugestão)',\n        description: `${lista.length} produto(s) precisam de reposição`,", "        title: 'Analise concluida (sugestao)',\n        description: `${lista.length} produto(s) precisam de reposicao`,"],
+    ["      toast({ title: 'Erro na análise', description: String(error?.message || error), variant: 'destructive' });", "      toast({ title: 'Erro na analise', description: String(error?.message || error), variant: 'destructive' });"],
+    ["      if (!podeSolicitar) throw new Error('Sem permissão para gerar solicitacao de compra.');", "      if (!podeSolicitar) throw new Error('Sem permissao para gerar solicitacao de compra.');"],
+    ["      toast({ title: 'Solicitação de compra gerada.' });", "      toast({ title: 'Solicitacao de compra gerada.' });"],
+    ["      toast({ title: 'Não gerou solicitação', description: String(error?.message || error), variant: 'destructive' });", "      toast({ title: 'Nao gerou solicitacao', description: String(error?.message || error), variant: 'destructive' });"],
+    ["        Selecione grupo e empresa para usar a previsão de reposição.", "        Selecione grupo e empresa para usar a previsao de reposicao."],
+    ["        Sem permissão para analisar reposição de estoque.", "        Sem permissao para analisar reposicao de estoque."],
+  ],
   request: [
     ["      if (!podeAprovarSolicitacao) throw new Error(\"Sem permissão para aprovar solicitacao.\");", "      if (!podeAprovarSolicitacao) throw new Error(\"Sem permissao para aprovar solicitacao.\");"],
     ["      if (!podeAprovarSolicitacao) throw new Error(\"Sem permissão para rejeitar solicitacao.\");", "      if (!podeAprovarSolicitacao) throw new Error(\"Sem permissao para rejeitar solicitacao.\");"],
