@@ -63,6 +63,16 @@ function invalid(kind, name) {
   return {...data, distribuicao: [{...data.distribuicao[0], valor: false}]};
 }
 const reviewedPresentation = {
+  allocation: [
+    ["              <Label htmlFor=\"rateiomultiempre-tipo-de-documento\">Tipo de Documento *</Label>", "              <Label>Tipo de Documento *</Label>"],
+    ["                <SelectTrigger className=\"mt-2\" id=\"rateiomultiempre-tipo-de-documento\">", "                <SelectTrigger className=\"mt-2\">"],
+    ["              <Label htmlFor=\"rateiomultiempre-categoria\">Categoria</Label>", "              <Label>Categoria</Label>"],
+    ["                <SelectTrigger className=\"mt-2\" id=\"rateiomultiempre-categoria\">", "                <SelectTrigger className=\"mt-2\">"],
+    ["            <Label htmlFor=\"rateiomultiempresa-descricao\">Descrição *</Label>\n            <Input id=\"rateiomultiempresa-descricao\"", "            <Label>Descrição *</Label>\n            <Input"],
+    ["              <Label htmlFor=\"rateiomultiempresa-valor-total\">Valor Total *</Label>\n              <Input id=\"rateiomultiempresa-valor-total\"\n                type=\"number\" inputMode=\"decimal\"", "              <Label>Valor Total *</Label>\n              <Input\n                type=\"number\""],
+    ["              <Label htmlFor=\"rateiomultiempresa-data-vencimento\">Data Vencimento *</Label>\n              <Input id=\"rateiomultiempresa-data-vencimento\"", "              <Label>Data Vencimento *</Label>\n              <Input"],
+    ["                          type=\"number\" inputMode=\"decimal\"", "                          type=\"number\"", 2],
+  ],
   config: [
     ["      const confirmado = window.confirm(\"Confirma salvar a configuração financeira logística para o contexto atual?\");", "      const confirmado = window.confirm(\"Confirma salvar a configuracao financeira logistica para o contexto atual?\");"],
     ["      <CardHeader><CardTitle>Configuração Financeira de Logística</CardTitle></CardHeader>", "      <CardHeader><CardTitle>Configuracao Financeira de Logistica</CardTitle></CardHeader>"],
