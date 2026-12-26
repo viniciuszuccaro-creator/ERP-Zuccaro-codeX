@@ -18634,3 +18634,11 @@ Próximo independente (sem esperar leitores): continua matriz — HistóricoProd
 | Fora | merge main · deploy · seed · pin cego |
 **Evidência:** `docs/evidence/recuperacao-chatbot-intent-sky-20261030.txt`
 **Próximo:** contraprova Codex; residual forms sem sky na matriz.
+
+## Notas preservadas da PR #444
+
+## CURSOR — VIGENTE (#444 JobAgendado sky tip 109f8d6c8 CI SUCCESS) (2026-10-30 America/Sao_Paulo)
+| **Tip** | `109f8d6c8` — CI SUCCESS 6/6 (`41102546943` push · `41102576414` PR) |
+| **Fix** | JobAgendado windowMode sky + ID técnico (sem data-action novo) |
+**Evidência:** `docs/evidence/recuperacao-job-agendado-sky-20261030.txt`
+**Próximo:** contraprova Codex; residual forms sem sky.
