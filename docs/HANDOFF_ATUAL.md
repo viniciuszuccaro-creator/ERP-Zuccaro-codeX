@@ -1269,3 +1269,10 @@ Sem merge/VPS. CostPort invent ainda BLOCKED. CI em curso.
 Branch `cursor/comercial360-onda6-caixa-envio-tip-392b` empilhada em #180:
 Draft PR **#181** — EnviarParaCaixa exige groupId/empresaId; bloqueia título liquidado/cross-tenant.
 Patterns #65 sem editar branch antiga. Sem merge/VPS. CI em curso.
+
+## Notas preservadas da PR #182
+
+## AUTÔNOMO — tip ContaReceber↔Pedido (2026-09-30T11:25Z)
+Branch `cursor/comercial360-onda6-cr-pedido-tip-392b` empilhada em #181:
+Draft PR **#182** — vínculo Pedido no ContaReceber fail-closed (mesmo group/empresa). Patterns #66.
+Sem merge/VPS. CI em curso.
