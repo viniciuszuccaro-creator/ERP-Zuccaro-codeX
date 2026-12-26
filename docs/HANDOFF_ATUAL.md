@@ -8666,3 +8666,11 @@ Remarge #353 ← Codex `e916d467` em `8d0580e1` (branch Codex intacta). Parecer 
 Pacote indep.: `RegiaoAtendimentoForm` — reopen HTTP `updated_at`, `mapRegiaoToForm` anti-wipe aninhados, boundId no submit. Testes `cursor-regiao-reopen` 8 PASS. Sem deploy/carga/merge main.
 (2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #523
+
+## Notas preservadas da PR #523
+## CURSOR — #522+#523 CI SUCCESS (2026-11-05 America/Sao_Paulo)
+- #522 `349171419` e #523 `5a6514e4a` CI SUCCESS 6/6.
+- #524–#525 CI em curso; #526 RelatorioFormas `3e058e201` publicado.
+- FF #401 aguarda Codex. Homolog BLOCKED. Sem Central360 UI.
