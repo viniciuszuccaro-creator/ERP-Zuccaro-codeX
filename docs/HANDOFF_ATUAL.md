@@ -1090,3 +1090,16 @@ Próximo Onda 4: PDF/anexos só se não duplicar #59–#62 **ou** crédito UI. S
 | Testes | pedido-faturamento + frontend-integration + pedido-ui-policy **20/20** |
 | Colisão | sem mig 032/#67; sem anexos #59–62; sem merge/VPS |
 Próximo: CreditPort backend (#63/#67) com mig autorizada **ou** margem UI com cost snapshot **ou** PDF/anexos sem colidir.
+
+## Notas preservadas da PR #157
+
+## LOTE CURSOR — margem mínima UI fail-closed (pós #156 crédito) (2026-09-29T22:00Z)
+| Choice | **A** Margem mínima UI fail-closed — CostPort snapshot; sem inventar custo |
+| Branch | `cursor/comercial360-onda4-margem-ui-failclosed-392b` |
+| Base | `#156` tip `9e342c32` (`cursor/comercial360-onda4-credito-ui-failclosed-392b`) |
+| Tip | `bf901ddc` (feat `a5de9c28`) |
+| Draft PR | **#157** (abrir compare → draft) — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda4-credito-ui-failclosed-392b...cursor/comercial360-onda4-margem-ui-failclosed-392b?expand=1 |
+| Meta | `margemAlcadaUiFailClosed` + **Pedido backend HTTP is active** |
+| Testes | margem-ui-policy + runtime08c/09 meta PASS |
+| Colisão | sem mig; sem anexos #59–62; sem merge/VPS |
+Próximo: CostPort BFF real **ou** CreditPort/#63–67 com mig 032 **ou** PDF/anexos sem colidir.

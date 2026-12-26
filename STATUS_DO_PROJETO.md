@@ -13013,3 +13013,52 @@ Diagnóstico: beforeunload+confirm existiam só com `dirty` form e `window.confi
 Arquivos: `pedidoFaturamentoPolicy.js`, `ValidacaoCredito.jsx`, `PedidoCanonicoPanel.jsx`, `server/src/api/router.ts`, `tests/pedido-faturamento-policy.test.js`, `tests/pedido-frontend-integration.test.js`, `tests/pedido-ui-policy.test.js`, `STATUS_DO_PROJETO.md`, `docs/HANDOFF_ATUAL.md`.
 Diagnóstico: tip sem CreditPort/`comercialCreditoPolicy`; #64 só exibia ValidacaoCredito sem bloquear Salvar. Gate UI reusa `evaluatePedidoCredito`; snapshot Prefer ClienteEmpresa.limite_* (padrão #67) senão condicao_comercial; porta/campo ausente não inventa nem bloqueia; CreditPort explícito null ou limite insuficiente → blockSave sem `aprovar-credito`.
 | Draft PR | **#156** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/156 — `ManagePullRequest` indisponível; `gh pr create` → `Resource not accessible by integration (createPullRequest)` |
+
+## Notas preservadas da PR #157
+
+## LOTE CURSOR — margem mínima UI fail-closed (pós crédito UI) (2026-09-29T22:00Z)
+| Choice | **A** Margem mínima UI display/gate Orçamento/Pedido — CostPort snapshot explícito; fail-closed sem migration |
+| Branch | `cursor/comercial360-onda4-margem-ui-failclosed-392b` |
+| Base | `origin/cursor/comercial360-onda4-credito-ui-failclosed-392b` tip `9e342c32` (#156) |
+| Tip | `bf901ddc` (feat `a5de9c28`) |
+| Draft PR | **#157** — ManagePullRequest indisponível neste subagent; `gh pr create` 403 write. Abrir: https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda4-credito-ui-failclosed-392b...cursor/comercial360-onda4-margem-ui-failclosed-392b?expand=1 |
+| Escopo | `comercialMargemAlcadaUiPolicy` (paridade micros/#47); wire `OrcamentosTab`+`PedidoCanonicoPanel` (Alert + Salvar gate); `formatComercialHttpError` → `MARGEM_ALCADA_DENIED`; meta `margemAlcadaUiFailClosed` + note; **sem migration**; sem inventar custo |
+| Meta | `margemAlcadaUiFailClosed` + preserva **Pedido backend HTTP is active** |
+| Testes | `comercial-margem-alcada-ui-policy` + list-http-ui (MARGEM map) + runtime08c/09 meta **PASS**; `git diff --check` |
+| Colisão | B tipo comercial (sem campo / mig 026); C histórico Pedido já no tip; D WhatsApp share stub adiado; anexos #59–62; sem Codex/#104/#48; sem merge/VPS; sem 025–028 |
+| Próximo | CostPort real no BFF (custo na UI sem inventar) **ou** CreditPort/#63–67 com mig 032 **ou** PDF/anexos sem colidir #59–62 |
+Arquivos: `comercialMargemAlcadaUiPolicy.js`, `comercialListHttpUiPolicy.js`, `OrcamentosTab.jsx`, `PedidoCanonicoPanel.jsx`, `server/src/api/router.ts`, `tests/comercial-margem-alcada-ui-policy.test.js`, `server/tests/runtime08c-orcamento-http.test.ts`, `server/tests/runtime09-pedido-http.test.ts`, `server/tests/runtime07b.test.ts`, `STATUS_DO_PROJETO.md`, `docs/HANDOFF_ATUAL.md`.
+Diagnóstico: backend CostPort/#47 já no tip; UI adiada por “sem custo inventado”. Gate espelha desconto: sem snapshot → skip; com `custo_unitario`/lookup explícito abaixo da mínima → exige `aprovar` e bloqueia Salvar; HTTP 403 mapeado.
+| **Prova SHA/digest VPS** | **#157** (após paste) |
+| **API Grupo CPA + CPA/3Z p/ owner** | **#157** (após paste) |
+| **Logout→login→empresas→Comercial/Config** | **#157** validação humana pós-deploy |
+| **Login proprietário** | **#157** após paste abaixo |
+| **Teste login proprietário** | **#157** (humano: logout/login + config + empresas) | N/A | N/A | N/A |
+| CI | **#157** |
+| Teste login proprietário | **#157** (humano) | N/A | N/A | N/A |
+| CI | **#157** @ `280629b5` |
+| Re-review Codex | **#157** (fechamento funcional: wiring + audit) |
+| Teste login proprietário | **#157** |
+| CI | **#157** neste HEAD |
+| Re-review Codex | **#157** — bloqueios discussion_r4112240714 / r4112240716 |
+| Re-review Codex | **#157** — P2 tenant local revogado |
+| Re-review Codex | **#157** — sessão/RBAC + scripts |
+- Correcao nos repositorios e ProdutoService existentes: busca ordenada de ate 100 candidatas `#157_UPLOAD` vencidas por Grupo/Empresa; cada candidata reutiliza a rejeicao individual com transacao e auditoria. Corrida de outra execucao e contabilizada; falhas reais interrompem o lote e podem ser retomadas sem duplicar rejeicao.
+- Migrations 001?008 (prova no banco): **n?o verific?veis** ? tratadas como **#157 de confirma??o**.
+  - 001 ? #157 (n?o confirmada no DEV)
+  - 002 ? #157
+  - 003 ? #157
+  - 004 ? #157
+  - 005 ? #157
+  - 006 ? #157
+  - 007 ? #157
+  - 008 ? #157
+- Migrations 001?008 no DEV: **n?o confirm?veis** neste ambiente (`DATABASE_URL` ausente) ? `BLOCKED ? MIGRATION #157` de confirma??o humana no VPS (`schema_migrations` / `migrate --status`).
+- As tres decisoes foram iniciadas como `#157`. Nenhuma confirmacao foi inferida e `ImportAuthorized` permanece `false`.
+- As duas fichas locais de validacao foram atualizadas de `#157` para `APROVADO`; nenhuma decisao foi inferida pelo processo.
+- Todas as 133 linhas permanecem com decisao humana `#157`; destino, permissao atual e autorizacao continuam vazios. Foram realizados zero mapeamento automatico e zero liberacao de acesso.
+- Todas as 64 linhas revisaveis permanecem com `ReviewerDecision=#157`, `SelectedCurrentPermissionKey` vazio e autorizacoes de Grupo, Empresa e importacao iguais a `false`.
+- A decisao aceita somente `#157`, `ACEITAR` ou `REJEITAR`. A chave escolhida usa lista vinculada ao catalogo atual de 395 permissoes.
+- Testes apos reabertura: aceite incompleto resultou em `FALTAM DADOS`; chave inexistente em `CHAVE INVALIDA`; aceite completo de teste em `PRONTO PARA HOMOLOGACAO`; rejeicao em `REJEITADO`; restauracao final em `#157`.
+- Migration aditiva 021 expande `produto_midias` com status `#157_UPLOAD`, identificador UUID da tentativa, actor, requestId e vencimento; exige esses campos no estado pendente e impede repeticao da tentativa. Preserva dados anteriores, constraints 018-020, RLS/FORCE e privilegios.
+- Objetivo: permitir transicao auditada de metadados #157_UPLOAD vencidos para REJEITADO sem excluir objetos ou perder a chave fisica unica. Nenhuma varredura automatica, DELETE de Storage ou rota HTTP foi habilitada.
