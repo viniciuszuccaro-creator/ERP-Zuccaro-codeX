@@ -100,7 +100,7 @@ test('postgres orcamento get e list reutilizam executor fornecido', async () => 
 });
 test('postgres orcamento update e cancel diretos abrem uma transacao cada', async () => {
   const fixture = row();
-  const updateDb = controlledDb([{ rows: [fixture] }, { rows: [] }, { rows: [] }, { rows: [] }, { rows: [fixture] }]);
+  const updateDb = controlledDb([{ rows: [{ id: fixture.id }] }, { rows: [fixture] }, { rows: [] }, { rows: [] }, { rows: [] }, { rows: [fixture] }]);
   await new PostgresOrcamentoRepository(updateDb.db).update(scope, fixture.id, payload);
   assert.equal(updateDb.transactionCount(), 1);
 

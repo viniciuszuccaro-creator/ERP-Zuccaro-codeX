@@ -18,7 +18,7 @@ test('R08C PostgreSQL real: orcamento create get list update cancel e isolamento
   try {
     const client = await db.query<{ id: string }>('SELECT id FROM cliente_empresas WHERE group_id=$1 AND empresa_id=$2 AND ativo=true LIMIT 1', [scope.groupId, scope.empresaId]);
     assert.ok(client.rows[0]?.id);
-    const input = { cliente_empresa_id: client.rows[0].id, condicao_pagamento_id: SEED_IDS.condicaoPagamentoA, validade_em: '2026-10-01T00:00:00.000Z', itens: [{ produto_id: SEED_IDS.produtoA, unidade_id: SEED_IDS.unidadeA, descricao: 'R08C sintetico', unidade_sigla: 'UN', quantidade: '2.000000', preco_unitario: '10.000000', desconto: '0.000000' }] };
+    const input = { cliente_empresa_id: client.rows[0].id, condicao_pagamento_id: SEED_IDS.condicaoPagamentoA, validade_em: '2026-10-01T00:00:00.000Z', itens: [{ produto_id: SEED_IDS.produtoA, unidade_id: SEED_IDS.unidadeA, descricao: 'R08C sintetico', requer_producao: true, unidade_sigla: 'UN', quantidade: '2.000000', preco_unitario: '10.000000', desconto: '0.000000' }] };
     const created = await repo.create(scope, input); id = created.id;
     assert.match(created.numero, /^\d{8}$/); assert.equal(created.itens.length, 1); assert.equal(created.total, '20.000000');
     assert.equal(created.itens[0].descricao, 'R08C sintetico');
@@ -26,10 +26,38 @@ test('R08C PostgreSQL real: orcamento create get list update cancel e isolamento
     const reloaded = await repo.get(scope, id);
     assert.equal(reloaded?.itens[0].descricao, 'R08C sintetico');
     assert.equal(reloaded?.itens[0].unidade_sigla, 'UN');
+    assert.equal(reloaded?.itens[0].requer_producao, true);
+    assert.equal(reloaded?.revisao, 1);
     assert.equal((await repo.get(other, id)), null);
     const page = await repo.list(scope, 1, 0); assert.ok(page.total >= 1); assert.ok(page.rows.every((x) => x.itens.length >= 1));
     const updated = await repo.update(scope, id, { ...input, itens: [{ ...input.itens[0], quantidade: '3.000000' }] });
     assert.equal(updated?.total, '30.000000'); assert.equal(updated?.itens.length, 1);
+    assert.equal(updated?.itens[0].requer_producao, true);
+    assert.equal(updated?.revisao, 2);
+    // Uma edição esperando a trava deve reler os itens após o commit concorrente.
+    let waiting: Promise<boolean | undefined> | undefined;
+    try {
+      await db.withTransaction(async (writer) => {
+        await repo.update(scope, id!, {
+          ...input, itens: [{ ...input.itens[0], requer_producao: false }],
+        }, writer);
+        waiting = db.withTransaction(async (reader) =>
+          (await repo.get(scope, id!, reader, true))?.itens[0].requer_producao);
+        for (let attempts = 0; ; attempts++) {
+          await writer.query("SELECT pg_stat_clear_snapshot()");
+          const observed = await writer.query<{ waiting: boolean }>(
+            "SELECT EXISTS (SELECT 1 FROM pg_stat_activity WHERE pg_backend_pid() = ANY(pg_blocking_pids(pid)) AND query LIKE 'SELECT id FROM orcamentos%FOR UPDATE') AS waiting",
+          );
+          if (observed.rows[0].waiting) break;
+          assert.ok(attempts < 100, 'segunda conexão deve aguardar a trava do orçamento');
+          await new Promise(resolve => setTimeout(resolve, 10));
+        }
+      });
+      assert.equal(await waiting, false);
+    } finally {
+      await waiting;
+    }
+
     assert.equal(await repo.update(other, id, input), null);
     const cancelled = await repo.cancel(scope, id); assert.equal(cancelled?.status, 'CANCELADO'); assert.equal(cancelled?.ativo, false);
     assert.equal(await repo.cancel(scope, id), null);

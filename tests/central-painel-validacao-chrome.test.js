@@ -156,7 +156,7 @@ test('Chrome real: fluxo de orçamento mostra mestres oficiais e bloqueia víncu
   const writes = [];
   const quote = { id: ids.orcamentoId, cliente_empresa_id: ids.linkId, condicao_pagamento_id: ids.condicaoId,
     numero: 'ORC-SYN', status: 'EM_ABERTO', validade_em: '2099-01-30', itens: [{
-      id: 'item-sintetico', produto_id: '55555555-5555-4555-8555-555555555555', descricao: 'Produto sintético', quantidade: '1', preco_unitario: '10', total: '10',
+      id: 'item-sintetico', produto_id: '55555555-5555-4555-8555-555555555555', descricao: 'Produto sintético', requer_producao: true, quantidade: '1', preco_unitario: '10', total: '10',
     }] };
   const server = createServer(async (req, res) => {
     const url = new URL(req.url, 'http://localhost');
@@ -186,6 +186,7 @@ test('Chrome real: fluxo de orçamento mostra mestres oficiais e bloqueia víncu
             };
             await open();
             await until(() => panel()?.textContent.includes('Mestre autorizado'));
+            if (!panel().closest('[role=dialog]').textContent.includes('passa por Produção antes da entrega ou retirada')) throw Error('Etapa de Produção ausente no fechamento');
             if (!panel().textContent.includes('Documento informado.')) throw Error('Documento oficial ausente');
             if (!panel().textContent.includes('PIX oficial')) throw Error('Condição canônica ausente');
             if (!panel().textContent.includes('Saldo oficial indisponível')) throw Error('Saldo foi presumido');

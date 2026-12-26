@@ -33,6 +33,7 @@ import type { PedidoListOptions, PedidoListResult, PedidoResumoEmpresa } from '.
 
 export const conversionSchema = z.object({
   tipo_operacao: z.enum(['ENTREGA', 'RETIRADA']),
+  revisao: z.number().int().positive().optional(),
   data_entrega_solicitada: z.string().datetime(),
   cliente_local_id: z.string().uuid().nullable().optional(),
   obra_id: z.string().uuid().nullable().optional(),
@@ -123,12 +124,17 @@ export class PedidoService {
         if (!quote) throw new AppError(404, 'ORCAMENTO_NOT_FOUND', 'Orcamento not found');
         if (await this.repo.getByOrcamento(scope, orcamentoId, executor)) this.convertedConflict();
         if (!quote.ativo || quote.status !== 'EM_ABERTO') throw new AppError(409, 'ORCAMENTO_STATE_CONFLICT', 'Orcamento is not open');
+        const { revisao, ...conversion } = parsed.data;
+        if (revisao !== undefined && revisao !== quote.revisao) {
+          throw new AppError(409, 'ORCAMENTO_REVISAO_CONFLITO',
+            'O orçamento mudou. Reabra o orçamento antes de converter.');
+        }
         if (parsed.data.tabela_preco_id && parsed.data.tabela_preco_id !== quote.tabela_preco_id) {
           throw new AppError(422, 'PEDIDO_TABELA_PRECO_DIVERGENTE', 'Price table differs from quotation snapshot');
         }
         // Não-retroatividade: preserva preco_unitario já snapshotado no Orçamento.
         const draft = {
-          ...parsed.data,
+          ...conversion,
           orcamento_id: quote.id,
           cliente_empresa_id: quote.cliente_empresa_id,
           condicao_pagamento_id: quote.condicao_pagamento_id,
@@ -142,7 +148,7 @@ export class PedidoService {
             quantidade: item.quantidade,
             preco_unitario: item.preco_unitario,
             desconto: item.desconto ?? '0',
-            requer_producao: false,
+            requer_producao: item.requer_producao === true,
           })),
         };
         const dataParsed = pedidoCreateSchema.safeParse(draft);
@@ -337,7 +343,14 @@ export class PedidoService {
       await this.validateReferences(scope, data, executor);
       // Pedido originado de Orçamento: não reconsultar tabela (não-retroatividade).
       const priced = before.orcamento_id
-        ? { ...data, tabela_preco_id: before.tabela_preco_id }
+        ? {
+          ...data,
+          tabela_preco_id: before.tabela_preco_id,
+          itens: data.itens.map((item, index) => ({
+            ...item,
+            requer_producao: before.itens[index].requer_producao,
+          })),
+        }
         : await this.applyServerPriceSnapshots(ctx, data,executor);
       const criador = await this.resolveCriadorActorId('Pedido', id,executor);
       const alcada = await this.assertDescontoAlcada(ctx, scope, priced, criador, executor);
@@ -447,6 +460,9 @@ export class PedidoService {
   private async validateReferences(scope: PedidoScope, data: PedidoCreate, executor?: DbQueryExecutor) {
     const link = await this.clientes.getEmpresaLinkById(scope, data.cliente_empresa_id, executor);
     if (!link || !link.ativo || link.bloqueado || !link.habilitado_operacao) throw new AppError(422, 'PEDIDO_CLIENTE_INVALIDO', 'ClienteEmpresa unavailable in tenant scope');
+    if (data.orcamento_id && data.tipo_operacao === 'ENTREGA' && !data.cliente_local_id) {
+      throw new AppError(422, 'PEDIDO_LOCAL_INVALIDO', 'Complete operational delivery address required in tenant scope');
+    }
     if (data.cliente_local_id) {
       const local = await this.locais.get({ groupId: scope.groupId, clienteId: link.cliente_id }, data.cliente_local_id, executor);
       if (!local?.ativo || local.endereco_incompleto !== false

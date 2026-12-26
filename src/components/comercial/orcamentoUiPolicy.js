@@ -87,6 +87,7 @@ export function buildOrcamentoPayload(form) {
       quantidade: microsToDecimal(decimalToMicros(item.quantidade)),
       preco_unitario: microsToDecimal(decimalToMicros(item.preco_unitario)),
       desconto: microsToDecimal(decimalToMicros(item.desconto || '0')),
+      ...(typeof item.requer_producao === 'boolean' ? { requer_producao: item.requer_producao } : {}),
     })),
   };
 }
@@ -118,6 +119,7 @@ export function mapOrcamentoRowToCreateDraft(row, { clearValidade = true } = {})
         quantidade: String(item.quantidade ?? '1'),
         preco_unitario: String(item.preco_unitario ?? '0'),
         desconto: String(item.desconto ?? '0'),
+        requer_producao: item.requer_producao === true,
       }))
       : [{ produto_id: '', unidade_id: '', descricao: '', unidade_sigla: '', quantidade: '1', preco_unitario: '0', desconto: '0' }],
   };

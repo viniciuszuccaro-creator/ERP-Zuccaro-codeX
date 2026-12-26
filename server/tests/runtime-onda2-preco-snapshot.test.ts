@@ -204,7 +204,7 @@ test('Onda2: Pedido convertido não troca tabela ou preço snapshotado pelo Orç
   assert.equal(order.tabela_preco_id, tabelaId);
   assert.equal(order.itens[0].preco_unitario, '12.340000');
   const updatePayload = {
-    ...pedidoPayload, orcamento_id: quote.id, tabela_preco_id: tabelaId,
+    ...pedidoPayload, tipo_operacao: conversion.tipo_operacao, orcamento_id: quote.id, tabela_preco_id: tabelaId,
     itens: [{ ...pedidoPayload.itens[0], preco_unitario: '12.340000' }],
   };
   await assert.rejects(
