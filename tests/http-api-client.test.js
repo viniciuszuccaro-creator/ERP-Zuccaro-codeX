@@ -1,3 +1,4 @@
+import { cadastroKpiRemainder } from './helpers/cadastroKpiRemainder.js';
 import { organizacionalSourceForPath } from './helpers/organizacionalRemainder.js';
 test('CANAL selected reference preserves previous hashes and rejects mutations inside outside omitted duplicated hunks', async () => {
   const { readFileSync } = await import('node:fs');
@@ -135,11 +136,15 @@ test('CRUD count uses authoritative meta total, preserves filters and leaves lis
     fetchImpl: async (url, init) => {
       urls.push(new URL(String(url)));
       assert.equal(init.headers.Authorization, 'Bearer synthetic-token');
-      return new Response(JSON.stringify({ data: [{ id: 'synthetic-row' }], meta: { total: 1505 } }), { status: 200 });
+      const countOnly = urls.at(-1).searchParams.get('limit') === '0';
+      return new Response(JSON.stringify({
+        data: countOnly ? [] : [{ id: 'synthetic-row' }],
+        meta: { total: 1505 },
+      }), { status: 200 });
     },
   });
   assert.equal(await client.entities.Cliente.count({ search: 'synthetic', ativo: 'Inativo' }), 1505);
-  assert.equal(urls[0].searchParams.get('limit'), '1');
+  assert.equal(urls[0].searchParams.get('limit'), '0');
   assert.equal(urls[0].searchParams.get('search'), 'synthetic');
   assert.equal(urls[0].searchParams.get('ativo'), 'false');
   assert.deepEqual(await client.entities.Cliente.filter({}, 'codigo', 50), [{ id: 'synthetic-row' }]);
@@ -946,7 +951,7 @@ test('Pedido summary client source peels only exact authorized hunks while retai
   const file='src/api/httpApiClient.js';const raw=priceTableClientRemainder(readFileSync(file,'utf8').replace(/\r\n/g,'\n'));
   const prior=execFileSync('git',['show','b12c1b18fae1327bcfd1f95337762c8e6efba9c4:'+file],{encoding:'utf8'}).replace(/\r\n/g,'\n');
   const verify=source=>{
-    let previous=source;
+    let previous=cadastroKpiRemainder(file,source);
     for(const {before,after}of pedidoSummaryClientHunks){
       assert.equal(previous.split(after).length,2);
       previous=previous.replace(after,()=>before);
