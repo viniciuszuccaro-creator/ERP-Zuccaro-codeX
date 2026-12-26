@@ -13,150 +13,229 @@ import { format, differenceInDays } from "date-fns";
 import ExportMenu from "@/components/ui/ExportMenu"; // Added import
 import useContextoVisual from "@/components/lib/useContextoVisual";
 import usePermissions from "@/components/lib/usePermissions";
+import { useUser } from "@/components/lib/UserContext";
+import { isDashboardReceivableOverdue } from "@/components/lib/dashboardKpiPolicy";
 
-export default function DashboardInadimplencia({ empresaId }) {
-  const [filtroRisco, setFiltroRisco] = useState("todos");
-  const { filterInContext, empresaAtual, grupoAtual } = useContextoVisual();
-  const { hasPermission } = usePermissions();
-  const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
-  const empresaSelecionadaId = empresaId || empresaAtual?.id || null;
-  const contextKey = empresaSelecionadaId || groupId || "sem-contexto";
-  const contextoValido = contextKey !== "sem-contexto";
-  const canViewInadimplencia = hasPermission("Financeiro", "Inadimplencia", "visualizar") ||
-    hasPermission("Financeiro", "Relatorios", "visualizar") ||
-    hasPermission("Financeiro", null, "visualizar");
+const parseDueDateLocal = (raw) => {
+  if (!raw) return null;
+  const str = String(raw).trim();
+  const isoMatch = /^(\d{4})-(\d{2})-(\d{2})(?:T00:00:00(?:\.000)?Z)?$/.exec(str);
+  if (isoMatch) {
+    return new Date(Number(isoMatch[1]), Number(isoMatch[2]) - 1, Number(isoMatch[3]));
+  }
+  const parsed = new Date(str);
+  return Number.isNaN(parsed.getTime()) ? null : parsed;
+};
 
-  const { data: contasReceber = [] } = useQuery({
-    queryKey: ['contasReceber', 'dashboard-inadimplencia', contextKey],
-    queryFn: () => filterInContext('ContaReceber', {}, '-data_vencimento', 9999),
-    enabled: contextoValido && canViewInadimplencia,
-  });
+export const INADIMPLENCIA_ENTITY_LIST_CAP = 500;
 
-  const { data: clientes = [] } = useQuery({
-    queryKey: ['clientes', 'dashboard-inadimplencia', contextKey],
-    queryFn: () => filterInContext('Cliente', {}, 'nome', 9999),
-    enabled: contextoValido && canViewInadimplencia,
-  });
+export function computeInadimplenciaSummary({
+  contasReceber = [],
+  clientes = [],
+  empresaId = null,
+  filtroRisco = "todos",
+  referenceDate = new Date(),
+} = {}) {
+  const contasList = Array.isArray(contasReceber) ? contasReceber : [];
+  const clientesList = Array.isArray(clientes) ? clientes : [];
+  const amostraLimitada =
+    contasList.length >= INADIMPLENCIA_ENTITY_LIST_CAP
+    || clientesList.length >= INADIMPLENCIA_ENTITY_LIST_CAP;
+  const ref = referenceDate instanceof Date ? referenceDate : new Date(referenceDate);
+  const refLocalDay = new Date(ref.getFullYear(), ref.getMonth(), ref.getDate());
+  const porCliente = {};
 
-  const hoje = new Date();
+  contasList
+    .filter((c) => !empresaId || c.empresa_id === empresaId)
+    .forEach((conta) => {
+      const key = conta.cliente_id || conta.cliente;
+      if (!key) return;
 
-  // Analisar inadimplência
-  const analisarInadimplencia = () => {
-    const porCliente = {};
-
-    contasReceber
-      .filter(c => (!empresaSelecionadaId || c.empresa_id === empresaSelecionadaId))
-      .forEach(conta => {
-        const key = conta.cliente_id || conta.cliente;
-        if (!key) return;
-
-        if (!porCliente[key]) {
-          const cliente = clientes.find(cl => cl.id === conta.cliente_id || cl.nome === conta.cliente);
-          
-          porCliente[key] = {
-            cliente_id: conta.cliente_id,
-            cliente_nome: conta.cliente,
-            classificacao_abc: cliente?.classificacao_abc || 'Novo',
-            titulos_total: 0,
-            titulos_vencidos: 0,
-            titulos_a_vencer: 0,
-            valor_total: 0,
-            valor_vencido: 0,
-            valor_a_vencer: 0,
-            dias_atraso_medio: 0,
-            maior_atraso: 0,
-            titulos: [],
-            score_pagamento: cliente?.score_pagamento || 100,
-            limite_credito: cliente?.condicao_comercial?.limite_credito || 0,
-          };
-        }
-
-        const vencimento = new Date(conta.data_vencimento);
-        const diasAtraso = differenceInDays(hoje, vencimento);
-
-        porCliente[key].titulos_total += 1;
-        porCliente[key].valor_total += conta.valor || 0;
-
-        if (conta.status === 'Pendente') {
-          porCliente[key].titulos.push({
-            numero: conta.numero_documento,
-            vencimento: conta.data_vencimento,
-            valor: conta.valor,
-            dias_atraso: Math.max(0, diasAtraso),
-            status: diasAtraso > 0 ? 'Vencido' : 'A Vencer'
-          });
-
-          if (diasAtraso > 0) {
-            porCliente[key].titulos_vencidos += 1;
-            porCliente[key].valor_vencido += conta.valor || 0;
-            
-            if (diasAtraso > porCliente[key].maior_atraso) {
-              porCliente[key].maior_atraso = diasAtraso;
-            }
-          } else {
-            porCliente[key].titulos_a_vencer += 1;
-            porCliente[key].valor_a_vencer += conta.valor || 0;
-          }
-        }
-      });
-
-    // Calcular dias médio de atraso e score de risco
-    return Object.values(porCliente)
-      .map(c => {
-        const titulosVencidos = c.titulos.filter(t => t.dias_atraso > 0);
-        c.dias_atraso_medio = titulosVencidos.length > 0
-          ? titulosVencidos.reduce((sum, t) => sum + t.dias_atraso, 0) / titulosVencidos.length
-          : 0;
-
-        // Score de risco (0-100, quanto maior pior)
-        c.score_risco = Math.min(100,
-          (c.dias_atraso_medio * 2) +
-          (c.titulos_vencidos * 5) +
-          (c.maior_atraso) +
-          ((c.valor_vencido / Math.max(1, c.limite_credito)) * 20)
+      if (!porCliente[key]) {
+        const cliente = clientesList.find(
+          (cl) => cl.id === conta.cliente_id || cl.nome === conta.cliente,
         );
 
-        // Classificação de risco
-        if (c.score_risco >= 70 || c.dias_atraso_medio > 60) c.nivel_risco = 'Crítico';
-        else if (c.score_risco >= 40 || c.dias_atraso_medio > 30) c.nivel_risco = 'Alto';
-        else if (c.score_risco >= 20 || c.dias_atraso_medio > 15) c.nivel_risco = 'Médio';
-        else if (c.titulos_vencidos > 0) c.nivel_risco = 'Baixo';
-        else c.nivel_risco = 'OK';
+        porCliente[key] = {
+          cliente_id: conta.cliente_id,
+          cliente_nome: conta.cliente,
+          classificacao_abc: cliente?.classificacao_abc || "Novo",
+          titulos_total: 0,
+          titulos_vencidos: 0,
+          titulos_a_vencer: 0,
+          valor_total: 0,
+          valor_vencido: 0,
+          valor_a_vencer: 0,
+          dias_atraso_medio: 0,
+          maior_atraso: 0,
+          titulos: [],
+          score_pagamento: cliente?.score_pagamento || 100,
+          limite_credito: cliente?.condicao_comercial?.limite_credito || 0,
+        };
+      }
 
-        // Previsão de recebimento (baseado em histórico)
-        const mediaRecebimento = c.dias_atraso_medio + 7; // Estimativa conservadora
-        c.previsao_recebimento_dias = Math.ceil(mediaRecebimento);
+      const vencimento = parseDueDateLocal(conta.data_vencimento);
+      const diasAtrasoRaw = vencimento ? differenceInDays(refLocalDay, vencimento) : 0;
+      const diasAtraso = Math.max(0, diasAtrasoRaw);
+      const valorConta = Number(conta.valor || 0);
+      const statusLower = String(conta.status || "").trim().toLowerCase();
+      const isEmAberto = statusLower === "pendente" || statusLower === "atrasado";
+      const isVencido = isDashboardReceivableOverdue(conta, ref);
 
-        return c;
-      })
-      .filter(c => c.titulos_vencidos > 0 || filtroRisco === "todos")
-      .sort((a, b) => b.score_risco - a.score_risco);
-  };
+      porCliente[key].titulos_total += 1;
+      porCliente[key].valor_total += valorConta;
 
-  const dados = analisarInadimplencia();
+      if (isVencido) {
+        porCliente[key].titulos.push({
+          numero: conta.numero_documento,
+          vencimento: conta.data_vencimento,
+          valor: conta.valor,
+          dias_atraso: diasAtraso,
+          status: "Vencido",
+        });
+        porCliente[key].titulos_vencidos += 1;
+        porCliente[key].valor_vencido += valorConta;
+        if (diasAtraso > porCliente[key].maior_atraso) {
+          porCliente[key].maior_atraso = diasAtraso;
+        }
+      } else if (isEmAberto) {
+        porCliente[key].titulos.push({
+          numero: conta.numero_documento,
+          vencimento: conta.data_vencimento,
+          valor: conta.valor,
+          dias_atraso: 0,
+          status: "A Vencer",
+        });
+        porCliente[key].titulos_a_vencer += 1;
+        porCliente[key].valor_a_vencer += valorConta;
+      }
+    });
 
-  // Filtrar por risco
-  const dadosFiltrados = filtroRisco === "todos" 
-    ? dados 
-    : dados.filter(c => c.nivel_risco === filtroRisco);
+  const todosClientes = Object.values(porCliente)
+    .map((c) => {
+      const titulosVencidos = c.titulos.filter((t) => t.status === "Vencido");
+      c.dias_atraso_medio = titulosVencidos.length > 0
+        ? titulosVencidos.reduce((sum, t) => sum + t.dias_atraso, 0) / titulosVencidos.length
+        : 0;
 
-  // Totais
-  const totalVencido = dados.reduce((sum, c) => sum + c.valor_vencido, 0);
-  const totalAVencer = dados.reduce((sum, c) => sum + c.valor_a_vencer, 0);
-  const totalTitulosVencidos = dados.reduce((sum, c) => sum + c.titulos_vencidos, 0);
-  const diasAtrasoMedioGeral = dados.length > 0
-    ? dados.reduce((sum, c) => sum + c.dias_atraso_medio, 0) / dados.length
+      c.score_risco = Math.min(
+        100,
+        (c.dias_atraso_medio * 2)
+        + (c.titulos_vencidos * 5)
+        + c.maior_atraso
+        + ((c.valor_vencido / Math.max(1, c.limite_credito)) * 20),
+      );
+
+      if (c.score_risco >= 70 || c.dias_atraso_medio > 60) c.nivel_risco = "Crítico";
+      else if (c.score_risco >= 40 || c.dias_atraso_medio > 30) c.nivel_risco = "Alto";
+      else if (c.score_risco >= 20 || c.dias_atraso_medio > 15) c.nivel_risco = "Médio";
+      else if (c.titulos_vencidos > 0) c.nivel_risco = "Baixo";
+      else c.nivel_risco = "OK";
+
+      const mediaRecebimento = c.dias_atraso_medio + 7;
+      c.previsao_recebimento_dias = Math.ceil(mediaRecebimento);
+
+      return c;
+    })
+    .sort((a, b) => b.score_risco - a.score_risco);
+
+  const dados = filtroRisco === "todos" || filtroRisco === "OK"
+    ? todosClientes
+    : todosClientes.filter((c) => c.titulos_vencidos > 0);
+  const dadosFiltrados = filtroRisco === "todos"
+    ? dados
+    : dados.filter((c) => c.nivel_risco === filtroRisco);
+
+  const totalVencido = todosClientes.reduce((sum, c) => sum + c.valor_vencido, 0);
+  const totalAVencer = todosClientes.reduce((sum, c) => sum + c.valor_a_vencer, 0);
+  const totalTitulosVencidos = todosClientes.reduce((sum, c) => sum + c.titulos_vencidos, 0);
+  const clientesInadimplentes = todosClientes.filter((c) => c.titulos_vencidos > 0);
+  const diasAtrasoMedioGeral = clientesInadimplentes.length > 0
+    ? clientesInadimplentes.reduce((sum, c) => sum + c.dias_atraso_medio, 0) / clientesInadimplentes.length
     : 0;
 
-  // Distribuição por nível de risco
-  const distribuicaoRisco = ['Crítico', 'Alto', 'Médio', 'Baixo', 'OK'].map(nivel => {
-    const clientesNivel = dados.filter(c => c.nivel_risco === nivel);
+  const distribuicaoRisco = ["Crítico", "Alto", "Médio", "Baixo", "OK"].map((nivel) => {
+    const clientesNivel = todosClientes.filter((c) => c.nivel_risco === nivel);
     return {
       nivel,
       quantidade: clientesNivel.length,
       valor: clientesNivel.reduce((sum, c) => sum + c.valor_vencido, 0),
     };
   });
+
+  return {
+    dados,
+    dadosFiltrados,
+    totalVencido,
+    totalAVencer,
+    totalTitulosVencidos,
+    diasAtrasoMedioGeral,
+    distribuicaoRisco,
+    totalClientesCount: todosClientes.length,
+    clientesComAtrasoCount: clientesInadimplentes.length,
+    amostraLimitada,
+  };
+}
+
+export default function DashboardInadimplencia({ empresaId }) {
+  const [filtroRisco, setFiltroRisco] = useState("todos");
+  const { filterInContext, empresaAtual, grupoAtual } = useContextoVisual();
+  const { hasPermission } = usePermissions();
+  const { user } = useUser();
+  const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
+  const empresaSelecionadaId = empresaId || empresaAtual?.id || null;
+  const contextKey = `${user?.id || "anon"}:${groupId || "sem-grupo"}:${empresaSelecionadaId || "grupo"}`;
+  const contextoValido = Boolean(groupId || empresaSelecionadaId);
+  const canViewInadimplencia = hasPermission("Financeiro", "Inadimplencia", "visualizar") ||
+    hasPermission("Financeiro", "Relatorios", "visualizar") ||
+    hasPermission("Financeiro", null, "visualizar");
+
+  const {
+    data: contasReceber = [],
+    isLoading: contasLoading,
+    isError: contasError,
+    error: contasErrorObj,
+  } = useQuery({
+    queryKey: ['contasReceber', 'dashboard-inadimplencia', contextKey],
+    queryFn: () => filterInContext('ContaReceber', {}, '-data_vencimento', 9999),
+    enabled: contextoValido && canViewInadimplencia,
+  });
+
+  const {
+    data: clientes = [],
+    isLoading: clientesLoading,
+    isError: clientesError,
+    error: clientesErrorObj,
+  } = useQuery({
+    queryKey: ['clientes', 'dashboard-inadimplencia', contextKey],
+    queryFn: () => filterInContext('Cliente', {}, 'nome', 9999),
+    enabled: contextoValido && canViewInadimplencia,
+  });
+
+  const {
+    dadosFiltrados,
+    totalVencido,
+    totalAVencer,
+    totalTitulosVencidos,
+    diasAtrasoMedioGeral,
+    distribuicaoRisco,
+    totalClientesCount,
+    clientesComAtrasoCount,
+    amostraLimitada,
+  } = computeInadimplenciaSummary({
+    contasReceber,
+    clientes,
+    empresaId: empresaSelecionadaId,
+    filtroRisco,
+  });
+
+  const inadimplenciaCarregando = Boolean(contextoValido && canViewInadimplencia && (contasLoading || clientesLoading));
+  const contasErrStatus = Number(/** @type {any} */ (contasErrorObj)?.status);
+  const clientesErrStatus = Number(/** @type {any} */ (clientesErrorObj)?.status);
+  const inadimplenciaNegada = !canViewInadimplencia
+    || (contasError && [401, 403].includes(contasErrStatus))
+    || (clientesError && [401, 403].includes(clientesErrStatus));
+  const inadimplenciaIndisponivel = !contextoValido || contasError || clientesError || amostraLimitada;
 
   const COLORS = {
     'Crítico': '#ef4444',
@@ -168,12 +247,43 @@ export default function DashboardInadimplencia({ empresaId }) {
 
   // The exportarExcel function is removed as ExportMenu will handle it
 
+  const formatKpiMoney = (val) => {
+    if (inadimplenciaNegada) return "Sem acesso";
+    if (inadimplenciaIndisponivel) return "Indisponível";
+    if (inadimplenciaCarregando) return "Carregando...";
+    return `R$ ${val.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
+  };
+  const formatKpiCount = (val, suffix = "") => {
+    if (inadimplenciaNegada) return "Sem acesso";
+    if (inadimplenciaIndisponivel) return "Indisponível";
+    if (inadimplenciaCarregando) return "Carregando...";
+    return suffix ? `${val} ${suffix}` : String(val);
+  };
+
   return (
     <div className="space-y-6 w-full h-full" data-permission="Financeiro.Inadimplencia.visualizar" data-context-required="group-or-company">
       {(!contextoValido || !canViewInadimplencia) && (
         <Alert className="border-amber-300 bg-amber-50">
           <AlertTriangle className="h-5 w-5 text-amber-600" />
           <AlertDescription>Selecione grupo ou empresa e confirme permissao para visualizar inadimplencia.</AlertDescription>
+        </Alert>
+      )}
+      {(contasError || clientesError) && (
+        <Alert className="border-red-300 bg-red-50">
+          <AlertTriangle className="h-5 w-5 text-red-600" />
+          <AlertDescription>
+            {inadimplenciaNegada
+              ? "Acesso negado ao consultar contas a receber."
+              : "Não foi possível carregar os títulos a receber neste momento."}
+          </AlertDescription>
+        </Alert>
+      )}
+      {!contasError && !clientesError && amostraLimitada && (
+        <Alert className="border-amber-300 bg-amber-50" data-testid="dashboard-inadimplencia-amostra-limitada">
+          <AlertTriangle className="h-5 w-5 text-amber-600" />
+          <AlertDescription>
+            Amostra limitada ao teto de 500 registros da consulta; os indicadores totais estão indisponíveis até consulta paginada.
+          </AlertDescription>
         </Alert>
       )}
       <div className="flex justify-between items-center">
@@ -221,10 +331,12 @@ export default function DashboardInadimplencia({ empresaId }) {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-red-700">Valor Vencido</p>
-                <p className="text-2xl font-bold text-red-900">
-                  R$ {totalVencido.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                <p className="text-2xl font-bold text-red-900" data-testid="kpi-valor-vencido">
+                  {formatKpiMoney(totalVencido)}
                 </p>
-                <p className="text-xs text-red-600 mt-1">{totalTitulosVencidos} títulos</p>
+                <p className="text-xs text-red-600 mt-1" data-testid="kpi-titulos-vencidos">
+                  {formatKpiCount(totalTitulosVencidos, "títulos")}
+                </p>
               </div>
               <AlertTriangle className="w-8 h-8 text-red-400" />
             </div>
@@ -236,7 +348,7 @@ export default function DashboardInadimplencia({ empresaId }) {
             <div>
               <p className="text-sm text-slate-600">A Vencer</p>
               <p className="text-2xl font-bold text-blue-600">
-                R$ {totalAVencer.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                {formatKpiMoney(totalAVencer)}
               </p>
               <p className="text-xs text-slate-500 mt-1">próximos vencimentos</p>
             </div>
@@ -249,7 +361,7 @@ export default function DashboardInadimplencia({ empresaId }) {
               <div>
                 <p className="text-sm text-orange-700">Dias Atraso Médio</p>
                 <p className="text-2xl font-bold text-orange-900">
-                  {diasAtrasoMedioGeral.toFixed(0)}
+                  {formatKpiCount(diasAtrasoMedioGeral.toFixed(0))}
                 </p>
                 <p className="text-xs text-orange-600 mt-1">dias</p>
               </div>
@@ -263,10 +375,12 @@ export default function DashboardInadimplencia({ empresaId }) {
             <div>
               <p className="text-sm text-slate-600">Clientes com Atraso</p>
               <p className="text-2xl font-bold text-slate-900">
-                {dados.filter(c => c.titulos_vencidos > 0).length}
+                {formatKpiCount(clientesComAtrasoCount)}
               </p>
-              <p className="text-xs text-slate-500 mt-1">
-                {((dados.filter(c => c.titulos_vencidos > 0).length / Math.max(1, dados.length)) * 100).toFixed(1)}% do total
+              <p className="text-xs text-slate-500 mt-1" data-testid="kpi-clientes-atraso-percentual">
+                {inadimplenciaNegada || inadimplenciaIndisponivel || inadimplenciaCarregando
+                  ? "—"
+                  : `${((clientesComAtrasoCount / Math.max(1, totalClientesCount)) * 100).toFixed(1)}% do total`}
               </p>
             </div>
           </CardContent>
