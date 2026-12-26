@@ -11173,3 +11173,16 @@ Checklist inicial:
 - Branch `cursor/comercial360-onda4-orcamento-anexo-mutacao-392b` (base #61).
 - Espelho do Pedido: registra metadados DAM e inativa no detalhe; RBAC `editar` + `EM_ABERTO`.
 - Sem módulo paralelo; upload assinado StoragePort permanece ck posterior. Ready for review. Próximo: Onda 6 crédito (política/vínculo Pedido no Financeiro existente) ou upload assinado DAM.
+
+## Notas preservadas da PR #63
+
+## #63 STATUS REAL — Onda 6 crédito no Pedido via CreditPort (2026-09-26T19:29Z)
+| Implementado | **SIM** — `comercialCreditoPolicy` + PedidoService (create/convert/update) |
+| Testado | **SIM** — comercial-onda6-credito-pedido 6/6 · regressão origem 7/7 · typecheck PASS |
+| CI | **SIM** — frontend+backend SUCCESS (`0e81de69`) |
+| Mesclado | **NÃO** (empilhada #62→…) |
+## Comercial 360 / Onda 6 - crédito Pedido (2026-09-26T19:29Z)
+- Branch `cursor/comercial360-onda6-credito-pedido-392b` (base #62).
+- Política pura + porta opcional `ComercialCreditPort` (não inventa limite sem porta).
+- Crédito insuficiente / ausente exige RBAC `aprovar-credito` (403 `CREDITO_ALCADA_DENIED` / `CREDITO_INDISPONIVEL`).
+- Sem módulo paralelo; saldo não é copiado para o Pedido. Ready for review. Próximo: UI ValidacaoCredito no painel canônico / adapter Financeiro.
