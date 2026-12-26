@@ -28,12 +28,15 @@ import { useWindowManager } from "@/components/lib/WindowManager";
 import { useToast } from "@/components/ui/use-toast";
 import ExternalAppsHub from "@/components/administracao-sistema/ExternalAppsHub";
 
+const BLOCO_IDS = ["bloco1", "bloco2", "bloco3", "bloco4", "bloco5", "bloco6"];
 const ALL_BLOCOS = ["bloco1", "bloco2", "bloco3", "bloco4", "bloco5", "bloco6"];
 
 export default function Cadastros() {
   const [searchTerm, setSearchTerm] = useState("");
   const [acordeonAberto, setAcordeonAberto] = useState([]);
   const [abaGerenciamento, setAbaGerenciamento] = useState("cadastros");
+  // Origem Base44 Cadastros (5a8c26fab): restaura acordeões ao limpar a busca universal.
+  const openBeforeSearchRef = useRef(null);
   const searchInputRef = useRef(null);
   const acordeonAntesDaBuscaRef = useRef(null);
   const queryClient = useQueryClient();
@@ -50,6 +53,7 @@ export default function Cadastros() {
     countsUnavailable,
     countsPartial,
     missing: countsMissing,
+    refetch: refreshCounts,
   } = useCadastrosAllCounts(podeVerCadastros && cadastroSelecionado && abaGerenciamento === "cadastros" ? acordeonAberto : [], entidadeSelecionada);
   const { empresaAtual, grupoAtual, contexto, createInContext, contextoValido: contextoAtivo } = useContextoVisual();
   const { user } = useUser();
@@ -205,15 +209,45 @@ export default function Cadastros() {
   };
 
   const handleCardClick = (blocoId) => {
+    // Com busca ativa os 6 blocos já estão abertos: chip = "Ir para" (scroll), não fechar.
+    const buscaAtiva = Boolean(searchTerm.trim()) || openBeforeSearchRef.current !== null;
+    if (buscaAtiva) {
+      if (!acordeonAberto.includes(blocoId)) {
+        setAcordeonAberto((prev) => (prev.includes(blocoId) ? prev : [...prev, blocoId]));
+      }
+      setTimeout(() => {
+        document.querySelector(`[data-bloco="${blocoId}"]`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 150);
+      registrarAuditoriaCadastros(`Ir para bloco de Cadastros: ${blocoId}`, {
+        entidade: "Bloco Cadastros",
+        dados_novos: {
+          bloco: blocoId,
+          bloco_nome: blocosMeta[blocoId]?.nome || blocoId,
+          permissao_bloco: blocosMeta[blocoId]?.permissao || null,
+          acao_visual: "ir_para",
+          busca_ativa: true,
+          blocos_abertos: acordeonAberto.includes(blocoId)
+            ? acordeonAberto
+            : [...acordeonAberto, blocoId],
+          total_exibido_bloco: getTotalBloco(blocoId),
+          contexto_obrigatorio_atendido: contextoAtivo,
+        },
+        sucesso: contextoAtivo,
+      });
+      return;
+    }
+
     const estavaAberto = acordeonAberto.includes(blocoId);
     const proximosAbertos = estavaAberto
       ? acordeonAberto.filter((id) => id !== blocoId)
       : [...acordeonAberto, blocoId];
 
-    if (acordeonAberto.includes(blocoId)) {
-      setAcordeonAberto(proximosAbertos);
-    } else {
-      setAcordeonAberto(proximosAbertos);
+    setAcordeonAberto(proximosAbertos);
+    // Origem Base44: atalho da barra de totais rola até o bloco recém-aberto.
+    if (!estavaAberto) {
+      setTimeout(() => {
+        document.querySelector(`[data-bloco="${blocoId}"]`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+      }, 150);
     }
     registrarAuditoriaCadastros(`Alternar bloco de Cadastros: ${blocoId}`, {
       entidade: "Bloco Cadastros",
@@ -229,6 +263,19 @@ export default function Cadastros() {
       sucesso: contextoAtivo,
     });
   };
+
+  // Origem Base44 Cadastros: busca universal abre os 6 blocos; limpar restaura o estado anterior.
+  useEffect(() => {
+    if (searchTerm.trim()) {
+      if (openBeforeSearchRef.current === null) {
+        openBeforeSearchRef.current = acordeonAberto;
+        setAcordeonAberto(BLOCO_IDS);
+      }
+    } else if (openBeforeSearchRef.current !== null) {
+      setAcordeonAberto(openBeforeSearchRef.current);
+      openBeforeSearchRef.current = null;
+    }
+  }, [searchTerm]);
 
   useEffect(() => {
     const termo = searchTerm.trim().replace(/\s+/g, " ").slice(0, 120);
@@ -336,7 +383,7 @@ export default function Cadastros() {
                   que os cadastros estejam vazios. Tente novamente ou confira permissão/contexto.
                   Badges exibem &quot;—&quot; até a contagem responder.
                 </span>
-                <Button type="button" variant="outline" size="sm" className="h-7 text-xs bg-white border-amber-300 text-amber-950 hover:bg-amber-100" onClick={handleRetryCounts}>
+                <Button type="button" variant="outline" size="sm" className="h-7 text-xs bg-white border-amber-300 text-amber-950 hover:bg-amber-100" onClick={handleRetryCounts} data-action="cadastros-contagens-retry" data-permission="Cadastros.visualizar">
                   <RefreshCw className="w-3.5 h-3.5 mr-1" aria-hidden />
                   Tentar novamente
                 </Button>
@@ -354,7 +401,7 @@ export default function Cadastros() {
                     : ""}
                   . Blocos afetados exibem &quot;—&quot;; demais totais permanecem válidos. Não é zero confirmado.
                 </span>
-                <Button type="button" variant="outline" size="sm" className="h-7 text-xs bg-white border-amber-300 text-amber-950 hover:bg-amber-100" onClick={handleRetryCounts}>
+                <Button type="button" variant="outline" size="sm" className="h-7 text-xs bg-white border-amber-300 text-amber-950 hover:bg-amber-100" onClick={handleRetryCounts} data-action="cadastros-contagens-retry" data-permission="Cadastros.visualizar">
                   <RefreshCw className="w-3.5 h-3.5 mr-1" aria-hidden />
                   Recarregar
                 </Button>
@@ -362,6 +409,77 @@ export default function Cadastros() {
             </Card>
           )}
 
+          {/* Identificação clara de escopo (empresa/grupo) antes dos atalhos. */}
+          {contextoAtivo && (
+            <p
+              className="text-xs text-slate-600"
+              data-block="cadastros-escopo-ativo"
+              role="status"
+            >
+              Escopo ativo:{' '}
+              <span className="font-medium text-slate-800">
+                {grupoAtual?.nome || grupoAtual?.razao_social
+                  ? `Grupo ${grupoAtual?.nome || grupoAtual?.razao_social}`
+                  : null}
+                {grupoAtual?.id && empresaAtual?.id ? ' · ' : null}
+                {empresaAtual?.nome_fantasia || empresaAtual?.razao_social
+                  ? `Empresa ${empresaAtual?.nome_fantasia || empresaAtual?.razao_social}`
+                  : (!grupoAtual?.id ? '—' : null)}
+              </span>
+              {' '}— filtros e contagens respeitam este contexto.
+            </p>
+          )}
+
+          {/* SUMÁRIO RÁPIDO — atalhos compactos (origem Base44 Cadastros P4; reusa handleCardClick + GroupCountBadge fail-closed) */}
+          <div className="flex flex-wrap gap-2 items-center" data-block="cadastros-atalhos-totais" role="navigation" aria-label="Atalhos dos blocos de Cadastros">
+            {[
+              { id: "bloco1", label: "Pessoas", color: "bg-blue-100 text-blue-800 border-blue-200", icon: Users, permission: "Cadastros.Pessoas.visualizar", action: "alternar-bloco-pessoas" },
+              { id: "bloco2", label: "Produtos", color: "bg-purple-100 text-purple-800 border-purple-200", icon: Package, permission: "Cadastros.Produtos.visualizar", action: "alternar-bloco-produtos" },
+              { id: "bloco3", label: "Financeiro", color: "bg-green-100 text-green-800 border-green-200", icon: DollarSign, permission: "Cadastros.Financeiro.visualizar", action: "alternar-bloco-financeiro-fiscal" },
+              { id: "bloco4", label: "Logística", color: "bg-orange-100 text-orange-800 border-orange-200", icon: Truck, permission: "Cadastros.Logistica.visualizar", action: "alternar-bloco-logistica" },
+              { id: "bloco5", label: "Organizacional", color: "bg-indigo-100 text-indigo-800 border-indigo-200", icon: Building2, permission: "Cadastros.Organizacional.visualizar", action: "alternar-bloco-organizacional" },
+              { id: "bloco6", label: "Tecnologia", color: "bg-cyan-100 text-cyan-800 border-cyan-200", icon: Cpu, permission: "Cadastros.Tecnologia.visualizar", action: "alternar-bloco-tecnologia" },
+            ].map(({ id, label, color, icon: Icon, permission, action }) => {
+              const total = getTotalBloco(id);
+              const aberto = acordeonAberto.includes(id);
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => handleCardClick(id)}
+                  className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-medium transition-all hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-1 ${color} ${aberto ? "ring-2 ring-slate-400 ring-offset-1" : ""}`}
+                  title={`Ir para ${label}`}
+                  data-permission={permission}
+                  data-action={action}
+                  data-context-required="group-or-company"
+                  data-atalho-bloco={id}
+                  aria-pressed={aberto}
+                >
+                  <Icon className="w-3.5 h-3.5" aria-hidden />
+                  <span>{label}</span>
+                  <span className="font-bold tabular-nums" data-total-bloco={id}>
+                    {countsLoading
+                      ? "…"
+                      : Number.isFinite(total)
+                        ? total.toLocaleString("pt-BR")
+                        : "—"}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* BUSCA UNIVERSAL — placeholder curto (origem Base44; evita corte em tela estreita) */}
+          <SearchInput
+            placeholder="Busca universal nos 6 blocos…"
+            value={searchTerm}
+            onChange={(val) => setSearchTerm(val)}
+            className="h-12 text-base shadow-md border-slate-300"
+            aria-label="Busca universal em todos os blocos de Cadastros"
+            data-permission="Cadastros.Busca.visualizar"
+            data-action="buscar-cadastros-gerais"
+            data-context-required="group-or-company"
+          />
           {/* DASHBOARD DE TOTAIS */}
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3" data-cadastros-grid="blocos-resumo">
             <Card
@@ -560,7 +678,7 @@ export default function Cadastros() {
 
           {/* ACCORDIONS - 6 BLOCOS */}
           <Accordion type="multiple" value={acordeonAberto} onValueChange={setAcordeonAberto} className="space-y-4">
-            <AccordionItem value="bloco1" className="border-2 border-blue-200 rounded-sm overflow-hidden shadow-md">
+            <AccordionItem value="bloco1" data-bloco="bloco1" className="border-2 border-blue-200 rounded-sm overflow-hidden shadow-md">
               <AccordionTrigger className="bg-gradient-to-r from-blue-50 to-blue-100 px-6 py-4 hover:from-blue-100 hover:to-blue-200">
                 <div className="flex items-center gap-3 flex-1">
                   <Users className="w-6 h-6 text-blue-600" />
@@ -576,7 +694,7 @@ export default function Cadastros() {
               </AccordionContent>
             </AccordionItem>
 
-            <AccordionItem value="bloco2" className="border-2 border-purple-200 rounded-sm overflow-hidden shadow-md">
+            <AccordionItem value="bloco2" data-bloco="bloco2" className="border-2 border-purple-200 rounded-sm overflow-hidden shadow-md">
               <AccordionTrigger className="bg-gradient-to-r from-purple-50 to-purple-100 px-6 py-4 hover:from-purple-100 hover:to-purple-200">
                 <div className="flex items-center gap-3 flex-1">
                   <Package className="w-6 h-6 text-purple-600" />
@@ -592,7 +710,7 @@ export default function Cadastros() {
               </AccordionContent>
             </AccordionItem>
 
-            <AccordionItem value="bloco3" className="border-2 border-green-200 rounded-sm overflow-hidden shadow-md">
+            <AccordionItem value="bloco3" data-bloco="bloco3" className="border-2 border-green-200 rounded-sm overflow-hidden shadow-md">
               <AccordionTrigger className="bg-gradient-to-r from-green-50 to-green-100 px-6 py-4 hover:from-green-100 hover:to-green-200">
                 <div className="flex items-center gap-3 flex-1">
                   <DollarSign className="w-6 h-6 text-green-600" />
@@ -608,7 +726,7 @@ export default function Cadastros() {
               </AccordionContent>
             </AccordionItem>
 
-            <AccordionItem value="bloco4" className="border-2 border-orange-200 rounded-sm overflow-hidden shadow-md">
+            <AccordionItem value="bloco4" data-bloco="bloco4" className="border-2 border-orange-200 rounded-sm overflow-hidden shadow-md">
               <AccordionTrigger className="bg-gradient-to-r from-orange-50 to-orange-100 px-6 py-4 hover:from-orange-100 hover:to-orange-200">
                 <div className="flex items-center gap-3 flex-1">
                   <Truck className="w-6 h-6 text-orange-600" />
@@ -624,7 +742,7 @@ export default function Cadastros() {
               </AccordionContent>
             </AccordionItem>
 
-            <AccordionItem value="bloco5" className="border-2 border-indigo-200 rounded-sm overflow-hidden shadow-md">
+            <AccordionItem value="bloco5" data-bloco="bloco5" className="border-2 border-indigo-200 rounded-sm overflow-hidden shadow-md">
               <AccordionTrigger className="bg-gradient-to-r from-indigo-50 to-indigo-100 px-6 py-4 hover:from-indigo-100 hover:to-indigo-200">
                 <div className="flex items-center gap-3 flex-1">
                   <Building2 className="w-6 h-6 text-indigo-600" />
@@ -640,7 +758,7 @@ export default function Cadastros() {
               </AccordionContent>
             </AccordionItem>
 
-            <AccordionItem value="bloco6" className="border-2 border-cyan-200 rounded-sm overflow-hidden shadow-md">
+            <AccordionItem value="bloco6" data-bloco="bloco6" className="border-2 border-cyan-200 rounded-sm overflow-hidden shadow-md">
               <AccordionTrigger className="bg-gradient-to-r from-cyan-50 to-cyan-100 px-6 py-4 hover:from-cyan-100 hover:to-cyan-200">
                 <div className="flex items-center gap-3 flex-1">
                   <Cpu className="w-6 h-6 text-cyan-600" />

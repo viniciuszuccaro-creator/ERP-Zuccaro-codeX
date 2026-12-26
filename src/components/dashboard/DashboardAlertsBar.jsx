@@ -5,6 +5,7 @@
  */
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, X, ChevronRight, Package, DollarSign, ShoppingCart, Zap, RefreshCw } from "lucide-react";
+import { createPageUrl } from "@/utils";
 
 const ALERT_CONFIG = {
   estoque: { icon: Package, color: "text-red-700", bg: "bg-red-50 border-red-200", label: "Estoque crítico" },
@@ -20,7 +21,7 @@ export function dashboardAlertsDismissKey(groupId, empresaId) {
   const g = String(groupId || "").trim();
   if (!g) return null;
   const e = String(empresaId || "").trim();
-  return `dashboard_alerts_dismissed_at:${g}:${e || "grupo"}`;
+  return `dashboard_alerts_dismissed_at:${g}:${e || 'grupo'}`;
 }
 
 function readDismissed(storageKey) {
@@ -122,28 +123,28 @@ export default function DashboardAlertsBar(/** @type {any} */ {
     canSeeEstoque && Number.isFinite(estoqueN) && estoqueN > 0 && {
       type: "estoque",
       message: `${estoqueN} produto${estoqueN > 1 ? "s" : ""} com estoque baixo`,
-      to: drillDownUrls.estoque || "/Relatorios?tab=estoque",
+      to: drillDownUrls.estoque || createPageUrl('Estoque'),
       permission: "Estoque.visualizar",
       action: "Dashboard.alerta.estoque-critico",
     },
     canSeeFinanceiro && Number.isFinite(inadN) && inadN >= 10 && {
       type: "inadimplencia",
       message: `Inadimplência em ${inadN}% — atenção`,
-      to: drillDownUrls.inadimplencia || "/Relatorios?tab=financeiro",
+      to: drillDownUrls.inadimplencia || createPageUrl('Financeiro'),
       permission: "Financeiro.visualizar",
       action: "Dashboard.alerta.inadimplencia",
     },
     canSeeComercial && Number.isFinite(pedN) && pedN > 0 && {
       type: "pedidos",
       message: `${pedN} pedido${pedN > 1 ? "s" : ""} aguardando aprovação`,
-      to: drillDownUrls.pedidos || "/Relatorios?tab=vendas",
+      to: drillDownUrls.pedidos || createPageUrl('Comercial'),
       permission: "Comercial.visualizar",
       action: "Dashboard.alerta.aprovacao",
     },
     canSeeFinanceiro && Number.isFinite(anomN) && anomN > 0 && {
       type: "anomalia",
       message: `${anomN} anomalia${anomN > 1 ? "s" : ""} financeira${anomN > 1 ? "s" : ""}`,
-      to: drillDownUrls.anomalia || "/Relatorios?tab=financeiro",
+      to: drillDownUrls.anomalia || createPageUrl('Financeiro'),
       permission: "Financeiro.visualizar",
       action: "Dashboard.alerta.anomalia",
     },

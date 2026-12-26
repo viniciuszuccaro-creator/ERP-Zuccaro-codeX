@@ -25,16 +25,54 @@ export default function DashboardHeader({
   onOpenRelatorios,
   canSeeRelatorios = false,
   canSeeDashboard = true,
+  hasContextoAtivo = undefined,
 }) {
   const intervalLabel = periodoRange?.data_inicio && periodoRange?.data_fim
     ? `${formatBrDate(periodoRange.data_inicio)} – ${formatBrDate(periodoRange.data_fim)}`
     : null;
+  const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
+  const empresaId = empresaAtual?.id || null;
+  const contextoValido = typeof hasContextoAtivo === 'boolean'
+    ? hasContextoAtivo
+    : Boolean(groupId && (estaNoGrupo || empresaId));
+  const contextoNome = estaNoGrupo
+    ? (grupoAtual?.nome_do_grupo || null)
+    : (empresaAtual?.nome_fantasia || empresaAtual?.razao_social || null);
+  const contextoLabel = contextoValido
+    ? (contextoNome || (estaNoGrupo ? 'Grupo' : 'Empresa'))
+    : null;
 
   return (
+    <div className="w-full space-y-2" data-permission="Dashboard.visualizar" data-block="dashboard-header">
+      <div
+        className="sticky top-0 z-10 rounded-md border border-sky-200 bg-white/95 backdrop-blur px-3 py-2 shadow-sm"
+        data-block="dashboard-contexto-escopo"
+        role="status"
+      >
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-700">
+          <span>
+            Escopo:{' '}
+            <strong className={contextoValido ? 'text-sky-950' : 'text-amber-800'}>
+              {contextoValido
+                ? (estaNoGrupo ? 'Grupo (consolidado)' : 'Empresa')
+                : 'incompleto'}
+            </strong>
+          </span>
+          <span>
+            Contexto:{' '}
+            <strong className={contextoValido ? 'text-sky-950' : 'text-amber-800'}>
+              {contextoLabel || 'selecione grupo/empresa'}
+            </strong>
+          </span>
+          <span className={contextoValido ? 'text-slate-500' : 'text-amber-800'}>
+            {contextoValido
+              ? 'KPIs e gráficos abaixo usam somente este escopo autorizado.'
+              : 'Sem grupo/empresa autorizado — KPIs não carregam.'}
+          </span>
+        </div>
+      </div>
     <div
       className="w-full flex flex-wrap items-center justify-between gap-x-6 gap-y-2.5 bg-white px-4 py-3 rounded-lg border border-slate-200 shadow-sm"
-      data-permission="Dashboard.visualizar"
-      data-block="dashboard-header"
     >
       <div className="min-w-0">
         <div className="flex flex-wrap items-center gap-2">
@@ -116,6 +154,7 @@ export default function DashboardHeader({
           </Button>
         )}
       </div>
+    </div>
     </div>
   );
 }
