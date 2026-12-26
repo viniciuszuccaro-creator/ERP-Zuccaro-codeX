@@ -21913,3 +21913,14 @@ Próximo Cursor: tabela pedido 12 cols; itens/pagamento ricos; códigos UI; card
 Sem HML/DDL/carga. Codex: schema `converter-pedido` + `cliente_local_id`.
 `7fa37aaf` / runtime HML `d054e2b3` (PR594). Extras MASTER PR595 preservados. Tip CI
 `3e6461929` SUCCESS.
+
+## Notas preservadas da PR #600
+
+## Cursor — continuidade bc-d973: faturamento HTTP indisponível (2026-11-23 America/Sao_Paulo)
+Retomada após handoff canônico [#598](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/598)
+(`HANDOFF.md`). Porta o guard Casa de `FechamentoFinanceiroTab` para a tip
+PR596: em `isHttpBackendMode` o emitir NF-e/faturar fica bloqueado com
+mensagem explícita de indisponível (sem fingir sucesso). Remainder
+`financialUiBoundaryRemainder` preserva pin stage49. Testes
+`payment-config-projection` 22 PASS. Sem Completo/DDL/deploy. Contrato
+HTTP §7 do HANDOFF só após promote Casa.
