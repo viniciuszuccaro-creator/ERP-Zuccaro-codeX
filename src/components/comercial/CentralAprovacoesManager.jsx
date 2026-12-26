@@ -1,5 +1,15 @@
 /// <reference path="../lib/browserRuntimeContracts.d.ts" />
 import React, { useState } from "react";
+import { formatPedidoDecisionDate, pedidoDecisionSortMs } from "@/api/localEntityReadApi";
+import {
+  CENTRAL_APROVACOES_LIST_LIMIT,
+  formatCentralAprovacoesKpi,
+  invalidateCentralAprovacoesQueries,
+  resolveCentralAprovacoesCoverage,
+  resolveCentralAprovacoesHistoryRows,
+  resolveCentralAprovacoesHistoryState,
+  resolveCentralAprovacoesListState,
+} from "./centralAprovacoesQueryPolicy";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -128,12 +138,69 @@ function CentralAprovacoesManager({ windowMode = false, initialTab = "descontos"
     }
   };
 
-  const { data: pedidos = [] } = useQuery({
-    queryKey: ["pedidos-aprovacoes-contexto", empresaContextoId, groupId, contexto],
-    queryFn: () => filterInContext("Pedido", empresaContextoId ? { empresa_id: empresaContextoId } : {}, "-created_date", 500),
+  // Filtrar status_aprovacao no servidor antes do limite 500 (pendente após 500 aprovados não some).
+  // Aprovados/negados: ordenar por data_aprovacao no servidor — pedido antigo com decisão recente não some no teto 500.
+  // Sem persistir sort: consultas paralelas + finally de restore sequestravam sort_Pedido (usePersistedSort).
+  const pedidoScopeFilter = empresaContextoId ? { empresa_id: empresaContextoId } : {};
+  const filterPedidoSemPersistirSort = (criterios, order, limit) =>
+    filterInContext('Pedido', criterios, order, limit, 'empresa_id', { persistSort: false });
+  const pedidosPendentesQuery = useQuery({
+    queryKey: ["pedidos-aprovacoes-contexto", "pendente", empresaContextoId, groupId, contexto],
+    queryFn: () => filterPedidoSemPersistirSort({ ...pedidoScopeFilter, status_aprovacao: "pendente" }, "-created_date", CENTRAL_APROVACOES_LIST_LIMIT),
     enabled: consultaHabilitada,
   });
+  const pedidosAprovadosQuery = useQuery({
+    queryKey: ["pedidos-aprovacoes-contexto", "aprovado", empresaContextoId, groupId, contexto],
+    queryFn: () => filterPedidoSemPersistirSort({ ...pedidoScopeFilter, status_aprovacao: "aprovado" }, "-data_aprovacao", CENTRAL_APROVACOES_LIST_LIMIT),
+    enabled: consultaHabilitada,
+  });
+  const pedidosNegadosQuery = useQuery({
+    queryKey: ["pedidos-aprovacoes-contexto", "negado", empresaContextoId, groupId, contexto],
+    queryFn: () => filterPedidoSemPersistirSort({ ...pedidoScopeFilter, status_aprovacao: "negado" }, "-data_aprovacao", CENTRAL_APROVACOES_LIST_LIMIT),
+    enabled: consultaHabilitada,
+  });
+  const pedidosPendentes = Array.isArray(pedidosPendentesQuery.data) ? pedidosPendentesQuery.data : [];
+  const pedidosAprovados = Array.isArray(pedidosAprovadosQuery.data) ? pedidosAprovadosQuery.data : [];
+  const pedidosNegados = Array.isArray(pedidosNegadosQuery.data) ? pedidosNegadosQuery.data : [];
+  const pendentesState = resolveCentralAprovacoesListState({
+    contextoValido: consultaHabilitada,
+    isLoading: pedidosPendentesQuery.isLoading,
+    isError: pedidosPendentesQuery.isError,
+    isSuccess: pedidosPendentesQuery.isSuccess,
+    rows: pedidosPendentesQuery.data,
+  });
+  const aprovadosState = resolveCentralAprovacoesListState({
+    contextoValido: consultaHabilitada,
+    isLoading: pedidosAprovadosQuery.isLoading,
+    isError: pedidosAprovadosQuery.isError,
+    isSuccess: pedidosAprovadosQuery.isSuccess,
+    rows: pedidosAprovadosQuery.data,
+  });
+  const negadosState = resolveCentralAprovacoesListState({
+    contextoValido: consultaHabilitada,
+    isLoading: pedidosNegadosQuery.isLoading,
+    isError: pedidosNegadosQuery.isError,
+    isSuccess: pedidosNegadosQuery.isSuccess,
+    rows: pedidosNegadosQuery.data,
+  });
+  const pendentesCoverage = resolveCentralAprovacoesCoverage({ rowCount: pedidosPendentes.length });
+  const aprovadosCoverage = resolveCentralAprovacoesCoverage({ rowCount: pedidosAprovados.length });
+  const negadosCoverage = resolveCentralAprovacoesCoverage({ rowCount: pedidosNegados.length });
+  const historicoState = resolveCentralAprovacoesHistoryState({
+    aprovadosState,
+    negadosState,
+    rowCount: pedidosAprovados.length + pedidosNegados.length,
+  });
 
+  // Listas separadas: mesclar e ordenar por data para o histórico (senão 20 aprovados escondem negados recentes).
+  // Mesma regra do sort local antes do teto 500: data_aprovacao → updated_date → created_date.
+  const historicoAprovacoesDesconto = [...pedidosAprovados, ...pedidosNegados]
+    .sort((a, b) => pedidoDecisionSortMs(b) - pedidoDecisionSortMs(a))
+    .slice(0, 20);
+  const historicoLinhas = resolveCentralAprovacoesHistoryRows({
+    historyState: historicoState,
+    rows: historicoAprovacoesDesconto,
+  });
 
   // V21.6: APROVAÇÃO COM FECHAMENTO AUTOMÁTICO OPCIONAL
   const aprovarPedidoMutation = useMutation({
@@ -227,7 +294,7 @@ function CentralAprovacoesManager({ windowMode = false, initialTab = "descontos"
       return { pedido: null, executarFechamento: false };
     },
     onSuccess: (resultado) => {
-      queryClient.invalidateQueries({ queryKey: ["pedidos-aprovacoes-contexto"] });
+      invalidateCentralAprovacoesQueries(queryClient);
       queryClient.invalidateQueries({ queryKey: ['produtos'] });
       queryClient.invalidateQueries({ queryKey: ['movimentacoes'] });
       queryClient.invalidateQueries({ queryKey: ['contas-receber'] });
@@ -303,16 +370,12 @@ function CentralAprovacoesManager({ windowMode = false, initialTab = "descontos"
       });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["pedidos-aprovacoes-contexto"] });
+      invalidateCentralAprovacoesQueries(queryClient);
       toast({ title: "❌ Desconto negado" });
       setAprovacaoDialogOpen(false);
       setPedidoSelecionado(null);
     }
   });
-
-  const pedidosPendentes = pedidos.filter(p => p.status_aprovacao === "pendente");
-  const pedidosAprovados = pedidos.filter(p => p.status_aprovacao === "aprovado");
-  const pedidosNegados = pedidos.filter(p => p.status_aprovacao === "negado");
 
   return (
     <CentralAprovacoesShell
@@ -352,8 +415,11 @@ function CentralAprovacoesManager({ windowMode = false, initialTab = "descontos"
               </CardHeader>
               <CardContent>
                 <div className="text-3xl font-bold text-orange-600">
-                  {pedidosPendentes.length}
+                  {formatCentralAprovacoesKpi({ state: pendentesState, rowCount: pedidosPendentes.length })}
                 </div>
+                {pendentesCoverage.amostraLimitada && pendentesState === 'ready' && (
+                  <p className="text-xs text-orange-700 mt-1">{pendentesCoverage.badge}</p>
+                )}
               </CardContent>
             </Card>
 
@@ -366,8 +432,11 @@ function CentralAprovacoesManager({ windowMode = false, initialTab = "descontos"
               </CardHeader>
               <CardContent>
                 <div className="text-3xl font-bold text-green-600">
-                  {pedidosAprovados.length}
+                  {formatCentralAprovacoesKpi({ state: aprovadosState, rowCount: pedidosAprovados.length })}
                 </div>
+                {aprovadosCoverage.amostraLimitada && aprovadosState === 'ready' && (
+                  <p className="text-xs text-green-700 mt-1">{aprovadosCoverage.badge}</p>
+                )}
               </CardContent>
             </Card>
 
@@ -380,8 +449,11 @@ function CentralAprovacoesManager({ windowMode = false, initialTab = "descontos"
               </CardHeader>
               <CardContent>
                 <div className="text-3xl font-bold text-red-600">
-                  {pedidosNegados.length}
+                  {formatCentralAprovacoesKpi({ state: negadosState, rowCount: pedidosNegados.length })}
                 </div>
+                {negadosCoverage.amostraLimitada && negadosState === 'ready' && (
+                  <p className="text-xs text-red-700 mt-1">{negadosCoverage.badge}</p>
+                )}
               </CardContent>
             </Card>
           </div>
@@ -547,7 +619,13 @@ function CentralAprovacoesManager({ windowMode = false, initialTab = "descontos"
                 </TableBody>
               </Table>
 
-              {pedidosPendentes.length === 0 && (
+              {pendentesState === 'unavailable' && (
+                <div className="text-center py-12 text-slate-500">
+                  <Clock className="w-16 h-16 mx-auto mb-4 opacity-30" />
+                  <p>Pendentes indisponíveis. A consulta falhou ou o contexto não está válido.</p>
+                </div>
+              )}
+              {pendentesState === 'empty' && (
                 <div className="text-center py-12 text-slate-500">
                   <Clock className="w-16 h-16 mx-auto mb-4 opacity-30" />
                   <p>Nenhum pedido pendente de aprovação de desconto</p>
@@ -573,7 +651,7 @@ function CentralAprovacoesManager({ windowMode = false, initialTab = "descontos"
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {[...pedidosAprovados, ...pedidosNegados].slice(0, 20).map(pedido => (
+                  {historicoLinhas.map(pedido => (
                     <TableRow key={pedido.id} className="hover:bg-slate-50">
                       <TableCell className="font-semibold">{pedido.numero_pedido}</TableCell>
                       <TableCell>{pedido.cliente_nome}</TableCell>
@@ -599,14 +677,26 @@ function CentralAprovacoesManager({ windowMode = false, initialTab = "descontos"
                         {pedido.usuario_aprovador_id || '-'}
                       </TableCell>
                       <TableCell className="text-sm">
-                        {pedido.data_aprovacao ? new Date(pedido.data_aprovacao).toLocaleString('pt-BR') : '-'}
+                        {formatPedidoDecisionDate(pedido.data_aprovacao)}
                       </TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
               </Table>
 
-              {[...pedidosAprovados, ...pedidosNegados].length === 0 && (
+              {historicoState === 'loading' && (
+                <div className="text-center py-12 text-slate-500">
+                  <ShieldCheck className="w-16 h-16 mx-auto mb-4 opacity-30" />
+                  <p>Carregando histórico…</p>
+                </div>
+              )}
+              {historicoState === 'unavailable' && (
+                <div className="text-center py-12 text-slate-500">
+                  <ShieldCheck className="w-16 h-16 mx-auto mb-4 opacity-30" />
+                  <p>Histórico indisponível. A consulta falhou ou o contexto não está válido.</p>
+                </div>
+              )}
+              {historicoState === 'empty' && (
                 <div className="text-center py-12 text-slate-500">
                   <ShieldCheck className="w-16 h-16 mx-auto mb-4 opacity-30" />
                   <p>Nenhuma aprovação registrada</p>

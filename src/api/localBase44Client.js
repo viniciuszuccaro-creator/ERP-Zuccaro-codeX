@@ -8,7 +8,7 @@ import {
 import { sanitizeAuditPayload, sanitizeOnWrite } from "@/components/lib/sanitizeOnWrite";
 import { buildLocalAccessVersion, buildLocalAuthDeniedAuditRecord, buildLocalSingleSessionRevocations, createAuthDeniedError, evaluateLocalUserSession, markLocalLoggedOut, prepareLocalReauthentication, readLocalAuthState, resolveLocalSessionTimeoutConfig, resolveLocalSingleSessionConfig, writeLocalAuthState, LOCAL_SESSION_ID_KEY } from "@/api/localAuthSessionPolicy";
 import { createLocalStorageAdapter } from "@/api/localStorageAdapter";
-import { createLocalEntityProxy, createLocalEntityReadApi, runLocalEntityReadFunction } from "@/api/localEntityReadApi";
+import { createLocalEntityProxy, createLocalEntityReadApi, runLocalEntityReadFunction, sortLocalEntityRecords } from "@/api/localEntityReadApi";
 import { runLocalEntityCreatePipeline } from "@/api/localEntityCreatePipeline";
 import { applyLocalEntityUpdateTransitions } from "@/api/localEntityUpdateTransitions";
 import { prepareLocalEntityUpdate } from "@/api/localEntityUpdatePreparation";
@@ -1531,27 +1531,9 @@ const assertLocalPermissionAny = (entityName, actions = [], recordId = null) => 
   }
 };
 
-const sortRecords = (records, order, direction) => {
-  if (!order) return records;
-  let field = order;
-  let dir = direction || 'asc';
-  if (typeof order === 'string' && order.startsWith('-')) {
-    field = order.slice(1);
-    dir = 'desc';
-  }
-
-  return [...records].sort((a, b) => {
-    const av = getValue(a, field);
-    const bv = getValue(b, field);
-    const at = Date.parse(av);
-    const bt = Date.parse(bv);
-    const left = Number.isNaN(at) ? av : at;
-    const right = Number.isNaN(bt) ? bv : bt;
-    if (left === right) return 0;
-    const result = left > right ? 1 : -1;
-    return dir === 'desc' ? -result : result;
-  });
-};
+const sortRecords = (records, order, direction) => (
+  sortLocalEntityRecords(records, order, direction, getValue)
+);
 
 const listeners = new Map();
 

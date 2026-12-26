@@ -60,6 +60,28 @@ test('conciliation after settlement requires conciliar path', () => {
   assert.equal(decision.record.valor, 100);
 });
 
+test('cancelled or rejected title cannot be settled', () => {
+  assert.throws(
+    () => assertTituloOnUpdate({
+      before: { ...titulo, status: 'Cancelado', valor_recebido: 0 },
+      patch: { status: 'Recebido', valor_recebido: 100 },
+    }),
+    /cancelado ou rejeitado/,
+  );
+  assert.throws(
+    () => assertTituloOnUpdate({
+      before: { ...titulo, status: 'Pendente', status_pagamento: 'Rejeitado', valor_recebido: 0 },
+      patch: { status: 'Recebido', valor_recebido: 100 },
+    }),
+    /cancelado ou rejeitado/,
+  );
+  const pending = assertTituloOnUpdate({
+    before: { ...titulo, status: 'Pendente', valor_recebido: 0 },
+    patch: { status: 'Recebido', valor_recebido: 100 },
+  });
+  assert.equal(pending.settlement, true);
+});
+
 test('cancel after settlement is blocked', () => {
   assert.throws(
     () => assertTituloOnUpdate({ before: titulo, patch: { status: 'Cancelado' } }),

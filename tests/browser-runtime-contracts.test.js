@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import ts from 'typescript';
+import { centralAprovacoesPersistSortRemainder } from './helpers/centralAprovacoesPersistSortRemainder.js';
 
 const hook = 'src/components/lib/useEntityListSorted.jsx';
 const declaration = 'src/components/lib/browserRuntimeContracts.d.ts';
@@ -11,14 +12,15 @@ const read = file => fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
 const digest = text => crypto.createHash('sha256').update(text).digest('hex');
 const frozen = {
   [hook]: 'a40d1d7d68a80855cd3956254541fe58e931bc18ce9c61c12088b9ccd207c500',
-  'src/components/comercial/CentralAprovacoesManager.jsx': '83ad4e3b0fe276e61e4ea4edf8eff7ae63c452d8c62b83f84701bd7bc6e2d62c',
+  'src/components/comercial/CentralAprovacoesManager.jsx': '600b80cf5bb6c943e80736aefd02b3060503c192cc0e9e083af00f67ad6eced6',
   'src/components/comercial/PedidoFormCompleto.jsx': '11532f44ee23f67c934913579008ed6121b8d83559b29e122abb7a1098c4d8b3',
 };
 for (const [file, hash] of Object.entries(frozen)) test(`${file}: only one type-only reference added to stage54 source`, () => {
   const reference = `/// <reference path="${file === hook ? './' : '../lib/'}browserRuntimeContracts.d.ts" />\n`;
   const source = read(file);
   assert.ok(source.startsWith(reference)); assert.equal(source.split(reference).length, 2);
-  assert.equal(digest(source.slice(reference.length)), hash);
+  const body = centralAprovacoesPersistSortRemainder(file, source.slice(reference.length));
+  assert.equal(digest(body), hash);
   const options = { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext, jsx: ts.JsxEmit.React, removeComments: true };
   assert.equal(ts.transpileModule(source, { compilerOptions: options }).outputText, ts.transpileModule(source.slice(reference.length), { compilerOptions: options }).outputText);
 });

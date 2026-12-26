@@ -13,6 +13,7 @@ import useContextoVisual from "@/components/lib/useContextoVisual";
 import usePermissions from "@/components/lib/usePermissions";
 import { useUser } from "@/components/lib/UserContext";
 import { persistOperationalAudit } from "@/components/lib/uiAudit";
+import { invalidateCaixaOrdensLiquidacaoQueries } from "@/components/financeiro/financeiroLaunchpadAccess";
 import {
   TrendingUp,
   TrendingDown,
@@ -144,7 +145,7 @@ export default function LiquidarReceberPagar() {
       return ordensValidas;
     },
     onSuccess: (ordens) => {
-      queryClient.invalidateQueries({ queryKey: ["caixa-ordens-liquidacao"] });
+      invalidateCaixaOrdensLiquidacaoQueries(queryClient);
       queryClient.invalidateQueries({ queryKey: ["ordens-liquidacao"] });
       toast({ title: `${ordens.length} titulo(s) enviado(s) para Caixa!` });
       setTitulosSelecionadosReceber([]);

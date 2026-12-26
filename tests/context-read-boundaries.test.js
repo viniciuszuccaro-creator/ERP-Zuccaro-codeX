@@ -88,6 +88,53 @@ test('distinct company/group scopes use the canonical filter without merging cri
   }
 });
 
+test('persistSort false: não grava sort e escolha recente sobrevive a respostas fora de ordem', async () => {
+  const sorts = [];
+  const calls = [];
+  const deps = {
+    base44: {
+      entities: { Pedido: {} },
+      functions: {
+        invoke: async (...args) => {
+          calls.push(args);
+          // Simula latência: data_aprovacao demora mais que created_date.
+          const sortField = args[1]?.sortField;
+          await new Promise((r) => setTimeout(r, sortField === 'data_aprovacao' ? 30 : 5));
+          return { data: [] };
+        },
+      },
+    },
+    getFiltroContexto: () => ({ group_id: 'synthetic-group', empresa_id: 'synthetic-a' }),
+    contextoCanonico: { groupId: 'synthetic-group' },
+    TENANT_MASTER_ENTITIES: [],
+    buildMultiempresaReadFilter,
+    empresasDoGrupo: [{ id: 'synthetic-a' }],
+    normalizeSortField: (_e, field) => field,
+    setLastSort: (entity, sort) => sorts.push([entity, sort]),
+    getLastSort: () => ({ sortField: 'numero_pedido', sortDirection: 'asc' }),
+    DEFAULT_SORTS: {},
+    console: { warn: () => {} },
+  };
+  const filter = bind('filterInContext', deps);
+  // Usuário já escolheu numero_pedido; Aprovações disparam 3 consultas sobrepostas.
+  const pending = [
+    filter('Pedido', { status_aprovacao: 'pendente' }, '-created_date', 500, 'empresa_id', { persistSort: false }),
+    filter('Pedido', { status_aprovacao: 'aprovado' }, '-data_aprovacao', 500, 'empresa_id', { persistSort: false }),
+    filter('Pedido', { status_aprovacao: 'negado' }, '-data_aprovacao', 500, 'empresa_id', { persistSort: false }),
+  ];
+  await Promise.all(pending);
+  assert.deepEqual(sorts, [], 'persistSort:false não pode escrever sort_Pedido');
+  assert.equal(calls.length, 3);
+  // Default (persist) ainda grava — regressão de API.
+  await filter('Pedido', {}, '-data_pedido', 20);
+  assert.deepEqual(sorts, [['Pedido', { sortField: 'data_pedido', sortDirection: 'desc' }]]);
+  // A paginação de Cadastros passa o deslocamento numérico no mesmo 6º argumento.
+  await filter('Pedido', {}, '-data_pedido', 21, 'empresa_id', 20);
+  assert.equal(calls.at(-1)[1].skip, 20);
+  await filter('Pedido', {}, '-data_pedido', 21, 'empresa_id', 0);
+  assert.equal(calls.at(-1)[1].skip, undefined);
+});
+
 test('fifth field counterproof and compatibility: literal forwarded field, legacy second-field syntax retained', async () => {
   for (const text of [before, source]) {
     const calls = [], deps = { filterInContext: async (...args) => { calls.push(args); return []; } };
