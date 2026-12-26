@@ -1,3 +1,27 @@
+test('Cliente contatos: remainder rejeita omissao repeticao e efeito colateral nos hunks', () => {
+  const source = read('src/components/cadastros/CadastroClienteCompleto.jsx');
+  const payload = '    ...(data.contatos === undefined ? {} : { contatos: sanitizeContatos(data.contatos) }),';
+  const mapper = '      ...(record.contatos === undefined ? {} : { contatos: record.contatos || [] }),';
+  for (const hunk of [payload, mapper]) {
+    assert.equal(source.split(hunk).length - 1, 1);
+    assert.throws(() => clienteContactPresenceRemainder(source.replace(hunk, '')));
+    assert.throws(() => clienteContactPresenceRemainder(source.replace(hunk, hunk + '\n' + hunk)));
+    const variable = hunk === payload ? 'data' : 'record';
+    const forged = hunk.replace(variable + '.contatos ===', `Object.assign(${variable},{nome:'FORGED'}).contatos ===`);
+    assert.throws(() => clienteContactPresenceRemainder(source.replace(hunk, forged)));
+  }
+});
+
+test('Cliente contatos: remainder mantem alteracao externa visivel ao hash integral', () => {
+  const source = read('src/components/cadastros/CadastroClienteCompleto.jsx');
+  const original = clienteContactPresenceRemainder(source);
+  const target = '    nome_fantasia: sanitizeText(data.nome_fantasia, 180),';
+  assert.equal(source.split(target).length - 1, 1);
+  const forged = source.replace(target, "    nome_fantasia: 'FORGED',");
+  assert.notEqual(createHash('sha256').update(clienteContactPresenceRemainder(forged)).digest('hex'),
+    createHash('sha256').update(original).digest('hex'));
+});
+
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -15,10 +39,19 @@ function once(source, current, previous) {
   assert.equal(source.split(current).length - 1, 1, 'exact integration hunk');
   return source.replace(current, previous);
 }
-// previousHash: stage48 + P1 reopen + boundId em mutação (switch-reject) autorizado em #351.
+// Browser-proven absence is not an explicit empty list. Preserve the old golden;
+// accept only these two exact hunks, never arbitrary spread expressions.
+function clienteContactPresenceRemainder(source) {
+  source = once(source, '    ...(data.contatos === undefined ? {} : { contatos: sanitizeContatos(data.contatos) }),',
+    '    contatos: sanitizeContatos(data.contatos),');
+  return once(source, '      ...(record.contatos === undefined ? {} : { contatos: record.contatos || [] }),',
+    '      contatos: record.contatos || [],');
+}
+
+// previousHash: stage48 + P1 reopen + boundId coorte (#353 Banco/Cargo/+; switch-reject).
 const forms = [
-  ['CadastroClienteCompleto', 'cliente', 'Cliente', 'a08c31b95dbcb3fbef1a97ef26e4ab3e68dbe27dec1eb20b5d283897b7410aef'],
-  ['CadastroFornecedorCompleto', 'fornecedor', 'Fornecedor', 'e20ee8bae7b8e6ae9aebf6eb1d431a6afa414dbd6b95eb19f9b45ca125bcfc23'],
+  ['CadastroClienteCompleto', 'cliente', 'Cliente', '4edac36448aeb24c521716a90ac4ef4bcf0b7fd73bf48e7866a50284ec2a1df9'], // #353 azul-claro sky no roteiro
+  ['CadastroFornecedorCompleto', 'fornecedor', 'Fornecedor', 'b8def9d66502f8dba814f1ecf457e40b59215cbdc2d31866590fad491db587fb'],
   ['RepresentanteFormCompleto', 'representante', 'Representante', '961a1d5e46395bad4e738f9671c6a86051a27ed8076346a87457ead41a9dc910'],
 ];
 for (const [name, recordKey, entity, previousHash] of forms) {
@@ -26,6 +59,7 @@ for (const [name, recordKey, entity, previousHash] of forms) {
   test(`${name}: stage48 complete source retained except payload annotation and proven default export`, () => {
     let source = once(read(path), '    /** @param {Record<string, unknown>} data */\n    mutationFn: async (data) => {', '    mutationFn: async (data) => {');
     if (name === 'CadastroClienteCompleto') source = once(source, 'default: m.default }', 'default: m.default || m.TimelineCliente }');
+    if (name === 'CadastroClienteCompleto') source = clienteContactPresenceRemainder(source);
     assert.match(source, /useCadastroReopenOnIdentity/);
     assert.equal(createHash('sha256').update(source).digest('hex'), previousHash);
   });
@@ -47,6 +81,7 @@ for (const [name, recordKey, entity, previousHash] of forms) {
         formData: editing ? { id: 'synthetic-a' } : {},
         representanteBoundId: recordKey === 'representante' ? boundId : undefined,
         clienteBoundId: recordKey === 'cliente' ? boundId : undefined,
+        fornecedorBoundId: recordKey === 'fornecedor' ? boundId : undefined,
         buildPayload(value) { assert.equal(value, input); return canonical; },
         updateInContext: (...args) => { calls.push(['update', ...args]); return Promise.resolve({ id: 'synthetic-a' }); },
         createInContext: (...args) => { calls.push(['create', ...args]); return Promise.resolve({ id: 'synthetic-a' }); },
@@ -66,6 +101,7 @@ for (const [name, recordKey, entity, previousHash] of forms) {
         formData: blocked === 'update' ? { id: 'synthetic-a' } : {},
         representanteBoundId: recordKey === 'representante' ? boundId : undefined,
         clienteBoundId: recordKey === 'cliente' ? boundId : undefined,
+        fornecedorBoundId: recordKey === 'fornecedor' ? boundId : undefined,
         buildPayload: value => value,
         createInContext() { writes++; }, updateInContext() { writes++; },
       });
@@ -79,7 +115,7 @@ for (const [name, recordKey, entity, previousHash] of forms) {
         isFormScopeCurrent: () => current,
         queryClient: { invalidateQueries: value => events.push(['invalidate', value]) },
         toast: value => events.push(['toast', value]), [recordKey]: null,
-        representanteBoundId: null, clienteBoundId: null,
+        representanteBoundId: null, clienteBoundId: null, fornecedorBoundId: null,
         onSuccess: () => events.push(['success']), onSubmit: value => events.push(['submit', value]),
         onCloseNorm: () => events.push(['close']), buildPayload: () => fallback, formData: {},
       });

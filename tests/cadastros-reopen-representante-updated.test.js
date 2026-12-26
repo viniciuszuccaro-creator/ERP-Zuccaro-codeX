@@ -14,6 +14,7 @@ const coorteHook = [
   'src/components/cadastros/UnidadeMedidaForm.jsx',
   'src/components/cadastros/GrupoProdutoForm.jsx',
   'src/components/cadastros/SetorAtividadeForm.jsx',
+  'src/components/cadastros/MarcaForm.jsx',
   'src/components/cadastros/BancoForm.jsx',
   'src/components/cadastros/CargoForm.jsx',
   'src/components/cadastros/DepartamentoForm.jsx',
@@ -32,6 +33,33 @@ test('coorte #351 usa useCadastroReopenOnIdentity (política canônica anti-wipe
     const text = await source(rel);
     assert.match(text, /useCadastroReopenOnIdentity/, rel);
     assert.doesNotMatch(text, /idChanged \|\| updatedChanged/, rel);
+  }
+});
+
+
+test('coorte reopen captura boundId e usa no vínculo de salvamento/código', async () => {
+  const precisaBound = [
+    'src/components/cadastros/BancoForm.jsx',
+    'src/components/cadastros/CargoForm.jsx',
+    'src/components/cadastros/DepartamentoForm.jsx',
+    'src/components/cadastros/FormaPagamentoForm.jsx',
+    'src/components/cadastros/UnidadeMedidaForm.jsx',
+    'src/components/cadastros/GrupoProdutoForm.jsx',
+    'src/components/cadastros/SetorAtividadeForm.jsx',
+    'src/components/cadastros/MarcaForm.jsx',
+    'src/components/cadastros/CentroCustoForm.jsx',
+    'src/components/cadastros/PlanoContasForm.jsx',
+    'src/components/cadastros/TurnoForm.jsx',
+    'src/components/cadastros/VeiculoForm.jsx',
+    'src/components/cadastros/MotoristaForm.jsx',
+    'src/components/cadastros/TipoDespesaForm.jsx',
+    'src/components/cadastros/RepresentanteForm.jsx',
+    'src/components/cadastros/FormaPagamentoFormCompleto.jsx',
+  ];
+  for (const rel of precisaBound) {
+    const text = await source(rel);
+    assert.match(text, /boundId:\s*\w+BoundId/, `${rel} deve capturar boundId`);
+    assert.match(text, /\w+BoundId \? \{ id: \w+BoundId \}|updateInContext\([^,]+,\s*\w+BoundId|entityId=\{\w+BoundId\}/, `${rel} deve vincular salvamento/código ao boundId`);
   }
 });
 
@@ -111,7 +139,12 @@ test('CentroCusto e PlanoContas na política canônica', async () => {
   const plano = await source('src/components/cadastros/PlanoContasForm.jsx');
   assert.match(plano, /useCadastroReopenOnIdentity/);
   assert.match(plano, /isSubmitting/);
-  assert.doesNotMatch(plano, /CadastroCodigoRegistroField/);
+  // Conta hierárquica permanece editável; CodigoField só em idOnly (≠ MASTER_CODE numérico).
+  assert.match(plano, /CadastroCodigoRegistroField/);
+  assert.match(plano, /idOnly/);
+  assert.match(plano, /id-tecnico-plano-contas/);
+  assert.match(plano, /editar-codigo-plano-contas/);
+  assert.doesNotMatch(plano, /codigo-registro-plano/);
 });
 
 test('MoedaIndice e OperadorCaixa permanecem na coorte ID-only (sem prevUpdatedRef manual)', async () => {
