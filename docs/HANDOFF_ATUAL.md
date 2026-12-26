@@ -2,9 +2,11 @@
 
 ## Quadro de retomada
 
-Atualize este quadro ao mudar a versão servida, o aceite ou o responsável.
-Confira o último recibo da frente antes de agir. O histórico abaixo mantém
-as evidências anteriores e pode conter estados já superados.
+Atualize a linha da frente quando mudar a versão servida, o aceite, o
+responsável ou a condição de desbloqueio. Confira o último recibo antes de
+agir e vincule a evidência vigente na própria linha. Registre decisões e
+recibos no [STATUS_DO_PROJETO](../STATUS_DO_PROJETO.md). O histórico abaixo
+preserva as referências anteriores.
 
 | Frente | Última evidência revisada | Próxima entrega |
 | --- | --- | --- |
