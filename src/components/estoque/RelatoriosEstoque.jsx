@@ -36,7 +36,7 @@ export default function RelatoriosEstoque({ produtos, movimentacoes }) {
         modulo: 'Estoque',
         entidade: 'RelatoriosEstoque',
         tipo_auditoria: sucesso ? 'relatorio' : 'seguranca',
-        descricao: motivo || 'Auditoria dos relatórios de estoque.',
+        descricao: motivo || 'Auditoria dos relatorios de estoque.',
         dados_novos: detalhes,
         group_id: groupId,
         grupo_id: groupId,
