@@ -2973,3 +2973,8 @@ Arvore original EXETPS: 1.839 arquivos, 2.438.903.826 bytes, todos equivalentes 
 
 - API e web `117b6ac0`, prontidão HTTP 200, retorno `1936c057` preservado. Agendador recuperado com backup `0940a570` restaurado e verificado no HD. Aceite com login pendente. R2 não executado. [Recibo e roteiro](docs/HANDOFF_ATUAL.md).
 
+
+## Notas preservadas da PR #650
+
+## Dashboard — atalhos fail-closed sem contexto (05/12/2026)
+- Nuvem: branch `cursor/dashboard-atalhos-fail-closed-3cfd` tip `f62d66354` (base Casa). Em `DashboardAcoesRapidas`, sem `hasContextoAtivo` a faixa fica em `data-context-state=sem-contexto` e **não** monta `Dashboard.atalho.*` (antes disabled). Com contexto + RBAC, botões montam habilitados. 2/2 provas. Sem server/V24/Clientes/#640/#643. Paralelo #646–#649. [Handoff](docs/HANDOFF_ATUAL.md).

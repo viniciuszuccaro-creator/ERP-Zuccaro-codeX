@@ -8,12 +8,14 @@ import {
   Factory,
   Database,
   FileBarChart,
+  ShieldAlert,
 } from "lucide-react";
 import { createPageUrl } from "@/utils";
 
 /**
  * DashboardAcoesRapidas — barra compacta de atalhos úteis (referência erp-integra-novo),
  * preservando rotas existentes e respeitando RBAC + contexto ativo.
+ * Fail-closed UI: sem contexto os atalhos não montam (≠ só disabled).
  */
 export default function DashboardAcoesRapidas({
   hasContextoAtivo = false,
@@ -95,10 +97,28 @@ export default function DashboardAcoesRapidas({
 
   if (shortcuts.length === 0) return null;
 
+  // Sem contexto: faixa informativa, zero botão Dashboard.atalho.* (fail-closed ≠ disabled).
+  if (!hasContextoAtivo) {
+    return (
+      <nav
+        aria-label="Atalhos rápidos do Dashboard"
+        data-block="dashboard-acoes-rapidas"
+        data-context-state="sem-contexto"
+        className="w-full flex flex-wrap items-center gap-2 px-3 py-2 bg-amber-50 rounded-lg border border-amber-200 shadow-sm"
+      >
+        <ShieldAlert className="w-3.5 h-3.5 text-amber-600 shrink-0" aria-hidden />
+        <span className="text-xs text-amber-900">
+          <span className="font-semibold">Atalhos bloqueados:</span> selecione Grupo ou Empresa para navegar.
+        </span>
+      </nav>
+    );
+  }
+
   return (
     <nav
       aria-label="Atalhos rápidos do Dashboard"
       data-block="dashboard-acoes-rapidas"
+      data-context-state="pronto"
       className="w-full flex flex-wrap items-center gap-2 px-3 py-2 bg-white rounded-lg border border-slate-200 shadow-sm"
     >
       <span className="text-xs font-semibold text-slate-500 mr-1">Atalhos:</span>
@@ -108,7 +128,6 @@ export default function DashboardAcoesRapidas({
           type="button"
           variant="outline"
           size="sm"
-          disabled={!hasContextoAtivo}
           onClick={() => typeof onNavigate === "function" && onNavigate(url)}
           className={`h-7 px-2.5 text-xs bg-white ${accent}`}
           data-action={`Dashboard.atalho.${key}`}

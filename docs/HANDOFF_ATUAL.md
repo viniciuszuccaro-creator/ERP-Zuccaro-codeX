@@ -16,3 +16,8 @@ recibos no [STATUS_DO_PROJETO](../STATUS_DO_PROJETO.md). O STATUS também indica
 
 Procedimentos: [publicação e retorno](OPERACAO_DEV_VPS.md#publicação-e-retorno-na-vps-teste),
 [migração e conciliação](../PLANO_GO_LIVE.md#migração-e-conciliação-do-legado).
+
+## Notas preservadas da PR #650
+
+## Dashboard — atalhos fail-closed sem contexto (05/12/2026)
+- Nuvem, `cursor/dashboard-atalhos-fail-closed-3cfd` (`f62d66354`): `DashboardAcoesRapidas` sem contexto → faixa `sem-contexto`, zero `data-action=Dashboard.atalho.*`. Com contexto → `pronto` + atalhos permitidos. Roteiro HML: Dashboard sem empresa → mensagem; selecionar CPA → Comercial/Cadastros aparecem. Browser-testável. Sem V24/server/Clientes. #646–#649 em paralelo.
