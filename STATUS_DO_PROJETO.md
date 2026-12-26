@@ -19003,3 +19003,18 @@ Correção no existente: `mapRegiaoToForm` + versão `updated_at ?? updated_date
 Próximo independente (sem esperar leitores): continua matriz — HistóricoProdutos ainda `filterInContext("Pedido")` em HTTP; OperadorCaixa/CondicaoComercialForm sem reopen canônico. Coordenar leitores com Codex quando publicar.
 (Atualizado 2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #589
+
+## Notas preservadas da PR #589
+## CURSOR — #589 RelatorioQualidade CI SUCCESS (2026-11-06 America/Sao_Paulo)
+| **PR** | [#589](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/589) |
+| **Tip** | **`93a647a05`** · **CI SUCCESS** 9/9 |
+| **Delta** | RelatorioQualidade via filterInContext fail-closed |
+| **Candidata #401** | `b888b2c00` — sem FF automático; aguarda aceite Codex / composição |
+| Fora | merge · deploy · VPS · seed |
+**Próximo:** CI #542/#544/#545 (prioridade); inventário admin/audit preservar contratos próprios.
+## CURSOR — #589 RelatorioQualidade InContext (2026-11-06 America/Sao_Paulo)
+| **Objetivo** | InspecaoQualidade.list → filterInContext; KPI fail-closed |
+| **Branch** | `cursor/qualidade-relatorio-scope-392b` |
+| **Base** | tip #401 |
