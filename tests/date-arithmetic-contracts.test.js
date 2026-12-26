@@ -99,6 +99,14 @@ const reviewedPresentationHunks = {
   'src/components/crm/FunilComercialInteligente.jsx': [
     [' role="status" aria-live="polite" aria-busy="true">Carregando funil...', '>Carregando funil...'],
   ],
+  'src/components/rh/PontoForm.jsx': [
+    ...['colaborador', 'tipo-de-dia', 'data', 'entrada-manha', 'saida-almoco', 'retorno-almoco', 'saida-tarde', 'observacoes']
+      .flatMap(field => [
+        [' htmlFor="ponto-' + field + '"', ''],
+        [' id="ponto-' + field + '"', ''],
+      ]),
+    ['<SelectValue placeholder="Selecione…" />', '<SelectValue placeholder="Selecione..." />'],
+  ],
 };
 
 const fixtures=JSON.parse(readOrganizacionalSource('tests/fixtures/date-arithmetic-stage21.json','utf8'));
