@@ -1,3 +1,4 @@
+import {logisticsReportPresentationHunks} from './helpers/logisticsReportPresentationHunks.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -22,7 +23,12 @@ function once(text, after, before) {
 }
 function remainder(file, source) {
   if (file === bi) return once(source, 'crescimento: Number(crescimento)', 'crescimento: parseFloat(crescimento)');
-  if (file === logistics) return metricReportRemainder(file, source);
+  if (file === logistics) {
+    for (const [current, previous] of logisticsReportPresentationHunks) {
+      source = once(source, current, previous);
+    }
+    return metricReportRemainder(file, source);
+  }
   const annotation = file === picking
     ? '  /** @type {[{itensPorHora: number | string, acuracia: number | string}, React.Dispatch<React.SetStateAction<{itensPorHora: number | string, acuracia: number | string}>>]} */\n'
     : '  /** @type {[{colaboradoresAtivos: number, presentesHoje: number, ausentesHoje: number, taxaPresenca: number | string, horasExtrasHoje: number, riscoTurnoverAlto: number, produtividadeMedia: number | string}, React.Dispatch<React.SetStateAction<{colaboradoresAtivos: number, presentesHoje: number, ausentesHoje: number, taxaPresenca: number | string, horasExtrasHoje: number, riscoTurnoverAlto: number, produtividadeMedia: number | string}>>]} */\n';

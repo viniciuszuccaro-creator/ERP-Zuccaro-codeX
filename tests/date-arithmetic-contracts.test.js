@@ -1,3 +1,4 @@
+import {logisticsReportPresentationHunks} from './helpers/logisticsReportPresentationHunks.js';
 import {attendanceListPresentationHunks} from './helpers/attendanceListPresentationHunks.js';
 import {purchaseOrderPresentationHunks} from './helpers/purchaseOrderPresentationHunks.js';
 import {portalDocumentsPresentationRemainder} from './helpers/portalDocumentsPresentationRemainder.js';
@@ -98,17 +99,7 @@ const reviewedPresentationHunks = {
     ['>Ocorrências Logísticas</CardTitle>', '>Ocorrencias Logisticas</CardTitle>'],
     ['Confirma incluir esta ocorrência na entrega selecionada?', 'Confirma incluir esta ocorrencia na entrega selecionada?'],
   ],
-  'src/components/expedicao/RelatoriosLogistica.jsx': [
-    ['Seu perfil não tem permissão para visualizar relatorios logisticos.', 'Seu perfil nao tem permissao para visualizar relatorios logisticos.'],
-    ['>Relatório bloqueado</p>', '>Relatorio bloqueado</p>'],
-    ['<Table aria-label="Tabela Relatórios Logística">', '<Table>'],
-    [' aria-label="Abas de relatórios de logística"', ''],
-    ['<p role="status" aria-live="polite">Nenhum dado disponivel</p>', '<p>Nenhum dado disponivel</p>'],
-    ['<Label htmlFor="relatorioslogistic-periodo-inicio">Periodo Inicio</Label>', '<Label>Periodo Inicio</Label>'],
-    ['<Input id="relatorioslogistic-periodo-inicio"', '<Input'],
-    ['<Label htmlFor="relatorioslogistic-periodo-fim">Periodo Fim</Label>', '<Label>Periodo Fim</Label>'],
-    ['<Input id="relatorioslogistic-periodo-fim"', '<Input'],
-  ],
+  'src/components/expedicao/RelatoriosLogistica.jsx': logisticsReportPresentationHunks,
   'src/components/chatbot/MonitorSLA.jsx': [
     ['confirme permissão de atendimento para monitorar SLA.', 'confirme permissao de atendimento para monitorar SLA.'],
     [' aria-label="Progresso da meta de SLA"', ''],
