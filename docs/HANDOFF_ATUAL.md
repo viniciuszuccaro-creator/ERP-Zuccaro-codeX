@@ -1092,3 +1092,15 @@ Recebido. Tip candidata `284a9871` (CI SUCCESS). `DATABASE_URL` ausente → pers
 Branch `codex/comercial-expedicao-cliente360-207-209-20261005` tip `85e48156` (base #207 `506a5d35` + semântica #209 `bb3ef069`). Compose sem tip-port cego: Cliente360 `produtosMaisComprados` e segregação de margem (#205/#206 — outro aprovador) preservando contratos fail-closed de alçada em Pedido/Orçamento. Ledger Expedição: `expedicao_estoque_saldos` fonte oficial no HTTP/BFF; opt-in `EXPEDICAO_PERSISTENT_PORTS`; SPA não duplica `MovimentacaoEstoque`. Migrations: 001–031, gap sem 032, 033–037; trava 026 intacta; sem saldo de abertura inventado. Fluxo PG isolado Pedido→separação→romaneio→despacho→parcial/devolução/cancelamento permanece em `runtime11-expedicao-persistent-postgres`. Pacote DEV: preparar grants/RLS/smoke só sob gates vigentes — VPS/Auth/publisher bloqueados. Cursor revisa #209 e avança Produto/DAM/outbox em arquivos independentes; não disputar tip-* / outbox Cursor.
 ## CODEX — complemento da candidata funcional autoritativa (2026-10-05)
 Branch própria `codex/comercial-ledger-multiitem-20261005` derivada da funcional autoritativa `codex/comercial-expedicao-cliente360-207-209-20261005` HEAD `72c9dba9`; #213 é espelho Cursor e não foi editada. #210 `cdc47456`, #212 `a37dca55`, #213 `b0b983aa` no precheck (depois avançou), #214 `1932b868` tinham CI verde; #214 homologou a #212 exata. A autoritativa já incorporou a prova de baseline da #212; este lote acrescenta dois itens: falha no segundo após dedução do primeiro, rollback integral, retry e compensação idempotente. Commit de código `5837b6e5` publicado na #215; `erp-runtime-ci` run 37341406770 SUCCESS (R11 PostgreSQL real 2/2, zero skips) e `omnicanal-postgres` run 37341407276 SUCCESS. O contrato de fonte oficial fica limitado ao HTTP/BFF opt-in; Base44/local continua separado e sem reconciliação comprovada. Cursor foi solicitado a revisar o HEAD exato da #215. Sem merge/main/VPS/importação/migration operacional. Próximo item executável: após parecer, integrar semanticamente #215 na branch funcional e executar gate isolado de reconciliação de saldos/unidades; não ativar ports antes disso.
+
+## Notas preservadas da PR #216
+
+## CURSOR — VPS: histórico ≠ live (2026-10-06)
+- R07B/001–015 permanecem **históricos**. Live BLOCKED (MCP timeout + SPA down).
+- #215 parecer APPROVED COM RESSALVAS no SHA `7f0dc127` ([#218](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/218)).
+## CURSOR — cruzamento inventários VPS (2026-10-05)
+- Comercial [diff ERP vs VPS](bc-55d5261f-d7a1-5e68-9b15-bd09a65ecb6a) `65fe8fba` + Legado [instrução](bc-4427c136-a373-5bb6-83b8-ffa135fdb2d9) `b6691189` alinhados ao [#216](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/216).
+## CURSOR — instrução layouts/VPS ≠ importação (2026-10-05)
+- Encaminhado ao [Legado](bc-4427c136-a373-5bb6-83b8-ffa135fdb2d9) e [Comercial](bc-55d5261f-d7a1-5e68-9b15-bd09a65ecb6a).
+- Branch `cursor/erp-vps-diff-layouts-392b`: inventário D1–D9 + docs flags/OPERACAO_DEV_VPS.
+- Não tratar ausência de tela/cadastro como falha de importação sem checar versão/flags/RBAC.
