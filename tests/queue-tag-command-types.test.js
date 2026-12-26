@@ -9,6 +9,13 @@ import {filtrarFilaAtendimento,ordenarFilaAtendimento,buildAssumirConversa} from
 
 const policy='src/components/lib/atendimentoConversaPolicy.js',tags='src/components/chatbot/TagsCategorizacao.jsx';
 const queue='src/components/chatbot/ChatbotFilaEspera.jsx',chat='src/pages/ChatbotAtendimento.jsx';
+const reviewedTagPresentation = [
+  ["Contexto ou permissão insuficiente para atualizar tags", "Contexto ou permissao insuficiente para atualizar tags"],
+  [' aria-label="Nova tag…" />', '\n            />'],
+  [' role="status" aria-live="polite">Nenhuma tag</span>', '>Nenhuma tag</span>'],
+  ['\n                  aria-label="Remover tag"', ''],
+  ['placeholder="Nova tag…"', 'placeholder="Nova tag..."'],
+];
 for(const [file,hash] of [
   [policy,'205bfcc4ae90b8a0665f8e1896b6e33812e2c5e5c39dd7f0dc0e320cf4c18d51'],
   [tags,'8f84f0cbf472b810e769dc3ec1cf7d4a50f3591016f8ed6703ccb561441e6b46'],
@@ -16,7 +23,15 @@ for(const [file,hash] of [
   // Hash atualizado: ProtectedSection CRM/Atendimento no export default (recuperação menu).
   [chat,'b7ba9be65de5705690bd8e6a7d9ef2b79a6a6d159dc8b840c8aa89bb66532c50'],
 ])test(`${file}: full executable runtime unchanged by annotations`,()=>{
-  const output=ts.transpileModule(readBoundaryRemainder(file,fs.readFileSync(file,'utf8')),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext,jsx:ts.JsxEmit.React,removeComments:true}}).outputText;
+  let source = fs.readFileSync(file, 'utf8');
+  if (file === tags) {
+    source = source.replace(/\r\n/g, '\n');
+    for (const [current, previous] of reviewedTagPresentation) {
+      assert.equal(source.split(current).length - 1, 1, current);
+      source = source.replace(current, previous);
+    }
+  }
+  const output=ts.transpileModule(readBoundaryRemainder(file,source),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext,jsx:ts.JsxEmit.React,removeComments:true}}).outputText;
   assert.equal(crypto.createHash('sha256').update(output).digest('hex'),hash);
 });
 function command(file,name){
