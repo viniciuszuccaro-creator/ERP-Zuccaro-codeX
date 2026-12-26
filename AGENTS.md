@@ -176,9 +176,9 @@ O coordenador reúne os resultados e atualiza STATUS/HANDOFF do lote para evitar
 
 `viniciuszuccaro-creator/ERP-Zuccaro-codeX` é a fonte canônica de código e
 histórico. Codex e Cursor são ferramentas intercambiáveis e devem sempre usar
-um clone sincronizado desse repositório. Antes de editar, confirmar repositório,
-branch, HEAD e `git status`, e ler `docs/OPERACAO_DEV_VPS.md` e
-`docs/HANDOFF_ATUAL.md`.
+um clone sincronizado desse repositório. Antes de editar, siga “Comece aqui”
+e confira `git status`. Para tarefas de VPS, consulte a seção aplicável do
+[procedimento operacional](docs/OPERACAO_DEV_VPS.md).
 
 Na VPS de teste (HML), a autorização para publicar API e web cobre o fluxo
 e os critérios vigentes do plano. Verifique se o executor está configurado e
@@ -195,9 +195,10 @@ Contrato de acesso Cursor/Codex (host, paths, pubkey, nomes dos secrets,
 rebuild/rollback): `docs/OPERACAO_DEV_VPS.md` § «Acesso operacional Cursor /
 Codex». Credenciais ficam em Runtime Secrets do Environment
 (`ERP_DEV_VPS_SSH_PRIVATE_KEY`, `ERP_DEV_VPS_SSH_USER`) — nunca no Git nem no
-chat. Após qualquer operação VPS: atualizar `docs/HANDOFF_ATUAL.md`,
-`STATUS_DO_PROJETO.md` e evidência sanitizada em `docs/vps/evidence/`, com
-commit/push; não deixar só no disco do agente.
+chat. Após uma operação na VPS, registre a evidência sanitizada no canal da
+entrega conforme a seção 18. Atualize a linha no handoff quando mudar a
+versão servida, o aceite, o responsável ou o bloqueio. Vincule o recibo ao
+STATUS e ao quadro vigente quando aplicável.
 
 ---
 
