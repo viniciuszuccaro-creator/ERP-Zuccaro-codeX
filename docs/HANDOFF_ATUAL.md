@@ -8666,3 +8666,10 @@ Remarge #353 ← Codex `e916d467` em `8d0580e1` (branch Codex intacta). Parecer 
 Pacote indep.: `RegiaoAtendimentoForm` — reopen HTTP `updated_at`, `mapRegiaoToForm` anti-wipe aninhados, boundId no submit. Testes `cursor-regiao-reopen` 8 PASS. Sem deploy/carga/merge main.
 (2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #532
+
+## Notas preservadas da PR #532
+## CURSOR — #532 DuplicarMesAnterior CI SUCCESS (2026-11-05 America/Sao_Paulo)
+- Tip `eceb26ee4` — frontend+backend+compose PASS. filterInContext + createInContext; empresa obrigatória.
+- #522–#532 verdes. #533 ConfigFiscal em curso. FF #401 aguarda Codex. Homolog BLOCKED.
