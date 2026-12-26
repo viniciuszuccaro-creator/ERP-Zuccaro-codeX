@@ -254,8 +254,6 @@ function ComercialContent() {
 
   const {
     pedidosExternosPendentes,
-    totalVendas,
-    ticketMedio,
     pedidosPendentesAprovacao,
     pedidosEntrega,
     pedidosRetirada,
@@ -538,9 +536,11 @@ function ComercialContent() {
                     <KPIsComercial
                       totalClientes={clientesKpi.data?.total ?? clientesKpi.status}
                       clientesAtivos={clientesKpi.data?.ativos ?? clientesKpi.status}
-                      totalPedidos={pedidosFiltrados.length}
-                      totalVendas={totalVendas}
-                      ticketMedio={ticketMedio}
+                      groupId={groupId}
+                      empresaId={estaNoGrupo ? null : empresaId}
+                      scopeType={scopeType}
+                      hasPermission={hasPermission}
+                      loadingPermissions={loadingPermissions}
                     />
                     {pedidosExternosPendentes > 0 && (
                       <Badge className="bg-orange-100 text-orange-700 px-3 py-2 text-sm font-medium">

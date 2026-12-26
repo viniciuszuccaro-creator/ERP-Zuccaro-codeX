@@ -112,7 +112,24 @@ const hunks = {
   ]
 };
 
+const pedidosComercial = [
+  {
+    "before": "    pedidosExternosPendentes,\n    totalVendas,\n    ticketMedio,\n    pedidosPendentesAprovacao,",
+    "after": "    pedidosExternosPendentes,\n    pedidosPendentesAprovacao,"
+  },
+  {
+    "before": "                      totalPedidos={pedidosFiltrados.length}\n                      totalVendas={totalVendas}\n                      ticketMedio={ticketMedio}",
+    "after": "                      groupId={groupId}\n                      empresaId={estaNoGrupo ? null : empresaId}\n                      scopeType={scopeType}\n                      hasPermission={hasPermission}\n                      loadingPermissions={loadingPermissions}"
+  }
+];
+
 export function cadastroKpiRemainder(file, source) {
+  if (file === 'src/pages/Comercial.jsx' && pedidosComercial.some(({ after }) => source.includes(after))) {
+    for (const { before, after } of pedidosComercial) {
+      assert.equal(source.split(after).length, 2, 'Exact Comercial official summary hunk');
+      source = source.replace(after, () => before);
+    }
+  }
   const edits = hunks[file];
   if (!edits?.some(({ after }) => source.includes(after))) return source;
   for (const { before, after } of edits) {

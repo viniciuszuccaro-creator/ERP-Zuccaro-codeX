@@ -1,3 +1,4 @@
+import { invalidatePedidoAfterWrite } from './pedidoCache.js';
 import React, { useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import ConverterOportunidade from '@/components/crm/ConverterOportunidade';
@@ -290,14 +291,9 @@ export default function CentralCliente360Panel({
       await openCrmQuoteOrderWindow(row,{api:httpApi,assertCurrent,scope:{groupId,empresaId},viewKey:openedKey,
         blocks:(query.data?.data||query.data)?.blocks||{},openWindow,closeWindow,component:ConverterOportunidade,
         invalidate:()=>Promise.all([
-          queryClient.invalidateQueries({queryKey:['cliente-central-360',groupId,empresaId,actorId,clienteId,sessionKey]}),
-          queryClient.invalidateQueries({queryKey:['pedidos-http',groupId,empresaId,actorId]}),
-          // Em Grupo, a conversão tem empresa de destino, mas o resumo usa empresa nula.
-          ...(renderedScope.current?.empresaId===null
-            ? [queryClient.invalidateQueries({queryKey:['pedidos-http',groupId,null,actorId,'resumo-comercial']})]
-            : []),
-        ]),
-      });
+          queryClient.invalidateQueries({queryKey:['cliente-central-360',groupId,empresaId,actorId,clienteId,sessionKey],refetchType:isCrmConversionScopeCurrent(openedScope,renderedScope.current,readErpHttpSession())?'active':'none'}),
+          invalidatePedidoAfterWrite(queryClient,openedScope,readErpHttpSession()),
+        ])});
     }catch(error){if(viewRef.current===openedKey)setConversionError(error?.message||'Falha ao abrir conversão.');}
   };
 
