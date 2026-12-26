@@ -767,6 +767,14 @@ export const pedidoSummaryClientHunks = [
   }
 ];
 
+/** Trecho autorizado: Entrega.count no piloto HTTP (meta.total). */
+export const entregaCountClientHunks = [
+  {
+    "before": "        return rows;\n      },\n      async get(id) { return request(`/api/v1/entregas/${encodeURIComponent(id)}`); },\n",
+    "after": "        return rows;\n      },\n      /** Total autoritativo via meta.total — exige contrato de contagem no piloto HTTP. */\n      async count(query = {}, signal) {\n        // filter() aplica id no cliente; meta.total da listagem não honra id → recusar.\n        if (query?.id != null && String(query.id).trim() !== '') {\n          throw new Error('HTTP_COUNT_UNAVAILABLE: filtro id sem suporte na contagem.');\n        }\n        const page = await request('/api/v1/entregas', {\n          query: {\n            limit: 1,\n            offset: 0,\n            search: query.search || query.busca || query.q || query.numero_pedido || query.cliente_nome,\n            status: query.status,\n            pedidoId: query.pedido_id || query.pedidoId,\n            cidade: query.cidade,\n            clienteId: query.cliente_id || query.clienteId,\n          },\n          signal,\n          unwrap: false,\n        });\n        const total = page?.meta?.total;\n        if (typeof total !== 'number' || !Number.isSafeInteger(total) || total < 0) {\n          throw new Error('HTTP_COUNT_UNAVAILABLE: total autoritativo ausente ou invalido.');\n        }\n        return total;\n      },\n      async get(id) { return request(`/api/v1/entregas/${encodeURIComponent(id)}`); },\n",
+  },
+];
+
 const supplierPageTotalHunks = [
   [
     "        assertSupplierScope();\n        const result = await fornecedorReadApi.list({ search: debouncedSearch?.trim(), limit: pageSize, offset: skip, signal });\n        if (!Array.isArray(result?.items) || typeof result.hasMore !== 'boolean'\n          || (result.total !== undefined && (!Number.isSafeInteger(result.total) || result.total < result.items.length))) {\n          throw new Error('FORNECEDOR_PAGE_INVALID');\n        }\n        return result;\n      }\n",
@@ -831,11 +839,19 @@ export function organizacionalRemainder(file, source) {
   }
  }
  source=cadastroKpiRemainder(file,source);
- if(file==='src/api/httpApiClient.js' && pedidoSummaryClientHunks.some(({after})=>source.replace(/\r\n/g,'\n').includes(after))) {
+ if(file==='src/api/httpApiClient.js') {
   const crlf=source.includes('\r\n'); source=source.replace(/\r\n/g,'\n');
-  for(const {after,before} of pedidoSummaryClientHunks) {
-   assert.equal(source.split(after).length,2,'Exact Pedido summary client hunk');
-   source=source.replace(after,()=>before);
+  if(pedidoSummaryClientHunks.some(({after})=>source.includes(after))) {
+   for(const {after,before} of pedidoSummaryClientHunks) {
+    assert.equal(source.split(after).length,2,'Exact Pedido summary client hunk');
+    source=source.replace(after,()=>before);
+   }
+  }
+  if(entregaCountClientHunks.some(({after})=>source.includes(after))) {
+   for(const {after,before} of entregaCountClientHunks) {
+    assert.equal(source.split(after).length,2,'Exact Entrega.count client hunk');
+    source=source.replace(after,()=>before);
+   }
   }
   if(crlf) source=source.replace(/\n/g,'\r\n');
  }

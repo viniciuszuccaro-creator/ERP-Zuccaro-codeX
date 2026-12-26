@@ -13,10 +13,13 @@ import {
   mapEntregaFormToHttpCreate,
 } from '@/components/lib/expedicaoHttpErrors';
 import {
+  entregaLaunchpadInvalidateKeys,
+  freezeEntregaSubmitScope,
   normalizeEntregaFormData,
   resolveEntregaContext,
   sanitizeEntregaPayload,
   sanitizePromptValue,
+  stampEntregaWithScope,
   summarizeGeolocationAudit,
   summarizePredictionAudit,
 } from './formulario-entrega/entregaFormPolicy';
@@ -67,15 +70,19 @@ export default function FormularioEntrega({
   const canEditEntrega = hasPermission('Expedicao', 'Entrega', 'editar') || hasPermission('Expedicao', 'Entregas', 'editar');
   const canSaveEntrega = isEditing ? canEditEntrega : canCreateEntrega;
 
-  /** @param {{acao: string, sucesso?: boolean, motivo?: string|null, dadosAnteriores?: object|null, dadosNovos?: object|null, registroId?: string|null}} input */
-  const auditEntrega = async ({ acao, sucesso = true, motivo = null, dadosAnteriores = null, dadosNovos = null, registroId = null }) => {
+  /** @param {{acao: string, sucesso?: boolean, motivo?: string|null, dadosAnteriores?: object|null, dadosNovos?: object|null, registroId?: string|null, scope?: {groupId?: string|null, empresaId?: string|null}|null}} input */
+  const auditEntrega = async ({
+    acao, sucesso = true, motivo = null, dadosAnteriores = null, dadosNovos = null, registroId = null, scope = null,
+  }) => {
+    const auditGroupId = scope?.groupId ?? groupId;
+    const auditEmpresaId = scope?.empresaId ?? empresaId;
     try {
       await base44.entities.AuditLog.create({
         acao, modulo: 'Expedicao', entidade: 'Entrega', registro_id: registroId,
         tipo_auditoria: sucesso ? 'operacional' : 'seguranca',
         usuario_id: authUser?.id || authUser?.email || null,
         usuario_nome: authUser?.full_name || authUser?.email || 'Sistema',
-        group_id: groupId, grupo_id: groupId, empresa_id: empresaId,
+        group_id: auditGroupId, grupo_id: auditGroupId, empresa_id: auditEmpresaId,
         dados_anteriores: dadosAnteriores, dados_novos: dadosNovos,
         resultado: sucesso ? 'sucesso' : 'bloqueado', motivo, data_hora: new Date().toISOString(),
       });
@@ -127,31 +134,38 @@ export default function FormularioEntrega({
     sonnerToast.success('Data prevista aplicada apos confirmacao.');
   };
 
-  /** @param {EntregaFormData} data */
-  const stampPayload = (data) => ({
-    ...data, group_id: groupId, grupo_id: groupId, empresa_id: empresaId,
-    usuario_responsavel: data.usuario_responsavel || authUser?.full_name || authUser?.email,
-    usuario_responsavel_id: data.usuario_responsavel_id || authUser?.id,
-  });
-
-  const invalidateLists = () => Promise.all([
-    queryClient.invalidateQueries({ queryKey: ['entregas', authUser?.id, groupId, empresaId] }),
-    queryClient.invalidateQueries({ queryKey: ['pedidos', authUser?.id, groupId, empresaId] }),
-  ]);
+  /** @param {{ groupId?: string|null, empresaId?: string|null, userId?: string|null }} scope */
+  const invalidateListsForScope = async (scope) => {
+    const keys = entregaLaunchpadInvalidateKeys(scope);
+    // Cancela leituras em voo do escopo gravado — evita confirmar zero stale após create.
+    await Promise.all(keys.map((queryKey) => queryClient.cancelQueries({ queryKey })));
+    await Promise.all(keys.map((queryKey) => queryClient.invalidateQueries({ queryKey })));
+  };
 
   const createMutation = useMutation({
-    /** @param {EntregaFormData} data */
-    mutationFn: async (data) => {
-      const stamped = stampPayload(data);
+    /** @param {{ data: EntregaFormData, scope: ReturnType<typeof freezeEntregaSubmitScope> }} input */
+    mutationFn: async ({ data, scope }) => {
+      const stamped = stampEntregaWithScope(data, scope, authUser);
       if (isHttpExpedicaoMode) {
         return httpApiClient.expedicao.createEntrega(mapEntregaFormToHttpCreate(stamped));
       }
       return createInContext('Entrega', stamped);
     },
-    onSuccess: async (result) => {
+    onSuccess: async (result, variables) => {
       const entrega = asRecord(result);
-      await invalidateLists();
-      await auditEntrega({ acao: 'Entrega.criar', registroId: entrega.id || null, dadosNovos: { criada: true, status: entrega.status || formData.status || null, persistencia: isHttpExpedicaoMode ? 'http_canonica' : 'spa_local' } });
+      const scope = variables.scope;
+      await invalidateListsForScope(scope);
+      await auditEntrega({
+        acao: 'Entrega.criar',
+        registroId: entrega.id || null,
+        scope,
+        dadosNovos: {
+          criada: true,
+          status: entrega.status || variables.data?.status || null,
+          persistencia: isHttpExpedicaoMode ? 'http_canonica' : 'spa_local',
+          empresa_id: scope.empresaId,
+        },
+      });
       toastHook({ title: 'Entrega criada!' });
       onCancel();
     },
@@ -159,9 +173,9 @@ export default function FormularioEntrega({
   });
 
   const updateMutation = useMutation({
-    /** @param {{id: string, data: EntregaFormData}} input */
-    mutationFn: async ({ id, data }) => {
-      const stamped = stampPayload(data);
+    /** @param {{id: string, data: EntregaFormData, scope: ReturnType<typeof freezeEntregaSubmitScope>}} input */
+    mutationFn: async ({ id, data, scope }) => {
+      const stamped = stampEntregaWithScope(data, scope, authUser);
       if (isHttpExpedicaoMode) {
         return httpApiClient.expedicao.patchEntrega(id, {
           observacoes: stamped.observacoes,
@@ -174,8 +188,20 @@ export default function FormularioEntrega({
     },
     onSuccess: async (result, variables) => {
       const entrega = asRecord(result);
-      await invalidateLists();
-      await auditEntrega({ acao: 'Entrega.editar', registroId: entrega.id || variables.id, dadosAnteriores: { id: variables.id }, dadosNovos: { atualizada: true, status: entrega.status || formData.status || null, persistencia: isHttpExpedicaoMode ? 'http_canonica' : 'spa_local' } });
+      const scope = variables.scope;
+      await invalidateListsForScope(scope);
+      await auditEntrega({
+        acao: 'Entrega.editar',
+        registroId: entrega.id || variables.id,
+        scope,
+        dadosAnteriores: { id: variables.id },
+        dadosNovos: {
+          atualizada: true,
+          status: entrega.status || variables.data?.status || null,
+          persistencia: isHttpExpedicaoMode ? 'http_canonica' : 'spa_local',
+          empresa_id: scope.empresaId,
+        },
+      });
       toastHook({ title: 'Entrega atualizada!' });
       onCancel();
     },
@@ -223,9 +249,16 @@ export default function FormularioEntrega({
       await auditEntrega({ acao: isEditing ? 'Entrega.editar.cancelado' : 'Entrega.criar.cancelado', sucesso: false, motivo: 'confirmacao_cancelada', dadosNovos: { entrega_id: formData.id || null } });
       return;
     }
-    const payload = /** @type {EntregaFormData} */ (sanitizeEntregaPayload(stampPayload(formData)));
-    if (isEditing && formData.id) updateMutation.mutate({ id: formData.id, data: payload });
-    else createMutation.mutate(payload);
+    const scope = freezeEntregaSubmitScope({
+      groupId,
+      empresaId,
+      userId: authUser?.id || null,
+    });
+    const payload = /** @type {EntregaFormData} */ (
+      sanitizeEntregaPayload(stampEntregaWithScope(formData, scope, authUser))
+    );
+    if (isEditing && formData.id) updateMutation.mutate({ id: formData.id, data: payload, scope });
+    else createMutation.mutate({ data: payload, scope });
   };
 
   const buscarDadosGoogleMaps = async () => {

@@ -24,8 +24,11 @@ import {
   findDuplicateSeparacao,
 } from '../src/components/lib/expedicaoEntregaPolicy.js';
 import {
+  entregaLaunchpadInvalidateKeys,
+  freezeEntregaSubmitScope,
   resolveEntregaContext,
   sanitizeEntregaPayload,
+  stampEntregaWithScope,
   summarizeGeolocationAudit,
   summarizePredictionAudit,
 } from '../src/components/expedicao/formulario-entrega/entregaFormPolicy.js';
@@ -208,9 +211,34 @@ test('formulario usa contrato vigente do CEP e nao confia no registro para conte
   const secoes = await readFile(new URL('../src/components/expedicao/formulario-entrega/EntregaFormSections.jsx', import.meta.url), 'utf8');
   assert.doesNotMatch(formulario, /Boolean\(groupId \|\| empresaId\)/);
   assert.doesNotMatch(formulario, /formData\?\.group_id/);
+  assert.match(formulario, /freezeEntregaSubmitScope/);
+  assert.match(formulario, /invalidateListsForScope/);
+  assert.match(formulario, /cancelQueries/);
+  assert.match(secoes, /disabled=\{isSubmitting\}/);
   assert.match(secoes, /onEnderecoEncontrado=/);
   assert.match(secoes, /enderecoAtual=/);
   assert.doesNotMatch(secoes, /onCEPFound=/);
+});
+
+test('escopo congelado no envio: A não vira B; chaves de invalidação batem A e preservam B', () => {
+  const scopeA = freezeEntregaSubmitScope({ groupId: 'g1', empresaId: 'eA', userId: 'u1' });
+  const stamped = stampEntregaWithScope({ cliente_id: 'c1', status: 'Aguardando Separação' }, scopeA, { id: 'u1' });
+  assert.equal(stamped.empresa_id, 'eA');
+  assert.equal(stamped.group_id, 'g1');
+
+  // Troca visual para B depois do freeze não altera o escopo A.
+  const liveB = { groupId: 'g1', empresaId: 'eB', userId: 'u1' };
+  assert.notEqual(scopeA.empresaId, liveB.empresaId);
+  assert.equal(scopeA.empresaId, 'eA');
+
+  const keysA = entregaLaunchpadInvalidateKeys(scopeA).map((k) => JSON.stringify(k));
+  const keysB = entregaLaunchpadInvalidateKeys(liveB).map((k) => JSON.stringify(k));
+  assert.ok(keysA.some((k) => k.includes('empresa:eA')));
+  assert.ok(keysA.some((k) => k.includes('entregas-count') && k.includes('empresa:eA')));
+  assert.equal(keysA.includes(JSON.stringify(['entregas', 'empresa:eB'])), false);
+  assert.ok(keysB.some((k) => k.includes('empresa:eB')));
+  // Filial B não é alvo da invalidação de A.
+  assert.equal(keysA.filter((k) => k.includes('empresa:eB')).length, 0);
 });
 
 test('entrega exige empresa e nao marca entregue sem prova', () => {

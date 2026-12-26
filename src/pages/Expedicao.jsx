@@ -22,6 +22,7 @@ import { Button } from "@/components/ui/button";
 import HeaderExpedicaoCompacto from "@/components/expedicao/expedicao-launchpad/HeaderExpedicaoCompacto";
 import KPIsExpedicao from "@/components/expedicao/expedicao-launchpad/KPIsExpedicao";
 import ModulosGridExpedicao from "@/components/expedicao/expedicao-launchpad/ModulosGridExpedicao";
+import { deriveExpedicaoStatusCounts } from "@/components/expedicao/expedicao-launchpad/expedicaoLaunchpadKpis";
 import { useRealtimeEntregas } from '@/components/lib/useRealtimeData';
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import NotificadorAutomaticoEntrega from "../components/logistica/NotificadorAutomaticoEntrega";
@@ -99,16 +100,27 @@ export default function Expedicao() {
   const [ocorrenciaOpen, setOcorrenciaOpen] = React.useState(false);
 
   // Erro/negativa ≠ lista vazia nem KPI 0. Auxiliares isolados: falha de um não zera o restante.
-  const { data: entregas, isError: isErrorEntregas, isLoading: isLoadingEntregas } = useQuery({
+  const {
+    data: entregas,
+    isError: isErrorEntregas,
+    isSuccess: entregasListSuccess,
+    isFetching: entregasListFetching,
+  } = useQuery({
     queryKey: ['entregas', contextKey],
     queryFn: () => filtrarPorContexto('Entrega', {}, '-created_date', 100),
     staleTime: 30000,
+    refetchOnMount: 'always',
     retry: 2,
     enabled: canSeeExpedicao && contextoValido
   });
 
-  // Contagem auxiliar isolada — falha aqui não zera KPIs de status nem lista.
-  useQuery({
+  // Contagem canônica — alimenta KPIs (amostra ≠ universo); falha não inventa zero.
+  const {
+    data: entregasCount,
+    isError: isErrorEntregasCount,
+    isSuccess: entregasCountSuccess,
+    isFetching: entregasCountFetching,
+  } = useQuery({
     queryKey: ['entregas-count', contextKey],
     queryFn: async () => {
       const response = await base44.functions.invoke('countEntities', {
@@ -121,7 +133,8 @@ export default function Expedicao() {
       }
       return n;
     },
-    staleTime: 60000,
+    staleTime: 30000,
+    refetchOnMount: 'always',
     retry: 1,
     enabled: canSeeExpedicao && contextoValido
   });
@@ -162,42 +175,31 @@ export default function Expedicao() {
   const entregasFiltradas = Array.isArray(entregas) ? entregas : [];
   const clientesLista = Array.isArray(clientes) ? clientes : [];
   const pedidosLista = Array.isArray(pedidos) ? pedidos : [];
-  // Erro de listagem ≠ loading; loading não inventa zero confirmado.
-  const kpisUnavailable = Boolean(isErrorEntregas);
   useRealtimeEntregas(empresaAtual?.id);
 
-  const statusCounts = kpisUnavailable
-    ? {
-      total: null,
-      aguardando: null,
-      separacao: null,
-      pronto: null,
-      transito: null,
-      entregue: null,
-      frustrada: null,
-      unavailable: true,
-    }
-    : isLoadingEntregas && !Array.isArray(entregas)
-      ? {
-        total: null,
-        aguardando: null,
-        separacao: null,
-        pronto: null,
-        transito: null,
-        entregue: null,
-        frustrada: null,
-        unavailable: true,
-      }
-      : {
-        total: entregasFiltradas.length,
-        aguardando: entregasFiltradas.filter(e => e.status === "Aguardando Separação").length,
-        separacao: entregasFiltradas.filter(e => e.status === "Em Separação").length,
-        pronto: entregasFiltradas.filter(e => e.status === "Pronto para Expedir").length,
-        transito: entregasFiltradas.filter(e => e.status === "Em Trânsito" || e.status === "Saiu para Entrega").length,
-        entregue: entregasFiltradas.filter(e => e.status === "Entregue").length,
-        frustrada: entregasFiltradas.filter(e => e.status === "Entrega Frustrada").length,
-        unavailable: false,
-      };
+  const entregasListStatus = entregasListSuccess
+    ? (entregasListFetching ? 'refreshing' : 'ok')
+    : entregasListFetching
+      ? 'loading'
+      : isErrorEntregas
+        ? 'error'
+        : 'unknown';
+  // Sucesso anterior prevalece no refetch (não apagar KPIs confirmados).
+  const entregasCountStatus = entregasCountSuccess
+    ? (entregasCountFetching ? 'refreshing' : 'ok')
+    : entregasCountFetching
+      ? 'loading'
+      : isErrorEntregasCount
+        ? 'error'
+        : 'unknown';
+
+  const statusCounts = deriveExpedicaoStatusCounts({
+    entregas: entregasFiltradas,
+    totalCount: typeof entregasCount === 'number' ? entregasCount : null,
+    listStatus: entregasListStatus,
+    countStatus: entregasCountStatus,
+  });
+  const kpisUnavailable = Boolean(statusCounts?.unavailable);
 
   if (loadingPermissions) {
     return <div className="flex items-center justify-center min-h-screen"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div></div>;
