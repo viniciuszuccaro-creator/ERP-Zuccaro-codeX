@@ -320,7 +320,7 @@ export class PostgresClienteRepository implements ClienteRepository {
           observacoes, ativo, created_by, updated_by${extra.columns.length ? ', ' + extra.columns.join(', ') : ''}
         ) VALUES (
           $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22,$23,$24,$24${extra.placeholders.length ? ', ' + extra.placeholders.join(', ') : ''}
-        ) RETURNING *`,
+        ) RETURNING *, to_char(updated_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS cliente_updated_at_canonical`,
         [
           scope.groupId,
           empresaId,

@@ -325,7 +325,7 @@ export class InMemoryClienteRepository implements ClienteRepository {
     const next: Cliente = {
       ...current,
       ...Object.fromEntries(
-        Object.entries(data).filter(([k, v]) => k !== 'cpf_cnpj' && k !== 'documento' && v !== undefined)
+        Object.entries(data).filter(([k, v]) => k !== 'cpf_cnpj' && k !== 'documento' && k !== 'expectedVersion' && v !== undefined)
           .map(([k, v]) => [k, structuredClone(v)]),
       ),
       updated_at: new Date(Math.max(Date.now(), Date.parse(current.updated_at) + 1)).toISOString(),

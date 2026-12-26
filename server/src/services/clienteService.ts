@@ -206,6 +206,9 @@ export class ClienteService {
     if (!parsed.success) {
       throw new AppError(400, 'VALIDATION_ERROR', 'Invalid Cliente payload', parsed.error.flatten());
     }
+    if (parsed.data.contatos !== undefined) {
+      assertContactReferences(parsed.data.contatos);
+    }
     const empresaId = parsed.data.empresa_id ?? ctx.empresaId ?? null;
     if (parsed.data.source_system && parsed.data.codigo_legado) {
       await this.rbacGuard.assertAllowed(ctx,'Cadastros','cliente','importar',{allowGlobalWildcard:false});
@@ -278,7 +281,7 @@ export class ClienteService {
           }
           await this.empresaOperations.auditCreatedLink(ctx, link, executor);
         }
-        return created;
+        return withClienteContatosVersion(ctx, created);
       });
     } catch (error) {
       await this.handleCreateConflict(ctx, error, docNorm, parsed.data.tipo);

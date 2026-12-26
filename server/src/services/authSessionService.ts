@@ -32,6 +32,7 @@ export function resolveSessionEntityGuard(profiles: AuthSessionProfile[], payloa
   const groupView = guard.empresa_id === null;
   if (guard.scope_type && ['group', 'grupo'].includes(guard.scope_type) !== groupView) return false;
   if (groupView) {
+    // Grupo: perfil com empresaId null + permissão explícita (não exige role admin).
     if (profile.empresaId !== null) return false;
   } else if (!profile.empresas.some(e => e.id === guard.empresa_id)
     || (profile.empresaId !== null && profile.empresaId !== guard.empresa_id)) return false;

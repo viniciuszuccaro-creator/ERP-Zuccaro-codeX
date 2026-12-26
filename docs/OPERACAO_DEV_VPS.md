@@ -1708,3 +1708,11 @@ procedimento privado validado, nunca sobrescrita cega de config posterior.
 Encaminhamento nao comprova sessao real/API HML READY ou navegador. Nao autoriza
 novos endpoints, grants, carga operacional ou deploy ERP. Cabecalhos anteriores
 que dizem rota aguardando aprovacao sao historicos, superados por este recibo.
+
+## Notas preservadas da PR #591
+
+## CURSOR — HML Grupo UI + Fornecedor HTTP port (2026-11-06 America/Sao_Paulo)
+Branch `cursor/hml-grupo-erro-fornecedor-392b`. UI reconcilia visão Grupo com
+`profileEmpresaId` null (sem promover admin). Contagens auxiliares isoladas.
+Fornecedor HTTP port de `6b81004fc`, flag `ENABLE_FORNECEDOR_HTTP` default OFF.
+Sem deploy/VPS/merge. SHA do tip para Codex validar seletor/nomes na HML.

@@ -169,10 +169,13 @@ export type ClienteCreate = z.infer<typeof clienteCreateSchema>;
 // NULL is internal restoration evidence, not a public replacement command.
 export type ClienteUpdate = Omit<z.infer<typeof clienteUpdateSchema>, 'contatos' | 'expectedVersion'> & {
   contatos?: ClienteContato[] | null;
+  expectedVersion?: string;
 };
 
 export type Cliente = ClienteMasterExtras & {
   contatos?: ClienteContato[] | null;
+  /** CAS tip — só na resposta HTTP. */
+  contatos_version?: string;
   id: string;
   group_id: string;
   empresa_id: string | null;
