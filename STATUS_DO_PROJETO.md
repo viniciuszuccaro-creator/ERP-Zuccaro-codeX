@@ -11225,3 +11225,16 @@ Checklist inicial:
 - Política fail-closed: pedido só no mesmo `groupId`/`empresaId`; create local consulta Pedido.
 - UI reutiliza aba Vínculos: filtra pedidos do escopo, aplica `origem_tipo=pedido`, limpa vínculo ao trocar empresa.
 - Sem módulo paralelo. Ready for review. Próximo: adapter CreditPort Financeiro real ou link pagamento Pedido.
+
+## Notas preservadas da PR #67
+
+## #67 STATUS REAL — Onda 6 CreditPort ClienteEmpresa (2026-09-26T20:52Z)
+| Implementado | **SIM** — migration 032 + CreditPort + wire createApp |
+| Testado | **SIM** — credito 8/8 · runtime01 · runtime05 (032 colunas) |
+| CI | **SIM** @ `8d6d8dfb` frontend+backend SUCCESS |
+| Mesclado | **NÃO** (empilhada; bases #45/#46 primeiro) |
+## Comercial 360 / Onda 6 - adapter CreditPort (2026-09-26T20:52Z)
+- Branch `cursor/comercial360-onda6-credit-port-392b` (base #66).
+- `limite_credito` NULL = não configurado (skip assert). Insuficiente → `aprovar-credito`.
+- `runtime05` deixa de tratar limite_* como forbidden da 010 (são da 032).
+- Sem VPS / sem HD legado. Sem nova PR empilhada até bases estáveis.
