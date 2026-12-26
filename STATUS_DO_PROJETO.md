@@ -2979,3 +2979,8 @@ Arvore original EXETPS: 1.839 arquivos, 2.438.903.826 bytes, todos equivalentes 
 
 - API e web `117b6ac0`, prontidão HTTP 200, retorno `1936c057` preservado. Agendador recuperado com backup `0940a570` restaurado e verificado no HD. Aceite com login pendente. R2 não executado. [Recibo e roteiro](docs/HANDOFF_ATUAL.md).
 
+
+## Notas preservadas da PR #733
+
+## Legado — colisão de códigos na seleção de Clientes e Fornecedores — 13/12/2026
+#601 (7675332916), base `283178ab0`. A seleção comparava valores brutos e os cadastros removiam espaços externos. Em `pilot-functional-policy.mjs`, a comparação de `codigo_legado` e `codigo` agora segue os dois contratos. Linhas conflitantes e códigos em branco ficam em quarentena. Zeros iniciais, origem e hash da linha são preservados. Em isolamento, a suíte do piloto passou de 6 falhas para 18/18 e a prova local com os schemas reais passou de 8 falhas para 10/10. Sem carga ou mudança de permissões. Integração e aceite pendentes.

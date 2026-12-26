@@ -12,13 +12,15 @@ const digits = value => String(value ?? '').replace(/\D/g, '');
 export function selectFunctionalRows(input, { groupId, batch, sourceSystem, clienteSchema, fornecedorSchema }) {
   const selected = { cliente: [], fornecedor: [] }, quarantine = [], auxiliary = [];
   const counts = {};
+  // Match both canonical schemas for comparisons only. Keep raw rows for hashing and provenance.
+  const codeKey = value => typeof value === 'string' ? value.trim() : value;
   for (const entity of ['cliente', 'fornecedor']) {
     const source = input.rows[entity], identities = new Map(), documents = new Map(), codes = new Map();
     const document = r => digits(entity === 'cliente' ? (r.tipo === 'Pessoa Física' ? r.cpf : r.cnpj) : r.cpf_cnpj);
-    for (const [index, r] of source.entries()) {
-      const code = r.codigo_legado, hash = rowHash(r), doc = document(r);
+    for (const r of source) {
+      const code = codeKey(r.codigo_legado), hash = rowHash(r), doc = document(r);
       const known = identities.get(code) || new Set(); known.add(hash); identities.set(code, known);
-      for (const [map, key] of [[documents, doc], [codes, r.codigo]]) {
+      for (const [map, key] of [[documents, doc], [codes, codeKey(r.codigo)]]) {
         if (!key) continue; const owners = map.get(key) || new Set(); owners.add(code); map.set(key, owners);
       }
     }
@@ -26,9 +28,10 @@ export function selectFunctionalRows(input, { groupId, batch, sourceSystem, clie
     const seen = new Set();
     for (const [index, r] of source.entries()) {
       const code = r.codigo_legado, doc = document(r);
+      const identity = codeKey(code), registration = codeKey(r.codigo);
       const reject = reason => quarantine.push({ entity, index, sourceCode: code, reason });
-      if (!code || !r.codigo || identities.get(code).size > 1 || (documents.get(doc)?.size || 0) > 1
-        || (codes.get(r.codigo)?.size || 0) > 1) { reject('SOURCE_IDENTITY_CONFLICT'); continue; }
+      if (!identity || !registration || identities.get(identity).size > 1 || (documents.get(doc)?.size || 0) > 1
+        || (codes.get(registration)?.size || 0) > 1) { reject('SOURCE_IDENTITY_CONFLICT'); continue; }
       if (r.quarantine_reasons && r.quarantine_reasons !== '[]') { reject('SOURCE_QUARANTINE'); continue; }
       if (entity === 'cliente' && String(r.status).trim().toLowerCase() !== 'ativo') {
         reject('INACTIVE_CLIENT_PRESERVED_NOT_REACTIVATED'); continue;
@@ -78,7 +81,7 @@ export function selectFunctionalRows(input, { groupId, batch, sourceSystem, clie
       }
       const parsed = schema.safeParse(payload);
       if (!parsed.success) { reject('CANONICAL_VALIDATION_FAILED'); continue; }
-      if (seen.has(code)) { duplicates++; continue; } seen.add(code);
+      if (seen.has(identity)) { duplicates++; continue; } seen.add(identity);
       const mapped = mapLegadoRowToCanonicalStub({ codigo_legado: code, documento: doc,
         nome: entity === 'cliente' ? (r.tipo === 'Pessoa Física' ? r.nome : r.razao_social) : (r.razao_social || r.nome),
         nome_fantasia: r.nome_fantasia || '', group_id: groupId },

@@ -16,3 +16,8 @@ recibos no [STATUS_DO_PROJETO](../STATUS_DO_PROJETO.md). O STATUS também indica
 
 Procedimentos: [publicação e retorno](OPERACAO_DEV_VPS.md#publicação-e-retorno-na-vps-teste),
 [migração e conciliação](../PLANO_GO_LIVE.md#migração-e-conciliação-do-legado).
+
+## Notas preservadas da PR #733
+
+## Seleção do legado — 13/12/2026
+Nuvem — lote #601 (7675332916) sobre `283178ab0`. Ao compor, rodar `tests/legado-piloto-funcional.test.js`. Nas duas ordens, códigos que só diferem por espaços externos devem reter ambos os registros em quarentena, sem bloquear a linha independente. Conferir que `0012` e `12` continuam distintos. HD Externo — sem operação neste lote. Testes sintéticos não comprovam carga, publicação ou aceite na HML.
