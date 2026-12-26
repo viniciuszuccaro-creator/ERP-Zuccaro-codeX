@@ -11,6 +11,8 @@ permanece disponível na revisão anterior ao enxugamento. O
 [handoff Cursor de setembro](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/blob/b116a5c4e63b3e5d683323f9b613d6be4b87a07d/docs/HANDOFF_CURSOR_VPS_HML.md)
 também está disponível na revisão histórica.
 
+A [consolidação histórica de infraestrutura e pacotes](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/blob/440d0fdb15f90fa07dbb227ce2317475631aa176/docs/CONSOLIDACAO_INFRA_ETAPA1.md) permanece disponível na revisão arquivada. Para trabalhos atuais, consulte o [procedimento de VPS](docs/OPERACAO_DEV_VPS.md).
+
 ## Validação da retomada de publicação em TESTE
 
 Ensaio em leitura da skill `erp-continue` em 26/12/2026. O quadro levou ao
