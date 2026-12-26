@@ -291,16 +291,8 @@ const reviewedPresentation = {
       "    if (!String(codigoLegado || '').trim()) {\n      throw new Error('Codigo legado obrigatorio para migracao do ERP antigo.');\n    }",
     ],
     [
-      "        tipo_auditoria: sucesso ? 'entidade' : 'seguranca',\n        descricao: motivo || 'Auditoria de importação de produtos por planilha.',\n        group_id: contextoGrupoId || dados.group_id || null,",
-      "        tipo_auditoria: sucesso ? 'entidade' : 'seguranca',\n        descricao: motivo || 'Auditoria de importacao de produtos por planilha.',\n        group_id: contextoGrupoId || dados.group_id || null,",
-    ],
-    [
       "    } catch (error) {\n      console.warn('Falha ao auditar importação de produtos:', error);\n      throw new Error('Auditoria obrigatória falhou para importação de migração.');\n    }",
       "    } catch (error) {\n      console.warn('Falha ao auditar importacao de produtos:', error);\n      throw new Error('Auditoria obrigatoria falhou para importacao de migracao.');\n    }",
-    ],
-    [
-      "      if (!canImportarProdutos) {\n        const motivo = 'Sem permissão para processar planilha de produtos.';\n        await auditImportadorProdutos({ acao: 'estoque.produtos.importacao_planilha.processamento_bloqueado', sucesso: false, motivo, dados: { arquivo: f.name } });",
-      "      if (!canImportarProdutos) {\n        const motivo = 'Sem permissao para processar planilha de produtos.';\n        await auditImportadorProdutos({ acao: 'estoque.produtos.importacao_planilha.processamento_bloqueado', sucesso: false, motivo, dados: { arquivo: f.name } });",
     ],
     [
       "      } catch (error) {\n        reportProductImportFailure('Criação automática de unidades ignorada com segurança', error, {\n          arquivo: f.name,",
@@ -311,20 +303,8 @@ const reviewedPresentation = {
       "    if (!contextoGrupoId) {\n      setErro('Selecione um grupo de destino para migracao.');\n      toast.error('Migracao exige group_id. Selecione o grupo.');",
     ],
     [
-      "    if (!canImportarProdutos) {\n      const motivo = 'Sem permissão para importar produtos.';\n      await auditImportadorProdutos({ acao: 'estoque.produtos.importacao_planilha.bloqueada', sucesso: false, motivo });",
-      "    if (!canImportarProdutos) {\n      const motivo = 'Sem permissao para importar produtos.';\n      await auditImportadorProdutos({ acao: 'estoque.produtos.importacao_planilha.bloqueada', sucesso: false, motivo });",
-    ],
-    [
-      "    if (semLegadoPreview.length > 0) {\n      const motivo = `Código legado obrigatório: ${semLegadoPreview.length} linha(s) sem codigo.`;\n      await auditImportadorProdutos({ acao: 'estoque.produtos.importacao_planilha.bloqueada', sucesso: false, motivo });",
-      "    if (semLegadoPreview.length > 0) {\n      const motivo = `Codigo legado obrigatorio: ${semLegadoPreview.length} linha(s) sem codigo.`;\n      await auditImportadorProdutos({ acao: 'estoque.produtos.importacao_planilha.bloqueada', sucesso: false, motivo });",
-    ],
-    [
       "    const confirmado = window.confirm([\n      'Staging de migração pronto. Confirma gravação reconciliada?',\n      'Arquivo: ' + (arquivo?.name || '-'),",
       "    const confirmado = window.confirm([\n      'Staging de migracao pronto. Confirma gravacao reconciliada?',\n      'Arquivo: ' + (arquivo?.name || '-'),",
-    ],
-    [
-      "        sucesso: false,\n        motivo: 'Usuário cancelou a importação de produtos.',\n        dados: { produtos_alvo: produtosAlvoConfirmacao.length, qtd_atualizar: qtdAtualizar, qtd_substituir: qtdSubstituir, qtd_pular: qtdPular, reconciliacao: previewReconciliacao }",
-      "        sucesso: false,\n        motivo: 'Usuario cancelou a importacao de produtos.',\n        dados: { produtos_alvo: produtosAlvoConfirmacao.length, qtd_atualizar: qtdAtualizar, qtd_substituir: qtdSubstituir, qtd_pular: qtdPular, reconciliacao: previewReconciliacao }",
     ],
     [
       "                ? 'Selecione grupo ou empresa antes de processar a planilha.'\n                : 'Seu perfil não possui permissão para importar produtos.'}\n            </AlertDescription>",

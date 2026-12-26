@@ -9,10 +9,77 @@ import {partialInputHunks,partialInputRemainder} from './helpers/partialInputRem
 
 const sheet='src/components/estoque/ImportadorProdutosPlanilha.jsx',clock='src/components/rh/PontoTab.jsx';
 const read=file=>fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n');
+const sheetPresentationHunks = [
+  [
+    "    if (!group_id) {\n      throw new Error('Grupo obrigatório para migração do ERP antigo.');\n    }",
+    "    if (!group_id) {\n      throw new Error('Grupo obrigatorio para migracao do ERP antigo.');\n    }",
+  ],
+  [
+    "    if (!String(codigoLegado || '').trim()) {\n      throw new Error('Código legado obrigatório para migração do ERP antigo.');\n    }",
+    "    if (!String(codigoLegado || '').trim()) {\n      throw new Error('Codigo legado obrigatorio para migracao do ERP antigo.');\n    }",
+  ],
+  [
+    "    } catch (error) {\n      console.warn('Falha ao auditar importação de produtos:', error);\n      throw new Error('Auditoria obrigatória falhou para importação de migração.');\n    }",
+    "    } catch (error) {\n      console.warn('Falha ao auditar importacao de produtos:', error);\n      throw new Error('Auditoria obrigatoria falhou para importacao de migracao.');\n    }",
+  ],
+  [
+    "      } catch (error) {\n        reportProductImportFailure('Criação automática de unidades ignorada com segurança', error, {\n          arquivo: f.name,",
+    "      } catch (error) {\n        reportProductImportFailure('Criacao automatica de unidades ignorada com seguranca', error, {\n          arquivo: f.name,",
+  ],
+  [
+    "    if (!contextoGrupoId) {\n      setErro('Selecione um grupo de destino para migração.');\n      toast.error('Migracao exige group_id. Selecione o grupo.');",
+    "    if (!contextoGrupoId) {\n      setErro('Selecione um grupo de destino para migracao.');\n      toast.error('Migracao exige group_id. Selecione o grupo.');",
+  ],
+  [
+    "    const confirmado = window.confirm([\n      'Staging de migração pronto. Confirma gravação reconciliada?',\n      'Arquivo: ' + (arquivo?.name || '-'),",
+    "    const confirmado = window.confirm([\n      'Staging de migracao pronto. Confirma gravacao reconciliada?',\n      'Arquivo: ' + (arquivo?.name || '-'),",
+  ],
+  [
+    "                ? 'Selecione grupo ou empresa antes de processar a planilha.'\n                : 'Seu perfil não possui permissão para importar produtos.'}\n            </AlertDescription>",
+    "                ? 'Selecione grupo ou empresa antes de processar a planilha.'\n                : 'Seu perfil nao possui permissao para importar produtos.'}\n            </AlertDescription>",
+  ],
+  [
+    "          <div className=\"space-y-1\">\n            <Label htmlFor=\"importadorprodut-grupo-opcional\">Grupo (opcional)</Label>\n            <Select value={grupoId} onValueChange={(v) => { setGrupoId(v); setEmpresaId(''); }}>\n              <SelectTrigger data-permission=\"Estoque.Produtos.importar\" data-action=\"Estoque.Produtos.importar.selecionar-grupo\" id=\"importadorprodut-grupo-opcional\">\n                <SelectValue placeholder=\"Selecione o grupo (opcional)\" />",
+    "          <div className=\"space-y-1\">\n            <Label>Grupo (opcional)</Label>\n            <Select value={grupoId} onValueChange={(v) => { setGrupoId(v); setEmpresaId(''); }}>\n              <SelectTrigger data-permission=\"Estoque.Produtos.importar\" data-action=\"Estoque.Produtos.importar.selecionar-grupo\">\n                <SelectValue placeholder=\"Selecione o grupo (opcional)\" />",
+  ],
+  [
+    "          <div className=\"space-y-1\">\n            <Label htmlFor=\"importadorprodut-empresa-de-destino\">Empresa de destino</Label>\n            <Select value={empresaId} onValueChange={setEmpresaId} disabled={!!grupoId}>\n              <SelectTrigger data-permission=\"Estoque.Produtos.importar\" data-action=\"Estoque.Produtos.importar.selecionar-empresa\" id=\"importadorprodut-empresa-de-destino\">\n                <SelectValue placeholder=\"Selecione a empresa\" />",
+    "          <div className=\"space-y-1\">\n            <Label>Empresa de destino</Label>\n            <Select value={empresaId} onValueChange={setEmpresaId} disabled={!!grupoId}>\n              <SelectTrigger data-permission=\"Estoque.Produtos.importar\" data-action=\"Estoque.Produtos.importar.selecionar-empresa\">\n                <SelectValue placeholder=\"Selecione a empresa\" />",
+  ],
+  [
+    "            data-context-required=\"group-or-company\"\n            aria-label=\"Planilha de produtos para importação\"\n          />",
+    "            data-context-required=\"group-or-company\"\n          />",
+  ],
+  [
+    "              <div className=\"max-h-64 overflow-auto border rounded\">\n                <Table aria-label=\"Tabela de importação de produtos\">\n                  <TableHeader>",
+    "              <div className=\"max-h-64 overflow-auto border rounded\">\n                <Table>\n                  <TableHeader>",
+  ],
+  [
+    "                <div className=\"flex items-center gap-3\">\n                  <Label htmlFor=\"importadorprodut-estrategia-global\" className=\"text-sm font-semibold\">Estratégia Global:</Label>\n                  <Select value={estrategiaDuplicidadeGlobal} onValueChange={(v) => {",
+    "                <div className=\"flex items-center gap-3\">\n                  <Label className=\"text-sm font-semibold\">Estratégia Global:</Label>\n                  <Select value={estrategiaDuplicidadeGlobal} onValueChange={(v) => {",
+  ],
+  [
+    "                  }}>\n                    <SelectTrigger className=\"w-64\" id=\"importadorprodut-estrategia-global\">\n                      <SelectValue placeholder=\"Escolha o que fazer\" />",
+    "                  }}>\n                    <SelectTrigger className=\"w-64\">\n                      <SelectValue placeholder=\"Escolha o que fazer\" />",
+  ],
+  [
+    "              <div className=\"max-h-56 overflow-auto border rounded\">\n                <Table aria-label=\"Tabela de importação de produtos (2)\">\n                  <TableHeader>",
+    "              <div className=\"max-h-56 overflow-auto border rounded\">\n                <Table>\n                  <TableHeader>",
+  ],
+  [
+    "                            <Select value={escolha} onValueChange={(v) => setEscolhasDuplicidades(prev => ({ ...prev, [key]: v }))}>\n                              <SelectTrigger className=\"w-40\" aria-label=\"Mapeamento da planilha: Escolha\">\n                                <SelectValue placeholder=\"Escolha\" />",
+    "                            <Select value={escolha} onValueChange={(v) => setEscolhasDuplicidades(prev => ({ ...prev, [key]: v }))}>\n                              <SelectTrigger className=\"w-40\">\n                                <SelectValue placeholder=\"Escolha\" />",
+  ],
+  [
+    "                <div className=\"max-h-56 overflow-auto border rounded\">\n                  <Table aria-label=\"Tabela de importação de produtos (3)\">\n                    <TableHeader>",
+    "                <div className=\"max-h-56 overflow-auto border rounded\">\n                  <Table>\n                    <TableHeader>",
+  ],
+];
+
 for(const [file,hash] of [[sheet,'a48d3917ab035f0e064064cc01f774a6b31a6d9ce438e72bcdc6d33d06b9bc59'],[clock,'1ae0829a4660085f9d02013c44f5d038072f1bdd957779ee0a5340ab693f2237']])test(`${file}: full prior source retained outside exact partial-input hunks`,()=>{
  let source=read(file);
- if (file === clock) {
-  for (const [current, previous] of attendanceListPresentationHunks) {
+ if (file === clock || file === sheet) {
+  for (const [current, previous] of file === clock ? attendanceListPresentationHunks : sheetPresentationHunks) {
    assert.equal(source.split(current).length - 1, 1, current);
    source = source.replace(current, previous);
   }

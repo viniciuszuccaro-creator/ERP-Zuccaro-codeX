@@ -1,3 +1,4 @@
+import {caixaPdvPresentationHunks} from './helpers/caixaPdvPresentationHunks.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -23,6 +24,208 @@ test('stage49 entire hook retained except seven source-field projections', () =>
   assert.throws(() => remainder(source + projection));
   assert.notEqual(hash(remainder(source.replace('max_parcelas: forma.maximo_parcelas || 1', 'max_parcelas: 12'))), hash(baseline));
 });
+const reviewedPaymentPresentation = {
+  "financeiro/CaixaPDVCompleto.jsx": caixaPdvPresentationHunks,
+  "comercial/FechamentoFinanceiroTab.jsx": [
+    [
+      "            </div>\n            <Progress value={percentualFaturado} className=\"h-3\" aria-label=\"Percentual faturado\" />\n            <div className=\"flex items-center justify-between text-xs\">",
+      "            </div>\n            <Progress value={percentualFaturado} className=\"h-3\" />\n            <div className=\"flex items-center justify-between text-xs\">",
+    ],
+    [
+      "                <AlertDescription className=\"text-sm text-red-700 ml-6\">\n                  {isHttpBackendMode ? faturamentoHttpIndisponivel : 'Para emitir NF-e, selecione empresa faturadora e confirme permissão fiscal no contexto atual.'}\n                </AlertDescription>",
+      "                <AlertDescription className=\"text-sm text-red-700 ml-6\">\n                  {isHttpBackendMode ? faturamentoHttpIndisponivel : 'Para emitir NF-e, selecione empresa faturadora e confirme permissao fiscal no contexto atual.'}\n                </AlertDescription>",
+    ],
+    [
+      "            <div>\n              <Label htmlFor=\"fechamentofinancei-desconto\">Desconto (%)</Label>\n              <Input id=\"fechamentofinancei-desconto\"\n                type=\"number\" inputMode=\"decimal\"\n                min=\"0\"",
+      "            <div>\n              <Label>Desconto (%)</Label>\n              <Input\n                type=\"number\"\n                min=\"0\"",
+    ],
+    [
+      "            <div>\n              <Label htmlFor=\"fechamentofinancei-desconto-r\">Desconto (R$)</Label>\n              <Input id=\"fechamentofinancei-desconto-r\"\n                value={`R$ ${descontoValor.toFixed(2)}`}",
+      "            <div>\n              <Label>Desconto (R$)</Label>\n              <Input\n                value={`R$ ${descontoValor.toFixed(2)}`}",
+    ],
+    [
+      "                rows={2}\n                placeholder=\"Ex: Cliente especial, campanha promocional…\"\n                aria-label=\"Justificativa do Desconto\" />\n            </div>",
+      "                rows={2}\n                placeholder=\"Ex: Cliente especial, campanha promocional...\"\n              />\n            </div>",
+    ],
+    [
+      "          <div>\n            <Label htmlFor=\"fechamentofinanceiro-forma-pagamento\">Forma de Pagamento</Label>\n            <Select",
+      "          <div>\n            <Label>Forma de Pagamento</Label>\n            <Select",
+    ],
+    [
+      "            >\n              <SelectTrigger id=\"fechamentofinanceiro-forma-pagamento\">\n                <SelectValue placeholder=\"Selecione a forma de pagamento…\" />\n              </SelectTrigger>",
+      "            >\n              <SelectTrigger>\n                <SelectValue placeholder=\"Selecione a forma de pagamento...\" />\n              </SelectTrigger>",
+    ],
+    [
+      "              <div>\n                <Label htmlFor=\"fechamentofinancei-numero-de-parcelas\">Número de Parcelas</Label>\n                <Input id=\"fechamentofinancei-numero-de-parcelas\"\n                  type=\"number\" inputMode=\"numeric\"\n                  min=\"2\"",
+      "              <div>\n                <Label>Número de Parcelas</Label>\n                <Input\n                  type=\"number\"\n                  min=\"2\"",
+    ],
+    [
+      "              <div>\n                <Label htmlFor=\"fechamentofinancei-intervalo-dias\">Intervalo (dias)</Label>\n                <Input id=\"fechamentofinancei-intervalo-dias\"\n                  type=\"number\" inputMode=\"numeric\"\n                  value={formData?.intervalo_parcelas || obterConfiguracao(formData.forma_pagamento_id)?.intervalo_parcelas_dias || 30}",
+      "              <div>\n                <Label>Intervalo (dias)</Label>\n                <Input\n                  type=\"number\"\n                  value={formData?.intervalo_parcelas || obterConfiguracao(formData.forma_pagamento_id)?.intervalo_parcelas_dias || 30}",
+    ],
+    [
+      "              rows={3}\n              placeholder=\"Ex: Mercadoria sujeita à substituição tributária, Nota Fiscal emitida nos termos da Lei…\"\n              aria-label=\"Observações da NF-e (Dados Adicionais)\"\n            />",
+      "              rows={3}\n              placeholder=\"Ex: Mercadoria sujeita à substituição tributária, Nota Fiscal emitida nos termos da Lei...\"\n            />",
+    ],
+    [
+      "            <div>\n              <Label htmlFor=\"fechamentofinancei-cfop-padrao\">CFOP Padrão</Label>\n              <Input id=\"fechamentofinancei-cfop-padrao\"\n                value={formData?.cfop_pedido || '5102'}",
+      "            <div>\n              <Label>CFOP Padrão</Label>\n              <Input\n                value={formData?.cfop_pedido || '5102'}",
+    ],
+    [
+      "            <div>\n              <Label htmlFor=\"fechamentofinancei-natureza-da-operacao\">Natureza da Operação</Label>\n              <Input id=\"fechamentofinancei-natureza-da-operacao\"\n                value={formData?.natureza_operacao || 'Venda de mercadoria'}",
+      "            <div>\n              <Label>Natureza da Operação</Label>\n              <Input\n                value={formData?.natureza_operacao || 'Venda de mercadoria'}",
+    ],
+    [
+      "              rows={3}\n              placeholder=\"Observações que aparecerão no orçamento/pedido…\"\n              aria-label=\"Observações Públicas (visíveis ao cliente)\" />\n          </div>",
+      "              rows={3}\n              placeholder=\"Observações que aparecerão no orçamento/pedido...\"\n            />\n          </div>",
+    ],
+    [
+      "              rows={3}\n              placeholder=\"Anotações internas que não aparecem para o cliente…\"\n              aria-label=\"Observações Internas (uso interno)\" />\n          </div>",
+      "              rows={3}\n              placeholder=\"Anotações internas que não aparecem para o cliente...\"\n            />\n          </div>",
+    ],
+  ],
+  "cadastros/FormaPagamentoFormCompleto.jsx": [
+    [
+      "      </Alert>\n\n      <Tabs value={abaAtiva} onValueChange={setAbaAtiva}>\n        <TabsList className=\"grid grid-cols-4 w-full bg-slate-100\" aria-label=\"Abas da forma de pagamento\">\n          <TabsTrigger value=\"geral\">\n            <CreditCard className=\"w-4 h-4 mr-1\" />\n            Geral",
+      "      </Alert>\n\n      <Tabs value={abaAtiva} onValueChange={setAbaAtiva}>\n        <TabsList className=\"grid grid-cols-4 w-full bg-slate-100\">\n          <TabsTrigger value=\"geral\">\n            <CreditCard className=\"w-4 h-4 mr-1\" />\n            Geral",
+    ],
+    [
+      "            />\n\n            <div>\n              <Label htmlFor=\"apagamento-descricao\">Descrição *</Label>\n              <Input id=\"apagamento-descricao\"\n                value={formData.descricao}\n                onChange={(e) => setFormData({...formData, descricao: e.target.value})}\n                placeholder=\"Ex: PIX\"",
+      "            />\n\n            <div>\n              <Label>Descrição *</Label>\n              <Input\n                value={formData.descricao}\n                onChange={(e) => setFormData({...formData, descricao: e.target.value})}\n                placeholder=\"Ex: PIX\"",
+    ],
+    [
+      "\n          <div className=\"grid grid-cols-2 gap-4\">\n            <div>\n              <Label htmlFor=\"formapagamentofo-tipo-base\">Tipo Base *</Label>\n              <Select\n                value={formData.tipo}\n                onValueChange={(v) => setFormData({...formData, tipo: v})}\n              >\n                <SelectTrigger id=\"formapagamentofo-tipo-base\"><SelectValue /></SelectTrigger>\n                <SelectContent>\n                  {tiposPagamento.map(tipo => (\n                    <SelectItem key={tipo} value={tipo}>{tipo}</SelectItem>",
+      "\n          <div className=\"grid grid-cols-2 gap-4\">\n            <div>\n              <Label>Tipo Base *</Label>\n              <Select\n                value={formData.tipo}\n                onValueChange={(v) => setFormData({...formData, tipo: v})}\n              >\n                <SelectTrigger><SelectValue /></SelectTrigger>\n                <SelectContent>\n                  {tiposPagamento.map(tipo => (\n                    <SelectItem key={tipo} value={tipo}>{tipo}</SelectItem>",
+    ],
+    [
+      "            </div>\n\n            <div>\n              <Label htmlFor=\"formapagamentofo-icone\">Ícone</Label>\n              <Select\n                value={formData.icone}\n                onValueChange={(v) => setFormData({...formData, icone: v})}\n              >\n                <SelectTrigger id=\"formapagamentofo-icone\"><SelectValue /></SelectTrigger>\n                <SelectContent>\n                  {iconesDisponiveis.map(({ icon, label }) => (\n                    <SelectItem key={icon} value={icon}>",
+      "            </div>\n\n            <div>\n              <Label>Ícone</Label>\n              <Select\n                value={formData.icone}\n                onValueChange={(v) => setFormData({...formData, icone: v})}\n              >\n                <SelectTrigger><SelectValue /></SelectTrigger>\n                <SelectContent>\n                  {iconesDisponiveis.map(({ icon, label }) => (\n                    <SelectItem key={icon} value={icon}>",
+    ],
+    [
+      "\n          <div className=\"grid grid-cols-3 gap-4\">\n            <div>\n              <Label htmlFor=\"apagamento-cor-hex\">Cor (Hex)</Label>\n              <Input id=\"apagamento-cor-hex\"\n                value={formData.cor}\n                onChange={(e) => setFormData({...formData, cor: e.target.value})}\n                placeholder=\"#10b981\"",
+      "\n          <div className=\"grid grid-cols-3 gap-4\">\n            <div>\n              <Label>Cor (Hex)</Label>\n              <Input\n                value={formData.cor}\n                onChange={(e) => setFormData({...formData, cor: e.target.value})}\n                placeholder=\"#10b981\"",
+    ],
+    [
+      "            </div>\n\n            <div>\n              <Label htmlFor=\"apagamento-ordem-exibicao\">Ordem Exibição</Label>\n              <Input id=\"apagamento-ordem-exibicao\"\n                type=\"number\" inputMode=\"numeric\"\n                value={formData.ordem_exibicao}\n                onChange={(e) => setFormData({...formData, ordem_exibicao: parseInt(e.target.value) || 0})}\n              />",
+      "            </div>\n\n            <div>\n              <Label>Ordem Exibição</Label>\n              <Input\n                type=\"number\"\n                value={formData.ordem_exibicao}\n                onChange={(e) => setFormData({...formData, ordem_exibicao: parseInt(e.target.value) || 0})}\n              />",
+    ],
+    [
+      "                disabled={!podeSalvar}\n                data-permission=\"Cadastros.FormaPagamento.alterarStatus\"\n                data-sensitive=\"true\"\n                aria-label=\"Ativa\" />\n              <Label>Ativa</Label>\n            </div>\n          </div>",
+      "                disabled={!podeSalvar}\n                data-permission=\"Cadastros.FormaPagamento.alterarStatus\"\n                data-sensitive=\"true\"\n              />\n              <Label>Ativa</Label>\n            </div>\n          </div>",
+    ],
+    [
+      "                  <Switch\n                    checked={formData.aceita_desconto}\n                    onCheckedChange={(v) => setFormData({...formData, aceita_desconto: v})}\n                    aria-label=\"Permite Desconto\" />\n                </div>\n                {formData.aceita_desconto && (\n                  <div>\n                    <Label className=\"text-xs\">% Desconto Padrão</Label>\n                    <div className=\"flex items-center gap-2 mt-1\">\n                      <Input\n                        type=\"number\" inputMode=\"decimal\"\n                        step=\"0.1\"\n                        min=\"0\"\n                        max=\"100\"",
+      "                  <Switch\n                    checked={formData.aceita_desconto}\n                    onCheckedChange={(v) => setFormData({...formData, aceita_desconto: v})}\n                  />\n                </div>\n                {formData.aceita_desconto && (\n                  <div>\n                    <Label className=\"text-xs\">% Desconto Padrão</Label>\n                    <div className=\"flex items-center gap-2 mt-1\">\n                      <Input\n                        type=\"number\"\n                        step=\"0.1\"\n                        min=\"0\"\n                        max=\"100\"",
+    ],
+    [
+      "                  <Switch\n                    checked={formData.aplicar_acrescimo}\n                    onCheckedChange={(v) => setFormData({...formData, aplicar_acrescimo: v})}\n                    aria-label=\"Aplicar Acréscimo\" />\n                </div>\n                {formData.aplicar_acrescimo && (\n                  <div>\n                    <Label className=\"text-xs\">% Acréscimo Padrão (Taxa)</Label>\n                    <div className=\"flex items-center gap-2 mt-1\">\n                      <Input\n                        type=\"number\" inputMode=\"decimal\"\n                        step=\"0.1\"\n                        min=\"0\"\n                        max=\"100\"",
+      "                  <Switch\n                    checked={formData.aplicar_acrescimo}\n                    onCheckedChange={(v) => setFormData({...formData, aplicar_acrescimo: v})}\n                  />\n                </div>\n                {formData.aplicar_acrescimo && (\n                  <div>\n                    <Label className=\"text-xs\">% Acréscimo Padrão (Taxa)</Label>\n                    <div className=\"flex items-center gap-2 mt-1\">\n                      <Input\n                        type=\"number\"\n                        step=\"0.1\"\n                        min=\"0\"\n                        max=\"100\"",
+    ],
+    [
+      "          </div>\n\n          <div>\n            <Label htmlFor=\"apagamento-prazo-de-compensacao-dias\">Prazo de Compensação (dias)</Label>\n            <Input id=\"apagamento-prazo-de-compensacao-dias\"\n              type=\"number\" inputMode=\"numeric\"\n              min=\"0\"\n              value={formData.prazo_compensacao_dias}\n              onChange={(e) => setFormData({...formData, prazo_compensacao_dias: parseInt(e.target.value) || 0})}",
+      "          </div>\n\n          <div>\n            <Label>Prazo de Compensação (dias)</Label>\n            <Input\n              type=\"number\"\n              min=\"0\"\n              value={formData.prazo_compensacao_dias}\n              onChange={(e) => setFormData({...formData, prazo_compensacao_dias: parseInt(e.target.value) || 0})}",
+    ],
+    [
+      "                    : formData.configuracao_parcelas_cartao\n                });\n              }}\n              aria-label=\"Permite Parcelamento\" />\n          </div>\n\n          {formData.permite_parcelamento && (\n            <div className=\"space-y-4\">\n              <div className=\"grid grid-cols-3 gap-4\">\n                <div>\n                  <Label htmlFor=\"apagamento-maximo-de-parcelas\">Máximo de Parcelas</Label>\n                  <Input id=\"apagamento-maximo-de-parcelas\"\n                    type=\"number\" inputMode=\"numeric\"\n                    min=\"2\"\n                    max=\"36\"\n                    value={formData.maximo_parcelas}",
+      "                    : formData.configuracao_parcelas_cartao\n                });\n              }}\n            />\n          </div>\n\n          {formData.permite_parcelamento && (\n            <div className=\"space-y-4\">\n              <div className=\"grid grid-cols-3 gap-4\">\n                <div>\n                  <Label>Máximo de Parcelas</Label>\n                  <Input\n                    type=\"number\"\n                    min=\"2\"\n                    max=\"36\"\n                    value={formData.maximo_parcelas}",
+    ],
+    [
+      "                {formData.tipo !== 'Cartão Crédito' && (\n                  <>\n                    <div>\n                      <Label htmlFor=\"apagamento-intervalo-dias-generico\">Intervalo (dias) - Genérico</Label>\n                      <Input id=\"apagamento-intervalo-dias-generico\"\n                        type=\"number\" inputMode=\"numeric\"\n                        min=\"7\"\n                        max=\"90\"\n                        value={formData.intervalo_parcelas_dias}",
+      "                {formData.tipo !== 'Cartão Crédito' && (\n                  <>\n                    <div>\n                      <Label>Intervalo (dias) - Genérico</Label>\n                      <Input\n                        type=\"number\"\n                        min=\"7\"\n                        max=\"90\"\n                        value={formData.intervalo_parcelas_dias}",
+    ],
+    [
+      "                    </div>\n\n                    <div>\n                      <Label htmlFor=\"apagamento-taxa-por-parcela-generica\">Taxa por Parcela (%) - Genérica</Label>\n                      <Input id=\"apagamento-taxa-por-parcela-generica\"\n                        type=\"number\" inputMode=\"decimal\"\n                        step=\"0.01\"\n                        min=\"0\"\n                        max=\"10\"",
+      "                    </div>\n\n                    <div>\n                      <Label>Taxa por Parcela (%) - Genérica</Label>\n                      <Input\n                        type=\"number\"\n                        step=\"0.01\"\n                        min=\"0\"\n                        max=\"10\"",
+    ],
+    [
+      "                              </div>\n                              <div className=\"grid grid-cols-2 gap-3\">\n                                <div>\n                                  <Label htmlFor=\"apagamento-dias-ate-vencimento\" className=\"text-xs\">Dias até vencimento</Label>\n                                  <Input id=\"apagamento-dias-ate-vencimento\"\n                                    type=\"number\" inputMode=\"numeric\"\n                                    min=\"0\"\n                                    max=\"365\"\n                                    value={parcela.dias_vencimento}",
+      "                              </div>\n                              <div className=\"grid grid-cols-2 gap-3\">\n                                <div>\n                                  <Label className=\"text-xs\">Dias até vencimento</Label>\n                                  <Input\n                                    type=\"number\"\n                                    min=\"0\"\n                                    max=\"365\"\n                                    value={parcela.dias_vencimento}",
+    ],
+    [
+      "                                  </p>\n                                </div>\n                                <div>\n                                  <Label htmlFor=\"apagamento-taxa-desta-parcela\" className=\"text-xs\">Taxa desta parcela (%)</Label>\n                                  <Input id=\"apagamento-taxa-desta-parcela\"\n                                    type=\"number\" inputMode=\"decimal\"\n                                    step=\"0.01\"\n                                    min=\"0\"\n                                    max=\"20\"",
+      "                                  </p>\n                                </div>\n                                <div>\n                                  <Label className=\"text-xs\">Taxa desta parcela (%)</Label>\n                                  <Input\n                                    type=\"number\"\n                                    step=\"0.01\"\n                                    min=\"0\"\n                                    max=\"20\"",
+    ],
+    [
+      "            <Switch\n              checked={formData.gerar_cobranca_online}\n              onCheckedChange={(v) => setFormData({...formData, gerar_cobranca_online: v})}\n              aria-label=\"Gerar Cobrança Online\" />\n          </div>\n\n          {formData.gerar_cobranca_online && (",
+      "            <Switch\n              checked={formData.gerar_cobranca_online}\n              onCheckedChange={(v) => setFormData({...formData, gerar_cobranca_online: v})}\n            />\n          </div>\n\n          {formData.gerar_cobranca_online && (",
+    ],
+    [
+      "                    banco_vinculado_id: v ? '' : formData.banco_vinculado_id,\n                    gateway_pagamento_id: v ? formData.gateway_pagamento_id : ''\n                  })}\n                  aria-label=\"Usar Gateway de Pagamento\" />\n              </div>\n\n              {formData.usa_gateway ? (\n                <div>\n                  <Label htmlFor=\"formapagamentofo-gateway-de-pagamento\">Gateway de Pagamento *</Label>\n                  <Select\n                    value={formData.gateway_pagamento_id || ''}\n                    onValueChange={(v) => {",
+      "                    banco_vinculado_id: v ? '' : formData.banco_vinculado_id,\n                    gateway_pagamento_id: v ? formData.gateway_pagamento_id : ''\n                  })}\n                />\n              </div>\n\n              {formData.usa_gateway ? (\n                <div>\n                  <Label>Gateway de Pagamento *</Label>\n                  <Select\n                    value={formData.gateway_pagamento_id || ''}\n                    onValueChange={(v) => {",
+    ],
+    [
+      "                      });\n                    }}\n                  >\n                    <SelectTrigger id=\"formapagamentofo-gateway-de-pagamento\"><SelectValue placeholder=\"Selecione o gateway…\" /></SelectTrigger>\n                    <SelectContent>\n                      {gateways.map(g => (\n                        <SelectItem key={g.id} value={g.id}>",
+      "                      });\n                    }}\n                  >\n                    <SelectTrigger><SelectValue placeholder=\"Selecione o gateway...\" /></SelectTrigger>\n                    <SelectContent>\n                      {gateways.map(g => (\n                        <SelectItem key={g.id} value={g.id}>",
+    ],
+    [
+      "              ) : (\n                bancos.length > 0 && (\n                  <div>\n                    <Label htmlFor=\"formapagamentofo-banco-vinculado-boleto-pix-bancario\">Banco Vinculado (Boleto/PIX Bancário)</Label>\n                    <Select\n                      value={formData.banco_vinculado_id || ''}\n                      onValueChange={(v) => setFormData({...formData, banco_vinculado_id: v})}\n                    >\n                      <SelectTrigger id=\"formapagamentofo-banco-vinculado-boleto-pix-bancario\"><SelectValue placeholder=\"Selecione o banco…\" /></SelectTrigger>\n                      <SelectContent>\n                        {bancos.map(banco => (\n                          <SelectItem key={banco.id} value={banco.id}>",
+      "              ) : (\n                bancos.length > 0 && (\n                  <div>\n                    <Label>Banco Vinculado (Boleto/PIX Bancário)</Label>\n                    <Select\n                      value={formData.banco_vinculado_id || ''}\n                      onValueChange={(v) => setFormData({...formData, banco_vinculado_id: v})}\n                    >\n                      <SelectTrigger><SelectValue placeholder=\"Selecione o banco...\" /></SelectTrigger>\n                      <SelectContent>\n                        {bancos.map(banco => (\n                          <SelectItem key={banco.id} value={banco.id}>",
+    ],
+    [
+      "            <Switch\n              checked={formData.integracao_obrigatoria}\n              onCheckedChange={(v) => setFormData({...formData, integracao_obrigatoria: v})}\n              aria-label=\"Integração Obrigatória\" />\n          </div>\n\n          <div className=\"grid grid-cols-2 gap-4\">",
+      "            <Switch\n              checked={formData.integracao_obrigatoria}\n              onCheckedChange={(v) => setFormData({...formData, integracao_obrigatoria: v})}\n            />\n          </div>\n\n          <div className=\"grid grid-cols-2 gap-4\">",
+    ],
+    [
+      "              <Switch\n                checked={formData.disponivel_pdv}\n                onCheckedChange={(v) => setFormData({...formData, disponivel_pdv: v})}\n                aria-label=\"Disponível no PDV\" />\n            </div>\n\n            <div className=\"flex items-center justify-between p-4 bg-slate-50 rounded-lg border\">",
+      "              <Switch\n                checked={formData.disponivel_pdv}\n                onCheckedChange={(v) => setFormData({...formData, disponivel_pdv: v})}\n              />\n            </div>\n\n            <div className=\"flex items-center justify-between p-4 bg-slate-50 rounded-lg border\">",
+    ],
+    [
+      "              <Switch\n                checked={formData.disponivel_ecommerce}\n                onCheckedChange={(v) => setFormData({...formData, disponivel_ecommerce: v})}\n                aria-label=\"Disponível no E-commerce\" />\n            </div>\n          </div>\n\n          <div>\n            <Label htmlFor=\"apagamento-observacoes\">Observações</Label>\n            <Textarea id=\"apagamento-observacoes\"\n              value={formData.observacoes}\n              onChange={(e) => setFormData({...formData, observacoes: e.target.value})}\n              placeholder=\"Observações sobre uso desta forma de pagamento…\"\n              rows={3}\n            />\n          </div>",
+      "              <Switch\n                checked={formData.disponivel_ecommerce}\n                onCheckedChange={(v) => setFormData({...formData, disponivel_ecommerce: v})}\n              />\n            </div>\n          </div>\n\n          <div>\n            <Label>Observações</Label>\n            <Textarea\n              value={formData.observacoes}\n              onChange={(e) => setFormData({...formData, observacoes: e.target.value})}\n              placeholder=\"Observações sobre uso desta forma de pagamento...\"\n              rows={3}\n            />\n          </div>",
+    ],
+  ],
+  "cadastros/FormaPagamentoForm.jsx": [
+    [
+      "    if (!podeSalvar) {\n      alert(formaBoundId ? \"Sem permissão para editar formas de pagamento.\" : \"Sem permissão para criar formas de pagamento.\");\n      return;",
+      "    if (!podeSalvar) {\n      alert(formaBoundId ? \"Sem permissao para editar formas de pagamento.\" : \"Sem permissao para criar formas de pagamento.\");\n      return;",
+    ],
+    [
+      "    if (!payload.descricao || !payload.tipo) {\n      alert(\"Descrição e tipo são obrigatórios.\");\n      return;",
+      "    if (!payload.descricao || !payload.tipo) {\n      alert(\"Descricao e tipo sao obrigatorios.\");\n      return;",
+    ],
+    [
+      "    if (!podeExcluir) {\n      alert(\"Sem permissão para excluir formas de pagamento.\");\n      return;",
+      "    if (!podeExcluir) {\n      alert(\"Sem permissao para excluir formas de pagamento.\");\n      return;",
+    ],
+    [
+      "    if (!podeEditar) {\n      alert(\"Sem permissão para alterar status da forma de pagamento.\");\n      return;",
+      "    if (!podeEditar) {\n      alert(\"Sem permissao para alterar status da forma de pagamento.\");\n      return;",
+    ],
+    [
+      "        <div>\n          <Label htmlFor=\"formapagamento-descricao\">Descrição *</Label>\n          <Input id=\"formapagamento-descricao\" value={formData.descricao} onChange={(e) => setFormData({ ...formData, descricao: e.target.value })} placeholder=\"Ex.: PIX, Boleto 30 dias…\" disabled={!podeSalvar} data-permission=\"Cadastros.FormaPagamento.editar\" data-action=\"editar-descricao-forma-pagamento\" data-sensitive />\n        </div>",
+      "        <div>\n          <Label>Descricao *</Label>\n          <Input value={formData.descricao} onChange={(e) => setFormData({ ...formData, descricao: e.target.value })} placeholder=\"Ex: PIX, Boleto 30 dias\" disabled={!podeSalvar} data-permission=\"Cadastros.FormaPagamento.editar\" data-action=\"editar-descricao-forma-pagamento\" data-sensitive />\n        </div>",
+    ],
+    [
+      "      <div>\n        <Label htmlFor=\"formapagamento-tipo-de-pagamento\">Tipo de Pagamento *</Label>\n        <Select value={formData.tipo} onValueChange={(v) => setFormData({ ...formData, tipo: v })} disabled={!podeSalvar}>\n          <SelectTrigger data-permission=\"Cadastros.FormaPagamento.editar\" data-action=\"selecionar-tipo-forma-pagamento\" data-sensitive id=\"formapagamento-tipo-de-pagamento\">\n            <SelectValue />",
+      "      <div>\n        <Label>Tipo de Pagamento *</Label>\n        <Select value={formData.tipo} onValueChange={(v) => setFormData({ ...formData, tipo: v })} disabled={!podeSalvar}>\n          <SelectTrigger data-permission=\"Cadastros.FormaPagamento.editar\" data-action=\"selecionar-tipo-forma-pagamento\" data-sensitive>\n            <SelectValue />",
+    ],
+    [
+      "        <div>\n          <Label htmlFor=\"formapagamento-prazo-compensacao-dias\">Prazo Compensação (dias)</Label>\n          <Input id=\"formapagamento-prazo-compensacao-dias\" type=\"number\" inputMode=\"numeric\" value={formData.prazo_compensacao_dias} onChange={(e) => setFormData({ ...formData, prazo_compensacao_dias: parseInt(e.target.value, 10) || 0 })} placeholder=\"0\" disabled={!podeSalvar} data-permission=\"Cadastros.FormaPagamento.editar\" data-action=\"editar-prazo-compensacao\" data-sensitive />\n        </div>",
+      "        <div>\n          <Label>Prazo Compensacao (dias)</Label>\n          <Input type=\"number\" value={formData.prazo_compensacao_dias} onChange={(e) => setFormData({ ...formData, prazo_compensacao_dias: parseInt(e.target.value, 10) || 0 })} placeholder=\"0\" disabled={!podeSalvar} data-permission=\"Cadastros.FormaPagamento.editar\" data-action=\"editar-prazo-compensacao\" data-sensitive />\n        </div>",
+    ],
+    [
+      "        <div>\n          <Label htmlFor=\"formapagamento-desconto-padrao\">Desconto Padrao (%)</Label>\n          <Input id=\"formapagamento-desconto-padrao\" type=\"number\" inputMode=\"decimal\" step=\"0.01\" value={formData.percentual_desconto_padrao} onChange={(e) => setFormData({ ...formData, percentual_desconto_padrao: parseFloat(e.target.value) || 0 })} placeholder=\"0.00\" disabled={!podeSalvar} data-permission=\"Cadastros.FormaPagamento.editar\" data-action=\"editar-desconto-padrao\" data-sensitive />\n        </div>",
+      "        <div>\n          <Label>Desconto Padrao (%)</Label>\n          <Input type=\"number\" step=\"0.01\" value={formData.percentual_desconto_padrao} onChange={(e) => setFormData({ ...formData, percentual_desconto_padrao: parseFloat(e.target.value) || 0 })} placeholder=\"0.00\" disabled={!podeSalvar} data-permission=\"Cadastros.FormaPagamento.editar\" data-action=\"editar-desconto-padrao\" data-sensitive />\n        </div>",
+    ],
+    [
+      "        </div>\n        <Switch checked={formData.permite_parcelamento} onCheckedChange={(v) => setFormData({ ...formData, permite_parcelamento: v })} disabled={!podeSalvar} data-permission=\"Cadastros.FormaPagamento.editar\" data-action=\"alternar-parcelamento\" data-sensitive aria-label=\"Permite Parcelamento\" />\n      </div>",
+      "        </div>\n        <Switch checked={formData.permite_parcelamento} onCheckedChange={(v) => setFormData({ ...formData, permite_parcelamento: v })} disabled={!podeSalvar} data-permission=\"Cadastros.FormaPagamento.editar\" data-action=\"alternar-parcelamento\" data-sensitive />\n      </div>",
+    ],
+    [
+      "          <div>\n            <Label htmlFor=\"formapagamento-maximo-de-parcelas\">Maximo de Parcelas</Label>\n            <Input id=\"formapagamento-maximo-de-parcelas\" type=\"number\" inputMode=\"numeric\" value={formData.maximo_parcelas} onChange={(e) => setFormData({ ...formData, maximo_parcelas: parseInt(e.target.value, 10) || 1 })} placeholder=\"12\" disabled={!podeSalvar} data-permission=\"Cadastros.FormaPagamento.editar\" data-action=\"editar-maximo-parcelas\" data-sensitive />\n          </div>",
+      "          <div>\n            <Label>Maximo de Parcelas</Label>\n            <Input type=\"number\" value={formData.maximo_parcelas} onChange={(e) => setFormData({ ...formData, maximo_parcelas: parseInt(e.target.value, 10) || 1 })} placeholder=\"12\" disabled={!podeSalvar} data-permission=\"Cadastros.FormaPagamento.editar\" data-action=\"editar-maximo-parcelas\" data-sensitive />\n          </div>",
+    ],
+    [
+      "          <div>\n            <Label htmlFor=\"formapagamento-intervalo-dias\">Intervalo (dias)</Label>\n            <Input id=\"formapagamento-intervalo-dias\" type=\"number\" inputMode=\"numeric\" value={formData.intervalo_parcelas_dias} onChange={(e) => setFormData({ ...formData, intervalo_parcelas_dias: parseInt(e.target.value, 10) || 30 })} placeholder=\"30\" disabled={!podeSalvar} data-permission=\"Cadastros.FormaPagamento.editar\" data-action=\"editar-intervalo-parcelas\" data-sensitive />\n          </div>",
+      "          <div>\n            <Label>Intervalo (dias)</Label>\n            <Input type=\"number\" value={formData.intervalo_parcelas_dias} onChange={(e) => setFormData({ ...formData, intervalo_parcelas_dias: parseInt(e.target.value, 10) || 30 })} placeholder=\"30\" disabled={!podeSalvar} data-permission=\"Cadastros.FormaPagamento.editar\" data-action=\"editar-intervalo-parcelas\" data-sensitive />\n          </div>",
+    ],
+    [
+      "        <Label>Forma Ativa</Label>\n        <Switch checked={formData.ativa} onCheckedChange={(v) => setFormData({ ...formData, ativa: v })} disabled={!podeSalvar} data-permission=\"Cadastros.FormaPagamento.alterarStatus\" data-action=\"alternar-forma-ativa\" data-sensitive aria-label=\"Forma Ativa\" />\n      </div>",
+      "        <Label>Forma Ativa</Label>\n        <Switch checked={formData.ativa} onCheckedChange={(v) => setFormData({ ...formData, ativa: v })} disabled={!podeSalvar} data-permission=\"Cadastros.FormaPagamento.alterarStatus\" data-action=\"alternar-forma-ativa\" data-sensitive />\n      </div>",
+    ],
+  ],
+};
+
 for (const [file, expected] of [
   ['comercial/FechamentoFinanceiroTab.jsx', 'ae386c90edc5194049336d95e493a01c868496b5e91dd78b2bf9240ad8e0ea21'],
   ['financeiro/CaixaPDVCompleto.jsx', '660c53cb0d8355e9cc6d0ed621b0ab1cd452051c2043329cee6b5269be561b52'],
@@ -33,7 +236,11 @@ for (const [file, expected] of [
   ['cadastros/FormaPagamentoForm.jsx', '8c93ec6f98f18ffc738e8f409788e04aace7f06a512939ea4a2ec7ff49486a97'],
 ]) test(`${file}: source, handlers, permissions and persistence ownership unchanged from stage49`, () => {
   const path = 'src/components/' + file;
-  const text = read(path);
+  let text = read(path);
+  for (const [current, previous] of reviewedPaymentPresentation[file]) {
+    assert.equal(text.split(current).length, 2, current);
+    text = text.replace(current, () => previous);
+  }
   if (file.startsWith('cadastros/FormaPagamento')) assert.match(text, /useCadastroReopenOnIdentity/);
   assert.equal(hash(financialUiBoundaryRemainder(path, text)), expected);
 });

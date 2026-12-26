@@ -244,7 +244,7 @@ const [suggesting, setSuggesting] = useState(false);
         modulo: 'Estoque',
         entidade: 'Produto',
         tipo_auditoria: sucesso ? 'entidade' : 'seguranca',
-        descricao: motivo || 'Auditoria de importação de produtos por planilha.',
+        descricao: motivo || 'Auditoria de importacao de produtos por planilha.',
         group_id: contextoGrupoId || dados.group_id || null,
         grupo_id: contextoGrupoId || dados.group_id || null,
         empresa_id: contextoEmpresaId || dados.empresa_id || null,
@@ -916,7 +916,7 @@ const [suggesting, setSuggesting] = useState(false);
         return;
       }
       if (!canImportarProdutos) {
-        const motivo = 'Sem permissão para processar planilha de produtos.';
+        const motivo = 'Sem permissao para processar planilha de produtos.';
         await auditImportadorProdutos({ acao: 'estoque.produtos.importacao_planilha.processamento_bloqueado', sucesso: false, motivo, dados: { arquivo: f.name } });
         setErro(motivo);
         toast.error(motivo);
@@ -1029,7 +1029,7 @@ const [suggesting, setSuggesting] = useState(false);
       return;
     }
     if (!canImportarProdutos) {
-      const motivo = 'Sem permissão para importar produtos.';
+      const motivo = 'Sem permissao para importar produtos.';
       await auditImportadorProdutos({ acao: 'estoque.produtos.importacao_planilha.bloqueada', sucesso: false, motivo });
       setErro(motivo);
       toast.error(motivo);
@@ -1038,7 +1038,7 @@ const [suggesting, setSuggesting] = useState(false);
     const produtosAlvoConfirmacao = getProdutosAlvo();
     const semLegadoPreview = produtosAlvoConfirmacao.filter((p) => !String(p?.codigo || p?.codigo_legado || '').trim());
     if (semLegadoPreview.length > 0) {
-      const motivo = `Código legado obrigatório: ${semLegadoPreview.length} linha(s) sem codigo.`;
+      const motivo = `Codigo legado obrigatorio: ${semLegadoPreview.length} linha(s) sem codigo.`;
       await auditImportadorProdutos({ acao: 'estoque.produtos.importacao_planilha.bloqueada', sucesso: false, motivo });
       setErro(motivo);
       toast.error(motivo);
@@ -1077,7 +1077,7 @@ const [suggesting, setSuggesting] = useState(false);
       await auditImportadorProdutos({
         acao: 'estoque.produtos.importacao_planilha.cancelada',
         sucesso: false,
-        motivo: 'Usuário cancelou a importação de produtos.',
+        motivo: 'Usuario cancelou a importacao de produtos.',
         dados: { produtos_alvo: produtosAlvoConfirmacao.length, qtd_atualizar: qtdAtualizar, qtd_substituir: qtdSubstituir, qtd_pular: qtdPular, reconciliacao: previewReconciliacao }
       });
       return;
