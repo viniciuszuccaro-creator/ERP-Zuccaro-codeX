@@ -4407,3 +4407,8 @@ Nuvem — base #768. Interface pode usar `pedidos.consultarBaixas(id, { parcela,
 
 ## Comercial 360 — estorno pelo formulário de títulos em 14/12/2026
 Nuvem — estorno pela tela sobre o cliente #771 `def1aca3`. Chromium sintético cobriu baixa, repetição, releitura após estorno, ausência de permissão, troca de contexto e falha de releitura após confirmação. A API do teste é simulada. Próximo: integrar após revisão, verificar o DDL candidato e provar o percurso completo em clone autorizado antes do aceite HML. HD Externo — sem operação nesta rodada.
+
+## Notas preservadas da PR #773
+
+## Comercial 360 — reenvio da baixa após falha de consulta em 14/12/2026
+Nuvem — contraprova da #601 (7704991271), sobre #772 em `d9c3d69f`. Preservar o identificador da baixa quando a leitura de títulos falhar, mantendo a limpeza da grade e a invalidação em troca de contexto. A regressão falhou antes e passou após a correção no Chromium com API simulada. Próximo passo da Nuvem é revisar e validar o CI da composição. HD Externo aguarda uma candidata integrada antes de operar na HML.

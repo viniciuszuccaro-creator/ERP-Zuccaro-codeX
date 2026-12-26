@@ -101,7 +101,6 @@ export default function PedidoTitulosHttp({ pedido, onTitulosStateChange = null 
     resetEvents();
     if (!Array.isArray(nextRows)) {
       setRows(null);
-      pending.current = null;
       const msg = 'Resposta oficial de títulos inválida.';
       setMessage(msg);
       notifyState({ status: 'error', titulos: null, errorMessage: msg });
@@ -114,7 +113,6 @@ export default function PedidoTitulosHttp({ pedido, onTitulosStateChange = null 
       const rowPedidoId = row?.pedido_id != null ? String(row.pedido_id).trim() : '';
       if ((requireRowPedidoId && !rowPedidoId) || (rowPedidoId && expectedPedidoId && rowPedidoId !== expectedPedidoId)) {
         setRows(null);
-        pending.current = null;
         const msg = !rowPedidoId
           ? 'Títulos recebidos sem pedido_id (chave Pedido + parcela violada).'
           : 'Títulos recebidos não pertencem ao pedido selecionado (pedido_id divergente).';
@@ -125,7 +123,6 @@ export default function PedidoTitulosHttp({ pedido, onTitulosStateChange = null 
       const parcelaKey = parseParcelaKey(row?.parcela);
       if (parcelaKey === null) {
         setRows(null);
-        pending.current = null;
         const msg = 'Títulos recebidos sem parcela válida (chave Pedido + parcela violada).';
         setMessage(msg);
         notifyState({ status: 'error', titulos: null, errorMessage: msg });
@@ -134,7 +131,6 @@ export default function PedidoTitulosHttp({ pedido, onTitulosStateChange = null 
       const compositeKey = `${rowPedidoId || expectedPedidoId}:${parcelaKey}`;
       if (seenKeys.has(compositeKey)) {
         setRows(null);
-        pending.current = null;
         const msg = 'Títulos recebidos com parcelas duplicadas (chave Pedido + parcela violada).';
         setMessage(msg);
         notifyState({ status: 'error', titulos: null, errorMessage: msg });
@@ -162,10 +158,10 @@ export default function PedidoTitulosHttp({ pedido, onTitulosStateChange = null 
         if (!eventRequest && error?.code === 'TITULO_NAO_ENCONTRADO') {
           applyTitulosRows([]);
         } else {
+          // Reading titles cannot resolve the outcome of an unacknowledged payment.
           if (clearRowsOnError || error?.status === 401 || error?.status === 403 || error?.status === 409) {
             resetEvents();
             setRows(null);
-            pending.current = null;
           }
           const msg = error?.status === 409
             ? (eventRequest ? 'Conflito financeiro. Consulte os títulos novamente.' : 'Contexto ou sessão alterada durante a consulta financeira.')
@@ -242,7 +238,6 @@ export default function PedidoTitulosHttp({ pedido, onTitulosStateChange = null 
       } else {
         resetEvents();
         setRows(null);
-        pending.current = null;
         const msg = 'Estorno confirmado. Saldo indisponível. Consulte os títulos novamente.';
         setMessage(msg);
         notifyState({ status: 'error', titulos: null, errorMessage: msg });
