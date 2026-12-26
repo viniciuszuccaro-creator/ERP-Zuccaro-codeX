@@ -19003,3 +19003,14 @@ Correção no existente: `mapRegiaoToForm` + versão `updated_at ?? updated_date
 Próximo independente (sem esperar leitores): continua matriz — HistóricoProdutos ainda `filterInContext("Pedido")` em HTTP; OperadorCaixa/CondicaoComercialForm sem reopen canônico. Coordenar leitores com Codex quando publicar.
 (Atualizado 2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #555
+
+## Notas preservadas da PR #555
+## CURSOR — LimiteCreditoWidget escopo (2026-11-05 America/Sao_Paulo)
+| **Branch / PR** | `cursor/comercial-limite-credito-scope-392b` = **#555** |
+| **Tip CI** | **`23e9e351d`** · **CI SUCCESS** 6/6 |
+| **Código** | ContaReceber via `filterInContext`; sem `= []`; loading/erro ≠ zero utilizado; STALE_SCOPE |
+| **Testes** | `tests/comercial-limite-credito-widget-scope.test.js` **5 PASS** |
+| **Fila** | #554 SUCCESS · #556 SUCCESS · #557/#558 em CI · FF #401 aguarda Codex |
+| Fora | merge/deploy · VPS · seed |
