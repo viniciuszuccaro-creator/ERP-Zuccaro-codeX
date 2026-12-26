@@ -878,3 +878,16 @@ Reservados: runtimeBackend, httpApiClient (`produtos`), router meta (Pedido back
 | Draft PR | **#131** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/131 — `gh pr create` createPullRequest 403; ManagePullRequest indisponível |
 | Abrir PR | https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-simular-persist-392b...cursor/comercial360-onda3-tabela-snapshot-392b?expand=1 |
 | Próximo | Onda 4 slice sem colisão 025–028 |
+
+## Notas preservadas da PR #133
+
+## LOTE CURSOR — Validade Orçamento fail-closed (pós-#131) (2026-09-29T16:50Z)
+| Choice | **B** — validade_em fail-closed create/update/convert |
+| Branch | `cursor/comercial360-onda3-orc-validade-392b` |
+| Base | `#131` tip `1682f686` (`cursor/comercial360-onda3-tabela-snapshot-392b`) |
+| Escopo | sem migration; policy + UI hint; meta `validadeFailClosed`; note preserva `Pedido backend HTTP is active` |
+| Testes | validade 8/8 + UI 10/10 + regressões 35/35; typecheck PASS |
+| Tip | `de369c4b` (feat `53aeda8d`) |
+| Draft PR | **#133** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/133 — ManagePullRequest indisponível; `gh pr create` → `Resource not accessible by integration (createPullRequest)` |
+| Abrir PR | https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-tabela-snapshot-392b...cursor/comercial360-onda3-orc-validade-392b?expand=1 |
+| Próximo | Onda 4 sem colisão 025–028 **ou** harden convert snapshot legado |
