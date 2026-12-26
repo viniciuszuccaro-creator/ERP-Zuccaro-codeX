@@ -19003,3 +19003,16 @@ Correção no existente: `mapRegiaoToForm` + versão `updated_at ?? updated_date
 Próximo independente (sem esperar leitores): continua matriz — HistóricoProdutos ainda `filterInContext("Pedido")` em HTTP; OperadorCaixa/CondicaoComercialForm sem reopen canônico. Coordenar leitores com Codex quando publicar.
 (Atualizado 2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #434
+
+## Notas preservadas da PR #434
+## CURSOR — VIGENTE (#434 tip 6678c23d6 CI SUCCESS 6/6) (2026-10-30 America/Sao_Paulo)
+| **PR** | **#434** tip **`6678c23d6`** — CI SUCCESS 6/6 (`41050886646` / `41050882082`) |
+| **Codex** | tip limpo; P1 skipped ENCERRADO |
+| **Base** | #401 tip `686ae3224` — **sem merge oficial** |
+| **Keep-both** | Cliente.get/bind · draft≠save · persistInFlight · `#424` skipped/epoch |
+| **Ancestral** | `48da23bc0` FAIL 4 — **não atribuir** a este HEAD |
+| **Fora** | merge oficial · counts Pacote A · deploy · seed |
+| Preferir | candidata #401 estável; indep. HistoricoProduto HTTP fail-closed |
+**Evidência:** `docs/evidence/prep-401-contatos-get-draft-20261030.txt`
