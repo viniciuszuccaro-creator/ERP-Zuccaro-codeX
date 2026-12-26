@@ -8570,3 +8570,12 @@ Pacote indep.: `RegiaoAtendimentoForm` — reopen HTTP `updated_at`, `mapRegiaoT
 ## CURSOR — #407 recuperação configs+comprovante (2026-10-29 09:55 America/Sao_Paulo)
 - Sky+ID residual WhatsApp/Integração/Despesa/Filial; contrato comprovante compartilhado.
 - #401 composição tip  (CI). #406  SUCCESS. Sem merge/deploy/carga.
+
+## Notas preservadas da PR #409
+
+## CURSOR — #409 tip 7e27ee9f3 CI SUCCESS (2026-10-29 10:27 America/Sao_Paulo)
+- Tip `7e27ee9f3` CI SUCCESS 40881114046 / 40881084134.
+- #406 Codex limpo; #401 P2 busca sem acentos a tratar. Sem merge/deploy/carga.
+## CURSOR — #409 Intent/Job sky+ID + C360 smoke (2026-10-29 10:20 America/Sao_Paulo)
+- Cadastros residual Intent/Job/Evento/Modelo; smoke C360 PASS (writes=0).
+- `@codex review` pedido em #406 tip `73046b406` e #401 tip `716dabdeb`.
