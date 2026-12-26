@@ -13365,3 +13365,14 @@ Tip empilhada em #164: Orçamento validade obrigatória + min=hoje fail-closed.
 | Colisão | anexos #59–67; CreditPort 032; sem Codex/merge/VPS; sem 025–028 |
 | Próximo | CostPort BFF / WhatsApp-share Pedido / anexo sem colisão |
 Diagnóstico: tip #165 verde; canônico tinha só resumo texto; PDF Orçamento já existia; `gerarPDFPedido` legado usava `numero_pedido` e não era chamado.
+
+## Notas preservadas da PR #167
+
+## AUTÔNOMO — tip Pedido share WhatsApp/e-mail (pós-#166 print) (2026-09-29T23:00Z)
+| Choice | **Pedido compartilhar texto** (WhatsApp/e-mail clipboard; espelha Orçamento) |
+| Branch | `cursor/comercial360-onda5-pedido-share-392b` |
+| Draft PR | **#167** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/167 |
+| Base | tip #166 `cursor/comercial360-onda5-pedido-print-392b` |
+| Escopo | `buildPedidoShareText` + `evaluatePedidoShareUiGate`; botões no detalhe; meta `shareTextUiFailClosed`; **sem envio externo / sem migration** |
+| Colisão | anexos #59–67; CreditPort 032; sem Codex/merge/VPS |
+| Próximo | CostPort BFF / anexo sem colisão / Onda 6 crédito se 032 |
