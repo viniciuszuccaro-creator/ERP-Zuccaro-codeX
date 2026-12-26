@@ -1,3 +1,4 @@
+import {execFileSync} from 'node:child_process';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -17,8 +18,52 @@ const hashes = [
   '3ab4481c0d6e31ae451f3dd3c6045c6cfef7e00c85462ff9934e010db061893e',
 ];
 const digest = text => crypto.createHash('sha256').update(text).digest('hex');
+// Exact search and accessibility markup reviewed against 79e5a061.
+const reviewedFilterPresentation = {
+  "src/components/financeiro/contas-pagar/FiltrosPagar.jsx": [
+    [
+      "          <Input\n            id=\"financeiro-pagar-busca\"\n            type=\"search\"\n            autoComplete=\"off\"\n            spellCheck={false}\n            aria-label=\"Buscar títulos a pagar por fornecedor, documento, pedido ou id\"\n            placeholder=\"Buscar por fornecedor, documento, pedido, id…\"\n            value={searchTerm}",
+      "          <Input\n            placeholder=\"Buscar por fornecedor, descrição, documento, CPF/CNPJ, categoria, projeto...\"\n            value={searchTerm}",
+    ],
+    [
+      "            className=\"max-w-md h-8\"\n            data-action=\"financeiro-pagar-busca\"\n          />",
+      "            className=\"max-w-md h-8\"\n          />",
+    ],
+    [
+      "          <Select value={statusFilter} onValueChange={setStatusFilter}>\n            <SelectTrigger className=\"w-32 h-8\" aria-label=\"Filtrar status dos títulos a pagar\">\n              <SelectValue />",
+      "          <Select value={statusFilter} onValueChange={setStatusFilter}>\n            <SelectTrigger className=\"w-32 h-8\">\n              <SelectValue />",
+    ],
+  ],
+  "src/components/financeiro/contas-receber/FiltrosReceber.jsx": [
+    [
+      "          <Input\n            id=\"financeiro-receber-busca\"\n            type=\"search\"\n            autoComplete=\"off\"\n            spellCheck={false}\n            aria-label=\"Buscar títulos a receber por cliente, documento, pedido ou id\"\n            placeholder=\"Buscar por cliente, documento, pedido, id…\"\n            value={searchTerm}",
+      "          <Input\n            placeholder=\"Buscar por cliente, descrição, documento, origem, status, projeto...\"\n            value={searchTerm}",
+    ],
+    [
+      "            className=\"max-w-md h-8\"\n            data-action=\"financeiro-receber-busca\"\n          />",
+      "            className=\"max-w-md h-8\"\n          />",
+    ],
+    [
+      "          <Select value={statusFilter} onValueChange={setStatusFilter}>\n            <SelectTrigger className=\"w-32 h-8\" aria-label=\"Filtrar status dos títulos a receber\">\n              <SelectValue />",
+      "          <Select value={statusFilter} onValueChange={setStatusFilter}>\n            <SelectTrigger className=\"w-32 h-8\">\n              <SelectValue />",
+    ],
+  ],
+  "src/components/fiscal/RelatorioDRE.jsx": [
+    [
+      "            <div>\n              <Label htmlFor=\"relatoriodre-periodo\" className=\"text-xs\">Período</Label>\n              <Input id=\"relatoriodre-periodo\"\n                type=\"month\"",
+      "            <div>\n              <Label className=\"text-xs\">Período</Label>\n              <Input\n                type=\"month\"",
+    ],
+  ],
+};
+
 for (const [index, file] of Object.keys(financialBatchHunks).entries()) test(`${file}: whole previous source retained outside counted batch/date hunks`, () => {
-  const source = read(file), [first] = financialBatchHunks[file];
+  let source = read(file);
+  for (const [current, previous] of reviewedFilterPresentation[file] || []) {
+    assert.equal(source.split(current).length, 2, current);
+    source = source.replace(current, () => previous);
+  }
+  const [first] = financialBatchHunks[file];
+  assert.equal(source.split(first[0]).length, 2, file);
   assert.equal(digest(remainder(file, source)), hashes[index]);
   assert.throws(() => remainder(file, source.replace(first[0], first[1])));
   assert.throws(() => remainder(file, source.replace(first[0], first[0] + first[0])));
@@ -81,9 +126,12 @@ for (const [kind, entity, individual] of cases) {
   });
   test(`${kind}: counterproof old actual batch accepted individual-only; new command rejects before any delegate`, async () => {
     const h = environment(kind, tree([individual]));
-    await bind(h.file, 'baixarMultiplaMutation', h.deps, remainder(h.file, read(h.file)))(h.deps.dadosBaixa);
+    const baseline = execFileSync('git', ['show', `79e5a061:${h.file}`], {encoding: 'utf8'}).replace(/\r\n/g, '\n');
+    const historical = remainder(h.file, baseline);
+    assert.equal(digest(historical), hashes[Object.keys(financialBatchHunks).indexOf(h.file)]);
+    await bind(h.file, 'baixarMultiplaMutation', h.deps, historical)(h.deps.dadosBaixa);
     assert.equal(h.events.length, 1); h.events.length = 0;
-    await assert.rejects(bind(h.file, 'baixarMultiplaMutation', h.deps)(h.deps.dadosBaixa), /permissao/);
+    await assert.rejects(bind(h.file, 'baixarMultiplaMutation', h.deps)(h.deps.dadosBaixa), /permiss[aã]o/);
     assert.deepEqual(h.events, []);
   });
   test(`${kind}: loading, missing context, empty selection and revoked grant block direct batch command`, async () => {

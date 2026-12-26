@@ -151,7 +151,7 @@ export default function ContasReceberTab({
         registro_id: registroId || null,
         descricao,
         usuario_id: authUser?.id || null,
-        usuario: authUser?.full_name || authUser?.email || 'Usuário local',
+        usuario: authUser?.full_name || authUser?.email || 'Usuario local',
         empresa_id: empresaId,
         group_id: groupId,
         grupo_id: groupId,
@@ -177,7 +177,7 @@ export default function ContasReceberTab({
         await auditarFinanceiro({
           acao: 'Cancelamento',
           entidade: 'CaixaOrdemLiquidacao',
-          descricao: 'Envio de contas a receber ao Caixa cancelado pelo usuário',
+          descricao: 'Envio de contas a receber ao Caixa cancelado pelo usuario',
           dadosNovos: { quantidade: titulos.length, valor_total: total },
           sucesso: false
         });
@@ -214,7 +214,7 @@ export default function ContasReceberTab({
       await auditarFinanceiro({
         acao: 'Criacao',
         entidade: 'CaixaOrdemLiquidacao',
-        descricao: `${ordens.length} título(s) a receber enviados para o Caixa`,
+        descricao: `${ordens.length} titulo(s) a receber enviados para o Caixa`,
         dadosNovos: { quantidade: ordens.length, ordens_ids: ordens.map(ordem => ordem?.id).filter(Boolean) }
       });
       queryClient.invalidateQueries({ queryKey: ['caixa-ordens-liquidacao'] });
@@ -284,7 +284,7 @@ export default function ContasReceberTab({
         acao: 'Edicao',
         entidade: 'ContaReceber',
         registroId: vars?.id,
-        descricao: 'Baixa de título registrada',
+        descricao: 'Baixa de titulo registrada',
         dadosAnteriores: contaAntes,
         dadosNovos: { ...vars?.dados, status: 'Recebido' }
       });
@@ -315,7 +315,7 @@ export default function ContasReceberTab({
       await auditarFinanceiro({
         acao: 'Edicao',
         entidade: 'ContaReceber',
-        descricao: `Baixa múltipla de contas a receber (${contasSelecionadas.length})`,
+        descricao: `Baixa multipla de contas a receber (${contasSelecionadas.length})`,
         dadosNovos: { ids: contasSelecionadas, quantidade: contasSelecionadas.length }
       });
       setContasSelecionadas([]);
@@ -431,7 +431,7 @@ export default function ContasReceberTab({
         acao: 'Cancelamento',
         entidade: 'ContaReceber',
         registroId: contaAtual?.id,
-        descricao: 'Usuário cancelou a confirmação de baixa de conta a receber.',
+        descricao: 'Usuario cancelou a confirmacao de baixa de conta a receber.',
         dadosNovos: { totalTitulos, dadosBaixa },
         sucesso: false
       });
@@ -502,7 +502,7 @@ export default function ContasReceberTab({
             ? contasList.filter(c => contasSelecionadas.includes(c.id))
             : filteredContas;
           if (!window.confirm(`Exportar ${itens.length} título(s) a receber com contexto grupo/empresa?`)) {
-            auditarFinanceiro({ acao: 'Cancelamento', entidade: 'ContaReceber', descricao: 'Exportação de contas a receber cancelada pelo usuário', dadosNovos: { quantidade: itens.length }, sucesso: false });
+            auditarFinanceiro({ acao: 'Cancelamento', entidade: 'ContaReceber', descricao: 'Exportacao de contas a receber cancelada pelo usuario', dadosNovos: { quantidade: itens.length }, sucesso: false });
             return;
           }
           const headers = ['cliente','descricao','numero_documento','empresa_id','group_id','grupo_id','data_vencimento','valor','status'];
@@ -514,7 +514,7 @@ export default function ContasReceberTab({
           a.download = `contas_receber_${new Date().toISOString().slice(0,10)}.csv`;
           a.click();
           URL.revokeObjectURL(url);
-          void auditarFinanceiro({ acao: 'Exportação', entidade: 'ContaReceber', descricao: `Exportados ${itens.length} títulos a receber`, dadosNovos: { quantidade: itens.length, ids: itens.map(item => item.id).filter(Boolean) } })
+          void auditarFinanceiro({ acao: 'Exportacao', entidade: 'ContaReceber', descricao: `Exportados ${itens.length} titulos a receber`, dadosNovos: { quantidade: itens.length, ids: itens.map(item => item.id).filter(Boolean) } })
             .catch((error) => console.error('[ContasReceberTab] Falha ao auditar exportacao', error));
         }}
         onBaixarMultipla={handleBaixarMultipla}
