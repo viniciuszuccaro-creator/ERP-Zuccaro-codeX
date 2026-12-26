@@ -45,6 +45,7 @@ test('composicao migrations: comercial 025-035 + expedicao 036 sem colisao', asy
   const localMigs = join(repoRoot, 'server/migrations');
   const localFiles = readdirSync(localMigs).filter((n) => /^\d{3}_.*\.sql$/.test(n)).sort();
   assert.ok(localFiles.includes('036_expedicao_entregas_romaneios.sql'));
+  assert.ok(localFiles.includes('037_expedicao_estoque_movimentos.sql'));
   assert.ok(!localFiles.some((f) => /^025_expedicao/.test(f)), '025_expedicao nao deve existir');
 
   const list = spawnSync('git', ['-C', repoRoot, 'ls-tree', '-r', '--name-only', CODEX_REF, '--', 'server/migrations'], {
@@ -77,12 +78,15 @@ test('composicao migrations: comercial 025-035 + expedicao 036 sem colisao', asy
       join(out, '036_expedicao_entregas_romaneios.sql'),
       readFileSync(join(localMigs, '036_expedicao_entregas_romaneios.sql'), 'utf8'),
     );
+    writeFileSync(join(out, '037_expedicao_estoque_movimentos.sql'),
+      readFileSync(join(localMigs, '037_expedicao_estoque_movimentos.sql'), 'utf8'));
 
     const composed = readdirSync(out).filter((n) => /^\d{3}_.*\.sql$/.test(n)).sort();
     const nums = composed.map((f) => f.slice(0, 3));
     assert.equal(new Set(nums).size, nums.length, 'numeracao unica na composicao');
     assert.ok(composed.indexOf('024_produto_canais_rascunho.sql') < composed.findIndex((f) => f.startsWith('025_')));
     assert.ok(composed.findIndex((f) => f.startsWith('035_')) < composed.indexOf('036_expedicao_entregas_romaneios.sql'));
+    assert.ok(composed.indexOf('036_expedicao_entregas_romaneios.sql') < composed.indexOf('037_expedicao_estoque_movimentos.sql'));
 
     const pg = new PGlite();
     try {

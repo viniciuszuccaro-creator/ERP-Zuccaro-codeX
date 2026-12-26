@@ -61,6 +61,7 @@ test('composicao PostgreSQL isolado: comercial 025-035 + 036 com trava 026', asy
   const localMigs = join(repoRoot, 'server/migrations');
   const localFiles = readdirSync(localMigs).filter((n) => /^\d{3}_.*\.sql$/.test(n)).sort();
   assert.ok(localFiles.includes('036_expedicao_entregas_romaneios.sql'));
+  assert.ok(localFiles.includes('037_expedicao_estoque_movimentos.sql'));
   assert.ok(!localFiles.some((f) => /^025_expedicao/.test(f)));
 
   const list = spawnSync('git', ['-C', repoRoot, 'ls-tree', '-r', '--name-only', CODEX_REF, '--', 'server/migrations'], {
@@ -95,11 +96,14 @@ test('composicao PostgreSQL isolado: comercial 025-035 + 036 com trava 026', asy
       join(out, '036_expedicao_entregas_romaneios.sql'),
       readFileSync(join(localMigs, '036_expedicao_entregas_romaneios.sql'), 'utf8'),
     );
+    writeFileSync(join(out, '037_expedicao_estoque_movimentos.sql'),
+      readFileSync(join(localMigs, '037_expedicao_estoque_movimentos.sql'), 'utf8'));
 
     const composed = readdirSync(out).filter((n) => /^\d{3}_.*\.sql$/.test(n)).sort();
     assert.equal(new Set(composed.map((f) => f.slice(0, 3))).size, composed.length);
     assert.ok(composed.includes(LOCKED_026));
     assert.ok(composed.includes('036_expedicao_entregas_romaneios.sql'));
+    assert.ok(composed.includes('037_expedicao_estoque_movimentos.sql'));
 
     await admin.connect();
     await admin.query(`CREATE DATABASE ${dbName}`);
