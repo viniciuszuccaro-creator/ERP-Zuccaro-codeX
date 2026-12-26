@@ -170,10 +170,11 @@ test('central-vendas-360 mesa, grid, tabela, rodape e validacao renderizam em Ch
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const { port } = server.address();
 
+  const isolatedProcessGroup = process.platform !== 'win32';
   const browser = spawn(process.env.CHROME_BIN || '/usr/bin/google-chrome', [
-    '--headless', '--no-sandbox', '--disable-gpu',
+    '--headless', '--no-sandbox', '--disable-gpu', '--disable-breakpad', '--disable-crash-reporter',
     '--user-data-dir=' + path.join(tmpDir, 'chrome'), `http://127.0.0.1:${port}/`,
-  ], { stdio: 'ignore' });
+  ], { stdio: 'ignore', detached: isolatedProcessGroup });
   let timeout;
   try {
     const html = await Promise.race([rendered, new Promise((_, reject) => {
@@ -204,7 +205,8 @@ test('central-vendas-360 mesa, grid, tabela, rodape e validacao renderizam em Ch
     if (browser.pid && browser.exitCode === null && browser.signalCode === null) {
       await new Promise((resolve) => {
         browser.once('close', resolve);
-        browser.kill();
+        if (isolatedProcessGroup) process.kill(-browser.pid, 'SIGKILL');
+        else browser.kill();
       });
     }
     server.closeAllConnections?.();
