@@ -11122,3 +11122,14 @@ Checklist inicial:
 - Reutiliza painel HTTP canônico: filtros/colunas/detalhe de origem, tipo comercial e campanha.
 - Campanha editável só na criação (imutável no update, alinhado ao backend).
 - Sem tela/módulo paralelo. Próximo: UI Orçamento versões/origem/anexos.
+
+## Notas preservadas da PR #59
+
+## #59 STATUS REAL — Onda 4 UI Orçamento versões/origem/anexos (2026-09-26T20:00Z)
+| Implementado | **SIM** — OrcamentosTab + httpApiClient (versoes/anexos/origem) |
+| Testado | **SIM** — orcamento-ui-policy 11/11 |
+| Mesclado | **NÃO** (empilhada #58→…) |
+## Comercial 360 / Onda 4 - UI Orçamento versões (2026-09-26T20:00Z)
+- Branch `cursor/comercial360-onda4-orcamento-ui-versoes-392b` (base #58).
+- Reutiliza tela existente: filtro origem, listar versões, nova versão, listar anexos.
+- RBAC `versionar` fail-closed; sem módulo paralelo.
