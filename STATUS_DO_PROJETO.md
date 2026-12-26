@@ -18705,3 +18705,22 @@ Próximo independente (sem esperar leitores): continua matriz — HistóricoProd
 | Fora | merge · deploy · seed · inventar registros |
 **Evidência:** `docs/evidence/cadastros-448-449-visual-nao-registros-20261030.txt`
 **Próximo:** `@codex` #450; probes dados em fonte autorizada; #446 tip `611aaa6ee` CI5577.
+
+## Notas preservadas da PR #451
+
+## CURSOR — VIGENTE (#451 tip d74debd88 CI5589 SUCCESS — org ID técnico) (2026-10-30 America/Sao_Paulo)
+| **Tip** | `d74debd88` — CI SUCCESS 6/6 (push **5588** · PR **5589**) |
+| **Escopo** | Cargo/Departamento/Marca/SetorAtividade — ID técnico boundId |
+| **Classe** | melhoria UX ≠ recuperação de registros (#450) |
+| **#446** | tip `febb8ed0a` CI5587 — paralelo; **fora desta candidata** |
+| Pins | Fiscal/Empresa/Grupo/Usuario/CentroOperacao/Boletos intocados |
+**Evidência:** `docs/evidence/cadastros-org-id-tecnico-20261030.txt`
+**Próximo:** @codex opcional; próximo indep. cadastros sem ID / registros reais privados.
+## CURSOR — VIGENTE (cadastros org ID técnico — indep. de #446) (2026-10-30 America/Sao_Paulo)
+| **Branch** | `cursor/cadastros-org-id-tecnico-392b` ← #450 `579181678` |
+| **Escopo** | Cargo/Departamento/Marca/SetorAtividade — ID técnico via boundId |
+| **Classe** | melhoria UX (sky já presente) — **≠** recuperação de registros |
+| **#446** | tip `febb8ed0a` residual — **fora desta candidata** |
+| **Pins** | Fiscal/Empresa/Grupo/Usuario/CentroOperacao/Boletos intocados |
+| Fora | merge main · deploy · seed · count+1 |
+**Próximo:** CI tip; #446 Codex/CI em paralelo.
