@@ -15906,3 +15906,15 @@ A jornada ampliada revoga a permissão no executor logo após a leitura bloquean
 | **Probes** | count filtro empresa≠grupo · scopeKey V24 · Contatos órfão · CodigoField ID |
 | **Testes** | `cadastros-registros-probes.test.js` + audit residual |
 | **Pacote B** | #409 `c2b43c150` reverte alterarStatus (CI em curso) |
+
+## Notas preservadas da PR #430
+
+## CURSOR — VIGENTE (#430 tip 0ccabf750 CI 6/6) (2026-10-29 18:19 America/Sao_Paulo)
+| **PR** | **#430** tip **`0ccabf750`** — CI SUCCESS 6/6 |
+| **Canônico** | `GerenciarContatosClienteForm` (RBAC+scope) |
+| **Órfão** | `comercial/GerenciarContatosCliente` — keep-both; **não apagar** |
+| Fora | 3º módulo · exclusão sem aceite · merge #401 |
+**Evidência:** `docs/evidence/pacote-e-contatos-orfao-keepboth-20261029.txt`
+## CURSOR — VIGENTE (Pacote E Contatos órfão keep-both) (2026-10-29 18:15 America/Sao_Paulo)
+| **Branch** | `cursor/comercial-contatos-orfao-keepboth-392b` |
+| **Órfão** | `comercial/GerenciarContatosCliente` — sem import; **não apagar** |
