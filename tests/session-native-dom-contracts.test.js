@@ -35,6 +35,14 @@ const reviewedPresentation = {
     ["            {!contextoValido ? \"Selecione grupo/empresa para enviar mensagens.\" : \"Seu perfil não tem permissão para enviar mensagens.\"}", "            {!contextoValido ? \"Selecione grupo/empresa para enviar mensagens.\" : \"Seu perfil nao tem permissao para enviar mensagens.\"}"],
     ["        <Input value={msg} onChange={(e)=>setMsg(e.target.value)} placeholder=\"Escreva uma mensagem…\" className=\"flex-1\" disabled={enviarMutation.isPending || !contextoValido || !canSend} aria-label=\"Escreva uma mensagem…\" />", "        <Input value={msg} onChange={(e)=>setMsg(e.target.value)} placeholder=\"Escreva uma mensagem...\" className=\"flex-1\" disabled={enviarMutation.isPending || !contextoValido || !canSend} />"],
   ],
+  'src/components/expedicao/financeiro/LogisticaFinanceiroPanel.jsx': [
+    ['Confirma conciliar esta despesa logística?', 'Confirma conciliar esta despesa logistica?'],
+    ['confirme permissão para visualizar o financeiro logistico.', 'confirme permissao para visualizar o financeiro logistico.'],
+    ['Configuração necessária para gerar títulos', 'Config necessaria para gerar titulos'],
+    ['title="Conciliação de Recebimentos"', 'title="Conciliacao de Recebimentos"'],
+    ['title="Conciliação de Despesas"', 'title="Conciliacao de Despesas"'],
+    ['title="Configuração Padrão"', 'title="Configuracao Padrao"'],
+  ],
 };
 for(const [file,beforeHash] of hashes)test(`${file}: stage45 runtime retained outside exact numeric DOM attributes`,()=>{
   const current = file === 'src/api/localBase44Client.js' ? httpGroupScopeRemainder(read(file)) : read(file);
