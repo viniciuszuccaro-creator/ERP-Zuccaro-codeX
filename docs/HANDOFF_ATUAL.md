@@ -996,3 +996,10 @@ Docs: `docs/EXPEDICAO_INTEGRACAO_ROMANEIO_CANONICO.md`. Sem merge/VPS. #178 aind
 - **Pronto:** seleção→separação→romaneio→despacho→parcial/ocorrência→pendências; Isolamento∧; RBAC; unidades; concurrency/idempotência/rollback.
 - **Falta:** tip-port Comercial só após #178 FINAL; homologação humana VPS (autorizada).
 - **Bloqueios:** #178 não-final; merge/VPS/migration/import Empresas (frente legado chat principal).
+
+## Notas preservadas da PR #198
+
+## CURSOR — simulação compat #178×#197 (branch isolada)
+Merge `4f8c6593` (#178 candidata) em `cursor/expedicao-compat-178-sim-392b` sobre tip Expedição.
+**Não** tip-porta Comercial; branch Codex #178 preservada. Conflitos Separacao: mantém tip #197.
+Merge/VPS/aprovação: **bloqueados** (ambas candidatas).
