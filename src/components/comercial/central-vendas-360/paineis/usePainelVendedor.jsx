@@ -28,14 +28,14 @@ export default function usePainelVendedor({ ativo = false }) {
 
   const usuarioId = user?.id || null;
   const podeVer = !carregandoPermissao && hasPermission('Comercial', null, 'ver');
-  const podeEditar = !carregandoPermissao && hasPermission('Comercial', null, 'editar');
-  const habilitado = ativo && podeVer && Boolean(usuarioId);
+  const podeEditar = !isHttpBackendMode && !carregandoPermissao && hasPermission('Comercial', null, 'editar');
+  const habilitado = !isHttpBackendMode && ativo && podeVer && Boolean(usuarioId);
   const contextoKey = `${grupoAtual?.id || 'sem-grupo'}-${empresaAtual?.id || 'sem-empresa'}-${usuarioId || 'anon'}`;
 
   const consultaPedidos = useQuery({
     queryKey: ['Pedido-painel-vendedor', contextoKey],
     queryFn: () => filterInContext('Pedido', { vendedor_id: usuarioId }, '-created_date', LIMITE + 1),
-    enabled: habilitado && !isHttpBackendMode,
+    enabled: habilitado,
     staleTime: 60000,
   });
 

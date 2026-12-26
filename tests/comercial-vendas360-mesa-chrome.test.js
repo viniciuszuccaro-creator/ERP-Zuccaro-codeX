@@ -32,6 +32,7 @@ test('central-vendas-360 mesa, grid, tabela, rodape e validacao renderizam em Ch
     import ItensNegociacaoGrid from '@/components/comercial/central-vendas-360/ItensNegociacaoGrid';
     import NovaNegociacaoDialog from '@/components/comercial/central-vendas-360/NovaNegociacaoDialog';
     import PainelValidacaoFechamento from '@/components/comercial/central-vendas-360/PainelValidacaoFechamento';
+    import PainelVendedor from '@/components/comercial/central-vendas-360/paineis/PainelVendedor';
     import RodapeNegociacao from '@/components/comercial/central-vendas-360/RodapeNegociacao';
     import SaldoItemNegociacao from '@/components/comercial/central-vendas-360/SaldoItemNegociacao';
     import TabelaNegociacoes from '@/components/comercial/central-vendas-360/TabelaNegociacoes';
@@ -39,6 +40,10 @@ test('central-vendas-360 mesa, grid, tabela, rodape e validacao renderizam em Ch
     const queryClient = new QueryClient({
       defaultOptions: { queries: { retry: false, enabled: false } },
     });
+
+    queryClient.setQueryData(['ConfiguracaoSistema-meta-vendedor', 'sem-grupo-sem-empresa-anon'], [
+      { id: 'meta-local-sintetica', numero: 987654 },
+    ]);
 
     const negOrc = orcamentoParaNegociacao({
       id: 'o1',
@@ -71,6 +76,7 @@ test('central-vendas-360 mesa, grid, tabela, rodape e validacao renderizam em Ch
 
       return (
         <div id="v360-mesa-root" className="p-4 space-y-4">
+          <div id="vendedor-http"><PainelVendedor /></div>
           <div id="fracao">{fracionado.valor_total}|{totalizarItens([fracionado]).total}|{editado.valor_total}|{totalizarItens([editado]).total}</div>
           <TabelaNegociacoes
             negociacoes={[negOrc]}
@@ -129,7 +135,7 @@ test('central-vendas-360 mesa, grid, tabela, rodape e validacao renderizam em Ch
     alias: { '@': path.join(ROOT, 'src') },
     define: {
       'process.env.NODE_ENV': '"production"',
-      'import.meta.env': JSON.stringify({ MODE: 'test', DEV: false, PROD: true }),
+      'import.meta.env': JSON.stringify({ MODE: 'test', DEV: false, PROD: true, VITE_ERP_BACKEND: 'http' }),
     },
   });
 
@@ -169,6 +175,8 @@ test('central-vendas-360 mesa, grid, tabela, rodape e validacao renderizam em Ch
     })]);
     const stdout = html.replaceAll('&nbsp;', ' ');
     assert.match(stdout, /<div id="fracao">7\.325\|7\.325\|14\.65\|14\.65<\/div>/);
+    assert.match(stdout, /<div id="vendedor-http"><p[^>]*>Indicadores, meta e retornos do vendedor indisponíveis na API oficial\.<\/p><\/div>/);
+    assert.doesNotMatch(stdout, /meta-local-sintetica|987\.654/);
     assert.ok(stdout.includes('ORC-0150'), `Deveria renderizar TabelaNegociacoes. DOM: ${stdout.slice(0, 600)}`);
     assert.ok(stdout.includes('Corte e Dobra / Montagem'), 'Deveria renderizar ItensNegociacaoGrid');
     assert.ok(stdout.includes('Viga I 150'), 'Deveria renderizar ItemNegociacaoLinha');

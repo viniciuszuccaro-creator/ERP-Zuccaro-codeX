@@ -1,5 +1,6 @@
 // §37 — painel do vendedor dentro da Central 360° (sem tela nova): hoje, mês, ticket, meta e retornos
 import React, { useState } from 'react';
+import { isHttpBackendMode } from '@/api/base44Client';
 import { toast } from 'sonner';
 import { Target, TrendingUp, CalendarClock, Ticket } from 'lucide-react';
 import { brl, dataCurta } from '../negociacaoUtils';
@@ -15,6 +16,13 @@ const Cartao = ({ titulo, valor, Icone, cor }) => (
 );
 
 export default function PainelVendedor({ onIrParaPainel }) {
+  if (isHttpBackendMode) {
+    return <p role="status" className="text-xs text-slate-600">Indicadores, meta e retornos do vendedor indisponíveis na API oficial.</p>;
+  }
+  return <PainelVendedorLegado onIrParaPainel={onIrParaPainel} />;
+}
+
+function PainelVendedorLegado({ onIrParaPainel }) {
   const { resumo, retornosVencidos, salvarMeta, salvando, podeEditar, permitido, isLoading, estadoPedidos, metaDisponivel, erroRetornos } = usePainelVendedor({ ativo: true });
   const [metaTexto, setMetaTexto] = useState('');
 
