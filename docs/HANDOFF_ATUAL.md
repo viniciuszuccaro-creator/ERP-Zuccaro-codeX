@@ -946,3 +946,14 @@ Próximo após este: Onda 4 slice **sem** 025–028. Sem merge/VPS. Sem Codex/#1
 | Draft PR | **#138** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/138 — compare: https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-list-failclosed-392b...cursor/comercial360-onda3-alcada-ui-failclosed-392b?expand=1 |
 | Escopo | Desconto alçada UI fail-closed + save idempotency; sem migration |
 | Colisão | Anexos/PDF #52–#62 — não duplicar |
+
+## Notas preservadas da PR #139
+
+## LOTE CURSOR — snapshot reload pós-save (pós-#138) (2026-09-29T17:25Z)
+| Choice | **B** reload after save prova snapshots condição/promo/tabela |
+| Branch | `cursor/comercial360-onda3-snapshot-reload-392b` |
+| Base | `#138` tip `90a76433` (`cursor/comercial360-onda3-alcada-ui-failclosed-392b`) |
+| Tip | `953ca272e365dbd22aff22d823065c67425e9b67` (feat `0acbec43`) |
+| Draft PR | BLOCKED createPullRequest — compare: https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-alcada-ui-failclosed-392b...cursor/comercial360-onda3-snapshot-reload-392b?expand=1 |
+| Colisão | Margem UI adiada (#47 OPEN); anexos/PDF #52–#62 |
+| Draft PR | **#139** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/139 — `gh pr create` → `Resource not accessible by integration` |
