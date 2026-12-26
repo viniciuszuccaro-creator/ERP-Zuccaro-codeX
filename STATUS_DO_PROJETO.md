@@ -26,6 +26,10 @@ antes da troca de versão, do login e do aceite funcional.
 
 A correção de paginação contextual da #1082 foi reaplicada isoladamente sobre a base de homologação. O build de produção e 25 testes de leitura e contexto passaram. A tabela montada em DOM simulado exibiu duas páginas de 20 itens e voltou à primeira página ao trocar de empresa. CI, pacote HML e aceite operacional pendentes.
 
+## Cursor — merge #598 com Casa tip c9a67d08 (21/12/2026 America/Sao_Paulo)
+
+Conflito só em `STATUS_DO_PROJETO.md` e `docs/HANDOFF_ATUAL.md`. O histórico vigente da Casa `c9a67d082` foi mantido no topo. Os prepends da retomada bc-d973 da #598 seguem depois desse histórico, sem apagar nenhum dos dois lados. `HANDOFF.md` e `docs/HANDOFF_CASA_2026-11-20.md` permanecem. Sem conflito de código.
+
 ## KPI — subtração decimal do saldo disponível (20/12/2026)
 
 Fila #601, comentário 7893150922, integração `935de651` após o merge da #905. Com custo R$ 10,05, o saldo 0,3 − 0,2 virava `0,09999999999999998` na subtração em `Number` e o Disponível saía R$ 1,00; o saldo 0,1 − 0 já saía R$ 1,01. O mesmo ocorria com os textos `'0.3'`, `'0.2'` e `'10.05'`. O hook passou a subtrair o estoque atual e o reservado em dígitos decimais e só então multiplicar pelo custo e arredondar a linha ao centavo. Os quatro casos devolvem Disponível R$ 1,01. Reservado de 0,2 × 10,05 permanece R$ 2,01. Custo médio zero, a fronteira 1,005 e o controle 10,255 continuam cobertos pelos testes anteriores. Prova focada: `tests/estoque-baixo-kpi-tela.test.js` 14/14 e `tests/estoque-baixo-kpi-grupo-contexto.test.js` 1/1, com `TZ=America/Sao_Paulo` e com `TZ=UTC`. `audit:baseline`, lint (0 erros, 2 avisos anteriores), typecheck, build e `git diff --check` passaram. `npm test`: 3259 passaram; 2 falhas já presentes neste clone e nesta base (baseline de publicação e inventário legado). Dashboard, relatório financeiro, relatório de estoque, `Estoque.jsx` e `KPIsEstoque` não foram editados. Próximo: a Nuvem conferir o SHA e o CI. Sem merge e sem HML/VPS.
@@ -2973,3 +2977,33 @@ Arvore original EXETPS: 1.839 arquivos, 2.438.903.826 bytes, todos equivalentes 
 
 - API e web `117b6ac0`, prontidão HTTP 200, retorno `1936c057` preservado. Agendador recuperado com backup `0940a570` restaurado e verificado no HD. Aceite com login pendente. R2 não executado. [Recibo e roteiro](docs/HANDOFF_ATUAL.md).
 
+## Cursor — merge #598 com Casa tip 0ee16ad62 (2026-11-23 America/Sao_Paulo)
+
+Conflitos só STATUS/HANDOFF — prepends complementares (HANDOFF retomada #598 + CPA3 Casa).
+Sem conflito de código. Tip Casa `0ee16ad62`.
+
+## Cursor — merge #598 com Casa tip 56222f6cc (2026-11-23 America/Sao_Paulo)
+
+Conflitos só em STATUS/HANDOFF — prepends complementares (Cursor handoff
+bc-d973 + CPA3 manifesto/HTTP/inventário/código Unidade). Sem conflito
+de intenção em código. Tip Casa `56222f6cc`.
+
+## Cursor — HANDOFF.md enriquecido com transcript bc-d973 (2026-11-23 America/Sao_Paulo)
+
+Transcript do agent `bc-d973626e` lido (corte no checkpoint PR596 /
+`d43ae30b1`). `HANDOFF.md` ganhou cronologia de tips Bugbot, instrução
+15/11 (§4.6), trilha paralela #350 `1053cd4c7` e §13 desta retomada.
+Tip Casa `bf2f02810` e tip Cursor `1a5bc05ea` revalidados. Sem Completo/
+deploy/DDL. Próximo código Cursor: branch a partir da PR596 → Central360
+v6 + FechamentoFinanceiro indisponível até promote (§7).
+
+## Cursor — retomada bc-d973626e + HANDOFF.md (2026-11-23 America/Sao_Paulo)
+
+Agent anterior `bc-d973626e` travou no limite de uso em 15/11 no tip PR596
+`1a5bc05ea` (OrcamentosTab `d43ae30b1`). Casa seguiu em
+`codex/casa-fechamento-hml-20261114` tip `bf2f02810`. Este lote: handoff
+completo em `HANDOFF.md` + restaura `docs/HANDOFF_CASA_2026-11-20.md`.
+P1 Codex #598: fila 5.423 reconciliada como **ENCERRADA** (5384+39; não
+reaplicar) — próximo Casa = backup/faturamento/Obras, não reimportar.
+Sem Completo/deploy/DDL. Próximo Cursor: Central360 visual + contrato
+financeiro HTTP (§7 do HANDOFF) só com indisponível até promote Casa.
