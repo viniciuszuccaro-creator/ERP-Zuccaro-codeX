@@ -8666,3 +8666,12 @@ Remarge #353 ← Codex `e916d467` em `8d0580e1` (branch Codex intacta). Parecer 
 Pacote indep.: `RegiaoAtendimentoForm` — reopen HTTP `updated_at`, `mapRegiaoToForm` anti-wipe aninhados, boundId no submit. Testes `cursor-regiao-reopen` 8 PASS. Sem deploy/carga/merge main.
 (2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #501
+
+## Notas preservadas da PR #501
+## CURSOR — Comissoes uniqueKey CI SUCCESS (2026-11-04 America/Sao_Paulo)
+- PR **#501** tip `590e82938` CI SUCCESS 6/6 (após pin renew). Homolog 100 BLOCKED.
+## CURSOR — Comissoes uniqueKey (2026-11-04 America/Sao_Paulo)
+- `cursor/comercial-comissoes-uniquekey-392b`: calcular/detalhe com uniqueKey no WindowManager canônico.
+- Paralelos #491–#500. Homolog 100 BLOCKED. Aceite antes de FF.
