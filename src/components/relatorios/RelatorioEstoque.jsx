@@ -17,6 +17,23 @@ import { exportarCSV } from "@/components/relatorios/exportUtils";
 import { isDateInCalendarRange, resolveDashboardReportFiltersFromSearch } from "@/components/lib/dashboardKpiPolicy";
 
 const COLORS = ['#3b82f6','#10b981','#f59e0b','#ef4444','#8b5cf6','#06b6d4'];
+export const ESTOQUE_QUERY_LIMIT = 9999;
+export const ESTOQUE_ENTITY_LIST_CAP = 500;
+
+export function computeEstoqueReportKpis(produtos = []) {
+  const list = Array.isArray(produtos) ? produtos : [];
+  const amostraLimitada = list.length >= ESTOQUE_ENTITY_LIST_CAP;
+  const produtosAtivos = list.filter((p) => p?.status === 'Ativo');
+  const abaixoMinimo = produtosAtivos.filter(
+    (p) => Number(p.estoque_atual || 0) <= Number(p.estoque_minimo || 0),
+  );
+  const semEstoque = produtosAtivos.filter((p) => Number(p.estoque_atual || 0) <= 0);
+  const valorTotal = produtosAtivos.reduce(
+    (s, p) => s + (Number(p.estoque_atual || 0) * Number(p.custo_medio || p.custo_aquisicao || 0)),
+    0,
+  );
+  return { produtosAtivos, abaixoMinimo, semEstoque, valorTotal, amostraLimitada };
+}
 
 export default function RelatorioEstoque() {
   const [filtros, setFiltros] = useState(() => {
@@ -35,28 +52,41 @@ export default function RelatorioEstoque() {
   const { user } = useUser();
   const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
   const empresaId = empresaAtual?.id || null;
-  const contextKey = empresaId || groupId || "sem-contexto";
-  const contextoValido = contextKey !== "sem-contexto";
+  const contextoValido = Boolean(groupId || empresaId);
+  const contextKey = `${user?.id || "anon"}:${groupId || "sem-grupo"}:${empresaId || "grupo"}`;
   const canViewRelatorio = hasPermission("Estoque", "Relatorios", "visualizar") ||
     hasPermission("Estoque", null, "visualizar");
   const canExportRelatorio = hasPermission("Estoque", "Relatorios", "exportar") ||
     hasPermission("Estoque", null, "exportar");
 
-  const { data: produtos = [] } = useQuery({
+  const {
+    data: produtos = [],
+    isLoading: produtosLoading,
+    isError: produtosError,
+    error: produtosErrorObj,
+  } = useQuery({
     queryKey: ['rel-produtos', contextKey],
-    queryFn: () => filterInContext('Produto', {}, '-estoque_atual', 200),
+    queryFn: () => filterInContext('Produto', {}, '-estoque_atual', ESTOQUE_QUERY_LIMIT),
     enabled: contextoValido && canViewRelatorio,
   });
   const { data: movimentacoes = [] } = useQuery({
     queryKey: ['rel-mov', contextKey],
-    queryFn: () => filterInContext('MovimentacaoEstoque', {}, '-data_movimentacao', 9999),
+    queryFn: () => filterInContext('MovimentacaoEstoque', {}, '-data_movimentacao', ESTOQUE_QUERY_LIMIT),
     enabled: contextoValido && canViewRelatorio,
   });
 
-  const produtosAtivos = produtos.filter(p => p.status === 'Ativo');
-  const abaixoMinimo = produtosAtivos.filter(p => (p.estoque_atual || 0) < (p.estoque_minimo || 0));
-  const semEstoque = produtosAtivos.filter(p => (p.estoque_atual || 0) <= 0);
-  const valorTotal = produtosAtivos.reduce((s, p) => s + ((p.estoque_atual || 0) * (p.custo_medio || p.custo_aquisicao || 0)), 0);
+  const {
+    produtosAtivos,
+    abaixoMinimo,
+    semEstoque,
+    valorTotal,
+    amostraLimitada,
+  } = computeEstoqueReportKpis(produtos);
+
+  const estoqueCarregando = Boolean(contextoValido && canViewRelatorio && produtosLoading);
+  const produtosErrStatus = Number(/** @type {any} */ (produtosErrorObj)?.status);
+  const estoqueNegado = !canViewRelatorio || (produtosError && [401, 403].includes(produtosErrStatus));
+  const estoqueIndisponivel = !contextoValido || produtosError || amostraLimitada;
 
   const porGrupo = useMemo(() => {
     const m = {};
@@ -135,6 +165,19 @@ export default function RelatorioEstoque() {
     await auditarExportacao(nomeArquivo, dadosComContexto.length, true);
   };
 
+  const formatEstoqueCount = (val) => {
+    if (estoqueNegado) return "Sem acesso";
+    if (estoqueIndisponivel) return "Indisponível";
+    if (estoqueCarregando) return "Carregando...";
+    return String(val);
+  };
+  const formatEstoqueMoney = (val) => {
+    if (estoqueNegado) return "Sem acesso";
+    if (estoqueIndisponivel) return "Indisponível";
+    if (estoqueCarregando) return "Carregando...";
+    return fmt(val);
+  };
+
   return (
     <div className="space-y-6 w-full h-full" data-permission="Estoque.Relatorios.visualizar" data-context-required="group-or-company">
       {(!contextoValido || !canViewRelatorio) && (
@@ -143,14 +186,32 @@ export default function RelatorioEstoque() {
           <AlertDescription>Selecione grupo ou empresa e confirme permissao para visualizar o relatorio de estoque.</AlertDescription>
         </Alert>
       )}
+      {produtosError && (
+        <Alert className="border-red-300 bg-red-50">
+          <AlertTriangle className="h-5 w-5 text-red-600" />
+          <AlertDescription>
+            {estoqueNegado
+              ? "Acesso negado ao consultar produtos em estoque."
+              : "Não foi possível carregar os produtos em estoque neste momento."}
+          </AlertDescription>
+        </Alert>
+      )}
+      {!produtosError && amostraLimitada && (
+        <Alert className="border-amber-300 bg-amber-50" data-testid="relatorio-estoque-amostra-limitada">
+          <AlertTriangle className="h-5 w-5 text-amber-600" />
+          <AlertDescription>
+            Amostra limitada (≥ 500 produtos): refine o filtro ou utilize o total oficial de Produtos para catálogo completo.
+          </AlertDescription>
+        </Alert>
+      )}
       <FiltrosPeriodoEmpresa filtros={filtros} setFiltros={setFiltros} />
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[
-          { label: 'Produtos Ativos', value: produtosAtivos.length, icon: Package, color: 'text-blue-600', bg: 'bg-blue-50' },
-          { label: 'Valor em Estoque', value: fmt(valorTotal), icon: Archive, color: 'text-green-600', bg: 'bg-green-50' },
-          { label: 'Abaixo do Mínimo', value: abaixoMinimo.length, icon: AlertTriangle, color: 'text-orange-600', bg: 'bg-orange-50' },
-          { label: 'Sem Estoque', value: semEstoque.length, icon: TrendingDown, color: 'text-red-600', bg: 'bg-red-50' },
+          { id: 'produtos-ativos', label: 'Produtos Ativos', value: formatEstoqueCount(produtosAtivos.length), icon: Package, color: 'text-blue-600', bg: 'bg-blue-50' },
+          { id: 'valor-estoque', label: 'Valor em Estoque', value: formatEstoqueMoney(valorTotal), icon: Archive, color: 'text-green-600', bg: 'bg-green-50' },
+          { id: 'abaixo-minimo', label: 'Abaixo do Mínimo', value: formatEstoqueCount(abaixoMinimo.length), icon: AlertTriangle, color: 'text-orange-600', bg: 'bg-orange-50' },
+          { id: 'sem-estoque', label: 'Sem Estoque', value: formatEstoqueCount(semEstoque.length), icon: TrendingDown, color: 'text-red-600', bg: 'bg-red-50' },
         ].map(k => (
           <Card key={k.label} className="border-0 shadow-md">
             <CardContent className="p-4 flex items-center gap-3">
@@ -159,7 +220,7 @@ export default function RelatorioEstoque() {
               </div>
               <div>
                 <p className="text-xs text-slate-500">{k.label}</p>
-                <p className="text-lg font-bold text-slate-900">{k.value}</p>
+                <p className="text-lg font-bold text-slate-900" data-testid={`relatorio-estoque-${k.id}`}>{k.value}</p>
               </div>
             </CardContent>
           </Card>
