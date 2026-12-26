@@ -558,14 +558,20 @@ test('produto crítico e título vencido da segunda página não entram na leitu
   assert.match(estoqueSrc, /computeDashboardDerivedKpis\(\{ produtos: todosProdutos \}\)\.produtosBaixoEstoque/);
 });
 
-test('saldo disponível preserva a diferença decimal antes de arredondar a linha', async () => {
+test('Disponível subtrai o saldo em escala decimal antes de multiplicar o custo', async () => {
   const useEstoqueDerivedData = await loadEstoqueDerivedData();
-  for (const [estoque_atual, estoque_reservado] of [[0.3, 0.2], ['0.3', '0.2'], [0.1, 0], ['0.1', '0']]) {
-    const { estoqueDisponivel } = useEstoqueDerivedData({
-      produtos: [{ estoque_atual, estoque_reservado, custo_medio: '10.05' }],
-    });
-    assert.equal(estoqueDisponivel, 1.01, `${estoque_atual} - ${estoque_reservado}`);
+  assert.equal(0.3 - 0.2, 0.09999999999999998);
+  const casos = [
+    { estoque_atual: 0.3, estoque_reservado: 0.2, custo_medio: 10.05 },
+    { estoque_atual: 0.1, estoque_reservado: 0, custo_medio: 10.05 },
+    { estoque_atual: '0.3', estoque_reservado: '0.2', custo_medio: '10.05' },
+    { estoque_atual: '0.1', estoque_reservado: '0', custo_medio: '10.05' },
+  ];
+  for (const produto of casos) {
+    assert.equal(useEstoqueDerivedData({ produtos: [produto] }).estoqueDisponivel, 1.01);
   }
+  assert.equal(useEstoqueDerivedData({ produtos: [casos[0]] }).totalReservado, 2.01);
+  assert.doesNotMatch(estoqueDerivedSrc, /atual - reservado/);
   assert.equal(useEstoqueDerivedData({
     produtos: [{ estoque_atual: '0.2', estoque_reservado: '0.30', custo_medio: '10.05' }],
   }).estoqueDisponivel, -1.01);

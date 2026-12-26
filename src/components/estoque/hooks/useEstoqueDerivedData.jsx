@@ -20,33 +20,34 @@ const partesDecimais = (valor) => {
   const negativo = texto.startsWith('-');
   const absoluto = negativo ? texto.slice(1) : texto;
   const [inteiro, fracao = ''] = absoluto.split('.');
-  const digitos = BigInt(`${inteiro || '0'}${fracao}`);
-  return { digitos: negativo ? -digitos : digitos, escala: fracao.length };
+  return {
+    negativo,
+    digitos: BigInt(`${inteiro || '0'}${fracao}`),
+    escala: fracao.length,
+  };
 };
 
-/** @typedef {{ digitos: bigint, escala: number }} Decimal */
-
-/**
- * @param {Decimal} atual
- * @param {Decimal} reservado
- * @returns {Decimal}
- */
-const diferencaDecimal = (atual, reservado) => {
-  const escala = Math.max(atual.escala, reservado.escala);
-  const atualNaEscala = atual.digitos * 10n ** BigInt(escala - atual.escala);
-  const reservadoNaEscala = reservado.digitos * 10n ** BigInt(escala - reservado.escala);
-  return { digitos: atualNaEscala - reservadoNaEscala, escala };
+const textoDaDiferenca = (esquerda, direita) => {
+  const parteEsquerda = partesDecimais(esquerda ?? 0);
+  const parteDireita = partesDecimais(direita ?? 0);
+  const escala = Math.max(parteEsquerda.escala, parteDireita.escala);
+  const alinhar = (parte) => parte.digitos * (10n ** BigInt(escala - parte.escala));
+  const diferenca = (parteEsquerda.negativo ? -alinhar(parteEsquerda) : alinhar(parteEsquerda))
+    - (parteDireita.negativo ? -alinhar(parteDireita) : alinhar(parteDireita));
+  const negativo = diferenca < 0n;
+  const absoluto = negativo ? -diferenca : diferenca;
+  const bruto = absoluto.toString().padStart(escala + 1, '0');
+  const inteiro = escala ? bruto.slice(0, -escala) : bruto;
+  const fracao = escala ? bruto.slice(-escala) : '';
+  return `${negativo && absoluto !== 0n ? '-' : ''}${inteiro}${fracao ? `.${fracao}` : ''}`;
 };
 
-/**
- * @param {Decimal} quantidade
- * @param {Decimal} custo
- */
-const linhaCentavos = (quantidade, custo) => {
-  const valor = quantidade.digitos * custo.digitos;
-  const negativo = valor < 0n;
-  const produto = negativo ? -valor : valor;
-  const escala = quantidade.escala + custo.escala;
+const linhaCentavos = (quantidadeLinha, custo) => {
+  const quantidadeParte = partesDecimais(quantidadeLinha);
+  const custoParte = partesDecimais(custo);
+  const negativo = quantidadeParte.negativo !== custoParte.negativo;
+  const produto = quantidadeParte.digitos * custoParte.digitos;
+  const escala = quantidadeParte.escala + custoParte.escala;
   let centavos;
   if (escala <= 2) {
     centavos = produto * (10n ** BigInt(2 - escala));
@@ -64,11 +65,9 @@ export default function useEstoqueDerivedData({ movimentacoes = [], produtos = [
   let reservadoCentavos = 0;
   let disponivelCentavos = 0;
   for (const produto of produtos) {
-    const custo = partesDecimais(custoUnitario(produto));
-    const reservado = partesDecimais(produto?.estoque_reservado);
-    const atual = partesDecimais(produto?.estoque_atual);
-    reservadoCentavos += linhaCentavos(reservado, custo);
-    disponivelCentavos += linhaCentavos(diferencaDecimal(atual, reservado), custo);
+    const custo = custoUnitario(produto);
+    reservadoCentavos += linhaCentavos(produto?.estoque_reservado ?? 0, custo);
+    disponivelCentavos += linhaCentavos(textoDaDiferenca(produto?.estoque_atual, produto?.estoque_reservado), custo);
   }
   const totalReservado = reservadoCentavos / 100;
   const estoqueDisponivel = disponivelCentavos / 100;
