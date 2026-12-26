@@ -13623,3 +13623,16 @@ Fontes: [Revisar tip Onda6 #180-184](bc-fae4c456-1c96-5a07-9431-a8f8d0f217f3) ·
 | Próximo | CI; residual audit `aprovar-credito` ou BLOCKED |
 | Testes | pedido-ui-policy 25/25; CI SUCCESS |
 | Próximo | print/share+snapshot_gap |
+
+## Notas preservadas da PR #190
+
+## AUTÔNOMO — tip audit override aprovar-credito (pós-#189) (2026-09-30T12:55Z)
+| Tip anterior | **#189** print/share snapshot CI SUCCESS |
+| Choice | Fechar ressalva revisão: audit `credito_alcada_override` (paridade margem) |
+| Branch | `cursor/comercial360-credito-audit-override-tip-392b` |
+| Draft PR | **#190** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/190 |
+| Escopo | `CreditoAvaliacao.overridden` + `auditCreditoOverride` em create/convert/update |
+| Testes | comercial-onda6-credito-pedido 9/9 |
+| Próximo | CI; residual RBAC print soft ou BLOCKED |
+| Testes | pedido+orcamento ui-policy 49/49; CI SUCCESS |
+| Próximo | audit aprovar-credito |

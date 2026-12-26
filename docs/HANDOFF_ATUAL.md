@@ -1332,3 +1332,10 @@ Revisão: [Onda6](bc-fae4c456-1c96-5a07-9431-a8f8d0f217f3) · [Onda4-5](bc-2b47b
 #188 CI SUCCESS. Draft PR **#189** — print/share Pedido+Orçamento bloqueiam em snapshot_gap.
 Testes ui-policy 49/49. Sem merge/VPS. CI em curso.
 Draft PR **#188** CI SUCCESS — calendário local + RETIRADA presença.
+
+## Notas preservadas da PR #190
+
+## AUTÔNOMO — tip audit crédito override (2026-09-30T12:55Z)
+#189 CI SUCCESS. Draft PR **#190** — audit `credito_alcada_override` (paridade margem).
+Testes crédito 9/9. Sem merge/VPS. CI em curso.
+Draft PR **#189** CI SUCCESS — print/share bloqueiam snapshot_gap.
