@@ -174,7 +174,7 @@ export default function AcoesRapidasGlobal() {
           toast.error('Erro ao criar conta');
         }
       }
-    }, { title: '💰 Nova Conta a Receber', width: 900, height: 600 }),
+    }, { title: '💰 Nova Conta a Receber', width: 900, height: 600, uniqueKey: `financeiro-cr-create-${createScopeKey}` }),
     novaContaPagar: () => openWindow(ContaPagarForm, {
       windowMode: true,
       onSubmit: async (data) => {
@@ -185,7 +185,7 @@ export default function AcoesRapidasGlobal() {
           toast.error('Erro ao criar conta');
         }
       }
-    }, { title: '💸 Nova Conta a Pagar', width: 900, height: 600 }),
+    }, { title: '💸 Nova Conta a Pagar', width: 900, height: 600, uniqueKey: `financeiro-cp-create-${createScopeKey}` }),
     novaOportunidade: () => openWindow(OportunidadeForm, {
       windowMode: true,
       onSubmit: async (data) => {
@@ -196,7 +196,7 @@ export default function AcoesRapidasGlobal() {
           toast.error('Erro ao criar oportunidade');
         }
       }
-    }, { title: '🎯 Nova Oportunidade', width: 1000, height: 650 }),
+    }, { title: '🎯 Nova Oportunidade', width: 1000, height: 650, uniqueKey: 'crm-oportunidade-nova' }),
     novoEvento: () => openWindow(EventoForm, {
       windowMode: true,
       onSubmit: async (data) => {
@@ -215,7 +215,7 @@ export default function AcoesRapidasGlobal() {
           toast.error('Erro ao criar evento');
         }
       }
-    }, { title: '📅 Novo Evento', width: 1000, height: 650 }),
+    }, { title: '📅 Novo Evento', width: 1000, height: 650, uniqueKey: `acoes-rapidas-evento-create-${createScopeKey}` }),
     novaNFe: () => navigate(createPageUrl('Fiscal') + '?action=nova-nfe'),
   };
 
