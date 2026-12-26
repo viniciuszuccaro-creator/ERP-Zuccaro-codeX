@@ -2956,3 +2956,9 @@ Arvore original EXETPS: 1.839 arquivos, 2.438.903.826 bytes, todos equivalentes 
 
 - API e web `117b6ac0`, prontidão HTTP 200, retorno `1936c057` preservado. Agendador recuperado com backup `0940a570` restaurado e verificado no HD. Aceite com login pendente. R2 não executado. [Recibo e roteiro](docs/HANDOFF_ATUAL.md).
 
+
+## Notas preservadas da PR #864
+
+## Comercial 360 — edição e inativação de itens de preço em memória (16/12/2026)
+Fila #601 (7789658159), base `2de2bbc12`. Em `inMemoryTabelaPrecoRepository.ts`, a trava em memória não serializa as escritas. Agora `updateItem` e `softDeleteItem` reaplicam `require` para Grupo, vínculo da Empresa e tabela ativa no momento da gravação. A edição também recusa item já inativo. O serviço mantém o 404 sem auditar a operação recusada.
+Em `runtime07b.test.ts`, dez casos sintéticos nas duas ordens. No ensaio isolado com trechos do serviço e repositório, guardas e auditoria em memória, schema simulado e cliente vazio, 5/10 antes e 10/10 depois. Dois controles adicionais de escopo, permissão, ID e reenvio passaram. Validar a suíte completa no CI e preservar os testes de #862 e #863 na composição. Sem mudança no PostgreSQL, operação ou aceite em HML.
