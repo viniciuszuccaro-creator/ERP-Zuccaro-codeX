@@ -73,6 +73,13 @@ const reviewedPresentationHunks = {
     ['confirme permissão de atendimento para visualizar a fila.', 'confirme permissao de atendimento para visualizar a fila.'],
     ['<p role="status" aria-live="polite">Nenhuma conversa aguardando atendimento', '<p>Nenhuma conversa aguardando atendimento'],
   ],
+  'src/components/cliente/TimelineCliente.jsx': [
+    [' aria-label="Filtrar timeline do cliente"', ''],
+    [' aria-label="Filtrar módulo da timeline"', ''],
+    ['<p role="status" aria-live="polite">Nenhum evento encontrado</p>', '<p>Nenhum evento encontrado</p>'],
+    ['type="search"\n                  autoComplete="off"\n                  spellCheck={false}\n                  aria-label="Buscar na timeline do cliente"\n                  placeholder="Buscar na timeline…"', 'placeholder="Buscar na timeline..."'],
+    ['\n                  data-action="cliente-timeline-busca"', ''],
+  ],
 };
 
 const fixtures=JSON.parse(readOrganizacionalSource('tests/fixtures/date-arithmetic-stage21.json','utf8'));
@@ -87,8 +94,10 @@ for(const fixture of fixtures) test(`${fixture.file}: exact timestamp edits pres
   if(fixture.file==='src/components/rh/PontoTab.jsx')source=partialInputRemainder(fixture.file,source);
   if(fixture.file==='src/components/financeiro/contas-receber/TabelaReceber.jsx') source=consumerWindowRemainder(fixture.file,source);
   for (const [current, historical] of reviewedPresentationHunks[fixture.file] ?? []) {
-    assert.equal(source.split(current).length - 1, 1, 'Reviewed presentation hunk occurrence count');
-    source = source.replace(current, historical);
+    const lineEnding = source.includes('\r\n') ? '\r\n' : '\n';
+    const currentHunk = current.replaceAll('\n', lineEnding);
+    assert.equal(source.split(currentHunk).length - 1, 1, current);
+    source = source.replace(currentHunk, historical.replaceAll('\n', lineEnding));
   }
   const ast=ts.createSourceFile(fixture.file,source,ts.ScriptTarget.Latest,true,ts.ScriptKind.JSX);
   assert.equal(ast.parseDiagnostics.length,0);
