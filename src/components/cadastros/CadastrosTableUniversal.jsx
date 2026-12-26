@@ -73,10 +73,12 @@ export default function CadastrosTableUniversal({
     return { $or: searchableColumns.map(f => ({ [f]: { $regex: term, $options: "i" } })) };
   }, [debouncedSearch, columns]);
 
+  const pageScopeKey = [entityName, "cadastros-table", empresaAtual?.id, grupoAtual?.id, contexto, user?.id];
+
   // Fetch data server-side
   const { data: pageData, isFetching, isError, isPaused } = useQuery({
-    queryKey: [entityName, sortField, currentPage, pageSize, debouncedSearch, empresaAtual?.id, grupoAtual?.id, contexto, user?.id],
-    queryFn: async () => {
+    queryKey: [...pageScopeKey, sortField, currentPage, pageSize, debouncedSearch],
+    queryFn: async ({ queryKey }) => {
       const skip = (currentPage - 1) * pageSize;
       try {
         const records = await filterInContext(entityName, searchFilter, sortField, pageSize + 1, undefined, skip);
@@ -84,13 +86,19 @@ export default function CadastrosTableUniversal({
       } catch (error) {
         const failure = /** @type {{status?: number, response?: {status?: number}} | null} */ (error);
         const status = failure?.status ?? failure?.response?.status;
-        // Replace the cached rows so a later transient failure cannot reveal them.
-        if (status === 401 || status === 403) return null;
-        throw error;
+        if (status !== 401 && status !== 403) throw error;
+
+        const otherPages = {
+          queryKey: pageScopeKey,
+          predicate: (query) => query.queryKey !== queryKey,
+        };
+        await queryClient.cancelQueries(otherPages);
+        queryClient.setQueriesData(otherPages, null);
+        return null;
       }
     },
     enabled: podeVisualizar,
-    staleTime: 45_000,
+    staleTime: (query) => query.state.data === null ? 0 : 45_000,
     gcTime: 120_000,
     refetchOnWindowFocus: false,
   });
