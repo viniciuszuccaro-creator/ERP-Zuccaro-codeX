@@ -24,7 +24,7 @@ antes da troca de versão, do login e do aceite funcional.
 
 ## Certificações históricas V21.5 e V21.6
 
-Três certificações antigas de conclusão foram retiradas da árvore ativa após busca por consumidores versionados. Elas registram alegações das versões indicadas. O aceite vigente é acompanhado no plano de go-live e no quadro de retomada. Os arquivos originais permanecem consultáveis na revisão arquivada.
+Três certificações antigas de conclusão e suas seis cópias idênticas com extensão JSX foram retiradas da árvore ativa após busca por consumidores versionados. Elas registram alegações das versões indicadas. O aceite vigente é acompanhado no plano de go-live e no quadro de retomada. Os arquivos originais permanecem consultáveis na revisão arquivada.
 
 [CERTIFICACAO_FINAL_SISTEMA_100_V21_5](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/blob/aabbdf099c369b47f3e1ee7cc272c5c064fe03b9/src/components/sistema/CERTIFICACAO_FINAL_SISTEMA_100_V21_5.md) · [CERTIFICACAO_FINAL_TOTAL_V21_5](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/blob/aabbdf099c369b47f3e1ee7cc272c5c064fe03b9/src/components/sistema/CERTIFICACAO_FINAL_TOTAL_V21_5.md) · [CERTIFICACAO_OFICIAL_100_V21_6_FINAL](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/blob/aabbdf099c369b47f3e1ee7cc272c5c064fe03b9/src/components/sistema/CERTIFICACAO_OFICIAL_100_V21_6_FINAL.md)
 
