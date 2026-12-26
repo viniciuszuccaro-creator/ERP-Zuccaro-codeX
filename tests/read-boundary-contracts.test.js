@@ -29,13 +29,26 @@ const hashes = {
   'src/components/comercial/centralCliente360Pagination.js': '7b145f34bb94590472286238105fa619912c24cf7653f9467d4a728f2829fcc7',
   'src/components/lib/useOrigemPedido.jsx': '70d8f7b0fb44893989359e3d1b7cc527cc33ea80731de52fb64a805587bdba0e',
 };
+const reviewedPresentation = {
+  'src/components/chatbot/ChatbotFilaEspera.jsx': [
+    ['Sem permissão para assumir conversa.', 'Sem permissao para assumir conversa.'],
+    ['confirme permissão de atendimento para visualizar a fila.', 'confirme permissao de atendimento para visualizar a fila.'],
+    ['<p role="status" aria-live="polite">Nenhuma conversa aguardando atendimento</p>', '<p>Nenhuma conversa aguardando atendimento</p>'],
+  ],
+
+};
 for (const [file, expected] of Object.entries(hashes)) test(`${file}: whole stage51 source retained outside exact read-boundary hunks`, () => {
   const digest = text => createHash('sha256').update(text).digest('hex');
-  assert.equal(digest(readBoundaryRemainder(file, read(file))), expected);
+  let source = read(file);
+  for (const [current, previous] of reviewedPresentation[file] ?? []) {
+    assert.equal(source.split(current).length - 1, 1, current);
+    source = source.replace(current, previous);
+  }
+  assert.equal(digest(readBoundaryRemainder(file, source)), expected);
   const [current, previous] = readBoundaryHunks[file][0];
   assert.throws(() => readBoundaryRemainder(file, read(file).replace(current, previous)));
   assert.throws(() => readBoundaryRemainder(file, read(file).replace(current, current + '\n' + current)));
-  assert.notEqual(digest(readBoundaryRemainder(file, '// unintended edit\n' + read(file))), expected);
+  assert.notEqual(digest(readBoundaryRemainder(file, '// unintended edit\n' + source)), expected);
 });
 
 const utility = parse('src/lib/utils.js');
