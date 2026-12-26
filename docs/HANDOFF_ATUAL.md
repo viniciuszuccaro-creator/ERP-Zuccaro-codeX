@@ -936,3 +936,13 @@ Reservados: runtimeBackend, httpApiClient (`produtos`), router meta (Pedido back
 | #135 | `5b559c9a` | pendente | Pedido cancel fail-closed |
 | este | `cursor/comercial360-onda3-list-failclosed-392b` | pendente | List HTTP fail-closed + update CANCELADO |
 Próximo após este: Onda 4 slice **sem** 025–028. Sem merge/VPS. Sem Codex/#104/#48.
+
+## Notas preservadas da PR #138
+
+## LOTE CURSOR — tip alçada UI fail-closed (pós-#136) (2026-09-29T17:16Z)
+| Tip | `dcde4ceff12c9e027d57a282b27d5b571c7f07c7` |
+| Branch | `cursor/comercial360-onda3-alcada-ui-failclosed-392b` |
+| Base | `#136` tip `2db1a38d` |
+| Draft PR | **#138** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/138 — compare: https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-list-failclosed-392b...cursor/comercial360-onda3-alcada-ui-failclosed-392b?expand=1 |
+| Escopo | Desconto alçada UI fail-closed + save idempotency; sem migration |
+| Colisão | Anexos/PDF #52–#62 — não duplicar |
