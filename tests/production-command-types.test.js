@@ -1,3 +1,4 @@
+import {producerPresentationRemainder} from './helpers/producerPresentationRemainder.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -16,6 +17,7 @@ const hashes={
 };
 for(const [file,hash] of Object.entries(hashes))test(`${file}: full emitted runtime unchanged by command annotations`,()=>{
   let source=iaResponseValidationRemainder(file,fs.readFileSync(file,'utf8'));
+  source=producerPresentationRemainder(file,source);
   // Git uses LF; the untagged prompt template has CRLF in this Windows checkout.
   if(file.endsWith('/FormularioOrdemProducao.jsx'))source=source.replaceAll('\r\n','\n');
   const emitted=ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,

@@ -80,7 +80,7 @@ export default function FormularioOrdemProducao({ op, onClose }) {
   const auditarOP = async ({ acao, descricao, sucesso = true, dadosNovos = null, dadosAnteriores = null }) => {
     try {
       await base44.entities.AuditLog.create({
-        usuario: user?.full_name || user?.email || "Usuário local",
+        usuario: user?.full_name || user?.email || "Usuario local",
         usuario_id: user?.id || null,
         empresa_id: formData?.empresa_id || empresaId || null,
         group_id: formData?.group_id || groupId || null,
@@ -121,7 +121,7 @@ export default function FormularioOrdemProducao({ op, onClose }) {
       }
       const statusNorm = String(data.status || '').toLowerCase();
       if ((statusNorm.includes('conclu') || statusNorm.includes('pronta') || statusNorm.includes('exped')) && !canAprovarOP) {
-        await auditarOP({ acao: "OP.bloqueada", descricao: "Tentativa de concluir/liberar OP sem aprovação.", sucesso: false, dadosNovos: data });
+        await auditarOP({ acao: "OP.bloqueada", descricao: "Tentativa de concluir/liberar OP sem aprovacao.", sucesso: false, dadosNovos: data });
         throw new Error("Sem permissão para concluir ou liberar OP.");
       }
       const stamped = {
