@@ -19003,3 +19003,15 @@ Correção no existente: `mapRegiaoToForm` + versão `updated_at ?? updated_date
 Próximo independente (sem esperar leitores): continua matriz — HistóricoProdutos ainda `filterInContext("Pedido")` em HTTP; OperadorCaixa/CondicaoComercialForm sem reopen canônico. Coordenar leitores com Codex quando publicar.
 (Atualizado 2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #502
+
+## Notas preservadas da PR #502
+## CURSOR — FormasPagamento uniqueKey (2026-11-04 America/Sao_Paulo)
+| **Branch / PR** | `cursor/cadastros-formas-pagamento-uniquekey-392b` = **#502** |
+| **Tip CI SUCCESS** | `61400f3f71ce22f7e45bc9943a40bc75d61cc054` · 6/6 |
+| **Delta** | GestorFormasPagamento · create (escopo) + edit (id) |
+| **Paralelos** | #491–#501/#503–#506 |
+| **Candidata #401** | tip `b888b2c00` — **sem** estas keys |
+| Classificação | navegação · registros intocados |
+| Fora | merge/deploy · FF #401 sem aceite |
