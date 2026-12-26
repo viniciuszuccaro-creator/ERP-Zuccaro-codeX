@@ -218,9 +218,18 @@ test('Produto HTTP preparado cobre workflow e reserva/confirmacao sem tenant no 
   await produto.canais.create('p', { canal: 'site_cpa', sku: 'SKU-1' });
   await produto.canais.update('p', 'c1', { nome: 'Nome canal' });
   await produto.canais.deactivate('p', 'c1');
+  await produto.outboxClaim({ limit: 5, leaseMs: 30_000 });
+  await produto.outboxConfirm('e1', 'token');
+  await produto.outboxFail('e1', 'token', 'temporary');
+  await produto.outboxReprocess('e1', 'manual_reprocess');
+  await produto.outboxList({ status: 'dead_letter', produtoId: 'p', limit: 10, offset: 0 });
+  await produto.outboxMetrics({ produtoId: 'p' });
+  await produto.outboxDiscard('e1', 'manual_discard');
+  await produto.outboxProcess({ limit: 3 });
   assert.deepEqual(calls.map((call) => call.method), [
     'PATCH', 'POST', 'POST', 'POST', 'POST', 'POST', 'POST', 'DELETE', 'POST', 'POST', 'POST',
     'GET', 'POST', 'PATCH', 'DELETE',
+    'POST', 'POST', 'POST', 'POST', 'GET', 'GET', 'POST', 'POST',
   ]);
   assert.deepEqual(calls.map((call) => new URL(call.url).pathname), [
     '/api/v1/produtos/p/workflow', '/api/v1/produtos/p/midias/reservas',
@@ -237,6 +246,14 @@ test('Produto HTTP preparado cobre workflow e reserva/confirmacao sem tenant no 
     '/api/v1/produtos/p/canais',
     '/api/v1/produtos/p/canais/c1',
     '/api/v1/produtos/p/canais/c1',
+    '/api/v1/produtos/outbox/claim',
+    '/api/v1/produtos/outbox/e1/confirm',
+    '/api/v1/produtos/outbox/e1/fail',
+    '/api/v1/produtos/outbox/e1/reprocess',
+    '/api/v1/produtos/outbox',
+    '/api/v1/produtos/outbox/metrics',
+    '/api/v1/produtos/outbox/e1/discard',
+    '/api/v1/produtos/outbox/process',
   ]);
   assert.ok(calls.every((call) => call.headers['X-Group-Id'] === 'grupo-sintetico'
     && call.headers['X-Empresa-Id'] === 'empresa-sintetica'));
@@ -253,6 +270,15 @@ test('Produto HTTP preparado cobre workflow e reserva/confirmacao sem tenant no 
   assert.deepEqual(JSON.parse(calls[12].body), { canal: 'site_cpa', sku: 'SKU-1' });
   assert.deepEqual(JSON.parse(calls[13].body), { nome: 'Nome canal' });
   assert.equal(calls[14].body, undefined);
+  assert.deepEqual(JSON.parse(calls[15].body), { limit: 5, leaseMs: 30_000 });
+  assert.deepEqual(JSON.parse(calls[16].body), { leaseToken: 'token' });
+  assert.deepEqual(JSON.parse(calls[17].body), { leaseToken: 'token', errorMessage: 'temporary' });
+  assert.deepEqual(JSON.parse(calls[18].body), { reason: 'manual_reprocess' });
+  assert.equal(new URL(calls[19].url).searchParams.get('status'), 'dead_letter');
+  assert.equal(new URL(calls[19].url).searchParams.get('produtoId'), 'p');
+  assert.equal(new URL(calls[20].url).searchParams.get('produtoId'), 'p');
+  assert.deepEqual(JSON.parse(calls[21].body), { reason: 'manual_discard' });
+  assert.deepEqual(JSON.parse(calls[22].body), { limit: 3, leaseMs: 60_000 });
   assert.ok(calls.every((call) => !String(call.body ?? '').includes('groupId')));
 });
 

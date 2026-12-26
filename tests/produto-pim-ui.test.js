@@ -103,7 +103,7 @@ test('formulario V22 usa RBAC por acao e confirma workflow somente pela resposta
   const form = await readFile(new URL('../src/components/cadastros/ProdutoFormV22_Completo.jsx', import.meta.url), 'utf8');
   const section = await readFile(new URL('../src/components/cadastros/produto/ProdutoRelationsDamSection.jsx', import.meta.url), 'utf8');
   const midiaSection = await readFile(new URL('../src/components/cadastros/produto/ProdutoDamMidiaSection.jsx', import.meta.url), 'utf8');
-  for (const action of ['aprovar-conteudo', 'publicar', 'inativar']) assert.match(form, new RegExp(`hasPermission\\('Cadastros', 'Produto', '${action}'\\)`));
+  for (const action of ['aprovar-conteudo', 'publicar', 'reprocessar', 'descartar', 'inativar']) assert.match(form, new RegExp(`hasPermission\\('Cadastros', 'Produto', '${action}'\\)`));
   assert.match(section, /updated\?\.workflow_status !== target/);
   assert.match(section, /onWorkflowChanged\?\.\(updated\.workflow_status\)/);
   assert.match(section, /target === 'PUBLICADO'/);
@@ -112,6 +112,13 @@ test('formulario V22 usa RBAC por acao e confirma workflow somente pela resposta
   assert.match(section + midiaSection, /Cadastros\.Produto\.inativar/);
   assert.match(section + midiaSection, /Cadastros\.Produto\.aprovar-conteudo/);
   assert.match(section + midiaSection, /canDeactivate &&/);
+  assert.match(section, /data-section="produto-outbox"/);
+  assert.match(section, /outboxMetrics|outboxList/);
+  assert.match(section, /produtoId/);
+  assert.match(section, /Cadastros\.Produto\.reprocessar/);
+  assert.match(section, /Cadastros\.Produto\.descartar/);
+  assert.match(section, /if \(!canView \|\| !produtoId \|\| !empresaId\) \{\s*setVariants\(\[\]\);/);
+  assert.match(section, /setOutboxMetrics\(null\);\s*setDeadLetters\(\[\]\);/);
 });
 
 
