@@ -1133,3 +1133,16 @@ Próximo: multi-select stub (C) **ou** CostPort BFF **ou** PDF/anexos sem colidi
 - Frente inde#159 Cliente 360 esta somente no workspace local, sem push e sem CI deste codigo; testes focados passaram, suite completa e build local sofreram OOM. Nao apresentar o endpoint como disponivel no remoto ou na VPS.
 - Backup SQL de 21/09/2026 encontrado com 486969 bytes, SHA-256 calculado e marcador de dump completo; restauracao nao testada e backup atualizado ainda #159 para o gate autorizado.
 - Nome do banco da API e `current_database()` nao visiveis na captura; identidade do banco da API ainda #159. Gate C nao aprovado para Auth/canario: API oficial 3080 permanece 07B/`dev_headers`.
+
+## Notas preservadas da PR #160
+
+## LOTE CURSOR — multi-select stub fail-closed (pós data-entrega) (2026-09-29T22:07Z)
+| Choice | **C** Multi-select Pedido/Orçamento — checkboxes; bulk DISABLED |
+| Branch | `cursor/comercial360-onda5-multiselect-stub-392b` |
+| Base | tip `6e45a27d` (`cursor/comercial360-onda5-data-entrega-failclosed-392b`) |
+| Tip | feat `7a6e6a8b` · `7a6e6a8b9765cd3fd7fcdcb0597b73e35e2d96f5` |
+| Draft PR | **#160** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/160 |
+| Meta | `listMultiSelectStubFailClosed` + **Pedido backend HTTP is active** |
+| Testes | list-http-ui-policy + integration + runtime07b/08c/09 **PASS** |
+| Colisão | sem mig; sem API bulk; sem merge/VPS |
+Próximo: CostPort BFF **ou** PDF/anexos sem colidir **ou** CreditPort quando 032 liberado.
