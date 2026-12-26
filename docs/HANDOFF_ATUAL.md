@@ -8666,3 +8666,11 @@ Remarge #353 ← Codex `e916d467` em `8d0580e1` (branch Codex intacta). Parecer 
 Pacote indep.: `RegiaoAtendimentoForm` — reopen HTTP `updated_at`, `mapRegiaoToForm` anti-wipe aninhados, boundId no submit. Testes `cursor-regiao-reopen` 8 PASS. Sem deploy/carga/merge main.
 (2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #479
+
+## Notas preservadas da PR #479
+## CURSOR — C360 unidade gap UX + continuidade (2026-11-04 America/Sao_Paulo)
+- #401 tip `b888b2c00`/CI5684. PRs #476/#477/#478 CI SUCCESS — não reabrir aceites.
+- Pacote `cursor/comercial360-unidade-gap-ux-392b`: Pedido+Orçamento unidade principal only (data-action/title); Seletor NÃO montado nos canônicos.
+- Concorrência: mestres HTTP + mutationGate. Sem inventar conversão / sem nova candidata / sem merge-deploy.

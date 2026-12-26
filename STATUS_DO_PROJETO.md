@@ -19003,3 +19003,22 @@ Correção no existente: `mapRegiaoToForm` + versão `updated_at ?? updated_date
 Próximo independente (sem esperar leitores): continua matriz — HistóricoProdutos ainda `filterInContext("Pedido")` em HTTP; OperadorCaixa/CondicaoComercialForm sem reopen canônico. Coordenar leitores com Codex quando publicar.
 (Atualizado 2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #479
+
+## Notas preservadas da PR #479
+## CURSOR — VIGENTE (C360 unidade gap UX + continuidade) (2026-11-04 America/Sao_Paulo)
+| **Candidata #401** | tip **`b888b2c00`** · CI **5684** SUCCESS — sem nova candidata |
+| **PRs verdes** | #476 `55675c853` · #477 `60fccfd9a` · #478 `fdd80ad6a` (CI 6/6) |
+| **Este pacote** | `cursor/comercial360-unidade-gap-ux-392b` — Pedido/Orçamento unidade principal only |
+| **Não montado** | `SeletorUnidadeComConversao` nos canônicos — exige contrato backend Codex |
+| **Concorrência** | mestres HTTP + mutationGate; sem reimplementar filterInContext |
+| **Evidência** | `docs/evidence/c360-unidade-gap-ux-20261104.txt` |
+| Classificação | apresentação + capacidade fail-closed · registros intocados |
+| Fora | mount Seletor · port #453/#446 · merge/deploy/VPS · seed |
+**Aceites encerrados:** Contatos/prévia Orc→Pedido · inventário Contatos · surface Central360 · aside DESCONHECIDO.
+**Próximo indep.:** CI deste tip · Historico HTTP sob fold Codex (#441/#442) · cadastros sky só fora reservas · homolog #475 BLOCKED.
+| **HEAD docs** | tip `b888b2c00` — fila canônica |
+| **CI SUCCESS tip** | **`b888b2c00`** run **5684** SUCCESS 3/3 |
+**Delta tip encerrado:** P1 assertScopeCurrent + docs fila; aceites Contatos/prévia **não reabrir**.
+**Próximo:** supersedido pela continuidade 2026-11-04 (unidade gap UX + PRs #476–#478).
