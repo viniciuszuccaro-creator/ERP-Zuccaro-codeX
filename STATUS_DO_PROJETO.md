@@ -19003,3 +19003,38 @@ Correção no existente: `mapRegiaoToForm` + versão `updated_at ?? updated_date
 Próximo independente (sem esperar leitores): continua matriz — HistóricoProdutos ainda `filterInContext("Pedido")` em HTTP; OperadorCaixa/CondicaoComercialForm sem reopen canônico. Coordenar leitores com Codex quando publicar.
 (Atualizado 2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #491
+
+## Notas preservadas da PR #491
+## CURSOR — VIGENTE (#491 provas comportamentais uniqueKey) (2026-11-04 America/Sao_Paulo)
+| **PR** | [#491](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/491) tip prévio **`f128f54c4`** CI SUCCESS |
+| **Candidata #401** | tip **`b888b2c00`** — **NÃO** contém `expedicao-entrega-*` (ausente no tree) |
+| **Este tip** | provas: dois cliques / id distinto / view≠edit / fechar→reabrir / WindowManager canônico |
+| **Integração** | **BLOCKED** até aceite Codex — sem FF automático na candidata |
+| Classificação | navegação · prova comportamental |
+| Fora | merge/deploy · seed · dados reais · segundo WindowManager |
+**Fila uniqueKey OPEN (base #401, não incorporados):** #488–#493.
+**Homolog:** #475 BLOCKED — 100 clientes HML privados aguardam conexão API/tela (Codex); sem fallback sintético.
+## CURSOR — VIGENTE (#491 Expedição Entregas uniqueKey CI SUCCESS) (2026-11-04 America/Sao_Paulo)
+| **PR** | [#491](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/491) `cursor/expedicao-entregas-uniquekey-392b` |
+| **Tip** | **`524df3390`** · CI SUCCESS (frontend+backend+compose) |
+| **Código** | uniqueKey view/edit/separação/reversa · tip `633fc3df0` + pin date DetalhesEntrega |
+| Classificação | navegação anti-duplicata |
+| Fora | merge/deploy · seed · dados reais |
+**Paralelos verdes:** #476–#490 (#488 Contas · #489 Switcher · #490 Estoque/Compras).
+**Homolog:** #475 BLOCKED.
+**Próximo indep.:** Produção Nova OP uniqueKey · C360 residual · fail-closed residual.
+## CURSOR — #491 pin residual DetalhesEntregaView (2026-11-04 America/Sao_Paulo)
+| **Sobre** | tip `633fc3df0` · CI frontend FAIL |
+| **Causa** | `date-arithmetic` DetalhesEntregaView após uniqueKey reversa |
+| **Fix** | renovar `emittedBeforeSha256` (justificativa uniqueKey) |
+| Fora | merge/deploy · mutação |
+## CURSOR — VIGENTE (Expedição Entregas uniqueKey) (2026-11-04 America/Sao_Paulo)
+| **Candidata #401** | tip **`b888b2c00`** · CI **5684** SUCCESS |
+| **Paralelos verdes** | #476–#490 (#488 Contas · #489 Switcher · #490 Estoque/Compras) |
+| **Este pacote** | `cursor/expedicao-entregas-uniquekey-392b` — anti-duplicata listagem/detalhe |
+| **Delta** | view/edit/separação/reversa com uniqueKey por id |
+| **Evidência** | `docs/evidence/expedicao-entregas-uniquekey-20261104.txt` |
+| Classificação | navegação |
+**Próximo indep.:** CI deste tip · Produção Nova OP uniqueKey · C360 residual.

@@ -8666,3 +8666,22 @@ Remarge #353 ← Codex `e916d467` em `8d0580e1` (branch Codex intacta). Parecer 
 Pacote indep.: `RegiaoAtendimentoForm` — reopen HTTP `updated_at`, `mapRegiaoToForm` anti-wipe aninhados, boundId no submit. Testes `cursor-regiao-reopen` 8 PASS. Sem deploy/carga/merge main.
 (2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #491
+
+## Notas preservadas da PR #491
+## CURSOR — #491 provas + fila (2026-11-04 America/Sao_Paulo)
+- #401 tip `b888b2c00` **não** inclui #488–#493 (uniqueKeys ausentes no tree).
+- #491: provas comportamentais WindowManager (dois cliques, ids distintos, fechar/reabrir).
+- Incorporação seletiva na candidata **somente após aceite Codex**.
+- Homolog: 100 clientes HML privados — Cursor não altera IDs/nomes; API/tela pendente Codex; sem dados públicos.
+## CURSOR — #491 CI SUCCESS (2026-11-04 America/Sao_Paulo)
+- Tip `524df3390` · PR #491 · CI SUCCESS 3/3.
+- Expedição Entregas uniqueKey + pin date DetalhesEntrega. #488–#490 verdes. Homolog #475 BLOCKED.
+- Próximo indep.: Produção Nova OP uniqueKey / C360 residual.
+## CURSOR — #491 pin residual (2026-11-04)
+- CI frontend FAIL: date-arithmetic DetalhesEntregaView. Fixture hash renovado. uniqueKey intacto.
+## CURSOR — Expedição Entregas uniqueKey (2026-11-04 America/Sao_Paulo)
+- #401 tip `b888b2c00`. Branch `cursor/expedicao-entregas-uniquekey-392b`.
+- EntregasListagem + DetalhesEntregaView: uniqueKey view/edit/separacao/reversa.
+- #488–#490 CI SUCCESS. Homolog #475 BLOCKED.
