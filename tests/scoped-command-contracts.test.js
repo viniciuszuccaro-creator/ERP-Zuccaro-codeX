@@ -63,6 +63,15 @@ function invalid(kind, name) {
   return {...data, distribuicao: [{...data.distribuicao[0], valor: false}]};
 }
 const reviewedPresentation = {
+  config: [
+    ["      const confirmado = window.confirm(\"Confirma salvar a configuração financeira logística para o contexto atual?\");", "      const confirmado = window.confirm(\"Confirma salvar a configuracao financeira logistica para o contexto atual?\");"],
+    ["      <CardHeader><CardTitle>Configuração Financeira de Logística</CardTitle></CardHeader>", "      <CardHeader><CardTitle>Configuracao Financeira de Logistica</CardTitle></CardHeader>"],
+    ["            {!contextoValido ? \"Selecione Grupo e Empresa (ambos) para configurar financeiro logistico.\" : \"Seu perfil não tem permissão para alterar esta configuracao.\"}", "            {!contextoValido ? \"Selecione Grupo e Empresa (ambos) para configurar financeiro logistico.\" : \"Seu perfil nao tem permissao para alterar esta configuracao.\"}"],
+    ["              <SelectTrigger aria-label=\"Configuração financeira logística: Selecione…\"><SelectValue placeholder=\"Selecione…\" /></SelectTrigger>", "              <SelectTrigger><SelectValue placeholder=\"Selecione...\" /></SelectTrigger>", 2],
+    ["            <Input type=\"number\" inputMode=\"numeric\" value={form.custo_km} onChange={(e) => setForm({ ...form, custo_km: Math.max(0, Number(e.target.value)||0) })} disabled={!contextoValido || !canEditConfig} />", "            <Input type=\"number\" value={form.custo_km} onChange={(e) => setForm({ ...form, custo_km: Math.max(0, Number(e.target.value)||0) })} disabled={!contextoValido || !canEditConfig} />"],
+    ["            <Input type=\"number\" inputMode=\"numeric\" value={form.dias_vencimento} onChange={(e) => setForm({ ...form, dias_vencimento: Math.max(0, Number(e.target.value)||0) })} disabled={!contextoValido || !canEditConfig} />", "            <Input type=\"number\" value={form.dias_vencimento} onChange={(e) => setForm({ ...form, dias_vencimento: Math.max(0, Number(e.target.value)||0) })} disabled={!contextoValido || !canEditConfig} />"],
+    ["          <Button onClick={() => saveMutation.mutate(form)} disabled={saveMutation.isPending || !contextoValido || !canEditConfig} data-action=\"FinanceiroLogistica.config.salvar\" data-permission=\"Expedicao.FinanceiroLogistica.editar\" data-context-required=\"true\" data-sensitive=\"true\">Salvar Configuração</Button>", "          <Button onClick={() => saveMutation.mutate(form)} disabled={saveMutation.isPending || !contextoValido || !canEditConfig} data-action=\"FinanceiroLogistica.config.salvar\" data-permission=\"Expedicao.FinanceiroLogistica.editar\" data-context-required=\"true\" data-sensitive=\"true\">Salvar Configuracao</Button>"],
+  ],
   stock: [
     ["      if (!podeAnalisar) throw new Error('Sem permissão para executar análise de reposição.');", "      if (!podeAnalisar) throw new Error('Sem permissao para executar analise de reposicao.');"],
     ["        title: 'Análise concluída (sugestão)',\n        description: `${lista.length} produto(s) precisam de reposição`,", "        title: 'Analise concluida (sugestao)',\n        description: `${lista.length} produto(s) precisam de reposicao`,"],
@@ -87,11 +96,12 @@ const reviewedPresentation = {
   ],
 };
 for (const [kind, entry] of Object.entries(entries)) test(`${entry.file}: whole executable remainder frozen before stage43`, () => {
-  let source = commandAuditRemainder('src/components/'+entry.file+'.jsx',read(kind));
-  for (const [current, previous] of reviewedPresentation[kind] ?? []) {
-    assert.equal(source.split(current).length - 1, 1, current);
-    source = source.replace(current, previous);
+  let source = read(kind);
+  for (const [current, previous, count = 1] of reviewedPresentation[kind] ?? []) {
+    assert.equal(source.split(current).length - 1, count, current);
+    source = source.replaceAll(current, previous);
   }
+  source = commandAuditRemainder('src/components/'+entry.file+'.jsx',source);
   if (kind === 'allocation') {
     const replace = (after, before, count) => { assert.equal(source.split(after).length - 1, count); source = source.split(after).join(before); };
     replace('Number(dist.valor) > 0', 'dist.valor > 0', 1);
