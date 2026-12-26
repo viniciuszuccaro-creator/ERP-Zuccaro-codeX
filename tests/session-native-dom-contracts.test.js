@@ -26,10 +26,24 @@ const hashes = [
 ];
 const read=file=>fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n');
 const emit=source=>ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext,jsx:ts.JsxEmit.React,removeComments:true}}).outputText;
+const reviewedPresentation = {
+  "src/components/expedicao/EnvioMensagemAutomatica.jsx": [
+    ["            {!contextoValido ? \"Selecione grupo/empresa e entrega para enviar WhatsApp.\" : \"Seu perfil não tem permissão para enviar WhatsApp.\"}", "            {!contextoValido ? \"Selecione grupo/empresa e entrega para enviar WhatsApp.\" : \"Seu perfil nao tem permissao para enviar WhatsApp.\"}"],
+    ["              <Label htmlFor=\"enviomensagemautom-ou-escreva-uma-mensagem-personalizada\">Ou escreva uma mensagem personalizada:</Label>\n              <Textarea id=\"enviomensagemautom-ou-escreva-uma-mensagem-personalizada\" value={mensagemCustom} onChange={(e) => setMensagemCustom(e.target.value)} placeholder=\"Digite sua mensagem…\" rows={4} className=\"mt-2\" disabled={disabled} />", "              <Label>Ou escreva uma mensagem personalizada:</Label>\n              <Textarea value={mensagemCustom} onChange={(e) => setMensagemCustom(e.target.value)} placeholder=\"Digite sua mensagem...\" rows={4} className=\"mt-2\" disabled={disabled} />"],
+  ],
+  "src/components/expedicao/painel-logistico/DriverChat.jsx": [
+    ["            {!contextoValido ? \"Selecione grupo/empresa para enviar mensagens.\" : \"Seu perfil não tem permissão para enviar mensagens.\"}", "            {!contextoValido ? \"Selecione grupo/empresa para enviar mensagens.\" : \"Seu perfil nao tem permissao para enviar mensagens.\"}"],
+    ["        <Input value={msg} onChange={(e)=>setMsg(e.target.value)} placeholder=\"Escreva uma mensagem…\" className=\"flex-1\" disabled={enviarMutation.isPending || !contextoValido || !canSend} aria-label=\"Escreva uma mensagem…\" />", "        <Input value={msg} onChange={(e)=>setMsg(e.target.value)} placeholder=\"Escreva uma mensagem...\" className=\"flex-1\" disabled={enviarMutation.isPending || !contextoValido || !canSend} />"],
+  ],
+};
 for(const [file,beforeHash] of hashes)test(`${file}: stage45 runtime retained outside exact numeric DOM attributes`,()=>{
   const current = file === 'src/api/localBase44Client.js' ? httpGroupScopeRemainder(read(file)) : read(file);
   const guarded = file === 'src/components/comercial/FechamentoFinanceiroTab.jsx' ? financialUiBoundaryRemainder(file,current) : current;
   let source=nativeDomAttributeRemainder(file,iaResponseValidationRemainder(file,guarded));
+  for (const [after, before] of reviewedPresentation[file] ?? []) {
+    assert.equal(source.split(after).length - 1, 1, after);
+    source = source.replace(after, before);
+  }
   if (file === 'src/components/crm/crmFormSubmission.js') {
     // Reconstituir somente a ordem anterior para verificar o hash do restante.
     const reordered = `validateCrmQuoteOrderResult(row,result,scope);
