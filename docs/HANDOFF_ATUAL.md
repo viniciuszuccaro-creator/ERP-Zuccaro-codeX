@@ -8388,3 +8388,12 @@ A jornada ampliada revoga a permissão no executor logo após a leitura bloquean
 - Continuar Pacote B/C/D independentes; sem merge/deploy.
 ## Checkpoint Cursor — Usuario/Grupo/Centro sky (2026-10-31 America/Sao_Paulo)
 - Pacote indep. ≠ #451. Sem merge.
+
+## Notas preservadas da PR #462
+
+## CURSOR — Pacote D Banco/TipoDespesa/Grupo reopen+sky (2026-10-31 America/Sao_Paulo)
+- Branch `cursor/cadastros-banco-tipodespesa-grupo-reopen-392b` ← #459.
+- `prevIdRef` → `useCadastroRecordState` (id+updated_date+grupo+empresa+contexto); sky+ID técnico.
+- Testes 3+46 PASS. Sem merge/deploy.
+- Pacote A: tip #446 `900a3fcc9` — residual A→B fechado na montagem Codex; unidade×preço/margem-zero já no tip; port #401 só após aceite formal.
+- PRs: OAuth ManagePullRequest BLOCKED — branches pushadas (`pedido-detail-reopen`, `empresa-perfil-sky`, `forma-pagamento-reopen-sky`, esta).
