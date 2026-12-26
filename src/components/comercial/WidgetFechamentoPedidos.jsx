@@ -44,7 +44,7 @@ function readFechamentoActorAndSession(userId = null) {
 export default function WidgetFechamentoPedidos({ empresaId = null }) {
   const { openWindow } = useWindow();
   const [estatisticasIA, setEstatisticasIA] = useState(null);
-  const { empresaAtual, grupoAtual, empresasDoGrupo, filterInContext } = useContextoVisual();
+  const { empresaAtual, grupoAtual, empresasDoGrupo, filterInContext, isLoading: contextoCarregando } = useContextoVisual();
   const { hasPermission } = usePermissions();
   const canOpenFechamento = hasPermission('Comercial', 'Fechamento', 'visualizar')
     || hasPermission('Comercial', 'Pedidos', 'visualizar');
@@ -52,6 +52,10 @@ export default function WidgetFechamentoPedidos({ empresaId = null }) {
   const empresaCtx = empresaId || empresaAtual?.id || null;
   const { actorId, sessionKey } = readFechamentoActorAndSession();
   const contextoValido = Boolean(groupId || empresaCtx);
+  // No grupo, empresasDoGrupo fica [] enquanto a consulta de empresas troca de chave.
+  // Lista e contagem só partem com essa lista já resolvida.
+  const empresasGrupoProntas = Boolean(empresaCtx) || !contextoCarregando;
+  const escopoPronto = contextoValido && empresasGrupoProntas;
   const scopeCriteria = empresaCtx ? { empresa_id: empresaCtx } : {};
   // Mesmo predicado da listagem: no grupo, inclui pedidos só com empresa_id das empresas do grupo.
   const empresaIdsDoGrupo = !empresaCtx && Array.isArray(empresasDoGrupo)
@@ -130,7 +134,7 @@ export default function WidgetFechamentoPedidos({ empresaId = null }) {
       }
       return rows;
     },
-    enabled: contextoValido,
+    enabled: escopoPronto,
   });
 
   const {
@@ -167,7 +171,7 @@ export default function WidgetFechamentoPedidos({ empresaId = null }) {
       }
       return n;
     },
-    enabled: contextoValido && pedidoCountAuthoritative && isSuccessPedidos,
+    enabled: escopoPronto && pedidoCountAuthoritative && isSuccessPedidos,
     staleTime: 0,
     refetchOnMount: 'always',
     retry: 1,

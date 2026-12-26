@@ -26,7 +26,9 @@ function pedido(i, status, daysAgo = 0, auto = false) {
 test('WidgetFechamentoPedidos lista Pedido via filterInContext', () => {
   assert.match(src, /filterInContext\(\s*'Pedido'/);
   assert.doesNotMatch(src, /entities\.Pedido\.list\(/);
-  assert.match(src, /enabled: contextoValido/);
+  assert.match(src, /enabled: escopoPronto/);
+  assert.match(src, /empresasGrupoProntas/);
+  assert.match(src, /contextoCarregando/);
   assert.match(src, /erro de carga ≠ zero/);
 });
 
