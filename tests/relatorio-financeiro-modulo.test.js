@@ -166,3 +166,13 @@ test('título recebido da segunda página entra no total paginado e some na leit
   assert.doesNotMatch(src, /leituraPronta \|\| !contextoValido \|\| !canViewRelatorio/);
   assert.match(src, /canViewRelatorio/);
 });
+
+test('período invertido impede consulta e totais sem ocultar os filtros', () => {
+  const src = readFileSync('src/components/financeiro/RelatorioFinanceiro.jsx', 'utf8');
+  assert.match(src, /const periodoInvalido = Boolean\(periodoInicio && periodoFim && periodoInicio > periodoFim\)/);
+  assert.match(src, /const podeConsultar = contextoValido && canViewRelatorio && !periodoInvalido/);
+  assert.equal([...src.matchAll(/enabled: podeConsultar/g)].length, 2);
+  assert.match(src, /const leituraPronta = podeConsultar && !leituraFalhou && !leituraPendente/);
+  assert.match(src, /data-estado="periodo-invalido"/);
+  assert.match(src, /\{\/\* Filtros \*\/\}[\s\S]*?\{leituraPronta && \(/);
+});
