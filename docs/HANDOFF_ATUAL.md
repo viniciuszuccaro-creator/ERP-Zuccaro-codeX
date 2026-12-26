@@ -16,3 +16,11 @@ recibos no [STATUS_DO_PROJETO](../STATUS_DO_PROJETO.md). O STATUS também indica
 
 Procedimentos: [publicação e retorno](OPERACAO_DEV_VPS.md#publicação-e-retorno-na-vps-teste),
 [migração e conciliação](../PLANO_GO_LIVE.md#migração-e-conciliação-do-legado).
+
+## Notas preservadas da PR #630
+
+- **Preços históricos, montagem para revisão:** a fixture usa o middleware Supabase do ERP com provedor e lookup de perfil sintéticos. Sem token e com token inválido retornaram 401. Cabeçalho de ator divergente retornou 403. A rota segue montada só no ensaio. A proposta operacional é montar o router candidato em `server/src/app.ts` após autenticação, escopo e contexto de banco e antes de `createApiRouter`, para que `/historico` seja resolvido antes de `/:tabelaId`. A revisão do canal deve conferir o delta exato da montagem e os guardas históricos. HD Externo verifica schema e SELECT efetivo no clone antes da habilitação.
+
+- **Preços históricos, guardas do canal:** o CI de `a635d12b` rejeitou mudanças no router operacional protegido. A rota foi isolada em `precosHistoricosCandidate.ts` e o router e a configuração operacionais foram restaurados. A montagem oficial requer revisão do canal de publicação. O ensaio HTTP e 22 testes de integridade passaram localmente.
+
+- **Preços históricos, candidata da Nuvem:** projeção em `server/schema-candidates/precos_ajustes_historicos.sql`, rota candidata GET `/api/v1/tabelas-preco/historico` montada apenas no ensaio Express. Em Express + PGlite, oito eventos em duas páginas, 403 sem permissão, 400 sem Empresa e outra Empresa vazia. Preço oficial, snapshot do Pedido e contagens iguais após a leitura. Corrigida a falha do catálogo canônico movendo o DDL para schema candidato. A validação remota de `a635d12b` está no run `46934222676`. A composição atual requer CI próprio. HD Externo: validar conexão autenticada, contexto e SELECT efetivo no clone antes de habilitar a rota.
