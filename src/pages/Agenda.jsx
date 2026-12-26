@@ -1311,15 +1311,23 @@ function Agenda() {
                     variant="outline"
                     size="sm"
                     onClick={() => {
+                      const inicio = separarDataHoraLocal(visualizandoEvento.data_inicio);
+                      const fim = separarDataHoraLocal(visualizandoEvento.data_fim);
                       setVisualizandoEvento(null);
                       openWindow(EventoForm, {
-                        evento: visualizandoEvento,
+                        evento: {
+                          ...visualizandoEvento,
+                          data_inicio: inicio.data,
+                          hora_inicio: inicio.hora,
+                          data_fim: fim.data,
+                          hora_fim: fim.hora
+                        },
                         windowMode: true,
                         onSubmit: async (data) => {
                           try {
-                            const dataInicio = `${data.data_inicio}T${data.hora_inicio || '00:00'}:00`;
-                            const dataFim = `${data.data_fim}T${data.hora_fim || '23:59'}:00`;
-                            await base44.entities.Evento.update(visualizandoEvento.id, {
+                            const dataInicio = dataHoraEditada(data.data_inicio, data.hora_inicio, visualizandoEvento.data_inicio, '00:00');
+                            const dataFim = dataHoraEditada(data.data_fim, data.hora_fim, visualizandoEvento.data_fim, '23:59');
+                            await updateInContext('Evento', visualizandoEvento.id, {
                               ...data,
                               data_inicio: dataInicio,
                               data_fim: dataFim

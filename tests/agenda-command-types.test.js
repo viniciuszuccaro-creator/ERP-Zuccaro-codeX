@@ -171,3 +171,33 @@ test('Agenda reabre e preserva a data e o instante local no limite do dia', asyn
   assert.equal(escrita[0].data_inicio, original);
 
 });
+
+
+test('Editar visível abre o EventoForm com datas locais e salva ambos os instantes via contexto', async () => {
+  const evento = {
+    id: 'evento-sintetico', titulo: 'Evento sintético',
+    data_inicio: '2026-12-27T01:30:17.000Z',
+    data_fim: '2026-12-27T02:10:37.000Z',
+  };
+  const trecho = source.match(/onClick=\{\(\) => \{\n( +const inicio = separarDataHoraLocal\(visualizandoEvento\.data_inicio\);[\s\S]*?)\n +\}\}/);
+  assert.ok(trecho, 'callback do botão Editar presente');
+  const escritas = [];
+  let formulario;
+  const dependencias = {
+    visualizandoEvento: evento, EventoForm: Symbol('EventoForm'), separarDataHoraLocal, dataHoraEditada,
+    setVisualizandoEvento: () => {}, openWindow: (_componente, props) => { formulario = props; },
+    updateInContext: async (...args) => { escritas.push(args); },
+    queryClient: { invalidateQueries: () => {} }, toast: () => {},
+  };
+  new Function(...Object.keys(dependencias), trecho[1])(...Object.values(dependencias));
+  assert.equal(formulario.evento.id, evento.id);
+  assert.equal(formulario.evento.data_inicio, separarDataHoraLocal(evento.data_inicio).data);
+  assert.equal(formulario.evento.hora_fim, separarDataHoraLocal(evento.data_fim).hora);
+  await formulario.onSubmit(formulario.evento);
+  assert.equal(escritas.length, 1);
+  const [entidade, id, dados] = escritas[0];
+  assert.equal(entidade, 'Evento');
+  assert.equal(id, evento.id);
+  assert.equal(dados.data_inicio, evento.data_inicio);
+  assert.equal(dados.data_fim, evento.data_fim);
+});
