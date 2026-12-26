@@ -19003,3 +19003,17 @@ Correção no existente: `mapRegiaoToForm` + versão `updated_at ?? updated_date
 Próximo independente (sem esperar leitores): continua matriz — HistóricoProdutos ainda `filterInContext("Pedido")` em HTTP; OperadorCaixa/CondicaoComercialForm sem reopen canônico. Coordenar leitores com Codex quando publicar.
 (Atualizado 2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #573
+
+## Notas preservadas da PR #573
+## CURSOR — #573 SeletorEnderecoEntrega CI SUCCESS (2026-11-05 America/Sao_Paulo)
+| **PR / tip** | #573 `f08063a3b` — frontend + backend + compose **SUCCESS** |
+| **Código** | updateInContext Cliente; fail-closed; STALE_SCOPE |
+| **Fila** | #566–#573 SUCCESS · FF #401 aguarda Codex · Homolog BLOCKED |
+| Fora | merge/deploy · VPS · seed · PR ≠ candidata |
+## CURSOR — SeletorEnderecoEntrega escopo (2026-11-05 America/Sao_Paulo)
+| **Branch / PR** | `cursor/expedicao-seletor-endereco-scope-392b` ← #401 `b888b2c00` |
+| **Código** | updateInContext Cliente; fail-closed sem Grupo/Empresa; STALE_SCOPE |
+| **Testes** | `expedicao-seletor-endereco-scope` **2 PASS** |
+| **Fila** | #566–#572 SUCCESS · este PR em CI · FF #401 aguarda Codex |
