@@ -20,7 +20,7 @@ export default function ModeloDocumentoForm({ modelo, modeloDocumento, onSubmit,
   const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
   const scope = useCadastroFormScopeGuard(groupId, empresaAtual?.id || null);
   const podeSalvar = !permissions.isLoading && hasCadastroEntityPermission('ModeloDocumento', dadosIniciais?.id ? 'editar' : 'criar', permissions);
-  const identity = JSON.stringify([dadosIniciais?.id ?? null, dadosIniciais?.updated_date ?? null, groupId, empresaAtual?.id ?? null, contexto]);
+  const identity = JSON.stringify([dadosIniciais?.id ?? null, dadosIniciais?.updated_at ?? dadosIniciais?.updated_date ?? null, groupId, empresaAtual?.id ?? null, contexto]);
   const current = useRef(null);
   current.current = { identity, podeSalvar };
   const [formData, setFormData] = useCadastroRecordState(dadosIniciais || {
@@ -138,8 +138,8 @@ export default function ModeloDocumentoForm({ modelo, modeloDocumento, onSubmit,
   if (windowMode) {
     return (
       <div className="w-full h-full flex flex-col">
-        <div className="flex items-center gap-3 p-4 border-b bg-gradient-to-r from-slate-50 to-slate-100">
-          <FileText className="w-6 h-6 text-slate-600" />
+        <div className="flex items-center gap-3 p-4 border-b bg-gradient-to-r from-sky-50 to-sky-100">
+          <FileText className="w-6 h-6 text-sky-600" />
           <h2 className="text-lg font-bold text-slate-900">
             {dadosIniciais ? 'Editar Modelo' : 'Novo Modelo de Documento'}
           </h2>

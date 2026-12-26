@@ -30,6 +30,7 @@ export default function TransportadoraForm({ transportadora: transportadoraProp,
   const podeEditar = canEdit("Cadastros", "Transportadora") || canEdit("Cadastros", null);
   const podeExcluir = canDelete("Cadastros", "Transportadora") || canDelete("Cadastros", null);
   
+  // Identidade: updated_at HTTP canônico (updated_date sozinho ignorava refresh).
   const [formData, setFormData] = useCadastroRecordState(transportadora || {
     razao_social: '',
     nome_fantasia: '',
@@ -48,7 +49,7 @@ export default function TransportadoraForm({ transportadora: transportadoraProp,
     valor_frete_minimo: 0,
     status: 'Ativo',
     observacoes: ''
-  }, JSON.stringify([transportadora?.id ?? null, transportadora?.updated_date ?? null, grupoAtual?.id ?? null, empresaAtual?.id ?? null]));
+  }, JSON.stringify([transportadora?.id ?? null, transportadora?.updated_at ?? transportadora?.updated_date ?? null, grupoAtual?.id ?? null, empresaAtual?.id ?? null]));
 
   const schema = z.object({
     razao_social: z.string().min(1, 'Razão Social é obrigatória'),
@@ -396,7 +397,17 @@ export default function TransportadoraForm({ transportadora: transportadoraProp,
   );
 
   if (windowMode) {
-    return <div className="w-full h-full bg-white">{content}</div>;
+    return (
+      <div className="w-full h-full bg-white flex flex-col">
+        <div className="flex items-center gap-3 p-4 border-b bg-gradient-to-r from-sky-50 to-sky-100">
+          <Truck className="w-6 h-6 text-sky-600" />
+          <h2 className="text-lg font-bold text-slate-900">
+            {transportadora?.id ? 'Editar Transportadora' : 'Nova Transportadora'}
+          </h2>
+        </div>
+        <div className="flex-1 overflow-auto">{content}</div>
+      </div>
+    );
   }
 
   return content;

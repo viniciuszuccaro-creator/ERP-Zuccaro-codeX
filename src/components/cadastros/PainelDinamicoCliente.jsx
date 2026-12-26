@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -27,6 +27,7 @@ import {
 import { useNavigate } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import usePermissions from "@/components/lib/usePermissions";
+import { useContextoVisual } from "@/components/lib/useContextoVisual";
 import TimelineCliente, { ResumoHistorico } from "@/components/cliente/TimelineCliente";
 import Top10ProdutosCliente from "@/components/comercial/Top10ProdutosCliente";
 import HistoricoOrigemCliente from "@/components/comercial/HistoricoOrigemCliente";
@@ -34,15 +35,137 @@ import { Link } from "react-router-dom";
 import { useWindow } from "@/components/lib/useWindow";
 import CadastroClienteCompleto from "@/components/cadastros/CadastroClienteCompleto";
 import HistoricoProdutosCliente from "@/components/comercial/HistoricoProdutosCliente";
+import GerenciarContatosClienteForm from "@/components/cadastros/GerenciarContatosClienteForm";
+import { toast } from "sonner";
+
+/**
+ * Rascunho do Painel: preferir contatos[] canônico; se HTTP só trouxe escalares
+ * (contatos_escalares incompleto), semear a UI a partir deles — nunca começar
+ * vazio e gravar parcial que nullifica e-mail/telefone/celular existentes.
+ * Escalar não carrega preferência `principal`; não inventar (Codex P2 #4405581334).
+ */
+function seedContatosPainelDraft(cliente) {
+  if (Array.isArray(cliente?.contatos) && cliente.contatos.length > 0) {
+    return cliente.contatos;
+  }
+  const items = cliente?.contatos_escalares?.items;
+  if (Array.isArray(items) && items.length > 0) {
+    return items.map((item) => ({
+      nome: "",
+      tipo: item.tipo || item.canal || "Telefone",
+      valor: item.valor || "",
+      principal: false,
+    }));
+  }
+  return Array.isArray(cliente?.contatos) ? cliente.contatos : [];
+}
+
+function contatoDraftTemCanal(lista, hints) {
+  return (Array.isArray(lista) ? lista : []).some((row) => {
+    const tipo = String(row?.tipo || row?.canal || "").toLowerCase();
+    return hints.some((hint) => tipo.includes(hint));
+  });
+}
+
+/** Remove preferência principal quando há ≥2 canais com valor (fidelidade escalar). */
+function stripPrincipalQuandoMultiCanal(lista) {
+  const next = Array.isArray(lista) ? lista.map((row) => ({ ...row })) : [];
+  const valuedCount = next.filter((row) => String(row?.valor || "").trim() !== "").length;
+  if (valuedCount > 1) {
+    return next.map((row) => ({ ...row, principal: false }));
+  }
+  return next;
+}
+
+/** Garante que escalares já persistidos apareçam na lista antes da projeção HTTP. */
+function ensureContatosPreserveEscalars(lista, cliente) {
+  const next = Array.isArray(lista) ? [...lista] : [];
+  const push = (tipo, valor, hints) => {
+    if (valor == null || String(valor).trim() === "") return;
+    if (contatoDraftTemCanal(next, hints)) return;
+    next.push({
+      nome: "",
+      tipo,
+      valor: String(valor).trim(),
+      principal: false,
+    });
+  };
+  push("E-mail", cliente?.email, ["email", "e-mail"]);
+  push("Telefone", cliente?.telefone, ["telefone", "fone", "phone"]);
+  push("WhatsApp", cliente?.celular, ["celular", "whatsapp", "whats"]);
+  return stripPrincipalQuandoMultiCanal(next);
+}
+
+/**
+ * Serializa gravações de contatos (Codex P2 #4405655243): mutações enfileiram
+ * em ordem; A completa antes de B gravar — evita A tardio sobrescrever B.
+ */
+function createContatosPersistQueue() {
+  let chain = Promise.resolve();
+  return (persistFn) => {
+    const run = chain.then(persistFn, persistFn);
+    chain = run.then(() => undefined, () => undefined);
+    return run;
+  };
+}
 
 /**
  * V21.1.2 - WINDOW MODE READY
  */
 export default function PainelDinamicoCliente({ cliente, isOpen, onClose, windowMode = false }) {
   const [activeTab, setActiveTab] = useState("enderecos");
+  const [contatosDraft, setContatosDraft] = useState(() => seedContatosPainelDraft(cliente));
+  const [contatosSaving, setContatosSaving] = useState(false);
   const navigate = useNavigate();
   const { hasPermission } = usePermissions();
   const { openWindow } = useWindow();
+  const { updateInContext, empresaAtual, grupoAtual, contexto } = useContextoVisual();
+  const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
+  const empresaId = contexto === "empresa" ? empresaAtual?.id : null;
+  const painelScopeKey = JSON.stringify([groupId, empresaId, contexto, cliente?.id ?? null]);
+  const contatosPersistQueueRef = useRef(null);
+  if (!contatosPersistQueueRef.current) {
+    contatosPersistQueueRef.current = createContatosPersistQueue();
+  }
+
+  useEffect(() => {
+    setContatosDraft(seedContatosPainelDraft(cliente));
+  }, [cliente?.id, cliente?.contatos, cliente?.contatos_escalares, painelScopeKey]);
+
+  const persistContatosPainel = (next) => {
+    const incoming = Array.isArray(next) ? next : [];
+    const lista = ensureContatosPreserveEscalars(incoming, cliente);
+    setContatosDraft(lista);
+    return contatosPersistQueueRef.current(async () => {
+      if (!cliente?.id) return { skipped: true, lista };
+      if (!groupId && !empresaId) {
+        toast.error("Selecione grupo ou empresa antes de salvar contatos.");
+        return { skipped: true, lista };
+      }
+      const hasScalars = Boolean(
+        (typeof cliente?.email === "string" && cliente.email.trim())
+        || (typeof cliente?.telefone === "string" && cliente.telefone.trim())
+        || (typeof cliente?.celular === "string" && cliente.celular.trim())
+        || (Array.isArray(cliente?.contatos_escalares?.items) && cliente.contatos_escalares.items.length > 0),
+      );
+      // Sem canais na lista após preservar escalares: bloquear wipe.
+      if (hasScalars && lista.length === 0) {
+        toast.error("Contatos incompletos neste painel. Abra o cadastro completo antes de limpar canais.");
+        return { skipped: true, lista };
+      }
+      setContatosSaving(true);
+      try {
+        await updateInContext("Cliente", cliente.id, { contatos: lista });
+        toast.success("Contatos atualizados.");
+        return { skipped: false, lista };
+      } catch (error) {
+        toast.error(error?.message || "Falha ao salvar contatos.");
+        throw error;
+      } finally {
+        setContatosSaving(false);
+      }
+    });
+  };
 
   const { data: pedidos = [] } = useQuery({
     queryKey: ['pedidos-cliente', cliente?.id],
@@ -307,10 +430,14 @@ export default function PainelDinamicoCliente({ cliente, isOpen, onClose, window
             {/* COLUNA 3: Endereços e Top Produtos */}
             <div className="space-y-4">
               <Tabs value={activeTab} onValueChange={setActiveTab}>
-                <TabsList className="grid w-full grid-cols-4">
+                <TabsList className="grid w-full grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 h-auto gap-1">
                   <TabsTrigger value="enderecos" className="text-xs">
                     <MapPin className="w-3 h-3 mr-1" />
                     Endereços
+                  </TabsTrigger>
+                  <TabsTrigger value="contatos" className="text-xs" data-action="painel-cliente-tab-contatos">
+                    <Phone className="w-3 h-3 mr-1" />
+                    Contatos
                   </TabsTrigger>
                   <TabsTrigger value="produtos" className="text-xs">
                     <Package className="w-3 h-3 mr-1" />
@@ -420,6 +547,27 @@ export default function PainelDinamicoCliente({ cliente, isOpen, onClose, window
                       </CardContent>
                     </Card>
                   )}
+                </TabsContent>
+
+                <TabsContent value="contatos" className="mt-4" data-action="painel-cliente-contatos">
+                  {/* Capacidade recuperada: GerenciarContatosClienteForm já existia no cadastro completo;
+                      aba do Painel estava ausente — fluxo diário Cliente→contatos sem abrir form inteiro. */}
+                  <GerenciarContatosClienteForm
+                    contatos={contatosDraft}
+                    onChange={persistContatosPainel}
+                    persistBusy={contatosSaving}
+                    assertScopeCurrent={() => {
+                      const live = JSON.stringify([
+                        grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null,
+                        contexto === "empresa" ? empresaAtual?.id : null,
+                        contexto,
+                        cliente?.id ?? null,
+                      ]);
+                      if (live !== painelScopeKey) {
+                        throw new Error("Contexto alterado. Reabra o painel do cliente.");
+                      }
+                    }}
+                  />
                 </TabsContent>
 
                 <TabsContent value="produtos" className="mt-4">
