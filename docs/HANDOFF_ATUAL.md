@@ -830,3 +830,22 @@ Stack **#192–#194** CI SUCCESS. #178 `03fd92d2` ainda candidato (não final) �
 Soft contexto expedicao/logistica esgotado no inventário. Sem merge/VPS. Vigília 15min.
 ## CURSOR — Expedição roteirização fail-closed (2026-09-30T16:02Z)
 #193 CI SUCCESS. Draft PR **#194** — mapa contexto∧ + filtros.
+
+## Notas preservadas da PR #195
+
+## CURSOR — vigília #178 (2026-09-30T17:51Z)
+#178 `98820d20` ainda candidato. Sem tip-port. Vigília 15min.
+## CURSOR — vigília #178 (2026-09-30T17:43Z)
+## CURSOR — vigília #178 (2026-09-30T17:36Z)
+## CURSOR — vigília #178 (2026-09-30T17:27Z)
+## CURSOR — vigília #178 (2026-09-30T17:20Z)
+#178 `98820d20` estável — ainda candidato. Sem tip-port. Vigília 15min.
+## CURSOR — vigília #178 (2026-09-30T17:12Z)
+#178 `98820d20` estável — ainda candidato. Sem tip-port. #195 CI OK. Vigília 15min.
+## CURSOR — #195 CI SUCCESS + vigília #178 (2026-09-30T17:05Z)
+Draft PR **#195** CI SUCCESS (`2db2ca6b`). Stack Expedição #192–#195 ok.
+#178 `98820d20` ainda candidato (não final) — sem tip-port. Sem merge/VPS. Vigília 15min.
+## CURSOR — Expedição fluxo consolidado (2026-09-30T17:00Z)
+Draft PR **#195**. Candidata `cursor/expedicao-fluxo-consolidado-392b` sobre tip #194.
+Fluxo: selecionar→separar→romaneio→despachar→parcial/total/ocorrência→pendências.
+Docs: `EXPEDICAO_SEPARACAO_PEDIDO_LEGADO.md`, `EXPEDICAO_FLUXO_CONSOLIDADO_HOMOLOGACAO.md`.
