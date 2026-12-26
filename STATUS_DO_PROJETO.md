@@ -1,3 +1,7 @@
+## Produtos — decisão de permissão tardia
+
+Validação com o componente montado em DOM simulado cobriu botão, cartão, Enter e Espaço. Cada caminho ficou fechado enquanto a decisão estava pendente ou negada e abriu uma vez quando autorizada. Uma resposta positiva do contexto anterior foi descartada após a troca de empresa.
+
 ## #601 — abertura de Produtos e paginação montada
 
 Cartão e teclado acionam o mesmo botão de Produtos que verifica a permissão antes de abrir. A tabela de Cadastros montada em DOM simulado confirmou 40 itens em duas páginas e retorno à primeira página com isolamento na troca de empresa. O CI HML continua pendente.

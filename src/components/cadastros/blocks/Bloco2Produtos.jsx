@@ -269,11 +269,15 @@ export default function Bloco2Produtos({ allCounts, isLoading, searchTerm = "", 
             </CardTitle>
             {/* Gate: canViewEntity + disabled — sem data-permission no Button (evita “Acesso negado” falso). */}
             <Button
+              key={JSON.stringify([user?.id, groupId, empresaId, contexto, produtoBloqueado])}
               ref={produtoAbrirRef}
               type="button"
               size="sm"
               className="bg-sky-600 hover:bg-sky-700 rounded-sm text-xs h-7 shrink-0"
-              onClick={(e) => { e.stopPropagation(); if (!produtoBloqueado) openProdutos(); }}
+              onClick={(e) => {
+                e.stopPropagation();
+                if (!produtoBloqueado && produtoAbrirRef.current?.contains(e.target)) openProdutos();
+              }}
               disabled={produtoBloqueado}
               aria-busy={produtoTileState === "carregando" ? "true" : undefined}
               aria-label={produtoTileState === "carregando" ? "Carregando Produtos" : "Abrir Produtos"}
