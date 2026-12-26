@@ -61,15 +61,19 @@ const reviewedPresentation = {
   ],
 };
 
-// Restore only the exact, independently tested v5 filter conversions for old runtime hashes.
-export function queryKeyMigrationRemainder(file,source){
-  const expected=queryKeyMigrationCalls[file];if(!expected)return source;
+export function queryFilterPresentationRemainder(file, source) {
   const lineEnding = source.includes('\r\n') ? '\r\n' : '\n';
-  for (const [after, before, count] of reviewedPresentation[file]) {
+  for (const [after, before, count] of reviewedPresentation[file] ?? []) {
     const current = after.replaceAll('\n', lineEnding);
     assert.equal(source.split(current).length - 1, count, `${file}: reviewed presentation hunk`);
     source = source.replaceAll(current, () => before.replaceAll('\n', lineEnding));
   }
+  return source;
+}
+
+// Restore only the exact, independently tested v5 filter conversions for old runtime hashes.
+export function queryKeyMigrationRemainder(file,source){
+  const expected=queryKeyMigrationCalls[file];if(!expected)return source;
   source=biometricEvidenceRemainder(file,source);
   source=portalIdentityRemainder(file,source);
   const existing=file==='src/components/portal/AprovacaoComAssinatura.jsx'?{'cliente-portal':1,'orcamentos-aprovados-flag':1}:{};
