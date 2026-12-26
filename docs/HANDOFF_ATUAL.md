@@ -8666,3 +8666,11 @@ Remarge #353 ← Codex `e916d467` em `8d0580e1` (branch Codex intacta). Parecer 
 Pacote indep.: `RegiaoAtendimentoForm` — reopen HTTP `updated_at`, `mapRegiaoToForm` anti-wipe aninhados, boundId no submit. Testes `cursor-regiao-reopen` 8 PASS. Sem deploy/carga/merge main.
 (2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #516
+
+## CURSOR — CentroOperacaoForm escopo (2026-11-05 America/Sao_Paulo)
+- Branch `cursor/cadastros-centro-operacao-scope-392b` = #516 ← #401 tip `b888b2c00`.
+- Tip `e7816afa1`: pin JSX Select/residual + identidade transforms autorizadas; Colaborador via filterInContext.
+- Paralelos #511–#515 CI SUCCESS. Sem FF #401. Homolog BLOCKED.
+- Próximo indep.: próximo form unscoped / uniqueKey (fora checkout #516).
