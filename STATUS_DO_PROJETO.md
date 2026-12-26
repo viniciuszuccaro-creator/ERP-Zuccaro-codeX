@@ -2956,3 +2956,9 @@ Arvore original EXETPS: 1.839 arquivos, 2.438.903.826 bytes, todos equivalentes 
 
 - API e web `117b6ac0`, prontidão HTTP 200, retorno `1936c057` preservado. Agendador recuperado com backup `0940a570` restaurado e verificado no HD. Aceite com login pendente. R2 não executado. [Recibo e roteiro](docs/HANDOFF_ATUAL.md).
 
+
+## Notas preservadas da PR #915
+
+## Fiscal — seleções da calculadora de impostos (20/12/2026)
+#601, origem 7890899170, base `2de2bbc12`. Em `CalculadoraImpostos.jsx`, os seletores de regime e contribuinte agora usam os nomes de entrada de `calcularImpostosItem`. Editar os dados limpa o resultado. Valor e quantidade precisam ser positivos. A tela identifica o FCP fora do total de impostos do item. A tela avisa e bloqueia o envio se o DIFAL, a carga percentual ou o total tiver valor negativo ou não finito. O motor e suas regras permanecem inalterados.
+Em `tests/calculadora-impostos.test.js`, os quatro casos falharam na base e passaram após o ajuste em Node isolado com estado simulado e sem serviços externos. Pendente CI e conferência fiscal dos cenários interestaduais em que o motor local devolve DIFAL negativo. Sem emissão, persistência, alteração de escopo ou permissões, integração ou aceite em HML.
