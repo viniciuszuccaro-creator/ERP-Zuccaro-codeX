@@ -19003,3 +19003,16 @@ Correção no existente: `mapRegiaoToForm` + versão `updated_at ?? updated_date
 Próximo independente (sem esperar leitores): continua matriz — HistóricoProdutos ainda `filterInContext("Pedido")` em HTTP; OperadorCaixa/CondicaoComercialForm sem reopen canônico. Coordenar leitores com Codex quando publicar.
 (Atualizado 2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #576
+
+## Notas preservadas da PR #576
+## CURSOR — #576 AssinaturaEletronicaModal CI SUCCESS (2026-11-05 America/Sao_Paulo)
+| **PR / tip** | #576 `400fa2180` — frontend + backend + compose **SUCCESS** |
+| **Código** | updateInContext Contrato/Pedido; fail-closed; STALE_SCOPE |
+| **Fila** | #566–#576 SUCCESS · FF #401 aguarda Codex · Homolog BLOCKED |
+| Fora | merge/deploy · VPS · seed · PR ≠ candidata |
+## CURSOR — AssinaturaEletronicaModal escopo (2026-11-05 America/Sao_Paulo)
+| **Branch / PR** | `cursor/assinatura-modal-scope-392b` ← #401 `b888b2c00` |
+| **Testes** | `assinatura-eletronica-modal-scope` **2 PASS** |
+| **Fila** | #566–#575 SUCCESS · este PR em CI · FF #401 aguarda Codex |

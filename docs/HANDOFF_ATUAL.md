@@ -8666,3 +8666,13 @@ Remarge #353 ← Codex `e916d467` em `8d0580e1` (branch Codex intacta). Parecer 
 Pacote indep.: `RegiaoAtendimentoForm` — reopen HTTP `updated_at`, `mapRegiaoToForm` anti-wipe aninhados, boundId no submit. Testes `cursor-regiao-reopen` 8 PASS. Sem deploy/carga/merge main.
 (2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #576
+
+## Notas preservadas da PR #576
+## CURSOR — #576 AssinaturaEletronicaModal CI SUCCESS (2026-11-05 America/Sao_Paulo)
+- Tip `400fa2180` SUCCESS. Lote #566–#576 verde. Homolog BLOCKED. FF #401 aguarda Codex.
+## CURSOR — AssinaturaEletronicaModal escopo (2026-11-05 America/Sao_Paulo)
+- Branch `cursor/assinatura-modal-scope-392b` ← #401.
+- updateInContext Contrato/Pedido; STALE_SCOPE. Testes 2 PASS.
+- #566–#575 SUCCESS. Homolog BLOCKED. FF #401 aguarda Codex.
