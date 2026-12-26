@@ -11133,3 +11133,18 @@ Checklist inicial:
 - Branch `cursor/comercial360-onda4-orcamento-ui-versoes-392b` (base #58).
 - Reutiliza tela existente: filtro origem, listar versões, nova versão, listar anexos.
 - RBAC `versionar` fail-closed; sem módulo paralelo.
+
+## Notas preservadas da PR #60
+
+## #60 STATUS REAL — Onda 5 UI Pedido anexos no painel canônico (2026-09-26T19:08Z)
+| Implementado | **SIM** — PedidoCanonicoPanel lista anexos via `listAnexos` |
+| Testado | **SIM** — pedido-frontend-integration 2/2 |
+| CI | **SIM** — frontend+backend SUCCESS (`c73d47c7`) |
+| Mesclado | **NÃO** (empilhada #59→…) |
+## Comercial 360 / Onda 5 - UI anexos Pedido (2026-09-26T19:08Z)
+- Branch `cursor/comercial360-onda5-pedido-ui-anexos-392b` (base #59).
+- Reutiliza painel HTTP e endpoint DAM já existentes; só leitura de metadados no detalhe.
+- Sem módulo/tela paralela. Ready for review. Próximo: registrar/inativar anexos Pedido no cliente HTTP + painel.
+## #59 STATUS REAL — Onda 4 UI Orçamento versões/origem/anexos (2026-09-26T20:02Z)
+| CI | **SIM** — frontend+backend SUCCESS (`6b2f3c21`) |
+- RBAC `versionar` fail-closed; sem módulo paralelo. Próximo: UI anexos Pedido no painel canônico.
