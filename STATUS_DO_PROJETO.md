@@ -13432,3 +13432,14 @@ Diagnóstico: tip #165 verde; canônico tinha só resumo texto; PDF Orçamento j
 | Escopo | normalize/params UI; HTTP query; repo `data_entrega_solicitada`; De>Até/data inválida → 422; meta `listDataEntregaFilterFailClosed` |
 | Testes | comercial-list + pedido-http-client + frontend-integration; runtime09/08c/07b |
 | Próximo | Pedido status transition confirm+motivo **ou** histórico empty/error; depois BLOCKED até 032/CostPort/anexo |
+
+## Notas preservadas da PR #173
+
+## AUTÔNOMO — tip Pedido status confirm+motivo (pós-#172) (2026-09-30T00:10Z)
+| Choice | **Pedido avanço de status com confirmação** fail-closed (dialog + motivo opcional ≤500; sem one-click) |
+| Branch | `cursor/comercial360-onda5-pedido-status-confirm-392b` |
+| Draft PR | **#173** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/173 |
+| Base | tip #172 filtro data entrega |
+| Escopo | `evaluatePedidoStatusTransitionUiGate` + `evaluatePedidoStatusMotivoUiGate`; dialog; meta `statusTransitionConfirmFailClosed` |
+| Testes | pedido-ui + comercial-list + runtime09/08c/07b |
+| Próximo | Histórico Pedido empty/error **ou** BLOCKED até 032/CostPort/anexo |
