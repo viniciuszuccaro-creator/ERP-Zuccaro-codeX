@@ -1,3 +1,4 @@
+import {purchaseOrderPresentationHunks} from './helpers/purchaseOrderPresentationHunks.js';
 import {portalDocumentsPresentationRemainder} from './helpers/portalDocumentsPresentationRemainder.js';
 import {empresaFormPresentationRemainder} from './helpers/empresaFormPresentationRemainder.js';
 import { organizacionalSourceForPath } from './helpers/organizacionalRemainder.js';
@@ -165,18 +166,7 @@ const reviewedPresentationHunks = {
     ['<Check className="w-4 h-4" aria-hidden />', '<Check className="w-4 h-4" />'],
     ['<X className="w-4 h-4" aria-hidden />', '<X className="w-4 h-4" />'],
   ],
-  'src/components/compras/OrdensCompraTab.jsx': [
-    ['Auditoria obrigatória falhou para ordem de compra.', 'Auditoria obrigatoria falhou para ordem de compra.'],
-    ...[
-      'aprovar OC.', 'enviar OC ao fornecedor.', 'receber OC.',
-      'receber', 'criar', 'aprovar', 'enviar', 'avaliar',
-    ].map(action => ["'Sem permissão para " + action + "'", "'Sem permissao para " + action + "'"]),
-    [' role="status" aria-live="polite">Nenhuma ordem de compra encontrada</p>', '>Nenhuma ordem de compra encontrada</p>'],
-    ['type="number" inputMode="decimal"', 'type="number"'],
-    ['type="number" inputMode="numeric"', 'type="number"'],
-    ...['fornecedor', 'condicao_pagamento', 'forma_pagamento']
-      .map(field => [' id="' + field + '">', '>']),
-  ],
+  'src/components/compras/OrdensCompraTab.jsx': purchaseOrderPresentationHunks,
   'src/components/estoque/RelatoriosEstoque.jsx': [
     ['Falha ao auditar relatórios de estoque:', 'Falha ao auditar relatorios de estoque:'],
     ['confirme permissão para visualizar relatórios de estoque.', 'confirme permissao para visualizar relatorios de estoque.'],

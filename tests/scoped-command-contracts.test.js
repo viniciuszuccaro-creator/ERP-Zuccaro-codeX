@@ -1,3 +1,4 @@
+import {purchaseOrderPresentationHunks} from './helpers/purchaseOrderPresentationHunks.js';
 import test from 'node:test';
 import {commandAuditRemainder} from './helpers/commandAuditRemainder.js';
 import assert from 'node:assert/strict';
@@ -63,6 +64,7 @@ function invalid(kind, name) {
   return {...data, distribuicao: [{...data.distribuicao[0], valor: false}]};
 }
 const reviewedPresentation = {
+  purchase: purchaseOrderPresentationHunks,
   cashier: [
     ["        throw new Error(\"Sem permissão para enviar títulos ao caixa.\");", "        throw new Error(\"Sem permissao para enviar titulos ao caixa.\");"],
     ["      const confirmado = window.confirm(`Enviar ${lista.length} título(s) para o Caixa? Total R$ ${formatCurrency(total)}. Esta ação será auditada.`);", "      const confirmado = window.confirm(`Enviar ${lista.length} titulo(s) para o Caixa? Total R$ ${formatCurrency(total)}. Esta acao sera auditada.`);"],
@@ -113,6 +115,13 @@ const reviewedPresentation = {
     ["            data-action=\"estoque-solicitacoes-busca\"\n", ""],
     ["          <Table aria-label=\"Tabela Solicitações\">", "          <Table>"],
     ["            <p className=\"text-slate-500\" role=\"status\" aria-live=\"polite\">Nenhuma solicitação encontrada</p>", "            <p className=\"text-slate-500\">Nenhuma solicitação encontrada</p>"],
+  ],
+  crm: [
+    ["      if (!canConvert) throw new Error(\"Sem permissão para converter oportunidade.\");", "      if (!canConvert) throw new Error(\"Sem permissao para converter oportunidade.\");"],
+    ["            type=\"search\"\n            autoComplete=\"off\"\n            spellCheck={false}\n            aria-label=\"Buscar oportunidades por título, cliente ou código\"\n", ""],
+    ["            placeholder=\"Buscar título, cliente ou código…\"", "            placeholder=\"Buscar título, cliente ou código\""],
+    ["            data-action=\"crm-oportunidades-busca\"\n", ""],
+    ["          <p className=\"p-6 text-sm text-slate-500\" role=\"status\" aria-live=\"polite\">Nenhuma oportunidade no contexto atual.</p>", "          <p className=\"p-6 text-sm text-slate-500\">Nenhuma oportunidade no contexto atual.</p>"],
   ],
   funnel: [
     ["  if (isLoading) return <div className=\"p-6\" role=\"status\" aria-live=\"polite\" aria-busy=\"true\">Carregando funil...</div>;", "  if (isLoading) return <div className=\"p-6\">Carregando funil...</div>;"],
