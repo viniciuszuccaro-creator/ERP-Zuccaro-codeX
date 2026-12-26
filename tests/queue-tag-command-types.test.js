@@ -22,6 +22,16 @@ const reviewedPresentation = {
     ['confirme permissão de atendimento para visualizar a fila.', 'confirme permissao de atendimento para visualizar a fila.'],
     ['<p role="status" aria-live="polite">Nenhuma conversa aguardando atendimento</p>', '<p>Nenhuma conversa aguardando atendimento</p>'],
   ],
+  [chat]: [
+    ['Contexto (grupo+empresa) ou permissão obrigatória para o chatbot.', 'Contexto (grupo+empresa) ou permissao obrigatoria para o chatbot.'],
+    ['Selecione grupo/empresa e garanta permissão de atendimento', 'Selecione grupo/empresa e garanta permissao de atendimento'],
+    [' role="status" aria-live="polite">Nenhum intent configurado', '>Nenhum intent configurado', 2],
+    ['<div className="text-center py-12 text-slate-400" role="status">', '<div className="text-center py-12 text-slate-400">'],
+    ['<Bot className="w-16 h-16 mx-auto mb-3 opacity-30" aria-hidden />', '<Bot className="w-16 h-16 mx-auto mb-3 opacity-30" />'],
+    ['type="text"\n                autoComplete="off"\n                spellCheck={true}\n                aria-label="Mensagem do chatbot"\n                ', ''],
+    ['placeholder="Digite sua mensagem…"', 'placeholder="Digite sua mensagem..."'],
+    ['\n                data-action="chatbot-mensagem"', ''],
+  ],
 };
 for(const [file,hash] of [
   [policy,'205bfcc4ae90b8a0665f8e1896b6e33812e2c5e5c39dd7f0dc0e320cf4c18d51'],
@@ -33,9 +43,9 @@ for(const [file,hash] of [
   let source = fs.readFileSync(file, 'utf8');
   if (reviewedPresentation[file]) {
     source = source.replace(/\r\n/g, '\n');
-    for (const [current, previous] of reviewedPresentation[file]) {
-      assert.equal(source.split(current).length - 1, 1, current);
-      source = source.replace(current, previous);
+    for (const [current, previous, count = 1] of reviewedPresentation[file]) {
+      assert.equal(source.split(current).length - 1, count, current);
+      source = source.replaceAll(current, previous);
     }
   }
   const output=ts.transpileModule(readBoundaryRemainder(file,source),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext,jsx:ts.JsxEmit.React,removeComments:true}}).outputText;
