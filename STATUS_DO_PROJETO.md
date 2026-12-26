@@ -19003,3 +19003,32 @@ Correção no existente: `mapRegiaoToForm` + versão `updated_at ?? updated_date
 Próximo independente (sem esperar leitores): continua matriz — HistóricoProdutos ainda `filterInContext("Pedido")` em HTTP; OperadorCaixa/CondicaoComercialForm sem reopen canônico. Coordenar leitores com Codex quando publicar.
 (Atualizado 2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #475
+
+## Notas preservadas da PR #475
+## CURSOR — VIGENTE (homologação privada + dados reais) (2026-11-03 America/Sao_Paulo)
+| **Decisão** | Codespace privado para teste com dados reais autorizados → promoção VPS só pós-aceite |
+| **Branch / PR** | `cursor/homolog-privada-decisao-fila-392b` = **#475** |
+| **CI tip** | `ee582093` **SUCCESS 3/3** |
+| **Base** | #401 `b888b2c00` |
+| **Código candidata** | #401 tip `b888b2c00` (CI SUCCESS Contatos); pacotes limpos #471/#473/#474 aguardam Codex |
+| **Evidência sanitizada** | `docs/evidence/homolog-privada-decisao-gate-20261103.txt` |
+| **Codespace neste agente** | **BLOCKED** — `gh codespace` HTTP 403; sem Docker; sem path legado Codespace |
+| **Legado VPS** | destino `/root/erp-private/centralizacao-legado-20261023` (recibo hist. 2836 / 48 359 509 373 B) — **não recontado** aqui; SSH secrets UNSET |
+| **Prévia real** | BLOCKED até ambiente isolado ≠ operacional + RBAC canônico + integrações externas desligadas |
+| **Registros ERP novo** | ≠ legado; fonte Base44/URL hist. — reconectar canal (OPERACAO); sem seed |
+| **GitHub** | só código; **proibido** dados reais / exports / credenciais / CI logs |
+| Fora | merge main · deploy · carga operacional · cobrança · prévia→banco prod |
+**Retomada Codespace:** proprietário no Codespace único com franquia **ou** grant API Codespaces a este agente.  
+**Retomada legado:** secrets `ERP_DEV_VPS_SSH_*` + hostkey verified **ou** console Codespace já autenticado.  
+**Próximo:** `@codex review` #475 · retomada Codespace/legado (gates) · #471/#473/#474 Codex.
+| **HEAD docs** | `b888b2c00` — STATUS + P1 assertScopeCurrent |
+| **Código runtime prévio** | `ae4fdc86f` P2 · `dbbee42ea` P1 · `749bc0201` stage54 · `e340e170` assertScope |
+| **CI SUCCESS tip** | `b888b2c00` 3/3 — própria do SHA |
+| **Parecer Codex Contatos** | tip limpo (assertScope) |
+| **Composto aceito** | `075fc2260` = FF #446+#453+#454+pedido-detail |
+| **Branch / PR** | `cursor/composicao-397-342-prep-392b` = **#401** |
+| **Preservado** | Contatos/contagens · `src/api` · `server/src` · RBAC |
+**Não repetir:** port #453/#446; nova candidata paralela.  
+**Próximo:** fold seletivo sky #455–#468 · homologação privada (bloco vigente acima).

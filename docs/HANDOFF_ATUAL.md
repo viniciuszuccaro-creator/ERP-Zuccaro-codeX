@@ -8666,3 +8666,22 @@ Remarge #353 ← Codex `e916d467` em `8d0580e1` (branch Codex intacta). Parecer 
 Pacote indep.: `RegiaoAtendimentoForm` — reopen HTTP `updated_at`, `mapRegiaoToForm` anti-wipe aninhados, boundId no submit. Testes `cursor-regiao-reopen` 8 PASS. Sem deploy/carga/merge main.
 (2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #475
+
+## Notas preservadas da PR #475
+## CURSOR — homologação privada #475 CI SUCCESS (2026-11-03 America/Sao_Paulo)
+- Tip `ee582093` CI SUCCESS 3/3 — decisão homolog/dados reais na fila canônica.
+- Gates Codespace/legado/Base44 permanecem BLOCKED neste agente (retomada no STATUS).
+- Sem dados reais no Git. Sem merge/deploy/carga.
+## CURSOR — homologação privada + dados reais (2026-11-03 America/Sao_Paulo)
+- Decisão do proprietário incorporada à fila: Codespace isolado com dados reais autorizados;
+  depois promoção VPS com versão+lotes aceitos. GitHub = código; dados reais fora do repo/CI.
+- Codespace neste agente Cursor Cloud: **BLOCKED** (`gh codespace` 403). Sem Docker local;
+  harness canônico continua o do Codespace do proprietário (OPERACAO — prévia; histórico = sintético).
+- Legado: reutilizar `/root/erp-private/centralizacao-legado-20261023` (recibo 2836/48 359 509 373);
+  sem retransferir HD. Canal SSH deste executor: secrets UNSET → conferência de disponibilidade **pendente**.
+- Recuperação registros ERP novo ≠ import legado: Base44/URL `erp-integra-eabbae52.base44.app`;
+  classificar oculto/API/outro destino/ausente/fonte inacessível; sem seed para contagens das imagens.
+- Evidência: `docs/evidence/homolog-privada-decisao-gate-20261103.txt`. Pacotes código limpos
+  #471/#473/#474 seguem independentes. Sem merge/deploy/carga operacional.
