@@ -993,3 +993,15 @@ Próximo após este: Onda 4 slice **sem** 025–028. Sem merge/VPS. Sem Codex/#1
 | Abrir PR | https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-delivery-address-392b...cursor/comercial360-onda3-simular-dirty-392b?expand=1 |
 | Meta | `simulacaoDirtyFailClosed` + **Pedido backend HTTP is active** |
 | Colisão | B/C já no stack; margem #47; anexos/PDF #52–#62 |
+
+## Notas preservadas da PR #145
+
+## LOTE CURSOR — list search/filter fail-closed (pós-#144) (2026-09-29T18:20Z)
+| Choice | **A** list search/filter: empty busca ≠ erro; queryKey tenant+filters; sanitize na policy |
+| Branch | `cursor/comercial360-onda3-list-search-392b` |
+| Base | `#144` tip `01ee61de` (`cursor/comercial360-onda3-simular-dirty-392b`) |
+| Tip | `dbe72104` (`dbe7210426534a2f6571b2a1dfaf25d68d712648`) |
+| Draft PR | BLOCKED createPullRequest — compare: https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-simular-dirty-392b...cursor/comercial360-onda3-list-search-392b?expand=1 |
+| Abrir PR | https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-simular-dirty-392b...cursor/comercial360-onda3-list-search-392b?expand=1 |
+| Meta | `listSearchFilterFailClosed` + **Pedido backend HTTP is active** |
+| Colisão | #136 base; dirty #144; margem #47; anexos/PDF #52–#62 |
