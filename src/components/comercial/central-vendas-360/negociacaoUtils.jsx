@@ -87,7 +87,14 @@ const itemNormalizado = (item, tipo, indice) => {
 };
 
 export function orcamentoParaNegociacao(orcamento) {
-  const itens = (orcamento.itens || []).map((item, i) => itemNormalizado(item, 'revenda', i));
+  const itens = (orcamento.itens || []).map((item, i) => {
+    const subtotal = numero(item.subtotal ?? numero(item.quantidade) * numero(item.valor_unitario ?? item.preco_unitario));
+    return itemNormalizado({
+      ...item,
+      unidade: item.unidade ?? item.unidade_sigla,
+      valor_total: item.total ?? item.valor_total ?? (item.desconto != null ? subtotal - numero(item.desconto) : undefined),
+    }, 'revenda', i);
+  });
   const totais = totalizarItens(itens);
   const hoje = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
   const vencido = orcamento.status === 'Pendente' && orcamento.data_validade && orcamento.data_validade.slice(0, 10) < hoje;
@@ -109,7 +116,12 @@ export function orcamentoParaNegociacao(orcamento) {
     itens,
     condicao_pagamento: orcamento.condicoes_pagamento || '—',
     prazo: orcamento.prazo_entrega || '—',
-    totais: { ...totais, total: orcamento.valor_total != null ? numero(orcamento.valor_total) : totais.total },
+    totais: {
+      ...totais,
+      produtos: numero(orcamento.subtotal ?? totais.produtos),
+      desconto: numero(orcamento.desconto ?? totais.desconto),
+      total: numero(orcamento.total ?? orcamento.valor_total ?? totais.total),
+    },
     editavel: orcamento.status === 'Pendente',
   };
 }

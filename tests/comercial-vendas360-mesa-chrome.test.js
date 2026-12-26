@@ -4,11 +4,9 @@ import http from 'node:http';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { execFile } from 'node:child_process';
-import { promisify } from 'node:util';
+import { spawn } from 'node:child_process';
 import esbuild from 'esbuild';
 
-const execFileAsync = promisify(execFile);
 const ROOT = path.resolve('.');
 
 test('central-vendas-360 mesa, grid, tabela, rodape e validacao renderizam em Chrome real', async () => {
@@ -26,7 +24,7 @@ test('central-vendas-360 mesa, grid, tabela, rodape e validacao renderizam em Ch
     if (typeof window.ResizeObserver === 'undefined') {
       window.ResizeObserver = class { observe() {} unobserve() {} disconnect() {} };
     }
-    import React, { useState } from 'react';
+    import React, { useEffect, useState } from 'react';
     import { createRoot } from 'react-dom/client';
     import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
     import { UserProvider } from '@/components/lib/UserContext';
@@ -50,11 +48,20 @@ test('central-vendas-360 mesa, grid, tabela, rodape e validacao renderizam em Ch
       status: 'Pendente',
       data_validade: '2026-12-31',
       condicoes_pagamento: '30 dias',
-      itens: [{ id: 'i1', descricao: 'Viga I 150', quantidade: 4, valor_unitario: 250, valor_total: 1000, tipo: 'fabricacao' }],
+      subtotal: '150.000000',
+      desconto: '20.000000',
+      total: '130.000000',
+      itens: [
+        { id: 'i1', descricao: 'Viga I 150', quantidade: '2.000000', preco_unitario: '50.000000', desconto: '20.000000', subtotal: '100.000000', total: '80.000000', tipo: 'fabricacao' },
+        { id: 'i2', descricao: 'Viga sem desconto', quantidade: '1.000000', preco_unitario: '50.000000', subtotal: '50.000000', total: '50.000000', tipo: 'fabricacao' },
+      ],
     });
 
     function App() {
       const [itens, setItens] = useState(negOrc.itens);
+      useEffect(() => {
+        fetch('/report', { method: 'POST', body: document.getElementById('v360-mesa-root').innerHTML });
+      }, []);
 
       return (
         <div id="v360-mesa-root" className="p-4 space-y-4">
@@ -120,7 +127,16 @@ test('central-vendas-360 mesa, grid, tabela, rodape e validacao renderizam em Ch
   });
 
   const jsCode = fs.readFileSync(outJs, 'utf8');
+  let report;
+  const rendered = new Promise((resolve) => { report = resolve; });
   const server = http.createServer((req, res) => {
+    if (req.url === '/report' && req.method === 'POST') {
+      let html = '';
+      req.setEncoding('utf8');
+      req.on('data', (chunk) => { html += chunk; });
+      req.on('end', () => { res.end(); report(html); });
+      return;
+    }
     if (req.url === '/bundle.js') {
       res.writeHead(200, { 'Content-Type': 'application/javascript' });
       res.end(jsCode);
@@ -133,18 +149,29 @@ test('central-vendas-360 mesa, grid, tabela, rodape e validacao renderizam em Ch
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const { port } = server.address();
 
+  const browser = spawn(process.env.CHROME_BIN || '/usr/bin/google-chrome', [
+    '--headless', '--no-sandbox', '--disable-gpu',
+    '--user-data-dir=' + path.join(tmpDir, 'chrome'), `http://127.0.0.1:${port}/`,
+  ], { stdio: 'ignore' });
+  let timeout;
   try {
-    const { stdout } = await execFileAsync(
-      '/usr/bin/google-chrome',
-      ['--headless', '--no-sandbox', '--disable-gpu', '--virtual-time-budget=3000', '--dump-dom', `http://127.0.0.1:${port}/`],
-      { maxBuffer: 20 * 1024 * 1024 }
-    );
+    const html = await Promise.race([rendered, new Promise((_, reject) => {
+      timeout = setTimeout(() => reject(new Error('Chrome não confirmou a renderização')), 30000);
+      browser.once('error', reject);
+      browser.once('exit', (code) => reject(new Error(`Chrome encerrou antes da renderização (${code})`)));
+    })]);
+    const stdout = html.replaceAll('&nbsp;', ' ');
     assert.ok(stdout.includes('ORC-0150'), `Deveria renderizar TabelaNegociacoes. DOM: ${stdout.slice(0, 600)}`);
     assert.ok(stdout.includes('Corte e Dobra / Montagem'), 'Deveria renderizar ItensNegociacaoGrid');
     assert.ok(stdout.includes('Viga I 150'), 'Deveria renderizar ItemNegociacaoLinha');
     assert.ok(stdout.includes('Fechamento: pronto'), 'Deveria renderizar PainelValidacaoFechamento');
-    assert.ok(stdout.includes('Total da negociação'), 'Deveria renderizar RodapeNegociacao');
+    assert.match(stdout, /Viga I 150[\s\S]*?R\$\s*80,00/, 'A linha deve mostrar o total com desconto');
+    assert.match(stdout, /Desconto: R\$\s*20,00[\s\S]*?Total: R\$\s*130,00/, 'A grade deve somar os dois itens');
+    assert.match(stdout, /Viga sem desconto[\s\S]*?R\$\s*50,00/, 'A linha deve mostrar o total sem desconto');
+    assert.match(stdout, /Total da negociação[\s\S]*?R\$\s*130,00/, 'O rodapé deve mostrar o total oficial');
   } finally {
+    clearTimeout(timeout);
+    browser.kill();
     server.closeAllConnections?.();
     server.close();
     fs.rmSync(tmpDir, { recursive: true, force: true });
