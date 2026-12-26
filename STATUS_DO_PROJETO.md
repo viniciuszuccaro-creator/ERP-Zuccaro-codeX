@@ -19003,3 +19003,24 @@ Correção no existente: `mapRegiaoToForm` + versão `updated_at ?? updated_date
 Próximo independente (sem esperar leitores): continua matriz — HistóricoProdutos ainda `filterInContext("Pedido")` em HTTP; OperadorCaixa/CondicaoComercialForm sem reopen canônico. Coordenar leitores com Codex quando publicar.
 (Atualizado 2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #465
+
+## Notas preservadas da PR #465
+## CURSOR — VIGENTE (TabelaPrecoFormCompleto sky+ID) (2026-11-02 America/Sao_Paulo)
+| **Branch / PR** | `cursor/cadastros-tabela-preco-completo-sky-392b` = **#465** (indep. ← #401 `b888b2c0`) |
+| **Código tip** | `3a93037b` — windowMode sky + ID técnico |
+| **CI SUCCESS tip** | `3a93037b` 3/3 — runs [41468639741](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/41468639741) / [41468589596](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/41468589596) |
+| **Parecer Codex** | tip `3a93037b` — “no major issues” (limpo) |
+| **Pin IA price** | remainder `2013dee7103ca4768e0e965fb9770ccb9751adfa27a73c52882ed5fc6bbc8ca3` |
+| **Testes locais** | sky + ia-consumer **27 PASS** |
+| **#401 / #464** | `b888b2c0` / `96852279` CI SUCCESS — `@codex review` pedido |
+| **Irmãs** | #466 Cliente · #467 Fornecedor · #468 Detalhes densidade (CI) |
+| Fora | merge main · deploy · VPS · re-port #446/#453 · dados legado/seed |
+**Próximo:** owner fold seletivo · indep. C360/#468 · dados BLOCKED (fonte pré-perda).
+| **HEAD docs** | `b888b2c0` — STATUS + P1 assertScopeCurrent |
+| **Código runtime prévio** | `ae4fdc86f` P2 hostWindowMode · `dbbee42ea` P1 filterInContextRef · `749bc0201` stage54 · `e340e170` assertScope |
+| **CI SUCCESS tip** | `b888b2c0` 3/3 (frontend+backend+compose) — própria do SHA; ≠ herdar ancestral |
+| **Parecer Codex P1+P2** | tip `70a333197` — “no major issues” /6548107136 (pré-stage54; deltas Contatos pós-parecer) |
+**Delta tip:** P1 #4425981924 — `assertScopeCurrent` alinhado a `buildPainelContatosScopeKey` (ator+sessão); seams Contatos **15 PASS**.
+**Próximo:** `@codex review` deltas Contatos guard · indep. cadastros sky (#455–#464 CI SUCCESS) / C360 residual.
