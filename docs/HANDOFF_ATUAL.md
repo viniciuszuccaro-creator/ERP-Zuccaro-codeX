@@ -1232,3 +1232,9 @@ Draft PR **#170** empilhada em #169: Orçamento detalhe snapshot gap fail-closed
 Draft PR **#171** empilhada em #170 (`cursor/comercial360-onda5-orcamento-cancel-motivo-392b`):
 Orçamento cancel exige motivo 3–500 fail-closed (paridade Pedido #164).
 Testes UI 44/44 + runtime HTTP 23/23. Sem merge/VPS.
+
+## Notas preservadas da PR #172
+
+## AUTÔNOMO — tip Pedido filtro data entrega (2026-09-29T23:55Z)
+Draft PR **#172** empilhada em #171 (`cursor/comercial360-onda5-pedido-entrega-filter-392b`):
+listagem Pedido filtra `data_entrega_solicitada` De/Até fail-closed. Sem merge/VPS.

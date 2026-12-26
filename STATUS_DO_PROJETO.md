@@ -13421,3 +13421,14 @@ Diagnóstico: tip #165 verde; canônico tinha só resumo texto; PDF Orçamento j
 | Testes | `orcamento-ui`+`pedido-ui` 44/44; runtime07b/08c/09 23/23; `git diff --check` OK |
 | Colisão | CostPort invent BLOCKED; CreditPort 032; anexos; sem Codex/merge/VPS |
 | Próximo | Onda 5 residual só com migration/origem/anexo **ou** Onda 6 se 032 |
+
+## Notas preservadas da PR #172
+
+## AUTÔNOMO — tip Pedido filtro data entrega De/Até (pós-#171) (2026-09-29T23:55Z)
+| Choice | **Pedido listagem `dataEntregaDe`/`dataEntregaAte`** fail-closed (paridade validade Orçamento; sem migration) |
+| Branch | `cursor/comercial360-onda5-pedido-entrega-filter-392b` |
+| Draft PR | **#172** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/172 |
+| Base | tip #171 Orçamento cancel motivo |
+| Escopo | normalize/params UI; HTTP query; repo `data_entrega_solicitada`; De>Até/data inválida → 422; meta `listDataEntregaFilterFailClosed` |
+| Testes | comercial-list + pedido-http-client + frontend-integration; runtime09/08c/07b |
+| Próximo | Pedido status transition confirm+motivo **ou** histórico empty/error; depois BLOCKED até 032/CostPort/anexo |
