@@ -1005,3 +1005,15 @@ Próximo após este: Onda 4 slice **sem** 025–028. Sem merge/VPS. Sem Codex/#1
 | Abrir PR | https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-simular-dirty-392b...cursor/comercial360-onda3-list-search-392b?expand=1 |
 | Meta | `listSearchFilterFailClosed` + **Pedido backend HTTP is active** |
 | Colisão | #136 base; dirty #144; margem #47; anexos/PDF #52–#62 |
+
+## Notas preservadas da PR #146
+
+## LOTE CURSOR — tenant cache fail-closed (pós-#145) (2026-09-29T18:30Z)
+| Choice | **C** tenant switch limpa form/list cache comercial fail-closed |
+| Branch | `cursor/comercial360-onda3-tenant-cache-392b` |
+| Base | `#145` tip `73279042` (`cursor/comercial360-onda3-list-search-392b`) |
+| Tip | `c484194d` (`c484194df2ea9c3a115dcbc5ad11383114086962`) |
+| Draft PR | **#146** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/146 |
+| Abrir PR | https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-list-search-392b...cursor/comercial360-onda3-tenant-cache-392b?expand=1 |
+| Meta | `tenantCacheFailClosed` + **Pedido backend HTTP is active** |
+| Colisão | A/B fracos; margem #47; anexos/PDF #52–#62; stack #126–#145 |

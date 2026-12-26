@@ -12876,3 +12876,21 @@ Diagnóstico de escolha: limpeza de preview já existia, mas **Salvar seguia lib
 Arquivos: `comercialListHttpUiPolicy.js`, `OrcamentosTab.jsx`, `PedidoCanonicoPanel.jsx`, `server/src/api/router.ts`, tests list/orcamento + runtime07b/08c/09, `STATUS_DO_PROJETO.md`, `docs/HANDOFF_ATUAL.md`.
 Diagnóstico de escolha: #136 cobria empty≠error básico; faltava sanitize/normalize de filtros, queryKey com filters na policy, empty message filtrado vs sem filtro no Pedido, e meta `listSearchFilterFailClosed` — maior gap seguro pós-#144 sem tocar #47/#52–#62.
 | Draft PR | **#145** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/145 — abrir via compare: https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-pedido-cancel-392b...cursor/comercial360-onda3-list-failclosed-392b?expand=1 |
+
+## Notas preservadas da PR #146
+
+## LOTE CURSOR — tenant cache fail-closed (pós-#145 list-search) (2026-09-29T18:30Z)
+| Choice | **C** Troca de tenant limpa form/list cache comercial fail-closed |
+| Branch | `cursor/comercial360-onda3-tenant-cache-392b` |
+| Base | `origin/cursor/comercial360-onda3-list-search-392b` tip `73279042` (#145) |
+| Tip | `c484194d` (`c484194df2ea9c3a115dcbc5ad11383114086962`) |
+| Draft PR | **#146** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/146 |
+| Abrir PR | https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-list-search-392b...cursor/comercial360-onda3-tenant-cache-392b?expand=1 |
+| Push | `origin/cursor/comercial360-onda3-tenant-cache-392b` |
+| Escopo | Policy: `clearComercialHttpCacheOnTenantSwitch` + reset Orçamento/Pedido (descarta dirty/diálogos/snapshots sem prompt); wire `OrcamentosTab` + `PedidoCanonicoPanel`; meta `tenantCacheFailClosed`; sem migration |
+| Meta | `tenantCacheFailClosed` + note preserva **Pedido backend HTTP is active** |
+| Testes | comercial-list-http-ui-policy **14/14**; orcamento/alcada/simulacao/pedido UI **61/61**; runtime07b+08c+09 **23/23**; server typecheck PASS; `git diff --check` PASS |
+| Colisão | A duplicar sem endpoint; B print legado; margem #47 OPEN; anexos/PDF #52–#62; stack #126–#145; sem Codex/#104/#48; sem merge/VPS; sem 025–028 |
+| Próximo | Margem UI **pós-#47** **ou** Onda 4 slice sem 025–028 **ou** polish independente (imprimir/resumo texto Pedido canônico) |
+Diagnóstico: A (duplicar) sem endpoint/UI — inventaria módulo. B (imprimir) já existe em legado `ImprimirPedido`; canônico sem print mas colide com superfície anexos/PDF. **C** maior gap seguro: useEffect de tenant só fechava diálogos e deixava form/dirty/editing/histórico/snapshots de outro tenant + cache React Query cruzado.
+| Draft PR | **#146** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/146 — `ManagePullRequest` indisponível; `gh pr create` → `Resource not accessible by integration (createPullRequest)` |
