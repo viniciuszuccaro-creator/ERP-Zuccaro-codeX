@@ -19003,3 +19003,19 @@ Correção no existente: `mapRegiaoToForm` + versão `updated_at ?? updated_date
 Próximo independente (sem esperar leitores): continua matriz — HistóricoProdutos ainda `filterInContext("Pedido")` em HTTP; OperadorCaixa/CondicaoComercialForm sem reopen canônico. Coordenar leitores com Codex quando publicar.
 (Atualizado 2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #566
+
+## Notas preservadas da PR #566
+## CURSOR — #566 ValidacaoCredito CI SUCCESS (2026-11-05 America/Sao_Paulo)
+| **PR / tip** | #566 `61e77a47f` — frontend + backend + compose **SUCCESS** |
+| **Código** | getInContext Cliente; filterInContext Pedido; KPI ≠ crédito zerado; STALE_SCOPE |
+| **Testes** | `financeiro-validacao-credito-scope` **5 PASS** (CI) |
+| **Fila** | #567–#569 em CI · #543/#554–#565 SUCCESS · FF #401 aguarda Codex |
+| Fora | merge/deploy · VPS · seed · PR publicada ≠ recurso na candidata |
+## CURSOR — ValidacaoCredito escopo (2026-11-05 America/Sao_Paulo)
+| **Branch / PR** | `cursor/financeiro-validacao-credito-scope-392b` ← #401 `b888b2c00` |
+| **Código** | Cliente getInContext; Pedido filterInContext; KPI ≠ crédito zerado; STALE_SCOPE |
+| **Testes** | `financeiro-validacao-credito-scope` **5 PASS** |
+| **Fila** | #543/#554–#565 SUCCESS · FF #401 aguarda Codex |
+| Fora | merge/deploy · VPS · seed |
