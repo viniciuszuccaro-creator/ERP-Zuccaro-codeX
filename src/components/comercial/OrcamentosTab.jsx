@@ -23,6 +23,7 @@ import { buildOrcamentoPayload, buildOrcamentoShareText, calculateItem, calculat
 import { explainPedidoPersistenceError } from './pedidoUiPolicy';
 import {
   clienteEmpresaPickerLabel,
+  explainClienteEmpresaPickerEmpty,
   filterClienteEmpresaOptions,
   filterProdutoOptions,
   clienteHydrationSettlementKey,
@@ -60,11 +61,16 @@ const errorMessage = (error) => {
   if (pedidoSchema) return pedidoSchema;
   if (error?.message === 'COMERCIAL_REFERENCE_PAGINATION_REQUIRED') return 'Catalogo auxiliar incompleto para esta selecao.';
   if (error?.message === 'COMERCIAL_MASTERS_INVALID') return 'Nao foi possivel validar os cadastros vinculados nesta empresa.';
+  // Preferir mensagem oficial do corpo HTTP (ex.: vínculo cliente_empresa ausente na 3Z).
+  const official = typeof error?.body?.error?.message === 'string'
+    ? error.body.error.message.trim()
+    : (typeof error?.body?.message === 'string' ? error.body.message.trim() : '');
+  if (official) return official;
   if (error?.status === 401) return 'Sua sessao expirou. Entre novamente.';
   if (error?.status === 403) return 'Seu perfil não possui permissão para esta ação.';
   if (error?.status === 404) return 'Orçamento não encontrado neste contexto.';
   if (error?.status === 409) return 'O orçamento foi alterado e não está mais em aberto.';
-  if (error?.status === 422) return error?.body?.error?.message || 'Revise os dados informados.';
+  if (error?.status === 422) return 'Revise os dados informados.';
   if (error?.status === 400) return 'Contexto ou identificador inválido.';
   return 'Não foi possível comunicar com o servidor. Tente novamente.';
 };
@@ -143,6 +149,7 @@ export default function OrcamentosTab({
   const [appliedFilters, setAppliedFilters] = useState({ search: '', status: 'TODOS', clienteEmpresaId: 'TODOS', validadeDe: '', validadeAte: '' });
   const [clienteQuery, setClienteQuery] = useState('');
   const [produtoQuery, setProdutoQuery] = useState('');
+  const [actionError, setActionError] = useState(null);
   /** Preferências de colunas Central: escopo actor+grupo+empresa (sem compartilhar). */
   const [centralHiddenColumns, setCentralHiddenColumns] = useState(() => new Set());
   /** Proposta visual: A lista → B edição → C acompanhamento (sintético; sem save/convert). */
@@ -405,6 +412,16 @@ export default function OrcamentosTab({
     () => filterClienteEmpresaOptions(masters.clientesEmpresa, clientesById, clienteQuery, form.cliente_empresa_id),
     [masters.clientesEmpresa, clientesById, clienteQuery, form.cliente_empresa_id],
   );
+  const clientePickerEmptyHint = useMemo(
+    () => explainClienteEmpresaPickerEmpty({
+      query: clienteQuery,
+      links: masters.clientesEmpresa,
+      clientesById,
+      options: clienteOptions,
+      selectedId: form.cliente_empresa_id,
+    }),
+    [clienteQuery, masters.clientesEmpresa, clientesById, clienteOptions, form.cliente_empresa_id],
+  );
   const produtoOptions = useMemo(
     () => filterProdutoOptions(masters.produtos, produtoQuery),
     [masters.produtos, produtoQuery],
@@ -445,7 +462,7 @@ export default function OrcamentosTab({
         ? 'Descartar o rascunho sintético desta proposta visual?'
         : 'Descartar as alterações deste orçamento?'
     )) return;
-    setFormOpen(false); setDirty(false); setEditing(null);
+    setFormOpen(false); setDirty(false); setEditing(null); setActionError(null);
     if (proposalMode) setProposalStage('lista');
   };
   /** Volta à lista sem descartar rascunho (Voltar de etapa ≠ desfazer negócio). */
@@ -463,6 +480,7 @@ export default function OrcamentosTab({
     setEditing(null);
     setForm(emptyForm());
     setDirty(false);
+    setActionError(null);
     setFormOpen(true);
     if (proposalMode) {
       setProposalStage('edicao');
@@ -481,7 +499,7 @@ export default function OrcamentosTab({
       observacoes: row.observacoes || '',
       itens: (row.itens || []).map((item) => ({ produto_id: item.produto_id, unidade_id: item.unidade_id || (proposalMode ? 'preview-unidade' : ''), descricao: item.descricao, unidade_sigla: item.unidade_sigla, quantidade: item.quantidade, preco_unitario: item.preco_unitario, desconto: item.desconto })),
     });
-    setDirty(false); setDetailOpen(false); setFormOpen(true);
+    setDirty(false); setDetailOpen(false); setActionError(null); setFormOpen(true);
     if (proposalMode) setProposalStage('edicao');
   };
   /** GET compartilhado por id; sessão monotônica + epoch/intent/RBAC validam no waiter. */
@@ -567,22 +585,34 @@ export default function OrcamentosTab({
     catch { return { subtotal: '0', desconto: '0', total: '0' }; }
   }, [form.itens]);
   const save = async () => {
-    if (mastersQuery.isError) { toast.error(errorMessage(mastersQuery.error)); return; }
+    if (mastersQuery.isError) {
+      const msg = errorMessage(mastersQuery.error);
+      setActionError(msg);
+      toast.error(msg);
+      return;
+    }
     if (proposalMode) { toast.error('Proposta visual: gravação desabilitada.'); return; }
     if (!canUseOrcamentoAction(hasPermission, editing ? 'editar' : 'criar', editing?.status)) {
       toast.error('Seu perfil não possui permissão para esta ação.'); return;
     }
     const ticket = beginAction(formScope.current);
     if (!ticket) return;
+    setActionError(null);
     try {
       const payload = buildOrcamentoPayload(form);
       const saved = editing ? await api.update(editing.id, payload) : await api.create(payload);
       if (!actionCurrent(ticket)) return;
       toast.success(editing ? 'Orçamento atualizado.' : 'Orçamento criado.');
       // Reabertura real: fecha form e abre detalhe com o gravado (inclui tabela_preco_id).
-      setDirty(false); setFormOpen(false); setEditing(null); setSelected(saved); setDetailOpen(true);
+      setDirty(false); setFormOpen(false); setEditing(null); setSelected(saved); setDetailOpen(true); setActionError(null);
       await queryClient.invalidateQueries({ queryKey: ['orcamentos-http', groupId, empresaId] });
-    } catch (error) { if (actionCurrent(ticket)) toast.error(errorMessage(error)); }
+    } catch (error) {
+      if (actionCurrent(ticket)) {
+        const msg = errorMessage(error);
+        setActionError(msg);
+        toast.error(msg);
+      }
+    }
     finally { endAction(ticket); }
   };
   const showDetail = async (row) => {
@@ -653,6 +683,7 @@ export default function OrcamentosTab({
     setConversion({ tipo_operacao: 'ENTREGA', data_entrega_solicitada: '', cliente_local_id: '' });
     setConversionEndereco(null);
     setConversionStockOk(true);
+    setActionError(null);
     setPendingConversion(detail);
     toast.message('Fechamento comercial: confirme operação, data, local (se entrega) e estoque. A conversão só grava após resposta do servidor — Cancelar é ação separada.');
   };
@@ -683,6 +714,7 @@ const convertToPedido = async () => {
     }
     const ticket = beginAction(conversionScope.current);
     if (!ticket) return;
+    setActionError(null);
     try {
       const convertPayload = {
         tipo_operacao: conversion.tipo_operacao,
@@ -694,8 +726,15 @@ const convertToPedido = async () => {
       await pedidosApi.convertOrcamento(pendingConversion.id, convertPayload);
       await invalidatePedidoAfterWrite(queryClient, { groupId, empresaId, actorId }, activeScope());
       if (!actionCurrent(ticket)) return;
-      toast.success('Orçamento convertido em pedido.'); setPendingConversion(null); setDetailOpen(false);
-    } catch (error) { if (actionCurrent(ticket)) toast.error(errorMessage(error)); }
+      toast.success('Orçamento convertido em pedido.'); setPendingConversion(null); setDetailOpen(false); setActionError(null);
+      await queryClient.invalidateQueries({ queryKey: ['pedidos-http', groupId, empresaId] });
+    } catch (error) {
+      if (actionCurrent(ticket)) {
+        const msg = errorMessage(error);
+        setActionError(msg);
+        toast.error(msg);
+      }
+    }
     finally { endAction(ticket); }
   };
   const printOrcamento = (row) => {
@@ -793,7 +832,7 @@ const convertToPedido = async () => {
       const opened = { ...renderedScope.current };
       const mayReadPedidos = hasPermission('Comercial', 'pedido', 'visualizar');
       const mayReadOrcamentos = canUseOrcamentoAction(hasPermission, 'visualizar');
-      if (!mayReadPedidos && !mayReadOrcamentos) { toast.error('Seu perfil nao possui permissao para consultar documentos anteriores.'); return; }
+      if (!mayReadPedidos && !mayReadOrcamentos) { toast.error('Seu perfil não possui permissão para consultar documentos anteriores.'); return; }
       const [pedidosRes, orcamentosRes] = await Promise.allSettled([
         mayReadPedidos ? pedidosApi.list({ limit: 5, offset: 0, clienteEmpresaId }) : Promise.resolve(null),
         mayReadOrcamentos ? api.list({ limit: 5, offset: 0, clienteEmpresaId }) : Promise.resolve(null),
@@ -817,7 +856,7 @@ const convertToPedido = async () => {
       const chosen = candidatos[0];
       let source = chosen.row;
       if (!(chosen.kind === 'pedido' ? hasPermission('Comercial', 'pedido', 'visualizar') : canUseOrcamentoAction(hasPermission, 'visualizar'))) {
-        toast.error('Permissao de leitura alterada. Reabra o documento.'); return;
+        toast.error('Permissão de leitura alterada. Reabra o documento.'); return;
       }
       if (chosen.kind === 'pedido' && source?.id) {
         source = await pedidosApi.get(source.id);
@@ -1285,7 +1324,7 @@ const convertToPedido = async () => {
     )}
     {(!proposalMode || proposalStage === 'lista') && (
     <form className="grid grid-cols-1 md:grid-cols-6 gap-2 mb-3" onSubmit={(event) => { event.preventDefault(); setPage(1); setAppliedFilters(filters); }} data-block={proposalMode ? 'proposta-filtros-lista' : undefined}>
-      <div className="md:col-span-2"><Label htmlFor="orc-search" className="sr-only">{proposalMode ? 'Pesquisar número ou cliente' : 'Pesquisar número'}</Label><Input id="orc-search" value={filters.search} maxLength={80} placeholder={proposalMode ? 'Pesquisar número ou cliente' : 'Pesquisar número'} data-action={proposalMode ? 'proposta-filtro-search' : undefined} onChange={(event) => setFilters((current) => ({ ...current, search: event.target.value }))} onBlur={() => { if (proposalMode) { setAppliedFilters(filters); setPage(1); } }} /></div>
+      <div className="md:col-span-2"><Label htmlFor="orc-search" className="sr-only">{proposalMode ? 'Pesquisar número ou cliente' : 'Pesquisar número'}</Label><Input id="orc-search" type="search" autoComplete="off" spellCheck={false} value={filters.search} maxLength={80} placeholder={proposalMode ? 'Pesquisar número ou cliente…' : 'Pesquisar número…'} data-action={proposalMode ? 'proposta-filtro-search' : 'orcamento-filtro-search'} onChange={(event) => setFilters((current) => ({ ...current, search: event.target.value }))} onBlur={() => { if (proposalMode) { setAppliedFilters(filters); setPage(1); } }} /></div>
       <Select value={filters.status} onValueChange={(value) => {
         const next = { ...filters, status: value };
         setFilters(next);
@@ -1337,8 +1376,8 @@ const convertToPedido = async () => {
             setAppliedFilters(clean);
             setPage(1);
           }}
-        >
-          <RefreshCw className="w-4 h-4" />
+         aria-label="Limpar filtros">
+          <RefreshCw className="w-4 h-4"  aria-hidden />
         </Button>
       </div>
     </form>
@@ -1401,7 +1440,7 @@ const convertToPedido = async () => {
           <Button type="button" variant="outline" className="border-sky-200" data-action="proposta-etapa-lista" onClick={proposalBackToLista}>Voltar às negociações</Button>
         </div>
       </div>
-    ) : (!proposalMode && listQuery.isLoading) ? <div className="flex-1 flex items-center justify-center">Carregando orçamentos...</div> : (!proposalMode && listQuery.isError) ? <div className="flex-1 flex flex-col items-center justify-center gap-3"><p>{errorMessage(listQuery.error)}</p><Button variant="outline" onClick={() => listQuery.refetch()}><RefreshCw className="w-4 h-4 mr-2" />Tentar novamente</Button></div> : rows.length === 0 ? (proposalMode && proposalStage === 'edicao' ? <div className="flex-1 min-h-0" data-block="proposta-edicao-placeholder" aria-hidden="true" /> : <div className="flex-1 flex flex-col items-center justify-center text-slate-500" data-block={proposalMode ? 'proposta-lista-vazia' : undefined}><FilePlus2 className="w-10 h-10 mb-2" /><p>{proposalMode
+    ) : (!proposalMode && listQuery.isLoading) ? <div className="flex-1 flex items-center justify-center" role="status" aria-live="polite" data-block="orcamentos-carregando">Carregando orçamentos…</div> : (!proposalMode && listQuery.isError) ? <div className="flex-1 flex flex-col items-center justify-center gap-3"><p>{errorMessage(listQuery.error)}</p><Button variant="outline" onClick={() => listQuery.refetch()}><RefreshCw className="w-4 h-4 mr-2" />Tentar novamente</Button></div> : rows.length === 0 ? (proposalMode && proposalStage === 'edicao' ? <div className="flex-1 min-h-0" data-block="proposta-edicao-placeholder" aria-hidden="true" /> : <div className="flex-1 flex flex-col items-center justify-center text-slate-500" data-block={proposalMode ? 'proposta-lista-vazia' : undefined}><FilePlus2 className="w-10 h-10 mb-2" /><p>{proposalMode
       ? (proposalFiltrosAtivos && proposalNegociacoesAll.length > 0
         ? 'Nenhuma negociação sintética para os filtros atuais.'
         : 'Nenhuma negociação sintética nesta etapa.')
@@ -1423,7 +1462,7 @@ const convertToPedido = async () => {
     )}</div>) : <div className="flex-1 min-h-0 overflow-auto border bg-white rounded-md" data-block={proposalMode ? 'proposta-negociacoes' : (centralLayout ? 'central360-tabela-12' : undefined)}>
       {centralLayout ? (
         <div className="w-full overflow-x-auto" data-block="central360-scroll-h">
-        <Table data-testid="central360-orcamentos-12col">
+        <Table data-testid="central360-orcamentos-12col" aria-label="Tabela de orçamentos">
           <TableHeader className="sticky top-0 bg-white z-10">
             <TableRow>
               {centralVisibleColumns.map((col) => (
@@ -1480,8 +1519,8 @@ const convertToPedido = async () => {
         </Table>
         </div>
       ) : (
-      <Table><TableHeader><TableRow><TableHead>Número</TableHead><TableHead>Cliente</TableHead><TableHead>Criado</TableHead><TableHead>Validade</TableHead><TableHead>Itens</TableHead><TableHead className="text-right">Subtotal</TableHead><TableHead className="text-right">Desconto</TableHead><TableHead className="text-right">Total</TableHead><TableHead>Status</TableHead><TableHead className="text-right">Ações</TableHead></TableRow></TableHeader>
-      <TableBody>{rows.map((row) => <TableRow key={row.id}><TableCell className="font-mono">{row.numero}</TableCell><TableCell>{clienteLabel(row.cliente_empresa_id)}</TableCell><TableCell>{date(row.created_at)}</TableCell><TableCell>{date(row.validade_em)}</TableCell><TableCell>{row.itens?.length || 0}</TableCell><TableCell className="text-right">{money(row.subtotal)}</TableCell><TableCell className="text-right">{money(row.desconto)}</TableCell><TableCell className="text-right font-semibold">{money(row.total)}</TableCell><TableCell><Badge variant={row.status === 'EM_ABERTO' ? 'default' : 'secondary'}>{proposalMode ? 'Sintético' : (row.status === 'EM_ABERTO' ? 'Em aberto' : 'Cancelado')}</Badge></TableCell><TableCell><div className="flex justify-end gap-1">{!proposalMode && <Button size="icon" variant="ghost" title="Visualizar" onClick={() => showDetail(row)}><Eye className="w-4 h-4" /></Button>}{(proposalMode || canEdit(row)) && <Button size="icon" variant="ghost" title={proposalMode ? 'Abrir orçamento sintético' : 'Editar'} data-action={proposalMode ? 'proposta-selecionar-negociacao' : undefined} onClick={() => openEdit(row)}><Pencil className="w-4 h-4" /></Button>}{!proposalMode && canCancel(row) && <Button size="icon" variant="ghost" title="Cancelar" onClick={() => cancel(row)}><XCircle className="w-4 h-4" /></Button>}</div></TableCell></TableRow>)}</TableBody></Table>
+      <Table aria-label="Tabela de orçamentos (2)"><TableHeader><TableRow><TableHead>Número</TableHead><TableHead>Cliente</TableHead><TableHead>Criado</TableHead><TableHead>Validade</TableHead><TableHead>Itens</TableHead><TableHead className="text-right">Subtotal</TableHead><TableHead className="text-right">Desconto</TableHead><TableHead className="text-right">Total</TableHead><TableHead>Status</TableHead><TableHead className="text-right">Ações</TableHead></TableRow></TableHeader>
+      <TableBody>{rows.map((row) => <TableRow key={row.id}><TableCell className="font-mono">{row.numero}</TableCell><TableCell>{clienteLabel(row.cliente_empresa_id)}</TableCell><TableCell>{date(row.created_at)}</TableCell><TableCell>{date(row.validade_em)}</TableCell><TableCell>{row.itens?.length || 0}</TableCell><TableCell className="text-right">{money(row.subtotal)}</TableCell><TableCell className="text-right">{money(row.desconto)}</TableCell><TableCell className="text-right font-semibold">{money(row.total)}</TableCell><TableCell><Badge variant={row.status === 'EM_ABERTO' ? 'default' : 'secondary'}>{proposalMode ? 'Sintético' : (row.status === 'EM_ABERTO' ? 'Em aberto' : 'Cancelado')}</Badge></TableCell><TableCell><div className="flex justify-end gap-1">{!proposalMode && <Button size="icon" variant="ghost" title="Visualizar" onClick={() => showDetail(row)} aria-label="Visualizar"><Eye className="w-4 h-4"  aria-hidden /></Button>}{(proposalMode || canEdit(row)) && <Button size="icon" variant="ghost" title={proposalMode ? 'Abrir orçamento sintético' : 'Editar'} data-action={proposalMode ? 'proposta-selecionar-negociacao' : undefined} onClick={() => openEdit(row)} aria-label={proposalMode ? 'Abrir orçamento sintético' : 'Editar'}><Pencil className="w-4 h-4"  aria-hidden /></Button>}{!proposalMode && canCancel(row) && <Button size="icon" variant="ghost" title="Cancelar" onClick={() => cancel(row)} aria-label="Cancelar"><XCircle className="w-4 h-4"  aria-hidden /></Button>}</div></TableCell></TableRow>)}</TableBody></Table>
       )}
     </div>}
     {/* Proposta sintética: lista curta — sem paginação operacional HTTP. */}
@@ -1534,10 +1573,11 @@ const convertToPedido = async () => {
     <Dialog open={formOpen} onOpenChange={(open) => { if (!open) closeForm(); }}><DialogContent style={windowMode ? { zIndex:1000000000 } : undefined} overlayStyle={windowMode ? { zIndex:999999999 } : undefined} className={proposalMode ? 'w-[96vw] max-w-7xl max-h-[92vh] flex flex-col overflow-hidden border-sky-200 bg-sky-50' : 'w-[96vw] max-w-6xl max-h-[92vh] overflow-auto'}><DialogHeader><DialogTitle>{editing ? `Editar orçamento ${editing.numero}` : 'Novo orçamento'}</DialogTitle><DialogDescription>{proposalMode ? 'Escolha cliente e produtos, ajuste quantidades e navegue pelo contexto sem perder o rascunho.' : <>Totais e preço unitário são conferidos pelo servidor ({ORCAMENTO_PERSISTENCE_GAPS.preco_unitario_ui}). Tabela de preço persiste no cabeçalho e alimenta o snapshot.</>}</DialogDescription></DialogHeader>
       {proposalMode && <p className="text-sm font-medium text-sky-900">PRÉVIA SINTÉTICA · aprovação visual pendente · sem gravação</p>}
       {!proposalMode && mastersQuery.isError && <Alert variant="destructive"><AlertCircle className="h-4 w-4" /><AlertDescription>{errorMessage(mastersQuery.error)}</AlertDescription></Alert>}
+      {actionError ? <Alert variant="destructive" data-testid="orcamento-action-error" role="alert"><AlertCircle className="h-4 w-4" /><AlertDescription>{actionError}</AlertDescription></Alert> : null}
       <div className={proposalMode ? 'grid xl:grid-cols-[minmax(0,1fr)_20rem] gap-4 overflow-auto min-h-0' : 'contents'}>
       <div className={proposalMode ? 'rounded-xl bg-white border p-4 space-y-4 min-w-0' : 'contents'}>
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3"><div className="md:col-span-2 space-y-2"><Label htmlFor="orc-cliente-busca">Buscar cliente (código ou nome)</Label><Input id="orc-cliente-busca" value={clienteQuery} maxLength={80} placeholder="Digite código ou razão social" onChange={(e) => setClienteQuery(e.target.value)} data-action="orcamento-busca-cliente" /><Label htmlFor="orc-cliente">Cliente</Label><Select data-action="orcamento-cliente" value={form.cliente_empresa_id} onValueChange={(v) => changeForm('cliente_empresa_id', v)}><SelectTrigger id="orc-cliente"><SelectValue placeholder="Selecione" /></SelectTrigger><SelectContent>{clienteOptions.map((item) => <SelectItem key={item.id} value={item.id}>{clienteLabel(item.id)}</SelectItem>)}</SelectContent></Select></div><div><Label htmlFor="orc-condicao">Condição de pagamento</Label><Select value={form.condicao_pagamento_id} onValueChange={(v) => changeForm('condicao_pagamento_id', v)}><SelectTrigger id="orc-condicao"><SelectValue placeholder="Selecione" /></SelectTrigger><SelectContent>{masters.condicoes.filter((item) => item.ativo !== false).map((item) => <SelectItem key={item.id} value={item.id}>{item.codigo ? `${item.codigo} — ` : ''}{item.nome || item.codigo}</SelectItem>)}</SelectContent></Select></div><div><Label htmlFor="orc-tabela">Tabela de preço</Label><Select value={form.tabela_preco_id || 'NENHUMA'} onValueChange={(v) => changeForm('tabela_preco_id', v === 'NENHUMA' ? '' : v)}><SelectTrigger id="orc-tabela" data-action="orcamento-tabela-preco"><SelectValue placeholder="Selecione" /></SelectTrigger><SelectContent><SelectItem value="NENHUMA">Não informada</SelectItem>{(masters.tabelas || []).filter((item) => item.ativo !== false).map((item) => <SelectItem key={item.id} value={item.id}>{item.codigo ? `${item.codigo} — ` : ''}{item.nome || item.codigo}</SelectItem>)}</SelectContent></Select></div><div><Label htmlFor="orc-validade">Validade</Label><Input id="orc-validade" type="date" value={form.validade_em} onChange={(e) => changeForm('validade_em', e.target.value)} /></div><div className="md:col-span-4"><Label htmlFor="orc-observacoes">Observações</Label><Textarea id="orc-observacoes" value={form.observacoes} onChange={(e) => changeForm('observacoes', e.target.value)} /></div></div>
-      <div className="space-y-2"><div className="flex flex-wrap items-end justify-between gap-2"><h3 className="font-semibold">Itens</h3><div className="flex flex-wrap gap-2 items-end"><div><Label htmlFor="orc-produto-busca" className="sr-only">Buscar produto</Label><Input id="orc-produto-busca" value={produtoQuery} maxLength={80} placeholder="Filtrar produto por código" onChange={(e) => setProdutoQuery(e.target.value)} data-action="orcamento-busca-produto" className="w-56" /></div><Button type="button" variant="outline" size="sm" onClick={() => changeForm('itens', [...form.itens, emptyItem()])}><Plus className="w-4 h-4 mr-1" />Item</Button></div></div>{form.itens.map((item, index) => { let itemTotals = { subtotal: '0', total: '0' }; try { itemTotals = calculateItem(item); } catch { itemTotals = { subtotal: '0', total: '0' }; } return <div key={index} className={proposalMode ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 border rounded-md p-3" : "grid grid-cols-1 md:grid-cols-12 gap-2 border rounded-md p-2"}><div className={proposalMode ? "sm:col-span-2" : "md:col-span-3"}><Label>Produto</Label><Select data-action="orcamento-produto" value={item.produto_id} onValueChange={(v) => selectProduct(index, v)}><SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger><SelectContent>{produtoOptions.map((p) => <SelectItem key={p.id} value={p.id}>{produtoPickerLabel(p)}</SelectItem>)}</SelectContent></Select></div><div className={proposalMode ? "sm:col-span-2" : "md:col-span-3"}><Label>Descrição</Label><Input value={item.descricao} onChange={(e) => changeItem(index, 'descricao', e.target.value)} /></div><div><Label>Unidade</Label><Input value={item.unidade_sigla} readOnly title={ORCAMENTO_PERSISTENCE_GAPS.unidade_alternativa} /></div><div><Label>Quantidade</Label><Input inputMode="decimal" value={item.quantidade} onChange={(e) => changeItem(index, 'quantidade', e.target.value)} /></div><div><Label>Preço</Label><Input inputMode="decimal" value={item.preco_unitario} onChange={(e) => changeItem(index, 'preco_unitario', e.target.value)} title="Preview local; servidor aplica tabela autorizada" /></div><div><Label>Desconto</Label><Input inputMode="decimal" value={item.desconto} onChange={(e) => changeItem(index, 'desconto', e.target.value)} /></div><div><Label>Total</Label><div className="h-10 flex items-center font-medium">{money(itemTotals.total)}</div></div><div className="flex items-end"><Button type="button" size="icon" variant="ghost" title="Remover item" disabled={form.itens.length === 1} onClick={() => changeForm('itens', form.itens.filter((_, i) => i !== index))}><Trash2 className="w-4 h-4" /></Button></div></div>; })}</div>
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-3"><div className="md:col-span-2 space-y-2"><Label htmlFor="orc-cliente-busca">Buscar cliente (código ou nome)</Label><Input id="orc-cliente-busca" type="search" autoComplete="off" spellCheck={false} value={clienteQuery} maxLength={80} placeholder="Digite código ou razão social…" onChange={(e) => setClienteQuery(e.target.value)} data-action="orcamento-busca-cliente" /><Label htmlFor="orc-cliente">Cliente</Label><Select data-action="orcamento-cliente" value={form.cliente_empresa_id} onValueChange={(v) => changeForm('cliente_empresa_id', v)}><SelectTrigger id="orc-cliente"><SelectValue placeholder="Selecione" /></SelectTrigger><SelectContent>{clienteOptions.map((item) => <SelectItem key={item.id} value={item.id}>{clienteLabel(item.id)}</SelectItem>)}</SelectContent></Select>{clientePickerEmptyHint && (<p className="text-xs text-amber-800" role="status" data-cliente-picker-empty={clientePickerEmptyHint.kind}>{clientePickerEmptyHint.message}</p>)}</div><div><Label htmlFor="orc-condicao">Condição de pagamento</Label><Select value={form.condicao_pagamento_id} onValueChange={(v) => changeForm('condicao_pagamento_id', v)}><SelectTrigger id="orc-condicao"><SelectValue placeholder="Selecione" /></SelectTrigger><SelectContent>{masters.condicoes.filter((item) => item.ativo !== false).map((item) => <SelectItem key={item.id} value={item.id}>{item.codigo ? `${item.codigo} — ` : ''}{item.nome || item.codigo}</SelectItem>)}</SelectContent></Select></div><div><Label htmlFor="orc-tabela">Tabela de preço</Label><Select value={form.tabela_preco_id || 'NENHUMA'} onValueChange={(v) => changeForm('tabela_preco_id', v === 'NENHUMA' ? '' : v)}><SelectTrigger id="orc-tabela" data-action="orcamento-tabela-preco"><SelectValue placeholder="Selecione" /></SelectTrigger><SelectContent><SelectItem value="NENHUMA">Não informada</SelectItem>{(masters.tabelas || []).filter((item) => item.ativo !== false).map((item) => <SelectItem key={item.id} value={item.id}>{item.codigo ? `${item.codigo} — ` : ''}{item.nome || item.codigo}</SelectItem>)}</SelectContent></Select></div><div><Label htmlFor="orc-validade">Validade</Label><Input id="orc-validade" type="date" value={form.validade_em} onChange={(e) => changeForm('validade_em', e.target.value)} /></div><div className="md:col-span-4"><Label htmlFor="orc-observacoes">Observações</Label><Textarea id="orc-observacoes" value={form.observacoes} onChange={(e) => changeForm('observacoes', e.target.value)} /></div></div>
+      <div className="space-y-2"><div className="flex flex-wrap items-end justify-between gap-2"><h3 className="font-semibold">Itens</h3><div className="flex flex-wrap gap-2 items-end"><div><Label htmlFor="orc-produto-busca" className="sr-only">Buscar produto</Label><Input id="orc-produto-busca" type="search" autoComplete="off" spellCheck={false} value={produtoQuery} maxLength={80} placeholder="Filtrar produto por código…" onChange={(e) => setProdutoQuery(e.target.value)} data-action="orcamento-busca-produto" className="w-56" /></div><Button type="button" variant="outline" size="sm" onClick={() => changeForm('itens', [...form.itens, emptyItem()])}><Plus className="w-4 h-4 mr-1" />Item</Button></div></div>{form.itens.map((item, index) => { let itemTotals = { subtotal: '0', total: '0' }; try { itemTotals = calculateItem(item); } catch { itemTotals = { subtotal: '0', total: '0' }; } return <div key={index} className={proposalMode ? "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 border rounded-md p-3" : "grid grid-cols-1 md:grid-cols-12 gap-2 border rounded-md p-2"}><div className={proposalMode ? "sm:col-span-2" : "md:col-span-3"}><Label htmlFor="orcamentos-produto">Produto</Label><Select data-action="orcamento-produto" value={item.produto_id} onValueChange={(v) => selectProduct(index, v)}><SelectTrigger id="orcamentos-produto"><SelectValue placeholder="Selecione" /></SelectTrigger><SelectContent>{produtoOptions.map((p) => <SelectItem key={p.id} value={p.id}>{produtoPickerLabel(p)}</SelectItem>)}</SelectContent></Select></div><div className={proposalMode ? "sm:col-span-2" : "md:col-span-3"}><Label>Descrição</Label><Input value={item.descricao} onChange={(e) => changeItem(index, 'descricao', e.target.value)} /></div><div><Label>Unidade</Label><Input value={item.unidade_sigla} readOnly title={ORCAMENTO_PERSISTENCE_GAPS.unidade_alternativa} /></div><div><Label>Quantidade</Label><Input inputMode="decimal" value={item.quantidade} onChange={(e) => changeItem(index, 'quantidade', e.target.value)} /></div><div><Label>Preço</Label><Input inputMode="decimal" value={item.preco_unitario} onChange={(e) => changeItem(index, 'preco_unitario', e.target.value)} title="Preview local; servidor aplica tabela autorizada" /></div><div><Label>Desconto</Label><Input inputMode="decimal" value={item.desconto} onChange={(e) => changeItem(index, 'desconto', e.target.value)} /></div><div><Label>Total</Label><div className="h-10 flex items-center font-medium">{money(itemTotals.total)}</div></div><div className="flex items-end"><Button type="button" size="icon" variant="ghost" title="Remover item" disabled={form.itens.length === 1} onClick={() => changeForm('itens', form.itens.filter((_, i) => i !== index))} aria-label="Remover item"><Trash2 className="w-4 h-4"  aria-hidden /></Button></div></div>; })}</div>
       <div className="flex justify-end gap-5 text-sm"><span>Subtotal: <strong>{money(totals.subtotal)}</strong></span><span>Desconto: <strong>{money(totals.desconto)}</strong></span><span>Total: <strong>{money(totals.total)}</strong></span></div>
       </div>
       {proposalMode && (() => {
@@ -1576,18 +1616,18 @@ const convertToPedido = async () => {
           disabled={proposalMode || submitting || mastersQuery.isLoading || mastersQuery.isError}
           title={proposalMode ? 'Gravação desabilitada na proposta visual' : undefined}
           data-action={proposalMode ? 'proposta-salvar-bloqueado' : 'orcamento-salvar'}
-        >{submitting ? 'Salvando...' : 'Salvar orçamento'}</Button>
+         aria-busy={submitting || undefined}>{submitting ? 'Salvando…' : 'Salvar orçamento'}</Button>
       </DialogFooter>
     </DialogContent></Dialog>
 
-    <Dialog open={detailOpen} onOpenChange={setDetailOpen}><DialogContent style={windowMode ? { zIndex:1000000000 } : undefined} overlayStyle={windowMode ? { zIndex:999999999 } : undefined} className="max-w-4xl max-h-[90vh] overflow-auto"><DialogHeader><DialogTitle>Orçamento {selected?.numero}</DialogTitle><DialogDescription>{selected?.status === 'EM_ABERTO' ? 'Em aberto' : 'Cancelado'} · validade {date(selected?.validade_em)}</DialogDescription></DialogHeader>{selected && <div className="space-y-4"><div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm"><div><span className="text-slate-500">Cliente</span><p>{clienteLabel(selected.cliente_empresa_id)}</p></div><div><span className="text-slate-500">Condição</span><p>{condicaoLabel(selected.condicao_pagamento_id)}</p></div><div data-action="orcamento-detalhe-tabela-preco"><span className="text-slate-500">Tabela de preço</span><p>{tabelaLabel(selected.tabela_preco_id)}</p></div><div><span className="text-slate-500">Criado</span><p>{date(selected.created_at)}</p></div><div><span className="text-slate-500">Atualizado</span><p>{date(selected.updated_at)}</p></div></div><p className="text-sm whitespace-pre-wrap">{selected.observacoes || 'Sem observações.'}</p><Table><TableHeader><TableRow><TableHead>Descrição</TableHead><TableHead>Un.</TableHead><TableHead className="text-right">Qtd.</TableHead><TableHead className="text-right">Preço</TableHead><TableHead className="text-right">Desconto</TableHead><TableHead className="text-right">Total</TableHead></TableRow></TableHeader><TableBody>{selected.itens.map((item) => <TableRow key={item.id}><TableCell>{item.descricao}</TableCell><TableCell>{item.unidade_sigla}</TableCell><TableCell className="text-right">{item.quantidade}</TableCell><TableCell className="text-right">{money(item.preco_unitario)}</TableCell><TableCell className="text-right">{money(item.desconto)}</TableCell><TableCell className="text-right">{money(item.total)}</TableCell></TableRow>)}</TableBody></Table><div className="flex justify-end gap-5"><span>Subtotal: <strong>{money(selected.subtotal)}</strong></span><span>Desconto: <strong>{money(selected.desconto)}</strong></span><span>Total: <strong>{money(selected.total)}</strong></span></div></div>}<DialogFooter className="flex flex-wrap gap-2"><Button variant="outline" onClick={() => printOrcamento(selected)}><Printer className="w-4 h-4 mr-2" />Imprimir/PDF</Button><Button variant="outline" title="Preparar texto para WhatsApp" onClick={() => prepareShare(selected, 'WhatsApp')}><MessageCircle className="w-4 h-4 mr-2" />WhatsApp</Button><Button variant="outline" title="Preparar texto para e-mail" onClick={() => prepareShare(selected, 'e-mail')}><Mail className="w-4 h-4 mr-2" />E-mail</Button>{canConvert && selected?.status === 'EM_ABERTO' && <Button data-action="orcamento-detalhe-fechar" onClick={() => openFecharConversao(selected, renderedScope.current)}><CheckCircle2 className="w-4 h-4 mr-2" />Fechar → pedido</Button>}{canEdit(selected) && <Button variant="outline" onClick={() => openEdit(selected)}><Pencil className="w-4 h-4 mr-2" />Editar</Button>}{canCancel(selected) && <Button variant="destructive" data-action="orcamento-detalhe-cancelar" onClick={() => cancel(selected)} disabled={submitting}><XCircle className="w-4 h-4 mr-2" />Cancelar orçamento</Button>}</DialogFooter></DialogContent></Dialog>
-    <Dialog open={Boolean(pendingConversion)} onOpenChange={(open) => { if (!open && !submitting) { setPendingConversion(null); setConversionEndereco(null); setConversionStockOk(true); } }}><DialogContent style={windowMode ? { zIndex:1000000000 } : undefined} overlayStyle={windowMode ? { zIndex:999999999 } : undefined} className="max-w-lg max-h-[90vh] overflow-auto" data-block="central360-fechar-conversao"><DialogHeader><DialogTitle>Fechar orçamento → pedido</DialogTitle><DialogDescription>Fechamento comercial via conversão no servidor (estoque/alçada/auditoria). Orçamento original preservado e vinculado. Cancelar é ação separada.</DialogDescription></DialogHeader><div className="space-y-3"><div><Label>Operação</Label><Select value={conversion.tipo_operacao} onValueChange={(value) => { setConversion((current) => ({ ...current, tipo_operacao: value, cliente_local_id: value === 'ENTREGA' ? current.cliente_local_id : '' })); if (value !== 'ENTREGA') setConversionEndereco(null); }}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="ENTREGA">Entrega</SelectItem><SelectItem value="RETIRADA">Retirada</SelectItem></SelectContent></Select></div><div><Label>Data solicitada pelo cliente</Label><Input type="date" value={conversion.data_entrega_solicitada} onChange={(event) => setConversion((current) => ({ ...current, data_entrega_solicitada: event.target.value }))} /></div>{conversion.tipo_operacao === 'ENTREGA' && pendingConversion && (
+    <Dialog open={detailOpen} onOpenChange={setDetailOpen}><DialogContent style={windowMode ? { zIndex:1000000000 } : undefined} overlayStyle={windowMode ? { zIndex:999999999 } : undefined} className="max-w-4xl max-h-[90vh] overflow-auto"><DialogHeader><DialogTitle>Orçamento {selected?.numero}</DialogTitle><DialogDescription>{selected?.status === 'EM_ABERTO' ? 'Em aberto' : 'Cancelado'} · validade {date(selected?.validade_em)}</DialogDescription></DialogHeader>{selected && <div className="space-y-4"><div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm"><div><span className="text-slate-500">Cliente</span><p>{clienteLabel(selected.cliente_empresa_id)}</p></div><div><span className="text-slate-500">Condição</span><p>{condicaoLabel(selected.condicao_pagamento_id)}</p></div><div data-action="orcamento-detalhe-tabela-preco"><span className="text-slate-500">Tabela de preço</span><p>{tabelaLabel(selected.tabela_preco_id)}</p></div><div><span className="text-slate-500">Criado</span><p>{date(selected.created_at)}</p></div><div><span className="text-slate-500">Atualizado</span><p>{date(selected.updated_at)}</p></div></div><p className="text-sm whitespace-pre-wrap">{selected.observacoes || 'Sem observações.'}</p><Table aria-label="Tabela de orçamentos (3)"><TableHeader><TableRow><TableHead>Descrição</TableHead><TableHead>Un.</TableHead><TableHead className="text-right">Qtd.</TableHead><TableHead className="text-right">Preço</TableHead><TableHead className="text-right">Desconto</TableHead><TableHead className="text-right">Total</TableHead></TableRow></TableHeader><TableBody>{selected.itens.map((item) => <TableRow key={item.id}><TableCell>{item.descricao}</TableCell><TableCell>{item.unidade_sigla}</TableCell><TableCell className="text-right">{item.quantidade}</TableCell><TableCell className="text-right">{money(item.preco_unitario)}</TableCell><TableCell className="text-right">{money(item.desconto)}</TableCell><TableCell className="text-right">{money(item.total)}</TableCell></TableRow>)}</TableBody></Table><div className="flex justify-end gap-5"><span>Subtotal: <strong>{money(selected.subtotal)}</strong></span><span>Desconto: <strong>{money(selected.desconto)}</strong></span><span>Total: <strong>{money(selected.total)}</strong></span></div></div>}<DialogFooter className="flex flex-wrap gap-2"><Button variant="outline" onClick={() => printOrcamento(selected)}><Printer className="w-4 h-4 mr-2" />Imprimir/PDF</Button><Button variant="outline" title="Preparar texto para WhatsApp" onClick={() => prepareShare(selected, 'WhatsApp')}><MessageCircle className="w-4 h-4 mr-2" />WhatsApp</Button><Button variant="outline" title="Preparar texto para e-mail" onClick={() => prepareShare(selected, 'e-mail')}><Mail className="w-4 h-4 mr-2" />E-mail</Button>{canConvert && selected?.status === 'EM_ABERTO' && <Button data-action="orcamento-detalhe-fechar" onClick={() => openFecharConversao(selected, renderedScope.current)}><CheckCircle2 className="w-4 h-4 mr-2" />Fechar → pedido</Button>}{canEdit(selected) && <Button variant="outline" onClick={() => openEdit(selected)}><Pencil className="w-4 h-4 mr-2" />Editar</Button>}{canCancel(selected) && <Button variant="destructive" data-action="orcamento-detalhe-cancelar" onClick={() => cancel(selected)} disabled={submitting}><XCircle className="w-4 h-4 mr-2" />Cancelar orçamento</Button>}</DialogFooter></DialogContent></Dialog>
+    <Dialog open={Boolean(pendingConversion)} onOpenChange={(open) => { if (!open && !submitting) { setPendingConversion(null); setConversionEndereco(null); setConversionStockOk(true); setActionError(null); } }}><DialogContent style={windowMode ? { zIndex:1000000000 } : undefined} overlayStyle={windowMode ? { zIndex:999999999 } : undefined} className="max-w-lg max-h-[90vh] overflow-auto" data-block="central360-fechar-conversao"><DialogHeader><DialogTitle>Fechar orçamento → pedido</DialogTitle><DialogDescription>Fechamento comercial via conversão no servidor (estoque/alçada/auditoria). Orçamento original preservado e vinculado. Cancelar é ação separada.</DialogDescription></DialogHeader>{actionError ? <Alert variant="destructive" data-testid="orcamento-conversion-error" role="alert"><AlertCircle className="h-4 w-4" /><AlertDescription>{actionError}</AlertDescription></Alert> : null}<div className="space-y-3"><div><Label htmlFor="orc-conversao-operacao">Operação</Label><Select value={conversion.tipo_operacao} onValueChange={(value) => { setConversion((current) => ({ ...current, tipo_operacao: value, cliente_local_id: value === 'ENTREGA' ? current.cliente_local_id : '' })); if (value !== 'ENTREGA') setConversionEndereco(null); }}><SelectTrigger id="orc-conversao-operacao" data-action="orcamento-conversao-operacao"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="ENTREGA">Entrega</SelectItem><SelectItem value="RETIRADA">Retirada</SelectItem></SelectContent></Select></div><div><Label htmlFor="orc-conversao-data">Data solicitada pelo cliente</Label><Input id="orc-conversao-data" name="orc-conversao-data" type="date" autoComplete="off" value={conversion.data_entrega_solicitada} onChange={(event) => setConversion((current) => ({ ...current, data_entrega_solicitada: event.target.value }))} data-action="orcamento-conversao-data" /></div>{conversion.tipo_operacao === 'ENTREGA' && pendingConversion && (
   conversionClienteId
-    ? <div data-block="central360-fechar-local-entrega" className="space-y-1"><Label>Local de entrega *</Label><SeletorEnderecoEntregaPedido cliente={{ id: conversionClienteId }} enderecoSelecionado={conversionEndereco || {}} groupId={groupId} empresaId={empresaId} onSelect={(endereco) => { setConversionEndereco(endereco); setConversion((current) => ({ ...current, cliente_local_id: endereco?.cliente_local_id || endereco?.id || '' })); }} /></div>
+    ? <div data-block="central360-fechar-local-entrega" className="space-y-1"><Label id="orc-conversao-local-label">Local de entrega *</Label><div role="group" aria-labelledby="orc-conversao-local-label"><SeletorEnderecoEntregaPedido cliente={{ id: conversionClienteId }} enderecoSelecionado={conversionEndereco || {}} groupId={groupId} empresaId={empresaId} onSelect={(endereco) => { setConversionEndereco(endereco); setConversion((current) => ({ ...current, cliente_local_id: endereco?.cliente_local_id || endereco?.id || '' })); }} /></div></div>
     : <p className="text-xs text-amber-800" role="status" data-block="central360-fechar-local-sem-cliente">Cliente do orçamento sem vínculo canônico — não é possível selecionar local de entrega.</p>
 )}
 {conversionValidation && <PainelValidacaoFechamento validacao={conversionValidation} abertoInicial />}
-{pendingConversion && <ValidadorEstoquePedido orcamento={pendingConversion} empresaId={empresaId} onAvailabilityChange={(state) => { setConversionStockOk(conversionStockOkFromAvailability(state)); }} />}</div><DialogFooter><Button variant="outline" onClick={() => { setPendingConversion(null); setConversionEndereco(null); setConversionStockOk(true); }} disabled={submitting}>Voltar</Button><Button onClick={convertToPedido} disabled={submitting || !conversionValidation?.ok || conversionValidation.carregando || !conversionStockOk || !conversion.data_entrega_solicitada || (conversion.tipo_operacao === 'ENTREGA' && !conversion.cliente_local_id)} data-action="orcamento-converter-pedido" data-permission="Comercial.pedido.converter-pedido">{submitting ? 'Fechando...' : 'Confirmar fechamento'}</Button></DialogFooter></DialogContent></Dialog>    <ConfirmDialog
+{pendingConversion && <ValidadorEstoquePedido orcamento={pendingConversion} empresaId={empresaId} onAvailabilityChange={(state) => { setConversionStockOk(conversionStockOkFromAvailability(state)); }} />}</div><DialogFooter><Button variant="outline" onClick={() => { setPendingConversion(null); setConversionEndereco(null); setConversionStockOk(true); setActionError(null); }} disabled={submitting}>Voltar</Button><Button onClick={convertToPedido} disabled={submitting || !conversionValidation?.ok || conversionValidation.carregando || !conversionStockOk || !conversion.data_entrega_solicitada || (conversion.tipo_operacao === 'ENTREGA' && !conversion.cliente_local_id)} data-action="orcamento-converter-pedido" data-permission="Comercial.pedido.converter-pedido" aria-busy={submitting || undefined}>{submitting ? 'Fechando…' : 'Confirmar fechamento'}</Button></DialogFooter></DialogContent></Dialog>    <ConfirmDialog
       open={Boolean(pendingCancel)}
       onOpenChange={(open) => { if (!open) setPendingCancel(null); }}
       onConfirm={() => { const row = pendingCancel; setPendingCancel(null); void performCancel(row); }}

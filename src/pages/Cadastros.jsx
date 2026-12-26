@@ -8,7 +8,7 @@ import {
   Accordion, AccordionContent, AccordionItem, AccordionTrigger
 } from "@/components/ui/accordion";
 import {
-  Users, Building2, Truck, DollarSign, Package, Cpu, RefreshCw, Keyboard, Layers, ChevronsUpDown, SearchX
+  Users, Building2, Truck, DollarSign, Package, Cpu, RefreshCw, Keyboard, Layers, ChevronsUpDown, SearchX, Loader2
 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import SearchInput from "@/components/ui/SearchInput";
@@ -27,6 +27,8 @@ import { useUser } from "@/components/lib/UserContext";
 import { useWindowManager } from "@/components/lib/WindowManager";
 import { useToast } from "@/components/ui/use-toast";
 import ExternalAppsHub from "@/components/administracao-sistema/ExternalAppsHub";
+import * as base44Client from "@/api/base44Client";
+import * as erpHttpSession from "@/api/erpHttpSession";
 
 const ALL_BLOCOS = ["bloco1", "bloco2", "bloco3", "bloco4", "bloco5", "bloco6"];
 
@@ -51,17 +53,40 @@ export default function Cadastros() {
     countsPartial,
     missing: countsMissing,
   } = useCadastrosAllCounts(podeVerCadastros && cadastroSelecionado && abaGerenciamento === "cadastros" ? acordeonAberto : [], entidadeSelecionada);
-  const { empresaAtual, grupoAtual, contexto, createInContext, contextoValido: contextoAtivo } = useContextoVisual();
+  const { empresaAtual, grupoAtual, contexto, isLoading: loadingContexto = false, createInContext, contextoValido: contextoInformado } = useContextoVisual();
+  const contextoAtivo = typeof contextoInformado === "boolean"
+    ? contextoInformado
+    : Boolean(empresaAtual?.id || grupoAtual?.id);
   const { user } = useUser();
   const { toast } = useToast();
-  const groupId = grupoAtual?.id || empresaAtual?.group_id || null;
+  const [, setHttpContextEpoch] = useState(0);
+  useEffect(() => {
+    if (typeof window === "undefined") return undefined;
+    const eventName = erpHttpSession.HTTP_CONTEXT_CHANGED || "erp-http-context-changed";
+    const onContextChanged = () => setHttpContextEpoch((prev) => prev + 1);
+    window.addEventListener(eventName, onContextChanged);
+    return () => window.removeEventListener(eventName, onContextChanged);
+  }, []);
+  const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
   const empresaId = empresaAtual?.id || null;
   const podeVerAppsExternos = isAdmin?.() || hasPermission("Sistema", "Integracoes", "visualizar") || hasPermission("Sistema", "Integracoes", "ver");
-  const escopoLabel = contexto === "grupo"
-    ? `Grupo: ${grupoAtual?.nome_do_grupo || grupoAtual?.nome || grupoAtual?.nome_grupo || "Consolidado"}`
-    : empresaAtual
-      ? `Empresa: ${empresaAtual?.nome_fantasia || empresaAtual?.razao_social || empresaAtual?.id}`
-      : "Sem contexto selecionado";
+  const activeHttpSession = base44Client.isHttpBackendMode ? erpHttpSession.readErpHttpSession?.() : null;
+  const httpSessionSwitching = Boolean(
+    base44Client.isHttpBackendMode
+    && activeHttpSession?.token
+    && (
+      (activeHttpSession.groupId || null) !== (groupId || null)
+      || (activeHttpSession.empresaId || null) !== (empresaId || null)
+    )
+  );
+  const contextoCarregando = Boolean(loadingContexto || httpSessionSwitching);
+  const escopoLabel = contextoCarregando
+    ? "Carregando contexto…"
+    : contexto === "grupo"
+      ? `Grupo: ${grupoAtual?.nome_do_grupo || grupoAtual?.nome || grupoAtual?.nome_grupo || "Consolidado"}`
+      : empresaAtual
+        ? `Empresa: ${empresaAtual?.nome_fantasia || empresaAtual?.razao_social || empresaAtual?.id}`
+        : "Sem contexto selecionado";
   const searchCatalog = useMemo(() => matchCadastrosCatalog(searchTerm), [searchTerm]);
 
   const handleRetryCounts = () => {
@@ -161,14 +186,14 @@ export default function Cadastros() {
   }, [podeVerCadastros, groupId, empresaId]);
 
   useEffect(() => {
-    if (!podeVerCadastros || contextoAtivo) return;
+    if (!podeVerCadastros || contextoAtivo || contextoCarregando) return;
     void registrarAuditoriaCadastros("Cadastros Gerais aberto sem contexto multiempresa selecionado", {
       acao: "Alerta contexto incompleto",
       tipo_auditoria: "seguranca",
       sucesso: false,
       dados_novos: { motivo: "contexto_obrigatorio" },
     });
-  }, [podeVerCadastros, contextoAtivo, groupId, empresaId]);
+  }, [podeVerCadastros, contextoAtivo, contextoCarregando, groupId, empresaId]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -181,7 +206,7 @@ export default function Cadastros() {
     if (value === "apps-externos" && !podeVerAppsExternos) {
       toast({
         title: "Acesso negado",
-        description: "Seu perfil nao possui permissao para acessar Apps, Portais & Ambientes Externos.",
+        description: "Seu perfil não possui permissão para acessar Apps, Portais & Ambientes Externos.",
         variant: "destructive",
       });
       registrarAuditoriaCadastros("Bloqueio de acesso a Apps, Portais & Ambientes Externos", {
@@ -262,7 +287,7 @@ export default function Cadastros() {
       <div className="h-full w-full p-6 lg:p-8 flex items-center justify-center">
         <Card className="w-full max-w-xl rounded-sm border border-amber-200 bg-amber-50">
           <CardContent className="p-6 text-sm text-amber-900">
-            Seu perfil ainda nao tem permissao para visualizar Cadastros Gerais.
+            Seu perfil ainda não tem permissão para visualizar Cadastros Gerais.
           </CardContent>
         </Card>
       </div>
@@ -275,7 +300,7 @@ export default function Cadastros() {
 
       <Tabs value={abaGerenciamento} onValueChange={handleAbaChange} className="w-full h-full">
         <div className="overflow-x-auto pb-1">
-          <TabsList className="inline-flex flex-nowrap min-w-max gap-2 mb-2">
+          <TabsList className="inline-flex flex-nowrap min-w-max gap-2 mb-2" aria-label="Abas de cadastros">
             <TabsTrigger value="cadastros" data-permission="Cadastros.visualizar" data-action="abrir-aba-cadastros-gerais">📋 Cadastros Gerais</TabsTrigger>
             <TabsTrigger value="apps-externos" disabled={!podeVerAppsExternos} data-permission="Sistema.Integracoes.visualizar" data-action="abrir-aba-apps-externos">📱 Apps, Portais & Ambientes Externos</TabsTrigger>
           </TabsList>
@@ -291,8 +316,22 @@ export default function Cadastros() {
           {/* BARRA COMPACTA DE CONTEXTO E CARREGAMENTO SOB DEMANDA */}
           <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-sm border border-slate-200 bg-slate-50/90 text-xs text-slate-700" data-cadastros-status-bar="true">
             <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="outline" className={contextoAtivo ? "bg-white border-sky-200 text-sky-900" : "bg-amber-50 border-amber-300 text-amber-900"}>
-                <Layers className="w-3 h-3 mr-1" aria-hidden />
+              <Badge
+                variant="outline"
+                data-cadastros-contexto-estado={contextoCarregando ? "carregando" : contextoAtivo ? "ativo" : "sem-contexto"}
+                className={
+                  contextoCarregando
+                    ? "bg-sky-50 border-sky-300 text-sky-900"
+                    : contextoAtivo
+                      ? "bg-white border-sky-200 text-sky-900"
+                      : "bg-amber-50 border-amber-300 text-amber-900"
+                }
+              >
+                {contextoCarregando ? (
+                  <Loader2 className="w-3 h-3 mr-1 animate-spin" aria-hidden />
+                ) : (
+                  <Layers className="w-3 h-3 mr-1" aria-hidden />
+                )}
                 {escopoLabel}
               </Badge>
               <span className="text-slate-600" data-cadastros-selection-state={cadastroSelecionado ? "selecionado" : "vazio"}>
@@ -300,6 +339,16 @@ export default function Cadastros() {
                   ? "Cadastro aberto em janela flutuante"
                   : "Abertura limpa: selecione um bloco e clique no cadastro para carregar os dados"}
               </span>
+              {countsLoading && contextoAtivo && (
+                <span
+                  className="inline-flex items-center gap-1 text-sky-700 font-medium"
+                  role="status"
+                  data-cadastros-loading="true"
+                >
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden />
+                  Carregando contagens…
+                </span>
+              )}
             </div>
             <div className="flex items-center gap-2">
               <span className="hidden md:inline-flex items-center gap-1 text-[11px] text-slate-500">
@@ -320,7 +369,16 @@ export default function Cadastros() {
             </div>
           </div>
 
-          {!contextoAtivo && (
+          {contextoCarregando && (
+            <Card className="rounded-sm border border-sky-200 bg-sky-50" data-cadastros-contexto-loading="true" role="status">
+              <CardContent className="p-3 text-sm text-sky-900 flex items-center gap-2">
+                <Loader2 className="w-4 h-4 animate-spin shrink-0" aria-hidden />
+                <span>Carregando contexto da empresa… Aguarde a sincronização do escopo multiempresa para consultar cadastros.</span>
+              </CardContent>
+            </Card>
+          )}
+
+          {!contextoAtivo && !contextoCarregando && (
             <Card className="rounded-sm border border-amber-200 bg-amber-50" data-context-required="true">
               <CardContent className="p-3 text-sm text-amber-900">
                 Selecione um grupo ou empresa para aplicar o filtro multiempresa nos cadastros.
@@ -367,6 +425,7 @@ export default function Cadastros() {
             <Card
               role="button"
               tabIndex={0}
+              aria-label="Alternar bloco Pessoas e Parceiros"
               aria-expanded={acordeonAberto.includes('bloco1')}
               data-cadastros-tile="true"
               className={`border-0 shadow-md hover:shadow-xl transition-all cursor-pointer bg-gradient-to-br from-blue-50 to-blue-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 ${acordeonAberto.includes('bloco1') ? 'ring-2 ring-blue-500' : ''}`}
@@ -378,7 +437,7 @@ export default function Cadastros() {
             >
               <CardContent className="p-4">
                 <div className="flex items-center justify-between mb-2">
-                  <Users className="w-5 h-5 text-blue-600" />
+                  <Users className="w-5 h-5 text-blue-600"  aria-hidden />
                   <GroupCountBadge precomputedTotal={totals.bloco1} badgeClassName="bg-blue-600 text-white text-xs px-1.5 border-blue-600" countsUnavailable={countsUnavailable || totals.bloco1 == null} />
                 </div>
                 <div className="text-lg font-bold text-blue-900">Pessoas</div>
@@ -391,6 +450,7 @@ export default function Cadastros() {
             <Card
               role="button"
               tabIndex={0}
+              aria-label="Alternar bloco Produtos e Serviços"
               aria-expanded={acordeonAberto.includes('bloco2')}
               data-cadastros-tile="true"
               className={`border-0 shadow-md hover:shadow-xl transition-all cursor-pointer bg-gradient-to-br from-purple-50 to-purple-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 ${acordeonAberto.includes('bloco2') ? 'ring-2 ring-purple-500' : ''}`}
@@ -402,7 +462,7 @@ export default function Cadastros() {
             >
               <CardContent className="p-4">
                 <div className="flex items-center justify-between mb-2">
-                  <Package className="w-5 h-5 text-purple-600" />
+                  <Package className="w-5 h-5 text-purple-600"  aria-hidden />
                   <GroupCountBadge precomputedTotal={totals.bloco2} badgeClassName="bg-purple-600 text-white text-xs px-1.5 border-purple-600" countsUnavailable={countsUnavailable || totals.bloco2 == null} />
                 </div>
                 <div className="text-lg font-bold text-purple-900">Produtos</div>
@@ -415,6 +475,7 @@ export default function Cadastros() {
             <Card
               role="button"
               tabIndex={0}
+              aria-label="Alternar bloco Financeiro e Fiscal"
               aria-expanded={acordeonAberto.includes('bloco3')}
               data-cadastros-tile="true"
               className={`border-0 shadow-md hover:shadow-xl transition-all cursor-pointer bg-gradient-to-br from-green-50 to-green-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-green-500 ${acordeonAberto.includes('bloco3') ? 'ring-2 ring-green-500' : ''}`}
@@ -426,7 +487,7 @@ export default function Cadastros() {
             >
               <CardContent className="p-4">
                 <div className="flex items-center justify-between mb-2">
-                  <DollarSign className="w-5 h-5 text-green-600" />
+                  <DollarSign className="w-5 h-5 text-green-600"  aria-hidden />
                   <GroupCountBadge precomputedTotal={totals.bloco3} badgeClassName="bg-green-600 text-white text-xs px-1.5 border-green-600" countsUnavailable={countsUnavailable || totals.bloco3 == null} />
                 </div>
                 <div className="text-lg font-bold text-green-900">Financeiro</div>
@@ -439,6 +500,7 @@ export default function Cadastros() {
             <Card
               role="button"
               tabIndex={0}
+              aria-label="Alternar bloco Logística, Frota e Almoxarifado"
               aria-expanded={acordeonAberto.includes('bloco4')}
               data-cadastros-tile="true"
               className={`border-0 shadow-md hover:shadow-xl transition-all cursor-pointer bg-gradient-to-br from-orange-50 to-orange-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 ${acordeonAberto.includes('bloco4') ? 'ring-2 ring-orange-500' : ''}`}
@@ -450,7 +512,7 @@ export default function Cadastros() {
             >
               <CardContent className="p-4">
                 <div className="flex items-center justify-between mb-2">
-                  <Truck className="w-5 h-5 text-orange-600" />
+                  <Truck className="w-5 h-5 text-orange-600"  aria-hidden />
                   <GroupCountBadge precomputedTotal={totals.bloco4} badgeClassName="bg-orange-600 text-white text-xs px-1.5 border-orange-600" countsUnavailable={countsUnavailable || totals.bloco4 == null} />
                 </div>
                 <div className="text-lg font-bold text-orange-900">Logística</div>
@@ -463,6 +525,7 @@ export default function Cadastros() {
             <Card
               role="button"
               tabIndex={0}
+              aria-label="Alternar bloco Estrutura Organizacional"
               aria-expanded={acordeonAberto.includes('bloco5')}
               data-cadastros-tile="true"
               className={`border-0 shadow-md hover:shadow-xl transition-all cursor-pointer bg-gradient-to-br from-indigo-50 to-indigo-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 ${acordeonAberto.includes('bloco5') ? 'ring-2 ring-indigo-500' : ''}`}
@@ -474,7 +537,7 @@ export default function Cadastros() {
             >
               <CardContent className="p-4">
                 <div className="flex items-center justify-between mb-2">
-                  <Building2 className="w-5 h-5 text-indigo-600" />
+                  <Building2 className="w-5 h-5 text-indigo-600"  aria-hidden />
                   <GroupCountBadge precomputedTotal={totals.bloco5} badgeClassName="bg-indigo-600 text-white text-xs px-1.5 border-indigo-600" countsUnavailable={countsUnavailable || totals.bloco5 == null} />
                 </div>
                 <div className="text-lg font-bold text-indigo-900">Organizacional</div>
@@ -487,6 +550,7 @@ export default function Cadastros() {
             <Card
               role="button"
               tabIndex={0}
+              aria-label="Alternar bloco Tecnologia, IA e Parâmetros"
               aria-expanded={acordeonAberto.includes('bloco6')}
               data-cadastros-tile="true"
               className={`border-0 shadow-md hover:shadow-xl transition-all cursor-pointer bg-gradient-to-br from-cyan-50 to-cyan-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 ${acordeonAberto.includes('bloco6') ? 'ring-2 ring-cyan-500' : ''}`}
@@ -498,7 +562,7 @@ export default function Cadastros() {
             >
               <CardContent className="p-4">
                 <div className="flex items-center justify-between mb-2">
-                  <Cpu className="w-5 h-5 text-cyan-600" />
+                  <Cpu className="w-5 h-5 text-cyan-600"  aria-hidden />
                   <GroupCountBadge precomputedTotal={totals.bloco6} badgeClassName="bg-cyan-600 text-white text-xs px-1.5 border-cyan-600" countsUnavailable={countsUnavailable || totals.bloco6 == null} />
                 </div>
                 <div className="text-lg font-bold text-cyan-900">Tecnologia</div>
@@ -514,7 +578,8 @@ export default function Cadastros() {
           <div className="space-y-2">
             <SearchInput
               ref={searchInputRef}
-              placeholder="Busca Universal — digite sem precisar de acentos para filtrar nos 6 blocos..."
+              placeholder="Busca universal — digite sem acentos para filtrar nos 6 blocos…"
+              aria-label="Busca universal de Cadastros Gerais"
               value={searchTerm}
               onChange={handleSearchChange}
               shortcutHint="/"
@@ -533,7 +598,9 @@ export default function Cadastros() {
                 <button
                   type="button"
                   onClick={() => handleSearchChange("")}
-                  className="text-sky-700 hover:underline font-medium"
+                  className="text-sky-700 hover:underline font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 rounded-sm"
+                  aria-label="Limpar busca universal de Cadastros"
+                  data-action="cadastros-limpar-busca"
                 >
                   Limpar busca (Esc)
                 </button>
@@ -545,13 +612,21 @@ export default function Cadastros() {
             <Card className="rounded-sm border border-slate-200 bg-slate-50" data-cadastros-empty-search="true">
               <CardContent className="p-6 flex flex-col items-center justify-center text-center gap-2">
                 <SearchX className="w-7 h-7 text-slate-400" aria-hidden />
-                <p className="text-sm font-medium text-slate-800">
+                <p className="text-sm font-medium text-slate-800" role="status" aria-live="polite">
                   Nenhum cadastro corresponde a &quot;{searchTerm.trim()}&quot;
                 </p>
                 <p className="text-xs text-slate-500">
                   Tente buscar por Clientes, Produtos, Bancos, Motoristas, Empresas ou NF-e.
                 </p>
-                <Button type="button" variant="outline" size="sm" className="mt-1 h-8 text-xs" onClick={() => handleSearchChange("")}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="mt-1 h-8 text-xs"
+                  onClick={() => handleSearchChange("")}
+                  aria-label="Limpar busca universal de Cadastros"
+                  data-action="cadastros-limpar-busca-vazia"
+                >
                   Limpar busca
                 </Button>
               </CardContent>
@@ -563,7 +638,7 @@ export default function Cadastros() {
             <AccordionItem value="bloco1" className="border-2 border-blue-200 rounded-sm overflow-hidden shadow-md">
               <AccordionTrigger className="bg-gradient-to-r from-blue-50 to-blue-100 px-6 py-4 hover:from-blue-100 hover:to-blue-200">
                 <div className="flex items-center gap-3 flex-1">
-                  <Users className="w-6 h-6 text-blue-600" />
+                  <Users className="w-6 h-6 text-blue-600"  aria-hidden />
                   <div className="text-left">
                     <p className="font-bold text-lg text-blue-900">1️⃣ Pessoas & Parceiros</p>
                     <p className="text-xs text-blue-700">Clientes • Fornecedores • Transportadoras • Colaboradores • Representantes • Contatos B2B</p>
@@ -572,14 +647,14 @@ export default function Cadastros() {
                 </div>
               </AccordionTrigger>
               <AccordionContent className="p-6 bg-white">
-                <Bloco1Pessoas allCounts={allCounts} missingCounts={countsMissing} isLoading={countsLoading} searchTerm={searchTerm} />
+                <Bloco1Pessoas allCounts={allCounts} missingCounts={countsMissing} isLoading={countsLoading} searchTerm={searchTerm} contextoCarregando={contextoCarregando} />
               </AccordionContent>
             </AccordionItem>
 
             <AccordionItem value="bloco2" className="border-2 border-purple-200 rounded-sm overflow-hidden shadow-md">
               <AccordionTrigger className="bg-gradient-to-r from-purple-50 to-purple-100 px-6 py-4 hover:from-purple-100 hover:to-purple-200">
                 <div className="flex items-center gap-3 flex-1">
-                  <Package className="w-6 h-6 text-purple-600" />
+                  <Package className="w-6 h-6 text-purple-600"  aria-hidden />
                   <div className="text-left">
                     <p className="font-bold text-lg text-purple-900">2️⃣ Produtos & Serviços</p>
                     <p className="text-xs text-purple-700">Produtos • Serviços • Setores • Grupos • Marcas • Tabelas de Preço</p>
@@ -588,14 +663,14 @@ export default function Cadastros() {
                 </div>
               </AccordionTrigger>
               <AccordionContent className="p-6 bg-white">
-                <Bloco2Produtos allCounts={allCounts} missingCounts={countsMissing} isLoading={countsLoading} searchTerm={searchTerm} />
+                <Bloco2Produtos allCounts={allCounts} missingCounts={countsMissing} isLoading={countsLoading} searchTerm={searchTerm} contextoCarregando={contextoCarregando} />
               </AccordionContent>
             </AccordionItem>
 
             <AccordionItem value="bloco3" className="border-2 border-green-200 rounded-sm overflow-hidden shadow-md">
               <AccordionTrigger className="bg-gradient-to-r from-green-50 to-green-100 px-6 py-4 hover:from-green-100 hover:to-green-200">
                 <div className="flex items-center gap-3 flex-1">
-                  <DollarSign className="w-6 h-6 text-green-600" />
+                  <DollarSign className="w-6 h-6 text-green-600"  aria-hidden />
                   <div className="text-left">
                     <p className="font-bold text-lg text-green-900">3️⃣ Financeiro & Fiscal</p>
                     <p className="text-xs text-green-700">Bancos • Contas • Formas Pagamento • Plano Contas • Centros Custo</p>
@@ -604,14 +679,14 @@ export default function Cadastros() {
                 </div>
               </AccordionTrigger>
               <AccordionContent className="p-6 bg-white">
-                <Bloco3Financeiro allCounts={allCounts} missingCounts={countsMissing} isLoading={countsLoading} searchTerm={searchTerm} />
+                <Bloco3Financeiro allCounts={allCounts} missingCounts={countsMissing} isLoading={countsLoading} searchTerm={searchTerm} contextoCarregando={contextoCarregando} />
               </AccordionContent>
             </AccordionItem>
 
             <AccordionItem value="bloco4" className="border-2 border-orange-200 rounded-sm overflow-hidden shadow-md">
               <AccordionTrigger className="bg-gradient-to-r from-orange-50 to-orange-100 px-6 py-4 hover:from-orange-100 hover:to-orange-200">
                 <div className="flex items-center gap-3 flex-1">
-                  <Truck className="w-6 h-6 text-orange-600" />
+                  <Truck className="w-6 h-6 text-orange-600"  aria-hidden />
                   <div className="text-left">
                     <p className="font-bold text-lg text-orange-900">4️⃣ Logística, Frota & Almoxarifado</p>
                     <p className="text-xs text-orange-700">Veículos • Motoristas • Tipos Frete • Locais Estoque • Rotas</p>
@@ -620,14 +695,14 @@ export default function Cadastros() {
                 </div>
               </AccordionTrigger>
               <AccordionContent className="p-6 bg-white">
-                <Bloco4Logistica allCounts={allCounts} missingCounts={countsMissing} isLoading={countsLoading} searchTerm={searchTerm} />
+                <Bloco4Logistica allCounts={allCounts} missingCounts={countsMissing} isLoading={countsLoading} searchTerm={searchTerm} contextoCarregando={contextoCarregando} />
               </AccordionContent>
             </AccordionItem>
 
             <AccordionItem value="bloco5" className="border-2 border-indigo-200 rounded-sm overflow-hidden shadow-md">
               <AccordionTrigger className="bg-gradient-to-r from-indigo-50 to-indigo-100 px-6 py-4 hover:from-indigo-100 hover:to-indigo-200">
                 <div className="flex items-center gap-3 flex-1">
-                  <Building2 className="w-6 h-6 text-indigo-600" />
+                  <Building2 className="w-6 h-6 text-indigo-600"  aria-hidden />
                   <div className="text-left">
                     <p className="font-bold text-lg text-indigo-900">5️⃣ Estrutura Organizacional</p>
                     <p className="text-xs text-indigo-700">Grupos • Empresas • Departamentos • Cargos • Turnos</p>
@@ -636,14 +711,14 @@ export default function Cadastros() {
                 </div>
               </AccordionTrigger>
               <AccordionContent className="p-6 bg-white">
-                <Bloco5Organizacional allCounts={allCounts} missingCounts={countsMissing} isLoading={countsLoading} searchTerm={searchTerm} />
+                <Bloco5Organizacional allCounts={allCounts} missingCounts={countsMissing} isLoading={countsLoading} searchTerm={searchTerm} contextoCarregando={contextoCarregando} />
               </AccordionContent>
             </AccordionItem>
 
             <AccordionItem value="bloco6" className="border-2 border-cyan-200 rounded-sm overflow-hidden shadow-md">
               <AccordionTrigger className="bg-gradient-to-r from-cyan-50 to-cyan-100 px-6 py-4 hover:from-cyan-100 hover:to-cyan-200">
                 <div className="flex items-center gap-3 flex-1">
-                  <Cpu className="w-6 h-6 text-cyan-600" />
+                  <Cpu className="w-6 h-6 text-cyan-600"  aria-hidden />
                   <div className="text-left">
                     <p className="font-bold text-lg text-cyan-900">6️⃣ Tecnologia, IA & Parâmetros</p>
                     <p className="text-xs text-cyan-700">APIs • Webhooks • Chatbot • Jobs • Gateways • Parâmetros Operacionais</p>
@@ -652,7 +727,7 @@ export default function Cadastros() {
                 </div>
               </AccordionTrigger>
               <AccordionContent className="p-6 bg-white">
-                <Bloco6Tecnologia allCounts={allCounts} missingCounts={countsMissing} isLoading={countsLoading} searchTerm={searchTerm} />
+                <Bloco6Tecnologia allCounts={allCounts} missingCounts={countsMissing} isLoading={countsLoading} searchTerm={searchTerm} contextoCarregando={contextoCarregando} />
               </AccordionContent>
             </AccordionItem>
           </Accordion>

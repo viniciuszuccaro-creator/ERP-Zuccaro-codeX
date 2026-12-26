@@ -89,7 +89,7 @@ export default function ConfigCenter({ empresaId: empresaIdProp }) {
       </div>
 
       <Tabs defaultValue="seguranca" className="w-full space-y-4">
-        <TabsList className="bg-white border">
+        <TabsList className="bg-white border" aria-label="Abas do centro de configuração">
           <TabsTrigger value="seguranca"><Key className="w-4 h-4 mr-2" />Segurança</TabsTrigger>
           <TabsTrigger value="ia"><Sparkles className="w-4 h-4 mr-2" />Inteligência Artificial</TabsTrigger>
           <TabsTrigger value="backup"><Cloud className="w-4 h-4 mr-2" />Backup & Logs</TabsTrigger>

@@ -97,7 +97,7 @@ export default function ConfiguracaoExpedicao({ empresaId }) {
         data_hora: new Date().toISOString()
       });
     } catch (error) {
-      console.warn("Falha ao auditar configuracao de expedicao", error);
+      console.warn("Falha ao auditar configuração de expedição", error);
     }
   };
 
@@ -122,7 +122,7 @@ export default function ConfiguracaoExpedicao({ empresaId }) {
     mutationFn: async () => {
       if (!contextoValido || !canEditConfig) {
         await auditConfig({ acao: "ConfiguracaoExpedicao.salvar.bloqueado", sucesso: false, motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada" });
-        throw new Error("Contexto e permissao sao obrigatorios para salvar configuracoes de expedicao.");
+        throw new Error("Contexto e permissão são obrigatórios para salvar configurações de expedição.");
       }
       const confirmado = window.confirm("Confirma salvar as configurações de expedição para o contexto atual?");
       if (!confirmado) {
@@ -167,11 +167,11 @@ export default function ConfiguracaoExpedicao({ empresaId }) {
     <div className="w-full h-full space-y-6" data-permission="Expedicao.Configuracoes.visualizar" data-context-required="true">
       {(!contextoValido || !canViewConfig) && (
         <div className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
-          {!contextoValido ? "Selecione grupo/empresa para visualizar configuracoes de expedicao." : "Seu perfil nao tem permissao para visualizar configuracoes de expedicao."}
+          {!contextoValido ? "Selecione grupo/empresa para visualizar configuracoes de expedicao." : "Seu perfil não tem permissão para visualizar configurações de expedição."}
         </div>
       )}
       <Tabs defaultValue="transportadora">
-        <TabsList className="bg-white border shadow-sm">
+        <TabsList className="bg-white border shadow-sm" aria-label="Abas de configuração de expedição">
           <TabsTrigger value="transportadora"><Truck className="w-4 h-4 mr-2" />Transportadoras</TabsTrigger>
           <TabsTrigger value="whatsapp"><MessageCircle className="w-4 h-4 mr-2" />WhatsApp</TabsTrigger>
           <TabsTrigger value="email"><Mail className="w-4 h-4 mr-2" />E-mail</TabsTrigger>
@@ -183,9 +183,9 @@ export default function ConfiguracaoExpedicao({ empresaId }) {
             <CardHeader className="bg-blue-50 border-b"><CardTitle className="text-base">Integração com Transportadoras</CardTitle></CardHeader>
             <CardContent className="p-6 space-y-4">
               <div>
-                <Label>Provedor</Label>
+                <Label htmlFor="configuracaoexpedicao-provedor">Provedor</Label>
                 <Select value={configTransportadora.provider} onValueChange={(v) => updateTransportadora({ provider: v })} disabled={disabled}>
-                  <SelectTrigger className="mt-2"><SelectValue /></SelectTrigger>
+                  <SelectTrigger className="mt-2" id="configuracaoexpedicao-provedor"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="Nenhum">Nenhum</SelectItem>
                     <SelectItem value="Melhor Envio">Melhor Envio</SelectItem>
@@ -199,7 +199,7 @@ export default function ConfiguracaoExpedicao({ empresaId }) {
 
               {configTransportadora.provider !== "Nenhum" && (
                 <>
-                  <div><Label>URL da API</Label><Input value={configTransportadora.api_url} onChange={(e) => updateTransportadora({ api_url: e.target.value })} placeholder="https://api.melhorenvio.com/..." className="mt-2" disabled={disabled} /></div>
+                  <div><Label>URL da API</Label><Input value={configTransportadora.api_url} onChange={(e) => updateTransportadora({ api_url: e.target.value })} placeholder="https://api.melhorenvio.com/…" className="mt-2" disabled={disabled} /></div>
                   <div><Label>API Token/Key</Label><Input type="password" value={configTransportadora.api_token} onChange={(e) => updateTransportadora({ api_token: e.target.value })} placeholder="Seu token de API" className="mt-2" disabled={disabled} /></div>
                   <div className="flex items-center gap-3 pt-3"><input type="checkbox" id="calc-frete" checked={configTransportadora.calcular_frete_auto} onChange={(e) => updateTransportadora({ calcular_frete_auto: e.target.checked })} disabled={disabled} /><label htmlFor="calc-frete" className="text-sm">Calcular frete automaticamente ao criar entrega</label></div>
                   <div className="flex items-center gap-3"><input type="checkbox" id="rastreamento" checked={configTransportadora.enviar_rastreamento_auto} onChange={(e) => updateTransportadora({ enviar_rastreamento_auto: e.target.checked })} disabled={disabled} /><label htmlFor="rastreamento" className="text-sm">Enviar código de rastreamento para o cliente</label></div>
@@ -218,9 +218,9 @@ export default function ConfiguracaoExpedicao({ empresaId }) {
             <CardHeader className="bg-green-50 border-b"><CardTitle className="text-base">Integração WhatsApp</CardTitle></CardHeader>
             <CardContent className="p-6 space-y-4">
               <div>
-                <Label>Provedor WhatsApp</Label>
+                <Label htmlFor="configuracaoexpedicao-provedor-whatsapp">Provedor WhatsApp</Label>
                 <Select value={configWhatsApp.provider} onValueChange={(v) => updateWhatsApp({ provider: v })} disabled={disabled}>
-                  <SelectTrigger className="mt-2"><SelectValue /></SelectTrigger>
+                  <SelectTrigger className="mt-2" id="configuracaoexpedicao-provedor-whatsapp"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="Nenhum">Nenhum</SelectItem>
                     <SelectItem value="Twilio">Twilio</SelectItem>
@@ -237,9 +237,9 @@ export default function ConfiguracaoExpedicao({ empresaId }) {
                   <div><Label>API Token</Label><Input type="password" value={configWhatsApp.api_token} onChange={(e) => updateWhatsApp({ api_token: e.target.value })} className="mt-2" disabled={disabled} /></div>
                   <div className="space-y-3 pt-4">
                     <h4 className="font-semibold text-sm">Modelos de Mensagens</h4>
-                    <div><Label>Saída para Entrega</Label><Textarea value={configWhatsApp.modelo_saida} onChange={(e) => updateWhatsApp({ modelo_saida: e.target.value })} rows={2} className="mt-2" disabled={disabled} /><p className="text-xs text-slate-500 mt-1">Variáveis: <span className="font-mono">{"{{numero_pedido}}"}</span>, <span className="font-mono">{"{{data_prevista}}"}</span></p></div>
-                    <div><Label>Entrega Concluída</Label><Textarea value={configWhatsApp.modelo_entregue} onChange={(e) => updateWhatsApp({ modelo_entregue: e.target.value })} rows={2} className="mt-2" disabled={disabled} /></div>
-                    <div><Label>Entrega Frustrada</Label><Textarea value={configWhatsApp.modelo_frustrada} onChange={(e) => updateWhatsApp({ modelo_frustrada: e.target.value })} rows={2} className="mt-2" disabled={disabled} /><p className="text-xs text-slate-500 mt-1">Variável: <span className="font-mono">{"{{motivo}}"}</span></p></div>
+                    <div><Label>Saída para Entrega</Label><Textarea value={configWhatsApp.modelo_saida} onChange={(e) => updateWhatsApp({ modelo_saida: e.target.value })} rows={2} className="mt-2" disabled={disabled} aria-label="Saída para Entrega" /><p className="text-xs text-slate-500 mt-1">Variáveis: <span className="font-mono">{"{{numero_pedido}}"}</span>, <span className="font-mono">{"{{data_prevista}}"}</span></p></div>
+                    <div><Label>Entrega Concluída</Label><Textarea value={configWhatsApp.modelo_entregue} onChange={(e) => updateWhatsApp({ modelo_entregue: e.target.value })} rows={2} className="mt-2" disabled={disabled} aria-label="Entrega Concluída" /></div>
+                    <div><Label>Entrega Frustrada</Label><Textarea value={configWhatsApp.modelo_frustrada} onChange={(e) => updateWhatsApp({ modelo_frustrada: e.target.value })} rows={2} className="mt-2" disabled={disabled} aria-label="Entrega Frustrada" /><p className="text-xs text-slate-500 mt-1">Variável: <span className="font-mono">{"{{motivo}}"}</span></p></div>
                   </div>
                   <div className="flex items-center gap-3"><input type="checkbox" id="whats-auto" checked={configWhatsApp.enviar_auto} onChange={(e) => updateWhatsApp({ enviar_auto: e.target.checked })} disabled={disabled} /><label htmlFor="whats-auto" className="text-sm">Enviar mensagens automaticamente</label></div>
                 </>
@@ -254,9 +254,9 @@ export default function ConfiguracaoExpedicao({ empresaId }) {
             <CardContent className="p-6 space-y-4">
               <div className="flex items-center gap-3 p-3 bg-blue-50 rounded"><input type="checkbox" id="email-auto" checked={configEmail.enviar_auto} onChange={(e) => updateEmail({ enviar_auto: e.target.checked })} disabled={disabled} /><label htmlFor="email-auto" className="text-sm">Enviar e-mails automaticamente nas mudanças de status</label></div>
               <div><Label>Assunto - Saída para Entrega</Label><Input value={configEmail.assunto_saida} onChange={(e) => updateEmail({ assunto_saida: e.target.value })} className="mt-2" disabled={disabled} /></div>
-              <div><Label>Corpo do E-mail - Saída</Label><Textarea value={configEmail.corpo_saida} onChange={(e) => updateEmail({ corpo_saida: e.target.value })} rows={4} className="mt-2" placeholder="Olá {{cliente_nome}}, seu pedido {{numero_pedido}} saiu para entrega..." disabled={disabled} /></div>
+              <div><Label>Corpo do E-mail - Saída</Label><Textarea value={configEmail.corpo_saida} onChange={(e) => updateEmail({ corpo_saida: e.target.value })} rows={4} className="mt-2" placeholder="Olá {{cliente_nome}}, seu pedido {{numero_pedido}} saiu para entrega…" disabled={disabled} aria-label="Corpo do E-mail - Saída" /></div>
               <div><Label>Assunto - Entrega Concluída</Label><Input value={configEmail.assunto_entregue} onChange={(e) => updateEmail({ assunto_entregue: e.target.value })} className="mt-2" disabled={disabled} /></div>
-              <div><Label>Corpo do E-mail - Entregue</Label><Textarea value={configEmail.corpo_entregue} onChange={(e) => updateEmail({ corpo_entregue: e.target.value })} rows={4} className="mt-2" disabled={disabled} /></div>
+              <div><Label>Corpo do E-mail - Entregue</Label><Textarea value={configEmail.corpo_entregue} onChange={(e) => updateEmail({ corpo_entregue: e.target.value })} rows={4} className="mt-2" disabled={disabled} aria-label="Corpo do E-mail - Entregue" /></div>
               <p className="text-xs text-slate-500 p-3 bg-slate-50 rounded">O servidor SMTP é configurado em Integrações &gt; E-mail.</p>
             </CardContent>
           </Card>

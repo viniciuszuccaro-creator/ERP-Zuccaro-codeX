@@ -190,7 +190,7 @@ export default function HistoricoComunicacao({ clienteId, pedidoId }) {
         {historico.length === 0 && (
           <div className="text-center py-12 text-slate-500">
             <FileText className="w-16 h-16 mx-auto mb-4 opacity-30" />
-            <p>Nenhum evento registrado</p>
+            <p role="status" aria-live="polite">Nenhum evento registrado</p>
           </div>
         )}
       </CardContent>

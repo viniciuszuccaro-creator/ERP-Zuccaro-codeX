@@ -99,7 +99,7 @@ export default function GestaoUsuariosAvancada({
   const auditarAlteracaoUsuario = async ({ antes, depois }) => {
     try {
       await createInContext("AuditLog", {
-        usuario: user?.full_name || user?.name || user?.email || "Usuario local",
+        usuario: user?.full_name || user?.name || user?.email || "Usuário local",
         usuario_id: user?.id || user?.email || null,
         empresa_id: empresaId,
         group_id: groupId,
@@ -129,7 +129,7 @@ export default function GestaoUsuariosAvancada({
   const auditarBloqueioUsuario = async ({ acao, motivo, detalhes = {} }) => {
     try {
       await createInContext("AuditLog", {
-        usuario: user?.full_name || user?.name || user?.email || "Usuario local",
+        usuario: user?.full_name || user?.name || user?.email || "Usuário local",
         usuario_id: user?.id || user?.email || null,
         empresa_id: empresaId,
         group_id: groupId,
@@ -166,7 +166,7 @@ export default function GestaoUsuariosAvancada({
         throw new Error("Selecione um grupo ou uma empresa vinculada ao grupo antes de alterar acesso de usuario.");
       }
       if (!canEdit) {
-        throw new Error("Sem permissao para alterar acesso de usuario.");
+        throw new Error("Sem permissão para alterar acesso de usuário.");
       }
       const perfilId = data.perfil_acesso_id === "sem-perfil" ? null : data.perfil_acesso_id;
       const perfilSelecionado = perfis.find(p => p.id === perfilId);
@@ -232,16 +232,16 @@ export default function GestaoUsuariosAvancada({
   /** @param {string} empresaId */
   const toggleEmpresa = (empresaId) => {
     if (controlesDesabilitados) {
-      toast.error("Sem permissao para alterar empresas vinculadas.");
+      toast.error("Sem permissão para alterar empresas vinculadas.");
       void auditarBloqueioUsuario({
         acao: "Bloqueio empresas vinculadas",
-        motivo: "Tentativa de alterar empresas vinculadas sem contexto ou permissao.",
+        motivo: "Tentativa de alterar empresas vinculadas sem contexto ou permissão.",
         detalhes: { empresa_tentada_id: empresaId, nivel_acesso_contexto: formData.nivel_acesso_contexto }
       });
       return;
     }
     if (formData.nivel_acesso_contexto === "grupo") {
-      toast.error("Acesso somente grupo nao permite vincular empresas.");
+      toast.error("Acesso somente grupo não permite vincular empresas.");
       void auditarBloqueioUsuario({
         acao: "Bloqueio empresas em acesso somente grupo",
         motivo: "Tentativa de vincular empresa quando o usuario esta com acesso somente grupo.",
@@ -289,10 +289,10 @@ export default function GestaoUsuariosAvancada({
       return;
     }
     if (!canEdit) {
-      toast.error("Sem permissao para alterar acesso de usuario.");
+      toast.error("Sem permissão para alterar acesso de usuário.");
       void auditarBloqueioUsuario({
-        acao: "Bloqueio salvar usuario sem permissao",
-        motivo: "Tentativa de salvar usuario RBAC sem permissao de edicao."
+        acao: "Bloqueio salvar usuario sem permissão",
+        motivo: "Tentativa de salvar usuario RBAC sem permissão de edicao."
       });
       return;
     }

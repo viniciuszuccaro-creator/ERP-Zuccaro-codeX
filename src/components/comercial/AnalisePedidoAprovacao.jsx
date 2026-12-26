@@ -318,9 +318,9 @@ export default function AnalisePedidoAprovacao({
             </h3>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label>Desconto % (percentual)</Label>
-                <Input
-                  type="number"
+                <Label htmlFor="analisepedidoaprov-desconto-percentual">Desconto % (percentual)</Label>
+                <Input id="analisepedidoaprov-desconto-percentual"
+                  type="number" inputMode="decimal"
                   step="0.01"
                   value={descontoGeralPercentual}
                   onChange={(e) => {
@@ -334,9 +334,9 @@ export default function AnalisePedidoAprovacao({
                 />
               </div>
               <div>
-                <Label>Desconto R$ (valor)</Label>
-                <Input
-                  type="number"
+                <Label htmlFor="analisepedidoaprov-desconto-r-valor">Desconto R$ (valor)</Label>
+                <Input id="analisepedidoaprov-desconto-r-valor"
+                  type="number" inputMode="decimal"
                   step="0.01"
                   value={descontoGeralValor}
                   onChange={(e) => {
@@ -409,7 +409,7 @@ export default function AnalisePedidoAprovacao({
             </h3>
             
             <div className="overflow-x-auto">
-              <Table>
+              <Table aria-label="Tabela de análise de aprovação do pedido">
                 <TableHeader>
                   <TableRow className="bg-slate-100">
                     <TableHead>Tipo</TableHead>
@@ -478,7 +478,7 @@ export default function AnalisePedidoAprovacao({
                         </TableCell>
                         <TableCell>
                           <Input
-                            type="number"
+                            type="number" inputMode="decimal"
                             step="0.01"
                             className="w-20 h-8 text-xs"
                             value={descontoAtual.percentual}
@@ -486,12 +486,11 @@ export default function AnalisePedidoAprovacao({
                             placeholder="0"
                             disabled={!podeEditarAprovacao}
                             data-action="ajustar-desconto-item-percentual"
-                            data-sensitive="true"
-                          />
+                            data-sensitive="true" aria-label="0" />
                         </TableCell>
                         <TableCell>
                           <Input
-                            type="number"
+                            type="number" inputMode="decimal"
                             step="0.01"
                             className="w-24 h-8 text-xs"
                             value={descontoAtual.valor}
@@ -499,8 +498,7 @@ export default function AnalisePedidoAprovacao({
                             placeholder="0.00"
                             disabled={!podeEditarAprovacao}
                             data-action="ajustar-desconto-item-valor"
-                            data-sensitive="true"
-                          />
+                            data-sensitive="true" aria-label="0.00" />
                         </TableCell>
                         <TableCell className="font-bold text-green-600">
                           R$ {valores.valorLiquido.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
@@ -556,11 +554,11 @@ export default function AnalisePedidoAprovacao({
 
         {/* COMENTÁRIOS */}
         <div>
-          <Label>Comentários da Aprovação/Negação</Label>
-          <Textarea
+          <Label htmlFor="analisepedidoaprov-comentarios-da-aprovacao-negacao">Comentários da Aprovação/Negação</Label>
+          <Textarea id="analisepedidoaprov-comentarios-da-aprovacao-negacao"
             value={comentarios}
             onChange={(e) => setComentarios(e.target.value)}
-            placeholder="Informe o motivo da decisão..."
+            placeholder="Informe o motivo da decisão…"
             rows={4}
           />
         </div>
@@ -608,7 +606,7 @@ export default function AnalisePedidoAprovacao({
                 checked={fecharAutomatico}
                 onCheckedChange={setFecharAutomatico}
                 disabled={!podeEditarAprovacao}
-                id="auto-close-approval"
+                id="auto-close-approval" aria-label="Fechamento automático após aprovação"
                 data-action="alternar-fechamento-automatico"
                 data-sensitive="true"
               />

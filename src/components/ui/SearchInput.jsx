@@ -6,11 +6,13 @@ const SearchInput = React.forwardRef(function SearchInput(
   /** @type {any} */ {
     value,
     onChange,
-    placeholder = "Buscar...",
+    placeholder = "Buscar…",
     className = "",
     shortcutHint = "",
     clearable = true,
     onKeyDown,
+    type = "search",
+    "aria-label": ariaLabel = "Buscar",
     ...props
   },
   ref,
@@ -32,13 +34,14 @@ const SearchInput = React.forwardRef(function SearchInput(
       <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-5 h-5 pointer-events-none z-10" aria-hidden />
       <input
         ref={ref}
-        type="text"
+        type={type}
         placeholder={placeholder}
         value={value || ""}
         onChange={(e) => onChange && onChange(e.target.value)}
         onKeyDown={handleKeyDown}
         autoComplete="off"
         spellCheck={false}
+        aria-label={ariaLabel}
         className={`flex h-full min-h-[36px] w-full rounded-md border border-input bg-white px-3 py-1 text-sm shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 disabled:cursor-not-allowed disabled:opacity-50 pl-10 ${clearable || shortcutHint ? "pr-16" : ""}`}
         {...props}
       />

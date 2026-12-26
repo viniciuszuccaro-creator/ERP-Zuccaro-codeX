@@ -145,7 +145,7 @@ export default function AprovacaoComAssinatura({ clienteId }) {
           empresa_id: cli?.empresa_id || undefined,
           group_id: cli?.group_id || undefined
         });
-      } catch (error) { reportApprovalSignatureFailure('Falha ao iniciar alcada de aprovacao', error, { orcamento_id: orcamento.id, pedido_id: pedido.id }); }
+      } catch (error) { reportApprovalSignatureFailure('Falha ao iniciar alçada de aprovação', error, { orcamento_id: orcamento.id, pedido_id: pedido.id }); }
 
       // 4. Vincular pedido
       await base44.entities.OrcamentoCliente.update(orcamento.id, {
@@ -163,7 +163,7 @@ export default function AprovacaoComAssinatura({ clienteId }) {
           empresa_id: cli?.empresa_id || undefined,
           group_id: cli?.group_id || undefined
         });
-      } catch (error) { reportApprovalSignatureFailure('Falha ao auditar aceite do orcamento', error, { orcamento_id: orcamento.id, pedido_id: pedido.id }); }
+      } catch (error) { reportApprovalSignatureFailure('Falha ao auditar aceite do orçamento', error, { orcamento_id: orcamento.id, pedido_id: pedido.id }); }
       try {
         await base44.functions.invoke('sendEmailProvider', {
           to: orcamento.email_contato || orcamento.cliente_email || 'noreply@invalid.local',
@@ -227,7 +227,7 @@ export default function AprovacaoComAssinatura({ clienteId }) {
           descricao: `Solicitação de revisão do orçamento ${orcamento.numero_orcamento}`,
           dados_novos: { comentario_revisao: motivo }, data_hora: new Date().toISOString()
         });
-      } catch (error) { reportApprovalSignatureFailure('Falha ao auditar solicitacao de revisao', error, { orcamento_id: orcamento.id }); }
+      } catch (error) { reportApprovalSignatureFailure('Falha ao auditar solicitação de revisão', error, { orcamento_id: orcamento.id }); }
       try {
         await base44.functions.invoke('sendEmailProvider', {
           to: orcamento.email_contato || orcamento.cliente_email || 'noreply@invalid.local',
@@ -274,7 +274,7 @@ Motivo: ${motivo || 'Não informado'}`
     });
   };
 
-  if (!isPortalClienteIdentificado(clienteId)) return <p role="status">Cliente do portal nao identificado. Operacoes indisponiveis.</p>;
+  if (!isPortalClienteIdentificado(clienteId)) return <p role="status">Cliente do portal não identificado. Operações indisponíveis.</p>;
   return (
     <div className="space-y-4 w-full h-full">
       <Card className="border-2 border-blue-300 bg-blue-50 shadow-lg w-full">
@@ -387,7 +387,7 @@ Motivo: ${motivo || 'Não informado'}`
           ) : (
             <div className="text-center py-16 text-slate-500">
               <FileText className="w-20 h-20 mx-auto mb-4 opacity-30" />
-              <p className="text-lg font-medium">Nenhum orçamento pendente</p>
+              <p className="text-lg font-medium" role="status" aria-live="polite">Nenhum orçamento pendente</p>
               <p className="text-sm mt-2">Seus orçamentos aprovados viram pedidos automaticamente</p>
             </div>
           )}
@@ -424,8 +424,8 @@ Motivo: ${motivo || 'Não informado'}`
 
             {/* Nome do Assinante */}
             <div>
-              <Label>Nome Completo do Assinante *</Label>
-              <Input
+              <Label htmlFor="aprovacaocomassina-nome-completo-do-assinante">Nome Completo do Assinante *</Label>
+              <Input id="aprovacaocomassina-nome-completo-do-assinante"
                 value={nomeAssinante}
                 onChange={(e) => setNomeAssinante(e.target.value)}
                 placeholder="Digite seu nome completo"

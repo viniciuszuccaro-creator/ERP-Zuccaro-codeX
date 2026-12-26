@@ -33,7 +33,7 @@ export default function NotificacoesPortal() {
         if (Array.isArray(c) && c[0]) { empresaId = c[0].empresa_id || null; groupId = c[0].group_id || null; }
       } catch (error) {
         console.error('[NotificacoesPortal] Falha ao resolver contexto do cliente', error);
-        throw new Error('Contexto do cliente indisponivel para notificacoes.');
+        throw new Error('Contexto do cliente indisponível para notificações.');
       }
       return await base44.entities.Notificacao.filter(
         { usuario_id: me.id, lida: false, empresa_id: empresaId || undefined, group_id: groupId || undefined },
@@ -69,22 +69,28 @@ export default function NotificacoesPortal() {
         if (Array.isArray(c) && c[0]) { empresaId = c[0].empresa_id || null; groupId = c[0].group_id || null; }
       } catch (error) {
         console.error('[NotificacoesPortal] Falha ao resolver contexto para leitura', error);
-        throw new Error('Contexto do cliente indisponivel para atualizar notificacao.');
+        throw new Error('Contexto do cliente indisponível para atualizar notificação.');
       }
       await base44.entities.Notificacao.update(notifId, { lida: true, empresa_id: empresaId || undefined, group_id: groupId || undefined });
       await queryClient.invalidateQueries({ queryKey: ['notificacoes-portal', user?.id] });
     } catch (error) {
-      console.error('[NotificacoesPortal] Falha ao marcar notificacao como lida', error);
+      console.error('[NotificacoesPortal] Falha ao marcar notificação como lida', error);
     }
   };
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="icon" className="relative">
-          <Bell className="w-5 h-5" />
+        <Button
+          variant="ghost"
+          size="icon"
+          className="relative"
+          aria-label={notificacoes.length > 0 ? `Notificações do portal, ${notificacoes.length} não lidas` : 'Notificações do portal'}
+          data-action="portal-notificacoes-abrir"
+        >
+          <Bell className="w-5 h-5" aria-hidden />
           {notificacoes.length > 0 && (
-            <Badge className="absolute -top-1 -right-1 w-5 h-5 p-0 flex items-center justify-center bg-red-600 text-white text-xs">
+            <Badge className="absolute -top-1 -right-1 w-5 h-5 p-0 flex items-center justify-center bg-red-600 text-white text-xs" aria-hidden>
               {notificacoes.length}
             </Badge>
           )}
@@ -116,9 +122,9 @@ export default function NotificacoesPortal() {
               </div>
             ))
           ) : (
-            <div className="p-12 text-center text-slate-500">
-              <Bell className="w-12 h-12 mx-auto mb-3 opacity-30" />
-              <p className="text-sm">Nenhuma notificação</p>
+            <div className="p-12 text-center text-slate-500" role="status">
+              <Bell className="w-12 h-12 mx-auto mb-3 opacity-30" aria-hidden />
+              <p className="text-sm" role="status" aria-live="polite">Nenhuma notificação</p>
             </div>
           )}
         </div>

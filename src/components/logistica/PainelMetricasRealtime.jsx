@@ -162,7 +162,7 @@ export default function PainelMetricasRealtime({ windowMode = false }) {
                 <span>Meta: {meta.entregasDia}</span>
                 <span>{progressoEntregas.toFixed(0)}%</span>
               </div>
-              <Progress value={progressoEntregas} className="h-2" />
+              <Progress value={progressoEntregas} className="h-2" aria-label="Progresso — Painel Metricas Realtime" />
             </div>
           </CardContent>
         </Card>

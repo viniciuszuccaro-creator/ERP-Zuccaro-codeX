@@ -37,7 +37,7 @@ export default function ParametroConciliacaoBancariaForm({ parametro, onSubmit, 
       return;
     }
     if (!podeSalvar) {
-      alert('Sem permissao para salvar parametros de conciliacao bancaria.');
+      alert('Sem permissão para salvar parâmetros de conciliação bancária.');
       return;
     }
     onSubmit({
@@ -71,9 +71,9 @@ export default function ParametroConciliacaoBancariaForm({ parametro, onSubmit, 
           </CardHeader>
           <CardContent className="space-y-4">
             <div>
-              <Label>Tipo de Lançamento</Label>
+              <Label htmlFor="parametroconcili-tipo-de-lancamento">Tipo de Lançamento</Label>
               <Select value={formData.tipo_lancamento} onValueChange={(val) => setFormData({ ...formData, tipo_lancamento: val })} disabled={!podeSalvar}>
-                <SelectTrigger data-permission="Cadastros.ParametroConciliacaoBancaria.editar" data-action="editar-tipo-lancamento-conciliacao" data-sensitive>
+                <SelectTrigger data-permission="Cadastros.ParametroConciliacaoBancaria.editar" data-action="editar-tipo-lancamento-conciliacao" data-sensitive id="parametroconcili-tipo-de-lancamento">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -94,7 +94,7 @@ export default function ParametroConciliacaoBancariaForm({ parametro, onSubmit, 
                   data-permission="Cadastros.ParametroConciliacaoBancaria.editar"
                   data-action="alternar-usar-nsu"
                   data-sensitive
-                />
+                  aria-label="Usar NSU" />
               </div>
               <div className="flex items-center justify-between">
                 <Label className="text-sm">Usar Histórico</Label>
@@ -105,7 +105,7 @@ export default function ParametroConciliacaoBancariaForm({ parametro, onSubmit, 
                   data-permission="Cadastros.ParametroConciliacaoBancaria.editar"
                   data-action="alternar-usar-historico"
                   data-sensitive
-                />
+                  aria-label="Usar Histórico" />
               </div>
               <div className="flex items-center justify-between">
                 <Label className="text-sm">Usar IA Aprendizado</Label>
@@ -116,7 +116,7 @@ export default function ParametroConciliacaoBancariaForm({ parametro, onSubmit, 
                   data-permission="Cadastros.ParametroConciliacaoBancaria.ia"
                   data-action="alternar-ia-conciliacao-bancaria"
                   data-sensitive
-                />
+                  aria-label="Usar IA Aprendizado" />
               </div>
               <div className="flex items-center justify-between">
                 <Label className="text-sm">Conciliação Automática</Label>
@@ -127,15 +127,15 @@ export default function ParametroConciliacaoBancariaForm({ parametro, onSubmit, 
                   data-permission="Cadastros.ParametroConciliacaoBancaria.editar"
                   data-action="alternar-conciliacao-automatica"
                   data-sensitive
-                />
+                  aria-label="Conciliação Automática" />
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label>Tolerância Valor (R$)</Label>
-                <Input
-                  type="number"
+                <Label htmlFor="parametroconciliac-tolerancia-valor-r">Tolerância Valor (R$)</Label>
+                <Input id="parametroconciliac-tolerancia-valor-r"
+                  type="number" inputMode="decimal"
                   step="0.01"
                   value={formData.tolerancia_diferenca_valor}
                   onChange={(e) => setFormData({ ...formData, tolerancia_diferenca_valor: parseFloat(e.target.value) })}
@@ -146,9 +146,9 @@ export default function ParametroConciliacaoBancariaForm({ parametro, onSubmit, 
                 />
               </div>
               <div>
-                <Label>Tolerância Dias</Label>
-                <Input
-                  type="number"
+                <Label htmlFor="parametroconciliac-tolerancia-dias">Tolerância Dias</Label>
+                <Input id="parametroconciliac-tolerancia-dias"
+                  type="number" inputMode="decimal"
                   value={formData.tolerancia_diferenca_dias}
                   onChange={(e) => setFormData({ ...formData, tolerancia_diferenca_dias: parseInt(e.target.value) })}
                   disabled={!podeSalvar}

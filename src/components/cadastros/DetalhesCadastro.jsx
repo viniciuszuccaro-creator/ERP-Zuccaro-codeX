@@ -70,14 +70,14 @@ export default function DetalhesCadastro({ tipo, registro, onClose, onUpdate, wi
             <h2 className="text-xl font-bold text-slate-900">
               {tipo === 'cliente' ? 'Histórico Completo do Cliente' : 'Detalhes'}
             </h2>
-            <Button variant="ghost" size="icon" onClick={onClose}>
-              <X className="w-5 h-5" />
+            <Button variant="ghost" size="icon" onClick={onClose} aria-label="Fechar detalhes do cadastro">
+              <X className="w-5 h-5" aria-hidden />
             </Button>
           </div>
         )}
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-6 mb-6">
+          <TabsList className="grid w-full grid-cols-6 mb-6" aria-label="Abas de detalhes do cadastro">
             <TabsTrigger value="historico" className="data-[state=active]:bg-blue-600 data-[state=active]:text-white">
               <Clock className="w-4 h-4 mr-2" />
               Timeline
@@ -138,7 +138,7 @@ export default function DetalhesCadastro({ tipo, registro, onClose, onUpdate, wi
             </div>
 
             <div className="border rounded-lg overflow-hidden">
-              <Table>
+              <Table aria-label="Tabela de detalhes do cadastro">
                 <TableHeader>
                   <TableRow className="bg-slate-50">
                     <TableHead>Número</TableHead>
@@ -173,7 +173,7 @@ export default function DetalhesCadastro({ tipo, registro, onClose, onUpdate, wi
             {pedidos.length === 0 && (
               <div className="text-center py-12 text-slate-500">
                 <ShoppingBag className="w-16 h-16 mx-auto mb-4 opacity-30" />
-                <p>Nenhum pedido encontrado</p>
+                <p role="status" aria-live="polite">Nenhum pedido encontrado</p>
               </div>
             )}
           </TabsContent>
@@ -204,7 +204,7 @@ export default function DetalhesCadastro({ tipo, registro, onClose, onUpdate, wi
             </div>
 
             <div className="border rounded-lg overflow-hidden">
-              <Table>
+              <Table aria-label="Tabela de detalhes do cadastro (2)">
                 <TableHeader>
                   <TableRow className="bg-slate-50">
                     <TableHead>Descrição</TableHead>
@@ -235,7 +235,7 @@ export default function DetalhesCadastro({ tipo, registro, onClose, onUpdate, wi
             {contasReceber.length === 0 && (
               <div className="text-center py-12 text-slate-500">
                 <DollarSign className="w-16 h-16 mx-auto mb-4 opacity-30" />
-                <p>Nenhuma conta a receber</p>
+                <p role="status" aria-live="polite">Nenhuma conta a receber</p>
               </div>
             )}
           </TabsContent>
@@ -243,7 +243,7 @@ export default function DetalhesCadastro({ tipo, registro, onClose, onUpdate, wi
           {/* ABA: ENTREGAS */}
           <TabsContent value="entregas" className="space-y-4">
             <div className="border rounded-lg overflow-hidden">
-              <Table>
+              <Table aria-label="Tabela de detalhes do cadastro (3)">
                 <TableHeader>
                   <TableRow className="bg-slate-50">
                     <TableHead>Pedido</TableHead>
@@ -286,7 +286,7 @@ export default function DetalhesCadastro({ tipo, registro, onClose, onUpdate, wi
             {entregas.length === 0 && (
               <div className="text-center py-12 text-slate-500">
                 <Truck className="w-16 h-16 mx-auto mb-4 opacity-30" />
-                <p>Nenhuma entrega encontrada</p>
+                <p role="status" aria-live="polite">Nenhuma entrega encontrada</p>
               </div>
             )}
           </TabsContent>
@@ -294,7 +294,7 @@ export default function DetalhesCadastro({ tipo, registro, onClose, onUpdate, wi
           {/* ABA: DOCUMENTOS */}
           <TabsContent value="documentos" className="space-y-4">
             <div className="border rounded-lg overflow-hidden">
-              <Table>
+              <Table aria-label="Tabela de detalhes do cadastro (4)">
                 <TableHeader>
                   <TableRow className="bg-slate-50">
                     <TableHead>Tipo</TableHead>
@@ -335,7 +335,7 @@ export default function DetalhesCadastro({ tipo, registro, onClose, onUpdate, wi
             {notasFiscais.length === 0 && (
               <div className="text-center py-12 text-slate-500">
                 <FileText className="w-16 h-16 mx-auto mb-4 opacity-30" />
-                <p>Nenhuma nota fiscal encontrada</p>
+                <p role="status" aria-live="polite">Nenhuma nota fiscal encontrada</p>
               </div>
             )}
           </TabsContent>

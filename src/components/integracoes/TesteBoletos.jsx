@@ -35,7 +35,7 @@ export default function TesteBoletos({ configuracao, windowMode = false }) {
   const auditarTeste = async (acao, descricao, dadosNovos = null) => {
     try {
       await createInContext("AuditLog", {
-        usuario: user?.full_name || user?.email || "Usuario local",
+        usuario: user?.full_name || user?.email || "Usuário local",
         usuario_id: user?.id || null,
         empresa_id: empresaId,
         group_id: groupId,
@@ -65,10 +65,10 @@ export default function TesteBoletos({ configuracao, windowMode = false }) {
     if (!podeTestar) {
       toast({
         title: "Permissao negada",
-        description: "Seu perfil nao permite executar testes de integracoes.",
+        description: "Seu perfil não permite executar testes de integrações.",
         variant: "destructive"
       });
-      await auditarTeste("Bloqueio por permissao", "Tentativa de testar boleto/PIX sem permissao.", { valor_informado: Boolean(valorTeste), cliente_informado: Boolean(clienteTeste) });
+      await auditarTeste("Bloqueio por permissão", "Tentativa de testar boleto/PIX sem permissão.", { valor_informado: Boolean(valorTeste), cliente_informado: Boolean(clienteTeste) });
       return;
     }
     if (!valorTeste || parseFloat(valorTeste) <= 0) {
@@ -121,11 +121,11 @@ export default function TesteBoletos({ configuracao, windowMode = false }) {
       });
     } catch (error) {
       console.warn("[TesteBoletos] Falha na simulacao:", error);
-      setResultado({ status: 'error', mensagem: 'Nao foi possivel concluir o teste de boleto e PIX.' });
+      setResultado({ status: 'error', mensagem: 'Não foi possível concluir o teste de boleto e PIX.' });
       await auditarTeste("Erro Teste Boleto PIX", "Falha no teste simulado de boleto e PIX.", { valor_informado: Boolean(valorTeste), cliente_informado: Boolean(clienteTeste), tipo_erro: error?.name || 'Error' });
       toast({
-        title: "Erro na geracao de teste",
-        description: "Nao foi possivel concluir o teste de boleto e PIX.",
+        title: "Erro na geração de teste",
+        description: "Não foi possível concluir o teste de boleto e PIX.",
         variant: "destructive"
       });
     } finally {
@@ -136,30 +136,30 @@ export default function TesteBoletos({ configuracao, windowMode = false }) {
   const copiarCodigoPix = async () => {
     if (!contextoValido || !podeTestar) {
       toast({
-        title: "Acao bloqueada",
-        description: "Selecione contexto e confirme permissao para copiar codigo sensivel.",
+        title: "Ação bloqueada",
+        description: "Selecione contexto e confirme permissão para copiar código sensível.",
         variant: "destructive"
       });
-      await auditarTeste(contextoValido ? "Bloqueio por permissao" : "Bloqueio sem contexto", "Tentativa de copiar codigo PIX sem contexto/permissao.");
+      await auditarTeste(contextoValido ? "Bloqueio por permissão" : "Bloqueio sem contexto", "Tentativa de copiar codigo PIX sem contexto/permissao.");
       return;
     }
     if (resultado?.pix?.copia_cola) {
       try {
         await navigator.clipboard.writeText(resultado.pix.copia_cola);
         await auditarTeste("Copiar PIX", "Codigo PIX copia e cola copiado em teste.", { id_cobranca: resultado?.id_cobranca || null });
-        toast({ title: "Codigo PIX copiado!", description: "Cole no app do seu banco" });
+        toast({ title: "Código PIX copiado!", description: "Cole no app do seu banco" });
       } catch (error) {
         console.warn("[TesteBoletos] Falha ao copiar PIX:", error);
         await auditarTeste("Erro Copiar PIX", "Falha ao copiar codigo PIX de teste.", { id_cobranca: resultado?.id_cobranca || null, tipo_erro: error?.name || 'Error' });
-        toast({ title: "Nao foi possivel copiar o codigo PIX.", variant: "destructive" });
+        toast({ title: "Não foi possível copiar o código PIX.", variant: "destructive" });
       }
     }
   };
 
   const abrirBoleto = async () => {
     if (!contextoValido || !podeVisualizar) {
-      await auditarTeste(contextoValido ? "Bloqueio por permissao" : "Bloqueio sem contexto", "Tentativa de abrir boleto de teste.");
-      toast({ title: "Acao bloqueada", variant: "destructive" });
+      await auditarTeste(contextoValido ? "Bloqueio por permissão" : "Bloqueio sem contexto", "Tentativa de abrir boleto de teste.");
+      toast({ title: "Ação bloqueada", variant: "destructive" });
       return;
     }
     try {
@@ -171,7 +171,7 @@ export default function TesteBoletos({ configuracao, windowMode = false }) {
     } catch (error) {
       console.warn("[TesteBoletos] Falha ao abrir boleto:", error);
       await auditarTeste("Erro Visualizacao Boleto", "Falha ao abrir boleto PDF de teste.", { id_cobranca: resultado?.id_cobranca || null, tipo_erro: error?.name || 'Error' });
-      toast({ title: "Nao foi possivel abrir o boleto.", variant: "destructive" });
+      toast({ title: "Não foi possível abrir o boleto.", variant: "destructive" });
     }
   };
 
@@ -199,7 +199,7 @@ export default function TesteBoletos({ configuracao, windowMode = false }) {
               <Label htmlFor="valor_teste">Valor do Teste (R$)</Label>
               <Input
                 id="valor_teste"
-                type="number"
+                type="number" inputMode="decimal"
                 step="0.01"
                 value={valorTeste}
                 onChange={(e) => setValorTeste(e.target.value)}
@@ -216,7 +216,7 @@ export default function TesteBoletos({ configuracao, windowMode = false }) {
                 id="cliente_teste"
                 value={clienteTeste}
                 onChange={(e) => setClienteTeste(e.target.value)}
-                placeholder="Nome do cliente..."
+                placeholder="Nome do cliente…"
                 maxLength={120}
                 disabled={!contextoValido || !podeTestar}
                 data-action="Integracoes.TesteBoletos.clienteTeste"

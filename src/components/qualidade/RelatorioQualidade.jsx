@@ -113,16 +113,16 @@ export default function RelatorioQualidade({ empresaId }) {
         <CardContent className="p-4">
           <div className="flex gap-4 items-end">
             <div>
-              <Label className="text-xs">Período Inicial</Label>
-              <Input
+              <Label htmlFor="relatorioqualidade-periodo-inicial" className="text-xs">Período Inicial</Label>
+              <Input id="relatorioqualidade-periodo-inicial"
                 type="date"
                 value={periodoInicio}
                 onChange={(e) => setPeriodoInicio(e.target.value)}
               />
             </div>
             <div>
-              <Label className="text-xs">Período Final</Label>
-              <Input
+              <Label htmlFor="relatorioqualidade-periodo-final" className="text-xs">Período Final</Label>
+              <Input id="relatorioqualidade-periodo-final"
                 type="date"
                 value={periodoFim}
                 onChange={(e) => setPeriodoFim(e.target.value)}
@@ -230,7 +230,7 @@ export default function RelatorioQualidade({ empresaId }) {
           <CardTitle className="text-base">Performance dos Inspetores</CardTitle>
         </CardHeader>
         <CardContent className="p-0">
-          <Table>
+          <Table aria-label="Tabela Relatório Qualidade">
             <TableHeader>
               <TableRow className="bg-slate-50">
                 <TableHead>Inspetor</TableHead>
@@ -264,7 +264,7 @@ export default function RelatorioQualidade({ empresaId }) {
           {dadosResponsaveis.length === 0 && (
             <div className="text-center py-12 text-slate-500">
               <TrendingUp className="w-16 h-16 mx-auto mb-4 opacity-30" />
-              <p>Nenhuma inspeção no período</p>
+              <p role="status" aria-live="polite">Nenhuma inspeção no período</p>
             </div>
           )}
         </CardContent>

@@ -36,7 +36,7 @@ export default function AdvancedAnalysisSection({ vendasPorMes, top5Clientes, st
             ) : (
               <div className="py-20 text-center text-slate-500">
                 <BarChart3 className="w-12 h-12 mx-auto mb-2 opacity-30" />
-                <p>Nenhuma venda registrada no ano atual</p>
+                <p role="status" aria-live="polite">Nenhuma venda registrada no ano atual</p>
               </div>
             )}
           </CardContent>
@@ -64,7 +64,7 @@ export default function AdvancedAnalysisSection({ vendasPorMes, top5Clientes, st
             ) : (
               <div className="py-20 text-center text-slate-500">
                 <Users className="w-12 h-12 mx-auto mb-2 opacity-30" />
-                <p>Nenhum cliente com vendas</p>
+                <p role="status" aria-live="polite">Nenhum cliente com vendas</p>
               </div>
             )}
           </CardContent>
@@ -95,7 +95,7 @@ export default function AdvancedAnalysisSection({ vendasPorMes, top5Clientes, st
             ) : (
               <div className="py-20 text-center text-slate-500">
                 <ShoppingCart className="w-12 h-12 mx-auto mb-2 opacity-30" />
-                <p>Nenhum pedido registrado</p>
+                <p role="status" aria-live="polite">Nenhum pedido registrado</p>
               </div>
             )}
           </CardContent>
@@ -125,7 +125,7 @@ export default function AdvancedAnalysisSection({ vendasPorMes, top5Clientes, st
             ) : (
               <div className="py-20 text-center text-slate-500">
                 <DollarSign className="w-12 h-12 mx-auto mb-2 opacity-30" />
-                <p>Nenhum movimento financeiro registrado no ano atual</p>
+                <p role="status" aria-live="polite">Nenhum movimento financeiro registrado no ano atual</p>
               </div>
             )}
           </CardContent>

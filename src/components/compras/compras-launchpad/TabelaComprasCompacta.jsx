@@ -18,7 +18,7 @@ export default function TabelaComprasCompacta({
       </CardHeader>
       <CardContent className="p-0">
         {items.length > 0 ? (
-          <Table>
+          <Table aria-label="Tabela de compras compacta">
             <TableHeader>
               <TableRow className="bg-slate-50">
                 {columns.map((col, idx) => (

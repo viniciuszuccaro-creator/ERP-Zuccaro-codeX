@@ -37,7 +37,7 @@ export default function DetalhesPedidoHeader({ control, register, setValue, erro
                 setValue("cliente_nome", cli?.nome || "");
               }}
             >
-              <SelectTrigger>
+              <SelectTrigger id="cliente">
                 <SelectValue placeholder="Selecione um cliente" />
               </SelectTrigger>
               <SelectContent>
@@ -62,7 +62,7 @@ export default function DetalhesPedidoHeader({ control, register, setValue, erro
           name="status"
           render={({ field }) => (
             <Select value={field.value} onValueChange={field.onChange}>
-              <SelectTrigger>
+              <SelectTrigger id="status">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -83,7 +83,7 @@ export default function DetalhesPedidoHeader({ control, register, setValue, erro
           name="forma_pagamento"
           render={({ field }) => (
             <Select value={field.value} onValueChange={field.onChange}>
-              <SelectTrigger>
+              <SelectTrigger id="forma_pagamento">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

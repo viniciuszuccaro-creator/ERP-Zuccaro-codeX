@@ -149,9 +149,13 @@ export default function CadastrosTableUniversal({
     <div className="space-y-4">
       {/* Search */}
       <div className="relative">
-        <Search className="absolute left-3 top-2.5 w-4 h-4 text-slate-400" />
+        <Search className="absolute left-3 top-2.5 w-4 h-4 text-slate-400" aria-hidden />
         <Input
-          placeholder="Buscar..."
+          type="search"
+          autoComplete="off"
+          spellCheck={false}
+          aria-label={`Buscar registros de ${entityName}`}
+          placeholder="Buscar…"
           value={search}
           onChange={(e) => {
             setSearch(e.target.value);
@@ -180,10 +184,10 @@ export default function CadastrosTableUniversal({
           ) : !paginaConfirmada ? (
             <div role="alert" className="p-8 text-center text-slate-600">Não foi possível carregar os registros.</div>
           ) : items.length === 0 ? (
-            <div className="p-8 text-center text-slate-500">Nenhum registro encontrado</div>
+            <div className="p-8 text-center text-slate-500" role="status">Nenhum registro encontrado</div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <table className="w-full text-sm" aria-label="Tabela Cadastros Table Universal">
                 <thead className="bg-slate-50 border-b border-slate-200 sticky top-0">
                   <tr>
                     {columns.map((col) => (
@@ -265,7 +269,7 @@ export default function CadastrosTableUniversal({
                               size="sm"
                               variant="ghost"
                               onClick={() => {
-                                if (window.confirm(`Regra-Mae: confirma excluir este registro de ${entityName}? Esta acao sera auditada.`)) {
+                                if (window.confirm(`Regra-Mãe: confirma excluir este registro de ${entityName}? Esta ação será auditada.`)) {
                                   onDelete(item);
                                 }
                               }}

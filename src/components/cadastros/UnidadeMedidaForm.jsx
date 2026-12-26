@@ -69,21 +69,21 @@ export default function UnidadeMedidaForm({ unidade, unidadeMedida, item, data, 
       />
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>Sigla *</Label>
-          <Input
+          <Label htmlFor="unidademedida-sigla">Sigla *</Label>
+          <Input id="unidademedida-sigla"
             value={formData.sigla}
             onChange={(e) => setFormData({ ...formData, sigla: e.target.value.toUpperCase() })}
-            placeholder="KG, MT, UN..."
+            placeholder="KG, MT, UN…"
             required
             data-action="editar-sigla-unidade-medida"
           />
         </div>
         <div>
-          <Label>Nome Completo *</Label>
-          <Input
+          <Label htmlFor="unidademedida-nome-completo">Nome Completo *</Label>
+          <Input id="unidademedida-nome-completo"
             value={formData.nome_completo}
             onChange={(e) => setFormData({ ...formData, nome_completo: e.target.value })}
-            placeholder="Quilograma, Metro, Unidade..."
+            placeholder="Quilograma, Metro, Unidade…"
             required
             data-action="editar-nome-unidade-medida"
           />
@@ -91,9 +91,9 @@ export default function UnidadeMedidaForm({ unidade, unidadeMedida, item, data, 
       </div>
 
       <div>
-        <Label>Tipo de Grandeza</Label>
+        <Label htmlFor="unidademedida-tipo-de-grandeza">Tipo de Grandeza</Label>
         <Select value={formData.tipo_grandeza} onValueChange={(v) => setFormData({ ...formData, tipo_grandeza: v })}>
-          <SelectTrigger data-action="selecionar-tipo-grandeza-unidade-medida">
+          <SelectTrigger data-action="selecionar-tipo-grandeza-unidade-medida" id="unidademedida-tipo-de-grandeza">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -110,18 +110,18 @@ export default function UnidadeMedidaForm({ unidade, unidadeMedida, item, data, 
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>Unidade Base para Conversão</Label>
-          <Input
+          <Label htmlFor="unidademedida-unidade-base-para-conversao">Unidade Base para Conversão</Label>
+          <Input id="unidademedida-unidade-base-para-conversao"
             value={formData.unidade_base_conversao || ''}
             onChange={(e) => setFormData({ ...formData, unidade_base_conversao: e.target.value })}
-            placeholder="KG, MT..."
+            placeholder="KG, MT…"
             data-action="editar-unidade-base-conversao"
           />
         </div>
         <div>
-          <Label>Fator de Conversão</Label>
-          <Input
-            type="number"
+          <Label htmlFor="unidademedida-fator-de-conversao">Fator de Conversão</Label>
+          <Input id="unidademedida-fator-de-conversao"
+            type="number" inputMode="decimal"
             step="0.0001"
             value={formData.fator_conversao_para_base}
             onChange={(e) => setFormData({ ...formData, fator_conversao_para_base: parseFloat(e.target.value) })}
@@ -140,7 +140,7 @@ export default function UnidadeMedidaForm({ unidade, unidadeMedida, item, data, 
             data-action="alternar-uso-estoque-unidade-medida"
             data-sensitive="true"
             onCheckedChange={(v) => setFormData({ ...formData, usa_em_estoque: v })}
-          />
+            aria-label="Usa em Estoque" />
         </div>
         <div className="flex items-center justify-between p-3 border rounded">
           <Label>Usa em Compras</Label>
@@ -151,7 +151,7 @@ export default function UnidadeMedidaForm({ unidade, unidadeMedida, item, data, 
             data-action="alternar-uso-compras-unidade-medida"
             data-sensitive="true"
             onCheckedChange={(v) => setFormData({ ...formData, usa_em_compras: v })}
-          />
+            aria-label="Usa em Compras" />
         </div>
       </div>
 
@@ -165,7 +165,7 @@ export default function UnidadeMedidaForm({ unidade, unidadeMedida, item, data, 
             data-action="alternar-uso-vendas-unidade-medida"
             data-sensitive="true"
             onCheckedChange={(v) => setFormData({ ...formData, usa_em_vendas: v })}
-          />
+            aria-label="Usa em Vendas" />
         </div>
         <div className="flex items-center justify-between p-3 border rounded bg-slate-50">
           <Label className="font-semibold">Ativo</Label>
@@ -176,7 +176,7 @@ export default function UnidadeMedidaForm({ unidade, unidadeMedida, item, data, 
             data-action="alternar-status-unidade-medida"
             data-sensitive="true"
             onCheckedChange={(v) => setFormData({ ...formData, ativo: v })}
-          />
+            aria-label="Ativo" />
         </div>
       </div>
 

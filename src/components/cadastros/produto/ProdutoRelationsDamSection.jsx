@@ -212,7 +212,7 @@ export default function ProdutoRelationsDamSection({
           published {outboxMetrics.byStatus.published ?? 0}
         </p>
       ) : <p className="text-sm text-muted-foreground">Metricas indisponiveis</p>}
-      {deadLetters.length === 0 ? <p className="text-sm text-muted-foreground">Nenhum dead-letter deste produto</p> : (
+      {deadLetters.length === 0 ? <p className="text-sm text-muted-foreground" role="status" aria-live="polite">Nenhum dead-letter deste produto</p> : (
         <ul className="space-y-1 text-sm">
           {deadLetters.map((row) => (
             <li key={row.id} className="flex flex-wrap items-center gap-2 border-b py-1">
@@ -249,9 +249,9 @@ export default function ProdutoRelationsDamSection({
       {variants.map((row) => <div key={row.id} className="flex items-center gap-2 border-b py-1 text-sm">
         <span className="flex-1 truncate">{row.sku} {row.nome ? `· ${row.nome}` : ''}</span>
         {canEdit && <><Button type="button" variant="ghost" size="icon" title="Editar variante" disabled={busy}
-          onClick={() => { setVariantEditing(row.id); setVariantDraft({ sku: row.sku, nome: row.nome || '' }); }}><Save className="h-4 w-4" /></Button>
+          onClick={() => { setVariantEditing(row.id); setVariantDraft({ sku: row.sku, nome: row.nome || '' }); }} aria-label="Editar variante"><Save className="h-4 w-4"  aria-hidden /></Button>
           <Button type="button" variant="ghost" size="icon" title="Inativar variante" disabled={busy}
-            onClick={() => run(() => api.variantes.deactivate(produtoId, row.id), 'Variante inativada')}><Trash2 className="h-4 w-4" /></Button></>}
+            onClick={() => run(() => api.variantes.deactivate(produtoId, row.id), 'Variante inativada')} aria-label="Inativar variante"><Trash2 className="h-4 w-4"  aria-hidden /></Button></>}
       </div>)}
       {canEdit && <div className="grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
         <Input aria-label="SKU da variante" value={variantDraft.sku} onChange={(e) => setVariantDraft((v) => ({ ...v, sku: e.target.value }))} />
@@ -264,21 +264,21 @@ export default function ProdutoRelationsDamSection({
       <h3 className="text-sm font-semibold">Equivalentes e substitutos</h3>
       {equivalents.map((row) => <div key={row.id} className="flex items-center gap-2 border-b py-1 text-sm">
         <span className="flex-1 truncate">{row.produto_equivalente_id} · {row.tipo}</span>
-        {canEdit && <><Button type="button" variant="ghost" size="icon" title="Editar relacao" disabled={busy}
-          onClick={() => { setEquivalentEditing(row.id); setEquivalentDraft({ produto_equivalente_id: row.produto_equivalente_id, tipo: row.tipo }); }}><Save className="h-4 w-4" /></Button>
-          <Button type="button" variant="ghost" size="icon" title="Inativar relacao" disabled={busy}
-            onClick={() => run(() => api.equivalentes.deactivate(produtoId, row.id), 'Relacao inativada')}><Trash2 className="h-4 w-4" /></Button></>}
+        {canEdit && <><Button type="button" variant="ghost" size="icon" title="Editar relação" disabled={busy}
+          onClick={() => { setEquivalentEditing(row.id); setEquivalentDraft({ produto_equivalente_id: row.produto_equivalente_id, tipo: row.tipo }); }} aria-label="Editar relação"><Save className="h-4 w-4"  aria-hidden /></Button>
+          <Button type="button" variant="ghost" size="icon" title="Inativar relação" disabled={busy}
+            onClick={() => run(() => api.equivalentes.deactivate(produtoId, row.id), 'Relacao inativada')} aria-label="Inativar relação"><Trash2 className="h-4 w-4"  aria-hidden /></Button></>}
       </div>)}
       {canEdit && <div className="space-y-2">
         {!equivalentEditing && <><Input aria-label="Buscar produto equivalente" value={search} onChange={(e) => setSearch(e.target.value)} />
           <Select value={equivalentDraft.produto_equivalente_id} onValueChange={(id) => setEquivalentDraft((v) => ({ ...v, produto_equivalente_id: id }))}>
-            <SelectTrigger><SelectValue placeholder="Selecione um produto" /></SelectTrigger>
+            <SelectTrigger aria-label="Selecione um produto"><SelectValue placeholder="Selecione um produto" /></SelectTrigger>
             <SelectContent>{candidates.map((row) => <SelectItem key={row.id} value={row.id}>{row.codigo} · {row.descricao}</SelectItem>)}</SelectContent>
           </Select></>}
         <div className="flex gap-2"><Select value={equivalentDraft.tipo} onValueChange={(tipo) => setEquivalentDraft((v) => ({ ...v, tipo }))}>
-          <SelectTrigger className="max-w-52"><SelectValue /></SelectTrigger>
+          <SelectTrigger className="max-w-52" aria-label="Relação de produto (2)"><SelectValue /></SelectTrigger>
           <SelectContent><SelectItem value="EQUIVALENTE">Equivalente</SelectItem><SelectItem value="SUBSTITUTO">Substituto</SelectItem></SelectContent>
-        </Select><Button type="button" onClick={saveEquivalent} disabled={busy || (!equivalentEditing && !equivalentDraft.produto_equivalente_id)} title="Salvar relacao"><Save className="h-4 w-4" /></Button></div>
+        </Select><Button type="button" onClick={saveEquivalent} disabled={busy || (!equivalentEditing && !equivalentDraft.produto_equivalente_id)} title="Salvar relação"><Save className="h-4 w-4" /></Button></div>
       </div>}
     </section>
     <section className="space-y-2">
@@ -292,7 +292,7 @@ export default function ProdutoRelationsDamSection({
         <Input ref={fileInput} id="produto-dam-file" type="file" accept="image/png,image/jpeg,image/webp,application/pdf,video/mp4"
           onChange={upload} disabled={busy} data-permission="Cadastros.Produto.editar" />
         {progress != null && <div className="flex items-center gap-2 text-sm"><Upload className="h-4 w-4" />{progress}%
-          <Button type="button" variant="ghost" size="icon" title="Cancelar envio" onClick={() => cancelUpload.current?.()}><X className="h-4 w-4" /></Button></div>}</>}
+          <Button type="button" variant="ghost" size="icon" title="Cancelar envio" onClick={() => cancelUpload.current?.()} aria-label="Cancelar envio"><X className="h-4 w-4" /></Button></div>}</>}
     </section>
   </div>;
 }

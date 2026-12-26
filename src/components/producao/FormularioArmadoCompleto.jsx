@@ -304,7 +304,7 @@ export default function FormularioArmadoCompleto({ onSalvar, onCancelar, itemIni
   const handleSalvar = () => {
     const auditarArmado = (acao, descricao, sucesso = true, dadosNovos = null) => {
       base44.entities.AuditLog.create({
-        usuario: user?.full_name || user?.email || "Usuario local",
+        usuario: user?.full_name || user?.email || "Usuário local",
         usuario_id: user?.id || null,
         empresa_id: empresaId,
         group_id: groupId,
@@ -497,8 +497,8 @@ export default function FormularioArmadoCompleto({ onSalvar, onCancelar, itemIni
               className={elementoObrigatorio ? "border-red-300" : ""}
             />
             {elementoObrigatorio && (
-              <p className="text-xs text-red-600 mt-1">
-                ⚠️ Obrigatório: item processado por IA
+              <p className="text-xs text-red-600 mt-1" role="alert">
+                Obrigatório: item processado por IA
               </p>
             )}
             {!elementoEstrutural && descricaoAutomatica && (
@@ -518,17 +518,17 @@ export default function FormularioArmadoCompleto({ onSalvar, onCancelar, itemIni
             <CardContent className="p-6 space-y-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label>Identificador Interno</Label>
-                  <Input
+                  <Label htmlFor="ularioarmado-identificador-interno">Identificador Interno</Label>
+                  <Input id="ularioarmado-identificador-interno"
                     value={formData.identificador}
                     disabled // Disable editing of internal ID
                     placeholder={`Ex: ${tipoSelecionado}-01`}
                   />
                 </div>
                 <div>
-                  <Label>Quantidade de Peças *</Label>
-                  <Input
-                    type="number"
+                  <Label htmlFor="ularioarmado-quantidade-de-pecas">Quantidade de Peças *</Label>
+                  <Input id="ularioarmado-quantidade-de-pecas"
+                    type="number" inputMode="numeric"
                     min="1"
                     value={formData.quantidade}
                     onChange={(e) => setFormData({ ...formData, quantidade: parseInt(e.target.value) || 1 })}
@@ -545,7 +545,7 @@ export default function FormularioArmadoCompleto({ onSalvar, onCancelar, itemIni
                       <Label>Comprimento (cm) *</Label>
                       <div className="relative">
                         <Input
-                          type="number"
+                          type="number" inputMode="numeric"
                           step="1"
                           value={formData.comprimento}
                           onChange={(e) => setFormData({ ...formData, comprimento: parseFloat(e.target.value) || 0 })}
@@ -557,7 +557,7 @@ export default function FormularioArmadoCompleto({ onSalvar, onCancelar, itemIni
                       <Label>Altura (cm) *</Label>
                       <div className="relative">
                         <Input
-                          type="number"
+                          type="number" inputMode="numeric"
                           step="1"
                           value={formData.altura}
                           onChange={(e) => setFormData({ ...formData, altura: parseFloat(e.target.value) || 0 })}
@@ -569,7 +569,7 @@ export default function FormularioArmadoCompleto({ onSalvar, onCancelar, itemIni
                       <Label>Largura (cm) *</Label>
                       <div className="relative">
                         <Input
-                          type="number"
+                          type="number" inputMode="numeric"
                           step="1"
                           value={formData.largura}
                           onChange={(e) => setFormData({ ...formData, largura: parseFloat(e.target.value) || 0 })}
@@ -581,7 +581,7 @@ export default function FormularioArmadoCompleto({ onSalvar, onCancelar, itemIni
                       <Label>Espaçamento (cm) *</Label>
                       <div className="relative">
                         <Input
-                          type="number"
+                          type="number" inputMode="numeric"
                           step="1"
                           value={formData.espacamento_ferros}
                           onChange={(e) => setFormData({ ...formData, espacamento_ferros: parseFloat(e.target.value) || 15 })}
@@ -592,12 +592,12 @@ export default function FormularioArmadoCompleto({ onSalvar, onCancelar, itemIni
                   </div>
 
                   <div>
-                    <Label>Bitola Ferros Principais</Label>
+                    <Label htmlFor="formularioarmado-bitola-ferros-principais">Bitola Ferros Principais</Label>
                     <Select
                       value={formData.ferro_principal_bitola}
                       onValueChange={(v) => setFormData({ ...formData, ferro_principal_bitola: v })}
                     >
-                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectTrigger id="formularioarmado-bitola-ferros-principais"><SelectValue /></SelectTrigger>
                       <SelectContent>
                         {Object.keys(PESOS_BITOLA).filter(b => parseFloat(b) >= 8.0).map(bitola => (
                           <SelectItem key={bitola} value={bitola}>{bitola}mm</SelectItem>
@@ -616,27 +616,27 @@ export default function FormularioArmadoCompleto({ onSalvar, onCancelar, itemIni
                     <Switch
                       checked={formData.usar_costelas}
                       onCheckedChange={(checked) => setFormData({ ...formData, usar_costelas: checked })}
-                    />
+                      aria-label="Reforço - Bitola (Opcional)" />
                   </div>
 
                   {formData.usar_costelas && (
                     <div className="grid grid-cols-2 gap-4 p-4 bg-yellow-50 rounded border border-yellow-200">
                       <div>
-                        <Label>Quantidade de Costelas *</Label>
-                        <Input
-                          type="number"
+                        <Label htmlFor="ularioarmado-quantidade-de-costelas">Quantidade de Costelas *</Label>
+                        <Input id="ularioarmado-quantidade-de-costelas"
+                          type="number" inputMode="numeric"
                           min="0"
                           value={formData.quantidade_costelas}
                           onChange={(e) => setFormData({ ...formData, quantidade_costelas: parseInt(e.target.value) || 0 })}
                         />
                       </div>
                       <div>
-                        <Label>Bitola das Costelas *</Label>
+                        <Label htmlFor="formularioarmado-bitola-das-costelas">Bitola das Costelas *</Label>
                         <Select
                           value={formData.bitola_costelas}
                           onValueChange={(v) => setFormData({ ...formData, bitola_costelas: v })}
                         >
-                          <SelectTrigger><SelectValue /></SelectTrigger>
+                          <SelectTrigger id="formularioarmado-bitola-das-costelas"><SelectValue /></SelectTrigger>
                           <SelectContent>
                             {Object.keys(PESOS_BITOLA).filter(b => parseFloat(b) >= 6.3 && parseFloat(b) <= 10.0).map(bitola => (
                               <SelectItem key={bitola} value={bitola}>{bitola}mm</SelectItem>
@@ -650,9 +650,9 @@ export default function FormularioArmadoCompleto({ onSalvar, onCancelar, itemIni
               ) : tipoSelecionado === "Estaca/Broca" ? (
                 <>
                   <div>
-                    <Label>Comprimento (cm) *</Label>
-                    <Input
-                      type="number"
+                    <Label htmlFor="ularioarmado-comprimento-cm">Comprimento (cm) *</Label>
+                    <Input id="ularioarmado-comprimento-cm"
+                      type="number" inputMode="numeric"
                       step="1"
                       value={formData.comprimento}
                       onChange={(e) => setFormData({ ...formData, comprimento: parseFloat(e.target.value) || 0 })}
@@ -661,12 +661,12 @@ export default function FormularioArmadoCompleto({ onSalvar, onCancelar, itemIni
 
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <Label>Bitola Principal</Label>
+                      <Label htmlFor="formularioarmado-bitola-principal-2">Bitola Principal</Label>
                       <Select
                         value={formData.ferro_principal_bitola}
                         onValueChange={(v) => setFormData({ ...formData, ferro_principal_bitola: v })}
                       >
-                        <SelectTrigger><SelectValue /></SelectTrigger>
+                        <SelectTrigger id="formularioarmado-bitola-principal-2"><SelectValue /></SelectTrigger>
                         <SelectContent>
                           {Object.keys(PESOS_BITOLA).filter(b => parseFloat(b) >= 8.0).map(bitola => (
                             <SelectItem key={bitola} value={bitola}>{bitola}mm</SelectItem>
@@ -676,9 +676,9 @@ export default function FormularioArmadoCompleto({ onSalvar, onCancelar, itemIni
                     </div>
 
                     <div>
-                      <Label>Quantidade de Ferros</Label>
-                      <Input
-                        type="number"
+                      <Label htmlFor="ularioarmado-quantidade-de-ferros">Quantidade de Ferros</Label>
+                      <Input id="ularioarmado-quantidade-de-ferros"
+                        type="number" inputMode="numeric"
                         min="1"
                         value={formData.ferro_principal_quantidade}
                         onChange={(e) => setFormData({ ...formData, ferro_principal_quantidade: parseInt(e.target.value) || 4 })}
@@ -688,9 +688,9 @@ export default function FormularioArmadoCompleto({ onSalvar, onCancelar, itemIni
 
                   <div className="grid grid-cols-3 gap-4">
                     <div>
-                      <Label>Diâmetro do Estribo (cm)</Label>
-                      <Input
-                        type="number"
+                      <Label htmlFor="ularioarmado-diametro-do-estribo-cm">Diâmetro do Estribo (cm)</Label>
+                      <Input id="ularioarmado-diametro-do-estribo-cm"
+                        type="number" inputMode="decimal"
                         step="1"
                         value={formData.estribo_diametro}
                         onChange={(e) => setFormData({ ...formData, estribo_diametro: parseFloat(e.target.value) || 0 })}
@@ -698,9 +698,9 @@ export default function FormularioArmadoCompleto({ onSalvar, onCancelar, itemIni
                     </div>
 
                     <div>
-                      <Label>Distância entre Estribos (cm)</Label>
-                      <Input
-                        type="number"
+                      <Label htmlFor="ularioarmado-distancia-entre-estribos-cm">Distância entre Estribos (cm)</Label>
+                      <Input id="ularioarmado-distancia-entre-estribos-cm"
+                        type="number" inputMode="numeric"
                         step="1"
                         value={formData.estribo_distancia}
                         onChange={(e) => setFormData({ ...formData, estribo_distancia: parseFloat(e.target.value) || 15 })}
@@ -708,12 +708,12 @@ export default function FormularioArmadoCompleto({ onSalvar, onCancelar, itemIni
                     </div>
 
                     <div>
-                      <Label>Bitola Estribos</Label>
+                      <Label htmlFor="formularioarmado-bitola-estribos-2">Bitola Estribos</Label>
                       <Select
                         value={formData.estribo_bitola}
                         onValueChange={(v) => setFormData({ ...formData, estribo_bitola: v })}
                       >
-                        <SelectTrigger><SelectValue /></SelectTrigger>
+                        <SelectTrigger id="formularioarmado-bitola-estribos-2"><SelectValue /></SelectTrigger>
                         <SelectContent>
                           <SelectItem value="4.2">4.2mm</SelectItem>
                           <SelectItem value="5.0">5.0mm</SelectItem>
@@ -726,9 +726,9 @@ export default function FormularioArmadoCompleto({ onSalvar, onCancelar, itemIni
               ) : ( // Default for Coluna, Viga
                 <>
                   <div>
-                    <Label>Comprimento (cm) *</Label>
-                    <Input
-                      type="number"
+                    <Label htmlFor="ularioarmado-comprimento-cm-2">Comprimento (cm) *</Label>
+                    <Input id="ularioarmado-comprimento-cm-2"
+                      type="number" inputMode="numeric"
                       step="1"
                       value={formData.comprimento}
                       onChange={(e) => setFormData({ ...formData, comprimento: parseFloat(e.target.value) || 0 })}
@@ -737,12 +737,12 @@ export default function FormularioArmadoCompleto({ onSalvar, onCancelar, itemIni
 
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <Label>Bitola Principal</Label>
+                      <Label htmlFor="formularioarmado-bitola-principal">Bitola Principal</Label>
                       <Select
                         value={formData.ferro_principal_bitola}
                         onValueChange={(v) => setFormData({ ...formData, ferro_principal_bitola: v })}
                       >
-                        <SelectTrigger><SelectValue /></SelectTrigger>
+                        <SelectTrigger id="formularioarmado-bitola-principal"><SelectValue /></SelectTrigger>
                         <SelectContent>
                           {Object.keys(PESOS_BITOLA).filter(b => parseFloat(b) >= 8.0).map(bitola => (
                             <SelectItem key={bitola} value={bitola}>{bitola}mm</SelectItem>
@@ -752,9 +752,9 @@ export default function FormularioArmadoCompleto({ onSalvar, onCancelar, itemIni
                     </div>
 
                     <div>
-                      <Label>Quantidade de Ferros</Label>
-                      <Input
-                        type="number"
+                      <Label htmlFor="ularioarmado-quantidade-de-ferros-2">Quantidade de Ferros</Label>
+                      <Input id="ularioarmado-quantidade-de-ferros-2"
+                        type="number" inputMode="numeric"
                         min="1"
                         value={formData.ferro_principal_quantidade}
                         onChange={(e) => setFormData({ ...formData, ferro_principal_quantidade: parseInt(e.target.value) || 4 })}
@@ -764,9 +764,9 @@ export default function FormularioArmadoCompleto({ onSalvar, onCancelar, itemIni
 
                   <div className="grid grid-cols-3 gap-4">
                     <div>
-                      <Label>Largura Estribo (cm)</Label>
-                      <Input
-                        type="number"
+                      <Label htmlFor="ularioarmado-largura-estribo-cm">Largura Estribo (cm)</Label>
+                      <Input id="ularioarmado-largura-estribo-cm"
+                        type="number" inputMode="numeric"
                         step="1"
                         value={formData.estribo_largura}
                         onChange={(e) => setFormData({ ...formData, estribo_largura: parseFloat(e.target.value) || 0 })}
@@ -774,9 +774,9 @@ export default function FormularioArmadoCompleto({ onSalvar, onCancelar, itemIni
                     </div>
 
                     <div>
-                      <Label>Altura Estribo (cm)</Label>
-                      <Input
-                        type="number"
+                      <Label htmlFor="ularioarmado-altura-estribo-cm">Altura Estribo (cm)</Label>
+                      <Input id="ularioarmado-altura-estribo-cm"
+                        type="number" inputMode="numeric"
                         step="1"
                         value={formData.estribo_altura}
                         onChange={(e) => setFormData({ ...formData, estribo_altura: parseFloat(e.target.value) || 0 })}
@@ -784,9 +784,9 @@ export default function FormularioArmadoCompleto({ onSalvar, onCancelar, itemIni
                     </div>
 
                     <div>
-                      <Label>Distância (cm)</Label>
-                      <Input
-                        type="number"
+                      <Label htmlFor="ularioarmado-distancia-cm">Distância (cm)</Label>
+                      <Input id="ularioarmado-distancia-cm"
+                        type="number" inputMode="numeric"
                         step="1"
                         value={formData.estribo_distancia}
                         onChange={(e) => setFormData({ ...formData, estribo_distancia: parseFloat(e.target.value) || 15 })}
@@ -795,12 +795,12 @@ export default function FormularioArmadoCompleto({ onSalvar, onCancelar, itemIni
                   </div>
 
                   <div>
-                    <Label>Bitola Estribos</Label>
+                    <Label htmlFor="formularioarmado-bitola-estribos">Bitola Estribos</Label>
                     <Select
                       value={formData.estribo_bitola}
                       onValueChange={(v) => setFormData({ ...formData, estribo_bitola: v })}
                     >
-                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectTrigger id="formularioarmado-bitola-estribos"><SelectValue /></SelectTrigger>
                       <SelectContent>
                         <SelectItem value="4.2">4.2mm</SelectItem>
                         <SelectItem value="5.0">5.0mm</SelectItem>

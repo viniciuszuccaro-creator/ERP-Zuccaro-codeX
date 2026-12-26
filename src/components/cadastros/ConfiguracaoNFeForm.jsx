@@ -54,11 +54,11 @@ export default function ConfiguracaoNFeForm({ config: configProp = undefined, it
       return;
     }
     if (!podeSalvar) {
-      toast({ title: "Seu perfil nao permite salvar configuracao de NF-e.", variant: "destructive" });
+      toast({ title: "Seu perfil não permite salvar configuração de NF-e.", variant: "destructive" });
       return;
     }
     if (formData.autoriza_emissao_producao && !podeAutorizarProducao) {
-      toast({ title: "Sem permissao para autorizar emissao em producao.", variant: "destructive" });
+      toast({ title: "Sem permissão para autorizar emissão em produção.", variant: "destructive" });
       return;
     }
 
@@ -80,7 +80,7 @@ export default function ConfiguracaoNFeForm({ config: configProp = undefined, it
           ? await updateInContext('ConfiguracaoNFe', existentes[0].id, { ...existentes[0], ...payload })
           : await createInContext('ConfiguracaoNFe', payload);
 
-      toast({ title: "Configuracao NF-e salva!" });
+      toast({ title: "Configuração NF-e salva!" });
     } catch (error) {
       toast({ title: "Erro ao salvar NF-e", description: String(error?.message || error), variant: "destructive" });
     } finally {
@@ -100,9 +100,9 @@ export default function ConfiguracaoNFeForm({ config: configProp = undefined, it
         <CardContent className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <Label>Provedor *</Label>
+              <Label htmlFor="configuracaonfe-provedor">Provedor *</Label>
               <Select value={formData.provedor} disabled={!contextoValido || salvando} onValueChange={(val) => setFormData({ ...formData, provedor: val })}>
-                <SelectTrigger>
+                <SelectTrigger id="configuracaonfe-provedor">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -115,9 +115,9 @@ export default function ConfiguracaoNFeForm({ config: configProp = undefined, it
             </div>
 
             <div>
-              <Label>Ambiente</Label>
+              <Label htmlFor="configuracaonfe-ambiente">Ambiente</Label>
               <Select value={formData.ambiente} disabled={!contextoValido || salvando} onValueChange={(val) => setFormData({ ...formData, ambiente: val })}>
-                <SelectTrigger>
+                <SelectTrigger id="configuracaonfe-ambiente">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -129,8 +129,8 @@ export default function ConfiguracaoNFeForm({ config: configProp = undefined, it
           </div>
 
           <div>
-            <Label>URL da API</Label>
-            <Input
+            <Label htmlFor="configuracaonfe-url-da-api">URL da API</Label>
+            <Input id="configuracaonfe-url-da-api"
               value={formData.api_url}
               onChange={(e) => setFormData({ ...formData, api_url: e.target.value })}
               placeholder="https://api.enotas.com.br"
@@ -139,9 +139,9 @@ export default function ConfiguracaoNFeForm({ config: configProp = undefined, it
           </div>
 
           <div>
-            <Label>API Key *</Label>
-            <Input
-              type="password"
+            <Label htmlFor="configuracaonfe-api-key">API Key *</Label>
+            <Input id="configuracaonfe-api-key"
+              type="password" autoComplete="off"
               value={formData.api_key}
               onChange={(e) => setFormData({ ...formData, api_key: e.target.value })}
               placeholder="Insira a chave da API"
@@ -150,9 +150,9 @@ export default function ConfiguracaoNFeForm({ config: configProp = undefined, it
           </div>
 
           <div>
-            <Label>Senha do Certificado Digital</Label>
-            <Input
-              type="password"
+            <Label htmlFor="configuracaonfe-senha-do-certificado-digital">Senha do Certificado Digital</Label>
+            <Input id="configuracaonfe-senha-do-certificado-digital"
+              type="password" autoComplete="off"
               value={formData.senha_certificado}
               onChange={(e) => setFormData({ ...formData, senha_certificado: e.target.value })}
               placeholder="Senha do certificado A1"
@@ -162,8 +162,8 @@ export default function ConfiguracaoNFeForm({ config: configProp = undefined, it
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label>Série NF-e</Label>
-              <Input
+              <Label htmlFor="configuracaonfe-serie-nf-e">Série NF-e</Label>
+              <Input id="configuracaonfe-serie-nf-e"
                 value={formData.serie_nfe}
                 onChange={(e) => setFormData({ ...formData, serie_nfe: e.target.value })}
                 placeholder="1"
@@ -171,9 +171,9 @@ export default function ConfiguracaoNFeForm({ config: configProp = undefined, it
               />
             </div>
             <div>
-              <Label>Próximo Número</Label>
-              <Input
-                type="number"
+              <Label htmlFor="configuracaonfe-proximo-numero">Próximo Número</Label>
+              <Input id="configuracaonfe-proximo-numero"
+                type="number" inputMode="numeric"
                 value={formData.proximo_numero}
                 onChange={(e) => setFormData({ ...formData, proximo_numero: e.target.value === "" ? "" : parseInt(e.target.value, 10) || 1 })}
                 disabled={!contextoValido || salvando}
@@ -200,6 +200,7 @@ export default function ConfiguracaoNFeForm({ config: configProp = undefined, it
                   setFormData({ ...formData, emitir_automatico: val });
                 }}
                 disabled={!contextoValido || salvando}
+                aria-label="Emitir Automaticamente após Faturamento"
               />
             </div>
 
@@ -209,11 +210,11 @@ export default function ConfiguracaoNFeForm({ config: configProp = undefined, it
                 checked={formData.enviar_email_automatico}
                 onCheckedChange={(val) => setFormData({ ...formData, enviar_email_automatico: val })}
                 disabled={!contextoValido || salvando}
-              />
+                aria-label="Enviar Email com DANFE Automaticamente" />
             </div>
 
             <div className="flex items-center justify-between p-3 bg-slate-50 rounded">
-              <Label>Autorizar emissao em producao</Label>
+              <Label>Autorizar emissão em produção</Label>
               <Switch
                 checked={Boolean(formData.autoriza_emissao_producao)}
                 onCheckedChange={(val) => {
@@ -225,7 +226,7 @@ export default function ConfiguracaoNFeForm({ config: configProp = undefined, it
                   setFormData({ ...formData, autoriza_emissao_producao: val });
                 }}
                 disabled={!contextoValido || salvando || !podeAutorizarProducao}
-              />
+                aria-label="Autorizar emissão em produção" />
             </div>
 
             <div className="flex items-center justify-between p-3 bg-slate-50 rounded">
@@ -234,13 +235,13 @@ export default function ConfiguracaoNFeForm({ config: configProp = undefined, it
                 checked={formData.ativo}
                 onCheckedChange={(val) => setFormData({ ...formData, ativo: val })}
                 disabled={!contextoValido || salvando}
-              />
+                aria-label="Configuração Ativa" />
             </div>
           </div>
 
           <div>
-            <Label>Observações</Label>
-            <Textarea
+            <Label htmlFor="configuracaonfe-observacoes">Observações</Label>
+            <Textarea id="configuracaonfe-observacoes"
               value={formData.observacoes}
               onChange={(e) => setFormData({ ...formData, observacoes: e.target.value })}
               rows={2}

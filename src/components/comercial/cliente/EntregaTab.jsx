@@ -27,7 +27,7 @@ export default function EntregaTab({
       {locaisEntrega.length === 0 ? (
         <Card className="p-8 text-center">
           <MapPinned className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-          <p className="text-slate-500">Nenhum local de entrega cadastrado</p>
+          <p className="text-slate-500" role="status" aria-live="polite">Nenhum local de entrega cadastrado</p>
           <Button type="button" variant="outline" onClick={onAddLocal} className="mt-4">
             <Plus className="w-4 h-4 mr-2" />
             Adicionar Primeiro Local
@@ -51,8 +51,8 @@ export default function EntregaTab({
 
               <div className="grid grid-cols-3 gap-3">
                 <div>
-                  <Label>Apelido *</Label>
-                  <Input
+                  <Label htmlFor="entrega-apelido">Apelido *</Label>
+                  <Input id="entrega-apelido"
                     value={local.apelido}
                     onChange={(e) => {
                       setFormData((prev) => {
@@ -65,8 +65,8 @@ export default function EntregaTab({
                   />
                 </div>
                 <div>
-                  <Label>CEP *</Label>
-                  <Input
+                  <Label htmlFor="entrega-cep">CEP *</Label>
+                  <Input id="entrega-cep"
                     value={local.cep}
                     onChange={(e) => {
                       setFormData((prev) => {
@@ -78,8 +78,8 @@ export default function EntregaTab({
                   />
                 </div>
                 <div>
-                  <Label>Número *</Label>
-                  <Input
+                  <Label htmlFor="entrega-numero">Número *</Label>
+                  <Input id="entrega-numero"
                     value={local.numero}
                     onChange={(e) => {
                       setFormData((prev) => {
@@ -95,8 +95,8 @@ export default function EntregaTab({
                   <Label className="text-sm font-semibold">Horário de Recebimento (CRÍTICO)</Label>
                   <div className="grid grid-cols-2 gap-3 mt-2">
                     <div>
-                      <Label className="text-xs">Início</Label>
-                      <Input
+                      <Label htmlFor="entrega-inicio" className="text-xs">Início</Label>
+                      <Input id="entrega-inicio"
                         type="time"
                         value={local.horario_inicio}
                         onChange={(e) => {
@@ -109,8 +109,8 @@ export default function EntregaTab({
                       />
                     </div>
                     <div>
-                      <Label className="text-xs">Fim</Label>
-                      <Input
+                      <Label htmlFor="entrega-fim" className="text-xs">Fim</Label>
+                      <Input id="entrega-fim"
                         type="time"
                         value={local.horario_fim}
                         onChange={(e) => {
@@ -152,8 +152,7 @@ export default function EntregaTab({
                           return { ...prev, locais_entrega: novos };
                         });
                       }}
-                      placeholder="Telefone"
-                    />
+                      placeholder="Telefone" aria-label="Telefone" />
                   </div>
                 </div>
 
@@ -188,7 +187,7 @@ export default function EntregaTab({
                         return { ...prev, locais_entrega: novos };
                       });
                     }}
-                  />
+                    aria-label="Marcar como endereço principal de entrega" />
                   <Label>Marcar como endereço principal de entrega</Label>
                 </div>
               </div>

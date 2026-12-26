@@ -96,8 +96,8 @@ export default function ArquivosProjetosTab({ formData, setFormData }) {
                       variant="ghost"
                       size="icon"
                       onClick={() => window.open(anexo.url, '_blank')}
-                    >
-                      <Eye className="w-4 h-4" />
+                     aria-label="Visualizar">
+                      <Eye className="w-4 h-4"  aria-hidden />
                     </Button>
                   </div>
                 </div>
@@ -106,7 +106,7 @@ export default function ArquivosProjetosTab({ formData, setFormData }) {
           ) : (
             <div className="text-center py-8 text-slate-500">
               <FileText className="w-12 h-12 mx-auto mb-3 opacity-30" />
-              <p>Nenhum arquivo anexado</p>
+              <p role="status" aria-live="polite">Nenhum arquivo anexado</p>
             </div>
           )}
         </CardContent>

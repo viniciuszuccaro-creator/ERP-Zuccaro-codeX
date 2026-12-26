@@ -56,7 +56,7 @@ export default function IntegracoesIndex({ initialTab }) {
   const auditIntegracao = async ({ acao, descricao, dadosNovos }) => {
     try {
       await createInContext("AuditLog", {
-        usuario: user?.full_name || user?.email || "Usuario local",
+        usuario: user?.full_name || user?.email || "Usuário local",
         usuario_id: user?.id || null,
         empresa_id: empresaAtual?.id || null,
         group_id: grupoAtivoId || null,
@@ -126,10 +126,10 @@ export default function IntegracoesIndex({ initialTab }) {
       return;
     }
     if (!podeCriarIntegracoes) {
-      toast.error("Seu perfil nao permite criar estrutura base de integracoes.");
+      toast.error("Seu perfil não permite criar estrutura base de integrações.");
       await auditIntegracao({
-        acao: "Bloqueio por permissao",
-        descricao: "Tentativa de criar estrutura base de integracoes sem permissao.",
+        acao: "Bloqueio por permissão",
+        descricao: "Tentativa de criar estrutura base de integracoes sem permissão.",
         dadosNovos: { scope },
       });
       return;
@@ -179,10 +179,10 @@ export default function IntegracoesIndex({ initialTab }) {
       return;
     }
     if (!podeEditarIntegracoes) {
-      toast.error("Seu perfil nao permite testar webhooks de integracoes.");
+      toast.error("Seu perfil não permite testar webhooks de integrações.");
       await auditIntegracao({
-        acao: "Bloqueio por permissao",
-        descricao: "Tentativa de testar webhook Asaas sem permissao.",
+        acao: "Bloqueio por permissão",
+        descricao: "Tentativa de testar webhook Asaas sem permissão.",
         dadosNovos: { provider: "asaas" },
       });
       return;
@@ -225,10 +225,10 @@ export default function IntegracoesIndex({ initialTab }) {
       return;
     }
     if (!podeEditarIntegracoes) {
-      toast.error("Seu perfil nao permite testar webhooks de integracoes.");
+      toast.error("Seu perfil não permite testar webhooks de integrações.");
       await auditIntegracao({
-        acao: "Bloqueio por permissao",
-        descricao: "Tentativa de testar webhook NF-e sem permissao.",
+        acao: "Bloqueio por permissão",
+        descricao: "Tentativa de testar webhook NF-e sem permissão.",
         dadosNovos: { provider: "enotas" },
       });
       return;
@@ -263,9 +263,9 @@ export default function IntegracoesIndex({ initialTab }) {
 
   const handleCopy = async (text) => {
     if (!contextoValido || !podeEditarIntegracoes) {
-      toast.error("Selecione um contexto e confirme permissao antes de copiar URL sensivel.");
+      toast.error("Selecione um contexto e confirme permissão antes de copiar URL sensível.");
       await auditIntegracao({
-        acao: contextoValido ? "Bloqueio por permissao" : "Bloqueio sem contexto",
+        acao: contextoValido ? "Bloqueio por permissão" : "Bloqueio sem contexto",
         descricao: "Tentativa de copiar URL de webhook sem contexto/permissao.",
         dadosNovos: { recurso: "legacyIntegrationsMirror" },
       });
@@ -286,14 +286,14 @@ export default function IntegracoesIndex({ initialTab }) {
         descricao: "Falha ao copiar URL de webhook.",
         dadosNovos: { recurso: "legacyIntegrationsMirror" },
       });
-      toast.error("Nao foi possivel copiar a URL.");
+      toast.error("Não foi possível copiar a URL.");
     }
   };
 
    return (
     <div className="w-full h-full flex flex-col">
       <Tabs value={tab} onValueChange={handleTabChange} className="w-full h-full">
-        <TabsList className="flex flex-wrap gap-2 h-auto">
+        <TabsList className="flex flex-wrap gap-2 h-auto" aria-label="Abas de integrações">
           <TabsTrigger value="gerenciamento" data-action="Integracoes.tab.gerenciamento" data-permission="Sistema.Integracoes.visualizar" data-context-required="group-or-company"><CheckCircle2 className="w-4 h-4 mr-2" />Gerenciamento</TabsTrigger>
           <TabsTrigger value="status" data-action="Integracoes.tab.status" data-permission="Sistema.Integracoes.visualizar" data-context-required="group-or-company"><CheckCircle2 className="w-4 h-4 mr-2" />Status</TabsTrigger>
           <TabsTrigger value="nfe" data-action="Integracoes.tab.nfe" data-permission="Sistema.Integracoes.visualizar" data-context-required="group-or-company"><FileText className="w-4 h-4 mr-2" />NF-e</TabsTrigger>

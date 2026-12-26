@@ -191,12 +191,12 @@ export default function RateioMultiempresa({ empresas, grupoId, windowMode = fal
           {/* Tipo e Categoria */}
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label>Tipo de Documento *</Label>
+              <Label htmlFor="rateiomultiempre-tipo-de-documento">Tipo de Documento *</Label>
               <Select
                 value={formRateio.tipo_documento}
                 onValueChange={(v) => setFormRateio({ ...formRateio, tipo_documento: v })}
               >
-                <SelectTrigger className="mt-2">
+                <SelectTrigger className="mt-2" id="rateiomultiempre-tipo-de-documento">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -207,12 +207,12 @@ export default function RateioMultiempresa({ empresas, grupoId, windowMode = fal
             </div>
 
             <div>
-              <Label>Categoria</Label>
+              <Label htmlFor="rateiomultiempre-categoria">Categoria</Label>
               <Select
                 value={formRateio.categoria}
                 onValueChange={(v) => setFormRateio({ ...formRateio, categoria: v })}
               >
-                <SelectTrigger className="mt-2">
+                <SelectTrigger className="mt-2" id="rateiomultiempre-categoria">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -231,8 +231,8 @@ export default function RateioMultiempresa({ empresas, grupoId, windowMode = fal
 
           {/* Descrição */}
           <div>
-            <Label>Descrição *</Label>
-            <Input
+            <Label htmlFor="rateiomultiempresa-descricao">Descrição *</Label>
+            <Input id="rateiomultiempresa-descricao"
               value={formRateio.descricao}
               onChange={(e) => setFormRateio({ ...formRateio, descricao: e.target.value })}
               placeholder="Ex: Aluguel Dezembro 2024"
@@ -244,9 +244,9 @@ export default function RateioMultiempresa({ empresas, grupoId, windowMode = fal
           {/* Valor e Vencimento */}
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label>Valor Total *</Label>
-              <Input
-                type="number"
+              <Label htmlFor="rateiomultiempresa-valor-total">Valor Total *</Label>
+              <Input id="rateiomultiempresa-valor-total"
+                type="number" inputMode="decimal"
                 step="0.01"
                 value={formRateio.valor_total}
                 onChange={(e) => {
@@ -266,8 +266,8 @@ export default function RateioMultiempresa({ empresas, grupoId, windowMode = fal
             </div>
 
             <div>
-              <Label>Data Vencimento *</Label>
-              <Input
+              <Label htmlFor="rateiomultiempresa-data-vencimento">Data Vencimento *</Label>
+              <Input id="rateiomultiempresa-data-vencimento"
                 type="date"
                 value={formRateio.data_vencimento}
                 onChange={(e) => setFormRateio({ ...formRateio, data_vencimento: e.target.value })}
@@ -305,7 +305,7 @@ export default function RateioMultiempresa({ empresas, grupoId, windowMode = fal
                       <Label className="text-xs text-slate-600">Percentual %</Label>
                       <div className="relative mt-1">
                         <Input
-                          type="number"
+                          type="number" inputMode="decimal"
                           step="0.01"
                           min="0"
                           max="100"
@@ -321,7 +321,7 @@ export default function RateioMultiempresa({ empresas, grupoId, windowMode = fal
                       <Label className="text-xs text-slate-600">Valor R$</Label>
                       <div className="relative mt-1">
                         <Input
-                          type="number"
+                          type="number" inputMode="decimal"
                           step="0.01"
                           value={dist.valor}
                           readOnly

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
-import { Dialog, DialogContent } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { 
@@ -898,18 +898,25 @@ export default function PesquisaUniversal({ open, onOpenChange }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-2xl p-0">
+        <DialogTitle className="sr-only">Pesquisa universal</DialogTitle>
         <div className="border-b p-4">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-5 h-5" />
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-5 h-5" aria-hidden />
             <Input
+              type="search"
+              autoComplete="off"
+              spellCheck={false}
+              aria-label="Pesquisa universal em todos os módulos"
+              aria-busy={buscando ? 'true' : 'false'}
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Pesquisar em TODOS os módulos: nome, CPF, CNPJ, email, telefone, descrição..."
+              placeholder="Pesquisar em TODOS os módulos: nome, CPF, CNPJ, email, telefone, descrição…"
               className="pl-10 text-lg border-0 focus-visible:ring-0"
               autoFocus
+              data-action="pesquisa-universal"
             />
             {buscando && (
-              <Loader2 className="absolute right-3 top-1/2 transform -translate-y-1/2 text-blue-600 w-5 h-5 animate-spin" />
+              <Loader2 className="absolute right-3 top-1/2 transform -translate-y-1/2 text-blue-600 w-5 h-5 animate-spin" aria-hidden />
             )}
           </div>
         </div>
@@ -942,13 +949,13 @@ export default function PesquisaUniversal({ open, onOpenChange }) {
               })}
             </div>
           ) : query.length >= 2 && !buscando ? (
-            <div className="text-center py-12 text-slate-500">
-              <Search className="w-12 h-12 mx-auto mb-2 opacity-30" />
-              <p className="text-sm">Nenhum resultado encontrado para "{query}"</p>
+            <div className="text-center py-12 text-slate-500" role="status">
+              <Search className="w-12 h-12 mx-auto mb-2 opacity-30" aria-hidden />
+              <p className="text-sm" role="status" aria-live="polite">Nenhum resultado encontrado para "{query}"</p>
             </div>
           ) : (
-            <div className="text-center py-12 text-slate-500">
-              <Search className="w-12 h-12 mx-auto mb-2 opacity-30" />
+            <div className="text-center py-12 text-slate-500" role="status">
+              <Search className="w-12 h-12 mx-auto mb-2 opacity-30" aria-hidden />
               <p className="text-sm">Digite para buscar em TODO o sistema (14+ módulos)</p>
               <p className="text-xs mt-2">Clientes • Pedidos • Produtos • Entregas • Fornecedores • OPs • Colaboradores • Pagar • Receber • Oportunidades • NF-e • OCs • Interações • Transportadoras • Comissões • Campanhas • Eventos • Contratos • Sol. Compra • Movimentações • Representantes • Centros Custo</p>
             </div>

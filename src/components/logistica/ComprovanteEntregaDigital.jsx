@@ -85,7 +85,7 @@ export default function ComprovanteEntregaDigital({ pedido, entrega, onSuccess, 
   const capturarGeolocalizacao = () => {
     if (!contextoValido || !canConfirmDelivery) {
       auditComprovante({ acao: "Entrega.comprovante.gps.bloqueado", sucesso: false, motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada" });
-      toast.error("Contexto ou permissao obrigatoria para capturar GPS.");
+      toast.error("Contexto ou permissão obrigatória para capturar GPS.");
       return;
     }
 
@@ -116,7 +116,7 @@ export default function ComprovanteEntregaDigital({ pedido, entrega, onSuccess, 
 
     if (!contextoValido || !canConfirmDelivery) {
       await auditComprovante({ acao: "Entrega.comprovante.foto.bloqueado", sucesso: false, motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada" });
-      toast.error("Contexto ou permissao obrigatoria para enviar foto.");
+      toast.error("Contexto ou permissão obrigatória para enviar foto.");
       return;
     }
 
@@ -152,7 +152,7 @@ export default function ComprovanteEntregaDigital({ pedido, entrega, onSuccess, 
 
       if (!produto) {
         await auditComprovante({ acao: "Entrega.comprovante.estoque.produto_nao_encontrado", sucesso: false, motivo: "produto_nao_encontrado", detalhes: { produto_id: item.produto_id } });
-        throw new Error("Produto nao encontrado para baixa: " + (item.descricao || item.produto_descricao || item.produto_id));
+        throw new Error("Produto não encontrado para baixa: " + (item.descricao || item.produto_descricao || item.produto_id));
       }
 
       if (estoqueAtual < quantidade) {
@@ -367,7 +367,7 @@ export default function ComprovanteEntregaDigital({ pedido, entrega, onSuccess, 
           <Card className="bg-red-50 border-red-300">
             <CardContent className="p-4 text-sm text-red-800">
               <p className="font-semibold">Acao bloqueada</p>
-              <p>{!contextoValido ? "Selecione um grupo/empresa valido antes de confirmar a entrega." : "Seu perfil nao tem permissao para confirmar comprovante e baixar estoque."}</p>
+              <p>{!contextoValido ? "Selecione um grupo/empresa valido antes de confirmar a entrega." : "Seu perfil não tem permissão para confirmar comprovante e baixar estoque."}</p>
             </CardContent>
           </Card>
         )}
@@ -411,13 +411,13 @@ export default function ComprovanteEntregaDigital({ pedido, entrega, onSuccess, 
         </div>
 
         <div>
-          <Label>Cargo/funcao do recebedor</Label>
-          <Input value={cargoRecebedor} onChange={(e) => setCargoRecebedor(sanitizeText(e.target.value))} placeholder="Ex: Gerente, Almoxarife, Proprietario..." disabled={!contextoValido || !canConfirmDelivery} />
+          <Label htmlFor="comprovanteentrega-cargo-funcao-do-recebedor">Cargo/funcao do recebedor</Label>
+          <Input id="comprovanteentrega-cargo-funcao-do-recebedor" value={cargoRecebedor} onChange={(e) => setCargoRecebedor(sanitizeText(e.target.value))} placeholder="Ex: Gerente, Almoxarife, Proprietario…" disabled={!contextoValido || !canConfirmDelivery} />
         </div>
 
         <div>
-          <Label>Observacoes da entrega</Label>
-          <Textarea value={observacoes} onChange={(e) => setObservacoes(sanitizeText(e.target.value))} placeholder="Ex: Entregue em perfeito estado, sem avarias..." rows={3} disabled={!contextoValido || !canConfirmDelivery} />
+          <Label htmlFor="comprovanteentrega-observacoes-da-entrega">Observações da entrega</Label>
+          <Textarea id="comprovanteentrega-observacoes-da-entrega" value={observacoes} onChange={(e) => setObservacoes(sanitizeText(e.target.value))} placeholder="Ex: Entregue em perfeito estado, sem avarias…" rows={3} disabled={!contextoValido || !canConfirmDelivery} />
         </div>
 
         <Card className={geolocalizacao ? "bg-green-50 border-green-300" : "bg-slate-50"}>

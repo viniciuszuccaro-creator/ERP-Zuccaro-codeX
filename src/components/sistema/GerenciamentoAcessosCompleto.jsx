@@ -157,7 +157,7 @@ const ESTRUTURA_SISTEMA = {
       contas_pagar: { nome: "Contas a Pagar", abas: ["lista", "baixa", "aprovacao", "pagamento"] },
       caixa: { nome: "Caixa Diário", abas: ["movimentos", "fechamento", "transferencias"] },
       conciliacao: { nome: "Conciliação Bancária", abas: ["importar", "conciliar", "historico"] },
-      relatorios: { nome: "Relatórios Financeiros", abas: ["dre", "fluxo_caixa", "inadimplencia"] }
+      relatorios: { nome: "Relatórios Financeiros", abas: ["dre", "fluxo_caixa", "inadimplência"] }
     }
   },
   estoque: {
@@ -520,10 +520,10 @@ export default function GerenciamentoAcessosCompleto() {
     onSuccess: async (_result, variables) => {
       queryClient.invalidateQueries({ queryKey: ['permissoes-empresa', scopeKey] });
       await registrarAuditoriaAcesso({
-        acao: "Permissao por Empresa",
+        acao: "Permissão por Empresa",
         entidade: "PermissaoEmpresaModulo",
         registro_id: variables?.id,
-        descricao: "Configuracao de permissao por empresa/modulo",
+        descricao: "Configuração de permissão por empresa/módulo",
         dados_novos: variables,
       });
       setPermissaoDialogOpen(false);
@@ -1040,18 +1040,23 @@ Forneça recomendações práticas de segurança.`,
         <CardContent className="p-4">
           <div className="flex flex-wrap items-center gap-4">
             <div className="flex-1 min-w-[200px] relative">
-              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden />
               <Input
-                placeholder="Buscar perfis, usuários..."
+                type="search"
+                autoComplete="off"
+                spellCheck={false}
+                aria-label="Buscar perfis e usuários de acesso"
+                placeholder="Buscar perfis, usuários…"
                 value={busca}
                 onChange={(e) => setBusca(e.target.value)}
                 className="pl-9"
+                data-action="sistema-acessos-busca"
               />
             </div>
 
             <Select value={filtroNivel} onValueChange={setFiltroNivel}>
-              <SelectTrigger className="w-[180px]">
-                <SelectValue placeholder="Nível" />
+              <SelectTrigger className="w-[180px]" aria-label="Filtrar nível de acesso">
+                <SelectValue placeholder="Nível…" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="todos">Todos os Níveis</SelectItem>
@@ -1078,7 +1083,7 @@ Forneça recomendações práticas de segurança.`,
 
       {/* Tabs Principais */}
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <TabsList className="bg-white border shadow-sm flex-wrap h-auto">
+        <TabsList className="bg-white border shadow-sm flex-wrap h-auto" aria-label="Abas de gerenciamento de acessos">
           <TabsTrigger value="dashboard" className="data-[state=active]:bg-blue-600 data-[state=active]:text-white">
             <LayoutDashboard className="w-4 h-4 mr-2" />
             Dashboard
@@ -1175,7 +1180,7 @@ Forneça recomendações práticas de segurança.`,
                   </div>
                   <UserCheck className="w-8 h-8 text-purple-200" />
                 </div>
-                <Progress value={estatisticas.cobertura} className="mt-2 h-1.5 bg-purple-400" />
+                <Progress value={estatisticas.cobertura} className="mt-2 h-1.5 bg-purple-400" aria-label="Progresso do indicador de acessos" />
               </CardContent>
             </Card>
 
@@ -1218,7 +1223,7 @@ Forneça recomendações práticas de segurança.`,
                   </div>
                   <ShieldCheck className="w-8 h-8 text-indigo-200" />
                 </div>
-                <Progress value={estatisticas.cobertura} className="mt-2 h-1.5 bg-indigo-400" />
+                <Progress value={estatisticas.cobertura} className="mt-2 h-1.5 bg-indigo-400" aria-label="Progresso do indicador de acessos (2)" />
               </CardContent>
             </Card>
           </div>
@@ -1389,7 +1394,7 @@ Forneça recomendações práticas de segurança.`,
                   ) : (
                     <div className="text-center py-8 text-green-600">
                       <ShieldCheck className="w-10 h-10 mx-auto mb-2" />
-                      <p className="text-sm">Nenhum conflito detectado!</p>
+                      <p className="text-sm" role="status" aria-live="polite">Nenhum conflito detectado!</p>
                     </div>
                   )}
                 </ScrollArea>
@@ -1490,8 +1495,8 @@ Forneça recomendações práticas de segurança.`,
                     {/* Dados Básicos */}
                     <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-4">
                       <div>
-                        <Label>Nome do Perfil *</Label>
-                        <Input
+                        <Label htmlFor="gerenciamentoacess-nome-do-perfil">Nome do Perfil *</Label>
+                        <Input id="gerenciamentoacess-nome-do-perfil"
                           value={formPerfil.nome_perfil}
                           onChange={(e) => setFormPerfil({ ...formPerfil, nome_perfil: e.target.value })}
                           placeholder="Ex: Vendedor, Gerente Financeiro"
@@ -1500,12 +1505,12 @@ Forneça recomendações práticas de segurança.`,
                         />
                       </div>
                       <div>
-                        <Label>Nível do Perfil</Label>
+                        <Label htmlFor="gerenciamentoace-nivel-do-perfil">Nível do Perfil</Label>
                         <Select
                           value={formPerfil.nivel_perfil}
                           onValueChange={(v) => aplicarTemplateNivel(v)}
                         >
-                          <SelectTrigger className="mt-1">
+                          <SelectTrigger className="mt-1" id="gerenciamentoace-nivel-do-perfil">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
@@ -1526,15 +1531,15 @@ Forneça recomendações práticas de segurança.`,
                           <Switch
                             checked={formPerfil.ativo}
                             onCheckedChange={(v) => setFormPerfil({ ...formPerfil, ativo: v })}
-                          />
+                            aria-label="Status" />
                           <span className="text-sm">{formPerfil.ativo ? 'Ativo' : 'Inativo'}</span>
                         </div>
                       </div>
                     </div>
 
                     <div className="mb-4">
-                      <Label>Descrição</Label>
-                      <Textarea
+                      <Label htmlFor="gerenciamentoacess-descricao">Descrição</Label>
+                      <Textarea id="gerenciamentoacess-descricao"
                         value={formPerfil.descricao}
                         onChange={(e) => setFormPerfil({ ...formPerfil, descricao: e.target.value })}
                         placeholder="Descrição do perfil e suas responsabilidades"
@@ -1666,7 +1671,7 @@ Forneça recomendações práticas de segurança.`,
                                               <Checkbox
                                                 checked={marcado}
                                                 onCheckedChange={() => togglePermissao(moduloId, secaoId, acao.id)}
-                                              />
+                                                aria-label={acao.nome} />
                                               <IconeAcao className="w-3.5 h-3.5" />
                                               <span className="text-sm">{acao.nome}</span>
                                             </label>
@@ -1724,7 +1729,7 @@ Forneça recomendações práticas de segurança.`,
               </Dialog>
             </CardHeader>
             <CardContent className="p-0">
-              <Table>
+              <Table aria-label="Tabela de gerenciamento de acessos">
                 <TableHeader>
                   <TableRow className="bg-slate-50">
                     <TableHead>Nome do Perfil</TableHead>
@@ -1805,7 +1810,7 @@ Forneça recomendações práticas de segurança.`,
                               size="sm"
                               onClick={() => {
                                 if (!contextoValido) {
-                                  toast.error("Selecione um grupo ou empresa antes de alterar permissoes.");
+                                  toast.error("Selecione um grupo ou empresa antes de alterar permissões.");
                                   return;
                                 }
                                 setPerfilParaGranular(perfil);
@@ -1876,7 +1881,7 @@ Forneça recomendações práticas de segurança.`,
               {perfisFiltrados.length === 0 && (
                 <div className="text-center py-12 text-slate-500">
                   <Shield className="w-16 h-16 mx-auto mb-4 opacity-30" />
-                  <p>Nenhum perfil encontrado</p>
+                  <p role="status" aria-live="polite">Nenhum perfil encontrado</p>
                 </div>
               )}
             </CardContent>
@@ -1892,7 +1897,7 @@ Forneça recomendações práticas de segurança.`,
               </CardTitle>
             </CardHeader>
             <CardContent className="p-0">
-              <Table>
+              <Table aria-label="Tabela de gerenciamento de acessos (2)">
                 <TableHeader>
                   <TableRow className="bg-slate-50">
                     <TableHead>Usuário</TableHead>
@@ -1926,7 +1931,7 @@ Forneça recomendações práticas de segurança.`,
                               });
                             }}
                           >
-                            <SelectTrigger className="w-[180px]">
+                            <SelectTrigger className="w-[180px]" aria-label="Selecionar perfil">
                               <SelectValue placeholder="Selecionar perfil" />
                             </SelectTrigger>
                             <SelectContent>
@@ -1977,7 +1982,7 @@ Forneça recomendações práticas de segurança.`,
               {usuariosFiltrados.length === 0 && (
                 <div className="text-center py-12 text-slate-500">
                   <Users className="w-16 h-16 mx-auto mb-4 opacity-30" />
-                  <p>Nenhum usuário encontrado</p>
+                  <p role="status" aria-live="polite">Nenhum usuário encontrado</p>
                 </div>
               )}
             </CardContent>
@@ -2026,10 +2031,10 @@ Forneça recomendações práticas de segurança.`,
                   >
                     <div className="grid grid-cols-2 gap-4">
                       <div>
-                        <Label>Usuário *</Label>
+                        <Label htmlFor="gerenciamentoace-usuario">Usuário *</Label>
                         <Select name="usuario" required>
-                          <SelectTrigger className="mt-1">
-                            <SelectValue placeholder="Selecione..." />
+                          <SelectTrigger className="mt-1" id="gerenciamentoace-usuario">
+                            <SelectValue placeholder="Selecione…" />
                           </SelectTrigger>
                           <SelectContent>
                             {usuarios.map(u => (
@@ -2041,10 +2046,10 @@ Forneça recomendações práticas de segurança.`,
                         </Select>
                       </div>
                       <div>
-                        <Label>Empresa *</Label>
+                        <Label htmlFor="gerenciamentoace-empresa">Empresa *</Label>
                         <Select name="empresa" required>
-                          <SelectTrigger className="mt-1">
-                            <SelectValue placeholder="Selecione..." />
+                          <SelectTrigger className="mt-1" id="gerenciamentoace-empresa">
+                            <SelectValue placeholder="Selecione…" />
                           </SelectTrigger>
                           <SelectContent>
                             {empresas.map(emp => (
@@ -2058,10 +2063,10 @@ Forneça recomendações práticas de segurança.`,
                     </div>
 
                     <div>
-                      <Label>Módulo *</Label>
+                      <Label htmlFor="gerenciamentoace-modulo">Módulo *</Label>
                       <Select name="modulo" required>
-                        <SelectTrigger className="mt-1">
-                          <SelectValue placeholder="Selecione..." />
+                        <SelectTrigger className="mt-1" id="gerenciamentoace-modulo">
+                          <SelectValue placeholder="Selecione…" />
                         </SelectTrigger>
                         <SelectContent>
                           {Object.entries(ESTRUTURA_SISTEMA).map(([id, mod]) => (
@@ -2074,9 +2079,9 @@ Forneça recomendações práticas de segurança.`,
                     </div>
 
                     <div>
-                      <Label>Nível de Acesso *</Label>
+                      <Label htmlFor="gerenciamentoace-nivel-de-acesso">Nível de Acesso *</Label>
                       <Select name="nivel" required defaultValue="Visualizar">
-                        <SelectTrigger className="mt-1">
+                        <SelectTrigger className="mt-1" id="gerenciamentoace-nivel-de-acesso">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -2103,7 +2108,7 @@ Forneça recomendações práticas de segurança.`,
               </Dialog>
             </CardHeader>
             <CardContent className="p-0">
-              <Table>
+              <Table aria-label="Tabela de gerenciamento de acessos (3)">
                 <TableHeader>
                   <TableRow className="bg-slate-50">
                     <TableHead>Usuário</TableHead>
@@ -2149,7 +2154,7 @@ Forneça recomendações práticas de segurança.`,
               {permissoesEmpresa.length === 0 && (
                 <div className="text-center py-12 text-slate-500">
                   <Building2 className="w-16 h-16 mx-auto mb-4 opacity-30" />
-                  <p>Nenhuma permissão específica configurada</p>
+                  <p role="status" aria-live="polite">Nenhuma permissão específica configurada</p>
                 </div>
               )}
             </CardContent>
@@ -2178,7 +2183,7 @@ Forneça recomendações práticas de segurança.`,
               </Button>
             </CardHeader>
             <CardContent className="p-0">
-              <Table>
+              <Table aria-label="Tabela de gerenciamento de acessos (4)">
                 <TableHeader>
                   <TableRow className="bg-slate-50">
                     <TableHead>Data/Hora</TableHead>
@@ -2222,7 +2227,7 @@ Forneça recomendações práticas de segurança.`,
               {auditoriaAcessos.length === 0 && (
                 <div className="text-center py-12 text-slate-500">
                   <History className="w-16 h-16 mx-auto mb-4 opacity-30" />
-                  <p>Nenhum registro de auditoria</p>
+                  <p role="status" aria-live="polite">Nenhum registro de auditoria</p>
                 </div>
               )}
             </CardContent>
@@ -2256,7 +2261,7 @@ Forneça recomendações práticas de segurança.`,
                       <span className="text-sm">Cobertura de Perfis</span>
                       <span className="font-semibold">{estatisticas.cobertura}%</span>
                     </div>
-                    <Progress value={estatisticas.cobertura} className="h-2" />
+                    <Progress value={estatisticas.cobertura} className="h-2" aria-label="Progresso do indicador de acessos (3)" />
                     
                     <div className="flex items-center justify-between pt-2">
                       <span className="text-sm">Conflitos SoD Detectados</span>

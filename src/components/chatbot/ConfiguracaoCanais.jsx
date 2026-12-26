@@ -138,7 +138,7 @@ export default function ConfiguracaoCanais() {
         {(!contextoValido || !canViewConfig) && (
           <Alert className="border-amber-200 bg-amber-50">
             <AlertDescription className="text-amber-800">
-              Selecione grupo/empresa e confirme permissao para configurar canais de atendimento.
+              Selecione grupo/empresa e confirme permissão para configurar canais de atendimento.
             </AlertDescription>
           </Alert>
         )}
@@ -322,7 +322,7 @@ function ConfiguracaoCanalForm({ canal, config, onSave, isSaving, canEdit = true
           data-action="ConfiguracaoCanais.toggleCanal"
           data-permission="Sistema.Integracoes.editar"
           data-context-required="group-or-company"
-        />
+          aria-label="Canal Ativo" />
       </div>
 
       {/* Modo de Atendimento */}
@@ -332,6 +332,7 @@ function ConfiguracaoCanalForm({ canal, config, onSave, isSaving, canEdit = true
           value={formData.modo_atendimento}
           onChange={(e) => setFormData({ ...formData, modo_atendimento: e.target.value })}
           className="w-full px-3 py-2 border rounded-md mt-1"
+          aria-label="Modo de atendimento do canal"
         >
           <option value="Apenas Bot">Apenas Bot</option>
           <option value="Bot com Transbordo">Bot com Transbordo (Recomendado)</option>
@@ -344,8 +345,8 @@ function ConfiguracaoCanalForm({ canal, config, onSave, isSaving, canEdit = true
       {/* Mensagens Automáticas */}
       <div className="grid md:grid-cols-2 gap-4">
         <div>
-          <Label>Mensagem de Boas-Vindas</Label>
-          <Textarea
+          <Label htmlFor="configuracaocanais-mensagem-de-boas-vindas">Mensagem de Boas-Vindas</Label>
+          <Textarea id="configuracaocanais-mensagem-de-boas-vindas"
             value={formData.mensagem_boas_vindas}
             onChange={(e) => setFormData({ ...formData, mensagem_boas_vindas: e.target.value })}
             placeholder="Olá! 👋 Como posso ajudar?"
@@ -353,37 +354,37 @@ function ConfiguracaoCanalForm({ canal, config, onSave, isSaving, canEdit = true
           />
         </div>
         <div>
-          <Label>Mensagem Fora de Horário</Label>
-          <Textarea
+          <Label htmlFor="configuracaocanais-mensagem-fora-de-horario">Mensagem Fora de Horário</Label>
+          <Textarea id="configuracaocanais-mensagem-fora-de-horario"
             value={formData.mensagem_ausencia}
             onChange={(e) => setFormData({ ...formData, mensagem_ausencia: e.target.value })}
-            placeholder="Estamos fora do horário..."
+            placeholder="Estamos fora do horário…"
             className="mt-1 h-20"
           />
         </div>
         <div>
-          <Label>Mensagem Fila de Espera</Label>
-          <Textarea
+          <Label htmlFor="configuracaocanais-mensagem-fila-de-espera">Mensagem Fila de Espera</Label>
+          <Textarea id="configuracaocanais-mensagem-fila-de-espera"
             value={formData.mensagem_fila_espera}
             onChange={(e) => setFormData({ ...formData, mensagem_fila_espera: e.target.value })}
-            placeholder="Aguarde um momento..."
+            placeholder="Aguarde um momento…"
             className="mt-1 h-20"
           />
         </div>
         <div>
-          <Label>Mensagem de Transferência</Label>
-          <Textarea
+          <Label htmlFor="configuracaocanais-mensagem-de-transferencia">Mensagem de Transferência</Label>
+          <Textarea id="configuracaocanais-mensagem-de-transferencia"
             value={formData.mensagem_transferencia}
             onChange={(e) => setFormData({ ...formData, mensagem_transferencia: e.target.value })}
-            placeholder="Transferindo para um atendente..."
+            placeholder="Transferindo para um atendente…"
             className="mt-1 h-20"
           />
         </div>
       </div>
 
       <div>
-        <Label>Mensagem de Encerramento</Label>
-        <Textarea
+        <Label htmlFor="configuracaocanais-mensagem-de-encerramento">Mensagem de Encerramento</Label>
+        <Textarea id="configuracaocanais-mensagem-de-encerramento"
           value={formData.mensagem_encerramento}
           onChange={(e) => setFormData({ ...formData, mensagem_encerramento: e.target.value })}
           placeholder="Obrigado pelo contato! 😊"
@@ -393,9 +394,9 @@ function ConfiguracaoCanalForm({ canal, config, onSave, isSaving, canEdit = true
 
       {/* Timeout */}
       <div>
-        <Label>Tempo de Timeout (minutos)</Label>
-        <Input
-          type="number"
+        <Label htmlFor="configuracaocanais-tempo-de-timeout-minutos">Tempo de Timeout (minutos)</Label>
+        <Input id="configuracaocanais-tempo-de-timeout-minutos"
+          type="number" inputMode="numeric"
           value={formData.tempo_timeout_minutos}
           onChange={(e) => setFormData({ ...formData, tempo_timeout_minutos: parseInt(e.target.value) || 30 })}
           className="mt-1 w-32"
@@ -471,6 +472,7 @@ function ConfiguracaoHorarios({ config, onSave, isSaving, canEdit = true }) {
               data-action="ConfiguracaoCanais.toggleHorario"
               data-permission="Sistema.Integracoes.editar"
               data-context-required="group-or-company"
+              aria-label={`Ativar horário de ${diasLabels[dia]}`}
             />
             <Input
               type="time"
@@ -481,6 +483,7 @@ function ConfiguracaoHorarios({ config, onSave, isSaving, canEdit = true }) {
               })}
               disabled={!horarios[dia]?.ativo}
               className="w-28"
+              aria-label={`Horário início — ${diasLabels[dia]}`}
             />
             <span className="text-sm">até</span>
             <Input
@@ -492,6 +495,7 @@ function ConfiguracaoHorarios({ config, onSave, isSaving, canEdit = true }) {
               })}
               disabled={!horarios[dia]?.ativo}
               className="w-28"
+              aria-label={`Horário fim — ${diasLabels[dia]}`}
             />
           </div>
         ))}
@@ -544,6 +548,7 @@ function ConfiguracaoIA({ config, onSave, isSaving, canEdit = true }) {
               value={iaConfig.modelo}
               onChange={(e) => setIaConfig({ ...iaConfig, modelo: e.target.value })}
               className="w-full mt-1 px-3 py-2 border rounded-md"
+              aria-label="Modelo de IA do canal"
             >
               <option value="gpt-4">GPT-4</option>
               <option value="gpt-3.5-turbo">GPT-3.5 Turbo</option>
@@ -551,8 +556,11 @@ function ConfiguracaoIA({ config, onSave, isSaving, canEdit = true }) {
             </select>
           </div>
           <div>
-            <Label>Temperatura ({iaConfig.temperatura})</Label>
+            <Label htmlFor="configuracaocanais-temperatura-ia">
+              Temperatura ({iaConfig.temperatura})
+            </Label>
             <input
+              id="configuracaocanais-temperatura-ia"
               type="range"
               min="0"
               max="1"
@@ -560,12 +568,16 @@ function ConfiguracaoIA({ config, onSave, isSaving, canEdit = true }) {
               value={iaConfig.temperatura}
               onChange={(e) => setIaConfig({ ...iaConfig, temperatura: parseFloat(e.target.value) })}
               className="w-full mt-3"
+              aria-label="Temperatura da IA"
+              aria-valuemin={0}
+              aria-valuemax={1}
+              aria-valuenow={iaConfig.temperatura}
             />
           </div>
           <div>
-            <Label>Max Tokens</Label>
-            <Input
-              type="number"
+            <Label htmlFor="configuracaocanais-max-tokens">Max Tokens</Label>
+            <Input id="configuracaocanais-max-tokens"
+              type="number" inputMode="numeric"
               value={iaConfig.max_tokens}
               onChange={(e) => setIaConfig({ ...iaConfig, max_tokens: parseInt(e.target.value) })}
               className="mt-1"
@@ -574,11 +586,11 @@ function ConfiguracaoIA({ config, onSave, isSaving, canEdit = true }) {
         </div>
 
         <div>
-          <Label>Contexto do Sistema</Label>
-          <Textarea
+          <Label htmlFor="configuracaocanais-contexto-do-sistema">Contexto do Sistema</Label>
+          <Textarea id="configuracaocanais-contexto-do-sistema"
             value={iaConfig.contexto_sistema}
             onChange={(e) => setIaConfig({ ...iaConfig, contexto_sistema: e.target.value })}
-            placeholder="Instruções de comportamento para a IA..."
+            placeholder="Instruções de comportamento para a IA…"
             className="mt-1 h-24"
           />
         </div>
@@ -593,7 +605,7 @@ function ConfiguracaoIA({ config, onSave, isSaving, canEdit = true }) {
               data-action="ConfiguracaoCanais.toggleHistoricoIA"
               data-permission="Sistema.Integracoes.editar"
               data-context-required="group-or-company"
-            />
+              aria-label="Usar histórico" />
           </div>
           <div className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
             <span className="text-sm">Base conhecimento</span>
@@ -604,7 +616,7 @@ function ConfiguracaoIA({ config, onSave, isSaving, canEdit = true }) {
               data-action="ConfiguracaoCanais.toggleBaseConhecimentoIA"
               data-permission="Sistema.Integracoes.editar"
               data-context-required="group-or-company"
-            />
+              aria-label="Base conhecimento" />
           </div>
           <div className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
             <span className="text-sm">Detectar idioma</span>
@@ -615,7 +627,7 @@ function ConfiguracaoIA({ config, onSave, isSaving, canEdit = true }) {
               data-action="ConfiguracaoCanais.toggleIdiomaIA"
               data-permission="Sistema.Integracoes.editar"
               data-context-required="group-or-company"
-            />
+              aria-label="Detectar idioma" />
           </div>
         </div>
 
@@ -661,27 +673,27 @@ function ConfiguracaoSLA({ config, onSave, isSaving, canEdit = true }) {
       <CardContent className="space-y-4">
         <div className="grid md:grid-cols-3 gap-4">
           <div>
-            <Label>Primeira Resposta (min)</Label>
-            <Input
-              type="number"
+            <Label htmlFor="configuracaocanais-primeira-resposta-min">Primeira Resposta (min)</Label>
+            <Input id="configuracaocanais-primeira-resposta-min"
+              type="number" inputMode="numeric"
               value={slaConfig.tempo_primeira_resposta_minutos}
               onChange={(e) => setSlaConfig({ ...slaConfig, tempo_primeira_resposta_minutos: parseInt(e.target.value) })}
               className="mt-1"
             />
           </div>
           <div>
-            <Label>Resolução (min)</Label>
-            <Input
-              type="number"
+            <Label htmlFor="configuracaocanais-resolucao-min">Resolução (min)</Label>
+            <Input id="configuracaocanais-resolucao-min"
+              type="number" inputMode="numeric"
               value={slaConfig.tempo_resolucao_minutos}
               onChange={(e) => setSlaConfig({ ...slaConfig, tempo_resolucao_minutos: parseInt(e.target.value) })}
               className="mt-1"
             />
           </div>
           <div>
-            <Label>Espera Fila (min)</Label>
-            <Input
-              type="number"
+            <Label htmlFor="configuracaocanais-espera-fila-min">Espera Fila (min)</Label>
+            <Input id="configuracaocanais-espera-fila-min"
+              type="number" inputMode="numeric"
               value={slaConfig.tempo_espera_fila_maximo_minutos}
               onChange={(e) => setSlaConfig({ ...slaConfig, tempo_espera_fila_maximo_minutos: parseInt(e.target.value) })}
               className="mt-1"
@@ -699,7 +711,7 @@ function ConfiguracaoSLA({ config, onSave, isSaving, canEdit = true }) {
               data-action="ConfiguracaoCanais.toggleAlertaSLA"
               data-permission="Sistema.Integracoes.editar"
               data-context-required="group-or-company"
-            />
+              aria-label="Alertar gestores ao exceder SLA" />
           </div>
           <div className="flex items-center justify-between p-3 bg-slate-50 rounded-lg">
             <span className="text-sm">Escalar automaticamente</span>
@@ -710,7 +722,7 @@ function ConfiguracaoSLA({ config, onSave, isSaving, canEdit = true }) {
               data-action="ConfiguracaoCanais.toggleEscalaSLA"
               data-permission="Sistema.Integracoes.editar"
               data-context-required="group-or-company"
-            />
+              aria-label="Escalar automaticamente" />
           </div>
         </div>
 

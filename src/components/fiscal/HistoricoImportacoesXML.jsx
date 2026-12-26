@@ -54,7 +54,7 @@ export default function HistoricoImportacoesXML({ empresaId }) {
           </CardTitle>
         </CardHeader>
         <CardContent className="p-0">
-          <Table>
+          <Table aria-label="Tabela Histórico Importações XML">
             <TableHeader>
               <TableRow className="bg-slate-50">
                 <TableHead>Data</TableHead>
@@ -123,17 +123,17 @@ export default function HistoricoImportacoesXML({ empresaId }) {
                           setDetalhesOpen(true);
                         }}
                         title="Ver detalhes"
-                      >
-                        <Eye className="w-4 h-4" />
+                       aria-label="Ver detalhes">
+                        <Eye className="w-4 h-4"  aria-hidden />
                       </Button>
                       {imp.arquivo_xml_url && (
                         <Button
                           variant="ghost"
                           size="icon"
                           onClick={() => window.open(imp.arquivo_xml_url, '_blank')}
-                          title="Download XML"
-                        >
-                          <Download className="w-4 h-4" />
+                          title="Baixar XML"
+                         aria-label="Baixar XML">
+                          <Download className="w-4 h-4"  aria-hidden />
                         </Button>
                       )}
                     </div>
@@ -146,7 +146,7 @@ export default function HistoricoImportacoesXML({ empresaId }) {
           {importacoes.length === 0 && (
             <div className="text-center py-12 text-slate-500">
               <FileText className="w-16 h-16 mx-auto mb-4 opacity-30" />
-              <p>Nenhuma importação realizada</p>
+              <p role="status" aria-live="polite">Nenhuma importação realizada</p>
             </div>
           )}
         </CardContent>

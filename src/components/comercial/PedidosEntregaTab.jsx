@@ -152,10 +152,10 @@ export default function PedidosEntregaTab({ windowMode = false }) {
   const abrirPainelLogistica = async (Component, config, acao, permitido = canView, sensivel = false) => {
     if (!contextoValido || !permitido) {
       await auditEntrega({ acao: `${acao}.bloqueado`, sucesso: false, motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada", detalhes: { tela: config?.title } });
-      toast.error("Contexto e permissao sao obrigatorios para esta acao.");
+      toast.error("Contexto e permissão são obrigatórios para esta ação.");
       return;
     }
-    if (sensivel && !window.confirm("Confirmar abertura desta acao logistica sensivel?")) {
+    if (sensivel && !window.confirm("Confirmar abertura desta ação logística sensível?")) {
       await auditEntrega({ acao: `${acao}.cancelado`, sucesso: false, motivo: "confirmacao_cancelada", detalhes: { tela: config?.title } });
       return;
     }
@@ -166,7 +166,7 @@ export default function PedidosEntregaTab({ windowMode = false }) {
   const abrirDialogEntrega = async (tipo, pedido, entrega, permitido = true) => {
     if (!contextoValido || !permitido) {
       await auditEntrega({ acao: `PedidoEntrega.${tipo}_bloqueado`, sucesso: false, motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada", detalhes: { pedido_id: pedido?.id }, registroId: pedido?.id });
-      toast.error("Contexto e permissao sao obrigatorios para esta acao.");
+      toast.error("Contexto e permissão são obrigatórios para esta ação.");
       return;
     }
     setEntregaSelecionada({ pedido, entrega });
@@ -179,7 +179,7 @@ export default function PedidosEntregaTab({ windowMode = false }) {
   const abrirRomaneio = async () => {
     if (!contextoValido || !canCreateRomaneio) {
       await auditEntrega({ acao: "PedidoEntrega.romaneio_bloqueado", sucesso: false, motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada", detalhes: { pedidos: pedidosFiltrados.length } });
-      toast.error("Contexto e permissao sao obrigatorios para criar romaneio.");
+      toast.error("Contexto e permissão são obrigatórios para criar romaneio.");
       return;
     }
     if (!window.confirm("Confirmar criacao de romaneio com os pedidos filtrados?")) {
@@ -239,14 +239,14 @@ export default function PedidosEntregaTab({ windowMode = false }) {
   const atualizarStatusMutation = useMutation({
     mutationFn: async (/** @type {AtualizarStatusEntregaCommand} */ { pedido, pedidoId, entrega, novoStatus, motivo }) => {
       const pedidoAlvo = pedido || pedidos.find(p => p.id === pedidoId);
-      if (!pedidoAlvo) throw new Error("Pedido nao encontrado para atualizar status.");
+      if (!pedidoAlvo) throw new Error("Pedido não encontrado para atualizar status.");
       if (!contextoValido || !(canEdit || canEntregar)) {
         await auditEntrega({ acao: "PedidoEntrega.status_bloqueado", sucesso: false, motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada", detalhes: { pedido_id: pedidoAlvo.id, novoStatus }, registroId: pedidoAlvo.id });
         throw new Error("Contexto e permissao sao obrigatorios para alterar status.");
       }
       if (String(novoStatus || '').toLowerCase().includes('entregue')) {
         if (!canEntregar && !canRegisterProof) {
-          throw new Error("Sem permissao para confirmar entrega.");
+          throw new Error("Sem permissão para confirmar entrega.");
         }
         const prova = entrega?.comprovante_entrega || {};
         if (!String(prova.nome_recebedor || '').trim()) {
@@ -305,7 +305,7 @@ export default function PedidosEntregaTab({ windowMode = false }) {
       <div className={containerClass} data-permission="Expedicao.Entregas.visualizar" data-context-required="true">
         <Card className="border-yellow-200 bg-yellow-50">
           <CardContent className="p-4 text-sm text-yellow-800">
-            Selecione um contexto grupo/empresa e confirme permissao para visualizar pedidos para entrega.
+            Selecione um contexto grupo/empresa e confirme permissão para visualizar pedidos para entrega.
           </CardContent>
         </Card>
       </div>
@@ -336,7 +336,7 @@ export default function PedidosEntregaTab({ windowMode = false }) {
           </Button>
 
           <Button
-            onClick={() => abrirPainelLogistica(DashboardLogisticaInteligente, { title: 'Dashboard Logistica IA', width: 1200, height: 700 }, "PedidoEntrega.analytics_abrir", canView)}
+            onClick={() => abrirPainelLogistica(DashboardLogisticaInteligente, { title: 'Dashboard Logística IA', width: 1200, height: 700 }, "PedidoEntrega.analytics_abrir", canView)}
             variant="outline"
             className="border-blue-300 text-blue-700 hover:bg-blue-50"
           >
@@ -345,7 +345,7 @@ export default function PedidosEntregaTab({ windowMode = false }) {
           </Button>
           
           <Button
-            onClick={() => abrirPainelLogistica(MapaRoteirizacaoIA, { title: 'Roteirizacao Inteligente', width: 1000, height: 700 }, "PedidoEntrega.roteirizacao_abrir", canRoute, true)}
+            onClick={() => abrirPainelLogistica(MapaRoteirizacaoIA, { title: 'Roteirização Inteligente', width: 1000, height: 700 }, "PedidoEntrega.roteirizacao_abrir", canRoute, true)}
             className="bg-gradient-to-r from-sky-600 to-blue-600 hover:from-sky-700 hover:to-blue-700"
           >
             <Route className="w-4 h-4 mr-2" />
@@ -414,18 +414,23 @@ export default function PedidosEntregaTab({ windowMode = false }) {
         <CardContent className="p-4">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" aria-hidden />
               <Input
+                type="search"
+                autoComplete="off"
+                spellCheck={false}
+                aria-label="Buscar pedidos de entrega por pedido ou cliente"
                 value={busca}
                 onChange={(e) => setBusca(sanitizeText(e.target.value))}
-                placeholder="Buscar por pedido ou cliente..."
+                placeholder="Buscar por pedido ou cliente…"
                 className="pl-10"
+                data-action="comercial-pedidos-entrega-busca"
               />
             </div>
 
             <Select value={regiaoFiltro} onValueChange={setRegiaoFiltro}>
-              <SelectTrigger>
-                <SelectValue placeholder="Todas as regiões" />
+              <SelectTrigger aria-label="Filtrar região dos pedidos de entrega">
+                <SelectValue placeholder="Todas as regiões…" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="todas">Todas as Regiões</SelectItem>
@@ -438,7 +443,7 @@ export default function PedidosEntregaTab({ windowMode = false }) {
             </Select>
 
             <Select value={statusFiltro} onValueChange={setStatusFiltro}>
-              <SelectTrigger>
+              <SelectTrigger aria-label="Todos os status">
                 <SelectValue placeholder="Todos os status" />
               </SelectTrigger>
               <SelectContent>
@@ -456,7 +461,7 @@ export default function PedidosEntregaTab({ windowMode = false }) {
 
       {/* Agrupamento por Região */}
       <Tabs defaultValue={Object.keys(pedidosPorRegiao)[0] || "geral"} className="w-full">
-        <TabsList className="bg-white border shadow-sm flex-wrap">
+        <TabsList className="bg-white border shadow-sm flex-wrap" aria-label="Abas de pedidos de entrega">
           <TabsTrigger value="geral">
             📋 Visão Geral ({pedidosFiltrados.length})
           </TabsTrigger>
@@ -470,7 +475,7 @@ export default function PedidosEntregaTab({ windowMode = false }) {
         <TabsContent value="geral" className="mt-4">
           <Card className="border-0 shadow-md">
             <CardContent className="p-0">
-              <Table>
+              <Table aria-label="Tabela de pedidos de entrega">
                 <TableHeader>
                   <TableRow className="bg-slate-50">
                     <TableHead>Pedido</TableHead>
@@ -560,7 +565,7 @@ export default function PedidosEntregaTab({ windowMode = false }) {
               {pedidosFiltrados.length === 0 && (
                 <div className="text-center py-12 text-slate-500">
                   <Truck className="w-16 h-16 mx-auto mb-4 opacity-30" />
-                  <p>Nenhum pedido para entrega encontrado</p>
+                  <p role="status" aria-live="polite">Nenhum pedido para entrega encontrado</p>
                 </div>
               )}
             </CardContent>
@@ -581,7 +586,7 @@ export default function PedidosEntregaTab({ windowMode = false }) {
                 </p>
               </CardHeader>
               <CardContent className="p-0">
-                <Table>
+                <Table aria-label="Tabela de pedidos de entrega (2)">
                   <TableHeader>
                     <TableRow className="bg-slate-50">
                       <TableHead>Pedido</TableHead>
@@ -644,6 +649,7 @@ export default function PedidosEntregaTab({ windowMode = false }) {
       {/* Dialog de Notificação */}
       <Dialog open={notificadorOpen} onOpenChange={setNotificadorOpen}>
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-auto">
+          <DialogTitle className="sr-only">Notificação automática de entrega</DialogTitle>
           {entregaSelecionada && (
             <NotificadorAutomaticoEntrega
               pedido={entregaSelecionada.pedido}
@@ -657,6 +663,7 @@ export default function PedidosEntregaTab({ windowMode = false }) {
       {/* Dialog de Comprovante */}
       <Dialog open={comprovanteOpen} onOpenChange={setComprovanteOpen}>
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-auto">
+          <DialogTitle className="sr-only">Comprovante digital de entrega</DialogTitle>
           {entregaSelecionada && (
             <ComprovanteEntregaDigital
               pedido={entregaSelecionada.pedido}
@@ -673,6 +680,7 @@ export default function PedidosEntregaTab({ windowMode = false }) {
       {/* Dialog de Ocorrência */}
       <Dialog open={ocorrenciaOpen} onOpenChange={setOcorrenciaOpen}>
         <DialogContent className="max-w-2xl max-h-[90vh] overflow-auto">
+          <DialogTitle className="sr-only">Registro de ocorrência logística</DialogTitle>
           {entregaSelecionada && (
             <RegistroOcorrenciaLogistica
               pedido={entregaSelecionada.pedido}
@@ -686,6 +694,7 @@ export default function PedidosEntregaTab({ windowMode = false }) {
       {/* Dialog de Romaneio */}
       <Dialog open={romaneioOpen} onOpenChange={setRomaneioOpen}>
         <DialogContent className="max-w-4xl max-h-[90vh] overflow-auto">
+          <DialogTitle className="sr-only">Integração de romaneio</DialogTitle>
           <IntegracaoRomaneio
             pedidosSelecionados={pedidosFiltrados}
             onClose={() => setRomaneioOpen(false)}
@@ -791,7 +800,7 @@ export default function PedidosEntregaTab({ windowMode = false }) {
                         const entrega = entregaSelecionada.entrega;
                         if (!contextoValido || !(canEntregar || canRegisterProof) || !canStockMove) {
                           await auditEntrega({ acao: "PedidoEntrega.confirmar_bloqueado", sucesso: false, motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada", detalhes: { pedido_id: pedido.id }, registroId: pedido.id });
-                          toast.error("Contexto e permissoes de entrega/estoque sao obrigatorios.");
+                          toast.error("Contexto e permissões de entrega/estoque são obrigatórios.");
                           return;
                         }
                         if (!entrega?.comprovante_entrega?.nome_recebedor) {

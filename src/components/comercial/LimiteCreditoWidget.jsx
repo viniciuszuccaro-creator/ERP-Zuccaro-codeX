@@ -132,7 +132,7 @@ export default function LimiteCreditoWidget({
             <span className="text-xs text-slate-600">Utilização</span>
             <span className="text-xs font-semibold">{percentualUtilizado.toFixed(1)}%</span>
           </div>
-          <Progress value={percentualUtilizado} className={`h-2 ${corProgress}`} />
+          <Progress value={percentualUtilizado} className={`h-2 ${corProgress}`} aria-label="Progresso do limite de crédito" />
         </div>
 
         {/* Simulação com Pedido Atual */}
@@ -157,7 +157,7 @@ export default function LimiteCreditoWidget({
             </p>
             <Progress value={percentualComPedido} className={`h-2 ${
               temLimiteSuficiente ? 'bg-green-500' : 'bg-red-500'
-            }`} />
+            }`} aria-label="Progresso do limite de crédito (2)" />
             <p className="text-xs mt-1">
               Utilização após pedido: <strong>{percentualComPedido.toFixed(1)}%</strong>
             </p>

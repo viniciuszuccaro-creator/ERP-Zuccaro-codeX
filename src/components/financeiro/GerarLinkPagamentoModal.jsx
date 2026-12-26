@@ -63,7 +63,7 @@ export default function GerarLinkPagamentoModal({ isOpen, onClose, contaReceber 
   const gerarLinkMutation = useMutation({
     mutationFn: async () => {
       if (!contaReceber?.id) {
-        throw new Error("Titulo financeiro nao informado.");
+        throw new Error("Título financeiro não informado.");
       }
       if (!contextoValido || !empresaId) {
         await auditLinkPagamento("bloqueado_sem_contexto", false, { motivo: "Grupo/empresa obrigatorios" });
@@ -71,9 +71,9 @@ export default function GerarLinkPagamentoModal({ isOpen, onClose, contaReceber 
       }
       if (!podeGerarLink) {
         await auditLinkPagamento("bloqueado_sem_permissao", false, { permissao: "Financeiro.ContaReceber.editar" });
-        throw new Error("Sem permissao para gerar link de pagamento.");
+        throw new Error("Sem permissão para gerar link de pagamento.");
       }
-      const confirmado = window.confirm("Gerar link de pagamento para este titulo? Esta acao sera auditada.");
+      const confirmado = window.confirm("Gerar link de pagamento para este título? Esta ação será auditada.");
       if (!confirmado) {
         await auditLinkPagamento("cancelado_pelo_usuario", false, { valor: contaReceber?.valor || 0 });
         throw new Error("Geracao cancelada pelo usuario.");
@@ -81,7 +81,7 @@ export default function GerarLinkPagamentoModal({ isOpen, onClose, contaReceber 
 
       const linkSimulado = `https://pag.erp-integra.com.br/pay/${encodeURIComponent(contaReceber.id)}`;
       if (!isSafeUrl(linkSimulado)) {
-        throw new Error("Link de pagamento invalido.");
+        throw new Error("Link de pagamento inválido.");
       }
 
       const pagamento = await createInContext("PagamentoOmnichannel", withContext({
@@ -160,8 +160,8 @@ export default function GerarLinkPagamentoModal({ isOpen, onClose, contaReceber 
               <AlertTriangle className="w-4 h-4 text-amber-600" />
               <AlertDescription className="text-amber-900">
                 {!contextoValido || !empresaId
-                  ? "Selecione uma empresa do grupo antes de gerar cobranca."
-                  : "Seu perfil nao tem permissao para gerar link de pagamento."}
+                  ? "Selecione uma empresa do grupo antes de gerar cobrança."
+                  : "Seu perfil não tem permissão para gerar link de pagamento."}
               </AlertDescription>
             </Alert>
           )}
@@ -210,7 +210,7 @@ export default function GerarLinkPagamentoModal({ isOpen, onClose, contaReceber 
 
               <Alert className="border-blue-200 bg-blue-50">
                 <AlertDescription className="text-sm text-blue-900">
-                  <p className="font-semibold mb-1">Proximos passos:</p>
+                  <p className="font-semibold mb-1">Próximos passos:</p>
                   <ul className="text-xs space-y-1 ml-4 list-disc">
                     <li>Envie o link ao cliente via WhatsApp ou e-mail</li>
                     <li>Cliente paga via PIX ou cartao</li>

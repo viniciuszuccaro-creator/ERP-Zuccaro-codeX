@@ -87,8 +87,8 @@ export default function EventoForm({ evento, onSubmit, windowMode = false }) {
 
           <div className="grid grid-cols-2 gap-4">
             <div className="col-span-2">
-              <Label>Título *</Label>
-              <Input
+              <Label htmlFor="evento-titulo">Título *</Label>
+              <Input id="evento-titulo"
                 value={formData.titulo}
                 onChange={(e) => setFormData({ ...formData, titulo: e.target.value })}
                 required
@@ -96,9 +96,9 @@ export default function EventoForm({ evento, onSubmit, windowMode = false }) {
             </div>
 
             <div>
-              <Label>Tipo</Label>
+              <Label htmlFor="evento-tipo">Tipo</Label>
               <Select value={formData.tipo} onValueChange={(v) => setFormData({ ...formData, tipo: v })}>
-                <SelectTrigger>
+                <SelectTrigger id="evento-tipo">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -114,9 +114,9 @@ export default function EventoForm({ evento, onSubmit, windowMode = false }) {
             </div>
 
             <div>
-              <Label>Prioridade</Label>
+              <Label htmlFor="evento-prioridade">Prioridade</Label>
               <Select value={formData.prioridade} onValueChange={(v) => setFormData({ ...formData, prioridade: v })}>
-                <SelectTrigger>
+                <SelectTrigger id="evento-prioridade">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -129,8 +129,8 @@ export default function EventoForm({ evento, onSubmit, windowMode = false }) {
             </div>
 
             <div>
-              <Label>Data Início *</Label>
-              <Input
+              <Label htmlFor="evento-data-inicio">Data Início *</Label>
+              <Input id="evento-data-inicio"
                 type="date"
                 value={formData.data_inicio}
                 onChange={(e) => setFormData({ ...formData, data_inicio: e.target.value })}
@@ -139,8 +139,8 @@ export default function EventoForm({ evento, onSubmit, windowMode = false }) {
             </div>
 
             <div>
-              <Label>Hora Início</Label>
-              <Input
+              <Label htmlFor="evento-hora-inicio">Hora Início</Label>
+              <Input id="evento-hora-inicio"
                 type="time"
                 value={formData.hora_inicio}
                 onChange={(e) => setFormData({ ...formData, hora_inicio: e.target.value })}
@@ -149,8 +149,8 @@ export default function EventoForm({ evento, onSubmit, windowMode = false }) {
             </div>
 
             <div>
-              <Label>Data Fim *</Label>
-              <Input
+              <Label htmlFor="evento-data-fim">Data Fim *</Label>
+              <Input id="evento-data-fim"
                 type="date"
                 value={formData.data_fim}
                 onChange={(e) => setFormData({ ...formData, data_fim: e.target.value })}
@@ -159,8 +159,8 @@ export default function EventoForm({ evento, onSubmit, windowMode = false }) {
             </div>
 
             <div>
-              <Label>Hora Fim</Label>
-              <Input
+              <Label htmlFor="evento-hora-fim">Hora Fim</Label>
+              <Input id="evento-hora-fim"
                 type="time"
                 value={formData.hora_fim}
                 onChange={(e) => setFormData({ ...formData, hora_fim: e.target.value })}
@@ -180,8 +180,8 @@ export default function EventoForm({ evento, onSubmit, windowMode = false }) {
             </div>
 
             <div>
-              <Label>Cliente/Relacionado</Label>
-              <Input
+              <Label htmlFor="evento-cliente-relacionado">Cliente/Relacionado</Label>
+              <Input id="evento-cliente-relacionado"
                 value={formData.cliente_nome}
                 onChange={(e) => setFormData({ ...formData, cliente_nome: e.target.value })}
                 list="clientes-list"
@@ -194,13 +194,13 @@ export default function EventoForm({ evento, onSubmit, windowMode = false }) {
             </div>
 
             <div>
-              <Label>Pedido Relacionado</Label>
+              <Label htmlFor="evento-pedido-relacionado">Pedido Relacionado</Label>
               <Select
                 value={formData.pedido_id}
                 onValueChange={(v) => setFormData({ ...formData, pedido_id: v })}
               >
-                <SelectTrigger>
-                  <SelectValue placeholder="Selecione..." />
+                <SelectTrigger id="evento-pedido-relacionado">
+                  <SelectValue placeholder="Selecione…" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value={null}>Nenhum</SelectItem>
@@ -214,8 +214,8 @@ export default function EventoForm({ evento, onSubmit, windowMode = false }) {
             </div>
 
             <div>
-              <Label>Local</Label>
-              <Input
+              <Label htmlFor="evento-local">Local</Label>
+              <Input id="evento-local"
                 value={formData.local}
                 onChange={(e) => setFormData({ ...formData, local: e.target.value })}
                 placeholder="Endereço ou sala"
@@ -223,11 +223,11 @@ export default function EventoForm({ evento, onSubmit, windowMode = false }) {
             </div>
 
             <div>
-              <Label>Link da Reunião</Label>
-              <Input
+              <Label htmlFor="evento-link-da-reuniao">Link da Reunião</Label>
+              <Input id="evento-link-da-reuniao"
                 value={formData.link_reuniao}
                 onChange={(e) => setFormData({ ...formData, link_reuniao: e.target.value })}
-                placeholder="https://meet.google.com/..."
+                placeholder="https://meet.google.com/…"
               />
             </div>
 
@@ -250,9 +250,9 @@ export default function EventoForm({ evento, onSubmit, windowMode = false }) {
             </div>
 
             <div>
-              <Label>Status</Label>
+              <Label htmlFor="evento-status">Status</Label>
               <Select value={formData.status} onValueChange={(v) => setFormData({ ...formData, status: v })}>
-                <SelectTrigger>
+                <SelectTrigger id="evento-status">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -285,9 +285,9 @@ export default function EventoForm({ evento, onSubmit, windowMode = false }) {
 
               {formData.lembrete && (
                 <div>
-                  <Label>Lembrar com (minutos de antecedência)</Label>
-                  <Input
-                    type="number"
+                  <Label htmlFor="evento-lembrar-com-minutos-de-antecedencia">Lembrar com (minutos de antecedência)</Label>
+                  <Input id="evento-lembrar-com-minutos-de-antecedencia"
+                    type="number" inputMode="numeric"
                     value={formData.tempo_lembrete}
                     onChange={(e) => setFormData({ ...formData, tempo_lembrete: parseInt(e.target.value) })}
                     min="0"
@@ -321,8 +321,8 @@ export default function EventoForm({ evento, onSubmit, windowMode = false }) {
             </div>
 
             <div className="col-span-2">
-              <Label>Descrição</Label>
-              <Textarea
+              <Label htmlFor="evento-descricao">Descrição</Label>
+              <Textarea id="evento-descricao"
                 value={formData.descricao}
                 onChange={(e) => setFormData({ ...formData, descricao: e.target.value })}
                 rows={3}
@@ -330,8 +330,8 @@ export default function EventoForm({ evento, onSubmit, windowMode = false }) {
             </div>
 
             <div className="col-span-2">
-              <Label>Observações</Label>
-              <Textarea
+              <Label htmlFor="evento-observacoes">Observações</Label>
+              <Textarea id="evento-observacoes"
                 value={formData.observacoes}
                 onChange={(e) => setFormData({ ...formData, observacoes: e.target.value })}
                 rows={2}

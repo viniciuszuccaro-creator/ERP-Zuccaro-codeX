@@ -71,7 +71,7 @@ export default function TimelineEntregaVisual({ pedido, entrega, windowMode = fa
       <CardContent className="p-6">
         {!canRender && (
           <div className="mb-4 rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
-            {!contextoValido ? "Selecione grupo/empresa para visualizar a timeline." : !canView ? "Seu perfil nao tem permissao para visualizar a timeline." : "Selecione um pedido para visualizar a timeline."}
+            {!contextoValido ? "Selecione grupo/empresa para visualizar a timeline." : !canView ? "Seu perfil não tem permissão para visualizar a timeline." : "Selecione um pedido para visualizar a timeline."}
           </div>
         )}
 

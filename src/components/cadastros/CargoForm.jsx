@@ -53,7 +53,7 @@ export default function CargoForm({ cargo, item, data, initialData, defaultValue
       return;
     }
     if (!podeSalvar) {
-      alert('Sem permissao para salvar cargos.');
+      alert('Sem permissão para salvar cargos.');
       return;
     }
     onSubmit({
@@ -67,7 +67,7 @@ export default function CargoForm({ cargo, item, data, initialData, defaultValue
 
   const handleExcluir = () => {
     if (!podeExcluir) {
-      alert('Sem permissao para excluir cargos.');
+      alert('Sem permissão para excluir cargos.');
       return;
     }
     if (!window.confirm(`Tem certeza que deseja excluir o cargo "${formData.nome_cargo}"? Esta ação não pode ser desfeita.`)) {
@@ -93,8 +93,8 @@ export default function CargoForm({ cargo, item, data, initialData, defaultValue
       />
 
       <div>
-        <Label>Nome do Cargo *</Label>
-        <Input
+        <Label htmlFor="cargo-nome-do-cargo">Nome do Cargo *</Label>
+        <Input id="cargo-nome-do-cargo"
           value={formData.nome_cargo}
           onChange={(e) => setFormData({...formData, nome_cargo: e.target.value})}
           placeholder="Ex: Analista Financeiro, Operador de Produção"
@@ -106,8 +106,8 @@ export default function CargoForm({ cargo, item, data, initialData, defaultValue
       </div>
 
       <div>
-        <Label>Código CBO</Label>
-        <Input
+        <Label htmlFor="cargo-codigo-cbo">Código CBO</Label>
+        <Input id="cargo-codigo-cbo"
           value={formData.codigo_cbo}
           onChange={(e) => setFormData({...formData, codigo_cbo: e.target.value})}
           placeholder="Ex: 2522-10"
@@ -119,9 +119,9 @@ export default function CargoForm({ cargo, item, data, initialData, defaultValue
       </div>
 
       <div>
-        <Label>Nível Hierárquico</Label>
+        <Label htmlFor="cargo-nivel-hierarquico">Nível Hierárquico</Label>
         <Select value={formData.nivel_hierarquico} onValueChange={(v) => setFormData({...formData, nivel_hierarquico: v})}>
-          <SelectTrigger disabled={!podeSalvar} data-permission="Cadastros.Cargo.editar" data-action="selecionar-nivel-cargo" data-sensitive>
+          <SelectTrigger disabled={!podeSalvar} data-permission="Cadastros.Cargo.editar" data-action="selecionar-nivel-cargo" data-sensitive id="cargo-nivel-hierarquico">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -135,9 +135,9 @@ export default function CargoForm({ cargo, item, data, initialData, defaultValue
       </div>
 
       <div>
-        <Label>Salário Base (R$)</Label>
-        <Input
-          type="number"
+        <Label htmlFor="cargo-salario-base-r">Salário Base (R$)</Label>
+        <Input id="cargo-salario-base-r"
+          type="number" inputMode="decimal"
           step="0.01"
           value={formData.salario_base}
           onChange={(e) => setFormData({...formData, salario_base: parseFloat(e.target.value)})}
@@ -149,8 +149,8 @@ export default function CargoForm({ cargo, item, data, initialData, defaultValue
       </div>
 
       <div>
-        <Label>Descrição</Label>
-        <Textarea
+        <Label htmlFor="cargo-descricao">Descrição</Label>
+        <Textarea id="cargo-descricao"
           value={formData.descricao}
           onChange={(e) => setFormData({...formData, descricao: e.target.value})}
           rows={3}
@@ -170,7 +170,7 @@ export default function CargoForm({ cargo, item, data, initialData, defaultValue
           data-permission="Cadastros.Cargo.alterarStatus"
           data-action="alternar-status-cargo"
           data-sensitive
-        />
+          aria-label="Cargo Ativo" />
       </div>
 
       <div className="flex justify-end gap-3 pt-4 border-t">

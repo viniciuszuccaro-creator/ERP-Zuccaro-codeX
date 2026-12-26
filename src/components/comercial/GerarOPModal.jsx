@@ -157,7 +157,7 @@ export default function GerarOPModal({ isOpen, onClose, pedido, windowMode = fal
   const gerarOPAutomaticaMutation = useMutation({
     mutationFn: async () => {
       if (!canGerarOP) {
-        throw new Error("Sem permissao para gerar ordem de producao.");
+        throw new Error("Sem permissão para gerar ordem de producao.");
       }
       if (!pedido?.empresa_id) {
         throw new Error("Empresa do pedido obrigatoria para gerar OP.");
@@ -490,6 +490,7 @@ export default function GerarOPModal({ isOpen, onClose, pedido, windowMode = fal
                         checked={item.selecionado}
                         onCheckedChange={() => toggleItem(index)}
                         className="mt-1"
+                        aria-label={`Selecionar ${item.tipo_peca || 'item'} ${item.identificador || index + 1}`}
                       />
                       
                       <div className="flex-1">
@@ -570,16 +571,16 @@ export default function GerarOPModal({ isOpen, onClose, pedido, windowMode = fal
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label>Data de Emissão</Label>
-                <Input
+                <Label htmlFor="gerarop-data-de-emissao">Data de Emissão</Label>
+                <Input id="gerarop-data-de-emissao"
                   type="date"
                   value={configGlobal.data_emissao}
                   onChange={(e) => setConfigGlobal(prev => ({...prev, data_emissao: e.target.value}))}
                 />
               </div>
               <div>
-                <Label>Data Início Prevista *</Label>
-                <Input
+                <Label htmlFor="gerarop-data-inicio-prevista">Data Início Prevista *</Label>
+                <Input id="gerarop-data-inicio-prevista"
                   type="date"
                   value={configGlobal.data_inicio_prevista}
                   onChange={(e) => setConfigGlobal(prev => ({...prev, data_inicio_prevista: e.target.value}))}
@@ -587,27 +588,27 @@ export default function GerarOPModal({ isOpen, onClose, pedido, windowMode = fal
                 />
               </div>
               <div>
-                <Label>Setor de Produção</Label>
-                <Input
+                <Label htmlFor="gerarop-setor-de-producao">Setor de Produção</Label>
+                <Input id="gerarop-setor-de-producao"
                   value={configGlobal.setor_producao}
                   onChange={(e) => setConfigGlobal(prev => ({...prev, setor_producao: e.target.value}))}
                 />
               </div>
               <div>
-                <Label>Responsável</Label>
-                <Input
+                <Label htmlFor="gerarop-responsavel">Responsável</Label>
+                <Input id="gerarop-responsavel"
                   value={configGlobal.responsavel}
                   onChange={(e) => setConfigGlobal(prev => ({...prev, responsavel: e.target.value}))}
                   placeholder="Nome do responsável"
                 />
               </div>
               <div>
-                <Label>Turno</Label>
+                <Label htmlFor="gerarop-turno">Turno</Label>
                 <Select 
                   value={configGlobal.turno} 
                   onValueChange={(value) => setConfigGlobal(prev => ({...prev, turno: value}))}
                 >
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger id="gerarop-turno"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="Manhã">Manhã</SelectItem>
                     <SelectItem value="Tarde">Tarde</SelectItem>
@@ -617,12 +618,12 @@ export default function GerarOPModal({ isOpen, onClose, pedido, windowMode = fal
                 </Select>
               </div>
               <div>
-                <Label>Prioridade</Label>
+                <Label htmlFor="gerarop-prioridade">Prioridade</Label>
                 <Select 
                   value={configGlobal.prioridade} 
                   onValueChange={(value) => setConfigGlobal(prev => ({...prev, prioridade: value}))}
                 >
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger id="gerarop-prioridade"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="Baixa">Baixa</SelectItem>
                     <SelectItem value="Normal">Normal</SelectItem>
@@ -674,7 +675,7 @@ export default function GerarOPModal({ isOpen, onClose, pedido, windowMode = fal
           <div className="py-12 text-center">
             <Loader2 className="w-16 h-16 text-amber-600 animate-spin mx-auto mb-6" />
             <h3 className="text-2xl font-bold text-slate-900 mb-2">Gerando Ordem de Produção...</h3>
-            <p className="text-slate-600 mb-4">Aguarde enquanto criamos a OP e reservamos estoque</p>
+            <p className="text-slate-600 mb-4" role="status" aria-live="polite" aria-busy="true">Aguarde enquanto criamos a OP e reservamos estoque</p>
             
             <div className="max-w-md mx-auto space-y-3">
               <div className="flex items-center gap-3 text-sm">

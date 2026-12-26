@@ -26,6 +26,7 @@ export default function TooltipHelp({
           <button 
             type="button"
             className="inline-flex items-center justify-center ml-1"
+            aria-label="Ajuda"
           >
             <Icon className={cn(
               "w-4 h-4 cursor-help transition-colors",

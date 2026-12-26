@@ -193,8 +193,8 @@ export default function RelatorioDRE({ empresaId, tipoRelatorio = "Individual" }
         <CardContent className="p-4">
           <div className="flex gap-4 items-end">
             <div>
-              <Label className="text-xs">Período</Label>
-              <Input
+              <Label htmlFor="relatoriodre-periodo" className="text-xs">Período</Label>
+              <Input id="relatoriodre-periodo"
                 type="month"
                 value={periodo}
                 onChange={(e) => setPeriodo(e.target.value)}

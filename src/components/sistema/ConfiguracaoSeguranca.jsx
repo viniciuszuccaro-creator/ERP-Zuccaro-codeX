@@ -56,7 +56,7 @@ export default function ConfiguracaoSeguranca({ empresaId, grupoId }) {
   const auditarSeguranca = async ({ acao, descricao, dadosNovos = null, dadosAnteriores = null }) => {
     try {
       await createInContext('AuditLog', {
-        usuario: user?.full_name || user?.email || 'Usuario local',
+        usuario: user?.full_name || user?.email || 'Usuário local',
         usuario_id: user?.id || null,
         acao,
         modulo: 'Seguranca',
@@ -211,10 +211,10 @@ export default function ConfiguracaoSeguranca({ empresaId, grupoId }) {
       return;
     }
     if (!podeEditarSeguranca) {
-      toast.error('Sem permissao para editar configuracoes de seguranca.');
+      toast.error('Sem permissão para editar configurações de segurança.');
       auditarSeguranca({
-        acao: 'Bloqueio por permissao',
-        descricao: 'Tentativa de salvar configuracoes de seguranca sem permissao.',
+        acao: 'Bloqueio por permissão',
+        descricao: 'Tentativa de salvar configuracoes de seguranca sem permissão.',
         dadosNovos: { scope }
       });
       return;
@@ -225,7 +225,7 @@ export default function ConfiguracaoSeguranca({ empresaId, grupoId }) {
       toast.error(issues[0]);
       return;
     }
-    if (!window.confirm('Regra-Mae: confirma salvar configuracoes de seguranca para o contexto atual? Esta acao sensivel sera auditada.')) {
+    if (!window.confirm('Regra-Mãe: confirma salvar configurações de segurança para o contexto atual? Esta ação sensível será auditada.')) {
       return;
     }
     setSalvando(true);
@@ -271,7 +271,7 @@ export default function ConfiguracaoSeguranca({ empresaId, grupoId }) {
       </Alert>
 
       <Tabs defaultValue="jwt" className="w-full">
-        <TabsList className="grid w-full grid-cols-4">
+        <TabsList className="grid w-full grid-cols-4" aria-label="Abas de configuração de segurança">
           <TabsTrigger value="jwt" data-action="Seguranca.tab.jwt" data-permission="Sistema.Seguranca.visualizar" data-context-required="group-or-company">
             <Key className="w-4 h-4 mr-2" />
             JWT

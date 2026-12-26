@@ -248,8 +248,8 @@ export default function RelatoriosProducao({ ops = [] }) {
           <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
             <div className="flex gap-4">
               <div>
-                <Label>Período Início</Label>
-                <Input
+                <Label htmlFor="relatoriosproducao-periodo-inicio">Período Início</Label>
+                <Input id="relatoriosproducao-periodo-inicio"
                   type="date"
                   value={periodoInicio}
                   onChange={(e) => setPeriodoInicio(e.target.value)}
@@ -257,8 +257,8 @@ export default function RelatoriosProducao({ ops = [] }) {
                 />
               </div>
               <div>
-                <Label>Período Fim</Label>
-                <Input
+                <Label htmlFor="relatoriosproducao-periodo-fim">Período Fim</Label>
+                <Input id="relatoriosproducao-periodo-fim"
                   type="date"
                   value={periodoFim}
                   onChange={(e) => setPeriodoFim(e.target.value)}
@@ -333,7 +333,7 @@ export default function RelatoriosProducao({ ops = [] }) {
       </div>
 
       <Tabs defaultValue="geral" data-permission="Producao.Relatorios.visualizar" data-context-required="group-or-company">
-        <TabsList className="bg-white border flex-wrap h-auto">
+        <TabsList className="bg-white border flex-wrap h-auto" aria-label="Abas de relatórios de produção">
           <TabsTrigger value="geral">Geral</TabsTrigger>
           <TabsTrigger value="tipo">Por Tipo</TabsTrigger>
           <TabsTrigger value="operadores">Por Operador</TabsTrigger>
@@ -396,7 +396,7 @@ export default function RelatoriosProducao({ ops = [] }) {
               <CardTitle className="text-base">Desempenho por Operador</CardTitle>
             </CardHeader>
             <CardContent className="p-0">
-              <Table>
+              <Table aria-label="Tabela de relatórios de produção">
                 <TableHeader>
                   <TableRow className="bg-slate-50">
                     <TableHead>Operador</TableHead>
@@ -437,7 +437,7 @@ export default function RelatoriosProducao({ ops = [] }) {
               {dadosOperadores.length === 0 && (
                 <div className="text-center py-12 text-slate-500">
                   <Factory className="w-16 h-16 mx-auto mb-4 opacity-30" />
-                  <p>Nenhum apontamento registrado</p>
+                  <p role="status" aria-live="polite">Nenhum apontamento registrado</p>
                 </div>
               )}
             </CardContent>

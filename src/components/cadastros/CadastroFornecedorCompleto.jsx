@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
@@ -13,7 +13,9 @@ import {
   Star,
   Trash2,
   Power,
-  PowerOff
+  PowerOff,
+  Lock,
+  AlertCircle
 } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
 import useContextoVisual from "@/components/lib/useContextoVisual";
@@ -74,11 +76,16 @@ export default function CadastroFornecedorCompleto({ fornecedor: fornecedorProp,
   const podeEditarRg = isAdmin() || hasFieldPermission("Cadastros", "Pessoas", "Fornecedor", "rg", "editar");
   const podeEditarSimplesNacional = isAdmin() || hasFieldPermission("Cadastros", "Pessoas", "Fornecedor", "simples_nacional", "editar");
   const podeEditarDadosBancarios = isAdmin() || hasFieldPermission("Cadastros", "Pessoas", "Fornecedor", "dados_bancarios", "editar");
+  const [saveError, setSaveError] = useState(null);
 
   const [formData, setFormData] = useState(fornecedor || {
     nome: "",
     razao_social: "",
     nome_fantasia: "",
+    codigo_legado: "",
+    source_system: "",
+    legacy_id: "",
+    migration_batch: "",
     tipo_pessoa: "Pessoa Juridica",
     cpf_cnpj: "",
     cpf: "",
@@ -119,6 +126,10 @@ export default function CadastroFornecedorCompleto({ fornecedor: fornecedorProp,
       nome: "",
       razao_social: "",
       nome_fantasia: "",
+      codigo_legado: "",
+      source_system: "",
+      legacy_id: "",
+      migration_batch: "",
       tipo_pessoa: "Pessoa Juridica",
       cpf_cnpj: "",
       cpf: "",
@@ -152,18 +163,38 @@ export default function CadastroFornecedorCompleto({ fornecedor: fornecedorProp,
     },
     mapToForm: (record) => ({
       ...record,
+      codigo_legado: record.codigo_legado != null ? String(record.codigo_legado) : "",
       avaliacoes: record.avaliacoes || [],
     }),
   });
 
+  useEffect(() => {
+    setSaveError(null);
+  }, [fornecedorBoundId]);
+
+  const isReadOnlyMode = fornecedorBoundId ? !podeEditar : !podeCriar;
+  const isLegacyImported = Boolean(
+    (fornecedor?.source_system || formData.source_system)
+    && (fornecedor?.codigo_legado || formData.codigo_legado || fornecedor?.legacy_id || formData.legacy_id)
+  );
+
   const buildPayload = (data = formData) => {
     const enderecoCobranca = data.endereco_cobranca || {};
     const dadosBancarios = sanitizeDadosBancarios(data.dados_bancarios);
+    const codigoLegadoPreservado = isLegacyImported && fornecedor?.codigo_legado != null
+      ? String(fornecedor.codigo_legado)
+      : (data.codigo_legado != null && String(data.codigo_legado).trim() !== ""
+        ? String(data.codigo_legado).replace(/[<>]/g, "").slice(0, 60).trim()
+        : undefined);
     const payload = {
     ...data,
     nome: sanitizeText(data.nome, 180),
     razao_social: sanitizeText(data.razao_social, 180),
     nome_fantasia: sanitizeText(data.nome_fantasia, 180),
+    ...(codigoLegadoPreservado !== undefined ? { codigo_legado: codigoLegadoPreservado } : {}),
+    ...(isLegacyImported && fornecedor?.source_system ? { source_system: fornecedor.source_system } : {}),
+    ...(isLegacyImported && fornecedor?.legacy_id ? { legacy_id: fornecedor.legacy_id } : {}),
+    ...(isLegacyImported && fornecedor?.migration_batch ? { migration_batch: fornecedor.migration_batch } : {}),
     tipo_pessoa: sanitizeText(data.tipo_pessoa || "Pessoa Juridica", 30),
     cpf_cnpj: sanitizeCode(data.cpf_cnpj || data.cpf || data.cnpj, 24),
     cpf: sanitizeCode(data.cpf, 18),
@@ -201,6 +232,12 @@ export default function CadastroFornecedorCompleto({ fornecedor: fornecedorProp,
     empresa_dona_id: data.empresa_dona_id || data.empresa_id || empresaAtual?.id,
     group_id: data.group_id || groupId
     };
+    // Omit empty legacy/provenance strings that arrive from the initial form spread (...data).
+    // Only persist these keys when they carry real evidence (imported or explicitly filled).
+    if (codigoLegadoPreservado === undefined) delete payload.codigo_legado;
+    if (!(isLegacyImported && fornecedor?.source_system)) delete payload.source_system;
+    if (!(isLegacyImported && fornecedor?.legacy_id)) delete payload.legacy_id;
+    if (!(isLegacyImported && fornecedor?.migration_batch)) delete payload.migration_batch;
     if (!podeEditarDocumento) ['tipo_pessoa', 'cpf_cnpj', 'cpf', 'cnpj', 'inscricao_estadual'].forEach((field) => delete payload[field]);
     if (!podeEditarContato) ['bairro', 'website'].forEach((field) => delete payload[field]);
     if (!podeEditarEnderecoCobranca) delete payload.endereco_cobranca;
@@ -223,11 +260,11 @@ export default function CadastroFornecedorCompleto({ fornecedor: fornecedorProp,
       // Identidade do rascunho (boundId), não props — evita salvar A em B após reject switch.
       const targetId = fornecedorBoundId || formData?.id || null;
       if (targetId) {
-        if (!podeEditar) throw new Error("Seu perfil nao permite editar fornecedores.");
+        if (!podeEditar) throw new Error("Seu perfil não permite editar fornecedores.");
         return updateInContext('Fornecedor', targetId, payload, 'empresa_dona_id');
       }
 
-      if (!podeCriar) throw new Error("Seu perfil nao permite criar fornecedores.");
+      if (!podeCriar) throw new Error("Seu perfil não permite criar fornecedores.");
       return createInContext('Fornecedor', payload, 'empresa_dona_id');
     },
     onSuccess: () => {
@@ -251,7 +288,7 @@ export default function CadastroFornecedorCompleto({ fornecedor: fornecedorProp,
   const deleteMutation = useMutation({
     mutationFn: async (id) => {
       assertFormScopeCurrent();
-      if (!podeExcluir) throw new Error("Seu perfil nao permite excluir fornecedores.");
+      if (!podeExcluir) throw new Error("Seu perfil não permite excluir fornecedores.");
       return deleteInContext('Fornecedor', id);
     },
     onSuccess: () => {
@@ -283,7 +320,7 @@ export default function CadastroFornecedorCompleto({ fornecedor: fornecedorProp,
 
   const handleAlternarStatus = () => {
     if (!podeEditar) {
-      toast({ title: "Seu perfil nao permite alterar status de fornecedores.", variant: "destructive" });
+      toast({ title: "Seu perfil não permite alterar status de fornecedores.", variant: "destructive" });
       return;
     }
     const novoStatus = formData.status === 'Ativo' ? 'Inativo' : 'Ativo';
@@ -291,9 +328,21 @@ export default function CadastroFornecedorCompleto({ fornecedor: fornecedorProp,
   };
 
   const handleSave = () => {
+    setSaveError(null);
     try { assertFormScopeCurrent(); }
-    catch (error) { toast({ title: 'Contexto alterado', description: error.message, variant: 'destructive' }); return; }
-    saveMutation.mutate(buildPayload(formData));
+    catch (error) {
+      setSaveError(error.message);
+      toast({ title: 'Contexto alterado', description: error.message, variant: 'destructive' });
+      return;
+    }
+    try {
+      const payload = buildPayload(formData);
+      saveMutation.mutate(payload);
+    } catch (error) {
+      const message = error?.message || "Dados inválidos no cadastro do fornecedor.";
+      setSaveError(message);
+      toast({ title: "❌ Erro ao validar fornecedor", description: message, variant: "destructive" });
+    }
   };
 
   const handleDadosCNPJ = (dados) => {
@@ -354,6 +403,8 @@ export default function CadastroFornecedorCompleto({ fornecedor: fornecedorProp,
     }
   };
 
+  const displayedSaveError = saveError || (saveMutation.isError ? (saveMutation.error?.message || "Falha ao salvar fornecedor.") : null);
+
   const content = (
     <>
       <div className="border-b pb-4 px-6 pt-6 flex-shrink-0 bg-white sticky top-0 z-10">
@@ -364,14 +415,19 @@ export default function CadastroFornecedorCompleto({ fornecedor: fornecedorProp,
               {fornecedorBoundId ? 'Editar Fornecedor' : 'Novo Fornecedor'}
             </h2>
               {fornecedorBoundId && (
-                <div className="flex items-center gap-2 mt-2">
+                <div className="flex flex-wrap items-center gap-2 mt-2">
                   <Badge className={
                     formData.status === 'Ativo' ? 'bg-green-100 text-green-700' :
                     'bg-gray-100 text-gray-700'
                   }>
                     {formData.status}
                   </Badge>
-                  <span className="text-sm text-slate-600">{formData.cnpj}</span>
+                  {formData.codigo_legado ? (
+                    <Badge variant="outline" className="bg-slate-50 text-slate-700 border-slate-300 font-mono text-xs" data-fornecedor-codigo-legado={String(formData.codigo_legado)}>
+                      Legado: {String(formData.codigo_legado)}
+                    </Badge>
+                  ) : null}
+                  <span className="text-sm text-slate-600">{formData.cnpj || formData.cpf_cnpj}</span>
                 </div>
               )}
             </div>
@@ -425,10 +481,30 @@ export default function CadastroFornecedorCompleto({ fornecedor: fornecedorProp,
             </Button>
           </div>
         </div>
+        {isReadOnlyMode && (
+          <div
+            className="mt-3 flex items-center gap-2 rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700"
+            role="status"
+            data-fornecedor-readonly="true"
+          >
+            <Lock className="w-3.5 h-3.5 text-slate-500 shrink-0" aria-hidden />
+            <span>Modo somente leitura: seu perfil pode visualizar este fornecedor, mas não possui permissão para alterar dados.</span>
+          </div>
+        )}
+        {displayedSaveError && (
+          <div
+            className="mt-3 flex items-center gap-2 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800"
+            role="alert"
+            data-fornecedor-save-error="true"
+          >
+            <AlertCircle className="w-3.5 h-3.5 text-red-600 shrink-0" aria-hidden />
+            <span>Não foi possível salvar o fornecedor: {displayedSaveError}</span>
+          </div>
+        )}
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col overflow-hidden">
-        <TabsList className="grid w-full grid-cols-3 flex-shrink-0 px-6 bg-slate-50">
+        <TabsList className="grid w-full grid-cols-3 flex-shrink-0 px-6 bg-slate-50" aria-label="Abas do cadastro de fornecedor">
             <TabsTrigger value="dados-gerais" className="text-xs">
               <Building2 className="w-3 h-3 mr-1" />
               Dados Gerais
@@ -445,6 +521,7 @@ export default function CadastroFornecedorCompleto({ fornecedor: fornecedorProp,
 
         <ScrollArea className="flex-1">
           <div className="px-6 pb-6">
+            <fieldset disabled={isReadOnlyMode || saveMutation.isPending} className="min-w-0 border-0 p-0 m-0">
             <TabsContent value="dados-gerais" className="space-y-6 m-0 mt-4">
               <CadastroCodigoRegistroField
                 hasId={Boolean(fornecedorBoundId)}
@@ -458,14 +535,15 @@ export default function CadastroFornecedorCompleto({ fornecedor: fornecedorProp,
                 fornecedor={fornecedor}
                 handleDadosCNPJ={handleDadosCNPJ}
                 handleDadosRNTRC={handleDadosRNTRC}
-                canEditDocument={podeEditarDocumento}
+                canEditDocument={podeEditarDocumento && !isReadOnlyMode}
+                isLegacyImported={isLegacyImported}
               />
               <FornecedorFiscalFinanceiroSection
                 formData={formData}
                 setFormData={setFormData}
-                canEditRg={podeEditarRg}
-                canEditSimplesNacional={podeEditarSimplesNacional}
-                canEditBankData={podeEditarDadosBancarios}
+                canEditRg={podeEditarRg && !isReadOnlyMode}
+                canEditSimplesNacional={podeEditarSimplesNacional && !isReadOnlyMode}
+                canEditBankData={podeEditarDadosBancarios && !isReadOnlyMode}
               />
             </TabsContent>
 
@@ -474,10 +552,11 @@ export default function CadastroFornecedorCompleto({ fornecedor: fornecedorProp,
                 formData={formData}
                 setFormData={setFormData}
                 handleDadosCEP={handleDadosCEP}
-                canEditContact={podeEditarContato}
-                canEditBilling={podeEditarEnderecoCobranca}
+                canEditContact={podeEditarContato && !isReadOnlyMode}
+                canEditBilling={podeEditarEnderecoCobranca && !isReadOnlyMode}
               />
             </TabsContent>
+            </fieldset>
             <TabsContent value="avaliacoes" className="m-0 mt-4">
               {fornecedor?.id ? (
                 <div className="space-y-6">
@@ -557,7 +636,7 @@ export default function CadastroFornecedorCompleto({ fornecedor: fornecedorProp,
                   ) : (
                     <div className="text-center py-12 text-slate-500">
                       <Star className="w-16 h-16 mx-auto mb-4 opacity-30" />
-                      <p>Nenhuma avaliação registrada</p>
+                      <p role="status" aria-live="polite">Nenhuma avaliação registrada</p>
                       <p className="text-sm text-slate-400 mt-2">
                         Avaliações são criadas automaticamente ao receber Ordens de Compra
                       </p>
@@ -584,6 +663,7 @@ export default function CadastroFornecedorCompleto({ fornecedor: fornecedorProp,
   return (
     <Dialog open={isOpen} onOpenChange={onCloseNorm}>
       <DialogContent className="max-w-[95vw] max-h-[95vh] w-full h-full overflow-hidden flex flex-col p-0">
+        <DialogTitle className="sr-only">Cadastro completo de fornecedor</DialogTitle>
         {content}
       </DialogContent>
     </Dialog>

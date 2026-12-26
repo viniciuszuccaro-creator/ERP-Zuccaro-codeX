@@ -51,7 +51,7 @@ export default function Estoque() {
   const auditEstoqueAction = async (acao, detalhes = {}, tipoAuditoria = 'acesso', sucesso = true) => {
     try {
       await base44.entities.AuditLog.create({
-        usuario: user?.full_name || user?.email || 'Usuario local',
+        usuario: user?.full_name || user?.email || 'Usuário local',
         usuario_id: user?.id || null,
         acao,
         modulo: 'Estoque',
@@ -246,7 +246,7 @@ export default function Estoque() {
       a.remove();
       try {
         await base44.entities.AuditLog.create({
-          usuario: user?.full_name || user?.email || 'Usuario local',
+          usuario: user?.full_name || user?.email || 'Usuário local',
           usuario_id: user?.id || null,
           acao: 'Exportacao',
           modulo: 'Estoque',

@@ -66,7 +66,7 @@ export default function LiquidacaoEmLote({ onClose }) {
         ? (hasPermission('Financeiro', 'ContaReceber', 'receber') || hasPermission('Financeiro', 'ContaReceber', 'baixar') || hasPermission('Financeiro', 'ContaReceber', 'liquidar'))
         : (hasPermission('Financeiro', 'ContaPagar', 'pagar') || hasPermission('Financeiro', 'ContaPagar', 'baixar') || hasPermission('Financeiro', 'ContaPagar', 'liquidar'));
       if (!podeBaixar) {
-        throw new Error('Sem permissao para baixa manual.');
+        throw new Error('Sem permissão para baixa manual.');
       }
       if (!empresaAtual?.id) {
         throw new Error('Selecione a empresa do pagamento.');
@@ -157,7 +157,7 @@ export default function LiquidacaoEmLote({ onClose }) {
               value={filtros.forma}
               onChange={(e) => setFiltros({ ...filtros, forma: e.target.value })}
               className="px-3 py-1 border rounded"
-            >
+             aria-label="Forma de pagamento da liquidação em lote">
               <option value="todos">Todas as formas</option>
               <option value="PIX">PIX</option>
               <option value="Boleto">Boleto</option>
@@ -190,7 +190,7 @@ export default function LiquidacaoEmLote({ onClose }) {
             <Checkbox
               checked={selecionados.length === contas.length && contas.length > 0}
               onCheckedChange={selecionarTodos}
-            />
+              aria-label="Selecionar/Desmarcar Todos" />
             <span className="text-sm font-semibold">Selecionar/Desmarcar Todos</span>
           </div>
 
@@ -205,7 +205,7 @@ export default function LiquidacaoEmLote({ onClose }) {
                 onClick={() => toggleSelecao(conta.id)}
               >
                 <div className="flex items-center gap-3">
-                  <Checkbox checked={selecionados.includes(conta.id)} />
+                  <Checkbox checked={selecionados.includes(conta.id)} aria-label={conta.descricao} />
                   <div className="flex-1">
                     <p className="font-semibold text-slate-900">{conta.descricao}</p>
                     <div className="flex items-center gap-3 text-sm text-slate-600">

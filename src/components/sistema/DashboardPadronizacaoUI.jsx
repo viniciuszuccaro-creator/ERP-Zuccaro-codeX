@@ -132,7 +132,7 @@ export default function DashboardPadronizacaoUI() {
 
       {/* Tabs */}
       <Tabs defaultValue="validador" className="w-full flex-1 flex flex-col p-6 pt-0">
-         <TabsList className="bg-white border shadow-sm w-full flex-shrink-0">
+         <TabsList className="bg-white border shadow-sm w-full flex-shrink-0" aria-label="Abas do dashboard de padronização">
             <TabsTrigger value="validador" className="data-[state=active]:bg-purple-600 data-[state=active]:text-white flex-1">
               <Layout className="w-4 h-4 mr-2" />
               Validador

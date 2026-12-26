@@ -43,7 +43,7 @@ export default function ApiExternaForm({ apiExterna, onSubmit, isSubmitting, win
       return;
     }
     if (!podeSalvar) {
-      alert('Sem permissao para salvar APIs externas.');
+      alert('Sem permissão para salvar APIs externas.');
       return;
     }
     await onSubmit({
@@ -66,8 +66,8 @@ export default function ApiExternaForm({ apiExterna, onSubmit, isSubmitting, win
         <CardContent className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <Label>Nome da Integração *</Label>
-              <Input
+              <Label htmlFor="apiexterna-nome-da-integracao">Nome da Integração *</Label>
+              <Input id="apiexterna-nome-da-integracao"
                 value={formData.nome_integracao}
                 onChange={(e) => setFormData({ ...formData, nome_integracao: e.target.value })}
                 placeholder="Ex: API WhatsApp Business"
@@ -78,9 +78,9 @@ export default function ApiExternaForm({ apiExterna, onSubmit, isSubmitting, win
               />
             </div>
             <div>
-              <Label>Tipo de API</Label>
+              <Label htmlFor="apiexterna-tipo-de-api">Tipo de API</Label>
               <Select value={formData.tipo_api} onValueChange={(val) => setFormData({ ...formData, tipo_api: val })} disabled={!podeSalvar}>
-                <SelectTrigger data-permission="Cadastros.ApiExterna.editar" data-action="editar-tipo-api-externa" data-sensitive>
+                <SelectTrigger data-permission="Cadastros.ApiExterna.editar" data-action="editar-tipo-api-externa" data-sensitive id="apiexterna-tipo-de-api">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -94,8 +94,8 @@ export default function ApiExternaForm({ apiExterna, onSubmit, isSubmitting, win
           </div>
 
           <div>
-            <Label>URL Base</Label>
-            <Input
+            <Label htmlFor="apiexterna-url-base">URL Base</Label>
+            <Input id="apiexterna-url-base"
               value={formData.url_base}
               onChange={(e) => setFormData({ ...formData, url_base: e.target.value })}
               placeholder="https://api.exemplo.com/v1"
@@ -108,9 +108,9 @@ export default function ApiExternaForm({ apiExterna, onSubmit, isSubmitting, win
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label>API Key</Label>
-              <Input
-                type="password"
+              <Label htmlFor="apiexterna-api-key">API Key</Label>
+              <Input id="apiexterna-api-key"
+                type="password" autoComplete="off"
                 value={formData.api_key}
                 onChange={(e) => setFormData({ ...formData, api_key: e.target.value })}
                 disabled={!podeSalvar}
@@ -120,9 +120,9 @@ export default function ApiExternaForm({ apiExterna, onSubmit, isSubmitting, win
               />
             </div>
             <div>
-              <Label>API Secret</Label>
-              <Input
-                type="password"
+              <Label htmlFor="apiexterna-api-secret">API Secret</Label>
+              <Input id="apiexterna-api-secret"
+                type="password" autoComplete="off"
                 value={formData.api_secret}
                 onChange={(e) => setFormData({ ...formData, api_secret: e.target.value })}
                 disabled={!podeSalvar}
@@ -134,8 +134,8 @@ export default function ApiExternaForm({ apiExterna, onSubmit, isSubmitting, win
           </div>
 
           <div>
-            <Label>Descrição</Label>
-            <Textarea
+            <Label htmlFor="apiexterna-descricao">Descrição</Label>
+            <Textarea id="apiexterna-descricao"
               value={formData.descricao}
               onChange={(e) => setFormData({ ...formData, descricao: e.target.value })}
               rows={3}
@@ -154,7 +154,7 @@ export default function ApiExternaForm({ apiExterna, onSubmit, isSubmitting, win
               data-permission="Cadastros.ApiExterna.editar"
               data-action="alternar-api-externa"
               data-sensitive
-            />
+              aria-label="API Ativa" />
           </div>
         </CardContent>
       </Card>

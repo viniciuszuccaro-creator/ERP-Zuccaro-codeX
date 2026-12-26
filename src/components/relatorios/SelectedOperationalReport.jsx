@@ -14,7 +14,7 @@ export default function SelectedOperationalReport({ selectedReport, filtros, onE
   const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
   const empresaId = empresaAtual?.id || null;
   const contextoValido = Boolean(empresaId || groupId);
-  const canExport = hasPermission("Relatorios", null, "exportar") || hasPermission("Relat�rios", null, "exportar");
+  const canExport = hasPermission("Relatorios", null, "exportar") || hasPermission("Relatórios", null, "exportar");
 
   const auditarExportacao = async (sucesso, detalhes = {}) => {
     try {
@@ -24,7 +24,7 @@ export default function SelectedOperationalReport({ selectedReport, filtros, onE
         entidade: "SelectedOperationalReport",
         descricao: sucesso ? "Exportacao de relatorio operacional" : (detalhes.motivo || "Bloqueio de exportacao operacional"),
         usuario_id: user?.id || null,
-        usuario: user?.full_name || user?.email || "Usuario local",
+        usuario: user?.full_name || user?.email || "Usuário local",
         empresa_id: empresaId,
         group_id: groupId,
         grupo_id: groupId,
@@ -34,19 +34,19 @@ export default function SelectedOperationalReport({ selectedReport, filtros, onE
         data_hora: new Date().toISOString()
       });
     } catch (error) {
-      console.warn("Falha ao auditar relatorio operacional:", error);
+      console.warn("Falha ao auditar relatório operacional:", error);
     }
   };
 
   const handleExportar = async () => {
     const dados = selectedReport?.getData ? selectedReport.getData() : [];
     if (!contextoValido || !canExport || !Array.isArray(dados)) {
-      await auditarExportacao(false, { motivo: "Tentativa de exportar relatorio operacional sem contexto, permissao ou dados validos.", quantidade: Array.isArray(dados) ? dados.length : 0 });
+      await auditarExportacao(false, { motivo: "Tentativa de exportar relatório operacional sem contexto, permissão ou dados válidos.", quantidade: Array.isArray(dados) ? dados.length : 0 });
       return;
     }
     const confirmado = window.confirm(`Exportar ${dados.length} registros de ${selectedReport.titulo}?`);
     if (!confirmado) {
-      await auditarExportacao(false, { motivo: "Exportacao operacional cancelada pelo usuario.", quantidade: dados.length });
+      await auditarExportacao(false, { motivo: "Exportação operacional cancelada pelo usuário.", quantidade: dados.length });
       return;
     }
     const dadosComContexto = dados.map((item) => ({
@@ -72,7 +72,7 @@ export default function SelectedOperationalReport({ selectedReport, filtros, onE
             </CardTitle>
             <p className="text-sm text-slate-600 mt-1">{selectedReport.descricao}</p>
             <p className="text-xs text-slate-500 mt-1">
-              Período: {new Date(filtros.data_inicio).toLocaleDateString('pt-BR')} a {new Date(filtros.data_fim).toLocaleDateString('pt-BR')}
+              PerÃ­odo: {new Date(filtros.data_inicio).toLocaleDateString('pt-BR')} a {new Date(filtros.data_fim).toLocaleDateString('pt-BR')}
             </p>
           </div>
           <div className="flex gap-2">

@@ -183,8 +183,8 @@ export default function RelatoriosLogistica({ empresaId, windowMode = false }) {
         {(!contextoValido || !canViewReports) && (
           <Card className="bg-red-50 border-red-300">
             <CardContent className="p-4 text-sm text-red-800">
-              <p className="font-semibold">Relatorio bloqueado</p>
-              <p>{!contextoValido ? (contexto === 'grupo' ? 'Selecione um grupo para visualizar os indicadores logisticos.' : 'Selecione uma empresa vinculada a um grupo para visualizar os indicadores logisticos.') : "Seu perfil nao tem permissao para visualizar relatorios logisticos."}</p>
+              <p className="font-semibold">Relatório bloqueado</p>
+              <p>{!contextoValido ? (contexto === 'grupo' ? 'Selecione um grupo para visualizar os indicadores logisticos.' : 'Selecione uma empresa vinculada a um grupo para visualizar os indicadores logisticos.') : "Seu perfil não tem permissão para visualizar relatorios logisticos."}</p>
             </CardContent>
           </Card>
         )}
@@ -193,8 +193,8 @@ export default function RelatoriosLogistica({ empresaId, windowMode = false }) {
         <CardContent className="p-4">
           <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] gap-4 items-end">
             <div>
-              <Label>Periodo Inicio</Label>
-              <Input
+              <Label htmlFor="relatorioslogistic-periodo-inicio">Periodo Inicio</Label>
+              <Input id="relatorioslogistic-periodo-inicio"
                 type="date"
                 value={periodoInicio}
                 onChange={(e) => setPeriodoInicio(e.target.value)}
@@ -202,8 +202,8 @@ export default function RelatoriosLogistica({ empresaId, windowMode = false }) {
               />
             </div>
             <div>
-              <Label>Periodo Fim</Label>
-              <Input
+              <Label htmlFor="relatorioslogistic-periodo-fim">Periodo Fim</Label>
+              <Input id="relatorioslogistic-periodo-fim"
                 type="date"
                 value={periodoFim}
                 onChange={(e) => setPeriodoFim(e.target.value)}
@@ -227,7 +227,7 @@ export default function RelatoriosLogistica({ empresaId, windowMode = false }) {
       </Card>
 
       <Tabs defaultValue="geral" className="w-full">
-        <TabsList className="w-full sm:w-auto">
+        <TabsList className="w-full sm:w-auto" aria-label="Abas de relatórios de logística">
           <TabsTrigger value="geral">
             <BarChart3 className="w-4 h-4 mr-2" />
             Geral
@@ -280,7 +280,7 @@ export default function RelatoriosLogistica({ empresaId, windowMode = false }) {
               <CardTitle className="text-base">Desempenho por Motorista</CardTitle>
             </CardHeader>
             <CardContent className="p-0">
-              <Table>
+              <Table aria-label="Tabela Relatórios Logística">
                 <TableHeader>
                   <TableRow className="bg-slate-50">
                     <TableHead>Motorista</TableHead>
@@ -315,7 +315,7 @@ export default function RelatoriosLogistica({ empresaId, windowMode = false }) {
               {dadosMotoristas.length === 0 && (
                 <div className="text-center py-12 text-slate-500">
                   <Truck className="w-16 h-16 mx-auto mb-4 opacity-30" />
-                  <p>Nenhum dado disponivel</p>
+                  <p role="status" aria-live="polite">Nenhum dado disponivel</p>
                 </div>
               )}
             </CardContent>

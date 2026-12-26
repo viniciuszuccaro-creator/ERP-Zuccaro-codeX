@@ -70,7 +70,7 @@ export default function TabelaPrecoItensModal({ tabela, isOpen, onClose, windowM
       const precoComDesconto = data.preco_base * (1 - data.percentual_desconto / 100);
       
       if (!acaoHabilitada) {
-        throw new Error("Contexto de grupo/empresa e permissao para editar tabela de preco sao obrigatorios.");
+        throw new Error("Contexto de grupo/empresa e permissão para editar tabela de preco sao obrigatorios.");
       }
 
       return createInContext("TabelaPrecoItem", {
@@ -98,7 +98,7 @@ export default function TabelaPrecoItensModal({ tabela, isOpen, onClose, windowM
     mutationFn: ({ id, data }) => {
       const precoComDesconto = data.preco_base * (1 - data.percentual_desconto / 100);
       if (!acaoHabilitada) {
-        throw new Error("Contexto de grupo/empresa e permissao para editar tabela de preco sao obrigatorios.");
+        throw new Error("Contexto de grupo/empresa e permissão para editar tabela de preco sao obrigatorios.");
       }
 
       return updateInContext("TabelaPrecoItem", id, {
@@ -133,7 +133,7 @@ export default function TabelaPrecoItensModal({ tabela, isOpen, onClose, windowM
   const handleSubmitItem = (e) => {
     e.preventDefault();
     if (!acaoHabilitada) {
-      toast({ title: "Acao bloqueada", description: "Selecione um contexto de grupo/empresa e confirme sua permissao para editar tabela de preco.", variant: "destructive" });
+      toast({ title: "Ação bloqueada", description: "Selecione um contexto de grupo/empresa e confirme sua permissão para editar tabela de preço.", variant: "destructive" });
       return;
     }
     if (editingItem) {
@@ -259,7 +259,7 @@ export default function TabelaPrecoItensModal({ tabela, isOpen, onClose, windowM
                   <Label htmlFor="preco_base">Preço Base *</Label>
                   <Input
                     id="preco_base"
-                    type="number"
+                    type="number" inputMode="decimal"
                     step="0.01"
                     value={formItem.preco_base}
                     onChange={(e) => setFormItem({ ...formItem, preco_base: parseFloat(e.target.value) })}
@@ -271,7 +271,7 @@ export default function TabelaPrecoItensModal({ tabela, isOpen, onClose, windowM
                   <Label htmlFor="percentual_desconto">Desconto (%)</Label>
                   <Input
                     id="percentual_desconto"
-                    type="number"
+                    type="number" inputMode="decimal"
                     step="0.01"
                     min="0"
                     max="100"
@@ -360,11 +360,13 @@ export default function TabelaPrecoItensModal({ tabela, isOpen, onClose, windowM
                 <SearchInput
                   value={searchTerm}
                   onChange={setSearchTerm}
-                  placeholder="Buscar produtos na tabela..."
+                  placeholder="Buscar produtos na tabela…"
+                  aria-label="Buscar produtos na tabela de preço"
+                  data-action="comercial-tabela-preco-itens-busca"
                 />
               </div>
 
-              <Table>
+              <Table aria-label="Tabela ela Preco Itens Modal">
                 <TableHeader>
                   <TableRow className="bg-slate-50">
                     <TableHead>Código</TableHead>
@@ -427,16 +429,16 @@ export default function TabelaPrecoItensModal({ tabela, isOpen, onClose, windowM
                               size="icon"
                               onClick={() => handleEditItem(item)}
                               title="Editar"
-                            >
-                              <Edit className="w-4 h-4" />
+                             aria-label="Editar">
+                              <Edit className="w-4 h-4"  aria-hidden />
                             </Button>
                             <Button
                               variant="ghost"
                               size="icon"
                               onClick={() => handleDeleteItem(item)}
                               title="Remover"
-                            >
-                              <Trash2 className="w-4 h-4 text-red-600" />
+                             aria-label="Remover">
+                              <Trash2 className="w-4 h-4 text-red-600"  aria-hidden />
                             </Button>
                           </div>
                         </TableCell>
@@ -449,7 +451,7 @@ export default function TabelaPrecoItensModal({ tabela, isOpen, onClose, windowM
               {filteredItens.length === 0 && (
                 <div className="text-center py-12">
                   <Package className="w-16 h-16 text-slate-300 mx-auto mb-4" />
-                  <p className="text-slate-500">Nenhum produto cadastrado nesta tabela</p>
+                  <p className="text-slate-500" role="status" aria-live="polite">Nenhum produto cadastrado nesta tabela</p>
                   {podeEditar && (
                     <Button 
                       onClick={() => setShowItemForm(true)}

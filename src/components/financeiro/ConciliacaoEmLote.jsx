@@ -86,7 +86,7 @@ export default function ConciliacaoEmLote() {
   const conciliarMutation = useMutation({
     mutationFn: async () => {
       if (!contextoValido) throw new Error('Selecione grupo ou empresa para conciliar.');
-      if (!podeConciliar) throw new Error('Sem permissao para conciliar titulos.');
+      if (!podeConciliar) throw new Error('Sem permissão para conciliar titulos.');
       const atualizados = [];
       for (const id of selecionados) {
         const atual = itens.find((item) => item.id === id);
@@ -148,7 +148,7 @@ export default function ConciliacaoEmLote() {
               value={criterio}
               onChange={(e) => { setCriterio(e.target.value); setFiltro(''); }}
               className="px-3 py-2 border rounded"
-            >
+             aria-label="Critério da conciliação em lote">
               <option value="pedido">Por Pedido</option>
               <option value="nfe">Por NF-e</option>
               <option value="cliente">Por Cliente</option>
@@ -160,8 +160,9 @@ export default function ConciliacaoEmLote() {
                 value={filtro}
                 onChange={(e) => setFiltro(e.target.value)}
                 className="flex-1 px-3 py-2 border rounded"
+                aria-label="Selecionar período da conciliação em lote"
               >
-                <option value="">Selecione o período</option>
+                <option value="">Selecione o período…</option>
                 <option value="7">Últimos 7 dias</option>
                 <option value="15">Últimos 15 dias</option>
                 <option value="30">Últimos 30 dias</option>
@@ -169,16 +170,20 @@ export default function ConciliacaoEmLote() {
               </select>
             ) : (
               <input
-                type="text"
+                type="search"
+                autoComplete="off"
+                spellCheck={false}
+                aria-label={`Buscar conciliação em lote por ${criterio === 'cliente' ? 'nome do cliente' : criterio}`}
                 value={filtro}
                 onChange={(e) => setFiltro(e.target.value)}
-                placeholder={`Digite o ${criterio === 'cliente' ? 'nome do cliente' : criterio}...`}
+                placeholder={`Digite o ${criterio === 'cliente' ? 'nome do cliente' : criterio}…`}
                 className="flex-1 px-3 py-2 border rounded"
+                data-action="financeiro-conciliacao-lote-filtro"
               />
             )}
             
-            <Button className="bg-blue-600 hover:bg-blue-700">
-              <Search className="w-4 h-4 mr-2" />
+            <Button className="bg-blue-600 hover:bg-blue-700" aria-label="Buscar itens para conciliação em lote">
+              <Search className="w-4 h-4 mr-2" aria-hidden />
               Buscar
             </Button>
           </div>
@@ -232,6 +237,7 @@ export default function ConciliacaoEmLote() {
                             setSelecionados(prev => [...new Set([...prev, ...itensGrupo.map(i => i.id)])]);
                           }
                         }}
+                        aria-label="Selecionar todos do grupo"
                       />
                       <div>
                         <CardTitle className="text-lg">{chave}</CardTitle>
@@ -254,7 +260,7 @@ export default function ConciliacaoEmLote() {
                         onClick={() => toggleSelecao(item.id)}
                       >
                         <div className="flex items-center gap-3">
-                          <Checkbox checked={selecionados.includes(item.id)} />
+                          <Checkbox checked={selecionados.includes(item.id)} aria-label={item.descricao} />
                           <div className="flex-1">
                             <p className="font-semibold text-slate-900">{item.descricao}</p>
                             <div className="flex items-center gap-3 text-sm text-slate-600">

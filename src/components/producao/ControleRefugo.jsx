@@ -108,7 +108,7 @@ export default function ControleRefugo({ ops }) {
           <CardTitle className="text-base">Detalhamento de Refugos</CardTitle>
         </CardHeader>
         <CardContent className="p-0">
-          <Table>
+          <Table aria-label="Tabela Controle Refugo">
             <TableHeader>
               <TableRow className="bg-slate-50">
                 <TableHead>Data</TableHead>
@@ -153,7 +153,7 @@ export default function ControleRefugo({ ops }) {
           {todosRefugos.length === 0 && (
             <div className="text-center py-12 text-slate-500">
               <AlertTriangle className="w-16 h-16 mx-auto mb-4 opacity-30" />
-              <p>Nenhum refugo registrado</p>
+              <p role="status" aria-live="polite">Nenhum refugo registrado</p>
             </div>
           )}
         </CardContent>

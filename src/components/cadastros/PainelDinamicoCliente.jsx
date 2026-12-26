@@ -637,7 +637,7 @@ export default function PainelDinamicoCliente({ cliente: clienteProp, isOpen, on
             {/* COLUNA 3: Endereços e Top Produtos */}
             <div className="space-y-4">
               <Tabs value={activeTab} onValueChange={setActiveTab}>
-                <TabsList className="grid w-full grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 h-auto gap-1">
+                <TabsList className="grid w-full grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 h-auto gap-1" aria-label="Abas do painel do cliente">
                   <TabsTrigger value="enderecos" className="text-xs">
                     <MapPin className="w-3 h-3 mr-1" />
                     Endereços
@@ -720,7 +720,7 @@ export default function PainelDinamicoCliente({ cliente: clienteProp, isOpen, on
                   ) : (
                     <div className="text-center py-8 text-slate-500">
                       <MapPin className="w-12 h-12 mx-auto mb-2 opacity-30" />
-                      <p className="text-sm">Nenhum endereço operacional listado neste painel</p>
+                      <p className="text-sm" role="status" aria-live="polite">Nenhum endereço operacional listado neste painel</p>
                     </div>
                   )}
 
@@ -836,7 +836,7 @@ export default function PainelDinamicoCliente({ cliente: clienteProp, isOpen, on
                       ))}
                     </div>
                   ) : (
-                    <p className="text-xs text-slate-500 text-center py-4">Nenhum pedido</p>
+                    <p className="text-xs text-slate-500 text-center py-4" role="status" aria-live="polite">Nenhum pedido</p>
                   )}
                 </CardContent>
             </Card>
@@ -854,6 +854,7 @@ export default function PainelDinamicoCliente({ cliente: clienteProp, isOpen, on
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-[1180px] h-[620px] p-0 overflow-hidden flex flex-col">
+        <DialogTitle className="sr-only">Painel dinâmico do cliente</DialogTitle>
         {content}
       </DialogContent>
     </Dialog>

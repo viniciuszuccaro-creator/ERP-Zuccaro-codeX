@@ -197,7 +197,7 @@ function DashboardOperacionalBI({ windowMode = false }) {
       {(!contextoValido || !canViewDashboard) && (
         <Alert className="border-amber-300 bg-amber-50">
           <AlertDescription>
-            Selecione grupo ou empresa e confirme permissao para visualizar o dashboard operacional.
+            Selecione grupo ou empresa e confirme permissão para visualizar o dashboard operacional.
           </AlertDescription>
         </Alert>
       )}
@@ -233,7 +233,7 @@ function DashboardOperacionalBI({ windowMode = false }) {
 
         <div className="flex items-center gap-3">
           <Select value={periodoFiltro} onValueChange={setPeriodoFiltro}>
-            <SelectTrigger className="w-40">
+            <SelectTrigger className="w-40" aria-label="Seleção — Dashboard Operacional BI">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

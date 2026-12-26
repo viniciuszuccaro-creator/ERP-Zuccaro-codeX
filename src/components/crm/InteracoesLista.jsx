@@ -78,10 +78,15 @@ export default function InteracoesLista({ interacoes = [], windowMode = false })
         </div>
         <div className="flex items-center gap-2">
           <Input
+            type="search"
+            autoComplete="off"
+            spellCheck={false}
+            aria-label="Buscar interações do CRM"
             className="w-64"
-            placeholder="Buscar interação"
+            placeholder="Buscar interação…"
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
+            data-action="crm-interacoes-busca"
           />
           {canCreate && (
             <Button size="sm" onClick={() => abrirForm()}>
@@ -93,7 +98,7 @@ export default function InteracoesLista({ interacoes = [], windowMode = false })
 
       <div className="border rounded-lg divide-y bg-white">
         {lista.length === 0 && (
-          <p className="p-6 text-sm text-slate-500">Nenhuma interação no contexto atual.</p>
+          <p className="p-6 text-sm text-slate-500" role="status" aria-live="polite">Nenhuma interação no contexto atual.</p>
         )}
         {lista.map((item) => (
           <div key={item.id} className="p-3 flex flex-wrap items-center gap-3 justify-between hover:bg-slate-50">

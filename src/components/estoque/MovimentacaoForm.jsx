@@ -95,7 +95,7 @@ export default function MovimentacaoForm({ movimentacao, onSubmit, windowMode = 
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label>Tipo de Movimentação *</Label>
+              <Label htmlFor="movimentacao-tipo-de-movimentacao">Tipo de Movimentação *</Label>
               <Select
                 value={formData.tipo_movimento}
                 disabled={controlesDesabilitados}
@@ -106,8 +106,8 @@ export default function MovimentacaoForm({ movimentacao, onSubmit, windowMode = 
                   data-permission="Estoque.Movimentacoes.criar"
                   data-action="Estoque.Movimentacoes.form.tipo"
                   data-context-required="group-or-company"
-                >
-                  <SelectValue placeholder="Selecione..." />
+                 id="movimentacao-tipo-de-movimentacao">
+                  <SelectValue placeholder="Selecione…" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="Entrada">
@@ -130,7 +130,7 @@ export default function MovimentacaoForm({ movimentacao, onSubmit, windowMode = 
             </div>
 
             <div>
-              <Label>Produto *</Label>
+              <Label htmlFor="movimentacao-produto">Produto *</Label>
               <Select
                 value={formData.produto_id}
                 disabled={controlesDesabilitados}
@@ -141,8 +141,8 @@ export default function MovimentacaoForm({ movimentacao, onSubmit, windowMode = 
                   data-permission="Estoque.Movimentacoes.criar"
                   data-action="Estoque.Movimentacoes.form.produto"
                   data-context-required="group-or-company"
-                >
-                  <SelectValue placeholder="Selecione..." />
+                 id="movimentacao-produto">
+                  <SelectValue placeholder="Selecione…" />
                 </SelectTrigger>
                 <SelectContent>
                   {produtos.filter(p => p.status === 'Ativo').map(p => (
@@ -158,7 +158,7 @@ export default function MovimentacaoForm({ movimentacao, onSubmit, windowMode = 
               <Label>Quantidade *</Label>
               <div className="flex items-center gap-2">
                 <Input
-                  type="number"
+                  type="number" inputMode="decimal"
                   step="0.01"
                   value={formData.quantidade}
                   disabled={controlesDesabilitados}
@@ -178,8 +178,8 @@ export default function MovimentacaoForm({ movimentacao, onSubmit, windowMode = 
             </div>
 
             <div>
-              <Label>Data *</Label>
-              <Input
+              <Label htmlFor="movimentacao-data">Data *</Label>
+              <Input id="movimentacao-data"
                 type="date"
                 value={formData.data_movimentacao}
                 disabled={controlesDesabilitados}
@@ -192,12 +192,12 @@ export default function MovimentacaoForm({ movimentacao, onSubmit, windowMode = 
             </div>
 
             <div>
-              <Label>Nº Documento</Label>
-              <Input
+              <Label htmlFor="movimentacao-no-documento">Nº Documento</Label>
+              <Input id="movimentacao-no-documento"
                 value={formData.documento_referencia}
                 disabled={controlesDesabilitados}
                 onChange={(e) => setFormData({ ...formData, documento_referencia: e.target.value })}
-                placeholder="NF, OC, OP..."
+                placeholder="NF, OC, OP…"
                 data-permission="Estoque.Movimentacoes.criar"
                 data-action="Estoque.Movimentacoes.form.documento"
                 data-context-required="group-or-company"
@@ -205,8 +205,8 @@ export default function MovimentacaoForm({ movimentacao, onSubmit, windowMode = 
             </div>
 
             <div>
-              <Label>Responsável</Label>
-              <Input
+              <Label htmlFor="movimentacao-responsavel">Responsável</Label>
+              <Input id="movimentacao-responsavel"
                 value={formData.responsavel}
                 disabled={controlesDesabilitados}
                 onChange={(e) => setFormData({ ...formData, responsavel: e.target.value })}
@@ -218,8 +218,8 @@ export default function MovimentacaoForm({ movimentacao, onSubmit, windowMode = 
             </div>
 
             <div className="col-span-2">
-              <Label>Observações</Label>
-              <Textarea
+              <Label htmlFor="movimentacao-observacoes">Observações</Label>
+              <Textarea id="movimentacao-observacoes"
                 value={formData.observacoes}
                 disabled={controlesDesabilitados}
                 onChange={(e) => setFormData({ ...formData, observacoes: e.target.value })}

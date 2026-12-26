@@ -1,5 +1,6 @@
+import {portalDocumentsPresentationRemainder} from './helpers/portalDocumentsPresentationRemainder.js';
 import test from 'node:test';
-import {assertPortalTituloDoCliente} from '../src/components/lib/portalClientePolicy.js';
+import {assertPortalTituloDoCliente,buildPortalDocumentoLinks} from '../src/components/lib/portalClientePolicy.js';
 import {consolidation84Hunks} from './helpers/consolidation84Remainder.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -7,7 +8,7 @@ import crypto from 'node:crypto';
 import ts from 'typescript';
 import React from 'react';
 import {openCadastroEntityWindow} from '../src/components/cadastros/openCadastroWindow.js';
-import {consumerWindowHunks,consumerWindowRemainder} from './helpers/consumerWindowRemainder.js';
+import {consumerWindowPresentationRemainder,consumerWindowHunks,consumerWindowRemainder} from './helpers/consumerWindowRemainder.js';
 
 const read=file=>fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n');
 const hashes={
@@ -26,8 +27,82 @@ function load(file,dependencies={},globals={},source=read(file)){
  new Function('require','exports',...Object.keys(globals),code)(name=>{assert.ok(Object.hasOwn(dependencies,name),name);return dependencies[name];},exports,...Object.values(globals));
  return exports;
 }
+// Exact presentation and focus wiring reviewed against 79e5a061.
+const reviewedPresentation = {
+  "src/components/sistema/ConfigCenter.jsx": [
+    [
+      "      <Tabs defaultValue=\"seguranca\" className=\"w-full space-y-4\">\n        <TabsList className=\"bg-white border\" aria-label=\"Abas do centro de configuração\">\n          <TabsTrigger value=\"seguranca\"><Key className=\"w-4 h-4 mr-2\" />Segurança</TabsTrigger>",
+      "      <Tabs defaultValue=\"seguranca\" className=\"w-full space-y-4\">\n        <TabsList className=\"bg-white border\">\n          <TabsTrigger value=\"seguranca\"><Key className=\"w-4 h-4 mr-2\" />Segurança</TabsTrigger>",
+    ],
+  ],
+  "src/components/governanca/PainelGovernanca.jsx": [
+    [
+      "  if (!podeVerGovernanca) {\n    return <div className=\"p-4 text-sm text-slate-500\">Sem permissão para visualizar governanca.</div>;\n  }",
+      "  if (!podeVerGovernanca) {\n    return <div className=\"p-4 text-sm text-slate-500\">Sem permissao para visualizar governanca.</div>;\n  }",
+    ],
+    [
+      "      <Tabs defaultValue=\"logs\" className=\"space-y-4\">\n        <TabsList aria-label=\"Abas de governança e auditoria\">\n          <TabsTrigger value=\"logs\" data-action=\"Governanca.tab.logs\" data-permission=\"Sistema.Seguranca.visualizar\" data-context-required=\"group-or-company\">Logs de Auditoria</TabsTrigger>",
+      "      <Tabs defaultValue=\"logs\" className=\"space-y-4\">\n        <TabsList>\n          <TabsTrigger value=\"logs\" data-action=\"Governanca.tab.logs\" data-permission=\"Sistema.Seguranca.visualizar\" data-context-required=\"group-or-company\">Logs de Auditoria</TabsTrigger>",
+    ],
+    [
+      "            <CardContent className=\"p-0\">\n              <Table aria-label=\"Tabela de governança\">\n                <TableHeader>",
+      "            <CardContent className=\"p-0\">\n              <Table>\n                <TableHeader>",
+    ],
+    [
+      "            <CardContent className=\"p-0\">\n              <Table aria-label=\"Tabela de governança (2)\">\n                <TableHeader>",
+      "            <CardContent className=\"p-0\">\n              <Table>\n                <TableHeader>",
+    ],
+    [
+      "            <CardContent className=\"p-0\">\n              <Table aria-label=\"Tabela de governança (3)\">\n                <TableHeader>",
+      "            <CardContent className=\"p-0\">\n              <Table>\n                <TableHeader>",
+    ],
+    [
+      "                  <CheckCircle className=\"w-16 h-16 mx-auto mb-3 opacity-30\" />\n                  <p role=\"status\" aria-live=\"polite\">Nenhuma ação de alto risco detectada</p>\n                </div>",
+      "                  <CheckCircle className=\"w-16 h-16 mx-auto mb-3 opacity-30\" />\n                  <p>Nenhuma ação de alto risco detectada</p>\n                </div>",
+    ],
+  ],
+  "src/components/integracoes/TesteGoogleMaps.jsx": [
+    [
+      "        title: \"Permissao negada\",\n        description: \"Seu perfil não permite executar testes de integrações.\",\n        variant: \"destructive\"",
+      "        title: \"Permissao negada\",\n        description: \"Seu perfil nao permite executar testes de integracoes.\",\n        variant: \"destructive\"",
+    ],
+    [
+      "      console.warn(\"[TesteGoogleMaps] Falha na simulacao:\", error);\n      setResultado({ status: 'error', mensagem: 'Não foi possível concluir o teste do Google Maps.' });\n      await auditarTeste(\"Erro Teste Google Maps\", \"Falha no teste simulado de Google Maps.\", { endereco_informado: Boolean(enderecoTeste), tipo_erro: error?.name || 'Error' });",
+      "      console.warn(\"[TesteGoogleMaps] Falha na simulacao:\", error);\n      setResultado({ status: 'error', mensagem: 'Nao foi possivel concluir o teste do Google Maps.' });\n      await auditarTeste(\"Erro Teste Google Maps\", \"Falha no teste simulado de Google Maps.\", { endereco_informado: Boolean(enderecoTeste), tipo_erro: error?.name || 'Error' });",
+    ],
+    [
+      "        title: \"Erro no teste\",\n        description: \"Não foi possível concluir o teste do Google Maps.\",\n        variant: \"destructive\"",
+      "        title: \"Erro no teste\",\n        description: \"Nao foi possivel concluir o teste do Google Maps.\",\n        variant: \"destructive\"",
+    ],
+    [
+      "              onChange={(e) => setEnderecoTeste(e.target.value)}\n              placeholder=\"Digite um endereço completo…\"\n              maxLength={200}",
+      "              onChange={(e) => setEnderecoTeste(e.target.value)}\n              placeholder=\"Digite um endereço completo...\"\n              maxLength={200}",
+    ],
+  ],
+  "src/components/financeiro/contas-receber/TabelaReceber.jsx": [
+    [
+      "  sortDirection = undefined,\n  onSortChange = undefined,\n  focusedRowId = null,\n}) {",
+      "  sortDirection = undefined,\n  onSortChange = undefined\n}) {",
+    ],
+    [
+      "          permission=\"Financeiro.ContasReceber.visualizar\"\n          focusedRowId={focusedRowId}\n        />",
+      "          permission=\"Financeiro.ContasReceber.visualizar\"\n        />",
+    ],
+    [
+      "        {contas.length === 0 && (\n          <div className=\"text-center py-12 text-slate-500\" role=\"status\" aria-live=\"polite\" data-testid=\"financeiro-receber-lista-vazia\">\n            <DollarSign className=\"w-16 h-16 mx-auto mb-4 opacity-30\" aria-hidden />\n            <p role=\"status\" aria-live=\"polite\">Nenhuma conta a receber encontrada</p>\n          </div>",
+      "        {contas.length === 0 && (\n          <div className=\"text-center py-12 text-slate-500\">\n            <DollarSign className=\"w-16 h-16 mx-auto mb-4 opacity-30\" />\n            <p>Nenhuma conta a receber encontrada</p>\n          </div>",
+    ],
+  ],
+};
+
 for(const file of Object.keys(hashes))test(`${file}: complete stage60 source preserved outside counted consumer hunks`,()=>{
- const source=read(file),before=consumerWindowRemainder(file,source);
+ let source = read(file);
+ if (file === 'src/components/portal/DocumentosCliente.jsx') source = portalDocumentsPresentationRemainder(source);
+ for (const [current, previous] of reviewedPresentation[file] || []) {
+  assert.equal(source.split(current).length, 2, current);
+  source = source.replace(current, () => previous);
+ }
+ const before=consumerWindowRemainder(file,consumerWindowPresentationRemainder(file,source));
  assert.equal(crypto.createHash('sha256').update(before).digest('hex'),hashes[file]);
  for(const [historical] of consumerWindowHunks[file]){
   const after=[historical,...(consolidation84Hunks[file]?.hunks||[]).map(h=>h[0])].find(h=>source.includes(h));assert.ok(after);
@@ -149,4 +224,71 @@ test('TabelaReceber omitted sort props retain existing no-op guard; explicit sor
  const calls=[],current=componentHarness(file);
  const [table]=tables(current.component({...props,onSortChange:(...args)=>calls.push(args)}));table.props.onSortChange('valor','desc');
  assert.deepEqual(calls,[['valor','desc']]);
+});
+
+const portalDocuments = 'src/components/portal/DocumentosCliente.jsx';
+function documentAction(name, bindings) {
+ const [handler, duplicate] = find(read(portalDocuments), node =>
+  ts.isVariableDeclaration(node) && node.name.getText() === name);
+ assert.ok(handler);
+ assert.equal(duplicate, undefined);
+ return new Function(...Object.keys(bindings), handler + '; return ' + name)(...Object.values(bindings));
+}
+
+test('portal XML opens only a safe URL for the current client and reports missing XML', async () => {
+ const opened = [], errors = [];
+ const [guard] = find(read('src/lib/utils.js'), node =>
+  ts.isFunctionDeclaration(node) && node.name?.getText() === 'isSafeHttpUrl');
+ const isSafeHttpUrl = new Function(guard.replace('export ', '') + '; return isSafeHttpUrl')();
+ const download = documentAction('handleDownloadNFe', {
+  clienteId: 'client-a', buildPortalDocumentoLinks, isSafeHttpUrl,
+  window: {open: (...args) => opened.push(args)}, toast: {error: message => errors.push(message)},
+ });
+ for (const nfe of [
+  {id: 'invoice', cliente_id: 'client-a'},
+  {id: 'invoice', cliente_id: 'client-b', xml_url: 'https://example.invalid/invoice.xml'},
+  {id: 'invoice', cliente_id: 'client-a', xml_url: 'data:text/plain,synthetic'},
+ ]) await download(nfe);
+ assert.deepEqual(opened, []);
+ assert.equal(errors.length, 3);
+ assert.equal(errors[0], 'XML não disponível');
+ await download({id: 'invoice', cliente_id: 'client-a', xml_url: 'https://example.invalid/invoice.xml'});
+ assert.deepEqual(opened, [['https://example.invalid/invoice.xml', '_blank', 'noopener,noreferrer']]);
+});
+
+test('portal PIX refuses blank or foreign data before touching the clipboard', async () => {
+ const copied = [], errors = [], requested = [];
+ const title = {id: 'title', cliente_id: 'client-a'};
+ let returned = {...title, cliente_id: 'client-b', pix_copia_cola: 'synthetic-foreign'};
+ const copy = documentAction('handleCopiarPix', {
+  clienteId: 'client-a', assertPortalTituloDoCliente,
+  emitirSegundaVia: {mutateAsync: async row => { requested.push(row); return returned; }},
+  navigator: {clipboard: {writeText: async value => copied.push(value)}},
+  toast: {error: message => errors.push(message), success: () => {}},
+ });
+ await copy({...title, cliente_id: 'client-b'});
+ await copy({...title, pix_copia_cola: '   '});
+ await copy(title);
+ returned = title;
+ await copy(title);
+ assert.deepEqual(copied, []);
+ assert.deepEqual(requested, [title, title]);
+ assert.equal(errors.length, 4);
+ await copy({...title, pix_copia_cola: 'synthetic-existing'});
+ assert.deepEqual(copied, ['synthetic-existing']);
+});
+
+test('portal document context rejects a changed session before fetching the linked client', async () => {
+ const [query, duplicate] = find(read(portalDocuments), node =>
+  ts.isPropertyAssignment(node) && node.name.getText() === 'queryFn'
+    && node.getText().includes('base44.auth.me()'));
+ assert.ok(query);
+ assert.equal(duplicate, undefined);
+ const resolve = new Function('sessionUser', 'authLoading', 'authError', 'base44',
+  'return ({' + query + '}).queryFn')(
+  {id: 'session-a'}, false, null, {
+   auth: {me: async () => ({id: 'session-b'})},
+   entities: {Cliente: {filter: () => assert.fail('Should not query a changed session')}},
+  });
+ await assert.rejects(resolve, /Sessão do portal alterada/);
 });

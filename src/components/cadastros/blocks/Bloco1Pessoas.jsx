@@ -22,21 +22,29 @@ import RepresentanteFormCompleto from "@/components/cadastros/RepresentanteFormC
 import ContatoB2BForm from "@/components/cadastros/ContatoB2BForm";
 import SegmentoClienteForm from "@/components/cadastros/SegmentoClienteForm";
 import RegiaoAtendimentoForm from "@/components/cadastros/RegiaoAtendimentoForm";
-import { matchesCadastroEntitySearch, handleCadastroTileKeyDown } from "@/components/cadastros/cadastrosSearchFilter";
+import {
+  matchesCadastroEntitySearch,
+  handleCadastroTileKeyDown,
+  resolveCadastroTileState,
+  cadastroTileButtonText,
+  cadastroTileBodyHint,
+  cadastroTileAriaLabel,
+} from "@/components/cadastros/cadastrosSearchFilter";
 
 function filterTiles(tiles, searchTerm) {
   if (!String(searchTerm || "").trim()) return tiles;
   return tiles.filter(({ k, t }) => matchesCadastroEntitySearch(searchTerm, k, t));
 }
 
-export default function Bloco1Pessoas({ allCounts, isLoading, searchTerm = "", missingCounts = [] }) {
+export default function Bloco1Pessoas({ allCounts, isLoading, searchTerm = "", missingCounts = [], contextoCarregando = false }) {
   const { openWindow } = useWindow();
   const { hasPermission } = usePermissions();
-  const { empresaAtual, grupoAtual, createInContext, contextoValido, contexto } = useContextoVisual();
+  const { empresaAtual, grupoAtual, createInContext, contextoValido: contextoInformado, contexto } = useContextoVisual();
   const { user } = useUser();
   const { toast } = useToast();
   const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
   const empresaId = empresaAtual?.id || null;
+  const contextoValido = typeof contextoInformado === "boolean" ? contextoInformado : Boolean(groupId || empresaId);
 
   // ContatoB2B/Segmento/Região → Cadastros.pessoas (aliases no hook); Cliente/etc. idem.
   const canViewEntity = (entidade) => (
@@ -121,10 +129,10 @@ export default function Bloco1Pessoas({ allCounts, isLoading, searchTerm = "", m
     if (!canViewEntity(entidade)) {
       toast({
         title: "Acesso negado",
-        description: "Seu perfil nao possui permissao para visualizar este cadastro.",
+        description: "Seu perfil não possui permissão para visualizar este cadastro.",
         variant: "destructive",
       });
-      registrarAuditoria(entidade, "Bloqueio por permissao", false, {
+      registrarAuditoria(entidade, "Bloqueio por permissão", false, {
         motivo: "permissao_negada",
         titulo,
       });
@@ -191,62 +199,78 @@ export default function Bloco1Pessoas({ allCounts, isLoading, searchTerm = "", m
       </Card>
 
       {filteredTiles.length === 0 && (
-        <div className="lg:col-span-2 rounded-sm border border-dashed border-slate-200 bg-slate-50 p-4 text-xs text-slate-500 flex items-center">
+        <div className="lg:col-span-2 rounded-sm border border-dashed border-slate-200 bg-slate-50 p-4 text-xs text-slate-500 flex items-center" role="status" aria-live="polite">
           Nenhum cadastro de Pessoas &amp; Parceiros corresponde à busca.
         </div>
       )}
 
       {filteredTiles.map(({ k, t, i: Icon, c, f: FormComp }) => {
         const permitido = canViewEntity(k);
-        const bloqueado = !contextoValido || !permitido;
+        const tileState = resolveCadastroTileState({ contextoCarregando, contextoValido, permitido });
+        const bloqueado = tileState !== "liberado";
         const handleOpen = openList(k, t, Icon, c, FormComp);
         return (
         <Card key={k}
           role="button"
-          tabIndex={0}
+          tabIndex={bloqueado ? -1 : 0}
           aria-disabled={bloqueado}
+          aria-busy={tileState === "carregando" ? "true" : undefined}
+          aria-label={cadastroTileAriaLabel(t, tileState)}
           data-cadastros-tile="true"
+          data-tile-entity={k}
+          data-tile-state={tileState}
           className={`rounded-sm hover:shadow-lg hover:-translate-y-0.5 transition-all duration-150 cursor-pointer group border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${bloqueado ? "opacity-75" : ""}`}
           onClick={(e) => {
+            if (bloqueado) return;
             if (e.target instanceof Element && e.target.closest('button')) return;
             handleOpen();
           }}
           onKeyDown={(e) => {
+            if (bloqueado) return;
             if (e.target === e.currentTarget) handleCadastroTileKeyDown(e, handleOpen);
           }}
           data-permission={`Cadastros.${k}.visualizar`}
           data-action={`Cadastros.${k}.abrir`}
           data-context-required="group-or-company">
           <CardHeader className="bg-gradient-to-r from-slate-50 to-white border-b pb-3">
-            <div className="flex items-center justify-between">
-              <CardTitle className="text-sm font-semibold flex items-center gap-2 text-slate-700">
-                <div className="p-1.5 rounded-sm bg-sky-50 group-hover:bg-sky-100 transition-colors">
-                  <Icon className="w-4 h-4 text-sky-600" />
+            <div className="flex items-center justify-between gap-2 min-w-0">
+              <CardTitle className="text-sm font-semibold flex items-center gap-2 text-slate-700 min-w-0">
+                <div className="p-1.5 rounded-sm bg-sky-50 group-hover:bg-sky-100 transition-colors shrink-0">
+                  <Icon className="w-4 h-4 text-sky-600" aria-hidden="true" />
                 </div>
-                {t}
+                <span className="truncate">{t}</span>
                 {fornecedorHttp && k === 'Fornecedor'
                   ? <CountBadgeSimplificado entities={[k]} allCounts={allCounts || {}} precomputedTotal={totalFornecedorHttp} isLoading={fornecedorKpi.status === '…'} />
                   : <CountBadgeSimplificado entities={[k]} allCounts={allCounts} missing={missingCounts} isLoading={isLoading} />}
               </CardTitle>
-              <Button size="sm" className="bg-sky-600 hover:bg-sky-700 rounded-sm text-xs h-7"
-                onClick={handleOpen}
+              {/*
+                Não usar data-permission no Button: hasPermissionKey("Cadastros.Cliente.visualizar")
+                falha quando o perfil só tem Cadastros.visualizar / Cadastros.pessoas, enquanto
+                canViewEntity (acima) libera — o Button virava "Acesso negado" e o cartão parecia morto.
+                O gate real permanece em canViewEntity + disabled={bloqueado}.
+              */}
+              <Button
+                type="button"
+                size="sm"
+                className="bg-sky-600 hover:bg-sky-700 rounded-sm text-xs h-7 shrink-0"
+                onClick={(e) => { e.stopPropagation(); if (!bloqueado) handleOpen(); }}
                 disabled={bloqueado}
+                aria-busy={tileState === "carregando" ? "true" : undefined}
+                aria-label={tileState === "carregando" ? `Carregando ${t}` : `Abrir ${t}`}
                 data-group-id={groupId}
                 data-empresa-id={contexto === "grupo" ? null : empresaId}
                 data-scope-type={contexto === "grupo" ? "group" : "company"}
-                data-permission={`Cadastros.${k}.visualizar`}
                 data-action={`Cadastros.${k}.abrir`}
-                data-context-required="group-or-company">
-                Abrir
+                data-sensitive="true"
+                data-context-required="group-or-company"
+                data-tile-state={tileState}
+              >
+                {cadastroTileButtonText(tileState)}
               </Button>
             </div>
           </CardHeader>
           <CardContent className="p-3 text-xs text-slate-500">
-            {!contextoValido
-              ? "Selecione grupo ou empresa para abrir."
-              : !permitido
-                ? "Sem permissão para visualizar este cadastro."
-                : "Clique ou pressione Enter para listar, criar e editar em janela flutuante."}
+            {cadastroTileBodyHint(tileState)}
           </CardContent>
         </Card>
         );

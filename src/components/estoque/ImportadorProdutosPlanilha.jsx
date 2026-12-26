@@ -215,11 +215,11 @@ const [suggesting, setSuggesting] = useState(false);
   const withProdutoContexto = (payload = {}, produtoBase = {}, { confirmado = true } = {}) => {
     const group_id = produtoBase.group_id || payload.group_id || contextoGrupoId || null;
     if (!group_id) {
-      throw new Error('Grupo obrigatorio para migracao do ERP antigo.');
+      throw new Error('Grupo obrigatório para migração do ERP antigo.');
     }
     const codigoLegado = produtoBase.codigo_legado || payload.codigo_legado || payload.codigo || produtoBase.codigo;
     if (!String(codigoLegado || '').trim()) {
-      throw new Error('Codigo legado obrigatorio para migracao do ERP antigo.');
+      throw new Error('Código legado obrigatório para migração do ERP antigo.');
     }
     return stampMigracaoRecord({
       ...payload,
@@ -258,8 +258,8 @@ const [suggesting, setSuggesting] = useState(false);
         data_hora: new Date().toISOString(),
       });
     } catch (error) {
-      console.warn('Falha ao auditar importacao de produtos:', error);
-      throw new Error('Auditoria obrigatoria falhou para importacao de migracao.');
+      console.warn('Falha ao auditar importação de produtos:', error);
+      throw new Error('Auditoria obrigatória falhou para importação de migração.');
     }
   };
   const { data: grupos = [] } = useQuery({
@@ -980,7 +980,7 @@ const [suggesting, setSuggesting] = useState(false);
           }
         }
       } catch (error) {
-        reportProductImportFailure('Criacao automatica de unidades ignorada com seguranca', error, {
+        reportProductImportFailure('Criação automática de unidades ignorada com segurança', error, {
           arquivo: f.name,
           grupoId,
           empresaId,
@@ -1024,7 +1024,7 @@ const [suggesting, setSuggesting] = useState(false);
       return;
     }
     if (!contextoGrupoId) {
-      setErro('Selecione um grupo de destino para migracao.');
+      setErro('Selecione um grupo de destino para migração.');
       toast.error('Migracao exige group_id. Selecione o grupo.');
       return;
     }
@@ -1063,7 +1063,7 @@ const [suggesting, setSuggesting] = useState(false);
     const qtdSubstituir = duplicidades.filter((d) => escolhasDuplicidades[makeKey(d.empresa_id, d.codigo)] === 'substituir').length;
     const qtdPular = duplicidades.filter((d) => !['atualizar', 'substituir'].includes(escolhasDuplicidades[makeKey(d.empresa_id, d.codigo)])).length;
     const confirmado = window.confirm([
-      'Staging de migracao pronto. Confirma gravacao reconciliada?',
+      'Staging de migração pronto. Confirma gravação reconciliada?',
       'Arquivo: ' + (arquivo?.name || '-'),
       'Grupo: ' + contextoGrupoId,
       'Linhas staging: ' + previewReconciliacao.quantidade_origem,
@@ -1540,16 +1540,16 @@ const [suggesting, setSuggesting] = useState(false);
             <AlertDescription className="text-sm">
               {!hasDestinoImportacao
                 ? 'Selecione grupo ou empresa antes de processar a planilha.'
-                : 'Seu perfil nao possui permissao para importar produtos.'}
+                : 'Seu perfil não possui permissão para importar produtos.'}
             </AlertDescription>
           </Alert>
         )}
 
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="space-y-1">
-            <Label>Grupo (opcional)</Label>
+            <Label htmlFor="importadorprodut-grupo-opcional">Grupo (opcional)</Label>
             <Select value={grupoId} onValueChange={(v) => { setGrupoId(v); setEmpresaId(''); }}>
-              <SelectTrigger data-permission="Estoque.Produtos.importar" data-action="Estoque.Produtos.importar.selecionar-grupo">
+              <SelectTrigger data-permission="Estoque.Produtos.importar" data-action="Estoque.Produtos.importar.selecionar-grupo" id="importadorprodut-grupo-opcional">
                 <SelectValue placeholder="Selecione o grupo (opcional)" />
               </SelectTrigger>
               <SelectContent>
@@ -1562,9 +1562,9 @@ const [suggesting, setSuggesting] = useState(false);
             </Select>
           </div>
           <div className="space-y-1">
-            <Label>Empresa de destino</Label>
+            <Label htmlFor="importadorprodut-empresa-de-destino">Empresa de destino</Label>
             <Select value={empresaId} onValueChange={setEmpresaId} disabled={!!grupoId}>
-              <SelectTrigger data-permission="Estoque.Produtos.importar" data-action="Estoque.Produtos.importar.selecionar-empresa">
+              <SelectTrigger data-permission="Estoque.Produtos.importar" data-action="Estoque.Produtos.importar.selecionar-empresa" id="importadorprodut-empresa-de-destino">
                 <SelectValue placeholder="Selecione a empresa" />
               </SelectTrigger>
               <SelectContent>
@@ -1587,6 +1587,7 @@ const [suggesting, setSuggesting] = useState(false);
             data-permission="Estoque.Produtos.importar"
             data-action="Estoque.Produtos.importar.selecionar-arquivo"
             data-context-required="group-or-company"
+            aria-label="Planilha de produtos para importação"
           />
           {arquivo && (
             <p className="text-xs text-slate-500 mt-1">{arquivo.name}</p>
@@ -1617,7 +1618,7 @@ const [suggesting, setSuggesting] = useState(false);
                 </div>
               </div>
               <div className="max-h-64 overflow-auto border rounded">
-                <Table>
+                <Table aria-label="Tabela de importação de produtos">
                   <TableHeader>
                     <TableRow className="bg-white">
                       <TableHead>Código</TableHead>
@@ -1717,14 +1718,14 @@ const [suggesting, setSuggesting] = useState(false);
             <CardContent className="p-3 space-y-3">
               <div className="space-y-3">
                 <div className="flex items-center gap-3">
-                  <Label className="text-sm font-semibold">Estratégia Global:</Label>
+                  <Label htmlFor="importadorprodut-estrategia-global" className="text-sm font-semibold">Estratégia Global:</Label>
                   <Select value={estrategiaDuplicidadeGlobal} onValueChange={(v) => {
                     setEstrategiaDuplicidadeGlobal(v);
                     const all = {};
                     duplicidades.forEach(d => { all[makeKey(d.empresa_id, d.codigo)] = v; });
                     setEscolhasDuplicidades(all);
                   }}>
-                    <SelectTrigger className="w-64">
+                    <SelectTrigger className="w-64" id="importadorprodut-estrategia-global">
                       <SelectValue placeholder="Escolha o que fazer" />
                     </SelectTrigger>
                     <SelectContent>
@@ -1743,7 +1744,7 @@ const [suggesting, setSuggesting] = useState(false);
                 </Alert>
               </div>
               <div className="max-h-56 overflow-auto border rounded">
-                <Table>
+                <Table aria-label="Tabela de importação de produtos (2)">
                   <TableHeader>
                     <TableRow className="bg-white">
                       <TableHead>Empresa</TableHead>
@@ -1768,7 +1769,7 @@ const [suggesting, setSuggesting] = useState(false);
                           </TableCell>
                           <TableCell>
                             <Select value={escolha} onValueChange={(v) => setEscolhasDuplicidades(prev => ({ ...prev, [key]: v }))}>
-                              <SelectTrigger className="w-40">
+                              <SelectTrigger className="w-40" aria-label="Mapeamento da planilha: Escolha">
                                 <SelectValue placeholder="Escolha" />
                               </SelectTrigger>
                               <SelectContent>
@@ -1806,7 +1807,7 @@ const [suggesting, setSuggesting] = useState(false);
             {!checando && validationErrors.length > 0 && (
               <CardContent className="p-3">
                 <div className="max-h-56 overflow-auto border rounded">
-                  <Table>
+                  <Table aria-label="Tabela de importação de produtos (3)">
                     <TableHeader>
                       <TableRow className="bg-white">
                         <TableHead>Empresa</TableHead>

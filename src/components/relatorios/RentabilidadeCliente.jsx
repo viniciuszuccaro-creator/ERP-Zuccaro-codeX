@@ -203,7 +203,7 @@ export default function RentabilidadeCliente({ empresaId }) { // Kept empresaId 
       {(!contextoValido || !canViewRentabilidade) && (
         <Alert className="border-amber-300 bg-amber-50">
           <AlertCircle className="h-5 w-5 text-amber-600" />
-          <AlertDescription>Selecione grupo ou empresa e confirme permissao para visualizar rentabilidade por cliente.</AlertDescription>
+          <AlertDescription>Selecione grupo ou empresa e confirme permissão para visualizar rentabilidade por cliente.</AlertDescription>
         </Alert>
       )}
       <div className="flex justify-between items-center">
@@ -216,7 +216,7 @@ export default function RentabilidadeCliente({ empresaId }) { // Kept empresaId 
             value={periodo}
             onChange={(e) => setPeriodo(parseInt(e.target.value))}
             className="border rounded-lg px-3 py-2"
-          >
+           aria-label="Período da rentabilidade por cliente">
             <option value={3}>3 meses</option>
             <option value={6}>6 meses</option>
             <option value={12}>12 meses</option>
@@ -447,7 +447,7 @@ export default function RentabilidadeCliente({ empresaId }) { // Kept empresaId 
         </CardHeader>
         <CardContent>
           <div className="overflow-x-auto">
-            <Table>
+            <Table aria-label="Tabela Rentabilidade cliente">
               <TableHeader>
                 <TableRow className="bg-slate-50">
                   <TableHead>#</TableHead>

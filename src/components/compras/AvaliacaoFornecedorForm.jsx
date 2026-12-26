@@ -114,9 +114,11 @@ export default function AvaliacaoFornecedorForm({ ordemCompra, onSubmit, windowM
                     data-action="Compras.AvaliacaoFornecedor.qualidade"
                     data-context-required="group-and-company"
                     data-sensitive="true"
+                    aria-label={`${star} estrela${star > 1 ? 's' : ''} — Qualidade do Produto`}
                   >
                     <Star 
                       className={`w-7 h-7 ${star <= formData.qualidade ? 'fill-amber-400 text-amber-400' : 'text-slate-300'}`}
+                      aria-hidden
                     />
                   </button>
                 ))}
@@ -137,9 +139,11 @@ export default function AvaliacaoFornecedorForm({ ordemCompra, onSubmit, windowM
                     data-action="Compras.AvaliacaoFornecedor.prazo"
                     data-context-required="group-and-company"
                     data-sensitive="true"
+                    aria-label={`${star} estrela${star > 1 ? 's' : ''} — Cumprimento de Prazo`}
                   >
                     <Star 
                       className={`w-7 h-7 ${star <= formData.prazo ? 'fill-amber-400 text-amber-400' : 'text-slate-300'}`}
+                      aria-hidden
                     />
                   </button>
                 ))}
@@ -160,9 +164,11 @@ export default function AvaliacaoFornecedorForm({ ordemCompra, onSubmit, windowM
                     data-action="Compras.AvaliacaoFornecedor.preco"
                     data-context-required="group-and-company"
                     data-sensitive="true"
+                    aria-label={`${star} estrela${star > 1 ? 's' : ''} — Preço Competitivo`}
                   >
                     <Star 
                       className={`w-7 h-7 ${star <= formData.preco ? 'fill-amber-400 text-amber-400' : 'text-slate-300'}`}
+                      aria-hidden
                     />
                   </button>
                 ))}
@@ -183,9 +189,11 @@ export default function AvaliacaoFornecedorForm({ ordemCompra, onSubmit, windowM
                     data-action="Compras.AvaliacaoFornecedor.atendimento"
                     data-context-required="group-and-company"
                     data-sensitive="true"
+                    aria-label={`${star} estrela${star > 1 ? 's' : ''} — Atendimento`}
                   >
                     <Star 
                       className={`w-7 h-7 ${star <= formData.atendimento ? 'fill-amber-400 text-amber-400' : 'text-slate-300'}`}
+                      aria-hidden
                     />
                   </button>
                 ))}
@@ -194,12 +202,12 @@ export default function AvaliacaoFornecedorForm({ ordemCompra, onSubmit, windowM
           </div>
 
           <div>
-            <Label>Comentários e Observações</Label>
-            <Textarea
+            <Label htmlFor="avaliacaofornecedo-comentarios-e-observacoes">Comentários e Observações</Label>
+            <Textarea id="avaliacaofornecedo-comentarios-e-observacoes"
               value={formData.comentario}
               onChange={(e) => setFormData({...formData, comentario: e.target.value})}
               rows={4}
-              placeholder="Comentários sobre a compra, qualidade, atendimento..."
+              placeholder="Comentários sobre a compra, qualidade, atendimento…"
               className="mt-2"
               disabled={!contextoValido || !canAvaliarFornecedor}
               data-permission="Compras.Fornecedores.avaliar"

@@ -50,7 +50,7 @@ export default function BaseConhecimento() {
   const salvarMutation = useMutation({
     mutationFn: async (/** @type {typeof form} */ dados) => {
       if (!contextoValido || !canEditBase) {
-        throw new Error('Contexto ou permissao insuficiente para salvar conhecimento');
+        throw new Error('Contexto ou permissão insuficiente para salvar conhecimento');
       }
 
       const configs = await filterInContext('ConfiguracaoCanal', { canal: 'Portal' }, 'canal', 10);
@@ -118,13 +118,18 @@ export default function BaseConhecimento() {
         <CardContent className="p-4">
           {(!contextoValido || !canViewBase) && (
             <div className="text-sm text-amber-800 mb-3">
-              Selecione grupo/empresa e confirme permissao para visualizar a base de conhecimento.
+              Selecione grupo/empresa e confirme permissão para visualizar a base de conhecimento.
             </div>
           )}
           <Input
-            placeholder="Buscar na base de conhecimento..."
+            type="search"
+            autoComplete="off"
+            spellCheck={false}
+            aria-label="Buscar na base de conhecimento"
+            placeholder="Buscar na base de conhecimento…"
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
+            data-action="chatbot-base-conhecimento-busca"
           />
         </CardContent>
       </Card>
@@ -143,8 +148,8 @@ export default function BaseConhecimento() {
                     setEditando(item);
                     setForm(item);
                     setDialogAberto(true);
-                  }}>
-                    <Edit2 className="w-4 h-4" />
+                  }} aria-label="Editar">
+                    <Edit2 className="w-4 h-4"  aria-hidden />
                   </Button>
                 </div>
               </div>
@@ -166,8 +171,7 @@ export default function BaseConhecimento() {
               <Input
                 placeholder="Pergunta"
                 value={form.pergunta}
-                onChange={(e) => setForm({ ...form, pergunta: e.target.value })}
-              />
+                onChange={(e) => setForm({ ...form, pergunta: e.target.value })} aria-label="Pergunta" />
             </div>
             <div>
               <Textarea
@@ -175,6 +179,7 @@ export default function BaseConhecimento() {
                 value={form.resposta}
                 onChange={(e) => setForm({ ...form, resposta: e.target.value })}
                 className="h-24"
+                aria-label="Resposta"
               />
             </div>
             <div>
@@ -182,7 +187,7 @@ export default function BaseConhecimento() {
                 value={form.categoria}
                 onChange={(e) => setForm({ ...form, categoria: e.target.value })}
                 className="w-full px-3 py-2 border rounded-md"
-              >
+               aria-label="Categoria da base de conhecimento">
                 <option>Geral</option>
                 <option>Produtos</option>
                 <option>Pedidos</option>

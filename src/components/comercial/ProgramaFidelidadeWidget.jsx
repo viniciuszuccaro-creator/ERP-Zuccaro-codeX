@@ -148,8 +148,7 @@ export default function ProgramaFidelidadeWidget({
             </div>
             <Progress 
               value={Math.min(progressoProximoNivel, 100)} 
-              className="h-3 bg-purple-200"
-            />
+              className="h-3 bg-purple-200" aria-label="Progresso para o próximo nível" />
             <p className="text-xs text-slate-600 mt-1">
               Faltam {(pontosProximoNivel - pontosFidelidade).toLocaleString()} pontos
             </p>

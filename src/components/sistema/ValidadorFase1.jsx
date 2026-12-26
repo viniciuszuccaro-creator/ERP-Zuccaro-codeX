@@ -377,7 +377,7 @@ export default function ValidadorFase1() {
 
             {executando && (
               <div>
-                <Progress value={progresso} className="h-2" />
+                <Progress value={progresso} className="h-2" aria-label="Progresso da validação" />
                 <p className="text-xs text-slate-500 mt-1 text-center">
                   {progresso}% concluído
                 </p>
@@ -432,7 +432,7 @@ export default function ValidadorFase1() {
                       {percentualSucesso}%
                     </span>
                   </div>
-                  <Progress value={percentualSucesso} className="h-3" />
+                  <Progress value={percentualSucesso} className="h-3" aria-label="Progresso da validação (2)" />
                 </div>
 
                 {statusGeral === 'sucesso' && (

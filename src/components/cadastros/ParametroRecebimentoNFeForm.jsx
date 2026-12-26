@@ -38,7 +38,7 @@ export default function ParametroRecebimentoNFeForm({ parametro, onSubmit, windo
       return;
     }
     if (!podeSalvar) {
-      alert('Sem permissao para salvar parametros de recebimento de NF-e.');
+      alert('Sem permissão para salvar parâmetros de recebimento de NF-e.');
       return;
     }
     onSubmit({
@@ -77,49 +77,49 @@ export default function ParametroRecebimentoNFeForm({ parametro, onSubmit, windo
                 <Switch
                   checked={formData.sugerir_cadastro_automatico_produto}
                   onCheckedChange={(val) => setFormData({ ...formData, sugerir_cadastro_automatico_produto: val })}
-                />
+                  aria-label="Sugerir Cadastro Automático" />
               </div>
               <div className="flex items-center justify-between">
                 <Label className="text-sm">Usar IA para Classificação</Label>
                 <Switch
                   checked={formData.usar_ia_para_classificacao}
                   onCheckedChange={(val) => setFormData({ ...formData, usar_ia_para_classificacao: val })}
-                />
+                  aria-label="Usar IA para Classificação" />
               </div>
               <div className="flex items-center justify-between">
                 <Label className="text-sm">Vincular Produtos Fornecedor</Label>
                 <Switch
                   checked={formData.vincular_produtos_fornecedor}
                   onCheckedChange={(val) => setFormData({ ...formData, vincular_produtos_fornecedor: val })}
-                />
+                  aria-label="Vincular Produtos Fornecedor" />
               </div>
               <div className="flex items-center justify-between">
                 <Label className="text-sm">Exigir Conferência Quantidade</Label>
                 <Switch
                   checked={formData.exigir_conferencia_quantidade}
                   onCheckedChange={(val) => setFormData({ ...formData, exigir_conferencia_quantidade: val })}
-                />
+                  aria-label="Exigir Conferência Quantidade" />
               </div>
               <div className="flex items-center justify-between">
                 <Label className="text-sm">Alertar Divergência Preço</Label>
                 <Switch
                   checked={formData.alertar_divergencia_preco}
                   onCheckedChange={(val) => setFormData({ ...formData, alertar_divergencia_preco: val })}
-                />
+                  aria-label="Alertar Divergência Preço" />
               </div>
               <div className="flex items-center justify-between">
                 <Label className="text-sm">Gerar Movimentação Automática</Label>
                 <Switch
                   checked={formData.gerar_movimentacao_estoque_automatica}
                   onCheckedChange={(val) => setFormData({ ...formData, gerar_movimentacao_estoque_automatica: val })}
-                />
+                  aria-label="Gerar Movimentação Automática" />
               </div>
             </div>
 
             <div>
-              <Label>% Tolerância Preço</Label>
-              <Input
-                type="number"
+              <Label htmlFor="parametrorecebimen-tolerancia-preco">% Tolerância Preço</Label>
+              <Input id="parametrorecebimen-tolerancia-preco"
+                type="number" inputMode="decimal"
                 value={formData.percentual_tolerancia_preco}
                 onChange={(e) => setFormData({ ...formData, percentual_tolerancia_preco: parseFloat(e.target.value) })}
               />

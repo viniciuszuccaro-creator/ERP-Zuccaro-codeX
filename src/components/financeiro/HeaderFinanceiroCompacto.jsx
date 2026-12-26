@@ -14,7 +14,7 @@ export default function HeaderFinanceiroCompacto({
     <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2">
       <div>
         <h1 className="text-xl font-bold text-slate-900 flex items-center gap-2">
-          <BarChart3 className="w-5 h-5 text-blue-600 flex-shrink-0" />
+          <BarChart3 className="w-5 h-5 text-blue-600 flex-shrink-0" aria-hidden />
           Financeiro Multi-Empresa
         </h1>
         <p className="text-xs text-slate-600 mt-0.5">
@@ -25,8 +25,8 @@ export default function HeaderFinanceiroCompacto({
         </p>
       </div>
       {estaNoGrupo && (
-        <Badge className="bg-blue-100 text-blue-700 px-2 py-1 text-xs w-fit">
-          <Building2 className="w-3 h-3 mr-1" />
+        <Badge className="bg-blue-100 text-blue-700 px-2 py-1 text-xs w-fit" aria-label="Visão consolidada do grupo">
+          <Building2 className="w-3 h-3 mr-1" aria-hidden />
           Visão Consolidada
         </Badge>
       )}

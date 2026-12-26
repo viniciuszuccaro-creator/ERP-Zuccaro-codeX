@@ -118,7 +118,7 @@ export default function VendasMulticanal({ windowMode = false }) {
           empresa_id: empresaAtual?.id || null,
           data_hora: new Date().toISOString()
         });
-        throw new Error('Sem permissao ou contexto para sincronizar pagamento.');
+        throw new Error('Sem permissão ou contexto para sincronizar pagamento.');
       }
       const pedido = pedidos.find(p => p.id === pedidoId);
       await createInContext('PagamentoOmnichannel', {
@@ -241,7 +241,11 @@ export default function VendasMulticanal({ windowMode = false }) {
             <CardTitle>📦 Pedidos por Canal</CardTitle>
             <div className="flex gap-2">
               <Input
-                placeholder="🔍 Buscar pedido ou cliente..."
+                type="search"
+                autoComplete="off"
+                spellCheck={false}
+                aria-label="Buscar vendas multicanal por pedido ou cliente"
+                placeholder="Buscar pedido ou cliente…"
                 value={busca}
                 onChange={(e) => setBusca(e.target.value)}
                 data-permission="Financeiro.Vendas Multicanal.visualizar"
@@ -249,7 +253,7 @@ export default function VendasMulticanal({ windowMode = false }) {
                 className="w-64"
               />
               <Select value={canalFiltro} onValueChange={setCanalFiltro}>
-                <SelectTrigger className="w-40" data-permission="Financeiro.Vendas Multicanal.visualizar" data-action="Financeiro.VendasMulticanal.filtrar">
+                <SelectTrigger className="w-40" aria-label="Filtrar canal das vendas multicanal" data-permission="Financeiro.Vendas Multicanal.visualizar" data-action="Financeiro.VendasMulticanal.filtrar">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -264,7 +268,7 @@ export default function VendasMulticanal({ windowMode = false }) {
                 </SelectContent>
               </Select>
               <Select value={statusFiltro} onValueChange={setStatusFiltro}>
-                <SelectTrigger className="w-40" data-permission="Financeiro.Vendas Multicanal.visualizar" data-action="Financeiro.VendasMulticanal.filtrar">
+                <SelectTrigger className="w-40" data-permission="Financeiro.Vendas Multicanal.visualizar" data-action="Financeiro.VendasMulticanal.filtrar" aria-label="Filtro de vendas multicanal">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -281,7 +285,7 @@ export default function VendasMulticanal({ windowMode = false }) {
           </div>
         </CardHeader>
         <CardContent className="p-0">
-          <Table>
+          <Table aria-label="Tabela de vendas multicanal">
             <TableHeader>
               <TableRow className="bg-slate-50">
                 <TableHead>Pedido</TableHead>
@@ -348,7 +352,7 @@ export default function VendasMulticanal({ windowMode = false }) {
           {pedidosFinal.length === 0 && (
             <div className="text-center py-12 text-slate-500">
               <Globe className="w-16 h-16 mx-auto mb-4 opacity-30" />
-              <p>Nenhum pedido de canais digitais encontrado</p>
+              <p role="status" aria-live="polite">Nenhum pedido de canais digitais encontrado</p>
             </div>
           )}
         </CardContent>
@@ -359,7 +363,7 @@ export default function VendasMulticanal({ windowMode = false }) {
           <CardTitle>💳 Pagamentos Omnichannel - Conferência</CardTitle>
         </CardHeader>
         <CardContent className="p-0">
-          <Table>
+          <Table aria-label="Tabela de vendas multicanal (2)">
             <TableHeader>
               <TableRow className="bg-slate-50">
                 <TableHead>Canal</TableHead>
@@ -402,7 +406,7 @@ export default function VendasMulticanal({ windowMode = false }) {
           {pagamentosOmnichannel.length === 0 && (
             <div className="text-center py-12 text-slate-500">
               <FileText className="w-16 h-16 mx-auto mb-4 opacity-30" />
-              <p>Nenhum pagamento omnichannel registrado</p>
+              <p role="status" aria-live="polite">Nenhum pagamento omnichannel registrado</p>
             </div>
           )}
         </CardContent>

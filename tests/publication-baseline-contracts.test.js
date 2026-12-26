@@ -1,3 +1,4 @@
+import {publicationProofRemainder} from './helpers/publicationProofRemainder.js';
 import { organizacionalSourceForPath } from './helpers/organizacionalRemainder.js';
 const readOrganizacionalSource = (file, ...args) => organizacionalSourceForPath(file, fs.readFileSync(file, ...args));
 import { clienteConferenciaRemainder } from './helpers/consolidation81Remainder.js';
@@ -298,7 +299,7 @@ for(const entry of manifest.cases)test(entry.path+': publication fixes only Git 
  assert.equal(source.includes("'HEAD'"),false);
  assert.equal((source.match(new RegExp(base,'g'))||[]).length,entry.references);
  // The prior proof remains byte-identical after subtracting only the explicitly tested lifecycle addition.
- const reviewed=clienteConferenciaRemainder(entry.path,source);
+ const reviewed=clienteConferenciaRemainder(entry.path,publicationProofRemainder(entry.path,source));
  const prior=entry.path===REOPEN_CONSOLIDACAO_PATH
   ? restoreAuthorizedReopenConsolidacao(reviewed)
   : entry.path==='server/tests/bulk-consolidacao.test.ts'

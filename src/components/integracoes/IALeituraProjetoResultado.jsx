@@ -27,7 +27,7 @@ export default function IALeituraProjetoResultado({ resultado, onClear }) {
       </CardHeader>
       <CardContent className="p-0">
         <div className="w-full overflow-x-auto">
-          <Table>
+          <Table aria-label="Tabela IALeitura Projeto resultado">
             <TableHeader><TableRow className="bg-slate-50">
               <TableHead>Elemento</TableHead><TableHead>Posicao</TableHead><TableHead>Tipo</TableHead>
               <TableHead>Bitola Principal</TableHead><TableHead>Barras</TableHead><TableHead>C (mm)</TableHead>
@@ -46,7 +46,7 @@ export default function IALeituraProjetoResultado({ resultado, onClear }) {
             ))}</TableBody>
           </Table>
         </div>
-        {resultado.observacoes && <div className="border-t bg-slate-50 p-4 text-sm text-slate-700"><strong>Observacoes da IA:</strong> {resultado.observacoes}</div>}
+        {resultado.observacoes && <div className="border-t bg-slate-50 p-4 text-sm text-slate-700"><strong>Observações da IA:</strong> {resultado.observacoes}</div>}
       </CardContent>
     </Card>
   );

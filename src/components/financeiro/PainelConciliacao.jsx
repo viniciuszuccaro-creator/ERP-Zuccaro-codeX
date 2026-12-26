@@ -152,12 +152,17 @@ export default function PainelConciliacao({ empresaId, windowMode = false }) {
       <Card>
         <CardContent className="p-4">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-5 h-5" />
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-5 h-5" aria-hidden />
             <Input
-              placeholder="Buscar por histórico ou documento..."
+              type="search"
+              autoComplete="off"
+              spellCheck={false}
+              aria-label="Buscar conciliação por histórico ou documento"
+              placeholder="Buscar por histórico ou documento…"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="pl-10"
+              data-action="financeiro-conciliacao-busca"
             />
           </div>
         </CardContent>
@@ -169,7 +174,7 @@ export default function PainelConciliacao({ empresaId, windowMode = false }) {
           <CardTitle className="text-base">Movimentos Pendentes de Conciliação</CardTitle>
         </CardHeader>
         <CardContent className="p-0">
-          <Table>
+          <Table aria-label="Tabela do painel de conciliação">
             <TableHeader>
               <TableRow className="bg-slate-50">
                 <TableHead>Data</TableHead>
@@ -231,7 +236,7 @@ export default function PainelConciliacao({ empresaId, windowMode = false }) {
                           ))}
                         </div>
                       ) : (
-                        <span className="text-xs text-slate-500">Nenhuma sugestão</span>
+                        <span className="text-xs text-slate-500" role="status" aria-live="polite">Nenhuma sugestão</span>
                       )}
                     </TableCell>
                     <TableCell>
@@ -248,8 +253,8 @@ export default function PainelConciliacao({ empresaId, windowMode = false }) {
           </Table>
 
           {extratosPendentes.length === 0 && (
-            <div className="text-center py-12 text-slate-500">
-              <CheckCircle className="w-16 h-16 mx-auto mb-4 opacity-30 text-green-500" />
+            <div className="text-center py-12 text-slate-500" role="status" aria-live="polite">
+              <CheckCircle className="w-16 h-16 mx-auto mb-4 opacity-30 text-green-500" aria-hidden />
               <p className="font-semibold">Tudo conciliado!</p>
               <p className="text-sm mt-2">Não há movimentos pendentes de conciliação</p>
             </div>
@@ -264,7 +269,7 @@ export default function PainelConciliacao({ empresaId, windowMode = false }) {
             <CardTitle className="text-base">Movimentos Conciliados</CardTitle>
           </CardHeader>
           <CardContent className="p-0">
-            <Table>
+            <Table aria-label="Tabela do painel de conciliação (2)">
               <TableHeader>
                 <TableRow className="bg-slate-50">
                   <TableHead>Data</TableHead>

@@ -99,7 +99,7 @@ export default function ImportarXMLNFe({ empresaId }) {
         motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada',
         dados: { arquivo: file.name }
       });
-      toast.error(!contextoValido ? 'Selecione grupo e empresa antes de importar XML.' : 'Sem permissao para importar XML NF-e.');
+      toast.error(!contextoValido ? 'Selecione grupo e empresa antes de importar XML.' : 'Sem permissão para importar XML NF-e.');
       return;
     }
 
@@ -191,7 +191,7 @@ export default function ImportarXMLNFe({ empresaId }) {
           motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada',
           dados: { numero_nfe: dadosNFe?.numeroNFe, chave_acesso: dadosNFe?.chaveAcesso }
         });
-        throw new Error(!contextoValido ? 'Selecione grupo e empresa antes de confirmar importacao.' : 'Sem permissao para confirmar importacao XML NF-e.');
+        throw new Error(!contextoValido ? 'Selecione grupo e empresa antes de confirmar importacao.' : 'Sem permissão para confirmar importacao XML NF-e.');
       }
 
       const resultados = {
@@ -544,11 +544,11 @@ export default function ImportarXMLNFe({ empresaId }) {
         motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada',
         dados: { numero_nfe: dadosNFe?.numeroNFe, chave_acesso: dadosNFe?.chaveAcesso }
       });
-        toast.error(!contextoValido ? 'Selecione grupo e empresa antes de confirmar importacao.' : 'Sem permissao para confirmar importacao XML NF-e.');
+        toast.error(!contextoValido ? 'Selecione grupo e empresa antes de confirmar importacao.' : 'Sem permissão para confirmar importacao XML NF-e.');
       return;
     }
 
-    const confirmado = window.confirm(`Confirma importar a NF-e ${dadosNFe.numeroNFe} e executar as acoes selecionadas no financeiro/estoque/compras?`);
+    const confirmado = window.confirm(`Confirma importar a NF-e ${dadosNFe.numeroNFe} e executar as ações selecionadas no financeiro/estoque/compras?`);
     if (!confirmado) {
       await auditImportacaoXML({
         acao: 'ImportarXMLNFe.importacao_cancelada',
@@ -568,7 +568,7 @@ export default function ImportarXMLNFe({ empresaId }) {
         <Alert className="border-amber-300 bg-amber-50">
           <AlertTriangle className="w-5 h-5 text-amber-700" />
           <AlertDescription className="text-sm text-amber-800">
-            {!contextoValido ? 'Selecione grupo e empresa antes de importar XML NF-e.' : 'Seu perfil nao possui permissao para importar XML NF-e.'}
+            {!contextoValido ? 'Selecione grupo e empresa antes de importar XML NF-e.' : 'Seu perfil não possui permissão para importar XML NF-e.'}
           </AlertDescription>
         </Alert>
       )}

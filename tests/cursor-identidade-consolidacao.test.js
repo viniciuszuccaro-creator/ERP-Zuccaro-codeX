@@ -61,14 +61,251 @@ test('legacy MASTER_CODE readonly rendering remains equivalent by default', () =
   for (const props of [{ action: 'codigo-registro-synthetic' },
     { action: 'codigo-registro-synthetic', hasId: true, entityId: '0007', value: '000012' },
     { action: 'codigo-registro-synthetic', hasId: true, entityId: 0, value: 0 },
-    { action: 'synthetic', hasId: true, entityId: null, value: '' }]) assert.equal(markup(after, props), markup(before, props));
+    { action: 'synthetic', hasId: true, entityId: null, value: '' }]) {
+    const html = markup(after, props);
+    const controlIds = [...html.matchAll(/<input id="([^"]+)"/g)].map(match => match[1]);
+    const labelIds = [...html.matchAll(/<label for="([^"]+)"/g)].map(match => match[1]);
+    assert.equal(controlIds.length, (html.match(/<input/g) || []).length);
+    assert.deepEqual(labelIds, controlIds);
+    const withoutAssociations = html.replace(/(<label) for="[^"]+"|(<input) id="[^"]+"/g,
+      (_, label, input) => label || input);
+    assert.equal(withoutAssociations, markup(before, props));
+  }
+  const together = renderToStaticMarkup(React.createElement('div', null,
+    React.createElement(after, { action: 'codigo-registro-synthetic', hasId: true, entityId: 'a' }),
+    React.createElement(after, { action: 'codigo-registro-synthetic', hasId: true, entityId: 'b' })));
+  const ids = [...together.matchAll(/<input id="([^"]+)"/g)].map(match => match[1]);
+  assert.equal(ids.length, 4);
+  assert.equal(new Set(ids).size, ids.length);
   assert.doesNotMatch(read(fieldPath), /localStorage|sessionStorage|fetch\(|InvokeLLM|createInContext|updateInContext/);
 });
+
+// Exact copy and accessibility additions reviewed against 79e5a061.
+const reviewedIdFormPresentation = {
+  CadastroFiscal: [
+    [
+      "    if (!podeSalvar) {\n      alert(dadosIniciais?.id ? 'Sem permissão para editar cadastro fiscal.' : 'Sem permissão para criar cadastro fiscal.');\n      return;",
+      "    if (!podeSalvar) {\n      alert(dadosIniciais?.id ? 'Sem permissao para editar cadastro fiscal.' : 'Sem permissao para criar cadastro fiscal.');\n      return;",
+    ],
+    [
+      "    if (!payload.tipo_cadastro || !payload.codigo) {\n      alert('Preencha os campos obrigatórios');\n      return;",
+      "    if (!payload.tipo_cadastro || !payload.codigo) {\n      alert('Preencha os campos obrigatorios');\n      return;",
+    ],
+    [
+      "      <div>\n        <Label htmlFor=\"cadastrofiscal-tipo-de-cadastro\">Tipo de Cadastro *</Label>\n        <Select value={formData.tipo_cadastro} onValueChange={(v) => setFormData({...formData, tipo_cadastro: v})} disabled={!podeSalvar}>\n          <SelectTrigger data-permission=\"Cadastros.CadastroFiscal.editar\" data-action=\"editar-tipo-cadastro-fiscal\" data-sensitive id=\"cadastrofiscal-tipo-de-cadastro\">\n            <SelectValue />",
+      "      <div>\n        <Label>Tipo de Cadastro *</Label>\n        <Select value={formData.tipo_cadastro} onValueChange={(v) => setFormData({...formData, tipo_cadastro: v})} disabled={!podeSalvar}>\n          <SelectTrigger data-permission=\"Cadastros.CadastroFiscal.editar\" data-action=\"editar-tipo-cadastro-fiscal\" data-sensitive>\n            <SelectValue />",
+    ],
+    [
+      "      <div>\n        <Label htmlFor=\"cadastrofiscal-codigo\">Codigo *</Label>\n        <Input id=\"cadastrofiscal-codigo\"\n          value={formData.codigo}",
+      "      <div>\n        <Label>Codigo *</Label>\n        <Input\n          value={formData.codigo}",
+    ],
+    [
+      "      <div>\n        <Label htmlFor=\"cadastrofiscal-descricao\">Descrição *</Label>\n        <Textarea id=\"cadastrofiscal-descricao\"\n          value={formData.descricao}",
+      "      <div>\n        <Label>Descricao *</Label>\n        <Textarea\n          value={formData.descricao}",
+    ],
+    [
+      "          rows={2}\n          placeholder=\"Descrição completa\"\n          disabled={!podeSalvar}",
+      "          rows={2}\n          placeholder=\"Descricao completa\"\n          disabled={!podeSalvar}",
+    ],
+    [
+      "        <div>\n          <Label htmlFor=\"cadastrofiscal-aliquota-padrao-ipi\">Aliquota Padrao IPI (%)</Label>\n          <Input id=\"cadastrofiscal-aliquota-padrao-ipi\"\n            type=\"number\" inputMode=\"decimal\"\n            step=\"0.01\"",
+      "        <div>\n          <Label>Aliquota Padrao IPI (%)</Label>\n          <Input\n            type=\"number\"\n            step=\"0.01\"",
+    ],
+    [
+      "      <div>\n        <Label htmlFor=\"cadastrofiscal-observacoes\">Observações</Label>\n        <Textarea id=\"cadastrofiscal-observacoes\"\n          value={formData.observacoes}",
+      "      <div>\n        <Label>Observacoes</Label>\n        <Textarea\n          value={formData.observacoes}",
+    ],
+  ],
+  CentroOperacao: [
+    [
+      "    if (!podeSalvar) {\n      toast.error(dadosIniciais?.id ? 'Sem permissão para editar centro de operacao.' : 'Sem permissão para criar centro de operacao.');\n      return;",
+      "    if (!podeSalvar) {\n      toast.error(dadosIniciais?.id ? 'Sem permissao para editar centro de operacao.' : 'Sem permissao para criar centro de operacao.');\n      return;",
+    ],
+    [
+      "      <div>\n        <Label htmlFor=\"centrooperacao-nome-do-centro\">Nome do Centro *</Label>\n        <Input id=\"centrooperacao-nome-do-centro\" value={formData.nome_centro} onChange={(e) => setFormData({ ...formData, nome_centro: e.target.value })} placeholder=\"Ex.: CD Guarulhos, Obra Cliente X…\" disabled={!podeSalvar} data-permission=\"Cadastros.CentroOperacao.editar\" data-action=\"editar-nome-centro-operacao\" data-sensitive />\n      </div>",
+      "      <div>\n        <Label>Nome do Centro *</Label>\n        <Input value={formData.nome_centro} onChange={(e) => setFormData({ ...formData, nome_centro: e.target.value })} placeholder=\"Ex: CD Guarulhos, Obra Cliente X\" disabled={!podeSalvar} data-permission=\"Cadastros.CentroOperacao.editar\" data-action=\"editar-nome-centro-operacao\" data-sensitive />\n      </div>",
+    ],
+    [
+      "      <div>\n        <Label htmlFor=\"centrooperacao-tipo\">Tipo *</Label>\n        <Select value={formData.tipo} onValueChange={(value) => setFormData({ ...formData, tipo: value })} disabled={!podeSalvar}>\n          <SelectTrigger data-permission=\"Cadastros.CentroOperacao.editar\" data-action=\"selecionar-tipo-centro-operacao\" data-sensitive id=\"centrooperacao-tipo\"><SelectValue /></SelectTrigger>\n          <SelectContent>",
+      "      <div>\n        <Label>Tipo *</Label>\n        <Select value={formData.tipo} onValueChange={(value) => setFormData({ ...formData, tipo: value })} disabled={!podeSalvar}>\n          <SelectTrigger data-permission=\"Cadastros.CentroOperacao.editar\" data-action=\"selecionar-tipo-centro-operacao\" data-sensitive><SelectValue /></SelectTrigger>\n          <SelectContent>",
+    ],
+    [
+      "      <div>\n        <Label htmlFor=\"centrooperacao-responsavel\">Responsavel</Label>\n        <Select value={formData.responsavel_id} onValueChange={(value) => { const colab = colaboradores.find(c => c.id === value); setFormData({ ...formData, responsavel_id: value, responsavel_nome: colab?.nome_completo }); }} disabled={!podeSalvar || !contextoValido}>\n          <SelectTrigger data-permission=\"Cadastros.CentroOperacao.editar\" data-action=\"selecionar-responsavel-centro-operacao\" data-sensitive id=\"centrooperacao-responsavel\"><SelectValue placeholder=\"Selecione o responsavel\" /></SelectTrigger>\n          <SelectContent>",
+      "      <div>\n        <Label>Responsavel</Label>\n        <Select value={formData.responsavel_id} onValueChange={(value) => { const colab = colaboradores.find(c => c.id === value); setFormData({ ...formData, responsavel_id: value, responsavel_nome: colab?.nome_completo }); }} disabled={!podeSalvar || !contextoValido}>\n          <SelectTrigger data-permission=\"Cadastros.CentroOperacao.editar\" data-action=\"selecionar-responsavel-centro-operacao\" data-sensitive><SelectValue placeholder=\"Selecione o responsavel\" /></SelectTrigger>\n          <SelectContent>",
+    ],
+    [
+      "      <div className=\"flex items-center space-x-2 p-3 border rounded-lg\">\n        <Checkbox checked={formData.permite_estoque} onCheckedChange={(checked) => setFormData({ ...formData, permite_estoque: checked })} disabled={!podeSalvar} data-permission=\"Cadastros.CentroOperacao.editar\" data-action=\"alternar-estoque-centro-operacao\" data-sensitive aria-label=\"Permite controle de estoque\" />\n        <Label>Permite controle de estoque</Label>",
+      "      <div className=\"flex items-center space-x-2 p-3 border rounded-lg\">\n        <Checkbox checked={formData.permite_estoque} onCheckedChange={(checked) => setFormData({ ...formData, permite_estoque: checked })} disabled={!podeSalvar} data-permission=\"Cadastros.CentroOperacao.editar\" data-action=\"alternar-estoque-centro-operacao\" data-sensitive />\n        <Label>Permite controle de estoque</Label>",
+    ],
+    [
+      "      <div>\n        <Label htmlFor=\"centrooperacao-observacoes\">Observações</Label>\n        <Textarea id=\"centrooperacao-observacoes\" value={formData.observacoes || ''} onChange={(e) => setFormData({ ...formData, observacoes: e.target.value })} rows={3} disabled={!podeSalvar} data-permission=\"Cadastros.CentroOperacao.editar\" data-action=\"editar-observacoes-centro-operacao\" data-sensitive />\n      </div>",
+      "      <div>\n        <Label>Observacoes</Label>\n        <Textarea value={formData.observacoes || ''} onChange={(e) => setFormData({ ...formData, observacoes: e.target.value })} rows={3} disabled={!podeSalvar} data-permission=\"Cadastros.CentroOperacao.editar\" data-action=\"editar-observacoes-centro-operacao\" data-sensitive />\n      </div>",
+    ],
+  ],
+  GrupoEmpresarial: [
+    [
+      "    if (!podeSalvar) {\n      alert(dadosIniciais?.id ? \"Sem permissão para editar grupo empresarial.\" : \"Sem permissão para criar grupo empresarial.\");\n      return;",
+      "    if (!podeSalvar) {\n      alert(dadosIniciais?.id ? \"Sem permissao para editar grupo empresarial.\" : \"Sem permissao para criar grupo empresarial.\");\n      return;",
+    ],
+    [
+      "    if (!podeExcluir) {\n      alert(\"Sem permissão para excluir grupo empresarial.\");\n      return;",
+      "    if (!podeExcluir) {\n      alert(\"Sem permissao para excluir grupo empresarial.\");\n      return;",
+    ],
+    [
+      "    if (!podeEditar) {\n      alert(\"Sem permissão para alterar status do grupo empresarial.\");\n      return;",
+      "    if (!podeEditar) {\n      alert(\"Sem permissao para alterar status do grupo empresarial.\");\n      return;",
+    ],
+    [
+      "      <div>\n        <Label htmlFor=\"grupoempresarial-nome-do-grupo\">Nome do Grupo *</Label>\n        <Input id=\"grupoempresarial-nome-do-grupo\" value={formData.nome} onChange={(e) => setFormData({ ...formData, nome: e.target.value })} placeholder=\"Ex.: Grupo CPA…\" disabled={!podeSalvar} data-permission=\"Cadastros.Organizacional.editar\" data-action=\"editar-nome-grupo\" data-sensitive />\n      </div>",
+      "      <div>\n        <Label>Nome do Grupo *</Label>\n        <Input value={formData.nome} onChange={(e) => setFormData({ ...formData, nome: e.target.value })} placeholder=\"Ex: Grupo CPA\" disabled={!podeSalvar} data-permission=\"Cadastros.Organizacional.editar\" data-action=\"editar-nome-grupo\" data-sensitive />\n      </div>",
+    ],
+    [
+      "      <div>\n        <Label htmlFor=\"grupoempresarial-descricao\">Descrição</Label>\n        <Textarea id=\"grupoempresarial-descricao\" value={formData.descricao || \"\"} onChange={(e) => setFormData({ ...formData, descricao: e.target.value })} placeholder=\"Descrição do grupo empresarial…\" rows={2} disabled={!podeSalvar} data-permission=\"Cadastros.Organizacional.editar\" data-action=\"editar-descricao-grupo\" data-sensitive />\n      </div>",
+      "      <div>\n        <Label>Descricao</Label>\n        <Textarea value={formData.descricao || \"\"} onChange={(e) => setFormData({ ...formData, descricao: e.target.value })} placeholder=\"Descricao do grupo empresarial...\" rows={2} disabled={!podeSalvar} data-permission=\"Cadastros.Organizacional.editar\" data-action=\"editar-descricao-grupo\" data-sensitive />\n      </div>",
+    ],
+    [
+      "        <div>\n          <Label htmlFor=\"grupoempresarial-cnpj-do-grupo\">CNPJ do Grupo</Label>\n          <Input id=\"grupoempresarial-cnpj-do-grupo\" value={formData.cnpj || \"\"} onChange={(e) => setFormData({ ...formData, cnpj: e.target.value })} placeholder=\"00.000.000/0001-00…\" disabled={!podeSalvar} data-permission=\"Cadastros.Organizacional.editar\" data-action=\"editar-cnpj-grupo\" data-sensitive />\n        </div>",
+      "        <div>\n          <Label>CNPJ do Grupo</Label>\n          <Input value={formData.cnpj || \"\"} onChange={(e) => setFormData({ ...formData, cnpj: e.target.value })} placeholder=\"00.000.000/0001-00\" disabled={!podeSalvar} data-permission=\"Cadastros.Organizacional.editar\" data-action=\"editar-cnpj-grupo\" data-sensitive />\n        </div>",
+    ],
+    [
+      "        <div>\n          <Label htmlFor=\"grupoempresarial-inscricao-estadual\">Inscricao Estadual</Label>\n          <Input id=\"grupoempresarial-inscricao-estadual\" value={formData.inscricao_estadual || ''} onChange={(e) => setFormData({ ...formData, inscricao_estadual: e.target.value })} disabled={!podeEditarIE} data-permission={isHttpBackendMode ? 'Fiscal.tabelas_fiscais.editar' : 'Cadastros.Organizacional.editar'} data-action=\"editar-inscricao-grupo\" data-sensitive />\n        </div>",
+      "        <div>\n          <Label>Inscricao Estadual</Label>\n          <Input value={formData.inscricao_estadual || ''} onChange={(e) => setFormData({ ...formData, inscricao_estadual: e.target.value })} disabled={!podeEditarIE} data-permission={isHttpBackendMode ? 'Fiscal.tabelas_fiscais.editar' : 'Cadastros.Organizacional.editar'} data-action=\"editar-inscricao-grupo\" data-sensitive />\n        </div>",
+    ],
+    [
+      "        </div>\n        <Switch checked={formData.governanca_consolidada} onCheckedChange={(v) => setFormData({ ...formData, governanca_consolidada: v })} disabled={!podeSalvar || isHttpBackendMode} data-permission=\"Cadastros.GrupoEmpresarial.governanca\" data-action=\"alternar-governanca-grupo\" data-sensitive aria-label=\"Governanca Consolidada\" />\n      </div>",
+      "        </div>\n        <Switch checked={formData.governanca_consolidada} onCheckedChange={(v) => setFormData({ ...formData, governanca_consolidada: v })} disabled={!podeSalvar || isHttpBackendMode} data-permission=\"Cadastros.GrupoEmpresarial.governanca\" data-action=\"alternar-governanca-grupo\" data-sensitive />\n      </div>",
+    ],
+  ],
+  Usuario: [
+    [
+      "    if (!podeSalvar) {\n      alert(dadosIniciais?.id ? 'Sem permissão para editar usuarios.' : 'Sem permissão para convidar usuarios.');\n      return;",
+      "    if (!podeSalvar) {\n      alert(dadosIniciais?.id ? 'Sem permissao para editar usuarios.' : 'Sem permissao para convidar usuarios.');\n      return;",
+    ],
+    [
+      "      <div>\n        <Label htmlFor=\"usuario-nome-completo\">Nome Completo *</Label>\n        <Input id=\"usuario-nome-completo\"\n          value={formData.full_name}",
+      "      <div>\n        <Label>Nome Completo *</Label>\n        <Input\n          value={formData.full_name}",
+    ],
+    [
+      "      <div>\n        <Label htmlFor=\"usuario-e-mail\">E-mail *</Label>\n        <Input id=\"usuario-e-mail\"\n          type=\"email\" autoComplete=\"email\"\n          value={formData.email}",
+      "      <div>\n        <Label>E-mail *</Label>\n        <Input\n          type=\"email\"\n          value={formData.email}",
+    ],
+    [
+      "      <div>\n        <Label htmlFor=\"usuario-nivel-de-acesso\">Nivel de Acesso</Label>\n        <Select value={formData.role} onValueChange={(v) => setFormData({...formData, role: v})} disabled={!podeSalvar}>\n          <SelectTrigger data-permission=\"Sistema.Usuario.editar\" data-action=\"editar-nivel-usuario\" data-sensitive id=\"usuario-nivel-de-acesso\">\n            <SelectValue />",
+      "      <div>\n        <Label>Nivel de Acesso</Label>\n        <Select value={formData.role} onValueChange={(v) => setFormData({...formData, role: v})} disabled={!podeSalvar}>\n          <SelectTrigger data-permission=\"Sistema.Usuario.editar\" data-action=\"editar-nivel-usuario\" data-sensitive>\n            <SelectValue />",
+    ],
+    [
+      "      <div>\n        <Label htmlFor=\"usuario-perfil-de-acesso\">Perfil de Acesso</Label>\n        <Select value={formData.perfil_acesso_id} onValueChange={(v) => setFormData({...formData, perfil_acesso_id: v})} disabled={!podeSalvar}>\n          <SelectTrigger data-permission=\"Sistema.Usuario.editar\" data-action=\"editar-perfil-usuario\" data-sensitive id=\"usuario-perfil-de-acesso\">\n            <SelectValue placeholder=\"Selecione o perfil\" />",
+      "      <div>\n        <Label>Perfil de Acesso</Label>\n        <Select value={formData.perfil_acesso_id} onValueChange={(v) => setFormData({...formData, perfil_acesso_id: v})} disabled={!podeSalvar}>\n          <SelectTrigger data-permission=\"Sistema.Usuario.editar\" data-action=\"editar-perfil-usuario\" data-sensitive>\n            <SelectValue placeholder=\"Selecione o perfil\" />",
+    ],
+    [
+      "        <div>\n          <Label>Usuário Ativo</Label>\n          <p className=\"text-xs text-slate-500\">Permite login no sistema</p>",
+      "        <div>\n          <Label>Usuario Ativo</Label>\n          <p className=\"text-xs text-slate-500\">Permite login no sistema</p>",
+    ],
+    [
+      "          data-sensitive\n          aria-label=\"Usuário Ativo\" />\n      </div>",
+      "          data-sensitive\n        />\n      </div>",
+    ],
+  ],
+  ConfiguracaoBoletos: [
+    [
+      "    if (!podeSalvar) {\n      alert(dadosIniciais?.id ? \"Sem permissão para editar configuracao de boletos.\" : \"Sem permissão para criar configuracao de boletos.\");\n      return;",
+      "    if (!podeSalvar) {\n      alert(dadosIniciais?.id ? \"Sem permissao para editar configuracao de boletos.\" : \"Sem permissao para criar configuracao de boletos.\");\n      return;",
+    ],
+    [
+      "    if (!payload.provedor || !payload.api_key) {\n      alert(\"Provedor e API Key são obrigatórios.\");\n      return;",
+      "    if (!payload.provedor || !payload.api_key) {\n      alert(\"Provedor e API Key sao obrigatorios.\");\n      return;",
+    ],
+    [
+      "            <DollarSign className=\"w-5 h-5 text-green-600\" />\n            Configuração Boletos & PIX\n          </CardTitle>",
+      "            <DollarSign className=\"w-5 h-5 text-green-600\" />\n            Configuracao Boletos & PIX\n          </CardTitle>",
+    ],
+    [
+      "            <div>\n              <Label htmlFor=\"configuracaobole-provedor\">Provedor *</Label>\n              <Select value={formData.provedor} onValueChange={(val) => setFormData({ ...formData, provedor: val })} disabled={!podeSalvar}>\n                <SelectTrigger data-permission=\"Sistema.Boletos.editar\" data-action=\"selecionar-provedor-boletos\" data-sensitive id=\"configuracaobole-provedor\">\n                  <SelectValue />",
+      "            <div>\n              <Label>Provedor *</Label>\n              <Select value={formData.provedor} onValueChange={(val) => setFormData({ ...formData, provedor: val })} disabled={!podeSalvar}>\n                <SelectTrigger data-permission=\"Sistema.Boletos.editar\" data-action=\"selecionar-provedor-boletos\" data-sensitive>\n                  <SelectValue />",
+    ],
+    [
+      "            <div>\n              <Label htmlFor=\"configuracaobole-ambiente\">Ambiente</Label>\n              <Select value={formData.ambiente} onValueChange={(val) => setFormData({ ...formData, ambiente: val })} disabled={!podeSalvar}>\n                <SelectTrigger data-permission=\"Sistema.Boletos.editar\" data-action=\"selecionar-ambiente-boletos\" data-sensitive id=\"configuracaobole-ambiente\">\n                  <SelectValue />",
+      "            <div>\n              <Label>Ambiente</Label>\n              <Select value={formData.ambiente} onValueChange={(val) => setFormData({ ...formData, ambiente: val })} disabled={!podeSalvar}>\n                <SelectTrigger data-permission=\"Sistema.Boletos.editar\" data-action=\"selecionar-ambiente-boletos\" data-sensitive>\n                  <SelectValue />",
+    ],
+    [
+      "                  <SelectItem value=\"Sandbox\">Sandbox (Testes)</SelectItem>\n                  <SelectItem value=\"Producao\">Produção</SelectItem>\n                </SelectContent>",
+      "                  <SelectItem value=\"Sandbox\">Sandbox (Testes)</SelectItem>\n                  <SelectItem value=\"Producao\">Producao</SelectItem>\n                </SelectContent>",
+    ],
+    [
+      "          <div>\n            <Label htmlFor=\"configuracaoboleto-url-da-api\">URL da API</Label>\n            <Input id=\"configuracaoboleto-url-da-api\" value={formData.api_url} onChange={(e) => setFormData({ ...formData, api_url: e.target.value })} placeholder=\"https://www.asaas.com/api/v3…\" disabled={!podeSalvar} data-permission=\"Sistema.Boletos.editar\" data-action=\"editar-url-api-boletos\" data-sensitive />\n          </div>",
+      "          <div>\n            <Label>URL da API</Label>\n            <Input value={formData.api_url} onChange={(e) => setFormData({ ...formData, api_url: e.target.value })} placeholder=\"https://www.asaas.com/api/v3\" disabled={!podeSalvar} data-permission=\"Sistema.Boletos.editar\" data-action=\"editar-url-api-boletos\" data-sensitive />\n          </div>",
+    ],
+    [
+      "          <div>\n            <Label htmlFor=\"configuracaoboleto-api-key\">API Key *</Label>\n            <Input id=\"configuracaoboleto-api-key\" type=\"password\" autoComplete=\"off\" value={formData.api_key} onChange={(e) => setFormData({ ...formData, api_key: e.target.value })} placeholder=\"Insira a chave da API…\" disabled={!podeSalvar} data-permission=\"Sistema.Boletos.editar\" data-action=\"editar-api-key-boletos\" data-sensitive />\n          </div>",
+      "          <div>\n            <Label>API Key *</Label>\n            <Input type=\"password\" value={formData.api_key} onChange={(e) => setFormData({ ...formData, api_key: e.target.value })} placeholder=\"Insira a chave da API\" disabled={!podeSalvar} data-permission=\"Sistema.Boletos.editar\" data-action=\"editar-api-key-boletos\" data-sensitive />\n          </div>",
+    ],
+    [
+      "          <div>\n            <Label htmlFor=\"configuracaoboleto-wallet-id\">Wallet ID</Label>\n            <Input id=\"configuracaoboleto-wallet-id\" value={formData.wallet_id} onChange={(e) => setFormData({ ...formData, wallet_id: e.target.value })} placeholder=\"ID da carteira (se aplicável)…\" disabled={!podeSalvar} data-permission=\"Sistema.Boletos.editar\" data-action=\"editar-wallet-boletos\" data-sensitive />\n          </div>",
+      "          <div>\n            <Label>Wallet ID</Label>\n            <Input value={formData.wallet_id} onChange={(e) => setFormData({ ...formData, wallet_id: e.target.value })} placeholder=\"ID da carteira (se aplicavel)\" disabled={!podeSalvar} data-permission=\"Sistema.Boletos.editar\" data-action=\"editar-wallet-boletos\" data-sensitive />\n          </div>",
+    ],
+    [
+      "          <div className=\"grid grid-cols-2 md:grid-cols-4 gap-4\">\n            <div><Label htmlFor=\"configuracaoboleto-dias-vencimento\">Dias Vencimento</Label><Input id=\"configuracaoboleto-dias-vencimento\" type=\"number\" inputMode=\"numeric\" value={formData.dias_vencimento_padrao} onChange={(e) => setFormData({ ...formData, dias_vencimento_padrao: parseInt(e.target.value, 10) })} disabled={!podeSalvar} data-permission=\"Sistema.Boletos.editar\" data-action=\"editar-dias-vencimento\" data-sensitive /></div>\n            <div><Label htmlFor=\"configuracaoboleto-multa\">Multa (%)</Label><Input id=\"configuracaoboleto-multa\" type=\"number\" inputMode=\"decimal\" step=\"0.01\" value={formData.multa_percentual} onChange={(e) => setFormData({ ...formData, multa_percentual: parseFloat(e.target.value) })} disabled={!podeSalvar} data-permission=\"Sistema.Boletos.editar\" data-action=\"editar-multa-boletos\" data-sensitive /></div>\n            <div><Label htmlFor=\"configuracaoboleto-juros-dia\">Juros/Dia (%)</Label><Input id=\"configuracaoboleto-juros-dia\" type=\"number\" inputMode=\"decimal\" step=\"0.001\" value={formData.juros_diario_percentual} onChange={(e) => setFormData({ ...formData, juros_diario_percentual: parseFloat(e.target.value) })} disabled={!podeSalvar} data-permission=\"Sistema.Boletos.editar\" data-action=\"editar-juros-boletos\" data-sensitive /></div>\n            <div><Label htmlFor=\"configuracaoboleto-desc-antec\">Desc. Antec. (%)</Label><Input id=\"configuracaoboleto-desc-antec\" type=\"number\" inputMode=\"decimal\" step=\"0.01\" value={formData.desconto_antecipacao_percentual} onChange={(e) => setFormData({ ...formData, desconto_antecipacao_percentual: parseFloat(e.target.value) })} disabled={!podeSalvar} data-permission=\"Sistema.Boletos.editar\" data-action=\"editar-desconto-boletos\" data-sensitive /></div>\n          </div>",
+      "          <div className=\"grid grid-cols-2 md:grid-cols-4 gap-4\">\n            <div><Label>Dias Vencimento</Label><Input type=\"number\" value={formData.dias_vencimento_padrao} onChange={(e) => setFormData({ ...formData, dias_vencimento_padrao: parseInt(e.target.value, 10) })} disabled={!podeSalvar} data-permission=\"Sistema.Boletos.editar\" data-action=\"editar-dias-vencimento\" data-sensitive /></div>\n            <div><Label>Multa (%)</Label><Input type=\"number\" step=\"0.01\" value={formData.multa_percentual} onChange={(e) => setFormData({ ...formData, multa_percentual: parseFloat(e.target.value) })} disabled={!podeSalvar} data-permission=\"Sistema.Boletos.editar\" data-action=\"editar-multa-boletos\" data-sensitive /></div>\n            <div><Label>Juros/Dia (%)</Label><Input type=\"number\" step=\"0.001\" value={formData.juros_diario_percentual} onChange={(e) => setFormData({ ...formData, juros_diario_percentual: parseFloat(e.target.value) })} disabled={!podeSalvar} data-permission=\"Sistema.Boletos.editar\" data-action=\"editar-juros-boletos\" data-sensitive /></div>\n            <div><Label>Desc. Antec. (%)</Label><Input type=\"number\" step=\"0.01\" value={formData.desconto_antecipacao_percentual} onChange={(e) => setFormData({ ...formData, desconto_antecipacao_percentual: parseFloat(e.target.value) })} disabled={!podeSalvar} data-permission=\"Sistema.Boletos.editar\" data-action=\"editar-desconto-boletos\" data-sensitive /></div>\n          </div>",
+    ],
+    [
+      "          <div>\n            <Label htmlFor=\"configuracaoboleto-webhook-url\">Webhook URL</Label>\n            <Input id=\"configuracaoboleto-webhook-url\" value={formData.webhook_url} onChange={(e) => setFormData({ ...formData, webhook_url: e.target.value })} placeholder=\"https://seusite.com/webhook/pagamentos…\" disabled={!podeSalvar} data-permission=\"Sistema.Boletos.editar\" data-action=\"editar-webhook-boletos\" data-sensitive />\n          </div>",
+      "          <div>\n            <Label>Webhook URL</Label>\n            <Input value={formData.webhook_url} onChange={(e) => setFormData({ ...formData, webhook_url: e.target.value })} placeholder=\"https://seusite.com/webhook/pagamentos\" disabled={!podeSalvar} data-permission=\"Sistema.Boletos.editar\" data-action=\"editar-webhook-boletos\" data-sensitive />\n          </div>",
+    ],
+    [
+      "          <div className=\"space-y-3 border-t pt-4\">\n            <div className=\"flex items-center justify-between p-3 bg-slate-50 rounded\"><Label>Gerar Boleto Automaticamente</Label><Switch checked={formData.gerar_boleto_automatico} onCheckedChange={(val) => setFormData({ ...formData, gerar_boleto_automatico: val })} disabled={!podeSalvar} data-permission=\"Sistema.Boletos.alterarStatus\" data-action=\"alternar-boleto-automatico\" data-sensitive aria-label=\"Gerar Boleto Automaticamente\" /></div>\n            <div className=\"flex items-center justify-between p-3 bg-slate-50 rounded\"><Label>Gerar PIX Automaticamente</Label><Switch checked={formData.gerar_pix_automatico} onCheckedChange={(val) => setFormData({ ...formData, gerar_pix_automatico: val })} disabled={!podeSalvar} data-permission=\"Sistema.Boletos.alterarStatus\" data-action=\"alternar-pix-automatico\" data-sensitive aria-label=\"Gerar PIX Automaticamente\" /></div>\n            <div className=\"flex items-center justify-between p-3 bg-slate-50 rounded\"><Label>Enviar Email com Cobranca</Label><Switch checked={formData.enviar_email_cobranca} onCheckedChange={(val) => setFormData({ ...formData, enviar_email_cobranca: val })} disabled={!podeSalvar} data-permission=\"Sistema.Boletos.alterarStatus\" data-action=\"alternar-email-cobranca\" data-sensitive aria-label=\"Enviar Email com Cobranca\" /></div>\n            <div className=\"flex items-center justify-between p-3 bg-slate-50 rounded\"><Label>Enviar WhatsApp com Cobranca</Label><Switch checked={formData.enviar_whatsapp_cobranca} onCheckedChange={(val) => setFormData({ ...formData, enviar_whatsapp_cobranca: val })} disabled={!podeSalvar} data-permission=\"Sistema.Boletos.alterarStatus\" data-action=\"alternar-whatsapp-cobranca\" data-sensitive aria-label=\"Enviar WhatsApp com Cobranca\" /></div>\n            <div className=\"flex items-center justify-between p-3 bg-slate-50 rounded\"><Label>Configuração Ativa</Label><Switch checked={formData.ativo} onCheckedChange={(val) => setFormData({ ...formData, ativo: val })} disabled={!podeSalvar} data-permission=\"Sistema.Boletos.alterarStatus\" data-action=\"alternar-configuracao-boletos\" data-sensitive aria-label=\"Configuração Ativa\" /></div>\n          </div>",
+      "          <div className=\"space-y-3 border-t pt-4\">\n            <div className=\"flex items-center justify-between p-3 bg-slate-50 rounded\"><Label>Gerar Boleto Automaticamente</Label><Switch checked={formData.gerar_boleto_automatico} onCheckedChange={(val) => setFormData({ ...formData, gerar_boleto_automatico: val })} disabled={!podeSalvar} data-permission=\"Sistema.Boletos.alterarStatus\" data-action=\"alternar-boleto-automatico\" data-sensitive /></div>\n            <div className=\"flex items-center justify-between p-3 bg-slate-50 rounded\"><Label>Gerar PIX Automaticamente</Label><Switch checked={formData.gerar_pix_automatico} onCheckedChange={(val) => setFormData({ ...formData, gerar_pix_automatico: val })} disabled={!podeSalvar} data-permission=\"Sistema.Boletos.alterarStatus\" data-action=\"alternar-pix-automatico\" data-sensitive /></div>\n            <div className=\"flex items-center justify-between p-3 bg-slate-50 rounded\"><Label>Enviar Email com Cobranca</Label><Switch checked={formData.enviar_email_cobranca} onCheckedChange={(val) => setFormData({ ...formData, enviar_email_cobranca: val })} disabled={!podeSalvar} data-permission=\"Sistema.Boletos.alterarStatus\" data-action=\"alternar-email-cobranca\" data-sensitive /></div>\n            <div className=\"flex items-center justify-between p-3 bg-slate-50 rounded\"><Label>Enviar WhatsApp com Cobranca</Label><Switch checked={formData.enviar_whatsapp_cobranca} onCheckedChange={(val) => setFormData({ ...formData, enviar_whatsapp_cobranca: val })} disabled={!podeSalvar} data-permission=\"Sistema.Boletos.alterarStatus\" data-action=\"alternar-whatsapp-cobranca\" data-sensitive /></div>\n            <div className=\"flex items-center justify-between p-3 bg-slate-50 rounded\"><Label>Configuracao Ativa</Label><Switch checked={formData.ativo} onCheckedChange={(val) => setFormData({ ...formData, ativo: val })} disabled={!podeSalvar} data-permission=\"Sistema.Boletos.alterarStatus\" data-action=\"alternar-configuracao-boletos\" data-sensitive /></div>\n          </div>",
+    ],
+    [
+      "          <div>\n            <Label htmlFor=\"configuracaoboleto-observacoes\">Observações</Label>\n            <Textarea id=\"configuracaoboleto-observacoes\" value={formData.observacoes} onChange={(e) => setFormData({ ...formData, observacoes: e.target.value })} rows={2} disabled={!podeSalvar} data-permission=\"Sistema.Boletos.editar\" data-action=\"editar-observacoes-boletos\" data-sensitive />\n          </div>",
+      "          <div>\n            <Label>Observacoes</Label>\n            <Textarea value={formData.observacoes} onChange={(e) => setFormData({ ...formData, observacoes: e.target.value })} rows={2} disabled={!podeSalvar} data-permission=\"Sistema.Boletos.editar\" data-action=\"editar-observacoes-boletos\" data-sensitive />\n          </div>",
+    ],
+    [
+      "            <h2 className=\"text-2xl font-bold text-slate-900\">\n              {dadosIniciais ? \"Editar Configuração Boletos & PIX\" : \"Nova Configuração Boletos & PIX\"}\n            </h2>",
+      "            <h2 className=\"text-2xl font-bold text-slate-900\">\n              {dadosIniciais ? \"Editar Configuracao Boletos & PIX\" : \"Nova Configuracao Boletos & PIX\"}\n            </h2>",
+    ],
+  ],
+  Webhook: [
+    [
+      "    if (!podeSalvar) {\n      alert('Sem permissão para salvar webhooks.');\n      return;",
+      "    if (!podeSalvar) {\n      alert('Sem permissao para salvar webhooks.');\n      return;",
+    ],
+    [
+      "      <div>\n        <Label htmlFor=\"webhook-nome-do-webhook\">Nome do Webhook *</Label>\n        <Input id=\"webhook-nome-do-webhook\"\n          value={formData.nome_webhook}",
+      "      <div>\n        <Label>Nome do Webhook *</Label>\n        <Input\n          value={formData.nome_webhook}",
+    ],
+    [
+      "        <div>\n          <Label htmlFor=\"webhook-evento-gatilho\">Evento Gatilho *</Label>\n          <Select value={formData.evento_gatilho} onValueChange={(v) => setFormData({ ...formData, evento_gatilho: v })} disabled={!podeSalvar}>\n            <SelectTrigger data-permission=\"Cadastros.Webhook.editar\" data-action=\"editar-evento-webhook\" data-sensitive id=\"webhook-evento-gatilho\">\n              <SelectValue />",
+      "        <div>\n          <Label>Evento Gatilho *</Label>\n          <Select value={formData.evento_gatilho} onValueChange={(v) => setFormData({ ...formData, evento_gatilho: v })} disabled={!podeSalvar}>\n            <SelectTrigger data-permission=\"Cadastros.Webhook.editar\" data-action=\"editar-evento-webhook\" data-sensitive>\n              <SelectValue />",
+    ],
+    [
+      "        <div>\n          <Label htmlFor=\"webhook-metodo-http\">Método HTTP</Label>\n          <Select value={formData.metodo_http} onValueChange={(v) => setFormData({ ...formData, metodo_http: v })} disabled={!podeSalvar}>\n            <SelectTrigger data-permission=\"Cadastros.Webhook.editar\" data-action=\"editar-metodo-webhook\" data-sensitive id=\"webhook-metodo-http\">\n              <SelectValue />",
+      "        <div>\n          <Label>Método HTTP</Label>\n          <Select value={formData.metodo_http} onValueChange={(v) => setFormData({ ...formData, metodo_http: v })} disabled={!podeSalvar}>\n            <SelectTrigger data-permission=\"Cadastros.Webhook.editar\" data-action=\"editar-metodo-webhook\" data-sensitive>\n              <SelectValue />",
+    ],
+    [
+      "      <div>\n        <Label htmlFor=\"webhook-url-de-destino\">URL de Destino *</Label>\n        <Input id=\"webhook-url-de-destino\"\n          value={formData.url_destino}",
+      "      <div>\n        <Label>URL de Destino *</Label>\n        <Input\n          value={formData.url_destino}",
+    ],
+    [
+      "      <div>\n        <Label htmlFor=\"webhook-descricao\">Descrição</Label>\n        <Textarea id=\"webhook-descricao\"\n          value={formData.descricao}",
+      "      <div>\n        <Label>Descrição</Label>\n        <Textarea\n          value={formData.descricao}",
+    ],
+    [
+      "          data-sensitive\n          aria-label=\"Webhook Ativo\" />\n      </div>",
+      "          data-sensitive\n        />\n      </div>",
+    ],
+  ],
+};
 
 test('remaining ID-only additions retain every existing handler context permission and field', () => {
   for (const name of forms) {
     assert.equal(Object.hasOwn(MASTER_CODE_SPECS, name), false, `Master code contract must not be hidden: ${name}`);
-    const path = `src/components/cadastros/${name}Form.jsx`, source = read(path), ast = tree(path, source);
+    const path = `src/components/cadastros/${name}Form.jsx`;
+    let source = readFileSync(path, "utf8").replace(/\r\n/g, "\n");
+    for (const [current, previous] of reviewedIdFormPresentation[name]) {
+      assert.equal(source.split(current).length, 2, current);
+      source = source.replace(current, () => previous);
+    }
+    const ast = tree(path, organizacionalSourceForPath(path, source));
     const reopened = ['CadastroFiscal', 'CentroOperacao', 'GrupoEmpresarial', 'Usuario', 'ConfiguracaoBoletos', 'Webhook'].includes(name);
     const found = { imports: 0, fields: 0, reopenImports: 0, reopenCalls: 0 };
     const transform = context => {

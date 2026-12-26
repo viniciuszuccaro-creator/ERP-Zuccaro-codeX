@@ -70,7 +70,7 @@ export default function UsuariosTab() {
   const auditarUsuario = async ({ acao, descricao, dadosNovos, sucesso = true }) => {
     try {
       await createInContext('AuditLog', {
-        usuario: user?.full_name || user?.email || "Usuario local",
+        usuario: user?.full_name || user?.email || "Usuário local",
         usuario_id: user?.id || null,
         empresa_id: contexto === "grupo" ? null : empresaAtual?.id || null,
         group_id: grupoAtivoId || null,
@@ -83,7 +83,7 @@ export default function UsuariosTab() {
         data_hora: new Date().toISOString()
       });
     } catch (error) {
-      console.warn("Falha ao auditar gestao de usuarios:", error);
+      console.warn("Falha ao auditar gestão de usuários:", error);
     }
   };
 
@@ -133,34 +133,34 @@ export default function UsuariosTab() {
 
   const handleInvite = async () => {
     if (!podeConvidar) {
-      toast.error("Sem permissao para convidar usuario.");
+      toast.error("Sem permissão para convidar usuário.");
       await auditarUsuario({
-        acao: "Bloqueio por permissao",
-        descricao: "Tentativa de convidar usuario sem permissao.",
+        acao: "Bloqueio por permissão",
+        descricao: "Tentativa de convidar usuário sem permissão.",
         dadosNovos: dadosContextoConvite({ motivo: "permissao_negada" }),
         sucesso: false
       });
       return;
     }
     if (!contextoValido) {
-      toast.error("Selecione um grupo ou empresa antes de convidar usuario.");
+      toast.error("Selecione um grupo ou empresa antes de convidar usuário.");
       await auditarUsuario({
         acao: "Bloqueio sem contexto",
-        descricao: "Tentativa de convidar usuario sem grupo ou empresa.",
+        descricao: "Tentativa de convidar usuário sem grupo ou empresa.",
         dadosNovos: dadosContextoConvite({ motivo: "contexto_obrigatorio" }),
         sucesso: false
       });
       return;
     }
 
-    const emailInformado = prompt("E-mail do novo usuario:");
+    const emailInformado = prompt("E-mail do novo usuário:");
     const email = sanitizeEmail(emailInformado);
     if (!email) return;
     if (!isValidEmail(email)) {
-      toast.error("E-mail invalido para convite.");
+      toast.error("E-mail inválido para convite.");
       await auditarUsuario({
-        acao: "Bloqueio email invalido",
-        descricao: "Tentativa de convidar usuario com e-mail invalido.",
+        acao: "Bloqueio email inválido",
+        descricao: "Tentativa de convidar usuário com e-mail inválido.",
         dadosNovos: dadosContextoConvite({ motivo: "email_invalido" }),
         sucesso: false
       });
@@ -179,11 +179,11 @@ export default function UsuariosTab() {
     } catch (e) {
       await auditarUsuario({
         acao: "Falha no convite",
-        descricao: "Falha ao convidar usuario pelo fluxo protegido.",
+        descricao: "Falha ao convidar usuário pelo fluxo protegido.",
         dadosNovos: dadosContextoConvite({ erro_tipo: e?.name || "Error" }),
         sucesso: false
       });
-      toast.error("Nao foi possivel enviar o convite.");
+      toast.error("Não foi possível enviar o convite.");
     }
   };
 
@@ -200,17 +200,29 @@ export default function UsuariosTab() {
     <div className="w-full h-full min-h-0 space-y-4">
       {!contextoValido && (
         <div className="w-full rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
-          Selecione um grupo ou uma empresa vinculada ao grupo para carregar e alterar usuarios do escopo correto.
+          Selecione um grupo ou uma empresa vinculada ao grupo para carregar e alterar usuários do escopo correto.
         </div>
       )}
       <div className="flex flex-wrap gap-3 items-center justify-between">
         <div className="flex flex-wrap gap-2 flex-1">
           <div className="relative min-w-[180px] flex-1 max-w-sm">
-            <Search className="absolute left-2.5 top-2.5 w-4 h-4 text-slate-400" />
-            <Input className="pl-8" placeholder="Buscar usuario..." value={search} onChange={e => setSearch(e.target.value)} data-action="RBAC.Usuario.buscar" data-permission="Sistema.Controle de Acesso.visualizar" data-context-required="group-or-company" />
+            <Search className="absolute left-2.5 top-2.5 w-4 h-4 text-slate-400" aria-hidden />
+            <Input
+              type="search"
+              autoComplete="off"
+              spellCheck={false}
+              aria-label="Buscar usuários de acesso"
+              className="pl-8"
+              placeholder="Buscar usuário…"
+              value={search}
+              onChange={e => setSearch(e.target.value)}
+              data-action="RBAC.Usuario.buscar"
+              data-permission="Sistema.Controle de Acesso.visualizar"
+              data-context-required="group-or-company"
+            />
           </div>
           <Select value={roleFilter} onValueChange={setRoleFilter}>
-            <SelectTrigger className="w-32" data-action="RBAC.Usuario.filtroRole" data-permission="Sistema.Controle de Acesso.visualizar" data-context-required="group-or-company"><SelectValue /></SelectTrigger>
+            <SelectTrigger className="w-32" aria-label="Filtrar papel do usuário" data-action="RBAC.Usuario.filtroRole" data-permission="Sistema.Controle de Acesso.visualizar" data-context-required="group-or-company"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="todos">Todos</SelectItem>
               <SelectItem value="admin">Admin</SelectItem>
@@ -220,17 +232,17 @@ export default function UsuariosTab() {
         </div>
         {podeConvidar && (
           <Button onClick={handleInvite} disabled={!contextoValido || !podeConvidar} className="bg-blue-600 hover:bg-blue-700" data-action="RBAC.Usuario.convidar" data-permission="Sistema.Controle de Acesso.criar" data-context-required="group-or-company" data-sensitive="true">
-            <UserCog className="w-4 h-4 mr-2" />Convidar Usuario
+            <UserCog className="w-4 h-4 mr-2" />Convidar Usuário
           </Button>
         )}
       </div>
 
       {loadingUsers ? (
-        <div className="text-sm text-slate-500 p-4">Carregando...</div>
+        <div className="text-sm text-slate-500 p-4" role="status" aria-live="polite" aria-busy="true">Carregando...</div>
       ) : (
         <div className="grid gap-2 min-h-0">
           {filtered.length === 0 && (
-            <div className="text-sm text-slate-400 p-6 text-center">Nenhum usuario encontrado.</div>
+            <div className="text-sm text-slate-400 p-6 text-center" role="status" aria-live="polite">Nenhum usuário encontrado.</div>
           )}
           {filtered.map((u) => (
             <Card key={u.id} className="hover:shadow-md transition-shadow">

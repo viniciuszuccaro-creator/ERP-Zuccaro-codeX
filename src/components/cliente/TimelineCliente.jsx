@@ -105,14 +105,19 @@ export default function TimelineCliente({ clienteId, limitarModulo = null, limit
             <div className="flex flex-col sm:flex-row gap-3">
               <div className="flex-1">
                 <Input
-                  placeholder="Buscar na timeline..."
+                  type="search"
+                  autoComplete="off"
+                  spellCheck={false}
+                  aria-label="Buscar na timeline do cliente"
+                  placeholder="Buscar na timeline…"
                   value={busca}
                   onChange={(e) => setBusca(e.target.value)}
                   className="w-full"
+                  data-action="cliente-timeline-busca"
                 />
               </div>
               <Select value={filtroModulo} onValueChange={setFiltroModulo}>
-                <SelectTrigger className="w-40">
+                <SelectTrigger className="w-40" aria-label="Filtrar módulo da timeline">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -126,7 +131,7 @@ export default function TimelineCliente({ clienteId, limitarModulo = null, limit
                 </SelectContent>
               </Select>
               <Select value={filtroTipo} onValueChange={setFiltroTipo}>
-                <SelectTrigger className="w-40">
+                <SelectTrigger className="w-40" aria-label="Filtrar timeline do cliente">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -148,7 +153,7 @@ export default function TimelineCliente({ clienteId, limitarModulo = null, limit
         {eventosFiltrados.length === 0 && (
           <div className="text-center py-12 text-slate-500">
             <Clock className="w-16 h-16 mx-auto mb-4 opacity-30" />
-            <p>Nenhum evento encontrado</p>
+            <p role="status" aria-live="polite">Nenhum evento encontrado</p>
           </div>
         )}
 

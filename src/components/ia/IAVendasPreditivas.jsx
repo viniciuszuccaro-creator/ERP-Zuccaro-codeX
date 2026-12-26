@@ -46,7 +46,7 @@ export default function IAVendasPreditivas({ empresaId: empresaIdProp }) {
   const analisarProbabilidadeRecompra = async () => {
     try {
       assertForecastUiContext({ groupId, empresaId, scopeType });
-      if (!canView) throw new Error('Sem permissao para analisar recompra.');
+      if (!canView) throw new Error('Sem permissão para analisar recompra.');
       setAnalisando(true);
       const resultado = buildVendasRecompraSuggestions({ clientes, pedidos });
       setPrevisoes(resultado.previsoes || []);
@@ -74,7 +74,7 @@ export default function IAVendasPreditivas({ empresaId: empresaIdProp }) {
         sucesso: true,
         data_hora: new Date().toISOString(),
       });
-      toast.success(`Sugestao: ${(resultado.previsoes || []).length} cliente(s) com alta probabilidade.`);
+      toast.success(`Sugestão: ${(resultado.previsoes || []).length} cliente(s) com alta probabilidade.`);
     } catch (error) {
       toast.error(String(error?.message || error));
     } finally {
@@ -85,7 +85,7 @@ export default function IAVendasPreditivas({ empresaId: empresaIdProp }) {
   if (!contextoValido) {
     return (
       <div className="p-4 rounded-lg border border-amber-200 bg-amber-50 text-amber-900 text-sm">
-        Selecione grupo e empresa para usar a previsao de recompra.
+        Selecione grupo e empresa para usar a previsão de recompra.
       </div>
     );
   }
@@ -93,7 +93,7 @@ export default function IAVendasPreditivas({ empresaId: empresaIdProp }) {
   if (!canView) {
     return (
       <div className="p-4 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 text-sm">
-        Sem permissao para visualizar vendas preditivas.
+        Sem permissão para visualizar vendas preditivas.
       </div>
     );
   }
@@ -186,7 +186,7 @@ export default function IAVendasPreditivas({ empresaId: empresaIdProp }) {
                         className="w-full mt-3"
                         variant="outline"
                         disabled
-                        title="Acao ainda nao conectada ao fluxo de campanhas"
+                        title="Ação ainda não conectada ao fluxo de campanhas"
                         data-action="IA.VendasPreditivas.campanha.placeholder"
                       >
                         <Zap className="w-4 h-4 mr-1" />

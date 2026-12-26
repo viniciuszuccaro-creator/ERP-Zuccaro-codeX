@@ -50,7 +50,7 @@ export default function DepartamentoForm({ departamento, item, data, initialData
       return;
     }
     if (!podeSalvar) {
-      alert('Sem permissao para salvar departamentos.');
+      alert('Sem permissão para salvar departamentos.');
       return;
     }
     onSubmit({
@@ -63,7 +63,7 @@ export default function DepartamentoForm({ departamento, item, data, initialData
 
   const handleExcluir = () => {
     if (!podeExcluir) {
-      alert('Sem permissao para excluir departamentos.');
+      alert('Sem permissão para excluir departamentos.');
       return;
     }
     if (!window.confirm(`Tem certeza que deseja excluir o departamento "${formData.nome}"? Esta ação não pode ser desfeita.`)) {
@@ -83,11 +83,15 @@ export default function DepartamentoForm({ departamento, item, data, initialData
     <form onSubmit={handleSubmit} className="space-y-4">
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>Nome *</Label>
+          <Label htmlFor="departamento-nome">Nome *</Label>
           <Input
+            id="departamento-nome"
+            type="text"
+            autoComplete="organization"
+            spellCheck={false}
             value={formData.nome}
             onChange={(e) => setFormData({...formData, nome: e.target.value})}
-            placeholder="Comercial, TI, RH..."
+            placeholder="Comercial, TI, RH…"
             disabled={!podeSalvar}
             data-permission="Cadastros.Departamento.editar"
             data-action="editar-nome-departamento"
@@ -103,8 +107,8 @@ export default function DepartamentoForm({ departamento, item, data, initialData
       </div>
 
       <div>
-        <Label>Descrição</Label>
-        <Textarea
+        <Label htmlFor="departamento-descricao">Descrição</Label>
+        <Textarea id="departamento-descricao"
           value={formData.descricao}
           onChange={(e) => setFormData({...formData, descricao: e.target.value})}
           rows={3}
@@ -124,7 +128,7 @@ export default function DepartamentoForm({ departamento, item, data, initialData
           data-permission="Cadastros.Departamento.alterarStatus"
           data-action="alternar-status-departamento"
           data-sensitive
-        />
+          aria-label="Departamento Ativo" />
       </div>
 
       <div className="flex justify-end gap-3 pt-4 border-t">

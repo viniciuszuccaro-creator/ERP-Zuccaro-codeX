@@ -45,7 +45,7 @@ export default function SeletorUnidadeComConversao({
         <div>
           <Label>{label} *</Label>
           <Input
-            type="number"
+            type="number" inputMode="decimal"
             step="0.01"
             value={quantidade}
             onChange={(e) => setQuantidade(parseFloat(e.target.value) || 0)}
@@ -54,9 +54,9 @@ export default function SeletorUnidadeComConversao({
         </div>
 
         <div>
-          <Label>Unidade *</Label>
+          <Label htmlFor="seletorunidadeco-unidade">Unidade *</Label>
           <Select value={unidade} onValueChange={setUnidade}>
-            <SelectTrigger>
+            <SelectTrigger id="seletorunidadeco-unidade">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

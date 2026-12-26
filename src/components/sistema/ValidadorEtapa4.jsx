@@ -312,7 +312,7 @@ export default function ValidadorEtapa4() {
               <span className="text-sm font-semibold text-slate-700">Progresso de Validação</span>
               <span className="text-sm font-bold text-purple-600">{percentualConclusao}%</span>
             </div>
-            <Progress value={percentualConclusao} className="h-3" />
+            <Progress value={percentualConclusao} className="h-3" aria-label="Progresso — Validador Etapa4" />
           </div>
 
           {/* VALIDAÇÕES POR CATEGORIA */}

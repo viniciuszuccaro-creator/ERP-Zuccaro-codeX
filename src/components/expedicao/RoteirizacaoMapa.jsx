@@ -105,7 +105,7 @@ export default function RoteirizacaoMapa({ entregas = [], motoristas = [], veicu
   const handleOtimizarRota = async () => {
     if (!contextoValido || !canOptimizeRoute) {
       await auditRota({ acao: "Rota.otimizar.bloqueado", sucesso: false, motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada" });
-      toast({ title: "Acesso bloqueado", description: "Selecione um contexto e verifique sua permissao para otimizar rotas.", variant: "destructive" });
+      toast({ title: "Acesso bloqueado", description: "Selecione um contexto e verifique sua permissão para otimizar rotas.", variant: "destructive" });
       return;
     }
 
@@ -185,7 +185,7 @@ export default function RoteirizacaoMapa({ entregas = [], motoristas = [], veicu
   const handleGerarRomaneio = async () => {
     if (!contextoValido || !canCreateRomaneio) {
       await auditRota({ acao: "Rota.gerar_romaneio.bloqueado", sucesso: false, motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada" });
-      toast({ title: "Acesso bloqueado", description: "Selecione um contexto e verifique sua permissao para gerar romaneio.", variant: "destructive" });
+      toast({ title: "Acesso bloqueado", description: "Selecione um contexto e verifique sua permissão para gerar romaneio.", variant: "destructive" });
       return;
     }
 
@@ -339,7 +339,7 @@ export default function RoteirizacaoMapa({ entregas = [], motoristas = [], veicu
           <CardContent className="p-4 space-y-3 max-h-[600px] overflow-y-auto" data-testid="roteirizacao-entregas-filtros" data-action="Expedicao.rota.filtro-entregas">
             <div className="grid grid-cols-1 gap-2" data-testid="roteirizacao-filtros-estruturados">
               <Select value={cidadeFiltro} onValueChange={setCidadeFiltro}>
-                <SelectTrigger className="h-8" data-testid="roteirizacao-filtro-cidade">
+                <SelectTrigger className="h-8" data-testid="roteirizacao-filtro-cidade" aria-label="Cidade">
                   <SelectValue placeholder="Cidade" />
                 </SelectTrigger>
                 <SelectContent>
@@ -350,7 +350,7 @@ export default function RoteirizacaoMapa({ entregas = [], motoristas = [], veicu
                 </SelectContent>
               </Select>
               <Select value={clienteIdFiltro} onValueChange={setClienteIdFiltro}>
-                <SelectTrigger className="h-8" data-testid="roteirizacao-filtro-cliente">
+                <SelectTrigger className="h-8" data-testid="roteirizacao-filtro-cliente" aria-label="Cliente">
                   <SelectValue placeholder="Cliente" />
                 </SelectTrigger>
                 <SelectContent>
@@ -363,7 +363,11 @@ export default function RoteirizacaoMapa({ entregas = [], motoristas = [], veicu
               <Input type="date" value={dataDe} onChange={(e) => setDataDe(e.target.value)} className="h-8" data-testid="roteirizacao-data-de" aria-label="Data entrega de" />
               <Input type="date" value={dataAte} onChange={(e) => setDataAte(e.target.value)} className="h-8" data-testid="roteirizacao-data-ate" aria-label="Data entrega até" />
               <label className="flex items-center gap-2 text-xs text-slate-700" data-testid="roteirizacao-so-futuras">
-                <Checkbox checked={soFuturas} onCheckedChange={(checked) => setSoFuturas(checked === true)} />
+                <Checkbox
+                  checked={soFuturas}
+                  onCheckedChange={(checked) => setSoFuturas(checked === true)}
+                  aria-label="Só entregas futuras"
+                />
                 Só entregas futuras
               </label>
             </div>
@@ -374,7 +378,7 @@ export default function RoteirizacaoMapa({ entregas = [], motoristas = [], veicu
               </Alert>
             )}
             {entregasPendentes.length === 0 ? (
-              <p className="text-sm text-slate-500 text-center">Nenhuma entrega disponível para roteirização.</p>
+              <p className="text-sm text-slate-500 text-center" role="status" aria-live="polite">Nenhuma entrega disponível para roteirização.</p>
             ) : (
               entregasPendentes.map(entrega => {
                 const selecionada = entregasSelecionadas.find(e => e.id === entrega.id);
@@ -427,7 +431,7 @@ export default function RoteirizacaoMapa({ entregas = [], motoristas = [], veicu
               <div>
                 <Label htmlFor="motorista-select">Motorista *</Label>
                 <Select value={motoristaSelecionado} onValueChange={setMotoristaSelecionado}>
-                  <SelectTrigger id="motorista-select"><SelectValue placeholder="Selecione..." /></SelectTrigger>
+                  <SelectTrigger id="motorista-select"><SelectValue placeholder="Selecione…" /></SelectTrigger>
                   <SelectContent>
                     {motoristas?.map(m => (
                       <SelectItem key={m.id} value={m.id}>
@@ -441,7 +445,7 @@ export default function RoteirizacaoMapa({ entregas = [], motoristas = [], veicu
               <div>
                 <Label htmlFor="veiculo-select">Veículo *</Label>
                 <Select value={veiculoSelecionado} onValueChange={setVeiculoSelecionado}>
-                  <SelectTrigger id="veiculo-select"><SelectValue placeholder="Selecione..." /></SelectTrigger>
+                  <SelectTrigger id="veiculo-select"><SelectValue placeholder="Selecione…" /></SelectTrigger>
                   <SelectContent>
                     {veiculos?.map(v => (
                       <SelectItem key={v.id} value={v.id}>
@@ -557,11 +561,11 @@ export default function RoteirizacaoMapa({ entregas = [], motoristas = [], veicu
                             </p>
                           </div>
                           <div className="flex items-center gap-1">
-                            <Button type="button" size="icon" variant="ghost" disabled={index === 0} onClick={() => moverPonto(index, -1)}>
-                              <ArrowUp className="w-4 h-4" />
+                            <Button type="button" size="icon" variant="ghost" disabled={index === 0} onClick={() => moverPonto(index, -1)} aria-label="Mover para cima">
+                              <ArrowUp className="w-4 h-4"  aria-hidden />
                             </Button>
-                            <Button type="button" size="icon" variant="ghost" disabled={index === rotaOtimizada.pontos.length - 1} onClick={() => moverPonto(index, 1)}>
-                              <ArrowDown className="w-4 h-4" />
+                            <Button type="button" size="icon" variant="ghost" disabled={index === rotaOtimizada.pontos.length - 1} onClick={() => moverPonto(index, 1)} aria-label="Mover para baixo">
+                              <ArrowDown className="w-4 h-4"  aria-hidden />
                             </Button>
                           </div>
                           <div className="text-right text-xs text-slate-600">

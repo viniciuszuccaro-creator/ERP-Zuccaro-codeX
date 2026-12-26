@@ -733,18 +733,343 @@ function clienteContactPresenceRemainder(source) {
     '      documentos: record.documentos || [],');
 }
 
+function fornecedorLegacyAndReadOnlyRemainder(source) {
+  source = once(source, '  PowerOff,\n  Lock,\n  AlertCircle\n} from "lucide-react";', '  PowerOff\n} from "lucide-react";');
+  source = once(source, '  const [saveError, setSaveError] = useState(null);\n\n  const [formData', '\n  const [formData');
+  source = once(
+    source,
+    '    nome_fantasia: "",\n    codigo_legado: "",\n    source_system: "",\n    legacy_id: "",\n    migration_batch: "",\n    tipo_pessoa:',
+    '    nome_fantasia: "",\n    tipo_pessoa:',
+  );
+  source = once(
+    source,
+    '      nome_fantasia: "",\n      codigo_legado: "",\n      source_system: "",\n      legacy_id: "",\n      migration_batch: "",\n      tipo_pessoa:',
+    '      nome_fantasia: "",\n      tipo_pessoa:',
+  );
+  source = once(
+    source,
+    '      ...record,\n      codigo_legado: record.codigo_legado != null ? String(record.codigo_legado) : "",\n      avaliacoes: record.avaliacoes || [],',
+    '      ...record,\n      avaliacoes: record.avaliacoes || [],',
+  );
+  source = once(
+    source,
+    `  useEffect(() => {
+    setSaveError(null);
+  }, [fornecedorBoundId]);
+
+  const isReadOnlyMode = fornecedorBoundId ? !podeEditar : !podeCriar;
+  const isLegacyImported = Boolean(
+    (fornecedor?.source_system || formData.source_system)
+    && (fornecedor?.codigo_legado || formData.codigo_legado || fornecedor?.legacy_id || formData.legacy_id)
+  );
+
+  const buildPayload`,
+    '  const buildPayload',
+  );
+  source = once(
+    source,
+    `    const dadosBancarios = sanitizeDadosBancarios(data.dados_bancarios);
+    const codigoLegadoPreservado = isLegacyImported && fornecedor?.codigo_legado != null
+      ? String(fornecedor.codigo_legado)
+      : (data.codigo_legado != null && String(data.codigo_legado).trim() !== ""
+        ? String(data.codigo_legado).replace(/[<>]/g, "").slice(0, 60).trim()
+        : undefined);
+    const payload = {`,
+    '    const dadosBancarios = sanitizeDadosBancarios(data.dados_bancarios);\n    const payload = {',
+  );
+  source = once(
+    source,
+    `    nome_fantasia: sanitizeText(data.nome_fantasia, 180),
+    ...(codigoLegadoPreservado !== undefined ? { codigo_legado: codigoLegadoPreservado } : {}),
+    ...(isLegacyImported && fornecedor?.source_system ? { source_system: fornecedor.source_system } : {}),
+    ...(isLegacyImported && fornecedor?.legacy_id ? { legacy_id: fornecedor.legacy_id } : {}),
+    ...(isLegacyImported && fornecedor?.migration_batch ? { migration_batch: fornecedor.migration_batch } : {}),
+    tipo_pessoa:`,
+    '    nome_fantasia: sanitizeText(data.nome_fantasia, 180),\n    tipo_pessoa:',
+  );
+  source = once(
+    source,
+    `    // Omit empty legacy/provenance strings that arrive from the initial form spread (...data).
+    // Only persist these keys when they carry real evidence (imported or explicitly filled).
+    if (codigoLegadoPreservado === undefined) delete payload.codigo_legado;
+    if (!(isLegacyImported && fornecedor?.source_system)) delete payload.source_system;
+    if (!(isLegacyImported && fornecedor?.legacy_id)) delete payload.legacy_id;
+    if (!(isLegacyImported && fornecedor?.migration_batch)) delete payload.migration_batch;
+    if (!podeEditarDocumento)`,
+    '    if (!podeEditarDocumento)',
+  );
+  source = once(
+    source,
+    `  const handleSave = () => {
+    setSaveError(null);
+    try { assertFormScopeCurrent(); }
+    catch (error) {
+      setSaveError(error.message);
+      toast({ title: 'Contexto alterado', description: error.message, variant: 'destructive' });
+      return;
+    }
+    try {
+      const payload = buildPayload(formData);
+      saveMutation.mutate(payload);
+    } catch (error) {
+      const message = error?.message || "Dados inválidos no cadastro do fornecedor.";
+      setSaveError(message);
+      toast({ title: "❌ Erro ao validar fornecedor", description: message, variant: "destructive" });
+    }
+  };`,
+    `  const handleSave = () => {
+    try { assertFormScopeCurrent(); }
+    catch (error) { toast({ title: 'Contexto alterado', description: error.message, variant: 'destructive' }); return; }
+    saveMutation.mutate(buildPayload(formData));
+  };`,
+  );
+  source = once(source, '  const displayedSaveError = saveError || (saveMutation.isError ? (saveMutation.error?.message || "Falha ao salvar fornecedor.") : null);\n\n  const content = (', '  const content = (');
+  source = once(source, '              {fornecedorBoundId && (\n                <div className="flex flex-wrap items-center gap-2 mt-2">', '              {fornecedorBoundId && (\n                <div className="flex items-center gap-2 mt-2">');
+  source = once(
+    source,
+    `                  {formData.codigo_legado ? (
+                    <Badge variant="outline" className="bg-slate-50 text-slate-700 border-slate-300 font-mono text-xs" data-fornecedor-codigo-legado={String(formData.codigo_legado)}>
+                      Legado: {String(formData.codigo_legado)}
+                    </Badge>
+                  ) : null}
+                  <span className="text-sm text-slate-600">{formData.cnpj || formData.cpf_cnpj}</span>`,
+    '                  <span className="text-sm text-slate-600">{formData.cnpj}</span>',
+  );
+  source = once(
+    source,
+    `        {isReadOnlyMode && (
+          <div
+            className="mt-3 flex items-center gap-2 rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700"
+            role="status"
+            data-fornecedor-readonly="true"
+          >
+            <Lock className="w-3.5 h-3.5 text-slate-500 shrink-0" aria-hidden />
+            <span>Modo somente leitura: seu perfil pode visualizar este fornecedor, mas não possui permissão para alterar dados.</span>
+          </div>
+        )}
+        {displayedSaveError && (
+          <div
+            className="mt-3 flex items-center gap-2 rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-800"
+            role="alert"
+            data-fornecedor-save-error="true"
+          >
+            <AlertCircle className="w-3.5 h-3.5 text-red-600 shrink-0" aria-hidden />
+            <span>Não foi possível salvar o fornecedor: {displayedSaveError}</span>
+          </div>
+        )}
+      </div>`,
+    '      </div>',
+  );
+  source = once(
+    source,
+    '          <div className="px-6 pb-6">\n            <fieldset disabled={isReadOnlyMode || saveMutation.isPending} className="min-w-0 border-0 p-0 m-0">\n            <TabsContent value="dados-gerais"',
+    '          <div className="px-6 pb-6">\n            <TabsContent value="dados-gerais"',
+  );
+  source = once(
+    source,
+    '                canEditDocument={podeEditarDocumento && !isReadOnlyMode}\n                isLegacyImported={isLegacyImported}',
+    '                canEditDocument={podeEditarDocumento}',
+  );
+  source = once(
+    source,
+    '                canEditRg={podeEditarRg && !isReadOnlyMode}\n                canEditSimplesNacional={podeEditarSimplesNacional && !isReadOnlyMode}\n                canEditBankData={podeEditarDadosBancarios && !isReadOnlyMode}',
+    '                canEditRg={podeEditarRg}\n                canEditSimplesNacional={podeEditarSimplesNacional}\n                canEditBankData={podeEditarDadosBancarios}',
+  );
+  source = once(
+    source,
+    '                canEditContact={podeEditarContato && !isReadOnlyMode}\n                canEditBilling={podeEditarEnderecoCobranca && !isReadOnlyMode}\n              />\n            </TabsContent>\n            </fieldset>',
+    '                canEditContact={podeEditarContato}\n                canEditBilling={podeEditarEnderecoCobranca}\n              />\n            </TabsContent>',
+  );
+  return source;
+}
+
 // previousHash: stage48 + P1 reopen + boundId coorte (#353 Banco/Cargo/+; switch-reject).
 const forms = [
   ['CadastroClienteCompleto', 'cliente', 'Cliente', 'ca11c17b05ad058b0b490214694da82c2c9aa73ba978732ab4fa7905a43412a3'], // #591 contatos[] MASTER (a) + cadastral≠entrega
   ['CadastroFornecedorCompleto', 'fornecedor', 'Fornecedor', 'b8def9d66502f8dba814f1ecf457e40b59215cbdc2d31866590fad491db587fb'],
   ['RepresentanteFormCompleto', 'representante', 'Representante', '961a1d5e46395bad4e738f9671c6a86051a27ed8076346a87457ead41a9dc910'],
 ];
+const reviewedFormPresentation = {
+  CadastroFornecedorCompleto: [
+    [
+      "import { useMutation, useQueryClient } from \"@tanstack/react-query\";\nimport { Dialog, DialogContent, DialogTitle } from \"@/components/ui/dialog\";\nimport { ScrollArea } from \"@/components/ui/scroll-area\";",
+      "import { useMutation, useQueryClient } from \"@tanstack/react-query\";\nimport { Dialog, DialogContent } from \"@/components/ui/dialog\";\nimport { ScrollArea } from \"@/components/ui/scroll-area\";",
+    ],
+    [
+      "      if (targetId) {\n        if (!podeEditar) throw new Error(\"Seu perfil não permite editar fornecedores.\");\n        return updateInContext('Fornecedor', targetId, payload, 'empresa_dona_id');",
+      "      if (targetId) {\n        if (!podeEditar) throw new Error(\"Seu perfil nao permite editar fornecedores.\");\n        return updateInContext('Fornecedor', targetId, payload, 'empresa_dona_id');",
+    ],
+    [
+      "\n      if (!podeCriar) throw new Error(\"Seu perfil não permite criar fornecedores.\");\n      return createInContext('Fornecedor', payload, 'empresa_dona_id');",
+      "\n      if (!podeCriar) throw new Error(\"Seu perfil nao permite criar fornecedores.\");\n      return createInContext('Fornecedor', payload, 'empresa_dona_id');",
+    ],
+    [
+      "      assertFormScopeCurrent();\n      if (!podeExcluir) throw new Error(\"Seu perfil não permite excluir fornecedores.\");\n      return deleteInContext('Fornecedor', id);",
+      "      assertFormScopeCurrent();\n      if (!podeExcluir) throw new Error(\"Seu perfil nao permite excluir fornecedores.\");\n      return deleteInContext('Fornecedor', id);",
+    ],
+    [
+      "    if (!podeEditar) {\n      toast({ title: \"Seu perfil não permite alterar status de fornecedores.\", variant: \"destructive\" });\n      return;",
+      "    if (!podeEditar) {\n      toast({ title: \"Seu perfil nao permite alterar status de fornecedores.\", variant: \"destructive\" });\n      return;",
+    ],
+    [
+      "      <Tabs value={activeTab} onValueChange={setActiveTab} className=\"flex-1 flex flex-col overflow-hidden\">\n        <TabsList className=\"grid w-full grid-cols-3 flex-shrink-0 px-6 bg-slate-50\" aria-label=\"Abas do cadastro de fornecedor\">\n            <TabsTrigger value=\"dados-gerais\" className=\"text-xs\">",
+      "      <Tabs value={activeTab} onValueChange={setActiveTab} className=\"flex-1 flex flex-col overflow-hidden\">\n        <TabsList className=\"grid w-full grid-cols-3 flex-shrink-0 px-6 bg-slate-50\">\n            <TabsTrigger value=\"dados-gerais\" className=\"text-xs\">",
+    ],
+    [
+      "                      <Star className=\"w-16 h-16 mx-auto mb-4 opacity-30\" />\n                      <p role=\"status\" aria-live=\"polite\">Nenhuma avaliação registrada</p>\n                      <p className=\"text-sm text-slate-400 mt-2\">",
+      "                      <Star className=\"w-16 h-16 mx-auto mb-4 opacity-30\" />\n                      <p>Nenhuma avaliação registrada</p>\n                      <p className=\"text-sm text-slate-400 mt-2\">",
+    ],
+    [
+      "      <DialogContent className=\"max-w-[95vw] max-h-[95vh] w-full h-full overflow-hidden flex flex-col p-0\">\n        <DialogTitle className=\"sr-only\">Cadastro completo de fornecedor</DialogTitle>\n        {content}",
+      "      <DialogContent className=\"max-w-[95vw] max-h-[95vh] w-full h-full overflow-hidden flex flex-col p-0\">\n        {content}",
+    ],
+  ],
+  RepresentanteFormCompleto: [
+    [
+      "      if (representanteBoundId) {\n        if (!podeEditar) throw new Error(\"Seu perfil não permite editar representantes.\");\n        return updateInContext('Representante', representanteBoundId, payload);\n      }\n      if (!podeCriar) throw new Error(\"Seu perfil não permite criar representantes.\");\n      return createInContext('Representante', payload);",
+      "      if (representanteBoundId) {\n        if (!podeEditar) throw new Error(\"Seu perfil nao permite editar representantes.\");\n        return updateInContext('Representante', representanteBoundId, payload);\n      }\n      if (!podeCriar) throw new Error(\"Seu perfil nao permite criar representantes.\");\n      return createInContext('Representante', payload);",
+    ],
+    [
+      "      if (!contextoValido) throw new Error(\"Selecione um grupo ou empresa antes de excluir representantes.\");\n      if (!podeExcluir) throw new Error(\"Seu perfil não permite excluir representantes.\");\n      return deleteInContext('Representante', id);",
+      "      if (!contextoValido) throw new Error(\"Selecione um grupo ou empresa antes de excluir representantes.\");\n      if (!podeExcluir) throw new Error(\"Seu perfil nao permite excluir representantes.\");\n      return deleteInContext('Representante', id);",
+    ],
+    [
+      "    if (!podeEditar) {\n      toast({ title: \"Seu perfil não permite alterar status de representantes.\", variant: \"destructive\" });\n      return;",
+      "    if (!podeEditar) {\n      toast({ title: \"Seu perfil nao permite alterar status de representantes.\", variant: \"destructive\" });\n      return;",
+    ],
+    [
+      "      <Tabs value={activeTab} onValueChange={setActiveTab} className=\"flex-1 flex flex-col overflow-hidden\">\n        <TabsList className=\"grid w-full grid-cols-5 flex-shrink-0 px-6 bg-slate-50\" aria-label=\"Abas do cadastro de representante\">\n          <TabsTrigger value=\"dados-gerais\"><Users className=\"w-3 h-3 mr-1\" />Dados Gerais</TabsTrigger>",
+      "      <Tabs value={activeTab} onValueChange={setActiveTab} className=\"flex-1 flex flex-col overflow-hidden\">\n        <TabsList className=\"grid w-full grid-cols-5 flex-shrink-0 px-6 bg-slate-50\">\n          <TabsTrigger value=\"dados-gerais\"><Users className=\"w-3 h-3 mr-1\" />Dados Gerais</TabsTrigger>",
+    ],
+    [
+      "                <div>\n                  <Label htmlFor=\"representantefor-tipo-de-pessoa\">Tipo de Pessoa *</Label>\n                  <Select value={formData.tipo_pessoa} onValueChange={(v) => setFormData({ ...formData, tipo_pessoa: v })}>\n                    <SelectTrigger id=\"representantefor-tipo-de-pessoa\"><SelectValue /></SelectTrigger>\n                    <SelectContent className=\"z-[99999]\">",
+      "                <div>\n                  <Label>Tipo de Pessoa *</Label>\n                  <Select value={formData.tipo_pessoa} onValueChange={(v) => setFormData({ ...formData, tipo_pessoa: v })}>\n                    <SelectTrigger><SelectValue /></SelectTrigger>\n                    <SelectContent className=\"z-[99999]\">",
+    ],
+    [
+      "                <div>\n                  <Label htmlFor=\"representantefor-tipo-de-representante\">Tipo de Representante *</Label>\n                  <Select value={formData.tipo_representante} onValueChange={(v) => setFormData({ ...formData, tipo_representante: v })}>\n                    <SelectTrigger id=\"representantefor-tipo-de-representante\"><SelectValue /></SelectTrigger>\n                    <SelectContent className=\"z-[99999]\">",
+      "                <div>\n                  <Label>Tipo de Representante *</Label>\n                  <Select value={formData.tipo_representante} onValueChange={(v) => setFormData({ ...formData, tipo_representante: v })}>\n                    <SelectTrigger><SelectValue /></SelectTrigger>\n                    <SelectContent className=\"z-[99999]\">",
+    ],
+    [
+      "                <div className=\"col-span-2\">\n                  <Label htmlFor=\"representante-nome-razao-social\">Nome / Razão Social *</Label>\n                  <Input id=\"representante-nome-razao-social\" value={formData.nome} onChange={(e) => setFormData({ ...formData, nome: e.target.value })} required />\n                </div>",
+      "                <div className=\"col-span-2\">\n                  <Label>Nome / Razão Social *</Label>\n                  <Input value={formData.nome} onChange={(e) => setFormData({ ...formData, nome: e.target.value })} required />\n                </div>",
+    ],
+    [
+      "                    <div>\n                      <Label htmlFor=\"representante-razao-social\">Razão Social</Label>\n                      <Input id=\"representante-razao-social\" value={formData.razao_social} onChange={(e) => setFormData({ ...formData, razao_social: e.target.value })} />\n                    </div>\n                    <div>\n                      <Label htmlFor=\"representante-cnpj\">CNPJ</Label>\n                      <Input id=\"representante-cnpj\" value={formData.cnpj} onChange={(e) => setFormData({ ...formData, cnpj: e.target.value })} placeholder=\"00.000.000/0000-00…\" />\n                    </div>",
+      "                    <div>\n                      <Label>Razão Social</Label>\n                      <Input value={formData.razao_social} onChange={(e) => setFormData({ ...formData, razao_social: e.target.value })} />\n                    </div>\n                    <div>\n                      <Label>CNPJ</Label>\n                      <Input value={formData.cnpj} onChange={(e) => setFormData({ ...formData, cnpj: e.target.value })} placeholder=\"00.000.000/0000-00\" />\n                    </div>",
+    ],
+    [
+      "                    <div>\n                      <Label htmlFor=\"representante-cpf\">CPF</Label>\n                      <Input id=\"representante-cpf\" value={formData.cpf} onChange={(e) => setFormData({ ...formData, cpf: e.target.value })} placeholder=\"000.000.000-00…\" />\n                    </div>",
+      "                    <div>\n                      <Label>CPF</Label>\n                      <Input value={formData.cpf} onChange={(e) => setFormData({ ...formData, cpf: e.target.value })} placeholder=\"000.000.000-00\" />\n                    </div>",
+    ],
+    [
+      "                    <div>\n                      <Label htmlFor=\"representante-crea-cau\">CREA / CAU</Label>\n                      <Input id=\"representante-crea-cau\" value={formData.crea_cau} onChange={(e) => setFormData({ ...formData, crea_cau: e.target.value })} placeholder=\"Número do registro profissional…\" />\n                    </div>\n                    <div>\n                      <Label htmlFor=\"representante-registro-profissional\">Registro Profissional</Label>\n                      <Input id=\"representante-registro-profissional\" value={formData.registro_profissional} onChange={(e) => setFormData({ ...formData, registro_profissional: e.target.value })} />\n                    </div>",
+      "                    <div>\n                      <Label>CREA / CAU</Label>\n                      <Input value={formData.crea_cau} onChange={(e) => setFormData({ ...formData, crea_cau: e.target.value })} placeholder=\"Número do registro profissional\" />\n                    </div>\n                    <div>\n                      <Label>Registro Profissional</Label>\n                      <Input value={formData.registro_profissional} onChange={(e) => setFormData({ ...formData, registro_profissional: e.target.value })} />\n                    </div>",
+    ],
+    [
+      "                <div>\n                  <Label htmlFor=\"representante-e-mail\">E-mail</Label>\n                  <Input id=\"representante-e-mail\" type=\"email\" autoComplete=\"email\" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} />\n                </div>",
+      "                <div>\n                  <Label>E-mail</Label>\n                  <Input type=\"email\" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} />\n                </div>",
+    ],
+    [
+      "                <div>\n                  <Label htmlFor=\"representante-telefone\">Telefone</Label>\n                  <Input id=\"representante-telefone\" value={formData.telefone} onChange={(e) => setFormData({ ...formData, telefone: e.target.value })} />\n                </div>",
+      "                <div>\n                  <Label>Telefone</Label>\n                  <Input value={formData.telefone} onChange={(e) => setFormData({ ...formData, telefone: e.target.value })} />\n                </div>",
+    ],
+    [
+      "                <div className=\"col-span-2\">\n                  <Label htmlFor=\"representante-whatsapp\">WhatsApp</Label>\n                  <Input id=\"representante-whatsapp\" value={formData.whatsapp} onChange={(e) => setFormData({ ...formData, whatsapp: e.target.value })} placeholder=\"(00) 00000-0000…\" />\n                </div>",
+      "                <div className=\"col-span-2\">\n                  <Label>WhatsApp</Label>\n                  <Input value={formData.whatsapp} onChange={(e) => setFormData({ ...formData, whatsapp: e.target.value })} placeholder=\"(00) 00000-0000\" />\n                </div>",
+    ],
+    [
+      "                    <div>\n                      <Label htmlFor=\"representante-cep\">CEP</Label>\n                      <Input id=\"representante-cep\" value={formData.endereco?.cep || \"\"} onChange={(e) => setFormData({ ...formData, endereco: { ...formData.endereco, cep: e.target.value } })} />\n                    </div>",
+      "                    <div>\n                      <Label>CEP</Label>\n                      <Input value={formData.endereco?.cep || \"\"} onChange={(e) => setFormData({ ...formData, endereco: { ...formData.endereco, cep: e.target.value } })} />\n                    </div>",
+    ],
+    [
+      "                    <div className=\"col-span-2\">\n                      <Label htmlFor=\"representante-logradouro\">Logradouro</Label>\n                      <Input id=\"representante-logradouro\" value={formData.endereco?.logradouro || \"\"} onChange={(e) => setFormData({ ...formData, endereco: { ...formData.endereco, logradouro: e.target.value } })} />\n                    </div>\n                    <div>\n                      <Label htmlFor=\"representante-numero\">Número</Label>\n                      <Input id=\"representante-numero\" value={formData.endereco?.numero || \"\"} onChange={(e) => setFormData({ ...formData, endereco: { ...formData.endereco, numero: e.target.value } })} />\n                    </div>\n                    <div>\n                      <Label htmlFor=\"representante-bairro\">Bairro</Label>\n                      <Input id=\"representante-bairro\" value={formData.endereco?.bairro || \"\"} onChange={(e) => setFormData({ ...formData, endereco: { ...formData.endereco, bairro: e.target.value } })} />\n                    </div>\n                    <div>\n                      <Label htmlFor=\"representante-cidade\">Cidade</Label>\n                      <Input id=\"representante-cidade\" value={formData.endereco?.cidade || \"\"} onChange={(e) => setFormData({ ...formData, endereco: { ...formData.endereco, cidade: e.target.value } })} />\n                    </div>\n                    <div>\n                      <Label htmlFor=\"representante-uf\">UF</Label>\n                      <Input id=\"representante-uf\" value={formData.endereco?.estado || \"\"} onChange={(e) => setFormData({ ...formData, endereco: { ...formData.endereco, estado: e.target.value } })} maxLength={2} />\n                    </div>",
+      "                    <div className=\"col-span-2\">\n                      <Label>Logradouro</Label>\n                      <Input value={formData.endereco?.logradouro || \"\"} onChange={(e) => setFormData({ ...formData, endereco: { ...formData.endereco, logradouro: e.target.value } })} />\n                    </div>\n                    <div>\n                      <Label>Número</Label>\n                      <Input value={formData.endereco?.numero || \"\"} onChange={(e) => setFormData({ ...formData, endereco: { ...formData.endereco, numero: e.target.value } })} />\n                    </div>\n                    <div>\n                      <Label>Bairro</Label>\n                      <Input value={formData.endereco?.bairro || \"\"} onChange={(e) => setFormData({ ...formData, endereco: { ...formData.endereco, bairro: e.target.value } })} />\n                    </div>\n                    <div>\n                      <Label>Cidade</Label>\n                      <Input value={formData.endereco?.cidade || \"\"} onChange={(e) => setFormData({ ...formData, endereco: { ...formData.endereco, cidade: e.target.value } })} />\n                    </div>\n                    <div>\n                      <Label>UF</Label>\n                      <Input value={formData.endereco?.estado || \"\"} onChange={(e) => setFormData({ ...formData, endereco: { ...formData.endereco, estado: e.target.value } })} maxLength={2} />\n                    </div>",
+    ],
+    [
+      "                <div className=\"col-span-2\">\n                  <Label htmlFor=\"representante-observacoes\">Observações</Label>\n                  <Textarea id=\"representante-observacoes\" value={formData.observacoes} onChange={(e) => setFormData({ ...formData, observacoes: e.target.value })} rows={3} />\n                </div>",
+      "                <div className=\"col-span-2\">\n                  <Label>Observações</Label>\n                  <Textarea value={formData.observacoes} onChange={(e) => setFormData({ ...formData, observacoes: e.target.value })} rows={3} />\n                </div>",
+    ],
+    [
+      "                <div>\n                  <Label htmlFor=\"representantefor-tipo-de-comissao\">Tipo de Comissão *</Label>\n                  <Select value={formData.tipo_comissao} onValueChange={(v) => setFormData({ ...formData, tipo_comissao: v })}>\n                    <SelectTrigger id=\"representantefor-tipo-de-comissao\"><SelectValue /></SelectTrigger>\n                    <SelectContent className=\"z-[99999]\">",
+      "                <div>\n                  <Label>Tipo de Comissão *</Label>\n                  <Select value={formData.tipo_comissao} onValueChange={(v) => setFormData({ ...formData, tipo_comissao: v })}>\n                    <SelectTrigger><SelectValue /></SelectTrigger>\n                    <SelectContent className=\"z-[99999]\">",
+    ],
+    [
+      "                <div>\n                  <Label htmlFor=\"representantefor-status-do-contrato\">Status do Contrato</Label>\n                  <Select value={formData.status} onValueChange={(v) => setFormData({ ...formData, status: v })}>\n                    <SelectTrigger id=\"representantefor-status-do-contrato\"><SelectValue /></SelectTrigger>\n                    <SelectContent className=\"z-[99999]\">",
+      "                <div>\n                  <Label>Status do Contrato</Label>\n                  <Select value={formData.status} onValueChange={(v) => setFormData({ ...formData, status: v })}>\n                    <SelectTrigger><SelectValue /></SelectTrigger>\n                    <SelectContent className=\"z-[99999]\">",
+    ],
+    [
+      "                  <div>\n                    <Label htmlFor=\"representante-percentual-de-comissao\">Percentual de Comissão (%)</Label>\n                    <Input id=\"representante-percentual-de-comissao\" type=\"number\" inputMode=\"decimal\" step=\"0.01\" min=\"0\" max=\"100\" value={formData.percentual_comissao} onChange={(e) => setFormData({ ...formData, percentual_comissao: parseFloat(e.target.value) || 0 })} />\n                  </div>",
+      "                  <div>\n                    <Label>Percentual de Comissão (%)</Label>\n                    <Input type=\"number\" step=\"0.01\" min=\"0\" max=\"100\" value={formData.percentual_comissao} onChange={(e) => setFormData({ ...formData, percentual_comissao: parseFloat(e.target.value) || 0 })} />\n                  </div>",
+    ],
+    [
+      "                  <div>\n                    <Label htmlFor=\"representante-valor-fixo-por-venda-r\">Valor Fixo por Venda (R$)</Label>\n                    <Input id=\"representante-valor-fixo-por-venda-r\" type=\"number\" inputMode=\"decimal\" step=\"0.01\" min=\"0\" value={formData.valor_fixo_comissao} onChange={(e) => setFormData({ ...formData, valor_fixo_comissao: parseFloat(e.target.value) || 0 })} />\n                  </div>",
+      "                  <div>\n                    <Label>Valor Fixo por Venda (R$)</Label>\n                    <Input type=\"number\" step=\"0.01\" min=\"0\" value={formData.valor_fixo_comissao} onChange={(e) => setFormData({ ...formData, valor_fixo_comissao: parseFloat(e.target.value) || 0 })} />\n                  </div>",
+    ],
+    [
+      "                  <div>\n                    <Label htmlFor=\"representante-cashback-adicional\">Cashback Adicional (%)</Label>\n                    <Input id=\"representante-cashback-adicional\" type=\"number\" inputMode=\"decimal\" step=\"0.01\" min=\"0\" max=\"100\" value={formData.percentual_cashback} onChange={(e) => setFormData({ ...formData, percentual_cashback: parseFloat(e.target.value) || 0 })} />\n                    <p className=\"text-xs text-slate-500 mt-1\">Cashback cumulativo com comissão</p>",
+      "                  <div>\n                    <Label>Cashback Adicional (%)</Label>\n                    <Input type=\"number\" step=\"0.01\" min=\"0\" max=\"100\" value={formData.percentual_cashback} onChange={(e) => setFormData({ ...formData, percentual_cashback: parseFloat(e.target.value) || 0 })} />\n                    <p className=\"text-xs text-slate-500 mt-1\">Cashback cumulativo com comissão</p>",
+    ],
+    [
+      "                <div>\n                  <Label htmlFor=\"representante-limite-mensal-de-comissao-r\">Limite Mensal de Comissão (R$)</Label>\n                  <Input id=\"representante-limite-mensal-de-comissao-r\" type=\"number\" inputMode=\"decimal\" step=\"0.01\" min=\"0\" value={formData.limite_mensal_comissao} onChange={(e) => setFormData({ ...formData, limite_mensal_comissao: parseFloat(e.target.value) || 0 })} placeholder=\"0 = sem limite\" />\n                  <p className=\"text-xs text-slate-500 mt-1\">0 = sem limite</p>",
+      "                <div>\n                  <Label>Limite Mensal de Comissão (R$)</Label>\n                  <Input type=\"number\" step=\"0.01\" min=\"0\" value={formData.limite_mensal_comissao} onChange={(e) => setFormData({ ...formData, limite_mensal_comissao: parseFloat(e.target.value) || 0 })} placeholder=\"0 = sem limite\" />\n                  <p className=\"text-xs text-slate-500 mt-1\">0 = sem limite</p>",
+    ],
+    [
+      "                <div>\n                  <Label htmlFor=\"representante-vigencia-do-contrato-inicio\">Vigência do Contrato - Início</Label>\n                  <Input id=\"representante-vigencia-do-contrato-inicio\" type=\"date\" value={formData.data_inicio_contrato} onChange={(e) => setFormData({ ...formData, data_inicio_contrato: e.target.value })} />\n                </div>",
+      "                <div>\n                  <Label>Vigência do Contrato - Início</Label>\n                  <Input type=\"date\" value={formData.data_inicio_contrato} onChange={(e) => setFormData({ ...formData, data_inicio_contrato: e.target.value })} />\n                </div>",
+    ],
+    [
+      "                <div>\n                  <Label htmlFor=\"representante-vigencia-do-contrato-fim\">Vigência do Contrato - Fim</Label>\n                  <Input id=\"representante-vigencia-do-contrato-fim\" type=\"date\" value={formData.data_fim_contrato} onChange={(e) => setFormData({ ...formData, data_fim_contrato: e.target.value })} />\n                </div>",
+      "                <div>\n                  <Label>Vigência do Contrato - Fim</Label>\n                  <Input type=\"date\" value={formData.data_fim_contrato} onChange={(e) => setFormData({ ...formData, data_fim_contrato: e.target.value })} />\n                </div>",
+    ],
+    [
+      "                <div>\n                  <Label htmlFor=\"representantefor-forma-de-pagamento-preferencial\">Forma de Pagamento Preferencial</Label>\n                  <Select value={formData.forma_pagamento_comissao} onValueChange={(v) => setFormData({ ...formData, forma_pagamento_comissao: v })}>\n                    <SelectTrigger id=\"representantefor-forma-de-pagamento-preferencial\"><SelectValue /></SelectTrigger>\n                    <SelectContent className=\"z-[99999]\">",
+      "                <div>\n                  <Label>Forma de Pagamento Preferencial</Label>\n                  <Select value={formData.forma_pagamento_comissao} onValueChange={(v) => setFormData({ ...formData, forma_pagamento_comissao: v })}>\n                    <SelectTrigger><SelectValue /></SelectTrigger>\n                    <SelectContent className=\"z-[99999]\">",
+    ],
+    [
+      "                <div>\n                  <Label htmlFor=\"representantefor-tipo-de-chave-pix\">Tipo de Chave PIX</Label>\n                  <Select value={formData.dados_bancarios?.tipo_pix || \"CPF\"} onValueChange={(v) => setFormData({ ...formData, dados_bancarios: { ...formData.dados_bancarios, tipo_pix: v } })}>\n                    <SelectTrigger id=\"representantefor-tipo-de-chave-pix\"><SelectValue /></SelectTrigger>\n                    <SelectContent className=\"z-[99999]\">",
+      "                <div>\n                  <Label>Tipo de Chave PIX</Label>\n                  <Select value={formData.dados_bancarios?.tipo_pix || \"CPF\"} onValueChange={(v) => setFormData({ ...formData, dados_bancarios: { ...formData.dados_bancarios, tipo_pix: v } })}>\n                    <SelectTrigger><SelectValue /></SelectTrigger>\n                    <SelectContent className=\"z-[99999]\">",
+    ],
+    [
+      "                <div className=\"col-span-2\">\n                  <Label htmlFor=\"representante-chave-pix\">Chave PIX</Label>\n                  <Input id=\"representante-chave-pix\" value={formData.dados_bancarios?.pix_chave || \"\"} onChange={(e) => setFormData({ ...formData, dados_bancarios: { ...formData.dados_bancarios, pix_chave: e.target.value } })} placeholder=\"Digite a chave PIX\" />\n                </div>",
+      "                <div className=\"col-span-2\">\n                  <Label>Chave PIX</Label>\n                  <Input value={formData.dados_bancarios?.pix_chave || \"\"} onChange={(e) => setFormData({ ...formData, dados_bancarios: { ...formData.dados_bancarios, pix_chave: e.target.value } })} placeholder=\"Digite a chave PIX\" />\n                </div>",
+    ],
+    [
+      "                <div>\n                  <Label htmlFor=\"representante-banco\">Banco</Label>\n                  <Input id=\"representante-banco\" value={formData.dados_bancarios?.banco || \"\"} onChange={(e) => setFormData({ ...formData, dados_bancarios: { ...formData.dados_bancarios, banco: e.target.value } })} placeholder=\"Ex: 001 - Banco do Brasil\" />\n                </div>",
+      "                <div>\n                  <Label>Banco</Label>\n                  <Input value={formData.dados_bancarios?.banco || \"\"} onChange={(e) => setFormData({ ...formData, dados_bancarios: { ...formData.dados_bancarios, banco: e.target.value } })} placeholder=\"Ex: 001 - Banco do Brasil\" />\n                </div>",
+    ],
+    [
+      "                <div>\n                  <Label htmlFor=\"representante-agencia\">Agência</Label>\n                  <Input id=\"representante-agencia\" value={formData.dados_bancarios?.agencia || \"\"} onChange={(e) => setFormData({ ...formData, dados_bancarios: { ...formData.dados_bancarios, agencia: e.target.value } })} />\n                </div>",
+      "                <div>\n                  <Label>Agência</Label>\n                  <Input value={formData.dados_bancarios?.agencia || \"\"} onChange={(e) => setFormData({ ...formData, dados_bancarios: { ...formData.dados_bancarios, agencia: e.target.value } })} />\n                </div>",
+    ],
+    [
+      "                <div>\n                  <Label htmlFor=\"representante-conta\">Conta</Label>\n                  <Input id=\"representante-conta\" value={formData.dados_bancarios?.conta || \"\"} onChange={(e) => setFormData({ ...formData, dados_bancarios: { ...formData.dados_bancarios, conta: e.target.value } })} />\n                </div>",
+      "                <div>\n                  <Label>Conta</Label>\n                  <Input value={formData.dados_bancarios?.conta || \"\"} onChange={(e) => setFormData({ ...formData, dados_bancarios: { ...formData.dados_bancarios, conta: e.target.value } })} />\n                </div>",
+    ],
+    [
+      "                <div>\n                  <Label htmlFor=\"representantefor-tipo-de-conta\">Tipo de Conta</Label>\n                  <Select value={formData.dados_bancarios?.tipo_conta || \"Corrente\"} onValueChange={(v) => setFormData({ ...formData, dados_bancarios: { ...formData.dados_bancarios, tipo_conta: v } })}>\n                    <SelectTrigger id=\"representantefor-tipo-de-conta\"><SelectValue /></SelectTrigger>\n                    <SelectContent className=\"z-[99999]\">",
+      "                <div>\n                  <Label>Tipo de Conta</Label>\n                  <Select value={formData.dados_bancarios?.tipo_conta || \"Corrente\"} onValueChange={(v) => setFormData({ ...formData, dados_bancarios: { ...formData.dados_bancarios, tipo_conta: v } })}>\n                    <SelectTrigger><SelectValue /></SelectTrigger>\n                    <SelectContent className=\"z-[99999]\">",
+    ],
+    [
+      "                  <Target className=\"w-16 h-16 mx-auto mb-4 opacity-30\" />\n                  <p role=\"status\" aria-live=\"polite\">Nenhum cliente indicado ainda</p>\n                </div>",
+      "                  <Target className=\"w-16 h-16 mx-auto mb-4 opacity-30\" />\n                  <p>Nenhum cliente indicado ainda</p>\n                </div>",
+    ],
+    [
+      "      <DialogContent className=\"max-w-[95vw] max-h-[95vh] flex flex-col p-0 overflow-hidden\">\n        <DialogTitle className=\"sr-only\">Cadastro completo de representante</DialogTitle>\n        {content}",
+      "      <DialogContent className=\"max-w-[95vw] max-h-[95vh] flex flex-col p-0 overflow-hidden\">\n        {content}",
+    ],
+  ],
+};
+
 for (const [name, recordKey, entity, previousHash] of forms) {
   const path = `src/components/cadastros/${name}.jsx`;
   test(`${name}: stage48 complete source retained except payload annotation and proven default export`, () => {
     let source = once(read(path), '    /** @param {Record<string, unknown>} data */\n    mutationFn: async (data) => {', '    mutationFn: async (data) => {');
     if (name === 'CadastroClienteCompleto') source = once(source, 'default: m.default }', 'default: m.default || m.TimelineCliente }');
     if (name === 'CadastroClienteCompleto') source = clienteContactPresenceRemainder(source);
+    for (const [current, previous] of reviewedFormPresentation[name] || []) {
+      source = once(source, current, previous);
+    }
+    if (name === 'CadastroFornecedorCompleto') source = fornecedorLegacyAndReadOnlyRemainder(source);
     assert.match(source, /useCadastroReopenOnIdentity/);
     assert.equal(createHash('sha256').update(source).digest('hex'), previousHash);
   });

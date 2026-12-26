@@ -87,8 +87,7 @@ export default function TwoFactorAuthPrompt({ open, onClose, contexto = {}, onSu
             inputMode="numeric"
             maxLength={6}
             placeholder="000000"
-            className="text-center tracking-widest text-lg"
-          />
+            className="text-center tracking-widest text-lg" aria-label="000000" />
           {error && <div className="text-sm text-red-600">{error}</div>}
           <Button type="button" variant="ghost" size="sm" onClick={requestChallenge} disabled={loading || requesting}>
             {requesting ? <><Loader2 className="w-4 h-4 animate-spin" /> Solicitando...</> : 'Reenviar código'}

@@ -76,9 +76,9 @@ export default function FormularioInspecao({ op, item, onConcluido, windowMode =
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label>Tipo de Inspeção</Label>
+              <Label htmlFor="formularioinspec-tipo-de-inspecao">Tipo de Inspeção</Label>
               <Select value={formData.tipo_inspecao} onValueChange={(v) => setFormData({ ...formData, tipo_inspecao: v })}>
-                <SelectTrigger>
+                <SelectTrigger id="formularioinspec-tipo-de-inspecao">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -90,9 +90,9 @@ export default function FormularioInspecao({ op, item, onConcluido, windowMode =
             </div>
 
             <div>
-              <Label>Status da Qualidade</Label>
+              <Label htmlFor="formularioinspec-status-da-qualidade">Status da Qualidade</Label>
               <Select value={formData.status_qualidade} onValueChange={(v) => setFormData({ ...formData, status_qualidade: v })}>
-                <SelectTrigger>
+                <SelectTrigger id="formularioinspec-status-da-qualidade">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -119,9 +119,9 @@ export default function FormularioInspecao({ op, item, onConcluido, windowMode =
             </div>
 
             <div>
-              <Label>Peso Verificado (kg)</Label>
-              <Input
-                type="number"
+              <Label htmlFor="formularioinspecao-peso-verificado-kg">Peso Verificado (kg)</Label>
+              <Input id="formularioinspecao-peso-verificado-kg"
+                type="number" inputMode="decimal"
                 step="0.01"
                 value={formData.peso_verificado}
                 onChange={(e) => setFormData({ ...formData, peso_verificado: parseFloat(e.target.value) || 0 })}
@@ -129,8 +129,8 @@ export default function FormularioInspecao({ op, item, onConcluido, windowMode =
             </div>
 
             <div>
-              <Label>Aprovado Por</Label>
-              <Input
+              <Label htmlFor="formularioinspecao-aprovado-por">Aprovado Por</Label>
+              <Input id="formularioinspecao-aprovado-por"
                 value={formData.aprovado_por}
                 onChange={(e) => setFormData({ ...formData, aprovado_por: e.target.value })}
                 placeholder="Nome do inspetor"
@@ -146,9 +146,9 @@ export default function FormularioInspecao({ op, item, onConcluido, windowMode =
 
           <div className="grid grid-cols-3 gap-4">
             <div>
-              <Label>Tipo</Label>
+              <Label htmlFor="formularioinspec-tipo">Tipo</Label>
               <Select value={novoDefeito.tipo} onValueChange={(v) => setNovoDefeito({ ...novoDefeito, tipo: v })}>
-                <SelectTrigger>
+                <SelectTrigger id="formularioinspec-tipo">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -161,9 +161,9 @@ export default function FormularioInspecao({ op, item, onConcluido, windowMode =
             </div>
 
             <div>
-              <Label>Severidade</Label>
+              <Label htmlFor="formularioinspec-severidade">Severidade</Label>
               <Select value={novoDefeito.severidade} onValueChange={(v) => setNovoDefeito({ ...novoDefeito, severidade: v })}>
-                <SelectTrigger>
+                <SelectTrigger id="formularioinspec-severidade">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -182,11 +182,11 @@ export default function FormularioInspecao({ op, item, onConcluido, windowMode =
             </div>
 
             <div className="col-span-3">
-              <Label>Descrição do Defeito</Label>
-              <Input
+              <Label htmlFor="formularioinspecao-descricao-do-defeito">Descrição do Defeito</Label>
+              <Input id="formularioinspecao-descricao-do-defeito"
                 value={novoDefeito.descricao}
                 onChange={(e) => setNovoDefeito({ ...novoDefeito, descricao: e.target.value })}
-                placeholder="Descreva o defeito..."
+                placeholder="Descreva o defeito…"
               />
             </div>
           </div>
@@ -220,12 +220,12 @@ export default function FormularioInspecao({ op, item, onConcluido, windowMode =
       </Card>
 
       <div>
-        <Label>Observações Gerais</Label>
-        <Textarea
+        <Label htmlFor="formularioinspecao-observacoes-gerais">Observações Gerais</Label>
+        <Textarea id="formularioinspecao-observacoes-gerais"
           value={formData.observacoes}
           onChange={(e) => setFormData({ ...formData, observacoes: e.target.value })}
           rows={4}
-          placeholder="Detalhes da inspeção..."
+          placeholder="Detalhes da inspeção…"
         />
       </div>
 

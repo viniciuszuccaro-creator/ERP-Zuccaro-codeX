@@ -66,13 +66,13 @@ export default function SeletorProdutosProducao({ onSelecionarProduto, quantidad
   });
   const auditarSelecaoProduto = ({ produto, sucesso = true, descricao }) => {
     base44.entities.AuditLog.create({
-      usuario: user?.full_name || user?.email || "Usuario local",
+      usuario: user?.full_name || user?.email || "Usuário local",
       usuario_id: user?.id || null,
       empresa_id: empresaId,
       group_id: groupId,
       grupo_id: groupId,
-      acao: sucesso ? "SeleÃ§Ã£o" : "SeletorProdutoProducao.bloqueado",
-      modulo: "ProduÃ§Ã£o",
+      acao: sucesso ? "Seleção" : "SeletorProdutoProducao.bloqueado",
+      modulo: "Produção",
       entidade: "Produto",
       registro_id: produto?.id || null,
       tipo_auditoria: sucesso ? "ui" : "seguranca",
@@ -90,10 +90,10 @@ export default function SeletorProdutosProducao({ onSelecionarProduto, quantidad
 
   const handleSelecionarProduto = (produto) => {
     if (!contextoValido || !canSelectProduto) {
-      auditarSelecaoProduto({ produto, sucesso: false, descricao: "Tentativa de selecionar produto de produÃ§Ã£o sem contexto ou permissÃ£o." });
+      auditarSelecaoProduto({ produto, sucesso: false, descricao: "Tentativa de selecionar produto de produção sem contexto ou permissão." });
       return;
     }
-    auditarSelecaoProduto({ produto, descricao: "Produto de produÃ§Ã£o selecionado para OP." });
+    auditarSelecaoProduto({ produto, descricao: "Produto de produção selecionado para OP." });
     onSelecionarProduto && onSelecionarProduto(produto);
   };
 
@@ -111,19 +111,19 @@ export default function SeletorProdutosProducao({ onSelecionarProduto, quantidad
     return matchBusca && matchBitola && matchTipoAco;
   });
 
-  // EstatÃ­sticas
+  // Estatísticas
   const totalProdutos = produtos.length;
   const totalBitolas = produtos.filter(p => p.eh_bitola).length;
   const produtosComEstoque = produtos.filter(p => (p.estoque_disponivel || p.estoque_atual || 0) > 0).length;
 
   return (
     <div className="w-full h-full space-y-4" data-permission="Producao.OrdensProducao.visualizar" data-context-required="true">
-      {/* Header com EstatÃ­sticas */}
+      {/* Header com Estatísticas */}
       <Alert className="border-orange-300 bg-orange-50">
         <Factory className="w-5 h-5 text-orange-600" />
         <AlertDescription>
           <p className="font-semibold text-orange-900 mb-2">
-            ðŸ­ Produtos DisponÃ­veis para ProduÃ§Ã£o
+            ðŸ­ Produtos Disponíveis para Produção
           </p>
           <div className="flex gap-6 text-sm text-orange-800">
             <span>â€¢ Total: <strong>{totalProdutos}</strong></span>
@@ -136,19 +136,24 @@ export default function SeletorProdutosProducao({ onSelecionarProduto, quantidad
       {/* Filtros */}
       <div className="flex gap-3">
         <div className="flex-1 relative">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-slate-400" />
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-slate-400" aria-hidden />
           <Input
+            type="search"
+            autoComplete="off"
+            spellCheck={false}
+            aria-label="Buscar produto de produção por nome, código ou bitola"
             value={busca}
             disabled={!contextoValido || !canViewProdutos}
             data-permission="Estoque.Produtos.visualizar"
             data-context-required="true"
+            data-action="producao-produtos-busca"
             onChange={(e) => setBusca(e.target.value)}
-            placeholder="Buscar produto, cÃ³digo ou bitola..."
+            placeholder="Buscar produto, código ou bitola…"
             className="pl-10"
           />
         </div>
         <Select value={filtroBitola} onValueChange={setFiltroBitola} disabled={!contextoValido || !canViewProdutos}>
-          <SelectTrigger className="w-40">
+          <SelectTrigger className="w-40" aria-label="Filtrar tipo de produto de produção">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -158,11 +163,11 @@ export default function SeletorProdutosProducao({ onSelecionarProduto, quantidad
           </SelectContent>
         </Select>
         <Select value={filtroTipoAco} onValueChange={setFiltroTipoAco} disabled={!contextoValido || !canViewProdutos}>
-          <SelectTrigger className="w-32">
+          <SelectTrigger className="w-32" aria-label="Selecionar produto de produção">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="todos">Todos AÃ§os</SelectItem>
+            <SelectItem value="todos">Todos Aços</SelectItem>
             <SelectItem value="CA-25">CA-25</SelectItem>
             <SelectItem value="CA-50">CA-50</SelectItem>
             <SelectItem value="CA-60">CA-60</SelectItem>
@@ -182,16 +187,16 @@ export default function SeletorProdutosProducao({ onSelecionarProduto, quantidad
             {!contextoValido || !canViewProdutos ? (
               <div className="text-center py-12 text-slate-500">
                 <AlertTriangle className="w-16 h-16 text-slate-300 mx-auto mb-4" />
-                <p>Selecione contexto vÃ¡lido e confirme permissÃ£o para consultar produtos de Estoque.</p>
+                <p>Selecione contexto válido e confirme permissão para consultar produtos de Estoque.</p>
               </div>
             ) : isLoading ? (
               <div className="text-center py-12">
-                <p className="text-slate-500">Carregando produtos...</p>
+                <p className="text-slate-500" role="status" aria-live="polite" aria-busy="true">Carregando produtos...</p>
               </div>
             ) : produtosFiltrados.length === 0 ? (
               <div className="text-center py-12">
                 <Package className="w-16 h-16 text-slate-300 mx-auto mb-4" />
-                <p className="text-slate-500 font-semibold mb-2">Nenhum produto encontrado</p>
+                <p className="text-slate-500 font-semibold mb-2" role="status" aria-live="polite">Nenhum produto encontrado</p>
                 <p className="text-sm text-slate-400">
                   Ajuste os filtros ou cadastre novos produtos
                 </p>
@@ -241,7 +246,7 @@ export default function SeletorProdutosProducao({ onSelecionarProduto, quantidad
                         </p>
                         <p className="text-xs text-slate-500">
                           {estoqueInsuficiente ? 'âš ï¸ Insuficiente' :
-                           estoqueDisponivel > 0 ? 'âœ… DisponÃ­vel' :
+                           estoqueDisponivel > 0 ? 'âœ… Disponível' :
                            'âŒ Sem estoque'}
                         </p>
                       </div>
@@ -251,7 +256,7 @@ export default function SeletorProdutosProducao({ onSelecionarProduto, quantidad
                       <Alert className="border-red-300 bg-red-50 mt-3">
                         <AlertTriangle className="w-4 h-4 text-red-600" />
                         <AlertDescription className="text-xs text-red-800">
-                          NecessÃ¡rio: {quantidadeNecessaria} {produto.unidade_principal} â€¢
+                          Necessário: {quantidadeNecessaria} {produto.unidade_principal} â€¢
                           Faltam: {(quantidadeNecessaria - estoqueDisponivel).toFixed(2)} {produto.unidade_principal}
                         </AlertDescription>
                       </Alert>

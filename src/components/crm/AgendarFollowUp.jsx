@@ -95,8 +95,8 @@ Posso ajudar em algo? 😊`,
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label>Data/Hora do Follow-up *</Label>
-              <Input
+              <Label htmlFor="agendarfollowup-data-hora-do-follow-up">Data/Hora do Follow-up *</Label>
+              <Input id="agendarfollowup-data-hora-do-follow-up"
                 type="datetime-local"
                 value={followUp.data}
                 onChange={(e) => setFollowUp({ ...followUp, data: e.target.value })}
@@ -106,12 +106,12 @@ Posso ajudar em algo? 😊`,
             </div>
 
             <div>
-              <Label>Tipo *</Label>
+              <Label htmlFor="agendarfollowup-tipo">Tipo *</Label>
               <Select
                 value={followUp.tipo}
                 onValueChange={(value) => handleSelecionarTemplate(value)}
               >
-                <SelectTrigger>
+                <SelectTrigger id="agendarfollowup-tipo">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -145,13 +145,13 @@ Posso ajudar em algo? 😊`,
           </div>
 
           <div>
-            <Label>Mensagem/Roteiro *</Label>
-            <Textarea
+            <Label htmlFor="agendarfollowup-mensagem-roteiro">Mensagem/Roteiro *</Label>
+            <Textarea id="agendarfollowup-mensagem-roteiro"
               value={followUp.mensagem}
               onChange={(e) => setFollowUp({ ...followUp, mensagem: e.target.value })}
               rows={10}
               required
-              placeholder="Digite a mensagem ou roteiro do follow-up..."
+              placeholder="Digite a mensagem ou roteiro do follow-up…"
             />
             <p className="text-xs text-slate-500 mt-1">
               A mensagem será enviada automaticamente na data agendada

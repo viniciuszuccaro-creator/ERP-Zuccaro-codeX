@@ -37,7 +37,7 @@ export default function ModeloDocumentoForm({ modelo, modeloDocumento, onSubmit,
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!current.current.podeSalvar || current.current.identity !== identity || !scope.isCurrent()) {
-      toast.error('Contexto ou permissao indisponiveis. Reabra o modelo antes de salvar.');
+      toast.error('Contexto ou permissão indisponíveis. Reabra o modelo antes de salvar.');
       return;
     }
     try {
@@ -53,17 +53,17 @@ export default function ModeloDocumentoForm({ modelo, modeloDocumento, onSubmit,
     <form onSubmit={handleSubmit} className="space-y-4 p-4">
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>Nome do Modelo *</Label>
-          <Input
+          <Label htmlFor="modelodocumento-nome-do-modelo">Nome do Modelo *</Label>
+          <Input id="modelodocumento-nome-do-modelo"
             value={formData.nome_modelo}
             onChange={(e) => setFormData({ ...formData, nome_modelo: e.target.value })}
             required
           />
         </div>
         <div>
-          <Label>Tipo de Documento *</Label>
+          <Label htmlFor="modelodocumento-tipo-de-documento">Tipo de Documento *</Label>
           <Select value={formData.tipo_documento} onValueChange={(v) => setFormData({ ...formData, tipo_documento: v })}>
-            <SelectTrigger>
+            <SelectTrigger id="modelodocumento-tipo-de-documento">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -78,9 +78,9 @@ export default function ModeloDocumentoForm({ modelo, modeloDocumento, onSubmit,
 
       <div className="grid grid-cols-3 gap-4">
         <div>
-          <Label>Formato</Label>
+          <Label htmlFor="modelodocumento-formato">Formato</Label>
           <Select value={formData.formato_saida} onValueChange={(v) => setFormData({ ...formData, formato_saida: v })}>
-            <SelectTrigger>
+            <SelectTrigger id="modelodocumento-formato">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -91,9 +91,9 @@ export default function ModeloDocumentoForm({ modelo, modeloDocumento, onSubmit,
           </Select>
         </div>
         <div>
-          <Label>Tamanho Papel</Label>
+          <Label htmlFor="modelodocumento-tamanho-papel">Tamanho Papel</Label>
           <Select value={formData.tamanho_papel} onValueChange={(v) => setFormData({ ...formData, tamanho_papel: v })}>
-            <SelectTrigger>
+            <SelectTrigger id="modelodocumento-tamanho-papel">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -108,13 +108,13 @@ export default function ModeloDocumentoForm({ modelo, modeloDocumento, onSubmit,
           <Switch
             checked={formData.incluir_qrcode}
             onCheckedChange={(v) => setFormData({ ...formData, incluir_qrcode: v })}
-          />
+            aria-label="QR Code" />
         </div>
       </div>
 
       <div>
-        <Label>Descrição</Label>
-        <Textarea
+        <Label htmlFor="modelodocumento-descricao">Descrição</Label>
+        <Textarea id="modelodocumento-descricao"
           value={formData.descricao}
           onChange={(e) => setFormData({ ...formData, descricao: e.target.value })}
           rows={2}
@@ -126,7 +126,7 @@ export default function ModeloDocumentoForm({ modelo, modeloDocumento, onSubmit,
         <Switch
           checked={formData.ativo}
           onCheckedChange={(v) => setFormData({ ...formData, ativo: v })}
-        />
+          aria-label="Modelo Ativo" />
       </div>
 
       <Button type="submit" className="w-full bg-slate-600 hover:bg-slate-700">

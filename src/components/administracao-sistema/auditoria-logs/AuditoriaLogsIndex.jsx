@@ -22,7 +22,7 @@ export default function AuditoriaLogsIndex() {
   return (
     <div className="w-full h-full flex flex-col" data-permission="Sistema.Auditoria.visualizar">
       <Tabs defaultValue="painel" className="w-full h-full">
-        <TabsList className="flex flex-wrap gap-2">
+        <TabsList className="flex flex-wrap gap-2" aria-label="Abas de auditoria e logs">
           <TabsTrigger value="painel" data-action="AuditoriaLogs.tab.painel" data-permission="Sistema.Auditoria.visualizar">Painel</TabsTrigger>
           <TabsTrigger value="logs" data-action="AuditoriaLogs.tab.logs" data-permission="Sistema.Auditoria.visualizar">Logs</TabsTrigger>
           <TabsTrigger value="global" data-action="AuditoriaLogs.tab.global" data-permission="Sistema.Auditoria.visualizar">Global</TabsTrigger>
@@ -33,7 +33,7 @@ export default function AuditoriaLogsIndex() {
             <CardContent className="p-4 space-y-3 h-full">
               <div className="flex items-center gap-2">
                 <Select value={entidade} onValueChange={setEntidade}>
-                  <SelectTrigger className="w-56" data-action="AuditoriaLogs.filtroEntidade" data-permission="Sistema.Auditoria.visualizar">
+                  <SelectTrigger className="w-56" data-action="AuditoriaLogs.filtroEntidade" data-permission="Sistema.Auditoria.visualizar" aria-label="Entidade">
                     <SelectValue placeholder="Entidade" />
                   </SelectTrigger>
                   <SelectContent>

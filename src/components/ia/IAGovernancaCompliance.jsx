@@ -62,7 +62,7 @@ export default function IAGovernancaCompliance() {
   const auditarIA = async ({ acao, descricao, dadosNovos = null }) => {
     try {
       await createInContext('AuditLog', {
-        usuario: user?.full_name || user?.email || 'Usuario local',
+        usuario: user?.full_name || user?.email || 'Usuário local',
         usuario_id: user?.id || null,
         empresa_id: scope.empresa_id || null,
         group_id: scope.group_id || null,
@@ -74,7 +74,7 @@ export default function IAGovernancaCompliance() {
         data_hora: new Date().toISOString()
       });
     } catch (error) {
-      console.error('Falha ao auditar IA de governanca:', error);
+      console.error('Falha ao auditar IA de governança:', error);
       throw error;
     }
   };
@@ -108,11 +108,11 @@ export default function IAGovernancaCompliance() {
       assertIaUiContext({ groupId, empresaId, scopeType });
       if (!podeExecutar) {
         await auditarIA({
-          acao: 'Bloqueio por permissao',
-          descricao: 'Tentativa de executar IA de governanca sem permissao.',
+          acao: 'Bloqueio por permissão',
+          descricao: 'Tentativa de executar IA de governança sem permissão.',
           dadosNovos: scope
         });
-        throw new Error('Sem permissao para executar analise de governanca.');
+        throw new Error('Sem permissão para executar análise de governança.');
       }
       setAnalisando(true);
 
@@ -122,7 +122,7 @@ export default function IAGovernancaCompliance() {
         tipo_ia: 'IA_Governanca',
         contexto_execucao: 'Sistema',
         entidade_relacionada: 'PerfilAcesso',
-        acao_sugerida: `Analise SoD: ${sugestao.total_conflitos} conflito(s) sugeridos (sem gravacao automatica)`,
+        acao_sugerida: `Análise SoD: ${sugestao.total_conflitos} conflito(s) sugeridos (sem gravação automática)`,
         confianca_ia: 95,
         ...scope,
         dados_entrada: { perfis: perfis.length, usuarios: usuarios.length },
@@ -130,8 +130,8 @@ export default function IAGovernancaCompliance() {
       }));
 
       await auditarIA({
-        acao: 'Analise IA Governanca',
-        descricao: 'Analise de governanca gerou sugestoes sem alterar PerfilAcesso.',
+        acao: 'Análise IA Governança',
+        descricao: 'Análise de governança gerou sugestões sem alterar PerfilAcesso.',
         dadosNovos: { ...sugestao, ...scope }
       });
 
@@ -145,18 +145,18 @@ export default function IAGovernancaCompliance() {
     },
     onError: (error) => {
       setAnalisando(false);
-      toast.error(error.message || 'Erro ao executar analise de governanca.');
+      toast.error(error.message || 'Erro ao executar análise de governança.');
     }
   });
 
   const gravarConflitosMutation = useMutation({
     mutationFn: async () => {
       assertIaUiContext({ groupId, empresaId, scopeType });
-      if (!podeExecutar) throw new Error('Sem permissao para gravar conflitos SoD.');
+      if (!podeExecutar) throw new Error('Sem permissão para gravar conflitos SoD.');
       const lista = resultadoAnalise?.sugestoes_perfis || [];
       if (!lista.length) throw new Error('Nenhuma sugestao para gravar.');
       if (!requireIaHumanConfirm(`Gravar conflitos SoD em ${lista.length} perfil(is)? Isso altera PerfilAcesso.`)) {
-        throw new Error('Gravacao cancelada.');
+        throw new Error('Gravação cancelada.');
       }
       for (const item of lista) {
         await updateInContext('PerfilAcesso', item.perfil_id, {
@@ -171,7 +171,7 @@ export default function IAGovernancaCompliance() {
           contexto_execucao: 'Sistema',
           entidade_relacionada: 'PerfilAcesso',
           entidade_id: item.perfil_id,
-          acao_sugerida: `Conflitos SoD gravados no perfil "${item.nome_perfil}" apos confirmacao`,
+          acao_sugerida: `Conflitos SoD gravados no perfil "${item.nome_perfil}" após confirmação`,
           confianca_ia: 95,
           ...scope,
           dados_saida: { conflitos: item.conflitos },
@@ -179,7 +179,7 @@ export default function IAGovernancaCompliance() {
       }
       await auditarIA({
         acao: 'Gravar SoD',
-        descricao: 'Conflitos SoD gravados apos confirmacao humana.',
+        descricao: 'Conflitos SoD gravados após confirmação humana.',
         dadosNovos: { perfis: lista.length },
       });
       return lista.length;
@@ -377,7 +377,7 @@ export default function IAGovernancaCompliance() {
           ) : (
             <div className="text-center py-8 text-slate-500">
               <CheckCircle className="w-12 h-12 mx-auto mb-2 text-green-500" />
-              <p>Nenhum conflito de SoD detectado</p>
+              <p role="status" aria-live="polite">Nenhum conflito de SoD detectado</p>
             </div>
           )}
         </CardContent>

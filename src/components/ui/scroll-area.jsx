@@ -19,10 +19,16 @@ const ScrollArea = React.forwardRef(({ className, children, ...props }, ref) => 
 ScrollArea.displayName = ScrollAreaPrimitive.Root.displayName
 
 /** @type {React.ForwardRefExoticComponent<React.ComponentPropsWithoutRef<typeof ScrollAreaPrimitive.ScrollAreaScrollbar> & React.RefAttributes<HTMLDivElement>>} */
-const ScrollBar = React.forwardRef(({ className, orientation = "vertical", ...props }, ref) => (
+const ScrollBar = React.forwardRef(({
+  className,
+  orientation = "vertical",
+  "aria-label": ariaLabel,
+  ...props
+}, ref) => (
   <ScrollAreaPrimitive.ScrollAreaScrollbar
     ref={ref}
     orientation={orientation}
+    aria-label={ariaLabel ?? (orientation === "vertical" ? "Rolagem vertical" : "Rolagem horizontal")}
     className={cn(
       "flex touch-none select-none transition-colors",
       orientation === "vertical" &&

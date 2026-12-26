@@ -234,7 +234,7 @@ export default function PainelDinamicoFornecedor({ fornecedor, isOpen, onClose, 
               ) : (
                 <div className="text-center py-8 text-slate-500">
                   <Package className="w-12 h-12 mx-auto mb-2 opacity-30" />
-                  <p className="text-sm">Nenhuma ordem de compra registrada</p>
+                  <p className="text-sm" role="status" aria-live="polite">Nenhuma ordem de compra registrada</p>
                 </div>
               )}
             </div>
@@ -307,7 +307,7 @@ export default function PainelDinamicoFornecedor({ fornecedor, isOpen, onClose, 
               ) : (
                 <div className="text-center py-8 text-slate-500">
                   <Star className="w-12 h-12 mx-auto mb-2 opacity-30" />
-                  <p className="text-sm">Nenhuma avaliação registrada</p>
+                  <p className="text-sm" role="status" aria-live="polite">Nenhuma avaliação registrada</p>
                 </div>
               )}
           </div>
@@ -323,6 +323,7 @@ export default function PainelDinamicoFornecedor({ fornecedor, isOpen, onClose, 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-[1180px] max-h-[620px] overflow-y-auto">
+        <DialogTitle className="sr-only">Painel dinâmico do fornecedor</DialogTitle>
         {content}
       </DialogContent>
     </Dialog>

@@ -37,14 +37,14 @@ export default function SessionsSecurityTab({ formData, setFormData, controlesDe
   checked={formData.sessao_unica}
   disabled={controlesDesabilitados}
   onCheckedChange={(checked) => setFormData({...formData, sessao_unica: checked})}
-  />
+  aria-label="Sessão Única" />
   </div>
 
   {!formData.sessao_unica && (
   <div>
-  <Label>Sessões Simultâneas Máximas</Label>
-  <Input
-  type="number"
+  <Label htmlFor="sessionssecurity-sessoes-simultaneas-maximas">Sessões Simultâneas Máximas</Label>
+  <Input id="sessionssecurity-sessoes-simultaneas-maximas"
+  type="number" inputMode="numeric"
   min="1"
   max="10"
   value={formData.sessoes_simultaneas_max}
@@ -59,9 +59,9 @@ export default function SessionsSecurityTab({ formData, setFormData, controlesDe
 
   <div className="grid grid-cols-2 gap-4">
   <div>
-  <Label>Timeout Inatividade (min)</Label>
-  <Input
-  type="number"
+  <Label htmlFor="sessionssecurity-timeout-inatividade-min">Timeout Inatividade (min)</Label>
+  <Input id="sessionssecurity-timeout-inatividade-min"
+  type="number" inputMode="numeric"
   min="5"
   max="480"
   value={formData.timeout_inatividade_minutos}
@@ -74,9 +74,9 @@ export default function SessionsSecurityTab({ formData, setFormData, controlesDe
   </div>
 
   <div>
-  <Label>Timeout Absoluto (horas)</Label>
-  <Input
-  type="number"
+  <Label htmlFor="sessionssecurity-timeout-absoluto-horas">Timeout Absoluto (horas)</Label>
+  <Input id="sessionssecurity-timeout-absoluto-horas"
+  type="number" inputMode="numeric"
   min="1"
   max="168"
   value={formData.timeout_absoluto_horas}
@@ -99,7 +99,7 @@ export default function SessionsSecurityTab({ formData, setFormData, controlesDe
   checked={formData.encerrar_sessoes_antigas_auto}
   disabled={controlesDesabilitados}
   onCheckedChange={(checked) => setFormData({...formData, encerrar_sessoes_antigas_auto: checked})}
-  />
+  aria-label="Encerrar Sessões Antigas Automaticamente" />
   </div>
   </CardContent>
   </Card>

@@ -49,7 +49,7 @@ export default function LiveMap({ posicao, entregaId, height = 340, contextoVali
     <div className="w-full rounded-lg border overflow-hidden" style={{ height }} data-permission="Expedicao.PainelLogistico.visualizar" data-context-required="true">
       {(!contextoValido || !canView) && (
         <div className="h-full w-full flex items-center justify-center bg-red-50 px-4 text-center text-sm text-red-800">
-          {!contextoValido ? 'Selecione grupo/empresa para visualizar o mapa ao vivo.' : 'Seu perfil nao tem permissao para visualizar o mapa ao vivo.'}
+          {!contextoValido ? 'Selecione grupo/empresa para visualizar o mapa ao vivo.' : 'Seu perfil não tem permissão para visualizar o mapa ao vivo.'}
         </div>
       )}
       {(contextoValido && canView) && (

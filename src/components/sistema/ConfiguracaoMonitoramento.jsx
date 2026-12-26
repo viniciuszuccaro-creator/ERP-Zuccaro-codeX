@@ -140,7 +140,7 @@ export default function ConfiguracaoMonitoramento({ empresaId, grupoId }) {
       return;
     }
     if (!podeEditarMonitoramento) {
-      toast.error('Sem permissao para editar configuracoes de monitoramento.');
+      toast.error('Sem permissão para editar configurações de monitoramento.');
       return;
     }
     setSalvando(true);
@@ -178,7 +178,7 @@ export default function ConfiguracaoMonitoramento({ empresaId, grupoId }) {
       </Alert>
 
       <Tabs defaultValue="geral" className="w-full">
-        <TabsList className="grid w-full grid-cols-4">
+        <TabsList className="grid w-full grid-cols-4" aria-label="Abas de configuração de monitoramento">
           <TabsTrigger value="geral" data-action="Monitoramento.tab.geral">
             <Settings className="w-4 h-4 mr-2" />
             Geral
@@ -213,16 +213,16 @@ export default function ConfiguracaoMonitoramento({ empresaId, grupoId }) {
                   data-action="Monitoramento.ativo"
                   checked={formData.ativo}
                   onCheckedChange={(checked) => setFormData({...formData, ativo: checked})}
-                />
+                  aria-label="Monitoramento Ativo" />
               </div>
 
               <div>
-                <Label>Nível de Monitoramento</Label>
+                <Label htmlFor="configuracaomoni-nivel-de-monitoramento">Nível de Monitoramento</Label>
                 <Select
                   value={formData.nivel_monitoramento}
                   onValueChange={(value) => setFormData({...formData, nivel_monitoramento: value})}
                 >
-                  <SelectTrigger data-action="Monitoramento.nivel">
+                  <SelectTrigger data-action="Monitoramento.nivel" id="configuracaomoni-nivel-de-monitoramento">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -239,9 +239,9 @@ export default function ConfiguracaoMonitoramento({ empresaId, grupoId }) {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label>Intervalo de Coleta (segundos)</Label>
-                  <Input
-                    type="number"
+                  <Label htmlFor="configuracaomonito-intervalo-de-coleta-segundos">Intervalo de Coleta (segundos)</Label>
+                  <Input id="configuracaomonito-intervalo-de-coleta-segundos"
+                    type="number" inputMode="numeric"
                     min="10"
                     max="300"
                     value={formData.intervalo_coleta_segundos}
@@ -250,9 +250,9 @@ export default function ConfiguracaoMonitoramento({ empresaId, grupoId }) {
                 </div>
 
                 <div>
-                  <Label>Retenção de Logs (dias)</Label>
-                  <Input
-                    type="number"
+                  <Label htmlFor="configuracaomonito-retencao-de-logs-dias">Retenção de Logs (dias)</Label>
+                  <Input id="configuracaomonito-retencao-de-logs-dias"
+                    type="number" inputMode="numeric"
                     min="7"
                     max="365"
                     value={formData.retencao_logs_dias}
@@ -271,7 +271,7 @@ export default function ConfiguracaoMonitoramento({ empresaId, grupoId }) {
                     data-action="Monitoramento.monitorarQueries"
                     checked={formData.monitorar_queries}
                     onCheckedChange={(checked) => setFormData({...formData, monitorar_queries: checked})}
-                  />
+                    aria-label="Monitorar Queries" />
                 </div>
 
                 <div className="flex items-center justify-between">
@@ -283,7 +283,7 @@ export default function ConfiguracaoMonitoramento({ empresaId, grupoId }) {
                     data-action="Monitoramento.monitorarApis"
                     checked={formData.monitorar_apis}
                     onCheckedChange={(checked) => setFormData({...formData, monitorar_apis: checked})}
-                  />
+                    aria-label="Monitorar APIs" />
                 </div>
 
                 <div className="flex items-center justify-between">
@@ -295,7 +295,7 @@ export default function ConfiguracaoMonitoramento({ empresaId, grupoId }) {
                     data-action="Monitoramento.monitorarIntegracao"
                     checked={formData.monitorar_integracao}
                     onCheckedChange={(checked) => setFormData({...formData, monitorar_integracao: checked})}
-                  />
+                    aria-label="Monitorar Integrações" />
                 </div>
 
                 <div className="flex items-center justify-between">
@@ -307,7 +307,7 @@ export default function ConfiguracaoMonitoramento({ empresaId, grupoId }) {
                     data-action="Monitoramento.monitorarExports"
                     checked={formData.monitorar_exports}
                     onCheckedChange={(checked) => setFormData({...formData, monitorar_exports: checked})}
-                  />
+                    aria-label="Monitorar Exportações" />
                 </div>
               </div>
             </CardContent>
@@ -330,9 +330,9 @@ export default function ConfiguracaoMonitoramento({ empresaId, grupoId }) {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label className="text-xs">Query Lenta (ms)</Label>
-                  <Input
-                    type="number"
+                  <Label htmlFor="configuracaomonito-query-lenta-ms" className="text-xs">Query Lenta (ms)</Label>
+                  <Input id="configuracaomonito-query-lenta-ms"
+                    type="number" inputMode="numeric"
                     value={formData.thresholds?.query_lenta_ms || 1000}
                     onChange={(e) => setFormData({
                       ...formData,
@@ -342,9 +342,9 @@ export default function ConfiguracaoMonitoramento({ empresaId, grupoId }) {
                 </div>
 
                 <div>
-                  <Label className="text-xs">API Lenta (ms)</Label>
-                  <Input
-                    type="number"
+                  <Label htmlFor="configuracaomonito-api-lenta-ms" className="text-xs">API Lenta (ms)</Label>
+                  <Input id="configuracaomonito-api-lenta-ms"
+                    type="number" inputMode="numeric"
                     value={formData.thresholds?.api_lenta_ms || 2000}
                     onChange={(e) => setFormData({
                       ...formData,
@@ -354,9 +354,9 @@ export default function ConfiguracaoMonitoramento({ empresaId, grupoId }) {
                 </div>
 
                 <div>
-                  <Label className="text-xs">Page Load Lenta (ms)</Label>
-                  <Input
-                    type="number"
+                  <Label htmlFor="configuracaomonito-page-load-lenta-ms" className="text-xs">Page Load Lenta (ms)</Label>
+                  <Input id="configuracaomonito-page-load-lenta-ms"
+                    type="number" inputMode="numeric"
                     value={formData.thresholds?.page_load_lenta_ms || 3000}
                     onChange={(e) => setFormData({
                       ...formData,
@@ -366,9 +366,9 @@ export default function ConfiguracaoMonitoramento({ empresaId, grupoId }) {
                 </div>
 
                 <div>
-                  <Label className="text-xs">Export Lento (ms)</Label>
-                  <Input
-                    type="number"
+                  <Label htmlFor="configuracaomonito-export-lento-ms" className="text-xs">Export Lento (ms)</Label>
+                  <Input id="configuracaomonito-export-lento-ms"
+                    type="number" inputMode="numeric"
                     value={formData.thresholds?.export_lento_ms || 10000}
                     onChange={(e) => setFormData({
                       ...formData,
@@ -378,9 +378,9 @@ export default function ConfiguracaoMonitoramento({ empresaId, grupoId }) {
                 </div>
 
                 <div>
-                  <Label className="text-xs">CPU Alta (%)</Label>
-                  <Input
-                    type="number"
+                  <Label htmlFor="configuracaomonito-cpu-alta" className="text-xs">CPU Alta (%)</Label>
+                  <Input id="configuracaomonito-cpu-alta"
+                    type="number" inputMode="decimal"
                     min="50"
                     max="100"
                     value={formData.thresholds?.cpu_alta_percent || 80}
@@ -392,9 +392,9 @@ export default function ConfiguracaoMonitoramento({ empresaId, grupoId }) {
                 </div>
 
                 <div>
-                  <Label className="text-xs">Memória Alta (%)</Label>
-                  <Input
-                    type="number"
+                  <Label htmlFor="configuracaomonito-memoria-alta" className="text-xs">Memória Alta (%)</Label>
+                  <Input id="configuracaomonito-memoria-alta"
+                    type="number" inputMode="decimal"
                     min="50"
                     max="100"
                     value={formData.thresholds?.memoria_alta_percent || 85}
@@ -406,9 +406,9 @@ export default function ConfiguracaoMonitoramento({ empresaId, grupoId }) {
                 </div>
 
                 <div>
-                  <Label className="text-xs">Taxa de Erro Máxima (%)</Label>
-                  <Input
-                    type="number"
+                  <Label htmlFor="configuracaomonito-taxa-de-erro-maxima" className="text-xs">Taxa de Erro Máxima (%)</Label>
+                  <Input id="configuracaomonito-taxa-de-erro-maxima"
+                    type="number" inputMode="decimal"
                     min="0"
                     max="100"
                     value={formData.thresholds?.taxa_erro_percent || 5}
@@ -420,9 +420,9 @@ export default function ConfiguracaoMonitoramento({ empresaId, grupoId }) {
                 </div>
 
                 <div>
-                  <Label className="text-xs">Disponibilidade Mínima (%)</Label>
-                  <Input
-                    type="number"
+                  <Label htmlFor="configuracaomonito-disponibilidade-minima" className="text-xs">Disponibilidade Mínima (%)</Label>
+                  <Input id="configuracaomonito-disponibilidade-minima"
+                    type="number" inputMode="decimal"
                     min="90"
                     max="100"
                     step="0.1"
@@ -457,7 +457,7 @@ export default function ConfiguracaoMonitoramento({ empresaId, grupoId }) {
                   data-action="Monitoramento.alertasAutomaticos"
                   checked={formData.gerar_alertas_automaticos}
                   onCheckedChange={(checked) => setFormData({...formData, gerar_alertas_automaticos: checked})}
-                />
+                  aria-label="Gerar Alertas Automáticos" />
               </div>
 
               <div className="flex items-center justify-between">
@@ -469,13 +469,13 @@ export default function ConfiguracaoMonitoramento({ empresaId, grupoId }) {
                   data-action="Monitoramento.notificarEmail"
                   checked={formData.notificar_email}
                   onCheckedChange={(checked) => setFormData({...formData, notificar_email: checked})}
-                />
+                  aria-label="Notificar por E-mail" />
               </div>
 
               {formData.notificar_email && (
                 <div>
-                  <Label>E-mails para Notificação</Label>
-                  <Input
+                  <Label htmlFor="configuracaomonito-e-mails-para-notificacao">E-mails para Notificação</Label>
+                  <Input id="configuracaomonito-e-mails-para-notificacao"
                     placeholder="admin@empresa.com, ti@empresa.com"
                     value={(formData.emails_notificacao || []).join(', ')}
                     onChange={(e) => setFormData({
@@ -498,14 +498,14 @@ export default function ConfiguracaoMonitoramento({ empresaId, grupoId }) {
                   data-action="Monitoramento.agruparAlertas"
                   checked={formData.agrupar_alertas_similares}
                   onCheckedChange={(checked) => setFormData({...formData, agrupar_alertas_similares: checked})}
-                />
+                  aria-label="Agrupar Alertas Similares" />
               </div>
 
               {formData.agrupar_alertas_similares && (
                 <div>
-                  <Label>Janela de Agrupamento (minutos)</Label>
-                  <Input
-                    type="number"
+                  <Label htmlFor="configuracaomonito-janela-de-agrupamento-minutos">Janela de Agrupamento (minutos)</Label>
+                  <Input id="configuracaomonito-janela-de-agrupamento-minutos"
+                    type="number" inputMode="numeric"
                     min="5"
                     max="60"
                     value={formData.janela_agrupamento_minutos}
@@ -523,7 +523,7 @@ export default function ConfiguracaoMonitoramento({ empresaId, grupoId }) {
                   data-action="Monitoramento.alertarApenasCriticos"
                   checked={formData.alertar_apenas_criticos}
                   onCheckedChange={(checked) => setFormData({...formData, alertar_apenas_criticos: checked})}
-                />
+                  aria-label="Alertar Apenas Críticos" />
               </div>
             </CardContent>
           </Card>
@@ -548,14 +548,14 @@ export default function ConfiguracaoMonitoramento({ empresaId, grupoId }) {
                   data-action="Monitoramento.ia.detectarAnomalias"
                   checked={formData.detectar_anomalias_ia}
                   onCheckedChange={(checked) => setFormData({...formData, detectar_anomalias_ia: checked})}
-                />
+                  aria-label="Detectar Anomalias com IA" />
               </div>
 
               {formData.detectar_anomalias_ia && (
                 <div>
-                  <Label>Confiança Mínima IA (%)</Label>
-                  <Input
-                    type="number"
+                  <Label htmlFor="configuracaomonito-confianca-minima-ia">Confiança Mínima IA (%)</Label>
+                  <Input id="configuracaomonito-confianca-minima-ia"
+                    type="number" inputMode="decimal"
                     min="50"
                     max="100"
                     value={formData.ia_confianca_minima}
@@ -573,7 +573,7 @@ export default function ConfiguracaoMonitoramento({ empresaId, grupoId }) {
                   data-action="Monitoramento.profilingAtivo"
                   checked={formData.profiling_ativo}
                   onCheckedChange={(checked) => setFormData({...formData, profiling_ativo: checked})}
-                />
+                  aria-label="Profiling Ativo" />
               </div>
 
               <div className="flex items-center justify-between">
@@ -585,14 +585,14 @@ export default function ConfiguracaoMonitoramento({ empresaId, grupoId }) {
                   data-action="Monitoramento.samplearRequisicoes"
                   checked={formData.samplear_requisicoes}
                   onCheckedChange={(checked) => setFormData({...formData, samplear_requisicoes: checked})}
-                />
+                  aria-label="Samplear Requisições" />
               </div>
 
               {formData.samplear_requisicoes && (
                 <div>
-                  <Label>Taxa de Amostragem (%)</Label>
-                  <Input
-                    type="number"
+                  <Label htmlFor="configuracaomonito-taxa-de-amostragem">Taxa de Amostragem (%)</Label>
+                  <Input id="configuracaomonito-taxa-de-amostragem"
+                    type="number" inputMode="decimal"
                     min="1"
                     max="100"
                     value={formData.taxa_amostragem_percent || 100}

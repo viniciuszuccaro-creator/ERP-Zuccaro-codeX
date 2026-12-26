@@ -4,17 +4,21 @@ import fs from 'node:fs';
 import ts from 'typescript';
 import {assertPortalTituloDoCliente} from '../src/components/lib/portalClientePolicy.js';
 import {consolidation84Hunks,consolidation84Remainder} from './helpers/consolidation84Remainder.js';
+import {portalBoletosPresentationRemainder} from './helpers/portalBoletosPresentationRemainder.js';
+import {portalDocumentsPresentationRemainder} from './helpers/portalDocumentsPresentationRemainder.js';
 const docs='src/components/portal/DocumentosCliente.jsx',boletos='src/components/portal/BoletosList.jsx';
 const title={id:'synthetic-title',cliente_id:'synthetic-client',pix_copia_cola:'synthetic-existing-pix'};
 function callback(file,name,previous=false){
- let text=fs.readFileSync(file,'utf8');if(previous)text=consolidation84Remainder(file,text);
+ let text=fs.readFileSync(file,'utf8');if(previous)text=consolidation84Remainder(file, portalDocumentsPresentationRemainder(text));
  const ast=ts.createSourceFile(file,text,ts.ScriptTarget.Latest,true,ts.ScriptKind.JSX);let result;
  const visit=node=>{if(ts.isVariableDeclaration(node)&&node.name.getText(ast)===name)result=node.initializer.getText(ast);if(name==='fatura'&&ts.isJsxAttribute(node)&&node.name.getText(ast)==='onClick'&&node.initializer?.getText(ast).includes('conta.url_fatura'))result=node.initializer.expression.getText(ast);ts.forEachChild(node,visit);};visit(ast);assert.ok(result,name);return result;
 }
 const bind=(source,deps)=>new Function(...Object.keys(deps),`return (${source});`)(...Object.values(deps));
 function fixture(){const events=[];return {events,deps:{assertPortalTituloDoCliente,clienteId:title.cliente_id,cliente:{id:title.cliente_id},isSafeHttpUrl:value=>typeof value==='string'&&value.startsWith('https://synthetic.invalid/'),window:{open:(...args)=>events.push(['open',...args])},navigator:{clipboard:{writeText:async value=>events.push(['clipboard',value])}},toast:{success:()=>events.push(['success']),error:()=>events.push(['error']),message:()=>events.push(['line'])},emitirSegundaVia:{mutate:()=>events.push(['mutate']),mutateAsync:async()=>{events.push(['mutateAsync']);return title;}}}};}
 for(const file of [docs,boletos])test(file+': full stage83 source retained outside exact action hunks',()=>{
- const source=fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n');consolidation84Remainder(file,source);assert.throws(()=>consolidation84Remainder(file,source+'\n// unrelated'));
+ const current=fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n');
+ const source=(file===docs?portalDocumentsPresentationRemainder:portalBoletosPresentationRemainder)(current);
+ consolidation84Remainder(file,source);assert.throws(()=>consolidation84Remainder(file,source+'\n// unrelated'));
  for(const [after] of consolidation84Hunks[file].hunks){assert.throws(()=>consolidation84Remainder(file,source.replace(after,'')));assert.throws(()=>consolidation84Remainder(file,source+after));}
 });
 test('counterproof: previous direct boleto callback opened a foreign title',()=>{

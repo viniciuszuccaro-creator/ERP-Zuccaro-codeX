@@ -34,7 +34,7 @@ export default function ParametroRoteirizacaoForm({ parametro, onSubmit, windowM
       return;
     }
     if (!podeSalvar) {
-      alert('Sem permissao para salvar parametros de roteirizacao.');
+      alert('Sem permissão para salvar parâmetros de roteirização.');
       return;
     }
     onSubmit({
@@ -67,7 +67,7 @@ export default function ParametroRoteirizacaoForm({ parametro, onSubmit, windowM
                   data-permission="Cadastros.ParametroRoteirizacao.ia"
                   data-action="alternar-ia-roteirizacao"
                   data-sensitive
-                />
+                  aria-label="Usar IA para Otimização" />
               </div>
               <div className="flex items-center justify-between">
                 <Label>Considerar Janela Horário</Label>
@@ -78,7 +78,7 @@ export default function ParametroRoteirizacaoForm({ parametro, onSubmit, windowM
                   data-permission="Cadastros.ParametroRoteirizacao.editar"
                   data-action="alternar-janela-horario-roteirizacao"
                   data-sensitive
-                />
+                  aria-label="Considerar Janela Horário" />
               </div>
               <div className="flex items-center justify-between">
                 <Label>Priorizar Urgência</Label>
@@ -89,7 +89,7 @@ export default function ParametroRoteirizacaoForm({ parametro, onSubmit, windowM
                   data-permission="Cadastros.ParametroRoteirizacao.editar"
                   data-action="alternar-urgencia-roteirizacao"
                   data-sensitive
-                />
+                  aria-label="Priorizar Urgência" />
               </div>
               <div className="flex items-center justify-between">
                 <Label>Agrupar por Região</Label>
@@ -100,15 +100,15 @@ export default function ParametroRoteirizacaoForm({ parametro, onSubmit, windowM
                   data-permission="Cadastros.ParametroRoteirizacao.editar"
                   data-action="alternar-regiao-roteirizacao"
                   data-sensitive
-                />
+                  aria-label="Agrupar por Região" />
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label>Distância Máxima (km)</Label>
-                <Input
-                  type="number"
+                <Label htmlFor="parametroroteiriza-distancia-maxima-km">Distância Máxima (km)</Label>
+                <Input id="parametroroteiriza-distancia-maxima-km"
+                  type="number" inputMode="numeric"
                   value={formData.distancia_maxima_km}
                   onChange={(e) => setFormData({ ...formData, distancia_maxima_km: parseFloat(e.target.value) })}
                   disabled={!podeSalvar}
@@ -118,9 +118,9 @@ export default function ParametroRoteirizacaoForm({ parametro, onSubmit, windowM
                 />
               </div>
               <div>
-                <Label>Tempo Médio Entrega (min)</Label>
-                <Input
-                  type="number"
+                <Label htmlFor="parametroroteiriza-tempo-medio-entrega-min">Tempo Médio Entrega (min)</Label>
+                <Input id="parametroroteiriza-tempo-medio-entrega-min"
+                  type="number" inputMode="numeric"
                   value={formData.tempo_medio_entrega_minutos}
                   onChange={(e) => setFormData({ ...formData, tempo_medio_entrega_minutos: parseInt(e.target.value) })}
                   disabled={!podeSalvar}

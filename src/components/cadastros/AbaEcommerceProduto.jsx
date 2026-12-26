@@ -117,7 +117,7 @@ export default function AbaEcommerceProduto({ formData, setFormData }) {
                   exibir_no_site: v,
                   exibir_site: v,
                 }))}
-              />
+                aria-label="Exibir no Site" />
             </div>
 
             <div className="flex items-center justify-between p-4 bg-white rounded-lg border">
@@ -132,7 +132,7 @@ export default function AbaEcommerceProduto({ formData, setFormData }) {
                   exibir_no_marketplace: v,
                   exibir_marketplace: v,
                 }))}
-              />
+                aria-label="Sincronizar com Marketplace" />
             </div>
           </div>
         </CardContent>
@@ -163,8 +163,9 @@ export default function AbaEcommerceProduto({ formData, setFormData }) {
             <Textarea
               value={formData.descricao_seo || ''}
               onChange={(e) => setFormData(prev => ({...prev, descricao_seo: e.target.value}))}
-              placeholder="Descrição detalhada para SEO (150-250 palavras)..."
+              placeholder="Descrição detalhada para SEO (150-250 palavras)…"
               className="min-h-[150px]"
+              aria-label="Descrição SEO do produto"
             />
 
             <p className="text-xs text-slate-500">
@@ -221,9 +222,9 @@ export default function AbaEcommerceProduto({ formData, setFormData }) {
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label>Estoque Mínimo Online</Label>
-                <Input
-                  type="number"
+                <Label htmlFor="abaecommerceprodut-estoque-minimo-online">Estoque Mínimo Online</Label>
+                <Input id="abaecommerceprodut-estoque-minimo-online"
+                  type="number" inputMode="numeric"
                   value={formData.estoque_minimo_online || 0}
                   onChange={(e) => setFormData(prev => ({
                     ...prev, 
@@ -237,9 +238,9 @@ export default function AbaEcommerceProduto({ formData, setFormData }) {
               </div>
 
               <div>
-                <Label>Estoque Máximo Online</Label>
-                <Input
-                  type="number"
+                <Label htmlFor="abaecommerceprodut-estoque-maximo-online">Estoque Máximo Online</Label>
+                <Input id="abaecommerceprodut-estoque-maximo-online"
+                  type="number" inputMode="numeric"
                   value={formData.estoque_maximo_online || 0}
                   onChange={(e) => setFormData(prev => ({
                     ...prev, 
@@ -261,8 +262,8 @@ export default function AbaEcommerceProduto({ formData, setFormData }) {
         <Card>
           <CardContent className="p-6 space-y-4">
             <div>
-              <Label>URL Amigável (Slug)</Label>
-              <Input
+              <Label htmlFor="abaecommerceprodut-url-amigavel-slug">URL Amigável (Slug)</Label>
+              <Input id="abaecommerceprodut-url-amigavel-slug"
                 value={formData.slug_site || ''}
                 onChange={(e) => setFormData(prev => ({
                   ...prev, 

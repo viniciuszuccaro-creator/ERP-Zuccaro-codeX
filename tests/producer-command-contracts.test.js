@@ -1,3 +1,4 @@
+import {producerPresentationRemainder} from './helpers/producerPresentationRemainder.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -19,7 +20,7 @@ for(const [file,before,runtime] of [
  [nfe,'49c6ca692fac18c707ec3600e9d1f8a1025bda895a4869e442e5421da161b06c','17de7a3fd143ecbb1f6da45e449d84abdc39287f0b72569b6765b43af34d38cc'],
  [whatsapp,'963e1e8b0222b69cf3222fbe0f4cbd72aa8abb3823d2cb80f70140c815938cad','a5c549bc4101631694410e64dafdffb23b38a45eba7ff31d001fd1211df34606'],
 ])test(`${file}: whole prior source outside exact producer annotations and emitted JS retained`,()=>{
- const source=read(file);let previous=source;
+ const source=producerPresentationRemainder(file,read(file));let previous=source;
  for(const annotation of annotations.get(file)){assert.equal(previous.split(annotation).length,2);previous=previous.replace(annotation,'');}
  assert.equal(hash(previous),before);assert.equal(hash(emit(source)),runtime);assert.equal(emit(source),emit(previous));
 });
@@ -74,8 +75,8 @@ function fiscal({context=true,allowed=true,auditFailure=false}={}){
 }
 for(const [label,setting,reason] of [['context',{context:false},'contexto_obrigatorio'],['permission',{allowed:false},'permissao_negada']])test(`actual NF-e processing and confirmation retain ${label} block`,async()=>{
  const h=fiscal(setting);
- await assert.rejects(()=>h.process(new File([''],'synthetic.xml')),/grupo e empresa|permissao/);
- await assert.rejects(()=>h.confirm({simulacao:true,nfe:{numero:'synthetic',chave:'synthetic'}}),/grupo e empresa|permissao/);
+ await assert.rejects(()=>h.process(new File([''],'synthetic.xml')),/grupo e empresa|Sem permissão para processar NF-e de recebimento/);
+ await assert.rejects(()=>h.confirm({simulacao:true,nfe:{numero:'synthetic',chave:'synthetic'}}),/grupo e empresa|Sem permissão para confirmar recebimento por NF-e/);
  assert.deepEqual(h.audits.map(event=>event.motivo),[reason,reason]);assert.deepEqual(h.updates,[]);
 });
 test('actual local producer is still simulated and cannot be confirmed as a fiscal receipt',async()=>{

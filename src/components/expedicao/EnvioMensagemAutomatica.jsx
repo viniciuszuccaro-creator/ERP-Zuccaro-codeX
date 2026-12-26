@@ -172,7 +172,7 @@ export default function EnvioMensagemAutomatica({ entrega, tipo = "saida_entrega
       <CardContent className="p-6 space-y-4">
         {(!contextoValido || !canSend) && (
           <div className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
-            {!contextoValido ? "Selecione grupo/empresa e entrega para enviar WhatsApp." : "Seu perfil nao tem permissao para enviar WhatsApp."}
+            {!contextoValido ? "Selecione grupo/empresa e entrega para enviar WhatsApp." : "Seu perfil não tem permissão para enviar WhatsApp."}
           </div>
         )}
         <Alert className="border-amber-300 bg-amber-50">
@@ -203,8 +203,8 @@ export default function EnvioMensagemAutomatica({ entrega, tipo = "saida_entrega
             </div>
 
             <div>
-              <Label>Ou escreva uma mensagem personalizada:</Label>
-              <Textarea value={mensagemCustom} onChange={(e) => setMensagemCustom(e.target.value)} placeholder="Digite sua mensagem..." rows={4} className="mt-2" disabled={disabled} />
+              <Label htmlFor="enviomensagemautom-ou-escreva-uma-mensagem-personalizada">Ou escreva uma mensagem personalizada:</Label>
+              <Textarea id="enviomensagemautom-ou-escreva-uma-mensagem-personalizada" value={mensagemCustom} onChange={(e) => setMensagemCustom(e.target.value)} placeholder="Digite sua mensagem…" rows={4} className="mt-2" disabled={disabled} />
             </div>
 
             <Button onClick={() => handleEnviar(null)} disabled={disabled || !sanitizeText(mensagemCustom)} className="w-full bg-green-600 hover:bg-green-700" data-action="Entrega.whatsapp.enviar" data-permission="Expedicao.Comunicacao.criar" data-context-required="true" data-sensitive="true">

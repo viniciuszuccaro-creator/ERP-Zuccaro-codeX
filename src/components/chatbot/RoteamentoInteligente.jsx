@@ -173,7 +173,7 @@ export default function RoteamentoInteligente({ canalConfig }) {
               value={regras.tipo_roteamento}
               onChange={(e) => setRegras({ ...regras, tipo_roteamento: e.target.value })}
               className="w-full mt-2 px-3 py-2 border rounded-md"
-            >
+             aria-label="Tipo de roteamento inteligente">
               <option value="round-robin">Round-robin (Rotativo)</option>
               <option value="por-carga">Por Carga de Trabalho</option>
               <option value="por-performance">Por Performance (Avaliação)</option>
@@ -191,7 +191,7 @@ export default function RoteamentoInteligente({ canalConfig }) {
               data-permission="CRM.Atendimento.editar"
               data-context-required="group-or-company"
               onCheckedChange={(checked) => setRegras({ ...regras, priorizar_ultimo_atendente: checked })}
-            />
+              aria-label="Priorizar último atendente" />
           </div>
 
           <div className="flex items-center justify-between">
@@ -203,7 +203,7 @@ export default function RoteamentoInteligente({ canalConfig }) {
               data-permission="CRM.Atendimento.editar"
               data-context-required="group-or-company"
               onCheckedChange={(checked) => setRegras({ ...regras, considerar_carga_trabalho: checked })}
-            />
+              aria-label="Considerar carga de trabalho" />
           </div>
 
           <div className="flex items-center justify-between">
@@ -220,13 +220,14 @@ export default function RoteamentoInteligente({ canalConfig }) {
               data-permission="CRM.Atendimento.editar"
               data-context-required="group-or-company"
               onCheckedChange={(checked) => setRegras({ ...regras, usar_ia_matching: checked })}
+              aria-label="Usar IA para matching"
             />
           </div>
 
           <div>
             <Label>Máximo de conversas simultâneas por atendente</Label>
             <input
-              type="number"
+              type="number" inputMode="numeric"
               value={regras.max_conversas_simultaneas}
               onChange={(e) => setRegras({ ...regras, max_conversas_simultaneas: parseInt(e.target.value) })}
               className="w-full mt-2 px-3 py-2 border rounded-md"

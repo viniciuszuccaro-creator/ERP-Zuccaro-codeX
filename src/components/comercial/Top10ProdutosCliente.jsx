@@ -155,8 +155,8 @@ export default function Top10ProdutosCliente({ clienteId, onSelecionarProduto = 
   const buscarSugestoesIA = async () => {
     if (!podeUsarIA) {
       toast({
-        title: "Acao bloqueada",
-        description: "Selecione grupo e empresa e confirme permissao para sugestoes comerciais com IA.",
+        title: "Ação bloqueada",
+        description: "Selecione grupo e empresa e confirme permissão para sugestões comerciais com IA.",
         variant: "destructive"
       });
       return;
@@ -166,7 +166,7 @@ export default function Top10ProdutosCliente({ clienteId, onSelecionarProduto = 
     if (!clienteId || !produtos.length || !pedidos.length) {
       toast({
         title: "Aviso",
-        description: "Nao ha dados suficientes de cliente, produtos ou pedidos para gerar sugestoes de IA.",
+        description: "Não há dados suficientes de cliente, produtos ou pedidos para gerar sugestões de IA.",
         variant: "destructive"
       });
       return;
@@ -224,7 +224,7 @@ export default function Top10ProdutosCliente({ clienteId, onSelecionarProduto = 
         "Apenas SUGIRA. Nao execute pedido nem altere estoque.",
         "",
         "CONTEXTO:",
-        "Grupo: " + (groupId || "nao informado"),
+        "Grupo: " + (groupId || "não informado"),
         "Empresa: " + (empresaId || "nao informada"),
         "",
         "HISTORICO DE PEDIDOS:",
@@ -282,7 +282,7 @@ export default function Top10ProdutosCliente({ clienteId, onSelecionarProduto = 
       setSugestoesIA(sugestoesComProdutos);
 
       toast({
-        title: "IA analisou o historico",
+        title: "IA analisou o histórico",
         description: sugestoesComProdutos.length + " produtos sugeridos com base no comportamento do cliente"
       });
     } catch (error) {
@@ -290,7 +290,7 @@ export default function Top10ProdutosCliente({ clienteId, onSelecionarProduto = 
       console.error("Erro ao buscar sugestoes de IA:", error);
       toast({
         title: "Erro na IA",
-        description: "Nao foi possivel gerar sugestoes com IA. Detalhes: " + (error.message || "Erro desconhecido"),
+        description: "Não foi possível gerar sugestões com IA. Detalhes: " + (error.message || "Erro desconhecido"),
         variant: "destructive"
       });
     } finally {
@@ -335,7 +335,7 @@ export default function Top10ProdutosCliente({ clienteId, onSelecionarProduto = 
       <Alert className="w-full h-full border-amber-200 bg-amber-50" data-context-required="true" data-permission="Comercial.Pedido.visualizar">
         <ShieldAlert className="h-4 w-4 text-amber-600" />
         <AlertDescription className="text-amber-800">
-          Sugestoes de produtos exigem contexto de grupo/empresa e permissao para visualizar pedidos ou produtos.
+          Sugestões de produtos exigem contexto de grupo/empresa e permissão para visualizar pedidos ou produtos.
         </AlertDescription>
       </Alert>
     );
@@ -350,7 +350,7 @@ export default function Top10ProdutosCliente({ clienteId, onSelecionarProduto = 
       >
         <ShieldAlert className="h-4 w-4 text-amber-600" />
         <AlertDescription className="text-amber-800">
-          Top produtos HTTP exige empresa no contexto e sessao autenticada — nao inventar ranking vazio.
+          Top produtos HTTP exige empresa no contexto e sessão autenticada — não inventar ranking vazio.
         </AlertDescription>
       </Alert>
     );
@@ -360,7 +360,7 @@ export default function Top10ProdutosCliente({ clienteId, onSelecionarProduto = 
     return (
       <div className="w-full h-full flex justify-center items-center min-h-48" data-context-required="true" data-permission="Comercial.Pedido.visualizar">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-amber-600" />
-        <p className="ml-4 text-amber-700">Carregando historico e produtos...</p>
+        <p className="ml-4 text-amber-700" role="status" aria-live="polite" aria-busy="true">Carregando histórico e produtos...</p>
       </div>
     );
   }
@@ -374,7 +374,7 @@ export default function Top10ProdutosCliente({ clienteId, onSelecionarProduto = 
       >
         <ShieldAlert className="h-4 w-4 text-amber-600" />
         <AlertDescription className="text-amber-800">
-          Nao foi possivel carregar o historico de pedidos deste cliente. Erro ≠ ausencia de compras.
+          Não foi possível carregar o histórico de pedidos deste cliente. Erro ≠ ausência de compras.
         </AlertDescription>
       </Alert>
     );
@@ -384,7 +384,7 @@ export default function Top10ProdutosCliente({ clienteId, onSelecionarProduto = 
     return (
       <div className="w-full h-full text-center py-8 text-slate-500 border rounded-lg bg-white p-6 shadow-sm" data-context-required="true" data-permission="Comercial.Pedido.visualizar" data-action="top10-produtos-sem-historico">
         <Package className="w-12 h-12 mx-auto mb-2 opacity-30" />
-        <p className="text-sm">Cliente sem historico de compras</p>
+        <p className="text-sm">Cliente sem histórico de compras</p>
         <Button size="sm" variant="outline" onClick={buscarSugestoesIA} disabled={usandoIA || !podeUsarIA || isLoadingProdutos} className="mt-3 border-purple-300 text-purple-700 hover:bg-purple-50" data-permission="Comercial.Pedido.criar" data-action="buscar-sugestoes-ia-cliente" data-sensitive="true">
           {usandoIA ? "Analisando..." : "Buscar sugestoes com IA"}
         </Button>
@@ -469,7 +469,7 @@ export default function Top10ProdutosCliente({ clienteId, onSelecionarProduto = 
         {sugestoesExibir.length === 0 && (
           <div className="text-center py-8 text-slate-500" data-action="top10-produtos-sem-itens">
             <Package className="w-12 h-12 mx-auto mb-2 opacity-30" />
-            <p className="text-sm">Nenhuma sugestao encontrada para este cliente.</p>
+            <p className="text-sm" role="status" aria-live="polite">Nenhuma sugestao encontrada para este cliente.</p>
             <Button size="sm" variant="outline" onClick={buscarSugestoesIA} disabled={usandoIA || !podeUsarIA || isLoadingProdutos || isLoadingPedidos} className="mt-3 border-purple-300 text-purple-700 hover:bg-purple-50" data-permission="Comercial.Pedido.criar" data-action="tentar-sugestoes-ia-cliente" data-sensitive="true">
               {usandoIA ? "Analisando..." : "Tentar buscar com IA"}
             </Button>

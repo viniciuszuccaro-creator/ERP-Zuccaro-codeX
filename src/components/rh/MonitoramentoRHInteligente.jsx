@@ -25,7 +25,7 @@ export default function MonitoramentoRHInteligente({ windowMode = false }) {
     m.analise_comportamental_ia?.risco_turnover === "Crítico"
   );
 
-  if (isLoading) return <div className="p-6">Carregando monitoramento...</div>;
+  if (isLoading) return <div className="p-6" role="status" aria-live="polite" aria-busy="true">Carregando monitoramento...</div>;
 
   const containerClass = windowMode ? "w-full h-full flex flex-col overflow-auto" : "space-y-6";
 
@@ -161,7 +161,7 @@ export default function MonitoramentoRHInteligente({ windowMode = false }) {
             {monitoramentos.filter(m => m.alertas_gerados?.length > 0).length === 0 && (
               <div className="text-center py-12 text-slate-500">
                 <TrendingUp className="w-16 h-16 mx-auto mb-4 opacity-30" />
-                <p>Nenhum alerta detectado</p>
+                <p role="status" aria-live="polite">Nenhum alerta detectado</p>
                 <p className="text-xs mt-2">Tudo está funcionando bem! 🎉</p>
               </div>
             )}

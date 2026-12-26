@@ -168,15 +168,22 @@ export default function AppLayoutShell({
               </div>
               <div className="hidden sm:block"><EmpresaSwitcher /></div>
               <div className="flex items-center gap-2">
-                <button onClick={() => setPesquisaOpen(true)} className="p-2 hover:bg-slate-100 rounded-lg transition-colors hidden md:flex items-center gap-2" title="Pesquisa Universal (Ctrl+K)">
-                  <Search className="w-5 h-5 text-slate-600" />
+                <button
+                  type="button"
+                  onClick={() => setPesquisaOpen(true)}
+                  className="p-2 hover:bg-slate-100 rounded-lg transition-colors hidden md:flex items-center gap-2"
+                  title="Pesquisa Universal (Ctrl+K)"
+                  aria-label="Abrir pesquisa universal"
+                  data-action="layout-pesquisa-universal"
+                >
+                  <Search className="w-5 h-5 text-slate-600" aria-hidden />
                   <span className="text-sm text-slate-500 hidden lg:inline">Ctrl+K</span>
                 </button>
                 <AtalhosTecladoInfo />
                 <AcoesRapidasGlobal />
                 <NotificationCenter />
                 <Link to={createPageUrl('ConfiguracoesUsuario')}>
-                  <button type="button" className="p-2 hover:bg-slate-100 rounded-lg transition-colors" title="Configurações do usuário">
+                  <button type="button" className="p-2 hover:bg-slate-100 rounded-lg transition-colors" title="Configurações do usuário" aria-label="Configurações do usuário">
                     <Settings className="w-5 h-5 text-slate-600" />
                   </button>
                 </Link>
@@ -210,7 +217,7 @@ export default function AppLayoutShell({
 
           <div className="flex-1 min-h-0 overflow-auto">
             <ErrorBoundary>
-              <Suspense fallback={<div className="p-6 text-slate-500">Carregando…</div>}>
+              <Suspense fallback={<div className="p-6 text-slate-500" role="status" aria-live="polite" aria-busy="true">Carregando…</div>}>
                 <BootstrapGuard>
                   <ProtectedSection module={moduleName || 'Sistema'} section={null} action="ver" fallback={<div className="p-10 text-center text-slate-600">Acesso negado a este módulo.</div>}>
                     <GuardRails currentPageName={currentPageName}>

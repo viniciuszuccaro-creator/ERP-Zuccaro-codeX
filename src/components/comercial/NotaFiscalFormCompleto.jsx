@@ -215,7 +215,7 @@ export default function NotaFiscalFormCompleto({
           )}
 
           <Tabs value={abaAtiva} onValueChange={setAbaAtiva}>
-            <TabsList className="grid grid-cols-5 w-full">
+            <TabsList className="grid grid-cols-5 w-full" aria-label="Abas da nota fiscal">
               <TabsTrigger value="geral">📄 Geral</TabsTrigger>
               <TabsTrigger value="destinatario">👤 Destinatário</TabsTrigger>
               <TabsTrigger value="itens">📦 Itens</TabsTrigger>

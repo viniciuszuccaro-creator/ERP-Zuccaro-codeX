@@ -57,11 +57,11 @@ export default function BoletosList({ cliente }) {
     try {
       assertPortalTituloDoCliente({titulo, clienteId: cliente?.id});
       const pix = titulo.pix_copia_cola;
-      if (typeof pix !== 'string' || !pix.trim()) throw new Error('PIX nao disponivel.');
+      if (typeof pix !== 'string' || !pix.trim()) throw new Error('PIX não disponível.');
       await navigator.clipboard.writeText(pix);
       toast.success('PIX copiado');
     } catch {
-      toast.error('Nao foi possivel copiar o PIX');
+      toast.error('Não foi possível copiar o PIX');
     }
   };
 

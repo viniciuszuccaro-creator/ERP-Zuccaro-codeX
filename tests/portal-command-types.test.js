@@ -1,3 +1,6 @@
+import {portalBoletosPresentationRemainder} from './helpers/portalBoletosPresentationRemainder.js';
+import {portalDocumentsPresentationRemainder} from './helpers/portalDocumentsPresentationRemainder.js';
+import {portalUploadPresentationRemainder} from './helpers/portalUploadPresentationRemainder.js';
 import { portalReadRemainder } from './helpers/portalReadRemainder.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -22,8 +25,32 @@ function actual(kind,name=commands[kind],callback='mutationFn'){
 function bind(kind,deps,name,callback){const {ast,fn}=actual(kind,name,callback);deps={isPortalClienteIdentificado,...deps};return new Function(...Object.keys(deps),`return (${fn.getText(ast)});`)(...Object.values(deps));}
 function initialConfig(){const {ast,node}=variable(files.config,'config');return node.initializer.arguments[0].getText(ast);}
 const config=()=>new Function(`return (${initialConfig()});`)();
+const settingsPresentationHunks = [
+  ["    return <div className=\"p-6\" data-portal-state=\"carregando\" role=\"status\" aria-live=\"polite\" aria-busy=\"true\">Carregando configurações...</div>;", "    return <div className=\"p-6\" data-portal-state=\"carregando\">Carregando configurações...</div>;"],
+  ["                  aria-label=\"Notificações de Pedidos\" />", "                />"],
+  ["                  aria-label=\"Notificações de Entregas\" />", "                />"],
+  ["                  aria-label=\"Notificações de Boletos\" />", "                />"],
+  ["                  aria-label=\"Notificações de Orçamentos\" />", "                />"],
+  ["                  aria-label=\"Receber E-mails Promocionais\" />", "                />"],
+  ["                  aria-label=\"Receber WhatsApp Marketing\" />", "                />"],
+  ["                <Label htmlFor=\"configuracoesporta-nome\" className=\"text-sm text-slate-600\">Nome</Label>\n                <Input id=\"configuracoesporta-nome\" value={user?.full_name || ''} disabled className=\"bg-slate-50\" />", "                <Label className=\"text-sm text-slate-600\">Nome</Label>\n                <Input value={user?.full_name || ''} disabled className=\"bg-slate-50\" />"],
+  ["                <Label htmlFor=\"configuracoesporta-e-mail\" className=\"text-sm text-slate-600\">E-mail</Label>\n                <Input id=\"configuracoesporta-e-mail\" value={user?.email || ''} disabled className=\"bg-slate-50\" />", "                <Label className=\"text-sm text-slate-600\">E-mail</Label>\n                <Input value={user?.email || ''} disabled className=\"bg-slate-50\" />"],
+  ["                <Label htmlFor=\"configuracoesporta-empresa\" className=\"text-sm text-slate-600\">Empresa</Label>\n                <Input id=\"configuracoesporta-empresa\" value={cliente?.nome || cliente?.razao_social || ''} disabled className=\"bg-slate-50\" />", "                <Label className=\"text-sm text-slate-600\">Empresa</Label>\n                <Input value={cliente?.nome || cliente?.razao_social || ''} disabled className=\"bg-slate-50\" />"],
+  ["                <Label htmlFor=\"configuracoesporta-cnpj-cpf\" className=\"text-sm text-slate-600\">CNPJ/CPF</Label>\n                <Input id=\"configuracoesporta-cnpj-cpf\" value={cliente?.cnpj || cliente?.cpf || ''} disabled className=\"bg-slate-50\" />", "                <Label className=\"text-sm text-slate-600\">CNPJ/CPF</Label>\n                <Input value={cliente?.cnpj || cliente?.cpf || ''} disabled className=\"bg-slate-50\" />"],
+];
 for(const [kind,file] of Object.entries(files))test(`${file}: full executable runtime unchanged`,()=>{
-  const emitted=ts.transpileModule(portalReadRemainder(file,fs.readFileSync(file,'utf8')),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext,jsx:ts.JsxEmit.React,removeComments:true}}).outputText;
+  let source = fs.readFileSync(file, 'utf8');
+  if (kind === 'docs') source = portalDocumentsPresentationRemainder(source);
+  if (kind === 'boletos') source = portalBoletosPresentationRemainder(source);
+  if (kind === 'upload') source = portalUploadPresentationRemainder(source);
+  if (kind === 'config') {
+    source = source.replace(/\r\n/g, '\n');
+    for (const [current, previous] of settingsPresentationHunks) {
+      assert.equal(source.split(current).length - 1, 1, current);
+      source = source.replace(current, previous);
+    }
+  }
+  const emitted=ts.transpileModule(portalReadRemainder(file,source),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext,jsx:ts.JsxEmit.React,removeComments:true}}).outputText;
   assert.equal(crypto.createHash('sha256').update(emitted).digest('hex'),hashes[kind]);
 });
 test('settings/upload commands retain state/File types; canonical numeric title IDs remain incompatible with string API',()=>{

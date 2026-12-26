@@ -108,7 +108,7 @@ export default function IAUpsellPrecificacao({ clienteId, pedidoAtual }) {
             })}
           </div>
         ) : (
-          <p className="text-sm text-slate-500 text-center py-4">Nenhuma sugestão no momento</p>
+          <p className="text-sm text-slate-500 text-center py-4" role="status" aria-live="polite">Nenhuma sugestão no momento</p>
         )}
       </CardContent>
     </Card>

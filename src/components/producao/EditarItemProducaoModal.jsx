@@ -49,16 +49,16 @@ export default function EditarItemProducaoModal({ item, isOpen, onClose, onSave 
           {/* Campos editáveis básicos */}
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label>Elemento</Label>
-              <Input
+              <Label htmlFor="editaritemproducao-elemento">Elemento</Label>
+              <Input id="editaritemproducao-elemento"
                 value={editedItem.elemento_estrutural || ''}
                 onChange={(e) => setEditedItem({...editedItem, elemento_estrutural: e.target.value})}
               />
             </div>
             <div>
-              <Label>Quantidade</Label>
-              <Input
-                type="number"
+              <Label htmlFor="editaritemproducao-quantidade">Quantidade</Label>
+              <Input id="editaritemproducao-quantidade"
+                type="number" inputMode="numeric"
                 value={editedItem.quantidade_elementos || editedItem.quantidade || 1}
                 onChange={(e) => setEditedItem({...editedItem, quantidade_elementos: parseInt(e.target.value) || 1})}
               />
@@ -67,11 +67,11 @@ export default function EditarItemProducaoModal({ item, isOpen, onClose, onSave 
 
           {/* Observações */}
           <div>
-            <Label>Observações</Label>
-            <Input
+            <Label htmlFor="editaritemproducao-observacoes">Observações</Label>
+            <Input id="editaritemproducao-observacoes"
               value={editedItem.observacoes || ''}
               onChange={(e) => setEditedItem({...editedItem, observacoes: e.target.value})}
-              placeholder="Observações técnicas..."
+              placeholder="Observações técnicas…"
             />
           </div>
 

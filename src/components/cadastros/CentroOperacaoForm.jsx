@@ -71,7 +71,7 @@ export default function CentroOperacaoForm({ centro, item, data, initialData, de
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!podeSalvar) {
-      toast.error(dadosIniciais?.id ? 'Sem permissao para editar centro de operacao.' : 'Sem permissao para criar centro de operacao.');
+      toast.error(dadosIniciais?.id ? 'Sem permissão para editar centro de operacao.' : 'Sem permissão para criar centro de operacao.');
       return;
     }
     if (!contextoValido) {
@@ -107,14 +107,14 @@ export default function CentroOperacaoForm({ centro, item, data, initialData, de
         action="id-tecnico-centro-operacao"
       />
       <div>
-        <Label>Nome do Centro *</Label>
-        <Input value={formData.nome_centro} onChange={(e) => setFormData({ ...formData, nome_centro: e.target.value })} placeholder="Ex: CD Guarulhos, Obra Cliente X" disabled={!podeSalvar} data-permission="Cadastros.CentroOperacao.editar" data-action="editar-nome-centro-operacao" data-sensitive />
+        <Label htmlFor="centrooperacao-nome-do-centro">Nome do Centro *</Label>
+        <Input id="centrooperacao-nome-do-centro" value={formData.nome_centro} onChange={(e) => setFormData({ ...formData, nome_centro: e.target.value })} placeholder="Ex.: CD Guarulhos, Obra Cliente X…" disabled={!podeSalvar} data-permission="Cadastros.CentroOperacao.editar" data-action="editar-nome-centro-operacao" data-sensitive />
       </div>
 
       <div>
-        <Label>Tipo *</Label>
+        <Label htmlFor="centrooperacao-tipo">Tipo *</Label>
         <Select value={formData.tipo} onValueChange={(value) => setFormData({ ...formData, tipo: value })} disabled={!podeSalvar}>
-          <SelectTrigger data-permission="Cadastros.CentroOperacao.editar" data-action="selecionar-tipo-centro-operacao" data-sensitive><SelectValue /></SelectTrigger>
+          <SelectTrigger data-permission="Cadastros.CentroOperacao.editar" data-action="selecionar-tipo-centro-operacao" data-sensitive id="centrooperacao-tipo"><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value="CD">Centro de Distribuicao</SelectItem>
             <SelectItem value="Obra">Obra (Temporario)</SelectItem>
@@ -126,9 +126,9 @@ export default function CentroOperacaoForm({ centro, item, data, initialData, de
       </div>
 
       <div>
-        <Label>Responsavel</Label>
+        <Label htmlFor="centrooperacao-responsavel">Responsavel</Label>
         <Select value={formData.responsavel_id} onValueChange={(value) => { const colab = colaboradores.find(c => c.id === value); setFormData({ ...formData, responsavel_id: value, responsavel_nome: colab?.nome_completo }); }} disabled={!podeSalvar || !contextoValido}>
-          <SelectTrigger data-permission="Cadastros.CentroOperacao.editar" data-action="selecionar-responsavel-centro-operacao" data-sensitive><SelectValue placeholder="Selecione o responsavel" /></SelectTrigger>
+          <SelectTrigger data-permission="Cadastros.CentroOperacao.editar" data-action="selecionar-responsavel-centro-operacao" data-sensitive id="centrooperacao-responsavel"><SelectValue placeholder="Selecione o responsavel" /></SelectTrigger>
           <SelectContent>
             {colaboradores.map(c => (<SelectItem key={c.id} value={c.id}>{c.nome_completo}</SelectItem>))}
           </SelectContent>
@@ -142,13 +142,13 @@ export default function CentroOperacaoForm({ centro, item, data, initialData, de
       )}
 
       <div className="flex items-center space-x-2 p-3 border rounded-lg">
-        <Checkbox checked={formData.permite_estoque} onCheckedChange={(checked) => setFormData({ ...formData, permite_estoque: checked })} disabled={!podeSalvar} data-permission="Cadastros.CentroOperacao.editar" data-action="alternar-estoque-centro-operacao" data-sensitive />
+        <Checkbox checked={formData.permite_estoque} onCheckedChange={(checked) => setFormData({ ...formData, permite_estoque: checked })} disabled={!podeSalvar} data-permission="Cadastros.CentroOperacao.editar" data-action="alternar-estoque-centro-operacao" data-sensitive aria-label="Permite controle de estoque" />
         <Label>Permite controle de estoque</Label>
       </div>
 
       <div>
-        <Label>Observacoes</Label>
-        <Textarea value={formData.observacoes || ''} onChange={(e) => setFormData({ ...formData, observacoes: e.target.value })} rows={3} disabled={!podeSalvar} data-permission="Cadastros.CentroOperacao.editar" data-action="editar-observacoes-centro-operacao" data-sensitive />
+        <Label htmlFor="centrooperacao-observacoes">Observações</Label>
+        <Textarea id="centrooperacao-observacoes" value={formData.observacoes || ''} onChange={(e) => setFormData({ ...formData, observacoes: e.target.value })} rows={3} disabled={!podeSalvar} data-permission="Cadastros.CentroOperacao.editar" data-action="editar-observacoes-centro-operacao" data-sensitive />
       </div>
 
       <div className="flex justify-end gap-3 pt-4 border-t">

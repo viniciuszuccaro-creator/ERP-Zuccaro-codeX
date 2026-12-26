@@ -107,11 +107,11 @@ export default function PerfilAcessoForm({ perfil, onSubmit, isSubmitting, windo
       return;
     }
     if (perfil && !podeEditar) {
-      toast.error('Seu perfil nao permite editar perfis de acesso.');
+      toast.error('Seu perfil não permite editar perfis de acesso.');
       return;
     }
     if (!perfil && !podeCriar) {
-      toast.error('Seu perfil nao permite criar perfis de acesso.');
+      toast.error('Seu perfil não permite criar perfis de acesso.');
       return;
     }
     
@@ -124,7 +124,7 @@ export default function PerfilAcessoForm({ perfil, onSubmit, isSubmitting, windo
     const temConflitoCritico = await validarSegregacaoFuncao();
     if (!scope.isCurrent() || current.current.identity !== identity
       || !(perfil ? current.current.podeEditar : current.current.podeCriar)) {
-      toast.error('Contexto ou permissao alterados. Reabra o perfil antes de salvar.');
+      toast.error('Contexto ou permissão alterados. Reabra o perfil antes de salvar.');
       return;
     }
     
@@ -139,7 +139,7 @@ export default function PerfilAcessoForm({ perfil, onSubmit, isSubmitting, windo
 
   const handleExcluir = () => {
     if (!scope.isCurrent() || current.current.identity !== identity || !current.current.podeExcluir) {
-      toast.error('Seu perfil nao permite excluir perfis de acesso.');
+      toast.error('Seu perfil não permite excluir perfis de acesso.');
       return;
     }
     try {
@@ -165,8 +165,8 @@ export default function PerfilAcessoForm({ perfil, onSubmit, isSubmitting, windo
   const formContent = (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div>
-        <Label>Nome do Perfil *</Label>
-        <Input
+        <Label htmlFor="perfilacesso-nome-do-perfil">Nome do Perfil *</Label>
+        <Input id="perfilacesso-nome-do-perfil"
           value={formData.nome}
           onChange={(e) => setFormData({...formData, nome: e.target.value})}
           placeholder="Ex: Vendedor, Gerente Financeiro"
@@ -174,8 +174,8 @@ export default function PerfilAcessoForm({ perfil, onSubmit, isSubmitting, windo
       </div>
 
       <div>
-        <Label>Descrição</Label>
-        <Textarea
+        <Label htmlFor="perfilacesso-descricao">Descrição</Label>
+        <Textarea id="perfilacesso-descricao"
           value={formData.descricao}
           onChange={(e) => setFormData({...formData, descricao: e.target.value})}
           rows={2}
@@ -207,7 +207,7 @@ export default function PerfilAcessoForm({ perfil, onSubmit, isSubmitting, windo
             <Switch
               checked={formData.permissoes.cadastros?.criar_fornecedor}
               onCheckedChange={(v) => handlePermissaoChange('cadastros', 'criar_fornecedor', v)}
-            />
+              aria-label="Criar Fornecedor" />
           </div>
 
           <div className="flex items-center justify-between">
@@ -215,7 +215,7 @@ export default function PerfilAcessoForm({ perfil, onSubmit, isSubmitting, windo
             <Switch
               checked={formData.permissoes.cadastros?.criar_cliente}
               onCheckedChange={(v) => handlePermissaoChange('cadastros', 'criar_cliente', v)}
-            />
+              aria-label="Criar Cliente" />
           </div>
 
           <h4 className="font-semibold pt-4">💰 Financeiro</h4>
@@ -225,7 +225,7 @@ export default function PerfilAcessoForm({ perfil, onSubmit, isSubmitting, windo
             <Switch
               checked={formData.permissoes.financeiro?.aprovar_pagamentos}
               onCheckedChange={(v) => handlePermissaoChange('financeiro', 'aprovar_pagamentos', v)}
-            />
+              aria-label="Aprovar Pagamentos" />
           </div>
 
           <div className="flex items-center justify-between">
@@ -233,7 +233,7 @@ export default function PerfilAcessoForm({ perfil, onSubmit, isSubmitting, windo
             <Switch
               checked={formData.permissoes.financeiro?.gerar_cobranca}
               onCheckedChange={(v) => handlePermissaoChange('financeiro', 'gerar_cobranca', v)}
-            />
+              aria-label="Gerar Cobrança" />
           </div>
 
           <h4 className="font-semibold pt-4">🛒 Comercial</h4>
@@ -243,7 +243,7 @@ export default function PerfilAcessoForm({ perfil, onSubmit, isSubmitting, windo
             <Switch
               checked={formData.permissoes.comercial?.criar_pedido}
               onCheckedChange={(v) => handlePermissaoChange('comercial', 'criar_pedido', v)}
-            />
+              aria-label="Criar Pedido" />
           </div>
 
           <div className="flex items-center justify-between">
@@ -251,7 +251,7 @@ export default function PerfilAcessoForm({ perfil, onSubmit, isSubmitting, windo
             <Switch
               checked={formData.permissoes.comercial?.aprovar_desconto_acima_10}
               onCheckedChange={(v) => handlePermissaoChange('comercial', 'aprovar_desconto_acima_10', v)}
-            />
+              aria-label="Aprovar Desconto Acima de 10%" />
           </div>
         </CardContent>
       </Card>

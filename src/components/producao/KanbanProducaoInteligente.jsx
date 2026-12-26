@@ -91,10 +91,10 @@ export default function KanbanProducaoInteligente({ windowMode = false }) {
       }
       const statusNorm = String(status || '').toLowerCase();
       if ((statusNorm.includes('pronta') || statusNorm.includes('exped') || statusNorm.includes('conclu')) && !canAprovarOP) {
-        throw new Error("Sem permissao para liberar OP para expedicao.");
+        throw new Error("Sem permissão para liberar OP para expedição.");
       }
       if ((statusNorm.includes('corte') || statusNorm.includes('dobra') || statusNorm.includes('montag') || statusNorm.includes('inspec') || statusNorm.includes('confer')) && !(canApontarOP || canEditOP || canAprovarOP)) {
-        throw new Error("Sem permissao para apontar progresso da OP.");
+        throw new Error("Sem permissão para apontar progresso da OP.");
       }
       const dadosStatus = {
         status,
@@ -196,7 +196,7 @@ export default function KanbanProducaoInteligente({ windowMode = false }) {
     }
   };
 
-  if (isLoading) return <div className="p-6">Carregando Kanban...</div>;
+  if (isLoading) return <div className="p-6" role="status" aria-live="polite" aria-busy="true">Carregando Kanban...</div>;
 
   const containerClass = windowMode ? "w-full h-full flex flex-col overflow-hidden" : "h-full flex flex-col bg-gradient-to-br from-slate-50 to-blue-50";
 
@@ -214,6 +214,7 @@ export default function KanbanProducaoInteligente({ windowMode = false }) {
               value={filtroEmpresa}
               onChange={(e) => setFiltroEmpresa(e.target.value)}
               className="px-3 py-2 border rounded-lg"
+              aria-label="Filtrar kanban de produção por empresa"
               data-permission="Produção.Kanban.visualizar"
               data-action="filtrar-kanban-por-empresa"
               data-context-required="true"

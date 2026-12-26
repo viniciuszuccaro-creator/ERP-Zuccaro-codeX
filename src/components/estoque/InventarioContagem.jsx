@@ -77,7 +77,7 @@ export default function InventarioContagem({ itens = [], onChange, disabled = fa
           </div>
 
           {itens.length === 0 && (
-            <div className="px-3 py-6 text-sm text-slate-500 text-center">
+            <div className="px-3 py-6 text-sm text-slate-500 text-center" role="status" aria-live="polite">
               Nenhum item informado para esta contagem.
             </div>
           )}
@@ -109,7 +109,7 @@ export default function InventarioContagem({ itens = [], onChange, disabled = fa
                 />
                 <Input
                   className="col-span-2"
-                  type="number"
+                  type="number" inputMode="numeric"
                   value={toNumber(it.saldo_sistema)}
                   disabled={disabled}
                   onChange={(e) => atualizar(idx, { saldo_sistema: toNumber(e.target.value) })}
@@ -120,7 +120,7 @@ export default function InventarioContagem({ itens = [], onChange, disabled = fa
                 />
                 <Input
                   className="col-span-2"
-                  type="number"
+                  type="number" inputMode="numeric"
                   value={toNumber(it.contagem)}
                   disabled={disabled}
                   onChange={(e) => atualizar(idx, { contagem: toNumber(e.target.value) })}
@@ -131,7 +131,7 @@ export default function InventarioContagem({ itens = [], onChange, disabled = fa
                 />
                 <Input
                   className="col-span-2"
-                  type="number"
+                  type="number" inputMode="numeric"
                   value={ajuste}
                   readOnly
                   aria-label="Ajuste calculado"

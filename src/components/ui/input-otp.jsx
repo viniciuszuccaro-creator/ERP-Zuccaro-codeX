@@ -4,9 +4,15 @@ import { Minus } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 
-const InputOTP = React.forwardRef(({ className, containerClassName, ...props }, ref) => (
+const InputOTP = React.forwardRef(({
+  className,
+  containerClassName,
+  "aria-label": ariaLabel,
+  ...props
+}, ref) => (
   <OTPInput
     ref={ref}
+    aria-label={ariaLabel ?? "Código de verificação"}
     containerClassName={cn("flex items-center gap-2 has-[:disabled]:opacity-50", containerClassName)}
     className={cn("disabled:cursor-not-allowed", className)}
     {...props} />
@@ -44,8 +50,8 @@ const InputOTPSlot = React.forwardRef(({ index, className, ...props }, ref) => {
 InputOTPSlot.displayName = "InputOTPSlot"
 
 const InputOTPSeparator = React.forwardRef(({ ...props }, ref) => (
-  <div ref={ref} role="separator" {...props}>
-    <Minus />
+  <div ref={ref} role="separator" aria-hidden {...props}>
+    <Minus aria-hidden />
   </div>
 ))
 InputOTPSeparator.displayName = "InputOTPSeparator"

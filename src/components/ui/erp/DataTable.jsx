@@ -51,6 +51,8 @@ export default function ERPDataTable({
   onBulkExportSelected = undefined,
   // Densidade visual
   density = "comfortable",
+  /** Destaque visual/a11y de uma linha (ex.: deep-link Financeiro). */
+  focusedRowId = null,
 }) {
   const [colWidths, setColWidths] = useState({});
   const headerRefs = useRef({});
@@ -230,7 +232,7 @@ export default function ERPDataTable({
             value={globalSearchValue}
             onChange={(e) => audited.onGlobalSearchChange && audited.onGlobalSearchChange(e.target.value)}
             className="h-8 w-full sm:w-64 border rounded-sm px-2 text-sm"
-            placeholder="Busca global..."
+            placeholder="Busca global…"
           />
         )}
       </div>
@@ -259,7 +261,11 @@ export default function ERPDataTable({
           <TableHeader className="sticky top-0 bg-white/70 backdrop-blur z-10 text-sm">
             <TableRow>
               <TableHead className={`w-10 ${padX} ${padYHead}`}>
-                <Checkbox checked={allSelected} onCheckedChange={audited.onToggleSelectAll} />
+                <Checkbox
+                  checked={allSelected}
+                  onCheckedChange={audited.onToggleSelectAll}
+                  aria-label="Selecionar todos os registros"
+                />
               </TableHead>
               {visibleColumns.map((col) => (
                 <TableHead
@@ -294,6 +300,11 @@ export default function ERPDataTable({
                   {enableColumnFilters && (
                     <div className="mt-1">
                       <input
+                        type="search"
+                        autoComplete="off"
+                        spellCheck={false}
+                        aria-label={`Filtrar coluna ${col.label}`}
+                        data-action={`datatable-filtro-coluna-${col.key}`}
                         value={localFilters[col.key] || ""}
                         onChange={(e) => setLocalFilters({ ...localFilters, [col.key]: e.target.value })}
                         onKeyDown={(e) => {
@@ -303,7 +314,7 @@ export default function ERPDataTable({
                           }
                         }}
                         className="w-full h-7 px-2 text-xs border rounded-sm focus:ring-1 focus:ring-blue-500"
-                        placeholder={`Filtrar ${col.label}`}
+                        placeholder={`Filtrar ${col.label}…`}
                       />
                     </div>
                   )}
@@ -337,11 +348,21 @@ export default function ERPDataTable({
               ))
             ) : (
               data.map((row) => {
+                const isFocused = focusedRowId != null && String(row.id) === String(focusedRowId);
                 const tr = (
-                  <TableRow key={row.id} className="hover:bg-blue-50/40">
+                  <TableRow
+                    key={row.id}
+                    className={isFocused ? "bg-sky-50/90 ring-1 ring-inset ring-sky-200 hover:bg-sky-50" : "hover:bg-blue-50/40"}
+                    data-deeplink-focus={isFocused ? "true" : undefined}
+                    aria-current={isFocused ? "true" : undefined}
+                  >
                     <TableCell className={`${padX} ${padYCell}`}>
                       {isRowSelectable(row) ? (
-                        <Checkbox checked={selectedSet.has(row.id)} onCheckedChange={() => audited.onToggleItem && audited.onToggleItem(row.id)} />
+                        <Checkbox
+                          checked={selectedSet.has(row.id)}
+                          onCheckedChange={() => audited.onToggleItem && audited.onToggleItem(row.id)}
+                          aria-label={`Selecionar registro ${row.id}`}
+                        />
                       ) : (
                         <span className="inline-block w-4 h-4 opacity-40" />
                       )}
@@ -359,8 +380,8 @@ export default function ERPDataTable({
                             <Tooltip>
                               <TooltipTrigger asChild>
                                 <DropdownMenuTrigger asChild>
-                                  <Button variant="ghost" size="icon" className="h-7 w-7 rounded-sm">
-                                    <MoreVertical className="w-4 h-4" />
+                                  <Button variant="ghost" size="icon" className="h-7 w-7 rounded-sm" aria-label="Mais opções">
+                                    <MoreVertical className="w-4 h-4"  aria-hidden />
                                   </Button>
                                 </DropdownMenuTrigger>
                               </TooltipTrigger>
@@ -420,7 +441,7 @@ export default function ERPDataTable({
               className="h-8 border rounded-sm px-2"
               value={pageSize}
               onChange={(e) => audited.onPageSizeChange && audited.onPageSizeChange(Number(e.target.value))}
-            >
+             aria-label="Registros por página da tabela">
               {[10, 20, 50, 100].map((n) => (
                 <option key={n} value={n}>{n}/página</option>
               ))}

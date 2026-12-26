@@ -14,7 +14,7 @@ export default function DuplicatasTabela({ duplicatas = [] }) {
         </CardTitle>
       </CardHeader>
       <CardContent className="p-6">
-        <Table>
+        <Table aria-label="Tabela Duplicatas ela">
           <TableHeader>
             <TableRow className="bg-slate-50">
               <TableHead>Parcela</TableHead>

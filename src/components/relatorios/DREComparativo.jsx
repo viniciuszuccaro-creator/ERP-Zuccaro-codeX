@@ -138,7 +138,7 @@ export default function DREComparativo({ empresaId, windowMode = false }) {
       {(!contextoValido || !canViewDRE) && (
         <Alert className="border-amber-300 bg-amber-50" data-permission="Financeiro.DRE.visualizar" data-context-required="group-or-company">
           <AlertTriangle className="h-5 w-5 text-amber-600" />
-          <AlertDescription>Selecione grupo ou empresa e confirme permissao para visualizar o DRE comparativo.</AlertDescription>
+          <AlertDescription>Selecione grupo ou empresa e confirme permissão para visualizar o DRE comparativo.</AlertDescription>
         </Alert>
       )}
       <div className="flex justify-between items-center">
@@ -148,7 +148,7 @@ export default function DREComparativo({ empresaId, windowMode = false }) {
         </div>
         <div className="flex gap-3">
           <Select value={periodo} onValueChange={setPeriodo}>
-            <SelectTrigger className="w-32">
+            <SelectTrigger className="w-32" aria-label="Filtro do DRE comparativo">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -158,7 +158,7 @@ export default function DREComparativo({ empresaId, windowMode = false }) {
             </SelectContent>
           </Select>
           <Select value={tipoGrafico} onValueChange={setTipoGrafico}>
-            <SelectTrigger className="w-32">
+            <SelectTrigger className="w-32" aria-label="Filtro do DRE comparativo (2)">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -304,7 +304,7 @@ export default function DREComparativo({ empresaId, windowMode = false }) {
         </CardHeader>
         <CardContent>
           <div className="overflow-x-auto">
-            <Table>
+            <Table aria-label="Tabela DRE comparativo">
               <TableHeader>
                 <TableRow className="bg-slate-50">
                   <TableHead>Mês</TableHead>

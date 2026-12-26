@@ -10,7 +10,7 @@ export default function ModuleTabs({ listagem, cadastro = null, relatorio = null
   return (
     <div className={`w-full h-full flex flex-col overflow-hidden ${className}`}>
       <Tabs defaultValue={defaultValue} className="w-full h-full flex flex-col overflow-hidden">
-        <TabsList className="shrink-0 w-full justify-start sticky top-0 z-10 bg-white/70 backdrop-blur-sm">
+        <TabsList className="shrink-0 w-full justify-start sticky top-0 z-10 bg-white/70 backdrop-blur-sm" aria-label="Abas do módulo">
           <TabsTrigger value="listagem">Listagem</TabsTrigger>
           {canViewCadastro && (<TabsTrigger value="cadastro">Cadastro</TabsTrigger>)}
           {canViewRelatorio && (<TabsTrigger value="relatorio">Relatório</TabsTrigger>)}

@@ -89,7 +89,7 @@ export default function CotacoesTab({ windowMode = false }) {
           motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada',
           dados: { descricao: data.descricao }
         });
-        throw new Error(!contextoValido ? 'Selecione grupo e empresa antes de criar cotacao.' : 'Sem permissao para criar cotacao.');
+        throw new Error(!contextoValido ? 'Selecione grupo e empresa antes de criar cotacao.' : 'Sem permissão para criar cotacao.');
       }
 
       const novaCotacao = await createInContext('Cotacao', {
@@ -114,12 +114,12 @@ export default function CotacoesTab({ windowMode = false }) {
       setDialogOpen(false);
       resetForm();
       toast({
-        title: "Cotacao criada",
-        description: "Cotacao criada e enviada aos fornecedores"
+        title: "Cotação criada",
+        description: "Cotação criada e enviada aos fornecedores"
       });
     },
     onError: (error) => {
-      toast({ title: "Cotacao nao criada", description: error?.message || "Erro ao criar cotacao", variant: "destructive" });
+      toast({ title: "Cotação não criada", description: error?.message || "Erro ao criar cotacao", variant: "destructive" });
     },
   });
 
@@ -133,7 +133,7 @@ export default function CotacoesTab({ windowMode = false }) {
           motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada',
           dados: { fornecedor_id: proposta.fornecedor_id, valor_total: proposta.valor_total }
         });
-        throw new Error(!contextoValido ? 'Selecione grupo e empresa antes de gerar OC.' : 'Sem permissao para gerar ordem de compra.');
+        throw new Error(!contextoValido ? 'Selecione grupo e empresa antes de gerar OC.' : 'Sem permissão para gerar ordem de compra.');
       }
 
       const confirmado = window.confirm(`Confirma gerar uma ordem de compra para ${proposta.fornecedor_nome} no valor de R$ ${Number(proposta.valor_total || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}?`);
@@ -172,11 +172,11 @@ export default function CotacoesTab({ windowMode = false }) {
       setComparativoModal(null);
       toast({
         title: "Ordem de compra gerada",
-        description: "OC criada com sucesso a partir da cotacao"
+        description: "OC criada com sucesso a partir da cotação"
       });
     },
     onError: (error) => {
-      toast({ title: "OC nao gerada", description: error?.message || "Erro ao gerar ordem de compra", variant: "destructive" });
+      toast({ title: "OC não gerada", description: error?.message || "Erro ao gerar ordem de compra", variant: "destructive" });
     },
   });
 
@@ -293,8 +293,8 @@ export default function CotacoesTab({ windowMode = false }) {
               data-context-required="group-and-company"
             >
               <div>
-                <Label>Descrição da Cotação *</Label>
-                <Input
+                <Label htmlFor="cotacoes-descricao-da-cotacao">Descrição da Cotação *</Label>
+                <Input id="cotacoes-descricao-da-cotacao"
                   value={formCotacao.descricao}
                   onChange={(e) => setFormCotacao({ ...formCotacao, descricao: e.target.value })}
                   data-permission="Compras.Cotacao.criar"
@@ -306,8 +306,8 @@ export default function CotacoesTab({ windowMode = false }) {
               </div>
 
               <div>
-                <Label>Data Limite para Respostas *</Label>
-                <Input
+                <Label htmlFor="cotacoes-data-limite-para-respostas">Data Limite para Respostas *</Label>
+                <Input id="cotacoes-data-limite-para-respostas"
                   type="date"
                   value={formCotacao.data_limite_resposta}
                   onChange={(e) => setFormCotacao({ ...formCotacao, data_limite_resposta: e.target.value })}
@@ -349,8 +349,7 @@ export default function CotacoesTab({ windowMode = false }) {
                           <SelectTrigger
                             data-permission="Compras.Cotacao.criar"
                             data-action="Compras.Cotacao.itemProduto"
-                            data-context-required="group-and-company"
-                          >
+                            data-context-required="group-and-company" aria-label="Selecione o produto">
                             <SelectValue placeholder="Selecione o produto" />
                           </SelectTrigger>
                           <SelectContent>
@@ -364,7 +363,7 @@ export default function CotacoesTab({ windowMode = false }) {
                       </div>
                       <div className="col-span-2">
                         <Input
-                          type="number"
+                          type="number" inputMode="numeric"
                           value={item.quantidade}
                           onChange={(e) => {
                             const novosItens = [...formCotacao.itens];
@@ -375,8 +374,7 @@ export default function CotacoesTab({ windowMode = false }) {
                           data-permission="Compras.Cotacao.criar"
                           data-action="Compras.Cotacao.itemQuantidade"
                           data-context-required="group-and-company"
-                          data-sensitive="true"
-                        />
+                          data-sensitive="true" aria-label="Qtd" />
                       </div>
                       <div className="col-span-2">
                         <Select
@@ -390,8 +388,7 @@ export default function CotacoesTab({ windowMode = false }) {
                           <SelectTrigger
                             data-permission="Compras.Cotacao.criar"
                             data-action="Compras.Cotacao.itemUnidade"
-                            data-context-required="group-and-company"
-                          >
+                            data-context-required="group-and-company" aria-label="Campo da cotação (2)">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
@@ -414,8 +411,7 @@ export default function CotacoesTab({ windowMode = false }) {
                           placeholder="Obs"
                           data-permission="Compras.Cotacao.criar"
                           data-action="Compras.Cotacao.itemObservacoes"
-                          data-context-required="group-and-company"
-                        />
+                          data-context-required="group-and-company" aria-label="Obs" />
                       </div>
                       <div className="col-span-1 flex items-center justify-center">
                         {formCotacao.itens.length > 1 && (
@@ -428,6 +424,7 @@ export default function CotacoesTab({ windowMode = false }) {
                             data-permission="Compras.Cotacao.criar"
                             data-action="Compras.Cotacao.removerItem"
                             data-context-required="group-and-company"
+                            aria-label="Remover item da cotação"
                           >
                             ×
                           </Button>
@@ -449,7 +446,7 @@ export default function CotacoesTab({ windowMode = false }) {
                         data-permission="Compras.Cotacao.criar"
                         data-action="Compras.Cotacao.selecionarFornecedor"
                         data-context-required="group-and-company"
-                      />
+                        aria-label={fornecedor.nome} />
                       <div className="flex-1">
                         <p className="font-medium text-sm">{fornecedor.nome}</p>
                         <div className="flex items-center gap-2 text-xs text-slate-500">
@@ -476,11 +473,11 @@ export default function CotacoesTab({ windowMode = false }) {
               </div>
 
               <div>
-                <Label>Observações Gerais</Label>
-                <Textarea
+                <Label htmlFor="cotacoes-observacoes-gerais">Observações Gerais</Label>
+                <Textarea id="cotacoes-observacoes-gerais"
                   value={formCotacao.observacoes_gerais}
                   onChange={(e) => setFormCotacao({ ...formCotacao, observacoes_gerais: e.target.value })}
-                  placeholder="Condições especiais, prazos, formas de pagamento..."
+                  placeholder="Condições especiais, prazos, formas de pagamento…"
                   rows={3}
                   data-permission="Compras.Cotacao.criar"
                   data-action="Compras.Cotacao.observacoesGerais"
@@ -705,7 +702,7 @@ export default function CotacoesTab({ windowMode = false }) {
                             </div>
                           </CardHeader>
                           <CardContent className="p-4">
-                            <Table>
+                            <Table aria-label="Tabela Cotacoes">
                               <TableHeader>
                                 <TableRow className="bg-slate-50">
                                   <TableHead>Produto</TableHead>

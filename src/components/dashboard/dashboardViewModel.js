@@ -101,6 +101,20 @@ export function buildDashboardViewModel(/** @type {any} */ {
       }),
     );
 
+  /** Atalhos de módulo preservando período + escopo multiempresa (mesma origem dos drill-downs). */
+  const moduleShortcutUrl = (path, kpi) =>
+    buildKpiDrillDownUrl(
+      path,
+      buildKpiDrillDownParams({
+        kpi,
+        periodo: periodoRange.periodo,
+        groupId,
+        empresaId: scopeType === "grupo" ? null : empresaId,
+        scopeType,
+        referenceDate,
+      }),
+    );
+
   const p = {
     comercial: Boolean(permissions.canSeeComercial),
     financeiro: Boolean(permissions.canSeeFinanceiro),
@@ -315,6 +329,7 @@ export function buildDashboardViewModel(/** @type {any} */ {
       isLoading: Boolean(q.notasFiscaisPending),
       isError: Boolean(q.notasFiscaisError),
       value: derived.nfAutorizadas,
+      isPartial: isPartialDomain("notasFiscais", officialAggregateActive),
       isAggregateOfficial: officialAggregateActive,
     }),
     cobrancasPagas: resolveIndicatorState({
@@ -323,6 +338,7 @@ export function buildDashboardViewModel(/** @type {any} */ {
       isLoading: Boolean(q.cobrancasPending),
       isError: Boolean(q.cobrancasError),
       value: derived.cobrancasPagas,
+      isPartial: isPartialDomain("cobrancas", officialAggregateActive),
       isAggregateOfficial: officialAggregateActive,
     }),
   };
@@ -366,10 +382,21 @@ export function buildDashboardViewModel(/** @type {any} */ {
     relatoriosGeral: reportUrl("vendas", "resumo_periodo"),
   };
 
+  const shortcutUrls = {
+    comercial: moduleShortcutUrl("/Comercial", "atalho_comercial"),
+    financeiro: moduleShortcutUrl("/Financeiro", "atalho_financeiro"),
+    estoque: moduleShortcutUrl("/Estoque", "atalho_estoque"),
+    expedicao: moduleShortcutUrl("/Expedicao", "atalho_expedicao"),
+    producao: moduleShortcutUrl("/Producao", "atalho_producao"),
+    cadastros: moduleShortcutUrl("/Cadastros", "atalho_cadastros"),
+    relatorios: drillDownUrls.relatoriosGeral,
+  };
+
   const stripItems = [
     {
       key: "vendas_periodo",
-      label: `Vendas (${periodoRange.label})`,
+      metricDomain: "valor_de_pedidos",
+      label: `Valor de Pedidos (${periodoRange.label})`,
       icon: DollarSign,
       color: "text-emerald-700",
       bgColor: "bg-emerald-50",
@@ -377,8 +404,8 @@ export function buildDashboardViewModel(/** @type {any} */ {
       sublabel: states.vendas.state === "parcial"
         ? "Indisponível p/ total"
         : states.pedidosPeriodo.state === "ok" || states.pedidosPeriodo.state === "zero_confirmado"
-          ? `${formatInt(pedidosPeriodoCount)} pedido(s)`
-          : periodoRange.label,
+          ? `${formatInt(pedidosPeriodoCount)} pedido(s) • ≠ NF-e`
+          : `${periodoRange.label} • ≠ NF-e`,
       indicatorState: states.vendas,
       source: officialPedidosActive ? "official" : "derived",
       permission: "Comercial.visualizar",
@@ -386,6 +413,7 @@ export function buildDashboardViewModel(/** @type {any} */ {
     },
     {
       key: "pedidos_periodo",
+      metricDomain: "pedidos_periodo",
       label: "Pedidos no Período",
       icon: ShoppingCart,
       color: "text-blue-700",
@@ -403,12 +431,13 @@ export function buildDashboardViewModel(/** @type {any} */ {
     },
     {
       key: "contas_receber",
-      label: "A Receber",
+      metricDomain: "titulos_receber",
+      label: "Títulos a Receber",
       icon: TrendingUp,
       color: "text-teal-700",
       bgColor: "bg-teal-50",
       formattedValue: formatDisplayByState(states.receber, formatBRL, receitasPendentes),
-      sublabel: states.receber.state === "parcial" ? "Indisponível p/ total" : "Títulos pendentes",
+      sublabel: states.receber.state === "parcial" ? "Indisponível p/ total" : "Títulos pendentes (≠ recebido)",
       indicatorState: states.receber,
       source: officialAggregateActive ? "official" : "derived",
       permission: "Financeiro.visualizar",
@@ -416,7 +445,8 @@ export function buildDashboardViewModel(/** @type {any} */ {
     },
     {
       key: "contas_pagar",
-      label: "A Pagar",
+      metricDomain: "titulos_pagar",
+      label: "Títulos a Pagar",
       icon: TrendingDown,
       color: "text-orange-700",
       bgColor: "bg-orange-50",
@@ -482,6 +512,67 @@ export function buildDashboardViewModel(/** @type {any} */ {
     },
   ];
 
+  const financialSeparation = [
+    {
+      key: "valor_pedidos",
+      metricDomain: "valor_de_pedidos",
+      label: "Valor de Pedidos",
+      description: "Soma comercial de pedidos válidos no período (não equivale a NF-e emitida)",
+      formattedValue: formatDisplayByState(states.vendas, formatBRL, totalVendas),
+      indicatorState: states.vendas,
+      source: officialPedidosActive ? "official" : "derived",
+      drillDownUrl: drillDownUrls.vendas,
+    },
+    {
+      key: "faturamento_nfe",
+      metricDomain: "faturamento_nfe",
+      label: "Faturamento (NF-e)",
+      description: "Notas fiscais autorizadas no período (valor fiscal consolidado aguarda agregado oficial)",
+      formattedValue: formatDisplayByState(
+        states.nfAutorizadas,
+        (v) => `${formatInt(v)} NF-e(s)`,
+        derived.nfAutorizadas,
+      ),
+      indicatorState: states.nfAutorizadas,
+      source: officialAggregateActive ? "official" : "derived",
+      drillDownUrl: reportUrl("fiscal", "nfe_autorizadas", "Autorizada"),
+    },
+    {
+      key: "titulos_receber",
+      metricDomain: "titulos_receber",
+      label: "Títulos a Receber",
+      description: "Títulos financeiros em aberto (distinto de recebimentos efetivados)",
+      formattedValue: formatDisplayByState(states.receber, formatBRL, receitasPendentes),
+      indicatorState: states.receber,
+      source: officialAggregateActive ? "official" : "derived",
+      drillDownUrl: drillDownUrls.receber,
+    },
+    {
+      key: "titulos_pagar",
+      metricDomain: "titulos_pagar",
+      label: "Títulos a Pagar",
+      description: "Compromissos financeiros pendentes no escopo",
+      formattedValue: formatDisplayByState(states.pagar, formatBRL, despesasPendentes),
+      indicatorState: states.pagar,
+      source: officialAggregateActive ? "official" : "derived",
+      drillDownUrl: drillDownUrls.pagar,
+    },
+    {
+      key: "recebimentos",
+      metricDomain: "recebimentos",
+      label: "Recebimentos",
+      description: "Cobranças baixadas/recebidas no período (valor efetivo aguarda agregado oficial)",
+      formattedValue: formatDisplayByState(
+        states.cobrancasPagas,
+        (v) => `${formatInt(v)} baixa(s)`,
+        derived.cobrancasPagas,
+      ),
+      indicatorState: states.cobrancasPagas,
+      source: officialAggregateActive ? "official" : "derived",
+      drillDownUrl: drillDownUrls.cobrancas,
+    },
+  ];
+
   return {
     officialAggregateActive,
     officialPedidosActive,
@@ -493,7 +584,9 @@ export function buildDashboardViewModel(/** @type {any} */ {
     states,
     failedSources,
     drillDownUrls,
+    shortcutUrls,
     stripItems,
+    financialSeparation,
     effectiveValues: {
       totalVendas,
       pedidosPeriodoCount,

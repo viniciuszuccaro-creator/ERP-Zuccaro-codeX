@@ -35,9 +35,9 @@ export default function EmptyState({
   className = ""
 }) {
   return (
-    <div className={cn("text-center py-12", className)}>
+    <div className={cn("text-center py-12", className)} role="status" aria-live="polite">
       {Icon && (
-        <Icon className="w-16 h-16 text-slate-300 mx-auto mb-4 opacity-50" />
+        <Icon className="w-16 h-16 text-slate-300 mx-auto mb-4 opacity-50" aria-hidden />
       )}
       
       <h3 className="text-lg font-semibold text-slate-700 mb-2">
@@ -51,8 +51,8 @@ export default function EmptyState({
       )}
       
       {onAction && actionLabel && (
-        <Button onClick={onAction} className="mt-4">
-          {ActionIcon && <ActionIcon className="w-4 h-4 mr-2" />}
+        <Button onClick={onAction} className="mt-4" aria-label={actionLabel}>
+          {ActionIcon && <ActionIcon className="w-4 h-4 mr-2" aria-hidden />}
           {actionLabel}
         </Button>
       )}

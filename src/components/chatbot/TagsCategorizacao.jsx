@@ -55,7 +55,7 @@ export default function TagsCategorizacao({ conversa }) {
   const salvarTagsMutation = useMutation({
     mutationFn: async (/** @type {string[]} */ tags) => {
       if (!contextoValido || !canEditTags) {
-        throw new Error('Contexto ou permissao insuficiente para atualizar tags');
+        throw new Error('Contexto ou permissão insuficiente para atualizar tags');
       }
       await updateInContext('ConversaOmnicanal', conversa.id, { tags });
     },
@@ -111,7 +111,7 @@ export default function TagsCategorizacao({ conversa }) {
       {/* Tags Atuais */}
       <div className="flex flex-wrap gap-1">
         {tagsAtuais.length === 0 ? (
-          <span className="text-xs text-slate-400">Nenhuma tag</span>
+          <span className="text-xs text-slate-400" role="status" aria-live="polite">Nenhuma tag</span>
         ) : (
           tagsAtuais.map((tag, idx) => (
             <Badge 
@@ -128,6 +128,7 @@ export default function TagsCategorizacao({ conversa }) {
                   data-permission="CRM.Atendimento.editar"
                   data-context-required="group-or-company"
                   data-sensitive="true"
+                  aria-label="Remover tag"
                 >
                   <X className="w-3 h-3" />
                 </button>
@@ -144,10 +145,9 @@ export default function TagsCategorizacao({ conversa }) {
             <Input
               value={novaTag}
               onChange={(e) => setNovaTag(e.target.value)}
-              placeholder="Nova tag..."
+              placeholder="Nova tag…"
               className="text-xs h-7"
-              onKeyPress={(e) => e.key === 'Enter' && adicionarTag(novaTag)}
-            />
+              onKeyPress={(e) => e.key === 'Enter' && adicionarTag(novaTag)} aria-label="Nova tag…" />
             <Button
               size="sm"
               onClick={() => adicionarTag(novaTag)}

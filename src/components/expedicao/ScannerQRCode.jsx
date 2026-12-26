@@ -125,10 +125,9 @@ export default function ScannerQRCode({
               value={codigoManual}
               onChange={(e) => setCodigoManual(e.target.value)}
               onKeyPress={(e) => e.key === 'Enter' && handleScanManual()}
-              placeholder="Digite ou escaneie o código..."
+              placeholder="Digite ou escaneie o código…"
               className="text-lg font-mono"
-              autoFocus
-            />
+              autoFocus aria-label="Digite ou escaneie o código…" />
             <Button 
               onClick={handleScanManual}
               disabled={!codigoManual.trim()}
@@ -173,7 +172,7 @@ export default function ScannerQRCode({
             {itensLidos.length === 0 && (
               <div className="text-center py-8 text-slate-500">
                 <Package className="w-12 h-12 mx-auto mb-2 opacity-30" />
-                <p className="text-sm">Nenhum item confirmado</p>
+                <p className="text-sm" role="status" aria-live="polite">Nenhum item confirmado</p>
               </div>
             )}
           </CardContent>

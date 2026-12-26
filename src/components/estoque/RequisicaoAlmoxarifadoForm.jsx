@@ -82,8 +82,8 @@ export default function RequisicaoAlmoxarifadoForm({ requisicao, onSubmit, windo
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label>Nº Requisição</Label>
-              <Input
+              <Label htmlFor="requisicaoalmoxari-no-requisicao">Nº Requisição</Label>
+              <Input id="requisicaoalmoxari-no-requisicao"
                 value={formData.numero_requisicao}
                 readOnly
                 className="bg-slate-50"
@@ -94,8 +94,8 @@ export default function RequisicaoAlmoxarifadoForm({ requisicao, onSubmit, windo
             </div>
 
             <div>
-              <Label>Data *</Label>
-              <Input
+              <Label htmlFor="requisicaoalmoxari-data">Data *</Label>
+              <Input id="requisicaoalmoxari-data"
                 type="date"
                 value={formData.data_requisicao}
                 onChange={(e) => setFormData({ ...formData, data_requisicao: e.target.value })}
@@ -107,7 +107,7 @@ export default function RequisicaoAlmoxarifadoForm({ requisicao, onSubmit, windo
             </div>
 
             <div className="col-span-2">
-              <Label>Produto *</Label>
+              <Label htmlFor="requisicaoalmoxa-produto">Produto *</Label>
               <Select
                 value={formData.produto_id}
                 onValueChange={handleProdutoChange}
@@ -116,9 +116,8 @@ export default function RequisicaoAlmoxarifadoForm({ requisicao, onSubmit, windo
                 <SelectTrigger
                   data-permission="Estoque.Requisicoes.criar"
                   data-action="Estoque.Requisicoes.produto"
-                  data-context-required="group-or-company"
-                >
-                  <SelectValue placeholder="Selecione..." />
+                  data-context-required="group-or-company" id="requisicaoalmoxa-produto">
+                  <SelectValue placeholder="Selecione…" />
                 </SelectTrigger>
                 <SelectContent>
                   {produtos.filter(p => p.status === 'Ativo' && (p.estoque_disponivel || p.estoque_atual) > 0).map(p => (
@@ -134,7 +133,7 @@ export default function RequisicaoAlmoxarifadoForm({ requisicao, onSubmit, windo
               <Label>Quantidade *</Label>
               <div className="flex gap-2">
                 <Input
-                  type="number"
+                  type="number" inputMode="decimal"
                   step="0.01"
                   value={formData.quantidade}
                   onChange={(e) => setFormData({ ...formData, quantidade: parseFloat(e.target.value) || 0 })}
@@ -152,7 +151,7 @@ export default function RequisicaoAlmoxarifadoForm({ requisicao, onSubmit, windo
             </div>
 
             <div>
-              <Label>Setor Solicitante *</Label>
+              <Label htmlFor="requisicaoalmoxa-setor-solicitante">Setor Solicitante *</Label>
               <Select
                 value={formData.setor_solicitante}
                 onValueChange={(v) => setFormData({ ...formData, setor_solicitante: v })}
@@ -162,7 +161,7 @@ export default function RequisicaoAlmoxarifadoForm({ requisicao, onSubmit, windo
                   data-permission="Estoque.Requisicoes.criar"
                   data-action="Estoque.Requisicoes.setorSolicitante"
                   data-context-required="group-or-company"
-                >
+                 id="requisicaoalmoxa-setor-solicitante">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -177,8 +176,8 @@ export default function RequisicaoAlmoxarifadoForm({ requisicao, onSubmit, windo
             </div>
 
             <div>
-              <Label>Solicitante</Label>
-              <Input
+              <Label htmlFor="requisicaoalmoxari-solicitante">Solicitante</Label>
+              <Input id="requisicaoalmoxari-solicitante"
                 value={formData.solicitante}
                 onChange={(e) => setFormData({ ...formData, solicitante: e.target.value })}
                 placeholder="Nome"
@@ -189,8 +188,8 @@ export default function RequisicaoAlmoxarifadoForm({ requisicao, onSubmit, windo
             </div>
 
             <div>
-              <Label>Centro de Custo</Label>
-              <Input
+              <Label htmlFor="requisicaoalmoxari-centro-de-custo">Centro de Custo</Label>
+              <Input id="requisicaoalmoxari-centro-de-custo"
                 value={formData.centro_custo}
                 onChange={(e) => setFormData({ ...formData, centro_custo: e.target.value })}
                 data-permission="Estoque.Requisicoes.criar"
@@ -200,22 +199,22 @@ export default function RequisicaoAlmoxarifadoForm({ requisicao, onSubmit, windo
             </div>
 
             <div className="col-span-2">
-              <Label>Finalidade *</Label>
-              <Textarea
+              <Label htmlFor="requisicaoalmoxari-finalidade">Finalidade *</Label>
+              <Textarea id="requisicaoalmoxari-finalidade"
                 value={formData.finalidade}
                 onChange={(e) => setFormData({ ...formData, finalidade: e.target.value })}
                 data-permission="Estoque.Requisicoes.criar"
                 data-action="Estoque.Requisicoes.finalidade"
                 data-context-required="group-or-company"
-                placeholder="Para que será utilizado..."
+                placeholder="Para que será utilizado…"
                 required
                 rows={2}
               />
             </div>
 
             <div className="col-span-2">
-              <Label>Observações</Label>
-              <Textarea
+              <Label htmlFor="requisicaoalmoxari-observacoes">Observações</Label>
+              <Textarea id="requisicaoalmoxari-observacoes"
                 value={formData.observacoes}
                 onChange={(e) => setFormData({ ...formData, observacoes: e.target.value })}
                 rows={2}

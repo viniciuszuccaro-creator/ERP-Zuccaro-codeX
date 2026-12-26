@@ -227,7 +227,7 @@ export default function CentralPerfisAcesso() {
   };
 
   const togglePermissao = (modulo, secao, acao) => {
-    if (!canManageOpenProfile) { toast.error('Sem permissao para alterar permissoes deste perfil.'); return; }
+    if (!canManageOpenProfile) { toast.error('Sem permissão para alterar permissões deste perfil.'); return; }
     setFormPerfil(prev => ({
       ...prev,
       permissoes: togglePermissaoState({ permissoes: prev.permissoes, modulo, secao, acao }),
@@ -235,7 +235,7 @@ export default function CentralPerfisAcesso() {
   };
 
   const selecionarTudoSecao = (modulo, secao) => {
-    if (!canManageOpenProfile) { toast.error('Sem permissao para alterar permissoes deste perfil.'); return; }
+    if (!canManageOpenProfile) { toast.error('Sem permissão para alterar permissões deste perfil.'); return; }
     setFormPerfil(prev => ({
       ...prev,
       permissoes: toggleSecaoPermissoesState({ permissoes: prev.permissoes, modulo, secao, acoes: ACOES }),
@@ -243,7 +243,7 @@ export default function CentralPerfisAcesso() {
   };
 
   const selecionarTudoModulo = (modulo) => {
-    if (!canManageOpenProfile) { toast.error('Sem permissao para alterar permissoes deste perfil.'); return; }
+    if (!canManageOpenProfile) { toast.error('Sem permissão para alterar permissões deste perfil.'); return; }
     setFormPerfil(prev => ({
       ...prev,
       permissoes: toggleModuloPermissoesState({
@@ -256,7 +256,7 @@ export default function CentralPerfisAcesso() {
   };
 
   const selecionarTudoGlobal = () => {
-    if (!canManageOpenProfile) { toast.error('Sem permissao para alterar permissoes deste perfil.'); return; }
+    if (!canManageOpenProfile) { toast.error('Sem permissão para alterar permissões deste perfil.'); return; }
     setFormPerfil(prev => ({
       ...prev,
       permissoes: toggleGlobalPermissoesState({
@@ -307,8 +307,19 @@ export default function CentralPerfisAcesso() {
       )}
 
       <div className="relative">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4" />
-        <Input placeholder="Buscar perfis..." value={busca} onChange={(e) => setBusca(e.target.value)} className="pl-10" data-action="RBAC.Perfil.buscar" data-permission="Sistema.Controle de Acesso.visualizar" />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4" aria-hidden />
+        <Input
+          type="search"
+          autoComplete="off"
+          spellCheck={false}
+          aria-label="Buscar perfis de acesso"
+          placeholder="Buscar perfis…"
+          value={busca}
+          onChange={(e) => setBusca(e.target.value)}
+          className="pl-10"
+          data-action="RBAC.Perfil.buscar"
+          data-permission="Sistema.Controle de Acesso.visualizar"
+        />
       </div>
 
       <div className="space-y-3">
@@ -359,7 +370,7 @@ export default function CentralPerfisAcesso() {
               );
             })}
           </div>
-          {perfisFiltrados.length === 0 && <div className="text-center py-8 text-slate-500"><Shield className="w-12 h-12 mx-auto mb-2 opacity-30" /><p className="text-sm">Nenhum perfil encontrado</p></div>}
+          {perfisFiltrados.length === 0 && <div className="text-center py-8 text-slate-500"><Shield className="w-12 h-12 mx-auto mb-2 opacity-30" /><p className="text-sm" role="status" aria-live="polite">Nenhum perfil encontrado</p></div>}
       </div>
 
       {/* MODAL: CRIAR/EDITAR PERFIL */}
@@ -385,22 +396,22 @@ export default function CentralPerfisAcesso() {
             }} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div><Label className="text-xs">Nome *</Label><Input value={formPerfil.nome_perfil} onChange={(e) => setFormPerfil({ ...formPerfil, nome_perfil: e.target.value })} placeholder="Ex: Vendedor" className="mt-1" required disabled={!canManageOpenProfile} data-permission={perfilAberto?.novo ? "Sistema.Controle de Acesso.criar" : "Sistema.Controle de Acesso.editar"} /></div>
-                <div><Label className="text-xs">Nível</Label>
+                <div><Label htmlFor="centralperfisace-nivel" className="text-xs">Nível</Label>
                   <Select value={formPerfil.nivel_perfil} onValueChange={(v) => setFormPerfil({ ...formPerfil, nivel_perfil: v })}>
-                    <SelectTrigger className="mt-1" disabled={!canManageOpenProfile} data-permission={perfilAberto?.novo ? "Sistema.Controle de Acesso.criar" : "Sistema.Controle de Acesso.editar"}><SelectValue /></SelectTrigger>
+                    <SelectTrigger className="mt-1" disabled={!canManageOpenProfile} data-permission={perfilAberto?.novo ? "Sistema.Controle de Acesso.criar" : "Sistema.Controle de Acesso.editar"} id="centralperfisace-nivel"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       {["Administrador","Gerencial","Operacional","Consulta","Personalizado"].map(n => (<SelectItem key={n} value={n}>{n}</SelectItem>))}
                     </SelectContent>
                   </Select>
                 </div>
                 <div><Label className="text-xs">Status</Label>
-                  <div className="flex items-center gap-2 mt-2"><Switch checked={formPerfil.ativo} disabled={!canManageOpenProfile} data-permission={perfilAberto?.novo ? "Sistema.Controle de Acesso.criar" : "Sistema.Controle de Acesso.editar"} data-action="RBAC.Perfil.status" onCheckedChange={(v) => setFormPerfil({ ...formPerfil, ativo: v })} /><span className="text-sm">{formPerfil.ativo ? 'Ativo' : 'Inativo'}</span></div>
+                  <div className="flex items-center gap-2 mt-2"><Switch checked={formPerfil.ativo} disabled={!canManageOpenProfile} data-permission={perfilAberto?.novo ? "Sistema.Controle de Acesso.criar" : "Sistema.Controle de Acesso.editar"} data-action="RBAC.Perfil.status" onCheckedChange={(v) => setFormPerfil({ ...formPerfil, ativo: v })} aria-label="Status" /><span className="text-sm">{formPerfil.ativo ? 'Ativo' : 'Inativo'}</span></div>
                 </div>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div><Label className="text-xs">Escopo de liberacao</Label>
+                <div><Label htmlFor="centralperfisace-escopo-de-liberacao" className="text-xs">Escopo de liberação</Label>
                   <Select value={formPerfil.escopo_acesso} onValueChange={(v) => setFormPerfil({ ...formPerfil, escopo_acesso: v })}>
-                    <SelectTrigger className="mt-1" disabled={!canManageOpenProfile} data-action="RBAC.Perfil.escopoAcesso" data-permission={perfilAberto?.novo ? "Sistema.Controle de Acesso.criar" : "Sistema.Controle de Acesso.editar"} data-context-required="group-or-company" data-sensitive="true"><SelectValue /></SelectTrigger>
+                    <SelectTrigger className="mt-1" disabled={!canManageOpenProfile} data-action="RBAC.Perfil.escopoAcesso" data-permission={perfilAberto?.novo ? "Sistema.Controle de Acesso.criar" : "Sistema.Controle de Acesso.editar"} data-context-required="group-or-company" data-sensitive="true" id="centralperfisace-escopo-de-liberacao"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="grupo">Somente Grupo</SelectItem>
                       <SelectItem value="empresa">Somente Empresas</SelectItem>
@@ -409,9 +420,9 @@ export default function CentralPerfisAcesso() {
                     </SelectContent>
                   </Select>
                 </div>
-                <div><Label className="text-xs">Setores permitidos</Label><Input value={(formPerfil.setores_permitidos || []).join(", ")} onChange={(e) => setSetoresPerfil(e.target.value)} placeholder="Comercial, Financeiro, Producao" className="mt-1" disabled={!canManageOpenProfile} data-action="RBAC.Perfil.setoresPermitidos" data-permission={perfilAberto?.novo ? "Sistema.Controle de Acesso.criar" : "Sistema.Controle de Acesso.editar"} data-context-required="group-or-company" data-sensitive="true" /></div>
+                <div><Label className="text-xs">Setores permitidos</Label><Input value={(formPerfil.setores_permitidos || []).join(", ")} onChange={(e) => setSetoresPerfil(e.target.value)} placeholder="Comercial, Financeiro, Produção" className="mt-1" disabled={!canManageOpenProfile} data-action="RBAC.Perfil.setoresPermitidos" data-permission={perfilAberto?.novo ? "Sistema.Controle de Acesso.criar" : "Sistema.Controle de Acesso.editar"} data-context-required="group-or-company" data-sensitive="true" /></div>
               </div>
-              <div><Label className="text-xs">Descrição</Label><Textarea value={formPerfil.descricao} onChange={(e) => setFormPerfil({ ...formPerfil, descricao: e.target.value })} placeholder="Responsabilidades do perfil" className="mt-1" rows={2} disabled={!canManageOpenProfile} data-action="RBAC.Perfil.descricao" data-permission={perfilAberto?.novo ? "Sistema.Controle de Acesso.criar" : "Sistema.Controle de Acesso.editar"} /></div>
+              <div><Label className="text-xs">Descrição</Label><Textarea value={formPerfil.descricao} onChange={(e) => setFormPerfil({ ...formPerfil, descricao: e.target.value })} placeholder="Responsabilidades do perfil" className="mt-1" rows={2} disabled={!canManageOpenProfile} data-action="RBAC.Perfil.descricao" data-permission={perfilAberto?.novo ? "Sistema.Controle de Acesso.criar" : "Sistema.Controle de Acesso.editar"} aria-label="Descrição" /></div>
 
               <div>
                 <div className="flex items-center justify-between mb-2">
@@ -459,7 +470,7 @@ export default function CentralPerfisAcesso() {
                                           const IconeAcao = acao.icone;
                                           return (
                                             <label key={acao.id} className={`flex items-center gap-1 cursor-pointer px-2 py-1 rounded border text-xs transition-all ${marcado ? 'bg-blue-100 border-blue-300 text-blue-700 font-semibold' : 'bg-white border-slate-200 hover:bg-slate-50'}`}>
-                                              <Checkbox checked={marcado} disabled={!canManageOpenProfile} data-permission={perfilAberto?.novo ? "Sistema.Controle de Acesso.criar" : "Sistema.Controle de Acesso.editar"} data-action={`RBAC.Permissao.${modId}.${secId}.${acao.id}`} data-sensitive="true" onCheckedChange={() => togglePermissao(modId, secId, acao.id)} />
+                                              <Checkbox checked={marcado} disabled={!canManageOpenProfile} data-permission={perfilAberto?.novo ? "Sistema.Controle de Acesso.criar" : "Sistema.Controle de Acesso.editar"} data-action={`RBAC.Permissao.${modId}.${secId}.${acao.id}`} data-sensitive="true" onCheckedChange={() => togglePermissao(modId, secId, acao.id)} aria-label={acao.nome} />
                                               <IconeAcao className="w-3 h-3" />
                                               {acao.nome}
                                             </label>

@@ -351,7 +351,7 @@ RETORNE:
       return;
     }
     if (!podeExcluir) {
-      toast.error('Seu perfil nao permite excluir tabelas de preco');
+      toast.error('Seu perfil não permite excluir tabelas de preço');
       return;
     }
     if (tabela?.id) {
@@ -375,11 +375,11 @@ RETORNE:
     }
 
     if (!contextoValido) {
-      toast.error('Selecione um grupo ou empresa antes de salvar a tabela de preco');
+      toast.error('Selecione um grupo ou empresa antes de salvar a tabela de preço');
       return;
     }
     if (tabela?.id ? !podeEditar : !podeCriar) {
-      toast.error('Seu perfil nao permite salvar tabelas de preco');
+      toast.error('Seu perfil não permite salvar tabelas de preço');
       return;
     }
 
@@ -502,7 +502,7 @@ RETORNE:
       </Alert>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col">
-        <TabsList className="grid w-full grid-cols-3">
+        <TabsList className="grid w-full grid-cols-3" aria-label="Abas da tabela de preço">
           <TabsTrigger value="config">
             <DollarSign className="w-4 h-4 mr-2" />
             Configuração
@@ -531,8 +531,8 @@ RETORNE:
                 />
 
                 <div>
-                  <Label>Nome da Tabela *</Label>
-                  <Input
+                  <Label htmlFor="tabelaprecoform-nome-da-tabela">Nome da Tabela *</Label>
+                  <Input id="tabelaprecoform-nome-da-tabela"
                     value={formData.nome}
                     onChange={(e) => setFormData({...formData, nome: e.target.value})}
                     placeholder="Ex: Atacado SP, Varejo Nacional, Tabela Obra"
@@ -544,8 +544,8 @@ RETORNE:
                 </div>
 
                 <div>
-                  <Label>Codigo da tabela no ERP antigo</Label>
-                  <Input
+                  <Label htmlFor="tabelaprecoform-codigo-da-tabela-no-erp-antigo">Codigo da tabela no ERP antigo</Label>
+                  <Input id="tabelaprecoform-codigo-da-tabela-no-erp-antigo"
                     value={formData.codigo_tabela_legado || ''}
                     onChange={(e) => setFormData({...formData, codigo_tabela_legado: e.target.value.replace(/[^A-Za-z0-9._/-]/g, '').slice(0, 64)})}
                     maxLength={64}
@@ -558,8 +558,8 @@ RETORNE:
                 </div>
 
                 <div>
-                  <Label>Descrição</Label>
-                  <Input
+                  <Label htmlFor="tabelaprecoform-descricao">Descrição</Label>
+                  <Input id="tabelaprecoform-descricao"
                     value={formData.descricao}
                     onChange={(e) => setFormData({...formData, descricao: e.target.value})}
                     placeholder="Detalhes sobre aplicação desta tabela"
@@ -570,9 +570,9 @@ RETORNE:
                 </div>
 
                 <div>
-                  <Label>Tipo de Tabela *</Label>
+                  <Label htmlFor="tabelaprecoform-tipo-de-tabela">Tipo de Tabela *</Label>
                   <Select value={formData.tipo} onValueChange={(v) => setFormData({...formData, tipo: v})}>
-                    <SelectTrigger data-permission="Cadastros.TabelaPreco.editar" data-action="selecionar-tipo-tabela-preco" data-sensitive>
+                    <SelectTrigger data-permission="Cadastros.TabelaPreco.editar" data-action="selecionar-tipo-tabela-preco" data-sensitive id="tabelaprecoform-tipo-de-tabela">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -589,8 +589,8 @@ RETORNE:
 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <Label>Data Início *</Label>
-                    <Input
+                    <Label htmlFor="tabelaprecoform-data-inicio">Data Início *</Label>
+                    <Input id="tabelaprecoform-data-inicio"
                       type="date"
                       value={formData.data_inicio}
                       onChange={(e) => setFormData({...formData, data_inicio: e.target.value})}
@@ -602,8 +602,8 @@ RETORNE:
                   </div>
 
                   <div>
-                    <Label>Data Fim (Opcional)</Label>
-                    <Input
+                    <Label htmlFor="tabelaprecoform-data-fim-opcional">Data Fim (Opcional)</Label>
+                    <Input id="tabelaprecoform-data-fim-opcional"
                       type="date"
                       value={formData.data_fim}
                       onChange={(e) => setFormData({...formData, data_fim: e.target.value})}
@@ -627,7 +627,7 @@ RETORNE:
                     data-permission="Cadastros.TabelaPreco.compartilhar"
                     data-action="alternar-compartilhar-grupo-tabela-preco"
                     data-sensitive
-                  />
+                    aria-label="Compartilhar com Grupo" />
                 </div>
 
                 <div className="flex items-center justify-between p-3 bg-white rounded border">
@@ -642,7 +642,7 @@ RETORNE:
                     data-permission="Cadastros.TabelaPreco.alterarStatus"
                     data-action="alternar-status-tabela-preco"
                     data-sensitive
-                  />
+                    aria-label="Tabela Ativa" />
                 </div>
 
                 {podeAvancar && (
@@ -693,7 +693,11 @@ RETORNE:
                 </CardHeader>
                 <CardContent className="p-4 space-y-3">
                   <Input
-                    placeholder="Digite para buscar..."
+                    type="search"
+                    autoComplete="off"
+                    spellCheck={false}
+                    aria-label="Buscar produto para incluir na tabela de preço"
+                    placeholder="Digite para buscar…"
                     value={searchProduto}
                     onChange={(e) => setSearchProduto(e.target.value)}
                     data-permission="Cadastros.TabelaPreco.visualizar"
@@ -751,9 +755,9 @@ RETORNE:
 
                   <div className="grid grid-cols-3 gap-3">
                     <div>
-                      <Label className="text-xs">Setor de Atividade</Label>
+                      <Label htmlFor="tabelaprecoform-setor-de-atividade" className="text-xs">Setor de Atividade</Label>
                       <Select value={filtroLote.setor_id} onValueChange={(v) => setFiltroLote({...filtroLote, setor_id: v})}>
-                        <SelectTrigger className="h-9" data-permission="Cadastros.TabelaPreco.editar" data-action="filtrar-setor-tabela-preco">
+                        <SelectTrigger className="h-9" data-permission="Cadastros.TabelaPreco.editar" data-action="filtrar-setor-tabela-preco" id="tabelaprecoform-setor-de-atividade">
                           <SelectValue placeholder="Todos" />
                         </SelectTrigger>
                         <SelectContent>
@@ -768,9 +772,9 @@ RETORNE:
                     </div>
 
                     <div>
-                      <Label className="text-xs">Grupo/Linha</Label>
+                      <Label htmlFor="tabelaprecoform-grupo-linha" className="text-xs">Grupo/Linha</Label>
                       <Select value={filtroLote.grupo_id} onValueChange={(v) => setFiltroLote({...filtroLote, grupo_id: v})}>
-                        <SelectTrigger className="h-9" data-permission="Cadastros.TabelaPreco.editar" data-action="filtrar-grupo-tabela-preco">
+                        <SelectTrigger className="h-9" data-permission="Cadastros.TabelaPreco.editar" data-action="filtrar-grupo-tabela-preco" id="tabelaprecoform-grupo-linha">
                           <SelectValue placeholder="Todos" />
                         </SelectTrigger>
                         <SelectContent>
@@ -783,9 +787,9 @@ RETORNE:
                     </div>
 
                     <div>
-                      <Label className="text-xs">Marca</Label>
+                      <Label htmlFor="tabelaprecoform-marca" className="text-xs">Marca</Label>
                       <Select value={filtroLote.marca_id} onValueChange={(v) => setFiltroLote({...filtroLote, marca_id: v})}>
-                        <SelectTrigger className="h-9" data-permission="Cadastros.TabelaPreco.editar" data-action="filtrar-marca-tabela-preco">
+                        <SelectTrigger className="h-9" data-permission="Cadastros.TabelaPreco.editar" data-action="filtrar-marca-tabela-preco" id="tabelaprecoform-marca">
                           <SelectValue placeholder="Todas" />
                         </SelectTrigger>
                         <SelectContent>
@@ -798,8 +802,8 @@ RETORNE:
                     </div>
 
                     <div>
-                      <Label className="text-xs">NCM (Início)</Label>
-                      <Input
+                      <Label htmlFor="tabelaprecoform-ncm-inicio" className="text-xs">NCM (Início)</Label>
+                      <Input id="tabelaprecoform-ncm-inicio"
                         className="h-9"
                         value={filtroLote.ncm}
                         onChange={(e) => setFiltroLote({...filtroLote, ncm: e.target.value})}
@@ -810,9 +814,9 @@ RETORNE:
                     </div>
 
                     <div>
-                      <Label className="text-xs">Curva ABC</Label>
+                      <Label htmlFor="tabelaprecoform-curva-abc" className="text-xs">Curva ABC</Label>
                       <Select value={filtroLote.curva_abc} onValueChange={(v) => setFiltroLote({...filtroLote, curva_abc: v})}>
-                        <SelectTrigger className="h-9" data-permission="Cadastros.TabelaPreco.editar" data-action="filtrar-curva-abc-tabela-preco">
+                        <SelectTrigger className="h-9" data-permission="Cadastros.TabelaPreco.editar" data-action="filtrar-curva-abc-tabela-preco" id="tabelaprecoform-curva-abc">
                           <SelectValue placeholder="Todos" />
                         </SelectTrigger>
                         <SelectContent>
@@ -825,9 +829,9 @@ RETORNE:
                     </div>
 
                     <div>
-                      <Label className="text-xs">Tipo</Label>
+                      <Label htmlFor="tabelaprecoform-tipo" className="text-xs">Tipo</Label>
                       <Select value={filtroLote.eh_bitola} onValueChange={(v) => setFiltroLote({...filtroLote, eh_bitola: v})}>
-                        <SelectTrigger className="h-9" data-permission="Cadastros.TabelaPreco.editar" data-action="filtrar-tipo-produto-tabela-preco">
+                        <SelectTrigger className="h-9" data-permission="Cadastros.TabelaPreco.editar" data-action="filtrar-tipo-produto-tabela-preco" id="tabelaprecoform-tipo">
                           <SelectValue placeholder="Todos" />
                         </SelectTrigger>
                         <SelectContent>
@@ -951,9 +955,9 @@ RETORNE:
               </CardHeader>
               <CardContent className="p-4 space-y-4">
                 <div>
-                  <Label>Base de Cálculo</Label>
+                  <Label htmlFor="tabelaprecoform-base-de-calculo">Base de Cálculo</Label>
                   <Select value={regraCalculo.base} onValueChange={(v) => setRegraCalculo({...regraCalculo, base: v})}>
-                    <SelectTrigger data-permission="Cadastros.TabelaPreco.editar" data-action="selecionar-base-calculo-tabela-preco" data-sensitive>
+                    <SelectTrigger data-permission="Cadastros.TabelaPreco.editar" data-action="selecionar-base-calculo-tabela-preco" data-sensitive id="tabelaprecoform-base-de-calculo">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -965,9 +969,9 @@ RETORNE:
                 </div>
 
                 <div>
-                  <Label>Tipo de Cálculo</Label>
+                  <Label htmlFor="tabelaprecoform-tipo-de-calculo">Tipo de Cálculo</Label>
                   <Select value={regraCalculo.tipo} onValueChange={(v) => setRegraCalculo({...regraCalculo, tipo: v})}>
-                    <SelectTrigger data-permission="Cadastros.TabelaPreco.editar" data-action="selecionar-tipo-calculo-tabela-preco" data-sensitive>
+                    <SelectTrigger data-permission="Cadastros.TabelaPreco.editar" data-action="selecionar-tipo-calculo-tabela-preco" data-sensitive id="tabelaprecoform-tipo-de-calculo">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -985,15 +989,14 @@ RETORNE:
                     {regraCalculo.tipo === 'valor_fixo' && 'Valor a Adicionar (R$)'}
                   </Label>
                   <Input
-                    type="number"
+                    type="number" inputMode="decimal"
                     step="0.01"
                     value={regraCalculo.valor}
                     onChange={(e) => setRegraCalculo({...regraCalculo, valor: parseFloat(e.target.value) || 0})}
                     placeholder="30"
                     data-permission="Cadastros.TabelaPreco.editar"
                     data-action="editar-valor-calculo-tabela-preco"
-                    data-sensitive
-                  />
+                    data-sensitive aria-label="30" />
                   <p className="text-xs text-slate-500 mt-1">
                     {regraCalculo.tipo === 'markup' && 'Preço = Custo × (1 + Markup%)'}
                     {regraCalculo.tipo === 'margem' && 'Preço = Custo ÷ (1 - Margem%)'}

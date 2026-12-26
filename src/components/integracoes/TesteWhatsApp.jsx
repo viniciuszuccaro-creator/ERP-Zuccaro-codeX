@@ -38,7 +38,7 @@ export default function TesteWhatsApp({ configuracao, windowMode = false }) {
   const auditarWhatsApp = async (acao, descricao, dadosNovos = null) => {
     try {
       await createInContext('AuditLog', {
-        usuario: user?.full_name || user?.email || 'Usuario local',
+        usuario: user?.full_name || user?.email || 'Usuário local',
         usuario_id: user?.id || null,
         empresa_id: empresaId,
         group_id: groupId,
@@ -64,8 +64,8 @@ export default function TesteWhatsApp({ configuracao, windowMode = false }) {
       return;
     }
     if (!podeTestar) {
-      await auditarWhatsApp('Bloqueio por permissao', 'Tentativa de enviar teste WhatsApp sem permissao.', { telefone_informado: Boolean(telefoneNormalizado) });
-      toast({ title: "Permissao negada", description: "Seu perfil nao permite testar WhatsApp.", variant: "destructive" });
+      await auditarWhatsApp('Bloqueio por permissão', 'Tentativa de enviar teste WhatsApp sem permissão.', { telefone_informado: Boolean(telefoneNormalizado) });
+      toast({ title: "Permissao negada", description: "Seu perfil não permite testar WhatsApp.", variant: "destructive" });
       return;
     }
     if (telefoneNormalizado.length < 10 || telefoneNormalizado.length > 13) {
@@ -106,7 +106,7 @@ export default function TesteWhatsApp({ configuracao, windowMode = false }) {
       await auditarWhatsApp('Erro Teste WhatsApp', 'Falha ao executar teste WhatsApp.', { tipo_erro: error?.name || 'Error' });
       toast({
         title: "❌ Erro no Envio",
-        description: 'Nao foi possivel concluir o teste.',
+        description: 'Não foi possível concluir o teste.',
         variant: "destructive"
       });
     } finally {

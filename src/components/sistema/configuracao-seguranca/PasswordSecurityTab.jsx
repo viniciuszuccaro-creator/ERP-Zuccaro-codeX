@@ -29,9 +29,9 @@ export default function PasswordSecurityTab({ formData, setFormData, controlesDe
   <CardContent className="space-y-4">
   <div className="grid grid-cols-2 gap-4">
   <div>
-  <Label>Tamanho Mínimo</Label>
-  <Input
-  type="number"
+  <Label htmlFor="passwordsecurity-tamanho-minimo">Tamanho Mínimo</Label>
+  <Input id="passwordsecurity-tamanho-minimo"
+  type="number" inputMode="numeric"
   min="4"
   max="32"
   value={formData.politica_senha?.tamanho_minimo || 8}
@@ -44,9 +44,9 @@ politica_senha: {...formData.politica_senha, tamanho_minimo: Number.isNaN(parseI
   </div>
 
   <div>
-  <Label>Trocar Senha a Cada (dias)</Label>
-  <Input
-  type="number"
+  <Label htmlFor="passwordsecurity-trocar-senha-a-cada-dias">Trocar Senha a Cada (dias)</Label>
+  <Input id="passwordsecurity-trocar-senha-a-cada-dias"
+  type="number" inputMode="numeric"
   min="0"
   max="365"
   value={formData.politica_senha?.trocar_senha_dias || 90}
@@ -75,7 +75,7 @@ politica_senha: {...formData.politica_senha, trocar_senha_dias: Number.isNaN(par
   ...formData,
 politica_senha: {...formData.politica_senha, exigir_maiusculas: checked}
   })}
-  />
+  aria-label="Exigir Maiúsculas" />
   </div>
 
   <div className="flex items-center justify-between">
@@ -88,7 +88,7 @@ politica_senha: {...formData.politica_senha, exigir_maiusculas: checked}
   ...formData,
 politica_senha: {...formData.politica_senha, exigir_minusculas: checked}
   })}
-  />
+  aria-label="Exigir Minúsculas" />
   </div>
 
   <div className="flex items-center justify-between">
@@ -101,7 +101,7 @@ politica_senha: {...formData.politica_senha, exigir_minusculas: checked}
   ...formData,
 politica_senha: {...formData.politica_senha, exigir_numeros: checked}
   })}
-  />
+  aria-label="Exigir Números" />
   </div>
 
   <div className="flex items-center justify-between">
@@ -114,14 +114,14 @@ politica_senha: {...formData.politica_senha, exigir_numeros: checked}
   ...formData,
 politica_senha: {...formData.politica_senha, exigir_especiais: checked}
   })}
-  />
+  aria-label="Exigir Caracteres Especiais" />
   </div>
   </div>
 
   <div className="border-t pt-4">
-  <Label>Histórico de Senhas</Label>
-  <Input
-  type="number"
+  <Label htmlFor="passwordsecurity-historico-de-senhas">Histórico de Senhas</Label>
+  <Input id="passwordsecurity-historico-de-senhas"
+  type="number" inputMode="numeric"
   min="0"
   max="10"
   value={formData.politica_senha?.historico_senhas || 3}
@@ -149,9 +149,9 @@ politica_senha: {...formData.politica_senha, historico_senhas: Number.isNaN(pars
   <CardContent className="space-y-4">
   <div className="grid grid-cols-2 gap-4">
   <div>
-  <Label>Tentativas Máximas</Label>
-  <Input
-  type="number"
+  <Label htmlFor="passwordsecurity-tentativas-maximas">Tentativas Máximas</Label>
+  <Input id="passwordsecurity-tentativas-maximas"
+  type="number" inputMode="numeric"
   min="3"
   max="10"
   value={formData.tentativas_login_max}
@@ -161,9 +161,9 @@ politica_senha: {...formData.politica_senha, historico_senhas: Number.isNaN(pars
   </div>
 
   <div>
-  <Label>Tempo de Bloqueio (min)</Label>
-  <Input
-  type="number"
+  <Label htmlFor="passwordsecurity-tempo-de-bloqueio-min">Tempo de Bloqueio (min)</Label>
+  <Input id="passwordsecurity-tempo-de-bloqueio-min"
+  type="number" inputMode="numeric"
   min="5"
   max="1440"
   value={formData.bloqueio_tempo_minutos}
@@ -183,7 +183,7 @@ politica_senha: {...formData.politica_senha, historico_senhas: Number.isNaN(pars
   checked={formData.bloqueio_ip_suspeito}
   disabled={controlesDesabilitados}
   onCheckedChange={(checked) => setFormData({...formData, bloqueio_ip_suspeito: checked})}
-  />
+  aria-label="Bloquear IPs Suspeitos" />
   </div>
   </CardContent>
   </Card>
@@ -206,7 +206,7 @@ politica_senha: {...formData.politica_senha, historico_senhas: Number.isNaN(pars
   checked={formData.detectar_anomalias_ia}
   disabled={controlesDesabilitados}
   onCheckedChange={(checked) => setFormData({...formData, detectar_anomalias_ia: checked})}
-  />
+  aria-label="IA para Detectar Anomalias" />
   </div>
 
   <div className="flex items-center justify-between">
@@ -219,7 +219,7 @@ politica_senha: {...formData.politica_senha, historico_senhas: Number.isNaN(pars
   checked={formData.registrar_dispositivos}
   disabled={controlesDesabilitados}
   onCheckedChange={(checked) => setFormData({...formData, registrar_dispositivos: checked})}
-  />
+  aria-label="Registrar Dispositivos" />
   </div>
 
   <div className="flex items-center justify-between">
@@ -232,7 +232,7 @@ politica_senha: {...formData.politica_senha, historico_senhas: Number.isNaN(pars
   checked={formData.notificar_novo_dispositivo}
   disabled={controlesDesabilitados}
   onCheckedChange={(checked) => setFormData({...formData, notificar_novo_dispositivo: checked})}
-  />
+  aria-label="Notificar Novo Dispositivo" />
   </div>
 
   <div className="flex items-center justify-between">
@@ -245,7 +245,7 @@ politica_senha: {...formData.politica_senha, historico_senhas: Number.isNaN(pars
   checked={formData.notificar_novo_ip}
   disabled={controlesDesabilitados}
   onCheckedChange={(checked) => setFormData({...formData, notificar_novo_ip: checked})}
-  />
+  aria-label="Notificar Novo IP" />
   </div>
   </CardContent>
   </Card>

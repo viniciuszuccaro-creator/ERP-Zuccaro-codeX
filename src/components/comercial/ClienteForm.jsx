@@ -151,7 +151,7 @@ const setFormData = (updater) => {
                     setDadosReceita(null);
                   }}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger id="tipo">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -239,7 +239,7 @@ const setFormData = (updater) => {
             name="email"
             render={({ field }) => (
               <>
-                <Input id="email" type="email" {...field} />
+                <Input id="email" type="email" autoComplete="email" {...field} />
                 {errors.email && <p className="text-xs text-red-600 mt-1">{errors.email.message}</p>}
               </>
             )}
@@ -341,7 +341,7 @@ const setFormData = (updater) => {
             name="limite_credito"
             render={({ field }) => (
               <>
-                <Input id="limite_credito" type="number" step="0.01" {...field} />
+                <Input id="limite_credito" type="number" inputMode="decimal" step="0.01" {...field} />
                 {errors.limite_credito && <p className="text-xs text-red-600 mt-1">{errors.limite_credito.message}</p>}
               </>
             )}
@@ -355,7 +355,7 @@ const setFormData = (updater) => {
             name="condicao_pagamento"
             render={({ field }) => (
               <Select value={field.value} onValueChange={field.onChange}>
-                <SelectTrigger>
+                <SelectTrigger id="condicao_pagamento">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -387,7 +387,7 @@ const setFormData = (updater) => {
             value={formData.status}
             onValueChange={(value) => setFormData({ ...formData, status: value })}
           >
-            <SelectTrigger>
+            <SelectTrigger id="status">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

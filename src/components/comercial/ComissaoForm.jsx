@@ -75,14 +75,14 @@ export default function ComissaoForm({ comissao, onSubmit, windowMode = false })
 
           <div className="grid grid-cols-2 gap-4">
             <div className="col-span-2">
-              <Label>Pedido *</Label>
+              <Label htmlFor="comissao-pedido">Pedido *</Label>
               <Select
                 value={formData.pedido_id}
                 onValueChange={handlePedidoChange}
                 required
               >
-                <SelectTrigger>
-                  <SelectValue placeholder="Selecione..." />
+                <SelectTrigger id="comissao-pedido">
+                  <SelectValue placeholder="Selecione…" />
                 </SelectTrigger>
                 <SelectContent>
                   {pedidos.filter(p => p.status === 'Aprovado' || p.status === 'Faturado').map(p => (
@@ -95,8 +95,8 @@ export default function ComissaoForm({ comissao, onSubmit, windowMode = false })
             </div>
 
             <div>
-              <Label>Vendedor</Label>
-              <Input
+              <Label htmlFor="comissao-vendedor">Vendedor</Label>
+              <Input id="comissao-vendedor"
                 value={formData.vendedor}
                 readOnly
                 className="bg-slate-50"
@@ -104,8 +104,8 @@ export default function ComissaoForm({ comissao, onSubmit, windowMode = false })
             </div>
 
             <div>
-              <Label>Cliente</Label>
-              <Input
+              <Label htmlFor="comissao-cliente">Cliente</Label>
+              <Input id="comissao-cliente"
                 value={formData.cliente}
                 readOnly
                 className="bg-slate-50"
@@ -113,8 +113,8 @@ export default function ComissaoForm({ comissao, onSubmit, windowMode = false })
             </div>
 
             <div>
-              <Label>Data da Venda</Label>
-              <Input
+              <Label htmlFor="comissao-data-da-venda">Data da Venda</Label>
+              <Input id="comissao-data-da-venda"
                 type="date"
                 value={formData.data_venda}
                 readOnly
@@ -123,8 +123,8 @@ export default function ComissaoForm({ comissao, onSubmit, windowMode = false })
             </div>
 
             <div>
-              <Label>Valor da Venda</Label>
-              <Input
+              <Label htmlFor="comissao-valor-da-venda">Valor da Venda</Label>
+              <Input id="comissao-valor-da-venda"
                 value={`R$ ${formData.valor_venda.toLocaleString('pt-BR')}`}
                 readOnly
                 className="bg-slate-50 font-semibold"
@@ -135,7 +135,7 @@ export default function ComissaoForm({ comissao, onSubmit, windowMode = false })
               <Label>Percentual Comissão (%)</Label>
               <div className="flex gap-2">
                 <Input
-                  type="number"
+                  type="number" inputMode="decimal"
                   step="0.01"
                   min="0"
                   max="100"
@@ -148,15 +148,15 @@ export default function ComissaoForm({ comissao, onSubmit, windowMode = false })
                   variant="outline"
                   size="icon"
                   title="Calcular"
-                >
-                  <Calculator className="w-4 h-4" />
+                 aria-label="Calcular">
+                  <Calculator className="w-4 h-4"  aria-hidden />
                 </Button>
               </div>
             </div>
 
             <div>
-              <Label>Valor da Comissão</Label>
-              <Input
+              <Label htmlFor="comissao-valor-da-comissao">Valor da Comissão</Label>
+              <Input id="comissao-valor-da-comissao"
                 value={`R$ ${formData.valor_comissao.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`}
                 readOnly
                 className="bg-green-50 font-bold text-green-700"
@@ -164,12 +164,12 @@ export default function ComissaoForm({ comissao, onSubmit, windowMode = false })
             </div>
 
             <div className="col-span-2">
-              <Label>Observações</Label>
-              <Textarea
+              <Label htmlFor="comissao-observacoes">Observações</Label>
+              <Textarea id="comissao-observacoes"
                 value={formData.observacoes}
                 onChange={(e) => setFormData({ ...formData, observacoes: e.target.value })}
                 rows={3}
-                placeholder="Observações sobre a comissão..."
+                placeholder="Observações sobre a comissão…"
               />
             </div>
           </div>

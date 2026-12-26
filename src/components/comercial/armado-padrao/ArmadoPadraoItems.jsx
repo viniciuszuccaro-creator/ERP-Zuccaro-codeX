@@ -29,7 +29,7 @@ export default function ArmadoPadraoItems({ itens, onConsolidar, onGerarRevenda,
         </CardHeader>
         <CardContent className="p-0">
           {itens.length > 0 ? (
-            <Table className="min-w-[760px]">
+            <Table className="min-w-[760px]" aria-label="Tabela Armado Padrao Items">
               <TableHeader><TableRow className="bg-slate-50">
                 <TableHead>ID</TableHead><TableHead>Etapa Obra</TableHead><TableHead>Descrição Técnica</TableHead>
                 <TableHead>Qtd</TableHead><TableHead>Peso (kg)</TableHead><TableHead>Preço</TableHead><TableHead className="text-center">Ação</TableHead>
@@ -43,13 +43,13 @@ export default function ArmadoPadraoItems({ itens, onConsolidar, onGerarRevenda,
                   <TableCell className="font-semibold">{peca.peso_total_kg?.toFixed(2)} kg</TableCell>
                   <TableCell className="font-semibold text-green-600">R$ {peca.preco_venda_total?.toFixed(2)}</TableCell>
                   <TableCell className="text-center"><div className="flex items-center justify-center gap-2">
-                    <Button variant="ghost" size="icon" onClick={() => onEditar(index)} className="text-blue-600 hover:bg-blue-50" title="Editar Peça"><Pencil className="w-4 h-4" /></Button>
-                    <Button variant="ghost" size="icon" onClick={() => onRemover(index)} className="text-red-600 hover:bg-red-50" title="Remover Peça"><Trash2 className="w-4 h-4" /></Button>
+                    <Button variant="ghost" size="icon" onClick={() => onEditar(index)} className="text-blue-600 hover:bg-blue-50" title="Editar Peça" aria-label="Editar Peça"><Pencil className="w-4 h-4"  aria-hidden /></Button>
+                    <Button variant="ghost" size="icon" onClick={() => onRemover(index)} className="text-red-600 hover:bg-red-50" title="Remover Peça" aria-label="Remover Peça"><Trash2 className="w-4 h-4"  aria-hidden /></Button>
                   </div></TableCell>
                 </TableRow>
               ))}</TableBody>
             </Table>
-          ) : <div className="text-center py-12 text-slate-500"><Box className="w-16 h-16 mx-auto mb-4 opacity-30" /><p>Nenhuma peça adicionada</p><p className="text-sm mt-1">Selecione um tipo de peça acima para começar</p></div>}
+          ) : <div className="text-center py-12 text-slate-500"><Box className="w-16 h-16 mx-auto mb-4 opacity-30" /><p role="status" aria-live="polite">Nenhuma peça adicionada</p><p className="text-sm mt-1">Selecione um tipo de peça acima para começar</p></div>}
         </CardContent>
       </Card>
       {itens.length > 0 && <Card className="border-2 border-green-300 bg-green-50">

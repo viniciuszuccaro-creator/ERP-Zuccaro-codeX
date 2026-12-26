@@ -182,7 +182,7 @@ export default function ImportarProdutosLote({ onProdutosCriados, onClose }) {
         motivo: 'Codigo legado obrigatorio em todas as linhas.',
         dados: { total_linhas: payloadsStaging.length, sem_legado: semLegado.length },
       });
-      toast.error(`Mapeie a coluna de codigo: ${semLegado.length} linha(s) sem codigo legado.`);
+      toast.error(`Mapeie a coluna de código: ${semLegado.length} linha(s) sem código legado.`);
       return;
     }
 
@@ -301,7 +301,7 @@ export default function ImportarProdutosLote({ onProdutosCriados, onClose }) {
                 <div>
                   <label className="text-sm font-semibold">Descrição do Produto *</label>
                   <Select value={mapeamento.descricao} onValueChange={(v) => setMapeamento({...mapeamento, descricao: v})}>
-                    <SelectTrigger>
+                    <SelectTrigger aria-label="Coluna da descrição do produto">
                       <SelectValue placeholder="Selecione coluna" />
                     </SelectTrigger>
                     <SelectContent>
@@ -315,7 +315,7 @@ export default function ImportarProdutosLote({ onProdutosCriados, onClose }) {
                 <div>
                   <label className="text-sm font-semibold">Código/SKU</label>
                   <Select value={mapeamento.codigo} onValueChange={(v) => setMapeamento({...mapeamento, codigo: v})}>
-                    <SelectTrigger>
+                    <SelectTrigger aria-label="Coluna do código/SKU">
                       <SelectValue placeholder="(Opcional)" />
                     </SelectTrigger>
                     <SelectContent>
@@ -330,7 +330,7 @@ export default function ImportarProdutosLote({ onProdutosCriados, onClose }) {
                 <div>
                   <label className="text-sm font-semibold">NCM</label>
                   <Select value={mapeamento.ncm} onValueChange={(v) => setMapeamento({...mapeamento, ncm: v})}>
-                    <SelectTrigger>
+                    <SelectTrigger aria-label="Coluna do NCM">
                       <SelectValue placeholder="(Opcional)" />
                     </SelectTrigger>
                     <SelectContent>
@@ -345,7 +345,7 @@ export default function ImportarProdutosLote({ onProdutosCriados, onClose }) {
                 <div>
                   <label className="text-sm font-semibold">Unidade</label>
                   <Select value={mapeamento.unidade_medida} onValueChange={(v) => setMapeamento({...mapeamento, unidade_medida: v})}>
-                    <SelectTrigger>
+                    <SelectTrigger aria-label="Coluna da unidade">
                       <SelectValue placeholder="(Opcional)" />
                     </SelectTrigger>
                     <SelectContent>
@@ -360,7 +360,7 @@ export default function ImportarProdutosLote({ onProdutosCriados, onClose }) {
                 <div>
                   <label className="text-sm font-semibold">Custo</label>
                   <Select value={mapeamento.custo_aquisicao} onValueChange={(v) => setMapeamento({...mapeamento, custo_aquisicao: v})}>
-                    <SelectTrigger>
+                    <SelectTrigger aria-label="Coluna do custo">
                       <SelectValue placeholder="(Opcional)" />
                     </SelectTrigger>
                     <SelectContent>
@@ -375,7 +375,7 @@ export default function ImportarProdutosLote({ onProdutosCriados, onClose }) {
                 <div>
                   <label className="text-sm font-semibold">Preço Venda</label>
                   <Select value={mapeamento.preco_venda} onValueChange={(v) => setMapeamento({...mapeamento, preco_venda: v})}>
-                    <SelectTrigger>
+                    <SelectTrigger aria-label="Coluna do preço de venda">
                       <SelectValue placeholder="(Opcional)" />
                     </SelectTrigger>
                     <SelectContent>

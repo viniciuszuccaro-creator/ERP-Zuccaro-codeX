@@ -298,29 +298,29 @@ Retorne APENAS posições claramente identificadas.`,
               <div className="space-y-3">
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <Label className="text-xs">Código</Label>
-                    <Input
+                    <Label htmlFor="cortedobraia-codigo" className="text-xs">Código</Label>
+                    <Input id="cortedobraia-codigo"
                       placeholder="Ex: N1"
                       value={editando.codigo}
                       onChange={(e) => setEditando({ ...editando, codigo: e.target.value })}
                     />
                   </div>
                   <div>
-                    <Label className="text-xs">Quantidade</Label>
-                    <Input
-                      type="number"
+                    <Label htmlFor="cortedobraia-quantidade" className="text-xs">Quantidade</Label>
+                    <Input id="cortedobraia-quantidade"
+                      type="number" inputMode="numeric"
                       min="1"
                       value={editando.quantidade}
                       onChange={(e) => setEditando({ ...editando, quantidade: parseInt(e.target.value) })}
                     />
                   </div>
                   <div>
-                    <Label className="text-xs">Bitola</Label>
+                    <Label htmlFor="cortedobraia-bitola" className="text-xs">Bitola</Label>
                     <Select
                       value={editando.bitola}
                       onValueChange={(value) => setEditando({ ...editando, bitola: value })}
                     >
-                      <SelectTrigger>
+                      <SelectTrigger id="cortedobraia-bitola">
                         <SelectValue placeholder="Selecione" />
                       </SelectTrigger>
                       <SelectContent className="z-[99999]">
@@ -333,7 +333,7 @@ Retorne APENAS posições claramente identificadas.`,
                     </Select>
                   </div>
                   <div>
-                    <Label className="text-xs">Formato</Label>
+                    <Label htmlFor="cortedobraia-formato" className="text-xs">Formato</Label>
                     <Select
                       value={editando.formato}
                       onValueChange={(value) => {
@@ -343,7 +343,7 @@ Retorne APENAS posições claramente identificadas.`,
                         setEditando({ ...editando, formato: value, medidas });
                       }}
                     >
-                      <SelectTrigger>
+                      <SelectTrigger id="cortedobraia-formato">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent className="z-[99999]">
@@ -374,7 +374,7 @@ Retorne APENAS posições claramente identificadas.`,
                       });
                     }}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger aria-label="Seleção — Corte Dobra IATab: Selecione">
                       <SelectValue placeholder="Selecione" />
                     </SelectTrigger>
                     <SelectContent className="z-[99999]">
@@ -394,7 +394,7 @@ Retorne APENAS posições claramente identificadas.`,
                       <div key={medida}>
                         <Label className="text-xs">{medida} (cm)</Label>
                         <Input
-                          type="number"
+                          type="number" inputMode="decimal"
                           step="0.1"
                           value={editando.medidas?.[medida] || ''}
                           onChange={(e) => setEditando({
@@ -451,7 +451,7 @@ Retorne APENAS posições claramente identificadas.`,
           <CardContent className="p-0">
             {formData.itens_corte_dobra && formData.itens_corte_dobra.length > 0 ? (
               <div className="max-h-96 overflow-auto">
-                <Table>
+                <Table aria-label="Tabela Corte Dobra IA">
                   <TableHeader>
                     <TableRow className="bg-slate-50">
                       <TableHead>Pos</TableHead>
@@ -510,8 +510,8 @@ Retorne APENAS posições claramente identificadas.`,
                               removerPosicao(index);
                             }}
                             className="text-red-600"
-                          >
-                            <Trash2 className="w-4 h-4" />
+                           aria-label="Excluir">
+                            <Trash2 className="w-4 h-4"  aria-hidden />
                           </Button>
                         </TableCell>
                       </TableRow>
@@ -522,7 +522,7 @@ Retorne APENAS posições claramente identificadas.`,
             ) : (
               <div className="text-center py-12 text-slate-500">
                 <Upload className="w-16 h-16 mx-auto mb-4 opacity-30" />
-                <p>Nenhuma posição adicionada</p>
+                <p role="status" aria-live="polite">Nenhuma posição adicionada</p>
                 <p className="text-sm mt-1">Use IA ou adicione manualmente</p>
               </div>
             )}

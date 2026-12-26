@@ -136,9 +136,9 @@ export default function RelatorioVendas() {
         acao: sucesso ? "Exportacao" : "Bloqueio",
         modulo: "Comercial",
         entidade: "RelatorioVendas",
-        descricao: sucesso ? `Exportacao CSV do relatorio de vendas: ${nome}` : (motivo || `Exportacao bloqueada no relatorio de vendas: ${nome}`),
+        descricao: sucesso ? `Exportacao CSV do relatório de vendas: ${nome}` : (motivo || `Exportacao bloqueada no relatório de vendas: ${nome}`),
         usuario_id: user?.id || null,
-        usuario: user?.full_name || user?.email || "Usuario local",
+        usuario: user?.full_name || user?.email || "Usuário local",
         empresa_id: empresaId,
         group_id: groupId,
         grupo_id: groupId,
@@ -155,12 +155,12 @@ export default function RelatorioVendas() {
   const exportarRelatorio = async (dados, nomeArquivo) => {
     const quantidade = dados?.length || 0;
     if (!contextoValido || !canExportRelatorio) {
-      await auditarExportacao(nomeArquivo, quantidade, false, "Tentativa de exportar relatorio de vendas sem contexto grupo/empresa ou permissao RBAC.");
+      await auditarExportacao(nomeArquivo, quantidade, false, "Tentativa de exportar relatório de vendas sem contexto grupo/empresa ou permissão RBAC.");
       return;
     }
     const confirmado = window.confirm(`Exportar ${quantidade} registros de ${nomeArquivo} para CSV?`);
     if (!confirmado) {
-      await auditarExportacao(nomeArquivo, quantidade, false, "Exportacao CSV do relatorio de vendas cancelada pelo usuario.");
+      await auditarExportacao(nomeArquivo, quantidade, false, "Exportação CSV do relatório de vendas cancelada pelo usuário.");
       return;
     }
     const dadosComContexto = (dados || []).map(item => ({
@@ -178,7 +178,7 @@ export default function RelatorioVendas() {
       {(!contextoValido || !canViewRelatorio) && (
         <Alert className="border-amber-300 bg-amber-50">
           <AlertCircle className="h-5 w-5 text-amber-600" />
-          <AlertDescription>Selecione grupo ou empresa e confirme permissao para visualizar o relatorio de vendas.</AlertDescription>
+          <AlertDescription>Selecione grupo ou empresa e confirme permissão para visualizar o relatório de vendas.</AlertDescription>
         </Alert>
       )}
       <FiltrosPeriodoEmpresa filtros={filtros} setFiltros={setFiltros} />

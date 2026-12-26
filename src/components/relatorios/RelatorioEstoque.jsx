@@ -98,9 +98,9 @@ export default function RelatorioEstoque() {
         acao: sucesso ? "Exportacao" : "Bloqueio",
         modulo: "Estoque",
         entidade: "RelatorioEstoque",
-        descricao: sucesso ? `Exportacao CSV do relatorio de estoque: ${nome}` : (motivo || `Exportacao bloqueada no relatorio de estoque: ${nome}`),
+        descricao: sucesso ? `Exportacao CSV do relatório de estoque: ${nome}` : (motivo || `Exportacao bloqueada no relatório de estoque: ${nome}`),
         usuario_id: user?.id || null,
-        usuario: user?.full_name || user?.email || "Usuario local",
+        usuario: user?.full_name || user?.email || "Usuário local",
         empresa_id: empresaId,
         group_id: groupId,
         grupo_id: groupId,
@@ -117,12 +117,12 @@ export default function RelatorioEstoque() {
   const exportarRelatorio = async (dados, nomeArquivo) => {
     const quantidade = dados?.length || 0;
     if (!contextoValido || !canExportRelatorio) {
-      await auditarExportacao(nomeArquivo, quantidade, false, "Tentativa de exportar relatorio de estoque sem contexto grupo/empresa ou permissao RBAC.");
+      await auditarExportacao(nomeArquivo, quantidade, false, "Tentativa de exportar relatório de estoque sem contexto grupo/empresa ou permissão RBAC.");
       return;
     }
     const confirmado = window.confirm(`Exportar ${quantidade} registros de ${nomeArquivo} para CSV?`);
     if (!confirmado) {
-      await auditarExportacao(nomeArquivo, quantidade, false, "Exportacao CSV do relatorio de estoque cancelada pelo usuario.");
+      await auditarExportacao(nomeArquivo, quantidade, false, "Exportação CSV do relatório de estoque cancelada pelo usuário.");
       return;
     }
     const dadosComContexto = (dados || []).map(item => ({
@@ -140,7 +140,7 @@ export default function RelatorioEstoque() {
       {(!contextoValido || !canViewRelatorio) && (
         <Alert className="border-amber-300 bg-amber-50">
           <AlertTriangle className="h-5 w-5 text-amber-600" />
-          <AlertDescription>Selecione grupo ou empresa e confirme permissao para visualizar o relatorio de estoque.</AlertDescription>
+          <AlertDescription>Selecione grupo ou empresa e confirme permissão para visualizar o relatório de estoque.</AlertDescription>
         </Alert>
       )}
       <FiltrosPeriodoEmpresa filtros={filtros} setFiltros={setFiltros} />

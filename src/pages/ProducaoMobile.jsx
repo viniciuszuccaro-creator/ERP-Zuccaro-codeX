@@ -234,15 +234,15 @@ export default function ProducaoMobile() {
               <Card className="bg-white/90">
                 <CardContent className="p-8 text-center">
                   <div className="animate-spin w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full mx-auto mb-4"></div>
-                  <p className="text-slate-600">Carregando ordens...</p>
+                  <p className="text-slate-600" role="status" aria-live="polite" aria-busy="true">Carregando ordens...</p>
                 </CardContent>
               </Card>
             ) : ops.length === 0 ? (
               <Card className="bg-white/90">
                 <CardContent className="p-12 text-center text-slate-500">
                   <Package className="w-16 h-16 mx-auto mb-4 opacity-30" />
-                  <p className="text-lg">Nenhuma OP disponível</p>
-                  <p className="text-sm mt-2">Aguarde novas ordens de produção</p>
+                  <p className="text-lg" role="status" aria-live="polite">Nenhuma OP disponível</p>
+                  <p className="text-sm mt-2" role="status" aria-live="polite" aria-busy="true">Aguarde novas ordens de produção</p>
                 </CardContent>
               </Card>
             ) : (
@@ -445,12 +445,12 @@ export default function ProducaoMobile() {
             </CardHeader>
             <CardContent className="p-6 space-y-5">
               <div>
-                <Label className="text-base mb-2 block">Setor *</Label>
+                <Label htmlFor="producaomobile-setor" className="text-base mb-2 block">Setor *</Label>
                 <Select
                   value={apontamento.setor}
                   onValueChange={(v) => setApontamento({ ...apontamento, setor: v })}
                 >
-                  <SelectTrigger className="h-14 text-lg">
+                  <SelectTrigger className="h-14 text-lg" id="producaomobile-setor">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -463,9 +463,9 @@ export default function ProducaoMobile() {
               </div>
 
               <div>
-                <Label className="text-base mb-2 block">Quantidade Produzida *</Label>
-                <Input
-                  type="number"
+                <Label htmlFor="producaomobile-quantidade-produzida" className="text-base mb-2 block">Quantidade Produzida *</Label>
+                <Input id="producaomobile-quantidade-produzida"
+                  type="number" inputMode="numeric"
                   value={apontamento.quantidade_produzida}
                   onChange={(e) => setApontamento({ ...apontamento, quantidade_produzida: parseInt(e.target.value) })}
                   className="h-14 text-2xl font-bold text-center"
@@ -478,9 +478,9 @@ export default function ProducaoMobile() {
               </div>
 
               <div>
-                <Label className="text-base mb-2 block">Peso Produzido (kg)</Label>
-                <Input
-                  type="number"
+                <Label htmlFor="producaomobile-peso-produzido-kg" className="text-base mb-2 block">Peso Produzido (kg)</Label>
+                <Input id="producaomobile-peso-produzido-kg"
+                  type="number" inputMode="decimal"
                   step="0.1"
                   value={apontamento.peso_produzido_kg}
                   onChange={(e) => setApontamento({ ...apontamento, peso_produzido_kg: parseFloat(e.target.value) })}
@@ -493,9 +493,9 @@ export default function ProducaoMobile() {
               </div>
 
               <div>
-                <Label className="text-base mb-2 block">Tempo Gasto (minutos)</Label>
-                <Input
-                  type="number"
+                <Label htmlFor="producaomobile-tempo-gasto-minutos" className="text-base mb-2 block">Tempo Gasto (minutos)</Label>
+                <Input id="producaomobile-tempo-gasto-minutos"
+                  type="number" inputMode="numeric"
                   value={apontamento.tempo_minutos}
                   onChange={(e) => setApontamento({ ...apontamento, tempo_minutos: parseInt(e.target.value) })}
                   className="h-14 text-xl text-center"
@@ -504,12 +504,12 @@ export default function ProducaoMobile() {
               </div>
 
               <div>
-                <Label className="text-base mb-2 block">Observações</Label>
-                <Textarea
+                <Label htmlFor="producaomobile-observacoes" className="text-base mb-2 block">Observações</Label>
+                <Textarea id="producaomobile-observacoes"
                   value={apontamento.observacoes}
                   onChange={(e) => setApontamento({ ...apontamento, observacoes: e.target.value })}
                   className="min-h-24 text-base"
-                  placeholder="Alguma observação sobre esta produção..."
+                  placeholder="Alguma observação sobre esta produção…"
                   rows={3}
                 />
               </div>

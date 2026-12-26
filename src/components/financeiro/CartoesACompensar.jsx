@@ -68,7 +68,7 @@ export default function CartoesACompensar() {
         data_hora: new Date().toISOString()
       });
     } catch (error) {
-      console.warn("Falha ao auditar cartao a compensar:", error);
+      console.warn("Falha ao auditar cartão a compensar:", error);
     }
   };
 
@@ -76,10 +76,10 @@ export default function CartoesACompensar() {
     /** @param {{cartao: {id?: string | number, valor_liquido?: string | number | null, group_id?: string | null, grupo_id?: string | null, empresa_id?: string | null}}} command */
     mutationFn: async ({ cartao }) => {
       if (!contextoValido || !canConciliarCartoes) {
-        throw new Error("Sem contexto ou permissao para conciliar cartao.");
+        throw new Error("Sem contexto ou permissão para conciliar cartão.");
       }
       if (!cartao?.id || Number(cartao.valor_liquido || 0) <= 0) {
-        throw new Error("Cartao sem valor liquido valido para compensacao.");
+        throw new Error("Cartão sem valor líquido válido para compensação.");
       }
       return updateInContext("MovimentoCartao", cartao.id, {
         group_id: cartao.group_id || groupId,
@@ -101,10 +101,10 @@ export default function CartoesACompensar() {
         dadosNovos: updated
       });
       queryClient.invalidateQueries({ queryKey: ["movimento-cartao"] });
-      toast.success("Cartao compensado com sucesso!");
+      toast.success("Cartão compensado com sucesso!");
     },
     onError: (error) => {
-      toast.error(error.message || "Falha ao conciliar cartao.");
+      toast.error(error.message || "Falha ao conciliar cartão.");
     }
   });
 
@@ -117,7 +117,7 @@ export default function CartoesACompensar() {
         dadosAnteriores: cartao,
         sucesso: false
       });
-      toast.error("Selecione grupo/empresa e confirme permissao para conciliar.");
+      toast.error("Selecione grupo/empresa e confirme permissão para conciliar.");
       return;
     }
     if (Number(cartao?.valor_liquido || 0) <= 0) {
@@ -129,10 +129,10 @@ export default function CartoesACompensar() {
         dadosNovos: { valor_liquido: cartao?.valor_liquido, status_compensacao: cartao?.status_compensacao },
         sucesso: false
       });
-      toast.error("Cartao sem valor liquido valido para compensacao.");
+      toast.error("Cartão sem valor líquido válido para compensação.");
       return;
     }
-    if (!window.confirm(`Confirmar compensacao do cartao ${cartao.nsu || cartao.id} no valor de R$ ${Number(cartao.valor_liquido || 0).toFixed(2)}?`)) {
+    if (!window.confirm(`Confirmar compensação do cartão ${cartao.nsu || cartao.id} no valor de R$ ${Number(cartao.valor_liquido || 0).toFixed(2)}?`)) {
       await auditarCartao({
         acao: "Cancelamento",
         cartao,
@@ -158,14 +158,14 @@ export default function CartoesACompensar() {
     .filter(c => c.status_compensacao === "Compensado")
     .reduce((acc, c) => acc + (c.valor_liquido || 0), 0);
 
-  if (isLoading) return <div className="p-6">Carregando cartoes...</div>;
+  if (isLoading) return <div className="p-6" role="status" aria-live="polite" aria-busy="true">Carregando cartoes...</div>;
 
   return (
     <div className="space-y-6 w-full h-full" data-permission="Financeiro.Cartoes.visualizar" data-context-required="group-or-company">
       {(!contextoValido || !canViewCartoes) && (
         <Alert className="border-amber-300 bg-amber-50">
           <AlertCircle className="h-5 w-5 text-amber-600" />
-          <AlertDescription>Selecione grupo ou empresa e confirme permissao para visualizar cartoes a compensar.</AlertDescription>
+          <AlertDescription>Selecione grupo ou empresa e confirme permissão para visualizar cartões a compensar.</AlertDescription>
         </Alert>
       )}
 
@@ -221,7 +221,7 @@ export default function CartoesACompensar() {
               className="px-3 py-2 border rounded-lg"
               data-action="CartoesACompensar.filtroStatus"
               data-permission="Financeiro.Cartoes.visualizar"
-            >
+             aria-label="Filtrar status dos cartões a compensar">
               <option value="todos">Todos</option>
               <option value="Em TrÃ¢nsito">Em Transito</option>
               <option value="A Compensar">A Compensar</option>
@@ -232,7 +232,7 @@ export default function CartoesACompensar() {
         </CardHeader>
         <CardContent>
           <div className="overflow-x-auto">
-            <table className="w-full">
+            <table className="w-full" aria-label="Tabela de cartões a compensar">
               <thead className="bg-slate-50">
                 <tr>
                   <th className="text-left p-3 text-sm font-semibold">Data</th>
@@ -251,8 +251,8 @@ export default function CartoesACompensar() {
               <tbody>
                 {cartoesFiltrados.length === 0 ? (
                   <tr>
-                    <td colSpan={11} className="text-center p-6 text-slate-500">
-                      Nenhum cartao encontrado
+                    <td colSpan={11} className="text-center p-6 text-slate-500" role="status" aria-live="polite">
+                      Nenhum cartão encontrado
                     </td>
                   </tr>
                 ) : (

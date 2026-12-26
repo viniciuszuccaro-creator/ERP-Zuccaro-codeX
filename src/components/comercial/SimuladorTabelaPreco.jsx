@@ -83,9 +83,9 @@ export default function SimuladorTabelaPreco({ itens = [], onAplicarTabela, tabe
       </CardHeader>
       <CardContent className="p-6 space-y-4">
         <div>
-          <Label>Selecione uma Tabela para Simular</Label>
+          <Label htmlFor="simuladortabelap-selecione-uma-tabela-para-simular">Selecione uma Tabela para Simular</Label>
           <Select value={tabelaSelecionada} onValueChange={setTabelaSelecionada}>
-            <SelectTrigger>
+            <SelectTrigger id="simuladortabelap-selecione-uma-tabela-para-simular">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

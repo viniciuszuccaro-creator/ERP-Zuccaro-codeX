@@ -158,7 +158,7 @@ export default function StatusOrigemPedido100({ windowMode = false }) {
           </div>
         </CardHeader>
         <CardContent>
-          <Progress value={percentualCompleto} className="h-3 mb-4" />
+          <Progress value={percentualCompleto} className="h-3 mb-4" aria-label="Progresso — Status Origem Pedido100" />
           
           {percentualCompleto === 100 ? (
             <Alert className="border-green-300 bg-green-50">

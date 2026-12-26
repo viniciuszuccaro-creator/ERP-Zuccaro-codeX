@@ -46,7 +46,7 @@ export default function RequisicoesAlmoxarifadoTab({ requisicoes, produtos }) {
   const createMutation = useMutation({
     mutationFn: async (/** @type {Partial<typeof formData> & {produto_id?: string, produto_descricao?: string, quantidade?: string | number, setor_solicitante?: string}} */ data) => {
       if (!contextoValido) throw new Error("Selecione grupo ou empresa antes de registrar requisicao.");
-      if (!canCreateRequisicao) throw new Error("Sem permissao para registrar requisicao.");
+      if (!canCreateRequisicao) throw new Error("Sem permissão para registrar requisicao.");
       const itens = data.itens || [data];
       for (const item of itens) {
         const quantidade = Number(item.quantidade || 0);
@@ -120,7 +120,7 @@ export default function RequisicoesAlmoxarifadoTab({ requisicoes, produtos }) {
   const aprovarMutation = useMutation({
     mutationFn: async (/** @type {{id: string, itens: typeof formData.itens}} */ { id, itens }) => {
       if (!contextoValido) throw new Error("Selecione grupo ou empresa antes de aprovar requisicao.");
-      if (!canCreateRequisicao) throw new Error("Sem permissao para aprovar requisicao.");
+      if (!canCreateRequisicao) throw new Error("Sem permissão para aprovar requisicao.");
       // Processar baixa no estoque para cada item
       for (const item of itens) {
         const produto = produtos.find(p => p.id === item.produto_id);
@@ -218,9 +218,13 @@ export default function RequisicoesAlmoxarifadoTab({ requisicoes, produtos }) {
     >
       <div className="flex justify-between items-center gap-4">
         <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" aria-hidden />
           <Input
-            placeholder="Buscar por nº requisição, solicitante, setor, produto, status..."
+            type="search"
+            autoComplete="off"
+            spellCheck={false}
+            aria-label="Buscar requisições de almoxarifado por número, solicitante, setor, produto ou status"
+            placeholder="Buscar por nº requisição, solicitante, setor, produto, status…"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="pl-9"
@@ -333,7 +337,7 @@ export default function RequisicoesAlmoxarifadoTab({ requisicoes, produtos }) {
                       data-permission="Estoque.Requisicoes.criar"
                       data-action="Estoque.Requisicoes.setor"
                       data-context-required="group-or-company"
-                    >
+                     id="setor">
                       <SelectValue placeholder="Selecione o setor" />
                     </SelectTrigger>
                     <SelectContent>
@@ -357,7 +361,7 @@ export default function RequisicoesAlmoxarifadoTab({ requisicoes, produtos }) {
                     data-permission="Estoque.Requisicoes.criar"
                     data-action="Estoque.Requisicoes.finalidade"
                     data-context-required="group-or-company"
-                    placeholder="Ex: Manutenção preventiva, Uso interno..."
+                    placeholder="Ex: Manutenção preventiva, Uso interno…"
                   />
                 </div>
               </div>
@@ -389,8 +393,7 @@ export default function RequisicoesAlmoxarifadoTab({ requisicoes, produtos }) {
                           <SelectTrigger
                             data-permission="Estoque.Requisicoes.criar"
                             data-action="Estoque.Requisicoes.itemProduto"
-                            data-context-required="group-or-company"
-                          >
+                            data-context-required="group-or-company" aria-label="Selecione produto">
                             <SelectValue placeholder="Selecione produto" />
                           </SelectTrigger>
                           <SelectContent>
@@ -404,15 +407,14 @@ export default function RequisicoesAlmoxarifadoTab({ requisicoes, produtos }) {
                       </div>
                       <div className="col-span-2">
                         <Input
-                          type="number"
+                          type="number" inputMode="numeric"
                           placeholder="Qtd"
                           value={item.quantidade}
                           onChange={(e) => handleItemChange(index, 'quantidade', parseFloat(e.target.value) || 0)}
                           data-permission="Estoque.Requisicoes.criar"
                           data-action="Estoque.Requisicoes.quantidade"
                           data-context-required="group-or-company"
-                          data-sensitive="true"
-                        />
+                          data-sensitive="true" aria-label="Qtd" />
                       </div>
                       <div className="col-span-2">
                         <Input
@@ -421,8 +423,7 @@ export default function RequisicoesAlmoxarifadoTab({ requisicoes, produtos }) {
                           className="bg-slate-50"
                           data-permission="Estoque.Requisicoes.visualizar"
                           data-action="Estoque.Requisicoes.unidadeMedida"
-                          data-context-required="group-or-company"
-                        />
+                          data-context-required="group-or-company" aria-label="Campo da requisição (2)" />
                       </div>
                       <div className="col-span-1 flex items-center">
                         <Button
@@ -434,6 +435,7 @@ export default function RequisicoesAlmoxarifadoTab({ requisicoes, produtos }) {
                           data-permission="Estoque.Requisicoes.criar"
                           data-action="Estoque.Requisicoes.removerItem"
                           data-context-required="group-or-company"
+                          aria-label="Remover item da requisição"
                         >
                           ×
                         </Button>
@@ -476,7 +478,7 @@ export default function RequisicoesAlmoxarifadoTab({ requisicoes, produtos }) {
 
       <Card className="border-0 shadow-md">
         <div className="overflow-x-auto">
-          <Table>
+          <Table aria-label="Tabela Requisições Almoxarifado">
             <TableHeader>
               <TableRow className="bg-slate-50">
                 <TableHead>Nº Requisição</TableHead>
@@ -511,7 +513,7 @@ export default function RequisicoesAlmoxarifadoTab({ requisicoes, produtos }) {
         {filteredRequisicoes.length === 0 && (
           <div className="text-center py-12">
             <PackageMinus className="w-16 h-16 mx-auto mb-4 opacity-30 text-slate-400" />
-            <p className="text-slate-500">Nenhuma requisição de almoxarifado registrada</p>
+            <p className="text-slate-500" role="status" aria-live="polite">Nenhuma requisição de almoxarifado registrada</p>
           </div>
         )}
       </Card>

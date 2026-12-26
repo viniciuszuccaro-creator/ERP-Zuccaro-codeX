@@ -26,7 +26,7 @@ export default function IntegrationConfigButtons({ integracao, empresaId, groupI
 
   const handleConfigurar = () => {
     if (!contextoValido || (!podeCriar && !podeEditar)) {
-      toast({ title: 'Acesso negado', description: 'Selecione um contexto valido e confirme sua permissao.', variant: 'destructive' });
+      toast({ title: 'Acesso negado', description: 'Selecione um contexto válido e confirme sua permissão.', variant: 'destructive' });
       void onAudit({ acao: 'Bloqueio Configuracao', integracao: integracao.id, sucesso: false });
       return;
     }
@@ -67,8 +67,8 @@ export default function IntegrationConfigButtons({ integracao, empresaId, groupI
         const operacao = existentes?.length ? 'editar' : 'criar';
         const permitido = operacao === 'editar' ? podeEditar : podeCriar;
         if (!permitido) {
-          toast({ title: 'Acesso negado', description: `Seu perfil nao permite ${operacao} esta integracao.`, variant: 'destructive' });
-          await onAudit({ acao: 'Bloqueio por permissao', integracao: integracao.id, sucesso: false, operacao });
+          toast({ title: 'Acesso negado', description: `Seu perfil não permite ${operacao} esta integração.`, variant: 'destructive' });
+          await onAudit({ acao: 'Bloqueio por permissão', integracao: integracao.id, sucesso: false, operacao });
           return;
         }
         const payload = { chave, categoria: 'Integracoes', ...scope, [cfg.key]: data };
@@ -78,13 +78,13 @@ export default function IntegrationConfigButtons({ integracao, empresaId, groupI
           await createInContext('ConfiguracaoSistema', payload);
         }
         await onAudit({ acao: 'Configuracao salva', integracao: integracao.id, sucesso: true, operacao });
-        toast({ title: operacao === 'editar' ? 'Integracao atualizada!' : 'Integracao criada!' });
+        toast({ title: operacao === 'editar' ? 'Integração atualizada!' : 'Integração criada!' });
         queryClient.invalidateQueries({ queryKey: [cfg.queryKey] });
         queryClient.invalidateQueries({ queryKey: ['status-integracoes', groupId || null, empresaId || null] });
       } catch (error) {
         console.warn('[StatusIntegracoes] Falha ao salvar configuracao:', error);
         await onAudit({ acao: 'Erro ao salvar configuracao', integracao: integracao.id, sucesso: false });
-        toast({ title: 'Erro ao salvar integracao.', variant: 'destructive' });
+        toast({ title: 'Erro ao salvar integração.', variant: 'destructive' });
       }
     };
 

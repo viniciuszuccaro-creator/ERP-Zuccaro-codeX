@@ -38,8 +38,8 @@ export default function AdicionarMovimentoForm({ initialData = {}, onSubmit, onC
   const handleAdicionarMovimento = async () => {
     if (!contextoValido || !podeRegistrarMovimento) {
       toast({
-        title: "AÃ§Ã£o bloqueada",
-        description: "Selecione um grupo/empresa e confirme sua permissÃ£o para movimentar caixa.",
+        title: "Ação bloqueada",
+        description: "Selecione um grupo/empresa e confirme sua permissão para movimentar caixa.",
         variant: "destructive"
       });
       return;
@@ -135,23 +135,23 @@ export default function AdicionarMovimentoForm({ initialData = {}, onSubmit, onC
       <div className="flex-1 space-y-4 overflow-y-auto">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <Label>Tipo *</Label>
+            <Label htmlFor="adicionarmovimen-tipo">Tipo *</Label>
             <Select
               value={formMovimento.tipo}
               onValueChange={(v) => setFormMovimento({ ...formMovimento, tipo: v, categoria: '' })}
               disabled={controlesDesabilitados}
             >
-              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectTrigger id="adicionarmovimen-tipo"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="entrada">
                   <div className="flex items-center gap-2">
-                    <ArrowUpCircle className="w-4 h-4 text-green-600" />
+                    <ArrowUpCircle className="w-4 h-4 text-green-600" aria-hidden />
                     Entrada
                   </div>
                 </SelectItem>
                 <SelectItem value="saida">
                   <div className="flex items-center gap-2">
-                    <ArrowDownCircle className="w-4 h-4 text-red-600" />
+                    <ArrowDownCircle className="w-4 h-4 text-red-600" aria-hidden />
                     Saída
                   </div>
                 </SelectItem>
@@ -164,7 +164,7 @@ export default function AdicionarMovimentoForm({ initialData = {}, onSubmit, onC
             <div className="relative">
               <span className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">R$</span>
               <Input
-                type="number"
+                type="number" inputMode="decimal"
                 step="0.01"
                 min="0.01"
                 value={formMovimento.valor}
@@ -179,13 +179,13 @@ export default function AdicionarMovimentoForm({ initialData = {}, onSubmit, onC
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <Label>Forma de Pagamento *</Label>
+            <Label htmlFor="adicionarmovimen-forma-de-pagamento">Forma de Pagamento *</Label>
             <Select
               value={formMovimento.forma_pagamento}
               onValueChange={(v) => setFormMovimento({ ...formMovimento, forma_pagamento: v })}
               disabled={controlesDesabilitados}
             >
-              <SelectTrigger><SelectValue /></SelectTrigger>
+              <SelectTrigger id="adicionarmovimen-forma-de-pagamento"><SelectValue /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="Dinheiro">💵 Dinheiro</SelectItem>
                 <SelectItem value="PIX">🔷 PIX</SelectItem>
@@ -197,14 +197,14 @@ export default function AdicionarMovimentoForm({ initialData = {}, onSubmit, onC
           </div>
 
           <div>
-            <Label>Categoria *</Label>
+            <Label htmlFor="adicionarmovimen-categoria">Categoria *</Label>
             <Select
               value={formMovimento.categoria}
               onValueChange={(v) => setFormMovimento({ ...formMovimento, categoria: v })}
               disabled={controlesDesabilitados}
               required
             >
-              <SelectTrigger><SelectValue placeholder="Selecione..." /></SelectTrigger>
+              <SelectTrigger id="adicionarmovimen-categoria"><SelectValue placeholder="Selecione…" /></SelectTrigger>
               <SelectContent>
                 {formMovimento.tipo === 'entrada' ? (
                   <>
@@ -230,11 +230,11 @@ export default function AdicionarMovimentoForm({ initialData = {}, onSubmit, onC
         </div>
 
         <div>
-          <Label>Descrição *</Label>
-          <Input
+          <Label htmlFor="adicionarmovimento-descricao">Descrição *</Label>
+          <Input id="adicionarmovimento-descricao"
             value={formMovimento.descricao}
             onChange={(e) => setFormMovimento({ ...formMovimento, descricao: e.target.value })}
-            placeholder="Descreva o movimento..."
+            placeholder="Descreva o movimento…"
             disabled={controlesDesabilitados}
             required
           />
@@ -242,27 +242,27 @@ export default function AdicionarMovimentoForm({ initialData = {}, onSubmit, onC
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <Label>Documento/Referência</Label>
-            <Input
+            <Label htmlFor="adicionarmovimento-documento-referencia">Documento/Referência</Label>
+            <Input id="adicionarmovimento-documento-referencia"
               value={formMovimento.documento}
               onChange={(e) => setFormMovimento({ ...formMovimento, documento: e.target.value })}
-              placeholder="Nº NF, Pedido, Cupom..."
+              placeholder="Nº NF, Pedido, Cupom…"
             />
           </div>
 
           <div>
-            <Label>Responsável</Label>
-            <Input
+            <Label htmlFor="adicionarmovimento-responsavel">Responsável</Label>
+            <Input id="adicionarmovimento-responsavel"
               value={formMovimento.responsavel}
               onChange={(e) => setFormMovimento({ ...formMovimento, responsavel: e.target.value })}
-              placeholder="Cliente ou Fornecedor"
+              placeholder="Cliente ou Fornecedor…"
             />
           </div>
         </div>
 
         <div>
-          <Label>Observações</Label>
-          <Textarea
+          <Label htmlFor="adicionarmovimento-observacoes">Observações</Label>
+          <Textarea id="adicionarmovimento-observacoes"
             value={formMovimento.observacoes}
             onChange={(e) => setFormMovimento({ ...formMovimento, observacoes: e.target.value })}
             rows={2}
@@ -299,7 +299,7 @@ export default function AdicionarMovimentoForm({ initialData = {}, onSubmit, onC
           disabled={controlesDesabilitados}
           className={formMovimento.tipo === 'entrada' ? 'bg-green-600 hover:bg-green-700' : 'bg-red-600 hover:bg-red-700'}
         >
-          {formMovimento.tipo === 'entrada' ? <ArrowUpCircle className="w-4 h-4 mr-2" /> : <ArrowDownCircle className="w-4 h-4 mr-2" />}
+          {formMovimento.tipo === 'entrada' ? <ArrowUpCircle className="w-4 h-4 mr-2" aria-hidden /> : <ArrowDownCircle className="w-4 h-4 mr-2" aria-hidden />}
           Registrar {formMovimento.tipo === 'entrada' ? 'Entrada' : 'Saída'}
         </Button>
       </div>

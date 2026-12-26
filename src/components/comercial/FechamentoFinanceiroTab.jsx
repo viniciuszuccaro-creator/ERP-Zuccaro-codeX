@@ -105,7 +105,7 @@ export default function FechamentoFinanceiroTab({ formData, setFormData, onNext 
                 R$ {valorFaturado.toLocaleString('pt-BR', { minimumFractionDigits: 2 })} / R$ {valorTotal.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
               </span>
             </div>
-            <Progress value={percentualFaturado} className="h-3" />
+            <Progress value={percentualFaturado} className="h-3" aria-label="Percentual faturado" />
             <div className="flex items-center justify-between text-xs">
               <span className="text-slate-600">
                 {etapas.filter(e => e.faturada).length} de {etapas.length} etapa(s) faturada(s)
@@ -128,7 +128,7 @@ export default function FechamentoFinanceiroTab({ formData, setFormData, onNext 
               <Alert className="border-red-300 bg-red-50 p-3">
                 <AlertTriangle className="w-4 h-4 text-red-600" />
                 <AlertDescription className="text-sm text-red-700 ml-6">
-                  {isHttpBackendMode ? faturamentoHttpIndisponivel : 'Para emitir NF-e, selecione empresa faturadora e confirme permissao fiscal no contexto atual.'}
+                  {isHttpBackendMode ? faturamentoHttpIndisponivel : 'Para emitir NF-e, selecione empresa faturadora e confirme permissão fiscal no contexto atual.'}
                 </AlertDescription>
               </Alert>
             )}
@@ -162,9 +162,9 @@ export default function FechamentoFinanceiroTab({ formData, setFormData, onNext 
         <CardContent className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label>Desconto (%)</Label>
-              <Input
-                type="number"
+              <Label htmlFor="fechamentofinancei-desconto">Desconto (%)</Label>
+              <Input id="fechamentofinancei-desconto"
+                type="number" inputMode="decimal"
                 min="0"
                 max="100"
                 step="0.1"
@@ -177,8 +177,8 @@ export default function FechamentoFinanceiroTab({ formData, setFormData, onNext 
               />
             </div>
             <div>
-              <Label>Desconto (R$)</Label>
-              <Input
+              <Label htmlFor="fechamentofinancei-desconto-r">Desconto (R$)</Label>
+              <Input id="fechamentofinancei-desconto-r"
                 value={`R$ ${descontoValor.toFixed(2)}`}
                 disabled
                 className="font-bold text-orange-600"
@@ -197,8 +197,8 @@ export default function FechamentoFinanceiroTab({ formData, setFormData, onNext 
                 }))}
                 className="w-full p-3 border rounded-lg"
                 rows={2}
-                placeholder="Ex: Cliente especial, campanha promocional..."
-              />
+                placeholder="Ex: Cliente especial, campanha promocional…"
+                aria-label="Justificativa do Desconto" />
             </div>
           )}
         </CardContent>
@@ -214,7 +214,7 @@ export default function FechamentoFinanceiroTab({ formData, setFormData, onNext 
         </CardHeader>
         <CardContent className="space-y-4">
           <div>
-            <Label>Forma de Pagamento</Label>
+            <Label htmlFor="fechamentofinanceiro-forma-pagamento">Forma de Pagamento</Label>
             <Select
               value={formData?.forma_pagamento_id || formData?.forma_pagamento || ''}
               onValueChange={(formaId) => {
@@ -228,8 +228,8 @@ export default function FechamentoFinanceiroTab({ formData, setFormData, onNext 
                 }));
               }}
             >
-              <SelectTrigger>
-                <SelectValue placeholder="Selecione a forma de pagamento..." />
+              <SelectTrigger id="fechamentofinanceiro-forma-pagamento">
+                <SelectValue placeholder="Selecione a forma de pagamento…" />
               </SelectTrigger>
               <SelectContent>
                 {formasPagamento.map(forma => {
@@ -249,9 +249,9 @@ export default function FechamentoFinanceiroTab({ formData, setFormData, onNext 
           {formData?.forma_pagamento_id && obterConfiguracao(formData.forma_pagamento_id)?.permite_parcelar && (
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label>Número de Parcelas</Label>
-                <Input
-                  type="number"
+                <Label htmlFor="fechamentofinancei-numero-de-parcelas">Número de Parcelas</Label>
+                <Input id="fechamentofinancei-numero-de-parcelas"
+                  type="number" inputMode="numeric"
                   min="2"
                   max={obterConfiguracao(formData.forma_pagamento_id)?.max_parcelas || 12}
                   value={formData?.numero_parcelas || 2}
@@ -265,9 +265,9 @@ export default function FechamentoFinanceiroTab({ formData, setFormData, onNext 
                 </p>
               </div>
               <div>
-                <Label>Intervalo (dias)</Label>
-                <Input
-                  type="number"
+                <Label htmlFor="fechamentofinancei-intervalo-dias">Intervalo (dias)</Label>
+                <Input id="fechamentofinancei-intervalo-dias"
+                  type="number" inputMode="numeric"
                   value={formData?.intervalo_parcelas || obterConfiguracao(formData.forma_pagamento_id)?.intervalo_parcelas_dias || 30}
                   onChange={(e) => setFormData(prev => ({
                     ...prev,
@@ -302,14 +302,15 @@ export default function FechamentoFinanceiroTab({ formData, setFormData, onNext 
               }))}
               className="w-full p-3 border rounded-lg"
               rows={3}
-              placeholder="Ex: Mercadoria sujeita à substituição tributária, Nota Fiscal emitida nos termos da Lei..."
+              placeholder="Ex: Mercadoria sujeita à substituição tributária, Nota Fiscal emitida nos termos da Lei…"
+              aria-label="Observações da NF-e (Dados Adicionais)"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label>CFOP Padrão</Label>
-              <Input
+              <Label htmlFor="fechamentofinancei-cfop-padrao">CFOP Padrão</Label>
+              <Input id="fechamentofinancei-cfop-padrao"
                 value={formData?.cfop_pedido || '5102'}
                 onChange={(e) => setFormData(prev => ({
                   ...prev,
@@ -323,8 +324,8 @@ export default function FechamentoFinanceiroTab({ formData, setFormData, onNext 
             </div>
 
             <div>
-              <Label>Natureza da Operação</Label>
-              <Input
+              <Label htmlFor="fechamentofinancei-natureza-da-operacao">Natureza da Operação</Label>
+              <Input id="fechamentofinancei-natureza-da-operacao"
                 value={formData?.natureza_operacao || 'Venda de mercadoria'}
                 onChange={(e) => setFormData(prev => ({
                   ...prev,
@@ -394,8 +395,8 @@ export default function FechamentoFinanceiroTab({ formData, setFormData, onNext 
               }))}
               className="w-full p-3 border rounded-lg"
               rows={3}
-              placeholder="Observações que aparecerão no orçamento/pedido..."
-            />
+              placeholder="Observações que aparecerão no orçamento/pedido…"
+              aria-label="Observações Públicas (visíveis ao cliente)" />
           </div>
 
           <div>
@@ -408,8 +409,8 @@ export default function FechamentoFinanceiroTab({ formData, setFormData, onNext 
               }))}
               className="w-full p-3 border rounded-lg"
               rows={3}
-              placeholder="Anotações internas que não aparecem para o cliente..."
-            />
+              placeholder="Anotações internas que não aparecem para o cliente…"
+              aria-label="Observações Internas (uso interno)" />
           </div>
         </CardContent>
       </Card>

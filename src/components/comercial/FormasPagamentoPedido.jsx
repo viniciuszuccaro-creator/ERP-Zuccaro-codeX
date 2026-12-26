@@ -155,7 +155,7 @@ export default function FormasPagamentoPedido({
               onValueChange={onFormaPagamentoChange}
             >
               <SelectTrigger id="forma-pagamento-select">
-                <SelectValue placeholder="Selecione..." />
+                <SelectValue placeholder="Selecione…" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="À Vista">💵 À Vista</SelectItem>
@@ -177,7 +177,7 @@ export default function FormasPagamentoPedido({
               onValueChange={onCondicaoPagamentoChange}
             >
               <SelectTrigger id="condicao-pagamento-select">
-                <SelectValue placeholder="Selecione..." />
+                <SelectValue placeholder="Selecione…" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="À Vista">À Vista</SelectItem>
@@ -201,7 +201,7 @@ export default function FormasPagamentoPedido({
                 <div className="flex items-center gap-2">
                   <Input
                     id="percentual-acrescimo-input"
-                    type="number"
+                    type="number" inputMode="decimal"
                     step="0.01"
                     min="0"
                     max="100"

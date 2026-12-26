@@ -58,7 +58,7 @@ export default function EventosNFe({ nfe }) {
         throw new Error('Selecione a empresa emitente antes de cancelar NF-e.');
       }
       if (!podeCancelar) {
-        throw new Error('Sem permissao para cancelar NF-e.');
+        throw new Error('Sem permissão para cancelar NF-e.');
       }
       if (!podeSerCancelada) {
         throw new Error('Somente NF-e autorizada pode ser cancelada.');
@@ -194,8 +194,8 @@ export default function EventosNFe({ nfe }) {
               )}
 
               <div>
-                <Label>Motivo do Cancelamento *</Label>
-                <Textarea
+                <Label htmlFor="eventosnfe-motivo-do-cancelamento">Motivo do Cancelamento *</Label>
+                <Textarea id="eventosnfe-motivo-do-cancelamento"
                   value={motivoCancelamento}
                   onChange={(e) => setMotivoCancelamento(e.target.value)}
                   rows={4}
@@ -253,12 +253,12 @@ export default function EventosNFe({ nfe }) {
               </Alert>
 
               <div>
-                <Label>Texto da Correção *</Label>
-                <Textarea
+                <Label htmlFor="eventosnfe-texto-da-correcao">Texto da Correção *</Label>
+                <Textarea id="eventosnfe-texto-da-correcao"
                   value={textoCorrecao}
                   onChange={(e) => setTextoCorrecao(e.target.value)}
                   rows={5}
-                  placeholder="Descreva a correção necessária..."
+                  placeholder="Descreva a correção necessária…"
                   className="mt-2"
                 />
               </div>

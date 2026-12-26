@@ -25,6 +25,25 @@ const hashes = {
   [audit]: 'fde305a808aae7ac42bc7fa2d45f0f88c502157051176df3f54ae18435ba5a0d',
   [header]: 'e90e524234b7b3e40d5a9de1780919ca8036376a5d86f622773be8e3c62a37de',
 };
+const reviewedPresentation = {
+  [card]: [
+    ["  const ariaLabel = typeof title === 'string' && title.trim()\n    ? `Abrir ${title.trim()}`\n    : 'Abrir módulo financeiro';\n", ""],
+    ["      aria-label={ariaLabel}\n", ""],
+    ["      <div className=\"absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -mr-16 -mt-16 pointer-events-none\" aria-hidden />\n      <div className=\"absolute bottom-0 left-0 w-24 h-24 bg-black/10 rounded-full -ml-12 -mb-12 pointer-events-none\" aria-hidden />", "      <div className=\"absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -mr-16 -mt-16 pointer-events-none\" />\n      <div className=\"absolute bottom-0 left-0 w-24 h-24 bg-black/10 rounded-full -ml-12 -mb-12 pointer-events-none\" />"],
+    ["            <Icon className=\"w-6 h-6 text-white\" aria-hidden />", "            <Icon className=\"w-6 h-6 text-white\" />"],
+  ],
+  [cep]: [
+    ["      <Label htmlFor=\"busca-cep-input\">{label}</Label>", "      <Label>{label}</Label>"],
+    ["          id=\"busca-cep-input\"\n          type=\"text\"\n          inputMode=\"numeric\"\n          autoComplete=\"postal-code\"\n          spellCheck={false}\n          aria-label={label || 'CEP'}\n          aria-busy={buscando ? 'true' : 'false'}\n", ""],
+    ["          placeholder=\"00000-000…\"", "          placeholder=\"00000-000\""],
+    ["          data-action=\"busca-cep-input\"\n", ""],
+    ["          aria-label={buscando ? 'Buscando CEP' : encontrado ? 'CEP encontrado' : 'Buscar CEP'}\n          data-action=\"busca-cep-botao\"\n", ""],
+    ["            <Loader2 className=\"w-4 h-4 animate-spin\" aria-hidden />", "            <Loader2 className=\"w-4 h-4 animate-spin\" />"],
+    ["            <Check className=\"w-4 h-4 text-green-600\" aria-hidden />", "            <Check className=\"w-4 h-4 text-green-600\" />"],
+    ["            <Search className=\"w-4 h-4\" aria-hidden />", "            <Search className=\"w-4 h-4\" />"],
+    ["      <p className=\"text-xs text-slate-500 mt-1\" role=\"note\">\n        Digite o CEP e clique para preencher automaticamente o endereço", "      <p className=\"text-xs text-slate-500 mt-1\">\n        💡 Digite o CEP e clique para preencher automaticamente o endereço"],
+  ],
+};
 function remainder(file, text) {
   if (file === cep) return cepReadRemainder(text);
   assert.equal(text.split(annotations[file]).length, 2);
@@ -36,7 +55,12 @@ function remainder(file, text) {
 }
 const options = { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext, jsx: ts.JsxEmit.React, removeComments: true };
 for (const file of Object.keys(hashes)) test(`${file}: whole stage56 source retained outside exact approved hunks`, () => {
-  const source = read(file), before = remainder(file, source);
+  let source = read(file);
+  for (const [current, previous] of reviewedPresentation[file] ?? []) {
+    assert.equal(source.split(current).length - 1, 1, current);
+    source = source.replace(current, previous);
+  }
+  const before = remainder(file, source);
   assert.equal(crypto.createHash('sha256').update(before).digest('hex'), hashes[file]);
   if (file !== cep) assert.equal(ts.transpileModule(source, { compilerOptions: options }).outputText, ts.transpileModule(before, { compilerOptions: options }).outputText);
   assert.throws(() => remainder(file, source.replace(annotations[file], '')));

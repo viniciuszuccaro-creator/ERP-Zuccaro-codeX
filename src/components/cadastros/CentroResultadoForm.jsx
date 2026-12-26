@@ -73,7 +73,7 @@ export default function CentroResultadoForm({
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!podeSalvar) {
-      alert(centroBoundId ? 'Sem permissao para editar centros de resultado.' : 'Sem permissao para criar centros de resultado.');
+      alert(centroBoundId ? 'Sem permissão para editar centros de resultado.' : 'Sem permissão para criar centros de resultado.');
       return;
     }
     if (!contextoValido) {
@@ -112,19 +112,19 @@ export default function CentroResultadoForm({
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>Nome *</Label>
-          <Input value={formData.nome} onChange={(e) => setFormData({ ...formData, nome: e.target.value })} required disabled={!podeSalvar} data-permission="Cadastros.CentroResultado.editar" data-action="editar-nome-centro-resultado" data-sensitive />
+          <Label htmlFor="centroresultado-nome">Nome *</Label>
+          <Input id="centroresultado-nome" value={formData.nome} onChange={(e) => setFormData({ ...formData, nome: e.target.value })} required disabled={!podeSalvar} data-permission="Cadastros.CentroResultado.editar" data-action="editar-nome-centro-resultado" data-sensitive />
         </div>
       </div>
 
       <div>
-        <Label>Descricao</Label>
-        <Textarea value={formData.descricao || ''} onChange={(e) => setFormData({ ...formData, descricao: e.target.value })} rows={2} disabled={!podeSalvar} data-permission="Cadastros.CentroResultado.editar" data-action="editar-descricao-centro-resultado" data-sensitive />
+        <Label htmlFor="centroresultado-descricao">Descrição</Label>
+        <Textarea id="centroresultado-descricao" value={formData.descricao || ''} onChange={(e) => setFormData({ ...formData, descricao: e.target.value })} rows={2} disabled={!podeSalvar} data-permission="Cadastros.CentroResultado.editar" data-action="editar-descricao-centro-resultado" data-sensitive />
       </div>
 
       <div className="flex items-center justify-between p-3 border border-sky-100 rounded bg-sky-50/50">
         <Label className="font-semibold">Centro Ativo</Label>
-        <Switch checked={!!formData.ativo} onCheckedChange={(v) => setFormData({ ...formData, ativo: v })} disabled={!podeSalvar} data-permission="Cadastros.CentroResultado.alterarStatus" data-action="alternar-status-centro-resultado" data-sensitive />
+        <Switch checked={!!formData.ativo} onCheckedChange={(v) => setFormData({ ...formData, ativo: v })} disabled={!podeSalvar} data-permission="Cadastros.CentroResultado.alterarStatus" data-action="alternar-status-centro-resultado" data-sensitive aria-label="Centro Ativo" />
       </div>
 
       <Button type="submit" className="w-full bg-sky-600 hover:bg-sky-700" disabled={!contextoValido || !podeSalvar} data-permission="Cadastros.CentroResultado.salvar" data-action="salvar-centro-resultado" data-sensitive>

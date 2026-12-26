@@ -23,7 +23,7 @@ export default function HerancaOverridesPanel() {
   const registrarAuditoria = React.useCallback(async ({ acao, chave, registroId, dadosNovos, dadosAntigos }) => {
     try {
       await createInContext('AuditLog', {
-        usuario: user?.full_name || user?.email || 'Usuario local',
+        usuario: user?.full_name || user?.email || 'Usuário local',
         usuario_id: user?.id || null,
         empresa_id: scope.empresa_id || null,
         group_id: scope.group_id || null,
@@ -59,7 +59,7 @@ export default function HerancaOverridesPanel() {
         throw new Error('Selecione um grupo e uma empresa antes de criar override.');
       }
       if (!podeEditarOverrides) {
-        throw new Error('Sem permissao para criar override.');
+        throw new Error('Sem permissão para criar override.');
       }
       // Procura override existente por mesma chave
       const existente = (cfgEmpresa || []).find(c => c.chave === registroGrupo.chave);
@@ -109,11 +109,11 @@ export default function HerancaOverridesPanel() {
         throw new Error('Selecione um grupo e uma empresa antes de remover override.');
       }
       if (!podeEditarOverrides) {
-        throw new Error('Sem permissao para remover override.');
+        throw new Error('Sem permissão para remover override.');
       }
       const existente = (cfgEmpresa || []).find(c => c.chave === chave);
       if (!existente) {
-        throw new Error('Override nao encontrado para esta empresa.');
+        throw new Error('Override não encontrado para esta empresa.');
       }
       await deleteInContext('ConfiguracaoSistema', existente.id);
       await registrarAuditoria({
@@ -169,7 +169,7 @@ export default function HerancaOverridesPanel() {
               <div className="max-h-[420px] overflow-auto">
                 {(cfgGrupo || []).map(renderLinha)}
                 {(!cfgGrupo || cfgGrupo.length === 0) && (
-                  <div className="p-3 text-sm text-slate-500">Nenhuma configuração no grupo.</div>
+                  <div className="p-3 text-sm text-slate-500" role="status" aria-live="polite">Nenhuma configuração no grupo.</div>
                 )}
               </div>
             </div>
@@ -187,7 +187,7 @@ export default function HerancaOverridesPanel() {
                   </div>
                 ))}
                 {(!cfgEmpresa || cfgEmpresa.length === 0) && (
-                  <div className="p-3 text-sm text-slate-500">Nenhum override na empresa.</div>
+                  <div className="p-3 text-sm text-slate-500" role="status" aria-live="polite">Nenhum override na empresa.</div>
                 )}
               </div>
             </div>

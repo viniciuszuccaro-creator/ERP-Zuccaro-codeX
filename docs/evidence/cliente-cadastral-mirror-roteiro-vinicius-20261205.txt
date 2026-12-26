@@ -1,0 +1,19 @@
+Roteiro curto — Vinícius (HML CPA) — endereço cadastral Cliente
+===============================================================
+Branch frontend: cursor/frontend-dashboard-cadastros-3cfd (PR #601)
+Contrato: cliente_locais CADASTRAL/FISCAL (não MASTER.endereco_principal)
+
+1) Abrir Cadastros → Clientes → cliente importado com local CADASTRAL.
+2) Dados Gerais: CEP/logradouro/UF devem espelhar o CADASTRAL (campos desabilitados no HTTP).
+   Conferir nota: editar na aba Endereços; ENTREGA ≠ CADASTRAL.
+3) Aba Endereços: card com Finalidade: Cadastral visível e editável (perfil com editar).
+4) Editar logradouro do Cadastral → Salvar Cliente → recarregar → reabrir.
+5) Confirmar espelho e card Cadastral com o valor gravado; Entrega/Cobrança intactos.
+6) Perfil só leitura: campos e Salvar bloqueados; sem writes.
+7) Troca CPA→3Z: formulário descarta resposta antiga (guard de escopo existente).
+
+Se detalhe MASTER vier sem locais e a aba Endereços também vazia: evidência para Nuvem
+(campo/finalidade CADASTRAL ausente no BFF) — frontend não inventa endereço.
+
+Prova sintética (clone): tests/mounted-cliente-importado-edicao.test.js PASS
+Captura: docs/evidence/cliente-cadastral-mirror-chrome-20261205.png

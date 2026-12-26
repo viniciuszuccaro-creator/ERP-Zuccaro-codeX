@@ -163,6 +163,8 @@ async function mountCompleto(relPath, {
       confirm() {
         return true;
       },
+      addEventListener() {},
+      removeEventListener() {},
     },
     console,
     __react: react,
@@ -207,7 +209,10 @@ async function mountCompleto(relPath, {
     },
     '@/api/base44Client': { base44: { auth: { me: async () => null }, entities: {} }, isHttpBackendMode: false },
     '@/api/httpApiClient': { createHttpApiClient: () => ({ clientes: { listLocais: async () => [] } }) },
-    '@/api/erpHttpSession': { readErpHttpSession: () => null },
+    '@/api/erpHttpSession': {
+      HTTP_CONTEXT_CHANGED: 'erp-http-context-changed',
+      readErpHttpSession: () => null,
+    },
     '@/api/clienteHttpPayload': {
       hydrateClienteHttpRowForUi: localPayload.hydrateClienteHttpRowForUi,
       mapClienteLocalToUiEndereco: (row) => ({
@@ -315,6 +320,24 @@ async function mountCompleto(relPath, {
     './ClienteLocaisRevisao': {
       __esModule: true,
       default: (p) => ({ type: 'ClienteLocaisRevisao', props: p, children: [] }),
+    },
+    './ClienteDadosImportadosSection': {
+      __esModule: true,
+      default: (p) => ({ type: 'ClienteDadosImportadosSection', props: p, children: [] }),
+      prepareClienteImportedMasterFields: (payload) => payload,
+      formatClienteSaveError: (error, sameScope = true) => ({
+        title: sameScope ? 'Erro ao salvar cliente' : 'Contexto alterado',
+        description: sameScope ? (error?.message || String(error)) : 'A operação anterior falhou. Reabra o cadastro no contexto atual.',
+        code: error?.code || null,
+      }),
+    },
+    './clienteEnderecoPrincipalMirror': {
+      resolveEnderecoPrincipalForDisplay: ({ formPrincipal } = {}) => (
+        formPrincipal && typeof formPrincipal === 'object' ? formPrincipal : {}
+      ),
+      resolveEnderecoPrincipalMirrorFromLocais: () => null,
+      pickCadastralLocalForMirror: () => null,
+      isMeaningfulEnderecoPrincipal: () => false,
     },
     './clienteSugestaoVinculoUi': {
       buildClienteSugestaoVinculoBanner: () => ({ visible: false }),

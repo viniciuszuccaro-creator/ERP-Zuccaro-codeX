@@ -155,7 +155,7 @@ Wrapper responsivo implementado
 **Melhorias:**
 ```javascript
 // Toggle adicionado:
-<Switch id="auto-close-approval" />
+<Switch id="auto-close-approval" aria-label="Fechamento automático após aprovação" />
 
 // Card visual:
 <Card className="bg-gradient-to-r from-blue-50 to-purple-50">

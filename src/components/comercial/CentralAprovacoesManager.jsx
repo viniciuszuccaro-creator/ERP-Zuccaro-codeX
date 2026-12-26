@@ -118,7 +118,7 @@ function CentralAprovacoesManager({ windowMode = false, initialTab = "descontos"
         data_hora: new Date().toISOString()
       });
     } catch (error) {
-      console.error("[CentralAprovacoesManager] Falha ao auditar aprovacao", {
+      console.error("[CentralAprovacoesManager] Falha ao auditar aprovação", {
         error: error?.message || String(error),
         acao,
         pedido_id: pedido?.id || detalhes?.pedido_id || null,
@@ -145,13 +145,13 @@ function CentralAprovacoesManager({ windowMode = false, initialTab = "descontos"
           sucesso: false,
           detalhes: { pedido_id: pedidoId, motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada", executarFechamento }
         });
-        throw new Error("Sem contexto ou permissao para aprovar pedido.");
+        throw new Error("Sem contexto ou permissão para aprovar pedido.");
       }
 
       const pedidosCompletos = await filterInContext("Pedido", { id: pedidoId }, undefined, 1);
       const pedido = pedidosCompletos[0];
       if (!pedido) {
-        throw new Error("Pedido nao encontrado no contexto.");
+        throw new Error("Pedido não encontrado no contexto.");
       }
 
       const pedidoParaCredito = {
@@ -281,7 +281,7 @@ function CentralAprovacoesManager({ windowMode = false, initialTab = "descontos"
           sucesso: false,
           detalhes: { pedido_id: pedidoId, motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada" }
         });
-        throw new Error("Sem contexto ou permissao para negar pedido.");
+        throw new Error("Sem contexto ou permissão para negar pedido.");
       }
       const pedidosCompletos = await filterInContext("Pedido", { id: pedidoId }, undefined, 1);
       const pedido = pedidosCompletos[0];
@@ -321,7 +321,7 @@ function CentralAprovacoesManager({ windowMode = false, initialTab = "descontos"
       acessoPermitido={podeVisualizarCentral}
     >
       <Tabs value={tabVisivel} onValueChange={setActiveTab} className="w-full">
-        <TabsList className={`grid h-auto w-full grid-cols-1 ${totalTabs > 1 ? "sm:grid-cols-2" : ""} ${totalTabs >= 3 ? "lg:grid-cols-3" : ""} ${totalTabs >= 4 ? "xl:grid-cols-4" : ""} ${totalTabs >= 5 ? "2xl:grid-cols-5" : ""}`}>
+        <TabsList className={`grid h-auto w-full grid-cols-1 ${totalTabs > 1 ? "sm:grid-cols-2" : ""} ${totalTabs >= 3 ? "lg:grid-cols-3" : ""} ${totalTabs >= 4 ? "xl:grid-cols-4" : ""} ${totalTabs >= 5 ? "2xl:grid-cols-5" : ""}`} aria-label="Abas da central de aprovações">
           {podeVisualizarAprovacoes && (
             <>
               <TabsTrigger value="descontos">Descontos</TabsTrigger>
@@ -394,7 +394,7 @@ function CentralAprovacoesManager({ windowMode = false, initialTab = "descontos"
               </CardTitle>
             </CardHeader>
             <CardContent className="p-0">
-              <Table>
+              <Table aria-label="Tabela da central de aprovações">
                 <TableHeader>
                   <TableRow className="bg-slate-50">
                     <TableHead>Pedido</TableHead>
@@ -550,7 +550,7 @@ function CentralAprovacoesManager({ windowMode = false, initialTab = "descontos"
               {pedidosPendentes.length === 0 && (
                 <div className="text-center py-12 text-slate-500">
                   <Clock className="w-16 h-16 mx-auto mb-4 opacity-30" />
-                  <p>Nenhum pedido pendente de aprovação de desconto</p>
+                  <p role="status" aria-live="polite">Nenhum pedido pendente de aprovação de desconto</p>
                 </div>
               )}
             </CardContent>
@@ -561,7 +561,7 @@ function CentralAprovacoesManager({ windowMode = false, initialTab = "descontos"
               <CardTitle>Histórico de Aprovações de Desconto</CardTitle>
             </CardHeader>
             <CardContent className="p-0">
-              <Table>
+              <Table aria-label="Tabela da central de aprovações (2)">
                 <TableHeader>
                   <TableRow className="bg-slate-50">
                     <TableHead>Pedido</TableHead>
@@ -609,7 +609,7 @@ function CentralAprovacoesManager({ windowMode = false, initialTab = "descontos"
               {[...pedidosAprovados, ...pedidosNegados].length === 0 && (
                 <div className="text-center py-12 text-slate-500">
                   <ShieldCheck className="w-16 h-16 mx-auto mb-4 opacity-30" />
-                  <p>Nenhuma aprovação registrada</p>
+                  <p role="status" aria-live="polite">Nenhuma aprovação registrada</p>
                 </div>
               )}
             </CardContent>

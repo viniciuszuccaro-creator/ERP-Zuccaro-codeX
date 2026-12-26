@@ -90,7 +90,7 @@ export default function GerenciarContatosCliente({ clienteId }) {
         const status = Number(readErr?.status);
         const msg = String(readErr?.message || "");
         const notFound = status === 404
-          || /nao encontrado|não encontrado|not found/i.test(msg);
+          || /não encontrado|não encontrado|not found/i.test(msg);
         if (!notFound) throw readErr;
         row = null;
       }
@@ -195,7 +195,7 @@ export default function GerenciarContatosCliente({ clienteId }) {
 
   if (!clienteId) return null;
   if (isLoading || (isFetching && !loaded && !isError)) {
-    return <p className="text-sm text-slate-500 p-3">Carregando contatos…</p>;
+    return <p className="text-sm text-slate-500 p-3" role="status" aria-live="polite" aria-busy="true">Carregando contatos…</p>;
   }
   // Erro de leitura ≠ formulário vazio editável (evita sobrescrita com []).
   if (isError) {

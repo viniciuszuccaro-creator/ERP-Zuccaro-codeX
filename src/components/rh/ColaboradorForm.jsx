@@ -92,8 +92,8 @@ function ColaboradorForm({ colaborador: colaboradorProp, item, data, onSubmit, o
 
             <div className="grid grid-cols-2 gap-4">
               <div className="col-span-2">
-                <Label>Nome Completo *</Label>
-                <Input
+                <Label htmlFor="colaborador-nome-completo">Nome Completo *</Label>
+                <Input id="colaborador-nome-completo"
                   value={formData.nome_completo}
                   onChange={(e) => setFormData({ ...formData, nome_completo: e.target.value })}
                   required
@@ -101,8 +101,8 @@ function ColaboradorForm({ colaborador: colaboradorProp, item, data, onSubmit, o
               </div>
 
               <div>
-                <Label>CPF *</Label>
-                <Input
+                <Label htmlFor="colaborador-cpf">CPF *</Label>
+                <Input id="colaborador-cpf"
                   value={formData.cpf}
                   onChange={(e) => setFormData({ ...formData, cpf: e.target.value })}
                   placeholder="000.000.000-00"
@@ -111,8 +111,8 @@ function ColaboradorForm({ colaborador: colaboradorProp, item, data, onSubmit, o
               </div>
 
               <div>
-                <Label>Data de Nascimento</Label>
-                <Input
+                <Label htmlFor="colaborador-data-de-nascimento">Data de Nascimento</Label>
+                <Input id="colaborador-data-de-nascimento"
                   type="date"
                   value={formData.data_nascimento}
                   onChange={(e) => setFormData({ ...formData, data_nascimento: e.target.value })}
@@ -120,17 +120,17 @@ function ColaboradorForm({ colaborador: colaboradorProp, item, data, onSubmit, o
               </div>
 
               <div>
-                <Label>Email</Label>
-                <Input
-                  type="email"
+                <Label htmlFor="colaborador-email">Email</Label>
+                <Input id="colaborador-email"
+                  type="email" autoComplete="email"
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                 />
               </div>
 
               <div>
-                <Label>Telefone</Label>
-                <Input
+                <Label htmlFor="colaborador-telefone">Telefone</Label>
+                <Input id="colaborador-telefone"
                   value={formData.telefone}
                   onChange={(e) => setFormData({ ...formData, telefone: e.target.value })}
                 />
@@ -145,8 +145,8 @@ function ColaboradorForm({ colaborador: colaboradorProp, item, data, onSubmit, o
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label>Codigo de vendedor no ERP antigo</Label>
-                <Input
+                <Label htmlFor="colaborador-codigo-de-vendedor-no-erp-antigo">Codigo de vendedor no ERP antigo</Label>
+                <Input id="colaborador-codigo-de-vendedor-no-erp-antigo"
                   value={formData.codigo_vendedor_legado || ''}
                   onChange={(e) => setFormData({ ...formData, codigo_vendedor_legado: e.target.value.replace(/[^A-Za-z0-9._/-]/g, '').slice(0, 64) })}
                   maxLength={64}
@@ -159,8 +159,8 @@ function ColaboradorForm({ colaborador: colaboradorProp, item, data, onSubmit, o
               </div>
 
               <div>
-                <Label>Data de Admissão *</Label>
-                <Input
+                <Label htmlFor="colaborador-data-de-admissao">Data de Admissão *</Label>
+                <Input id="colaborador-data-de-admissao"
                   type="date"
                   value={formData.data_admissao}
                   onChange={(e) => setFormData({ ...formData, data_admissao: e.target.value })}
@@ -169,9 +169,9 @@ function ColaboradorForm({ colaborador: colaboradorProp, item, data, onSubmit, o
               </div>
 
               <div>
-                <Label>Tipo de Contrato</Label>
+                <Label htmlFor="colaborador-tipo-de-contrato">Tipo de Contrato</Label>
                 <Select value={formData.tipo_contrato} onValueChange={(v) => setFormData({ ...formData, tipo_contrato: v })}>
-                  <SelectTrigger>
+                  <SelectTrigger id="colaborador-tipo-de-contrato">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -189,7 +189,7 @@ function ColaboradorForm({ colaborador: colaboradorProp, item, data, onSubmit, o
                   entityName="Cargo"
                   valueId={formData.cargo_id}
                   fallbackLabel={formData.cargo}
-                  placeholder="Selecione o cargo oficial..."
+                  placeholder="Selecione o cargo oficial…"
                   labelFields={["nome_cargo", "nome", "descricao"]}
                   onSelect={({ id, label }) => setFormData({ ...formData, cargo_id: id || '', cargo: label })}
                 />
@@ -201,7 +201,7 @@ function ColaboradorForm({ colaborador: colaboradorProp, item, data, onSubmit, o
                   entityName="Departamento"
                   valueId={formData.departamento_id}
                   fallbackLabel={formData.departamento}
-                  placeholder="Selecione o departamento oficial..."
+                  placeholder="Selecione o departamento oficial…"
                   labelFields={["nome", "descricao"]}
                   onSelect={({ id, label }) => setFormData({ ...formData, departamento_id: id || '', departamento: label })}
                 />
@@ -213,16 +213,16 @@ function ColaboradorForm({ colaborador: colaboradorProp, item, data, onSubmit, o
                   entityName="Turno"
                   valueId={formData.turno_id}
                   fallbackLabel={formData.turno_nome}
-                  placeholder="Selecione o turno oficial..."
+                  placeholder="Selecione o turno oficial…"
                   labelFields={["nome_turno", "nome", "descricao"]}
                   onSelect={({ id, label }) => setFormData({ ...formData, turno_id: id || '', turno_nome: label })}
                 />
               </div>
 
               <div>
-                <Label>Salário</Label>
-                <Input
-                  type="number"
+                <Label htmlFor="colaborador-salario">Salário</Label>
+                <Input id="colaborador-salario"
+                  type="number" inputMode="decimal"
                   step="0.01"
                   value={formData.salario}
                   onChange={(e) => setFormData({ ...formData, salario: parseFloat(e.target.value) || 0 })}
@@ -230,9 +230,9 @@ function ColaboradorForm({ colaborador: colaboradorProp, item, data, onSubmit, o
               </div>
 
               <div>
-                <Label>Status</Label>
+                <Label htmlFor="colaborador-status">Status</Label>
                 <Select value={formData.status} onValueChange={(v) => setFormData({ ...formData, status: v })}>
-                  <SelectTrigger>
+                  <SelectTrigger id="colaborador-status">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -253,7 +253,7 @@ function ColaboradorForm({ colaborador: colaboradorProp, item, data, onSubmit, o
               <Switch
                 checked={formData.pode_apontar_producao}
                 onCheckedChange={(v) => setFormData({ ...formData, pode_apontar_producao: v })}
-              />
+                aria-label="Pode Apontar Produção?" />
             </div>
 
             <div className="flex items-center justify-between p-4 bg-slate-50 rounded-lg">
@@ -264,29 +264,29 @@ function ColaboradorForm({ colaborador: colaboradorProp, item, data, onSubmit, o
               <Switch
                 checked={formData.pode_dirigir}
                 onCheckedChange={(v) => setFormData({ ...formData, pode_dirigir: v })}
-              />
+                aria-label="Pode Dirigir Veículos?" />
             </div>
 
             {formData.pode_dirigir && (
               <div className="grid grid-cols-3 gap-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
                 <div>
-                  <Label>Número CNH</Label>
-                  <Input
+                  <Label htmlFor="colaborador-numero-cnh">Número CNH</Label>
+                  <Input id="colaborador-numero-cnh"
                     value={formData.cnh_numero}
                     onChange={(e) => setFormData({ ...formData, cnh_numero: e.target.value })}
                   />
                 </div>
                 <div>
-                  <Label>Categoria CNH</Label>
-                  <Input
+                  <Label htmlFor="colaborador-categoria-cnh">Categoria CNH</Label>
+                  <Input id="colaborador-categoria-cnh"
                     value={formData.cnh_categoria}
                     onChange={(e) => setFormData({ ...formData, cnh_categoria: e.target.value })}
                     placeholder="B, C, D, E"
                   />
                 </div>
                 <div>
-                  <Label>Validade CNH</Label>
-                  <Input
+                  <Label htmlFor="colaborador-validade-cnh">Validade CNH</Label>
+                  <Input id="colaborador-validade-cnh"
                     type="date"
                     value={formData.cnh_validade}
                     onChange={(e) => setFormData({ ...formData, cnh_validade: e.target.value })}

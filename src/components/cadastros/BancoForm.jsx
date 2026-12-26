@@ -53,11 +53,11 @@ export default function BancoForm({ banco, item, data, initialData, defaultValue
     e.preventDefault();
     if (isSubmitting) return;
     if (bancoBoundId && !podeEditar) {
-      alert("Sem permissao para editar bancos.");
+      alert("Sem permissão para editar bancos.");
       return;
     }
     if (!bancoBoundId && !podeCriar) {
-      alert("Sem permissao para criar bancos.");
+      alert("Sem permissão para criar bancos.");
       return;
     }
     if (!formData.nome_banco || !formData.agencia || !formData.conta) {
@@ -95,8 +95,8 @@ export default function BancoForm({ banco, item, data, initialData, defaultValue
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>Nome do Banco *</Label>
-          <Input
+          <Label htmlFor="banco-nome-do-banco">Nome do Banco *</Label>
+          <Input id="banco-nome-do-banco"
             value={formData.nome_banco}
             onChange={(e) => setFormData({...formData, nome_banco: e.target.value})}
             placeholder="Ex: Banco do Brasil"
@@ -108,8 +108,8 @@ export default function BancoForm({ banco, item, data, initialData, defaultValue
         </div>
 
         <div>
-          <Label>Código do Banco</Label>
-          <Input
+          <Label htmlFor="banco-codigo-do-banco">Código do Banco</Label>
+          <Input id="banco-codigo-do-banco"
             value={formData.codigo_banco}
             onChange={(e) => setFormData({...formData, codigo_banco: e.target.value})}
             placeholder="001, 033, 237"
@@ -124,8 +124,8 @@ export default function BancoForm({ banco, item, data, initialData, defaultValue
 
       <div className="grid grid-cols-3 gap-4">
         <div>
-          <Label>Agência *</Label>
-          <Input
+          <Label htmlFor="banco-agencia">Agência *</Label>
+          <Input id="banco-agencia"
             value={formData.agencia}
             onChange={(e) => setFormData({...formData, agencia: e.target.value})}
             placeholder="1234"
@@ -137,8 +137,8 @@ export default function BancoForm({ banco, item, data, initialData, defaultValue
         </div>
 
         <div>
-          <Label>Dígito Agência</Label>
-          <Input
+          <Label htmlFor="banco-digito-agencia">Dígito Agência</Label>
+          <Input id="banco-digito-agencia"
             value={formData.agencia_digito}
             onChange={(e) => setFormData({...formData, agencia_digito: e.target.value})}
             placeholder="5"
@@ -151,9 +151,9 @@ export default function BancoForm({ banco, item, data, initialData, defaultValue
         </div>
 
         <div>
-          <Label>Tipo de Conta</Label>
+          <Label htmlFor="banco-tipo-de-conta">Tipo de Conta</Label>
           <Select value={formData.tipo_conta} onValueChange={(v) => setFormData({...formData, tipo_conta: v})}>
-            <SelectTrigger disabled={!podeSalvar} data-permission="Financeiro.Banco.editar" data-action="selecionar-tipo-conta-banco" data-sensitive>
+            <SelectTrigger disabled={!podeSalvar} data-permission="Financeiro.Banco.editar" data-action="selecionar-tipo-conta-banco" data-sensitive id="banco-tipo-de-conta">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -167,8 +167,8 @@ export default function BancoForm({ banco, item, data, initialData, defaultValue
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>Conta *</Label>
-          <Input
+          <Label htmlFor="banco-conta">Conta *</Label>
+          <Input id="banco-conta"
             value={formData.conta}
             onChange={(e) => setFormData({...formData, conta: e.target.value})}
             placeholder="12345-6"
@@ -180,8 +180,8 @@ export default function BancoForm({ banco, item, data, initialData, defaultValue
         </div>
 
         <div>
-          <Label>Dígito Conta</Label>
-          <Input
+          <Label htmlFor="banco-digito-conta">Dígito Conta</Label>
+          <Input id="banco-digito-conta"
             value={formData.conta_digito}
             onChange={(e) => setFormData({...formData, conta_digito: e.target.value})}
             placeholder="7"
@@ -196,8 +196,8 @@ export default function BancoForm({ banco, item, data, initialData, defaultValue
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>Chave PIX</Label>
-          <Input
+          <Label htmlFor="banco-chave-pix">Chave PIX</Label>
+          <Input id="banco-chave-pix"
             value={formData.chave_pix}
             onChange={(e) => setFormData({...formData, chave_pix: e.target.value})}
             placeholder="00.000.000/0001-00"
@@ -209,9 +209,9 @@ export default function BancoForm({ banco, item, data, initialData, defaultValue
         </div>
 
         <div>
-          <Label>Tipo Chave PIX</Label>
+          <Label htmlFor="banco-tipo-chave-pix">Tipo Chave PIX</Label>
           <Select value={formData.tipo_chave_pix} onValueChange={(v) => setFormData({...formData, tipo_chave_pix: v})}>
-            <SelectTrigger disabled={!podeSalvar} data-permission="Financeiro.Banco.editar" data-action="selecionar-tipo-chave-pix-banco" data-sensitive>
+            <SelectTrigger disabled={!podeSalvar} data-permission="Financeiro.Banco.editar" data-action="selecionar-tipo-chave-pix-banco" data-sensitive id="banco-tipo-chave-pix">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -227,9 +227,9 @@ export default function BancoForm({ banco, item, data, initialData, defaultValue
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>Saldo Inicial</Label>
-          <Input
-            type="number"
+          <Label htmlFor="banco-saldo-inicial">Saldo Inicial</Label>
+          <Input id="banco-saldo-inicial"
+            type="number" inputMode="decimal"
             step="0.01"
             value={formData.saldo_inicial}
             onChange={(e) => setFormData({...formData, saldo_inicial: parseFloat(e.target.value) || 0})}
@@ -242,9 +242,9 @@ export default function BancoForm({ banco, item, data, initialData, defaultValue
         </div>
 
         <div>
-          <Label>Limite Especial</Label>
-          <Input
-            type="number"
+          <Label htmlFor="banco-limite-especial">Limite Especial</Label>
+          <Input id="banco-limite-especial"
+            type="number" inputMode="decimal"
             step="0.01"
             value={formData.limite_especial}
             onChange={(e) => setFormData({...formData, limite_especial: parseFloat(e.target.value) || 0})}
@@ -269,7 +269,7 @@ export default function BancoForm({ banco, item, data, initialData, defaultValue
           data-permission="Financeiro.Banco.editar"
           data-action="alternar-conta-principal-banco"
           data-sensitive
-        />
+          aria-label="Conta Principal" />
       </div>
 
       <div className="flex items-center justify-between p-3 bg-slate-50 rounded">
@@ -281,7 +281,7 @@ export default function BancoForm({ banco, item, data, initialData, defaultValue
           data-permission="Financeiro.Banco.alterarStatus"
           data-action="alternar-status-banco"
           data-sensitive
-        />
+          aria-label="Conta Ativa" />
       </div>
 
       <div className="flex justify-end gap-3 pt-4 border-t">

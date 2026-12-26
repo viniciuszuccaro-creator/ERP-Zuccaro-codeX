@@ -163,7 +163,7 @@ export default function FormaPagamentoFormCompleto({ formaPagamento, item, data,
       </Alert>
 
       <Tabs value={abaAtiva} onValueChange={setAbaAtiva}>
-        <TabsList className="grid grid-cols-4 w-full bg-slate-100">
+        <TabsList className="grid grid-cols-4 w-full bg-slate-100" aria-label="Abas da forma de pagamento">
           <TabsTrigger value="geral">
             <CreditCard className="w-4 h-4 mr-1" />
             Geral
@@ -193,8 +193,8 @@ export default function FormaPagamentoFormCompleto({ formaPagamento, item, data,
             />
 
             <div>
-              <Label>Descrição *</Label>
-              <Input
+              <Label htmlFor="apagamento-descricao">Descrição *</Label>
+              <Input id="apagamento-descricao"
                 value={formData.descricao}
                 onChange={(e) => setFormData({...formData, descricao: e.target.value})}
                 placeholder="Ex: PIX"
@@ -205,12 +205,12 @@ export default function FormaPagamentoFormCompleto({ formaPagamento, item, data,
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label>Tipo Base *</Label>
+              <Label htmlFor="formapagamentofo-tipo-base">Tipo Base *</Label>
               <Select
                 value={formData.tipo}
                 onValueChange={(v) => setFormData({...formData, tipo: v})}
               >
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger id="formapagamentofo-tipo-base"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {tiposPagamento.map(tipo => (
                     <SelectItem key={tipo} value={tipo}>{tipo}</SelectItem>
@@ -220,12 +220,12 @@ export default function FormaPagamentoFormCompleto({ formaPagamento, item, data,
             </div>
 
             <div>
-              <Label>Ícone</Label>
+              <Label htmlFor="formapagamentofo-icone">Ícone</Label>
               <Select
                 value={formData.icone}
                 onValueChange={(v) => setFormData({...formData, icone: v})}
               >
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger id="formapagamentofo-icone"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {iconesDisponiveis.map(({ icon, label }) => (
                     <SelectItem key={icon} value={icon}>
@@ -239,8 +239,8 @@ export default function FormaPagamentoFormCompleto({ formaPagamento, item, data,
 
           <div className="grid grid-cols-3 gap-4">
             <div>
-              <Label>Cor (Hex)</Label>
-              <Input
+              <Label htmlFor="apagamento-cor-hex">Cor (Hex)</Label>
+              <Input id="apagamento-cor-hex"
                 value={formData.cor}
                 onChange={(e) => setFormData({...formData, cor: e.target.value})}
                 placeholder="#10b981"
@@ -248,9 +248,9 @@ export default function FormaPagamentoFormCompleto({ formaPagamento, item, data,
             </div>
 
             <div>
-              <Label>Ordem Exibição</Label>
-              <Input
-                type="number"
+              <Label htmlFor="apagamento-ordem-exibicao">Ordem Exibição</Label>
+              <Input id="apagamento-ordem-exibicao"
+                type="number" inputMode="numeric"
                 value={formData.ordem_exibicao}
                 onChange={(e) => setFormData({...formData, ordem_exibicao: parseInt(e.target.value) || 0})}
               />
@@ -263,7 +263,7 @@ export default function FormaPagamentoFormCompleto({ formaPagamento, item, data,
                 disabled={!podeSalvar}
                 data-permission="Cadastros.FormaPagamento.alterarStatus"
                 data-sensitive="true"
-              />
+                aria-label="Ativa" />
               <Label>Ativa</Label>
             </div>
           </div>
@@ -279,14 +279,14 @@ export default function FormaPagamentoFormCompleto({ formaPagamento, item, data,
                   <Switch
                     checked={formData.aceita_desconto}
                     onCheckedChange={(v) => setFormData({...formData, aceita_desconto: v})}
-                  />
+                    aria-label="Permite Desconto" />
                 </div>
                 {formData.aceita_desconto && (
                   <div>
                     <Label className="text-xs">% Desconto Padrão</Label>
                     <div className="flex items-center gap-2 mt-1">
                       <Input
-                        type="number"
+                        type="number" inputMode="decimal"
                         step="0.1"
                         min="0"
                         max="100"
@@ -307,14 +307,14 @@ export default function FormaPagamentoFormCompleto({ formaPagamento, item, data,
                   <Switch
                     checked={formData.aplicar_acrescimo}
                     onCheckedChange={(v) => setFormData({...formData, aplicar_acrescimo: v})}
-                  />
+                    aria-label="Aplicar Acréscimo" />
                 </div>
                 {formData.aplicar_acrescimo && (
                   <div>
                     <Label className="text-xs">% Acréscimo Padrão (Taxa)</Label>
                     <div className="flex items-center gap-2 mt-1">
                       <Input
-                        type="number"
+                        type="number" inputMode="decimal"
                         step="0.1"
                         min="0"
                         max="100"
@@ -330,9 +330,9 @@ export default function FormaPagamentoFormCompleto({ formaPagamento, item, data,
           </div>
 
           <div>
-            <Label>Prazo de Compensação (dias)</Label>
-            <Input
-              type="number"
+            <Label htmlFor="apagamento-prazo-de-compensacao-dias">Prazo de Compensação (dias)</Label>
+            <Input id="apagamento-prazo-de-compensacao-dias"
+              type="number" inputMode="numeric"
               min="0"
               value={formData.prazo_compensacao_dias}
               onChange={(e) => setFormData({...formData, prazo_compensacao_dias: parseInt(e.target.value) || 0})}
@@ -360,16 +360,16 @@ export default function FormaPagamentoFormCompleto({ formaPagamento, item, data,
                     : formData.configuracao_parcelas_cartao
                 });
               }}
-            />
+              aria-label="Permite Parcelamento" />
           </div>
 
           {formData.permite_parcelamento && (
             <div className="space-y-4">
               <div className="grid grid-cols-3 gap-4">
                 <div>
-                  <Label>Máximo de Parcelas</Label>
-                  <Input
-                    type="number"
+                  <Label htmlFor="apagamento-maximo-de-parcelas">Máximo de Parcelas</Label>
+                  <Input id="apagamento-maximo-de-parcelas"
+                    type="number" inputMode="numeric"
                     min="2"
                     max="36"
                     value={formData.maximo_parcelas}
@@ -380,9 +380,9 @@ export default function FormaPagamentoFormCompleto({ formaPagamento, item, data,
                 {formData.tipo !== 'Cartão Crédito' && (
                   <>
                     <div>
-                      <Label>Intervalo (dias) - Genérico</Label>
-                      <Input
-                        type="number"
+                      <Label htmlFor="apagamento-intervalo-dias-generico">Intervalo (dias) - Genérico</Label>
+                      <Input id="apagamento-intervalo-dias-generico"
+                        type="number" inputMode="numeric"
                         min="7"
                         max="90"
                         value={formData.intervalo_parcelas_dias}
@@ -391,9 +391,9 @@ export default function FormaPagamentoFormCompleto({ formaPagamento, item, data,
                     </div>
 
                     <div>
-                      <Label>Taxa por Parcela (%) - Genérica</Label>
-                      <Input
-                        type="number"
+                      <Label htmlFor="apagamento-taxa-por-parcela-generica">Taxa por Parcela (%) - Genérica</Label>
+                      <Input id="apagamento-taxa-por-parcela-generica"
+                        type="number" inputMode="decimal"
                         step="0.01"
                         min="0"
                         max="10"
@@ -447,9 +447,9 @@ export default function FormaPagamentoFormCompleto({ formaPagamento, item, data,
                               </div>
                               <div className="grid grid-cols-2 gap-3">
                                 <div>
-                                  <Label className="text-xs">Dias até vencimento</Label>
-                                  <Input
-                                    type="number"
+                                  <Label htmlFor="apagamento-dias-ate-vencimento" className="text-xs">Dias até vencimento</Label>
+                                  <Input id="apagamento-dias-ate-vencimento"
+                                    type="number" inputMode="numeric"
                                     min="0"
                                     max="365"
                                     value={parcela.dias_vencimento}
@@ -465,9 +465,9 @@ export default function FormaPagamentoFormCompleto({ formaPagamento, item, data,
                                   </p>
                                 </div>
                                 <div>
-                                  <Label className="text-xs">Taxa desta parcela (%)</Label>
-                                  <Input
-                                    type="number"
+                                  <Label htmlFor="apagamento-taxa-desta-parcela" className="text-xs">Taxa desta parcela (%)</Label>
+                                  <Input id="apagamento-taxa-desta-parcela"
+                                    type="number" inputMode="decimal"
                                     step="0.01"
                                     min="0"
                                     max="20"
@@ -547,7 +547,7 @@ export default function FormaPagamentoFormCompleto({ formaPagamento, item, data,
             <Switch
               checked={formData.gerar_cobranca_online}
               onCheckedChange={(v) => setFormData({...formData, gerar_cobranca_online: v})}
-            />
+              aria-label="Gerar Cobrança Online" />
           </div>
 
           {formData.gerar_cobranca_online && (
@@ -565,12 +565,12 @@ export default function FormaPagamentoFormCompleto({ formaPagamento, item, data,
                     banco_vinculado_id: v ? '' : formData.banco_vinculado_id,
                     gateway_pagamento_id: v ? formData.gateway_pagamento_id : ''
                   })}
-                />
+                  aria-label="Usar Gateway de Pagamento" />
               </div>
 
               {formData.usa_gateway ? (
                 <div>
-                  <Label>Gateway de Pagamento *</Label>
+                  <Label htmlFor="formapagamentofo-gateway-de-pagamento">Gateway de Pagamento *</Label>
                   <Select
                     value={formData.gateway_pagamento_id || ''}
                     onValueChange={(v) => {
@@ -582,7 +582,7 @@ export default function FormaPagamentoFormCompleto({ formaPagamento, item, data,
                       });
                     }}
                   >
-                    <SelectTrigger><SelectValue placeholder="Selecione o gateway..." /></SelectTrigger>
+                    <SelectTrigger id="formapagamentofo-gateway-de-pagamento"><SelectValue placeholder="Selecione o gateway…" /></SelectTrigger>
                     <SelectContent>
                       {gateways.map(g => (
                         <SelectItem key={g.id} value={g.id}>
@@ -599,12 +599,12 @@ export default function FormaPagamentoFormCompleto({ formaPagamento, item, data,
               ) : (
                 bancos.length > 0 && (
                   <div>
-                    <Label>Banco Vinculado (Boleto/PIX Bancário)</Label>
+                    <Label htmlFor="formapagamentofo-banco-vinculado-boleto-pix-bancario">Banco Vinculado (Boleto/PIX Bancário)</Label>
                     <Select
                       value={formData.banco_vinculado_id || ''}
                       onValueChange={(v) => setFormData({...formData, banco_vinculado_id: v})}
                     >
-                      <SelectTrigger><SelectValue placeholder="Selecione o banco..." /></SelectTrigger>
+                      <SelectTrigger id="formapagamentofo-banco-vinculado-boleto-pix-bancario"><SelectValue placeholder="Selecione o banco…" /></SelectTrigger>
                       <SelectContent>
                         {bancos.map(banco => (
                           <SelectItem key={banco.id} value={banco.id}>
@@ -628,7 +628,7 @@ export default function FormaPagamentoFormCompleto({ formaPagamento, item, data,
             <Switch
               checked={formData.integracao_obrigatoria}
               onCheckedChange={(v) => setFormData({...formData, integracao_obrigatoria: v})}
-            />
+              aria-label="Integração Obrigatória" />
           </div>
 
           <div className="grid grid-cols-2 gap-4">
@@ -640,7 +640,7 @@ export default function FormaPagamentoFormCompleto({ formaPagamento, item, data,
               <Switch
                 checked={formData.disponivel_pdv}
                 onCheckedChange={(v) => setFormData({...formData, disponivel_pdv: v})}
-              />
+                aria-label="Disponível no PDV" />
             </div>
 
             <div className="flex items-center justify-between p-4 bg-slate-50 rounded-lg border">
@@ -651,16 +651,16 @@ export default function FormaPagamentoFormCompleto({ formaPagamento, item, data,
               <Switch
                 checked={formData.disponivel_ecommerce}
                 onCheckedChange={(v) => setFormData({...formData, disponivel_ecommerce: v})}
-              />
+                aria-label="Disponível no E-commerce" />
             </div>
           </div>
 
           <div>
-            <Label>Observações</Label>
-            <Textarea
+            <Label htmlFor="apagamento-observacoes">Observações</Label>
+            <Textarea id="apagamento-observacoes"
               value={formData.observacoes}
               onChange={(e) => setFormData({...formData, observacoes: e.target.value})}
-              placeholder="Observações sobre uso desta forma de pagamento..."
+              placeholder="Observações sobre uso desta forma de pagamento…"
               rows={3}
             />
           </div>

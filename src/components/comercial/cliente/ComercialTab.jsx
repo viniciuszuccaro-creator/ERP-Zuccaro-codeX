@@ -11,7 +11,7 @@ export default function ComercialTab({ formData, setFormData }) {
     <>
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>Tabela de Preço *</Label>
+          <Label htmlFor="comercial-tabela-de-preco">Tabela de Preço *</Label>
           <Select
             value={formData.condicao_comercial?.tabela_preco_nome || ""}
             onValueChange={(value) =>
@@ -21,7 +21,7 @@ export default function ComercialTab({ formData, setFormData }) {
               }))
             }
           >
-            <SelectTrigger><SelectValue placeholder="Selecione..." /></SelectTrigger>
+            <SelectTrigger id="comercial-tabela-de-preco"><SelectValue placeholder="Selecione…" /></SelectTrigger>
             <SelectContent>
               <SelectItem value="Tabela Padrão">Tabela Padrão</SelectItem>
               <SelectItem value="Tabela VIP">Tabela VIP</SelectItem>
@@ -32,9 +32,9 @@ export default function ComercialTab({ formData, setFormData }) {
         </div>
 
         <div>
-          <Label>Desconto Adicional (%)</Label>
-          <Input
-            type="number"
+          <Label htmlFor="comercial-desconto-adicional">Desconto Adicional (%)</Label>
+          <Input id="comercial-desconto-adicional"
+            type="number" inputMode="decimal"
             step="0.01"
             value={formData.condicao_comercial?.percentual_desconto || 0}
             onChange={(e) =>
@@ -50,8 +50,8 @@ export default function ComercialTab({ formData, setFormData }) {
         </div>
 
         <div>
-          <Label>Vigência do Desconto Até</Label>
-          <Input
+          <Label htmlFor="comercial-vigencia-do-desconto-ate">Vigência do Desconto Até</Label>
+          <Input id="comercial-vigencia-do-desconto-ate"
             type="date"
             value={formData.condicao_comercial?.vigencia_desconto_ate || ""}
             onChange={(e) =>
@@ -65,7 +65,7 @@ export default function ComercialTab({ formData, setFormData }) {
         </div>
 
         <div>
-          <Label>Condição de Pagamento *</Label>
+          <Label htmlFor="comercial-condicao-de-pagamento">Condição de Pagamento *</Label>
           <Select
             value={formData.condicao_comercial?.condicao_pagamento || "À Vista"}
             onValueChange={(value) =>
@@ -75,7 +75,7 @@ export default function ComercialTab({ formData, setFormData }) {
               }))
             }
           >
-            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectTrigger id="comercial-condicao-de-pagamento"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="À Vista">À Vista</SelectItem>
               <SelectItem value="7 dias">7 dias</SelectItem>
@@ -89,9 +89,9 @@ export default function ComercialTab({ formData, setFormData }) {
         </div>
 
         <div>
-          <Label>Dia Vencimento Preferencial (1-31)</Label>
-          <Input
-            type="number"
+          <Label htmlFor="comercial-dia-vencimento-preferencial-1-31">Dia Vencimento Preferencial (1-31)</Label>
+          <Input id="comercial-dia-vencimento-preferencial-1-31"
+            type="number" inputMode="numeric"
             min="1"
             max="31"
             value={formData.condicao_comercial?.dia_vencimento_preferencial || 10}
@@ -108,9 +108,9 @@ export default function ComercialTab({ formData, setFormData }) {
         </div>
 
         <div>
-          <Label>Limite de Crédito (R$)</Label>
-          <Input
-            type="number"
+          <Label htmlFor="comercial-limite-de-credito-r">Limite de Crédito (R$)</Label>
+          <Input id="comercial-limite-de-credito-r"
+            type="number" inputMode="decimal"
             step="0.01"
             value={formData.condicao_comercial?.limite_credito || 0}
             onChange={(e) =>
@@ -130,8 +130,8 @@ export default function ComercialTab({ formData, setFormData }) {
         </div>
 
         <div>
-          <Label>Vendedor Responsável *</Label>
-          <Input
+          <Label htmlFor="comercial-vendedor-responsavel">Vendedor Responsável *</Label>
+          <Input id="comercial-vendedor-responsavel"
             value={formData.vendedor_responsavel}
             onChange={(e) => setFormData((prev) => ({ ...prev, vendedor_responsavel: e.target.value }))}
             required

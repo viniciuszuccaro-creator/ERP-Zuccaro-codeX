@@ -61,7 +61,7 @@ export default function ChatbotIntentForm({ chatbotIntent, onSubmit, isSubmittin
       return;
     }
     if (!podeSalvar) {
-      alert('Sem permissao para salvar intents do chatbot.');
+      alert('Sem permissão para salvar intents do chatbot.');
       return;
     }
     await onSubmit({
@@ -83,8 +83,8 @@ export default function ChatbotIntentForm({ chatbotIntent, onSubmit, isSubmittin
         </CardHeader>
         <CardContent className="space-y-4">
           <div>
-            <Label>Nome da Intent *</Label>
-            <Input
+            <Label htmlFor="chatbotintent-nome-da-intent">Nome da Intent *</Label>
+            <Input id="chatbotintent-nome-da-intent"
               value={formData.nome_intent}
               onChange={(e) => setFormData({ ...formData, nome_intent: e.target.value })}
               placeholder="Ex: consultar_pedido, 2via_boleto"
@@ -92,8 +92,8 @@ export default function ChatbotIntentForm({ chatbotIntent, onSubmit, isSubmittin
           </div>
 
           <div>
-            <Label>Descrição</Label>
-            <Textarea
+            <Label htmlFor="chatbotintent-descricao">Descrição</Label>
+            <Textarea id="chatbotintent-descricao"
               value={formData.descricao}
               onChange={(e) => setFormData({ ...formData, descricao: e.target.value })}
               rows={2}
@@ -101,8 +101,8 @@ export default function ChatbotIntentForm({ chatbotIntent, onSubmit, isSubmittin
           </div>
 
           <div>
-            <Label>Origem dos Dados</Label>
-            <Input
+            <Label htmlFor="chatbotintent-origem-dos-dados">Origem dos Dados</Label>
+            <Input id="chatbotintent-origem-dos-dados"
               value={formData.origem_dados}
               onChange={(e) => setFormData({ ...formData, origem_dados: e.target.value })}
               placeholder="Ex: Pedido, ContaReceber, Cliente"
@@ -134,8 +134,9 @@ export default function ChatbotIntentForm({ chatbotIntent, onSubmit, isSubmittin
                     data-permission="Cadastros.ChatbotIntent.editar"
                     data-action="remover-frase-treinamento"
                     data-sensitive
+                    aria-label="Remover frase"
                   >
-                    <X className="w-3 h-3" />
+                    <X className="w-3 h-3" aria-hidden />
                   </button>
                 </Badge>
               ))}
@@ -143,8 +144,8 @@ export default function ChatbotIntentForm({ chatbotIntent, onSubmit, isSubmittin
           </div>
 
           <div>
-            <Label>Template de Resposta</Label>
-            <Textarea
+            <Label htmlFor="chatbotintent-template-de-resposta">Template de Resposta</Label>
+            <Textarea id="chatbotintent-template-de-resposta"
               value={formData.resposta_template}
               onChange={(e) => setFormData({ ...formData, resposta_template: e.target.value })}
               placeholder="Use {variavel} para campos dinâmicos"
@@ -157,7 +158,7 @@ export default function ChatbotIntentForm({ chatbotIntent, onSubmit, isSubmittin
             <Switch
               checked={formData.exige_autenticacao}
               onCheckedChange={(val) => setFormData({ ...formData, exige_autenticacao: val })}
-            />
+              aria-label="Exige Autenticação" />
           </div>
 
           <div className="flex items-center justify-between p-3 bg-slate-50 rounded">
@@ -165,7 +166,7 @@ export default function ChatbotIntentForm({ chatbotIntent, onSubmit, isSubmittin
             <Switch
               checked={formData.ativo}
               onCheckedChange={(val) => setFormData({ ...formData, ativo: val })}
-            />
+              aria-label="Intent Ativa" />
           </div>
         </CardContent>
       </Card>

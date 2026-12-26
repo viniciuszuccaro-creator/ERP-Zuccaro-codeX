@@ -148,7 +148,7 @@ export default function NotificadorAutomaticoEntrega({ pedido, entrega, onClose,
     return (
       <Card className={`border-yellow-200 bg-yellow-50 ${containerClass}`} data-permission="Expedicao.Comunicacao.criar" data-context-required="true">
         <CardContent className="p-4 text-sm text-yellow-800">
-          Selecione contexto grupo/empresa e confirme permissao para notificar cliente.
+          Selecione contexto grupo/empresa e confirme permissão para notificar cliente.
         </CardContent>
       </Card>
     );
@@ -162,9 +162,9 @@ export default function NotificadorAutomaticoEntrega({ pedido, entrega, onClose,
       </CardHeader>
       <CardContent className="p-6 space-y-4">
         <div>
-          <Label>Canal de Comunicacao</Label>
+          <Label htmlFor="notificadorautom-canal-de-comunicacao">Canal de Comunicação</Label>
           <Select value={canal} onValueChange={setCanal}>
-            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectTrigger id="notificadorautom-canal-de-comunicacao"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="WhatsApp"><div className="flex items-center gap-2"><MessageCircle className="w-4 h-4 text-green-600" />WhatsApp{whatsappPrincipal && <Badge variant="outline" className="ml-2 text-xs">{whatsappPrincipal}</Badge>}</div></SelectItem>
               <SelectItem value="E-mail"><div className="flex items-center gap-2"><Mail className="w-4 h-4 text-blue-600" />E-mail{emailPrincipal && <Badge variant="outline" className="ml-2 text-xs">{emailPrincipal}</Badge>}</div></SelectItem>
@@ -173,8 +173,8 @@ export default function NotificadorAutomaticoEntrega({ pedido, entrega, onClose,
         </div>
 
         <div>
-          <Label>Mensagem (personalize ou use a padrao)</Label>
-          <Textarea value={mensagemCustom} onChange={(e) => setMensagemCustom(sanitizeText(e.target.value))} placeholder={mensagemFinal} rows={8} className="font-mono text-sm" />
+          <Label htmlFor="notificadorautomat-mensagem-personalize-ou-use-a-padrao">Mensagem (personalize ou use a padrao)</Label>
+          <Textarea id="notificadorautomat-mensagem-personalize-ou-use-a-padrao" value={mensagemCustom} onChange={(e) => setMensagemCustom(sanitizeText(e.target.value))} placeholder={mensagemFinal} rows={8} className="font-mono text-sm" />
           <p className="text-xs text-slate-500 mt-1">Deixe em branco para usar a mensagem padrao automatica.</p>
         </div>
 

@@ -75,12 +75,12 @@ export default function OrdensLiquidacaoPendentes() {
     /** @param {{ordemId: string | number, dados: {forma_pagamento: string, observacoes: string, usuario_id?: string | number}}} command */
     mutationFn: async ({ ordemId, dados }) => {
       const ordem = ordensLiquidacao.find(o => o.id === ordemId);
-      if (!contextoValido || !podeLiquidarOrdem(ordem)) throw new Error("Sem contexto ou permissao para liquidar.");
+      if (!contextoValido || !podeLiquidarOrdem(ordem)) throw new Error("Sem contexto ou permissão para liquidar.");
       
       if (ordem.titulos_vinculados && ordem.titulos_vinculados.length > 0) {
         for (const titulo of ordem.titulos_vinculados) {
           if (ordem.tipo_operacao === 'Recebimento') {
-            if (!podeReceber) throw new Error("Sem permissao para receber titulo.");
+            if (!podeReceber) throw new Error("Sem permissão para receber titulo.");
             await updateInContext('ContaReceber', titulo.titulo_id, {
               group_id: ordem.group_id || groupId,
               grupo_id: ordem.grupo_id || ordem.group_id || groupId,
@@ -91,7 +91,7 @@ export default function OrdensLiquidacaoPendentes() {
               forma_recebimento: dados.forma_pagamento
             });
           } else if (ordem.tipo_operacao === 'Pagamento') {
-            if (!podePagar) throw new Error("Sem permissao para pagar titulo.");
+            if (!podePagar) throw new Error("Sem permissão para pagar titulo.");
             await updateInContext('ContaPagar', titulo.titulo_id, {
               group_id: ordem.group_id || groupId,
               grupo_id: ordem.grupo_id || ordem.group_id || groupId,
@@ -192,7 +192,7 @@ export default function OrdensLiquidacaoPendentes() {
       return;
     }
 
-    if (!window.confirm('Confirmar liquidacao desta ordem e baixa dos titulos vinculados?')) {
+    if (!window.confirm('Confirmar liquidação desta ordem e baixa dos títulos vinculados?')) {
       await auditarOrdem({
         acao: 'Cancelamento',
         ordem: ordemSelecionada,
@@ -224,7 +224,7 @@ export default function OrdensLiquidacaoPendentes() {
         </CardHeader>
         <CardContent className="p-0">
           <div className="max-h-[500px] overflow-auto">
-            <Table>
+            <Table aria-label="Tabela Ordens Liquidação Pendentes">
               <TableHeader>
                 <TableRow className="bg-slate-50">
                   <TableHead>Data</TableHead>
@@ -269,7 +269,7 @@ export default function OrdensLiquidacaoPendentes() {
                           size="sm" 
                           variant="outline" 
                           onClick={() => {
-                            if (!window.confirm('Cancelar esta ordem de liquidacao?')) {
+                            if (!window.confirm('Cancelar esta ordem de liquidação?')) {
                               auditarOrdem({ acao: 'Cancelamento', ordem, descricao: 'Usuario cancelou a confirmacao de cancelamento da ordem.', sucesso: false });
                               return;
                             }
@@ -294,7 +294,7 @@ export default function OrdensLiquidacaoPendentes() {
           {ordensPendentes.length === 0 && (
             <div className="text-center py-12 text-slate-500">
               <Clock className="w-16 h-16 mx-auto mb-4 opacity-30" />
-              <p>Nenhuma ordem pendente de liquidação</p>
+              <p role="status" aria-live="polite">Nenhuma ordem pendente de liquidação</p>
             </div>
           )}
         </CardContent>
@@ -353,9 +353,9 @@ export default function OrdensLiquidacaoPendentes() {
 
               <div className="space-y-4">
                 <div>
-                  <Label>Forma de Pagamento *</Label>
+                  <Label htmlFor="ordensliquidacao-forma-de-pagamento">Forma de Pagamento *</Label>
                   <Select value={formaPagamentoLiquidacao} onValueChange={setFormaPagamentoLiquidacao} disabled={!contextoValido || !podeLiquidar || liquidarOrdemMutation.isPending}>
-                    <SelectTrigger><SelectValue placeholder="Selecione..." /></SelectTrigger>
+                    <SelectTrigger id="ordensliquidacao-forma-de-pagamento"><SelectValue placeholder="Selecione…" /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="Dinheiro">💵 Dinheiro</SelectItem>
                       <SelectItem value="Cartão Crédito">💳 Cartão Crédito</SelectItem>
@@ -368,11 +368,11 @@ export default function OrdensLiquidacaoPendentes() {
                 </div>
 
                 <div>
-                  <Label>Observações</Label>
-                  <Textarea
+                  <Label htmlFor="ordensliquidacaope-observacoes">Observações</Label>
+                  <Textarea id="ordensliquidacaope-observacoes"
                     value={observacoesLiquidacao}
                     onChange={(e) => setObservacoesLiquidacao(e.target.value)}
-                    placeholder="Observações sobre a liquidação..."
+                    placeholder="Observações sobre a liquidação…"
                     rows={3}
                   />
                 </div>

@@ -210,7 +210,7 @@ export default function ParametrosOrigemPedidoTab() {
       {/* Tabs: Canais vs Dashboard */}
       <Tabs value={abaAtiva} onValueChange={setAbaAtiva}>
         <div className="flex gap-3 items-center mb-4 flex-wrap">
-          <TabsList className="bg-slate-100">
+          <TabsList className="bg-slate-100" aria-label="Abas de parâmetros de origem do pedido">
             <TabsTrigger value="canais">
               <List className="w-4 h-4 mr-2" />
               Canais Configurados
@@ -232,13 +232,18 @@ export default function ParametrosOrigemPedidoTab() {
           {abaAtiva === 'canais' && (
             <>
               <div className="flex-1 relative min-w-[12rem]">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" aria-hidden />
                 <Input
-                  placeholder="Buscar por nome ou canal..."
+                  type="search"
+                  autoComplete="off"
+                  spellCheck={false}
+                  aria-label="Buscar parâmetros de origem por nome ou canal"
+                  placeholder="Buscar por nome ou canal…"
                   value={busca}
                   onChange={(e) => setBusca(e.target.value)}
                   className="pl-10"
                   disabled={!contextoValido || !podeVer}
+                  data-action="cadastros-origem-pedido-busca"
                 />
               </div>
               <Button
@@ -255,7 +260,7 @@ export default function ParametrosOrigemPedidoTab() {
 
         <TabsContent value="canais" className="mt-0">
           {isLoading ? (
-            <div className="text-center py-12 text-slate-500">
+            <div className="text-center py-12 text-slate-500" role="status" aria-live="polite" aria-busy="true">
               Carregando parâmetros...
             </div>
           ) : isError ? (
@@ -270,7 +275,7 @@ export default function ParametrosOrigemPedidoTab() {
             <Card>
               <CardContent className="py-12 text-center">
                 <Settings className="w-12 h-12 mx-auto text-slate-300 mb-3" />
-                <p className="text-slate-600 font-medium">
+                <p className="text-slate-600 font-medium" role="status" aria-live="polite">
                   Nenhum parâmetro configurado
                 </p>
                 <p className="text-sm text-slate-500 mt-1">

@@ -88,7 +88,7 @@ export default function CatalogoWebForm({
     }
     const empresaId = empresaAtual?.id || formData.empresa_id || dadosIniciais?.empresa_id;
     if (!empresaId) {
-      alert('Empresa obrigatoria para catalogo do site.');
+      alert('Empresa obrigatória para catálogo do site.');
       return;
     }
     onSubmit({
@@ -120,8 +120,8 @@ export default function CatalogoWebForm({
       />
 
       <div>
-        <Label>Nome do Catálogo *</Label>
-        <Input
+        <Label htmlFor="catalogoweb-nome-do-catalogo">Nome do Catálogo *</Label>
+        <Input id="catalogoweb-nome-do-catalogo"
           value={formData.nome_catalogo}
           onChange={(e) => setFormData({ ...formData, nome_catalogo: e.target.value })}
           required
@@ -132,8 +132,8 @@ export default function CatalogoWebForm({
       </div>
 
       <div>
-        <Label>Descrição</Label>
-        <Textarea
+        <Label htmlFor="catalogoweb-descricao">Descrição</Label>
+        <Textarea id="catalogoweb-descricao"
           value={formData.descricao}
           onChange={(e) => setFormData({ ...formData, descricao: e.target.value })}
           rows={3}
@@ -144,8 +144,8 @@ export default function CatalogoWebForm({
       </div>
 
       <div>
-        <Label>ID do Produto</Label>
-        <Input
+        <Label htmlFor="catalogoweb-id-do-produto">ID do Produto</Label>
+        <Input id="catalogoweb-id-do-produto"
           value={formData.produto_id}
           onChange={(e) => setFormData({ ...formData, produto_id: e.target.value })}
           placeholder="ID do produto associado"
@@ -165,7 +165,7 @@ export default function CatalogoWebForm({
             data-action="alternar-exibir-site-catalogo-web"
             data-sensitive="true"
             onCheckedChange={(v) => applyCatalogoFlags({ exibir_site: v, exibir_no_site: v })}
-          />
+            aria-label="Exibir no Site" />
         </div>
         <div className="flex items-center justify-between p-3 border border-sky-100 rounded bg-sky-50/50">
           <Label>Exibir no Marketplace</Label>
@@ -176,14 +176,14 @@ export default function CatalogoWebForm({
             data-action="alternar-exibir-marketplace-catalogo-web"
             data-sensitive="true"
             onCheckedChange={(v) => applyCatalogoFlags({ exibir_marketplace: v, exibir_no_marketplace: v })}
-          />
+            aria-label="Exibir no Marketplace" />
         </div>
       </div>
 
       <div>
-        <Label>Ordem de Exibição</Label>
-        <Input
-          type="number"
+        <Label htmlFor="catalogoweb-ordem-de-exibicao">Ordem de Exibição</Label>
+        <Input id="catalogoweb-ordem-de-exibicao"
+          type="number" inputMode="numeric"
           value={formData.ordem_exibicao}
           onChange={(e) => setFormData({ ...formData, ordem_exibicao: parseInt(e.target.value, 10) || 0 })}
           disabled={!podeSalvar}
@@ -201,7 +201,7 @@ export default function CatalogoWebForm({
           data-action="alternar-status-catalogo-web"
           data-sensitive="true"
           onCheckedChange={(v) => setFormData({ ...formData, ativo: v })}
-        />
+          aria-label="Catálogo Ativo" />
       </div>
 
       <Button

@@ -1,11 +1,295 @@
 import assert from 'node:assert/strict';
 
+// Exact imported-client editable fields, read-only and save-error feedback layer.
+export const clienteImportedEditableHunks = [
+  [`import ClienteDadosImportadosSection, {
+  prepareClienteImportedMasterFields,
+  formatClienteSaveError,
+} from "./ClienteDadosImportadosSection";
+`, ''],
+  ['import { resolveEnderecoPrincipalForDisplay } from "./clienteEnderecoPrincipalMirror";\n', ''],
+  ['import { HTTP_CONTEXT_CHANGED, readErpHttpSession } from "@/api/erpHttpSession";\n',
+    'import { readErpHttpSession } from "@/api/erpHttpSession";\n'],
+  [
+    '  /** Troca CPA↔3Z / grupo: descarta catálogo e rascunho de locais (espelho Cadastral incluso). */\n'
+    + '  useEffect(() => {\n'
+    + '    const discardLocaisOnContextChange = () => {\n'
+    + '      setLocaisHttpView(undefined);\n'
+    + '      locaisHttpBaselineRef.current = undefined;\n'
+    + '      locaisCatalogClientIdRef.current = undefined;\n'
+    + '      locaisDraftOwnedRef.current = false;\n'
+    + '      formSurfaceKeyRef.current += 1;\n'
+    + '      if (locaisPartialStampGateRef.current.allow) {\n'
+    + '        locaisPartialStampGateRef.current.allow = false;\n'
+    + '      }\n'
+    + '      setFormData((prev) => {\n'
+    + "        if (!Object.prototype.hasOwnProperty.call(prev, 'locais_entrega')) return prev;\n"
+    + '        const next = { ...prev };\n'
+    + '        delete next.locais_entrega;\n'
+    + '        return next;\n'
+    + '      });\n'
+    + '    };\n'
+    + '    window.addEventListener(HTTP_CONTEXT_CHANGED, discardLocaisOnContextChange);\n'
+    + '    return () => window.removeEventListener(HTTP_CONTEXT_CHANGED, discardLocaisOnContextChange);\n'
+    + '  }, []);\n\n',
+    '',
+  ],
+  [
+    '  /** HTTP: espelho CADASTRAL/FISCAL de cliente_locais nos campos visuais (sem gravar MASTER). */\n'
+    + '  const enderecoPrincipalDisplay = resolveEnderecoPrincipalForDisplay({\n'
+    + '    isHttp: isHttpBackendMode,\n'
+    + '    formPrincipal: formData.endereco_principal,\n'
+    + '    locais: locaisViewForUi,\n'
+    + '  });\n\n',
+    '',
+  ],
+  [
+    'value={enderecoPrincipalDisplay?.',
+    'value={formData.endereco_principal?.',
+    'all',
+  ],
+  [
+    '                  {isHttpBackendMode ? (\n'
+    + '                    <p className="text-xs text-slate-600 mb-2" data-block="fiscal-cliente-local-canonico" role="note">\n'
+    + '                      Endereço canônico = cliente_locais (CADASTRAL/FISCAL). Os campos abaixo espelham o local\n'
+    + '                      cadastral/fiscal para leitura — HTTP rejeita gravação em MASTER.endereco_principal.\n'
+    + '                      Edite Cadastral/Fiscal na aba Endereços ou em «Revisar fiscal» (activate:false).\n'
+    + '                      ENTREGA ≠ CADASTRAL — finalidades permanecem separadas no sync.\n'
+    + '                    </p>\n'
+    + '                  ) : null}\n',
+    '                  {isHttpBackendMode ? (\n'
+    + '                    <p className="text-xs text-slate-600 mb-2" data-block="fiscal-cliente-local-canonico" role="note">\n'
+    + '                      Fiscal canônico = ClienteLocal (revisão abaixo). Campos MASTER.endereco_principal\n'
+    + '                      são legado/visual — HTTP rejeita gravação significativa; não copiam o fiscal operacional.\n'
+    + '                      Use «Revisar fiscal» (activate:false) e ativação explícita autorizada.\n'
+    + '                    </p>\n'
+    + '                  ) : null}\n',
+  ],
+  [`  const [saveError, setSaveError] = useState(null);
+  const isReadOnlyMode = Boolean(
+    contextoValido
+    && !isLoadingRecord
+    && !loadIncomplete
+    && (clienteBoundId ? !podeEditar : !podeCriar)
+  );
+  const formFieldsLocked = Boolean(isReadOnlyMode || isLoadingRecord || loadIncomplete);
+  useEffect(() => {
+    setSaveError(null);
+  }, [clienteBoundId, cliente?.id]);
+
+`, ''],
+  ['        prepareClienteImportedMasterFields(payload, data, cliente);\n', ''],
+  [`      const formattedSaveError = formatClienteSaveError(error, sameScope);
+      setSaveError(partial ? {
+        title: "Endereços parcialmente sincronizados — rascunho preservado",
+        description: \`\${err?.message || String(error)} \${done}\${idsLabel} Catálogo operacional atualizado; edições pendentes no formulário foram mantidas.\`,
+        code: CLIENTE_LOCAIS_SYNC_PARTIAL,
+      } : formattedSaveError);
+      toast({
+        title: !sameScope
+          ? "Contexto alterado"
+          : (partial ? "Endereços parcialmente sincronizados — rascunho preservado" : formattedSaveError.title),
+        description: !sameScope
+          ? "A operação anterior falhou. Reabra o cadastro no contexto atual."
+          : partial
+            ? \`\${err?.message || String(error)} \${done}\${idsLabel} \`
+              + 'Catálogo operacional atualizado; edições pendentes no formulário foram mantidas — revise e salve de novo (não repita às cegas).'
+            : formattedSaveError.description,
+        variant: "destructive"
+      });`,
+    `      toast({
+        title: !sameScope
+          ? "Contexto alterado"
+          : (partial ? "Endereços parcialmente sincronizados — rascunho preservado" : "Erro ao salvar cliente"),
+        description: !sameScope
+          ? "A operação anterior falhou. Reabra o cadastro no contexto atual."
+          : partial
+            ? \`\${err?.message || String(error)} \${done}\${idsLabel} \`
+              + 'Catálogo operacional atualizado; edições pendentes no formulário foram mantidas — revise e salve de novo (não repita às cegas).'
+            : (err?.message || String(error)),
+        variant: "destructive"
+      });`],
+  [`
+  useEffect(() => {
+    if (saveMutation.isPending || saveMutation.isSuccess) setSaveError(null);
+  }, [saveMutation.isPending, saveMutation.isSuccess]);
+`, ''],
+  [`      {isReadOnlyMode && (
+        <Alert
+          className="mx-6 mt-3 border-slate-300 bg-slate-50 shrink-0"
+          data-cliente-readonly="true"
+          role="status"
+        >
+          <AlertCircle className="h-4 w-4 text-slate-600" />
+          <AlertDescription className="text-xs text-slate-700">
+            Modo somente leitura — seu perfil permite consultar este cadastro, mas não editar nem salvar alterações.
+          </AlertDescription>
+        </Alert>
+      )}
+
+      {saveError && (
+        <Alert
+          variant="destructive"
+          className="mx-6 mt-3 shrink-0"
+          data-cliente-save-error="true"
+          data-error-code={saveError.code || ""}
+          role="alert"
+        >
+          <AlertCircle className="h-4 w-4" />
+          <AlertDescription className="text-xs">
+            <p className="font-semibold">{saveError.title}</p>
+            <p className="mt-0.5">{saveError.description}</p>
+          </AlertDescription>
+        </Alert>
+      )}
+
+`, ''],
+  [`                <fieldset
+                  disabled={isReadOnlyMode || isLoadingRecord || loadIncomplete}
+                  className="col-span-2 grid grid-cols-2 gap-4 min-w-0 border-0 p-0 m-0"
+                >
+`, ''],
+  [`
+                <ClienteDadosImportadosSection
+                  formData={formData}
+                  setFormData={setFormData}
+                  originalRecord={cliente}
+                  readOnly={isReadOnlyMode || isLoadingRecord || loadIncomplete}
+                  isHttpMode={isHttpBackendMode}
+                />
+                </fieldset>
+`, ''],
+  [`                <fieldset
+                  disabled={formFieldsLocked}
+                  className="col-span-2 grid grid-cols-2 gap-4 min-w-0 border-0 p-0 m-0"
+                >
+`, ''],
+  ['                </fieldset>\n              </div>\n            </TabsContent>', '              </div>\n            </TabsContent>'],
+  [`  const applyContatosDraft = (novosContatos) => {
+    if (formFieldsLocked) return;`, `  const applyContatosDraft = (novosContatos) => {`],
+  [`  const applyEnderecosDraft = (novosEnderecos) => {
+    if (formFieldsLocked) return;`, `  const applyEnderecosDraft = (novosEnderecos) => {`],
+  [`  const openLocalDraftFromReview = (payload) => {
+    if (formFieldsLocked) return;`, `  const openLocalDraftFromReview = (payload) => {`],
+  [`                  <fieldset
+                    disabled={isHttpBackendMode || formFieldsLocked}
+                    className="grid grid-cols-4 gap-4 min-w-0 border-0 p-0 m-0"
+                    data-endereco-principal-fonte={String(enderecoPrincipalDisplay?._fonte || 'master')}
+                    data-endereco-principal-local-id={String(enderecoPrincipalDisplay?._local_id || '')}
+                  >`,
+    `                  <div className="grid grid-cols-4 gap-4">`],
+  [`                        maxLength={2}
+                      />
+                    </div>
+                  </fieldset>
+                </div>`,
+    `                        maxLength={2}
+                      />
+                    </div>
+                  </div>
+                </div>`],
+  [`              <fieldset
+                disabled={formFieldsLocked}
+                className="min-w-0 border-0 p-0 m-0"
+              >
+                <GerenciarContatosClienteForm
+                  contatos={contatosViewForUi}
+                  onChange={applyContatosDraft}
+                  commitMode="draft"
+                  assertScopeCurrent={assertFormScopeCurrent}
+                  persistBusy={isSaving || saveMutation.isPending}
+                />
+              </fieldset>`,
+    `              <GerenciarContatosClienteForm
+                contatos={contatosViewForUi}
+                onChange={applyContatosDraft}
+                commitMode="draft"
+                assertScopeCurrent={assertFormScopeCurrent}
+                persistBusy={isSaving || saveMutation.isPending}
+              />`],
+  [`              <fieldset
+                disabled={formFieldsLocked}
+                className="min-w-0 border-0 p-0 m-0"
+              >
+                <GerenciarEnderecosClienteForm
+                  enderecos={locaisViewForUi}
+                  title={isHttpBackendMode ? "Endereços do cliente" : undefined}
+                  onChange={applyEnderecosDraft}
+                  commitMode="draft"
+                  assertScopeCurrent={assertFormScopeCurrent}
+                  persistBusy={isSaving || saveMutation.isPending}
+                  loadStatus={locaisOperacionalLoadStatus}
+                  reviewPendingHint={revisaoEntregaTotal}
+                />
+              </fieldset>
+              {isHttpBackendMode && <ClienteLocaisRevisao clienteId={clienteBoundId || cliente?.id} groupId={groupId} empresaId={empresaAtual?.id} finalidade="ENTREGA" allowReviewEdit onOpenDraft={openLocalDraftFromReview} onReviewMeta={({ total, error }) => setRevisaoEntregaTotal(error ? null : total)} />}`,
+    `              <GerenciarEnderecosClienteForm
+                enderecos={locaisViewForUi}
+                title={isHttpBackendMode ? "Endereços do cliente" : undefined}
+                onChange={applyEnderecosDraft}
+                commitMode="draft"
+                assertScopeCurrent={assertFormScopeCurrent}
+                persistBusy={isSaving || saveMutation.isPending}
+                loadStatus={locaisOperacionalLoadStatus}
+                reviewPendingHint={revisaoEntregaTotal}
+              />
+              {isHttpBackendMode && <ClienteLocaisRevisao clienteId={clienteBoundId || cliente?.id} groupId={groupId} empresaId={empresaAtual?.id} finalidade="ENTREGA" allowReviewEdit onOpenDraft={openLocalDraftFromReview} onReviewMeta={({ total, error }) => setRevisaoEntregaTotal(error ? null : total)} />}`],
+  [`              <fieldset
+                disabled={formFieldsLocked}
+                className="grid grid-cols-2 gap-4 min-w-0 border-0 p-0 m-0"
+              >
+                <div>
+                  <Label htmlFor="limite_credito">`,
+    `              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="limite_credito">`],
+  [`                  </>
+                )}
+              </fieldset>
+            </TabsContent>
+
+            <TabsContent value="fiscal"`,
+    `                  </>
+                )}
+              </div>
+            </TabsContent>
+
+            <TabsContent value="fiscal"`],
+  [`              <fieldset
+                disabled={formFieldsLocked}
+                className="grid grid-cols-2 gap-4 min-w-0 border-0 p-0 m-0"
+              >
+                <div>
+                  <Label htmlFor="regime_tributario">`,
+    `              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <Label htmlFor="regime_tributario">`],
+  [`                    rows={3}
+                  />
+                </div>
+              </fieldset>
+            </TabsContent>`,
+    `                    rows={3}
+                  />
+                </div>
+              </div>
+            </TabsContent>`],
+  [`                <Button variant="outline" disabled={isHttpBackendMode || formFieldsLocked} title={isHttpBackendMode ? 'Anexos HTTP aguardam BFF' : formFieldsLocked ? 'Modo somente leitura' : undefined}>`,
+    `                <Button variant="outline" disabled={isHttpBackendMode} title={isHttpBackendMode ? 'Anexos HTTP aguardam BFF' : undefined}>`],
+  ['const ClienteHistoricoPedidosSection = React.lazy(() => import("@/components/comercial/ClienteHistoricoPedidosSection"));\n', ''],
+  [`                  <Suspense fallback={<div className="h-24 rounded-xl bg-white/40 backdrop-blur animate-pulse" />}>
+                    <ClienteHistoricoPedidosSection
+                      clienteId={clienteBoundId || cliente?.id}
+                      clienteNome={formData.nome || formData.razao_social || ""}
+                      isOpen={activeTab === "historico"}
+                    />
+                  </Suspense>
+`, ''],
+];
+
 // Remove only the reviewed cadastral address presentation before checking earlier deltas.
 const cadastralAddressHunks = [
-  [
-    "                )}\n\n                {isHttpBackendMode && (\n                  <section className=\"col-span-2 space-y-2 border-t pt-4\" aria-labelledby=\"cliente-endereco-cadastral\">\n                    <h3 id=\"cliente-endereco-cadastral\" className=\"font-semibold\">Endereço cadastral</h3>\n                    {locaisViewForUi.filter(local => local._finalidades?.includes('CADASTRAL')\n                      || (locaisDraftOwnedRef.current && local.tipo_endereco === 'Cadastral')).map((local, index) => (\n                      <address key={local.id ?? index} className=\"text-sm not-italic\">\n                        {[local.logradouro, local.numero, local.complemento, local.bairro, local.cidade, local.estado, local.cep]\n                          .filter(Boolean).join(', ') || local.apelido || 'Endereço incompleto'}\n                      </address>\n                    ))}\n                    <Button type=\"button\" variant=\"outline\" onClick={() => setActiveTab('enderecos')}>\n                      Abrir endereços do cliente\n                    </Button>\n                  </section>\n                )}\n\n                <div className=\"col-span-2 pt-4 border-t\">\n                  {isHttpBackendMode ? (\n",
-    "                )}\n\n                <div className=\"col-span-2 pt-4 border-t\">\n                  {isHttpBackendMode ? (\n"
-  ],
+  ["                {isHttpBackendMode && (\n                  <section className=\"col-span-2 space-y-2 border-t pt-4\" aria-labelledby=\"cliente-endereco-cadastral\">\n                    <h3 id=\"cliente-endereco-cadastral\" className=\"font-semibold\">Endereço cadastral</h3>\n                    {locaisViewForUi.filter(local => local._finalidades?.includes('CADASTRAL')\n                      || (locaisDraftOwnedRef.current && local.tipo_endereco === 'Cadastral')).map((local, index) => (\n                      <address key={local.id ?? index} className=\"text-sm not-italic\">\n                        {[local.logradouro, local.numero, local.complemento, local.bairro, local.cidade, local.estado, local.cep]\n                          .filter(Boolean).join(', ') || local.apelido || 'Endereço incompleto'}\n                      </address>\n                    ))}\n                    <Button type=\"button\" variant=\"outline\" onClick={() => setActiveTab('enderecos')}>\n                      Abrir endereços do cliente\n                    </Button>\n                  </section>\n                )}\n", ''],
   [
     "              {formData.locais_entrega === undefined && Array.isArray(locaisHttpView) && locaisHttpView.length > 0 && (\n                <p className=\"mb-2 text-xs text-slate-600\" data-fonte=\"cliente-locais-http\" role=\"status\">\n                  Edite o local pela finalidade cadastrada. As alterações são gravadas ao salvar o cliente.\n                </p>\n              )}\n              <GerenciarEnderecosClienteForm\n                enderecos={locaisViewForUi}\n                title={isHttpBackendMode ? \"Endereços do cliente\" : undefined}\n                onChange={applyEnderecosDraft}\n                commitMode=\"draft\"\n",
     "              {formData.locais_entrega === undefined && Array.isArray(locaisHttpView) && locaisHttpView.length > 0 && (\n                <p className=\"mb-2 text-xs text-slate-600\" data-fonte=\"cliente-locais-http\" role=\"status\">\n                  Endereços lidos de cliente_locais (canônico). Editar assume o rascunho;\n                  ao Salvar, grava via `/locais` (não no MASTER). Entrega ≠ cadastral.\n                </p>\n              )}\n              <GerenciarEnderecosClienteForm\n                enderecos={locaisViewForUi}\n                onChange={applyEnderecosDraft}\n                commitMode=\"draft\"\n"
@@ -43,9 +327,183 @@ export function clienteInativacaoRemainder(text) {
   return text.replace(anchor + hunk, anchor);
 }
 
+// Reviewed presentation edits layered over the imported-client and address contracts.
+const clientePresentationHunks = [
+  [
+    "      if (targetId) {\n        if (!podeEditar) throw new Error(\"Seu perfil não permite editar clientes.\");\n        saved = await updateInContext('Cliente', targetId, payload);\n      } else {\n        if (!podeCriar) throw new Error(\"Seu perfil não permite criar clientes.\");\n        saved = await createInContext('Cliente', payload);",
+    "      if (targetId) {\n        if (!podeEditar) throw new Error(\"Seu perfil nao permite editar clientes.\");\n        saved = await updateInContext('Cliente', targetId, payload);\n      } else {\n        if (!podeCriar) throw new Error(\"Seu perfil nao permite criar clientes.\");\n        saved = await createInContext('Cliente', payload);",
+  ],
+  [
+    "      if (!contextoValido) throw new Error(\"Selecione um grupo ou empresa antes de excluir clientes.\");\n      if (!podeExcluir) throw new Error(\"Seu perfil não permite excluir clientes.\");\n      return deleteInContext('Cliente', id);",
+    "      if (!contextoValido) throw new Error(\"Selecione um grupo ou empresa antes de excluir clientes.\");\n      if (!podeExcluir) throw new Error(\"Seu perfil nao permite excluir clientes.\");\n      return deleteInContext('Cliente', id);",
+  ],
+  [
+    "    if (!podeEditar) {\n      toast({ title: \"Seu perfil não permite alterar status de clientes.\", variant: \"destructive\" });\n      return;",
+    "    if (!podeEditar) {\n      toast({ title: \"Seu perfil nao permite alterar status de clientes.\", variant: \"destructive\" });\n      return;",
+  ],
+  [
+    "      <Tabs value={activeTab} onValueChange={setActiveTab} className=\"flex-1 flex flex-col overflow-hidden\">\n        <TabsList className=\"grid w-full grid-cols-7 flex-shrink-0 px-6 bg-slate-50\" aria-label=\"Abas do cadastro de cliente\">\n            <TabsTrigger value=\"dados-gerais\" className=\"text-xs\">",
+    "      <Tabs value={activeTab} onValueChange={setActiveTab} className=\"flex-1 flex flex-col overflow-hidden\">\n        <TabsList className=\"grid w-full grid-cols-7 flex-shrink-0 px-6 bg-slate-50\">\n            <TabsTrigger value=\"dados-gerais\" className=\"text-xs\">",
+  ],
+  [
+    "                    <SelectTrigger id=\"tipo\">\n                      <SelectValue placeholder=\"Selecione o tipo…\" />\n                    </SelectTrigger>",
+    "                    <SelectTrigger id=\"tipo\">\n                      <SelectValue placeholder=\"Selecione o tipo...\" />\n                    </SelectTrigger>",
+  ],
+  [
+    "                    <SelectTrigger id=\"status\">\n                      <SelectValue placeholder=\"Selecione a situação…\" />\n                    </SelectTrigger>",
+    "                    <SelectTrigger id=\"status\">\n                      <SelectValue placeholder=\"Selecione a situação...\" />\n                    </SelectTrigger>",
+  ],
+  [
+    "                    id=\"nome\"\n                    type=\"text\"\n                    autoComplete=\"name\"\n                    spellCheck={false}\n                    value={formData.nome}",
+    "                    id=\"nome\"\n                    value={formData.nome}",
+  ],
+  [
+    "                    required={formData.tipo !== \"Pessoa Jurídica\"}\n                    placeholder={formData.tipo === \"Pessoa Jurídica\" ? \"Nome de exibição…\" : \"Nome completo…\"}\n                  />",
+    "                    required={formData.tipo !== \"Pessoa Jurídica\"}\n                  />",
+  ],
+  [
+    "                        id=\"razao_social\"\n                        type=\"text\"\n                        autoComplete=\"organization\"\n                        spellCheck={false}\n                        value={formData.razao_social}",
+    "                        id=\"razao_social\"\n                        value={formData.razao_social}",
+  ],
+  [
+    "                        required\n                        placeholder=\"Razão social…\"\n                      />",
+    "                        required\n                      />",
+  ],
+  [
+    "                        id=\"nome_fantasia\"\n                        type=\"text\"\n                        autoComplete=\"organization\"\n                        spellCheck={false}\n                        value={formData.nome_fantasia}\n                        onChange={(e) => setFormData({ ...formData, nome_fantasia: e.target.value })}\n                        placeholder=\"Nome fantasia…\"\n                      />",
+    "                        id=\"nome_fantasia\"\n                        value={formData.nome_fantasia}\n                        onChange={(e) => setFormData({ ...formData, nome_fantasia: e.target.value })}\n                      />",
+  ],
+  [
+    "                        id=\"cnpj\"\n                        type=\"text\"\n                        inputMode=\"numeric\"\n                        autoComplete=\"off\"\n                        spellCheck={false}\n                        value={formData.cnpj}",
+    "                        id=\"cnpj\"\n                        value={formData.cnpj}",
+  ],
+  [
+    "                        onBlur={(e) => { void consultarSugestaoVinculo(e.target.value); }}\n                        placeholder=\"00.000.000/0000-00…\"\n                        data-action=\"cliente-cnpj\"",
+    "                        onBlur={(e) => { void consultarSugestaoVinculo(e.target.value); }}\n                        placeholder=\"00.000.000/0000-00\"\n                        data-action=\"cliente-cnpj\"",
+  ],
+  [
+    "                        id=\"cpf\"\n                        type=\"text\"\n                        inputMode=\"numeric\"\n                        autoComplete=\"off\"\n                        spellCheck={false}\n                        value={formData.cpf}",
+    "                        id=\"cpf\"\n                        value={formData.cpf}",
+  ],
+  [
+    "                        onBlur={(e) => { void consultarSugestaoVinculo(e.target.value); }}\n                        placeholder=\"000.000.000-00…\"\n                        data-action=\"cliente-cpf\"",
+    "                        onBlur={(e) => { void consultarSugestaoVinculo(e.target.value); }}\n                        placeholder=\"000.000.000-00\"\n                        data-action=\"cliente-cpf\"",
+  ],
+  [
+    "                        id=\"cep\"\n                        type=\"text\"\n                        inputMode=\"numeric\"\n                        autoComplete=\"postal-code\"\n                        spellCheck={false}\n                        value={enderecoPrincipalDisplay?.cep || \"\"}",
+    "                        id=\"cep\"\n                        value={enderecoPrincipalDisplay?.cep || \"\"}",
+  ],
+  [
+    "                        })}\n                        placeholder=\"00000-000…\"\n                      />",
+    "                        })}\n                        placeholder=\"00000-000\"\n                      />",
+  ],
+  [
+    "                        id=\"logradouro\"\n                        type=\"text\"\n                        autoComplete=\"address-line1\"\n                        spellCheck={false}\n                        value={enderecoPrincipalDisplay?.logradouro || \"\"}",
+    "                        id=\"logradouro\"\n                        value={enderecoPrincipalDisplay?.logradouro || \"\"}",
+  ],
+  [
+    "                        })}\n                        placeholder=\"Logradouro…\"\n                      />",
+    "                        })}\n                      />",
+  ],
+  [
+    "                        id=\"numero\"\n                        type=\"text\"\n                        inputMode=\"text\"\n                        autoComplete=\"address-line2\"\n                        spellCheck={false}\n                        value={enderecoPrincipalDisplay?.numero || \"\"}",
+    "                        id=\"numero\"\n                        value={enderecoPrincipalDisplay?.numero || \"\"}",
+  ],
+  [
+    "                        })}\n                        placeholder=\"Nº…\"\n                      />",
+    "                        })}\n                      />",
+  ],
+  [
+    "                        id=\"bairro\"\n                        type=\"text\"\n                        autoComplete=\"address-level3\"\n                        spellCheck={false}\n                        value={enderecoPrincipalDisplay?.bairro || \"\"}",
+    "                        id=\"bairro\"\n                        value={enderecoPrincipalDisplay?.bairro || \"\"}",
+  ],
+  [
+    "                        })}\n                        placeholder=\"Bairro…\"\n                      />",
+    "                        })}\n                      />",
+  ],
+  [
+    "                        id=\"cidade\"\n                        type=\"text\"\n                        autoComplete=\"address-level2\"\n                        spellCheck={false}\n                        value={enderecoPrincipalDisplay?.cidade || \"\"}",
+    "                        id=\"cidade\"\n                        value={enderecoPrincipalDisplay?.cidade || \"\"}",
+  ],
+  [
+    "                        })}\n                        placeholder=\"Cidade…\"\n                      />",
+    "                        })}\n                      />",
+  ],
+  [
+    "                        id=\"estado\"\n                        type=\"text\"\n                        autoComplete=\"address-level1\"\n                        spellCheck={false}\n                        value={enderecoPrincipalDisplay?.estado || \"\"}",
+    "                        id=\"estado\"\n                        value={enderecoPrincipalDisplay?.estado || \"\"}",
+  ],
+  [
+    "                        maxLength={2}\n                        placeholder=\"UF…\"\n                      />",
+    "                        maxLength={2}\n                      />",
+  ],
+  [
+    "                    <SelectTrigger id=\"regiao_atendimento_id\">\n                      <SelectValue placeholder=\"Selecione a região…\" />\n                    </SelectTrigger>",
+    "                    <SelectTrigger id=\"regiao_atendimento_id\">\n                      <SelectValue placeholder=\"Selecione a região\" />\n                    </SelectTrigger>",
+  ],
+  [
+    "                    <SelectTrigger id=\"vendedor_responsavel_id\" className={!cliente?.id && formData.vendedor_responsavel_id ? 'border-green-300 bg-green-50' : ''}>\n                      <SelectValue placeholder=\"Selecione…\" />\n                    </SelectTrigger>",
+    "                    <SelectTrigger id=\"vendedor_responsavel_id\" className={!cliente?.id && formData.vendedor_responsavel_id ? 'border-green-300 bg-green-50' : ''}>\n                      <SelectValue placeholder=\"Selecione...\" />\n                    </SelectTrigger>",
+  ],
+  [
+    "                    <SelectTrigger id=\"indicador_id\" className=\"w-full\">\n                      <SelectValue placeholder=\"Quem indicou este cliente?…\" />\n                    </SelectTrigger>",
+    "                    <SelectTrigger id=\"indicador_id\" className=\"w-full\">\n                      <SelectValue placeholder=\"Quem indicou este cliente?\" />\n                    </SelectTrigger>",
+  ],
+  [
+    "                    id=\"limite_credito\"\n                    type=\"number\" inputMode=\"decimal\"\n                    step=\"0.01\"",
+    "                    id=\"limite_credito\"\n                    type=\"number\"\n                    step=\"0.01\"",
+  ],
+  [
+    "                    id=\"limite_utilizado\"\n                    type=\"number\" inputMode=\"decimal\"\n                    step=\"0.01\"",
+    "                    id=\"limite_utilizado\"\n                    type=\"number\"\n                    step=\"0.01\"",
+  ],
+  [
+    "                    <SelectTrigger id=\"tabela_preco_id\">\n                      <SelectValue placeholder=\"Selecione…\" />\n                    </SelectTrigger>",
+    "                    <SelectTrigger id=\"tabela_preco_id\">\n                      <SelectValue placeholder=\"Selecione...\" />\n                    </SelectTrigger>",
+  ],
+  [
+    "                    <SelectTrigger id=\"forma_pagamento_padrao_id\">\n                      <SelectValue placeholder=\"Selecione…\" />\n                    </SelectTrigger>",
+    "                    <SelectTrigger id=\"forma_pagamento_padrao_id\">\n                      <SelectValue placeholder=\"Selecione...\" />\n                    </SelectTrigger>",
+  ],
+  [
+    "                    id=\"percentual_desconto\"\n                    type=\"number\" inputMode=\"decimal\"\n                    step=\"0.01\"",
+    "                    id=\"percentual_desconto\"\n                    type=\"number\"\n                    step=\"0.01\"",
+  ],
+  [
+    "      <DialogContent className=\"max-w-[95vw] max-h-[95vh] w-full h-full flex flex-col p-0 overflow-hidden\">\n        <DialogTitle className=\"sr-only\">Cadastro completo de cliente</DialogTitle>\n        {content}",
+    "      <DialogContent className=\"max-w-[95vw] max-h-[95vh] w-full h-full flex flex-col p-0 overflow-hidden\">\n        {content}",
+  ],
+];
+
 export function clienteDocumentoRemainder(text) {
   text = clienteInativacaoRemainder(text);
   let source = text.replace(/\r\n/g, '\n');
+  if (source.includes('aria-label="Abas do cadastro de cliente"')) {
+    for (const [after, before] of clientePresentationHunks) {
+      assert.equal(source.split(after).length, 2, `exact client presentation: ${after.slice(0, 130)}`);
+      source = source.replace(after, () => before);
+    }
+  }
+  if (clienteImportedEditableHunks.some(([after]) => source.includes(after))) {
+    for (const [after, before, mode] of clienteImportedEditableHunks) {
+      if (mode === 'all') {
+        assert.ok(source.includes(after), 'exact imported-client replace-all hunk');
+        source = source.split(after).join(before);
+        continue;
+      }
+      if (after === `                <fieldset
+                  disabled={isReadOnlyMode || isLoadingRecord || loadIncomplete}
+                  className="col-span-2 grid grid-cols-2 gap-4 min-w-0 border-0 p-0 m-0"
+                >
+`) {
+        assert.ok(source.includes(after), 'exact imported-client fieldset hunk');
+        source = source.replace(after, () => before);
+      } else {
+        assert.equal(source.split(after).length, 2, 'exact imported-client editable hunk');
+        source = source.replace(after, () => before);
+      }
+    }
+  }
   if (source.includes('cliente-endereco-cadastral')) {
     for (const [after, before] of cadastralAddressHunks) {
       assert.equal(source.split(after).length, 2, 'exact cadastral address presentation');

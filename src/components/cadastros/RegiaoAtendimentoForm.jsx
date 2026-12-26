@@ -187,12 +187,12 @@ export default function RegiaoAtendimentoForm({ regiaoId, regiaoAtendimento, ite
           setFormData(mapped);
         } else {
           setLoadFailed(true);
-          toast.error('Carga incompleta da regiao. Reabra o cadastro.');
+          toast.error('Carga incompleta da região. Reabra o cadastro.');
         }
       }).catch(() => {
         if (cancelled || !isFormScopeCurrent()) return;
         setLoadFailed(true);
-        toast.error('Falha ao carregar regiao. Reabra o cadastro.');
+        toast.error('Falha ao carregar região. Reabra o cadastro.');
       }).finally(() => {
         if (!cancelled && isFormScopeCurrent()) setLoading(false);
       });
@@ -246,16 +246,16 @@ export default function RegiaoAtendimentoForm({ regiaoId, regiaoAtendimento, ite
   const handleSubmit = (e) => {
     e?.preventDefault();
     if (!podeSalvar || !isFormScopeCurrent()) {
-      toast.error(dadosIniciaisProps?.id || regiaoId ? "Sem permissao para editar regiao." : "Sem permissao para criar regiao.");
+      toast.error(dadosIniciaisProps?.id || regiaoId ? "Sem permissão para editar regiao." : "Sem permissão para criar regiao.");
       return;
     }
     if (!contextoValido) {
-      toast.error("Selecione um grupo ou empresa antes de salvar a regiao.");
+      toast.error("Selecione um grupo ou empresa antes de salvar a região.");
       return;
     }
     const payload = buildPayload();
     if (!payload.nome_regiao) {
-      toast.error("Nome da regiao e obrigatorio");
+      toast.error("Nome da região é obrigatório");
       return;
     }
     if (onSubmit) {
@@ -270,10 +270,10 @@ export default function RegiaoAtendimentoForm({ regiaoId, regiaoAtendimento, ite
 
   const handleExcluir = () => {
     if (!podeExcluir || !loadReady || !isFormScopeCurrent()) {
-      toast.error("Sem permissao para excluir regiao.");
+      toast.error("Sem permissão para excluir região.");
       return;
     }
-    if (window.confirm("Tem certeza que deseja excluir esta regiao?")) {
+    if (window.confirm("Tem certeza que deseja excluir esta região?")) {
       onSubmit({ ...buildPayload(), _delete: true });
       onOpenChange(false);
     }
@@ -281,7 +281,7 @@ export default function RegiaoAtendimentoForm({ regiaoId, regiaoAtendimento, ite
 
   const handleAlternarStatus = () => {
     if (!podeEditar || !loadReady || !isFormScopeCurrent()) {
-      toast.error("Sem permissao para alterar status da regiao.");
+      toast.error("Sem permissão para alterar status da região.");
       return;
     }
     setFormData({ ...formData, ativo: !formData.ativo });
@@ -322,7 +322,7 @@ export default function RegiaoAtendimentoForm({ regiaoId, regiaoAtendimento, ite
         action="codigo-registro-regiao-atendimento"
       />
 <Tabs defaultValue="geral" className="w-full">
-        <TabsList className="grid w-full grid-cols-4">
+        <TabsList className="grid w-full grid-cols-4" aria-label="Abas de região de atendimento">
           <TabsTrigger value="geral" data-permission="Cadastros.RegiaoAtendimento.visualizar" data-action="Cadastros.RegiaoAtendimento.tab.geral">
             <MapPin className="w-4 h-4 mr-2" />
             Geral
@@ -368,7 +368,7 @@ export default function RegiaoAtendimentoForm({ regiaoId, regiaoAtendimento, ite
             <div>
               <Label htmlFor="tipo_regiao">Tipo de Região</Label>
               <Select value={formData.tipo_regiao} onValueChange={(value) => setFormData({ ...formData, tipo_regiao: value })}>
-                <SelectTrigger>
+                <SelectTrigger id="tipo_regiao">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -394,8 +394,7 @@ export default function RegiaoAtendimentoForm({ regiaoId, regiaoAtendimento, ite
                 <Input
                   value={formData.cor_identificacao}
                   onChange={(e) => setFormData({ ...formData, cor_identificacao: e.target.value })}
-                  placeholder="#3B82F6"
-                />
+                  placeholder="#3B82F6" aria-label="#3B82F6" />
               </div>
             </div>
           </div>
@@ -428,7 +427,7 @@ export default function RegiaoAtendimentoForm({ regiaoId, regiaoAtendimento, ite
                   onChange={(e) => setNovaCidade({ ...novaCidade, cidade: e.target.value })}
                 />
                 <Select value={novaCidade.estado} onValueChange={(value) => setNovaCidade({ ...novaCidade, estado: value })}>
-                  <SelectTrigger>
+                  <SelectTrigger aria-label="UF">
                     <SelectValue placeholder="UF" />
                   </SelectTrigger>
                   <SelectContent className="z-[99999]">
@@ -440,13 +439,11 @@ export default function RegiaoAtendimentoForm({ regiaoId, regiaoAtendimento, ite
                 <Input
                   placeholder="CEP Inicial"
                   value={novaCidade.cep_inicial}
-                  onChange={(e) => setNovaCidade({ ...novaCidade, cep_inicial: e.target.value })}
-                />
+                  onChange={(e) => setNovaCidade({ ...novaCidade, cep_inicial: e.target.value })} aria-label="CEP Inicial" />
                 <Input
                   placeholder="CEP Final"
                   value={novaCidade.cep_final}
-                  onChange={(e) => setNovaCidade({ ...novaCidade, cep_final: e.target.value })}
-                />
+                  onChange={(e) => setNovaCidade({ ...novaCidade, cep_final: e.target.value })} aria-label="CEP Final" />
                 <Button type="button" onClick={adicionarCidade} size="sm">
                   <Plus className="w-4 h-4" />
                 </Button>
@@ -487,7 +484,7 @@ export default function RegiaoAtendimentoForm({ regiaoId, regiaoAtendimento, ite
               <Label htmlFor="prazo_entrega_padrao_dias">Prazo Entrega Padrão (dias)</Label>
               <Input
                 id="prazo_entrega_padrao_dias"
-                type="number"
+                type="number" inputMode="numeric"
                 value={formData.logistica.prazo_entrega_padrao_dias}
                 onChange={(e) => setFormData({
                   ...formData,
@@ -500,7 +497,7 @@ export default function RegiaoAtendimentoForm({ regiaoId, regiaoAtendimento, ite
               <Label htmlFor="custo_frete_base">Custo Frete Base (R$)</Label>
               <Input
                 id="custo_frete_base"
-                type="number"
+                type="number" inputMode="decimal"
                 step="0.01"
                 value={formData.logistica.custo_frete_base}
                 onChange={(e) => setFormData({
@@ -529,7 +526,7 @@ export default function RegiaoAtendimentoForm({ regiaoId, regiaoAtendimento, ite
                 <Label htmlFor="prazo_entrega_expressa_dias">Prazo Expressa (dias)</Label>
                 <Input
                   id="prazo_entrega_expressa_dias"
-                  type="number"
+                  type="number" inputMode="numeric"
                   value={formData.logistica.prazo_entrega_expressa_dias}
                   onChange={(e) => setFormData({
                     ...formData,
@@ -542,7 +539,7 @@ export default function RegiaoAtendimentoForm({ regiaoId, regiaoAtendimento, ite
                 <Label htmlFor="acrescimo_frete_expresso_percentual">Acréscimo Expresso (%)</Label>
                 <Input
                   id="acrescimo_frete_expresso_percentual"
-                  type="number"
+                  type="number" inputMode="decimal"
                   step="0.01"
                   value={formData.logistica.acrescimo_frete_expresso_percentual}
                   onChange={(e) => setFormData({
@@ -559,7 +556,7 @@ export default function RegiaoAtendimentoForm({ regiaoId, regiaoAtendimento, ite
               <Label htmlFor="distancia_centro_distribuicao_km">Distância Centro Distribuição (km)</Label>
               <Input
                 id="distancia_centro_distribuicao_km"
-                type="number"
+                type="number" inputMode="numeric"
                 value={formData.logistica.distancia_centro_distribuicao_km}
                 onChange={(e) => setFormData({
                   ...formData,
@@ -577,7 +574,7 @@ export default function RegiaoAtendimentoForm({ regiaoId, regiaoAtendimento, ite
                   logistica: { ...formData.logistica, dificuldade_acesso: value }
                 })}
               >
-                <SelectTrigger>
+                <SelectTrigger id="dificuldade_acesso">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent className="z-[99999]">
@@ -596,7 +593,7 @@ export default function RegiaoAtendimentoForm({ regiaoId, regiaoAtendimento, ite
               <Label htmlFor="meta_vendas_mensal">Meta de Vendas Mensal (R$)</Label>
               <Input
                 id="meta_vendas_mensal"
-                type="number"
+                type="number" inputMode="decimal"
                 step="0.01"
                 value={formData.comercial.meta_vendas_mensal}
                 onChange={(e) => setFormData({
@@ -610,7 +607,7 @@ export default function RegiaoAtendimentoForm({ regiaoId, regiaoAtendimento, ite
               <Label htmlFor="comissao_extra_percentual">Comissão Extra (%)</Label>
               <Input
                 id="comissao_extra_percentual"
-                type="number"
+                type="number" inputMode="decimal"
                 step="0.01"
                 value={formData.comercial.comissao_extra_percentual}
                 onChange={(e) => setFormData({
@@ -626,7 +623,7 @@ export default function RegiaoAtendimentoForm({ regiaoId, regiaoAtendimento, ite
               <Label htmlFor="desconto_maximo_permitido_percentual">Desconto Máximo (%)</Label>
               <Input
                 id="desconto_maximo_permitido_percentual"
-                type="number"
+                type="number" inputMode="decimal"
                 step="0.01"
                 value={formData.comercial.desconto_maximo_permitido_percentual}
                 onChange={(e) => setFormData({
@@ -640,7 +637,7 @@ export default function RegiaoAtendimentoForm({ regiaoId, regiaoAtendimento, ite
               <Label htmlFor="exige_aprovacao_acima_valor">Exige Aprovação Acima de (R$)</Label>
               <Input
                 id="exige_aprovacao_acima_valor"
-                type="number"
+                type="number" inputMode="decimal"
                 step="0.01"
                 value={formData.comercial.exige_aprovacao_acima_valor}
                 onChange={(e) => setFormData({
@@ -660,7 +657,7 @@ export default function RegiaoAtendimentoForm({ regiaoId, regiaoAtendimento, ite
                 comercial: { ...formData.comercial, prioridade_atendimento: value }
               })}
             >
-              <SelectTrigger>
+              <SelectTrigger id="prioridade_atendimento">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent className="z-[99999]">

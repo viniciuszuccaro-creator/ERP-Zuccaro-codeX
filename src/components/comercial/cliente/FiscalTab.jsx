@@ -12,7 +12,7 @@ export default function FiscalTab({ formData, setFormData }) {
     <>
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>Regime Tributário</Label>
+          <Label htmlFor="fiscal-regime-tributario">Regime Tributário</Label>
           <Select
             value={formData.configuracao_fiscal?.regime_tributario || "Simples Nacional"}
             onValueChange={(value) =>
@@ -22,7 +22,7 @@ export default function FiscalTab({ formData, setFormData }) {
               }))
             }
           >
-            <SelectTrigger><SelectValue /></SelectTrigger>
+            <SelectTrigger id="fiscal-regime-tributario"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="Simples Nacional">Simples Nacional</SelectItem>
               <SelectItem value="Lucro Presumido">Lucro Presumido</SelectItem>
@@ -45,7 +45,7 @@ export default function FiscalTab({ formData, setFormData }) {
                   configuracao_fiscal: { ...prev.configuracao_fiscal, isento_ipi: checked },
                 }))
               }
-            />
+              aria-label="Isento de IPI" />
             <Label>Isento de IPI</Label>
           </div>
 
@@ -58,7 +58,7 @@ export default function FiscalTab({ formData, setFormData }) {
                   configuracao_fiscal: { ...prev.configuracao_fiscal, isento_icms: checked },
                 }))
               }
-            />
+              aria-label="Isento de ICMS" />
             <Label>Isento de ICMS</Label>
           </div>
 
@@ -71,7 +71,7 @@ export default function FiscalTab({ formData, setFormData }) {
                   configuracao_fiscal: { ...prev.configuracao_fiscal, contribuinte_icms: checked },
                 }))
               }
-            />
+              aria-label="Contribuinte de ICMS" />
             <Label>Contribuinte de ICMS</Label>
           </div>
 
@@ -84,7 +84,7 @@ export default function FiscalTab({ formData, setFormData }) {
                   configuracao_fiscal: { ...prev.configuracao_fiscal, substituicao_tributaria_especial: checked },
                 }))
               }
-            />
+              aria-label="Substituição Tributária Especial" />
             <Label>Substituição Tributária Especial</Label>
           </div>
         </div>
@@ -107,7 +107,7 @@ export default function FiscalTab({ formData, setFormData }) {
                     configuracao_fiscal: { ...prev.configuracao_fiscal, utilizar_nfe_interna: checked },
                   }))
                 }
-              />
+                aria-label="Habilitar NF-e Interna (Requer Aprovação)" />
               <Label>Habilitar NF-e Interna (Requer Aprovação)</Label>
             </div>
           </div>
@@ -115,8 +115,8 @@ export default function FiscalTab({ formData, setFormData }) {
       </Card>
 
       <div>
-        <Label>Observações Fiscais</Label>
-        <Textarea
+        <Label htmlFor="fiscal-observacoes-fiscais">Observações Fiscais</Label>
+        <Textarea id="fiscal-observacoes-fiscais"
           value={formData.configuracao_fiscal?.observacoes_fiscais || ""}
           onChange={(e) =>
             setFormData((prev) => ({

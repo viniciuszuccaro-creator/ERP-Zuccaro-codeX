@@ -70,7 +70,7 @@ export default function RastreamentoPublico({ codigoRastreamento }) {
       <div className="min-h-screen bg-gradient-to-br from-blue-50 to-slate-50 flex items-center justify-center p-6">
         <div className="text-center">
           <Truck className="w-16 h-16 animate-bounce mx-auto mb-4 text-blue-600" />
-          <p className="text-slate-600">Buscando informacoes...</p>
+          <p className="text-slate-600" role="status" aria-live="polite" aria-busy="true">Buscando informacoes...</p>
         </div>
       </div>
     );
@@ -82,7 +82,7 @@ export default function RastreamentoPublico({ codigoRastreamento }) {
         <Card className="max-w-md">
           <CardContent className="p-8 text-center">
             <AlertCircle className="w-16 h-16 text-red-500 mx-auto mb-4" />
-            <h2 className="text-xl font-bold text-slate-900 mb-2">Codigo nao encontrado</h2>
+            <h2 className="text-xl font-bold text-slate-900 mb-2">Codigo não encontrado</h2>
             <p className="text-slate-600">
               O codigo de rastreamento nao existe ou foi digitado incorretamente.
             </p>
@@ -226,7 +226,7 @@ export default function RastreamentoPublico({ codigoRastreamento }) {
                   })}
               </div>
             ) : (
-              <p className="text-center text-slate-500 py-6">Nenhuma atualizacao ainda</p>
+              <p className="text-center text-slate-500 py-6" role="status" aria-live="polite">Nenhuma atualizacao ainda</p>
             )}
           </CardContent>
         </Card>
@@ -268,7 +268,7 @@ export default function RastreamentoPublico({ codigoRastreamento }) {
 
               {entrega.comprovante_entrega.observacoes_recebimento && (
                 <div>
-                  <p className="text-xs text-green-700">Observacoes</p>
+                  <p className="text-xs text-green-700">Observações</p>
                   <p className="text-sm text-green-900 p-3 bg-white rounded">
                     {cleanText(entrega.comprovante_entrega.observacoes_recebimento)}
                   </p>

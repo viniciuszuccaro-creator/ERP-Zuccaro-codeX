@@ -46,7 +46,7 @@ const reportComercialRealtimeFailure = (operation, error, context = {}) => {
 
 export default function Comercial() {
   if (new URLSearchParams(window.location.search).get('conferencia_legado') === '1') {
-    return <Suspense fallback={<p>Carregando conferência…</p>}><ClientesTab /></Suspense>;
+    return <Suspense fallback={<p role="status" aria-live="polite" aria-busy="true">Carregando conferência…</p>}><ClientesTab /></Suspense>;
   }
   return <ComercialContent />;
 }
@@ -471,7 +471,7 @@ function ComercialContent() {
         : canViewComercial(module.sectionKey || module.title));
     if (!allowed) {
       auditComercial('comercial_modulo_bloqueado', { modulo: module.title, sectionKey: module.sectionKey || module.title, motivo: 'permissao_negada' }, false);
-      toast.error('Sem permissao para visualizar esta area do Comercial.');
+      toast.error('Sem permissão para visualizar esta área do Comercial.');
       return;
     }
     React.startTransition(() => {

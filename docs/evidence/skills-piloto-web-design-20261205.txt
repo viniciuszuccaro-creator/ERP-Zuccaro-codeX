@@ -1,0 +1,47 @@
+Skills ERP piloto — evidência de carga e revisão (America/Sao_Paulo)
+====================================================================
+
+Workspace Cloud Agent: /agent/repos/ERP-Zuccaro-codeX
+Branch de trabalho: cursor/frontend-dashboard-cadastros-3cfd
+SHA trabalho (pré-lote): a29906761b6523dc02b06f703b28424d6d9581fb
+Branch skills (origin): codex/skills-erp-piloto @ fdbfddaefed37446c8bd5e845dd7f60a7a7d5a2a
+Worktree leitura: /tmp/erp-skills-piloto
+
+Cursor Cloud run: https://cursor.com/agents/bc-e6e96f5a-4a9c-4842-bd81-8741739f3cfd
+Versão Cursor Desktop: não disponível neste runner Cloud (CURSOR_VERSION unset; run-info sem campo de versão de cliente).
+
+Skills solicitadas
+------------------
+| Skill                         | Na branch piloto | Neste checkout (após checkout --) |
+|-------------------------------|------------------|-----------------------------------|
+| web-design-guidelines         | SIM              | SIM (.agents/skills/…)            |
+| vercel-react-best-practices   | SIM              | SIM                               |
+| playwright-cli                | SIM              | SIM                               |
+
+Antes do `git checkout origin/codex/skills-erp-piloto -- .agents/skills/...`, as três
+NÃO apareciam no checkout da PR #601 (somente skills de plataforma em ~/.cursor/skills-cursor).
+
+SHA-256 skill carregada (web-design-guidelines)
+-----------------------------------------------
+360b1240acfffa95e76373db9f837a1f28aba8f6d4c361e3d588be0eaefaa070  SKILL.md
+d246b026f4f29b5823a9cc857f9edf3d2507002e055e32040cadeaf3b38e0234  references/command.md
+(bate com o pin documentado na SKILL.md)
+
+Invocação explícita: web-design-guidelines → formulário Cadastros (Cliente)
+---------------------------------------------------------------------------
+Alvos: CadastroClienteCompleto.jsx + GerenciarContatosClienteForm.jsx + Bloco1Pessoas.jsx
+
+Achados (file:line — formato da skill):
+- src/components/cadastros/CadastroClienteCompleto.jsx:1659 — SelectValue placeholder "Selecione o tipo..." usa reticências ASCII; guidelines pedem …
+- src/components/cadastros/CadastroClienteCompleto.jsx:1730 — CNPJ placeholder sem … e sem autocomplete/spellCheck=false
+- src/components/cadastros/GerenciarContatosClienteForm.jsx:340-433 — Labels sem htmlFor; e-mail/tel sem type/inputMode/autocomplete (CORRIGIDO neste lote)
+- src/components/cadastros/blocks/Bloco1Pessoas.jsx:207-214 — Button Abrir com data-permission Cadastros.${k}.visualizar mascara canViewEntity e exibia "Acesso negado" (CORRIGIDO; causa provável do cartão Clientes “morto” em HML)
+
+HD Externo: fora do escopo deste Cloud Agent (AGENTS.md — somente clone GitHub interno).
+Reprodução autenticada no HD fica como dependência Nuvem/VPS.
+
+Roteiro aceite curto
+--------------------
+1. /Cadastros com contexto CPA: tile Clientes data-tile-state=liberado; botão Abrir ≠ "Acesso negado"
+2. Network: 0 listagens antes do clique; após Abrir, busca/paginação; troca CPA→3Z
+3. Contatos do Cliente: dialog com labels associados e type=email/tel

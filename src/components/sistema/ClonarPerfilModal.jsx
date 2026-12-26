@@ -55,8 +55,8 @@ export default function ClonarPerfilModal({ open, onOpenChange, perfilOriginal, 
 
         <div className="space-y-4 py-4">
           <div>
-            <Label>Nome do Novo Perfil *</Label>
-            <Input
+            <Label htmlFor="clonarperfil-nome-do-novo-perfil">Nome do Novo Perfil *</Label>
+            <Input id="clonarperfil-nome-do-novo-perfil"
               value={nome}
               onChange={(e) => setNome(e.target.value)}
               placeholder="Ex: Vendedor Pleno"
@@ -67,8 +67,8 @@ export default function ClonarPerfilModal({ open, onOpenChange, perfilOriginal, 
           </div>
 
           <div>
-            <Label>Descrição</Label>
-            <Textarea
+            <Label htmlFor="clonarperfil-descricao">Descrição</Label>
+            <Textarea id="clonarperfil-descricao"
               value={descricao}
               onChange={(e) => setDescricao(e.target.value)}
               placeholder="Descrição do perfil clonado"

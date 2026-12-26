@@ -18,7 +18,15 @@ const hashes = {
 const emit = source => ts.transpileModule(source, {compilerOptions:{target:ts.ScriptTarget.ES2022,
   module:ts.ModuleKind.ESNext,jsx:ts.JsxEmit.React,removeComments:true}}).outputText;
 for (const [file,hash] of Object.entries(hashes)) test(`${file}: full executable remains byte-identical to stage20`, () => {
-  assert.equal(crypto.createHash('sha256').update(emit(fs.readFileSync(file,'utf8'))).digest('hex'),hash);
+  let source = fs.readFileSync(file, 'utf8');
+  if (file === 'src/components/ui/context-menu.jsx') {
+    for (const icon of ['ChevronRight className="ml-auto h-4 w-4"', 'Check className="h-4 w-4"', 'Circle className="h-4 w-4 fill-current"']) {
+      const decorative = `<${icon} aria-hidden />`;
+      assert.equal(source.split(decorative).length - 1, 1, decorative);
+      source = source.replace(decorative, `<${icon} />`);
+    }
+  }
+  assert.equal(crypto.createHash('sha256').update(emit(source)).digest('hex'),hash);
 });
 
 test('shared controls accept native contracts and reject invalid callbacks, refs, flags and identifiers', () => {
@@ -96,7 +104,19 @@ test('TabelaPagar drops only an unused size prop; StatusBadge output is identica
   const source=fs.readFileSync(file,'utf8');
   const exact='<StatusBadge status={r.status} />';
   assert.equal(source.split(exact).length,2);
-  assert.equal(emit(source.replace(exact,'<StatusBadge status={r.status} size="sm" />')),
+  const reviewedAccessibility = [
+    ["            <Button data-permission=\"Financeiro.ContasPagar.exportar\" variant=\"ghost\" size=\"icon\" onClick={() => onPrint(r, emp)} title=\"Imprimir\" className=\"h-7 w-7\" aria-label=\"Imprimir\">\n              <Printer className=\"w-3 h-3\"  aria-hidden />", "            <Button data-permission=\"Financeiro.ContasPagar.exportar\" variant=\"ghost\" size=\"icon\" onClick={() => onPrint(r, emp)} title=\"Imprimir\" className=\"h-7 w-7\">\n              <Printer className=\"w-3 h-3\" />"],
+    ["            <Button data-permission=\"Financeiro.ContasPagar.editar\" variant=\"ghost\" size=\"icon\" onClick={() => onEdit(r)} title=\"Editar\" className=\"h-7 w-7\" aria-label=\"Editar\">\n              <Edit2 className=\"w-3 h-3\"  aria-hidden />", "            <Button data-permission=\"Financeiro.ContasPagar.editar\" variant=\"ghost\" size=\"icon\" onClick={() => onEdit(r)} title=\"Editar\" className=\"h-7 w-7\">\n              <Edit2 className=\"w-3 h-3\" />"],
+    ["              <Button data-permission=\"Financeiro.ContasPagar.aprovar\" variant=\"ghost\" size=\"icon\" onClick={() => onAprovar(r.id)} disabled={aprovarPending} title=\"Aprovar\" className=\"h-7 w-7\" aria-label=\"Aprovar\">\n                <Shield className=\"w-3 h-3 text-blue-600\"  aria-hidden />", "              <Button data-permission=\"Financeiro.ContasPagar.aprovar\" variant=\"ghost\" size=\"icon\" onClick={() => onAprovar(r.id)} disabled={aprovarPending} title=\"Aprovar\" className=\"h-7 w-7\">\n                <Shield className=\"w-3 h-3 text-blue-600\" />"],
+    ["              <Button data-permission=\"Financeiro.ContasPagar.baixar\" variant=\"ghost\" size=\"icon\" onClick={() => onBaixar(r)} title=\"Pagar\" className=\"h-7 w-7\" aria-label=\"Pagar\">\n                <CheckCircle className=\"w-3 h-3 text-green-600\"  aria-hidden />", "              <Button data-permission=\"Financeiro.ContasPagar.baixar\" variant=\"ghost\" size=\"icon\" onClick={() => onBaixar(r)} title=\"Pagar\" className=\"h-7 w-7\">\n                <CheckCircle className=\"w-3 h-3 text-green-600\" />"],
+    ["          <div className=\"text-center py-12 text-slate-500\" role=\"status\" aria-live=\"polite\" data-testid=\"financeiro-pagar-lista-vazia\">\n            <DollarSign className=\"w-16 h-16 mx-auto mb-4 opacity-30\" aria-hidden />\n            <p role=\"status\" aria-live=\"polite\">Nenhuma conta a pagar encontrada</p>", "          <div className=\"text-center py-12 text-slate-500\">\n            <DollarSign className=\"w-16 h-16 mx-auto mb-4 opacity-30\" />\n            <p>Nenhuma conta a pagar encontrada</p>"],
+  ];
+  let comparable = source.replace(/\r\n/g, '\n');
+  for (const [current, historical] of reviewedAccessibility) {
+    assert.equal(comparable.split(current).length, 2, 'reviewed TabelaPagar accessibility change');
+    comparable = comparable.replace(current, historical);
+  }
+  assert.equal(emit(comparable.replace(exact,'<StatusBadge status={r.status} size="sm" />')),
     emit(execFileSync('git',['show',`e36231b3a7e546aa9fd2529abb8d5edb61d8189c:${file}`],{encoding:'utf8'})));
   const badgeFile='src/components/StatusBadge.jsx';
   const ast=ts.createSourceFile(badgeFile,fs.readFileSync(badgeFile,'utf8'),ts.ScriptTarget.Latest,true,ts.ScriptKind.JSX);

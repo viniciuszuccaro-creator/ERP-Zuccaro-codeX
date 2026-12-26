@@ -48,9 +48,9 @@ export default function AbaConversoesProduto({ formData = {} }) {
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label>KG por Metro (kg/m)</Label>
-              <Input
-                type="number"
+              <Label htmlFor="abaconversoesprodu-kg-por-metro-kg-m">KG por Metro (kg/m)</Label>
+              <Input id="abaconversoesprodu-kg-por-metro-kg-m"
+                type="number" inputMode="decimal"
                 step="0.001"
                 value={fatores_conversao?.kg_por_metro || 0}
                 disabled
@@ -59,9 +59,9 @@ export default function AbaConversoesProduto({ formData = {} }) {
             </div>
 
             <div>
-              <Label>KG por Peça</Label>
-              <Input
-                type="number"
+              <Label htmlFor="abaconversoesprodu-kg-por-peca">KG por Peça</Label>
+              <Input id="abaconversoesprodu-kg-por-peca"
+                type="number" inputMode="decimal"
                 step="0.01"
                 value={fatores_conversao?.kg_por_peca?.toFixed(2) || 0}
                 disabled
@@ -70,9 +70,9 @@ export default function AbaConversoesProduto({ formData = {} }) {
             </div>
 
             <div>
-              <Label>Metros por Peça</Label>
-              <Input
-                type="number"
+              <Label htmlFor="abaconversoesprodu-metros-por-peca">Metros por Peça</Label>
+              <Input id="abaconversoesprodu-metros-por-peca"
+                type="number" inputMode="decimal"
                 value={fatores_conversao?.metros_por_peca || 0}
                 disabled
                 className="bg-white"
@@ -80,9 +80,9 @@ export default function AbaConversoesProduto({ formData = {} }) {
             </div>
 
             <div>
-              <Label>Peças por Tonelada</Label>
-              <Input
-                type="number"
+              <Label htmlFor="abaconversoesprodu-pecas-por-tonelada">Peças por Tonelada</Label>
+              <Input id="abaconversoesprodu-pecas-por-tonelada"
+                type="number" inputMode="numeric"
                 value={fatores_conversao?.peca_por_ton?.toFixed(1) || 0}
                 disabled
                 className="bg-white"

@@ -1,3 +1,5 @@
+import {financialTitlePresentationRemainder} from './helpers/financialTitlePresentationRemainder.js';
+import {execFileSync} from 'node:child_process';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -18,7 +20,9 @@ const hashes = [
 ];
 const digest = text => crypto.createHash('sha256').update(text).digest('hex');
 for (const [index, file] of Object.keys(financialBatchHunks).entries()) test(`${file}: whole previous source retained outside counted batch/date hunks`, () => {
-  const source = read(file), [first] = financialBatchHunks[file];
+  const source = financialTitlePresentationRemainder(file, read(file));
+  const [first] = financialBatchHunks[file];
+  assert.equal(source.split(first[0]).length, 2, file);
   assert.equal(digest(remainder(file, source)), hashes[index]);
   assert.throws(() => remainder(file, source.replace(first[0], first[1])));
   assert.throws(() => remainder(file, source.replace(first[0], first[0] + first[0])));
@@ -81,9 +85,12 @@ for (const [kind, entity, individual] of cases) {
   });
   test(`${kind}: counterproof old actual batch accepted individual-only; new command rejects before any delegate`, async () => {
     const h = environment(kind, tree([individual]));
-    await bind(h.file, 'baixarMultiplaMutation', h.deps, remainder(h.file, read(h.file)))(h.deps.dadosBaixa);
+    const baseline = execFileSync('git', ['show', `79e5a061:${h.file}`], {encoding: 'utf8'}).replace(/\r\n/g, '\n');
+    const historical = remainder(h.file, baseline);
+    assert.equal(digest(historical), hashes[Object.keys(financialBatchHunks).indexOf(h.file)]);
+    await bind(h.file, 'baixarMultiplaMutation', h.deps, historical)(h.deps.dadosBaixa);
     assert.equal(h.events.length, 1); h.events.length = 0;
-    await assert.rejects(bind(h.file, 'baixarMultiplaMutation', h.deps)(h.deps.dadosBaixa), /permissao/);
+    await assert.rejects(bind(h.file, 'baixarMultiplaMutation', h.deps)(h.deps.dadosBaixa), /permiss[aã]o/);
     assert.deepEqual(h.events, []);
   });
   test(`${kind}: loading, missing context, empty selection and revoked grant block direct batch command`, async () => {

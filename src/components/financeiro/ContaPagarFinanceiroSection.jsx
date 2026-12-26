@@ -8,12 +8,12 @@ export default function ContaPagarFinanceiroSection({ formData, setFormData, for
     <div className="space-y-4">
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <Label>Categoria</Label>
+          <Label htmlFor="contapagarfinanc-categoria">Categoria</Label>
           <Select
             value={formData.categoria}
             onValueChange={(v) => setFormData({ ...formData, categoria: v })}
           >
-            <SelectTrigger>
+            <SelectTrigger id="contapagarfinanc-categoria">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -33,7 +33,7 @@ export default function ContaPagarFinanceiroSection({ formData, setFormData, for
         </div>
 
         <div>
-          <Label>Forma de Pagamento</Label>
+          <Label htmlFor="contapagarfinanc-forma-de-pagamento">Forma de Pagamento</Label>
           <Select
             value={formData.forma_pagamento_id || formData.forma_pagamento}
             onValueChange={(formaId) => {
@@ -45,7 +45,7 @@ export default function ContaPagarFinanceiroSection({ formData, setFormData, for
               });
             }}
           >
-            <SelectTrigger>
+            <SelectTrigger id="contapagarfinanc-forma-de-pagamento">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -62,8 +62,8 @@ export default function ContaPagarFinanceiroSection({ formData, setFormData, for
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <Label>Número do Documento</Label>
-          <Input
+          <Label htmlFor="contapagarfinancei-numero-do-documento">Número do Documento</Label>
+          <Input id="contapagarfinancei-numero-do-documento"
             value={formData.numero_documento}
             onChange={(e) => setFormData({ ...formData, numero_documento: e.target.value })}
             placeholder="Ex: NF-789"
@@ -71,8 +71,8 @@ export default function ContaPagarFinanceiroSection({ formData, setFormData, for
         </div>
 
         <div>
-          <Label>Número Parcela</Label>
-          <Input
+          <Label htmlFor="contapagarfinancei-numero-parcela">Número Parcela</Label>
+          <Input id="contapagarfinancei-numero-parcela"
             value={formData.numero_parcela}
             onChange={(e) => setFormData({ ...formData, numero_parcela: e.target.value })}
             placeholder="Ex: 2/5"

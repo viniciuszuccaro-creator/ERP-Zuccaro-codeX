@@ -37,7 +37,7 @@ export default function ExternalAppsHub() {
       return;
     }
     if (!canAppMotorista) {
-      toast.error('Sem permissao para o App Motorista');
+      toast.error('Sem permissão para o App Motorista');
       return;
     }
     openWindow(AppEntregasMotorista, { windowMode: true }, { title: "Apontamento de Entregas", width: 420, height: 800 });

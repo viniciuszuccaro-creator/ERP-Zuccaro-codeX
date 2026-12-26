@@ -151,9 +151,13 @@ export default function ControleLotesValidade({ empresaId }) {
         <CardContent className="p-4">
           <div className="flex gap-4">
             <div className="relative flex-1">
-              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-5 h-5" />
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-5 h-5" aria-hidden />
               <Input
-                placeholder="Buscar produto ou lote..."
+                type="search"
+                autoComplete="off"
+                spellCheck={false}
+                aria-label="Buscar lotes por produto ou lote"
+                placeholder="Buscar produto ou lote…"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="pl-10"
@@ -169,7 +173,7 @@ export default function ControleLotesValidade({ empresaId }) {
               data-action="Estoque.Lotes.filtro.alerta"
               data-permission="Estoque.Lotes.visualizar"
               data-context-required="group-or-company"
-            >
+             aria-label="Filtrar alertas de lotes e validade">
               <option value="todos">Todos os Lotes</option>
               <option value="vencido">Vencidos</option>
               <option value="7dias">7 dias</option>
@@ -188,7 +192,7 @@ export default function ControleLotesValidade({ empresaId }) {
         </CardHeader>
         <CardContent className="p-0">
           <div className="overflow-x-auto">
-            <Table>
+            <Table aria-label="Tabela Controle Lotes Validade">
               <TableHeader>
                 <TableRow className="bg-slate-50">
                   <TableHead>Produto</TableHead>
@@ -282,7 +286,7 @@ export default function ControleLotesValidade({ empresaId }) {
             {lotesFiltrados.length === 0 && (
               <div className="text-center py-12 text-slate-500">
                 <Package className="w-16 h-16 mx-auto mb-4 opacity-30" />
-                <p>Nenhum lote encontrado</p>
+                <p role="status" aria-live="polite">Nenhum lote encontrado</p>
               </div>
             )}
           </div>

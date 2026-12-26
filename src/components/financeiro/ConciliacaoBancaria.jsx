@@ -107,9 +107,9 @@ export default function ConciliacaoBancaria({ windowMode = false }) {
         <CardContent className="p-3">
           <div className="flex gap-3">
             <div className="flex-1">
-              <Label className="text-xs">Empresa</Label>
+              <Label htmlFor="conciliacaobanca-empresa" className="text-xs">Empresa</Label>
               <Select value={empresaSelecionada} onValueChange={setEmpresaSelecionada}>
-                <SelectTrigger className="h-8">
+                <SelectTrigger className="h-8" id="conciliacaobanca-empresa">
                   <SelectValue placeholder="Todas" />
                 </SelectTrigger>
                 <SelectContent>
@@ -133,7 +133,7 @@ export default function ConciliacaoBancaria({ windowMode = false }) {
       </Card>
 
       <Tabs value={tabAtiva} onValueChange={setTabAtiva} className="flex-1 flex flex-col min-h-0">
-        <TabsList className="grid grid-cols-4 w-full bg-white border shadow-sm">
+        <TabsList className="grid grid-cols-4 w-full bg-white border shadow-sm" aria-label="Abas de conciliação bancária">
           <TabsTrigger value="pendentes" className="text-xs data-[state=active]:bg-blue-600 data-[state=active]:text-white">
             Pendentes ({extratosPendentes.length})
           </TabsTrigger>
@@ -152,7 +152,7 @@ export default function ConciliacaoBancaria({ windowMode = false }) {
         <TabsContent value="pendentes" className="mt-2 flex-1">
           <Card className="border-0 shadow-sm h-full flex flex-col">
             <CardContent className="p-0">
-              <Table>
+              <Table aria-label="Tabela de conciliação bancária">
                 <TableHeader>
                   <TableRow className="bg-slate-50">
                     <TableHead>Data</TableHead>
@@ -188,7 +188,7 @@ export default function ConciliacaoBancaria({ windowMode = false }) {
                     <TableRow>
                       <TableCell colSpan={5} className="text-center py-8 text-slate-500">
                         <CheckCircle2 className="w-12 h-12 mx-auto mb-2 text-green-500" />
-                        <p>Nenhum extrato pendente</p>
+                        <p role="status" aria-live="polite">Nenhum extrato pendente</p>
                       </TableCell>
                     </TableRow>
                   )}
@@ -201,7 +201,7 @@ export default function ConciliacaoBancaria({ windowMode = false }) {
         <TabsContent value="conciliados" className="mt-2 flex-1">
           <Card className="border-0 shadow-sm h-full flex flex-col">
             <CardContent className="p-0 flex-1 overflow-auto">
-              <Table>
+              <Table aria-label="Tabela de conciliação bancária (2)">
                 <TableHeader className="sticky top-0 bg-slate-50 z-10">
                   <TableRow>
                     <TableHead>Data</TableHead>
@@ -244,7 +244,7 @@ export default function ConciliacaoBancaria({ windowMode = false }) {
         <TabsContent value="divergencias" className="mt-2 flex-1">
           <Card className="border-0 shadow-sm h-full flex flex-col">
             <CardContent className="p-0 flex-1 overflow-auto">
-              <Table>
+              <Table aria-label="Tabela de conciliação bancária (3)">
                 <TableHeader className="sticky top-0 bg-slate-50 z-10">
                   <TableRow>
                     <TableHead>Data</TableHead>
@@ -281,7 +281,7 @@ export default function ConciliacaoBancaria({ windowMode = false }) {
                     <TableRow>
                       <TableCell colSpan={5} className="text-center py-8 text-slate-500">
                         <CheckCircle2 className="w-12 h-12 mx-auto mb-2 text-green-500" />
-                        <p>Nenhuma divergência encontrada</p>
+                        <p role="status" aria-live="polite">Nenhuma divergência encontrada</p>
                       </TableCell>
                     </TableRow>
                   )}
@@ -306,8 +306,8 @@ export default function ConciliacaoBancaria({ windowMode = false }) {
                   <Link2 className="w-5 h-5 text-blue-600" />
                   Conciliação Manual
                 </CardTitle>
-                <Button variant="ghost" size="icon" onClick={() => setMovimentoParaConciliar(null)}>
-                  <X className="w-4 h-4" />
+                <Button variant="ghost" size="icon" onClick={() => setMovimentoParaConciliar(null)} aria-label="Fechar conciliação manual">
+                  <X className="w-4 h-4" aria-hidden />
                 </Button>
               </div>
             </CardHeader>
@@ -332,14 +332,14 @@ export default function ConciliacaoBancaria({ windowMode = false }) {
                 
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <Input type="date" placeholder="Data do Crédito" />
+                    <Input type="date" aria-label="Data do crédito" placeholder="Data do Crédito…" />
                   </div>
                   <div>
-                    <Input type="number" step="0.01" placeholder="Valor no Extrato" />
+                    <Input type="number" inputMode="decimal" step="0.01" placeholder="Valor no Extrato" aria-label="Valor no Extrato" />
                   </div>
                 </div>
 
-                <Input placeholder="Descrição no Extrato (opcional)" />
+                <Input placeholder="Descrição no Extrato (opcional)" aria-label="Descrição no Extrato (opcional)" />
               </div>
 
               <div className="flex gap-3">

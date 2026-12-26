@@ -314,7 +314,7 @@ export default function ValidadorFase3() {
               <p className="text-sm text-slate-600">{validacoesOk}/{totalValidacoes} validações</p>
             </div>
           </div>
-          <Progress value={percentualCompleto} className="h-3" />
+          <Progress value={percentualCompleto} className="h-3" aria-label="Progresso — Validador Fase3" />
         </CardContent>
       </Card>
 

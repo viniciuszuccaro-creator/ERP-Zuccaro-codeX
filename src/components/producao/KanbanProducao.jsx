@@ -44,10 +44,10 @@ export default function KanbanProducao({ onViewOP }) {
   const updateStatusMutation = useMutation({
     mutationFn: async ({ opId, novoStatus }) => {
       if (!contextoValido) throw new Error('Selecione grupo e empresa antes de mover OP.');
-      if (!canMover) throw new Error('Sem permissao para alterar OP no Kanban.');
+      if (!canMover) throw new Error('Sem permissão para alterar OP no Kanban.');
       const statusNorm = String(novoStatus || '').toLowerCase();
       if ((statusNorm.includes('pronta') || statusNorm.includes('exped') || statusNorm.includes('conclu')) && !canAprovar) {
-        throw new Error('Sem permissao para liberar OP para expedicao.');
+        throw new Error('Sem permissão para liberar OP para expedição.');
       }
       const atual = ops.find(op => op.id === opId);
       return updateInContext('OrdemProducao', opId, {
@@ -107,7 +107,7 @@ export default function KanbanProducao({ onViewOP }) {
   const handleDragEnd = (result) => {
     if (!result.destination) return;
     if (!contextoValido || !canMover) {
-      toast.error(!contextoValido ? 'Selecione grupo e empresa.' : 'Sem permissao para mover OP.');
+      toast.error(!contextoValido ? 'Selecione grupo e empresa.' : 'Sem permissão para mover OP.');
       return;
     }
 
@@ -128,8 +128,8 @@ export default function KanbanProducao({ onViewOP }) {
         <Card>
           <CardContent className="p-6 text-sm text-slate-600">
             {!canView
-              ? 'Sem permissao para visualizar o Kanban de producao.'
-              : 'Selecione grupo e empresa antes de operar o Kanban de producao.'}
+              ? 'Sem permissão para visualizar o Kanban de produção.'
+              : 'Selecione grupo e empresa antes de operar o Kanban de produção.'}
           </CardContent>
         </Card>
       </div>
@@ -196,8 +196,8 @@ export default function KanbanProducao({ onViewOP }) {
                                           onViewOP?.(op);
                                         }}
                                         className="h-6 w-6"
-                                      >
-                                        <Eye className="w-3 h-3" />
+                                       aria-label="Visualizar">
+                                        <Eye className="w-3 h-3"  aria-hidden />
                                       </Button>
                                     </div>
 
@@ -260,7 +260,7 @@ export default function KanbanProducao({ onViewOP }) {
                         {opsColuna.length === 0 && (
                           <div className="text-center py-12 text-slate-400">
                             <Package className="w-12 h-12 mx-auto mb-2 opacity-30" />
-                            <p className="text-sm">Nenhuma OP</p>
+                            <p className="text-sm" role="status" aria-live="polite">Nenhuma OP</p>
                           </div>
                         )}
                       </div>

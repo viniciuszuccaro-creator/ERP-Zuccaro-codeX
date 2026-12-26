@@ -41,10 +41,12 @@ ToastAction.displayName = "ToastAction";
 export const ToastClose = React.forwardRef(({ className, ...props }, ref) => (
   <button
     ref={ref}
+    type="button"
+    aria-label="Fechar notificação"
     className={`absolute right-2 top-2 rounded-md p-1 text-slate-950/50 transition-opacity hover:text-slate-950 focus:opacity-100 focus:outline-none focus:ring-2 ${className || ''}`}
     {...props}
   >
-    <X className="h-4 w-4" />
+    <X className="h-4 w-4" aria-hidden />
   </button>
 ));
 ToastClose.displayName = "ToastClose";

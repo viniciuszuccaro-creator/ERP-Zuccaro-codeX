@@ -73,7 +73,7 @@ export default function ApontamentoProducao({ opId, op, onApontamentoSalvo }) {
         sucesso
       });
     } catch (error) {
-      console.warn("Falha ao auditar apontamento de producao:", error);
+      console.warn("Falha ao auditar apontamento de produção:", error);
     }
   };
 
@@ -110,9 +110,9 @@ export default function ApontamentoProducao({ opId, op, onApontamentoSalvo }) {
           sucesso: false,
           dadosNovos: formApontamento
         });
-        throw new Error("Seu perfil nao possui permissao para registrar apontamento.");
+        throw new Error("Seu perfil não possui permissão para registrar apontamento.");
       }
-      if (!ordemId) throw new Error("OP obrigatoria para registrar apontamento.");
+      if (!ordemId) throw new Error("OP obrigatória para registrar apontamento.");
       assertApontamento({ op, apontamento: formApontamento, empresaId });
 
       const novoApontamento = {
@@ -327,7 +327,7 @@ export default function ApontamentoProducao({ opId, op, onApontamentoSalvo }) {
   const conferirLiberarMutation = useMutation({
     mutationFn: async () => {
       if (!contextoValido) throw new Error("Selecione a empresa de produção antes de conferir.");
-      if (!canConferir) throw new Error("Seu perfil nao possui permissao para conferir a OP.");
+      if (!canConferir) throw new Error("Seu perfil não possui permissão para conferir a OP.");
       if (!shouldLiberarExpedicao(op)) throw new Error("Apontamento precisa chegar a 100% e entrar em conferencia.");
       const resultado = await concluirOPCompleto(op, empresaId);
       if (resultado.erros?.length) {
@@ -370,13 +370,13 @@ export default function ApontamentoProducao({ opId, op, onApontamentoSalvo }) {
         <form onSubmit={(e) => { e.preventDefault(); salvarApontamentoMutation.mutate(); }} className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label>Item / Elemento *</Label>
+              <Label htmlFor="apontamentoprodu-item-elemento">Item / Elemento *</Label>
               <Select
                 value={formApontamento.item_elemento}
                 onValueChange={(v) => setFormApontamento({ ...formApontamento, item_elemento: v })}
                 required
               >
-                <SelectTrigger>
+                <SelectTrigger id="apontamentoprodu-item-elemento">
                   <SelectValue placeholder="Selecione o item" />
                 </SelectTrigger>
                 <SelectContent>
@@ -391,12 +391,12 @@ export default function ApontamentoProducao({ opId, op, onApontamentoSalvo }) {
             </div>
 
             <div>
-              <Label>Setor *</Label>
+              <Label htmlFor="apontamentoprodu-setor">Setor *</Label>
               <Select
                 value={formApontamento.setor}
                 onValueChange={(v) => setFormApontamento({ ...formApontamento, setor: v })}
               >
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger id="apontamentoprodu-setor"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="Em Corte">Corte</SelectItem>
                   <SelectItem value="Em Dobra">Dobra</SelectItem>
@@ -407,9 +407,9 @@ export default function ApontamentoProducao({ opId, op, onApontamentoSalvo }) {
             </div>
 
             <div>
-              <Label>Quantidade Produzida *</Label>
-              <Input
-                type="number"
+              <Label htmlFor="apontamentoproduca-quantidade-produzida">Quantidade Produzida *</Label>
+              <Input id="apontamentoproduca-quantidade-produzida"
+                type="number" inputMode="numeric"
                 value={formApontamento.quantidade_produzida}
                 onChange={(e) => setFormApontamento({ ...formApontamento, quantidade_produzida: parseInt(e.target.value) || 0 })}
                 required
@@ -417,9 +417,9 @@ export default function ApontamentoProducao({ opId, op, onApontamentoSalvo }) {
             </div>
 
             <div>
-              <Label>Peso Produzido (kg) *</Label>
-              <Input
-                type="number"
+              <Label htmlFor="apontamentoproduca-peso-produzido-kg">Peso Produzido (kg) *</Label>
+              <Input id="apontamentoproduca-peso-produzido-kg"
+                type="number" inputMode="decimal"
                 step="0.01"
                 value={formApontamento.peso_produzido_kg}
                 onChange={(e) => setFormApontamento({ ...formApontamento, peso_produzido_kg: parseFloat(e.target.value) || 0 })}
@@ -428,18 +428,18 @@ export default function ApontamentoProducao({ opId, op, onApontamentoSalvo }) {
             </div>
 
             <div>
-              <Label>Quantidade Refugada</Label>
-              <Input
-                type="number"
+              <Label htmlFor="apontamentoproduca-quantidade-refugada">Quantidade Refugada</Label>
+              <Input id="apontamentoproduca-quantidade-refugada"
+                type="number" inputMode="numeric"
                 value={formApontamento.quantidade_refugada}
                 onChange={(e) => setFormApontamento({ ...formApontamento, quantidade_refugada: parseInt(e.target.value) || 0 })}
               />
             </div>
 
             <div>
-              <Label>Peso Refugado (kg)</Label>
-              <Input
-                type="number"
+              <Label htmlFor="apontamentoproduca-peso-refugado-kg">Peso Refugado (kg)</Label>
+              <Input id="apontamentoproduca-peso-refugado-kg"
+                type="number" inputMode="decimal"
                 step="0.01"
                 value={formApontamento.peso_refugado_kg}
                 onChange={(e) => setFormApontamento({ ...formApontamento, peso_refugado_kg: parseFloat(e.target.value) || 0 })}
@@ -448,12 +448,12 @@ export default function ApontamentoProducao({ opId, op, onApontamentoSalvo }) {
 
             {formApontamento.quantidade_refugada > 0 && (
               <div className="col-span-2">
-                <Label>Motivo do Refugo</Label>
+                <Label htmlFor="apontamentoprodu-motivo-do-refugo">Motivo do Refugo</Label>
                 <Select
                   value={formApontamento.motivo_refugo}
                   onValueChange={(v) => setFormApontamento({ ...formApontamento, motivo_refugo: v })}
                 >
-                  <SelectTrigger><SelectValue placeholder="Selecione o motivo" /></SelectTrigger>
+                  <SelectTrigger id="apontamentoprodu-motivo-do-refugo"><SelectValue placeholder="Selecione o motivo" /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="Corte Errado">Corte Errado</SelectItem>
                     <SelectItem value="Dobra Errada">Dobra Errada</SelectItem>
@@ -468,16 +468,16 @@ export default function ApontamentoProducao({ opId, op, onApontamentoSalvo }) {
               </div>
             )}
             <div>
-              <Label>Tempo em Minutos</Label>
-              <Input
-                type="number"
+              <Label htmlFor="apontamentoproduca-tempo-em-minutos">Tempo em Minutos</Label>
+              <Input id="apontamentoproduca-tempo-em-minutos"
+                type="number" inputMode="numeric"
                 value={formApontamento.tempo_minutos}
                 onChange={(e) => setFormApontamento({ ...formApontamento, tempo_minutos: parseInt(e.target.value) || 0 })}
               />
             </div>
             <div>
-              <Label>Hora Início</Label>
-              <Input
+              <Label htmlFor="apontamentoproduca-hora-inicio">Hora Início</Label>
+              <Input id="apontamentoproduca-hora-inicio"
                 type="time"
                 value={formApontamento.hora_inicio}
                 onChange={(e) => setFormApontamento({ ...formApontamento, hora_inicio: e.target.value })}
@@ -485,8 +485,8 @@ export default function ApontamentoProducao({ opId, op, onApontamentoSalvo }) {
             </div>
 
             <div>
-              <Label>Hora Fim</Label>
-              <Input
+              <Label htmlFor="apontamentoproduca-hora-fim">Hora Fim</Label>
+              <Input id="apontamentoproduca-hora-fim"
                 type="time"
                 value={formApontamento.hora_fim}
                 onChange={(e) => setFormApontamento({ ...formApontamento, hora_fim: e.target.value })}
@@ -494,8 +494,8 @@ export default function ApontamentoProducao({ opId, op, onApontamentoSalvo }) {
             </div>
 
             <div className="col-span-2">
-              <Label>Observações</Label>
-              <Textarea
+              <Label htmlFor="apontamentoproduca-observacoes">Observações</Label>
+              <Textarea id="apontamentoproduca-observacoes"
                 value={formApontamento.observacoes}
                 onChange={(e) => setFormApontamento({ ...formApontamento, observacoes: e.target.value })}
                 rows={3}

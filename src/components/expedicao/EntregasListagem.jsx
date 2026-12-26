@@ -250,7 +250,7 @@ export default function EntregasListagem({ entregas, clientes, pedidos, empresas
         <Alert className="border-red-300 bg-red-50 text-red-800">
           <AlertCircle className="h-4 w-4" />
           <AlertDescription>
-            {!contextoValido ? "Selecione grupo/empresa para visualizar entregas." : "Seu perfil nao tem permissao para visualizar entregas."}
+            {!contextoValido ? "Selecione grupo/empresa para visualizar entregas." : "Seu perfil não tem permissão para visualizar entregas."}
           </AlertDescription>
         </Alert>
       )}
@@ -270,9 +270,13 @@ export default function EntregasListagem({ entregas, clientes, pedidos, empresas
           <div className="space-y-3">
             <div className="grid grid-cols-1 md:grid-cols-[minmax(0,1fr)_12rem_auto] gap-3">
             <div className="relative flex-1">
-              <Search className="absolute left-2 top-1/2 transform -translate-y-1/2 text-slate-400 w-4 h-4" />
+              <Search className="absolute left-2 top-1/2 transform -translate-y-1/2 text-slate-400 w-4 h-4" aria-hidden />
               <Input
-                placeholder="Buscar por pedido, cliente, rastreio, motorista, cidade, bairro, regiao..."
+                type="search"
+                autoComplete="off"
+                spellCheck={false}
+                aria-label="Buscar entregas por pedido, cliente, rastreio, motorista ou local"
+                placeholder="Buscar por pedido, cliente, rastreio, motorista, cidade, bairro, região…"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="pl-8 h-8"
@@ -281,8 +285,8 @@ export default function EntregasListagem({ entregas, clientes, pedidos, empresas
               />
             </div>
             <Select value={selectedStatus} onValueChange={setSelectedStatus}>
-              <SelectTrigger className="w-48 h-8" data-testid="entrega-list-status">
-                <SelectValue placeholder="Status" />
+              <SelectTrigger className="w-48 h-8" aria-label="Filtrar status das entregas" data-testid="entrega-list-status">
+                <SelectValue placeholder="Status…" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="todos">Todos</SelectItem>
@@ -311,7 +315,7 @@ export default function EntregasListagem({ entregas, clientes, pedidos, empresas
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3" data-testid="entrega-list-filtros-estruturados" data-action="Expedicao.entrega.filtros">
               {estaNoGrupo && (
                 <Select value={selectedEmpresaId} onValueChange={setSelectedEmpresaId}>
-                  <SelectTrigger className="h-8" data-testid="entrega-list-empresa">
+                  <SelectTrigger className="h-8" data-testid="entrega-list-empresa" aria-label="Empresa">
                     <SelectValue placeholder="Empresa" />
                   </SelectTrigger>
                   <SelectContent>
@@ -325,7 +329,7 @@ export default function EntregasListagem({ entregas, clientes, pedidos, empresas
                 </Select>
               )}
               <Select value={selectedClienteId} onValueChange={setSelectedClienteId}>
-                <SelectTrigger className="h-8" data-testid="entrega-list-cliente">
+                <SelectTrigger className="h-8" data-testid="entrega-list-cliente" aria-label="Cliente">
                   <SelectValue placeholder="Cliente" />
                 </SelectTrigger>
                 <SelectContent>
@@ -338,7 +342,7 @@ export default function EntregasListagem({ entregas, clientes, pedidos, empresas
                 </SelectContent>
               </Select>
               <Select value={selectedCidade} onValueChange={setSelectedCidade}>
-                <SelectTrigger className="h-8" data-testid="entrega-list-cidade">
+                <SelectTrigger className="h-8" data-testid="entrega-list-cidade" aria-label="Cidade">
                   <SelectValue placeholder="Cidade" />
                 </SelectTrigger>
                 <SelectContent>
@@ -369,6 +373,7 @@ export default function EntregasListagem({ entregas, clientes, pedidos, empresas
                   checked={soFuturas}
                   onCheckedChange={(checked) => setSoFuturas(checked === true)}
                   data-action="Expedicao.entrega.filtro-futuras"
+                  aria-label="Só entregas futuras"
                 />
                 Só entregas futuras
               </label>
@@ -410,8 +415,8 @@ export default function EntregasListagem({ entregas, clientes, pedidos, empresas
                     data-permission="Expedicao.Entrega.visualizar" data-context-required="true"
                     data-action="Entrega.visualizar"
                     data-testid="entrega-list-abrir-detalhe"
-                  >
-                    <Eye className="w-3 h-3" />
+                   aria-label="Visualizar">
+                    <Eye className="w-3 h-3"  aria-hidden />
                   </Button>
                   {canEditEntrega && (
                     <Button
@@ -421,8 +426,8 @@ export default function EntregasListagem({ entregas, clientes, pedidos, empresas
                       className="h-7 w-7"
                       data-permission="Expedicao.Entrega.editar" data-context-required="true" data-sensitive="true"
                       data-action="Entrega.editar"
-                    >
-                      <Edit className="w-3 h-3" />
+                     aria-label="Editar">
+                      <Edit className="w-3 h-3"  aria-hidden />
                     </Button>
                   )}
                   {canSeparar && ['Aguardando Separacao', 'Aguardando Separação', 'Em Separacao', 'Em Separação'].includes(e.status) && (
@@ -445,8 +450,8 @@ export default function EntregasListagem({ entregas, clientes, pedidos, empresas
                       data-action="Entrega.separacao"
                       data-testid="entrega-list-abrir-separacao"
                       title="Abrir separação/conferência"
-                    >
-                      <Package className="w-3 h-3" />
+                     aria-label="Abrir separação/conferência">
+                      <Package className="w-3 h-3"  aria-hidden />
                     </Button>
                   )}
                   {canLogisticaReversa && isEntregaElegivelLogisticaReversa(e.status) && (
@@ -461,8 +466,8 @@ export default function EntregasListagem({ entregas, clientes, pedidos, empresas
                       data-action="Entrega.logisticaReversa.abrir"
                       data-testid="entrega-list-abrir-logistica-reversa"
                       title="Processar logística reversa / devolução"
-                    >
-                      <RotateCcw className="w-3 h-3" />
+                     aria-label="Processar logística reversa / devolução">
+                      <RotateCcw className="w-3 h-3"  aria-hidden />
                     </Button>
                   )}
                 </div>
@@ -487,10 +492,10 @@ export default function EntregasListagem({ entregas, clientes, pedidos, empresas
             onPageChange={(p) => setPage(p)}
             onPageSizeChange={(n) => { setPageSize(n); setPage(1); }}
           />
-          {EXIBIR_TABELA_LEGADA && (<Table>
+          {EXIBIR_TABELA_LEGADA && (<Table aria-label="Tabela de listagem de entregas">
             <TableHeader className="sticky top-0 bg-slate-50 z-10">
               <TableRow>
-                <TableHead className="w-10"><Checkbox /></TableHead>
+                <TableHead className="w-10"><Checkbox aria-label="Selecionar todos" /></TableHead>
                 <TableHead>Pedido</TableHead>
                 <TableHead>Cliente</TableHead>
                 {estaNoGrupo && <TableHead>Empresa</TableHead>}
@@ -510,7 +515,7 @@ export default function EntregasListagem({ entregas, clientes, pedidos, empresas
 
                 return (
                   <TableRow key={entrega.id}>
-                    <TableCell><Checkbox /></TableCell>
+                    <TableCell><Checkbox aria-label={`Selecionar ${entrega.id}`} /></TableCell>
                     <TableCell className="font-medium text-sm">{entrega.numero_pedido || '-'}</TableCell>
                     <TableCell>
                       {cliente ? (
@@ -548,8 +553,8 @@ export default function EntregasListagem({ entregas, clientes, pedidos, empresas
                           data-permission="Expedicao.Entrega.visualizar"
                           data-context-required="true"
                           data-testid="entrega-list-abrir-detalhe"
-                        >
-                          <Eye className="w-3 h-3" />
+                         aria-label="Visualizar">
+                          <Eye className="w-3 h-3"  aria-hidden />
                         </Button>
                         {canEditEntrega && (
                           <Button
@@ -560,8 +565,8 @@ export default function EntregasListagem({ entregas, clientes, pedidos, empresas
                             data-action="Entrega.editar"
                             data-permission="Expedicao.Entrega.editar"
                             data-context-required="true"
-                          >
-                            <Edit className="w-3 h-3" />
+                           aria-label="Editar">
+                            <Edit className="w-3 h-3"  aria-hidden />
                           </Button>
                         )}
                         {canLogisticaReversa && isEntregaElegivelLogisticaReversa(entrega.status) && (
@@ -575,8 +580,8 @@ export default function EntregasListagem({ entregas, clientes, pedidos, empresas
                             data-context-required="true"
                             data-testid="entrega-list-abrir-logistica-reversa"
                             title="Processar logística reversa / devolução"
-                          >
-                            <RotateCcw className="w-3 h-3" />
+                           aria-label="Processar logística reversa / devolução">
+                            <RotateCcw className="w-3 h-3"  aria-hidden />
                           </Button>
                         )}
                       </div>
@@ -590,7 +595,7 @@ export default function EntregasListagem({ entregas, clientes, pedidos, empresas
           {filteredEntregas.length === 0 && (
             <div className="text-center py-12 text-slate-500">
               <Package className="w-16 h-16 mx-auto mb-4 opacity-30" />
-              <p>Nenhuma entrega encontrada</p>
+              <p role="status" aria-live="polite">Nenhuma entrega encontrada</p>
             </div>
           )}
         </CardContent>

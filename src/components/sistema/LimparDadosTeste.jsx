@@ -69,7 +69,7 @@ export default function LimparDadosTeste() {
     if (!podeExecutarLimpeza) {
       toast({
         title: "Acesso negado",
-        description: "Somente administrador ou perfil com permissao de exclusao no Sistema pode executar esta acao.",
+        description: "Somente administrador ou perfil com permissão de exclusão no Sistema pode executar esta ação.",
         variant: "destructive"
       });
       return;
@@ -412,7 +412,7 @@ export default function LimparDadosTeste() {
               <Alert className="border-red-300 bg-red-50">
                 <Shield className="w-4 h-4 text-red-600" />
                 <AlertDescription className="text-sm text-red-900">
-                  Seu perfil nao possui permissao para executar limpeza de dados.
+                  Seu perfil não possui permissão para executar limpeza de dados.
                 </AlertDescription>
               </Alert>
             )}
@@ -444,7 +444,7 @@ export default function LimparDadosTeste() {
 
             {executando && (
               <div>
-                <Progress value={progresso} className="h-2" />
+                <Progress value={progresso} className="h-2" aria-label="Progresso — Limpar Dados Teste" />
                 <p className="text-xs text-slate-500 mt-1 text-center">
                   {progresso}% concluído
                 </p>

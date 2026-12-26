@@ -26,6 +26,7 @@ export default function WhatsAppEventToggles({ config, disabled, onChange, permi
               data-action={`Integracoes.WhatsApp.${action}`}
               data-permission={permission}
               data-context-required="group-or-company"
+              aria-label={title}
             />
           </div>
         ))}

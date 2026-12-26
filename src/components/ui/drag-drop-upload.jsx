@@ -127,8 +127,9 @@ export default function DragDropUpload({
                 size="icon"
                 onClick={() => removeFile(idx)}
                 className="flex-shrink-0"
+                aria-label="Remover arquivo"
               >
-                <X className="w-4 h-4" />
+                <X className="w-4 h-4" aria-hidden />
               </Button>
             </div>
           ))}

@@ -96,7 +96,7 @@ export default function SolicitarCompraRapidoModal({ produto, isOpen, onClose, w
     },
     onError: (error) => {
       toast({
-        title: "Solicitacao nao criada",
+        title: "Solicitação não criada",
         description: error?.message || "Erro ao criar solicitacao de compra.",
         variant: "destructive"
       });
@@ -200,7 +200,7 @@ export default function SolicitarCompraRapidoModal({ produto, isOpen, onClose, w
               <Label>Quantidade Sugerida *</Label>
               <div className="relative">
                 <Input
-                  type="number"
+                  type="number" inputMode="decimal"
                   step="0.01"
                   min="0.01"
                   value={formData.quantidade_solicitada}
@@ -227,7 +227,7 @@ export default function SolicitarCompraRapidoModal({ produto, isOpen, onClose, w
               <Label>Data Necessidade *</Label>
               <div className="relative">
                 <Input
-                  type="date"
+                  type="date" aria-label="Data de necessidade"
                   value={formData.data_necessidade}
                   onChange={(e) => setFormData({ ...formData, data_necessidade: e.target.value })}
                   disabled={controlesDesabilitados}
@@ -243,7 +243,7 @@ export default function SolicitarCompraRapidoModal({ produto, isOpen, onClose, w
 
           {/* PRIORIDADE */}
           <div>
-            <Label>Prioridade *</Label>
+            <Label htmlFor="solicitarcomprar-prioridade">Prioridade *</Label>
             <Select
               value={formData.prioridade}
               onValueChange={(v) => setFormData({ ...formData, prioridade: v })}
@@ -253,7 +253,7 @@ export default function SolicitarCompraRapidoModal({ produto, isOpen, onClose, w
                 data-permission="Compras.SolicitacaoCompra.criar"
                 data-action="Compras.SolicitacaoCompraRapida.prioridade"
                 data-context-required="group-or-company"
-              >
+               id="solicitarcomprar-prioridade">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -267,14 +267,14 @@ export default function SolicitarCompraRapidoModal({ produto, isOpen, onClose, w
 
           {/* JUSTIFICATIVA */}
           <div>
-            <Label>Justificativa *</Label>
-            <Textarea
+            <Label htmlFor="solicitarcomprarap-justificativa">Justificativa *</Label>
+            <Textarea id="solicitarcomprarap-justificativa"
               value={formData.justificativa}
               onChange={(e) => setFormData({ ...formData, justificativa: e.target.value })}
               disabled={controlesDesabilitados}
               required
               rows={3}
-              placeholder="Detalhe o motivo da compra..."
+              placeholder="Detalhe o motivo da compra…"
               data-permission="Compras.SolicitacaoCompra.criar"
               data-action="Compras.SolicitacaoCompraRapida.justificativa"
               data-context-required="group-or-company"

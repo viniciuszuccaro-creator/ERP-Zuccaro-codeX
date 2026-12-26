@@ -322,7 +322,7 @@ Responda com:
                   disabled={acaoBloqueada}
                   data-action="MultiTabelasEditor.selecionarTabela"
                   data-permission="Cadastros.TabelaPreco.editar"
-                />
+                  aria-label={tabela.nome} />
                 <div className="flex-1">
                   <p className="font-semibold text-sm">{tabela.nome}</p>
                   <div className="flex gap-3 text-xs text-slate-600 mt-1">
@@ -343,9 +343,9 @@ Responda com:
           <CardContent className="p-4 space-y-4">
             <div className="grid grid-cols-3 gap-4">
               <div>
-                <Label>Base de Cálculo</Label>
+                <Label htmlFor="multitabelasedit-base-de-calculo">Base de Cálculo</Label>
                 <Select value={regraGlobal.base} onValueChange={(v) => setRegraGlobal({...regraGlobal, base: v})} disabled={acaoBloqueada} data-action="MultiTabelasEditor.baseCalculo" data-permission="Cadastros.TabelaPreco.editar">
-                  <SelectTrigger>
+                  <SelectTrigger id="multitabelasedit-base-de-calculo">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -357,9 +357,9 @@ Responda com:
               </div>
 
               <div>
-                <Label>Tipo de Ajuste</Label>
+                <Label htmlFor="multitabelasedit-tipo-de-ajuste">Tipo de Ajuste</Label>
                 <Select value={regraGlobal.tipo} onValueChange={(v) => setRegraGlobal({...regraGlobal, tipo: v})} disabled={acaoBloqueada} data-action="MultiTabelasEditor.tipoAjuste" data-permission="Cadastros.TabelaPreco.editar">
-                  <SelectTrigger>
+                  <SelectTrigger id="multitabelasedit-tipo-de-ajuste">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -372,9 +372,9 @@ Responda com:
               </div>
 
               <div>
-                <Label>Valor</Label>
-                <Input
-                  type="number"
+                <Label htmlFor="multitabelaseditor-valor">Valor</Label>
+                <Input id="multitabelaseditor-valor"
+                  type="number" inputMode="decimal"
                   step="0.01"
                   value={regraGlobal.valor}
                   onChange={(e) => setRegraGlobal({...regraGlobal, valor: parseFloat(e.target.value) || 0})}

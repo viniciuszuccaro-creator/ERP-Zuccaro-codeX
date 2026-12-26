@@ -105,7 +105,7 @@ export default function RecebimentoTab({ recebimentos = [], ordensCompra = [], p
     /** @param {RecebimentoSubmission} data */
     mutationFn: async (data) => {
       if (!contextoValido) throw new Error("Selecione grupo ou empresa antes de registrar recebimento.");
-      if (!canCreateRecebimento) throw new Error("Sem permissao para registrar recebimento.");
+      if (!canCreateRecebimento) throw new Error("Sem permissão para registrar recebimento.");
       const itensRecebidos = data.itens || data.itens_recebidos || [];
       if (!itensRecebidos.some(item => Number(item.quantidade_recebida) > 0)) {
         throw new Error("Informe ao menos um item recebido com quantidade maior que zero.");
@@ -220,9 +220,13 @@ export default function RecebimentoTab({ recebimentos = [], ordensCompra = [], p
     >
       <div className="flex flex-col sm:flex-row gap-4 justify-between">
         <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-5 h-5" />
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-5 h-5" aria-hidden />
           <Input
-            placeholder="Buscar por nº recebimento, fornecedor, NF, responsável, produto, status..."
+            type="search"
+            autoComplete="off"
+            spellCheck={false}
+            aria-label="Buscar recebimentos por número, fornecedor, NF, responsável, produto ou status"
+            placeholder="Buscar por nº recebimento, fornecedor, NF, responsável, produto, status…"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="pl-10"
@@ -277,7 +281,7 @@ export default function RecebimentoTab({ recebimentos = [], ordensCompra = [], p
 
       <Card className="border-0 shadow-md">
         <div className="overflow-x-auto">
-          <Table>
+          <Table aria-label="Tabela Recebimento">
             <TableHeader>
               <TableRow className="bg-slate-50">
                 <TableHead>Nº Recebimento</TableHead>
@@ -314,8 +318,8 @@ export default function RecebimentoTab({ recebimentos = [], ordensCompra = [], p
                       data-permission="Estoque.Recebimento.visualizar"
                       data-action="Estoque.Recebimento.visualizarDetalhes"
                       data-context-required="group-or-company"
-                    >
-                      <Eye className="w-4 h-4" />
+                     aria-label="Visualizar">
+                      <Eye className="w-4 h-4"  aria-hidden />
                     </Button>
                   </TableCell>
                 </TableRow>
@@ -327,7 +331,7 @@ export default function RecebimentoTab({ recebimentos = [], ordensCompra = [], p
         {filteredRecebimentos.length === 0 && (
           <div className="text-center py-12">
             <PackageCheck className="w-16 h-16 mx-auto mb-4 opacity-30 text-slate-400" />
-            <p className="text-slate-500">Nenhum recebimento registrado</p>
+            <p className="text-slate-500" role="status" aria-live="polite">Nenhum recebimento registrado</p>
           </div>
         )}
       </Card>

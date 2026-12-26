@@ -188,7 +188,7 @@ test('catalogo do site grava origem site, lead e nao depende de gateway', async 
   assert.doesNotMatch(ia, /Site Base44/);
   assert.match(aba, /exibir_site: v/);
   assert.match(catalogo, /syncFlagsCatalogoProduto/);
-  assert.match(catalogo, /Empresa obrigatoria para catalogo do site/);
+  assert.match(catalogo, /Empresa obrigatória para catálogo do site/);
   assert.match(widget, /isSiteCanal/);
   assert.match(widget, /Canal Site sem ConfiguracaoCanal/);
 });

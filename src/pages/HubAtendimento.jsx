@@ -229,7 +229,7 @@ export default function HubAtendimento() {
     mutationFn: async (/** @type {{mensagem: string, arquivo?: File | null}} */ { mensagem, arquivo }) => {
       if (!conversaSelecionada) return;
       if (!contextoValido || !podeEditarAtendimento) {
-        throw new Error('Selecione grupo/empresa e confirme permissao de atendimento antes de enviar mensagem.');
+        throw new Error('Selecione grupo/empresa e confirme permissão de atendimento antes de enviar mensagem.');
       }
 
       let arquivoUrl = null;
@@ -238,7 +238,7 @@ export default function HubAtendimento() {
       let arquivoNome = null;
       if (arquivo) {
         if (!podeUsarAnexos) {
-          throw new Error('Seu perfil nao tem permissao para anexar arquivos no atendimento.');
+          throw new Error('Seu perfil não tem permissão para anexar arquivos no atendimento.');
         }
         if (arquivo.size > MAX_ATTACHMENT_SIZE_BYTES) {
           throw new Error('Arquivo muito grande. O limite para anexos no atendimento e 10MB.');
@@ -321,7 +321,7 @@ export default function HubAtendimento() {
   const assumirConversaMutation = useMutation({
     mutationFn: async (conversaId) => {
       if (!contextoValido || !podeEditarAtendimento) {
-        throw new Error('Selecione grupo/empresa e confirme permissao antes de assumir conversa.');
+        throw new Error('Selecione grupo/empresa e confirme permissão antes de assumir conversa.');
       }
       const atual = conversaSelecionada?.id === conversaId
         ? conversaSelecionada
@@ -368,7 +368,7 @@ export default function HubAtendimento() {
   const resolverConversaMutation = useMutation({
     mutationFn: async (conversaId) => {
       if (!contextoValido || !podeEditarAtendimento) {
-        throw new Error('Selecione grupo/empresa e confirme permissao antes de resolver conversa.');
+        throw new Error('Selecione grupo/empresa e confirme permissão antes de resolver conversa.');
       }
       const atual = conversaSelecionada?.id === conversaId
         ? conversaSelecionada
@@ -707,12 +707,17 @@ export default function HubAtendimento() {
           <CardContent className="p-3 lg:p-4">
             <div className="flex flex-wrap items-center gap-2 lg:gap-3">
               <div className="flex-1 min-w-[180px] relative">
-                <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden />
                 <Input
-                  placeholder="Buscar cliente, assunto..."
+                  type="search"
+                  autoComplete="off"
+                  spellCheck={false}
+                  aria-label="Buscar atendimento por cliente ou assunto"
+                  placeholder="Buscar cliente, assunto…"
                   value={buscaTexto}
                   onChange={(e) => setBuscaTexto(e.target.value)}
                   className="pl-9 w-full"
+                  data-action="hub-atendimento-busca"
                 />
               </div>
 
@@ -720,6 +725,7 @@ export default function HubAtendimento() {
                 value={filtroStatus}
                 onChange={(e) => setFiltroStatus(e.target.value)}
                 className="px-3 py-2 border rounded-md text-sm bg-white"
+                aria-label="Filtrar status do atendimento"
               >
                 <option value="Todas">Todos Status</option>
                 <option value="Em Progresso">Em Progresso</option>
@@ -732,6 +738,7 @@ export default function HubAtendimento() {
                 value={filtroCanal}
                 onChange={(e) => setFiltroCanal(e.target.value)}
                 className="px-3 py-2 border rounded-md text-sm bg-white"
+                aria-label="Filtrar canal do atendimento"
               >
                 <option value="Todos">Todos Canais</option>
                 <option value="WhatsApp">WhatsApp</option>
@@ -748,12 +755,13 @@ export default function HubAtendimento() {
                 value={filtroPrioridade}
                 onChange={(e) => setFiltroPrioridade(e.target.value)}
                 className="px-3 py-2 border rounded-md text-sm bg-white"
+                aria-label="Filtrar prioridade do atendimento"
               >
                 <option value="Todas">Todas Prioridades</option>
-                <option value="Urgente">🔴 Urgente</option>
-                <option value="Alta">🟠 Alta</option>
-                <option value="Normal">🟢 Normal</option>
-                <option value="Baixa">⚪ Baixa</option>
+                <option value="Urgente">Urgente</option>
+                <option value="Alta">Alta</option>
+                <option value="Normal">Normal</option>
+                <option value="Baixa">Baixa</option>
               </select>
 
               <Button
@@ -787,9 +795,9 @@ export default function HubAtendimento() {
             <CardContent className="p-0 flex-1">
               <div className="h-[500px] lg:h-[600px] overflow-y-auto">
                 {isLoading ? (
-                  <div className="p-4 text-center text-slate-500">Carregando...</div>
+                  <div className="p-4 text-center text-slate-500" role="status" aria-live="polite" aria-busy="true">Carregando...</div>
                 ) : conversasFiltradas.length === 0 ? (
-                  <div className="p-4 text-center text-slate-500">Nenhuma conversa encontrada</div>
+                  <div className="p-4 text-center text-slate-500" role="status" aria-live="polite">Nenhuma conversa encontrada</div>
                 ) : (
                   conversasFiltradas.map((conversa) => (
                     <motion.button
@@ -1009,8 +1017,10 @@ export default function HubAtendimento() {
                       <Paperclip className="w-4 h-4 text-blue-600" />
                       <span className="flex-1 truncate">{arquivoAnexo.name}</span>
                       <button
+                        type="button"
                         onClick={() => setArquivoAnexo(null)}
                         className="text-red-600 hover:text-red-700"
+                        aria-label="Remover anexo"
                       >
                         ×
                       </button>
@@ -1026,7 +1036,7 @@ export default function HubAtendimento() {
                       onChange={(e) => {
                         const file = e.target.files?.[0];
                         if (file && !podeUsarAnexos) {
-                          toast.error('Seu perfil nao tem permissao para anexar arquivos.');
+                          toast.error('Seu perfil não tem permissão para anexar arquivos.');
                           e.target.value = '';
                           return;
                         }
@@ -1041,6 +1051,7 @@ export default function HubAtendimento() {
                         }
                       }}
                       accept="image/*,.pdf,.doc,.docx,.xls,.xlsx"
+                      aria-label="Anexar arquivo ao atendimento"
                     />
                     <Button
                       variant="outline"
@@ -1048,15 +1059,20 @@ export default function HubAtendimento() {
                       onClick={() => fileInputRef.current?.click()}
                       disabled={!podeUsarAnexos || atendimentoBloqueado}
                       title="Anexar arquivo"
+                      aria-label="Anexar arquivo"
                       data-action="HubAtendimento.anexarArquivo"
                       data-permission="CRM.Atendimento.anexar"
                       data-context-required="group-or-company"
                       data-sensitive="true"
                     >
-                      <Paperclip className="w-4 h-4" />
+                      <Paperclip className="w-4 h-4" aria-hidden />
                     </Button>
                     
                     <Input
+                      type="text"
+                      autoComplete="off"
+                      spellCheck={true}
+                      aria-label="Mensagem do atendente"
                       value={mensagemAtendente}
                       onChange={(e) => setMensagemAtendente(e.target.value)}
                       onKeyPress={(e) => {
@@ -1068,9 +1084,10 @@ export default function HubAtendimento() {
                           }
                         }
                       }}
-                      placeholder="Digite sua mensagem... (Enter para enviar)"
+                      placeholder="Digite sua mensagem… (Enter para enviar)"
                       disabled={enviarMensagemMutation.isPending || atendimentoBloqueado}
                       className="flex-1"
+                      data-action="hub-atendimento-mensagem"
                     />
                     
                     <Button
@@ -1081,8 +1098,9 @@ export default function HubAtendimento() {
                         setPainelLateralConteudo('respostas');
                       }}
                       title="Respostas Rápidas"
+                      aria-label="Abrir respostas rápidas"
                     >
-                      <MessageCircle className="w-4 h-4" />
+                      <MessageCircle className="w-4 h-4" aria-hidden />
                     </Button>
                     
                     <Button
@@ -1098,8 +1116,9 @@ export default function HubAtendimento() {
                       data-permission="CRM.Atendimento.editar"
                       data-context-required="group-or-company"
                       data-sensitive="true"
+                      aria-label="Enviar mensagem"
                     >
-                      <Send className="w-4 h-4" />
+                      <Send className="w-4 h-4" aria-hidden />
                     </Button>
                   </div>
                 </div>
@@ -1108,8 +1127,8 @@ export default function HubAtendimento() {
               </>
             ) : (
               <CardContent className="flex-1 flex items-center justify-center text-slate-400">
-                <div className="text-center">
-                  <MessageCircle className="w-16 h-16 mx-auto mb-4 opacity-30" />
+                <div className="text-center" role="status">
+                  <MessageCircle className="w-16 h-16 mx-auto mb-4 opacity-30" aria-hidden />
                   <p>Selecione uma conversa para iniciar o atendimento</p>
                 </div>
               </CardContent>

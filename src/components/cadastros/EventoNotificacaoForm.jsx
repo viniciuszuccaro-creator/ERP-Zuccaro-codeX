@@ -41,7 +41,7 @@ export default function EventoNotificacaoForm({ evento, onSubmit, isSubmitting, 
       return;
     }
     if (!podeSalvar) {
-      alert('Sem permissao para salvar eventos/notificacoes.');
+      alert('Sem permissão para salvar eventos/notificações.');
       return;
     }
     await onSubmit({
@@ -64,8 +64,8 @@ export default function EventoNotificacaoForm({ evento, onSubmit, isSubmitting, 
         <CardContent className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <Label>Nome do Evento *</Label>
-              <Input
+              <Label htmlFor="eventonotificacao-nome-do-evento">Nome do Evento *</Label>
+              <Input id="eventonotificacao-nome-do-evento"
                 value={formData.nome_evento}
                 onChange={(e) => setFormData({ ...formData, nome_evento: e.target.value })}
                 placeholder="Ex: Pedido Aprovado"
@@ -76,9 +76,9 @@ export default function EventoNotificacaoForm({ evento, onSubmit, isSubmitting, 
               />
             </div>
             <div>
-              <Label>Tipo de Evento</Label>
+              <Label htmlFor="eventonotificaca-tipo-de-evento">Tipo de Evento</Label>
               <Select value={formData.tipo_evento} onValueChange={(val) => setFormData({ ...formData, tipo_evento: val })} disabled={!podeSalvar}>
-                <SelectTrigger data-permission="Cadastros.EventoNotificacao.editar" data-action="editar-tipo-evento-notificacao" data-sensitive>
+                <SelectTrigger data-permission="Cadastros.EventoNotificacao.editar" data-action="editar-tipo-evento-notificacao" data-sensitive id="eventonotificaca-tipo-de-evento">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -94,8 +94,8 @@ export default function EventoNotificacaoForm({ evento, onSubmit, isSubmitting, 
           </div>
 
           <div>
-            <Label>Descrição</Label>
-            <Textarea
+            <Label htmlFor="eventonotificacao-descricao">Descrição</Label>
+            <Textarea id="eventonotificacao-descricao"
               value={formData.descricao}
               onChange={(e) => setFormData({ ...formData, descricao: e.target.value })}
               placeholder="Descreva quando este evento ocorre"
@@ -107,8 +107,8 @@ export default function EventoNotificacaoForm({ evento, onSubmit, isSubmitting, 
           </div>
 
           <div>
-            <Label>Template da Mensagem</Label>
-            <Textarea
+            <Label htmlFor="eventonotificacao-template-da-mensagem">Template da Mensagem</Label>
+            <Textarea id="eventonotificacao-template-da-mensagem"
               value={formData.template_mensagem}
               onChange={(e) => setFormData({ ...formData, template_mensagem: e.target.value })}
               placeholder="Use {variavel} para campos dinâmicos. Ex: Olá {cliente_nome}, seu pedido {numero_pedido} foi aprovado!"
@@ -121,9 +121,9 @@ export default function EventoNotificacaoForm({ evento, onSubmit, isSubmitting, 
           </div>
 
           <div>
-            <Label>Prioridade</Label>
+            <Label htmlFor="eventonotificaca-prioridade">Prioridade</Label>
             <Select value={formData.prioridade} onValueChange={(val) => setFormData({ ...formData, prioridade: val })} disabled={!podeSalvar}>
-              <SelectTrigger data-permission="Cadastros.EventoNotificacao.editar" data-action="editar-prioridade-evento-notificacao" data-sensitive>
+              <SelectTrigger data-permission="Cadastros.EventoNotificacao.editar" data-action="editar-prioridade-evento-notificacao" data-sensitive id="eventonotificaca-prioridade">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -144,7 +144,7 @@ export default function EventoNotificacaoForm({ evento, onSubmit, isSubmitting, 
               data-permission="Cadastros.EventoNotificacao.editar"
               data-action="alternar-evento-notificacao"
               data-sensitive
-            />
+              aria-label="Notificação Ativa" />
           </div>
         </CardContent>
       </Card>

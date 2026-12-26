@@ -84,7 +84,7 @@ export default function SegmentoClienteForm({
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!podeSalvar) {
-      alert(segmentoBoundId ? 'Sem permissao para editar segmento de cliente.' : 'Sem permissao para criar segmento de cliente.');
+      alert(segmentoBoundId ? 'Sem permissão para editar segmento de cliente.' : 'Sem permissão para criar segmento de cliente.');
       return;
     }
     if (!contextoValido) {
@@ -94,7 +94,7 @@ export default function SegmentoClienteForm({
 
     const payload = buildPayload();
     if (!payload.nome_segmento) {
-      alert('Nome do segmento e obrigatorio.');
+      alert('Nome do segmento é obrigatório.');
       return;
     }
 
@@ -116,11 +116,15 @@ export default function SegmentoClienteForm({
       />
 
       <div>
-        <Label>Nome do Segmento *</Label>
+        <Label htmlFor="segmento-nome">Nome do Segmento *</Label>
         <Input
+          id="segmento-nome"
+          type="text"
+          autoComplete="off"
+          spellCheck={false}
           value={formData.nome_segmento}
           onChange={(e) => setFormData({ ...formData, nome_segmento: e.target.value })}
-          placeholder="Metalurgicas, Construtoras, Varejo..."
+          placeholder="Metalúrgicas, Construtoras, Varejo…"
           required
           disabled={!podeSalvar}
           data-permission="Cadastros.SegmentoCliente.editar"
@@ -130,10 +134,10 @@ export default function SegmentoClienteForm({
       </div>
 
       <div>
-        <Label>Tipo de Segmento</Label>
+        <Label htmlFor="segmento-tipo">Tipo de Segmento</Label>
         <Select value={formData.tipo_segmento} onValueChange={(v) => setFormData({ ...formData, tipo_segmento: v })} disabled={!podeSalvar}>
-          <SelectTrigger data-permission="Cadastros.SegmentoCliente.editar" data-action="Cadastros.SegmentoCliente.tipo_segmento" data-sensitive>
-            <SelectValue />
+          <SelectTrigger id="segmento-tipo" data-permission="Cadastros.SegmentoCliente.editar" data-action="Cadastros.SegmentoCliente.tipo_segmento" data-sensitive>
+            <SelectValue placeholder="Selecione o tipo…" />
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="Industrial">Industrial</SelectItem>
@@ -147,8 +151,8 @@ export default function SegmentoClienteForm({
       </div>
 
       <div>
-        <Label>Descricao</Label>
-        <Textarea
+        <Label htmlFor="segmentocliente-descricao">Descrição</Label>
+        <Textarea id="segmentocliente-descricao"
           value={formData.descricao || ''}
           onChange={(e) => setFormData({ ...formData, descricao: e.target.value })}
           rows={3}
@@ -168,7 +172,7 @@ export default function SegmentoClienteForm({
           data-permission="Cadastros.SegmentoCliente.alterarStatus"
           data-action="Cadastros.SegmentoCliente.ativo"
           data-sensitive
-        />
+          aria-label="Segmento Ativo" />
       </div>
 
       <Button

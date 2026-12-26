@@ -24,7 +24,7 @@ export function gerarPDFOrcamento(orcamento, /** @type {{empresa?: Record<string
     @media print{@page{size:A4;margin:12mm}.no-print{display:none}}body{font-family:Arial,sans-serif;color:#1f2937;font-size:11px;margin:0}.header{display:flex;justify-content:space-between;border-bottom:3px solid #1d4ed8;padding-bottom:12px}.brand{font-size:20px;font-weight:700}.muted{color:#64748b}.title{text-align:center;font-size:18px;font-weight:700;margin:18px 0}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}.box{border:1px solid #cbd5e1;padding:10px;border-radius:4px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #cbd5e1;padding:7px}th{background:#f1f5f9;text-align:left}.right{text-align:right}.totals{margin:16px 0 0 auto;width:280px}.total{font-size:14px;font-weight:700;border-top:2px solid #1d4ed8;padding-top:6px}.notes{white-space:pre-wrap;margin-top:16px}.footer{margin-top:28px;padding-top:10px;border-top:1px solid #cbd5e1;text-align:center;color:#64748b}</style></head><body>
     <header class="header"><div><div class="brand">${escapeDocumentText(empresaNome)}</div><div class="muted">${escapeDocumentText(documentoEmpresa)}</div></div><div class="right"><strong>Orçamento ${escapeDocumentText(orcamento.numero)}</strong><br>${escapeDocumentText(status)}</div></header>
     <div class="title">PROPOSTA COMERCIAL</div><section class="grid"><div class="box"><strong>Cliente</strong><br>${escapeDocumentText(clienteNome)}</div><div class="box"><strong>Condição de pagamento</strong><br>${escapeDocumentText(condicaoPagamento)}<br><strong>Validade</strong>: ${escapeDocumentText(new Date(orcamento.validade_em).toLocaleDateString('pt-BR'))}</div></section>
-    <table><thead><tr><th>Item</th><th>Descrição</th><th>Un.</th><th class="right">Quantidade</th><th class="right">Preço</th><th class="right">Desconto</th><th class="right">Total</th></tr></thead><tbody>${(orcamento.itens || []).map((item, index) => `<tr><td>${index + 1}</td><td>${escapeDocumentText(item.descricao)}</td><td>${escapeDocumentText(item.unidade_sigla)}</td><td class="right">${escapeDocumentText(item.quantidade)}</td><td class="right">${escapeDocumentText(formatDocumentMoney(item.preco_unitario))}</td><td class="right">${escapeDocumentText(formatDocumentMoney(item.desconto))}</td><td class="right">${escapeDocumentText(formatDocumentMoney(item.total))}</td></tr>`).join('')}</tbody></table>
+    <table aria-label="Tabela do PDF exportado"><thead><tr><th>Item</th><th>Descrição</th><th>Un.</th><th class="right">Quantidade</th><th class="right">Preço</th><th class="right">Desconto</th><th class="right">Total</th></tr></thead><tbody>${(orcamento.itens || []).map((item, index) => `<tr><td>${index + 1}</td><td>${escapeDocumentText(item.descricao)}</td><td>${escapeDocumentText(item.unidade_sigla)}</td><td class="right">${escapeDocumentText(item.quantidade)}</td><td class="right">${escapeDocumentText(formatDocumentMoney(item.preco_unitario))}</td><td class="right">${escapeDocumentText(formatDocumentMoney(item.desconto))}</td><td class="right">${escapeDocumentText(formatDocumentMoney(item.total))}</td></tr>`).join('')}</tbody></table>
     <div class="totals"><div>Subtotal: <span style="float:right">${escapeDocumentText(formatDocumentMoney(orcamento.subtotal))}</span></div><div>Desconto: <span style="float:right">${escapeDocumentText(formatDocumentMoney(orcamento.desconto))}</span></div><div class="total">Total: <span style="float:right">${escapeDocumentText(formatDocumentMoney(orcamento.total))}</span></div></div>
     <div class="notes"><strong>Observações</strong><br>${escapeDocumentText(orcamento.observacoes || 'Sem observações.')}</div><footer class="footer">Documento gerado em ${escapeDocumentText(new Date().toLocaleString('pt-BR'))} pelo ERP Zuccaro</footer></body></html>`;
   const printWindow = window.open('', '_blank');
@@ -288,7 +288,7 @@ export function gerarPDFPedido(pedido, empresa = {}) {
       
       ${pedido.itens_revenda?.length > 0 ? `
         <h3 style="margin-top: 25px; color: #2563eb;">Itens de Revenda</h3>
-        <table>
+        <table aria-label="Tabela do PDF exportado (2)">
           <thead>
             <tr>
               <th style="width: 50px;">Item</th>
@@ -314,7 +314,7 @@ export function gerarPDFPedido(pedido, empresa = {}) {
       
       ${pedido.itens_producao?.length > 0 ? `
         <h3 style="margin-top: 25px; color: #2563eb;">Itens de Produção</h3>
-        <table>
+        <table aria-label="Tabela do PDF exportado (3)">
           <thead>
             <tr>
               <th style="width: 50px;">Item</th>
@@ -517,7 +517,7 @@ export function gerarPDFRomaneio(romaneio, entregas = [], empresa = {}) {
         </div>
       </div>
       
-      <table>
+      <table aria-label="Tabela do PDF exportado (4)">
         <thead>
           <tr>
             <th style="width: 40px;">Seq</th>
@@ -682,7 +682,7 @@ export function gerarPDFNotaFiscal(nfe, empresa = {}) {
         ` : ''}
       </div>
       
-      <table style="margin-top: 10px;">
+      <table style="margin-top: 10px;" aria-label="Tabela do PDF exportado (5)">
         <thead>
           <tr>
             <th style="width: 40px;">Item</th>
@@ -836,7 +836,7 @@ export function gerarPDFOrdemProducao(op, empresa = {}) {
       </div>
       
       <h3 style="color: #7c3aed; margin-top: 20px;">ITENS A PRODUZIR</h3>
-      <table>
+      <table aria-label="Tabela do PDF exportado (6)">
         <thead>
           <tr>
             <th>Item</th>
@@ -954,7 +954,7 @@ export function gerarPDFRelatorio(titulo, dados, colunas, empresa = {}) {
         <div>Gerado em ${new Date().toLocaleString('pt-BR')}</div>
       </div>
       
-      <table>
+      <table aria-label="Tabela do PDF exportado (7)">
         <thead>
           <tr>
             ${colunas.map(col => `<th>${col.label}</th>`).join('')}

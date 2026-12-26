@@ -1,0 +1,45 @@
+Skills piloto #641 — confirmação Cursor (sessão Cloud Agent)
+============================================================
+Data (America/Sao_Paulo): 05/12/2026 ~09:12
+PR: https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/641
+Branch Nuvem: codex/skills-erp-piloto
+SHA remoto confirmado: 6b4d863c7e24748abc1351072a2ddd21640a0764
+
+Checkout nesta sessão (#601 frontend):
+  branch: cursor/frontend-dashboard-cadastros-3cfd
+  skills presentes sob .agents/skills/:
+    - erp-continue
+    - playwright-cli
+    - vercel-react-best-practices
+    - web-design-guidelines
+
+CONTINUE / erp-continue:
+  Tratado como retomada do objetivo vigente (endereço cadastral Cliente + prova
+  de persistência + handoff Nuvem). Sem reabrir frentes já fechadas nos Recortes 14–17.
+
+web-design-guidelines (amostra CadastroClienteCompleto endereço):
+  - Labels com htmlFor nos campos CEP/logradouro/número/bairro/cidade/UF: OK
+  - Nota canônica com role="note" e data-block=fiscal-cliente-local-canonico: OK
+  - Fieldset disabled + inputs readOnly/disabled em HTTP (espelho): OK
+  - data-endereco-principal-fonte / data-endereco-principal-local-id para prova: OK
+  - Pendência menor pré-existente: autocomplete/name nos inputs de endereço;
+    placeholder CEP sem reticências tipográficas ("…").
+
+vercel-react-best-practices:
+  - Espelho derivado (resolveEnderecoPrincipalForDisplay) sem mutar rascunho de save:
+    evita waterfall/estado paralelo e respeita contrato HTTP fail-closed.
+  - Locais já carregados via listLocais existente; zero fetch extra de lista MASTER.
+
+playwright-cli / Chrome montado:
+  - Prova: tests/mounted-cliente-importado-edicao.test.js (Chromium headless)
+  - Resultado: PASS (abrir → espelho CADASTRAL → editar → salvar → reabrir)
+  - Captura: docs/evidence/cliente-cadastral-mirror-chrome-20261205.png
+    (/opt/cursor/artifacts/cliente-cadastral-mirror-chrome-20261205.png)
+
+Ambiente Cursor Cloud:
+  run: https://cursor.com/agents/bc-e6e96f5a-4a9c-4842-bd81-8741739f3cfd
+  modelo: default (Composer / Grok Build Cloud Agent)
+  CLI `cursor --version`: indisponível neste VM (cursor-cli-n/a)
+  SHA trabalho frontend no momento da evidência skills: 358d86d16 (pré-commit do Recorte 18)
+
+Resultado: skills #641 confirmadas utilizáveis; CONTINUE aplicado; prova Playwright/Chrome registrada.

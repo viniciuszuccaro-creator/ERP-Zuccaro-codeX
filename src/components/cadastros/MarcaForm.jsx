@@ -95,8 +95,8 @@ export default function MarcaForm({ marca, item, data, initialData, defaultValue
         action="codigo-registro-marca"
       />
       <div>
-        <Label>Nome da Marca *</Label>
-        <Input
+        <Label htmlFor="marca-nome-da-marca">Nome da Marca *</Label>
+        <Input id="marca-nome-da-marca"
           value={formData.nome_marca}
           onChange={(e) => setFormData({...formData, nome_marca: e.target.value})}
           placeholder="Ex: Gerdau, ArcelorMittal"
@@ -105,8 +105,8 @@ export default function MarcaForm({ marca, item, data, initialData, defaultValue
       </div>
 
       <div>
-        <Label>Descrição</Label>
-        <Textarea
+        <Label htmlFor="marca-descricao">Descrição</Label>
+        <Textarea id="marca-descricao"
           value={formData.descricao}
           onChange={(e) => setFormData({...formData, descricao: e.target.value})}
           rows={2}
@@ -116,16 +116,16 @@ export default function MarcaForm({ marca, item, data, initialData, defaultValue
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>CNPJ</Label>
-          <Input
+          <Label htmlFor="marca-cnpj">CNPJ</Label>
+          <Input id="marca-cnpj"
             value={formData.cnpj}
             onChange={(e) => setFormData({...formData, cnpj: e.target.value})}
             data-action="editar-cnpj-marca"
           />
         </div>
         <div>
-          <Label>País de Origem</Label>
-          <Input
+          <Label htmlFor="marca-pais-de-origem">País de Origem</Label>
+          <Input id="marca-pais-de-origem"
             value={formData.pais_origem}
             onChange={(e) => setFormData({...formData, pais_origem: e.target.value})}
             data-action="editar-pais-origem-marca"
@@ -135,18 +135,23 @@ export default function MarcaForm({ marca, item, data, initialData, defaultValue
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>Site</Label>
+          <Label htmlFor="marca-site">Site</Label>
           <Input
+            id="marca-site"
+            type="url"
+            inputMode="url"
+            autoComplete="url"
+            spellCheck={false}
             value={formData.site}
             onChange={(e) => setFormData({...formData, site: e.target.value})}
-            placeholder="https://..."
+            placeholder="https://…"
             data-action="editar-site-marca"
           />
         </div>
         <div>
-          <Label>Categoria</Label>
+          <Label htmlFor="marca-categoria">Categoria</Label>
           <Select value={formData.categoria} onValueChange={(v) => setFormData({...formData, categoria: v})}>
-            <SelectTrigger data-action="selecionar-categoria-marca">
+            <SelectTrigger data-action="selecionar-categoria-marca" id="marca-categoria">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -170,7 +175,7 @@ export default function MarcaForm({ marca, item, data, initialData, defaultValue
           data-permission="Cadastros.Marca.alterarStatus"
           data-action="alternar-status-marca"
           data-sensitive="true"
-        />
+          aria-label="Marca Ativa" />
       </div>
 
       <div className="flex justify-end gap-3 pt-4 border-t">

@@ -499,7 +499,7 @@ const IntentEngine = {
         case 'emitir_boleto':
         case 'gerar_boleto': {
           if (!canRunAutomaticAction(contexto)) {
-            return { tipo: 'erro', mensagem: 'Para emitir boleto automaticamente, selecione uma empresa/grupo valido e confirme permissao financeira.' };
+            return { tipo: 'erro', mensagem: 'Para emitir boleto automaticamente, selecione uma empresa/grupo valido e confirme permissão financeira.' };
           }
           if (!clienteId) {
             return { tipo: 'erro', mensagem: 'Para emitir boleto, preciso identificar você (cliente).' };

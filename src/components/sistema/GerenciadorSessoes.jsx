@@ -283,7 +283,7 @@ export default function GerenciadorSessoes() {
           </CardHeader>
           <CardContent className="p-0">
             <div className="overflow-x-auto">
-            <Table className="min-w-[900px]">
+            <Table className="min-w-[900px]" aria-label="Tabela Gerenciador Sessões">
               <TableHeader>
                 <TableRow className="bg-slate-50">
                   <TableHead>Dispositivo</TableHead>

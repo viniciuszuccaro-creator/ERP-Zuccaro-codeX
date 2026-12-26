@@ -216,7 +216,7 @@ async function reservarEstoqueItemAprovacao(item, pedido, empresaId) {
   const produto = produtos[0];
 
   if (!produto) {
-    throw new Error('Produto nao encontrado no estoque');
+    throw new Error('Produto não encontrado no estoque');
   }
 
   const movimentosExistentes = await filterScoped('MovimentacaoEstoque', {
@@ -454,7 +454,7 @@ async function baixarEstoqueItem(item, pedido, empresaId) {
   const produto = produtos[0];
 
   if (!produto) {
-    throw new Error('Produto nao encontrado');
+    throw new Error('Produto não encontrado');
   }
 
   const movimentosExistentes = await filterScoped('MovimentacaoEstoque', {

@@ -804,7 +804,8 @@ test('CANAL integrity rejects unregistered changes inside and outside approved h
  const {clienteConferenciaRemainder,clienteConferenciaHunks,clienteSelectedReferenceRemainder,clienteConferenciaHistoricalRemainder}=await import('./helpers/consolidation81Remainder.js');
  const {readFile}=await import('node:fs/promises');
  for(const path of Object.keys(clienteConferenciaHunks)){
-  const raw=organizacionalSourceForPath(path,await readFile(path,'utf8'));
+  const current=(await readFile(path,'utf8')).replace(/\r\n/g,'\n');
+  const raw=organizacionalSourceForPath(path,current);
   assert.ok(clienteConferenciaRemainder(path,raw));
   const source=clienteSelectedReferenceRemainder(path,raw);
   assert.ok(clienteConferenciaHistoricalRemainder(path,source));

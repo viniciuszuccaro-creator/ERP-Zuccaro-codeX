@@ -22,7 +22,7 @@ export default function ValidadorEventListeners() {
 
     try {
       if (!readEventListeners) {
-        throw new Error('getEventListeners() nao disponivel neste navegador/contexto.');
+        throw new Error('getEventListeners() não disponível neste navegador/contexto.');
       }
       // Escanear listeners no document
       const docListeners = readEventListeners(document) || {};
@@ -163,7 +163,7 @@ export default function ValidadorEventListeners() {
 
         {listeners.length === 0 && (
           <div className="text-center py-8 text-slate-500">
-            <p>Nenhum listener detectado. Clique em "Reescanear".</p>
+            <p role="status" aria-live="polite">Nenhum listener detectado. Clique em "Reescanear".</p>
           </div>
         )}
 

@@ -76,8 +76,8 @@ export default function PlanoDeContasTree({ empresaId }) {
             </Badge>
           )}
 
-          <Button variant="ghost" size="icon" className="h-7 w-7">
-            <Edit className="w-3 h-3" />
+          <Button variant="ghost" size="icon" className="h-7 w-7" aria-label={`Editar conta ${conta.codigo_conta || conta.descricao_conta || ''}`.trim()}>
+            <Edit className="w-3 h-3" aria-hidden />
           </Button>
         </div>
 
@@ -96,10 +96,15 @@ export default function PlanoDeContasTree({ empresaId }) {
     <div className="space-y-4">
       <div className="flex gap-3">
         <Input
-          placeholder="Buscar conta..."
+          type="search"
+          autoComplete="off"
+          spellCheck={false}
+          aria-label="Buscar conta no plano de contas"
+          placeholder="Buscar conta…"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           className="flex-1"
+          data-action="fiscal-plano-contas-busca"
         />
         <Button className="bg-blue-600">
           <Plus className="w-4 h-4 mr-2" />
@@ -114,7 +119,7 @@ export default function PlanoDeContasTree({ empresaId }) {
           ) : (
             <div className="text-center py-12 text-slate-500">
               <TrendingUp className="w-16 h-16 mx-auto mb-4 opacity-30" />
-              <p>Nenhuma conta cadastrada</p>
+              <p role="status" aria-live="polite">Nenhuma conta cadastrada</p>
               <p className="text-sm mt-2">Crie o plano de contas da empresa</p>
             </div>
           )}

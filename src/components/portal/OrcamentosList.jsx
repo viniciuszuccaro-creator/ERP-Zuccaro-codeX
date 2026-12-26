@@ -53,7 +53,7 @@ export default function OrcamentosList({ cliente }) {
         </Card>
       ))}
       {orcamentos.length === 0 && (
-        <div className="text-sm text-muted-foreground">Nenhum orçamento pendente.</div>
+        <div className="text-sm text-muted-foreground" role="status" aria-live="polite">Nenhum orçamento pendente.</div>
       )}
     </div>
   );

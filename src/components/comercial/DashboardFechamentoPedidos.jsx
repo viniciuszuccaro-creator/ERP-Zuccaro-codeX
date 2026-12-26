@@ -352,7 +352,7 @@ export default function DashboardFechamentoPedidos({ windowMode = false, empresa
                 <p className="text-xs text-slate-600">{metrica.label}</p>
                 {metrica.total != null && metrica.percentual != null && (
                   <div className="mt-2">
-                    <Progress value={metrica.percentual} className="h-1" />
+                    <Progress value={metrica.percentual} className="h-1" aria-label="Progresso da métrica de fechamento" />
                     <p className="text-xs text-slate-500 mt-1">
                       {metrica.percentual.toFixed(0)}% de {metrica.total}
                     </p>
@@ -524,7 +524,7 @@ export default function DashboardFechamentoPedidos({ windowMode = false, empresa
             {pedidosComAutomacao.length === 0 && (
               <div className="text-center py-8 text-slate-500">
                 <Zap className="w-12 h-12 mx-auto mb-2 opacity-30" />
-                <p className="text-sm">Nenhum pedido fechado automaticamente ainda</p>
+                <p className="text-sm" role="status" aria-live="polite">Nenhum pedido fechado automaticamente ainda</p>
               </div>
             )}
           </div>

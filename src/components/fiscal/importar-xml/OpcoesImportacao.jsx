@@ -15,6 +15,7 @@ export default function OpcoesImportacao({ opcoes, setOpcoes, dadosNFe }) {
             checked={opcoes.criarFornecedor}
             onCheckedChange={(checked) => setOpcoes({ ...opcoes, criarFornecedor: checked })}
             disabled={!!dadosNFe.fornecedorExistente}
+            aria-label="Criar Fornecedor"
           />
           <div>
             <p className="font-medium">Criar Fornecedor</p>
@@ -29,6 +30,7 @@ export default function OpcoesImportacao({ opcoes, setOpcoes, dadosNFe }) {
             checked={opcoes.criarProdutos}
             onCheckedChange={(checked) => setOpcoes({ ...opcoes, criarProdutos: checked })}
             disabled={dadosNFe.produtosNaoMapeados.length === 0}
+            aria-label="Criar Produtos Não Cadastrados"
           />
           <div>
             <p className="font-medium">Criar Produtos Não Cadastrados</p>
@@ -42,6 +44,7 @@ export default function OpcoesImportacao({ opcoes, setOpcoes, dadosNFe }) {
           <Checkbox
             checked={opcoes.criarOrdemCompra}
             onCheckedChange={(checked) => setOpcoes({ ...opcoes, criarOrdemCompra: checked })}
+            aria-label="Criar Ordem de Compra"
           />
           <div>
             <p className="font-medium">Criar Ordem de Compra</p>
@@ -53,6 +56,7 @@ export default function OpcoesImportacao({ opcoes, setOpcoes, dadosNFe }) {
           <Checkbox
             checked={opcoes.darEntradaEstoque}
             onCheckedChange={(checked) => setOpcoes({ ...opcoes, darEntradaEstoque: checked })}
+            aria-label="Dar Entrada no Estoque"
           />
           <div>
             <p className="font-medium">Dar Entrada no Estoque</p>
@@ -66,6 +70,7 @@ export default function OpcoesImportacao({ opcoes, setOpcoes, dadosNFe }) {
           <Checkbox
             checked={opcoes.criarContasPagar}
             onCheckedChange={(checked) => setOpcoes({ ...opcoes, criarContasPagar: checked })}
+            aria-label="Criar Contas a Pagar"
           />
           <div>
             <p className="font-medium">Criar Contas a Pagar</p>

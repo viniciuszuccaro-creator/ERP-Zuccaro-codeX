@@ -117,7 +117,7 @@ export default function DetalhesFornecedor({ fornecedor, onClose, windowMode = f
         motivo: error?.message || 'erro_ao_atualizar_fornecedor',
         dados: { fornecedor_id: variables?.id }
       });
-      toast.error("Fornecedor nao atualizado. Verifique os dados e tente novamente.");
+      toast.error("Fornecedor não atualizado. Verifique os dados e tente novamente.");
     },
   });
 
@@ -209,12 +209,12 @@ export default function DetalhesFornecedor({ fornecedor, onClose, windowMode = f
               <Button
                 variant="ghost"
                 size="icon"
-                onClick={onClose}
+                onClick={onClose} aria-label="Fechar detalhes do fornecedor"
                 data-permission="Compras.Fornecedores.visualizar"
                 data-action="Compras.Fornecedores.fecharDetalhes"
                 data-context-required="group-and-company"
               >
-                <X className="w-5 h-5" />
+                <X className="w-5 h-5" aria-hidden />
               </Button>
             )}
           </div>
@@ -234,7 +234,7 @@ export default function DetalhesFornecedor({ fornecedor, onClose, windowMode = f
             data-permission="Compras.Fornecedores.visualizar"
             data-context-required="group-and-company"
           >
-            <TabsList className="grid w-full grid-cols-3 mb-6">
+            <TabsList className="grid w-full grid-cols-3 mb-6" aria-label="Abas de detalhes do fornecedor">
               <TabsTrigger
                 value="historico"
                 data-permission="Compras.Fornecedores.visualizar"
@@ -297,7 +297,7 @@ export default function DetalhesFornecedor({ fornecedor, onClose, windowMode = f
                     <Package className="w-5 h-5 text-cyan-600" />
                     Ordens de Compra Recentes
                   </h3>
-                  <Table>
+                  <Table aria-label="Tabela de detalhes do fornecedor">
                     <TableHeader>
                       <TableRow>
                         <TableHead>Nº OC</TableHead>
@@ -329,7 +329,7 @@ export default function DetalhesFornecedor({ fornecedor, onClose, windowMode = f
               ) : (
                 <div className="text-center py-12 text-slate-500">
                   <Package className="w-16 h-16 mx-auto mb-4 opacity-30" />
-                  <p>Nenhuma ordem de compra realizada</p>
+                  <p role="status" aria-live="polite">Nenhuma ordem de compra realizada</p>
                 </div>
               )}
             </TabsContent>
@@ -456,7 +456,7 @@ export default function DetalhesFornecedor({ fornecedor, onClose, windowMode = f
                         </DialogHeader>
                         <div className="space-y-4">
                           <div>
-                            <Label>Tipo</Label>
+                            <Label htmlFor="detalhesforneced-tipo">Tipo</Label>
                             <Select
                               value={documentoForm.tipo}
                               onValueChange={(v) => setDocumentoForm({...documentoForm, tipo: v})}
@@ -465,7 +465,7 @@ export default function DetalhesFornecedor({ fornecedor, onClose, windowMode = f
                                 data-permission="Compras.Fornecedores.documentos"
                                 data-action="Compras.Fornecedores.documentoTipo"
                                 data-context-required="group-and-company"
-                              >
+                               id="detalhesforneced-tipo">
                                 <SelectValue />
                               </SelectTrigger>
                               <SelectContent>
@@ -479,8 +479,8 @@ export default function DetalhesFornecedor({ fornecedor, onClose, windowMode = f
                             </Select>
                           </div>
                           <div>
-                            <Label>Nome do Arquivo</Label>
-                            <Input
+                            <Label htmlFor="detalhesfornecedor-nome-do-arquivo">Nome do Arquivo</Label>
+                            <Input id="detalhesfornecedor-nome-do-arquivo"
                               value={documentoForm.nome_arquivo}
                               onChange={(e) => setDocumentoForm({...documentoForm, nome_arquivo: e.target.value})}
                               data-permission="Compras.Fornecedores.documentos"
@@ -490,8 +490,8 @@ export default function DetalhesFornecedor({ fornecedor, onClose, windowMode = f
                             />
                           </div>
                           <div>
-                            <Label>Data de Validade</Label>
-                            <Input
+                            <Label htmlFor="detalhesfornecedor-data-de-validade">Data de Validade</Label>
+                            <Input id="detalhesfornecedor-data-de-validade"
                               type="date"
                               value={documentoForm.data_validade}
                               onChange={(e) => setDocumentoForm({...documentoForm, data_validade: e.target.value})}
@@ -501,8 +501,8 @@ export default function DetalhesFornecedor({ fornecedor, onClose, windowMode = f
                             />
                           </div>
                           <div>
-                            <Label>Observação</Label>
-                            <Textarea
+                            <Label htmlFor="detalhesfornecedor-observacao">Observação</Label>
+                            <Textarea id="detalhesfornecedor-observacao"
                               value={documentoForm.observacao}
                               onChange={(e) => setDocumentoForm({...documentoForm, observacao: e.target.value})}
                               data-permission="Compras.Fornecedores.documentos"
@@ -552,12 +552,13 @@ export default function DetalhesFornecedor({ fornecedor, onClose, windowMode = f
                             <Button
                               size="sm"
                               variant="ghost"
-                              title="Download"
+                              title="Baixar documento"
+                              aria-label={`Baixar documento ${doc.nome_arquivo || ''}`.trim()}
                               data-permission="Compras.Fornecedores.documentos"
                               data-action="Compras.Fornecedores.downloadDocumento"
                               data-context-required="group-and-company"
                             >
-                              <Download className="w-4 h-4" />
+                              <Download className="w-4 h-4" aria-hidden />
                             </Button>
                             {canManageFornecedor && (
                               <Button
@@ -565,12 +566,14 @@ export default function DetalhesFornecedor({ fornecedor, onClose, windowMode = f
                                 variant="ghost"
                                 onClick={() => handleRemoverDocumento(index)}
                                 disabled={!contextoValido || !canManageFornecedor || updateFornecedorMutation.isPending}
+                                title="Remover documento"
+                                aria-label={`Remover documento ${doc.nome_arquivo || ''}`.trim()}
                                 data-permission="Compras.Fornecedores.documentos"
                                 data-action="Compras.Fornecedores.removerDocumento"
                                 data-context-required="group-and-company"
                                 data-sensitive="true"
                               >
-                                <Trash2 className="w-4 h-4 text-red-500" />
+                                <Trash2 className="w-4 h-4 text-red-500" aria-hidden />
                               </Button>
                             )}
                           </div>
@@ -581,7 +584,7 @@ export default function DetalhesFornecedor({ fornecedor, onClose, windowMode = f
                   {(!fornecedor.documentos || fornecedor.documentos.length === 0) && (
                     <div className="text-center py-8 text-slate-500">
                       <Upload className="w-12 h-12 mx-auto mb-2 opacity-30" />
-                      <p className="text-sm">Nenhum documento vinculado</p>
+                      <p className="text-sm" role="status" aria-live="polite">Nenhum documento vinculado</p>
                     </div>
                   )}
                 </div>
@@ -638,7 +641,7 @@ export default function DetalhesFornecedor({ fornecedor, onClose, windowMode = f
                     <DollarSign className="w-5 h-5 text-green-600" />
                     Histórico de Pagamentos
                   </h3>
-                  <Table>
+                  <Table aria-label="Tabela de detalhes do fornecedor (2)">
                     <TableHeader>
                       <TableRow>
                         <TableHead>Descrição</TableHead>

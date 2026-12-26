@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef, Suspense } from "react";
 import { base44, isHttpBackendMode } from "@/api/base44Client";
 import { createHttpApiClient } from "@/api/httpApiClient";
-import { readErpHttpSession } from "@/api/erpHttpSession";
+import { HTTP_CONTEXT_CHANGED, readErpHttpSession } from "@/api/erpHttpSession";
 import {
   mapClienteLocalToUiEndereco,
   syncClienteLocaisViaHttp,
@@ -54,6 +54,11 @@ import useCadastroReopenOnIdentity from "@/components/cadastros/useCadastroReope
 import GerenciarContatosClienteForm from "./GerenciarContatosClienteForm";
 import GerenciarEnderecosClienteForm from "./GerenciarEnderecosClienteForm";
 import ClienteLocaisRevisao from "./ClienteLocaisRevisao";
+import ClienteDadosImportadosSection, {
+  prepareClienteImportedMasterFields,
+  formatClienteSaveError,
+} from "./ClienteDadosImportadosSection";
+import { resolveEnderecoPrincipalForDisplay } from "./clienteEnderecoPrincipalMirror";
 import {
   buildClienteSugestaoVinculoBanner,
   buildClienteSugestaoVinculoRaceKey,
@@ -63,6 +68,7 @@ import {
 
 import { BotaoBuscaAutomatica } from "@/components/lib/BuscaDadosPublicos";
 const HistoricoOrigemCliente = React.lazy(() => import("@/components/comercial/HistoricoOrigemCliente"));
+const ClienteHistoricoPedidosSection = React.lazy(() => import("@/components/comercial/ClienteHistoricoPedidosSection"));
 
 const TimelineCliente = React.lazy(() => import("@/components/cliente/TimelineCliente").then(m => ({ default: m.default })));
 const ResumoHistorico = React.lazy(() => import("@/components/cliente/TimelineCliente").then(m => ({ default: m.ResumoHistorico })));
@@ -551,6 +557,18 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
     },
   });
 
+  const [saveError, setSaveError] = useState(null);
+  const isReadOnlyMode = Boolean(
+    contextoValido
+    && !isLoadingRecord
+    && !loadIncomplete
+    && (clienteBoundId ? !podeEditar : !podeCriar)
+  );
+  const formFieldsLocked = Boolean(isReadOnlyMode || isLoadingRecord || loadIncomplete);
+  useEffect(() => {
+    setSaveError(null);
+  }, [clienteBoundId, cliente?.id]);
+
   const saveMutation = useMutation({
     /** @param {Record<string, unknown>} data */
     mutationFn: async (data) => {
@@ -574,6 +592,7 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
         }
         if (data.rg !== undefined) payload.rg = data.rg;
         else delete payload.rg;
+        prepareClienteImportedMasterFields(payload, data, cliente);
       }
       // Write canônico: locais via /clientes/:id/locais — não empurrar no MASTER.
       let locaisDraft = Object.prototype.hasOwnProperty.call(payload, 'locais_entrega')
@@ -648,10 +667,10 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
       const targetId = clienteBoundId || formData?.id || null;
       let saved;
       if (targetId) {
-        if (!podeEditar) throw new Error("Seu perfil nao permite editar clientes.");
+        if (!podeEditar) throw new Error("Seu perfil não permite editar clientes.");
         saved = await updateInContext('Cliente', targetId, payload);
       } else {
-        if (!podeCriar) throw new Error("Seu perfil nao permite criar clientes.");
+        if (!podeCriar) throw new Error("Seu perfil não permite criar clientes.");
         saved = await createInContext('Cliente', payload);
       }
 
@@ -972,27 +991,37 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
         ? summary.ops.map((op) => op?.localId).filter(Boolean).slice(0, 8)
         : [];
       const idsLabel = ids.length ? ` IDs gravados (amostra): ${ids.join(', ')}.` : '';
+      const formattedSaveError = formatClienteSaveError(error, sameScope);
+      setSaveError(partial ? {
+        title: "Endereços parcialmente sincronizados — rascunho preservado",
+        description: `${err?.message || String(error)} ${done}${idsLabel} Catálogo operacional atualizado; edições pendentes no formulário foram mantidas.`,
+        code: CLIENTE_LOCAIS_SYNC_PARTIAL,
+      } : formattedSaveError);
       toast({
         title: !sameScope
           ? "Contexto alterado"
-          : (partial ? "Endereços parcialmente sincronizados — rascunho preservado" : "Erro ao salvar cliente"),
+          : (partial ? "Endereços parcialmente sincronizados — rascunho preservado" : formattedSaveError.title),
         description: !sameScope
           ? "A operação anterior falhou. Reabra o cadastro no contexto atual."
           : partial
             ? `${err?.message || String(error)} ${done}${idsLabel} `
               + 'Catálogo operacional atualizado; edições pendentes no formulário foram mantidas — revise e salve de novo (não repita às cegas).'
-            : (err?.message || String(error)),
+            : formattedSaveError.description,
         variant: "destructive"
       });
       if (partial) lastLocaisSyncSummaryRef.current = null;
     }
   });
 
+  useEffect(() => {
+    if (saveMutation.isPending || saveMutation.isSuccess) setSaveError(null);
+  }, [saveMutation.isPending, saveMutation.isSuccess]);
+
   const deleteMutation = useMutation({
     mutationFn: async (id) => {
       assertFormScopeCurrent();
       if (!contextoValido) throw new Error("Selecione um grupo ou empresa antes de excluir clientes.");
-      if (!podeExcluir) throw new Error("Seu perfil nao permite excluir clientes.");
+      if (!podeExcluir) throw new Error("Seu perfil não permite excluir clientes.");
       return deleteInContext('Cliente', id);
     },
     onSuccess: () => {
@@ -1024,7 +1053,7 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
 
   const handleAlternarStatus = () => {
     if (!podeEditar) {
-      toast({ title: "Seu perfil nao permite alterar status de clientes.", variant: "destructive" });
+      toast({ title: "Seu perfil não permite alterar status de clientes.", variant: "destructive" });
       return;
     }
     if (!contextoValido) {
@@ -1176,6 +1205,28 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
     return () => { cancelled = true; };
   }, [clienteBoundId, cliente?.id]);
 
+  /** Troca CPA↔3Z / grupo: descarta catálogo e rascunho de locais (espelho Cadastral incluso). */
+  useEffect(() => {
+    const discardLocaisOnContextChange = () => {
+      setLocaisHttpView(undefined);
+      locaisHttpBaselineRef.current = undefined;
+      locaisCatalogClientIdRef.current = undefined;
+      locaisDraftOwnedRef.current = false;
+      formSurfaceKeyRef.current += 1;
+      if (locaisPartialStampGateRef.current.allow) {
+        locaisPartialStampGateRef.current.allow = false;
+      }
+      setFormData((prev) => {
+        if (!Object.prototype.hasOwnProperty.call(prev, 'locais_entrega')) return prev;
+        const next = { ...prev };
+        delete next.locais_entrega;
+        return next;
+      });
+    };
+    window.addEventListener(HTTP_CONTEXT_CHANGED, discardLocaisOnContextChange);
+    return () => window.removeEventListener(HTTP_CONTEXT_CHANGED, discardLocaisOnContextChange);
+  }, []);
+
   /**
    * [] inicial do form ≠ catálogo HTTP confirmado.
    * Draft só manda com itens ou ownership explícita (apply/openDraft) — baseline sozinho não assume [].
@@ -1202,7 +1253,15 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
     return 'loading';
   })();
 
+  /** HTTP: espelho CADASTRAL/FISCAL de cliente_locais nos campos visuais (sem gravar MASTER). */
+  const enderecoPrincipalDisplay = resolveEnderecoPrincipalForDisplay({
+    isHttp: isHttpBackendMode,
+    formPrincipal: formData.endereco_principal,
+    locais: locaisViewForUi,
+  });
+
   const applyContatosDraft = (novosContatos) => {
+    if (formFieldsLocked) return;
     setFormData((prev) => {
       const quarantine = Array.isArray(prev.contatos)
         ? partitionContatosByCanal(prev.contatos).quarentena
@@ -1212,6 +1271,7 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
     });
   };
   const applyEnderecosDraft = (novosEnderecos) => {
+    if (formFieldsLocked) return;
     // Mesma guarda do openDraft: owned parcial antes do catálogo soft-deleta o restante no save.
     // Throw: Gerenciar trata onChange rejeitado como falha e mantém o diálogo aberto.
     if (isHttpBackendMode) {
@@ -1236,6 +1296,7 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
    */
   const reviewDraftSurfaceAtRender = formSurfaceKeyRef.current;
   const openLocalDraftFromReview = (payload) => {
+    if (formFieldsLocked) return;
     const {
       finalidade,
       ui,
@@ -1526,8 +1587,37 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
         </div>
       )}
 
+      {isReadOnlyMode && (
+        <Alert
+          className="mx-6 mt-3 border-slate-300 bg-slate-50 shrink-0"
+          data-cliente-readonly="true"
+          role="status"
+        >
+          <AlertCircle className="h-4 w-4 text-slate-600" />
+          <AlertDescription className="text-xs text-slate-700">
+            Modo somente leitura — seu perfil permite consultar este cadastro, mas não editar nem salvar alterações.
+          </AlertDescription>
+        </Alert>
+      )}
+
+      {saveError && (
+        <Alert
+          variant="destructive"
+          className="mx-6 mt-3 shrink-0"
+          data-cliente-save-error="true"
+          data-error-code={saveError.code || ""}
+          role="alert"
+        >
+          <AlertCircle className="h-4 w-4" />
+          <AlertDescription className="text-xs">
+            <p className="font-semibold">{saveError.title}</p>
+            <p className="mt-0.5">{saveError.description}</p>
+          </AlertDescription>
+        </Alert>
+      )}
+
       <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col overflow-hidden">
-        <TabsList className="grid w-full grid-cols-7 flex-shrink-0 px-6 bg-slate-50">
+        <TabsList className="grid w-full grid-cols-7 flex-shrink-0 px-6 bg-slate-50" aria-label="Abas do cadastro de cliente">
             <TabsTrigger value="dados-gerais" className="text-xs">
               <User className="w-3 h-3 mr-1" />
               Dados Gerais
@@ -1588,6 +1678,10 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                 action="codigo-registro-cliente-completo"
               />
               <div className="grid grid-cols-2 gap-4">
+                <fieldset
+                  disabled={isReadOnlyMode || isLoadingRecord || loadIncomplete}
+                  className="col-span-2 grid grid-cols-2 gap-4 min-w-0 border-0 p-0 m-0"
+                >
                 <div>
                   <Label htmlFor="tipo">Tipo de Pessoa *</Label>
                   <Select
@@ -1595,7 +1689,7 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                     onValueChange={(value) => setFormData({ ...formData, tipo: value })}
                   >
                     <SelectTrigger id="tipo">
-                      <SelectValue placeholder="Selecione o tipo..." />
+                      <SelectValue placeholder="Selecione o tipo…" />
                     </SelectTrigger>
                     <SelectContent className="z-[99999]">
                       <SelectItem value="Pessoa Física">Pessoa Física</SelectItem>
@@ -1611,7 +1705,7 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                     onValueChange={(value) => setFormData({ ...formData, status: value })}
                   >
                     <SelectTrigger id="status">
-                      <SelectValue placeholder="Selecione a situação..." />
+                      <SelectValue placeholder="Selecione a situação…" />
                     </SelectTrigger>
                     <SelectContent className="z-[99999]">
                       <SelectItem value="Prospect">Prospect</SelectItem>
@@ -1626,9 +1720,13 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                   <Label htmlFor="nome">{formData.tipo === "Pessoa Jurídica" ? "Nome de exibição" : "Nome completo *"}</Label>
                   <Input
                     id="nome"
+                    type="text"
+                    autoComplete="name"
+                    spellCheck={false}
                     value={formData.nome}
                     onChange={(e) => setFormData({ ...formData, nome: e.target.value })}
                     required={formData.tipo !== "Pessoa Jurídica"}
+                    placeholder={formData.tipo === "Pessoa Jurídica" ? "Nome de exibição…" : "Nome completo…"}
                   />
                 </div>
                 }
@@ -1639,9 +1737,13 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                       <Label htmlFor="razao_social">Razão Social</Label>
                       <Input
                         id="razao_social"
+                        type="text"
+                        autoComplete="organization"
+                        spellCheck={false}
                         value={formData.razao_social}
                         onChange={(e) => setFormData({ ...formData, razao_social: e.target.value })}
                         required
+                        placeholder="Razão social…"
                       />
                     </div>
 
@@ -1649,8 +1751,12 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                       <Label htmlFor="nome_fantasia">Nome Fantasia</Label>
                       <Input
                         id="nome_fantasia"
+                        type="text"
+                        autoComplete="organization"
+                        spellCheck={false}
                         value={formData.nome_fantasia}
                         onChange={(e) => setFormData({ ...formData, nome_fantasia: e.target.value })}
+                        placeholder="Nome fantasia…"
                       />
                     </div>
 
@@ -1658,6 +1764,10 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                       <Label htmlFor="cnpj">CNPJ</Label>
                       <Input
                         id="cnpj"
+                        type="text"
+                        inputMode="numeric"
+                        autoComplete="off"
+                        spellCheck={false}
                         value={formData.cnpj}
                         onChange={(e) => {
                           setFormData({ ...formData, cnpj: e.target.value });
@@ -1666,7 +1776,7 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                           }
                         }}
                         onBlur={(e) => { void consultarSugestaoVinculo(e.target.value); }}
-                        placeholder="00.000.000/0000-00"
+                        placeholder="00.000.000/0000-00…"
                         data-action="cliente-cnpj"
                       />
                     </div>
@@ -1707,6 +1817,10 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                       <Label htmlFor="cpf">CPF</Label>
                       <Input
                         id="cpf"
+                        type="text"
+                        inputMode="numeric"
+                        autoComplete="off"
+                        spellCheck={false}
                         value={formData.cpf}
                         onChange={(e) => {
                           setFormData({ ...formData, cpf: e.target.value });
@@ -1715,7 +1829,7 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                           }
                         }}
                         onBlur={(e) => { void consultarSugestaoVinculo(e.target.value); }}
-                        placeholder="000.000.000-00"
+                        placeholder="000.000.000-00…"
                         data-action="cliente-cpf"
                       />
                     </div>
@@ -1746,6 +1860,14 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                   </>
                 )}
 
+                <ClienteDadosImportadosSection
+                  formData={formData}
+                  setFormData={setFormData}
+                  originalRecord={cliente}
+                  readOnly={isReadOnlyMode || isLoadingRecord || loadIncomplete}
+                  isHttpMode={isHttpBackendMode}
+                />
+                </fieldset>
                 {isHttpBackendMode && (
                   <section className="col-span-2 space-y-2 border-t pt-4" aria-labelledby="cliente-endereco-cadastral">
                     <h3 id="cliente-endereco-cadastral" className="font-semibold">Endereço cadastral</h3>
@@ -1765,19 +1887,29 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                 <div className="col-span-2 pt-4 border-t">
                   {isHttpBackendMode ? (
                     <p className="text-xs text-slate-600 mb-2" data-block="fiscal-cliente-local-canonico" role="note">
-                      Fiscal canônico = ClienteLocal (revisão abaixo). Campos MASTER.endereco_principal
-                      são legado/visual — HTTP rejeita gravação significativa; não copiam o fiscal operacional.
-                      Use «Revisar fiscal» (activate:false) e ativação explícita autorizada.
+                      Endereço canônico = cliente_locais (CADASTRAL/FISCAL). Os campos abaixo espelham o local
+                      cadastral/fiscal para leitura — HTTP rejeita gravação em MASTER.endereco_principal.
+                      Edite Cadastral/Fiscal na aba Endereços ou em «Revisar fiscal» (activate:false).
+                      ENTREGA ≠ CADASTRAL — finalidades permanecem separadas no sync.
                     </p>
                   ) : null}
                   <h3 className="font-semibold mb-3">Endereço Principal (Fiscal)</h3>
                   {isHttpBackendMode && <ClienteLocaisRevisao clienteId={clienteBoundId || cliente?.id} groupId={groupId} empresaId={empresaAtual?.id} finalidade="FISCAL" allowReviewEdit />}
-                  <div className="grid grid-cols-4 gap-4">
+                  <fieldset
+                    disabled={isHttpBackendMode || formFieldsLocked}
+                    className="grid grid-cols-4 gap-4 min-w-0 border-0 p-0 m-0"
+                    data-endereco-principal-fonte={String(enderecoPrincipalDisplay?._fonte || 'master')}
+                    data-endereco-principal-local-id={String(enderecoPrincipalDisplay?._local_id || '')}
+                  >
                     <div>
                       <Label htmlFor="cep">CEP</Label>
                       <Input
                         id="cep"
-                        value={formData.endereco_principal?.cep || ""}
+                        type="text"
+                        inputMode="numeric"
+                        autoComplete="postal-code"
+                        spellCheck={false}
+                        value={enderecoPrincipalDisplay?.cep || ""}
                         readOnly={isHttpBackendMode}
                         disabled={isHttpBackendMode}
                         onChange={(e) => setFormData({
@@ -1787,7 +1919,7 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                             cep: e.target.value
                           }
                         })}
-                        placeholder="00000-000"
+                        placeholder="00000-000…"
                       />
                     </div>
 
@@ -1805,7 +1937,10 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                       <Label htmlFor="logradouro">Logradouro</Label>
                       <Input
                         id="logradouro"
-                        value={formData.endereco_principal?.logradouro || ""}
+                        type="text"
+                        autoComplete="address-line1"
+                        spellCheck={false}
+                        value={enderecoPrincipalDisplay?.logradouro || ""}
                         readOnly={isHttpBackendMode}
                         disabled={isHttpBackendMode}
                         onChange={(e) => setFormData({
@@ -1815,6 +1950,7 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                             logradouro: e.target.value
                           }
                         })}
+                        placeholder="Logradouro…"
                       />
                     </div>
 
@@ -1822,7 +1958,11 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                       <Label htmlFor="numero">Número</Label>
                       <Input
                         id="numero"
-                        value={formData.endereco_principal?.numero || ""}
+                        type="text"
+                        inputMode="text"
+                        autoComplete="address-line2"
+                        spellCheck={false}
+                        value={enderecoPrincipalDisplay?.numero || ""}
                         readOnly={isHttpBackendMode}
                         disabled={isHttpBackendMode}
                         onChange={(e) => setFormData({
@@ -1832,6 +1972,7 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                             numero: e.target.value
                           }
                         })}
+                        placeholder="Nº…"
                       />
                     </div>
 
@@ -1839,7 +1980,10 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                       <Label htmlFor="bairro">Bairro</Label>
                       <Input
                         id="bairro"
-                        value={formData.endereco_principal?.bairro || ""}
+                        type="text"
+                        autoComplete="address-level3"
+                        spellCheck={false}
+                        value={enderecoPrincipalDisplay?.bairro || ""}
                         readOnly={isHttpBackendMode}
                         disabled={isHttpBackendMode}
                         onChange={(e) => setFormData({
@@ -1849,6 +1993,7 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                             bairro: e.target.value
                           }
                         })}
+                        placeholder="Bairro…"
                       />
                     </div>
 
@@ -1856,7 +2001,10 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                       <Label htmlFor="cidade">Cidade</Label>
                       <Input
                         id="cidade"
-                        value={formData.endereco_principal?.cidade || ""}
+                        type="text"
+                        autoComplete="address-level2"
+                        spellCheck={false}
+                        value={enderecoPrincipalDisplay?.cidade || ""}
                         readOnly={isHttpBackendMode}
                         disabled={isHttpBackendMode}
                         onChange={(e) => setFormData({
@@ -1866,6 +2014,7 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                             cidade: e.target.value
                           }
                         })}
+                        placeholder="Cidade…"
                       />
                     </div>
 
@@ -1873,7 +2022,10 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                       <Label htmlFor="estado">UF</Label>
                       <Input
                         id="estado"
-                        value={formData.endereco_principal?.estado || ""}
+                        type="text"
+                        autoComplete="address-level1"
+                        spellCheck={false}
+                        value={enderecoPrincipalDisplay?.estado || ""}
                         readOnly={isHttpBackendMode}
                         disabled={isHttpBackendMode}
                         onChange={(e) => setFormData({
@@ -1884,11 +2036,16 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                           }
                         })}
                         maxLength={2}
+                        placeholder="UF…"
                       />
                     </div>
-                  </div>
+                  </fieldset>
                 </div>
 
+                <fieldset
+                  disabled={formFieldsLocked}
+                  className="col-span-2 grid grid-cols-2 gap-4 min-w-0 border-0 p-0 m-0"
+                >
                 <div>
                   <Label htmlFor="regiao_atendimento_id">Região de Atendimento</Label>
                   <Select 
@@ -1903,7 +2060,7 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                     }}
                   >
                     <SelectTrigger id="regiao_atendimento_id">
-                      <SelectValue placeholder="Selecione a região" />
+                      <SelectValue placeholder="Selecione a região…" />
                     </SelectTrigger>
                     <SelectContent className="z-[99999]">
                       {regioes.filter(r => r.ativo).map((regiao) => (
@@ -1931,7 +2088,7 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                     }}
                   >
                     <SelectTrigger id="vendedor_responsavel_id" className={!cliente?.id && formData.vendedor_responsavel_id ? 'border-green-300 bg-green-50' : ''}>
-                      <SelectValue placeholder="Selecione..." />
+                      <SelectValue placeholder="Selecione…" />
                     </SelectTrigger>
                     <SelectContent className="z-[99999]">
                       {colaboradores.filter(c => c.departamento === 'Comercial').map(c => (
@@ -1962,7 +2119,7 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                     }}
                   >
                     <SelectTrigger id="indicador_id" className="w-full">
-                      <SelectValue placeholder="Quem indicou este cliente?" />
+                      <SelectValue placeholder="Quem indicou este cliente?…" />
                     </SelectTrigger>
                     <SelectContent className="z-[99999]">
                      <SelectItem value={null}>
@@ -2046,6 +2203,7 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                     rows={3}
                   />
                 </div>
+                </fieldset>
               </div>
             </TabsContent>
 
@@ -2078,13 +2236,18 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                   não exibidos como contato válido.
                 </p>
               )}
-              <GerenciarContatosClienteForm
-                contatos={contatosViewForUi}
-                onChange={applyContatosDraft}
-                commitMode="draft"
-                assertScopeCurrent={assertFormScopeCurrent}
-                persistBusy={isSaving || saveMutation.isPending}
-              />
+              <fieldset
+                disabled={formFieldsLocked}
+                className="min-w-0 border-0 p-0 m-0"
+              >
+                <GerenciarContatosClienteForm
+                  contatos={contatosViewForUi}
+                  onChange={applyContatosDraft}
+                  commitMode="draft"
+                  assertScopeCurrent={assertFormScopeCurrent}
+                  persistBusy={isSaving || saveMutation.isPending}
+                />
+              </fieldset>
             </TabsContent>
 
             <TabsContent value="enderecos" className="m-0 mt-4" data-cadastro-commit="draft">
@@ -2093,16 +2256,21 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                   Edite o local pela finalidade cadastrada. As alterações são gravadas ao salvar o cliente.
                 </p>
               )}
-              <GerenciarEnderecosClienteForm
-                enderecos={locaisViewForUi}
-                title={isHttpBackendMode ? "Endereços do cliente" : undefined}
-                onChange={applyEnderecosDraft}
-                commitMode="draft"
-                assertScopeCurrent={assertFormScopeCurrent}
-                persistBusy={isSaving || saveMutation.isPending}
-                loadStatus={locaisOperacionalLoadStatus}
-                reviewPendingHint={revisaoEntregaTotal}
-              />
+              <fieldset
+                disabled={formFieldsLocked}
+                className="min-w-0 border-0 p-0 m-0"
+              >
+                <GerenciarEnderecosClienteForm
+                  enderecos={locaisViewForUi}
+                  title={isHttpBackendMode ? "Endereços do cliente" : undefined}
+                  onChange={applyEnderecosDraft}
+                  commitMode="draft"
+                  assertScopeCurrent={assertFormScopeCurrent}
+                  persistBusy={isSaving || saveMutation.isPending}
+                  loadStatus={locaisOperacionalLoadStatus}
+                  reviewPendingHint={revisaoEntregaTotal}
+                />
+              </fieldset>
               {isHttpBackendMode && <ClienteLocaisRevisao clienteId={clienteBoundId || cliente?.id} groupId={groupId} empresaId={empresaAtual?.id} finalidade="ENTREGA" allowReviewEdit onOpenDraft={openLocalDraftFromReview} onReviewMeta={({ total, error }) => setRevisaoEntregaTotal(error ? null : total)} />}
             </TabsContent>
 
@@ -2130,12 +2298,15 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                 </CardContent>
               </Card>
 
-              <div className="grid grid-cols-2 gap-4">
+              <fieldset
+                disabled={formFieldsLocked}
+                className="grid grid-cols-2 gap-4 min-w-0 border-0 p-0 m-0"
+              >
                 <div>
                   <Label htmlFor="limite_credito">Limite de Crédito (R$)</Label>
                   <Input
                     id="limite_credito"
-                    type="number"
+                    type="number" inputMode="decimal"
                     step="0.01"
                     value={formData.condicao_comercial?.limite_credito || 0}
                     onChange={(e) => setFormData({
@@ -2152,7 +2323,7 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                   <Label htmlFor="limite_utilizado">Limite Utilizado (R$)</Label>
                   <Input
                     id="limite_utilizado"
-                    type="number"
+                    type="number" inputMode="decimal"
                     step="0.01"
                     value={formData.condicao_comercial?.limite_credito_utilizado || 0}
                     onChange={(e) => setFormData({
@@ -2184,7 +2355,7 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                     }}
                   >
                     <SelectTrigger id="tabela_preco_id">
-                      <SelectValue placeholder="Selecione..." />
+                      <SelectValue placeholder="Selecione…" />
                     </SelectTrigger>
                     <SelectContent className="z-[99999]">
                       {tabelasPreco.filter(t => t.ativo).map(t => (
@@ -2213,7 +2384,7 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                     }}
                   >
                     <SelectTrigger id="forma_pagamento_padrao_id">
-                      <SelectValue placeholder="Selecione..." />
+                      <SelectValue placeholder="Selecione…" />
                     </SelectTrigger>
                     <SelectContent className="z-[99999]">
                       {formasPagamento.filter(f => f.ativa).map(f => (
@@ -2256,7 +2427,7 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                   <Label htmlFor="percentual_desconto">Desconto Padrão (%)</Label>
                   <Input
                     id="percentual_desconto"
-                    type="number"
+                    type="number" inputMode="decimal"
                     step="0.01"
                     min="0"
                     max="100"
@@ -2300,7 +2471,7 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                     </div>
                   </>
                 )}
-              </div>
+              </fieldset>
             </TabsContent>
 
             <TabsContent value="fiscal" className="space-y-6 m-0 mt-4">
@@ -2322,7 +2493,10 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                 </Card>
               )}
 
-              <div className="grid grid-cols-2 gap-4">
+              <fieldset
+                disabled={formFieldsLocked}
+                className="grid grid-cols-2 gap-4 min-w-0 border-0 p-0 m-0"
+              >
                 <div>
                   <Label htmlFor="regime_tributario">Regime Tributário</Label>
                   <Select
@@ -2440,12 +2614,19 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                     rows={3}
                   />
                 </div>
-              </div>
+              </fieldset>
             </TabsContent>
 
             <TabsContent value="historico" className="m-0 mt-4">
               {cliente?.id ? (
                 <div className="space-y-6">
+                  <Suspense fallback={<div className="h-24 rounded-xl bg-white/40 backdrop-blur animate-pulse" />}>
+                    <ClienteHistoricoPedidosSection
+                      clienteId={clienteBoundId || cliente?.id}
+                      clienteNome={formData.nome || formData.razao_social || ""}
+                      isOpen={activeTab === "historico"}
+                    />
+                  </Suspense>
                   <Suspense fallback={<div className="h-24 rounded-xl bg-white/40 backdrop-blur animate-pulse" />}>
                     <ResumoHistorico clienteId={clienteBoundId || cliente?.id} />
                   </Suspense>
@@ -2483,7 +2664,7 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                 <p className="text-sm text-slate-500 mb-4">
                   Arraste arquivos ou clique para fazer upload
                 </p>
-                <Button variant="outline" disabled={isHttpBackendMode} title={isHttpBackendMode ? 'Anexos HTTP aguardam BFF' : undefined}>
+                <Button variant="outline" disabled={isHttpBackendMode || formFieldsLocked} title={isHttpBackendMode ? 'Anexos HTTP aguardam BFF' : formFieldsLocked ? 'Modo somente leitura' : undefined}>
                   Selecionar Arquivos
                 </Button>
               </div>
@@ -2544,6 +2725,7 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
   return (
     <Dialog open={isOpen} onOpenChange={onCloseNorm}>
       <DialogContent className="max-w-[95vw] max-h-[95vh] w-full h-full flex flex-col p-0 overflow-hidden">
+        <DialogTitle className="sr-only">Cadastro completo de cliente</DialogTitle>
         {content}
       </DialogContent>
     </Dialog>

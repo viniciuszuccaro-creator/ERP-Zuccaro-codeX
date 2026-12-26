@@ -192,7 +192,7 @@ export default function AdicionarItemRevendaModal({
 
   const handleAdicionarItem = () => {
     if (!acaoHabilitada) {
-      alert("Selecione um contexto de grupo/empresa e confirme permissao para alterar pedido comercial.");
+      alert("Selecione um contexto de grupo/empresa e confirme permissão para alterar pedido comercial.");
       return;
     }
 
@@ -304,7 +304,7 @@ export default function AdicionarItemRevendaModal({
             <Alert className="border-amber-200 bg-amber-50" data-context-required="true" data-permission="Estoque.Produto.visualizar">
               <AlertCircle className="h-4 w-4 text-amber-600" />
               <AlertDescription className="text-amber-800">
-                Selecao de itens exige contexto de grupo/empresa e permissao para visualizar produtos.
+                Seleção de itens exige contexto de grupo/empresa e permissão para visualizar produtos.
               </AlertDescription>
             </Alert>
           )}
@@ -333,9 +333,9 @@ export default function AdicionarItemRevendaModal({
           )}
 
           <div>
-            <Label>Buscar Produto *</Label>
-            <Input
-              placeholder="Digite código, descrição ou código de barras..."
+            <Label htmlFor="adicionaritemreven-buscar-produto">Buscar Produto *</Label>
+            <Input id="adicionaritemreven-buscar-produto"
+              placeholder="Digite código, descrição ou código de barras…"
               value={searchTerm}
               onChange={(e) => {
                 setSearchTerm(e.target.value);
@@ -434,9 +434,9 @@ export default function AdicionarItemRevendaModal({
 
               <div className="grid grid-cols-3 gap-4">
                 <div>
-                  <Label>Quantidade *</Label>
-                  <Input
-                    type="number"
+                  <Label htmlFor="adicionaritemreven-quantidade">Quantidade *</Label>
+                  <Input id="adicionaritemreven-quantidade"
+                    type="number" inputMode="decimal"
                     min="0.01"
                     step="0.01"
                     value={quantidade}
@@ -445,9 +445,9 @@ export default function AdicionarItemRevendaModal({
                 </div>
 
                 <div>
-                  <Label>Desconto (%) - Adicional</Label>
-                  <Input
-                    type="number"
+                  <Label htmlFor="adicionaritemreven-desconto-adicional">Desconto (%) - Adicional</Label>
+                  <Input id="adicionaritemreven-desconto-adicional"
+                    type="number" inputMode="decimal"
                     min="0"
                     max="100"
                     step="0.01"
@@ -460,9 +460,9 @@ export default function AdicionarItemRevendaModal({
                 </div>
 
                 <div>
-                  <Label>Desconto (R$) - Adicional</Label>
-                  <Input
-                    type="number"
+                  <Label htmlFor="adicionaritemreven-desconto-r-adicional">Desconto (R$) - Adicional</Label>
+                  <Input id="adicionaritemreven-desconto-r-adicional"
+                    type="number" inputMode="decimal"
                     min="0"
                     step="0.01"
                     value={descontoValor}
@@ -611,11 +611,11 @@ export default function AdicionarItemRevendaModal({
 
               {margemVioladaEfetiva && (
                 <div>
-                  <Label className="text-red-600">Justificativa do Desconto *</Label>
-                  <Textarea
+                  <Label htmlFor="adicionaritemreven-justificativa-do-desconto" className="text-red-600">Justificativa do Desconto *</Label>
+                  <Textarea id="adicionaritemreven-justificativa-do-desconto"
                     value={justificativaDesconto}
                     onChange={(e) => setJustificativaDesconto(e.target.value)}
-                    placeholder="Explique o motivo do desconto acima do permitido..."
+                    placeholder="Explique o motivo do desconto acima do permitido…"
                     className="border-red-300"
                     rows={3}
                   />
@@ -623,11 +623,11 @@ export default function AdicionarItemRevendaModal({
               )}
 
               <div>
-                <Label>Observações do Item</Label>
-                <Textarea
+                <Label htmlFor="adicionaritemreven-observacoes-do-item">Observações do Item</Label>
+                <Textarea id="adicionaritemreven-observacoes-do-item"
                   value={observacoes}
                   onChange={(e) => setObservacoes(e.target.value)}
-                  placeholder="Observações adicionais..."
+                  placeholder="Observações adicionais…"
                   rows={2}
                 />
               </div>

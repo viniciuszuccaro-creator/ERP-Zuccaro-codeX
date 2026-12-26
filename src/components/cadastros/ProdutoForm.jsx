@@ -380,7 +380,7 @@ Caso contrÃ¡rio, sugira:
 
   const handleSubmit = async (_, __) => {
     if (!podeSalvar) {
-      toast.error(dadosIniciais?.id ? "Sem permissao para editar produtos." : "Sem permissao para criar produtos.");
+      toast.error(dadosIniciais?.id ? "Sem permissão para editar produtos." : "Sem permissão para criar produtos.");
       return;
     }
     if (!contextoValido) {
@@ -390,7 +390,7 @@ Caso contrÃ¡rio, sugira:
 
     const payload = buildPayload();
     if (!payload.descricao) {
-      toast.error("Descricao do produto e obrigatoria.");
+      toast.error("Descrição do produto é obrigatória.");
       return;
     }
     onSubmit(payload);
@@ -411,7 +411,7 @@ Caso contrÃ¡rio, sugira:
               <Switch
                 checked={modoManual}
                 onCheckedChange={setModoManual}
-              />
+                aria-label="Preencher manualmente (ignorar IA)" />
             </div>
           </div>
         </AlertDescription>
@@ -495,8 +495,8 @@ Caso contrÃ¡rio, sugira:
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label>CÃ³digo/SKU</Label>
-              <Input
+              <Label htmlFor="produto-codigo-sku">Código/SKU</Label>
+              <Input id="produto-codigo-sku"
                 value={formData.codigo}
                 onChange={(e) => setFormData(prev => ({...prev, codigo: e.target.value}))}
                 placeholder="SKU-001"
@@ -504,14 +504,14 @@ Caso contrÃ¡rio, sugira:
             </div>
 
             <div>
-              <Label>Tipo de Item</Label>
+              <Label htmlFor="produto-tipo-de-item">Tipo de Item</Label>
               <Select value={formData.tipo_item} onValueChange={(v) => {
                 setFormData(prev => ({...prev, tipo_item: v}));
                 if (isProdutoMateriaPrima(v)) {
                   setModoManual(false);
                 }
               }}>
-                <SelectTrigger>
+                <SelectTrigger id="produto-tipo-de-item">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -606,7 +606,7 @@ Caso contrÃ¡rio, sugira:
               }));
             }
           }}
-        />
+          aria-label="Ã‰ uma Bitola de AÃ§o?" />
       </div>
 
       {/* SEÃ‡ÃƒO 3: CAMPOS DE BITOLA */}
@@ -617,9 +617,9 @@ Caso contrÃ¡rio, sugira:
 
             <div className="grid grid-cols-3 gap-4">
               <div>
-                <Label>DiÃ¢metro (mm) *</Label>
-                <Input
-                  type="number"
+                <Label htmlFor="produto-dia-metro-mm">DiÃ¢metro (mm) *</Label>
+                <Input id="produto-dia-metro-mm"
+                  type="number" inputMode="decimal"
                   step="0.1"
                   value={formData.bitola_diametro_mm}
                   onChange={(e) => setFormData(prev => ({...prev, bitola_diametro_mm: parseFloat(e.target.value) || 0}))}
@@ -628,9 +628,9 @@ Caso contrÃ¡rio, sugira:
               </div>
 
               <div>
-                <Label>Peso TeÃ³rico (kg/m) *</Label>
-                <Input
-                  type="number"
+                <Label htmlFor="produto-peso-tea3rico-kg-m">Peso TeÃ³rico (kg/m) *</Label>
+                <Input id="produto-peso-tea3rico-kg-m"
+                  type="number" inputMode="decimal"
                   step="0.001"
                   value={formData.peso_teorico_kg_m}
                   onChange={(e) => setFormData(prev => ({...prev, peso_teorico_kg_m: parseFloat(e.target.value) || 0}))}
@@ -640,9 +640,9 @@ Caso contrÃ¡rio, sugira:
               </div>
 
               <div>
-                <Label>Tipo de AÃ§o</Label>
+                <Label htmlFor="produto-tipo-de-aa-o">Tipo de AÃ§o</Label>
                 <Select value={formData.tipo_aco} onValueChange={(v) => setFormData(prev => ({...prev, tipo_aco: v}))}>
-                  <SelectTrigger>
+                  <SelectTrigger id="produto-tipo-de-aa-o">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -654,9 +654,9 @@ Caso contrÃ¡rio, sugira:
               </div>
 
               <div className="col-span-3">
-                <Label>Comprimento PadrÃ£o da Barra (metros)</Label>
-                <Input
-                  type="number"
+                <Label htmlFor="produto-comprimento-padra-o-da-barra-metros">Comprimento PadrÃ£o da Barra (metros)</Label>
+                <Input id="produto-comprimento-padra-o-da-barra-metros"
+                  type="number" inputMode="decimal"
                   step="0.1"
                   value={formData.comprimento_barra_padrao_m}
                   onChange={(e) => setFormData(prev => ({...prev, comprimento_barra_padrao_m: parseFloat(e.target.value) || 12}))}
@@ -703,9 +703,9 @@ Caso contrÃ¡rio, sugira:
           </Alert>
 
           <div>
-            <Label>Unidade Principal (RelatÃ³rios e Dashboard)</Label>
+            <Label htmlFor="produto-unidade-principal-relata3rios-e-dashboard">Unidade Principal (RelatÃ³rios e Dashboard)</Label>
             <Select value={formData.unidade_principal} onValueChange={(v) => setFormData(prev => ({...prev, unidade_principal: v}))}>
-              <SelectTrigger>
+              <SelectTrigger id="produto-unidade-principal-relata3rios-e-dashboard">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -774,9 +774,9 @@ Caso contrÃ¡rio, sugira:
           <div className="grid grid-cols-3 gap-4">
             <ProtectedField module="Estoque" submodule="Produto" tab="Precificacao" field="custo_aquisicao" action="visualizar" asText>
               <div>
-                <Label>Custo AquisiÃ§Ã£o</Label>
-                <Input
-                  type="number"
+                <Label htmlFor="produto-custo-aquisia-a-o">Custo AquisiÃ§Ã£o</Label>
+                <Input id="produto-custo-aquisia-a-o"
+                  type="number" inputMode="decimal"
                   step="0.01"
                   value={formData.custo_aquisicao}
                   onChange={(e) => setFormData(prev => ({...prev, custo_aquisicao: parseFloat(e.target.value) || 0}))}
@@ -786,9 +786,9 @@ Caso contrÃ¡rio, sugira:
             </ProtectedField>
 
             <div>
-              <Label>PreÃ§o Venda</Label>
-              <Input
-                type="number"
+              <Label htmlFor="produto-prea-o-venda">PreÃ§o Venda</Label>
+              <Input id="produto-prea-o-venda"
+                type="number" inputMode="decimal"
                 step="0.01"
                 value={formData.preco_venda}
                 onChange={(e) => setFormData(prev => ({...prev, preco_venda: parseFloat(e.target.value) || 0}))}
@@ -798,9 +798,9 @@ Caso contrÃ¡rio, sugira:
 
             <ProtectedField module="Estoque" submodule="Produto" tab="Precificacao" field="margem_percentual" action="visualizar" asText>
               <div>
-                <Label>Margem (%)</Label>
-                <Input
-                  type="number"
+                <Label htmlFor="produto-margem">Margem (%)</Label>
+                <Input id="produto-margem"
+                  type="number" inputMode="decimal"
                   value={formData.custo_aquisicao > 0 ? (((formData.preco_venda - formData.custo_aquisicao) / formData.custo_aquisicao) * 100).toFixed(2) : 0}
                   disabled
                   className="bg-slate-100"
@@ -827,9 +827,9 @@ Caso contrÃ¡rio, sugira:
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label>Peso LÃ­quido (kg)</Label>
-              <Input
-                type="number"
+              <Label htmlFor="produto-peso-la-quido-kg">Peso LÃ­quido (kg)</Label>
+              <Input id="produto-peso-la-quido-kg"
+                type="number" inputMode="decimal"
                 step="0.001"
                 value={formData.peso_liquido_kg}
                 onChange={(e) => setFormData(prev => ({...prev, peso_liquido_kg: parseFloat(e.target.value) || 0}))}
@@ -839,9 +839,9 @@ Caso contrÃ¡rio, sugira:
             </div>
 
             <div>
-              <Label>Peso Bruto (kg)</Label>
-              <Input
-                type="number"
+              <Label htmlFor="produto-peso-bruto-kg">Peso Bruto (kg)</Label>
+              <Input id="produto-peso-bruto-kg"
+                type="number" inputMode="decimal"
                 step="0.001"
                 value={formData.peso_bruto_kg}
                 onChange={(e) => setFormData(prev => ({...prev, peso_bruto_kg: parseFloat(e.target.value) || 0}))}
@@ -853,9 +853,9 @@ Caso contrÃ¡rio, sugira:
 
           <div className="grid grid-cols-4 gap-4">
             <div>
-              <Label>Altura (cm)</Label>
-              <Input
-                type="number"
+              <Label htmlFor="produto-altura-cm">Altura (cm)</Label>
+              <Input id="produto-altura-cm"
+                type="number" inputMode="decimal"
                 step="0.1"
                 value={formData.altura_cm}
                 onChange={(e) => setFormData(prev => ({...prev, altura_cm: parseFloat(e.target.value) || 0}))}
@@ -864,9 +864,9 @@ Caso contrÃ¡rio, sugira:
             </div>
 
             <div>
-              <Label>Largura (cm)</Label>
-              <Input
-                type="number"
+              <Label htmlFor="produto-largura-cm">Largura (cm)</Label>
+              <Input id="produto-largura-cm"
+                type="number" inputMode="decimal"
                 step="0.1"
                 value={formData.largura_cm}
                 onChange={(e) => setFormData(prev => ({...prev, largura_cm: parseFloat(e.target.value) || 0}))}
@@ -875,9 +875,9 @@ Caso contrÃ¡rio, sugira:
             </div>
 
             <div>
-              <Label>Comprimento (cm)</Label>
-              <Input
-                type="number"
+              <Label htmlFor="produto-comprimento-cm">Comprimento (cm)</Label>
+              <Input id="produto-comprimento-cm"
+                type="number" inputMode="decimal"
                 step="0.1"
                 value={formData.comprimento_cm}
                 onChange={(e) => setFormData(prev => ({...prev, comprimento_cm: parseFloat(e.target.value) || 0}))}
@@ -886,9 +886,9 @@ Caso contrÃ¡rio, sugira:
             </div>
 
             <div>
-              <Label>Volume (mÂ³)</Label>
-              <Input
-                type="number"
+              <Label htmlFor="produto-volume-ma3">Volume (mÂ³)</Label>
+              <Input id="produto-volume-ma3"
+                type="number" inputMode="numeric"
                 value={formData.volume_m3?.toFixed(6) || 0}
                 disabled
                 className="bg-slate-100"
@@ -919,7 +919,7 @@ Caso contrÃ¡rio, sugira:
         <CardContent className="p-4 space-y-4">
           <div className="grid grid-cols-2 gap-4 items-end">
             <div>
-              <Label htmlFor="ncm">NCM (CÃ³digo Fiscal)</Label>
+              <Label htmlFor="ncm">NCM (Código Fiscal)</Label>
               <Input
                 id="ncm"
                 value={formData.ncm || ""}
@@ -969,9 +969,9 @@ Caso contrÃ¡rio, sugira:
           </div>
 
           <div>
-            <Label>Status do Produto</Label>
+            <Label htmlFor="produto-status-do-produto">Status do Produto</Label>
             <Select value={formData.status} onValueChange={(v) => setFormData(prev => ({...prev, status: v}))}>
-              <SelectTrigger>
+              <SelectTrigger id="produto-status-do-produto">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

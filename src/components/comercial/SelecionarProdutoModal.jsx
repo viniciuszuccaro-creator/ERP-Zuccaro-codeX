@@ -52,9 +52,13 @@ export default function SelecionarProdutoModal({ isOpen, onClose, onSelect }) {
 
         <div className="w-full h-full space-y-4">
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-5 h-5" />
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-5 h-5" aria-hidden />
             <Input
-              placeholder="Buscar por código ou descrição..."
+              type="search"
+              autoComplete="off"
+              spellCheck={false}
+              aria-label="Buscar produto por código ou descrição"
+              placeholder="Buscar por código ou descrição…"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="pl-10"
@@ -66,7 +70,7 @@ export default function SelecionarProdutoModal({ isOpen, onClose, onSelect }) {
           </div>
 
           <div className="border rounded-lg overflow-hidden max-h-[60vh] overflow-y-auto">
-            <Table>
+            <Table aria-label="Tabela Selecionar Produto Modal">
               <TableHeader className="bg-slate-50 sticky top-0">
                 <TableRow>
                   <TableHead>Código</TableHead>
@@ -127,7 +131,7 @@ export default function SelecionarProdutoModal({ isOpen, onClose, onSelect }) {
             {produtosFiltrados.length === 0 && (
               <div className="text-center py-12">
                 <Package className="w-12 h-12 text-slate-400 mx-auto mb-3" />
-                <p className="text-slate-500">Nenhum produto encontrado</p>
+                <p className="text-slate-500" role="status" aria-live="polite">Nenhum produto encontrado</p>
               </div>
             )}
           </div>

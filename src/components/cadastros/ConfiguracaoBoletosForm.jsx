@@ -48,7 +48,7 @@ export default function ConfiguracaoBoletosForm({ config, item, data, initialDat
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!podeSalvar) {
-      alert(dadosIniciais?.id ? "Sem permissao para editar configuracao de boletos." : "Sem permissao para criar configuracao de boletos.");
+      alert(dadosIniciais?.id ? "Sem permissão para editar configuracao de boletos." : "Sem permissão para criar configuracao de boletos.");
       return;
     }
     if (!contextoValido) {
@@ -75,7 +75,7 @@ export default function ConfiguracaoBoletosForm({ config, item, data, initialDat
     };
 
     if (!payload.provedor || !payload.api_key) {
-      alert("Provedor e API Key sao obrigatorios.");
+      alert("Provedor e API Key são obrigatórios.");
       return;
     }
 
@@ -94,15 +94,15 @@ export default function ConfiguracaoBoletosForm({ config, item, data, initialDat
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <DollarSign className="w-5 h-5 text-green-600" />
-            Configuracao Boletos & PIX
+            Configuração Boletos & PIX
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <Label>Provedor *</Label>
+              <Label htmlFor="configuracaobole-provedor">Provedor *</Label>
               <Select value={formData.provedor} onValueChange={(val) => setFormData({ ...formData, provedor: val })} disabled={!podeSalvar}>
-                <SelectTrigger data-permission="Sistema.Boletos.editar" data-action="selecionar-provedor-boletos" data-sensitive>
+                <SelectTrigger data-permission="Sistema.Boletos.editar" data-action="selecionar-provedor-boletos" data-sensitive id="configuracaobole-provedor">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -116,57 +116,57 @@ export default function ConfiguracaoBoletosForm({ config, item, data, initialDat
             </div>
 
             <div>
-              <Label>Ambiente</Label>
+              <Label htmlFor="configuracaobole-ambiente">Ambiente</Label>
               <Select value={formData.ambiente} onValueChange={(val) => setFormData({ ...formData, ambiente: val })} disabled={!podeSalvar}>
-                <SelectTrigger data-permission="Sistema.Boletos.editar" data-action="selecionar-ambiente-boletos" data-sensitive>
+                <SelectTrigger data-permission="Sistema.Boletos.editar" data-action="selecionar-ambiente-boletos" data-sensitive id="configuracaobole-ambiente">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="Sandbox">Sandbox (Testes)</SelectItem>
-                  <SelectItem value="Producao">Producao</SelectItem>
+                  <SelectItem value="Producao">Produção</SelectItem>
                 </SelectContent>
               </Select>
             </div>
           </div>
 
           <div>
-            <Label>URL da API</Label>
-            <Input value={formData.api_url} onChange={(e) => setFormData({ ...formData, api_url: e.target.value })} placeholder="https://www.asaas.com/api/v3" disabled={!podeSalvar} data-permission="Sistema.Boletos.editar" data-action="editar-url-api-boletos" data-sensitive />
+            <Label htmlFor="configuracaoboleto-url-da-api">URL da API</Label>
+            <Input id="configuracaoboleto-url-da-api" value={formData.api_url} onChange={(e) => setFormData({ ...formData, api_url: e.target.value })} placeholder="https://www.asaas.com/api/v3…" disabled={!podeSalvar} data-permission="Sistema.Boletos.editar" data-action="editar-url-api-boletos" data-sensitive />
           </div>
 
           <div>
-            <Label>API Key *</Label>
-            <Input type="password" value={formData.api_key} onChange={(e) => setFormData({ ...formData, api_key: e.target.value })} placeholder="Insira a chave da API" disabled={!podeSalvar} data-permission="Sistema.Boletos.editar" data-action="editar-api-key-boletos" data-sensitive />
+            <Label htmlFor="configuracaoboleto-api-key">API Key *</Label>
+            <Input id="configuracaoboleto-api-key" type="password" autoComplete="off" value={formData.api_key} onChange={(e) => setFormData({ ...formData, api_key: e.target.value })} placeholder="Insira a chave da API…" disabled={!podeSalvar} data-permission="Sistema.Boletos.editar" data-action="editar-api-key-boletos" data-sensitive />
           </div>
 
           <div>
-            <Label>Wallet ID</Label>
-            <Input value={formData.wallet_id} onChange={(e) => setFormData({ ...formData, wallet_id: e.target.value })} placeholder="ID da carteira (se aplicavel)" disabled={!podeSalvar} data-permission="Sistema.Boletos.editar" data-action="editar-wallet-boletos" data-sensitive />
+            <Label htmlFor="configuracaoboleto-wallet-id">Wallet ID</Label>
+            <Input id="configuracaoboleto-wallet-id" value={formData.wallet_id} onChange={(e) => setFormData({ ...formData, wallet_id: e.target.value })} placeholder="ID da carteira (se aplicável)…" disabled={!podeSalvar} data-permission="Sistema.Boletos.editar" data-action="editar-wallet-boletos" data-sensitive />
           </div>
 
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div><Label>Dias Vencimento</Label><Input type="number" value={formData.dias_vencimento_padrao} onChange={(e) => setFormData({ ...formData, dias_vencimento_padrao: parseInt(e.target.value, 10) })} disabled={!podeSalvar} data-permission="Sistema.Boletos.editar" data-action="editar-dias-vencimento" data-sensitive /></div>
-            <div><Label>Multa (%)</Label><Input type="number" step="0.01" value={formData.multa_percentual} onChange={(e) => setFormData({ ...formData, multa_percentual: parseFloat(e.target.value) })} disabled={!podeSalvar} data-permission="Sistema.Boletos.editar" data-action="editar-multa-boletos" data-sensitive /></div>
-            <div><Label>Juros/Dia (%)</Label><Input type="number" step="0.001" value={formData.juros_diario_percentual} onChange={(e) => setFormData({ ...formData, juros_diario_percentual: parseFloat(e.target.value) })} disabled={!podeSalvar} data-permission="Sistema.Boletos.editar" data-action="editar-juros-boletos" data-sensitive /></div>
-            <div><Label>Desc. Antec. (%)</Label><Input type="number" step="0.01" value={formData.desconto_antecipacao_percentual} onChange={(e) => setFormData({ ...formData, desconto_antecipacao_percentual: parseFloat(e.target.value) })} disabled={!podeSalvar} data-permission="Sistema.Boletos.editar" data-action="editar-desconto-boletos" data-sensitive /></div>
+            <div><Label htmlFor="configuracaoboleto-dias-vencimento">Dias Vencimento</Label><Input id="configuracaoboleto-dias-vencimento" type="number" inputMode="numeric" value={formData.dias_vencimento_padrao} onChange={(e) => setFormData({ ...formData, dias_vencimento_padrao: parseInt(e.target.value, 10) })} disabled={!podeSalvar} data-permission="Sistema.Boletos.editar" data-action="editar-dias-vencimento" data-sensitive /></div>
+            <div><Label htmlFor="configuracaoboleto-multa">Multa (%)</Label><Input id="configuracaoboleto-multa" type="number" inputMode="decimal" step="0.01" value={formData.multa_percentual} onChange={(e) => setFormData({ ...formData, multa_percentual: parseFloat(e.target.value) })} disabled={!podeSalvar} data-permission="Sistema.Boletos.editar" data-action="editar-multa-boletos" data-sensitive /></div>
+            <div><Label htmlFor="configuracaoboleto-juros-dia">Juros/Dia (%)</Label><Input id="configuracaoboleto-juros-dia" type="number" inputMode="decimal" step="0.001" value={formData.juros_diario_percentual} onChange={(e) => setFormData({ ...formData, juros_diario_percentual: parseFloat(e.target.value) })} disabled={!podeSalvar} data-permission="Sistema.Boletos.editar" data-action="editar-juros-boletos" data-sensitive /></div>
+            <div><Label htmlFor="configuracaoboleto-desc-antec">Desc. Antec. (%)</Label><Input id="configuracaoboleto-desc-antec" type="number" inputMode="decimal" step="0.01" value={formData.desconto_antecipacao_percentual} onChange={(e) => setFormData({ ...formData, desconto_antecipacao_percentual: parseFloat(e.target.value) })} disabled={!podeSalvar} data-permission="Sistema.Boletos.editar" data-action="editar-desconto-boletos" data-sensitive /></div>
           </div>
 
           <div>
-            <Label>Webhook URL</Label>
-            <Input value={formData.webhook_url} onChange={(e) => setFormData({ ...formData, webhook_url: e.target.value })} placeholder="https://seusite.com/webhook/pagamentos" disabled={!podeSalvar} data-permission="Sistema.Boletos.editar" data-action="editar-webhook-boletos" data-sensitive />
+            <Label htmlFor="configuracaoboleto-webhook-url">Webhook URL</Label>
+            <Input id="configuracaoboleto-webhook-url" value={formData.webhook_url} onChange={(e) => setFormData({ ...formData, webhook_url: e.target.value })} placeholder="https://seusite.com/webhook/pagamentos…" disabled={!podeSalvar} data-permission="Sistema.Boletos.editar" data-action="editar-webhook-boletos" data-sensitive />
           </div>
 
           <div className="space-y-3 border-t pt-4">
-            <div className="flex items-center justify-between p-3 bg-slate-50 rounded"><Label>Gerar Boleto Automaticamente</Label><Switch checked={formData.gerar_boleto_automatico} onCheckedChange={(val) => setFormData({ ...formData, gerar_boleto_automatico: val })} disabled={!podeSalvar} data-permission="Sistema.Boletos.alterarStatus" data-action="alternar-boleto-automatico" data-sensitive /></div>
-            <div className="flex items-center justify-between p-3 bg-slate-50 rounded"><Label>Gerar PIX Automaticamente</Label><Switch checked={formData.gerar_pix_automatico} onCheckedChange={(val) => setFormData({ ...formData, gerar_pix_automatico: val })} disabled={!podeSalvar} data-permission="Sistema.Boletos.alterarStatus" data-action="alternar-pix-automatico" data-sensitive /></div>
-            <div className="flex items-center justify-between p-3 bg-slate-50 rounded"><Label>Enviar Email com Cobranca</Label><Switch checked={formData.enviar_email_cobranca} onCheckedChange={(val) => setFormData({ ...formData, enviar_email_cobranca: val })} disabled={!podeSalvar} data-permission="Sistema.Boletos.alterarStatus" data-action="alternar-email-cobranca" data-sensitive /></div>
-            <div className="flex items-center justify-between p-3 bg-slate-50 rounded"><Label>Enviar WhatsApp com Cobranca</Label><Switch checked={formData.enviar_whatsapp_cobranca} onCheckedChange={(val) => setFormData({ ...formData, enviar_whatsapp_cobranca: val })} disabled={!podeSalvar} data-permission="Sistema.Boletos.alterarStatus" data-action="alternar-whatsapp-cobranca" data-sensitive /></div>
-            <div className="flex items-center justify-between p-3 bg-slate-50 rounded"><Label>Configuracao Ativa</Label><Switch checked={formData.ativo} onCheckedChange={(val) => setFormData({ ...formData, ativo: val })} disabled={!podeSalvar} data-permission="Sistema.Boletos.alterarStatus" data-action="alternar-configuracao-boletos" data-sensitive /></div>
+            <div className="flex items-center justify-between p-3 bg-slate-50 rounded"><Label>Gerar Boleto Automaticamente</Label><Switch checked={formData.gerar_boleto_automatico} onCheckedChange={(val) => setFormData({ ...formData, gerar_boleto_automatico: val })} disabled={!podeSalvar} data-permission="Sistema.Boletos.alterarStatus" data-action="alternar-boleto-automatico" data-sensitive aria-label="Gerar Boleto Automaticamente" /></div>
+            <div className="flex items-center justify-between p-3 bg-slate-50 rounded"><Label>Gerar PIX Automaticamente</Label><Switch checked={formData.gerar_pix_automatico} onCheckedChange={(val) => setFormData({ ...formData, gerar_pix_automatico: val })} disabled={!podeSalvar} data-permission="Sistema.Boletos.alterarStatus" data-action="alternar-pix-automatico" data-sensitive aria-label="Gerar PIX Automaticamente" /></div>
+            <div className="flex items-center justify-between p-3 bg-slate-50 rounded"><Label>Enviar Email com Cobranca</Label><Switch checked={formData.enviar_email_cobranca} onCheckedChange={(val) => setFormData({ ...formData, enviar_email_cobranca: val })} disabled={!podeSalvar} data-permission="Sistema.Boletos.alterarStatus" data-action="alternar-email-cobranca" data-sensitive aria-label="Enviar Email com Cobranca" /></div>
+            <div className="flex items-center justify-between p-3 bg-slate-50 rounded"><Label>Enviar WhatsApp com Cobranca</Label><Switch checked={formData.enviar_whatsapp_cobranca} onCheckedChange={(val) => setFormData({ ...formData, enviar_whatsapp_cobranca: val })} disabled={!podeSalvar} data-permission="Sistema.Boletos.alterarStatus" data-action="alternar-whatsapp-cobranca" data-sensitive aria-label="Enviar WhatsApp com Cobranca" /></div>
+            <div className="flex items-center justify-between p-3 bg-slate-50 rounded"><Label>Configuração Ativa</Label><Switch checked={formData.ativo} onCheckedChange={(val) => setFormData({ ...formData, ativo: val })} disabled={!podeSalvar} data-permission="Sistema.Boletos.alterarStatus" data-action="alternar-configuracao-boletos" data-sensitive aria-label="Configuração Ativa" /></div>
           </div>
 
           <div>
-            <Label>Observacoes</Label>
-            <Textarea value={formData.observacoes} onChange={(e) => setFormData({ ...formData, observacoes: e.target.value })} rows={2} disabled={!podeSalvar} data-permission="Sistema.Boletos.editar" data-action="editar-observacoes-boletos" data-sensitive />
+            <Label htmlFor="configuracaoboleto-observacoes">Observações</Label>
+            <Textarea id="configuracaoboleto-observacoes" value={formData.observacoes} onChange={(e) => setFormData({ ...formData, observacoes: e.target.value })} rows={2} disabled={!podeSalvar} data-permission="Sistema.Boletos.editar" data-action="editar-observacoes-boletos" data-sensitive />
           </div>
         </CardContent>
       </Card>
@@ -187,7 +187,7 @@ export default function ConfiguracaoBoletosForm({ config, item, data, initialDat
           <div className="flex items-center gap-3 mb-6 pb-4 border-b">
             <DollarSign className="w-8 h-8 text-green-600" />
             <h2 className="text-2xl font-bold text-slate-900">
-              {dadosIniciais ? "Editar Configuracao Boletos & PIX" : "Nova Configuracao Boletos & PIX"}
+              {dadosIniciais ? "Editar Configuração Boletos & PIX" : "Nova Configuração Boletos & PIX"}
             </h2>
           </div>
           {form}

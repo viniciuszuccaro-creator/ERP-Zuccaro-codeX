@@ -102,7 +102,7 @@ export default function DetalhesEntregaView({
         sucesso: false,
         dadosNovos: { status_novo: novoStatus, motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada" },
       });
-      toast.error("Selecione contexto valido e confirme permissao para alterar a entrega.");
+      toast.error("Selecione contexto válido e confirme permissão para alterar a entrega.");
       return;
     }
 
@@ -110,12 +110,12 @@ export default function DetalhesEntregaView({
     let quantidadeParcial = null;
     if (precisaOcorrencia) {
       if (!canOcorrencia) {
-        toast.error("Sem permissao para registrar ocorrencia.");
+        toast.error("Sem permissão para registrar ocorrência.");
         return;
       }
       motivoOcorrencia = window.prompt("Informe o motivo da entrega frustrada:");
       if (!String(motivoOcorrencia || '').trim()) {
-        toast.error("Ocorrencia exige motivo.");
+        toast.error("Ocorrência exige motivo.");
         return;
       }
     }
@@ -123,7 +123,7 @@ export default function DetalhesEntregaView({
       const rawQty = window.prompt("Informe a quantidade entregue (parcial):");
       quantidadeParcial = Number(rawQty);
       if (!(quantidadeParcial > 0)) {
-        toast.error("Quantidade entregue obrigatoria na entrega parcial.");
+        toast.error("Quantidade entregue obrigatória na entrega parcial.");
         return;
       }
     }
@@ -336,7 +336,7 @@ export default function DetalhesEntregaView({
         <Card className="mb-3 bg-red-50 border-red-300">
           <CardContent className="p-3 text-sm text-red-800">
             <p className="font-semibold">Acoes sensiveis bloqueadas</p>
-            <p>{!contextoValido ? "Selecione grupo/empresa para alterar esta entrega." : "Seu perfil nao tem permissao para alterar entregas."}</p>
+            <p>{!contextoValido ? "Selecione grupo/empresa para alterar esta entrega." : "Seu perfil não tem permissão para alterar entregas."}</p>
           </CardContent>
         </Card>
       )}
@@ -348,8 +348,8 @@ export default function DetalhesEntregaView({
       )}
 
       <Tabs defaultValue="info" className="w-full">
-        <TabsList className="grid w-full grid-cols-4">
-          <TabsTrigger value="info">Informacoes</TabsTrigger>
+        <TabsList className="grid w-full grid-cols-4" aria-label="Abas de detalhes da entrega">
+          <TabsTrigger value="info">Informações</TabsTrigger>
           <TabsTrigger value="timeline">Timeline</TabsTrigger>
           <TabsTrigger value="notificacoes">Notificacoes</TabsTrigger>
           <TabsTrigger value="whatsapp">WhatsApp</TabsTrigger>
@@ -445,7 +445,7 @@ export default function DetalhesEntregaView({
 
           {entrega.observacoes && (
             <div>
-              <Label className="text-slate-600">Observacoes</Label>
+              <Label className="text-slate-600">Observações</Label>
               <p className="text-sm p-3 bg-slate-50 rounded">{entrega.observacoes}</p>
             </div>
           )}
@@ -460,7 +460,7 @@ export default function DetalhesEntregaView({
                 data-permission="Expedicao.Entrega.editar" data-context-required="true" data-sensitive
                 data-action="iniciar-separacao"
               >
-                Iniciar Separacao
+                Iniciar Separação
               </Button>
               <Button
                 onClick={() => handleStatusChangeLocal("Pronto para Expedir")}
@@ -612,7 +612,7 @@ export default function DetalhesEntregaView({
               ))}
             </div>
           ) : (
-            <p className="text-center text-slate-500 py-8">Nenhum historico disponivel</p>
+            <p className="text-center text-slate-500 py-8" role="status" aria-live="polite">Nenhum histórico disponível</p>
           )}
         </TabsContent>
 
@@ -637,7 +637,7 @@ export default function DetalhesEntregaView({
               ))}
             </div>
           ) : (
-            <p className="text-center text-slate-500 py-8">Nenhuma notificacao enviada</p>
+            <p className="text-center text-slate-500 py-8" role="status" aria-live="polite">Nenhuma notificacao enviada</p>
           )}
         </TabsContent>
 

@@ -127,7 +127,7 @@ export default function ConflitosRevisaoPanel() {
   };
 
   return (
-    <ProtectedSection module="Sistema" section={["Configuracoes", "ConflictPolicy"]} action="executar" fallback={<div className="text-sm text-slate-500">Sem permissao para revisar conflitos.</div>}>
+    <ProtectedSection module="Sistema" section={["Configuracoes", "ConflictPolicy"]} action="executar" fallback={<div className="text-sm text-slate-500">Sem permissão para revisar conflitos.</div>}>
       <Card className="w-full">
         <CardContent className="p-4 space-y-3">
           {!contextoValido && (
@@ -147,7 +147,7 @@ export default function ConflitosRevisaoPanel() {
             </div>
             <div className="space-y-1">
               <label className="text-xs text-slate-600">Direcao</label>
-              <select className="w-full border rounded-md h-9 px-2 text-sm" value={source} onChange={(e) => setSource(e.target.value)} data-action="Conflitos.direcao">
+              <select className="w-full border rounded-md h-9 px-2 text-sm" value={source} onChange={(e) => setSource(e.target.value)} data-action="Conflitos.direcao" aria-label="Direção do conflito de revisão">
                 <option value="up">Empresa -&gt; Grupo (up)</option>
                 <option value="down">Grupo -&gt; Empresa (down)</option>
               </select>
@@ -157,11 +157,11 @@ export default function ConflitosRevisaoPanel() {
           <div className="grid md:grid-cols-2 gap-3">
             <div className="space-y-1">
               <label className="text-xs text-slate-600">Atual (JSON)</label>
-              <Textarea className="min-h-[160px] font-mono text-xs" value={currentJson} onChange={(e) => setCurrentJson(e.target.value)} data-action="Conflitos.jsonAtual" />
+              <Textarea className="min-h-[160px] font-mono text-xs" value={currentJson} onChange={(e) => setCurrentJson(e.target.value)} data-action="Conflitos.jsonAtual" aria-label="Atual (JSON)" />
             </div>
             <div className="space-y-1">
               <label className="text-xs text-slate-600">Entrante (JSON)</label>
-              <Textarea className="min-h-[160px] font-mono text-xs" value={incomingJson} onChange={(e) => setIncomingJson(e.target.value)} data-action="Conflitos.jsonEntrante" />
+              <Textarea className="min-h-[160px] font-mono text-xs" value={incomingJson} onChange={(e) => setIncomingJson(e.target.value)} data-action="Conflitos.jsonEntrante" aria-label="Entrante (JSON)" />
             </div>
           </div>
 

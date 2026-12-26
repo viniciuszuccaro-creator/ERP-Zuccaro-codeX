@@ -190,12 +190,17 @@ export default function Empresas() {
       {/* Filtros e Ações */}
       <div className="flex flex-col sm:flex-row gap-4 justify-between">
         <div className="relative flex-1 max-w-md">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-5 h-5" />
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-5 h-5" aria-hidden />
           <Input
-            placeholder="Buscar empresa..."
+            type="search"
+            autoComplete="off"
+            spellCheck={false}
+            aria-label="Buscar empresa por nome ou documento"
+            placeholder="Buscar empresa…"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="pl-10"
+            data-action="empresas-busca"
           />
         </div>
 
@@ -238,7 +243,7 @@ export default function Empresas() {
       {/* Lista de Empresas */}
       <Card className="border-0 shadow-md">
         <CardContent className="p-0">
-          <Table>
+          <Table aria-label="Tabela Empresas">
             <TableHeader>
               <TableRow className="bg-slate-50">
                 <TableHead>Empresa</TableHead>
@@ -332,7 +337,7 @@ export default function Empresas() {
           {filteredEmpresas.length === 0 && (
             <div className="text-center py-12 text-slate-500">
               <Building2 className="w-16 h-16 mx-auto mb-4 opacity-30" />
-              <p>Nenhuma empresa encontrada</p>
+              <p role="status" aria-live="polite">Nenhuma empresa encontrada</p>
             </div>
           )}
         </CardContent>

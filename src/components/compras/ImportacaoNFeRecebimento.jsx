@@ -62,7 +62,7 @@ export default function ImportacaoNFeRecebimento({ windowMode = false }) {
           motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada',
           dados: { arquivo: file?.name }
         });
-        throw new Error(!contextoValido ? 'Selecione grupo e empresa antes de processar NF-e.' : 'Sem permissao para processar NF-e de recebimento.');
+        throw new Error(!contextoValido ? 'Selecione grupo e empresa antes de processar NF-e.' : 'Sem permissão para processar NF-e de recebimento.');
       }
 
       setProcessando(true);
@@ -143,7 +143,7 @@ export default function ImportacaoNFeRecebimento({ windowMode = false }) {
           motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada',
           dados: { numero_nfe: dados?.nfe?.numero, chave_acesso: dados?.nfe?.chave }
         });
-        throw new Error(!contextoValido ? 'Selecione grupo e empresa antes de confirmar recebimento.' : 'Sem permissao para confirmar recebimento por NF-e.');
+        throw new Error(!contextoValido ? 'Selecione grupo e empresa antes de confirmar recebimento.' : 'Sem permissão para confirmar recebimento por NF-e.');
       }
       if (dados?.simulacao === true) {
         await auditImportacao({
@@ -178,7 +178,7 @@ export default function ImportacaoNFeRecebimento({ windowMode = false }) {
         const produtos = await filterInContext('Produto', { id: item.produto_id }, 'descricao', 1);
         const produtoAtual = Array.isArray(produtos) ? produtos[0] : null;
         if (!produtoAtual) {
-          throw new Error(`Produto ${item.produto_id} nao encontrado no contexto do grupo/empresa.`);
+          throw new Error(`Produto ${item.produto_id} não encontrado no contexto do grupo/empresa.`);
         }
         await createInContext('MovimentacaoEstoque', {
           origem_movimento: "nfe",
@@ -241,7 +241,7 @@ export default function ImportacaoNFeRecebimento({ windowMode = false }) {
     },
     onError: (error) => {
       toast({
-        title: "Recebimento nao confirmado",
+        title: "Recebimento não confirmado",
         description: error?.message || "Erro ao confirmar recebimento",
         variant: "destructive"
       });
@@ -269,7 +269,7 @@ export default function ImportacaoNFeRecebimento({ windowMode = false }) {
         });
         toast({
           title: "Arquivo muito grande",
-          description: "Selecione um XML de ate 10 MB para processar com seguranca.",
+          description: "Selecione um XML de ate 10 MB para processar com segurança.",
           variant: "destructive"
         });
         e.target.value = "";
@@ -295,7 +295,7 @@ export default function ImportacaoNFeRecebimento({ windowMode = false }) {
       });
       toast({
         title: "Recebimento bloqueado",
-        description: !contextoValido ? "Selecione grupo e empresa antes de confirmar." : "Sem permissao para confirmar recebimento.",
+        description: !contextoValido ? "Selecione grupo e empresa antes de confirmar." : "Sem permissão para confirmar recebimento.",
         variant: "destructive"
       });
       return;
@@ -336,7 +336,7 @@ export default function ImportacaoNFeRecebimento({ windowMode = false }) {
           <AlertDescription className="text-sm text-amber-800">
             {!contextoValido
               ? "Selecione grupo e empresa antes de processar NF-e."
-              : "Seu perfil nao possui permissao para processar recebimento por NF-e."}
+              : "Seu perfil não possui permissão para processar recebimento por NF-e."}
           </AlertDescription>
         </Alert>
       )}
@@ -397,7 +397,7 @@ export default function ImportacaoNFeRecebimento({ windowMode = false }) {
 
           {processando && (
             <div className="space-y-2">
-              <Progress value={60} className="h-2" />
+              <Progress value={60} className="h-2" aria-label="Progresso da importação de NF-e" />
               <p className="text-xs text-slate-600 text-center">
                 IA analisando XML e identificando produtos...
               </p>
@@ -442,7 +442,7 @@ export default function ImportacaoNFeRecebimento({ windowMode = false }) {
 
             <div className="bg-white border border-green-200 rounded-lg p-3 overflow-x-auto">
               <p className="text-sm font-semibold mb-2">Itens da NF-e:</p>
-              <Table>
+              <Table aria-label="Tabela Importacao NFe Recebimento">
                 <TableHeader>
                   <TableRow className="bg-slate-50">
                     <TableHead>Produto</TableHead>
@@ -525,7 +525,7 @@ export default function ImportacaoNFeRecebimento({ windowMode = false }) {
         <CardContent className="p-3">
           <div className="text-center py-8 text-slate-500">
             <Package className="w-12 h-12 mx-auto mb-3 opacity-30" />
-            <p className="text-sm">Nenhuma importacao realizada ainda</p>
+            <p className="text-sm" role="status" aria-live="polite">Nenhuma importacao realizada ainda</p>
           </div>
         </CardContent>
       </Card>

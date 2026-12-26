@@ -98,7 +98,7 @@ export default function DashboardAtendente() {
     return (
       <Card className="w-full h-full" data-permission="CRM.Atendimento.visualizar" data-context-required="group-or-company">
         <CardContent className="p-4 text-sm text-amber-800">
-          Selecione grupo/empresa e confirme permissao de atendimento para visualizar o painel do atendente.
+          Selecione grupo/empresa e confirme permissão de atendimento para visualizar o painel do atendente.
         </CardContent>
       </Card>
     );
@@ -180,8 +180,7 @@ export default function DashboardAtendente() {
             <p className="text-2xl font-bold text-purple-600">{metricas.tempoMedioResposta}min</p>
             <Progress 
               value={Math.min((metaSLA / parseFloat(String(metricas.tempoMedioResposta || 1))) * 100, 100)}
-              className="h-1 mt-1" 
-            />
+              className="h-1 mt-1" aria-label="Progresso do indicador do atendente" />
           </CardContent>
         </Card>
 
@@ -218,8 +217,7 @@ export default function DashboardAtendente() {
             </div>
             <Progress 
               value={Math.min((parseFloat(metricas.taxaResolucao) / metaResolucao) * 100, 100)} 
-              className="h-2" 
-            />
+              className="h-2" aria-label="Progresso do indicador do atendente (2)" />
           </div>
 
           <div>
@@ -233,8 +231,7 @@ export default function DashboardAtendente() {
               value={parseFloat(metricas.tempoMedioResposta) <= metaSLA 
                 ? 100 
                 : Math.max(0, 100 - ((parseFloat(metricas.tempoMedioResposta) - metaSLA) * 20))} 
-              className="h-2" 
-            />
+              className="h-2" aria-label="Progresso do indicador do atendente (3)" />
           </div>
         </CardContent>
       </Card>

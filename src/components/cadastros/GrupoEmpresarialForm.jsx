@@ -102,7 +102,7 @@ export default function GrupoEmpresarialForm({ grupo, item, data, initialData, d
     e.preventDefault();
     if (busy.current) return;
     if (!podeSalvar) {
-      alert(dadosIniciais?.id ? "Sem permissao para editar grupo empresarial." : "Sem permissao para criar grupo empresarial.");
+      alert(dadosIniciais?.id ? "Sem permissão para editar grupo empresarial." : "Sem permissão para criar grupo empresarial.");
       return;
     }
     if (!contextoValido) {
@@ -123,7 +123,7 @@ export default function GrupoEmpresarialForm({ grupo, item, data, initialData, d
 
   const handleExcluir = () => {
     if (!podeExcluir) {
-      alert("Sem permissao para excluir grupo empresarial.");
+      alert("Sem permissão para excluir grupo empresarial.");
       return;
     }
     if (!window.confirm(`Tem certeza que deseja excluir o grupo "${sanitizeText(formData.nome, 180)}"? Esta acao nao pode ser desfeita.`)) {
@@ -137,7 +137,7 @@ export default function GrupoEmpresarialForm({ grupo, item, data, initialData, d
   const handleAlternarStatus = () => {
     if (isHttpBackendMode) return;
     if (!podeEditar) {
-      alert("Sem permissao para alterar status do grupo empresarial.");
+      alert("Sem permissão para alterar status do grupo empresarial.");
       return;
     }
     const novoStatus = formData.status === "Ativo" ? "Inativo" : "Ativo";
@@ -164,24 +164,24 @@ export default function GrupoEmpresarialForm({ grupo, item, data, initialData, d
         action="codigo-registro-grupo-empresarial"
       />
       <div>
-        <Label>Nome do Grupo *</Label>
-        <Input value={formData.nome} onChange={(e) => setFormData({ ...formData, nome: e.target.value })} placeholder="Ex: Grupo CPA" disabled={!podeSalvar} data-permission="Cadastros.Organizacional.editar" data-action="editar-nome-grupo" data-sensitive />
+        <Label htmlFor="grupoempresarial-nome-do-grupo">Nome do Grupo *</Label>
+        <Input id="grupoempresarial-nome-do-grupo" value={formData.nome} onChange={(e) => setFormData({ ...formData, nome: e.target.value })} placeholder="Ex.: Grupo CPA…" disabled={!podeSalvar} data-permission="Cadastros.Organizacional.editar" data-action="editar-nome-grupo" data-sensitive />
       </div>
 
       <div>
-        <Label>Descricao</Label>
-        <Textarea value={formData.descricao || ""} onChange={(e) => setFormData({ ...formData, descricao: e.target.value })} placeholder="Descricao do grupo empresarial..." rows={2} disabled={!podeSalvar} data-permission="Cadastros.Organizacional.editar" data-action="editar-descricao-grupo" data-sensitive />
+        <Label htmlFor="grupoempresarial-descricao">Descrição</Label>
+        <Textarea id="grupoempresarial-descricao" value={formData.descricao || ""} onChange={(e) => setFormData({ ...formData, descricao: e.target.value })} placeholder="Descrição do grupo empresarial…" rows={2} disabled={!podeSalvar} data-permission="Cadastros.Organizacional.editar" data-action="editar-descricao-grupo" data-sensitive />
       </div>
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>CNPJ do Grupo</Label>
-          <Input value={formData.cnpj || ""} onChange={(e) => setFormData({ ...formData, cnpj: e.target.value })} placeholder="00.000.000/0001-00" disabled={!podeSalvar} data-permission="Cadastros.Organizacional.editar" data-action="editar-cnpj-grupo" data-sensitive />
+          <Label htmlFor="grupoempresarial-cnpj-do-grupo">CNPJ do Grupo</Label>
+          <Input id="grupoempresarial-cnpj-do-grupo" value={formData.cnpj || ""} onChange={(e) => setFormData({ ...formData, cnpj: e.target.value })} placeholder="00.000.000/0001-00…" disabled={!podeSalvar} data-permission="Cadastros.Organizacional.editar" data-action="editar-cnpj-grupo" data-sensitive />
         </div>
 
         <div>
-          <Label>Inscricao Estadual</Label>
-          <Input value={formData.inscricao_estadual || ''} onChange={(e) => setFormData({ ...formData, inscricao_estadual: e.target.value })} disabled={!podeEditarIE} data-permission={isHttpBackendMode ? 'Fiscal.tabelas_fiscais.editar' : 'Cadastros.Organizacional.editar'} data-action="editar-inscricao-grupo" data-sensitive />
+          <Label htmlFor="grupoempresarial-inscricao-estadual">Inscricao Estadual</Label>
+          <Input id="grupoempresarial-inscricao-estadual" value={formData.inscricao_estadual || ''} onChange={(e) => setFormData({ ...formData, inscricao_estadual: e.target.value })} disabled={!podeEditarIE} data-permission={isHttpBackendMode ? 'Fiscal.tabelas_fiscais.editar' : 'Cadastros.Organizacional.editar'} data-action="editar-inscricao-grupo" data-sensitive />
         </div>
       </div>
 
@@ -220,7 +220,7 @@ export default function GrupoEmpresarialForm({ grupo, item, data, initialData, d
           <Label>Governanca Consolidada</Label>
           <p className="text-xs text-slate-500">Sincroniza Plano de Contas entre empresas</p>
         </div>
-        <Switch checked={formData.governanca_consolidada} onCheckedChange={(v) => setFormData({ ...formData, governanca_consolidada: v })} disabled={!podeSalvar || isHttpBackendMode} data-permission="Cadastros.GrupoEmpresarial.governanca" data-action="alternar-governanca-grupo" data-sensitive />
+        <Switch checked={formData.governanca_consolidada} onCheckedChange={(v) => setFormData({ ...formData, governanca_consolidada: v })} disabled={!podeSalvar || isHttpBackendMode} data-permission="Cadastros.GrupoEmpresarial.governanca" data-action="alternar-governanca-grupo" data-sensitive aria-label="Governanca Consolidada" />
       </div>
 
       {!isHttpBackendMode && <Badge className="bg-blue-100 text-blue-700">

@@ -195,7 +195,7 @@ export default function TemplatesMensagens({ onSelecionarTemplate }) {
       <div className="space-y-4">
         {(!contextoValido || !canViewTemplates) && (
           <div className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-md p-3">
-            Selecione grupo/empresa e confirme permissao para visualizar templates de atendimento.
+            Selecione grupo/empresa e confirme permissão para visualizar templates de atendimento.
           </div>
         )}
 
@@ -203,12 +203,17 @@ export default function TemplatesMensagens({ onSelecionarTemplate }) {
         <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
           <div className="flex-1 w-full sm:w-auto">
             <div className="relative">
-              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden />
               <Input
+                type="search"
+                autoComplete="off"
+                spellCheck={false}
+                aria-label="Buscar templates de mensagens"
                 value={busca}
                 onChange={(e) => setBusca(e.target.value)}
-                placeholder="Buscar templates..."
+                placeholder="Buscar templates…"
                 className="pl-9"
+                data-action="chatbot-templates-busca"
               />
             </div>
           </div>
@@ -218,6 +223,7 @@ export default function TemplatesMensagens({ onSelecionarTemplate }) {
               value={categoriaFiltro}
               onChange={(e) => setCategoriaFiltro(e.target.value)}
               className="px-3 py-2 border rounded-md text-sm bg-white flex-1 sm:flex-none"
+              aria-label="Filtrar templates por categoria"
             >
               <option value="Todas">Todas Categorias</option>
               {categorias.map(cat => (
@@ -264,6 +270,7 @@ export default function TemplatesMensagens({ onSelecionarTemplate }) {
                         value={novoTemplate.categoria}
                         onChange={(e) => setNovoTemplate({ ...novoTemplate, categoria: e.target.value })}
                         className="mt-1 w-full px-3 py-2 border rounded-md text-sm"
+                        aria-label="Categoria do novo template"
                       >
                         {categorias.map(cat => (
                           <option key={cat} value={cat}>{cat}</option>
@@ -277,9 +284,9 @@ export default function TemplatesMensagens({ onSelecionarTemplate }) {
                     <Textarea
                       value={novoTemplate.conteudo}
                       onChange={(e) => setNovoTemplate({ ...novoTemplate, conteudo: e.target.value })}
-                      placeholder="Digite o template... Use {{variavel}} para campos dinâmicos"
+                      placeholder="Digite o template… Use {{variavel}} para campos dinâmicos"
                       className="mt-1 h-24"
-                    />
+                      aria-label="Conteúdo" />
                     
                     {/* Variáveis disponíveis */}
                     <div className="flex flex-wrap gap-1 mt-2">
@@ -335,13 +342,13 @@ export default function TemplatesMensagens({ onSelecionarTemplate }) {
         {/* Lista de Templates */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {isLoading ? (
-            <div className="col-span-full text-center py-8 text-slate-500">
+            <div className="col-span-full text-center py-8 text-slate-500" role="status" aria-live="polite" aria-busy="true">
               Carregando templates...
             </div>
           ) : templatesFiltrados.length === 0 ? (
             <div className="col-span-full text-center py-8 text-slate-400">
               <FileText className="w-12 h-12 mx-auto mb-3 opacity-30" />
-              <p>Nenhum template encontrado</p>
+              <p role="status" aria-live="polite">Nenhum template encontrado</p>
             </div>
           ) : (
             templatesFiltrados.map(template => (
@@ -368,8 +375,8 @@ export default function TemplatesMensagens({ onSelecionarTemplate }) {
                           data-action="TemplatesMensagens.copiar"
                           data-permission="CRM.Atendimento.visualizar"
                           data-context-required="group-or-company"
-                        >
-                          <Copy className="w-3 h-3" />
+                         aria-label="Copiar">
+                          <Copy className="w-3 h-3"  aria-hidden />
                         </Button>
                         <Button
                           variant="ghost"
@@ -380,8 +387,8 @@ export default function TemplatesMensagens({ onSelecionarTemplate }) {
                           data-action="TemplatesMensagens.editar"
                           data-permission="CRM.Atendimento.editar"
                           data-context-required="group-or-company"
-                        >
-                          <Edit2 className="w-3 h-3" />
+                         aria-label="Editar">
+                          <Edit2 className="w-3 h-3"  aria-hidden />
                         </Button>
                         <Button
                           variant="ghost"
@@ -397,8 +404,8 @@ export default function TemplatesMensagens({ onSelecionarTemplate }) {
                               excluirTemplateMutation.mutate(template);
                             }
                           }}
-                        >
-                          <Trash2 className="w-3 h-3" />
+                         aria-label="Excluir">
+                          <Trash2 className="w-3 h-3"  aria-hidden />
                         </Button>
                       </div>
                     </div>

@@ -185,7 +185,7 @@ IMPORTANTE: Extraia TODOS os itens, não apenas um exemplo.`,
     }
     if (!podeCriarProduto) {
       await auditImportacaoNFe({ acao: 'Produto.importacao_nfe_negada', sucesso: false, motivo: 'Permissao negada para criar produtos.', dados: { total_itens: itensCriar.length } });
-      toast.error('Sem permissao para criar produtos.');
+      toast.error('Sem permissão para criar produtos.');
       return;
     }
 
@@ -286,7 +286,7 @@ IMPORTANTE: Extraia TODOS os itens, não apenas um exemplo.`,
       <Alert className="border-blue-200 bg-blue-50">
         <FileText className="w-4 h-4 text-blue-600" />
         <AlertDescription className="text-sm text-blue-900">
-          <strong>Importar de NF-e:</strong> XML com staging, codigo legado, lote e reconciliacao (Gate 18).
+          <strong>Importar de NF-e:</strong> XML com staging, código legado, lote e reconciliação (Gate 18).
         </AlertDescription>
       </Alert>
 
@@ -294,7 +294,7 @@ IMPORTANTE: Extraia TODOS os itens, não apenas um exemplo.`,
         <Alert variant="destructive">
           <AlertTriangle className="w-4 h-4" />
           <AlertDescription>
-            O importador exige grupo, empresa e permissao para criar produtos.
+            O importador exige grupo, empresa e permissão para criar produtos.
           </AlertDescription>
         </Alert>
       )}
@@ -364,7 +364,7 @@ IMPORTANTE: Extraia TODOS os itens, não apenas um exemplo.`,
                     data-permission="Cadastros.Produto.importar"
                     data-action="Cadastros.Produto.importar-xml.selecionar-item"
                     data-context-required="group-or-company"
-                  />
+                    aria-label={item.descricao} />
 
                   <div className="flex-1">
                     <div className="flex items-start justify-between">
