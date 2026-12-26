@@ -68,8 +68,8 @@ test('actual shared hook switches identity before effects, resets new records, p
   assert.equal(h.render({ nome: '' }, 'new:company-b')[0].nome, 'New company');
 });
 
-// Reviewed alert copy. Keep the surrounding permission and save code in the comparison.
-const reviewedAlerts = {
+// Reviewed copy and GrupoEmpresarial presentation; surrounding permission and save code remain checked.
+const reviewedFormPresentation = {
   ApiExterna: [
     ["alert('Sem permissão para salvar APIs externas.');", "alert('Sem permissao para salvar APIs externas.');"],
   ],
@@ -118,9 +118,38 @@ const reviewedAlerts = {
     ["alert('Preencha os campos obrigatórios');", "alert('Preencha os campos obrigatorios');"],
   ],
   GrupoEmpresarial: [
-    ["alert(dadosIniciais?.id ? \"Sem permissão para editar grupo empresarial.\" : \"Sem permissão para criar grupo empresarial.\");", "alert(dadosIniciais?.id ? \"Sem permissao para editar grupo empresarial.\" : \"Sem permissao para criar grupo empresarial.\");"],
-    ["alert(\"Sem permissão para excluir grupo empresarial.\");", "alert(\"Sem permissao para excluir grupo empresarial.\");"],
-    ["alert(\"Sem permissão para alterar status do grupo empresarial.\");", "alert(\"Sem permissao para alterar status do grupo empresarial.\");"],
+    [
+      "    if (!podeSalvar) {\n      alert(dadosIniciais?.id ? \"Sem permissão para editar grupo empresarial.\" : \"Sem permissão para criar grupo empresarial.\");\n      return;",
+      "    if (!podeSalvar) {\n      alert(dadosIniciais?.id ? \"Sem permissao para editar grupo empresarial.\" : \"Sem permissao para criar grupo empresarial.\");\n      return;",
+    ],
+    [
+      "    if (!podeExcluir) {\n      alert(\"Sem permissão para excluir grupo empresarial.\");\n      return;",
+      "    if (!podeExcluir) {\n      alert(\"Sem permissao para excluir grupo empresarial.\");\n      return;",
+    ],
+    [
+      "    if (!podeEditar) {\n      alert(\"Sem permissão para alterar status do grupo empresarial.\");\n      return;",
+      "    if (!podeEditar) {\n      alert(\"Sem permissao para alterar status do grupo empresarial.\");\n      return;",
+    ],
+    [
+      "      <div>\n        <Label htmlFor=\"grupoempresarial-nome-do-grupo\">Nome do Grupo *</Label>\n        <Input id=\"grupoempresarial-nome-do-grupo\" value={formData.nome} onChange={(e) => setFormData({ ...formData, nome: e.target.value })} placeholder=\"Ex.: Grupo CPA…\" disabled={!podeSalvar} data-permission=\"Cadastros.Organizacional.editar\" data-action=\"editar-nome-grupo\" data-sensitive />\n      </div>",
+      "      <div>\n        <Label>Nome do Grupo *</Label>\n        <Input value={formData.nome} onChange={(e) => setFormData({ ...formData, nome: e.target.value })} placeholder=\"Ex: Grupo CPA\" disabled={!podeSalvar} data-permission=\"Cadastros.Organizacional.editar\" data-action=\"editar-nome-grupo\" data-sensitive />\n      </div>",
+    ],
+    [
+      "      <div>\n        <Label htmlFor=\"grupoempresarial-descricao\">Descrição</Label>\n        <Textarea id=\"grupoempresarial-descricao\" value={formData.descricao || \"\"} onChange={(e) => setFormData({ ...formData, descricao: e.target.value })} placeholder=\"Descrição do grupo empresarial…\" rows={2} disabled={!podeSalvar} data-permission=\"Cadastros.Organizacional.editar\" data-action=\"editar-descricao-grupo\" data-sensitive />\n      </div>",
+      "      <div>\n        <Label>Descricao</Label>\n        <Textarea value={formData.descricao || \"\"} onChange={(e) => setFormData({ ...formData, descricao: e.target.value })} placeholder=\"Descricao do grupo empresarial...\" rows={2} disabled={!podeSalvar} data-permission=\"Cadastros.Organizacional.editar\" data-action=\"editar-descricao-grupo\" data-sensitive />\n      </div>",
+    ],
+    [
+      "        <div>\n          <Label htmlFor=\"grupoempresarial-cnpj-do-grupo\">CNPJ do Grupo</Label>\n          <Input id=\"grupoempresarial-cnpj-do-grupo\" value={formData.cnpj || \"\"} onChange={(e) => setFormData({ ...formData, cnpj: e.target.value })} placeholder=\"00.000.000/0001-00…\" disabled={!podeSalvar} data-permission=\"Cadastros.Organizacional.editar\" data-action=\"editar-cnpj-grupo\" data-sensitive />\n        </div>",
+      "        <div>\n          <Label>CNPJ do Grupo</Label>\n          <Input value={formData.cnpj || \"\"} onChange={(e) => setFormData({ ...formData, cnpj: e.target.value })} placeholder=\"00.000.000/0001-00\" disabled={!podeSalvar} data-permission=\"Cadastros.Organizacional.editar\" data-action=\"editar-cnpj-grupo\" data-sensitive />\n        </div>",
+    ],
+    [
+      "        <div>\n          <Label htmlFor=\"grupoempresarial-inscricao-estadual\">Inscricao Estadual</Label>\n          <Input id=\"grupoempresarial-inscricao-estadual\" value={formData.inscricao_estadual || ''} onChange={(e) => setFormData({ ...formData, inscricao_estadual: e.target.value })} disabled={!podeEditarIE} data-permission={isHttpBackendMode ? 'Fiscal.tabelas_fiscais.editar' : 'Cadastros.Organizacional.editar'} data-action=\"editar-inscricao-grupo\" data-sensitive />\n        </div>",
+      "        <div>\n          <Label>Inscricao Estadual</Label>\n          <Input value={formData.inscricao_estadual || ''} onChange={(e) => setFormData({ ...formData, inscricao_estadual: e.target.value })} disabled={!podeEditarIE} data-permission={isHttpBackendMode ? 'Fiscal.tabelas_fiscais.editar' : 'Cadastros.Organizacional.editar'} data-action=\"editar-inscricao-grupo\" data-sensitive />\n        </div>",
+    ],
+    [
+      "        </div>\n        <Switch checked={formData.governanca_consolidada} onCheckedChange={(v) => setFormData({ ...formData, governanca_consolidada: v })} disabled={!podeSalvar || isHttpBackendMode} data-permission=\"Cadastros.GrupoEmpresarial.governanca\" data-action=\"alternar-governanca-grupo\" data-sensitive aria-label=\"Governanca Consolidada\" />\n      </div>",
+      "        </div>\n        <Switch checked={formData.governanca_consolidada} onCheckedChange={(v) => setFormData({ ...formData, governanca_consolidada: v })} disabled={!podeSalvar || isHttpBackendMode} data-permission=\"Cadastros.GrupoEmpresarial.governanca\" data-action=\"alternar-governanca-grupo\" data-sensitive />\n      </div>",
+    ],
   ],
   Usuario: [
     ["alert(dadosIniciais?.id ? 'Sem permissão para editar usuarios.' : 'Sem permissão para convidar usuarios.');", "alert(dadosIniciais?.id ? 'Sem permissao para editar usuarios.' : 'Sem permissao para convidar usuarios.');"],
@@ -138,7 +167,7 @@ for (const name of names) test(`${name}: unchanged save, permission, fields and 
   const file = `src/components/cadastros/${name}Form.jsx`;
   // #353: CodigoField autorizado em RotaPadrao/TabelaPreco — remainder restaura pin e36231b3.
   let source = fs.readFileSync(file, 'utf8');
-  for (const [current, previous] of reviewedAlerts[name] || []) {
+  for (const [current, previous] of reviewedFormPresentation[name] || []) {
     assert.equal(source.split(current).length, 2, current);
     source = source.replace(current, () => previous);
   }
