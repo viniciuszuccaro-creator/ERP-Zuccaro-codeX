@@ -1,5 +1,6 @@
+import { countHttpCatalogProdutos, useCadastroHttpKpi } from "@/components/lib/useCadastroHttpKpi";
 import React, { Suspense, useState, useMemo } from "react";
-import { base44 } from "@/api/base44Client";
+import { base44, isHttpBackendMode } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
 import { Box, TrendingUp, PackageCheck, PackageMinus, PackageOpen, Clock, BarChart3, Sparkles, ArrowLeftRight, Download } from "lucide-react";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
@@ -20,6 +21,7 @@ import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from "@/componen
 import useEstoqueDerivedData from "@/components/estoque/hooks/useEstoqueDerivedData";
 import TransferenciaEntreEmpresasForm from "../components/estoque/TransferenciaEntreEmpresasForm";
 import { isProdutoMateriaPrima, isProdutoRevenda } from "@/components/cadastros/produto/produtoTipoPolicy";
+import { computeDashboardDerivedKpis } from "@/components/lib/dashboardKpiPolicy";
 
 const ProdutosTab = React.lazy(() => import("../components/estoque/ProdutosTab"));
 const MovimentacoesTab = React.lazy(() => import("../components/estoque/MovimentacoesTab"));
@@ -72,9 +74,19 @@ export default function Estoque() {
 
   // Query removida - VisualizadorUniversalEntidade busca os dados
 
+  const produtosKpi = useCadastroHttpKpi('Produto', {
+    enabled: isHttpBackendMode && canSeeEstoque && contextoValido,
+    groupId, empresaId: estaNoGrupo ? null : empresaAtual?.id,
+  }, countHttpCatalogProdutos);
+
   // ✅ Contagens via backend otimizado - CARREGA TUDO para cálculo correto
-  const { data: contagensTotais = { total: 0, revenda: 0, producao: 0, estoqueBaixo: 0 }, isLoading: loadingContagens, refetch: refetchContagens } = useQuery({
-    queryKey: ['produtos-contagens-dashboard', contextKey],
+  const {
+    data: contagensTotais,
+    isError: contagensError,
+    isLoading: loadingContagens,
+    refetch: refetchContagens,
+  } = useQuery({
+    queryKey: ['produtos-contagens-dashboard', contextKey, user?.id || 'anon', groupId || 'sem-grupo'],
     queryFn: async () => {
       const filtroBase = getFiltroContexto('empresa_id', true);
 
@@ -101,24 +113,21 @@ export default function Estoque() {
       const total = todosProdutos.length;
       const revenda = todosProdutos.filter(p => isProdutoRevenda(p.tipo_item)).length;
       const producao = todosProdutos.filter(p => isProdutoMateriaPrima(p.tipo_item)).length;
-      const estoqueBaixo = todosProdutos.filter(p => 
-        p.status === 'Ativo' && (p.estoque_disponivel || 0) <= (p.estoque_minimo || 0)
-      ).length;
-
-      console.log(`✅ CONTAGENS CORRETAS: Total=${total}, Revenda=${revenda}, Produção=${producao}, EstoqueBaixo=${estoqueBaixo}`);
+      // Mesma regra do Dashboard e do drill-down estoque_baixo: ativo com estoque_atual <= mínimo.
+      const estoqueBaixo = computeDashboardDerivedKpis({ produtos: todosProdutos }).produtosBaixoEstoque;
 
       return { total, revenda, producao, estoqueBaixo };
     },
     staleTime: Infinity,
     refetchOnWindowFocus: false,
     refetchInterval: false,
-    enabled: canSeeEstoque && contextoValido
+    enabled: !isHttpBackendMode && canSeeEstoque && contextoValido
   });
 
   // ✅ Real-time update via subscription
   React.useEffect(() => {
     const unsubscribe = base44.entities.Produto.subscribe(() => {
-      if (contextoValido) refetchContagens();
+      if (!isHttpBackendMode && contextoValido) refetchContagens();
     });
     return unsubscribe;
   }, [refetchContagens, contextoValido]);
@@ -176,14 +185,28 @@ export default function Estoque() {
 
   // Buscar produtos simples para KPIs de valor de estoque
   const { data: produtosParaKPIs = [] } = useQuery({
-    queryKey: ['produtos-kpis', contextKey],
+    queryKey: ['produtos-kpis', contextKey, user?.id || 'anon', groupId || 'sem-grupo'],
     queryFn: async () => {
-      try {
+      // HTTP continua na leitura contextual vigente; o catálogo HTTP tem teto próprio.
+      if (isHttpBackendMode) {
         return await filtrarPorContexto('Produto', {}, undefined, 5000);
-      } catch (err) {
-        console.error('Erro ao buscar produtos para KPIs:', err);
-        return [];
       }
+      const filtroBase = getFiltroContexto('empresa_id', true);
+      if (!filtroBase.group_id) {
+        throw new Error('Contexto de grupo obrigatório para o valor de estoque.');
+      }
+      // entityListSorted limita a 500; a tela pagina Produto.filter até a página curta.
+      const todosProdutos = [];
+      let skip = 0;
+      const batchSize = 500;
+      for (;;) {
+        const batch = await base44.entities.Produto.filter(filtroBase, undefined, batchSize, skip);
+        if (!batch || batch.length === 0) break;
+        todosProdutos.push(...batch);
+        if (batch.length < batchSize) break;
+        skip += batchSize;
+      }
+      return todosProdutos;
     },
     staleTime: 60000,
     gcTime: 120000,
@@ -411,12 +434,13 @@ export default function Estoque() {
       >
         <ModuleKPIs>
           <KPIsEstoque
-            produtosAtivos={contagensTotais.total}
-            produtosBaixoEstoque={contagensTotais.estoqueBaixo}
+            produtosTitulo={isHttpBackendMode ? "Produtos ativos" : "Total Produtos"}
+            produtosAtivos={!canSeeEstoque || !contextoValido ? "Indisponível" : isHttpBackendMode ? produtosKpi.data ?? produtosKpi.status : loadingContagens ? "Carregando" : contagensError || !contagensTotais ? "Indisponível" : contagensTotais.total}
+            produtosBaixoEstoque={!canSeeEstoque || !contextoValido ? "Indisponível" : isHttpBackendMode ? "—" : loadingContagens ? "Carregando" : contagensError || !contagensTotais ? "Indisponível" : contagensTotais.estoqueBaixo}
             totalReservado={totalReservado}
             estoqueDisponivel={estoqueDisponivel}
-            produtosRevenda={contagensTotais.revenda}
-            produtosProducao={contagensTotais.producao}
+            produtosRevenda={!canSeeEstoque || !contextoValido ? "Indisponível" : isHttpBackendMode ? "—" : loadingContagens ? "Carregando" : contagensError || !contagensTotais ? "Indisponível" : contagensTotais.revenda}
+            produtosProducao={!canSeeEstoque || !contextoValido ? "Indisponível" : isHttpBackendMode ? "—" : loadingContagens ? "Carregando" : contagensError || !contagensTotais ? "Indisponível" : contagensTotais.producao}
           />
         </ModuleKPIs>
         <ModuleContent>

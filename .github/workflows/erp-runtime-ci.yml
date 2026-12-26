@@ -6,6 +6,59 @@ on:
   pull_request:
 
 jobs:
+  governance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Check governance links, skill identities and documentation diff
+        env:
+          BASE_SHA: ${{ github.event.before || github.event.pull_request.base.sha }}
+        run: |
+          if git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null; then
+            git diff --check "$BASE_SHA" "$GITHUB_SHA" -- '*.md' '*.mdc' .codex
+          fi
+          python3 - <<'PYTHON'
+          from pathlib import Path
+          import re
+          import subprocess
+
+          tracked = subprocess.check_output(["git", "ls-files", "-z"]).decode().split("\0")
+          sources = [
+              Path(file) for file in tracked
+              if file in {"AGENTS.md", "docs/HANDOFF_ATUAL.md"}
+              or (file.startswith(".cursor/rules/") and file.endswith(".mdc"))
+              or (file.startswith(".agents/skills/") and file.endswith("/SKILL.md"))
+          ]
+          names = {}
+          errors = []
+          for source in sources:
+              content = source.read_text(encoding="utf-8")
+              if source.name == "SKILL.md":
+                  header = re.match(r"^---\n(.*?)\n---(?:\n|$)", content, re.S)
+                  name = re.search(r"^name:\s*([^\n]+)", header[1], re.M) if header else None
+                  identity = name[1].strip().strip("'\"") if name else ""
+                  if identity != source.parent.name:
+                      errors.append(f"{source}: name deve corresponder à pasta da skill")
+                  if identity in names:
+                      errors.append(f"{source}: name duplicado com {names[identity]}")
+                  names[identity] = source
+              prose = re.sub(
+                  r"^ {0,3}(`{3,}|~{3,})[^\n]*\n.*?^ {0,3}\1[ \t]*(?:\n|$)",
+                  "", content, flags=re.M | re.S,
+              )
+              for target in re.findall(r"\[[^\]\n]+\]\(([^)\s]+)\)", prose):
+                  link = target.split("#", 1)[0]
+                  if not link or "://" in link or ":" in link or link.startswith("/"):
+                      continue
+                  if not (source.parent / link).exists():
+                      errors.append(f"{source}: referência local ausente: {target}")
+          if errors:
+              raise SystemExit("\n".join(errors))
+          print(f"Governança verificada em {len(sources)} arquivos")
+          PYTHON
+
   a1-native-runtime:
     runs-on: ubuntu-24.04
     steps:
@@ -323,7 +376,7 @@ jobs:
         run: |
           set -euo pipefail
           node scripts/vps/package-hml-runtime.mjs "$HML_PACKAGE_DIR" --integration
-          node --input-type=module <<'NODE'
+          HML_TABELA_PRECO_HTTP="$(git show -s --format='%(trailers:key=HML-Tabela-Preco-Http,valueonly,unfold)' "$GITHUB_SHA")" node --input-type=module <<'NODE'
           import assert from 'node:assert/strict';
           import fs from 'node:fs';
           import path from 'node:path';
@@ -339,6 +392,9 @@ jobs:
           assert.equal(version.apiSha, manifest.sha);
           assert.equal(version.webSha, manifest.sha);
           assert.equal(version.dataInBuild, false);
+          const tabelaPrecoHttp = process.env.HML_TABELA_PRECO_HTTP === 'required';
+          assert.equal(manifest.tabelaPrecoHttp, tabelaPrecoHttp ? true : undefined);
+          assert.equal(version.tabelaPrecoHttp, manifest.tabelaPrecoHttp);
           assert.deepEqual(fileManifest(root).filter(file => file.path !== 'manifest.json'), manifest.files);
           console.log('HML_RUNTIME_PACKAGE_VERIFIED=' + manifest.sha);
           NODE
