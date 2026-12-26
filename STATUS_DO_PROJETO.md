@@ -11093,3 +11093,19 @@ Checklist inicial:
 - Metadados em `pedido_anexos`; binário só no storage.
 - Rotas `GET/POST /api/v1/pedidos/:id/anexos` e `POST .../inativar`.
 - Sem módulo DAM paralelo. Aprovação Orçamento ainda depende #46.
+
+## Notas preservadas da PR #57
+
+## #57 STATUS REAL — Onda 5 Pedido campanha + marcos críticos (2026-09-26T19:48Z)
+| Implementado | **SIM** — migration 031 campanha + `comercialPedidoMarcoPolicy` |
+| Testado | **SIM** — campanha/marcos + regressão onda5 anexos/tipo |
+| CI | **SIM** — frontend+backend SUCCESS (`b2123a68`) |
+| Mesclado | **NÃO** (empilhada #56→…) |
+## Comercial 360 / Onda 5 - campanha e marcos Pedido (2026-09-26T19:50Z)
+- Branch `cursor/comercial360-onda5-pedido-campanha-marcos-392b` (base #56).
+- Campo `campanha` alinhado ao Orçamento; imutável no update.
+- Política explícita: mutações comerciais só em `EM_ABERTO`; após marco crítico → 409.
+- Sem módulo paralelo. Próximo: UI canônica Pedido com origem/tipo/campanha.
+## #56 STATUS REAL — Onda 5 Pedido anexos via DAM (2026-09-26T19:42Z)
+| CI | **SIM** — frontend+backend SUCCESS (`2712fdee`) |
+- Sem módulo DAM paralelo. Próximo: campanha + marcos críticos no Pedido.
