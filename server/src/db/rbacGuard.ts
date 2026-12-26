@@ -70,7 +70,7 @@ export interface RbacGuard {
   assertAllowed(
     ctx: RequestContext,
     moduleName: string,
-    section: string,
+    section: string | readonly string[],
     action: RbacAction,
     options?: { allowGlobalWildcard?: boolean; executor?: DbQueryExecutor },
   ): Promise<void>;
@@ -95,10 +95,19 @@ function nodeAllows(node: unknown, action: RbacAction): boolean {
 export function permissionTreeAllows(
   permissions: PermissionTree,
   moduleName: string,
-  section: string,
+  section: string | readonly string[],
   action: RbacAction,
   options: { allowGlobalWildcard?: boolean } = {},
 ): boolean {
+  if (typeof section !== 'string') {
+    let field: unknown = permissions[moduleName];
+    for (const segment of section) {
+      if (!field || typeof field !== 'object' || Array.isArray(field) || segment === '*' ||
+          !Object.hasOwn(field, segment)) return false;
+      field = (field as PermissionTree)[segment];
+    }
+    return section.length > 0 && actionListAllows(field, action);
+  }
   if (options.allowGlobalWildcard !== false && nodeAllows(permissions['*'], action)) return true;
   const moduleNode = permissions[moduleName];
   if (!moduleNode || typeof moduleNode !== 'object' || Array.isArray(moduleNode)) return false;
@@ -117,7 +126,7 @@ export class PostgresRbacGuard implements RbacGuard {
   async assertAllowed(
     ctx: RequestContext,
     moduleName: string,
-    section: string,
+    section: string | readonly string[],
     action: RbacAction,
     options?: { allowGlobalWildcard?: boolean; executor?: DbQueryExecutor },
   ): Promise<void> {
@@ -159,7 +168,7 @@ export class InMemoryRbacGuard implements RbacGuard {
   async assertAllowed(
     ctx: RequestContext,
     moduleName: string,
-    section: string,
+    section: string | readonly string[],
     action: RbacAction,
     options?: { allowGlobalWildcard?: boolean },
   ): Promise<void> {

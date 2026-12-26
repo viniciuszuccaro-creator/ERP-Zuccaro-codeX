@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { base44, getHttpProdutoApi, isHttpBackendMode, isHttpProdutoEnabled } from "@/api/base44Client";
+import { base44, countHttpClientes, getHttpProdutoApi, isHttpBackendMode, isHttpClienteListMode, isHttpProdutoEnabled } from "@/api/base44Client";
+import { useCadastroHttpKpi } from "@/components/lib/useCadastroHttpKpi";
 import { HTTP_CONTEXT_CHANGED, readErpHttpSession } from "@/api/erpHttpSession";
 import { central360SessionKey } from "@/api/httpApiClient";
 import usePermissions from "@/components/lib/usePermissions";
@@ -45,6 +46,17 @@ import {
 } from "recharts";
 import useContextoGrupoEmpresa from "@/components/lib/useContextoGrupoEmpresa";
 import ProtectedSection from "@/components/security/ProtectedSection";
+import { fetchOfficialPedidoResumo, isErpSessionAlignedWithDashboardContext } from "@/components/dashboard/dashboardPedidoResumoClient";
+import { normalizePedidoResumoContract } from "@/components/lib/dashboardKpiPolicy";
+
+function ClientesAtivosGrupo({ groupId }) {
+  const { data, status } = useCadastroHttpKpi('ClienteAtivoCorporativo', {
+    enabled: true, groupId, empresaId: null,
+  }, signal => countHttpClientes({ ativo: true }, signal));
+  if (data != null) return data;
+  if (status === '…') return 'Carregando';
+  return status === 'Acesso restrito' ? status : 'Indisponível';
+}
 
 export default function DashboardCorporativo() {
   const { grupoAtual, empresaAtual, empresasDoGrupo, estaNoGrupo } = useContextoGrupoEmpresa();
@@ -105,10 +117,50 @@ export default function DashboardCorporativo() {
         dataFim = hoje;
     }
 
-    return { dataInicio: dataInicio.toISOString().split('T')[0], dataFim: dataFim.toISOString().split('T')[0] };
+    const dateLocal = (date) => [
+      date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0'),
+    ].join('-');
+    return {
+      dataInicio: dataInicio.toISOString().split('T')[0], dataFim: dataFim.toISOString().split('T')[0],
+      inicioResumo: dateLocal(dataInicio), fimResumo: dateLocal(dataFim),
+    };
   };
 
-  const { dataInicio, dataFim } = getDateRange();
+  const { dataInicio, dataFim, inicioResumo, fimResumo } = getDateRange();
+
+  const pedidoScope = {
+    groupId: grupoProdutos,
+    empresaId: empresaProdutos,
+    scopeType: estaNoGrupo ? 'grupo' : 'empresa',
+  };
+  const podeVerResumo = !carregandoPermissoes && hasPermission("Dashboard", ["Corporativo"], "visualizar");
+  const resumoNoContexto = isHttpBackendMode && estaNoGrupo && podeVerResumo
+    && isErpSessionAlignedWithDashboardContext(sessaoProdutos, pedidoScope);
+  const resumoQuery = useQuery({
+    queryKey: ['pedidos-resumo-corp', pedidoScope.groupId, pedidoScope.empresaId, pedidoScope.scopeType,
+      sessaoProdutos?.actorId, central360SessionKey(sessaoProdutos?.token), contextEpoch, inicioResumo, fimResumo],
+    enabled: resumoNoContexto,
+    retry: false,
+    queryFn: ({ signal }) => fetchOfficialPedidoResumo({
+      ...pedidoScope, range: { data_inicio: inicioResumo, data_fim: fimResumo }, signal,
+    }),
+  });
+  const resumoOficial = resumoNoContexto && !resumoQuery.isError
+    ? normalizePedidoResumoContract(resumoQuery.data, pedidoScope)
+    : null;
+  const empresaFiltrada = empresaSelecionada !== 'todas';
+  const resumoEmpresa = empresaFiltrada && estaNoGrupo
+    ? resumoOficial?.empresas?.find(item => item.empresa_id === empresaSelecionada)
+    : null;
+  const selecaoForaDoEscopo = empresaFiltrada && (estaNoGrupo
+    ? Boolean(resumoOficial && !resumoEmpresa) : empresaSelecionada !== empresaProdutos);
+  const resumoVisivel = !selecaoForaDoEscopo && resumoOficial;
+  const statusResumo = /** @type {{ status?: number } | null} */ (resumoQuery.error)?.status;
+  const estadoResumo = carregandoPermissoes || (resumoNoContexto && resumoQuery.isPending)
+    ? 'Carregando'
+    : !podeVerResumo || selecaoForaDoEscopo || [401, 403].includes(statusResumo)
+      ? 'Acesso restrito'
+      : 'Indisponível';
 
   const { data: pedidos = [] } = useQuery({
     queryKey: ['pedidos-dashboard', grupoAtual?.id],
@@ -119,6 +171,7 @@ export default function DashboardCorporativo() {
 
   const { data: clientes = [], isError: erroClientes, isPending: carregandoClientes } = useQuery({
     queryKey: ['clientes-dashboard', grupoAtual?.id],
+    enabled: !isHttpBackendMode,
     queryFn: () => estaNoGrupo
       ? base44.entities.Cliente.filter({ group_id: grupoAtual?.id }, '-created_date', 9999)
       : base44.entities.Cliente.list('-created_date', 9999),
@@ -131,6 +184,7 @@ export default function DashboardCorporativo() {
 
   const { data: produtos = [], isError: erroProdutos, isPending: carregandoProdutos } = useQuery({
     queryKey: ['produtos-dashboard', grupoAtual?.id],
+    enabled: !isHttpBackendMode,
     queryFn: () => estaNoGrupo
       ? base44.entities.Produto.filter({ group_id: grupoAtual?.id }, '-created_date', 9999)
       : base44.entities.Produto.list('-created_date', 9999),
@@ -207,18 +261,29 @@ export default function DashboardCorporativo() {
   const totalVendas = pedidosFiltrados.reduce((sum, p) => sum + (p.valor_total || 0), 0);
   const totalPedidos = pedidosFiltrados.length;
   const ticketMedio = totalPedidos > 0 ? totalVendas / totalPedidos : 0;
+  const valorKpi = isHttpBackendMode ? resumoEmpresa?.valor_total ?? resumoVisivel?.totalVendas : totalVendas;
+  const pedidosKpi = isHttpBackendMode ? resumoEmpresa?.quantidade ?? resumoVisivel?.quantidade : totalPedidos;
+  const ticketKpi = isHttpBackendMode ? resumoEmpresa?.ticket_medio ?? resumoVisivel?.ticketMedio : ticketMedio;
   const totalEmpresas = empresasDoGrupo.length;
 
-  // Faturamento por Empresa
+  // Valor dos pedidos por empresa
   const faturamentoPorEmpresa = {};
   pedidosFiltrados.forEach(p => {
     const empresaNome = empresasDoGrupo.find(e => e.id === p.empresa_id)?.nome_fantasia || 'Outros';
     faturamentoPorEmpresa[empresaNome] = (faturamentoPorEmpresa[empresaNome] || 0) + (p.valor_total || 0);
   });
 
-  const dadosEmpresa = Object.entries(faturamentoPorEmpresa)
-    .map(([empresa, valor]) => ({ empresa, valor }))
-    .sort((a, b) => b.valor - a.valor);
+  const resumoComparativo = resumoVisivel?.empresas?.filter(
+    item => !empresaFiltrada || item.empresa_id === empresaSelecionada,
+  );
+  const dadosEmpresa = (isHttpBackendMode
+    ? (resumoComparativo ?? []).map(item => ({
+      empresa: empresasDoGrupo.find(empresa => empresa.id === item.empresa_id)?.nome_fantasia || item.empresa_id,
+      valor: item.valor_total,
+    }))
+    : Object.entries(faturamentoPorEmpresa).map(([empresa, valor]) => ({ empresa, valor }))
+  ).sort((a, b) => b.valor - a.valor);
+  const totalDistribuicao = dadosEmpresa.reduce((soma, item) => soma + item.valor, 0);
 
   // Evolução Mensal
   const evolucaoMensal = {};
@@ -232,7 +297,11 @@ export default function DashboardCorporativo() {
     .slice(-6);
 
   // KPIs Operacionais Consolidados
-  const clientesAtivos = erroClientes || clientes.length >= 9999 ? null : clientes.filter(c => {
+  const estadoClientesHttp = carregandoPermissoes ? 'Carregando'
+    : !podeVerResumo || !hasPermission('Cadastros', 'cliente', 'visualizar') ? 'Acesso restrito'
+    : !isHttpClienteListMode || !resumoNoContexto || empresaFiltrada ? 'Indisponível'
+    : null;
+  const clientesAtivos = isHttpBackendMode || erroClientes || clientes.length >= 9999 ? null : clientes.filter(c => {
     const daEmpresa = empresaSelecionada === "todas" || c.empresa_id === empresaSelecionada;
     return c.status === 'Ativo' && daEmpresa;
   }).length;
@@ -245,6 +314,8 @@ export default function DashboardCorporativo() {
       : produtos.filter(p => p.empresa_id === empresaSelecionada && p.status === 'Ativo').length;
   const carregandoContagemProdutos = usaContagemProdutos ? podeConsultarProdutos && carregandoTotalProdutos : carregandoProdutos;
 
+  const estoqueCompleto = !isHttpBackendMode && !carregandoProdutos && !erroProdutos && produtos.length < 9999;
+  const estadoEstoque = !isHttpBackendMode && carregandoProdutos ? "Carregando" : "Indisponível";
   const valorEstoqueTotal = produtos
     .filter(p => empresaSelecionada === "todas" || p.empresa_id === empresaSelecionada)
     .reduce((sum, p) => sum + ((p.estoque_atual || 0) * (p.custo_aquisicao || 0)), 0);
@@ -276,7 +347,11 @@ export default function DashboardCorporativo() {
   const fluxoCaixa = receitasPendentes - despesasPendentes;
 
   // Performance por Empresa
-  const performancePorEmpresa = empresasDoGrupo.map(empresa => {
+  const empresasComparadas = isHttpBackendMode
+    ? empresasDoGrupo.filter(empresa => resumoComparativo?.some(item => item.empresa_id === empresa.id))
+    : empresasDoGrupo;
+  const performancePorEmpresa = empresasComparadas.map(empresa => {
+    const resumo = resumoComparativo?.find(item => item.empresa_id === empresa.id);
     const pedidosEmpresa = pedidosFiltrados.filter(p => p.empresa_id === empresa.id);
     const valorTotal = pedidosEmpresa.reduce((sum, p) => sum + (p.valor_total || 0), 0);
     const qtdPedidos = pedidosEmpresa.length;
@@ -294,8 +369,8 @@ export default function DashboardCorporativo() {
     return {
       id: empresa.id,
       nome: empresa.nome_fantasia || empresa.razao_social,
-      faturamento: valorTotal,
-      pedidos: qtdPedidos,
+      faturamento: resumo?.valor_total ?? valorTotal,
+      pedidos: resumo?.quantidade ?? qtdPedidos,
       otd: parseFloat(String(otd)),
       tipo: empresa.tipo
     };
@@ -401,11 +476,11 @@ export default function DashboardCorporativo() {
                 <CardContent className="p-6">
                   <div className="flex items-center justify-between">
                     <div>
-                      <p className="text-sm text-blue-700 font-medium">Faturamento Total</p>
+                      <p className="text-sm text-blue-700 font-medium">Valor dos pedidos</p>
                       <p className="text-3xl font-bold text-blue-900 mt-2">
-                        R$ {totalVendas.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                        {typeof valorKpi === 'number' ? `R$ ${valorKpi.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}` : estadoResumo}
                       </p>
-                      <p className="text-xs text-blue-600 mt-1">{totalPedidos} pedidos</p>
+                      <p className="text-xs text-blue-600 mt-1">{typeof pedidosKpi === 'number' ? `${pedidosKpi} pedidos` : null}</p>
                     </div>
                     <DollarSign className="w-12 h-12 text-blue-600 opacity-20" />
                   </div>
@@ -418,7 +493,7 @@ export default function DashboardCorporativo() {
                     <div>
                       <p className="text-sm text-green-700 font-medium">Ticket Médio</p>
                       <p className="text-3xl font-bold text-green-900 mt-2">
-                        R$ {ticketMedio.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                        {typeof ticketKpi === 'number' ? `R$ ${ticketKpi.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}` : estadoResumo}
                       </p>
                       <p className="text-xs text-green-600 mt-1">por pedido</p>
                     </div>
@@ -464,15 +539,16 @@ export default function DashboardCorporativo() {
 
             {/* Gráficos */}
             <div className="grid lg:grid-cols-2 gap-6">
-              {/* Faturamento por Empresa */}
+              {/* Valor dos pedidos por empresa */}
               <Card className="border-0 shadow-md">
                 <CardHeader className="bg-slate-50 border-b">
                   <CardTitle className="text-base flex items-center gap-2">
                     <BarChart3 className="w-5 h-5 text-blue-600" />
-                    Faturamento por Empresa
+                    Valor dos pedidos por empresa
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="p-6">
+                  {isHttpBackendMode && !resumoComparativo && <p role="status">{estadoResumo}</p>}
                   <ResponsiveContainer width="100%" height={300}>
                     <BarChart data={dadosEmpresa}>
                       <CartesianGrid strokeDasharray="3 3" />
@@ -512,10 +588,11 @@ export default function DashboardCorporativo() {
               <CardHeader className="bg-slate-50 border-b">
                 <CardTitle className="text-base flex items-center gap-2">
                   <Package className="w-5 h-5 text-purple-600" />
-                  Distribuição de Faturamento (%)
+                  Distribuição do valor dos pedidos (%)
                 </CardTitle>
               </CardHeader>
               <CardContent className="p-6">
+                {isHttpBackendMode && !resumoComparativo && <p role="status">{estadoResumo}</p>}
                 <ResponsiveContainer width="100%" height={350}>
                   <PieChart>
                     <Pie
@@ -523,7 +600,8 @@ export default function DashboardCorporativo() {
                       cx="50%"
                       cy="50%"
                       labelLine={false}
-                      label={({ empresa, valor }) => `${empresa}: ${((valor / totalVendas) * 100).toFixed(1)}%`}
+                      label={({ empresa, valor }) => totalDistribuicao > 0
+                        ? `${empresa}: ${((valor / totalDistribuicao) * 100).toFixed(1)}%` : ''}
                       outerRadius={120}
                       dataKey="valor"
                     >
@@ -549,6 +627,7 @@ export default function DashboardCorporativo() {
               </CardHeader>
               <CardContent className="p-6">
                 <div className="space-y-4">
+                  {isHttpBackendMode && !resumoComparativo && <p role="status">{estadoResumo}</p>}
                   {performancePorEmpresa.map((empresa, index) => (
                     <div 
                       key={empresa.id} 
@@ -565,7 +644,7 @@ export default function DashboardCorporativo() {
                         </div>
                         <div className="grid grid-cols-3 gap-4 mt-2">
                           <div>
-                            <p className="text-xs text-slate-500">Faturamento</p>
+                            <p className="text-xs text-slate-500">Valor dos pedidos</p>
                             <p className="font-bold text-blue-600">
                               R$ {empresa.faturamento.toLocaleString('pt-BR', { maximumFractionDigits: 0 })}
                             </p>
@@ -696,8 +775,12 @@ export default function DashboardCorporativo() {
                   <Users className="w-5 h-5 text-blue-600" />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-3xl font-bold text-blue-600">{carregandoClientes ? "Carregando" : clientesAtivos ?? "Indisponível"}</div>
-                  <p className="text-xs text-slate-500 mt-1">em todas as empresas</p>
+                  <div className="text-3xl font-bold text-blue-600">
+                    {isHttpBackendMode
+                      ? estadoClientesHttp ?? <ClientesAtivosGrupo groupId={grupoProdutos} />
+                      : carregandoClientes ? "Carregando" : clientesAtivos ?? "Indisponível"}
+                  </div>
+                  <p className="text-xs text-slate-500 mt-1">{empresaFiltrada ? "na empresa selecionada" : "em todas as empresas"}</p>
                 </CardContent>
               </Card>
 
@@ -719,7 +802,7 @@ export default function DashboardCorporativo() {
                 </CardHeader>
                 <CardContent>
                   <div className="text-3xl font-bold text-green-600">
-                    R$ {(valorEstoqueTotal / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 0 })}k
+                    {estoqueCompleto ? `R$ ${(valorEstoqueTotal / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 0 })}k` : estadoEstoque}
                   </div>
                   <p className="text-xs text-slate-500 mt-1">estoque total</p>
                 </CardContent>
@@ -809,18 +892,18 @@ export default function DashboardCorporativo() {
                         <div className="grid grid-cols-3 gap-2 text-sm">
                           <div>
                             <p className="text-xs text-slate-500">Produtos</p>
-                            <p className="font-bold text-indigo-600">{produtosEmpresa.length}</p>
+                            <p className="font-bold text-indigo-600">{estoqueCompleto ? produtosEmpresa.length : estadoEstoque}</p>
                           </div>
                           <div>
                             <p className="text-xs text-slate-500">Valor</p>
                             <p className="font-bold text-green-600">
-                              R$ {(valorEstoque / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 0 })}k
+                              {estoqueCompleto ? `R$ ${(valorEstoque / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 0 })}k` : estadoEstoque}
                             </p>
                           </div>
                           <div>
                             <p className="text-xs text-slate-500">Baixo</p>
                             <p className={`font-bold ${produtosBaixo > 0 ? 'text-red-600' : 'text-green-600'}`}>
-                              {produtosBaixo}
+                              {estoqueCompleto ? produtosBaixo : estadoEstoque}
                             </p>
                           </div>
                         </div>

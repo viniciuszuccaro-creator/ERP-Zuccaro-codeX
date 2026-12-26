@@ -312,6 +312,11 @@ export function getHttpProdutoApi() {
   return httpHybridClient.preparedEntities.Produto;
 }
 
+export function countHttpClientes(filter, signal) {
+  if (!isHttpClienteListMode || !httpHybridClient) throw new Error('Cliente HTTP indisponivel');
+  return httpHybridClient.entities.Cliente.count(filter, signal);
+}
+
 export async function listHttpClientePage(payload, signal) {
   if (!isHttpClienteListMode || !httpHybridClient) throw new Error('Cliente HTTP indisponivel');
   const filter = { ...payload.filter };

@@ -193,7 +193,6 @@ export const resolveDashboardReportFiltersFromSearch = (search = '') => {
   const range = periodoParam ? resolveDashboardPeriodRange(periodoParam) : null;
   const dataInicioParam = firstText(params.get('data_inicio'));
   const dataFimParam = firstText(params.get('data_fim'));
-  const isIsoDate = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v);
 
   return {
     fromDashboard: origem === 'dashboard',
@@ -202,8 +201,8 @@ export const resolveDashboardReportFiltersFromSearch = (search = '') => {
     kpi: firstText(params.get('kpi')) || null,
     periodo: range?.periodo || null,
     periodoLabel: range?.label || null,
-    data_inicio: isIsoDate(dataInicioParam) ? dataInicioParam : (range?.data_inicio || null),
-    data_fim: isIsoDate(dataFimParam) ? dataFimParam : (range?.data_fim || null),
+    data_inicio: parseValidIsoDateOnly(dataInicioParam) || range?.data_inicio || null,
+    data_fim: parseValidIsoDateOnly(dataFimParam) || range?.data_fim || null,
     status: firstText(params.get('status')) || null,
     group_id: firstText(params.get('group_id')) || null,
     empresa_id: firstText(params.get('empresa_id')) || null,
@@ -281,12 +280,18 @@ const formatLocalOffset = (date) => {
  */
 export const buildIsoPeriodBoundsWithOffset = (periodo = 'mes', referenceDate = new Date()) => {
   const range = resolveDashboardPeriodRange(periodo, referenceDate);
-  const [sy, sm, sd] = range.data_inicio.split('-').map(Number);
-  const [ey, em, ed] = range.data_fim.split('-').map(Number);
+  return { ...range, ...buildIsoCivilRangeBounds(range.data_inicio, range.data_fim) };
+};
+
+export const buildIsoCivilRangeBounds = (dataInicio, dataFim) => {
+  const inicio = parseValidIsoDateOnly(dataInicio);
+  const fim = parseValidIsoDateOnly(dataFim);
+  if (!inicio || !fim || inicio > fim) return null;
+  const [sy, sm, sd] = inicio.split('-').map(Number);
+  const [ey, em, ed] = fim.split('-').map(Number);
   const startLocal = new Date(sy, sm - 1, sd, 0, 0, 0, 0);
   const endExclusiveLocal = new Date(ey, em - 1, ed + 1, 0, 0, 0, 0);
   return {
-    ...range,
     periodo_inicio: `${toIsoDate(startLocal)}T00:00:00${formatLocalOffset(startLocal)}`,
     periodo_fim: `${toIsoDate(endExclusiveLocal)}T00:00:00${formatLocalOffset(endExclusiveLocal)}`,
   };
