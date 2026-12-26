@@ -16,3 +16,8 @@ recibos no [STATUS_DO_PROJETO](../STATUS_DO_PROJETO.md). O STATUS também indica
 
 Procedimentos: [publicação e retorno](OPERACAO_DEV_VPS.md#publicação-e-retorno-na-vps-teste),
 [migração e conciliação](../PLANO_GO_LIVE.md#migração-e-conciliação-do-legado).
+
+## Notas preservadas da PR #749
+
+## Legado — Marcas em 14/12/2026
+Nuvem — #601 (7690198443) sobre `283178ab0`. Composição inclui #746. Conferir MARCA_ATOMICITY no CI e revisão antes de integrar uma única vez. Para lote antigo parcial, `reverseOnly: true` permite reverter com os bytes originais e impede novas aplicações. A validação prévia cobre o contrato de criação. As verificações de permissão e de origem no banco continuam por linha. HD Externo — sem operação ou aceite novo.

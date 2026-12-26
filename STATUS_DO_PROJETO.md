@@ -2973,3 +2973,8 @@ Arvore original EXETPS: 1.839 arquivos, 2.438.903.826 bytes, todos equivalentes 
 
 - API e web `117b6ac0`, prontidão HTTP 200, retorno `1936c057` preservado. Agendador recuperado com backup `0940a570` restaurado e verificado no HD. Aceite com login pendente. R2 não executado. [Recibo e roteiro](docs/HANDOFF_ATUAL.md).
 
+
+## Notas preservadas da PR #749
+
+## Legado — validação prévia de Marcas em 14/12/2026
+#601 (7690198443), base `283178ab0`, inclui #746. Uma segunda linha inválida deixava a primeira gravada. O importador agora valida todos os dados de criação com o mesmo esquema de MarcaService antes da primeira transação. A reversão exclusiva conserva hash, origem, RBAC e auditoria. Em isolamento, 25 casos com banco simulado passaram, incluindo quatro reproduções anteriores. Regressão PostgreSQL em marca-atomicidade.test.ts para conferir no CI. Sem carga ou HML.
