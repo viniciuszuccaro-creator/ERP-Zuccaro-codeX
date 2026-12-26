@@ -7,13 +7,202 @@ import crypto from 'node:crypto';
 
 const multi='src/components/chatbot/ChatbotMulticanal.jsx',config='src/components/chatbot/ConfiguracaoCanais.jsx';
 const template='src/components/chatbot/GerenciadorTemplates.jsx',knowledge='src/components/chatbot/BaseConhecimento.jsx';
+// Exact interface and copy edits reviewed against 79e5a061.
+const reviewedPresentation = new Map([
+  [multi, [
+    [
+      "      if (!canEditCanais) {\n        throw new Error('Usuario sem permissão para alterar canais.');\n      }",
+      "      if (!canEditCanais) {\n        throw new Error('Usuario sem permissao para alterar canais.');\n      }",
+    ],
+    [
+      "                      }}\n                      aria-label={`Ativar canal ${canal.nome}`}\n                    />",
+      "                      }}\n                    />",
+    ],
+  ]],
+  [config, [
+    [
+      "            <AlertDescription className=\"text-amber-800\">\n              Selecione grupo/empresa e confirme permissão para configurar canais de atendimento.\n            </AlertDescription>",
+      "            <AlertDescription className=\"text-amber-800\">\n              Selecione grupo/empresa e confirme permissao para configurar canais de atendimento.\n            </AlertDescription>",
+    ],
+    [
+      "          data-context-required=\"group-or-company\"\n          aria-label=\"Canal Ativo\" />\n      </div>",
+      "          data-context-required=\"group-or-company\"\n        />\n      </div>",
+    ],
+    [
+      "          className=\"w-full px-3 py-2 border rounded-md mt-1\"\n          aria-label=\"Modo de atendimento do canal\"\n        >",
+      "          className=\"w-full px-3 py-2 border rounded-md mt-1\"\n        >",
+    ],
+    [
+      "        <div>\n          <Label htmlFor=\"configuracaocanais-mensagem-de-boas-vindas\">Mensagem de Boas-Vindas</Label>\n          <Textarea id=\"configuracaocanais-mensagem-de-boas-vindas\"\n            value={formData.mensagem_boas_vindas}",
+      "        <div>\n          <Label>Mensagem de Boas-Vindas</Label>\n          <Textarea\n            value={formData.mensagem_boas_vindas}",
+    ],
+    [
+      "        <div>\n          <Label htmlFor=\"configuracaocanais-mensagem-fora-de-horario\">Mensagem Fora de Horário</Label>\n          <Textarea id=\"configuracaocanais-mensagem-fora-de-horario\"\n            value={formData.mensagem_ausencia}\n            onChange={(e) => setFormData({ ...formData, mensagem_ausencia: e.target.value })}\n            placeholder=\"Estamos fora do horário…\"\n            className=\"mt-1 h-20\"",
+      "        <div>\n          <Label>Mensagem Fora de Horário</Label>\n          <Textarea\n            value={formData.mensagem_ausencia}\n            onChange={(e) => setFormData({ ...formData, mensagem_ausencia: e.target.value })}\n            placeholder=\"Estamos fora do horário...\"\n            className=\"mt-1 h-20\"",
+    ],
+    [
+      "        <div>\n          <Label htmlFor=\"configuracaocanais-mensagem-fila-de-espera\">Mensagem Fila de Espera</Label>\n          <Textarea id=\"configuracaocanais-mensagem-fila-de-espera\"\n            value={formData.mensagem_fila_espera}\n            onChange={(e) => setFormData({ ...formData, mensagem_fila_espera: e.target.value })}\n            placeholder=\"Aguarde um momento…\"\n            className=\"mt-1 h-20\"",
+      "        <div>\n          <Label>Mensagem Fila de Espera</Label>\n          <Textarea\n            value={formData.mensagem_fila_espera}\n            onChange={(e) => setFormData({ ...formData, mensagem_fila_espera: e.target.value })}\n            placeholder=\"Aguarde um momento...\"\n            className=\"mt-1 h-20\"",
+    ],
+    [
+      "        <div>\n          <Label htmlFor=\"configuracaocanais-mensagem-de-transferencia\">Mensagem de Transferência</Label>\n          <Textarea id=\"configuracaocanais-mensagem-de-transferencia\"\n            value={formData.mensagem_transferencia}\n            onChange={(e) => setFormData({ ...formData, mensagem_transferencia: e.target.value })}\n            placeholder=\"Transferindo para um atendente…\"\n            className=\"mt-1 h-20\"",
+      "        <div>\n          <Label>Mensagem de Transferência</Label>\n          <Textarea\n            value={formData.mensagem_transferencia}\n            onChange={(e) => setFormData({ ...formData, mensagem_transferencia: e.target.value })}\n            placeholder=\"Transferindo para um atendente...\"\n            className=\"mt-1 h-20\"",
+    ],
+    [
+      "      <div>\n        <Label htmlFor=\"configuracaocanais-mensagem-de-encerramento\">Mensagem de Encerramento</Label>\n        <Textarea id=\"configuracaocanais-mensagem-de-encerramento\"\n          value={formData.mensagem_encerramento}",
+      "      <div>\n        <Label>Mensagem de Encerramento</Label>\n        <Textarea\n          value={formData.mensagem_encerramento}",
+    ],
+    [
+      "      <div>\n        <Label htmlFor=\"configuracaocanais-tempo-de-timeout-minutos\">Tempo de Timeout (minutos)</Label>\n        <Input id=\"configuracaocanais-tempo-de-timeout-minutos\"\n          type=\"number\" inputMode=\"numeric\"\n          value={formData.tempo_timeout_minutos}",
+      "      <div>\n        <Label>Tempo de Timeout (minutos)</Label>\n        <Input\n          type=\"number\"\n          value={formData.tempo_timeout_minutos}",
+    ],
+    [
+      "              data-context-required=\"group-or-company\"\n              aria-label={`Ativar horário de ${diasLabels[dia]}`}\n            />",
+      "              data-context-required=\"group-or-company\"\n            />",
+    ],
+    [
+      "              className=\"w-28\"\n              aria-label={`Horário início — ${diasLabels[dia]}`}\n            />",
+      "              className=\"w-28\"\n            />",
+    ],
+    [
+      "              className=\"w-28\"\n              aria-label={`Horário fim — ${diasLabels[dia]}`}\n            />",
+      "              className=\"w-28\"\n            />",
+    ],
+    [
+      "              className=\"w-full mt-1 px-3 py-2 border rounded-md\"\n              aria-label=\"Modelo de IA do canal\"\n            >",
+      "              className=\"w-full mt-1 px-3 py-2 border rounded-md\"\n            >",
+    ],
+    [
+      "          <div>\n            <Label htmlFor=\"configuracaocanais-temperatura-ia\">\n              Temperatura ({iaConfig.temperatura})\n            </Label>\n            <input\n              id=\"configuracaocanais-temperatura-ia\"\n              type=\"range\"",
+      "          <div>\n            <Label>Temperatura ({iaConfig.temperatura})</Label>\n            <input\n              type=\"range\"",
+    ],
+    [
+      "              className=\"w-full mt-3\"\n              aria-label=\"Temperatura da IA\"\n              aria-valuemin={0}\n              aria-valuemax={1}\n              aria-valuenow={iaConfig.temperatura}\n            />",
+      "              className=\"w-full mt-3\"\n            />",
+    ],
+    [
+      "          <div>\n            <Label htmlFor=\"configuracaocanais-max-tokens\">Max Tokens</Label>\n            <Input id=\"configuracaocanais-max-tokens\"\n              type=\"number\" inputMode=\"numeric\"\n              value={iaConfig.max_tokens}",
+      "          <div>\n            <Label>Max Tokens</Label>\n            <Input\n              type=\"number\"\n              value={iaConfig.max_tokens}",
+    ],
+    [
+      "        <div>\n          <Label htmlFor=\"configuracaocanais-contexto-do-sistema\">Contexto do Sistema</Label>\n          <Textarea id=\"configuracaocanais-contexto-do-sistema\"\n            value={iaConfig.contexto_sistema}\n            onChange={(e) => setIaConfig({ ...iaConfig, contexto_sistema: e.target.value })}\n            placeholder=\"Instruções de comportamento para a IA…\"\n            className=\"mt-1 h-24\"",
+      "        <div>\n          <Label>Contexto do Sistema</Label>\n          <Textarea\n            value={iaConfig.contexto_sistema}\n            onChange={(e) => setIaConfig({ ...iaConfig, contexto_sistema: e.target.value })}\n            placeholder=\"Instruções de comportamento para a IA...\"\n            className=\"mt-1 h-24\"",
+    ],
+    [
+      "              data-context-required=\"group-or-company\"\n              aria-label=\"Usar histórico\" />\n          </div>",
+      "              data-context-required=\"group-or-company\"\n            />\n          </div>",
+    ],
+    [
+      "              data-context-required=\"group-or-company\"\n              aria-label=\"Base conhecimento\" />\n          </div>",
+      "              data-context-required=\"group-or-company\"\n            />\n          </div>",
+    ],
+    [
+      "              data-context-required=\"group-or-company\"\n              aria-label=\"Detectar idioma\" />\n          </div>",
+      "              data-context-required=\"group-or-company\"\n            />\n          </div>",
+    ],
+    [
+      "          <div>\n            <Label htmlFor=\"configuracaocanais-primeira-resposta-min\">Primeira Resposta (min)</Label>\n            <Input id=\"configuracaocanais-primeira-resposta-min\"\n              type=\"number\" inputMode=\"numeric\"\n              value={slaConfig.tempo_primeira_resposta_minutos}",
+      "          <div>\n            <Label>Primeira Resposta (min)</Label>\n            <Input\n              type=\"number\"\n              value={slaConfig.tempo_primeira_resposta_minutos}",
+    ],
+    [
+      "          <div>\n            <Label htmlFor=\"configuracaocanais-resolucao-min\">Resolução (min)</Label>\n            <Input id=\"configuracaocanais-resolucao-min\"\n              type=\"number\" inputMode=\"numeric\"\n              value={slaConfig.tempo_resolucao_minutos}",
+      "          <div>\n            <Label>Resolução (min)</Label>\n            <Input\n              type=\"number\"\n              value={slaConfig.tempo_resolucao_minutos}",
+    ],
+    [
+      "          <div>\n            <Label htmlFor=\"configuracaocanais-espera-fila-min\">Espera Fila (min)</Label>\n            <Input id=\"configuracaocanais-espera-fila-min\"\n              type=\"number\" inputMode=\"numeric\"\n              value={slaConfig.tempo_espera_fila_maximo_minutos}",
+      "          <div>\n            <Label>Espera Fila (min)</Label>\n            <Input\n              type=\"number\"\n              value={slaConfig.tempo_espera_fila_maximo_minutos}",
+    ],
+    [
+      "              data-context-required=\"group-or-company\"\n              aria-label=\"Alertar gestores ao exceder SLA\" />\n          </div>",
+      "              data-context-required=\"group-or-company\"\n            />\n          </div>",
+    ],
+    [
+      "              data-context-required=\"group-or-company\"\n              aria-label=\"Escalar automaticamente\" />\n          </div>",
+      "              data-context-required=\"group-or-company\"\n            />\n          </div>",
+    ],
+  ]],
+  [template, [
+    [
+      "        <div className=\"text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-md p-3\">\n          Selecione grupo/empresa e confirme permissão para visualizar templates de atendimento.\n        </div>",
+      "        <div className=\"text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-md p-3\">\n          Selecione grupo/empresa e confirme permissao para visualizar templates de atendimento.\n        </div>",
+    ],
+    [
+      "          <Input\n            type=\"search\"\n            autoComplete=\"off\"\n            spellCheck={false}\n            aria-label=\"Buscar templates por nome, categoria ou conteúdo\"\n            placeholder=\"Buscar templates por nome, categoria ou conteúdo…\"\n            value={busca}",
+      "          <Input\n            placeholder=\"Buscar templates por nome, categoria ou conteúdo...\"\n            value={busca}",
+    ],
+    [
+      "            className=\"w-full\"\n            data-action=\"chatbot-gerenciador-templates-busca\"\n          />",
+      "            className=\"w-full\"\n          />",
+    ],
+    [
+      "                    data-context-required=\"group-or-company\"\n                   aria-label=\"Copiar\">\n                    <Copy className=\"w-4 h-4\"  aria-hidden />\n                  </Button>",
+      "                    data-context-required=\"group-or-company\"\n                  >\n                    <Copy className=\"w-4 h-4\" />\n                  </Button>",
+    ],
+    [
+      "                    data-context-required=\"group-or-company\"\n                   aria-label=\"Editar\">\n                    <Edit2 className=\"w-4 h-4\"  aria-hidden />\n                  </Button>",
+      "                    data-context-required=\"group-or-company\"\n                  >\n                    <Edit2 className=\"w-4 h-4\" />\n                  </Button>",
+    ],
+    [
+      "                    className=\"h-8 w-8 text-red-600 hover:text-red-700\"\n                   aria-label=\"Excluir\">\n                    <Trash2 className=\"w-4 h-4\"  aria-hidden />\n                  </Button>",
+      "                    className=\"h-8 w-8 text-red-600 hover:text-red-700\"\n                  >\n                    <Trash2 className=\"w-4 h-4\" />\n                  </Button>",
+    ],
+    [
+      "            <div>\n              <Label htmlFor=\"gerenciadortemplat-nome-do-template\">Nome do Template</Label>\n              <Input id=\"gerenciadortemplat-nome-do-template\"\n                value={formData.nome}",
+      "            <div>\n              <Label>Nome do Template</Label>\n              <Input\n                value={formData.nome}",
+    ],
+    [
+      "                className=\"mt-1 w-full px-3 py-2 border border-slate-300 rounded-md\"\n               aria-label=\"Categoria do template\">\n                {categorias.map(cat => (",
+      "                className=\"mt-1 w-full px-3 py-2 border border-slate-300 rounded-md\"\n              >\n                {categorias.map(cat => (",
+    ],
+    [
+      "            <div>\n              <Label htmlFor=\"gerenciadortemplat-conteudo-da-mensagem\">Conteúdo da Mensagem</Label>\n              <Textarea id=\"gerenciadortemplat-conteudo-da-mensagem\"\n                value={formData.conteudo}\n                onChange={(e) => setFormData({ ...formData, conteudo: e.target.value })}\n                placeholder=\"Digite o template aqui… Use {{variavel}} para campos dinâmicos\"\n                className=\"mt-1 h-32\"",
+      "            <div>\n              <Label>Conteúdo da Mensagem</Label>\n              <Textarea\n                value={formData.conteudo}\n                onChange={(e) => setFormData({ ...formData, conteudo: e.target.value })}\n                placeholder=\"Digite o template aqui... Use {{variavel}} para campos dinâmicos\"\n                className=\"mt-1 h-32\"",
+    ],
+  ]],
+  [knowledge, [
+    [
+      "      if (!contextoValido || !canEditBase) {\n        throw new Error('Contexto ou permissão insuficiente para salvar conhecimento');\n      }",
+      "      if (!contextoValido || !canEditBase) {\n        throw new Error('Contexto ou permissao insuficiente para salvar conhecimento');\n      }",
+    ],
+    [
+      "            <div className=\"text-sm text-amber-800 mb-3\">\n              Selecione grupo/empresa e confirme permissão para visualizar a base de conhecimento.\n            </div>",
+      "            <div className=\"text-sm text-amber-800 mb-3\">\n              Selecione grupo/empresa e confirme permissao para visualizar a base de conhecimento.\n            </div>",
+    ],
+    [
+      "          <Input\n            type=\"search\"\n            autoComplete=\"off\"\n            spellCheck={false}\n            aria-label=\"Buscar na base de conhecimento\"\n            placeholder=\"Buscar na base de conhecimento…\"\n            value={busca}\n            onChange={(e) => setBusca(e.target.value)}\n            data-action=\"chatbot-base-conhecimento-busca\"\n          />",
+      "          <Input\n            placeholder=\"Buscar na base de conhecimento...\"\n            value={busca}\n            onChange={(e) => setBusca(e.target.value)}\n          />",
+    ],
+    [
+      "                    setDialogAberto(true);\n                  }} aria-label=\"Editar\">\n                    <Edit2 className=\"w-4 h-4\"  aria-hidden />\n                  </Button>",
+      "                    setDialogAberto(true);\n                  }}>\n                    <Edit2 className=\"w-4 h-4\" />\n                  </Button>",
+    ],
+    [
+      "                value={form.pergunta}\n                onChange={(e) => setForm({ ...form, pergunta: e.target.value })} aria-label=\"Pergunta\" />\n            </div>",
+      "                value={form.pergunta}\n                onChange={(e) => setForm({ ...form, pergunta: e.target.value })}\n              />\n            </div>",
+    ],
+    [
+      "                className=\"h-24\"\n                aria-label=\"Resposta\"\n              />",
+      "                className=\"h-24\"\n              />",
+    ],
+    [
+      "                className=\"w-full px-3 py-2 border rounded-md\"\n               aria-label=\"Categoria da base de conhecimento\">\n                <option>Geral</option>",
+      "                className=\"w-full px-3 py-2 border rounded-md\"\n              >\n                <option>Geral</option>",
+    ],
+  ]],
+]);
+
 for(const [file,hash] of [
   [multi,'e4c83f9d976c5795865b9b84eacbee8ebf680512c177ac5b38057726db571098'],
   [config,'e80058eaa8cba102d8a81fe3fba001cb22ae274c82dfe6cee17585471de7e1f1'],
   [template,'abcda3aab8e5758bce66da52153e2e990bf02ed7b5cd67f6cf9a18f4924ddf32'],
   [knowledge,'19f78b512602af947d422027d0701a8c6464d9dd7523c3c1f4c9e242cb003995'],
 ])test(`${file}: complete runtime unchanged by command contracts`,()=>{
-  const emitted=ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext,jsx:ts.JsxEmit.React,removeComments:true}}).outputText;
+  let source = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
+  for (const [current, previous] of reviewedPresentation.get(file)) {
+    assert.equal(source.split(current).length, 2, current);
+    source = source.replace(current, () => previous);
+  }
+  const emitted=ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext,jsx:ts.JsxEmit.React,removeComments:true}}).outputText;
   assert.equal(crypto.createHash('sha256').update(emitted).digest('hex'),hash);
 });
 function parse(file){return ts.createSourceFile(file,fs.readFileSync(file,'utf8'),ts.ScriptTarget.Latest,true,ts.ScriptKind.JSX);}
