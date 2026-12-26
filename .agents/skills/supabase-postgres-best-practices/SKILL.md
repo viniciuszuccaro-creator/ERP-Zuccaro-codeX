@@ -55,6 +55,26 @@ Each rule file contains:
 - Additional context and references
 - Supabase-specific notes (when applicable)
 
+## Revisão PostgreSQL no ERP Zuccaro
+
+Para uma revisão, comece pelo diff e pelos consumidores do contrato afetado.
+
+- Confira tipos, precisão, nulos, defaults, chaves, FKs, restrições e
+  compatibilidade com dados existentes. Para JSONB e arrays, confira o
+  operador, a seletividade e o índice compatível com a consulta real.
+- Para funções, triggers e extensões, confira efeitos laterais, privilégios,
+  transação, ordenação dos locks e compatibilidade com a versão de produção.
+- Em migrações, confira bloqueios, retomada, idempotência e recuperação no
+  ambiente autorizado. Use as regras do ERP para validar corte e aplicação.
+- Em acesso a dados, valide RLS e privilégio mínimo com a identidade efetiva.
+  Inclua casos permitidos e negados por grupo e empresa, com o comportamento
+  de gravação e auditoria esperado. Use as referências de segurança desta skill.
+- Separe achados comprovados de hipóteses. Entregue o arquivo, a consulta ou
+  o contrato afetado, a evidência e a verificação correspondente.
+
+Este roteiro incorpora o recorte de revisão de `postgresql-code-review`.
+O histórico do piloto preserva o texto e a licença originais.
+
 ## References
 
 - https://www.postgresql.org/docs/current/
