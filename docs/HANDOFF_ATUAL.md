@@ -1,26 +1,266 @@
-## Cursor — merge Continuity591 38b4e1ec → PR595 (2026-11-14 America/Sao_Paulo)
+## CPF/CNPJ PR594 validado em Ubuntu; sem promocao HML (2026-11-17)
 
-Composição após CI Continuity SUCCESS. Completo/ClienteLocaisRevisao/Seletor
-`renderedSnapshot`+`snapshotLocais` do tip Codex; sem HML.
+351ee09346bd544cd536c3fbb8a8149fcad1c410 / CI7246 SUCCESS,run44135912187.
+PR594 draft confirmada remotamente nesseSHA. Frontend2976PASS/0FAIL/0SKIP;
+auditbaseline/lint/typecheck/buildPASS. Backend testes/build/migrations e suite
+PostgreSQL obrigatoriaPASS,inclusive guard de DBisolado/R07B. ComposePGlite e
+PostgreSQLPASS. Sao3jobs desta branch;nao atribuir aela jobA1 de outra base.
+35testes locais afetadosPASS. Guards historicos mantidos,novo peelEXATO e
+contraprovas de adulteracaoPASS. Nenhum baseline/limite foi relaxado.
 
-## Cursor — PR595 residual P1 + peels CI (2026-11-14 America/Sao_Paulo)
+Escopo autorizado entregue:commit de validacao eCI. NAO HOMOLOGADO na aplicacao;
+semmerge/deploy/carga/DDL/grants. HML nao foi alterada. Branchcasa e7c26c3f3/
+CI7245FAIL preservados como historico,nao sao o HEAD daPR594 nem prova verde.
+Este checkpoint documental reutiliza CI7246 do codigo351ee093 e diffcheck;
+nao dispara novamente suite intacta. Proximaacao:revisao/composicao com runtime
+HML aprovado preservando capacidades posteriores,antes do gate de publicacao.
+Nao promover a branch594 inteira sobreHML:base76dc anterior a esses pacotes.
+Planos privadosRG/fiscal continuam centrais naVPS e nao foram aplicados aqui.
 
-Identidade: Cursor. Branch `cursor/c360-pos594-continuidade-ui-392b` (PR595).
-Residual Codex @ `9b876f331`: `listBindingRef`/`listEpochRef`/`commitSelection` no
-Seletor — lista A não grava no binding B. Peels purpose/review/consolidation81
-corrigidos (CI frontend); pin Logistica stage45 `85526d50…`. Sem backend/CAS/HML.
-PROXIMO: CI tip; port PR596; Central360 itens/pagamento; Codex ativação locais.
+## CPF/CNPJ: port restrito na PR594 para CI Ubuntu (2026-11-17)
 
-## Cursor — PR595 parecer UI endereços (2026-11-14 America/Sao_Paulo)
+NAO HOMOLOGADO para publicacaoHML. Dono autorizou somente commit validacao/CI,
+sem merge,deploy,carga,DDL ou permissoes. HML continua de17088c,5100ativos/
+1500inativos preservados. Nenhuma escrita ou acesso VPS neste lote de publicacao.
 
-Identidade: Cursor. Branch `cursor/c360-pos594-continuidade-ui-392b` (PR595).
-Base tip `3e6461929` CI6998/6999. Reserva UI: Seletor, Completo, Logistica,
-PedidoCanonico, httpApiClient.listLocais, peels Continuity.
-Entregue (parecer): binding sync no onSelect; `endereco_incompleto === false`;
-listLocais envelope `{data,meta,partial}` / `LOCAIS_ENVELOPE_INVALID`;
-fiscal continua ClienteLocal; backend/CAS intactos.
-Testes: http-api-client + seletor-endereco-binding-595 + locais/pedido PASS.
-PROXIMO: push/CI do tip; não promover HML; Codex ativação locais / auxiliares 500.
+Reconferencia GitHub detectou divergencia do acompanhamento: PR594 aponta para
+codex/continuidade-591-20261111/76dc3832,NAO codex/casa-fechamento-hml-20261114.
+7c26c3f3 foi enviado primeiro na branch de continuidade preservada;CI7245
+identificou guardas historicas nao compostas. Nao atribuir esse SHA aPR594.
+Sem reset/force:portados SOMENTE hunksCPF/testes para a branch existente daPR594,
+sem copiar as outras mudancas posteriores de locais/A1/servicos/repositorios.
+
+Dois defeitos reproduzidos no formulario real montado:primeira abertura nao
+hidratava documento->CPF/CNPJ;save do campo editado mantinha alias documento
+antigo. Reutiliza hydrateClienteHttpRowForUi e torna campoPF/PJ carregado dono
+do documento no save. Limpeza de documento anterior falha fechada,sem wipe.
+17asserts montados sinteticos cobrem PF/PJ,zeros,edicao,rejeicao,fio canonico,
+reabertura e omissao de contatos/locais. NAO e prova de navegador/API/PG real.
+
+Guardas de preservacao:camadaEXATA no helper operacional existente remove apenas
+os4hunks novos;hashes e expectativas ancestrais mantidos. Teste compara TODO
+formulario ao76dc3832 e rejeita omissao/repeticao/adulteracao;edicao externa
+permanece visivel. TesteRG projeta essa camada antes de adulterar o hunk antigo,
+sem remover suas negativas.35afetadosPASS;47adaptador/reabertura/gradePASS nesta
+base. Nao herdar contagem48 da branch mais recente(um teste de codigo nao existe
+nesta base). CIUbuntu do SHAportado deve fechar antes de qualquer aceite.
+FullWindows anterior falhou por Python/getuid e pelos guards corrigidos;nao
+declarar fullPASS local. Fonte/planos privados permanecem naVPS,foraGit.
+
+ATENCAO:PR594 tem base anterior a capacidades ja servidas naHML. CIverde deste
+port NAO autoriza substituir runtimeHML pela branch inteira. Proximaacao:
+conferir CI exata,registrarparecer;compor CPF com runtime aprovado preservando
+demais capacidades antes de preparar/promoverHML por gate especifico.
+
+## Fiscal canonico e callback: consumidor montado, sem ativacao (2026-11-14)
+
+FECHADO codigo38b4e1ecf5f88499ce4949f3eb4ed87fa731a4e2 remotoPR594,
+CI7038/7039SUCCESS frontend/backend/compose. Ubuntu root2974PASS/0FAIL/0SKIP,
+PostgreSQL obrigatorioPASS, audit/lint/typecheck/buildPASS; afetados locais64PASS.
+Coordenacao595/6878909054 entrega hunks e alcance ao Cursor; nao declarar
+integracao em595/596 enquanto seus HEADs nao a comprovarem. Reserva do lote
+liberada apos publicacao; manter Review/ENTREGA callbacks aprovados do Cursor
+no port, sem sobrepor arquivos inteiros ou reintroduzir fiscal no MASTER.
+
+Pacote HML produzido foraVPS pelo package-hml-runtime existente, checkout
+PUBLISHED_CLEAN; API/web38b4e1ec identicos.2214arquivos/17857555bytes conferidos
+individualmente; filesSha256ea3dadb0fd37d57fb1f3f35593f3ece43412f37f0cae500eb24dbdf46de3f1c6.
+Archive3957349bytes/SHA256c245b610cbe072e7f869219ce90c9f8775347992754136cdbaa8d11f1afcf5a4;
+paths do tar conferidos, nenhum segredo/banco/.env, sem executar migrations.
+Artefato e plano privado address-update-38b4e1ec preservados foraGit/build publico.
+Plano pinou imagens/IDs/config anteriores para rollback SOMENTE API/webHML;
+rollback de runtime NAO e reversao dos dados. Nenhum upload/deploy realizado.
+
+VPS leitura atual:29334904832byteslivres (27,32GiB), inodes6%, mesmos IDs e
+StartedAt HML; limites PG1GiB/0,40CPU,API512MiB/0,30CPU,web128MiB/0,05CPU.
+Backup service Resultsuccess/ExecMainStatus0; isso nao substitui backup fresco
+com ack externo antes da atualizacao. Marcador HTTPS confirma API/webd054e2b3.
+Nao alterar banco/permissoes para promover. Proxima acao concreta: compor hunks
+595 com preservacao dos consumidores, reservar janelaHML, backup atual/reversao
+e validar pacote/canario antes de apontar runtime. Escrita real exige gate de
+editar e reversao restrita; restaurar/principal/ativacao continuam separados.
+
+Retomada595 em f6bfffac/CI7031SUCCESS; os achados de9b876f33 nao sao
+automaticamente atuais. Reserva6878712054 delimita Review/opt-in FISCAL/testes
+na continuidade594; branch Cursor preservada,596/Central separados.
+Seletor portado por hunks desde ancestral comum7fa37aaf, sem portar servicos,
+repositorios ou branches inteiras. Adaptado ao snapshotLocais canonico completo
+(nao mudar listLocais legado para envelope e quebrar seus consumidores).
+Callback captura snapshot do proprio render; refs novas nao legitimam clique
+antigo A->B->A. Mapeamento conserva flag de completude; somente ativo/completo
+e finalidade ENTREGA ativa podem ser selecionados. Sem UN/preco/numero inventado.
+
+ClienteLocaisRevisao, ja presente em Dados Gerais/FISCAL, ganhou opt-in de
+edicao com permissao explicita editar. Le snapshot/reviewVersion ANTES da pagina,
+preserva ID/procedencia/finalidade e grava review activate:false no sync existente.
+Envia somente campos efetivamente alterados; nao carregado/omitido nao e vazio
+nem apaga valor persistido. Nao envia MASTER.endereco_principal; nao duplica
+cadastro/storage/endpoints. Cancelar recarrega CAS; conflito/rejeicao mantem
+rascunho. Token/ator/Grupo/Empresa/cliente/geracao validados antes/depois do await.
+Busy sincrono bloqueia duplo clique. Completar nao define principal nem ativa.
+
+Prova React/DOM real em Chrome existente: Review e LogisticaEntregaTab montados,
+HTTP client canonico; identidade/transporte e primitiva Select sinteticos.
+Confere payload fiscal mesmo ID, alteracao real do rascunho do Pedido, erros,
+conflito, callbacks antigos, sessao renovada, permissao e A->B->A. Inversao
+SOMENTE do fix do snapshot reproduz falha ABA; correcao passa. Nao e navegador
+integrado/API/PG/HML. Backend do pacote anterior permanece inalterado/CI7015.
+Contraprovas afetadas64PASS; fechamento completo/CI encerrados acima.
+
+HML continua d054e2b3,217locais INATIVOS e demais dados preservados; nenhuma
+escrita, carga, DDL, grants ou deploy operacional. Perfil HML visualizar nao
+foi ampliado. Atualizacao: preparar artefato foraVPS apos CI, conferir manifesto,
+identidade/espaco>=20GiB/backup/reversao e versao API/web unica. Ativacao e
+permissao editar/restaurar/principal nos dados reais continuam gates separados.
+Nao declarar fiscal operacional principal ou entrega real ativos nesta etapa.
+
+Git: unica ref local de rastreamento continuidado591 estava com41bytes nulos;
+preservada privadamente e fetch suportado recompôs a ref a partir do remoto
+1a202d22. Nenhuma branch/commit/WIP/reset/config/autenticacao alterados.
+
+## Enderecos operacionais: revisao e CAS preparados, sem ativacao (2026-11-14)
+
+FECHAMENTO: codigo da98af34670a784d46078cf69e7bfdc14258c456 remoto PR594,
+CI7015/43601548785 SUCCESS nos3jobs. Ubuntu frontend2974PASS/0FAIL/0SKIP,
+audit/lint/typecheck/buildPASS; backend e test:postgres obrigatorio PASS,
+compose PGlite/PostgreSQL PASS. Contraprovas root focadas finais26PASS.
+Essas provas encerram a validacao tecnica do pacote, nao a homologacao UI595
+nem a ativacao HML. Parecer novo595:6878200296; coordenacao:6878255851.
+Checkout limpo apos publicacao; reserva deste lote liberada, UI continua Cursor.
+
+Reserva PR594/6877839992 e parecer PR595/6877992789. PR595 revisada em
+3e6461929c745cb0cef724d9e49d5a93b354c079: callback antigo pode inserir local
+no novo rascunho; completude ausente e aceita; listLocais converte envelope
+invalido em vazio e limita a50; fiscal continua no payload MASTER rejeitado.
+Contraprovas de callbacks/HTTP, NAO React montado nem navegador/PG real.
+Nao portar esses hunks como aprovados. Branch Cursor nao foi editada.
+
+No backend existente, snapshot opcional include_review=true fornece reviewVersion
+separada sem mudar version ativa. Sync aceita review_version + op review,
+preservando IDs/procedencia/finalidades; exige editar explicito e, somente
+activate=true, restaurar explicito. Completar mantem inativo por padrao.
+Schema estrito exige dados comprovados; nao inventa numero/nome/pais.
+Lock/CAS/auditoria/rollback existentes reutilizados; noop nao duplica auditoria.
+Pedido rejeita local incompleto ou sem finalidade ENTREGA ativa.
+Fiscal deve usar ClienteLocal FISCAL, nao nova coluna/endereco paralelo MASTER.
+HTTP snapshotLocais/syncLocais usa as mesmas rotas/Auth, valida envelope/escopo
+e rejeita retorno tardio; helper extraido da factory grande, sem outro cliente.
+
+Atualizacao595: HEAD9b876f33 publicado durante a revisao; frontendFAIL,
+backend/composePASS. Completude agora exige false e envelope invalido e rejeitado;
+nao manter esses dois defeitos antigos como atuais. Nova contraprova no SHA:
+callback antigo usa operacionais antigos, mas bindingAllowsSelect consulta somente
+bindingRef.current novo. Com B autorizado e sessao B atual, insere local A no
+rascunho B pelo consumidor real. Falta comparar binding capturado com atual.
+Prova AST/callback, nao React montado. Fiscal MASTER permanece sem persistencia
+ClienteLocal integrada; nova UI nao foi portada.
+
+Contraprovas focadas backend29PASS; typecheck/build backend PASS. Suite inicial
+backend638PASS/1FAIL/42SKIP: CRM usava local FISCAL no positivo ENTREGA;
+fixture corrigida para local ENTREGA ja existente, com negativo fiscal mantido.
+Suite final backend639PASS/0FAIL/42SKIP (PG real condicionado nao executado aqui).
+CI encerrada no recibo acima. Root audit/lint
+(0erros/2warnings preexistentes), typecheck/build PASS. Guardas historicos mantem
+pins; apenas hunks exatos normalizados com contraprovas de adulteracao.
+Montado review usa React act, sem remover assercoes ou ampliar deadlines.
+Root completo interrompido no teste POSIX vps-gate-precheck no Windows;
+somente arvore propria encerrada. Falhas iniciais de pins corrigidas por peel
+exato, nao novos hashes; contraprovas focadas passaram. Publicacao draft usada
+para validacao Ubuntu conforme excecao vigente, agora verde, nao deploy.
+
+HML continua d054e2b3, sem escrita/config/DDL/deploy neste pacote;217locais
+inativos preservados. Perfil visualizar NAO foi ampliado. Aplicacao real depende
+de selecao completa comprovada, revisao UI, ledger/reversao restrita e gate
+especifico de editar/restaurar/principal. Nao chamar este preparo de fiscal
+editavel ou entrega operacional ja homologados. Proxima acao: fechar CI exata,
+coordenar correcao595 e provar formulario/consumidor montados antes da HML.
+
+## Backup HML automatizado e copia externa verificada (2026-11-14)
+
+Pacote fdaed3412c34ea3ec6c76e9ec644d4c5d6b06a64 publicado na mesmaPR594;
+CI6990 tentativa2 e6991 SUCCESS. CI6990 tentativa1 falhou no antigo montado
+cliente-locais-review-mounted/second_page_exact; mesmoSHA6991 passou. Reexecucao
+somente do jobfalho encerrou verde, sem alterar assercao/timeout/UI. Risco de
+timing desse teste permanece registrado; nao e falha atribuida ao backup.
+532aee58CI6983 e0a6c8135CI6984 tambem passaram; nao substituir prova do final.
+
+Executados backup manual e depois servico systemd com limites. Duas geracoes
+de11110400bytes cada, ambas restauradas em base NOVA temporaria do PGHML,
+16tabelas iguais em IDs/valores/relacoes. Bases temporarias proprias removidas
+apos sucesso; nenhuma restauracao sobre fonte/operacional. SnapshotREADONLY
+exportado compartilhado com pg_dump: nao comparar fontes de momentos distintos.
+Conteudo das16tabelas tambem igual entre as duas geracoes. Mantidos1600clientes,
+1500inativos,4200contatos,217locaisinativos e6613auditorias. Sem carga/ativacao.
+Primeira chamada shell parou antes do SQL por CRLF no artefato Windows;
+gitattributes agora fixa LF SOMENTE no entrypoint, com contraprova. Nao repetir
+esse diagnostico como falha de banco/restauracao. Arquivo Git canonico mantido.
+
+VPS hml-backup.timer enabled/active; servico Resultsuccess/CPU10%/192MiB,
+PG isolado mantem1GiB/0,40CPU. Proxima execucao15/11/2026 03:33:08Brasilia;
+regra diaria03:30+ate5min, persistente. Retencao7geracoesVPS; expirar apenas
+as proprias com restore e ack externo validos, nunca backups historicos.
+Se desktop nao copiar, pode exceder7; reserva20GiB bloqueia antes de esgotar.
+
+Copia externa foraVPS no desktopDELL-VINI, pasta privada hml-backup-external
+sob ERP-Integracao-Privada, ACLsomenteusuario/SYSTEM, duas geracoes SHA/bytes
+conferidos. Retencao30geracoes externas, preservando arquivos antigos alheios.
+Tarefa Windows ERP-HML-Backup-External registrada/Ready, executada com resultado0,
+Interactive/Limited, diario09:15Brasilia e logon, StartWhenAvailable/rede e
+IgnoreNew. Sem senha/chave nova, usa SSHalias ja existente com hostpin/BatchMode.
+Depende deste desktop ligado/logado/conectado; NAO offsite continuamente online.
+Cliente versionado privado hml-backup-client-fdaed341; log/XML protegidos.
+
+Recibo VPS backup-automation.private.json no diretorio privado existente,
+com manifests/acks em scheduled-backups e configprivada separada. Dados,
+globals/config/dumps NAO no GitHub. Livres29337047040bytes(27,32GiB), ERP real
+e HMLHTTPS200; containersoperacionais e StartedAt originais preservados.
+Runtime API/web continua d054e2b3, NAO redeployado pelo pacote de backup.
+
+Proprietario informou HML aberta no computador da empresa; isso registra
+acesso relatado naquele dispositivo, nao nova conferencia tecnica dos campos.
+Procedimento de recuperar/monitorar no OPERACAO existente. Restore logico e
+conteudo testados; NAO reconstruir host/roles/proxy automaticamente por isso.
+Proximo pacote: enderecos operacionais pelo contrato/gates existentes e revisao
+PR595, sem inferir permissao de ativacao a partir desta manutencao. Reserva
+6877168958 e lease liberados no fechamento; nenhum escritor agente background.
+
+## Backup HML - pacote em validacao, ainda nao agendado (2026-11-14)
+
+Codex desktop DELL-VINI, base7fa37aaf limpa/remota igual; reserva PR594/6877168958
+e lease privado hml-backup-retention. UI/enderecos/Central360 livres ao Cursor.
+Escopo deste lote: backupautomatico/retencao/copia externa e preparooutroPC,
+NAO ativacao dos enderecos ou nova carga. Impedimento operacional dos enderecos
+em revisao registrado pelo proprietario permanece aberto para pacote canonico.
+
+Reutilizado create-pre-gate-e-backup.sh por modo --hml <configprivada>, sem mudar
+defaults/comportamento legado. Auxiliares hml-backup.py (guarda fisica/snapshot/
+restore/retencao) e sync-hml-backup.mjs (transporte privado existente, sem outro
+servico SSH) necessarios: rotina anterior nao tinha contrato HML/restorerreal ou
+copia externa/ack. Nao criam outra HML/cadastro/importador. Unidades systemd
+propostas: diario03h30Brasilia+ate5min, PGmesmoisolado1GiB/0,40CPU; helper10%CPU,
+192MiB. Exporta snapshotREADONLY consistente e restaura dump em base temporaria
+criada pela propria execucao, compara IDs/valores de todas tabelas HML e remove
+somente essa base apos sucesso. Banco fonte e ERP operacional nao restaurados.
+
+Retencao proposta:7geracoesVPS, antigas elegiveis somente com copiaexterna
+confirmada;30geracoes no desktop privado. Nunca apagar backups historicos fora
+do diretorio proprio. Reserva>=20GiB+espaco para ensaio; bloquear sob conflito,
+hash/identidade/permissoes ou capacidade. Dump/globals/config e recibos sempre
+privados. Identidade administrativa somente manutencao, NAO leitor estrito.
+Transporte por SSHalias existente strictHostKeyChecking/BatchMode, checksum,
+recibos imutaveis e ack separado. Agendamento externo depende desktop ligado/
+conectado/logado; nao declarar offsite sempre atualizado ou scheduler instalado.
+
+Focados3PASS (inclui8contraprovasPython), bashsyntax/audit/lint/typecheck/buildPASS;
+lint2warnings antigos. Suite completa sera fechada na CIUbuntu pela excecao
+draft existente; nao repetir Windowsfull com prerequisitosPOSIX conhecidos.
+Nao ativar timer antes de CI/revisao e ensaio real/copiaexterna verificada.
+Preflight desktop detectou falha de autoload Get-Acl do PowerShell5 herdando
+ambiente PowerShell7. Corrigido SOMENTE acesso ao mesmo descritor ACL por API
+.NET nativa, mantendo allowlistSID/owner e sem relaxar politica/ACL. Leitura
+real da pasta externa privada PASS; nenhum dado copiado antes dessa guarda.
+Proximo: CI do pacote atualizado -> ensaio real -> timer/tarefa -> recibos reais.
+TesteoutroPC solicitado ao proprietario na URLHTTPS; ainda sem resultado novo.
 
 ## Acesso autenticado HML confirmado - sem escrita de cadastro (2026-11-14)
 
@@ -140,16 +380,6 @@ gerar pacote PUBLISHED_CLEAN novo (nao relabel do WIP), revisar/ativar somente
 API/web HML com rede separada e HTTPS dedicado. DNS hml-erp ainda nao comprovado.
 Login real, RBAC HTTP, UI e backup automatico/retencao permanecem abertos.
 Nao reiniciar Codespace, importar clientes nem reexecutar restore.
-
-## Cursor — endereços operacionais / rascunho revisão (2026-11-14 America/Sao_Paulo)
-
-Identidade: Cursor. Base Continuity `7fa37aaf` / HML runtime `d054e2b3`.
-Branch `cursor/c360-pos594-continuidade-ui-392b` (PR595). Reservas: Completo,
-ClienteLocaisRevisao, GerenciarEnderecos, SeletorEnderecoEntregaPedido, peels.
-Entregue: mensagens diferenciadas; rascunho revisão→form canônico sem gravar;
-seletor operacional HTTP; RBAC cliente_local. Sem escrita HML/perfil/dados.
-Próximo verificável: CI tip; aceite com SHA API/web Codex; Central360 jornada.
-
 
 ## Recuperacao final e restore HML - checkpoint executado (2026-11-14)
 
@@ -10067,3 +10297,30 @@ No código `84640c6c`, a execução completa de `npm run typecheck` retornou 164
 ### Rechecagem após lock — defeito reproduzido e corrigido
 
 A jornada ampliada revoga a permissão no executor logo após a leitura bloqueante da Entrega. Contra o código publicado anterior, falhou com `Missing expected rejection`: o registro parcial era aceito. Na correção, tenant/RBAC são rechecados depois do lock de Entrega em separação, registro, devolução e patch; criação revalida depois da leitura bloqueante de Pedido e antes do INSERT. Romaneio preserva rechecagem após carregar/travar entregas. A mesma jornada passou localmente com 403, estado anterior preservado e rollback da revogação sintética. Typecheck backend aprovado. Exigir nova CI/revisão desse último delta; não atribuir a ele a CI de SHAs anteriores.
+
+## Notas preservadas da PR #595
+
+## Cursor — merge Continuity591 38b4e1ec → PR595 (2026-11-14 America/Sao_Paulo)
+Composição após CI Continuity SUCCESS. Completo/ClienteLocaisRevisao/Seletor
+`renderedSnapshot`+`snapshotLocais` do tip Codex; sem HML.
+## Cursor — PR595 residual P1 + peels CI (2026-11-14 America/Sao_Paulo)
+Identidade: Cursor. Branch `cursor/c360-pos594-continuidade-ui-392b` (PR595).
+Residual Codex @ `9b876f331`: `listBindingRef`/`listEpochRef`/`commitSelection` no
+Seletor — lista A não grava no binding B. Peels purpose/review/consolidation81
+corrigidos (CI frontend); pin Logistica stage45 `85526d50…`. Sem backend/CAS/HML.
+PROXIMO: CI tip; port PR596; Central360 itens/pagamento; Codex ativação locais.
+## Cursor — PR595 parecer UI endereços (2026-11-14 America/Sao_Paulo)
+Base tip `3e6461929` CI6998/6999. Reserva UI: Seletor, Completo, Logistica,
+PedidoCanonico, httpApiClient.listLocais, peels Continuity.
+Entregue (parecer): binding sync no onSelect; `endereco_incompleto === false`;
+listLocais envelope `{data,meta,partial}` / `LOCAIS_ENVELOPE_INVALID`;
+fiscal continua ClienteLocal; backend/CAS intactos.
+Testes: http-api-client + seletor-endereco-binding-595 + locais/pedido PASS.
+PROXIMO: push/CI do tip; não promover HML; Codex ativação locais / auxiliares 500.
+## Cursor — endereços operacionais / rascunho revisão (2026-11-14 America/Sao_Paulo)
+Identidade: Cursor. Base Continuity `7fa37aaf` / HML runtime `d054e2b3`.
+Branch `cursor/c360-pos594-continuidade-ui-392b` (PR595). Reservas: Completo,
+ClienteLocaisRevisao, GerenciarEnderecos, SeletorEnderecoEntregaPedido, peels.
+Entregue: mensagens diferenciadas; rascunho revisão→form canônico sem gravar;
+seletor operacional HTTP; RBAC cliente_local. Sem escrita HML/perfil/dados.
+Próximo verificável: CI tip; aceite com SHA API/web Codex; Central360 jornada.
