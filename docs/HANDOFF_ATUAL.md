@@ -8666,3 +8666,10 @@ Remarge #353 ← Codex `e916d467` em `8d0580e1` (branch Codex intacta). Parecer 
 Pacote indep.: `RegiaoAtendimentoForm` — reopen HTTP `updated_at`, `mapRegiaoToForm` anti-wipe aninhados, boundId no submit. Testes `cursor-regiao-reopen` 8 PASS. Sem deploy/carga/merge main.
 (2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #558
+
+## Notas preservadas da PR #558
+## CURSOR — ArmadoPadraoTab bitolas escopo (2026-11-05 America/Sao_Paulo)
+- Tip `72675b136` **CI SUCCESS** 6/6 (#558). filterInContext + pin policy alinhado.
+- #554–#557/#560 SUCCESS; #559/#561 em CI. Homolog BLOCKED. FF #401 aguarda Codex.
