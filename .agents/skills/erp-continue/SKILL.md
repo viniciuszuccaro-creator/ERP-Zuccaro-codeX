@@ -1,14 +1,23 @@
 ---
 name: erp-continue
-description: "Retoma a tarefa vigente do ERP Zuccaro pelo último progresso comprovado. Use quando o usuário pedir para continuar, retomar ou enviar CONTINUE no contexto do ERP."
+description: Retoma uma tarefa atribuída do ERP Zuccaro a partir do último ponto comprovado quando o usuário pede para continuar.
 ---
 
-# Continuar o ERP Zuccaro
+# Retomar trabalho no ERP Zuccaro
 
-1. Identifique o pedido vigente e o papel desta sessão. Aplique `AGENTS.md` e a seção vigente do plano de go-live. Use STATUS, HANDOFF e a PR pertinente como evidência de progresso e de reservas. Uma retomada preserva o escopo e as autorizações existentes.
-2. Retome o primeiro passo executável do lote atribuído. Confira branch, HEAD, alterações locais e últimas evidências quando pertinentes. Preserve as reservas e siga a prioridade da fila. Se o lote bloquear, informe a dependência e avance apenas para uma tarefa independente já autorizada e atribuída. O coordenador distribui novos lotes.
-3. Execute e valide no ambiente autorizado. Em coordenação somente leitura, confira as evidências e publique orientação apenas quando o pedido autorizar o canal e houver novidade que exija ação. Em trabalho de dados, diferencie transferência, extração, prévia, carga e aceite. Em publicação, diferencie CI, pacote, SHA servido e aceite. Use o procedimento vigente para HML, VPS final, cargas, migrações e permissões. Preserve dados privados fora do GitHub.
-4. Devolva responsável, SHA ou versão, evidência, bloqueio e próximo passo. O coordenador consolida STATUS/HANDOFF e opera Git no checkout compartilhado. Cada executor devolve sua entrega e segue o fluxo Git da sua área isolada quando atribuída.
-5. Prossiga com as etapas autorizadas na sessão sem depender de outro CONTINUE. Encerre com um ponto de retomada quando concluir, houver pausa, limite real de execução ou faltar dependência para todo o trabalho atribuído. Confira o resultado de operações iniciadas sempre que o ambiente permitir.
+1. Leia a regra canônica em [AGENTS.md](../../../AGENTS.md) e o quadro de retomada
+   em [HANDOFF_ATUAL](../../../docs/HANDOFF_ATUAL.md). Confirme o objetivo, o SHA,
+   a atribuição, as reservas e o modo de execução vigente.
+2. Compare o último recibo com o estado real. Execute a próxima etapa já
+   autorizada. Se estiver bloqueada, avance em uma etapa independente e
+   registre o impedimento reproduzido, responsável e condição de retomada.
+3. Para publicação e carga, use os procedimentos vinculados no handoff.
+   Confirme a evidência de cada etapa antes de atualizar seu estado.
+4. Devolva resultado, evidência, dependência e próximo passo pelo canal
+   autorizado. Uma retomada manual permanece no chat solicitado. Agendamento,
+   novo repasse e execução em outro ambiente seguem o escopo vigente.
 
-Use as demais skills como apoio técnico, dentro das regras do ERP e dos contratos vigentes.
+Para homologação visual, use os testes de navegador existentes e a ferramenta
+de navegador disponível no ambiente autorizado. Aplique guias de acessibilidade
+ou desempenho React ao recorte pertinente e valide as recomendações no runtime
+real do ERP.
