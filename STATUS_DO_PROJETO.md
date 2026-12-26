@@ -1,96 +1,20 @@
-## #54 STATUS REAL — Onda 4 Orçamento anexos via DAM (2026-09-26T19:30Z)
+## #50 STATUS REAL — Onda 5 Pedido origem/canal/idempotency (2026-09-26T20:50Z)
 
 | Etapa | Estado |
 | --- | --- |
-| Implementado | **SIM** — migration 029 + StoragePort entity Orcamento + CRUD metadados |
-| Testado | **SIM** — anexos + storage adapter + regressão onda4/01 |
-| CI | **SIM** — frontend+backend SUCCESS (`a2945ef8`) |
-| Mesclado | **NÃO** (empilhada #53→…) |
-| Implantado VPS | **NÃO** |
-
-## Comercial 360 / Onda 4 - anexos Orçamento (2026-09-26T19:40Z)
-
-- Branch `cursor/comercial360-onda4-orcamento-anexos-392b` (base #53).
-- Estende DAM existente: `StoragePort.entity` = `Produto | Orcamento`; path `/orcamentos/{id}/documents/`.
-- Metadados em `orcamento_anexos` (QUARENTENA→INATIVO); binário só no storage.
-- Rotas `GET/POST /anexos` e `POST /anexos/:id/inativar`. Path fora do escopo → 422.
-- Sem módulo DAM paralelo. PDF/impressão e aprovação continuam próximos.
-
-## #53 STATUS REAL — Onda 4 Orçamento origem/canal/idempotency (2026-09-26T19:25Z)
-
-| Etapa | Estado |
-| --- | --- |
-| Implementado | **SIM** — migration 028 + service/repos |
-| Testado | **SIM** — origem + versao + 08c/01 + onda5 |
-| CI | **SIM** — frontend+backend SUCCESS (`14694610`) |
-| Mesclado | **NÃO** (empilhada #50→#51→#52→#53) |
-| Implantado VPS | **NÃO** |
-
-## Comercial 360 / Onda 4 - origem/canal no Orçamento (2026-09-26T19:30Z)
-
-- Branch `cursor/comercial360-onda4-orcamento-origem-392b` (base #52).
-- Campos: `origem`, `canal`, `external_id`, `idempotency_key`, `campanha`.
-- Allowlist: MANUAL/SITE/PORTAL_B2B/APP/CHATBOT/MARKETPLACE/IMPORTACAO/CRM.
-- 409 em conflito; imutáveis no update; versão herda canal e zera idempotency.
-- Sem módulo paralelo. Anexos/PDF/aprovação: próximo ck (DAM existente).
-
-## #52 STATUS REAL — Onda 4 Orçamento versionamento (2026-09-26T19:15Z)
-
-| Etapa | Estado |
-| --- | --- |
-| Implementado | **SIM** — migration 027 + createVersion/listVersions |
-| Testado | **SIM** — onda4 + runtime08c/01 + regressão onda5 (78/78) |
-| CI | **SIM** — frontend+backend SUCCESS (`8999db83`) |
-| Mesclado | **NÃO** (empilhada #50→#51→#52) |
-| Implantado VPS | **NÃO** |
-
-## Comercial 360 / Onda 4 - versionamento Orçamento (2026-09-26T19:45Z)
-
-- Branch `cursor/comercial360-onda4-orcamento-versao-392b` (base #51).
-- Mesmo `numero`; `versao` incrementa; status `SUPERSEDIDO`; no máximo um `EM_ABERTO` por número/empresa.
-- RBAC `Comercial.orcamento.versionar`; rotas `GET/POST /api/v1/orcamentos/:id/versoes`.
-- Sem módulo paralelo; anexos/PDF/aprovação ficam para checkpoint seguinte da Onda 4.
-
-## #51 STATUS REAL — Onda 5 ck2 tipo comercial Pedido (2026-09-26T19:12Z)
-
-| Etapa | Estado |
-| --- | --- |
-| Implementado | **SIM** — migration 026 + policy + Pedido service/repos |
-| Testado | **SIM** — policy/service/HTTP regressão onda5 + runtime01/09 |
-| CI | **SIM** — frontend+backend SUCCESS (`f26a5ae7`) |
-| Mesclado | **NÃO** (empilhada sobre #50) |
-| Implantado VPS | **NÃO** |
-
-## Comercial 360 / Onda 5 ck2 - tipo comercial no Pedido (2026-09-26T19:12Z)
-
-- Branch `cursor/comercial360-onda5-tipo-comercial-392b` (base `#50` / origem-canal).
-- `tipo_comercial` no cabeçalho; `tipo_comercial_snapshot` no item; derivado do `Produto.tipo_item`.
-- Allowlist: REVENDA/ARMADO/CORTE_DOBRA/FABRICADO/KIT/SERVICO + MISTO (só cabeçalho).
-- Hint ARMADO/CORTE_DOBRA só com `requer_producao`; hint divergente → 422 `PEDIDO_TIPO_COMERCIAL_INVALIDO`.
-- Filtro list `tipoComercial`; auditoria inclui tipo; sem módulo paralelo.
-- **#45/#46:** CI SIM, MERGEABLE, marcadas **ready for review**; mesclado NÃO; #45 VPS/re-login BLOCKED humano.
-
-## #50 STATUS REAL — Onda 5 Pedido origem/canal/idempotency (2026-09-26T19:12Z)
-
-| Etapa | Estado |
-| --- | --- |
-| Implementado | **SIM** — checkpoint 1 (origem/canal/idempotency) |
-| Testado | **SIM** — service + HTTP exact (MANUAL default, 409 IDEMPOTENCY, convert ORCAMENTO) + runtime01/025 |
-| CI | **SIM** — frontend+backend SUCCESS (`79678f54`, HTTP tests) |
+| Implementado | **SIM** — backfill ORCAMENTO + 23505 canal antes de converted |
+| Testado | **SIM** — service + HTTP + migration order |
+| CI | **SIM** @ `55fc45a0` frontend+backend SUCCESS |
 | Mesclado | **NÃO** |
 | Implantado VPS | **NÃO** (migration 025 só após gate) |
 
-## Comercial 360 / Onda 5 - origem/canal/idempotency no Pedido (2026-09-26T19:12Z)
+## Comercial 360 / Onda 5 - origem/canal/idempotency no Pedido (2026-09-26T20:50Z)
 
-- Branch `cursor/comercial360-onda5-pedido-origem-392b` (base `main`; PR #50 draft).
+- Branch `cursor/comercial360-onda5-pedido-origem-392b` (base `main`; PR #50).
 - Campos aditivos no Pedido canônico: `origem`, `canal`, `external_id`, `idempotency_key`.
-- Origens allowlist: MANUAL/ORCAMENTO/SITE/PORTAL_B2B/APP/CHATBOT/MARKETPLACE/IMPORTACAO.
-- Unicidade (group,empresa,origem,chave) e (group,empresa,origem,external_id); 409 em conflito.
-- Conversão Orçamento→Pedido força `origem=ORCAMENTO`. Origem/canal/ids imutáveis no update.
-- HTTP: `comercial-onda5-pedido-origem-http.test.ts` — create MANUAL, retry SITE→409 `PEDIDO_IDEMPOTENCY_CONFLICT` sem 2ª persistência, convert→ORCAMENTO.
+- Backfill: pedidos com `orcamento_id` → `origem=ORCAMENTO` **antes** de DEFAULT/NOT NULL MANUAL.
+- Catch de convert: `rethrowChannelConflict` antes de `ORCAMENTO_ALREADY_CONVERTED` (ambos 23505).
 - Sem módulo paralelo; reutiliza Pedido 017. Migration **não** aplicada em VPS neste lote.
-- Pilha Onda 2 (#46→#47→#49) e #45/#48: CI SIM; **mesclado NÃO**. CRM Onda 3 HTTP continua BLOCKED (decisão A/B).
-- Próximo Onda 5 (checkpoint 2): tipo comercial do item/pedido + marcos de edição (sem outbox/crédito/reserva ainda).
 
 ## Comercial 360 / Onda 2 - CI HTTP fixtures + snapshot preço (2026-09-25T20:05Z)
 
@@ -11076,3 +11000,67 @@ Checklist inicial:
 - Testes sinteticos cobrem MIME/assinatura forjados com hash correto e scanner sem resposta. Nenhum scanner real, estado de midia, RBAC, tenant, auditoria, rota ou migration foi alterado. Midia continua QUARENTENA e Produto HTTP desligado.
 - Validacoes locais: testes direcionados 12/12; backend serial 208 total / 197 pass / 0 fail / 11 skips condicionais sem DATABASE_URL; backend typecheck/build, frontend lint e audit:baseline, `git diff --check` PASS. Frontend nao foi alterado; a CI da PR repetira frontend/backend/PostgreSQL efemero. Sem VPS, bucket, 3080, dados reais ou merge.
 - Proximo passo: definir persistencia tenant-scoped de evidencia de scan e revisao comercial separada antes de adicionar transicao de QUARENTENA; gate DEV real continua pendente.
+
+## Notas preservadas da PR #51
+
+## #51 STATUS REAL — Onda 5 ck2 tipo comercial Pedido (2026-09-26T19:20Z)
+| Implementado | **SIM** — migration 026 + policy + Pedido service/repos |
+| Testado | **SIM** — policy/service/HTTP regressão onda5 + runtime01/09 (47/47) |
+| CI | **PENDENTE** — aguardando push |
+| Mesclado | **NÃO** (empilhada sobre #50) |
+| Implantado VPS | **NÃO** |
+## Comercial 360 / Onda 5 ck2 - tipo comercial no Pedido (2026-09-26T19:20Z)
+- Branch `cursor/comercial360-onda5-tipo-comercial-392b` (base `#50` / origem-canal).
+- `tipo_comercial` no cabeçalho; `tipo_comercial_snapshot` no item; derivado do `Produto.tipo_item`.
+- Allowlist: REVENDA/ARMADO/CORTE_DOBRA/FABRICADO/KIT/SERVICO + MISTO (só cabeçalho).
+- Hint ARMADO/CORTE_DOBRA só com `requer_producao`; hint divergente → 422 `PEDIDO_TIPO_COMERCIAL_INVALIDO`.
+- Filtro list `tipoComercial`; auditoria inclui tipo; sem módulo paralelo.
+- **#45/#46:** CI SIM, MERGEABLE, marcadas **ready for review**; mesclado NÃO; #45 VPS/re-login BLOCKED humano.
+
+## Notas preservadas da PR #52
+
+## #52 STATUS REAL — Onda 4 Orçamento versionamento (2026-09-26T19:15Z)
+| Implementado | **SIM** — migration 027 + createVersion/listVersions |
+| Testado | **SIM** — onda4 + runtime08c/01 + regressão onda5 (78/78) |
+| CI | **SIM** — frontend+backend SUCCESS (`8999db83`) |
+| Mesclado | **NÃO** (empilhada #50→#51→#52) |
+## Comercial 360 / Onda 4 - versionamento Orçamento (2026-09-26T19:45Z)
+- Branch `cursor/comercial360-onda4-orcamento-versao-392b` (base #51).
+- Mesmo `numero`; `versao` incrementa; status `SUPERSEDIDO`; no máximo um `EM_ABERTO` por número/empresa.
+- RBAC `Comercial.orcamento.versionar`; rotas `GET/POST /api/v1/orcamentos/:id/versoes`.
+- Sem módulo paralelo; anexos/PDF/aprovação ficam para checkpoint seguinte da Onda 4.
+## #51 STATUS REAL — Onda 5 ck2 tipo comercial Pedido (2026-09-26T19:12Z)
+| Testado | **SIM** — policy/service/HTTP regressão onda5 + runtime01/09 |
+| CI | **SIM** — frontend+backend SUCCESS (`f26a5ae7`) |
+## Comercial 360 / Onda 5 ck2 - tipo comercial no Pedido (2026-09-26T19:12Z)
+## #50 STATUS REAL — Onda 5 Pedido origem/canal/idempotency (2026-09-26T19:12Z)
+| CI | **SIM** — frontend+backend SUCCESS (`79678f54`, HTTP tests) |
+## Comercial 360 / Onda 5 - origem/canal/idempotency no Pedido (2026-09-26T19:12Z)
+
+## Notas preservadas da PR #53
+
+## #53 STATUS REAL — Onda 4 Orçamento origem/canal/idempotency (2026-09-26T19:25Z)
+| Implementado | **SIM** — migration 028 + service/repos |
+| Testado | **SIM** — origem + versao + 08c/01 + onda5 |
+| CI | **SIM** — frontend+backend SUCCESS (`14694610`) |
+| Mesclado | **NÃO** (empilhada #50→#51→#52→#53) |
+## Comercial 360 / Onda 4 - origem/canal no Orçamento (2026-09-26T19:30Z)
+- Branch `cursor/comercial360-onda4-orcamento-origem-392b` (base #52).
+- Campos: `origem`, `canal`, `external_id`, `idempotency_key`, `campanha`.
+- Allowlist: MANUAL/SITE/PORTAL_B2B/APP/CHATBOT/MARKETPLACE/IMPORTACAO/CRM.
+- 409 em conflito; imutáveis no update; versão herda canal e zera idempotency.
+- Sem módulo paralelo. Anexos/PDF/aprovação: próximo ck (DAM existente).
+
+## Notas preservadas da PR #54
+
+## #54 STATUS REAL — Onda 4 Orçamento anexos via DAM (2026-09-26T19:30Z)
+| Implementado | **SIM** — migration 029 + StoragePort entity Orcamento + CRUD metadados |
+| Testado | **SIM** — anexos + storage adapter + regressão onda4/01 |
+| CI | **SIM** — frontend+backend SUCCESS (`a2945ef8`) |
+| Mesclado | **NÃO** (empilhada #53→…) |
+## Comercial 360 / Onda 4 - anexos Orçamento (2026-09-26T19:40Z)
+- Branch `cursor/comercial360-onda4-orcamento-anexos-392b` (base #53).
+- Estende DAM existente: `StoragePort.entity` = `Produto | Orcamento`; path `/orcamentos/{id}/documents/`.
+- Metadados em `orcamento_anexos` (QUARENTENA→INATIVO); binário só no storage.
+- Rotas `GET/POST /anexos` e `POST /anexos/:id/inativar`. Path fora do escopo → 422.
+- Sem módulo DAM paralelo. PDF/impressão e aprovação continuam próximos.
