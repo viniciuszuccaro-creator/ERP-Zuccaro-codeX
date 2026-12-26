@@ -32,8 +32,8 @@ export default function CadastrosTableUniversal({
   onView = null,
 }) {
   const queryClient = useQueryClient();
-  const { filterInContext, empresaAtual, grupoAtual } = useContextoVisual();
-  const { canEdit, canDelete, hasPermission } = usePermissions();
+  const { filterInContext, empresaAtual, grupoAtual, contexto } = useContextoVisual();
+  const { canEdit, canDelete, hasPermission, user } = usePermissions();
   const podeVisualizar = hasPermission("Cadastros", entityName, "visualizar") || hasPermission("Cadastros", null, "visualizar");
   const podeEditar = canEdit("Cadastros", entityName) || canEdit("Cadastros", null);
   const podeExcluir = canDelete("Cadastros", entityName) || canDelete("Cadastros", null);
@@ -43,7 +43,7 @@ export default function CadastrosTableUniversal({
   const [search, setSearch] = useState("");
   const [debouncedSearch, setDebouncedSearch] = useState("");
   const [sortField, setSortField] = useState("-updated_date");
-  const scopeKey = JSON.stringify([entityName, grupoAtual?.id, empresaAtual?.id]);
+  const scopeKey = JSON.stringify([entityName, grupoAtual?.id, empresaAtual?.id, contexto, user?.id]);
   const [pagination, setPagination] = useState({ scopeKey, page: 1 });
   const currentPage = pagination.scopeKey === scopeKey ? pagination.page : 1;
 
@@ -74,8 +74,8 @@ export default function CadastrosTableUniversal({
   }, [debouncedSearch, columns]);
 
   // Fetch data server-side
-  const { data: pageData, isLoading, isError } = useQuery({
-    queryKey: [entityName, sortField, currentPage, pageSize, debouncedSearch, empresaAtual?.id, grupoAtual?.id],
+  const { data: pageData, error, isFetching, isError } = useQuery({
+    queryKey: [entityName, sortField, currentPage, pageSize, debouncedSearch, empresaAtual?.id, grupoAtual?.id, contexto, user?.id],
     queryFn: async () => {
       const skip = (currentPage - 1) * pageSize;
       const records = await filterInContext(entityName, searchFilter, sortField, pageSize + 1, undefined, skip);
@@ -87,8 +87,11 @@ export default function CadastrosTableUniversal({
     refetchOnWindowFocus: false,
   });
 
-  const items = pageData?.items ?? [];
-  const paginaConfirmada = Boolean(pageData) && !isError;
+  const falhaPagina = /** @type {{status?: number, response?: {status?: number}} | null} */ (error);
+  const acessoRecusado = [401, 403].includes(falhaPagina?.status ?? falhaPagina?.response?.status);
+  const paginaConfirmada = podeVisualizar && !acessoRecusado && Boolean(pageData);
+  const items = paginaConfirmada ? pageData.items : [];
+  const carregandoPagina = podeVisualizar && !paginaConfirmada && isFetching;
   const hasNext = paginaConfirmada && pageData.hasNext;
 
   // Real-time updates
@@ -148,9 +151,14 @@ export default function CadastrosTableUniversal({
       {/* Table */}
       <Card className="rounded-sm border-slate-200 shadow-sm overflow-hidden">
         <CardContent className="p-0">
-          {isLoading ? (
+          {paginaConfirmada && isError && !isFetching && (
+            <div role="status" className="px-4 py-2 text-xs text-amber-800">Falha ao atualizar. Exibindo a última leitura.</div>
+          )}
+          {!podeVisualizar ? (
+            <div className="p-8 text-center text-slate-600">Sem permissão para visualizar os registros.</div>
+          ) : carregandoPagina ? (
             renderLoading()
-          ) : isError ? (
+          ) : !paginaConfirmada ? (
             <div role="alert" className="p-8 text-center text-slate-600">Não foi possível carregar os registros.</div>
           ) : items.length === 0 ? (
             <div className="p-8 text-center text-slate-500">Nenhum registro encontrado</div>
@@ -264,11 +272,11 @@ export default function CadastrosTableUniversal({
       </Card>
 
       {/* Pagination */}
-      {(currentPage > 1 || items.length > 0) && (
+      {podeVisualizar && (currentPage > 1 || items.length > 0) && (
         <div className="flex items-center justify-between px-2">
           <span className="text-xs text-slate-500" aria-live="polite">
             Página {currentPage}
-            {paginaConfirmada ? ` • ${items.length} registro(s)` : isLoading ? " • Carregando…" : " • Indisponível"}
+            {paginaConfirmada ? ` • ${items.length} registro(s)` : carregandoPagina ? " • Carregando…" : " • Indisponível"}
           </span>
           <div className="flex gap-2">
             <Button
