@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execSync } from 'node:child_process';
+import ts from 'typescript';
 
 function walk(dir, acc = []) {
   for (const name of readdirSync(dir)) {
@@ -38,15 +39,19 @@ describe('Recorte 87 — TabsList aria-label (lote restante)', () => {
     for (const f of files) {
       if (f.includes('VisualizadorUniversalEntidadeV24')) continue;
       if (f.endsWith('/Relatorios.jsx') || f.endsWith('/Expedicao.jsx')) continue;
-      const src = readFileSync(f, 'utf8');
-      for (const m of src.matchAll(/<TabsList\b([^>]*)>/g)) {
-        const attrs = m[1];
-        if ('aria-label' in { _: 0 } || true) {
-          if (!/aria-label=/.test(attrs) && !/aria-labelledby=/.test(attrs)) {
-            bad.push(f);
-          }
+      const source = ts.createSourceFile(f, readFileSync(f, 'utf8'), ts.ScriptTarget.Latest, true);
+      function inspect(node) {
+        if ((ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) &&
+            ts.isIdentifier(node.tagName) && node.tagName.text === 'TabsList') {
+          const named = node.attributes.properties.some((attribute) =>
+            ts.isJsxAttribute(attribute) &&
+            ['aria-label', 'aria-labelledby'].includes(attribute.name.getText(source))
+          );
+          if (!named) bad.push(f);
         }
+        ts.forEachChild(node, inspect);
       }
+      inspect(source);
     }
     assert.deepEqual(bad, []);
   });
