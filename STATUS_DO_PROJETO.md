@@ -19003,3 +19003,15 @@ Correção no existente: `mapRegiaoToForm` + versão `updated_at ?? updated_date
 Próximo independente (sem esperar leitores): continua matriz — HistóricoProdutos ainda `filterInContext("Pedido")` em HTTP; OperadorCaixa/CondicaoComercialForm sem reopen canônico. Coordenar leitores com Codex quando publicar.
 (Atualizado 2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #537
+
+## Notas preservadas da PR #537
+## CURSOR — #537 MonitoramentoCanaisRealtime CI SUCCESS (2026-11-05 America/Sao_Paulo)
+| PR | Tip | Estado |
+|----|-----|--------|
+| **#522–#538** | multiempresa | **CI SUCCESS** |
+| #537 MonitoramentoCanais | `b26c8d1bb` | **CI SUCCESS** 6/6 (fix CRLF pin) |
+| #539 WidgetFechamento | `346ad1306` | aguarda CI |
+| **Base** | #401 `b888b2c00` | FF aguarda Codex |
+| **Homolog 100** | BLOCKED | |
