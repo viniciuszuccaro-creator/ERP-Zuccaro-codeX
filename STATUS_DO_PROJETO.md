@@ -11199,3 +11199,16 @@ Checklist inicial:
 - Reutiliza `ValidacaoCredito` existente com `evaluatePedidoCredito`; contexto grupo/empresa na queryKey.
 - Painel canônico mostra análise ao selecionar ClienteEmpresa; alçada visual via `aprovar-credito`.
 - Sem módulo paralelo. Ready for review. Próximo: vínculo Pedido↔pagamento/caixa no Financeiro existente ou adapter CreditPort.
+
+## Notas preservadas da PR #65
+
+## #65 STATUS REAL — Onda 6 EnviarParaCaixa multiempresa fail-closed (2026-09-26T19:41Z)
+| Implementado | **SIM** — `assertTitulosProntosParaCaixa` + EnviarParaCaixa |
+| Testado | **SIM** — financeiro-titulo-policy 11/11 |
+| CI | **SIM** — frontend+backend SUCCESS (`d9d51cad`) |
+| Mesclado | **NÃO** (empilhada #64→…) |
+## Comercial 360 / Onda 6 - envio ao caixa (2026-09-26T19:41Z)
+- Branch `cursor/comercial360-onda6-caixa-envio-392b` (base #64).
+- Política reutiliza `financeiroTituloPolicy`: mesmo grupo/empresa, bloqueia liquidado, exige contexto.
+- Propaga `pedido_id` na ordem de liquidação; queryKey de invalidação com tenant.
+- Sem módulo paralelo. Ready for review. Próximo: vínculo ContaReceber↔Pedido no formulário / link pagamento.
