@@ -110,3 +110,11 @@ test('empty deep-link message nunca presume quitação', () => {
   assert.match(msg, /sem presumir quitação/i);
   assert.equal(buildFinanceiroDeepLinkEmptyMessage(null), null);
 });
+
+test('deep-link with an explicit group or company waits for matching active IDs', () => {
+  const link = parseFinanceiroComercialDeepLink('?pedido_id=synthetic&group_id=g1&empresa_id=e1');
+  const context = {link, contextoValido: true, canOpenModule: true, activeScopeType: 'empresa'};
+  assert.equal(evaluateFinanceiroDeepLinkGate({...context, activeEmpresaId: 'e1'}).ok, false);
+  assert.equal(evaluateFinanceiroDeepLinkGate({...context, activeGroupId: 'g1'}).ok, false);
+  assert.equal(evaluateFinanceiroDeepLinkGate({...context, activeGroupId: 'g1', activeEmpresaId: 'e1'}).ok, true);
+});

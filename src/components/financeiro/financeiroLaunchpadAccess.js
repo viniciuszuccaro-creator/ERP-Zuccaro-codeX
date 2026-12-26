@@ -275,7 +275,7 @@ export function evaluateFinanceiroDeepLinkGate({
       message: 'Sem permissão para abrir Contas a Receber com o foco do Comercial 360.',
     };
   }
-  if (link.groupId && activeGroupId && String(link.groupId) !== String(activeGroupId)) {
+  if (link.groupId && String(link.groupId) !== String(activeGroupId ?? "")) {
     return {
       ok: false,
       kind: 'contexto_incompativel',
@@ -290,7 +290,7 @@ export function evaluateFinanceiroDeepLinkGate({
         message: 'Deep-link exige a Empresa responsável. Selecione a empresa antes de abrir o título.',
       };
     }
-    if (link.empresaId && activeEmpresaId && String(link.empresaId) !== String(activeEmpresaId)) {
+    if (link.empresaId && String(link.empresaId) !== String(activeEmpresaId ?? "")) {
       return {
         ok: false,
         kind: 'contexto_incompativel',
