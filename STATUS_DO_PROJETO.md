@@ -19003,3 +19003,15 @@ Correção no existente: `mapRegiaoToForm` + versão `updated_at ?? updated_date
 Próximo independente (sem esperar leitores): continua matriz — HistóricoProdutos ainda `filterInContext("Pedido")` em HTTP; OperadorCaixa/CondicaoComercialForm sem reopen canônico. Coordenar leitores com Codex quando publicar.
 (Atualizado 2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #419
+
+## Notas preservadas da PR #419
+## CURSOR — preservação WIP composição (2026-10-29 14:05 America/Sao_Paulo)
+| **Branch** | `cursor/composicao-wip-preserve-392b` ← tip composição `1a2cfc31d` |
+| **Escopo** | snapshot rastreável do WIP (diff SHA256 `6f6818d44…`) — **não aplicado** |
+| **#414** | tip `39c1055fe` / código `532ac595a` — compose BLOCKED até liberação WIP |
+| Fora | reset/limpeza/sobrescrita · merge/deploy/VPS write |
+**Evidência:** `docs/evidence/composicao-wip-preserve-20261029/`
+**Próximo:** Codex confirma propriedade/liberação do worktree. Sem merge/deploy.
+(2026-10-29 14:05 America/Sao_Paulo)
