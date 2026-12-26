@@ -19003,3 +19003,14 @@ Correção no existente: `mapRegiaoToForm` + versão `updated_at ?? updated_date
 Próximo independente (sem esperar leitores): continua matriz — HistóricoProdutos ainda `filterInContext("Pedido")` em HTTP; OperadorCaixa/CondicaoComercialForm sem reopen canônico. Coordenar leitores com Codex quando publicar.
 (Atualizado 2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #561
+
+## Notas preservadas da PR #561
+## CURSOR — GerarOPModal escopo (2026-11-05 America/Sao_Paulo)
+| **Branch / PR** | `cursor/comercial-gerar-op-modal-scope-392b` = **#561** |
+| **Tip CI** | **`8758de870`** · **CI SUCCESS** 6/6 (push+PR) |
+| **Código** | Produto/Config via filterInContext; OP/estoque/pedido via *InContext; KPI ≠ zero |
+| **Testes** | `tests/comercial-gerar-op-modal-scope.test.js` **5 PASS** |
+| **Fila** | #554–#560 SUCCESS · FF #401 aguarda Codex · sem FF sem aceite |
+| Fora | merge/deploy · VPS · seed |
