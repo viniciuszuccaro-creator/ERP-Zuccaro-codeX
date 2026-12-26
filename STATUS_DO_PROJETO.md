@@ -19003,3 +19003,15 @@ Correção no existente: `mapRegiaoToForm` + versão `updated_at ?? updated_date
 Próximo independente (sem esperar leitores): continua matriz — HistóricoProdutos ainda `filterInContext("Pedido")` em HTTP; OperadorCaixa/CondicaoComercialForm sem reopen canônico. Coordenar leitores com Codex quando publicar.
 (Atualizado 2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #508
+
+## Notas preservadas da PR #508
+## CURSOR — PainelCliente edit uniqueKey (2026-11-04 America/Sao_Paulo)
+| **Branch / PR** | `cursor/cadastros-painel-cliente-uniquekey-392b` = **#508** |
+| **Tip CI SUCCESS** | `f6df898d4298a9497abe1debff69fe0ed0b3f827` · 6/6 |
+| **Delta** | PainelDinamicoCliente · edit `cadastros-cliente-edit-{id}` (≠ painel-cliente) |
+| **Overlap** | IconeAcessoCliente `painel-cliente-{id}` — keys distintas |
+| **Paralelos** | #491–#507 |
+| Classificação | navegação · registros intocados |
+| Fora | merge/deploy · FF #401 sem aceite |
