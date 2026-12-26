@@ -957,3 +957,15 @@ Próximo após este: Onda 4 slice **sem** 025–028. Sem merge/VPS. Sem Codex/#1
 | Draft PR | BLOCKED createPullRequest — compare: https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-alcada-ui-failclosed-392b...cursor/comercial360-onda3-snapshot-reload-392b?expand=1 |
 | Colisão | Margem UI adiada (#47 OPEN); anexos/PDF #52–#62 |
 | Draft PR | **#139** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/139 — `gh pr create` → `Resource not accessible by integration` |
+
+## Notas preservadas da PR #142
+
+## LOTE CURSOR — parcela schedule preview fail-closed (pós-#140) (2026-09-29T17:45Z)
+| Choice | **A** agenda parcelas read-only pós simular/condição; fail-closed se ausente |
+| Branch | `cursor/comercial360-onda3-parcela-schedule-ui-392b` |
+| Base | `#140` tip `f5009c7c` (`cursor/comercial360-onda3-masters-banner-392b`) |
+| Tip | `ad927286f533379abd7c7aa5abe70a2ac4354193` |
+| Draft PR | BLOCKED createPullRequest — compare: https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-masters-banner-392b...cursor/comercial360-onda3-parcela-schedule-ui-392b?expand=1 |
+| Abrir PR | https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-masters-banner-392b...cursor/comercial360-onda3-parcela-schedule-ui-392b?expand=1 |
+| Meta | `parcelaSchedulePreviewFailClosed` + **Pedido backend HTTP is active** |
+| Colisão | Convert UX já #133/#134; margem #47; anexos/PDF #52–#62 |
