@@ -1,5 +1,4 @@
-import React from "react";
-import useCadastroRecordState from "./useCadastroRecordState";
+import React, { useState, useEffect, useRef } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -9,6 +8,7 @@ import { Loader2, Landmark } from "lucide-react";
 import usePermissions from "@/components/lib/usePermissions";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
 import CadastroCodigoRegistroField from "@/components/cadastros/CadastroCodigoRegistroField";
+import useCadastroReopenOnIdentity from "@/components/cadastros/useCadastroReopenOnIdentity";
 
 /**
  * V21.1.2 - WINDOW MODE READY
@@ -21,7 +21,6 @@ export default function BancoForm({ banco, item, data, initialData, defaultValue
   const contextoValido = Boolean(empresaAtual?.id || groupId || dadosIniciais?.empresa_id || dadosIniciais?.group_id);
   const podeCriar = canCreate("Cadastros", "Banco") || canCreate("Financeiro", "Banco") || canCreate("Cadastros", null);
   const podeEditar = canEdit("Cadastros", "Banco") || canEdit("Financeiro", "Banco") || canEdit("Cadastros", null);
-  const podeSalvar = dadosIniciais?.id ? podeEditar : podeCriar;
   const emptyFormData = {
     nome_banco: '',
     codigo_banco: '',
@@ -40,22 +39,24 @@ export default function BancoForm({ banco, item, data, initialData, defaultValue
     tipo_chave_pix: 'CNPJ',
     ativo: true
   };
-  const recordIdentity = JSON.stringify([
-    dadosIniciais?.id ?? null,
-    dadosIniciais?.updated_date ?? null,
-    groupId,
-    empresaAtual?.id ?? null,
-    contexto,
-  ]);
-  const [formData, setFormData] = useCadastroRecordState(dadosIniciais || emptyFormData, recordIdentity);
+  const [formData, setFormData] = useState(dadosIniciais || emptyFormData);
+
+  const { boundId: bancoBoundId } = useCadastroReopenOnIdentity(dadosIniciais, {
+    formData,
+    setFormData,
+    emptyForm: emptyFormData,
+    mapToForm: (record) => record || emptyFormData,
+  });
+  const podeSalvar = bancoBoundId ? podeEditar : podeCriar;
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (dadosIniciais?.id && !podeEditar) {
+    if (isSubmitting) return;
+    if (bancoBoundId && !podeEditar) {
       alert("Sem permissao para editar bancos.");
       return;
     }
-    if (!dadosIniciais?.id && !podeCriar) {
+    if (!bancoBoundId && !podeCriar) {
       alert("Sem permissao para criar bancos.");
       return;
     }
@@ -70,6 +71,7 @@ export default function BancoForm({ banco, item, data, initialData, defaultValue
     // Injeta 'nome' para compatibilidade com o Visualizador Universal
     const payload = {
       ...formData,
+      ...(bancoBoundId ? { id: bancoBoundId } : {}),
       group_id: groupId || formData.group_id,
       empresa_id: contexto === "empresa" ? empresaAtual?.id : formData.empresa_id,
       nome: formData.nome_banco
@@ -85,9 +87,9 @@ export default function BancoForm({ banco, item, data, initialData, defaultValue
   const formContent = (
     <form onSubmit={handleSubmit} className="space-y-4">
       <CadastroCodigoRegistroField
-        hasId={Boolean(dadosIniciais?.id)}
-        entityId={dadosIniciais?.id}
-        value={formData.codigo}
+        hasId={Boolean(bancoBoundId)}
+        entityId={bancoBoundId}
+        value={formData.codigo ?? dadosIniciais?.codigo}
         action="codigo-registro-banco"
       />
 
@@ -299,19 +301,14 @@ export default function BancoForm({ banco, item, data, initialData, defaultValue
 
   if (windowMode) {
     return (
-      <div className="w-full h-full flex flex-col">
-        <div className="flex items-center gap-3 p-4 border-b bg-gradient-to-r from-sky-50 to-sky-100">
-          <Landmark className="w-6 h-6 text-sky-600" />
-          <div>
-            <h2 className="text-lg font-bold text-slate-900">{dadosIniciais?.id ? 'Editar Banco' : 'Novo Banco'}</h2>
-            {dadosIniciais?.id ? (
-              <p className="text-xs text-slate-500">
-                ID técnico: <span className="font-mono">{String(dadosIniciais.id)}</span>
-              </p>
-            ) : null}
-          </div>
+      <div className="w-full h-full overflow-auto bg-white p-6">
+        <div className="mb-4 pb-4 border-b">
+          <h2 className="text-xl font-bold flex items-center gap-2">
+            <Landmark className="w-5 h-5 text-blue-600" />
+            {dadosIniciais ? 'Editar Banco' : 'Novo Banco'}
+          </h2>
         </div>
-        <div className="flex-1 overflow-auto p-6 bg-white">{formContent}</div>
+        {formContent}
       </div>
     );
   }

@@ -1,5 +1,4 @@
-import React from "react";
-import useCadastroRecordState from './useCadastroRecordState';
+import React, { useState, useEffect, useRef } from "react";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
@@ -10,6 +9,7 @@ import { Loader2, Package, Trash2, Power, PowerOff } from "lucide-react";
 import usePermissions from "@/components/lib/usePermissions";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
 import CadastroCodigoRegistroField from "@/components/cadastros/CadastroCodigoRegistroField";
+import useCadastroReopenOnIdentity from "@/components/cadastros/useCadastroReopenOnIdentity";
 
 /**
  * V21.1.2 - WINDOW MODE READY
@@ -23,8 +23,7 @@ export default function GrupoProdutoForm({ grupo, grupoProduto, item, data, init
   const podeCriar = hasPermission?.("Cadastros.GrupoProduto.criar") || hasPermission?.("Cadastros.Produto.criar");
   const podeEditar = hasPermission?.("Cadastros.GrupoProduto.editar") || hasPermission?.("Cadastros.Produto.editar");
   const podeExcluir = hasPermission?.("Cadastros.GrupoProduto.excluir") || hasPermission?.("Cadastros.Produto.excluir");
-  const podeSalvar = dadosIniciais?.id ? podeEditar : podeCriar;
-  const emptyFormData = {
+    const emptyFormData = {
     nome_grupo: '',
     codigo: '',
     natureza: 'Revenda',
@@ -32,17 +31,19 @@ export default function GrupoProdutoForm({ grupo, grupoProduto, item, data, init
     margem_sugerida: 0,
     ativo: true
   };
-  const recordIdentity = JSON.stringify([
-    dadosIniciais?.id ?? null,
-    dadosIniciais?.updated_date ?? null,
-    groupId,
-    empresaAtual?.id ?? null,
-    contexto,
-  ]);
-  const [formData, setFormData] = useCadastroRecordState(dadosIniciais || emptyFormData, recordIdentity);
+  const [formData, setFormData] = useState(dadosIniciais || emptyFormData);
+
+  const { boundId: grupoProdutoBoundId } = useCadastroReopenOnIdentity(dadosIniciais, {
+    formData,
+    setFormData,
+    emptyForm: emptyFormData,
+    mapToForm: (record) => record || emptyFormData,
+  });
+  const podeSalvar = grupoProdutoBoundId ? podeEditar : podeCriar;
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    if (isSubmitting) return;
     if (!formData.nome_grupo || !formData.natureza) {
       alert('Preencha os campos obrigatórios');
       return;
@@ -57,6 +58,7 @@ export default function GrupoProdutoForm({ grupo, grupoProduto, item, data, init
     }
     onSubmit({
       ...formData,
+      ...(grupoProdutoBoundId ? { id: grupoProdutoBoundId } : {}),
       group_id: groupId || formData.group_id,
       empresa_id: contexto === "empresa" ? empresaAtual?.id : formData.empresa_id,
       nome: formData.nome_grupo
@@ -86,8 +88,8 @@ export default function GrupoProdutoForm({ grupo, grupoProduto, item, data, init
   const formContent = (
     <form onSubmit={handleSubmit} className="space-y-4">
       <CadastroCodigoRegistroField
-        hasId={Boolean(dadosIniciais?.id)}
-        entityId={dadosIniciais?.id}
+        hasId={Boolean(grupoProdutoBoundId)}
+        entityId={grupoProdutoBoundId}
         value={formData.codigo}
         action="codigo-registro-grupo-produto"
       />
@@ -185,7 +187,7 @@ export default function GrupoProdutoForm({ grupo, grupoProduto, item, data, init
         <Button
           type="submit"
           disabled={isSubmitting || !contextoValido || !podeSalvar}
-          data-permission={dadosIniciais?.id ? "Cadastros.GrupoProduto.editar" : "Cadastros.GrupoProduto.criar"}
+          data-permission={grupoProdutoBoundId ? "Cadastros.GrupoProduto.editar" : "Cadastros.GrupoProduto.criar"}
           data-action="salvar-grupo-produto"
           data-sensitive="true"
         >
@@ -198,19 +200,14 @@ export default function GrupoProdutoForm({ grupo, grupoProduto, item, data, init
 
   if (windowMode) {
     return (
-      <div className="w-full h-full flex flex-col">
-        <div className="flex items-center gap-3 p-4 border-b bg-gradient-to-r from-sky-50 to-sky-100">
-          <Package className="w-6 h-6 text-sky-600" />
-          <div>
-            <h2 className="text-lg font-bold text-slate-900">{dadosIniciais?.id ? 'Editar Grupo de Produto' : 'Novo Grupo de Produto'}</h2>
-            {dadosIniciais?.id ? (
-              <p className="text-xs text-slate-500">
-                ID técnico: <span className="font-mono">{String(dadosIniciais.id)}</span>
-              </p>
-            ) : null}
-          </div>
+      <div className="w-full h-full overflow-auto bg-white p-6">
+        <div className="mb-4 pb-4 border-b">
+          <h2 className="text-xl font-bold flex items-center gap-2">
+            <Package className="w-5 h-5 text-blue-600" />
+            {dadosIniciais ? 'Editar Grupo de Produto' : 'Novo Grupo de Produto'}
+          </h2>
         </div>
-        <div className="flex-1 overflow-auto p-6 bg-white">{formContent}</div>
+        {formContent}
       </div>
     );
   }

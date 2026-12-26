@@ -1,5 +1,4 @@
-import React from 'react';
-import useCadastroRecordState from './useCadastroRecordState';
+import React, { useState, useEffect, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -11,8 +10,9 @@ import { useQuery } from "@tanstack/react-query";
 import usePermissions from '@/components/lib/usePermissions';
 import { useContextoVisual } from '@/components/lib/useContextoVisual';
 import CadastroCodigoRegistroField from "@/components/cadastros/CadastroCodigoRegistroField";
+import useCadastroReopenOnIdentity from "@/components/cadastros/useCadastroReopenOnIdentity";
 
-export default function TipoDespesaForm({ tipo, tipoDespesa, item, data, onSubmit, onSave, onClose, windowMode = false }) {
+export default function TipoDespesaForm({ tipo, tipoDespesa, item, data, onSubmit, onSave, onClose, isSubmitting, windowMode = false }) {
   const dadosIniciais = item || data || tipoDespesa || tipo;
   const { canCreate, canEdit } = usePermissions();
   const { empresaAtual, grupoAtual, contexto, filterInContext } = useContextoVisual();
@@ -21,22 +21,23 @@ export default function TipoDespesaForm({ tipo, tipoDespesa, item, data, onSubmi
   const contextKey = empresaAtual?.id ? `empresa-${empresaAtual.id}` : groupId ? `grupo-${groupId}` : "sem-contexto";
   const podeCriar = canCreate("Cadastros", "TipoDespesa") || canCreate("Financeiro", "TipoDespesa") || canCreate("Cadastros", null);
   const podeEditar = canEdit("Cadastros", "TipoDespesa") || canEdit("Financeiro", "TipoDespesa") || canEdit("Cadastros", null);
-  const podeSalvar = dadosIniciais?.id ? podeEditar : podeCriar;
-  const emptyFormData = {
+    const emptyFormData = {
     codigo: '', nome: '', categoria: 'Operacional',
     conta_contabil_padrao_id: '', conta_contabil_padrao_nome: '',
     centro_resultado_padrao_id: '', centro_resultado_padrao_nome: '',
     exige_aprovacao: false, limite_aprovacao_automatica: 0,
     pode_ser_recorrente: false, ativo: true
   };
-  const recordIdentity = JSON.stringify([
-    dadosIniciais?.id ?? null,
-    dadosIniciais?.updated_date ?? null,
-    groupId,
-    empresaAtual?.id ?? null,
-    contexto,
-  ]);
-  const [formData, setFormData] = useCadastroRecordState(dadosIniciais || emptyFormData, recordIdentity);
+  const [formData, setFormData] = useState(dadosIniciais || emptyFormData);
+
+  // Garante sincronização quando o mesmo componente é reutilizado (ex: abrir outro registro sem desmontar)
+  const { boundId: tipoDespesaBoundId } = useCadastroReopenOnIdentity(dadosIniciais, {
+    formData,
+    setFormData,
+    emptyForm: emptyFormData,
+    mapToForm: (record) => record || emptyFormData,
+  });
+  const podeSalvar = tipoDespesaBoundId ? podeEditar : podeCriar;
 
   const { data: contasContabeis = [] } = useQuery({
     queryKey: ['tipo-despesa-plano-contas', contextKey],
@@ -54,6 +55,7 @@ export default function TipoDespesaForm({ tipo, tipoDespesa, item, data, onSubmi
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    if (isSubmitting) return;
     if (dadosIniciais?.id && !podeEditar) {
       alert("Sem permissao para editar tipos de despesa.");
       return;
@@ -68,6 +70,7 @@ export default function TipoDespesaForm({ tipo, tipoDespesa, item, data, onSubmi
     }
     const payload = {
       ...formData,
+      ...(tipoDespesaBoundId ? { id: tipoDespesaBoundId } : {}),
       group_id: groupId || formData.group_id,
       empresa_id: contexto === "empresa" ? empresaAtual?.id : formData.empresa_id,
     };
@@ -83,8 +86,8 @@ export default function TipoDespesaForm({ tipo, tipoDespesa, item, data, onSubmi
     <form onSubmit={handleSubmit} className={windowMode ? "space-y-4 p-4 h-full overflow-auto" : "space-y-4 p-4"}>
       <div className="grid grid-cols-2 gap-4">
       <CadastroCodigoRegistroField
-        hasId={Boolean(dadosIniciais?.id)}
-        entityId={dadosIniciais?.id}
+        hasId={Boolean(tipoDespesaBoundId)}
+        entityId={tipoDespesaBoundId}
         value={formData.codigo}
         action="codigo-registro-tipo-despesa"
       />
@@ -164,7 +167,7 @@ export default function TipoDespesaForm({ tipo, tipoDespesa, item, data, onSubmi
       <Button
         type="submit"
         className="w-full bg-sky-600 hover:bg-sky-700"
-        disabled={!contextoValido || !podeSalvar}
+        disabled={isSubmitting || !contextoValido || !podeSalvar}
         data-permission="Cadastros.TipoDespesa.salvar"
         data-action="salvar-tipo-despesa"
         data-sensitive
@@ -179,14 +182,7 @@ export default function TipoDespesaForm({ tipo, tipoDespesa, item, data, onSubmi
       <div className="w-full h-full flex flex-col">
         <div className="flex items-center gap-3 p-4 border-b bg-gradient-to-r from-sky-50 to-sky-100">
           <Receipt className="w-6 h-6 text-sky-600" />
-          <div>
-            <h2 className="text-lg font-bold text-slate-900">{dadosIniciais?.id ? 'Editar Tipo de Despesa' : 'Novo Tipo de Despesa'}</h2>
-            {dadosIniciais?.id ? (
-              <p className="text-xs text-slate-500">
-                ID técnico: <span className="font-mono">{String(dadosIniciais.id)}</span>
-              </p>
-            ) : null}
-          </div>
+          <h2 className="text-lg font-bold text-slate-900">{dadosIniciais ? 'Editar Tipo de Despesa' : 'Novo Tipo de Despesa'}</h2>
         </div>
         <div className="flex-1 overflow-auto">{content}</div>
       </div>
