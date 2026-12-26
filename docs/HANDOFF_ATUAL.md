@@ -16,3 +16,8 @@ recibos no [STATUS_DO_PROJETO](../STATUS_DO_PROJETO.md). O STATUS também indica
 
 Procedimentos: [publicação e retorno](OPERACAO_DEV_VPS.md#publicação-e-retorno-na-vps-teste),
 [migração e conciliação](../PLANO_GO_LIVE.md#migração-e-conciliação-do-legado).
+
+## Notas preservadas da PR #903
+
+## Fiscal — retorno da emissão no Comercial 360 (20/12/2026)
+#601 (7890128481), base `2de2bbc12`. Conferir no CI os testes de emissão e políticas fiscais (42/42 isolados). Rejeição, processamento ou ausência de protocolo não devem gerar autorização nem data. Em caso de falha de gravação após envio, consultar a situação no provedor antes de reenviar. Nenhuma emissão real ou operação do HD neste lote.
