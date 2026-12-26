@@ -135,11 +135,11 @@ const reviewedPresentation = {
   ],
   production: [
     [
-      "      await base44.entities.AuditLog.create({\n        usuario: user?.full_name || user?.email || \"Usuário local\",\n        usuario_id: user?.id || null,",
+      "      await base44.entities.AuditLog.create({\n        usuario: user?.full_name || user?.email || \"Usuario local\",\n        usuario_id: user?.id || null,",
       "      await base44.entities.AuditLog.create({\n        usuario: user?.full_name || user?.email || \"Usuario local\",\n        usuario_id: user?.id || null,",
     ],
     [
-      "      if ((statusNorm.includes('conclu') || statusNorm.includes('pronta') || statusNorm.includes('exped')) && !canAprovarOP) {\n        await auditarOP({ acao: \"OP.bloqueada\", descricao: \"Tentativa de concluir/liberar OP sem aprovação.\", sucesso: false, dadosNovos: data });\n        throw new Error(\"Sem permissão para concluir ou liberar OP.\");\n      }",
+      "      if ((statusNorm.includes('conclu') || statusNorm.includes('pronta') || statusNorm.includes('exped')) && !canAprovarOP) {\n        await auditarOP({ acao: \"OP.bloqueada\", descricao: \"Tentativa de concluir/liberar OP sem aprovacao.\", sucesso: false, dadosNovos: data });\n        throw new Error(\"Sem permissão para concluir ou liberar OP.\");\n      }",
       "      if ((statusNorm.includes('conclu') || statusNorm.includes('pronta') || statusNorm.includes('exped')) && !canAprovarOP) {\n        await auditarOP({ acao: \"OP.bloqueada\", descricao: \"Tentativa de concluir/liberar OP sem aprovacao.\", sucesso: false, dadosNovos: data });\n        throw new Error(\"Sem permissao para concluir ou liberar OP.\");\n      }",
     ],
     [
