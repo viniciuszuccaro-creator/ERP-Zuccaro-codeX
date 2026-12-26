@@ -16,3 +16,26 @@ recibos no [STATUS_DO_PROJETO](../STATUS_DO_PROJETO.md). O STATUS também indica
 
 Procedimentos: [publicação e retorno](OPERACAO_DEV_VPS.md#publicação-e-retorno-na-vps-teste),
 [migração e conciliação](../PLANO_GO_LIVE.md#migração-e-conciliação-do-legado).
+
+## Notas preservadas da PR #722
+
+## Nuvem — #722 Abrir rascunho exige editar (13/12/2026, America/Sao_Paulo)
+- `canDraft` só com `cliente_local.editar` (criar sozinho não habilita; evita 403 no save com UUID inativo).
+- Ack [#601 7665866325](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7665866325). Sem HML.
+
+## Nuvem — #722 reconcile tipo do persist (13/12/2026, America/Sao_Paulo)
+- Carimbo parcial: `tipo_endereco` do listLocais vence o create provisório; retry do `reconciledCase` direto → 1 update + 1 create, FISCAL+ENTREGA.
+- Ack [#601 7665620946](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7665620946). Sem HML.
+
+## Nuvem — #722 peels ancestrais UUID (13/12/2026, America/Sao_Paulo)
+- `clienteDocumentoHunks` peela normalize→`isClienteLocalCanonicalId` + preflight; restaura pins document/operational.
+- CI frontend: 8 falhas de hunk; corrigido. Sem HML.
+
+## Nuvem — #722 reconcile/preflight UUID case (13/12/2026, America/Sao_Paulo)
+- `byId` e preflight do formulário usam `normalizeClienteLocalCanonicalId`; carimbo preserva codigo/FISCAL+ENTREGA; edit não exige principal/inativar indevido.
+- Ack [#601 7665477137](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7665477137). Sem HML.
+
+## Nuvem — UUID locais case-insensitive + revisão Produção (13/12/2026, America/Sao_Paulo)
+- Sync locais: `normalizeClienteLocalCanonicalId` em validação/retenção (atômico+legado); duplicata por casing falha antes de escrita.
+- Revisão Produção @ `283178ab0`: KPIs na amostra 100; cenário 101/1 → Total 100 / Finalizadas 0; sem badge; precisa PR amostra≠total.
+- Ack [#601 7665423532](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7665423532) / [7665425415](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7665425415). Sem HML.

@@ -621,6 +621,16 @@ export function isClienteLocalCanonicalId(value) {
 }
 
 /**
+ * UUID canônico para comparação/retenção (sem distinguir maiúsculas).
+ * @param {unknown} value
+ * @returns {string} UUID em minúsculas ou '' se inválido.
+ */
+export function normalizeClienteLocalCanonicalId(value) {
+  if (!isClienteLocalCanonicalId(value)) return '';
+  return String(value).trim().toLowerCase();
+}
+
+/**
  * Mapeia tipo_endereco da UI → finalidade canônica (entrega ≠ cadastral).
  * @param {unknown} tipoEndereco
  * @returns {'CADASTRAL'|'FISCAL'|'COBRANCA'|'ENTREGA'|'CORRESPONDENCIA'|'OUTRO'}
@@ -700,8 +710,15 @@ export function mapUiEnderecoToClienteLocalCreate(endereco) {
     ? /** @type {Record<string, unknown>} */ (endereco)
     : {};
   assertClienteLocalUiExtrasWritable(row);
-  const missing = ['numero','bairro','pais'].filter(key => typeof row[key] !== 'string' || !String(row[key]).trim());
+  // BFF text().min(1) em logradouro/cidade — trim vazio/"   " vira "" e 400 remoto.
+  const missing = ['logradouro', 'numero', 'bairro', 'cidade', 'pais']
+    .filter((key) => typeof row[key] !== 'string' || !String(row[key]).trim());
   if (missing.length) clienteLocalValidation(missing, `Componentes nao comprovados: ${missing.join(', ')}. Rascunho preservado.`);
+  const paisTrim = String(row.pais).trim();
+  // Contrato BFF: pais.min(2) — rejeitar antes do MASTER/sync (1 letra → 400 remoto).
+  if (paisTrim.length < 2) {
+    clienteLocalValidation(['pais'], 'Pais deve ter ao menos 2 caracteres. Rascunho preservado.');
+  }
   const limits = { apelido: 160, nome: 160, logradouro: 220, numero: 40, bairro: 160, cidade: 160, pais: 80, complemento: 160, observacoes: 500 };
   const oversized = Object.entries(limits).filter(([key, max]) => String(row[key] ?? '').trim().length > max).map(([key]) => key);
   if (oversized.length) clienteLocalValidation(oversized, 'Campo excede o contrato canonico. Nenhum valor foi truncado.');
@@ -752,7 +769,7 @@ export function mapUiEnderecoToClienteLocalCreate(endereco) {
     bairro: String(row.bairro).trim().slice(0, 160),
     cidade: String(row.cidade ?? '').trim().slice(0, 160),
     uf,
-    pais: String(row.pais).trim(),
+    pais: paisTrim,
     origem: 'ERP',
     finalidades,
   };
@@ -796,6 +813,113 @@ export function mapUiEnderecoToClienteLocalUpdate(endereco) {
 export const CLIENTE_LOCAIS_SYNC_PARTIAL = 'CLIENTE_LOCAIS_SYNC_PARTIAL';
 
 /**
+ * Após PARTIAL + listLocais ok: baseline de exclusão só com IDs já conhecidos
+ * (baseline anterior, rascunho com id, ou ops create/update confirmadas).
+ * Endereço peer novo no catálogo (outra sessão) não entra — senão o reenvio
+ * inativa C sem exclusão explícita do formulário.
+ * @param {{
+ *   mapped: unknown,
+ *   previousBaseline?: unknown,
+ *   draft?: unknown,
+ *   summary?: { ops?: Array<{ op?: string, localId?: string }> }|null,
+ * }} args
+ * @returns {unknown[]|null} subset de `mapped` para `locaisHttpBaselineRef`, ou null se mapped inválido
+ */
+export function filterClienteLocaisBaselineAfterPartialRead({
+  mapped,
+  previousBaseline,
+  draft,
+  summary,
+}) {
+  if (!Array.isArray(mapped)) return null;
+  /** @type {Set<string>} */
+  const known = new Set();
+  const absorb = (value) => {
+    if (Array.isArray(value)) {
+      for (const row of value) {
+        if (row && typeof row === 'object') {
+          const id = normalizeClienteLocalCanonicalId(
+            /** @type {{ id?: unknown }} */ (row).id,
+          );
+          if (id) known.add(id);
+        } else {
+          const id = normalizeClienteLocalCanonicalId(row);
+          if (id) known.add(id);
+        }
+      }
+      return;
+    }
+    const id = normalizeClienteLocalCanonicalId(value);
+    if (id) known.add(id);
+  };
+  absorb(previousBaseline);
+  absorb(draft);
+  const ops = Array.isArray(summary?.ops) ? summary.ops : [];
+  for (const op of ops) {
+    if (op?.op !== 'create' && op?.op !== 'update') continue;
+    const id = normalizeClienteLocalCanonicalId(op.localId);
+    if (id) known.add(id);
+  }
+  return mapped.filter((row) => {
+    const id = row && typeof row === 'object'
+      ? normalizeClienteLocalCanonicalId(/** @type {{ id?: unknown }} */ (row).id)
+      : '';
+    return Boolean(id) && known.has(id);
+  });
+}
+
+/**
+ * listLocais 503 pós-PARTIAL: preserva baseline anterior, une UUIDs create/update
+ * confirmados e desconta só `delete` confirmado em `summary.ops`.
+ * Sem desconto: reenvio tenta de novo A já inativado → 404. Sem união create:
+ * excluir B carimbado não gera inactivate.
+ * @param {{
+ *   previousBaseline?: unknown,
+ *   summary?: { ops?: Array<{ op?: string, localId?: string }> }|null,
+ * }} args
+ * @returns {unknown[]|null}
+ */
+export function preserveClienteLocaisBaselineAfterPartialReadFailure({
+  previousBaseline,
+  summary,
+}) {
+  /** @type {Map<string, Record<string, unknown>>} */
+  const byId = new Map();
+  if (Array.isArray(previousBaseline)) {
+    for (const row of previousBaseline) {
+      if (row && typeof row === 'object') {
+        const id = normalizeClienteLocalCanonicalId(
+          /** @type {{ id?: unknown }} */ (row).id,
+        );
+        if (id) byId.set(id, { .../** @type {Record<string, unknown>} */ (row), id });
+      } else {
+        const id = normalizeClienteLocalCanonicalId(row);
+        if (id) byId.set(id, { id });
+      }
+    }
+  }
+  const ops = Array.isArray(summary?.ops) ? summary.ops : [];
+  for (const op of ops) {
+    const id = normalizeClienteLocalCanonicalId(op?.localId);
+    if (!id) continue;
+    if (op.op === 'delete' || op.op === 'inactivate') {
+      // Delete confirmado: fora da baseline — reenvio não deve 404 em A.
+      byId.delete(id);
+      continue;
+    }
+    if (op.op !== 'create' && op.op !== 'update') continue;
+    if (byId.has(id)) continue;
+    byId.set(id, { id });
+  }
+  // Array vazio = sem deletes pendentes (não reintroduzir A confirmado).
+  // null só quando baseline anterior era desconhecida e nada foi confirmado.
+  if (!Array.isArray(previousBaseline) && byId.size === 0) {
+    return null;
+  }
+  return [...byId.values()];
+}
+
+/**
  * Após PARTIAL: carimba `id`/`codigo` dos creates já persistidos no rascunho (ordem das ops),
  * preservando edições pendentes sem id. Evita retry que recria e soft-deleta o recém-gravado.
  * @param {unknown} draft
@@ -812,9 +936,9 @@ export function reconcileClienteLocaisDraftAfterPartial(draft, persistedMapped, 
   if (Array.isArray(persistedMapped)) {
     for (const row of persistedMapped) {
       const id = row && typeof row === 'object'
-        ? String(/** @type {{ id?: unknown }} */ (row).id || '').trim()
+        ? normalizeClienteLocalCanonicalId(/** @type {{ id?: unknown }} */ (row).id)
         : '';
-      if (isClienteLocalCanonicalId(id)) byId.set(id, row);
+      if (id) byId.set(id, row);
     }
   }
   const next = draft.map((row) => (row && typeof row === 'object' ? { ...row } : row));
@@ -822,9 +946,9 @@ export function reconcileClienteLocaisDraftAfterPartial(draft, persistedMapped, 
   for (let i = 0; i < next.length; i += 1) {
     const row = next[i];
     const id = row && typeof row === 'object'
-      ? String(/** @type {{ id?: unknown }} */ (row).id || '').trim()
+      ? normalizeClienteLocalCanonicalId(/** @type {{ id?: unknown }} */ (row).id)
       : '';
-    if (!isClienteLocalCanonicalId(id)) pendingIdx.push(i);
+    if (!id) pendingIdx.push(i);
   }
   let pi = 0;
   for (const op of createdOps) {
@@ -832,20 +956,63 @@ export function reconcileClienteLocaisDraftAfterPartial(draft, persistedMapped, 
     const idx = pendingIdx[pi];
     pi += 1;
     const prev = /** @type {Record<string, unknown>} */ (next[idx] || {});
-    const persist = byId.get(String(op.localId));
+    // Create carimbado deixa de ser cópia de revisão — senão prepare omite e o retry inativa.
+    const {
+      _rascunho_revisao: _dropReviewFlag,
+      ...prevSansReview
+    } = prev;
+    const opId = normalizeClienteLocalCanonicalId(op.localId) || String(op.localId || '');
+    const persist = byId.get(opId);
+    const draftHasProvenCoordSource = Boolean(prevSansReview.coordinate_source);
     if (persist && typeof persist === 'object') {
       next[idx] = {
         ...persist,
-        ...prev,
-        id: String(op.localId),
+        ...prevSansReview,
+        id: opId,
         ...(persist.codigo !== undefined ? { codigo: persist.codigo } : {}),
         _fonte: 'cliente_locais',
-        _finalidades: persist._finalidades ?? prev._finalidades,
-        _finalidades_detalhadas: persist._finalidades_detalhadas ?? prev._finalidades_detalhadas,
-        _tipo_endereco_original: persist._tipo_endereco_original ?? prev._tipo_endereco_original,
+        // Envelope canônico do listLocais vence tipo/principal provisórios do create.
+        ...(persist.tipo_endereco !== undefined ? { tipo_endereco: persist.tipo_endereco } : {}),
+        ...(Object.hasOwn(persist, 'principal') ? { principal: persist.principal === true } : {}),
+        _finalidades: persist._finalidades ?? prevSansReview._finalidades,
+        _finalidades_detalhadas: persist._finalidades_detalhadas
+          ?? prevSansReview._finalidades_detalhadas,
+        _tipo_endereco_original: persist._tipo_endereco_original
+          ?? prevSansReview._tipo_endereco_original
+          ?? persist.tipo_endereco,
       };
+      // Rascunho com lat/lng e coordinate_source null não pode apagar a origem do create
+      // (retry viraria 422 em mapUi — bloqueia o lote inteiro).
+      if (!draftHasProvenCoordSource && persist.coordinate_source) {
+        next[idx].coordinate_source = persist.coordinate_source;
+        if (Object.hasOwn(persist, 'latitude')) next[idx].latitude = persist.latitude;
+        if (Object.hasOwn(persist, 'longitude')) next[idx].longitude = persist.longitude;
+      }
     } else {
-      next[idx] = { ...prev, id: String(op.localId), _fonte: 'cliente_locais' };
+      /** @type {Record<string, unknown>} */
+      const stamped = { ...prevSansReview, id: opId, _fonte: 'cliente_locais' };
+      // Sem listLocais: MANUAL só com par lat+lng válido (igual mapUi). Par incompleto
+      // não inventa origem — remove coords quebradas para o retry não 422 nem gravar MANUAL falso.
+      if (!draftHasProvenCoordSource) {
+        const lat = stamped.latitude == null || stamped.latitude === ''
+          ? null
+          : Number(stamped.latitude);
+        const lng = stamped.longitude == null || stamped.longitude === ''
+          ? null
+          : Number(stamped.longitude);
+        const pairOk = lat != null && lng != null
+          && Number.isFinite(lat) && Number.isFinite(lng)
+          && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
+        if (pairOk) {
+          stamped.coordinate_source = 'MANUAL';
+        } else if (Object.hasOwn(stamped, 'latitude') || Object.hasOwn(stamped, 'longitude')
+          || Object.hasOwn(stamped, 'coordinate_source')) {
+          delete stamped.latitude;
+          delete stamped.longitude;
+          delete stamped.coordinate_source;
+        }
+      }
+      next[idx] = stamped;
     }
   }
   return next;
@@ -951,7 +1118,7 @@ export const CLIENTE_LOCAIS_BATCH_ATOMIC = false;
  */
 export function buildClienteLocaisSyncOperations(draft, baselineIds) {
   if (draft === undefined) return { skipped: true, operations: [], overflow: false };
-  const planned = prepareClienteLocaisHttpDraft(draft);
+  const planned = assertClienteLocaisOperationalDraft(draft, baselineIds);
   /** @type {Array<Record<string, unknown>>} */
   const operations = [];
   const keptIds = new Set();
@@ -961,9 +1128,12 @@ export function buildClienteLocaisSyncOperations(draft, baselineIds) {
       operations.push({ op: 'create', data: step.body });
       continue;
     }
-    operations.push({ op: 'update', id: step.localId, data: step.body });
-    keptIds.add(step.localId);
-    const original = draftRows.find((row) => String(row?.id || '') === step.localId);
+    const stepId = normalizeClienteLocalCanonicalId(step.localId) || step.localId;
+    operations.push({ op: 'update', id: stepId, data: step.body });
+    keptIds.add(stepId);
+    const original = draftRows.find(
+      (row) => normalizeClienteLocalCanonicalId(row?.id) === stepId,
+    );
     const previous = original && typeof original === 'object'
       ? /** @type {{ _finalidades_detalhadas?: unknown }} */ (original)._finalidades_detalhadas
       : undefined;
@@ -973,13 +1143,13 @@ export function buildClienteLocaisSyncOperations(draft, baselineIds) {
       || next.some((row) => !previous.some((before) => before.finalidade === row.finalidade && before.principal === row.principal))
       || previous.some((before) => !next.some((row) => row.finalidade === before.finalidade && row.principal === before.principal));
     if (finsChanged) {
-      operations.push({ op: 'purposes', id: step.localId, finalidades: next });
+      operations.push({ op: 'purposes', id: stepId, finalidades: next });
     }
   }
   if (Array.isArray(baselineIds)) {
     for (const baselineId of baselineIds) {
-      const bid = String(baselineId ?? '').trim();
-      if (!isClienteLocalCanonicalId(bid) || keptIds.has(bid)) continue;
+      const bid = normalizeClienteLocalCanonicalId(baselineId);
+      if (!bid || keptIds.has(bid)) continue;
       operations.push({ op: 'inactivate', id: bid });
     }
   }
@@ -1108,23 +1278,45 @@ export function prepareClienteLocaisHttpDraft(draft) {
   if (!Array.isArray(draft) || draft.length > 50)
     clienteLocalValidation(['locais_entrega'], 'O lote de locais deve ser um array com ate 50 itens. Nenhum item foi truncado.');
   const seen = new Set();
-  return draft.map(item => {
+  /** @type {Array<{ kind: 'create'|'update', localId: string, body: Record<string, unknown>, fins: unknown, nome: string }>} */
+  const planned = [];
+  for (const item of draft) {
     const row = item && typeof item === 'object' ? item : {};
-    const localId = isClienteLocalCanonicalId(row.id) ? String(row.id).trim() : '';
+    const localId = normalizeClienteLocalCanonicalId(row.id);
     if (row.id != null && row.id !== '' && !localId)
       clienteLocalValidation(['id'], 'Identidade do local invalida. Nao criar substituto automaticamente.');
+    // Cópia de revisão com UUID inativo: omite do lote (não update → 404), sem bloquear MASTER/outros.
+    // Persistência do inativo: «Revisar entrega» (op review, activate:false).
+    const fromReview = row._fonte === 'cliente_locais_revisao' || row._rascunho_revisao === true;
+    if (fromReview && localId) continue;
     if (localId && seen.has(localId)) clienteLocalValidation(['id'], 'Identidade de local repetida no lote.');
     if (localId) seen.add(localId);
     const body = localId ? mapUiEnderecoToClienteLocalUpdate(row) : mapUiEnderecoToClienteLocalCreate(row);
-    return { kind: localId ? 'update' : 'create', localId, body,
+    planned.push({
+      kind: localId ? 'update' : 'create',
+      localId,
+      body,
       fins: localId ? finalidadesDoEndereco(row) : body.finalidades,
-      nome: String(body.nome || row.apelido || localId) };
-  });
+      nome: String(body.nome || row.apelido || localId),
+    });
+  }
+  return planned;
+}
+
+/**
+ * Pré-MASTER/sync: mesmo plano de `prepareClienteLocaisHttpDraft`.
+ * Não exige id ∈ baseline — create carimbado pós-PARTIAL pode estar fora da página de 50.
+ * @param {unknown} draft
+ * @param {string[]|null|undefined} [_baselineIds]
+ * @returns {ReturnType<typeof prepareClienteLocaisHttpDraft>}
+ */
+export function assertClienteLocaisOperationalDraft(draft, _baselineIds) {
+  return prepareClienteLocaisHttpDraft(draft);
 }
 
 /**
  * @typedef {{ created: number, updated: number, deleted: number, skipped: boolean,
- *   ops: Array<{ op: string, localId?: string, nome?: string }>,
+ *   ops: Array<{ op: string, localId?: string, nome?: string, purposesPending?: boolean }>,
  *   reconcileRequired: boolean,
  *   batchAtomic: boolean }} ClienteLocaisSyncSummary
  */
@@ -1191,7 +1383,7 @@ export async function syncClienteLocaisViaHttp({
     }
   };
 
-  const planned = prepareClienteLocaisHttpDraft(draft);
+  const planned = assertClienteLocaisOperationalDraft(draft, baselineIds);
 
   /** @type {ClienteLocaisSyncSummary} */
   const summary = {
@@ -1212,10 +1404,16 @@ export async function syncClienteLocaisViaHttp({
   const failPartial = (cause, op) => {
     if (cause && typeof cause === 'object' && 'code' in cause) {
       const code = /** @type {{ code?: string }} */ (cause).code;
+      const hasProgress = summary.created > 0 || summary.updated > 0 || summary.deleted > 0
+        || summary.ops.length > 0;
+      // CONTEXT_CHANGED sempre aborta. VALIDATION/UNSUPPORTED sem progresso: rejeição limpa.
+      // Com progresso (ex.: create ok + 400 no 2º): PARTIAL com UUID para carimbo/retry.
+      if (code === 'CONTEXT_CHANGED') {
+        throw cause;
+      }
       if (
-        code === 'VALIDATION_ERROR'
-        || code === CLIENTE_HTTP_UNSUPPORTED_FIELDS
-        || code === 'CONTEXT_CHANGED'
+        (code === 'VALIDATION_ERROR' || code === CLIENTE_HTTP_UNSUPPORTED_FIELDS)
+        && !hasProgress
       ) {
         throw cause;
       }
@@ -1253,17 +1451,32 @@ export async function syncClienteLocaisViaHttp({
     try {
       guard();
       if (step.kind === 'update') {
-        await api.updateLocal(frozenClienteId, step.localId, step.body);
-        guard();
-        await api.setFinalidades(frozenClienteId, step.localId, step.fins);
-        keptIds.add(step.localId);
+        const stepId = normalizeClienteLocalCanonicalId(step.localId) || step.localId;
+        await api.updateLocal(frozenClienteId, stepId, step.body);
+        // PATCH confirmado antes do PUT de finalidades — senão 400 no PUT some o PARTIAL.
+        keptIds.add(stepId);
         summary.updated += 1;
-        summary.ops.push({ op: 'update', localId: step.localId, nome: step.nome });
+        summary.ops.push({
+          op: 'update',
+          localId: stepId,
+          nome: step.nome,
+          purposesPending: true,
+        });
+        guard();
+        try {
+          await api.setFinalidades(frozenClienteId, stepId, step.fins);
+        } catch (finsCause) {
+          // Não marca finalidades como salvas; progresso do PATCH permanece no summary.
+          failPartial(finsCause, `purposes:${stepId}`);
+        }
+        const lastOp = summary.ops[summary.ops.length - 1];
+        if (lastOp && lastOp.op === 'update' && lastOp.localId === stepId) {
+          delete lastOp.purposesPending;
+        }
       } else {
         const created = await api.createLocal(frozenClienteId, step.body);
         const createdId = created && typeof created === 'object'
-          && isClienteLocalCanonicalId(/** @type {{ id?: unknown }} */ (created).id)
-          ? String(/** @type {{ id: string }} */ (created).id).trim()
+          ? normalizeClienteLocalCanonicalId(/** @type {{ id?: unknown }} */ (created).id)
           : '';
         if (createdId) keptIds.add(createdId);
         summary.created += 1;
@@ -1274,14 +1487,21 @@ export async function syncClienteLocaisViaHttp({
         });
       }
     } catch (cause) {
+      if (
+        cause
+        && typeof cause === 'object'
+        && /** @type {{ code?: string }} */ (cause).code === CLIENTE_LOCAIS_SYNC_PARTIAL
+      ) {
+        throw cause;
+      }
       failPartial(cause, step.kind === 'update' ? `update:${step.localId}` : `create:${step.nome}`);
     }
   }
 
   if (Array.isArray(baselineIds)) {
     for (const baselineId of baselineIds) {
-      const bid = String(baselineId ?? '').trim();
-      if (!isClienteLocalCanonicalId(bid) || keptIds.has(bid)) continue;
+      const bid = normalizeClienteLocalCanonicalId(baselineId);
+      if (!bid || keptIds.has(bid)) continue;
       try {
         guard();
         await api.softDeleteLocal(frozenClienteId, bid);
