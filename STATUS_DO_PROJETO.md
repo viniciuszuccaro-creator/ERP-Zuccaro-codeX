@@ -18623,3 +18623,14 @@ Próximo independente (sem esperar leitores): continua matriz — HistóricoProd
 | Fora | 2ª candidata · merge main · deploy · seed · VPS · pin cego |
 **Evidência:** `docs/evidence/recuperacao-centro-operacao-sky-20261030.txt` · `docs/evidence/prep-contagens-431-into-401-20261030.txt`
 **Próximo:** item B+/C indep. separado; port contagens só com autorização.
+
+## Notas preservadas da PR #443
+
+## CURSOR — VIGENTE (#443 ChatbotIntent sky tip 84441e9db CI SUCCESS) (2026-10-30 America/Sao_Paulo)
+| **Tip** | `84441e9db` — CI SUCCESS 6/6 (`41098316291` push · `41098326148` PR) |
+| **Código** | `ec2a5e9a5` sky+ID; pin fix sem data-action novos |
+| **Codex** | `@codex review` pedido — CI verde ≠ encerrar achados montados |
+| **#401/#441** | fora |
+| Fora | merge main · deploy · seed · pin cego |
+**Evidência:** `docs/evidence/recuperacao-chatbot-intent-sky-20261030.txt`
+**Próximo:** contraprova Codex; residual forms sem sky na matriz.
