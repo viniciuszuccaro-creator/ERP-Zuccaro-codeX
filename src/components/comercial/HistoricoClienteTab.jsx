@@ -298,11 +298,12 @@ export default function HistoricoClienteTab({ formData, setFormData: _setFormDat
           expectedSessionKey: sessionCacheKey,
         });
       }
-      const rows = await filterInContext("Pedido", { cliente_id: clienteId }, "-data_pedido", PEDIDOS_PAGE_LIMIT);
-      const data = Array.isArray(rows) ? rows : [];
+      // O legado não informa o total. Uma linha extra distingue 50 pedidos de uma página parcial.
+      const rows = await filterInContext("Pedido", { cliente_id: clienteId }, "-data_pedido", PEDIDOS_PAGE_LIMIT + 1);
+      const hasMore = rows.length > PEDIDOS_PAGE_LIMIT;
       return {
-        data,
-        meta: { limit: PEDIDOS_PAGE_LIMIT, offset: 0, total: data.length, hasMore: false },
+        data: hasMore ? rows.slice(0, PEDIDOS_PAGE_LIMIT) : rows,
+        meta: { limit: PEDIDOS_PAGE_LIMIT, offset: 0, total: hasMore ? undefined : rows.length, hasMore },
       };
     },
     enabled: consultaPedidosHabilitada,
@@ -437,6 +438,9 @@ export default function HistoricoClienteTab({ formData, setFormData: _setFormDat
                 <p className="text-2xl font-bold text-sky-800">
                   {pedidosFetching && !kpisDisponiveis ? "…" : fmtCount(resolved.totalPedidos)}
                 </p>
+                {!httpMode && resolved.moneyIncomplete && (
+                  <p className="text-xs text-slate-500">Amostra dos {pedidos.length} pedidos mais recentes</p>
+                )}
               </div>
             </div>
           </CardContent>

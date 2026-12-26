@@ -16,3 +16,8 @@ recibos no [STATUS_DO_PROJETO](../STATUS_DO_PROJETO.md). O STATUS também indica
 
 Procedimentos: [publicação e retorno](OPERACAO_DEV_VPS.md#publicação-e-retorno-na-vps-teste),
 [migração e conciliação](../PLANO_GO_LIVE.md#migração-e-conciliação-do-legado).
+
+## Notas preservadas da PR #725
+
+## Comercial 360 — histórico do cliente em 13/12/2026
+Nuvem — #601, pedido 7668484965 sobre `283178ab0`. Em `HistoricoClienteTab.jsx`, o 51º pedido indica que a página do legado é parcial. Regressão com 51 pedidos reproduzida antes da correção. Depois, 5/5 em `tests/historico-cliente-tab-legado.test.js` com dados sintéticos. Conferir o CI antes de integrar. HD Externo — sem ação nesta etapa. Após integração e publicação autorizada, conferir 50 e 51 pedidos e o total oficial na página HTTP parcial. Sem carga ou aceite nesta entrega.
