@@ -19003,3 +19003,14 @@ Correção no existente: `mapRegiaoToForm` + versão `updated_at ?? updated_date
 Próximo independente (sem esperar leitores): continua matriz — HistóricoProdutos ainda `filterInContext("Pedido")` em HTTP; OperadorCaixa/CondicaoComercialForm sem reopen canônico. Coordenar leitores com Codex quando publicar.
 (Atualizado 2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #506
+
+## Notas preservadas da PR #506
+## CURSOR — LogisticaReversa uniqueKey (2026-11-04 America/Sao_Paulo)
+| **Branch / PR** | `cursor/expedicao-reversa-uniquekey-392b` = **#506** |
+| **Tip CI SUCCESS** | `498f026eef7ec2e6070103c0c2669d4c664245c3` · 6/6 |
+| **Delta** | DetalhesEntregaView · logística reversa por entrega id |
+| **Pins** | date-arithmetic → 06c9c915… · runtime-proof → 938e6e052 |
+| Classificação | navegação · registros intocados |
+| Fora | merge/deploy · FF #401 sem aceite |
