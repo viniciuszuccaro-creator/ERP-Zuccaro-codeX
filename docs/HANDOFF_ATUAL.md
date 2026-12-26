@@ -1207,3 +1207,9 @@ Draft PR **#166** empilhada em #165: Pedido Imprimir/PDF canônico fail-closed.
 ## AUTÔNOMO — tip Pedido share (2026-09-29T23:00Z)
 Draft PR **#167** empilhada em #166: Pedido WhatsApp/e-mail texto revisável fail-closed.
 CI #166/#167 em curso. Sem merge/VPS.
+
+## Notas preservadas da PR #168
+
+## AUTÔNOMO — tip Pedido detalhe summary (2026-09-29T23:10Z)
+Draft PR **#168** empilhada em #167: detalhe Pedido summary fail-closed.
+CI tip em curso. Sem merge/VPS.
