@@ -121,6 +121,18 @@ const reviewedPresentationHunks = {
     ['<Check className="w-4 h-4" aria-hidden />', '<Check className="w-4 h-4" />'],
     ['<X className="w-4 h-4" aria-hidden />', '<X className="w-4 h-4" />'],
   ],
+  'src/components/compras/OrdensCompraTab.jsx': [
+    ['Auditoria obrigatória falhou para ordem de compra.', 'Auditoria obrigatoria falhou para ordem de compra.'],
+    ...[
+      'aprovar OC.', 'enviar OC ao fornecedor.', 'receber OC.',
+      'receber', 'criar', 'aprovar', 'enviar', 'avaliar',
+    ].map(action => ["'Sem permissão para " + action + "'", "'Sem permissao para " + action + "'"]),
+    [' role="status" aria-live="polite">Nenhuma ordem de compra encontrada</p>', '>Nenhuma ordem de compra encontrada</p>'],
+    ['type="number" inputMode="decimal"', 'type="number"'],
+    ['type="number" inputMode="numeric"', 'type="number"'],
+    ...['fornecedor', 'condicao_pagamento', 'forma_pagamento']
+      .map(field => [' id="' + field + '">', '>']),
+  ],
 };
 
 const fixtures=JSON.parse(readOrganizacionalSource('tests/fixtures/date-arithmetic-stage21.json','utf8'));
