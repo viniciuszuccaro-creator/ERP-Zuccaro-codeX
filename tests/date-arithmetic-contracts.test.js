@@ -91,6 +91,14 @@ const reviewedPresentationHunks = {
     ['<Table aria-label="Tabela Controle Refugo">', '<Table>'],
     ['<p role="status" aria-live="polite">Nenhum refugo registrado</p>', '<p>Nenhum refugo registrado</p>'],
   ],
+  'src/components/relatorios/RentabilidadeCliente.jsx': [
+    ['confirme permissão para visualizar rentabilidade por cliente.', 'confirme permissao para visualizar rentabilidade por cliente.'],
+    ['<Table aria-label="Tabela Rentabilidade cliente">', '<Table>'],
+    [' aria-label="Período da rentabilidade por cliente"', ''],
+  ],
+  'src/components/crm/FunilComercialInteligente.jsx': [
+    [' role="status" aria-live="polite" aria-busy="true">Carregando funil...', '>Carregando funil...'],
+  ],
 };
 
 const fixtures=JSON.parse(readOrganizacionalSource('tests/fixtures/date-arithmetic-stage21.json','utf8'));
