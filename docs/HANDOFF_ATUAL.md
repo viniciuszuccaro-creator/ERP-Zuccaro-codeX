@@ -8350,3 +8350,15 @@ No código `84640c6c`, a execução completa de `npm run typecheck` retornou 164
 ### Rechecagem após lock — defeito reproduzido e corrigido
 
 A jornada ampliada revoga a permissão no executor logo após a leitura bloqueante da Entrega. Contra o código publicado anterior, falhou com `Missing expected rejection`: o registro parcial era aceito. Na correção, tenant/RBAC são rechecados depois do lock de Entrega em separação, registro, devolução e patch; criação revalida depois da leitura bloqueante de Pedido e antes do INSERT. Romaneio preserva rechecagem após carregar/travar entregas. A mesma jornada passou localmente com 403, estado anterior preservado e rollback da revogação sintética. Typecheck backend aprovado. Exigir nova CI/revisão desse último delta; não atribuir a ele a CI de SHAs anteriores.
+
+## Notas preservadas da PR #352
+
+## CURSOR — #352 merge consolidação `8e68484b` (2026-10-25)
+## CURSOR — Contatos/Endereços Cliente RBAC (2026-10-24)
+| ambiente | Cursor Cloud `/workspace` |
+| base | consolidação `3eccd369` |
+| branch | `cursor/cadastros-contatos-rbac-392b` |
+| reprodução | erp-integra Contatos usa RBACButton; candidata tinha Button livre + `alert` |
+| correção | reutilizar `usePermissions` (padrão Cliente); sem criar `RBACButton` paralelo |
+| escopo | Contatos + Endereços no CadastroCliente existente |
+| próximo autorizado | integrar PR#351 (cadastros reopen) com tip consolidação `3eccd369` |
