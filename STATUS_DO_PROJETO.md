@@ -19003,3 +19003,14 @@ Correção no existente: `mapRegiaoToForm` + versão `updated_at ?? updated_date
 Próximo independente (sem esperar leitores): continua matriz — HistóricoProdutos ainda `filterInContext("Pedido")` em HTTP; OperadorCaixa/CondicaoComercialForm sem reopen canônico. Coordenar leitores com Codex quando publicar.
 (Atualizado 2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #564
+
+## Notas preservadas da PR #564
+## CURSOR — CalcularComissoesForm escopo (2026-11-05 America/Sao_Paulo)
+| **Branch / PR** | `cursor/comercial-calcular-comissoes-scope-392b` = **#564** |
+| **Tip CI** | **`29f245317`** · **CI SUCCESS** 6/6 (push+PR) |
+| **Código** | Comissao.create via createInContext; fail-closed sem contexto; STALE_SCOPE mid-loop |
+| **Testes** | `comercial-calcular-comissoes-scope` **5 PASS** |
+| **Fila** | #554–#563 SUCCESS · FF #401 aguarda Codex |
+| Fora | merge/deploy · VPS · seed |
