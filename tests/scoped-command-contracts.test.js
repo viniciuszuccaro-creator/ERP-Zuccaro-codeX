@@ -63,6 +63,19 @@ function invalid(kind, name) {
   return {...data, distribuicao: [{...data.distribuicao[0], valor: false}]};
 }
 const reviewedPresentation = {
+  cashier: [
+    ["        throw new Error(\"Sem permissão para enviar títulos ao caixa.\");", "        throw new Error(\"Sem permissao para enviar titulos ao caixa.\");"],
+    ["      const confirmado = window.confirm(`Enviar ${lista.length} título(s) para o Caixa? Total R$ ${formatCurrency(total)}. Esta ação será auditada.`);", "      const confirmado = window.confirm(`Enviar ${lista.length} titulo(s) para o Caixa? Total R$ ${formatCurrency(total)}. Esta acao sera auditada.`);"],
+    ["          <Table aria-label=\"Tabela liquidar receber e pagar\">", "          <Table>"],
+    ["                  <Checkbox aria-label=\"Selecionar todos\"", "                  <Checkbox"],
+    ["                <TableHead>Descrição</TableHead>", "                <TableHead>Descricao</TableHead>"],
+    ["                      aria-label={`Selecionar ${conta.id}`} />", "                    />"],
+    ["              <p role=\"status\" aria-live=\"polite\">Nenhuma conta {isReceber ? \"a receber\" : \"a pagar\"} pendente</p>", "              <p>Nenhuma conta {isReceber ? \"a receber\" : \"a pagar\"} pendente</p>"],
+    ["              : \"Seu perfil não tem permissão para enviar títulos ao Caixa.\"}", "              : \"Seu perfil nao tem permissao para enviar titulos ao Caixa.\"}"],
+    ["        <TabsList className=\"bg-white border shadow-sm\" aria-label=\"Abas de liquidação receber e pagar\">", "        <TabsList className=\"bg-white border shadow-sm\">"],
+    ["                <p className=\"font-semibold text-green-900\">Liquidação de Contas a Receber</p>", "                <p className=\"font-semibold text-green-900\">Liquidacao de Contas a Receber</p>"],
+    ["                <p className=\"font-semibold text-red-900\">Liquidação de Contas a Pagar</p>", "                <p className=\"font-semibold text-red-900\">Liquidacao de Contas a Pagar</p>"],
+  ],
   allocation: [
     ["              <Label htmlFor=\"rateiomultiempre-tipo-de-documento\">Tipo de Documento *</Label>", "              <Label>Tipo de Documento *</Label>"],
     ["                <SelectTrigger className=\"mt-2\" id=\"rateiomultiempre-tipo-de-documento\">", "                <SelectTrigger className=\"mt-2\">"],
