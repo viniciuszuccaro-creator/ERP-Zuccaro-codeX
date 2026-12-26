@@ -24,6 +24,8 @@ export type RbacAction =
   | 'aprovar-conteudo'
   | 'aprovar-credito'
   | 'publicar'
+  | 'reprocessar'
+  | 'descartar'
   | 'alterar-status';
 
 export type PermissionTree = Record<string, unknown>;
