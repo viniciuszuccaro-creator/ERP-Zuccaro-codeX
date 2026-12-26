@@ -4,9 +4,11 @@ export const OBRA_STATUS = Object.freeze(['ATIVA', 'PAUSADA', 'CONCLUIDA', 'CANC
 export const OBRA_USOS = Object.freeze(['FISICO', 'ENTREGA', 'ADMINISTRATIVO', 'FISCAL', 'OUTRO']);
 
 function cleanText(value, max) {
-  return String(value ?? '')
-    // eslint-disable-next-line no-control-regex -- Normaliza controles ASCII antes de validar o texto.
-    .replace(/[\u0000-\u001F\u007F]/g, ' ')
+  return Array.from(String(value ?? ''), (ch) => {
+    const code = ch.charCodeAt(0);
+    return (code <= 31 || code === 127) ? ' ' : ch;
+  })
+    .join('')
     .replace(/[<>]/g, '')
     .replace(/\s+/g, ' ')
     .trim()
