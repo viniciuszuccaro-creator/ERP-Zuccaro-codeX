@@ -13,6 +13,8 @@ também está disponível na revisão histórica.
 
 A [consolidação histórica de infraestrutura e pacotes](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/blob/440d0fdb15f90fa07dbb227ce2317475631aa176/docs/CONSOLIDACAO_INFRA_ETAPA1.md) permanece disponível na revisão arquivada. Para trabalhos atuais, consulte o [procedimento de VPS](docs/OPERACAO_DEV_VPS.md).
 
+O [guia histórico de acesso por Codespaces e pacote portátil](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/blob/5a4109ec489617fb1ad2c88012f6368cf6156f62/ABRIR_NO_OUTRO_COMPUTADOR.md) guarda as instruções e os diagnósticos de 2026. O [handoff](docs/HANDOFF_ATUAL.md) reúne os procedimentos vigentes.
+
 ## Validação da retomada de publicação em TESTE
 
 Ensaio em leitura da skill `erp-continue` em 26/12/2026. O quadro levou ao

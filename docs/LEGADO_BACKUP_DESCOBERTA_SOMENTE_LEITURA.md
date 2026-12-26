@@ -6,7 +6,7 @@ Resultado atual: nenhuma ferramenta VPS_* carregada, configuracao MCP do worker
 ro, sem SSH config/identidade/agente nem acesso automatico ao HD da estacao.
 Portanto nenhum df/stat/mkdir/chmod/criptografia/transferencia REAL foi executado
 nesta retomada. Nao e falta de autorizacao do proprietario. O diagnostico e o
-caminho suportado estao em [ABRIR_NO_OUTRO_COMPUTADOR](../ABRIR_NO_OUTRO_COMPUTADOR.md).
+caminho utilizado naquela rodada constam no [guia histórico de acesso](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/blob/5a4109ec489617fb1ad2c88012f6368cf6156f62/ABRIR_NO_OUTRO_COMPUTADOR.md). Para a situação vigente, consulte o [handoff](HANDOFF_ATUAL.md).
 
 No cliente com Hostinger MCP efetivamente exposto, concluir o OAuth Allow do
 conector e ler identidade/estado da VPS existente antes de qualquer escrita. Aqui
@@ -71,7 +71,7 @@ NAO e alegacao de que o prompt real ja foi alterado. Nao criar outra automacao.
 > /workspaces/ERP-Zuccaro-codeX, branch codex/consolidacao-infra-20261017/PR342
 > draft sobre334. Antes de escrever, provar pelo proprio agente identidade,
 > repositorio, branch/SHA/status e write/read/delete de arquivo sintetico FORA
-> checkout conforme ABRIR_NO_OUTRO_COMPUTADOR. Publicacao/URL/API nao provam shell.
+> checkout conforme o [guia histórico de acesso](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/blob/5a4109ec489617fb1ad2c88012f6368cf6156f62/ABRIR_NO_OUTRO_COMPUTADOR.md). Publicacao/URL/API nao provam shell.
 > Ler AGENTS, HANDOFF/status atuais e programa Comercial360. Confirmar reserva
 > efetiva de UM escritor; se outro Codex/Cursor estiver ativo, nao iniciar frente.
 > Preservar dirty e novos arquivos de codigo privadamente antes do sync; nenhum
