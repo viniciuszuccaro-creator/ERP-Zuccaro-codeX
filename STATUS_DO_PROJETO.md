@@ -19003,3 +19003,18 @@ Correção no existente: `mapRegiaoToForm` + versão `updated_at ?? updated_date
 Próximo independente (sem esperar leitores): continua matriz — HistóricoProdutos ainda `filterInContext("Pedido")` em HTTP; OperadorCaixa/CondicaoComercialForm sem reopen canônico. Coordenar leitores com Codex quando publicar.
 (Atualizado 2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #590
+
+## Notas preservadas da PR #590
+## CURSOR — #590 ControleAcessoLogistica CI SUCCESS (2026-11-06 America/Sao_Paulo)
+| **PR** | [#590](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/590) |
+| **Tip** | **`eecf644f9`** · **CI SUCCESS** 9/9 |
+| **Delta** | ControleAcessoLogistica via getInContext fail-closed |
+| **Candidata #401** | `b888b2c00` — sem FF automático; aguarda aceite Codex / composição |
+| Fora | merge · deploy · VPS · seed |
+**Próximo:** CI #542/#544/#545 (prioridade); não assumir modelo empresa_id universal em admin/audit.
+## CURSOR — #590 ControleAcessoLogistica InContext (2026-11-06 America/Sao_Paulo)
+| **Objetivo** | auth.me + Perfil.filter → useUser + getInContext; fail-closed |
+| **Branch** | `cursor/logistica-controle-acesso-scope-392b` |
+| **Base** | tip #401 |
