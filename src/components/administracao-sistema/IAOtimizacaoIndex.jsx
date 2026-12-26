@@ -208,7 +208,7 @@ export default function IAOtimizacaoIndex({ initialTab }) {
                       </>
                     ) : (
                       <p className="text-xs text-amber-700 p-2 bg-amber-50 rounded border border-amber-200">
-                        â ï¸ Selecione empresa ou grupo para configurar os toggles de IA.
+                        Selecione empresa ou grupo para configurar as opções de IA.
                       </p>
                     )}
                   </CardContent>
