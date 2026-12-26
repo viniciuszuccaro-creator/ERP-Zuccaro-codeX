@@ -19003,3 +19003,17 @@ Correção no existente: `mapRegiaoToForm` + versão `updated_at ?? updated_date
 Próximo independente (sem esperar leitores): continua matriz — HistóricoProdutos ainda `filterInContext("Pedido")` em HTTP; OperadorCaixa/CondicaoComercialForm sem reopen canônico. Coordenar leitores com Codex quando publicar.
 (Atualizado 2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #496
+
+## CURSOR — #496 AcoesRapidas uniqueKey CI SUCCESS (2026-11-04 America/Sao_Paulo)
+| **PR** | [#496](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/496) `cursor/acoes-rapidas-uniquekey-392b` |
+| **Tip** | **`f0cedd3c0`** · CI SUCCESS 6/6 · docs `edebc37bb` |
+| **Código** | creates Ações Rápidas com uniqueKey escopo · CR/CP alinhados #488 · `crm-oportunidade-nova` |
+| **Overlap** | [#482](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/482) já cobre Ações Rápidas + Comercial create/edit — FF seletivo: Comercial de #482; de #496 alinhar `financeiro-cr/cp-create` + `crm-oportunidade-nova` |
+| **Paralelos verdes** | #491–#495 · #482 |
+| **Candidata #401** | tip `b888b2c00` — **sem** estas keys |
+| **Homolog 100** | BLOCKED — API/tela; sem dados públicos |
+| **Incorporação** | seletiva na #401 **somente após aceite** · sem duplicar #482 |
+| Classificação | navegação · registros intocados |
+| Fora | merge/deploy · seed · Base44 |
