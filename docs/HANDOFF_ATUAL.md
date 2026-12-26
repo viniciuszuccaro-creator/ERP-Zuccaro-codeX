@@ -8678,3 +8678,22 @@ Pacote indep.: `RegiaoAtendimentoForm` — reopen HTTP `updated_at`, `mapRegiaoT
 - Paralelos #507–#510 CI SUCCESS; **não** FF em #401 sem aceite Codex.
 - Central360: inventário de reuso em STATUS (host=`OrcamentosTab`); sem UI/rename.
 - Homolog 100: BLOCKED. Sem dados reais em commit/CI. Orçamento zero / sem deploy VPS.
+
+## Notas preservadas da PR #544
+
+## CURSOR — #544 origem CI SUCCESS + trilho 542/544/545 (2026-11-06 America/Sao_Paulo)
+- Tip `b3b450539` **CI SUCCESS** 12/12. KPI/export Pedido fail-closed; STALE G/E; flake Date corrigido.
+- #542 `3c6c855bb` e #545 `6c6827bed` também CI SUCCESS. **Sem FF** #401 (`b888b2c00`) até aceite Codex.
+- Homolog BLOCKED. Sem merge/deploy/VPS.
+## CURSOR — #544 flake Date no Pedido print (2026-11-06 America/Sao_Paulo)
+- CI `ac9a15560` FAIL: timestamp `Documento gerado em` entre current/old. Date congelada no teste.
+- Runtime origem (#544) intacto. Sem FF #401. Homolog BLOCKED.
+## CURSOR — #544 STALE G/E + inventário #542–#588 (2026-11-06 America/Sao_Paulo)
+- Tip #544: `isParametrosOrigemScopeCurrent` com groupId/empresaId; Gerenciador/Tab bind live; export/KPI Pedido já fail-closed.
+- #542 `3c6c855bb` freeze CI; #545 `a8b8437ce` KPI agregado. Sem FF #401 (`b888b2c00`).
+- Fila #546–#588: mecânica InContext revisável; admin/audit/users NÃO assumir mesmo modelo empresa. Homolog BLOCKED.
+## CURSOR — #544 fix KPI Pedido agregado (2026-11-06 America/Sao_Paulo)
+- Pedido pendente/erro ≠ zero em card/export/insight. Homolog BLOCKED.
+## CURSOR — #544 ParamOrigem cache CI SUCCESS (2026-11-05 America/Sao_Paulo)
+- Tip `ebadfcad5` **CI SUCCESS** 6/6. Cache ator/sessão; KPI≠zero; STALE_SCOPE.
+- #543/#545 verdes. FF #401 aguarda Codex. Homolog BLOCKED.

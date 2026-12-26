@@ -137,3 +137,9 @@ abertos/orçamentos → verificações → fechados → produção, entrega ou r
 - Rascunho: abrir painéis (histórico/crédito/estoque/entregas) sem perder itens/totais da sessão.
 - Ações de etapa: Incluir item · Salvar · Avançar · Voltar — mesmos rodapés do form existente.
 - Bots/canais: consumidores; exceções → atendimento humano; não marcar integração futura como funcional.
+
+## Notas preservadas da PR #544
+
+1. Fechar CI+aceite #542/#544/#545 (sem FF #401 enquanto negativos falharem).
+2. Composição controlada na candidata #401 (`b888b2c00`) dos pacotes aceitos.
+3. Desenho visual da Central — só após aprovação; até lá só contratos/correções.
