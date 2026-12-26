@@ -21,10 +21,11 @@ import {
 
 const money = (value) => new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(Number(value || 0));
 
-function BlockCard({ title, icon: Icon, block, blockKey, renderRow, onLoadMore, loadingMore }) {
+function BlockCard({ title, icon: Icon, block, blockKey, renderRow, onLoadMore, loadingMore, rowLimit }) {
   if (!block) return null;
   const status = block.status;
   const rows = status === 'ok' && Array.isArray(block.data) ? block.data : [];
+  const visibleRows = rowLimit ? rows.slice(0, rowLimit) : rows;
   const hasMore = Boolean(block.meta?.hasMore);
   return (
     <div className="border rounded-md bg-white p-3 space-y-2" data-block-status={status} data-block-key={blockKey}>
@@ -37,8 +38,8 @@ function BlockCard({ title, icon: Icon, block, blockKey, renderRow, onLoadMore, 
       </div>
       {status === 'ok' && rows.length > 0 && (
         <div className="space-y-1">
-          {rows.map((row) => (
-            <div key={row.id} className="text-sm flex items-center justify-between border-b last:border-0 py-1">
+          {visibleRows.map((row) => (
+            <div key={row.id || `${row.produto_id}:${row.unidade_id}`} className="text-sm flex items-center justify-between border-b last:border-0 py-1">
               {renderRow(row)}
             </div>
           ))}
@@ -352,6 +353,20 @@ export default function CentralCliente360Panel({
             <>
               <span className="font-mono">{row.numero}</span>
               <span className="font-semibold">{money(row.total)}</span>
+            </>
+          )}
+        />
+        <BlockCard
+          title="Produtos comprados"
+          icon={ShoppingCart}
+          block={blocks.produtosMaisComprados}
+          rowLimit={20}
+          renderRow={(row) => (
+            <>
+              <span className="font-mono text-xs" title={row.produto_id}>Produto {String(row.produto_id).slice(0, 8)}</span>
+              <span className="text-xs text-slate-600" title={row.unidade_id}>
+                {row.quantidade_total} · unidade {String(row.unidade_id).slice(0, 8)} · {row.pedidos_count} pedidos
+              </span>
             </>
           )}
         />
