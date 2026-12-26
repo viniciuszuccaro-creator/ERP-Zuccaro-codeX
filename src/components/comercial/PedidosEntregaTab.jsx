@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -44,6 +44,80 @@ import { usePermissoesLogistica } from "../logistica/ControleAcessoLogistica";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
 import usePermissions from "@/components/lib/usePermissions";
 import { useUser } from "@/components/lib/UserContext";
+import { saoPauloCivilToday } from "./centralEntregasResumo";
+
+const PEDIDO_ENTREGA_STATUS_ATIVOS = [
+  'Aprovado',
+  'Pronto para Faturar',
+  'Faturado',
+  'Em Expedição',
+  'Em Trânsito',
+];
+
+export function extractPedidoEntregaDataCivil(pedido, entrega = null) {
+  const raw = entrega?.data_entrega_solicitada
+    || entrega?.data_solicitada
+    || entrega?.data_prevista
+    || pedido?.data_entrega_solicitada
+    || pedido?.data_prevista_entrega
+    || null;
+  if (!raw) return null;
+  const str = String(raw).trim();
+  const civilMatch = /^(\d{4}-\d{2}-\d{2})$/.exec(str);
+  if (civilMatch) return civilMatch[1];
+  const parsed = new Date(str);
+  if (Number.isNaN(parsed.getTime())) return null;
+  return saoPauloCivilToday(parsed);
+}
+
+export function resolveEntregasCandidatas(pedido, entregas = [], dataSolicitada = "", empresaId = null) {
+  if (!pedido?.id) return [];
+  const linked = (Array.isArray(entregas) ? entregas : []).filter((e) => {
+    if (!e || e.pedido_id !== pedido.id) return false;
+    if (empresaId && e.empresa_id && e.empresa_id !== empresaId) return false;
+    return true;
+  });
+  if (dataSolicitada) {
+    return linked.filter((e) => extractPedidoEntregaDataCivil(pedido, e) === dataSolicitada);
+  }
+  return linked;
+}
+
+export function resolveEntregaDoDia(pedido, entregas = [], dataSolicitada = "", empresaId = null) {
+  const candidatas = resolveEntregasCandidatas(pedido, entregas, dataSolicitada, empresaId);
+  return candidatas.length === 1 ? candidatas[0] : null;
+}
+
+export function filterPedidosEntregaPorDia({
+  pedidos = [],
+  entregas = [],
+  empresaId = null,
+  dataSolicitada = "",
+} = {}) {
+  const entregasByPedido = new Map();
+  (Array.isArray(entregas) ? entregas : []).forEach((e) => {
+    if (!e?.pedido_id) return;
+    if (empresaId && e.empresa_id && e.empresa_id !== empresaId) return;
+    const list = entregasByPedido.get(e.pedido_id);
+    if (list) list.push(e);
+    else entregasByPedido.set(e.pedido_id, [e]);
+  });
+  return (Array.isArray(pedidos) ? pedidos : []).filter((p) => {
+    if (!p) return false;
+    if (p.tipo_frete !== 'CIF' && p.tipo_frete !== 'FOB') return false;
+    if (!PEDIDO_ENTREGA_STATUS_ATIVOS.includes(p.status)) return false;
+    if (empresaId && p.empresa_id && p.empresa_id !== empresaId) return false;
+    if (empresaId && !p.empresa_id) return false;
+    if (dataSolicitada) {
+      const linked = entregasByPedido.get(p.id) || [];
+      if (linked.length > 0) {
+        return linked.some((e) => extractPedidoEntregaDataCivil(p, e) === dataSolicitada);
+      }
+      return extractPedidoEntregaDataCivil(p, null) === dataSolicitada;
+    }
+    return true;
+  });
+}
 
 /**
  * 🚚 PEDIDOS PARA ENTREGA V21.5
@@ -58,16 +132,21 @@ import { useUser } from "@/components/lib/UserContext";
  * @typedef {Record<string, unknown> & {id?: string, pedido_id?: string, empresa_id?: string, group_id?: string, grupo_id?: string, historico_status?: unknown[], comprovante_entrega?: {nome_recebedor?: string}}} EntregaStatusSnapshot
  * @typedef {{novoStatus: string, motivo?: string, entrega?: EntregaStatusSnapshot} & ({pedido: PedidoStatusSnapshot, pedidoId?: string} | {pedido?: PedidoStatusSnapshot, pedidoId: string})} AtualizarStatusEntregaCommand
  */
-export default function PedidosEntregaTab({ windowMode = false }) {
+export default function PedidosEntregaTab({ windowMode = false, empresaId = null, groupId = null, dataSolicitada = "" }) {
   const [busca, setBusca] = useState("");
   const [regiaoFiltro, setRegiaoFiltro] = useState("todas");
   const [statusFiltro, setStatusFiltro] = useState("todos");
+  const [dataFiltro, setDataFiltro] = useState(dataSolicitada || "");
   const [detalhesOpen, setDetalhesOpen] = useState(false);
   const [entregaSelecionada, setEntregaSelecionada] = useState(null);
   const [notificadorOpen, setNotificadorOpen] = useState(false);
   const [comprovanteOpen, setComprovanteOpen] = useState(false);
   const [ocorrenciaOpen, setOcorrenciaOpen] = useState(false);
   const [romaneioOpen, setRomaneioOpen] = useState(false);
+
+  useEffect(() => {
+    setDataFiltro(dataSolicitada || "");
+  }, [dataSolicitada]);
 
   const queryClient = useQueryClient();
   const { openWindow } = useWindow();
@@ -76,8 +155,8 @@ export default function PedidosEntregaTab({ windowMode = false }) {
   const { empresaAtual, grupoAtual, filterInContext, updateInContext, createInContext } = useContextoVisual();
   const { hasPermission } = usePermissions();
 
-  const effectiveEmpresaId = empresaAtual?.id || null;
-  const effectiveGroupId = grupoAtual?.id || empresaAtual?.group_id || null;
+  const effectiveEmpresaId = empresaId || empresaAtual?.id || null;
+  const effectiveGroupId = groupId || grupoAtual?.id || empresaAtual?.group_id || null;
   const contextoValido = Boolean(effectiveGroupId || effectiveEmpresaId);
   const canView = hasPermission("Comercial", "Pedido", "visualizar") || hasPermission("Expedicao", "Entregas", "visualizar") || hasPermission("Expedicao", "Painel Logistico", "visualizar");
   const canEdit = hasPermission("Comercial", "Pedido", "editar") || hasPermission("Expedicao", "Entregas", "editar") || hasPermission("Expedicao", "Entrega", "editar");
@@ -191,11 +270,13 @@ export default function PedidosEntregaTab({ windowMode = false }) {
   };
 
   const pedidosParaEntrega = useMemo(() => {
-    return pedidos.filter(p => 
-      (p.tipo_frete === 'CIF' || p.tipo_frete === 'FOB') &&
-      ['Aprovado', 'Pronto para Faturar', 'Faturado', 'Em Expedição', 'Em Trânsito'].includes(p.status)
-    );
-  }, [pedidos]);
+    return filterPedidosEntregaPorDia({
+      pedidos,
+      entregas,
+      empresaId: effectiveEmpresaId,
+      dataSolicitada: dataFiltro,
+    });
+  }, [pedidos, entregas, effectiveEmpresaId, dataFiltro]);
 
   // Agrupar por região
   const pedidosPorRegiao = useMemo(() => {
@@ -253,11 +334,16 @@ export default function PedidosEntregaTab({ windowMode = false }) {
           throw new Error("Registre o comprovante (recebedor) antes de marcar como Entregue.");
         }
       }
+      const entregasDoPedido = entregas.filter(e => e.pedido_id === pedidoAlvo.id);
+      if (!entrega?.id && entregasDoPedido.length > 1) {
+        await auditEntrega({ acao: "PedidoEntrega.alvo_ambiguo", sucesso: false, motivo: "alvo_ambiguo", detalhes: { pedido_id: pedidoAlvo.id, entregas: entregasDoPedido.length, novoStatus }, registroId: pedidoAlvo.id });
+        throw new Error("Alvo ambíguo: o pedido possui múltiplas entregas; selecione a entrega antes de atualizar.");
+      }
       if (!window.confirm(`Confirma alterar o status do pedido para ${novoStatus}?`)) {
         await auditEntrega({ acao: "PedidoEntrega.status_cancelado", sucesso: false, motivo: "confirmacao_cancelada", detalhes: { pedido_id: pedidoAlvo.id, novoStatus }, registroId: pedidoAlvo.id });
         throw new Error("Alteracao cancelada pelo usuario.");
       }
-      const entregaAlvo = entrega || entregas.find(e => e.pedido_id === pedidoAlvo.id);
+      const entregaAlvo = entrega || entregasDoPedido[0];
       let entregaAtualizada = null;
       if (entregaAlvo?.id) {
         entregaAtualizada = await updateInContext("Entrega", entregaAlvo.id, withContextData({
@@ -293,8 +379,9 @@ export default function PedidosEntregaTab({ windowMode = false }) {
   });
 
   const handleVerDetalhes = (pedido) => {
-    const entrega = entregas.find(e => e.pedido_id === pedido.id);
-    setEntregaSelecionada({ pedido, entrega });
+    const candidatas = resolveEntregasCandidatas(pedido, entregas, dataFiltro, effectiveEmpresaId);
+    const entrega = candidatas.length === 1 ? candidatas[0] : null;
+    setEntregaSelecionada({ pedido, entrega, candidatas });
     setDetalhesOpen(true);
   };
 
@@ -412,7 +499,7 @@ export default function PedidosEntregaTab({ windowMode = false }) {
       {/* Filtros */}
       <Card className="border-0 shadow-md">
         <CardContent className="p-4">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
               <Input
@@ -421,6 +508,27 @@ export default function PedidosEntregaTab({ windowMode = false }) {
                 placeholder="Buscar por pedido ou cliente..."
                 className="pl-10"
               />
+            </div>
+
+            <div className="flex items-center gap-2">
+              <Input
+                type="date"
+                value={dataFiltro}
+                onChange={(e) => setDataFiltro(e.target.value)}
+                aria-label="Filtrar entregas por data solicitada"
+                data-testid="pedidos-entrega-data-filtro"
+              />
+              {dataFiltro && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setDataFiltro("")}
+                  data-action="pedidos-entrega-limpar-data"
+                >
+                  Todas
+                </Button>
+              )}
             </div>
 
             <Select value={regiaoFiltro} onValueChange={setRegiaoFiltro}>
@@ -485,7 +593,7 @@ export default function PedidosEntregaTab({ windowMode = false }) {
                 <TableBody>
                   {pedidosFiltrados.map(pedido => {
                     const regiao = pedido.endereco_entrega_principal?.cidade || 'Sem Região';
-                    const entrega = entregas.find(e => e.pedido_id === pedido.id);
+                    const entrega = resolveEntregaDoDia(pedido, entregas, dataFiltro, effectiveEmpresaId);
                     
                     return (
                       <TableRow key={pedido.id} className="hover:bg-slate-50">
@@ -750,15 +858,43 @@ export default function PedidosEntregaTab({ windowMode = false }) {
                   <p className="text-sm text-slate-600">Clique para atualizar o status automaticamente</p>
                 </CardHeader>
                 <CardContent className="space-y-3">
+                  {(entregaSelecionada.candidatas?.length || 0) > 1 && (
+                    <div className="p-3 rounded-lg border border-amber-300 bg-amber-50 space-y-2" data-testid="entrega-candidata-selector">
+                      <p className="text-xs font-medium text-amber-900">
+                        {entregaSelecionada.entrega
+                          ? `Entrega selecionada: ${entregaSelecionada.entrega.numero_entrega || entregaSelecionada.entrega.id}`
+                          : `Este pedido possui ${entregaSelecionada.candidatas.length} entregas candidatas. Selecione qual deseja atualizar:`}
+                      </p>
+                      <div className="flex flex-wrap gap-2">
+                        {entregaSelecionada.candidatas.map((cand) => {
+                          const selecionada = entregaSelecionada.entrega?.id === cand.id;
+                          return (
+                            <Button
+                              key={cand.id}
+                              type="button"
+                              size="sm"
+                              variant={selecionada ? "default" : "outline"}
+                              data-testid={`selecionar-entrega-${cand.id}`}
+                              onClick={() => setEntregaSelecionada((prev) => ({ ...prev, entrega: cand }))}
+                            >
+                              {cand.numero_entrega || cand.id} ({extractPedidoEntregaDataCivil(entregaSelecionada.pedido, cand) || "sem data"})
+                            </Button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
                   {entregaSelecionada.pedido.status === 'Aprovado' || entregaSelecionada.pedido.status === 'Pronto para Faturar' ? (
                     <Button
                       onClick={() => {
                         atualizarStatusMutation.mutate({
                           pedidoId: entregaSelecionada.pedido.id,
+                          entrega: entregaSelecionada.entrega,
                           novoStatus: 'Em Expedição'
+                        }, {
+                          onSuccess: () => setDetalhesOpen(false),
                         });
-                        setDetalhesOpen(false);
-                        toast.success("📦 Pedido enviado para expedição!");
                       }}
                       className="bg-orange-600 hover:bg-orange-700 w-full"
                     >
@@ -772,10 +908,11 @@ export default function PedidosEntregaTab({ windowMode = false }) {
                       onClick={() => {
                         atualizarStatusMutation.mutate({
                           pedidoId: entregaSelecionada.pedido.id,
+                          entrega: entregaSelecionada.entrega,
                           novoStatus: 'Em Trânsito'
+                        }, {
+                          onSuccess: () => setDetalhesOpen(false),
                         });
-                        setDetalhesOpen(false);
-                        toast.success("🚚 Pedido saiu para entrega!");
                       }}
                       className="bg-sky-600 hover:bg-sky-700 w-full"
                     >
