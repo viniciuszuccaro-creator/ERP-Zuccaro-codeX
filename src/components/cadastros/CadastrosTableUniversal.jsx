@@ -33,8 +33,8 @@ export default function CadastrosTableUniversal({
 }) {
   const queryClient = useQueryClient();
   const { filterInContext, empresaAtual, grupoAtual, contexto } = useContextoVisual();
-  const { canEdit, canDelete, hasPermission, user } = usePermissions();
-  const podeVisualizar = hasPermission("Cadastros", entityName, "visualizar") || hasPermission("Cadastros", null, "visualizar");
+  const { canEdit, canDelete, hasPermission, user, isLoading: carregandoPermissoes } = usePermissions();
+  const podeVisualizar = !carregandoPermissoes && (hasPermission("Cadastros", entityName, "visualizar") || hasPermission("Cadastros", null, "visualizar"));
   const podeEditar = canEdit("Cadastros", entityName) || canEdit("Cadastros", null);
   const podeExcluir = canDelete("Cadastros", entityName) || canDelete("Cadastros", null);
   const permissaoVisualizar = `Cadastros.${entityName}.visualizar`;
@@ -74,7 +74,7 @@ export default function CadastrosTableUniversal({
   }, [debouncedSearch, columns]);
 
   // Fetch data server-side
-  const { data: pageData, error, isFetching, isError } = useQuery({
+  const { data: pageData, error, isFetching, isError, isPaused } = useQuery({
     queryKey: [entityName, sortField, currentPage, pageSize, debouncedSearch, empresaAtual?.id, grupoAtual?.id, contexto, user?.id],
     queryFn: async () => {
       const skip = (currentPage - 1) * pageSize;
@@ -92,6 +92,7 @@ export default function CadastrosTableUniversal({
   const paginaConfirmada = podeVisualizar && !acessoRecusado && Boolean(pageData);
   const items = paginaConfirmada ? pageData.items : [];
   const carregandoPagina = podeVisualizar && !paginaConfirmada && isFetching;
+  const aguardandoConexao = podeVisualizar && !paginaConfirmada && isPaused;
   const hasNext = paginaConfirmada && pageData.hasNext;
 
   // Real-time updates
@@ -154,10 +155,14 @@ export default function CadastrosTableUniversal({
           {paginaConfirmada && isError && !isFetching && (
             <div role="status" className="px-4 py-2 text-xs text-amber-800">Falha ao atualizar. Exibindo a última leitura.</div>
           )}
-          {!podeVisualizar ? (
+          {carregandoPermissoes ? (
+            renderLoading()
+          ) : !podeVisualizar ? (
             <div className="p-8 text-center text-slate-600">Sem permissão para visualizar os registros.</div>
           ) : carregandoPagina ? (
             renderLoading()
+          ) : aguardandoConexao ? (
+            <div role="status" className="p-8 text-center text-slate-600">Aguardando conexão para carregar os registros.</div>
           ) : !paginaConfirmada ? (
             <div role="alert" className="p-8 text-center text-slate-600">Não foi possível carregar os registros.</div>
           ) : items.length === 0 ? (
@@ -276,7 +281,7 @@ export default function CadastrosTableUniversal({
         <div className="flex items-center justify-between px-2">
           <span className="text-xs text-slate-500" aria-live="polite">
             Página {currentPage}
-            {paginaConfirmada ? ` • ${items.length} registro(s)` : carregandoPagina ? " • Carregando…" : " • Indisponível"}
+            {paginaConfirmada ? ` • ${items.length} registro(s)` : carregandoPagina ? " • Carregando…" : aguardandoConexao ? " • Aguardando conexão" : " • Indisponível"}
           </span>
           <div className="flex gap-2">
             <Button
