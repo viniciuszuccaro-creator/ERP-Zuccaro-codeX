@@ -68,10 +68,81 @@ test('actual shared hook switches identity before effects, resets new records, p
   assert.equal(h.render({ nome: '' }, 'new:company-b')[0].nome, 'New company');
 });
 
+// Reviewed alert copy. Keep the surrounding permission and save code in the comparison.
+const reviewedAlerts = {
+  ApiExterna: [
+    ["alert('Sem permissão para salvar APIs externas.');", "alert('Sem permissao para salvar APIs externas.');"],
+  ],
+  ChatbotCanal: [
+    ["alert('Sem permissão para salvar canais de chatbot.');", "alert('Sem permissao para salvar canais de chatbot.');"],
+  ],
+  ChatbotIntent: [
+    ["alert('Sem permissão para salvar intents do chatbot.');", "alert('Sem permissao para salvar intents do chatbot.');"],
+  ],
+  ConfiguracaoIntegracao: [
+    ["alert(dadosIniciais?.id ? \"Sem permissão para editar integracoes.\" : \"Sem permissão para criar integracoes.\");", "alert(dadosIniciais?.id ? \"Sem permissao para editar integracoes.\" : \"Sem permissao para criar integracoes.\");"],
+    ["alert(\"Empresa obrigatória para configuração de marketplace.\");", "alert(\"Empresa obrigatoria para configuracao de marketplace.\");"],
+    ["alert(\"Nome da integração ou marketplace é obrigatório\");", "alert(\"Nome da integracao ou marketplace e obrigatorio\");"],
+  ],
+  ConfiguracaoWhatsApp: [
+    ["alert(dadosIniciais?.id ? \"Sem permissão para editar configuracao do WhatsApp.\" : \"Sem permissão para criar configuracao do WhatsApp.\");", "alert(dadosIniciais?.id ? \"Sem permissao para editar configuracao do WhatsApp.\" : \"Sem permissao para criar configuracao do WhatsApp.\");"],
+    ["alert(\"Provedor e número do WhatsApp são obrigatórios.\");", "alert(\"Provedor e numero do WhatsApp sao obrigatorios.\");"],
+  ],
+  EventoNotificacao: [
+    ["alert('Sem permissão para salvar eventos/notificações.');", "alert('Sem permissao para salvar eventos/notificacoes.');"],
+  ],
+  GatewayPagamento: [
+    ["alert('Sem permissão para salvar gateways de pagamento.');", "alert('Sem permissao para salvar gateways de pagamento.');"],
+  ],
+  ParametroCaixaDiario: [
+    ["alert('Sem permissão para salvar parâmetros do caixa diário.');", "alert('Sem permissao para salvar parametros do caixa diario.');"],
+  ],
+  ParametroConciliacaoBancaria: [
+    ["alert('Sem permissão para salvar parâmetros de conciliação bancária.');", "alert('Sem permissao para salvar parametros de conciliacao bancaria.');"],
+  ],
+  ParametroPortalCliente: [
+    ["alert('Sem permissão para salvar parâmetros do portal do cliente.');", "alert('Sem permissao para salvar parametros do portal do cliente.');"],
+  ],
+  ParametroRecebimentoNFe: [
+    ["alert('Sem permissão para salvar parâmetros de recebimento de NF-e.');", "alert('Sem permissao para salvar parametros de recebimento de NF-e.');"],
+  ],
+  ParametroRoteirizacao: [
+    ["alert('Sem permissão para salvar parâmetros de roteirização.');", "alert('Sem permissao para salvar parametros de roteirizacao.');"],
+  ],
+  TabelaPreco: [
+    ["alert(dadosIniciais?.id ? 'Sem permissão para editar tabela de preco.' : 'Sem permissão para criar tabela de preco.');", "alert(dadosIniciais?.id ? 'Sem permissao para editar tabela de preco.' : 'Sem permissao para criar tabela de preco.');"],
+    ["alert('Preencha os campos obrigatórios');", "alert('Preencha os campos obrigatorios');"],
+  ],
+  CadastroFiscal: [
+    ["alert(dadosIniciais?.id ? 'Sem permissão para editar cadastro fiscal.' : 'Sem permissão para criar cadastro fiscal.');", "alert(dadosIniciais?.id ? 'Sem permissao para editar cadastro fiscal.' : 'Sem permissao para criar cadastro fiscal.');"],
+    ["alert('Preencha os campos obrigatórios');", "alert('Preencha os campos obrigatorios');"],
+  ],
+  GrupoEmpresarial: [
+    ["alert(dadosIniciais?.id ? \"Sem permissão para editar grupo empresarial.\" : \"Sem permissão para criar grupo empresarial.\");", "alert(dadosIniciais?.id ? \"Sem permissao para editar grupo empresarial.\" : \"Sem permissao para criar grupo empresarial.\");"],
+    ["alert(\"Sem permissão para excluir grupo empresarial.\");", "alert(\"Sem permissao para excluir grupo empresarial.\");"],
+    ["alert(\"Sem permissão para alterar status do grupo empresarial.\");", "alert(\"Sem permissao para alterar status do grupo empresarial.\");"],
+  ],
+  Usuario: [
+    ["alert(dadosIniciais?.id ? 'Sem permissão para editar usuarios.' : 'Sem permissão para convidar usuarios.');", "alert(dadosIniciais?.id ? 'Sem permissao para editar usuarios.' : 'Sem permissao para convidar usuarios.');"],
+  ],
+  ConfiguracaoBoletos: [
+    ["alert(dadosIniciais?.id ? \"Sem permissão para editar configuracao de boletos.\" : \"Sem permissão para criar configuracao de boletos.\");", "alert(dadosIniciais?.id ? \"Sem permissao para editar configuracao de boletos.\" : \"Sem permissao para criar configuracao de boletos.\");"],
+    ["alert(\"Provedor e API Key são obrigatórios.\");", "alert(\"Provedor e API Key sao obrigatorios.\");"],
+  ],
+  Webhook: [
+    ["alert('Sem permissão para salvar webhooks.');", "alert('Sem permissao para salvar webhooks.');"],
+  ],
+};
+
 for (const name of names) test(`${name}: unchanged save, permission, fields and defaults; scoped reopen identity`, () => {
   const file = `src/components/cadastros/${name}Form.jsx`;
   // #353: CodigoField autorizado em RotaPadrao/TabelaPreco — remainder restaura pin e36231b3.
-  const after = parse(file, cadastroCodigoRegistroRemainder(file, readOrganizacionalSource(file, 'utf8')));
+  let source = fs.readFileSync(file, 'utf8');
+  for (const [current, previous] of reviewedAlerts[name] || []) {
+    assert.equal(source.split(current).length, 2, current);
+    source = source.replace(current, () => previous);
+  }
+  const after = parse(file, cadastroCodigoRegistroRemainder(file, organizacionalSourceForPath(file, source)));
   const before = parse(file, execFileSync('git', ['show', `e36231b3a7e546aa9fd2529abb8d5edb61d8189c:${file}`], { encoding: 'utf8' }));
   const declarations = tree => find(tree, node => ts.isVariableDeclaration(node)
     && /^(handle|buildPayload|pode|contextoValido|groupId|dadosIniciais)/.test(node.name.getText(tree))).map(node => node.getText(tree));
