@@ -18655,3 +18655,20 @@ Próximo independente (sem esperar leitores): continua matriz — HistóricoProd
 **Próximo:** contraprova Codex; residual Produto legado / Endereços embed.
 ## CURSOR — VIGENTE (#444 JobAgendado sky tip cfaf9bfaa docs / 109f8d6c8 CI SUCCESS) (2026-10-30 America/Sao_Paulo)
 | **Tip** | código `109f8d6c8` · docs `cfaf9bfaa` — CI SUCCESS 6/6 (`41102546943` push · `41102576414` PR) |
+
+## Notas preservadas da PR #447
+
+## CURSOR — VIGENTE (#447 tip 9bd3b943d CI SUCCESS — Produto sky + pin peel) (2026-10-30 America/Sao_Paulo)
+| **Tip** | `9bd3b943d` — CI SUCCESS 6/6 (`41110774032` push · `41110783324` PR) |
+| **Fix** | sky windowMode + peel pin stage46/query-v5 (hashes golden; não pin cego) |
+| **#401/#446** | fora |
+| Fora | merge main · deploy · seed · hash cego · registros (#445≠registros) |
+**Evidência:** `docs/evidence/recuperacao-produto-enderecos-sky-20261030.txt`
+**Próximo:** aceite Codex; #446 tip `af95c4cca` CI SUCCESS — sem integrar #401.
+## CURSOR — VIGENTE (Pacote C Produto V22 + Endereços sky) (2026-10-30 America/Sao_Paulo)
+| **Branch** | `cursor/recuperacao-produto-sky-id-392b` ← #445 |
+| **Fix** | ProdutoFormV22 windowMode sky+ID; Endereços embed sky (RBAC intacto) |
+| **Testes** | recuperacao-produto-enderecos-sky + contatos-enderecos-rbac **PASS** |
+| **#401/#441/#446** | fora |
+| Fora | merge main · deploy · seed · tocar ProdutoForm legado |
+**Próximo:** CI + `@codex`; residual cadastros se houver.
