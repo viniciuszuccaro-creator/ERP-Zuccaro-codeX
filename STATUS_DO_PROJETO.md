@@ -1,427 +1,13 @@
-## CURSOR — VIGENTE (#441 tip 6b2e7e42e CI SUCCESS — residual P2) (2026-10-30 America/Sao_Paulo)
+## CURSOR — VIGENTE (#409 tip c2b43c150 CI 6/6) (2026-10-29 18:08 America/Sao_Paulo)
 
 | Campo | Valor |
 |-------|-------|
-| **Tip** | `6b2e7e42e` — CI SUCCESS 6/6 (`41102222425` push · `41102230940` PR) |
-| **Código** | `9dfb956e4` — preço zero comprovado · ausente=null · created_at HTTP |
-| **Testes** | historico-origem-compras-http-failclosed **21 PASS** |
-| **Codex** | `@codex review` pedido — CI verde ≠ aceite montado |
-| **#401** | `34c4c0ee` — **fora**; não integrar |
-| **#442** | `1570f35ab` rebase residual — CI em curso |
-| Fora | merge main · deploy · seed |
-
-**Evidência:** `docs/evidence/recuperacao-historico-origem-compras-http-20261030.txt`
-**Próximo:** contraprova Codex montada; #401 intacta.
-
-## CURSOR — VIGENTE (#441 Pacote B tip 529c56741 CI SUCCESS) (2026-10-30 America/Sao_Paulo)
-
-| Campo | Valor |
-|-------|-------|
-| **Tip** | `529c56741` — CI SUCCESS 6/6 (`41095944334` push · `41095952821` PR) |
-| **Fix** | KG≠UN · qty por unidade · preço por data · EMPRESA_SESSION_MISMATCH · Adicionar sem UN |
-| **Testes** | historico-origem-compras-http-failclosed **19 PASS** |
-| **Codex** | `@codex review` pedido — CI verde ≠ encerrar achados montados |
-| **#442** | tip `d4eeb5ea7` rebase policy — CI em curso |
-| **#401** | `34c4c0ee` CI5482 — **fora**; não integrar enquanto defeito reproduzível |
-| Fora | merge main · deploy · seed · inventar canal/custo/estoque/total |
-
-**Evidência:** `docs/evidence/recuperacao-historico-origem-compras-http-20261030.txt`
-**Próximo:** contraprova Codex montada; manter #442 alinhado; #401 intacta.
-
-## CURSOR — VIGENTE (#441 provas session/perm/queryKey/item.total) (2026-10-30 America/Sao_Paulo)
-
-| Campo | Valor |
-|-------|-------|
-| **Branch** | `cursor/recuperacao-historico-origem-compras-http-392b` ← #437 |
-| **Provas** | sessão null · sem permissão · queryKey cliente/ator/empresa · item.total ranking montado |
-| **Testes** | historico-origem-compras-http-failclosed **14 PASS** (antes 10) |
-| **P2 Codex** | canal/total/item.total já em `a1a6aa10e` — limpo 2× |
-| **Keep both** | portal · #436 Detalhes · #437 Tab — sem 3º módulo / sem integrar ainda |
-| **#401** | tip `3a80e0ffe` Contatos CONTEXT_CHANGED (CI em andamento) — **fora** |
-| Fora | merge main · deploy · seed · inventar canal/custo/estoque |
-
-**Evidência:** `docs/evidence/recuperacao-historico-origem-compras-http-20261030.txt`
-**Próximo:** CI deste tip + `@codex review`; indep. recuperação fora candidata.
-
-## CURSOR — VIGENTE (#441 tip a1a6aa10e CI SUCCESS) (2026-10-30 America/Sao_Paulo)
-
-| Campo | Valor |
-|-------|-------|
-| **Tip** | `a1a6aa10e` — CI SUCCESS 41082969606 / 41082959522 |
-| **P2 Codex** | canal≠Manual · Pedido.total · item.total — tratados |
-| **Testes** | historico-origem-compras-http-failclosed 10 PASS |
-| **#401** | Contatos P2 + contagens CI/Codex limpo — fora deste pacote |
-| Fora | merge main · deploy · seed |
-
-**Evidência:** `docs/evidence/recuperacao-historico-origem-compras-http-20261030.txt`
-**Próximo:** `@codex review` tip `a1a6aa10e`.
-
-## CURSOR — VIGENTE (HistoricoOrigem+Compras HTTP) (2026-10-30 America/Sao_Paulo)
-
-| Campo | Valor |
-|-------|-------|
-| **Branch** | `cursor/recuperacao-historico-origem-compras-http-392b` ← #437 `1cde82af7` |
-| **Fix** | Origem+Compras: `loadPedidosHistoricoHttp`; erro≠vazio; página incompleta → "—"; itens HTTP |
-| **Policy** | `historicoComprasClientePolicy.js` (extract+consolidate) |
-| **Keep both** | portal/HistoricoComprasCliente · #436 Detalhes · #437 Tab |
-| **#401** | tip `88332170e` CI SUCCESS (contagens+P2) — **fora deste pacote** |
-| Testes | `historico-origem-compras-http-failclosed` 7 PASS |
-
-**Evidência:** `docs/evidence/recuperacao-historico-origem-compras-http-20261030.txt`
-**Próximo:** CI + @codex deste tip; candidata #401 revisão contagens.
-
-## CURSOR — VIGENTE (#437 FECHADO tip 5a33ac0c9) (2026-10-30 America/Sao_Paulo)
-
-| Campo | Valor |
-|-------|-------|
-| **PR** | **#437** tip **`5a33ac0c9`** — CI SUCCESS 6/6 (push `41059503966` + PR `41059515157`) |
-| **Codex** | tip `5a33ac0c9` sem achados major; P2 taxa HTTP ENCERRADO em `7fa57c3ab` |
-| **Sobre** | não atribuir FAIL `7eeeec481`/`4cb34387d`/`7fa57c3ab` (typecheck ancestral) |
-| **Keep both** | HistoricoClienteTab ≠ HistoricoProdutosCliente ≠ DetalhesCliente |
-| **#436** | tip `f84f63ed2` FECHADO |
-| **#401** | tip `686ae322` estável · sem merge oficial |
-| Preferir | próximo indep. recuperação; candidata intacta |
-
-**Evidência:** `docs/evidence/recuperacao-historico-cliente-tab-http-20261030.txt`
-
-## CURSOR — VIGENTE (#437 HistoricoClienteTab HTTP fail-closed) (2026-10-30 America/Sao_Paulo)
-
-| Campo | Valor |
-|-------|-------|
-| **Branch** | `cursor/recuperacao-historico-cliente-tab-http-392b` ← #432 `2bc3dc6c7` |
-| **Fix** | Pedidos via `loadPedidosHistoricoHttp`; KPIs/Top20 fail-closed se página incompleta/erro |
-| **Keep both** | HistoricoClienteTab ≠ HistoricoProdutosCliente ≠ DetalhesCliente |
-| **Auxiliares** | NF/entrega/CR HTTP → indisponível (≠ lista vazia); legado `filterInContext` |
-| **#436** | tip `f84f63ed2` FECHADO — CI SUCCESS 6/6 + Codex limpo |
-| **#435** | tip `b51214245` CI SUCCESS 6/6 |
-| **#408** | Funil×Separacao tip `803764887` CI SUCCESS (Pacote 5) |
-| **#401** | tip `686ae322` estável · sem merge oficial |
-| Preferir | tip `5a33ac0c9` FECHADO — ver bloco abaixo |
-
-**Evidência:** `docs/evidence/recuperacao-historico-cliente-tab-http-20261030.txt`
-
-## CURSOR — VIGENTE (#436 FECHADO tip f84f63ed2) (2026-10-30 America/Sao_Paulo)
-
-| Campo | Valor |
-|-------|-------|
-| **PR** | **#436** tip **`f84f63ed2`** — CI SUCCESS 6/6 (push+PR) |
-| **Codex** | tip `f84f63ed2` sem achados major (P1 KPIs 1ª página ENCERRADO) |
-| **Sobre** | não atribuir FAIL import `7039d0221` nem typecheck `8c0d05c16` |
-| **#437** | HistoricoClienteTab HTTP — tip `7eeeec481` (este branch) |
-| **#401** | tip `686ae322` estável · sem merge oficial |
-| Preferir | CI #437; candidata intacta |
-
-**Evidência:** `docs/evidence/recuperacao-detalhes-cliente-http-20261030.txt`
-
-## CURSOR — VIGENTE (#432 merge #431 get+draft keep-both) (2026-10-30 America/Sao_Paulo)
-
-| Campo | Valor |
-|-------|-------|
-| **PR** | **#432** `cursor/cadastros-audit-restante-392b` |
-| **Merge** | #431 tip `2b523fdf8` CI SUCCESS 6/6 (Cliente.get + draft≠save + remainder) |
-| **Keep-both** | Forms: persistInFlightRef #432 + commitMode draft #431 |
-| **Codex** | tip 3769dc7 sem achados major; ator/ausência/counts ENCERRADOS |
-| **#401** | tip `686ae322` estável — prep incorporação sem merge oficial |
-| Preferir | CI deste tip → prep #401 |
-
-**Evidência:** `docs/evidence/prep-merge-431-into-432-20261030.txt` · `docs/evidence/cadastros-count-erro-vazio-20261030.txt`
-
-## CURSOR — VIGENTE (#431 Cliente.get + Completo draft≠save) (2026-10-30 America/Sao_Paulo)
-
-| Campo | Valor |
-|-------|-------|
-| **PR** | **#431** `cursor/cadastros-count-erro-vazio-392b` |
-| **Sobre** | tip docs `2451d91c0` CI SUCCESS 6/6 — **não atribuir** a este HEAD |
-| **Fix** | Contatos `Cliente.get` canônico; Completo `commitMode=draft` ≠ `saveMutation` |
-| **Codex** | residual HTTP filter→get; ator/ausência/counts ENCERRADOS |
-| **#432** | herdar via merge após CI deste tip |
-| Preferir | CI tip → merge #432 → prep #401 sem merge oficial |
-
-**Evidência:** `docs/evidence/cadastros-count-erro-vazio-20261030.txt`
-
-## CURSOR — VIGENTE (#431 CI SUCCESS 6/6) (2026-10-30 America/Sao_Paulo)
-
-| Campo | Valor |
-|-------|-------|
-| **PR** | **#431** tip **`884012ed5`** / código `2277c5a33` — CI SUCCESS 6/6 |
-| **Provas** | actorId · ausência pós-refetch · counts safe-int · erro≠Form |
-| **#432** | tip `7941f984a` CI SUCCESS (cadeia) · docs `1cb967a83` |
-| **#401** | tip `686ae322` estável · harness BLOCKED |
-| Preferir | #409 · revisão; P2 só arquivos independentes |
-
-**Evidência:** `docs/evidence/cadastros-count-erro-vazio-20261030.txt`
-
-## CURSOR — VIGENTE (#431+#432 CI SUCCESS 6/6) (2026-10-30 America/Sao_Paulo)
-
-| Campo | Valor |
-|-------|-------|
-| **#431** | tip **`884012ed5`** / código `2277c5a33` — CI SUCCESS 6/6 |
-| **#432** | tip **`7941f984a`** — CI SUCCESS 6/6 |
-| **Provas** | Contatos actorId+ausência · Endereços sync-lock+toast+remainder |
-| **#401** | tip `686ae322` estável · harness BLOCKED |
-| Preferir | #409 · revisão cadeia; P2 só arquivos independentes |
-
-**Evidência:** `docs/evidence/cadastros-enderecos-persistbusy-20261030.txt` · `docs/evidence/cadastros-count-erro-vazio-20261030.txt`
-
-## CURSOR — VIGENTE (#432 sync-lock + merge #431 ausência) (2026-10-30 America/Sao_Paulo)
-
-| Campo | Valor |
-|-------|-------|
-| **PR** | **#432** `cursor/cadastros-audit-restante-392b` |
-| **Fix** | toast + persistInFlightRef + remainder; merge #431 actorId + ausência pós-refetch |
-| **Codex** | concorrência ENCERRADA em 707; herda ator+ausência do #431 |
-| **#431** | tip `884012ed5` / código `2277c5a33` |
-| **#401** | tip `686ae322` estável · harness BLOCKED |
-| Preferir | #409 · estabilizar #431+#432 antes de novos pacotes dependentes |
-
-**Evidência:** `docs/evidence/cadastros-enderecos-persistbusy-20261030.txt` · `docs/evidence/cadastros-count-erro-vazio-20261030.txt`
-
-## CURSOR — VIGENTE (#431 actorId + ausência pós-refetch) (2026-10-30 America/Sao_Paulo)
-
-| Campo | Valor |
-|-------|-------|
-| **PR** | **#431** `cursor/cadastros-count-erro-vazio-392b` |
-| **Sobre** | tip `789dae57f` actorId; residual ausência |
-| **Fix** | actorId + bind só com row confirmado; success/null e isError → `setBound(null)` + empty UI |
-| **Codex** | empresa/counts/late ENCERRADOS; ator + ausência pós-refetch neste tip |
-| **Base** | #430 Contatos keep-both · não integrar #401 ainda |
-| Preferir | #409 · estabilizar #431+#432 antes de novos pacotes dependentes |
-
-**Evidência:** `docs/evidence/cadastros-count-erro-vazio-20261030.txt`
-
-## CURSOR — VIGENTE (#430 tip 0ccabf750 CI 6/6) (2026-10-29 18:19 America/Sao_Paulo)
-
-| Campo | Valor |
-|-------|-------|
-| **PR** | **#430** tip **`0ccabf750`** — CI SUCCESS 6/6 |
-| **Canônico** | `GerenciarContatosClienteForm` (RBAC+scope) |
-| **Órfão** | `comercial/GerenciarContatosCliente` — keep-both; **não apagar** |
-| Fora | 3º módulo · exclusão sem aceite · merge #401 |
-
-**Evidência:** `docs/evidence/pacote-e-contatos-orfao-keepboth-20261029.txt`
-
-## CURSOR — VIGENTE (Pacote E Contatos órfão keep-both) (2026-10-29 18:15 America/Sao_Paulo)
-
-| Campo | Valor |
-|-------|-------|
-| **Branch** | `cursor/comercial-contatos-orfao-keepboth-392b` |
-| **Canônico** | `GerenciarContatosClienteForm` (RBAC+scope) |
-| **Órfão** | `comercial/GerenciarContatosCliente` — sem import; **não apagar** |
-| Fora | 3º módulo · exclusão sem aceite · merge #401 |
-
-**Evidência:** `docs/evidence/pacote-e-contatos-orfao-keepboth-20261029.txt`
-
-## CURSOR — VIGENTE (#429 tip c3d708c0f CI 6/6) (2026-10-29 18:12 America/Sao_Paulo)
-
-| Campo | Valor |
-|-------|-------|
-| **PR** | **#429** tip **`c3d708c0f`** — CI SUCCESS 6/6 |
-| **Probes** | count filtro A · scopeKey C · Contatos órfão E · CodigoField ID |
-| **Pacote A** | harness Codex ainda sem SHA256 — tip #401 `686ae322` estável |
-| **Pacote B** | #409 `c2b43c150` / #428 `644697f1d` CI 6/6; preferir #409 |
-| Fora | seed · apagar órfão Contatos · Auth VPS · merge #401 |
-
-**Evidência:** `docs/evidence/registros-desaparecidos-probes-20261029.txt`
-
-## CURSOR — VIGENTE (Pacote C probes registros — tip branch) (2026-10-29 18:05 America/Sao_Paulo)
-
-| Campo | Valor |
-|-------|-------|
-| **Branch** | `cursor/cadastros-registros-probes-392b` ← #420 |
-| **Probes** | count filtro empresa≠grupo · scopeKey V24 · Contatos órfão · CodigoField ID |
-| **Testes** | `cadastros-registros-probes.test.js` + audit residual |
-| **Pacote A** | harness Codex ainda sem SHA256 — tip #401 `686ae322` estável |
-| **Pacote B** | #409 `c2b43c150` reverte alterarStatus (CI em curso) |
-| Fora | seed · apagar órfão Contatos · Auth VPS · merge #401 |
-
-**Evidência:** `docs/evidence/registros-desaparecidos-probes-20261029.txt`
-
-## CURSOR — VIGENTE (Pacote D registros + audit residual #420) (2026-10-29 16:40 America/Sao_Paulo)
-
-| Campo | Valor |
-|-------|-------|
-| **#420** | tip `ce2292848` + evidência registros-desaparecidos · audit test **4/4 PASS** |
-| Classes | A filtro/escopo · B contrato · C contexto/RBAC · D staging/schema (Fornecedor) |
-| Proibido | seed fictício · count+1 browser · apagar GATE-D SYNTH |
-| Fora | merge #401 · VPS · carga #211 sem autorização |
-
-**Evidência:** `docs/evidence/registros-desaparecidos-classificacao-20261029.txt`
-
-## CURSOR — VIGENTE (audit cadastros + WIP preserve) (2026-10-29 14:06 America/Sao_Paulo)
-
-| Campo | Valor |
-|-------|-------|
-| **#419** | tip `c2de23f54` — snapshot WIP composição SHA256 `6f6818d44…` **não aplicado** |
-| **Branch audit** | `cursor/cadastros-audit-residual-392b` ← #418 |
-| **Escopo audit** | count+1 só Bloco2 tiles; pins sem sky; embeds RBAC; sem fictícios |
-| **#414** | `39c1055fe` / `532ac595a` — compose **BLOCKED** até liberação WIP |
-| **#418** | `bc813c667` CI SUCCESS + Codex limpo |
-| **Demo** | writes=0 ≠ E2E; HTTP+PG Codex existe — falta UI isolada |
-| Fora | reset WIP · merge/deploy/VPS write |
-
-**Evidência:** `docs/evidence/composicao-wip-preserve-20261029/` · `cadastros-audit-residual-20261029.txt` · `c360-persistencia-prova-estado-20261029.txt`
-**Próximo:** Codex libera WIP → compose #414. Sem merge/deploy.
-
-(2026-10-29 14:06 America/Sao_Paulo)
-
-## CURSOR — VIGENTE (#418 tip bc813c667 CI SUCCESS) (2026-10-29 13:08 America/Sao_Paulo)
-
-| Campo | Valor |
-|-------|-------|
-| **PR** | **#418** tip **`bc813c667`** — CI SUCCESS 6/6 (runs `40907591639` / `40907603187`) |
-| **Escopo** | sky+ID PerfilAcesso + ChatbotIntents `windowMode` (pin-safe) |
-| **Pin** | Fiscal/Grupo/Usuario/CentroOperacao/Boletos · Empresa date-arith — intocados |
-| **#414** | tip `39c1055fe` CI SUCCESS; compose #401 **BLOCKED** (WIP composição) |
-| **#417** | tip `8bf3cc5b4` CI SUCCESS + Codex limpo |
-| Fora | merge/deploy/carga / VPS write / checkout composição |
-
-**Evidência:** `docs/evidence/cadastros-fiscal-admin-sky-20261029.txt`
-**Próximo:** `@codex review` #418 · compose #414 quando WIP limpo. Sem merge/deploy.
-
-(2026-10-29 13:08 America/Sao_Paulo)
-
-## CURSOR — VIGENTE (#418 pin-safe PerfilAcesso sky) (2026-10-29 13:02 America/Sao_Paulo)
-
-| Campo | Valor |
-|-------|-------|
-| **Branch** | `cursor/cadastros-fiscal-admin-sky-392b` ← #417 `8bf3cc5b4` |
-| **Escopo** | sky+ID **PerfilAcesso** + ChatbotIntents `windowMode` |
-| **CI FAIL** | tip `829d0aed2` — ID-only CadastroFiscal + Empresa date-hash; forms pinados revertidos |
-| **Pin** | Fiscal/Grupo/Usuario/CentroOperacao/Boletos ID-only · Empresa date-arith — intocados |
-| **#414** | compose #401 **BLOCKED** (WIP composição) |
-| Fora | merge/deploy/carga / VPS write / checkout composição |
-
-**Evidência:** `docs/evidence/cadastros-fiscal-admin-sky-20261029.txt`
-**Próximo:** CI do tip pin-safe. Sem merge/deploy.
-
-(2026-10-29 13:02 America/Sao_Paulo)
-
-## CURSOR — VIGENTE (CadastroFiscal+admin sky) (2026-10-29 12:52 America/Sao_Paulo)
-
-| Campo | Valor |
-|-------|-------|
-| **Branch** | `cursor/cadastros-fiscal-admin-sky-392b` ← #417 `8bf3cc5b4` |
-| **Escopo** | sky+ID CadastroFiscal / Empresa / GrupoEmpresarial / PerfilAcesso / Usuario; ChatbotIntents propaga windowMode |
-| **Pin** | CentroOperacao / ConfiguracaoBoletos ID-only — intocados |
-| **#417** | tip `8bf3cc5b4` CI SUCCESS + Codex limpo |
-| **#414** | tip `532ac595a` pronta; compose #401 **BLOCKED** (WIP composição) |
-| **Demo** | writes=0 ≠ E2E; Codex HTTP+PG convert existe — falta UI isolada |
-| Fora | merge/deploy/carga / VPS write / checkout composição |
-
-**Evidência:** `docs/evidence/cadastros-fiscal-admin-sky-20261029.txt`
-**Próximo:** CI deste tip. Sem merge/deploy.
-
-(2026-10-29 12:52 America/Sao_Paulo)
-
-## CURSOR — VIGENTE (#417 tip 8bf3cc5b4 CI SUCCESS) (2026-10-29 12:48 America/Sao_Paulo)
-
-| Campo | Valor |
-|-------|-------|
-| **PR** | **#417** tip código `dfa945240` / docs **`8bf3cc5b4`** — CI SUCCESS 6/6 + Codex limpo |
-| **Escopo** | sky+ID ApiExterna + ChatbotCanal |
-| **#414** | pronta; compose BLOCKED WIP |
-| Fora | merge/deploy/carga / VPS write |
-
-**Evidência:** `docs/evidence/cadastros-apiexterna-canal-sky-20261029.txt`
-**Próximo:** residual Fiscal/admin sky. Sem merge/deploy.
-
-(2026-10-29 12:48 America/Sao_Paulo)
-
-## CURSOR — VIGENTE (ApiExterna+ChatbotCanal sky) (2026-10-29 12:42 America/Sao_Paulo)
-
-| Campo | Valor |
-|-------|-------|
-| **Branch** | `cursor/cadastros-apiexterna-canal-sky-392b` ← #416 |
-| **Escopo** | sky+ID ApiExternaForm + ChatbotCanalForm |
-| **#414** | tip `532ac595a` P1/P2 — CI/parecer |
-| **#401** | estável · demo persistência pedida |
-| Fora | merge/deploy/carga / VPS write |
-
-**Evidência:** `docs/evidence/cadastros-apiexterna-canal-sky-20261029.txt`
-**Próximo:** CI deste tip. Sem merge/deploy.
-
-(2026-10-29 12:42 America/Sao_Paulo)
-
-## CURSOR — VIGENTE (#416 tip 2178967e6 CI SUCCESS) (2026-10-29 12:31 America/Sao_Paulo)
-
-| Campo | Valor |
-|-------|-------|
-| **PR** | **#416** tip código **`2178967e6`** / docs **`4157cca8f`** — CI SUCCESS 6/6 |
-| **Escopo** | sky+ID ParametroOrigemPedido |
-| **#414/#415** | CI SUCCESS; pareceres Codex |
-| **#401** | estável · demo≠E2E · persistência isolada pedida |
-| Fora | merge/deploy/carga / VPS write |
-
-**Evidência:** `docs/evidence/cadastros-param-origem-sky-20261029.txt`
-**Próximo:** `@codex review` #416 · pareceres #414/#415 · demo persistência isolada. Sem merge/deploy.
-
-(2026-10-29 12:31 America/Sao_Paulo)
-
-## CURSOR — VIGENTE (#416 ParamOrigem sky+ID) (2026-10-29 12:25 America/Sao_Paulo)
-
-| Campo | Valor |
-|-------|-------|
-| **Branch** | `cursor/cadastros-param-origem-sky-392b` ← #415 |
-| **Escopo** | sky+ID ParametroOrigemPedido |
-| **#414/#415** | CI SUCCESS; aguardam parecer Codex |
-| **#401** | estável · demo≠E2E |
-| Fora | merge/deploy/carga / VPS write |
-
-**Evidência:** `docs/evidence/cadastros-param-origem-sky-20261029.txt`
-**Próximo:** CI deste tip · pareceres #414/#415. Sem merge/deploy.
-
-(2026-10-29 12:25 America/Sao_Paulo)
-
-## CURSOR — VIGENTE (#415 tip a3d37ad7b CI SUCCESS) (2026-10-29 12:19 America/Sao_Paulo)
-
-| Campo | Valor |
-|-------|-------|
-| **PR** | **#415** tip **`a3d37ad7b`** — CI SUCCESS 6/6 Parametro* sky+ID |
-| **Boletos** | permanece ID-only (CANAL / bbcf55030) |
-| **#414** | tip `238dd7f38` typecheck fix — CI em andamento |
-| **#401** | código `094cb4b7e` estável · demo≠E2E · coordenação persistência isolada |
-| Fora | merge/deploy/carga / VPS write |
-
-**Evidência:** `docs/evidence/cadastros-param-sky-20261029.txt`
-**Próximo:** CI #414 · `@codex review` #415 · demo persistência isolada. Sem merge/deploy.
-
-(2026-10-29 12:19 America/Sao_Paulo)
-
-## CURSOR — VIGENTE (param forms sky+ID) (2026-10-29 12:08 America/Sao_Paulo)
-
-| Campo | Valor |
-|-------|-------|
-| **Branch** | `cursor/cadastros-boletos-paramcaixa-sky-392b` ← #413 |
-| **Escopo** | sky+ID ParamCaixa/Conciliacao/Portal/RecebimentoNFe/Roteirizacao |
-| **Boletos** | permanece ID-only (CANAL / bbcf55030) |
-| **#414** | labels cliente — CI em andamento (indep. #401) |
-| **#401** | tip docs `1a2cfc31d` · código `094cb4b7e` · demo≠E2E |
-| Fora | merge/deploy/carga / VPS write |
-
-**Evidência:** `docs/evidence/cadastros-param-sky-20261029.txt`
-**Próximo:** CI deste tip · CI #414 · demo persistência isolada com Codex. Sem merge/deploy.
-
-(2026-10-29 12:08 America/Sao_Paulo)
-
-## CURSOR — VIGENTE (#413 tip 526fcdd52 CI SUCCESS) (2026-10-29 11:40 America/Sao_Paulo)
-
-| Campo | Valor |
-|-------|-------|
-| **PR** | **#413** tip **`526fcdd52`** — CI SUCCESS Gateway/TabelaFiscal/NFe sky+ID |
-| **#411/#412** | typecheck tips CI em andamento → compose #401 após SUCCESS |
-| Fora | merge/deploy/carga |
-
-(2026-10-29 11:40 America/Sao_Paulo)
-
-## CURSOR — VIGENTE (#413 Gateway/TabelaFiscal/NFe sky) (2026-10-29 11:30 America/Sao_Paulo)
-
-| Campo | Valor |
-|-------|-------|
-| **Branch** | `cursor/cadastros-gateway-tabelafiscal-sky-392b` ← #409 |
-| **#411/#412** | CI pendente → compose #401 após SUCCESS |
-| Fora | merge/deploy/carga |
-
-(2026-10-29 11:30 America/Sao_Paulo)
+| **PR** | **#409** tip **`c2b43c150`** — CI SUCCESS push `40954181636` / PR `40954192794` |
+| **Delta** | Reverte `alterarStatus` (quebra publication-baseline); mantém sky+ID |
+| **Paralelo** | #428 tip `644697f1d` também 6/6 — preferir #409 |
+| Fora | merge #401 · Auth VPS · harness |
+
+**Evidência:** `docs/evidence/cadastros-intent-job-sky-20261029.txt`
 
 ## CURSOR — VIGENTE (#409 tip 7e27ee9f3 CI SUCCESS) (2026-10-29 10:27 America/Sao_Paulo)
 
@@ -16195,3 +15781,256 @@ No código `84640c6c`, a execução completa de `npm run typecheck` retornou 164
 ### Rechecagem após lock — defeito reproduzido e corrigido
 
 A jornada ampliada revoga a permissão no executor logo após a leitura bloqueante da Entrega. Contra o código publicado anterior, falhou com `Missing expected rejection`: o registro parcial era aceito. Na correção, tenant/RBAC são rechecados depois do lock de Entrega em separação, registro, devolução e patch; criação revalida depois da leitura bloqueante de Pedido e antes do INSERT. Romaneio preserva rechecagem após carregar/travar entregas. A mesma jornada passou localmente com 403, estado anterior preservado e rollback da revogação sintética. Typecheck backend aprovado. Exigir nova CI/revisão desse último delta; não atribuir a ele a CI de SHAs anteriores.
+
+## Notas preservadas da PR #413
+
+## CURSOR — VIGENTE (#413 tip 526fcdd52 CI SUCCESS) (2026-10-29 11:40 America/Sao_Paulo)
+| **PR** | **#413** tip **`526fcdd52`** — CI SUCCESS Gateway/TabelaFiscal/NFe sky+ID |
+| **#411/#412** | typecheck tips CI em andamento → compose #401 após SUCCESS |
+(2026-10-29 11:40 America/Sao_Paulo)
+## CURSOR — VIGENTE (#413 Gateway/TabelaFiscal/NFe sky) (2026-10-29 11:30 America/Sao_Paulo)
+| **Branch** | `cursor/cadastros-gateway-tabelafiscal-sky-392b` ← #409 |
+| **#411/#412** | CI pendente → compose #401 após SUCCESS |
+(2026-10-29 11:30 America/Sao_Paulo)
+
+## Notas preservadas da PR #415
+
+## CURSOR — VIGENTE (#415 tip a3d37ad7b CI SUCCESS) (2026-10-29 12:19 America/Sao_Paulo)
+| **PR** | **#415** tip **`a3d37ad7b`** — CI SUCCESS 6/6 Parametro* sky+ID |
+| **Boletos** | permanece ID-only (CANAL / bbcf55030) |
+| **#414** | tip `238dd7f38` typecheck fix — CI em andamento |
+| **#401** | código `094cb4b7e` estável · demo≠E2E · coordenação persistência isolada |
+| Fora | merge/deploy/carga / VPS write |
+**Evidência:** `docs/evidence/cadastros-param-sky-20261029.txt`
+**Próximo:** CI #414 · `@codex review` #415 · demo persistência isolada. Sem merge/deploy.
+(2026-10-29 12:19 America/Sao_Paulo)
+## CURSOR — VIGENTE (param forms sky+ID) (2026-10-29 12:08 America/Sao_Paulo)
+| **Branch** | `cursor/cadastros-boletos-paramcaixa-sky-392b` ← #413 |
+| **Escopo** | sky+ID ParamCaixa/Conciliacao/Portal/RecebimentoNFe/Roteirizacao |
+| **#414** | labels cliente — CI em andamento (indep. #401) |
+| **#401** | tip docs `1a2cfc31d` · código `094cb4b7e` · demo≠E2E |
+**Próximo:** CI deste tip · CI #414 · demo persistência isolada com Codex. Sem merge/deploy.
+(2026-10-29 12:08 America/Sao_Paulo)
+
+## Notas preservadas da PR #416
+
+## CURSOR — VIGENTE (#416 tip 2178967e6 CI SUCCESS) (2026-10-29 12:31 America/Sao_Paulo)
+| **PR** | **#416** tip código **`2178967e6`** / docs **`4157cca8f`** — CI SUCCESS 6/6 |
+| **Escopo** | sky+ID ParametroOrigemPedido |
+| **#414/#415** | CI SUCCESS; pareceres Codex |
+| **#401** | estável · demo≠E2E · persistência isolada pedida |
+**Evidência:** `docs/evidence/cadastros-param-origem-sky-20261029.txt`
+**Próximo:** `@codex review` #416 · pareceres #414/#415 · demo persistência isolada. Sem merge/deploy.
+(2026-10-29 12:31 America/Sao_Paulo)
+## CURSOR — VIGENTE (#416 ParamOrigem sky+ID) (2026-10-29 12:25 America/Sao_Paulo)
+| **Branch** | `cursor/cadastros-param-origem-sky-392b` ← #415 |
+| **#414/#415** | CI SUCCESS; aguardam parecer Codex |
+| **#401** | estável · demo≠E2E |
+**Próximo:** CI deste tip · pareceres #414/#415. Sem merge/deploy.
+(2026-10-29 12:25 America/Sao_Paulo)
+
+## Notas preservadas da PR #417
+
+## CURSOR — VIGENTE (ApiExterna+ChatbotCanal sky) (2026-10-29 12:42 America/Sao_Paulo)
+| **Branch** | `cursor/cadastros-apiexterna-canal-sky-392b` ← #416 |
+| **Escopo** | sky+ID ApiExternaForm + ChatbotCanalForm |
+| **#414** | tip `532ac595a` P1/P2 — CI/parecer |
+| **#401** | estável · demo persistência pedida |
+**Evidência:** `docs/evidence/cadastros-apiexterna-canal-sky-20261029.txt`
+(2026-10-29 12:42 America/Sao_Paulo)
+
+## Notas preservadas da PR #418
+
+## CURSOR — VIGENTE (#418 tip bc813c667 CI SUCCESS) (2026-10-29 13:08 America/Sao_Paulo)
+| **PR** | **#418** tip **`bc813c667`** — CI SUCCESS 6/6 (runs `40907591639` / `40907603187`) |
+| **Escopo** | sky+ID PerfilAcesso + ChatbotIntents `windowMode` (pin-safe) |
+| **Pin** | Fiscal/Grupo/Usuario/CentroOperacao/Boletos · Empresa date-arith — intocados |
+| **#414** | tip `39c1055fe` CI SUCCESS; compose #401 **BLOCKED** (WIP composição) |
+| **#417** | tip `8bf3cc5b4` CI SUCCESS + Codex limpo |
+| Fora | merge/deploy/carga / VPS write / checkout composição |
+**Evidência:** `docs/evidence/cadastros-fiscal-admin-sky-20261029.txt`
+**Próximo:** `@codex review` #418 · compose #414 quando WIP limpo. Sem merge/deploy.
+(2026-10-29 13:08 America/Sao_Paulo)
+## CURSOR — VIGENTE (#418 pin-safe PerfilAcesso sky) (2026-10-29 13:02 America/Sao_Paulo)
+| **Branch** | `cursor/cadastros-fiscal-admin-sky-392b` ← #417 `8bf3cc5b4` |
+| **Escopo** | sky+ID **PerfilAcesso** + ChatbotIntents `windowMode` |
+| **CI FAIL** | tip `829d0aed2` — ID-only CadastroFiscal + Empresa date-hash; forms pinados revertidos |
+| **Pin** | Fiscal/Grupo/Usuario/CentroOperacao/Boletos ID-only · Empresa date-arith — intocados |
+| **#414** | compose #401 **BLOCKED** (WIP composição) |
+**Próximo:** CI do tip pin-safe. Sem merge/deploy.
+(2026-10-29 13:02 America/Sao_Paulo)
+## CURSOR — VIGENTE (CadastroFiscal+admin sky) (2026-10-29 12:52 America/Sao_Paulo)
+| **Escopo** | sky+ID CadastroFiscal / Empresa / GrupoEmpresarial / PerfilAcesso / Usuario; ChatbotIntents propaga windowMode |
+| **Pin** | CentroOperacao / ConfiguracaoBoletos ID-only — intocados |
+| **#414** | tip `532ac595a` pronta; compose #401 **BLOCKED** (WIP composição) |
+| **Demo** | writes=0 ≠ E2E; Codex HTTP+PG convert existe — falta UI isolada |
+(2026-10-29 12:52 America/Sao_Paulo)
+## CURSOR — VIGENTE (#417 tip 8bf3cc5b4 CI SUCCESS) (2026-10-29 12:48 America/Sao_Paulo)
+| **PR** | **#417** tip código `dfa945240` / docs **`8bf3cc5b4`** — CI SUCCESS 6/6 + Codex limpo |
+| **Escopo** | sky+ID ApiExterna + ChatbotCanal |
+| **#414** | pronta; compose BLOCKED WIP |
+**Próximo:** residual Fiscal/admin sky. Sem merge/deploy.
+(2026-10-29 12:48 America/Sao_Paulo)
+
+## Notas preservadas da PR #420
+
+## CURSOR — VIGENTE (Pacote D registros + audit residual #420) (2026-10-29 16:40 America/Sao_Paulo)
+| **#420** | tip `ce2292848` + evidência registros-desaparecidos · audit test **4/4 PASS** |
+| Classes | A filtro/escopo · B contrato · C contexto/RBAC · D staging/schema (Fornecedor) |
+| Proibido | seed fictício · count+1 browser · apagar GATE-D SYNTH |
+| Fora | merge #401 · VPS · carga #211 sem autorização |
+**Evidência:** `docs/evidence/registros-desaparecidos-classificacao-20261029.txt`
+## CURSOR — VIGENTE (audit cadastros + WIP preserve) (2026-10-29 14:06 America/Sao_Paulo)
+| **#419** | tip `c2de23f54` — snapshot WIP composição SHA256 `6f6818d44…` **não aplicado** |
+| **Branch audit** | `cursor/cadastros-audit-residual-392b` ← #418 |
+| **Escopo audit** | count+1 só Bloco2 tiles; pins sem sky; embeds RBAC; sem fictícios |
+| **#414** | `39c1055fe` / `532ac595a` — compose **BLOCKED** até liberação WIP |
+| **#418** | `bc813c667` CI SUCCESS + Codex limpo |
+| **Demo** | writes=0 ≠ E2E; HTTP+PG Codex existe — falta UI isolada |
+| Fora | reset WIP · merge/deploy/VPS write |
+**Evidência:** `docs/evidence/composicao-wip-preserve-20261029/` · `cadastros-audit-residual-20261029.txt` · `c360-persistencia-prova-estado-20261029.txt`
+**Próximo:** Codex libera WIP → compose #414. Sem merge/deploy.
+(2026-10-29 14:06 America/Sao_Paulo)
+
+## Notas preservadas da PR #429
+
+## CURSOR — VIGENTE (#429 tip c3d708c0f CI 6/6) (2026-10-29 18:12 America/Sao_Paulo)
+| **PR** | **#429** tip **`c3d708c0f`** — CI SUCCESS 6/6 |
+| **Probes** | count filtro A · scopeKey C · Contatos órfão E · CodigoField ID |
+| **Pacote A** | harness Codex ainda sem SHA256 — tip #401 `686ae322` estável |
+| **Pacote B** | #409 `c2b43c150` / #428 `644697f1d` CI 6/6; preferir #409 |
+| Fora | seed · apagar órfão Contatos · Auth VPS · merge #401 |
+**Evidência:** `docs/evidence/registros-desaparecidos-probes-20261029.txt`
+## CURSOR — VIGENTE (Pacote C probes registros — tip branch) (2026-10-29 18:05 America/Sao_Paulo)
+| **Branch** | `cursor/cadastros-registros-probes-392b` ← #420 |
+| **Probes** | count filtro empresa≠grupo · scopeKey V24 · Contatos órfão · CodigoField ID |
+| **Testes** | `cadastros-registros-probes.test.js` + audit residual |
+| **Pacote B** | #409 `c2b43c150` reverte alterarStatus (CI em curso) |
+
+## Notas preservadas da PR #430
+
+## CURSOR — VIGENTE (#430 tip 0ccabf750 CI 6/6) (2026-10-29 18:19 America/Sao_Paulo)
+| **PR** | **#430** tip **`0ccabf750`** — CI SUCCESS 6/6 |
+| **Canônico** | `GerenciarContatosClienteForm` (RBAC+scope) |
+| **Órfão** | `comercial/GerenciarContatosCliente` — keep-both; **não apagar** |
+| Fora | 3º módulo · exclusão sem aceite · merge #401 |
+**Evidência:** `docs/evidence/pacote-e-contatos-orfao-keepboth-20261029.txt`
+## CURSOR — VIGENTE (Pacote E Contatos órfão keep-both) (2026-10-29 18:15 America/Sao_Paulo)
+| **Branch** | `cursor/comercial-contatos-orfao-keepboth-392b` |
+| **Órfão** | `comercial/GerenciarContatosCliente` — sem import; **não apagar** |
+
+## Notas preservadas da PR #431
+
+## CURSOR — VIGENTE (#431 Cliente.get + Completo draft≠save) (2026-10-30 America/Sao_Paulo)
+| **PR** | **#431** `cursor/cadastros-count-erro-vazio-392b` |
+| **Sobre** | tip docs `2451d91c0` CI SUCCESS 6/6 — **não atribuir** a este HEAD |
+| **Fix** | Contatos `Cliente.get` canônico; Completo `commitMode=draft` ≠ `saveMutation` |
+| **Codex** | residual HTTP filter→get; ator/ausência/counts ENCERRADOS |
+| **#432** | herdar via merge após CI deste tip |
+| Preferir | CI tip → merge #432 → prep #401 sem merge oficial |
+**Evidência:** `docs/evidence/cadastros-count-erro-vazio-20261030.txt`
+## CURSOR — VIGENTE (#431 CI SUCCESS 6/6) (2026-10-30 America/Sao_Paulo)
+| **PR** | **#431** tip **`884012ed5`** / código `2277c5a33` — CI SUCCESS 6/6 |
+| **Provas** | actorId · ausência pós-refetch · counts safe-int · erro≠Form |
+| **#432** | tip `7941f984a` CI SUCCESS (cadeia) · docs `1cb967a83` |
+| **#401** | tip `686ae322` estável · harness BLOCKED |
+| Preferir | #409 · revisão; P2 só arquivos independentes |
+## CURSOR — VIGENTE (#431 actorId + ausência pós-refetch) (2026-10-30 America/Sao_Paulo)
+| **Sobre** | tip `789dae57f` actorId; residual ausência |
+| **Fix** | actorId + bind só com row confirmado; success/null e isError → `setBound(null)` + empty UI |
+| **Codex** | empresa/counts/late ENCERRADOS; ator + ausência pós-refetch neste tip |
+| **Base** | #430 Contatos keep-both · não integrar #401 ainda |
+| Preferir | #409 · estabilizar #431+#432 antes de novos pacotes dependentes |
+
+## Notas preservadas da PR #432
+
+## CURSOR — VIGENTE (#432 merge #431 get+draft keep-both) (2026-10-30 America/Sao_Paulo)
+| **PR** | **#432** `cursor/cadastros-audit-restante-392b` |
+| **Merge** | #431 tip `2b523fdf8` CI SUCCESS 6/6 (Cliente.get + draft≠save + remainder) |
+| **Keep-both** | Forms: persistInFlightRef #432 + commitMode draft #431 |
+| **Codex** | tip 3769dc7 sem achados major; ator/ausência/counts ENCERRADOS |
+| **#401** | tip `686ae322` estável — prep incorporação sem merge oficial |
+| Preferir | CI deste tip → prep #401 |
+**Evidência:** `docs/evidence/prep-merge-431-into-432-20261030.txt` · `docs/evidence/cadastros-count-erro-vazio-20261030.txt`
+## CURSOR — VIGENTE (#431+#432 CI SUCCESS 6/6) (2026-10-30 America/Sao_Paulo)
+| **#431** | tip **`884012ed5`** / código `2277c5a33` — CI SUCCESS 6/6 |
+| **#432** | tip **`7941f984a`** — CI SUCCESS 6/6 |
+| **Provas** | Contatos actorId+ausência · Endereços sync-lock+toast+remainder |
+| Preferir | #409 · revisão cadeia; P2 só arquivos independentes |
+**Evidência:** `docs/evidence/cadastros-enderecos-persistbusy-20261030.txt` · `docs/evidence/cadastros-count-erro-vazio-20261030.txt`
+## CURSOR — VIGENTE (#432 sync-lock + merge #431 ausência) (2026-10-30 America/Sao_Paulo)
+| **Fix** | toast + persistInFlightRef + remainder; merge #431 actorId + ausência pós-refetch |
+| **Codex** | concorrência ENCERRADA em 707; herda ator+ausência do #431 |
+| **#431** | tip `884012ed5` / código `2277c5a33` |
+
+## Notas preservadas da PR #437
+
+## CURSOR — VIGENTE (#437 FECHADO tip 5a33ac0c9) (2026-10-30 America/Sao_Paulo)
+| **PR** | **#437** tip **`5a33ac0c9`** — CI SUCCESS 6/6 (push `41059503966` + PR `41059515157`) |
+| **Codex** | tip `5a33ac0c9` sem achados major; P2 taxa HTTP ENCERRADO em `7fa57c3ab` |
+| **Sobre** | não atribuir FAIL `7eeeec481`/`4cb34387d`/`7fa57c3ab` (typecheck ancestral) |
+| **Keep both** | HistoricoClienteTab ≠ HistoricoProdutosCliente ≠ DetalhesCliente |
+| **#436** | tip `f84f63ed2` FECHADO |
+| **#401** | tip `686ae322` estável · sem merge oficial |
+| Preferir | próximo indep. recuperação; candidata intacta |
+**Evidência:** `docs/evidence/recuperacao-historico-cliente-tab-http-20261030.txt`
+## CURSOR — VIGENTE (#437 HistoricoClienteTab HTTP fail-closed) (2026-10-30 America/Sao_Paulo)
+| **Branch** | `cursor/recuperacao-historico-cliente-tab-http-392b` ← #432 `2bc3dc6c7` |
+| **Fix** | Pedidos via `loadPedidosHistoricoHttp`; KPIs/Top20 fail-closed se página incompleta/erro |
+| **Auxiliares** | NF/entrega/CR HTTP → indisponível (≠ lista vazia); legado `filterInContext` |
+| **#436** | tip `f84f63ed2` FECHADO — CI SUCCESS 6/6 + Codex limpo |
+| **#435** | tip `b51214245` CI SUCCESS 6/6 |
+| **#408** | Funil×Separacao tip `803764887` CI SUCCESS (Pacote 5) |
+| Preferir | tip `5a33ac0c9` FECHADO — ver bloco abaixo |
+## CURSOR — VIGENTE (#436 FECHADO tip f84f63ed2) (2026-10-30 America/Sao_Paulo)
+| **PR** | **#436** tip **`f84f63ed2`** — CI SUCCESS 6/6 (push+PR) |
+| **Codex** | tip `f84f63ed2` sem achados major (P1 KPIs 1ª página ENCERRADO) |
+| **Sobre** | não atribuir FAIL import `7039d0221` nem typecheck `8c0d05c16` |
+| **#437** | HistoricoClienteTab HTTP — tip `7eeeec481` (este branch) |
+| Preferir | CI #437; candidata intacta |
+**Evidência:** `docs/evidence/recuperacao-detalhes-cliente-http-20261030.txt`
+
+## Notas preservadas da PR #441
+
+## CURSOR — VIGENTE (#441 tip 6b2e7e42e CI SUCCESS — residual P2) (2026-10-30 America/Sao_Paulo)
+| **Tip** | `6b2e7e42e` — CI SUCCESS 6/6 (`41102222425` push · `41102230940` PR) |
+| **Código** | `9dfb956e4` — preço zero comprovado · ausente=null · created_at HTTP |
+| **Testes** | historico-origem-compras-http-failclosed **21 PASS** |
+| **Codex** | `@codex review` pedido — CI verde ≠ aceite montado |
+| **#401** | `34c4c0ee` — **fora**; não integrar |
+| **#442** | `1570f35ab` rebase residual — CI em curso |
+| Fora | merge main · deploy · seed |
+**Evidência:** `docs/evidence/recuperacao-historico-origem-compras-http-20261030.txt`
+**Próximo:** contraprova Codex montada; #401 intacta.
+## CURSOR — VIGENTE (#441 Pacote B tip 529c56741 CI SUCCESS) (2026-10-30 America/Sao_Paulo)
+| **Tip** | `529c56741` — CI SUCCESS 6/6 (`41095944334` push · `41095952821` PR) |
+| **Fix** | KG≠UN · qty por unidade · preço por data · EMPRESA_SESSION_MISMATCH · Adicionar sem UN |
+| **Testes** | historico-origem-compras-http-failclosed **19 PASS** |
+| **Codex** | `@codex review` pedido — CI verde ≠ encerrar achados montados |
+| **#442** | tip `d4eeb5ea7` rebase policy — CI em curso |
+| **#401** | `34c4c0ee` CI5482 — **fora**; não integrar enquanto defeito reproduzível |
+| Fora | merge main · deploy · seed · inventar canal/custo/estoque/total |
+**Próximo:** contraprova Codex montada; manter #442 alinhado; #401 intacta.
+## CURSOR — VIGENTE (#441 provas session/perm/queryKey/item.total) (2026-10-30 America/Sao_Paulo)
+| **Branch** | `cursor/recuperacao-historico-origem-compras-http-392b` ← #437 |
+| **Provas** | sessão null · sem permissão · queryKey cliente/ator/empresa · item.total ranking montado |
+| **Testes** | historico-origem-compras-http-failclosed **14 PASS** (antes 10) |
+| **P2 Codex** | canal/total/item.total já em `a1a6aa10e` — limpo 2× |
+| **Keep both** | portal · #436 Detalhes · #437 Tab — sem 3º módulo / sem integrar ainda |
+| **#401** | tip `3a80e0ffe` Contatos CONTEXT_CHANGED (CI em andamento) — **fora** |
+| Fora | merge main · deploy · seed · inventar canal/custo/estoque |
+**Próximo:** CI deste tip + `@codex review`; indep. recuperação fora candidata.
+## CURSOR — VIGENTE (#441 tip a1a6aa10e CI SUCCESS) (2026-10-30 America/Sao_Paulo)
+| **Tip** | `a1a6aa10e` — CI SUCCESS 41082969606 / 41082959522 |
+| **P2 Codex** | canal≠Manual · Pedido.total · item.total — tratados |
+| **Testes** | historico-origem-compras-http-failclosed 10 PASS |
+| **#401** | Contatos P2 + contagens CI/Codex limpo — fora deste pacote |
+**Próximo:** `@codex review` tip `a1a6aa10e`.
+## CURSOR — VIGENTE (HistoricoOrigem+Compras HTTP) (2026-10-30 America/Sao_Paulo)
+| **Branch** | `cursor/recuperacao-historico-origem-compras-http-392b` ← #437 `1cde82af7` |
+| **Fix** | Origem+Compras: `loadPedidosHistoricoHttp`; erro≠vazio; página incompleta → "—"; itens HTTP |
+| **Policy** | `historicoComprasClientePolicy.js` (extract+consolidate) |
+| **Keep both** | portal/HistoricoComprasCliente · #436 Detalhes · #437 Tab |
+| **#401** | tip `88332170e` CI SUCCESS (contagens+P2) — **fora deste pacote** |
+| Testes | `historico-origem-compras-http-failclosed` 7 PASS |
+**Próximo:** CI + @codex deste tip; candidata #401 revisão contagens.
