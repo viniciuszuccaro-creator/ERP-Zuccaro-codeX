@@ -1078,3 +1078,15 @@ Próximo: offline retry polish **ou** margem UI pós-#47 **ou** Onda 4 sem 025�
 | Testes | `comercial-list-http-ui-policy` **25/25** |
 | Colisão | #138 alçada já completa; margem #47; PDF/anexos #52–62; sem merge/VPS |
 Próximo Onda 4: PDF/anexos só se não duplicar #59–#62 **ou** crédito UI. Sem merge/VPS.
+
+## Notas preservadas da PR #156
+
+## LOTE CURSOR — Pedido crédito UI fail-closed (pós dirty-abandon) (2026-09-29T21:50Z)
+| Choice | **A** Pedido crédito UI fail-closed — ValidacaoCredito + gate Salvar |
+| Branch | `cursor/comercial360-onda4-credito-ui-failclosed-392b` |
+| Tip | `641d04f8` |
+| Draft PR | **#156** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/156 |
+| Meta | UI crédito Pedido fail-closed + **Pedido backend HTTP is active** |
+| Testes | pedido-faturamento + frontend-integration + pedido-ui-policy **20/20** |
+| Colisão | sem mig 032/#67; sem anexos #59–62; sem merge/VPS |
+Próximo: CreditPort backend (#63/#67) com mig autorizada **ou** margem UI com cost snapshot **ou** PDF/anexos sem colidir.
