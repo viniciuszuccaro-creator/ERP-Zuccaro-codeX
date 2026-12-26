@@ -13636,3 +13636,61 @@ Fontes: [Revisar tip Onda6 #180-184](bc-fae4c456-1c96-5a07-9431-a8f8d0f217f3) ·
 | Próximo | CI; residual RBAC print soft ou BLOCKED |
 | Testes | pedido+orcamento ui-policy 49/49; CI SUCCESS |
 | Próximo | audit aprovar-credito |
+
+## Notas preservadas da PR #191
+
+## AUTÔNOMO — BLOCKED tip #191 vigília (2026-09-30T15:32Z)
+| Tip | **#191** CI SUCCESS |
+| #153 | HEAD=`12c37e8b` |
+| #178 | OPEN `90533c2c` — mig **035** tipo especial (Codex; **sem** tip-port) |
+| Desbloqueios | CostPort: **não** · anexos #50/#59 OPEN · provedor: **não** · #178 tip-port: **não** |
+| Parecer | **BLOCKED** mantido |
+| Colisão | Sem inventar CostPort; sem tip-port #178; sem Comissões fora escopo; sem merge/VPS |
+| Próximo | Vigília 15min |
+## AUTÔNOMO — BLOCKED tip #191 vigília (2026-09-30T15:17Z)
+| Desbloqueios | CostPort: **não** · anexos #50/#59 OPEN · #178 OPEN · provedor: **não** |
+## AUTÔNOMO — BLOCKED tip #191 vigília (2026-09-30T15:01Z)
+## AUTÔNOMO — BLOCKED tip #191 vigília (2026-09-30T14:45Z)
+## AUTÔNOMO — BLOCKED tip #191 vigília (2026-09-30T14:29Z)
+## AUTÔNOMO — BLOCKED tip #191 vigília (2026-09-30T14:14Z)
+| Desbloqueios | CostPort: **não** · anexos #50/#59 OPEN · #178 `1243190f` OPEN · provedor: **não** |
+## AUTÔNOMO — BLOCKED tip #191 vigília (2026-09-30T13:58Z)
+| Desbloqueios | CostPort: **não** · anexos #50/#59 OPEN · #178 OPEN sem tip-port · provedor: **não** |
+## AUTÔNOMO — PROXIMO pós-#191 = BLOCKED (2026-09-30T13:41Z)
+| Pedido | **PROXIMO** (humano) |
+| Diagnóstico | Residuais tip-seguros da revisão **esgotados** (#186–#191 CI SUCCESS) |
+| #153 | HEAD=`12c37e8b` (sem re-revisão) |
+| Candidatos fora do tip-seguro | Comissões soft→canView (fora escopo Onda4/5 tip); tip-port #178 Codex; CostPort invent |
+| Desbloqueio | CostPort real · anexos pós-Codex (#50/#59–62) · provedor · #178 autorizado |
+| Ação | **BLOCKED** — sem lote; sem merge/VPS |
+## AUTÔNOMO — BLOCKED tip #191 vigília (2026-09-30T13:38Z)
+| #153 | HEAD=`12c37e8b` (estável) |
+| #178 | OPEN + commit novo `1243190f` (Codex — **sem** tip-port) |
+| Desbloqueios | CostPort: **não** · anexos #50/#59 OPEN · provedor: **não** |
+| Colisão | Sem inventar CostPort; sem tip-port #178; sem merge/VPS |
+## AUTÔNOMO — BLOCKED tip #191 vigília (2026-09-30T13:23Z)
+| Tip | **#191** CI SUCCESS; HEAD tip `188b0b02` |
+| #153 | HEAD=`12c37e8b` (sem mudança — sem re-revisão) |
+| Desbloqueios | CostPort real: **não** · anexos #50/#59: ainda OPEN · #178: OPEN sem tip-port · provedor: **não** |
+| Parecer | **BLOCKED** mantido — sem lote tip-seguro |
+| Colisão | Sem inventar CostPort; sem merge/VPS |
+## AUTÔNOMO — BLOCKED tip #191 CI SUCCESS (2026-09-30T13:06Z)
+| Tip anterior | **#191** RBAC print/share CI SUCCESS |
+| Parecer | **BLOCKED** — residuais tip-seguros da revisão das implantações **esgotados** |
+| Stack tip | #180→#191 (CreditPort→caixa→entrega→snapshot→audit crédito→RBAC print) |
+| Motivos | (1) CostPort BFF sem fonte — inventar = BLOCKED; (2) anexos/origem/campanha colidem Codex #50/#59–#62; (3) PIX/boleto/webhook exigem provedor; (4) tip-port #178 invasivo sem autorização; (5) #153 HEAD=`12c37e8b` estável |
+| Draft PRs tip | **#186–#191** CI SUCCESS |
+| Próximo | Vigília 15min; desbloqueio só com CostPort real / anexos pós-Codex / provedor / #178 autorizado |
+## AUTÔNOMO — tip RBAC print/share sem fallback canView (pós-#190) (2026-09-30T13:05Z)
+| Tip anterior | **#190** audit crédito override CI SUCCESS |
+| Choice | Fechar ressalva Onda4/5: print/share **sem** soft→`canView`/`canPrint` |
+| Branch | `cursor/comercial360-print-share-rbac-tip-392b` |
+| Draft PR | **#191** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/191 |
+| Escopo | `resolvePedido/OrcamentoPrint|SharePermission`; wire `PedidoCanonicoPanel` + `OrcamentosTab` |
+| Testes | pedido-ui-policy 26/26 + orcamento-ui-policy 25/25; CI SUCCESS |
+| Próximo | **BLOCKED** |
+| Próximo | RBAC print soft |
+| Onda 4/5 polish #154–#174 | **APTA_TIP** (ressalvas tip fechadas #188–#191) | Data entrega local+RETIRADA; snapshot_gap print; RBAC print sem canView |
+| #181 EnviarParaCaixa | **APTA_TIP** | tabs CR/CP + assertTitulos em **#187** |
+| #186–#190 | **APTA_TIP** | precisão; caixa tabs; entrega; snapshot; audit crédito |
+**Próximos tip-seguros residuais:** esgotados no escopo revisão tip; só BLOCKED.  
