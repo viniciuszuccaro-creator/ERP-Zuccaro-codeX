@@ -2979,3 +2979,12 @@ Arvore original EXETPS: 1.839 arquivos, 2.438.903.826 bytes, todos equivalentes 
 
 - API e web `117b6ac0`, prontidão HTTP 200, retorno `1936c057` preservado. Agendador recuperado com backup `0940a570` restaurado e verificado no HD. Aceite com login pendente. R2 não executado. [Recibo e roteiro](docs/HANDOFF_ATUAL.md).
 
+
+## Notas preservadas da PR #742
+
+## Legado — reversão de contatos em 13/12/2026 (#601, pedido 7683913503)
+Em enrichLegacyContacts, a comparação literal podia ocultar o recibo da aplicação e permitir nova escrita com o mesmo UUID em outra grafia. Sobre 283178ab0, esta entrega inclui #741 e compara os dois UUIDs de operação sem distinguir caixa em clienteLegacyNameCorrection.ts. Mantém hash do comando, escopo de Grupo, RBAC, transação e auditoria. cliente-contatos-persistence.test.ts cobre as duas ordens, conflito sem escrita, restauração e repetição. A prova focada de cliente-master-extras-preservation.test.js passou em 5/5 verificações isoladas, incluindo reconstrução exata da base. Conferir PGlite e CI da composição.
+## Legado — reversão da inscrição estadual em 13/12/2026 (#601, pedido 7682908400)
+A busca literal em enrichLegacyStateRegistration podia perder o recibo original ou aceitar o UUID da aplicação na reversão com outra grafia. Sobre 283178ab0, esta composição inclui #740 e compara os dois UUIDs da inscrição sem distinguir caixa em clienteLegacyNameCorrection.ts. Mantém os hashes de comando, a auditoria, o escopo de Grupo e o RBAC. cliente-legacy-registration.test.ts cobre ambas as direções, conflito sem escrita, restauração e repetição. A prova focada de cliente-master-extras-preservation.test.js passou em 5/5 verificações isoladas, incluindo a reconstrução exata da base. Conferir os testes SQL e o CI da composição.
+## Legado — preservação da correção de nome de cliente inativo em 13/12/2026 (#601, pedido 7681976192)
+Sobre `283178ab0`, esta entrega inclui o serviço `clienteLegacyNameCorrection.ts` e o teste SQL `cliente-legacy-name.test.ts` da #739 (`b66ea9467`). A busca de recibos reconhece o mesmo UUID em ambas as caixas, sem mudar os hashes de comandos, a auditoria, o RBAC ou o escopo de Grupo. O teste de preservação falhava ao comparar o serviço novo com a versão histórica. `tests/cliente-master-extras-preservation.test.js` agora verifica as duas comparações exatas, reconstrói a base em memória e mantém os hashes anteriores. Falha reproduzida e seis verificações isoladas aprovadas, inclusive rejeição de alterações parciais, duplicadas ou extras. Conferir CI e revisão da composição.

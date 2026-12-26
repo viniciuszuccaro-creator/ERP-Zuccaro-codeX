@@ -16,3 +16,12 @@ recibos no [STATUS_DO_PROJETO](../STATUS_DO_PROJETO.md). O STATUS também indica
 
 Procedimentos: [publicação e retorno](OPERACAO_DEV_VPS.md#publicação-e-retorno-na-vps-teste),
 [migração e conciliação](../PLANO_GO_LIVE.md#migração-e-conciliação-do-legado).
+
+## Notas preservadas da PR #742
+
+## Legado — reversão de contatos em 13/12/2026 (#601, pedido 7683913503)
+Nuvem — conferir CI e revisão desta composição antes de integrar. Inclui #741 (b5b7b946c), #740 e #739. Não reaplicar essas PRs. Manter também os testes independentes da #735 ao conciliar cliente-contatos-persistence.test.ts. HD Externo — sem operação neste lote. Sem carga, publicação ou aceite em HML.
+## Legado — reversão da inscrição estadual em 13/12/2026 (#601, pedido 7682908400)
+Nuvem — validar o CI e a revisão desta composição antes de integrar. Ela inclui #740 (37a024f2b) e #739, sem reaplicar as anteriores. Conferir a reversão de inscrição com UUID em outra grafia e o conflito sem gravação ao reutilizar o ID da aplicação. HD Externo — sem operação neste lote. Sem carga, publicação ou aceite em HML.
+## Legado — preservação da correção de nome de cliente inativo em 13/12/2026 (#601, pedido 7681976192)
+Nuvem — usar esta composição no lugar da #739 após confirmar revisão e CI. Conferir preservação histórica e regressão de correção e reversão nos dois bancos de teste. Não reaplicar a #739 nem sobrescrever o histórico das demais entregas. HD Externo — sem ação neste lote. Não houve carga, publicação ou aceite em HML.

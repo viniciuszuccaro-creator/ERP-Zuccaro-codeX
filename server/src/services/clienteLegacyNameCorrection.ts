@@ -65,7 +65,7 @@ export async function correctInactiveLegacyName(deps: { repo: ClienteRepository;
       .filter(e => e.groupId === ctx.groupId && e.empresaId == null && e.action === 'update');
     const own = history.filter(e => {
       const r = receiptSchema.safeParse(e.afterData);
-      return r.success && r.data.operationId === command.operationId;
+      return r.success && r.data.operationId.toLowerCase() === command.operationId.toLowerCase();
     });
     if (own.length > 1) throw conflict();
     if (own.length === 1) {
@@ -82,7 +82,7 @@ export async function correctInactiveLegacyName(deps: { repo: ClienteRepository;
     else {
       const originals = history.filter(e => {
         const r = receiptSchema.safeParse(e.afterData);
-        return r.success && r.data.mode === 'apply' && r.data.operationId === command.originalOperationId;
+        return r.success && r.data.mode === 'apply' && r.data.operationId.toLowerCase() === command.originalOperationId.toLowerCase();
       });
       if (originals.length !== 1) throw conflict();
       const original = receiptSchema.parse(originals[0].afterData);
@@ -148,7 +148,7 @@ export async function enrichLegacyStateRegistration(
       .filter(e => e.groupId === ctx.groupId && e.empresaId == null && e.action === 'update');
     const receipts = history.filter(e => {
       const r = registrationReceipt.safeParse(e.afterData);
-      return r.success && r.data.operationId === command.operationId;
+      return r.success && r.data.operationId.toLowerCase() === command.operationId.toLowerCase();
     });
     if (receipts.length > 1) throw mismatch();
     if (receipts.length === 1) {
@@ -167,7 +167,7 @@ export async function enrichLegacyStateRegistration(
     } else {
       const originals = history.filter(e => {
         const r = registrationReceipt.safeParse(e.afterData);
-        return r.success && r.data.mode === 'apply' && r.data.operationId === command.originalOperationId;
+        return r.success && r.data.mode === 'apply' && r.data.operationId.toLowerCase() === command.originalOperationId.toLowerCase();
       });
       if (originals.length !== 1) throw mismatch();
       const original = registrationReceipt.parse(originals[0].afterData);
@@ -253,7 +253,7 @@ export async function enrichLegacyContacts(
       .filter(e => e.groupId === ctx.groupId && e.empresaId == null && e.action === 'update');
     const receipts = history.filter(e => {
       const r = contactsReceipt.safeParse(e.afterData);
-      return r.success && r.data.operationId === command.operationId;
+      return r.success && r.data.operationId.toLowerCase() === command.operationId.toLowerCase();
     });
     if (receipts.length > 1) throw mismatch();
     if (receipts.length === 1) {
@@ -292,7 +292,7 @@ export async function enrichLegacyContacts(
     else {
       const originals = history.filter(e => {
         const r = contactsReceipt.safeParse(e.afterData);
-        return r.success && r.data.mode === 'apply' && r.data.operationId === command.originalOperationId;
+        return r.success && r.data.mode === 'apply' && r.data.operationId.toLowerCase() === command.originalOperationId.toLowerCase();
       });
       if (originals.length !== 1) throw mismatch();
       const original = contactsReceipt.parse(originals[0].afterData);
