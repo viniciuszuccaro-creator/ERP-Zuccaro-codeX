@@ -8666,3 +8666,11 @@ Remarge #353 ← Codex `e916d467` em `8d0580e1` (branch Codex intacta). Parecer 
 Pacote indep.: `RegiaoAtendimentoForm` — reopen HTTP `updated_at`, `mapRegiaoToForm` anti-wipe aninhados, boundId no submit. Testes `cursor-regiao-reopen` 8 PASS. Sem deploy/carga/merge main.
 (2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #424
+
+## Notas preservadas da PR #424
+## CURSOR — #424 seams + WIP13 (2026-10-29 16:25 America/Sao_Paulo)
+- #424 `d7174611d` CI+Codex+seams 6/6. Sem fold #401.
+- WIP13: validação Linux encerrada; pedir publicação funcional ao Codex via #421.
+- Reserva validação liberada. Sem VPS/merge/deploy.
