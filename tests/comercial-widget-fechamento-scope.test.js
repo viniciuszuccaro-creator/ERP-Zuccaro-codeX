@@ -6,6 +6,7 @@ import {
   deriveFechamentoPedidos7dKpis,
   resolveWidgetFechamentoKpiLabel,
 } from '../src/components/comercial/fechamentoCacheScope.js';
+import { buildMultiempresaReadFilter } from '../src/components/lib/contextoMultiempresaPolicy.js';
 
 const src = readFileSync('src/components/comercial/WidgetFechamentoPedidos.jsx', 'utf8');
 const NOW = new Date('2026-12-12T15:00:00.000Z');
@@ -44,6 +45,15 @@ test('widget: Fechados = status canônico; amostra ≠ universo (limit 50)', () 
   assert.match(src, /deriveFechamentoPedidos7dKpis/);
   assert.match(src, /countEntities/);
   assert.match(src, /buildMultiempresaReadFilter/);
+  assert.match(src, /empresaIdsDoGrupo/);
+  assert.match(src, /empresasDoGrupo/);
+  const groupCount = buildMultiempresaReadFilter({
+    groupId: 'grupo-1',
+    empresaId: null,
+    ctxField: 'empresa_id',
+    empresaIdsDoGrupo: ['emp-a', 'emp-b'],
+  });
+  assert.deepEqual(groupCount.$or?.find((part) => part.empresa_id?.$in), { empresa_id: { $in: ['emp-a', 'emp-b'] } });
   assert.match(src, /isPedidoFechadoStatus/);
   assert.match(src, /coverageConfirmed/);
   assert.match(src, /universeMatched/);

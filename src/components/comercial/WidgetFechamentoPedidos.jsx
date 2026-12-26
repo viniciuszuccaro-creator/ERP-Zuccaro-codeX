@@ -44,7 +44,7 @@ function readFechamentoActorAndSession(userId = null) {
 export default function WidgetFechamentoPedidos({ empresaId = null }) {
   const { openWindow } = useWindow();
   const [estatisticasIA, setEstatisticasIA] = useState(null);
-  const { empresaAtual, grupoAtual, filterInContext } = useContextoVisual();
+  const { empresaAtual, grupoAtual, empresasDoGrupo, filterInContext } = useContextoVisual();
   const { hasPermission } = usePermissions();
   const canOpenFechamento = hasPermission('Comercial', 'Fechamento', 'visualizar')
     || hasPermission('Comercial', 'Pedidos', 'visualizar');
@@ -53,11 +53,15 @@ export default function WidgetFechamentoPedidos({ empresaId = null }) {
   const { actorId, sessionKey } = readFechamentoActorAndSession();
   const contextoValido = Boolean(groupId || empresaCtx);
   const scopeCriteria = empresaCtx ? { empresa_id: empresaCtx } : {};
-  // Mesmo predicado da listagem (group_id + grupo_id + aliases) — não só group_id literal.
+  // Mesmo predicado da listagem: no grupo, inclui pedidos só com empresa_id das empresas do grupo.
+  const empresaIdsDoGrupo = !empresaCtx && Array.isArray(empresasDoGrupo)
+    ? empresasDoGrupo.map((empresa) => empresa.id).filter(Boolean)
+    : [];
   const pedidosCountFilter = buildMultiempresaReadFilter({
     groupId,
     empresaId: empresaCtx,
     ctxField: 'empresa_id',
+    empresaIdsDoGrupo,
   });
   const scopeExpected = { actorId, sessionKey };
   const scopeKeyArgs = { groupId, empresaId: empresaCtx, actorId, sessionKey };
@@ -136,7 +140,7 @@ export default function WidgetFechamentoPedidos({ empresaId = null }) {
   } = useQuery({
     queryKey: buildFechamentoQueryKey('pedidos', {
       ...scopeKeyArgs,
-      extra: `widget-fechamento-count:${pedidosListUpdatedAt || 0}`,
+      extra: `widget-fechamento-count:${pedidosListUpdatedAt || 0}:${empresaIdsDoGrupo.slice().sort().join(',')}`,
     }),
     queryFn: async ({ signal }) => {
       const response = await base44.functions.invoke('countEntities', {
