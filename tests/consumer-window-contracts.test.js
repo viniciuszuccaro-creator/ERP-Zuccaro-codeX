@@ -8,7 +8,7 @@ import crypto from 'node:crypto';
 import ts from 'typescript';
 import React from 'react';
 import {openCadastroEntityWindow} from '../src/components/cadastros/openCadastroWindow.js';
-import {consumerWindowHunks,consumerWindowRemainder} from './helpers/consumerWindowRemainder.js';
+import {consumerWindowPresentationRemainder,consumerWindowHunks,consumerWindowRemainder} from './helpers/consumerWindowRemainder.js';
 
 const read=file=>fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n');
 const hashes={
@@ -93,36 +93,6 @@ const reviewedPresentation = {
       "        {contas.length === 0 && (\n          <div className=\"text-center py-12 text-slate-500\">\n            <DollarSign className=\"w-16 h-16 mx-auto mb-4 opacity-30\" />\n            <p>Nenhuma conta a receber encontrada</p>\n          </div>",
     ],
   ],
-  "src/components/lib/exportacaoPDF.jsx": [
-    [
-      "    <div class=\"title\">PROPOSTA COMERCIAL</div><section class=\"grid\"><div class=\"box\"><strong>Cliente</strong><br>${escapeDocumentText(clienteNome)}</div><div class=\"box\"><strong>Condição de pagamento</strong><br>${escapeDocumentText(condicaoPagamento)}<br><strong>Validade</strong>: ${escapeDocumentText(new Date(orcamento.validade_em).toLocaleDateString('pt-BR'))}</div></section>\n    <table aria-label=\"Tabela do PDF exportado\"><thead><tr><th>Item</th><th>Descrição</th><th>Un.</th><th class=\"right\">Quantidade</th><th class=\"right\">Preço</th><th class=\"right\">Desconto</th><th class=\"right\">Total</th></tr></thead><tbody>${(orcamento.itens || []).map((item, index) => `<tr><td>${index + 1}</td><td>${escapeDocumentText(item.descricao)}</td><td>${escapeDocumentText(item.unidade_sigla)}</td><td class=\"right\">${escapeDocumentText(item.quantidade)}</td><td class=\"right\">${escapeDocumentText(formatDocumentMoney(item.preco_unitario))}</td><td class=\"right\">${escapeDocumentText(formatDocumentMoney(item.desconto))}</td><td class=\"right\">${escapeDocumentText(formatDocumentMoney(item.total))}</td></tr>`).join('')}</tbody></table>\n    <div class=\"totals\"><div>Subtotal: <span style=\"float:right\">${escapeDocumentText(formatDocumentMoney(orcamento.subtotal))}</span></div><div>Desconto: <span style=\"float:right\">${escapeDocumentText(formatDocumentMoney(orcamento.desconto))}</span></div><div class=\"total\">Total: <span style=\"float:right\">${escapeDocumentText(formatDocumentMoney(orcamento.total))}</span></div></div>",
-      "    <div class=\"title\">PROPOSTA COMERCIAL</div><section class=\"grid\"><div class=\"box\"><strong>Cliente</strong><br>${escapeDocumentText(clienteNome)}</div><div class=\"box\"><strong>Condição de pagamento</strong><br>${escapeDocumentText(condicaoPagamento)}<br><strong>Validade</strong>: ${escapeDocumentText(new Date(orcamento.validade_em).toLocaleDateString('pt-BR'))}</div></section>\n    <table><thead><tr><th>Item</th><th>Descrição</th><th>Un.</th><th class=\"right\">Quantidade</th><th class=\"right\">Preço</th><th class=\"right\">Desconto</th><th class=\"right\">Total</th></tr></thead><tbody>${(orcamento.itens || []).map((item, index) => `<tr><td>${index + 1}</td><td>${escapeDocumentText(item.descricao)}</td><td>${escapeDocumentText(item.unidade_sigla)}</td><td class=\"right\">${escapeDocumentText(item.quantidade)}</td><td class=\"right\">${escapeDocumentText(formatDocumentMoney(item.preco_unitario))}</td><td class=\"right\">${escapeDocumentText(formatDocumentMoney(item.desconto))}</td><td class=\"right\">${escapeDocumentText(formatDocumentMoney(item.total))}</td></tr>`).join('')}</tbody></table>\n    <div class=\"totals\"><div>Subtotal: <span style=\"float:right\">${escapeDocumentText(formatDocumentMoney(orcamento.subtotal))}</span></div><div>Desconto: <span style=\"float:right\">${escapeDocumentText(formatDocumentMoney(orcamento.desconto))}</span></div><div class=\"total\">Total: <span style=\"float:right\">${escapeDocumentText(formatDocumentMoney(orcamento.total))}</span></div></div>",
-    ],
-    [
-      "        <h3 style=\"margin-top: 25px; color: #2563eb;\">Itens de Revenda</h3>\n        <table aria-label=\"Tabela do PDF exportado (2)\">\n          <thead>",
-      "        <h3 style=\"margin-top: 25px; color: #2563eb;\">Itens de Revenda</h3>\n        <table>\n          <thead>",
-    ],
-    [
-      "        <h3 style=\"margin-top: 25px; color: #2563eb;\">Itens de Produção</h3>\n        <table aria-label=\"Tabela do PDF exportado (3)\">\n          <thead>",
-      "        <h3 style=\"margin-top: 25px; color: #2563eb;\">Itens de Produção</h3>\n        <table>\n          <thead>",
-    ],
-    [
-      "      \n      <table aria-label=\"Tabela do PDF exportado (4)\">\n        <thead>",
-      "      \n      <table>\n        <thead>",
-    ],
-    [
-      "      \n      <table style=\"margin-top: 10px;\" aria-label=\"Tabela do PDF exportado (5)\">\n        <thead>",
-      "      \n      <table style=\"margin-top: 10px;\">\n        <thead>",
-    ],
-    [
-      "      <h3 style=\"color: #7c3aed; margin-top: 20px;\">ITENS A PRODUZIR</h3>\n      <table aria-label=\"Tabela do PDF exportado (6)\">\n        <thead>",
-      "      <h3 style=\"color: #7c3aed; margin-top: 20px;\">ITENS A PRODUZIR</h3>\n      <table>\n        <thead>",
-    ],
-    [
-      "      \n      <table aria-label=\"Tabela do PDF exportado (7)\">\n        <thead>",
-      "      \n      <table>\n        <thead>",
-    ],
-  ],
 };
 
 for(const file of Object.keys(hashes))test(`${file}: complete stage60 source preserved outside counted consumer hunks`,()=>{
@@ -132,7 +102,7 @@ for(const file of Object.keys(hashes))test(`${file}: complete stage60 source pre
   assert.equal(source.split(current).length, 2, current);
   source = source.replace(current, () => previous);
  }
- const before=consumerWindowRemainder(file,source);
+ const before=consumerWindowRemainder(file,consumerWindowPresentationRemainder(file,source));
  assert.equal(crypto.createHash('sha256').update(before).digest('hex'),hashes[file]);
  for(const [historical] of consumerWindowHunks[file]){
   const after=[historical,...(consolidation84Hunks[file]?.hunks||[]).map(h=>h[0])].find(h=>source.includes(h));assert.ok(after);

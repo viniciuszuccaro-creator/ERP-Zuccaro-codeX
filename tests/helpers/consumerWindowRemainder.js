@@ -40,14 +40,17 @@ export function consumerWindowRemainder(file, text) {
   if(file==='src/components/administracao-sistema/configuracoes-gerais/IAPanel.jsx') {
     assert.ok(source.endsWith('\n')&&!source.endsWith('\n\n')); source=source.slice(0,-1);
   }
-  if (file === 'src/components/lib/exportacaoPDF.jsx') {
-    for (const suffix of ['', ' (2)', ' (3)', ' (4)', ' (5)', ' (6)', ' (7)']) {
-      const label = ` aria-label="Tabela do PDF exportado${suffix}"`;
-      const table = suffix === ' (5)' ? '<table style="margin-top: 10px;"' : '<table';
-      const accessibleTable = `${table}${label}>`;
-      assert.equal(source.split(accessibleTable).length - 1, 1, accessibleTable);
-      source = source.replace(accessibleTable, `${table}>`);
-    }
-  }
   return text.includes('\r\n') ? source.replace(/\n/g,'\r\n') : source;
+}
+
+export function consumerWindowPresentationRemainder(file, source) {
+  if (file !== 'src/components/lib/exportacaoPDF.jsx') return source;
+  for (const suffix of ['', ' (2)', ' (3)', ' (4)', ' (5)', ' (6)', ' (7)']) {
+    const label = ` aria-label="Tabela do PDF exportado${suffix}"`;
+    const table = suffix === ' (5)' ? '<table style="margin-top: 10px;"' : '<table';
+    const accessibleTable = `${table}${label}>`;
+    assert.equal(source.split(accessibleTable).length - 1, 1, accessibleTable);
+    source = source.replace(accessibleTable, `${table}>`);
+  }
+  return source;
 }
