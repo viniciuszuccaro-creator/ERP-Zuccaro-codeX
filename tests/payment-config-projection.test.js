@@ -26,11 +26,9 @@ test('stage49 entire hook retained except seven source-field projections', () =>
 for (const [file, expected] of [
   ['comercial/FechamentoFinanceiroTab.jsx', 'ae386c90edc5194049336d95e493a01c868496b5e91dd78b2bf9240ad8e0ea21'],
   ['financeiro/CaixaPDVCompleto.jsx', '660c53cb0d8355e9cc6d0ed621b0ab1cd452051c2043329cee6b5269be561b52'],
-  // P1 #351: FormaPagamento* adotam useCadastroReopenOnIdentity (hash atualizado de propósito).
-  ['cadastros/FormaPagamentoFormCompleto.jsx', 'f37728123bf4998449da69c12206e1ea3aadd8f794560cb330310b497366a2cf'],
-  // P1 #353: FormaPagamentoForm captura boundId no save (hash atualizado de propósito).
-  // #353 entrada-em-uso: azul-claro sky no form do roteiro (hash atualizado de propósito).
-  ['cadastros/FormaPagamentoForm.jsx', '5f20546b5b5d91509737e91714150635e95bd65e2926982492e4827cde22df2b'],
+  // P1 #351: FormaPagamento* adotam useCadastroReopenOnIdentity; céu e ID técnico da PR #460 preservados.
+  ['cadastros/FormaPagamentoFormCompleto.jsx', '11a612f66d83ca45bcc4a2738b73bf463ef5d201f99899a38091c9788fcaaf94'],
+  ['cadastros/FormaPagamentoForm.jsx', 'a94706cf30593e3c9f72f4c4e419b93be2c059743f15e2ca8680d3a535deaeb6'],
 ]) test(`${file}: source, handlers, permissions and persistence ownership unchanged from stage49`, () => {
   const path = 'src/components/' + file;
   const text = read(path);

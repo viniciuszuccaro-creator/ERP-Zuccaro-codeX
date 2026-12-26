@@ -8388,3 +8388,13 @@ A jornada ampliada revoga a permissão no executor logo após a leitura bloquean
 - Continuar Pacote B/C/D independentes; sem merge/deploy.
 ## Checkpoint Cursor — Usuario/Grupo/Centro sky (2026-10-31 America/Sao_Paulo)
 - Pacote indep. ≠ #451. Sem merge.
+
+## Notas preservadas da PR #460
+
+## CURSOR — Pacote D/E FormaPagamento reopen+sky (2026-10-31 America/Sao_Paulo)
+- Branch `cursor/cadastros-forma-pagamento-reopen-sky-392b` ← #459 `248a8f52d`.
+- Completo (canônico Bloco3/Gestor) e Form: `useCadastroRecordState` com identity id+updated_date+grupo+empresa+contexto; sky windowMode + ID técnico.
+- Removido `prevIdRef` (reopen só por id). Código de registro preservado via CadastroCodigoRegistroField.
+- Testes 3+41+consolidacao PASS. Sem merge/deploy/seed.
+- ManagePullRequest OAuth BLOCKED neste agente — branches pushadas; abrir PR manual se portal não criar.
+- Pacote A: #446 `900a3fcc9` CI SUCCESS aguarda mount Codex antes de portar à #401.
