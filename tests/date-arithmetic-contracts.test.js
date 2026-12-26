@@ -80,6 +80,17 @@ const reviewedPresentationHunks = {
     ['type="search"\n                  autoComplete="off"\n                  spellCheck={false}\n                  aria-label="Buscar na timeline do cliente"\n                  placeholder="Buscar na timeline…"', 'placeholder="Buscar na timeline..."'],
     ['\n                  data-action="cliente-timeline-busca"', ''],
   ],
+  'src/components/estoque/ControleLotesValidade.jsx': [
+    ['<Table aria-label="Tabela Controle Lotes Validade">', '<Table>'],
+    ['<p role="status" aria-live="polite">Nenhum lote encontrado</p>', '<p>Nenhum lote encontrado</p>'],
+    [' aria-label="Filtrar alertas de lotes e validade"', ''],
+    ['w-5 h-5" aria-hidden />', 'w-5 h-5" />'],
+    ['type="search"\n                autoComplete="off"\n                spellCheck={false}\n                aria-label="Buscar lotes por produto ou lote"\n                placeholder="Buscar produto ou lote…"', 'placeholder="Buscar produto ou lote..."'],
+  ],
+  'src/components/producao/ControleRefugo.jsx': [
+    ['<Table aria-label="Tabela Controle Refugo">', '<Table>'],
+    ['<p role="status" aria-live="polite">Nenhum refugo registrado</p>', '<p>Nenhum refugo registrado</p>'],
+  ],
 };
 
 const fixtures=JSON.parse(readOrganizacionalSource('tests/fixtures/date-arithmetic-stage21.json','utf8'));
