@@ -51,13 +51,13 @@ export default function Cadastros() {
     countsPartial,
     missing: countsMissing,
   } = useCadastrosAllCounts(podeVerCadastros && cadastroSelecionado && abaGerenciamento === "cadastros" ? acordeonAberto : [], entidadeSelecionada);
-  const { empresaAtual, grupoAtual, contexto, createInContext, contextoValido: contextoAtivo } = useContextoVisual();
+  const { empresaAtual, grupoAtual, contexto, isLoading: contextoCarregando = false, createInContext, contextoValido: contextoAtivo } = useContextoVisual();
   const { user } = useUser();
   const { toast } = useToast();
   const groupId = grupoAtual?.id || empresaAtual?.group_id || null;
   const empresaId = empresaAtual?.id || null;
   const podeVerAppsExternos = isAdmin?.() || hasPermission("Sistema", "Integracoes", "visualizar") || hasPermission("Sistema", "Integracoes", "ver");
-  const escopoLabel = contexto === "grupo"
+  const escopoLabel = contextoCarregando ? "Carregando contexto…" : contexto === "grupo"
     ? `Grupo: ${grupoAtual?.nome_do_grupo || grupoAtual?.nome || grupoAtual?.nome_grupo || "Consolidado"}`
     : empresaAtual
       ? `Empresa: ${empresaAtual?.nome_fantasia || empresaAtual?.razao_social || empresaAtual?.id}`
@@ -161,14 +161,14 @@ export default function Cadastros() {
   }, [podeVerCadastros, groupId, empresaId]);
 
   useEffect(() => {
-    if (!podeVerCadastros || contextoAtivo) return;
+    if (!podeVerCadastros || contextoAtivo || contextoCarregando) return;
     void registrarAuditoriaCadastros("Cadastros Gerais aberto sem contexto multiempresa selecionado", {
       acao: "Alerta contexto incompleto",
       tipo_auditoria: "seguranca",
       sucesso: false,
       dados_novos: { motivo: "contexto_obrigatorio" },
     });
-  }, [podeVerCadastros, contextoAtivo, groupId, empresaId]);
+  }, [podeVerCadastros, contextoAtivo, contextoCarregando, groupId, empresaId]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -320,7 +320,13 @@ export default function Cadastros() {
             </div>
           </div>
 
-          {!contextoAtivo && (
+          {contextoCarregando && (
+            <Card className="rounded-sm border border-sky-200 bg-sky-50" data-cadastros-contexto-loading="true" role="status">
+              <CardContent className="p-3 text-sm text-sky-900">Carregando contexto da empresa…</CardContent>
+            </Card>
+          )}
+
+          {!contextoAtivo && !contextoCarregando && (
             <Card className="rounded-sm border border-amber-200 bg-amber-50" data-context-required="true">
               <CardContent className="p-3 text-sm text-amber-900">
                 Selecione um grupo ou empresa para aplicar o filtro multiempresa nos cadastros.
