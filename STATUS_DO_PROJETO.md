@@ -19003,3 +19003,24 @@ Correção no existente: `mapRegiaoToForm` + versão `updated_at ?? updated_date
 Próximo independente (sem esperar leitores): continua matriz — HistóricoProdutos ainda `filterInContext("Pedido")` em HTTP; OperadorCaixa/CondicaoComercialForm sem reopen canônico. Coordenar leitores com Codex quando publicar.
 (Atualizado 2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #583
+
+## Notas preservadas da PR #583
+## CURSOR — #583 NotificationCenter CI SUCCESS (2026-11-05 America/Sao_Paulo)
+| **PR / tip** | #583 `99c8fc66f` |
+| **CI** | **SUCCESS 6/6** |
+| **Fila** | #579–#583 SUCCESS · #584 fix `965f14c3b` em CI · FF #401 aguarda Codex |
+## CURSOR — #583 NotificationCenter frozen-SHA fix (2026-11-05 America/Sao_Paulo)
+| **PR** | #583 |
+| **Fix** | shared-query via `notificationCenterScopeRemainder` — hash congelado preservado |
+| **Testes** | shared-query + approval + runtime-proof + scope **PASS** |
+## CURSOR — #583 NotificationCenter CI fix contracts (2026-11-05 America/Sao_Paulo)
+| **PR** | #583 `cursor/ui-notification-center-scope-392b` |
+| **Fix** | 3× invalidateQueries; remainder approval; hash shared-query InContext |
+| **Testes** | shared-query + approval + ui-notification-center-scope **PASS** |
+## CURSOR — NotificationCenter escopo (2026-11-05 America/Sao_Paulo)
+| **Branch / PR** | `cursor/ui-notification-center-scope-392b` ← #401 `b888b2c00` |
+| **Código** | filter/update InContext Notificacao; badge KPI ≠ 0; STALE_SCOPE; sem auth.me |
+| **Testes** | `ui-notification-center-scope` **2 PASS** |
+| **Fila** | #580–#582 em CI · este PR · FF #401 aguarda Codex |

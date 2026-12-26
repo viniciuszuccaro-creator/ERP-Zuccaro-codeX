@@ -8666,3 +8666,19 @@ Remarge #353 ← Codex `e916d467` em `8d0580e1` (branch Codex intacta). Parecer 
 Pacote indep.: `RegiaoAtendimentoForm` — reopen HTTP `updated_at`, `mapRegiaoToForm` anti-wipe aninhados, boundId no submit. Testes `cursor-regiao-reopen` 8 PASS. Sem deploy/carga/merge main.
 (2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #583
+
+## Notas preservadas da PR #583
+## CURSOR — #583 NotificationCenter CI SUCCESS (2026-11-05 America/Sao_Paulo)
+- #583 tip `99c8fc66f` CI **SUCCESS 6/6**.
+- #584 fix em CI. Homolog BLOCKED. FF #401 aguarda Codex.
+## CURSOR — #583 NotificationCenter frozen-SHA fix (2026-11-05 America/Sao_Paulo)
+- Remainder no shared-query preserva SHA congelado tip d312fbcd. Homolog BLOCKED.
+## CURSOR — #583 NotificationCenter CI fix (2026-11-05 America/Sao_Paulo)
+- Restaurou 3 invalidateQueries; remainder baseline approval; hash shared-query.
+- Homolog BLOCKED. FF #401 aguarda Codex.
+## CURSOR — NotificationCenter escopo (2026-11-05 America/Sao_Paulo)
+- Branch `cursor/ui-notification-center-scope-392b` ← #401.
+- filter/update InContext Notificacao; badge KPI ≠ 0. Testes 2 PASS.
+- #580–#582 em CI. Homolog BLOCKED. FF #401 aguarda Codex.
