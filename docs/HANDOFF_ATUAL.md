@@ -1254,3 +1254,11 @@ Sem merge/VPS. Vigília ativa.
 ## AUTÔNOMO — tip Pedido histórico UI (2026-09-30T00:20Z)
 Draft PR **#174** empilhada em #173 (`cursor/comercial360-onda5-pedido-history-ux-392b`):
 histórico Pedido loading/empty/error fail-closed. CI SUCCESS. Sem merge/VPS.
+
+## Notas preservadas da PR #180
+
+## AUTÔNOMO — tip CreditPort + mig 032 (2026-09-30T11:05Z)
+Branch `cursor/comercial360-onda6-credit-port-tip-392b` empilhada em #174:
+Draft PR **#180** — CreditPort Pedido fail-closed (ClienteEmpresa.limite_*; mig 032 tip; create/convert/update;
+CREDITO_ALCADA_DENIED; RBAC aprovar-credito). Patterns #67 sem editar Codex.
+Sem merge/VPS. CostPort invent ainda BLOCKED. CI em curso.

@@ -13461,3 +13461,17 @@ Diagnóstico: tip #165 verde; canônico tinha só resumo texto; PDF Orçamento j
 | Escopo | `resolvePedidoHistoryUiState`; loadHistory separado do get; meta `historyUiFailClosed` |
 | Testes | pedido-ui + runtime09/08c/07b; **CI tip SUCCESS** |
 | Próximo | **BLOCKED** até 032/CostPort real/anexo pós-Codex |
+
+## Notas preservadas da PR #180
+
+## AUTÔNOMO — tip Onda 6 CreditPort + mig 032 (pós-#174) (2026-09-30T11:05Z)
+| Choice | **CreditPort Pedido** fail-closed via ClienteEmpresa.limite_* (mig **032** tip-owned) |
+| Branch | `cursor/comercial360-onda6-credit-port-tip-392b` |
+| Draft PR | **#180** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/180 |
+| Base | tip #174 histórico UX |
+| Escopo | `032_cliente_empresas_credito.sql`; `comercialCreditoPolicy` + `createClienteEmpresaCreditPort`; Pedido create/convert/update; RBAC `aprovar-credito`; meta `creditPortFailClosed` |
+| Reuso | Patterns #67 (não edita branch Codex); tip ctor com cost/alcada/promo + credit 4º opcional |
+| Testes | comercial-onda6-credito 8/8; runtime01/07b/08c/09; typecheck OK |
+| Colisão | CostPort invent BLOCKED; anexos #59–62; sem Codex/merge/VPS; sem editar #67 |
+| Próximo | Aguardar CI tip; CostPort real **ou** anexos pós-Codex **ou** vigília |
+| Parecer | **BLOCKED** — polish Onda 4/5 seguro sem migration **esgotado** (desbloqueado por CreditPort tip 032) |
