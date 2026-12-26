@@ -19003,3 +19003,25 @@ Correção no existente: `mapRegiaoToForm` + versão `updated_at ?? updated_date
 Próximo independente (sem esperar leitores): continua matriz — HistóricoProdutos ainda `filterInContext("Pedido")` em HTTP; OperadorCaixa/CondicaoComercialForm sem reopen canônico. Coordenar leitores com Codex quando publicar.
 (Atualizado 2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #467
+
+## Notas preservadas da PR #467
+## CURSOR — VIGENTE (CadastroFornecedorCompleto sky+ID) (2026-11-02 America/Sao_Paulo)
+| **Branch / PR** | `cursor/cadastros-fornecedor-completo-sky-392b` = **#467** |
+| **Código tip** | `aa66a2cb` — sky+ID + `flex flex-col` (P2 Codex) |
+| **HEAD docs** | `cad8eb78` |
+| **CI SUCCESS tip** | `cad8eb78` push 3/3 — [41470444491](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/41470444491) (PR run em fechamento) |
+| **Parecer Codex** | tip `cad8eb78` limpo · tip sky `a2b1d0cd` CI SUCCESS prévia |
+| **stage48** | `973f1a9c77bc610cd3f880624f93cba82af74c217e3149bb3fa3c25fb7789734` |
+| **#466** | tip `9a5ff8fa` CI SUCCESS + Codex limpo (P1 flex) |
+| Fora | merge main · deploy · VPS · dados legado/seed |
+**Próximo:** confirmar CI PR tip · owner fold · #468.
+| **HEAD docs** | `b888b2c0` — STATUS + P1 assertScopeCurrent |
+| **Código runtime prévio** | `ae4fdc86f` P2 hostWindowMode · `dbbee42ea` P1 filterInContextRef · `749bc0201` stage54 · `e340e170` assertScope |
+| **CI SUCCESS tip** | `b888b2c0` 3/3 — própria do SHA |
+| **Parecer Codex P1+P2** | tip `70a333197` limpo /6548107136 (deltas Contatos pós-parecer) |
+| **Composto aceito** | `075fc2260` = FF #446+#453+#454+pedido-detail |
+| **Branch / PR** | `cursor/composicao-397-342-prep-392b` = **#401** |
+| **Preservado** | Contatos/contagens · `src/api` · `server/src` · RBAC · aceites sessão/tabela/late/duplo-clique |
+**Próximo:** `@codex review` · indep. sky (#455–#466) / C360 residual.
