@@ -202,7 +202,7 @@ export default function ObraClienteHttpPanel({
               aria-label="Buscar obra por nome ou código"
               value={search}
               onChange={(e) => { setSearch(e.target.value); setOffset(0); }}
-              placeholder="Buscar obra por nome ou código..."
+              placeholder="Buscar obra por nome ou código…"
               className="h-8 w-56 pl-8 text-xs"
               data-action="Cadastros.Obra.buscar"
             />
