@@ -6,6 +6,22 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Activity, TrendingUp, Clock } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import useContextoVisual from "@/components/lib/useContextoVisual";
+import { readErpHttpSession } from "@/api/erpHttpSession";
+import { central360SessionKey } from "@/api/httpApiClient";
+import {
+  buildFechamentoQueryKey,
+  isFechamentoScopeCurrent,
+  resolveFechamentoKpiState,
+} from "@/components/comercial/fechamentoCacheScope";
+
+function readFechamentoActorAndSession() {
+  const session = readErpHttpSession();
+  const actorId = typeof session?.actorId === 'string' ? session.actorId.trim() : '';
+  return {
+    actorId: actorId || null,
+    sessionKey: central360SessionKey(session?.token),
+  };
+}
 
 /**
  * V21.6 - Monitoramento em Tempo Real de Pedidos por Canal
@@ -16,31 +32,74 @@ export default function MonitoramentoCanaisRealtime({ empresaId, autoRefresh = t
   const { empresaAtual, grupoAtual, filterInContext } = useContextoVisual();
   const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
   const empresaCtx = empresaId || empresaAtual?.id || null;
+  const { actorId, sessionKey } = readFechamentoActorAndSession();
   const contextoValido = Boolean(groupId || empresaCtx);
+  const scopeExpected = { actorId, sessionKey };
+  const scopeKeyArgs = { groupId, empresaId: empresaCtx, actorId, sessionKey };
 
   // Escopo multiempresa: Pedido e ParametroOrigemPedido via filterInContext (sem list unscoped).
-  const { data: pedidos = [], refetch, isError: isErrorPedidosCanal } = useQuery({
-    queryKey: ['pedidos-realtime', groupId, empresaCtx],
-    queryFn: () => filterInContext(
-      'Pedido',
-      empresaCtx ? { empresa_id: empresaCtx } : {},
-      '-created_date',
-      100
-    ),
+  // Sem initialData vazio — loading ≠ zero. Cache ator/sessão/Grupo/Empresa.
+  const {
+    data: pedidos,
+    refetch,
+    isLoading: isLoadingPedidosCanal,
+    isError: isErrorPedidosCanal,
+    isFetching: isFetchingPedidosCanal,
+  } = useQuery({
+    queryKey: buildFechamentoQueryKey('pedidos-realtime', scopeKeyArgs),
+    queryFn: async ({ signal }) => {
+      const rows = await filterInContext(
+        'Pedido',
+        empresaCtx ? { empresa_id: empresaCtx } : {},
+        '-created_date',
+        100
+      );
+      if (signal?.aborted) {
+        const err = new Error('CANAIS_PEDIDOS_ABORTED');
+        err.name = 'AbortError';
+        throw err;
+      }
+      if (!isFechamentoScopeCurrent(scopeExpected, readFechamentoActorAndSession())) {
+        throw new Error('CANAIS_PEDIDOS_STALE_SCOPE');
+      }
+      return rows;
+    },
     enabled: contextoValido,
-    initialData: [],
     refetchInterval: autoRefresh ? 30000 : false // 30 segundos
   });
 
   // Buscar parâmetros
-  const { data: parametros = [], isError: isErrorParamsCanal } = useQuery({
-    queryKey: ['parametros-origem-pedido', groupId, empresaCtx],
-    queryFn: () => filterInContext('ParametroOrigemPedido', {}, 'nome', 200),
+  const {
+    data: parametros,
+    isError: isErrorParamsCanal,
+  } = useQuery({
+    queryKey: buildFechamentoQueryKey('parametros-origem-pedido', scopeKeyArgs),
+    queryFn: async ({ signal }) => {
+      const rows = await filterInContext('ParametroOrigemPedido', {}, 'nome', 200);
+      if (signal?.aborted) {
+        const err = new Error('CANAIS_PARAMS_ABORTED');
+        err.name = 'AbortError';
+        throw err;
+      }
+      if (!isFechamentoScopeCurrent(scopeExpected, readFechamentoActorAndSession())) {
+        throw new Error('CANAIS_PARAMS_STALE_SCOPE');
+      }
+      return rows;
+    },
     enabled: contextoValido,
-    initialData: []
   });
 
   const mastersCanalIndisponiveis = isErrorPedidosCanal || isErrorParamsCanal;
+  const kpiState = resolveFechamentoKpiState({
+    contextoValido,
+    isLoading: isLoadingPedidosCanal,
+    isError: mastersCanalIndisponiveis,
+    isFetching: isFetchingPedidosCanal,
+    dataDefined: pedidos !== undefined,
+  });
+  const contagemIndisponivel = kpiState !== 'ready';
+  const listaPedidos = Array.isArray(pedidos) ? pedidos : [];
+  const listaParametros = Array.isArray(parametros) ? parametros : [];
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -53,13 +112,13 @@ export default function MonitoramentoCanaisRealtime({ empresaId, autoRefresh = t
   const agora = new Date();
   const ultimos30min = new Date(agora.getTime() - 30 * 60 * 1000);
 
-  const pedidosRecentes = pedidos.filter((p) => {
+  const pedidosRecentes = contagemIndisponivel ? [] : listaPedidos.filter((p) => {
     const dataPedido = new Date(p.created_date || p.data_pedido);
     return dataPedido >= ultimos30min;
   });
 
   // Agrupar por canal
-  const porCanal = parametros.map((param) => {
+  const porCanal = contagemIndisponivel ? [] : listaParametros.map((param) => {
     const origemMap = {
       'ERP': 'Manual',
       'Site': 'Site',
@@ -142,9 +201,9 @@ export default function MonitoramentoCanaisRealtime({ empresaId, autoRefresh = t
             <div>
               <p className="text-xs text-slate-600">Últimos 30 minutos</p>
               <p className="text-2xl font-bold text-cyan-600">
-                {pedidosRecentes.length}
+                {contagemIndisponivel ? (kpiState === 'loading' ? '…' : kpiState === 'error' ? 'Erro' : '—') : pedidosRecentes.length}
               </p>
-              <p className="text-xs text-slate-500">pedidos recebidos</p>
+              <p className="text-xs text-slate-500">{contagemIndisponivel ? 'contagens ≠ zero' : 'pedidos recebidos'}</p>
             </div>
           </div>
           
