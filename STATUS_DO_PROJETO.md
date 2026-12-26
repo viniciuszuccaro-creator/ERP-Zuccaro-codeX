@@ -11212,3 +11212,16 @@ Checklist inicial:
 - Política reutiliza `financeiroTituloPolicy`: mesmo grupo/empresa, bloqueia liquidado, exige contexto.
 - Propaga `pedido_id` na ordem de liquidação; queryKey de invalidação com tenant.
 - Sem módulo paralelo. Ready for review. Próximo: vínculo ContaReceber↔Pedido no formulário / link pagamento.
+
+## Notas preservadas da PR #66
+
+## #66 STATUS REAL — Onda 6 ContaReceber↔Pedido multiempresa (2026-09-26T19:48Z)
+| Implementado | **SIM** — `assertPedidoVinculoTitulo` + ContaReceberVinculos/Form |
+| Testado | **SIM** — financeiro-titulo-policy 13/13 |
+| CI | **SIM** — frontend+backend SUCCESS (`13de9e54`) |
+| Mesclado | **NÃO** (empilhada #65→…) |
+## Comercial 360 / Onda 6 - vínculo ContaReceber↔Pedido (2026-09-26T19:48Z)
+- Branch `cursor/comercial360-onda6-cr-pedido-392b` (base #65).
+- Política fail-closed: pedido só no mesmo `groupId`/`empresaId`; create local consulta Pedido.
+- UI reutiliza aba Vínculos: filtra pedidos do escopo, aplica `origem_tipo=pedido`, limpa vínculo ao trocar empresa.
+- Sem módulo paralelo. Ready for review. Próximo: adapter CreditPort Financeiro real ou link pagamento Pedido.
