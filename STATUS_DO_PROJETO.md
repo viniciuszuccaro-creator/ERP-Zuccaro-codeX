@@ -13520,3 +13520,24 @@ Diagnóstico: tip #165 verde; canônico tinha só resumo texto; PDF Orçamento j
 | Base | tip #182 CR↔Pedido |
 | Escopo | `assertTitulosProntosParaCaixa` no mutate; contexto exige groupId∧empresaId; queryKey tenant; `pedido_id` |
 | Próximo | **BLOCKED** tip-seguro Onda 6 residual até CostPort real / anexos pós-Codex |
+
+## Notas preservadas da PR #184
+
+## AUTÔNOMO — BLOCKED tip #184 CI SUCCESS (2026-09-30T12:14Z)
+| Tip | **#184** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/184 CI SUCCESS |
+| Stack tip | Onda 6 #180→#183 + margem tip-port #184 (#177) |
+| Parecer | **BLOCKED** — lotes tip-seguros Comercial 360 **esgotados** |
+| Motivos | (1) CostPort BFF sem fonte — inventar = BLOCKED; (2) anexos/origem/campanha colidem Codex #50/#59–#62; (3) PIX/boleto/webhook exigem provedor; (4) #178 conversão/snapshots invasivo na stack Codex (não tip-port seguro); (5) mapper #110/#48 já CI SUCCESS |
+| Desbloqueio | CostPort real **ou** anexos pós-Codex **ou** provedor pagamento **ou** autorização tip-port #178 |
+| #153 | HEAD `12c37e8b` — sem re-revisão |
+## AUTÔNOMO — tip margem/custo contrato fail-closed (port #177) (2026-09-30T12:10Z)
+| Tip anterior | **#183** LiquidarReceberPagar CI SUCCESS |
+| Choice | Port tip do endurecimento **#177** (Codex) — validar custo/alçada sem inventar CostPort |
+| Branch | `cursor/comercial360-margem-custo-contrato-tip-392b` |
+| Draft PR | **#184** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/184 |
+| Base | tip #183 `cursor/comercial360-onda6-caixa-liquidar-tip-392b` |
+| Escopo | `toMicros` precisão ≤6; `validateMinimaBps` 0–10000 int → `COST_POLICY_INVALID`; fail porta propaga; retry reavalia |
+| Testes | comercial-margem-alcada 14/14 (unit+http); CI tip SUCCESS |
+| Colisão | Sem CostPort invent; sem editar #177 Codex; sem merge/VPS |
+| Próximo | **BLOCKED** residual (CostPort real / anexos / provedor / #178 autorizado) |
+| Parecer | **BLOCKED** — lotes tip-seguros Onda 6 sem CostPort/anexo **esgotados** (desbloqueado por port #177 margem) |
