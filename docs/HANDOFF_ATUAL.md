@@ -1262,3 +1262,10 @@ Branch `cursor/comercial360-onda6-credit-port-tip-392b` empilhada em #174:
 Draft PR **#180** — CreditPort Pedido fail-closed (ClienteEmpresa.limite_*; mig 032 tip; create/convert/update;
 CREDITO_ALCADA_DENIED; RBAC aprovar-credito). Patterns #67 sem editar Codex.
 Sem merge/VPS. CostPort invent ainda BLOCKED. CI em curso.
+
+## Notas preservadas da PR #181
+
+## AUTÔNOMO — tip EnviarParaCaixa fail-closed (2026-09-30T11:20Z)
+Branch `cursor/comercial360-onda6-caixa-envio-tip-392b` empilhada em #180:
+Draft PR **#181** — EnviarParaCaixa exige groupId/empresaId; bloqueia título liquidado/cross-tenant.
+Patterns #65 sem editar branch antiga. Sem merge/VPS. CI em curso.
