@@ -1,6 +1,6 @@
 import { isHttpProdutoEnabled } from "@/api/base44Client";
 import { countHttpCatalogProdutos, useCadastroHttpKpi } from "@/components/lib/useCadastroHttpKpi";
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -61,6 +61,16 @@ export default function Bloco2Produtos({ allCounts, isLoading, searchTerm = "", 
     permitido: podeVerProduto,
   });
   const produtoBloqueado = produtoTileState !== "liberado";
+  const produtoAbrirRef = useRef(null);
+
+  // O botão aplica entityGuard antes de chamar openProdutos.
+  const acionarAberturaProduto = () => produtoAbrirRef.current?.click();
+  const handleProdutoCardClick = (event) => {
+    if (!produtoAbrirRef.current?.contains(event.target)) acionarAberturaProduto();
+  };
+  const handleProdutoCardKeyDown = (event) => {
+    if (event.target === event.currentTarget) handleCadastroTileKeyDown(event, acionarAberturaProduto);
+  };
   const produtoKpi = useCadastroHttpKpi("Produto", {
     enabled: isHttpProdutoEnabled && !produtoBloqueado && matchesCadastroEntitySearch(searchTerm, "Produto", "Produtos"),
     groupId,
@@ -237,8 +247,8 @@ export default function Bloco2Produtos({ allCounts, isLoading, searchTerm = "", 
         data-tile-entity="Produto"
         data-tile-state={produtoTileState}
         className={`rounded-sm hover:shadow-lg hover:-translate-y-0.5 transition-all duration-150 cursor-pointer group border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${produtoBloqueado ? "opacity-75" : ""}`}
-        onClick={produtoBloqueado ? undefined : openProdutos}
-        onKeyDown={produtoBloqueado ? undefined : (e) => handleCadastroTileKeyDown(e, openProdutos)}
+        onClick={produtoBloqueado ? undefined : handleProdutoCardClick}
+        onKeyDown={produtoBloqueado ? undefined : handleProdutoCardKeyDown}
         data-permission="Cadastros.Produto.visualizar"
         data-action="Cadastros.Produto.abrir"
         data-context-required="group-or-company">
@@ -259,6 +269,7 @@ export default function Bloco2Produtos({ allCounts, isLoading, searchTerm = "", 
             </CardTitle>
             {/* Gate: canViewEntity + disabled — sem data-permission no Button (evita “Acesso negado” falso). */}
             <Button
+              ref={produtoAbrirRef}
               type="button"
               size="sm"
               className="bg-sky-600 hover:bg-sky-700 rounded-sm text-xs h-7 shrink-0"

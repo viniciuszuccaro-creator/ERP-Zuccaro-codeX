@@ -1,3 +1,7 @@
+## #601 — abertura de Produtos e paginação montada
+
+Cartão e teclado acionam o mesmo botão de Produtos que verifica a permissão antes de abrir. A tabela de Cadastros montada em DOM simulado confirmou 40 itens em duas páginas e retorno à primeira página com isolamento na troca de empresa. O CI HML continua pendente.
+
 ## #601 — paginação contextual de Cadastros
 
 A tabela universal envia o deslocamento ao leitor já existente e pede uma linha adicional para detectar a próxima página. A troca de empresa ou grupo volta à primeira página. Contratos do leitor e do contexto e build local aprovados. Validação com navegador e pacote TESTE pendentes.
