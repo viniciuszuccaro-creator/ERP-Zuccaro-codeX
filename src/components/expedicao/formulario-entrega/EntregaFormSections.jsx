@@ -24,6 +24,7 @@ import { Textarea } from '@/components/ui/textarea';
  *  windowMode: boolean,
  *  contextoValido: boolean,
  *  canSaveEntrega: boolean,
+ *  splitFields?: React.ReactNode, invalidSplit?: boolean,
  *  isSubmitting: boolean,
  *  calculandoPrevisao: boolean,
  *  previsaoIA: Record<string, any>|null,
@@ -48,6 +49,8 @@ export default function EntregaFormSections({
   contextoValido,
   canSaveEntrega,
   isSubmitting,
+  splitFields,
+  invalidSplit,
   calculandoPrevisao,
   previsaoIA,
   onClienteChange,
@@ -286,9 +289,11 @@ export default function EntregaFormSections({
           <Card className="bg-orange-50 border-orange-300"><div className="p-3 text-sm text-orange-800"><p className="font-semibold flex items-center gap-2"><AlertCircle className="w-4 h-4" /> Atencao: carga pesada</p><p className="text-xs mt-1">Verifique se o veiculo suporta {formData.peso_total_kg}kg. Considere reforco estrutural.</p></div></Card>
         )}
 
+        {splitFields}
+
         <div className="flex flex-col-reverse sm:flex-row justify-end gap-3 pt-4 border-t">
           <Button type="button" variant="outline" onClick={onCancel}>Cancelar</Button>
-          <Button type="submit" disabled={isSubmitting || !contextoValido || !canSaveEntrega} className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700" data-permission={permission} data-action={isEditing ? 'Entrega.atualizar' : 'Entrega.criar'} data-context-required="true" data-sensitive="true">
+          <Button type="submit" disabled={isSubmitting || invalidSplit || !contextoValido || !canSaveEntrega} className="bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700" data-permission={permission} data-action={isEditing ? 'Entrega.atualizar' : 'Entrega.criar'} data-context-required="true" data-sensitive="true">
             <CheckCircle2 className="w-4 h-4 mr-2" /> {isEditing ? 'Atualizar' : 'Criar'} Entrega
           </Button>
         </div>

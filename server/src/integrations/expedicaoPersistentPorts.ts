@@ -62,11 +62,13 @@ export class PostgresExpedicaoPedidoPort implements ExpedicaoPedidoSideEffectPor
     const query = requiredExecutor(executor, input.actorId);
     for (const pedidoId of [...new Set(input.pedidoIds)].sort()) {
       const delivery = await query.query<{ id: string }>(
-        'SELECT id FROM entregas WHERE group_id=$1 AND empresa_id=$2 AND pedido_id=$3 AND romaneio_id=$4',
+        'SELECT id FROM entregas WHERE group_id=$1 AND empresa_id=$2 AND pedido_id=$3 AND romaneio_id=$4 ORDER BY id',
         [input.groupId, input.empresaId, pedidoId, input.romaneioId],
       );
-      if (delivery.rows.length !== 1) throw new AppError(409, 'PEDIDO_ENTREGA_LINK_INVALID', 'Pedido/Entrega link is not unique');
-      await pedidoEvent(query, input, pedidoId, delivery.rows[0].id, input.romaneioId, 'DESPACHO');
+      if (!delivery.rows.length) throw new AppError(409, 'PEDIDO_ENTREGA_LINK_INVALID', 'Pedido has no delivery in the manifest');
+      for (const { id } of delivery.rows) {
+        await pedidoEvent(query, input, pedidoId, id, input.romaneioId, 'DESPACHO');
+      }
     }
     return 'applied' as const;
   }

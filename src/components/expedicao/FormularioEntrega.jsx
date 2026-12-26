@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import React, { useRef, useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { base44, isHttpExpedicaoMode } from '@/api/base44Client';
 import { httpApiClient } from '@/api/httpApiClient';
 import { useContextoVisual } from '@/components/lib/useContextoVisual';
@@ -22,6 +22,7 @@ import {
 } from './formulario-entrega/entregaFormPolicy';
 
 /** @typedef {import('./formulario-entrega/entregaFormPolicy').EntregaFormData} EntregaFormData */
+/** @typedef {EntregaFormData & {fracionada?: boolean, idempotency_key?: string}} EntregaCreateData */
 /** @typedef {(next: EntregaFormData|((previous: EntregaFormData) => EntregaFormData)) => void} SetEntregaFormData */
 
 /** @param {unknown} value @returns {Record<string, any>} */
@@ -54,6 +55,9 @@ export default function FormularioEntrega({
   };
   const [previsaoIA, setPrevisaoIA] = useState(/** @type {Record<string, any>|null} */ (null));
   const [calculandoPrevisao, setCalculandoPrevisao] = useState(false);
+  const [split, setSplit] = useState(false);
+  const [quantities, setQuantities] = useState(/** @type {Record<number, string>} */ ({}));
+  const splitRequests = useRef(new Map());
   const queryClient = useQueryClient();
   const { toast: toastHook } = useToast();
   const { user: authUser } = useUser();
@@ -136,11 +140,15 @@ export default function FormularioEntrega({
 
   const invalidateLists = () => Promise.all([
     queryClient.invalidateQueries({ queryKey: ['entregas', authUser?.id, groupId, empresaId] }),
+    queryClient.invalidateQueries({ queryKey: ['entregas', `empresa:${empresaId}`] }),
+    queryClient.invalidateQueries({ queryKey: ['entregas', `grupo:${groupId}`] }),
+    queryClient.invalidateQueries({ queryKey: ['entregas-count', `empresa:${empresaId}`] }),
+    queryClient.invalidateQueries({ queryKey: ['entregas-count', `grupo:${groupId}`] }),
     queryClient.invalidateQueries({ queryKey: ['pedidos', authUser?.id, groupId, empresaId] }),
   ]);
 
   const createMutation = useMutation({
-    /** @param {EntregaFormData} data */
+    /** @param {EntregaCreateData} data */
     mutationFn: async (data) => {
       const stamped = stampPayload(data);
       if (isHttpExpedicaoMode) {
@@ -201,9 +209,54 @@ export default function FormularioEntrega({
   const handlePedidoChange = (pedidoId) => {
     const pedido = pedidos.find((item) => item.id === pedidoId);
     if (!pedido) return;
+    setSplit(false);
+    setQuantities({});
     setFormData((previous) => ({ ...previous, pedido_id: pedidoId, numero_pedido: pedido.numero_pedido, cliente_id: pedido.cliente_id, cliente_nome: pedido.cliente_nome, valor_mercadoria: pedido.valor_total, endereco_entrega_completo: pedido.endereco_entrega_principal || previous.endereco_entrega_completo }));
     if (pedido.cliente_id) handleClienteChange(pedido.cliente_id);
   };
+
+  const splitEnabled = isHttpExpedicaoMode && import.meta.env.VITE_ERP_HTTP_EXPEDICAO_FRACIONADA === 'true'
+    && !isEditing && contextoValido && canSaveEntrega;
+  const { data: selectedOrder } = useQuery({
+    queryKey: ['expedicao-pedido-fracionamento', authUser?.id, groupId, empresaId, formData.pedido_id],
+    enabled: Boolean(splitEnabled && formData.pedido_id),
+    queryFn: ({ signal }) => httpApiClient.pedidos.get(formData.pedido_id, { signal }),
+    retry: false,
+  });
+  const orderItems = Array.isArray(selectedOrder?.itens) ? selectedOrder.itens : [];
+  const canSplit = splitEnabled && selectedOrder?.id === formData.pedido_id
+    && selectedOrder?.empresa_id === empresaId && selectedOrder?.status === 'PRONTO_ENTREGA'
+    && selectedOrder?.tipo_operacao === 'ENTREGA' && orderItems.length > 0
+    && orderItems.every(item => item.produto_id && item.unidade_sigla);
+  const splitItems = canSplit && split ? orderItems.flatMap((item, index) => {
+    const quantity = quantities[index]?.trim().replace(',', '.') || '';
+    return /^\d+(?:\.\d{1,6})?$/.test(quantity) && /[1-9]/.test(quantity)
+      ? [{ ...item, quantidade_pedida: quantity }] : [];
+  }) : [];
+  const invalidSplit = split && (!canSplit || !splitItems.length || Object.values(quantities).some(value => {
+    const quantity = value.trim().replace(',', '.');
+    return quantity !== '' && !/^\d+(?:\.\d{1,6})?$/.test(quantity);
+  }));
+  const splitFields = canSplit ? (
+    <fieldset disabled={createMutation.isPending} className="space-y-3">
+      <label className="flex items-center gap-2">
+        <input type="checkbox" checked={split} onChange={event => setSplit(event.target.checked)} />
+        Fracionar entrega deste pedido
+      </label>
+      {split && orderItems.map((item, index) => (
+        <label key={item.id || index} className="flex items-center justify-between gap-3">
+          <span>{item.descricao} ({item.unidade_sigla})</span>
+          <input
+            className="w-28 rounded border px-2 py-1"
+            inputMode="decimal"
+            aria-label={`Quantidade para entrega de ${item.descricao}`}
+            value={quantities[index] ?? ''}
+            onChange={event => setQuantities(previous => ({ ...previous, [index]: event.target.value }))}
+          />
+        </label>
+      ))}
+    </fieldset>
+  ) : null;
 
   const handleSubmitForm = async () => {
     if (!contextoValido) {
@@ -215,17 +268,32 @@ export default function FormularioEntrega({
       await rejectAction(isEditing ? 'Entrega.editar.bloqueado' : 'Entrega.criar.bloqueado', 'permissao_negada', 'Seu perfil nao pode salvar entregas.');
       return;
     }
-    if (!formData.cliente_id) {
+    if (!formData.cliente_id && !(canSplit && split && selectedOrder.cliente_empresa_id)) {
       await rejectAction('Entrega.salvar.bloqueado', 'cliente_obrigatorio', 'Selecione o cliente da entrega.');
       return;
     }
+    if (invalidSplit) return;
     if (!window.confirm(isEditing ? 'Confirmar atualizacao desta entrega?' : 'Confirmar inclusao desta entrega?')) {
       await auditEntrega({ acao: isEditing ? 'Entrega.editar.cancelado' : 'Entrega.criar.cancelado', sucesso: false, motivo: 'confirmacao_cancelada', dadosNovos: { entrega_id: formData.id || null } });
       return;
     }
     const payload = /** @type {EntregaFormData} */ (sanitizeEntregaPayload(stampPayload(formData)));
     if (isEditing && formData.id) updateMutation.mutate({ id: formData.id, data: payload });
-    else createMutation.mutate(payload);
+    else if (canSplit && split) {
+      const data = {
+        ...payload,
+        numero_pedido: selectedOrder.numero,
+        cliente_id: selectedOrder.cliente_empresa_id,
+        cliente_empresa_id: selectedOrder.cliente_empresa_id,
+        cliente_local_id: selectedOrder.cliente_local_id,
+        data_entrega_solicitada: selectedOrder.data_entrega_solicitada,
+        fracionada: true,
+        itens: splitItems,
+      };
+      const signature = JSON.stringify([groupId, empresaId, mapEntregaFormToHttpCreate({ ...data, idempotency_key: 'draft' })]);
+      if (!splitRequests.current.has(signature)) splitRequests.current.set(signature, crypto.randomUUID());
+      createMutation.mutate({ ...data, idempotency_key: splitRequests.current.get(signature) });
+    } else createMutation.mutate(payload);
   };
 
   const buscarDadosGoogleMaps = async () => {
@@ -253,6 +321,7 @@ export default function FormularioEntrega({
     formData={formData} setFormData={setFormData} clientes={clientes} pedidos={pedidos}
     empresasDoGrupo={empresasDoGrupo} estaNoGrupo={estaNoGrupo} isEditing={isEditing}
     windowMode={windowMode} contextoValido={contextoValido} canSaveEntrega={canSaveEntrega}
+    splitFields={splitFields} invalidSplit={invalidSplit}
     isSubmitting={isLoading || createMutation.isPending || updateMutation.isPending}
     calculandoPrevisao={calculandoPrevisao} previsaoIA={previsaoIA}
     onClienteChange={handleClienteChange} onPedidoChange={handlePedidoChange}
