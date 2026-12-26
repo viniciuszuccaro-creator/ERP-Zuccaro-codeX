@@ -141,7 +141,7 @@ export default function SeparacaoConferenciaIA({ pedidoId, onClose, windowMode =
   const auditarSeparacaoIA = async ({ acao, descricao, sucesso = true, dadosNovos = {}, dadosAnteriores = null, registroId = null }) => {
     try {
       await base44.entities.AuditLog.create({
-        usuario: user?.full_name || user?.email || "Usuário",
+        usuario: user?.full_name || user?.email || "Usuario",
         usuario_id: user?.id,
         acao,
         modulo: "Expedicao",
@@ -167,7 +167,7 @@ export default function SeparacaoConferenciaIA({ pedidoId, onClose, windowMode =
       if (!contextoValido || !canUseSeparacaoIA) {
         await auditarSeparacaoIA({
           acao: "SeparacaoConferenciaIA.validacao_bloqueada",
-          descricao: "Tentativa de validar item por IA sem contexto ou permissão.",
+          descricao: "Tentativa de validar item por IA sem contexto ou permissao.",
           sucesso: false,
           dadosNovos: { motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada", item }
         });
@@ -203,7 +203,7 @@ Identifique divergências e sugira ações operacionais:
     },
     onSuccess: (resultado, item) => auditarSeparacaoIA({
       acao: "SeparacaoConferenciaIA.validar_item",
-      descricao: "Item validado pela IA durante separação/conferência.",
+      descricao: "Item validado pela IA durante separacao/conferencia.",
       dadosNovos: { item, resultado }
     }),
     onError: (error) => auditarSeparacaoIA({
@@ -219,7 +219,7 @@ Identifique divergências e sugira ações operacionais:
       if (!contextoValido || !canUseSeparacaoIA) {
         await auditarSeparacaoIA({
           acao: "SeparacaoConferenciaIA.rota_bloqueada",
-          descricao: "Tentativa de otimizar rota de picking sem contexto ou permissão.",
+          descricao: "Tentativa de otimizar rota de picking sem contexto ou permissao.",
           sucesso: false,
           dadosNovos: { motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada" }
         });
@@ -275,7 +275,7 @@ Gere uma rota otimizada considerando menor distancia, agrupamento por area/corre
       if (!contextoValido) {
         await auditarSeparacaoIA({
           acao: "SeparacaoConferenciaIA.finalizar_bloqueado",
-          descricao: "Tentativa de finalizar separação IA sem contexto grupo/empresa.",
+          descricao: "Tentativa de finalizar separacao IA sem contexto grupo/empresa.",
           sucesso: false,
           dadosNovos: { motivo: "contexto_obrigatorio" }
         });
@@ -284,7 +284,7 @@ Gere uma rota otimizada considerando menor distancia, agrupamento por area/corre
       if (!canUseSeparacaoIA) {
         await auditarSeparacaoIA({
           acao: "SeparacaoConferenciaIA.finalizar_bloqueado",
-          descricao: "Tentativa de finalizar separação IA sem permissão.",
+          descricao: "Tentativa de finalizar separacao IA sem permissao.",
           sucesso: false,
           dadosNovos: { motivo: "permissao_negada" }
         });
@@ -293,7 +293,7 @@ Gere uma rota otimizada considerando menor distancia, agrupamento por area/corre
       if (!window.confirm("Confirma finalizar a separação/conferência IA deste pedido?")) {
         await auditarSeparacaoIA({
           acao: "SeparacaoConferenciaIA.finalizar_cancelado",
-          descricao: "Usuário cancelou a finalização da separação IA.",
+          descricao: "Usuario cancelou a finalizacao da separacao IA.",
           sucesso: false,
           dadosNovos: { motivo: "confirmacao_cancelada" }
         });
@@ -373,7 +373,7 @@ Gere uma rota otimizada considerando menor distancia, agrupamento por area/corre
       if (decision.reuse) {
         await auditarSeparacaoIA({
           acao: "SeparacaoConferenciaIA.finalizar.retry",
-          descricao: "Separação IA reusou registro existente (idempotência).",
+          descricao: "Separacao IA reusou registro existente (idempotencia).",
           sucesso: true,
           dadosNovos: { reuse_id: decision.reuse.id },
         });
@@ -395,7 +395,7 @@ Gere uma rota otimizada considerando menor distancia, agrupamento por area/corre
               data_hora: new Date().toISOString(),
               usuario: user?.full_name || user?.email || "Sistema",
               usuario_id: user?.id,
-              observacao: "Separação/conferência IA concluída sem divergências.",
+              observacao: "Separacao/conferencia IA concluida sem divergencias.",
               _legado_side_effect: _legado_side_effect || SEPARACAO_PEDIDO_LEGADO_SIDE_EFFECT,
             },
           ],
@@ -413,7 +413,7 @@ Gere uma rota otimizada considerando menor distancia, agrupamento por area/corre
               data_hora: new Date().toISOString(),
               usuario: user?.full_name || user?.email || "Sistema",
               usuario_id: user?.id,
-              observacao: "Separação/conferência IA concluída com divergências.",
+              observacao: "Separacao/conferencia IA concluida com divergencias.",
             },
           ],
         });
@@ -421,7 +421,7 @@ Gere uma rota otimizada considerando menor distancia, agrupamento por area/corre
 
       await auditarSeparacaoIA({
         acao: "SeparacaoConferenciaIA.finalizar",
-        descricao: "Separação/conferência IA finalizada e pedido atualizado.",
+        descricao: "Separacao/conferencia IA finalizada e pedido atualizado.",
         dadosAnteriores: existente || pedido,
         dadosNovos: registro,
         registroId: registro.id
@@ -477,7 +477,7 @@ Gere uma rota otimizada considerando menor distancia, agrupamento por area/corre
     if (!contextoValido || !canUseSeparacaoIA) {
       await auditarSeparacaoIA({
         acao: "SeparacaoConferenciaIA.scan_bloqueado",
-        descricao: "Tentativa de escanear item sem contexto ou permissão.",
+        descricao: "Tentativa de escanear item sem contexto ou permissao.",
         sucesso: false,
         dadosNovos: { codigo, motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada" }
       });
@@ -545,7 +545,7 @@ Gere uma rota otimizada considerando menor distancia, agrupamento por area/corre
       } else {
         await auditarSeparacaoIA({
           acao: "SeparacaoConferenciaIA.item_fora_pedido",
-          descricao: "Código escaneado não pertence ao pedido.",
+          descricao: "Codigo escaneado nao pertence ao pedido.",
           sucesso: false,
           dadosNovos: { codigo, produto_id: produto.id }
         });
@@ -558,7 +558,7 @@ Gere uma rota otimizada considerando menor distancia, agrupamento por area/corre
     } else {
       await auditarSeparacaoIA({
         acao: "SeparacaoConferenciaIA.codigo_nao_encontrado",
-        descricao: "Código de barras não localizado em produtos do contexto.",
+        descricao: "Codigo de barras nao localizado em produtos do contexto.",
         sucesso: false,
         dadosNovos: { codigo }
       });

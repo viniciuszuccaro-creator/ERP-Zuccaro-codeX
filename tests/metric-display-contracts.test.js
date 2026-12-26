@@ -21,6 +21,39 @@ function once(text, after, before) {
   assert.equal(text.split(after).length, 2, 'exactly one approved hunk');
   return text.replace(after, before);
 }
+const reviewedPickingHunks = [
+  ["      console.warn(\"Falha ao auditar separação/conferência IA:\", auditError);", "      console.warn(\"Falha ao auditar separacao/conferencia IA:\", auditError);"],
+  ["        throw new Error(\"Contexto e permissão são obrigatórios para validar por IA.\");", "        throw new Error(\"Contexto e permissao sao obrigatorios para validar por IA.\");"],
+  ["        prompt: `Analise a separação do item de forma objetiva e segura.", "        prompt: `Analise a separacao do item de forma objetiva e segura."],
+  ["Peso Conferido: ${item.peso_conferido == null ? 'não medido' : Number(item.peso_conferido) + ' kg'}", "Peso Conferido: ${item.peso_conferido == null ? 'nao medido' : Number(item.peso_conferido) + ' kg'}"],
+  ["Identifique divergências e sugira ações operacionais:\n1. Há divergência de quantidade?\n2. Há divergência de peso significativa acima de 5%? Se o peso não foi medido, não assuma divergência.", "Identifique divergencias e sugira acoes operacionais:\n1. Ha divergencia de quantidade?\n2. Ha divergencia de peso significativa acima de 5%? Se o peso nao foi medido, nao assuma divergencia."],
+  ["        throw new Error(\"Contexto e permissão são obrigatórios para otimizar rota.\");", "        throw new Error(\"Contexto e permissao sao obrigatorios para otimizar rota.\");"],
+  ["        prompt: `Otimize a rota de picking para separação de ${itens.length} itens.", "        prompt: `Otimize a rota de picking para separacao de ${itens.length} itens."],
+  ["          localizacao: sanitizeText(i.localizacao || \"Não definida\")", "          localizacao: sanitizeText(i.localizacao || \"Nao definida\")"],
+  ["      }), itens.map(i => ({ produto: sanitizeText(i.produto_descricao || i.descricao), localizacao: sanitizeText(i.localizacao || \"Não definida\") })));", "      }), itens.map(i => ({ produto: sanitizeText(i.produto_descricao || i.descricao), localizacao: sanitizeText(i.localizacao || \"Nao definida\") })));"],
+  ["      if (!pedido) throw new Error(\"Pedido não encontrado para separação.\");", "      if (!pedido) throw new Error(\"Pedido nao encontrado para separacao.\");"],
+  ["        throw new Error(\"Contexto multiempresa obrigatório para finalizar separação.\");", "        throw new Error(\"Contexto multiempresa obrigatorio para finalizar separacao.\");"],
+  ["        throw new Error(\"Sem permissão para finalizar separação/conferência.\");", "        throw new Error(\"Sem permissao para finalizar separacao/conferencia.\");"],
+  ["      if (!window.confirm(\"Confirma finalizar a separação/conferência IA deste pedido?\")) {", "      if (!window.confirm(\"Confirma finalizar a separacao/conferencia IA deste pedido?\")) {"],
+  ["        throw new Error(\"Selecione a entrega para finalizar a conferência deste pedido.\");", "        throw new Error(\"Selecione a entrega para finalizar a conferencia deste pedido.\");"],
+  ["        throw new Error(\"Entregas excedem o limite de consulta; conferência bloqueada.\");", "        throw new Error(\"Entregas excedem o limite de consulta; conferencia bloqueada.\");"],
+  ["          ? `${Math.max(conclusion.qty.divergencias.length, separacao.divergencias.length)} divergência(s) detectada(s).`", "          ? `${Math.max(conclusion.qty.divergencias.length, separacao.divergencias.length)} divergencia(s) detectada(s).`"],
+  ["      toast({ title: \"Separação concluída\", description: `${separacao.itens_separados.length} itens separados` });", "      toast({ title: \"Separacao concluida\", description: `${separacao.itens_separados.length} itens separados` });"],
+  ["        toast({ title: \"Erro ao finalizar separação\", description: error?.message, variant: \"destructive\" });", "        toast({ title: \"Erro ao finalizar separacao\", description: error?.message, variant: \"destructive\" });"],
+  ["      toast({ title: \"Operação bloqueada\", description: \"Selecione contexto válido e confirme permissão.\", variant: \"destructive\" });", "      toast({ title: \"Operacao bloqueada\", description: \"Selecione contexto valido e confirme permissao.\", variant: \"destructive\" });"],
+  ["          title: \"Item não esta no pedido\",\n          description: \"Código não encontrado neste pedido\",", "          title: \"Item nao esta no pedido\",\n          description: \"Codigo nao encontrado neste pedido\","],
+  ["      toast({ title: \"Código não encontrado\", description: \"Produto não cadastrado\", variant: \"destructive\" });", "      toast({ title: \"Codigo nao encontrado\", description: \"Produto nao cadastrado\", variant: \"destructive\" });"],
+  ["            Selecione um contexto grupo/empresa e confirme permissão para usar separação e conferência com IA.", "            Selecione um contexto grupo/empresa e confirme permissao para usar separacao e conferencia com IA."],
+  ["                <CardTitle className=\"text-2xl\">Separação e Conferência IA</CardTitle>", "                <CardTitle className=\"text-2xl\">Separacao e Conferencia IA</CardTitle>"],
+  ["                  <SelectValue placeholder=\"Escolha um pedido elegível…\" />", "                  <SelectValue placeholder=\"Escolha um pedido elegível...\" />"],
+  ["                <p className=\"text-xs text-slate-500\" role=\"status\" aria-live=\"polite\">Nenhum pedido elegível no contexto atual.</p>", "                <p className=\"text-xs text-slate-500\">Nenhum pedido elegível no contexto atual.</p>"],
+  ["              data-context-required=\"true\" aria-label=\"Entrega a conferir\">", "              data-context-required=\"true\">"],
+  ["              Scanner de Código de Barras", "              Scanner de Codigo de Barras"],
+  ["                placeholder=\"Escaneie ou digite o codigo…\"", "                placeholder=\"Escaneie ou digite o codigo...\""],
+  ["                autoFocus aria-label=\"Escaneie ou digite o codigo…\" />", "                autoFocus\n              />"],
+  ["              <div className=\"text-center py-8 text-slate-500\" role=\"status\" aria-live=\"polite\">", "              <div className=\"text-center py-8 text-slate-500\">"],
+  ["            Finalizar Separação", "            Finalizar Separacao"],
+];
 function remainder(file, source) {
   if (file === bi) {
     source = once(source, 'confirme permissão para visualizar o dashboard operacional.', 'confirme permissao para visualizar o dashboard operacional.');
@@ -32,6 +65,11 @@ function remainder(file, source) {
       source = once(source, current, previous);
     }
     return metricReportRemainder(file, source);
+  }
+  if (file === picking) {
+    for (const [current, previous] of reviewedPickingHunks) {
+      source = once(source, current, previous);
+    }
   }
   const annotation = file === picking
     ? '  /** @type {[{itensPorHora: number | string, acuracia: number | string}, React.Dispatch<React.SetStateAction<{itensPorHora: number | string, acuracia: number | string}>>]} */\n'
