@@ -2956,3 +2956,9 @@ Arvore original EXETPS: 1.839 arquivos, 2.438.903.826 bytes, todos equivalentes 
 
 - API e web `117b6ac0`, prontidão HTTP 200, retorno `1936c057` preservado. Agendador recuperado com backup `0940a570` restaurado e verificado no HD. Aceite com login pendente. R2 não executado. [Recibo e roteiro](docs/HANDOFF_ATUAL.md).
 
+
+## Notas preservadas da PR #872
+
+## Comercial 360 — concorrência em condições de pagamento em memória (17/12/2026)
+Fila #601 (7799127417), base `2de2bbc12`. A inativação repetida gerava duas auditorias. A troca simultânea de padrão podia deixar uma condição inativa como padrão. O repositório em memória revalida atividade, vínculo e uso no momento da escrita. Apenas a operação vencedora gera auditoria. A restauração da #861 continua separada.
+Ensaios sintéticos isolados com serviço e repositório reais e guardas simuladas de autorização e empresa. As três regressões passaram de 0/3 para 3/3. Controles adicionais de escopo e uso passaram em 7/7. Com os trechos de memória e serviço da #861, 4/4 incluindo restauração. Próximo passo P0 é conferir CI e revisão do SHA, conciliar STATUS e manter um único import do repositório ao compor com #861. Sem operação ou aceite em HML.
