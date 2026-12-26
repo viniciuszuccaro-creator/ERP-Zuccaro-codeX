@@ -2956,3 +2956,9 @@ Arvore original EXETPS: 1.839 arquivos, 2.438.903.826 bytes, todos equivalentes 
 
 - API e web `117b6ac0`, prontidão HTTP 200, retorno `1936c057` preservado. Agendador recuperado com backup `0940a570` restaurado e verificado no HD. Aceite com login pendente. R2 não executado. [Recibo e roteiro](docs/HANDOFF_ATUAL.md).
 
+
+## Notas preservadas da PR #868
+
+## Comercial 360 — inativação concorrente da tabela de preço em memória (17/12/2026)
+Fila #601 (7794382250), base `2de2bbc12`. Entre as leituras do serviço e a gravação, a empresa podia perder o vínculo ou a tabela passar a ser usada. Em `inMemoryTabelaPrecoRepository.ts`, `softDelete` reutiliza `require` e confere o uso sem pausa até a escrita. Perda de vínculo retorna 404. Padrão ativo de qualquer empresa ou referência ativa de cliente retorna 409. A recusa preserva o estado e não gera auditoria de inativação. RBAC e PostgreSQL preservados.
+Se a inativação vencer, `setPadrao` retorna 404 e mantém o padrão anterior. Os cinco casos novos de `runtime07b.test.ts` passaram de 1/5 para 5/5 em ensaio isolado com trechos revisados, guardas e dependências simuladas. Com as duas ordens de início concorrente, duplo DELETE, outro grupo e falta de permissão, o ensaio passou de 5/10 para 10/10. Próximo P0 é conferir o CI e conciliar STATUS na composição. Sem operação em HML.
