@@ -2973,3 +2973,8 @@ Arvore original EXETPS: 1.839 arquivos, 2.438.903.826 bytes, todos equivalentes 
 
 - API e web `117b6ac0`, prontidão HTTP 200, retorno `1936c057` preservado. Agendador recuperado com backup `0940a570` restaurado e verificado no HD. Aceite com login pendente. R2 não executado. [Recibo e roteiro](docs/HANDOFF_ATUAL.md).
 
+
+## Notas preservadas da PR #746
+
+## Marcas do Grupo — validação da empresa de origem em 14/12/2026 (#601, pedido 7686936540)
+Na base `283178ab0`, uma lista com UUID passava pela expressão regular. Em simulação, quando a segunda origem era uma lista, a primeira marca já tinha gerado recibo. O importador exige agora UUID textual no manifesto compartilhado antes de iniciar transações. Quatro falhas reproduzidas na base e 18/18 cenários aprovados com banco simulado após o ajuste. A regressão em `marca-atomicidade.test.ts` cobre listas simples e aninhadas nas duas posições. Validar no CI com PostgreSQL.

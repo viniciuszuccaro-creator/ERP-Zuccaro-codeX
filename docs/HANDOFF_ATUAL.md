@@ -16,3 +16,8 @@ recibos no [STATUS_DO_PROJETO](../STATUS_DO_PROJETO.md). O STATUS também indica
 
 Procedimentos: [publicação e retorno](OPERACAO_DEV_VPS.md#publicação-e-retorno-na-vps-teste),
 [migração e conciliação](../PLANO_GO_LIVE.md#migração-e-conciliação-do-legado).
+
+## Notas preservadas da PR #746
+
+## Marcas do Grupo — validação da empresa de origem em 14/12/2026 (#601, pedido 7686936540)
+Nuvem — `codex/exec-601-7686936540` sobre `283178ab0`. Conferir `MARCA_ATOMICITY` no CI e preservar a retomada, a reversão e o bloqueio de empresa fora do grupo ao integrar. HD Externo — sem ação neste lote. Sem carga, publicação ou aceite na HML.
