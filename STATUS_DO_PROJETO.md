@@ -2973,3 +2973,8 @@ Arvore original EXETPS: 1.839 arquivos, 2.438.903.826 bytes, todos equivalentes 
 
 - API e web `117b6ac0`, prontidão HTTP 200, retorno `1936c057` preservado. Agendador recuperado com backup `0940a570` restaurado e verificado no HD. Aceite com login pendente. R2 não executado. [Recibo e roteiro](docs/HANDOFF_ATUAL.md).
 
+
+## Notas preservadas da PR #647
+
+## Comercial 360 — filtros do shell no CPA↔3Z (05/12/2026)
+- Nuvem: branch `cursor/comercial-360-filtro-contexto-3cfd` sobre Casa `a8a3f7e19`. Troca de grupo/empresa/ator/sessão na CentralVendas360Shell zera busca, responsável, período e situação (exceto `proposalMode`), além da seleção já invalidada por epoch. Observabilidade: `data-action="central360-filtro-busca"` e `data-situacao-ativa`. Provas 14/14 em `central-vendas360-layout-v6-591.test.js`. Sem server/V24/#640/#643/#599. Cadastros lazy segue na #646. Próximo: CI desta PR + roteiro HML CPA↔3Z nos filtros; depois alinhar etapa/próxima ação oficial. [Handoff](docs/HANDOFF_ATUAL.md).

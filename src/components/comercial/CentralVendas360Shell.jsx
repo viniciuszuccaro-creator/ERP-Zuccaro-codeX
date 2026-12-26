@@ -36,6 +36,7 @@ import {
   CENTRAL_VENDAS360_SITUACOES,
   CENTRAL_VENDAS360_TITLE,
   partitionCentralItens,
+  resolveCentralSituacaoKeyboardTarget,
   situacaoById,
   sumCentralPesoKg,
 } from './centralVendas360Layout';
@@ -170,6 +171,10 @@ export default function CentralVendas360Shell({
   const { openWindow } = useWindow();
   const contextoVisual = /** @type {any} */ (useContextoVisual() || {});
   const { grupoAtual, contexto, empresasDoGrupo, selecionarEmpresa } = contextoVisual;
+  // Props de janela podem ficar congelados sem refreshPropsOnReuse; CPA↔3Z via
+  // central360-filtro-empresa / header atualiza o contexto ao vivo.
+  const liveGroupId = contextoVisual.grupoAtual?.id || groupId || null;
+  const liveEmpresaId = contextoVisual.empresaAtual?.id || empresaId || null;
   const [situacaoId, setSituacaoId] = useState(CENTRAL_VENDAS360_DEFAULT_SITUACAO);
   const [universalSearch, setUniversalSearch] = useState('');
   const [periodoFilter, setPeriodoFilter] = useState('todos');
@@ -230,6 +235,34 @@ export default function CentralVendas360Shell({
     setSelectedClienteId(meta.clienteId || row?.cliente_id || null);
   }, []);
 
+  const selectSituacao = useCallback((nextId) => {
+    if (!nextId || nextId === situacaoId) return;
+    if (proposalMode && nextId !== CENTRAL_VENDAS360_DEFAULT_SITUACAO) return;
+    const nextEpoch = selectionEpochRef.current + 1;
+    selectionEpochRef.current = nextEpoch;
+    setSelectionEpoch(nextEpoch);
+    setSituacaoId(nextId);
+    setSelected(null);
+    setSelectedClienteId(null);
+  }, [situacaoId, proposalMode]);
+
+  const onSituacaoTabListKeyDown = useCallback((event) => {
+    const blockedIds = proposalMode
+      ? CENTRAL_VENDAS360_SITUACOES.map((s) => s.id).filter((id) => id !== CENTRAL_VENDAS360_DEFAULT_SITUACAO)
+      : [];
+    const target = resolveCentralSituacaoKeyboardTarget({
+      key: event.key,
+      situacaoIds: CENTRAL_VENDAS360_SITUACOES.map((s) => s.id),
+      currentId: situacao.id,
+      blockedIds,
+    });
+    if (!target) return;
+    event.preventDefault();
+    selectSituacao(target);
+    const btn = event.currentTarget?.querySelector?.(`[data-action="central360-situacao-${target}"]`);
+    if (btn && typeof btn.focus === 'function') btn.focus();
+  }, [proposalMode, situacao.id, selectSituacao]);
+
   useEffect(() => {
     if (canViewDocument) return;
     // Revogação encerra a geração, mesmo se a permissão voltar no mesmo contexto.
@@ -242,14 +275,21 @@ export default function CentralVendas360Shell({
   // Token vivo: Comercial pode não passar sessionToken (Bugbot) — ler sessão canônica.
   const sessionIdentity = rest.sessionToken || readErpHttpSession()?.token || null;
 
-  // Security: grupo/empresa/ator/sessão — limpar pagamento-resumo e Cliente360 (≠ só situação).
+  // Security: grupo/empresa/ator/sessão — limpar seleção, Cliente360 e filtros do shell
+  // (CPA↔3Z não pode herdar busca/responsável/período/situação do contexto anterior).
   useEffect(() => {
     const nextEpoch = selectionEpochRef.current + 1;
     selectionEpochRef.current = nextEpoch;
     setSelectionEpoch(nextEpoch);
     setSelected(null);
     setSelectedClienteId(null);
-  }, [groupId, empresaId, actorId, sessionIdentity]);
+    setUniversalSearch('');
+    setPeriodoFilter('todos');
+    setResponsavelFilter('');
+    if (!proposalMode) {
+      setSituacaoId(CENTRAL_VENDAS360_DEFAULT_SITUACAO);
+    }
+  }, [liveGroupId, liveEmpresaId, actorId, sessionIdentity, proposalMode]);
 
   const openHub = () => {
     void import('@/pages/HubAtendimento').then((mod) => {
@@ -472,6 +512,7 @@ export default function CentralVendas360Shell({
               placeholder="Buscar por código, nome do cliente, CNPJ ou nº orçamento/pedido…"
               className="pl-8 bg-white border-sky-100"
               aria-label="Pesquisa universal da Central por código e nome"
+              data-action="central360-filtro-busca"
               maxLength={80}
             />
           </div>
@@ -499,7 +540,7 @@ export default function CentralVendas360Shell({
             <select
               aria-label="Filtrar empresa autorizada na Central 360"
               data-action="central360-filtro-empresa"
-              value={empresaId || ''}
+              value={liveEmpresaId || ''}
               onChange={(e) => {
                 if (e.target.value) selecionarEmpresa(e.target.value);
               }}
@@ -599,7 +640,14 @@ export default function CentralVendas360Shell({
       )}
 
       {/* Situações */}
-      <div className="flex flex-wrap items-center gap-1.5 mb-2" role="tablist" aria-label="Situações" data-block="central360-situacoes">
+      <div
+        className="flex flex-wrap items-center gap-1.5 mb-2"
+        role="tablist"
+        aria-label="Situações"
+        data-block="central360-situacoes"
+        data-situacao-ativa={situacao.id}
+        onKeyDown={onSituacaoTabListKeyDown}
+      >
         {CENTRAL_VENDAS360_SITUACOES.map((s) => {
           const active = situacao.id === s.id;
           const blocked = proposalMode && s.id !== CENTRAL_VENDAS360_DEFAULT_SITUACAO;
@@ -612,17 +660,10 @@ export default function CentralVendas360Shell({
               className={active ? 'bg-sky-700 hover:bg-sky-800' : 'bg-white border-sky-100'}
               role="tab"
               aria-selected={active}
+              tabIndex={active ? 0 : -1}
               disabled={blocked}
               data-action={`central360-situacao-${s.id}`}
-              onClick={() => {
-                if (blocked) return;
-                const nextEpoch = selectionEpochRef.current + 1;
-                selectionEpochRef.current = nextEpoch;
-                setSelectionEpoch(nextEpoch);
-                setSituacaoId(s.id);
-                setSelected(null);
-                setSelectedClienteId(null);
-              }}
+              onClick={() => selectSituacao(s.id)}
             >
               {s.label}
             </Button>
