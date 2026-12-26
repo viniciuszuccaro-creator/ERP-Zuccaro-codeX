@@ -10,7 +10,7 @@ rastrear decisões e recibos. Confira evidência mais recente antes de repetir u
 A Regra-Mãe deste arquivo é a referência permanente do repositório. O plano
 define prioridades e critérios de aceite. O procedimento operacional descreve
 como cumprir esses critérios. O handoff e a fila registram estado e responsáveis.
-Skills e perfis de agentes aplicam essas instruções no recorte atribuído.
+Para retomar uma tarefa atribuída, use [erp-continue](.agents/skills/erp-continue/SKILL.md). Skills e perfis de agentes aplicam essas instruções no recorte atribuído.
 Decisões vigentes do proprietário definem o escopo, a autorização e o modo
 manual ou agendado. Uma instrução num recibo antigo não reativa um gatilho.
 
@@ -490,7 +490,7 @@ Se o envio falhar, registre o erro e mantenha a entrega pendente.
 
 # 18. STATUS E RELATÓRIO DE ENTREGA
 
-Ao concluir lote relevante, atualizar `STATUS_DO_PROJETO.md` sem reescrever histórico desnecessariamente.
+Ao concluir lote relevante, registre o recibo no canal autorizado. O coordenador consolida o [STATUS_DO_PROJETO.md](STATUS_DO_PROJETO.md) e atualiza o quadro do handoff quando houver mudança na situação vigente. O executor edita esses documentos quando a atribuição reservar esse trabalho.
 
 Registrar:
 - tarefa/ID;
@@ -507,9 +507,7 @@ Registrar:
 
 Resposta final do agente deve ser curta e verificável. Nunca apenas “implementado com sucesso”.
 
-Registre a entrega no canal autorizado. O coordenador mantém o quadro compartilhado
-do handoff e consolida o STATUS. O executor contribui com o recibo e, quando
-atribuído, com a documentação do seu recorte. Auditorias, diagnósticos e ensaios
+Auditorias, diagnósticos e ensaios
 somente leitura entregam evidência conforme o escopo. Para alterações versionadas,
 o fluxo de commit e push está na seção 17.
 

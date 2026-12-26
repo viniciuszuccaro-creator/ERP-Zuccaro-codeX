@@ -29,7 +29,10 @@ jobs:
           tracked = subprocess.check_output(["git", "ls-files", "-z"]).decode().split("\0")
           sources = [
               Path(file) for file in tracked
-              if file in {"README.md", "AGENTS.md", "docs/HANDOFF_ATUAL.md", "docs/EQUIPE_601.md"}
+              if file in {
+                  "README.md", "AGENTS.md", "PLANO_GO_LIVE.md", "PLANO_MELHORIA_ERP_ZUCCARO.md",
+                  "docs/HANDOFF_ATUAL.md", "docs/EQUIPE_601.md", ".cursor/agents/erp-frontend.md",
+              }
               or (file.startswith(".cursor/rules/") and file.endswith(".mdc"))
               or (file.startswith(".agents/skills/") and file.endswith("/SKILL.md"))
           ]
