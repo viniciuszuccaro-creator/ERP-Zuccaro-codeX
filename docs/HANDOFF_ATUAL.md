@@ -16,3 +16,10 @@ recibos no [STATUS_DO_PROJETO](../STATUS_DO_PROJETO.md). O STATUS também indica
 
 Procedimentos: [publicação e retorno](OPERACAO_DEV_VPS.md#publicação-e-retorno-na-vps-teste),
 [migração e conciliação](../PLANO_GO_LIVE.md#migração-e-conciliação-do-legado).
+
+## Notas preservadas da PR #635
+
+## Vendas — exibição de valor e ticket em centavos (03/12/2026)
+
+- Nuvem, branch `codex/vendas-ticket-centavos`, base `286f3bc3`. O clone solicitou o mesmo resumo nas três telas. O valor `150.125000` podia aparecer como R$ 150,125 no Corporativo e em Vendas, enquanto o Dashboard exibia R$ 150,13. Os cartões de valor e ticket agora reutilizam o formatador do Dashboard. A precisão do contrato da API e as séries dos gráficos permanecem preservadas. Passaram 29 testes locais, incluindo Dashboard montado no Chromium.
+- Próximo HD Externo: concluir a conferência autenticada do clone em Grupo CPA e nos filtros CPA e 3Z. Nuvem acompanha o CI do recorte antes de compor a candidata geral.
