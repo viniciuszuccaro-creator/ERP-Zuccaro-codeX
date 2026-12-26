@@ -16,3 +16,8 @@ recibos no [STATUS_DO_PROJETO](../STATUS_DO_PROJETO.md). O STATUS também indica
 
 Procedimentos: [publicação e retorno](OPERACAO_DEV_VPS.md#publicação-e-retorno-na-vps-teste),
 [migração e conciliação](../PLANO_GO_LIVE.md#migração-e-conciliação-do-legado).
+
+## Notas preservadas da PR #739
+
+## Legado — correção de nomes de clientes inativos em 13/12/2026 (#601, pedido 7681012684)
+Nuvem — conferir no CI a rejeição de nova correção divergente com o mesmo UUID em caixa invertida e impressão digital atual, sem nova escrita, e a reversão que restaura o nome e mantém o cadastro inativo. Conciliar estes registros com a composição da integração. HD Externo — sem ação neste lote. Não houve carga, publicação ou aceite na HML.
