@@ -19003,3 +19003,14 @@ Correção no existente: `mapRegiaoToForm` + versão `updated_at ?? updated_date
 Próximo independente (sem esperar leitores): continua matriz — HistóricoProdutos ainda `filterInContext("Pedido")` em HTTP; OperadorCaixa/CondicaoComercialForm sem reopen canônico. Coordenar leitores com Codex quando publicar.
 (Atualizado 2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #553
+
+## Notas preservadas da PR #553
+## CURSOR — SugestorCanalInteligente escopo/KPI (2026-11-05 America/Sao_Paulo)
+| **Branch** | `cursor/comercial-sugestor-canal-scope-392b` ← #401 |
+| **Código** | Remove `initialData:[]` + Pedido.filter/Cliente.get; `filterInContext`; cache; STALE; loading/erro ≠ zero |
+| **Testes** | `tests/comercial-sugestor-canal-scope.test.js` **4 PASS** |
+| **Tip CI** | **`cbb3ec6dc`** · **CI SUCCESS** 6/6 |
+| **Fila** | #549–#551/#553 SUCCESS · #552 tip `47dc03eeb` remainder em CI · FF #401 aguarda Codex |
+| Fora | merge/deploy · VPS · seed |
