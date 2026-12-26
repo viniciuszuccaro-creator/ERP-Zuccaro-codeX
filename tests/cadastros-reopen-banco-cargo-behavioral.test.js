@@ -9,7 +9,7 @@ import * as policy from '../src/components/cadastros/cadastroReopenPolicy.js';
  * Monta BancoForm / CargoForm reais (não Representante).
  * Contraprova P1: dirty refresh, switch-reject e submit pelo boundId.
  */
-async function mountForm(relPath, { initial, namePlaceholder, getValue, initialProp = 'item' }) {
+async function mountForm(relPath, { initial, namePlaceholder, nameId, getValue, initialProp = 'item' }) {
   const formSource = await readFile(new URL(`../${relPath}`, import.meta.url), 'utf8');
   const hookSource = await readFile(new URL('../src/components/cadastros/useCadastroReopenOnIdentity.js', import.meta.url), 'utf8');
   const compile = (source) => ts.transpileModule(source, {
@@ -145,6 +145,7 @@ async function mountForm(relPath, { initial, namePlaceholder, getValue, initialP
     scheduled.splice(0).forEach((fn) => fn());
     return tree;
   };
+  const findInputById = (id) => walk(tree).find((n) => n.type === 'Input' && n.props?.id === id);
   const findInput = (placeholder) => walk(tree).find((n) => n.type === 'Input' && n.props?.placeholder === placeholder);
   render();
   render();
@@ -153,7 +154,8 @@ async function mountForm(relPath, { initial, namePlaceholder, getValue, initialP
     findInput,
     confirms,
     setConfirm(result) { sandbox.__confirmResult = result; },
-    getName: () => getValue(findInput(namePlaceholder)),
+    findInputById,
+    getName: () => getValue(nameId ? findInputById(nameId) : findInput(namePlaceholder)),
     walk: () => walk(tree),
   };
 }
@@ -280,11 +282,10 @@ test('DepartamentoForm: switch-reject — submit usa boundId A', async () => {
   const submitted = [];
   const h = await mountForm('src/components/cadastros/DepartamentoForm.jsx', {
     initial: deptInitial,
-    namePlaceholder: 'Comercial, TI, RH...',
+    nameId: 'departamento-nome',
     getValue: (input) => input?.props?.value,
   });
-  // Departamento may use nome field - find first text input with value
-  const nomeInput = h.findInput('Comercial, TI, RH...');
+  const nomeInput = h.findInputById('departamento-nome');
   assert.ok(nomeInput, 'campo nome departamento');
   nomeInput.props.onChange({ target: { value: 'Rascunho A' } });
   h.setConfirm(false);
@@ -304,11 +305,11 @@ test('UnidadeMedidaForm: render + switch-reject boundId', async () => {
   const submitted = [];
   const h = await mountForm('src/components/cadastros/UnidadeMedidaForm.jsx', {
     initial: unidadeInitial,
-    namePlaceholder: 'Quilograma, Metro, Unidade...',
+    nameId: 'unidademedida-nome-completo',
     getValue: (input) => input?.props?.value,
   });
   assert.equal(h.getName(), 'Quilograma');
-  h.findInput('Quilograma, Metro, Unidade...').props.onChange({ target: { value: 'Rascunho A' } });
+  h.findInputById('unidademedida-nome-completo').props.onChange({ target: { value: 'Rascunho A' } });
   h.setConfirm(false);
   h.render({
     item: { id: 'u2', codigo: '000002', sigla: 'MT', nome_completo: 'Metro', updated_date: '2026-01-02T00:00:00Z', ativo: true },
@@ -336,11 +337,11 @@ test('FormaPagamentoForm: load + dirty refresh + switch-reject boundId (prova pr
   const submitted = [];
   const h = await mountForm('src/components/cadastros/FormaPagamentoForm.jsx', {
     initial: formaInitial,
-    namePlaceholder: 'Ex: PIX, Boleto 30 dias',
+    nameId: 'formapagamento-descricao',
     getValue: (input) => input?.props?.value,
   });
   assert.equal(h.getName(), 'PIX Vista');
-  h.findInput('Ex: PIX, Boleto 30 dias').props.onChange({ target: { value: 'Rascunho PIX' } });
+  h.findInputById('formapagamento-descricao').props.onChange({ target: { value: 'Rascunho PIX' } });
   h.setConfirm(false);
   h.render({
     item: {
