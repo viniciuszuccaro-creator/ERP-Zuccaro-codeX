@@ -8605,3 +8605,9 @@ Pacote indep.: `RegiaoAtendimentoForm` — reopen HTTP `updated_at`, `mapRegiaoT
 ## CURSOR — ParamOrigem sky+ID (2026-10-29 12:25 America/Sao_Paulo)
 - Branch `cursor/cadastros-param-origem-sky-392b` ← #415: ParametroOrigemPedido sky+ID.
 - #414/#415 CI SUCCESS; pareceres Codex pendentes. Sem merge/deploy/VPS write.
+
+## Notas preservadas da PR #417
+
+## CURSOR — ApiExterna+ChatbotCanal sky (2026-10-29 12:42 America/Sao_Paulo)
+- Branch `cursor/cadastros-apiexterna-canal-sky-392b` ← #416.
+- #414 P1/P2 tip `532ac595a` em CI/parecer. Sem merge/VPS write.

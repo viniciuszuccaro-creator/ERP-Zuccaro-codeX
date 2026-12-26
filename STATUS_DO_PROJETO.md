@@ -18688,3 +18688,13 @@ Próximo independente (sem esperar leitores): continua matriz — HistóricoProd
 | **#401** | estável · demo≠E2E |
 **Próximo:** CI deste tip · pareceres #414/#415. Sem merge/deploy.
 (2026-10-29 12:25 America/Sao_Paulo)
+
+## Notas preservadas da PR #417
+
+## CURSOR — VIGENTE (ApiExterna+ChatbotCanal sky) (2026-10-29 12:42 America/Sao_Paulo)
+| **Branch** | `cursor/cadastros-apiexterna-canal-sky-392b` ← #416 |
+| **Escopo** | sky+ID ApiExternaForm + ChatbotCanalForm |
+| **#414** | tip `532ac595a` P1/P2 — CI/parecer |
+| **#401** | estável · demo persistência pedida |
+**Evidência:** `docs/evidence/cadastros-apiexterna-canal-sky-20261029.txt`
+(2026-10-29 12:42 America/Sao_Paulo)
