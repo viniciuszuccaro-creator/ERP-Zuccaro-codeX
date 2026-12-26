@@ -18,7 +18,7 @@ import {iaResponseValidationRemainder} from './helpers/iaResponseValidationRemai
 import {readBoundaryRemainder} from './helpers/readBoundaryRemainder.js';
 import {componentContractRemainder} from './helpers/componentContractRemainder.js';
 
-const localizedDeliveryLabels = {
+const reviewedPresentationHunks = {
   'src/components/expedicao/DetalhesEntregaView.jsx': [
     ['Seu perfil não tem permissão para alterar entregas.', 'Seu perfil nao tem permissao para alterar entregas.'],
     ['>Observações</Label>', '>Observacoes</Label>'],
@@ -63,6 +63,16 @@ const localizedDeliveryLabels = {
     ['<Label htmlFor="relatorioslogistic-periodo-fim">Periodo Fim</Label>', '<Label>Periodo Fim</Label>'],
     ['<Input id="relatorioslogistic-periodo-fim"', '<Input'],
   ],
+  'src/components/chatbot/MonitorSLA.jsx': [
+    ['confirme permissão de atendimento para monitorar SLA.', 'confirme permissao de atendimento para monitorar SLA.'],
+    [' aria-label="Progresso da meta de SLA"', ''],
+    [' aria-label="Progresso da meta de SLA (2)"', ''],
+  ],
+  'src/components/chatbot/ChatbotFilaEspera.jsx': [
+    ['Sem permissão para assumir conversa.', 'Sem permissao para assumir conversa.'],
+    ['confirme permissão de atendimento para visualizar a fila.', 'confirme permissao de atendimento para visualizar a fila.'],
+    ['<p role="status" aria-live="polite">Nenhuma conversa aguardando atendimento', '<p>Nenhuma conversa aguardando atendimento'],
+  ],
 };
 
 const fixtures=JSON.parse(readOrganizacionalSource('tests/fixtures/date-arithmetic-stage21.json','utf8'));
@@ -76,8 +86,8 @@ for(const fixture of fixtures) test(`${fixture.file}: exact timestamp edits pres
   source=metricReportRemainder(fixture.file,boletoSourceRemainder(fixture.file,source));
   if(fixture.file==='src/components/rh/PontoTab.jsx')source=partialInputRemainder(fixture.file,source);
   if(fixture.file==='src/components/financeiro/contas-receber/TabelaReceber.jsx') source=consumerWindowRemainder(fixture.file,source);
-  for (const [current, historical] of localizedDeliveryLabels[fixture.file] ?? []) {
-    assert.equal(source.split(current).length - 1, 1, 'Localized delivery label occurrence count');
+  for (const [current, historical] of reviewedPresentationHunks[fixture.file] ?? []) {
+    assert.equal(source.split(current).length - 1, 1, 'Reviewed presentation hunk occurrence count');
     source = source.replace(current, historical);
   }
   const ast=ts.createSourceFile(fixture.file,source,ts.ScriptTarget.Latest,true,ts.ScriptKind.JSX);
