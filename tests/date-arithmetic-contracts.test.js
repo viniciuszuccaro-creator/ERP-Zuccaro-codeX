@@ -141,6 +141,13 @@ const reviewedPresentationHunks = {
     [' aria-label="Abas de relatórios de estoque"', ''],
     [' role="status" aria-live="polite">Nenhum item parado!</p>', '>Nenhum item parado!</p>'],
   ],
+  'src/components/financeiro/contas-receber/TabelaReceber.jsx': [
+    ['onSortChange = undefined,\n  focusedRowId = null,', 'onSortChange = undefined'],
+    ['\n          focusedRowId={focusedRowId}', ''],
+    [' role="status" aria-live="polite" data-testid="financeiro-receber-lista-vazia"', ''],
+    ['<DollarSign className="w-16 h-16 mx-auto mb-4 opacity-30" aria-hidden />', '<DollarSign className="w-16 h-16 mx-auto mb-4 opacity-30" />'],
+    ['<p role="status" aria-live="polite">Nenhuma conta a receber encontrada</p>', '<p>Nenhuma conta a receber encontrada</p>'],
+  ],
 };
 
 const fixtures=JSON.parse(readOrganizacionalSource('tests/fixtures/date-arithmetic-stage21.json','utf8'));
@@ -153,13 +160,13 @@ for(const fixture of fixtures) test(`${fixture.file}: exact timestamp edits pres
   let source=queryKeyMigrationRemainder(fixture.file,primitiveUiBoundaryRemainder(fixture.file,iaResponseValidationRemainder(fixture.file,readBoundaryRemainder(fixture.file,componentContractRemainder(fixture.file,portalReadRemainder(fixture.file,organizacionalSourceForPath(fixture.file,runtimeProofSource(fixture.file))))))));
   source=metricReportRemainder(fixture.file,boletoSourceRemainder(fixture.file,source));
   if(fixture.file==='src/components/rh/PontoTab.jsx')source=partialInputRemainder(fixture.file,source);
-  if(fixture.file==='src/components/financeiro/contas-receber/TabelaReceber.jsx') source=consumerWindowRemainder(fixture.file,source);
   for (const [current, historical] of reviewedPresentationHunks[fixture.file] ?? []) {
     const lineEnding = source.includes('\r\n') ? '\r\n' : '\n';
     const currentHunk = current.replaceAll('\n', lineEnding);
     assert.equal(source.split(currentHunk).length - 1, 1, current);
     source = source.replace(currentHunk, historical.replaceAll('\n', lineEnding));
   }
+  if(fixture.file==='src/components/financeiro/contas-receber/TabelaReceber.jsx') source=consumerWindowRemainder(fixture.file,source);
   const ast=ts.createSourceFile(fixture.file,source,ts.ScriptTarget.Latest,true,ts.ScriptKind.JSX);
   assert.equal(ast.parseDiagnostics.length,0);
   const replacements=new Map();
