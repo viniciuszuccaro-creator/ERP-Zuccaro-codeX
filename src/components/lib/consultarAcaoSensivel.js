@@ -9,3 +9,17 @@ export async function consultarAcaoSensivel(request, invoke, isCurrent) {
     return false;
   }
 }
+
+
+// Só compara a identidade capturada durante a consulta. Nada vai para cache ou requisição.
+export function lerIdentidadeSessao() {
+  try {
+    const storage = typeof window === 'undefined' ? null : window.localStorage;
+    return JSON.stringify([
+      storage?.getItem('erp_runtime_scope'),
+      storage?.getItem('base44_access_token'),
+    ]);
+  } catch {
+    return null;
+  }
+}

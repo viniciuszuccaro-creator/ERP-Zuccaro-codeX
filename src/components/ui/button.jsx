@@ -4,13 +4,12 @@ import { cva } from "class-variance-authority";
 
 import { cn } from "@/lib/utils"
 import { base44 } from "@/api/base44Client";
-import { resolveErpAuthSessionToken } from "@/api/httpApiClient";
 import { toast } from "sonner";
 import usePermissions from "@/components/lib/usePermissions";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { buildSensitiveGuardRequest } from "@/components/lib/sensitiveActionGuardPolicy";
 
-import { consultarAcaoSensivel } from "@/components/lib/consultarAcaoSensivel";
+import { consultarAcaoSensivel, lerIdentidadeSessao } from "@/components/lib/consultarAcaoSensivel";
 
 const buttonVariants = cva(
   "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
@@ -125,14 +124,14 @@ function withUIAudit(props, guardIdentityRef) {
     if (isSensitive) {
       const request = buildRequest();
       const identity = guardIdentityRef.current;
-      const token = resolveErpAuthSessionToken();
+      const sessao = lerIdentidadeSessao();
       const allowed = await consultarAcaoSensivel(
         request,
         (payload) => base44.functions.invoke('entityGuard', payload),
         () => {
           const current = buildRequest();
           return !identity.isLoading && identity === guardIdentityRef.current
-            && token === resolveErpAuthSessionToken()
+            && sessao !== null && sessao === lerIdentidadeSessao()
             && request.payload.scope_type === current.payload.scope_type
             && request.key === current.key;
         },

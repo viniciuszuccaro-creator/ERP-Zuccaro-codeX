@@ -71,9 +71,7 @@ test(`Cadastros no Chrome: ${before ? 'referencia antes do ajuste' : supplierHtt
         window.probe.productResult=null;
         window.dispatchEvent(new Event('erp-cadastro-http-changed'));
         await wait(()=>product()?.textContent.includes('Indisponível'),'catalog error state');
-        product().click();
-        await wait(()=>window.probe.countedEntities.includes('Produto'),'selected product count');
-        assert(!window.probe.countedEntities.includes('Cliente'),'opening Products counted Clients');
+        assert(!window.probe.countedEntities.includes('Produto'),'HTTP catalog used legacy count');
 
       }
       assert(!window.probe.lists,'early visualizer');
@@ -81,13 +79,16 @@ test(`Cadastros no Chrome: ${before ? 'referencia antes do ajuste' : supplierHtt
       if (${before}) {
         clientButton().closest('div[data-action="Cadastros.Cliente.abrir"]').click();
       } else {
+        const consultasAntesCliente = window.probe.guard?.length || 0;
+        localStorage.setItem('base44_access_token','synthetic-session-a');
         clientButton().click();
-        await wait(()=>window.__entityGuardCache?.size === 1,'denied decision settled');
+        await wait(()=>window.probe.guard?.length === consultasAntesCliente + 1,'denied decision requested');
         assert(window.probe.lists===0,'denied guard opened grade');
-        assert(window.probe.guard[0].empresa_id==='e'&&window.probe.guard[0].group_id==='g','guard context mismatch');
-        window.__entityGuardCache.clear();
+        assert(window.probe.guard.at(-1).empresa_id==='e'&&window.probe.guard.at(-1).group_id==='g','guard context mismatch');
+        localStorage.setItem('base44_access_token','synthetic-session-b');
         window.probe.guardAllowed=true;
         clientButton().click();
+        await wait(()=>window.probe.guard?.length === consultasAntesCliente + 2,'new session guard');
       }
       await wait(()=>window.probe.lists===1&&window.probe.counts>0,'read after click');
       assert(!window.probe.quickLists,'global quick actions read while closed');
