@@ -16,3 +16,8 @@ recibos no [STATUS_DO_PROJETO](../STATUS_DO_PROJETO.md). O STATUS também indica
 
 Procedimentos: [publicação e retorno](OPERACAO_DEV_VPS.md#publicação-e-retorno-na-vps-teste),
 [migração e conciliação](../PLANO_GO_LIVE.md#migração-e-conciliação-do-legado).
+
+## Notas preservadas da PR #738
+
+## Legado — revisão de clientes por lote em 13/12/2026 (601, pedido 7680089586)
+Nuvem — conferir no CI a regressão PostgreSQL com lotes de uma linha, hash válido, situação desconhecida e motivo desconhecido ou incompatível. A retomada após perda do recibo permanece coberta. HD Externo — sem ação neste lote. Sem carga, publicação ou aceite.
