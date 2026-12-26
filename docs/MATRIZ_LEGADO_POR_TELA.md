@@ -14,7 +14,7 @@
   - `src/components/cadastros/GerenciarEnderecosClienteForm.jsx` (CRUD de locais em rascunho + commit via API)
   - `src/components/cadastros/ClienteLocaisRevisao.jsx` (revisão de locais recuperados/incompletos)
 - **Adapter / Contrato HTTP:** `src/api/clienteHttpPayload.js` ↔ `server/src/repositories/clienteTypes.ts`, `server/src/repositories/clienteLocalTypes.ts`, `server/src/services/clienteService.ts`, `server/src/services/clienteLocalService.ts`, `server/src/services/clienteLocalBatch.ts`
-- **Status HTTP:** **ATIVO** (`GET/POST/PATCH /api/v1/clientes`, `GET/POST/PATCH /api/v1/clientes/:id/locais`, `POST /api/v1/clientes/:id/locais/sync`, `PUT /api/v1/clientes/:id/contatos`). Candidata `117b6ac0` comprovada 6/6 no clone sintético (`61a6017e`), aguardando publicação em HML pelo HD Externo.
+- **Status HTTP:** **ATIVO** (`GET/POST/PATCH /api/v1/clientes`, `GET/POST/PATCH /api/v1/clientes/:id/locais`, `POST /api/v1/clientes/:id/locais/sync`, `PUT /api/v1/clientes/:id/contatos`). Candidata `117b6ac0` comprovada 6/6 no clone sintético (`61a6017e`) e publicada anteriormente. HML agora serve `f59946e3`; aceite autenticado da grade e do formulário em Grupo CPA, CPA e 3Z ainda pendente.
 
 | Campo de origem (legado) | Campo editável no ERP (tela / BFF) | Perfil autorizado (RBAC) | Validação após salvar | Status / Contrato |
 | --- | --- | --- | --- | --- |
@@ -32,7 +32,7 @@
 
 - **Telas / Componentes oficiais:** `src/components/cadastros/CadastroFornecedorCompleto.jsx` + seções (`FornecedorDadosGeraisSection`, `FornecedorContatoEnderecoSection`, `FornecedorBancarioSection`, `PainelDinamicoFornecedor.jsx`).
 - **Adapter / Contrato HTTP:** `src/api/httpApiClient.js` (`fornecedores.list` e `fornecedores.get`, linhas 1138–1145) ↔ `server/src/api/fornecedorRoutes.ts`, `server/src/repositories/fornecedorTypes.ts`, `server/src/services/fornecedorService.ts`.
-- **Status HTTP:** **SOMENTE LEITURA + IMPORTAÇÃO/REVERSÃO** (`FORNECEDOR_HTTP_READ_ONLY=true` na candidata `117b6ac0`; `fornecedorRoutes.ts:20` proíbe explicitamente usar o contrato reduzido de importação como salvamento geral da UI).
+- **Status HTTP:** **SOMENTE LEITURA + IMPORTAÇÃO/REVERSÃO** (marcador de leitura conferido no runtime HML `f59946e3`; `fornecedorRoutes.ts:20` proíbe explicitamente usar o contrato reduzido de importação como salvamento geral da UI).
 
 | Campo de origem (legado) | Campo editável no ERP (tela / BFF) | Perfil autorizado (RBAC) | Validação após salvar | Status / Contrato |
 | --- | --- | --- | --- | --- |
@@ -73,6 +73,16 @@
 | Endereços da Obra (`obra_locais`) | BFF exige `locais[]` com `cliente_local_id` (UUID já persistido em `cliente_locais`), `uso_na_obra` (`OBRA_USOS`) e exatamente 1 `principal=true` | `vincular-local`, `principal` | Nunca duplicar endereço fora de `cliente_locais`; rejeitar `(cliente_local_id, uso_na_obra)` duplicado | **Alinhado no BFF**; falta seletor na UI |
 | Vínculo `Obra × Empresa` (`obra_empresas`) | BFF: `POST/DELETE/restore /api/v1/clientes/:clienteId/obras/:obraId/empresas/:empresaId` | `vincular-empresa` | Isolamento por Empresa (`3Z` ≠ `CPA`) | **Alinhado no BFF**; pendente confirmação de Empresa/finalidade na fonte legada (EMP03) |
 
+### Obras — contrato para o Antigravity (08/12/2026)
+
+A entrada proposta de gestão fica na Central do Cliente 360, no contexto do Cliente e após a revisão da #651. O seletor do Pedido mantém seu uso operacional. A interface deve chamar o cliente HTTP existente em padrão de sessão e escopo, com um adaptador de Obras em `httpApiClient.js`.
+
+- Listar com `GET /api/v1/clientes/:clienteId/obras`, usando `search`, `limit` e `offset`. No Pedido, usar `operacional=true` com Empresa selecionada. Invalidar a consulta na troca de Cliente, Empresa ou sessão.
+- Criar e editar por `POST` da coleção e `PATCH /:obraId`. Usar IDs persistidos de `cliente_locais` e os vínculos de finalidade do serviço. Atualização de endereço do Cliente usa o fluxo próprio de locais.
+- Vínculos operacionais usam `/empresas/:empresaId` e exigem permissão de vínculo e elegibilidade do Cliente naquela Empresa. A atribuição de EMP03 exige prova nativa. Manter os 84 registros sem Cliente único na conciliação.
+- Após salvar, reler pelo ID e conferir código, endereço principal, Empresa autorizada e recusa com perfil restrito. O Codex verificou 7/7 testes dos contratos existentes, incluindo rollback de auditoria e concorrência de código/endereço principal. Antigravity prepara a ligação da tela. HD Externo confirma origem e vínculos do lote.
+
+
 ---
 
 ## 5. Preços (Tabelas de Preço e Ajustes Históricos)
@@ -101,6 +111,18 @@
 | Título / Parcela (`descricao`, `cliente_id`, `empresa_id`, `valor`, `data_emissao`, `data_vencimento`, `centro_custo_id`, `plano_contas_id`) | `ContaReceberForm.jsx` (`contaReceberSchema.jsx`) — **sem endpoint HTTP em `router.ts`** | `Financeiro.ContaReceber.visualizar` / `criar` / `editar` (fail-closed) | Validar `valor > 0`, `empresa_id` pertencente ao `group_id` autorizado, auditoria e releitura em nova sessão | **Combinar contrato HTTP completo com a Nuvem** antes de migrar a tela |
 | Baixa / Recebimento parcial e quitação (`valor_recebido`, forma de pagamento, data, estorno) | Ações em `ContasReceberTab.jsx` / `CaixaCentralLiquidacao` | `Financeiro.ContaReceber.receber`/`baixar`/`liquidar`, `baixar_multiplos`, `enviar_caixa`, `exportar`; segregação de funções (criador ≠ aprovador/baixa quando política exigir) | Reenvio idempotente sem duplicata; estorno preserva histórico sem delete físico; saldo zero confirmado em nova sessão | **Combinar contrato HTTP + RBAC com a Nuvem** |
 | Chaves legadas de Boleto (remessa/retorno bancário) e Cartão (operadora + parcela; `7.130` títulos + `367` parcelas EMP03) | Campos de conciliação/identidade externa — **ausentes** no schema da UI | Permissão específica de conciliação/migração | Conciliação de eventos, estornos e saldo antes de qualquer carga | **Bloqueado por fonte nativa + contrato BFF** |
+
+### Carteira SCI e Comercial 360 — fronteira do contrato (08/12/2026)
+
+| Operação | Contrato e prova |
+| --- | --- |
+| Título vinculado a Pedido | O fluxo Comercial 360 já usa `GET /api/v1/pedidos/:id/titulos` e `POST /api/v1/pedidos/:id/titulos/baixa`. A baixa recebe `parcela`, identificador `evento` e `valor` decimal. Exige empresa e permissão efetivas. Reenvio com o mesmo evento e valor relê os títulos. Valor divergente para o mesmo evento ou acima do saldo gera conflito. |
+| Carteira histórica | Preparar a prévia somente após o relatório nativo do SCI por empresa, modalidade e corte conforme o [mapa canônico](LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md). Resolver o Cliente pelo ID mestre e vincular Pedido apenas com prova. Parcelas sem vínculo e chaves ambíguas ficam em revisão, com valor e motivo preservados no canal privado. |
+| Estorno e conciliação | O endpoint de baixa de Pedido não cobre estorno. O contrato para a carteira precisa registrar o estorno com referência à baixa original, preservar a auditoria e reconciliar os totais no corte. Confirmar como boleto e cartão identificam eventos antes de decidir a representação persistida. |
+| Aceite | No Comercial 360, conferir baixa parcial, quitação, saldo zero após nova sessão e reenvio sem duplicidade em CPA e 3Z. Na carteira SCI, comparar totais por empresa e modalidade e validar acesso restrito antes de ligar a UI. |
+
+No backend atual, passaram 13/13 testes sintéticos de leitura de títulos e composição Comercial–Expedição. O aceite autenticado da jornada completa continua pendente. HD Externo obtém o relatório SCI. Codex prepara a prévia e o contrato da carteira após conciliar a fonte. Antigravity reutiliza o formulário oficial após esse contrato.
+
 
 ---
 
