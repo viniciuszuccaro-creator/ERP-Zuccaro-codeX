@@ -19003,3 +19003,17 @@ Correção no existente: `mapRegiaoToForm` + versão `updated_at ?? updated_date
 Próximo independente (sem esperar leitores): continua matriz — HistóricoProdutos ainda `filterInContext("Pedido")` em HTTP; OperadorCaixa/CondicaoComercialForm sem reopen canônico. Coordenar leitores com Codex quando publicar.
 (Atualizado 2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #498
+
+## Notas preservadas da PR #498
+## CURSOR — #498 Estoque Produtos uniqueKey CI SUCCESS (2026-11-04 America/Sao_Paulo)
+| **PR** | [#498](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/498) `cursor/estoque-produtos-uniquekey-392b` |
+| **Tip** | código `49b7cda48` · pin `07e6493e4` · docs **`3391ec550`** · CI SUCCESS 6/6 |
+| **Código** | ProdutosTab uniqueKey create/dashboard/conversão/import · product-query + runtime-proof |
+| **Paralelos verdes** | #491–#497 · #482 · #490 |
+| **Candidata #401** | tip `b888b2c00` — **sem** estas keys |
+| **Homolog 100** | BLOCKED — API/tela; sem dados públicos |
+| **Incorporação** | seletiva na #401 **somente após aceite** Codex |
+| Classificação | navegação · registros intocados |
+| Fora | merge/deploy · seed · Base44 |
