@@ -13572,3 +13572,27 @@ Diagnóstico: tip #165 verde; canônico tinha só resumo texto; PDF Orçamento j
 ### Desbloqueios futuros
 CostPort real · anexos pós-coordenação · provedor pagamento · autorização tip-port #178 · apply mig 032 em ambiente autorizado.
 | Parecer | **BLOCKED** — lotes tip-seguros Comercial 360 **esgotados** (desbloqueado por revisão → crédito precisão) |
+
+## Notas preservadas da PR #187
+
+## AUTÔNOMO — tip #186 CI SUCCESS + wire caixa tabs CR/CP (2026-09-30T12:35Z)
+| Tip anterior | **#186** CreditPort precisão CI SUCCESS |
+| Choice | Fechar ressalva #181: tabs CR/CP usam `assertTitulosProntosParaCaixa` + `groupId&&empresaId`; vínculo exige `pedido.group_id` |
+| Branch | `cursor/comercial360-onda6-caixa-tabs-wire-tip-392b` |
+| Draft PR | **#187** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/187 |
+| Escopo | ContasReceberTab/ContasPagarTab; `PEDIDO_VINCULO_SEM_GRUPO`; source-match testes |
+| Próximo | CI; depois polish data-entrega/print-snapshot ou BLOCKED residual |
+## REVISÃO IMPLANTAÇÕES — tip Cursor (atualizada pós-exploradores) (2026-09-30T12:35Z)
+Fontes: [Revisar tip Onda6 #180-184](bc-fae4c456-1c96-5a07-9431-a8f8d0f217f3) · [Revisar tip Onda4-5 UX](bc-2b47b46d-a810-5eed-87a4-557c40ec6f36)
+| Faixa | Parecer | Notas |
+| Onda 4/5 polish #154–#174 | **COM_RESSALVA** | Gaps: RETIRADA×data entrega; calendário UTC vs local; print/share sem snapshot_gap; RBAC print soft→canView |
+| #180 CreditPort+032 | **APTA_TIP** | Precisão ≤6 fechada em **#186** |
+| #181 EnviarParaCaixa | **COM_RESSALVA→fechando** | Componente tip ok; tabs CR/CP sem policy → lote tip atual |
+| #182 CR↔Pedido | **APTA_TIP** | `group_id` soft → endurecido no lote atual |
+| #183 Liquidar | **APTA_TIP** | — |
+| #184 margem port | **APTA_TIP** | — |
+| #186 crédito precisão | **APTA_TIP** | CI SUCCESS |
+**Próximos tip-seguros residuais:** data entrega Pedido local+RETIRADA; print/share+snapshot_gap; audit `aprovar-credito`.  
+**BLOCKED:** CostPort real · anexos #50/#59–62 · provedor · tip-port #178.
+| Testes | comercial-onda6-credito-pedido 9/9; CI SUCCESS |
+| Próximo | Wire tabs CR/CP caixa (fechando #181) |

@@ -1308,3 +1308,12 @@ Draft PR **#186** — CreditPort `toMicros` ≤6 (paridade #184). Base tip #184.
 #153 HEAD=`12c37e8b`. CI em curso.
 BLOCKED: CostPort real / anexos pós-Codex / provedor / tip-port #178 autorizado (parcialmente desbloqueado por crédito precisão na revisão).
 #153 HEAD=`12c37e8b`. Sem merge/VPS.
+
+## Notas preservadas da PR #187
+
+## AUTÔNOMO — tip wire caixa tabs CR/CP (2026-09-30T12:35Z)
+#186 CI SUCCESS. Branch `cursor/comercial360-onda6-caixa-tabs-wire-tip-392b` empilhada em #186:
+Draft PR **#187** — tabs CR/CP + `assertTitulosProntosParaCaixa` + `groupId&&empresaId`; vínculo exige `pedido.group_id`.
+Revisão: [Onda6](bc-fae4c456-1c96-5a07-9431-a8f8d0f217f3) · [Onda4-5](bc-2b47b46d-a810-5eed-87a4-557c40ec6f36). Sem merge/VPS. CI em curso.
+Revisão tip #154–#184: atualizada pós-exploradores. Draft PR **#186** CI SUCCESS — CreditPort `toMicros` ≤6.
+#153 HEAD=`12c37e8b`.
