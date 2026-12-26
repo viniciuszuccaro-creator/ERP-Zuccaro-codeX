@@ -13328,3 +13328,9 @@ Próximo: export CSV stub lista **ou** PDF/anexo sem colisão. Sem merge/VPS.
 ## AUTÔNOMO — #162 observações limit UX (2026-09-29T22:25Z approx → 2026-09-29T22:23Z)
 Tip empilhada em #161: gate fail-closed Observações (max 1000 + contador) Orçamento/Pedido.
 Sem migration. Sem merge/VPS. Continuando Comercial 360.
+
+## Notas preservadas da PR #163
+
+## AUTÔNOMO — #163 export CSV página (2026-09-29T22:30Z)
+Tip empilhada em #162: CSV da página atual Orçamento/Pedido (fail-closed; não é export server-side).
+#162 observações limit CI SUCCESS. Sem merge/VPS. Continuando.
