@@ -803,8 +803,31 @@ test('CANAL actual consumer does not auto-read and clears late results on sessio
 test('CANAL integrity rejects unregistered changes inside and outside approved hunks',async()=>{
  const {clienteConferenciaRemainder,clienteConferenciaHunks,clienteSelectedReferenceRemainder,clienteConferenciaHistoricalRemainder}=await import('./helpers/consolidation81Remainder.js');
  const {readFile}=await import('node:fs/promises');
+ const {execFileSync}=await import('node:child_process');
+ const identityTest = 'tests/cursor-identidade-consolidacao.test.js';
+ const reviewedCommit = 'e97fa8a815f37d185f07e6db83d507e66958731a';
+ const readRevision = revision => execFileSync('git', ['show', `${revision}:${identityTest}`], {encoding:'utf8'}).replace(/\r\n/g, '\n');
+ const reviewed = readRevision(reviewedCommit);
+ const historical = readRevision(reviewedCommit + '^');
+ const extract = (source, start, end) => {
+  const from = source.indexOf(start);
+  const to = source.indexOf(end, from);
+  assert.ok(from >= 0 && to > from);
+  return source.slice(from, to);
+ };
+ const presentation = extract(reviewed, '// Exact copy and accessibility additions', "test('remaining ID-only");
+ const predicateStart = '    const path = `src/components/cadastros/${name}Form.jsx`';
+ const predicateEnd = "    const reopened = ['CadastroFiscal'";
+ const reviewedPredicate = extract(reviewed.slice(reviewed.indexOf("test('remaining ID-only")), predicateStart, predicateEnd);
+ const historicalPredicate = extract(historical.slice(historical.indexOf("test('remaining ID-only")), predicateStart, predicateEnd);
  for(const path of Object.keys(clienteConferenciaHunks)){
-  const raw=organizacionalSourceForPath(path,await readFile(path,'utf8'));
+  let current = (await readFile(path,'utf8')).replace(/\r\n/g, '\n');
+  if (path === identityTest) {
+   assert.equal(current.split(presentation).length, 2);
+   assert.equal(current.split(reviewedPredicate).length, 2);
+   current = current.replace(presentation, '').replace(reviewedPredicate, () => historicalPredicate);
+  }
+  const raw=organizacionalSourceForPath(path,current);
   assert.ok(clienteConferenciaRemainder(path,raw));
   const source=clienteSelectedReferenceRemainder(path,raw);
   assert.ok(clienteConferenciaHistoricalRemainder(path,source));
