@@ -38,10 +38,10 @@ export default function Cadastros() {
   const acordeonAntesDaBuscaRef = useRef(null);
   const queryClient = useQueryClient();
   const { windows, activeWindowId } = useWindowManager();
-  const janelaCadastroAtiva = windows.find(window =>
-    window.id === activeWindowId && !window.isMinimized &&
-    /^Cadastros\..+\.visualizador$/.test(window.uniqueKey || ""));
-  const cadastroSelecionado = Boolean(janelaCadastroAtiva);
+  const janelaAtiva = windows.find(window => window.id === activeWindowId && !window.isMinimized);
+  const entidadeSelecionada = /^Cadastros\.(.+)\.visualizador$/.exec(janelaAtiva?.uniqueKey || "")?.[1];
+  const janelaCadastroAtiva = entidadeSelecionada ? janelaAtiva : null;
+  const cadastroSelecionado = Boolean(entidadeSelecionada);
   const openTimingKind = janelaCadastroAtiva?.props?.openTimingKind || null;
   const openTimingMs = Number.isFinite(janelaCadastroAtiva?.props?.openTimingMs)
     ? janelaCadastroAtiva.props.openTimingMs
@@ -58,14 +58,13 @@ export default function Cadastros() {
     countsUnavailable,
     countsPartial,
     missing: countsMissing,
-  } = useCadastrosAllCounts(podeVerCadastros && cadastroSelecionado && abaGerenciamento === "cadastros" ? acordeonAberto : []);
-  const { empresaAtual, grupoAtual, contexto, createInContext, isLoading: contextoLoading } = useContextoVisual();
+  } = useCadastrosAllCounts(podeVerCadastros && cadastroSelecionado && abaGerenciamento === "cadastros" ? acordeonAberto : [], entidadeSelecionada);
+  const { empresaAtual, grupoAtual, contexto, createInContext, isLoading: contextoLoading, contextoValido: contextoAtivo } = useContextoVisual();
   const { user } = useUser();
   const { toast } = useToast();
   const groupId = grupoAtual?.id || empresaAtual?.group_id || null;
   const empresaId = empresaAtual?.id || null;
   const podeVerAppsExternos = isAdmin?.() || hasPermission("Sistema", "Integracoes", "visualizar") || hasPermission("Sistema", "Integracoes", "ver");
-  const contextoAtivo = Boolean(empresaAtual?.id || grupoAtual?.id);
   const contextoCarregando = Boolean(contextoLoading);
   const escopoLabel = contexto === "grupo"
     ? `Grupo: ${grupoAtual?.nome_do_grupo || grupoAtual?.nome || grupoAtual?.nome_grupo || "Consolidado"}`

@@ -1,5 +1,8 @@
+import { isHttpProdutoEnabled } from "@/api/base44Client";
+import { countHttpCatalogProdutos, useCadastroHttpKpi } from "@/components/lib/useCadastroHttpKpi";
 import React, { useEffect } from "react";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useWindow } from "@/components/lib/useWindow";
 import usePermissions from "@/components/lib/usePermissions";
@@ -38,16 +41,35 @@ function filterTiles(tiles, searchTerm) {
 export default function Bloco2Produtos({ allCounts, isLoading, searchTerm = "", missingCounts = [] }) {
   const { openWindow } = useWindow();
   const { hasPermission, isLoading: permissionsLoading } = usePermissions();
-  const { empresaAtual, grupoAtual, createInContext, isLoading: contextoLoading } = useContextoVisual();
+  const { empresaAtual, grupoAtual, createInContext, isLoading: contextoLoading, contextoValido, contexto } = useContextoVisual();
   const { user } = useUser();
   const { toast } = useToast();
   const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
   const empresaId = empresaAtual?.id || null;
-  const contextoValido = Boolean(groupId || empresaId);
   const contextoCarregando = Boolean(contextoLoading || permissionsLoading);
+
+  const canViewEntity = (entidade, modulo = "Cadastros") =>
+    hasPermission("Cadastros", entidade, "visualizar") ||
+    hasPermission("Cadastros", null, "visualizar") ||
+    hasPermission(modulo, entidade, "visualizar") ||
+    hasPermission(modulo, null, "visualizar");
+
+  const podeVerProduto = canViewEntity("Produto", "Estoque");
+  const produtoTileState = resolveCadastroTileState({
+    contextoCarregando,
+    contextoValido,
+    permitido: podeVerProduto,
+  });
+  const produtoBloqueado = produtoTileState !== "liberado";
+  const produtoKpi = useCadastroHttpKpi("Produto", {
+    enabled: isHttpProdutoEnabled && !produtoBloqueado && matchesCadastroEntitySearch(searchTerm, "Produto", "Produtos"),
+    groupId,
+    empresaId: contexto === "grupo" ? null : empresaId,
+  }, countHttpCatalogProdutos);
 
   const missingSet = new Set(Array.isArray(missingCounts) ? missingCounts : []);
   const getTotalEntidade = (entidade) => {
+    if (isHttpProdutoEnabled && entidade === "Produto") return produtoKpi.data ?? null;
     if (missingSet.has(entidade) || !Object.prototype.hasOwnProperty.call(allCounts || {}, entidade)) return null;
     const n = allCounts[entidade];
     return typeof n === 'number' && Number.isSafeInteger(n) && n >= 0 ? n : null;
@@ -170,12 +192,6 @@ export default function Bloco2Produtos({ allCounts, isLoading, searchTerm = "", 
     });
   };
 
-  const canViewEntity = (entidade, modulo = "Cadastros") =>
-    hasPermission("Cadastros", entidade, "visualizar") ||
-    hasPermission("Cadastros", null, "visualizar") ||
-    hasPermission(modulo, entidade, "visualizar") ||
-    hasPermission(modulo, null, "visualizar");
-
   // ATENÇÃO: sempre usar o campo real que a entidade salva (não alias como nome_grupo, nome_marca etc.)
   // getDisplayValue no visualizador faz fallback automático se o campo estiver vazio
   const tiles = [
@@ -203,14 +219,6 @@ export default function Bloco2Produtos({ allCounts, isLoading, searchTerm = "", 
       motivo: contextoValido ? null : "contexto_obrigatorio",
     });
   }, [searchTerm, contextoValido, filteredTiles.length, showProdutoTile]);
-
-  const podeVerProduto = canViewEntity("Produto", "Estoque");
-  const produtoTileState = resolveCadastroTileState({
-    contextoCarregando,
-    contextoValido,
-    permitido: podeVerProduto,
-  });
-  const produtoBloqueado = produtoTileState !== "liberado";
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 gap-6" data-cadastros-grid="bloco2">
@@ -256,7 +264,13 @@ export default function Bloco2Produtos({ allCounts, isLoading, searchTerm = "", 
                 <Package className="w-4 h-4 text-sky-600" />
               </div>
               Produtos
-              <CountBadgeSimplificado entities={["Produto"]} allCounts={allCounts} missing={missingCounts} isLoading={isLoading} />
+              {isHttpProdutoEnabled && produtoKpi.data === undefined
+                ? <Badge variant="outline" className="ml-1">
+                    {podeVerProduto ? produtoKpi.status : "Acesso restrito"}
+                  </Badge>
+                : <CountBadgeSimplificado entities={["Produto"]} allCounts={allCounts}
+                    missing={missingCounts} isLoading={!isHttpProdutoEnabled && isLoading}
+                    precomputedTotal={isHttpProdutoEnabled ? produtoKpi.data : undefined} />}
             </CardTitle>
             <Button size="sm" className="bg-sky-600 hover:bg-sky-700 rounded-sm text-xs h-7"
               onClick={(e) => { e.stopPropagation(); openProdutos(); }}
