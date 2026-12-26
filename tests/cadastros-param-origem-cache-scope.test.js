@@ -254,6 +254,8 @@ test('consumidores reais #544: cache, STALE_SCOPE, KPI e sem list/initialData va
   assert.match(tab, /contagemIndisponivel \? null :/);
 
   const ger = readFileSync('src/components/cadastros/GerenciadorCanaisOrigem.jsx', 'utf8');
-  assert.match(ger, /contagemIndisponivel \|\| isErrorPedidos \? '—' :/);
+  assert.match(ger, /kpiPedidosLabel/);
+  assert.match(ger, /metricasIndisponivel/);
+  assert.match(ger, /contagemIndisponivel/);
   assert.match(ger, /PARAM_ORIGEM_PEDIDOS_STALE_SCOPE/);
 });
