@@ -1472,7 +1472,7 @@ export default function Dashboard({ aggregateOverride = null } = {}) {
 
           {/* Resumo Financeiro */}
           {canSeeFinanceiro && (
-          <FinancialSummary receitasPendentes={receitasPendentes} despesasPendentes={despesasPendentes} fluxoCaixa={fluxoCaixa} />
+          <FinancialSummary receitasPendentes={vmEffective.receitasPendentes} despesasPendentes={vmEffective.despesasPendentes} fluxoCaixa={vmEffective.fluxoCaixa} states={vmStates} />
           )}
 
           {/* NOVO: Gamificação */}
