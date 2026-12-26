@@ -19003,3 +19003,16 @@ Correção no existente: `mapRegiaoToForm` + versão `updated_at ?? updated_date
 Próximo independente (sem esperar leitores): continua matriz — HistóricoProdutos ainda `filterInContext("Pedido")` em HTTP; OperadorCaixa/CondicaoComercialForm sem reopen canônico. Coordenar leitores com Codex quando publicar.
 (Atualizado 2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #480
+
+## Notas preservadas da PR #480
+## CURSOR — VIGENTE (IconeAcessoCliente uniqueKey) (2026-11-04 America/Sao_Paulo)
+| **Base** | #401 tip **`b888b2c00`** · CI **5684** SUCCESS |
+| **Branch** | `cursor/cadastros-icone-cliente-unique-392b` |
+| **Fix** | `uniqueKey=painel-cliente-${id}` · remove modal morto `painelAberto` |
+| **Evidência** | `docs/evidence/cadastros-icone-cliente-unique-20261104.txt` |
+| **Paralelo** | #476–#478 verdes · #479 unidade gap UX |
+| Classificação | capacidade (abertura única) · registros intocados |
+| Fora | merge/deploy/VPS · seed · nova candidata |
+**Próximo indep.:** CI deste tip · Historico HTTP sob fold Codex · homolog #475 BLOCKED.

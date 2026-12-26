@@ -8666,3 +8666,11 @@ Remarge #353 ← Codex `e916d467` em `8d0580e1` (branch Codex intacta). Parecer 
 Pacote indep.: `RegiaoAtendimentoForm` — reopen HTTP `updated_at`, `mapRegiaoToForm` anti-wipe aninhados, boundId no submit. Testes `cursor-regiao-reopen` 8 PASS. Sem deploy/carga/merge main.
 (2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #480
+
+## Notas preservadas da PR #480
+## CURSOR — IconeAcessoCliente uniqueKey (2026-11-04 America/Sao_Paulo)
+- Tip base `b888b2c00`. Branch `cursor/cadastros-icone-cliente-unique-392b`.
+- Evita janela duplicada do Painel do cliente (`uniqueKey`); remove mount morto.
+- Paralelo: #476–#479. Sem merge/deploy/seed.
