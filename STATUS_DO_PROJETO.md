@@ -19003,3 +19003,14 @@ Correção no existente: `mapRegiaoToForm` + versão `updated_at ?? updated_date
 Próximo independente (sem esperar leitores): continua matriz — HistóricoProdutos ainda `filterInContext("Pedido")` em HTTP; OperadorCaixa/CondicaoComercialForm sem reopen canônico. Coordenar leitores com Codex quando publicar.
 (Atualizado 2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #565
+
+## Notas preservadas da PR #565
+## CURSOR — GerenciarContatosCliente escopo (2026-11-05 America/Sao_Paulo)
+| **Branch / PR** | `cursor/comercial-gerenciar-contatos-scope-392b` = **#565** |
+| **Tip CI** | **`a03065c68`** · **CI SUCCESS** 6/6 (pin InContext autorizado) |
+| **Código** | Cliente.get/update → getInContext/updateInContext; queryKey + sessão; bind fail-closed |
+| **Testes** | scope **3** + prep-401 **2** + count-erro-vazio Contatos pin PASS |
+| **Fila** | #554–#564 SUCCESS · FF #401 aguarda Codex |
+| Fora | merge/deploy · VPS · seed |
