@@ -2979,3 +2979,8 @@ Arvore original EXETPS: 1.839 arquivos, 2.438.903.826 bytes, todos equivalentes 
 
 - API e web `117b6ac0`, prontidão HTTP 200, retorno `1936c057` preservado. Agendador recuperado com backup `0940a570` restaurado e verificado no HD. Aceite com login pendente. R2 não executado. [Recibo e roteiro](docs/HANDOFF_ATUAL.md).
 
+
+## Notas preservadas da PR #735
+
+## Legado — UUIDs de clientes e contatos em 13/12/2026
+Na base `283178ab0`, os mapeadores aceitavam listas unitárias como UUIDs de cliente, grupo e lote de contatos. O ajuste da #601 (7677200593) exige texto antes da validação de formato. Em isolamento, os cinco casos novos falharam na base e os oito casos focados passaram após a correção, incluindo reprocessamento e preservação de edição manual. Sem banco ou carga.

@@ -16,3 +16,8 @@ recibos no [STATUS_DO_PROJETO](../STATUS_DO_PROJETO.md). O STATUS também indica
 
 Procedimentos: [publicação e retorno](OPERACAO_DEV_VPS.md#publicação-e-retorno-na-vps-teste),
 [migração e conciliação](../PLANO_GO_LIVE.md#migração-e-conciliação-do-legado).
+
+## Notas preservadas da PR #735
+
+## Legado — UUIDs de clientes e contatos em 13/12/2026
+Nuvem — #601 (7677200593), base `283178ab0`. Os mapeadores de campos e contatos recusam listas em `canonical.id` e `canonical.group_id`. Contatos também recusa lista em `batchUUID`. Oito testes sintéticos passaram com as funções e os schemas isolados. Conferir CI e validar na composição antes de integrar. Sem ação do HD ou alteração na HML.
