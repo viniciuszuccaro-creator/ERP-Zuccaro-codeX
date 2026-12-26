@@ -152,13 +152,18 @@ Referências de formato: [Codex subagents](https://learn.chatgpt.com/docs/agent-
 
 ## Publicação automática na VPS de teste — decisão do proprietário em 27/11/2026
 
-Esta regra vale para Codex, Cursor e demais colaboradores em qualquer computador. Antes de trabalhar, sincronize o GitHub e consulte este plano na branch de integração `codex/casa-fechamento-hml-20261114`. Codex mantém a integração e o deploy. Cursor entrega suas mudanças de interface pela branch de trabalho para integração.
+A decisão do proprietário autoriza a publicação de API e web juntas na VPS
+TESTE dentro do escopo e dos critérios aprovados. A automação por push é a
+meta operacional. Confira separadamente a configuração cabível, o pacote
+gerado, a troca comprovada e o aceite funcional.
 
-- Reutilizar o CI e o procedimento de publicação existentes. Configurar a branch de entrega confirmada pelo projeto para que cada push pronto para teste, com alteração de runtime, dispare checagens e publicação automática na HML assim que os checks exigidos para o SHA passarem. Preparar artefatos durante os testes. A autorização contínua do proprietário já cobre API e web juntas na HML. Usar credenciais exclusivas de HML no ambiente protegido do GitHub, sem depender de um computador pessoal.
-- Publicar uma versão geral por vez, com API e web do mesmo SHA e hashes registrados. Validar identidade do destino, requisitos de backup e retorno. Conferir SHA servido, saúde, login e o teste funcional aplicável. Em caso de falha, voltar API e web juntas e verificar a versão anterior. Registrar no STATUS e no HANDOFF o link da execução, versão servida e roteiro de teste do proprietário.
-- Para Cadastros, validar a rota completa com login, zero consultas de registros antes do clique, busca, paginação e troca Grupo CPA/CPA/3Z. Reutilizar a autorização específica já registrada para a leitura restrita de Produtos. Cargas, migrações e outras alterações de acesso seguem seu próprio escopo. A VPS final recebe os mesmos artefatos e hashes apenas após o aceite do proprietário.
-- Acompanhar a suíte em andamento e executar a entrega de Cadastros pelo procedimento existente assim que estiver apta, sem esperar pela implementação da automação. Concluir a automação com uma publicação comprovada e registrar a branch de entrega, o workflow e a versão servida. Este registro documenta a decisão. A automação só fica concluída após essa prova.
-- Trabalhar remotamente ou no HD externo, com zero artefatos da tarefa no C:. Dados reais do legado, backups e credenciais ficam fora do GitHub.
+Enquanto a troca automática não estiver comprovada, use o procedimento HML
+aprovado e avance com cada candidata apta. Confira o
+[procedimento de publicação e retorno](docs/OPERACAO_DEV_VPS.md#publicação-e-retorno-na-vps-teste)
+e registre a evidência no handoff. Para Cadastros, valide login, busca,
+paginação, abertura sob demanda e troca entre Grupo CPA, CPA e 3Z. A promoção
+à VPS Final depende de aceite do proprietário e dos hashes aprovados. Cargas,
+migrações e acessos têm autorizações próprias.
 
 ## Plano detalhado para colocar o ERP em operação real com segurança
 
@@ -179,8 +184,8 @@ O objetivo imediato não é “terminar tudo que um ERP pode ter”. O objetivo 
 Este roteiro atualiza a ordem de trabalho, sem dispensar os Gates abaixo.
 Codex responde por execucao e integracao. Cursor, quando disponivel, pode
 trabalhar no visual em checkout separado; nao e dependencia da entrega.
-Cada lote aprovado termina com verificacao, STATUS, HANDOFF, commit e push
-na branch de trabalho, sem merge implicito. Na branch de entrega, a publicacao
+Entregas de código seguem o fluxo Git do AGENTS.md. O coordenador consolida
+STATUS e HANDOFF a partir dos recibos. Na branch de entrega, a publicacao
 automatica de API e web na VPS de teste segue a secao vigente no topo deste
 plano. VPS final, cargas e alteracoes de acesso conservam gates proprios.
 Nao usar o C: para artefatos, nem reabrir Codespace como requisito desta rodada.
@@ -1178,6 +1183,24 @@ Ações críticas exigem confirmação humana e revalidação backend.
 ---
 
 # 20. GATE 18 — MIGRAÇÃO DO ERP ANTIGO
+
+## Migração e conciliação do legado
+
+- Inventarie fontes, variantes, tabelas, arquivos e anexos. Preserve o
+  original e use cópia isolada autorizada. Conte por empresa e família.
+- Comprove corte transacional e titularidade por vínculo nativo. Registre
+  códigos originais, colisões, exclusões justificadas e quarentena. Use a
+  matriz e os recibos vigentes para os mapeamentos específicos.
+- Fixe empresa, fonte, corte, importador e chave do lote no manifesto.
+  Valide a prévia real e registre lidos, aptos, existentes e diferenças.
+  Ensaio sintético comprova comportamento no cenário testado.
+- Aplique o recorte aprovado no destino autorizado. Releia por empresa e
+  lote, concilie contagens e confirme a retomada sem reaplicação. Carteiras
+  financeiras exigem corte e posição oficial das fontes correspondentes.
+- Reconcilie o inventário integral com carga operacional, histórico
+  consultável, acervo recuperável e exceções. Guarde fontes, manifestos
+  detalhados e dados pessoais no acervo privado autorizado.
+
 
 ## Estratégia
 
