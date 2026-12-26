@@ -235,6 +235,7 @@ export default function ObraClienteHttpPanel({
               <div>
                 <label className="mb-1 block text-xs font-medium text-slate-700">Status</label>
                 <select
+                  aria-label="Status"
                   value={status}
                   onChange={(e) => setStatus(e.target.value)}
                   className="h-8 w-full rounded-md border border-slate-200 bg-white px-2 text-xs"
@@ -252,6 +253,7 @@ export default function ObraClienteHttpPanel({
               <div>
                 <label className="mb-1 block text-xs font-medium text-slate-700">Endereço Principal (cliente_locais) *</label>
                 <select
+                  aria-label="Endereço Principal (cliente_locais)"
                   value={selectedLocalId}
                   onChange={(e) => setSelectedLocalId(e.target.value)}
                   required
@@ -268,6 +270,7 @@ export default function ObraClienteHttpPanel({
               <div>
                 <label className="mb-1 block text-xs font-medium text-slate-700">Uso na Obra *</label>
                 <select
+                  aria-label="Uso na Obra"
                   value={selectedUso}
                   onChange={(e) => setSelectedUso(e.target.value)}
                   className="h-8 w-full rounded-md border border-slate-200 bg-white px-2 text-xs"
