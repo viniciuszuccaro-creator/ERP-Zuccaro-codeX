@@ -330,7 +330,7 @@ async function rehearseSettlement(f: Awaited<ReturnType<typeof realCrmFixture>>,
     assert.equal((await http('/faturar', billing)).status, 403);
     await f.admin.query('UPDATE profiles SET permissoes=$1 WHERE id=$2', [permissions, ctx.actorId]);
     await f.exec(`CREATE FUNCTION rehearsal_finance_audit_failure() RETURNS trigger LANGUAGE plpgsql AS $$
-      BEGIN IF NEW.entity='FaturamentoPedido' THEN RAISE EXCEPTION 'REHEARSAL_AUDIT_FAILURE'; END IF; RETURN NEW; END $$;
+      BEGIN IF NEW.entity IN ('FaturamentoPedido','EstornoRecebimentoPedido') THEN RAISE EXCEPTION 'REHEARSAL_AUDIT_FAILURE'; END IF; RETURN NEW; END $$;
       CREATE TRIGGER rehearsal_finance_audit_failure BEFORE INSERT ON audit_logs
       FOR EACH ROW EXECUTE FUNCTION rehearsal_finance_audit_failure()`);
     assert.equal((await http('/faturar', billing)).status, 500);
@@ -374,8 +374,120 @@ async function rehearseSettlement(f: Awaited<ReturnType<typeof realCrmFixture>>,
     const replayAfterLogin = await http('/titulos/baixa', { parcela: first.ordem, evento: 'partial', valor: '0.01' });
     assert.equal(replayAfterLogin.status, 200);
     assert.equal((await replayAfterLogin.json()).data.replay, true);
+    const reverse = '/titulos/estorno';
+    const payment = { parcela: first.ordem, evento: 'partial', valor: '0.01' };
+    const minimum = { ...payment, motivo: 'AB😀' };
+    assert.equal((await http(reverse, minimum)).status, 403);
+    permissions.Financeiro.contas_receber.push('estornar');
+    await f.admin.query('UPDATE profiles SET permissoes=$1 WHERE id=$2', [permissions, ctx.actorId]);
+    assert.equal((await http(reverse, minimum, ctx.empresaId, false)).status, 401);
+    assert.equal((await http(reverse, minimum, ID.empresaA2)).status, 404);
+    const event = { ...payment, motivo: 'Lançamento duplicado'.padEnd(499, 'a') + '😀' };
+    // Detect an attempted UPDATE even if a later constraint would roll it back.
+    await f.exec(`CREATE FUNCTION unexpected_reversal_update() RETURNS trigger LANGUAGE plpgsql AS $$
+      BEGIN RAISE EXCEPTION 'UNEXPECTED_REVERSAL_UPDATE'; END $$;
+      CREATE TRIGGER unexpected_reversal_update BEFORE UPDATE ON contas_receber
+      FOR EACH STATEMENT EXECUTE FUNCTION unexpected_reversal_update()`);
+    // Original title reads, payments and retries above run before reversal storage is installed.
+    const listPath = '/titulos/baixas?parcela=' + first.ordem;
+    const missing = [await http(listPath), await http(reverse, minimum)];
+    assert.deepEqual(missing.map(response => response.status), [503, 503]);
+    for (const response of missing) {
+      assert.equal(response.headers.get('cache-control'), 'no-store');
+      const payload = await response.json();
+      assert.equal(payload.error.code, 'ESTORNO_INDISPONIVEL');
+      assert.equal(Object.hasOwn(payload, 'data'), false);
+      assert.doesNotMatch(JSON.stringify(payload), /contas_receber|42P01|schema/i);
+    }
+    assert.equal((await audit.listByEntity('EstornoRecebimentoPedido', orderId)).length, 0);
+    assert.deepEqual((await (await http('/titulos')).json()).data, (await (await http('/titulos/baixa', payment)).json()).data.titulos);
+    await f.admin.query("UPDATE profiles SET permissoes='{}'::jsonb WHERE id=$1", [ctx.actorId]);
+    assert.equal((await http(listPath)).status, 403);
+    assert.equal((await http(reverse, minimum)).status, 403);
+    await f.admin.query('UPDATE profiles SET permissoes=$1 WHERE id=$2', [permissions, ctx.actorId]);
+    await f.admin.withTransaction(async tx => {
+      await tx.query(await readFile(new URL('../schema-candidates/contas_receber_estornos.sql', import.meta.url), 'utf8'));
+      await tx.query(`GRANT SELECT, INSERT ON contas_receber_estornos TO "${f.role}"`);
+    });
+    for (const motivo of [undefined, null, '', '   ', 'ab', '...', 'a'.repeat(501), 'erro\nlinha', 'erro\u202e',
+      'A😀', 'A\u0301😀', event.motivo + 'a']) {
+      assert.equal((await http(reverse, { ...payment, motivo })).status, 422);
+    }
+    await f.exec('DROP TRIGGER unexpected_reversal_update ON contas_receber; DROP FUNCTION unexpected_reversal_update()');
+    assert.equal(await balance(), '0.00');
+    assert.equal((await db.query('SELECT 1 FROM contas_receber_estornos WHERE ' + scoped, identity)).rowCount, 0);
+    assert.equal((await audit.listByEntity('EstornoRecebimentoPedido', orderId)).length, 0);
+    assert.equal((await http(reverse, { ...event, actor_id: randomUUID() })).status, 422);
+    assert.equal((await http(reverse, { ...event, evento: 'missing' })).status, 404);
+    assert.equal((await http(reverse, { ...event, valor: '0.02' })).status, 409);
+    await f.exec(`CREATE TRIGGER rehearsal_finance_audit_failure BEFORE INSERT ON audit_logs
+      FOR EACH ROW EXECUTE FUNCTION rehearsal_finance_audit_failure()`);
+    assert.equal((await http(reverse, event)).status, 500);
+    assert.equal((await (await http('/titulos')).json()).data[0].saldo, '0.00');
+    await f.exec('DROP TRIGGER rehearsal_finance_audit_failure ON audit_logs');
+    await f.admin.query('UPDATE profiles SET permissoes=$1 WHERE id=$2',
+      [{ Financeiro: { contas_receber: ['estornar'] } }, ctx.actorId]);
+    assert.equal((await http('/titulos')).status, 403);
+    assert.equal((await http('/titulos/baixas?parcela=1')).status, 403);
+    const reversals = await Promise.all([http(reverse, event), http(reverse, event)]);
+    const results = await Promise.all(reversals.map(async response => {
+      assert.equal(response.status, 200);
+      const { data } = await response.json();
+      assert.deepEqual(data, { ...payment, replay: data.replay });
+      return data.replay;
+    }));
+    assert.deepEqual(results.sort(), [false, true]);
+    await f.admin.query('UPDATE profiles SET permissoes=$1 WHERE id=$2', [permissions, ctx.actorId]);
+    issuedTokens.delete(token);
+    token = await login();
+    assert.equal((await (await http('/titulos/baixa', payment)).json()).data.replay, true);
+    assert.equal((await (await http('/titulos')).json()).data[0].saldo, '0.01');
+    assert.equal((await http(reverse, { ...event, motivo: 'Outro motivo' })).status, 409);
+    const reverseReplay = await http(reverse, { ...event, motivo: '  ' + event.motivo.normalize('NFD') + ' ' });
+    assert.equal((await reverseReplay.json()).data.replay, true);
+    const logs = await audit.listByEntity('EstornoRecebimentoPedido', orderId);
+    assert.equal(logs.length, 1);
+    assert.equal(logs[0].actorId, ctx.actorId);
+    assert.deepEqual(logs[0].afterData, event);
+    const saved = await db.query('SELECT actor_id,motivo FROM contas_receber_estornos WHERE ' + scoped, identity);
+    assert.deepEqual(saved.rows, [{ actor_id: ctx.actorId, motivo: event.motivo }]);
     assert.equal((await audit.listByEntity('FaturamentoPedido', orderId)).length, 1);
     assert.equal((await audit.listByEntity('RecebimentoPedido', orderId)).length, installments.length + 1);
+
+    // Independent acceptance fixture for exact partial, settlement and reversal amounts.
+    const parcela = 120;
+    await f.admin.query(`INSERT INTO contas_receber
+      (pedido_id, group_id, empresa_id, parcela, data_vencimento, valor, centro_custo_id, plano_contas_id)
+      VALUES ($1,$2,$3,$4,CURRENT_DATE,1000,$5,$6)`,
+      [orderId, ctx.groupId, ctx.empresaId, parcela, ...accounting]);
+    const list = '/titulos/baixas?parcela=120&limite=1';
+    assert.equal((await http(list, undefined, ID.empresaB)).status, 403);
+    assert.equal((await http(list, undefined, ID.empresaA2)).status, 404);
+    assert.deepEqual((await (await http(list)).json()).data, { baixas: [], proximo_cursor: null });
+    const firstPayment = { parcela, evento: 'acceptance-partial', valor: '300.00' };
+    const settlement = { parcela, evento: 'acceptance-settlement', valor: '700.00' };
+    const readBalance = async () => {
+      const response = await http('/titulos');
+      assert.equal(response.status, 200);
+      return (await response.json()).data.find((title: { parcela: number }) => title.parcela === parcela).saldo;
+    };
+    assert.equal((await http('/titulos/baixa', firstPayment)).status, 200);
+    assert.equal(await readBalance(), '700.00');
+    assert.equal((await http('/titulos/baixa', settlement)).status, 200);
+    assert.equal(await readBalance(), '0.00');
+    const reversal = { ...settlement, motivo: minimum.motivo };
+    assert.equal((await (await http(reverse, reversal)).json()).data.replay, false);
+    issuedTokens.delete(token);
+    token = await login();
+    assert.equal(await readBalance(), '700.00');
+    assert.equal((await (await http(reverse, reversal)).json()).data.replay, true);
+    assert.equal(await readBalance(), '700.00');
+    assert.equal((await audit.listByEntity('EstornoRecebimentoPedido', orderId)).length, 2);
+    const page = (await (await http(list)).json()).data;
+    assert.deepEqual(page, { baixas: [{ pedido_id: orderId, ...firstPayment, estornado: false }],
+      proximo_cursor: firstPayment.evento });
+    const last = (await (await http(list + '&cursor=' + page.proximo_cursor)).json()).data;
+    assert.deepEqual(last, { baixas: [{ pedido_id: orderId, ...settlement, estornado: true }], proximo_cursor: null });
   } finally {
     await Promise.all([listener, identityServer].map(server => new Promise<void>((resolve, reject) =>
       server.close(error => error ? reject(error) : resolve()))));
