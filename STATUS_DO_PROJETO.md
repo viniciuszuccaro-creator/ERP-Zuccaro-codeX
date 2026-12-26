@@ -12964,3 +12964,19 @@ Diagnóstico: list HTTP já filtra `ativo:true` e normalizers descartam inativos
 | Colisão | B offline retry (Retry já existe nos banners — próximo polish); margem #47; PDF/anexos #52–62; stack #126–#149; sem Codex/#104/#48; sem merge/VPS; sem 025–028 |
 | Próximo | Offline/network retry banner polish **ou** margem UI **pós-#47** **ou** Onda 4 slice sem 025–028 |
 Diagnóstico: #148 já tinha `aria-invalid` parcial nas linhas; faltavam aria-live nos banners/list errors, aria-describedby ligando hint→campo, e aria-label estável nas ações canônicas. Extraído em helpers testáveis no UiPolicy existente.
+
+## Notas preservadas da PR #151
+
+## LOTE CURSOR — offline/network retry list/masters/simular (pós-#150 a11y-live) (2026-09-29T19:06Z)
+| Choice | **B** Offline/network retry — banner + Retry explícito em list/masters/simular (rede/5xx); reusa `formatComercialHttpError`; fail-closed (sem empty silencioso); 4xx sem retry |
+| Branch | `cursor/comercial360-onda3-network-retry-392b` |
+| Base | `origin/cursor/comercial360-onda3-a11y-live-392b` tip `33c3b456` (#150) |
+| Tip | `050e8eff` (`050e8eff3a8d854995c97ef35e7f1c114c5145e1`) · feat `93bf4b56` |
+| Draft PR | **#151** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/151 |
+| Escopo | `isComercialRetryableHttpError` + `buildSimularHttpErrorBannerText`; Retry gated em list/masters; banner simular reinvoca `runSimularVenda`; wire `OrcamentosTab`+`PedidoCanonicoPanel`; meta note; sem migration |
+| Meta | `retry rede/5xx` + preserva **Pedido backend HTTP is active** |
+| Testes | `comercial-list-http-ui-policy` **22/22**; `orcamento-ui-policy` **16/16**; `pedido-ui-policy` **25/25**; `git diff --check` PASS |
+| Colisão | margem #47; PDF/anexos #52–62; stack #126–#150; sem Codex/#104/#48; sem merge/VPS; sem 025–028 |
+Arquivos: `comercialListHttpUiPolicy.js`, `OrcamentosTab.jsx`, `PedidoCanonicoPanel.jsx`, `server/src/api/router.ts`, `tests/comercial-list-http-ui-policy.test.js`, `STATUS_DO_PROJETO.md`, `docs/HANDOFF_ATUAL.md`.
+Diagnóstico: list/masters já tinham Retry em todo erro; simular só toast. Agora Retry só rede/5xx; simular ganha banner fail-closed que reinvoca a mesma ação.
+| Draft PR | **#151** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/151 — `ManagePullRequest` indisponível; `gh pr create` → `Resource not accessible by integration (createPullRequest)` |
