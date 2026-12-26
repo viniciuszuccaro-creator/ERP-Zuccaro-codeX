@@ -23,6 +23,8 @@ export type RbacAction =
   | 'aprovar'
   | 'aprovar-conteudo'
   | 'publicar'
+  | 'reprocessar'
+  | 'descartar'
   | 'alterar-status'
   | 'conferir'
   | 'entregar'

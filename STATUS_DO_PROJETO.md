@@ -1,1417 +1,734 @@
-## CURSOR — #199 reload real + CI compose + telas ERP + parecer #200 (2026-10-02)
+## CURSOR — padrão azul Comercial tip `7d068dbb` (2026-10-09T11:45Z)
 
 | Campo | Valor |
 |---|---|
-| Branch / PR | `cursor/expedicao-persistencia-canonica-392b` / **#199** |
-| HEAD | `f969e49e` |
-| Reload | Playwright `page.reload()` real + revalidação PG — **PASS** |
-| CI | Job `expedicao-comercial-compose`: fetch tip Comercial **`4f8c6593`**; `COMERCIAL_COMPOSE_REQUIRE=1`; skip/ausência = **fail** (provado) |
-| Telas ERP | `tests/expedicao-erp-telas-pg.playwright.test.mjs` — SPA `/Expedicao` × BFF+PGlite **PASS** (fluxo+RBAC+empresa; host `localhost` evita redirect HTTPS do Layout) |
-| Parecer #178 | permanece `docs/PARECER_CODEX_178_SHA_4f8c6593.md` (sem extensão) |
-| Parecer #200 | **novo** `docs/PARECER_CODEX_200_SHA_619bddd0.md` — SHA exato `619bddd0`; tip-port **NÃO** |
-| Migration | **036** — descrição #199 deve citar 036 (não 025); ferramenta ManagePullRequest bloqueada neste run → canal documental |
-| Tip-port / Merge / VPS | **Bloqueado** |
+| tip | `7d068dbb` · PR #257 |
+| browser | Comercial 10×blue PASS · Financeiro CR≠Régua PASS |
+| #255 | MERGED `99ee35b0` (inalterado funcionalmente) |
+| evidência | `browser-azul-comercial-7d068dbb-20261009.txt` |
+| próximo | merge #257 → rebuild main |
 
----
-
-## CURSOR — #199 complementar UI BFF + composição Comercial (2026-10-01T19:50Z)
+## CURSOR — #255 MERGED + validação main `99ee35b0` (2026-10-09T11:05Z)
 
 | Campo | Valor |
 |---|---|
-| Branch / PR | `cursor/expedicao-persistencia-canonica-392b` / **#199** |
-| UI BFF | FormularioEntrega create; Separacao; Romaneio; Detalhes parcial/total/assinatura; Ocorrencia frustrada; Comprovante; Devolucao |
-| Erros | `formatExpedicaoHttpError` nas telas HTTP |
-| Provas | Playwright reload + RBAC + isolamento + erro 404; PGlite compose 025–035+036 |
-| Coordenação | `docs/EXPEDICAO_COORDENACAO_CODEX.md` |
-| Parecer Codex | SHA **`4f8c6593506f681689e021226ab024f57c7aede9`** — `docs/PARECER_CODEX_178_SHA_4f8c6593.md` |
-| Tip-port / Merge / VPS | **Bloqueado** |
+| #255 | MERGED `99ee35b0` · implantado · browser Central360/Cadastros/Financeiro PASS |
+| visual | padrão azul Cadastros + CR green ≠ Régua violet travados em teste |
+| AGENTS | §14.1 exemplos ≠ operacional/legado; lista vazia ≠ reseed |
+| coordenação | #254 Codex (contexto/sessão); Legado staging privado |
+| evidências | `deploy-255-main-99ee35b0-20261009.txt`, `browser-255-main-99ee35b0-20261009.txt`, `ref-visual-azul-financeiro-20261009.txt` |
+| próximo | aguardar/apoiar #254 sem overlap de arquivos; ETL legado só em staging |
 
----
-
-## CURSOR — #199 Expedição persistência canônica (2026-10-01T18:00Z)
+## CURSOR — DetalhesCliente→Central360 entry tip `b2ce9611` (2026-10-09T10:36Z)
 
 | Campo | Valor |
 |---|---|
-| Branch / PR | `cursor/expedicao-persistencia-canonica-392b` / **#199** |
-| Migration | **`036_expedicao_entregas_romaneios.sql`** (renumerada; comercial Codex #178 reserva **025–035**) |
-| Implementado | repos in-memory+PG, `ExpedicaoService`, HTTP `/entregas\|romaneios`, auditoria TX, telas → API (`VITE_ERP_HTTP_EXPEDICAO`); bridge `entities.Entrega` no hybrid |
-| Portas Pedido/estoque | Contrato em `docs/EXPEDICAO_PORTAS_PEDIDO_ESTOQUE.md` — default `reserved`; **sem tip-port** na branch Codex |
-| Testes PG | `runtime11-expedicao-pglite` — tenant/RBAC/concorrência/rollback/despacho repetido/parcial/devolução **PASS** |
-| Navegador | `tests/expedicao-api-pg.playwright.test.mjs` — **API_HTTP_PGLITE PASS** (≠ SPA_LOCAL / ≠ mock) |
-| Mocks identificados | `runtime11-expedicao-http*` = in-memory |
-| Candidata | `docs/EXPEDICAO_CANDIDATA_INTEGRACAO_192_197.md` atualizada #192–#199 |
-| Doc | `docs/EXPEDICAO_PERSISTENCIA_CANONICA.md` |
-| HEAD / CI | `a48e57fe` — `erp-runtime-ci` frontend+backend **SUCCESS** |
-| Merge/VPS | **Bloqueado**; mig 036 só no repositório/CI |
+| objetivo | Fechar FAIL_NAV UI Central360 via entrada V24 |
+| tip / PR | `b2ce9611` · [#255](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/255) |
+| mudança | `cliente-detalhes-360` → `openWindow(DetalhesCliente)` + Central360 |
+| CI | PASS |
+| implantado | `b2ce9611` erp-dev · rollback `pre-spa-login-20261009-101703` · flag CLIENTE_360=true |
+| browser | **PASS** detalhes-360+painel 360 · Carregar mais UI NO_BUTTON_MAYBE_EOF · API paginação PASS |
+| testes | 8/8 `comercial-clientes-tab-v24` (incl. regressão integrada #251+#252) |
+| #251+#252 | concluídos em main `d6cca4c2` |
+| pendência | merge #255 → main + rebuild no SHA de merge |
+| próximo | merge #255; depois programa canônico (Codex reserva outbox) |
 
----
+## CURSOR — #251+#252 em main `d6cca4c2` (2026-10-09T10:10Z)
 
-## CODEX — delta #199 na candidata #201 (2026-10-02)
+| Pacote | integrado | implantado | validado |
+|---|---|---|---|
+| #251 | `96287638` | superseded por d6cca4c2 | Empresas/Financeiro/API 360 PASS |
+| #252 | **`d6cca4c2`** MERGED | **`d6cca4c2`** erp-dev | Novo Cliente Cadastros+Ações PASS |
+| #248/#249/#250 | MERGED via #251 | — | ancestrais OK |
 
-Objetivo: incorporar à branch própria o delta recente da #199 (`7879ecbe`) sem editar a branch Cursor. Causa: a #201 ainda partia do checkpoint #199 anterior, sem o gate CI Compose e os testes de reload/API. Reuso: código de Expedição #199, executor compartilhado da #201 e handoff existente; conflito só em `docs/HANDOFF_ATUAL.md`, preservados ambos os registros. Multiempresa/RBAC/auditoria: testes focados cobrem tenant/403/404 e fluxo API; sem mudança nas portas `reserved`. Validação: servidor 303 pass/0 fail/17 skip; PGlite+composição 6/6; UI focada 17/17; audit/lint/build raiz e diff-check passaram. `npm test` raiz Windows falhou nos guards Bash/VPS preexistentes; CI Linux pendente no novo HEAD. Sem merge em main, VPS, importação ou migration operacional; 026 histórica continua bloqueada. Próximo: reconciliar #178 semanticamente e definir ownership transacional do estoque (PostgreSQL `produtos` é cadastro mestre sem saldo; Base44 atual é operacional) antes de ativar adaptador real.
+Rollback: `pre-spa-login-20261009-100721`. Flag CLIENTE_360=true.
+Evidências novas: `deploy-252-main-d6cca4c2-20261009.txt`, `browser-252-main-d6cca4c2-20261009.txt`, `deploy-251-main-96287638-20261009.txt`, `browser-251-main-96287638-20261009.txt`.
 
-## CODEX — contrato de executor compartilhado Pedido/estoque (2026-10-02)
+### Próxima entrega (reservada Cursor)
+`cursor/comercial-detalhes-cliente-360-entry-392b` — wire `DetalhesCliente`+Central360 a partir do Visualizador/Comercial. ≠ Codex outbox.
 
-Tarefa: preparar as portas canônicas da Expedição (#200 `619bddd0`, base da branch isolada) para que adaptadores Pedido/estoque operem no mesmo executor de `ExpedicaoRepository.withTransaction`, sem transação aninhada. Causa: portas injetáveis eram chamadas dentro da transação, mas não recebiam o executor; um adaptador poderia gravar fora dela. Reuso: `DbQueryExecutor`, `ExpedicaoService`, portas já existentes e ensaio PGlite R11. Arquivos: `server/src/repositories/expedicaoTypes.ts`, `server/src/services/expedicaoService.ts`, `server/tests/runtime11-expedicao-pglite.test.ts`, `docs/EXPEDICAO_PORTAS_PEDIDO_ESTOQUE.md`, `docs/HANDOFF_ATUAL.md`, este status. Multiempresa/RBAC/auditoria: sem alteração de autorização ou escopo; contexto `groupId∧empresaId` preservado. Teste injeta escrita sintética Pedido seguida de estoque e força falha; ambas e Romaneio/Entrega fazem rollback. Teste adicional força falha na devolução após entrega parcial e comprova que nem o movimento sintético nem status `DEVOLVIDA` persistem. PGlite 5/5; servidor completo anterior 301 pass, 0 fail, 17 skip; typecheck/build servidor, audit baseline, lint raiz (1 warning prévio), build raiz e diff-check passaram antes do teste adicional. Typecheck raiz falhou em erros existentes fora do diff; a suíte raiz, que cobre SPA/VPS, não foi executada neste subgate exclusivamente de servidor. Ensaio isolado de schema limpo aplicou 001–024 da #200, 025–035 da #178 (10 arquivos) e 036 da Expedição em sequência, sem erro; **não** prova classificação histórica da 026 em banco existente. Pendência: adaptadores de efeito real continuam `reserved`, despacho/devolução vinculados seguem bloqueados, #178 ainda separado e 026 histórica bloqueada. Próximo: compor #178 com #199/#200 em branch isolada, então implementar movimento/idempotência/auditoria por item antes de liberar efeitos. Nenhum merge, VPS ou importação.
+## CURSOR — #251 MERGED+implantado `96287638` (2026-10-09T10:06Z)
 
-Fechamento do teste adicional: servidor completo reexecutado com **302 pass / 0 fail / 17 skip**; PGlite 5/5. O valor 301 acima é o checkpoint anterior ao caso de devolução.
-
-## CURSOR — Expedição persistência canônica (2026-10-01T15:45Z)
-
-| Campo | Valor |
+| Fase | Estado |
 |---|---|
-| Branch | `cursor/expedicao-persistencia-canonica-392b` |
-| Inventário | Sem Entrega/Romaneio no server até 024; SPA/policies/telas existentes reutilizadas |
-| Lacunas fechadas | types+inMemory+PG repos; `ExpedicaoService`; rotas `/api/v1/entregas\|romaneios`; migration `025` (repo only) → **superseded by 036** |
-| Multiempresa/RBAC/auditoria | `groupId∧empresaId`; actions `conferir/expedir/entregar/ocorrencia`; audit create/change_status |
-| Pedido/estoque | Portas **reserved** (coordenação Codex; sem tip-port) |
-| UI | Flag `VITE_ERP_HTTP_EXPEDICAO`; Separacao/Romaneio/Detalhes/Reversa/Integracao → API canônica |
-| Testes | `runtime11-expedicao-*` HTTP+migration+bridge PASS; PG e2e gated por `DATABASE_URL` |
-| SPA local | **≠** persistência real (base UX apenas) |
-| Doc | `docs/EXPEDICAO_PERSISTENCIA_CANONICA.md` |
-| Merge/VPS | **Bloqueado** até gate; migration sem aplicação operacional |
+| implementado | #248+#249+#250 no merge-tree |
+| revisado | APROVAR COM RESSALVAS |
+| **integrado** | **`96287638` MERGED #251 → main** |
+| **implantado** | **`96287638`** erp-dev · flag CLIENTE_360=true · rollback `pre-spa-login-20261009-095826` |
+| **validado** | Playwright Empresas/Financeiro/sugestão PASS · API paginação/isolamento PASS · Central360 UI DetalhesCliente FAIL_NAV |
+| #248/#249/#250 | **MERGED** (ancestrais em main) |
+| #252 | rebase `d766e5df` · parecer APROVAR COM RESSALVAS · CI a correr |
 
----
+Evidências: `deploy-251-main-96287638-20261009.txt`, `browser-251-main-96287638-20261009.txt`.
+Próximo: merge/deploy #252; abrir consumidor DetalhesCliente se UI 360 for P0.
 
-## CURSOR — pacote #197 integrado: LogisticaReversa + Playwright objetivo (2026-10-01T15:00Z)
+## CURSOR — #252 rebase pós-#251 (2026-10-09T10:03Z)
 
-| Campo | Valor |
+Branch `cursor/comercial-clientes-tab-v24-392b` · rebase `origin/main` `96287638` (#251 MERGED).
+| Fase | Estado |
 |---|---|
-| Tip #197 | LogisticaReversa na listagem/detalhe (RBAC+Grupo/Empresa); Separacao `itens`+`entregaId` |
-| Playwright SPA | A–H+I+J **PASS** (ação/estado/reload); falha intermediária sem toast sucesso; retry sem duplicação |
-| Camada | `SPA_LOCAL_BASE44` ≠ API HTTP ≠ PostgreSQL |
-| Backend HTTP Entrega/Romaneio | **Ausente** no router — prova PG **não aplicável** até existir contrato |
-| Prova mocks | `expedicao-fluxo-operacional` + `integracao-telas` PASS |
-| #198 | CI `d7d3627c` SUCCESS confirmado; atualizar sobre tip após push |
-| Codex | Pedido de revisão do pacote #192–#197 — **sem tip-port #178** |
-| Merge/VPS | **Bloqueado** |
+| implementado | ClientesTab V24 + Ações Rápidas fail-closed + `cliente-novo` |
+| revisado | **APROVAR COM RESSALVAS** (rebase obrigatório — feito) |
+| overlap #251 | só STATUS/HANDOFF (runtime NONE) |
+| CI | a correr pós-push |
+| implantado | não |
+| validado | testes focados + browser a seguir |
 
----
+≠ Codex outbox/legado.
 
-## CURSOR — navegação + Playwright Expedição #197 (2026-10-01T13:10Z)
+## CURSOR — #251 parecer publicado + fechamento (2026-10-09T09:55Z)
 
-| Campo | Valor |
+| Item | Valor |
 |---|---|
-| Diagnóstico cards | **Limitação computerUse** — cadeia `LaunchpadCard→handleModuleClick→openWindow→WindowRenderer` íntegra; Playwright abre cards |
-| Correções app | Hydrate parcial não reseta contexto; `Empresa.filter` topologia sem `empresa_id`; `resolveEmpresaOperacionalExpedicao`; `pedidosBase` no Romaneio; clamp janela; `data-testid=erp-window` |
-| Camada prova | **SPA_LOCAL_BASE44** — ≠ API/PostgreSQL/VPS |
-| Roteiro Playwright | A listagem PASS; B sep PASS_attempted; C romaneio PASS; D retry PASS (1 romaneio); E parcial PASS_attempted; I falha estoque PASS_sem_falso_sucesso; G/H gaps UI |
-| #178 | `4f8c6593` candidata; sim compat em branch isolada; **sem tip-port** |
-| Merge/VPS | **Bloqueado** |
+| tip branch | `6ed9e7dc` |
+| runtime | `dd13fb5f` |
+| parecer | **APROVAR COM RESSALVAS** → `docs/vps/evidence/parecer-251-dd13fb5f-20261009.txt` |
+| CI | PASS |
+| overlap #252 | só STATUS/HANDOFF (runtime disjunto) |
+| merge main | em curso |
+| PR body GitHub | tentativa update; se BLOCKED, este handoff é canônico |
 
----
+## CURSOR — #251 CLIENTE_360 ON + validação (2026-10-09T09:43Z)
 
-## CURSOR — vigília #178 (2026-10-01T12:14Z)
-
-| Campo | Valor |
+| Item | Valor |
 |---|---|
-| Codex #178 | HEAD `4f8c6593` — ainda candidata (draft); CI SUCCESS |
-| Ação | Sem tip-port |
-| Expedição #197 | HEAD `01d5c16e` CI SUCCESS (pacote `7d4f445e`) |
-| Homologação SPA | Parcial — A–J BLOCKED no agente (`openWindow`) |
-| Merge/VPS | **Bloqueado** |
-| Próximo | Vigília 15min |
+| código implantado | **`dd13fb5f`** |
+| flag | `VITE_ERP_HTTP_CLIENTE_360=true` (após prova Auth supabase_user) |
+| spa_asset | `index-B0gNWKWR.js` |
+| browser Central360 | **PASS** (visível) |
+| carregar mais UI | NO_BUTTON_MAYBE_EOF nesta vista; API limit/offset já PASS |
+| sugestão UI Novo | BLOCKED_NAV no path Cadastros headless → lote indep. [#252](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/252) |
+| branch tip docs | `3e0d61dd`+ |
+| merge main | **não** |
+| PRs redundantes #248/#249/#250 | manter abertas até merge #251; inventário no handoff anterior |
 
----
+Evidências: `deploy-251-c360-flag-on-dd13fb5f-20261009.txt`, `browser-251-c360-flag-on-dd13fb5f-20261009.txt`.
 
-## CURSOR — homologação SPA Expedição #197 (2026-10-01T12:05Z)
+## CURSOR — #251 continuidade (2026-10-09T09:39Z)
 
-| Campo | Valor |
+| Fase | SHA / estado |
 |---|---|
-| Tip #197 | HEAD tip + correções: `recoverMasterLocalAccess`, redirect subpath `PageNotFound` |
-| SPA | HTTPS local; seed HML no tenant snapshot; KPIs 1 aguardando / 1 pronto |
-| Launchpad `/Expedicao` | OK (13 cards) |
-| A–J navegador | **BLOCKED no agente**: cards não abrem `openWindow` sob clique automatizado |
-| Requisito exato | Abrir cards Entregas/Romaneios/Separação no launchpad e percorrer fluxo + falha estoque→`Estado parcial` |
-| Prova policy/telas | 41/41 integração — ≠ gate navegador |
-| #178 | `4f8c6593` candidata; sem tip-port |
-| Pacote implantação | Em `docs/EXPEDICAO_CANDIDATA_INTEGRACAO_192_197.md` |
-| Merge/VPS | **Bloqueado** |
+| branch tip | `8ad3cdbd` |
+| **implantado** | **`dd13fb5f`** erp-dev (asset `index-CMrmwZdE.js`) |
+| CI | PASS tip `8ad3cdbd` + `dd13fb5f` |
+| revisado | **APROVAR COM RESSALVAS** (parecer SHA final `dd13fb5f`; docs `8ad3cdbd` sem runtime) |
+| integrado | PR #251 aberta; **não** merged em main |
+| validado tip implantado | Playwright revalidação 2026-10-09: Empresas/Financeiro PASS; sugestão UI BLOCKED_NAV; 360 UI oculta (flag off) |
+| Auth prova CLIENTE_360 | `/api/v1/meta` → `auth.mode=supabase_user` · `browserLogin=true` · `central360ReadModel=true` · env=dev **PASS** |
+| PR body update | **BLOCKED** ManagePullRequest (repo rename) + `gh pr edit` (integration sem write) — corpo canônico neste handoff |
 
----
-
-## CURSOR — homologação SPA Expedição #197 (2026-10-01T10:56Z)
-
-| Campo | Valor |
+### Inventário incorporado (#248/#249/#250 → #251)
+| Origem | Arquivos runtime |
 |---|---|
-| Tip #197 | HEAD `b8497171` (pacote `7d4f445e`) CI SUCCESS |
-| Correção independente | `recoverMasterLocalAccess` — bootstrap mestre local após `session_access_changed` / storage órfão |
-| SPA isolada | Vite local + TLS autoassinado (Chrome do agente força HTTPS em 127.0.0.1) |
-| Seed HML | Tenant sintético do snapshot (`Grupo`/`Empresa` canônicos) + Pedido/Entrega HML-* |
-| Homologação navegador A–J | **Parcial** — auth+seed OK; checklist UI depende do launchpad `/Expedicao` (não sub-rota); evidências em `/tmp/computer-use/` |
-| Prova falha≠sucesso / retry | Testes integração telas **41/41** (não substitui gate navegador) |
-| Codex #178 | `4f8c6593` ainda candidata; CI OK; **sem tip-port**; contratos Pedido reservados |
-| Merge/VPS | **Bloqueado** |
-| Doc canônico | `docs/EXPEDICAO_CANDIDATA_INTEGRACAO_192_197.md` (SHAs + pacote implantação + recuperação) |
-| Próximo | Fechar A–J no launchpad; tip-port só após #178 FINAL |
+| #249 | `Empresas.jsx`, `EmpresaSwitcher.jsx`, `input.jsx`, `localBase44Client.js`, `erpHttpSession.js`, `useContextoVisual.jsx`, `LaunchpadCard.jsx`, `ModulosGridFinanceiro.jsx`, `CaixaCentralLiquidacao.jsx`, `WindowModal.jsx`, `authSessionService.ts` + testes |
+| #248 | `clienteSugestaoVinculoUi.js`, `CadastroClienteCompleto.jsx`, `httpApiClient.js` (sugestaoVinculo) + teste UI |
+| #250 | `CentralCliente360Panel.jsx`, `centralCliente360Pagination.js`, `httpApiClient.js` (offsets), Dockerfile/compose flag, runtime test paginação |
 
----
+Antes de fechar #248/#249/#250: merge #251 → main e confirmar ancestrais no tip merged.
 
-## CURSOR — vigília #178 (2026-10-01T09:30Z)
+### Lote indep. reservado (≠ #251)
+Branch `cursor/comercial-clientes-tab-v24-392b` — `ClientesTab.jsx` → Visualizador V24 (Cadastros); `AcoesRapidasGlobal.jsx` data-action; **não** edita arquivos do #251.
 
-| Campo | Valor |
+≠ Codex outbox/legado/#236.
+
+## CURSOR — pacote #251 implantado+validado `dd13fb5f` (2026-10-08T21:01Z)
+
+| Fase | Estado |
 |---|---|
-| Codex #178 | HEAD `4f8c6593` — ainda candidata; CI SUCCESS |
-| Ação | Sem tip-port |
-| Expedição #197 | HEAD `c58cf8d9` CI SUCCESS (pacote `7d4f445e`) |
-| Homologação SPA | Pendente |
-| Merge/VPS | **Bloqueado** |
-| Próximo | Vigília 15min |
+| implementado | merge-tree #248 `bdf54b86` + #249 `4ab97760` + #250 `49e677ce` |
+| revisado | **APROVAR COM RESSALVAS** |
+| integrado | PR [#251](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/251) tip `dd13fb5f` (não merged em main) |
+| **implantado** | **`dd13fb5f`** erp-dev (antes `54b9f9d0`) |
+| **validado** | Playwright Empresas/Financeiro PASS · API paginação/sugestão/isolamento PASS |
+| flag CLIENTE_360 | `false` — UI 360 oculta; API central-360 testada |
+| rollback | `pre-spa-login-20261008-204827` · backup `pre-gate-e-20261008-204826.sql` |
 
----
+Evidências: `docs/vps/evidence/deploy-251-integra-dd13fb5f-20261008.txt`, `browser-251-integra-dd13fb5f-20261008.txt`.
+Pendência: UI Novo Cliente sugestão (BLOCKED_NAV headless); merge em main após aprovação humana.
 
-## CURSOR — vigília #178 (2026-10-01T09:14Z)
+## CURSOR — parecer integração #251 (2026-10-08T20:45Z)
 
-| Campo | Valor |
+| Item | Valor |
 |---|---|
-| Codex #178 | HEAD `4f8c6593` — ainda candidata; CI SUCCESS |
-| Ação | Sem tip-port |
-| Expedição #197 | HEAD `a2297763` CI SUCCESS (pacote `7d4f445e`) |
-| Homologação SPA | Pendente |
-| Merge/VPS | **Bloqueado** |
-| Próximo | Vigília 15min |
-
----
-
-## CURSOR — vigília #178 (2026-10-01T08:59Z)
-
-| Campo | Valor |
-|---|---|
-| Codex #178 | HEAD `4f8c6593` — ainda candidata; CI SUCCESS |
-| Ação | Sem tip-port |
-| Expedição #197 | HEAD `5257cf6c` CI SUCCESS (pacote `7d4f445e`) |
-| Homologação SPA | Pendente |
-| Merge/VPS | **Bloqueado** |
-| Próximo | Vigília 15min |
-
----
-
-## CURSOR — vigília #178 (2026-10-01T08:43Z)
-
-| Campo | Valor |
-|---|---|
-| Codex #178 | HEAD `4f8c6593` — ainda candidata; CI SUCCESS |
-| Ação | Sem tip-port |
-| Expedição #197 | HEAD `f80eca09` CI SUCCESS (pacote `7d4f445e`) |
-| Homologação SPA | Pendente |
-| Merge/VPS | **Bloqueado** |
-| Próximo | Vigília 15min |
-
----
-
-## CURSOR — vigília #178 (2026-10-01T08:27Z)
-
-| Campo | Valor |
-|---|---|
-| Codex #178 | HEAD `4f8c6593` — ainda candidata; CI SUCCESS |
-| Ação | Sem tip-port |
-| Expedição #197 | HEAD `3ec3476c` CI SUCCESS (pacote `7d4f445e`) |
-| Homologação SPA | Pendente |
-| Merge/VPS | **Bloqueado** |
-| Próximo | Vigília 15min |
-
----
-
-## CURSOR — vigília #178 (2026-10-01T08:11Z)
-
-| Campo | Valor |
-|---|---|
-| Codex #178 | HEAD `4f8c6593` — ainda candidata; CI SUCCESS |
-| Ação | Sem tip-port |
-| Expedição #197 | HEAD `bf5e73b9` CI SUCCESS (pacote `7d4f445e`) |
-| Homologação SPA | Pendente |
-| Merge/VPS | **Bloqueado** |
-| Próximo | Vigília 15min |
-
----
-
-## CURSOR — vigília #178 (2026-10-01T07:55Z)
-
-| Campo | Valor |
-|---|---|
-| Codex #178 | HEAD `4f8c6593` — ainda candidata; CI SUCCESS |
-| Ação | Sem tip-port |
-| Expedição #197 | HEAD `b2efe903` CI SUCCESS (pacote `7d4f445e`) |
-| Homologação SPA | Pendente |
-| Merge/VPS | **Bloqueado** |
-| Próximo | Vigília 15min |
-
----
-
-## CURSOR — vigília #178 (2026-10-01T07:39Z)
-
-| Campo | Valor |
-|---|---|
-| Codex #178 | HEAD `4f8c6593` — ainda candidata; CI SUCCESS |
-| Ação | Sem tip-port |
-| Expedição #197 | HEAD `c4608930` CI SUCCESS (pacote `7d4f445e`) |
-| Homologação SPA | Pendente |
-| Merge/VPS | **Bloqueado** |
-| Próximo | Vigília 15min |
-
----
-
-## CURSOR — vigília #178 (2026-10-01T07:23Z)
-
-| Campo | Valor |
-|---|---|
-| Codex #178 | HEAD `4f8c6593` — ainda candidata; CI SUCCESS |
-| Ação | Sem tip-port |
-| Expedição #197 | HEAD `802612bd` CI SUCCESS (pacote `7d4f445e`) |
-| Homologação SPA | Pendente |
-| Merge/VPS | **Bloqueado** |
-| Próximo | Vigília 15min |
-
----
-
-## CURSOR — vigília #178 (2026-10-01T07:08Z)
-
-| Campo | Valor |
-|---|---|
-| Codex #178 | HEAD `4f8c6593` — ainda candidata; CI SUCCESS |
-| Ação | Sem tip-port |
-| Expedição #197 | HEAD `4609c995` CI SUCCESS (pacote `7d4f445e`) |
-| Homologação SPA | Pendente |
-| Merge/VPS | **Bloqueado** |
-| Próximo | Vigília 15min |
-
----
-
-## CURSOR — vigília #178 (2026-10-01T06:52Z)
-
-| Campo | Valor |
-|---|---|
-| Codex #178 | HEAD `4f8c6593` — ainda candidata; CI SUCCESS |
-| Ação | Sem tip-port |
-| Expedição #197 | HEAD `f8e4a3d2` CI SUCCESS (pacote `7d4f445e`) |
-| Homologação SPA | Pendente |
-| Merge/VPS | **Bloqueado** |
-| Próximo | Vigília 15min |
-
----
-
-## CURSOR — vigília #178 (2026-10-01T06:35Z)
-
-| Campo | Valor |
-|---|---|
-| Codex #178 | HEAD `4f8c6593` — ainda candidata; CI SUCCESS |
-| Ação | Sem tip-port |
-| Expedição #197 | HEAD `e40c3439` CI SUCCESS (pacote `7d4f445e`) |
-| Homologação SPA | Pendente |
-| Merge/VPS | **Bloqueado** |
-| Próximo | Vigília 15min |
-
----
-
-## CURSOR — vigília #178 (2026-10-01T06:20Z)
-
-| Campo | Valor |
-|---|---|
-| Codex #178 | HEAD `4f8c6593` — ainda candidata; CI SUCCESS |
-| Ação | Sem tip-port |
-| Expedição #197 | HEAD `a8611ebc` CI SUCCESS (pacote `7d4f445e`) |
-| Homologação SPA | Pendente |
-| Merge/VPS | **Bloqueado** |
-| Próximo | Vigília 15min |
-
----
-
-## CURSOR — vigília #178 (2026-10-01T06:04Z)
-
-| Campo | Valor |
-|---|---|
-| Codex #178 | HEAD `4f8c6593` — ainda candidata; CI SUCCESS |
-| Ação | Sem tip-port |
-| Expedição #197 | HEAD `35ea8209` CI SUCCESS (pacote `7d4f445e`) |
-| Homologação SPA | Pendente |
-| Merge/VPS | **Bloqueado** |
-| Próximo | Vigília 15min |
-
----
-
-## CURSOR — vigília #178 (2026-10-01T05:48Z)
-
-| Campo | Valor |
-|---|---|
-| Codex #178 | HEAD `4f8c6593` — ainda candidata; CI SUCCESS |
-| Ação | Sem tip-port |
-| Expedição #197 | HEAD `c508c2bb` CI SUCCESS (pacote `7d4f445e`) |
-| Homologação SPA | Pendente |
-| Merge/VPS | **Bloqueado** |
-| Próximo | Vigília 15min |
-
----
-
-## CURSOR — vigília #178 (2026-10-01T05:32Z)
-
-| Campo | Valor |
-|---|---|
-| Codex #178 | HEAD `4f8c6593` — ainda candidata; CI SUCCESS |
-| Ação | Sem tip-port |
-| Expedição #197 | HEAD `189ace24` CI SUCCESS (pacote `7d4f445e`) |
-| Homologação SPA | Pendente |
-| Merge/VPS | **Bloqueado** |
-| Próximo | Vigília 15min |
-
----
-
-## CURSOR — vigília #178 (2026-10-01T05:17Z)
-
-| Campo | Valor |
-|---|---|
-| Codex #178 | HEAD `4f8c6593` — ainda candidata; CI SUCCESS |
-| Ação | Sem tip-port |
-| Expedição #197 | HEAD `8ea372f9` CI SUCCESS (pacote `7d4f445e`) |
-| Homologação SPA | Pendente |
-| Merge/VPS | **Bloqueado** |
-| Próximo | Vigília 15min |
-
----
-
-## CURSOR — vigília #178 (2026-10-01T05:01Z)
-
-| Campo | Valor |
-|---|---|
-| Codex #178 | HEAD `4f8c6593` — ainda candidata; CI SUCCESS |
-| Ação | Sem tip-port |
-| Expedição #197 | HEAD `a5b6ca63` CI SUCCESS (pacote `7d4f445e`) |
-| Homologação SPA | Pendente |
-| Merge/VPS | **Bloqueado** |
-| Próximo | Vigília 15min |
-
----
-
-## CURSOR — vigília #178 (2026-10-01T04:45Z)
-
-| Campo | Valor |
-|---|---|
-| Codex #178 | HEAD `4f8c6593` — ainda candidata; CI SUCCESS |
-| Ação | Sem tip-port |
-| Expedição #197 | HEAD `34276f74` CI SUCCESS (pacote `7d4f445e`) |
-| Homologação SPA | Pendente |
-| Merge/VPS | **Bloqueado** |
-| Próximo | Vigília 15min |
-
----
-
-## CURSOR — vigília #178 (2026-10-01T04:30Z)
-
-| Campo | Valor |
-|---|---|
-| Codex #178 | HEAD `4f8c6593` — ainda candidata; CI SUCCESS |
-| Ação | Sem tip-port |
-| Expedição #197 | HEAD `4f51ed1a` CI SUCCESS (pacote `7d4f445e`) |
-| Homologação SPA | Pendente |
-| Merge/VPS | **Bloqueado** |
-| Próximo | Vigília 15min |
-
----
-
-## CURSOR — vigília #178 (2026-10-01T04:14Z)
-
-| Campo | Valor |
-|---|---|
-| Codex #178 | HEAD `4f8c6593` — ainda candidata; CI SUCCESS |
-| Ação | Sem tip-port |
-| Expedição #197 | HEAD `df06c2f4` CI SUCCESS (pacote `7d4f445e`) |
-| Homologação SPA | Pendente |
-| Merge/VPS | **Bloqueado** |
-| Próximo | Vigília 15min |
-
----
-
-## CURSOR — vigília #178 (2026-10-01T03:58Z)
-
-| Campo | Valor |
-|---|---|
-| Codex #178 | HEAD `4f8c6593` — ainda candidata; CI SUCCESS |
-| Ação | Sem tip-port |
-| Expedição #197 | HEAD `06a20f29` CI SUCCESS (pacote `7d4f445e`) |
-| Homologação SPA | Pendente |
-| Merge/VPS | **Bloqueado** |
-| Próximo | Vigília 15min |
-
----
-
-## CURSOR — vigília #178 (2026-10-01T03:43Z)
-
-| Campo | Valor |
-|---|---|
-| Codex #178 | HEAD `4f8c6593` — ainda candidata; CI SUCCESS |
-| Ação | Sem tip-port |
-| Expedição #197 | HEAD `9e9d6def` CI SUCCESS (pacote `7d4f445e`) |
-| Homologação SPA | Pendente |
-| Merge/VPS | **Bloqueado** |
-| Próximo | Vigília 15min |
-
----
-
-## CURSOR — vigília #178 (2026-10-01T03:27Z)
-
-| Campo | Valor |
-|---|---|
-| Codex #178 | HEAD `4f8c6593` — ainda candidata; CI SUCCESS |
-| Ação | Sem tip-port |
-| Expedição #197 | HEAD `5e2de496` CI SUCCESS (pacote `7d4f445e`) |
-| Homologação SPA | Pendente |
-| Merge/VPS | **Bloqueado** |
-| Próximo | Vigília 15min |
-
----
-
-## CURSOR — vigília #178 (2026-10-01T03:12Z)
-
-| Campo | Valor |
-|---|---|
-| Codex #178 | HEAD `4f8c6593` — ainda candidata; CI SUCCESS |
-| Ação | Sem tip-port |
-| Expedição #197 | HEAD `46cb7053` CI SUCCESS (pacote `7d4f445e`) |
-| Homologação SPA | Pendente |
-| Merge/VPS | **Bloqueado** |
-| Próximo | Vigília 15min |
-
----
-
-## CURSOR — vigília #178 (2026-10-01T02:56Z)
-
-| Campo | Valor |
-|---|---|
-| Codex #178 | HEAD `4f8c6593` — ainda candidata; CI SUCCESS |
-| Ação | Sem tip-port |
-| Expedição #197 | HEAD `22266c1f` CI SUCCESS (pacote `7d4f445e`) |
-| Homologação SPA | Pendente |
-| Merge/VPS | **Bloqueado** |
-| Próximo | Vigília 15min |
-
----
-
-## CURSOR — vigília #178 (2026-10-01T02:41Z)
-
-| Campo | Valor |
-|---|---|
-| Codex #178 | HEAD `4f8c6593` — ainda candidata; CI SUCCESS |
-| Ação | Sem tip-port |
-| Expedição #197 | HEAD `6ced22e0` CI SUCCESS (pacote `7d4f445e`) |
-| Homologação SPA | Pendente |
-| Merge/VPS | **Bloqueado** |
-| Próximo | Vigília 15min |
-
----
-
-## CURSOR — vigília #178 (2026-10-01T02:25Z)
-
-| Campo | Valor |
-|---|---|
-| Codex #178 | HEAD `4f8c6593` — ainda candidata; CI SUCCESS |
-| Ação | Sem tip-port |
-| Expedição #197 | HEAD `4ae34a03` CI SUCCESS (pacote `7d4f445e`) |
-| Homologação SPA | Pendente |
-| Merge/VPS | **Bloqueado** |
-| Próximo | Vigília 15min |
-
----
-
-## CURSOR — vigília #178 (2026-10-01T02:09Z)
-
-| Campo | Valor |
-|---|---|
-| Codex #178 | HEAD `4f8c6593` — ainda candidata; CI SUCCESS |
-| Ação | Sem tip-port |
-| Expedição #197 | HEAD `de2ea798` CI SUCCESS (pacote `7d4f445e`) |
-| Homologação SPA | Pendente |
-| Merge/VPS | **Bloqueado** |
-| Próximo | Vigília 15min |
-
----
-
-## CURSOR — vigília #178 (2026-10-01T01:54Z)
-
-| Campo | Valor |
-|---|---|
-| Codex #178 | HEAD `4f8c6593` (antes `790e4be1`) — ainda candidata; CI SUCCESS |
-| Delta | `Mantém validade futura no ensaio R08C de auditoria` |
-| Ação | Sem tip-port; sem revisão consolidada FINAL |
-| Expedição #197 | HEAD `f63cb4af` CI SUCCESS (pacote `7d4f445e`) |
-| Homologação SPA | Pendente |
-| Merge/VPS | **Bloqueado** |
-| Próximo | Vigília 15min |
-
----
-
-## CURSOR — vigília #178 (2026-10-01T01:34Z)
-
-| Campo | Valor |
-|---|---|
-| Codex #178 | HEAD `790e4be1` — ainda candidata; CI SUCCESS |
-| Ação | Sem tip-port |
-| Expedição #197 | HEAD `145b8f1f` CI SUCCESS (pacote `7d4f445e`) |
-| Homologação SPA | Pendente |
-| Merge/VPS | **Bloqueado** |
-| Próximo | Vigília 15min |
-
----
-
-## CURSOR — vigília #178 (2026-10-01T01:19Z)
-
-| Campo | Valor |
-|---|---|
-| Codex #178 | HEAD `790e4be1` — ainda candidata; CI SUCCESS |
-| Ação | Sem tip-port |
-| Expedição #197 | HEAD `2c124b27` CI SUCCESS (pacote `7d4f445e`) |
-| Homologação SPA | Pendente |
-| Merge/VPS | **Bloqueado** |
-| Próximo | Vigília 15min |
-
----
-
-## CURSOR — vigília #178 (2026-10-01T01:03Z)
-
-| Campo | Valor |
-|---|---|
-| Codex #178 | HEAD `790e4be1` — ainda candidata; CI SUCCESS |
-| Ação | Sem tip-port |
-| Expedição #197 | HEAD `fca34008` CI SUCCESS (pacote `7d4f445e`) |
-| Homologação SPA | Pendente |
-| Merge/VPS | **Bloqueado** |
-| Próximo | Vigília 15min |
-
----
-
-## CURSOR — vigília #178 (2026-10-01T00:48Z)
-
-| Campo | Valor |
-|---|---|
-| Codex #178 | HEAD `790e4be1` — ainda candidata; CI SUCCESS |
-| Ação | Sem tip-port |
-| Expedição #197 | HEAD `4f92d109` CI SUCCESS (pacote `7d4f445e`) |
-| Homologação SPA | Pendente |
-| Merge/VPS | **Bloqueado** |
-| Próximo | Vigília 15min |
-
----
-
-## CURSOR — vigília #178 (2026-10-01T00:31Z)
-
-| Campo | Valor |
-|---|---|
-| Codex #178 | HEAD `790e4be1` — ainda candidata; CI SUCCESS |
-| Ação | Sem tip-port |
-| Expedição #197 | HEAD `8256f029` CI SUCCESS (pacote `7d4f445e`) |
-| Homologação SPA | Pendente |
-| Merge/VPS | **Bloqueado** |
-| Próximo | Vigília 15min |
-
----
-
-## CURSOR — vigília #178 (2026-10-01T00:15Z)
-
-| Campo | Valor |
-|---|---|
-| Codex #178 | HEAD `790e4be1` — ainda candidata; CI SUCCESS |
-| Ação | Sem tip-port |
-| Expedição #197 | HEAD `6c8fcc7a` CI SUCCESS (pacote `7d4f445e`) |
-| Homologação SPA | Pendente |
-| Merge/VPS | **Bloqueado** |
-| Próximo | Vigília 15min |
-
----
-
-## CURSOR — vigília #178 (2026-10-01T00:00Z)
-
-| Campo | Valor |
-|---|---|
-| Codex #178 | HEAD `790e4be1` — ainda candidata; CI SUCCESS |
-| Ação | Sem tip-port |
-| Expedição #197 | HEAD `75401edc` CI SUCCESS (pacote `7d4f445e`) |
-| Homologação SPA | Pendente |
-| Merge/VPS | **Bloqueado** |
-| Próximo | Vigília 15min |
-
----
-
-## CURSOR — vigília #178 (2026-09-30T23:44Z)
-
-| Campo | Valor |
-|---|---|
-| Codex #178 | HEAD `790e4be1` — ainda candidata; CI SUCCESS |
-| Ação | Sem tip-port |
-| Expedição #197 | HEAD `003bbaa9` CI SUCCESS (pacote `7d4f445e`) |
-| Homologação SPA | Pendente |
-| Merge/VPS | **Bloqueado** |
-| Próximo | Vigília 15min |
-
----
-
-## CURSOR — vigília #178 (2026-09-30T23:29Z)
-
-| Campo | Valor |
-|---|---|
-| Codex #178 | HEAD `790e4be1` — ainda candidata; CI SUCCESS |
-| Ação | Sem tip-port |
-| Expedição #197 | HEAD `763e4747` CI SUCCESS (pacote `7d4f445e`) |
-| Homologação SPA | Pendente |
-| Merge/VPS | **Bloqueado** |
-| Próximo | Vigília 15min |
-
----
-
-## CURSOR — vigília #178 (2026-09-30T23:13Z)
-
-| Campo | Valor |
-|---|---|
-| Codex #178 | HEAD `790e4be1` — ainda candidata; CI SUCCESS |
-| Ação | Sem tip-port |
-| Expedição #197 | HEAD `b62ab5bf` CI SUCCESS (pacote `7d4f445e`) |
-| Homologação SPA | Pendente |
-| Merge/VPS | **Bloqueado** |
-| Próximo | Vigília 15min |
-
----
-
-## CURSOR — vigília #178 (2026-09-30T22:58Z)
-
-| Campo | Valor |
-|---|---|
-| Codex #178 | HEAD `790e4be1` — ainda candidata; CI SUCCESS |
-| Ação | Sem tip-port |
-| Expedição #197 | HEAD `97ed77a5` CI SUCCESS (pacote `7d4f445e`) |
-| Homologação SPA | Pendente |
-| Merge/VPS | **Bloqueado** |
-| Próximo | Vigília 15min |
-
----
-
-## CURSOR — vigília #178 (2026-09-30T22:43Z)
-
-| Campo | Valor |
-|---|---|
-| Codex #178 | HEAD `790e4be1` — ainda candidata; CI SUCCESS |
-| Ação | Sem tip-port |
-| Expedição #197 | HEAD `3b0d29e6` CI SUCCESS (pacote `7d4f445e`) |
-| Homologação SPA | Pendente |
-| Merge/VPS | **Bloqueado** |
-| Próximo | Vigília 15min |
-
----
-
-## CURSOR — vigília #178 (2026-09-30T22:27Z)
-
-| Campo | Valor |
-|---|---|
-| Codex #178 | HEAD `790e4be1` — ainda candidata; CI SUCCESS |
-| Ação | Sem tip-port |
-| Expedição #197 | HEAD `413d797f` CI SUCCESS (pacote `7d4f445e`) |
-| Homologação SPA | Pendente |
-| Merge/VPS | **Bloqueado** |
-| Próximo | Vigília 15min |
-
----
-
-## CURSOR — vigília #178 (2026-09-30T22:12Z)
-
-| Campo | Valor |
-|---|---|
-| Codex #178 | HEAD `790e4be1` — ainda candidata; CI SUCCESS |
-| Ação | Sem tip-port |
-| Expedição #197 | HEAD `cd44a1a3` CI SUCCESS (pacote `7d4f445e`) |
-| Homologação SPA | Pendente |
-| Merge/VPS | **Bloqueado** |
-| Próximo | Vigília 15min |
-
----
-
-## CURSOR — vigília #178 (2026-09-30T21:56Z)
-
-| Campo | Valor |
-|---|---|
-| Codex #178 | HEAD `790e4be1` — ainda candidata; CI SUCCESS |
-| Ação | Sem tip-port |
-| Expedição #197 | HEAD `00ef54bc` CI SUCCESS (pacote `7d4f445e`) |
-| Homologação SPA | Pendente |
-| Merge/VPS | **Bloqueado** |
-| Próximo | Vigília 15min |
-
----
-
-## CURSOR — vigília #178 (2026-09-30T21:41Z)
-
-| Campo | Valor |
-|---|---|
-| Codex #178 | HEAD `790e4be1` — ainda candidata; CI SUCCESS |
-| Ação | Sem tip-port |
-| Expedição #197 | HEAD `3f951725` CI SUCCESS (pacote `7d4f445e`) |
-| Homologação SPA | Pendente |
-| Merge/VPS | **Bloqueado** |
-| Próximo | Vigília 15min |
-
----
-
-## CURSOR — vigília #178 (2026-09-30T21:23Z)
-
-| Campo | Valor |
-|---|---|
-| Codex #178 | HEAD `790e4be1` — ainda candidata; CI SUCCESS |
-| Ação | Sem tip-port |
-| Expedição #197 | HEAD `bd449c00` CI SUCCESS (pacote `7d4f445e`) |
-| Homologação SPA | Pendente |
-| Merge/VPS | **Bloqueado** |
-| Próximo | Vigília 15min |
-
----
-
-## CURSOR — vigília #178 (2026-09-30T21:08Z)
-
-| Campo | Valor |
-|---|---|
-| Codex #178 | HEAD `790e4be1` — ainda candidata; CI SUCCESS |
-| Ação | Sem tip-port |
-| Expedição #197 | HEAD `5b1cd6b4` CI SUCCESS (pacote `7d4f445e`) |
-| Homologação SPA | Pendente |
-| Merge/VPS | **Bloqueado** |
-| Próximo | Vigília 15min |
-
----
-
-## CURSOR — vigília #178 (2026-09-30T20:52Z)
-
-| Campo | Valor |
-|---|---|
-| Codex #178 | HEAD `790e4be1` — ainda candidata; CI SUCCESS |
-| Ação | Sem tip-port |
-| Expedição #197 | HEAD `85e08072` CI SUCCESS (pacote `7d4f445e`) |
-| Homologação SPA | Pendente |
-| Merge/VPS | **Bloqueado** |
-| Próximo | Vigília 15min |
-
----
-
-## CURSOR — vigília #178 (2026-09-30T20:37Z)
-
-| Campo | Valor |
-|---|---|
-| Codex #178 | HEAD `790e4be1` — ainda candidata; CI SUCCESS |
-| Ação | Sem tip-port |
-| Expedição #197 | HEAD `18506389` CI SUCCESS |
-| Homologação SPA | Pendente |
-| Merge/VPS | **Bloqueado** |
-| Próximo | Vigília 15min |
-
----
-
-## CURSOR — vigília #178 (2026-09-30T20:28Z)
-
-| Campo | Valor |
-|---|---|
-| Codex #178 | HEAD `790e4be1` — ainda candidata; CI SUCCESS |
-| Ação | Sem tip-port |
-| Expedição #197 | HEAD `1c9d0e02` CI SUCCESS (pacote `7d4f445e`) |
-| Homologação SPA | Pendente |
-| Merge/VPS | **Bloqueado** |
-| Próximo | Vigília 15min |
-
----
-
-## CURSOR — vigília #178 + CI #197 (2026-09-30T20:23Z)
-
-| Campo | Valor |
-|---|---|
-| Codex #178 | HEAD `790e4be1` — ainda candidata; CI SUCCESS |
-| Ação | Sem tip-port; sem revisão consolidada FINAL |
-| Expedição #197 | HEAD `7d4f445e` — CI frontend+backend **SUCCESS** (persistência fail-closed) |
-| Homologação SPA | Pendente |
-| Merge/VPS | **Bloqueado** |
-| Próximo | Vigília 15min |
-
----
-
-## CURSOR — #197 persistência/recuperação + integração telas (2026-09-30T20:20Z)
-
-| Campo | Valor |
-|---|---|
-| Tip | **#197** `cursor/expedicao-integracao-romaneio-canonico-392b` |
-| Objetivo | Provar persistência/recuperação Pedido→separação→romaneio→despacho→parcial/total; UI sem sucesso parcial |
-| Mudança | Comprovante (Entrega→Pedido→estoque); RomaneioForm/Integracao/Ocorrência/Reversa audit fail-closed; `logistica_reversa` na devolução; parcial idempotente; testes `expedicao-integracao-telas` |
-| Testes | policy+fluxo+integração telas **41/41** |
-| Doc | `docs/EXPEDICAO_CANDIDATA_INTEGRACAO_192_197.md` (cenários recuperação + homologação) |
-| Codex #178 | HEAD `790e4be1` ainda “Correção candidata” — **sem tip-port** |
-| Homologação SPA | Pendente (roteiro na doc) |
-| Merge/VPS | **Bloqueado** |
-
-### Quadro
-
-| Pronto p/ integração | Falta | Bloqueios |
+| branch | `cursor/cliente360-cadfin-integra-392b` |
+| tip | `100cf997` |
+| PR | [#251](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/251) |
+| parecer | **APROVAR COM RESSALVAS** (revisão independente) |
+| CI | em andamento |
+| implantado | **não** |
+| validado | **não** |
+| flag CLIENTE_360 | `false` no deploy |
+
+Ressalvas baixas: reset paginação via useEffect (sem vazamento cross-tenant); EmpresaSwitcher fallback HTTP sem groupId; Empresas FE sem usePermissions (pré-existente). Sem auto-mescla. Deploy DEV seguro após CI verde com flag off.
+
+## CURSOR — pacote integração #248+#249+#250 (2026-10-08T20:55Z)
+
+| PR | tip | neste branch |
 |---|---|---|
-| Persistência multi-etapa fail-closed + testes telas | Homologação humana | #178 FINAL |
-| Compensação documentada | Tip Comercial / externas | Merge/VPS |
+| #249 Empresas/Financeiro | `4ab97760` | merge |
+| #248 sugestão UI | `bdf54b86` | merge |
+| #250 Central 360 página+reset | `49e677ce` | merge |
+| main base | `6ff6b0f2` | |
+| erp-dev atual | `54b9f9d0` | **≠** pacote — deploy pendente |
 
----
+Testes pré-push: UI página 3/3 · runtime central360 5/5 · (suite integração a seguir). ≠ Codex outbox/legado.
 
-## CURSOR — vigília #178 (2026-09-30T20:08Z)
+## CURSOR — #250 reset escopo + flag CLIENTE_360 (2026-10-08T20:45Z)
 
-| Campo | Valor |
+| Fase | Estado |
 |---|---|
-| Codex #178 | HEAD `790e4be1` — ainda candidata; CI SUCCESS |
-| Ação | Sem tip-port |
-| Próximo | Vigília 15min |
+| implementado | reset `blockLimits` em troca cliente/grupo/empresa/ator/sessão; helpers scope; ARG/compose `VITE_ERP_HTTP_CLIENTE_360` opt-in; runtime 7 locais limit/offset |
+| integrado | **não** (PR #250 aberta; pacote com #248/#249 em andamento) |
+| implantado | **não** |
+| validado testes | UI 3/3 · runtime central360 5/5 PASS |
+| flag VPS | default `false` (só true após prova supabase_user em DEV) |
 
----
+≠ #248/#249 · ≠ Codex outbox/legado.
 
-## CURSOR — vigília #178 (2026-09-30T20:01Z)
+## CURSOR — lote Central 360 paginação blocos (2026-10-08T20:20Z)
 
-| Campo | Valor |
-|---|---|
-| Codex #178 | HEAD `790e4be1` — ainda candidata; CI SUCCESS |
-| Ação | Sem tip-port |
-| Próximo | Vigília 15min |
+Branch `cursor/comercial360-onda3-central360-pagina-392b` · base main.
+Reusa `central360` HTTP com `*_limit`/`*_offset`; UI "Carregar mais" por bloco; remove `slice(0,5)` morto.
+≠ #248/#249 · ≠ Codex outbox/legado.
 
----
+## CURSOR — pacote #248/#249 + lote Central360 página (2026-10-08T20:17Z)
 
-## CURSOR — vigília #178 (2026-09-30T19:58Z)
+| item | tip | integrado | implantado | validado |
+|---|---|---|---|---|
+| #249 | `54b9f9d0` | PR aberta | erp-dev atual | browser PASS |
+| #248 | `bdf54b86` | PR CI PASS | temporário; restaurado #249 | API/bundle PASS; UI Novo BLOCKED_NAV |
+| lote indep. | Central360 paginação blocos | a abrir | — | — |
 
-| Campo | Valor |
-|---|---|
-| Codex #178 | HEAD `790e4be1` (antes `0596a763`) — ainda candidata |
-| Delta | `Bloqueia aprovação sem confirmação da reserva` |
-| Ação | Sem tip-port; sem revisão consolidada |
-| Expedição | #197 tip `aa887013` CI SUCCESS (pacote fechado) |
-| Próximo | Vigília FINAL 15min |
+## CURSOR — #249 validado browser `1e691933` (2026-10-08T20:08Z)
 
----
+Browser PASS: switcher · save/reopen · CNPJ origem · Caixa. Evidência `docs/vps/evidence/browser-249-empresas-save-1e691933-20261008.txt`.
 
-## CURSOR — pacote Expedição fechado no tip #197 (2026-09-30T19:55Z)
+## CURSOR — #249 Empresas save implantado `1e691933` (2026-10-08T20:04Z)
 
-| Campo | Valor |
-|---|---|
-| Tip | **#197** — pacote grande conclusão fluxo |
-| Doc | `docs/EXPEDICAO_CANDIDATA_INTEGRACAO_192_197.md` |
-| Lacunas | filtro cliente coerente listagem/mapa/romaneio; devolução assert; qtd pendentes; compensação≠atômico |
-| Testes | expedicao-fluxo + entrega-policy **32/32** |
-| Codex #178 | ainda candidata `0596a763` — sem tip-port |
-| Homologação SPA | **Pendente** |
-| Externas | WhatsApp/roteirizador/assinatura serviço — **pendentes explícitas** |
-| Merge/VPS | **Bloqueado** |
-
-### Quadro
-
-| Pronto p/ integração | Falta | Bloqueios |
+| item | tip | estado |
 |---|---|---|
-| Fluxo 1–6 + filtros coerentes + testes | Homologação humana | #178 FINAL |
-| Compensação documentada | Tip Comercial | Merge/VPS/import Empresas |
+| [#249](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/249) SPA/Financeiro/Empresas | `1e691933` | **implantado+validado** browser PASS |
+| [#248](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/248) sugestão UI | `bdf54b86` | CI PASS; aguarda browser pós-deploy |
 
----
+## CURSOR — CI verde #248/#249 (2026-10-08T17:33Z)
 
-## CURSOR — vigília #178 (2026-09-30T19:52Z)
-
-| Campo | Valor |
-|---|---|
-| Codex #178 | HEAD `0596a763` — ainda candidata; CI SUCCESS |
-| Ação | Sem tip-port |
-| Homologação SPA Expedição | Pendente |
-| Próximo | Vigília 15min |
-
----
-
-## CURSOR — vigília #178 (2026-09-30T19:49Z)
-
-| Campo | Valor |
-|---|---|
-| Codex #178 | HEAD `0596a763` — ainda candidata; CI SUCCESS |
-| Ação | Sem tip-port |
-| Próximo | Vigília 15min |
-
----
-
-## CURSOR — vigília #178 (2026-09-30T19:46Z)
-
-| Campo | Valor |
-|---|---|
-| Codex #178 | HEAD `0596a763` — ainda candidata; CI SUCCESS |
-| Ação | Sem tip-port |
-| Próximo | Vigília 15min |
-
----
-
-## CURSOR — vigília #178 (2026-09-30T19:39Z)
-
-| Campo | Valor |
-|---|---|
-| Codex #178 | HEAD `0596a763` — ainda candidata; CI SUCCESS |
-| Ação | Sem tip-port |
-| Próximo | Vigília 15min |
-
----
-
-## CURSOR — vigília #178 (2026-09-30T19:36Z)
-
-| Campo | Valor |
-|---|---|
-| Codex #178 | HEAD `0596a763` — ainda candidata; CI SUCCESS |
-| Ação | Sem tip-port |
-| Expedição | #197 CI OK; homologação SPA pendente |
-| Próximo | Vigília 15min |
-
----
-
-## CURSOR — vigília #178 (2026-09-30T19:31Z)
-
-| Campo | Valor |
-|---|---|
-| Codex #178 | HEAD `0596a763` estável — ainda candidata; CI SUCCESS |
-| Ação | Sem tip-port |
-| Próximo | Vigília 15min |
-
----
-
-## CURSOR — vigília #178 (2026-09-30T19:27Z)
-
-| Campo | Valor |
-|---|---|
-| Codex #178 | HEAD `0596a763` (antes `49ec5d97`) — ainda candidata; CI SUCCESS |
-| Delta | `Bloqueia histórico antes da migration 025 e da 026` |
-| Ação | Sem tip-port; sem revisão consolidada |
-| Expedição | #197 tip OK (candidata #192–#197) |
-| Próximo | Vigília FINAL 15min |
-
----
-
-## CURSOR — vigília #178 (2026-09-30T19:21Z)
-
-| Campo | Valor |
-|---|---|
-| Codex #178 | HEAD `49ec5d97` (antes `9df73886`) — ainda candidata; CI SUCCESS |
-| Delta | `Amplia reconciliação agregada do preflight 026` |
-| Ação | Sem tip-port; sem revisão consolidada |
-| Expedição | #197 CI SUCCESS tip `7e2fe275` (candidata #192–#197) |
-| Próximo | Vigília FINAL 15min |
-
----
-
-## CURSOR — candidata #192–#197 fechada no tip (2026-09-30T19:20Z)
-
-| Campo | Valor |
-|---|---|
-| Tip PR | **#197** HEAD em push deste lote |
-| Doc candidata | `docs/EXPEDICAO_CANDIDATA_INTEGRACAO_192_197.md` |
-| Lacunas fechadas | ComprovanteDigital + OcorrenciasPanel + SeparacaoConferenciaIA na policy; Config exige groupId; teste E2E candidata |
-| Testes | expedicao-fluxo-operacional 16/16 |
-| Codex #178 | ainda candidata `9df73886` — sem tip-port |
-| Homologação SPA | **Pendente** (CI ≠ homologação) |
-| Merge/VPS | **Bloqueado** |
-
-### Quadro objetivo
-
-| Pronto p/ integração | Falta | Bloqueios reais |
+| PR | Tip CI | frontend/backend |
 |---|---|---|
-| Fluxo Pedido→…→pendências (policy+UI) | Homologação humana SPA | #178 FINAL |
-| Isolamento∧, RBAC, unidades, idempotência, rollback, auditoria | Soft∨ residual dashboard/financeiro leitura | Merge/VPS/import Empresas |
-| Stack #192–#197 documentada | Tip Comercial 360 | Autorização merge ordenado |
+| [#248](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/248) sugestão UI | `bdf54b86` | **PASS** |
+| [#249](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/249) SPA/Financeiro/Empresas | tip branch incl. `9c19da80` | **PASS** |
+| implantado erp-dev | `b81bc1cd` | — |
 
----
+Aguarda review/merge. Persistência save Empresa segue BLOCKED.
 
-## CURSOR — vigília #178 (2026-09-30T19:10Z)
+## CURSOR — tip implantado `b81bc1cd` (2026-10-08T17:30Z)
 
-| Campo | Valor |
+| Pacote | Tip | PR | Estado |
+|---|---|---|---|
+| SPA UI + Financeiro + Empresas | **`b81bc1cd`** implantado erp-dev | [#249](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/249) | Caixa/CR/CP/Conciliação/Lote/Cartões PASS; Empresas lista PASS; save Empresa BLOCKED local |
+| Onda 3 sugestão UI + race | `bdf54b86` | [#248](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/248) | testes 5/5; aguarda CI/merge |
+| Legado destino | tip `fff3abc8` · main `6ff6b0f2` | — | contratos #113/#246/#245; sem reprocessar backup |
+| rollback | `pre-spa-login-20261008-173140` | — | |
+
+Evidências: `docs/vps/evidence/browser-financeiro-pos-caixa-9b2c9b63-20261008.txt`, `browser-financeiro-caixa-08da3b8e-20261008.txt`, `browser-empresas-lista-empresa-2e50ee33-20261008.txt`.
+
+## CURSOR — Empresas lista no escopo empresa (2026-10-08T17:22Z)
+
+Causa: `filterInContext('Empresa', …, 'group_id')` + `getFiltroContexto('group_id')` sobrescrevia `group_id` com UUID da empresa → lista vazia sem Editar.
+Fix: `MASTER_GROUP_SET` em `useContextoVisual` (leitura só por groupId canônico) + `queryKey` `empresas-cadastro` com `groupIdCadastro`.
+Testes: empresas-dialog-edit + contexto-multiempresa-policy **17/17**.
+Branch `cursor/spa-ui-empresas-financeiro-clicks-392b` · PR **#249**. ≠ Codex #209 / outbox.
+
+## CURSOR — paralelo SPA UI + Onda 3 sugestão UI (2026-10-08T17:06Z)
+
+| Pacote | Branch | SHA tip | Estado |
+|---|---|---|---|
+| SPA UI + Caixa Button | `cursor/spa-ui-empresas-financeiro-clicks-392b` | `9b2c9b63` | **implantado** erp-dev · PR **#249** · Caixa/CR/CP/Conciliação/Lote/Cartões PASS |
+| Onda 3 sugestão vínculo UI | `cursor/comercial360-onda3-sugestao-ui-392b` | `ce99d428` | implementado; PR **#248** draft |
+
+PR #248: https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/248  
+PR #249: https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/249  
+Evidência Financeiro: `docs/vps/evidence/browser-financeiro-caixa-08da3b8e-20261008.txt`.  
+Legado: destino tip `08da3b8e` + main `6ff6b0f2` (#113/#246/#245); sem reprocessar backup.
+
+## CURSOR — SPA UI empresas/financeiro `677b1ab1` (2026-10-08)
+
+| Fase | Estado |
 |---|---|
-| Codex #178 | HEAD `9df73886` — ainda candidata; CI SUCCESS |
-| Expedição #197 | CI SUCCESS HEAD `0ac5af04` |
-| Ação | Sem tip-port |
-| Próximo | Vigília 15min |
+| implementado | `51d11e75` → `677b1ab1` → `11fd3510` (branch `cursor/spa-ui-empresas-financeiro-clicks-392b`) |
+| integrado | **não** (ManagePullRequest indisponível — abrir PR manual) |
+| **implantado** | `11fd3510` erp-dev (rebuild API+web) |
+| auth session cnpj | **PASS** digits=14 CPA+3Z |
+| browser listagem Empresas + cores Financeiro | **PASS** |
+| browser seletor/Editar/close | PARTIAL (overlays Chrome; handlers no bundle) |
+| rollback | `pre-spa-login-20261008-161558` |
+| backup | `pre-gate-e-20261008-154546.sql` sha256=`ceb97054…` |
 
----
+Evidência: `docs/vps/evidence/browser-spa-ui-677b1ab1-20261008.txt`.
+PR: https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/new/cursor/spa-ui-empresas-financeiro-clicks-392b
+Próximo: merge PR → validação humana seletor/Editar; PATCH `/api/v1/empresas` fica pendente (não criado sem autorização).
 
-## CURSOR — #197 wire comprovante/ocorrência canônicos + vigília #178 (2026-09-30T19:08Z)
+## CURSOR — validação login API pós-secrets (2026-10-08)
 
-| Campo | Valor |
+| Fase | Estado |
 |---|---|
-| Lacuna | `ComprovanteEntregaDigital` / `RegistroOcorrenciaLogistica` sem policy canônica |
-| Mudança | `resolveRegistroEntregaFinal` + asserts create/update nos existentes |
-| Codex #178 | HEAD `9df73886` — ainda candidata; CI SUCCESS |
-| Ação | Sem tip-port; push + CI |
-| Reservados | Pedido legado só side-effect descritivo |
-| Próximo | CI #197; vigília FINAL #178 |
+| implantado | `68c311cc` |
+| login API | **PASS** 200 (secrets Environment) |
+| CPA/3Z IDs | CPA=`cccccccc-…` · 3Z=`c2c2c2c2-…` (mesmo group) |
+| isolamento pedidos | **PASS** CPA 0 ≠ 3Z 3 |
+| sugestao-vinculo #113 | **PASS** 200 + mescla proibida |
+| browser UI Cadastros/Financeiro | superseded por seção `677b1ab1` acima |
 
-### Quadro
+Evidência: `docs/vps/evidence/browser-api-login-68c311cc-20261008.txt`.
 
-| Pronto | Falta | Bloqueios |
+## CURSOR — #113 Onda 3 sugestão vínculo (2026-10-08T15:09Z)
+
+| Fase | SHA |
+|---|---|
+| implementado | `502122bc` |
+| **integrado** | `68c311cc` MERGED #113 |
+| **implantado** | `68c311cc` VPS |
+| validado rota | `GET .../sugestao-vinculo` → **401** sem token (não 404) |
+| validado CPA/3Z browser | BLOCKED `ERP_DEV_LOGIN_*` |
+
+Evidência: `docs/vps/evidence/deploy-113-main-68c311cc-20261008.txt`. Rollback `pre-spa-login-20261008-150832`.
+Contém também #246 Financeiro UX + #245 nginx 404-all.
+
+## CURSOR — #246 integrado+implantado `64301fdb` (2026-10-08T15:01Z)
+
+| Fase | SHA |
+|---|---|
+| implementado | `3faa46ff` |
+| **integrado** | `64301fdb` MERGED #246 |
+| **implantado** | `64301fdb` VPS rebuild |
+| validado health/snapshots | sim |
+| validado CPA/3Z browser | BLOCKED `ERP_DEV_LOGIN_*` |
+
+Evidência: `docs/vps/evidence/deploy-246-main-64301fdb-20261008.txt`. Rollback `pre-spa-login-20261008-150055`.
+
+## CURSOR — Onda 3 sugestão vínculo #113 (2026-10-08)
+
+| Item | Valor |
+|---|---|
+| Branch | `cursor/comercial360-onda3-sugestao-vinculo-4a49` |
+| Base | main `64301fdb` (#246+#245 integrados) |
+| Escopo | `GET /api/v1/clientes/sugestao-vinculo` — documento no Grupo; sem mescla; sem CRM HTTP |
+| Testes | `runtime-onda3-cliente-sugestao-vinculo` |
+| ≠ | outbox · Legado · top-produtos · CRM canônico |
+
+## Comercial 360 / Onda 3 — sugestão de vínculo (2026-09-29)
+
+- Leitura `GET /api/v1/clientes/sugestao-vinculo` no `ClienteService` existente. Não cria cliente, não mescla e não abre CRM HTTP.
+- Grupo compartilha o mestre; outro grupo e cliente inativo devolvem `sem_match`. Sem `visualizar`, 403. Duplicata no create continua 409.
+- Auditoria `possible_duplicate` com documento mascarado. Teste `runtime-onda3-cliente-sugestao-vinculo.test.ts` PASS; regressão Central 360 4/4 PASS.
+- CRM canônico permanece BLOCKED. Sem migration, merge ou VPS.
+
+## CURSOR — #246 Financeiro scope + stale cancel (2026-10-08)
+
+| Fase | Estado |
+|---|---|
+| implementado | `cancelFinanceiroQueriesOnScopeSwitch` + reset CR/CP/Caixa/Cartões/Conciliação/Lote |
+| integrado | PR #246 (rebase main `dd6c211d`) — CI a correr |
+| implantado | **não** (aguardar merge) |
+| validado VPS browser | BLOCKED `ERP_DEV_LOGIN_EMAIL` + `ERP_DEV_LOGIN_PASSWORD` |
+
+Testes focados empresa-switch **7/7**. ≠ outbox/legado/#245.
+
+## CURSOR — fases #245 reconciliadas (2026-10-08T14:52Z)
+
+| Fase | SHA | Nota |
 |---|---|---|
-| Fluxo ponta a ponta + IntegracaoRomaneio + soft∨ crítico | Soft∨ dashboard/config leitura | #178 FINAL |
-| Comprovante/ocorrência na policy (Detalhes + Logística) | Homologação VPS | Merge/VPS/import Empresas |
+| implementado | `542be525` | nginx regex 404 |
+| **integrado** | `dd6c211d` | MERGED #245 → main |
+| **implantado** | `dd6c211d` | VPS rebuild pós-merge |
+| validado health/snapshots | sim | 404 `base44-local-*.json` |
+| validado CPA/3Z browser | **não** | secrets login ausentes |
 
----
+Evidência: `docs/vps/evidence/reconcile-245-main-vps-dd6c211d-20261008.txt`.
+Rollback: `pre-spa-login-20261008-145118`.
 
-## CURSOR — vigília #178 (2026-09-30T18:57Z)
+## CURSOR — Cadastros ↔ Financeiro ↔ troca de empresa (2026-10-08)
+
+Agente: lote pós-deploy independente (≠ outbox / legado / #245 snapshots).
+
+| Item | Valor |
+|---|---|
+| Branch | `cursor/cadastros-financeiro-empresa-ux-392b` |
+| Base | main `fa868f82` (rebase) |
+| Gap | scope fraco Financeiro; seleção residual CR/CP; Caixa/Cartões/Conciliação/Liquidação lote; título "Sessão inválida" no login |
+| Fix | `buildFinanceiroQueryScopeKey` + reset títulos; wire CaixaCentral/Cartoes/Conciliacao/LiquidacaoEmLote; App título "Entrar no ERP" |
+| Testes | financeiro-empresa-switch-ux + launchpad + snapshot-guard → **18/18** focados |
+| PR | a publicar neste push |
+| Deploy VPS | **não** (código UX); runtime VPS = `542be525` (#245 nginx) |
+
+
+## CURSOR — deploy erp-dev `542be525` nginx 404-all (2026-10-08)
+
+| Fase | Estado |
+|---|---|
+| integrado | PR #245 (draft) |
+| **implantado** | **sim** — rebuild spa-login `542be525` |
+| snapshots | **404** todos `base44-local-*.json` (HTTPS) |
+| browser CPA/3Z | BLOCKED sem ERP_DEV_LOGIN_* |
+
+Evidência: `docs/vps/evidence/deploy-542be525-snapshot-404-all-20261008.txt`.
+
+## CURSOR — nginx 404 para todos base44-local-*.json (2026-10-08)
+
+Agente: validação pós-deploy erp-dev `85049afd` encontrou gap: só `snapshot`/`core-snapshot` retornavam 404; `clientes`/`produtos`/`empresas` ainda HTTP 200 + HTML SPA.
+
+| Item | Valor |
+|---|---|
+| Branch | `cursor/spa-snapshot-paths-404-all-392b` |
+| Gap | `try_files` mascarava ausência de dumps legados |
+| Fix | `location ~ ^/base44-local-[^/]+\.json$` → 404 JSON |
+| Testes | `public-snapshot-exposure-guard` **5/5** |
+| Deploy VPS | após merge/CI — rebuild web |
+
+**≠** lote Financeiro UX / outbox / legado.
+
+
+## COORDENAÇÃO CURSOR → LEGADO — implantado=`9a277011` (2026-10-08 pós-deploy)
+
+Chat: [ERP ZUCCARO - CODEX/CURSOR](bc-d973626e-1060-4071-a25a-6a549769392b)
+Agente Legado: [Legado: versão implantada](bc-4427c136-a373-5bb6-83b8-ffa135fdb2d9)
+PR: [#211](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/211)
 
 | Campo | Valor |
 |---|---|
-| Codex #178 | HEAD `9df73886` — ainda “Correção candidata” (**não** final); CI SUCCESS |
-| Ação | Sem tip-port |
-| Expedição | #197 CI SUCCESS `09ada19d` |
-| Próximo | Vigília 15min |
+| **Versão efetivamente implantada em erp-dev** | **`9a277011`** (não mais NONE) |
+| Imagens | `erp-api-dev` / `erp-web-dev` rebuild **2026-10-08T13:34Z** |
+| Smoke VPS | health/ready/web **200** · `auth.mode=supabase_user` · meta **ERP-RUNTIME-08B** |
+| Snapshots JSON públicos | **AUSENTES** (SPA HTML fallback ~1958B; 0 arquivos no nginx) |
+| Contratos no destino | #231 snapshots · #226 Cadastros Organizacional · #225 Financeiro · #203/#237 outbox · #239 troca empresa · #242 acesso VPS canônico |
+| Main GitHub tip | pode estar à frente só em docs (ex. `f6ec95bc`); **runtime VPS = `9a277011`** |
+| Flags Legado | `importAuthorized=false` · sintético ≠ importação · **não** alterar vínculos empresariais · mapper #48 intocado |
+| Checksum 153440Z | **UNVERIFIED** neste Cloud |
+| Contagens REAIS backup | **0** processadas neste agente |
 
----
+**HUMAN_NEXT (Legado — PC com HD):** somente verifier host-local — sem re-export/CADESP/transferência; sem tratar teste sintético como importação:
+```bash
+bash scripts/legado/executar-verifier-host-local.sh
+# ou: --reports-dir "D:/BACKUP ERP ANTIGO - CODEX/04_REPORTS"
+```
+Colar só `PASTE_TO_GIT_HOST_*` + JSON do verifier.
 
-## CURSOR — #197 CI SUCCESS HEAD soft∨ (2026-09-30T18:56Z)
+**#211:** `gh pr edit` costuma falhar neste token — Cursor/humano: título `legado: erp-dev implantado=9a277011 — verifier host-local`; corpo = tabela acima + flags + HUMAN_NEXT verifier.
+
+### Histórico — versão implantada=NONE (pré-deploy, obsoleto)
+Antes do rebuild 13:34Z a VPS ainda estava em NONE (SPA last-mod 2026-09-27; snapshots HTTP 200; deploy BLOCKED SSH/MCP). Superseded pela seção acima.
+
+## CURSOR — validação pós-deploy `9a277011` (2026-10-08)
+
+| Item | Resultado |
+|---|---|
+| Versão VPS | **`9a277011`** implantada |
+| health/ready/web | **200** |
+| HTTPS meta | RUNTIME-08B · supabase_user |
+| Snapshots JSON | **ausentes** (HTML fallback 1958B; 0 arquivos) |
+| Browser CPA/3Z | em andamento (agente) |
+| Defeito tratado | nginx passa a **404** nos paths legados (não mascarar com SPA) |
+| Parecer Codex | #236 `6581cfec` — APROVAR runbook (sem rewrite) |
+| Evidência | `docs/vps/evidence/validacao-pos-deploy-9a277011-20261008.txt` |
+
+
+## ACESSO VPS CANÔNICO (2026-10-08)
+
+Contrato: `docs/OPERACAO_DEV_VPS.md` § Acesso operacional Cursor/Codex.
+Secrets Environment: `ERP_DEV_VPS_SSH_PRIVATE_KEY` + `ERP_DEV_VPS_SSH_USER` (fora do Git).
+PubKey `erp-zuccaro-vps` + fingerprint documentados. Após operação VPS: HANDOFF + `docs/vps/evidence/` + push.
+
+## CURSOR — deploy erp-dev main `9a277011` (2026-10-08T13:35Z)
+
+| Fase | Estado |
+|---|---|
+| integrado | sim (main `9a277011`) |
+| **implantado** | **sim** — SPA/API rebuild em srv1982741 |
+| validado VPS (browser CPA/3Z) | **pendente** hard refresh + login real |
+| snapshots públicos JSON | **ausentes** (fallback HTML SPA; não os dumps) |
+
+- Backup: `pre-gate-e-20261008-133238.sql` · 845186 B · sha256 `1f1b55b2…` · evidence `docs/vps/evidence/pre-gate-e-backup-latest.txt`
+- Rollback: `erp-zuccaro-erp-api:pre-spa-login-20261008-133314` / `…-web:…`
+- Evidência: `docs/vps/evidence/deploy-main-9a277011-20261008.txt`
+- Contém: #231 #226 #225 #203 #237 #239
+
+**HUMAN_NEXT browser:** abrir https://erp-dev.cpaferroeaco.com.br/ com hard refresh → login → CPA/3Z → Cadastros Empresas → Financeiro.
+
+## CURSOR — UX troca de empresa fail-closed (2026-10-08)
+
+Agente: [Comercial UX empresa-switch](bc-5656ace2-6ada-57dc-87dd-81e7868ccc0c)
+PR: [#239](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/239) · tip pós-rebase main (#240)
+
+- Gap: troca de grupo/empresa fechava form sem zerar seleção em massa / isSaving / formKey.
+- Fix: `buildCadastroScopeSwitchReset` + effect `scopeKey` no VisualizadorUniversal.
+- Testes: `cadastros-empresa-edicao-load` **15/15** · CI SUCCESS.
+- ≠ outbox #237 / legado.
+
+## HISTÓRICO — Legado versão implantada=NONE (obsoleto) (2026-10-08)
+
+**Versão efetivamente implantada em erp-dev: NONE.** Main tem #231/#226/#225/#203/#237 no código; SPA last-mod 2026-09-27; snapshots HTTP 200; deploy BLOCKED (SSH/MCP). Legado: só verifier no PC com HD.
+
+## CODEX — Onda 15 outbox sem sucesso fake por omissão (2026-10-08)
+
+- #237 MERGED; parecer `docs/PARECER_CURSOR_OUTBOX_237_SHA_4dcc61b4.md`.
+
+## CURSOR — pacote frentes paralelas (2026-10-08)
+
+Chat: [ERP ZUCCARO - CODEX/CURSOR](bc-d973626e-1060-4071-a25a-6a549769392b)
+
+| Fase | Main (#231…#237) | Deploy erp-dev | Legado |
+|---|---|---|---|
+| integrado | **sim** | código em main | scripts |
+| implantado | **não** | **BLOCKED** SSH/MCP | não |
+| validado VPS | **não** | snapshots HTTP 200 | N/A |
+
+## CODEX — Onda 15 outbox sem sucesso fake por omissão (2026-10-08)
+
+- Default consumer `disabled`; #237 MERGED; parecer Cursor `docs/PARECER_CURSOR_OUTBOX_237_SHA_4dcc61b4.md`.
+
+## CODEX Comercial — follow-up #226/#203 (2026-10-07T20:50Z)
+
+Agente: [Comercial Cadastros Empresas](bc-55d5261f-d7a1-5e68-9b15-bd09a65ecb6a)
+
+| Item | Estado |
+|---|---|
+| #226 ⊇ #227/#228/#229 | **SIM** · visual≡save Organizacional · merge `6dfd39d2` |
+| #203 outbox | **MERGED** `2403586e` (tip `91675712`) · CI SUCCESS |
+| #227/#228/#229 | **arquivar** (conteúdo em #226); close negado à integration — HUMAN close |
+| Main | `2403586e` (#231+#226+#225+#233+#234+#203) |
+| Deploy erp-dev | ainda BLOCKED VPS MCP |
+
+## CODEX — #203 outbox rebase main pós-#226 (2026-10-07)
 
 | Campo | Valor |
 |---|---|
-| Draft PR **#197** | CI SUCCESS HEAD `09ada19d` (IntegracaoRomaneio + soft∨ caminho crítico) |
-| Stack | #192→#197 |
-| Codex #178 | ainda candidata `9df73886` — sem tip-port |
-| Próximo | Vigília FINAL #178; residual só dashboard/config leitura |
+| PR | https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/203 |
+| Base | main `5c81a542` (#231+#226+#225) |
+| Escopo | claim/lease outbox — ≠ Cadastros/Financeiro/Legado |
+| #226 | **MERGED** `6dfd39d2` / tip `5271da58` |
+| Pendência | publisher real BLOCKED |
 
----
+## LEGADO — follow-up verifier (2026-10-07T20:50Z)
 
-## CURSOR — #197 CI SUCCESS + soft∨ fluxo + vigília #178 (2026-09-30T18:55Z)
-
-| Campo | Valor |
-|---|---|
-| Draft PR **#197** | CI SUCCESS HEAD `d5b1e199` (+ soft∨ satélites em commit seguinte) |
-| Soft∨→∧ | SeparacaoConferencia base; Ocorrência; Comprovante×2; Notificador; Reversa; Chat; EnvioMsg |
-| Codex #178 | HEAD `9df73886` (delta: vincula transição ao status do serviço) — ainda “Correção candidata” |
-| CI #178 | frontend/concurrency SUCCESS; backend em curso |
-| Ação | Sem tip-port; sem revisão consolidada |
-| Reservados | Pedido/Orçamento/026–035 intactos |
-| Próximo | Push soft∨; CI recheck; vigília FINAL #178 |
-
-### Quadro objetivo
-
-| Item | Status |
-|---|---|
-| Fluxo select→separar→romaneio→despacho→parcial/ocorrência→pendências | **Pronto** (#192–#197) |
-| Isolamento∧ / RBAC / unidades / idempotência / rollback | **Pronto** |
-| Soft∨ no caminho ocorrência/comprovante | **Pronto** (este lote) |
-| Soft∨ dashboards/config/financeiro leitura grupo | Residual deliberado |
-| #178 FINAL / tip Comercial | **Bloqueado** |
-| Merge/VPS/migration/import Empresas | **Bloqueado** |
-
----
-
-## CURSOR — Expedição Integração Romaneio canônica (2026-09-30T18:50Z)
+Agente: [Legado evidência ERP novo](bc-4427c136-a373-5bb6-83b8-ffa135fdb2d9)
 
 | Campo | Valor |
 |---|---|
-| Branch | `cursor/expedicao-integracao-romaneio-canonico-392b` (base tip #196) |
-| Lacuna fechada | `IntegracaoRomaneio` → policy canônica (Pedidos→Entrega→romaneio→despacho→legado) |
-| Docs | `docs/EXPEDICAO_INTEGRACAO_ROMANEIO_CANONICO.md` |
-| Testes | expedicao-fluxo-operacional (+ select/plan/legado/rollback IntegracaoRomaneio) |
-| Stack | #192→#196 + este lote |
-| Codex #178 | ainda candidato — sem tip-port |
-| Reservados | Pedido/Orçamento/026–035/legado intactos; export Empresas não duplicado |
-| Colisão | Sem merge/VPS |
-| Próximo | Draft PR + CI; vigília FINAL #178 |
+| Estado | **BLOCKED** — execução real não avançou |
+| Checksum | **UNVERIFIED** (`FOUND_EXPORT=NONE`) |
+| Tentativa Cloud | `executar-verifier-host-local.sh` exit 4 `LEGACY_HOST_REPORTS_DIR_NOT_FOUND` |
+| Host com backup | PC proprietário `D:\BACKUP ERP ANTIGO - CODEX\04_REPORTS` (não este Cloud) |
+| Workers | 0 · sem `usePrivateWorker` |
+| Contagens reais | **0** processadas |
+| Sintético (≠ efetivo) | staging 8→4/1/1/2 · vínculos 3/4 |
+| PR | [#211](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/211) tip remoto `66f0520f` |
 
-### Quadro objetivo (integração)
+**HUMAN_NEXT (único bloqueio):** no PC com o HD → `bash scripts/legado/executar-verifier-host-local.sh` → colar saída sanitizada · ou `cursor worker start` nesse PC.
 
-| Item | Status |
-|---|---|
-| Seleção Pedidos/Entregas fail-closed | Pronto (#195/#196 + IntegracaoRomaneio) |
-| Separação/conferência + unidades | Pronto (#196) |
-| Romaneio + despacho + rollback | Pronto (RomaneioForm + IntegracaoRomaneio) |
-| Entrega parcial/total/ocorrência → pendências | Pronto (#195) |
-| Idempotência create/reuse Entrega+Romaneio | Pronto (este lote) |
-| Side-effect Pedido legado | Documentado; mutação UI descritiva; contrato Codex |
-| Tip Comercial 360 / #178 FINAL | **Bloqueado** (aguarda FINAL Codex) |
-| Merge/VPS/migration/import Empresas | **Bloqueado** por política |
+Dados reais / credenciais: fora do GitHub.
 
----
+## TRÊS PACOTES — integrado em main (2026-10-07T20:45Z)
 
-## CURSOR — vigília #178 (2026-09-30T18:38Z)
+Chat: [ERP ZUCCARO - CODEX/CURSOR](bc-d973626e-1060-4071-a25a-6a549769392b)
+Main tip: `e2c51d84` (#231 + #226 + #225).
 
-| Campo | Valor |
-|---|---|
-| Codex #178 | HEAD `e5eef59d` — ainda “Correção candidata” (**não** final) |
-| Ação | Sem tip-port |
-| Próximo | Vigília 15min |
+| Fase | #231 snapshots | #226 Cadastros | #225 Financeiro | Legado | erp-dev |
+|---|---|---|---|---|---|
+| implementado | sim | sim | sim | scripts/verifier | — |
+| revisado | sim | sim | parcial (fluxo real local) | UNVERIFIED cloud | — |
+| integrado | **MERGED** `c0efab11` | **MERGED** `6dfd39d2` | **MERGED** `e2c51d84` | — | código em main |
+| implantado | **não** | **não** | **não** | não | **BLOCKED** VPS MCP timeout; workers 0; sem SSH neste Cloud |
+| validado VPS | **não** — assets ainda HTTP 200 (~13.8MB / ~1.0MB) | **não** | **não** | N/A | RUNTIME-08B pré-promoção |
+| dados reais | — | — | — | **0** (BLOCKED host HD) | — |
 
----
+**Pendência concreta de implantar:** Hostinger VPS MCP `vps_virtual-machines_list` timeout (−32001); self-hosted workers = 0; sem chave SSH no ambiente Cloud. Autorização válida ≠ conexão efetiva.
 
-## CURSOR — vigília #178 (2026-09-30T18:33Z)
+**Arquivar (não mergear):** #227, #228, #229. Lote indep. Comercial: #203. Auth local #230 ≠ Auth VPS.
 
-| Campo | Valor |
-|---|---|
-| Codex #178 | HEAD `e5eef59d` — ainda “Correção candidata” (**não** final) |
-| Ação | Sem tip-port |
-| Próximo | Vigília 15min |
+| Frente | Responsável | Próxima ação |
+|---|---|---|
+| CODEX Comercial | [bc-55d5261f](bc-55d5261f-d7a1-5e68-9b15-bd09a65ecb6a) | #203 outbox; confirmar arquive 227/8/9 |
+| CURSOR | este chat | desbloquear VPS (MCP/SSH/worker) → backup → build/promover main `e2c51d84` → validar CPA/3Z + financeiro + snapshots 404 |
+| CODEX Legado | [bc-4427c136](bc-4427c136-a373-5bb6-83b8-ffa135fdb2d9) | **BLOCKED** exit4 HD ausente; HUMAN_NEXT no PC com D: |
 
----
+## TRÊS PACOTES — pós-merge #231+#226 (2026-10-07)
 
-## CURSOR — vigília #178 (2026-09-30T18:29Z)
+| Fase | #231 | #226 Cadastros | #225 Financeiro | Legado | erp-dev |
+|---|---|---|---|---|---|
+| implementado | sim | sim | launchpad + fluxo real | scripts | — |
+| revisado | sim | sim | parcial | UNVERIFIED cloud | — |
+| integrado | **MERGED** `c0efab11` | **MERGED** `6dfd39d2` | tip rebase (este) | — | parcial em main |
+| implantado | não | não | não | não | MCP timeout |
+| validado VPS | pendente | pendente | pendente | N/A | RUNTIME-08B; snapshots HTTP 200 |
+| dados reais | — | — | — | pendente host | — |
 
-| Campo | Valor |
-|---|---|
-| Codex #178 | HEAD `e5eef59d` estável — ainda “Correção candidata” (**não** final) |
-| CI | frontend/backend/concurrency SUCCESS |
-| Ação | Sem tip-port |
-| Próximo | Vigília 15min |
+Ordem restante: merge **#225** → deploy com backup/rollback. Arquivar #227/#228/#229.
 
----
+## CURSOR — Financeiro #225 rebase pós-#226 (2026-10-07)
 
-## CURSOR — vigília #178 delta HEAD (2026-09-30T18:22Z)
+- Integra main com #231+#226. Launchpad + fluxo real multiempresa preservados.
+- Veredito: **APROVAR/merge #225** após CI tip. Validação erp-dev pendente (deploy BLOCKED MCP).
 
-| Campo | Valor |
-|---|---|
-| Codex #178 | HEAD `e5eef59d` (antes `e84315e6`) — ainda “Correção candidata” (**não** final) |
-| Delta | `Impede transição de pedido com status alterado` — repo Pedido + teste RLS |
-| CI | frontend/concurrency SUCCESS; backend em curso no instante da vigília |
-| Ação | Sem tip-port; sem revisão consolidada |
-| Expedição | #196 CI SUCCESS |
-| Próximo | Vigília FINAL #178 |
+## CURSOR — Financeiro #225 fluxo real (2026-10-07)
 
----
+- Teste `financeiro-contexto-fluxo-real`: ContaReceber isolada empresa A/B via localBase44.
+- Grant plano 15 cards + granular. **Não** equivale a validação erp-dev.
 
-## CURSOR — vigília #178 (2026-09-30T18:18Z)
+## CODEX — coordenação #231 snapshots (2026-10-07)
 
 | Campo | Valor |
 |---|---|
-| Codex #178 | HEAD `e84315e6` — ainda “Correção candidata” (**não** final) |
-| CI | SUCCESS |
-| Ação | Sem tip-port |
-| Próximo | Vigília 15min |
+| Estado | **MERGED** `c0efab11` |
+| Guard | `tests/public-snapshot-exposure-guard.test.js` |
+| Histórico | runbook separado — sem rewrite |
+| erp-dev | ainda HTTP 200 nos snapshots até deploy |
+
+## CODEX — #226 Cadastros (2026-10-07)
+
+**MERGED** `6dfd39d2`. Gate só `Cadastros.Organizacional`. Arquivar #227/#228/#229.
+
+## CURSOR — Financeiro estrutura / launchpad RBAC (2026-10-06)
+
+Helper `canViewFinanceLaunchpadModule` + ModuleTabs Financeiro. 15 submódulos. Fail-closed.
 
 ---
 
-## CURSOR — vigília #178 delta HEAD (2026-09-30T18:13Z)
+## CODEX — #231 na base deste merge (2026-10-07)
+
+#231 snapshots já em main (`c0efab11`). Esta branch #203 só rebase/merge de base; sem tocar Cadastros/Financeiro/Legado.
+
+## CODEX — lote indep. Onda 15 outbox #203 (2026-10-07)
 
 | Campo | Valor |
 |---|---|
-| Codex #178 | HEAD `e84315e6` (antes `98820d20`) — ainda “Correção candidata” (**não** final) |
-| Delta | `Bloqueia edição de pedido cancelado em corrida` — `postgresPedidoRepository.ts` + teste RLS; STATUS Codex |
-| CI | frontend/backend/concurrency SUCCESS |
-| Ação | Sem tip-port; sem revisão consolidada (aguarda FINAL) |
-| Expedição | #196 CI SUCCESS — stack #192–#196 |
-| Próximo | Vigília FINAL #178 |
+| PR | https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/203 |
+| HEAD | tip pós-merge main (#231) · CI a confirmar |
+| Escopo | claim/lease outbox `produto.publicado` — arquivos **≠** Cadastros #226, Financeiro #225, Legado |
+| Testes | outbox claim unit **15/15** revalidado neste ciclo |
+| Paralelo | Cadastros #226 `5271da58`; #231 **MERGED** main `c0efab11` |
+| Pendência | publisher real BLOCKED; HUMAN merge #203 após #226 |
+| Branch coord | `cursor/comercial360-onda15-outbox-ready-cb6a` |
 
----
+## Comercial 360 / Onda 15 - claim in-memory serializado + Promise.all (2026-10-06)
 
-## CURSOR — #196 CI SUCCESS + vigília #178 (2026-09-30T18:07Z)
+- `InMemoryProdutoRepository.claimPublicationEvents` serializado (paridade SKIP LOCKED).
+- Teste: `Promise.all` de dois claims → um ganha, outro vazio; outbox claim **15/15 PASS**.
+- Sem publisher real / VPS / tip-port candidata.
+- Branch `cursor/comercial360-onda15-outbox-claim-392b` (PR #203).
 
-| Campo | Valor |
-|---|---|
-| Draft PR **#196** | CI SUCCESS HEAD `ef0a583d` |
-| Stack Expedição | **#192→#196** (consolidado + integrado Pedido) |
-| Codex #178 | HEAD `98820d20` — ainda “Correção candidata” (**não** final); sem tip-port |
-| Próximo | Vigília FINAL #178; residual Expedição só se gap novo fora reserva |
+## Comercial 360 / Onda 15 - limpeza outbox na troca de Empresa (2026-10-06)
 
----
+- `ProdutoRelationsDamSection`: sem `empresaId`/produto/view → limpa listas e métricas outbox (isolamento tenant).
+- Testes UI 11/11; outbox retry/idempotência focados 7/7. Publisher real BLOCKED.
+- Divisão: Cursor dono desta branch (#203); Comercial não edita midia/outbox aqui.
 
-## CURSOR — Expedição fluxo integrado Pedido (lacunas pós-#195) (2026-09-30T18:01Z)
+## Comercial 360 / Onda 15 - PG concorrencia + consumidor prepared (2026-10-04)
 
-| Campo | Valor |
-|---|---|
-| Branch | `cursor/expedicao-fluxo-integrado-pedido-392b` (base tip #195) |
-| Draft PR | **#196** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/196 |
-| Lacunas | seleção Pedidos; unidades; rollback despacho; soft∨→∧; atalho Separação |
-| Docs | `docs/EXPEDICAO_FLUXO_INTEGRADO_PEDIDO.md` |
-| Testes | expedicao-fluxo-operacional + policy + motorista (31/31 locais) |
-| Codex #178 | ainda candidato `98820d20` — sem tip-port |
-| Reservados | Pedido/Orçamento/026–035/legado intactos |
-| Colisão | Sem merge/VPS |
-| Próximo | CI da PR; vigília FINAL #178 |
+- Continuacao #203: E2E PG com claim concorrente (SKIP LOCKED), lease/executor antigo, retry→dead-letter, isolamento empresa/grupo e rollback de append.
+- Consumidor prepared (`produtoOutboxConsumer`): modes fake|disabled|external; external nunca simula sucesso (canal/credenciais/gate bloqueado).
+- Meta `outboxConsumerPrepared`; env documentado em `server/.env.example`.
+- Sem publisher real, VPS, Auth, tip-port.
+- Testes: outbox unit 14/14; PG outbox 4/4.
 
----
+## Comercial 360 / Onda 15 - projeção allowlisted no publisher fake (2026-10-02)
 
-## CURSOR — vigília #178 (2026-09-30T17:51Z)
+- Continuacao: `buildProdutoCatalogProjection` + `assertSafeCatalogProjection` (sem custo/margem/ncm/URL assinada/tenant); emit nos repos in-memory/PG; FakeCatalogPublisher valida e falha fechado em campo proibido; meta `outboxCatalogProjection`.
+- Sem canal real, worker cron, VPS, Auth, migration.
+- Testes: outbox unit+HTTP 19/19; PG outbox/claim 3/3.
+- Branch `cursor/comercial360-onda15-outbox-claim-392b` (PR #203).
+- Publisher real/reconciliacao externa continuam bloqueados.
 
-| Campo | Valor |
-|---|---|
-| Codex #178 | HEAD `98820d20` — ainda “Correção candidata” (**não** final) |
-| Ação | Sem tip-port |
-| Próximo | Vigília 15min |
+## Comercial 360 / Onda 15 - closeout in-repo claim/lease (2026-10-02)
 
----
+- Escopo in-repo fechado neste checkpoint: claim/lease/confirm/fail/reprocess/discard, list/metrics com `produtoId`, recibo idempotente, batch fake+metrics, HTTP/client prepared, UI Produto V22, E2E PostgreSQL (incl. discard/filtro).
+- Sem worker cron, publisher real, Storage/Auth/VPS, reconciliacao de canal.
+- Branch `cursor/comercial360-onda15-outbox-claim-392b` (PR #203) HEAD apos push deste lote.
+- Proximo: gate externo (Auth/Storage/publisher) ou frente independente autorizada; nao tip-port.
 
-## CURSOR — vigília #178 (2026-09-30T17:43Z)
+## Comercial 360 / Onda 15 - filtro produtoId + discard dead-letter (2026-10-02)
 
-| Campo | Valor |
-|---|---|
-| Codex #178 | HEAD `98820d20` — ainda “Correção candidata” (**não** final) |
-| Ação | Sem tip-port |
-| Próximo | Vigília 15min |
+- Continuacao: list/metrics aceitam `produtoId`; `POST .../outbox/:id/discard` move dead_letter→`cancelled` com RBAC `Cadastros.produto.descartar`; UI escopa metricas/dead-letter ao produto e expoe Descartar; catalogo owner atualizado.
+- Sem worker cron, sem canal real, sem VPS, sem migration.
+- Testes: outbox+owner 21/21; http-api-client + PIM UI 27/27.
+- Branch `cursor/comercial360-onda15-outbox-claim-392b` (PR #203).
+- Onda 15 in-repo de claim/lease/ops locais fechada para este checkpoint; publisher real/reconciliacao externa continuam bloqueados.
 
----
+## Comercial 360 / Onda 15 - UI prepared outbox no Produto V22 (2026-10-02)
 
-## CURSOR — vigília #178 (2026-09-30T17:36Z)
+- Continuacao: secao existente `ProdutoRelationsDamSection` mostra metricas/dead-letter read-only e botao reprocessar com RBAC `reprocessar`; form passa `canReprocess`.
+- Sem worker cron, sem canal real, sem VPS, sem migration, sem tela paralela.
+- Testes: produto-pim-ui 11/11.
+- Branch `cursor/comercial360-onda15-outbox-claim-392b` (PR #203).
+- Onda 15 in-repo quase fechada para claim/lease/ops locais; publisher real e reconciliacao externa continuam bloqueados.
 
-| Campo | Valor |
-|---|---|
-| Codex #178 | HEAD `98820d20` — ainda “Correção candidata” (**não** final) |
-| Ação | Sem tip-port |
-| Próximo | Vigília 15min |
+## Comercial 360 / Onda 15 - metricas locais outbox (2026-10-02)
 
----
+- Continuacao: batch `process` devolve `metrics.{published,retry,dead_letter,durationMs}`; `GET /api/v1/produtos/outbox/metrics` com contagens por status (RBAC visualizar); client `outboxMetrics`; meta `outboxMetrics`.
+- Sem worker cron, sem canal real, sem VPS, sem migration.
+- Testes: outbox 18/18; http-api-client 16/16.
+- Branch `cursor/comercial360-onda15-outbox-claim-392b` (PR #203).
+- Proximo gap seguro in-repo: UI prepared da listagem/metricas no Produto existente, ou fechar Onda 15 in-repo (publisher real bloqueado).
 
-## CURSOR — vigília #178 (2026-09-30T17:27Z)
+## Comercial 360 / Onda 15 - listagem read-only outbox/dead-letter (2026-10-02)
 
-| Campo | Valor |
-|---|---|
-| Codex #178 | HEAD `98820d20` — ainda “Correção candidata” (**não** final) |
-| Ação | Sem tip-port |
-| Próximo | Vigília 15min |
+- Continuacao: `GET /api/v1/produtos/outbox?status=&limit=&offset=` (RBAC `visualizar`, `Cache-Control: no-store`, sem payload integral); client `outboxList`; meta `outboxListRead`; helper de teste `listPublicationEventSummaries` preserva PIM.
+- Sem worker cron, sem canal real, sem VPS, sem migration.
+- Testes: outbox service+HTTP 18/18; http-api-client 16/16; PIM outbox 2/2.
+- Branch `cursor/comercial360-onda15-outbox-claim-392b` (PR #203).
+- Proximo gap seguro in-repo: metricas do batch fake ou UI prepared da listagem; publisher real continua bloqueado.
 
----
+## Comercial 360 / Onda 15 - PostgreSQL claim/confirm/reprocess (2026-10-02)
 
-## CURSOR — vigília #178 (2026-09-30T17:20Z)
+- Continuacao: E2E PostgreSQL no suite R10 existente cobre claim tenant-scoped, fail→dead_letter, reprocess→pending, confirm + recibo `already_published`, reclaim de lease expirado e isolamento de empresa cruzada.
+- Sem worker cron, sem canal real, sem VPS, sem migration.
+- Teste focado: 1/1 PASS com DATABASE_URL.
+- Branch `cursor/comercial360-onda15-outbox-claim-392b` (PR #203).
+- Proximo gap seguro in-repo: metricas/observabilidade local do batch fake ou listagem dead-letter read-only; publisher real continua bloqueado.
 
-| Campo | Valor |
-|---|---|
-| Codex #178 | HEAD `98820d20` estável — ainda “Correção candidata” (**não** final) |
-| CI | frontend/backend/concurrency SUCCESS |
-| Ação | Sem tip-port |
-| Próximo | Vigília 15min |
+## Comercial 360 / Onda 15 - recibo idempotente de confirm (2026-10-02)
 
----
+- Continuacao: confirm de evento ja `published` devolve `receipt: already_published` sem reauditar; primeira transicao `receipt: confirmed`; FakeCatalogPublisher nao duplica eventId; meta `outboxConfirmIdempotent`.
+- Sem worker cron, sem canal real, sem VPS, sem migration.
+- Testes: outbox service+HTTP 16/16.
+- Branch `cursor/comercial360-onda15-outbox-claim-392b` (PR #203).
+- Proximo gap seguro in-repo: cobertura PostgreSQL claim/confirm/reprocess; publisher real e reconciliacao externa continuam bloqueados.
 
-## CURSOR — vigília #178 (2026-09-30T17:12Z)
+## Comercial 360 / Onda 15 - reprocess dead-letter com RBAC proprio (2026-10-02)
 
-| Campo | Valor |
-|---|---|
-| Codex #178 | HEAD `98820d20` estável — ainda “Correção candidata” (**não** final) |
-| #195 | CI SUCCESS — stack Expedição ok |
-| Ação | Sem tip-port; sem revisão consolidada |
-| Próximo | Vigília 15min |
+- Continuacao: `POST /api/v1/produtos/outbox/:eventId/reprocess` move `dead_letter` → `pending` preservando eventId/schemaVersion; RBAC `Cadastros.produto.reprocessar` (nao basta `publicar`); auditoria before/after + reason sanitizado; client `outboxReprocess`; meta `outboxDeadLetterReprocess`; acao no catalogo owner.
+- Sem worker cron, sem canal real, sem VPS, sem migration.
+- Testes: outbox+owner 16/16; http-api-client 16/16.
+- Branch `cursor/comercial360-onda15-outbox-claim-392b` (PR #203).
+- Proximo gap seguro in-repo: recibo idempotente local do publisher fake ou cobertura PostgreSQL de claim/reprocess; publisher real e reconciliacao externa continuam bloqueados.
 
----
+## Comercial 360 / Onda 15 - reclaim lease expirado + HTTP fail (2026-10-02)
 
-## CURSOR — #195 CI SUCCESS + vigília #178 (2026-09-30T17:05Z)
+- Continuacao: teste de reclaim apos `lockedUntil` expirado (token antigo invalidado; confirm so com token novo); HTTP `POST .../outbox/:id/fail` agenda retry com lease valido.
+- Sem worker cron, sem canal real, sem VPS, sem migration.
+- Testes: outbox service+HTTP 10/10.
+- Branch `cursor/comercial360-onda15-outbox-claim-392b` (PR #203).
+- Proximo gap seguro in-repo: auditoria/RBAC de reprocessamento dead-letter ou recibo idempotente local; publisher real e reconciliacao externa continuam bloqueados.
 
-| Campo | Valor |
-|---|---|
-| Draft PR **#195** | CI SUCCESS HEAD `2db2ca6b` (frontend+backend) |
-| Stack Expedição | **#192→#195** consolidada (filtros→detalhe/separação→roteirização→fluxo) |
-| Codex #178 | HEAD `98820d20` CI SUCCESS — body ainda “Correção candidata” (**não** final); commit preserva itens pedido convertido; **sem** tip-port / sem revisão consolidada |
-| Homologação | `docs/EXPEDICAO_FLUXO_CONSOLIDADO_HOMOLOGACAO.md` |
-| Pedido legado | `docs/EXPEDICAO_SEPARACAO_PEDIDO_LEGADO.md` — coordenação Codex |
-| Colisão | Sem merge/VPS |
-| Próximo | Vigília FINAL #178; residual Expedição só se gap novo fora reserva |
+## Comercial 360 / Onda 15 - HTTP process + client prepared (2026-10-02)
 
----
+- Continuacao: `POST /api/v1/produtos/outbox/process`; client prepared `outboxClaim|Confirm|Fail|Process`; meta `outboxFakeBatch`; testes fail-publisher→retry e claim concorrente.
+- Sem worker cron, sem canal real, sem VPS.
+- Testes: outbox service+HTTP 8/8; http-api-client 16/16.
+- Branch `cursor/comercial360-onda15-outbox-claim-392b` (PR #203).
 
-## CURSOR — Expedição #195 CI fix sequencia_rota (2026-09-30T17:00Z)
+## Comercial 360 / Onda 15 - batch fake publisher (2026-10-02)
 
-| Campo | Valor |
-|---|---|
-| Draft PR | **#195** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/195 |
-| Falha CI | frontend: `app motorista usa policy` — `sequencia_rota` sumiu do `RomaneioForm` após extração |
-| Correção | despacho reafirma `sequencia_rota`; teste também cobre `expedicaoFluxoOperacionalPolicy` |
-| Testes locais | app-motorista + expedicao-fluxo + expedicao-entrega-policy 27/27 |
-| Próximo | CI HEAD `0ca75564` |
+- Continuacao: `FakeCatalogPublisher` + `processOutboxBatch` (claim→publish fake→confirm/fail) no service existente. Sem rede, sem worker HTTP, sem canal real.
+- Testes outbox claim: 5/5 (service+HTTP+batch).
+- Branch `cursor/comercial360-onda15-outbox-claim-392b` (PR #203).
 
----
+## Comercial 360 / Onda 15 - claim/lease outbox produto.publicado (2026-10-02)
 
-## CURSOR — Expedição fluxo consolidado #192–#194 (2026-09-30T17:00Z)
-
-| Campo | Valor |
-|---|---|
-| Branch | `cursor/expedicao-fluxo-consolidado-392b` (base tip `#194`) |
-| Draft PR | **#195** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/195 |
-| Objetivo | Consolidar filtros/detalhe/separação/roteirização e avançar fluxo ponta a ponta |
-| Fluxo | selecionar → separar/conferir → romaneio → despachar → parcial/total/ocorrência → pendências |
-| Policy | `expedicaoFluxoOperacionalPolicy.js` (extração); asserts em `expedicaoEntregaPolicy.js` |
-| UI | SeparacaoConferencia, RomaneioForm, DetalhesEntregaView, EntregasListagem, QueuesLogistica |
-| Pedido legado | Documentado em `docs/EXPEDICAO_SEPARACAO_PEDIDO_LEGADO.md` — sem sobrescrever Codex #178 |
-| Homologação/rollback | `docs/EXPEDICAO_FLUXO_CONSOLIDADO_HOMOLOGACAO.md` |
-| Testes | expedicao-fluxo-operacional + expedicao-entrega-policy (comportamentais; sem prova por texto-fonte) |
-| Reservados Codex | Intactos (Pedido/Orçamento, mig 026–035, Armado/Corte/Dobra) |
-| Colisão | Sem merge/VPS; sem simular roteirizador/WhatsApp |
-| Codex #178 | HEAD `e4d3d904` ainda candidato — sem tip-port |
-| Próximo | CI da candidata consolidada; vigília FINAL #178 |
-
----
-
-## CURSOR — vigília #178 (2026-09-30T16:29Z)
-
-| Campo | Valor |
-|---|---|
-| Codex #178 | HEAD `e4d3d904` CI SUCCESS — body ainda “Correção candidata” (**não** final) |
-| Ação | Sem revisão consolidada; sem tip-port |
-| Stack Expedição | **#192–#194** CI SUCCESS |
-| Próximo | Vigília 15min |
-
----
-
-## CURSOR — Expedição #194 CI SUCCESS + vigília #178 (2026-09-30T16:13Z)
-
-| Campo | Valor |
-|---|---|
-| Draft PR | **#194** CI SUCCESS — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/194 |
-| HEAD tip | `4656b215` |
-| Stack | **#192→#193→#194** (filtros → detalhe/separação → roteirização) |
-| Codex #178 | HEAD `03fd92d2` CI SUCCESS — body ainda “Correção candidata” (**não** final); commit preflight histórico pedidos; **sem** tip-port / sem revisão consolidada |
-| Soft `group\|\|empresa` em expedicao/logistica jsx | **esgotado** neste inventário |
-| Próximo | Vigília candidato final #178; residual Expedição só se gap novo fora reserva |
-
----
-
-## CURSOR — Expedição roteirização contexto+filtros (pós-#193) (2026-09-30T16:02Z)
-
-| Campo | Valor |
-|---|---|
-| Tip anterior | **#193** detalhe/separação CI SUCCESS |
-| Branch | `cursor/expedicao-roteirizacao-contexto-392b` |
-| Draft PR | **#194** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/194 |
-| Escopo | `RoteirizacaoMapa` contexto `group∧empresa` + filtros cidade/data/futuras via policy |
-| Não tocado | Codex #178 reservas |
-| Testes | expedicao-entrega-policy 18/18 |
-| Colisão | Sem merge/VPS |
-| Próximo | CI; vigília candidato final #178 |
-
----
-
-## CURSOR — Expedição #193 CI SUCCESS (2026-09-30T16:00Z)
-
-| Campo | Valor |
-|---|---|
-| Draft PR | **#193** CI SUCCESS |
-| HEAD | `29ef05b8` |
-| Codex #178 | `90533c2c` — candidato, **não** final declarado |
-| Próximo | Harden `RoteirizacaoMapa` contexto fail-closed + filas acompanhamento |
-
----
-
-## CURSOR — Expedição detalhe/separação fail-closed (pós-#192) (2026-09-30T15:55Z)
-
-| Campo | Valor |
-|---|---|
-| Tip anterior | **#192** filtros CI SUCCESS |
-| Branch | `cursor/expedicao-detalhe-separacao-failclosed-392b` |
-| Draft PR | **#193** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/193 |
-| Escopo | `DetalhesEntregaView` contexto∧ + `assertEntregaOnUpdate`/`hasProvaEntrega` + data cliente; `SeparacaoConferencia` + `assertSeparacaoOnCreate` |
-| Não tocado | Pedido/Orçamento services Codex; mig 026/035; Armado/Corte |
-| Testes | expedicao-entrega-policy 17/17 |
-| Colisão | Sem tip-port #178; sem merge/VPS |
-| Próximo | CI; vigília candidato final #178 |
-
----
-
-## CURSOR — Expedição filtros #192 CI SUCCESS (2026-09-30T15:53Z)
-
-| Campo | Valor |
-|---|---|
-| Draft PR | **#192** CI SUCCESS — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/192 |
-| HEAD | `caf1ff43` |
-| Testes | expedicao-entrega-policy 16/16 |
-| Codex #178 | HEAD `90533c2c` CI SUCCESS — **ainda não** declarado candidato final; sem tip-port |
-| Próximo | Harden detalhe/separação/acompanhamento fail-closed (fora reserva Codex) |
-
----
-
-## CURSOR — Expedição listagem filtros (2026-09-30T15:45Z)
-
-| Campo | Valor |
-|---|---|
-| Branch | `cursor/expedicao-entregas-filtros-392b` (base `main`) |
-| Draft PR | **#192** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/192 |
-| Inventário | `EntregasListagem` já tinha busca livre+status; faltavam filtros estruturados empresa/cidade/data/futuras. Separação/acompanhamento/romaneio base já existem (Gate 11). |
-| Escopo | Policy `filterEntregasList` + wire `EntregasListagem` + filtros cidade/futuras em `RomaneioForm` |
-| Não tocado (Codex #178) | `pedidoService`/`orcamentoService`/`pedidoTypes`/`orcamentoTypes`/repos orçamento/`saleIngressContract`/`app.ts`/mig 026–035/`STATUS` tip Codex |
-| Testes | expedicao-entrega-policy 16/16 |
-| Colisão | Sem Pedido/Orçamento contratos; sem Armado/Corte; sem merge/VPS |
-| Próximo | CI; vigília candidato final #178; lote seguinte separação/acompanhamento residual se gaps |
-
-**Arquivos reservados Codex (#178 HEAD `90533c2c`, CI SUCCESS — aguarda candidato final declarado):**  
-`server/src/services/pedidoService.ts`, `orcamentoService.ts`, `orcamentoTypes.ts`, `pedidoTypes.ts`, repos orçamento, `saleIngressContract.ts`, `app.ts`, mig `035_*`, testes orçamento/recibo/runtime08c, `docs/ORDEM_INTEGRACAO_UNICA.md`. Cursor **não tip-porta** nem edita esses arquivos neste lote.
-
----
+- Objetivo: menor checkpoint seguro da Onda 15 sem worker externo — claim concorrente, confirm e fail/retry/dead-letter sobre `integration_events` existente (colunas 018), lease token derivado (sem migration nova).
+- Reutilizado: `appendPublicationEvent`, `locked_until`/`attempts`/`next_attempt_at`/`dead_letter_at`, RBAC `publicar`, auditoria `IntegrationEvent`.
+- HTTP prepared: `POST /api/v1/produtos/outbox/claim|.../confirm|.../fail`; meta `produto.outboxClaimLease`. Sem publicacao externa, sem VPS.
+- Testes: runtime10-produto-outbox-claim + pim 36/36.
+- Branch `cursor/comercial360-onda15-outbox-claim-392b`.
 
 ## Primeira senha do proprietário — candidato PASSWORD (2026-09-27)
 
@@ -12969,10 +12286,477 @@ Checklist inicial:
 - Árvore owner preserva Configurações e inclui Gerais/Herança/Versionamento/Conflitos e Segurança/Políticas/Governança/Monitoramento/AcessoRealtime/Backup já existentes. Caminhos reais testados no backend HTTP e hook frontend; Auditoria.excluir continua negado. Não foi adicionado bypass de role nem criada tela/módulo.
 - Delta focado 37 frontend + 7 backend PASS; backend completo 281 PASS/0 FAIL/16 SKIP; typecheck/build backend, lint, audit, diff-check e build SPA runner PASS. CI/revisão do HEAD corrigido necessárias. Aprovação/CI do d336734f não autorizam este delta; nenhum merge/grant/deploy realizado.
 - Completação dos paths B2 conferida nos callers reais: Configurações.Fiscal/Integrações/IA/ConflictPolicy/Notificações incluídos explicitamente; painel de notificações existente corrigido de sequência de aliases para path Configurações.Notificações, sem remover funcionalidade nem autorizar paths desconhecidos. Testes backend e hook real cobrem todos esses paths.
-## CODEX — contrato Pedido/Expedição #199 (candidata isolada, 2026-10-01)
+
+## CODEX — retirada de snapshots reais do bundle publico (2026-10-07)
 
 | Campo | Estado |
 |---|---|
+| Objetivo | Conter exposicao de snapshots reais do ERP novo no repositorio e nos assets publicos atuais |
+| Causa | Dois JSONs reais em `public/`; modo local e pagina de recuperacao buscavam automaticamente o snapshot por URL publica |
+| Mudanca | Retirados os dois assets da branch; hidratacao automatica removida; recuperacao local exige selecao explicita de arquivo e bloqueia host remoto; ignore e testes impedem regressao |
+| Seguranca | Nenhum valor real no diff novo; copias privadas preservadas; historico Git e build implantado ainda exigem tratamento coordenado |
+| Multiempresa | Recuperacao manual rejeita Grupo/Empresa incoerentes e IDs duplicados; nenhuma carga operacional afetada |
+| Testes | Foco 4/4, audit:baseline, lint, build e diff-check PASS; `dist` sem os dois assets. `npm test` raiz falha em guards bash/VPS no Windows; typecheck raiz falha amplamente fora do diff. Sem WSL/Docker local; CI Linux e gate de merge pendentes |
+| Pendencia | PR/CI/revisao e gate de implantacao; preparar limpeza de historico sem executar force-push nesta etapa |
+
+## Notas preservadas da PR #192
+
+## CURSOR — Expedição filtros #192 CI SUCCESS (2026-09-30T15:53Z)
+| Draft PR | **#192** CI SUCCESS — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/192 |
+| HEAD | `caf1ff43` |
+| Testes | expedicao-entrega-policy 16/16 |
+| Codex #178 | HEAD `90533c2c` CI SUCCESS — **ainda não** declarado candidato final; sem tip-port |
+| Próximo | Harden detalhe/separação/acompanhamento fail-closed (fora reserva Codex) |
+## CURSOR — Expedição listagem filtros (2026-09-30T15:45Z)
+| Branch | `cursor/expedicao-entregas-filtros-392b` (base `main`) |
+| Draft PR | **#192** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/192 |
+| Inventário | `EntregasListagem` já tinha busca livre+status; faltavam filtros estruturados empresa/cidade/data/futuras. Separação/acompanhamento/romaneio base já existem (Gate 11). |
+| Escopo | Policy `filterEntregasList` + wire `EntregasListagem` + filtros cidade/futuras em `RomaneioForm` |
+| Não tocado (Codex #178) | `pedidoService`/`orcamentoService`/`pedidoTypes`/`orcamentoTypes`/repos orçamento/`saleIngressContract`/`app.ts`/mig 026–035/`STATUS` tip Codex |
+| Colisão | Sem Pedido/Orçamento contratos; sem Armado/Corte; sem merge/VPS |
+| Próximo | CI; vigília candidato final #178; lote seguinte separação/acompanhamento residual se gaps |
+**Arquivos reservados Codex (#178 HEAD `90533c2c`, CI SUCCESS — aguarda candidato final declarado):**  
+`server/src/services/pedidoService.ts`, `orcamentoService.ts`, `orcamentoTypes.ts`, `pedidoTypes.ts`, repos orçamento, `saleIngressContract.ts`, `app.ts`, mig `035_*`, testes orçamento/recibo/runtime08c, `docs/ORDEM_INTEGRACAO_UNICA.md`. Cursor **não tip-porta** nem edita esses arquivos neste lote.
+
+## Notas preservadas da PR #193
+
+## CURSOR — Expedição #193 CI SUCCESS (2026-09-30T16:00Z)
+| Draft PR | **#193** CI SUCCESS |
+| HEAD | `29ef05b8` |
+| Codex #178 | `90533c2c` — candidato, **não** final declarado |
+| Próximo | Harden `RoteirizacaoMapa` contexto fail-closed + filas acompanhamento |
+## CURSOR — Expedição detalhe/separação fail-closed (pós-#192) (2026-09-30T15:55Z)
+| Tip anterior | **#192** filtros CI SUCCESS |
+| Branch | `cursor/expedicao-detalhe-separacao-failclosed-392b` |
+| Draft PR | **#193** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/193 |
+| Escopo | `DetalhesEntregaView` contexto∧ + `assertEntregaOnUpdate`/`hasProvaEntrega` + data cliente; `SeparacaoConferencia` + `assertSeparacaoOnCreate` |
+| Não tocado | Pedido/Orçamento services Codex; mig 026/035; Armado/Corte |
+| Testes | expedicao-entrega-policy 17/17 |
+| Colisão | Sem tip-port #178; sem merge/VPS |
+| Próximo | CI; vigília candidato final #178 |
+
+## Notas preservadas da PR #194
+
+## CURSOR — vigília #178 (2026-09-30T16:29Z)
+| Codex #178 | HEAD `e4d3d904` CI SUCCESS — body ainda “Correção candidata” (**não** final) |
+| Ação | Sem revisão consolidada; sem tip-port |
+| Stack Expedição | **#192–#194** CI SUCCESS |
+| Próximo | Vigília 15min |
+## CURSOR — Expedição #194 CI SUCCESS + vigília #178 (2026-09-30T16:13Z)
+| Draft PR | **#194** CI SUCCESS — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/194 |
+| HEAD tip | `4656b215` |
+| Stack | **#192→#193→#194** (filtros → detalhe/separação → roteirização) |
+| Codex #178 | HEAD `03fd92d2` CI SUCCESS — body ainda “Correção candidata” (**não** final); commit preflight histórico pedidos; **sem** tip-port / sem revisão consolidada |
+| Soft `group\|\|empresa` em expedicao/logistica jsx | **esgotado** neste inventário |
+| Próximo | Vigília candidato final #178; residual Expedição só se gap novo fora reserva |
+## CURSOR — Expedição roteirização contexto+filtros (pós-#193) (2026-09-30T16:02Z)
+| Tip anterior | **#193** detalhe/separação CI SUCCESS |
+| Branch | `cursor/expedicao-roteirizacao-contexto-392b` |
+| Draft PR | **#194** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/194 |
+| Escopo | `RoteirizacaoMapa` contexto `group∧empresa` + filtros cidade/data/futuras via policy |
+| Não tocado | Codex #178 reservas |
+| Testes | expedicao-entrega-policy 18/18 |
+| Colisão | Sem merge/VPS |
+
+## Notas preservadas da PR #195
+
+## CURSOR — vigília #178 (2026-09-30T17:51Z)
+| Codex #178 | HEAD `98820d20` — ainda “Correção candidata” (**não** final) |
+| Ação | Sem tip-port |
+## CURSOR — vigília #178 (2026-09-30T17:43Z)
+## CURSOR — vigília #178 (2026-09-30T17:36Z)
+## CURSOR — vigília #178 (2026-09-30T17:27Z)
+## CURSOR — vigília #178 (2026-09-30T17:20Z)
+| Codex #178 | HEAD `98820d20` estável — ainda “Correção candidata” (**não** final) |
+| CI | frontend/backend/concurrency SUCCESS |
+## CURSOR — vigília #178 (2026-09-30T17:12Z)
+| #195 | CI SUCCESS — stack Expedição ok |
+| Ação | Sem tip-port; sem revisão consolidada |
+## CURSOR — #195 CI SUCCESS + vigília #178 (2026-09-30T17:05Z)
+| Draft PR **#195** | CI SUCCESS HEAD `2db2ca6b` (frontend+backend) |
+| Stack Expedição | **#192→#195** consolidada (filtros→detalhe/separação→roteirização→fluxo) |
+| Codex #178 | HEAD `98820d20` CI SUCCESS — body ainda “Correção candidata” (**não** final); commit preserva itens pedido convertido; **sem** tip-port / sem revisão consolidada |
+| Homologação | `docs/EXPEDICAO_FLUXO_CONSOLIDADO_HOMOLOGACAO.md` |
+| Pedido legado | `docs/EXPEDICAO_SEPARACAO_PEDIDO_LEGADO.md` — coordenação Codex |
+| Próximo | Vigília FINAL #178; residual Expedição só se gap novo fora reserva |
+## CURSOR — Expedição #195 CI fix sequencia_rota (2026-09-30T17:00Z)
+| Draft PR | **#195** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/195 |
+| Falha CI | frontend: `app motorista usa policy` — `sequencia_rota` sumiu do `RomaneioForm` após extração |
+| Correção | despacho reafirma `sequencia_rota`; teste também cobre `expedicaoFluxoOperacionalPolicy` |
+| Testes locais | app-motorista + expedicao-fluxo + expedicao-entrega-policy 27/27 |
+| Próximo | CI HEAD `0ca75564` |
+## CURSOR — Expedição fluxo consolidado #192–#194 (2026-09-30T17:00Z)
+| Branch | `cursor/expedicao-fluxo-consolidado-392b` (base tip `#194`) |
+| Objetivo | Consolidar filtros/detalhe/separação/roteirização e avançar fluxo ponta a ponta |
+| Fluxo | selecionar → separar/conferir → romaneio → despachar → parcial/total/ocorrência → pendências |
+| Policy | `expedicaoFluxoOperacionalPolicy.js` (extração); asserts em `expedicaoEntregaPolicy.js` |
+| UI | SeparacaoConferencia, RomaneioForm, DetalhesEntregaView, EntregasListagem, QueuesLogistica |
+| Pedido legado | Documentado em `docs/EXPEDICAO_SEPARACAO_PEDIDO_LEGADO.md` — sem sobrescrever Codex #178 |
+| Homologação/rollback | `docs/EXPEDICAO_FLUXO_CONSOLIDADO_HOMOLOGACAO.md` |
+| Testes | expedicao-fluxo-operacional + expedicao-entrega-policy (comportamentais; sem prova por texto-fonte) |
+| Reservados Codex | Intactos (Pedido/Orçamento, mig 026–035, Armado/Corte/Dobra) |
+| Colisão | Sem merge/VPS; sem simular roteirizador/WhatsApp |
+| Codex #178 | HEAD `e4d3d904` ainda candidato — sem tip-port |
+| Próximo | CI da candidata consolidada; vigília FINAL #178 |
+
+## Notas preservadas da PR #196
+
+## CURSOR — vigília #178 (2026-09-30T18:38Z)
+| Codex #178 | HEAD `e5eef59d` — ainda “Correção candidata” (**não** final) |
+## CURSOR — vigília #178 (2026-09-30T18:33Z)
+## CURSOR — vigília #178 (2026-09-30T18:29Z)
+| Codex #178 | HEAD `e5eef59d` estável — ainda “Correção candidata” (**não** final) |
+## CURSOR — vigília #178 delta HEAD (2026-09-30T18:22Z)
+| Codex #178 | HEAD `e5eef59d` (antes `e84315e6`) — ainda “Correção candidata” (**não** final) |
+| Delta | `Impede transição de pedido com status alterado` — repo Pedido + teste RLS |
+| CI | frontend/concurrency SUCCESS; backend em curso no instante da vigília |
+| Expedição | #196 CI SUCCESS |
+| Próximo | Vigília FINAL #178 |
+## CURSOR — vigília #178 (2026-09-30T18:18Z)
+| Codex #178 | HEAD `e84315e6` — ainda “Correção candidata” (**não** final) |
+| CI | SUCCESS |
+## CURSOR — vigília #178 delta HEAD (2026-09-30T18:13Z)
+| Codex #178 | HEAD `e84315e6` (antes `98820d20`) — ainda “Correção candidata” (**não** final) |
+| Delta | `Bloqueia edição de pedido cancelado em corrida` — `postgresPedidoRepository.ts` + teste RLS; STATUS Codex |
+| Ação | Sem tip-port; sem revisão consolidada (aguarda FINAL) |
+| Expedição | #196 CI SUCCESS — stack #192–#196 |
+## CURSOR — #196 CI SUCCESS + vigília #178 (2026-09-30T18:07Z)
+| Draft PR **#196** | CI SUCCESS HEAD `ef0a583d` |
+| Stack Expedição | **#192→#196** (consolidado + integrado Pedido) |
+| Codex #178 | HEAD `98820d20` — ainda “Correção candidata” (**não** final); sem tip-port |
+## CURSOR — Expedição fluxo integrado Pedido (lacunas pós-#195) (2026-09-30T18:01Z)
+| Branch | `cursor/expedicao-fluxo-integrado-pedido-392b` (base tip #195) |
+| Draft PR | **#196** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/196 |
+| Lacunas | seleção Pedidos; unidades; rollback despacho; soft∨→∧; atalho Separação |
+| Docs | `docs/EXPEDICAO_FLUXO_INTEGRADO_PEDIDO.md` |
+| Testes | expedicao-fluxo-operacional + policy + motorista (31/31 locais) |
+| Codex #178 | ainda candidato `98820d20` — sem tip-port |
+| Reservados | Pedido/Orçamento/026–035/legado intactos |
+| Próximo | CI da PR; vigília FINAL #178 |
+
+## Notas preservadas da PR #197
+
+## CURSOR — pacote #197 integrado: LogisticaReversa + Playwright objetivo (2026-10-01T15:00Z)
+| Tip #197 | LogisticaReversa na listagem/detalhe (RBAC+Grupo/Empresa); Separacao `itens`+`entregaId` |
+| Playwright SPA | A–H+I+J **PASS** (ação/estado/reload); falha intermediária sem toast sucesso; retry sem duplicação |
+| Camada | `SPA_LOCAL_BASE44` ≠ API HTTP ≠ PostgreSQL |
+| Backend HTTP Entrega/Romaneio | **Ausente** no router — prova PG **não aplicável** até existir contrato |
+| Prova mocks | `expedicao-fluxo-operacional` + `integracao-telas` PASS |
+| #198 | CI `d7d3627c` SUCCESS confirmado; atualizar sobre tip após push |
+| Codex | Pedido de revisão do pacote #192–#197 — **sem tip-port #178** |
+| Merge/VPS | **Bloqueado** |
+## CURSOR — navegação + Playwright Expedição #197 (2026-10-01T13:10Z)
+| Diagnóstico cards | **Limitação computerUse** — cadeia `LaunchpadCard→handleModuleClick→openWindow→WindowRenderer` íntegra; Playwright abre cards |
+| Correções app | Hydrate parcial não reseta contexto; `Empresa.filter` topologia sem `empresa_id`; `resolveEmpresaOperacionalExpedicao`; `pedidosBase` no Romaneio; clamp janela; `data-testid=erp-window` |
+| Camada prova | **SPA_LOCAL_BASE44** — ≠ API/PostgreSQL/VPS |
+| Roteiro Playwright | A listagem PASS; B sep PASS_attempted; C romaneio PASS; D retry PASS (1 romaneio); E parcial PASS_attempted; I falha estoque PASS_sem_falso_sucesso; G/H gaps UI |
+| #178 | `4f8c6593` candidata; sim compat em branch isolada; **sem tip-port** |
+## CURSOR — vigília #178 (2026-10-01T12:14Z)
+| Codex #178 | HEAD `4f8c6593` — ainda candidata (draft); CI SUCCESS |
+| Expedição #197 | HEAD `01d5c16e` CI SUCCESS (pacote `7d4f445e`) |
+| Homologação SPA | Parcial — A–J BLOCKED no agente (`openWindow`) |
+## CURSOR — homologação SPA Expedição #197 (2026-10-01T12:05Z)
+| Tip #197 | HEAD tip + correções: `recoverMasterLocalAccess`, redirect subpath `PageNotFound` |
+| SPA | HTTPS local; seed HML no tenant snapshot; KPIs 1 aguardando / 1 pronto |
+| Launchpad `/Expedicao` | OK (13 cards) |
+| A–J navegador | **BLOCKED no agente**: cards não abrem `openWindow` sob clique automatizado |
+| Requisito exato | Abrir cards Entregas/Romaneios/Separação no launchpad e percorrer fluxo + falha estoque→`Estado parcial` |
+| Prova policy/telas | 41/41 integração — ≠ gate navegador |
+| #178 | `4f8c6593` candidata; sem tip-port |
+| Pacote implantação | Em `docs/EXPEDICAO_CANDIDATA_INTEGRACAO_192_197.md` |
+## CURSOR — homologação SPA Expedição #197 (2026-10-01T10:56Z)
+| Tip #197 | HEAD `b8497171` (pacote `7d4f445e`) CI SUCCESS |
+| Correção independente | `recoverMasterLocalAccess` — bootstrap mestre local após `session_access_changed` / storage órfão |
+| SPA isolada | Vite local + TLS autoassinado (Chrome do agente força HTTPS em 127.0.0.1) |
+| Seed HML | Tenant sintético do snapshot (`Grupo`/`Empresa` canônicos) + Pedido/Entrega HML-* |
+| Homologação navegador A–J | **Parcial** — auth+seed OK; checklist UI depende do launchpad `/Expedicao` (não sub-rota); evidências em `/tmp/computer-use/` |
+| Prova falha≠sucesso / retry | Testes integração telas **41/41** (não substitui gate navegador) |
+| Codex #178 | `4f8c6593` ainda candidata; CI OK; **sem tip-port**; contratos Pedido reservados |
+| Doc canônico | `docs/EXPEDICAO_CANDIDATA_INTEGRACAO_192_197.md` (SHAs + pacote implantação + recuperação) |
+| Próximo | Fechar A–J no launchpad; tip-port só após #178 FINAL |
+## CURSOR — vigília #178 (2026-10-01T09:30Z)
+| Codex #178 | HEAD `4f8c6593` — ainda candidata; CI SUCCESS |
+| Expedição #197 | HEAD `c58cf8d9` CI SUCCESS (pacote `7d4f445e`) |
+| Homologação SPA | Pendente |
+## CURSOR — vigília #178 (2026-10-01T09:14Z)
+| Expedição #197 | HEAD `a2297763` CI SUCCESS (pacote `7d4f445e`) |
+## CURSOR — vigília #178 (2026-10-01T08:59Z)
+| Expedição #197 | HEAD `5257cf6c` CI SUCCESS (pacote `7d4f445e`) |
+## CURSOR — vigília #178 (2026-10-01T08:43Z)
+| Expedição #197 | HEAD `f80eca09` CI SUCCESS (pacote `7d4f445e`) |
+## CURSOR — vigília #178 (2026-10-01T08:27Z)
+| Expedição #197 | HEAD `3ec3476c` CI SUCCESS (pacote `7d4f445e`) |
+## CURSOR — vigília #178 (2026-10-01T08:11Z)
+| Expedição #197 | HEAD `bf5e73b9` CI SUCCESS (pacote `7d4f445e`) |
+## CURSOR — vigília #178 (2026-10-01T07:55Z)
+| Expedição #197 | HEAD `b2efe903` CI SUCCESS (pacote `7d4f445e`) |
+## CURSOR — vigília #178 (2026-10-01T07:39Z)
+| Expedição #197 | HEAD `c4608930` CI SUCCESS (pacote `7d4f445e`) |
+## CURSOR — vigília #178 (2026-10-01T07:23Z)
+| Expedição #197 | HEAD `802612bd` CI SUCCESS (pacote `7d4f445e`) |
+## CURSOR — vigília #178 (2026-10-01T07:08Z)
+| Expedição #197 | HEAD `4609c995` CI SUCCESS (pacote `7d4f445e`) |
+## CURSOR — vigília #178 (2026-10-01T06:52Z)
+| Expedição #197 | HEAD `f8e4a3d2` CI SUCCESS (pacote `7d4f445e`) |
+## CURSOR — vigília #178 (2026-10-01T06:35Z)
+| Expedição #197 | HEAD `e40c3439` CI SUCCESS (pacote `7d4f445e`) |
+## CURSOR — vigília #178 (2026-10-01T06:20Z)
+| Expedição #197 | HEAD `a8611ebc` CI SUCCESS (pacote `7d4f445e`) |
+## CURSOR — vigília #178 (2026-10-01T06:04Z)
+| Expedição #197 | HEAD `35ea8209` CI SUCCESS (pacote `7d4f445e`) |
+## CURSOR — vigília #178 (2026-10-01T05:48Z)
+| Expedição #197 | HEAD `c508c2bb` CI SUCCESS (pacote `7d4f445e`) |
+## CURSOR — vigília #178 (2026-10-01T05:32Z)
+| Expedição #197 | HEAD `189ace24` CI SUCCESS (pacote `7d4f445e`) |
+## CURSOR — vigília #178 (2026-10-01T05:17Z)
+| Expedição #197 | HEAD `8ea372f9` CI SUCCESS (pacote `7d4f445e`) |
+## CURSOR — vigília #178 (2026-10-01T05:01Z)
+| Expedição #197 | HEAD `a5b6ca63` CI SUCCESS (pacote `7d4f445e`) |
+## CURSOR — vigília #178 (2026-10-01T04:45Z)
+| Expedição #197 | HEAD `34276f74` CI SUCCESS (pacote `7d4f445e`) |
+## CURSOR — vigília #178 (2026-10-01T04:30Z)
+| Expedição #197 | HEAD `4f51ed1a` CI SUCCESS (pacote `7d4f445e`) |
+## CURSOR — vigília #178 (2026-10-01T04:14Z)
+| Expedição #197 | HEAD `df06c2f4` CI SUCCESS (pacote `7d4f445e`) |
+## CURSOR — vigília #178 (2026-10-01T03:58Z)
+| Expedição #197 | HEAD `06a20f29` CI SUCCESS (pacote `7d4f445e`) |
+## CURSOR — vigília #178 (2026-10-01T03:43Z)
+| Expedição #197 | HEAD `9e9d6def` CI SUCCESS (pacote `7d4f445e`) |
+## CURSOR — vigília #178 (2026-10-01T03:27Z)
+| Expedição #197 | HEAD `5e2de496` CI SUCCESS (pacote `7d4f445e`) |
+## CURSOR — vigília #178 (2026-10-01T03:12Z)
+| Expedição #197 | HEAD `46cb7053` CI SUCCESS (pacote `7d4f445e`) |
+## CURSOR — vigília #178 (2026-10-01T02:56Z)
+| Expedição #197 | HEAD `22266c1f` CI SUCCESS (pacote `7d4f445e`) |
+## CURSOR — vigília #178 (2026-10-01T02:41Z)
+| Expedição #197 | HEAD `6ced22e0` CI SUCCESS (pacote `7d4f445e`) |
+## CURSOR — vigília #178 (2026-10-01T02:25Z)
+| Expedição #197 | HEAD `4ae34a03` CI SUCCESS (pacote `7d4f445e`) |
+## CURSOR — vigília #178 (2026-10-01T02:09Z)
+| Expedição #197 | HEAD `de2ea798` CI SUCCESS (pacote `7d4f445e`) |
+## CURSOR — vigília #178 (2026-10-01T01:54Z)
+| Codex #178 | HEAD `4f8c6593` (antes `790e4be1`) — ainda candidata; CI SUCCESS |
+| Delta | `Mantém validade futura no ensaio R08C de auditoria` |
+| Ação | Sem tip-port; sem revisão consolidada FINAL |
+| Expedição #197 | HEAD `f63cb4af` CI SUCCESS (pacote `7d4f445e`) |
+## CURSOR — vigília #178 (2026-10-01T01:34Z)
+| Codex #178 | HEAD `790e4be1` — ainda candidata; CI SUCCESS |
+| Expedição #197 | HEAD `145b8f1f` CI SUCCESS (pacote `7d4f445e`) |
+## CURSOR — vigília #178 (2026-10-01T01:19Z)
+| Expedição #197 | HEAD `2c124b27` CI SUCCESS (pacote `7d4f445e`) |
+## CURSOR — vigília #178 (2026-10-01T01:03Z)
+| Expedição #197 | HEAD `fca34008` CI SUCCESS (pacote `7d4f445e`) |
+## CURSOR — vigília #178 (2026-10-01T00:48Z)
+| Expedição #197 | HEAD `4f92d109` CI SUCCESS (pacote `7d4f445e`) |
+## CURSOR — vigília #178 (2026-10-01T00:31Z)
+| Expedição #197 | HEAD `8256f029` CI SUCCESS (pacote `7d4f445e`) |
+## CURSOR — vigília #178 (2026-10-01T00:15Z)
+| Expedição #197 | HEAD `6c8fcc7a` CI SUCCESS (pacote `7d4f445e`) |
+## CURSOR — vigília #178 (2026-10-01T00:00Z)
+| Expedição #197 | HEAD `75401edc` CI SUCCESS (pacote `7d4f445e`) |
+## CURSOR — vigília #178 (2026-09-30T23:44Z)
+| Expedição #197 | HEAD `003bbaa9` CI SUCCESS (pacote `7d4f445e`) |
+## CURSOR — vigília #178 (2026-09-30T23:29Z)
+| Expedição #197 | HEAD `763e4747` CI SUCCESS (pacote `7d4f445e`) |
+## CURSOR — vigília #178 (2026-09-30T23:13Z)
+| Expedição #197 | HEAD `b62ab5bf` CI SUCCESS (pacote `7d4f445e`) |
+## CURSOR — vigília #178 (2026-09-30T22:58Z)
+| Expedição #197 | HEAD `97ed77a5` CI SUCCESS (pacote `7d4f445e`) |
+## CURSOR — vigília #178 (2026-09-30T22:43Z)
+| Expedição #197 | HEAD `3b0d29e6` CI SUCCESS (pacote `7d4f445e`) |
+## CURSOR — vigília #178 (2026-09-30T22:27Z)
+| Expedição #197 | HEAD `413d797f` CI SUCCESS (pacote `7d4f445e`) |
+## CURSOR — vigília #178 (2026-09-30T22:12Z)
+| Expedição #197 | HEAD `cd44a1a3` CI SUCCESS (pacote `7d4f445e`) |
+## CURSOR — vigília #178 (2026-09-30T21:56Z)
+| Expedição #197 | HEAD `00ef54bc` CI SUCCESS (pacote `7d4f445e`) |
+## CURSOR — vigília #178 (2026-09-30T21:41Z)
+| Expedição #197 | HEAD `3f951725` CI SUCCESS (pacote `7d4f445e`) |
+## CURSOR — vigília #178 (2026-09-30T21:23Z)
+| Expedição #197 | HEAD `bd449c00` CI SUCCESS (pacote `7d4f445e`) |
+## CURSOR — vigília #178 (2026-09-30T21:08Z)
+| Expedição #197 | HEAD `5b1cd6b4` CI SUCCESS (pacote `7d4f445e`) |
+## CURSOR — vigília #178 (2026-09-30T20:52Z)
+| Expedição #197 | HEAD `85e08072` CI SUCCESS (pacote `7d4f445e`) |
+## CURSOR — vigília #178 (2026-09-30T20:37Z)
+| Expedição #197 | HEAD `18506389` CI SUCCESS |
+## CURSOR — vigília #178 (2026-09-30T20:28Z)
+| Expedição #197 | HEAD `1c9d0e02` CI SUCCESS (pacote `7d4f445e`) |
+## CURSOR — vigília #178 + CI #197 (2026-09-30T20:23Z)
+| Expedição #197 | HEAD `7d4f445e` — CI frontend+backend **SUCCESS** (persistência fail-closed) |
+## CURSOR — #197 persistência/recuperação + integração telas (2026-09-30T20:20Z)
+| Tip | **#197** `cursor/expedicao-integracao-romaneio-canonico-392b` |
+| Objetivo | Provar persistência/recuperação Pedido→separação→romaneio→despacho→parcial/total; UI sem sucesso parcial |
+| Mudança | Comprovante (Entrega→Pedido→estoque); RomaneioForm/Integracao/Ocorrência/Reversa audit fail-closed; `logistica_reversa` na devolução; parcial idempotente; testes `expedicao-integracao-telas` |
+| Testes | policy+fluxo+integração telas **41/41** |
+| Doc | `docs/EXPEDICAO_CANDIDATA_INTEGRACAO_192_197.md` (cenários recuperação + homologação) |
+| Codex #178 | HEAD `790e4be1` ainda “Correção candidata” — **sem tip-port** |
+| Homologação SPA | Pendente (roteiro na doc) |
+### Quadro
+| Pronto p/ integração | Falta | Bloqueios |
+| Persistência multi-etapa fail-closed + testes telas | Homologação humana | #178 FINAL |
+| Compensação documentada | Tip Comercial / externas | Merge/VPS |
+## CURSOR — vigília #178 (2026-09-30T20:08Z)
+## CURSOR — vigília #178 (2026-09-30T20:01Z)
+## CURSOR — vigília #178 (2026-09-30T19:58Z)
+| Codex #178 | HEAD `790e4be1` (antes `0596a763`) — ainda candidata |
+| Delta | `Bloqueia aprovação sem confirmação da reserva` |
+| Expedição | #197 tip `aa887013` CI SUCCESS (pacote fechado) |
+| Próximo | Vigília FINAL 15min |
+## CURSOR — pacote Expedição fechado no tip #197 (2026-09-30T19:55Z)
+| Tip | **#197** — pacote grande conclusão fluxo |
+| Doc | `docs/EXPEDICAO_CANDIDATA_INTEGRACAO_192_197.md` |
+| Lacunas | filtro cliente coerente listagem/mapa/romaneio; devolução assert; qtd pendentes; compensação≠atômico |
+| Testes | expedicao-fluxo + entrega-policy **32/32** |
+| Codex #178 | ainda candidata `0596a763` — sem tip-port |
+| Homologação SPA | **Pendente** |
+| Externas | WhatsApp/roteirizador/assinatura serviço — **pendentes explícitas** |
+| Fluxo 1–6 + filtros coerentes + testes | Homologação humana | #178 FINAL |
+| Compensação documentada | Tip Comercial | Merge/VPS/import Empresas |
+## CURSOR — vigília #178 (2026-09-30T19:52Z)
+| Codex #178 | HEAD `0596a763` — ainda candidata; CI SUCCESS |
+| Homologação SPA Expedição | Pendente |
+## CURSOR — vigília #178 (2026-09-30T19:49Z)
+## CURSOR — vigília #178 (2026-09-30T19:46Z)
+## CURSOR — vigília #178 (2026-09-30T19:39Z)
+## CURSOR — vigília #178 (2026-09-30T19:36Z)
+| Expedição | #197 CI OK; homologação SPA pendente |
+## CURSOR — vigília #178 (2026-09-30T19:31Z)
+| Codex #178 | HEAD `0596a763` estável — ainda candidata; CI SUCCESS |
+## CURSOR — vigília #178 (2026-09-30T19:27Z)
+| Codex #178 | HEAD `0596a763` (antes `49ec5d97`) — ainda candidata; CI SUCCESS |
+| Delta | `Bloqueia histórico antes da migration 025 e da 026` |
+| Expedição | #197 tip OK (candidata #192–#197) |
+## CURSOR — vigília #178 (2026-09-30T19:21Z)
+| Codex #178 | HEAD `49ec5d97` (antes `9df73886`) — ainda candidata; CI SUCCESS |
+| Delta | `Amplia reconciliação agregada do preflight 026` |
+| Expedição | #197 CI SUCCESS tip `7e2fe275` (candidata #192–#197) |
+## CURSOR — candidata #192–#197 fechada no tip (2026-09-30T19:20Z)
+| Tip PR | **#197** HEAD em push deste lote |
+| Doc candidata | `docs/EXPEDICAO_CANDIDATA_INTEGRACAO_192_197.md` |
+| Lacunas fechadas | ComprovanteDigital + OcorrenciasPanel + SeparacaoConferenciaIA na policy; Config exige groupId; teste E2E candidata |
+| Testes | expedicao-fluxo-operacional 16/16 |
+| Codex #178 | ainda candidata `9df73886` — sem tip-port |
+| Homologação SPA | **Pendente** (CI ≠ homologação) |
+### Quadro objetivo
+| Pronto p/ integração | Falta | Bloqueios reais |
+| Fluxo Pedido→…→pendências (policy+UI) | Homologação humana SPA | #178 FINAL |
+| Isolamento∧, RBAC, unidades, idempotência, rollback, auditoria | Soft∨ residual dashboard/financeiro leitura | Merge/VPS/import Empresas |
+| Stack #192–#197 documentada | Tip Comercial 360 | Autorização merge ordenado |
+## CURSOR — vigília #178 (2026-09-30T19:10Z)
+| Codex #178 | HEAD `9df73886` — ainda candidata; CI SUCCESS |
+| Expedição #197 | CI SUCCESS HEAD `0ac5af04` |
+## CURSOR — #197 wire comprovante/ocorrência canônicos + vigília #178 (2026-09-30T19:08Z)
+| Lacuna | `ComprovanteEntregaDigital` / `RegistroOcorrenciaLogistica` sem policy canônica |
+| Mudança | `resolveRegistroEntregaFinal` + asserts create/update nos existentes |
+| Ação | Sem tip-port; push + CI |
+| Reservados | Pedido legado só side-effect descritivo |
+| Próximo | CI #197; vigília FINAL #178 |
+| Pronto | Falta | Bloqueios |
+| Fluxo ponta a ponta + IntegracaoRomaneio + soft∨ crítico | Soft∨ dashboard/config leitura | #178 FINAL |
+| Comprovante/ocorrência na policy (Detalhes + Logística) | Homologação VPS | Merge/VPS/import Empresas |
+## CURSOR — vigília #178 (2026-09-30T18:57Z)
+| Codex #178 | HEAD `9df73886` — ainda “Correção candidata” (**não** final); CI SUCCESS |
+| Expedição | #197 CI SUCCESS `09ada19d` |
+## CURSOR — #197 CI SUCCESS HEAD soft∨ (2026-09-30T18:56Z)
+| Draft PR **#197** | CI SUCCESS HEAD `09ada19d` (IntegracaoRomaneio + soft∨ caminho crítico) |
+| Stack | #192→#197 |
+| Próximo | Vigília FINAL #178; residual só dashboard/config leitura |
+## CURSOR — #197 CI SUCCESS + soft∨ fluxo + vigília #178 (2026-09-30T18:55Z)
+| Draft PR **#197** | CI SUCCESS HEAD `d5b1e199` (+ soft∨ satélites em commit seguinte) |
+| Soft∨→∧ | SeparacaoConferencia base; Ocorrência; Comprovante×2; Notificador; Reversa; Chat; EnvioMsg |
+| Codex #178 | HEAD `9df73886` (delta: vincula transição ao status do serviço) — ainda “Correção candidata” |
+| CI #178 | frontend/concurrency SUCCESS; backend em curso |
+| Reservados | Pedido/Orçamento/026–035 intactos |
+| Próximo | Push soft∨; CI recheck; vigília FINAL #178 |
+| Item | Status |
+| Fluxo select→separar→romaneio→despacho→parcial/ocorrência→pendências | **Pronto** (#192–#197) |
+| Isolamento∧ / RBAC / unidades / idempotência / rollback | **Pronto** |
+| Soft∨ no caminho ocorrência/comprovante | **Pronto** (este lote) |
+| Soft∨ dashboards/config/financeiro leitura grupo | Residual deliberado |
+| #178 FINAL / tip Comercial | **Bloqueado** |
+| Merge/VPS/migration/import Empresas | **Bloqueado** |
+## CURSOR — Expedição Integração Romaneio canônica (2026-09-30T18:50Z)
+| Branch | `cursor/expedicao-integracao-romaneio-canonico-392b` (base tip #196) |
+| Lacuna fechada | `IntegracaoRomaneio` → policy canônica (Pedidos→Entrega→romaneio→despacho→legado) |
+| Docs | `docs/EXPEDICAO_INTEGRACAO_ROMANEIO_CANONICO.md` |
+| Testes | expedicao-fluxo-operacional (+ select/plan/legado/rollback IntegracaoRomaneio) |
+| Stack | #192→#196 + este lote |
+| Codex #178 | ainda candidato — sem tip-port |
+| Reservados | Pedido/Orçamento/026–035/legado intactos; export Empresas não duplicado |
+| Próximo | Draft PR + CI; vigília FINAL #178 |
+### Quadro objetivo (integração)
+| Seleção Pedidos/Entregas fail-closed | Pronto (#195/#196 + IntegracaoRomaneio) |
+| Separação/conferência + unidades | Pronto (#196) |
+| Romaneio + despacho + rollback | Pronto (RomaneioForm + IntegracaoRomaneio) |
+| Entrega parcial/total/ocorrência → pendências | Pronto (#195) |
+| Idempotência create/reuse Entrega+Romaneio | Pronto (este lote) |
+| Side-effect Pedido legado | Documentado; mutação UI descritiva; contrato Codex |
+| Tip Comercial 360 / #178 FINAL | **Bloqueado** (aguarda FINAL Codex) |
+| Merge/VPS/migration/import Empresas | **Bloqueado** por política |
+
+## Notas preservadas da PR #199
+
+## CURSOR — #199 CI verde tip dd8ee9d1 (2026-10-02)
+| HEAD | `dd8ee9d1` |
+| CI push | [37022604642](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/37022604642) **success** |
+| CI PR | [37022611912](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/37022611912) **success** |
+| Jobs | frontend · backend · `expedicao-comercial-compose` (PGlite+PG + trava 026) |
+| Parecer #201 | `docs/PARECER_CODEX_201_SHA_d20a6dde.md` — **não** estende #200 |
+| Tip-port / Merge / VPS | **Bloqueado** |
+## CURSOR — #199 hotfix CI backend: compose PG só sob REQUIRE (2026-10-02)
+| Causa | `npm test` backend falhava: compose PostgreSQL exigia DATABASE_URL sob `CI=true` |
+| Correção | REQUIRE só com `COMERCIAL_COMPOSE_REQUIRE=1` (job dedicado); npm test geral → skip |
+| Compose job | permanece fail-closed (PGlite+PG + trava 026) |
+## CURSOR — #199 fechar CI compose + PG isolado + telas + parecer #201 (2026-10-02)
+| Branch / PR | `cursor/expedicao-persistencia-canonica-392b` / **#199** |
+| HEAD | `009be3c3` (pacote `59207a71`) |
+| Causa CI | Job `expedicao-comercial-compose` falhava com teste **PASS** porque `grep` de skip casava `# skipped 0` (falso positivo) |
+| Correção CI | Grep só `# skipped [1-9]…` / TAP `# SKIP`; exige pass; **não** removeu teste nem enfraqueceu assertions |
+| Compose PG | `runtime11-expedicao-compose-postgres.test.ts` + step CI postgres:16; SHA Comercial **`4f8c6593`**; trava **026** (hash tip) — **PASS** local |
+| Telas | UI Nova Entrega→FormularioEntrega; cards; fluxo HTTP criar→sep→romaneio→despacho→parcial→total→ocorrência→devolução + `page.reload` — **PASS** |
+| Parecer #201 | `docs/PARECER_CODEX_201_SHA_d20a6dde.md` — SHA `d20a6dde`; **não** estende #200 |
+| Comercial 360 | Encaminhado à **tarefa existente** (código no workspace dela); confirmação de recebimento + primeira ação lá |
+| Legado | Continua no executor com staging privado — **sem** tarefa duplicada |
+## CURSOR — #199 reload real + CI compose + telas ERP + parecer #200 (2026-10-02)
+| HEAD | `f969e49e` |
+| Reload | Playwright `page.reload()` real + revalidação PG — **PASS** |
+| CI | Job `expedicao-comercial-compose`: fetch tip Comercial **`4f8c6593`**; `COMERCIAL_COMPOSE_REQUIRE=1`; skip/ausência = **fail** (provado) |
+| Telas ERP | `tests/expedicao-erp-telas-pg.playwright.test.mjs` — SPA `/Expedicao` × BFF+PGlite **PASS** (fluxo+RBAC+empresa; host `localhost` evita redirect HTTPS do Layout) |
+| Parecer #178 | permanece `docs/PARECER_CODEX_178_SHA_4f8c6593.md` (sem extensão) |
+| Parecer #200 | **novo** `docs/PARECER_CODEX_200_SHA_619bddd0.md` — SHA exato `619bddd0`; tip-port **NÃO** |
+| Migration | **036** — descrição #199 deve citar 036 (não 025); ferramenta ManagePullRequest bloqueada neste run → canal documental |
+## CURSOR — #199 complementar UI BFF + composição Comercial (2026-10-01T19:50Z)
+| UI BFF | FormularioEntrega create; Separacao; Romaneio; Detalhes parcial/total/assinatura; Ocorrencia frustrada; Comprovante; Devolucao |
+| Erros | `formatExpedicaoHttpError` nas telas HTTP |
+| Provas | Playwright reload + RBAC + isolamento + erro 404; PGlite compose 025–035+036 |
+| Coordenação | `docs/EXPEDICAO_COORDENACAO_CODEX.md` |
+| Parecer Codex | SHA **`4f8c6593506f681689e021226ab024f57c7aede9`** — `docs/PARECER_CODEX_178_SHA_4f8c6593.md` |
+## CURSOR — #199 Expedição persistência canônica (2026-10-01T18:00Z)
+| Migration | **`036_expedicao_entregas_romaneios.sql`** (renumerada; comercial Codex #178 reserva **025–035**) |
+| Implementado | repos in-memory+PG, `ExpedicaoService`, HTTP `/entregas\|romaneios`, auditoria TX, telas → API (`VITE_ERP_HTTP_EXPEDICAO`); bridge `entities.Entrega` no hybrid |
+| Portas Pedido/estoque | Contrato em `docs/EXPEDICAO_PORTAS_PEDIDO_ESTOQUE.md` — default `reserved`; **sem tip-port** na branch Codex |
+| Testes PG | `runtime11-expedicao-pglite` — tenant/RBAC/concorrência/rollback/despacho repetido/parcial/devolução **PASS** |
+| Navegador | `tests/expedicao-api-pg.playwright.test.mjs` — **API_HTTP_PGLITE PASS** (≠ SPA_LOCAL / ≠ mock) |
+| Mocks identificados | `runtime11-expedicao-http*` = in-memory |
+| Candidata | `docs/EXPEDICAO_CANDIDATA_INTEGRACAO_192_197.md` atualizada #192–#199 |
+| Doc | `docs/EXPEDICAO_PERSISTENCIA_CANONICA.md` |
+| HEAD / CI | `a48e57fe` — `erp-runtime-ci` frontend+backend **SUCCESS** |
+| Merge/VPS | **Bloqueado**; mig 036 só no repositório/CI |
+## CURSOR — Expedição persistência canônica (2026-10-01T15:45Z)
+| Branch | `cursor/expedicao-persistencia-canonica-392b` |
+| Inventário | Sem Entrega/Romaneio no server até 024; SPA/policies/telas existentes reutilizadas |
+| Lacunas fechadas | types+inMemory+PG repos; `ExpedicaoService`; rotas `/api/v1/entregas\|romaneios`; migration `025` (repo only) → **superseded by 036** |
+| Multiempresa/RBAC/auditoria | `groupId∧empresaId`; actions `conferir/expedir/entregar/ocorrencia`; audit create/change_status |
+| Pedido/estoque | Portas **reserved** (coordenação Codex; sem tip-port) |
+| UI | Flag `VITE_ERP_HTTP_EXPEDICAO`; Separacao/Romaneio/Detalhes/Reversa/Integracao → API canônica |
+| Testes | `runtime11-expedicao-*` HTTP+migration+bridge PASS; PG e2e gated por `DATABASE_URL` |
+| SPA local | **≠** persistência real (base UX apenas) |
+| Merge/VPS | **Bloqueado** até gate; migration sem aplicação operacional |
+
+## Notas preservadas da PR #200
+
+## CODEX — contrato Pedido/Expedição #199 (candidata isolada, 2026-10-01)
 | Base | #199 HEAD `6602d985`, branch Codex isolada; sem alteração na branch Cursor |
 | Implementado | leitura Pedido tenant-scoped com `FOR UPDATE` na criação; snapshots/quantidades canônicos, idempotência por Pedido, limites parcial/devolução, `PATCH` + auditoria na mesma transação; despacho/devolução vinculados bloqueiam se portas ainda `reserved`, romaneio sem despacho não chama portas |
 | Testado | HTTP sintético e PostgreSQL efêmero focados; servidor 301 PASS/0 FAIL/17 PG externos skipped no rerun, typecheck/build PASS (uma falha transitória fora do lote em R10 passou isolada e no rerun); 32 testes bridge/UI PASS, lint raiz 0 erros/1 aviso; `npm test` raiz falha em fixtures shell/VPS no Windows e typecheck raiz tem erros preexistentes fora do diff; não é teste do conjunto de migrations aplicado em destino |
@@ -12980,4 +12764,10 @@ Checklist inicial:
 | Integração | base #199 atualizada até `540c4998` com migration 036, conflitos locais combinados; merge simulado com #178 revelou 11 conflitos e foi abortado sem perder históricos; composição comercial final pendente |
 | Gates | sem merge/VPS; 026 histórica bloqueada; estoque/reserva/compensação e autorização operacional pendentes |
 
----
+## Notas preservadas da PR #201
+
+## CODEX — delta #199 na candidata #201 (2026-10-02)
+Objetivo: incorporar à branch própria o delta recente da #199 (`7879ecbe`) sem editar a branch Cursor. Causa: a #201 ainda partia do checkpoint #199 anterior, sem o gate CI Compose e os testes de reload/API. Reuso: código de Expedição #199, executor compartilhado da #201 e handoff existente; conflito só em `docs/HANDOFF_ATUAL.md`, preservados ambos os registros. Multiempresa/RBAC/auditoria: testes focados cobrem tenant/403/404 e fluxo API; sem mudança nas portas `reserved`. Validação: servidor 303 pass/0 fail/17 skip; PGlite+composição 6/6; UI focada 17/17; audit/lint/build raiz e diff-check passaram. `npm test` raiz Windows falhou nos guards Bash/VPS preexistentes; CI Linux pendente no novo HEAD. Sem merge em main, VPS, importação ou migration operacional; 026 histórica continua bloqueada. Próximo: reconciliar #178 semanticamente e definir ownership transacional do estoque (PostgreSQL `produtos` é cadastro mestre sem saldo; Base44 atual é operacional) antes de ativar adaptador real.
+## CODEX — contrato de executor compartilhado Pedido/estoque (2026-10-02)
+Tarefa: preparar as portas canônicas da Expedição (#200 `619bddd0`, base da branch isolada) para que adaptadores Pedido/estoque operem no mesmo executor de `ExpedicaoRepository.withTransaction`, sem transação aninhada. Causa: portas injetáveis eram chamadas dentro da transação, mas não recebiam o executor; um adaptador poderia gravar fora dela. Reuso: `DbQueryExecutor`, `ExpedicaoService`, portas já existentes e ensaio PGlite R11. Arquivos: `server/src/repositories/expedicaoTypes.ts`, `server/src/services/expedicaoService.ts`, `server/tests/runtime11-expedicao-pglite.test.ts`, `docs/EXPEDICAO_PORTAS_PEDIDO_ESTOQUE.md`, `docs/HANDOFF_ATUAL.md`, este status. Multiempresa/RBAC/auditoria: sem alteração de autorização ou escopo; contexto `groupId∧empresaId` preservado. Teste injeta escrita sintética Pedido seguida de estoque e força falha; ambas e Romaneio/Entrega fazem rollback. Teste adicional força falha na devolução após entrega parcial e comprova que nem o movimento sintético nem status `DEVOLVIDA` persistem. PGlite 5/5; servidor completo anterior 301 pass, 0 fail, 17 skip; typecheck/build servidor, audit baseline, lint raiz (1 warning prévio), build raiz e diff-check passaram antes do teste adicional. Typecheck raiz falhou em erros existentes fora do diff; a suíte raiz, que cobre SPA/VPS, não foi executada neste subgate exclusivamente de servidor. Ensaio isolado de schema limpo aplicou 001–024 da #200, 025–035 da #178 (10 arquivos) e 036 da Expedição em sequência, sem erro; **não** prova classificação histórica da 026 em banco existente. Pendência: adaptadores de efeito real continuam `reserved`, despacho/devolução vinculados seguem bloqueados, #178 ainda separado e 026 histórica bloqueada. Próximo: compor #178 com #199/#200 em branch isolada, então implementar movimento/idempotência/auditoria por item antes de liberar efeitos. Nenhum merge, VPS ou importação.
+Fechamento do teste adicional: servidor completo reexecutado com **302 pass / 0 fail / 17 skip**; PGlite 5/5. O valor 301 acima é o checkpoint anterior ao caso de devolução.
