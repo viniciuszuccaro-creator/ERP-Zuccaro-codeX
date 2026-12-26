@@ -18742,3 +18742,17 @@ A jornada ampliada revoga a permissão no executor logo após a leitura bloquean
 | Demo | Codespace xylophone **403** |
 | Fora | merge/deploy/carga; generalizar tenantKey |
 (2026-10-27 12:40 America/Sao_Paulo)
+
+## Notas preservadas da PR #400
+
+## CURSOR — VIGENTE #400 tip `0d1e5ce29` CI SUCCESS (2026-10-27)
+| Tip HEAD | **`0d1e5ce29`** (merge #399 + ChatbotCanal `tenantKey`) |
+| CI | **SUCCESS** runs `40543522236` / `40543508472` — **≠ aprovação** |
+| P2 | WhatsApp `.editar` grantable |
+| Tenant | Parametro + ApiExterna + ChatbotCanal |
+| Testes | reopen Parametro/Api/Chatbot **21 PASS** |
+| Pedido | **@codex review** tip `0d1e5ce29` |
+| Paralelo | #397 `202801e22` / código `a6c1f7a97` |
+| Demo | Chrome xylophone owner-only |
+| Fora | merge/deploy/carga |
+(2026-10-27 13:50 America/Sao_Paulo)
