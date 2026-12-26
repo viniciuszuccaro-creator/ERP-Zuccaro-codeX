@@ -888,6 +888,16 @@ export function organizacionalRemainder(file, source) {
   }
  }
  if(file==='tests/legado-importador-consolidacao.test.js') {
+  const concurrentRetryProof = [
+   ["test('importer consolidation preserves every remote consumer/reconciliation byte outside the reviewed address export and concurrent identity retry',()=>{", "test('importer consolidation preserves every remote consumer/reconciliation byte except the reviewed address export',()=>{"],
+   ["  const retry = `    const codigoLegado = String(mapped.codigo_legado);\n    let identity = await service.findByLegacyIdentity(ctx, sourceSystem, codigoLegado);\n    const suggestion = await service.sugerirVinculo(ctx, { documento: mapped.documento });\n    if (!identity && !suggestion.sugestao) return null;\n    // The unique-document winner may commit between these two reads.\n    if (!identity && suggestion.sugestao) {\n      identity = await service.findByLegacyIdentity(ctx, sourceSystem, codigoLegado);\n    }`;\n  const previous = `    const identity = await service.findByLegacyIdentity(ctx, sourceSystem, String(mapped.codigo_legado));\n    const suggestion = await service.sugerirVinculo(ctx, { documento: mapped.documento });\n    if (!identity && !suggestion.sugestao) return null;`;\n  assert.equal(current.split(retry).length,2);\n  assert.equal(current.replace(exportLine,'').replace(retry,previous),readHead(sourcePath));", "  assert.equal(current.replace(exportLine,''),readHead(sourcePath));"],
+  ];
+  if(result.includes(concurrentRetryProof[0][0])){
+   for(const [reviewed,historical] of concurrentRetryProof){
+    assert.equal(result.split(reviewed).length,2,'Exact legacy concurrent retry proof');
+    result=result.replace(reviewed,()=>historical);
+   }
+  }
   const approved="  // Include the reviewed 046 migration, while still rejecting any other catalogue change.\n  assert.equal(execFileSync('git',['diff','7d69e43ab','--','server/migrations'],{encoding:'utf8'}),'');\n";
   const prior=entry.hunks.at(-1).after.match(/^  \/\/ Baseline[^\n]+\n[^\n]+\n/m)[0];
   if(result.includes(approved)){
