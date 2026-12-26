@@ -4402,3 +4402,8 @@ Nuvem — estorno de baixa no contrato oficial de Pedido. Em clone descartável,
 
 ## Comercial 360 — cliente HTTP de baixas e estorno em 14/12/2026
 Nuvem — base #768. Interface pode usar `pedidos.consultarBaixas(id, { parcela, limite, cursor, signal })` e `pedidos.estornarBaixa(id, { parcela, evento, valor, motivo }, { signal })`. O cursor pertence à parcela e ao contexto atual. Reconsultar `titulos` após o comprovante e preservar os deltas de interface da #601, inclusive as funções de estado financeiro. HD Externo — sem operação nesta entrega.
+
+## Notas preservadas da PR #772
+
+## Comercial 360 — estorno pelo formulário de títulos em 14/12/2026
+Nuvem — estorno pela tela sobre o cliente #771 `def1aca3`. Chromium sintético cobriu baixa, repetição, releitura após estorno, ausência de permissão, troca de contexto e falha de releitura após confirmação. A API do teste é simulada. Próximo: integrar após revisão, verificar o DDL candidato e provar o percurso completo em clone autorizado antes do aceite HML. HD Externo — sem operação nesta rodada.

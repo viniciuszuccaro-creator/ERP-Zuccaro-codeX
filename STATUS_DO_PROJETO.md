@@ -2959,3 +2959,8 @@ Recorte de backend sobre `283178ab0`. O estorno integral referencia a baixa orig
 
 ## Comercial 360 — cliente HTTP de baixas e estorno em 14/12/2026
 O cliente HTTP de Pedidos expõe os métodos de consulta de baixas da parcela e de estorno sobre a #768. Usa autenticação e escopo do cliente existente, preserva valores decimais textuais e propaga cancelamento e erros à interface.
+
+## Notas preservadas da PR #772
+
+## Comercial 360 — estorno pelo formulário de títulos em 14/12/2026
+A tela de títulos passou a consultar baixas da parcela, selecionar o evento original, registrar motivo e reler o saldo após confirmação. Se a releitura falhar, o estorno confirmado permanece explícito e o saldo antigo é ocultado. O recorte preserva sete etapas do Comercial 360 e os estados financeiros da interface da #601.
