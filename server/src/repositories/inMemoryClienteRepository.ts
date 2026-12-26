@@ -1,4 +1,5 @@
 import { AppError } from '../api/errors.js';
+import { projectClienteMasterExtras } from './clienteMasterExtras.js';
 import { clienteOperacaoLinkSchema } from './clienteTypes.js';
 import { randomUUID } from 'node:crypto';
 import type { ListOptions, Scope, TenantEntityRepository } from '../services/tenantCrudService.js';
@@ -123,6 +124,8 @@ function buildCliente(
   const docNorm = normalizeDocumento(raw) || null;
   return {
     id,
+    contatos: null,
+    ...projectClienteMasterExtras(data),
     group_id: scope.groupId,
     empresa_id: data.empresa_id ?? scope.empresaId ?? null,
     codigo,
@@ -138,7 +141,6 @@ function buildCliente(
     email: data.email ?? null,
     telefone: data.telefone ?? null,
     celular: data.celular ?? null,
-    contatos: null,
     status: data.status ?? 'Ativo',
     origem: data.origem ?? 'ERP',
     codigo_legado: data.codigo_legado ?? null,
@@ -323,8 +325,7 @@ export class InMemoryClienteRepository implements ClienteRepository {
     const next: Cliente = {
       ...current,
       ...Object.fromEntries(
-        Object.entries(data)
-          .filter(([k, v]) => k !== 'cpf_cnpj' && k !== 'documento' && k !== 'expectedVersion' && v !== undefined)
+        Object.entries(data).filter(([k, v]) => k !== 'cpf_cnpj' && k !== 'documento' && k !== 'expectedVersion' && v !== undefined)
           .map(([k, v]) => [k, structuredClone(v)]),
       ),
       updated_at: new Date(Math.max(Date.now(), Date.parse(current.updated_at) + 1)).toISOString(),
