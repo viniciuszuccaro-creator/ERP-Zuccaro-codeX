@@ -18589,3 +18589,23 @@ Próximo independente (sem esperar leitores): continua matriz — HistóricoProd
 | Fora | merge/deploy/carga; ledger paralelo |
 **Próximo:** CI deste tip · `@codex review` · composição #401. Sem merge/deploy.
 (2026-10-29 08:35 America/Sao_Paulo)
+
+## Notas preservadas da PR #410
+
+## CURSOR — VIGENTE (#410 tip 59ad3a5dc CI SUCCESS) (2026-10-29 10:39 America/Sao_Paulo)
+| **PR** | **#410** tip **`59ad3a5dc`** — CI SUCCESS `40882835856` / `40882816622` |
+| **Fix** | foldSearchText + sqlFoldAccentExpr em listPage cliente/produto |
+| **#401** | tip `716dabdeb` — atualizar composição com #410 validado |
+| **#406** | Codex limpo `73046b406` |
+| **#409** | `7e27ee9f3` CI SUCCESS |
+**Evidência:** `docs/evidence/comercial-masters-busca-acentos-20261029.txt`
+**Próximo:** integrar #410 em #401 · Sem merge/deploy.
+(2026-10-29 10:39 America/Sao_Paulo)
+## CURSOR — VIGENTE (#410 busca mestres sem acentos) (2026-10-29 10:31 America/Sao_Paulo)
+| **Branch** | `cursor/comercial-masters-busca-acentos-392b` ← #406 `73046b406` |
+| **Parecer** | #401 Codex P2 tip `716dabdeb` — diacríticos |
+| **Fix** | `foldSearchText` + `sqlFoldAccentExpr` em cliente/produto listPage |
+| **#409** | tip `7e27ee9f3` CI SUCCESS |
+| Fora | merge/deploy/carga · atualizar #401 após CI deste tip |
+**Próximo:** CI · composição #401. Sem merge/deploy.
+(2026-10-29 10:31 America/Sao_Paulo)
