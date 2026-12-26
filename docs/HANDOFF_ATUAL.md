@@ -1065,3 +1065,16 @@ Próximo: offline retry polish **ou** margem UI pós-#47 **ou** Onda 4 sem 025�
 | Draft PR | **#151** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/151 |
 | Meta | retry rede/5xx + **Pedido backend HTTP is active** |
 | Colisão | margem #47; PDF/anexos #52–62; stack #126–#150 |
+
+## Notas preservadas da PR #154
+
+## LOTE CURSOR — dirty form abandon fail-closed (pós-#151) (2026-09-29T21:40Z)
+| Choice | **Onda 4** Dirty form abandon — beforeunload + confirm dialog/navegar |
+| Branch | `cursor/comercial360-onda4-dirty-abandon-392b` |
+| Base | `#151` tip `6218511a` (`cursor/comercial360-onda3-network-retry-392b`) |
+| Tip | `089795f1` (`089795f1438cb35f6902b91385d24825883f1141`) · feat `b7352fa8` |
+| Draft PR | **#154** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/154 |
+| Meta | form dirty abandon fail-closed + **Pedido backend HTTP is active** |
+| Testes | `comercial-list-http-ui-policy` **25/25** |
+| Colisão | #138 alçada já completa; margem #47; PDF/anexos #52–62; sem merge/VPS |
+Próximo Onda 4: PDF/anexos só se não duplicar #59–#62 **ou** crédito UI. Sem merge/VPS.
