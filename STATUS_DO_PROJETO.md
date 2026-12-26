@@ -19003,3 +19003,15 @@ Correção no existente: `mapRegiaoToForm` + versão `updated_at ?? updated_date
 Próximo independente (sem esperar leitores): continua matriz — HistóricoProdutos ainda `filterInContext("Pedido")` em HTTP; OperadorCaixa/CondicaoComercialForm sem reopen canônico. Coordenar leitores com Codex quando publicar.
 (Atualizado 2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #507
+
+## Notas preservadas da PR #507
+## CURSOR — ImportacaoProdutoNFe uniqueKey (2026-11-04 America/Sao_Paulo)
+| **Branch / PR** | `cursor/cadastros-importacao-produto-uniquekey-392b` = **#507** |
+| **Tip CI SUCCESS** | `817d93fda93239936b9d7183bb9f3d3d43612ef9` · 6/6 |
+| **Delta** | BotoesImportacaoProduto · import NF-e por Grupo/Empresa |
+| **Paralelos** | #491–#506 CI SUCCESS |
+| **Candidata #401** | tip `b888b2c00` |
+| Classificação | navegação · registros intocados |
+| Fora | merge/deploy · FF #401 sem aceite |
