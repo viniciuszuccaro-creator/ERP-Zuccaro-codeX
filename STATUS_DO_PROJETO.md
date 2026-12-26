@@ -19003,3 +19003,16 @@ Correção no existente: `mapRegiaoToForm` + versão `updated_at ?? updated_date
 Próximo independente (sem esperar leitores): continua matriz — HistóricoProdutos ainda `filterInContext("Pedido")` em HTTP; OperadorCaixa/CondicaoComercialForm sem reopen canônico. Coordenar leitores com Codex quando publicar.
 (Atualizado 2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #483
+
+## Notas preservadas da PR #483
+## CURSOR — VIGENTE (CentralAprovacoes Limite/Duplicatas) (2026-11-04 America/Sao_Paulo)
+| **Candidata #401** | tip **`b888b2c00`** · CI **5684** SUCCESS |
+| **PRs verdes** | #476–#**483** CI SUCCESS (não reabrir) |
+| **Este pacote** | tip **`896ec8401`** CI SUCCESS — Limite/Duplicatas sem stub |
+| **Evidência** | `docs/evidence/c360-aprovacoes-limite-duplicatas-20261104.txt` |
+| Classificação | capacidade listagem · Manager hash-pin intacto · registros intocados |
+| Fora | mutação crédito nova · Historico HTTP · merge/deploy · seed · Base44 |
+**Homolog privada:** #475 gates BLOCKED neste agente.
+**Próximo indep.:** cadastros/C360 residual fora reservas · sem port #441.
