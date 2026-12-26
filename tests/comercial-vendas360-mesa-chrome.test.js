@@ -201,9 +201,14 @@ test('central-vendas-360 mesa, grid, tabela, rodape e validacao renderizam em Ch
     assert.match(stdout, /Total da negociação[\s\S]*?R\$\s*130,00/, 'O rodapé deve mostrar o total oficial');
   } finally {
     clearTimeout(timeout);
-    browser.kill();
+    if (browser.pid && browser.exitCode === null && browser.signalCode === null) {
+      await new Promise((resolve) => {
+        browser.once('close', resolve);
+        browser.kill();
+      });
+    }
     server.closeAllConnections?.();
-    server.close();
-    fs.rmSync(tmpDir, { recursive: true, force: true });
+    await new Promise((resolve) => server.close(resolve));
+    fs.rmSync(tmpDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
   }
 });
