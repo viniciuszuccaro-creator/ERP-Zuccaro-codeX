@@ -19003,3 +19003,13 @@ Correção no existente: `mapRegiaoToForm` + versão `updated_at ?? updated_date
 Próximo independente (sem esperar leitores): continua matriz — HistóricoProdutos ainda `filterInContext("Pedido")` em HTTP; OperadorCaixa/CondicaoComercialForm sem reopen canônico. Coordenar leitores com Codex quando publicar.
 (Atualizado 2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #547
+
+## Notas preservadas da PR #547
+## CURSOR — #547 BadgeOrigemPedido CI SUCCESS (2026-11-05 America/Sao_Paulo)
+| **PR** | [#547](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/547) |
+| **Tip** | **`04f9d6fb3`** · **CI SUCCESS** 6/6 |
+| **Código** | ParametroOrigemPedido filterInContext; cache ator/sessão; pin portalIdentity |
+| **Paralelos** | #543–#546 verdes · FF #401 aguarda Codex |
+| Fora | merge/deploy · VPS · seed |
