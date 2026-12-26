@@ -19003,3 +19003,17 @@ Correção no existente: `mapRegiaoToForm` + versão `updated_at ?? updated_date
 Próximo independente (sem esperar leitores): continua matriz — HistóricoProdutos ainda `filterInContext("Pedido")` em HTTP; OperadorCaixa/CondicaoComercialForm sem reopen canônico. Coordenar leitores com Codex quando publicar.
 (Atualizado 2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #571
+
+## Notas preservadas da PR #571
+## CURSOR — #571 PainelDinamicoCliente CI SUCCESS (2026-11-05 America/Sao_Paulo)
+| **PR / tip** | #571 `c5087f09f` — frontend + backend + compose **SUCCESS** |
+| **Código** | get/filter InContext; KPI ≠ zero; STALE_SCOPE; pins hidratação |
+| **Fila** | #566–#571 SUCCESS · FF #401 aguarda Codex · Homolog BLOCKED |
+| Fora | merge/deploy · VPS · seed · PR ≠ candidata |
+## CURSOR — PainelDinamicoCliente escopo (2026-11-05 America/Sao_Paulo)
+| **Branch / PR** | `cursor/cadastros-painel-dinamico-scope-392b` ← #401 `b888b2c00` |
+| **Código** | getInContext Cliente; filterInContext Pedido/Entrega/CR; KPI ≠ zero; STALE_SCOPE |
+| **Testes** | scope + historico + counterproof seams **49 PASS** |
+| **Fila** | #566–#570 SUCCESS · FF #401 aguarda Codex |
