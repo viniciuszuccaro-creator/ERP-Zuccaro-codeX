@@ -1,3 +1,7 @@
+import {groundedPresentationRemainder} from './helpers/groundedPresentationRemainder.js';
+import {producerPresentationRemainder} from './helpers/producerPresentationRemainder.js';
+import {financialTitlePresentationRemainder} from './helpers/financialTitlePresentationRemainder.js';
+import {financialCommandPresentationRemainder} from './helpers/financialCommandPresentationRemainder.js';
 import { portalReadRemainder } from './helpers/portalReadRemainder.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -20,7 +24,13 @@ const cases=[
   {file:'src/components/financeiro/caixa-central/OrdensLiquidacaoPendentes.jsx',name:'auditarOrdem',hash:'0cf6ee6db1ec49d7905908157c7a6a760c8b1c2bec37a64e7537f20a484a36e8',kind:'ordem'},
 ];
 for(const entry of cases)test(`${entry.file}: whole executable runtime unchanged`,()=>{
-  const emitted=ts.transpileModule(queryKeyMigrationRemainder(entry.file,nativeDomAttributeRemainder(entry.file,iaResponseValidationRemainder(entry.file,portalReadRemainder(entry.file,fs.readFileSync(entry.file,'utf8'))))),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext,jsx:ts.JsxEmit.React,removeComments:true}}).outputText;
+  let source=producerPresentationRemainder(entry.file,fs.readFileSync(entry.file,'utf8').replace(/\r\n/g,'\n'));
+  if(entry.name==='auditSolicitacaoCompra')source=groundedPresentationRemainder('purchase',source);
+  if(entry.name==='auditImportadorProdutos')source=groundedPresentationRemainder('ncm',source);
+  const financialName=entry.file.replace(/^src\/components\/financeiro\//,'').replace(/\.jsx$/,'');
+  source=financialTitlePresentationRemainder(entry.file,source);
+  source=financialCommandPresentationRemainder(financialName,source);
+  const emitted=ts.transpileModule(queryKeyMigrationRemainder(entry.file,nativeDomAttributeRemainder(entry.file,iaResponseValidationRemainder(entry.file,portalReadRemainder(entry.file,source)))),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext,jsx:ts.JsxEmit.React,removeComments:true}}).outputText;
   assert.equal(crypto.createHash('sha256').update(emitted).digest('hex'),entry.hash);
 });
 function actual(entry){
