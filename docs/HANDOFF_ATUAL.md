@@ -1034,3 +1034,7 @@ Próximo: margem UI pós-#47 **ou** Onda 4 sem 025–028. Sem merge/VPS.
 | Abrir PR | https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-tenant-cache-392b...cursor/comercial360-onda3-pedido-resumo-texto-392b?expand=1 |
 | Meta | `textoResumoPreviewFailClosed` + **Pedido backend HTTP is active** |
 | Colisão | margem #47; anexos/PDF #52–#62; stack #126–#146 |
+
+## Notas preservadas da PR #148
+
+| Draft PR | **#148** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/148 |
