@@ -2979,3 +2979,8 @@ Arvore original EXETPS: 1.839 arquivos, 2.438.903.826 bytes, todos equivalentes 
 
 - API e web `117b6ac0`, prontidão HTTP 200, retorno `1936c057` preservado. Agendador recuperado com backup `0940a570` restaurado e verificado no HD. Aceite com login pendente. R2 não executado. [Recibo e roteiro](docs/HANDOFF_ATUAL.md).
 
+
+## Notas preservadas da PR #734
+
+## Legado — empresas na conferência de clientes em 13/12/2026
+No lote #601 (7676288024), base `283178ab0`, o plano aceitava duas grafias do mesmo UUID de empresa e exigia duas correspondências onde o PostgreSQL contaria uma. Em `pilot-functional-load-plan.mjs`, a comparação agora ignora maiúsculas só para detectar duplicatas. A ordem e a grafia dos UUIDs distintos permanecem intactas. Uma regressão falhou na base e os seis testes focados de `cliente-conferencia-duplicates.test.ts` passaram após o ajuste. Nove casos sintéticos adicionais passaram em isolamento, inclusive o limite de 200. Sem mudança de SQL, permissões ou dados.

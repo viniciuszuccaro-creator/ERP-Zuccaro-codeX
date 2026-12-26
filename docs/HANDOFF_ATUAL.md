@@ -16,3 +16,8 @@ recibos no [STATUS_DO_PROJETO](../STATUS_DO_PROJETO.md). O STATUS também indica
 
 Procedimentos: [publicação e retorno](OPERACAO_DEV_VPS.md#publicação-e-retorno-na-vps-teste),
 [migração e conciliação](../PLANO_GO_LIVE.md#migração-e-conciliação-do-legado).
+
+## Notas preservadas da PR #734
+
+## Conferência de clientes do legado — 13/12/2026
+Nuvem — #601 (7676288024), sobre `283178ab0`. Na composição, conferir a rejeição do mesmo UUID de empresa em caixas diferentes nas duas ordens e a preservação de dois UUIDs distintos nos parâmetros do plano e das consultas. Os testes locais usaram dados sintéticos sem banco. Integração e aceite pendentes. HD Externo — sem operação neste lote.

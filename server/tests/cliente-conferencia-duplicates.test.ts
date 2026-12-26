@@ -78,6 +78,24 @@ test('fixed reconciliation plan pins existing source bytes, preserves binding an
     expectedSourceSha256: createHash('sha256').update(bytes).digest('hex') }), /SOURCE_IDENTITY_INVALID/);
 });
 
+test('fixed reconciliation rejects the same company UUID in either case order', () => {
+  const input = fixedReadInput([{ documento: DOC.clientePjA }]);
+  const lower = 'abcdefab-1234-4abc-8def-123456789abc', upper = lower.toUpperCase();
+  for (const companyIds of [[lower, upper], [upper, lower]]) {
+    assert.throws(() => buildClientReconciliationReadPlan({ ...input, target: { ...input.target, companyIds } }),
+      { message: 'RECONCILIATION_TARGET_BINDING_REQUIRED' });
+  }
+});
+
+test('fixed reconciliation preserves spelling and order of distinct company UUIDs in both queries', () => {
+  const input = fixedReadInput([{ documento: DOC.clientePjA }]);
+  const companyIds = ['abcdefab-1234-4abc-8def-123456789abd', 'ABCDEFAB-1234-4ABC-8DEF-123456789ABC'];
+  const plan = buildClientReconciliationReadPlan({ ...input, target: { ...input.target, companyIds: [...companyIds] } });
+  assert.deepEqual(plan.target.companyIds, companyIds);
+  assert.deepEqual(plan.precheck.params[1], companyIds);
+  assert.deepEqual(plan.query.params[2], companyIds);
+});
+
 test('fixed reconciliation withholds bad or repeated source documents without blocking independent rows', () => {
   const plan = buildClientReconciliationReadPlan(fixedReadInput([
     { documento: '00000000000' }, { documento: DOC.clientePfA },
