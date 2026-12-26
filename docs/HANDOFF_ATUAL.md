@@ -8666,3 +8666,15 @@ Remarge #353 ← Codex `e916d467` em `8d0580e1` (branch Codex intacta). Parecer 
 Pacote indep.: `RegiaoAtendimentoForm` — reopen HTTP `updated_at`, `mapRegiaoToForm` anti-wipe aninhados, boundId no submit. Testes `cursor-regiao-reopen` 8 PASS. Sem deploy/carga/merge main.
 (2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #511
+
+## CURSOR — #511 CI SUCCESS ParamOrigem (2026-11-05 America/Sao_Paulo)
+- Tip `26f96d1b0` · 6/6 CI SUCCESS.
+- Sem FF #401. Homolog 100 BLOCKED. Paralelo #512 RepresentantesTab.
+## CURSOR — ParametrosOrigem uniqueKey + Central360 inventário (2026-11-05 America/Sao_Paulo)
+- Branch `cursor/cadastros-param-origem-uniquekey-392b` ← #401 `b888b2c00`.
+- Fix: Tab+Gerenciador canais origem — openWindow canônico, uniqueKey create/edit, `filterInContext`/`updateInContext`, KPI erro≠0.
+- Paralelos #507–#510 CI SUCCESS; **não** FF em #401 sem aceite Codex.
+- Central360: inventário de reuso em STATUS (host=`OrcamentosTab`); sem UI/rename.
+- Homolog 100: BLOCKED. Sem dados reais em commit/CI. Orçamento zero / sem deploy VPS.
