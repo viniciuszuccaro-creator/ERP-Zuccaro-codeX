@@ -7,12 +7,20 @@ import ts from 'typescript';
 import * as currentPolicy from '../src/components/lib/portalClientePolicy.js';
 import {portalBankSourceHunks,portalBankSourceRemainder} from './helpers/portalBankSourceRemainder.js';
 
+import {portalBoletosPresentationRemainder} from './helpers/portalBoletosPresentationRemainder.js';
+import {portalDocumentsPresentationRemainder} from './helpers/portalDocumentsPresentationRemainder.js';
 const policy='src/components/lib/portalClientePolicy.js',boletos='src/components/portal/BoletosList.jsx',docs='src/components/portal/DocumentosCliente.jsx';
 const read=file=>fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n');
+function historicalSource(file) {
+ const source=read(file);
+ if(file===boletos)return portalBoletosPresentationRemainder(source);
+ if(file===docs)return portalDocumentsPresentationRemainder(source);
+ return source;
+}
 const options={target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.React,removeComments:true};
 function oldPolicy(){const exports={};new Function('exports',ts.transpileModule(portalBankSourceRemainder(policy,read(policy)),{compilerOptions:options}).outputText)(exports);return exports;}
 for(const [file,hash] of [[policy,'17c89a7cf2604211fc76c13e498cc3bf22438bb8a907254ba08cbd801f56309c'],[boletos,'67ce752d7c3e56ba47a46efc24c9a9440ae072f93d3d0d11d5c593950bf38e8c'],[docs,'328d4eb0824008a68ed684f042388f7a8beb45bc543e3f289ec7f6ef5e18e69d']])test(`${file}: complete previous source retained outside exactly counted bank-source hunks`,()=>{
- const source=read(file);assert.equal(crypto.createHash('sha256').update(portalBankSourceRemainder(file,source)).digest('hex'),hash);
+ const source=historicalSource(file);assert.equal(crypto.createHash('sha256').update(portalBankSourceRemainder(file,source)).digest('hex'),hash);
  for(const [after] of portalBankSourceHunks[file]){
   assert.throws(()=>portalBankSourceRemainder(file,source.replace(after,'')));
   assert.throws(()=>portalBankSourceRemainder(file,source.replace(after,after+after)));
@@ -57,7 +65,7 @@ test('existing ownership and closed-state checks precede any artifact availabili
  for(const patch of [{cliente_id:'synthetic-other'},{status:'Recebido'},{status:'Cancelado'},{status:'Liquidado'}])assert.throws(()=>currentPolicy.buildSegundaViaPortal({titulo:title(patch),cliente:client}),/nao pertence|liquidado ou cancelado/);
 });
 function command(file,callback='mutationFn',before=false){
- const source=before?portalBankSourceRemainder(file,read(file)):read(file),name=file===boletos?'emitir':'emitirSegundaVia';
+ const source=before?portalBankSourceRemainder(file,historicalSource(file)):read(file),name=file===boletos?'emitir':'emitirSegundaVia';
  const ast=ts.createSourceFile(file,source,ts.ScriptTarget.Latest,true,ts.ScriptKind.JSX);let declaration;
  const visit=node=>{if(ts.isVariableDeclaration(node)&&node.name.getText(ast)===name){assert.ok(declaration===undefined);declaration=node;}ts.forEachChild(node,visit);};visit(ast);assert.ok(declaration);
  return {ast,fn:declaration.initializer.arguments[0].properties.find(property=>property.name?.getText(ast)===callback).initializer};
