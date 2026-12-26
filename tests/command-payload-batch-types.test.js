@@ -140,7 +140,7 @@ test('portal ticket context resolution remains fail-closed and stamps resolved i
 });
 test('portal quote request preserves resolved context/value mapping and blocks failed lookup',async()=>{
   const e=environment();await bind('orc','criarOportunidadeMutation',e.deps)({...form('orc'),valor_estimado:'20.5'});assert.equal(e.writes[0][2].valor_estimado,20.5);assert.equal(e.writes[0][2].group_id,'synthetic-group');
-  const failed=environment({console:{error:()=>{}}});failed.deps.base44.entities.Cliente.filter=async()=>{throw new Error('synthetic lookup failure');};await assert.rejects(bind('orc','criarOportunidadeMutation',failed.deps)(form('orc')),/indisponivel/);assert.deepEqual(failed.writes,[]);
+  const failed=environment({console:{error:()=>{}}});failed.deps.base44.entities.Cliente.filter=async()=>{throw new Error('synthetic lookup failure');};await assert.rejects(bind('orc','criarOportunidadeMutation',failed.deps)(form('orc')),/Contexto do cliente indisponível para solicitar orçamento/);assert.deepEqual(failed.writes,[]);
 });
 test('existing command write failures propagate; later failure does not imply earlier writes rolled back',async()=>{
   const fail=async()=>{throw new Error('synthetic write failure');};
