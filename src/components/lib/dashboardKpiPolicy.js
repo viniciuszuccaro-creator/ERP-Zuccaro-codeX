@@ -3,6 +3,22 @@ const firstText = (...values) => values.map((value) => String(value || '').trim(
 /** Soft cap used by list-based KPI loads — totals from a full page are unreliable when hit. */
 export const DASHBOARD_LIST_SOFT_LIMIT = 9999;
 export const DASHBOARD_REALTIME_LIMIT = 500;
+/** Soft cap da amostra de pedidos no Dashboard Canais de Origem (Base44). */
+export const CANAIS_ORIGEM_PEDIDOS_SOFT_LIMIT = 500;
+
+/**
+ * KPI do card Canais de Origem: bloqueio (contexto/RBAC/erro/cap) → "—" (≠ 0 falso).
+ * @param {{ blocked?: boolean, value?: unknown, format?: (n: number) => string }} [input]
+ */
+export const formatCanaisOrigemKpiDisplay = ({
+  blocked = false,
+  value = null,
+  format = (n) => String(n),
+} = {}) => {
+  if (blocked) return '—';
+  if (typeof value !== 'number' || !Number.isFinite(value)) return '—';
+  return format(value);
+};
 
 /**
  * @param {{ groupId?: string | null, empresaId?: string | null, scopeType?: string }} [context]
@@ -79,18 +95,107 @@ export const isCappedListUnreliable = (list = [], softLimit = DASHBOARD_LIST_SOF
   Array.isArray(list) && list.length >= softLimit
 );
 
-/** @param {{ countValue?: unknown, list?: any[], softLimit?: number }} [input] */
-export const resolveDashboardCount = ({ countValue, list = [], softLimit = DASHBOARD_LIST_SOFT_LIMIT } = {}) => {
-  const counted = Number(countValue);
-  if (Number.isFinite(counted) && counted >= 0) {
-    return { total: counted, fonte: 'count', confiavel: true };
+/**
+ * Ativo canônico para KPI: HTTP usa `ativo`/`ativa`; legado Base44 usa `status: 'Ativo'`.
+ * Ausência/ambiguidade ≠ ativo (fail-closed na amostra).
+ * @param {unknown} row
+ * @returns {boolean}
+ */
+export const isDashboardCadastroAtivo = (row) => {
+  if (!row || typeof row !== 'object' || Array.isArray(row)) return false;
+  const rec = /** @type {Record<string, unknown>} */ (row);
+  if (rec.ativo === true || rec.ativa === true) return true;
+  if (rec.ativo === false || rec.ativa === false) return false;
+  return rec.status === 'Ativo';
+};
+
+/**
+ * Filtro de count para cards "Ativos".
+ * HTTP piloto: só `ativo` (createCrudEntity ignora `status`).
+ * Local/Base44: só `status: 'Ativo'` — AND com `ativo` zera linhas que só têm status.
+ * @param {string} entityName
+ * @param {{ httpPilotEntities?: Iterable<string> | Set<string> }} [opts]
+ * @returns {{ ativo: true } | { status: 'Ativo' }}
+ */
+export const dashboardAtivosCountFilter = (entityName, { httpPilotEntities } = {}) => {
+  const name = String(entityName || '').trim();
+  const pilots = httpPilotEntities instanceof Set
+    ? httpPilotEntities
+    : new Set(Array.isArray(httpPilotEntities) ? httpPilotEntities : [...(httpPilotEntities || [])]);
+  if (name && pilots.has(name)) return { ativo: true };
+  return { status: 'Ativo' };
+};
+
+/**
+ * Contagem de KPI: count autoritativo > lista só se confiável.
+ * Falha/ausência ≠ 0 confirmado — `total: null` + `confiavel: false`.
+ * @param {{ countValue?: unknown, list?: any[], softLimit?: number, allowListFallback?: boolean }} [input]
+ */
+export const resolveDashboardCount = ({
+  countValue,
+  list = [],
+  softLimit = DASHBOARD_LIST_SOFT_LIMIT,
+  allowListFallback = true,
+} = {}) => {
+  // Só number seguro ≥0 é autoritativo. Number(null|false|'')===0 — rejeitar antes da coerção.
+  if (typeof countValue === 'number' && Number.isSafeInteger(countValue) && countValue >= 0) {
+    return { total: countValue, fonte: 'count', confiavel: true };
   }
-  const len = Array.isArray(list) ? list.length : 0;
+  if (!allowListFallback) {
+    return { total: null, fonte: 'indisponivel', confiavel: false };
+  }
+  if (!Array.isArray(list)) {
+    return { total: null, fonte: 'indisponivel', confiavel: false };
+  }
+  const len = list.length;
+  // initialData [] / lista ainda vazia ≠ zero confirmado (só count autoritativo confirma 0).
+  if (len === 0) {
+    return { total: null, fonte: 'lista_vazia_nao_confirmada', confiavel: false };
+  }
+  const capped = isCappedListUnreliable(list, softLimit);
   return {
-    total: len,
-    fonte: 'lista',
-    confiavel: !isCappedListUnreliable(list, softLimit),
+    total: capped ? null : len,
+    fonte: capped ? 'lista_capada' : 'lista',
+    confiavel: !capped,
   };
+};
+
+/** Formata total de KPI: null/indisponível → "—"; zero confirmado permanece "0". */
+export const formatDashboardCountDisplay = (resolved) => {
+  if (!resolved || resolved.confiavel !== true || resolved.total == null) return '—';
+  return Number(resolved.total).toLocaleString('pt-BR');
+};
+
+/**
+ * Subtitle do KPI de contagem: loading ≠ indisponível ≠ zero confirmado.
+ * RBAC (`allowed`) ≠ contexto grupo/empresa (`hasContext`) — não misturar.
+ * @param {{ resolved?: { fonte?: string, confiavel?: boolean } | null, loading?: boolean, allowed?: boolean, hasContext?: boolean }} [input]
+ */
+export const dashboardCountSubtitle = ({
+  resolved = null,
+  loading = false,
+  allowed = true,
+  hasContext = true,
+} = {}) => {
+  if (!allowed) return 'sem permissão neste perfil';
+  if (!hasContext) return 'sem contexto grupo/empresa';
+  if (loading || resolved == null) return 'carregando contagem…';
+  if (resolved.fonte === 'count') return 'count · escopo empresa/grupo';
+  if (resolved.confiavel) return 'lista · escopo empresa/grupo';
+  if (resolved.fonte === 'lista_capada') return 'lista capada · contagem indisponível ≠ zero';
+  if (resolved.fonte === 'lista_vazia_nao_confirmada') return 'lista vazia não confirma zero · contagem indisponível';
+  return 'contagem indisponível ≠ zero';
+};
+
+/**
+ * Após falha de countEntities: lista vazia (ex.: initialData []) não é zero confirmado.
+ * Só usa fallback de lista quando há itens reais e não capados.
+ */
+export const resolveDashboardCountAfterFailure = (list) => {
+  if (Array.isArray(list) && list.length > 0) {
+    return resolveDashboardCount({ list, allowListFallback: true });
+  }
+  return resolveDashboardCount({ allowListFallback: false });
 };
 
 export const filtrarPorPeriodoDashboard = (data, periodo = 'mes') => {
@@ -270,10 +375,11 @@ export const computeDashboardDerivedKpis = ({
     .reduce((sum, c) => sum + (c.valor || 0), 0);
   const fluxoCaixa = receitasPendentes - despesasPendentes;
   const produtosBaixoEstoque = (produtos || []).filter(
-    (p) => p.estoque_atual <= p.estoque_minimo && p.status === 'Ativo',
+    (p) => p.estoque_atual <= p.estoque_minimo && isDashboardCadastroAtivo(p),
   ).length;
-  const colaboradoresAtivos = (colaboradores || []).filter((c) => (c.status || 'Ativo') !== 'Inativo' && (c.status || 'Ativo') !== 'Afastado').length;
-  const clientesAtivos = (clientes || []).filter((c) => (c.status || 'Ativo') !== 'Inativo' && (c.status || 'Ativo') !== 'Bloqueado').length;
+  // Fail-closed: ausente/ambíguo ≠ ativo (antes `status||'Ativo'` contava sem status).
+  const colaboradoresAtivos = (colaboradores || []).filter(isDashboardCadastroAtivo).length;
+  const clientesAtivos = (clientes || []).filter(isDashboardCadastroAtivo).length;
   const taxaConversao = clientesAtivos > 0
     ? ((pedidosPeriodo.filter((p) => p.status !== 'Cancelado').length / clientesAtivos) * 100).toFixed(1)
     : 0;

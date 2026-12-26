@@ -81,7 +81,19 @@ import {
   buildKpiDrillDownParams,
   buildKpiDrillDownUrl,
   resolveDashboardCount,
+  resolveDashboardCountAfterFailure,
+  formatDashboardCountDisplay,
+  dashboardCountSubtitle,
+  formatCanaisOrigemKpiDisplay,
+  isCappedListUnreliable,
+  DASHBOARD_LIST_SOFT_LIMIT,
 } from "@/components/lib/dashboardKpiPolicy";
+
+const formatDashboardMoneyBrl = (n) =>
+  `R$ ${Number(n).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
+const formatDashboardPct = (n) => `${Number(n)}%`;
+const formatDashboardKg = (n) =>
+  `${Number(n).toLocaleString('pt-BR', { maximumFractionDigits: 0 })} kg`;
 
 const reportDashboardFailure = (operation, error, context = {}) => {
   console.error('[Dashboard] ' + operation, {
@@ -197,7 +209,7 @@ export default function Dashboard() {
   const queryClient = useQueryClient();
   const refetchInterval = hasContextoAtivo ? ((activeTab === 'resumo' && autoRefresh) ? 60000 : 0) : false;
 
-  const { data: pedidos = [] } = useQuery({
+  const { data: pedidos = [], isError: errorPedidos } = useQuery({
       enabled: Boolean(canSeeComercial && hasContextoAtivo),
       queryKey: ['pedidos', ...contextQueryKey],
       queryFn: async () => {
@@ -213,7 +225,34 @@ export default function Dashboard() {
     initialData: []
   });
 
-  const { data: contasReceber = [] } = useQuery({
+  const {
+    data: totalPedidosResolved,
+    isPending: loadingPedidosCount,
+    isFetching: fetchingPedidosCount,
+  } = useQuery({
+    enabled: Boolean(hasContextoAtivo && canSeeComercial),
+    queryKey: ['pedidos-count-dash', ...contextQueryKey, Array.isArray(pedidos) && pedidos.length > 0 ? 'list-ready' : 'list-empty'],
+    queryFn: async () => {
+      const liveList = queryClient.getQueryData(['pedidos', ...contextQueryKey]);
+      const listForFallback = Array.isArray(liveList) ? liveList : (Array.isArray(pedidos) ? pedidos : []);
+      try {
+        const filtro = getFiltroContexto('empresa_id');
+        const response = await base44.functions.invoke('countEntities', {
+          entityName: 'Pedido',
+          filter: filtro
+        });
+        return resolveDashboardCount({ countValue: response.data?.count, list: listForFallback });
+      } catch (error) {
+        reportDashboardFailure('Falha ao contar pedidos — não fabricar zero', error, { scopeType, groupId, empresaId });
+        return resolveDashboardCountAfterFailure(listForFallback);
+      }
+    },
+    staleTime: 120000,
+    retry: 1,
+  });
+  const totalPedidosDisplay = formatDashboardCountDisplay(totalPedidosResolved);
+
+  const { data: contasReceber = [], isError: errorContasReceber } = useQuery({
       enabled: Boolean(canSeeFinanceiro && hasContextoAtivo),
       queryKey: ['contasReceber', ...contextQueryKey],
       queryFn: async () => {
@@ -229,7 +268,7 @@ export default function Dashboard() {
     initialData: []
   });
 
-  const { data: contasPagar = [] } = useQuery({
+  const { data: contasPagar = [], isError: errorContasPagar } = useQuery({
       enabled: Boolean(canSeeFinanceiro && hasContextoAtivo),
       queryKey: ['contasPagar', ...contextQueryKey],
       queryFn: async () => {
@@ -245,7 +284,7 @@ export default function Dashboard() {
     initialData: []
   });
 
-  const { data: entregas = [] } = useQuery({
+  const { data: entregas = [], isError: errorEntregas } = useQuery({
       enabled: Boolean(canSeeExpedicao && hasContextoAtivo),
       queryKey: ['entregas', ...contextQueryKey],
       queryFn: async () => {
@@ -277,7 +316,7 @@ export default function Dashboard() {
     initialData: []
   });
 
-  const { data: produtos = [] } = useQuery({
+  const { data: produtos = [], isError: errorProdutos } = useQuery({
       enabled: Boolean(canSeeEstoque && hasContextoAtivo),
       queryKey: ['produtos', ...contextQueryKey],
       queryFn: async () => {
@@ -293,27 +332,35 @@ export default function Dashboard() {
     initialData: []
   });
 
-  const { data: totalProdutos = 0 } = useQuery({
+  const {
+    data: totalProdutosResolved,
+    isPending: loadingProdutosCount,
+    isFetching: fetchingProdutosCount,
+  } = useQuery({
     enabled: Boolean(hasContextoAtivo && canSeeEstoque),
-    queryKey: ['produtos-count-dash', ...contextQueryKey],
+    queryKey: ['produtos-count-dash', ...contextQueryKey, Array.isArray(produtos) && produtos.length > 0 ? 'list-ready' : 'list-empty'],
     queryFn: async () => {
+      const liveList = queryClient.getQueryData(['produtos', ...contextQueryKey]);
+      const listForFallback = Array.isArray(liveList) ? liveList : (Array.isArray(produtos) ? produtos : []);
       try {
         const filtro = getFiltroContexto('empresa_id');
         const response = await base44.functions.invoke('countEntities', {
           entityName: 'Produto',
           filter: filtro
         });
-        return resolveDashboardCount({ countValue: response.data?.count, list: produtos }).total;
+        return resolveDashboardCount({ countValue: response.data?.count, list: listForFallback });
       } catch (error) {
-        reportDashboardFailure('Falha ao contar produtos; usando lista carregada', error, { scopeType, groupId, empresaId });
-        return resolveDashboardCount({ list: produtos }).total;
+        reportDashboardFailure('Falha ao contar produtos — não fabricar zero', error, { scopeType, groupId, empresaId });
+        // initialData [] não é zero confirmado; falha de count → — salvo lista real não vazia.
+        return resolveDashboardCountAfterFailure(listForFallback);
       }
     },
     staleTime: 120000,
     retry: 1,
   });
+  const totalProdutosDisplay = formatDashboardCountDisplay(totalProdutosResolved);
 
-  const { data: clientes = [] } = useQuery({
+  const { data: clientes = [], isError: errorClientes } = useQuery({
       enabled: Boolean(canSeeCRM && hasContextoAtivo),
       queryKey: ['clientes', ...contextQueryKey],
       queryFn: async () => {
@@ -329,47 +376,57 @@ export default function Dashboard() {
     initialData: []
   });
 
-  const { data: totalClientes = 0 } = useQuery({
+  const { data: totalClientesResolved } = useQuery({
     enabled: Boolean(hasContextoAtivo && canSeeCRM),
-    queryKey: ['clientes-count', ...contextQueryKey],
+    queryKey: ['clientes-count', ...contextQueryKey, Array.isArray(clientes) && clientes.length > 0 ? 'list-ready' : 'list-empty'],
     queryFn: async () => {
+      const liveList = queryClient.getQueryData(['clientes', ...contextQueryKey]);
+      const listForFallback = Array.isArray(liveList) ? liveList : (Array.isArray(clientes) ? clientes : []);
       try {
         const filtro = getFiltroContexto('empresa_id', true);
         const response = await base44.functions.invoke('countEntities', {
           entityName: 'Cliente',
           filter: filtro
         });
-        return resolveDashboardCount({ countValue: response.data?.count, list: clientes }).total;
+        return resolveDashboardCount({ countValue: response.data?.count, list: listForFallback });
       } catch (error) {
-        reportDashboardFailure('Falha ao contar clientes; usando lista carregada', error, { scopeType, groupId, empresaId });
-        return resolveDashboardCount({ list: clientes }).total;
+        reportDashboardFailure('Falha ao contar clientes — não fabricar zero', error, { scopeType, groupId, empresaId });
+        return resolveDashboardCountAfterFailure(listForFallback);
       }
     },
     staleTime: 120000,
     retry: 1,
   });
+  const totalClientesDisplay = formatDashboardCountDisplay(totalClientesResolved);
 
-  const { data: totalColaboradoresDash = 0 } = useQuery({
+  const {
+    data: totalColaboradoresResolved,
+    isPending: loadingColaboradoresCount,
+    isFetching: fetchingColaboradoresCount,
+  } = useQuery({
     enabled: Boolean(hasContextoAtivo && canSeeRH),
-    queryKey: ['colaboradores-count-dash', ...contextQueryKey],
+    queryKey: ['colaboradores-count-dash', ...contextQueryKey, Array.isArray(colaboradores) && colaboradores.length > 0 ? 'list-ready' : 'list-empty'],
     queryFn: async () => {
+      const liveList = queryClient.getQueryData(['colaboradores', ...contextQueryKey]);
+      const listForFallback = Array.isArray(liveList) ? liveList : (Array.isArray(colaboradores) ? colaboradores : []);
       try {
         const filtro = getFiltroContexto('empresa_alocada_id', true);
         const response = await base44.functions.invoke('countEntities', {
           entityName: 'Colaborador',
           filter: filtro
         });
-        return resolveDashboardCount({ countValue: response.data?.count, list: colaboradores }).total;
+        return resolveDashboardCount({ countValue: response.data?.count, list: listForFallback });
       } catch (error) {
-        reportDashboardFailure('Falha ao contar colaboradores; usando lista carregada', error, { scopeType, groupId, empresaId });
-        return resolveDashboardCount({ list: colaboradores }).total;
+        reportDashboardFailure('Falha ao contar colaboradores — não fabricar zero', error, { scopeType, groupId, empresaId });
+        return resolveDashboardCountAfterFailure(listForFallback);
       }
     },
     staleTime: 120000,
     retry: 1,
   });
+  const totalColaboradoresDisplay = formatDashboardCountDisplay(totalColaboradoresResolved);
 
-  const { data: ordensProducao = [] } = useQuery({
+  const { data: ordensProducao = [], isError: errorOrdensProducao } = useQuery({
       enabled: Boolean(canSeeProducao && hasContextoAtivo),
       queryKey: ['ordensProducao', ...contextQueryKey],
       queryFn: async () => {
@@ -385,7 +442,7 @@ export default function Dashboard() {
     initialData: []
   });
 
-  const { data: notasFiscais = [] } = useQuery({
+  const { data: notasFiscais = [], isError: errorNotasFiscais } = useQuery({
       enabled: Boolean((canSeeFinanceiro || canSeeFiscal || canSeeComercial) && hasContextoAtivo),
       queryKey: ['notasFiscais', ...contextQueryKey],
       queryFn: async () => {
@@ -402,7 +459,7 @@ export default function Dashboard() {
 
   const nfAutorizadas = (notasFiscais || []).filter(n => n?.status === 'Autorizada').length;
 
-  const { data: cobrancas = [] } = useQuery({
+  const { data: cobrancas = [], isError: errorCobrancas } = useQuery({
       enabled: Boolean(canSeeFinanceiro && hasContextoAtivo),
       queryKey: ['cobrancas', ...contextQueryKey],
       queryFn: async () => {
@@ -622,11 +679,111 @@ export default function Dashboard() {
     navigate(url);
   };
 
+  // Listas com initialData []: vazia/erro/cap ≠ zero confirmado (fail-closed em dinheiro/%).
+  const pedidosSampleOk = Boolean(
+    canSeeComercial && hasContextoAtivo && !errorPedidos
+    && Array.isArray(pedidos) && pedidos.length > 0
+    && !isCappedListUnreliable(pedidos, DASHBOARD_LIST_SOFT_LIMIT),
+  );
+  const clientesSampleOk = Boolean(
+    canSeeCRM && hasContextoAtivo && !errorClientes
+    && Array.isArray(clientes) && clientes.length > 0
+    && !isCappedListUnreliable(clientes, DASHBOARD_LIST_SOFT_LIMIT),
+  );
+  // CR e CP não são intercambiáveis: um lado ok não confirma o outro (Bugbot High).
+  const contasReceberSampleOk = Boolean(
+    canSeeFinanceiro && hasContextoAtivo && !errorContasReceber
+    && Array.isArray(contasReceber) && contasReceber.length > 0
+    && !isCappedListUnreliable(contasReceber, DASHBOARD_LIST_SOFT_LIMIT),
+  );
+  const contasPagarSampleOk = Boolean(
+    canSeeFinanceiro && hasContextoAtivo && !errorContasPagar
+    && Array.isArray(contasPagar) && contasPagar.length > 0
+    && !isCappedListUnreliable(contasPagar, DASHBOARD_LIST_SOFT_LIMIT),
+  );
+  const entregasSampleOk = Boolean(
+    canSeeExpedicao && hasContextoAtivo && !errorEntregas
+    && Array.isArray(entregas) && entregas.length > 0
+    && !isCappedListUnreliable(entregas, DASHBOARD_LIST_SOFT_LIMIT),
+  );
+  const producaoSampleOk = Boolean(
+    canSeeProducao && hasContextoAtivo && !errorOrdensProducao
+    && Array.isArray(ordensProducao) && ordensProducao.length > 0
+    && !isCappedListUnreliable(ordensProducao, DASHBOARD_LIST_SOFT_LIMIT),
+  );
+  const vendasBlocked = !pedidosSampleOk;
+  const fluxoBlocked = !contasReceberSampleOk || !contasPagarSampleOk;
+  const conversaoBlocked = !pedidosSampleOk || !clientesSampleOk;
+  const otdBlocked = !entregasSampleOk;
+  const producaoBlocked = !producaoSampleOk;
+  const inadimplenciaBlocked = !contasReceberSampleOk;
+  const receitasBlocked = !contasReceberSampleOk;
+  const despesasBlocked = !contasPagarSampleOk;
+
+  const vendasPeriodoDisplay = formatCanaisOrigemKpiDisplay({
+    blocked: vendasBlocked,
+    value: totalVendas,
+    format: formatDashboardMoneyBrl,
+  });
+  const ticketMedioDisplay = formatCanaisOrigemKpiDisplay({
+    blocked: vendasBlocked,
+    value: ticketMedio,
+    format: formatDashboardMoneyBrl,
+  });
+  const fluxoCaixaDisplay = formatCanaisOrigemKpiDisplay({
+    blocked: fluxoBlocked,
+    value: fluxoCaixa,
+    format: formatDashboardMoneyBrl,
+  });
+  const taxaConversaoDisplay = formatCanaisOrigemKpiDisplay({
+    blocked: conversaoBlocked,
+    value: Number(taxaConversao),
+    format: formatDashboardPct,
+  });
+  const otdDisplay = formatCanaisOrigemKpiDisplay({
+    blocked: otdBlocked,
+    value: Number(otd),
+    format: formatDashboardPct,
+  });
+  const pesoProduzidoDisplay = formatCanaisOrigemKpiDisplay({
+    blocked: producaoBlocked,
+    value: pesoProduzido,
+    format: formatDashboardKg,
+  });
+  const aproveitamentoDisplay = formatCanaisOrigemKpiDisplay({
+    blocked: producaoBlocked,
+    value: Number(aproveitamentoBarra),
+    format: formatDashboardPct,
+  });
+  const taxaInadimplenciaDisplay = formatCanaisOrigemKpiDisplay({
+    blocked: inadimplenciaBlocked,
+    value: Number(taxaInadimplencia),
+    format: formatDashboardPct,
+  });
+  const valorVencidoDisplay = formatCanaisOrigemKpiDisplay({
+    blocked: inadimplenciaBlocked,
+    value: valorVencido,
+    format: formatDashboardMoneyBrl,
+  });
+  const receitasPendentesDisplay = formatCanaisOrigemKpiDisplay({
+    blocked: receitasBlocked,
+    value: receitasPendentes,
+    format: formatDashboardMoneyBrl,
+  });
+  const despesasPendentesDisplay = formatCanaisOrigemKpiDisplay({
+    blocked: despesasBlocked,
+    value: despesasPendentes,
+    format: formatDashboardMoneyBrl,
+  });
+  const fluxoCaixaReliable = !fluxoBlocked && typeof fluxoCaixa === 'number' && Number.isFinite(fluxoCaixa);
+
   const statsCards = [
     {
       title: "Vendas do Período",
-      value: `R$ ${totalVendas.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
-      subtitle: `${pedidosPeriodo.length} pedidos`,
+      value: vendasPeriodoDisplay,
+      subtitle: vendasBlocked
+        ? (canSeeComercial ? 'amostra indisponível ≠ R$ 0,00' : 'sem permissão neste perfil')
+        : `${pedidosPeriodo.length} pedidos`,
       icon: DollarSign,
       color: "from-green-500 to-green-600",
       bgColor: "bg-green-50",
@@ -636,8 +793,8 @@ export default function Dashboard() {
     },
     {
       title: "Ticket Médio",
-      value: `R$ ${ticketMedio.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
-      subtitle: "por pedido",
+      value: ticketMedioDisplay,
+      subtitle: vendasBlocked ? 'amostra indisponível ≠ R$ 0,00' : "por pedido",
       icon: TrendingUp,
       color: "from-blue-500 to-blue-600",
       bgColor: "bg-blue-50",
@@ -647,19 +804,27 @@ export default function Dashboard() {
     },
     {
       title: "Fluxo de Caixa",
-      value: `R$ ${fluxoCaixa.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`,
-      subtitle: `${fluxoCaixa >= 0 ? 'Positivo' : 'Negativo'}`,
+      value: fluxoCaixaDisplay,
+      subtitle: fluxoCaixaReliable
+        ? `${fluxoCaixa >= 0 ? 'Positivo' : 'Negativo'}`
+        : (canSeeFinanceiro ? 'amostra indisponível ≠ R$ 0,00' : 'sem permissão neste perfil'),
       icon: DollarSign,
-      color: fluxoCaixa >= 0 ? "from-emerald-500 to-emerald-600" : "from-orange-500 to-orange-600",
-      bgColor: fluxoCaixa >= 0 ? "bg-emerald-50" : "bg-orange-50",
-      textColor: fluxoCaixa >= 0 ? "text-emerald-600" : "text-orange-600",
+      color: fluxoCaixaReliable
+        ? (fluxoCaixa >= 0 ? "from-emerald-500 to-emerald-600" : "from-orange-500 to-orange-600")
+        : "from-slate-400 to-slate-500",
+      bgColor: fluxoCaixaReliable
+        ? (fluxoCaixa >= 0 ? "bg-emerald-50" : "bg-orange-50")
+        : "bg-slate-50",
+      textColor: fluxoCaixaReliable
+        ? (fluxoCaixa >= 0 ? "text-emerald-600" : "text-orange-600")
+        : "text-slate-600",
       link: createPageUrl("Financeiro"),
       drillDown: () => handleDrillDown(createPageUrl("Financeiro"))
     },
     {
       title: "Taxa de Conversão",
-      value: `${taxaConversao}%`,
-      subtitle: "vendas/clientes",
+      value: taxaConversaoDisplay,
+      subtitle: conversaoBlocked ? 'amostra indisponível ≠ 0%' : "vendas/clientes",
       icon: TrendingUp,
       color: "from-blue-500 to-blue-600",
       bgColor: "bg-blue-50",
@@ -674,17 +839,25 @@ export default function Dashboard() {
   const kpisOperacionais = [
     {
       title: "OTD (On-Time)",
-      value: `${otd}%`,
-      subtitle: `${entregasNoPrazo.length}/${entregasConcluidas.length} entregas`,
+      value: otdDisplay,
+      subtitle: otdBlocked
+        ? (canSeeExpedicao ? 'amostra indisponível ≠ 0%' : 'sem permissão neste perfil')
+        : `${entregasNoPrazo.length}/${entregasConcluidas.length} entregas`,
       icon: CheckCircle,
-      color: Number(otd) >= 90 ? "text-green-600" : Number(otd) >= 70 ? "text-orange-600" : "text-red-600",
-      bgColor: Number(otd) >= 90 ? "bg-green-50" : Number(otd) >= 70 ? "bg-orange-50" : "bg-red-50",
+      color: otdBlocked
+        ? "text-slate-600"
+        : Number(otd) >= 90 ? "text-green-600" : Number(otd) >= 70 ? "text-orange-600" : "text-red-600",
+      bgColor: otdBlocked
+        ? "bg-slate-50"
+        : Number(otd) >= 90 ? "bg-green-50" : Number(otd) >= 70 ? "bg-orange-50" : "bg-red-50",
       drillDown: () => handleDrillDown(createPageUrl("Expedicao"))
     },
     {
       title: "Peso Produzido",
-      value: `${pesoProduzido.toLocaleString('pt-BR', { maximumFractionDigits: 0 })} kg`,
-      subtitle: `${opsConcluidasCount} OPs concluídas`,
+      value: pesoProduzidoDisplay,
+      subtitle: producaoBlocked
+        ? (canSeeProducao ? 'amostra indisponível ≠ 0 kg' : 'sem permissão neste perfil')
+        : `${opsConcluidasCount} OPs concluídas`,
       icon: Package,
       color: "text-indigo-600",
       bgColor: "bg-indigo-50",
@@ -692,28 +865,76 @@ export default function Dashboard() {
     },
     {
       title: "Aproveitamento",
-      value: `${aproveitamentoBarra}%`,
-      subtitle: "aproveitamento de barra",
+      value: aproveitamentoDisplay,
+      subtitle: producaoBlocked ? 'amostra indisponível ≠ 0%' : "aproveitamento de barra",
       icon: Percent,
-      color: Number(aproveitamentoBarra) >= 90 ? "text-green-600" : Number(aproveitamentoBarra) >= 80 ? "text-orange-600" : "text-red-600",
-      bgColor: Number(aproveitamentoBarra) >= 90 ? "bg-green-50" : Number(aproveitamentoBarra) >= 80 ? "bg-orange-50" : "bg-red-50",
+      color: producaoBlocked
+        ? "text-slate-600"
+        : Number(aproveitamentoBarra) >= 90 ? "text-green-600" : Number(aproveitamentoBarra) >= 80 ? "text-orange-600" : "text-red-600",
+      bgColor: producaoBlocked
+        ? "bg-slate-50"
+        : Number(aproveitamentoBarra) >= 90 ? "bg-green-50" : Number(aproveitamentoBarra) >= 80 ? "bg-orange-50" : "bg-red-50",
       drillDown: () => handleDrillDown(createPageUrl("Producao"))
     },
     {
       title: "Inadimplência",
-      value: `${taxaInadimplencia}%`,
-      subtitle: `R$ ${valorVencido.toLocaleString('pt-BR', { minimumFractionDigits: 2 })} vencido`,
+      value: taxaInadimplenciaDisplay,
+      subtitle: inadimplenciaBlocked
+        ? (canSeeFinanceiro ? 'amostra indisponível ≠ 0%' : 'sem permissão neste perfil')
+        : `${valorVencidoDisplay} vencido`,
       icon: AlertCircle,
-      color: Number(taxaInadimplencia) < 5 ? "text-green-600" : Number(taxaInadimplencia) < 10 ? "text-orange-600" : "text-red-600",
-      bgColor: Number(taxaInadimplencia) < 5 ? "bg-green-50" : Number(taxaInadimplencia) < 10 ? "bg-orange-50" : "bg-red-50",
+      color: inadimplenciaBlocked
+        ? "text-slate-600"
+        : Number(taxaInadimplencia) < 5 ? "text-green-600" : Number(taxaInadimplencia) < 10 ? "text-orange-600" : "text-red-600",
+      bgColor: inadimplenciaBlocked
+        ? "bg-slate-50"
+        : Number(taxaInadimplencia) < 5 ? "bg-green-50" : Number(taxaInadimplencia) < 10 ? "bg-orange-50" : "bg-red-50",
       drillDown: () => handleDrillDown(createPageUrl("Financeiro"))
     }
   ];
 
+  // KPI "Clientes" = população única (countEntities Cliente), sem misturar com amostra de ativos.
+  const clientesKpiDisplay = canSeeCRM ? totalClientesDisplay : '—';
+  // Contagem derivada da lista carregada: zero da amostra ≠ total global confirmado.
+  const entregasPendentesDisplay = canSeeExpedicao
+    ? (errorEntregas
+      ? '—'
+      : (Number(entregasPendentes) > 0
+        ? Number(entregasPendentes).toLocaleString('pt-BR')
+        : (Array.isArray(entregas) && entregas.length > 0 ? '0' : '—')))
+    : '—';
+  const estoqueBaixoDisplay = canSeeEstoque
+    ? (errorProdutos
+      ? '—'
+      : (Number(produtosBaixoEstoque) > 0
+        ? Number(produtosBaixoEstoque).toLocaleString('pt-BR')
+        : (Array.isArray(produtos) && produtos.length > 0 ? '0' : '—')))
+    : '—';
+  const nfAutorizadasDisplay = (canSeeFinanceiro || canSeeFiscal || canSeeComercial)
+    ? (errorNotasFiscais
+      ? '—'
+      : (Number(nfAutorizadas) > 0
+        ? Number(nfAutorizadas).toLocaleString('pt-BR')
+        : (Array.isArray(notasFiscais) && notasFiscais.length > 0 ? '0' : '—')))
+    : '—';
+  const cobrancasPagasDisplay = canSeeFinanceiro
+    ? (errorCobrancas
+      ? '—'
+      : (Number(cobrancasPagas) > 0
+        ? Number(cobrancasPagas).toLocaleString('pt-BR')
+        : (Array.isArray(cobrancas) && cobrancas.length > 0 ? '0' : '—')))
+    : '—';
+
   const kpiCards = [
     {
-      title: "Clientes Ativos",
-      value: clientesAtivos,
+      title: "Clientes",
+      value: clientesKpiDisplay,
+      subtitle: dashboardCountSubtitle({
+        resolved: totalClientesResolved,
+        loading: Boolean(canSeeCRM && hasContextoAtivo && totalClientesResolved == null),
+        allowed: Boolean(canSeeCRM),
+        hasContext: Boolean(hasContextoAtivo),
+      }),
       icon: Users,
       color: "text-blue-600",
       bgColor: "bg-blue-50",
@@ -721,7 +942,13 @@ export default function Dashboard() {
     },
     {
       title: "Produtos Cadastrados",
-      value: totalProdutos,
+      value: canSeeEstoque ? totalProdutosDisplay : '—',
+      subtitle: dashboardCountSubtitle({
+        resolved: totalProdutosResolved,
+        loading: Boolean(canSeeEstoque && hasContextoAtivo && totalProdutosResolved == null && (loadingProdutosCount || fetchingProdutosCount)),
+        allowed: Boolean(canSeeEstoque),
+        hasContext: Boolean(hasContextoAtivo),
+      }),
       icon: Package,
       color: "text-indigo-600",
       bgColor: "bg-indigo-50",
@@ -729,7 +956,13 @@ export default function Dashboard() {
     },
     {
       title: "Colaboradores",
-      value: totalColaboradoresDash,
+      value: canSeeRH ? totalColaboradoresDisplay : '—',
+      subtitle: dashboardCountSubtitle({
+        resolved: totalColaboradoresResolved,
+        loading: Boolean(canSeeRH && hasContextoAtivo && totalColaboradoresResolved == null && (loadingColaboradoresCount || fetchingColaboradoresCount)),
+        allowed: Boolean(canSeeRH),
+        hasContext: Boolean(hasContextoAtivo),
+      }),
       icon: UserCircle,
       color: "text-pink-600",
       bgColor: "bg-pink-50",
@@ -737,7 +970,12 @@ export default function Dashboard() {
     },
     {
       title: "Entregas Pendentes",
-      value: entregasPendentes,
+      value: entregasPendentesDisplay,
+      subtitle: canSeeExpedicao
+        ? (Array.isArray(entregas) && entregas.length > 0
+          ? 'amostra carregada · ≠ total global confirmado'
+          : 'lista vazia não confirma zero · contagem indisponível')
+        : 'sem permissão neste perfil',
       icon: Truck,
       color: "text-orange-600",
       bgColor: "bg-orange-50",
@@ -745,16 +983,27 @@ export default function Dashboard() {
     },
     {
       title: "Estoque Baixo",
-      value: produtosBaixoEstoque,
+      value: estoqueBaixoDisplay,
+      subtitle: canSeeEstoque
+        ? (Array.isArray(produtos) && produtos.length > 0
+          ? 'amostra carregada · ≠ total global confirmado'
+          : 'lista vazia não confirma zero · contagem indisponível')
+        : 'sem permissão neste perfil',
       icon: AlertCircle,
       color: "text-red-600",
       bgColor: "bg-red-50",
-      alert: produtosBaixoEstoque > 0,
+      alert: Number(produtosBaixoEstoque) > 0,
       drillDown: () => handleDrillDown(createPageUrl("Estoque"))
     },
     {
       title: "Total Pedidos",
-      value: pedidos.length,
+      value: canSeeComercial ? totalPedidosDisplay : '—',
+      subtitle: dashboardCountSubtitle({
+        resolved: totalPedidosResolved,
+        loading: Boolean(canSeeComercial && hasContextoAtivo && totalPedidosResolved == null && (loadingPedidosCount || fetchingPedidosCount)),
+        allowed: Boolean(canSeeComercial),
+        hasContext: Boolean(hasContextoAtivo),
+      }),
       icon: ShoppingCart,
       color: "text-cyan-600",
       bgColor: "bg-cyan-50",
@@ -762,7 +1011,12 @@ export default function Dashboard() {
     },
     {
       title: "NF-e Autorizadas",
-      value: nfAutorizadas,
+      value: nfAutorizadasDisplay,
+      subtitle: (canSeeFinanceiro || canSeeFiscal || canSeeComercial)
+        ? (Array.isArray(notasFiscais) && notasFiscais.length > 0
+          ? 'amostra carregada · ≠ total global confirmado'
+          : 'lista vazia não confirma zero · contagem indisponível')
+        : 'sem permissão neste perfil',
       icon: FileText,
       color: "text-emerald-600",
       bgColor: "bg-emerald-50",
@@ -770,7 +1024,12 @@ export default function Dashboard() {
     },
     {
       title: "Cobranças Pagas",
-      value: cobrancasPagas,
+      value: cobrancasPagasDisplay,
+      subtitle: canSeeFinanceiro
+        ? (Array.isArray(cobrancas) && cobrancas.length > 0
+          ? 'amostra carregada · ≠ total global confirmado'
+          : 'lista vazia não confirma zero · contagem indisponível')
+        : 'sem permissão neste perfil',
       icon: DollarSign,
       color: "text-green-600",
       bgColor: "bg-green-50",
@@ -1208,7 +1467,12 @@ export default function Dashboard() {
 
           {/* Resumo Financeiro */}
           {canSeeFinanceiro && (
-          <FinancialSummary receitasPendentes={receitasPendentes} despesasPendentes={despesasPendentes} fluxoCaixa={fluxoCaixa} />
+          <FinancialSummary
+            receitasPendentesDisplay={receitasPendentesDisplay}
+            despesasPendentesDisplay={despesasPendentesDisplay}
+            fluxoCaixaDisplay={fluxoCaixaDisplay}
+            fluxoCaixa={fluxoCaixaReliable ? fluxoCaixa : null}
+          />
           )}
 
           {/* NOVO: Gamificação */}

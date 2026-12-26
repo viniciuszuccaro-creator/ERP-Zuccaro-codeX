@@ -17,14 +17,12 @@ const logistica = readFileSync('src/components/comercial/LogisticaEntregaTab.jsx
 const panel = readFileSync('src/components/comercial/PedidoCanonicoPanel.jsx', 'utf8');
 
 test('listLocais legado array; Seletor usa snapshotLocais (Codex Continuity)', () => {
-  const listSlice = httpSrc.slice(httpSrc.indexOf('async listLocais'), httpSrc.indexOf('async listLocaisReviewPage'));
-  assert.match(listSlice, /return rows;/);
-  assert.doesNotMatch(listSlice, /LOCAIS_ENVELOPE_INVALID/);
-  // snapshotLocais vem do batch HTTP (spread em clientes), não do método legado listLocais.
-  const batchSrc = readFileSync('src/api/clienteLocalBatchHttp.js', 'utf8');
-  assert.match(batchSrc, /async snapshotLocais/);
-  assert.match(httpSrc, /createClienteLocalBatchHttpApi/);
+  // Contrato Codex: listLocais legado permanece array para Completo; Seletor → snapshotLocais (batch).
+  const listBody = httpSrc.slice(httpSrc.indexOf('async listLocais'), httpSrc.indexOf('async listLocaisReviewPage'));
+  assert.match(listBody, /return rows;/);
+  assert.doesNotMatch(listBody, /LOCAIS_ENVELOPE_INVALID/);
   assert.match(seletorSrc, /snapshotLocais/);
+  assert.match(seletorSrc, /api\.clientes\.snapshotLocais/);
 });
 
 test('Seletor: incompleto comprovado false; binding sync no onSelect', () => {

@@ -42,6 +42,18 @@ import {
 } from "recharts";
 import useContextoGrupoEmpresa from "@/components/lib/useContextoGrupoEmpresa";
 import ProtectedSection from "@/components/security/ProtectedSection";
+import { resolveHttpPilotEntities } from "@/api/runtimeBackend";
+import {
+  resolveDashboardCount,
+  resolveDashboardCountAfterFailure,
+  formatDashboardCountDisplay,
+  dashboardCountSubtitle,
+  isCappedListUnreliable,
+  isDashboardCadastroAtivo,
+  dashboardAtivosCountFilter,
+} from "@/components/lib/dashboardKpiPolicy";
+
+const HTTP_PILOT_ENTITIES = new Set(resolveHttpPilotEntities(import.meta.env));
 
 export default function DashboardCorporativo() {
   const { grupoAtual, empresasDoGrupo, estaNoGrupo } = useContextoGrupoEmpresa();
@@ -100,22 +112,40 @@ export default function DashboardCorporativo() {
       : base44.entities.Cliente.list('-created_date', 9999),
   });
 
-  const { data: totalClientes = 0 } = useQuery({
-    queryKey: ['clientes-count-corp', grupoAtual?.id],
+  const {
+    data: totalClientesResolved = null,
+    isPending: loadingClientesCount,
+  } = useQuery({
+    // Card "Clientes Ativos": HTTP `ativo` + legado `status` (≠ todos os estados).
+    queryKey: ['clientes-count-corp-ativos', grupoAtual?.id, Array.isArray(clientes) && clientes.length > 0 ? 'list-ready' : 'list-empty'],
     queryFn: async () => {
+      const rawList = Array.isArray(clientes) ? clientes : [];
+      // Cap na lista bruta: filtrar Ativo depois NÃO transforma amostra truncada em total.
+      const listCapped = isCappedListUnreliable(rawList);
+      const listForFallback = listCapped ? [] : rawList.filter(isDashboardCadastroAtivo);
       try {
+        const filter = {
+          ...dashboardAtivosCountFilter('Cliente', { httpPilotEntities: HTTP_PILOT_ENTITIES }),
+          ...(estaNoGrupo ? { group_id: grupoAtual?.id } : {}),
+        };
         const response = await base44.functions.invoke('countEntities', {
           entityName: 'Cliente',
-          filter: estaNoGrupo ? { group_id: grupoAtual?.id } : {}
+          filter,
         });
-        return response.data?.count || clientes.length;
+        if (listCapped) {
+          return resolveDashboardCount({ countValue: response.data?.count, allowListFallback: false });
+        }
+        return resolveDashboardCount({ countValue: response.data?.count, list: listForFallback });
       } catch {
-        return clientes.length;
+        return listCapped
+          ? resolveDashboardCount({ allowListFallback: false })
+          : resolveDashboardCountAfterFailure(listForFallback);
       }
     },
     staleTime: 60000,
     retry: 1
   });
+  const totalClientesDisplay = formatDashboardCountDisplay(totalClientesResolved);
 
   const { data: empresas = [] } = useQuery({
     queryKey: ['empresas-dashboard'],
@@ -129,22 +159,39 @@ export default function DashboardCorporativo() {
       : base44.entities.Produto.list('-created_date', 9999),
   });
 
-  const { data: totalProdutos = 0 } = useQuery({
-    queryKey: ['produtos-count-corp', grupoAtual?.id],
+  const {
+    data: totalProdutosResolved = null,
+    isPending: loadingProdutosCount,
+  } = useQuery({
+    // Card "Produtos Ativos": HTTP `ativo` + legado `status` (≠ catálogo completo).
+    queryKey: ['produtos-count-corp-ativos', grupoAtual?.id, Array.isArray(produtos) && produtos.length > 0 ? 'list-ready' : 'list-empty'],
     queryFn: async () => {
+      const rawList = Array.isArray(produtos) ? produtos : [];
+      const listCapped = isCappedListUnreliable(rawList);
+      const listForFallback = listCapped ? [] : rawList.filter(isDashboardCadastroAtivo);
       try {
+        const filter = {
+          ...dashboardAtivosCountFilter('Produto', { httpPilotEntities: HTTP_PILOT_ENTITIES }),
+          ...(estaNoGrupo ? { group_id: grupoAtual?.id } : {}),
+        };
         const response = await base44.functions.invoke('countEntities', {
           entityName: 'Produto',
-          filter: estaNoGrupo ? { group_id: grupoAtual?.id } : {}
+          filter,
         });
-        return response.data?.count || produtos.length;
+        if (listCapped) {
+          return resolveDashboardCount({ countValue: response.data?.count, allowListFallback: false });
+        }
+        return resolveDashboardCount({ countValue: response.data?.count, list: listForFallback });
       } catch {
-        return produtos.length;
+        return listCapped
+          ? resolveDashboardCount({ allowListFallback: false })
+          : resolveDashboardCountAfterFailure(listForFallback);
       }
     },
     staleTime: 60000,
     retry: 1
   });
+  const totalProdutosDisplay = formatDashboardCountDisplay(totalProdutosResolved);
 
   const { data: contasReceber = [] } = useQuery({
     queryKey: ['contas-receber-dashboard', grupoAtual?.id],
@@ -213,12 +260,13 @@ export default function DashboardCorporativo() {
   // KPIs Operacionais Consolidados
   const clientesAtivos = clientes.filter(c => {
     const daEmpresa = empresaSelecionada === "todas" || c.empresa_id === empresaSelecionada;
-    return c.status === 'Ativo' && daEmpresa;
+    return isDashboardCadastroAtivo(c) && daEmpresa;
   }).length;
 
-  const produtosAtivos = empresaSelecionada === "todas" 
-    ? totalProdutos 
-    : produtos.filter(p => p.empresa_id === empresaSelecionada && p.status === 'Ativo').length;
+  // "todas": count canônico (— se indisponível). Filtro empresa: amostra da lista carregada.
+  const produtosAtivosDisplay = empresaSelecionada === "todas"
+    ? totalProdutosDisplay
+    : String(produtos.filter(p => p.empresa_id === empresaSelecionada && isDashboardCadastroAtivo(p)).length);
 
   const valorEstoqueTotal = produtos
     .filter(p => empresaSelecionada === "todas" || p.empresa_id === empresaSelecionada)
@@ -671,8 +719,18 @@ export default function DashboardCorporativo() {
                   <Users className="w-5 h-5 text-blue-600" />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-3xl font-bold text-blue-600">{clientesAtivos}</div>
-                  <p className="text-xs text-slate-500 mt-1">em todas as empresas</p>
+                  <div className="text-3xl font-bold text-blue-600" data-corp-count="clientes">
+                    {empresaSelecionada === "todas" ? totalClientesDisplay : clientesAtivos}
+                  </div>
+                  <p className="text-xs text-slate-500 mt-1">
+                    {empresaSelecionada === "todas"
+                      ? dashboardCountSubtitle({
+                          resolved: totalClientesResolved,
+                          loading: loadingClientesCount,
+                          hasContext: Boolean(grupoAtual?.id || !estaNoGrupo),
+                        })
+                      : 'amostra ativos na lista · ≠ total global'}
+                  </p>
                 </CardContent>
               </Card>
 
@@ -682,8 +740,18 @@ export default function DashboardCorporativo() {
                   <Box className="w-5 h-5 text-indigo-600" />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-3xl font-bold text-indigo-600">{produtosAtivos}</div>
-                  <p className="text-xs text-slate-500 mt-1">no catálogo consolidado</p>
+                  <div className="text-3xl font-bold text-indigo-600" data-corp-count="produtos">
+                    {produtosAtivosDisplay}
+                  </div>
+                  <p className="text-xs text-slate-500 mt-1">
+                    {empresaSelecionada === "todas"
+                      ? dashboardCountSubtitle({
+                          resolved: totalProdutosResolved,
+                          loading: loadingProdutosCount,
+                          hasContext: Boolean(grupoAtual?.id || !estaNoGrupo),
+                        })
+                      : 'amostra ativos na lista · ≠ total global'}
+                  </p>
                 </CardContent>
               </Card>
 

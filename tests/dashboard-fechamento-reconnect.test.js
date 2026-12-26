@@ -9,7 +9,8 @@ const dashboard = readFileSync('src/pages/Dashboard.jsx', 'utf8');
 const page = readFileSync('src/pages/DashboardFechamentoPedidos.jsx', 'utf8');
 const pagesConfig = readFileSync('src/pages.config.js', 'utf8');
 const widget = readFileSync('src/components/comercial/WidgetFechamentoPedidos.jsx', 'utf8');
-const DASHBOARD_PIN = '5b8ddf19ed369ceb076cd9a80cbc08ae7009eb30fd0a40ffe277135c3f01d00a';
+// Tip PR596: KPI derivados fail-closed (CR∩CP / — ≠ R$ 0,00) + list-ready/getQueryData.
+const DASHBOARD_PIN = 'a2e0cc61f4667e02e1c4dff628fdf5771efa6739d517b440092a2cb89dad849b';
 
 test('recuperação: Dashboard monta WidgetFechamentoPedidos com RBAC Comercial', () => {
   assert.match(dashboard, /WidgetFechamentoPedidos/);

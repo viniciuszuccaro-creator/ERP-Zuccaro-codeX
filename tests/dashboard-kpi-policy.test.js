@@ -11,10 +11,16 @@ import {
   computeRealtimeKpisFromStores,
   isCappedListUnreliable,
   resolveDashboardCount,
+  resolveDashboardCountAfterFailure,
+  formatDashboardCountDisplay,
+  dashboardCountSubtitle,
+  isDashboardCadastroAtivo,
+  dashboardAtivosCountFilter,
   resolveRealtimeDashboardScope,
   resolveMetaOperacional,
   DASHBOARD_LIST_SOFT_LIMIT,
 } from '../src/components/lib/dashboardKpiPolicy.js';
+import { runLocalEntityCounts } from '../src/api/localEntityCountApi.js';
 
 test('dashboard exige contexto de grupo/empresa', () => {
   assert.throws(() => assertDashboardContext({ groupId: '', empresaId: 'e1' }), /Grupo/);
@@ -70,6 +76,80 @@ test('lista no soft limit nao e confiavel e count tem prioridade', () => {
   assert.equal(resolveDashboardCount({ countValue: 12000, list: full }).total, 12000);
   assert.equal(resolveDashboardCount({ countValue: 12000, list: full }).fonte, 'count');
   assert.equal(resolveDashboardCount({ list: full }).confiavel, false);
+  // Capada: total null (—), nunca softLimit como se fosse zero/total real.
+  assert.equal(resolveDashboardCount({ list: full }).total, null);
+  assert.equal(resolveDashboardCount({ list: full }).fonte, 'lista_capada');
+  assert.equal(resolveDashboardCount({ allowListFallback: false }).total, null);
+  assert.equal(formatDashboardCountDisplay(resolveDashboardCount({ list: full })), '—');
+  assert.equal(formatDashboardCountDisplay(resolveDashboardCount({ countValue: 0 })), '0');
+  // null/false/'' não viram 0 via Number() — indisponível ≠ zero confirmado (Casa #6883631870).
+  for (const bad of [null, false, '', undefined, NaN, 1.5, '0', '12']) {
+    assert.equal(resolveDashboardCount({ countValue: bad, allowListFallback: false }).total, null);
+    assert.equal(resolveDashboardCount({ countValue: bad, allowListFallback: false }).confiavel, false);
+    assert.equal(formatDashboardCountDisplay(resolveDashboardCount({ countValue: bad, allowListFallback: false })), '—');
+  }
+  // Falha de count + initialData [] ≠ zero confirmado.
+  assert.equal(resolveDashboardCountAfterFailure([]).total, null);
+  assert.equal(resolveDashboardCountAfterFailure([]).confiavel, false);
+  assert.equal(resolveDashboardCountAfterFailure([{ id: 1 }]).total, 1);
+  assert.equal(dashboardCountSubtitle({ allowed: false }), 'sem permissão neste perfil');
+  assert.equal(dashboardCountSubtitle({ allowed: true, hasContext: false }), 'sem contexto grupo/empresa');
+  assert.equal(dashboardCountSubtitle({ allowed: false, hasContext: false }), 'sem permissão neste perfil');
+  assert.equal(dashboardCountSubtitle({ allowed: true, loading: true }), 'carregando contagem…');
+  assert.equal(dashboardCountSubtitle({ allowed: true, resolved: null }), 'carregando contagem…');
+  assert.equal(dashboardCountSubtitle({ allowed: true, resolved: { fonte: 'count', confiavel: true } }), 'count · escopo empresa/grupo');
+  assert.equal(dashboardCountSubtitle({ allowed: true, resolved: { fonte: 'indisponivel', confiavel: false } }), 'contagem indisponível ≠ zero');
+});
+
+test('cadastro ativo: HTTP ativo/ativa e legado status; filtro count sem AND', () => {
+  assert.equal(isDashboardCadastroAtivo({ ativo: true, status: 'Inativo' }), true);
+  assert.equal(isDashboardCadastroAtivo({ ativo: false, status: 'Ativo' }), false);
+  assert.equal(isDashboardCadastroAtivo({ status: 'Ativo' }), true);
+  assert.equal(isDashboardCadastroAtivo({ status: 'Inativo' }), false);
+  assert.equal(isDashboardCadastroAtivo({}), false);
+  assert.deepEqual(
+    dashboardAtivosCountFilter('Cliente', { httpPilotEntities: ['Cliente'] }),
+    { ativo: true },
+  );
+  assert.deepEqual(
+    dashboardAtivosCountFilter('Produto', { httpPilotEntities: ['Cliente'] }),
+    { status: 'Ativo' },
+  );
+  assert.deepEqual(dashboardAtivosCountFilter('Cliente'), { status: 'Ativo' });
+});
+
+test('percurso local Produto status-only: filtro sem AND conta 1 (Casa #6883819072)', async () => {
+  // Fixture legado real: só `status`, sem campo `ativo` (Produto fora do piloto HTTP).
+  const rows = [
+    { id: 'p1', group_id: 'g1', status: 'Ativo' },
+    { id: 'p2', group_id: 'g1', status: 'Inativo' },
+  ];
+  const matchesLocalAnd = (record, filter = {}) => (
+    Object.entries(filter).every(([key, expected]) => record[key] === expected)
+  );
+  const pilots = new Set(['Cliente']);
+  const filter = {
+    ...dashboardAtivosCountFilter('Produto', { httpPilotEntities: pilots }),
+    group_id: 'g1',
+  };
+  assert.deepEqual(filter, { status: 'Ativo', group_id: 'g1' });
+
+  const result = await runLocalEntityCounts(
+    { entityName: 'Produto', filter },
+    {
+      expandFilter: (_entity, next) => next || {},
+      countEntity: async (_name, nextFilter) => rows.filter((row) => matchesLocalAnd(row, nextFilter)).length,
+    },
+  );
+  assert.equal(result.data.count, 1);
+  assert.equal(
+    formatDashboardCountDisplay(resolveDashboardCount({ countValue: result.data.count })),
+    '1',
+  );
+
+  // Dual AND do SHA 5f46bad2d: 0 autoritativo falso (impediria fallback).
+  const dual = { ativo: true, status: 'Ativo', group_id: 'g1' };
+  assert.equal(rows.filter((row) => matchesLocalAnd(row, dual)).length, 0);
 });
 
 test('kpis derivados e vendas mensais usam pedidos reais', () => {
@@ -84,13 +164,20 @@ test('kpis derivados e vendas mensais usam pedidos reais', () => {
     contasPagar: [{ status: 'Pendente', valor: 10 }],
     entregas: [],
     ordensProducao: [],
-    colaboradores: [{ status: 'Ativo' }],
-    clientes: [{ status: 'Ativo' }],
-    produtos: [],
+    colaboradores: [{ status: 'Ativo' }, { status: 'Afastado' }, {}],
+    clientes: [{ status: 'Ativo' }, { status: 'Bloqueado' }, { ativo: true }, {}],
+    produtos: [
+      { estoque_atual: 1, estoque_minimo: 5, status: 'Ativo' },
+      { estoque_atual: 1, estoque_minimo: 5 },
+      { estoque_atual: 1, estoque_minimo: 5, ativo: true },
+    ],
   });
   assert.equal(derived.totalVendas, 100);
   assert.equal(derived.fluxoCaixa, 30);
   assert.ok(Number(derived.taxaInadimplencia) > 0);
+  assert.equal(derived.colaboradoresAtivos, 1);
+  assert.equal(derived.clientesAtivos, 2);
+  assert.equal(derived.produtosBaixoEstoque, 2);
 
   const meses = buildVendasPorMesFromPedidos([
     { data_pedido: `${new Date().getFullYear()}-01-15`, status: 'Aprovado', valor_total: 10 },
@@ -126,6 +213,7 @@ test('realtime e drill-down sao deterministas', () => {
 
 test('telas existentes usam policy e abandonam mock de vendas', async () => {
   const dash = await readFile(new URL('../src/pages/Dashboard.jsx', import.meta.url), 'utf8');
+  const corp = await readFile(new URL('../src/pages/DashboardCorporativo.jsx', import.meta.url), 'utf8');
   const bi = await readFile(new URL('../src/components/dashboard/DashboardOperacionalBI.jsx', import.meta.url), 'utf8');
   const realtime = await readFile(new URL('../src/components/lib/useRealtimeData.jsx', import.meta.url), 'utf8');
   const realtimeDashboard = await readFile(new URL('../src/components/dashboard/DashboardTempoReal.jsx', import.meta.url), 'utf8');
@@ -135,6 +223,8 @@ test('telas existentes usam policy e abandonam mock de vendas', async () => {
   assert.match(dash, /buildDashboardQueryKey/);
   assert.match(dash, /buildKpiDrillDownUrl/);
   assert.match(dash, /resolveDashboardCount/);
+  assert.match(corp, /resolveDashboardCountAfterFailure/);
+  assert.match(corp, /formatDashboardCountDisplay/);
   assert.match(bi, /buildVendasPorMesFromPedidos/);
   assert.doesNotMatch(bi, /valor: 45000/);
   assert.match(realtime, /DASHBOARD_REALTIME_LIMIT/);

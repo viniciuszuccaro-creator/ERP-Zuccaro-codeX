@@ -20096,3 +20096,518 @@ Bugbot PR595: loop `hasPermission` nos locais, seletor re-fetch em troca de cont
 Limitações: ativação real do local inativo no BFF permanece no save canônico
 Codex; aceite HML combina API/web. Próximo: Cliente360 rich + jornada Central360
 itens/pagamento; canais sem bloquear cadastro.
+
+## Notas preservadas da PR #596
+
+## Cursor — PR596 OrcamentosTab sessão monotônica (2026-11-15 America/Sao_Paulo)
+Continuidade 15/11: **Cursor** — Cadastros/Dash/C360 sem Completo.
+PedidoCanonico tip `5cf08` já cobre A→B→A / RBAC / toast (não reabrir).
+OrcamentosTab: `hydrateEpoch` + `canViewLiveRef` + inflight clear + intent
+(paridade PedidoCanonico; Bugbot High stale GET). Sem Completo/SFTP/deploy.
+Freeze `0ffff5100` / port `81d1e849`. tip ≠ HML `d054e2b3`.
+Casa: Completo ownership + pacote privado + preflight 81.
+## Cursor — PR596 tip 5cf08bb77 CI SUCCESS (2026-11-14 America/Sao_Paulo)
+HEAD **`5cf08bb77` CI SUCCESS**. Pin Dashboard `a2e0cc61…` + lote Bugbot/Security
+(C360/Bloco2/Pedido/Fluxo CR∩CP). Freeze `0ffff5100` / port `81d1e849`.
+tip ≠ HML `d054e2b3`. Sem deploy. Completo ownership → Casa; preflight pacote 81.
+## Cursor — PR596 pin Dashboard a2e0cc61 (CI frontend) (2026-11-14 America/Sao_Paulo)
+CI FAIL tip c34f: 2 pins Dashboard (browser-indicator + fechamento-reconnect).
+Atualizado para `a2e0cc61…` pós KPI derivados. **`5cf08bb77` CI SUCCESS**. tip ≠ HML.
+## Cursor — PR596 Bugbot Bloco2 sem DFS null + C360 sessionIdentity (2026-11-14 America/Sao_Paulo)
+High: `canViewEntity` sem `hasPermission(Cadastros, null)`. Med: shell lê
+`readErpHttpSession()?.token` (Comercial não passa sessionToken). tip ≠ HML.
+## Cursor — PR596 Bugbot finance sides + hydrate inflight clear (2026-11-14 America/Sao_Paulo)
+High: Fluxo exige CR **e** CP; receitas/inadimplência=CR; despesas=CP.
+Med: `hydrateInflightRef.clear()` no reset de sessão/situação. tip ≠ HML.
+## Cursor — PR596 Security C360 tenant clear + Bloco2 entity gate (2026-11-14 America/Sao_Paulo)
+Security High: Central360 limpa selected/Cliente360 + bump epoch em
+group/empresa/ator/sessão. Medium: Bloco2 `canViewEntity` pela entidade
+(ownOnly) — Marca não abre Produto. Sem Completo/deploy. tip ≠ HML.
+## Cursor — PR596 Casa PedidoCanonico sessão monotônica + RBAC (2026-11-14 America/Sao_Paulo)
+Casa #6885162320: (P1) A→B→A token — `hydrateEpoch` monotônico + sessionIdentity;
+(P1) revogação visual — `canViewLiveRef` pós-await; (P2) toast erro com mesmo guard.
+Sem Completo/deploy. tip ≠ HML `d054e2b3`.
+## Cursor — PR596 Dashboard KPIs derivados fail-closed (2026-11-14 America/Sao_Paulo)
+Fluxo/Vendas/Ticket/Conversão/OTD/Peso/Aproveitamento/Inadimplência +
+FinancialSummary: amostra vazia/erro/cap → "—" (≠ R$ 0,00 / 0%). Reusa
+`formatCanaisOrigemKpiDisplay`. Sem Completo/deploy. tip ≠ HML `d054e2b3`.
+## Cursor — PR596 tip 4485508c9 CI SUCCESS — Formas rebalance (2026-11-14 America/Sao_Paulo)
+HEAD **`4485508c9` CI SUCCESS** (43647313537). Bugbot tip **neutral**.
+Freeze endereços `0ffff5100` / port Casa `81d1e849`. tip ≠ HML `d054e2b3`.
+Sem deploy. Completo Bugbot High (ownership em load) permanece com Casa/freeze.
+Próximo Cursor: Dashboard/Cadastros/C360 sem Completo; Casa preflight pacote 81.
+## Cursor — PR596 Bugbot Formas rebalance vs hydrate (2026-11-14 America/Sao_Paulo)
+Bugbot High f760: `skipRebalanceOnceRef` + baseline — não sobrescrever valores
+hidratados/custom; rebalance só se total/acréscimo mudarem; nº fica com
+gerarParcelas. **`4485508c9` CI SUCCESS**. tip ≠ HML. Sem deploy.
+## Cursor — PR596 tip f7603d651 CI SUCCESS — Bugbot/Casa lote (2026-11-14 America/Sao_Paulo)
+HEAD **`f7603d651` CI SUCCESS** (43646627187). Estruturantes/Canais/Formas/
+PedidoCanonico/Produtos. Freeze `0ffff5100` / port `81d1e849`. tip ≠ HML
+`d054e2b3`. Sem deploy.
+## Cursor — PR596 Bugbot/Casa dash+formas+hydrate (2026-11-14 America/Sao_Paulo)
+Lote: Estruturantes pending→—; CanaisOrigem contentAllowed (P1 cache) +
+pedidosUnavailable (P2 ≠0); Formas atalho+rebalance valores; PedidoCanonico
+waiter; Produtos Top5 amostra+unidade —. HEAD **`f7603d651` CI SUCCESS**.
+## Cursor — PR596 tip f2d92ec9c CI SUCCESS — PedidoCanonico hydrateEpoch (2026-11-14 America/Sao_Paulo)
+HEAD **`f2d92ec9c` CI SUCCESS** (43645344156). Bugbot High GET atrasado.
+Freeze `0ffff5100` / port `81d1e849`. tip ≠ HML `d054e2b3`. Sem deploy.
+## Cursor — PR596 Bugbot PedidoCanonico hydrateEpoch no GET (2026-11-14 America/Sao_Paulo)
+Bugbot High: `genAtStart` comparado dentro do inflight — GET atrasado de outro
+pedido/situação não sobrescreve seleção/grades. HEAD **`f2d92ec9c` CI SUCCESS**.
+## Cursor — PR596 tip 0de8d8835 CI SUCCESS — FormasPagamento hydrate (2026-11-14 America/Sao_Paulo)
+HEAD **`0de8d8835` CI SUCCESS** (43644632583); código `e6a5b44aa` CI SUCCESS
+(43644615103). Bugbot High parcelas/hydrate. tip ≠ HML `d054e2b3`. Sem deploy.
+Freeze `0ffff5100` / port `81d1e849`.
+## Cursor — PR596 Bugbot FormasPagamentoPedido hydrate parcelas (2026-11-14 America/Sao_Paulo)
+Bugbot High: `userRequestedRegenRef` — não regenerar vencimentos enquanto
+parcelas ainda vazias (hydrate do pai). HEAD **`e6a5b44aa` CI SUCCESS**.
+Completo/endereços: achados Bugbot no Completo ficam com Casa/freeze.
+## Cursor — PR596 tip e913b0f0e CI SUCCESS — Estruturantes + Bugbot OP (2026-11-14 America/Sao_Paulo)
+HEAD **`e913b0f0e` CI SUCCESS** (43643870008). Inclui Bugbot ProdutosProducao
+`6b3e4a1bd` CI SUCCESS (43643708107). tip ≠ HML `d054e2b3`. Sem deploy.
+## Cursor — PR596 DashboardEstruturantes KPI fail-closed (Base44) (2026-11-14 America/Sao_Paulo)
+Card Estruturantes: sem `= []`; ativos via `isDashboardCadastroAtivo`;
+contexto/RBAC/erro/cap → "—"; badge sem “100% Operacional” falso.
+HEAD **`e913b0f0e` CI SUCCESS** (43643870008). tip ≠ HML.
+## Cursor — PR596 Bugbot ProdutosProducao OP≠produto + resumo (2026-11-14 America/Sao_Paulo)
+Bugbot 87571: (1) `errorOrdens` não bloqueia KPIs de produto (`productMetricsBlocked`
+só Produto/contexto/cap; `ordensUnavailable` só top5/OP); (2) resumo usa
+`produtosAtivosDisplay`/`bitolasDisplay` (sem zeros falsos).
+HEAD **`6b3e4a1bd` CI SUCCESS** (43643708107). tip ≠ HML.
+## Cursor — PR596 DashboardProdutosProducao KPI fail-closed (2026-11-14 America/Sao_Paulo)
+Card Base44 Produtos em Produção: sem `= []`; ativos via `isDashboardCadastroAtivo`;
+contexto/RBAC/erro/cap → "—"; spin só com consulta enabled.
+HEAD **`87571fdd4` CI SUCCESS** (43643023270). tip ≠ HML.
+## Cursor — PR596 Bugbot CanaisOrigem spin+insights (2026-11-14 America/Sao_Paulo)
+Bugbot 96545: (1) insights usam `parametrosList` (erro não crasha render);
+(2) spinner só com `queriesEnabled` (disabled ≠ pending infinito).
+Casa: delta Central `802ea50aa` sem achado bloqueante (notify tabela).
+HEAD **`66f31f62c` CI SUCCESS** (43642180825). tip ≠ HML.
+## Cursor — PR596 DashboardCanaisOrigem KPI fail-closed (Base44) (2026-11-14 America/Sao_Paulo)
+Card Canais: sem `initialData []`; contexto/RBAC/erro/amostra 500 → "—"
+(`formatCanaisOrigemKpiDisplay`). Hash primitive atualizado.
+HEAD **`96545d417` CI SUCCESS** (43641537261). tip ≠ HML.
+## Cursor — PR596 Bugbot CondicaoComercial sem coluna codigo (2026-11-14 America/Sao_Paulo)
+Bugbot a99d: CondicaoComercial é `idOnly` / fora de MASTER_CODE — coluna `codigo`
+na grade caía no fallback de rótulo (mostrava nome). Revertido; Representante
+mantém `codigo`. Casa fechou residual Produto LOCAL em `4c65d69a4` (fora pacote 81).
+HEAD **`802ea50aa` CI SUCCESS** (43640347582). tip ≠ HML.
+## Cursor — PR596 códigos UI grade Representante/CondicaoComercial (2026-11-14 America/Sao_Paulo)
+Bloco1 Representante: coluna `codigo` na grade. CondicaoComercial: **sem** `codigo`
+(Bugbot). HEAD tip código anterior **`a99d599c7` CI SUCCESS** (43639663052).
+tip ≠ HML; sem Completo/deploy. Próximo: cards Base44 / Casa preflight pacote 81.
+## Cursor — PR596 Central360 pagamento-resumo rico (2026-11-14 America/Sao_Paulo)
+Faixa `central360-pagamento-resumo`: tabela, operação, itens hidratados
+(corte/revenda). Notify orçamento/pedido hidrata `tabela_preco_*`.
+HEAD tip **`b5b7bee84` CI SUCCESS** (43638956012). tip ≠ HML.
+## Cursor — PR596 derived KPIs ativos fail-closed (2026-11-14 America/Sao_Paulo)
+`computeDashboardDerivedKpis`: clientes/colaboradores/produtosBaixo usam
+`isDashboardCadastroAtivo` (sem status ≠ ativo). **`4c65d69a4` CI SUCCESS**
+(43638643300). tip ≠ HML; fora pacote 81.
+## Cursor — PR596 Casa #6883819072 — P2 local já em cb7047 + teste percurso (2026-11-14 America/Sao_Paulo)
+Casa revisou SHA `5f46bad2d` (dual AND). Correção já em **`cb7047c81`**: Produto
+local só `status: 'Ativo'`. Teste percurso **`0b7b798ac` CI SUCCESS**
+(43638420168). tip ≠ HML; fora pacote 81.
+## Cursor — PR596 Corporativo cb7047c81 CI SUCCESS (2026-11-14 America/Sao_Paulo)
+Tip **`cb7047c81`** CI SUCCESS (43637794138): Ativos sem AND local/HTTP + cap +
+count null ≠ 0. Freeze endereços `0ffff5100` / port Casa `81d1e849` intactos.
+Fora pacote 81. tip ≠ HML `d054e2b3`. Sem deploy.
+## Cursor — PR596 Bugbot Corporativo filtro sem AND local (2026-11-14 America/Sao_Paulo)
+Histórico: AND fix → CI no lote acima.
+## Cursor — PR596 Bugbot Corporativo ativo HTTP + cap lista (2026-11-14 America/Sao_Paulo)
+Histórico: cap + ativo; AND corrigido no lote acima.
+## Cursor — PR596 DashboardCorporativo P2 Casa #6883631870 (2026-11-14 America/Sao_Paulo)
+1) Cards Ativos (evoluído no lote Bugbot acima).
+2) `resolveDashboardCount`: só `typeof number` seguro; null/false/'' ≠ 0.
+## Cursor — PR596 tip docs CI SUCCESS pós flaky (2026-11-14 America/Sao_Paulo)
+Tip `4a4c9b742` / `739b11fc5` CI SUCCESS (flaky `3d527031d` MOUNTED_REVIEW_TIMEOUT
+confirmado transitório). Freeze `0ffff5100` / port `81d1e849` intactos. tip ≠ HML.
+## Cursor — PR596 CI tip docs flaky MOUNTED_REVIEW_TIMEOUT (2026-11-14 America/Sao_Paulo)
+Histórico: `3d527031d` FAIL flaky; re-trigger → lote acima.
+## Cursor — PR596 conferência pacote API/web Casa 81d1e849 (2026-11-14 America/Sao_Paulo)
+Casa #6883180029: pacote off-VPS do runtime **`81d1e849`** (CI7114 SUCCESS).
+Conferência Cursor (versionamento por SHA, ≠ aceite deploy):
+- Runtime = `81d1e849`; Completo blob = freeze `0ffff5100` (1e4740d4…)
+- Recibo docs `2321cc265` (só STATUS/HANDOFF; runtime intacto)
+- filesSha256 `73cbb4f0…`; archiveSha256 `1fcdf850…` (privado; dataInBuild=false)
+- **9 pins PENDENTES / canApply=false** — pacote ≠ implantado
+- HML `d054e2b3` inalterada; tip ≠ HML; sem promote Cursor
+Próximo Casa: preflight readonly + canal privado transporte. Sem deploy.
+## Cursor — PR596 port Casa 81d1e849 CI SUCCESS (2026-11-14 America/Sao_Paulo)
+### Estado (≠ HML)
+| Ref | SHA | Prova |
+|-----|-----|-------|
+| Freeze Cursor endereços | `0ffff5100` | CI SUCCESS |
+| **Port Casa composto** | **`81d1e849`** | **CI SUCCESS** (43631755872) — 9/9 blobs |
+| HML | `d054e2b3` | **tip ≠ HML — sem promote** |
+9/9 ORIGEM_EXATA vs freeze. Pacote API/web candidata Codex pronta; deploy só com
+autorização + backup. Sem deploy Cursor.
+## Cursor — PR596 revisão port Casa 81d1e849 (9/9) (2026-11-14 America/Sao_Paulo)
+Histórico: revisão 9/9; CI → lote acima.
+## Cursor — PR596 Casa CI FAIL 3f318ccf1 — 9º path teste 591 (2026-11-14 America/Sao_Paulo)
+CI Casa run 43630927875 **FAIL** frontend: `GerenciarEnderecos: Cadastral/Fiscal`
+espera `disabled={bloqueado || !podeEditar}` (base) mas form freeze exige
+`… || catalogBlocksMutations`. Blob teste: base=`47aafab13` ≠ freeze=`e4aee1405`.
+**LIBERAR** 9º path `tests/cliente-contatos-limitacao-591.test.js` (EXATO `0ffff5100`).
+8/8 fontes OK; falha = dependência de teste omitida. tip ≠ HML. Sem deploy.
+## Cursor — PR596 DashboardCorporativo count fail-closed (2026-11-14 America/Sao_Paulo)
+Gap independente (sem Completo/port): Corporativo usava `count || length` e
+`catch → length` (lista vazia = 0 falso). Reusa `dashboardKpiPolicy` —
+`resolveDashboardCount` / `AfterFailure` / `formatDashboardCountDisplay` /
+`dashboardCountSubtitle`. `data-corp-count`. Golden primitive atualizado.
+45 PASS focados. Freeze endereços **`0ffff5100`** intacto. tip ≠ HML. Sem deploy.
+## Cursor — PR596 revisão independente port Casa 3f318ccf1 (2026-11-14 America/Sao_Paulo)
+Casa #6882827840: port composto `codex/casa-fechamento-hml-20261114` SHA
+**`3f318ccf1`**. Revisão Cursor (blobs vs freeze **`0ffff5100`**):
+**8/8 ORIGEM_EXATA** — Completo, payload, Revisao, GerenciarEnderecos,
+operacional-595, boundaries AST/pins, sync-591, remainder operacional.
+Extras: só STATUS/HANDOFF Casa. Backend/Dashboard/count intocados no compare
+base→port. CI Casa `43630927875` em curso — **≠ aprovação deploy**. tip ≠ HML.
+## Cursor — PR596 libera 8º path GerenciarEnderecosClienteForm (2026-11-14 America/Sao_Paulo)
+Casa #6882779273: CI7107 `0ffff5100` SUCCESS; port 7 paths em Codex; FAIL focal
+por dependência omitida — `GerenciarEnderecosClienteForm.jsx` (default
+`loadStatus="unknown"`, guards loading/failed/denied). **LIBERAR** 8º path
+relacionado ao contrato Completo596. Sem outros Cadastros/count/Dashboard.
+Freeze código **`0ffff5100`**. tip ≠ HML. Sem deploy.
+## Cursor — PR596 candidata freeze 0ffff5100 CI SUCCESS (2026-11-14 America/Sao_Paulo)
+### Estado atual (≠ HML)
+| Ref | Tip | Prova |
+| **Candidata UI freeze** | **`0ffff5100`** | **CI SUCCESS** (run 43629783547) — create/ABA residual |
+| Casa revisão tip | #6882700394 | 13 React PASS; 80/80 publication+sync; 18 goldens |
+| Tip anterior | `e20e66a06` | CI SUCCESS A→B; supersedido |
+| **HML** | `d054e2b3` | **tip ≠ HML — sem promote** |
+Residual Casa `3de1b88b…` + #6882676855: `reviewDraftSurfaceAtRender`,
+live só `formClienteIdLiveRef`, Revisao `loaded/epoch/canDraft`.
+**Port Casa:** 7 paths (5 + Review + operacional-595) na candidata Codex;
+aguarda checks próprios. Sem deploy Cursor.
+## Cursor — PR596 openDraft residual Casa 3de1b88b (create vazio/ABA) (2026-11-14 America/Sao_Paulo)
+Histórico: tip `0ffff5100` aplicado; CI → lote acima.
+## Cursor — PR596 openDraft A→B CI SUCCESS e20e66a06 (2026-11-14 America/Sao_Paulo)
+Histórico freeze anterior `e20e66a06` (43628531520). Supersedido por `0ffff5100`.
+## Cursor — PR596 openDraft revisão A→B binding (2026-11-14 America/Sao_Paulo)
+Tip `e20e66a06` (histórico): openDraft A→B. CI → lote acima.
+## Cursor — PR596 liberação hunks port Casa (patch prep) (2026-11-14 America/Sao_Paulo)
+### Estado atual (≠ histórico CI / ≠ HML)
+| **Candidata freeze** | **`197bbc090`** | CI SUCCESS; Completo blob `d81264b5` |
+| Casa montagem | `f804b1f12` | **40 PASS** (#6882204635); blob Completo igual |
+| Patch prep Casa | #6882237770 | 5 arquivos 595→f804; apply --check PASS; **não aplicado** |
+| Patch SHA256 | `a79e63a5d1006f37332395b1cb414f7962a211179b0e051a23510d42383e1a2a` | 104142 B; 1738+/61- |
+| HEAD docs liberação | `adca97468` | **CI SUCCESS** (run 43626934008) |
+| Casa peel audit | #6882373631 | **PASS** preservação em `adca97468` (35+40 testes) |
+### Port seletivo — coordenação explícita (#6882204635 / #6882237770)
+| Papel | Responsável |
+|-------|-------------|
+| Liberar hunks / paths | **Cursor** (feito) |
+| Apply do patch privado na cadeia Codex (base `b5862fc53`) | **Codex** (único applicator) |
+| Não aplicar / não editar branch Cursor | Casa confirma |
+**5 paths exatos** (patch SHA256 `a79e63a5d1006f37332395b1cb414f7962a211179b0e051a23510d42383e1a2a`):
+1. `src/api/clienteHttpPayload.js`
+2. `src/components/cadastros/CadastroClienteCompleto.jsx`
+3. `tests/cadastro-query-payload-boundaries.test.js`
+4. `tests/cliente-locais-sync-http-591.test.js`
+5. `tests/helpers/clienteLocalOperationalRemainder.js` (peel; auditoria PASS)
+PR596/`197bbc090` já contém os 5. Casa #6882380538: **aplica** patch `a79e63a5…`
+na cadeia própria `casa-fechamento-hml-20261114` (base `193f5e49`) — sem editar
+branch Cursor. Ressalva peel encerrada. Sem implantação.
+### 6º path — dependência typecheck (#6882403031)
+**LIBERAR** `src/components/cadastros/ClienteLocaisRevisao.jsx`
+(blob `a8ddd935`→`f2397d6f`, 44+/5-): props `onOpenDraft` / `onReviewMeta`
+exigidas por Completo:2043. Sem remover props nem relaxar tipos. Já no PR596;
+Casa inclui na candidata própria. Composição WIP Casa; sem commit/deploy até fechar.
+### Liberação Cursor (antes de Codex apply)
+**LIBERAR (autorizado montagem 40 PASS + CI):**
+1. `src/api/clienteHttpPayload.js` — reconcile / `canPublish` / sync ops
+2. `src/components/cadastros/CadastroClienteCompleto.jsx` — surfaceKey / gate A→B / PARTIAL
+3. `tests/cadastro-query-payload-boundaries.test.js` — AST `formSurfaceKeyRef`
+4. `tests/cliente-locais-sync-http-591.test.js` — pins A→B / surfaceKey / PARTIAL
+**LIBERAR COM RESSALVA (CI peel sync; 40 PASS ≠ validação do peel):**
+5. `tests/helpers/clienteLocalOperationalRemainder.js` (~678 linhas) — espelho do Completo
+   para peels/CI. Codex **audita fidelidade peel↔Completo** antes de “aceite integral”.
+   Não tratar peel como produto; não inventar normalização de negócio.
+**FORA do patch / não liberar neste port:** Backend, Dashboard, docs Cursor, branches
+inteiras. Nenhuma outra candidata. PR596 já contém os 5 arquivos; patch serve apply
+em worktree Codex na base `b5862fc53`. Sem implantar.
+### Inventário Cadastros (Etapa 6) — estrutura tip `f804b1f12`
+Seis blocos já no `Cadastros.jsx` (sem paralelo): Pessoas/Parceiros · Produtos/Serviços ·
+Financeiro/Fiscal · Logística/Frota/Almoxarifado · Organizacional · Tecnologia/IA.
+Contagens: loading/negado/indisponível/parcial/zero separados (suites PASS).
+integra-novo = referência visual/telas, **não** registros. Dados reais = VPS/legado
+(Codex). Próximo Cursor sem Completo: Dashboard fail-closed / cards Base44 úteis
+já mapeados nos blocos — validar HML pós-freeze, não recriar menu.
+## Cursor — PR596 tip CI SUCCESS surfaceKey+AST (2026-11-14 America/Sao_Paulo)
+Tip `197bbc090` CI SUCCESS + AST `6b7bcc3dc`. HML `d054e2b3` ≠ tip.
+## Cursor — PR596 Bugbot: surfaceKey pré-MASTER no gate PARTIAL (2026-11-14 America/Sao_Paulo)
+Tip `c644b6785` (histórico): surfaceKey pré-MASTER. CI FAIL harness AST → lote acima.
+HML `d054e2b3` — tip ≠ HML.
+## Cursor — PR596 Bugbot: gate PARTIAL A→B (baseline/owned/create vazio) (2026-11-14 America/Sao_Paulo)
+Tip `d4b64a74a` CI SUCCESS (histórico). HML `d054e2b3` ≠ tip.
+## Cursor — PR596 P1 contexto: PARTIAL não carimba A→B (2026-11-14 America/Sao_Paulo)
+Tip `64fe7883f` CI SUCCESS: CONTEXT_CHANGED + prev.id. HML `d054e2b3` ≠ tip.
+Casa confirmou 4 contraprovas mutationFn (não React montado).
+## Cursor — continuidade consolidada (endereços → composição HML) (2026-11-14 America/Sao_Paulo)
+Tip `c17fbfa29`/`8631a02b1` (histórico): typecheck ops + docs VPS/candidata HML.
+Executor ativo: **Cursor** (UI/Cadastros/Dashboard/Central360 + contratos).
+Codex: backend/legado/revisão/implantação HML no escopo autorizado (único writer VPS).
+Instrução consolidada do proprietário (2026-11-14): concluir endereços utilizáveis →
+composição candidata HML → importação completa → Cadastros/Base44 → Central360.
+Fontes: GitHub código; VPS legado `/root/erp-private/centralizacao-legado-20261023` + HML;
+HD externo só preservação. URL HML: `https://hml-erp.cpaferroeaco.com.br/`.
+### Endereços (Etapa 3) — revisão no tip `c17fbfa29`
+- PARTIAL: carimba create OK mesmo se `listLocais` falha; carimbo no rascunho **vivo**;
+  baseline null sem deletes; toast sem «salvamento integral» (`BATCH_ATOMIC=false`).
+- Overflow: legado pré-MASTER; MASTER ≠ transação integral com locais.
+- Fiscal = ClienteLocal (Dados Gerais); ENTREGA = revisão/rascunho; completar ≠ ativar.
+- Pedido: só local ativo ENTREGA completo id canônico; envelope parcial ≠ lista vazia.
+- Suites focadas locais/pedido/HML UX: PASS local. Aceite composto/HML ainda pendente Codex.
+### Candidata composição HML (Etapa 4) — prep, sem implantar
+- SHA UI candidato: `c17fbfa29` (PR596) — aguardar CI HEAD completo + freeze API/web mesmo SHA.
+- Runtime atual: `d054e2b3`. Pacote fora da VPS + backup + reversão antes de qualquer deploy.
+- Após CI SUCCESS: Codex combina API/web; Cursor não promove sozinho.
+## Cursor — PR596 typecheck ops no summary PARTIAL (2026-11-14 America/Sao_Paulo)
+Tip `c17fbfa29`: `ops?` no tipo do `lastLocaisSyncSummaryRef` (fecha FAIL `7d9e58e71`).
+## Cursor — PR596 Bugbot: carimbo PARTIAL no rascunho vivo (2026-11-14 America/Sao_Paulo)
+Tip `7cce548c0` (histórico): carimbo via `prev.locais_entrega`. HML `d054e2b3` — tip ≠ HML.
+## Cursor — PR596 P1 residual: carimbo PARTIAL sem listLocais (2026-11-14 America/Sao_Paulo)
+Tip `7d9e58e71` (histórico): reconcile após try/catch da leitura (mapped null ok).
+HML `d054e2b3` — tip ≠ HML. Contraprova Codex 6881267160 permanece válida.
+## Cursor — PR596 toast pin BATCH_ATOMIC + «não é salvamento integral» (2026-11-14 America/Sao_Paulo)
+Tip `5f46d7e71`/`acb44f881` (histórico deste fio): toast legado `BATCH_ATOMIC=false` + `não é salvamento integral`.
+Executor: Cursor. CI frontend FAIL em tips P1/Bugbot: pin exigia `BATCH_ATOMIC=false` + `/não é salvamento integral/` no Completo.
+Toast legado overflow/fallback restaurado com ambas as frases (minúsculo «não é…»); peel operacional alinhado.
+Suites: `cliente-contatos-limitacao-591`, `contato-b2b-tenant-591`, sync/operacional locais — PASS.
+### Contrato aceite locais (Cursor ↔ Codex) — composição
+SHA UI tip em prova: `5f46d7e71` (PR596). SHA HML servida: `d054e2b3` (congelado até aceite + freeze API/web mesmo SHA).
+Não chamar rascunho preenchido de dado aplicado. Fiscal = ClienteLocal em Dados Gerais (não MASTER.endereco_principal).
+Provas sintéticas: snapshot→revisão→rascunho→salvar→reabrir; completar sem ativar; ativação explícita; conflito sem perda; identidade/contexto.
+Overflow: atômico só dos locais no BFF `BATCH_ATOMIC`; overflow/legado = MASTER gravado + sync path legado (`BATCH_ATOMIC=false`) — **não é salvamento integral**; PARTIAL mantém rascunho + orientação de recuperação (sem toast genérico de sucesso).
+Pedido: só local ativo ENTREGA completo id canônico; envelope parcial ≠ lista vazia (Seletor `data-block="seletor-locais-parcial"`).
+Central360: pagamento canônico = `CondicaoComercial` / `condicao_pagamento_id` no formulário; faixa `central360-pagamento-resumo` ≠ formulário; FormasPagamentoPedido = Cadastros sem mock em jornadas legado (não duplicar).
+## Cursor — PR596 Bugbot PARTIAL carimba create no rascunho (2026-11-14 America/Sao_Paulo)
+Tip `4794b3285`/`78747d453` (histórico deste fio): carimba `id`/`codigo` dos creates ok no PARTIAL; baseline via listLocais; não substitui rascunho por mapped puro.
+HML `d054e2b3` — tip ≠ HML. CI tip **em curso ≠ aprovado** (não declarar SUCCESS prematuro).
+## Cursor — PR596 P1 PARTIAL preserva rascunho (2026-11-14 America/Sao_Paulo)
+Tip `b1eea9d1f`/`1135f9433` (histórico): baseline sem `setFormData(mapped)`; toast progresso.
+## Cursor — PR596 jornadas/overflow toast/fiscal/códigos (2026-11-14 America/Sao_Paulo)
+Tips `7fa5b407e`/`876130480` (histórico deste fio): toast overflow/fallback; fiscal read-only HTTP; código no Seletor.
+### Roteiro composição/aceite (Cursor+Codex) — dados sintéticos
+Não presumir CI aprovada = versão servida. Combinar SHA API/web antes do promote.
+1. Cadastro rico → 2. Endereços (snapshot→revisão→rascunho→save; overflow toast) → 3. Fiscal ClienteLocal
+→ 4. Entrega Seletor → 5. Cadastros Gerais (loading/negado/indisponível/parcial/zero) → 6. Dashboard
+→ 7. Códigos → 8. Central360 jornada → 9. Concorrência (FecharOrçamento ≠ Cancelar ≠ FecharJanela).
+## Cursor — PR596 overflow atômico → legado pré-MASTER (2026-11-14 America/Sao_Paulo)
+Executor: Cursor. Branch PR596.
+Tips `2f3814af9` + docs `b8a6710b6`: CI **SUCCESS** (histórico).
+Preflight overflow → legado antes do MASTER; `CLIENTE_LOCAIS_ATOMIC_OVERFLOW`.
+HML `d054e2b3` — tip ≠ HML (não reabrir como estado atual).
+## Cursor — PR596 Completo syncLocais atômico (2026-11-14 America/Sao_Paulo)
+Base tip `11dc2372a` CI **SUCCESS**. Tip `d9d3c74ba` CI **SUCCESS**:
+- `buildClienteLocaisSyncOperations` + `syncClienteLocaisAtomicViaHttp` (snapshot+sync, `batchAtomic:true`).
+- Completo: preferir path atômico; fallback legado só SNAPSHOT/ATOMIC_UNAVAILABLE; conflito = fail-closed.
+- Toast distingue atômico vs fallback `BATCH_ATOMIC=false`.
+Peels operacional + testes sync. Sem HML (`d054e2b3`).
+## Cursor — PR596 tip CI SUCCESS ownOnly/_acoes (2026-11-14 America/Sao_Paulo)
+Executor: Cursor. Branch `cursor/hml-cadastros-dash-c360-ux-392b` (PR596).
+Tip `11dc2372a`: frontend/backend/compose/Approval/Security **SUCCESS**; Bugbot **NEUTRAL**.
+Inclui catalogBlocksMutations, Completo create/owned/throw, SECTION_ALIASES ownOnly+`_acoes`.
+HML continua `d054e2b3` (tip ≠ HML — sem promote). Dependência 595→596.
+Próximo: Completo → `syncLocais` atômico (hoje `BATCH_ATOMIC=false` via create/update/delete); coord Codex se BFF/ops.
+## Cursor — PR596 ownOnly + _acoes owner (2026-11-14 America/Sao_Paulo)
+Tip `538736fa3`: frontend **FAILURE** (owner Fiscal/Compras/Cadastros: ownOnly ignorava `_acoes`) — **não aprovado**.
+Correção: `nodeHasOwnAction` aceita array do nó **ou** `node._acoes`; nunca Object.values. Owner aliases + sibling deny PASS.
+Sem HML. CI tip **em curso ≠ aprovado**.
+## Cursor — PR596 ownOnly estrito + peels stage52 (2026-11-14 America/Sao_Paulo)
+Tip `ec4ac684c`: frontend **FAILURE** (stage52 usePermissions fora dos hunks) + Bugbot High (ownOnly ainda lia Object.values irmãos) — **não aprovado**.
+Correção: `nodeHasOwnAction` = só array do próprio nó; peels component-contract; teste comportamental sibling deny.
+## Cursor — PR596 catalogBlocksMutations + SECTION_ALIASES ownOnly (2026-11-14 America/Sao_Paulo)
+Tip `f5b5f80f0`: frontend **FAILURE** (Gerenciar `!countKnown` quebrou pin RBAC / create) — **não aprovado**.
+Correções (este tip):
+- Gerenciar: `catalogBlocksMutations` = loading|failed|denied (`unknown` não bloqueia pin).
+- Completo: create HTTP baseline `[]` loaded; owned só zera em mudança de cliente efetivo; `applyEnderecosDraft` throw (diálogo permanece).
+- `usePermissions`: entidade aliasada → seção owner prefer filho; sem filho `ownOnly` (sem DFS de irmãos Marca/TabelaPreco/Motorista).
+Peels operacional atualizados. Suites locais PASS. Sem HML (`d054e2b3`).
+CI tip **em curso ≠ aprovado**. Dependência 595→596.
+## Cursor — PR596 Security applyEnderecos + Gerenciar catalog (2026-11-14 America/Sao_Paulo)
+Tip `022650b07`: Security MEDIUM (applyEnderecosDraft sem guarda de catálogo) — **não aprovado pleno**.
+Correção: `applyEnderecosDraft` fail-closed como openDraft; Gerenciar desabilita add/edit/inativar se `loadStatus≠loaded`.
+Peels atualizados. Suites PASS. Sem HML (`d054e2b3`). CI tip **em curso ≠ aprovado**.
+## Cursor — PR596 Security openDraft vs catálogo HTTP (2026-11-14 America/Sao_Paulo)
+Tip `e3b578f82`: frontend/backend SUCCESS; Security MEDIUM (openDraft antes do catálogo) — **não aprovado pleno**.
+Correção: `openLocalDraftFromReview` fail-closed se baseline null/loading — não marca owned com só a linha de revisão.
+## Cursor — PR596 Bugbot intent-id + draft owned (2026-11-14 America/Sao_Paulo)
+Tip `eac4d0e6b`: Bugbot 2 high — **não aprovado**.
+- PedidoCanonico: `hydrateIntentIdRef` — GET tardio de outro pedido não sobrescreve; toast só se intent atual.
+- Completo: `locaisDraftOwnedRef` — `[]` pristine + baseline ≠ assumed/loaded draft; save omite sync (não soft-delete em massa).
+## Cursor — PR596 Bugbot draft-assumed + hydrate epoch (2026-11-14 America/Sao_Paulo)
+PR595 tip `b5862fc53`: frontend/backend/Bugbot/Approval **SUCCESS** (peels Continuity + listLocais array).
+PR596 tip `e98ac67ab`: Bugbot achou 4 issues — **não aprovado** (CI tip ≠ SUCCESS pleno).
+Correções (este tip, pós-Bugbot):
+- Completo: `locaisDraftAssumed` — `[]` inicial ≠ loaded; openLocalDraft prefer HTTP até draft assumido.
+- OrcamentosTab / PedidoCanonico: GET compartilhado; `epochAtClick` valida no caller (não prende 1º clique no inflight).
+Dependência 595→596; FISCAL in-place reserva Codex.
+## Cursor — stack 595 peels + 596 Bugbot (2026-11-14 America/Sao_Paulo)
+Executor: Cursor.
+- PR595 tip `b5862fc53`: peels Continuity + `listLocais` array (fecha FAILURE `66ff086f3`) — CI **SUCCESS** registrado depois.
+- PR596 tip `58e7e5855`/`e98ac67ab`: merge 595 + Bugbot — tip `e98ac67ab` Bugbot com findings (corrigidos no tip seguinte).
+Dependência 595→596 preservada; ENTREGA onOpenDraft só na 596. HML `d054e2b3`.
+## Cursor — PR596 Bugbot loadStatus/count/hydrate (2026-11-14 America/Sao_Paulo)
+Tip anterior `6306752c5`: frontend SUCCESS; backend/Bugbot ainda **em curso ≠ aprovado**.
+Correções Bugbot (este tip):
+- Completo: clear-before-fetch + `locaisOperacionalLoadStatus` → Gerenciar (`default unknown`).
+- Dashboard counts: `list-ready` + `queryClient.getQueryData` (initialData [] ≠ zero).
+- PedidoCanonico: `isLocalEntregaOperacional` (ENTREGA+completo) + hydrate inflight compartilhado.
+- OrcamentosTab: `fetchOrcamentoDetail` compartilhado com `epochAtClick`.
+- FormasPagamentoPedido: reabre preserve quando parcelas hidratam após mount.
+Peels operacional + pin Dashboard atualizados. Local suites PASS. Sem HML (`d054e2b3`).
+Dependência: PR595→PR596; Completo FISCAL in-place continua reserva Codex.
+## Cursor — CI frontend residual pós-peels (2026-11-14 America/Sao_Paulo)
+Executor: Cursor. Tip `d06f33818` frontend **FAILURE** (5 testes) — **não aprovado**.
+Correções locais (próximo tip):
+- mounted Revisao: stub `useContextoVisual` + exports httpmode (Logistica groupId).
+- Completo MASTER extras UI: assert Continuity (sem data-block extras).
+- Dashboard fechamento pin = KPI fail-closed.
+- payment-config hash useFormasPagamento pós-demock.
+- Seletor failclosed: `snapshotLocais` ≠ listLocais.
+Local 88/88 PASS nos suites tocados. Sem HML.
+## Cursor — peels Continuity + port ENTREGA (2026-11-14 America/Sao_Paulo)
+Executor: Cursor. Tip `cd60a115a`+peels.
+- Restaurado `clienteLocaisPurposeRemainder` tip Continuity `38b4e1ec` (Completo fino; sem MASTER extras no purpose).
+- RG HTTP guards = Continuity (sem applyClienteMasterExtras fantasma).
+- Dashboard browser golden atualizado p/ KPI fail-closed.
+- Completo: FISCAL `allowReviewEdit`; ENTREGA `onOpenDraft`+contadores (peel operacional).
+- CI tip anterior `2c0beaa6b`/`66ff086f3`: frontend FAILURE (purpose expandido ≠ Completo Continuity) — **não aprovado**.
+- Sem HML (`d054e2b3`).
+## Cursor — port controlado ENTREGA onOpenDraft + FISCAL allowReviewEdit (2026-11-14 America/Sao_Paulo)
+Executor: Cursor. Pós-fechamento Codex `76dc3832` (docs) / `38b4e1ec` CI SUCCESS.
+- Completo: FISCAL `allowReviewEdit` (sem onOpenDraft→MASTER); ENTREGA `onOpenDraft`+contadores.
+- ClienteLocaisRevisao: mantém sync fiscal in-place; restaura Abrir rascunho só ENTREGA.
+- httpApiClient: tip Codex (listLocais legado array; Seletor usa snapshotLocais).
+- Peels operacional atualizados. Sem HML (`d054e2b3`).
+## Cursor — stack 591→595→596 composta (2026-11-14 America/Sao_Paulo)
+PR595 `66ff086f3` (Codex `38b4e1ec` fiscal/Seletor) mergeado em PR596.
+Completo/ClienteLocaisRevisao + Seletor `snapshotLocais`/`renderedSnapshot` preservados.
+Sem HML; tip CI em curso ≠ aprovado.
+## Cursor — PR596 Bugbot parcelas loading + KPI Clientes (2026-11-14 America/Sao_Paulo)
+- FormasPagamentoPedido: não limpa/regenera parcelas enquanto Cadastros carrega
+  ou forma ainda não resolvida (preserva vencimentos salvos).
+- Dashboard KPI Clientes: só `countEntities` (sem misturar amostra de ativos).
+Sem HML; composição 591→595→596 ainda aguarda CI Continuity591.
+## Cursor — composição 591→595→596 aguarda CI Continuity (2026-11-14 America/Sao_Paulo)
+Executor: Cursor. Codex tip `38b4e1ec` em `codex/continuidade-591-20261111`
+(CI7038/7039 em curso ≠ aprovado). Arquivos: Completo FISCAL opt-in,
+ClienteLocaisRevisao, Seletor `renderedSnapshot` (+teste montado).
+PR595 HEAD ainda `f6bfffac`. Cursor **não** mergeia cego; preserva hunks
+Codex; PR596 tip `6873a136d` Bugbot epoch/submitting em CI. Sem HML.
+## Cursor — PR596 Bugbot orçamento epoch/submitting (2026-11-14 America/Sao_Paulo)
+- `selectCentralRow`: congela `epochAtClick` (não notifica com epoch vivo pós-GET).
+- Troca de situação: `invalidate()` + `setSubmitting(false)` (ações não ficam sticky).
+- Codex PR595: reserva `ClienteLocaisRevisao` + hunk FISCAL Completo — Cursor não edita.
+CI tip `fc6416` SUCCESS histórico; tip `cf6c30e70`+fix em execução. Sem HML.
+## Cursor — PR596 pagamento canônico + dashboard fail-closed + códigos (2026-11-14 America/Sao_Paulo)
+- CI tip anterior `fc6416bf9`: frontend SUCCESS; backend/Bugbot/Approval ainda pending
+  (≠ aprovado). PR595 Continuity tip SUCCESS. Sem promover HML (`d054e2b3` tip ≠ CI).
+- `FormasPagamentoPedido`: remove mock/fixture; `useFormasPagamento` + códigos do cadastro;
+  CondicaoComercial só via prop (sem lista ilustrativa). Central360 Pedido HTTP segue
+  `condicao_pagamento_id` — resumo ≠ formulário; não duplica seletor.
+- Shell/Pedido/Orçamento: hidrata `condicao_pagamento_{codigo,nome,label}` no select;
+  PDF pedido recebe `numero`/cliente/condição no payload (sem alterar pin exportacaoPDF).
+- Locais no form: label `codigo — nome`.
+- Dashboard: `pedidos-count-dash` + KPIs amostra ≠ total; lista vazia ≠ zero.
+- Completo/ClienteLocaisRevisao: **reserva Codex** (fiscal ClienteLocal / syncLocais).
+Sem HML.
+## Cursor — PR596 Bugbot epoch Fechar/liveRef (2026-11-14 America/Sao_Paulo)
+Executor: Cursor. Tip `855b2be9c`.
+- Shell: `selectionEpoch` obrigatório em `onCentralSelect` (Fechar/loadCentralDetail).
+- Orçamento: `actionGate.invalidate` na situação; `detailRequest` no GET Fechar.
+- Pedido: `selectionEpochLiveRef` pós-await (não compara closure stale).
+## Cursor — PR595/596 batch HTTP + Seletor snapshot (2026-11-14 America/Sao_Paulo)
+Executor: Cursor. PR595 `f6bfffacf` / PR596 `210720577`.
+- Port isolado `clienteLocalBatchHttp` (`snapshotLocais`/`syncLocais`) + peels purpose
+  (contrato Codex `da98af346` / Continuity CI7015) — sem merge cego Continuity.
+- Seletor Bugbot high: `listSnapshotRef` {binding,epoch,items}.
+Completo/Logistica ainda não gravam via batch (activate explícito no próximo hunk).
+## Cursor — PR595/596 Seletor listSnapshot (Bugbot high) (2026-11-14 America/Sao_Paulo)
+Executor: Cursor. PR595 `eb542ae3b` / PR596 `ba985a5d4`.
+Bugbot: handler tardio lia refs já em B e `operacionais` fechado de A.
+Fix: `listSnapshotRef` {binding,epoch,items}; lookup só em `snapshot.items`;
+id ausente = no-op. Tip `c3a3a1143` CI SUCCESS; contrato `da98af346` reconhecido.
+## Cursor — PR596 Bugbot hydrate epoch + situação (2026-11-14 America/Sao_Paulo)
+- Shell `selectionEpoch`: GET tardio após troca de situação não atualiza grades/Cliente360.
+- Pedido: `hydrateEpoch` separado do `detailGate` (save/show/history intactos).
+- Orçamento: bump `detailRequest` na situação; `openEditHydrated` no duplo clique.
+- PR595 tip `c3a3a1143` CI SUCCESS (typecheck Seletor).
+Contrato Codex `da98af346` (revisão atômica, activate explícito) reconhecido — UI
+batch ainda não mergeada nesta stack; sem HML.
+## Cursor — PR596 hydrate always + typecheck layout (2026-11-14 America/Sao_Paulo)
+- Tip `f990b8dc1`: `permissionsLoading` tipado no AppLayoutShell (tsc).
+- Cherry-pick Seletor `partialMeta.total` (PR595 `c3a3a1143`).
+- Central360: select/edit sempre GET canônico (lista stub ≠ detalhe); orçamento idem.
+- Pagamento-resumo: exibe código/nome da condição quando o GET trouxer; senão id.
+Sem HML; FormasPagamentoPedido mock não wired; códigos BFF/Codex próximos.
+## Cursor — PR595 typecheck Seletor partialMeta (2026-11-14 America/Sao_Paulo)
+Tip `c3a3a1143`: cast `meta.total` number|null; remove eslint-disable órfão.
+CI anterior `f4debdbb3` falhou só no typecheck Seletor.
+## Cursor — PR596 pagamento-resumo + hidratação edição (2026-11-14)
+- Shell: `central360-pagamento-resumo` (condição/total/parcelas fail-closed; ≠ zero inventado)
+- Pedido: `hydratePedidoRow` / `openEditHydrated`; invalida gate ao trocar situação
+- Dashboard: lista vazia ≠ zero confirmado
+Sem HML; FormasPagamentoPedido existente não duplicado.
+## Cursor — PR596 merge tip PR595 f4debdbb3 (2026-11-14)
+Incorpora Continuity `f4debdbb3` (residual Seletor listBinding/epoch + peels CI).
+Sem promover HML; backend/CAS intactos.
+## Cursor — PR596 Bugbot Fechar/Dashboard + peels CI (2026-11-14)
+- Fechar: `assertOrcamentoProntoParaFechar` + `openFecharConversao` compartilhados
+  (Central, detalhe e `convertToPedido`) — condição/itens/masters não bypassáveis.
+- Dashboard: `dashboardCountSubtitle` separa `allowed` (RBAC) de `hasContext`.
+- Peels/pins: usePermissions aliases Bloco2–6; Dashboard/CountBadge/Logistica;
+  testes regex CountBadge/estoque/Logistica alinhados.
+- Frontend CI tip anterior `660a49a` falhou (7 pins); tip novo deve revalidar.
+## Cursor — PR596 Central360 pedidos 12 colunas (2026-11-14)
+Executor: Cursor. Branch `cursor/hml-cadastros-dash-c360-ux-392b` (PR596) stacked
+sobre PR595 tip `9b876f331`. Merge parecer endereços resolvido em Logistica.
+Lote: `PedidoCanonicoPanel` em `centralLayout` passa a usar as mesmas 12 chaves
+da grade aprovada (labels Nº Pedido / Prazo entrega); prefs de coluna por
+actor+grupo+empresa; tabela legada 7 colunas preservada fora da Central.
+Teste `central-vendas360-layout-v6-591` + seletor PASS.
+Limitações: CI tip ≠ HML servida; ativação locais/auxiliares 500 Codex.
+Próximo: jornada itens/pagamento Fechar; códigos sequenciais BFF.
+## Cursor — HML UX Cadastros/Dashboard/Central360 (2026-11-14)
+Executor: Cursor. Branch `cursor/hml-cadastros-dash-c360-ux-392b` a partir tip PR595
+`3e6461929` (CI 6998/6999 SUCCESS). Continuity/composição PR594 `d054e2b3` intocada.
+PR #596. Tip anterior `0dc773c1d` (contagens/dashboard); este tip alinha data-permission.
+### Diagnóstico navegação (não = módulo apagado)
+| Sintoma HML | Classificação |
+| Menu reduzido | oculto por perfil RBAC (fail-closed) — sem liberar admin no FE |
+| Menu vazio enquanto carrega | `permissionsLoading` + banner shell (≠ módulo apagado) |
+| “Acesso negado” em Abrir do card | data-permission entidade ≠ seção owner (corrigido Bloco1–6) |
+| Contagem SetorAtividade/GrupoProduto/Marca/UnidadeMedida | BFF parcial/500 → PARTIAL; UI “—” |
+| Card sem rota | fora da composição ou recurso não no tip servido |
+### Lote UI deste tip
+- Cadastros: banners loading / unavailable / partial distintos; badge `data-count-state`
+- AllCounts: sem contexto → `READ_COUNT_UNAVAILABLE` (não mapa de zeros)
+- Dashboard canônico: count produtos/colaboradores fail-closed (`—` ≠ 0 falso); fonte no subtitle
+- LogisticaEntregaTab: seletor com `groupId`/`empresaId` (PR595 preservado)
+- Dashboard Corporativo permanece página distinta (consolidado grupo) — sem merge destrutivo
+- Bloco1–6: `data-permission` = `Cadastros.{Pessoas|Produtos|Financeiro|Logistica|Organizacional|Tecnologia}.visualizar`
+- `SECTION_ALIASES`: produtos/financeiro/logistica/tecnologia (não inventa grant; só resolve nó owner)
+- Shell: banner `data-menu-permissions-loading` durante carga RBAC
+### Coordenação Codex
+- 500 auxiliares bloco2; ativação `cliente_local`; códigos sequenciais BFF; composição servida
+- Integra-novo = referência visual/telas, não registros Base44
+### Bugbot PR596 — Dashboard count (mesmo tip)
+- Catch de countEntities: lista vazia/`initialData []` ≠ zero confirmado (`resolveDashboardCountAfterFailure`)
+- Subtitle: carregando ≠ indisponível ≠ sem permissão (`dashboardCountSubtitle`)
+### Coordenação Codex (PR595 Continuity)
+- Backend ClienteLocal/revisão CAS na branch Continuity; Cursor mantém interfaces 595/596
+- Fiscal permanece ClienteLocal FISCAL; sem gravar endereco_principal rejeitado pelo MASTER
+### Central360 — Fechar orçamento → local entrega (mesmo tip)
+- Dialog `central360-fechar-conversao`: `SeletorEnderecoEntregaPedido` quando ENTREGA
+- Fail-closed sem `cliente_local_id`; payload envia id canônico (Codex BFF confirma contrato)
+- Fechar ≠ Cancelar ≠ Fechar janela preservados
+### Central360 — hidratação grades + blockers ([Central360 journey gaps](bc-bcb7a25f-ebbf-5214-a0c4-fb9eb420c863))
+- Clique simples orçamento/pedido: GET hidrata `itens` para grades (lista sem linhas ≠ vazio real)
+- Shell: banner `central360-grades-sem-itens` quando seleção sem itens carregados
+- Fechar bloqueia sem condição de pagamento / masters em erro
+Próximo Cursor: tabela pedido 12 cols; itens/pagamento ricos; códigos UI; cards Base44.
+Sem HML/DDL/carga. Codex: schema `converter-pedido` + `cliente_local_id`.
+`7fa37aaf` / runtime HML `d054e2b3` (PR594). Extras MASTER PR595 preservados. Tip CI
+`3e6461929` SUCCESS.

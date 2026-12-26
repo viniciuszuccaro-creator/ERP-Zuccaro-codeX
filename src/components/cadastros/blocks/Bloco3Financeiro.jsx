@@ -132,6 +132,8 @@ export default function Bloco3Financeiro({ allCounts, isLoading, searchTerm = ""
     { k: 'OperadorCaixa',                 t: 'Operadores de Caixa',     i: Wallet,       c: ['nome','nome_caixa','codigo_operador','ativo'],            f: OperadorCaixaForm },
     { k: 'ConfiguracaoDespesaRecorrente', t: 'Despesas Recorrentes',    i: Calculator,   c: ['nome','descricao','periodicidade','ativo'],               f: ConfiguracaoDespesaRecorrenteForm },
     { k: 'TabelaFiscal',                  t: 'Tabelas Fiscais',         i: Blocks,       c: ['nome','nome_regra','cfop','regime_tributario'],           f: TabelaFiscalForm },
+    // CondicaoComercial: CadastroCodigoRegistroField idOnly — sem MASTER_CODE `codigo`.
+    // Não listar `codigo` como 1ª coluna (visualizador preenche vazio com nome).
     { k: 'CondicaoComercial',             t: 'Condições Comerciais',    i: Banknote,     c: ['nome','nome_condicao','forma_pagamento','ativo'],         f: CondicaoComercialForm },
   ];
   const filteredTiles = filterTiles(tiles, searchTerm);
@@ -148,8 +150,11 @@ export default function Bloco3Financeiro({ allCounts, isLoading, searchTerm = ""
     });
   }, [searchTerm, contextoValido, filteredTiles.length]);
 
+  // Gate canônico owner: Cadastros.Financeiro (Button data-permission ≠ entidade solta).
+  const dataPermissionFor = () => "Cadastros.Financeiro.visualizar";
   const canViewEntity = (entidade) =>
     hasPermission("Cadastros", entidade, "visualizar") ||
+    hasPermission("Cadastros", "Financeiro", "visualizar") ||
     hasPermission("Cadastros", null, "visualizar") ||
     hasPermission("Financeiro", entidade, "visualizar") ||
     hasPermission("Financeiro", null, "visualizar");
@@ -174,7 +179,7 @@ export default function Bloco3Financeiro({ allCounts, isLoading, searchTerm = ""
           key={k}
           className="rounded-sm hover:shadow-lg hover:-translate-y-0.5 transition-all duration-150 cursor-pointer group border"
           onClick={openList(k, t, Icon, c, FormComp)}
-          data-permission={`Cadastros.${k}.visualizar`}
+          data-permission={dataPermissionFor()}
           data-action={`Cadastros.${k}.abrir`}
           data-context-required="group-or-company"
         >
@@ -192,7 +197,7 @@ export default function Bloco3Financeiro({ allCounts, isLoading, searchTerm = ""
                 className="bg-sky-600 hover:bg-sky-700 rounded-sm text-xs h-7"
                 onClick={(e) => { e.stopPropagation(); openList(k, t, Icon, c, FormComp)(); }}
                 disabled={!contextoValido || !canViewEntity(k)}
-                data-permission={`Cadastros.${k}.visualizar`}
+                data-permission={dataPermissionFor()}
                 data-action={`Cadastros.${k}.abrir`}
                 data-context-required="group-or-company"
               >

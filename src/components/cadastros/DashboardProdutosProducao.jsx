@@ -11,6 +11,12 @@ import {
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell } from "recharts";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
 import usePermissions from "@/components/lib/usePermissions";
+import {
+  DASHBOARD_LIST_SOFT_LIMIT,
+  formatCanaisOrigemKpiDisplay,
+  isCappedListUnreliable,
+  isDashboardCadastroAtivo,
+} from "@/components/lib/dashboardKpiPolicy";
 import { PRODUTO_TIPOS_CANONICOS } from "./produto/produtoTipoPolicy";
 
 /**
@@ -32,27 +38,58 @@ export default function DashboardProdutosProducao({ onAbrirConversao }) {
   const podeEditarProduto = canEdit('Cadastros', 'Produto') || canEdit('Estoque', 'Produto') || canEdit('Producao', 'Produto') || canEdit('Cadastros', null) || canEdit('Estoque', null);
   const consultasHabilitadas = contextoValido && podeVisualizarProduto;
 
-  const { data: produtos = [] } = useQuery({
+  // Sem default []: query disabled/erro ≠ zero confirmado nos KPIs.
+  const {
+    data: produtos,
+    isPending: loadingProdutos,
+    isError: errorProdutos,
+  } = useQuery({
     queryKey: ['produtos-producao', groupId, empresaId, contexto],
-    queryFn: () => filterInContext('Produto', { tipo_item: PRODUTO_TIPOS_CANONICOS.MATERIA_PRIMA }, 'descricao', 9999),
+    queryFn: () => filterInContext('Produto', { tipo_item: PRODUTO_TIPOS_CANONICOS.MATERIA_PRIMA }, 'descricao', DASHBOARD_LIST_SOFT_LIMIT),
     enabled: consultasHabilitadas,
     staleTime: 120000,
   });
 
-  const { data: ordensProducao = [] } = useQuery({
+  /** Soft cap da amostra de OP no Top5 — ranking ≠ universo completo. */
+  const ORDENS_DASHBOARD_SOFT_LIMIT = 100;
+
+  const {
+    data: ordensProducao,
+    isPending: loadingOrdens,
+    isError: errorOrdens,
+  } = useQuery({
     queryKey: ['ordens-producao-dashboard-produtos', groupId, empresaId, contexto],
-    queryFn: () => filterInContext('OrdemProducao', {}, '-created_date', 100),
+    queryFn: () => filterInContext('OrdemProducao', {}, '-created_date', ORDENS_DASHBOARD_SOFT_LIMIT),
     enabled: consultasHabilitadas,
     staleTime: 120000,
   });
 
-  // Análises
-  const produtosAtivos = produtos.filter(p => p.status === 'Ativo');
-  const bitolas = produtos.filter(p => p.eh_bitola);
-  const estoqueTotal = produtos.reduce((sum, p) => sum + (p.estoque_atual || 0), 0);
-  const produtosCriticos = produtos.filter(p => 
-    (p.estoque_atual || 0) <= (p.estoque_minimo || 0) && p.status === 'Ativo'
+  const produtosList = Array.isArray(produtos) ? produtos : [];
+  const ordensList = Array.isArray(ordensProducao) ? ordensProducao : [];
+  const produtosCapped = isCappedListUnreliable(produtosList, DASHBOARD_LIST_SOFT_LIMIT);
+  const ordensCapped = isCappedListUnreliable(ordensList, ORDENS_DASHBOARD_SOFT_LIMIT);
+  // KPIs de produto dependem só da query Produto — falha de OP não zera ativos/bitolas/estoque.
+  const productMetricsBlocked = !consultasHabilitadas || errorProdutos || produtosCapped;
+  const ordensUnavailable = !consultasHabilitadas || errorOrdens;
+  // Top5: OP ok mas produto indisponível → não fabricar unidade/nome (Casa P2).
+  const top5IdentityBlocked = productMetricsBlocked;
+  const isLoading = consultasHabilitadas && (loadingProdutos || loadingOrdens);
+
+  // Análises (amostra local; KPI autoritativo bloqueado se cap/erro/contexto de produto)
+  const produtosAtivos = produtosList.filter(isDashboardCadastroAtivo);
+  const bitolas = produtosList.filter(p => p.eh_bitola);
+  const estoqueTotal = produtosList.reduce((sum, p) => sum + (p.estoque_atual || 0), 0);
+  const produtosCriticos = produtosList.filter(p =>
+    (p.estoque_atual || 0) <= (p.estoque_minimo || 0) && isDashboardCadastroAtivo(p)
   );
+  const produtosAtivosDisplay = formatCanaisOrigemKpiDisplay({ blocked: productMetricsBlocked, value: produtosAtivos.length });
+  const bitolasDisplay = formatCanaisOrigemKpiDisplay({ blocked: productMetricsBlocked, value: bitolas.length });
+  const estoqueDisplay = formatCanaisOrigemKpiDisplay({
+    blocked: productMetricsBlocked,
+    value: estoqueTotal,
+    format: (n) => (n / 1000).toFixed(1),
+  });
+  const criticosDisplay = formatCanaisOrigemKpiDisplay({ blocked: productMetricsBlocked, value: produtosCriticos.length });
 
   // Análise por tipo de aço
   const porTipoAco = {};
@@ -68,7 +105,7 @@ export default function DashboardProdutosProducao({ onAbrirConversao }) {
 
   // Top 5 produtos mais usados
   const usoProdutos = {};
-  ordensProducao.forEach(op => {
+  ordensList.forEach(op => {
     op.itens?.forEach(item => {
       if (item.produto_id) {
         usoProdutos[item.produto_id] = (usoProdutos[item.produto_id] || 0) + (item.quantidade || 0);
@@ -80,15 +117,28 @@ export default function DashboardProdutosProducao({ onAbrirConversao }) {
     .sort(([, a], [, b]) => b - a)
     .slice(0, 5)
     .map(([produtoId, quantidade]) => {
-      const produto = produtos.find(p => p.id === produtoId);
+      const produto = produtosList.find(p => p.id === produtoId);
+      const identityKnown = Boolean(produto?.descricao);
       return {
-        nome: produto?.descricao || 'Desconhecido',
-        quantidade: quantidade,
-        unidade: produto?.unidade_principal || 'UN'
+        nome: identityKnown
+          ? produto.descricao
+          : (top5IdentityBlocked ? 'Identidade indisponível' : 'Desconhecido'),
+        quantidade,
+        // Nunca inventar 'UN' quando produto/consulta falhou (Casa P2).
+        unidade: produto?.unidade_principal || '—',
+        identityKnown,
       };
     });
 
   const COLORS = ['#3b82f6', '#8b5cf6', '#10b981', '#f59e0b', '#ef4444'];
+
+  if (isLoading) {
+    return (
+      <div className="w-full h-full flex items-center justify-center" data-block="produtos-producao-loading">
+        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-orange-600" />
+      </div>
+    );
+  }
 
   return (
     <div className="w-full h-full space-y-6" data-permission="Cadastros.Produto.visualizar" data-context-required="true">
@@ -118,16 +168,48 @@ export default function DashboardProdutosProducao({ onAbrirConversao }) {
       </div>
 
       {(!contextoValido || !podeVisualizarProduto) && (
-        <Alert variant="destructive">
+        <Alert variant="destructive" data-block="produtos-producao-contexto-bloqueado">
           <AlertCircle className="w-5 h-5" />
           <AlertDescription>
             Dashboard de produtos em produção exige contexto de grupo/empresa e permissão para visualizar produtos.
           </AlertDescription>
         </Alert>
       )}
+      {errorProdutos && (
+        <Alert className="border-amber-300 bg-amber-50" data-block="produtos-producao-consulta-indisponivel">
+          <AlertCircle className="w-5 h-5 text-amber-700" />
+          <AlertDescription>
+            Contagem/amostra de produtos indisponível (erro de consulta — não é zero confirmado).
+          </AlertDescription>
+        </Alert>
+      )}
+      {errorOrdens && (
+        <Alert className="border-amber-300 bg-amber-50" data-block="produtos-producao-ordens-indisponivel">
+          <AlertCircle className="w-5 h-5 text-amber-700" />
+          <AlertDescription>
+            Ordens de produção indisponíveis — top de uso não confirmado (KPIs de produto permanecem).
+          </AlertDescription>
+        </Alert>
+      )}
+      {!ordensUnavailable && ordensCapped && (
+        <Alert className="border-amber-300 bg-amber-50" data-block="produtos-producao-ordens-amostra-capada">
+          <AlertCircle className="w-5 h-5 text-amber-700" />
+          <AlertDescription>
+            Top5 baseado em amostra de até {ORDENS_DASHBOARD_SOFT_LIMIT} OPs — ranking não é universo completo.
+          </AlertDescription>
+        </Alert>
+      )}
+      {produtosCapped && (
+        <Alert className="border-amber-300 bg-amber-50" data-block="produtos-producao-amostra-capada">
+          <AlertCircle className="w-5 h-5 text-amber-700" />
+          <AlertDescription>
+            Amostra de produtos no soft limit ({DASHBOARD_LIST_SOFT_LIMIT}) — totais do card indisponíveis (≠ zero).
+          </AlertDescription>
+        </Alert>
+      )}
 
-      {/* Alertas Criticos */}
-      {produtosCriticos.length > 0 && (
+      {/* Alertas Criticos — só quando amostra de produto confiável */}
+      {!productMetricsBlocked && produtosCriticos.length > 0 && (
         <Alert className="border-red-300 bg-red-50">
           <AlertCircle className="w-5 h-5 text-red-600" />
           <AlertDescription>
@@ -147,14 +229,14 @@ export default function DashboardProdutosProducao({ onAbrirConversao }) {
       )}
 
       {/* KPIs Principais */}
-      <div className="grid grid-cols-4 gap-4">
+      <div className="grid grid-cols-4 gap-4" data-block="produtos-producao-kpis">
         <Card className="border-blue-200 bg-gradient-to-br from-blue-50 to-blue-100">
           <CardContent className="p-6">
             <div className="flex items-center justify-between mb-3">
               <Package className="w-8 h-8 text-blue-600" />
               <Badge className="bg-blue-600 text-white">TOTAL</Badge>
             </div>
-            <p className="text-3xl font-bold text-blue-700">{produtosAtivos.length}</p>
+            <p className="text-3xl font-bold text-blue-700" data-kpi="produtos-ativos">{produtosAtivosDisplay}</p>
             <p className="text-sm text-slate-600 mt-1">Produtos Ativos</p>
           </CardContent>
         </Card>
@@ -165,7 +247,7 @@ export default function DashboardProdutosProducao({ onAbrirConversao }) {
               <Zap className="w-8 h-8 text-sky-600" />
               <Badge className="bg-sky-600 text-white">BITOLAS</Badge>
             </div>
-            <p className="text-3xl font-bold text-sky-700">{bitolas.length}</p>
+            <p className="text-3xl font-bold text-sky-700" data-kpi="bitolas">{bitolasDisplay}</p>
             <p className="text-sm text-slate-600 mt-1">Bitolas de Aço</p>
           </CardContent>
         </Card>
@@ -176,8 +258,8 @@ export default function DashboardProdutosProducao({ onAbrirConversao }) {
               <TrendingUp className="w-8 h-8 text-green-600" />
               <Badge className="bg-green-600 text-white">ESTOQUE</Badge>
             </div>
-            <p className="text-3xl font-bold text-green-700">
-              {(estoqueTotal / 1000).toFixed(1)}
+            <p className="text-3xl font-bold text-green-700" data-kpi="estoque-ton">
+              {estoqueDisplay}
             </p>
             <p className="text-sm text-slate-600 mt-1">Toneladas (TON)</p>
           </CardContent>
@@ -189,7 +271,7 @@ export default function DashboardProdutosProducao({ onAbrirConversao }) {
               <AlertCircle className="w-8 h-8 text-orange-600" />
               <Badge className="bg-orange-600 text-white">ALERTA</Badge>
             </div>
-            <p className="text-3xl font-bold text-orange-700">{produtosCriticos.length}</p>
+            <p className="text-3xl font-bold text-orange-700" data-kpi="estoque-critico">{criticosDisplay}</p>
             <p className="text-sm text-slate-600 mt-1">Estoque Crítico</p>
           </CardContent>
         </Card>
@@ -203,7 +285,11 @@ export default function DashboardProdutosProducao({ onAbrirConversao }) {
             <CardTitle className="text-base">🔧 Distribuição por Tipo de Aço</CardTitle>
           </CardHeader>
           <CardContent className="p-6">
-            {dadosTipoAco.length > 0 ? (
+            {productMetricsBlocked ? (
+              <div className="text-center py-12 text-slate-500" data-block="produtos-producao-tipo-aco-indisponivel">
+                <p>Distribuição de bitolas indisponível (≠ zero confirmado)</p>
+              </div>
+            ) : dadosTipoAco.length > 0 ? (
               <ResponsiveContainer width="100%" height={250}>
                 <PieChart>
                   <Pie
@@ -237,21 +323,38 @@ export default function DashboardProdutosProducao({ onAbrirConversao }) {
             <CardTitle className="text-base">🏆 Top 5 Produtos Mais Usados</CardTitle>
           </CardHeader>
           <CardContent className="p-6">
-            {top5Produtos.length > 0 ? (
-              <ResponsiveContainer width="100%" height={250}>
-                <BarChart data={top5Produtos}>
-                  <CartesianGrid strokeDasharray="3 3" />
-                  <XAxis dataKey="nome" angle={-45} textAnchor="end" height={100} />
-                  <YAxis />
-                  <Tooltip 
-                    formatter={(value, name, props) => [
-                      `${value} ${props.payload.unidade}`, 
-                      'Quantidade'
-                    ]}
-                  />
-                  <Bar dataKey="quantidade" fill="#3b82f6" />
-                </BarChart>
-              </ResponsiveContainer>
+            {ordensUnavailable ? (
+              <div className="text-center py-12 text-slate-500" data-block="produtos-producao-top5-indisponivel">
+                <Package className="w-12 h-12 mx-auto mb-2 opacity-30" />
+                <p>Uso por OP indisponível (≠ zero confirmado)</p>
+              </div>
+            ) : top5IdentityBlocked && top5Produtos.length > 0 ? (
+              <div className="text-center py-12 text-slate-500" data-block="produtos-producao-top5-identidade-indisponivel">
+                <Package className="w-12 h-12 mx-auto mb-2 opacity-30" />
+                <p>Quantidades de OP presentes, mas identidade/unidade de produto indisponível (≠ inventar UN).</p>
+              </div>
+            ) : top5Produtos.length > 0 ? (
+              <div data-block={ordensCapped ? 'produtos-producao-top5-amostra' : 'produtos-producao-top5'}>
+                {ordensCapped ? (
+                  <p className="text-xs text-amber-800 mb-2" data-block="produtos-producao-top5-amostra-label">
+                    Amostra ≤ {ORDENS_DASHBOARD_SOFT_LIMIT} OPs — não é ranking completo.
+                  </p>
+                ) : null}
+                <ResponsiveContainer width="100%" height={250}>
+                  <BarChart data={top5Produtos}>
+                    <CartesianGrid strokeDasharray="3 3" />
+                    <XAxis dataKey="nome" angle={-45} textAnchor="end" height={100} />
+                    <YAxis />
+                    <Tooltip 
+                      formatter={(value, name, props) => [
+                        `${value} ${props.payload.unidade}`, 
+                        'Quantidade'
+                      ]}
+                    />
+                    <Bar dataKey="quantidade" fill="#3b82f6" />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
             ) : (
               <div className="text-center py-12 text-slate-500">
                 <Package className="w-12 h-12 mx-auto mb-2 opacity-30" />
@@ -263,7 +366,7 @@ export default function DashboardProdutosProducao({ onAbrirConversao }) {
       </div>
 
       {/* Lista de Produtos Críticos */}
-      {produtosCriticos.length > 0 && (
+      {!productMetricsBlocked && produtosCriticos.length > 0 && (
         <Card className="border-red-200 bg-red-50">
           <CardHeader className="border-b bg-red-100">
             <CardTitle className="text-base text-red-900">
@@ -307,12 +410,14 @@ export default function DashboardProdutosProducao({ onAbrirConversao }) {
             </div>
             <div className="flex-1">
               <p className="font-bold text-purple-900 text-lg">Sistema de Produção Configurado</p>
-              <p className="text-sm text-purple-700">
-                {produtosAtivos.length} produto(s) disponíveis para Ordens de Produção
+              <p className="text-sm text-purple-700" data-block="produtos-producao-resumo-ativos">
+                {productMetricsBlocked
+                  ? 'Totais de produto indisponíveis nesta amostra (≠ zero).'
+                  : `${produtosAtivosDisplay} produto(s) disponíveis para Ordens de Produção`}
               </p>
             </div>
             <div className="text-right">
-              <p className="text-3xl font-bold text-purple-700">{bitolas.length}</p>
+              <p className="text-3xl font-bold text-purple-700" data-kpi="resumo-bitolas">{bitolasDisplay}</p>
               <p className="text-xs text-slate-600">Bitolas Ativas</p>
             </div>
           </div>
