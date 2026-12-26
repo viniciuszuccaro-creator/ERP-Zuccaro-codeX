@@ -1,65 +1,32 @@
-// Preferências da Central 360° — persistidas no registro do usuário (larguras, ordenação, filtros, painel)
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { base44 } from '@/api/base44Client';
+import { useCallback, useMemo, useState } from 'react';
 import { useUser } from '@/components/lib/UserContext';
-
-const PADRAO = {
-  larguras: {},
-  ordenacao: { campo: 'data', direcao: 'desc' },
-  filtros: { vendedor: 'todos', cidade: 'todos', origem: 'todos' },
-  larguraPainel: 360,
-};
-
-const ESPERA_SALVAR_MS = 900;
-
-const chaveStorage = (userId) => `central360:pref:${userId || 'anon'}`;
-
-const normalizar = (salvo) => {
-  if (!salvo || typeof salvo !== 'object') return PADRAO;
-  return {
-    ...PADRAO,
-    ...salvo,
-    larguras: salvo.larguras || {},
-    filtros: { ...PADRAO.filtros, ...(salvo.filtros || {}) },
-    ordenacao: salvo.ordenacao || PADRAO.ordenacao,
-  };
-};
+import { useContextoVisual } from '@/components/lib/useContextoVisual';
+import {
+  chavePreferencias360,
+  lerPreferencias360,
+  PREFERENCIAS_PADRAO_360,
+  salvarPreferencias360,
+} from '../centralPreferencias360.js';
 
 export default function usePreferenciasCentral360() {
   const { user } = useUser();
-  const chave = chaveStorage(user?.id);
-  const prefsDoUsuario = user?.data?.central360_prefs || user?.central360_prefs || null;
-
-  const [preferencias, setPreferencias] = useState(PADRAO);
-  const timer = useRef(null);
-
-  useEffect(() => {
-    let local = null;
-    try {
-      local = JSON.parse(localStorage.getItem(chave) || 'null');
-    } catch {
-      local = null;
-    }
-    setPreferencias(normalizar(prefsDoUsuario || local));
-  }, [chave, prefsDoUsuario]);
+  const { grupoAtual, empresaAtual } = useContextoVisual();
+  const userId = user?.id;
+  const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id;
+  const empresaId = empresaAtual?.id;
+  const escopo = useMemo(() => ({ userId, groupId, empresaId }), [userId, groupId, empresaId]);
+  const chave = chavePreferencias360(escopo);
+  const [edicao, setEdicao] = useState(null);
+  const preferencias = useMemo(
+    () => chave && edicao?.chave === chave ? edicao.dados : lerPreferencias360(escopo),
+    [chave, edicao, escopo],
+  );
 
   const persistir = useCallback((proximo) => {
-    setPreferencias(proximo);
-    try {
-      localStorage.setItem(chave, JSON.stringify(proximo));
-    } catch (erro) {
-      console.warn('Preferências da Central 360 não puderam ser armazenadas localmente:', erro);
-    }
-
-    if (timer.current) clearTimeout(timer.current);
-    timer.current = setTimeout(() => {
-      base44.auth.updateMe({ central360_prefs: proximo }).catch((erro) => {
-        console.warn('Preferências da Central 360 não puderam ser salvas no usuário:', erro);
-      });
-    }, ESPERA_SALVAR_MS);
-  }, [chave]);
-
-  useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
+    if (!chave) return;
+    const { dados } = salvarPreferencias360(escopo, proximo);
+    setEdicao({ chave, dados });
+  }, [chave, escopo]);
 
   return useMemo(() => ({
     larguras: preferencias.larguras,
@@ -75,7 +42,7 @@ export default function usePreferenciasCentral360() {
       ...preferencias,
       filtros: { ...preferencias.filtros, [campo]: valor },
     }),
-    limparFiltros: () => persistir({ ...preferencias, filtros: PADRAO.filtros }),
+    limparFiltros: () => persistir({ ...preferencias, filtros: PREFERENCIAS_PADRAO_360.filtros }),
     setLarguraPainel: (px) => persistir({ ...preferencias, larguraPainel: px }),
   }), [preferencias, persistir]);
 }

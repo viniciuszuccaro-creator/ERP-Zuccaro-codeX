@@ -1,3 +1,7 @@
+## Comercial 360 — composição de preferências e peso
+
+A composição sobre #1080 reutiliza as regras da #943 e da #901. As preferências são persistidas no navegador por usuário, grupo e empresa. M² e M³ sem fator compatível mantêm o peso desconhecido. Seis testes unitários e ESLint passaram no recorte. A publicação em TESTE depende do CI conjunto e do aceite operacional do executor e do retorno.
+
 ## HML — sucessora com correção de Condições de Pagamento
 
 A correção da #800 passou no CI de `4dde1995`. A candidata sucessora preserva os marcadores de leitura de Fornecedores e Preços HTTP. CI da sucessora, pacote, recebimento, SHA servido e aceite têm recibos próprios.
