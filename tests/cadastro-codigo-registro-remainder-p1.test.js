@@ -53,8 +53,10 @@ test('P1 Object.assign no CodigoField: ANTES aceito; DEPOIS rejeitado (não masc
 test('mutação externa (fora do CodigoField) permanece visível após remainder', () => {
   const original = read(TABELA);
   const clean = cadastroCodigoRegistroRemainder(TABELA, original);
+  const target = 'placeholder="Ex.: Atacado SP, Varejo Nacional…"';
+  assert.equal(original.split(target).length - 1, 1);
   const external = original.replace(
-    'placeholder="Ex: Atacado SP, Varejo Nacional"',
+    target,
     'placeholder="Ex: FORGED_EXTERNAL"',
   );
   const normalizedExternal = cadastroCodigoRegistroRemainder(TABELA, external);
