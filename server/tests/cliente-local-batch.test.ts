@@ -120,6 +120,37 @@ test('canonical local batch: CAS, rollback, replay rejection, permissions and fi
       assert.equal(restored.id, created.data[0].id);
       assert.equal(restored.ativo, true);
     });
+    await t.test('restore rejects a duplicate active address without changing records or audit', async () => {
+      const data = {
+        nome: 'Local sintetico A', cep: '00123456', logradouro: 'Rua restauracao', numero: '52',
+        bairro: 'Bairro sintetico', cidade: 'Cidade sintetica', uf: 'SP', pais: 'BRASIL',
+        finalidades: [{ finalidade: 'ENTREGA', principal: false }],
+      };
+      const a = await service.create(ctx, ID.clientePjA, data);
+      await service.softDelete(ctx, ID.clientePjA, a.id);
+      const b = await service.create(ctx, ID.clientePjA, {
+        ...data, nome: 'Local sintetico B', logradouro: 'RUA RESTAURACAO',
+      });
+      const state = async () => ({
+        active: await snapshot(),
+        inactive: await service.list(ctx, ID.clientePjA, { ativo: false }),
+        audits: await countAudit(),
+      });
+      const before = await state();
+      await assert.rejects(service.restore(ctx, ID.clientePjA, a.id), {
+        statusCode: 409, code: 'POSSIBLE_DUPLICATE',
+      });
+      assert.deepEqual(await state(), before);
+
+      await service.softDelete(ctx, ID.clientePjA, b.id);
+      const audits = await countAudit();
+      const restored = await service.restore(ctx, ID.clientePjA, a.id);
+      assert.equal(restored.id, a.id);
+      assert.equal(restored.ativo, true);
+      assert.equal(await countAudit(), audits + 1);
+      assert.deepEqual((await snapshot()).data.filter(x => x.id === a.id || x.id === b.id)
+        .map(x => x.id), [a.id]);
+    });
     await t.test('migration review stores partial components inactive without fake country, and cannot restore', async () => {
       const payload={nome:'',cep:'01310100',logradouro:'Rua sintetica parcial',numero:'',bairro:'Bairro',cidade:'Cidade',uf:'SP',pais:'',
         origem:'MIGRACAO',legacy_id:'ClientesObras:00001:002:003',source_system:'SYNTHETIC_NATIVE',migration_batch:'synthetic-review',

@@ -331,7 +331,8 @@ export class InMemoryClienteLocalRepository implements ClienteLocalRepository {
     _executor?: DbQueryExecutor,
   ) {
     const current = await this.get(scope, localId);
-    if (!current) return null;
+    if (!current || current.ativo) return null;
+    this.assertNoDuplicate(scope, current.endereco_fingerprint, localId);
     const next = {
       ...current,
       ativo: true,

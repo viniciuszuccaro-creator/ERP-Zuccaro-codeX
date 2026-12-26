@@ -350,7 +350,10 @@ export class PostgresClienteLocalRepository implements ClienteLocalRepository {
   ): Promise<ClienteLocal | null> {
     if (!executor) return this.db.withTransaction(q => this.restore(scope, localId, actorId, q));
     await this.lockCliente(executor, scope);
-    const result = await (executor ?? this.db).query(
+    const current = await this.get(scope, localId, executor);
+    if (!current || current.ativo) return null;
+    await this.assertNoDuplicate(executor, scope, current.endereco_fingerprint, localId);
+    const result = await executor.query(
       `UPDATE cliente_locais SET ativo=true, updated_by=$1
        WHERE group_id=$2 AND cliente_id=$3 AND id=$4 AND ativo=false`,
       [actorId ?? null, scope.groupId, scope.clienteId, localId],
