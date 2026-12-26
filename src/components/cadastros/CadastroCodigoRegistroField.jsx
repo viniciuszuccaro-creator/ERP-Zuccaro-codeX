@@ -11,6 +11,9 @@ import { Label } from '@/components/ui/label';
  * @param {{ value?: string|number|null, hasId?: boolean, action: string, entityId?: string|number|null, idOnly?: boolean }} props
  */
 export default function CadastroCodigoRegistroField({ value, hasId, action, entityId, idOnly = false }) {
+  const instanceId = React.useId();
+  const codeId = `${instanceId}-codigo-de-registro`;
+  const technicalId = `${instanceId}-id-tecnico`;
   const idAction = typeof action === 'string' && action.startsWith('codigo-registro-')
     ? action.replace('codigo-registro-', 'id-tecnico-')
     : (typeof action === 'string' && action.startsWith('id-tecnico-')
@@ -27,8 +30,8 @@ export default function CadastroCodigoRegistroField({ value, hasId, action, enti
     }
     return (
       <div>
-        <Label htmlFor="cadastrocodigoregi-id-tecnico">ID técnico</Label>
-        <Input id="cadastrocodigoregi-id-tecnico"
+        <Label htmlFor={technicalId}>ID técnico</Label>
+        <Input id={technicalId}
           value={String(entityId)}
           readOnly
           disabled
@@ -44,8 +47,8 @@ export default function CadastroCodigoRegistroField({ value, hasId, action, enti
     return (
       <div className="space-y-3">
         <div>
-          <Label htmlFor="cadastrocodigoregi-codigo-de-registro">Código de registro</Label>
-          <Input id="cadastrocodigoregi-codigo-de-registro"
+          <Label htmlFor={codeId}>Código de registro</Label>
+          <Input id={codeId}
             value={value != null && value !== '' ? String(value) : ''}
             readOnly
             disabled
@@ -56,8 +59,8 @@ export default function CadastroCodigoRegistroField({ value, hasId, action, enti
         </div>
         {entityId != null && String(entityId).trim() !== '' ? (
           <div>
-            <Label htmlFor="cadastrocodigoregi-id-tecnico-2">ID técnico</Label>
-            <Input id="cadastrocodigoregi-id-tecnico-2"
+            <Label htmlFor={technicalId}>ID técnico</Label>
+            <Input id={technicalId}
               value={String(entityId)}
               readOnly
               disabled

@@ -61,7 +61,22 @@ test('legacy MASTER_CODE readonly rendering remains equivalent by default', () =
   for (const props of [{ action: 'codigo-registro-synthetic' },
     { action: 'codigo-registro-synthetic', hasId: true, entityId: '0007', value: '000012' },
     { action: 'codigo-registro-synthetic', hasId: true, entityId: 0, value: 0 },
-    { action: 'synthetic', hasId: true, entityId: null, value: '' }]) assert.equal(markup(after, props), markup(before, props));
+    { action: 'synthetic', hasId: true, entityId: null, value: '' }]) {
+    const html = markup(after, props);
+    const controlIds = [...html.matchAll(/<input id="([^"]+)"/g)].map(match => match[1]);
+    const labelIds = [...html.matchAll(/<label for="([^"]+)"/g)].map(match => match[1]);
+    assert.equal(controlIds.length, (html.match(/<input/g) || []).length);
+    assert.deepEqual(labelIds, controlIds);
+    const withoutAssociations = html.replace(/(<label) for="[^"]+"|(<input) id="[^"]+"/g,
+      (_, label, input) => label || input);
+    assert.equal(withoutAssociations, markup(before, props));
+  }
+  const together = renderToStaticMarkup(React.createElement('div', null,
+    React.createElement(after, { action: 'codigo-registro-synthetic', hasId: true, entityId: 'a' }),
+    React.createElement(after, { action: 'codigo-registro-synthetic', hasId: true, entityId: 'b' })));
+  const ids = [...together.matchAll(/<input id="([^"]+)"/g)].map(match => match[1]);
+  assert.equal(ids.length, 4);
+  assert.equal(new Set(ids).size, ids.length);
   assert.doesNotMatch(read(fieldPath), /localStorage|sessionStorage|fetch\(|InvokeLLM|createInContext|updateInContext/);
 });
 
