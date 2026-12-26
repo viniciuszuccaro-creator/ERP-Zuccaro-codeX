@@ -828,3 +828,15 @@ Reservados: runtimeBackend, httpApiClient, router meta, comercialClienteLocalObr
 | Coordenação | Renumerado **025→029** (colisão com #50/#92 025–028) |
 | Próximo | Produto frontendHttp piloto **ou** promoção snapshot; sem CRM paralelo |
 Reservados: migration 029, comercialCondicaoSnapshot, orcamento/pedido services+repos+types, router meta, comercialCondicaoHttpUiPolicy, OrcamentosTab, PedidoCanonicoPanel, testes snapshot/UI/stubs. Sem Codex/#104/#48, sem merge/VPS. Meta preserva Pedido backend HTTP is active.
+
+## Notas preservadas da PR #127
+
+## LOTE CURSOR — Produto frontendHttp piloto (pós-#126) (2026-09-29T15:55Z)
+| Implementado | **SIM** — piloto HTTP Produto + picker Orçamento/Pedido fail-closed; sem migration |
+| Testado | **SIM** — client/policy + http-api-client + runtime03/04/07b PASS; typecheck PASS |
+| Base | `#126` tip `2e221def` (`cursor/comercial360-onda3-condicao-snapshot-392b`) |
+| Branch | `cursor/comercial360-onda3-produto-http-392b` |
+| Draft PR | **#127** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/127 — `gh pr create` → `Resource not accessible by integration` |
+| Abrir PR | https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-condicao-snapshot-392b...cursor/comercial360-onda3-produto-http-392b?expand=1 |
+| Próximo | promoção snapshot **ou** pickers legados; sem Codex/#104/#48 |
+Reservados: runtimeBackend, httpApiClient (`produtos`), router meta (Pedido backend HTTP is active), comercialProdutoHttpUiPolicy, OrcamentosTab, PedidoCanonicoPanel, testes client/policy/runtime03/07b, docs R03. Sem merge/VPS.
