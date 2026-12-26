@@ -97,14 +97,16 @@ test('formulario fiscal usa validade backend e nao serializa senha/arquivo em co
   const path = 'src/components/fiscal/ConfigFiscalAutomatica.jsx';
   const source = readFileSync(path, 'utf8');
   const ast = ts.createSourceFile(path, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.JSX);
-  let initial, derived, mutation;
+  let initial, reloaded, derived, mutation;
   function visit(node) {
     if (ts.isVariableDeclaration(node) && node.name.getText(ast) === '[fiscalFormData, setFormData]') initial = node.initializer.arguments[0].getText(ast);
+    if (ts.isCallExpression(node) && node.expression.getText(ast) === 'setFormData'
+      && ts.isObjectLiteralExpression(node.arguments[0]) && !reloaded) reloaded = node.arguments[0].getText(ast);
     if (ts.isVariableDeclaration(node) && node.name.getText(ast) === 'formData') derived = node.initializer.getText(ast);
     if (ts.isPropertyAssignment(node) && node.name.getText(ast) === 'mutationFn') mutation = node.initializer.getText(ast);
     ts.forEachChild(node, visit);
   }
-  visit(ast); assert.ok(initial && derived && mutation);
+  visit(ast); assert.ok(initial && reloaded && derived && mutation);
   const config = { id: 'fixture', senha_certificado: 'SYNTHETIC_PASSWORD_NOT_OPERATIONAL', api_key: 'SYNTHETIC_API_KEY_NOT_OPERATIONAL', data_validade_certificado: '2000-01-01' };
   const state = new Function('config', `return (${initial});`)(config);
   assert.equal(Object.hasOwn(state, 'senha_certificado'), false);
@@ -114,17 +116,63 @@ test('formulario fiscal usa validade backend e nao serializa senha/arquivo em co
   const exports = {};
   new Function('exports', ts.transpileModule(readFileSync('src/components/lib/sanitizeOnWrite.jsx', 'utf8'), {
     compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText)(exports);
-  let saved;
-  const env = { formData, certificate: metadata, certificateQuery: { isSuccess: true, isFetching: false },
+  let saved, readEmpresa;
+  const saveScope = {};
+  const env = { saveScope, activeSaveScope: { current: saveScope }, formData, certificate: metadata, certificateQuery: { isSuccess: true, isFetching: false },
     config, empresaId: expected.empresaId, groupId: expected.groupId, empresa: {}, sanitizeAuditPayload: exports.sanitizeAuditPayload,
-    base44: { entities: { ConfigFiscalEmpresa: { update: async (_id, data) => { saved = data; return { id: 'fixture' }; } } } } };
-  const run = new Function(...Object.keys(env), `return (${mutation});`)(...Object.values(env));
-  await run();
+    base44: { entities: { Empresa: { get: id => readEmpresa(id) }, ConfigFiscalEmpresa: { update: async (_id, data) => { saved = data; return { id: 'fixture' }; } } } } };
+  const run = () => new Function(...Object.keys(env), `return (${mutation});`)(...Object.values(env))();
+  const currentCompany = regime_tributario => ({ id: env.empresaId, group_id: env.groupId, regime_tributario });
+  readEmpresa = async () => { throw new Error('offline'); };
+  await assert.rejects(run(), /Não foi possível consultar/);
+  assert.equal(saved, undefined);
+  readEmpresa = async () => ({ ...currentCompany('Lucro Real'), group_id: 'other' });
+  await assert.rejects(run(), /confirmar a empresa no grupo/);
+  assert.equal(saved, undefined);
+  readEmpresa = async () => {
+    env.activeSaveScope.current = {};
+    return currentCompany('Lucro Real');
+  };
+  await assert.rejects(run(), /O contexto mudou/);
+  assert.equal(saved, undefined);
+  env.activeSaveScope.current = saveScope;
+  env.empresa = currentCompany('Simples Nacional');
+  for (const regime of [undefined, null, '', 'Não informado']) {
+    readEmpresa = async () => currentCompany(regime);
+    await assert.rejects(run(), /Confirme o regime tributário/);
+    assert.equal(saved, undefined);
+  }
+  for (const regime of ['Lucro Real', 'Lucro Presumido', 'Simples Nacional', 'MEI']) {
+    readEmpresa = async id => { assert.equal(id, env.empresaId); return currentCompany(regime); };
+    await run();
+    assert.equal(saved.regime_tributario, regime);
+  }
   assert.equal(Object.hasOwn(saved, 'senha_certificado'), false);
   assert.equal(Object.hasOwn(saved, 'arquivo_certificado'), false);
   const history = JSON.stringify(saved.historico_alteracoes.at(-1));
   assert.equal(history.includes('SYNTHETIC_PASSWORD_NOT_OPERATIONAL'), false);
   assert.equal(history.includes('SYNTHETIC_API_KEY_NOT_OPERATIONAL'), false);
+  const fiscalValues = {
+    ambiente_nfe: 'Produção',
+    aliquota_padrao_icms: 0,
+    aliquota_padrao_pis: 0,
+    aliquota_padrao_cofins: 0,
+    aliquota_padrao_iss: 0,
+  };
+  env.formData = { ...formData, ...fiscalValues };
+  const create = env.base44.entities.ConfigFiscalEmpresa.update;
+  env.base44.entities.ConfigFiscalEmpresa.create = data => create(undefined, data);
+  env.config = null;
+  await run();
+  const created = { id: 'reopened', ...saved, ambiente: 'Homologação' };
+  env.config = created;
+  for (const hydration of [initial, reloaded]) {
+    const reopened = new Function('config', `return (${hydration});`)(created);
+    env.formData = new Function('fiscalFormData', 'certificate', `return (${derived});`)(reopened, metadata);
+    await run();
+    assert.deepEqual(Object.fromEntries(Object.keys(fiscalValues).map(key => [key, saved[key]])), fiscalValues);
+  }
+
 });
 
 function panelUpload(env) {
