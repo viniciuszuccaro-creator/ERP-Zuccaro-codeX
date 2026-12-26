@@ -111,3 +111,17 @@
 3. **Obras:** alinhar entrada única de criação/edição de Obra (no contexto do Cliente / Central 360) consumindo `/api/v1/clientes/:clienteId/obras` e reutilizando exclusivamente `cliente_locais`.
 4. **Contas a Receber (`ContasReceberTab.jsx` / `ContaReceberForm.jsx`):** aguardar montagem oficial do contrato HTTP de títulos, baixas parciais, quitação e estorno (com idempotência e RBAC granular) antes de ligar escrita HTTP na UI.
 5. **Clientes — extras logísticos de `GerenciarEnderecosClienteForm.jsx`:** decidir se `horario_inicio`, `horario_fim`, `contato_nome`, `contato_telefone`, `tipo_descarga`, `janela_entrega_preferencial` e `mapa_url` entram em extensão de `cliente_locais` ou permanecem explicitamente bloqueados (`422`) em modo HTTP.
+
+### Fornecedores — contrato de edição para revisão
+
+A primeira entrega de edição usa os campos já persistidos no mestre de Grupo. O detalhe HTTP da #657 é a referência de leitura. O contrato proposto mantém as operações de importação e reversão vinculadas ao manifesto.
+
+| Operação | Regra de destino e verificação |
+| --- | --- |
+| Atualizar fornecedor existente | `PATCH /api/v1/fornecedores/:id`, com permissão `Cadastros.fornecedor.editar` no Grupo e revisão esperada obrigatória. Validar os campos informados e a combinação final dos valores. Conferir revisão e Grupo na mesma transação da escrita. Retornar conflito para revisão antiga e reler por ID com nova sessão. |
+| Campos já persistidos | Começar por nomes, contato, classificação e endereços já definidos no mestre. Preservar finalidades e valores omitidos do PATCH. Identidade legada, Grupo e procedência ficam protegidos pelo servidor. A mudança de situação usa a permissão correspondente. |
+| Auditoria e reexecução | Registrar ator, revisão e campos alterados na mesma transação. Proteger dados pessoais no registro de auditoria. Repetir a carga de origem depois de uma edição e comprovar preservação do valor editado. |
+| Criar fornecedor operacional | O schema candidato exige `origem=MIGRACAO`, identidade legada e lote. Antes do POST geral, revisar a evolução desse schema para separar criação operacional de importação e reservar o código de forma atômica no Grupo. |
+| Fiscal e bancário | Campos fiscais e bancários ausentes continuam na matriz de conciliação privada. Antes do mapeamento, confirmar finalidade, fonte, armazenamento e permissão de leitura e alteração por campo. |
+
+Codex fecha o contrato e a evolução do schema. Antigravity liga o formulário oficial após o contrato. HD Externo comprova os campos da fonte e executa o aceite em clone.

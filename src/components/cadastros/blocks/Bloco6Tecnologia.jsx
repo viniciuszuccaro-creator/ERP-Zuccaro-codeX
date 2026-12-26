@@ -36,12 +36,11 @@ function filterTiles(tiles, searchTerm) {
 export default function Bloco6Tecnologia({ allCounts, isLoading, searchTerm = "", missingCounts = [] }) {
   const { openWindow } = useWindow();
   const { hasPermission, isLoading: permissionsLoading } = usePermissions();
-  const { empresaAtual, grupoAtual, createInContext, isLoading: contextoLoading } = useContextoVisual();
+  const { empresaAtual, grupoAtual, createInContext, isLoading: contextoLoading, contextoValido } = useContextoVisual();
   const { user } = useUser();
   const { toast } = useToast();
   const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
   const empresaId = empresaAtual?.id || null;
-  const contextoValido = Boolean(groupId || empresaId);
   const contextoCarregando = Boolean(contextoLoading || permissionsLoading);
 
   const missingSet = new Set(Array.isArray(missingCounts) ? missingCounts : []);
