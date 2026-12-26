@@ -8666,3 +8666,10 @@ Remarge #353 ← Codex `e916d467` em `8d0580e1` (branch Codex intacta). Parecer 
 Pacote indep.: `RegiaoAtendimentoForm` — reopen HTTP `updated_at`, `mapRegiaoToForm` anti-wipe aninhados, boundId no submit. Testes `cursor-regiao-reopen` 8 PASS. Sem deploy/carga/merge main.
 (2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #517
+
+## CURSOR — UsuarioForm escopo (2026-11-05 America/Sao_Paulo)
+- Branch `cursor/cadastros-usuario-form-scope-392b` ← #401 tip `b888b2c00`.
+- PerfilAcesso via filterInContext (padrão CentralPerfis/UsuariosTab); pin identidade com transforms autorizados.
+- Paralelo #516 CentroOperacao tip `e7816afa1` aguarda CI. Sem FF #401. Homolog BLOCKED.

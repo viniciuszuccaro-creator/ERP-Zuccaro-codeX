@@ -19003,3 +19003,14 @@ Correção no existente: `mapRegiaoToForm` + versão `updated_at ?? updated_date
 Próximo independente (sem esperar leitores): continua matriz — HistóricoProdutos ainda `filterInContext("Pedido")` em HTTP; OperadorCaixa/CondicaoComercialForm sem reopen canônico. Coordenar leitores com Codex quando publicar.
 (Atualizado 2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #517
+
+## CURSOR — UsuarioForm escopo multiempresa (2026-11-05 America/Sao_Paulo)
+| **Branch / PR** | `cursor/cadastros-usuario-form-scope-392b` |
+| **Base** | #401 tip `b888b2c00` |
+| **Delta** | UsuarioForm · PerfilAcesso via filterInContext; enabled contexto; erro ≠ zero |
+| **Identidade** | transforms autorizados Usuario (base44→filterInContext) |
+| **Testes** | `cadastros-usuario-form-scope` + identidade — PASS local |
+| **Paralelos** | #511–#515 SUCCESS · #516 pin tip `e7816afa1`/`f285614d2` aguarda CI |
+| Fora | FF #401 · merge/deploy · dados reais |
