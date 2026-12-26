@@ -4417,3 +4417,8 @@ Nuvem — contraprova da #601 (7704991271), sobre #772 em `d9c3d69f`. Preservar 
 
 ## Comercial 360 — nova baixa após estorno em 14/12/2026
 Nuvem — contraprova da #601 (7705444477), sobre #773 em `b672ae54b`. Guardar o identificador na falha de leitura e encerrar a pendência após estorno confirmado do evento correspondente. Validar revisão e CI do recorte antes de compor a sequência #768 → #771 → #772 → #773 e a correção do estorno. HD Externo aguarda candidata integrada. R2 segue em decisão própria.
+
+## Notas preservadas da PR #780
+
+## Comercial 360 — baixa após alternar parcelas em 14/12/2026
+Nuvem — fila da #601 (7706742730), sobre #775 `1a2c819df`. Validar o SHA que mantém os eventos de baixa por parcela/valor e preserva pendências quando muda apenas a permissão de estorno. Compor a cadeia financeira apenas depois da regressão e do CI. HD Externo aguarda a candidata oficial, sem operação nesta rodada.

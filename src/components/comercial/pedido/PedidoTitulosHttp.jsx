@@ -62,7 +62,7 @@ export default function PedidoTitulosHttp({ pedido, onTitulosStateChange = null 
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const active = useRef(null);
-  const pending = useRef(null);
+  const pending = useRef(new Map());
   const lastScopeKey = useRef(null);
   const notifyState = (next) => {
     if (typeof onTitulosStateChange === 'function') onTitulosStateChange(next);
@@ -75,11 +75,10 @@ export default function PedidoTitulosHttp({ pedido, onTitulosStateChange = null 
   const canPay = allowed && hasPermission('Financeiro', 'contas_receber', 'baixar');
   const canReverse = canView && hasPermission('Financeiro', 'contas_receber', 'estornar');
   useEffect(() => {
-    const scopeKey = [pedido.id, groupId, pedido.empresa_id, session?.token, session?.actorId, session?.groupId, session?.empresaId, canReverse].join('|');
+    const scopeKey = JSON.stringify([pedido.id, groupId, pedido.empresa_id, session?.token, session?.actorId, session?.groupId, session?.empresaId]);
     const clear = () => {
       active.current?.abort();
       active.current = null;
-      pending.current = null;
       setRows(null);
       resetEvents();
       setCatalog(null);
@@ -89,12 +88,18 @@ export default function PedidoTitulosHttp({ pedido, onTitulosStateChange = null 
       setMessage('');
       notifyState({ status: 'idle', titulos: null });
     };
-    if (lastScopeKey.current !== null && lastScopeKey.current !== scopeKey) {
+    // A permission refresh invalidates the view, but not an uncertain payment in the same session.
+    if (lastScopeKey.current !== null) {
+      if (lastScopeKey.current !== scopeKey) pending.current.clear();
       clear();
     }
     lastScopeKey.current = scopeKey;
-    window.addEventListener(HTTP_CONTEXT_CHANGED, clear);
-    return () => { window.removeEventListener(HTTP_CONTEXT_CHANGED, clear); active.current?.abort(); active.current = null; };
+    const onContextChange = () => {
+      if (!sameScope(session, readErpHttpSession())) pending.current.clear();
+      clear();
+    };
+    window.addEventListener(HTTP_CONTEXT_CHANGED, onContextChange);
+    return () => { window.removeEventListener(HTTP_CONTEXT_CHANGED, onContextChange); active.current?.abort(); active.current = null; };
   }, [pedido.id, groupId, pedido.empresa_id, session?.token, session?.actorId, session?.groupId, session?.empresaId, canReverse]);
 
   const applyTitulosRows = (nextRows) => {
@@ -187,11 +192,20 @@ export default function PedidoTitulosHttp({ pedido, onTitulosStateChange = null 
     const parcela = Number(payment.parcela);
     if (!rows?.some(row => Number(row.parcela) === parcela && hasOpenOfficialSaldo(row))) return;
     const key = JSON.stringify([parcela, valor]);
-    if (pending.current?.key !== key) pending.current = { key, parcela, evento: crypto.randomUUID() };
-    run((api, options) => api.baixarTitulo(pedido.id, { parcela, valor, evento: pending.current.evento }, options), result => {
-      pending.current = null;
+    run(async (api, options) => {
+      const evento = pending.current.get(key) ?? crypto.randomUUID();
+      pending.current.set(key, evento);
+      const result = await api.baixarTitulo(pedido.id, { parcela, valor, evento }, options);
+      const target = Array.isArray(result?.titulos) && result.titulos.find(row => row?.pedido_id === pedido.id && row.parcela === parcela);
+      if (typeof result?.replay !== 'boolean' || !target ||
+          !['baixa_parcial', 'quitado'].includes(resolveTituloRowSummary(target).estado)) {
+        throw Error('BAIXA_INVALIDA');
+      }
+      return { evento, titulos: result.titulos };
+    }, ({ evento, titulos }) => {
+      if (!applyTitulosRows(titulos) || pending.current.get(key) !== evento) return;
+      pending.current.delete(key);
       setPayment({ parcela: '', valor: '' });
-      applyTitulosRows(result.titulos);
     });
   };
   const selected = page?.baixas.find(item => item.evento === eventId && !item.estornado);
@@ -232,9 +246,11 @@ export default function PedidoTitulosHttp({ pedido, onTitulosStateChange = null 
         return { fresh: null, replay: receipt.replay };
       }
     }, ({ fresh, replay }) => {
-      if (pending.current?.parcela === parcela && pending.current.evento === evento) {
-        pending.current = null;
-        setPayment({ parcela: '', valor: '' });
+      const key = JSON.stringify([parcela, valor]);
+      if (pending.current.get(key) === evento) {
+        pending.current.delete(key);
+        setPayment(draft => Number(draft.parcela) === parcela && draft.valor.trim().replace(',', '.') === valor
+          ? { parcela: '', valor: '' } : draft);
       }
       const target = Array.isArray(fresh) && fresh.find(row => row?.pedido_id === pedido.id && row.parcela === parcela);
       if (target && resolveTituloRowSummary(target).estado !== 'indisponivel' && applyTitulosRows(fresh)) {

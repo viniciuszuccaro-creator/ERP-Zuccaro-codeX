@@ -2974,3 +2974,8 @@ Uma baixa sintética de R$ 40 devolveu HTTP 502 após ser registrada. Uma consul
 
 ## Comercial 360 — nova baixa após estorno em 14/12/2026
 O estorno confirmado encerra a pendência de baixa somente quando se refere ao mesmo evento. Em dois cenários sintéticos, o reenvio gerava replay indevido antes da correção. Após o ajuste, uma nova baixa do mesmo valor gerou outro evento e deixou saldo de R$ 60, com ou sem falha na releitura. Seis testes Chromium passaram com API simulada.
+
+## Notas preservadas da PR #780
+
+## Comercial 360 — baixa após alternar parcelas em 14/12/2026
+A baixa mantém uma tentativa pendente por parcela e valor no contexto do pedido. No ensaio sintético, ao gravar R$ 40 na primeira parcela com resposta perdida, falhar na segunda e reenviar na primeira, o mesmo evento deixa saldos de R$ 60 e R$ 100. A mudança isolada da permissão de estorno preserva a identidade da baixa. O estorno confirmado permite nova baixa sem apagar o rascunho de outra parcela.
