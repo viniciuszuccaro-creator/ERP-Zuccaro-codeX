@@ -19003,3 +19003,20 @@ Correção no existente: `mapRegiaoToForm` + versão `updated_at ?? updated_date
 Próximo independente (sem esperar leitores): continua matriz — HistóricoProdutos ainda `filterInContext("Pedido")` em HTTP; OperadorCaixa/CondicaoComercialForm sem reopen canônico. Coordenar leitores com Codex quando publicar.
 (Atualizado 2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #514
+
+## Notas preservadas da PR #514
+## CURSOR — #514 StatusOrigem CI SUCCESS (2026-11-05 America/Sao_Paulo)
+| **Branch / PR** | `cursor/cadastros-status-origem-scope-392b` = **#514** |
+| **Tip CI SUCCESS** | `b9a3b8478` · 6/6 |
+| **Delta** | StatusOrigemPedido100 · filterInContext · KPI fail-closed |
+| **Paralelos** | #511–#513 · #507–#510 |
+| Fora | FF #401 sem aceite · merge/deploy |
+## CURSOR — StatusOrigemPedido100 escopo multiempresa (2026-11-05 America/Sao_Paulo)
+| **Branch / PR** | `cursor/cadastros-status-origem-scope-392b` |
+| **Base** | #401 tip `b888b2c00` |
+| **Delta** | StatusOrigemPedido100 · filterInContext + KPI fail-closed (erro≠0; % nulo se indisponível) |
+| **Testes** | `tests/cadastros-status-origem-scope.test.js` |
+| **Paralelos** | #511–#513 CI SUCCESS |
+| Fora | FF #401 · merge/deploy · dados reais |

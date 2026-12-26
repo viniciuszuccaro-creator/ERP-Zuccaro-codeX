@@ -8666,3 +8666,14 @@ Remarge #353 ← Codex `e916d467` em `8d0580e1` (branch Codex intacta). Parecer 
 Pacote indep.: `RegiaoAtendimentoForm` — reopen HTTP `updated_at`, `mapRegiaoToForm` anti-wipe aninhados, boundId no submit. Testes `cursor-regiao-reopen` 8 PASS. Sem deploy/carga/merge main.
 (2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #514
+
+## Notas preservadas da PR #514
+## CURSOR — #514 CI SUCCESS StatusOrigem (2026-11-05 America/Sao_Paulo)
+- Tip `b9a3b8478` · 6/6 CI SUCCESS.
+- Sem FF #401. Homolog BLOCKED.
+## CURSOR — StatusOrigemPedido100 escopo (2026-11-05 America/Sao_Paulo)
+- Branch `cursor/cadastros-status-origem-scope-392b` ← #401.
+- Widget status: listagens escopadas; completude não fabrica 100% sob erro/sem contexto.
+- Paralelos #511–#513. Sem FF #401. Homolog BLOCKED.
