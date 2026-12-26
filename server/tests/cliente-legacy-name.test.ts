@@ -109,6 +109,34 @@ for (const mode of ['pglite', 'postgres'] as const) test(
         await assert.rejects(service.correctInactiveLegacyName(ctx, command), { code: 'LEGACY_NAME_CORRECTION_CONFLICT' });
         const records = (await audit.listByEntity('Cliente', command.id)).filter(e => e.action === 'update');
         assert.equal(records.length, 2);
+        for (const [operationId, reversalId] of [
+          ['aaaaaaaa-1111-4111-8111-111111111111', 'cccccccc-3333-4333-8333-333333333333'],
+          ['BBBBBBBB-2222-4222-8222-222222222222', 'dddddddd-4444-4444-8444-444444444444'],
+        ] as const) {
+          const alternate = operationId === operationId.toLowerCase() ? operationId.toUpperCase() : operationId.toLowerCase();
+          const current = await snapshot(); assert.ok(current);
+          const correction = { ...command, operationId, expectedFingerprint: legacyNameFingerprint(current) };
+          const result = await service.correctInactiveLegacyName(ctx, correction);
+          const corrected = await snapshot(); assert.ok(corrected);
+          assert.deepEqual(corrected, { ...current, nome: correction.correctedName, updated_at: corrected.updated_at });
+          assert.equal(result.fingerprint, legacyNameFingerprint(corrected));
+          const history = await audit.listByEntity('Cliente', command.id);
+          assert.ok(history.some(e => (e.afterData as { operationId?: string })?.operationId === operationId));
+          writeTransactions.clear();
+          assert.equal((await service.correctInactiveLegacyName(ctx, correction)).reused, true);
+          await assert.rejects(service.correctInactiveLegacyName(ctx, { ...correction, operationId: alternate,
+            expectedFingerprint: result.fingerprint, correctedName: 'SYNTHETIC DIFFERENT LABEL' }),
+          { code: 'LEGACY_NAME_CORRECTION_CONFLICT' });
+          assert.equal(writeTransactions.size, 0);
+          assert.deepEqual(await snapshot(), corrected);
+          assert.equal((await audit.listByEntity('Cliente', command.id)).length, history.length);
+          const undo = { ...reverse, operationId: reversalId, originalOperationId: alternate, expectedFingerprint: result.fingerprint };
+          assert.equal((await service.correctInactiveLegacyName(ctx, undo)).active, false);
+          assert.equal((await service.correctInactiveLegacyName(ctx, undo)).reused, true);
+          const restored = await snapshot(); assert.ok(restored);
+          assert.deepEqual(restored, { ...current, updated_at: restored.updated_at });
+          assert.equal((await audit.listByEntity('Cliente', command.id)).length, history.length + 1);
+        }
       });
       await t.test('outside edits prevent reversal instead of overwriting them', async () => {
         const current = await snapshot(); assert.ok(current);

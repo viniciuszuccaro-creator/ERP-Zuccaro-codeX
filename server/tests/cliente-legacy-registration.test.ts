@@ -76,6 +76,44 @@ test('registration enrichment: canonical PGlite transaction, synthetic data only
       assert.equal((await audit.listByEntity('Cliente', command.id)).filter(e => e.action === 'update').length, 2);
       await assert.rejects(enrich(ctx, command), { code: 'LEGACY_ENRICHMENT_CONFLICT' });
     });
+    for (const [operationId, reversalId] of [
+      ['aaaaaaaa-1111-4111-8111-111111111111', 'cccccccc-3333-4333-8333-333333333333'],
+      ['BBBBBBBB-2222-4222-8222-222222222222', 'dddddddd-4444-4444-8444-444444444444'],
+    ] as const) {
+      await t.test(`registration reversal respects UUID case variants of ${operationId}`, async subtest => {
+        const alternate = operationId === operationId.toLowerCase() ? operationId.toUpperCase() : operationId.toLowerCase();
+        const current = await snapshot(); assert.ok(current);
+        const apply = { ...command, operationId, expectedFingerprint: legacyNameFingerprint(current) };
+        const result = await enrich(ctx, apply);
+        const enriched = await snapshot(); assert.ok(enriched);
+        assert.deepEqual(enriched, { ...current, inscricao_estadual: apply.inscricaoEstadual, updated_at: enriched.updated_at });
+        assert.equal(result.fingerprint, legacyNameFingerprint(enriched));
+        const history = await audit.listByEntity('Cliente', command.id);
+        assert.ok(history.some(e => (e.afterData as { operationId?: string })?.operationId === operationId));
+
+        const update = subtest.mock.method(repo, 'update');
+        const append = subtest.mock.method(audit, 'append');
+        assert.equal((await enrich(ctx, apply)).reused, true);
+        const collision = { ...reverse, operationId: alternate, originalOperationId: operationId,
+          expectedFingerprint: result.fingerprint };
+        await assert.rejects(enrich(ctx, collision), { statusCode: 409, code: 'LEGACY_ENRICHMENT_CONFLICT' });
+        assert.equal(update.mock.callCount(), 0);
+        assert.equal(append.mock.callCount(), 0);
+        assert.deepEqual(await snapshot(), enriched);
+        assert.equal((await audit.listByEntity('Cliente', command.id)).length, history.length);
+
+        const undo = { ...collision, operationId: reversalId, originalOperationId: alternate };
+        const reverted = await enrich(ctx, undo);
+        assert.equal(reverted.reused, false);
+        const restored = await snapshot(); assert.ok(restored);
+        assert.deepEqual(restored, { ...current, updated_at: restored.updated_at });
+        assert.deepEqual(await enrich(ctx, undo), { ...reverted, reused: true });
+        assert.deepEqual(await snapshot(), restored);
+        assert.equal(update.mock.callCount(), 1);
+        assert.equal(append.mock.callCount(), 1);
+        assert.equal((await audit.listByEntity('Cliente', command.id)).length, history.length + 1);
+      });
+    }
     await t.test('intervening edit prevents reversal and preserves external field', async () => {
       const current = await snapshot(); assert.ok(current);
       const next = { ...command, operationId: randomUUID(), expectedFingerprint: legacyNameFingerprint(current) };
