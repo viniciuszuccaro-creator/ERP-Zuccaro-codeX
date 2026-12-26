@@ -11,7 +11,7 @@ Nao repetir login, extrair token, remover proxy ou procurar host/IP alternativo.
 Neste sandbox ainda NAO houve shell remoto, sync/teste, marcador ou preview.
 Alternativa concreta: recuperar o canal do executor original/IDE remoto fora dessa
 rota restrita, com UM escritor no mesmo Codespace. Solicitacao unica e provas no
-[HANDOFF atual](docs/HANDOFF_ATUAL.md#pos-login-autenticacao-concluida-e-limite-codespaces-2026-10-22).
+[HANDOFF atual](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/blob/fbe7bd5a340017895e7984417445b267dcbc4698/docs/HANDOFF_ATUAL.md#pos-login-autenticacao-concluida-e-limite-codespaces-2026-10-22).
 As referencias anteriores a dominio foraallowlist descrevem o diagnostico anterior,
 nao o atual403 de autorizacao. O roteiro abaixo continua receita, nao prova feita.
 
