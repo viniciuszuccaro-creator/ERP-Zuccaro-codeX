@@ -17,6 +17,25 @@ const hashes={
 };
 for(const [file,hash] of Object.entries(hashes))test(`${file}: unchanged executable except two exact query-filter conversions`,()=>{
   let source=portalIdentityRemainder(file,fs.readFileSync(file,'utf8'));
+  if (file.endsWith('/HubAtendimento.jsx')) {
+    for (const [current, previous] of [
+  [
+    "import { Link } from \"react-router-dom\";\nimport { createPageUrl } from \"@/utils\";\n",
+    ""
+  ],
+  [
+    "                    <Button asChild variant=\"outline\">\n                      <Link to={createPageUrl(\"Comercial\")}>Abrir Comercial para iniciar pedido</Link>\n                    </Button>\n",
+    "                    <Suspense fallback={<div className=\"h-32 rounded-md bg-slate-100 animate-pulse\" />}><CriarPedidoChat \n                      conversa={conversaSelecionada}\n                      clienteId={conversaSelecionada.cliente_id}\n                      onPedidoCriado={(pedido) => {\n                        setMensagemAtendente(`✅ Pedido ${pedido.numero_pedido} criado com sucesso! Valor: R$ ${pedido.valor_total?.toLocaleString('pt-BR')}`);\n                        setPainelLateralConteudo('info');\n                      }}\n                    /></Suspense>\n"
+  ],
+  [
+    "const GerarBoletoChat = React.lazy(() => import(\"@/components/chatbot/GerarBoletoChat\"));\n",
+    "const CriarPedidoChat = React.lazy(() => import(\"@/components/chatbot/CriarPedidoChat\"));\nconst GerarBoletoChat = React.lazy(() => import(\"@/components/chatbot/GerarBoletoChat\"));\n"
+  ]
+]) {
+      assert.equal(source.split(current).length - 1, 1);
+      source = source.replace(current, () => previous);
+    }
+  }
   if(file.endsWith('/ChatVendedor.jsx')){
     const after="queryClient.invalidateQueries({ queryKey: ['chat-cliente', clienteId] });";
     assert.equal(source.split(after).length-1,2);
@@ -119,4 +138,11 @@ test('actual chat success callbacks invalidate the producer key and not other cl
     assert.equal(notified,cleared);
     client.clear();
   }
+});
+
+test('pedido no atendimento encaminha ao fluxo comercial', () => {
+  const engine = fs.readFileSync('src/components/chatbot/IntentEngine.jsx', 'utf8');
+  const intent = engine.slice(engine.indexOf("case 'criar_pedido':"), engine.indexOf("case 'emitir_boleto':"));
+  assert.match(intent, /Comercial 360.*Novo Orçamento/);
+  assert.doesNotMatch(intent, /Pedido\.create/);
 });

@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { randomUUID } from 'node:crypto';
 import { once } from 'node:events';
+import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { localCrmFixture } from './helpers/crmFixture.ts';
 import { realCrmFixture } from './helpers/crmPostgresFixture.ts';
@@ -268,22 +269,50 @@ async function rehearseSettlement(f: Awaited<ReturnType<typeof realCrmFixture>>,
   const authId = randomUUID();
   const permissions = { Comercial: { pedidos: ['faturar'] }, Financeiro: { contas_receber: ['visualizar','baixar'] } };
   await f.admin.query('UPDATE profiles SET auth_user_id=$1,permissoes=$2 WHERE id=$3', [authId, permissions, ctx.actorId]);
+  const issuedTokens = new Set<string>();
+  const identityServer = createServer((req, res) => {
+    res.setHeader('Content-Type', 'application/json');
+    const user = { id: authId, email: 'financeiro@synthetic.invalid' };
+    if (req.method === 'POST' && req.url === '/auth/v1/token?grant_type=password') {
+      req.resume();
+      const token = randomUUID();
+      issuedTokens.add(token);
+      res.end(JSON.stringify({ access_token: token, token_type: 'bearer', expires_in: 3600, user }));
+    } else if (issuedTokens.has(req.headers.authorization?.replace(/^Bearer /, '') ?? '')) {
+      res.end(JSON.stringify(user));
+    } else {
+      res.statusCode = 401;
+      res.end('{}');
+    }
+  }).listen(0, '127.0.0.1');
+  await once(identityServer, 'listening');
+  const identityAddress = identityServer.address();
+  assert.ok(identityAddress && typeof identityAddress !== 'string');
   const config = loadConfig({ ERP_ENV: 'hml', DATABASE_URL: 'postgresql://synthetic@localhost/erp_test',
-    SUPABASE_URL: 'https://synthetic.invalid', SUPABASE_ANON_KEY: 'synthetic' });
+    SUPABASE_URL: `http://127.0.0.1:${identityAddress.port}`, SUPABASE_ANON_KEY: 'synthetic' });
   const { app } = createApp({ config, db: createPoolDbClient(f.data.pool!), authDb: f.admin,
     tenantContextEnabled: true, pedidoFinanceiroEnabled: true,
-    authFetchImpl: async () => Response.json({ id: authId }),
   });
   const listener = app.listen(0, '127.0.0.1');
   try {
     await once(listener, 'listening');
     const address = listener.address();
     assert.ok(address && typeof address !== 'string');
-    const url = `http://127.0.0.1:${address.port}/api/v1/pedidos/${orderId}`;
+    const origin = `http://127.0.0.1:${address.port}`;
+    const url = `${origin}/api/v1/pedidos/${orderId}`;
+    const login = async (): Promise<string> => {
+      const response = await fetch(origin + '/api/v1/auth/session', {
+        method: 'POST', headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ email: 'financeiro@synthetic.invalid', password: 'synthetic-only' }),
+      });
+      assert.equal(response.status, 200);
+      return (await response.json()).data.access_token;
+    };
+    let token = await login();
     const http = (path: string, body?: object, empresa = ctx.empresaId, authenticated = true) => fetch(url + path, {
       method: body ? 'POST' : 'GET', body: body && JSON.stringify(body), signal: AbortSignal.timeout(5000),
       headers: { 'x-group-id': ctx.groupId, 'x-empresa-id': empresa, 'content-type': 'application/json',
-        ...(authenticated ? { authorization: 'Bearer synthetic' } : {}) },
+        ...(authenticated ? { authorization: `Bearer ${token}` } : {}) },
     });
     const billing = { centro_custo_id: accounting[0], plano_contas_id: accounting[1] };
     const catalog = await http('/vinculos-contabeis');
@@ -332,14 +361,24 @@ async function rehearseSettlement(f: Awaited<ReturnType<typeof realCrmFixture>>,
       assert.equal(repeated.status, 200);
       assert.equal((await repeated.json()).data.replay, true);
     }
+    const originalToken = token;
+    issuedTokens.delete(originalToken);
+    const oldSession = await http('/titulos');
+    assert.equal(oldSession.status, 401);
+    token = await login();
+    assert.notEqual(token, originalToken);
     const reopened = await http('/titulos');
     assert.equal(reopened.status, 200);
     assert.deepEqual((await reopened.json()).data.map(({ pedido_id, parcela, saldo }: { pedido_id: string; parcela: number; saldo: string }) =>
       [pedido_id, parcela, saldo]), installments.map(part => [orderId, part.ordem, '0.00']));
+    const replayAfterLogin = await http('/titulos/baixa', { parcela: first.ordem, evento: 'partial', valor: '0.01' });
+    assert.equal(replayAfterLogin.status, 200);
+    assert.equal((await replayAfterLogin.json()).data.replay, true);
     assert.equal((await audit.listByEntity('FaturamentoPedido', orderId)).length, 1);
     assert.equal((await audit.listByEntity('RecebimentoPedido', orderId)).length, installments.length + 1);
   } finally {
-    await new Promise<void>((resolve, reject) => listener.close(error => error ? reject(error) : resolve()));
+    await Promise.all([listener, identityServer].map(server => new Promise<void>((resolve, reject) =>
+      server.close(error => error ? reject(error) : resolve()))));
   }
 }
 

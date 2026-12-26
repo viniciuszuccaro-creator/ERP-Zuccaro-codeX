@@ -62,7 +62,10 @@ export async function openCrmQuoteOrderWindow(row,{api,assertCurrent,scope,viewK
     onClose:()=>closeWindow(windowId),onConverter:async command=>{
       assertCurrent();
       const result=await api.oportunidades.convertOrcamentoToPedido(row.id,command);
-      assertCurrent(true);validateCrmQuoteOrderResult(row,result,scope);await invalidate();return result;
+      validateCrmQuoteOrderResult(row,result,scope);
+      await invalidate();
+      assertCurrent(true);
+      return result;
     }},{title:'CRM · Orçamento vinculado → Pedido',width:1000,height:780,uniqueKey:`crm-conversao-${viewKey}-${row.id}`});
   return windowId;
 }
