@@ -12329,3 +12329,23 @@ Checklist inicial:
 - Hint ARMADO/CORTE_DOBRA só com `requer_producao`; hint divergente → 422 `PEDIDO_TIPO_COMERCIAL_INVALIDO`.
 - Filtro list `tipoComercial`; auditoria inclui tipo; sem módulo paralelo.
 - **#45/#46:** CI SIM, MERGEABLE, marcadas **ready for review**; mesclado NÃO; #45 VPS/re-login BLOCKED humano.
+
+## Notas preservadas da PR #52
+
+## #52 STATUS REAL — Onda 4 Orçamento versionamento (2026-09-26T19:15Z)
+| Implementado | **SIM** — migration 027 + createVersion/listVersions |
+| Testado | **SIM** — onda4 + runtime08c/01 + regressão onda5 (78/78) |
+| CI | **SIM** — frontend+backend SUCCESS (`8999db83`) |
+| Mesclado | **NÃO** (empilhada #50→#51→#52) |
+## Comercial 360 / Onda 4 - versionamento Orçamento (2026-09-26T19:45Z)
+- Branch `cursor/comercial360-onda4-orcamento-versao-392b` (base #51).
+- Mesmo `numero`; `versao` incrementa; status `SUPERSEDIDO`; no máximo um `EM_ABERTO` por número/empresa.
+- RBAC `Comercial.orcamento.versionar`; rotas `GET/POST /api/v1/orcamentos/:id/versoes`.
+- Sem módulo paralelo; anexos/PDF/aprovação ficam para checkpoint seguinte da Onda 4.
+## #51 STATUS REAL — Onda 5 ck2 tipo comercial Pedido (2026-09-26T19:12Z)
+| Testado | **SIM** — policy/service/HTTP regressão onda5 + runtime01/09 |
+| CI | **SIM** — frontend+backend SUCCESS (`f26a5ae7`) |
+## Comercial 360 / Onda 5 ck2 - tipo comercial no Pedido (2026-09-26T19:12Z)
+## #50 STATUS REAL — Onda 5 Pedido origem/canal/idempotency (2026-09-26T19:12Z)
+| CI | **SIM** — frontend+backend SUCCESS (`79678f54`, HTTP tests) |
+## Comercial 360 / Onda 5 - origem/canal/idempotency no Pedido (2026-09-26T19:12Z)
