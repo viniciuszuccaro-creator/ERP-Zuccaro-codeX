@@ -74,7 +74,7 @@ export default function CadastrosTableUniversal({
   }, [debouncedSearch, columns]);
 
   // Fetch data server-side
-  const { data: pageData, isLoading } = useQuery({
+  const { data: pageData, isLoading, isError } = useQuery({
     queryKey: [entityName, sortField, currentPage, pageSize, debouncedSearch, empresaAtual?.id, grupoAtual?.id],
     queryFn: async () => {
       const skip = (currentPage - 1) * pageSize;
@@ -88,7 +88,8 @@ export default function CadastrosTableUniversal({
   });
 
   const items = pageData?.items ?? [];
-  const hasNext = pageData?.hasNext ?? false;
+  const paginaConfirmada = Boolean(pageData) && !isError;
+  const hasNext = paginaConfirmada && pageData.hasNext;
 
   // Real-time updates
   useEffect(() => {
@@ -149,6 +150,8 @@ export default function CadastrosTableUniversal({
         <CardContent className="p-0">
           {isLoading ? (
             renderLoading()
+          ) : isError ? (
+            <div role="alert" className="p-8 text-center text-slate-600">Não foi possível carregar os registros.</div>
           ) : items.length === 0 ? (
             <div className="p-8 text-center text-slate-500">Nenhum registro encontrado</div>
           ) : (
@@ -263,8 +266,9 @@ export default function CadastrosTableUniversal({
       {/* Pagination */}
       {(currentPage > 1 || items.length > 0) && (
         <div className="flex items-center justify-between px-2">
-          <span className="text-xs text-slate-500">
-            Página {currentPage} • {items.length} registro(s)
+          <span className="text-xs text-slate-500" aria-live="polite">
+            Página {currentPage}
+            {paginaConfirmada ? ` • ${items.length} registro(s)` : isLoading ? " • Carregando…" : " • Indisponível"}
           </span>
           <div className="flex gap-2">
             <Button
