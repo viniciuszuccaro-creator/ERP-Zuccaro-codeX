@@ -1530,6 +1530,11 @@ function mountExpedicaoRoutes(router: Router, service: ExpedicaoService) {
     try { res.status(201).json({ data: await service.createEntrega(ctxFromReq(req), req.body) }); }
     catch (error) { next(error); }
   });
+  router.get(`${entregas}/resumo`, requireTenantScope, async (req, res, next) => {
+    res.set('Cache-Control', 'no-store');
+    try { res.json({ data: await service.resumoEntregasSolicitadas(ctxFromReq(req), req.query) }); }
+    catch (error) { next(error); }
+  });
   router.get(`${entregas}/:id`, requireTenantScope, async (req, res, next) => {
     try { res.json({ data: await service.getEntrega(ctxFromReq(req), req.params.id) }); }
     catch (error) { next(error); }

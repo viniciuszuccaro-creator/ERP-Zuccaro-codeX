@@ -61,9 +61,16 @@ test('operational address wiring peels only exact additions and retains every an
 });
 
 // Raw source is checked before projection; this does not bless arbitrary current router text.
-test('Pedido summary preserves the full prior router and rejects missing repeated modified and outside bytes', () => {
+test('Pedido summary preserves the full prior router and rejects missing repeated modified and outside bytes', async () => {
   const file = 'server/src/api/router.ts';
-  const raw = readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
+  const { entregasResumoRoute } = await import('./helpers/organizacionalRemainder.js');
+  const current = readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
+  assert.equal(current.split(entregasResumoRoute).length, 2);
+  const raw = current.replace(entregasResumoRoute, '');
+  assert.equal(organizacionalRemainder(file, current), organizacionalRemainder(file, raw));
+  for (const mutation of [current + entregasResumoRoute, current.replace('resumoEntregasSolicitadas(', 'resumoEntregasSolicitadas( ')]) {
+    assert.throws(() => organizacionalRemainder(file, mutation));
+  }
   const prior = execFileSync('git', ['show', '439802972c99e1ab254a0afd08c67e047c0560a3:' + file], { encoding: 'utf8' }).replace(/\r\n/g, '\n');
   const hunk = pedidoSummaryRouterHunk;
   assert.equal(raw.split(hunk.after).length, 2);

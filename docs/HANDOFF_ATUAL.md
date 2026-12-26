@@ -16,3 +16,8 @@ recibos no [STATUS_DO_PROJETO](../STATUS_DO_PROJETO.md). O STATUS também indica
 
 Procedimentos: [publicação e retorno](OPERACAO_DEV_VPS.md#publicação-e-retorno-na-vps-teste),
 [migração e conciliação](../PLANO_GO_LIVE.md#migração-e-conciliação-do-legado).
+
+## Notas preservadas da PR #797
+
+## Expedição — contrato de leitura para Central 360
+Sobre 28ca46561, o endpoint `GET /api/v1/entregas/resumo?data_solicitada=YYYY-MM-DD` usa o intervalo civil America/Sao_Paulo no campo solicitado. Exige Empresa e permissão de visualizar Entrega. Retorna data, fuso, inclusão de canceladas e total `solicitadas`, sem itens ou páginas. Grupo segue fora desse contrato. Antigravity pode usar o total apenas com o rótulo de entregas solicitadas e preservar estados de acesso, erro e zero. Sem publicação em HML nesta entrega.

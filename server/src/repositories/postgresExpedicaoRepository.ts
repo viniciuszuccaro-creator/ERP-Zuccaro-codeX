@@ -1,5 +1,6 @@
 import type { DbClient, DbQueryExecutor } from '../db/client.js';
 import {
+  FUSO_ENTREGA,
   entregaStatusToLabel,
   sortedEntregasKey,
   sumQty,
@@ -227,6 +228,17 @@ export class PostgresExpedicaoRepository implements ExpedicaoRepository {
       );
       return (await this.getEntrega(scope, id, query))!;
     });
+  }
+
+  async contarEntregasSolicitadas(scope: ExpedicaoScope, dia: string, executor?: DbQueryExecutor) {
+    // Convert each local midnight separately. A civil day need not span 24 hours.
+    const { rows } = await (executor ?? this.db).query<{ total: number }>(`
+      SELECT count(*)::int AS total FROM entregas
+      WHERE group_id=$1 AND empresa_id=$2
+        AND data_entrega_solicitada >= ($3::date::timestamp AT TIME ZONE $4)
+        AND data_entrega_solicitada < (($3::date + 1)::timestamp AT TIME ZONE $4)`,
+      [scope.groupId, scope.empresaId, dia, FUSO_ENTREGA]);
+    return rows[0].total;
   }
 
   async listEntregas(scope: ExpedicaoScope, limit = 50, offset = 0, executor?: DbQueryExecutor, filters: EntregaListFilters = {}) {

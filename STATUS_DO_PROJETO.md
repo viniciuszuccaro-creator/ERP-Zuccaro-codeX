@@ -2973,3 +2973,8 @@ Arvore original EXETPS: 1.839 arquivos, 2.438.903.826 bytes, todos equivalentes 
 
 - API e web `117b6ac0`, prontidão HTTP 200, retorno `1936c057` preservado. Agendador recuperado com backup `0940a570` restaurado e verificado no HD. Aceite com login pendente. R2 não executado. [Recibo e roteiro](docs/HANDOFF_ATUAL.md).
 
+
+## Notas preservadas da PR #797
+
+## Expedição — contagem de entregas solicitadas por Empresa
+O resumo HTTP conta entregas pela data solicitada, em dia civil de São Paulo, com filtro da Empresa autorizada. Inclui canceladas e devolve só o total. A listagem paginada e os indicadores de previsão ou entrega efetiva mantêm seus contratos. A interface ainda precisa escolher o indicador correspondente.
