@@ -30,8 +30,9 @@ describe('Recorte 100 — portal/relatórios/chatbot pt-BR', () => {
       ['src/components/chatbot/RelatoriosAtendimento.jsx', /Exportação CSV de relatório de atendimento/],
       ['src/components/relatorios/RelatorioVendas.jsx', /Exportação CSV do relatório de vendas cancelada pelo usuário/],
       ['src/components/relatorios/FluxoCaixaProjetado.jsx', /Exportação do fluxo de caixa projetado bloqueada/],
-      ['src/components/relatorios/AgendamentoRelatorios.jsx', /agendamento de relatórios/],
-      ['src/components/financeiro/ContasPagarTab.jsx', /Exportação de contas a pagar cancelada pelo usuário/],
+      ['src/components/relatorios/AgendamentoRelatorios.jsx', /Salvamento do agendamento cancelado pelo usuário/],
+      ['src/components/relatorios/AgendamentoRelatorios.jsx', /descricao: 'Agendamento de relatorios cancelado pelo usuario antes de salvar'/],
+      ['src/components/financeiro/ContasPagarTab.jsx', /descricao: 'Exportacao de contas a pagar cancelada pelo usuario'/],
     ];
     for (const [file, re] of samples) {
       assert.match(readFileSync(file, 'utf8'), re, file);

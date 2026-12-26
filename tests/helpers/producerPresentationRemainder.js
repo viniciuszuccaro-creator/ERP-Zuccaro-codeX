@@ -1,6 +1,27 @@
 import assert from 'node:assert/strict';
 
 const reviewedPresentation = {
+  'src/components/producao/SeletorProdutosProducao.jsx': [
+    ["      usuario: user?.full_name || user?.email || \"Usuário local\",", "      usuario: user?.full_name || user?.email || \"Usuario local\",", 1],
+    ["      acao: sucesso ? \"Seleção\" : \"SeletorProdutoProducao.bloqueado\",\n      modulo: \"Produção\",", "      acao: sucesso ? \"SeleÃ§Ã£o\" : \"SeletorProdutoProducao.bloqueado\",\n      modulo: \"ProduÃ§Ã£o\",", 1],
+    ["      auditarSelecaoProduto({ produto, sucesso: false, descricao: \"Tentativa de selecionar produto de produção sem contexto ou permissão.\" });", "      auditarSelecaoProduto({ produto, sucesso: false, descricao: \"Tentativa de selecionar produto de produÃ§Ã£o sem contexto ou permissÃ£o.\" });", 1],
+    ["    auditarSelecaoProduto({ produto, descricao: \"Produto de produção selecionado para OP.\" });", "    auditarSelecaoProduto({ produto, descricao: \"Produto de produÃ§Ã£o selecionado para OP.\" });", 1],
+    ["  // Estatísticas", "  // EstatÃ­sticas", 1],
+    ["      {/* Header com Estatísticas */}", "      {/* Header com EstatÃ­sticas */}", 1],
+    ["            ðŸ­ Produtos Disponíveis para Produção", "            ðŸ­ Produtos DisponÃ­veis para ProduÃ§Ã£o", 1],
+    ["          <Search className=\"absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-slate-400\" aria-hidden />", "          <Search className=\"absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-slate-400\" />", 1],
+    ["\n            type=\"search\"\n            autoComplete=\"off\"\n            spellCheck={false}\n            aria-label=\"Buscar produto de produção por nome, código ou bitola\"", "", 1],
+    ["\n            data-action=\"producao-produtos-busca\"", "", 1],
+    ["            placeholder=\"Buscar produto, código ou bitola…\"", "            placeholder=\"Buscar produto, cÃ³digo ou bitola...\"", 1],
+    ["          <SelectTrigger className=\"w-40\" aria-label=\"Filtrar tipo de produto de produção\">", "          <SelectTrigger className=\"w-40\">", 1],
+    ["          <SelectTrigger className=\"w-32\" aria-label=\"Selecionar produto de produção\">", "          <SelectTrigger className=\"w-32\">", 1],
+    ["            <SelectItem value=\"todos\">Todos Aços</SelectItem>", "            <SelectItem value=\"todos\">Todos AÃ§os</SelectItem>", 1],
+    ["                <p>Selecione contexto válido e confirme permissão para consultar produtos de Estoque.</p>", "                <p>Selecione contexto vÃ¡lido e confirme permissÃ£o para consultar produtos de Estoque.</p>", 1],
+    ["                <p className=\"text-slate-500\" role=\"status\" aria-live=\"polite\" aria-busy=\"true\">Carregando produtos...</p>", "                <p className=\"text-slate-500\">Carregando produtos...</p>", 1],
+    ["                <p className=\"text-slate-500 font-semibold mb-2\" role=\"status\" aria-live=\"polite\">Nenhum produto encontrado</p>", "                <p className=\"text-slate-500 font-semibold mb-2\">Nenhum produto encontrado</p>", 1],
+    ["                           estoqueDisponivel > 0 ? 'âœ… Disponível' :", "                           estoqueDisponivel > 0 ? 'âœ… DisponÃ­vel' :", 1],
+    ["                          Necessário: {quantidadeNecessaria} {produto.unidade_principal} â€¢", "                          NecessÃ¡rio: {quantidadeNecessaria} {produto.unidade_principal} â€¢", 1],
+  ],
   'src/components/sistema/CentralPerfisAcesso.jsx': [
     ["    if (!canManageOpenProfile) { toast.error('Sem permissão para alterar permissões deste perfil.'); return; }", "    if (!canManageOpenProfile) { toast.error('Sem permissao para alterar permissoes deste perfil.'); return; }", 4],
     ["        <Search className=\"absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4\" aria-hidden />\n        <Input\n          type=\"search\"\n          autoComplete=\"off\"\n          spellCheck={false}\n          aria-label=\"Buscar perfis de acesso\"\n          placeholder=\"Buscar perfis…\"\n          value={busca}\n          onChange={(e) => setBusca(e.target.value)}\n          className=\"pl-10\"\n          data-action=\"RBAC.Perfil.buscar\"\n          data-permission=\"Sistema.Controle de Acesso.visualizar\"\n        />", "        <Search className=\"absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4\" />\n        <Input placeholder=\"Buscar perfis...\" value={busca} onChange={(e) => setBusca(e.target.value)} className=\"pl-10\" data-action=\"RBAC.Perfil.buscar\" data-permission=\"Sistema.Controle de Acesso.visualizar\" />", 1],

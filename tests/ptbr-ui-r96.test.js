@@ -27,7 +27,8 @@ describe('Recorte 96 — pt-BR UI restante', () => {
       ['src/components/estoque/ControleEstoqueCompleto.jsx', /Erro no inventário/],
       ['src/components/comercial/notas-fiscais/NotasFiscaisTabView.jsx', /Limpar Seleção/],
       ['src/components/financeiro/CaixaCentralLiquidacao.jsx', /Fluxo de caixa diário/],
-      ['src/components/producao/KanbanProducaoInteligente.jsx', /Usuário local/],
+      ['src/components/producao/KanbanProducaoInteligente.jsx', /Sem permissão para liberar OP para expedição/],
+      ['src/components/producao/KanbanProducaoInteligente.jsx', /usuario: user\?\.full_name \|\| user\?\.email \|\| "Usuario local"/],
       ['src/components/portal/DocumentosCliente.jsx', /Usuário sem vínculo de cliente no portal/],
     ];
     for (const [file, re] of samples) {
