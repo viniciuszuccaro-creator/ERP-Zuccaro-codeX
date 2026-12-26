@@ -16,3 +16,14 @@ recibos no [STATUS_DO_PROJETO](../STATUS_DO_PROJETO.md). O STATUS também indica
 
 Procedimentos: [publicação e retorno](OPERACAO_DEV_VPS.md#publicação-e-retorno-na-vps-teste),
 [migração e conciliação](../PLANO_GO_LIVE.md#migração-e-conciliação-do-legado).
+
+## Notas preservadas da PR #713
+
+## HD Externo — SSH / 15 min / pacote #711 (12/12/2026, America/Sao_Paulo)
+- 18h53 [7660646608](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7660646608): monitor único ACTIVE/15 min; SSH bloqueado (perfil ≠ referência); sem retry.
+- 19h09 [7660877801](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7660877801): **retomada nativa pós-ajuste comprovada**. #711 `283178ab0`: marcadores + manifesto; `fornecedorRead`/`tabelaPrecoHttp` true; `dataInBuild=false`; package-hml-runtime.
+- Contratos locais [7661101905](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7661101905): **11/11** in-memory. Fornecedores 401/403; preço-cliente 422/zero.
+- Inicialização [7661305607](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7661305607): **10/10** — marcador/SHA; serviço só com leitura on e memória off; bootstrap estático. Sem API/banco. Próximo HD: contexto/paginação preços sintéticos no artefato. SSH sem retry. Sem HML.
+
+## #601 — syncLocais 50 + revisão ConverterOportunidade (12/12/2026)
+Nuvem: teste sintético do limite de `syncLocais` (50 ok / 51 e zero rejeitam sem request) no tip Casa `283178ab0`, branch `cursor/sync-locais-limite-teste-3cfd`. Cursor: revisão só leitura de `ConverterOportunidade.jsx` — Escape/fora/X fecham durante pending; reabrir permite segundo envio. Detalhe no comentário da #601. Sem HML.

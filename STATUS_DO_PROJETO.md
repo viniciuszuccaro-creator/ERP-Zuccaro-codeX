@@ -2973,3 +2973,16 @@ Arvore original EXETPS: 1.839 arquivos, 2.438.903.826 bytes, todos equivalentes 
 
 - API e web `117b6ac0`, prontidão HTTP 200, retorno `1936c057` preservado. Agendador recuperado com backup `0940a570` restaurado e verificado no HD. Aceite com login pendente. R2 não executado. [Recibo e roteiro](docs/HANDOFF_ATUAL.md).
 
+
+## Notas preservadas da PR #713
+
+## HD Externo — SSH + retomada 15 min + #711 (12/12/2026)
+- 18h53 BRT [7660646608](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7660646608): monitor único ACTIVE/15 min; SSH bloqueado (chave pública do perfil ≠ referência); sem retry/acessos.
+- 19h09 BRT [7660877801](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7660877801): **retomada nativa pós-ajuste comprovada**. Pacote #711 `283178ab0`: marcadores API/web + manifesto; `fornecedorRead`/`tabelaPrecoHttp` true; `dataInBuild=false`; package-hml-runtime. Empacotamento ok (não API em execução).
+- Contratos locais [7661101905](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7661101905): **11/11** in-memory (TAR). Fornecedores 401/403; preço-cliente 422/zero simulado. Sem auth/SQL/HTTP reais.
+- Inicialização [7661305607](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7661305607): **10/10** isolados. Marcador ausente→false; SHA ok→true; SHA divergente/extra/JSON inválido/null rejeitados. Sem flag de escrita: serviço só com leitura ativa e memória off. Bootstrap→env/roteador estático. Sem API/banco. SSH sem retry. Sem HML.
+- Próximo HD: contrato de contexto/paginação da listagem de preços (sintético) no artefato; proteção externa/acesso separados.
+## #601 Nuvem — limite syncLocais 50 (12/12/2026)
+- Pedido [NUVEM FILA](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7660631903) no SHA `283178ab0`: [PR #713](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/713) — 50 ops → 1 request; 51 ou zero → `CLIENTE_LOCAIS_INPUT_INVALID` sem request. 5/5. Sem HML/deploy.
+## #601 Cursor — revisão ConverterOportunidade (12/12/2026)
+- Pedido [CURSOR REVISAO](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7660632141) no SHA `283178ab0`, só leitura. Escape/clique fora/X fecham o Dialog durante `pending` (`onOpenChange={onClose}` L178); Cancelar está disabled (L152) mas dismiss Radix não. Reabrir remonta Content (`!open` → `null` L16) e cria gate novo → segundo envio possível; conclusão tardia em instância desmontada. Sem edição neste pedido.
