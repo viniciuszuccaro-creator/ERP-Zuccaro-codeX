@@ -19564,3 +19564,488 @@ Próximo independente (sem esperar leitores): continua matriz — HistóricoProd
 | **Homolog** | BLOCKED dados reais; tip `60096f050` CI OK para Codex validar nomes HML |
 | Fora | merge main · deploy · VPS · flag por inferência · promover user |
 **Próximo:** Codex validar seletor Grupo HML no tip `bdb912541` · próximo desconectado matriz.
+
+## Notas preservadas da PR #594
+
+## CPF/CNPJ PR594: validacao Linux FECHADA (2026-11-17)
+Codigo351ee09346bd544cd536c3fbb8a8149fcad1c410/CI7246 SUCCESS(run44135912187).
+PR594 draft/HEAD confirmado;3jobsPASS:frontend2976/0falhas/0skips,checkscompletos,
+backend/PostgreSQLnativo ecomposePG/PGlite.35afetadoslocalPASS,guardsmantidos.
+Checkpoint so documental comdiffcheck;CI7246 pertence ao codigo351ee093.
+NAO HOMOLOGADO naHML:autorizacao somentecommit/CI executada,semdeploy,merge,
+carga,DDL ou permissoes. HMLpreservada. Proximo:revisao/composicao CPF sobre
+runtime aprovado,nao copiarbranch594 inteira(baseanterior) nemherdarCI7245FAIL.
+## CPF/CNPJ PR594: commit de validacao autorizado (2026-11-17)
+Portrestrito dos hunksCPF da branch preservada paraPR594 REAL(continuidade-591),
+base76dc3832.7c26c3f3/CI7245 pertence a branchcasa,naoPR594;guards falharam.
+Correcoes:hidratar primeirostate e enviarCPF/CNPJ editado em documento canonico.
+17assertsReact real/fronteiras sinteticasPASS;35afetadosguard/reaberturaPASS.
+PeelEXATO dos4hunks,hashesancestrais intactos;testeRG continua negativas.
+SomentevalidacaoUbuntu autorizada,NAO HOMOLOGADO,semmerge/deploy/carga/DDL/grants.
+BasePR594 anterior as capacidadesHML:nao substituir runtimeinteiro por esseport.
+HMLde17088c preservada;proximo:CIexata->parecer->composicao/pacoteHML porgate.
+## Fiscal canonico e callback: pacote de interface em validacao (2026-11-14)
+Codigo38b4e1ec remotoPR594 / CI7038/7039SUCCESS. RootUbuntu2974PASS/0FAIL/0SKIP,
+backend/PostgreSQL/composePASS. Pacote API/web do mesmoSHA feito foraVPS e
+conferido2214arquivos/17857555bytes; archive3957349bytes/SHA c245b610cbe072e7f869219ce90c9f8775347992754136cdbaa8d11f1afcf5a4.
+Plano privado de atualizacao e rollback HML preparado, NAO aplicado. LeituraVPS
+27,32GiBlivres/inodes6%; IDs/limites preservados, marcador servido d054e2b3.
+Backup service success nao dispensa novo backup no gate de atualizacao.
+Coordenacao6878909054; preservar consumidores Cursor no port595/596; nao afirmar
+integracao so pela entrega dos hunks. Perfil real segue visualizar; nenhuma
+ativacao/escrita de enderecos, DDL ou alteracao operacional neste lote.
+595f6bfffac/CI7031SUCCESS reconferidos. Na continuidade594: port controlado do
+seletor, snapshot canonico completo e callback ligado ao render/geracao original.
+Fiscal editavel no bloco ClienteLocal existente, review/CAS activate:false,
+somente campos alterados; nenhum MASTER.endereco_principal, novo cadastro ou
+ativacao automatica. Permissao editar granular exigida, nao concedida na HML.
+Review e consumidor Logistica montados em React real; inversao do fix reproduz
+ABA e corrigido passa. Transporte/identidade/Select sinteticos, nao E2E HML.
+64testes afetadosPASS; CI/fechamento acima. Backend inalterado.
+RuntimeHML d054e2b3 e217inativos intactos; preparacao de pacote foraVPS segue CI.
+Reserva6878712054; detalhes/gates e retomada da ref Git no HANDOFF.
+## Enderecos operacionais: backend preparado, HML preservada (2026-11-14)
+Fechamento codigo da98af34 remoto PR594 / CI7015 SUCCESS frontend/backend/compose.
+Ubuntu root2974PASS/0FAIL/0SKIP; PostgreSQL obrigatorioPASS. Contraprovas root
+focadas26PASS. Sem ativacao/deploy HML; UI595 ainda depende do residual atual
+descrito abaixo. Parecer6878200296 e coordenacao6878255851. Reserva liberada.
+PR595/3e646192 revisada com contraprovas reais de callbacks/transport HTTP:
+parecer6877992789. Contexto antigo, completude ausente e envelope/paginacao
+ainda impedem aceite; fiscal nao pode persistir no MASTER endereco_principal.
+Sem alteracao na branch Cursor. PR594 prepara review atomico no sync existente,
+CAS separado para inativos, RBAC editar/restaurar explicito e preservacao de
+IDs/procedencia; completar nao ativa. Pedido valida finalidade/completude.
+HEAD595 mudou para9b876f33: completude/envelope corrigidos no delta; residual
+callback antigo reproduzido com bindingRef novo autorizado e consumidor real.
+Nao portar como aprovado. Suite backend final639PASS/0FAIL/42SKIP; PG real e
+fechamento Linux encerrados pela CI7015. Root local interrompido no POSIX Windows, sem PASS
+fabricado. Peel exato preserva pins e negativas; nenhuma baseline relaxada.
+29contraprovas backendPASS; typecheck/build backend e audit/lint/typecheck/build
+rootPASS (2warnings lint existentes). Fechamento completo/CI acima; detalhes
+e limites no HANDOFF. Nenhum dado/permissao/schema HML ou operacional alterado.
+217locais permanecem inativos; reversao/gate/consumidor UI ainda necessarios.
+## Backup/retencao HML ativos e recuperacao verificada (2026-11-14)
+Codigo fdaed341 CI6990(tentativa2)/6991SUCCESS. TimerVPS enabled/active,
+diario03:30Brasilia+ate5min (proximo15/11 03:33), helper10%CPU/192MiB; PGHML
+limites anteriores preservados. Duas geracoes11110400bytes, cada uma restaurada
+em base nova propria e16tabelas iguais por conteudo/IDs. Sem restaurar sobre
+HMLfonte/operacional, sem recargas, sem reativar1500clientes ou217locais.
+1600mestres/4200contatos/6613auditorias preservados. Retencao7VPS/30desktop,
+expirarVPS somente com restore e copia externa confirmados; historicos intactos.
+Duas copias externas privadas SHA/bytes conferidos no desktop atual. Tarefa
+Windows diaria09:15/logon executou resultado0, usuarioLimited/Interactive;
+offsite atualiza somente com desktop ligado/logado/conectado. Sem nova chave,
+usuario ou recurso pago. VPS27,32GiBlivres; ERP real saudavel e inalterado.
+CI6990 inicial: timing antigo second_page_exact, rerun somente jobfalhoPASS;
+nenhuma assercao enfraquecida. Runtime API/web permanece d054e2b3.
+Proprietario informou aberto no PCempresa; conferencia integral dos campos
+nesse dispositivo ainda nao recebida. Proximo: enderecos operacionais/PR595,
+respeitando gates de escrita/ativacao. Procedimento e recibos no HANDOFF.
+## Backup HML - implementacao aguardando CI/ensaio (2026-11-14)
+Modo HML no scriptbackup existente + helpers de snapshot/restore/retencao e
+copia externa; unidades systemd preparadas, NAO instaladas/ativadas ainda.
+Politica7VPS/30desktop, sem remover historicos; expirarVPS somente apos ack
+externo e restore verificado. FonteREADONLY consistente, restore em base nova
+propria no mesmoPGisolado, comparar conteudo/IDs e nao apenas contagens.
+Focal3PASS (8contraprovasPython),audit/lint/typecheck/build/bashsyntaxPASS;
+CIUbuntu e execucao real pendentes. Nenhuma carga ou escrita de cadastro.
+Outropc solicitado; retorno ainda pendente. Enderecos apenas em revisao NAO
+atendem ao uso operacional: enriquecimento/ativacao/contratos seguem pacote
+separado e gates correspondentes, sem amplia-los neste lote de backup.
+## HML - acesso e100clientes confirmados pelo proprietario (2026-11-14)
+https://hml-erp.cpaferroeaco.com.br/ autenticada. Conferencia Chrome na origem
+nova: Grupo CPA, duas empresas existentes no seletor,100clientes/20porpagina,
+documento unificado/PF-PJ e leitura de cadastro. Exemplo real com3contatos,
+fiscal em Dados Gerais e entregas em Enderecos, todos locais ainda inativos/em
+revisao, sem ativacao ou preenchimento presumido dos campos operacionais.
+Nenhuma acao de escrita de cadastro executada; contexto conservado.
+Runtime d054e2b3 CI6969/6970SUCCESS inalterado. Isso NAO e completude integral,
+aceite de financeiro/compras nem nova prova de persistencia/isolamento.
+Auxiliares de produtos ainda indicam contagem parcial/indisponivel; nao zero.
+Proximos: backupautomatico/retencao -> testeoutroPC -> completude e escala pelos
+gates existentes. Preservados100ativos e1500ensaiosinativos, sem reimportacao.
+## HML HTTPS disponivel na VPS, sem Codespace (2026-11-14)
+URL https://hml-erp.cpaferroeaco.com.br/; runtime d054e2b3 CI6969/6970SUCCESS,
+API/web mesmoSHA comprovado no marcador externo. DNSA dedicadoTTL300 criado
+apos confirmacao pontual; demais registros preservados. CaddyvalidatePASS/reload,
+TLSvalido e HTTP200 pagina/ready/marcador. Clientes401 sem sessao, sem exposicao
+do banco ou bypassAuth. ERP realHTTPS200 e mesmos containers/StartedAt.
+Sem carga, DDL,grants, novosusuarios ou custo contratado neste pacote.
+Chrome abriu login real, aguardando proprietario; isso NAO prova clientes/UI.
+Proximosgates: sessao/RBAC/CPA/dados -> backupautomatico/retencao -> aceiteoutroPC.
+Backup/reversao do proxy e recibo privados no HANDOFF; nao resetarDNS ou atingir
+servicosoperacionais. HML persistente sem terminaldesktop, nao promessa24h.
+## API/web HML publicadas e saudaveis em loopback (2026-11-14)
+PR594 d054e2b3, CI6969/6970 SUCCESS do mesmoSHA. API/web compiladas foraVPS;
+pacote limpo2214arquivos conferidos integralmente por tamanho/SHA no destino.
+PGHML/socket privado e API/web separados ativos nos limites aprovados; somente
+127.0.0.1:13081 no host, nada publico novo. Pagina/health/ready/versao200,
+clientes401 sem sessao; API/webSHA d054e2b3. Operacional intacto/HTTPS200,
+27,36GiBlivres. Sem carga/seed/reativacao/grants ou novosusuariosAuth.
+Prova fisica ja passou; login real/UI/aceite ainda NAO comprovados.
+DNS hml-erp ausente: solicitada confirmacao pontual da exposicao HTTPS dedicada,
+sem alterar demais sites. Proximo: DNS/proxyvalidado -> login/RBAC/dados ->
+backupautomatico/retencao -> acessooutrocomputador. Dump/restore/copiaexterna
+ja verificados, nao repetir importacao. Detalhes/retomada no HANDOFF existente.
+## HML - bootstrap canonico validado, acesso externo ainda pendente (2026-11-14)
+Base dd82ada6 CI6963/6964 SUCCESS; novo WIP portavel ainda nao publicado.
+Empacotamento TS/Vite feito no desktop, manifesto de bytes/SHA, sem dados/.env.
+Bootstrap exige DB/schema/cluster/role/perfil/Grupo exatos antes de READY;
+Auth e Data no mesmo pool, provedor real, sem fallback operacional/IdP sintetico.
+Focal6PASS, audit/lint/typecheck/buildPASS; Windows2922PASS/5FAIL/0SKIP:
+3Python/1getuid e1workerBash interrompido (nao PASS funcional). Publicacao
+somente draft para validacao Linux conforme excecao vigente, sem aceite antecipado.
+Ensaio real API compilada -> PG HML restaurado: health200/ready200 e clientes401
+sem sessao; login nao super/BYPASS e sem memberships perigosos. Rede none e
+zeroportas; nao chamar essa prova de login real, HTTPS ou aceite navegador.
+Somente recursos HML novos usados e parados; ERP real preservado. Livre27,39GiB.
+1600clientes/4200contatos/1500inativos/217locais/6613auditorias preservados;
+nenhum seed/carga/reativacao. Recursos/recibos privados no HANDOFF.
+Gates finitos: publicar/CI do WIP -> pacote limpo/APIweb -> HTTPS/DNS ->
+Auth/RBAC/UI real -> backupautomatico/retencao -> aceite outro computador.
+## HML atual recuperada e restaurada isoladamente (2026-11-14)
+Gate de fonte final ENCERRADO neste alcance: arquivo frio389418721bytes,
+7469arquivosSHA256 conferidos; tarcompare contraCodespace sem diferencas,
+copias privadas no desktop e VPS. Nao repetir carga ou chamar dump antigo de atual.
+VPS: PG16 separado, rede none/zeroportas,1GiB/0,40CPU; fontes frias conservadas.
+1600mestres/4200contatos/1500inativos/217locais inativos(100FISCAL/117ENTREGA),
+perfil1/Grupo1/empresas2 e6613auditorias iguais ao recibo poscarga em valores/IDs.
+Hash integral dos mestres coincide com checkpoint. Dump atual11090943bytes
+restaurado em outra base isolada:16tabelas iguais em contagem/fingerprint;
+parada/inicio preservou as mesmas16tabelas. Copia externa do dump comSHA conferido.
+Nao e aceite API/Auth/UI nem backup automatizado concluido. Apoio novo PARADO
+ocioso, dados persistentes; nenhum seed/importacao/reativacao/operacional alterado.
+Disco final29436858368bytes livres(27,41GiB), acima de20GiB. API/web reais200,
+containers originais conservamIDs/StartedAt. NenhumaURLHTTPS HML nova servida.
+JanelaCodespace solicitada07:43-07:52BRT; Shutdown confirmado07:55, sem rebuild.
+OrcamentoCodespaces1USD somente durante recuperacao, devolvido0/Usageblocked;
+outros orcamentos intactos. Valor final faturado nao consolidado; nao afirmar0USD.
+CIe604092d: backend/composeSUCCESS; frontend falhou duas vezes em assercoes
+distintas do mesmo teste montado comsleep20ms. Patchact preservado privadamente,
+nao publicado: focal1PASS; audit/lint/typecheck/build/diffcheckPASS,2warnings
+ancestrais. SuiteWindows2916PASS/5FAIL/0SKIP:3Pythonausente/aliasStore,
+1getuidindisponivel,1workerPOSIXpreso236s encerrado somente na arvore propria.
+NAO suite verde nem falha funcional do backend. Proxima etapa: empacotamento
+API/web revisado foraVPS, bootstrapHML/Auth/roles/rede,HTTPS e aceite; backup
+automatizado/retencao ficam abertos. Recibos e patch no HANDOFF existente.
+## HML persistente na VPS - aprovacao condicionada (2026-11-14)
+Proprietario aprovou HML leve separada em srv1982741, NAO promocao operacional.
+Execucao BLOCKED no primeiro gate: copia externa do estado final da HML ainda
+nao comprovada. Codespace Shutdown; API informa retencao ate12/12/2026 18:23BRT.
+Nao repetir start com402, importacao, exportar dados para branch ou mudar cobranca.
+Nos caminhos privados documentados do desktop foram encontrados recibos/codigo,
+nao dump final. Busca limitada NAO comprova ausencia global. Backup611309c8
+documentado antecede217; nao afirmar que contem esses locais/auditorias.
+Capacidade medida14/11: KVM2/2vCPU/8GB; df102888095744total/70164590592usados/
+32706727936disponiveis bytes,69%; inodes6%. Historico717amostras horarias:
+CPUmedia12,42%/P9513,08%/max49,84%; RAMmax3,16GB. Nao sao picos instantaneos.
+Proposta autorizada API512MiB/0,30CPU, PG1GiB/0,40CPU, web128MiB/0,05CPU;
+reserva minima20GiB, sem builds/testes pesados/SQLlegado nesse host.
+Nenhum deploy, container, role, DDL, DNS, proxy ou dado alterado nesta retomada.
+Proximo: recuperar dump+recibos atuais privadamente, provar217/4200/1600,
+conteudo/IDs/auditorias e lacunas; depois restore separado e isolamento antes
+de ativar HTTPS. Procedimento/gates e alternativa de custo no OPERACAO/HANDOFF.
+Lote documental: diffcheck; nao atribuir CI aplicativo ancestral a este checkpoint.
+## Previa retomada (2026-11-12)
+Janela17h29 expirada e CodespaceShutdown comprovados; iniciado somente o
+existente, sem rebuild/recarga. API+web a376a825: HTML/marker/ready200,
+anonimo401, externo302GitHub novamente. Janela observada ate18h05BRT;
+http://127.0.0.1:15173/cadastros, encaminhamento autenticado somente local.
+Recibo por janela no HANDOFF; sem alteracao de app/dados/operacional.
+CI6955/6956 preservada; checkpoint documental exige somente diffcheck.
+## Fiscal separado de entrega - PR594 (2026-11-12)
+Codigo/HML API+web a376a825, CI6955/6956SUCCESS. RepositorioPG canonico sob
+roleAPI naoBYPASS confirmou FISCAL1/ENTREGA5, mesmas identidades, crossGroup0,
+READ ONLY/ROLLBACK e0escritas (bfac9ab7). Aceite visual do novo layout pendente.
+Externo anonimo404; alternativa privada do MESMO desktop comprovada em
+http://127.0.0.1:15173/cadastros, encaminhamentoGitHub autenticado127.0.0.1.
+health/ready200/anonimo401, janela ate17h29BRT; helper limitado ao prazo,
+nao permanente,0portas publicas. Procedimento/recibo no HANDOFF existente.
+Feedback autenticado do c93 comprovou os locais visiveis, mas a organizacao
+foi reprovada: fiscal e entregas na mesma aba. Fonte confirma1fiscal/5entregas
+no cliente conferido; primeiro/endereco unico nao define finalidade.
+Correcao no cadastro existente: revisaoFISCAL em Dados Gerais, revisaoENTREGA
+na aba Enderecos, com filtro/total canonicos no servidor. Sem copia para campos
+ativos, ativacao, novos registros, grants ou alteracao operacional. Campos
+operacionais existentes e valores manuais preservados.209testesguardas e4de
+contrato/React montadoPASS. Linux7e177d85/Node22:2960PASS/0FAIL/0SKIP;
+audit/lint/typecheck/build/diffcheckPASS (2warnings ancestrais). Backend
+inalterado; CI terminal do novo SHA e troca da HML confirmadas acima.
+## Locais em revisao na interface e preparacao2295 - PR594 (2026-11-12)
+Codigo publicado e HML API/web: c93a5885, CI6951/6952SUCCESS. Marcador e modulo
+de revisaoHTTP200, health/ready200, anonimo401, porta15173PRIVATE. Externo
+anonimo302GitHub, nao404; aceite autenticado ainda pendente. Janela observada
+ate16h25BRT; URL no HANDOFF.217continuam inativos/incompletos, sem ativacao.
+Base947726e8. Leitura dos locais inativos na aba existente, separada do
+rascunho e da persistencia: finalidade, componentes, procedencia e pendencias;
+sem ativar/salvar/selecionar para entrega. Pagina canonica rejeita envelope
+invalido/parcial, total nao seguro e linhas de outro cliente/Grupo. Troca de
+sessao/ator/Grupo/Empresa/cliente e retorno tardio invalidam a consulta.
+Auxiliar isolado evita ampliar o formulario grande e nao cria cadastro/API.
+Guardas197PASS + contrato2PASS + React/DOM1PASS sintetico. Linux905ad95f,
+Node22.23.4:2958PASS/0FAIL/0SKIP; audit/lint/typecheck/build/diffcheckPASS,
+lint2warnings ancestrais. Backend inalterado: type/buildPASS; encerramento
+nativo V8/JIT no Node24 em R11, retry sequencial6PASS, sem enfraquecer testes.
+CI terminal e marcador confirmados no c93a5885; nao confundir essas provas com
+aceite autenticado ou implantacao operacional. Backend tree igual ao e53.
+2295: vinculos alvo frescos e57783d8 em READ ONLY/ROLLBACK;1500pais continuam
+inativos,1497comObras,3sem. Conservados1600clientes/4200contatos/217locais.
+Sem nova carga, grants ou DDL. Aplicacao2295 depende do contrato de pai inativo
+e de seu gate especifico; numero/pais/lat-long nao serao inventados.
+Historicos498c93be:621titulos para a populacao congelada1600 na EMP02 privada,
+0pedidos/itens e621sem pedido correspondente nessa copia. Sem importacao,
+classificacao pago/aberto ou Empresa inferida. Leitor encerrado. Proxima acao:
+provar datas/baixas/vinculos positivos antes de qualquer efeito financeiro.
+Staging privado a771b245 preserva agora os621titulos nativos e sua chave,
+seis campos monetarios como texto e datas/estados raw. Nao sao contas a receber
+operacionais, pagamentos comprovados ou pedidos recuperados.0importacoes e
+0atribuicoes de Empresa. Leitor encerrado, originais nao montados.
+Plano71740920:621titulos ligados por identidade nativa a213clientes inativos
+do snapshot privado e577; futura aplicacao exige preflight/CAS frescos e os
+contratos de datas, baixas e Empresa ainda pendentes. Nenhum lancamento criado.
+## Enderecos aplicados em revisao HML - PR594 (2026-11-12)
+Fechamento36a66ef7/CI6947/6948SUCCESS. Confirmado replay CANONICO posCOMMIT3c0ddda2:
+217replays/0novos/0updates/0auditorias proprias, sem permissoes temporarias e com
+proibicao de comandosDML. Transacoes com FOR UPDATE, nao rotular SQL READ ONLY.
+Obras1500 agora EXTRAIDAS e somente em staging privado:2295locais/1497clientes,
+3semObras neste recorte; chaves CODIGOCLIENTE/ITEM/SEQUENCIA unicas,100originais
+excluidos. Reciboe15d66ee, pais nativos1500 conferidos. HMLwrites0, nao aplicar nem
+reativar os1500. Vinculos alvo precisam revalidacao e contrato de pais inativos.
+Falha do driver reproduzida Msg10738: VALUES1500 excedia limite do comando SQL;
+corrigido com1000+500 na MESMA selecao, sem reduzir cobertura/afrouxar testes.
+Falhas anteriores mantidas, leitor parado ao fechar, originais nao montados.
+Mapa empresarial DIRETO901b5eb7 preserva codigo fonte e exige codigo da operacao:
+3fontes com CNPJ valido/destinoHML unico,1documento invalido,1sem destino;0operacoes
+atribuidas. Nao encerra ambiguidade reversa por nome/sufixo nem prova datas/baixas.
+Historicos continuam sem importacao; EMP02/recorte100 com0/0/0 nao e ausencia global.
+HML retomada depois da extracao, API/webe53bf833, ate16:30:03Z(13:30Brasilia),
+mesma URL15173PRIVATE. SessaoJWT/browser ainda nao observados nesta janela.
+217revisoes permanecem INATIVAS/0operacionais; editor atual filtra ativos. Proximo
+item UI: consulta somente leitura das revisoes no cadastro existente, sem mistura
+no rascunho/rota. Componentes canonicos recuperados: logradouro/complemento/bairro/
+cidade/UF/CEP validos/referencia; destinatarios e todos os demais campos raw ficam
+preservados, nao chamar campos ainda sem projecao de cadastro completo.
+Gate6826377124 AUTORIZADO e executado somente na HML. COMMIT confirmado para
+217ClienteLocais:100FISCAL/117ENTREGA, todos INATIVOS/incompletos/nao principais.
+0enderecos operacionais; numero/pais/nome nao inventados,5CEPs invalidos no raw.
+Mesmo planoaf4003dc, mesmos100pais.1600mestres/4200contatos/1500inativos e todos
+os demais campos conservados integralmente; nenhum cliente duplicado/reativado.
+Ledger piloto existente no importador criado no schemaHML, RLSFORCE/ACLowner-only;
+sem novas roles/grants globais. Criar/inativar no perfil user ficaram somente na
+transacao e foram restaurados ANTES do COMMIT.217auditorias+2permissao+1reciboSQL.
+Replay0writes/0auditorias novas; reversao217 ensaiada por SAVEPOINT e desfeita,
+mantendo aplicacao final. Nao equivale a restaurar backup ou executar reversao
+definitiva depois do COMMIT. Backup611309c8:3099029bytes/TOC/SHA verificados,
+prova anterior de restauracao reutilizada; este novo arquivo nao foi restaurado.
+Executor privado48f82777 revisado:6achados de seguranca/retomada corrigidos antes
+da escrita. Locks SQL, deadline, recibo atomico, recovery por runId e attempts
+imutaveis; falha/COMMIT indeterminado nao permitem reaplicacao cega.
+Conservacao READ ONLY/ROLLBACK7e873d63 confirma dados e baseline62a56d06 ainda
+validos, sem trocar pin ou reescrever recibo antigo. RoleAPI774b3007 le217noGrupo
+e0sob contexto alheio, criar/inativar negados; nao e prova de sessaoJWT/browser.
+Manutencao continua privilegiada; nao descrever principal como leitor estrito.
+API/webHML agorae53bf833 (CI6943/6944SUCCESS), guardas de incompleto presentes.
+Controlador: health/ready200, anonimo401,15173PRIVATE; externo302github.dev, nao404.
+Janela ate16:01:15Z(13:01Brasilia). Sessao atual/aceite visual NAO comprovados.
+UI existente filtra locais ativos: exibir revisoes inativas ainda e pendencia de
+interface, nao ausencia dos dados nem endereco fiscal operacional completo.
+Historicos: READ ONLY/ROLLBACKb133b6ef, MESMOS100nativos na copiaEMP02:
+0pedidos/0itens/0duplicatas neste recorte; nao significa historico global vazio.
+Sem exemplos positivos para fechar joins/datas/baixas. Nenhum valor importado.
+Outras bases seguem separadas; empresa1unica/1ambigua, sem escolha por sufixo.
+Ampliacao dirigida das Obras1500 bloqueada ANTES da consulta por READER_CAPACITY:
+memoria livre4042358784 <4294967296 exigidos com a HML ativa. Janela preservada;
+nao derrubar HML nem afrouxar guarda. Disco2912579584livres; parEMP01 de3811311616
+nao cabe sequer sem reserva. Sem nova transferencia ou limpeza por inferencia.
+Proximo: leitura Obras1500 quando HML ociosa, revisao visual dos inativos no cadastro
+existente e canal/capacidade para outras bases financeiras. Sem escrita operacional.
+## Enderecos nativos e historicos - lote PR594 (2026-11-12)
+Fechamento funcional: e53bf833/PR594 CI6943/6944 SUCCESS no mesmo SHA;
+PG real legacy-address:7PASS/0FAIL/0SKIP. Corrigida apenas a fixture transacional,
+sem relaxar guardas. Parecer independente9511 sem achados, alcance estatico.
+Plano af4003dc100fiscais+117entregas ainda NAO aplicado: gate HML descrito em
+6826377124 (ledger+criar/inativar temporarios, escopo/impacto/reversao explicitos).
+Nenhuma alteracao de perfil/grant/schema/dadosHML; operacional intacto.
+Fonte empresarial dirigida:2arquivos/119930880bytes, SHA origem/copia/volume
+conferidos; filelist nativofb01c97f revisado, somente copia anexada READ_ONLY ao
+leitor existente. Catalogoa6972a7f:276tabelas/9678colunas, leitor parado ao fechar.
+PedidoVenda/NRPEDIDO/CODIGOCLIENTE, PedidoVendaItens/ITEMPEDIDO e ClientesDuplicatas
+localizados; datas int e chaves de baixas exigem contrato, nao interpretar por palpite.
+Proximo historico: provar cardinalidade/joins no recorte100, identidade empresarial
+e datas antes de extrair/importar valores. Nenhum saldo, titulo ou cobranca criado.
+Publicado9511d226, CI6941: frontend/composicaoPASS, backend falhou na negativa
+PG da fixture: restore rejeitado invalidou transacao e create seguinte recebeu
+LEGACY_ADDRESS_ROLLBACK_REQUIRED. Runtime/guardas corretos e inalterados.
+Correcao somente da fixture separa as3negativas em transacoes proprias e EXIGE
+rollback-required ao continuar apos rejeicao, com contagens/auditorias conservadas.
+Typecheck backend e guarda focada PASS; CI do novo commit deve fechar PG real.
+Autorizacao anterior de commit draft para validacao CI se aplica; nao homologado.
+Catalogo nativo Empresas:5empresas, somente4colunas de identidade lidas no leitor
+isolado. Comparacao por documento com as2empresasHML:1unica/1ambigua/0sem match;
+recibo privadof06dd17b. Nao escolher empresa ambigua nem ligar arquivo por sufixo.
+READ ONLY/ROLLBACK, leitor parado, zero originais montados, nenhuma escrita.
+Reutilizado ClienteLocal/endereco_incompleto, sem novo cadastro/endpoint. Contrato
+interno de revisao exige MIGRACAO, ativo=false, finalidade FISCAL/ENTREGA nao
+principal e procedencia; ausente nao vira numero/pais/nome. Restore bloqueado.
+Importador existente conserva raw, CAS, lock, recibo, auditoria atomica e reversao
+restrita. Auditoria publica usa fingerprints dos componentes, nao endereco bruto.
+Preflight privado READ ONLY/ROLLBACK51ed0c07 confirmou100pais ativos, identidades,
+documentos e mesmo Grupo. Tabela cliente_locais e ramo parcial existem; falta
+pilot_worker_map. Executor tem importar/visualizar, NAO criar/editar/inativar locais.
+Nenhum grant, perfil, DDL ou dado foi alterado. Principal SQL nao e leitor estrito.
+Plano privadoaf4003dc:100fiscais+117entregas validos SOMENTE para revisao inativa.
+Supera31e6478f por normalizacao explicita de espacos, conservando raw/recibo antigo.
+5CEPs invalidos preservados no raw e pendentes, sem perder outros componentes.
+Mesmos100clientes;1500inativos protegidos, Obras desses1500 NOT_EXTRACTED, nao zero.
+Isto NAO e aplicacao de enderecos nem cadastro completo; HML continua04eb39f6.
+Historicos: leitura isolada de catalogos EXETPS, sem originais montados, leitor
+parado ao fechar. Escopos v03/v04:222/79tabelas,5290/2706colunas; joins e empresa
+NAO comprovados. Adendos93b147d8/f38c1ff6 corrigem so descricao do escopo, sem
+reescrever recibos. Manifesto SQL existente21arquivos/26964656868bytes; EMP01..05
+disponiveis no backup documentado, fora do leitor atual. Nao inferir EMP03=3Z.
+Sem compras/pagamentos importados, novas cobrancas, saldos, baixa ou escrita VPS.
+Snapshot f436aec9368cf105:8checks Linux PASS; raiz2954PASS/0FAIL/0SKIP,
+backend648PASS/0FAIL/30SKIP;
+audit/lint/typechecks/builds/diff-check PASS, checkout remoto preservado. Os30SKIP
+nao sao prova PG real. Suite real agora obrigatoria no runner, com URL explicita
+e proibicao de skip/zero testes. Codigo conferido por hash apos execucao.
+Proximo: CI do commit publicado; revisar ledger e criar/inativar do executor HML
+antes de qualquer aplicacao (editar nao e necessario para esta revisao inativa).
+Leitura das bases empresariais depende de copia isolada,
+capacidade e identidade comprovadas, nao de nova transferencia integral do HD.
+## Aceite atual - corrigir grade e bloquear carga incompleta (2026-11-12)
+Entregue04eb39f6/PR594 CI6937/6938SUCCESS; HMLAPI/web mesmo SHA, controlador
+confirmou health/ready/anonimo401 e modulosUI HTTP200 com guard novo servido.
+Baseline privado inalterado; nenhuma escrita SQL de clientes/DDL/grant/VPS.
+Janela ate13:20Z(10:20Brasilia), aceite visual pendente. Completude nao encerrada.
+HMLce5f1cfb/CI6933/6934 foi entregue; dono reconheceu acesso mas prints apontam
+cadastro parcial. Janela encerrada12:10Z, STOPPED comprovado12:31Z. Cache e erro
+na tela nao provam ausencia no banco. Sem nova carga ou alteracao operacional.
+Delta: um documento na grade, Municipio/UF, PF/PJ sem campo duplicado preservando
+nomes/payload; EnderecoPrincipal explicitamenteFiscal, sem inventar componentes.
+P1 reproduzido: formulario ignorava bloqueio de carga e gravava1vez. Corrigido
+no guard/botao/callbacks;0writes quando carga falha, recarga valida conserva dados.
+40focadosPASS+audit/lint/typecheck/build locaisPASS; raizLinux826957c2:
+2953PASS/0FAIL/0SKIP.04988216 teve1falha de peel antigo, resolvida com hunks
+exatos e contraprovas, sem mudar pin/comparacao ancestral. Backend inalterado.
+Enderecos/entregas e compras/pagamentos continuam pendencias de migracao real,
+nao encerradas por tela/coluna. Proximo: CI do delta e snapshotHML revisado.
+Historico de composicao abaixo; nao reabrir WIP13/POSIX/contatos/extensoes concluidos.
+## Composicao controlada - em fechamento (2026-11-12)
+BranchCodexcontinuidade/PR594 preservaCursor e incorpora3425d1fa0fc localmente.
+20conflitos resolvidos porhunk, semcopiarservicos inteiros ou modificarVPS/HML.
+Busca/lookup/clienteId/contexto/CAS/timestampUI mantidos junto5extras/master-only/
+localbatch da342. Removidas declaracoes duplicadas do merge, nao capacidades.
+POSTcontatos existente estava aceito mas nao persistido: complemento canonicorepo
+na mesma transacao antesaudit;12servicoHTTP/memoria+19PGlitePASS inclusive rollback.
+Fixtureantiga decontatos explicita ausencia045 so no negativo; default aplica
+todas migrations. Sem reduzir cobertura, alterarSQLoperacional ouignorarerro.
+Goldens antigos mantidos; bridge test-only exato necessario devido asreferencias
+distintasUI/Codex. Adulteracoes, repeticao, omissao e efeito externo rejeitados.
+Linuxcomposto:8checksPASS, raiz2946PASS/0FAIL/0SKIP, backend646PASS/0FAIL/30SKIP.
+Audit/lint/typecheck/build e backendtypecheck/buildPASS. SemPGreal/browsernovo.
+TS2742 pornode_modulesexterno resolvido materializando deps jaexistentes por
+hardlinks no snapshot, sem instalarpacotes ou relaxarflags.73blobsindexconferidos.
+Commit de composicao exclui WIPUI6arquivos (patchprivado/pins nohahandoff):
+RG/5extras, omissao/null,33focados+13HTTPPASS, ainda semfechamentoLinux proprio.
+HMLSTOPPED, semwriter.lock; bootstrap/launch8650. BaselineIE20pinconfere mas100
+rowssem5colunasnovas: nova revisao reconciliada necessaria; nao mudarCAS/recibos.
+CI doSHAcomposto pendente apospush; nada implantado/ativado. Authconfigpreservada.
+Dados/recibos/fontes intactos; nenhuma carga/grant/DDL/deploy. Proximo: HML
+compativel pelo controlador e preflight, sem apresentarPGlite comoE2E.
+## Enderecos - nova revisao da decisao do dono (2026-11-12)
+Base90b860e5/PR594:CI6923/6924SUCCESS confirmadas. Sem outro escritor observado,
+branchesCursor e342 preservadas; continuacaoCodex vigente porordem do dono.
+Reutiliza classifyLegacyAddresses no policy existente, sem outroimportador.
+Port controlado doledgerObras342, preservando complementos/referencias e chaves
+nativas. Nova revisao explicita permite FISCAL/ENTREGA e exclui cobranca da
+migracaoativa, sem reescrever recibos antigos ou aprovar componentes ausentes.
+Bindings fornecidos nao sao reconferencia fisica; todaObra continua naoaplicavel
+ate essegate. Duplicados segregados, sem escolher/fundir.16focadosPASS.
+Executado ledger privadoV02 dosmesmos1600:1600FISCAL/117ObrasENTREGA do100/
+15cobrancas fora migracaoativa. Numero/pais ausentes nos1717; nome do LOCAL
+tambem nao consta (nao confundir com nomes dos clientes ja existentes).
+15CEPfiscais e1CEPObra invalidos;117bindingsdestino nao revalidados.0locaisaptos.
+Fontes3pins conferidas, joinnativo117->100 comprovado; zeroSQL/imports/escritas.
+V01 preservado/supersedido: celulas soespacos geravam entradasfalsas; corrigido,
+com negativo sintetico. Originais imutaveis; demais1500Obrasnaoextraidas, nao0.
+Recibo:scale-validation-efbde32d/address-purpose-v02-20261112-ccc72fcf1b6e8fe6.
+Linuxv08:2896PASS/0FAIL/0SKIP; audit/lint/typecheck/buildPASS;15/15blobspinados
+antesfechamentodoc, checkoutHMLintacto. Python3localWindows9009 foiinfra;
+mesmos testes passaramLinux, sem instalar/enfraquecer. Nenhumaceitebrowser/PGnovo.
+Proximo: comporbackend342 comUI594 porhunk, depois reconferirbindings HML e
+preparar aplicacaoLocal somente aposcomponentes/RBAC; perfil temsoLocalvisualizar,
+nao e leitorSQLestrito nem autorizacao de escritaLocal.
+Pipeline escala existe em342/staging-checkpoint:1000portransacao, nao porrun;
+reutilizar manifestos/checkpoints, sem repetirensaios500/1000 ou criarimportador.
+Sem aplicacaoHML, perfil/grants/DDL, reativacao1500 ou VPS. Historicos intactos.
+## Continuidade temporaria Codex da591 (2026-11-11)
+Transferencia explicita pelo proprietario por indisponibilidadeCursor. Branch
+codex/continuidade-591-20261111 parte exatamente de e3b32276 da591; nao altera
+branchesCursor, nao e outra candidata.4015d9a7e37 e3425d1fa0fc preservadas.
+Backend482fd666/87fe18bb e HML continuam na frente342: nao substituir por backend
+ancestral desta continuacaoUI. CodigoGit oficial; sem seed/carga/DDL/deploy.
+Primeiro pacote fecha3contraprovas atuais: contexto aposawait no fechamento,
+unidade historica sem equivalencia ePedidos403bloqueandoOrcamentos autorizados.
+Gate sincrono agora abrange detalhefast-path/await/consumo; contextoA-B-A invalida
+o ticket. Quantidade/unidade/preco originais conservados, sem conversao presumida.
+Fontes independentes por permissao;401interrompe, falha parcial aparece como
+indisponivel, fonte negada nao e consultada. Fechar!=Cancelar preservado.
+51testes focadosPASS, incluindo snapshot de permissao negada e guardas de layout.
+React/TanStack montados noSHAe3 antigo:5PASS/7FAIL,
+fronteiras sinteticas de transporte/UI/estoque, naoHTTP/PG/browserHML.
+Pacote1 publicado32a0198b naPR594draft, base591 preservada. Linux exato v03:
+audit/raiz/lint/typecheck/buildPASS, sem instalar dependencias ou alterarcheckout
+canonico. React real do novoSHA:12PASS/0FAIL (antes5/7); naoHTTP/PG/HML.
+Pacote2: capacidade granularcliente_local poracao, sem ampliar perfilHML;
+adapter nao inventaS/N/Centro/BRASIL, rejeita truncamento e lote>50 anteswrites.
+Conserva pais, coordenadaszero/origem e finalidades multiplas; mestre prevalidado
+anteswrite quando locaisinvalidos/negados.53focadosPASS. LoteLocal seguePARCIAL,
+nao transacaoMASTER+locais; anexomapa/logisticaextras continuam nao suportados.
+Linuxv04:2887PASS/2FAIL (peel nao reconhecia preflight); typecheckSet estreito.
+Corrigidos tipo e peel exato com hash/historico integral intacto, contraprovas de
+omissao/repeticao/adulteracaoPASS (15testes). Principal tambem exige permissao
+antesMASTER. Linuxv05 todoschecksPASS; revisao do consumidor mostrou sanitizacao
+anterior ao preflight: HTTP agora entrega rascunho bruto a mutation, saneamento
+MASTER permanece dentro dela.68focadosPASS/lintdirecionado/typecheckPASS.
+FechamentoLinuxv06:2890PASS/0FAIL/0SKIP; audit/lint/typecheck/buildPASS.
+13/13blobs conferidos antes deste fechamento documental; nenhumwriteHML/VPS,
+checkoutcanonico preservado. Patch36009471fe5868fc privado, sem dados reais.
+PR594draft: CI6921/6922 aindaemfila semjobs naultima leitura, naoCIverde.
+ReservaUI/adapter encerrada ao publicar. HML nao atualizada nem homologada poristo.
+Proximo: composicao controlada combackend482/87fe, sem trocarHML por ancestral.
+Ensaio merge-tree semcheckout identificou19conflitos de documentos/Cliente/Auth/
+guardas; preservar ambasfrentes porhunk, sem copiarservicos inteiros.
+Decisao encerrada: mestreFISCAL, ObrasENTREGA multiplas, cobranca fora da migracao
+ativa/rawpreservado.1500ensaios inativos/4200contatos/extensoes nao recarregar.
+## Historico Cursor — #591 CI SUCCESS Fechar≠Cancelar (2026-11-11 America/Sao_Paulo)
+<!-- Historico preservado da frente342 5d1fa0fc; o checkpoint inicial prevalece. -->
+## Estado vigente - validacao condicional bloqueou aplicacao SQL (2026-10-28)
+## Fechamento da composicao PostgreSQL (2026-11-12)
+PR594 publicou7d7ee5b2; frontend/composicaoPASS, backendCI6927 falhou
+por reaplicacao da coluna contatos na fixture que ja aplica045.
+Teste corrigido para exigir coluna unica JSONB; demais negativas preservadas.
+TypecheckbackendPASS. Diffcheck acusou linha vazia final, corrigida no fechamento.
+Validacao PostgreSQL via CI Ubuntu existente,
+commit draft de validacao conforme autorizacao; nao homologado por antecedencia.
+WIPUI6 separado e dados/HML intactos. Proximo: CI do reparo, depois UI/baselineHML.
+## Continuidade unificada e conservacao HML (2026-11-12)
+Composicao d143ad4d/PR594 CI6931/6932 SUCCESS, PostgreSQL real incluido.
+UI6: snapshot cc33d2bcbc06d28e passou8checksLinux; raiz2949PASS/backend647PASS,
+0FAIL/30SKIPbackend. Audit/lint/typechecks/buildsPASS, checkout remoto inalterado.
+RG/5extras preservados no adapter; clearNULL e omissao distintos, sem truncamento.
+Outros4extras ainda sem novos inputs visiveis. CI propria exigida apos publicacao.
+READ ONLY/ROLLBACK comprovou 1600 mestres/4200 contatos/1500 inativos e
+hashes integrais de dados/auditorias contra checkpoint pos-enriquecimento.
+100 originais conservaram demais campos; cinco extras conferidos com fonte
+e comandos pinados. Novo recibo privado62a56d06, antigo preservado, nao ativado.
+Suporte PG retornou parado. Nenhuma carga, SQL write, grant ou acao VPS.
+Fechamento: UIce5f1cfb publicada, CI6933/6934SUCCESS. Bootstrap atualizado com
+backup/reversao de configuracao e guardas reais1positivo/5negativos. Recibo62a56d06
+ativado sem alterar IE20 antigo ou relaxar comparacao integral/CAS.
+HML15173 iniciada pelo controlador, API/webce5f1cfb, health/ready200/anonimo401;
+portaPRIVATE, externo anonimo302GitHub. Sem seed/carga/DDL/grant/VPS.
+Browser autenticado/sessao/aceite visual desta versao ainda pendentes; controle
+local/nativo kernelassets/oserror3. Janela ate12:10Z/09:10Brasilia, nao permanente.
+Proximo: aceite UI atual, depois componentes pendentes de enderecos e bindings;
+1500 continuam INATIVOS. Completude integral e pacoteVPS NAO declarados prontos.

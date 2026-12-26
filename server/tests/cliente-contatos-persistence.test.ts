@@ -27,8 +27,34 @@ const channels = [
 const ctx = { groupId: ID.groupA, empresaId: null, actorId: ID.runtimeActorA, requestId: 'synthetic-contacts' };
 const version = (row: { contatos_version?: string }) => { assert.ok(row.contatos_version); return row.contatos_version; };
 
-test('contacts canonical persistence, CAS and legacy receipts: isolated synthetic PGlite', async t => {
+test('initial contacts: PostgreSQL repository SQL persists or rolls back the entire create (synthetic PGlite)', async () => {
   const f = await localCrmFixture();
+  try {
+    const repo = new PostgresClienteRepository(f.admin), audit = new PostgresAuditRepository(f.admin);
+    const rbac = new InMemoryRbacGuard();
+    rbac.link({ actorId: ctx.actorId, groupId: ctx.groupId, permissions: { Cadastros: { cliente: ['criar','visualizar'] } } });
+    const service = new ClienteService(repo, audit, new InMemoryTenantGuard(), rbac);
+    const payload = { tipo: 'Pessoa Física', documento: '12345678909', nome: 'SYNTHETIC initial SQL', contatos: channels };
+    const original = repo.update.bind(repo);
+    let failedId = '';
+    repo.update = async (_scope, id) => { failedId = id; throw Error('SYNTHETIC_CONTACT_WRITE_FAILURE'); };
+    await assert.rejects(service.create(ctx, payload), /SYNTHETIC_CONTACT_WRITE_FAILURE/);
+    assert.equal(await repo.getById(ctx, failedId), null);
+    assert.equal((await audit.listByEntity('Cliente', failedId)).length, 0);
+    repo.update = original;
+    const created = await service.create(ctx, payload);
+    assert.deepEqual(created.contatos, channels);
+    const reopened = await service.get(ctx, created.id);
+    assert.deepEqual(reopened.contatos, channels);
+    assert.match(reopened.contatos_version || '', /^[a-f0-9]{64}$/);
+    const entries = await audit.listByEntity('Cliente', created.id);
+    assert.equal(entries.filter(row => row.action === 'create').length, 1);
+    assert.equal(entries.filter(row => row.action === 'update').length, 0);
+  } finally { await f.close(); }
+});
+
+test('contacts canonical persistence, CAS and legacy receipts: isolated synthetic PGlite', async t => {
+  const f = await localCrmFixture({ legacyContactsSchema: true });
   try {
     await f.exec(`GRANT SELECT,UPDATE ON clientes TO "${ROLE}";
       GRANT SELECT ON empresas TO "${ROLE}";

@@ -1716,3 +1716,188 @@ Branch `cursor/hml-grupo-erro-fornecedor-392b`. UI reconcilia visão Grupo com
 `profileEmpresaId` null (sem promover admin). Contagens auxiliares isoladas.
 Fornecedor HTTP port de `6b81004fc`, flag `ENABLE_FORNECEDOR_HTTP` default OFF.
 Sem deploy/VPS/merge. SHA do tip para Codex validar seletor/nomes na HML.
+
+## Notas preservadas da PR #594
+
+## Backup automatico e recuperacao da HML
+Pacote de manutencao fdaed341, CI6990/6991SUCCESS; nao muda o runtime API/web
+d054e2b3. Reutiliza create-pre-gate-e-backup.sh no modo --hml e seus helpers.
+Nao usar os defaults de backup operacional para a HML. Config/dumps/recibos em
+`/root/erp-private/hml-recovery-20261114`, fora do checkout e de qualquer webroot.
+VPS: hml-backup.timer diario03:30 America/Sao_Paulo, atraso aleatorio ate5min,
+Persistent=true. O servico limitado a10%CPU/192MiB verifica containerID/imagem,
+mount privado/redeNONE/zeroportas e cluster/database/schema antes de executar.
+Fonte PG mantem1GiB/0,40CPU; snapshotREADONLY compartilhado com pg_dump.
+Restaura em base exclusiva temporaria, compara16tabelas por valores/IDs e
+somente depois remove essa base. Falha nunca restaura sobre a fonte ou ERP real.
+Guarda20GiB livres mais margem de recuperacao; nao aumentar armazenamento.
+Monitorar pelo canal administrativo existente:
+systemctl list-timers hml-backup.timer
+systemctl show hml-backup.service -p Result -p ExecMainStatus
+journalctl -u hml-backup.service -n 10 --no-pager
+`systemctl start hml-backup.service` e a recuperacao manual de uma execucao
+falha, apos verificar causa/identidade/espaco e ausencia de writer. Nao e carga,
+seed ou migration. Nunca mudar pins para contornar erro. Mudanca de container
+exige revalidacao explicita da mesma HML antes de atualizar config privada.
+Retencao7geracoesVPS: so remove geracoes proprias testadas e confirmadas no
+desktop por ack separado. Sem ack preserva, mesmo excedendo7; ao atingir a
+reserva, falha visivel em vez de apagar copia unica. Backups frios/logicos
+anteriores fora de scheduled-backups nao sao elegiveis. Nao limpar volumes.
+Externo: pasta hml-backup-external sob ERP-Integracao-Privada no desktop atual,
+ACLusuario/SYSTEM, foraGit/build/CI. Tarefa ERP-HML-Backup-External09:15Brasilia e
+logon usa node/SSH existentes, Limited/Interactive, hostpin/BatchMode e ignora
+execucao duplicada. Retencao30geracoes proprias, sem remover backups anteriores
+alheios. Depende desktop ligado/logado/com rede; nao e armazenamento cloud24h.
+Consulta/retomada manual nesse computador:
+Get-ScheduledTaskInfo -TaskName ERP-HML-Backup-External
+Start-ScheduledTask -TaskName ERP-HML-Backup-External
+Se copiar para outro computador, nao presumir chaves/ACLconfig existentes ali.
+Nao enviar chaves/dump pelo chat. Comparar SHA256 e bytes com recibo antes de
+aceitar copia; arquivo parcial ou checksum divergente bloqueia, nao sobrescreve.
+Recuperacao: usar copia externa verificada, manter o destino atual intacto e
+listar o tar privado antes de extrair em diretorio novo protegido. Contem dump,
+globalsSQL, configAPI e fingerprints (segredos: jamais colar/imprimir/publicar).
+Executar restore somente em base nova do PGHML identificado, transacao unica,
+comparar conteudo de todas tabelas e validar RBAC/Auth antes de apontar a API.
+Globals/roles/config nao devem ser aplicados automaticamente em outro cluster.
+Recuperacao do host inteiro/proxy/credenciais nao foi ensaiada neste lote.
+Backup e uso do administrador de manutencao NAO ampliam permissoes da aplicacao.
+Rollback do agendamento: desabilitar somente hml-backup.timer e a tarefa externa
+propria apos conferir identidade; conservar todos os dados e recibos privados.
+TesteoutroPC: abrir https://hml-erp.cpaferroeaco.com.br/cadastros com a conta
+existente; conferir GrupoCPA/empresas,100clientes,busca,paginacao,contatos e
+fiscal/entregas em revisao, sem salvar/ativar registros. Registrar dispositivo e
+resultado, sem credenciais. Proprietario informou aberto no PCempresa14/11;
+isso nao substitui a conferencia de completude/edicao/selecoes comerciais.
+## Acesso HTTPS da HML na VPS (2026-11-14)
+Abrir https://hml-erp.cpaferroeaco.com.br/ com a conta Auth existente.
+Nao e erp-dev, nem porta15173 do Codespace. Nao precisa ligar computador ou
+Codespace para servir. Runtime inicial d054e2b3, CI6969/6970SUCCESS;
+`/.well-known/erp-version.json` identifica API/web sem dados de clientes.
+Pagina/ready200 e clientes401 sem sessao comprovados externamente com TLSvalido.
+Acesso autenticado e100clientes conferidos; completude/edicao seguem gates proprios.
+DNS A somente hml-erp ->2.25.222.180/TTL300. Caddy encaminha somente esse host
+para127.0.0.1:13081; PG/API nao publicam portas. Config anterior preservada
+privadamente em /root/erp-private/hml-recovery-20261114/Caddyfile.before-hml-https.private.
+Antes de reverter, conferir hashes/deltas posteriores no HANDOFF; validar Caddy
+antes de reload. Nunca restaurar zona inteira ou reiniciar operacional por isso.
+Nao executar carga/seed/migration ao abrir/retomar a HML.
+Nao ha SLA24h prometido. Backupautomatico/retencao ativos conforme secao acima;
+abertura no PCempresa relatada, conferencia integral nesse dispositivo pendente.
+## Empacotamento e preflight da mesma HML recuperada
+`scripts/vps/package-hml-runtime.mjs <diretorio-novo-fora-do-checkout>` compila
+API e web no executor de desenvolvimento existente. Exige checkout limpo,
+branch codex publicada e HEAD remoto identico; nao instalar/buildar na VPS.
+`--validation` identifica WIP explicitamente e NAO libera ativacao. O pacote
+inclui apenas runtime/dependencias lockadas/assets e manifesto SHA256; nao leva
+PGdata, dados, .env, provider ou credenciais. Conferir manifesto e CI do SHA
+antes de usar. Nunca relabelar um pacote de validacao como publicado.
+Entrada API: `node /app/api/hml-bootstrap.mjs /run/hml-config.json /app/api`.
+Configuracao privada regular, dono da UID da API, modo0400/0600, mountRO.
+Usa API/Auth canonicos e socket `/run/hml-pg`; database/schema HML, role,
+schemaOID, system_identifier, perfil/identidade/Grupo e search_path precisam
+coincidir com o destino comprovado. Recusa superuser/BYPASSRLS/memberships
+perigosos, pools diferentes e fallback operacional antes de READY.
+Somente duas rotas de saida Auth do provedor existente sao permitidas pelo
+bootstrap (user GET/token POST, sem redirects); nao fornecer segredos de
+cobranca/mensagens/emissao. Nenhuma carga/seed/migration/restore no inicio.
+Topologia aprovada: PG privado networknone e socket, API/web em rede HML
+separada, proxy web loopback e HTTPS dedicado. Nao conectar ao network/volume
+operacional. Limites PG1GiB/0,40CPU, API512MiB/0,30CPU, web128MiB/0,05CPU;
+revalidar >=20GiB livres. O PG antigo de recuperacao permanece parado para
+reversao e NUNCA concorre com o novo sobre o mesmo pgdata-restored.
+Ensaio do bootstrap em14/11: PG real/health200/ready200/clientes401 sem sessao,
+sem rede/portas. Nao comprova login externo, RBAC HTTP ou navegador. Recursos
+de ensaio parados; HTTPS/DNS, aceite e backupautomatico seguem gates separados.
+Nao chamar manutencao administrativa de principal leitor restrito.
+## HML recuperada - gate de fonte/restore encerrado (2026-11-14)
+Este checkpoint supera SOMENTE o BLOCKED de recuperacao do bloco anterior.
+Copia fria final atual do Codespace recuperada foraGitHub e comparada a fonte;
+VPS tem backup/extracao e PGdata de ensaio separados em
+/root/erp-private/hml-recovery-20261114, fontes intocadas. Estado e recibos no
+HANDOFF; nao extrair arquivo sobre / nem sobre volumes existentes.
+Restauracao verificada por valores/IDs/relacoes e6613auditorias;1600mestres,
+4200contatos,1500inativos,217locaisINATIVOS(100fiscais/117entregas),1Grupo/2empresas.
+Backup logico atual restaurado em outra base isolada com16tabelas iguais;
+parada/inicio do proprio apoio preservou16tabelas. Copia externa privada/SHA
+confirmados no desktop. Nao repetir carga/ativacao; bancooperacional preservado.
+Container erp-hml-pg-recovery-20261114 PARADO ao fim por ociosidade;PGdata em
+pgdata-restored persistente, redeNONE/zeroportas,1GiB/0,40CPU. Nao substituir
+containerSupabase,nao apontar APIoperacional para esse volume,nao iniciar recursos
+antigos como recuperacao. A base hml344_recovery_verify_20261114 e so ensaio,
+nao outro lote/cadastro/candidata. Nenhuma API/web/URLHML nova ativa ainda.
+Manutencao SQL usou admin APENAS nesse PG separado; nao prova loginAPIrestrito.
+Final:27,41GiBdisponiveis,acima de20GiB;web/APIoperacionais200 e mesmos
+containers/StartedAt. Sem DNS/firewall/proxy,grants ou permissoes operacionais.
+Custos: janelaGitHub encerrada em<30min e orcamentoCodespaces devolvido0;
+nao usar isso como autorizacao continua. Faturamento final ainda pendente.
+Proximo pacote: imagens API/web compativeis produzidas FORAVPS a partir do
+codigo revisado; adaptar bootstrap existente com destino/schema explicitos e
+preflight fisico,Authreal,loginAPI naoBYPASS/RBAC e efeitos externosOFF. So depois
+ativar hostnameHTTPS dedicado,health/restart/logs e aceite de outro computador.
+Backupautomatico/retencao/copiaexterna recorrente ainda NAO implementados.
+## HML persistente na VPS - pacote condicionado aprovado (2026-11-14)
+Autorizacao do proprietario: HML leve na mesma srv1982741, com API/web proprias,
+PostgreSQL separado, banco/credenciais/volume/rede exclusivos; aplicacao sem
+superusuario/BYPASSRLS, banco sem porta publica, HTTPS autenticado. Nao substituir
+nem reiniciar operacional. Sem builds, testes pesados ou extracaoSQLlegada no host.
+Limites iniciais: API512MiB/0,30CPU; PG1GiB/0,40CPU; web128MiB/0,05CPU.
+Preservar20GiB livres. Nenhuma dessas configuracoes foi aplicada nesta retomada.
+Preflight somente leitura14/11 10:12-10:15UTC: KVM2/2vCPU/8GB/100GBcontratados;
+filesystemext4 total102888095744/disponivel32706727936bytes,69%usado,inodes6%;
+free7,8GiBtotal/5,9GiBavailable,swap0. HistoricoProvider15/10-14/11:
+717amostras horarias,CPUmedia12,42/P9513,08/max49,84%; RAMmax3,16GB.
+Sar13/11: idlemedio87,41%,iowait0,02%,steal1,84%; SDAawaitmedio0,46ms.
+Media horaria/diaria nao limita picos curtos nem prova carga futura.
+13containers ativos/15parados,25imagens10,24GB; API512MiB/0,5CPU e web128MiB/
+0,25CPU existentes; PG/Supabase sem limiteCPU/RAM explicito. PGdata persistente
+em/root/supabase/docker/volumes/db/data,116MiB na leitura. Nao reutilizar esse
+volume para HML. /root/erp-private51GiB,centralizacao48GiB preservados.
+Caddy/Docker ativos,webHTTPS200/APIhealthHTTPS200; listenersAPI/web loopback,
+proxy443 existente. PortasSupabase5432/6543/8000 escutam wildcard: observacao
+local nao comprova exposicao externa/firewall, nem autoriza amplia-la.
+Bancos lidos emBEGIN READ ONLY/ROLLBACK: postgres16MB,_supabase7811kB e tres
+restores historicos13-15MB; nenhum schemahml no postgres dessa leitura.
+Nao e inventario de schemas de todos os bancos ou prova de ausencia global.
+Provider: backups semanais12/11 20:20 e05/11 11:38,65,34/65,33GB; horario como
+exibido, sem converter timezone nao informado. Tempo de restauracao1h48 e
+estimativa do painel, nao ensaio nosso. Nao contem automaticamente o Codespace.
+Fila executavel do MESMO pacote:
+1. Recuperar estado final HML+recibos privados, provar cobertura dos217locais,
+   1600clientes/1500inativos/4200contatos/extensoes e auditorias por identidade e
+   valor. BLOCKED ate fonte atual externa comprovada; nao usar dump13/10 nem
+   backup anterior217 como estado completo. Nao alterar cobranca sem decisao.
+2. Fixar SHA API/web compativel e imagens construidas foraVPS; medir imagens+
+   dados+WAL+backup/logs, conservando20GiB; parar expansao se ultrapassar.
+3. Restore somente em PG/volume separados, roles proprias naoBYPASS, sem
+   credenciais operacionais na APIHML. Conferir schema/search_path/preflight
+   fisico, Auth real existente/perfilHML e negativas crossGrupo/Empresa.
+4. Antes/depois de restore/ativacao medir saude operacional,CPU/RAM/disco/I/O;
+   interromper SOMENTE novaHML por degradacao, nunca desligar o real.
+5. HTTPS dedicado/reversivel no proxy existente, configuracao validada; qualquer
+   ampliacao de acesso exige confirmacao de escopo no momento aplicavel. Sem
+   tunel/devserver, sem portasPGpublicas; restartpolicy/healthchecks/logretention.
+   Confirmar nomes e efeitos externos bloqueados antes do acesso funcional.
+6. BackupHML automatizado com retencao/copia externa privada,hash e restore
+   ensaiado; nao usar restoreVPSinteira como retorno da HML. Login/Grupo/Empresa,
+   dados/edicao/reabertura e acesso de outro computador sao aceites separados.
+Status: PREPARACAO, nenhum recurso HML novo ativo; nao ha URLHTTPS servida.
+Unica decisao potencial de custo: recuperarCodespace antes da renovacao ou
+aguardar franquia; precos/retencao e limites registrados no HANDOFF. Nao ampliar
+plano/armazenamento nem apagar legado, containers parados ou backups por inferencia.
+<!-- Historico preservado da frente342 5d1fa0fc; o checkpoint inicial prevalece. -->
+Retomada verificada12/11: runtime privado ce5f1cfb/CI6933/6934SUCCESS,
+API/web mesmo SHA. Novo baseline de conservacao62a56d06 conserva o IE20 antigo
+e liga fonte/commands/checkpoint pos-extensoes por hashes; nao reescreve recibos.
+READ ONLY/ROLLBACK confirmou1600mestres/4200contatos/1500inativos e auditorias;
+100originais conservam demais campos, extras conferidos no plano fonte.
+Bootstrap atual compara a linha completa nova; nao ignora extras/CAS.
+Antes de trocar, backup privado dos bytes de bootstrap e launch; para retorno,
+parar somente a HML pelo fluxo existente e restaurar esses DOIS arquivos juntos.
+Nao usar o baseline antigo contra dados enriquecidos nem anunciarREADY ignorando
+falha. Voltar configuracao antiga nao equivale a autorizar escrita/reversao de dados.
+Guardas reais1positivo/5negativos, syntax e pins passaram antes da ativacao.
+Controller atual iniciou com health/ready200 e cliente anonimo401;15173PRIVATE.
+Externo anonimo302 para github.dev; browser autenticado ainda depende de aceite.
+Falha local kernel assets/oserror3 impede controleUI, nao comprova Codespace fechado.
+Nao reinstalar/reiniciar servicos por essa falha. Retomar via controlador/gh suportado.

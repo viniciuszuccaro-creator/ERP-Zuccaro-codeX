@@ -1342,3 +1342,7 @@ ou gate operacional é considerado concluído por esta mudança.
 ## Notas preservadas da PR #401
 
 ## Continuidade vigente - decisao desktop temporario (2026-10-28)
+
+## Notas preservadas da PR #594
+
+<!-- Historico preservado da frente342 5d1fa0fc; o checkpoint inicial prevalece. -->

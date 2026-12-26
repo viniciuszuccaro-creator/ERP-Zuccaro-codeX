@@ -2,6 +2,7 @@ import type { DbClient, DbQueryExecutor } from '../db/client.js';
 import {
   buildClienteLocalFingerprint,
   type ClienteLocal,
+  type ClienteLocalPersistenceCreate,
   type ClienteLocalCreate,
   type ClienteLocalFinalidade,
   type ClienteLocalFinalidadeInput,
@@ -29,7 +30,7 @@ function mapLocal(row: Record<string, unknown>): ClienteLocal {
     id: String(row.id),
     group_id: String(row.group_id),
     cliente_id: String(row.cliente_id),
-    nome: String(row.nome),
+    nome: String(row.nome ?? ''),
     cep: String(row.cep ?? ''),
     logradouro: String(row.logradouro ?? ''),
     numero: String(row.numero ?? ''),
@@ -37,7 +38,7 @@ function mapLocal(row: Record<string, unknown>): ClienteLocal {
     bairro: String(row.bairro ?? ''),
     cidade: String(row.cidade ?? ''),
     uf: String(row.uf ?? ''),
-    pais: String(row.pais ?? 'BRASIL'),
+    pais: String(row.pais ?? ''),
     referencia: row.referencia == null ? null : String(row.referencia),
     latitude: row.latitude == null ? null : Number(row.latitude),
     longitude: row.longitude == null ? null : Number(row.longitude),
@@ -186,10 +187,12 @@ export class PostgresClienteLocalRepository implements ClienteLocalRepository {
 
   async create(
     scope: ClienteLocalScope,
-    data: ClienteLocalCreate,
+    data: ClienteLocalPersistenceCreate,
     actorId?: string | null,
     executor?: DbQueryExecutor,
   ): Promise<ClienteLocal> {
+    if (data.endereco_incompleto && (data.ativo !== false || data.origem !== 'MIGRACAO'))
+      throw new Error('MIGRATION_PENDING_MUST_REMAIN_INACTIVE');
     const execute = async (client: DbQueryExecutor) => {
       await this.lockCliente(client, scope);
       const fingerprint = buildClienteLocalFingerprint(scope.groupId, scope.clienteId, data);
@@ -206,7 +209,7 @@ export class PostgresClienteLocalRepository implements ClienteLocalRepository {
           created_by, updated_by
         ) VALUES (
           $1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,
-          false,$20,true,$21,$22,$23,$24,$25,$26,$27,$27
+          $28,$20,$29,$21,$22,$23,$24,$25,$26,$27,$27
         ) RETURNING id`,
         [
           scope.groupId, scope.clienteId, data.nome, data.cep, data.logradouro,
@@ -216,6 +219,7 @@ export class PostgresClienteLocalRepository implements ClienteLocalRepository {
           geo.geocodedAt, fingerprint, data.origem, data.legacy_id ?? null,
           data.legacy_code ?? null, data.source_system ?? null,
           data.migration_batch ?? null, data.imported_at ?? null, actorId ?? null,
+          data.endereco_incompleto ?? false, data.ativo ?? true,
         ],
       );
       const id = String(inserted.rows[0].id);
@@ -250,7 +254,8 @@ export class PostgresClienteLocalRepository implements ClienteLocalRepository {
           geocode_status=$14, geocode_source=$15, geocode_precision=$16,
           geocoded_at=$17, endereco_fingerprint=$18,
           origem=$19, legacy_id=$20, legacy_code=$21, source_system=$22,
-          migration_batch=$23, imported_at=$24, updated_by=$25
+          migration_batch=$23, imported_at=$24, updated_by=$25,
+          endereco_incompleto=$29
          WHERE group_id=$26 AND cliente_id=$27 AND id=$28`,
         [
           next.nome, next.cep, next.logradouro, next.numero, next.complemento,
@@ -260,7 +265,7 @@ export class PostgresClienteLocalRepository implements ClienteLocalRepository {
           geo.geocodedAt, fingerprint, next.origem, next.legacy_id,
           next.legacy_code, next.source_system, next.migration_batch,
           next.imported_at, actorId ?? null, scope.groupId, scope.clienteId,
-          localId,
+          localId, next.endereco_incompleto,
         ],
       );
       return this.get(scope, localId, client);

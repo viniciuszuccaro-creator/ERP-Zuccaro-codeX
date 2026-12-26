@@ -25,8 +25,17 @@ import { foldSearchText, sqlFoldAccentExpr } from '../domain/searchTextNormalize
 function mapCliente(row: Record<string, unknown>): Cliente {
   return {
     ...projectClienteMasterExtras(row),
-    ...(Object.hasOwn(row, 'contatos') ? { contatos: row.contatos === null ? null
-      : clienteContatosReplaceSchema.parse({ contatos: row.contatos, expectedVersion: '0'.repeat(64) }).contatos } : {}),
+    // Coluna ausente ≠ []; NULL permanece NULL; storage inválido falha fechado.
+    ...(Object.hasOwn(row, 'contatos')
+      ? {
+          contatos: row.contatos === null
+            ? null
+            : clienteContatosReplaceSchema.parse({
+              contatos: row.contatos,
+              expectedVersion: '0'.repeat(64),
+            }).contatos,
+        }
+      : {}),
     id: String(row.id),
     group_id: String(row.group_id),
     empresa_id: row.empresa_id == null ? null : String(row.empresa_id),
@@ -54,7 +63,9 @@ function mapCliente(row: Record<string, unknown>): Cliente {
     created_by: row.created_by == null ? null : String(row.created_by),
     updated_by: row.updated_by == null ? null : String(row.updated_by),
     created_at: String(row.created_at),
-    updated_at: String(row.contatos === undefined ? row.updated_at : row.cliente_updated_at_canonical ?? row.updated_at),
+    updated_at: String(row.contatos === undefined
+      ? row.updated_at
+      : row.cliente_updated_at_canonical ?? row.updated_at),
   };
 }
 
@@ -404,6 +415,7 @@ export class PostgresClienteRepository implements ClienteRepository {
       ativo: data.ativo === undefined ? current.ativo : data.ativo,
     };
 
+    // Omissão de contatos não regrava a coluna; NULL ≠ []; [] = limpeza explícita.
     const extra = clienteMasterExtraWrite(data, data.contatos === undefined ? 23 : 24);
     await assertClienteMasterExtraStorage(executor, extra.columns);
     const result = await executor.query(

@@ -10,7 +10,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 
 const require = createRequire(import.meta.url);
 
-async function loadForm(relativePath, { canEditCliente = true } = {}) {
+async function loadForm(relativePath, { canEditCliente = true, localActions = ['criar','editar','inativar','principal'] } = {}) {
   const source = await readFile(new URL(relativePath, import.meta.url), 'utf8');
   const code = transformSync(source, { loader: 'jsx', format: 'cjs', jsx: 'transform' }).code;
   const state = { errors: [], changes: [] };
@@ -55,6 +55,7 @@ async function loadForm(relativePath, { canEditCliente = true } = {}) {
         return {
           __esModule: true,
           default: () => ({
+            hasPermission: (moduleName, section, action) => moduleName === 'Cadastros' && section === 'cliente_local' && localActions.includes(action),
             canEdit: (moduleName, section) => {
               if (moduleName !== 'Cadastros') return false;
               if (section === 'Cliente' || section == null) return canEditCliente;
@@ -128,6 +129,24 @@ test('UI enderecos: sem permissão não muta', async () => {
   assert.ok(state.errors.some((e) => /permiss/i.test(e)));
 });
 
+test('UI enderecos: Cliente.editar nao concede criar/editar/inativar locais', async () => {
+  const h=await loadForm('../src/components/cadastros/GerenciarEnderecosClienteForm.jsx',{canEditCliente:true,localActions:['visualizar']});
+  const enderecos=[{id:'synthetic',apelido:'Obra',logradouro:'Rua Sintetica',numero:'001',cidade:'Sintetica',estado:'SP'}];
+  h.render({enderecos,commitMode:'draft',onChange:next=>h.state.changes.push(next)});
+  for(const action of ['adicionar','editar','excluir']) {
+    const button=h.buttons.find(b=>b['data-action']==='Cadastros.Cliente.endereco.'+action);
+    assert.ok(button?.disabled);await button.onClick();
+  }
+  assert.equal(h.state.changes.length,0);assert.deepEqual(enderecos[0].numero,'001');
+});
+
+test('UI enderecos: permissoes locais sao separadas por acao', async()=>{
+  const h=await loadForm('../src/components/cadastros/GerenciarEnderecosClienteForm.jsx',{localActions:['editar']});
+  h.render({enderecos:[{apelido:'Obra'}],onChange:next=>h.state.changes.push(next)});
+  for(const [action,disabled]of [['adicionar',true],['editar',false],['excluir',true]])
+    assert.equal(h.buttons.find(b=>b['data-action']==='Cadastros.Cliente.endereco.'+action)?.disabled,disabled);
+});
+
 test('CadastroClienteCompleto: saveMutation exige podeEditar e passa assertScope aos gerenciadores', async () => {
   const text = await readFile(new URL('../src/components/cadastros/CadastroClienteCompleto.jsx', import.meta.url), 'utf8');
   const start = text.indexOf('mutationFn: async (data) => {');
@@ -135,6 +154,7 @@ test('CadastroClienteCompleto: saveMutation exige podeEditar e passa assertScope
   const end = text.indexOf('onSuccess:', start);
   const slice = text.slice(start, end > start ? end : start + 6000);
   assert.match(slice, /if \(!podeEditar\) throw new Error\("Seu perfil nao permite editar clientes\."\);/);
+  // Write canônico: MASTER via updateInContext; locais via syncClienteLocaisViaHttp.
   assert.match(slice, /(?:return |saved = await )updateInContext\('Cliente'/);
   assert.match(slice, /syncClienteLocaisViaHttp/);
   assert.match(text, /assertScopeCurrent=\{assertFormScopeCurrent\}/);
@@ -186,6 +206,7 @@ test('UI enderecos: mudança de Grupo/sessão bloqueia excluir no componente rea
 test('salvar contato principal: botão gated + algoritmo real limpa duplicidade', async () => {
   const source = await readFile(new URL('../src/components/cadastros/GerenciarContatosClienteForm.jsx', import.meta.url), 'utf8');
   assert.match(source, /data-action="Cadastros\.Cliente\.contato\.salvar"/);
+  assert.match(source, /disabled=\{bloqueado \|\| !podeEditar\}/);
   assert.match(source, /if \(novoContato\.principal\)/);
   assert.match(source, /cont\.principal = false/);
 
@@ -248,14 +269,28 @@ test('UI contatos: salvar com contexto capturado — resposta tardia não muta a
   assert.ok(capturedScopes.includes('stale'), 'assertScope captura contexto no momento do salvar');
 });
 
-test('contrato HTTP: BFF update exige CAS para contatos; POST e adapter permanecem escalares', async () => {
+test('contrato HTTP: BFF aceita contatos[] jsonb; adapter espelha escalares (WhatsApp≠celular)', async () => {
   const types = await readFile(new URL('../server/src/repositories/clienteTypes.ts', import.meta.url), 'utf8');
   const service = await readFile(new URL('../server/src/services/clienteService.ts', import.meta.url), 'utf8');
   const ui = await readFile(new URL('../src/components/cadastros/CadastroClienteCompleto.jsx', import.meta.url), 'utf8');
   const adapter = await readFile(new URL('../src/api/clienteHttpPayload.js', import.meta.url), 'utf8');
-  // Frontend inclui contatos no payload local.
+  // Frontend inclui contatos no payload local (omit-if-undefined).
   assert.match(ui, /contatos: sanitizeContatos\(data\.contatos\)/);
-  // Reviewed JSONB storage enables replacement only with CAS; POST is unchanged.
+  // Backend: update schema strict COM contatos[] + CAS expectedVersion (decisão a / jsonb MASTER).
+  assert.match(types, /clienteUpdateSchema/);
+  assert.match(types, /clienteContatosReplaceSchema/);
+  assert.match(types, /clienteContatosSchema/);
+  assert.match(
+    types.slice(types.indexOf('clienteUpdateSchema'), types.indexOf('clienteUpdateSchema') + 2000),
+    /\bcontatos:\s*clienteContatosReplaceSchema/,
+  );
+  assert.match(
+    types.slice(types.indexOf('clienteUpdateSchema'), types.indexOf('clienteUpdateSchema') + 2000),
+    /\bexpectedVersion:\s*clienteContatosReplaceSchema/,
+  );
+  assert.match(service, /clienteUpdateSchema\.safeParse/);
+  // Adapter: grava contatos[] + espelho escalar; WhatsApp ≠ celular.
+  // Existing POST accepts initial contacts; subsequent replacement requires CAS.
   assert.match(types, /clienteUpdateSchema/);
   const compiled = buildSync({ entryPoints: [fileURLToPath(new URL('../server/src/repositories/clienteTypes.ts', import.meta.url))],
     bundle: true, platform: 'node', format: 'cjs', write: false }).outputFiles[0].text;
@@ -277,12 +312,16 @@ test('contrato HTTP: BFF update exige CAS para contatos; POST e adapter permanec
   ]) assert.equal(clienteUpdateSchema.safeParse(command).success, false, JSON.stringify(command));
   const create = { tipo: schemaModule.exports.CLIENTE_TIPOS[0], nome: 'SYNTHETIC', documento: '52998224725' };
   assert.equal(clienteCreateSchema.safeParse(create).success, true);
-  assert.equal(clienteCreateSchema.safeParse({ ...create, contatos: [channel] }).success, false);
+  assert.equal(clienteCreateSchema.safeParse({ ...create, contatos: [channel] }).success, true);
+  for (const contatos of [null, [channel, channel], [{ ...channel, unknown: true }]])
+    assert.equal(clienteCreateSchema.safeParse({ ...create, contatos }).success, false);
   assert.equal(clienteCreateSchema.safeParse({ ...create, expectedVersion: version }).success, false);
   assert.match(service, /clienteUpdateSchema\.safeParse/);
   assert.match(service, /assertClienteContatosVersion\(ctx, before, parsed\.data\.expectedVersion\)/);
   assert.match(service, /getById\(scope, id,executor,\{forUpdate:true\}\)/);
   // Adapter no contrato MASTER existente: projeta contatos[] → escalares; nunca envia contatos no wire.
   assert.match(adapter, /applyContatosProjection/);
+  assert.match(adapter, /sanitizeContatosForHttp/);
+  assert.match(adapter, /return 'whatsapp'/);
   assert.match(adapter, /hydrateContatosFromScalars/);
 });

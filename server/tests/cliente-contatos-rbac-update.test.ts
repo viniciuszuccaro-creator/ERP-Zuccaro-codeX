@@ -5,15 +5,15 @@ import { loadConfig } from '../src/config/env.ts';
 import { createDbClient } from '../src/db/client.ts';
 import { InMemoryRbacGuard } from '../src/db/rbacGuard.ts';
 import { InMemoryTenantGuard } from '../src/db/tenantGuard.ts';
+import { toClienteMasterHttpPayload } from '../../src/api/clienteHttpPayload.js';
 
 /**
- * Contatos/endereços do Cliente na UI local passam por updateInContext + podeEditar.
- * Cliente MASTER exige CAS para contatos ricos e rejeita locais_entrega.
+ * Contatos[] jsonb MASTER + CAS (expectedVersion) / RBAC.
  *
  * Camadas cobertas neste arquivo:
  * - serviço: PERMISSION_DENIED no update sem editar
  * - HTTP PATCH /api/v1/clientes/:id: 403 real + sem mutação persistida (GET)
- * - HTTP: contatos sem expectedVersion → VALIDATION_ERROR (não bypassa RBAC)
+ * - HTTP: contatos sem CAS → VALIDATION_ERROR; com CAS → persiste e reabre
  *
  * Esconder botão na UI não basta; este arquivo prova bloqueio de mutação.
  */
@@ -84,6 +84,70 @@ function headers(actorId: string) {
     'x-actor-id': actorId,
   };
 }
+
+test('HTTP adapter -> canonical API preserves RG/extras, explicit null and denied/invalid writes', async () => {
+  const runtime = fixture();
+  const server = runtime.app.listen(0, '127.0.0.1');
+  await new Promise<void>(resolve => server.once('listening', resolve));
+  const port = (server.address() as {port:number}).port;
+  const url = `http://127.0.0.1:${port}/api/v1/clientes`;
+  const fields = { rg:'000123-X', numero_caixa_postal:'00017', cep_caixa_postal:'01234000',
+    caixa_postal_cobranca:'0009', inscricao_produtor_rural:'0000123' };
+  try {
+    const createdResponse = await fetch(url, { method:'POST', headers:headers(ACTOR_EDIT),
+      body:JSON.stringify(toClienteMasterHttpPayload({ tipo:'Pessoa Física', documento:'52998224725', nome:'SYNTHETIC extras', ...fields }, {mode:'create'})) });
+    assert.equal(createdResponse.status,201);
+    const {data:created} = await createdResponse.json() as any;
+    for(const [key,value]of Object.entries(fields))assert.equal(created[key],value);
+    const target=url+'/'+created.id;
+    for(const [actor,payload,status]of [[ACTOR_VIEW,{rg:'DENIED'},403],[ACTOR_EDIT,{rg:'   '},400],[ACTOR_EDIT,{rg:'x'.repeat(200)},400]] as const){
+      const response=await fetch(target,{method:'PATCH',headers:headers(actor),body:JSON.stringify(toClienteMasterHttpPayload(payload,{mode:'update'}))});
+      assert.equal(response.status,status);
+      assert.equal((await runtime.clienteService.get(ctx(ACTOR_EDIT,'reopen-extra-negative'),created.id)).rg,fields.rg);
+    }
+    const changed=await fetch(target,{method:'PATCH',headers:headers(ACTOR_EDIT),body:JSON.stringify(toClienteMasterHttpPayload({rg:null},{mode:'update'}))});
+    assert.equal(changed.status,200);
+    const reopened=await runtime.clienteService.get(ctx(ACTOR_EDIT,'reopen-extra-clear'),created.id);
+    assert.equal(reopened.rg,null);
+    for(const key of Object.keys(fields).filter(k=>k!=='rg'))assert.equal((reopened as any)[key],fields[key as keyof typeof fields]);
+    const updates=(await runtime.auditRepo.listByEntity('Cliente',created.id)).filter(row=>row.action==='update');
+    assert.equal(updates.length,1);
+  } finally { await new Promise<void>((resolve,reject)=>server.close(error=>error?reject(error):resolve())); }
+});
+
+test('create preserves initial contacts in the canonical transaction and reopens with CAS', async () => {
+  const runtime = fixture();
+  const request = ctx(ACTOR_EDIT, 'initial-contacts');
+  const contatos = [{ id: 'initial-01', tipo: 'Telefone', valor: '000123', nome: 'SYNTHETIC', legacy_id: 'src:01' }];
+  const created = await runtime.clienteService.create(request, {
+    tipo: 'Pessoa Física', documento: '52998224725', nome: 'SYNTHETIC initial', contatos,
+  });
+  assert.deepEqual(created.contatos, contatos);
+  const reopened = await runtime.clienteService.get(request, created.id);
+  assert.deepEqual(reopened?.contatos, contatos);
+  assert.match(reopened?.contatos_version || '', /^[a-f0-9]{64}$/);
+  const audit = await runtime.auditRepo.listByEntity('Cliente', created.id);
+  assert.equal(audit.filter(row => row.action === 'create').length, 1);
+  assert.equal(audit.filter(row => row.action === 'update').length, 0);
+});
+
+test('initial contacts failure rolls back master, sequential code and create audit', async () => {
+  const runtime = fixture();
+  const request = ctx(ACTOR_EDIT, 'initial-contacts-rollback');
+  const repo = (runtime.clienteService as any).repo;
+  const original = repo.update.bind(repo);
+  let failedId = '';
+  repo.update = async (_scope: unknown, id: string) => { failedId = id; throw Error('SYNTHETIC_STORAGE_FAILURE'); };
+  const payload = { tipo: 'Pessoa Física', documento: '52998224725', nome: 'SYNTHETIC rollback',
+    contatos: [{ id: 'initial-01', tipo: 'Telefone', valor: '000123' }] };
+  await assert.rejects(runtime.clienteService.create(request, payload), /SYNTHETIC_STORAGE_FAILURE/);
+  await assert.rejects(runtime.clienteService.get(request, failedId), { statusCode: 404, code: 'CLIENTE_NOT_FOUND' });
+  assert.equal((await runtime.auditRepo.listByEntity('Cliente', failedId)).length, 0);
+  repo.update = original;
+  const created = await runtime.clienteService.create(request, payload);
+  assert.equal(created.codigo, '000001');
+  assert.deepEqual(created.contatos, payload.contatos);
+});
 
 test('servico: GET reautoriza depois da leitura quando a permissao e revogada', async () => {
   const runtime = fixture();
@@ -226,6 +290,52 @@ test('serviço: contatos sem CAS são rejeitados (não bypassa RBAC)', async () 
   );
 });
 
+test('HTTP MASTER: GET fornece CAS; PATCH persiste canais e rejeita token stale/viewer', async () => {
+  const runtime = fixture();
+  const created = await http(runtime.app, '/api/v1/clientes', {
+    method: 'POST',
+    headers: headers(ACTOR_EDIT),
+    body: JSON.stringify({ tipo: 'Pessoa Física', documento: '529.982.247-25', nome: 'SYNTHETIC rich contacts' }),
+  });
+  assert.equal(created.status, 201, JSON.stringify(created.body));
+  const url = `/api/v1/clientes/${created.body.data.id}`;
+  const initial = await http(runtime.app, url, { headers: headers(ACTOR_EDIT) });
+  assert.equal(initial.body.data.contatos, null);
+  const expectedVersion = initial.body.data.contatos_version;
+  assert.match(expectedVersion, /^[a-f0-9]{64}$/);
+  const contatos = [{ id: 'native-001', tipo: 'Telefone', valor: '001122', ramal: '0007', nome: 'SYNTHETIC' }];
+  const denied = await http(runtime.app, url, {
+    method: 'PATCH',
+    headers: headers(ACTOR_VIEW),
+    body: JSON.stringify({ expectedVersion, contatos }),
+  });
+  assert.equal(denied.status, 403);
+  const changed = await http(runtime.app, url, {
+    method: 'PATCH',
+    headers: headers(ACTOR_EDIT),
+    body: JSON.stringify({ expectedVersion, contatos }),
+  });
+  assert.equal(changed.status, 200, JSON.stringify(changed.body));
+  assert.deepEqual(changed.body.data.contatos, contatos);
+  const stale = await http(runtime.app, url, {
+    method: 'PATCH',
+    headers: headers(ACTOR_EDIT),
+    body: JSON.stringify({ expectedVersion, contatos: [] }),
+  });
+  assert.equal(stale.status, 409);
+  assert.equal(stale.body.error.code, 'CLIENTE_CONTATOS_VERSION_CONFLICT');
+  const reopened = await http(runtime.app, url, { headers: headers(ACTOR_EDIT) });
+  assert.deepEqual(reopened.body.data.contatos, contatos);
+  assert.equal(reopened.body.data.contatos_version, changed.body.data.contatos_version);
+  const cleared = await http(runtime.app, url, {
+    method: 'PATCH',
+    headers: headers(ACTOR_EDIT),
+    body: JSON.stringify({ expectedVersion: reopened.body.data.contatos_version, contatos: [] }),
+  });
+  assert.equal(cleared.status, 200);
+  assert.deepEqual(cleared.body.data.contatos, []);
+});
+
 test('HTTP PATCH: viewer recebe 403 e não persiste mutação (GET inalterado)', async () => {
   const runtime = fixture();
   const created = await http(runtime.app, '/api/v1/clientes', {
@@ -260,7 +370,7 @@ test('HTTP PATCH: viewer recebe 403 e não persiste mutação (GET inalterado)',
   assert.equal(got.body.data.observacoes, 'original-safe');
 });
 
-test('HTTP PATCH: editor autorizado muta; contatos sem CAS continuam 400', async () => {
+test('HTTP PATCH: editor autorizado muta escalares; omissão de contatos preserva lista', async () => {
   const runtime = fixture();
   const created = await http(runtime.app, '/api/v1/clientes', {
     method: 'POST',
@@ -276,6 +386,19 @@ test('HTTP PATCH: editor autorizado muta; contatos sem CAS continuam 400', async
   });
   assert.equal(created.status, 201, JSON.stringify(created.body));
   const id = created.body.data.id;
+  const version = created.body.data.contatos_version;
+  assert.match(version, /^[a-f0-9]{64}$/);
+
+  const seeded = await http(runtime.app, `/api/v1/clientes/${id}`, {
+    method: 'PATCH',
+    headers: headers(ACTOR_EDIT),
+    body: JSON.stringify({
+      expectedVersion: version,
+      contatos: [{ nome: 'X', tipo: 'Telefone', valor: '11', principal: true }],
+    }),
+  });
+  assert.equal(seeded.status, 200, JSON.stringify(seeded.body));
+  assert.equal(seeded.body.data.contatos?.[0]?.valor, '11');
 
   const ok = await http(runtime.app, `/api/v1/clientes/${id}`, {
     method: 'PATCH',
@@ -284,23 +407,14 @@ test('HTTP PATCH: editor autorizado muta; contatos sem CAS continuam 400', async
   });
   assert.equal(ok.status, 200, JSON.stringify(ok.body));
   assert.equal(ok.body.data.observacoes, 'depois-autorizado');
-
-  const withContatos = await http(runtime.app, `/api/v1/clientes/${id}`, {
-    method: 'PATCH',
-    headers: headers(ACTOR_EDIT),
-    body: JSON.stringify({
-      observacoes: 'com-contatos',
-      contatos: [{ nome: 'X', tipo: 'Telefone', valor: '11', principal: true }],
-    }),
-  });
-  assert.equal(withContatos.status, 400);
-  assert.equal(withContatos.body?.error?.code, 'VALIDATION_ERROR');
+  assert.equal(ok.body.data.contatos?.[0]?.valor, '11', 'omissão não limpa contatos');
 
   const got = await http(runtime.app, `/api/v1/clientes/${id}`, {
     method: 'GET',
     headers: headers(ACTOR_EDIT),
   });
   assert.equal(got.body.data.observacoes, 'depois-autorizado');
+  assert.equal(got.body.data.contatos?.[0]?.tipo, 'Telefone');
 });
 
 test('HTTP: adicionar/editar/remover contatos via escalares + reabertura (contrato MASTER)', async () => {
