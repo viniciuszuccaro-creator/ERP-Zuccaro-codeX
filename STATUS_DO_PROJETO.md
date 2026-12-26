@@ -18640,3 +18640,15 @@ Próximo independente (sem esperar leitores): continua matriz — HistóricoProd
 | Fora | merge/deploy/carga · Parametro* #402 · CentroOperacao pin |
 **Próximo:** CI deste tip. Sem merge/deploy.
 (2026-10-29 10:20 America/Sao_Paulo)
+
+## Notas preservadas da PR #413
+
+## Notas preservadas da PR #413
+## CURSOR — VIGENTE (#413 tip 526fcdd52 CI SUCCESS) (2026-10-29 11:40 America/Sao_Paulo)
+| **PR** | **#413** tip **`526fcdd52`** — CI SUCCESS Gateway/TabelaFiscal/NFe sky+ID |
+| **#411/#412** | typecheck tips CI em andamento → compose #401 após SUCCESS |
+(2026-10-29 11:40 America/Sao_Paulo)
+## CURSOR — VIGENTE (#413 Gateway/TabelaFiscal/NFe sky) (2026-10-29 11:30 America/Sao_Paulo)
+| **Branch** | `cursor/cadastros-gateway-tabelafiscal-sky-392b` ← #409 |
+| **#411/#412** | CI pendente → compose #401 após SUCCESS |
+(2026-10-29 11:30 America/Sao_Paulo)

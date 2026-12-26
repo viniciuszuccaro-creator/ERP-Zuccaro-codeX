@@ -8579,3 +8579,9 @@ Pacote indep.: `RegiaoAtendimentoForm` — reopen HTTP `updated_at`, `mapRegiaoT
 ## CURSOR — #409 Intent/Job sky+ID + C360 smoke (2026-10-29 10:20 America/Sao_Paulo)
 - Cadastros residual Intent/Job/Evento/Modelo; smoke C360 PASS (writes=0).
 - `@codex review` pedido em #406 tip `73046b406` e #401 tip `716dabdeb`.
+
+## Notas preservadas da PR #413
+
+## CURSOR — #413 tip 526fcdd52 CI SUCCESS (2026-10-29 11:40 America/Sao_Paulo)
+- Gateway/TabelaFiscal/NFe sky+ID CI SUCCESS. Independente da composição.
+- #411/#412 typecheck tips aguardando CI para compose #401.
