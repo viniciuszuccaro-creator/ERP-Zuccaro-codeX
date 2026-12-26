@@ -19003,3 +19003,17 @@ Correção no existente: `mapRegiaoToForm` + versão `updated_at ?? updated_date
 Próximo independente (sem esperar leitores): continua matriz — HistóricoProdutos ainda `filterInContext("Pedido")` em HTTP; OperadorCaixa/CondicaoComercialForm sem reopen canônico. Coordenar leitores com Codex quando publicar.
 (Atualizado 2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #481
+
+## Notas preservadas da PR #481
+## CURSOR — VIGENTE (DetalhesCliente KPI fail-closed + continuidade) (2026-11-04 America/Sao_Paulo)
+| **Candidata #401** | tip **`b888b2c00`** · CI **5684** SUCCESS |
+| **PRs verdes** | #476–#482 CI SUCCESS |
+| **Este pacote** | tip **`21c3655c4`** CI SUCCESS — KPI pedidos DESCONHECIDO ≠ 0 |
+| **Extra** | Painel editar cadastro com `uniqueKey` |
+| **Evidência** | `docs/evidence/c360-detalhes-kpi-failclosed-20261104.txt` |
+| Classificação | capacidade fail-closed · registros intocados |
+| Fora | port #441 · mount Seletor · merge/deploy/VPS · seed · Base44 reauth |
+**Homolog privada:** #475 gates — Codespace/legado/Base44 BLOCKED neste agente; sem dados reais em CI.
+**Próximo indep.:** CI deste tip · Historico HTTP sob fold Codex · cadastros fora reservas.

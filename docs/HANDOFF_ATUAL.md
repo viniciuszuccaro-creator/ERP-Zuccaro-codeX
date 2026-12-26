@@ -8666,3 +8666,12 @@ Remarge #353 ← Codex `e916d467` em `8d0580e1` (branch Codex intacta). Parecer 
 Pacote indep.: `RegiaoAtendimentoForm` — reopen HTTP `updated_at`, `mapRegiaoToForm` anti-wipe aninhados, boundId no submit. Testes `cursor-regiao-reopen` 8 PASS. Sem deploy/carga/merge main.
 (2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #481
+
+## Notas preservadas da PR #481
+## CURSOR — DetalhesCliente KPI fail-closed (2026-11-04 America/Sao_Paulo)
+- #401 tip `b888b2c00`. Branch `cursor/comercial360-detalhes-kpi-failclosed-392b`.
+- KPI pedidos: erro/loading/bloqueio → DESCONHECIDO (não R$ 0). Lista vazia ok = zero.
+- Painel: uniqueKey ao editar CadastroClienteCompleto. PRs #476–#480 verdes preservados.
+- Homolog privada/Base44 BLOCKED (#475). Sem merge/deploy/seed.
