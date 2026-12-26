@@ -1299,3 +1299,12 @@ Branch `cursor/comercial360-margem-custo-contrato-tip-392b` empilhada em #183:
 Draft PR **#184** — port tip #177 (`toMicros` ≤6; `validateMinimaBps` → COST_POLICY_INVALID; sem inventar CostPort).
 Testes margem 14/14. CI SUCCESS. Sem merge/VPS.
 BLOCKED: CostPort real / anexos pós-Codex / provedor pagamento (desbloqueado por port #177 margem).
+
+## Notas preservadas da PR #186
+
+## AUTÔNOMO — tip crédito precisão + revisão implantações (2026-09-30T12:30Z)
+Revisão tip #154–#184: **APTA_TIP** (Onda 4/5 polish + Onda 6 #180–#184). Ressalvas: CostPort null ok; #178 não tip-port; anexos colisão; sem merge/VPS.
+Draft PR **#186** — CreditPort `toMicros` ≤6 (paridade #184). Base tip #184. Testes crédito 9/9.
+#153 HEAD=`12c37e8b`. CI em curso.
+BLOCKED: CostPort real / anexos pós-Codex / provedor / tip-port #178 autorizado (parcialmente desbloqueado por crédito precisão na revisão).
+#153 HEAD=`12c37e8b`. Sem merge/VPS.
