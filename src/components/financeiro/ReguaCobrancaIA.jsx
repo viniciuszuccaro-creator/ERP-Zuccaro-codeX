@@ -119,7 +119,7 @@ export default function ReguaCobrancaIA({ empresaId: empresaIdProp, windowMode =
         modulo: 'Financeiro',
         tipo_auditoria: 'ia',
         entidade: 'ReguaCobranca',
-        descricao: `Régua de cobrança executada com confirmação (${acoes.length} sugestões)`,
+        descricao: `Regua de cobranca executada com confirmacao (${acoes.length} sugestoes)`,
         empresa_id: empresaId,
         group_id: groupId,
         dados_novos: stampAutomacaoResult({ executado: true, total: acoes.length, tipos: acoes.map((a) => a.tipo) }),

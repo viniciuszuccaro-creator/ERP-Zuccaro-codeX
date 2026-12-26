@@ -1,3 +1,4 @@
+import {empresaFormPresentationRemainder} from './helpers/empresaFormPresentationRemainder.js';
 import { organizacionalSourceForPath } from './helpers/organizacionalRemainder.js';
 const readOrganizacionalSource = (file, ...args) => organizacionalSourceForPath(file, fs.readFileSync(file, ...args));
 import { portalReadRemainder } from './helpers/portalReadRemainder.js';
@@ -19,6 +20,48 @@ import {readBoundaryRemainder} from './helpers/readBoundaryRemainder.js';
 import {componentContractRemainder} from './helpers/componentContractRemainder.js';
 
 const reviewedPresentationHunks = {
+  "src/components/financeiro/ReguaCobrancaIA.jsx": [
+    [
+      "      assertAutomacaoContext({ groupId, empresaId, scopeType });\n      if (!canExecutar) throw new Error('Sem permissão para executar a régua de cobrança.');\n      if (!requireAutomacaoHumanConfirm(\n        `Confirmar sugestões da régua para ${titulosVencidos.length} título(s)? Nenhuma baixa será feita; apenas interações CRM sugeridas.`,\n      )) {",
+      "      assertAutomacaoContext({ groupId, empresaId, scopeType });\n      if (!canExecutar) throw new Error('Sem permissao para executar a regua de cobranca.');\n      if (!requireAutomacaoHumanConfirm(\n        `Confirmar sugestoes da regua para ${titulosVencidos.length} titulo(s)? Nenhuma baixa sera feita; apenas interacoes CRM sugeridas.`,\n      )) {",
+    ],
+    [
+      "            tom: 'amigavel',\n            mensagem: `Sugestão: lembrete WhatsApp para título ${titulo.numero_documento || titulo.descricao} (${diasAtraso} dia(s)).`,\n          };",
+      "            tom: 'amigavel',\n            mensagem: `Sugestao: lembrete WhatsApp para titulo ${titulo.numero_documento || titulo.descricao} (${diasAtraso} dia(s)).`,\n          };",
+    ],
+    [
+      "            tom: 'firme',\n            mensagem: `Sugestão: multi-canal para título ${titulo.numero_documento} (${diasAtraso} dias).`,\n          };",
+      "            tom: 'firme',\n            mensagem: `Sugestao: multi-canal para titulo ${titulo.numero_documento} (${diasAtraso} dias).`,\n          };",
+    ],
+    [
+      "            tom: 'cobranca',\n            mensagem: `Sugestão CRM: título com ${diasAtraso} dias de atraso.`,\n          };",
+      "            tom: 'cobranca',\n            mensagem: `Sugestao CRM: titulo com ${diasAtraso} dias de atraso.`,\n          };",
+    ],
+    [
+      "      if (result?.cancelado) {\n        toast({ title: 'Execucao cancelada', description: 'Nenhuma ação da régua foi aplicada.' });\n        return;",
+      "      if (result?.cancelado) {\n        toast({ title: 'Execucao cancelada', description: 'Nenhuma acao da regua foi aplicada.' });\n        return;",
+    ],
+    [
+      "        title: 'Regua confirmada',\n        description: `${(result?.acoes || []).length} sugestão(ões) processada(s) (sem baixa automática)`,\n      });",
+      "        title: 'Regua confirmada',\n        description: `${(result?.acoes || []).length} sugestao(oes) processada(s) (sem baixa automatica)`,\n      });",
+    ],
+    [
+      "      toast({\n        title: 'Falha na régua',\n        description: String(error?.message || error),",
+      "      toast({\n        title: 'Falha na regua',\n        description: String(error?.message || error),",
+    ],
+    [
+      "      <div className=\"w-full p-4 rounded-lg border border-amber-200 bg-amber-50 text-amber-900 text-sm\">\n        Selecione grupo e empresa para a régua de cobrança.\n      </div>",
+      "      <div className=\"w-full p-4 rounded-lg border border-amber-200 bg-amber-50 text-amber-900 text-sm\">\n        Selecione grupo e empresa para a regua de cobranca.\n      </div>",
+    ],
+    [
+      "      <div className=\"w-full p-4 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 text-sm\">\n        Sem permissão para visualizar a régua de cobrança.\n      </div>",
+      "      <div className=\"w-full p-4 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 text-sm\">\n        Sem permissao para visualizar a regua de cobranca.\n      </div>",
+    ],
+    [
+      "            <TrendingUp className=\"w-12 h-12 mx-auto mb-3 opacity-50\" />\n            <p className=\"font-semibold\" role=\"status\" aria-live=\"polite\">Nenhum título vencido!</p>\n            <p className=\"text-sm\">Situação financeira em dia</p>",
+      "            <TrendingUp className=\"w-12 h-12 mx-auto mb-3 opacity-50\" />\n            <p className=\"font-semibold\">Nenhum título vencido!</p>\n            <p className=\"text-sm\">Situação financeira em dia</p>",
+    ],
+  ],
   'src/components/expedicao/DetalhesEntregaView.jsx': [
     ['Seu perfil não tem permissão para alterar entregas.', 'Seu perfil nao tem permissao para alterar entregas.'],
     ['>Observações</Label>', '>Observacoes</Label>'],
@@ -190,7 +233,10 @@ test('date arithmetic cohort is fixed at 28 modules and 79 proven native Date op
   assert.equal(new Set(fixtures.map(f=>f.file)).size,28);
 });
 for(const fixture of fixtures) test(`${fixture.file}: exact timestamp edits preserve all remaining executable code`,()=>{
-  let source=queryKeyMigrationRemainder(fixture.file,primitiveUiBoundaryRemainder(fixture.file,iaResponseValidationRemainder(fixture.file,readBoundaryRemainder(fixture.file,componentContractRemainder(fixture.file,portalReadRemainder(fixture.file,organizacionalSourceForPath(fixture.file,runtimeProofSource(fixture.file))))))));
+  const currentSource = runtimeProofSource(fixture.file);
+  const historicalSource = fixture.file === "src/components/cadastros/EmpresaForm.jsx"
+    ? empresaFormPresentationRemainder(currentSource) : currentSource;
+  let source=queryKeyMigrationRemainder(fixture.file,primitiveUiBoundaryRemainder(fixture.file,iaResponseValidationRemainder(fixture.file,readBoundaryRemainder(fixture.file,componentContractRemainder(fixture.file,portalReadRemainder(fixture.file,organizacionalSourceForPath(fixture.file,historicalSource)))))));
   source=metricReportRemainder(fixture.file,boletoSourceRemainder(fixture.file,source));
   if(fixture.file==='src/components/rh/PontoTab.jsx')source=partialInputRemainder(fixture.file,source);
   for (const [current, historical] of reviewedPresentationHunks[fixture.file] ?? []) {
