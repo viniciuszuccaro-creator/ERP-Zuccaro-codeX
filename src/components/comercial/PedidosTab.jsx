@@ -73,7 +73,7 @@ function PedidosOperacaoLegada({ pedidos, clientes, isLoading, empresas, onCreat
   const canFecharPedido = hasPermission('Comercial', 'Pedido', 'fechar') || hasPermission('Comercial', 'Pedidos', 'fechar') || canEditPedido;
   const canGerarNFe = hasPermission('Comercial', 'Pedido', 'gerarNFe') || hasPermission('Fiscal', 'NotaFiscal', 'emitir') || hasPermission('Fiscal', 'Notas Fiscais', 'emitir') || hasPermission('Fiscal', 'NotaFiscal', 'enviar');
   const canCriarEntrega = hasPermission('Comercial', 'Pedido', 'criarEntrega') || hasPermission('Expedição', 'Entrega', 'criar') || hasPermission('Expedição', null, 'criar');
-  const canGerarOP = hasPermission('Comercial', 'Pedido', 'gerarOP') || hasPermission('Producao', 'OrdemProducao', 'criar') || hasPermission('Produção', 'OrdemProducao', 'criar') || hasPermission('Producao', 'Ordens Produção', 'criar') || hasPermission('Produção', 'Ordens Produção', 'criar');
+  const canGerarOP = hasPermission('Comercial', 'Pedido', 'gerarOP') || hasPermission('Producao', 'OrdemProducao', 'criar') || hasPermission('Produção', 'OrdemProducao', 'criar') || hasPermission('Producao', 'Ordens Producao', 'criar') || hasPermission('Produção', 'Ordens Produção', 'criar');
   const { page, setPage, pageSize, setPageSize } = useBackendPagination('Pedido', 20);
   const [sortField, setSortField, sortDirection, setSortDirection] = usePersistedSort('Pedido', 'data_pedido', 'desc');
 
@@ -141,25 +141,25 @@ function PedidosOperacaoLegada({ pedidos, clientes, isLoading, empresas, onCreat
     mutationFn: async (/** @type {{id: string} & Record<string, unknown>} */ pedido) => {
       if (!contextoValido || !canDeletePedido) {
         await auditPedido({
-          acao: 'Exclusão bloqueada',
+          acao: 'Exclusao bloqueada',
           pedido,
-          descricao: !contextoValido ? 'Exclusão de pedido bloqueada por falta de contexto' : 'Exclusão de pedido bloqueada por RBAC',
+          descricao: !contextoValido ? 'Exclusao de pedido bloqueada por falta de contexto' : 'Exclusao de pedido bloqueada por RBAC',
           sucesso: false,
           detalhes: { motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada' }
         });
         throw new Error(!contextoValido ? 'Selecione grupo ou empresa antes de excluir.' : 'Sem permissão para excluir pedido.');
       }
       await auditPedido({
-        acao: 'Exclusão solicitada',
+        acao: 'Exclusao solicitada',
         pedido,
-        descricao: 'Exclusão solicitada via UI',
+        descricao: 'Exclusao solicitada via UI',
         detalhes: { dados_anteriores: pedido }
       });
       return deleteInContext('Pedido', pedido.id);
     },
     onSuccess: async (_data, pedido) => {
       queryClient.invalidateQueries({ queryKey: ['pedidos'] });
-      await auditPedido({ acao: 'Exclusão', pedido, descricao: 'Pedido excluído', detalhes: { dados_anteriores: pedido } });
+      await auditPedido({ acao: 'Exclusao', pedido, descricao: 'Pedido excluido', detalhes: { dados_anteriores: pedido } });
       toast({ title: 'Pedido excluido!' });
     },
     onError: (error) => {
@@ -191,25 +191,25 @@ function PedidosOperacaoLegada({ pedidos, clientes, isLoading, empresas, onCreat
   const visualizarPedidoSeguro = async (pedido) => {
     if (!contextoValido || !canViewPedido) {
       await auditPedido({
-        acao: 'Visualização bloqueada',
+        acao: 'Visualizacao bloqueada',
         pedido,
-        descricao: !contextoValido ? 'Visualização de pedido bloqueada por falta de contexto' : 'Visualização de pedido bloqueada por RBAC',
+        descricao: !contextoValido ? 'Visualizacao de pedido bloqueada por falta de contexto' : 'Visualizacao de pedido bloqueada por RBAC',
         sucesso: false,
         detalhes: { motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada' }
       });
       toast({ title: !contextoValido ? 'Selecione grupo ou empresa antes de visualizar' : 'Sem permissão para visualizar pedido', variant: 'destructive' });
       return;
     }
-    await auditPedido({ acao: 'Visualização', pedido, descricao: 'Abrir visualização do pedido' });
+    await auditPedido({ acao: 'Visualizacao', pedido, descricao: 'Abrir visualizacao do pedido' });
     onEditPedido(pedido);
   };
 
   const imprimirPedidoSeguro = async (pedido) => {
     if (!contextoValido || !canPrintPedido) {
       await auditPedido({
-        acao: 'Impressão bloqueada',
+        acao: 'Impressao bloqueada',
         pedido,
-        descricao: !contextoValido ? 'Impressão de pedido bloqueada por falta de contexto' : 'Impressão de pedido bloqueada por RBAC',
+        descricao: !contextoValido ? 'Impressao de pedido bloqueada por falta de contexto' : 'Impressao de pedido bloqueada por RBAC',
         sucesso: false,
         detalhes: { motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada' }
       });
@@ -217,15 +217,15 @@ function PedidosOperacaoLegada({ pedidos, clientes, isLoading, empresas, onCreat
       return;
     }
     const empresa = empresas?.find(e => e.id === pedido.empresa_id);
-    await auditPedido({ acao: 'Impressão', pedido, descricao: 'Imprimir pedido' });
+    await auditPedido({ acao: 'Impressao', pedido, descricao: 'Imprimir pedido' });
     ImprimirPedido({ pedido, empresa });
   };
 
   const exportarPedidosSeguro = async (lista) => {
     if (!contextoValido || !canExportPedido) {
       await auditPedido({
-        acao: 'Exportação bloqueada',
-        descricao: !contextoValido ? 'Exportação de pedidos bloqueada por falta de contexto' : 'Exportação de pedidos bloqueada por RBAC',
+        acao: 'Exportacao bloqueada',
+        descricao: !contextoValido ? 'Exportacao de pedidos bloqueada por falta de contexto' : 'Exportacao de pedidos bloqueada por RBAC',
         sucesso: false,
         detalhes: { motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada', total: lista.length }
       });
@@ -233,32 +233,32 @@ function PedidosOperacaoLegada({ pedidos, clientes, isLoading, empresas, onCreat
       return;
     }
     exportarPedidosCSV(lista);
-    await auditPedido({ acao: 'Exportação', descricao: `Exportados ${lista.length} pedidos`, detalhes: { total: lista.length } });
+    await auditPedido({ acao: 'Exportacao', descricao: `Exportados ${lista.length} pedidos`, detalhes: { total: lista.length } });
   };
 
   const editarPedidoSeguro = async (pedido) => {
     const bloqueadoPorAprovacao = pedido.status_aprovacao === 'pendente' && !canApprovePedido;
     if (!contextoValido || !canEditPedido || bloqueadoPorAprovacao) {
       await auditPedido({
-        acao: 'Edição bloqueada',
+        acao: 'Edicao bloqueada',
         pedido,
-        descricao: !contextoValido ? 'Edição de pedido bloqueada por falta de contexto' : 'Edição de pedido bloqueada por RBAC ou aprovação pendente',
+        descricao: !contextoValido ? 'Edicao de pedido bloqueada por falta de contexto' : 'Edicao de pedido bloqueada por RBAC ou aprovacao pendente',
         sucesso: false,
         detalhes: { motivo: !contextoValido ? 'contexto_obrigatorio' : bloqueadoPorAprovacao ? 'aprovacao_pendente' : 'permissao_negada' }
       });
       toast({ title: !contextoValido ? 'Selecione grupo ou empresa antes de editar' : 'Sem permissão para editar este pedido', variant: 'destructive' });
       return;
     }
-    await auditPedido({ acao: 'Edição', pedido, descricao: 'Abrir editor de pedido' });
+    await auditPedido({ acao: 'Edicao', pedido, descricao: 'Abrir editor de pedido' });
     onEditPedido(pedido);
   };
 
   const marcarProntoParaFaturarSeguro = async (pedido) => {
     if (!contextoValido || !canMarcarProntoFaturar) {
       await auditPedido({
-        acao: 'Alteração de status bloqueada',
+        acao: 'Alteracao de status bloqueada',
         pedido,
-        descricao: !contextoValido ? 'Mudança para Pronto para Faturar bloqueada por falta de contexto' : 'Mudança para Pronto para Faturar bloqueada por RBAC',
+        descricao: !contextoValido ? 'Mudanca para Pronto para Faturar bloqueada por falta de contexto' : 'Mudanca para Pronto para Faturar bloqueada por RBAC',
         sucesso: false,
         detalhes: { motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada', status_anterior: pedido?.status, status_novo: 'Pronto para Faturar' }
       });
@@ -269,9 +269,9 @@ function PedidosOperacaoLegada({ pedidos, clientes, isLoading, empresas, onCreat
       await updateInContext('Pedido', pedido.id, { status: 'Pronto para Faturar' });
       toast({ title: 'Pedido fechado para entrega!' });
       queryClient.invalidateQueries({ queryKey: ['pedidos'] });
-      await auditPedido({ acao: 'Alteração de status', pedido, descricao: 'Status alterado para Pronto para Faturar', detalhes: { status_anterior: pedido?.status, status_novo: 'Pronto para Faturar' } });
+      await auditPedido({ acao: 'Alteracao de status', pedido, descricao: 'Status alterado para Pronto para Faturar', detalhes: { status_anterior: pedido?.status, status_novo: 'Pronto para Faturar' } });
     } catch {
-      await auditPedido({ acao: 'Alteração de status falhou', pedido, descricao: 'Falha ao alterar status para Pronto para Faturar', sucesso: false, detalhes: { status_anterior: pedido?.status, status_novo: 'Pronto para Faturar' } });
+      await auditPedido({ acao: 'Alteracao de status falhou', pedido, descricao: 'Falha ao alterar status para Pronto para Faturar', sucesso: false, detalhes: { status_anterior: pedido?.status, status_novo: 'Pronto para Faturar' } });
       toast({ title: 'Erro ao fechar pedido', variant: 'destructive' });
     }
   };
@@ -279,16 +279,16 @@ function PedidosOperacaoLegada({ pedidos, clientes, isLoading, empresas, onCreat
   const analisarAprovacaoSeguro = async (pedido) => {
     if (!contextoValido || !canApprovePedido) {
       await auditPedido({
-        acao: 'Análise de aprovação bloqueada',
+        acao: 'Analise de aprovacao bloqueada',
         pedido,
-        descricao: !contextoValido ? 'Abertura da Central de Aprovações bloqueada por falta de contexto' : 'Abertura da Central de Aprovações bloqueada por RBAC',
+        descricao: !contextoValido ? 'Abertura da Central de Aprovacoes bloqueada por falta de contexto' : 'Abertura da Central de Aprovacoes bloqueada por RBAC',
         sucesso: false,
         detalhes: { motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada' }
       });
       toast({ title: !contextoValido ? 'Selecione grupo ou empresa antes de analisar' : 'Sem permissão para analisar aprovação', variant: 'destructive' });
       return;
     }
-    await auditPedido({ acao: 'Análise de aprovação', pedido, descricao: 'Abrir Central de Aprovações' });
+    await auditPedido({ acao: 'Analise de aprovacao', pedido, descricao: 'Abrir Central de Aprovacoes' });
     openWindow(CentralAprovacoesManager, { windowMode: true, initialTab: 'descontos' }, { title: 'Central de Aprovações', width: 1200, height: 700 });
   };
 
@@ -297,7 +297,7 @@ function PedidosOperacaoLegada({ pedidos, clientes, isLoading, empresas, onCreat
       await auditPedido({
         acao: 'Fechamento bloqueado',
         pedido,
-        descricao: !contextoValido ? 'Automação de fechamento bloqueada por falta de contexto' : 'Automação de fechamento bloqueada por RBAC',
+        descricao: !contextoValido ? 'Automacao de fechamento bloqueada por falta de contexto' : 'Automacao de fechamento bloqueada por RBAC',
         sucesso: false,
         detalhes: { motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada', status: pedido?.status }
       });
@@ -317,7 +317,7 @@ function PedidosOperacaoLegada({ pedidos, clientes, isLoading, empresas, onCreat
           queryClient.invalidateQueries({ queryKey: ['movimentacoes'] });
           queryClient.invalidateQueries({ queryKey: ['contas-receber'] });
           queryClient.invalidateQueries({ queryKey: ['entregas'] });
-          await auditPedido({ acao: 'Fechamento concluído', pedido, descricao: 'Automação de fechamento concluída', detalhes: { status_anterior: pedido?.status } });
+          await auditPedido({ acao: 'Fechamento concluido', pedido, descricao: 'Automacao de fechamento concluida', detalhes: { status_anterior: pedido?.status } });
           toast({ title: 'Pedido fechado com sucesso!' });
         }
       },
@@ -328,15 +328,15 @@ function PedidosOperacaoLegada({ pedidos, clientes, isLoading, empresas, onCreat
   const criarPedidoSeguro = async () => {
     if (!contextoValido || !canCreatePedido) {
       await auditPedido({
-        acao: 'Criação bloqueada',
-        descricao: !contextoValido ? 'Criação de pedido bloqueada por falta de contexto' : 'Criação de pedido bloqueada por RBAC',
+        acao: 'Criacao bloqueada',
+        descricao: !contextoValido ? 'Criacao de pedido bloqueada por falta de contexto' : 'Criacao de pedido bloqueada por RBAC',
         sucesso: false,
         detalhes: { motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada' }
       });
       toast({ title: !contextoValido ? 'Selecione grupo ou empresa antes de criar pedido' : 'Sem permissão para criar pedido', variant: 'destructive' });
       return;
     }
-    await auditPedido({ acao: 'Criação iniciada', descricao: 'Abrir formulario de novo pedido' });
+    await auditPedido({ acao: 'Criacao iniciada', descricao: 'Abrir formulario de novo pedido' });
     onCreatePedido();
   };
 
@@ -375,8 +375,8 @@ function PedidosOperacaoLegada({ pedidos, clientes, isLoading, empresas, onCreat
     if (!alvo.length) { toast({ title: 'Sem pendentes selecionados' }); return; }
     if (!contextoValido || !canNotifyPedido) {
       await auditPedido({
-        acao: 'Notificação bloqueada',
-        descricao: !contextoValido ? 'WhatsApp de aprovação bloqueado por falta de contexto' : 'WhatsApp de aprovação bloqueado por RBAC',
+        acao: 'Notificacao bloqueada',
+        descricao: !contextoValido ? 'WhatsApp de aprovacao bloqueado por falta de contexto' : 'WhatsApp de aprovacao bloqueado por RBAC',
         sucesso: false,
         detalhes: { canal: 'whatsapp', pedido_ids: alvo, motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada' }
       });
@@ -386,9 +386,9 @@ function PedidosOperacaoLegada({ pedidos, clientes, isLoading, empresas, onCreat
     try {
       await base44.functions.invoke('whatsappSend', { template: 'aprovacao_pendente', pedido_ids: alvo });
       toast({ title: 'ðŸ“² WhatsApp enviado', description: `${alvo.length} pedido(s)` });
-      await auditPedido({ acao: 'Notificação', descricao: `WhatsApp aprovação pendente (${alvo.length})`, detalhes: { canal: 'whatsapp', pedido_ids: alvo, total: alvo.length } });
+      await auditPedido({ acao: 'Notificacao', descricao: `WhatsApp aprovacao pendente (${alvo.length})`, detalhes: { canal: 'whatsapp', pedido_ids: alvo, total: alvo.length } });
     } catch {
-      await auditPedido({ acao: 'Notificação falhou', descricao: 'Falha ao notificar aprovação pendente por WhatsApp', sucesso: false, detalhes: { canal: 'whatsapp', pedido_ids: alvo, total: alvo.length } });
+      await auditPedido({ acao: 'Notificacao falhou', descricao: 'Falha ao notificar aprovacao pendente por WhatsApp', sucesso: false, detalhes: { canal: 'whatsapp', pedido_ids: alvo, total: alvo.length } });
       toast({ title: 'Falha ao notificar WhatsApp', variant: 'destructive' });
     }
   };
@@ -397,8 +397,8 @@ function PedidosOperacaoLegada({ pedidos, clientes, isLoading, empresas, onCreat
     if (!alvo.length) { toast({ title: 'Sem pendentes selecionados' }); return; }
     if (!contextoValido || !canNotifyPedido) {
       await auditPedido({
-        acao: 'Notificação bloqueada',
-        descricao: !contextoValido ? 'Email de aprovação bloqueado por falta de contexto' : 'Email de aprovação bloqueado por RBAC',
+        acao: 'Notificacao bloqueada',
+        descricao: !contextoValido ? 'Email de aprovacao bloqueado por falta de contexto' : 'Email de aprovacao bloqueado por RBAC',
         sucesso: false,
         detalhes: { canal: 'email', pedido_ids: alvo, motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada' }
       });
@@ -408,9 +408,9 @@ function PedidosOperacaoLegada({ pedidos, clientes, isLoading, empresas, onCreat
     try {
       await base44.functions.invoke('sendEmailProvider', { tipo: 'aprovacao_pendente', pedido_ids: alvo });
       toast({ title: 'âœ‰ï¸ E-mails enviados', description: `${alvo.length} pedido(s)` });
-      await auditPedido({ acao: 'Notificação', descricao: `Email aprovação pendente (${alvo.length})`, detalhes: { canal: 'email', pedido_ids: alvo, total: alvo.length } });
+      await auditPedido({ acao: 'Notificacao', descricao: `Email aprovacao pendente (${alvo.length})`, detalhes: { canal: 'email', pedido_ids: alvo, total: alvo.length } });
     } catch {
-      await auditPedido({ acao: 'Notificação falhou', descricao: 'Falha ao notificar aprovação pendente por email', sucesso: false, detalhes: { canal: 'email', pedido_ids: alvo, total: alvo.length } });
+      await auditPedido({ acao: 'Notificacao falhou', descricao: 'Falha ao notificar aprovacao pendente por email', sucesso: false, detalhes: { canal: 'email', pedido_ids: alvo, total: alvo.length } });
       toast({ title: 'Falha ao notificar por email', variant: 'destructive' });
     }
   };
@@ -504,7 +504,7 @@ function PedidosOperacaoLegada({ pedidos, clientes, isLoading, empresas, onCreat
         )}
 
         {pedido.status === 'Faturado' && (
-          <Button variant="ghost" size="sm" data-permission="Comercial.Pedido.criarEntrega" data-sensitive onClick={() => executarAcaoSensivelPedido({ pedido, permitido: canCriarEntrega, acao: 'Criação Entrega', descricao: 'Acionada criação de entrega', toastTitle: 'Criando entrega...' })} disabled={!contextoValido || !canCriarEntrega} title="Criar Entrega" className="h-8 px-2 text-blue-600">
+          <Button variant="ghost" size="sm" data-permission="Comercial.Pedido.criarEntrega" data-sensitive onClick={() => executarAcaoSensivelPedido({ pedido, permitido: canCriarEntrega, acao: 'Criacao Entrega', descricao: 'Acionada criacao de entrega', toastTitle: 'Criando entrega...' })} disabled={!contextoValido || !canCriarEntrega} title="Criar Entrega" className="h-8 px-2 text-blue-600">
             <Truck className="w-3 h-3 mr-1" />
             <span className="text-xs">Entrega</span>
           </Button>
@@ -554,7 +554,7 @@ function PedidosOperacaoLegada({ pedidos, clientes, isLoading, empresas, onCreat
       items.push({ key: 'nfe', label: 'Gerar NF-e', action: async () => executarAcaoSensivelPedido({ pedido, permitido: canGerarNFe, acao: 'Emissao NF-e', descricao: 'Acionada geracao de NF-e', toastTitle: 'Gerando NF-e...' }) });
     }
     if (contextoValido && canCriarEntrega && pedido.status === 'Faturado') {
-      items.push({ key: 'entrega', label: 'Criar Entrega', action: async () => executarAcaoSensivelPedido({ pedido, permitido: canCriarEntrega, acao: 'Criação Entrega', descricao: 'Acionada criação de entrega', toastTitle: 'Criando entrega...' }) });
+      items.push({ key: 'entrega', label: 'Criar Entrega', action: async () => executarAcaoSensivelPedido({ pedido, permitido: canCriarEntrega, acao: 'Criacao Entrega', descricao: 'Acionada criacao de entrega', toastTitle: 'Criando entrega...' }) });
     }
     if (contextoValido && canGerarOP && (isPedidoLegacyProducaoSobMedida(pedido.tipo_pedido) || pedido.itens_corte_dobra?.length > 0 || pedido.itens_armado_padrao?.length > 0) && pedido.status !== 'Cancelado') {
       items.push({ key: 'op', label: 'Gerar OP', action: async () => executarAcaoSensivelPedido({ pedido, permitido: canGerarOP, acao: 'Gerar OP', descricao: 'Acionada geracao de OP', toastTitle: 'Criando OP...' }) });

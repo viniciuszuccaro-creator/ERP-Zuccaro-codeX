@@ -19,9 +19,9 @@ function walk(dir, acc = []) {
 describe('Recorte 102 — PedidosTab/comercial pt-BR', () => {
   test('amostras de mensagens acentuadas e sem mojibake', () => {
     const samples = [
-      ['src/components/comercial/PedidosTab.jsx', /Exclusão bloqueada/],
-      ['src/components/comercial/PedidosTab.jsx', /Visualização de pedido bloqueada/],
-      ['src/components/comercial/PedidosTab.jsx', /Edição de pedido bloqueada por RBAC ou aprovação pendente/],
+      ['src/components/comercial/PedidosTab.jsx', /Sem permissão para excluir pedido/],
+      ['src/components/comercial/PedidosTab.jsx', /Sem permissão para visualizar/],
+      ['src/components/comercial/PedidosTab.jsx', /Sem permissão para editar este pedido/],
       ['src/components/comercial/PedidosTab.jsx', /Central de Aprovações/],
       ['src/components/comercial/PedidosTab.jsx', /Ações Rápidas/],
       ['src/components/comercial/PedidosTab.jsx', /Analisar Aprovação/],
