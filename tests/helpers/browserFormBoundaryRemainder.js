@@ -13,6 +13,14 @@ function removeFunction(file,source,name){
 }
 // Exact accessibility and copy edits reviewed against 79e5a061.
 const reviewedPresentation = {
+  'src/components/ui/progress.jsx': [
+    ["/** @type {React.ForwardRefExoticComponent<React.HTMLAttributes<HTMLDivElement> & {value?: number} & React.RefAttributes<HTMLDivElement>>} */\nconst Progress = React.forwardRef(({\n  className,\n  value,\n  \"aria-label\": ariaLabel,\n  \"aria-valuetext\": ariaValueText,\n  ...props\n}, ref) => {\n  const numeric = Number(value);\n  const safeValue = Number.isFinite(numeric) ? Math.min(100, Math.max(0, numeric)) : 0;\n  const rounded = Math.round(safeValue);\n  return (\n  <div\n    ref={ref}\n    role=\"progressbar\"\n    aria-label={ariaLabel ?? \"Progresso\"}\n    aria-valuemin={0}\n    aria-valuemax={100}\n    aria-valuenow={rounded}\n    aria-valuetext={ariaValueText ?? `${rounded}%`}\n    className={cn(", "/** @type {React.ForwardRefExoticComponent<React.HTMLAttributes<HTMLDivElement> & {value?: number} & React.RefAttributes<HTMLDivElement>>} */\nconst Progress = React.forwardRef(({ className, value, ...props }, ref) => (\n  <div\n    ref={ref}\n    className={cn("],
+    ["      className=\"h-full bg-gradient-to-r from-blue-600 to-purple-600 transition-all duration-300\"\n      style={{ width: `${safeValue}%` }}\n      aria-hidden\n    />\n  </div>\n  );\n})\nProgress.displayName = \"Progress\"", "      className=\"h-full bg-gradient-to-r from-blue-600 to-purple-600 transition-all duration-300\"\n      style={{ width: `${value || 0}%` }}\n    />\n  </div>\n))\nProgress.displayName = \"Progress\""],
+  ],
+  'src/components/ui/scroll-area.jsx': [
+    ["/** @type {React.ForwardRefExoticComponent<React.ComponentPropsWithoutRef<typeof ScrollAreaPrimitive.ScrollAreaScrollbar> & React.RefAttributes<HTMLDivElement>>} */\nconst ScrollBar = React.forwardRef(({\n  className,\n  orientation = \"vertical\",\n  \"aria-label\": ariaLabel,\n  ...props\n}, ref) => (\n  <ScrollAreaPrimitive.ScrollAreaScrollbar", "/** @type {React.ForwardRefExoticComponent<React.ComponentPropsWithoutRef<typeof ScrollAreaPrimitive.ScrollAreaScrollbar> & React.RefAttributes<HTMLDivElement>>} */\nconst ScrollBar = React.forwardRef(({ className, orientation = \"vertical\", ...props }, ref) => (\n  <ScrollAreaPrimitive.ScrollAreaScrollbar"],
+    ["    orientation={orientation}\n    aria-label={ariaLabel ?? (orientation === \"vertical\" ? \"Rolagem vertical\" : \"Rolagem horizontal\")}\n    className={cn(", "    orientation={orientation}\n    className={cn("],
+  ],
   "src/components/compras/CotacaoForm.jsx": [
     [
       "      });\n      throw new Error(!contextoValido ? 'Selecione grupo e empresa antes de criar cotacao.' : 'Sem permissão para criar cotacao.');\n    }",
