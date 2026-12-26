@@ -79,10 +79,32 @@ function notificationRuntimeRemainder(source) {
   return source;
 }
 
+function backupRuntimeRemainder(source) {
+  const reviewed = [
+    ['Sem permissão para restaurar backup.', 'Sem permissao para restaurar backup.'],
+    ['Sem permissão para expirar backup.', 'Sem permissao para expirar backup.'],
+    ['<Table aria-label="Tabela de histórico de backups">', '<Table>'],
+    [' aria-label="Ver detalhes">', '>'],
+    [' aria-label="Restaurar">', '>'],
+    [' aria-label="Excluir">', '>'],
+    ['<Eye className="w-4 h-4"  aria-hidden />', '<Eye className="w-4 h-4" />'],
+    ['<RefreshCw className="w-4 h-4"  aria-hidden />', '<RefreshCw className="w-4 h-4" />'],
+    ['<Trash2 className="w-4 h-4"  aria-hidden />', '<Trash2 className="w-4 h-4" />'],
+    ['<p role="status" aria-live="polite">Nenhum backup realizado</p>', '<p>Nenhum backup realizado</p>'],
+  ];
+  for (const [current, historical] of reviewed) {
+    assert.equal(source.split(current).length, 2, 'Exact backup presentation change');
+    source = source.replace(current, historical);
+  }
+  return source;
+}
+
 for(const [kind,entry] of Object.entries(entries))test(`${entry.file}: whole executable runtime unchanged`,()=>{
   const file='src/components/'+entry.file+'.jsx';
   const source = runtimeProofSource(file);
-  const reviewedSource = kind === 'notification' ? notificationRuntimeRemainder(source) : source;
+  let reviewedSource = source;
+  if (kind === 'notification') reviewedSource = notificationRuntimeRemainder(source);
+  if (kind === 'backup') reviewedSource = backupRuntimeRemainder(source);
   const emitted=ts.transpileModule(primitiveUiBoundaryRemainder(file,financialUiBoundaryRemainder(file,commandAuditRemainder(file,reviewedSource))),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext,jsx:ts.JsxEmit.React,removeComments:true}}).outputText;
   assert.equal(crypto.createHash('sha256').update(emitted).digest('hex'),entry.hash);
 });
