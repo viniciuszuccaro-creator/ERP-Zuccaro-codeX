@@ -22,7 +22,11 @@ function once(text, after, before) {
   return text.replace(after, before);
 }
 function remainder(file, source) {
-  if (file === bi) return once(source, 'crescimento: Number(crescimento)', 'crescimento: parseFloat(crescimento)');
+  if (file === bi) {
+    source = once(source, 'confirme permissão para visualizar o dashboard operacional.', 'confirme permissao para visualizar o dashboard operacional.');
+    source = once(source, ' aria-label="Seleção — Dashboard Operacional BI"', '');
+    return once(source, 'crescimento: Number(crescimento)', 'crescimento: parseFloat(crescimento)');
+  }
   if (file === logistics) {
     for (const [current, previous] of logisticsReportPresentationHunks) {
       source = once(source, current, previous);
