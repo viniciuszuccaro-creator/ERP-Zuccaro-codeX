@@ -1,3 +1,4 @@
+import { resolveDashboardReportFiltersFromSearch } from "@/components/lib/dashboardKpiPolicy";
 import React, { useState, useMemo, useEffect, Suspense } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -65,10 +66,26 @@ export default function Relatorios() {
   }; // Changed default active tab to "vendas"
   const [selectedReport, setSelectedReport] = useState(null);
   const [agendarEmailDialogOpen, setAgendarEmailDialogOpen] = useState(false);
-  const [filtros, setFiltros] = useState({
-    data_inicio: new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split('T')[0],
-    data_fim: new Date().toISOString().split('T')[0],
-    periodo: "mes"
+  const [filtros, setFiltros] = useState(() => {
+    const link = resolveDashboardReportFiltersFromSearch(window.location.search);
+    const isCalendarDate = (value) => {
+      if (!value) return false;
+      const date = new Date(value);
+      return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
+    };
+    if (link.fromDashboard && isCalendarDate(link.data_inicio) && isCalendarDate(link.data_fim)
+      && link.data_inicio <= link.data_fim) {
+      return {
+        data_inicio: link.data_inicio,
+        data_fim: link.data_fim,
+        periodo: link.periodo === "dia" ? "hoje" : (link.periodo || "mes"),
+      };
+    }
+    return {
+      data_inicio: new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split('T')[0],
+      data_fim: new Date().toISOString().split('T')[0],
+      periodo: "mes",
+    };
   });
 
   const [agendamentoForm, setAgendamentoForm] = useState({

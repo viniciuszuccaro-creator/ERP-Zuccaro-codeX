@@ -100,9 +100,9 @@ export function persistErpHttpSession(input) {
     expiresAt = new Date(Date.now() + Math.floor(input.expiresIn) * 1000).toISOString();
   }
 
-  storage.setItem(TOKEN_KEY, token);
-  storage.setItem(SCOPE_KEY, JSON.stringify({
-    token,
+  const previousToken = storage.getItem(TOKEN_KEY);
+  if (previousToken !== token) storage.setItem(TOKEN_KEY, token);
+  const scope = {
     groupId,
     empresaId: empresaId || null,
     actorId,
@@ -114,7 +114,20 @@ export function persistErpHttpSession(input) {
     profileEmpresaId: input.profileEmpresaId || null,
     scopeType: input.scopeType || (empresaId ? 'empresa' : 'grupo'),
     expiresAt,
-  }));
+  };
+  try {
+    try {
+      storage.setItem(SCOPE_KEY, JSON.stringify({ token, ...scope }));
+    } catch (error) {
+      if (error?.name !== 'QuotaExceededError') throw error;
+      // The reader can use TOKEN_KEY; do not evict unrelated browser data.
+      storage.setItem(SCOPE_KEY, JSON.stringify(scope));
+    }
+  } catch (error) {
+    if (previousToken === null) storage.removeItem(TOKEN_KEY);
+    else if (previousToken !== token) storage.setItem(TOKEN_KEY, previousToken);
+    throw error;
+  }
 }
 
 export function clearErpHttpSession(storage = null) {
@@ -122,6 +135,26 @@ export function clearErpHttpSession(storage = null) {
   if (!store) return;
   store.removeItem(TOKEN_KEY);
   store.removeItem(SCOPE_KEY);
+}
+
+/** @param {Storage} store */
+function notifyExpiredHttpSession(store) {
+  if (typeof window === 'undefined' || typeof window.dispatchEvent !== 'function') return;
+  if (store !== resolveStorage(null)) return;
+  const target = window;
+  // A leitura pode ocorrer durante o render. Um novo login já emite seu próprio evento.
+  // Aguarde também a conclusão de checkUserAuth em primeiro plano.
+  setTimeout(() => {
+    if (globalThis.window !== target) return;
+    const activeStore = resolveStorage(null);
+    if (activeStore && activeStore !== store) return;
+    try {
+      if (store.getItem(SCOPE_KEY) !== null || store.getItem(TOKEN_KEY) !== null) return;
+    } catch {
+      console.warn('[Auth] Armazenamento indisponível após expiração. Revalidando sessão.');
+    }
+    target.dispatchEvent(new Event(HTTP_CONTEXT_CHANGED));
+  }, 0);
 }
 
 /**
@@ -183,6 +216,7 @@ export function readErpHttpSession(storage = null, options = {}) {
       const now = typeof options.now === 'number' ? options.now : Date.now();
       if (ms <= now) {
         clearErpHttpSession(store);
+        notifyExpiredHttpSession(store);
         return null;
       }
     }
@@ -519,6 +553,30 @@ export async function loginErpHttpSession(input) {
   };
 }
 
+const pendingSessionReads = new WeakMap();
+
+function readServerSession(fetchImpl, baseUrl, local) {
+  let pending = pendingSessionReads.get(fetchImpl);
+  if (!pending) {
+    pending = new Map();
+    pendingSessionReads.set(fetchImpl, pending);
+  }
+  const key = JSON.stringify([baseUrl, local.token, local.actorId, local.groupId, local.empresaId, local.scopeType]);
+  if (!pending.has(key)) {
+    const read = (async () => {
+      const response = await fetchImpl(`${baseUrl}/api/v1/auth/session`, {
+        method: 'GET',
+        headers: { Accept: 'application/json', Authorization: `Bearer ${local.token}` },
+      });
+      let body = null;
+      try { body = await response.json(); } catch { /* resposta sem JSON */ }
+      return { response, body };
+    })().finally(() => pending.delete(key));
+    pending.set(key, read);
+  }
+  return pending.get(key);
+}
+
 /**
  * Revalida token no BFF (GET /api/v1/auth/session) e reconstrói usuário com role/permissões do servidor.
  * Fail-closed: 401/403/erro → limpa storage e retorna null.
@@ -549,24 +607,12 @@ export async function refreshErpHttpSessionFromServer(input = {}) {
   const initialTokenStillCurrent = () => readErpHttpSession(storage)?.token === local.token;
   const baseUrl = (input.baseUrl ?? resolveErpApiBaseUrl(import.meta.env) ?? '').replace(/\/$/, '');
   const fetchImpl = input.fetchImpl ?? fetch;
-  let response;
+  let response, body;
   try {
-    response = await fetchImpl(`${baseUrl}/api/v1/auth/session`, {
-      method: 'GET',
-      headers: {
-        Accept: 'application/json',
-        Authorization: `Bearer ${local.token}`,
-      },
-    });
+    ({ response, body } = await readServerSession(fetchImpl, baseUrl, local));
   } catch {
     if (initialContextStillCurrent()) clearErpHttpSession(storage);
     return null;
-  }
-  let body = null;
-  try {
-    body = await response.json();
-  } catch {
-    body = null;
   }
   if (!response.ok) {
     // 401/403 invalidam o Bearer, inclusive após trocar de Empresa. Não apagam

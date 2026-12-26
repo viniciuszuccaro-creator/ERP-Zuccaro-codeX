@@ -27,7 +27,13 @@ export function mountPedidoFinanceiroRoutes(app: Express, db: DbClient, rbac: Rb
     const parsed = params.safeParse(req.params);
     if (!parsed.success) reject(422, 'PEDIDO_INVALIDO');
     const ctx = { groupId: req.groupId, empresaId: req.empresaId, actorId: req.actorId, requestId: req.requestId };
+    const assertReadContext = () => {
+      if (!req.authVerified || req.actorId !== ctx.actorId || req.groupId !== ctx.groupId
+          || req.empresaId !== ctx.empresaId || req.scopeType !== 'empresa')
+        reject(409, 'FINANCEIRO_CONTEXT_CHANGED');
+    };
     return db.withTransaction(async q => {
+      if (action === 'visualizar') await q.query('SET TRANSACTION READ ONLY');
       const { rows: [binding] } = await q.query("SELECT current_schema() AS ns, current_schemas(true)::text[] AS path, rolsuper, rolbypassrls FROM pg_roles WHERE rolname=current_user");
       if (!binding?.ns || ['public', 'pg_catalog', 'information_schema'].includes(binding.ns)
           || binding.path.length !== 2 || binding.path[0] !== binding.ns || binding.path[1] !== 'pg_catalog'
@@ -35,13 +41,35 @@ export function mountPedidoFinanceiroRoutes(app: Express, db: DbClient, rbac: Rb
       await q.query("SELECT set_config('app.group_id',$1,true),set_config('app.empresa_id',$2,true)", [ctx.groupId, ctx.empresaId]);
       await rbac.assertAllowed(ctx, action === 'faturar' ? 'Comercial' : 'Financeiro',
         action === 'faturar' ? 'pedidos' : 'contas_receber', action, { executor: q, allowGlobalWildcard: false });
-      return work(q, ctx, [parsed.data.id, ctx.groupId, ctx.empresaId]);
+      if (action === 'visualizar') assertReadContext();
+      const result = await work(q, ctx, [parsed.data.id, ctx.groupId, ctx.empresaId]);
+      if (action === 'visualizar') {
+        assertReadContext();
+        await rbac.assertAllowed(ctx, 'Financeiro', 'contas_receber', 'visualizar',
+          { executor: q, allowGlobalWildcard: false });
+        assertReadContext();
+      }
+      return result;
     });
   }
   const scopeWhere = 'pedido_id=$1 AND group_id=$2 AND empresa_id=$3';
   const titles = async (q: DbQueryExecutor, scope: string[]) => (await q.query(
-    'SELECT parcela, data_vencimento::text, valor::text, valor_recebido::text, (valor-valor_recebido)::text AS saldo FROM contas_receber WHERE ' + scopeWhere + ' ORDER BY parcela', scope,
+    'SELECT pedido_id, parcela, data_vencimento::text, valor::text, valor_recebido::text, (valor-valor_recebido)::text AS saldo FROM contas_receber WHERE ' + scopeWhere + ' ORDER BY parcela', scope,
   )).rows;
+
+  app.get(base + '/vinculos-contabeis', requireTenantScope, async (req, res, next) => {
+    try {
+      const data = await run(req, 'faturar', async (q, ctx, scope) => {
+        if (!(await q.query('SELECT 1 FROM pedidos WHERE id=$1 AND group_id=$2 AND empresa_id=$3 AND ativo', scope)).rowCount)
+          reject(404, 'PEDIDO_NAO_ENCONTRADO');
+        const tenant = [ctx.groupId, ctx.empresaId];
+        const centros = await q.query('SELECT id,descricao FROM centros_custo WHERE group_id=$1 AND empresa_id=$2 ORDER BY descricao,id LIMIT 100', tenant);
+        const planos = await q.query('SELECT id,descricao_conta AS descricao FROM plano_contas WHERE group_id=$1 AND empresa_id=$2 ORDER BY descricao_conta,id LIMIT 100', tenant);
+        return { centros: centros.rows, planos: planos.rows };
+      });
+      res.set('Cache-Control', 'no-store').json({ data });
+    } catch (error) { next(error); }
+  });
 
   app.post(base + '/faturar', requireTenantScope, async (req, res, next) => {
     try {

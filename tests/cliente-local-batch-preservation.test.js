@@ -1,4 +1,4 @@
-import { organizacionalSourceForPath } from './helpers/organizacionalRemainder.js';
+import { organizacionalSourceForPath, organizacionalRemainder, pedidoSummaryRouterHunk } from './helpers/organizacionalRemainder.js';
 const readOrganizacionalSource = (file, ...args) => organizacionalSourceForPath(file, readFileSync(file, ...args));
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -39,6 +39,15 @@ test('operational address wiring peels only exact additions and retains every an
     assert.equal(clienteLocalOperationalRemainder(file, source), previous);
     assert.equal(clienteLocalOperationalRemainder(file, previous), previous);
     assert.notEqual(clienteLocalOperationalRemainder(file, source + '\n// OUTSIDE\n'), previous);
+    if (file === 'src/api/httpApiClient.js') {
+      const match = source.match(/(  const pedidos = \{\n)([\s\S]+?titulos\/baixa[^\n]*\n)/);
+      assert.ok(match);
+      const [, anchor, finance] = match;
+      const changed = source.replace(finance, finance.replace("method: 'POST'", "method: 'PATCH'"));
+      assert.throws(() => clienteLocalOperationalRemainder(file, changed));
+      assert.throws(() => clienteLocalOperationalRemainder(file, source.replace(anchor + finance, anchor) + finance));
+      assert.throws(() => clienteConferenciaRemainder(file, source.replace(finance, finance + finance)));
+    }
     if (file.endsWith('.jsx')) {
       assert.notEqual(clienteLocalOperationalRemainder(file, source.replace('allowReviewEdit />', 'allowReviewEdit={false} />')), previous);
       continue;
@@ -49,4 +58,42 @@ test('operational address wiring peels only exact additions and retains every an
       ? clienteLocalBatchRemainder(file, forged, true)
       : clienteConferenciaRemainder(file, forged));
   }
+});
+
+// Raw source is checked before projection; this does not bless arbitrary current router text.
+test('Pedido summary preserves the full prior router and rejects missing repeated modified and outside bytes', () => {
+  const file = 'server/src/api/router.ts';
+  const raw = readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
+  const prior = execFileSync('git', ['show', '439802972c99e1ab254a0afd08c67e047c0560a3:' + file], { encoding: 'utf8' }).replace(/\r\n/g, '\n');
+  const hunk = pedidoSummaryRouterHunk;
+  assert.equal(raw.split(hunk.after).length, 2);
+  const readOnlyMount = 'mountFornecedorRoutes(router, deps.fornecedorService, ctxFromReq, deps.config.fornecedorHttpReadOnly === true);';
+  const priorMount = 'mountFornecedorRoutes(router, deps.fornecedorService, ctxFromReq);';
+  assert.equal(raw.split(readOnlyMount).length, 2);
+  assert.equal(raw.replace(hunk.after, () => hunk.before).replace(readOnlyMount, priorMount), prior);
+  const historical = organizacionalRemainder(file, prior);
+  assert.equal(organizacionalRemainder(file, raw), historical);
+  for (const invalid of [raw.replace(hunk.after, ''), raw + hunk.after,
+    raw.replace("req.authVerified !== true", "req.authVerified === true"),
+    raw.replace("'no-store'", "'public'"),
+    raw.replace('req.query.periodo_inicio, periodoFim: req.query.periodo_fim', 'undefined, periodoFim: undefined'),
+    raw + '\n// OUTSIDE_SUMMARY_DELTA\n']) {
+    let rejected = false;
+    try { rejected = organizacionalRemainder(file, invalid) !== historical; } catch { rejected = true; }
+    assert.equal(rejected, true);
+  }
+});
+
+test('Group summary route projection cannot accept company limit-zero or a missing verified scope capability', () => {
+  const file='server/src/api/router.ts';
+  const raw=readFileSync(file,'utf8').replace(/\r\n/g,'\n');
+  const expected=organizacionalRemainder(file,raw);
+  for(const mutated of [
+    raw.replace("value === '0' && !req.empresaId","value === '0'"),
+    raw.replace('undefined, false, req.resolveAuthorizedPedidoEmpresas','undefined, false, undefined'),
+  ]) {
+    assert.notEqual(mutated,raw);
+    assert.throws(()=>organizacionalRemainder(file,mutated));
+  }
+  assert.equal(typeof expected,'string');
 });

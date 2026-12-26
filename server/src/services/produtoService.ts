@@ -67,6 +67,7 @@ const WORKFLOW_ACTION: Record<Produto['workflow_status'], RbacAction> = {
 
 export type ProdutoListOptions = {
   forOperation?: boolean;
+  forCatalog?: boolean;
   ativo?: boolean;
   search?: string;
   codigo?: string;
@@ -133,6 +134,7 @@ export class ProdutoService {
   async list(ctx: RequestContext, options: ProdutoListOptions = {}) {
     this.assertScope(ctx);
     await this.assertPermission(ctx, 'visualizar');
+    if (options.forCatalog && ctx.empresaId) await this.tenantGuard.assertEmpresaInGroup(ctx.groupId, ctx.empresaId);
     if(options.forOperation){
       if(!this.repo.empresaLinksEnabled)throw new AppError(503,'PRODUTO_EMPRESA_DISABLED','Explicit activation required');
       if(!ctx.empresaId)throw new AppError(400,'EMPRESA_ID_REQUIRED','Company context required');
@@ -149,7 +151,7 @@ export class ProdutoService {
     return this.listPage(ctx,options);
   }
   private async listPage(ctx:RequestContext,options:ProdutoListOptions,executor?:DbQueryExecutor) {
-    const limit = Math.min(Math.max(options.limit ?? 50, 1), 200);
+    const limit = options.forCatalog && options.limit === 0 ? 0 : Math.min(Math.max(options.limit ?? 50, 1), 200);
     const offset = Math.max(options.offset ?? 0, 0);
     // Fail-safe operacional: sem ?ativo= explícito, listar SOMENTE ativo=true.
     // Search/count/paginação usam o mesmo filtro (meta.total alinhado aos rows).
@@ -158,6 +160,7 @@ export class ProdutoService {
       groupId: ctx.groupId,
       empresaId: ctx.empresaId,
       forOperation: options.forOperation,
+      forCatalog: options.forCatalog,
       ativo,
       search: options.search,
       codigo: options.codigo,
@@ -171,7 +174,7 @@ export class ProdutoService {
         limit,
         offset,
         total: page.total,
-        hasMore: offset + page.rows.length < page.total,
+        hasMore: limit > 0 && offset + page.rows.length < page.total,
       },
     };
   }

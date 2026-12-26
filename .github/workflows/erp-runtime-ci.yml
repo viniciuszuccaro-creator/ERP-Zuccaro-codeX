@@ -60,7 +60,20 @@ jobs:
       - name: Install backend dependencies used by root contract tests
         run: npm ci --prefix server
       - run: npm run audit:baseline
-      - run: npm test
+      - name: Focus Pedido summary transport and preservation before full frontend suite
+        run: node --test --test-name-pattern='Pedido summary (HTTP adapter|client source)' tests/http-api-client.test.js
+      - name: Test Cadastros on Chrome in isolation
+        run: npm test -- tests/cadastros-abertura-mounted.test.js
+      - name: Test the remaining frontend contracts
+        shell: bash
+        run: |
+          shopt -s globstar nullglob
+          tests=()
+          for test_file in tests/**/*.test.js; do
+            [[ "$test_file" == tests/cadastros-abertura-mounted.test.js ]] || tests+=("$test_file")
+          done
+          test "${#tests[@]}" -gt 0
+          npm test -- --test-concurrency=4 "${tests[@]}"
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run build
@@ -90,6 +103,25 @@ jobs:
         working-directory: .
       - run: npm install
       - run: npm run typecheck
+      - name: Prove Group summary regression against the published pre-implementation source
+        run: |
+          set -euo pipefail
+          BASE="$(mktemp -d "$RUNNER_TEMP/pedido-group-before.XXXXXX")"
+          git -C "$GITHUB_WORKSPACE" archive b12c1b18fae1327bcfd1f95337762c8e6efba9c4 server | tar -x -C "$BASE"
+          cp tests/runtime09-pedido-service.test.ts "$BASE/server/tests/runtime09-pedido-service.test.ts"
+          ln -s "$PWD/node_modules" "$BASE/server/node_modules"
+          set +e
+          node --import tsx --test --test-name-pattern='Pedido Group summary:' "$BASE/server/tests/runtime09-pedido-service.test.ts" > "$BASE/counterproof.tap" 2>&1
+          EC=$?
+          set -e
+          if [ "$EC" -eq 0 ]; then
+            echo "::error::Pre-implementation Group source unexpectedly passed"
+            exit 1
+          fi
+          grep -q 'empresaId is required' "$BASE/counterproof.tap"
+          echo 'PEDIDO_GROUP_BASELINE_COUNTERPROOF_VERIFIED'
+      - name: Focus canonical Pedido read-summary contract before full backend suite
+        run: node --import tsx --test tests/runtime09-pedido-service.test.ts
       - run: npm test
       - run: npm run build
       - run: npm run migrate
@@ -217,3 +249,113 @@ jobs:
             exit 1
           fi
           echo "COMPOSE_POSTGRES_STATUS=OK ref=$COMERCIAL_MIGRATIONS_REF"
+
+  hml-runtime-package:
+    # Packaging only. Deployment still requires the private HML gates.
+    if: github.event_name == 'push' && github.ref == 'refs/heads/codex/casa-fechamento-hml-20261114'
+    needs: [a1-native-runtime, frontend, backend, expedicao-comercial-compose]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    concurrency:
+      # Each immutable artifact has its own queue. Later SHAs must not replace it.
+      group: hml-runtime-package-${{ github.sha }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.sha }}
+      - name: Check exact published source and detect package changes
+        id: package
+        shell: bash
+        env:
+          PUSH_BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          # A new ref or a rewritten history may not have a comparable base.
+          package_base=""
+          if [[ "$PUSH_BEFORE_SHA" =~ ^[0-9a-f]{40}$ && ! "$PUSH_BEFORE_SHA" =~ ^0{40}$ ]]; then
+            package_base="$(git rev-parse --verify --quiet "${PUSH_BEFORE_SHA}^{commit}" || true)"
+          fi
+          whitespace_base="$package_base"
+          if [ -z "$whitespace_base" ]; then
+            whitespace_base="$(git rev-parse --verify --quiet "$GITHUB_SHA^" || true)"
+          fi
+          if [ -n "$whitespace_base" ]; then
+            git diff --check "$whitespace_base" "$GITHUB_SHA"
+          fi
+          actual_sha="$(git rev-parse HEAD)"
+          if [ "$actual_sha" != "$GITHUB_SHA" ]; then
+            echo "::error::PACKAGE_SHA_MISMATCH actual=$actual_sha expected=$GITHUB_SHA"
+            exit 1
+          fi
+          source_status="$(git status --porcelain)"
+          if [ -n "$source_status" ]; then
+            printf '%s\n' "$source_status"
+            echo "::error::PACKAGE_CHECKOUT_NOT_CLEAN"
+            exit 1
+          fi
+          # A release coordinator can request a package from a documentation-only HEAD.
+          package_requested="$(git show -s --format='%(trailers:key=HML-Package,valueonly,unfold)' "$GITHUB_SHA")"
+          changed_files=""
+          if [ -n "$package_base" ]; then
+            changed_files="$(git diff --name-only "$package_base" "$GITHUB_SHA")"
+          fi
+          if [ -z "$package_base" ] || [ "$package_requested" = required ] || grep -Eq '^(base44/|src/|tests/|server/(src/|tests/|package[^/]*json$|tsconfig)|scripts/vps/(hml-bootstrap|package-hml-runtime)\.mjs$|package[^/]*json$|vite\.config|\.github/workflows/erp-runtime-ci\.yml$)' <<< "$changed_files"; then
+            echo 'required=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'required=false' >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-node@v4
+        if: steps.package.outputs.required == 'true'
+        with: { node-version: '22', cache: npm }
+      - name: Install locked public build dependencies
+        if: steps.package.outputs.required == 'true'
+        run: |
+          npm ci
+          npm ci --prefix server
+      - name: Build and verify canonical API and web package
+        if: steps.package.outputs.required == 'true'
+        env:
+          HML_PACKAGE_DIR: ${{ runner.temp }}/hml-runtime-${{ github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/vps/package-hml-runtime.mjs "$HML_PACKAGE_DIR" --integration
+          HML_TABELA_PRECO_HTTP="$(git show -s --format='%(trailers:key=HML-Tabela-Preco-Http,valueonly,unfold)' "$GITHUB_SHA")" node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import fs from 'node:fs';
+          import path from 'node:path';
+          import { fileManifest } from './scripts/vps/package-hml-runtime.mjs';
+          const root = process.env.HML_PACKAGE_DIR;
+          const manifest = JSON.parse(fs.readFileSync(path.join(root, 'manifest.json')));
+          const version = JSON.parse(fs.readFileSync(path.join(root, 'web/.well-known/erp-version.json')));
+          assert.equal(manifest.sha, process.env.GITHUB_SHA);
+          assert.equal(manifest.sourceState, 'PUBLISHED_CLEAN');
+          assert.equal(manifest.databaseOrSecretsIncluded, false);
+          assert.equal(manifest.migrationsExecuted, false);
+          assert.equal(version.sha, manifest.sha);
+          assert.equal(version.apiSha, manifest.sha);
+          assert.equal(version.webSha, manifest.sha);
+          assert.equal(version.dataInBuild, false);
+          const tabelaPrecoHttp = process.env.HML_TABELA_PRECO_HTTP === 'required';
+          assert.equal(manifest.tabelaPrecoHttp, tabelaPrecoHttp ? true : undefined);
+          assert.equal(version.tabelaPrecoHttp, manifest.tabelaPrecoHttp);
+          assert.deepEqual(fileManifest(root).filter(file => file.path !== 'manifest.json'), manifest.files);
+          console.log('HML_RUNTIME_PACKAGE_VERIFIED=' + manifest.sha);
+          NODE
+          tar -czf "$RUNNER_TEMP/hml-runtime-$GITHUB_SHA.tar.gz" -C "$HML_PACKAGE_DIR" .
+          (cd "$RUNNER_TEMP" && sha256sum "hml-runtime-$GITHUB_SHA.tar.gz" > "hml-runtime-$GITHUB_SHA.sha256")
+          test -z "$(git status --porcelain)"
+      - uses: actions/upload-artifact@v4
+        if: steps.package.outputs.required == 'true'
+        with:
+          name: hml-runtime-${{ github.sha }}
+          path: |
+            ${{ runner.temp }}/hml-runtime-${{ github.sha }}.tar.gz
+            ${{ runner.temp }}/hml-runtime-${{ github.sha }}.sha256
+            ${{ runner.temp }}/hml-runtime-${{ github.sha }}/manifest.json
+          retention-days: 3
+          compression-level: 0
+          if-no-files-found: error

@@ -1,6 +1,9 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
+import ts from 'typescript';
+import { buildContextFilter } from '../src/components/lib/cadastroCountFilter.js';
+import { runHttpPilotAwareCountEntities } from '../src/api/httpPilotCountBridge.js';
 
 import {
   assertDashboardContext,
@@ -11,10 +14,80 @@ import {
   computeRealtimeKpisFromStores,
   isCappedListUnreliable,
   resolveDashboardCount,
+  resolveDashboardReportFiltersFromSearch,
   resolveRealtimeDashboardScope,
   resolveMetaOperacional,
   DASHBOARD_LIST_SOFT_LIMIT,
 } from '../src/components/lib/dashboardKpiPolicy.js';
+
+test('Dashboard consulta os totais oficiais de Clientes e Produtos somente no contexto permitido', async () => {
+  const source = await readFile(new URL('../src/pages/Dashboard.jsx', import.meta.url), 'utf8');
+  const tree = ts.createSourceFile('Dashboard.jsx', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.JSX);
+  const queries = [];
+  const visit = node => {
+    if (ts.isVariableDeclaration(node) && ts.isObjectBindingPattern(node.name)
+        && node.name.elements.some(e => ['totalClientes', 'totalProdutos'].includes(e.name.getText(tree)))) {
+      queries.push(node.initializer.arguments[0].getText(tree));
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(tree);
+  assert.equal(queries.length, 2);
+  const empresasDoGrupo = [{ id: '3z' }, { id: 'cpa' }];
+  const expectedTotals = { Cliente: 17472, Produto: 273 };
+  for (const empresaId of [null, 'cpa', '3z']) {
+    const seen = [];
+    const groupId = 'grupo-cpa';
+    const invoke = (method, payload) => {
+      assert.equal(method, 'countEntities');
+      return runHttpPilotAwareCountEntities(payload, {
+        pilotSet: new Set(Object.keys(expectedTotals)),
+        httpEntities: Object.fromEntries(Object.entries(expectedTotals).map(([entity, total]) => [entity, {
+          filter: () => assert.fail('A contagem nao deve ler paginas'),
+          count: async filter => { seen.push([entity, filter]); return total; },
+        }])),
+        countLocal: () => assert.fail('Uma contagem HTTP nao pode cair no cache local'),
+      });
+    };
+    for (const allowed of [false, true]) {
+      const dependencies = {
+        hasContextoAtivo: true, canSeeCRM: allowed, canSeeEstoque: allowed, estaNoGrupo: empresaId === null,
+        groupId, empresaId, empresasDoGrupo, contextQueryKey: [groupId, empresaId],
+        erpSessionFingerprint: "sessao", isHttpBackendMode: false,
+        buildContextFilter, resolveDashboardCount, base44: { functions: { invoke } },
+      };
+      for (const query of queries) {
+        const config = new Function(...Object.keys(dependencies), `return (${query});`)(...Object.values(dependencies));
+        assert.equal(config.enabled, allowed);
+        const entity = config.queryKey[0] === 'clientes-count' ? 'Cliente' : 'Produto';
+        if (config.enabled) assert.equal(await config.queryFn({}), expectedTotals[entity]);
+        if (empresaId === null) assert.deepEqual(config.queryKey.slice(-2), ['3z', 'cpa']);
+      }
+      assert.equal(seen.length, allowed ? 2 : 0);
+    }
+    const productQuery = queries.find(query => query.includes('produtos-count-dash'));
+    const signal = new AbortController().signal;
+    for (const aligned of [false, true]) {
+      for (const total of [0, 273, undefined]) {
+        const dependencies = {
+          hasContextoAtivo: true, canSeeEstoque: true, estaNoGrupo: empresaId === null,
+          empresasDoGrupo, contextQueryKey: [groupId, empresaId], erpSessionFingerprint: 'sessao',
+          isHttpBackendMode: true, isHttpProdutoEnabled: true, hasAlignedHttpSession: aligned,
+          resolveDashboardCount, getHttpProdutoApi: () => ({
+            listCatalogPage: async options => {
+              assert.deepEqual(options, { limit: 1, offset: 0, signal });
+              return { meta: { total } };
+            },
+          }),
+        };
+        const config = new Function(...Object.keys(dependencies), `return (${productQuery});`)(...Object.values(dependencies));
+        assert.equal(config.enabled, aligned);
+        if (aligned) assert.equal(await config.queryFn({ signal }), total ?? null);
+      }
+    }
+    for (const [entity, filter] of seen) assert.deepEqual(filter, buildContextFilter(entity, empresaId, groupId, empresasDoGrupo));
+  }
+});
 
 test('dashboard exige contexto de grupo/empresa', () => {
   assert.throws(() => assertDashboardContext({ groupId: '', empresaId: 'e1' }), /Grupo/);
@@ -70,6 +143,11 @@ test('lista no soft limit nao e confiavel e count tem prioridade', () => {
   assert.equal(resolveDashboardCount({ countValue: 12000, list: full }).total, 12000);
   assert.equal(resolveDashboardCount({ countValue: 12000, list: full }).fonte, 'count');
   assert.equal(resolveDashboardCount({ list: full }).confiavel, false);
+  for (const countValue of [null, '', ' ', false]) {
+    assert.equal(resolveDashboardCount({ countValue, list: full }).fonte, 'lista');
+    assert.equal(resolveDashboardCount({ countValue, list: full }).confiavel, false);
+  }
+  assert.equal(resolveDashboardCount({ countValue: 0, list: full }).fonte, 'count');
 });
 
 test('kpis derivados e vendas mensais usam pedidos reais', () => {
@@ -150,4 +228,11 @@ test('telas existentes usam policy e abandonam mock de vendas', async () => {
   assert.doesNotMatch(painel, /entregasDia:\s*20/);
   assert.doesNotMatch(painel, /queryKey:\s*\['pedidos'\]/);
   assert.match(hook, /computeDashboardDerivedKpis/);
+});
+
+test('Filtros enviados pelo Dashboard descartam datas inexistentes e preservam o dia bissexto', () => {
+  const filtros = resolveDashboardReportFiltersFromSearch('?data_inicio=2026-02-30&data_fim=2028-02-29');
+  assert.equal(filtros.data_inicio, null);
+  assert.equal(filtros.data_fim, '2028-02-29');
+  assert.equal(resolveDashboardReportFiltersFromSearch('?data_fim=2026-13-01').data_fim, null);
 });

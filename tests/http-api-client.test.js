@@ -1,3 +1,4 @@
+import { cadastroKpiRemainder } from './helpers/cadastroKpiRemainder.js';
 import { organizacionalSourceForPath } from './helpers/organizacionalRemainder.js';
 test('CANAL selected reference preserves previous hashes and rejects mutations inside outside omitted duplicated hunks', async () => {
   const { readFileSync } = await import('node:fs');
@@ -145,11 +146,15 @@ test('CRUD count uses authoritative meta total, preserves filters and leaves lis
     fetchImpl: async (url, init) => {
       urls.push(new URL(String(url)));
       assert.equal(init.headers.Authorization, 'Bearer synthetic-token');
-      return new Response(JSON.stringify({ data: [{ id: 'synthetic-row' }], meta: { total: 1505 } }), { status: 200 });
+      const countOnly = urls.at(-1).searchParams.get('limit') === '0';
+      return new Response(JSON.stringify({
+        data: countOnly ? [] : [{ id: 'synthetic-row' }],
+        meta: { total: 1505 },
+      }), { status: 200 });
     },
   });
   assert.equal(await client.entities.Cliente.count({ search: 'synthetic', ativo: 'Inativo' }), 1505);
-  assert.equal(urls[0].searchParams.get('limit'), '1');
+  assert.equal(urls[0].searchParams.get('limit'), '0');
   assert.equal(urls[0].searchParams.get('search'), 'synthetic');
   assert.equal(urls[0].searchParams.get('ativo'), 'false');
   assert.deepEqual(await client.entities.Cliente.filter({}, 'codigo', 50), [{ id: 'synthetic-row' }]);
@@ -169,6 +174,55 @@ test('CRUD count rejects missing or invalid totals and preserves authorization f
   const empty = createHttpApiClient({ baseUrl: 'https://erp.synthetic.test', fetchImpl: async () =>
     new Response(JSON.stringify({ data: [], meta: { total: 0 } }), { status: 200 }) });
   assert.equal(await empty.entities.Cliente.count(), 0);
+});
+
+test('Cliente page returns the filtered total and next-page flag in one scoped request', async () => {
+  const signal = new AbortController().signal;
+  let calls = 0;
+  const client = createHttpApiClient({
+    baseUrl: 'https://erp.synthetic.test',
+    getScope: () => ({ groupId: 'group', empresaId: 'company', token: 'synthetic' }),
+    fetchImpl: async (url, init) => {
+      calls++;
+      assert.equal(init.signal, signal);
+      assert.equal(new Headers(init.headers).get('x-empresa-id'), 'company');
+      const query = new URL(url).searchParams;
+      assert.equal(query.get('search'), 'synthetic');
+      assert.equal(query.get('offset'), '20');
+      const total = calls === 1 ? 21 : calls === 2 ? 0 : undefined;
+      return Response.json({ data: calls === 1 ? [{ id: 'synthetic' }] : [], meta: { total, hasMore: false } });
+    },
+  });
+  const read = () => client.entities.Cliente.filterPage({ search: 'synthetic' }, 'nome', 20, 20, signal);
+  assert.deepEqual(await read(), { data: [{ id: 'synthetic' }], meta: { total: 21, hasMore: false } });
+  assert.deepEqual(await read(), { data: [], meta: { total: 0, hasMore: false } });
+  await assert.rejects(read, /CLIENTE_PAGE_INVALID/);
+  assert.equal(calls, 3);
+});
+
+test('Cliente page facade passes a native AbortSignal directly to HTTP', async () => {
+  const { readFileSync } = await import('node:fs');
+  const { runLocalEntityReadFunction } = await import('../src/api/localEntityReadApi.js');
+  const source = readFileSync(new URL('../src/api/base44Client.js', import.meta.url), 'utf8');
+  const declaration = source.match(/export (async function listHttpClientePage\([\s\S]*?\n\})/);
+  assert.ok(declaration);
+  const controller = new AbortController();
+  let request;
+  const client = createHttpApiClient({
+    baseUrl: 'https://erp.synthetic.test',
+    fetchImpl: async (url, init) => {
+      request = new Request(url, init);
+      return Response.json({ data: [], meta: { total: 0, hasMore: false } });
+    },
+  });
+  const list = new Function('isHttpClienteListMode', 'httpHybridClient', 'runLocalEntityReadFunction',
+    declaration[1] + ';return listHttpClientePage;')(true, client, runLocalEntityReadFunction);
+  assert.deepEqual(await list({ sortField: 'codigo', sortDirection: 'desc', search: ' teste ', limit: 20, skip: 20 },
+    controller.signal), { data: [], meta: { total: 0, hasMore: false } });
+  assert.equal(new URL(request.url).searchParams.get('search'), 'teste');
+  assert.equal(new URL(request.url).searchParams.get('order_dir'), 'desc');
+  controller.abort();
+  assert.equal(request.signal.aborted, true);
 });
 import {
   HTTP_PILOT_ENTITIES,
@@ -359,6 +413,30 @@ test('Produto route exists in preparedEntities but not in pilot entities', async
   assert.equal(client.entities.Produto, undefined);
   await client.preparedEntities.Produto.get('p1');
   assert.match(urls[0], /\/api\/v1\/produtos\/p1/);
+});
+
+test('Catalogo preparado consulta pagina e total sem ativar o piloto global de Produto', async () => {
+  const calls = [];
+  let empresaId = null;
+  const page = { data: [{ id: 'p1' }], meta: { total: 273, hasMore: true } };
+  const client = createHttpApiClient({
+    baseUrl: 'https://erp.invalid',
+    getScope: () => ({ groupId: 'g1', empresaId, actorId: 'u1' }),
+    fetchImpl: async (url, init) => {
+      calls.push({ url: new URL(url), ...init });
+      return new Response(JSON.stringify(page), { headers: { 'content-type': 'application/json' } });
+    },
+  });
+  assert.equal(client.entities.Produto, undefined);
+  const api = client.preparedEntities.Produto;
+  assert.deepEqual(await api.listCatalogPage({ search: '001', offset: 20, limit: 20 }), page);
+  empresaId = 'e1';
+  assert.deepEqual(await api.listCatalogPage({ search: 'barra', offset: 0, limit: 20 }), page);
+  assert.equal(calls[0].url.pathname, '/api/v1/produtos');
+  assert.deepEqual(Object.fromEntries(calls[0].url.searchParams), { catalogo: 'true', search: '001', limit: '20', offset: '20' });
+  assert.equal(calls[0].headers['X-Group-Id'], 'g1');
+  assert.equal(calls[0].headers['X-Empresa-Id'], undefined);
+  assert.equal(calls[1].headers['X-Empresa-Id'], 'e1');
 });
 
 test('Produto preparado lista somente metadados DAM no BFF sem ativar piloto', async () => {
@@ -803,4 +881,99 @@ test('canonical masters: exact source guards reject missing, repeated and modifi
     }
     assert.throws(() => clienteConferenciaRemainder(path, source + '\nvoid "SYNTHETIC_OUTSIDE";\n'));
   }
+});
+
+
+test('Pedido summary HTTP adapter preserves exact filters, decimals and metadata without a broad fallback', async () => {
+  const {createHttpApiClient}=await import('../src/api/httpApiClient.js');
+  const period={periodoInicio:'2040-01-01T00:00:00.000Z',periodoFim:'2040-02-01T00:00:00.000Z'};
+  const options={...period,incluirResumo:true,excluirCancelados:true,limit:0,offset:0};
+  const payload={data:[],meta:{limit:0,offset:0,total:203,hasMore:false,modo:'somente_resumo',resumo:{
+    estado:'confirmado',fonte:'Pedido',escopo:'grupo',quantidade:203,valor_total:'0.000208',ticket_medio:'0.000001',
+    periodo:{inicio:period.periodoInicio,fim:period.periodoFim,fim_exclusivo:true},excluir_cancelados:true,natureza:'valor_de_pedidos',
+    empresas:[{empresa_id:'synthetic-company',quantidade:203,valor_total:'0.000208',ticket_medio:'0.000001'}],consistencia:'snapshot_unico'}}};
+  const calls=[];let mode='ok';
+  const api=createHttpApiClient({baseUrl:'https://erp.synthetic.test',
+    getScope:()=>({token:'synthetic-only',actorId:'profile',groupId:'group'}),
+    fetchImpl:async(url,init)=>{
+      calls.push({url:new URL(String(url)),init});
+      if(mode==='denied')return new Response(JSON.stringify({error:{code:'PERMISSION_DENIED'}}),{status:403});
+      return new Response(JSON.stringify(mode==='missing'?{data:[],meta:{total:0}}:payload),{status:200});
+    }});
+  assert.deepEqual(await api.pedidos.list(options),payload);
+  assert.equal(calls[0].url.searchParams.get('limit'),'0');
+  assert.equal(calls[0].url.searchParams.get('incluir_resumo'),'true');
+  assert.equal(calls[0].url.searchParams.get('periodo_inicio'),period.periodoInicio);
+  assert.equal(calls[0].url.searchParams.get('periodo_fim'),period.periodoFim);
+  assert.equal(calls[0].url.searchParams.get('excluir_cancelados'),'true');
+  assert.equal(calls[0].init.headers.Authorization,'Bearer synthetic-only');
+  assert.equal(calls[0].init.headers['X-Empresa-Id'],undefined);
+  for(const bad of [{...options,periodoInicio:[]},{...options,periodoFim:''},{...options,incluirResumo:'yes'},
+    {...options,offset:1},{...options,unknown:'discarded'}, {incluir_resumo:true}, {periodoInicio:period.periodoInicio}]){
+    await assert.rejects(api.pedidos.list(bad),e=>e.status===422);
+  }
+  assert.equal(calls.length,1,'invalid filters must not reach a wide endpoint');
+  mode='missing';await assert.rejects(api.pedidos.list(options),e=>e.code==='PEDIDO_RESUMO_UNAVAILABLE');
+  assert.equal(calls.length,2,'missing report never triggers a fallback list request');
+  mode='denied';await assert.rejects(api.pedidos.list(options),e=>e.status===403&&e.code==='PERMISSION_DENIED');
+  assert.equal(calls.length,3);
+});
+
+test('Pedido summary HTTP adapter discards delayed context/session A-B-A and aborted reads using the canonical event', async () => {
+  const {createHttpApiClient}=await import('../src/api/httpApiClient.js');
+  const {HTTP_CONTEXT_CHANGED}=await import('../src/api/erpHttpSession.js');
+  const descriptor=Object.getOwnPropertyDescriptor(globalThis,'window');
+  const target=new EventTarget();
+  Object.defineProperty(globalThis,'window',{configurable:true,value:target});
+  try{
+    for(const change of ['aba','company','actor','abort']){
+      let scope={token:'synthetic-A',actorId:'profile',groupId:'group',empresaId:'company-A'};
+      let resolveFetch;const gate=new Promise(resolve=>{resolveFetch=resolve;});
+      let entered;const started=new Promise(resolve=>{entered=resolve;});
+      const api=createHttpApiClient({baseUrl:'https://erp.synthetic.test',getScope:()=>scope,
+        fetchImpl:async()=>{entered();await gate;return new Response(JSON.stringify({data:[],meta:{total:0}}),{status:200});}});
+      const controller=new AbortController();
+      const pending=api.pedidos.list({limit:1,incluirResumo:true,periodoInicio:'2040-01-01T00:00:00Z',periodoFim:'2040-02-01T00:00:00Z',signal:controller.signal});
+      await started;
+      if(change==='aba'){
+        scope={...scope,token:'synthetic-B'};target.dispatchEvent(new Event(HTTP_CONTEXT_CHANGED));
+        scope={...scope,token:'synthetic-A'};target.dispatchEvent(new Event(HTTP_CONTEXT_CHANGED));
+      }else if(change==='company')scope={...scope,empresaId:'company-B'};
+      else if(change==='actor')scope={...scope,actorId:'another-profile'};
+      else controller.abort();
+      const rejected=assert.rejects(pending,e=>e.code==='CONTEXT_CHANGED');
+      resolveFetch();await rejected;
+    }
+    let network=0;
+    const absent=createHttpApiClient({baseUrl:'https://erp.synthetic.test',getScope:()=>({groupId:'group'}),fetchImpl:async()=>{network++;throw new Error('must not fetch');}});
+    await assert.rejects(absent.pedidos.list({limit:0,incluirResumo:true,periodoInicio:'2040-01-01T00:00:00Z',periodoFim:'2040-02-01T00:00:00Z'}),e=>e.status===401);
+    assert.equal(network,0);
+  }finally{
+    if(descriptor)Object.defineProperty(globalThis,'window',descriptor);
+    else Reflect.deleteProperty(globalThis,'window');
+  }
+});
+
+test('Pedido summary client source peels only exact authorized hunks while retaining every historical byte', async()=>{
+  const {readFileSync}=await import('node:fs');
+  const {execFileSync}=await import('node:child_process');
+  const {pedidoSummaryClientHunks,organizacionalRemainder}=await import('./helpers/organizacionalRemainder.js');
+  const file='src/api/httpApiClient.js';const raw=readFileSync(file,'utf8').replace(/\r\n/g,'\n');
+  const prior=execFileSync('git',['show','b12c1b18fae1327bcfd1f95337762c8e6efba9c4:'+file],{encoding:'utf8'}).replace(/\r\n/g,'\n');
+  const verify=source=>{
+    let previous=cadastroKpiRemainder(file,source);
+    for(const {before,after}of pedidoSummaryClientHunks){
+      assert.equal(previous.split(after).length,2);
+      previous=previous.replace(after,()=>before);
+    }
+    assert.equal(previous,prior);
+    return organizacionalRemainder(file,source);
+  };
+  assert.equal(verify(raw),organizacionalRemainder(file,prior));
+  for(const {before,after}of pedidoSummaryClientHunks){
+    for(const modified of [raw.replace(after,before),raw.replace(after,after+after),raw.replace(after,after+'\n// inside mutation\n')]){
+      assert.throws(()=>verify(modified));
+    }
+  }
+  assert.throws(()=>verify(raw+'\n// outside mutation\n'));
 });
