@@ -243,8 +243,9 @@ test("buildDashboardViewModel monta estados corretos para Grupo, CPA, 3Z, perfil
   assert.ok(vmErro.failedSources.includes("Clientes"));
 });
 
-test("filterFinancialReportItems e isDashboardReceivableOverdue reproduzem exatamente a inadimplência do Dashboard", () => {
+test("filterFinancialReportItems e isDashboardReceivableOverdue reproduzem exatamente a inadimplência do Dashboard", (t) => {
   const ref = new Date("2026-11-28T12:00:00Z");
+  t.mock.timers.enable({ apis: ["Date"], now: ref });
   const contasReceber = [
     { id: "r1", status: "Pendente", valor: 500, data_vencimento: "2026-09-15" }, // vencido antes do mês atual
     { id: "r2", status: "Pendente", valor: 300, data_vencimento: "2026-11-10" }, // vencido dentro do mês
@@ -276,8 +277,9 @@ test("filterFinancialReportItems e isDashboardReceivableOverdue reproduzem exata
   assert.equal(totalDrillDown, derived.valorVencido);
 });
 
-test("filtrarPorPeriodoDashboard('semana') usa o mesmo intervalo de calendário do drill-down", () => {
-  const hoje = new Date();
+test("filtrarPorPeriodoDashboard('semana') usa o mesmo intervalo de calendário do drill-down", (t) => {
+  const hoje = new Date("2026-11-28T12:00:00Z");
+  t.mock.timers.enable({ apis: ["Date"], now: hoje });
   const seteDiasAtras = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() - 7, 10, 0, 0);
   const oitoDiasAtras = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() - 8, 23, 0, 0);
   assert.equal(filtrarPorPeriodoDashboard(seteDiasAtras.toISOString(), 'semana'), true);

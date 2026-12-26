@@ -8,10 +8,11 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { build } from 'esbuild';
 
-for (const entity of ['Fornecedor', 'Produto', 'Cliente']) {
+for (const entity of ['Fornecedor', 'Produto', 'Cliente', 'TabelaPreco']) {
 test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout: 30000 }, async () => {
   const produto = entity === 'Produto';
   const cliente = entity === 'Cliente';
+  const tabelaPreco = entity === 'TabelaPreco';
   const binary = process.env.CHROME_BIN || (process.platform === 'win32'
     ? 'C:/Program Files/Google/Chrome/Application/chrome.exe' : '/usr/bin/google-chrome');
   assert.ok(existsSync(binary), 'Chrome existente necessário');
@@ -34,8 +35,15 @@ test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout
       export async function listHttpClientePage(payload,signal){
         if(!${cliente}||!(signal instanceof AbortSignal))throw Error('MISSING_NATIVE_ABORT_SIGNAL');
         const company=window.company||'Grupo';
+        if(company==='CPA'&&window.holdClienteCpa) {
+          await new Promise(resolve=>{window.releaseClienteCpa=resolve;});
+          window.clienteCpaReturned=true;
+          return {data:[{id:'late',codigo:'002',nome:'CLIENTE-CPA-ATRASADO'}],meta:{total:1,hasMore:false}};
+        }
         const search=payload.search;
+        (window.fixtureClienteRequests ||= []).push({skip:payload.skip,search:search||''});
         if(search==='falha')throw Error('HTTP_FAILED');
+        if(search==='PAGINACAO') return {data:[{id:'many',codigo:'001',nome:company+'-page-'+payload.skip+search}],meta:{total:25,hasMore:payload.skip===0}};
         return {data: search==='zero' ? [] : [{id:'c',codigo:'001',nome:company+'-page-'+payload.skip+(search||'')}],
           meta:{total:search==='zero'?0:search?1:21,hasMore:payload.skip===0&&!search}};
       }`,
@@ -47,8 +55,20 @@ test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout
     erpHttpSession: `export const HTTP_CONTEXT_CHANGED='fixture-context';
       export const readErpHttpSession=()=>({groupId:'group',empresaId:window.pendingCompanyContext?'CPA':window.company,actorId:'actor',token:'synthetic'});`,
     httpApiClient: `export const fornecedorReadApi={
-      list:async ({offset,search})=>({items:[{id:'f',codigo:'001',nome:window.company+'-page-'+offset+(search||''),status:'Ativo'}],hasMore:offset===0}),
+      list:async ({offset,search})=>{
+        if(search==='falha') throw Object.assign(Error('HTTP_FAILED'),{status:503});
+        if(search==='zero') return {items:[],total:0,hasMore:false};
+        return {items:[{id:'f',codigo:'001',nome:window.company+'-page-'+offset+(search||''),status:'Ativo'}],
+          total:search?1:21,hasMore:offset===0&&!search};
+      },
       get:async()=>({codigo:'001',razao_social:'Detalhe oficial'})};`,
+    tabelaPrecoHttp: `export const listTabelaPrecoHttp=async ({offset,search,signal})=>{
+      if (!(signal instanceof AbortSignal)) throw Error('MISSING_NATIVE_ABORT_SIGNAL');
+      if (search==='falha') throw Object.assign(Error('HTTP_FAILED'),{status:503});
+      if (search==='zero') return {items:[],total:0,hasMore:false};
+      return {items:[{id:'p',codigo:'001',nome:window.company+'-page-'+offset+(search||''),ativo:true}],
+        total:search?1:21,hasMore:offset===0&&!search};
+    };`,
     empty: `export default()=>null;`,
   };
   const bundle = await build({ stdin: { loader: 'jsx', resolveDir: process.cwd(), contents: `
@@ -72,8 +92,36 @@ test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout
     };
     (async()=>{
       await wait(()=>root.textContent.includes('CPA-page-0'));
+      if (${tabelaPreco}) {
+        if (!root.textContent.includes('21 total') || next().disabled) throw Error('PRICE_PAGE_META_NOT_USED');
+        next().click();
+        await wait(()=>root.textContent.includes('CPA-page-20')&&next().disabled);
+        window.company='3Z';window.dispatchEvent(new Event('fixture-context'));
+        await wait(()=>root.textContent.includes('3Z-page-0'));
+        if(root.textContent.includes('CPA-page-'))throw Error('STALE_PRICE_COMPANY');
+        const search=root.querySelector('input[placeholder*="Buscar"]');
+        const fill=value=>{
+          Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(search,value);
+          search.dispatchEvent(new Event('input',{bubbles:true}));
+        };
+        fill('zero');
+        await wait(()=>root.querySelector('[data-fonte-estado="busca-vazia"]')&&root.textContent.includes('0 total'));
+        fill('falha');
+        await wait(()=>root.querySelector('[data-fonte-estado="erro-api"]')&&root.textContent.includes('total indisponível'));
+        await report({ok:true});
+        return;
+      }
       if (${cliente}) {
         if (!root.textContent.includes('21 total') || next().disabled) throw Error('PAGE_META_NOT_USED');
+        const pendingSearch=root.querySelector('input[placeholder*="Buscar"]');
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(pendingSearch,'PAGINACAO');
+        pendingSearch.dispatchEvent(new Event('input',{bubbles:true}));
+        clickNextDuringSearch();
+        await wait(()=>root.textContent.includes('CPA-page-20PAGINACAO'));
+        if (window.fixtureClienteRequests.some(r=>r.skip===20&&!r.search)) throw Error('UNFILTERED_PAGE_DURING_PENDING_SEARCH');
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(pendingSearch,'');
+        pendingSearch.dispatchEvent(new Event('input',{bubbles:true}));
+        await wait(()=>root.textContent.includes('CPA-page-0')&&!next().disabled);
         next().click();
         await wait(()=>root.textContent.includes('CPA-page-20')&&next().disabled);
         await new Promise(resolve=>setTimeout(resolve,450));
@@ -81,6 +129,19 @@ test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout
         window.company='3Z';window.dispatchEvent(new Event('fixture-context'));
         await wait(()=>root.textContent.includes('3Z-page-0'));
         if(root.textContent.includes('CPA-page-'))throw Error('STALE_COMPANY');
+        window.holdClienteCpa=true;
+        window.company='CPA';window.dispatchEvent(new Event('fixture-context'));
+        await wait(()=>window.releaseClienteCpa);
+        window.company='3Z';window.dispatchEvent(new Event('fixture-context'));
+        await wait(()=>root.textContent.includes('3Z-page-0'));
+        let leaked=false;
+        const observer=new MutationObserver(()=>{leaked||=root.textContent.includes('CLIENTE-CPA-ATRASADO');});
+        observer.observe(root,{childList:true,subtree:true,characterData:true});
+        window.releaseClienteCpa();
+        await wait(()=>window.clienteCpaReturned);
+        await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+        observer.disconnect();
+        if(leaked||!root.textContent.includes('3Z-page-0'))throw Error('LATE_CUSTOMER_COMPANY_RESPONSE');
         const search=root.querySelector('input[placeholder*="Buscar"]');
         const fill=value=>{
           Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(search,value);
@@ -107,6 +168,7 @@ test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout
       } else {
         root.querySelector('[aria-label="Visualizar fornecedor"]').click();
         await wait(()=>document.body.textContent.includes('Detalhe oficial'));
+        if (!root.textContent.includes('21 total')) throw Error('SUPPLIER_TOTAL_NOT_FROM_API');
       }
       window.pendingCompanyContext=${produto};
       window.company='3Z';window.dispatchEvent(new Event('fixture-context'));
@@ -137,12 +199,23 @@ test(`grade de ${entity} usa leitura HTTP paginada no contexto atual`, { timeout
         observer.disconnect();
         if(leaked||!root.textContent.includes('3Z-page-0'))throw Error('LATE_COMPANY_RESPONSE');
       }
+      if (!${produto}) {
+        const search=root.querySelector('input[placeholder*="Buscar"]');
+        const fill=value=>{
+          Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(search,value);
+          search.dispatchEvent(new Event('input',{bubbles:true}));
+        };
+        fill('zero');
+        await wait(()=>root.textContent.includes('0 total'));
+        fill('falha');
+        await wait(()=>root.textContent.includes('total indisponível'));
+      }
       await report({ok:true});
     })().catch(e=>report({error:e.message}));
   ` }, bundle: true, write: false, format: 'iife', platform: 'browser',
-  define: { 'import.meta.env': '{"VITE_ERP_HTTP_FORNECEDOR_READ":"true"}' },
+  define: { 'import.meta.env': '{"VITE_ERP_HTTP_FORNECEDOR_READ":"true","VITE_ERP_HTTP_TABELA_PRECO":"true"}' },
   plugins: [{ name: 'fornecedor-fixture', setup(b) {
-    b.onResolve({ filter: /(?:^|\/)(base44Client|useContextoVisual|usePermissions|useEntityCounts|useWindow|useClienteCadastroNavigation|erpHttpSession|httpApiClient)(?:\.[\w]+)?$/ }, ({ path }) =>
+    b.onResolve({ filter: /(?:^|\/)(base44Client|useContextoVisual|usePermissions|useEntityCounts|useWindow|useClienteCadastroNavigation|erpHttpSession|httpApiClient|tabelaPrecoHttp)(?:\.[\w]+)?$/ }, ({ path }) =>
       ({ namespace: 'fixture', path: path.split('/').pop().split('.')[0] }));
     b.onResolve({ filter: /(?:CadastroClienteCompleto|CadastroFornecedorCompleto|DetalhesCliente|TransportadoraForm|ColaboradorForm|RepresentanteFormCompleto|ContatoB2BForm|SegmentoClienteForm|RegiaoAtendimentoForm)$/ }, () =>
       ({ namespace: 'fixture', path: 'empty' }));

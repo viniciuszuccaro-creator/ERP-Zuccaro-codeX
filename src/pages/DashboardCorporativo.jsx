@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
-import { base44, getHttpProdutoApi, isHttpBackendMode, isHttpProdutoEnabled } from "@/api/base44Client";
+import { base44, countHttpClientes, getHttpProdutoApi, isHttpBackendMode, isHttpClienteListMode, isHttpProdutoEnabled } from "@/api/base44Client";
+import { useCadastroHttpKpi } from "@/components/lib/useCadastroHttpKpi";
 import { HTTP_CONTEXT_CHANGED, readErpHttpSession } from "@/api/erpHttpSession";
 import { central360SessionKey } from "@/api/httpApiClient";
 import usePermissions from "@/components/lib/usePermissions";
@@ -48,6 +49,15 @@ import ProtectedSection from "@/components/security/ProtectedSection";
 import { formatBRL } from "@/components/dashboard/dashboardViewModel";
 import { fetchOfficialPedidoResumo, isErpSessionAlignedWithDashboardContext } from "@/components/dashboard/dashboardPedidoResumoClient";
 import { normalizePedidoResumoContract } from "@/components/lib/dashboardKpiPolicy";
+
+function ClientesAtivosGrupo({ groupId }) {
+  const { data, status } = useCadastroHttpKpi('ClienteAtivoCorporativo', {
+    enabled: true, groupId, empresaId: null,
+  }, signal => countHttpClientes({ ativo: true }, signal));
+  if (data != null) return data;
+  if (status === '…') return 'Carregando';
+  return status === 'Acesso restrito' ? status : 'Indisponível';
+}
 
 export default function DashboardCorporativo() {
   const { grupoAtual, empresaAtual, empresasDoGrupo, estaNoGrupo } = useContextoGrupoEmpresa();
@@ -162,6 +172,7 @@ export default function DashboardCorporativo() {
 
   const { data: clientes = [], isError: erroClientes, isPending: carregandoClientes } = useQuery({
     queryKey: ['clientes-dashboard', grupoAtual?.id],
+    enabled: !isHttpBackendMode,
     queryFn: () => estaNoGrupo
       ? base44.entities.Cliente.filter({ group_id: grupoAtual?.id }, '-created_date', 9999)
       : base44.entities.Cliente.list('-created_date', 9999),
@@ -174,6 +185,7 @@ export default function DashboardCorporativo() {
 
   const { data: produtos = [], isError: erroProdutos, isPending: carregandoProdutos } = useQuery({
     queryKey: ['produtos-dashboard', grupoAtual?.id],
+    enabled: !isHttpBackendMode,
     queryFn: () => estaNoGrupo
       ? base44.entities.Produto.filter({ group_id: grupoAtual?.id }, '-created_date', 9999)
       : base44.entities.Produto.list('-created_date', 9999),
@@ -286,7 +298,11 @@ export default function DashboardCorporativo() {
     .slice(-6);
 
   // KPIs Operacionais Consolidados
-  const clientesAtivos = erroClientes || clientes.length >= 9999 ? null : clientes.filter(c => {
+  const estadoClientesHttp = carregandoPermissoes ? 'Carregando'
+    : !podeVerResumo || !hasPermission('Cadastros', 'cliente', 'visualizar') ? 'Acesso restrito'
+    : !isHttpClienteListMode || !resumoNoContexto || empresaFiltrada ? 'Indisponível'
+    : null;
+  const clientesAtivos = isHttpBackendMode || erroClientes || clientes.length >= 9999 ? null : clientes.filter(c => {
     const daEmpresa = empresaSelecionada === "todas" || c.empresa_id === empresaSelecionada;
     return c.status === 'Ativo' && daEmpresa;
   }).length;
@@ -299,6 +315,8 @@ export default function DashboardCorporativo() {
       : produtos.filter(p => p.empresa_id === empresaSelecionada && p.status === 'Ativo').length;
   const carregandoContagemProdutos = usaContagemProdutos ? podeConsultarProdutos && carregandoTotalProdutos : carregandoProdutos;
 
+  const estoqueCompleto = !isHttpBackendMode && !carregandoProdutos && !erroProdutos && produtos.length < 9999;
+  const estadoEstoque = !isHttpBackendMode && carregandoProdutos ? "Carregando" : "Indisponível";
   const valorEstoqueTotal = produtos
     .filter(p => empresaSelecionada === "todas" || p.empresa_id === empresaSelecionada)
     .reduce((sum, p) => sum + ((p.estoque_atual || 0) * (p.custo_aquisicao || 0)), 0);
@@ -758,8 +776,12 @@ export default function DashboardCorporativo() {
                   <Users className="w-5 h-5 text-blue-600" />
                 </CardHeader>
                 <CardContent>
-                  <div className="text-3xl font-bold text-blue-600">{carregandoClientes ? "Carregando" : clientesAtivos ?? "Indisponível"}</div>
-                  <p className="text-xs text-slate-500 mt-1">em todas as empresas</p>
+                  <div className="text-3xl font-bold text-blue-600">
+                    {isHttpBackendMode
+                      ? estadoClientesHttp ?? <ClientesAtivosGrupo groupId={grupoProdutos} />
+                      : carregandoClientes ? "Carregando" : clientesAtivos ?? "Indisponível"}
+                  </div>
+                  <p className="text-xs text-slate-500 mt-1">{empresaFiltrada ? "na empresa selecionada" : "em todas as empresas"}</p>
                 </CardContent>
               </Card>
 
@@ -781,7 +803,7 @@ export default function DashboardCorporativo() {
                 </CardHeader>
                 <CardContent>
                   <div className="text-3xl font-bold text-green-600">
-                    R$ {(valorEstoqueTotal / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 0 })}k
+                    {estoqueCompleto ? `R$ ${(valorEstoqueTotal / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 0 })}k` : estadoEstoque}
                   </div>
                   <p className="text-xs text-slate-500 mt-1">estoque total</p>
                 </CardContent>
@@ -871,18 +893,18 @@ export default function DashboardCorporativo() {
                         <div className="grid grid-cols-3 gap-2 text-sm">
                           <div>
                             <p className="text-xs text-slate-500">Produtos</p>
-                            <p className="font-bold text-indigo-600">{produtosEmpresa.length}</p>
+                            <p className="font-bold text-indigo-600">{estoqueCompleto ? produtosEmpresa.length : estadoEstoque}</p>
                           </div>
                           <div>
                             <p className="text-xs text-slate-500">Valor</p>
                             <p className="font-bold text-green-600">
-                              R$ {(valorEstoque / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 0 })}k
+                              {estoqueCompleto ? `R$ ${(valorEstoque / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 0 })}k` : estadoEstoque}
                             </p>
                           </div>
                           <div>
                             <p className="text-xs text-slate-500">Baixo</p>
                             <p className={`font-bold ${produtosBaixo > 0 ? 'text-red-600' : 'text-green-600'}`}>
-                              {produtosBaixo}
+                              {estoqueCompleto ? produtosBaixo : estadoEstoque}
                             </p>
                           </div>
                         </div>
