@@ -1,98 +1,13 @@
-## CURSOR — VIGENTE (ApiExterna+ChatbotCanal sky) (2026-10-29 12:42 America/Sao_Paulo)
+## CURSOR — VIGENTE (#409 tip c2b43c150 CI 6/6) (2026-10-29 18:08 America/Sao_Paulo)
 
 | Campo | Valor |
 |-------|-------|
-| **Branch** | `cursor/cadastros-apiexterna-canal-sky-392b` ← #416 |
-| **Escopo** | sky+ID ApiExternaForm + ChatbotCanalForm |
-| **#414** | tip `532ac595a` P1/P2 — CI/parecer |
-| **#401** | estável · demo persistência pedida |
-| Fora | merge/deploy/carga / VPS write |
+| **PR** | **#409** tip **`c2b43c150`** — CI SUCCESS push `40954181636` / PR `40954192794` |
+| **Delta** | Reverte `alterarStatus` (quebra publication-baseline); mantém sky+ID |
+| **Paralelo** | #428 tip `644697f1d` também 6/6 — preferir #409 |
+| Fora | merge #401 · Auth VPS · harness |
 
-**Evidência:** `docs/evidence/cadastros-apiexterna-canal-sky-20261029.txt`
-**Próximo:** CI deste tip. Sem merge/deploy.
-
-(2026-10-29 12:42 America/Sao_Paulo)
-
-## CURSOR — VIGENTE (#416 tip 2178967e6 CI SUCCESS) (2026-10-29 12:31 America/Sao_Paulo)
-
-| Campo | Valor |
-|-------|-------|
-| **PR** | **#416** tip código **`2178967e6`** / docs **`4157cca8f`** — CI SUCCESS 6/6 |
-| **Escopo** | sky+ID ParametroOrigemPedido |
-| **#414/#415** | CI SUCCESS; pareceres Codex |
-| **#401** | estável · demo≠E2E · persistência isolada pedida |
-| Fora | merge/deploy/carga / VPS write |
-
-**Evidência:** `docs/evidence/cadastros-param-origem-sky-20261029.txt`
-**Próximo:** `@codex review` #416 · pareceres #414/#415 · demo persistência isolada. Sem merge/deploy.
-
-(2026-10-29 12:31 America/Sao_Paulo)
-
-## CURSOR — VIGENTE (#416 ParamOrigem sky+ID) (2026-10-29 12:25 America/Sao_Paulo)
-
-| Campo | Valor |
-|-------|-------|
-| **Branch** | `cursor/cadastros-param-origem-sky-392b` ← #415 |
-| **Escopo** | sky+ID ParametroOrigemPedido |
-| **#414/#415** | CI SUCCESS; aguardam parecer Codex |
-| **#401** | estável · demo≠E2E |
-| Fora | merge/deploy/carga / VPS write |
-
-**Evidência:** `docs/evidence/cadastros-param-origem-sky-20261029.txt`
-**Próximo:** CI deste tip · pareceres #414/#415. Sem merge/deploy.
-
-(2026-10-29 12:25 America/Sao_Paulo)
-
-## CURSOR — VIGENTE (#415 tip a3d37ad7b CI SUCCESS) (2026-10-29 12:19 America/Sao_Paulo)
-
-| Campo | Valor |
-|-------|-------|
-| **PR** | **#415** tip **`a3d37ad7b`** — CI SUCCESS 6/6 Parametro* sky+ID |
-| **Boletos** | permanece ID-only (CANAL / bbcf55030) |
-| **#414** | tip `238dd7f38` typecheck fix — CI em andamento |
-| **#401** | código `094cb4b7e` estável · demo≠E2E · coordenação persistência isolada |
-| Fora | merge/deploy/carga / VPS write |
-
-**Evidência:** `docs/evidence/cadastros-param-sky-20261029.txt`
-**Próximo:** CI #414 · `@codex review` #415 · demo persistência isolada. Sem merge/deploy.
-
-(2026-10-29 12:19 America/Sao_Paulo)
-
-## CURSOR — VIGENTE (param forms sky+ID) (2026-10-29 12:08 America/Sao_Paulo)
-
-| Campo | Valor |
-|-------|-------|
-| **Branch** | `cursor/cadastros-boletos-paramcaixa-sky-392b` ← #413 |
-| **Escopo** | sky+ID ParamCaixa/Conciliacao/Portal/RecebimentoNFe/Roteirizacao |
-| **Boletos** | permanece ID-only (CANAL / bbcf55030) |
-| **#414** | labels cliente — CI em andamento (indep. #401) |
-| **#401** | tip docs `1a2cfc31d` · código `094cb4b7e` · demo≠E2E |
-| Fora | merge/deploy/carga / VPS write |
-
-**Evidência:** `docs/evidence/cadastros-param-sky-20261029.txt`
-**Próximo:** CI deste tip · CI #414 · demo persistência isolada com Codex. Sem merge/deploy.
-
-(2026-10-29 12:08 America/Sao_Paulo)
-
-## CURSOR — VIGENTE (#413 tip 526fcdd52 CI SUCCESS) (2026-10-29 11:40 America/Sao_Paulo)
-
-| Campo | Valor |
-|-------|-------|
-| **PR** | **#413** tip **`526fcdd52`** — CI SUCCESS Gateway/TabelaFiscal/NFe sky+ID |
-| **#411/#412** | typecheck tips CI em andamento → compose #401 após SUCCESS |
-| Fora | merge/deploy/carga |
-
-(2026-10-29 11:40 America/Sao_Paulo)
-
-## CURSOR — VIGENTE (#413 Gateway/TabelaFiscal/NFe sky) (2026-10-29 11:30 America/Sao_Paulo)
-
-| Campo | Valor |
-|-------|-------|
-| **Branch** | `cursor/cadastros-gateway-tabelafiscal-sky-392b` ← #409 |
-| **#411/#412** | CI pendente → compose #401 após SUCCESS |
-| Fora | merge/deploy/carga |
-
-(2026-10-29 11:30 America/Sao_Paulo)
+**Evidência:** `docs/evidence/cadastros-intent-job-sky-20261029.txt`
 
 ## CURSOR — VIGENTE (#409 tip 7e27ee9f3 CI SUCCESS) (2026-10-29 10:27 America/Sao_Paulo)
 
@@ -15866,3 +15781,60 @@ No código `84640c6c`, a execução completa de `npm run typecheck` retornou 164
 ### Rechecagem após lock — defeito reproduzido e corrigido
 
 A jornada ampliada revoga a permissão no executor logo após a leitura bloqueante da Entrega. Contra o código publicado anterior, falhou com `Missing expected rejection`: o registro parcial era aceito. Na correção, tenant/RBAC são rechecados depois do lock de Entrega em separação, registro, devolução e patch; criação revalida depois da leitura bloqueante de Pedido e antes do INSERT. Romaneio preserva rechecagem após carregar/travar entregas. A mesma jornada passou localmente com 403, estado anterior preservado e rollback da revogação sintética. Typecheck backend aprovado. Exigir nova CI/revisão desse último delta; não atribuir a ele a CI de SHAs anteriores.
+
+## Notas preservadas da PR #413
+
+## CURSOR — VIGENTE (#413 tip 526fcdd52 CI SUCCESS) (2026-10-29 11:40 America/Sao_Paulo)
+| **PR** | **#413** tip **`526fcdd52`** — CI SUCCESS Gateway/TabelaFiscal/NFe sky+ID |
+| **#411/#412** | typecheck tips CI em andamento → compose #401 após SUCCESS |
+(2026-10-29 11:40 America/Sao_Paulo)
+## CURSOR — VIGENTE (#413 Gateway/TabelaFiscal/NFe sky) (2026-10-29 11:30 America/Sao_Paulo)
+| **Branch** | `cursor/cadastros-gateway-tabelafiscal-sky-392b` ← #409 |
+| **#411/#412** | CI pendente → compose #401 após SUCCESS |
+(2026-10-29 11:30 America/Sao_Paulo)
+
+## Notas preservadas da PR #415
+
+## CURSOR — VIGENTE (#415 tip a3d37ad7b CI SUCCESS) (2026-10-29 12:19 America/Sao_Paulo)
+| **PR** | **#415** tip **`a3d37ad7b`** — CI SUCCESS 6/6 Parametro* sky+ID |
+| **Boletos** | permanece ID-only (CANAL / bbcf55030) |
+| **#414** | tip `238dd7f38` typecheck fix — CI em andamento |
+| **#401** | código `094cb4b7e` estável · demo≠E2E · coordenação persistência isolada |
+| Fora | merge/deploy/carga / VPS write |
+**Evidência:** `docs/evidence/cadastros-param-sky-20261029.txt`
+**Próximo:** CI #414 · `@codex review` #415 · demo persistência isolada. Sem merge/deploy.
+(2026-10-29 12:19 America/Sao_Paulo)
+## CURSOR — VIGENTE (param forms sky+ID) (2026-10-29 12:08 America/Sao_Paulo)
+| **Branch** | `cursor/cadastros-boletos-paramcaixa-sky-392b` ← #413 |
+| **Escopo** | sky+ID ParamCaixa/Conciliacao/Portal/RecebimentoNFe/Roteirizacao |
+| **#414** | labels cliente — CI em andamento (indep. #401) |
+| **#401** | tip docs `1a2cfc31d` · código `094cb4b7e` · demo≠E2E |
+**Próximo:** CI deste tip · CI #414 · demo persistência isolada com Codex. Sem merge/deploy.
+(2026-10-29 12:08 America/Sao_Paulo)
+
+## Notas preservadas da PR #416
+
+## CURSOR — VIGENTE (#416 tip 2178967e6 CI SUCCESS) (2026-10-29 12:31 America/Sao_Paulo)
+| **PR** | **#416** tip código **`2178967e6`** / docs **`4157cca8f`** — CI SUCCESS 6/6 |
+| **Escopo** | sky+ID ParametroOrigemPedido |
+| **#414/#415** | CI SUCCESS; pareceres Codex |
+| **#401** | estável · demo≠E2E · persistência isolada pedida |
+**Evidência:** `docs/evidence/cadastros-param-origem-sky-20261029.txt`
+**Próximo:** `@codex review` #416 · pareceres #414/#415 · demo persistência isolada. Sem merge/deploy.
+(2026-10-29 12:31 America/Sao_Paulo)
+## CURSOR — VIGENTE (#416 ParamOrigem sky+ID) (2026-10-29 12:25 America/Sao_Paulo)
+| **Branch** | `cursor/cadastros-param-origem-sky-392b` ← #415 |
+| **#414/#415** | CI SUCCESS; aguardam parecer Codex |
+| **#401** | estável · demo≠E2E |
+**Próximo:** CI deste tip · pareceres #414/#415. Sem merge/deploy.
+(2026-10-29 12:25 America/Sao_Paulo)
+
+## Notas preservadas da PR #417
+
+## CURSOR — VIGENTE (ApiExterna+ChatbotCanal sky) (2026-10-29 12:42 America/Sao_Paulo)
+| **Branch** | `cursor/cadastros-apiexterna-canal-sky-392b` ← #416 |
+| **Escopo** | sky+ID ApiExternaForm + ChatbotCanalForm |
+| **#414** | tip `532ac595a` P1/P2 — CI/parecer |
+| **#401** | estável · demo persistência pedida |
+**Evidência:** `docs/evidence/cadastros-apiexterna-canal-sky-20261029.txt`
+(2026-10-29 12:42 America/Sao_Paulo)
