@@ -8666,3 +8666,10 @@ Remarge #353 ← Codex `e916d467` em `8d0580e1` (branch Codex intacta). Parecer 
 Pacote indep.: `RegiaoAtendimentoForm` — reopen HTTP `updated_at`, `mapRegiaoToForm` anti-wipe aninhados, boundId no submit. Testes `cursor-regiao-reopen` 8 PASS. Sem deploy/carga/merge main.
 (2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #497
+
+## Notas preservadas da PR #497
+## CURSOR — #497 ExternalApps CI SUCCESS (2026-11-04 America/Sao_Paulo)
+- Tip código `b48313694` · docs `97053586d` · PR #497 · CI SUCCESS.
+- ExternalAppsHub uniqueKey. Paralelos #491–#496 · #482 verdes. #401 sem as keys. Homolog 100 BLOCKED. Aceite antes de FF.
