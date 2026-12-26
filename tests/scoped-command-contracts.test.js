@@ -62,8 +62,26 @@ function invalid(kind, name) {
   if (kind === 'cashier') return {...data, titulos: [{id: false, valor: 20}]};
   return {...data, distribuicao: [{...data.distribuicao[0], valor: false}]};
 }
+const reviewedPresentation = {
+  request: [
+    ["      if (!podeAprovarSolicitacao) throw new Error(\"Sem permissão para aprovar solicitacao.\");", "      if (!podeAprovarSolicitacao) throw new Error(\"Sem permissao para aprovar solicitacao.\");"],
+    ["      if (!podeAprovarSolicitacao) throw new Error(\"Sem permissão para rejeitar solicitacao.\");", "      if (!podeAprovarSolicitacao) throw new Error(\"Sem permissao para rejeitar solicitacao.\");"],
+    ["          <Search className=\"absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground\" aria-hidden />", "          <Search className=\"absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground\" />"],
+    ["            type=\"search\"\n            autoComplete=\"off\"\n            spellCheck={false}\n            aria-label=\"Buscar solicitações de estoque por produto, número, solicitante, setor ou status\"\n            placeholder=\"Buscar por produto, nº solicitação, solicitante, setor, status, aprovador…\"", "            placeholder=\"Buscar por produto, nº solicitação, solicitante, setor, status, aprovador...\""],
+    ["            data-action=\"estoque-solicitacoes-busca\"\n", ""],
+    ["          <Table aria-label=\"Tabela Solicitações\">", "          <Table>"],
+    ["            <p className=\"text-slate-500\" role=\"status\" aria-live=\"polite\">Nenhuma solicitação encontrada</p>", "            <p className=\"text-slate-500\">Nenhuma solicitação encontrada</p>"],
+  ],
+  funnel: [
+    ["  if (isLoading) return <div className=\"p-6\" role=\"status\" aria-live=\"polite\" aria-busy=\"true\">Carregando funil...</div>;", "  if (isLoading) return <div className=\"p-6\">Carregando funil...</div>;"],
+  ],
+};
 for (const [kind, entry] of Object.entries(entries)) test(`${entry.file}: whole executable remainder frozen before stage43`, () => {
   let source = commandAuditRemainder('src/components/'+entry.file+'.jsx',read(kind));
+  for (const [current, previous] of reviewedPresentation[kind] ?? []) {
+    assert.equal(source.split(current).length - 1, 1, current);
+    source = source.replace(current, previous);
+  }
   if (kind === 'allocation') {
     const replace = (after, before, count) => { assert.equal(source.split(after).length - 1, count); source = source.split(after).join(before); };
     replace('Number(dist.valor) > 0', 'dist.valor > 0', 1);
