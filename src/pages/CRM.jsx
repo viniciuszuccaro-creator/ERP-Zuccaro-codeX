@@ -48,15 +48,22 @@ export default function CRMPage() {
   };
 
   const groupId = empresaAtual?.group_id || empresaAtual?.grupo_id || null;
-  const scopeKey = [groupId, empresaAtual?.id, estaNoGrupo ? 'grupo' : 'empresa'];
+  const scopeKey = [user?.id || 'anon', groupId, empresaAtual?.id, estaNoGrupo ? 'grupo' : 'empresa'];
 
-  const { data: oportunidades = [] } = useQuery({
+  const {
+    data: oportunidades = [],
+    isLoading: loadingOportunidades,
+    isError: isErrorOportunidades,
+    error: errorOportunidades,
+    refetch: refetchOportunidades,
+  } = useQuery({
     queryKey: ['oportunidades', ...scopeKey],
-    queryFn: async () => filtrarPorContexto('Oportunidade', {}, '-created_date', 100),
+    queryFn: async () => filtrarPorContexto('Oportunidade', {}, '-created_date', 9999),
     staleTime: 30000,
     retry: 2,
     enabled: !bloqueadoSemEmpresa
   });
+  const oportunidadesTruncadas = Array.isArray(oportunidades) && oportunidades.length >= 500;
 
   const { data: interacoes = [] } = useQuery({
     queryKey: ['interacoes', ...scopeKey],
@@ -287,6 +294,11 @@ export default function CRMPage() {
             valorPipeline={valorPipeline}
             valorPonderado={valorPonderado}
             taxaConversao={taxaConversao}
+            isLoading={loadingOportunidades}
+            isError={isErrorOportunidades}
+            errorMessage={errorOportunidades?.message || ''}
+            amostraTruncada={oportunidadesTruncadas}
+            onRetry={refetchOportunidades}
           />
         </ModuleKPIs>
         <ModuleContent>
