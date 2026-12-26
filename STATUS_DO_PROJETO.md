@@ -2978,4 +2978,3 @@ Arvore original EXETPS: 1.839 arquivos, 2.438.903.826 bytes, todos equivalentes 
 - Aceite autenticado ainda não executado: o controlador do navegador não iniciou. API/web reconfirmadas em `117b6ac0`; retomar a captura autenticada nos três contextos. [Roteiro](docs/HANDOFF_ATUAL.md).
 
 - API e web `117b6ac0`, prontidão HTTP 200, retorno `1936c057` preservado. Agendador recuperado com backup `0940a570` restaurado e verificado no HD. Aceite com login pendente. R2 não executado. [Recibo e roteiro](docs/HANDOFF_ATUAL.md).
-
