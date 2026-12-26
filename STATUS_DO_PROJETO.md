@@ -2973,3 +2973,7 @@ Arvore original EXETPS: 1.839 arquivos, 2.438.903.826 bytes, todos equivalentes 
 
 - API e web `117b6ac0`, prontidão HTTP 200, retorno `1936c057` preservado. Agendador recuperado com backup `0940a570` restaurado e verificado no HD. Aceite com login pendente. R2 não executado. [Recibo e roteiro](docs/HANDOFF_ATUAL.md).
 
+## Notas preservadas da PR #646
+
+## Cadastros Gerais — lazy estados (05/12/2026)
+- [PR #646](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/646): TS1127 (JSDoc unicode) + Bugbot reopen (`refreshPropsOnReuse` no openTiming). Tiles/estados mantidos. Sem #640/#643/V24/`server/*`. Comercial 360 filtros CPA↔3Z em [PR #647](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/647). Próximo: CI verde #646/#647 + aceite HML. [Handoff](docs/HANDOFF_ATUAL.md).

@@ -16,3 +16,9 @@ recibos no [STATUS_DO_PROJETO](../STATUS_DO_PROJETO.md). O STATUS também indica
 
 Procedimentos: [publicação e retorno](OPERACAO_DEV_VPS.md#publicação-e-retorno-na-vps-teste),
 [migração e conciliação](../PLANO_GO_LIVE.md#migração-e-conciliação-do-legado).
+
+## Notas preservadas da PR #646
+
+## Cadastros Gerais — lazy estados / openTiming (05/12/2026)
+- Nuvem, [PR #646](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/646) `cursor/cadastros-lazy-estados-3cfd`: tiles dos 6 blocos usam `resolveCadastroTileState` (`carregando` / `sem_contexto` / `sem_permissao` / `liberado`) com `data-tile-state`, botão “Carregando…” e aria distintos; abertura bloqueada enquanto contexto/RBAC hidrata. `openCadastroEntityWindow` mede `openTimingKind`/`openTimingMs`/`openCount` como latência begin→retorno de `openWindow` (não intervalo entre cliques; P2 Codex) e passa `refreshPropsOnReuse: true` para a reabertura atualizar a barra (Bugbot). Typecheck: JSDoc sem em-dash/seta unicode. `CadastrosTableUniversal` só consulta com `activated`. Sem V24/#640/#643. Provas focadas de timing/uniqueKey verdes.
+- Roteiro HML curto (login Vinícius): (1) Cadastros Gerais abre sem listagem até o clique; (2) expandir bloco e observar tile `data-tile-state`; (3) trocar CPA↔3Z e confirmar “Carregando…” (não “sem permissão”); (4) Abrir Marca — `openTimingKind=primeira` e `openTimingMs` = latência da janela; esperar e reabrir → `reabertura` com latência própria (não o tempo de espera); (5) sem contexto / sem permissão → mensagens distintas. Clientes só via #640/#643.
