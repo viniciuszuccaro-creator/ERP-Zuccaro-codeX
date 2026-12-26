@@ -16,3 +16,8 @@ recibos no [STATUS_DO_PROJETO](../STATUS_DO_PROJETO.md). O STATUS também indica
 
 Procedimentos: [publicação e retorno](OPERACAO_DEV_VPS.md#publicação-e-retorno-na-vps-teste),
 [migração e conciliação](../PLANO_GO_LIVE.md#migração-e-conciliação-do-legado).
+
+## Notas preservadas da PR #750
+
+## Legado — reversão de Marcas em 14/12/2026
+Nuvem — #601 (7691423535) sobre `283178ab0`. Integrar uma única vez após revisão e CI, sem reaplicar #746 e #749. Lotes parciais antigos conservam o hash original em `reverseOnly: true`. A linha com UUID em lista e sem checkpoint retorna `not_applied`. Havendo checkpoint nessa linha, a operação acusa conflito. Novas gravações continuam bloqueadas nesse modo. HD Externo — sem carga, operação ou aceite novo.
