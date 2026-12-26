@@ -325,12 +325,87 @@ test('Colaborador retains legacy-code permission and all save/status/delete hand
   assert.equal(state(after).initializer.expression.getText(after), 'useCadastroRecordState');
 });
 
+const reviewedPayloadFormPresentation = {
+  "cadastros/EmpresaForm.jsx": [
+    [
+      "    if (!podeSalvar) {\n      toast.error(dadosIniciais?.id ? \"Seu perfil não permite editar empresas.\" : \"Seu perfil não permite criar empresas.\");\n      return;",
+      "    if (!podeSalvar) {\n      toast.error(dadosIniciais?.id ? \"Seu perfil nao permite editar empresas.\" : \"Seu perfil nao permite criar empresas.\");\n      return;",
+    ],
+    [
+      "    if (dadosIniciais?.id && payload.id !== dadosIniciais.id) {\n      toast.error(\"ID da empresa não pode ser alterado.\");\n      return;",
+      "    if (dadosIniciais?.id && payload.id !== dadosIniciais.id) {\n      toast.error(\"ID da empresa nao pode ser alterado.\");\n      return;",
+    ],
+    [
+      "    if (!payload.razao_social || !payload.cnpj) {\n      toast.error(\"Razão Social e CNPJ são obrigatórios.\");\n      return;",
+      "    if (!payload.razao_social || !payload.cnpj) {\n      toast.error(\"Razao Social e CNPJ sao obrigatorios.\");\n      return;",
+    ],
+    [
+      "        <div>\n          <Label htmlFor=\"empresa-razao-social\">Razao Social *</Label>\n          <Input id=\"empresa-razao-social\" value={formData.razao_social} onChange={(e) => setFormData({ ...formData, razao_social: e.target.value })} disabled={!podeSalvar || saveBlocked} data-permission={permissaoFormulario} data-action=\"editar-razao-social-empresa\" data-sensitive />\n        </div>",
+      "        <div>\n          <Label>Razao Social *</Label>\n          <Input value={formData.razao_social} onChange={(e) => setFormData({ ...formData, razao_social: e.target.value })} disabled={!podeSalvar || saveBlocked} data-permission={permissaoFormulario} data-action=\"editar-razao-social-empresa\" data-sensitive />\n        </div>",
+    ],
+    [
+      "        <div>\n          <Label htmlFor=\"empresa-nome-fantasia\">Nome Fantasia</Label>\n          <Input id=\"empresa-nome-fantasia\" value={formData.nome_fantasia} onChange={(e) => setFormData({ ...formData, nome_fantasia: e.target.value })} disabled={!podeSalvar || saveBlocked} data-permission={permissaoFormulario} data-action=\"editar-nome-fantasia-empresa\" data-sensitive />\n        </div>",
+      "        <div>\n          <Label>Nome Fantasia</Label>\n          <Input value={formData.nome_fantasia} onChange={(e) => setFormData({ ...formData, nome_fantasia: e.target.value })} disabled={!podeSalvar || saveBlocked} data-permission={permissaoFormulario} data-action=\"editar-nome-fantasia-empresa\" data-sensitive />\n        </div>",
+    ],
+    [
+      "        <div>\n          <Label htmlFor=\"empresa-cnpj\">CNPJ *</Label>\n          <Input id=\"empresa-cnpj\" value={formData.cnpj} onChange={(e) => setFormData({ ...formData, cnpj: e.target.value })} placeholder=\"00.000.000/0000-00…\" disabled={!podeSalvar || saveBlocked} data-permission={permissaoFormulario} data-action=\"editar-cnpj-empresa\" data-sensitive />\n        </div>",
+      "        <div>\n          <Label>CNPJ *</Label>\n          <Input value={formData.cnpj} onChange={(e) => setFormData({ ...formData, cnpj: e.target.value })} placeholder=\"00.000.000/0000-00\" disabled={!podeSalvar || saveBlocked} data-permission={permissaoFormulario} data-action=\"editar-cnpj-empresa\" data-sensitive />\n        </div>",
+    ],
+    [
+      "        <div>\n          <Label htmlFor=\"empresa-inscricao-estadual\">Inscricao Estadual</Label>\n          <Input id=\"empresa-inscricao-estadual\" value={formData.inscricao_estadual || ''} onChange={(e) => setFormData({ ...formData, inscricao_estadual: e.target.value })} disabled={!podeEditarFiscal || saveBlocked || !supportsIE} data-permission={fiscalPermission} data-action=\"editar-inscricao-estadual-empresa\" data-sensitive />\n        </div>",
+      "        <div>\n          <Label>Inscricao Estadual</Label>\n          <Input value={formData.inscricao_estadual || ''} onChange={(e) => setFormData({ ...formData, inscricao_estadual: e.target.value })} disabled={!podeEditarFiscal || saveBlocked || !supportsIE} data-permission={fiscalPermission} data-action=\"editar-inscricao-estadual-empresa\" data-sensitive />\n        </div>",
+    ],
+    [
+      "      <div>\n        <Label htmlFor=\"empresa-regime-tributario\">Regime Tributario</Label>\n        <Select value={formData.regime_tributario} onValueChange={(v) => setFormData({ ...formData, regime_tributario: v })} disabled={!podeEditarFiscal || saveBlocked || !supportsRegime}>\n          <SelectTrigger data-permission={fiscalPermission} data-action=\"selecionar-regime-tributario-empresa\" data-sensitive id=\"empresa-regime-tributario\">\n            <SelectValue />",
+      "      <div>\n        <Label>Regime Tributario</Label>\n        <Select value={formData.regime_tributario} onValueChange={(v) => setFormData({ ...formData, regime_tributario: v })} disabled={!podeEditarFiscal || saveBlocked || !supportsRegime}>\n          <SelectTrigger data-permission={fiscalPermission} data-action=\"selecionar-regime-tributario-empresa\" data-sensitive>\n            <SelectValue />",
+    ],
+    [
+      "          {!vault.scopeMatches && <p role=\"status\" className=\"text-xs text-amber-800\">Contexto da empresa indisponivel para o certificado.</p>}\n          {vault.scopeMatches && !vault.allowed && <p role=\"status\" className=\"text-xs text-amber-800\">Sem permissão para certificados.</p>}\n          {vault.scopeMatches && vault.allowed && vault.certificateQuery.isError && <p role=\"alert\" className=\"text-xs text-red-700\">Cofre A1 indisponivel. Nenhum envio confirmado.</p>}",
+      "          {!vault.scopeMatches && <p role=\"status\" className=\"text-xs text-amber-800\">Contexto da empresa indisponivel para o certificado.</p>}\n          {vault.scopeMatches && !vault.allowed && <p role=\"status\" className=\"text-xs text-amber-800\">Sem permissao para certificados.</p>}\n          {vault.scopeMatches && vault.allowed && vault.certificateQuery.isError && <p role=\"alert\" className=\"text-xs text-red-700\">Cofre A1 indisponivel. Nenhum envio confirmado.</p>}",
+    ],
+    [
+      "          <div>\n            <Label htmlFor=\"empresa-data-de-validade\">Data de Validade</Label>\n            <Input id=\"empresa-data-de-validade\" type=\"date\" value={formData.certificado_digital?.data_validade || \"\"} onChange={(e) => setFormData({ ...formData, certificado_digital: { ...formData.certificado_digital, data_validade: e.target.value } })} disabled={!podeEditarCertificado || saveBlocked} data-permission={permissaoCertificado} data-action=\"editar-validade-certificado\" data-sensitive />\n          </div>",
+      "          <div>\n            <Label>Data de Validade</Label>\n            <Input type=\"date\" value={formData.certificado_digital?.data_validade || \"\"} onChange={(e) => setFormData({ ...formData, certificado_digital: { ...formData.certificado_digital, data_validade: e.target.value } })} disabled={!podeEditarCertificado || saveBlocked} data-permission={permissaoCertificado} data-action=\"editar-validade-certificado\" data-sensitive />\n          </div>",
+    ],
+    [
+      "          <div>\n            <Label htmlFor=\"empresa-tipo\">Tipo</Label>\n            <Select value={formData.certificado_digital?.tipo || \"A1\"} onValueChange={(v) => setFormData({ ...formData, certificado_digital: { ...formData.certificado_digital, tipo: v } })} disabled={!podeEditarCertificado || saveBlocked}>\n              <SelectTrigger data-permission={permissaoCertificado} data-action=\"selecionar-tipo-certificado\" data-sensitive id=\"empresa-tipo\">\n                <SelectValue />",
+      "          <div>\n            <Label>Tipo</Label>\n            <Select value={formData.certificado_digital?.tipo || \"A1\"} onValueChange={(v) => setFormData({ ...formData, certificado_digital: { ...formData.certificado_digital, tipo: v } })} disabled={!podeEditarCertificado || saveBlocked}>\n              <SelectTrigger data-permission={permissaoCertificado} data-action=\"selecionar-tipo-certificado\" data-sensitive>\n                <SelectValue />",
+    ],
+  ],
+  "cadastros/EmpresaFormCompleto.jsx": [
+    ["toast.error('Seu perfil não permite editar empresas.');", "toast.error('Seu perfil nao permite editar empresas.');"],
+    ["toast.error('Seu perfil não permite criar empresas.');", "toast.error('Seu perfil nao permite criar empresas.');"],
+    ["toast.error('Preencha Razão Social e CNPJ');", "toast.error('Preencha Razao Social e CNPJ');"],
+    ["toast.error('Seu perfil não permite excluir empresas.');", "toast.error('Seu perfil nao permite excluir empresas.');"],
+    ["toast.error('Seu perfil não permite alterar status de empresas.');", "toast.error('Seu perfil nao permite alterar status de empresas.');"],
+  ],
+  "cadastros/TransportadoraForm.jsx": [
+    ["toast({ title: \"Seu perfil não permite editar transportadoras.\", variant: \"destructive\" });", "toast({ title: \"Seu perfil nao permite editar transportadoras.\", variant: \"destructive\" });"],
+    ["toast({ title: \"Seu perfil não permite criar transportadoras.\", variant: \"destructive\" });", "toast({ title: \"Seu perfil nao permite criar transportadoras.\", variant: \"destructive\" });"],
+    ["toast({ title: \"Seu perfil não permite excluir transportadoras.\", variant: \"destructive\" });", "toast({ title: \"Seu perfil nao permite excluir transportadoras.\", variant: \"destructive\" });"],
+  ],
+  "cadastros/ProdutoForm.jsx": [
+    ["toast.error(dadosIniciais?.id ? \"Sem permissão para editar produtos.\" : \"Sem permissão para criar produtos.\");", "toast.error(dadosIniciais?.id ? \"Sem permissao para editar produtos.\" : \"Sem permissao para criar produtos.\");"],
+    ["toast.error(\"Descrição do produto é obrigatória.\");", "toast.error(\"Descricao do produto e obrigatoria.\");"],
+  ],
+  "cadastros/TabelaPrecoFormCompleto.jsx": [
+    ["toast.error('Seu perfil não permite excluir tabelas de preço');", "toast.error('Seu perfil nao permite excluir tabelas de preco');"],
+    ["toast.error('Selecione um grupo ou empresa antes de salvar a tabela de preço');", "toast.error('Selecione um grupo ou empresa antes de salvar a tabela de preco');"],
+    ["toast.error('Seu perfil não permite salvar tabelas de preço');", "toast.error('Seu perfil nao permite salvar tabelas de preco');"],
+  ],
+};
+
 for (const file of ['cadastros/EmpresaForm.jsx', 'cadastros/EmpresaFormCompleto.jsx',
   'cadastros/TransportadoraForm.jsx', 'cadastros/ProdutoForm.jsx',
   'comercial/ClienteFormCompleto.jsx', 'cadastros/TabelaPrecoFormCompleto.jsx']) {
   test(`${file}: retained payload owner, validators, complete initializer and permissions`, () => {
     const path = 'src/components/' + file;
-    const after = parse(path, iaResponseValidationRemainder(path, readOrganizacionalSource(path, 'utf8')));
+    let source = fs.readFileSync(path, 'utf8');
+    for (const [current, previous] of reviewedPayloadFormPresentation[file] || []) {
+      assert.equal(source.split(current).length, 2, current);
+      source = source.replace(current, () => previous);
+    }
+    const after = parse(path, iaResponseValidationRemainder(path, organizacionalSourceForPath(path, source)));
     const before = parse(path, execFileSync('git', ['show', `e36231b3a7e546aa9fd2529abb8d5edb61d8189c:${path}`], { encoding: 'utf8' }));
     const contract = tree => find(tree, node => ts.isVariableDeclaration(node)
       && /^(handle|buildPayload|pode|contextoValido|groupId|saveBlocked|permissao|schema)/.test(node.name.getText(tree)))
