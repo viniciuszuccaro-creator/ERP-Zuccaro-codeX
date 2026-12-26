@@ -26,11 +26,14 @@ test('stage49 entire hook retained except seven source-field projections', () =>
 for (const [file, expected] of [
   ['comercial/FechamentoFinanceiroTab.jsx', 'ae386c90edc5194049336d95e493a01c868496b5e91dd78b2bf9240ad8e0ea21'],
   ['financeiro/CaixaPDVCompleto.jsx', '660c53cb0d8355e9cc6d0ed621b0ab1cd452051c2043329cee6b5269be561b52'],
-  // Graduados pós-Pacote D: recordState + sky windowMode (persistência/handlers intactos; hash emit atualizado).
-  ['cadastros/FormaPagamentoFormCompleto.jsx', '9dff86557f957d9ba8197b738d2250e5228bdbd594c6c2899dc173ac49c9c22b'],
-  ['cadastros/FormaPagamentoForm.jsx', 'ec1a84053d23156646bb0e34527eea015af9090d7a1d72b63178b36a9730b042'],
+  // P1 #351: FormaPagamento* adotam useCadastroReopenOnIdentity; céu e ID técnico da PR #460 preservados.
+  ['cadastros/FormaPagamentoFormCompleto.jsx', '11a612f66d83ca45bcc4a2738b73bf463ef5d201f99899a38091c9788fcaaf94'],
+  ['cadastros/FormaPagamentoForm.jsx', 'a94706cf30593e3c9f72f4c4e419b93be2c059743f15e2ca8680d3a535deaeb6'],
 ]) test(`${file}: source, handlers, permissions and persistence ownership unchanged from stage49`, () => {
-  assert.equal(hash(financialUiBoundaryRemainder('src/components/' + file, read('src/components/' + file))), expected);
+  const path = 'src/components/' + file;
+  const text = read(path);
+  if (file.startsWith('cadastros/FormaPagamento')) assert.match(text, /useCadastroReopenOnIdentity/);
+  assert.equal(hash(financialUiBoundaryRemainder(path, text)), expected);
 });
 
 function bind(text, { formas = [], bancos = [], gateways = [], filtros = {}, loading = {} } = {}) {
