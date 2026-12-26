@@ -14,9 +14,13 @@ import usePermissions from "@/components/lib/usePermissions";
  * Dialogs internos são permitidos quando fazem parte de um fluxo maior
  * Lacuna vs erp-integra-novo: botões de mutação sem RBAC fail-closed.
  */
-export default function GerenciarContatosClienteForm({ contatos = [], onChange }) {
+export default function GerenciarContatosClienteForm({ contatos = [], onChange, assertScopeCurrent }) {
   const { canEdit } = usePermissions();
   const podeEditar = canEdit("Cadastros", "Cliente") || canEdit("Cadastros", null);
+  const assertScope = () => {
+    if (typeof assertScopeCurrent !== "function") return;
+    assertScopeCurrent();
+  };
   const [dialogAberto, setDialogAberto] = useState(false);
   const [contatoEditando, setContatoEditando] = useState(null);
 
@@ -46,6 +50,10 @@ export default function GerenciarContatosClienteForm({ contatos = [], onChange }
       toast.error("Sem permissão para editar contatos do cliente.");
       return;
     }
+    try { assertScope(); } catch (error) {
+      toast.error(error?.message || "Contexto alterado. Reabra o cadastro.");
+      return;
+    }
     resetForm();
     setDialogAberto(true);
   };
@@ -53,6 +61,10 @@ export default function GerenciarContatosClienteForm({ contatos = [], onChange }
   const handleSalvarContato = () => {
     if (!podeEditar) {
       toast.error("Sem permissão para editar contatos do cliente.");
+      return;
+    }
+    try { assertScope(); } catch (error) {
+      toast.error(error?.message || "Contexto alterado. Reabra o cadastro.");
       return;
     }
     if (!novoContato.valor) {
@@ -86,6 +98,10 @@ export default function GerenciarContatosClienteForm({ contatos = [], onChange }
       toast.error("Sem permissão para editar contatos do cliente.");
       return;
     }
+    try { assertScope(); } catch (error) {
+      toast.error(error?.message || "Contexto alterado. Reabra o cadastro.");
+      return;
+    }
     setContatoEditando(index);
     setNovoContato({ ...contatos[index] });
     setDialogAberto(true);
@@ -96,6 +112,10 @@ export default function GerenciarContatosClienteForm({ contatos = [], onChange }
       toast.error("Sem permissão para editar contatos do cliente.");
       return;
     }
+    try { assertScope(); } catch (error) {
+      toast.error(error?.message || "Contexto alterado. Reabra o cadastro.");
+      return;
+    }
     const contatosAtualizados = contatos.filter((_, i) => i !== index);
     onChange(contatosAtualizados);
   };
@@ -103,7 +123,7 @@ export default function GerenciarContatosClienteForm({ contatos = [], onChange }
   const getIcone = (tipo) => {
     switch(tipo) {
       case 'WhatsApp': return <MessageCircle className="w-4 h-4 text-green-600" />;
-      case 'E-mail': return <Mail className="w-4 h-4 text-blue-600" />;
+      case 'E-mail': return <Mail className="w-4 h-4 text-sky-600" />;
       case 'Telefone': return <Phone className="w-4 h-4 text-slate-600" />;
       case 'Celular': return <Phone className="w-4 h-4 text-sky-600" />;
       default: return <Phone className="w-4 h-4 text-slate-600" />;
@@ -131,7 +151,7 @@ export default function GerenciarContatosClienteForm({ contatos = [], onChange }
           {contatos.map((contato, idx) => (
             <div 
               key={idx} 
-              className="p-3 border rounded-lg hover:border-blue-500 transition-all bg-white"
+              className="p-3 border rounded-lg hover:border-sky-500 transition-all bg-white"
             >
               <div className="flex items-start justify-between">
                 <div className="flex items-start gap-3 flex-1">
@@ -160,7 +180,7 @@ export default function GerenciarContatosClienteForm({ contatos = [], onChange }
                     data-permission="Cadastros.Cliente.editar"
                     data-action="Cadastros.Cliente.contato.editar"
                   >
-                    <Edit className="w-4 h-4 text-blue-600" />
+                    <Edit className="w-4 h-4 text-sky-600" />
                   </Button>
                   <Button
                     variant="ghost"

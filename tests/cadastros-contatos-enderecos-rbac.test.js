@@ -2,8 +2,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
 import { runInNewContext } from 'node:vm';
-import { transformSync } from 'esbuild';
+import { transformSync, buildSync } from 'esbuild';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
@@ -127,26 +128,57 @@ test('UI enderecos: sem permissão não muta', async () => {
   assert.ok(state.errors.some((e) => /permiss/i.test(e)));
 });
 
-test('CadastroClienteCompleto: mutationFn real exige podeEditar antes de updateInContext', async () => {
+test('CadastroClienteCompleto: saveMutation exige podeEditar e passa assertScope aos gerenciadores', async () => {
   const text = await readFile(new URL('../src/components/cadastros/CadastroClienteCompleto.jsx', import.meta.url), 'utf8');
   const start = text.indexOf('mutationFn: async (data) => {');
   assert.ok(start > 0, 'saveMutation.mutationFn deve existir');
   const slice = text.slice(start, start + 900);
   assert.match(slice, /if \(!podeEditar\) throw new Error\("Seu perfil nao permite editar clientes\."\);/);
   assert.match(slice, /return updateInContext\('Cliente'/);
+  assert.match(text, /assertScopeCurrent=\{assertFormScopeCurrent\}/);
+});
 
-  const updates = [];
-  const mutationFnDenied = async (data) => {
-    const podeEditar = false;
-    const updateInContext = async (_e, _id, payload) => { updates.push(payload); return payload; };
-    if (!podeEditar) throw new Error('Seu perfil nao permite editar clientes.');
-    return updateInContext('Cliente', data.id, data);
-  };
-  await assert.rejects(
-    () => mutationFnDenied({ id: 'c1', contatos: [{ nome: 'X', valor: '1', tipo: 'Telefone' }] }),
-    /nao permite editar/i,
-  );
-  assert.equal(updates.length, 0, 'updateInContext não pode rodar sem podeEditar');
+test('UI contatos: mudança de Grupo/sessão bloqueia excluir no componente real', async () => {
+  const { state, buttons, render } = await loadForm('../src/components/cadastros/GerenciarContatosClienteForm.jsx', {
+    canEditCliente: true,
+  });
+  const contatos = [{ nome: 'A', tipo: 'Telefone', valor: '11', principal: true }];
+  let scopeAlive = true;
+  render({
+    contatos,
+    onChange: (next) => state.changes.push(next),
+    assertScopeCurrent: () => {
+      if (!scopeAlive) throw new Error('Contexto alterado durante a edição. Reabra o cadastro antes de salvar.');
+    },
+  });
+  const del = buttons.find((b) => String(b['data-action'] || '') === 'Cadastros.Cliente.contato.excluir');
+  assert.equal(del?.disabled, false);
+  // Resposta tardia / troca de sessão após render: handler real não muta.
+  scopeAlive = false;
+  del.onClick();
+  assert.equal(state.changes.length, 0);
+  assert.ok(state.errors.some((e) => /contexto alterado|reabra/i.test(e)));
+});
+
+test('UI enderecos: mudança de Grupo/sessão bloqueia excluir no componente real', async () => {
+  const { state, buttons, render } = await loadForm('../src/components/cadastros/GerenciarEnderecosClienteForm.jsx', {
+    canEditCliente: true,
+  });
+  const enderecos = [{ apelido: 'Obra', logradouro: 'Rua A', numero: '1', cidade: 'SP', estado: 'SP' }];
+  let scopeAlive = true;
+  render({
+    enderecos,
+    onChange: (next) => state.changes.push(next),
+    assertScopeCurrent: () => {
+      if (!scopeAlive) throw new Error('Contexto alterado durante a edição. Reabra o cadastro antes de salvar.');
+    },
+  });
+  const del = buttons.find((b) => String(b['data-action'] || '') === 'Cadastros.Cliente.endereco.excluir');
+  assert.equal(del?.disabled, false);
+  scopeAlive = false;
+  del.onClick();
+  assert.equal(state.changes.length, 0);
+  assert.ok(state.errors.some((e) => /contexto alterado|reabra/i.test(e)));
 });
 
 test('salvar contato principal: botão gated + algoritmo real limpa duplicidade', async () => {
@@ -185,4 +217,70 @@ test('salvar contato principal: botão gated + algoritmo real limpa duplicidade'
   assert.equal(add?.disabled, false);
   assert.ok(salvar, 'ação Cadastros.Cliente.contato.salvar deve existir no formulário');
   assert.equal(salvar.disabled, false);
+});
+
+test('UI contatos: salvar com contexto capturado — resposta tardia não muta após troca de sessão', async () => {
+  const { state, buttons, render } = await loadForm('../src/components/cadastros/GerenciarContatosClienteForm.jsx', {
+    canEditCliente: true,
+  });
+  const contatos = [{ nome: 'A', tipo: 'Telefone', valor: '11', principal: true }];
+  let scopeAlive = true;
+  const capturedScopes = [];
+  render({
+    contatos,
+    onChange: (next) => state.changes.push(next),
+    assertScopeCurrent: () => {
+      capturedScopes.push(scopeAlive ? 'alive' : 'stale');
+      if (!scopeAlive) throw new Error('Contexto alterado durante a edição. Reabra o cadastro antes de salvar.');
+    },
+  });
+  // Dialog mock sempre monta filhos: handler real de salvar é exercitável.
+  const salvar = buttons.find((b) => String(b['data-action'] || '') === 'Cadastros.Cliente.contato.salvar');
+  assert.ok(salvar, 'Cadastros.Cliente.contato.salvar deve existir');
+  assert.equal(salvar.disabled, false);
+  // Resposta tardia: sessão/grupo mudou depois do mount, antes do clique.
+  scopeAlive = false;
+  salvar.onClick();
+  assert.equal(state.changes.length, 0, 'resposta tardia não deve propagar onChange');
+  assert.ok(state.errors.some((e) => /contexto alterado|reabra/i.test(e)));
+  assert.ok(capturedScopes.includes('stale'), 'assertScope captura contexto no momento do salvar');
+});
+
+test('contrato HTTP: BFF update exige CAS para contatos; POST e adapter permanecem escalares', async () => {
+  const types = await readFile(new URL('../server/src/repositories/clienteTypes.ts', import.meta.url), 'utf8');
+  const service = await readFile(new URL('../server/src/services/clienteService.ts', import.meta.url), 'utf8');
+  const ui = await readFile(new URL('../src/components/cadastros/CadastroClienteCompleto.jsx', import.meta.url), 'utf8');
+  const adapter = await readFile(new URL('../src/api/clienteHttpPayload.js', import.meta.url), 'utf8');
+  // Frontend inclui contatos no payload local.
+  assert.match(ui, /contatos: sanitizeContatos\(data\.contatos\)/);
+  // Reviewed JSONB storage enables replacement only with CAS; POST is unchanged.
+  assert.match(types, /clienteUpdateSchema/);
+  const compiled = buildSync({ entryPoints: [fileURLToPath(new URL('../server/src/repositories/clienteTypes.ts', import.meta.url))],
+    bundle: true, platform: 'node', format: 'cjs', write: false }).outputFiles[0].text;
+  const schemaModule = { exports: {} };
+  runInNewContext(compiled, { module: schemaModule, exports: schemaModule.exports, require });
+  const { clienteUpdateSchema, clienteCreateSchema } = schemaModule.exports;
+  const channel = { id: 'synthetic-contact', tipo: 'Telefone', valor: '001122' };
+  const version = 'a'.repeat(64);
+  assert.equal(clienteUpdateSchema.safeParse({ contatos: [channel], expectedVersion: version }).success, true);
+  assert.equal(clienteUpdateSchema.safeParse({ contatos: [], expectedVersion: version }).success, true);
+  assert.equal(clienteUpdateSchema.safeParse({ nome: 'SYNTHETIC' }).success, true);
+  for (const command of [
+    { contatos: [channel] }, { contatos: [] }, { contatos: [channel], expectedVersion: 'invalid' },
+    { contatos: null, expectedVersion: version }, { contatos: [channel, channel], expectedVersion: version },
+    { contatos: [{ ...channel, unknown: true }], expectedVersion: version },
+    { contatos: [{ ...channel, principal: true }, { ...channel, id: 'other', principal: true }], expectedVersion: version },
+    { contatos: [channel], expectedVersion: version, unknown: true },
+    { contatos: Array.from({ length: 201 }, (_, i) => ({ ...channel, id: String(i) })), expectedVersion: version },
+  ]) assert.equal(clienteUpdateSchema.safeParse(command).success, false, JSON.stringify(command));
+  const create = { tipo: schemaModule.exports.CLIENTE_TIPOS[0], nome: 'SYNTHETIC', documento: '52998224725' };
+  assert.equal(clienteCreateSchema.safeParse(create).success, true);
+  assert.equal(clienteCreateSchema.safeParse({ ...create, contatos: [channel] }).success, false);
+  assert.equal(clienteCreateSchema.safeParse({ ...create, expectedVersion: version }).success, false);
+  assert.match(service, /clienteUpdateSchema\.safeParse/);
+  assert.match(service, /assertClienteContatosVersion\(ctx, before, parsed\.data\.expectedVersion\)/);
+  assert.match(service, /getById\(scope, id,executor,\{forUpdate:true\}\)/);
+  // Adapter no contrato MASTER existente: projeta contatos[] → escalares; nunca envia contatos no wire.
+  assert.match(adapter, /applyContatosProjection/);
+  assert.match(adapter, /hydrateContatosFromScalars/);
 });
