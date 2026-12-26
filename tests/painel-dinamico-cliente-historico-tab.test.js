@@ -199,6 +199,7 @@ async function mountHistoricoCliente({
   session = null,
   pedidosList = null,
   queryData = undefined,
+  pedidosLegado = [],
 } = {}) {
   const source = await readFile(new URL('../src/components/comercial/HistoricoProdutosCliente.jsx', import.meta.url), 'utf8');
   const compiled = ts.transpileModule(source, {
@@ -290,7 +291,7 @@ async function mountHistoricoCliente({
         useContextoVisual: () => ({
           filterInContext: async (entity, filter, ...rest) => {
             filterCalls.push({ entity, filter, rest });
-            return [];
+            return Array.isArray(pedidosLegado) ? pedidosLegado.slice(0, rest[1]) : pedidosLegado;
           },
           empresaAtual: live.empresaId ? { id: live.empresaId, group_id: live.groupId } : null,
           grupoAtual: live.groupId ? { id: live.groupId } : null,
@@ -378,7 +379,7 @@ test('HistoricoProdutosCliente: sem permissão não consulta Pedido (aba montada
   assert.equal(filterCalls.length, 0);
 });
 
-test('HistoricoProdutosCliente legado: com permissão consulta filterInContext Pedido até 200', async () => {
+test('HistoricoProdutosCliente legado: com permissão consulta um pedido extra para detectar o corte', async () => {
   const { queries, filterCalls } = await mountHistoricoCliente({
     backendMode: 'local',
     hasPermission: (key) => key === 'Comercial.Pedido.visualizar',
@@ -389,11 +390,50 @@ test('HistoricoProdutosCliente legado: com permissão consulta filterInContext P
   assert.equal(filterCalls.length, 1);
   assert.equal(filterCalls[0].entity, 'Pedido');
   assert.equal(filterCalls[0].filter.cliente_id, 'cli-1');
-  assert.equal(filterCalls[0].rest[1], 200);
+  assert.equal(filterCalls[0].rest[0], '-data_pedido');
+  assert.equal(filterCalls[0].rest[1], 201);
   assert.equal(page.meta.limit, 200);
   assert.equal(page.meta.offset, 0);
   assert.equal(page.meta.total, 0);
   assert.equal(page.meta.hasMore, false);
+});
+
+test('Histórico legado distingue o limite de pedidos do limite de linhas visíveis', async () => {
+  const texto = (node) => node?.children ? node.children.map(texto).join('') : String(node ?? '');
+  for (const [total, itens] of [[199, 199], [200, 200], [201, 201], [201, 100], [201, 0]]) {
+    const pedidosLegado = Array.from({ length: total }, (_, i) => ({
+      id: String(i + 1),
+      itens_revenda: i < itens || i === 200 ? [{ descricao: i === 200 ? 'Extra' : 'A', quantidade: 1 }] : [],
+    }));
+    const h = await mountHistoricoCliente({ pedidosLegado });
+    const page = await h.queries[0].queryFn({});
+    const parcial = total > 200;
+    assert.equal(page.meta.hasMore, parcial);
+    assert.equal(page.meta.total, parcial ? null : total);
+    assert.equal(page.data.length, Math.min(total, 200));
+    h.setContext({ queryData: page });
+    const card = h.findCard(h.render());
+    assert.equal(card.props['data-historico-pedidos-total'], parcial ? undefined : total);
+    assert.equal(card.props['data-historico-linhas-carregadas'], Math.min(itens, 200));
+    assert.equal(card.props['data-historico-linhas-exibidas'], Math.min(itens, 100));
+    const tela = texto(card);
+    assert.equal(/parcial/i.test(tela), parcial);
+    if (parcial) {
+      assert.doesNotMatch(tela, /200\/(200|0|null)|Extra|Nenhum histórico de produtos encontrado|Carregar mais/);
+    } else {
+      assert.ok(tela.includes(`${total}/${total}`));
+    }
+  }
+});
+
+test('Histórico legado rejeita retorno inválido e descarta a consulta após troca de empresa', async () => {
+  const invalido = await mountHistoricoCliente({ pedidosLegado: { data: [] } });
+  await assert.rejects(invalido.queries[0].queryFn({}), /inválida/);
+  const h = await mountHistoricoCliente({ pedidosLegado: [{ id: 'A' }] });
+  const pendente = h.queries[0].queryFn({});
+  h.setContext({ empresaId: 'e2' });
+  h.render();
+  await assert.rejects(pendente, { code: 'CONTEXT_CHANGED' });
 });
 
 test('HistoricoProdutosCliente HTTP: lista por clienteId sem Central360 nem cliente_empresa', async () => {

@@ -2979,3 +2979,8 @@ Arvore original EXETPS: 1.839 arquivos, 2.438.903.826 bytes, todos equivalentes 
 
 - API e web `117b6ac0`, prontidão HTTP 200, retorno `1936c057` preservado. Agendador recuperado com backup `0940a570` restaurado e verificado no HD. Aceite com login pendente. R2 não executado. [Recibo e roteiro](docs/HANDOFF_ATUAL.md).
 
+
+## Notas preservadas da PR #730
+
+## Comercial 360 — Histórico de Produtos do legado em 13/12/2026
+Na base `283178ab0` da #601 (7672485598), 201 pedidos apareciam como 200/200. A consulta usa o 201º apenas para detectar o corte. Nesse caso a tela indica histórico parcial e omite o total, mesmo com até 100 linhas. Uma resposta inválida gera erro. Passaram 22 testes do histórico com JSX compilado por esbuild e 8 verificações sintéticas complementares em isolamento local. Sem carga ou validação na HML.

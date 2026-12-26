@@ -16,3 +16,9 @@ recibos no [STATUS_DO_PROJETO](../STATUS_DO_PROJETO.md). O STATUS também indica
 
 Procedimentos: [publicação e retorno](OPERACAO_DEV_VPS.md#publicação-e-retorno-na-vps-teste),
 [migração e conciliação](../PLANO_GO_LIVE.md#migração-e-conciliação-do-legado).
+
+## Notas preservadas da PR #730
+
+## Histórico de Produtos do legado — 13/12/2026
+Nuvem — #601 (7672485598), base `283178ab0`. Conferir CI e conciliar os registros de STATUS e HANDOFF com #725–729 na integração. Com 199 ou 200 pedidos o total é conhecido. Com 201, usar apenas os 200 mais recentes e indicar histórico parcial mesmo com zero ou 100 linhas. Manter a paginação HTTP separada.
+HD Externo — sem ação nesta etapa. Publicação e aceite na HML permanecem pendentes.
