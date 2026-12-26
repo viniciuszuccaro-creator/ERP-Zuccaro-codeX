@@ -57,7 +57,7 @@ export default function CartoesACompensar() {
         registro_id: cartao?.id || null,
         descricao,
         usuario_id: user?.id || null,
-        usuario: user?.full_name || user?.email || "Usuário local",
+        usuario: user?.full_name || user?.email || "Usuario local",
         empresa_id: cartao?.empresa_id || empresaId,
         group_id: cartao?.group_id || groupId,
         grupo_id: cartao?.grupo_id || cartao?.group_id || groupId,
@@ -96,7 +96,7 @@ export default function CartoesACompensar() {
       await auditarCartao({
         acao: "Conciliacao",
         cartao,
-        descricao: "Cartão compensado manualmente.",
+        descricao: "Cartao compensado manualmente.",
         dadosAnteriores: cartao,
         dadosNovos: updated
       });
@@ -113,7 +113,7 @@ export default function CartoesACompensar() {
       await auditarCartao({
         acao: "Bloqueio",
         cartao,
-        descricao: "Conciliação de cartão bloqueada por falta de contexto ou permissão.",
+        descricao: "Conciliacao de cartao bloqueada por falta de contexto ou permissao.",
         dadosAnteriores: cartao,
         sucesso: false
       });
@@ -124,7 +124,7 @@ export default function CartoesACompensar() {
       await auditarCartao({
         acao: "Bloqueio",
         cartao,
-        descricao: "Compensação de cartão bloqueada por valor líquido inválido.",
+        descricao: "Compensacao de cartao bloqueada por valor liquido invalido.",
         dadosAnteriores: cartao,
         dadosNovos: { valor_liquido: cartao?.valor_liquido, status_compensacao: cartao?.status_compensacao },
         sucesso: false
@@ -136,7 +136,7 @@ export default function CartoesACompensar() {
       await auditarCartao({
         acao: "Cancelamento",
         cartao,
-        descricao: "Usuário cancelou a compensação do cartão.",
+        descricao: "Usuario cancelou a compensacao do cartao.",
         dadosAnteriores: cartao,
         dadosNovos: { valor_liquido: cartao?.valor_liquido, status_compensacao: cartao?.status_compensacao },
         sucesso: false
