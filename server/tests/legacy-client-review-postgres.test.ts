@@ -171,7 +171,9 @@ test('new Assisted Review identity survives a new PostgreSQL connection without 
         (SELECT system_identifier::text FROM pg_control_system()) AS "clusterIdentifier"`)).rows[0];
     const plan = { target, total: 2, batchSize: 1, expectedState: 'REVIEW_REQUIRED',
       rows: [{ ...row, nativeKey: 'RESUME-1' }, { ...row, nativeKey: 'RESUME-2' }] };
-    const pin = (value: typeof plan) => rowHash({ version: 1, groupId: scope.groupId, actorId: scope.actorId,
+    type ManifestRow = Omit<typeof row, 'cpf' | 'cnpj'> & { cpf: string | null; cnpj: string | null };
+    const pin = (value: Omit<typeof plan, 'rows'> & { rows: ManifestRow[] }) => rowHash({
+      version: 1, groupId: scope.groupId, actorId: scope.actorId,
       target: value.target, expectedState: value.expectedState, batchSize: value.batchSize, total: value.total, rows: value.rows });
     await assert.rejects(runAssistedClientReviewManifest(plan, scope, { ...firstConnection, checkpoint: async () => {} },
       { manifestSha256: '0'.repeat(64) }), /REVIEW_MANIFEST_PIN_MISMATCH/);
@@ -182,11 +184,36 @@ test('new Assisted Review identity survives a new PostgreSQL connection without 
     const wrong = { ...plan, target: { ...target, database: 'wrong_database' } };
     await assert.rejects(runAssistedClientReviewManifest(wrong, scope, { ...firstConnection, checkpoint: async () => {} },
       { manifestSha256: pin(wrong) }), /REVIEW_PHYSICAL_TARGET_MISMATCH/);
+    const stagedCount = async () => (await f.admin.query(`SELECT count(*) n FROM legacy_client_review
+      WHERE native_key LIKE 'RESUME-%'`)).rows[0].n;
+    const reviewAuditCount = async () => (await f.admin.query(`SELECT count(*) n FROM audit_logs
+      WHERE entity='LegacyClientReview'`)).rows[0].n;
+    const auditsBefore = await reviewAuditCount();
+    const assertRejectedRow = async (change: Partial<ManifestRow>, expected: RegExp) => {
+      for (const invalidIndex of [1, 0]) {
+        const invalid = { ...plan, rows: plan.rows.map((item, index) => index === invalidIndex ? { ...item, ...change } : item) };
+        let receipts = 0;
+        await assert.rejects(runAssistedClientReviewManifest(invalid, scope, {
+          ...firstConnection, checkpoint: async () => { receipts += 1; },
+        }, { manifestSha256: pin(invalid) }), expected);
+        assert.equal(await stagedCount(), '0');
+        assert.equal(await reviewAuditCount(), auditsBefore);
+        assert.equal(receipts, 0);
+      }
+    };
+    for (const change of [
+      { sourceStatus: 'XX' }, { reason: 'UNKNOWN' }, { reason: 'SITUACAO_FORA_ESCOPO_ATIVO' },
+      { cpf: null }, { cnpj: null }, { cpf: '0'.repeat(201) }, { cnpj: '0'.repeat(201) },
+    ]) {
+      await assertRejectedRow(change, /REVIEW_INTAKE_INVALID/);
+    }
+    await assertRejectedRow({ sourceIndex: -1 }, /REVIEW_SOURCE_CONTRACT_REQUIRED/);
+    for (const field of ['file', 'fileSha256', 'rowSha256'] as const) {
+      await assertRejectedRow({ provenance: { ...row.provenance, [field]: '' } }, /REVIEW_SOURCE_CONTRACT_REQUIRED/);
+    }
     await assert.rejects(runAssistedClientReviewManifest(plan, scope, {
       ...firstConnection, checkpoint: async () => { throw new Error('AFTER_COMMIT'); },
     }, { manifestSha256: pin(plan) }), /AFTER_COMMIT/);
-    const stagedCount = async () => (await f.admin.query(`SELECT count(*) n FROM legacy_client_review
-      WHERE native_key LIKE 'RESUME-%'`)).rows[0].n;
     assert.equal(await stagedCount(), '1');
     const offsets: number[] = [];
     const resumed = await runAssistedClientReviewManifest(plan, scope, {

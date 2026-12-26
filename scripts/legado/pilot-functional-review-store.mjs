@@ -1,4 +1,6 @@
-import { buildAssistedReviewRecord, prepareAssistedReviewProposal } from './pilot-functional-review-record.mjs';
+import {
+  buildAssistedReviewRecord, prepareAssistedReviewProposal, validateAssistedReviewSource,
+} from './pilot-functional-review-record.mjs';
 import { rowHash } from './pilot-functional-policy.mjs';
 import { isValidCpf, isValidCnpj } from '../../src/api/localCadastroMasterPolicy.js';
 export { reopenAssistedClientReview } from '../../server/src/services/legacyClientReviewRead.js';
@@ -31,13 +33,18 @@ export function saveAssistedClientDocumentCorrection(identity, command, scope, d
 const authorize = (rbac, ctx, action, q) =>
   rbac.assertAllowed(ctx, 'Cadastros', 'cliente', action, { executor: q, allowGlobalWildcard: false });
 
+function validateReviewIntake({ sourceStatus, reason, cpf, cnpj }) {
+  if (!states.has(sourceStatus) || !reasons.has(reason)
+      || (sourceStatus === 'At') === (reason === 'SITUACAO_FORA_ESCOPO_ATIVO')
+      || ![cpf, cnpj].every(value => typeof value === 'string' && value.length <= 200)) reject('REVIEW_INTAKE_INVALID');
+}
+
 export async function stageAssistedClientReview(input, scope, { db, audit, rbac }) {
   const ctx = captureScope(scope);
   const { nativeKey, cpf, cnpj, sourceStatus, reason, sourceIndex } = input ?? {};
   const provenance = structuredClone(input?.provenance);
-  if (!token(nativeKey) || !token(provenance?.sourceSystem) || !reasons.has(reason) || !states.has(sourceStatus)
-      || (sourceStatus === 'At') === (reason === 'SITUACAO_FORA_ESCOPO_ATIVO')
-      || ![cpf, cnpj].every(value => typeof value === 'string' && value.length <= 200)) reject('REVIEW_INTAKE_INVALID');
+  validateReviewIntake({ sourceStatus, reason, cpf, cnpj });
+  if (!token(nativeKey) || !token(provenance?.sourceSystem)) reject('REVIEW_INTAKE_INVALID');
   const sourceSystem = provenance.sourceSystem;
   const original = { codigo_legado: nativeKey, cpf, cnpj, status: sourceStatus };
   const record = { ...buildAssistedReviewRecord({
@@ -102,6 +109,8 @@ export async function runAssistedClientReviewManifest(input, scope, deps, approv
   for (const row of rows) {
     if (!token(row?.nativeKey) || !token(row?.provenance?.sourceSystem)
         || (row.sourceStatus === 'In') !== (expectedState === 'HISTORY_ONLY')) reject('REVIEW_MANIFEST_INVALID');
+    validateReviewIntake(row);
+    validateAssistedReviewSource(row.sourceIndex, row.provenance);
     const key = JSON.stringify([row.provenance.sourceSystem, row.nativeKey]);
     if (keys.has(key)) reject('REVIEW_MANIFEST_DUPLICATE');
     keys.add(key);
