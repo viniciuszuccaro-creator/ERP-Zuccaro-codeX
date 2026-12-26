@@ -16,3 +16,9 @@ recibos no [STATUS_DO_PROJETO](../STATUS_DO_PROJETO.md). O STATUS também indica
 
 Procedimentos: [publicação e retorno](OPERACAO_DEV_VPS.md#publicação-e-retorno-na-vps-teste),
 [migração e conciliação](../PLANO_GO_LIVE.md#migração-e-conciliação-do-legado).
+
+## Notas preservadas da PR #726
+
+## Comercial 360 — Histórico de Compras do cliente em 13/12/2026
+Nuvem — #601 (7669240019), base `283178ab0`. Conferir o CI e combinar `HistoricoComprasCliente.jsx` com a fila. A #725 trata outra tela, `HistoricoClienteTab.jsx`. No legado, o 201º pedido apenas indica que o ranking de 200 é parcial. A prova isolada cobre o retorno do filtro ao componente. O hook compartilhado ainda normaliza respostas internas fora do formato como lista vazia.
+HD Externo — sem operação nesta entrega. Após integração e disponibilização autorizada na HML, validar com cliente sintético a contagem para 200 e o aviso de amostra para 201, preservando o fluxo HTTP. Aceite pendente.

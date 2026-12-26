@@ -87,12 +87,16 @@ export default function HistoricoComprasCliente({ clienteId, onAdicionarProduto 
           expectedSessionKey: sessionCacheKey,
         });
       }
-      // Legado: sem catch→[] (erro ≠ vazio).
-      const rows = await filterInContext("Pedido", { cliente_id: clienteId }, "-data_pedido", PEDIDOS_COMPRAS_LIMIT);
-      const data = Array.isArray(rows) ? rows : [];
+      // No legado, o pedido extra só indica se há outra página.
+      const rows = await filterInContext("Pedido", { cliente_id: clienteId }, "-data_pedido", PEDIDOS_COMPRAS_LIMIT + 1);
+      if (!Array.isArray(rows)) {
+        throw new Error("Resposta inválida do histórico de compras.");
+      }
+      const hasMore = rows.length > PEDIDOS_COMPRAS_LIMIT;
+      const data = rows.slice(0, PEDIDOS_COMPRAS_LIMIT);
       return {
         data,
-        meta: { limit: PEDIDOS_COMPRAS_LIMIT, offset: 0, total: data.length, hasMore: false },
+        meta: { limit: PEDIDOS_COMPRAS_LIMIT, offset: 0, total: hasMore ? null : data.length, hasMore },
       };
     },
     enabled: consultaHabilitada,

@@ -2979,3 +2979,9 @@ Arvore original EXETPS: 1.839 arquivos, 2.438.903.826 bytes, todos equivalentes 
 
 - API e web `117b6ac0`, prontidão HTTP 200, retorno `1936c057` preservado. Agendador recuperado com backup `0940a570` restaurado e verificado no HD. Aceite com login pendente. R2 não executado. [Recibo e roteiro](docs/HANDOFF_ATUAL.md).
 
+
+## Notas preservadas da PR #726
+
+## Comercial 360 — Histórico de Compras do cliente em 13/12/2026
+Na base `283178ab0`, a consulta legada mostrava os 200 primeiros pedidos como histórico completo. No cenário sintético, o líder em valor aparecia só no 201º pedido. O componente agora consulta uma linha extra para detectar a amostra, mantém até 200 pedidos no ranking parcial e omite o total desconhecido. A consulta HTTP foi preservada.
+Na #601 (7669240019), duas regressões falharam na base. Após o ajuste passaram 6 testes focados, 4 de ligação das telas e 10 cenários de renderização com hooks simulados. Faltam CI, integração e aceite na HML.
