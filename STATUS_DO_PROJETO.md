@@ -18672,3 +18672,12 @@ Próximo independente (sem esperar leitores): continua matriz — HistóricoProd
 | **#401/#441/#446** | fora |
 | Fora | merge main · deploy · seed · tocar ProdutoForm legado |
 **Próximo:** CI + `@codex`; residual cadastros se houver.
+
+## Notas preservadas da PR #448
+
+## CURSOR — VIGENTE (#448 tip 25450a049 CI SUCCESS — Gestores sky) (2026-10-30 America/Sao_Paulo)
+| **Tip** | `25450a049` — CI SUCCESS 6/6 |
+| **Fix** | GestorFormas/Gateways/Despesas: sky windowMode + organização |
+| Fora | merge main · deploy · seed · visual≠registros · Produto legado |
+**Evidência:** `docs/evidence/recuperacao-gestores-pagamentos-sky-20261030.txt`
+**Próximo:** #446 tip typecheck `54fcd026d` CI; Codex #446; #401 intacta.
