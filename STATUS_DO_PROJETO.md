@@ -18611,3 +18611,15 @@ Próximo independente (sem esperar leitores): continua matriz — HistóricoProd
 | Fora | merge/deploy/carga · CodigoField novo · WIP Codex |
 **Próximo:** CI deste tip · Funil×3/Separacao×IA keep-both. Sem merge/deploy.
 (2026-10-29 09:55 America/Sao_Paulo)
+
+## Notas preservadas da PR #439
+
+## CURSOR — VIGENTE (#439 tip 4acfe43d4 CI SUCCESS + Codex limpo) (2026-10-30 America/Sao_Paulo)
+| **#439** | tip código `4acfe43d4` — CentroOperacao sky+ID + CANAL PEEL `53ed9f42…` |
+| **CI** | SUCCESS `41074651481` / `41074642701` (6/6) |
+| **Codex** | limpo em `4acfe43d4` |
+| **#401** | tip docs `50e90d0bc` / Contatos `f5ac2a1de` — #434 fechado; **contagens fora** (#431 `2b523fdf`) |
+| **#440** | prep docs keep-both contagens (sem port) |
+| Fora | 2ª candidata · merge main · deploy · seed · VPS · pin cego |
+**Evidência:** `docs/evidence/recuperacao-centro-operacao-sky-20261030.txt` · `docs/evidence/prep-contagens-431-into-401-20261030.txt`
+**Próximo:** item B+/C indep. separado; port contagens só com autorização.
