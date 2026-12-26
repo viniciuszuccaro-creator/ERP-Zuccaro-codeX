@@ -8666,3 +8666,15 @@ Remarge #353 ← Codex `e916d467` em `8d0580e1` (branch Codex intacta). Parecer 
 Pacote indep.: `RegiaoAtendimentoForm` — reopen HTTP `updated_at`, `mapRegiaoToForm` anti-wipe aninhados, boundId no submit. Testes `cursor-regiao-reopen` 8 PASS. Sem deploy/carga/merge main.
 (2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #579
+
+## Notas preservadas da PR #579
+## CURSOR — #579 useRealtimeData CI SUCCESS (2026-11-05 America/Sao_Paulo)
+- #579 tip `1bbaabe82` CI **SUCCESS 6/6**.
+- #580 Fornecedor SUCCESS. #581–#583 em CI. Homolog BLOCKED. FF #401 aguarda Codex.
+- Tip `e2120ca98` SUCCESS. Lote #566–#579 verde. Homolog BLOCKED. FF #401 aguarda Codex.
+## CURSOR — useRealtimeData escopo (2026-11-05 America/Sao_Paulo)
+- Branch `cursor/lib-realtime-scope-392b` ← #401.
+- filterInContext em hooks realtime; sem fallback unscoped; STALE_SCOPE.
+- #566–#578 SUCCESS. Homolog BLOCKED. FF #401 aguarda Codex.
