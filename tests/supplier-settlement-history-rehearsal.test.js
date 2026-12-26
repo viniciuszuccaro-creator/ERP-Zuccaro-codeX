@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { bindSupplierSettlementRehearsal, verifySupplierHistoryLinks } from '../scripts/legado/supplier-settlement-history-rehearsal.mjs';
+import { bindSupplierSettlementHmlWrite, bindSupplierSettlementHmlPreflight, bindSupplierSettlementRehearsal, verifySupplierHistoryLinks } from '../scripts/legado/supplier-settlement-history-rehearsal.mjs';
 
 const groupId = '11111111-1111-4111-8111-111111111111';
 const empresaId = '22222222-2222-4222-8222-222222222222';
@@ -25,7 +25,7 @@ function fixture(options = {}) {
     if (text.includes('current_database()')) {
       assert.match(text, /current_schemas\(false\)::text\[\] AS schemas/);
       return { rows: [{
-      db: options.database ?? 'erp_history_rehearsal', schema: 'history_test', restricted: true,
+      db: options.database ?? 'erp_history_rehearsal', schema: 'history_test', restricted: true, can_login: options.canLogin ?? true,
       ...targetPin, login: targetPin.role, schemas: ['history_test', 'pg_catalog'],
       ...(++probes === 2 && options.drift ? options.drift : {}),
       }] };
