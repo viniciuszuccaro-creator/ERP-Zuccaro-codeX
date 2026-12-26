@@ -8666,3 +8666,17 @@ Remarge #353 ← Codex `e916d467` em `8d0580e1` (branch Codex intacta). Parecer 
 Pacote indep.: `RegiaoAtendimentoForm` — reopen HTTP `updated_at`, `mapRegiaoToForm` anti-wipe aninhados, boundId no submit. Testes `cursor-regiao-reopen` 8 PASS. Sem deploy/carga/merge main.
 (2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #489
+
+## Notas preservadas da PR #489
+## CURSOR — #489 CI SUCCESS (2026-11-04 America/Sao_Paulo)
+- Tip `d53eb7302` · PR #489 · CI SUCCESS 3/3 (runs 41878663921/41878693431).
+- Switcher: prefixo visual sem duplicar "Grupo". Sem hardcode CPA/3Z.
+- Paralelos: #488 pin residual · #490 uniqueKey estoque/compras. Homolog #475 BLOCKED.
+## CURSOR — Switcher identidade Grupo (2026-11-04 America/Sao_Paulo)
+- #401 tip `b888b2c00`. Branch `cursor/empresa-switcher-grupo-label-392b`.
+- Causa: composição `Grupo ·` + `nome_do_grupo` já prefixado → "Grupo · Grupo CPA".
+- Fix: helpers canônicos no policy (sem hardcode Grupo CPA / CPA FERRO / 3Z). Fantasia → razão na empresa.
+- Testes: contexto-multiempresa + http-tenant-mirror + policy-options-types PASS. Pin policy renovado.
+- #488 Contas uniqueKey tip `ad688751d` CI em paralelo. Homolog #475 BLOCKED.
