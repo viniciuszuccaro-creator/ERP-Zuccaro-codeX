@@ -19003,3 +19003,14 @@ Correção no existente: `mapRegiaoToForm` + versão `updated_at ?? updated_date
 Próximo independente (sem esperar leitores): continua matriz — HistóricoProdutos ainda `filterInContext("Pedido")` em HTTP; OperadorCaixa/CondicaoComercialForm sem reopen canônico. Coordenar leitores com Codex quando publicar.
 (Atualizado 2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #503
+
+## Notas preservadas da PR #503
+## CURSOR — CentralAprovacoes uniqueKey (2026-11-04 America/Sao_Paulo)
+| **Branch / PR** | `cursor/comercial-aprovacoes-uniquekey-392b` = **#503** |
+| **Tip CI SUCCESS** | `15bb36bf5f6bac8d46f49a7cc9642b35f0e41117` · 6/6 |
+| **Delta** | CentralAprovacoesManager · analisar/fechar por pedido |
+| **Pins** | approval-command → 0a374ec3… · browser-runtime → 0d6e82ca… · runtime-proof → eafc2e4d8 |
+| Classificação | navegação · registros intocados |
+| Fora | merge/deploy · FF #401 sem aceite |
