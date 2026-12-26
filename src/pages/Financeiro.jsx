@@ -498,6 +498,16 @@ export default function Financeiro() {
             saldo={saldo}
             contasReceberVencidas={contasReceberVencidas}
             contasPagarVencidas={contasPagarVencidas}
+            onCardClick={(cardKey) => {
+              const targetTitle = {
+                receber: 'Contas a Receber',
+                pagar: 'Contas a Pagar',
+                saldo: 'Caixa Central',
+                alertas: 'Alertas por Empresa',
+              }[cardKey];
+              const mod = allowedAllModules.find((m) => m.title === targetTitle);
+              if (mod) handleModuleClick(mod);
+            }}
           />
         </ModuleKPIs>
         <ModuleContent>
