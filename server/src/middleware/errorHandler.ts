@@ -8,6 +8,12 @@ export function notFoundHandler(_req: Request, _res: Response, next: NextFunctio
 
 export function createErrorHandler(config: AppConfig) {
   return (error: unknown, req: Request, res: Response, _next: NextFunction) => {
+    if (error instanceof Error && error.message === 'TENANT_CONTEXT_EXPIRED'
+      && res.destroyed && !res.writableFinished) {
+      console.info('[erp-api]', req.requestId, 'CLIENT_REQUEST_CANCELLED');
+      return;
+    }
+
     if (error instanceof Error && error.message === 'CORS_ORIGIN_DENIED') {
       res.status(403).json({
         error: {
