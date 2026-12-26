@@ -72,7 +72,7 @@ test('Shell real oculta selecao carregada sem permissao da entidade ativa', asyn
     stdin: { contents: seeded, loader: 'jsx', resolveDir: `${process.cwd()}/src/components/comercial` },
     bundle: true, write: false, platform: 'node', format: 'cjs', logLevel: 'silent',
     plugins: [{ name: 'real-shell-synthetic-leaves', setup(b) {
-      b.onResolve({ filter: /^react$/ }, () => ({ path: require.resolve('react'), external: true }));
+      b.onResolve({ filter: /^react(?:\/jsx-runtime)?$/ }, (a) => ({ path: require.resolve(a.path), external: true }));
       b.onResolve({ filter: /^lucide-react$/ }, () => ({ path: 'icons', namespace: 'fixture' }));
       b.onResolve({ filter: /^\.\/(OrcamentosTab|PedidoCanonicoPanel|CentralCliente360Panel|CentralAprovacoesManager|PedidosEntregaTab)$/ }, () => ({ path: 'leaf', namespace: 'fixture' }));
       b.onResolve({ filter: /^@\// }, (a) => ({
