@@ -102,7 +102,7 @@ const row = { id: 'product-a', updated_date: 'v1', codigo: '000123', descricao: 
 function editManual(h, props, seo = 'SEO manual', slug = 'PRODUTO NOVO') {
   let tree = h.render(props);
   let fields = h.inputs(ecommerce(tree).props);
-  input(fields, 'Descrição detalhada para SEO (150-250 palavras)...').props.onChange({ target: { value: seo } });
+  find(fields, node => node.props?.['aria-label'] === 'Descrição SEO do produto').props.onChange({ target: { value: seo } });
   tree = h.render(props); fields = h.inputs(ecommerce(tree).props);
   input(fields, 'vergalhao-8mm-ca50').props.onChange({ target: { value: slug } });
   return h.render(props);
