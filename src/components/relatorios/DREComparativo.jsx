@@ -1,28 +1,146 @@
 import React, { useState } from "react";
-import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { LineChart, Line, BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
-import { TrendingUp, TrendingDown, Download, Calendar, AlertTriangle } from "lucide-react";
-import { format, subMonths, startOfMonth, endOfMonth } from "date-fns";
+import { TrendingUp, TrendingDown, AlertTriangle } from "lucide-react";
+import { format, subMonths } from "date-fns";
 import useContextoVisual from "@/components/lib/useContextoVisual";
 import usePermissions from "@/components/lib/usePermissions";
+import { useUser } from "@/components/lib/UserContext";
 
 import ExportMenu from "@/components/ui/ExportMenu";
+
+export const DRE_COMP_ENTITY_LIST_CAP = 500;
+
+const DATE_ONLY_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
+const SQL_UTC_MIDNIGHT_RE = /^(\d{4}-\d{2}-\d{2})T00:00:00(?:\.0+)?Z$/;
+const SAO_PAULO_MONTH_FMT = new Intl.DateTimeFormat("en-US", {
+  timeZone: "America/Sao_Paulo",
+  year: "numeric",
+  month: "2-digit",
+});
+
+export function resolveDreCompCivilMonth(raw, fieldKind = "date") {
+  if (!raw) return "";
+  const text = String(raw).trim();
+  const dateMatch = DATE_ONLY_RE.exec(text);
+  if (dateMatch) return `${dateMatch[1]}-${dateMatch[2]}`;
+  if (fieldKind !== "timestamp") {
+    const sqlMatch = SQL_UTC_MIDNIGHT_RE.exec(text);
+    if (sqlMatch) return sqlMatch[1].slice(0, 7);
+  }
+  const parsed = new Date(text);
+  if (Number.isNaN(parsed.getTime())) return "";
+  const parts = SAO_PAULO_MONTH_FMT.formatToParts(parsed);
+  const year = parts.find((p) => p.type === "year")?.value;
+  const month = parts.find((p) => p.type === "month")?.value;
+  return year && month ? `${year}-${month}` : "";
+}
+
+const isCancelado = (item) =>
+  String(item?.status || "").trim().toLowerCase() === "cancelado";
+
+const isForbiddenError = (err) => {
+  const status = err?.status || err?.response?.status || err?.data?.status;
+  if (status === 403 || status === 401) return true;
+  const msg = String(err?.message || "").toLowerCase();
+  return msg.includes("403") || msg.includes("401") || msg.includes("forbidden") || msg.includes("sem acesso") || msg.includes("permiss");
+};
+
+const toCents = (val) => Math.round(Number(val || 0) * 100);
+
+export function computeDreComparativo({
+  pedidos = [],
+  contasPagar = [],
+  contasReceber = [],
+  periodo = "3",
+  empresaId = null,
+  referenceDate = new Date(),
+} = {}) {
+  const pedidosList = Array.isArray(pedidos) ? pedidos : [];
+  const pagarList = Array.isArray(contasPagar) ? contasPagar : [];
+  const receberList = Array.isArray(contasReceber) ? contasReceber : [];
+  const amostraLimitada =
+    pedidosList.length >= DRE_COMP_ENTITY_LIST_CAP
+    || pagarList.length >= DRE_COMP_ENTITY_LIST_CAP
+    || receberList.length >= DRE_COMP_ENTITY_LIST_CAP;
+
+  const meses = Math.max(1, parseInt(String(periodo), 10) || 3);
+  const ref = referenceDate instanceof Date ? referenceDate : new Date(referenceDate);
+  const baseMonthDate = new Date(ref.getFullYear(), ref.getMonth(), 1);
+  const dados = [];
+
+  for (let i = meses - 1; i >= 0; i--) {
+    const dataRef = subMonths(baseMonthDate, i);
+    const mesRef = format(dataRef, "yyyy-MM");
+    const mesNome = format(dataRef, "MMM/yy");
+
+    const pedidosMes = pedidosList.filter((p) => {
+      if (!p) return false;
+      if (empresaId && p.empresa_id && p.empresa_id !== empresaId) return false;
+      if (p.status !== "Faturado" && p.status !== "Entregue") return false;
+      const rawDate = p.data_pedido || p.created_at || p.created_date;
+      const mesPedido = resolveDreCompCivilMonth(rawDate, p.data_pedido ? "date" : "timestamp");
+      return mesPedido === mesRef;
+    });
+
+    const receitaBrutaCents = pedidosMes.reduce((sum, p) => sum + toCents(p.valor_total), 0);
+    const cpvCents = pedidosMes.reduce((sum, p) => sum + toCents(p.custo_total), 0);
+
+    const despesasCents = pagarList
+      .filter((c) => {
+        if (!c || isCancelado(c)) return false;
+        if (empresaId && c.empresa_id && c.empresa_id !== empresaId) return false;
+        const rawDate = c.data_emissao || c.data_vencimento || c.created_at || c.created_date;
+        const fieldKind = (c.data_emissao || c.data_vencimento) ? "date" : "timestamp";
+        return resolveDreCompCivilMonth(rawDate, fieldKind) === mesRef;
+      })
+      .reduce((sum, c) => sum + toCents(c.valor), 0);
+
+    const receitaLiquidaCents = Math.round(receitaBrutaCents * 0.92);
+    const lucroBrutoCents = receitaLiquidaCents - cpvCents;
+    const lucroLiquidoCents = lucroBrutoCents - despesasCents;
+
+    const receitaBruta = receitaBrutaCents / 100;
+    const receitaLiquida = receitaLiquidaCents / 100;
+    const cpv = cpvCents / 100;
+    const lucroBruto = lucroBrutoCents / 100;
+    const despesas = despesasCents / 100;
+    const lucroLiquido = lucroLiquidoCents / 100;
+
+    dados.push({
+      mes: mesNome,
+      mesCompleto: mesRef,
+      receitaBruta,
+      receitaLiquida,
+      cpv,
+      lucroBruto,
+      despesas,
+      lucroLiquido,
+      margemBruta: receitaLiquidaCents > 0 ? (lucroBrutoCents / receitaLiquidaCents) * 100 : 0,
+      margemLiquida: receitaLiquidaCents > 0 ? (lucroLiquidoCents / receitaLiquidaCents) * 100 : 0,
+    });
+  }
+
+  return {
+    dadosComparativos: dados,
+    amostraLimitada,
+  };
+}
 
 export default function DREComparativo({ empresaId, windowMode = false }) {
   const [periodo, setPeriodo] = useState("3"); // 3, 6, 12 meses
   const [tipoGrafico, setTipoGrafico] = useState("linha");
   const { filterInContext, empresaAtual, grupoAtual } = useContextoVisual();
   const { hasPermission } = usePermissions();
+  const { user } = useUser();
   const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
   const empresaSelecionadaId = empresaId || empresaAtual?.id || null;
-  const contextKey = empresaSelecionadaId || groupId || "sem-contexto";
-  const contextoValido = contextKey !== "sem-contexto";
+  const contextoValido = Boolean(empresaSelecionadaId || groupId);
+  const contextKey = `${user?.id || "anon"}:${groupId || "sem-grupo"}:${empresaSelecionadaId || "grupo"}`;
   const canViewDRE = hasPermission("Financeiro", "DRE", "visualizar") ||
     hasPermission("Financeiro", "Relatorios", "visualizar") ||
     hasPermission("Financeiro", null, "visualizar");
@@ -30,88 +148,61 @@ export default function DREComparativo({ empresaId, windowMode = false }) {
     hasPermission("Financeiro", "Relatorios", "exportar") ||
     hasPermission("Financeiro", null, "exportar");
 
-  const { data: contasReceber = [] } = useQuery({
+  const {
+    data: contasReceber = [],
+    isLoading: receberLoading,
+    isError: receberError,
+    error: receberErrorObj,
+  } = useQuery({
     queryKey: ['contasReceber', 'dre-comparativo', contextKey],
     queryFn: () => filterInContext('ContaReceber', {}, '-data_emissao', 9999),
     enabled: contextoValido && canViewDRE,
   });
 
-  const { data: contasPagar = [] } = useQuery({
+  const {
+    data: contasPagar = [],
+    isLoading: pagarLoading,
+    isError: pagarError,
+    error: pagarErrorObj,
+  } = useQuery({
     queryKey: ['contasPagar', 'dre-comparativo', contextKey],
     queryFn: () => filterInContext('ContaPagar', {}, '-data_emissao', 9999),
     enabled: contextoValido && canViewDRE,
   });
 
-  const { data: pedidos = [] } = useQuery({
+  const {
+    data: pedidos = [],
+    isLoading: pedidosLoading,
+    isError: pedidosError,
+    error: pedidosErrorObj,
+  } = useQuery({
     queryKey: ['pedidos', 'dre-comparativo', contextKey],
     queryFn: () => filterInContext('Pedido', {}, '-data_pedido', 9999),
     enabled: contextoValido && canViewDRE,
   });
 
-  // Gerar dados dos últimos N meses
-  const gerarDadosPeriodo = () => {
-    const meses = parseInt(periodo);
-    const dados = [];
-    
-    for (let i = meses - 1; i >= 0; i--) {
-      const dataRef = subMonths(new Date(), i);
-      const mesRef = format(dataRef, 'yyyy-MM');
-      const mesNome = format(dataRef, 'MMM/yy');
-      
-      const inicio = startOfMonth(dataRef);
-      const fim = endOfMonth(dataRef);
+  const { dadosComparativos, amostraLimitada } = computeDreComparativo({
+    pedidos,
+    contasPagar,
+    contasReceber,
+    periodo,
+    empresaId: empresaSelecionadaId,
+  });
 
-      // Receita Bruta (pedidos faturados)
-      const receitaBruta = pedidos
-        .filter(p => {
-          const dataPedido = new Date(p.data_pedido);
-          return dataPedido >= inicio && dataPedido <= fim && 
-                 (p.status === 'Faturado' || p.status === 'Entregue') &&
-                 (!empresaSelecionadaId || p.empresa_id === empresaSelecionadaId);
-        })
-        .reduce((sum, p) => sum + (p.valor_total || 0), 0);
+  const dreNegado = !canViewDRE
+    || (receberError && isForbiddenError(receberErrorObj))
+    || (pagarError && isForbiddenError(pagarErrorObj))
+    || (pedidosError && isForbiddenError(pedidosErrorObj));
+  const dreIndisponivel = !dreNegado && (receberError || pagarError || pedidosError || amostraLimitada);
+  const dreCarregando = !dreNegado && !dreIndisponivel && (receberLoading || pagarLoading || pedidosLoading);
+  const exportDisabled = !contextoValido || !canExportDRE || dreNegado || dreIndisponivel || dreCarregando;
 
-      // CPV (Custo dos Produtos Vendidos)
-      const cpv = pedidos
-        .filter(p => {
-          const dataPedido = new Date(p.data_pedido);
-          return dataPedido >= inicio && dataPedido <= fim && 
-                 (p.status === 'Faturado' || p.status === 'Entregue') &&
-                 (!empresaSelecionadaId || p.empresa_id === empresaSelecionadaId);
-        })
-        .reduce((sum, p) => sum + (p.custo_total || 0), 0);
-
-      // Despesas (contas a pagar do período)
-      const despesas = contasPagar
-        .filter(c => {
-          const dataEmissao = new Date(c.data_emissao);
-          return dataEmissao >= inicio && dataEmissao <= fim &&
-                 (!empresaSelecionadaId || c.empresa_id === empresaSelecionadaId);
-        })
-        .reduce((sum, c) => sum + (c.valor || 0), 0);
-
-      const receitaLiquida = receitaBruta * 0.92; // Dedução de 8% (impostos)
-      const lucroBruto = receitaLiquida - cpv;
-      const lucroLiquido = lucroBruto - despesas;
-
-      dados.push({
-        mes: mesNome,
-        mesCompleto: mesRef,
-        receitaBruta,
-        receitaLiquida,
-        cpv,
-        lucroBruto,
-        despesas,
-        lucroLiquido,
-        margemBruta: receitaLiquida > 0 ? ((lucroBruto / receitaLiquida) * 100) : 0,
-        margemLiquida: receitaLiquida > 0 ? ((lucroLiquido / receitaLiquida) * 100) : 0,
-      });
-    }
-    
-    return dados;
+  const formatKpiMoney = (v) => {
+    if (dreNegado) return "Sem acesso";
+    if (dreIndisponivel || !contextoValido) return "Indisponível";
+    if (dreCarregando) return "Carregando...";
+    return `R$ ${Number(v || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
   };
-
-  const dadosComparativos = gerarDadosPeriodo();
 
   // Calcular variações mês a mês
   const calcularVariacao = (mes, campo) => {
@@ -135,10 +226,28 @@ export default function DREComparativo({ empresaId, windowMode = false }) {
   return (
     <div className={containerClass} data-permission="Financeiro.DRE.visualizar" data-context-required="group-or-company">
       <div className={windowMode ? "p-6 space-y-6 flex-1 overflow-auto" : "space-y-6"}>
-      {(!contextoValido || !canViewDRE) && (
+      {(!contextoValido || dreNegado) && (
         <Alert className="border-amber-300 bg-amber-50" data-permission="Financeiro.DRE.visualizar" data-context-required="group-or-company">
           <AlertTriangle className="h-5 w-5 text-amber-600" />
-          <AlertDescription>Selecione grupo ou empresa e confirme permissao para visualizar o DRE comparativo.</AlertDescription>
+          <AlertDescription>
+            {dreNegado && contextoValido
+              ? "Sem acesso para visualizar o DRE comparativo neste contexto."
+              : "Selecione grupo ou empresa e confirme permissao para visualizar o DRE comparativo."}
+          </AlertDescription>
+        </Alert>
+      )}
+      {contextoValido && !dreNegado && (receberError || pagarError || pedidosError) && (
+        <Alert className="border-red-300 bg-red-50" data-testid="dre-comparativo-erro">
+          <AlertTriangle className="h-5 w-5 text-red-600" />
+          <AlertDescription>Indisponível: não foi possível carregar os dados completos do DRE comparativo.</AlertDescription>
+        </Alert>
+      )}
+      {contextoValido && !dreNegado && !receberError && !pagarError && !pedidosError && amostraLimitada && (
+        <Alert className="border-amber-300 bg-amber-50" data-testid="dre-comparativo-amostra-limitada">
+          <AlertTriangle className="h-5 w-5 text-amber-600" />
+          <AlertDescription>
+            Amostra limitada ao teto de {DRE_COMP_ENTITY_LIST_CAP} registros da API. Totais e exportação estão bloqueados para evitar divergência.
+          </AlertDescription>
         </Alert>
       )}
       <div className="flex justify-between items-center">
@@ -186,7 +295,7 @@ export default function DREComparativo({ empresaId, windowMode = false }) {
             module="Financeiro"
             section="DRE"
             action="exportar"
-            disabled={!contextoValido || !canExportDRE}
+            disabled={exportDisabled}
           />
         </div>
       </div>
@@ -198,10 +307,10 @@ export default function DREComparativo({ empresaId, windowMode = false }) {
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-slate-600">Receita Líquida</p>
-                <p className="text-2xl font-bold text-blue-600">
-                  R$ {(ultimoMes.receitaLiquida || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                <p className="text-2xl font-bold text-blue-600" data-testid="kpi-drecomp-receita">
+                  {formatKpiMoney(ultimoMes.receitaLiquida)}
                 </p>
-                {penultimoMes.receitaLiquida && (
+                {!dreNegado && !dreIndisponivel && !dreCarregando && Boolean(penultimoMes.receitaLiquida) && (
                   <p className="text-xs text-slate-500 flex items-center gap-1 mt-1">
                     {calcularVariacao(ultimoMes.mes, 'receitaLiquida') > 0 ? (
                       <TrendingUp className="w-3 h-3 text-green-600" />
@@ -220,8 +329,8 @@ export default function DREComparativo({ empresaId, windowMode = false }) {
           <CardContent className="p-4">
             <div>
               <p className="text-sm text-slate-600">Lucro Bruto</p>
-              <p className="text-2xl font-bold text-green-600">
-                R$ {(ultimoMes.lucroBruto || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+              <p className="text-2xl font-bold text-green-600" data-testid="kpi-drecomp-lucro-bruto">
+                {formatKpiMoney(ultimoMes.lucroBruto)}
               </p>
               <p className="text-xs text-slate-500 mt-1">
                 Margem: {(ultimoMes.margemBruta || 0).toFixed(1)}%
@@ -234,8 +343,8 @@ export default function DREComparativo({ empresaId, windowMode = false }) {
           <CardContent className="p-4">
             <div>
               <p className="text-sm text-slate-600">Despesas</p>
-              <p className="text-2xl font-bold text-orange-600">
-                R$ {(ultimoMes.despesas || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+              <p className="text-2xl font-bold text-orange-600" data-testid="kpi-drecomp-despesas">
+                {formatKpiMoney(ultimoMes.despesas)}
               </p>
               <p className="text-xs text-slate-500 mt-1">
                 {((ultimoMes.despesas / ultimoMes.receitaLiquida) * 100 || 0).toFixed(1)}% da receita
@@ -248,8 +357,8 @@ export default function DREComparativo({ empresaId, windowMode = false }) {
           <CardContent className="p-4">
             <div>
               <p className="text-sm text-slate-600">Lucro Líquido</p>
-              <p className={`text-2xl font-bold ${ultimoMes.lucroLiquido >= 0 ? 'text-emerald-600' : 'text-red-600'}`}>
-                R$ {(ultimoMes.lucroLiquido || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+              <p className={`text-2xl font-bold ${ultimoMes.lucroLiquido >= 0 ? 'text-emerald-600' : 'text-red-600'}`} data-testid="kpi-drecomp-lucro-liquido">
+                {formatKpiMoney(ultimoMes.lucroLiquido)}
               </p>
               <p className="text-xs text-slate-500 mt-1">
                 Margem: {(ultimoMes.margemLiquida || 0).toFixed(1)}%
