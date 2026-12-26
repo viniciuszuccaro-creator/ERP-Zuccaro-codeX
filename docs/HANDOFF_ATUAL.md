@@ -8666,3 +8666,10 @@ Remarge #353 ← Codex `e916d467` em `8d0580e1` (branch Codex intacta). Parecer 
 Pacote indep.: `RegiaoAtendimentoForm` — reopen HTTP `updated_at`, `mapRegiaoToForm` anti-wipe aninhados, boundId no submit. Testes `cursor-regiao-reopen` 8 PASS. Sem deploy/carga/merge main.
 (2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #548
+
+## Notas preservadas da PR #548
+## CURSOR — #548 PainelEntregasPedido escopo (2026-11-05 America/Sao_Paulo)
+- Branch `cursor/comercial-painel-entregas-scope-392b`: Entrega filterInContext por pedido_id; cache; STALE_SCOPE.
+- Testes 3 PASS. #543–#547 verdes. Homolog BLOCKED. FF #401 aguarda Codex.

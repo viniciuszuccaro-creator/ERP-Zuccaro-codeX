@@ -19003,3 +19003,13 @@ Correção no existente: `mapRegiaoToForm` + versão `updated_at ?? updated_date
 Próximo independente (sem esperar leitores): continua matriz — HistóricoProdutos ainda `filterInContext("Pedido")` em HTTP; OperadorCaixa/CondicaoComercialForm sem reopen canônico. Coordenar leitores com Codex quando publicar.
 (Atualizado 2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #548
+
+## Notas preservadas da PR #548
+## CURSOR — #548 PainelEntregasPedido escopo (2026-11-05 America/Sao_Paulo)
+| **Branch** | `cursor/comercial-painel-entregas-scope-392b` ← #401 `b888b2c00` |
+| **Código** | `Entrega` via `filterInContext({ pedido_id })`; cache pedido+ator/sessão; STALE_SCOPE; erro≠zero |
+| **Testes** | `comercial-painel-entregas-scope` **3 PASS** |
+| **Paralelos** | #543–#547 CI SUCCESS; FF #401 aguarda Codex |
+| Fora | merge/deploy · VPS · seed |
