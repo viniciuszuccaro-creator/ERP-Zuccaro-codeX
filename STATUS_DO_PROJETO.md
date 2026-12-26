@@ -19003,3 +19003,13 @@ Correção no existente: `mapRegiaoToForm` + versão `updated_at ?? updated_date
 Próximo independente (sem esperar leitores): continua matriz — HistóricoProdutos ainda `filterInContext("Pedido")` em HTTP; OperadorCaixa/CondicaoComercialForm sem reopen canônico. Coordenar leitores com Codex quando publicar.
 (Atualizado 2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #505
+
+## Notas preservadas da PR #505
+## CURSOR — Fechamento dashboard uniqueKey (2026-11-04 America/Sao_Paulo)
+| **Branch / PR** | `cursor/comercial-fechamento-uniquekey-392b` = **#505** |
+| **Tip CI SUCCESS** | `59f3d9c75add61a8dd6dd0f06cdb0375bdc46eb4` · 6/6 |
+| **Delta** | WidgetFechamentoPedidos · dashboard por empresaId |
+| Classificação | navegação · registros intocados |
+| Fora | merge/deploy · FF #401 sem aceite |
