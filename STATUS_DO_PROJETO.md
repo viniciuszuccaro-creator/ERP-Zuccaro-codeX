@@ -19003,3 +19003,17 @@ Correção no existente: `mapRegiaoToForm` + versão `updated_at ?? updated_date
 Próximo independente (sem esperar leitores): continua matriz — HistóricoProdutos ainda `filterInContext("Pedido")` em HTTP; OperadorCaixa/CondicaoComercialForm sem reopen canônico. Coordenar leitores com Codex quando publicar.
 (Atualizado 2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #477
+
+## Notas preservadas da PR #477
+## CURSOR — VIGENTE (Contatos inventário overlap + eixos recuperação) (2026-11-03 America/Sao_Paulo)
+| **Base** | #401 tip **`b888b2c00`** · CI **5684** SUCCESS |
+| **Branch** | `cursor/cadastros-contatos-inventario-overlap-392b` (indep.; sem nova candidata) |
+| **Achado** | UI Contatos já unificada em `GerenciarContatosClienteForm`; adaptador `comercial/GerenciarContatosCliente` **KEEP órfão** (sem montagem produção) |
+| **Consumidores** | CadastroClienteCompleto + PainelDinamicoCliente → Form |
+| **Evidência** | `contatos-inventario-overlap-20261103.txt` · `recuperacao-classificacao-eixos-20261103.txt` · matriz consolidação atualizada |
+| **Teste** | `contatos-inventario-overlap` PASS |
+| Fora | apagar adaptador · remount Painel · seed · merge/deploy/VPS |
+**Classificação:** apresentação n/a · capacidade consolidada (Form) · registros intocados.
+**Próximo indep.:** surface Central360 / cadastros sky residual / Historico HTTP só sob fold Codex (#441/#442) — sem re-port.
