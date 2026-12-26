@@ -1,5 +1,16 @@
 import React from 'react';
 
+/**
+ * @param {{
+ *   icon: import('lucide-react').LucideIcon,
+ *   titulo: string,
+ *   badge?: string | number | null,
+ *   onClick: React.MouseEventHandler<HTMLButtonElement>,
+ *   rotulo?: string,
+ *   action?: string,
+ *   disabled?: boolean
+ * }} props
+ */
 export default function AtalhoCompacto360({
   icon: Icone, titulo, badge, onClick, rotulo, action, disabled = false,
 }) {
