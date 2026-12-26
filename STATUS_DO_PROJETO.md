@@ -16034,3 +16034,13 @@ A jornada ampliada revoga a permissão no executor logo após a leitura bloquean
 | **#401** | tip `88332170e` CI SUCCESS (contagens+P2) — **fora deste pacote** |
 | Testes | `historico-origem-compras-http-failclosed` 7 PASS |
 **Próximo:** CI + @codex deste tip; candidata #401 revisão contagens.
+
+## Notas preservadas da PR #442
+
+## Notas preservadas da PR #442
+## CURSOR — VIGENTE (#442 tip 1570f35ab CI SUCCESS — residual ETAPA A) (2026-10-30 America/Sao_Paulo)
+| **Tip** | `1570f35ab` — CI SUCCESS 6/6 (`41102422599` push · `41102429708` PR) |
+| **Fix** | created_at IA · sem heurística como confiança · catálogo≠mistura · Sugestões limit null |
+| **Policy** | compartilhada #441 — sem duplicar |
+| **Testes** | top10 + origem **31 PASS** |
+**Evidência:** `docs/evidence/recuperacao-top10-sugestoes-http-20261030.txt`
