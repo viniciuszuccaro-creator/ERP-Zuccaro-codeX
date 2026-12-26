@@ -904,3 +904,16 @@ Reservados: runtimeBackend, httpApiClient (`produtos`), router meta (Pedido back
 | Draft PR | **#134** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/134 — ManagePullRequest indisponível; `gh pr create` → `Resource not accessible by integration (createPullRequest)` |
 | Abrir PR | https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-orc-validade-392b...cursor/comercial360-onda3-convert-snapshot-392b?expand=1 |
 | Próximo | Onda 4 sem colisão 025–028 **ou** Pedido cancel fail-closed / list empty-state HTTP |
+
+## Notas preservadas da PR #135
+
+## LOTE CURSOR — Pedido cancel fail-closed symmetry (pós-#134) (2026-09-29T17:05Z)
+| Choice | **Pedido cancel** — simetria fail-closed com Orçamento cancel |
+| Branch | `cursor/comercial360-onda3-pedido-cancel-392b` |
+| Base | `#134` tip `fa362ff0` (`cursor/comercial360-onda3-convert-snapshot-392b`) |
+| Escopo | sem migration; RBAC+estado+audit; UI disable; meta `cancelByState`; note preserva `Pedido backend HTTP is active` |
+| Testes | 09 security/http/service 13/13 + 08c 12/12 + convert/preco 13/13 + UI 15/15 + typecheck PASS |
+| Tip | `c2bfb17c` (feat) |
+| Draft PR | **#135** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/135 — ManagePullRequest indisponível; `gh pr create` → `Resource not accessible by integration (createPullRequest)` |
+| Abrir PR | https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-convert-snapshot-392b...cursor/comercial360-onda3-pedido-cancel-392b?expand=1 |
+| Próximo | Onda 4 sem colisão 025–028 **ou** list empty-state HTTP Pedido |
