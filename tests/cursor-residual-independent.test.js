@@ -11,10 +11,30 @@ function find(tree, predicate) {
   function visit(node) { if (predicate(node)) found.push(node); ts.forEachChild(node, visit); }
   visit(tree); return found;
 }
+// Only reviewed user-facing message changes are projected to the historical wording.
+const reviewedMessages = {
+  CentroOperacao: [
+    ["toast.error(dadosIniciais?.id ? 'Sem permissão para editar centro de operacao.' : 'Sem permissão para criar centro de operacao.');", "toast.error(dadosIniciais?.id ? 'Sem permissao para editar centro de operacao.' : 'Sem permissao para criar centro de operacao.');"],
+  ],
+  ParametroOrigemPedido: [
+    ["if (!podeSalvar) throw new Error(\"Seu perfil não permite salvar canais de origem.\");", "if (!podeSalvar) throw new Error(\"Seu perfil nao permite salvar canais de origem.\");"],
+  ],
+  ConfiguracaoNFe: [
+    ["toast({ title: \"Seu perfil não permite salvar configuração de NF-e.\", variant: \"destructive\" });", "toast({ title: \"Seu perfil nao permite salvar configuracao de NF-e.\", variant: \"destructive\" });"],
+    ["toast({ title: \"Sem permissão para autorizar emissão em produção.\", variant: \"destructive\" });", "toast({ title: \"Sem permissao para autorizar emissao em producao.\", variant: \"destructive\" });"],
+    ["toast({ title: \"Configuração NF-e salva!\" });", "toast({ title: \"Configuracao NF-e salva!\" });"],
+  ],
+};
+
 for (const name of names) test(`${name}: reopen keeps complete default values, handlers, permission gates and mutation callbacks`, () => {
   const file = `src/components/cadastros/${name}Form.jsx`;
   const before = parse(file, execFileSync('git', ['show', `e36231b3a7e546aa9fd2529abb8d5edb61d8189c:${file}`], { encoding: 'utf8' }));
-  const after = parse(file, fs.readFileSync(file, 'utf8'));
+  let source = fs.readFileSync(file, 'utf8');
+  for (const [current, previous] of reviewedMessages[name] || []) {
+    assert.equal(source.split(current).length, 2, current);
+    source = source.replace(current, () => previous);
+  }
+  const after = parse(file, source);
   const contracts = tree => find(tree, node => ts.isVariableDeclaration(node)
     && /^(handle|pode|contextoValido|scope|groupId|grupoIdAtual|empresaIdAtual|mutation)/.test(node.name.getText(tree))).map(node => node.getText(tree));
   assert.deepEqual(contracts(after), contracts(before));
