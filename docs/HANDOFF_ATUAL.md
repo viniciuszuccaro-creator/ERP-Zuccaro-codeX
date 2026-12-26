@@ -8666,3 +8666,11 @@ Remarge #353 ← Codex `e916d467` em `8d0580e1` (branch Codex intacta). Parecer 
 Pacote indep.: `RegiaoAtendimentoForm` — reopen HTTP `updated_at`, `mapRegiaoToForm` anti-wipe aninhados, boundId no submit. Testes `cursor-regiao-reopen` 8 PASS. Sem deploy/carga/merge main.
 (2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #484
+
+## Notas preservadas da PR #484
+## CURSOR — Hub Atendimento KPI fail-closed (2026-11-04 America/Sao_Paulo)
+- #401 tip `b888b2c00`. Branch tip `c38cb89e9` **CI SUCCESS** (pin renovado).
+- Remove fabricados 2.5min/78% e 0% SLA sem amostra → DESCONHECIDO.
+- #476–#484 verdes. #485 Dashboard Atendente em paralelo. Homolog #475 BLOCKED.

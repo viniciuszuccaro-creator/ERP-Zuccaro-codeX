@@ -19003,3 +19003,17 @@ Correção no existente: `mapRegiaoToForm` + versão `updated_at ?? updated_date
 Próximo independente (sem esperar leitores): continua matriz — HistóricoProdutos ainda `filterInContext("Pedido")` em HTTP; OperadorCaixa/CondicaoComercialForm sem reopen canônico. Coordenar leitores com Codex quando publicar.
 (Atualizado 2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #484
+
+## Notas preservadas da PR #484
+## CURSOR — VIGENTE (Hub Atendimento KPI fail-closed) (2026-11-04 America/Sao_Paulo)
+| **Candidata #401** | tip **`b888b2c00`** · CI **5684** SUCCESS |
+| **PRs verdes** | #476–#**484** CI SUCCESS (não reabrir) |
+| **Este pacote** | tip **`c38cb89e9`** CI SUCCESS — Hub KPI DESCONHECIDO |
+| **Paralelo** | #485 Dashboard Atendente KPI (CI em curso) |
+| **Evidência** | `docs/evidence/hub-atendimento-kpi-failclosed-20261104.txt` |
+| Classificação | capacidade fail-closed · registros intocados |
+| Fora | cálculo canônico tempo médio · merge/deploy · seed · Base44 |
+**Homolog privada:** #475 BLOCKED.
+**Próximo indep.:** CI #485 · cadastros residual · sem port #441.
