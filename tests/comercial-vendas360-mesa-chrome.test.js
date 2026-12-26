@@ -67,6 +67,8 @@ test('central-vendas-360 mesa, grid, tabela, rodape e validacao renderizam em Ch
     ] }).itens[0];
     const editado = { ...fracionado, quantidade: 5 };
     editado.valor_total = recalcularTotalItem(editado);
+    const truncado = { id: 'truncado', descricao: 'Item editado sem desconto', quantidade: 1.00058, valor_unitario: 8.62, tipo: 'revenda' };
+    truncado.valor_total = recalcularTotalItem(truncado);
 
     function App() {
       const [itens, setItens] = useState(negOrc.itens);
@@ -78,6 +80,12 @@ test('central-vendas-360 mesa, grid, tabela, rodape e validacao renderizam em Ch
         <div id="v360-mesa-root" className="p-4 space-y-4">
           <div id="vendedor-http"><PainelVendedor /></div>
           <div id="fracao">{fracionado.valor_total}|{totalizarItens([fracionado]).total}|{editado.valor_total}|{totalizarItens([editado]).total}</div>
+          <section id="edicao-sem-desconto">
+            <span id="total-micros">{truncado.valor_total}|{totalizarItens([truncado]).total}</span>
+            <ItensNegociacaoGrid itens={[truncado]} editavel={false} />
+            <RodapeNegociacao totais={totalizarItens([truncado])} editavel={false} />
+          </section>
+          <span id="fim-edicao-sem-desconto" hidden />
           <TabelaNegociacoes
             negociacoes={[negOrc]}
             clientes={[{ id: 'c1', codigo: 'CLI-1', cidade: 'São Paulo' }]}
@@ -177,6 +185,12 @@ test('central-vendas-360 mesa, grid, tabela, rodape e validacao renderizam em Ch
     assert.match(stdout, /<div id="fracao">7\.325\|7\.325\|14\.65\|14\.65<\/div>/);
     assert.match(stdout, /<div id="vendedor-http"><p[^>]*>Indicadores, meta e retornos do vendedor indisponíveis na API oficial\.<\/p><\/div>/);
     assert.doesNotMatch(stdout, /meta-local-sintetica|987\.654/);
+    const blocoTruncado = stdout.match(/<section id="edicao-sem-desconto">([\s\S]*?)<span id="fim-edicao-sem-desconto"/)?.[1];
+    assert.ok(blocoTruncado, 'O cenário de edição aparece na grade');
+    assert.match(blocoTruncado, /8\.624999\|8\.624999/);
+    assert.match(blocoTruncado, /Item editado sem desconto[\s\S]*?R\$\s*8,62/);
+    assert.match(blocoTruncado, /Total: R\$\s*8,62/);
+    assert.match(blocoTruncado, /Total da negociação[\s\S]*?R\$\s*8,62/);
     assert.ok(stdout.includes('ORC-0150'), `Deveria renderizar TabelaNegociacoes. DOM: ${stdout.slice(0, 600)}`);
     assert.ok(stdout.includes('Corte e Dobra / Montagem'), 'Deveria renderizar ItensNegociacaoGrid');
     assert.ok(stdout.includes('Viga I 150'), 'Deveria renderizar ItemNegociacaoLinha');

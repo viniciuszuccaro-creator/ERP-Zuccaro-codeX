@@ -3,6 +3,8 @@
  * Nenhuma regra de negócio nova: apenas leitura/visão unificada dos registros canônicos.
  */
 
+import { decimalToMicros } from '../orcamentoUiPolicy.js';
+
 export const GRUPOS_NEGOCIACAO = [
   { id: 'todas', label: 'Todas' },
   { id: 'aberto', label: 'Abertos' },
@@ -174,19 +176,38 @@ export function proximaAcao(negociacao) {
   return negociacao.situacao;
 }
 
-const MICROS = 1_000_000;
+const MICROS = 1_000_000n;
+const DIVISOR_PERCENTUAL = 100n * MICROS;
+
+function microsDaMesa(valor) {
+  const numeroNormalizado = numero(valor);
+  if (!Number.isFinite(numeroNormalizado) || Math.abs(numeroNormalizado) >= 1e21) return 0n;
+  const micros = decimalToMicros(Math.abs(numeroNormalizado).toFixed(6));
+  return numeroNormalizado < 0 ? -micros : micros;
+}
+
+function subtotalMicros(item) {
+  return microsDaMesa(item.quantidade) * microsDaMesa(item.valor_unitario) / MICROS;
+}
 
 export function recalcularTotalItem(item) {
-  const bruto = numero(item.quantidade) * numero(item.valor_unitario);
-  return Math.round(bruto * (1 - numero(item.desconto_percentual) / 100) * MICROS) / MICROS;
+  const bruto = subtotalMicros(item);
+  const desconto = bruto * microsDaMesa(item.desconto_percentual);
+  const ajuste = desconto < 0 ? -DIVISOR_PERCENTUAL / 2n : DIVISOR_PERCENTUAL / 2n;
+  return Number(bruto - (desconto + ajuste) / DIVISOR_PERCENTUAL) / Number(MICROS);
 }
 
 export function totalizarItens(itens = []) {
-  let produtos = 0;
-  let total = 0;
+  let produtos = 0n;
+  let total = 0n;
   for (const item of itens) {
-    produtos += Math.round(numero(item.quantidade) * numero(item.valor_unitario) * MICROS);
-    total += Math.round(numero(item.valor_total ?? recalcularTotalItem(item)) * MICROS);
+    produtos += subtotalMicros(item);
+    total += microsDaMesa(item.valor_total ?? recalcularTotalItem(item));
   }
-  return { produtos: produtos / MICROS, desconto: (produtos - total) / MICROS, frete: 0, total: total / MICROS };
+  return {
+    produtos: Number(produtos) / Number(MICROS),
+    desconto: Number(produtos - total) / Number(MICROS),
+    frete: 0,
+    total: Number(total) / Number(MICROS),
+  };
 }
