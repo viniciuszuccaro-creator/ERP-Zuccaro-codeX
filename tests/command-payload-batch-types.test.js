@@ -39,9 +39,296 @@ function payload(kind,name){
   if(kind==='chamado'&&name==='avaliarChamadoMutation')return {chamadoId:'synthetic-record',avaliacao:{nota:5,comentario:'Synthetic comment'}};
   return form(kind);
 }
+// Interface and copy changes reviewed against 79e5a061.
+const reviewedPresentation = {
+  com: [
+    [
+      "    } catch (error) {\r\n      console.warn('Falha ao auditar comissão:', error);\r\n    }",
+      "    } catch (error) {\r\n      console.warn('Falha ao auditar comissao:', error);\r\n    }",
+    ],
+    [
+      "      await auditComissao('comissao_aprovar_bloqueada', { motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada', comissao_id: comissao?.id }, false);\r\n      sonnerToast.error(!contextoValido ? 'Selecione grupo ou empresa antes de aprovar' : 'Sem permissão para aprovar comissão');\r\n      return;",
+      "      await auditComissao('comissao_aprovar_bloqueada', { motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada', comissao_id: comissao?.id }, false);\r\n      sonnerToast.error(!contextoValido ? 'Selecione grupo ou empresa antes de aprovar' : 'Sem permissao para aprovar comissao');\r\n      return;",
+    ],
+    [
+      "      await auditComissao('comissao_recusar_bloqueada', { motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada', comissao_id: comissao?.id }, false);\r\n      sonnerToast.error(!contextoValido ? 'Selecione grupo ou empresa antes de recusar' : 'Sem permissão para recusar comissão');\r\n      return;",
+      "      await auditComissao('comissao_recusar_bloqueada', { motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada', comissao_id: comissao?.id }, false);\r\n      sonnerToast.error(!contextoValido ? 'Selecione grupo ou empresa antes de recusar' : 'Sem permissao para recusar comissao');\r\n      return;",
+    ],
+    [
+      "      await auditComissao('comissao_pagar_bloqueada', { motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada', comissao_id: comissao?.id }, false);\r\n      sonnerToast.error(!contextoValido ? 'Selecione grupo ou empresa antes de pagar' : 'Sem permissão para gerar pagamento');\r\n      return;",
+      "      await auditComissao('comissao_pagar_bloqueada', { motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada', comissao_id: comissao?.id }, false);\r\n      sonnerToast.error(!contextoValido ? 'Selecione grupo ou empresa antes de pagar' : 'Sem permissao para gerar pagamento');\r\n      return;",
+    ],
+    [
+      "      await auditComissao('comissao_calcular_bloqueada', { motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada' }, false);\r\n      sonnerToast.error(!contextoValido ? 'Selecione grupo ou empresa antes de calcular' : 'Sem permissão para calcular comissoes');\r\n      return;",
+      "      await auditComissao('comissao_calcular_bloqueada', { motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada' }, false);\r\n      sonnerToast.error(!contextoValido ? 'Selecione grupo ou empresa antes de calcular' : 'Sem permissao para calcular comissoes');\r\n      return;",
+    ],
+    [
+      "      await auditComissao('comissao_imprimir_bloqueada', { motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada', comissao_id: comissao?.id }, false);\r\n      sonnerToast.error(!contextoValido ? 'Selecione grupo ou empresa antes de imprimir' : 'Sem permissão para imprimir comissão');\r\n      return;",
+      "      await auditComissao('comissao_imprimir_bloqueada', { motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada', comissao_id: comissao?.id }, false);\r\n      sonnerToast.error(!contextoValido ? 'Selecione grupo ou empresa antes de imprimir' : 'Sem permissao para imprimir comissao');\r\n      return;",
+    ],
+    [
+      "      await auditComissao('comissao_visualizar_bloqueada', { motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada', comissao_id: comissao?.id }, false);\r\n      sonnerToast.error(!contextoValido ? 'Selecione grupo ou empresa antes de visualizar' : 'Sem permissão para visualizar comissão');\r\n      return;",
+      "      await auditComissao('comissao_visualizar_bloqueada', { motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada', comissao_id: comissao?.id }, false);\r\n      sonnerToast.error(!contextoValido ? 'Selecione grupo ou empresa antes de visualizar' : 'Sem permissao para visualizar comissao');\r\n      return;",
+    ],
+    [
+      "      await auditComissao('comissao_relatorio_exportar_bloqueado', { motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada', total: linhas.length }, false);\r\n      sonnerToast.error(!contextoValido ? 'Selecione grupo ou empresa antes de exportar' : 'Sem permissão para exportar relatorio de comissoes');\r\n      return;",
+      "      await auditComissao('comissao_relatorio_exportar_bloqueado', { motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada', total: linhas.length }, false);\r\n      sonnerToast.error(!contextoValido ? 'Selecione grupo ou empresa antes de exportar' : 'Sem permissao para exportar relatorio de comissoes');\r\n      return;",
+    ],
+    [
+      "    if (!linhas.length) {\r\n      sonnerToast.info('Nenhum dado de comissão para exportar');\r\n      return;",
+      "    if (!linhas.length) {\r\n      sonnerToast.info('Nenhum dado de comissao para exportar');\r\n      return;",
+    ],
+    [
+      "              <div className=\"relative\">\r\n                <Search className=\"absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-4 h-4\" aria-hidden />\r\n                <Input\r\n                  type=\"search\"\r\n                  autoComplete=\"off\"\r\n                  spellCheck={false}\r\n                  aria-label=\"Buscar comissões por vendedor, pedido, cliente, status ou aprovador\"\r\n                  placeholder=\"Buscar por vendedor, pedido, cliente, status, aprovador…\"\r\n                  value={searchTerm}",
+      "              <div className=\"relative\">\r\n                <Search className=\"absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-4 h-4\" />\r\n                <Input\r\n                  placeholder=\"Buscar por vendedor, pedido, cliente, status, aprovador...\"\r\n                  value={searchTerm}",
+    ],
+    [
+      "                  className=\"pl-9 w-64\"\r\n                  data-action=\"comercial-comissoes-busca\"\r\n                />",
+      "                  className=\"pl-9 w-64\"\r\n                />",
+    ],
+    [
+      "              <Select value={statusFilter} onValueChange={setStatusFilter}>\r\n                <SelectTrigger className=\"w-40\" aria-label=\"Filtrar status das comissões\">\r\n                  <SelectValue />",
+      "              <Select value={statusFilter} onValueChange={setStatusFilter}>\r\n                <SelectTrigger className=\"w-40\">\r\n                  <SelectValue />",
+    ],
+    [
+      "        <div className=\"overflow-x-auto\">\r\n          <Table aria-label=\"Tabela de comissões\">\r\n            <TableHeader>",
+      "        <div className=\"overflow-x-auto\">\r\n          <Table>\r\n            <TableHeader>",
+    ],
+    [
+      "                        className=\"text-slate-600\"\r\n                       aria-label=\"Imprimir Comissão\">\r\n                        <Printer className=\"w-4 h-4\"  aria-hidden />\r\n                      </Button>",
+      "                        className=\"text-slate-600\"\r\n                      >\r\n                        <Printer className=\"w-4 h-4\" />\r\n                      </Button>",
+    ],
+    [
+      "                        title=\"Ver detalhes\"\r\n                       aria-label=\"Ver detalhes\">\r\n                        <FileText className=\"w-4 h-4\"  aria-hidden />\r\n                      </Button>",
+      "                        title=\"Ver detalhes\"\r\n                      >\r\n                        <FileText className=\"w-4 h-4\" />\r\n                      </Button>",
+    ],
+    [
+      "                            data-sensitive=\"true\"\r\n                           aria-label=\"Aprovar\">\r\n                            <CheckCircle2 className=\"w-4 h-4\"  aria-hidden /> {/* Changed icon to CheckCircle2 */}\r\n                          </Button>",
+      "                            data-sensitive=\"true\"\r\n                          >\r\n                            <CheckCircle2 className=\"w-4 h-4\" /> {/* Changed icon to CheckCircle2 */}\r\n                          </Button>",
+    ],
+    [
+      "                            data-sensitive=\"true\"\r\n                           aria-label=\"Recusar\">\r\n                            <XCircle className=\"w-4 h-4\"  aria-hidden />\r\n                          </Button>",
+      "                            data-sensitive=\"true\"\r\n                          >\r\n                            <XCircle className=\"w-4 h-4\" />\r\n                          </Button>",
+    ],
+    [
+      "                          data-sensitive=\"true\"\r\n                         aria-label=\"Gerar Pagamento\">\r\n                          <DollarSign className=\"w-4 h-4\"  aria-hidden />\r\n                        </Button>",
+      "                          data-sensitive=\"true\"\r\n                        >\r\n                          <DollarSign className=\"w-4 h-4\" />\r\n                        </Button>",
+    ],
+    [
+      "            <DollarSign className=\"w-16 h-16 mx-auto mb-4 opacity-30\" />\r\n            <p role=\"status\" aria-live=\"polite\">Nenhuma comissão encontrada</p>\r\n            <p className=\"text-sm mt-2\">Use \"Calcular Comissões\" para gerar automaticamente</p>",
+      "            <DollarSign className=\"w-16 h-16 mx-auto mb-4 opacity-30\" />\r\n            <p>Nenhuma comissão encontrada</p>\r\n            <p className=\"text-sm mt-2\">Use \"Calcular Comissões\" para gerar automaticamente</p>",
+    ],
+    [
+      "          {canViewRelatorioComissao ? (\r\n          <Table data-action=\"Comercial.Comissao.relatorio\" data-permission=\"Comercial.Comissao.relatorio\" data-context-required=\"true\" aria-label=\"Tabela de comissões (2)\">\r\n            <TableHeader>",
+      "          {canViewRelatorioComissao ? (\r\n          <Table data-action=\"Comercial.Comissao.relatorio\" data-permission=\"Comercial.Comissao.relatorio\" data-context-required=\"true\">\r\n            <TableHeader>",
+    ],
+    [
+      "            <div className=\"text-center py-8 text-slate-500\">\r\n              <p>Sem permissão para visualizar relatorio de comissoes</p>\r\n            </div>",
+      "            <div className=\"text-center py-8 text-slate-500\">\r\n              <p>Sem permissao para visualizar relatorio de comissoes</p>\r\n            </div>",
+    ],
+    [
+      "            <div className=\"text-center py-8 text-slate-500\">\r\n              <p role=\"status\" aria-live=\"polite\">Nenhum dado para exibir</p>\r\n            </div>",
+      "            <div className=\"text-center py-8 text-slate-500\">\r\n              <p>Nenhum dado para exibir</p>\r\n            </div>",
+    ],
+  ],
+  mov: [
+    [
+      "      if (!canCreateMovimentacao) {\r\n        throw new Error(\"Sem permissão para criar movimentacao de estoque.\");\r\n      }",
+      "      if (!canCreateMovimentacao) {\r\n        throw new Error(\"Sem permissao para criar movimentacao de estoque.\");\r\n      }",
+    ],
+    [
+      "        <div className=\"relative flex-1 max-w-md mr-4\">\r\n          <Search className=\"absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-4 h-4\" aria-hidden />\r\n          <Input\r\n            type=\"search\"\r\n            autoComplete=\"off\"\r\n            spellCheck={false}\r\n            aria-label=\"Buscar movimentações de estoque por produto, documento, lote ou responsável\"\r\n            placeholder=\"Buscar por produto, código, tipo, movimento, documento, lote, responsável, centro custo…\"\r\n            value={searchTerm}",
+      "        <div className=\"relative flex-1 max-w-md mr-4\">\r\n          <Search className=\"absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-4 h-4\" />\r\n          <Input\r\n            placeholder=\"Buscar por produto, código, tipo, movimento, documento, lote, responsável, centro custo...\"\r\n            value={searchTerm}",
+    ],
+    [
+      "                      data-context-required=\"group-or-company\"\r\n                     id=\"tipo_movimentacao\">\r\n                      <SelectValue placeholder=\"Selecione o tipo\" />",
+      "                      data-context-required=\"group-or-company\"\r\n                    >\r\n                      <SelectValue placeholder=\"Selecione o tipo\" />",
+    ],
+    [
+      "                      data-context-required=\"group-or-company\"\r\n                     id=\"produto\">\r\n                      <SelectValue placeholder=\"Selecione um produto\" />",
+      "                      data-context-required=\"group-or-company\"\r\n                    >\r\n                      <SelectValue placeholder=\"Selecione um produto\" />",
+    ],
+    [
+      "                      id=\"quantidade\"\r\n                      type=\"number\" inputMode=\"decimal\"\r\n                      step=\"0.01\"",
+      "                      id=\"quantidade\"\r\n                      type=\"number\"\r\n                      step=\"0.01\"",
+    ],
+    [
+      "        <div className=\"overflow-x-auto\">\r\n          <Table aria-label=\"Tabela de movimentações\">\r\n            <TableHeader>",
+      "        <div className=\"overflow-x-auto\">\r\n          <Table>\r\n            <TableHeader>",
+    ],
+    [
+      "          <div className=\"text-center py-12\">\r\n            <p className=\"text-slate-500\" role=\"status\" aria-live=\"polite\">Nenhuma movimentação encontrada.</p>\r\n          </div>",
+      "          <div className=\"text-center py-12\">\r\n            <p className=\"text-slate-500\">Nenhuma movimentação encontrada.</p>\r\n          </div>",
+    ],
+  ],
+  req: [
+    [
+      "      if (!contextoValido) throw new Error(\"Selecione grupo ou empresa antes de registrar requisicao.\");\r\n      if (!canCreateRequisicao) throw new Error(\"Sem permissão para registrar requisicao.\");\r\n      const itens = data.itens || [data];",
+      "      if (!contextoValido) throw new Error(\"Selecione grupo ou empresa antes de registrar requisicao.\");\r\n      if (!canCreateRequisicao) throw new Error(\"Sem permissao para registrar requisicao.\");\r\n      const itens = data.itens || [data];",
+    ],
+    [
+      "      if (!contextoValido) throw new Error(\"Selecione grupo ou empresa antes de aprovar requisicao.\");\r\n      if (!canCreateRequisicao) throw new Error(\"Sem permissão para aprovar requisicao.\");\r\n      // Processar baixa no estoque para cada item",
+      "      if (!contextoValido) throw new Error(\"Selecione grupo ou empresa antes de aprovar requisicao.\");\r\n      if (!canCreateRequisicao) throw new Error(\"Sem permissao para aprovar requisicao.\");\r\n      // Processar baixa no estoque para cada item",
+    ],
+    [
+      "        <div className=\"relative flex-1 max-w-md\">\r\n          <Search className=\"absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400\" aria-hidden />\r\n          <Input\r\n            type=\"search\"\r\n            autoComplete=\"off\"\r\n            spellCheck={false}\r\n            aria-label=\"Buscar requisições de almoxarifado por número, solicitante, setor, produto ou status\"\r\n            placeholder=\"Buscar por nº requisição, solicitante, setor, produto, status…\"\r\n            value={searchTerm}",
+      "        <div className=\"relative flex-1 max-w-md\">\r\n          <Search className=\"absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400\" />\r\n          <Input\r\n            placeholder=\"Buscar por nº requisição, solicitante, setor, produto, status...\"\r\n            value={searchTerm}",
+    ],
+    [
+      "                      data-context-required=\"group-or-company\"\r\n                     id=\"setor\">\r\n                      <SelectValue placeholder=\"Selecione o setor\" />",
+      "                      data-context-required=\"group-or-company\"\r\n                    >\r\n                      <SelectValue placeholder=\"Selecione o setor\" />",
+    ],
+    [
+      "                    data-context-required=\"group-or-company\"\r\n                    placeholder=\"Ex: Manutenção preventiva, Uso interno…\"\r\n                  />",
+      "                    data-context-required=\"group-or-company\"\r\n                    placeholder=\"Ex: Manutenção preventiva, Uso interno...\"\r\n                  />",
+    ],
+    [
+      "                            data-action=\"Estoque.Requisicoes.itemProduto\"\r\n                            data-context-required=\"group-or-company\" aria-label=\"Selecione produto\">\r\n                            <SelectValue placeholder=\"Selecione produto\" />",
+      "                            data-action=\"Estoque.Requisicoes.itemProduto\"\r\n                            data-context-required=\"group-or-company\"\r\n                          >\r\n                            <SelectValue placeholder=\"Selecione produto\" />",
+    ],
+    [
+      "                        <Input\r\n                          type=\"number\" inputMode=\"numeric\"\r\n                          placeholder=\"Qtd\"",
+      "                        <Input\r\n                          type=\"number\"\r\n                          placeholder=\"Qtd\"",
+    ],
+    [
+      "                          data-context-required=\"group-or-company\"\r\n                          data-sensitive=\"true\" aria-label=\"Qtd\" />\r\n                      </div>",
+      "                          data-context-required=\"group-or-company\"\r\n                          data-sensitive=\"true\"\r\n                        />\r\n                      </div>",
+    ],
+    [
+      "                          data-action=\"Estoque.Requisicoes.unidadeMedida\"\r\n                          data-context-required=\"group-or-company\" aria-label=\"Campo da requisição (2)\" />\r\n                      </div>",
+      "                          data-action=\"Estoque.Requisicoes.unidadeMedida\"\r\n                          data-context-required=\"group-or-company\"\r\n                        />\r\n                      </div>",
+    ],
+    [
+      "                          data-context-required=\"group-or-company\"\r\n                          aria-label=\"Remover item da requisição\"\r\n                        >",
+      "                          data-context-required=\"group-or-company\"\r\n                        >",
+    ],
+    [
+      "        <div className=\"overflow-x-auto\">\r\n          <Table aria-label=\"Tabela Requisições Almoxarifado\">\r\n            <TableHeader>",
+      "        <div className=\"overflow-x-auto\">\r\n          <Table>\r\n            <TableHeader>",
+    ],
+    [
+      "            <PackageMinus className=\"w-16 h-16 mx-auto mb-4 opacity-30 text-slate-400\" />\r\n            <p className=\"text-slate-500\" role=\"status\" aria-live=\"polite\">Nenhuma requisição de almoxarifado registrada</p>\r\n          </div>",
+      "            <PackageMinus className=\"w-16 h-16 mx-auto mb-4 opacity-30 text-slate-400\" />\r\n            <p className=\"text-slate-500\">Nenhuma requisição de almoxarifado registrada</p>\r\n          </div>",
+    ],
+  ],
+  ponto: [
+    [
+      "                  >\r\n                    <SelectTrigger id=\"colaborador\">\r\n                      <SelectValue placeholder=\"Selecione o colaborador\" />",
+      "                  >\r\n                    <SelectTrigger>\r\n                      <SelectValue placeholder=\"Selecione o colaborador\" />",
+    ],
+    [
+      "                  >\r\n                    <SelectTrigger id=\"tipo_dia\">\r\n                      <SelectValue />",
+      "                  >\r\n                    <SelectTrigger>\r\n                      <SelectValue />",
+    ],
+    [
+      "        <div className=\"overflow-x-auto\">\r\n          <Table aria-label=\"Tabela de ponto\">\r\n            <TableHeader>",
+      "        <div className=\"overflow-x-auto\">\r\n          <Table>\r\n            <TableHeader>",
+    ],
+    [
+      "                          className=\"text-green-600 hover:text-green-700 hover:bg-green-50\"\r\n                          aria-label=\"Aprovar ponto\"\r\n                        >\r\n                          <Check className=\"w-4 h-4\" aria-hidden />\r\n                        </Button>",
+      "                          className=\"text-green-600 hover:text-green-700 hover:bg-green-50\"\r\n                        >\r\n                          <Check className=\"w-4 h-4\" />\r\n                        </Button>",
+    ],
+    [
+      "                          className=\"text-red-600 hover:text-red-700 hover:bg-red-50\"\r\n                          aria-label=\"Rejeitar ponto\"\r\n                        >\r\n                          <X className=\"w-4 h-4\" aria-hidden />\r\n                        </Button>",
+      "                          className=\"text-red-600 hover:text-red-700 hover:bg-red-50\"\r\n                        >\r\n                          <X className=\"w-4 h-4\" />\r\n                        </Button>",
+    ],
+    [
+      "            <Clock className=\"w-16 h-16 mx-auto mb-4 opacity-30 text-slate-400\" />\r\n            <p className=\"text-slate-500\" role=\"status\" aria-live=\"polite\">Nenhum registro de ponto encontrado</p>\r\n          </div>",
+      "            <Clock className=\"w-16 h-16 mx-auto mb-4 opacity-30 text-slate-400\" />\r\n            <p className=\"text-slate-500\">Nenhum registro de ponto encontrado</p>\r\n          </div>",
+    ],
+  ],
+  bio: [
+    [
+      "      setCameraAtiva(false);\r\n      toast({ title: \"Foto capturada\", description: \"Captura concluída; identidade facial não verificada.\" });\r\n    }",
+      "      setCameraAtiva(false);\r\n      toast({ title: \"Foto capturada\", description: \"Captura concluida; identidade facial nao verificada.\" });\r\n    }",
+    ],
+    [
+      "    setRegistroPonto(prev => ({ ...prev, biometria_validada: false }));\r\n    toast({ title: \"Leitor biometrico indisponível\", description: \"Nenhuma biometria foi validada.\" });\r\n  };",
+      "    setRegistroPonto(prev => ({ ...prev, biometria_validada: false }));\r\n    toast({ title: \"Leitor biometrico indisponivel\", description: \"Nenhuma biometria foi validada.\" });\r\n  };",
+    ],
+    [
+      "    const validacao = await validarPontoIAMutation.mutateAsync(pontoFinal).catch(() => {\r\n      toast({ title: \"Análise indisponível\", description: \"Não foi possível validar a resposta da análise. Nenhum ponto foi registrado.\", variant: \"destructive\" });\r\n      return null;",
+      "    const validacao = await validarPontoIAMutation.mutateAsync(pontoFinal).catch(() => {\r\n      toast({ title: \"Analise indisponivel\", description: \"Nao foi possivel validar a resposta da analise. Nenhum ponto foi registrado.\", variant: \"destructive\" });\r\n      return null;",
+    ],
+    [
+      "                <div className=\"space-y-3\">\r\n                  <video\r\n                    ref={videoRef}\r\n                    autoPlay\r\n                    muted\r\n                    playsInline\r\n                    className=\"w-full rounded border\"\r\n                    aria-label=\"Pré-visualização da câmera para captura facial\"\r\n                  />\r\n                  <div className=\"flex gap-2\">\r\n                    <Button onClick={capturarFotoFacial} className=\"flex-1 bg-green-600 hover:bg-green-700\">\r\n                      <CheckCircle className=\"w-4 h-4 mr-2\" aria-hidden />\r\n                      Capturar",
+      "                <div className=\"space-y-3\">\r\n                  <video ref={videoRef} autoPlay className=\"w-full rounded border\" />\r\n                  <div className=\"flex gap-2\">\r\n                    <Button onClick={capturarFotoFacial} className=\"flex-1 bg-green-600 hover:bg-green-700\">\r\n                      <CheckCircle className=\"w-4 h-4 mr-2\" />\r\n                      Capturar",
+    ],
+    [
+      "          {pontosHoje.length === 0 ? (\r\n            <div className=\"text-center py-8 text-slate-500\" role=\"status\" aria-live=\"polite\">\r\n              Nenhum ponto registrado hoje",
+      "          {pontosHoje.length === 0 ? (\r\n            <div className=\"text-center py-8 text-slate-500\">\r\n              Nenhum ponto registrado hoje",
+    ],
+  ],
+  chamado: [
+    [
+      "      if (!clienteId || !clienteData?.empresa_id || !clienteData?.group_id) {\r\n        throw new Error('Contexto de Grupo e Empresa obrigatório para consultar chamados.');\r\n      }",
+      "      if (!clienteId || !clienteData?.empresa_id || !clienteData?.group_id) {\r\n        throw new Error('Contexto de Grupo e Empresa obrigatorio para consultar chamados.');\r\n      }",
+    ],
+    [
+      "      if (!cli?.group_id || !cli?.empresa_id) {\r\n        throw new Error('Contexto de Grupo e Empresa obrigatório para abrir chamado.');\r\n      }",
+      "      if (!cli?.group_id || !cli?.empresa_id) {\r\n        throw new Error('Contexto de Grupo e Empresa obrigatorio para abrir chamado.');\r\n      }",
+    ],
+    [
+      "              <div>\r\n                <Label htmlFor=\"chamadoscliente-categoria\">Categoria *</Label>\r\n                <Select",
+      "              <div>\r\n                <Label>Categoria *</Label>\r\n                <Select",
+    ],
+    [
+      "                >\r\n                  <SelectTrigger id=\"chamadoscliente-categoria\">\r\n                    <SelectValue />",
+      "                >\r\n                  <SelectTrigger>\r\n                    <SelectValue />",
+    ],
+    [
+      "              <div>\r\n                <Label htmlFor=\"chamadoscliente-prioridade\">Prioridade *</Label>\r\n                <Select",
+      "              <div>\r\n                <Label>Prioridade *</Label>\r\n                <Select",
+    ],
+    [
+      "                >\r\n                  <SelectTrigger id=\"chamadoscliente-prioridade\">\r\n                    <SelectValue />",
+      "                >\r\n                  <SelectTrigger>\r\n                    <SelectValue />",
+    ],
+    [
+      "              <div>\r\n                <Label htmlFor=\"chamadoscliente-titulo\">Título *</Label>\r\n                <Input id=\"chamadoscliente-titulo\"\r\n                  value={formChamado.titulo}",
+      "              <div>\r\n                <Label>Título *</Label>\r\n                <Input\r\n                  value={formChamado.titulo}",
+    ],
+    [
+      "              <div>\r\n                <Label htmlFor=\"chamadoscliente-descricao-detalhada\">Descrição Detalhada *</Label>\r\n                <Textarea id=\"chamadoscliente-descricao-detalhada\"\r\n                  value={formChamado.descricao}\r\n                  onChange={(e) => setFormChamado({ ...formChamado, descricao: e.target.value })}\r\n                  placeholder=\"Descreva o problema com o máximo de detalhes possível…\"\r\n                  rows={5}",
+      "              <div>\r\n                <Label>Descrição Detalhada *</Label>\r\n                <Textarea\r\n                  value={formChamado.descricao}\r\n                  onChange={(e) => setFormChamado({ ...formChamado, descricao: e.target.value })}\r\n                  placeholder=\"Descreva o problema com o máximo de detalhes possível...\"\r\n                  rows={5}",
+    ],
+    [
+      "        <CardContent className=\"p-0 w-full overflow-x-auto\">\r\n          <Table className=\"w-full\" aria-label=\"Tabela Chamados cliente\">\r\n            <TableHeader>",
+      "        <CardContent className=\"p-0 w-full overflow-x-auto\">\r\n          <Table className=\"w-full\">\r\n            <TableHeader>",
+    ],
+    [
+      "              <MessageSquare className=\"w-16 h-16 mx-auto mb-4 opacity-30\" />\r\n              <p className=\"font-semibold\" role=\"status\" aria-live=\"polite\">Nenhum chamado aberto</p>\r\n              <p className=\"text-sm mt-2\">Abra um chamado para solicitar suporte</p>",
+      "              <MessageSquare className=\"w-16 h-16 mx-auto mb-4 opacity-30\" />\r\n              <p className=\"font-semibold\">Nenhum chamado aberto</p>\r\n              <p className=\"text-sm mt-2\">Abra um chamado para solicitar suporte</p>",
+    ],
+  ],
+  orc: [
+    [
+      "        console.error('[SolicitarOrcamento] Falha ao resolver contexto do cliente', error);\r\n        throw new Error('Contexto do cliente indisponível para solicitar orçamento.');\r\n      }",
+      "        console.error('[SolicitarOrcamento] Falha ao resolver contexto do cliente', error);\r\n        throw new Error('Contexto do cliente indisponivel para solicitar orcamento.');\r\n      }",
+    ],
+    [
+      "              id=\"descricao\"\r\n              placeholder=\"Descreva o que você precisa, quantidades estimadas, especificações técnicas…\"\r\n              value={formData.descricao}",
+      "              id=\"descricao\"\r\n              placeholder=\"Descreva o que você precisa, quantidades estimadas, especificações técnicas...\"\r\n              value={formData.descricao}",
+    ],
+    [
+      "                id=\"valor_estimado\"\r\n                type=\"number\" inputMode=\"decimal\"\r\n                step=\"0.01\"",
+      "                id=\"valor_estimado\"\r\n                type=\"number\"\r\n                step=\"0.01\"",
+    ],
+    [
+      "              id=\"observacoes\"\r\n              placeholder=\"Informações complementares…\"\r\n              value={formData.observacoes}",
+      "              id=\"observacoes\"\r\n              placeholder=\"Informações complementares...\"\r\n              value={formData.observacoes}",
+    ],
+  ],
+};
+
 for(const [kind,entry] of Object.entries(entries))test(`${entry.file}: whole prior runtime retained outside proven numeric conversions and explicit absence`,()=>{
   const file='src/components/'+entry.file+'.jsx';
-    let source=queryKeyMigrationRemainder(file,primitiveUiBoundaryRemainder(file,commandAuditRemainder(file,runtimeProofSource(file))));
+  let source = runtimeProofSource(file);
+  for (const [current, previous] of reviewedPresentation[kind]) {
+    assert.equal(source.split(current).length, 2, current);
+    source = source.replace(current, () => previous);
+  }
+  source=queryKeyMigrationRemainder(file,primitiveUiBoundaryRemainder(file,commandAuditRemainder(file,source)));
   if(kind==='ponto')source=partialInputRemainder(file,source);
   if(kind==='mov'){
     const needle='const quantidade = parseFloat(String(data.quantidade));';assert.equal(source.split(needle).length,2);
