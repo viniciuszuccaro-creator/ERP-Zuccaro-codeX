@@ -1,6 +1,7 @@
 import { createHttpApiClient } from '../../api/httpApiClient.js';
 import { readErpHttpSession } from '../../api/erpHttpSession.js';
 import {
+  buildIsoCivilRangeBounds,
   buildIsoPeriodBoundsWithOffset,
   normalizePedidoResumoContract,
 } from '../lib/dashboardKpiPolicy.js';
@@ -75,6 +76,7 @@ export function buildErpSessionFingerprint(session) {
  * @param {string|null} [params.empresaId]
  * @param {string} [params.scopeType]
  * @param {string} [params.periodo]
+ * @param {{ data_inicio: string, data_fim: string }} [params.range]
  * @param {AbortSignal} [params.signal]
  * @param {{ pedidos?: { list?: Function } }} [params.apiClient]
  */
@@ -83,6 +85,7 @@ export async function fetchOfficialPedidoResumo({
   empresaId = null,
   scopeType = 'empresa',
   periodo = 'mes',
+  range = undefined,
   signal = undefined,
   apiClient = undefined,
 } = {}) {
@@ -102,7 +105,10 @@ export async function fetchOfficialPedidoResumo({
     return null;
   }
 
-  const bounds = buildIsoPeriodBoundsWithOffset(periodo);
+  const bounds = range === undefined
+    ? buildIsoPeriodBoundsWithOffset(periodo)
+    : buildIsoCivilRangeBounds(range?.data_inicio, range?.data_fim);
+  if (!bounds) return null;
   try {
     const page = await listFn({
       incluirResumo: true,

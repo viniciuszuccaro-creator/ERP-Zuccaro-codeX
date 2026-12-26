@@ -37,6 +37,8 @@ export const primitiveUiEdits = {
 // before checking the ORIGINAL stage44 hash. All other executable code stays frozen;
 // new report behavior is exercised end-to-end in secure-report-behavior.test.js.
 export const reportRecoveryEdits = [
+  ["  const [filtros, setFiltros] = useState(() => {\n    const link = resolveDashboardReportFiltersFromSearch(window.location.search);\n    const isCalendarDate = (value) => {\n      if (!value) return false;\n      const date = new Date(value);\n      return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;\n    };\n    if (link.fromDashboard && isCalendarDate(link.data_inicio) && isCalendarDate(link.data_fim)\n      && link.data_inicio <= link.data_fim) {\n      return {\n        data_inicio: link.data_inicio,\n        data_fim: link.data_fim,\n        periodo: link.periodo === \"dia\" ? \"hoje\" : (link.periodo || \"mes\"),\n      };\n    }\n    return {\n      data_inicio: new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split('T')[0],\n      data_fim: new Date().toISOString().split('T')[0],\n      periodo: \"mes\",\n    };\n  });", "  const [filtros, setFiltros] = useState({\n    data_inicio: new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().split('T')[0],\n    data_fim: new Date().toISOString().split('T')[0],\n    periodo: \"mes\"\n  });"],
+  ["import { resolveDashboardReportFiltersFromSearch } from \"@/components/lib/dashboardKpiPolicy\";\n", ""],
   [
     "const DashboardInadimplencia = React.lazy(() => import(\"@/components/relatorios/DashboardInadimplencia\"));\nconst RelatorioVendasPorRegiao = React.lazy(() => import(\"@/components/relatorios/RelatorioVendasPorRegiao\"));\nconst RelatorioPersonalizado = React.lazy(() => import(\"@/components/relatorios/RelatorioPersonalizado\"));\nconst DashboardRepresentantes = React.lazy(() => import(\"@/components/relatorios/DashboardRepresentantes\"));\nimport useContextoVisual from \"@/components/lib/useContextoVisual\";\nimport ErrorBoundary from \"@/components/lib/ErrorBoundary\";\nimport ProtectedSection from \"@/components/security/ProtectedSection\";\nimport { hasReportGrant } from \"@/components/relatorios/useSecureReport\";\nimport usePermissions from \"@/components/lib/usePermissions\";\nimport { z } from \"zod\";\n",
     "const DashboardInadimplencia = React.lazy(() => import(\"@/components/relatorios/DashboardInadimplencia\"));\nconst RelatorioVendasPorRegiao = React.lazy(() => import(\"@/components/relatorios/RelatorioVendasPorRegiao\"));\nconst DashboardRepresentantes = React.lazy(() => import(\"@/components/relatorios/DashboardRepresentantes\"));\nimport useContextoVisual from \"@/components/lib/useContextoVisual\";\nimport ErrorBoundary from \"@/components/lib/ErrorBoundary\";\nimport ProtectedSection from \"@/components/security/ProtectedSection\";\nimport usePermissions from \"@/components/lib/usePermissions\";\nimport { z } from \"zod\";\n"
@@ -107,7 +109,142 @@ const funilAvancadoScopeEdits = [
   ],
 ];
 
+const corporateCountEdits = [
+  [
+    "import React, { useEffect, useState } from \"react\";\nimport { base44, getHttpProdutoApi, isHttpBackendMode, isHttpProdutoEnabled } from \"@/api/base44Client\";\nimport { HTTP_CONTEXT_CHANGED, readErpHttpSession } from \"@/api/erpHttpSession\";\nimport { central360SessionKey } from \"@/api/httpApiClient\";\nimport usePermissions from \"@/components/lib/usePermissions\";\nimport { useQuery } from \"@tanstack/react-query\";\nimport { Card, CardContent, CardHeader, CardTitle } from \"@/components/ui/card\";\n",
+    "import React, { useState } from \"react\";\nimport { base44 } from \"@/api/base44Client\";\nimport { useQuery } from \"@tanstack/react-query\";\nimport { Card, CardContent, CardHeader, CardTitle } from \"@/components/ui/card\";\n"
+  ],
+  [
+    "\nexport default function DashboardCorporativo() {\n  const { grupoAtual, empresaAtual, empresasDoGrupo, estaNoGrupo } = useContextoGrupoEmpresa();\n  \n  const [periodoSelecionado, setPeriodoSelecionado] = useState(\"mes_atual\");\n  const [empresaSelecionada, setEmpresaSelecionada] = useState(\"todas\");\n  const [activeTab, setActiveTab] = useState(\"visao-geral\");\n\n  const { hasPermission, isLoading: carregandoPermissoes } = usePermissions();\n  const [contextEpoch, setContextEpoch] = useState(0);\n  useEffect(() => {\n    if (!isHttpBackendMode) return;\n    const refresh = () => setContextEpoch(value => value + 1);\n    window.addEventListener(HTTP_CONTEXT_CHANGED, refresh);\n    return () => window.removeEventListener(HTTP_CONTEXT_CHANGED, refresh);\n  }, []);\n\n  const sessaoProdutos = isHttpBackendMode ? readErpHttpSession() : null;\n  const grupoProdutos = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;\n  const empresaProdutos = estaNoGrupo ? null : empresaAtual?.id || null;\n  const contextoProdutosConfirmado = Boolean(grupoProdutos && (estaNoGrupo || empresaProdutos)\n    && sessaoProdutos?.token && sessaoProdutos.actorId && sessaoProdutos.groupId === grupoProdutos\n    && (sessaoProdutos.empresaId || null) === empresaProdutos);\n  const podeConsultarProdutos = !isHttpBackendMode || (\n    isHttpProdutoEnabled && contextoProdutosConfirmado && !carregandoPermissoes\n    && hasPermission(\"Dashboard\", [\"Corporativo\"], \"visualizar\")\n    && (empresaSelecionada === \"todas\" || empresaSelecionada === empresaProdutos)\n  );\n\n  // Calcular datas baseado no período\n",
+    "\nexport default function DashboardCorporativo() {\n  const { grupoAtual, empresasDoGrupo, estaNoGrupo } = useContextoGrupoEmpresa();\n  \n  const [periodoSelecionado, setPeriodoSelecionado] = useState(\"mes_atual\");\n  const [empresaSelecionada, setEmpresaSelecionada] = useState(\"todas\");\n  const [activeTab, setActiveTab] = useState(\"visao-geral\");\n\n  // Calcular datas baseado no período\n"
+  ],
+  [
+    "  });\n\n  const { data: clientes = [], isError: erroClientes, isPending: carregandoClientes } = useQuery({\n    queryKey: ['clientes-dashboard', grupoAtual?.id],\n    queryFn: () => estaNoGrupo\n      ? base44.entities.Cliente.filter({ group_id: grupoAtual?.id }, '-created_date', 9999)\n      : base44.entities.Cliente.list('-created_date', 9999),\n  });\n\n",
+    "  });\n\n  const { data: clientes = [] } = useQuery({\n    queryKey: ['clientes-dashboard', grupoAtual?.id],\n    queryFn: () => estaNoGrupo\n      ? base44.entities.Cliente.filter({ group_id: grupoAtual?.id }, '-created_date', 9999)\n      : base44.entities.Cliente.list('-created_date', 9999),\n  });\n\n  const { data: totalClientes = 0 } = useQuery({\n    queryKey: ['clientes-count-corp', grupoAtual?.id],\n    queryFn: async () => {\n      try {\n        const response = await base44.functions.invoke('countEntities', {\n          entityName: 'Cliente',\n          filter: estaNoGrupo ? { group_id: grupoAtual?.id } : {}\n        });\n        return response.data?.count || clientes.length;\n      } catch {\n        return clientes.length;\n      }\n    },\n    staleTime: 60000,\n    retry: 1\n  });\n\n"
+  ],
+  [
+    "  });\n\n  const { data: produtos = [], isError: erroProdutos, isPending: carregandoProdutos } = useQuery({\n    queryKey: ['produtos-dashboard', grupoAtual?.id],\n    enabled: !isHttpBackendMode,\n    queryFn: () => estaNoGrupo\n",
+    "  });\n\n  const { data: produtos = [] } = useQuery({\n    queryKey: ['produtos-dashboard', grupoAtual?.id],\n    queryFn: () => estaNoGrupo\n"
+  ],
+  [
+    "  });\n\n  const { data: totalProdutos, isError: erroTotalProdutos, isPending: carregandoTotalProdutos } = useQuery({\n    queryKey: ['produtos-count-corp', grupoProdutos, empresaProdutos, sessaoProdutos?.actorId,\n      central360SessionKey(sessaoProdutos?.token), contextEpoch],\n    enabled: podeConsultarProdutos,\n    queryFn: async ({ signal }) => {\n      const assertContext = () => {\n        const current = readErpHttpSession();\n        if (!current || signal.aborted || current.token !== sessaoProdutos?.token\n            || current.groupId !== grupoProdutos || current.actorId !== sessaoProdutos?.actorId\n            || (current.empresaId || null) !== empresaProdutos) throw new Error('CONTEXT_CHANGED');\n      };\n      let count;\n      if (isHttpBackendMode) {\n        assertContext();\n        const page = await getHttpProdutoApi().listCatalogPage({ limit: 1, offset: 0, signal });\n        assertContext();\n        count = page?.meta?.total;\n      } else {\n        const response = await base44.functions.invoke('countEntities', {\n          entityName: 'Produto',\n          filter: estaNoGrupo ? { group_id: grupoAtual?.id } : {},\n        });\n        count = response?.data?.count;\n      }\n      if (!Number.isSafeInteger(count) || count < 0) throw new Error('READ_COUNT_UNAVAILABLE');\n      return count;\n    },\n    staleTime: 60000,\n    retry: 1,\n  });\n\n",
+    "  });\n\n  const { data: totalProdutos = 0 } = useQuery({\n    queryKey: ['produtos-count-corp', grupoAtual?.id],\n    queryFn: async () => {\n      try {\n        const response = await base44.functions.invoke('countEntities', {\n          entityName: 'Produto',\n          filter: estaNoGrupo ? { group_id: grupoAtual?.id } : {}\n        });\n        return response.data?.count || produtos.length;\n      } catch {\n        return produtos.length;\n      }\n    },\n    staleTime: 60000,\n    retry: 1\n  });\n\n"
+  ],
+  [
+    "\n  // KPIs Operacionais Consolidados\n  const clientesAtivos = erroClientes || clientes.length >= 9999 ? null : clientes.filter(c => {\n    const daEmpresa = empresaSelecionada === \"todas\" || c.empresa_id === empresaSelecionada;\n    return c.status === 'Ativo' && daEmpresa;\n  }).length;\n\n  const usaContagemProdutos = isHttpBackendMode || empresaSelecionada === \"todas\";\n  const produtosAtivos = usaContagemProdutos\n    ? !podeConsultarProdutos || erroTotalProdutos ? null : totalProdutos\n    : erroProdutos || produtos.length >= 9999\n      ? null\n      : produtos.filter(p => p.empresa_id === empresaSelecionada && p.status === 'Ativo').length;\n  const carregandoContagemProdutos = usaContagemProdutos ? podeConsultarProdutos && carregandoTotalProdutos : carregandoProdutos;\n\n  const valorEstoqueTotal = produtos\n",
+    "\n  // KPIs Operacionais Consolidados\n  const clientesAtivos = clientes.filter(c => {\n    const daEmpresa = empresaSelecionada === \"todas\" || c.empresa_id === empresaSelecionada;\n    return c.status === 'Ativo' && daEmpresa;\n  }).length;\n\n  const produtosAtivos = empresaSelecionada === \"todas\" \n    ? totalProdutos \n    : produtos.filter(p => p.empresa_id === empresaSelecionada && p.status === 'Ativo').length;\n\n  const valorEstoqueTotal = produtos\n"
+  ],
+  [
+    "                </CardHeader>\n                <CardContent>\n                  <div className=\"text-3xl font-bold text-blue-600\">{carregandoClientes ? \"Carregando\" : clientesAtivos ?? \"Indisponível\"}</div>\n                  <p className=\"text-xs text-slate-500 mt-1\">em todas as empresas</p>\n                </CardContent>\n",
+    "                </CardHeader>\n                <CardContent>\n                  <div className=\"text-3xl font-bold text-blue-600\">{clientesAtivos}</div>\n                  <p className=\"text-xs text-slate-500 mt-1\">em todas as empresas</p>\n                </CardContent>\n"
+  ],
+  [
+    "              <Card className=\"border-0 shadow-md\">\n                <CardHeader className=\"flex flex-row items-center justify-between pb-2\">\n                  <CardTitle className=\"text-sm font-medium text-slate-600\">{!isHttpBackendMode && empresaSelecionada === \"todas\" ? \"Produtos Cadastrados\" : \"Produtos Ativos\"}</CardTitle>\n                  <Box className=\"w-5 h-5 text-indigo-600\" />\n                </CardHeader>\n                <CardContent>\n                  <div className=\"text-3xl font-bold text-indigo-600\">{carregandoContagemProdutos ? \"Carregando\" : produtosAtivos ?? \"Indisponível\"}</div>\n                  <p className=\"text-xs text-slate-500 mt-1\">no catálogo consolidado</p>\n                </CardContent>\n",
+    "              <Card className=\"border-0 shadow-md\">\n                <CardHeader className=\"flex flex-row items-center justify-between pb-2\">\n                  <CardTitle className=\"text-sm font-medium text-slate-600\">Produtos Ativos</CardTitle>\n                  <Box className=\"w-5 h-5 text-indigo-600\" />\n                </CardHeader>\n                <CardContent>\n                  <div className=\"text-3xl font-bold text-indigo-600\">{produtosAtivos}</div>\n                  <p className=\"text-xs text-slate-500 mt-1\">no catálogo consolidado</p>\n                </CardContent>\n"
+  ]
+];
+
+const corporateCanonicalSummaryEdits = [
+    ["import { fetchOfficialPedidoResumo, isErpSessionAlignedWithDashboardContext } from \"@/components/dashboard/dashboardPedidoResumoClient\";\nimport { normalizePedidoResumoContract } from \"@/components/lib/dashboardKpiPolicy\";\n", ""],
+    ["    const dateLocal = (date) => [\n      date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0'),\n    ].join('-');\n    return {\n      dataInicio: dataInicio.toISOString().split('T')[0], dataFim: dataFim.toISOString().split('T')[0],\n      inicioResumo: dateLocal(dataInicio), fimResumo: dateLocal(dataFim),\n    };\n", "    return { dataInicio: dataInicio.toISOString().split('T')[0], dataFim: dataFim.toISOString().split('T')[0] };\n"],
+    ["  const { dataInicio, dataFim, inicioResumo, fimResumo } = getDateRange();\n\n  const pedidoScope = {\n    groupId: grupoProdutos,\n    empresaId: empresaProdutos,\n    scopeType: estaNoGrupo ? 'grupo' : 'empresa',\n  };\n  const podeVerResumo = !carregandoPermissoes && hasPermission(\"Dashboard\", [\"Corporativo\"], \"visualizar\");\n  const resumoNoContexto = isHttpBackendMode && estaNoGrupo && podeVerResumo\n    && isErpSessionAlignedWithDashboardContext(sessaoProdutos, pedidoScope);\n  const resumoQuery = useQuery({\n    queryKey: ['pedidos-resumo-corp', pedidoScope.groupId, pedidoScope.empresaId, pedidoScope.scopeType,\n      sessaoProdutos?.actorId, central360SessionKey(sessaoProdutos?.token), contextEpoch, inicioResumo, fimResumo],\n    enabled: resumoNoContexto,\n    retry: false,\n    queryFn: ({ signal }) => fetchOfficialPedidoResumo({\n      ...pedidoScope, range: { data_inicio: inicioResumo, data_fim: fimResumo }, signal,\n    }),\n  });\n  const resumoOficial = resumoNoContexto && !resumoQuery.isError\n    ? normalizePedidoResumoContract(resumoQuery.data, pedidoScope)\n    : null;\n  const empresaFiltrada = empresaSelecionada !== 'todas';\n  const resumoEmpresa = empresaFiltrada && estaNoGrupo\n    ? resumoOficial?.empresas?.find(item => item.empresa_id === empresaSelecionada)\n    : null;\n  const selecaoForaDoEscopo = empresaFiltrada && (estaNoGrupo\n    ? Boolean(resumoOficial && !resumoEmpresa) : empresaSelecionada !== empresaProdutos);\n  const resumoVisivel = !selecaoForaDoEscopo && resumoOficial;\n  const statusResumo = /** @type {{ status?: number } | null} */ (resumoQuery.error)?.status;\n  const estadoResumo = carregandoPermissoes || (resumoNoContexto && resumoQuery.isPending)\n    ? 'Carregando'\n    : !podeVerResumo || selecaoForaDoEscopo || [401, 403].includes(statusResumo)\n      ? 'Acesso restrito'\n      : 'Indisponível';\n", "  const { dataInicio, dataFim } = getDateRange();\n"],
+    ["  const valorKpi = isHttpBackendMode ? resumoEmpresa?.valor_total ?? resumoVisivel?.totalVendas : totalVendas;\n  const pedidosKpi = isHttpBackendMode ? resumoEmpresa?.quantidade ?? resumoVisivel?.quantidade : totalPedidos;\n  const ticketKpi = isHttpBackendMode ? resumoEmpresa?.ticket_medio ?? resumoVisivel?.ticketMedio : ticketMedio;\n", ""],
+    ["  const resumoComparativo = resumoVisivel?.empresas?.filter(\n    item => !empresaFiltrada || item.empresa_id === empresaSelecionada,\n  );\n  const dadosEmpresa = (isHttpBackendMode\n    ? (resumoComparativo ?? []).map(item => ({\n      empresa: empresasDoGrupo.find(empresa => empresa.id === item.empresa_id)?.nome_fantasia || item.empresa_id,\n      valor: item.valor_total,\n    }))\n    : Object.entries(faturamentoPorEmpresa).map(([empresa, valor]) => ({ empresa, valor }))\n  ).sort((a, b) => b.valor - a.valor);\n  const totalDistribuicao = dadosEmpresa.reduce((soma, item) => soma + item.valor, 0);\n", "  const dadosEmpresa = Object.entries(faturamentoPorEmpresa)\n    .map(([empresa, valor]) => ({ empresa, valor }))\n    .sort((a, b) => b.valor - a.valor);\n"],
+    ["  const empresasComparadas = isHttpBackendMode\n    ? empresasDoGrupo.filter(empresa => resumoComparativo?.some(item => item.empresa_id === empresa.id))\n    : empresasDoGrupo;\n  const performancePorEmpresa = empresasComparadas.map(empresa => {\n    const resumo = resumoComparativo?.find(item => item.empresa_id === empresa.id);\n", "  const performancePorEmpresa = empresasDoGrupo.map(empresa => {\n"],
+    ["      faturamento: resumo?.valor_total ?? valorTotal,\n      pedidos: resumo?.quantidade ?? qtdPedidos,\n", "      faturamento: valorTotal,\n      pedidos: qtdPedidos,\n"],
+    ["                        {typeof valorKpi === 'number' ? `R$ ${valorKpi.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}` : estadoResumo}\n", "                        R$ {totalVendas.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}\n"],
+    ["                      <p className=\"text-xs text-blue-600 mt-1\">{typeof pedidosKpi === 'number' ? `${pedidosKpi} pedidos` : null}</p>\n", "                      <p className=\"text-xs text-blue-600 mt-1\">{totalPedidos} pedidos</p>\n"],
+    ["                        {typeof ticketKpi === 'number' ? `R$ ${ticketKpi.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}` : estadoResumo}\n", "                        R$ {ticketMedio.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}\n"],
+    ["                  {isHttpBackendMode && !resumoComparativo && <p role=\"status\">{estadoResumo}</p>}\n                  <ResponsiveContainer width=\"100%\" height={300}>\n", "                  <ResponsiveContainer width=\"100%\" height={300}>\n"],
+    ["                {isHttpBackendMode && !resumoComparativo && <p role=\"status\">{estadoResumo}</p>}\n                <ResponsiveContainer width=\"100%\" height={350}>\n", "                <ResponsiveContainer width=\"100%\" height={350}>\n"],
+    ["                      label={({ empresa, valor }) => totalDistribuicao > 0\n                        ? `${empresa}: ${((valor / totalDistribuicao) * 100).toFixed(1)}%` : ''}\n", "                      label={({ empresa, valor }) => `${empresa}: ${((valor / totalVendas) * 100).toFixed(1)}%`}\n"],
+    ["                  {isHttpBackendMode && !resumoComparativo && <p role=\"status\">{estadoResumo}</p>}\n                  {performancePorEmpresa.map((empresa, index) => (\n", "                  {performancePorEmpresa.map((empresa, index) => (\n"],
+];
+
+const corporateClientEdits = [
+  [
+    "import { base44, countHttpClientes, getHttpProdutoApi, isHttpBackendMode, isHttpClienteListMode, isHttpProdutoEnabled } from \"@/api/base44Client\";\nimport { useCadastroHttpKpi } from \"@/components/lib/useCadastroHttpKpi\";",
+    "import { base44, getHttpProdutoApi, isHttpBackendMode, isHttpProdutoEnabled } from \"@/api/base44Client\";"
+  ],
+  [
+    "function ClientesAtivosGrupo({ groupId }) {\n  const { data, status } = useCadastroHttpKpi('ClienteAtivoCorporativo', {\n    enabled: true, groupId, empresaId: null,\n  }, signal => countHttpClientes({ ativo: true }, signal));\n  if (data != null) return data;\n  if (status === '…') return 'Carregando';\n  return status === 'Acesso restrito' ? status : 'Indisponível';\n}\n\nexport default function DashboardCorporativo() {",
+    "export default function DashboardCorporativo() {"
+  ],
+  [
+    "    queryKey: ['clientes-dashboard', grupoAtual?.id],\n    enabled: !isHttpBackendMode,",
+    "    queryKey: ['clientes-dashboard', grupoAtual?.id],"
+  ],
+  [
+    "  const estadoClientesHttp = carregandoPermissoes ? 'Carregando'\n    : !podeVerResumo || !hasPermission('Cadastros', 'cliente', 'visualizar') ? 'Acesso restrito'\n    : !isHttpClienteListMode || !resumoNoContexto || empresaFiltrada ? 'Indisponível'\n    : null;\n  const clientesAtivos = isHttpBackendMode || erroClientes || clientes.length >= 9999 ? null : clientes.filter(c => {",
+    "  const clientesAtivos = erroClientes || clientes.length >= 9999 ? null : clientes.filter(c => {"
+  ],
+  [
+    "                  <div className=\"text-3xl font-bold text-blue-600\">\n                    {isHttpBackendMode\n                      ? estadoClientesHttp ?? <ClientesAtivosGrupo groupId={grupoProdutos} />\n                      : carregandoClientes ? \"Carregando\" : clientesAtivos ?? \"Indisponível\"}\n                  </div>\n                  <p className=\"text-xs text-slate-500 mt-1\">{empresaFiltrada ? \"na empresa selecionada\" : \"em todas as empresas\"}</p>",
+    "                  <div className=\"text-3xl font-bold text-blue-600\">{carregandoClientes ? \"Carregando\" : clientesAtivos ?? \"Indisponível\"}</div>\n                  <p className=\"text-xs text-slate-500 mt-1\">em todas as empresas</p>"
+  ]
+];
+
 export function primitiveUiBoundaryRemainder(file, source) {
+  if (file === 'src/pages/DashboardCorporativo.jsx' && corporateClientEdits.some(([after]) => source.includes(after))) {
+    for (const [after, before] of corporateClientEdits) {
+      assert.equal(source.split(after).length, 2, 'Exact corporate active customer edit required');
+      source = source.replace(after, () => before);
+    }
+  }
+  if (file === 'src/pages/DashboardCorporativo.jsx' && source.includes('const estoqueCompleto')) {
+    const stockCompletenessEdits = [
+    [
+        "  const estoqueCompleto = !isHttpBackendMode && !carregandoProdutos && !erroProdutos && produtos.length < 9999;\n  const estadoEstoque = !isHttpBackendMode && carregandoProdutos ? \"Carregando\" : \"Indisponível\";\n  const valorEstoqueTotal = produtos",
+        "  const valorEstoqueTotal = produtos"
+    ],
+    [
+        "{estoqueCompleto ? `R$ ${(valorEstoqueTotal / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 0 })}k` : estadoEstoque}",
+        "R$ {(valorEstoqueTotal / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 0 })}k"
+    ],
+    [
+        "{estoqueCompleto ? produtosEmpresa.length : estadoEstoque}",
+        "{produtosEmpresa.length}"
+    ],
+    [
+        "{estoqueCompleto ? `R$ ${(valorEstoque / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 0 })}k` : estadoEstoque}",
+        "R$ {(valorEstoque / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 0 })}k"
+    ],
+    [
+        "{estoqueCompleto ? produtosBaixo : estadoEstoque}",
+        "{produtosBaixo}"
+    ]
+];
+    for (const [after, before] of stockCompletenessEdits) {
+      assert.equal(source.split(after).length - 1, 1, 'Exact corporate stock completeness edit required');
+      source = source.replace(after, () => before);
+    }
+  }
+
+  if (file === 'src/pages/DashboardCorporativo.jsx') {
+    for (const [after, before] of corporateCanonicalSummaryEdits) {
+      assert.equal(source.split(after).length - 1, 1, 'Exact corporate summary edit required');
+      source = source.replace(after, () => before);
+    }
+  }
+  if (file === 'src/pages/DashboardCorporativo.jsx') {
+    const orderValueLabels = [
+      ['font-medium">Valor dos pedidos</p>', 'font-medium">Faturamento Total</p>'],
+      ['\n                    Valor dos pedidos por empresa\n', '\n                    Faturamento por Empresa\n'],
+      ['Distribuição do valor dos pedidos (%)', 'Distribuição de Faturamento (%)'],
+      ['text-slate-500">Valor dos pedidos</p>', 'text-slate-500">Faturamento</p>'],
+    ];
+    for (const [after, before] of orderValueLabels) {
+      assert.equal(source.split(after).length - 1, 1, 'Exact corporate order value label required');
+      source = source.replace(after, () => before);
+    }
+  }
+  if (file === 'src/pages/DashboardCorporativo.jsx' && source.includes('carregandoTotalProdutos')) {
+    for (const [after, before] of corporateCountEdits) {
+      if (source.split(after).length !== 2) throw new Error('Exact corporate count edit required');
+      source = source.replace(after, () => before);
+    }
+  }
+
   if (file === 'src/components/comercial/MonitoramentoCanaisRealtime.jsx') {
     source = monitoramentoCanaisScopeRemainder(source);
   }

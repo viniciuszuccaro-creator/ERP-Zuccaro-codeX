@@ -3,6 +3,7 @@ import test from 'node:test';
 import { readFile } from 'node:fs/promises';
 import vm from 'node:vm';
 import ts from 'typescript';
+import * as contextoPolicy from '../src/components/lib/contextoMultiempresaPolicy.js';
 import * as realErpHttpSession from '../src/api/erpHttpSession.js';
 import { createHttpApiClient } from '../src/api/httpApiClient.js';
 import {
@@ -151,7 +152,8 @@ test('hook real troca Grupo/A/B usando empresas revalidadas sem filtro do cadast
     '@/api/base44Client': { isHttpBackendMode: true, base44: { entities: localEntity } },
     '@tanstack/react-query': { useQuery: () => ({}), useQueryClient: () => ({ invalidateQueries() {} }),
       useMutation: options => { mutations.push(options); return options; } },
-    './contextoMultiempresaPolicy': {},
+    './contextoMultiempresaPolicy': contextoPolicy,
+    './UserContext': { useUser: () => ({ user: null, isLoading: true }) },
     '@/api/erpHttpSession': { HTTP_CONTEXT_CHANGED: 'test',
       readErpHttpSession: () => session,
       refreshErpHttpSessionFromServer: async () => session,
@@ -177,7 +179,8 @@ test('troca real distingue falha de sessao e descarta contexto antigo, inclusive
     '@/api/base44Client': { isHttpBackendMode: true, base44: { entities: {} } },
     '@tanstack/react-query': { useQuery: () => ({}), useQueryClient: () => ({ invalidateQueries() {} }),
       useMutation: options => { mutations.push(options); return options; } },
-    './contextoMultiempresaPolicy': {},
+    './contextoMultiempresaPolicy': contextoPolicy,
+    './UserContext': { useUser: () => ({ user: null, isLoading: true }) },
     '@/api/erpHttpSession': { HTTP_CONTEXT_CHANGED: 'test', readErpHttpSession: () => active,
       refreshErpHttpSessionFromServer: () => deferred ? new Promise(resolve => { release = resolve; }) : Promise.resolve(result),
       buildHttpSessionUser: () => ({ pode_operar_em_grupo: true }),
@@ -210,46 +213,53 @@ test('troca real distingue falha de sessao e descarta contexto antigo, inclusive
   assert.deepEqual(selected, [EMPRESA_A]);
 });
 
-test('hook de Cadastros ignora carregamento antigo após evento de troca Empresa', async () => {
-  const groupSession = { token: 'synthetic-token', groupId: GROUP, empresaId: null, scopeType: 'grupo', actorId: ACTOR };
-  const companySession = { ...groupSession, empresaId: EMPRESA_A, scopeType: 'empresa',
+test('consumidores de Cadastros seguem o mesmo perfil revalidado, sem GET de sessão próprio', async () => {
+  const groupSession = { token: 'synthetic', groupId: GROUP, empresaId: null, scopeType: 'grupo', actorId: ACTOR,
     empresas: [{ id: EMPRESA_A, group_id: GROUP, status: 'Ativa' }] };
+  const companySession = { ...groupSession, empresaId: EMPRESA_A, scopeType: 'empresa' };
   let activeSession = groupSession;
-  let releaseOld;
-  let refreshCount = 0;
-  let contextChanged;
+  let verifiedUser = buildHttpSessionUser(groupSession);
+  let isLoading = false;
   const effects = [];
-  const updates = [];
-  let stateIndex = 0;
+  let refreshes = 0;
   const hooks = await loadRealHook('../src/components/lib/useContextoGrupoEmpresa.jsx', {
-    react: { useState: initial => {
-      const index = stateIndex++;
-      return [typeof initial === 'function' ? initial() : initial, value => updates.push({ index, value })];
-    }, useRef: value => ({ current: value }), useEffect: effect => effects.push(effect) },
-    '@/api/base44Client': { isHttpBackendMode: true, isLocalOnlyMode: false, isApiKeyMode: true },
-    '@tanstack/react-query': { useQuery: () => ({ data: [] }), useQueryClient: () => ({ invalidateQueries() {} }),
-      useMutation: options => options },
-    './contextoMultiempresaPolicy': { userTemAcessoGrupo: () => true, userTemAcessoEmpresa: () => true,
-      empresaPertenceAoGrupo: () => true },
-    '@/api/erpHttpSession': { HTTP_CONTEXT_CHANGED: 'erp-http-context-changed',
-      refreshErpHttpSessionFromServer: () => (++refreshCount === 1
-        ? new Promise(resolve => { releaseOld = resolve; }) : Promise.resolve(companySession)),
-      ensureHttpTenantLocalMirror: async () => {},
-      buildHttpSessionUser: session => ({ id: ACTOR, contexto_atual: session.scopeType,
-        grupo_atual_id: GROUP, empresa_atual_id: session.empresaId }),
-      readErpHttpSession: () => activeSession,
-    },
-  }, { window: { addEventListener: (_, handler) => { contextChanged = handler; }, removeEventListener() {} } });
-  hooks.useContextoGrupoEmpresa();
-  effects[0]();
+    react: { useState: initial => [typeof initial === 'function' ? initial() : initial, () => {}],
+      useRef: value => ({current: value}), useEffect: effect => effects.push(effect) },
+    './UserContext': { useUser: () => ({user: verifiedUser, isLoading}) },
+    './contextoMultiempresaPolicy': contextoPolicy,
+    '@/api/base44Client': { isHttpBackendMode: true },
+    '@tanstack/react-query': { useQuery: () => ({}), useQueryClient: () => ({}), useMutation: options => options },
+    '@/api/erpHttpSession': { readErpHttpSession: () => activeSession, refreshErpHttpSessionFromServer: async () => {
+      refreshes++;
+      return null;
+    } },
+  });
+  function render() {
+    const context = hooks.useContextoGrupoEmpresa();
+    effects.splice(0).forEach(effect => effect());
+    return context;
+  }
+  assert.equal(render().grupoAtual?.id, GROUP);
   activeSession = companySession;
-  contextChanged();
-  await new Promise(resolve => setImmediate(resolve));
-  releaseOld(groupSession);
-  await new Promise(resolve => setImmediate(resolve));
-  const companyUpdates = updates.filter(update => update.index === 4 && update.value?.id);
-  assert.equal(companyUpdates.at(-1)?.value.id, EMPRESA_A, JSON.stringify(updates));
-  assert.equal(updates.some(update => update.index === 4 && update.value === null), false);
+  assert.equal(render().grupoAtual, null, 'perfil anterior não pode liberar o contexto novo');
+  verifiedUser = buildHttpSessionUser(companySession);
+  isLoading = true;
+  assert.equal(render().empresaAtual, null);
+  isLoading = false;
+  assert.equal(render().empresaAtual?.id, EMPRESA_A);
+  assert.equal(render().empresaAtual?.id, EMPRESA_A);
+  for (const company of [
+    {id: EMPRESA_A, group_id: 'outro-grupo', status: 'Ativa'},
+    {id: EMPRESA_A, group_id: GROUP, status: 'Inativa'},
+  ]) {
+    activeSession = {...companySession, empresas: [company]};
+    assert.equal(render().empresaAtual, null);
+  }
+  activeSession = { ...companySession, empresas: [] };
+  assert.equal(render().empresaAtual, null);
+  activeSession = null;
+  assert.equal(render().grupoAtual, null);
+  assert.equal(refreshes, 0);
 });
 
 test('UserContext real ignora falha antiga após carregar usuário da Empresa nova', async () => {
@@ -293,21 +303,10 @@ test('UserContext real ignora falha antiga após carregar usuário da Empresa no
   assert.equal(state[2], null);
 });
 
-test('AuthContext real revalida 401 em segundo plano sem spinner global e bloqueia shell', async () => {
+async function loadHttpAuthProvider(sessionApi, window) {
   const state = [];
   const effects = [];
   let slot = 0;
-  let onContextChange;
-  const session = {
-    token: 'synthetic',
-    groupId: GROUP,
-    actorId: ACTOR,
-    empresaId: EMPRESA_A,
-    empresas: [{ id: EMPRESA_A }],
-    permissoes: {},
-  };
-  let active = session;
-  let revoked = false;
   const react = {
     createContext: () => ({ Provider: 'provider' }),
     createElement: (_type, props) => props.value,
@@ -332,27 +331,41 @@ test('AuthContext real revalida 401 em segundo plano sem spinner global e bloque
     '@/lib/app-params': { appParams: {} },
     '@base44/sdk/dist/utils/axios-client': { createAxiosClient: () => ({}) },
     '@/api/localAuthSessionPolicy': { assertInteractiveAuthAllowed: () => ({ allowed: true }) },
-    '@/api/erpHttpSession': {
-      loginErpHttpSession: async () => { throw new Error('login nao usado neste teste'); },
-      readErpHttpSession: () => active,
-      clearErpHttpSession: () => { active = null; },
-      refreshErpHttpSessionFromServer: async () => {
-        if (revoked) {
-          active = null;
-          return null;
-        }
-        return session;
-      },
-      ensureHttpTenantLocalMirror: async () => {},
-      buildHttpSessionUser: () => ({ id: ACTOR }),
-    },
-  }, {
-    window: {
-      addEventListener: (_event, handler) => { onContextChange = handler; },
-      removeEventListener() {},
-    },
-  });
+    '@/api/erpHttpSession': sessionApi,
+  }, { window });
   const provider = auth.AuthProvider({ children: null });
+  return { provider, state, effects };
+}
+
+test('AuthContext real revalida 401 em segundo plano sem spinner global e bloqueia shell', async () => {
+  let onContextChange;
+  const session = {
+    token: 'synthetic',
+    groupId: GROUP,
+    actorId: ACTOR,
+    empresaId: EMPRESA_A,
+    empresas: [{ id: EMPRESA_A }],
+    permissoes: {},
+  };
+  let active = session;
+  let revoked = false;
+  const { provider, state, effects } = await loadHttpAuthProvider({
+    loginErpHttpSession: async () => { throw new Error('login nao usado neste teste'); },
+    readErpHttpSession: () => active,
+    clearErpHttpSession: () => { active = null; },
+    refreshErpHttpSessionFromServer: async () => {
+      if (revoked) {
+        active = null;
+        return null;
+      }
+      return session;
+    },
+    ensureHttpTenantLocalMirror: async () => {},
+    buildHttpSessionUser: () => ({ id: ACTOR }),
+  }, {
+    addEventListener: (_event, handler) => { onContextChange = handler; },
+    removeEventListener() {},
+  });
   assert.equal(await provider.checkUserAuth(), true);
   assert.equal(state[1], true);
   assert.equal(state[2], false);
@@ -360,6 +373,98 @@ test('AuthContext real revalida 401 em segundo plano sem spinner global e bloque
   revoked = true;
   onContextChange();
   await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(state[1], false);
+  assert.equal(state[2], false);
+});
+
+async function authAfterEmpresaSwitch(t) {
+  const window = Object.assign(new EventTarget(), { localStorage: memoryStorage() });
+  const api = await loadRealHook('../src/api/erpHttpSession.js', {
+    './runtimeBackend.js': {},
+  }, { window, localStorage: window.localStorage, Event, setTimeout });
+  const expiresAt = Date.now() + 3600_000;
+  const session = {
+    accessToken: 'synthetic', groupId: GROUP, actorId: ACTOR, role: 'user', expiresAt,
+    empresaId: EMPRESA_A, empresas: [{ id: EMPRESA_A, razao_social: 'CPA' }, { id: EMPRESA_B, razao_social: '3Z' }],
+  };
+  api.persistErpHttpSession(session);
+  const { provider, state, effects } = await loadHttpAuthProvider({
+    ...api,
+    refreshErpHttpSessionFromServer: async () => api.readErpHttpSession(),
+    ensureHttpTenantLocalMirror: async () => {},
+  }, window);
+  await provider.checkAppState();
+  assert.equal(state[2], false);
+  assert.equal(state[3], false);
+  assert.equal(state[0].empresa_atual_id, EMPRESA_A);
+  const unsubscribe = effects[1]();
+  t.after(unsubscribe);
+  api.switchErpHttpSessionEmpresa({ empresaId: EMPRESA_B });
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.equal(state[0].empresa_atual_id, EMPRESA_B);
+  assert.equal(state[1], true);
+  const events = [];
+  window.addEventListener(api.HTTP_CONTEXT_CHANGED, (event) => events.push(event.type));
+  return { api, provider, state, events, session, storage: window.localStorage };
+}
+
+test('AuthContext após CPA → 3Z encerra sessão expirada sem recarregar e só após a leitura', async (t) => {
+  const { api, state, events, session, storage } = await authAfterEmpresaSwitch(t);
+  assert.equal(api.readErpHttpSession(null, { now: session.expiresAt }), null);
+  assert.equal(storage.getItem('erp_runtime_scope'), null);
+  assert.equal(storage.getItem('base44_access_token'), null);
+  assert.equal(api.readErpHttpSession(), null);
+  assert.deepEqual(events, []);
+  assert.equal(state[1], true);
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  const [user, isAuthenticated, isLoadingAuth, isLoadingPublicSettings, , authError] = state;
+  assert.equal(isAuthenticated, false);
+  assert.equal(user, null);
+  assert.equal(isLoadingAuth, false);
+  assert.equal(isLoadingPublicSettings, false);
+  assert.equal(authError.type, 'auth_required');
+  assert.deepEqual(events, [api.HTTP_CONTEXT_CHANGED]);
+
+  const isolated = memoryStorage();
+  api.persistErpHttpSession({ ...session, storage: isolated });
+  assert.equal(api.readErpHttpSession(isolated, { now: session.expiresAt }), null);
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.equal(events.length, 1);
+});
+
+test('AuthContext após CPA → 3Z não recebe aviso de expiração antigo sobre uma nova sessão', async (t) => {
+  const { api, provider, state, events, session } = await authAfterEmpresaSwitch(t);
+  assert.equal(api.readErpHttpSession(null, { now: session.expiresAt }), null);
+  api.persistErpHttpSession({ ...session, accessToken: 'synthetic-new', expiresAt: session.expiresAt + 3600_000 });
+  assert.equal(await provider.checkUserAuth(), true);
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.deepEqual(events, []);
+  assert.equal(api.readErpHttpSession().token, 'synthetic-new');
+  assert.equal(state[0].empresa_atual_id, EMPRESA_A);
+  assert.equal(state[1], true);
+});
+
+test('expiração durante revalidação em primeiro plano libera o formulário de login', async (t) => {
+  const { api, provider, state, session } = await authAfterEmpresaSwitch(t);
+  api.persistErpHttpSession({ ...session, empresaId: EMPRESA_B, expiresAt: Date.now() - 1 });
+  await provider.checkUserAuth();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.equal(state[1], false);
+  assert.equal(state[2], false);
+  assert.equal(state[3], false);
+  assert.equal(state[5].type, 'auth_required');
+});
+
+test('falha de leitura do storage após expiração não mantém a interface autenticada', async (t) => {
+  const { api, state, session, storage, events } = await authAfterEmpresaSwitch(t);
+  assert.equal(api.readErpHttpSession(null, { now: session.expiresAt }), null);
+  const getItem = storage.getItem;
+  storage.getItem = () => {
+    storage.getItem = getItem;
+    throw new Error('storage indisponível');
+  };
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  assert.deepEqual(events, [api.HTTP_CONTEXT_CHANGED]);
   assert.equal(state[1], false);
   assert.equal(state[2], false);
 });
@@ -1224,4 +1329,25 @@ test('refresh: fallback para outro grupo não transporta empresa antiga', async 
     if (origLocal === undefined) delete globalThis.localStorage;
     else Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: origLocal });
   }
+});
+
+test('revalidações simultâneas compartilham leitura sem guardar permissões para a próxima', async () => {
+  const storage = memoryStorage();
+  persistErpHttpSession({ accessToken: 'synthetic-token', actorId: ACTOR, groupId: GROUP,
+    role: 'admin', scopeType: 'grupo', storage });
+  let requests = 0;
+  const options = { storage, baseUrl: '', fetchImpl: async () => {
+    requests++;
+    return { ok: true, json: async () => ({ data: { profiles: [{
+      id: ACTOR, group_id: GROUP, empresa_id: null, role: 'user', permissoes: {},
+    }] } }) };
+  } };
+  const [first, second] = await Promise.all([
+    refreshErpHttpSessionFromServer(options), refreshErpHttpSessionFromServer(options),
+  ]);
+  assert.equal(first.role, 'user');
+  assert.equal(second.role, 'user');
+  assert.equal(requests, 1);
+  await refreshErpHttpSessionFromServer(options);
+  assert.equal(requests, 2);
 });

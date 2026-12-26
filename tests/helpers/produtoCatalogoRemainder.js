@@ -1,3 +1,4 @@
+import { cadastroBuscaPendenteRemainder } from "./cadastroBuscaPendenteRemainder.js";
 import assert from 'node:assert/strict';
 
 // Project only the reviewed catalog hunks before older byte-preservation checks.
@@ -36,8 +37,8 @@ const hunks = {
       "after": "        (current.empresaId || null) !== empresaId) throw new Error('CONTEXT_CHANGED');\n  };\n  useEffect(() => {\n    if (!canonicalRead) return;\n    const reset = () => { setSupplierEpoch(value => value + 1); setSupplierDetail(null); };\n    window.addEventListener(HTTP_CONTEXT_CHANGED, reset);\n    return () => window.removeEventListener(HTTP_CONTEXT_CHANGED, reset);\n  }, [canonicalRead]);\n  const showSupplierDetail = fornecedorHttp && supplierMatches && canViewCadastro && supplierDetail?.scope === supplierScope;\n  const supplierDetailQuery = useQuery({\n    queryKey: ['fornecedor-http-detalhe', supplierScope, supplierDetail?.id],\n"
     },
     {
-      "before": "  }, [search]);\n\n  // Contagem — erro ≠ zero; loading ≠ 0: total desconhecido até number validado (Codex P1 a9948387).\n  const { counts, isLoading: countsLoading, countsUnavailable: legacyCountsUnavailable } = useEntityCounts(ENTITY && !fornecedorHttp ? [ENTITY] : []);\n  const countsUnavailable = fornecedorHttp || legacyCountsUnavailable;\n  const rawEntityCount = counts && Object.prototype.hasOwnProperty.call(counts, ENTITY)\n    ? counts[ENTITY]\n    : undefined;\n",
-      "after": "  }, [search]);\n\n  // Contagem — erro ≠ zero; loading ≠ 0: total desconhecido até number validado (Codex P1 a9948387).\n  const { counts, isLoading: countsLoading, countsUnavailable: legacyCountsUnavailable } = useEntityCounts(ENTITY && !canonicalRead ? [ENTITY] : []);\n  const countsUnavailable = canonicalRead || legacyCountsUnavailable;\n  const rawEntityCount = counts && Object.prototype.hasOwnProperty.call(counts, ENTITY)\n    ? counts[ENTITY]\n    : undefined;\n"
+      "before": "  }, [search, debouncedSearch]);\n\n  // Contagem — erro ≠ zero; loading ≠ 0: total desconhecido até number validado (Codex P1 a9948387).\n  const { counts, isLoading: countsLoading, countsUnavailable: legacyCountsUnavailable } = useEntityCounts(ENTITY && !fornecedorHttp ? [ENTITY] : []);\n  const countsUnavailable = fornecedorHttp || legacyCountsUnavailable;\n  const rawEntityCount = counts && Object.prototype.hasOwnProperty.call(counts, ENTITY)\n    ? counts[ENTITY]\n    : undefined;\n",
+      "after": "  }, [search, debouncedSearch]);\n\n  // Contagem — erro ≠ zero; loading ≠ 0: total desconhecido até number validado (Codex P1 a9948387).\n  const { counts, isLoading: countsLoading, countsUnavailable: legacyCountsUnavailable } = useEntityCounts(ENTITY && !canonicalRead ? [ENTITY] : []);\n  const countsUnavailable = canonicalRead || legacyCountsUnavailable;\n  const rawEntityCount = counts && Object.prototype.hasOwnProperty.call(counts, ENTITY)\n    ? counts[ENTITY]\n    : undefined;\n"
     },
     {
       "before": "  const queryKey = useMemo(\n    function() {\n      const legacyKey = [\"viz-v33\", ENTITY, sortField, sortDir, page, pageSize, debouncedSearch, empresaId, groupId];\n      return fornecedorHttp ? [...legacyKey, supplierScope] : legacyKey;\n    },\n    [ENTITY, sortField, sortDir, page, pageSize, debouncedSearch, empresaId, groupId, fornecedorHttp, supplierScope]\n  );\n  const visibleScope = JSON.stringify([ENTITY, groupId, empresaId, debouncedSearch, fornecedorHttp ? supplierScope : null]);\n  // Limpa cache no render ao trocar tenant/busca — evita um frame com linhas do contexto anterior.\n  if (lastGoodScope.current !== visibleScope) {\n    lastGoodScope.current = visibleScope;\n",
@@ -169,7 +170,63 @@ const clientePageHunks = {
   ]
 };
 
+const tabelaPrecoPageHunks = [
+  {
+    "before": "",
+    "after": "import { listTabelaPrecoHttp } from '@/api/tabelaPrecoHttp';\n"
+  },
+  {
+    "before": "  const canonicalRead = fornecedorHttp || produtoHttp;\n",
+    "after": "  const tabelaPrecoHttp = ENTITY === \"TabelaPreco\" && isHttpBackendMode && import.meta.env.VITE_ERP_HTTP_TABELA_PRECO === 'true';\n  const canonicalRead = fornecedorHttp || produtoHttp || tabelaPrecoHttp;\n"
+  },
+  {
+    "before": "  const canCreateCadastro = !produtoHttp && hasCadastroEntityPermission(ENTITY, \"criar\", permCheckers);\n  const canEditCadastro = !produtoHttp && hasCadastroEntityPermission(ENTITY, \"editar\", permCheckers);\n  const canDeleteCadastro = !produtoHttp && hasCadastroEntityPermission(ENTITY, \"excluir\", permCheckers);\n",
+    "after": "  const canCreateCadastro = !produtoHttp && !tabelaPrecoHttp && hasCadastroEntityPermission(ENTITY, \"criar\", permCheckers);\n  const canEditCadastro = !produtoHttp && !tabelaPrecoHttp && hasCadastroEntityPermission(ENTITY, \"editar\", permCheckers);\n  const canDeleteCadastro = !produtoHttp && !tabelaPrecoHttp && hasCadastroEntityPermission(ENTITY, \"excluir\", permCheckers);\n"
+  },
+  {
+    "before": "",
+    "after": "      if (tabelaPrecoHttp) {\n        assertSupplierScope();\n        const result = await listTabelaPrecoHttp({\n          search: debouncedSearch?.trim(), limit: pageSize, offset: skip,\n          orderBy: backendSortField === 'created_date' ? 'created_at' : backendSortField,\n          orderDir: backendSortDir, signal,\n        });\n        assertSupplierScope();\n        signal?.throwIfAborted();\n        return result;\n      }\n"
+  },
+  {
+    "before": "    enabled: !!ENTITY && contextoValido && canViewCadastro && !clienteHttpSemPiloto && (!scopedPageRead || supplierMatches) && search === debouncedSearch,\n",
+    "after": "    enabled: !!ENTITY && contextoValido && canViewCadastro && !clienteHttpSemPiloto && (!scopedPageRead || supplierMatches) && (!tabelaPrecoHttp || Boolean(empresaId)) && search === debouncedSearch,\n"
+  },
+  {
+    "before": "  const produtoTotal = produtoHttp && supplierMatches && canViewCadastro && !isError ? rawItems?.total : undefined;\n",
+    "after": "  const pageTotal = (produtoHttp || tabelaPrecoHttp) && supplierMatches && canViewCadastro && !isError ? rawItems?.total : undefined;\n"
+  },
+  {
+    "before": "",
+    "after": "    if (tabelaPrecoHttp && !empresaId) {\n      return <div className=\"py-8 text-center text-sm text-slate-500\" role=\"status\">Selecione uma Empresa para consultar tabelas de preço.</div>;\n    }\n"
+  },
+  {
+    "before": "            {produtoTotal !== undefined ? produtoTotal.toLocaleString(\"pt-BR\") : countsUnavailable\n",
+    "after": "            {pageTotal !== undefined ? pageTotal.toLocaleString(\"pt-BR\") : countsUnavailable\n"
+  },
+  {
+    "before": "            : produtoTotal !== undefined ? produtoTotal + \" total\" : countsUnavailable\n",
+    "after": "            : pageTotal !== undefined ? pageTotal + \" total\" : countsUnavailable\n"
+  }
+];
+
 export function produtoCatalogoRemainder(file, source) {
+  if (file === "src/components/cadastros/VisualizadorUniversalEntidadeV24.jsx" && source.includes("if (tabelaPrecoHttp)")) {
+    const crlf = source.includes('\r\n');
+    let projected = source.replace(/\r\n/g, '\n');
+    for (const { before, after } of tabelaPrecoPageHunks) {
+      assert.equal(projected.split(after).length, 2, `Exact TabelaPreco page hunk: ${file}`);
+      projected = projected.replace(after, () => before);
+    }
+    source = crlf ? projected.replace(/\n/g, '\r\n') : projected;
+  }
+  if (file === 'tests/perfil-pedido-contract-reconciliation.test.js' && source.includes('tabelaPrecoHttp: false')) {
+    const binding = 'produtoHttp: false, tabelaPrecoHttp: false, hasCadastroEntityPermission';
+    assert.equal(source.split(binding).length, 2);
+    source = source.replace(binding, 'produtoHttp: false, hasCadastroEntityPermission');
+  }
+  if (file === "src/components/cadastros/VisualizadorUniversalEntidadeV24.jsx" && source.includes("pageChosenDuringSearchRef")) {
+    source = cadastroBuscaPendenteRemainder(source);
+  }
   const pageMarker = { 'src/api/base44Client.js': 'export async function listHttpClientePage',
     'src/api/httpApiClient.js': 'CLIENTE_PAGE_INVALID',
     'src/components/cadastros/VisualizadorUniversalEntidadeV24.jsx': 'const clienteHttpPage' };

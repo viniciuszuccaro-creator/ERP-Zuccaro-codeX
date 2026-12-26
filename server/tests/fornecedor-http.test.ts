@@ -16,8 +16,8 @@ test('Fornecedor HTTP uses canonical persistence/replay/reversal in synthetic PG
     DATABASE_URL: 'postgres://synthetic.invalid/test', SUPABASE_URL: 'https://synthetic.invalid',
     SUPABASE_ANON_KEY: 'synthetic-only', ENABLE_FORNECEDOR_HTTP: 'true' });
   const servers: ReturnType<ReturnType<typeof createApp>['app']['listen']>[] = [];
-  const start = async (enabled: boolean, devHeaders = false) => {
-    const { app } = createApp({ config: { ...config, fornecedorHttpEnabled: enabled,
+  const start = async (enabled: boolean, devHeaders = false, readOnly = false) => {
+    const { app } = createApp({ config: { ...config, fornecedorHttpEnabled: enabled, fornecedorHttpReadOnly: readOnly,
       ...(devHeaders ? { authMode: 'dev_headers' as const, erpEnv: 'dev' as const } : {}) },
     db: f.data, authDb: f.admin, authFetchImpl: async (_url, init) => {
       return new Headers(init?.headers).get('authorization') === 'Bearer synthetic-valid'
@@ -64,6 +64,12 @@ test('Fornecedor HTTP uses canonical persistence/replay/reversal in synthetic PG
       assert.equal((await request('/importar', 'POST', payload, {}, dev)).status, 401);
       assert.equal(await count(), 0);
     });
+    await t.test('summary confirms zero without disclosing an unauthorized group', async () => {
+      const empty = await request('/resumo');
+      assert.equal(empty.status, 200);
+      assert.deepEqual((await empty.json()).data, { total: 0, ativos: 0 });
+      assert.equal((await request('/resumo', 'GET', undefined, { 'x-group-id': ID.groupB })).status, 403);
+    });
     await t.test('create and replay perform one insert with canonical audit, exact read and no-store', async () => {
       const concurrent = await Promise.all([request('/importar', 'POST', payload), request('/importar', 'POST', payload)]);
       assert.deepEqual(concurrent.map(r => r.status).sort(), [200, 201]);
@@ -76,7 +82,26 @@ test('Fornecedor HTTP uses canonical persistence/replay/reversal in synthetic PG
       const reopened = await request('/' + data.registro.id);
       assert.equal(reopened.status, 200); assert.equal((await reopened.json()).data.razao_social, payload.razao_social);
       assert.equal(await count(), 1);
+      const summary = await request('/resumo');
+      assert.equal(summary.status, 200);
+      assert.deepEqual((await summary.json()).data, { total: 1, ativos: 1 });
       assert.equal((await f.admin.query<{ n: number }>("SELECT count(*)::int AS n FROM audit_logs WHERE entity='Fornecedor'")).rows[0].n, 3);
+    });
+    await t.test('read-only mode serves list and detail and denies writes even with import permissions', async () => {
+      assert.equal(loadConfig({}).fornecedorHttpReadOnly, false);
+      assert.equal(loadConfig({ ENABLE_FORNECEDOR_HTTP_READ_ONLY: 'true' }).fornecedorHttpReadOnly, true);
+      const id = (await f.admin.query<{ id: string }>('SELECT id FROM fornecedores')).rows[0].id;
+      for (const enabled of [false, true]) {
+        const host = await start(enabled, false, true);
+        assert.equal((await request('?search=000078', 'GET', undefined, {}, host)).status, 200);
+        assert.equal((await request('/' + id, 'GET', undefined, {}, host)).status, 200);
+        for (const path of ['/importar', '/' + id + '/reverter']) {
+          const response = await request(path, 'POST', payload, {}, host);
+          assert.equal(response.status, 403);
+          assert.equal((await response.json()).error.code, 'FORNECEDOR_HTTP_READ_ONLY');
+        }
+      }
+      assert.equal(await count(), 1);
     });
     await t.test('authorized companies see the same group supplier without acquiring write access', async () => {
       const id = (await f.admin.query<{ id: string }>('SELECT id FROM fornecedores')).rows[0].id;
@@ -84,7 +109,8 @@ test('Fornecedor HTTP uses canonical persistence/replay/reversal in synthetic PG
         const scope = { 'x-empresa-id': empresaId };
         const list = await request('?search=000078&limit=1', 'GET', undefined, scope);
         assert.equal(list.status, 200);
-        const { items, hasMore } = (await list.json()).data;
+        const { items, hasMore, total } = (await list.json()).data;
+        assert.equal(total, 1);
         assert.deepEqual(items.map((r: { id: string }) => r.id), [id]);
         assert.equal(hasMore, false);
         assert.equal((await request('/' + id, 'GET', undefined, scope)).status, 200);
@@ -94,10 +120,42 @@ test('Fornecedor HTTP uses canonical persistence/replay/reversal in synthetic PG
       assert.equal(byName.status, 200);
       assert.deepEqual((await byName.json()).data.items.map((r: { id: string }) => r.id), [id]);
       const next = await request('?search=000078&offset=1');
-      assert.deepEqual((await next.json()).data, { items: [], hasMore: false });
+      assert.deepEqual((await next.json()).data, { items: [], total: 1, hasMore: false });
       assert.equal((await request('', 'GET', undefined, { 'x-group-id': ID.groupB })).status, 403);
+      const noMatch = await request('?search=sem-correspondencia');
+      assert.deepEqual((await noMatch.json()).data, { items: [], total: 0, hasMore: false });
       assert.equal((await request('?limit=101')).status, 422);
       assert.equal(await count(), 1);
+    });
+    await t.test('search ranks the literal supplier code before broader matches across pages', async () => {
+      const nameMatchId = randomUUID();
+      const codeMatchId = randomUUID();
+      await f.admin.query(`INSERT INTO fornecedores(id,group_id,tipo_pessoa,cpf_cnpj,codigo,razao_social,
+        status,status_fornecedor,source_system,codigo_legado,legacy_id,migration_batch,origem,ativo,created_by,updated_by)
+        VALUES($1,$3,'Pessoa Juridica',$4,'000001','SYNTHETIC 000078 REFERENCE','Ativo','Ativo',
+          'SYNTHETIC','1','1',$6,'MIGRACAO',true,$7,$7),
+          ($2,$3,'Pessoa Fisica',$5,'0000078','SYNTHETIC PARTIAL CODE','Ativo','Ativo',
+          'SYNTHETIC','0000078','0000078',$6,'MIGRACAO',true,$7,$7)`,
+        [nameMatchId, codeMatchId, ID.groupA, SEED_DOCS.clientePjB, SEED_DOCS.clientePfA, randomUUID(), ID.runtimeActorA]);
+      try {
+        const expected = ['000078', '000001', '0000078'];
+        const full = await request('?search=000078');
+        assert.equal(full.status, 200);
+        const { items, total, hasMore } = (await full.json()).data;
+        assert.deepEqual(items.map((item: { codigo: string }) => item.codigo), expected);
+        assert.equal(total, 3);
+        assert.equal(hasMore, false);
+        for (const [offset, codigo] of expected.entries()) {
+          const result = await request(`?search=000078&limit=1&offset=${offset}`);
+          assert.equal(result.status, 200);
+          const page = (await result.json()).data;
+          assert.deepEqual(page.items.map((item: { codigo: string }) => item.codigo), [codigo]);
+          assert.equal(page.total, 3);
+          assert.equal(page.hasMore, offset < 2);
+        }
+      } finally {
+        await f.admin.query('DELETE FROM fornecedores WHERE id = ANY($1::uuid[])', [[nameMatchId, codeMatchId]]);
+      }
     });
     await t.test('HTTP replay denies create permission revoked during audit and rolls back', async () => {
       const before = {
@@ -162,6 +220,70 @@ test('Fornecedor HTTP uses canonical persistence/replay/reversal in synthetic PG
       assert.equal((await request('/' + id + '/reverter', 'POST', body)).status, 409);
       assert.equal((await request('/importar', 'POST', payload)).status, 409);
       assert.equal(await count(), 1);
+    });
+    await t.test('operational PATCH preserves omitted fields, import identity and audit atomicity', async patchTest => {
+      const input = { ...payload, cpf_cnpj: SEED_DOCS.clientePjB, codigo: '000079',
+        codigo_legado: '000079', legacy_id: '79', telefone: '555', endereco_cobranca: { cidade: 'Cidade', cep: '12345' } };
+      const inserted = await request('/importar', 'POST', input);
+      assert.equal(inserted.status, 201);
+      const original = (await inserted.json()).data.registro;
+      const path = '/' + original.id;
+      const patch = { expectedRevision: original.revision, changes: { email: 'edit@example.invalid',
+        endereco_cobranca: { cep: '23456' } } };
+      assert.equal((await request(path, 'PATCH', patch)).status, 403);
+      await f.admin.query('UPDATE profiles SET permissoes=$1::jsonb WHERE id=$2',
+        [JSON.stringify({ Cadastros: { fornecedor: ['visualizar', 'importar', 'criar', 'editar'] } }), ID.runtimeActorA]);
+      assert.equal((await request(path, 'PATCH', patch)).status, 403);
+      await f.admin.query('UPDATE profiles SET permissoes=$1::jsonb WHERE id=$2',
+        [JSON.stringify({ Cadastros: {
+          fornecedor: ['visualizar', 'importar', 'criar', 'editar'],
+          Pessoas: { Fornecedor: { contato: ['editar'] } },
+        } }), ID.runtimeActorA]);
+      assert.equal((await request(path, 'PATCH', patch)).status, 403);
+      await f.admin.query('UPDATE profiles SET permissoes=$1::jsonb WHERE id=$2',
+        [JSON.stringify({ Cadastros: {
+          fornecedor: ['visualizar', 'importar', 'criar', 'editar'],
+          Pessoas: { Fornecedor: { contato: ['editar'], endereco_cobranca: ['editar'] } },
+        } }), ID.runtimeActorA]);
+      const readOnly = await start(true, false, true);
+      assert.equal((await request(path, 'PATCH', patch, {}, readOnly)).status, 403);
+      assert.equal((await request(path, 'PATCH', patch, { 'x-empresa-id': ID.empresaA })).status, 403);
+      assert.equal((await request(path, 'PATCH', { ...patch, changes: { codigo_legado: '79' } })).status, 422);
+      const logged: unknown[][] = [];
+      patchTest.mock.method(console, 'error', (...args: unknown[]) => { logged.push(args); });
+      await f.exec(`CREATE FUNCTION supplier_patch_fail_audit() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN
+        IF NEW.entity='Fornecedor' AND NEW.action='update' THEN RAISE EXCEPTION 'SYNTHETIC PATCH AUDIT FAILURE'; END IF;
+        RETURN NEW; END $$;
+        CREATE TRIGGER supplier_patch_audit_fail BEFORE INSERT ON audit_logs
+          FOR EACH ROW EXECUTE FUNCTION supplier_patch_fail_audit()`);
+      try {
+        assert.equal((await request(path, 'PATCH', patch)).status, 500);
+        assert.deepEqual((await (await request(path)).json()).data, original);
+        const failure = logged.flat().find(value => value instanceof Error);
+        assert.ok(failure instanceof Error);
+        assert.match(failure.message, /SYNTHETIC PATCH AUDIT FAILURE/);
+      } finally {
+        await f.exec('DROP TRIGGER supplier_patch_audit_fail ON audit_logs; DROP FUNCTION supplier_patch_fail_audit()');
+      }
+      const result = await request(path, 'PATCH', patch);
+      assert.equal(result.status, 200);
+      const edited = (await result.json()).data;
+      assert.equal(edited.revision, original.revision + 1);
+      assert.equal(edited.codigo_legado, '000079');
+      assert.equal(edited.telefone, '555');
+      assert.equal(edited.endereco_cobranca.cidade, 'Cidade');
+      assert.equal(edited.endereco_cobranca.cep, '23456');
+      assert.equal((await request(path, 'PATCH', patch)).status, 409);
+      assert.equal((await request('/importar', 'POST', input)).status, 409);
+      assert.deepEqual((await (await request(path)).json()).data, edited);
+      const audit = await f.admin.query('SELECT before_data, after_data FROM audit_logs WHERE entity_id=$1 AND action=$2',
+        [original.id, 'update']);
+      assert.deepEqual(audit.rows, [{
+        before_data: { revision: original.revision, origem: original.origem,
+          email: original.email, endereco_cobranca: original.endereco_cobranca },
+        after_data: { revision: edited.revision, origem: edited.origem,
+          email: edited.email, endereco_cobranca: edited.endereco_cobranca },
+      }]);
     });
     await t.test('permission and profile revocation deny subsequent reads', async () => {
       const id = (await f.admin.query<{ id: string }>('SELECT id FROM fornecedores')).rows[0].id;

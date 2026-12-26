@@ -860,6 +860,8 @@ test("Dashboard montado no Chrome: Grupo, troca CPA -> 3Z, perfil restrito, erro
             base44: `
               import { __getDashboardTestScenario } from '@/components/lib/useContextoVisual';
               export const isHttpBackendMode = false;
+              export const isHttpProdutoEnabled = false;
+              export const getHttpProdutoApi = () => null;
               export const isApiKeyMode = false;
               export const isLocalOnlyMode = false;
               export const localApiUser = null;
@@ -1634,6 +1636,8 @@ test("Dashboard montado no Chrome com cliente oficial real (Dashboard -> dashboa
             base44: `
               import { __getDashboardTestScenario } from '@/components/lib/useContextoVisual';
               export const isHttpBackendMode = false;
+              export const isHttpProdutoEnabled = false;
+              export const getHttpProdutoApi = () => null;
               export const isApiKeyMode = false;
               export const isLocalOnlyMode = false;
               export const localApiUser = null;

@@ -40,9 +40,9 @@ export default function Cadastros() {
   const acordeonAntesDaBuscaRef = useRef(null);
   const queryClient = useQueryClient();
   const { windows, activeWindowId } = useWindowManager();
-  const cadastroSelecionado = windows.some(window =>
-    window.id === activeWindowId && !window.isMinimized &&
-    /^Cadastros\..+\.visualizador$/.test(window.uniqueKey || ""));
+  const janelaAtiva = windows.find(window => window.id === activeWindowId && !window.isMinimized);
+  const entidadeSelecionada = /^Cadastros\.(.+)\.visualizador$/.exec(janelaAtiva?.uniqueKey || "")?.[1];
+  const cadastroSelecionado = Boolean(entidadeSelecionada);
   const { isAdmin, hasPermission } = usePermissions();
   const podeVerCadastros = isAdmin?.() || hasPermission("Cadastros", null, "visualizar") || hasPermission("Cadastros", null, "ver") || hasPermission("Cadastros", "Cadastros Gerais", "visualizar") || hasPermission("Cadastros", "Cadastros Gerais", "ver");
   const {
@@ -52,8 +52,8 @@ export default function Cadastros() {
     countsUnavailable,
     countsPartial,
     missing: countsMissing,
-  } = useCadastrosAllCounts(podeVerCadastros && cadastroSelecionado && abaGerenciamento === "cadastros" ? acordeonAberto : []);
-  const { empresaAtual, grupoAtual, contexto, isLoading: loadingContexto = false, createInContext } = useContextoVisual();
+  } = useCadastrosAllCounts(podeVerCadastros && cadastroSelecionado && abaGerenciamento === "cadastros" ? acordeonAberto : [], entidadeSelecionada);
+  const { empresaAtual, grupoAtual, contexto, isLoading: loadingContexto = false, createInContext, contextoValido: contextoAtivo } = useContextoVisual();
   const { user } = useUser();
   const { toast } = useToast();
   const [, setHttpContextEpoch] = useState(0);
@@ -67,7 +67,6 @@ export default function Cadastros() {
   const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
   const empresaId = empresaAtual?.id || null;
   const podeVerAppsExternos = isAdmin?.() || hasPermission("Sistema", "Integracoes", "visualizar") || hasPermission("Sistema", "Integracoes", "ver");
-  const contextoAtivo = Boolean(empresaAtual?.id || grupoAtual?.id);
   const activeHttpSession = base44Client.isHttpBackendMode ? erpHttpSession.readErpHttpSession?.() : null;
   const httpSessionSwitching = Boolean(
     base44Client.isHttpBackendMode

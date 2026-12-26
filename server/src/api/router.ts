@@ -1504,7 +1504,7 @@ export function createApiRouter(deps: ApiDeps) {
   mountPedidoRoutes(router, deps.pedidoService);
   mountExpedicaoRoutes(router, deps.expedicaoService);
   mountOportunidadeRoutes(router,deps.oportunidadeService,ctxFromReq);
-  mountFornecedorRoutes(router, deps.fornecedorService, ctxFromReq);
+  mountFornecedorRoutes(router, deps.fornecedorService, ctxFromReq, deps.config.fornecedorHttpReadOnly === true);
 
   return router;
 }

@@ -3,6 +3,8 @@ import { resolveComercialSelectedCliente, mergeComercialSelectedCliente, resolve
 test('Pedido reabre cliente fora dos primeiros 50 e preserva selecao quando busca muda', () => {
   const { scope, pages } = canonicalMasterPagesFixture();
   const selectedPages = structuredClone(pages);
+  selectedPages.clientes.data[0].codigo = '000101';
+  selectedPages.clientes.data[0].nome = 'Cliente Sintético Distante';
   selectedPages.clientes.meta.limit = 1;
   const selectedLink = selectedPages.clientes.data[0].empresa_operacao.id;
   pages.clientes.data = Array.from({ length: 50 }, (_, n) => {
@@ -18,7 +20,13 @@ test('Pedido reabre cliente fora dos primeiros 50 e preserva selecao quando busc
   const merged = mergeComercialSelectedCliente(resolveComercialMasterPages(pages, scope), selection);
   assert.equal(merged.clientesEmpresa.length, 51);
   assert.equal(merged.clientesEmpresa.find(link => link.id === selectedLink).cliente_id, selection.clientes[0].id);
-  const options = filterClienteEmpresaOptions(merged.clientesEmpresa, new Map(merged.clientes.map(row => [row.id,row])), 'outra busca', selectedLink);
+  const clientesById = new Map(merged.clientes.map(row => [row.id, row]));
+  assert.equal(clientesById.get(selection.clientes[0].id).codigo, '000101');
+  for (const search of ['000101', 'Cliente Sintético Distante']) {
+    const matches = filterClienteEmpresaOptions(merged.clientesEmpresa, clientesById, search, null);
+    assert.deepEqual(matches.map(row => row.id), [selectedLink]);
+  }
+  const options = filterClienteEmpresaOptions(merged.clientesEmpresa, clientesById, 'outra busca', selectedLink);
   assert.deepEqual(options.map(row => row.id), [selectedLink]);
   assert.equal(JSON.stringify(pages), before);
   assert.equal(mergeComercialSelectedCliente(merged, selection).clientesEmpresa.length, 51);

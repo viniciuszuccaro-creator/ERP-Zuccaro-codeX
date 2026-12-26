@@ -25,6 +25,7 @@ export type TabelaPrecoListFilter = TabelaPrecoScope & {
 
 export type TabelaPrecoItemListFilter = {
   groupId: string;
+  empresaId: string;
   tabelaPrecoId: string;
   ativo?: boolean;
   search?: string;
@@ -73,7 +74,7 @@ export interface TabelaPrecoRepository {
     actorId: string | null | undefined,
     executor?: DbQueryExecutor,
   ): Promise<TabelaPreco | null>;
-  lock(scope: TabelaPrecoScope, tabelaId: string, executor?: DbQueryExecutor): Promise<void>;
+  lock(scope: TabelaPrecoScope, tabelaId: string, executor?: DbQueryExecutor, mode?: 'setDefault' | 'unlinkEmpresa'): Promise<void>;
   linkEmpresa(
     scope: TabelaPrecoScope,
     tabelaId: string,
@@ -94,7 +95,7 @@ export interface TabelaPrecoRepository {
     empresaId: string,
     actorId: string | null | undefined,
     executor?: DbQueryExecutor,
-  ): Promise<TabelaPreco>;
+  ): Promise<TabelaPreco | null>;
   setPadrao(
     scope: { groupId: string; empresaId: string },
     tabelaId: string,
@@ -245,12 +246,6 @@ export class InMemoryTabelaPrecoRepository implements TabelaPrecoRepository {
     return fn(undefined);
   }
 
-  private nextCodigo(groupId: string) {
-    const current = this.sequences.get(groupId) ?? 1;
-    this.sequences.set(groupId, current + 1);
-    return String(current).padStart(6, '0');
-  }
-
   private clone(tabela: TabelaPreco): TabelaPreco {
     return {
       ...tabela,
@@ -289,7 +284,8 @@ export class InMemoryTabelaPrecoRepository implements TabelaPrecoRepository {
     }
     if (filter.search) {
       const q = filter.search.toLowerCase();
-      rows = rows.filter((row) => row.nome.toLowerCase().includes(q) || row.codigo.includes(q));
+      rows = rows.filter((row) => row.nome.toLowerCase().includes(q) || row.codigo.includes(q)
+        || row.codigo_tabela_legado?.toLowerCase().includes(q));
     }
     const orderCol = filter.orderBy ?? 'created_at';
     const dir = filter.orderDir === 'desc' ? -1 : 1;
@@ -310,6 +306,15 @@ export class InMemoryTabelaPrecoRepository implements TabelaPrecoRepository {
   }
 
   async create(scope: { groupId: string; empresaId: string }, data: TabelaPrecoCreate, actorId: string | null | undefined) {
+    const next = this.sequences.get(scope.groupId) ?? 1;
+    const codigo = data.codigo?.trim() || String(next).padStart(6, '0');
+    if (!/^[0-9]{6}$/.test(codigo)) {
+      throw new Error('new row for relation "tabelas_preco" violates check constraint "tabelas_preco_codigo_check"');
+    }
+    const rows = [...this.tabelas.values()];
+    if (rows.some((row) => row.group_id === scope.groupId && row.codigo === codigo)) {
+      throw new Error('duplicate key value violates unique constraint "tabelas_preco_group_id_codigo_key"');
+    }
     const meta = stamp(actorId);
     const id = randomUUID();
     const empresaLink: TabelaPrecoEmpresa = {
@@ -325,7 +330,7 @@ export class InMemoryTabelaPrecoRepository implements TabelaPrecoRepository {
       id,
       group_id: scope.groupId,
       empresa_id: scope.empresaId,
-      codigo: this.nextCodigo(scope.groupId),
+      codigo,
       nome: data.nome,
       descricao: data.descricao ?? null,
       moeda: 'BRL',
@@ -342,7 +347,7 @@ export class InMemoryTabelaPrecoRepository implements TabelaPrecoRepository {
       ...meta,
       empresas: [empresaLink],
     };
-    const conflict = [...this.tabelas.values()].some((row) => (
+    const conflict = rows.some((row) => (
       row.ativo
       && row.group_id === scope.groupId
       && row.empresa_id === scope.empresaId
@@ -353,6 +358,7 @@ export class InMemoryTabelaPrecoRepository implements TabelaPrecoRepository {
       throw err;
     }
     this.tabelas.set(id, tabela);
+    this.sequences.set(scope.groupId, Math.max(next, Number(codigo) + 1));
     return this.clone(tabela);
   }
 
@@ -455,7 +461,15 @@ export class InMemoryTabelaPrecoRepository implements TabelaPrecoRepository {
   }
 
   async restoreEmpresa(scope: TabelaPrecoScope, tabelaId: string, empresaId: string, actorId: string | null | undefined) {
-    return this.linkEmpresa(scope, tabelaId, empresaId, actorId);
+    const current = this.tabelas.get(tabelaId);
+    if (!current || current.group_id !== scope.groupId) return null;
+    const link = current.empresas.find((row) => row.empresa_id === empresaId && !row.ativo);
+    if (!link) return null;
+    link.ativo = true;
+    Object.assign(link, stamp(actorId, link));
+    current.updated_at = nowIso();
+    current.updated_by = actorId ?? null;
+    return this.clone(current);
   }
 
   async setPadrao(scope: { groupId: string; empresaId: string }, tabelaId: string, actorId: string | null | undefined) {
@@ -573,12 +587,15 @@ export class InMemoryTabelaPrecoRepository implements TabelaPrecoRepository {
     unidadeMedidaId: string;
     businessDate: string;
   }) {
+    const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
+    const lookup = <T>(rows: Map<string, T>, id: string) =>
+      rows.get(id) ?? (uuid.test(id) ? rows.get(id.toLowerCase()) : undefined);
     const pick = async (tabelaId: string, origem: 'cliente_empresa' | 'padrao_empresa'): Promise<ResolvedPrice> => {
-      const tabela = this.tabelas.get(tabelaId);
+      const tabela = lookup(this.tabelas, tabelaId);
       if (!tabela || !tabela.ativo || tabela.group_id !== input.groupId) return null;
       if (!tabela.empresas.some((e) => e.empresa_id === input.empresaId && e.ativo)) return null;
-      const produto = this.produtos.get(input.produtoId);
-      const unidade = this.unidades.get(input.unidadeMedidaId);
+      const produto = lookup(this.produtos, input.produtoId);
+      const unidade = lookup(this.unidades, input.unidadeMedidaId);
       if (!produto || !produto.ativo || produto.group_id !== input.groupId) return null;
       if (produto.empresa_id !== null && produto.empresa_id !== input.empresaId) return null;
       if (!unidade || !unidade.ativo || unidade.group_id !== input.groupId) return null;
@@ -587,9 +604,9 @@ export class InMemoryTabelaPrecoRepository implements TabelaPrecoRepository {
       if (input.businessDate < tabela.vigencia_inicio) return null;
       if (tabela.vigencia_fim && input.businessDate > tabela.vigencia_fim) return null;
       const item = [...this.itens.values()].find((row) => (
-        row.tabela_preco_id === tabelaId
-        && row.produto_id === input.produtoId
-        && row.unidade_medida_id === input.unidadeMedidaId
+        row.tabela_preco_id === tabela.id
+        && row.produto_id === produto.id
+        && row.unidade_medida_id === unidade.id
         && row.ativo
       ));
       if (!item) return null;

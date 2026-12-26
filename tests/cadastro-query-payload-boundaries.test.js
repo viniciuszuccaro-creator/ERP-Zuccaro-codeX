@@ -111,7 +111,7 @@ import { createHash } from 'node:crypto';
 import ts from 'typescript';
 import { clienteLocaisReviewRemainder, clienteLocaisReviewHunks, clienteLocaisReviewBaseline } from './helpers/clienteLocaisReviewRemainder.js';
 import { clienteLocaisPurposeRemainder, clienteLocaisPurposeHunks, clienteLocaisPurposeBaseline } from './helpers/clienteLocaisPurposeRemainder.js';
-import { clienteLocalOperationalRemainder, clienteDocumentoRemainder } from './helpers/clienteLocalOperationalRemainder.js';
+import { clienteLocalOperationalRemainder, clienteDocumentoRemainder, clienteInativacaoRemainder } from './helpers/clienteLocalOperationalRemainder.js';
 import { execFileSync } from 'node:child_process';
 import { clienteConferenciaRemainder } from './helpers/consolidation81Remainder.js';
 
@@ -193,7 +193,12 @@ test('Frozen review additions retain HEAD and ancestor guards without widening t
   }
 });
 
-const read = path => readOrganizacionalSource(path, 'utf8').replace(/\r\n/g, '\n');
+const read = path => {
+  const source = readOrganizacionalSource(path, 'utf8').replace(/\r\n/g, '\n');
+  return path === 'src/components/cadastros/CadastroClienteCompleto.jsx'
+    ? clienteInativacaoRemainder(source)
+    : source;
+};
 const parse = (path, source = read(path)) => ts.createSourceFile(path, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.JSX);
 function nodes(tree, predicate) {
   const found = [];

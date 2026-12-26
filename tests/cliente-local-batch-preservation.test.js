@@ -67,7 +67,10 @@ test('Pedido summary preserves the full prior router and rejects missing repeate
   const prior = execFileSync('git', ['show', '439802972c99e1ab254a0afd08c67e047c0560a3:' + file], { encoding: 'utf8' }).replace(/\r\n/g, '\n');
   const hunk = pedidoSummaryRouterHunk;
   assert.equal(raw.split(hunk.after).length, 2);
-  assert.equal(raw.replace(hunk.after, () => hunk.before), prior);
+  const readOnlyMount = 'mountFornecedorRoutes(router, deps.fornecedorService, ctxFromReq, deps.config.fornecedorHttpReadOnly === true);';
+  const priorMount = 'mountFornecedorRoutes(router, deps.fornecedorService, ctxFromReq);';
+  assert.equal(raw.split(readOnlyMount).length, 2);
+  assert.equal(raw.replace(hunk.after, () => hunk.before).replace(readOnlyMount, priorMount), prior);
   const historical = organizacionalRemainder(file, prior);
   assert.equal(organizacionalRemainder(file, raw), historical);
   for (const invalid of [raw.replace(hunk.after, ''), raw + hunk.after,

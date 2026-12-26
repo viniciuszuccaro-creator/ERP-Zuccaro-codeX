@@ -1,6 +1,6 @@
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { base44 } from "@/api/base44Client";
+import { base44, isHttpBackendMode } from "@/api/base44Client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -16,7 +16,9 @@ import usePermissions from "@/components/lib/usePermissions";
 import { useUser } from "@/components/lib/UserContext";
 import FiltrosPeriodoEmpresa from "@/components/relatorios/FiltrosPeriodoEmpresa";
 import { exportarCSV } from "@/components/relatorios/exportUtils";
-import { isDateInCalendarRange, resolveDashboardReportFiltersFromSearch } from "@/components/lib/dashboardKpiPolicy";
+import { HTTP_CONTEXT_CHANGED, readErpHttpSession } from "@/api/erpHttpSession";
+import { buildErpSessionFingerprint, fetchOfficialPedidoResumo, isErpSessionAlignedWithDashboardContext } from "@/components/dashboard/dashboardPedidoResumoClient";
+import { isDateInCalendarRange, normalizePedidoResumoContract, resolveDashboardReportFiltersFromSearch } from "@/components/lib/dashboardKpiPolicy";
 
 const COLORS = ['#3b82f6','#10b981','#f59e0b','#ef4444','#8b5cf6','#ec4899','#06b6d4','#64748b'];
 
@@ -46,6 +48,27 @@ export default function RelatorioVendas() {
     hasPermission("Comercial", "Vendas", "exportar") ||
     hasPermission("Comercial", null, "exportar");
 
+  const [contextEpoch, setContextEpoch] = useState(0);
+  useEffect(() => {
+    if (!isHttpBackendMode) return;
+    const refresh = () => setContextEpoch(value => value + 1);
+    window.addEventListener(HTTP_CONTEXT_CHANGED, refresh);
+    return () => window.removeEventListener(HTTP_CONTEXT_CHANGED, refresh);
+  }, []);
+  const scope = { groupId, empresaId, scopeType: empresaId ? 'empresa' : 'grupo' };
+  const session = isHttpBackendMode ? readErpHttpSession() : null;
+  const usaResumo = isHttpBackendMode && !filtros.status;
+  const resumoHabilitado = usaResumo && canViewRelatorio && isErpSessionAlignedWithDashboardContext(session, scope);
+  const resumoQuery = useQuery({
+    queryKey: ['pedidos-resumo-vendas', groupId, empresaId, buildErpSessionFingerprint(session), contextEpoch,
+      filtros.data_inicio, filtros.data_fim],
+    enabled: resumoHabilitado,
+    retry: false,
+    queryFn: ({ signal }) => fetchOfficialPedidoResumo({
+      ...scope, range: { data_inicio: filtros.data_inicio, data_fim: filtros.data_fim }, signal,
+    }),
+  });
+
   const { data: pedidos = [], isLoading } = useQuery({
     queryKey: ['pedidos-relatorio', contextKey],
     queryFn: () => filterInContext('Pedido', {}, '-data_pedido', 9999),
@@ -56,7 +79,7 @@ export default function RelatorioVendas() {
     return pedidos.filter(p => {
       const hasCivilDate = Boolean(p.data_pedido);
       const rawDate = hasCivilDate ? p.data_pedido : (p.created_at || p.created_date);
-      if (!(isDateInCalendarRange(rawDate, filtros.data_inicio, filtros.data_fim, { fieldKind: hasCivilDate ? 'date' : 'timestamp' }) && p.status !== 'Cancelado')) return false;
+      if (!(isDateInCalendarRange(rawDate, filtros.data_inicio, filtros.data_fim, { fieldKind: hasCivilDate ? 'date' : 'timestamp' }) && String(p.status || '').toUpperCase() !== 'CANCELADO')) return false;
       if (filtros.status && String(p.status || '').toLowerCase() !== String(filtros.status).toLowerCase()) return false;
       return true;
     });
@@ -65,6 +88,16 @@ export default function RelatorioVendas() {
   const totalFaturado = pedidosFiltrados.reduce((s, p) => s + (p.valor_total || 0), 0);
   const qtdPedidos = pedidosFiltrados.length;
   const ticketMedio = qtdPedidos > 0 ? totalFaturado / qtdPedidos : 0;
+  const resumo = resumoHabilitado && !resumoQuery.isError
+    ? normalizePedidoResumoContract(resumoQuery.data, scope)
+    : null;
+  const statusResumo = /** @type {{ status?: number } | null} */ (resumoQuery.error)?.status;
+  const estadoResumo = !canViewRelatorio || [401, 403].includes(statusResumo)
+    ? 'Acesso restrito'
+    : resumoHabilitado && resumoQuery.isPending ? 'Carregando' : 'Indisponível';
+  const valorKpi = usaResumo ? resumo?.totalVendas : totalFaturado;
+  const quantidadeKpi = usaResumo ? resumo?.quantidade : qtdPedidos;
+  const ticketKpi = usaResumo ? resumo?.ticketMedio : ticketMedio;
   const clientesUnicos = new Set(pedidosFiltrados.map(p => p.cliente_id || p.cliente_nome)).size;
 
   const vendasMensais = useMemo(() => {
@@ -153,9 +186,9 @@ export default function RelatorioVendas() {
       {/* KPIs */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[
-          { label: 'Total Faturado', value: fmt(totalFaturado), icon: DollarSign, color: 'text-blue-600', bg: 'bg-blue-50' },
-          { label: 'Pedidos', value: qtdPedidos, icon: ShoppingCart, color: 'text-green-600', bg: 'bg-green-50' },
-          { label: 'Ticket Médio', value: fmt(ticketMedio), icon: TrendingUp, color: 'text-purple-600', bg: 'bg-purple-50' },
+          { label: 'Valor dos pedidos', value: valorKpi == null ? estadoResumo : fmt(valorKpi), icon: DollarSign, color: 'text-blue-600', bg: 'bg-blue-50' },
+          { label: 'Pedidos', value: quantidadeKpi ?? estadoResumo, icon: ShoppingCart, color: 'text-green-600', bg: 'bg-green-50' },
+          { label: 'Ticket Médio', value: ticketKpi == null ? estadoResumo : fmt(ticketKpi), icon: TrendingUp, color: 'text-purple-600', bg: 'bg-purple-50' },
           { label: 'Clientes Ativos', value: clientesUnicos, icon: Users, color: 'text-orange-600', bg: 'bg-orange-50' },
         ].map(k => (
           <Card key={k.label} className="border-0 shadow-md">

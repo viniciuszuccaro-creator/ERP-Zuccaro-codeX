@@ -36,6 +36,7 @@ const emptyEndereco = () => ({
  */
 export default function GerenciarEnderecosClienteForm({
   enderecos = [],
+  title = "Endereços de Entrega",
   onChange,
   assertScopeCurrent,
   persistBusy = false,
@@ -298,7 +299,7 @@ export default function GerenciarEnderecosClienteForm({
       <div className="flex flex-wrap justify-between items-center gap-2">
         <div>
           <h3 className="text-lg font-semibold">
-            Endereços de Entrega{titleCount}
+            {title}{titleCount}
             {!countKnown && <span className="text-sm font-normal text-amber-800 ml-2">(contagem não confirmada)</span>}
           </h3>
           <p className="text-xs text-slate-500">
