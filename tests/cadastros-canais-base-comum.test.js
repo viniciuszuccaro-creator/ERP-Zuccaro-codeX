@@ -7,14 +7,17 @@ test('Dashboard conta canais inativos com histórico no mesmo universo do gráfi
   const trecho = source.match(/( {2}const canaisComHistorico = Object.values\(metricas\);[\s\S]*?)\n {2}const dadosExportacao/);
   assert.ok(trecho);
   const metricas = {
-    ativo: { canal: 'ativo', ativo: true, totalPedidos: 1, valorTotal: 100 },
-    inativo: { canal: 'inativo', ativo: false, totalPedidos: 2, valorTotal: 200 },
-    vazio: { canal: 'vazio', ativo: true, totalPedidos: 0, valorTotal: 0 },
+    ativo: { canal: 'ativo', ativo: true, totalPedidos: 1, valorTotal: 100, taxaConversao: 100 },
+    inativo: { canal: 'inativo', ativo: false, totalPedidos: 2, valorTotal: 200, taxaConversao: 50 },
+    vazio: { canal: 'vazio', ativo: true, totalPedidos: 0, valorTotal: 0, taxaConversao: 0 },
   };
-  const resumo = new Function('metricas', `${trecho[1]}\nreturn { canaisAtivos, totalGeralPedidos, totalGeralValor, dadosPizza };`)(metricas);
+  const resumo = new Function('metricas', `${trecho[1]}\nreturn { canaisAtivos, totalGeralPedidos, totalGeralValor, dadosPizza, conversaoMedia };`)(metricas);
   assert.equal(resumo.canaisAtivos.length, 2);
   assert.equal(resumo.totalGeralPedidos, 3);
   assert.equal(resumo.totalGeralValor, 300);
+  assert.equal(resumo.conversaoMedia, 75);
+  const soInativo = new Function('metricas', `${trecho[1]}\nreturn conversaoMedia;`)({ inativo: metricas.inativo });
+  assert.equal(soInativo, 50);
   assert.deepEqual(resumo.dadosPizza.map(({ value }) => value), [1, 2]);
   assert.equal(resumo.dadosPizza.reduce((total, { value }) => total + value, 0) / resumo.totalGeralPedidos * 100, 100);
 });
