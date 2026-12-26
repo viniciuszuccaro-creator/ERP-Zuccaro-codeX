@@ -19003,3 +19003,20 @@ Correção no existente: `mapRegiaoToForm` + versão `updated_at ?? updated_date
 Próximo independente (sem esperar leitores): continua matriz — HistóricoProdutos ainda `filterInContext("Pedido")` em HTTP; OperadorCaixa/CondicaoComercialForm sem reopen canônico. Coordenar leitores com Codex quando publicar.
 (Atualizado 2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #569
+
+## Notas preservadas da PR #569
+## CURSOR — #566/#569 CI SUCCESS (2026-11-05 America/Sao_Paulo)
+| **#566** | ValidacaoCredito tip `04ba118fd` — frontend/backend/compose **SUCCESS** |
+| **#569** | DetalhesColaborador tip `c97c640e7` — frontend/backend/compose **SUCCESS** |
+| **#567** | DetalhesCadastro tip código `7b6b25eff` SUCCESS (docs `fb7f80ec6` revalidando) |
+| **#568** | SimularPagamento pin fix tip `228ceacc9` em CI |
+| **Fila** | #543/#554–#565/#566/#569 SUCCESS · FF #401 aguarda Codex |
+| Fora | merge/deploy · VPS · seed · PR ≠ candidata |
+## CURSOR — DetalhesColaborador escopo (2026-11-05 America/Sao_Paulo)
+| **Branch / PR** | `cursor/cadastros-detalhes-colaborador-scope-392b` ← #401 `b888b2c00` |
+| **Código** | Ponto/Ferias/OP filterInContext; Colaborador updateInContext; KPI ≠ zero |
+| **Testes** | `cadastros-detalhes-colaborador-scope` **5 PASS** |
+| **Fila** | #566–#568 em CI · SUCCESS anteriores · FF #401 aguarda Codex |
+| Fora | merge/deploy · VPS · seed |
