@@ -18611,3 +18611,15 @@ Próximo independente (sem esperar leitores): continua matriz — HistóricoProd
 | Fora | merge/deploy/carga · CodigoField novo · WIP Codex |
 **Próximo:** CI deste tip · Funil×3/Separacao×IA keep-both. Sem merge/deploy.
 (2026-10-29 09:55 America/Sao_Paulo)
+
+## Notas preservadas da PR #412
+
+## CURSOR — VIGENTE (#412 tip c0ccadeae CI SUCCESS) (2026-10-29 11:43 America/Sao_Paulo)
+| **PR** | **#412** tip **`c0ccadeae`** — nome recebedor max(200) |
+| **Base** | #407 `ba431a2af` |
+(2026-10-29 11:43 America/Sao_Paulo)
+## CURSOR — VIGENTE (#412 comprovante nome max200) (2026-10-29 11:29 America/Sao_Paulo)
+| **Branch** | `cursor/recuperacao-comprovante-nome-200-392b` ← #407 |
+| **Parecer** | 6498241434 |
+| **#411** | Contatos+unidade tip `dbb1a4131` CI pendente |
+(2026-10-29 11:29 America/Sao_Paulo)

@@ -8570,3 +8570,8 @@ Pacote indep.: `RegiaoAtendimentoForm` — reopen HTTP `updated_at`, `mapRegiaoT
 ## CURSOR — #407 recuperação configs+comprovante (2026-10-29 09:55 America/Sao_Paulo)
 - Sky+ID residual WhatsApp/Integração/Despesa/Filial; contrato comprovante compartilhado.
 - #401 composição tip  (CI). #406  SUCCESS. Sem merge/deploy/carga.
+
+## Notas preservadas da PR #412
+
+## CURSOR — #412 tip c0ccadeae CI SUCCESS (2026-10-29 11:43 America/Sao_Paulo)
+- Parecer 6498241434 fechado. Compose #401 com #411+#407.
