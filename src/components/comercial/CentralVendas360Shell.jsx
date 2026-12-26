@@ -44,6 +44,7 @@ import {
   buildCentralPendencias,
 } from './centralVendas360Flow';
 import PedidoTimelineFluxo from './PedidoTimelineFluxo';
+import AtalhoCompacto360 from './central-vendas-360/AtalhoCompacto360';
 
 const OrcamentosTab = React.lazy(() => import('./OrcamentosTab'));
 const PedidoCanonicoPanel = React.lazy(() => import('./PedidoCanonicoPanel'));
@@ -534,10 +535,10 @@ export default function CentralVendas360Shell({
         role="toolbar"
         aria-label="Atalhos da Central"
       >
-        <FaixaTile icon={MessageCircle} label="Atendimento Unificado" onClick={openHub} action="central360-atendimento" />
-        <FaixaTile icon={Bot} label="Bot Vendas" badge="exceções" onClick={openChatbot} action="central360-bot" />
-        <FaixaTile icon={MapPinned} label="Entregas do Dia" onClick={openEntregas} action="central360-entregas" disabled={proposalMode} />
-        <FaixaTile icon={ShieldCheck} label="Aprovações pendentes" onClick={openAprovacoes} action="central360-aprovacoes" disabled={proposalMode} />
+        <AtalhoCompacto360 icon={MessageCircle} titulo="Atendimento Unificado" onClick={openHub} action="central360-atendimento" />
+        <AtalhoCompacto360 icon={Bot} titulo="Bot Vendas" badge="exceções" onClick={openChatbot} action="central360-bot" />
+        <AtalhoCompacto360 icon={MapPinned} titulo="Entregas do Dia" onClick={openEntregas} action="central360-entregas" disabled={proposalMode} />
+        <AtalhoCompacto360 icon={ShieldCheck} titulo="Aprovações pendentes" onClick={openAprovacoes} action="central360-aprovacoes" disabled={proposalMode} />
       </div>
 
       {proposalMode && (
@@ -692,24 +693,5 @@ export default function CentralVendas360Shell({
         {CENTRAL_VENDAS360_COLUMNS.map((c) => c.label).join(' | ')}
       </div>
     </div>
-  );
-}
-
-function FaixaTile({ icon: Icon, label, badge = null, onClick, action, disabled = false }) {
-  return (
-    <button
-      type="button"
-      disabled={disabled}
-      onClick={onClick}
-      data-action={action}
-      className={`flex items-center gap-2 rounded-md border px-3 py-1.5 text-left text-sm transition
-        ${disabled
-          ? 'border-slate-200 bg-slate-100 text-slate-400 cursor-not-allowed'
-          : 'border-sky-100 bg-white hover:bg-sky-50 text-sky-950'}`}
-    >
-      <Icon className="w-4 h-4 text-sky-700 shrink-0" />
-      <span className="font-medium">{label}</span>
-      {badge ? <Badge className="bg-rose-600 text-white text-[10px] ml-1">{badge}</Badge> : null}
-    </button>
   );
 }
