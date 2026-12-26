@@ -241,6 +241,10 @@ export default function RepresentanteFormCompleto({ representante: representante
   const handleExcluir = async () => {
     try { assertFormScopeCurrent(); }
     catch (error) { toast({ title: 'Contexto alterado', description: error.message, variant: 'destructive' }); return; }
+    if (!podeExcluir) {
+      toast({ title: "Seu perfil nao permite excluir representantes.", variant: "destructive" });
+      return;
+    }
     if (!contextoValido) {
       toast({ title: "Selecione grupo ou empresa antes de excluir.", variant: "destructive" });
       return;
@@ -253,18 +257,6 @@ export default function RepresentanteFormCompleto({ representante: representante
     if (!ok) return;
     if (!representanteBoundId) return;
     deleteMutation.mutate(representanteBoundId);
-    }
-    if (!contextoValido) {
-      toast({ title: "Selecione grupo ou empresa antes de excluir.", variant: "destructive" });
-      return;
-    }
-    const ok = await confirm({
-      title: 'Confirmar Exclusão',
-      description: `Excluir "${formData.nome}"? Esta ação não pode ser desfeita.`,
-      confirmText: 'Excluir',
-    });
-    if (!ok) return;
-    deleteMutation.mutate(representante.id);
   };
   const handleAlternarStatus = () => {
     if (!podeEditar) {
