@@ -87,7 +87,7 @@ Usar o menor contexto e o menor número de operações necessários para resolve
 
 Cada executor trabalha em UMA tarefa, Gate, subgate ou defeito por vez, salvo quando dependências inseparáveis exigirem um lote pequeno conjunto. O coordenador pode distribuir tarefas independentes em paralelo, com responsáveis e arquivos reservados.
 
-Ao concluir, verificar e registrar o lote, continuar no próximo item autorizado e executável da fila vigente. Não depender de uma nova mensagem de “continue”. O coordenador atribui o próximo item aos subagentes; cada subagente devolve sua entrega e não cria uma fila paralela.
+Ao concluir, verifique e registre o lote. Na mesma sessão, prossiga com o próximo item executável já incluído na atribuição. Iniciar outra sessão, acionar um agendamento ou repassar uma tarefa depende do modo de execução autorizado pelo proprietário.
 
 Não aproveitar uma tarefa para “melhorar” módulos não relacionados.
 
@@ -516,33 +516,10 @@ o fluxo de commit e push está na seção 17.
 
 # 19. ORDEM DE PRIORIDADE ATÉ GO-LIVE
 
-Enquanto o sistema não estiver liberado para operação real, seguir esta ordem sem pular etapa.
-
-Ao concluir um item, seguir automaticamente o próximo item autorizado e executável, a menos que o usuário peça parar. Priorizar P0, depois P1 e P2, respeitando dependências, reservas e a ordem vigente em `PLANO_GO_LIVE.md`. Um bloqueio não dispensa seu gate e não paralisa tarefas independentes. Consultar o plano para o Gate correspondente (Gate 1 autenticação, Gate 2 RBAC, Gate 3 multiempresa, Gate 4 auditoria, e assim por diante).
-
-## P0 — BLOQUEADORES
-1. segurança/autenticação;
-2. RBAC;
-3. multiempresa;
-4. auditoria;
-5. Cadastros Gerais;
-6. Comercial;
-7. Estoque;
-8. Financeiro;
-9. Fiscal;
-10. Produção essencial;
-11. Expedição essencial;
-12. backup/rollback;
-13. testes;
-14. migração piloto.
-
-## P1 — OPERAÇÃO COMPLETA
-Compras, CRM, logística avançada, roteirizador, app motorista, portal, chatbot, site integrado, marketplaces e relatórios executivos.
-
-## P2 — AUTOMAÇÃO/INTELIGÊNCIA
-IA transversal, agentes, previsões, anomalias e automações avançadas.
-
-Não iniciar P1/P2 amplo se houver P0 crítico aberto, exceto tarefa explicitamente autorizada ou necessária para fechar P0.
+Consulte a ordem dos gates, as prioridades e os critérios de aceite em
+[PLANO_GO_LIVE.md](PLANO_GO_LIVE.md). Respeite as dependências e reservas da
+fila vigente. Se um item estiver bloqueado, registre a condição de retomada
+e siga a seção 2.3 para o próximo item independente da atribuição.
 
 ---
 
