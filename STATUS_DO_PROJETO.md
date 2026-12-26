@@ -11186,3 +11186,16 @@ Checklist inicial:
 - Política pura + porta opcional `ComercialCreditPort` (não inventa limite sem porta).
 - Crédito insuficiente / ausente exige RBAC `aprovar-credito` (403 `CREDITO_ALCADA_DENIED` / `CREDITO_INDISPONIVEL`).
 - Sem módulo paralelo; saldo não é copiado para o Pedido. Ready for review. Próximo: UI ValidacaoCredito no painel canônico / adapter Financeiro.
+
+## Notas preservadas da PR #64
+
+## #64 STATUS REAL — Onda 6 UI ValidacaoCredito no painel Pedido (2026-09-26T19:35Z)
+| Implementado | **SIM** — ValidacaoCredito + PedidoCanonicoPanel (evaluatePedidoCredito) |
+| Testado | **SIM** — pedido-frontend-integration + pedido-faturamento-policy |
+| CI | **SIM** — frontend+backend SUCCESS (`600939a4`) |
+| Mesclado | **NÃO** (empilhada #63→…) |
+## Comercial 360 / Onda 6 - UI crédito Pedido (2026-09-26T19:35Z)
+- Branch `cursor/comercial360-onda6-credito-ui-392b` (base #63).
+- Reutiliza `ValidacaoCredito` existente com `evaluatePedidoCredito`; contexto grupo/empresa na queryKey.
+- Painel canônico mostra análise ao selecionar ClienteEmpresa; alçada visual via `aprovar-credito`.
+- Sem módulo paralelo. Ready for review. Próximo: vínculo Pedido↔pagamento/caixa no Financeiro existente ou adapter CreditPort.
