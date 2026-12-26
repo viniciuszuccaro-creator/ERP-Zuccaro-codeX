@@ -28,6 +28,7 @@ import {
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { useToast } from "@/components/ui/use-toast";
 import { Switch } from "@/components/ui/switch";
+import { separarDataHoraLocal, dataHoraEditada } from "@/components/agenda/dataHoraLocalAgenda";
 import EventoForm from "@/components/agenda/EventoForm";
 import { useWindow } from "@/components/lib/useWindow";
 import ErrorBoundary from "@/components/lib/ErrorBoundary";
@@ -228,9 +229,9 @@ function Agenda() {
   });
 
   const updateEventoMutation = useMutation({
-    mutationFn: (/** @type {{id: string, data: typeof eventoForm}} */ { id, data }) => {
-      const dataInicio = `${data.data_inicio}T${data.hora_inicio || '00:00'}:00`;
-      const dataFim = `${data.data_fim}T${data.hora_fim || '23:59'}:00`;
+    mutationFn: (/** @type {{id: string, data: typeof eventoForm, original?: {data_inicio?: string, data_fim?: string}}} */ { id, data, original }) => {
+      const dataInicio = dataHoraEditada(data.data_inicio, data.hora_inicio, original?.data_inicio, '00:00');
+      const dataFim = dataHoraEditada(data.data_fim, data.hora_fim, original?.data_fim, '23:59');
 
       return updateInContext('Evento', id, {
         ...data,
@@ -332,23 +333,23 @@ function Agenda() {
   const handleSubmit = (e) => {
     e.preventDefault();
     if (editingEvento) {
-      updateEventoMutation.mutate({ id: editingEvento.id, data: eventoForm });
+      updateEventoMutation.mutate({ id: editingEvento.id, data: eventoForm, original: editingEvento });
     } else {
       createEventoMutation.mutate(eventoForm);
     }
   };
 
   const handleEdit = (evento) => {
-    const dataInicio = new Date(evento.data_inicio);
-    const dataFim = new Date(evento.data_fim);
+    const inicio = separarDataHoraLocal(evento.data_inicio);
+    const fim = separarDataHoraLocal(evento.data_fim);
 
     setEditingEvento(evento);
     setEventoForm({
       ...evento,
-      data_inicio: dataInicio.toISOString().split('T')[0],
-      hora_inicio: dataInicio.toTimeString().substring(0, 5),
-      data_fim: dataFim.toISOString().split('T')[0],
-      hora_fim: dataFim.toTimeString().substring(0, 5)
+      data_inicio: inicio.data,
+      hora_inicio: inicio.hora,
+      data_fim: fim.data,
+      hora_fim: fim.hora
     });
     setEventoDialogOpen(true);
   };
@@ -1310,15 +1311,23 @@ function Agenda() {
                     variant="outline"
                     size="sm"
                     onClick={() => {
+                      const inicio = separarDataHoraLocal(visualizandoEvento.data_inicio);
+                      const fim = separarDataHoraLocal(visualizandoEvento.data_fim);
                       setVisualizandoEvento(null);
                       openWindow(EventoForm, {
-                        evento: visualizandoEvento,
+                        evento: {
+                          ...visualizandoEvento,
+                          data_inicio: inicio.data,
+                          hora_inicio: inicio.hora,
+                          data_fim: fim.data,
+                          hora_fim: fim.hora
+                        },
                         windowMode: true,
                         onSubmit: async (data) => {
                           try {
-                            const dataInicio = `${data.data_inicio}T${data.hora_inicio || '00:00'}:00`;
-                            const dataFim = `${data.data_fim}T${data.hora_fim || '23:59'}:00`;
-                            await base44.entities.Evento.update(visualizandoEvento.id, {
+                            const dataInicio = dataHoraEditada(data.data_inicio, data.hora_inicio, visualizandoEvento.data_inicio, '00:00');
+                            const dataFim = dataHoraEditada(data.data_fim, data.hora_fim, visualizandoEvento.data_fim, '23:59');
+                            await updateInContext('Evento', visualizandoEvento.id, {
                               ...data,
                               data_inicio: dataInicio,
                               data_fim: dataFim

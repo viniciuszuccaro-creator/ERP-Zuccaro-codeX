@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import ts from 'typescript';
+import { dataHoraEditada, separarDataHoraLocal } from '../src/components/agenda/dataHoraLocalAgenda.js';
 import { QueryClient } from '@tanstack/react-query';
 import {primitiveUiBoundaryRemainder} from './helpers/primitiveUiBoundaryRemainder.js';
 
@@ -88,7 +89,7 @@ test('create propagates failed persistence without sending a notification',async
 
 test('edit and conclude forward the same record through existing context helper; delete keeps existing ID contract',async()=>{
   const calls=[];
-  const deps={updateInContext:async(...args)=>{calls.push(args);return {id:args[1]};}};
+  const deps={dataHoraEditada,updateInContext:async(...args)=>{calls.push(args);return {id:args[1]};}};
   const edit=bind('updateEventoMutation','mutationFn',deps);
   const data={...payload(),hora_inicio:'09:15',hora_fim:'10:45'};
   await edit({id:'synthetic-event',data});
@@ -101,7 +102,7 @@ test('edit and conclude forward the same record through existing context helper;
 });
 
 test('update and conclude propagate context-helper denial unchanged',async()=>{
-  const deps={updateInContext:async()=>{throw new Error('synthetic scope denial');}};
+  const deps={dataHoraEditada,updateInContext:async()=>{throw new Error('synthetic scope denial');}};
   await assert.rejects(async()=>bind('updateEventoMutation','mutationFn',deps)({id:'synthetic-event',data:payload()}),/synthetic scope denial/);
   await assert.rejects(async()=>bind('concluirEventoMutation','mutationFn',deps)({id:'synthetic-event'}),/synthetic scope denial/);
 });
@@ -146,4 +147,57 @@ test('Agenda isolates cached results when the previous scope responds late', asy
     assert.deepEqual(keys.map(key => client.getQueryData(key)), [['Grupo CPA'], ['CPA'], ['3Z'], undefined]);
   }
   client.clear();
+});
+
+
+test('Agenda reabre e preserva a data e o instante local no limite do dia', async () => {
+  const original = '2026-12-27T01:30:17.000Z';
+  const local = separarDataHoraLocal(original);
+  const esperado = new Date(original);
+  assert.equal(local.data, `${esperado.getFullYear()}-${String(esperado.getMonth()+1).padStart(2,'0')}-${String(esperado.getDate()).padStart(2,'0')}`);
+  if (process.env.TZ === 'America/Sao_Paulo') assert.deepEqual(local, {data:'2026-12-26',hora:'22:30'});
+  assert.equal(dataHoraEditada(local.data, local.hora, original, '00:00'), original);
+  assert.equal(dataHoraEditada(local.data, '20:45', original, '00:00'), `${local.data}T20:45:00`);
+  const escrita = [];
+  const editar = bind('updateEventoMutation','mutationFn',{
+    dataHoraEditada,
+    updateInContext: (_entidade,_id,data) => escrita.push(data),
+  });
+  await editar({
+    id: 'synthetic-event',
+    data: { ...payload(), data_inicio: local.data, hora_inicio: local.hora },
+    original: { data_inicio: original },
+  });
+  assert.equal(escrita[0].data_inicio, original);
+
+});
+
+
+test('Editar visível abre o EventoForm com datas locais e salva ambos os instantes via contexto', async () => {
+  const evento = {
+    id: 'evento-sintetico', titulo: 'Evento sintético',
+    data_inicio: '2026-12-27T01:30:17.000Z',
+    data_fim: '2026-12-27T02:10:37.000Z',
+  };
+  const trecho = source.match(/onClick=\{\(\) => \{\n( +const inicio = separarDataHoraLocal\(visualizandoEvento\.data_inicio\);[\s\S]*?)\n +\}\}/);
+  assert.ok(trecho, 'callback do botão Editar presente');
+  const escritas = [];
+  let formulario;
+  const dependencias = {
+    visualizandoEvento: evento, EventoForm: Symbol('EventoForm'), separarDataHoraLocal, dataHoraEditada,
+    setVisualizandoEvento: () => {}, openWindow: (_componente, props) => { formulario = props; },
+    updateInContext: async (...args) => { escritas.push(args); },
+    queryClient: { invalidateQueries: () => {} }, toast: () => {},
+  };
+  new Function(...Object.keys(dependencias), trecho[1])(...Object.values(dependencias));
+  assert.equal(formulario.evento.id, evento.id);
+  assert.equal(formulario.evento.data_inicio, separarDataHoraLocal(evento.data_inicio).data);
+  assert.equal(formulario.evento.hora_fim, separarDataHoraLocal(evento.data_fim).hora);
+  await formulario.onSubmit(formulario.evento);
+  assert.equal(escritas.length, 1);
+  const [entidade, id, dados] = escritas[0];
+  assert.equal(entidade, 'Evento');
+  assert.equal(id, evento.id);
+  assert.equal(dados.data_inicio, evento.data_inicio);
+  assert.equal(dados.data_fim, evento.data_fim);
 });
