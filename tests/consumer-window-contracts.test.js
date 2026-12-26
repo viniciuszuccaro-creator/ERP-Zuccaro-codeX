@@ -1,5 +1,5 @@
 import test from 'node:test';
-import {assertPortalTituloDoCliente} from '../src/components/lib/portalClientePolicy.js';
+import {assertPortalTituloDoCliente,buildPortalDocumentoLinks} from '../src/components/lib/portalClientePolicy.js';
 import {consolidation84Hunks} from './helpers/consolidation84Remainder.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -271,4 +271,71 @@ test('TabelaReceber omitted sort props retain existing no-op guard; explicit sor
  const calls=[],current=componentHarness(file);
  const [table]=tables(current.component({...props,onSortChange:(...args)=>calls.push(args)}));table.props.onSortChange('valor','desc');
  assert.deepEqual(calls,[['valor','desc']]);
+});
+
+const portalDocuments = 'src/components/portal/DocumentosCliente.jsx';
+function documentAction(name, bindings) {
+ const [handler, duplicate] = find(read(portalDocuments), node =>
+  ts.isVariableDeclaration(node) && node.name.getText() === name);
+ assert.ok(handler);
+ assert.equal(duplicate, undefined);
+ return new Function(...Object.keys(bindings), handler + '; return ' + name)(...Object.values(bindings));
+}
+
+test('portal XML opens only a safe URL for the current client and reports missing XML', async () => {
+ const opened = [], errors = [];
+ const [guard] = find(read('src/lib/utils.js'), node =>
+  ts.isFunctionDeclaration(node) && node.name?.getText() === 'isSafeHttpUrl');
+ const isSafeHttpUrl = new Function(guard.replace('export ', '') + '; return isSafeHttpUrl')();
+ const download = documentAction('handleDownloadNFe', {
+  clienteId: 'client-a', buildPortalDocumentoLinks, isSafeHttpUrl,
+  window: {open: (...args) => opened.push(args)}, toast: {error: message => errors.push(message)},
+ });
+ for (const nfe of [
+  {id: 'invoice', cliente_id: 'client-a'},
+  {id: 'invoice', cliente_id: 'client-b', xml_url: 'https://example.invalid/invoice.xml'},
+  {id: 'invoice', cliente_id: 'client-a', xml_url: 'data:text/plain,synthetic'},
+ ]) await download(nfe);
+ assert.deepEqual(opened, []);
+ assert.equal(errors.length, 3);
+ assert.equal(errors[0], 'XML não disponível');
+ await download({id: 'invoice', cliente_id: 'client-a', xml_url: 'https://example.invalid/invoice.xml'});
+ assert.deepEqual(opened, [['https://example.invalid/invoice.xml', '_blank', 'noopener,noreferrer']]);
+});
+
+test('portal PIX refuses blank or foreign data before touching the clipboard', async () => {
+ const copied = [], errors = [], requested = [];
+ const title = {id: 'title', cliente_id: 'client-a'};
+ let returned = {...title, cliente_id: 'client-b', pix_copia_cola: 'synthetic-foreign'};
+ const copy = documentAction('handleCopiarPix', {
+  clienteId: 'client-a', assertPortalTituloDoCliente,
+  emitirSegundaVia: {mutateAsync: async row => { requested.push(row); return returned; }},
+  navigator: {clipboard: {writeText: async value => copied.push(value)}},
+  toast: {error: message => errors.push(message), success: () => {}},
+ });
+ await copy({...title, cliente_id: 'client-b'});
+ await copy({...title, pix_copia_cola: '   '});
+ await copy(title);
+ returned = title;
+ await copy(title);
+ assert.deepEqual(copied, []);
+ assert.deepEqual(requested, [title, title]);
+ assert.equal(errors.length, 4);
+ await copy({...title, pix_copia_cola: 'synthetic-existing'});
+ assert.deepEqual(copied, ['synthetic-existing']);
+});
+
+test('portal document context rejects a changed session before fetching the linked client', async () => {
+ const [query, duplicate] = find(read(portalDocuments), node =>
+  ts.isPropertyAssignment(node) && node.name.getText() === 'queryFn'
+    && node.getText().includes('base44.auth.me()'));
+ assert.ok(query);
+ assert.equal(duplicate, undefined);
+ const resolve = new Function('sessionUser', 'authLoading', 'authError', 'base44',
+  'return ({' + query + '}).queryFn')(
+  {id: 'session-a'}, false, null, {
+   auth: {me: async () => ({id: 'session-b'})},
+   entities: {Cliente: {filter: () => assert.fail('Should not query a changed session')}},
+  });
+ await assert.rejects(resolve, /Sessão do portal alterada/);
 });
