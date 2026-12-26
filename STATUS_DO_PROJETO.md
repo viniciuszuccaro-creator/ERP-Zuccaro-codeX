@@ -19003,3 +19003,14 @@ Correção no existente: `mapRegiaoToForm` + versão `updated_at ?? updated_date
 Próximo independente (sem esperar leitores): continua matriz — HistóricoProdutos ainda `filterInContext("Pedido")` em HTTP; OperadorCaixa/CondicaoComercialForm sem reopen canônico. Coordenar leitores com Codex quando publicar.
 (Atualizado 2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #563
+
+## Notas preservadas da PR #563
+## CURSOR — WizardEtapa1Cliente escopo (2026-11-05 America/Sao_Paulo)
+| **Branch / PR** | `cursor/comercial-wizard-etapa1-scope-392b` = **#563** |
+| **Tip CI** | **`302c0fc80`** · **CI SUCCESS** 6/6 (push+PR) |
+| **Código** | ParametroOrigem via filterInContext; Cliente endereços via getInContext; sem initialData:[]; KPI ≠ 0 canais |
+| **Testes** | `comercial-wizard-etapa1-scope` **5 PASS** |
+| **Fila** | #554–#562/#564 SUCCESS · FF #401 aguarda Codex |
+| Fora | merge/deploy · VPS · seed |
