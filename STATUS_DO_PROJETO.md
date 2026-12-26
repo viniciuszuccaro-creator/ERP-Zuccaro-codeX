@@ -1,1139 +1,734 @@
-## LOTE CURSOR — Pedido Entrega endereço fail-closed (pós margem UI) (2026-09-29T22:15Z)
+## CURSOR — padrão azul Comercial tip `7d068dbb` (2026-10-09T11:45Z)
 
 | Campo | Valor |
 |---|---|
-| Choice | **A** Entrega vs Retirada toggle fail-closed — ENTREGA exige Local/Obra com endereço confirmado; incompleto bloqueia Salvar; Retirada não exige |
-| Branch | `cursor/comercial360-onda5-entrega-address-failclosed-392b` |
-| Base | `origin/cursor/comercial360-onda4-margem-ui-failclosed-392b` tip `3e668170` (#157) |
-| Tip | feat `aad233b1` · branch HEAD após docs |
-| Draft PR | **pendente** — ManagePullRequest indisponível; `gh pr create` 403 write. Abrir: https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda4-margem-ui-failclosed-392b...cursor/comercial360-onda5-entrega-address-failclosed-392b?expand=1 |
-| Escopo | `resolveDeliveryAddressUiState` blockSave na ENTREGA sem seleção/incompleto; painel `PedidoCanonicoPanel` visível na Entrega + Alert required; meta `entregaAddressRequiredFailClosed`; **sem migration** |
-| Meta | `entregaAddressRequiredFailClosed` + preserva **Pedido backend HTTP is active** |
-| Testes | local-obra UI **13/13** + frontend-integration **2/2**; runtime09 **4/4**; runtime08c **6/6**; runtime07b **13/13**; `git diff --check` PASS |
-| Colisão | anexos #59–62; CreditPort/#63–67 mig 032; sem Codex/#104/#48; sem merge/VPS; sem 025–028 |
-| Próximo | **B** Data de Entrega do Cliente UI gate (required when Entrega) **ou** multi-select stub fail-closed **ou** CostPort BFF / PDF-anexos sem colidir |
+| tip | `7d068dbb` · PR #257 |
+| browser | Comercial 10×blue PASS · Financeiro CR≠Régua PASS |
+| #255 | MERGED `99ee35b0` (inalterado funcionalmente) |
+| evidência | `browser-azul-comercial-7d068dbb-20261009.txt` |
+| próximo | merge #257 → rebuild main |
 
-Arquivos: `comercialClienteLocalObraHttpUiPolicy.js`, `PedidoCanonicoPanel.jsx`, `server/src/api/router.ts`, `tests/comercial-cliente-local-obra-http-ui-policy.test.js`, `tests/pedido-frontend-integration.test.js`, `server/tests/runtime07b.test.ts`, `server/tests/runtime08c-orcamento-http.test.ts`, `server/tests/runtime09-pedido-http.test.ts`, `STATUS_DO_PROJETO.md`, `docs/HANDOFF_ATUAL.md`.
-
-Diagnóstico: tip já tinha resumo de endereço pós-seleção, mas ENTREGA sem Local/Obra não bloqueava Salvar (`blockSave:false`) e o painel só aparecia após seleção — gap Onda 5 “endereço confirmado para Entrega”.
-
----
-
-## LOTE CURSOR — margem mínima UI fail-closed (pós crédito UI) (2026-09-29T22:00Z)
+## CURSOR — #255 MERGED + validação main `99ee35b0` (2026-10-09T11:05Z)
 
 | Campo | Valor |
 |---|---|
-| Choice | **A** Margem mínima UI display/gate Orçamento/Pedido — CostPort snapshot explícito; fail-closed sem migration |
-| Branch | `cursor/comercial360-onda4-margem-ui-failclosed-392b` |
-| Base | `origin/cursor/comercial360-onda4-credito-ui-failclosed-392b` tip `9e342c32` (#156) |
-| Tip | `bf901ddc` (feat `a5de9c28`) |
-| Draft PR | **#157** — ManagePullRequest indisponível neste subagent; `gh pr create` 403 write. Abrir: https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda4-credito-ui-failclosed-392b...cursor/comercial360-onda4-margem-ui-failclosed-392b?expand=1 |
-| Escopo | `comercialMargemAlcadaUiPolicy` (paridade micros/#47); wire `OrcamentosTab`+`PedidoCanonicoPanel` (Alert + Salvar gate); `formatComercialHttpError` → `MARGEM_ALCADA_DENIED`; meta `margemAlcadaUiFailClosed` + note; **sem migration**; sem inventar custo |
-| Meta | `margemAlcadaUiFailClosed` + preserva **Pedido backend HTTP is active** |
-| Testes | `comercial-margem-alcada-ui-policy` + list-http-ui (MARGEM map) + runtime08c/09 meta **PASS**; `git diff --check` |
-| Colisão | B tipo comercial (sem campo / mig 026); C histórico Pedido já no tip; D WhatsApp share stub adiado; anexos #59–62; sem Codex/#104/#48; sem merge/VPS; sem 025–028 |
-| Próximo | CostPort real no BFF (custo na UI sem inventar) **ou** CreditPort/#63–67 com mig 032 **ou** PDF/anexos sem colidir #59–62 |
+| #255 | MERGED `99ee35b0` · implantado · browser Central360/Cadastros/Financeiro PASS |
+| visual | padrão azul Cadastros + CR green ≠ Régua violet travados em teste |
+| AGENTS | §14.1 exemplos ≠ operacional/legado; lista vazia ≠ reseed |
+| coordenação | #254 Codex (contexto/sessão); Legado staging privado |
+| evidências | `deploy-255-main-99ee35b0-20261009.txt`, `browser-255-main-99ee35b0-20261009.txt`, `ref-visual-azul-financeiro-20261009.txt` |
+| próximo | aguardar/apoiar #254 sem overlap de arquivos; ETL legado só em staging |
 
-Arquivos: `comercialMargemAlcadaUiPolicy.js`, `comercialListHttpUiPolicy.js`, `OrcamentosTab.jsx`, `PedidoCanonicoPanel.jsx`, `server/src/api/router.ts`, `tests/comercial-margem-alcada-ui-policy.test.js`, `server/tests/runtime08c-orcamento-http.test.ts`, `server/tests/runtime09-pedido-http.test.ts`, `server/tests/runtime07b.test.ts`, `STATUS_DO_PROJETO.md`, `docs/HANDOFF_ATUAL.md`.
-
-Diagnóstico: backend CostPort/#47 já no tip; UI adiada por “sem custo inventado”. Gate espelha desconto: sem snapshot → skip; com `custo_unitario`/lookup explícito abaixo da mínima → exige `aprovar` e bloqueia Salvar; HTTP 403 mapeado.
-
----
-
-## LOTE CURSOR — Pedido crédito UI fail-closed (pós dirty-abandon) (2026-09-29T21:50Z)
+## CURSOR — DetalhesCliente→Central360 entry tip `b2ce9611` (2026-10-09T10:36Z)
 
 | Campo | Valor |
 |---|---|
-| Choice | **A** Pedido crédito validation UI fail-closed — limite/disponível/bloqueio + Salvar gate |
-| Branch | `cursor/comercial360-onda4-credito-ui-failclosed-392b` |
-| Base | `origin/cursor/comercial360-onda4-dirty-abandon-392b` tip `6ace0c1e` |
-| Tip | `641d04f8` (`641d04f886e35c422bfd34af528137723b883684`) |
-| Draft PR | **#156** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/156 |
-| Escopo | `evaluatePedidoCreditoUiGate` + `resolvePedidoCreditoSnapshot` / `canAprovarCreditoPedido` em `pedidoFaturamentoPolicy`; melhora `ValidacaoCredito`; wire `PedidoCanonicoPanel` (display + disable/guard Salvar); meta note; **sem migration** (não copia 032/#67) |
-| Meta | `UI crédito Pedido fail-closed` + preserva **Pedido backend HTTP is active** |
-| Testes | `pedido-faturamento-policy` + `pedido-frontend-integration` + `pedido-ui-policy` **20/20**; `git diff --check` PASS |
-| Colisão | #63–#67 CreditPort/UI/mig 032 NÃO rebased (só patterns); anexos #59–62; margem CostPort backend já no tip — UI margem sem custo inventado (adiada); sem Codex/#104/#48; sem merge/VPS; sem 025–028 |
-| Próximo | CreditPort backend (#63/#67) quando migration 032 autorizada **ou** margem UI se cost snapshot na UI **ou** Onda 4 PDF/anexos sem colidir #59–62 |
+| objetivo | Fechar FAIL_NAV UI Central360 via entrada V24 |
+| tip / PR | `b2ce9611` · [#255](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/255) |
+| mudança | `cliente-detalhes-360` → `openWindow(DetalhesCliente)` + Central360 |
+| CI | PASS |
+| implantado | `b2ce9611` erp-dev · rollback `pre-spa-login-20261009-101703` · flag CLIENTE_360=true |
+| browser | **PASS** detalhes-360+painel 360 · Carregar mais UI NO_BUTTON_MAYBE_EOF · API paginação PASS |
+| testes | 8/8 `comercial-clientes-tab-v24` (incl. regressão integrada #251+#252) |
+| #251+#252 | concluídos em main `d6cca4c2` |
+| pendência | merge #255 → main + rebuild no SHA de merge |
+| próximo | merge #255; depois programa canônico (Codex reserva outbox) |
 
-Arquivos: `pedidoFaturamentoPolicy.js`, `ValidacaoCredito.jsx`, `PedidoCanonicoPanel.jsx`, `server/src/api/router.ts`, `tests/pedido-faturamento-policy.test.js`, `tests/pedido-frontend-integration.test.js`, `tests/pedido-ui-policy.test.js`, `STATUS_DO_PROJETO.md`, `docs/HANDOFF_ATUAL.md`.
+## CURSOR — #251+#252 em main `d6cca4c2` (2026-10-09T10:10Z)
 
-Diagnóstico: tip sem CreditPort/`comercialCreditoPolicy`; #64 só exibia ValidacaoCredito sem bloquear Salvar. Gate UI reusa `evaluatePedidoCredito`; snapshot Prefer ClienteEmpresa.limite_* (padrão #67) senão condicao_comercial; porta/campo ausente não inventa nem bloqueia; CreditPort explícito null ou limite insuficiente → blockSave sem `aprovar-credito`.
-
----
-
-## LOTE CURSOR — dirty form abandon fail-closed (pós-#151 network-retry) (2026-09-29T21:40Z)
-
-| Campo | Valor |
-|---|---|
-| Choice | **Onda 4** Dirty form abandon — beforeunload + confirm ao fechar dialog/navegar; dirty\|simulacaoDirty; fail-closed (sem perda silenciosa) |
-| Branch | `cursor/comercial360-onda4-dirty-abandon-392b` |
-| Base | `origin/cursor/comercial360-onda3-network-retry-392b` tip `6218511a` (#151) |
-| Tip | `089795f1` (`089795f1438cb35f6902b91385d24825883f1141`) · feat `b7352fa8` |
-| Draft PR | **#154** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/154 |
-| Escopo | Helpers em `comercialListHttpUiPolicy` (`isComercialFormDirtyForAbandon`, `confirmComercialFormAbandon`, `resolveComercialFormDialogOpenChange`, `bindComercialFormBeforeUnload`); wire `OrcamentosTab`+`PedidoCanonicoPanel`; meta note; sem migration |
-| Meta | `form dirty abandon fail-closed` + preserva **Pedido backend HTTP is active** |
-| Testes | `comercial-list-http-ui-policy` **25/25**; `git diff --check` PASS |
-| Colisão | alçada #138 já completa (sem 2º commit); margem #47; PDF/anexos #52–62; stack #126–#151; sem Codex/#104/#48; sem merge/VPS; sem 025–028 |
-| Próximo | Onda 4 restante: PDF/anexos só se não duplicar #59–#62 **ou** crédito UI **ou** margem pós-#47 |
-
-Arquivos: `comercialListHttpUiPolicy.js`, `OrcamentosTab.jsx`, `PedidoCanonicoPanel.jsx`, `server/src/api/router.ts`, `tests/comercial-list-http-ui-policy.test.js`, `STATUS_DO_PROJETO.md`, `docs/HANDOFF_ATUAL.md`.
-
-Diagnóstico: beforeunload+confirm existiam só com `dirty` form e `window.confirm` inline; Escape/overlay e `simulacaoDirty` podiam perder rascunho. Extraído policy fail-closed compartilhada e Dialog onOpenChange controlado.
-
----
-
-## LOTE CURSOR — offline/network retry list/masters/simular (pós-#150 a11y-live) (2026-09-29T19:06Z)
-
-| Campo | Valor |
-|---|---|
-| Choice | **B** Offline/network retry — banner + Retry explícito em list/masters/simular (rede/5xx); reusa `formatComercialHttpError`; fail-closed (sem empty silencioso); 4xx sem retry |
-| Branch | `cursor/comercial360-onda3-network-retry-392b` |
-| Base | `origin/cursor/comercial360-onda3-a11y-live-392b` tip `33c3b456` (#150) |
-| Tip | `050e8eff` (`050e8eff3a8d854995c97ef35e7f1c114c5145e1`) · feat `93bf4b56` |
-| Draft PR | **#151** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/151 |
-| Escopo | `isComercialRetryableHttpError` + `buildSimularHttpErrorBannerText`; Retry gated em list/masters; banner simular reinvoca `runSimularVenda`; wire `OrcamentosTab`+`PedidoCanonicoPanel`; meta note; sem migration |
-| Meta | `retry rede/5xx` + preserva **Pedido backend HTTP is active** |
-| Testes | `comercial-list-http-ui-policy` **22/22**; `orcamento-ui-policy` **16/16**; `pedido-ui-policy` **25/25**; `git diff --check` PASS |
-| Colisão | margem #47; PDF/anexos #52–62; stack #126–#150; sem Codex/#104/#48; sem merge/VPS; sem 025–028 |
-| Próximo | Margem UI **pós-#47** **ou** Onda 4 slice sem 025–028 |
-
-Arquivos: `comercialListHttpUiPolicy.js`, `OrcamentosTab.jsx`, `PedidoCanonicoPanel.jsx`, `server/src/api/router.ts`, `tests/comercial-list-http-ui-policy.test.js`, `STATUS_DO_PROJETO.md`, `docs/HANDOFF_ATUAL.md`.
-
-Diagnóstico: list/masters já tinham Retry em todo erro; simular só toast. Agora Retry só rede/5xx; simular ganha banner fail-closed que reinvoca a mesma ação.
-
----
-
-## LOTE CURSOR — a11y aria-live + item aria-invalid + action labels (pós-#149 inactive master) (2026-09-29T18:57Z)
-
-| Campo | Valor |
-|---|---|
-| Choice | **A** a11y — aria-live polite/assertive em banners/list errors; aria-invalid+aria-describedby em linhas inválidas; nomes acessíveis Simular/Salvar/Cancelar/Resumo/Converter; helpers em `comercialListHttpUiPolicy` |
-| Branch | `cursor/comercial360-onda3-a11y-live-392b` |
-| Base | `origin/cursor/comercial360-onda3-inactive-master-picker-392b` tip `50dc8b5c` (#149) |
-| Tip | `291164d5` (`291164d53711245f67f311f0d80daf059b22d21c`) · feat `aaa96026` |
-| Draft PR | **#150** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/150 createPullRequest 403 — [compare](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-inactive-master-picker-392b...cursor/comercial360-onda3-a11y-live-392b?expand=1) base `#149` |
-| Escopo | helpers a11y + wire `OrcamentosTab`+`PedidoCanonicoPanel`; meta note; sem migration; sem lib a11y nova |
-| Meta | a11y note + preserva **Pedido backend HTTP is active** |
-| Testes | `comercial-list-http-ui-policy` **19/19**; `orcamento-ui-policy`+`pedido-ui-policy` **25/25**; `git diff --check` PASS |
-| Colisão | B offline retry (Retry já existe nos banners — próximo polish); margem #47; PDF/anexos #52–62; stack #126–#149; sem Codex/#104/#48; sem merge/VPS; sem 025–028 |
-| Próximo | Offline/network retry banner polish **ou** margem UI **pós-#47** **ou** Onda 4 slice sem 025–028 |
-
-Arquivos: `comercialListHttpUiPolicy.js`, `OrcamentosTab.jsx`, `PedidoCanonicoPanel.jsx`, `server/src/api/router.ts`, `tests/comercial-list-http-ui-policy.test.js`, `STATUS_DO_PROJETO.md`.
-
-Diagnóstico: #148 já tinha `aria-invalid` parcial nas linhas; faltavam aria-live nos banners/list errors, aria-describedby ligando hint→campo, e aria-label estável nas ações canônicas. Extraído em helpers testáveis no UiPolicy existente.
-
----
-
-## LOTE CURSOR — inactive master picker keep-current (pós-#148 item-line) (2026-09-29T18:55Z)
-
-| Campo | Valor |
-|---|---|
-| Choice | **C** Soft-delete/inactive master picker — esconde Condicao/Tabela/Produto/ClienteEmpresa inativos exceto seleção atual (ghost+snapshot); fail-closed |
-| Branch | `cursor/comercial360-onda3-inactive-master-picker-392b` |
-| Base | `origin/cursor/comercial360-onda3-item-line-validation-392b` tip `c38a768d` (#148 CI SUCCESS) |
-| Tip | `8729e1c8` (`8729e1c86f73ea34c6f44d9f3ff474c51d7bef36`) · feat `b08dcb10` |
-| Draft PR | **#149** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/149 createPullRequest 403 — [compare](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-item-line-validation-392b...cursor/comercial360-onda3-inactive-master-picker-392b?expand=1) base `#148` |
-| Escopo | `filterActiveMasterRowsKeepingSelection` + labels `(inativo)` + hint UI; wire `OrcamentosTab`+`PedidoCanonicoPanel`; meta note; sem migration |
-| Meta | `inactiveMasterPickerFailClosed` + note preserva **Pedido backend HTTP is active** |
-| Testes | `comercial-list-http-ui-policy` **15/15**; `git diff --check` PASS |
-| Colisão | B ConfirmDialog cancel já existe (#135); A a11y parcial (aria-invalid linhas); margem #47; PDF/anexos #52–62; stack #126–#148; sem Codex/#104/#48; sem merge/VPS; sem 025–028 |
-| Próximo | Margem UI **pós-#47** **ou** a11y aria-live/labels polish **ou** Onda 4 slice sem 025–028 |
-
-Arquivos: `comercialListHttpUiPolicy.js`, `OrcamentosTab.jsx`, `PedidoCanonicoPanel.jsx`, `server/src/api/router.ts`, `tests/comercial-list-http-ui-policy.test.js`, `STATUS_DO_PROJETO.md`.
-
-Diagnóstico: list HTTP já filtra `ativo:true` e normalizers descartam inativos; edição com FK inativa sumia do Select. Maior polish seguro independente pós-#148 (B já ConfirmDialog; A parcial).
-
----
-
-## LOTE CURSOR — item-line validation qtd/preço fail-closed (pós-#147 resumo texto) (2026-09-29T18:45Z)
-
-| Campo | Valor |
-|---|---|
-| Choice | **B** Item line validation UX — quantidade/preço >0 fail-closed antes de simular/salvar; mensagens claras; reusa forms Orçamento/Pedido |
-| Branch | `cursor/comercial360-onda3-item-line-validation-392b` |
-| Base | `origin/cursor/comercial360-onda3-pedido-resumo-texto-392b` tip `0e7111af` (#147) |
-| Tip | `fdbfce92` (`fdbfce9256518818c3f9c7f5c948bdff4bac7f25`) · feat `6c3587a2` |
-| Draft PR | **#148** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/148 — ManagePullRequest indisponível; `gh pr create` 403. Abrir: https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-pedido-resumo-texto-392b...cursor/comercial360-onda3-item-line-validation-392b?expand=1 |
-| Escopo | `calculateItem` exige preço >0; `collectItemLineIssues`/`evaluateItemLinesGate`; wire `OrcamentosTab`+`PedidoCanonicoPanel` (alertas linha + disable Salvar/Simular); meta note; sem migration |
-| Meta | note + `Pedido backend HTTP is active` |
-| Testes | `orcamento-ui-policy`+`pedido-ui-policy`+simulacao/alcada/list/pedido-frontend **71/71**; `git diff --check` PASS |
-| Colisão | margem #47 OPEN; PDF/anexos #52–62; stack #126–#147; a11y A (Radix Escape já); C histórico Pedido já exibe `history`; sem Codex/#104/#48; sem merge/VPS; sem 025–028 |
-| Próximo | Margem UI **pós-#47** **ou** a11y Escape/focus polish **ou** Onda 4 slice sem 025–028 |
-
-Arquivos: `orcamentoUiPolicy.js`, `pedidoUiPolicy.js`, `OrcamentosTab.jsx`, `PedidoCanonicoPanel.jsx`, `server/src/api/router.ts`, `tests/orcamento-ui-policy.test.js`, `tests/pedido-ui-policy.test.js`, `STATUS_DO_PROJETO.md`.
-
-Diagnóstico: emptyItem inicia `preco_unitario:'0'`; UI engolia erro de `calculateItem`; save só falhava no toast genérico. Maior polish seguro independente pós-#147.
-
----
-
-## OPINIÃO CURSOR — pós-#146 + resumo texto draft BLOCKED (2026-09-29T18:30Z)
-
-| PR/Branch | Tip | CI | Escopo |
+| Pacote | integrado | implantado | validado |
 |---|---|---|---|
-| #146 | `c1fdf63d` | stack | tenant cache |
-| `cursor/comercial360-onda3-pedido-resumo-texto-392b` | `2a76c8cc` | — | resumo texto fail-closed |
+| #251 | `96287638` | superseded por d6cca4c2 | Empresas/Financeiro/API 360 PASS |
+| #252 | **`d6cca4c2`** MERGED | **`d6cca4c2`** erp-dev | Novo Cliente Cadastros+Ações PASS |
+| #248/#249/#250 | MERGED via #251 | — | ancestrais OK |
 
-Próximo: margem UI pós-#47 **ou** Onda 4 sem 025–028. Sem merge/VPS.
+Rollback: `pre-spa-login-20261009-100721`. Flag CLIENTE_360=true.
+Evidências novas: `deploy-252-main-d6cca4c2-20261009.txt`, `browser-252-main-d6cca4c2-20261009.txt`, `deploy-251-main-96287638-20261009.txt`, `browser-251-main-96287638-20261009.txt`.
 
----
+### Próxima entrega (reservada Cursor)
+`cursor/comercial-detalhes-cliente-360-entry-392b` — wire `DetalhesCliente`+Central360 a partir do Visualizador/Comercial. ≠ Codex outbox.
 
-## LOTE CURSOR — Pedido/Orçamento resumo texto fail-closed (pós-#146 tenant-cache) (2026-09-29T18:29Z)
+## CURSOR — #251 MERGED+implantado `96287638` (2026-10-09T10:06Z)
 
-| Campo | Valor |
+| Fase | Estado |
 |---|---|
-| Choice | **A** Resumo texto read-only Pedido (+ Orçamento) a partir da entidade + snapshots; painel/janela texto imprimível; fail-closed se snapshots pós-031 incompletos; sem PDF novo |
-| Branch | `cursor/comercial360-onda3-pedido-resumo-texto-392b` |
-| Base | `origin/cursor/comercial360-onda3-tenant-cache-392b` tip `c1fdf63d` (#146) |
-| Tip | `b9bcbc00` (`b9bcbc005e7f818ff3c176544a336353103657a1`) · docs `2a76c8cc` (`2a76c8cc831b91ce3447eaff47f857beb4406674`) |
-| Draft PR | **#147** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/147 |
-| Abrir PR | https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-tenant-cache-392b...cursor/comercial360-onda3-pedido-resumo-texto-392b?expand=1 |
-| Push | `origin/cursor/comercial360-onda3-pedido-resumo-texto-392b` |
-| Escopo | Policy: `comercialDocumentoSnapshotGapHint` + `buildComercialDocumentoResumoTexto` / `resolveComercialResumoPreviewState` / `openComercialResumoTextoWindow`; wrappers Pedido; wire `PedidoCanonicoPanel` + `OrcamentosTab` (painel + copiar/imprimir texto); meta `textoResumoPreviewFailClosed`; sem migration |
-| Meta | `textoResumoPreviewFailClosed` + note preserva **Pedido backend HTTP is active** |
-| Testes | pedido/orcamento UI policy **21/21**; list/alcada/simulacao **44/44**; runtime07b+08c+09 **23/23**; server typecheck PASS; `git diff --check` PASS |
-| Colisão | margem #47 OPEN; anexos/PDF #52–#62 (não toca PDF); stack #126–#146; sem Codex/#104/#48; sem merge/VPS; sem 025–028 |
-| Próximo | Margem UI **pós-#47** **ou** Onda 4 slice sem 025–028 **ou** polish Comercial independente fora do stack |
+| implementado | #248+#249+#250 no merge-tree |
+| revisado | APROVAR COM RESSALVAS |
+| **integrado** | **`96287638` MERGED #251 → main** |
+| **implantado** | **`96287638`** erp-dev · flag CLIENTE_360=true · rollback `pre-spa-login-20261009-095826` |
+| **validado** | Playwright Empresas/Financeiro/sugestão PASS · API paginação/isolamento PASS · Central360 UI DetalhesCliente FAIL_NAV |
+| #248/#249/#250 | **MERGED** (ancestrais em main) |
+| #252 | rebase `d766e5df` · parecer APROVAR COM RESSALVAS · CI a correr |
 
-Arquivos: `orcamentoUiPolicy.js`, `pedidoUiPolicy.js`, `PedidoCanonicoPanel.jsx`, `OrcamentosTab.jsx`, `server/src/api/router.ts`, tests orcamento/pedido UI + runtime07b/08c/09, `STATUS_DO_PROJETO.md`, `docs/HANDOFF_ATUAL.md`.
+Evidências: `deploy-251-main-96287638-20261009.txt`, `browser-251-main-96287638-20261009.txt`.
+Próximo: merge/deploy #252; abrir consumidor DetalhesCliente se UI 360 for P0.
 
-Diagnóstico: após #146, maior gap seguro pedido pelo handoff — canônico sem resumo texto imprimível; legado `ImprimirPedido`/PDF Orçamento existem mas tarefa pede texto read-only com snapshots fail-closed, sem módulo PDF.
+## CURSOR — #252 rebase pós-#251 (2026-10-09T10:03Z)
 
----
-
-## LOTE CURSOR — tenant cache fail-closed (pós-#145 list-search) (2026-09-29T18:30Z)
-
-| Campo | Valor |
+Branch `cursor/comercial-clientes-tab-v24-392b` · rebase `origin/main` `96287638` (#251 MERGED).
+| Fase | Estado |
 |---|---|
-| Choice | **C** Troca de tenant limpa form/list cache comercial fail-closed |
-| Branch | `cursor/comercial360-onda3-tenant-cache-392b` |
-| Base | `origin/cursor/comercial360-onda3-list-search-392b` tip `73279042` (#145) |
-| Tip | `c484194d` (`c484194df2ea9c3a115dcbc5ad11383114086962`) |
-| Draft PR | **#146** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/146 |
-| Abrir PR | https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-list-search-392b...cursor/comercial360-onda3-tenant-cache-392b?expand=1 |
-| Push | `origin/cursor/comercial360-onda3-tenant-cache-392b` |
-| Escopo | Policy: `clearComercialHttpCacheOnTenantSwitch` + reset Orçamento/Pedido (descarta dirty/diálogos/snapshots sem prompt); wire `OrcamentosTab` + `PedidoCanonicoPanel`; meta `tenantCacheFailClosed`; sem migration |
-| Meta | `tenantCacheFailClosed` + note preserva **Pedido backend HTTP is active** |
-| Testes | comercial-list-http-ui-policy **14/14**; orcamento/alcada/simulacao/pedido UI **61/61**; runtime07b+08c+09 **23/23**; server typecheck PASS; `git diff --check` PASS |
-| Colisão | A duplicar sem endpoint; B print legado; margem #47 OPEN; anexos/PDF #52–#62; stack #126–#145; sem Codex/#104/#48; sem merge/VPS; sem 025–028 |
-| Próximo | Margem UI **pós-#47** **ou** Onda 4 slice sem 025–028 **ou** polish independente (imprimir/resumo texto Pedido canônico) |
+| implementado | ClientesTab V24 + Ações Rápidas fail-closed + `cliente-novo` |
+| revisado | **APROVAR COM RESSALVAS** (rebase obrigatório — feito) |
+| overlap #251 | só STATUS/HANDOFF (runtime NONE) |
+| CI | a correr pós-push |
+| implantado | não |
+| validado | testes focados + browser a seguir |
 
-Arquivos: `comercialListHttpUiPolicy.js`, `OrcamentosTab.jsx`, `PedidoCanonicoPanel.jsx`, `server/src/api/router.ts`, tests list/orcamento + runtime07b/08c/09, `STATUS_DO_PROJETO.md`, `docs/HANDOFF_ATUAL.md`.
+≠ Codex outbox/legado.
 
-Diagnóstico: A (duplicar) sem endpoint/UI — inventaria módulo. B (imprimir) já existe em legado `ImprimirPedido`; canônico sem print mas colide com superfície anexos/PDF. **C** maior gap seguro: useEffect de tenant só fechava diálogos e deixava form/dirty/editing/histórico/snapshots de outro tenant + cache React Query cruzado.
+## CURSOR — #251 parecer publicado + fechamento (2026-10-09T09:55Z)
 
----
-
-## LOTE CURSOR — list search/filter fail-closed (pós-#144) (2026-09-29T18:20Z)
-
-| Campo | Valor |
+| Item | Valor |
 |---|---|
-| Choice | **A** Orçamento/Pedido list search/filter: empty busca ≠ HTTP error; queryKey groupId+empresaId+filters; sanitize/normalize via `comercialListHttpUiPolicy`; 403/5xx permanece banner de erro |
-| Branch | `cursor/comercial360-onda3-list-search-392b` |
-| Base | `origin/cursor/comercial360-onda3-simular-dirty-392b` tip `01ee61de` (#144) |
-| Tip | `dbe72104` (`dbe7210426534a2f6571b2a1dfaf25d68d712648`) |
-| Draft PR | BLOCKED createPullRequest — compare: https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-simular-dirty-392b...cursor/comercial360-onda3-list-search-392b?expand=1 |
-| Abrir PR | https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-simular-dirty-392b...cursor/comercial360-onda3-list-search-392b?expand=1 |
-| Push | `origin/cursor/comercial360-onda3-list-search-392b` |
-| Escopo | Extrai sanitize/normalize/buildParams/queryKey/empty-message na policy existente; wire `OrcamentosTab` + `PedidoCanonicoPanel`; meta `listSearchFilterFailClosed`; sem migration |
-| Meta | `listSearchFilterFailClosed` + note preserva **Pedido backend HTTP is active** |
-| Testes | comercial-list-http-ui-policy **11/11**; orcamento/alcada/simulacao/pedido UI **58/58**; runtime07b+08c+09 **23/23**; server typecheck PASS; `git diff --check` PASS |
-| Colisão | empty≠error base #136; dirty #144; margem #47 OPEN; anexos/PDF #52–#62; sem Codex/#104/#48; sem merge/VPS; sem 025–028 |
-| Próximo | Margem UI **pós-#47** **ou** Onda 4 slice sem 025–028 **ou** polish independente fora do stack |
+| tip branch | `6ed9e7dc` |
+| runtime | `dd13fb5f` |
+| parecer | **APROVAR COM RESSALVAS** → `docs/vps/evidence/parecer-251-dd13fb5f-20261009.txt` |
+| CI | PASS |
+| overlap #252 | só STATUS/HANDOFF (runtime disjunto) |
+| merge main | em curso |
+| PR body GitHub | tentativa update; se BLOCKED, este handoff é canônico |
 
-Arquivos: `comercialListHttpUiPolicy.js`, `OrcamentosTab.jsx`, `PedidoCanonicoPanel.jsx`, `server/src/api/router.ts`, tests list/orcamento + runtime07b/08c/09, `STATUS_DO_PROJETO.md`, `docs/HANDOFF_ATUAL.md`.
+## CURSOR — #251 CLIENTE_360 ON + validação (2026-10-09T09:43Z)
 
-Diagnóstico de escolha: #136 cobria empty≠error básico; faltava sanitize/normalize de filtros, queryKey com filters na policy, empty message filtrado vs sem filtro no Pedido, e meta `listSearchFilterFailClosed` — maior gap seguro pós-#144 sem tocar #47/#52–#62.
-
----
-
-## LOTE CURSOR — simular-venda dirty-state fail-closed (pós-#143) (2026-09-29T18:05Z)
-
-| Campo | Valor |
+| Item | Valor |
 |---|---|
-| Choice | **A** Simular-venda dirty-state: limpa preview/agenda ao mudar condição/itens/promo; exige re-simular antes de salvar (fail-closed UI+tests) |
-| Branch | `cursor/comercial360-onda3-simular-dirty-392b` |
-| Base | `origin/cursor/comercial360-onda3-delivery-address-392b` tip `4777b4fb` (#143) |
-| Tip | `9d5235bf` feat / docs tip `1eee761b` (`1eee761bb41e5ea2dc100d1576814a4404381b87`) |
-| Draft PR | **#144** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/144 createPullRequest — compare: https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-delivery-address-392b...cursor/comercial360-onda3-simular-dirty-392b?expand=1 |
-| Abrir PR | https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-delivery-address-392b...cursor/comercial360-onda3-simular-dirty-392b?expand=1 |
-| Push | `origin/cursor/comercial360-onda3-simular-dirty-392b` |
-| Escopo | Flag `simulacaoDirty` + gate Salvar em Orçamento/Pedido; invalidação só em campos de preço (não observações/Local/Obra); banner dirty; meta `simulacaoDirtyFailClosed`; sem migration |
-| Meta | `simulacaoDirtyFailClosed` + note preserva **Pedido backend HTTP is active** |
-| Testes | comercial-simulacao-ui-policy **17/17 PASS**; orcamento/list/alcada/pedido UI **35/35 PASS**; runtime07b+08c+09 **23/23 PASS**; server typecheck PASS; `git diff --check` PASS |
-| Colisão | B list empty≠error já #136; C masters banner #140; delivery #143; margem #47 OPEN; anexos/PDF #52–#62; sem Codex/#104/#48; sem merge/VPS; sem 025–028 |
-| Próximo | Margem UI **pós-#47** **ou** Onda 4 slice sem 025–028 **ou** polish independente fora do stack |
+| código implantado | **`dd13fb5f`** |
+| flag | `VITE_ERP_HTTP_CLIENTE_360=true` (após prova Auth supabase_user) |
+| spa_asset | `index-B0gNWKWR.js` |
+| browser Central360 | **PASS** (visível) |
+| carregar mais UI | NO_BUTTON_MAYBE_EOF nesta vista; API limit/offset já PASS |
+| sugestão UI Novo | BLOCKED_NAV no path Cadastros headless → lote indep. [#252](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/252) |
+| branch tip docs | `3e0d61dd`+ |
+| merge main | **não** |
+| PRs redundantes #248/#249/#250 | manter abertas até merge #251; inventário no handoff anterior |
 
-Arquivos: `comercialSimulacaoUiPolicy.js`, `OrcamentosTab.jsx`, `PedidoCanonicoPanel.jsx`, `server/src/api/router.ts`, tests simulacao + runtime07b/08c/09, `STATUS_DO_PROJETO.md`, `docs/HANDOFF_ATUAL.md`.
+Evidências: `deploy-251-c360-flag-on-dd13fb5f-20261009.txt`, `browser-251-c360-flag-on-dd13fb5f-20261009.txt`.
 
-Diagnóstico de escolha: limpeza de preview já existia, mas **Salvar seguia liberado** sem re-simular — maior gap seguro pós-#143. B/C já cobertos no stack.
+## CURSOR — #251 continuidade (2026-10-09T09:39Z)
 
----
-
-## LOTE CURSOR — delivery Local/Obra address summary fail-closed (pós-#142) (2026-09-29T17:55Z)
-
-| Campo | Valor |
+| Fase | SHA / estado |
 |---|---|
-| Choice | **B** Resumo de endereço Local/Obra após seleção (fail-closed se HTTP get falhar) |
-| Branch | `cursor/comercial360-onda3-delivery-address-392b` |
-| Base | `origin/cursor/comercial360-onda3-parcela-schedule-ui-392b` tip `d7871c23` (#142) |
-| Tip | `d65d9618` (`d65d961891b84a04e8146b2f76179d02814c0673`) — docs tip `207c26cc`+ |
-| Draft PR | BLOCKED createPullRequest — compare: https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-parcela-schedule-ui-392b...cursor/comercial360-onda3-delivery-address-392b?expand=1 |
-| Abrir PR | https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-parcela-schedule-ui-392b...cursor/comercial360-onda3-delivery-address-392b?expand=1 |
-| Push | `origin/cursor/comercial360-onda3-delivery-address-392b` |
-| Escopo | Pedido canônico: após Local/Obra, `getLocal`/`getObra` (+ getLocal do principal) montam resumo; erro/loading bloqueia Salvar; listagem Local/Obra 403/5xx ≠ empty; reusa clients nested; sem migration |
-| Meta | `deliveryAddressSummaryFailClosed` + note preserva **Pedido backend HTTP is active** |
-| Testes | comercial-cliente-local-obra UI/client + pedido/list/simulação — **46/46 PASS**; runtime07b+08c+09 — **23/23 PASS**; `server` typecheck PASS; `git diff --check` PASS |
-| Colisão | A search/filter e C simular dirty já cobertos no stack #126–#142; margem #47 OPEN; anexos/PDF #52–#62; sem Codex/#104/#48; sem merge/VPS; sem 025–028 |
-| Próximo | Margem UI **pós-#47** **ou** Onda 4 slice sem 025–028 **ou** polish independente fora do stack |
+| branch tip | `8ad3cdbd` |
+| **implantado** | **`dd13fb5f`** erp-dev (asset `index-CMrmwZdE.js`) |
+| CI | PASS tip `8ad3cdbd` + `dd13fb5f` |
+| revisado | **APROVAR COM RESSALVAS** (parecer SHA final `dd13fb5f`; docs `8ad3cdbd` sem runtime) |
+| integrado | PR #251 aberta; **não** merged em main |
+| validado tip implantado | Playwright revalidação 2026-10-09: Empresas/Financeiro PASS; sugestão UI BLOCKED_NAV; 360 UI oculta (flag off) |
+| Auth prova CLIENTE_360 | `/api/v1/meta` → `auth.mode=supabase_user` · `browserLogin=true` · `central360ReadModel=true` · env=dev **PASS** |
+| PR body update | **BLOCKED** ManagePullRequest (repo rename) + `gh pr edit` (integration sem write) — corpo canônico neste handoff |
 
-Arquivos: `comercialClienteLocalObraHttpUiPolicy.js`, `PedidoCanonicoPanel.jsx`, `server/src/api/router.ts`, tests local-obra UI + runtime07b/08c/09, `STATUS_DO_PROJETO.md`, `docs/HANDOFF_ATUAL.md`.
-
-Diagnóstico de escolha: **A** listagem Orçamento/Pedido já tem filtros server-side + `queryKey` com filtros+tenant + empty≠error (`comercialListHttpUiPolicy` / #136). **C** botão Simular + invalidação dirty (limpa preview ao mudar condição/itens/promo) já no stack pós-#116/#130/#142. **B** era o maior gap seguro: pickers Local/Obra existiam sem resumo de endereço pós-seleção.
-
----
-
-## LOTE CURSOR — parcela schedule preview fail-closed (pós-#140) (2026-09-29T17:45Z)
-
-| Campo | Valor |
+### Inventário incorporado (#248/#249/#250 → #251)
+| Origem | Arquivos runtime |
 |---|---|
-| Choice | **A** Parcela schedule preview UI após simular-venda / resolução de condição |
-| Branch | `cursor/comercial360-onda3-parcela-schedule-ui-392b` |
-| Base | `origin/cursor/comercial360-onda3-masters-banner-392b` tip `f5009c7c` (#140) |
-| Tip | `ad927286` (`ad927286f533379abd7c7aa5abe70a2ac4354193`) — docs tip `bc5c4595`+ |
-| Draft PR | **#142** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/142 createPullRequest — compare: https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-masters-banner-392b...cursor/comercial360-onda3-parcela-schedule-ui-392b?expand=1 |
-| Abrir PR | https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-masters-banner-392b...cursor/comercial360-onda3-parcela-schedule-ui-392b?expand=1 |
-| Push | `origin/cursor/comercial360-onda3-parcela-schedule-ui-392b` |
-| Escopo | Agenda read-only do servidor (ordem/dias/%/valor/vencimento) após simular; template #/dias/% pós-condição; fail-closed se agenda ausente/inválida; reusa `comercialParcelaSchedulePolicy` via resposta simular; `OrcamentosTab` + `PedidoCanonicoPanel`; sem migration |
-| Meta | `parcelaSchedulePreviewFailClosed` + note preserva **Pedido backend HTTP is active** |
-| Testes | comercial-simulacao-ui-policy 15/15; orcamento+pedido UI 32/32; list-http-ui 8/8; runtime07b 13/13; runtime08c+09 10/10; `git diff --check` PASS |
-| Colisão | B convert UX já em #133/#134; margem #47 OPEN; anexos/PDF #52–#62; sem Codex/#104/#48; sem merge/VPS; sem 025–028 |
-| Próximo | Margem UI **pós-#47** **ou** Onda 4 slice sem 025–028 |
+| #249 | `Empresas.jsx`, `EmpresaSwitcher.jsx`, `input.jsx`, `localBase44Client.js`, `erpHttpSession.js`, `useContextoVisual.jsx`, `LaunchpadCard.jsx`, `ModulosGridFinanceiro.jsx`, `CaixaCentralLiquidacao.jsx`, `WindowModal.jsx`, `authSessionService.ts` + testes |
+| #248 | `clienteSugestaoVinculoUi.js`, `CadastroClienteCompleto.jsx`, `httpApiClient.js` (sugestaoVinculo) + teste UI |
+| #250 | `CentralCliente360Panel.jsx`, `centralCliente360Pagination.js`, `httpApiClient.js` (offsets), Dockerfile/compose flag, runtime test paginação |
 
-Arquivos: `comercialSimulacaoUiPolicy.js`, `OrcamentosTab.jsx`, `PedidoCanonicoPanel.jsx`, `server/src/api/router.ts`, tests simulacao + runtime07b/08c/09, `STATUS_DO_PROJETO.md`.
+Antes de fechar #248/#249/#250: merge #251 → main e confirmar ancestrais no tip merged.
 
----
+### Lote indep. reservado (≠ #251)
+Branch `cursor/comercial-clientes-tab-v24-392b` — `ClientesTab.jsx` → Visualizador V24 (Cadastros); `AcoesRapidasGlobal.jsx` data-action; **não** edita arquivos do #251.
 
-## LOTE CURSOR — masters picker loading/error banner fail-closed (pós-#139) (2026-09-29T17:35Z)
+≠ Codex outbox/legado/#236.
 
-| Campo | Valor |
+## CURSOR — pacote #251 implantado+validado `dd13fb5f` (2026-10-08T21:01Z)
+
+| Fase | Estado |
 |---|---|
-| Choice | **C** Condicao/Tabela/Produto (+Cliente) HTTP picker loading + error banner fail-closed |
-| Branch | `cursor/comercial360-onda3-masters-banner-392b` |
-| Base | `origin/cursor/comercial360-onda3-snapshot-reload-392b` tip `3da72df5` (#139) |
-| Tip | `ec9dcb21` (`ec9dcb210e3adafb6b2929b68122ae7eb2f0c605`) |
-| Draft PR | **#140** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/140 — ManagePullRequest indisponível; `gh pr create` → `Resource not accessible by integration (createPullRequest)` |
-| Abrir PR | https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-snapshot-reload-392b...cursor/comercial360-onda3-masters-banner-392b?expand=1 |
-| Push | `origin/cursor/comercial360-onda3-masters-banner-392b` |
-| Escopo | Pickers Cliente/Condição/Produto/Tabela nunca empty silencioso em 403/5xx; loading placeholder; banner + retry na lista e no formulário; Salvar bloqueado enquanto masters loading/erro; sem migration |
-| Meta | `mastersPickerFailClosed` + note preserva **Pedido backend HTTP is active** |
-| Testes | comercial-list-http-ui-policy + condicao/tabela/produto/orcamento/pedido UI — **46/46 PASS**; runtime07b+08c+09 meta — **23/23 PASS**; `git diff --check` PASS |
-| Colisão | Sem Codex/#104/#48; sem merge/VPS; sem 025–028; EXECUCAO_PARALELA + Regra-Mãe |
-| Próximo | Margem UI **pós-#47** **ou** Onda 4 slice sem 025–028 |
+| implementado | merge-tree #248 `bdf54b86` + #249 `4ab97760` + #250 `49e677ce` |
+| revisado | **APROVAR COM RESSALVAS** |
+| integrado | PR [#251](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/251) tip `dd13fb5f` (não merged em main) |
+| **implantado** | **`dd13fb5f`** erp-dev (antes `54b9f9d0`) |
+| **validado** | Playwright Empresas/Financeiro PASS · API paginação/sugestão/isolamento PASS |
+| flag CLIENTE_360 | `false` — UI 360 oculta; API central-360 testada |
+| rollback | `pre-spa-login-20261008-204827` · backup `pre-gate-e-20261008-204826.sql` |
 
-Arquivos: `comercialListHttpUiPolicy.js`, `OrcamentosTab.jsx`, `PedidoCanonicoPanel.jsx`, `server/src/api/router.ts`, tests list-policy + runtime07b/08c/09, `STATUS_DO_PROJETO.md`.
+Evidências: `docs/vps/evidence/deploy-251-integra-dd13fb5f-20261008.txt`, `browser-251-integra-dd13fb5f-20261008.txt`.
+Pendência: UI Novo Cliente sugestão (BLOCKED_NAV headless); merge em main após aprovação humana.
 
----
+## CURSOR — parecer integração #251 (2026-10-08T20:45Z)
 
-## LOTE CURSOR — snapshot reload pós-save (pós-#138) (2026-09-29T17:25Z)
-
-| Campo | Valor |
+| Item | Valor |
 |---|---|
-| Choice | **B** Pedido/Orçamento reload after save prova snapshots (condição/promo/tabela) — A colide com #47 margem/CostPort aberto |
-| Branch | `cursor/comercial360-onda3-snapshot-reload-392b` |
-| Base | `origin/cursor/comercial360-onda3-alcada-ui-failclosed-392b` tip `90a76433` (#138) |
-| Tip | `953ca272` (`953ca272e365dbd22aff22d823065c67425e9b67`) — feat `0acbec43` |
-| Draft PR | **#139** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/139 `gh pr create` → `Resource not accessible by integration (createPullRequest)`; ManagePullRequest indisponível |
-| Abrir PR | https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-alcada-ui-failclosed-392b...cursor/comercial360-onda3-snapshot-reload-392b?expand=1 |
-| Push | `origin/cursor/comercial360-onda3-snapshot-reload-392b` |
-| Escopo | Após create/update, formulário permanece aberto e recarrega snapshots persistidos (condição+tabela+promo); badges Persistido; sem migration |
-| Meta | note preserva **Pedido backend HTTP is active** |
-| Testes | `node --test` policies simulacao/orcamento/pedido/condicao/tabela — **45/45 PASS** |
-| Colisão | A) margem UI → #47 OPEN CostPort; anexos/PDF #52–#62; sem Codex/#104/#48; sem merge/VPS; sem 025–028 |
-| Próximo | Margem UI **pós-#47** **ou** masters loading/error banner (C) **ou** Onda 4 slice sem 025–028 |
+| branch | `cursor/cliente360-cadfin-integra-392b` |
+| tip | `100cf997` |
+| PR | [#251](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/251) |
+| parecer | **APROVAR COM RESSALVAS** (revisão independente) |
+| CI | em andamento |
+| implantado | **não** |
+| validado | **não** |
+| flag CLIENTE_360 | `false` no deploy |
 
-Arquivos: `comercialSimulacaoUiPolicy.js`, `orcamentoUiPolicy.js`, `pedidoUiPolicy.js`, `OrcamentosTab.jsx`, `PedidoCanonicoPanel.jsx`, tests simulacao/orcamento/pedido.
+Ressalvas baixas: reset paginação via useEffect (sem vazamento cross-tenant); EmpresaSwitcher fallback HTTP sem groupId; Empresas FE sem usePermissions (pré-existente). Sem auto-mescla. Deploy DEV seguro após CI verde com flag off.
 
----
+## CURSOR — pacote integração #248+#249+#250 (2026-10-08T20:55Z)
 
-## OPINIÃO CURSOR — #138 tip + escolha B snapshot-reload (2026-09-29T17:25Z)
+| PR | tip | neste branch |
+|---|---|---|
+| #249 Empresas/Financeiro | `4ab97760` | merge |
+| #248 sugestão UI | `bdf54b86` | merge |
+| #250 Central 360 página+reset | `49e677ce` | merge |
+| main base | `6ff6b0f2` | |
+| erp-dev atual | `54b9f9d0` | **≠** pacote — deploy pendente |
 
-| PR | Tip | CI | Escopo |
+Testes pré-push: UI página 3/3 · runtime central360 5/5 · (suite integração a seguir). ≠ Codex outbox/legado.
+
+## CURSOR — #250 reset escopo + flag CLIENTE_360 (2026-10-08T20:45Z)
+
+| Fase | Estado |
+|---|---|
+| implementado | reset `blockLimits` em troca cliente/grupo/empresa/ator/sessão; helpers scope; ARG/compose `VITE_ERP_HTTP_CLIENTE_360` opt-in; runtime 7 locais limit/offset |
+| integrado | **não** (PR #250 aberta; pacote com #248/#249 em andamento) |
+| implantado | **não** |
+| validado testes | UI 3/3 · runtime central360 5/5 PASS |
+| flag VPS | default `false` (só true após prova supabase_user em DEV) |
+
+≠ #248/#249 · ≠ Codex outbox/legado.
+
+## CURSOR — lote Central 360 paginação blocos (2026-10-08T20:20Z)
+
+Branch `cursor/comercial360-onda3-central360-pagina-392b` · base main.
+Reusa `central360` HTTP com `*_limit`/`*_offset`; UI "Carregar mais" por bloco; remove `slice(0,5)` morto.
+≠ #248/#249 · ≠ Codex outbox/legado.
+
+## CURSOR — pacote #248/#249 + lote Central360 página (2026-10-08T20:17Z)
+
+| item | tip | integrado | implantado | validado |
+|---|---|---|---|---|
+| #249 | `54b9f9d0` | PR aberta | erp-dev atual | browser PASS |
+| #248 | `bdf54b86` | PR CI PASS | temporário; restaurado #249 | API/bundle PASS; UI Novo BLOCKED_NAV |
+| lote indep. | Central360 paginação blocos | a abrir | — | — |
+
+## CURSOR — #249 validado browser `1e691933` (2026-10-08T20:08Z)
+
+Browser PASS: switcher · save/reopen · CNPJ origem · Caixa. Evidência `docs/vps/evidence/browser-249-empresas-save-1e691933-20261008.txt`.
+
+## CURSOR — #249 Empresas save implantado `1e691933` (2026-10-08T20:04Z)
+
+| item | tip | estado |
+|---|---|---|
+| [#249](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/249) SPA/Financeiro/Empresas | `1e691933` | **implantado+validado** browser PASS |
+| [#248](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/248) sugestão UI | `bdf54b86` | CI PASS; aguarda browser pós-deploy |
+
+## CURSOR — CI verde #248/#249 (2026-10-08T17:33Z)
+
+| PR | Tip CI | frontend/backend |
+|---|---|---|
+| [#248](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/248) sugestão UI | `bdf54b86` | **PASS** |
+| [#249](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/249) SPA/Financeiro/Empresas | tip branch incl. `9c19da80` | **PASS** |
+| implantado erp-dev | `b81bc1cd` | — |
+
+Aguarda review/merge. Persistência save Empresa segue BLOCKED.
+
+## CURSOR — tip implantado `b81bc1cd` (2026-10-08T17:30Z)
+
+| Pacote | Tip | PR | Estado |
 |---|---|---|---|
-| #138 | `90a76433` | pendente | alçada desconto UI fail-closed |
-| próximo | `cursor/comercial360-onda3-snapshot-reload-392b` | — | Reload pós-save prova snapshots round-trip |
+| SPA UI + Financeiro + Empresas | **`b81bc1cd`** implantado erp-dev | [#249](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/249) | Caixa/CR/CP/Conciliação/Lote/Cartões PASS; Empresas lista PASS; save Empresa BLOCKED local |
+| Onda 3 sugestão UI + race | `bdf54b86` | [#248](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/248) | testes 5/5; aguarda CI/merge |
+| Legado destino | tip `fff3abc8` · main `6ff6b0f2` | — | contratos #113/#246/#245; sem reprocessar backup |
+| rollback | `pre-spa-login-20261008-173140` | — | |
 
-Diagnóstico: #47 (margem CostPort) ainda OPEN — UI margem adiada. Reload após save era gap: form fechava e não mostrava snapshots persistidos. Sem migration. EXECUCAO_PARALELA + Regra-Mãe.
+Evidências: `docs/vps/evidence/browser-financeiro-pos-caixa-9b2c9b63-20261008.txt`, `browser-financeiro-caixa-08da3b8e-20261008.txt`, `browser-empresas-lista-empresa-2e50ee33-20261008.txt`.
 
----
+## CURSOR — Empresas lista no escopo empresa (2026-10-08T17:22Z)
 
-## LOTE CURSOR — tip alçada UI fail-closed (pós-#136) (2026-09-29T17:16Z)
+Causa: `filterInContext('Empresa', …, 'group_id')` + `getFiltroContexto('group_id')` sobrescrevia `group_id` com UUID da empresa → lista vazia sem Editar.
+Fix: `MASTER_GROUP_SET` em `useContextoVisual` (leitura só por groupId canônico) + `queryKey` `empresas-cadastro` com `groupIdCadastro`.
+Testes: empresas-dialog-edit + contexto-multiempresa-policy **17/17**.
+Branch `cursor/spa-ui-empresas-financeiro-clicks-392b` · PR **#249**. ≠ Codex #209 / outbox.
 
-| Campo | Valor |
-|---|---|
-| Tip | `dcde4cef` (`dcde4ceff12c9e027d57a282b27d5b571c7f07c7`) |
-| Branch | `cursor/comercial360-onda3-alcada-ui-failclosed-392b` |
-| Base | `#136` `2db1a38d` (`cursor/comercial360-onda3-list-failclosed-392b`) |
-| Draft PR | **#138** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/138 — ManagePullRequest indisponível; `gh pr create` → `Resource not accessible by integration (createPullRequest)` |
-| Abrir PR | https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-list-failclosed-392b...cursor/comercial360-onda3-alcada-ui-failclosed-392b?expand=1 |
-| Meta | note preserva **Pedido backend HTTP is active** |
-| Push | `origin/cursor/comercial360-onda3-alcada-ui-failclosed-392b` |
+## CURSOR — paralelo SPA UI + Onda 3 sugestão UI (2026-10-08T17:06Z)
 
----
-
-## OPINIÃO CURSOR — #136 tip + alçada UI fail-closed (2026-09-29T17:15Z)
-
-| PR | Tip | CI | Escopo |
+| Pacote | Branch | SHA tip | Estado |
 |---|---|---|---|
-| #136 | `2db1a38d` | pendente | List HTTP fail-closed + update CANCELADO |
-| próximo | `cursor/comercial360-onda3-alcada-ui-failclosed-392b` | — | Desconto alçada UI fail-closed + save idempotency |
+| SPA UI + Caixa Button | `cursor/spa-ui-empresas-financeiro-clicks-392b` | `9b2c9b63` | **implantado** erp-dev · PR **#249** · Caixa/CR/CP/Conciliação/Lote/Cartões PASS |
+| Onda 3 sugestão vínculo UI | `cursor/comercial360-onda3-sugestao-ui-392b` | `ce99d428` | implementado; PR **#248** draft |
 
-Diagnóstico: Onda 4 anexos/PDF já em PRs abertos #52–#62 — **não reimplementar**. Escolha: alçada desconto UI fail-closed (backend #46 já merged; UI só badge de simulação). Sem migration. Sem Codex/#104/#48. Sem merge/VPS.
+PR #248: https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/248  
+PR #249: https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/249  
+Evidência Financeiro: `docs/vps/evidence/browser-financeiro-caixa-08da3b8e-20261008.txt`.  
+Legado: destino tip `08da3b8e` + main `6ff6b0f2` (#113/#246/#245); sem reprocessar backup.
 
----
+## CURSOR — SPA UI empresas/financeiro `677b1ab1` (2026-10-08)
 
-## LOTE CURSOR — Desconto alçada UI fail-closed (pós-#136) (2026-09-29T17:15Z)
+| Fase | Estado |
+|---|---|
+| implementado | `51d11e75` → `677b1ab1` → `11fd3510` (branch `cursor/spa-ui-empresas-financeiro-clicks-392b`) |
+| integrado | **não** (ManagePullRequest indisponível — abrir PR manual) |
+| **implantado** | `11fd3510` erp-dev (rebuild API+web) |
+| auth session cnpj | **PASS** digits=14 CPA+3Z |
+| browser listagem Empresas + cores Financeiro | **PASS** |
+| browser seletor/Editar/close | PARTIAL (overlays Chrome; handlers no bundle) |
+| rollback | `pre-spa-login-20261008-161558` |
+| backup | `pre-gate-e-20261008-154546.sql` sha256=`ceb97054…` |
 
-| Etapa | Estado |
-| --- | --- |
-| Choice | **Desconto alçada UI fail-closed** (+ trava save anti duplo-clique) — anexos/PDF colidem com #52–#62; margem #47 em stack separada |
-| Implementado | **SIM** — `comercialDescontoAlcadaUiPolicy`; Alert + Salvar disabled; create sem autoaprovação; HTTP `DESCONTO_ALCADA_DENIED` mapeado; meta `descontoAlcadaUiFailClosed` / `saveIdempotency`; note + **Pedido backend HTTP is active** |
-| Testado | **SIM** — comercial-desconto-alcada-ui-policy 13/13; comercial-list-http-ui-policy 6/6; runtime08c 6/6; runtime09-pedido-http 4/4 (arquivo completo 10/10); `git diff --check` PASS |
-| Mesclado | **NÃO** |
-| Implantado VPS | **NÃO** |
-| Base | `#136` tip `2db1a38d` (`cursor/comercial360-onda3-list-failclosed-392b`) |
-| Branch | `cursor/comercial360-onda3-alcada-ui-failclosed-392b` |
-| Draft PR | **#143** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/143 — abrir via compare: https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-list-failclosed-392b...cursor/comercial360-onda3-alcada-ui-failclosed-392b?expand=1 |
-| Meta | note preserva **Pedido backend HTTP is active** + descontoAlcadaUiFailClosed / saveIdempotency |
-| Coordenação | Sem Codex/#104/#48; sem merge/VPS; EXECUCAO_PARALELA + Regra-Mãe; sem migrations 025–028 (sem migration neste lote) |
+Evidência: `docs/vps/evidence/browser-spa-ui-677b1ab1-20261008.txt`.
+PR: https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/new/cursor/spa-ui-empresas-financeiro-clicks-392b
+Próximo: merge PR → validação humana seletor/Editar; PATCH `/api/v1/empresas` fica pendente (não criado sem autorização).
 
-### Arquivos
+## CURSOR — validação login API pós-secrets (2026-10-08)
 
-- `src/components/comercial/comercialDescontoAlcadaUiPolicy.js` (novo — espelho UI da política #46)
-- `src/components/comercial/OrcamentosTab.jsx` / `PedidoCanonicoPanel.jsx`
-- `src/components/comercial/comercialListHttpUiPolicy.js` (map DESCONTO_ALCADA_DENIED)
-- `server/src/api/router.ts` (meta + note)
-- `tests/comercial-desconto-alcada-ui-policy.test.js`
-- `tests/comercial-list-http-ui-policy.test.js`
-- `server/tests/runtime08c-orcamento-http.test.ts` / `runtime09-pedido-http.test.ts` / `runtime07b.test.ts`
+| Fase | Estado |
+|---|---|
+| implantado | `68c311cc` |
+| login API | **PASS** 200 (secrets Environment) |
+| CPA/3Z IDs | CPA=`cccccccc-…` · 3Z=`c2c2c2c2-…` (mesmo group) |
+| isolamento pedidos | **PASS** CPA 0 ≠ 3Z 3 |
+| sugestao-vinculo #113 | **PASS** 200 + mescla proibida |
+| browser UI Cadastros/Financeiro | superseded por seção `677b1ab1` acima |
 
-### Próximo
+Evidência: `docs/vps/evidence/browser-api-login-68c311cc-20261008.txt`.
 
-Margem preview persistência de exibição (após #47 na stack) **ou** Onda 4 anexos/PDF só se stack #52+ mergear. Sem merge/VPS.
+## CURSOR — #113 Onda 3 sugestão vínculo (2026-10-08T15:09Z)
 
----
+| Fase | SHA |
+|---|---|
+| implementado | `502122bc` |
+| **integrado** | `68c311cc` MERGED #113 |
+| **implantado** | `68c311cc` VPS |
+| validado rota | `GET .../sugestao-vinculo` → **401** sem token (não 404) |
+| validado CPA/3Z browser | BLOCKED `ERP_DEV_LOGIN_*` |
 
-## LOTE CURSOR — tip list-failclosed (draft PR #136) (2026-09-29T17:06Z)
+Evidência: `docs/vps/evidence/deploy-113-main-68c311cc-20261008.txt`. Rollback `pre-spa-login-20261008-150832`.
+Contém também #246 Financeiro UX + #245 nginx 404-all.
+
+## CURSOR — #246 integrado+implantado `64301fdb` (2026-10-08T15:01Z)
+
+| Fase | SHA |
+|---|---|
+| implementado | `3faa46ff` |
+| **integrado** | `64301fdb` MERGED #246 |
+| **implantado** | `64301fdb` VPS rebuild |
+| validado health/snapshots | sim |
+| validado CPA/3Z browser | BLOCKED `ERP_DEV_LOGIN_*` |
+
+Evidência: `docs/vps/evidence/deploy-246-main-64301fdb-20261008.txt`. Rollback `pre-spa-login-20261008-150055`.
+
+## CURSOR — Onda 3 sugestão vínculo #113 (2026-10-08)
+
+| Item | Valor |
+|---|---|
+| Branch | `cursor/comercial360-onda3-sugestao-vinculo-4a49` |
+| Base | main `64301fdb` (#246+#245 integrados) |
+| Escopo | `GET /api/v1/clientes/sugestao-vinculo` — documento no Grupo; sem mescla; sem CRM HTTP |
+| Testes | `runtime-onda3-cliente-sugestao-vinculo` |
+| ≠ | outbox · Legado · top-produtos · CRM canônico |
+
+## Comercial 360 / Onda 3 — sugestão de vínculo (2026-09-29)
+
+- Leitura `GET /api/v1/clientes/sugestao-vinculo` no `ClienteService` existente. Não cria cliente, não mescla e não abre CRM HTTP.
+- Grupo compartilha o mestre; outro grupo e cliente inativo devolvem `sem_match`. Sem `visualizar`, 403. Duplicata no create continua 409.
+- Auditoria `possible_duplicate` com documento mascarado. Teste `runtime-onda3-cliente-sugestao-vinculo.test.ts` PASS; regressão Central 360 4/4 PASS.
+- CRM canônico permanece BLOCKED. Sem migration, merge ou VPS.
+
+## CURSOR — #246 Financeiro scope + stale cancel (2026-10-08)
+
+| Fase | Estado |
+|---|---|
+| implementado | `cancelFinanceiroQueriesOnScopeSwitch` + reset CR/CP/Caixa/Cartões/Conciliação/Lote |
+| integrado | PR #246 (rebase main `dd6c211d`) — CI a correr |
+| implantado | **não** (aguardar merge) |
+| validado VPS browser | BLOCKED `ERP_DEV_LOGIN_EMAIL` + `ERP_DEV_LOGIN_PASSWORD` |
+
+Testes focados empresa-switch **7/7**. ≠ outbox/legado/#245.
+
+## CURSOR — fases #245 reconciliadas (2026-10-08T14:52Z)
+
+| Fase | SHA | Nota |
+|---|---|---|
+| implementado | `542be525` | nginx regex 404 |
+| **integrado** | `dd6c211d` | MERGED #245 → main |
+| **implantado** | `dd6c211d` | VPS rebuild pós-merge |
+| validado health/snapshots | sim | 404 `base44-local-*.json` |
+| validado CPA/3Z browser | **não** | secrets login ausentes |
+
+Evidência: `docs/vps/evidence/reconcile-245-main-vps-dd6c211d-20261008.txt`.
+Rollback: `pre-spa-login-20261008-145118`.
+
+## CURSOR — Cadastros ↔ Financeiro ↔ troca de empresa (2026-10-08)
+
+Agente: lote pós-deploy independente (≠ outbox / legado / #245 snapshots).
+
+| Item | Valor |
+|---|---|
+| Branch | `cursor/cadastros-financeiro-empresa-ux-392b` |
+| Base | main `fa868f82` (rebase) |
+| Gap | scope fraco Financeiro; seleção residual CR/CP; Caixa/Cartões/Conciliação/Liquidação lote; título "Sessão inválida" no login |
+| Fix | `buildFinanceiroQueryScopeKey` + reset títulos; wire CaixaCentral/Cartoes/Conciliacao/LiquidacaoEmLote; App título "Entrar no ERP" |
+| Testes | financeiro-empresa-switch-ux + launchpad + snapshot-guard → **18/18** focados |
+| PR | a publicar neste push |
+| Deploy VPS | **não** (código UX); runtime VPS = `542be525` (#245 nginx) |
+
+
+## CURSOR — deploy erp-dev `542be525` nginx 404-all (2026-10-08)
+
+| Fase | Estado |
+|---|---|
+| integrado | PR #245 (draft) |
+| **implantado** | **sim** — rebuild spa-login `542be525` |
+| snapshots | **404** todos `base44-local-*.json` (HTTPS) |
+| browser CPA/3Z | BLOCKED sem ERP_DEV_LOGIN_* |
+
+Evidência: `docs/vps/evidence/deploy-542be525-snapshot-404-all-20261008.txt`.
+
+## CURSOR — nginx 404 para todos base44-local-*.json (2026-10-08)
+
+Agente: validação pós-deploy erp-dev `85049afd` encontrou gap: só `snapshot`/`core-snapshot` retornavam 404; `clientes`/`produtos`/`empresas` ainda HTTP 200 + HTML SPA.
+
+| Item | Valor |
+|---|---|
+| Branch | `cursor/spa-snapshot-paths-404-all-392b` |
+| Gap | `try_files` mascarava ausência de dumps legados |
+| Fix | `location ~ ^/base44-local-[^/]+\.json$` → 404 JSON |
+| Testes | `public-snapshot-exposure-guard` **5/5** |
+| Deploy VPS | após merge/CI — rebuild web |
+
+**≠** lote Financeiro UX / outbox / legado.
+
+
+## COORDENAÇÃO CURSOR → LEGADO — implantado=`9a277011` (2026-10-08 pós-deploy)
+
+Chat: [ERP ZUCCARO - CODEX/CURSOR](bc-d973626e-1060-4071-a25a-6a549769392b)
+Agente Legado: [Legado: versão implantada](bc-4427c136-a373-5bb6-83b8-ffa135fdb2d9)
+PR: [#211](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/211)
 
 | Campo | Valor |
 |---|---|
-| Tip | `3880793b` (`3880793be2e741e2320fd25469d3c59ce3b7063f`) |
-| Branch | `cursor/comercial360-onda3-list-failclosed-392b` |
-| Base | `#135` `5b559c9a` (`cursor/comercial360-onda3-pedido-cancel-392b`) |
-| Draft PR | **#136** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/136 — ManagePullRequest indisponível; `gh pr create` → `Resource not accessible by integration (createPullRequest)` |
-| Abrir PR | https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-pedido-cancel-392b...cursor/comercial360-onda3-list-failclosed-392b?expand=1 |
-| Meta | note preserva **Pedido backend HTTP is active** |
-| Push | `origin/cursor/comercial360-onda3-list-failclosed-392b` |
+| **Versão efetivamente implantada em erp-dev** | **`9a277011`** (não mais NONE) |
+| Imagens | `erp-api-dev` / `erp-web-dev` rebuild **2026-10-08T13:34Z** |
+| Smoke VPS | health/ready/web **200** · `auth.mode=supabase_user` · meta **ERP-RUNTIME-08B** |
+| Snapshots JSON públicos | **AUSENTES** (SPA HTML fallback ~1958B; 0 arquivos no nginx) |
+| Contratos no destino | #231 snapshots · #226 Cadastros Organizacional · #225 Financeiro · #203/#237 outbox · #239 troca empresa · #242 acesso VPS canônico |
+| Main GitHub tip | pode estar à frente só em docs (ex. `f6ec95bc`); **runtime VPS = `9a277011`** |
+| Flags Legado | `importAuthorized=false` · sintético ≠ importação · **não** alterar vínculos empresariais · mapper #48 intocado |
+| Checksum 153440Z | **UNVERIFIED** neste Cloud |
+| Contagens REAIS backup | **0** processadas neste agente |
+
+**HUMAN_NEXT (Legado — PC com HD):** somente verifier host-local — sem re-export/CADESP/transferência; sem tratar teste sintético como importação:
+```bash
+bash scripts/legado/executar-verifier-host-local.sh
+# ou: --reports-dir "D:/BACKUP ERP ANTIGO - CODEX/04_REPORTS"
+```
+Colar só `PASTE_TO_GIT_HOST_*` + JSON do verifier.
+
+**#211:** `gh pr edit` costuma falhar neste token — Cursor/humano: título `legado: erp-dev implantado=9a277011 — verifier host-local`; corpo = tabela acima + flags + HUMAN_NEXT verifier.
+
+### Histórico — versão implantada=NONE (pré-deploy, obsoleto)
+Antes do rebuild 13:34Z a VPS ainda estava em NONE (SPA last-mod 2026-09-27; snapshots HTTP 200; deploy BLOCKED SSH/MCP). Superseded pela seção acima.
+
+## CURSOR — validação pós-deploy `9a277011` (2026-10-08)
+
+| Item | Resultado |
+|---|---|
+| Versão VPS | **`9a277011`** implantada |
+| health/ready/web | **200** |
+| HTTPS meta | RUNTIME-08B · supabase_user |
+| Snapshots JSON | **ausentes** (HTML fallback 1958B; 0 arquivos) |
+| Browser CPA/3Z | em andamento (agente) |
+| Defeito tratado | nginx passa a **404** nos paths legados (não mascarar com SPA) |
+| Parecer Codex | #236 `6581cfec` — APROVAR runbook (sem rewrite) |
+| Evidência | `docs/vps/evidence/validacao-pos-deploy-9a277011-20261008.txt` |
+
+
+## ACESSO VPS CANÔNICO (2026-10-08)
+
+Contrato: `docs/OPERACAO_DEV_VPS.md` § Acesso operacional Cursor/Codex.
+Secrets Environment: `ERP_DEV_VPS_SSH_PRIVATE_KEY` + `ERP_DEV_VPS_SSH_USER` (fora do Git).
+PubKey `erp-zuccaro-vps` + fingerprint documentados. Após operação VPS: HANDOFF + `docs/vps/evidence/` + push.
+
+## CURSOR — deploy erp-dev main `9a277011` (2026-10-08T13:35Z)
+
+| Fase | Estado |
+|---|---|
+| integrado | sim (main `9a277011`) |
+| **implantado** | **sim** — SPA/API rebuild em srv1982741 |
+| validado VPS (browser CPA/3Z) | **pendente** hard refresh + login real |
+| snapshots públicos JSON | **ausentes** (fallback HTML SPA; não os dumps) |
+
+- Backup: `pre-gate-e-20261008-133238.sql` · 845186 B · sha256 `1f1b55b2…` · evidence `docs/vps/evidence/pre-gate-e-backup-latest.txt`
+- Rollback: `erp-zuccaro-erp-api:pre-spa-login-20261008-133314` / `…-web:…`
+- Evidência: `docs/vps/evidence/deploy-main-9a277011-20261008.txt`
+- Contém: #231 #226 #225 #203 #237 #239
+
+**HUMAN_NEXT browser:** abrir https://erp-dev.cpaferroeaco.com.br/ com hard refresh → login → CPA/3Z → Cadastros Empresas → Financeiro.
+
+## CURSOR — UX troca de empresa fail-closed (2026-10-08)
+
+Agente: [Comercial UX empresa-switch](bc-5656ace2-6ada-57dc-87dd-81e7868ccc0c)
+PR: [#239](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/239) · tip pós-rebase main (#240)
+
+- Gap: troca de grupo/empresa fechava form sem zerar seleção em massa / isSaving / formKey.
+- Fix: `buildCadastroScopeSwitchReset` + effect `scopeKey` no VisualizadorUniversal.
+- Testes: `cadastros-empresa-edicao-load` **15/15** · CI SUCCESS.
+- ≠ outbox #237 / legado.
+
+## HISTÓRICO — Legado versão implantada=NONE (obsoleto) (2026-10-08)
+
+**Versão efetivamente implantada em erp-dev: NONE.** Main tem #231/#226/#225/#203/#237 no código; SPA last-mod 2026-09-27; snapshots HTTP 200; deploy BLOCKED (SSH/MCP). Legado: só verifier no PC com HD.
+
+## CODEX — Onda 15 outbox sem sucesso fake por omissão (2026-10-08)
+
+- #237 MERGED; parecer `docs/PARECER_CURSOR_OUTBOX_237_SHA_4dcc61b4.md`.
+
+## CURSOR — pacote frentes paralelas (2026-10-08)
+
+Chat: [ERP ZUCCARO - CODEX/CURSOR](bc-d973626e-1060-4071-a25a-6a549769392b)
+
+| Fase | Main (#231…#237) | Deploy erp-dev | Legado |
+|---|---|---|---|
+| integrado | **sim** | código em main | scripts |
+| implantado | **não** | **BLOCKED** SSH/MCP | não |
+| validado VPS | **não** | snapshots HTTP 200 | N/A |
+
+## CODEX — Onda 15 outbox sem sucesso fake por omissão (2026-10-08)
+
+- Default consumer `disabled`; #237 MERGED; parecer Cursor `docs/PARECER_CURSOR_OUTBOX_237_SHA_4dcc61b4.md`.
+
+## CODEX Comercial — follow-up #226/#203 (2026-10-07T20:50Z)
+
+Agente: [Comercial Cadastros Empresas](bc-55d5261f-d7a1-5e68-9b15-bd09a65ecb6a)
+
+| Item | Estado |
+|---|---|
+| #226 ⊇ #227/#228/#229 | **SIM** · visual≡save Organizacional · merge `6dfd39d2` |
+| #203 outbox | **MERGED** `2403586e` (tip `91675712`) · CI SUCCESS |
+| #227/#228/#229 | **arquivar** (conteúdo em #226); close negado à integration — HUMAN close |
+| Main | `2403586e` (#231+#226+#225+#233+#234+#203) |
+| Deploy erp-dev | ainda BLOCKED VPS MCP |
+
+## CODEX — #203 outbox rebase main pós-#226 (2026-10-07)
+
+| Campo | Valor |
+|---|---|
+| PR | https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/203 |
+| Base | main `5c81a542` (#231+#226+#225) |
+| Escopo | claim/lease outbox — ≠ Cadastros/Financeiro/Legado |
+| #226 | **MERGED** `6dfd39d2` / tip `5271da58` |
+| Pendência | publisher real BLOCKED |
+
+## LEGADO — follow-up verifier (2026-10-07T20:50Z)
+
+Agente: [Legado evidência ERP novo](bc-4427c136-a373-5bb6-83b8-ffa135fdb2d9)
+
+| Campo | Valor |
+|---|---|
+| Estado | **BLOCKED** — execução real não avançou |
+| Checksum | **UNVERIFIED** (`FOUND_EXPORT=NONE`) |
+| Tentativa Cloud | `executar-verifier-host-local.sh` exit 4 `LEGACY_HOST_REPORTS_DIR_NOT_FOUND` |
+| Host com backup | PC proprietário `D:\BACKUP ERP ANTIGO - CODEX\04_REPORTS` (não este Cloud) |
+| Workers | 0 · sem `usePrivateWorker` |
+| Contagens reais | **0** processadas |
+| Sintético (≠ efetivo) | staging 8→4/1/1/2 · vínculos 3/4 |
+| PR | [#211](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/211) tip remoto `66f0520f` |
+
+**HUMAN_NEXT (único bloqueio):** no PC com o HD → `bash scripts/legado/executar-verifier-host-local.sh` → colar saída sanitizada · ou `cursor worker start` nesse PC.
+
+Dados reais / credenciais: fora do GitHub.
+
+## TRÊS PACOTES — integrado em main (2026-10-07T20:45Z)
+
+Chat: [ERP ZUCCARO - CODEX/CURSOR](bc-d973626e-1060-4071-a25a-6a549769392b)
+Main tip: `e2c51d84` (#231 + #226 + #225).
+
+| Fase | #231 snapshots | #226 Cadastros | #225 Financeiro | Legado | erp-dev |
+|---|---|---|---|---|---|
+| implementado | sim | sim | sim | scripts/verifier | — |
+| revisado | sim | sim | parcial (fluxo real local) | UNVERIFIED cloud | — |
+| integrado | **MERGED** `c0efab11` | **MERGED** `6dfd39d2` | **MERGED** `e2c51d84` | — | código em main |
+| implantado | **não** | **não** | **não** | não | **BLOCKED** VPS MCP timeout; workers 0; sem SSH neste Cloud |
+| validado VPS | **não** — assets ainda HTTP 200 (~13.8MB / ~1.0MB) | **não** | **não** | N/A | RUNTIME-08B pré-promoção |
+| dados reais | — | — | — | **0** (BLOCKED host HD) | — |
+
+**Pendência concreta de implantar:** Hostinger VPS MCP `vps_virtual-machines_list` timeout (−32001); self-hosted workers = 0; sem chave SSH no ambiente Cloud. Autorização válida ≠ conexão efetiva.
+
+**Arquivar (não mergear):** #227, #228, #229. Lote indep. Comercial: #203. Auth local #230 ≠ Auth VPS.
+
+| Frente | Responsável | Próxima ação |
+|---|---|---|
+| CODEX Comercial | [bc-55d5261f](bc-55d5261f-d7a1-5e68-9b15-bd09a65ecb6a) | #203 outbox; confirmar arquive 227/8/9 |
+| CURSOR | este chat | desbloquear VPS (MCP/SSH/worker) → backup → build/promover main `e2c51d84` → validar CPA/3Z + financeiro + snapshots 404 |
+| CODEX Legado | [bc-4427c136](bc-4427c136-a373-5bb6-83b8-ffa135fdb2d9) | **BLOCKED** exit4 HD ausente; HUMAN_NEXT no PC com D: |
+
+## TRÊS PACOTES — pós-merge #231+#226 (2026-10-07)
+
+| Fase | #231 | #226 Cadastros | #225 Financeiro | Legado | erp-dev |
+|---|---|---|---|---|---|
+| implementado | sim | sim | launchpad + fluxo real | scripts | — |
+| revisado | sim | sim | parcial | UNVERIFIED cloud | — |
+| integrado | **MERGED** `c0efab11` | **MERGED** `6dfd39d2` | tip rebase (este) | — | parcial em main |
+| implantado | não | não | não | não | MCP timeout |
+| validado VPS | pendente | pendente | pendente | N/A | RUNTIME-08B; snapshots HTTP 200 |
+| dados reais | — | — | — | pendente host | — |
+
+Ordem restante: merge **#225** → deploy com backup/rollback. Arquivar #227/#228/#229.
+
+## CURSOR — Financeiro #225 rebase pós-#226 (2026-10-07)
+
+- Integra main com #231+#226. Launchpad + fluxo real multiempresa preservados.
+- Veredito: **APROVAR/merge #225** após CI tip. Validação erp-dev pendente (deploy BLOCKED MCP).
+
+## CURSOR — Financeiro #225 fluxo real (2026-10-07)
+
+- Teste `financeiro-contexto-fluxo-real`: ContaReceber isolada empresa A/B via localBase44.
+- Grant plano 15 cards + granular. **Não** equivale a validação erp-dev.
+
+## CODEX — coordenação #231 snapshots (2026-10-07)
+
+| Campo | Valor |
+|---|---|
+| Estado | **MERGED** `c0efab11` |
+| Guard | `tests/public-snapshot-exposure-guard.test.js` |
+| Histórico | runbook separado — sem rewrite |
+| erp-dev | ainda HTTP 200 nos snapshots até deploy |
+
+## CODEX — #226 Cadastros (2026-10-07)
+
+**MERGED** `6dfd39d2`. Gate só `Cadastros.Organizacional`. Arquivar #227/#228/#229.
+
+## CURSOR — Financeiro estrutura / launchpad RBAC (2026-10-06)
+
+Helper `canViewFinanceLaunchpadModule` + ModuleTabs Financeiro. 15 submódulos. Fail-closed.
 
 ---
 
-> CI fix 2026-09-29T17:18Z: `sanitizeObservacoesText` sem regex C0 (eslint `no-control-regex`).
-
-## LOTE CURSOR — List fail-closed HTTP + update CANCELADO (pós-#135) (2026-09-29T17:05Z)
-
-| Etapa | Estado |
-| --- | --- |
-| Choice | **A** (+ **C**) — Pedido/Orçamento list empty-state HTTP fail-closed (403/5xx ≠ silent empty); queryKey groupId+empresaId; update bloqueado quando CANCELADO; observacoes sanitizadas no write; sem migration |
-| Implementado | **SIM** — `comercialListHttpUiPolicy`; painéis canônicos; schemas observacoes; meta `listFailClosed` / `updateBlockedWhenCancelled`; note + **Pedido backend HTTP is active** |
-| Testado | **SIM** — comercial-list-http-ui-policy + UI pedido/orc 23/23; runtime09 security+http 10/10; 08c http 6/6; runtime07b 13/13; `server:typecheck` PASS; `git diff --check` PASS |
-| CI | tip `3880793b` |
-| Mesclado | **NÃO** |
-| Implantado VPS | **NÃO** |
-| Base | `#135` tip `5b559c9a` (`cursor/comercial360-onda3-pedido-cancel-392b`) |
-| Branch | `cursor/comercial360-onda3-list-failclosed-392b` |
-| Draft PR | **#145** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/145 — abrir via compare: https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-pedido-cancel-392b...cursor/comercial360-onda3-list-failclosed-392b?expand=1 |
-| Meta | note preserva **Pedido backend HTTP is active** + listFailClosed / updateBlockedWhenCancelled / cancel+convert flags intactos |
-| Coordenação | Sem Codex/#104/#48; sem merge/VPS; EXECUCAO_PARALELA + Regra-Mãe; sem migrations 025–028 |
-
-### Arquivos (Cursor — lote pós-#135)
-
-- `src/components/comercial/comercialListHttpUiPolicy.js` (extração: resolveHttpListViewState / formatComercialHttpError / sanitizeObservacoesText)
-- `src/components/comercial/PedidoCanonicoPanel.jsx` / `OrcamentosTab.jsx`
-- `src/components/comercial/pedidoUiPolicy.js` / `orcamentoUiPolicy.js`
-- `server/src/repositories/pedidoTypes.ts` / `orcamentoTypes.ts` / `pedidoService.ts` (conversion observacoes)
-- `server/src/api/router.ts` (meta + note)
-- `tests/comercial-list-http-ui-policy.test.js` + ajustes UI policy
-- `server/tests/runtime09-pedido-security.test.ts` / `runtime09-pedido-http.test.ts` / `runtime08c-orcamento-http.test.ts` / `runtime07b.test.ts`
+## CODEX — #231 na base deste merge (2026-10-07)
 
-### Escopo
-
-- Listagem HTTP: `isError` → erro + retry; nunca empty em 403/5xx/rede; masters.isError banner; queryKey com groupId+empresaId.
-- Pedido update após CANCELADO → 409 `PEDIDO_STATE_CONFLICT` (simetria cancel).
-- Observações: strip controles/`<>`/javascript no payload UI e Zod write.
-- Sem migration; sem Codex/#104/#48; sem merge/VPS.
-
-### Próximo item independente restante
-
-- Onda 4 slice sem colisão 025–028 (anexos/PDF/versão se 032+ ou sem migration); sem Codex/#104/#48; sem merge/VPS.
-
-Pilha: #114 → … → #134 → #135 → **este lote**.
-
----
-
-## LOTE CURSOR — Pedido cancel fail-closed symmetry (pós-#134) (2026-09-29T17:05Z)
-
-| Etapa | Estado |
-| --- | --- |
-| Choice | **Pedido cancel** — simetria fail-closed com Orçamento cancel (sem migration) |
-| Implementado | **SIM** — `requireOpen` + cancel RBAC/audit; UI disable unauthorized/cancelled; meta `cancelByState`; note + **Pedido backend HTTP is active** |
-| Testado | **SIM** — runtime09 security+http+service 13/13; 08c http/security 12/12; convert-snapshot+preco 13/13; UI pedido/orc 15/15; runtime07b meta; `server:typecheck` PASS; `git diff --check` PASS |
-| CI | tip `c2bfb17c` |
-| Mesclado | **NÃO** |
-| Implantado VPS | **NÃO** |
-| Base | `#134` tip `fa362ff0` (`cursor/comercial360-onda3-convert-snapshot-392b`) |
-| Branch | `cursor/comercial360-onda3-pedido-cancel-392b` |
-| Draft PR | **#135** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/135 — ManagePullRequest indisponível; `gh pr create` → `Resource not accessible by integration (createPullRequest)` |
-| Abrir PR | https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-convert-snapshot-392b...cursor/comercial360-onda3-pedido-cancel-392b?expand=1 |
-| Tip | `c2bfb17c` |
-| Meta | note preserva **Pedido backend HTTP is active** + `cancelByState` / convert+validade flags intactos |
-| Coordenação | Sem Codex/#104/#48; sem merge/VPS; EXECUCAO_PARALELA + Regra-Mãe; sem migrations 025–028 |
-
-### Arquivos (Cursor — lote pós-#134)
-
-- `server/src/services/pedidoService.ts` (`requireOpen`, cancel fail-closed documentado)
-- `server/src/api/router.ts` (meta `pedido.cancelByState` + note cancel fail-closed)
-- `src/components/comercial/pedidoUiPolicy.js` / `PedidoCanonicoPanel.jsx` (disable + guard)
-- `server/tests/runtime09-pedido-security.test.ts` (novo, simetria 08c)
-- `server/tests/runtime09-pedido-http.test.ts` / `runtime08c-orcamento-http.test.ts` / `runtime07b.test.ts`
-- `tests/pedido-ui-policy.test.js`
-
-### Escopo
-
-- Cancel Pedido: permissão `cancelar` após tenant; só `EM_ABERTO`; auditoria before/after na transação; repetição/já cancelado → 409; isolamento tenant → 404; RBAC deny → 403.
-- UI: botão cancel sempre visível no painel canônico, **disabled** sem permissão ou status ≠ EM_ABERTO; `data-permission="Comercial.pedido.cancelar"`.
-- Sem migration; sem módulo paralelo; convert-snapshot #134 preservado.
-
-### Próximo item independente restante
-
-- Onda 4 slice sem colisão 025–028 **ou** list empty-state HTTP Pedido; sem Codex/#104/#48; sem merge/VPS.
-
-Pilha: #114 → … → #133 → #134 → **este lote**.
-
----
-
-## LOTE CURSOR — Convert snapshot harden residual (pós-#133) (2026-09-29T16:45Z)
-
-| Etapa | Estado |
-| --- | --- |
-| Choice | **A residual** — harden Orçamento→Pedido copy/verify ALL snapshots fail-closed pós-031 |
-| Implementado | **SIM** — `comercialConvertSnapshotPolicy`; wire convert; UI hint; meta `convertSnapshotFailClosed`; sem migration; validade #133 preservada |
-| Testado | **SIM** — convert-snapshot 8/8 + condição/promo/tabela/validade + 08c/09/onda2 60/60 + UI 11/11 + runtime07b 13/13; `server` typecheck PASS; `git diff --check` PASS |
-| CI | tip `01521a92` |
-| Mesclado | **NÃO** |
-| Implantado VPS | **NÃO** |
-| Base | `#133` tip `70576db7` (`cursor/comercial360-onda3-orc-validade-392b`) |
-| Branch | `cursor/comercial360-onda3-convert-snapshot-392b` |
-| Draft PR | **#134** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/134 — ManagePullRequest indisponível; `gh pr create` → `Resource not accessible by integration (createPullRequest)` |
-| Abrir PR | https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-orc-validade-392b...cursor/comercial360-onda3-convert-snapshot-392b?expand=1 |
-| Tip | `01521a92` |
-| Meta | note preserva **Pedido backend HTTP is active** + `convertSnapshotFailClosed` / validade flags intactos |
-| Coordenação | Sem Codex/#104/#48; sem merge/VPS; EXECUCAO_PARALELA + Regra-Mãe; sem migrations 025–028/032 |
+#231 snapshots já em main (`c0efab11`). Esta branch #203 só rebase/merge de base; sem tocar Cadastros/Financeiro/Legado.
 
-### Arquivos (Cursor — lote pós-#133)
+## CODEX — lote indep. Onda 15 outbox #203 (2026-10-07)
 
-- `server/src/services/comercialConvertSnapshotPolicy.ts` (extração)
-- `server/src/services/pedidoService.ts` / `server/src/api/router.ts`
-- `src/components/comercial/orcamentoUiPolicy.js` / `OrcamentosTab.jsx`
-- `server/tests/runtime-onda3-convert-snapshot.test.ts` + fixtures condição/promo + meta 07b/08c
-- `tests/orcamento-ui-policy.test.js`
+| Campo | Valor |
+|---|---|
+| PR | https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/203 |
+| HEAD | tip pós-merge main (#231) · CI a confirmar |
+| Escopo | claim/lease outbox `produto.publicado` — arquivos **≠** Cadastros #226, Financeiro #225, Legado |
+| Testes | outbox claim unit **15/15** revalidado neste ciclo |
+| Paralelo | Cadastros #226 `5271da58`; #231 **MERGED** main `c0efab11` |
+| Pendência | publisher real BLOCKED; HUMAN merge #203 após #226 |
+| Branch coord | `cursor/comercial360-onda15-outbox-ready-cb6a` |
 
-### Escopo
+## Comercial 360 / Onda 15 - claim in-memory serializado + Promise.all (2026-10-06)
 
-- Convert copia condição (codigo+nome+parcelas), promoção e tabela (codigo+nome); pós-031 `tabela_preco_id` sem snap → 422; condição parcial → 422; legado sem nenhum campo de condição ainda resolve live.
-- UI: hint + disable convert quando snapshot incompleto; não enfraquece validade #133.
-- Multiempresa/RBAC/auditoria preservados; sem migration.
+- `InMemoryProdutoRepository.claimPublicationEvents` serializado (paridade SKIP LOCKED).
+- Teste: `Promise.all` de dois claims → um ganha, outro vazio; outbox claim **15/15 PASS**.
+- Sem publisher real / VPS / tip-port candidata.
+- Branch `cursor/comercial360-onda15-outbox-claim-392b` (PR #203).
 
-### Próximo item independente restante
+## Comercial 360 / Onda 15 - limpeza outbox na troca de Empresa (2026-10-06)
 
-- Onda 4 slice sem colisão 025–028 **ou** Pedido cancel fail-closed symmetry / list empty-state HTTP; sem Codex/#104/#48; sem merge/VPS.
+- `ProdutoRelationsDamSection`: sem `empresaId`/produto/view → limpa listas e métricas outbox (isolamento tenant).
+- Testes UI 11/11; outbox retry/idempotência focados 7/7. Publisher real BLOCKED.
+- Divisão: Cursor dono desta branch (#203); Comercial não edita midia/outbox aqui.
 
-Pilha: #114 → … → #131 → #133 → **este lote**.
-
----
-
-## LOTE CURSOR — Validade Orçamento fail-closed (pós-#131) (2026-09-29T16:50Z)
-
-| Etapa | Estado |
-| --- | --- |
-| Choice | **B** — `validade_em` fail-closed em create/update/convert (A já sólido em #126/#129/#131) |
-| Implementado | **SIM** — policy `comercialOrcamentoValidadePolicy`; wire Orçamento/Pedido convert; UI hint/badge/bloqueio save+convert; sem migration |
-| Testado | **SIM** — validade 8/8 + UI policy 10/10 + regressões snapshot/HTTP meta 35/35; `server` typecheck PASS; `git diff --check` PASS |
-| CI | tip `de369c4b` |
-| Mesclado | **NÃO** |
-| Implantado VPS | **NÃO** |
-| Base | `#131` tip `1682f686` (`cursor/comercial360-onda3-tabela-snapshot-392b`) |
-| Branch | `cursor/comercial360-onda3-orc-validade-392b` |
-| Draft PR | **#133** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/133 — ManagePullRequest indisponível; `gh pr create` → `Resource not accessible by integration (createPullRequest)` |
-| Abrir PR | https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-tabela-snapshot-392b...cursor/comercial360-onda3-orc-validade-392b?expand=1 |
-| Tip | `de369c4b` (feat `53aeda8d`) |
-| Meta | note preserva **Pedido backend HTTP is active** + `validadeFailClosed` / `convertValidadeFailClosed` |
-| Coordenação | Sem Codex/#104/#48; sem merge/VPS; EXECUCAO_PARALELA + Regra-Mãe; sem migrations 025–028 |
-
-### Arquivos (Cursor — lote pós-#131)
-
-- `server/src/services/comercialOrcamentoValidadePolicy.ts`
-- `server/src/services/orcamentoService.ts` / `pedidoService.ts`
-- `server/src/api/router.ts` (meta note + flags)
-- `src/components/comercial/orcamentoUiPolicy.js` / `OrcamentosTab.jsx`
-- `server/tests/runtime-onda3-orcamento-validade.test.ts` + meta asserts `runtime07b` / `runtime08c`
-- `tests/orcamento-ui-policy.test.js`
+## Comercial 360 / Onda 15 - PG concorrencia + consumidor prepared (2026-10-04)
 
-### Escopo
+- Continuacao #203: E2E PG com claim concorrente (SKIP LOCKED), lease/executor antigo, retry→dead-letter, isolamento empresa/grupo e rollback de append.
+- Consumidor prepared (`produtoOutboxConsumer`): modes fake|disabled|external; external nunca simula sucesso (canal/credenciais/gate bloqueado).
+- Meta `outboxConsumerPrepared`; env documentado em `server/.env.example`.
+- Sem publisher real, VPS, Auth, tip-port.
+- Testes: outbox unit 14/14; PG outbox 4/4.
 
-- Fail-closed 422 `ORCAMENTO_VALIDADE_EXPIRADA` quando `validade_em < now` em create/update/convert.
-- UI: hint no formulário, badge Expirado na lista, disable convert/save quando expirado.
-- Multiempresa/RBAC/auditoria preservados; sem migration.
+## Comercial 360 / Onda 15 - projeção allowlisted no publisher fake (2026-10-02)
 
-### Próximo item independente restante
+- Continuacao: `buildProdutoCatalogProjection` + `assertSafeCatalogProjection` (sem custo/margem/ncm/URL assinada/tenant); emit nos repos in-memory/PG; FakeCatalogPublisher valida e falha fechado em campo proibido; meta `outboxCatalogProjection`.
+- Sem canal real, worker cron, VPS, Auth, migration.
+- Testes: outbox unit+HTTP 19/19; PG outbox/claim 3/3.
+- Branch `cursor/comercial360-onda15-outbox-claim-392b` (PR #203).
+- Publisher real/reconciliacao externa continuam bloqueados.
 
-- Onda 4 slice sem colisão 025–028 **ou** harden convert snapshots legado (A residual); sem Codex/#104/#48; sem merge/VPS.
+## Comercial 360 / Onda 15 - closeout in-repo claim/lease (2026-10-02)
 
-Pilha: #114 → … → #130 → #131 → **este lote**.
-
----
-
-## LOTE CURSOR — TabelaPreço codigo+nome snapshot (pós-#130) (2026-09-29T16:45Z)
-
-| Etapa | Estado |
-| --- | --- |
-| Implementado | **SIM** — migration aditiva `031_orcamento_pedido_tabela_snapshot.sql` (codigo+nome); create/update/get/convert fail-closed via `comercialTabelaSnapshot`; UI reload; harness stubs com codigo/nome |
-| Testado | **SIM** — tabela snapshot 8/8 + migration 1/1 + condição/promo/onda2/pedido/runtime01/07b/08c 72/72 + UI policy 8/8; `server` typecheck PASS; `git diff --check` PASS |
-| CI | tip `07561d2d` |
-| Mesclado | **NÃO** |
-| Implantado VPS | **NÃO** |
-| Base | `#130` tip `080dd951` (`cursor/comercial360-onda3-simular-persist-392b`) |
-| Branch | `cursor/comercial360-onda3-tabela-snapshot-392b` |
-| Draft PR | **#131** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/131 — `gh pr create` → `Resource not accessible by integration (createPullRequest)`; ManagePullRequest indisponível |
-| Abrir PR | https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-simular-persist-392b...cursor/comercial360-onda3-tabela-snapshot-392b?expand=1 |
-| Tip | `07561d2d` |
-| Meta | note preserva **Pedido backend HTTP is active** + `tabelaSnapshot` / snapshot TabelaPreco |
-| Coordenação | Sem Codex/#104/#48; sem merge/VPS; EXECUCAO_PARALELA + Regra-Mãe; numeração **031** (evita 025–028) |
-
-### Arquivos reservados (Cursor — lote pós-#130)
-
-- `server/migrations/031_orcamento_pedido_tabela_snapshot.sql`
-- `server/src/services/comercialTabelaSnapshot.ts`
-- `server/src/services/orcamentoService.ts` / `pedidoService.ts`
-- `server/src/repositories/orcamentoTypes.ts` / `pedidoTypes.ts` + inMemory/postgres repos
-- `server/src/app.ts` / `server/src/api/router.ts` (meta note + `tabelaSnapshot`)
-- `src/components/comercial/comercialTabelaPrecoHttpUiPolicy.js`
-- `src/components/comercial/OrcamentosTab.jsx` / `PedidoCanonicoPanel.jsx`
-- `server/tests/runtime-onda3-tabela-snapshot*.test.ts` + stubs/harness
+- Escopo in-repo fechado neste checkpoint: claim/lease/confirm/fail/reprocess/discard, list/metrics com `produtoId`, recibo idempotente, batch fake+metrics, HTTP/client prepared, UI Produto V22, E2E PostgreSQL (incl. discard/filtro).
+- Sem worker cron, publisher real, Storage/Auth/VPS, reconciliacao de canal.
+- Branch `cursor/comercial360-onda15-outbox-claim-392b` (PR #203) HEAD apos push deste lote.
+- Proximo: gate externo (Auth/Storage/publisher) ou frente independente autorizada; nao tip-port.
 
-### Escopo
+## Comercial 360 / Onda 15 - filtro produtoId + discard dead-letter (2026-10-02)
 
-- Snapshot imutável codigo+nome TabelaPreco em Orçamento/Pedido (espelha padrão condição 029).
-- Fail-closed: tabela_preco_id sem codigo/nome → 422; conversão copia snapshot do Orçamento (não-retroatividade).
-- Multiempresa/RBAC/auditoria preservados; auditoria inclui `tabela_preco_*_snapshot`.
+- Continuacao: list/metrics aceitam `produtoId`; `POST .../outbox/:id/discard` move dead_letter→`cancelled` com RBAC `Cadastros.produto.descartar`; UI escopa metricas/dead-letter ao produto e expoe Descartar; catalogo owner atualizado.
+- Sem worker cron, sem canal real, sem VPS, sem migration.
+- Testes: outbox+owner 21/21; http-api-client + PIM UI 27/27.
+- Branch `cursor/comercial360-onda15-outbox-claim-392b` (PR #203).
+- Onda 15 in-repo de claim/lease/ops locais fechada para este checkpoint; publisher real/reconciliacao externa continuam bloqueados.
 
-### Próximo item independente restante
+## Comercial 360 / Onda 15 - UI prepared outbox no Produto V22 (2026-10-02)
 
-- Onda 4 slice sem colisão 025–028 **ou** próximo item P0/Comercial 360 autorizado; sem Codex/#104/#48; sem merge/VPS.
-
-Pilha Onda 2→3 Cursor: #114 → #116 → #117 → #118 → #120 → #122 → #124 → #126 → #127 → #129 → #130 → **este lote**.
-
----
-
-## LOTE CURSOR — simular-venda → persist desconto/total (pós-#129) (2026-09-29T16:30Z)
+- Continuacao: secao existente `ProdutoRelationsDamSection` mostra metricas/dead-letter read-only e botao reprocessar com RBAC `reprocessar`; form passa `canReprocess`.
+- Sem worker cron, sem canal real, sem VPS, sem migration, sem tela paralela.
+- Testes: produto-pim-ui 11/11.
+- Branch `cursor/comercial360-onda15-outbox-claim-392b` (PR #203).
+- Onda 15 in-repo quase fechada para claim/lease/ops locais; publisher real e reconciliacao externa continuam bloqueados.
 
-| Etapa | Estado |
-| --- | --- |
-| Choice | **B** — servidor aplica promoção/desconto/total no create/update (fail-closed; UI não inventa totais) |
-| Implementado | **SIM** — `applyPromocaoOnPersist` (idempotente com UI pós-simular); wire Orçamento/Pedido; UI `mergeSimulacaoBeforeSave` + `resolveDisplayTotals`; sem migration nova |
-| Testado | **SIM** — promo snapshot 15/15 + runtime08c/simular/condição 19/19 + UI simulação 10/10 + orçamento/pedido UI 12/12 + runtime07b meta PASS; `server` typecheck PASS; `git diff --check` PASS |
-| CI | tip `eef875b7` |
-| Mesclado | **NÃO** |
-| Implantado VPS | **NÃO** |
-| Base | `#129` tip `6f42f061` (`cursor/comercial360-onda3-promocao-snapshot-392b`) |
-| Branch | `cursor/comercial360-onda3-simular-persist-392b` |
-| Draft PR | **#130** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/130 — `gh pr create` → `Resource not accessible by integration (createPullRequest)`; ManagePullRequest indisponível |
-| Abrir PR | https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-promocao-snapshot-392b...cursor/comercial360-onda3-simular-persist-392b?expand=1 |
-| Tip | `eef875b7` (feat `f51f021c`) |
-| Meta | note preserva **Pedido backend HTTP is active** + `simularPersistFailClosed` / `persistOnWrite` |
-| Coordenação | Sem Codex/#104/#48; sem merge/VPS; EXECUCAO_PARALELA + Regra-Mãe |
-
-### Arquivos reservados (Cursor — lote pós-#129)
-
-- `server/src/services/comercialPromocaoPolicy.ts` (`applyPromocaoOnPersist` / strip idempotente)
-- `server/src/services/orcamentoService.ts` / `pedidoService.ts`
-- `server/src/api/router.ts` (meta note + flags)
-- `src/components/comercial/comercialSimulacaoUiPolicy.js`
-- `src/components/comercial/OrcamentosTab.jsx` / `PedidoCanonicoPanel.jsx`
-- `server/tests/runtime-onda3-promocao-snapshot.test.ts` / `runtime08c-orcamento-http.test.ts`
-- `tests/comercial-simulacao-ui-policy.test.js`
-
-### Escopo
-
-- Sem migration: colunas 030 bastam; servidor reaplica promoção no write (mesmo contrato do `simular-venda`).
-- Idempotente: UI que já aplicou simulação não dobra desconto.
-- Totais do formulário: prioriza preview do servidor; payload continua sem `total` inventado.
-- Multiempresa/RBAC/auditoria preservados.
-
-### Próximo item independente restante
-
-- ~~Snapshot código/nome TabelaPreco (**031**)~~ → lote seguinte nesta pilha.
-
-Pilha Onda 2→3 Cursor: #114 → #116 → #117 → #118 → #120 → #122 → #124 → #126 → #127 → #129 → **#130**.
-
----
-
-## LOTE CURSOR — promoção snapshot Orçamento/Pedido (pós-#127) (2026-09-29T16:15Z)
+## Comercial 360 / Onda 15 - metricas locais outbox (2026-10-02)
 
-| Etapa | Estado |
-| --- | --- |
-| Implementado | **SIM** — choice **A**: migration aditiva `030_orcamento_pedido_promocao_snapshot.sql` (bps+cupom+aplicada); create/update/get/convert validam via `comercialPromocaoPolicy` fail-closed; UI envia refs no save; meta preserva **Pedido backend HTTP is active** |
-| Testado | **SIM** — promo snapshot 12/12 + migration 1/1 + condição 7/7 + Onda2 promo/simular 15/15 + orcamento/pedido service+http+runtime01 64/64 PASS; UI policy orçamento/pedido/simulação 20/20 PASS; `server` typecheck PASS; `git diff --check` PASS |
-| CI | tip a empurrar |
-| Mesclado | **NÃO** |
-| Implantado VPS | **NÃO** |
-| Base | empilhada em `#127` `cursor/comercial360-onda3-produto-http-392b` (tip `8fba0782`) |
-| Branch | `cursor/comercial360-onda3-promocao-snapshot-392b` |
-| Draft PR | **#129** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/129 — `gh pr create` → `Resource not accessible by integration (createPullRequest)`; `ManagePullRequest` indisponível |
-| Abrir PR | https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-produto-http-392b...cursor/comercial360-onda3-promocao-snapshot-392b?expand=1 |
-| Tip | `7dbfe5cf` |
-| Coordenação | Sem Codex/#104/#48; sem merge/VPS; 030 (029=condição; 025–028 reservados #50/#92) |
-
-### Arquivos reservados (Cursor — lote pós-#127)
-
-- `server/migrations/030_orcamento_pedido_promocao_snapshot.sql`
-- `server/src/services/comercialPromocaoPolicy.ts` (assert/build/persist refs)
-- `server/src/services/orcamentoService.ts` / `pedidoService.ts`
-- `server/src/repositories/orcamentoTypes.ts` / `pedidoTypes.ts` + inMemory/postgres repos
-- `server/src/app.ts` / `server/src/api/router.ts` (meta note + flags)
-- `src/components/comercial/orcamentoUiPolicy.js` / `pedidoUiPolicy.js` / `comercialSimulacaoUiPolicy.js`
-- `src/components/comercial/OrcamentosTab.jsx` / `PedidoCanonicoPanel.jsx`
-- `server/tests/runtime-onda3-promocao-snapshot*.test.ts` + UI tests
+- Continuacao: batch `process` devolve `metrics.{published,retry,dead_letter,durationMs}`; `GET /api/v1/produtos/outbox/metrics` com contagens por status (RBAC visualizar); client `outboxMetrics`; meta `outboxMetrics`.
+- Sem worker cron, sem canal real, sem VPS, sem migration.
+- Testes: outbox 18/18; http-api-client 16/16.
+- Branch `cursor/comercial360-onda15-outbox-claim-392b` (PR #203).
+- Proximo gap seguro in-repo: UI prepared da listagem/metricas no Produto existente, ou fechar Onda 15 in-repo (publisher real bloqueado).
 
-### Escopo
+## Comercial 360 / Onda 15 - listagem read-only outbox/dead-letter (2026-10-02)
 
-- Sem colunas prévias de promoção → migration **030** aditiva.
-- Fail-closed: promoção no payload exige config ativa, cupom allowlist, bps ≤ teto e desconto de linha ≥ bps reclamado.
-- Conversão Orçamento→Pedido copia snapshot de promoção (não-retroatividade).
-- Multiempresa/RBAC/auditoria preservados; auditoria inclui `promocao_*`.
-
-### Próximo item independente restante
-
-- Consistência simular-venda → desconto/total persistido (choice B) **ou** Onda 4 slice sem colisão #50/#92; sem Codex/#104/#48; sem merge/VPS.
-
-Pilha Onda 2→3 Cursor: #114 → #116 → #117 → #118 → #120 → #122 → #124 → #126 → #127 → **este lote**.
-
----
-
-## LOTE CURSOR — #127 merge tip #126 CI fix stub à-vista (2026-09-29T16:00Z)
-
-| Etapa | Estado |
-| --- | --- |
-| Implementado | **SIM** — merge de `45195749` (#126) em `cursor/comercial360-onda3-produto-http-392b` para herdar stub `codigo`+`nome` no harness à-vista |
-| Testado | **SIM** no #126 — avista-http 4/4 + snapshot 7/7 + avista unit 7/7 + desconto/margem HTTP 12/12; revalidar CI #127 |
-| CI | tip pós-merge empurrado; aguardar verde em #127 |
-| Mesclado | **NÃO** |
-| Implantado VPS | **NÃO** |
-| Branch | `cursor/comercial360-onda3-produto-http-392b` |
-| Draft PR | **#127** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/127 |
-| Base | `#126` @ `45195749` |
-
----
-
-## LOTE CURSOR — Produto frontendHttp piloto (pós-#126) (2026-09-29T15:55Z)
-
-| Etapa | Estado |
-| --- | --- |
-| Implementado | **SIM** — `Produto` em `HTTP_PILOT_ENTITIES`; `http.produtos.list/get`; meta `produto.frontendHttp=true`; Orçamento/Pedido carregam itens via HTTP fail-closed; sem migration |
-| Testado | **SIM** — client+policy Produto + http-api-client/cliente/tabela/condicao/local-obra (52+27) + runtime03/04/07b (43/43 PASS); `server` typecheck PASS; `git diff --check` PASS |
-| CI | tip atualizado após merge do CI fix #126 |
-| Mesclado | **NÃO** |
-| Implantado VPS | **NÃO** |
-| Base | empilhada em `#126` `cursor/comercial360-onda3-condicao-snapshot-392b` (tip `45195749`) |
-| Branch | `cursor/comercial360-onda3-produto-http-392b` @ feat `68f78585` |
-| Draft PR | **#127** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/127 — `ManagePullRequest` indisponível; `gh pr create` → `Resource not accessible by integration (createPullRequest)` |
-| Abrir PR | https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-condicao-snapshot-392b...cursor/comercial360-onda3-produto-http-392b?expand=1 |
-| Coordenação | Sem Codex/#104/#48; sem merge/VPS; sem CRM paralelo |
-
-### Arquivos reservados (Cursor — lote pós-#126; não editar em Codex/#104/#48)
-
-- `src/api/runtimeBackend.js` (`HTTP_PILOT_ENTITIES` + Produto)
-- `src/api/httpApiClient.js` (`produtos` list/get + entity piloto)
-- `server/src/api/router.ts` (meta `produto.frontendHttp` + pilot; note preserva **Pedido backend HTTP is active**)
-- `src/components/comercial/comercialProdutoHttpUiPolicy.js`
-- `src/components/comercial/OrcamentosTab.jsx` / `PedidoCanonicoPanel.jsx` (picker HTTP)
-- `tests/comercial-produto-http-client.test.js` / `comercial-produto-http-ui-policy.test.js`
-- `tests/http-api-client.test.js` / `comercial-cliente-http-client.test.js`
-- `server/tests/runtime03.test.ts` / `runtime07b.test.ts`
-- `docs/ERP_RUNTIME_03.md`
-
-### Escopo
-
-- Reutiliza API R03 já existente; **sem migration**.
-- Multiempresa: tenant só em headers; assert cross-tenant na UI policy.
-- RBAC Cadastros.produto / Comercial.orcamento|pedido.visualizar fail-closed no seletor.
-- Form V22 permanece com opt-in `VITE_ERP_HTTP_PRODUTO` via `preparedEntities` (DAM/workflow).
-
-### Próximo item independente restante
-
-- Snapshot de promoção / refs persistidas **ou** cutover restante de pickers legados; sem CRM paralelo; sem Codex/#104/#48; sem merge/VPS.
-
-Pilha Onda 2→3 Cursor: #114 → #116 → #117 → #118 → #120 → #122 → #124 → #126 → **este lote**.
-
----
-
-## LOTE CURSOR — CI fix #126 stub à-vista + snapshot condição (2026-09-29T15:55Z)
-
-| Etapa | Estado |
-| --- | --- |
-| Implementado | **SIM** — fixture `comercial-condicao-avista-http` passa a devolver `codigo`+`nome` (+parcelas) no stub de `condicoes.get`, alinhado aos outros HTTP harnesses; path de produção fail-closed intacto |
-| Causa | create Orçamento exige snapshot CondicaoPagamento (`codigo`+`nome`+parcelas); stub à-vista só tinha `id`+`ativo`+parcelas → 422 `ORCAMENTO_CONDICAO_SNAPSHOT_INVALIDO` antes de 403/201/`DESCONTO_INVALIDO` |
-| Testado | **SIM** — `comercial-condicao-avista-http` 4/4 + `comercial-condicao-avista` 7/7 + `runtime-onda3-condicao-snapshot` 7/7 + desconto/margem HTTP 12/12 PASS |
-| CI | tip `45195749` empurrado; aguardar verde em #126 |
-| Mesclado | **NÃO** |
-| Implantado VPS | **NÃO** |
-| Branch | `cursor/comercial360-onda3-condicao-snapshot-392b` |
-| Draft PR | **#126** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/126 |
-| Propagação | tip mergeado em `#127` `cursor/comercial360-onda3-produto-http-392b` |
-
-### Arquivos
-
-- `server/tests/comercial-condicao-avista-http.test.ts`
-
-### Próximo
-
-- Aguardar CI #126/#127; sem merge/VPS.
-
----
-
-## LOTE CURSOR — Onda 3 snapshot CondicaoPagamento Orçamento/Pedido (2026-09-29T15:46Z)
-
-| Etapa | Estado |
-| --- | --- |
-| Implementado | **SIM** — choice **A**: migration aditiva `029_orcamento_pedido_condicao_snapshot.sql` (codigo+nome+parcelas JSON + `tabela_preco_id` no Orçamento); create/update/get/convert persistem e recarregam; fail-closed sem parcelas; UI reload do snapshot |
-| Testado | **SIM** — runtime-onda3-condicao-snapshot (+migration) + onda2-preco + 08c orcamento + 09 pedido + runtime01/07b + desconto/margem HTTP + UI policy (94/94 PASS); `server` typecheck PASS; `git diff --check` PASS |
-| CI | **FAIL** tip `2e221def` — 4× à-vista HTTP (stub sem codigo/nome) → corrigido no lote CI fix acima |
-| Mesclado | **NÃO** |
-| Implantado VPS | **NÃO** |
-| Base | empilhada em `#124` `cursor/comercial360-onda3-cliente-local-obra-http-392b` (tip `7c70de69`) |
-| Branch | `cursor/comercial360-onda3-condicao-snapshot-392b` |
-| Draft PR | **#126** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/126 |
-| Coordenação | **025 renumerado para 029** — evita colisão com #50/#92 (`025_pedidos_origem_canal_idempotency` … `028`) |
-
-### Arquivos reservados (Cursor — lote pós-#124; não editar em Codex/#104/#48)
-
-- `server/migrations/029_orcamento_pedido_condicao_snapshot.sql`
-- `server/src/services/comercialCondicaoSnapshot.ts`
-- `server/src/services/orcamentoService.ts` / `pedidoService.ts`
-- `server/src/repositories/orcamentoTypes.ts` / `pedidoTypes.ts`
-- `server/src/repositories/inMemoryOrcamentoRepository.ts` / `postgresOrcamentoRepository.ts`
-- `server/src/repositories/inMemoryPedidoRepository.ts` / `postgresPedidoRepository.ts`
-- `server/src/api/router.ts` (meta note: snapshot + **Pedido backend HTTP is active**)
-- `src/components/comercial/comercialCondicaoHttpUiPolicy.js`
-- `src/components/comercial/OrcamentosTab.jsx` / `PedidoCanonicoPanel.jsx`
-- `server/tests/runtime-onda3-condicao-snapshot*.test.ts` + stubs runtime08c/09/onda2/alcada + `runtime01`/`runtime07b`
-- `tests/comercial-condicao-http-ui-policy.test.js`
-
-### Escopo
-
-- Somente colunas aditivas; sem DROP/TRUNCATE executável.
-- Snapshot autoridade do servidor (payload não envia snapshot).
-- Multiempresa: tenant triggers atualizados para `tabela_preco_id` no Orçamento.
-- RBAC/auditoria existentes em mutações Orçamento/Pedido; audit inclui campos de snapshot.
-- Conversão Orçamento→Pedido copia snapshot persistido (não-retroatividade).
-
-### Próximo item independente restante
-
-- Produto frontendHttp piloto (padrão Condicao/Tabela) **ou** refs de promoção persistidas; sem CRM paralelo; sem Codex/#104/#48; sem merge/VPS.
-
-Pilha Onda 2→3 Cursor: #114 → #116 → #117 → #118 → #120 → #122 → #124 → **este lote**.
-
----
-
-## LOTE CURSOR — #123 ClienteLocal + Obra frontendHttp (2026-09-29T15:45Z)
-
-| Etapa | Estado |
-| --- | --- |
-| Implementado | **SIM** — piloto HTTP `ClienteLocal` + `Obra` nested (`/clientes/:id/locais|obras`); Pedido carrega endereço/obra por `cliente_id` fail-closed; Central 360 já via `central-360`; sem migration |
-| Testado | **SIM** — client+policy novos + empresa/http-api-client (33/33) + runtime06a/06b/07b 20/20 (meta Pedido backend HTTP preservado) |
-| CI | pendente neste HEAD |
-| Mesclado | **NÃO** |
-| Implantado VPS | **NÃO** |
-| Base | empilhada em `#122`/`#121` `cursor/comercial360-onda3-cliente-empresa-http-392b` (tip `d82c7096`) |
-| Branch | `cursor/comercial360-onda3-cliente-local-obra-http-392b` @ feat `a2c59236` |
-| Abrir PR | https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-cliente-empresa-http-392b...cursor/comercial360-onda3-cliente-local-obra-http-392b?expand=1 |
-| Draft PR | **#146** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/146 — `ManagePullRequest` indisponível; `gh pr create` → `Resource not accessible by integration (createPullRequest)` |
-
-### Arquivos reservados (Cursor — lote pós-#122; não editar em Codex/#104/#48)
-
-- `src/api/runtimeBackend.js` (`HTTP_PILOT_ENTITIES` + ClienteLocal + Obra)
-- `src/api/httpApiClient.js` (entity nested + `clientes.listLocais/listObras/getLocal/getObra`)
-- `server/src/api/router.ts` (meta `clienteLocal`/`obra.frontendHttp` + pilot/httpEntities; note preserva Pedido backend HTTP)
-- `src/components/comercial/comercialClienteLocalObraHttpUiPolicy.js`
-- `src/components/comercial/PedidoCanonicoPanel.jsx` (delivery HTTP por cliente)
-- `src/components/comercial/comercialClienteHttpUiPolicy.js` (comentário)
-- `tests/comercial-cliente-local-obra-http-client.test.js` / `comercial-cliente-local-obra-http-ui-policy.test.js`
-- `tests/http-api-client.test.js` / `comercial-cliente-empresa-http-client.test.js`
-- `server/tests/runtime06a.test.ts` / `runtime06b.test.ts` / `runtime07b.test.ts`
-- `docs/ERP_RUNTIME_06A.md` / `ERP_RUNTIME_06B.md` / `ERP_RUNTIME_05.md`
-
-### Escopo
-
-- Reutiliza API R06A/R06B nested já existente; **sem migration**; sem flat list-for-scope.
-- Multiempresa: tenant só em headers; Obra Pedido usa `operacional=true` (exige empresaId).
-- RBAC Cadastros.cliente_local / Cadastros.obra ou Comercial.pedido.visualizar fail-closed no UI.
-- Troca de ClienteEmpresa limpa `cliente_local_id`/`obra_id`. Central 360 blocos locais/obras inalterados (já HTTP via read-model).
-
-### Próximo item independente restante
-
-- Snapshot persistido condição/parcelas (**migration** autorizada); sem CRM paralelo.
-
-Pilha Onda 2→3 Cursor: #114 → #116 → #117 → #118 → #120 → #121/#122 → **#123**.
-
----
-
-## LOTE CURSOR — #121 ClienteEmpresa list-for-scope frontendHttp (2026-09-29T15:35Z)
-
-| Etapa | Estado |
-| --- | --- |
-| Implementado | **SIM** — `GET /api/v1/cliente-empresas` list-for-scope + get by id; piloto HTTP `ClienteEmpresa`; Orçamento/Pedido seleção via HTTP fail-closed; sem migration |
-| Testado | **SIM** — client+policy+http-api-client (33/33) + runtime05 3/3 + runtime07b 13/13 + runtime06b 4/4 + runtime08c 6/6 |
-| CI | pendente neste HEAD |
-| Mesclado | **NÃO** |
-| Implantado VPS | **NÃO** |
-| Base | empilhada em `#120` `cursor/comercial360-onda3-cliente-http-392b` (tip `5b444a69`) |
-| Branch | `cursor/comercial360-onda3-cliente-empresa-http-392b` @ feat `6e780d73` |
-| Abrir PR | https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-cliente-http-392b...cursor/comercial360-onda3-cliente-empresa-http-392b?expand=1 |
-| Draft PR | **#151** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/151 — `ManagePullRequest` indisponível; `gh pr create` → `Resource not accessible by integration (createPullRequest)` |
-
-### Arquivos reservados (Cursor — lote pós-#120; não editar em Codex/#104/#48)
-
-- `server/src/repositories/inMemoryClienteRepository.ts` / `postgresClienteRepository.ts` (clienteId opcional + habilitadoOperacao)
-- `server/src/services/clienteEmpresaOperations.ts` / `clienteService.ts` (`listForScope`/`getById`)
-- `server/src/api/router.ts` (rotas flat + meta `clienteEmpresa.frontendHttp` + pilot; note preserva Pedido backend HTTP)
-- `src/api/runtimeBackend.js` (`HTTP_PILOT_ENTITIES` + ClienteEmpresa)
-- `src/api/httpApiClient.js` (entity + `clienteEmpresas` list/get)
-- `src/components/comercial/comercialClienteEmpresaHttpUiPolicy.js`
-- `src/components/comercial/OrcamentosTab.jsx` / `PedidoCanonicoPanel.jsx`
-- `tests/comercial-cliente-empresa-http-client.test.js` / `comercial-cliente-empresa-http-ui-policy.test.js`
-- `tests/http-api-client.test.js` / `comercial-cliente-http-client.test.js`
-- `server/tests/runtime05.test.ts` / `runtime06b.test.ts` / `runtime07b.test.ts`
-- `docs/ERP_RUNTIME_05.md`
-
-### Escopo
-
-- Reutiliza R05 nested; **sem migration**. List-for-scope exige `empresaId` no contexto (fail-closed).
-- Multiempresa: tenant só em headers; RBAC Cadastros.cliente_empresa.visualizar no BFF.
-- Mutações ClienteEmpresa permanecem nested sob `/api/v1/clientes/:id/empresas`.
-- Local/Obra continuam fora do piloto flat.
-
-### Próximo item independente restante
-
-- Snapshot persistido condição/parcelas (**migration** autorizada) **ou** ClienteLocal/Obra frontendHttp; sem CRM paralelo.
-
-Pilha Onda 2→3 Cursor: #114 → #116 → #117 → #118 → #120 → **#121**.
-
----
-
-## LOTE CURSOR — #119 Cliente frontendHttp Onda 3 (2026-09-29T15:10Z)
-
-| Etapa | Estado |
-| --- | --- |
-| Implementado | **SIM** — piloto HTTP `Cliente` + CRUD/restore/vínculos/Central 360; Orçamento/Pedido labels Cliente + UnidadeMedida via HTTP; Central 360 RBAC fail-closed; sem migration |
-| Testado | **SIM** — client+policy novos + http-api-client/condicao/tabela/central360 (52/52) + runtime07b 13/13 + runtime06b meta PASS |
-| CI | pendente neste HEAD |
-| Mesclado | **NÃO** |
-| Implantado VPS | **NÃO** |
-| Base | empilhada em `#118` `cursor/comercial360-onda2-tabela-http-392b` (tip `8cea7778`) |
-| Branch | `cursor/comercial360-onda3-cliente-http-392b` @ `6ffafb6f` (feat `daadbdfe`) |
-| Abrir PR | https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda2-tabela-http-392b...cursor/comercial360-onda3-cliente-http-392b?expand=1 |
-| Draft PR | **#154** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/154 — `ManagePullRequest` indisponível; `gh pr create` → `Resource not accessible by integration (createPullRequest)` |
-
-### Arquivos reservados (Cursor — lote pós-#118; não editar em Codex/#104/#48)
-
-- `src/api/runtimeBackend.js` (`HTTP_PILOT_ENTITIES` + Cliente)
-- `src/api/httpApiClient.js` (entity Cliente + `clientes` CRUD/empresas/central360 + `unidadesMedida`)
-- `server/src/api/router.ts` (meta `cliente.frontendHttp: true` + pilot; note preserva Pedido backend HTTP)
-- `src/components/comercial/comercialClienteHttpUiPolicy.js`
-- `src/components/comercial/OrcamentosTab.jsx` (mestres Cliente/Unidade HTTP)
-- `src/components/comercial/PedidoCanonicoPanel.jsx` (mestres Cliente/Unidade HTTP)
-- `src/components/comercial/CentralCliente360Panel.jsx` / `DetalhesCliente.jsx` (fail-closed RBAC)
-- `tests/comercial-cliente-http-client.test.js`
-- `tests/comercial-cliente-http-ui-policy.test.js`
-- `tests/http-api-client.test.js` / `tests/central-cliente-360-session.test.js`
-- `server/tests/runtime07b.test.ts` / `runtime06b.test.ts` (meta)
-- `docs/ERP_RUNTIME_04.md`
-
-### Escopo
-
-- Reutiliza API R04/Central 360 já existente; **sem migration**.
-- Multiempresa: tenant só em headers; RBAC Cadastros.cliente.* fail-closed no BFF.
-- Persistência canônica inalterada; ClienteEmpresa/Local/Obra continuam fora do piloto flat.
-- Skip A: sem colunas JSON/text de snapshot condição/parcelas (preço já em `preco_unitario` do item).
-
-### Próximo item independente restante
-
-- Snapshot persistido condição/parcelas (**migration** autorizada) **ou** ClienteEmpresa list-for-scope HTTP (sem CRM paralelo); Local/Obra frontendHttp depois.
-
-Pilha Onda 2→3 Cursor: #114 → #116 → #117 → #118 → **#119**.
-
----
-
-## LOTE CURSOR — #118 TabelaPreco frontendHttp (2026-09-29T14:55Z)
-
-| Etapa | Estado |
-| --- | --- |
-| Implementado | **SIM** — piloto HTTP `TabelaPreco` + CRUD/vínculo/padrão/itens/`preco-cliente` no cliente; Pedido lista tabelas via HTTP; Orçamento/Pedido resolvem preço ao selecionar produto; sem migration |
-| Testado | **SIM** — 13 novos (client+policy) + http-api-client/condicao regressão (42/42) + runtime07b 13/13 + runtime08c 6/6 (note Pedido backend HTTP) |
-| CI | pendente neste HEAD |
-| Mesclado | **NÃO** |
-| Implantado VPS | **NÃO** |
-| Base | empilhada em `#117` `cursor/comercial360-onda2-condicao-http-392b` (tip `9bb3bccc`) |
-| Branch | `cursor/comercial360-onda2-tabela-http-392b` @ `d3147801` (feat `988c6ce3`) |
-| Abrir PR | https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda2-condicao-http-392b...cursor/comercial360-onda2-tabela-http-392b?expand=1 |
-| Draft PR | **#156** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/156 — `ManagePullRequest` indisponível; `gh pr create` → `Resource not accessible by integration (createPullRequest)` |
-
-### Arquivos reservados (Cursor — lote pós-#117; não editar em Codex/#104/#48)
-
-- `src/api/runtimeBackend.js` (`HTTP_PILOT_ENTITIES` + TabelaPreco)
-- `src/api/httpApiClient.js` (entity + `tabelasPreco` CRUD + `resolveClientPrice`)
-- `server/src/api/router.ts` (meta `frontendHttp: true` + pilot/httpEntities; note preserva `Pedido backend HTTP is active`)
-- `src/components/comercial/comercialTabelaPrecoHttpUiPolicy.js`
-- `src/components/comercial/OrcamentosTab.jsx` (resolve preço no produto)
-- `src/components/comercial/PedidoCanonicoPanel.jsx` (masters HTTP + resolve preço)
-- `tests/comercial-tabela-preco-http-client.test.js`
-- `tests/comercial-tabela-preco-http-ui-policy.test.js`
-- `tests/http-api-client.test.js`
-- `server/tests/runtime07b.test.ts` / `runtime06b.test.ts` (meta)
-- `docs/ERP_RUNTIME_07B.md` / `docs/ERP_RUNTIME_07B_DEV_RUNBOOK.md`
-
-### Escopo
-
-- Reutiliza API R07B já existente (`/api/v1/tabelas-preco` + `preco-cliente`); **sem migration**.
-- Multiempresa: tenant só em headers; RBAC Cadastros.tabela_preco.* fail-closed no BFF.
-- Persistência canônica: `tabela_preco_id` no Pedido; preço de item continua autoridade do servidor no save. Preview no form é local.
-- Fora: #104, mapper #48, Codex PRs, VPS/merge, snapshot persistido de preço.
-
-### Próximo item independente restante
-
-- Snapshot persistido condição/parcelas/preço em Orçamento/Pedido (**migration** autorizada); Onda 3 follow-up sem CRM paralelo.
-
----
-
-## LOTE CURSOR — #117 CondicaoPagamento frontendHttp (2026-09-29T14:45Z)
-
-| Etapa | Estado |
-| --- | --- |
-| Implementado | **SIM** — piloto HTTP `CondicaoPagamento` + CRUD/parcelas/vínculo/padrão/resolve no cliente; Orçamento/Pedido listam via HTTP e resolvem condição ao trocar cliente; snapshot parcelas **só em memória** |
-| Testado | pendente neste HEAD (focado a seguir) |
-| CI | pendente |
-| Mesclado | **NÃO** |
-| Implantado VPS | **NÃO** |
-| Base | empilhada em `#116` `cursor/comercial360-onda2-simular-ui-392b` (tip `00bd7c85`, que já empilha `#114`) |
-| Branch | `cursor/comercial360-onda2-condicao-http-392b` |
-| Abrir PR | https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda2-simular-ui-392b...cursor/comercial360-onda2-condicao-http-392b?expand=1 |
-
-### Arquivos reservados (Cursor — lote pós-#116; não editar em Codex/#104/#48)
-
-- `src/api/runtimeBackend.js` (`HTTP_PILOT_ENTITIES` + CondicaoPagamento)
-- `src/api/httpApiClient.js` (entity + `condicoesPagamento` CRUD completo)
-- `server/src/api/router.ts` (meta `frontendHttp: true` + pilot/httpEntities)
-- `src/components/comercial/comercialCondicaoHttpUiPolicy.js`
-- `src/components/comercial/OrcamentosTab.jsx` (masters HTTP + resolve)
-- `src/components/comercial/PedidoCanonicoPanel.jsx` (masters HTTP + resolve)
-- `tests/comercial-condicao-pagamento-http-client.test.js`
-- `tests/comercial-condicao-http-ui-policy.test.js`
-- `tests/http-api-client.test.js`
-- `server/tests/runtime07b.test.ts` / `runtime06b.test.ts` (meta)
-- `docs/ERP_RUNTIME_08B.md`
-
-### Escopo
-
-- Reutiliza API R08B/Onda 2 já existente (`/api/v1/condicoes-pagamento` + resolve); **sem migration**.
-- Multiempresa: tenant só em headers; RBAC Cadastros.condicao_pagamento.* fail-closed no BFF.
-- Persistência canônica: `condicao_pagamento_id`. Snapshot de parcelas no form é preview local — persistir agenda exige migration futura autorizada.
-- Fora: #104, mapper #48, Codex PRs, VPS/merge, TabelaPreco frontendHttp.
-
-### Próximo item independente restante
-
-- Snapshot persistido condição/parcelas em Orçamento/Pedido (**migration** autorizada) **ou** TabelaPreco frontendHttp; Onda 3 follow-up sem CRM paralelo.
-
----
-
-## Comercial 360 / Onda 2 — UI simular-venda + preview parcelas/promo (2026-09-29)
-
-| Etapa | Estado |
-| --- | --- |
-| Implementado | **SIM** — Orçamento/Pedido canônicos chamam `POST /api/v1/comercial/simular-venda`; agenda de parcelas + promoção fail-closed na UI; aplica preço/desconto/condição no formulário **sem migration** |
-| Testado | **SIM** — 12 novos (`comercial-simulacao-ui-policy` + `comercial-simulacao-http-client`) + regressão orcamento/pedido UI/HTTP (27/27 no lote focado) |
-| CI | pendente neste HEAD (`db162222`) — draft PR: **BLOCKED** (`gh`/`ManagePullRequest` sem permissão createPullRequest); branch pushada |
-| Mesclado | **NÃO** |
-| Implantado VPS | **NÃO** |
-| Base | empilhada em `#114` `cursor/comercial360-onda2-promocoes-parcelas-392b` |
-| Branch | `cursor/comercial360-onda2-simular-ui-392b` @ `db162222` (feat `689bbaee`) |
-| Abrir PR | https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda2-promocoes-parcelas-392b...cursor/comercial360-onda2-simular-ui-392b?expand=1 |
-
-### Arquivos reservados (Cursor — lote UI pós-#114)
-
-- `src/components/comercial/comercialSimulacaoUiPolicy.js`
-- `src/components/comercial/OrcamentosTab.jsx` (bloco simular + aplicar)
-- `src/components/comercial/PedidoCanonicoPanel.jsx` (bloco simular + aplicar)
-- `src/api/httpApiClient.js` (`comercial.simularVenda` + `condicoesPagamento.resolve`)
-- `tests/comercial-simulacao-ui-policy.test.js`
-- `tests/comercial-simulacao-http-client.test.js`
-
-### Escopo
-
-- Diagnóstico: Orçamento/Pedido já têm `condicao_pagamento_id`; **não** há colunas de snapshot parcelas/promo — sem migration neste lote.
-- UI reutiliza telas canônicas; simulação não persiste; Salvar continua no contrato create/update existente.
-- RBAC: botão só com `Comercial.orcamento|pedido.visualizar`; backend continua fail-closed.
-- Promoção: payload só se bps>0; aplicar no form exige `promocao.aplicada===true` do servidor.
-- Fora: #104, mapper #48, Codex #106–#109, migration de snapshot.
-
-### Próximo item independente restante
-
-- **Feito neste empilhamento:** CondicaoPagamento frontendHttp (`cursor/comercial360-onda2-condicao-http-392b`). Residual: snapshot persistido (migration) ou TabelaPreco frontendHttp.
-
----
-
-## Comercial 360 / Onda 2 — resolução condição + parcelas + promoção + simulação (2026-09-29)
-
-| Etapa | Estado |
-| --- | --- |
-| Implementado | **SIM** — resolve fail-closed + schedule parcelas + promo cupom + `POST /api/v1/comercial/simular-venda` |
-| Testado | **SIM** — 13/13 (`comercial-onda2-condicao-promocao-parcelas` + `comercial-onda2-simular-venda-http`) + regressão avista/preço/R08 |
-| CI | **SIM** @ `2ef5ca86` frontend+backend SUCCESS (`36574117990`) |
-| Mesclado | **NÃO** |
-| Implantado VPS | **NÃO** |
-
-### Arquivos reservados (Cursor — não editar em frentes Codex #104/#106–#109)
-
-- `server/src/services/comercialCondicaoResolucaoPolicy.ts`
-- `server/src/services/comercialParcelaSchedulePolicy.ts`
-- `server/src/services/comercialPromocaoPolicy.ts`
-- `server/src/services/comercialSimulacaoVendaService.ts`
-- `server/src/services/condicaoPagamentoService.ts`
-- `server/src/api/router.ts` (rotas resolve + simular-venda + meta)
-- `server/src/app.ts` (wire `clienteRepo` + `promocaoConfig` + simulacao)
-- `server/tests/comercial-onda2-condicao-promocao-parcelas.test.ts`
-- `server/tests/comercial-onda2-simular-venda-http.test.ts`
-
-### Escopo
-
-- Reutiliza CondicaoPagamento / TabelaPreco / alçada existentes — **sem** módulo/tabela CRM paralela nem migration.
-- Resolução: ClienteEmpresa específica → padrão Empresa → nenhuma (fail-closed).
-- Parcelas: agenda com resíduo na última; promoção só com `ativa===true` + teto bps + cupom allowlist.
-- Simulação HTTP não persiste; RBAC Comercial visualizar orçamento/pedido; resolve HTTP exige Cadastros.condicao_pagamento.visualizar.
-- Fora do escopo #104 (estoque/expedição/NF) e legado #106–#109 / mapper #48.
-
-### Próximo item independente restante
-
-- **Feito neste empilhamento:** UI Orçamento/Pedido + cliente HTTP simular-venda (branch `cursor/comercial360-onda2-simular-ui-392b`). Residual: snapshot persistido (migration) ou CondicaoPagamento frontendHttp.
-
----
+- Continuacao: `GET /api/v1/produtos/outbox?status=&limit=&offset=` (RBAC `visualizar`, `Cache-Control: no-store`, sem payload integral); client `outboxList`; meta `outboxListRead`; helper de teste `listPublicationEventSummaries` preserva PIM.
+- Sem worker cron, sem canal real, sem VPS, sem migration.
+- Testes: outbox service+HTTP 18/18; http-api-client 16/16; PIM outbox 2/2.
+- Branch `cursor/comercial360-onda15-outbox-claim-392b` (PR #203).
+- Proximo gap seguro in-repo: metricas do batch fake ou UI prepared da listagem; publisher real continua bloqueado.
+
+## Comercial 360 / Onda 15 - PostgreSQL claim/confirm/reprocess (2026-10-02)
+
+- Continuacao: E2E PostgreSQL no suite R10 existente cobre claim tenant-scoped, fail→dead_letter, reprocess→pending, confirm + recibo `already_published`, reclaim de lease expirado e isolamento de empresa cruzada.
+- Sem worker cron, sem canal real, sem VPS, sem migration.
+- Teste focado: 1/1 PASS com DATABASE_URL.
+- Branch `cursor/comercial360-onda15-outbox-claim-392b` (PR #203).
+- Proximo gap seguro in-repo: metricas/observabilidade local do batch fake ou listagem dead-letter read-only; publisher real continua bloqueado.
+
+## Comercial 360 / Onda 15 - recibo idempotente de confirm (2026-10-02)
+
+- Continuacao: confirm de evento ja `published` devolve `receipt: already_published` sem reauditar; primeira transicao `receipt: confirmed`; FakeCatalogPublisher nao duplica eventId; meta `outboxConfirmIdempotent`.
+- Sem worker cron, sem canal real, sem VPS, sem migration.
+- Testes: outbox service+HTTP 16/16.
+- Branch `cursor/comercial360-onda15-outbox-claim-392b` (PR #203).
+- Proximo gap seguro in-repo: cobertura PostgreSQL claim/confirm/reprocess; publisher real e reconciliacao externa continuam bloqueados.
+
+## Comercial 360 / Onda 15 - reprocess dead-letter com RBAC proprio (2026-10-02)
+
+- Continuacao: `POST /api/v1/produtos/outbox/:eventId/reprocess` move `dead_letter` → `pending` preservando eventId/schemaVersion; RBAC `Cadastros.produto.reprocessar` (nao basta `publicar`); auditoria before/after + reason sanitizado; client `outboxReprocess`; meta `outboxDeadLetterReprocess`; acao no catalogo owner.
+- Sem worker cron, sem canal real, sem VPS, sem migration.
+- Testes: outbox+owner 16/16; http-api-client 16/16.
+- Branch `cursor/comercial360-onda15-outbox-claim-392b` (PR #203).
+- Proximo gap seguro in-repo: recibo idempotente local do publisher fake ou cobertura PostgreSQL de claim/reprocess; publisher real e reconciliacao externa continuam bloqueados.
+
+## Comercial 360 / Onda 15 - reclaim lease expirado + HTTP fail (2026-10-02)
+
+- Continuacao: teste de reclaim apos `lockedUntil` expirado (token antigo invalidado; confirm so com token novo); HTTP `POST .../outbox/:id/fail` agenda retry com lease valido.
+- Sem worker cron, sem canal real, sem VPS, sem migration.
+- Testes: outbox service+HTTP 10/10.
+- Branch `cursor/comercial360-onda15-outbox-claim-392b` (PR #203).
+- Proximo gap seguro in-repo: auditoria/RBAC de reprocessamento dead-letter ou recibo idempotente local; publisher real e reconciliacao externa continuam bloqueados.
+
+## Comercial 360 / Onda 15 - HTTP process + client prepared (2026-10-02)
+
+- Continuacao: `POST /api/v1/produtos/outbox/process`; client prepared `outboxClaim|Confirm|Fail|Process`; meta `outboxFakeBatch`; testes fail-publisher→retry e claim concorrente.
+- Sem worker cron, sem canal real, sem VPS.
+- Testes: outbox service+HTTP 8/8; http-api-client 16/16.
+- Branch `cursor/comercial360-onda15-outbox-claim-392b` (PR #203).
+
+## Comercial 360 / Onda 15 - batch fake publisher (2026-10-02)
+
+- Continuacao: `FakeCatalogPublisher` + `processOutboxBatch` (claim→publish fake→confirm/fail) no service existente. Sem rede, sem worker HTTP, sem canal real.
+- Testes outbox claim: 5/5 (service+HTTP+batch).
+- Branch `cursor/comercial360-onda15-outbox-claim-392b` (PR #203).
+
+## Comercial 360 / Onda 15 - claim/lease outbox produto.publicado (2026-10-02)
+
+- Objetivo: menor checkpoint seguro da Onda 15 sem worker externo — claim concorrente, confirm e fail/retry/dead-letter sobre `integration_events` existente (colunas 018), lease token derivado (sem migration nova).
+- Reutilizado: `appendPublicationEvent`, `locked_until`/`attempts`/`next_attempt_at`/`dead_letter_at`, RBAC `publicar`, auditoria `IntegrationEvent`.
+- HTTP prepared: `POST /api/v1/produtos/outbox/claim|.../confirm|.../fail`; meta `produto.outboxClaimLease`. Sem publicacao externa, sem VPS.
+- Testes: runtime10-produto-outbox-claim + pim 36/36.
+- Branch `cursor/comercial360-onda15-outbox-claim-392b`.
 
 ## Primeira senha do proprietário — candidato PASSWORD (2026-09-27)
 
@@ -1237,9 +832,9 @@ Browser: **Sair** → login com e-mail proprietário + mesma senha → seletor G
 | **CI main #91** | **SUCCESS** @ merge `4daad5f9` |
 | **CI main harden** | em validação pós `022e4714` |
 | **Deploy VPS** | **BLOCKED neste agente** — sem SSH/Hostinger MCP/workers. Requer paste humano abaixo. |
-| **Prova SHA/digest VPS** | **#157** (após paste) |
-| **API Grupo CPA + CPA/3Z p/ owner** | **#157** (após paste) |
-| **Logout→login→empresas→Comercial/Config** | **#157** validação humana pós-deploy |
+| **Prova SHA/digest VPS** | **PENDENTE** (após paste) |
+| **API Grupo CPA + CPA/3Z p/ owner** | **PENDENTE** (após paste) |
+| **Logout→login→empresas→Comercial/Config** | **PENDENTE** validação humana pós-deploy |
 
 ### PASTE_VPS — incidente (backup/rollback embutidos no rebuild)
 
@@ -1313,7 +908,7 @@ No browser: clicar **Sair** → login com **vinicius.zuccaro@gmail.com** (não G
 | **Merge main** | **SIM** `4daad5f9` (PR #91 — seletor empresas + logout HTTP) |
 | **CI main** | em validação pós-merge |
 | **SHA ativo VPS** | **ainda NÃO** — build antigo explica seletor vazio após login novo |
-| **Login proprietário** | **#157** após paste abaixo |
+| **Login proprietário** | **PENDENTE** após paste abaixo |
 
 ### PASTE_VPS #91 — rebuild + vincular proprietário (colar no SSH da VPS)
 
@@ -1378,7 +973,7 @@ Campos **separados** (não misturar):
 | **Merge em `main`** | SIM `da6fc9f0` | SIM `f98f2987` | SIM `b6897724` (tip `a261790d` ancestral) | SIM `534743de` (tip `ef72c4bd` ancestral) |
 | **CI da `main` após merge** | SUCCESS @ `da6fc9f0` | SUCCESS @ `f98f2987` | SUCCESS @ `b6897724` | SUCCESS @ `534743de` |
 | **SHA ativo na VPS** | **NÃO** — deploy ainda não executado | N/A código-only | N/A | N/A |
-| **Teste login proprietário** | **#157** (humano: logout/login + config + empresas) | N/A | N/A | N/A |
+| **Teste login proprietário** | **PENDENTE** (humano: logout/login + config + empresas) | N/A | N/A | N/A |
 
 Main tip após lote de merges: **`534743de`** (+ docs `4b78b9ec`+). Sem novas PRs empilhadas nesta janela. Codex: revisão cruzada dos merges + organizar #68–#89 sobre #50–#67.
 
@@ -1419,7 +1014,7 @@ Após paste: proprietário testa logout/login, configurações e empresas. Só e
 | --- | --- |
 | Implementado | **SIM** — `comercialCondicaoAvistaPolicy` + porta `alcadaConfig` + segregação #46 |
 | Testado | **SIM** — 36/36 (`desconto-alcada*` + `margem*` + `condicao-avista*`) |
-| CI | **#157** |
+| CI | **PENDENTE** |
 | Mesclado | **NÃO** |
 | Implantado | **N/A** |
 
@@ -1439,7 +1034,7 @@ Após paste: proprietário testa logout/login, configurações e empresas. Só e
 | Merge em `main` | **SIM** `da6fc9f0` | **SIM** `f98f2987` | em andamento | pendente |
 | CI da `main` após merge | **SUCCESS** @ `da6fc9f0` | **SUCCESS** @ `f98f2987` | pendente | pendente |
 | SHA ativo na VPS | **NÃO** | N/A | N/A | N/A |
-| Teste login proprietário | **#157** (humano) | N/A | N/A | N/A |
+| Teste login proprietário | **PENDENTE** (humano) | N/A | N/A | N/A |
 
 Ordem: #45 → #46 → #47 → #49. Deploy #45 controlado só após este lote + IDs humanos.
 
@@ -1449,8 +1044,8 @@ Ordem: #45 → #46 → #47 → #49. Deploy #45 controlado só após este lote + 
 | --- | --- |
 | Implementado | **SIM** — `costPort` no createApp + auditoria approve com avaliação |
 | Testado | **SIM** — 11/11 unit · 4/4 HTTP (wiring createApp, sem mutar service.costs) |
-| CI | **#157** @ `280629b5` |
-| Re-review Codex | **#157** (fechamento funcional: wiring + audit) |
+| CI | **PENDENTE** @ `280629b5` |
+| Re-review Codex | **PENDENTE** (fechamento funcional: wiring + audit) |
 | Mesclado | **NÃO** (base #46 ainda aberta) |
 | Implantado VPS | **N/A** |
 
@@ -1473,7 +1068,7 @@ Pilha Onda 2: #46 desconto → #47 margem → #49 à vista. Legado prep #48 (sem
 | Mesclado em `main` | **SIM** — merge `da6fc9f0` (HEAD branch `48aaa4dc`) |
 | CI da `main` | **SUCCESS** @ `da6fc9f0` |
 | SHA ativo na VPS | **NÃO** |
-| Teste login proprietário | **#157** |
+| Teste login proprietário | **PENDENTE** |
 
 ## #46 STATUS REAL — alçada desconto (2026-09-26T22:20Z)
 
@@ -1481,8 +1076,8 @@ Pilha Onda 2: #46 desconto → #47 margem → #49 à vista. Legado prep #48 (sem
 | --- | --- |
 | Implementado | **SIM** — P1 segregação (outro aprovador + audit `approve`) + P2 catch só `PERMISSION_DENIED` |
 | Testado | **SIM** — 14/14 alcada unit+HTTP (autoaprovação 403; timeout → 500 não mascarado) |
-| CI | **#157** neste HEAD |
-| Re-review Codex | **#157** — bloqueios discussion_r4112240714 / r4112240716 |
+| CI | **PENDENTE** neste HEAD |
+| Re-review Codex | **PENDENTE** — bloqueios discussion_r4112240714 / r4112240716 |
 | Mesclado | **NÃO** |
 | Implantado VPS | **N/A** |
 
@@ -1528,8 +1123,8 @@ Fluxo canônico: create com desconto acima da livre → 403 mesmo com `aprovar` 
 | --- | --- |
 | Implementado (código) | **SIM** — + restore usa `empresa_id` do perfil (não preferência local revogada) |
 | Testado (local) | **SIM** — erp-http-session 13/13 (A→B + fallback cruzado) |
-| CI | **#157** neste HEAD |
-| Re-review Codex | **#157** — P2 tenant local revogado |
+| CI | **PENDENTE** neste HEAD |
+| Re-review Codex | **PENDENTE** — P2 tenant local revogado |
 | Mesclado em `main` | **NÃO** |
 | Implantado VPS | **NÃO** — só após Codex OK + IDs humanos + logout/login real |
 
@@ -1541,8 +1136,8 @@ Fluxo canônico: create com desconto acima da livre → 403 mesmo com `aprovar` 
 | --- | --- |
 | Implementado (código) | **SIM** — scripts VPS + restore sessão via GET `/auth/session` + RBAC sem bypass admin |
 | Testado (local) | **SIM** — scripts reais 11/11 · erp-http-session 9/9 · auth-session 3/3 |
-| CI | **#157** neste HEAD |
-| Re-review Codex | **#157** — sessão/RBAC + scripts |
+| CI | **PENDENTE** neste HEAD |
+| Re-review Codex | **PENDENTE** — sessão/RBAC + scripts |
 | Mesclado em `main` | **NÃO** |
 | Implantado VPS | **NÃO** — só após Codex OK + IDs humanos + logout/login real |
 
@@ -2158,7 +1753,7 @@ CONFIRM_SPA_LOGIN_REBUILD=YES ERP_DOCKER_NETWORK=supabase_default \
 ## Comercial 360 / Onda 1 - reconciliacao DAM em lote (2026-09-23)
 
 - Causa: a rejeicao auditada de reserva vencida existia apenas por ID; nao havia descoberta tenant-scoped e limitada para retomada operacional de varias reservas.
-- Correcao nos repositorios e ProdutoService existentes: busca ordenada de ate 100 candidatas `#157_UPLOAD` vencidas por Grupo/Empresa; cada candidata reutiliza a rejeicao individual com transacao e auditoria. Corrida de outra execucao e contabilizada; falhas reais interrompem o lote e podem ser retomadas sem duplicar rejeicao.
+- Correcao nos repositorios e ProdutoService existentes: busca ordenada de ate 100 candidatas `PENDENTE_UPLOAD` vencidas por Grupo/Empresa; cada candidata reutiliza a rejeicao individual com transacao e auditoria. Corrida de outra execucao e contabilizada; falhas reais interrompem o lote e podem ser retomadas sem duplicar rejeicao.
 - Seguranca: exige groupId, empresaId, actorId, requestId, RBAC `Cadastros.produto.inativar` e TenantGuard antes da busca; nenhuma chave, hash ou URL retorna no resumo. Nao apaga objeto, nao aciona Storage, scanner, bucket, rota ou job novo.
 - Testes sinteticos in-memory cobrem limite, empresa externa ao lote, reserva fresca, RBAC, auditoria/rollback, retomada e corrida. E2E PostgreSQL existente ampliado para escopo, rollback e preservacao de chave; executar na CI efemera.
 - Validacao local: backend 217 testes (205 pass, 0 fail, 12 skip opcionais sem PostgreSQL local); frontend 618/618; backend typecheck/build, frontend lint/build e audit:baseline passaram; git diff --check passou. Gate DEV/Auth/Storage/scanner real continuam nao homologados; 3080 e VPS intocadas. Proximo passo: gate Auth/Storage DEV antes de qualquer limpeza fisica ou publicacao.
@@ -2776,15 +2371,15 @@ CONFIRM_SPA_LOGIN_REBUILD=YES ERP_DOCKER_NETWORK=supabase_default \
   - API local `127.0.0.1:3080` indispon?vel;
   - sem worker self-hosted conectado;
   - runbooks existentes (`docs/ERP_RUNTIME_0*_DEV_RUNBOOK.md`, `docs/ERP_DEV_DEPLOY_01.md`) exigem execu??o **humana no VPS**.
-- Migrations 001?008 (prova no banco): **n?o verific?veis** ? tratadas como **#157 de confirma??o**.
-  - 001 ? #157 (n?o confirmada no DEV)
-  - 002 ? #157
-  - 003 ? #157
-  - 004 ? #157
-  - 005 ? #157
-  - 006 ? #157
-  - 007 ? #157
-  - 008 ? #157
+- Migrations 001?008 (prova no banco): **n?o verific?veis** ? tratadas como **PENDENTE de confirma??o**.
+  - 001 ? PENDENTE (n?o confirmada no DEV)
+  - 002 ? PENDENTE
+  - 003 ? PENDENTE
+  - 004 ? PENDENTE
+  - 005 ? PENDENTE
+  - 006 ? PENDENTE
+  - 007 ? PENDENTE
+  - 008 ? PENDENTE
 - Integridade m?nima das estruturas: **n?o executada** (sem conex?o).
 - Bloqueadores: aus?ncia de credencial/rota segura ao Postgres DEV neste agente (sem expor secrets).
 - A??o segura recomendada (humano no VPS, runbook):
@@ -2801,7 +2396,7 @@ CONFIRM_SPA_LOGIN_REBUILD=YES ERP_DOCKER_NETWORK=supabase_default \
 - Branch de registro: `cursor/erp-runtime-04-diagnostico-392b`.
 - Documento can?nico: `docs/CONSOLIDACAO_SITE_CPA_ERP_RUNTIME_04.md` (se??o ?Diagn?stico conclu?do?).
 - Agregado recomendado: **Cliente** (MASTER DATA m?nimo; n?o Cliente 360?).
-- Migrations 001?008 no DEV: **n?o confirm?veis** neste ambiente (`DATABASE_URL` ausente) ? `BLOCKED ? MIGRATION #157` de confirma??o humana no VPS (`schema_migrations` / `migrate --status`).
+- Migrations 001?008 no DEV: **n?o confirm?veis** neste ambiente (`DATABASE_URL` ausente) ? `BLOCKED ? MIGRATION PENDENTE` de confirma??o humana no VPS (`schema_migrations` / `migrate --status`).
 - Baseline clone: audit OK; suite 570/570; lint OK; build OK; typecheck frontend baseline EXIT 2; server 31 pass + 1 skip; build server OK; `git diff --check` OK.
 - Pr?ximo: humano confirmar 001?008 no DEV; depois autorizar implementa??o em `cursor/erp-runtime-04-cliente-master-data-392b`. Sem Hostinger/deploy neste registro.
 
@@ -8299,7 +7894,7 @@ Checklist inicial:
 - A ficha `legacy-company-human-validation.csv` contem exatamente dois candidatos empresariais: um destinado a `CPA FERRO E A?O` e outro a `3Z LTDA`.
 - A ficha `legacy-group-record-human-validation.csv` mantem o terceiro registro isolado no escopo `Grupo CPA`, impedindo seu uso como cadastro de Empresa.
 - Cada ficha expoe somente codigo legado mascarado, quatro ultimos digitos do CNPJ, destino conhecido, motivos pendentes e decisao humana.
-- As tres decisoes foram iniciadas como `#157`. Nenhuma confirmacao foi inferida e `ImportAuthorized` permanece `false`.
+- As tres decisoes foram iniciadas como `PENDENTE`. Nenhuma confirmacao foi inferida e `ImportAuthorized` permanece `false`.
 - Os motivos pendentes preservados sao divergencia de `CODIGOTIDSOFT`, nome de origem nao confirmado, tipo empresarial nao reconhecido e confirmacao humana obrigatoria; o registro de Grupo tambem exige confirmacao explicita de escopo.
 - O resumo `legacy-business-identity-human-validation-summary.json` registra apenas contagens, nomes dos arquivos do pacote e a negativa de importacao. Os tres arquivos permanecem exclusivamente em `D:\BACKUP ERP ANTIGO - CODEX\04_REPORTS`.
 - A validacao confirmou duas linhas empresariais, uma linha de Grupo, esquemas exatos, mascaras validas, tres decisoes pendentes, zero campo proibido e zero autorizacao de importacao.
@@ -8311,7 +7906,7 @@ Checklist inicial:
 ### Gate 18 - Aprovacao humana e mapa local de aliases
 
 - O proprietario confirmou explicitamente os tres vinculos apresentados: um alias para `CPA FERRO E A?O`, um alias para `3Z LTDA` e um registro de escopo para `Grupo CPA`.
-- As duas fichas locais de validacao foram atualizadas de `#157` para `APROVADO`; nenhuma decisao foi inferida pelo processo.
+- As duas fichas locais de validacao foram atualizadas de `PENDENTE` para `APROVADO`; nenhuma decisao foi inferida pelo processo.
 - Foi criado `legacy-approved-business-alias-map.json` somente em `D:\BACKUP ERP ANTIGO - CODEX\04_REPORTS`, pois nao existia mapa aprovado equivalente.
 - O mapa vincula as origens e os destinos exclusivamente por hashes completos, preserva o papel de cada alias e proibe criar nova Empresa ou sobrescrever IDs canonicos.
 - O registro de Grupo permanece separado dos dois vinculos empresariais e nao pode ser tratado como cadastro de Empresa.
@@ -8426,7 +8021,7 @@ Checklist inicial:
 - As 332 definicoes resultaram em 133 grupos de sigla e 133 linhas na matriz de traducao humana, sem sigla vazia.
 - Foram encontrados 69 grupos com siglas duplicadas e 67 grupos com conflito semantico. As duplicatas foram consolidadas apenas para revisao, sem escolher automaticamente uma definicao vencedora.
 - Duas definicoes com padrao semelhante a token foram redigidas e colocadas em quarentena. O conteudo original nao foi exposto nos relatorios.
-- Todas as 133 linhas permanecem com decisao humana `#157`; destino, permissao atual e autorizacao continuam vazios. Foram realizados zero mapeamento automatico e zero liberacao de acesso.
+- Todas as 133 linhas permanecem com decisao humana `PENDENTE`; destino, permissao atual e autorizacao continuam vazios. Foram realizados zero mapeamento automatico e zero liberacao de acesso.
 - Foram gerados contrato, taxonomia sanitizada, matriz humana, quarentena e resumo exclusivamente em `D:\BACKUP ERP ANTIGO - CODEX\04_REPORTS`.
 - Validacao final: 332 definicoes; 133 grupos; 69 grupos duplicados; 67 conflitos semanticos; 2 redacoes e 2 quarentenas; zero limite de campo excedido; zero caractere de controle; zero padrao inseguro sem redacao; zero acesso de Grupo/Empresa; zero importacao autorizada.
 - A instancia foi confirmada `Stopped`/`Manual` ao final. TCP e Named Pipes permanecem desativados conforme a configuracao isolada.
@@ -8440,7 +8035,7 @@ Checklist inicial:
 - Dos 66 grupos sem conflito semantico, 2 continham redacao de seguranca e permaneceram bloqueados. A fila humana pronta contem 64 grupos unicos.
 - A quarentena consolidada contem 69 grupos unicos: 67 por conflito semantico e 2 por conteudo redigido. Nenhum grupo bloqueado foi promovido para revisao pronta.
 - O catalogo legivel das 395 chaves atuais foi separado da fila legada e marcado exclusivamente como referencia. Nao houve associacao por similaridade, recomendacao automatica ou escolha de permissao.
-- Todas as 64 linhas revisaveis permanecem com `ReviewerDecision=#157`, `SelectedCurrentPermissionKey` vazio e autorizacoes de Grupo, Empresa e importacao iguais a `false`.
+- Todas as 64 linhas revisaveis permanecem com `ReviewerDecision=PENDENTE`, `SelectedCurrentPermissionKey` vazio e autorizacoes de Grupo, Empresa e importacao iguais a `false`.
 - As 69 linhas em quarentena permanecem com `ReviewerDecision=BLOQUEADO` e todas as autorizacoes iguais a `false`.
 - Os campos textuais exportados foram protegidos contra formula CSV. Validacao final: 64 IDs de revisao unicos; 69 IDs de bloqueio unicos; 395 chaves atuais unicas; zero celula insegura; zero linha autorizada; zero sugestao por similaridade.
 - Foram gerados `legacy-rbac-human-review-ready.csv`, `legacy-rbac-human-review-quarantine.csv`, `current-rbac-readable-key-catalog.csv` e `legacy-rbac-human-review-package-summary.json` somente em `D:\BACKUP ERP ANTIGO - CODEX\04_REPORTS`.
@@ -8452,12 +8047,12 @@ Checklist inicial:
 
 - Foi criada a planilha local `legacy-rbac-controlled-human-review.xlsx` para a decisao humana dos 64 grupos prontos, sem macro, conexao com banco, botao de importacao ou mecanismo de concessao de acesso.
 - A aba `Revisao` contem os 64 grupos, campos editaveis para decisao, chave RBAC exata, justificativa e revisor, alem de validacao calculada por linha.
-- A decisao aceita somente `#157`, `ACEITAR` ou `REJEITAR`. A chave escolhida usa lista vinculada ao catalogo atual de 395 permissoes.
+- A decisao aceita somente `PENDENTE`, `ACEITAR` ou `REJEITAR`. A chave escolhida usa lista vinculada ao catalogo atual de 395 permissoes.
 - Um aceite somente chega a `PRONTO PARA HOMOLOGACAO` quando possui chave existente exatamente uma vez no catalogo, justificativa e revisor. Chave por similaridade nao e calculada nem sugerida.
 - A aba `Catalogo` contem apenas as 395 chaves RBAC legiveis de referencia, derivadas dos 20 perfis atuais e das 601 ocorrencias ja validadas.
 - A aba `Quarentena` contem os 69 grupos bloqueados, sendo 67 conflitos semanticos e 2 redacoes de seguranca, sem campos de selecao para migracao.
 - O XLSX exportado possui duas validacoes nativas nos intervalos `G9:G72` e `H9:H72` e 69 formulas de controle. A verificacao interna do arquivo confirmou a persistencia dessas estruturas.
-- Testes apos reabertura: aceite incompleto resultou em `FALTAM DADOS`; chave inexistente em `CHAVE INVALIDA`; aceite completo de teste em `PRONTO PARA HOMOLOGACAO`; rejeicao em `REJEITADO`; restauracao final em `#157`.
+- Testes apos reabertura: aceite incompleto resultou em `FALTAM DADOS`; chave inexistente em `CHAVE INVALIDA`; aceite completo de teste em `PRONTO PARA HOMOLOGACAO`; rejeicao em `REJEITADO`; restauracao final em `PENDENTE`.
 - As tres abas foram renderizadas e revisadas visualmente, com titulos, cabecalhos, textos, campos editaveis e bloqueios legiveis.
 - O arquivo final foi salvo somente em `D:\BACKUP ERP ANTIGO - CODEX\04_REPORTS`, com SHA-256 `12BEEB78ADEBF855F2605C1F74DFD3F78B4FA65E73193004B16C4D03D6747EA2`.
 - O arquivo auxiliar de inspecao criado pelo gerador foi removido para evitar duplicacao de conteudo sanitizado. Nenhuma planilha, CSV, dado legado, perfil, hash detalhado ou relatorio local foi adicionado ao GitHub.
@@ -12456,7 +12051,7 @@ Checklist inicial:
 
 ### Onda 1 Produto/PIM - reserva persistente de midia no contrato existente (2026-09-22)
 - Causa: a chave fisica unica nao registrava qual tentativa de upload era sua dona, quem a iniciou ou ate quando a reserva vale. Sem essa proveniencia duravel nao existe compensacao segura.
-- Migration aditiva 021 expande `produto_midias` com status `#157_UPLOAD`, identificador UUID da tentativa, actor, requestId e vencimento; exige esses campos no estado pendente e impede repeticao da tentativa. Preserva dados anteriores, constraints 018-020, RLS/FORCE e privilegios.
+- Migration aditiva 021 expande `produto_midias` com status `PENDENTE_UPLOAD`, identificador UUID da tentativa, actor, requestId e vencimento; exige esses campos no estado pendente e impede repeticao da tentativa. Preserva dados anteriores, constraints 018-020, RLS/FORCE e privilegios.
 - `ProdutoRepository` existente ganhou reserva, leitura bloqueante por tentativa/actor/tenant e confirmacao atomica para `QUARENTENA` se nao venceu. Os repositórios PostgreSQL e in-memory sao equivalentes; listagens comuns ocultam reservas pendentes, mas nenhuma linha e removida. A chave fisica nao pode ser reutilizada.
 - Contrato compartilhado valida tenant/actor, duplicidade de chave e tentativa, expiracao invalida, rollback e confirmacao unica. E2E PostgreSQL verifica migration 021 e rejeicao de pendencia sem proveniencia. Fixtures apenas sinteticas.
 - Local: focados 27 total / 26 pass / 0 fail / 1 skip condicional; backend 191 total / 182 pass / 0 fail / 9 skips sem DATABASE_URL, com heap 3072 MB e concorrencia 1; typecheck/build backend, audit:baseline, lint, build frontend e diff-check PASS. PostgreSQL efemero pendente da CI da PR #33.
@@ -12485,7 +12080,7 @@ Checklist inicial:
 - Codigo publicado em `e57c4efca9cfb841d810443616c87b39f294b1ad`; workflow `35795871503` da PR #33: frontend SUCCESS, backend SUCCESS, migrations/seed sintetico/test:postgres SUCCESS. R10 PostgreSQL real 3 pass / 0 fail / 0 skip, incluindo o novo fluxo service DAM. Migration 021 nao aplicada na VPS.
 
 ### Onda 1 Produto/PIM - reconciliacao conservadora de reservas DAM vencidas (2026-09-22)
-- Objetivo: permitir transicao auditada de metadados #157_UPLOAD vencidos para REJEITADO sem excluir objetos ou perder a chave fisica unica. Nenhuma varredura automatica, DELETE de Storage ou rota HTTP foi habilitada.
+- Objetivo: permitir transicao auditada de metadados PENDENTE_UPLOAD vencidos para REJEITADO sem excluir objetos ou perder a chave fisica unica. Nenhuma varredura automatica, DELETE de Storage ou rota HTTP foi habilitada.
 - O ProdutoService existente oferece operacao interna com groupId, empresaId, actorId e requestId obrigatorios, TenantGuard e permissao `Cadastros.produto.inativar`. Produto e reserva sao verificados na mesma transacao; PostgreSQL usa UPDATE condicional por tenant, produto, estado e vencimento. In-memory preserva rollback equivalente.
 - A linha permanece para rastreabilidade com `ativo=false`, `status=REJEITADO` e `storage_key` original; auditoria before/after registra somente categoria, versao, estado e motivo tecnico, sem chave, checksum ou URL assinada. Falha de auditoria rollbacka a transicao.
 - Teste sintetico in-memory cobre vencimento, reserva ainda valida, RBAC, empresa externa, repeticao, unicidade da chave e rollback. E2E R10 PostgreSQL foi ampliado para validar SQL real, isolamento, RBAC, rollback e linha preservada no banco efemero da CI.
@@ -12691,3 +12286,795 @@ Checklist inicial:
 - Árvore owner preserva Configurações e inclui Gerais/Herança/Versionamento/Conflitos e Segurança/Políticas/Governança/Monitoramento/AcessoRealtime/Backup já existentes. Caminhos reais testados no backend HTTP e hook frontend; Auditoria.excluir continua negado. Não foi adicionado bypass de role nem criada tela/módulo.
 - Delta focado 37 frontend + 7 backend PASS; backend completo 281 PASS/0 FAIL/16 SKIP; typecheck/build backend, lint, audit, diff-check e build SPA runner PASS. CI/revisão do HEAD corrigido necessárias. Aprovação/CI do d336734f não autorizam este delta; nenhum merge/grant/deploy realizado.
 - Completação dos paths B2 conferida nos callers reais: Configurações.Fiscal/Integrações/IA/ConflictPolicy/Notificações incluídos explicitamente; painel de notificações existente corrigido de sequência de aliases para path Configurações.Notificações, sem remover funcionalidade nem autorizar paths desconhecidos. Testes backend e hook real cobrem todos esses paths.
+
+## CODEX — retirada de snapshots reais do bundle publico (2026-10-07)
+
+| Campo | Estado |
+|---|---|
+| Objetivo | Conter exposicao de snapshots reais do ERP novo no repositorio e nos assets publicos atuais |
+| Causa | Dois JSONs reais em `public/`; modo local e pagina de recuperacao buscavam automaticamente o snapshot por URL publica |
+| Mudanca | Retirados os dois assets da branch; hidratacao automatica removida; recuperacao local exige selecao explicita de arquivo e bloqueia host remoto; ignore e testes impedem regressao |
+| Seguranca | Nenhum valor real no diff novo; copias privadas preservadas; historico Git e build implantado ainda exigem tratamento coordenado |
+| Multiempresa | Recuperacao manual rejeita Grupo/Empresa incoerentes e IDs duplicados; nenhuma carga operacional afetada |
+| Testes | Foco 4/4, audit:baseline, lint, build e diff-check PASS; `dist` sem os dois assets. `npm test` raiz falha em guards bash/VPS no Windows; typecheck raiz falha amplamente fora do diff. Sem WSL/Docker local; CI Linux e gate de merge pendentes |
+| Pendencia | PR/CI/revisao e gate de implantacao; preparar limpeza de historico sem executar force-push nesta etapa |
+
+## Notas preservadas da PR #114
+
+## Comercial 360 / Onda 2 — resolução condição + parcelas + promoção + simulação (2026-09-29)
+| Implementado | **SIM** — resolve fail-closed + schedule parcelas + promo cupom + `POST /api/v1/comercial/simular-venda` |
+| Testado | **SIM** — 13/13 (`comercial-onda2-condicao-promocao-parcelas` + `comercial-onda2-simular-venda-http`) + regressão avista/preço/R08 |
+| CI | **SIM** @ `2ef5ca86` frontend+backend SUCCESS (`36574117990`) |
+| Implantado VPS | **NÃO** |
+### Arquivos reservados (Cursor — não editar em frentes Codex #104/#106–#109)
+- `server/src/services/comercialCondicaoResolucaoPolicy.ts`
+- `server/src/services/comercialParcelaSchedulePolicy.ts`
+- `server/src/services/comercialPromocaoPolicy.ts`
+- `server/src/services/comercialSimulacaoVendaService.ts`
+- `server/src/services/condicaoPagamentoService.ts`
+- `server/src/api/router.ts` (rotas resolve + simular-venda + meta)
+- `server/src/app.ts` (wire `clienteRepo` + `promocaoConfig` + simulacao)
+- `server/tests/comercial-onda2-condicao-promocao-parcelas.test.ts`
+- `server/tests/comercial-onda2-simular-venda-http.test.ts`
+### Escopo
+- Reutiliza CondicaoPagamento / TabelaPreco / alçada existentes — **sem** módulo/tabela CRM paralela nem migration.
+- Resolução: ClienteEmpresa específica → padrão Empresa → nenhuma (fail-closed).
+- Parcelas: agenda com resíduo na última; promoção só com `ativa===true` + teto bps + cupom allowlist.
+- Simulação HTTP não persiste; RBAC Comercial visualizar orçamento/pedido; resolve HTTP exige Cadastros.condicao_pagamento.visualizar.
+- Fora do escopo #104 (estoque/expedição/NF) e legado #106–#109 / mapper #48.
+### Próximo item independente restante
+- Onda 2 residual: persistir snapshot de condição/parcelas no Orçamento/Pedido (migration) **ou** ativar frontend HTTP CondicaoPagamento; Onda 3 follow-up sem tabelas CRM; tip Onda 4/5/6 já empilhada (#50–#67).
+
+## Notas preservadas da PR #116
+
+## Comercial 360 / Onda 2 — UI simular-venda + preview parcelas/promo (2026-09-29)
+| Implementado | **SIM** — Orçamento/Pedido canônicos chamam `POST /api/v1/comercial/simular-venda`; agenda de parcelas + promoção fail-closed na UI; aplica preço/desconto/condição no formulário **sem migration** |
+| Testado | **SIM** — 12 novos (`comercial-simulacao-ui-policy` + `comercial-simulacao-http-client`) + regressão orcamento/pedido UI/HTTP (27/27 no lote focado) |
+| CI | pendente neste HEAD (`db162222`) — draft PR: **BLOCKED** (`gh`/`ManagePullRequest` sem permissão createPullRequest); branch pushada |
+| Base | empilhada em `#114` `cursor/comercial360-onda2-promocoes-parcelas-392b` |
+| Branch | `cursor/comercial360-onda2-simular-ui-392b` @ `db162222` (feat `689bbaee`) |
+| Abrir PR | https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda2-promocoes-parcelas-392b...cursor/comercial360-onda2-simular-ui-392b?expand=1 |
+### Arquivos reservados (Cursor — lote UI pós-#114)
+- `src/components/comercial/comercialSimulacaoUiPolicy.js`
+- `src/components/comercial/OrcamentosTab.jsx` (bloco simular + aplicar)
+- `src/components/comercial/PedidoCanonicoPanel.jsx` (bloco simular + aplicar)
+- `src/api/httpApiClient.js` (`comercial.simularVenda` + `condicoesPagamento.resolve`)
+- `tests/comercial-simulacao-ui-policy.test.js`
+- `tests/comercial-simulacao-http-client.test.js`
+- Diagnóstico: Orçamento/Pedido já têm `condicao_pagamento_id`; **não** há colunas de snapshot parcelas/promo — sem migration neste lote.
+- UI reutiliza telas canônicas; simulação não persiste; Salvar continua no contrato create/update existente.
+- RBAC: botão só com `Comercial.orcamento|pedido.visualizar`; backend continua fail-closed.
+- Promoção: payload só se bps>0; aplicar no form exige `promocao.aplicada===true` do servidor.
+- Fora: #104, mapper #48, Codex #106–#109, migration de snapshot.
+- Persistir snapshot condição/parcelas no Orçamento/Pedido (**com migration** autorizada) **ou** ativar frontend HTTP completo de CondicaoPagamento (`frontendHttp`); Onda 3 follow-up sem tabelas CRM.
+- **Feito neste empilhamento:** UI Orçamento/Pedido + cliente HTTP simular-venda (branch `cursor/comercial360-onda2-simular-ui-392b`). Residual: snapshot persistido (migration) ou CondicaoPagamento frontendHttp.
+
+## Notas preservadas da PR #117
+
+## LOTE CURSOR — #117 CondicaoPagamento frontendHttp (2026-09-29T14:45Z)
+| Implementado | **SIM** — piloto HTTP `CondicaoPagamento` + CRUD/parcelas/vínculo/padrão/resolve no cliente; Orçamento/Pedido listam via HTTP e resolvem condição ao trocar cliente; snapshot parcelas **só em memória** |
+| Testado | pendente neste HEAD (focado a seguir) |
+| CI | pendente |
+| Base | empilhada em `#116` `cursor/comercial360-onda2-simular-ui-392b` (tip `00bd7c85`, que já empilha `#114`) |
+| Branch | `cursor/comercial360-onda2-condicao-http-392b` |
+| Abrir PR | https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda2-simular-ui-392b...cursor/comercial360-onda2-condicao-http-392b?expand=1 |
+### Arquivos reservados (Cursor — lote pós-#116; não editar em Codex/#104/#48)
+- `src/api/runtimeBackend.js` (`HTTP_PILOT_ENTITIES` + CondicaoPagamento)
+- `src/api/httpApiClient.js` (entity + `condicoesPagamento` CRUD completo)
+- `server/src/api/router.ts` (meta `frontendHttp: true` + pilot/httpEntities)
+- `src/components/comercial/comercialCondicaoHttpUiPolicy.js`
+- `src/components/comercial/OrcamentosTab.jsx` (masters HTTP + resolve)
+- `src/components/comercial/PedidoCanonicoPanel.jsx` (masters HTTP + resolve)
+- `tests/comercial-condicao-pagamento-http-client.test.js`
+- `tests/comercial-condicao-http-ui-policy.test.js`
+- `tests/http-api-client.test.js`
+- `server/tests/runtime07b.test.ts` / `runtime06b.test.ts` (meta)
+- `docs/ERP_RUNTIME_08B.md`
+- Reutiliza API R08B/Onda 2 já existente (`/api/v1/condicoes-pagamento` + resolve); **sem migration**.
+- Multiempresa: tenant só em headers; RBAC Cadastros.condicao_pagamento.* fail-closed no BFF.
+- Persistência canônica: `condicao_pagamento_id`. Snapshot de parcelas no form é preview local — persistir agenda exige migration futura autorizada.
+- Fora: #104, mapper #48, Codex PRs, VPS/merge, TabelaPreco frontendHttp.
+- Snapshot persistido condição/parcelas em Orçamento/Pedido (**migration** autorizada) **ou** TabelaPreco frontendHttp; Onda 3 follow-up sem CRM paralelo.
+- **Feito neste empilhamento:** CondicaoPagamento frontendHttp (`cursor/comercial360-onda2-condicao-http-392b`). Residual: snapshot persistido (migration) ou TabelaPreco frontendHttp.
+
+## Notas preservadas da PR #118
+
+## LOTE CURSOR — #118 TabelaPreco frontendHttp (2026-09-29T14:55Z)
+| Implementado | **SIM** — piloto HTTP `TabelaPreco` + CRUD/vínculo/padrão/itens/`preco-cliente` no cliente; Pedido lista tabelas via HTTP; Orçamento/Pedido resolvem preço ao selecionar produto; sem migration |
+| Testado | **SIM** — 13 novos (client+policy) + http-api-client/condicao regressão (42/42) + runtime07b 13/13 + runtime08c 6/6 (note Pedido backend HTTP) |
+| CI | pendente neste HEAD |
+| Base | empilhada em `#117` `cursor/comercial360-onda2-condicao-http-392b` (tip `9bb3bccc`) |
+| Branch | `cursor/comercial360-onda2-tabela-http-392b` @ `d3147801` (feat `988c6ce3`) |
+| Abrir PR | https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda2-condicao-http-392b...cursor/comercial360-onda2-tabela-http-392b?expand=1 |
+| Draft PR | **BLOCKED** — `ManagePullRequest` indisponível; `gh pr create` → `Resource not accessible by integration (createPullRequest)` |
+### Arquivos reservados (Cursor — lote pós-#117; não editar em Codex/#104/#48)
+- `src/api/runtimeBackend.js` (`HTTP_PILOT_ENTITIES` + TabelaPreco)
+- `src/api/httpApiClient.js` (entity + `tabelasPreco` CRUD + `resolveClientPrice`)
+- `server/src/api/router.ts` (meta `frontendHttp: true` + pilot/httpEntities; note preserva `Pedido backend HTTP is active`)
+- `src/components/comercial/comercialTabelaPrecoHttpUiPolicy.js`
+- `src/components/comercial/OrcamentosTab.jsx` (resolve preço no produto)
+- `src/components/comercial/PedidoCanonicoPanel.jsx` (masters HTTP + resolve preço)
+- `tests/comercial-tabela-preco-http-client.test.js`
+- `tests/comercial-tabela-preco-http-ui-policy.test.js`
+- `docs/ERP_RUNTIME_07B.md` / `docs/ERP_RUNTIME_07B_DEV_RUNBOOK.md`
+- Reutiliza API R07B já existente (`/api/v1/tabelas-preco` + `preco-cliente`); **sem migration**.
+- Multiempresa: tenant só em headers; RBAC Cadastros.tabela_preco.* fail-closed no BFF.
+- Persistência canônica: `tabela_preco_id` no Pedido; preço de item continua autoridade do servidor no save. Preview no form é local.
+- Fora: #104, mapper #48, Codex PRs, VPS/merge, snapshot persistido de preço.
+- Snapshot persistido condição/parcelas/preço em Orçamento/Pedido (**migration** autorizada); Onda 3 follow-up sem CRM paralelo.
+
+## Notas preservadas da PR #120
+
+## LOTE CURSOR — #119 Cliente frontendHttp Onda 3 (2026-09-29T15:10Z)
+| Implementado | **SIM** — piloto HTTP `Cliente` + CRUD/restore/vínculos/Central 360; Orçamento/Pedido labels Cliente + UnidadeMedida via HTTP; Central 360 RBAC fail-closed; sem migration |
+| Testado | **SIM** — client+policy novos + http-api-client/condicao/tabela/central360 (52/52) + runtime07b 13/13 + runtime06b meta PASS |
+| Base | empilhada em `#118` `cursor/comercial360-onda2-tabela-http-392b` (tip `8cea7778`) |
+| Branch | `cursor/comercial360-onda3-cliente-http-392b` @ `6ffafb6f` (feat `daadbdfe`) |
+| Abrir PR | https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda2-tabela-http-392b...cursor/comercial360-onda3-cliente-http-392b?expand=1 |
+### Arquivos reservados (Cursor — lote pós-#118; não editar em Codex/#104/#48)
+- `src/api/runtimeBackend.js` (`HTTP_PILOT_ENTITIES` + Cliente)
+- `src/api/httpApiClient.js` (entity Cliente + `clientes` CRUD/empresas/central360 + `unidadesMedida`)
+- `server/src/api/router.ts` (meta `cliente.frontendHttp: true` + pilot; note preserva Pedido backend HTTP)
+- `src/components/comercial/comercialClienteHttpUiPolicy.js`
+- `src/components/comercial/OrcamentosTab.jsx` (mestres Cliente/Unidade HTTP)
+- `src/components/comercial/PedidoCanonicoPanel.jsx` (mestres Cliente/Unidade HTTP)
+- `src/components/comercial/CentralCliente360Panel.jsx` / `DetalhesCliente.jsx` (fail-closed RBAC)
+- `tests/comercial-cliente-http-client.test.js`
+- `tests/comercial-cliente-http-ui-policy.test.js`
+- `tests/http-api-client.test.js` / `tests/central-cliente-360-session.test.js`
+- `docs/ERP_RUNTIME_04.md`
+- Reutiliza API R04/Central 360 já existente; **sem migration**.
+- Multiempresa: tenant só em headers; RBAC Cadastros.cliente.* fail-closed no BFF.
+- Persistência canônica inalterada; ClienteEmpresa/Local/Obra continuam fora do piloto flat.
+- Skip A: sem colunas JSON/text de snapshot condição/parcelas (preço já em `preco_unitario` do item).
+- Snapshot persistido condição/parcelas (**migration** autorizada) **ou** ClienteEmpresa list-for-scope HTTP (sem CRM paralelo); Local/Obra frontendHttp depois.
+Pilha Onda 2→3 Cursor: #114 → #116 → #117 → #118 → **#119**.
+
+## Notas preservadas da PR #122
+
+## LOTE CURSOR — #121 ClienteEmpresa list-for-scope frontendHttp (2026-09-29T15:35Z)
+| Implementado | **SIM** — `GET /api/v1/cliente-empresas` list-for-scope + get by id; piloto HTTP `ClienteEmpresa`; Orçamento/Pedido seleção via HTTP fail-closed; sem migration |
+| Testado | **SIM** — client+policy+http-api-client (33/33) + runtime05 3/3 + runtime07b 13/13 + runtime06b 4/4 + runtime08c 6/6 |
+| Base | empilhada em `#120` `cursor/comercial360-onda3-cliente-http-392b` (tip `5b444a69`) |
+| Branch | `cursor/comercial360-onda3-cliente-empresa-http-392b` @ feat `6e780d73` |
+| Abrir PR | https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-cliente-http-392b...cursor/comercial360-onda3-cliente-empresa-http-392b?expand=1 |
+### Arquivos reservados (Cursor — lote pós-#120; não editar em Codex/#104/#48)
+- `server/src/repositories/inMemoryClienteRepository.ts` / `postgresClienteRepository.ts` (clienteId opcional + habilitadoOperacao)
+- `server/src/services/clienteEmpresaOperations.ts` / `clienteService.ts` (`listForScope`/`getById`)
+- `server/src/api/router.ts` (rotas flat + meta `clienteEmpresa.frontendHttp` + pilot; note preserva Pedido backend HTTP)
+- `src/api/runtimeBackend.js` (`HTTP_PILOT_ENTITIES` + ClienteEmpresa)
+- `src/api/httpApiClient.js` (entity + `clienteEmpresas` list/get)
+- `src/components/comercial/comercialClienteEmpresaHttpUiPolicy.js`
+- `src/components/comercial/OrcamentosTab.jsx` / `PedidoCanonicoPanel.jsx`
+- `tests/comercial-cliente-empresa-http-client.test.js` / `comercial-cliente-empresa-http-ui-policy.test.js`
+- `tests/http-api-client.test.js` / `comercial-cliente-http-client.test.js`
+- `server/tests/runtime05.test.ts` / `runtime06b.test.ts` / `runtime07b.test.ts`
+- `docs/ERP_RUNTIME_05.md`
+- Reutiliza R05 nested; **sem migration**. List-for-scope exige `empresaId` no contexto (fail-closed).
+- Multiempresa: tenant só em headers; RBAC Cadastros.cliente_empresa.visualizar no BFF.
+- Mutações ClienteEmpresa permanecem nested sob `/api/v1/clientes/:id/empresas`.
+- Local/Obra continuam fora do piloto flat.
+- Snapshot persistido condição/parcelas (**migration** autorizada) **ou** ClienteLocal/Obra frontendHttp; sem CRM paralelo.
+Pilha Onda 2→3 Cursor: #114 → #116 → #117 → #118 → #120 → **#121**.
+
+## Notas preservadas da PR #124
+
+## LOTE CURSOR — #123 ClienteLocal + Obra frontendHttp (2026-09-29T15:45Z)
+| Implementado | **SIM** — piloto HTTP `ClienteLocal` + `Obra` nested (`/clientes/:id/locais|obras`); Pedido carrega endereço/obra por `cliente_id` fail-closed; Central 360 já via `central-360`; sem migration |
+| Testado | **SIM** — client+policy novos + empresa/http-api-client (33/33) + runtime06a/06b/07b 20/20 (meta Pedido backend HTTP preservado) |
+| Base | empilhada em `#122`/`#121` `cursor/comercial360-onda3-cliente-empresa-http-392b` (tip `d82c7096`) |
+| Branch | `cursor/comercial360-onda3-cliente-local-obra-http-392b` @ feat `a2c59236` |
+| Abrir PR | https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-cliente-empresa-http-392b...cursor/comercial360-onda3-cliente-local-obra-http-392b?expand=1 |
+### Arquivos reservados (Cursor — lote pós-#122; não editar em Codex/#104/#48)
+- `src/api/runtimeBackend.js` (`HTTP_PILOT_ENTITIES` + ClienteLocal + Obra)
+- `src/api/httpApiClient.js` (entity nested + `clientes.listLocais/listObras/getLocal/getObra`)
+- `server/src/api/router.ts` (meta `clienteLocal`/`obra.frontendHttp` + pilot/httpEntities; note preserva Pedido backend HTTP)
+- `src/components/comercial/comercialClienteLocalObraHttpUiPolicy.js`
+- `src/components/comercial/PedidoCanonicoPanel.jsx` (delivery HTTP por cliente)
+- `src/components/comercial/comercialClienteHttpUiPolicy.js` (comentário)
+- `tests/comercial-cliente-local-obra-http-client.test.js` / `comercial-cliente-local-obra-http-ui-policy.test.js`
+- `tests/http-api-client.test.js` / `comercial-cliente-empresa-http-client.test.js`
+- `server/tests/runtime06a.test.ts` / `runtime06b.test.ts` / `runtime07b.test.ts`
+- `docs/ERP_RUNTIME_06A.md` / `ERP_RUNTIME_06B.md` / `ERP_RUNTIME_05.md`
+- Reutiliza API R06A/R06B nested já existente; **sem migration**; sem flat list-for-scope.
+- Multiempresa: tenant só em headers; Obra Pedido usa `operacional=true` (exige empresaId).
+- RBAC Cadastros.cliente_local / Cadastros.obra ou Comercial.pedido.visualizar fail-closed no UI.
+- Troca de ClienteEmpresa limpa `cliente_local_id`/`obra_id`. Central 360 blocos locais/obras inalterados (já HTTP via read-model).
+- Snapshot persistido condição/parcelas (**migration** autorizada); sem CRM paralelo.
+Pilha Onda 2→3 Cursor: #114 → #116 → #117 → #118 → #120 → #121/#122 → **#123**.
+
+## Notas preservadas da PR #126
+
+## LOTE CURSOR — CI fix #126 stub à-vista + snapshot condição (2026-09-29T15:55Z)
+| Implementado | **SIM** — fixture `comercial-condicao-avista-http` passa a devolver `codigo`+`nome` (+parcelas) no stub de `condicoes.get`, alinhado aos outros HTTP harnesses; path de produção fail-closed intacto |
+| Causa | create Orçamento exige snapshot CondicaoPagamento (`codigo`+`nome`+parcelas); stub à-vista só tinha `id`+`ativo`+parcelas → 422 `ORCAMENTO_CONDICAO_SNAPSHOT_INVALIDO` antes de 403/201/`DESCONTO_INVALIDO` |
+| Testado | **SIM** — `comercial-condicao-avista-http` 4/4 + `comercial-condicao-avista` 7/7 + `runtime-onda3-condicao-snapshot` 7/7 + desconto/margem HTTP 12/12 PASS |
+| CI | tip pós-fix empurrado; aguardar verde em #126 |
+| Branch | `cursor/comercial360-onda3-condicao-snapshot-392b` |
+| Draft PR | **#126** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/126 |
+| Propagação | tip mergeado em `#127` `cursor/comercial360-onda3-produto-http-392b` |
+### Arquivos
+- `server/tests/comercial-condicao-avista-http.test.ts`
+### Próximo
+- Aguardar CI #126; empilhar tip no #127; sem merge/VPS.
+## LOTE CURSOR — Onda 3 snapshot CondicaoPagamento Orçamento/Pedido (2026-09-29T15:46Z)
+| Implementado | **SIM** — choice **A**: migration aditiva `029_orcamento_pedido_condicao_snapshot.sql` (codigo+nome+parcelas JSON + `tabela_preco_id` no Orçamento); create/update/get/convert persistem e recarregam; fail-closed sem parcelas; UI reload do snapshot |
+| Testado | **SIM** — runtime-onda3-condicao-snapshot (+migration) + onda2-preco + 08c orcamento + 09 pedido + runtime01/07b + desconto/margem HTTP + UI policy (94/94 PASS); `server` typecheck PASS; `git diff --check` PASS |
+| CI | **FAIL** tip `2e221def` — 4× à-vista HTTP (stub sem codigo/nome) → corrigido no lote CI fix acima |
+| Base | empilhada em `#124` `cursor/comercial360-onda3-cliente-local-obra-http-392b` (tip `7c70de69`) |
+| Coordenação | **025 renumerado para 029** — evita colisão com #50/#92 (`025_pedidos_origem_canal_idempotency` … `028`) |
+### Arquivos reservados (Cursor — lote pós-#124; não editar em Codex/#104/#48)
+- `server/migrations/029_orcamento_pedido_condicao_snapshot.sql`
+- `server/src/services/comercialCondicaoSnapshot.ts`
+- `server/src/services/orcamentoService.ts` / `pedidoService.ts`
+- `server/src/repositories/orcamentoTypes.ts` / `pedidoTypes.ts`
+- `server/src/repositories/inMemoryOrcamentoRepository.ts` / `postgresOrcamentoRepository.ts`
+- `server/src/repositories/inMemoryPedidoRepository.ts` / `postgresPedidoRepository.ts`
+- `server/src/api/router.ts` (meta note: snapshot + **Pedido backend HTTP is active**)
+- `server/tests/runtime-onda3-condicao-snapshot*.test.ts` + stubs runtime08c/09/onda2/alcada + `runtime01`/`runtime07b`
+- Somente colunas aditivas; sem DROP/TRUNCATE executável.
+- Snapshot autoridade do servidor (payload não envia snapshot).
+- Multiempresa: tenant triggers atualizados para `tabela_preco_id` no Orçamento.
+- RBAC/auditoria existentes em mutações Orçamento/Pedido; audit inclui campos de snapshot.
+- Conversão Orçamento→Pedido copia snapshot persistido (não-retroatividade).
+- Produto frontendHttp piloto (padrão Condicao/Tabela) **ou** refs de promoção persistidas; sem CRM paralelo; sem Codex/#104/#48; sem merge/VPS.
+Pilha Onda 2→3 Cursor: #114 → #116 → #117 → #118 → #120 → #122 → #124 → **este lote**.
+
+## Notas preservadas da PR #127
+
+## LOTE CURSOR — #127 merge tip #126 CI fix stub à-vista (2026-09-29T16:00Z)
+| Implementado | **SIM** — merge de `45195749` (#126) em `cursor/comercial360-onda3-produto-http-392b` para herdar stub `codigo`+`nome` no harness à-vista |
+| Testado | **SIM** no #126 — avista-http 4/4 + snapshot 7/7 + avista unit 7/7 + desconto/margem HTTP 12/12; revalidar CI #127 |
+| CI | tip pós-merge empurrado; aguardar verde em #127 |
+| Branch | `cursor/comercial360-onda3-produto-http-392b` |
+| Draft PR | **#127** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/127 |
+| Base | `#126` @ `45195749` |
+## LOTE CURSOR — Produto frontendHttp piloto (pós-#126) (2026-09-29T15:55Z)
+| Implementado | **SIM** — `Produto` em `HTTP_PILOT_ENTITIES`; `http.produtos.list/get`; meta `produto.frontendHttp=true`; Orçamento/Pedido carregam itens via HTTP fail-closed; sem migration |
+| Testado | **SIM** — client+policy Produto + http-api-client/cliente/tabela/condicao/local-obra (52+27) + runtime03/04/07b (43/43 PASS); `server` typecheck PASS; `git diff --check` PASS |
+| CI | tip atualizado após merge do CI fix #126 |
+| Base | empilhada em `#126` `cursor/comercial360-onda3-condicao-snapshot-392b` (tip `45195749`) |
+| Branch | `cursor/comercial360-onda3-produto-http-392b` @ feat `68f78585` |
+| Draft PR | **#127** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/127 — `ManagePullRequest` indisponível; `gh pr create` → `Resource not accessible by integration (createPullRequest)` |
+| Abrir PR | https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-condicao-snapshot-392b...cursor/comercial360-onda3-produto-http-392b?expand=1 |
+| Coordenação | Sem Codex/#104/#48; sem merge/VPS; sem CRM paralelo |
+### Arquivos reservados (Cursor — lote pós-#126; não editar em Codex/#104/#48)
+- `src/api/runtimeBackend.js` (`HTTP_PILOT_ENTITIES` + Produto)
+- `src/api/httpApiClient.js` (`produtos` list/get + entity piloto)
+- `server/src/api/router.ts` (meta `produto.frontendHttp` + pilot; note preserva **Pedido backend HTTP is active**)
+- `src/components/comercial/comercialProdutoHttpUiPolicy.js`
+- `src/components/comercial/OrcamentosTab.jsx` / `PedidoCanonicoPanel.jsx` (picker HTTP)
+- `tests/comercial-produto-http-client.test.js` / `comercial-produto-http-ui-policy.test.js`
+- `server/tests/runtime03.test.ts` / `runtime07b.test.ts`
+- `docs/ERP_RUNTIME_03.md`
+- Reutiliza API R03 já existente; **sem migration**.
+- Multiempresa: tenant só em headers; assert cross-tenant na UI policy.
+- RBAC Cadastros.produto / Comercial.orcamento|pedido.visualizar fail-closed no seletor.
+- Form V22 permanece com opt-in `VITE_ERP_HTTP_PRODUTO` via `preparedEntities` (DAM/workflow).
+- Snapshot de promoção / refs persistidas **ou** cutover restante de pickers legados; sem CRM paralelo; sem Codex/#104/#48; sem merge/VPS.
+Pilha Onda 2→3 Cursor: #114 → #116 → #117 → #118 → #120 → #122 → #124 → #126 → **este lote**.
+| CI | tip `45195749` empurrado; aguardar verde em #126 |
+- Aguardar CI #126/#127; sem merge/VPS.
+
+## Notas preservadas da PR #129
+
+## LOTE CURSOR — promoção snapshot Orçamento/Pedido (pós-#127) (2026-09-29T16:15Z)
+| Implementado | **SIM** — choice **A**: migration aditiva `030_orcamento_pedido_promocao_snapshot.sql` (bps+cupom+aplicada); create/update/get/convert validam via `comercialPromocaoPolicy` fail-closed; UI envia refs no save; meta preserva **Pedido backend HTTP is active** |
+| Testado | **SIM** — promo snapshot 12/12 + migration 1/1 + condição 7/7 + Onda2 promo/simular 15/15 + orcamento/pedido service+http+runtime01 64/64 PASS; UI policy orçamento/pedido/simulação 20/20 PASS; `server` typecheck PASS; `git diff --check` PASS |
+| CI | tip a empurrar |
+| Base | empilhada em `#127` `cursor/comercial360-onda3-produto-http-392b` (tip `8fba0782`) |
+| Branch | `cursor/comercial360-onda3-promocao-snapshot-392b` |
+| Draft PR | **#129** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/129 — `gh pr create` → `Resource not accessible by integration (createPullRequest)`; `ManagePullRequest` indisponível |
+| Abrir PR | https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-produto-http-392b...cursor/comercial360-onda3-promocao-snapshot-392b?expand=1 |
+| Tip | `7dbfe5cf` |
+| Coordenação | Sem Codex/#104/#48; sem merge/VPS; 030 (029=condição; 025–028 reservados #50/#92) |
+### Arquivos reservados (Cursor — lote pós-#127)
+- `server/migrations/030_orcamento_pedido_promocao_snapshot.sql`
+- `server/src/services/comercialPromocaoPolicy.ts` (assert/build/persist refs)
+- `server/src/repositories/orcamentoTypes.ts` / `pedidoTypes.ts` + inMemory/postgres repos
+- `server/src/app.ts` / `server/src/api/router.ts` (meta note + flags)
+- `src/components/comercial/orcamentoUiPolicy.js` / `pedidoUiPolicy.js` / `comercialSimulacaoUiPolicy.js`
+- `server/tests/runtime-onda3-promocao-snapshot*.test.ts` + UI tests
+- Sem colunas prévias de promoção → migration **030** aditiva.
+- Fail-closed: promoção no payload exige config ativa, cupom allowlist, bps ≤ teto e desconto de linha ≥ bps reclamado.
+- Conversão Orçamento→Pedido copia snapshot de promoção (não-retroatividade).
+- Multiempresa/RBAC/auditoria preservados; auditoria inclui `promocao_*`.
+- Consistência simular-venda → desconto/total persistido (choice B) **ou** Onda 4 slice sem colisão #50/#92; sem Codex/#104/#48; sem merge/VPS.
+Pilha Onda 2→3 Cursor: #114 → #116 → #117 → #118 → #120 → #122 → #124 → #126 → #127 → **este lote**.
+
+## Notas preservadas da PR #130
+
+## LOTE CURSOR — simular-venda → persist desconto/total (pós-#129) (2026-09-29T16:30Z)
+| Choice | **B** — servidor aplica promoção/desconto/total no create/update (fail-closed; UI não inventa totais) |
+| Implementado | **SIM** — `applyPromocaoOnPersist` (idempotente com UI pós-simular); wire Orçamento/Pedido; UI `mergeSimulacaoBeforeSave` + `resolveDisplayTotals`; sem migration nova |
+| Testado | **SIM** — promo snapshot 15/15 + runtime08c/simular/condição 19/19 + UI simulação 10/10 + orçamento/pedido UI 12/12 + runtime07b meta PASS; `server` typecheck PASS; `git diff --check` PASS |
+| CI | tip `eef875b7` |
+| Base | `#129` tip `6f42f061` (`cursor/comercial360-onda3-promocao-snapshot-392b`) |
+| Branch | `cursor/comercial360-onda3-simular-persist-392b` |
+| Draft PR | **#130** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/130 — `gh pr create` → `Resource not accessible by integration (createPullRequest)`; ManagePullRequest indisponível |
+| Abrir PR | https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-promocao-snapshot-392b...cursor/comercial360-onda3-simular-persist-392b?expand=1 |
+| Tip | `eef875b7` (feat `f51f021c`) |
+| Meta | note preserva **Pedido backend HTTP is active** + `simularPersistFailClosed` / `persistOnWrite` |
+| Coordenação | Sem Codex/#104/#48; sem merge/VPS; EXECUCAO_PARALELA + Regra-Mãe |
+### Arquivos reservados (Cursor — lote pós-#129)
+- `server/src/services/comercialPromocaoPolicy.ts` (`applyPromocaoOnPersist` / strip idempotente)
+- `server/src/api/router.ts` (meta note + flags)
+- `server/tests/runtime-onda3-promocao-snapshot.test.ts` / `runtime08c-orcamento-http.test.ts`
+- Sem migration: colunas 030 bastam; servidor reaplica promoção no write (mesmo contrato do `simular-venda`).
+- Idempotente: UI que já aplicou simulação não dobra desconto.
+- Totais do formulário: prioriza preview do servidor; payload continua sem `total` inventado.
+- Multiempresa/RBAC/auditoria preservados.
+- Snapshot código/nome TabelaPreco (**031** aditiva, evitar 025–028) **ou** Onda 4 slice sem colisão #50/#92; sem Codex/#104/#48; sem merge/VPS.
+Pilha Onda 2→3 Cursor: #114 → #116 → #117 → #118 → #120 → #122 → #124 → #126 → #127 → #129 → **este lote**.
+
+## Notas preservadas da PR #131
+
+## LOTE CURSOR — TabelaPreço codigo+nome snapshot (pós-#130) (2026-09-29T16:45Z)
+| Implementado | **SIM** — migration aditiva `031_orcamento_pedido_tabela_snapshot.sql` (codigo+nome); create/update/get/convert fail-closed via `comercialTabelaSnapshot`; UI reload; harness stubs com codigo/nome |
+| Testado | **SIM** — tabela snapshot 8/8 + migration 1/1 + condição/promo/onda2/pedido/runtime01/07b/08c 72/72 + UI policy 8/8; `server` typecheck PASS; `git diff --check` PASS |
+| CI | tip `07561d2d` |
+| Base | `#130` tip `080dd951` (`cursor/comercial360-onda3-simular-persist-392b`) |
+| Branch | `cursor/comercial360-onda3-tabela-snapshot-392b` |
+| Draft PR | **#131** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/131 — `gh pr create` → `Resource not accessible by integration (createPullRequest)`; ManagePullRequest indisponível |
+| Abrir PR | https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-simular-persist-392b...cursor/comercial360-onda3-tabela-snapshot-392b?expand=1 |
+| Tip | `07561d2d` |
+| Meta | note preserva **Pedido backend HTTP is active** + `tabelaSnapshot` / snapshot TabelaPreco |
+| Coordenação | Sem Codex/#104/#48; sem merge/VPS; EXECUCAO_PARALELA + Regra-Mãe; numeração **031** (evita 025–028) |
+### Arquivos reservados (Cursor — lote pós-#130)
+- `server/migrations/031_orcamento_pedido_tabela_snapshot.sql`
+- `server/src/services/comercialTabelaSnapshot.ts`
+- `server/src/app.ts` / `server/src/api/router.ts` (meta note + `tabelaSnapshot`)
+- `server/tests/runtime-onda3-tabela-snapshot*.test.ts` + stubs/harness
+- Snapshot imutável codigo+nome TabelaPreco em Orçamento/Pedido (espelha padrão condição 029).
+- Fail-closed: tabela_preco_id sem codigo/nome → 422; conversão copia snapshot do Orçamento (não-retroatividade).
+- Multiempresa/RBAC/auditoria preservados; auditoria inclui `tabela_preco_*_snapshot`.
+- Onda 4 slice sem colisão 025–028 **ou** próximo item P0/Comercial 360 autorizado; sem Codex/#104/#48; sem merge/VPS.
+Pilha Onda 2→3 Cursor: #114 → #116 → #117 → #118 → #120 → #122 → #124 → #126 → #127 → #129 → #130 → **este lote**.
+- ~~Snapshot código/nome TabelaPreco (**031**)~~ → lote seguinte nesta pilha.
+Pilha Onda 2→3 Cursor: #114 → #116 → #117 → #118 → #120 → #122 → #124 → #126 → #127 → #129 → **#130**.
+
+## Notas preservadas da PR #133
+
+## LOTE CURSOR — Validade Orçamento fail-closed (pós-#131) (2026-09-29T16:50Z)
+| Choice | **B** — `validade_em` fail-closed em create/update/convert (A já sólido em #126/#129/#131) |
+| Implementado | **SIM** — policy `comercialOrcamentoValidadePolicy`; wire Orçamento/Pedido convert; UI hint/badge/bloqueio save+convert; sem migration |
+| Testado | **SIM** — validade 8/8 + UI policy 10/10 + regressões snapshot/HTTP meta 35/35; `server` typecheck PASS; `git diff --check` PASS |
+| CI | tip `de369c4b` |
+| Base | `#131` tip `1682f686` (`cursor/comercial360-onda3-tabela-snapshot-392b`) |
+| Branch | `cursor/comercial360-onda3-orc-validade-392b` |
+| Draft PR | **#133** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/133 — ManagePullRequest indisponível; `gh pr create` → `Resource not accessible by integration (createPullRequest)` |
+| Abrir PR | https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-tabela-snapshot-392b...cursor/comercial360-onda3-orc-validade-392b?expand=1 |
+| Tip | `de369c4b` (feat `53aeda8d`) |
+| Meta | note preserva **Pedido backend HTTP is active** + `validadeFailClosed` / `convertValidadeFailClosed` |
+| Coordenação | Sem Codex/#104/#48; sem merge/VPS; EXECUCAO_PARALELA + Regra-Mãe; sem migrations 025–028 |
+### Arquivos (Cursor — lote pós-#131)
+- `server/src/services/comercialOrcamentoValidadePolicy.ts`
+- `src/components/comercial/orcamentoUiPolicy.js` / `OrcamentosTab.jsx`
+- `server/tests/runtime-onda3-orcamento-validade.test.ts` + meta asserts `runtime07b` / `runtime08c`
+- `tests/orcamento-ui-policy.test.js`
+- Fail-closed 422 `ORCAMENTO_VALIDADE_EXPIRADA` quando `validade_em < now` em create/update/convert.
+- UI: hint no formulário, badge Expirado na lista, disable convert/save quando expirado.
+- Multiempresa/RBAC/auditoria preservados; sem migration.
+- Onda 4 slice sem colisão 025–028 **ou** harden convert snapshots legado (A residual); sem Codex/#104/#48; sem merge/VPS.
+Pilha: #114 → … → #130 → #131 → **este lote**.
+
+## Notas preservadas da PR #134
+
+## LOTE CURSOR — Convert snapshot harden residual (pós-#133) (2026-09-29T16:45Z)
+| Choice | **A residual** — harden Orçamento→Pedido copy/verify ALL snapshots fail-closed pós-031 |
+| Implementado | **SIM** — `comercialConvertSnapshotPolicy`; wire convert; UI hint; meta `convertSnapshotFailClosed`; sem migration; validade #133 preservada |
+| Testado | **SIM** — convert-snapshot 8/8 + condição/promo/tabela/validade + 08c/09/onda2 60/60 + UI 11/11 + runtime07b 13/13; `server` typecheck PASS; `git diff --check` PASS |
+| CI | tip `01521a92` |
+| Base | `#133` tip `70576db7` (`cursor/comercial360-onda3-orc-validade-392b`) |
+| Branch | `cursor/comercial360-onda3-convert-snapshot-392b` |
+| Draft PR | **#134** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/134 — ManagePullRequest indisponível; `gh pr create` → `Resource not accessible by integration (createPullRequest)` |
+| Abrir PR | https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-orc-validade-392b...cursor/comercial360-onda3-convert-snapshot-392b?expand=1 |
+| Tip | `01521a92` |
+| Meta | note preserva **Pedido backend HTTP is active** + `convertSnapshotFailClosed` / validade flags intactos |
+| Coordenação | Sem Codex/#104/#48; sem merge/VPS; EXECUCAO_PARALELA + Regra-Mãe; sem migrations 025–028/032 |
+### Arquivos (Cursor — lote pós-#133)
+- `server/src/services/comercialConvertSnapshotPolicy.ts` (extração)
+- `server/src/services/pedidoService.ts` / `server/src/api/router.ts`
+- `server/tests/runtime-onda3-convert-snapshot.test.ts` + fixtures condição/promo + meta 07b/08c
+- Convert copia condição (codigo+nome+parcelas), promoção e tabela (codigo+nome); pós-031 `tabela_preco_id` sem snap → 422; condição parcial → 422; legado sem nenhum campo de condição ainda resolve live.
+- UI: hint + disable convert quando snapshot incompleto; não enfraquece validade #133.
+- Onda 4 slice sem colisão 025–028 **ou** Pedido cancel fail-closed symmetry / list empty-state HTTP; sem Codex/#104/#48; sem merge/VPS.
+Pilha: #114 → … → #131 → #133 → **este lote**.
+
+## Notas preservadas da PR #135
+
+## LOTE CURSOR — Pedido cancel fail-closed symmetry (pós-#134) (2026-09-29T17:05Z)
+| Choice | **Pedido cancel** — simetria fail-closed com Orçamento cancel (sem migration) |
+| Implementado | **SIM** — `requireOpen` + cancel RBAC/audit; UI disable unauthorized/cancelled; meta `cancelByState`; note + **Pedido backend HTTP is active** |
+| Testado | **SIM** — runtime09 security+http+service 13/13; 08c http/security 12/12; convert-snapshot+preco 13/13; UI pedido/orc 15/15; runtime07b meta; `server:typecheck` PASS; `git diff --check` PASS |
+| CI | tip `c2bfb17c` |
+| Base | `#134` tip `fa362ff0` (`cursor/comercial360-onda3-convert-snapshot-392b`) |
+| Branch | `cursor/comercial360-onda3-pedido-cancel-392b` |
+| Draft PR | **#135** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/135 — ManagePullRequest indisponível; `gh pr create` → `Resource not accessible by integration (createPullRequest)` |
+| Abrir PR | https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-convert-snapshot-392b...cursor/comercial360-onda3-pedido-cancel-392b?expand=1 |
+| Tip | `c2bfb17c` |
+| Meta | note preserva **Pedido backend HTTP is active** + `cancelByState` / convert+validade flags intactos |
+### Arquivos (Cursor — lote pós-#134)
+- `server/src/services/pedidoService.ts` (`requireOpen`, cancel fail-closed documentado)
+- `server/src/api/router.ts` (meta `pedido.cancelByState` + note cancel fail-closed)
+- `src/components/comercial/pedidoUiPolicy.js` / `PedidoCanonicoPanel.jsx` (disable + guard)
+- `server/tests/runtime09-pedido-security.test.ts` (novo, simetria 08c)
+- `server/tests/runtime09-pedido-http.test.ts` / `runtime08c-orcamento-http.test.ts` / `runtime07b.test.ts`
+- `tests/pedido-ui-policy.test.js`
+- Cancel Pedido: permissão `cancelar` após tenant; só `EM_ABERTO`; auditoria before/after na transação; repetição/já cancelado → 409; isolamento tenant → 404; RBAC deny → 403.
+- UI: botão cancel sempre visível no painel canônico, **disabled** sem permissão ou status ≠ EM_ABERTO; `data-permission="Comercial.pedido.cancelar"`.
+- Sem migration; sem módulo paralelo; convert-snapshot #134 preservado.
+- Onda 4 slice sem colisão 025–028 **ou** list empty-state HTTP Pedido; sem Codex/#104/#48; sem merge/VPS.
+Pilha: #114 → … → #133 → #134 → **este lote**.
+
+## Notas preservadas da PR #136
+
+## LOTE CURSOR — tip list-failclosed (draft PR #136) (2026-09-29T17:06Z)
+| Tip | `3880793b` (`3880793be2e741e2320fd25469d3c59ce3b7063f`) |
+| Branch | `cursor/comercial360-onda3-list-failclosed-392b` |
+| Base | `#135` `5b559c9a` (`cursor/comercial360-onda3-pedido-cancel-392b`) |
+| Draft PR | **#136** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/136 — ManagePullRequest indisponível; `gh pr create` → `Resource not accessible by integration (createPullRequest)` |
+| Abrir PR | https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-pedido-cancel-392b...cursor/comercial360-onda3-list-failclosed-392b?expand=1 |
+| Meta | note preserva **Pedido backend HTTP is active** |
+| Push | `origin/cursor/comercial360-onda3-list-failclosed-392b` |
+> CI fix 2026-09-29T17:18Z: `sanitizeObservacoesText` sem regex C0 (eslint `no-control-regex`).
+## LOTE CURSOR — List fail-closed HTTP + update CANCELADO (pós-#135) (2026-09-29T17:05Z)
+| Choice | **A** (+ **C**) — Pedido/Orçamento list empty-state HTTP fail-closed (403/5xx ≠ silent empty); queryKey groupId+empresaId; update bloqueado quando CANCELADO; observacoes sanitizadas no write; sem migration |
+| Implementado | **SIM** — `comercialListHttpUiPolicy`; painéis canônicos; schemas observacoes; meta `listFailClosed` / `updateBlockedWhenCancelled`; note + **Pedido backend HTTP is active** |
+| Testado | **SIM** — comercial-list-http-ui-policy + UI pedido/orc 23/23; runtime09 security+http 10/10; 08c http 6/6; runtime07b 13/13; `server:typecheck` PASS; `git diff --check` PASS |
+| CI | tip `3880793b` |
+| Base | `#135` tip `5b559c9a` (`cursor/comercial360-onda3-pedido-cancel-392b`) |
+| Draft PR | **BLOCKED** — abrir via compare: https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-pedido-cancel-392b...cursor/comercial360-onda3-list-failclosed-392b?expand=1 |
+| Meta | note preserva **Pedido backend HTTP is active** + listFailClosed / updateBlockedWhenCancelled / cancel+convert flags intactos |
+### Arquivos (Cursor — lote pós-#135)
+- `src/components/comercial/comercialListHttpUiPolicy.js` (extração: resolveHttpListViewState / formatComercialHttpError / sanitizeObservacoesText)
+- `src/components/comercial/PedidoCanonicoPanel.jsx` / `OrcamentosTab.jsx`
+- `src/components/comercial/pedidoUiPolicy.js` / `orcamentoUiPolicy.js`
+- `server/src/repositories/pedidoTypes.ts` / `orcamentoTypes.ts` / `pedidoService.ts` (conversion observacoes)
+- `server/src/api/router.ts` (meta + note)
+- `tests/comercial-list-http-ui-policy.test.js` + ajustes UI policy
+- `server/tests/runtime09-pedido-security.test.ts` / `runtime09-pedido-http.test.ts` / `runtime08c-orcamento-http.test.ts` / `runtime07b.test.ts`
+- Listagem HTTP: `isError` → erro + retry; nunca empty em 403/5xx/rede; masters.isError banner; queryKey com groupId+empresaId.
+- Pedido update após CANCELADO → 409 `PEDIDO_STATE_CONFLICT` (simetria cancel).
+- Observações: strip controles/`<>`/javascript no payload UI e Zod write.
+- Sem migration; sem Codex/#104/#48; sem merge/VPS.
+- Onda 4 slice sem colisão 025–028 (anexos/PDF/versão se 032+ ou sem migration); sem Codex/#104/#48; sem merge/VPS.
+Pilha: #114 → … → #134 → #135 → **este lote**.
+
+## Notas preservadas da PR #138
+
+## LOTE CURSOR — tip alçada UI fail-closed (pós-#136) (2026-09-29T17:16Z)
+| Tip | `dcde4cef` (`dcde4ceff12c9e027d57a282b27d5b571c7f07c7`) |
+| Branch | `cursor/comercial360-onda3-alcada-ui-failclosed-392b` |
+| Base | `#136` `2db1a38d` (`cursor/comercial360-onda3-list-failclosed-392b`) |
+| Draft PR | **#138** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/138 — ManagePullRequest indisponível; `gh pr create` → `Resource not accessible by integration (createPullRequest)` |
+| Abrir PR | https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-list-failclosed-392b...cursor/comercial360-onda3-alcada-ui-failclosed-392b?expand=1 |
+| Push | `origin/cursor/comercial360-onda3-alcada-ui-failclosed-392b` |
+## OPINIÃO CURSOR — #136 tip + alçada UI fail-closed (2026-09-29T17:15Z)
+| PR | Tip | CI | Escopo |
+| #136 | `2db1a38d` | pendente | List HTTP fail-closed + update CANCELADO |
+| próximo | `cursor/comercial360-onda3-alcada-ui-failclosed-392b` | — | Desconto alçada UI fail-closed + save idempotency |
+Diagnóstico: Onda 4 anexos/PDF já em PRs abertos #52–#62 — **não reimplementar**. Escolha: alçada desconto UI fail-closed (backend #46 já merged; UI só badge de simulação). Sem migration. Sem Codex/#104/#48. Sem merge/VPS.
+## LOTE CURSOR — Desconto alçada UI fail-closed (pós-#136) (2026-09-29T17:15Z)
+| Choice | **Desconto alçada UI fail-closed** (+ trava save anti duplo-clique) — anexos/PDF colidem com #52–#62; margem #47 em stack separada |
+| Implementado | **SIM** — `comercialDescontoAlcadaUiPolicy`; Alert + Salvar disabled; create sem autoaprovação; HTTP `DESCONTO_ALCADA_DENIED` mapeado; meta `descontoAlcadaUiFailClosed` / `saveIdempotency`; note + **Pedido backend HTTP is active** |
+| Testado | **SIM** — comercial-desconto-alcada-ui-policy 13/13; comercial-list-http-ui-policy 6/6; runtime08c 6/6; runtime09-pedido-http 4/4 (arquivo completo 10/10); `git diff --check` PASS |
+| Base | `#136` tip `2db1a38d` (`cursor/comercial360-onda3-list-failclosed-392b`) |
+| Draft PR | **BLOCKED** — abrir via compare: https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-list-failclosed-392b...cursor/comercial360-onda3-alcada-ui-failclosed-392b?expand=1 |
+| Meta | note preserva **Pedido backend HTTP is active** + descontoAlcadaUiFailClosed / saveIdempotency |
+| Coordenação | Sem Codex/#104/#48; sem merge/VPS; EXECUCAO_PARALELA + Regra-Mãe; sem migrations 025–028 (sem migration neste lote) |
+- `src/components/comercial/comercialDescontoAlcadaUiPolicy.js` (novo — espelho UI da política #46)
+- `src/components/comercial/comercialListHttpUiPolicy.js` (map DESCONTO_ALCADA_DENIED)
+- `tests/comercial-desconto-alcada-ui-policy.test.js`
+- `tests/comercial-list-http-ui-policy.test.js`
+- `server/tests/runtime08c-orcamento-http.test.ts` / `runtime09-pedido-http.test.ts` / `runtime07b.test.ts`
+Margem preview persistência de exibição (após #47 na stack) **ou** Onda 4 anexos/PDF só se stack #52+ mergear. Sem merge/VPS.
+
+## Notas preservadas da PR #139
+
+## LOTE CURSOR — snapshot reload pós-save (pós-#138) (2026-09-29T17:25Z)
+| Choice | **B** Pedido/Orçamento reload after save prova snapshots (condição/promo/tabela) — A colide com #47 margem/CostPort aberto |
+| Branch | `cursor/comercial360-onda3-snapshot-reload-392b` |
+| Base | `origin/cursor/comercial360-onda3-alcada-ui-failclosed-392b` tip `90a76433` (#138) |
+| Tip | `953ca272` (`953ca272e365dbd22aff22d823065c67425e9b67`) — feat `0acbec43` |
+| Draft PR | **#139** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/139 `gh pr create` → `Resource not accessible by integration (createPullRequest)`; ManagePullRequest indisponível |
+| Abrir PR | https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-alcada-ui-failclosed-392b...cursor/comercial360-onda3-snapshot-reload-392b?expand=1 |
+| Push | `origin/cursor/comercial360-onda3-snapshot-reload-392b` |
+| Escopo | Após create/update, formulário permanece aberto e recarrega snapshots persistidos (condição+tabela+promo); badges Persistido; sem migration |
+| Testes | `node --test` policies simulacao/orcamento/pedido/condicao/tabela — **45/45 PASS** |
+| Colisão | A) margem UI → #47 OPEN CostPort; anexos/PDF #52–#62; sem Codex/#104/#48; sem merge/VPS; sem 025–028 |
+| Próximo | Margem UI **pós-#47** **ou** masters loading/error banner (C) **ou** Onda 4 slice sem 025–028 |
+Arquivos: `comercialSimulacaoUiPolicy.js`, `orcamentoUiPolicy.js`, `pedidoUiPolicy.js`, `OrcamentosTab.jsx`, `PedidoCanonicoPanel.jsx`, tests simulacao/orcamento/pedido.
+## OPINIÃO CURSOR — #138 tip + escolha B snapshot-reload (2026-09-29T17:25Z)
+| #138 | `90a76433` | pendente | alçada desconto UI fail-closed |
+| próximo | `cursor/comercial360-onda3-snapshot-reload-392b` | — | Reload pós-save prova snapshots round-trip |
+Diagnóstico: #47 (margem CostPort) ainda OPEN — UI margem adiada. Reload após save era gap: form fechava e não mostrava snapshots persistidos. Sem migration. EXECUCAO_PARALELA + Regra-Mãe.
+
+## Notas preservadas da PR #140
+
+## LOTE CURSOR — masters picker loading/error banner fail-closed (pós-#139) (2026-09-29T17:35Z)
+| Choice | **C** Condicao/Tabela/Produto (+Cliente) HTTP picker loading + error banner fail-closed |
+| Branch | `cursor/comercial360-onda3-masters-banner-392b` |
+| Base | `origin/cursor/comercial360-onda3-snapshot-reload-392b` tip `3da72df5` (#139) |
+| Tip | `ec9dcb21` (`ec9dcb210e3adafb6b2929b68122ae7eb2f0c605`) |
+| Draft PR | **#140** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/140 — ManagePullRequest indisponível; `gh pr create` → `Resource not accessible by integration (createPullRequest)` |
+| Abrir PR | https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-snapshot-reload-392b...cursor/comercial360-onda3-masters-banner-392b?expand=1 |
+| Push | `origin/cursor/comercial360-onda3-masters-banner-392b` |
+| Escopo | Pickers Cliente/Condição/Produto/Tabela nunca empty silencioso em 403/5xx; loading placeholder; banner + retry na lista e no formulário; Salvar bloqueado enquanto masters loading/erro; sem migration |
+| Meta | `mastersPickerFailClosed` + note preserva **Pedido backend HTTP is active** |
+| Testes | comercial-list-http-ui-policy + condicao/tabela/produto/orcamento/pedido UI — **46/46 PASS**; runtime07b+08c+09 meta — **23/23 PASS**; `git diff --check` PASS |
+| Colisão | Sem Codex/#104/#48; sem merge/VPS; sem 025–028; EXECUCAO_PARALELA + Regra-Mãe |
+| Próximo | Margem UI **pós-#47** **ou** Onda 4 slice sem 025–028 |
+Arquivos: `comercialListHttpUiPolicy.js`, `OrcamentosTab.jsx`, `PedidoCanonicoPanel.jsx`, `server/src/api/router.ts`, tests list-policy + runtime07b/08c/09, `STATUS_DO_PROJETO.md`.
+
+## Notas preservadas da PR #142
+
+## LOTE CURSOR — parcela schedule preview fail-closed (pós-#140) (2026-09-29T17:45Z)
+| Choice | **A** Parcela schedule preview UI após simular-venda / resolução de condição |
+| Branch | `cursor/comercial360-onda3-parcela-schedule-ui-392b` |
+| Base | `origin/cursor/comercial360-onda3-masters-banner-392b` tip `f5009c7c` (#140) |
+| Tip | `ad927286` (`ad927286f533379abd7c7aa5abe70a2ac4354193`) — docs tip `bc5c4595`+ |
+| Draft PR | **#142** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/142 createPullRequest — compare: https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-masters-banner-392b...cursor/comercial360-onda3-parcela-schedule-ui-392b?expand=1 |
+| Abrir PR | https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-masters-banner-392b...cursor/comercial360-onda3-parcela-schedule-ui-392b?expand=1 |
+| Push | `origin/cursor/comercial360-onda3-parcela-schedule-ui-392b` |
+| Escopo | Agenda read-only do servidor (ordem/dias/%/valor/vencimento) após simular; template #/dias/% pós-condição; fail-closed se agenda ausente/inválida; reusa `comercialParcelaSchedulePolicy` via resposta simular; `OrcamentosTab` + `PedidoCanonicoPanel`; sem migration |
+| Meta | `parcelaSchedulePreviewFailClosed` + note preserva **Pedido backend HTTP is active** |
+| Testes | comercial-simulacao-ui-policy 15/15; orcamento+pedido UI 32/32; list-http-ui 8/8; runtime07b 13/13; runtime08c+09 10/10; `git diff --check` PASS |
+| Colisão | B convert UX já em #133/#134; margem #47 OPEN; anexos/PDF #52–#62; sem Codex/#104/#48; sem merge/VPS; sem 025–028 |
+Arquivos: `comercialSimulacaoUiPolicy.js`, `OrcamentosTab.jsx`, `PedidoCanonicoPanel.jsx`, `server/src/api/router.ts`, tests simulacao + runtime07b/08c/09, `STATUS_DO_PROJETO.md`.
+
+## Notas preservadas da PR #143
+
+## LOTE CURSOR — delivery Local/Obra address summary fail-closed (pós-#142) (2026-09-29T17:55Z)
+| Choice | **B** Resumo de endereço Local/Obra após seleção (fail-closed se HTTP get falhar) |
+| Branch | `cursor/comercial360-onda3-delivery-address-392b` |
+| Base | `origin/cursor/comercial360-onda3-parcela-schedule-ui-392b` tip `d7871c23` (#142) |
+| Tip | `d65d9618` (`d65d961891b84a04e8146b2f76179d02814c0673`) — docs tip `207c26cc`+ |
+| Draft PR | BLOCKED createPullRequest — compare: https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-parcela-schedule-ui-392b...cursor/comercial360-onda3-delivery-address-392b?expand=1 |
+| Abrir PR | https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-parcela-schedule-ui-392b...cursor/comercial360-onda3-delivery-address-392b?expand=1 |
+| Push | `origin/cursor/comercial360-onda3-delivery-address-392b` |
+| Escopo | Pedido canônico: após Local/Obra, `getLocal`/`getObra` (+ getLocal do principal) montam resumo; erro/loading bloqueia Salvar; listagem Local/Obra 403/5xx ≠ empty; reusa clients nested; sem migration |
+| Meta | `deliveryAddressSummaryFailClosed` + note preserva **Pedido backend HTTP is active** |
+| Testes | comercial-cliente-local-obra UI/client + pedido/list/simulação — **46/46 PASS**; runtime07b+08c+09 — **23/23 PASS**; `server` typecheck PASS; `git diff --check` PASS |
+| Colisão | A search/filter e C simular dirty já cobertos no stack #126–#142; margem #47 OPEN; anexos/PDF #52–#62; sem Codex/#104/#48; sem merge/VPS; sem 025–028 |
+| Próximo | Margem UI **pós-#47** **ou** Onda 4 slice sem 025–028 **ou** polish independente fora do stack |
+Arquivos: `comercialClienteLocalObraHttpUiPolicy.js`, `PedidoCanonicoPanel.jsx`, `server/src/api/router.ts`, tests local-obra UI + runtime07b/08c/09, `STATUS_DO_PROJETO.md`, `docs/HANDOFF_ATUAL.md`.
+Diagnóstico de escolha: **A** listagem Orçamento/Pedido já tem filtros server-side + `queryKey` com filtros+tenant + empty≠error (`comercialListHttpUiPolicy` / #136). **C** botão Simular + invalidação dirty (limpa preview ao mudar condição/itens/promo) já no stack pós-#116/#130/#142. **B** era o maior gap seguro: pickers Local/Obra existiam sem resumo de endereço pós-seleção.
+| Draft PR | **#143** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/143 — abrir via compare: https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-list-failclosed-392b...cursor/comercial360-onda3-alcada-ui-failclosed-392b?expand=1 |
+
+## Notas preservadas da PR #144
+
+## LOTE CURSOR — simular-venda dirty-state fail-closed (pós-#143) (2026-09-29T18:05Z)
+| Choice | **A** Simular-venda dirty-state: limpa preview/agenda ao mudar condição/itens/promo; exige re-simular antes de salvar (fail-closed UI+tests) |
+| Branch | `cursor/comercial360-onda3-simular-dirty-392b` |
+| Base | `origin/cursor/comercial360-onda3-delivery-address-392b` tip `4777b4fb` (#143) |
+| Tip | `9d5235bf` feat / docs tip `1eee761b` (`1eee761bb41e5ea2dc100d1576814a4404381b87`) |
+| Draft PR | **#144** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/144 createPullRequest — compare: https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-delivery-address-392b...cursor/comercial360-onda3-simular-dirty-392b?expand=1 |
+| Abrir PR | https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-delivery-address-392b...cursor/comercial360-onda3-simular-dirty-392b?expand=1 |
+| Push | `origin/cursor/comercial360-onda3-simular-dirty-392b` |
+| Escopo | Flag `simulacaoDirty` + gate Salvar em Orçamento/Pedido; invalidação só em campos de preço (não observações/Local/Obra); banner dirty; meta `simulacaoDirtyFailClosed`; sem migration |
+| Meta | `simulacaoDirtyFailClosed` + note preserva **Pedido backend HTTP is active** |
+| Testes | comercial-simulacao-ui-policy **17/17 PASS**; orcamento/list/alcada/pedido UI **35/35 PASS**; runtime07b+08c+09 **23/23 PASS**; server typecheck PASS; `git diff --check` PASS |
+| Colisão | B list empty≠error já #136; C masters banner #140; delivery #143; margem #47 OPEN; anexos/PDF #52–#62; sem Codex/#104/#48; sem merge/VPS; sem 025–028 |
+Arquivos: `comercialSimulacaoUiPolicy.js`, `OrcamentosTab.jsx`, `PedidoCanonicoPanel.jsx`, `server/src/api/router.ts`, tests simulacao + runtime07b/08c/09, `STATUS_DO_PROJETO.md`, `docs/HANDOFF_ATUAL.md`.
+Diagnóstico de escolha: limpeza de preview já existia, mas **Salvar seguia liberado** sem re-simular — maior gap seguro pós-#143. B/C já cobertos no stack.
+
+## Notas preservadas da PR #145
+
+## LOTE CURSOR — list search/filter fail-closed (pós-#144) (2026-09-29T18:20Z)
+| Choice | **A** Orçamento/Pedido list search/filter: empty busca ≠ HTTP error; queryKey groupId+empresaId+filters; sanitize/normalize via `comercialListHttpUiPolicy`; 403/5xx permanece banner de erro |
+| Branch | `cursor/comercial360-onda3-list-search-392b` |
+| Base | `origin/cursor/comercial360-onda3-simular-dirty-392b` tip `01ee61de` (#144) |
+| Tip | `dbe72104` (`dbe7210426534a2f6571b2a1dfaf25d68d712648`) |
+| Draft PR | BLOCKED createPullRequest — compare: https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-simular-dirty-392b...cursor/comercial360-onda3-list-search-392b?expand=1 |
+| Abrir PR | https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-simular-dirty-392b...cursor/comercial360-onda3-list-search-392b?expand=1 |
+| Push | `origin/cursor/comercial360-onda3-list-search-392b` |
+| Escopo | Extrai sanitize/normalize/buildParams/queryKey/empty-message na policy existente; wire `OrcamentosTab` + `PedidoCanonicoPanel`; meta `listSearchFilterFailClosed`; sem migration |
+| Meta | `listSearchFilterFailClosed` + note preserva **Pedido backend HTTP is active** |
+| Testes | comercial-list-http-ui-policy **11/11**; orcamento/alcada/simulacao/pedido UI **58/58**; runtime07b+08c+09 **23/23**; server typecheck PASS; `git diff --check` PASS |
+| Colisão | empty≠error base #136; dirty #144; margem #47 OPEN; anexos/PDF #52–#62; sem Codex/#104/#48; sem merge/VPS; sem 025–028 |
+Arquivos: `comercialListHttpUiPolicy.js`, `OrcamentosTab.jsx`, `PedidoCanonicoPanel.jsx`, `server/src/api/router.ts`, tests list/orcamento + runtime07b/08c/09, `STATUS_DO_PROJETO.md`, `docs/HANDOFF_ATUAL.md`.
+Diagnóstico de escolha: #136 cobria empty≠error básico; faltava sanitize/normalize de filtros, queryKey com filters na policy, empty message filtrado vs sem filtro no Pedido, e meta `listSearchFilterFailClosed` — maior gap seguro pós-#144 sem tocar #47/#52–#62.
+| Draft PR | **#145** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/145 — abrir via compare: https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-pedido-cancel-392b...cursor/comercial360-onda3-list-failclosed-392b?expand=1 |
+
+## Notas preservadas da PR #146
+
+## LOTE CURSOR — tenant cache fail-closed (pós-#145 list-search) (2026-09-29T18:30Z)
+| Choice | **C** Troca de tenant limpa form/list cache comercial fail-closed |
+| Branch | `cursor/comercial360-onda3-tenant-cache-392b` |
+| Base | `origin/cursor/comercial360-onda3-list-search-392b` tip `73279042` (#145) |
+| Tip | `c484194d` (`c484194df2ea9c3a115dcbc5ad11383114086962`) |
+| Draft PR | **#146** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/146 |
+| Abrir PR | https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-list-search-392b...cursor/comercial360-onda3-tenant-cache-392b?expand=1 |
+| Push | `origin/cursor/comercial360-onda3-tenant-cache-392b` |
+| Escopo | Policy: `clearComercialHttpCacheOnTenantSwitch` + reset Orçamento/Pedido (descarta dirty/diálogos/snapshots sem prompt); wire `OrcamentosTab` + `PedidoCanonicoPanel`; meta `tenantCacheFailClosed`; sem migration |
+| Meta | `tenantCacheFailClosed` + note preserva **Pedido backend HTTP is active** |
+| Testes | comercial-list-http-ui-policy **14/14**; orcamento/alcada/simulacao/pedido UI **61/61**; runtime07b+08c+09 **23/23**; server typecheck PASS; `git diff --check` PASS |
+| Colisão | A duplicar sem endpoint; B print legado; margem #47 OPEN; anexos/PDF #52–#62; stack #126–#145; sem Codex/#104/#48; sem merge/VPS; sem 025–028 |
+| Próximo | Margem UI **pós-#47** **ou** Onda 4 slice sem 025–028 **ou** polish independente (imprimir/resumo texto Pedido canônico) |
+Diagnóstico: A (duplicar) sem endpoint/UI — inventaria módulo. B (imprimir) já existe em legado `ImprimirPedido`; canônico sem print mas colide com superfície anexos/PDF. **C** maior gap seguro: useEffect de tenant só fechava diálogos e deixava form/dirty/editing/histórico/snapshots de outro tenant + cache React Query cruzado.
+| Draft PR | **#146** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/146 — `ManagePullRequest` indisponível; `gh pr create` → `Resource not accessible by integration (createPullRequest)` |
+
+## Notas preservadas da PR #147
+
+## OPINIÃO CURSOR — pós-#146 + resumo texto draft BLOCKED (2026-09-29T18:30Z)
+| PR/Branch | Tip | CI | Escopo |
+| #146 | `c1fdf63d` | stack | tenant cache |
+| `cursor/comercial360-onda3-pedido-resumo-texto-392b` | `2a76c8cc` | — | resumo texto fail-closed |
+Próximo: margem UI pós-#47 **ou** Onda 4 sem 025–028. Sem merge/VPS.
+## LOTE CURSOR — Pedido/Orçamento resumo texto fail-closed (pós-#146 tenant-cache) (2026-09-29T18:29Z)
+| Choice | **A** Resumo texto read-only Pedido (+ Orçamento) a partir da entidade + snapshots; painel/janela texto imprimível; fail-closed se snapshots pós-031 incompletos; sem PDF novo |
+| Branch | `cursor/comercial360-onda3-pedido-resumo-texto-392b` |
+| Base | `origin/cursor/comercial360-onda3-tenant-cache-392b` tip `c1fdf63d` (#146) |
+| Tip | `b9bcbc00` (`b9bcbc005e7f818ff3c176544a336353103657a1`) · docs `2a76c8cc` (`2a76c8cc831b91ce3447eaff47f857beb4406674`) |
+| Draft PR | **#147** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/147 |
+| Abrir PR | https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-tenant-cache-392b...cursor/comercial360-onda3-pedido-resumo-texto-392b?expand=1 |
+| Push | `origin/cursor/comercial360-onda3-pedido-resumo-texto-392b` |
+| Escopo | Policy: `comercialDocumentoSnapshotGapHint` + `buildComercialDocumentoResumoTexto` / `resolveComercialResumoPreviewState` / `openComercialResumoTextoWindow`; wrappers Pedido; wire `PedidoCanonicoPanel` + `OrcamentosTab` (painel + copiar/imprimir texto); meta `textoResumoPreviewFailClosed`; sem migration |
+| Meta | `textoResumoPreviewFailClosed` + note preserva **Pedido backend HTTP is active** |
+| Testes | pedido/orcamento UI policy **21/21**; list/alcada/simulacao **44/44**; runtime07b+08c+09 **23/23**; server typecheck PASS; `git diff --check` PASS |
+| Colisão | margem #47 OPEN; anexos/PDF #52–#62 (não toca PDF); stack #126–#146; sem Codex/#104/#48; sem merge/VPS; sem 025–028 |
+| Próximo | Margem UI **pós-#47** **ou** Onda 4 slice sem 025–028 **ou** polish Comercial independente fora do stack |
+Arquivos: `orcamentoUiPolicy.js`, `pedidoUiPolicy.js`, `PedidoCanonicoPanel.jsx`, `OrcamentosTab.jsx`, `server/src/api/router.ts`, tests orcamento/pedido UI + runtime07b/08c/09, `STATUS_DO_PROJETO.md`, `docs/HANDOFF_ATUAL.md`.
+Diagnóstico: após #146, maior gap seguro pedido pelo handoff — canônico sem resumo texto imprimível; legado `ImprimirPedido`/PDF Orçamento existem mas tarefa pede texto read-only com snapshots fail-closed, sem módulo PDF.
+
+## Notas preservadas da PR #148
+
+## LOTE CURSOR — item-line validation qtd/preço fail-closed (pós-#147 resumo texto) (2026-09-29T18:45Z)
+| Choice | **B** Item line validation UX — quantidade/preço >0 fail-closed antes de simular/salvar; mensagens claras; reusa forms Orçamento/Pedido |
+| Branch | `cursor/comercial360-onda3-item-line-validation-392b` |
+| Base | `origin/cursor/comercial360-onda3-pedido-resumo-texto-392b` tip `0e7111af` (#147) |
+| Tip | `fdbfce92` (`fdbfce9256518818c3f9c7f5c948bdff4bac7f25`) · feat `6c3587a2` |
+| Draft PR | **#148** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/148 — ManagePullRequest indisponível; `gh pr create` 403. Abrir: https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-pedido-resumo-texto-392b...cursor/comercial360-onda3-item-line-validation-392b?expand=1 |
+| Escopo | `calculateItem` exige preço >0; `collectItemLineIssues`/`evaluateItemLinesGate`; wire `OrcamentosTab`+`PedidoCanonicoPanel` (alertas linha + disable Salvar/Simular); meta note; sem migration |
+| Meta | note + `Pedido backend HTTP is active` |
+| Testes | `orcamento-ui-policy`+`pedido-ui-policy`+simulacao/alcada/list/pedido-frontend **71/71**; `git diff --check` PASS |
+| Colisão | margem #47 OPEN; PDF/anexos #52–62; stack #126–#147; a11y A (Radix Escape já); C histórico Pedido já exibe `history`; sem Codex/#104/#48; sem merge/VPS; sem 025–028 |
+| Próximo | Margem UI **pós-#47** **ou** a11y Escape/focus polish **ou** Onda 4 slice sem 025–028 |
+Arquivos: `orcamentoUiPolicy.js`, `pedidoUiPolicy.js`, `OrcamentosTab.jsx`, `PedidoCanonicoPanel.jsx`, `server/src/api/router.ts`, `tests/orcamento-ui-policy.test.js`, `tests/pedido-ui-policy.test.js`, `STATUS_DO_PROJETO.md`.
+Diagnóstico: emptyItem inicia `preco_unitario:'0'`; UI engolia erro de `calculateItem`; save só falhava no toast genérico. Maior polish seguro independente pós-#147.
+
+## Notas preservadas da PR #149
+
+## LOTE CURSOR — inactive master picker keep-current (pós-#148 item-line) (2026-09-29T18:55Z)
+| Choice | **C** Soft-delete/inactive master picker — esconde Condicao/Tabela/Produto/ClienteEmpresa inativos exceto seleção atual (ghost+snapshot); fail-closed |
+| Branch | `cursor/comercial360-onda3-inactive-master-picker-392b` |
+| Base | `origin/cursor/comercial360-onda3-item-line-validation-392b` tip `c38a768d` (#148 CI SUCCESS) |
+| Tip | `8729e1c8` (`8729e1c86f73ea34c6f44d9f3ff474c51d7bef36`) · feat `b08dcb10` |
+| Draft PR | **#149** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/149 createPullRequest 403 — [compare](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-item-line-validation-392b...cursor/comercial360-onda3-inactive-master-picker-392b?expand=1) base `#148` |
+| Escopo | `filterActiveMasterRowsKeepingSelection` + labels `(inativo)` + hint UI; wire `OrcamentosTab`+`PedidoCanonicoPanel`; meta note; sem migration |
+| Meta | `inactiveMasterPickerFailClosed` + note preserva **Pedido backend HTTP is active** |
+| Testes | `comercial-list-http-ui-policy` **15/15**; `git diff --check` PASS |
+| Colisão | B ConfirmDialog cancel já existe (#135); A a11y parcial (aria-invalid linhas); margem #47; PDF/anexos #52–62; stack #126–#148; sem Codex/#104/#48; sem merge/VPS; sem 025–028 |
+| Próximo | Margem UI **pós-#47** **ou** a11y aria-live/labels polish **ou** Onda 4 slice sem 025–028 |
+Arquivos: `comercialListHttpUiPolicy.js`, `OrcamentosTab.jsx`, `PedidoCanonicoPanel.jsx`, `server/src/api/router.ts`, `tests/comercial-list-http-ui-policy.test.js`, `STATUS_DO_PROJETO.md`.
+Diagnóstico: list HTTP já filtra `ativo:true` e normalizers descartam inativos; edição com FK inativa sumia do Select. Maior polish seguro independente pós-#148 (B já ConfirmDialog; A parcial).
+
+## Notas preservadas da PR #150
+
+## LOTE CURSOR — a11y aria-live + item aria-invalid + action labels (pós-#149 inactive master) (2026-09-29T18:57Z)
+| Choice | **A** a11y — aria-live polite/assertive em banners/list errors; aria-invalid+aria-describedby em linhas inválidas; nomes acessíveis Simular/Salvar/Cancelar/Resumo/Converter; helpers em `comercialListHttpUiPolicy` |
+| Branch | `cursor/comercial360-onda3-a11y-live-392b` |
+| Base | `origin/cursor/comercial360-onda3-inactive-master-picker-392b` tip `50dc8b5c` (#149) |
+| Tip | `291164d5` (`291164d53711245f67f311f0d80daf059b22d21c`) · feat `aaa96026` |
+| Draft PR | **#150** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/150 createPullRequest 403 — [compare](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-inactive-master-picker-392b...cursor/comercial360-onda3-a11y-live-392b?expand=1) base `#149` |
+| Escopo | helpers a11y + wire `OrcamentosTab`+`PedidoCanonicoPanel`; meta note; sem migration; sem lib a11y nova |
+| Meta | a11y note + preserva **Pedido backend HTTP is active** |
+| Testes | `comercial-list-http-ui-policy` **19/19**; `orcamento-ui-policy`+`pedido-ui-policy` **25/25**; `git diff --check` PASS |
+| Colisão | B offline retry (Retry já existe nos banners — próximo polish); margem #47; PDF/anexos #52–62; stack #126–#149; sem Codex/#104/#48; sem merge/VPS; sem 025–028 |
+| Próximo | Offline/network retry banner polish **ou** margem UI **pós-#47** **ou** Onda 4 slice sem 025–028 |
+Diagnóstico: #148 já tinha `aria-invalid` parcial nas linhas; faltavam aria-live nos banners/list errors, aria-describedby ligando hint→campo, e aria-label estável nas ações canônicas. Extraído em helpers testáveis no UiPolicy existente.
+
+## Notas preservadas da PR #151
+
+## LOTE CURSOR — offline/network retry list/masters/simular (pós-#150 a11y-live) (2026-09-29T19:06Z)
+| Choice | **B** Offline/network retry — banner + Retry explícito em list/masters/simular (rede/5xx); reusa `formatComercialHttpError`; fail-closed (sem empty silencioso); 4xx sem retry |
+| Branch | `cursor/comercial360-onda3-network-retry-392b` |
+| Base | `origin/cursor/comercial360-onda3-a11y-live-392b` tip `33c3b456` (#150) |
+| Tip | `050e8eff` (`050e8eff3a8d854995c97ef35e7f1c114c5145e1`) · feat `93bf4b56` |
+| Draft PR | **#151** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/151 |
+| Escopo | `isComercialRetryableHttpError` + `buildSimularHttpErrorBannerText`; Retry gated em list/masters; banner simular reinvoca `runSimularVenda`; wire `OrcamentosTab`+`PedidoCanonicoPanel`; meta note; sem migration |
+| Meta | `retry rede/5xx` + preserva **Pedido backend HTTP is active** |
+| Testes | `comercial-list-http-ui-policy` **22/22**; `orcamento-ui-policy` **16/16**; `pedido-ui-policy` **25/25**; `git diff --check` PASS |
+| Colisão | margem #47; PDF/anexos #52–62; stack #126–#150; sem Codex/#104/#48; sem merge/VPS; sem 025–028 |
+Arquivos: `comercialListHttpUiPolicy.js`, `OrcamentosTab.jsx`, `PedidoCanonicoPanel.jsx`, `server/src/api/router.ts`, `tests/comercial-list-http-ui-policy.test.js`, `STATUS_DO_PROJETO.md`, `docs/HANDOFF_ATUAL.md`.
+Diagnóstico: list/masters já tinham Retry em todo erro; simular só toast. Agora Retry só rede/5xx; simular ganha banner fail-closed que reinvoca a mesma ação.
+| Draft PR | **#151** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/151 — `ManagePullRequest` indisponível; `gh pr create` → `Resource not accessible by integration (createPullRequest)` |
+
+## Notas preservadas da PR #154
+
+## LOTE CURSOR — dirty form abandon fail-closed (pós-#151 network-retry) (2026-09-29T21:40Z)
+| Choice | **Onda 4** Dirty form abandon — beforeunload + confirm ao fechar dialog/navegar; dirty\|simulacaoDirty; fail-closed (sem perda silenciosa) |
+| Branch | `cursor/comercial360-onda4-dirty-abandon-392b` |
+| Base | `origin/cursor/comercial360-onda3-network-retry-392b` tip `6218511a` (#151) |
+| Tip | `089795f1` (`089795f1438cb35f6902b91385d24825883f1141`) · feat `b7352fa8` |
+| Draft PR | **#154** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/154 |
+| Escopo | Helpers em `comercialListHttpUiPolicy` (`isComercialFormDirtyForAbandon`, `confirmComercialFormAbandon`, `resolveComercialFormDialogOpenChange`, `bindComercialFormBeforeUnload`); wire `OrcamentosTab`+`PedidoCanonicoPanel`; meta note; sem migration |
+| Meta | `form dirty abandon fail-closed` + preserva **Pedido backend HTTP is active** |
+| Testes | `comercial-list-http-ui-policy` **25/25**; `git diff --check` PASS |
+| Colisão | alçada #138 já completa (sem 2º commit); margem #47; PDF/anexos #52–62; stack #126–#151; sem Codex/#104/#48; sem merge/VPS; sem 025–028 |
+| Próximo | Onda 4 restante: PDF/anexos só se não duplicar #59–#62 **ou** crédito UI **ou** margem pós-#47 |
+Diagnóstico: beforeunload+confirm existiam só com `dirty` form e `window.confirm` inline; Escape/overlay e `simulacaoDirty` podiam perder rascunho. Extraído policy fail-closed compartilhada e Dialog onOpenChange controlado.
+| Draft PR | **#154** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/154 — `ManagePullRequest` indisponível; `gh pr create` → `Resource not accessible by integration (createPullRequest)` |
+
+## Notas preservadas da PR #156
+
+## LOTE CURSOR — Pedido crédito UI fail-closed (pós dirty-abandon) (2026-09-29T21:50Z)
+| Choice | **A** Pedido crédito validation UI fail-closed — limite/disponível/bloqueio + Salvar gate |
+| Branch | `cursor/comercial360-onda4-credito-ui-failclosed-392b` |
+| Base | `origin/cursor/comercial360-onda4-dirty-abandon-392b` tip `6ace0c1e` |
+| Tip | `641d04f8` (`641d04f886e35c422bfd34af528137723b883684`) |
+| Draft PR | **#156** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/156 |
+| Escopo | `evaluatePedidoCreditoUiGate` + `resolvePedidoCreditoSnapshot` / `canAprovarCreditoPedido` em `pedidoFaturamentoPolicy`; melhora `ValidacaoCredito`; wire `PedidoCanonicoPanel` (display + disable/guard Salvar); meta note; **sem migration** (não copia 032/#67) |
+| Meta | `UI crédito Pedido fail-closed` + preserva **Pedido backend HTTP is active** |
+| Testes | `pedido-faturamento-policy` + `pedido-frontend-integration` + `pedido-ui-policy` **20/20**; `git diff --check` PASS |
+| Colisão | #63–#67 CreditPort/UI/mig 032 NÃO rebased (só patterns); anexos #59–62; margem CostPort backend já no tip — UI margem sem custo inventado (adiada); sem Codex/#104/#48; sem merge/VPS; sem 025–028 |
+| Próximo | CreditPort backend (#63/#67) quando migration 032 autorizada **ou** margem UI se cost snapshot na UI **ou** Onda 4 PDF/anexos sem colidir #59–62 |
+Arquivos: `pedidoFaturamentoPolicy.js`, `ValidacaoCredito.jsx`, `PedidoCanonicoPanel.jsx`, `server/src/api/router.ts`, `tests/pedido-faturamento-policy.test.js`, `tests/pedido-frontend-integration.test.js`, `tests/pedido-ui-policy.test.js`, `STATUS_DO_PROJETO.md`, `docs/HANDOFF_ATUAL.md`.
+Diagnóstico: tip sem CreditPort/`comercialCreditoPolicy`; #64 só exibia ValidacaoCredito sem bloquear Salvar. Gate UI reusa `evaluatePedidoCredito`; snapshot Prefer ClienteEmpresa.limite_* (padrão #67) senão condicao_comercial; porta/campo ausente não inventa nem bloqueia; CreditPort explícito null ou limite insuficiente → blockSave sem `aprovar-credito`.
+| Draft PR | **#156** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/156 — `ManagePullRequest` indisponível; `gh pr create` → `Resource not accessible by integration (createPullRequest)` |
+
+## Notas preservadas da PR #157
+
+## LOTE CURSOR — margem mínima UI fail-closed (pós crédito UI) (2026-09-29T22:00Z)
+| Choice | **A** Margem mínima UI display/gate Orçamento/Pedido — CostPort snapshot explícito; fail-closed sem migration |
+| Branch | `cursor/comercial360-onda4-margem-ui-failclosed-392b` |
+| Base | `origin/cursor/comercial360-onda4-credito-ui-failclosed-392b` tip `9e342c32` (#156) |
+| Tip | `bf901ddc` (feat `a5de9c28`) |
+| Draft PR | **#157** — ManagePullRequest indisponível neste subagent; `gh pr create` 403 write. Abrir: https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda4-credito-ui-failclosed-392b...cursor/comercial360-onda4-margem-ui-failclosed-392b?expand=1 |
+| Escopo | `comercialMargemAlcadaUiPolicy` (paridade micros/#47); wire `OrcamentosTab`+`PedidoCanonicoPanel` (Alert + Salvar gate); `formatComercialHttpError` → `MARGEM_ALCADA_DENIED`; meta `margemAlcadaUiFailClosed` + note; **sem migration**; sem inventar custo |
+| Meta | `margemAlcadaUiFailClosed` + preserva **Pedido backend HTTP is active** |
+| Testes | `comercial-margem-alcada-ui-policy` + list-http-ui (MARGEM map) + runtime08c/09 meta **PASS**; `git diff --check` |
+| Colisão | B tipo comercial (sem campo / mig 026); C histórico Pedido já no tip; D WhatsApp share stub adiado; anexos #59–62; sem Codex/#104/#48; sem merge/VPS; sem 025–028 |
+| Próximo | CostPort real no BFF (custo na UI sem inventar) **ou** CreditPort/#63–67 com mig 032 **ou** PDF/anexos sem colidir #59–62 |
+Arquivos: `comercialMargemAlcadaUiPolicy.js`, `comercialListHttpUiPolicy.js`, `OrcamentosTab.jsx`, `PedidoCanonicoPanel.jsx`, `server/src/api/router.ts`, `tests/comercial-margem-alcada-ui-policy.test.js`, `server/tests/runtime08c-orcamento-http.test.ts`, `server/tests/runtime09-pedido-http.test.ts`, `server/tests/runtime07b.test.ts`, `STATUS_DO_PROJETO.md`, `docs/HANDOFF_ATUAL.md`.
+Diagnóstico: backend CostPort/#47 já no tip; UI adiada por “sem custo inventado”. Gate espelha desconto: sem snapshot → skip; com `custo_unitario`/lookup explícito abaixo da mínima → exige `aprovar` e bloqueia Salvar; HTTP 403 mapeado.
+| **Prova SHA/digest VPS** | **#157** (após paste) |
+| **API Grupo CPA + CPA/3Z p/ owner** | **#157** (após paste) |
+| **Logout→login→empresas→Comercial/Config** | **#157** validação humana pós-deploy |
+| **Login proprietário** | **#157** após paste abaixo |
+| **Teste login proprietário** | **#157** (humano: logout/login + config + empresas) | N/A | N/A | N/A |
+| CI | **#157** |
+| Teste login proprietário | **#157** (humano) | N/A | N/A | N/A |
+| CI | **#157** @ `280629b5` |
+| Re-review Codex | **#157** (fechamento funcional: wiring + audit) |
+| Teste login proprietário | **#157** |
+| CI | **#157** neste HEAD |
+| Re-review Codex | **#157** — bloqueios discussion_r4112240714 / r4112240716 |
+| Re-review Codex | **#157** — P2 tenant local revogado |
+| Re-review Codex | **#157** — sessão/RBAC + scripts |
+- Correcao nos repositorios e ProdutoService existentes: busca ordenada de ate 100 candidatas `#157_UPLOAD` vencidas por Grupo/Empresa; cada candidata reutiliza a rejeicao individual com transacao e auditoria. Corrida de outra execucao e contabilizada; falhas reais interrompem o lote e podem ser retomadas sem duplicar rejeicao.
+- Migrations 001?008 (prova no banco): **n?o verific?veis** ? tratadas como **#157 de confirma??o**.
+  - 001 ? #157 (n?o confirmada no DEV)
+  - 002 ? #157
+  - 003 ? #157
+  - 004 ? #157
+  - 005 ? #157
+  - 006 ? #157
+  - 007 ? #157
+  - 008 ? #157
+- Migrations 001?008 no DEV: **n?o confirm?veis** neste ambiente (`DATABASE_URL` ausente) ? `BLOCKED ? MIGRATION #157` de confirma??o humana no VPS (`schema_migrations` / `migrate --status`).
+- As tres decisoes foram iniciadas como `#157`. Nenhuma confirmacao foi inferida e `ImportAuthorized` permanece `false`.
+- As duas fichas locais de validacao foram atualizadas de `#157` para `APROVADO`; nenhuma decisao foi inferida pelo processo.
+- Todas as 133 linhas permanecem com decisao humana `#157`; destino, permissao atual e autorizacao continuam vazios. Foram realizados zero mapeamento automatico e zero liberacao de acesso.
+- Todas as 64 linhas revisaveis permanecem com `ReviewerDecision=#157`, `SelectedCurrentPermissionKey` vazio e autorizacoes de Grupo, Empresa e importacao iguais a `false`.
+- A decisao aceita somente `#157`, `ACEITAR` ou `REJEITAR`. A chave escolhida usa lista vinculada ao catalogo atual de 395 permissoes.
+- Testes apos reabertura: aceite incompleto resultou em `FALTAM DADOS`; chave inexistente em `CHAVE INVALIDA`; aceite completo de teste em `PRONTO PARA HOMOLOGACAO`; rejeicao em `REJEITADO`; restauracao final em `#157`.
+- Migration aditiva 021 expande `produto_midias` com status `#157_UPLOAD`, identificador UUID da tentativa, actor, requestId e vencimento; exige esses campos no estado pendente e impede repeticao da tentativa. Preserva dados anteriores, constraints 018-020, RLS/FORCE e privilegios.
+- Objetivo: permitir transicao auditada de metadados #157_UPLOAD vencidos para REJEITADO sem excluir objetos ou perder a chave fisica unica. Nenhuma varredura automatica, DELETE de Storage ou rota HTTP foi habilitada.
+
+## Notas preservadas da PR #158
+
+## LOTE CURSOR — Pedido Entrega endereço fail-closed (pós margem UI) (2026-09-29T22:15Z)
+| Choice | **A** Entrega vs Retirada toggle fail-closed — ENTREGA exige Local/Obra com endereço confirmado; incompleto bloqueia Salvar; Retirada não exige |
+| Branch | `cursor/comercial360-onda5-entrega-address-failclosed-392b` |
+| Base | `origin/cursor/comercial360-onda4-margem-ui-failclosed-392b` tip `3e668170` (#157) |
+| Tip | feat `aad233b1` · branch HEAD após docs |
+| Draft PR | **pendente** — ManagePullRequest indisponível; `gh pr create` 403 write. Abrir: https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda4-margem-ui-failclosed-392b...cursor/comercial360-onda5-entrega-address-failclosed-392b?expand=1 |
+| Escopo | `resolveDeliveryAddressUiState` blockSave na ENTREGA sem seleção/incompleto; painel `PedidoCanonicoPanel` visível na Entrega + Alert required; meta `entregaAddressRequiredFailClosed`; **sem migration** |
+| Meta | `entregaAddressRequiredFailClosed` + preserva **Pedido backend HTTP is active** |
+| Testes | local-obra UI **13/13** + frontend-integration **2/2**; runtime09 **4/4**; runtime08c **6/6**; runtime07b **13/13**; `git diff --check` PASS |
+| Colisão | anexos #59–62; CreditPort/#63–67 mig 032; sem Codex/#104/#48; sem merge/VPS; sem 025–028 |
+| Próximo | **B** Data de Entrega do Cliente UI gate (required when Entrega) **ou** multi-select stub fail-closed **ou** CostPort BFF / PDF-anexos sem colidir |
+Arquivos: `comercialClienteLocalObraHttpUiPolicy.js`, `PedidoCanonicoPanel.jsx`, `server/src/api/router.ts`, `tests/comercial-cliente-local-obra-http-ui-policy.test.js`, `tests/pedido-frontend-integration.test.js`, `server/tests/runtime07b.test.ts`, `server/tests/runtime08c-orcamento-http.test.ts`, `server/tests/runtime09-pedido-http.test.ts`, `STATUS_DO_PROJETO.md`, `docs/HANDOFF_ATUAL.md`.
+Diagnóstico: tip já tinha resumo de endereço pós-seleção, mas ENTREGA sem Local/Obra não bloqueava Salvar (`blockSave:false`) e o painel só aparecia após seleção — gap Onda 5 “endereço confirmado para Entrega”.
