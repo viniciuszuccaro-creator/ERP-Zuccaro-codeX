@@ -2979,3 +2979,8 @@ Arvore original EXETPS: 1.839 arquivos, 2.438.903.826 bytes, todos equivalentes 
 
 - API e web `117b6ac0`, prontidão HTTP 200, retorno `1936c057` preservado. Agendador recuperado com backup `0940a570` restaurado e verificado no HD. Aceite com login pendente. R2 não executado. [Recibo e roteiro](docs/HANDOFF_ATUAL.md).
 
+
+## Notas preservadas da PR #737
+
+## Legado — diário de revisão assistida de 13/12/2026 (601, pedido 7679178535)
+Na base `283178ab0`, o coletor comparava o texto literal do UUID e aceitava IDs em lista com hash recalculado. Em `scripts/legado/pilot-functional-review-record.mjs`, validamos o UUID e usamos minúsculas só na chave de comparação. A proposta, o hash e a correlação de auditoria permanecem intactos. Sem mudança de RBAC, escopo ou escrita mestre. Em `tests/legado-review-workflow.test.js`, três casos focados falharam na base e os nove passaram após a correção em isolamento com dados sintéticos. Faltam CI do conjunto, integração e aceite na HML.

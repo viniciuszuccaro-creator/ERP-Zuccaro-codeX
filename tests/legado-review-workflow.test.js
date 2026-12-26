@@ -166,6 +166,30 @@ test('recibos existentes geram revisao privada sem reexecutar piloto; linha inco
   } finally { fs.rmSync(base, { recursive: true, force: true }); }
 });
 
+for (const upperFirst of [false, true]) {
+  test(`diario reconhece o mesmo UUID de operacao iniciando em ${upperFirst ? 'maiusculas' : 'minusculas'}`, async () => {
+    const record = createSyntheticAssistedReviewRecords()[0], draft = command(record);
+    const prepare = changes => prepareAssistedReviewProposal(record, { ...draft, ...changes }, { context: context(record), rbacGuard: guard });
+    const lower = await prepare({});
+    const upper = await prepare({ operationId: draft.operationId.toUpperCase(), reason: 'Conferencia sintetica do CEP' });
+    assert.equal(upper.operationId, draft.operationId.toUpperCase());
+    assert.notEqual(upper.commandHash, lower.commandHash);
+    const next = await prepare({ operationId: 'dddddddd-dddd-4ddd-8ddd-dddddddddddd' });
+    const [first, second] = upperFirst ? [upper, lower] : [lower, upper];
+    const before = structuredClone([first, second]);
+    const { journal } = collectAssistedReviewProposal([], first);
+    assert.deepEqual(journal, [before[0]]);
+    assert.throws(() => collectAssistedReviewProposal(journal, second), /REVIEW_OPERATION_CONFLICT/);
+    assert.throws(() => collectAssistedReviewProposal([first, second], next), /REVIEW_JOURNAL_TAMPERED/);
+    const replay = collectAssistedReviewProposal(journal, first);
+    assert.equal(replay.reused, true);
+    assert.deepEqual(replay.journal, [before[0]]);
+    assert.deepEqual(collectAssistedReviewProposal(journal, next).journal, [before[0], next]);
+    assert.deepEqual([first, second], before);
+    assert.deepEqual(journal, [before[0]]);
+  });
+}
+
 test('journal refuses non-pending states even when their hashes are valid, preserving replay and isolation', async () => {
   const record = createSyntheticAssistedReviewRecords()[0];
   const first = await prepareAssistedReviewProposal(record, command(record), { context: context(record), rbacGuard: guard });
@@ -175,6 +199,9 @@ test('journal refuses non-pending states even when their hashes are valid, prese
     const { commandHash, ...payload } = { ...first, ...changes };
     return { ...payload, commandHash: crypto.createHash('sha256').update(JSON.stringify(payload)).digest('hex') };
   };
+  const listId = rehash({ operationId: [first.operationId] });
+  assert.throws(() => collectAssistedReviewProposal([], listId), /REVIEW_PROPOSAL_TAMPERED/);
+  assert.throws(() => collectAssistedReviewProposal([listId], next), /REVIEW_JOURNAL_TAMPERED/);
   for (const changes of [{ applied: true }, { applied: undefined }, { operationalAuthorized: true },
     { operationalAuthorized: undefined }, { status: 'APPROVED' }, { status: undefined }]) {
     const invalid = rehash(changes), journal = [invalid], before = structuredClone(journal);

@@ -16,3 +16,8 @@ recibos no [STATUS_DO_PROJETO](../STATUS_DO_PROJETO.md). O STATUS também indica
 
 Procedimentos: [publicação e retorno](OPERACAO_DEV_VPS.md#publicação-e-retorno-na-vps-teste),
 [migração e conciliação](../PLANO_GO_LIVE.md#migração-e-conciliação-do-legado).
+
+## Notas preservadas da PR #737
+
+## Legado — diário de revisão assistida de 13/12/2026 (601, pedido 7679178535)
+Nuvem — na composição, preservar a rejeição de propostas divergentes com o mesmo UUID em ambas as ordens e de duplicatas no diário. O reenvio idêntico reutiliza a entrada. Passaram 9/9 casos focados em isolamento. Validar o conjunto antes de integrar. HD Externo — sem operação neste lote. Sem carga, publicação ou aceite.
