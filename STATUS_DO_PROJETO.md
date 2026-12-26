@@ -19003,3 +19003,18 @@ Correção no existente: `mapRegiaoToForm` + versão `updated_at ?? updated_date
 Próximo independente (sem esperar leitores): continua matriz — HistóricoProdutos ainda `filterInContext("Pedido")` em HTTP; OperadorCaixa/CondicaoComercialForm sem reopen canônico. Coordenar leitores com Codex quando publicar.
 (Atualizado 2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #494
+
+## Notas preservadas da PR #494
+## CURSOR — #494 Contratos uniqueKey CI SUCCESS (2026-11-04 America/Sao_Paulo)
+| **PR** | [#494](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/494) `cursor/contratos-uniquekey-392b` |
+| **Tip** | **`cec94aa1d`** · CI SUCCESS 6/6 (frontend+backend+compose × push/PR) |
+| **Código** | `contratos-create-[groupId,empresaId]` · `contratos-edit-{id}` |
+| **Paralelos provas verdes** | #491 `2bca31fa0` · #492 `c5a1c45d9` · #493 `1a0a93ef6` (CI SUCCESS) |
+| **#495 Gestores** | tip `b2728957c` — CI em curso |
+| **Candidata #401** | tip `b888b2c00` — **sem** estas keys |
+| **Homolog 100** | BLOCKED — API/tela; sem dados públicos |
+| **Incorporação** | seletiva na #401 **somente após aceite** Codex |
+| Classificação | navegação · registros intocados |
+| Fora | merge main · deploy · seed · Base44 |
