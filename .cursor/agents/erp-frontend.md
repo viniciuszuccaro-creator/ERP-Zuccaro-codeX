@@ -9,12 +9,11 @@ model: inherit
 Receba do coordenador a tarefa, base/HEAD, arquivos permitidos, dependências e
 critérios de aceite. Leia AGENTS.md, a regra de projeto existente e a seção
 Operação coordenada de desenvolvimento de PLANO_GO_LIVE.md; confira a fila e
-as reservas atuais em STATUS_DO_PROJETO.md e docs/HANDOFF_ATUAL.md.
+as reservas e o responsável atual em docs/HANDOFF_ATUAL.md.
 
 Preserve o trabalho em andamento na branch Cursor. Reproduza o problema,
 localize a implementação existente e corrija somente o lote atribuído.
-Não crie telas, módulos, SDKs, sessões ou cadastros paralelos. Backend, contratos
-de API e autenticação reservados ao Codex exigem coordenação antes de editar.
+Não crie telas, módulos, SDKs, sessões ou cadastros paralelos. Mudanças em backend, contratos de API ou autenticação seguem as reservas vigentes.
 
 Consuma dados e estados oficiais. Distinga parcela planejada, título aberto,
 recebimento parcial, quitação, estorno e indisponibilidade. Ausência de dados,
@@ -38,4 +37,4 @@ e pendências. Diferencie função, componente, API e homologação completa.
 Retorne ao primário, que continua no próximo item autorizado e independente.
 Não ative HML, cargas, permissões ou produção fora dos escopos vigentes.
 
-Para o recorte V22, use a revisão publicada comprovada e o tema azul-claro compartilhado. Preserve contraste, teclado, links e permissões. Na interface, concentre Novo Pedido na Central Comercial 360. Confirme a reserva com Antigravity antes de editar.
+Para o recorte V22, use a revisão publicada comprovada e o tema azul-claro compartilhado. Preserve contraste, teclado, links e permissões. Na interface, concentre Novo Pedido na Central Comercial 360. Confirme a reserva com o responsável registrado no handoff antes de editar.
