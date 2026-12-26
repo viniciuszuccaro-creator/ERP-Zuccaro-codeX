@@ -12657,3 +12657,26 @@ Pilha Onda 2→3 Cursor: #114 → #116 → #117 → #118 → #120 → #122 → #
 - Multiempresa/RBAC/auditoria preservados; sem migration.
 - Onda 4 slice sem colisão 025–028 **ou** harden convert snapshots legado (A residual); sem Codex/#104/#48; sem merge/VPS.
 Pilha: #114 → … → #130 → #131 → **este lote**.
+
+## Notas preservadas da PR #134
+
+## LOTE CURSOR — Convert snapshot harden residual (pós-#133) (2026-09-29T16:45Z)
+| Choice | **A residual** — harden Orçamento→Pedido copy/verify ALL snapshots fail-closed pós-031 |
+| Implementado | **SIM** — `comercialConvertSnapshotPolicy`; wire convert; UI hint; meta `convertSnapshotFailClosed`; sem migration; validade #133 preservada |
+| Testado | **SIM** — convert-snapshot 8/8 + condição/promo/tabela/validade + 08c/09/onda2 60/60 + UI 11/11 + runtime07b 13/13; `server` typecheck PASS; `git diff --check` PASS |
+| CI | tip `01521a92` |
+| Base | `#133` tip `70576db7` (`cursor/comercial360-onda3-orc-validade-392b`) |
+| Branch | `cursor/comercial360-onda3-convert-snapshot-392b` |
+| Draft PR | **#134** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/134 — ManagePullRequest indisponível; `gh pr create` → `Resource not accessible by integration (createPullRequest)` |
+| Abrir PR | https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/compare/cursor/comercial360-onda3-orc-validade-392b...cursor/comercial360-onda3-convert-snapshot-392b?expand=1 |
+| Tip | `01521a92` |
+| Meta | note preserva **Pedido backend HTTP is active** + `convertSnapshotFailClosed` / validade flags intactos |
+| Coordenação | Sem Codex/#104/#48; sem merge/VPS; EXECUCAO_PARALELA + Regra-Mãe; sem migrations 025–028/032 |
+### Arquivos (Cursor — lote pós-#133)
+- `server/src/services/comercialConvertSnapshotPolicy.ts` (extração)
+- `server/src/services/pedidoService.ts` / `server/src/api/router.ts`
+- `server/tests/runtime-onda3-convert-snapshot.test.ts` + fixtures condição/promo + meta 07b/08c
+- Convert copia condição (codigo+nome+parcelas), promoção e tabela (codigo+nome); pós-031 `tabela_preco_id` sem snap → 422; condição parcial → 422; legado sem nenhum campo de condição ainda resolve live.
+- UI: hint + disable convert quando snapshot incompleto; não enfraquece validade #133.
+- Onda 4 slice sem colisão 025–028 **ou** Pedido cancel fail-closed symmetry / list empty-state HTTP; sem Codex/#104/#48; sem merge/VPS.
+Pilha: #114 → … → #131 → #133 → **este lote**.
