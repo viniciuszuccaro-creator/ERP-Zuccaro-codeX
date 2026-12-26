@@ -18642,3 +18642,16 @@ Próximo independente (sem esperar leitores): continua matriz — HistóricoProd
 | **Fix** | JobAgendado windowMode sky + ID técnico (sem data-action novo) |
 **Evidência:** `docs/evidence/recuperacao-job-agendado-sky-20261030.txt`
 **Próximo:** contraprova Codex; residual forms sem sky.
+
+## Notas preservadas da PR #445
+
+## CURSOR — VIGENTE (#445 Boletos sky tip 4c31434c5 CI SUCCESS) (2026-10-30 America/Sao_Paulo)
+| **Tip** | `4c31434c5` — CI SUCCESS 6/6 |
+| **Fix** | ConfiguracaoBoletos sky windowMode + ID técnico; ID-only pin + CANAL PEEL |
+| **Codex** | `@codex review` pedido — CI verde ≠ aceite montado |
+| **#401/#441/#442** | fora |
+| Fora | merge main · deploy · seed · pin cego · graduação reopen |
+**Evidência:** `docs/evidence/recuperacao-boletos-sky-id-20261030.txt`
+**Próximo:** contraprova Codex; residual Produto legado / Endereços embed.
+## CURSOR — VIGENTE (#444 JobAgendado sky tip cfaf9bfaa docs / 109f8d6c8 CI SUCCESS) (2026-10-30 America/Sao_Paulo)
+| **Tip** | código `109f8d6c8` · docs `cfaf9bfaa` — CI SUCCESS 6/6 (`41102546943` push · `41102576414` PR) |
