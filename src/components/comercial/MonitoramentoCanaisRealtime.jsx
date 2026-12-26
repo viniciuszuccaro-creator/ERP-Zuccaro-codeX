@@ -3,9 +3,25 @@ import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Activity, Clock } from "lucide-react";
+import { Activity, TrendingUp, Clock } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import useContextoVisual from "@/components/lib/useContextoVisual";
+import { readErpHttpSession } from "@/api/erpHttpSession";
+import { central360SessionKey } from "@/api/httpApiClient";
+import {
+  buildFechamentoQueryKey,
+  isFechamentoScopeCurrent,
+  resolveFechamentoKpiState,
+} from "@/components/comercial/fechamentoCacheScope";
+
+function readFechamentoActorAndSession() {
+  const session = readErpHttpSession();
+  const actorId = typeof session?.actorId === 'string' ? session.actorId.trim() : '';
+  return {
+    actorId: actorId || null,
+    sessionKey: central360SessionKey(session?.token),
+  };
+}
 
 /**
  * V21.6 - Monitoramento em Tempo Real de Pedidos por Canal
@@ -15,41 +31,75 @@ export default function MonitoramentoCanaisRealtime({ empresaId, autoRefresh = t
   const [ultimaAtualizacao, setUltimaAtualizacao] = useState(new Date());
   const { empresaAtual, grupoAtual, filterInContext } = useContextoVisual();
   const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
-  const empresaEscopo = empresaId || empresaAtual?.id || null;
-  const contextKey = empresaEscopo || groupId || 'sem-contexto';
-  const contextoValido = contextKey !== 'sem-contexto';
+  const empresaCtx = empresaId || empresaAtual?.id || null;
+  const { actorId, sessionKey } = readFechamentoActorAndSession();
+  const contextoValido = Boolean(groupId || empresaCtx);
+  const scopeExpected = { actorId, sessionKey };
+  const scopeKeyArgs = { groupId, empresaId: empresaCtx, actorId, sessionKey };
 
-  // Buscar pedidos em tempo real no escopo multiempresa
+  // Escopo multiempresa: Pedido e ParametroOrigemPedido via filterInContext (sem list unscoped).
+  // Sem initialData vazio — loading ≠ zero. Cache ator/sessão/Grupo/Empresa.
   const {
     data: pedidos,
-    isLoading: loadingPedidos,
-    isError: isErrorPedidos,
+    refetch,
+    isLoading: isLoadingPedidosCanal,
+    isError: isErrorPedidosCanal,
+    isFetching: isFetchingPedidosCanal,
   } = useQuery({
-    queryKey: ['pedidos-realtime', contextKey],
-    queryFn: () => filterInContext(
-      'Pedido',
-      empresaEscopo ? { empresa_id: empresaEscopo } : {},
-      '-created_date',
-      100,
-    ),
+    queryKey: buildFechamentoQueryKey('pedidos-realtime', scopeKeyArgs),
+    queryFn: async ({ signal }) => {
+      const rows = await filterInContext(
+        'Pedido',
+        empresaCtx ? { empresa_id: empresaCtx } : {},
+        '-created_date',
+        100
+      );
+      if (signal?.aborted) {
+        const err = new Error('CANAIS_PEDIDOS_ABORTED');
+        err.name = 'AbortError';
+        throw err;
+      }
+      if (!isFechamentoScopeCurrent(scopeExpected, readFechamentoActorAndSession())) {
+        throw new Error('CANAIS_PEDIDOS_STALE_SCOPE');
+      }
+      return rows;
+    },
     enabled: contextoValido,
-    refetchInterval: autoRefresh ? 30000 : false,
+    refetchInterval: autoRefresh ? 30000 : false // 30 segundos
   });
 
-  // Buscar parâmetros no mesmo escopo
+  // Buscar parâmetros
   const {
     data: parametros,
-    isLoading: loadingParametros,
-    isError: isErrorParametros,
+    isError: isErrorParamsCanal,
   } = useQuery({
-    queryKey: ['parametros-origem-pedido', contextKey],
-    queryFn: () => filterInContext('ParametroOrigemPedido', {}, 'canal', 500),
+    queryKey: buildFechamentoQueryKey('parametros-origem-pedido', scopeKeyArgs),
+    queryFn: async ({ signal }) => {
+      const rows = await filterInContext('ParametroOrigemPedido', {}, 'nome', 200);
+      if (signal?.aborted) {
+        const err = new Error('CANAIS_PARAMS_ABORTED');
+        err.name = 'AbortError';
+        throw err;
+      }
+      if (!isFechamentoScopeCurrent(scopeExpected, readFechamentoActorAndSession())) {
+        throw new Error('CANAIS_PARAMS_STALE_SCOPE');
+      }
+      return rows;
+    },
     enabled: contextoValido,
   });
 
+  const mastersCanalIndisponiveis = isErrorPedidosCanal || isErrorParamsCanal;
+  const kpiState = resolveFechamentoKpiState({
+    contextoValido,
+    isLoading: isLoadingPedidosCanal,
+    isError: mastersCanalIndisponiveis,
+    isFetching: isFetchingPedidosCanal,
+    dataDefined: pedidos !== undefined,
+  });
+  const contagemIndisponivel = kpiState !== 'ready';
   const listaPedidos = Array.isArray(pedidos) ? pedidos : [];
   const listaParametros = Array.isArray(parametros) ? parametros : [];
-  const contagemIndisponivel = !contextoValido || loadingPedidos || loadingParametros || isErrorPedidos || isErrorParametros;
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -110,6 +160,16 @@ export default function MonitoramentoCanaisRealtime({ empresaId, autoRefresh = t
 
   const tempoDesdeUltimaAtualizacao = Math.floor((agora.getTime() - ultimaAtualizacao.getTime()) / 1000);
 
+  if (!contextoValido) {
+    return (
+      <Card className="border-amber-300 bg-amber-50">
+        <CardContent className="p-4 text-sm text-amber-900">
+          Selecione grupo ou empresa para monitorar canais.
+        </CardContent>
+      </Card>
+    );
+  }
+
   return (
     <Card className="border-cyan-300 bg-gradient-to-r from-cyan-50 to-blue-50">
       <CardHeader className="px-6 flex flex-col space-y-1.5">
@@ -130,28 +190,20 @@ export default function MonitoramentoCanaisRealtime({ empresaId, autoRefresh = t
         </div>
       </CardHeader>
       <CardContent>
-        {contagemIndisponivel && (
-          <Alert className="mb-3 border-slate-300 bg-slate-50">
-            <AlertDescription className="text-sm text-slate-700">
-              {!contextoValido
-                ? 'Selecione grupo ou empresa para monitorar canais. Contagens indisponíveis não são zero.'
-                : (isErrorPedidos || isErrorParametros)
-                  ? 'Falha ao carregar monitoramento. Contagens não são zero.'
-                  : 'Carregando monitoramento…'}
-            </AlertDescription>
-          </Alert>
+        {mastersCanalIndisponiveis && (
+          <p className="text-xs text-slate-500 mb-2">Canais indisponíveis (erro de carga ≠ zero).</p>
         )}
-
+        
         {/* Resumo Últimos 30min */}
         <div className="bg-white/60 mb-1 px-3 rounded-lg flex items-center gap-4 border border-cyan-200">
           <div className="flex items-center gap-2">
             <Clock className="w-4 h-4 text-cyan-600" />
             <div>
               <p className="text-xs text-slate-600">Últimos 30 minutos</p>
-              <p className="text-2xl font-bold text-cyan-600" data-testid="monitor-origem-kpi-30m">
-                {contagemIndisponivel ? '—' : pedidosRecentes.length}
+              <p className="text-2xl font-bold text-cyan-600">
+                {contagemIndisponivel ? (kpiState === 'loading' ? '…' : kpiState === 'error' ? 'Erro' : '—') : pedidosRecentes.length}
               </p>
-              <p className="text-xs text-slate-500">pedidos recebidos</p>
+              <p className="text-xs text-slate-500">{contagemIndisponivel ? 'contagens ≠ zero' : 'pedidos recebidos'}</p>
             </div>
           </div>
           
@@ -178,21 +230,21 @@ export default function MonitoramentoCanaisRealtime({ empresaId, autoRefresh = t
         </div>
 
         {/* Lista de Canais Ativos */}
-        {!contagemIndisponivel && porCanal.length > 0 && (
-          <div className="space-y-2">
+        {porCanal.length > 0 ?
+        <div className="space-y-2">
             {porCanal.map((canal, idx) => {
-              const tempoUltimo = canal.ultimoPedido ?
+            const tempoUltimo = canal.ultimoPedido ?
             Math.floor((agora.getTime() - new Date(canal.ultimoPedido).getTime()) / 60000) :
             null;
 
-              return (
-                <motion.div
-                  key={canal.canal}
-                  initial={{ opacity: 0, x: -20 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: idx * 0.05 }}
-                  className="flex items-center justify-between p-3 bg-white rounded-lg border hover:shadow-md transition-all"
-                >
+            return (
+              <motion.div
+                key={canal.canal}
+                initial={{ opacity: 0, x: -20 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ delay: idx * 0.05 }}
+                className="flex items-center justify-between p-3 bg-white rounded-lg border hover:shadow-md transition-all">
+
                   <div className="flex items-center gap-3">
                     <div className={`w-10 h-10 bg-gradient-to-br ${CORES[canal.cor] || CORES.blue} rounded-lg flex items-center justify-center`}>
                       <span className="text-white font-bold text-lg">{canal.count}</span>
@@ -200,43 +252,37 @@ export default function MonitoramentoCanaisRealtime({ empresaId, autoRefresh = t
                     <div>
                       <p className="font-semibold text-slate-900">{canal.nome}</p>
                       <p className="text-xs text-slate-500">
-                        {tempoUltimo !== null
-                          ? tempoUltimo === 0
-                            ? 'Agora mesmo'
-                            : tempoUltimo === 1
-                              ? 'Há 1 minuto'
-                              : `Há ${tempoUltimo} minutos`
-                          : 'Sem pedidos recentes'}
+                        {tempoUltimo !== null ?
+                      tempoUltimo === 0 ? 'Agora mesmo' :
+                      tempoUltimo === 1 ? 'Há 1 minuto' :
+                      `Há ${tempoUltimo} minutos` :
+                      'Sem pedidos recentes'}
                       </p>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <div
-                      className={`w-3 h-3 rounded-full ${
-                        tempoUltimo !== null && tempoUltimo < 5
-                          ? 'bg-green-500 animate-pulse'
-                          : tempoUltimo !== null && tempoUltimo < 15
-                            ? 'bg-yellow-500'
-                            : 'bg-slate-300'
-                      }`}
-                    />
+                    <div className={`w-3 h-3 rounded-full ${
+                  tempoUltimo !== null && tempoUltimo < 5 ?
+                  'bg-green-500 animate-pulse' :
+                  tempoUltimo < 15 ?
+                  'bg-yellow-500' :
+                  'bg-slate-300'}`
+                  } />
                   </div>
-                </motion.div>
-              );
-            })}
-          </div>
-        )}
+                </motion.div>);
 
-        {!contagemIndisponivel && porCanal.length === 0 && (
-          <Alert className="border-slate-300">
+          })}
+          </div> :
+
+        <Alert className="border-slate-300">
             <AlertDescription className="text-sm text-slate-600">
               Nenhum pedido recebido nos últimos 30 minutos
             </AlertDescription>
           </Alert>
-        )}
+        }
 
       </CardContent>
-    </Card>
-  );
+    </Card>);
+
 }
