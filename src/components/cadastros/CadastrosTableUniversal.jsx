@@ -74,12 +74,20 @@ export default function CadastrosTableUniversal({
   }, [debouncedSearch, columns]);
 
   // Fetch data server-side
-  const { data: pageData, error, isFetching, isError, isPaused } = useQuery({
+  const { data: pageData, isFetching, isError, isPaused } = useQuery({
     queryKey: [entityName, sortField, currentPage, pageSize, debouncedSearch, empresaAtual?.id, grupoAtual?.id, contexto, user?.id],
     queryFn: async () => {
       const skip = (currentPage - 1) * pageSize;
-      const records = await filterInContext(entityName, searchFilter, sortField, pageSize + 1, undefined, skip);
-      return { items: records.slice(0, pageSize), hasNext: records.length > pageSize };
+      try {
+        const records = await filterInContext(entityName, searchFilter, sortField, pageSize + 1, undefined, skip);
+        return { items: records.slice(0, pageSize), hasNext: records.length > pageSize };
+      } catch (error) {
+        const failure = /** @type {{status?: number, response?: {status?: number}} | null} */ (error);
+        const status = failure?.status ?? failure?.response?.status;
+        // Replace the cached rows so a later transient failure cannot reveal them.
+        if (status === 401 || status === 403) return null;
+        throw error;
+      }
     },
     enabled: podeVisualizar,
     staleTime: 45_000,
@@ -87,9 +95,7 @@ export default function CadastrosTableUniversal({
     refetchOnWindowFocus: false,
   });
 
-  const falhaPagina = /** @type {{status?: number, response?: {status?: number}} | null} */ (error);
-  const acessoRecusado = [401, 403].includes(falhaPagina?.status ?? falhaPagina?.response?.status);
-  const paginaConfirmada = podeVisualizar && !acessoRecusado && Boolean(pageData);
+  const paginaConfirmada = podeVisualizar && Boolean(pageData);
   const items = paginaConfirmada ? pageData.items : [];
   const carregandoPagina = podeVisualizar && !paginaConfirmada && isFetching;
   const aguardandoConexao = podeVisualizar && !paginaConfirmada && isPaused;
