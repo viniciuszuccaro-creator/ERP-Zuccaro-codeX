@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+import { createPageUrl } from "@/utils";
 import React, { useState, useEffect, useRef, Suspense } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -65,7 +67,6 @@ const TagsCategorizacao = React.lazy(() => import("@/components/chatbot/TagsCate
 const SugestoesIA = React.lazy(() => import("@/components/chatbot/SugestoesIA"));
 const ExportarConversas = React.lazy(() => import("@/components/chatbot/ExportarConversas"));
 const IAConversacional = React.lazy(() => import("@/components/chatbot/IAConversacional"));
-const CriarPedidoChat = React.lazy(() => import("@/components/chatbot/CriarPedidoChat"));
 const GerarBoletoChat = React.lazy(() => import("@/components/chatbot/GerarBoletoChat"));
 const ConsultarEntregaChat = React.lazy(() => import("@/components/chatbot/ConsultarEntregaChat"));
 const DashboardAtendente = React.lazy(() => import("@/components/chatbot/DashboardAtendente"));
@@ -1245,14 +1246,9 @@ export default function HubAtendimento() {
 
                 {painelLateralConteudo === 'acoes' && (
                   <div className="space-y-4">
-                    <Suspense fallback={<div className="h-32 rounded-md bg-slate-100 animate-pulse" />}><CriarPedidoChat 
-                      conversa={conversaSelecionada}
-                      clienteId={conversaSelecionada.cliente_id}
-                      onPedidoCriado={(pedido) => {
-                        setMensagemAtendente(`✅ Pedido ${pedido.numero_pedido} criado com sucesso! Valor: R$ ${pedido.valor_total?.toLocaleString('pt-BR')}`);
-                        setPainelLateralConteudo('info');
-                      }}
-                    /></Suspense>
+                    <Button asChild variant="outline">
+                      <Link to={createPageUrl("Comercial")}>Abrir Comercial para iniciar pedido</Link>
+                    </Button>
                     <Suspense fallback={<div className="h-32 rounded-md bg-slate-100 animate-pulse" />}><GerarBoletoChat 
                       conversa={conversaSelecionada}
                       clienteId={conversaSelecionada.cliente_id}

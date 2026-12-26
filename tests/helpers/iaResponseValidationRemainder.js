@@ -46,6 +46,24 @@ export function iaResponseValidationRemainder(file, source) {
   visit(tree); assert.equal(calls.length, 1);
   for (const edit of edits.sort((a,b) => b.start - a.start)) source = source.slice(0, edit.start) + edit.text + source.slice(edit.end);
   if (file.endsWith('TabelaPrecoFormCompleto.jsx')) {
+    const eol = source.includes('\r\n') ? '\r\n' : '\n';
+    const norm = (text) => text.replace(/\n/g, eol);
+    const atomicHunks = [
+      [
+        norm("import { base44, isHttpBackendMode } from \"@/api/base44Client\";\nimport { createTabelaPrecoAtomicHttp, updateTabelaPrecoAtomicHttp } from \"@/api/tabelaPrecoHttp\";\nimport { buildTabelaPrecoCreateAtomicPayload, buildTabelaPrecoUpdateAtomicPayload } from \"./tabelaPreco/tabelaPrecoHttpPolicy\";"),
+        "import { base44 } from \"@/api/base44Client\";",
+      ],
+      [
+        norm("      const tabelaPrecoHttp = isHttpBackendMode && import.meta.env.VITE_ERP_HTTP_TABELA_PRECO === 'true';\n      if (tabelaPrecoHttp) {\n        const saved = tabela?.id\n          ? await updateTabelaPrecoAtomicHttp(\n              tabela.id,\n              buildTabelaPrecoUpdateAtomicPayload(tabela, formData, itensExistentes, itensTabela, {\n                canEditCodigoLegado: podeEditarCodigoLegado,\n              }),\n            )\n          : await createTabelaPrecoAtomicHttp(\n              buildTabelaPrecoCreateAtomicPayload(formData, itensTabela, {\n                canEditCodigoLegado: podeEditarCodigoLegado,\n              }),\n            );\n        queryClient.invalidateQueries({ queryKey: ['tabelas-preco'] });\n        queryClient.invalidateQueries({ queryKey: ['tabelas-preco-itens'] });\n        queryClient.invalidateQueries({ queryKey: ['tabela-preco-itens'] });\n        toast.success(`✅ Tabela \"${formData.nome}\" salva atomicamente com ${itensTabela.length} produtos!`);\n        if (onSubmit) {\n          onSubmit({ _salvamentoCompleto: true, _http: true, tabela: saved });\n        }\n        return;\n      }\n\n"),
+        "",
+      ],
+    ];
+    for (const [reviewed, historical] of atomicHunks) {
+      if (source.includes(reviewed)) {
+        assert.equal(source.split(reviewed).length, 2, 'Exact TabelaPrecoFormCompleto atomic HTTP hunk');
+        source = source.replace(reviewed, () => historical);
+      }
+    }
     const added = /        produto_id: i\.produto_id,\r?\n/g;
     assert.equal([...source.matchAll(added)].length, 1); source = source.replace(added, '');
   }
