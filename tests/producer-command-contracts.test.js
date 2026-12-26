@@ -74,8 +74,8 @@ function fiscal({context=true,allowed=true,auditFailure=false}={}){
 }
 for(const [label,setting,reason] of [['context',{context:false},'contexto_obrigatorio'],['permission',{allowed:false},'permissao_negada']])test(`actual NF-e processing and confirmation retain ${label} block`,async()=>{
  const h=fiscal(setting);
- await assert.rejects(()=>h.process(new File([''],'synthetic.xml')),/grupo e empresa|permissao/);
- await assert.rejects(()=>h.confirm({simulacao:true,nfe:{numero:'synthetic',chave:'synthetic'}}),/grupo e empresa|permissao/);
+ await assert.rejects(()=>h.process(new File([''],'synthetic.xml')),/grupo e empresa|Sem permissão para processar NF-e de recebimento/);
+ await assert.rejects(()=>h.confirm({simulacao:true,nfe:{numero:'synthetic',chave:'synthetic'}}),/grupo e empresa|Sem permissão para confirmar recebimento por NF-e/);
  assert.deepEqual(h.audits.map(event=>event.motivo),[reason,reason]);assert.deepEqual(h.updates,[]);
 });
 test('actual local producer is still simulated and cannot be confirmed as a fiscal receipt',async()=>{

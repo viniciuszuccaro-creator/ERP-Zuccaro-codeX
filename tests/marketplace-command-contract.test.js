@@ -84,7 +84,7 @@ test('literal foreign company/group and invalid state retain rejection and audit
 });
 test('missing document and empty items remain blocked before reads or business writes',async()=>{
  for(const patch of [{cliente_cpf_cnpj:''},{itens:[]}]){
-  const h=harness();await assert.rejects(()=>h.run(command(patch)),/obrigatorios/);assert.equal(h.reads.length,0);noBusinessWrites(h);
+  const h=harness();await assert.rejects(()=>h.run(command(patch)),/Dados obrigatórios inválidos/);assert.equal(h.reads.length,0);noBusinessWrites(h);
  }
 });
 test('unresolved SKU remains blocked; the typed command does not resolve product identity',async()=>{
