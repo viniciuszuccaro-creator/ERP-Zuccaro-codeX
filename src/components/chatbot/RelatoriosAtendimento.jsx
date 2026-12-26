@@ -7,8 +7,6 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import {
   BarChart,
   Bar,
-  LineChart,
-  Line,
   PieChart,
   Pie,
   Cell,
@@ -30,16 +28,165 @@ import {
   MessageCircle,
   ThumbsUp,
   Bot,
-  Calendar,
-  Filter
+  AlertTriangle
 } from 'lucide-react';
 import { useContextoVisual } from '@/components/lib/useContextoVisual';
 import usePermissions from '@/components/lib/usePermissions';
 import { useUser } from '@/components/lib/UserContext';
 
+export const ATENDIMENTO_ENTITY_LIST_CAP = 500;
+const SAO_PAULO_TIMEZONE = 'America/Sao_Paulo';
+
+export function toAtendimentoCivilIso(rawValue) {
+  if (rawValue === null || rawValue === undefined || rawValue === '') return null;
+  const text = String(rawValue).trim();
+  if (/^\d{4}-\d{2}-\d{2}$/.test(text)) {
+    const [y, m, d] = text.split('-').map(Number);
+    const probe = new Date(Date.UTC(y, m - 1, d));
+    if (
+      probe.getUTCFullYear() === y &&
+      probe.getUTCMonth() === m - 1 &&
+      probe.getUTCDate() === d
+    ) {
+      return text;
+    }
+    return null;
+  }
+  const parsed = new Date(text);
+  if (Number.isNaN(parsed.getTime())) return null;
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: SAO_PAULO_TIMEZONE,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).format(parsed);
+}
+
+function addDaysCivilIso(civilIso, deltaDays) {
+  const [y, m, d] = civilIso.split('-').map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d + deltaDays));
+  return dt.toISOString().slice(0, 10);
+}
+
+function formatCivilBr(civilIso) {
+  const [y, m, d] = civilIso.split('-');
+  return `${d}/${m}/${y}`;
+}
+
+function csvCell(value) {
+  const str = String(value ?? '');
+  if (/[",\r\n]/.test(str)) {
+    return `"${str.replace(/"/g, '""')}"`;
+  }
+  return str;
+}
+
+export function computeRelatoriosAtendimento(conversas, periodo = '7dias', referenceDate = new Date()) {
+  const lista = Array.isArray(conversas) ? conversas : [];
+  const dias = periodo === '90dias' ? 90 : periodo === '30dias' ? 30 : 7;
+  const refIso = referenceDate instanceof Date
+    ? referenceDate.toISOString()
+    : String(referenceDate || new Date().toISOString());
+  const hojeCivil = toAtendimentoCivilIso(refIso) || toAtendimentoCivilIso(new Date().toISOString());
+  const inicioCivil = addDaysCivilIso(hojeCivil, -(dias - 1));
+
+  const filtradas = lista.filter((conversa) => {
+    const civil = toAtendimentoCivilIso(conversa?.data_inicio || conversa?.created_date);
+    return Boolean(civil && civil >= inicioCivil && civil <= hojeCivil);
+  });
+
+  if (filtradas.length === 0) return null;
+
+  const resolvidas = filtradas.filter((c) => c.status === 'Resolvida');
+  const resolvidasBot = resolvidas.filter((c) => c.tipo_atendimento === 'Bot');
+  const resolvidasHumano = resolvidas.filter((c) => c.tipo_atendimento === 'Humano');
+
+  const temposResposta = filtradas
+    .map((c) => Number(c.tempo_primeira_resposta_minutos))
+    .filter((n) => Number.isFinite(n) && n > 0);
+
+  const tempoMedioResposta = temposResposta.length > 0
+    ? temposResposta.reduce((a, b) => a + b, 0) / temposResposta.length
+    : 0;
+
+  const avaliacoes = filtradas
+    .map((c) => Number(c.score_satisfacao))
+    .filter((n) => Number.isFinite(n) && n > 0);
+  const csatMedio = avaliacoes.length > 0
+    ? avaliacoes.reduce((sum, n) => sum + n, 0) / avaliacoes.length
+    : 0;
+
+  const porCanal = {};
+  const porStatus = {};
+  const porDia = {};
+  const porSentimento = {};
+
+  filtradas.forEach((c) => {
+    const canal = String(c.canal || 'Não informado');
+    porCanal[canal] = (porCanal[canal] || 0) + 1;
+
+    const status = String(c.status || 'Não informado');
+    porStatus[status] = (porStatus[status] || 0) + 1;
+
+    const civil = toAtendimentoCivilIso(c.data_inicio || c.created_date);
+    if (civil) {
+      porDia[civil] = (porDia[civil] || 0) + 1;
+    }
+
+    const sent = String(c.sentimento_geral || 'Neutro');
+    porSentimento[sent] = (porSentimento[sent] || 0) + 1;
+  });
+
+  return {
+    periodoInicioCivil: inicioCivil,
+    periodoFimCivil: hojeCivil,
+    total: filtradas.length,
+    resolvidas: resolvidas.length,
+    taxaResolucao: filtradas.length > 0 ? (resolvidas.length / filtradas.length) * 100 : 0,
+    resolvidasBot: resolvidasBot.length,
+    resolvidasHumano: resolvidasHumano.length,
+    taxaBot: resolvidas.length > 0 ? (resolvidasBot.length / resolvidas.length) * 100 : 0,
+    tempoMedioResposta,
+    csatMedio,
+    totalAvaliacoes: avaliacoes.length,
+    porCanal: Object.entries(porCanal)
+      .map(([canal, total]) => ({ canal, total }))
+      .sort((a, b) => b.total - a.total || a.canal.localeCompare(b.canal, 'pt-BR')),
+    porStatus: Object.entries(porStatus)
+      .map(([status, total]) => ({ status, total }))
+      .sort((a, b) => b.total - a.total || a.status.localeCompare(b.status, 'pt-BR')),
+    porDia: Object.entries(porDia)
+      .sort(([a], [b]) => a.localeCompare(b))
+      .slice(-14)
+      .map(([civil, total]) => ({ dia: formatCivilBr(civil), civil, total })),
+    porSentimento: Object.entries(porSentimento)
+      .map(([sentimento, total]) => ({ sentimento, total }))
+      .sort((a, b) => b.total - a.total || a.sentimento.localeCompare(b.sentimento, 'pt-BR'))
+  };
+}
+
+export function buildAtendimentoCsv(metricas) {
+  if (!metricas) return '';
+  const rows = [
+    ['Métrica', 'Valor'],
+    ['Total Conversas', metricas.total],
+    ['Resolvidas', metricas.resolvidas],
+    ['Taxa Resolução', `${metricas.taxaResolucao.toFixed(1)}%`],
+    ['Resolvidas Bot', metricas.resolvidasBot],
+    ['Resolvidas Humano', metricas.resolvidasHumano],
+    ['Taxa Bot', `${metricas.taxaBot.toFixed(1)}%`],
+    ['Tempo Médio Resposta', `${metricas.tempoMedioResposta.toFixed(1)} min`],
+    ['CSAT Médio', `${metricas.csatMedio.toFixed(1)}/5`],
+    [],
+    ['Canal', 'Total'],
+    ...metricas.porCanal.map((c) => [c.canal, c.total])
+  ];
+  return rows.map((row) => row.map(csvCell).join(',')).join('\n');
+}
+
 /**
  * V21.6 - RELATÓRIOS DE ATENDIMENTO
- * 
+ *
  * Relatórios completos:
  * ✅ Performance por período
  * ✅ Análise de canais
@@ -54,8 +201,9 @@ export default function RelatoriosAtendimento() {
   const { user } = useUser();
   const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
   const empresaId = empresaAtual?.id || null;
-  const contextKey = empresaId || groupId || 'sem-contexto';
-  const contextoValido = contextKey !== 'sem-contexto';
+  const escopoId = empresaId || groupId || 'sem-contexto';
+  const contextoValido = escopoId !== 'sem-contexto';
+  const contextKey = `${user?.id || 'anon'}:${escopoId}`;
   const canViewRelatorio = hasPermission('CRM', 'Atendimento', 'visualizar') ||
     hasPermission('CRM', 'Relatorios', 'visualizar') ||
     hasPermission('CRM', null, 'visualizar');
@@ -65,87 +213,27 @@ export default function RelatoriosAtendimento() {
 
   const CORES = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899'];
 
-  // Buscar dados
-  const { data: conversas = [], isLoading } = useQuery({
+  const {
+    data: conversasRaw = [],
+    isLoading,
+    isError,
+    error,
+    refetch
+  } = useQuery({
     queryKey: ['relatorio-conversas', periodo, contextKey],
     queryFn: async () => {
-      const dataInicio = new Date();
-      if (periodo === '7dias') dataInicio.setDate(dataInicio.getDate() - 7);
-      else if (periodo === '30dias') dataInicio.setDate(dataInicio.getDate() - 30);
-      else if (periodo === '90dias') dataInicio.setDate(dataInicio.getDate() - 90);
-
-      const conversasContexto = await filterInContext('ConversaOmnicanal', {}, '-data_inicio', 1000);
-      return conversasContexto.filter((conversa) => {
-        const data = conversa.data_inicio || conversa.created_date;
-        return !data || new Date(data) >= dataInicio;
-      });
+      const conversasContexto = await filterInContext('ConversaOmnicanal', {}, '-data_inicio', 9999);
+      return Array.isArray(conversasContexto) ? conversasContexto : [];
     },
     enabled: contextoValido && canViewRelatorio
   });
 
-  // Calcular métricas
-  const metricas = React.useMemo(() => {
-    if (conversas.length === 0) return null;
+  const amostraTruncada = conversasRaw.length >= ATENDIMENTO_ENTITY_LIST_CAP;
 
-    const resolvidas = conversas.filter(c => c.status === 'Resolvida');
-    const resolvidasBot = resolvidas.filter(c => c.tipo_atendimento === 'Bot');
-    const resolvidasHumano = resolvidas.filter(c => c.tipo_atendimento === 'Humano');
-    
-    const temposResposta = conversas
-      .filter(c => c.tempo_primeira_resposta_minutos)
-      .map(c => c.tempo_primeira_resposta_minutos);
-    
-    const tempoMedioResposta = temposResposta.length > 0
-      ? temposResposta.reduce((a, b) => a + b, 0) / temposResposta.length
-      : 0;
-
-    const avaliacoes = conversas.filter(c => c.score_satisfacao);
-    const csatMedio = avaliacoes.length > 0
-      ? avaliacoes.reduce((sum, c) => sum + c.score_satisfacao, 0) / avaliacoes.length
-      : 0;
-
-    // Por canal
-    const porCanal = {};
-    conversas.forEach(c => {
-      porCanal[c.canal] = (porCanal[c.canal] || 0) + 1;
-    });
-
-    // Por status
-    const porStatus = {};
-    conversas.forEach(c => {
-      porStatus[c.status] = (porStatus[c.status] || 0) + 1;
-    });
-
-    // Por dia
-    const porDia = {};
-    conversas.forEach(c => {
-      const dia = new Date(c.data_inicio).toLocaleDateString('pt-BR');
-      porDia[dia] = (porDia[dia] || 0) + 1;
-    });
-
-    // Por sentimento
-    const porSentimento = {};
-    conversas.forEach(c => {
-      const sent = c.sentimento_geral || 'Neutro';
-      porSentimento[sent] = (porSentimento[sent] || 0) + 1;
-    });
-
-    return {
-      total: conversas.length,
-      resolvidas: resolvidas.length,
-      taxaResolucao: conversas.length > 0 ? (resolvidas.length / conversas.length) * 100 : 0,
-      resolvidasBot: resolvidasBot.length,
-      resolvidasHumano: resolvidasHumano.length,
-      taxaBot: resolvidas.length > 0 ? (resolvidasBot.length / resolvidas.length) * 100 : 0,
-      tempoMedioResposta,
-      csatMedio,
-      totalAvaliacoes: avaliacoes.length,
-      porCanal: Object.entries(porCanal).map(([canal, total]) => ({ canal, total })),
-      porStatus: Object.entries(porStatus).map(([status, total]) => ({ status, total })),
-      porDia: Object.entries(porDia).map(([dia, total]) => ({ dia, total })).slice(-14),
-      porSentimento: Object.entries(porSentimento).map(([sentimento, total]) => ({ sentimento, total }))
-    };
-  }, [conversas]);
+  const metricas = React.useMemo(
+    () => computeRelatoriosAtendimento(conversasRaw, periodo),
+    [conversasRaw, periodo]
+  );
 
   const auditarExportacao = async (sucesso = true) => {
     try {
@@ -168,39 +256,26 @@ export default function RelatoriosAtendimento() {
         },
         data_hora: new Date().toISOString()
       });
-    } catch (error) {
-      console.warn('Falha ao auditar relatorio de atendimento:', error);
+    } catch (auditError) {
+      console.warn('Falha ao auditar relatorio de atendimento:', auditError);
     }
   };
 
   const exportarRelatorio = async () => {
-    if (!contextoValido || !canExportRelatorio) {
+    if (!contextoValido || !canExportRelatorio || isError) {
       await auditarExportacao(false);
       return;
     }
     if (!metricas) return;
 
-    const csv = [
-      'Métrica,Valor',
-      `Total Conversas,${metricas.total}`,
-      `Resolvidas,${metricas.resolvidas}`,
-      `Taxa Resolução,${metricas.taxaResolucao.toFixed(1)}%`,
-      `Resolvidas Bot,${metricas.resolvidasBot}`,
-      `Resolvidas Humano,${metricas.resolvidasHumano}`,
-      `Taxa Bot,${metricas.taxaBot.toFixed(1)}%`,
-      `Tempo Médio Resposta,${metricas.tempoMedioResposta.toFixed(1)} min`,
-      `CSAT Médio,${metricas.csatMedio.toFixed(1)}/5`,
-      '',
-      'Canal,Total',
-      ...metricas.porCanal.map(c => `${c.canal},${c.total}`)
-    ].join('\n');
-
-    const blob = new Blob([csv], { type: 'text/csv' });
+    const csv = buildAtendimentoCsv(metricas);
+    const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
     a.download = `relatorio-atendimento-${periodo}.csv`;
     a.click();
+    URL.revokeObjectURL(url);
     await auditarExportacao(true);
   };
 
@@ -219,13 +294,46 @@ export default function RelatoriosAtendimento() {
       data-context-required="group-or-company"
     >
       <div className="max-w-7xl mx-auto space-y-6">
-        {(!contextoValido || !canViewRelatorio) && (
+        {!contextoValido && (
           <Alert className="border-amber-300 bg-amber-50">
             <AlertDescription>
-              Selecione grupo ou empresa e confirme permissao para visualizar relatorios de atendimento.
+              Selecione grupo ou empresa para visualizar relatórios de atendimento.
             </AlertDescription>
           </Alert>
         )}
+
+        {contextoValido && !canViewRelatorio && (
+          <Alert className="border-red-300 bg-red-50 text-red-900">
+            <AlertDescription>
+              Acesso negado: seu perfil não possui permissão para visualizar relatórios de atendimento.
+            </AlertDescription>
+          </Alert>
+        )}
+
+        {contextoValido && canViewRelatorio && isError && (
+          <Alert className="border-red-300 bg-red-50 text-red-900">
+            <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
+              <span>
+                Falha ao carregar relatórios de atendimento: {error?.message || 'Erro desconhecido'}.
+              </span>
+              <Button type="button" variant="outline" size="sm" onClick={() => refetch()}>
+                Tentar novamente
+              </Button>
+            </AlertDescription>
+          </Alert>
+        )}
+
+        {contextoValido && canViewRelatorio && !isError && amostraTruncada && (
+          <Alert className="border-amber-300 bg-amber-50 text-amber-900">
+            <AlertDescription className="flex items-center gap-2">
+              <AlertTriangle className="w-4 h-4 shrink-0" />
+              <span>
+                Amostra limitada aos primeiros {ATENDIMENTO_ENTITY_LIST_CAP} registros retornados pela API. Os totais exibidos podem estar parciais.
+              </span>
+            </AlertDescription>
+          </Alert>
+        )}
+
         {/* Header */}
         <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
           <div>
@@ -250,7 +358,7 @@ export default function RelatoriosAtendimento() {
             <Button
               onClick={exportarRelatorio}
               variant="outline"
-              disabled={!contextoValido || !canExportRelatorio || !metricas}
+              disabled={!contextoValido || !canExportRelatorio || isError || !metricas}
               data-action="RelatoriosAtendimento.exportarCSV"
               data-permission="CRM.Atendimento.exportar"
               data-context-required="group-or-company"
@@ -262,7 +370,7 @@ export default function RelatoriosAtendimento() {
           </div>
         </div>
 
-        {metricas && (
+        {contextoValido && canViewRelatorio && !isError && metricas && (
           <>
             {/* KPIs */}
             <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-8 gap-4">
@@ -447,7 +555,7 @@ export default function RelatoriosAtendimento() {
           </>
         )}
 
-        {!metricas && (
+        {contextoValido && canViewRelatorio && !isError && !metricas && (
           <Card>
             <CardContent className="p-12 text-center">
               <FileText className="w-16 h-16 mx-auto mb-4 text-slate-300" />
