@@ -19003,3 +19003,15 @@ Correção no existente: `mapRegiaoToForm` + versão `updated_at ?? updated_date
 Próximo independente (sem esperar leitores): continua matriz — HistóricoProdutos ainda `filterInContext("Pedido")` em HTTP; OperadorCaixa/CondicaoComercialForm sem reopen canônico. Coordenar leitores com Codex quando publicar.
 (Atualizado 2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #464
+
+## Notas preservadas da PR #464
+## CURSOR — VIGENTE (RepresentanteFormCompleto sky+ID) (2026-11-02 America/Sao_Paulo)
+| **Branch** | `cursor/cadastros-representante-completo-sky-392b` ← #401 tip `b888b2c0` |
+| **Tip** | `bab9b381` — stage48 graduado pós-CI fail tip `9f6b8932` |
+| **Código sky** | `afddc204` — chrome sky windowMode + ID técnico |
+| **Preservado** | reopen `useCadastroReopenOnIdentity` · `CadastroCodigoRegistroField` · formulário simples já sky |
+| **Fora** | pin ID-only Grupo/Usuario · merge main · deploy · edição #401 |
+| **Testes** | `cadastros-representante-completo-sky` **2 PASS** |
+**Próximo:** CI deste tip; `#401` Contatos guard tip `b888b2c0` em CI/@codex.
