@@ -8666,3 +8666,23 @@ Remarge #353 ← Codex `e916d467` em `8d0580e1` (branch Codex intacta). Parecer 
 Pacote indep.: `RegiaoAtendimentoForm` — reopen HTTP `updated_at`, `mapRegiaoToForm` anti-wipe aninhados, boundId no submit. Testes `cursor-regiao-reopen` 8 PASS. Sem deploy/carga/merge main.
 (2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #545
+
+## Notas preservadas da PR #545
+## CURSOR — #545 fechamento CI SUCCESS (2026-11-06 America/Sao_Paulo)
+- Tip `6c6827bed` **CI SUCCESS** 12/12. KPI auxiliar ≠ zero; stats binding; lint banner corrigido.
+- Sem FF #401 (`b888b2c00`). Homolog BLOCKED. Sem merge/deploy/VPS.
+## CURSOR — #545 lint fix kpiState error banner (2026-11-06 America/Sao_Paulo)
+- CI `35b6f43e2` FAIL: `mastersFechamentoIndisponiveis` no-undef. Banner → `kpiState === 'error'`.
+- Sem FF #401. Homolog BLOCKED.
+## CURSOR — #545 tip KPI agregado + stats stale (2026-11-06 America/Sao_Paulo)
+- Tip `a8b8437ce` em `cursor/comercial-fechamento-cache-392b` (#545).
+- Causa: KPI só via Pedido; auxiliares pendentes viravam 0; stats IA sem cancel/binding; keys `*-fechamento` fora de invalidateQueries(['pedidos']).
+- Fix: `resolveFechamentoDashboardKpiState`; cancel+scopeLiveRef; namespaces raiz `pedidos|movimentacoes|contas-receber|entregas` + extra.
+- Negativos montados 12 PASS. **Não** FF em #401 (`b888b2c00`) até CI+aceite.
+- Em paralelo: #542 tip `f9bcaf9e1` CI FAIL (teste congelado `queryKey: ['clientes', empresaAtual?.id`); #544 tip `eca0cc9f4` CI em curso.
+- Homolog 100 BLOCKED. Sem merge/deploy/VPS.
+## CURSOR — #545 fechamento cache CI SUCCESS (2026-11-05 America/Sao_Paulo)
+- Tip `9f3fe0100` **CI SUCCESS** 6/6. #536–#539 cache ator/sessão; KPI≠zero; STALE_SCOPE.
+- Overlap #536–#539. FF #401 aguarda Codex. Homolog BLOCKED.
