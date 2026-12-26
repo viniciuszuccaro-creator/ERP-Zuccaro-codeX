@@ -19003,3 +19003,20 @@ Correção no existente: `mapRegiaoToForm` + versão `updated_at ?? updated_date
 Próximo independente (sem esperar leitores): continua matriz — HistóricoProdutos ainda `filterInContext("Pedido")` em HTTP; OperadorCaixa/CondicaoComercialForm sem reopen canônico. Coordenar leitores com Codex quando publicar.
 (Atualizado 2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #584
+
+## Notas preservadas da PR #584
+## CURSOR — #584 PainelGovernanca CI SUCCESS (2026-11-05 America/Sao_Paulo)
+| **PR / tip** | #584 `965f14c3b` |
+| **CI** | **SUCCESS 6/6** |
+| **Fila** | #579–#584 SUCCESS · FF #401 aguarda Codex |
+## CURSOR — #584 PainelGovernanca CI fix consumer-window (2026-11-05 America/Sao_Paulo)
+| **PR** | #584 |
+| **Fix** | remainder baseline stage60 + optional metadata via remainder |
+| **Testes** | consumer-window + governanca-painel-scope **PASS** |
+## CURSOR — PainelGovernanca escopo (2026-11-05 America/Sao_Paulo)
+| **Branch / PR** | `cursor/governanca-painel-scope-392b` ← #401 |
+| **Código** | filterInContext GovernancaEmpresa + KPIs fail-closed; STALE_SCOPE |
+| **Testes** | `governanca-painel-scope` **2 PASS** |
+| **Fila** | #579–#582 SUCCESS · #583 em CI · este PR · FF #401 aguarda Codex |
