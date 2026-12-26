@@ -11,9 +11,9 @@ import {iaResponseValidationRemainder} from './helpers/iaResponseValidationRemai
 
 const cases=[
   {file:'src/components/compras/ImportacaoNFeRecebimento.jsx',name:'auditImportacao',hash:'9102904194633e691c60b152b550938c91b2bb556832d7a121e11559a4402eaa',kind:'record',error:'synthetic audit failure'},
-  {file:'src/components/compras/OrdensCompraTab.jsx',name:'auditOrdemCompra',hash:'e647200f64d6e115f479bbed8740244962417e1301f88f7798537975e2904ed3',kind:'record',error:'Auditoria obrigatoria falhou para ordem de compra.'},
+  {file:'src/components/compras/OrdensCompraTab.jsx',name:'auditOrdemCompra',hash:'e647200f64d6e115f479bbed8740244962417e1301f88f7798537975e2904ed3',kind:'record',error:'Auditoria obrigatória falhou para ordem de compra.'},
   {file:'src/components/compras/SolicitacoesCompraTab.jsx',name:'auditSolicitacaoCompra',hash:'aebd4dfc9c1fd5aaa78de56cba53cb10510cfe30c21d185e85d2defe25204b1a',kind:'record'},
-  {file:'src/components/estoque/ImportadorProdutosPlanilha.jsx',name:'auditImportadorProdutos',hash:'662fff9f0c0fbcb56de2da4e37a4c396484e4ec19cc247fac430e7f73b0464f3',kind:'record',error:'Auditoria obrigatoria falhou para importacao de migracao.'},
+  {file:'src/components/estoque/ImportadorProdutosPlanilha.jsx',name:'auditImportadorProdutos',hash:'662fff9f0c0fbcb56de2da4e37a4c396484e4ec19cc247fac430e7f73b0464f3',kind:'record',error:'Auditoria obrigatória falhou para importação de migração.'},
   {file:'src/components/financeiro/ContasPagarTab.jsx',name:'auditarFinanceiro',hash:'0898138298e1e1ecc4981110d7d04e43e7eeb1207e744dfd5cbbf9fe25225d5b',kind:'financial'},
   {file:'src/components/financeiro/ContasReceberTab.jsx',name:'auditarFinanceiro',hash:'cfdaadd2fddf6086814801b08ebf0dc0e941b22884360e02c2381ef41c2700cb',kind:'financial'},
   {file:'src/components/financeiro/CartoesACompensar.jsx',name:'auditarCartao',hash:'a852813df03f95e6a4f37ccda51a93da4aa8f9cd2162926d776b6aa56e4bbe0a',kind:'cartao'},

@@ -192,7 +192,7 @@ test('commercial send no longer forges production auth and EventosNFe requires c
   assert.match(tab, /assertCancelamentoNFe/);
   assert.match(tab, /stampNotaFiscalSimulacao/);
   assert.match(tab, /cancelarNFe/);
-  assert.match(tab, /Auditoria obrigatoria falhou para nota fiscal/);
+  assert.match(tab, /Auditoria obrigatória falhou para nota fiscal/);
   assert.match(tab, /buildNotaFiscalScope/);
   assert.match(tab, /notaMatchesFiscalScope/);
   assert.match(tab, /resolveEmpresaEmitente/);
@@ -210,7 +210,7 @@ test('commercial send no longer forges production auth and EventosNFe requires c
   assert.match(client, /assertNotaFiscalOnUpdate/);
   assert.match(eventos, /podeCancelar/);
   assert.match(eventos, /cancelarNFe/);
-  assert.match(eventos, /Sem permissao para cancelar NF-e/);
+  assert.match(eventos, /Sem permissão para cancelar NF-e/);
   assert.doesNotMatch(config, /canEdit\("Cadastros", null\)/);
   assert.match(config, /empresa_id: empresaIdAtual/);
   assert.doesNotMatch(fechamento, /NotaFiscal', 'criar'/);
