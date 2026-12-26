@@ -19003,3 +19003,14 @@ Correção no existente: `mapRegiaoToForm` + versão `updated_at ?? updated_date
 Próximo independente (sem esperar leitores): continua matriz — HistóricoProdutos ainda `filterInContext("Pedido")` em HTTP; OperadorCaixa/CondicaoComercialForm sem reopen canônico. Coordenar leitores com Codex quando publicar.
 (Atualizado 2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #559
+
+## Notas preservadas da PR #559
+## CURSOR — CorteDobraIATab bitolas escopo (2026-11-05 America/Sao_Paulo)
+| **Branch / PR** | `cursor/comercial-corte-dobra-scope-392b` = **#559** |
+| **Tip CI** | **`2db2182ca`** · **CI SUCCESS** 6/6 (pin IA cut autorizado) |
+| **Código** | Produto eh_bitola via filterInContext; Upload/IA intactos; STALE_SCOPE; KPI ≠ zero |
+| **Testes** | `comercial-corte-dobra-scope` **4 PASS** + pin `ia-consumer-response-contracts` cut |
+| **Fila** | #554–#558/#560 SUCCESS · #561 em CI · FF #401 aguarda Codex |
+| Fora | merge/deploy · VPS · seed |
