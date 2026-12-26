@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
-import { consumirLoteStagingLegado } from './consumir-lote-staging.mjs';
+import { consumirLoteStagingLegado, mapLegadoRowToCanonicalStub } from './consumir-lote-staging.mjs';
 import { prepararPersistenciaClientesLegado, persistirLoteClientesLegado } from './staging-persistence.mjs';
 import { runAssistedClientReviewManifest } from './pilot-functional-review-store.mjs';
 export { prepararPersistenciaClientesLegado, persistirLoteClientesLegado,
@@ -105,6 +105,25 @@ export async function runPrivateAssistedReviewCommand(argv, repo, deps) {
   }, approval);
 }
 
+// Give the consumer both observed fingerprints before it can certify either variant.
+function selectionConflicts(ordered, config) {
+  const firstByKey = new Map(), conflicts = [];
+  for (const { row } of ordered) {
+    let mapped;
+    try { mapped = mapLegadoRowToCanonicalStub(row, config); }
+    catch { continue; } // The batch mapper reports invalid rows with their original indices.
+    if (mapped.quarentena) continue;
+    const { chave_idempotente_migracao: chave, fingerprint_migracao: fingerprint } = mapped;
+    const first = firstByKey.get(chave);
+    if (first === undefined) firstByKey.set(chave, fingerprint);
+    else if (first !== null && first !== fingerprint) {
+      conflicts.push({ chave, fingerprint: first }, { chave, fingerprint });
+      firstByKey.set(chave, null);
+    }
+  }
+  return conflicts;
+}
+
 /** Private staging only. Canonical services continue to own any later business writes. */
 export function processStagingBatches({ rows, nativeKey, sourceSha256, runId, batchSize = 500,
   options = {}, directory, repo, consume, afterCheckpoint = () => {} }) {
@@ -121,7 +140,10 @@ export function processStagingBatches({ rows, nativeKey, sourceSha256, runId, ba
   if (new Set(ordered.map(row => row.key)).size !== ordered.length)
     throw new Error('STAGING_NATIVE_KEY_DUPLICATE');
   const config = plain(options);
-  const manifest = { version: 1, runId, sourceSha256, nativeKey, batchSize, options: config,
+  const conflicts = consume === consumirLoteStagingLegado && ordered.length > batchSize
+    ? selectionConflicts(ordered, config) : [];
+  // Old receipts may already have certified a disputed identity. Never replay those runs.
+  const manifest = { version: conflicts.length ? 2 : 1, runId, sourceSha256, nativeKey, batchSize, options: config,
     selection: ordered.map(({key,row}) => ({key, sha256: digest(row)})),
     scope: 'PRIVATE_STAGING_ONLY', businessWrites: false };
   const manifestSha256 = digest(manifest);
@@ -143,7 +165,7 @@ export function processStagingBatches({ rows, nativeKey, sourceSha256, runId, ba
         throw new Error('STAGING_MANIFEST_CHANGED');
     } else write(manifestPath, manifest);
     let previous = manifestSha256, reused = 0, processed = 0;
-    const keys = [...(config.chavesJaGravadas || [])];
+    const keys = [...(config.chavesJaGravadas || []), ...conflicts];
     for (let offset = 0, index = 0; offset < ordered.length; offset += batchSize, index++) {
       const selected = ordered.slice(offset, offset + batchSize);
       const batchSha256 = digest(selected);

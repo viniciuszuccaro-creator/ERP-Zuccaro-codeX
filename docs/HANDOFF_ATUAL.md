@@ -16,3 +16,8 @@ recibos no [STATUS_DO_PROJETO](../STATUS_DO_PROJETO.md). O STATUS também indica
 
 Procedimentos: [publicação e retorno](OPERACAO_DEV_VPS.md#publicação-e-retorno-na-vps-teste),
 [migração e conciliação](../PLANO_GO_LIVE.md#migração-e-conciliação-do-legado).
+
+## Notas preservadas da PR #728
+
+## Legado — retomada do staging • 13/12/2026
+Nuvem — pedido 7670840251 sobre `283178ab0`. Conferir CI e integrar com os demais registros de STATUS e HANDOFF. Seleções de vários lotes com identidades divergentes usam manifesto v2. Se houver manifesto antigo incompatível, preservar os recibos e reclassificar a seleção em novo diretório privado antes de aproveitar qualquer resultado. As três suítes sintéticas passaram (67/67), incluindo repetição idêntica e grupos distintos. HD Externo — sem ação operacional neste ajuste. Não houve carga nem aceite em HML.

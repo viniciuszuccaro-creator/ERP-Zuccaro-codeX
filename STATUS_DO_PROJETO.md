@@ -2979,3 +2979,8 @@ Arvore original EXETPS: 1.839 arquivos, 2.438.903.826 bytes, todos equivalentes 
 
 - API e web `117b6ac0`, prontidão HTTP 200, retorno `1936c057` preservado. Agendador recuperado com backup `0940a570` restaurado e verificado no HD. Aceite com login pendente. R2 não executado. [Recibo e roteiro](docs/HANDOFF_ATUAL.md).
 
+
+## Notas preservadas da PR #728
+
+## Legado — conflito de identidade entre lotes • 13/12/2026
+Na base `283178ab0`, a retomada comprovava uma variante do cliente quando a divergência cruzava os lotes. A classificação agora confere as identidades antes do primeiro recibo. Em 502 linhas sintéticas, as duas variantes ficam fora de comprovados e reusos nas duas ordens, com lotes de 500 e 1.000. As 500 linhas independentes passam. Com 1.002 linhas, a prova também cruza a fronteira de 1.000. Cinco falhas na base e 67/67 testes locais após o ajuste. Próximo passo P0 é validar o CI e a composição em integração. Sem carga ou HML.
