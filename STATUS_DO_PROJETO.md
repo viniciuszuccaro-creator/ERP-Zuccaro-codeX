@@ -19003,3 +19003,23 @@ Correção no existente: `mapRegiaoToForm` + versão `updated_at ?? updated_date
 Próximo independente (sem esperar leitores): continua matriz — HistóricoProdutos ainda `filterInContext("Pedido")` em HTTP; OperadorCaixa/CondicaoComercialForm sem reopen canônico. Coordenar leitores com Codex quando publicar.
 (Atualizado 2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #513
+
+## CURSOR — #513 origem consumidores CI SUCCESS (2026-11-05 America/Sao_Paulo)
+| **Branch / PR** | `cursor/cadastros-origem-consumidores-scope-392b` = **#513** |
+| **Tip CI SUCCESS** | `7e901c422` · 6/6 (código `0c9834e11` + pin renew) |
+| **Delta** | useOrigemPedido/Badge/Monitor/Wizard · filterInContext · pins renovados |
+| **Paralelos** | #511 · #512 · #507–#510 CI SUCCESS |
+| Fora | FF #401 sem aceite · merge/deploy |
+## CURSOR — #513 pin renew origem consumidores (2026-11-05 America/Sao_Paulo)
+| **Código** | `0c9834e11` + pin renew |
+| **Pins** | atendimento BadgeOrigem · primitive-ui Monitoramento · date-arithmetic fixture · read-boundary useOrigemPedido (+ QueryClient sem initialData) |
+| Fora | FF #401 · merge/deploy |
+## CURSOR — Origem consumidores escopo multiempresa (2026-11-05 America/Sao_Paulo)
+| **Branch / PR** | `cursor/cadastros-origem-consumidores-scope-392b` |
+| **Base** | #401 tip `b888b2c00` |
+| **Delta** | `useOrigemPedido`/`useParametroOrigem` + `BadgeOrigemPedido` + `MonitoramentoCanaisRealtime` + `WizardEtapa1Cliente` · `filterInContext` · sem `initialData: []` sintético |
+| **Testes** | `tests/cadastros-origem-consumidores-scope.test.js` |
+| **Paralelos** | #511 ParamOrigem CI SUCCESS · #512 RepresentantesTab |
+| Fora | FF #401 · merge/deploy · dados reais |
