@@ -107,6 +107,10 @@ const reviewedPresentationHunks = {
       ]),
     ['<SelectValue placeholder="Selecione…" />', '<SelectValue placeholder="Selecione..." />'],
   ],
+  'src/components/financeiro/AlertasFinanceirosEmpresa.jsx': [
+    ['<CardContent className="p-8 text-center" role="status" aria-live="polite">', '<CardContent className="p-8 text-center">'],
+    ['<CheckCircle2 className="w-16 h-16 text-green-600 mx-auto mb-4" aria-hidden />', '<CheckCircle2 className="w-16 h-16 text-green-600 mx-auto mb-4" />'],
+  ],
 };
 
 const fixtures=JSON.parse(readOrganizacionalSource('tests/fixtures/date-arithmetic-stage21.json','utf8'));
