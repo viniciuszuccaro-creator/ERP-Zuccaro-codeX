@@ -6,6 +6,7 @@
  * - Erros mantêm cache visível com banner discreto
  */
 import React, { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import { formatarDataCadastro } from './formatarDataCadastro';
 import { buildOrganizacionalPatch } from '@/api/organizacionalHttp';
 import { readErpHttpSession, HTTP_CONTEXT_CHANGED } from '@/api/erpHttpSession';
 import { fornecedorReadApi } from '@/api/httpApiClient';
@@ -230,8 +231,8 @@ function fmtValue(value, col, extraColors) {
   }
   if (DATE_FIELDS.has(col.field) || col.type === "date") {
     try {
-      const d = new Date(value);
-      if (!isNaN(d.getTime())) return d.toLocaleDateString("pt-BR");
+      const data = formatarDataCadastro(value);
+      if (data) return data;
     } catch (error) {
       console.warn('[VisualizadorUniversalEntidade] Falha ao formatar data', error);
     }
