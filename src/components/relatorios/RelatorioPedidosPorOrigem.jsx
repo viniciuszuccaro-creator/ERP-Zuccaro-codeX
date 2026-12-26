@@ -13,6 +13,7 @@ import DashboardCanaisOrigem from "@/components/cadastros/DashboardCanaisOrigem"
 import useContextoVisual from "@/components/lib/useContextoVisual";
 import usePermissions from "@/components/lib/usePermissions";
 import { useUser } from "@/components/lib/UserContext";
+import { isDateInCalendarRange } from "@/components/lib/dashboardKpiPolicy";
 import {
   Table,
   TableBody,
@@ -31,6 +32,126 @@ import {
 import { useWindow } from "@/components/lib/useWindow";
 import PedidoFormCompleto from "@/components/comercial/PedidoFormCompleto";
 
+export const ORIGEM_QUERY_LIMIT = 9999;
+export const ORIGEM_ENTITY_LIST_CAP = 500;
+
+const DATE_ONLY_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
+const SQL_UTC_MIDNIGHT_RE = /^(\d{4}-\d{2}-\d{2})T00:00:00(?:\.0+)?Z$/;
+const SAO_PAULO_PARTS_FMT = new Intl.DateTimeFormat('en-US', {
+  timeZone: 'America/Sao_Paulo',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
+
+const toSaoPauloIsoDate = (raw, fieldKind = 'date') => {
+  if (!raw) return null;
+  const text = String(raw).trim();
+  const dateOnlyMatch = DATE_ONLY_RE.exec(text);
+  if (dateOnlyMatch) return dateOnlyMatch[0];
+  if (fieldKind !== 'timestamp') {
+    const sqlMidnightMatch = SQL_UTC_MIDNIGHT_RE.exec(text);
+    if (sqlMidnightMatch) return sqlMidnightMatch[1];
+  }
+  const parsed = new Date(text);
+  if (Number.isNaN(parsed.getTime())) return null;
+  const parts = SAO_PAULO_PARTS_FMT.formatToParts(parsed);
+  const year = parts.find((p) => p.type === 'year')?.value;
+  const month = parts.find((p) => p.type === 'month')?.value;
+  const day = parts.find((p) => p.type === 'day')?.value;
+  if (!year || !month || !day) return null;
+  return `${year}-${month}-${day}`;
+};
+
+export function formatOrigemPedidoDateLocal(raw, fieldKind = 'date') {
+  const iso = toSaoPauloIsoDate(raw, fieldKind);
+  if (!iso) return '-';
+  const [y, m, d] = iso.split('-');
+  return `${d}/${m}/${y}`;
+}
+
+const isPedidoCancelado = (pedido) =>
+  String(pedido?.status || '').trim().toLowerCase() === 'cancelado';
+
+export function computePedidosPorOrigem({
+  pedidos = [],
+  clientes = [],
+  dataInicio = '',
+  dataFim = '',
+  origemFiltro = 'todos',
+} = {}) {
+  const listaPedidos = Array.isArray(pedidos) ? pedidos : [];
+  const listaClientes = Array.isArray(clientes) ? clientes : [];
+  const amostraLimitadaPedidos = listaPedidos.length >= ORIGEM_ENTITY_LIST_CAP;
+  const amostraLimitadaClientes = listaClientes.length >= ORIGEM_ENTITY_LIST_CAP;
+  const amostraLimitada = amostraLimitadaPedidos || amostraLimitadaClientes;
+
+  const pedidosFiltrados = listaPedidos.filter((p) => {
+    if (!p || isPedidoCancelado(p)) return false;
+
+    const rawDate = p.data_pedido || p.created_at || p.created_date;
+    const fieldKind = p.data_pedido ? 'date' : 'timestamp';
+    const civilIso = toSaoPauloIsoDate(rawDate, fieldKind);
+    if ((dataInicio || dataFim) && !isDateInCalendarRange(civilIso, dataInicio, dataFim, { fieldKind: 'date' })) {
+      return false;
+    }
+
+    const origem = p.origem_pedido || 'Não Definido';
+    if (origemFiltro && origemFiltro !== 'todos' && origem !== origemFiltro) {
+      return false;
+    }
+
+    return true;
+  });
+
+  const pedidosPorOrigem = pedidosFiltrados.reduce((acc, p) => {
+    const origem = p.origem_pedido || 'Não Definido';
+    if (!acc[origem]) {
+      acc[origem] = {
+        pedidos: [],
+        total: 0,
+        valorTotalCents: 0,
+        valorTotal: 0,
+        aprovados: 0,
+      };
+    }
+    acc[origem].pedidos.push(p);
+    acc[origem].total += 1;
+    acc[origem].valorTotalCents += Math.round(Number(p.valor_total || 0) * 100);
+    acc[origem].valorTotal = acc[origem].valorTotalCents / 100;
+    if (p.status === 'Aprovado' || p.status === 'Faturado' || p.status === 'Entregue') {
+      acc[origem].aprovados += 1;
+    }
+    return acc;
+  }, {});
+
+  const origens = Object.keys(pedidosPorOrigem);
+  const todasOrigens = Array.from(
+    new Set(
+      listaPedidos
+        .filter((p) => p && !isPedidoCancelado(p))
+        .map((p) => p.origem_pedido || 'Não Definido')
+    )
+  );
+
+  return {
+    pedidosFiltrados,
+    pedidosPorOrigem,
+    origens,
+    todasOrigens,
+    amostraLimitada,
+    amostraLimitadaPedidos,
+    amostraLimitadaClientes,
+  };
+}
+
+const isForbiddenError = (err) => {
+  const status = err?.status || err?.response?.status || err?.data?.status;
+  if (status === 403) return true;
+  const msg = String(err?.message || '').toLowerCase();
+  return msg.includes('403') || msg.includes('forbidden') || msg.includes('sem acesso') || msg.includes('permiss');
+};
+
 /**
  * V21.6 - Relatório de Pedidos por Origem
  * Filtro, análise e exportação de pedidos agrupados por canal
@@ -47,8 +168,8 @@ export default function RelatorioPedidosPorOrigem({ empresaId, windowMode = fals
 
   const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
   const empresaSelecionadaId = empresaId || empresaAtual?.id || null;
-  const contextKey = empresaSelecionadaId || groupId || 'sem-contexto';
-  const contextoValido = contextKey !== 'sem-contexto';
+  const contextoValido = Boolean(empresaSelecionadaId || groupId);
+  const contextKey = `${user?.id || 'anon'}:${groupId || 'sem-grupo'}:${empresaSelecionadaId || 'grupo'}`;
   const canViewRelatorio = hasPermission('Comercial', 'Relatorios', 'visualizar') ||
     hasPermission('Comercial', 'Pedidos', 'visualizar') ||
     hasPermission('Comercial', null, 'visualizar');
@@ -57,53 +178,48 @@ export default function RelatorioPedidosPorOrigem({ empresaId, windowMode = fals
     hasPermission('Comercial', null, 'exportar');
 
   // Buscar pedidos
-  const { data: pedidos = [], isLoading } = useQuery({
+  const {
+    data: pedidos = [],
+    isLoading: isLoadingPedidos,
+    isError: isErrorPedidos,
+    error: errorPedidos,
+  } = useQuery({
     queryKey: ['pedidos-origem', contextKey],
-    queryFn: () => filterInContext('Pedido', empresaSelecionadaId ? { empresa_id: empresaSelecionadaId } : {}, '-created_date', 500),
+    queryFn: () => filterInContext('Pedido', empresaSelecionadaId ? { empresa_id: empresaSelecionadaId } : {}, '-created_date', ORIGEM_QUERY_LIMIT),
     enabled: contextoValido && canViewRelatorio,
-    initialData: [],
   });
 
   // Buscar clientes para referência
-  const { data: clientes = [] } = useQuery({
+  const {
+    data: clientes = [],
+    isLoading: isLoadingClientes,
+    isError: isErrorClientes,
+    error: errorClientes,
+  } = useQuery({
     queryKey: ['clientes-pedidos-origem', contextKey],
-    queryFn: () => filterInContext('Cliente', {}, 'nome', 2000),
+    queryFn: () => filterInContext('Cliente', {}, 'nome', ORIGEM_QUERY_LIMIT),
     enabled: contextoValido && canViewRelatorio,
-    initialData: [],
   });
 
-  // Filtrar pedidos
-  const pedidosFiltrados = pedidos.filter(p => {
-    let valido = true;
-
-    if (dataInicio && p.data_pedido < dataInicio) valido = false;
-    if (dataFim && p.data_pedido > dataFim) valido = false;
-    if (origemFiltro !== 'todos' && p.origem_pedido !== origemFiltro) valido = false;
-
-    return valido;
+  const {
+    pedidosFiltrados,
+    pedidosPorOrigem,
+    origens,
+    todasOrigens,
+    amostraLimitada,
+  } = computePedidosPorOrigem({
+    pedidos,
+    clientes,
+    dataInicio,
+    dataFim,
+    origemFiltro,
   });
 
-  // Agrupar por origem
-  const pedidosPorOrigem = pedidosFiltrados.reduce((acc, p) => {
-    const origem = p.origem_pedido || 'Não Definido';
-    if (!acc[origem]) {
-      acc[origem] = {
-        pedidos: [],
-        total: 0,
-        valorTotal: 0,
-        aprovados: 0
-      };
-    }
-    acc[origem].pedidos.push(p);
-    acc[origem].total++;
-    acc[origem].valorTotal += (p.valor_total || 0);
-    if (p.status === 'Aprovado' || p.status === 'Faturado' || p.status === 'Entregue') {
-      acc[origem].aprovados++;
-    }
-    return acc;
-  }, {});
-
-  const origens = Object.keys(pedidosPorOrigem);
+  const origNegado = !canViewRelatorio ||
+    (isErrorPedidos && isForbiddenError(errorPedidos)) ||
+    (isErrorClientes && isForbiddenError(errorClientes));
+  const origIndisponivel = !origNegado && (isErrorPedidos || isErrorClientes || amostraLimitada);
+  const origCarregando = !origNegado && !origIndisponivel && (isLoadingPedidos || isLoadingClientes);
 
   const auditarExportacao = async (sucesso = true, motivo = null) => {
     try {
@@ -137,8 +253,11 @@ export default function RelatorioPedidosPorOrigem({ empresaId, windowMode = fals
   };
 
   const handleExportar = async () => {
-    if (!contextoValido || !canExportRelatorio) {
-      await auditarExportacao(false, 'Tentativa de exportar pedidos por origem sem contexto grupo/empresa ou permissao RBAC.');
+    if (!contextoValido || !canExportRelatorio || origNegado || origIndisponivel || origCarregando) {
+      await auditarExportacao(
+        false,
+        'Tentativa de exportar pedidos por origem sem contexto grupo/empresa, permissao RBAC ou dados completos.'
+      );
       return;
     }
 
@@ -184,10 +303,28 @@ export default function RelatorioPedidosPorOrigem({ empresaId, windowMode = fals
       data-permission="Comercial.Relatorios.visualizar"
       data-context-required="group-or-company"
     >
-      {(!contextoValido || !canViewRelatorio) && (
+      {(!contextoValido || origNegado) && (
         <Alert className="mb-4 border-amber-300 bg-amber-50">
           <AlertDescription>
-            Selecione grupo ou empresa e confirme permissao para visualizar pedidos por origem.
+            {origNegado && contextoValido
+              ? 'Sem acesso para visualizar pedidos por origem neste contexto.'
+              : 'Selecione grupo ou empresa e confirme permissao para visualizar pedidos por origem.'}
+          </AlertDescription>
+        </Alert>
+      )}
+
+      {contextoValido && !origNegado && (isErrorPedidos || isErrorClientes) && (
+        <Alert className="mb-4 border-red-300 bg-red-50">
+          <AlertDescription>
+            Indisponível: não foi possível carregar os dados completos de pedidos por origem.
+          </AlertDescription>
+        </Alert>
+      )}
+
+      {contextoValido && !origNegado && !isErrorPedidos && !isErrorClientes && amostraLimitada && (
+        <Alert className="mb-4 border-amber-300 bg-amber-50">
+          <AlertDescription>
+            Amostra limitada ao teto de {ORIGEM_ENTITY_LIST_CAP} registros da API. Totais e exportação estão bloqueados para evitar divergência.
           </AlertDescription>
         </Alert>
       )}
@@ -208,7 +345,7 @@ export default function RelatorioPedidosPorOrigem({ empresaId, windowMode = fals
           <Button
             onClick={handleExportar}
             variant="outline"
-            disabled={!contextoValido || !canExportRelatorio}
+            disabled={!contextoValido || !canExportRelatorio || origNegado || origIndisponivel || origCarregando}
             data-action="RelatorioPedidosPorOrigem.exportarCSV"
             data-permission="Comercial.Relatorios.exportar"
             data-context-required="group-or-company"
@@ -253,7 +390,7 @@ export default function RelatorioPedidosPorOrigem({ empresaId, windowMode = fals
                     className="w-full h-10 rounded-md border border-slate-300 px-3"
                   >
                     <option value="todos">Todas as Origens</option>
-                    {origens.map(origem => (
+                    {todasOrigens.map(origem => (
                       <option key={origem} value={origem}>{origem}</option>
                     ))}
                   </select>
@@ -267,10 +404,25 @@ export default function RelatorioPedidosPorOrigem({ empresaId, windowMode = fals
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <TrendingUp className="w-5 h-5 text-blue-600" />
-                Resumo por Origem ({pedidosFiltrados.length} pedidos)
+                Resumo por Origem (
+                {origNegado
+                  ? 'Sem acesso'
+                  : origIndisponivel
+                  ? 'Indisponível'
+                  : origCarregando
+                  ? 'Carregando...'
+                  : `${pedidosFiltrados.length} pedidos`}
+                )
               </CardTitle>
             </CardHeader>
             <CardContent>
+              {origNegado ? (
+                <p className="text-sm text-amber-700 py-4">Sem acesso aos dados deste relatório.</p>
+              ) : origIndisponivel ? (
+                <p className="text-sm text-red-700 py-4">Indisponível: aguarde normalização ou refine o filtro.</p>
+              ) : origCarregando ? (
+                <p className="text-sm text-slate-500 py-4">Carregando...</p>
+              ) : (
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -311,6 +463,7 @@ export default function RelatorioPedidosPorOrigem({ empresaId, windowMode = fals
                   })}
                 </TableBody>
               </Table>
+              )}
             </CardContent>
           </Card>
 
@@ -323,6 +476,13 @@ export default function RelatorioPedidosPorOrigem({ empresaId, windowMode = fals
               </CardTitle>
             </CardHeader>
             <CardContent>
+              {origNegado ? (
+                <p className="text-sm text-amber-700 py-4">Sem acesso aos pedidos.</p>
+              ) : origIndisponivel ? (
+                <p className="text-sm text-red-700 py-4">Indisponível.</p>
+              ) : origCarregando ? (
+                <p className="text-sm text-slate-500 py-4">Carregando...</p>
+              ) : (
               <div className="max-h-96 overflow-y-auto">
                 <Table>
                   <TableHeader>
@@ -344,7 +504,10 @@ export default function RelatorioPedidosPorOrigem({ empresaId, windowMode = fals
                         </TableCell>
                         <TableCell>{pedido.cliente_nome}</TableCell>
                         <TableCell className="text-xs">
-                          {new Date(pedido.data_pedido).toLocaleDateString('pt-BR')}
+                          {formatOrigemPedidoDateLocal(
+                            pedido.data_pedido || pedido.created_at || pedido.created_date,
+                            pedido.data_pedido ? 'date' : 'timestamp'
+                          )}
                         </TableCell>
                         <TableCell>
                           <BadgeOrigemPedido origemPedido={pedido.origem_pedido} />
@@ -381,6 +544,7 @@ export default function RelatorioPedidosPorOrigem({ empresaId, windowMode = fals
                   </TableBody>
                 </Table>
               </div>
+              )}
             </CardContent>
           </Card>
 

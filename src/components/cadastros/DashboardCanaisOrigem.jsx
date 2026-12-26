@@ -6,6 +6,11 @@ import { Progress } from "@/components/ui/progress";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import useContextoVisual from "@/components/lib/useContextoVisual";
 import usePermissions from "@/components/lib/usePermissions";
+import { useUser } from "@/components/lib/UserContext";
+import {
+  ORIGEM_QUERY_LIMIT,
+  ORIGEM_ENTITY_LIST_CAP,
+} from "@/components/relatorios/RelatorioPedidosPorOrigem";
 import { 
   BarChart, 
   Bar, 
@@ -32,6 +37,104 @@ import {
 import ExportButton from "@/components/ExportButton";
 import { base44 } from "@/api/base44Client";
 
+const ORIGEM_TO_CANAL_MAP = {
+  Manual: 'ERP',
+  Site: 'Site',
+  'E-commerce': 'E-commerce',
+  Chatbot: 'Chatbot',
+  WhatsApp: 'WhatsApp',
+  Portal: 'Portal Cliente',
+  Marketplace: 'Marketplace',
+  API: 'API',
+  App: 'App Mobile',
+};
+
+const isPedidoCancelado = (pedido) =>
+  String(pedido?.status || '').trim().toLowerCase() === 'cancelado';
+
+const isForbiddenError = (err) => {
+  const status = err?.status || err?.response?.status || err?.data?.status;
+  if (status === 403) return true;
+  const msg = String(err?.message || '').toLowerCase();
+  return msg.includes('403') || msg.includes('forbidden') || msg.includes('sem acesso') || msg.includes('permiss');
+};
+
+export function computeCanaisOrigemAnalytics({
+  parametros = [],
+  pedidos = [],
+  groupId = null,
+  empresaSelecionadaId = null,
+} = {}) {
+  const listaParametros = Array.isArray(parametros) ? parametros : [];
+  const listaPedidos = Array.isArray(pedidos) ? pedidos : [];
+  const amostraLimitada =
+    listaParametros.length >= ORIGEM_ENTITY_LIST_CAP
+    || listaPedidos.length >= ORIGEM_ENTITY_LIST_CAP;
+
+  const pedidosValidos = listaPedidos.filter((p) => p && !isPedidoCancelado(p));
+  const metricas = {};
+
+  listaParametros.forEach((param) => {
+    const pedidosCanal = pedidosValidos.filter((p) => {
+      const canalPedido = ORIGEM_TO_CANAL_MAP[p.origem_pedido] || p.origem_pedido;
+      return canalPedido === param.canal;
+    });
+
+    const totalPedidos = pedidosCanal.length;
+    const valorTotalCents = pedidosCanal.reduce(
+      (sum, p) => sum + Math.round(Number(p.valor_total || 0) * 100),
+      0,
+    );
+    const valorTotal = valorTotalCents / 100;
+    const pedidosAprovados = pedidosCanal.filter(
+      (p) => p.status === 'Aprovado' || p.status === 'Faturado' || p.status === 'Entregue',
+    ).length;
+    const taxaConversao = totalPedidos > 0 ? (pedidosAprovados / totalPedidos) * 100 : 0;
+    const ticketMedio = totalPedidos > 0 ? valorTotal / totalPedidos : 0;
+
+    metricas[param.canal] = {
+      nome: param.nome,
+      canal: param.canal,
+      tipo: param.tipo_criacao,
+      cor: param.cor_badge,
+      ativo: param.ativo,
+      totalPedidos,
+      valorTotal,
+      pedidosAprovados,
+      taxaConversao,
+      ticketMedio,
+    };
+  });
+
+  const canaisAtivos = Object.values(metricas).filter((m) => m.ativo);
+  const totalGeralPedidos = canaisAtivos.reduce((sum, m) => sum + m.totalPedidos, 0);
+  const totalGeralValor =
+    canaisAtivos.reduce((sum, m) => sum + Math.round(m.valorTotal * 100), 0) / 100;
+
+  const dadosExportacao = Object.values(metricas).map((m) => ({
+    Canal: m.nome,
+    Tipo: m.tipo,
+    Ativo: m.ativo ? 'Sim' : 'Nao',
+    'Total Pedidos': m.totalPedidos,
+    'Valor Total': m.valorTotal,
+    'Pedidos Aprovados': m.pedidosAprovados,
+    'Taxa Conversao (%)': m.taxaConversao.toFixed(2),
+    'Ticket Medio': m.ticketMedio.toFixed(2),
+    group_id: groupId || '',
+    grupo_id: groupId || '',
+    empresa_id: empresaSelecionadaId || '',
+  }));
+
+  return {
+    metricas,
+    canaisAtivos,
+    totalGeralPedidos,
+    totalGeralValor,
+    dadosExportacao,
+    amostraLimitada,
+  };
+}
+
 /**
  * Dashboard de Canais de Origem de Pedidos V21.6
  * Visualiza performance, conversão e volume por canal
@@ -39,10 +142,11 @@ import { base44 } from "@/api/base44Client";
 export default function DashboardCanaisOrigem({ empresaId, windowMode = false }) {
   const { filterInContext, empresaAtual, grupoAtual } = useContextoVisual();
   const { hasPermission } = usePermissions();
+  const { user } = useUser();
   const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
   const empresaSelecionadaId = empresaId || empresaAtual?.id || null;
-  const contextKey = empresaSelecionadaId || groupId || 'sem-contexto';
-  const contextoValido = contextKey !== 'sem-contexto';
+  const contextoValido = Boolean(empresaSelecionadaId || groupId);
+  const contextKey = `${user?.id || 'anon'}:${groupId || 'sem-grupo'}:${empresaSelecionadaId || 'grupo'}`;
   const canViewDashboard = hasPermission('Comercial', 'Relatorios', 'visualizar') ||
     hasPermission('Comercial', 'Pedidos', 'visualizar') ||
     hasPermission('Comercial', null, 'visualizar');
@@ -71,73 +175,48 @@ export default function DashboardCanaisOrigem({ empresaId, windowMode = false })
   };
   
   // Buscar parâmetros de origem
-  const { data: parametros = [], isLoading: loadingParametros } = useQuery({
+  const {
+    data: parametros = [],
+    isLoading: loadingParametros,
+    isError: errorParametros,
+    error: errorParametrosObj,
+  } = useQuery({
     queryKey: ['parametros-origem-pedido', contextKey],
-    queryFn: () => filterInContext('ParametroOrigemPedido', {}, 'canal', 500),
+    queryFn: () => filterInContext('ParametroOrigemPedido', {}, 'canal', ORIGEM_QUERY_LIMIT),
     enabled: contextoValido && canViewDashboard,
-    initialData: [],
   });
 
   // Buscar pedidos para análise
-  const { data: pedidos = [], isLoading: loadingPedidos } = useQuery({
+  const {
+    data: pedidos = [],
+    isLoading: loadingPedidos,
+    isError: errorPedidos,
+    error: errorPedidosObj,
+  } = useQuery({
     queryKey: ['pedidos-canais-origem', contextKey],
-    queryFn: () => filterInContext('Pedido', empresaSelecionadaId ? { empresa_id: empresaSelecionadaId } : {}, '-created_date', 500),
+    queryFn: () => filterInContext('Pedido', empresaSelecionadaId ? { empresa_id: empresaSelecionadaId } : {}, '-created_date', ORIGEM_QUERY_LIMIT),
     enabled: contextoValido && canViewDashboard,
-    initialData: [],
   });
 
-  // Calcular métricas por canal
-  const calcularMetricas = () => {
-    const metricas = {};
+  const {
+    metricas,
+    canaisAtivos,
+    totalGeralPedidos,
+    totalGeralValor,
+    dadosExportacao,
+    amostraLimitada,
+  } = computeCanaisOrigemAnalytics({
+    parametros,
+    pedidos,
+    groupId,
+    empresaSelecionadaId,
+  });
 
-    parametros.forEach(param => {
-      const pedidosCanal = pedidos.filter(p => {
-        // Mapear origem_pedido para canal
-        const origemMap = {
-          'Manual': 'ERP',
-          'Site': 'Site',
-          'E-commerce': 'E-commerce',
-          'Chatbot': 'Chatbot',
-          'WhatsApp': 'WhatsApp',
-          'Portal': 'Portal Cliente',
-          'Marketplace': 'Marketplace',
-          'API': 'API',
-          'App': 'App Mobile'
-        };
-        
-        const canalPedido = origemMap[p.origem_pedido] || p.origem_pedido;
-        return canalPedido === param.canal;
-      });
-
-      const totalPedidos = pedidosCanal.length;
-      const valorTotal = pedidosCanal.reduce((sum, p) => sum + (p.valor_total || 0), 0);
-      const pedidosAprovados = pedidosCanal.filter(p => 
-        p.status === 'Aprovado' || p.status === 'Faturado' || p.status === 'Entregue'
-      ).length;
-      const taxaConversao = totalPedidos > 0 ? (pedidosAprovados / totalPedidos) * 100 : 0;
-      const ticketMedio = totalPedidos > 0 ? valorTotal / totalPedidos : 0;
-
-      metricas[param.canal] = {
-        nome: param.nome,
-        canal: param.canal,
-        tipo: param.tipo_criacao,
-        cor: param.cor_badge,
-        ativo: param.ativo,
-        totalPedidos,
-        valorTotal,
-        pedidosAprovados,
-        taxaConversao,
-        ticketMedio
-      };
-    });
-
-    return metricas;
-  };
-
-  const metricas = calcularMetricas();
-  const canaisAtivos = Object.values(metricas).filter(m => m.ativo);
-  const totalGeralPedidos = canaisAtivos.reduce((sum, m) => sum + m.totalPedidos, 0);
-  const totalGeralValor = canaisAtivos.reduce((sum, m) => sum + m.valorTotal, 0);
+  const dashNegado = !canViewDashboard
+    || (errorParametros && isForbiddenError(errorParametrosObj))
+    || (errorPedidos && isForbiddenError(errorPedidosObj));
+  const dashIndisponivel = !dashNegado && (errorParametros || errorPedidos || amostraLimitada);
+  const dashCarregando = !dashNegado && !dashIndisponivel && (loadingParametros || loadingPedidos);
 
   // Dados para gráficos
   const dadosBarras = Object.values(metricas)
@@ -152,26 +231,18 @@ export default function DashboardCanaisOrigem({ empresaId, windowMode = false })
       value: m.totalPedidos
     }));
 
-  const dadosExportacao = Object.values(metricas).map(m => ({
-    Canal: m.nome,
-    Tipo: m.tipo,
-    Ativo: m.ativo ? 'Sim' : 'Nao',
-    'Total Pedidos': m.totalPedidos,
-    'Valor Total': m.valorTotal,
-    'Pedidos Aprovados': m.pedidosAprovados,
-    'Taxa Conversao (%)': m.taxaConversao.toFixed(2),
-    'Ticket Medio': m.ticketMedio.toFixed(2),
-    group_id: groupId || '',
-    grupo_id: groupId || '',
-    empresa_id: empresaSelecionadaId || '',
-  }));
-
   const beforeExportDashboard = async (formato) => {
-    if (!contextoValido || !canExportDashboard) {
+    if (!contextoValido || !canExportDashboard || dashNegado || dashIndisponivel || dashCarregando) {
       await auditDashboardCanais({
         acao: 'DashboardCanaisOrigem.exportar_bloqueado',
         sucesso: false,
-        motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada',
+        motivo: !contextoValido
+          ? 'contexto_obrigatorio'
+          : dashNegado
+          ? 'permissao_negada'
+          : dashIndisponivel
+          ? 'amostra_ou_erro_indisponivel'
+          : 'carregando',
         detalhes: { formato, linhas: dadosExportacao.length },
       });
       return false;
@@ -214,9 +285,7 @@ export default function DashboardCanaisOrigem({ empresaId, windowMode = false })
     ? "w-full h-full flex flex-col overflow-hidden" 
     : "space-y-6";
 
-  const isLoading = loadingParametros || loadingPedidos;
-
-  if (isLoading) {
+  if (dashCarregando) {
     return (
       <div className="flex items-center justify-center h-96">
         <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
@@ -231,10 +300,28 @@ export default function DashboardCanaisOrigem({ empresaId, windowMode = false })
       data-context-required="group-or-company"
     >
       <div className={windowMode ? "flex-1 overflow-auto p-6" : ""}>
-        {(!contextoValido || !canViewDashboard) && (
+        {(!contextoValido || dashNegado) && (
           <Alert className="mb-4 border-amber-300 bg-amber-50">
             <AlertDescription>
-              Selecione grupo ou empresa e confirme permissao para visualizar canais de origem.
+              {dashNegado && contextoValido
+                ? 'Sem acesso para visualizar canais de origem neste contexto.'
+                : 'Selecione grupo ou empresa e confirme permissao para visualizar canais de origem.'}
+            </AlertDescription>
+          </Alert>
+        )}
+
+        {contextoValido && !dashNegado && (errorParametros || errorPedidos) && (
+          <Alert className="mb-4 border-red-300 bg-red-50">
+            <AlertDescription>
+              Indisponível: não foi possível carregar os dados completos de canais de origem.
+            </AlertDescription>
+          </Alert>
+        )}
+
+        {contextoValido && !dashNegado && !errorParametros && !errorPedidos && amostraLimitada && (
+          <Alert className="mb-4 border-amber-300 bg-amber-50">
+            <AlertDescription>
+              Amostra limitada ao teto de {ORIGEM_ENTITY_LIST_CAP} registros da API. Totais e exportação estão bloqueados para evitar divergência.
             </AlertDescription>
           </Alert>
         )}
@@ -246,7 +333,9 @@ export default function DashboardCanaisOrigem({ empresaId, windowMode = false })
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-xs text-slate-600">Canais Ativos</p>
-                  <p className="text-2xl font-bold text-blue-600">{canaisAtivos.length}</p>
+                  <p className="text-2xl font-bold text-blue-600" data-testid="canais-kpi-ativos">
+                    {dashNegado ? 'Sem acesso' : dashIndisponivel ? 'Indisponível' : canaisAtivos.length}
+                  </p>
                 </div>
                 <Bolt className="w-8 h-8 text-blue-600 opacity-20" />
               </div>
@@ -258,7 +347,9 @@ export default function DashboardCanaisOrigem({ empresaId, windowMode = false })
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-xs text-slate-600">Total Pedidos</p>
-                  <p className="text-2xl font-bold text-green-600">{totalGeralPedidos}</p>
+                  <p className="text-2xl font-bold text-green-600" data-testid="canais-kpi-pedidos">
+                    {dashNegado ? 'Sem acesso' : dashIndisponivel ? 'Indisponível' : totalGeralPedidos}
+                  </p>
                 </div>
                 <ShoppingCart className="w-8 h-8 text-green-600 opacity-20" />
               </div>
@@ -270,8 +361,12 @@ export default function DashboardCanaisOrigem({ empresaId, windowMode = false })
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-xs text-slate-600">Valor Total</p>
-                  <p className="text-2xl font-bold text-sky-600">
-                    R$ {(totalGeralValor / 1000).toFixed(0)}k
+                  <p className="text-2xl font-bold text-sky-600" data-testid="canais-kpi-valor">
+                    {dashNegado
+                      ? 'Sem acesso'
+                      : dashIndisponivel
+                      ? 'Indisponível'
+                      : `R$ ${totalGeralValor.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`}
                   </p>
                 </div>
                 <TrendingUp className="w-8 h-8 text-sky-600 opacity-20" />
@@ -284,10 +379,14 @@ export default function DashboardCanaisOrigem({ empresaId, windowMode = false })
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-xs text-slate-600">Taxa Conversão Média</p>
-                  <p className="text-2xl font-bold text-orange-600">
-                    {canaisAtivos.length > 0 
-                      ? (canaisAtivos.reduce((sum, m) => sum + m.taxaConversao, 0) / canaisAtivos.length).toFixed(0)
-                      : 0}%
+                  <p className="text-2xl font-bold text-orange-600" data-testid="canais-kpi-conversao">
+                    {dashNegado
+                      ? 'Sem acesso'
+                      : dashIndisponivel
+                      ? 'Indisponível'
+                      : `${canaisAtivos.length > 0
+                          ? (canaisAtivos.reduce((sum, m) => sum + m.taxaConversao, 0) / canaisAtivos.length).toFixed(0)
+                          : 0}%`}
                   </p>
                 </div>
                 <Activity className="w-8 h-8 text-orange-600 opacity-20" />
@@ -308,7 +407,7 @@ export default function DashboardCanaisOrigem({ empresaId, windowMode = false })
                 data={dadosExportacao}
                 filename="performance-canais-origem"
                 className="bg-green-600 hover:bg-green-700"
-                disabled={!contextoValido || !canExportDashboard}
+                disabled={!contextoValido || !canExportDashboard || dashNegado || dashIndisponivel || dashCarregando}
                 onBeforeExport={beforeExportDashboard}
                 data-action="DashboardCanaisOrigem.exportar"
                 data-permission="Comercial.Relatorios.exportar"
