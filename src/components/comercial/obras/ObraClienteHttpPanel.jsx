@@ -10,6 +10,7 @@ import {
   updateClienteObraHttp,
   linkObraEmpresaHttp,
   unlinkObraEmpresaHttp,
+  restoreObraEmpresaHttp,
 } from '@/api/obraHttp';
 import {
   OBRA_STATUS,
@@ -161,12 +162,22 @@ export default function ObraClienteHttpPanel({
     setSaving(true);
     setError('');
     try {
+      const hasInactiveLink = (obra.empresas || []).some(
+        (e) => e.empresa_id === targetEmpresaId && e.ativo === false,
+      );
       if (linked) {
         await unlinkObraEmpresaHttp(clienteId, obra.id, targetEmpresaId);
+      } else if (hasInactiveLink) {
+        await restoreObraEmpresaHttp(clienteId, obra.id, targetEmpresaId);
       } else {
         await linkObraEmpresaHttp(clienteId, obra.id, targetEmpresaId);
       }
-      const reread = await getClienteObraHttp(clienteId, obra.id);
+      let reread = null;
+      try {
+        reread = await getClienteObraHttp(clienteId, obra.id);
+      } catch (rereadErr) {
+        if (!(linked && rereadErr?.status === 404)) throw rereadErr;
+      }
       onChanged?.(reread);
       await loadList();
     } catch (err) {
@@ -249,7 +260,7 @@ export default function ObraClienteHttpPanel({
                   <option value="">Selecione um endereço persistido...</option>
                   {locaisCliente.map((local) => (
                     <option key={local.id} value={local.id}>
-                      {local.nome_local || local.logradouro || local.id} — {local.cidade}/{local.uf}
+                      {local.nome_local || local.nome || local.logradouro || local.id} — {local.cidade}/{local.uf}
                     </option>
                   ))}
                 </select>
@@ -327,7 +338,7 @@ export default function ObraClienteHttpPanel({
                       onClick={() => handleToggleEmpresa(obra, emp.id, linked)}
                     >
                       <Building2 className="mr-1 h-3 w-3" />
-                      {emp.nome_fantasia || emp.sigla || emp.id.slice(0, 6)}
+                      {emp.nome_fantasia || emp.razao_social || emp.nome || emp.sigla || emp.id.slice(0, 6)}
                     </Button>
                   );
                 })}

@@ -1,4 +1,419 @@
+## Comercial 360 — pacote oficial repassado ao HD
+
+A #917 foi integrada em `8f6d3f8498cf8f9a3d8719c013a3cfa990c1e47d`. CI integrado aprovado 5/5. A Nuvem conferiu os 2.239 arquivos do manifesto, o SHA-256 do ZIP e do TAR e o marcador de API e web. O [repasse na #601](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7892802315) contém os checksums e o [artefato 17383036223](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/50666782315/artifacts/17383036223).
+
+Última versão servida comprovada `283178ab0`. HD Externo confirma o hash no destino e valida executor, acesso, espaço, proteção e retorno pareado antes da troca. Após servir a candidata, registrar o SHA de API/web, /ready, login e aceite do orçamento válido, vencimento na virada civil e troca CPA/3Z. O recibo de recebimento, a publicação e o aceite funcional têm provas separadas. A #903 fiscal está fora deste pacote.
+
+## Acessos e integrações — primeira carga CPA e Grupo CPA
+
+A [matriz sanitizada](MATRIZ_ACESSOS_INTEGRACOES.md) separa configuração, teste sintético e operação comprovada por identidade. Nuvem confirmou acesso de desenvolvimento, leitura de PRs e checks GitHub e 73 testes locais no recorte Site CPA/fiscal/canais, sobre `2de2bbc1`. Para Cursor e Antigravity, cada executor confirma o acesso da sua identidade ao HEAD e à branch do recorte quando disponível.
+
+HD Externo mantém publicação, cargas e restauração. O recibo da guarda externa comprova 3/3 objetos cifrados e hashes conferidos. A primeira carga ainda aguarda restauração SQL isolada, conciliação SCI no corte correto e prévia autorizada. O ensaio #906 exige executor isolado com armazenamento privado e ClamAV. O HD comprovou leitura via MCP Hostinger e saúde em `283178ab0`. Console/SSH operacional, SFTP, espaço de pico e proteção no host seguem pendentes. O SQLCMD existe e a instância isolada está parada. [Recibo de acessos do HD](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7892267387). Responsáveis Fiscal, Financeiro e Comunicação liberam as contas de homologação dos provedores antes de qualquer prova autenticada. [Guarda externa](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7891316225)
+
+## HML — sucessora com correção de Condições de Pagamento
+
+Nuvem prepara a sucessora mínima de #795 com a correção da #800. O CI de `4dde1995` passou, e a composição local com #797 passou em 48 testes HTTP/PG16. A #797 segue em revisão própria.
+
+Última HML comprovada: API e web em `283178ab0`, /ready 200. O HD Externo precisa do manifesto e dos hashes do novo pacote e do executor aprovado para a troca e o retorno a `283178ab0`. A #795 ficou em staging. O R2 e as cargas conservam decisões próprias. [Recibo do HD Externo](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7734130735)
+
+## Condições de pagamento — edição concorrente
+
+Fila #601 (7733830042), sobre 28ca46561. Validar a regressão HTTP com PostgreSQL 16 nas duas ordens, incluindo nome, descrição, código legado e encadeamento da auditoria. A entrega segue separada de #795. O HD não tem operação neste recorte.
+
+## Primeira onda — entrega e reconciliação
+
+Nuvem prepara a candidata de Cadastros, legado e condições. A [fila da primeira onda](LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md#primeira-onda--15122026-brt) registra EMP01/CPA, EMP03/Grupo CPA e EMP02/3Z na migração completa. HD Externo deve confirmar ACK oficial da proteção 7a741b19, retorno e aceite autenticado. O [recibo do HD](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7732738713) confirma cópia física e progresso da origem. Entrega de pacote, escrita e decisão R2 têm recibos próprios.
+
+## Comercial 360 — auditoria de trocas concorrentes (15/12/2026)
+
+Nuvem, #601 (7732252838). Candidata cumulativa sobre #791 `2b7889b9e` desde `283178ab0`. Compor a cadeia uma só vez. No R08 HTTP/PG16, conferir duas trocas na mesma filial com auditorias B e A de falso para verdadeiro, somente A como padrão final e outra filial preservada. Manter as provas de disputa com inativação. Validar o CI conjunto antes de repassar ao HD. Sem alteração de HML ou aceite.
+
+## Comercial 360 — troca da condição padrão (15/12/2026)
+
+Nuvem, #601 (7730624903). Candidata cumulativa sobre #790 `27553a5da`, desde `283178ab0`. Incluir a cadeia uma única vez. Conferir no CI R08 HTTP/PG16 um evento de troca com eh_padrao de falso para verdadeiro apenas na filial alvo e nenhum evento da operação recusada. Preservar a trava da #790. Validar a composição antes do repasse ao HD. Sem mudança de HML ou de aceite.
+
+## Condição de pagamento — padrão por empresa (15/12/2026)
+
+Nuvem, #601 (7729075233). Candidata cumulativa sobre #789 `10683e79d`, desde `283178ab0`. Incluir a cadeia uma única vez. No R08 HTTP/PG16, conferir que definir o padrão primeiro impede a inativação com 409. Se a inativação vencer, a definição deve retornar 404 e manter o padrão anterior. Exigir somente a auditoria da vencedora. Validar o CI conjunto antes de repassar ao HD. Sem alteração da HML ou aceite nesta etapa.
+
+## Cliente–Empresa — condição de pagamento na restauração, criação e edição (15/12/2026)
+
+Nuvem, #601 (7727703901). Candidata cumulativa sobre #788 `beab91918`, desde `283178ab0`. Incluir a cadeia uma única vez. Conferir o rollback em R05 e as duas ordens de cada disputa no R08 HTTP/PG16. A operação que perde deve receber 409 sem registrar sucesso e nenhum vínculo ativo pode apontar para condição inativa. Validar a composição antes do repasse ao HD Externo. Sem alteração da HML ou aceite nesta etapa.
+
+## Cliente–Empresa — tabela explícita na criação e na edição (15/12/2026)
+
+Nuvem, #601 (7726339667). Candidata cumulativa sobre #787 `ee26ff776`, desde `283178ab0`. Incluir a cadeia uma vez. Conferir no R08 HTTP com PostgreSQL 16 as duas ordens de POST e PATCH contra inativação. Se o vínculo vencer, a inativação deve retornar 409. Se a tabela for inativada primeiro, a gravação deve retornar 404. Exigir espera entre transações, estado consistente e uma auditoria por disputa. Validar o CI conjunto antes de repassar ao HD Externo. Sem alteração da HML ou aceite nesta etapa.
+
+## Cliente–Empresa — concorrência de restauração (15/12/2026)
+
+Fila #601 (7725042269). Candidata cumulativa sobre #786 `400c3d1b2`. Conferir em R08 as duas ordens de restauração do vínculo e inativação da tabela, com espera entre transações, 409 para a perdedora e só uma auditoria. Incluir a cadeia uma vez e validar o CI da composição. Sem publicação na HML ou aceite nesta etapa.
+
+## Cliente–Empresa — tabela inativa na restauração em 15/12/2026
+
+Nuvem, #601 (7723897055). Composição cumulativa sobre #785 desde 283178ab0. Integrar uma vez. Conferir no R08 de runtime08-postgres-e2e.test.ts o 409 com compartilhamento ativo e tabela inativa, preservação do vínculo e auditoria, 403 sem permissão e 200 após reativação ou com preferência nula. Validar CI conjunto antes do repasse ao HD Externo, único operador da HML. Sem publicação em ambiente ou aceite.
+
+## Cliente–Empresa — restaurar e desbloquear em 15/12/2026
+
+Nuvem, #601 (7722708210). Composição cumulativa sobre #784 desde 283178ab0. Integrar uma vez. Em postgresClienteRepository.ts, revalidar a autorização da tabela compartilhada na empresa junto com a condição. O teste de preservação mantém a comparação com a integração fora dos trechos revisados. Conferir no R08 os dois conflitos 409, estado, motivo, auditoria, 403 e sucesso com tabela autorizada ou nula. HD Externo continua como único operador. Sem alteração de HML ou aceite.
+
+## Cliente–Empresa — edição após revogação da tabela de preço em 14/12/2026
+
+Nuvem, fila #601 (7721571891). Composição sobre #783 em 2a6be482b desde 283178ab0. Falha reproduzida na #783 com os gatilhos 013 e 014 e 16 testes isolados aprovados em PGlite (PostgreSQL 18.3). Conferir os sete casos HTTP do R08 em PostgreSQL 16, incluindo auditoria e retorno ao preço padrão. Integrar a composição uma única vez. Sem operação ou aceite em HML.
+
+## Cliente–Empresa — tabela de preço na criação em 14/12/2026
+
+Nuvem, fila #601 (7720383519). Composição sobre #782 em c3df99cb4, incluindo #781 e #778 desde 283178ab0. Reproduzida a perda da tabela específica. Passaram 11 testes isolados com PGlite (PostgreSQL 18.3). Conferir os seis casos HTTP com PostgreSQL 16 em runtime08-postgres-e2e.test.ts e integrar a composição apenas uma vez. HML e aceite pendentes para esta mudança.
+
+## Cliente–Empresa — desbloqueio em 14/12/2026
+
+Nuvem, fila #601 (7719358380). Composição sobre #781 em a206300b8, incluindo #778 desde a integração 283178ab0. Onze testes isolados passaram com PGlite (PostgreSQL 18.3), incluindo as duas reproduções na #781 e a preservação dos demais trechos. Conferir no CI o teste HTTP de bloqueio e desbloqueio com PostgreSQL 16 em runtime08-postgres-e2e.test.ts e integrar a composição uma única vez. Sem intervenção ou aceite na HML.
+
+## Cliente–Empresa — restauração do vínculo em 14/12/2026
+
+Nuvem, fila #601 (7717858148). Alteração cumulativa sobre a #778 em b71aa06c3, com base de integração 283178ab0. Seis provas isoladas passaram com PGlite (PostgreSQL 18.3) e o gatilho da migração 014, incluindo duas reproduções na versão anterior. Conferir o teste HTTP com PostgreSQL 16 no CI do novo SHA, inclusive 403, 409, 200 e auditoria. Integrar a composição uma única vez. Sem alteração em HML ou aceite nesta entrega.
+
+## Cliente–Empresa — edição com condição indisponível em 14/12/2026
+
+Nuvem — achado da revisão EXETPS na #601 (7706186513). O PATCH regravava a condição omitida, acionava a validação do banco e devolvia 500. O recorte preserva o valor nas edições cadastrais e mantém a validação em alterações operacionais e na condição explicitada. Revisar CI no SHA entregue. HD Externo ainda deve comprovar elegibilidade por Empresa e corte para o lote EXETPS.
+
+## Dashboard Corporativo — total de Clientes ativos em 14/12/2026
+
+Nuvem — base #763 `0fb377ff`. Conferir o cartão de Clientes Ativos em Grupo, troca para filial e acesso restrito. O teste sintético contrasta as 200 linhas da página com 15.972 no total oficial sem baixar registros. A contagem por Empresa exige definir o vínculo ativo e o contrato oficial. HD Externo — sem execução nesta rodada.
+
+## Fornecedores — conferência de vínculos em 14/12/2026
+
+Nuvem — #601 (7701314209), base `283178ab0`. Inclui #761 `d4e0b4fa3`. Conferir CI e evitar reaplicar a #761. Preservar as verificações de empresa e fornecedor ao conciliar com a #642.
+
+HD Externo — sem operação neste lote. Se houver aplicação parcial anterior, reconciliar antes de reverter. Ensaio sintético sem carga nem aceite na HML.
+
+## Fornecedores — escopo da prévia histórica em 14/12/2026
+
+Nuvem — #601 (7701174406), base `283178ab0`. Conferir CI no SHA desta correção isolada. A prévia inclui as duas grafias da mesma Empresa, exclui a outra e recusa vínculo divergente. HD Externo — sem operação neste lote de código. A prévia real e a carga histórica seguem os recibos e autorizações próprios.
+
+## Retomada e reversão de endereços — 14/12/2026
+
+Nuvem — #601 (7699430945), base `283178ab0`. Inclui #731 `776419a4d`. Evitar reaplicá-la. Conferir no CI o teste de PostgreSQL com variação de caixa do UUID, uma criação e uma reversão, recusa de outro cliente e preservação literal do identificador legado.
+
+HD Externo — sem operação nesta entrega. Integração e aceite na HML pendentes.
+
+## Legado — identidade na reversão de endereço em 13/12/2026
+
+Nuvem — #601 (7673457478), base `283178ab0`. Conferir no CI a suíte PostgreSQL de endereços regulares e pendentes. Com mesma chave e cliente, outro `legacy_id` deve falhar antes da escrita. Repetir a reversão correta deve gerar apenas uma inativação ou cancelamento. Conciliar este registro com as outras entradas de integração.
+
+HD Externo — validação restrita a dados sintéticos. Publicação e aceite na HML seguem pendentes.
+
+## Legado de Clientes — identidade da execução em 14/12/2026
+
+Nuvem — #601 (7697843658), base `283178ab0`, inclui #757. Conferir CI e revisão da composição corrigida antes de integrar uma única vez. Recibos com múltiplas grafias para a mesma execução no Grupo bloqueiam a operação para conciliação. HD Externo — sem carga ou publicação neste lote. Aceite da sessão na HML continua separado.
+
+## Composição de legado, sessão e estoque — 14/12/2026
+
+Base 283178ab0. Reúne #753 cb833171 (inclui #752), #754 a105fb8a e #756 9c37b396. Passaram 74 testes web e 26 de servidor em conjunto. Sem conclusão sobre a causa do sintoma de sessão na HML. Coordenador valida CI e revisão da composição. HD mantém o aceite autenticado e os lotes reais em separado.
+
+## Unidades — reversão de lote interrompido em 14/12/2026
+
+Nuvem, #601 (7694372237) — a composição corrigida sobre `283178ab0` inclui a #752. Não reaplicar as PRs de origem. A reversão exige o manifesto e o hash originais. Se houver vínculo com ID ambíguo, preservar a unidade e conferir a auditoria antes de prosseguir. Passaram 21 testes de Unidades em PGlite, inclusive repetição, negação por permissão e edição posterior. HD Externo permanece responsável pela HML. Sem carga ou aceite nesta etapa.
+
+## Retomada do legado — 14/12/2026
+
+Nuvem revisa a composição de Unidades, Marcas e Clientes sobre `283178ab0`. Evitar reaplicar as PRs de origem. HD Externo mantém a operação de HML e a investigação SCI. A VM EMP03 registrou execução com console 0×0, sem prova de acesso ao SCI. Para Clientes, aguardar evidência de origem do CADASTRAL e do vínculo por Empresa. Para Receber, usar totais nativos por empresa, modalidade e corte.
+
+## Legado — consistência do conjunto de arquivos em 14/12/2026
+
+Nuvem — complemento da #770 em `234994e8c`, conforme #601 (7704806553). Revalidação final do conjunto impede atestar o par sintético alterado durante o inventário. Próximo passo: revisão independente e CI da composição selecionada. HD Externo mantém a operação do acervo isolada. Não há operação de cópia, carga ou HML nesta entrega.
+
+## Legado — estabilidade da origem durante o inventário em 14/12/2026
+
+Nuvem — confirmação de pares MDF/LDF com o inventário existente, base `283178ab0`. O teste sintético distingue cópia idêntica, variante do mesmo tamanho e par misto. A leitura agora recusa mudança de ctime/dispositivo durante o hash. HD Externo — conservar os pares por manifesto. A equivalência de bytes não estabelece a data de corte nem autoriza restauração ou carga.
+
+## Legado — condições EXETPS em 14/12/2026
+
+Os 2.639 pares Cliente–Condição têm vínculos únicos na origem. A [fila canônica](LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md#exetps--condições-de-pagamento-e-vínculo-de-cliente-em-14122026) registra 2.617 com padrão positivo, 22 sem padrão e zero aptos para carga. HD Externo cruza o par nativo com os 2.217 candidatos anteriores e obtém a elegibilidade por Empresa, tipo e corte no SCI. Nuvem resolve os IDs oficiais, compara o valor existente e prepara prévia por Empresa. Preservar as duas divergências anteriores e as configurações já editadas.
+
+## Legado — fila de EMP04 e EMP05 em 14/12/2026
+
+O HD Externo conferiu os pares e leu os snapshots em clone isolado. A [fila canônica](LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md#emp04-e-emp05--recortes-conferidos-em-14122026) registra seis entradas em revisão, zero aptas. Próximo do HD: demonstrar chave, Empresa e corte pelas fontes nativas, além de titularidade e local para estoque. A Nuvem confere os vínculos e destinação com o contrato oficial quando chegarem as provas.
+
+## Clientes e Comercial 360 — composição de 12/12/2026
+
+Nuvem — composição sobre 391f6fb94, incluindo #701 e #703 a #710. Conferir revisão independente, CI e pacote da integração. Não reaplicar as PRs individuais. #702 é exclusiva da validação local de Windows. HD Externo — última saúde em 2f60ce119 (recibo HD-601 7660299034). Confirmar acesso autorizado e proteção externa antes da troca. Conferir login CPA e 3Z, reabrir endereços sintéticos distintos, verificar preservação das finalidades e atualização dos indicadores após conversão. Aceite e carga permanecem separados.
+
+## Legado de Fornecedores — 14/12/2026, #601 (7703011109)
+
+Conferir o CI e compor o ajuste de limite inteiro com #763, preservando os testes de UUID. Para lotes parciais antigos, reconciliar recibos e usar o manifesto e o hash originais. O ensaio sintético confirmou a reversão do primeiro bloco, sem atestar reversão integral. Sem carga, alteração da HML ou aceite.
+
+## Comercial 360 — reentrada da filial em 12/12/2026
+
+Nuvem — base bc0343f79. Incorporada a cobertura de isolamento da #700 com a regra de atualização da #699. Em Grupo, atualizar o resumo de imediato e consultar a lista da filial ao voltar. Não sobrepor #700. Conferir CI e marcadores de Fornecedores e Preços no SHA de integração. HD Externo — confirmar proteção externa antes da troca, depois validar o resumo e a reentrada em CPA e 3Z. Sem carga ou aceite novo.
+
+## Cache do Comercial e prévia de Preços — 12/12/2026
+
+Contraprova de resposta CRM após troca de empresa. A revisão de 3095389ff reproduziu zero invalidações. A correção valida a resposta contra o destino original, invalida o cache de origem e só então verifica se a tela pode confirmar o resultado. Teste CPA → 3Z passou sem consulta ou mensagem de sucesso na nova Empresa. Suíte local com 3.161 testes aprovados.
+
+A conversão CRM confirmada atualiza a Central do Cliente e o resumo de pedidos sem recarregar. As provas com QueryObserver de Grupo e Empresa falharam antes do ajuste e passaram depois. HD deve manter o Comercial aberto ao converter e conferir quantidade, valor e ticket no mesmo período.
+
+Nuvem, revisão da #699 sobre `e2794aa8b`. Reproduzido com QueryClient que invalidar só a Empresa deixava o resumo do Grupo intacto. Criação, edição, transição, cancelamento e conversão agora invalidam os pedidos da Empresa de origem e o consolidado do mesmo ator e Grupo. Após CPA → 3Z, uma conversão tardia da CPA marca apenas as chaves de origem e do Grupo, sem recarregar a 3Z ou exibir confirmação tardia. Regressão do componente falhou antes e passou depois. HD Externo, após publicação autorizada, conferir alteração em CPA, retorno ao Grupo, comparação com o resumo oficial e isolamento da 3Z. A HML observada segue em `2f60ce119`.
+
+Ensaio separado em checkout descartável de `e2794aa8b` com #684 `ac5ffaeac` sem commit. Passaram 12 testes de Preços históricos e snapshots. A #684 permanece fora do pacote. HD mantém o manifesto privado e os oito vínculos. A habilitação de leitura e a carga são decisões separadas.
+
+## Quatro prioridades — 12/12/2026
+
+- HD Externo confirmou [uma instância do monitor anterior](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7650877225) e [recibo](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7650868605). API/web `2f60ce119`. Nuvem testou o novo sinal por PID após consulta com GitHub e HML simulados no Linux. 11 testes do monitor. HD deve validar Windows em ambiente isolado, incluindo falha antes do atalho e novo login. Não iniciar segunda instância no operador.
+- Nuvem, base #698 `5bf8e1d06` com #665 `d8ede45aa`. Chromium sintético confirmou 321 pedidos, valor 642 e ticket 2, perfil restrito e troca de contexto. HD após publicação deve comparar Comercial com Dashboard e API em Grupo, CPA e 3Z no mesmo período, sem cancelados, inclusive mais de 100 pedidos e zero confirmado.
+- PostgreSQL 16 descartável passou 13 testes de composição e endereço. Chromium sintético passou baixa parcial e reabertura. HD deve provar login real em CPA e 3Z, conversão, entrega parcial, faturamento sintético, baixa parcial, quitação, nova sessão e reenvio sem duplicidade. Sem emissão ou cobrança real.
+- Legado #666 `795bc09ce`. Quatro regressões de complemento e finalidades preservam alterações posteriores ao reenviar, atualizar ou reverter. HD confirma origem CADASTRAL, chave e finalidade no SCI antes de prévia. Nenhuma carga ou autorização nova.
+
+## Composição de revisão — #696 e #697 (12/12/2026)
+
+Nuvem, base `7eacc4227`. Conferidos 12 perfis e três vagas em `35cd8120c`. A revisão `67fbd116a` obteve 8/8 testes offline em Node 24 no Linux, incluindo recuperação após interrupção e reconhecimento de recibo editado. HD Externo deve validar no Windows com Node 22.13+ conforme [protocolo](EQUIPE_601.md) antes de manter uma única instância. A Nuvem não iniciou o executor do HD. A composição com de9c56098 preservou o inicializador Windows e passou 10 testes do monitor e 6 do ticket no Linux. O HD deve evitar execução simultânea de versões diferentes.
+
+Comercial `e8f2ea837` passou 6/6 casos no cálculo local. Nuvem deve comparar o cartão com o resumo oficial por período, empresa e perfil. O vetor da tela é limitado e o teste aritmético não prova o total do período. Sem publicação ou aceite nesta etapa. Preservar os dois registros de STATUS e conferir CI da composição. Coordenação na #601, comentário 7650433096.
+
+## Nuvem — equipe, legado e Comercial 360 (12/12/2026)
+
+Base `dde6fc8cf`. Na sessão hospedada os subagentes leram o perfil atribuído. Sem prova de descoberta automática no CLI ou execução do Cursor. Dados (64 testes) e Backend (53) auditaram a base. Arquitetura e Desempenho usaram os perfis de `68d10cc08`. O revisor conferiu #693 e a primeira revisão da #694 `683e2a3b3` e repetiu 96 testes. A suíte completa apontou uma divergência de contrato de fonte. A revisão `68b61ba07` conserva o hash original e verifica os três trechos exatos. Passaram 120 testes focados. A regressão de entrada é estrutural. O coordenador verificou 57 testes comerciais e 22 financeiros. A reversão de vínculo bancário não prova estorno de pagamento.
+
+- HD Externo — API/web observadas em `2f60ce119`. Conferir a ordem da #601 e o SHA do pacote antes da operação. Na Central de Vendas 360, validar Novo pedido autorizado, inclusive pelo Cliente vinculado. Em CPA e 3Z confirmar que detalhes avulsos mantêm consulta e orçamento sem criação direta. Perfil restrito deve continuar bloqueado. Sem mudança de contrato da API ou aprovação de produção.
+- Legado #666 `795bc09ce` — preservar as 1.500 reativações. HD identifica origem e finalidade CADASTRAL no SCI. R2 fiscal com 1.469 ensaiados e zero gravados aguarda interface privada da ponte pelo HD e validação pela Nuvem contra 39 tabelas antes da prévia. Sem decisão de escrita.
+- Desempenho — 103 testes locais. Medianas em três execuções Chromium sintéticas até inserção no DOM de uma linha de Cliente: 78,2 ms na abertura, 5,8 na reabertura, 360,2 na busca, 8,2 na página 2 e 9,8 na troca CPA para 3Z. Nuvem deve repetir com API e pintura reais antes de alterar debounce. V22.1 `5f8083af` identificada no dossiê, sem nova sessão Base44 nesta prova.
+
+## Comercial 360 — validação adicional da candidata (12/12/2026)
+
+A Nuvem confirmou a equivalência de src, server e tests com `510f2b9e7`. Passaram 59 testes de seleção, catálogo e Central de Cliente e 41 testes de backend de Pedido, segurança de Orçamento e integração financeira. A conversão repetida preservou o pedido e seus dados originais. O servidor também mantém criação direta para consumidores autorizados. As mudanças de entrada nas #690 e #691 abrangem as interfaces revisadas.
+
+Contraprova local em 12/12. Em uma variante temporária do teste de seleção, a página inicial tinha 50 clientes e o vínculo adicional foi resolvido por ID. A busca local pelo código literal `000101` e pelo nome sintético encontrou somente o vínculo esperado, preservando os zeros e a seleção após mudar o filtro. Os 13 casos da suíte passaram. A prova cobre o seletor após a resolução do vínculo. A busca HTTP pelo navegador continua no roteiro do HD.
+
+A #692 mantém essa contraprova em `59e9cf4ff`. Passaram 65 testes locais do seletor, catálogo e cliente HTTP. O teste exige correspondência do vínculo sem seleção forçada e verifica a preservação do código literal. Ambos os CIs de `59e9cf4ff` passaram. A Nuvem integrou o teste em `c5da365ff` e verificou que src e server coincidem com o pacote `510f2b9e7`. [PR #692](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/692)
+
+Após a publicação, o HD deve escolher em CPA e 3Z um Cliente sintético com vínculo ativo fora da primeira página, buscar por nome e código literal, confirmar a seleção após mudar a busca e validar uma única conversão por orçamento. Registrar decisão de acesso, quantidade de pedidos e releitura por Empresa. [Pacote e sequência](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7649290894)
+
+## Comercial 360 — pacote conferido em 12/12/2026
+
+CI aprovado no SHA `510f2b9e7`. A Nuvem verificou API/web, manifesto com 2.240 arquivos, hashes e marcadores de Fornecedores e Preços vigentes do artefato 16568310369. HML ainda em `2f60ce119`. Próximo do HD após a operação da #689: conferir o pacote no destino, proteção, folga e retorno, publicar e validar o fluxo oficial em CPA e 3Z. [Repasse e roteiro](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7649290894)
+
+R2 — `6241d9ce` identifica o pacote de revisão. O HD recebeu as referências dos recibos para localizar os dez arquivos na área privada. Prévia em leitura pendente da confirmação do comando privado e da compatibilidade da proteção pós-DDL com o corte atual.
+
+## Comercial 360 — regressão local da composição (11/12/2026)
+
+A Nuvem conferiu que o código e os testes locais coincidem com `510f2b9e7`. Passaram 15 testes HTTP e de contrato de Pedido/Expedição e três testes da composição persistida, sem skips, incluindo entrega parcial, repetição, devolução e isolamento de ator e Empresa. O aceite de navegador e quitação com novo login em CPA e 3Z permanece com o HD após publicação. [CI do pacote](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/48871061419)
+
+## Legado — cópia de trabalho da EMP03 conferida (11/12/2026)
+
+O HD concluiu a cópia separada do par arquivado `b61d2b0a` e confirmou igualdade de SHA-256 dos dois arquivos, que somam 8.301.314.048 bytes. Originais e variante divergente foram preservados. Próximo do HD: abrir somente a cópia em leitor SCI/SQL isolado e gerar relatório nativo por Empresa, modalidade e data de corte. A conciliação de títulos, parcelas, baixas, estornos e saldo aguarda o relatório. [Recibo](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7634119136) · [Fila #666](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/666)
+
+## HML — #689 verificada e Comercial 360 integrado (11/12/2026)
+
+A Nuvem conferiu o CI, API e web em `4014927dc`, o manifesto de 2.241 arquivos e os hashes do artefato 16565409755. O pacote da #689 foi repassado ao HD Externo com roteiro para teste do botão Abrir e do perfil restrito. HML ainda serve `2f60ce119`. [Repasse](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7634090504)
+
+As #690 e #691 passaram no CI de seus HEADs e foram integradas em `8e6466ea4` e `510f2b9e7`. A composição solicita pacote HML com os marcadores obrigatórios. Próximo da Nuvem: conferir CI e artefato de `510f2b9e7` e coordenar a entrega após a publicação da #689. Próximo do HD: validar as entradas do Comercial, das Ações Rápidas e do Atendimento, além de Novo Orçamento e conversão em CPA e 3Z com dados sintéticos.
+
+EMP03: o HD confirmou que o par do leitor diverge por SHA-256 do par arquivado `b61d2b0a`. Ambos foram preservados. A VM ainda está no EFI sem exportação comprovada. Próximo do HD: confirmar procedência e ensaiar cópia exata em leitor isolado ou obter relatório nativo autorizado. [Recibo](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7633827486)
+
+## Legado — prévia de capacidade do R2 solicitada (11/12/2026)
+
+A troca da #688 mediu 22.808.694.784 bytes livres. A Nuvem solicitou ao HD Externo a prévia específica em leitura do R2 `9e310bb0`/`6241d9ce`, após a operação vigente. O HD deve registrar reserva e folga efetivas, SHA da API, pré-imagens e compatibilidade da proteção com o corte atual. Permanecem zero gravações comprovadas para o lote fiscal. [Solicitação](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7633523595)
+
+## Comercial 360 — atendimento encaminhado ao fluxo oficial (11/12/2026)
+
+A #691 em `2998cc8cf` troca o formulário direto do Hub por link para Comercial e orienta o início pelo Comercial 360 na intenção de pedido do chatbot. Passaram 28 testes locais de atendimento e contratos. A checagem de tipos também passou no HEAD. A simulação com `git merge-tree` ficou sem conflitos entre a #690 e a integração vigente, e entre os HEADs da #690 e da #691. Próximo da Nuvem: verificar CI e compor com a #690 após checks. HD Externo valida o fluxo em CPA e 3Z depois do pacote. [PR #691](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/691)
+
+## Comercial 360 — inventário inicial de criação de pedidos (11/12/2026)
+
+Na candidata #690, o topo de Comercial encaminha à Central e Ações Rápidas deixa de iniciar Pedido. O inventário encontrou criação manual em Hub de Atendimento (`CriarPedidoChat`) e na intenção de pedido do chatbot. Encontrou também consumidores de origens distintas: validação de pedidos externos, Caixa PDV, marketplace, aprovações e upload do Portal e Orçamento Site. O catálogo de teclado ainda descreve Ctrl+N como Novo Pedido, sem consumidor encontrado para `novo_pedido`. Próximo da Nuvem: confirmar as entradas manuais que precisam encaminhar à Central e verificar contratos, permissões e contexto dos consumidores de integração antes de alterar seus fluxos.
+
+Passaram 12 testes locais de HTTP de Orçamentos e consumidor de conversão CRM e 13 testes HTTP de backend de Orçamentos e Clientes da Central, incluindo escopo e RBAC. O aceite do navegador em CPA e 3Z pelo HD continua pendente. [Decisão](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7633158861)
+
+## Cadastros e Comercial 360 — candidatas (11/12/2026)
+
+A #689 passou no CI do HEAD e foi integrada em `4014927dc` com solicitação do pacote e dos marcadores de Fornecedores e Preços vigentes. Próximo da Nuvem: conferir CI e pacote desse SHA antes do repasse ao HD.
+
+A #690 em `3349a42d4` também retira o formulário externo de Ações Rápidas e elimina a consulta de Clientes ao abrir esse menu. Passaram 23 testes locais, incluindo Chrome sintético. Próximo da Nuvem: acompanhar o CI do novo HEAD e inventariar outras entradas de criação. [PR #690](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/690)
+
+## Comercial — novos pedidos pelo Comercial 360 (11/12/2026)
+
+A decisão do Vinícius na PR #601 substitui a investigação para reabrir o formulário externo. A #690 em `892b2110d` encaminha a ação do topo de Comercial à Central existente com as permissões de visualização do módulo. Dez testes focados passaram. Próximo da Nuvem: revisar o atalho global Novo Pedido, inventariar demais pontos de criação e testar a seleção de Clientes e a conversão pelo fluxo oficial. Próximo do HD após pacote: validar CPA e 3Z com dados sintéticos e conferir acesso restrito. [Decisão](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7633158861) · [PR #690](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/690)
+
+## Cadastros — #689 corrigida após falha de tipos (11/12/2026)
+
+O frontend de `de6fb47ce` falhou na checagem de tipos porque `EventTarget` não garante `closest`. O SHA `8090ac9ba` verifica se o alvo é um elemento antes de consultar o botão. A checagem de tipos e os oito testes focados passaram localmente. Próximo da Nuvem: acompanhar o CI do novo HEAD antes de integrar. [PR #689](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/689)
+
+## Comercial — Novo Pedido também observado na 3Z (11/12/2026)
+
+O HD confirmou em `2f60ce119` que Novo Pedido permaneceu sem abrir após estabilizar a troca CPA → 3Z. A causa em HML segue pendente da captura conjunta de decisão de acesso, consulta de Clientes e registro da janela. [Contraprova 3Z](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7632519541)
+
+A revisão servida carrega até 100 Clientes antes de abrir a janela. Na primeira etapa de `PedidoFormCompleto`, `WizardEtapa1Cliente` exibe esse array em um Select. Esse caminho não oferece busca ou paginação pela API. A Nuvem verificou localmente os dois testes existentes de abertura sob demanda, descarte de resposta atrasada e preservação do atalho de Preços. Próxima ação independente da abertura em HML: avaliar o seletor paginado existente para reutilização no wizard, com detalhe do Cliente selecionado por ID e preservação dos dados consumidos pelo formulário. Manter o ensaio de abertura e o aceite da #688 separados desse recorte.
+
+## HML — Grupo CPA conferido e abertura de Novo Pedido em diagnóstico (11/12/2026)
+
+Em `2f60ce119`, o HD confirmou no Grupo CPA 20 linhas paginadas, total oficial 17.472 e resposta HTTP 200 de contagem com zero linhas e `hasMore: false`. Houve também respostas com total zero na captura, ainda sem associação aos filtros. O Comercial exibiu 17.472 ativos. Na CPA, Novo Pedido permaneceu na mesma tela por clique e Enter. Busca e paginação do seletor seguem sem aceite. [Contagem em Grupo CPA](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7632480663) · [Novo Pedido](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7632500602)
+
+A Nuvem confirmou na revisão servida que o botão valida `Comercial.Pedidos.criar` antes de chamar o handler. O handler aguarda `loadClientes`, que pode interromper a abertura por contexto inválido, resposta de contexto anterior ou erro na consulta. A janela é registrada após essa etapa. Próximo do HD em ensaio de leitura: capturar, no mesmo clique, decisão do guard, ocorrência e status da consulta de Clientes e presença da janela. Na contagem, associar totais aos filtros de ativos e inativos. Seguir até a busca no seletor, sem enviar pedido. Próximo da Nuvem: reproduzir a etapa que falhar e testar a correção na origem.
+
+## HML — #688 com aceite parcial em CPA e 3Z (11/12/2026)
+
+Em `2f60ce119`, o HD confirmou em CPA e 3Z a contagem HTTP 200 com `limit=0`, zero linhas, total oficial 17.472 e `hasMore: false`. A listagem e a página 2 mostraram 20 de 17.472. Em Grupo CPA, a grade exibiu 17.472 e a reabertura não produziu uma nova resposta de contagem na captura. Próximo do HD: capturar a contagem ao entrar com sessão nova, no Grupo CPA, e validar a busca no seletor de Clientes do Comercial. [Aceite parcial](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7632443809)
+
+## HML — #688 em serviço e ajuste do botão Abrir em revisão (11/12/2026)
+
+O HD publicou API/web `2f60ce119` com proteção pós-DDL `ee344c3f` restaurada (39 tabelas), ACK e retorno `de1b3a358`. A Nuvem conferiu o marcador servido de API/web e os marcadores de Fornecedores e Preços vigentes. Folga pós-troca de 22.808.694.784 bytes. Próximo do HD: contagem de Clientes sem linhas, página 2 e seletor Comercial em Grupo CPA, CPA e 3Z. [Publicação](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7632408209)
+
+A #689 em `de6fb47ce` passa o contexto selecionado ao guard do botão Abrir no bloco Pessoas e separa o clique do botão do clique no cartão. O Chrome sintético confirmou recusa sem consulta e autorização com uma consulta. Oito testes locais passaram. Próximo da Nuvem: CI do SHA exato. Próximo do HD: confirmar em HML o comportamento do botão. [PR #689](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/689)
+
+## Cadastros — diagnóstico do botão Abrir (11/12/2026)
+
+A Nuvem reproduziu em Chrome sintético no checkout de `c05424fe3`: substituir o clique no cartão pelo clique no botão interno de Clientes deixou zero chamadas da grade nos dois cenários do teste montado. O cartão chama `openList` diretamente. O botão chama o mesmo handler após a checagem adicional de `entityGuard`; nesse ponto, sem escopo explícito, o botão recorre ao contexto no armazenamento local. A reprodução confirma a diferença de caminhos e não determina qual estado ou resposta ocorreu na HML. Próximo do HD no aceite da #688: comparar o contexto do cartão com o escopo efetivo do guard, anotar se houve chamada e registrar status e decisão sanitizados antes de atribuir a causa. Próximo da Nuvem: preparar controle positivo com contexto e decisão autorizada e cobrir a recusa, preservando o guard e as permissões. [Sintoma em HML](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7632284567)
+
+## HML — pacote oficial #688 verificado e repassado (11/12/2026)
+
+CI aprovado em `2f60ce119`. Nuvem conferiu SHA idêntico de API e web, manifesto, 2.241 arquivos, hashes do ZIP e tar e marcadores de Fornecedores e Preços vigentes. Próximo do HD Externo: conferir destino, proteção, folga e retorno `de1b3a358`, publicar e registrar o SHA servido e o aceite nos três contextos. [Repasse com hashes e roteiro](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7632357032)
+
+O HD conferiu o mesmo ZIP e tar no destino. A Nuvem confirmou o repasse oficial para a HML após esse recibo. Em `de1b3a358`, a regressão em leitura confirmou 17.472 Clientes e 789 Fornecedores nos três contextos e zero oficial em Preços vigentes em CPA e 3Z. Na CPA, o clique automatizado no botão Abrir não manteve a janela visível nos ensaios de Clientes e Fornecedores. Enter no cartão abriu a grade. A medição de abertura ficou inconclusiva. Próximo do HD: incluir clique no botão e Enter no teste autenticado da #688 e registrar separadamente a abertura da janela e a renderização da primeira página. [Recebimento](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7632364855) · [Repasse confirmado](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7632374721) · [Regressão de leitura](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7632284567)
+
+## Cadastros — #687 aceita nos três contextos e #688 integrada (11/12/2026)
+
+O HD confirmou em `de1b3a358`, após estabilizar a navegação, zero listagens antes do clique e zero GET de Clientes ao abrir Produtos em CPA e 3Z. A grade exibiu 20 de 273 em ambas. Na 3Z, a primeira tentativa após navegação não manteve a janela visível. A repetição estabilizada passou. [Aceite do HD](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7632172236) Em Grupo CPA, o HD confirmou o mesmo comportamento de rede, 20 de 273 na grade e 273 Produtos ativos no Dashboard e no Estoque. [Grupo CPA](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7632192979)
+
+A Nuvem integrou a #688 em `2f60ce119` após o CI do HEAD exato e o aceite da #687. O commit solicita pacote HML e exige os marcadores de Fornecedores e Preços vigentes. A Nuvem acompanha o CI integrado e confere o pacote para repasse ao HD. [CI integrado](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/48858906887)
+
+## HML — #687 publicada em `de1b3a358` (11/12/2026)
+
+API e web conferidas pela Nuvem no SHA publicado. O HD registrou backup pós-DDL `ee344c3f` restaurado com 39 tabelas e ACK, retorno `83185a125` verificado e folga pós-troca de 22.843.637.760 bytes. Fornecedores e Preços vigentes ativos. Próximo do HD: em CPA e 3Z, expandir Pessoas e Produtos, confirmar zero listas antes do clique e zero GET de Clientes ao abrir Produtos, além de conferir 273 na grade e indicadores. [Publicação](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7632125334)
+
+### Próxima candidata de Clientes — #688
+
+Nuvem: após o recibo autenticado da #687, conferir novamente o HEAD da #688 (`bbb2cc02c` no checkpoint), integrar com os marcadores obrigatórios e verificar o pacote de API e web no SHA integrado. HD Externo: após a publicação desse pacote, comparar o total de Clientes com a grade no mesmo contexto em Grupo CPA, CPA e 3Z. No pedido de contagem `GET /api/v1/clientes?limit=0`, conferir `data: []`, `meta.total` igual ao total oficial com os mesmos filtros e `hasMore: false`. Confirmar que a página 2 da grade continua trazendo registros e que o seletor de Cliente em Comercial mantém a busca operacional sob o perfil autorizado. Registrar o SHA servido e os resultados separadamente do aceite da #687. [PR #688](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/688)
+
+## HML — pacote da #687 conferido no HD (11/12/2026)
+
+- `de1b3a358` passou no CI integrado. Nuvem e HD conferiram ZIP, tar, 2.241 arquivos e marcadores de Fornecedores e Preços vigentes. O repasse oficial com hashes já está na PR #601. HML ainda serve `83185a125`. Próximo do HD: conferir proteção pós-DDL, folga e retorno para `83185a125`, publicar e comprovar zero listas antes do clique e zero GET de Clientes ao abrir Produtos com Pessoas expandido em CPA e 3Z. [Repasse](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7631849936) · [Conferência do HD](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7631853238)
+- #688 em `bbb2cc02c`: CI aprovado nas duas execuções do SHA exato. Próxima composição após o ensaio da #687, para comprovar separadamente a contagem de Clientes sem linhas e o seletor operacional. [CI](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/48856413149)
+
+## Cadastros — abertura de Produtos aciona contagem de Clientes (11/12/2026)
+
+O HD comprovou em `83185a125` que, com Pessoas expandido, abrir Produtos ativa as contagens dos blocos expandidos. O cliente HTTP pede uma linha para ler `meta.total`. A API de Clientes força página mínima de 1. Próximo da Nuvem: restringir contagens da janela à entidade selecionada e provar o cenário com Pessoas aberto. Tratar o modo sem linhas na listagem cadastral em recorte próprio, mantendo o seletor operacional. [Gatilho confirmado](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7630672379) · [Contrato HTTP](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7630653180)
+
+A #687 em `87eb3e580` limita a contagem à entidade aberta. A regressão sintética no Chrome com Pessoas expandido passou, com 34 testes locais aprovados. CI do SHA exato aprovado nos quatro jobs. A #687 foi integrada em `de1b3a358`, com solicitação de pacote e marcadores obrigatórios de Fornecedores e Preços vigentes no commit. CI e pacote do SHA integrado em execução. O HD ainda deve comprovar a recuperação da réplica criptografada `ee344c3f` do Drive privado. [CI integrado](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/48853119156) · [Repasse de recuperação](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7631106183) A #688 em `21bd1dc35` implementa a contagem cadastral com `limit=0`, sem registros no retorno e com o total oficial. O seletor operacional mantém sua validação. Passaram 19 testes HTTP de backend e 87 de frontend e contratos. CI em execução, incluindo PostgreSQL nativo. [PR #688](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/688) · [CI](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/48853775167) Separadamente, o HD revalidou Clientes em CPA, 3Z e Grupo CPA, com 17.472 na grade, 20 itens nas páginas 1 e 2 e busca sem correspondência com total zero. Primeiras aberturas medidas uma vez, sem controle de cache, em 1,567 s, 1,565 s e 1,723 s. A busca positiva por nome e código em Grupo CPA, CPA e 3Z retornou a linha esperada, com 1 exibido e 1 total em cada caso. Edição e novo login com amostra sintética permanecem em operação própria. [Busca positiva](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7630846157) [PR #687](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/687) · [CI](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/48849049145) · [Recibo de Clientes](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7630819261)
+
+No SHA servido `83185a125`, o HD confirmou com login em 3Z, CPA e Grupo CPA: Comercial exibiu 17.472 Clientes totais e ativos, e Compras exibiu 789 Fornecedores totais e ativos. Os totais coincidiram com a grade padrão. Em Grupo CPA, o HD comparou Compras e a grade na mesma sessão: 789 ativos, 20 nas páginas 1 e 2 e zero na busca sem correspondência. Primeira abertura observada em 2,286 s, medição única. [Fornecedores em Grupo CPA](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7630896109) A atualização após alteração cadastral e a distinção entre ativos e total com uma amostra inativa ficam no ensaio sintético próprio. [Recibo dos indicadores](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7630880634)
+
+## HML — Produtos ativos publicado em `83185a125` (11/12/2026)
+
+O HD publicou o par oficial API/web e conferiu 2.241 arquivos, os marcadores de Fornecedores e Preços vigentes, proteção pós-DDL `ee344c3f` restaurada com 39 tabelas e ACK, e retorno `b4b4a083`. A Nuvem confirmou o SHA servido de ambos os componentes. Folga pós-troca de 22.880.051.200 bytes. O HD confirmou com login, em CPA e 3Z, 273 em Dashboard Executivo, Estoque e grade padrão de Produtos, com 20 na primeira página. O perfil manteve o bloqueio da ação operacional em Estoque. Grupo CPA também confirmou 273 nas três telas após estabilizar o contexto. Na primeira tentativa combinada a grade ficou oculta. CPA e 3Z confirmaram Fornecedores com 789 e Preços vigentes com zero. [Complemento do HD](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7630502613) [Aceite CPA e 3Z](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7630444232) Preços históricos continua com esquema e SELECT já aplicados, rota desligada e zero cargas. [Publicação do HD](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7630391190)
+
+## HML — pacote de Produtos ativos verificado e repassado (11/12/2026)
+
+- `83185a125`, CI aprovado, artefato 16554564079. Nuvem verificou SHA de API/web, ZIP, tar, manifesto e seus 2.241 arquivos. Marcadores de leitura de Fornecedores e Preços vigentes presentes. [Repasse com hashes](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7630259780)
+- HML ainda serve API/web `b4b4a083`. HD Externo confere o pacote no destino, revalida folga, proteção pós-DDL `ee344c3f` e retorno para `b4b4a083`. Após a publicação, comparar Produtos ativos em Dashboard e Estoque com a grade padrão em Grupo CPA, CPA e 3Z e revalidar Fornecedores e Preços vigentes. [Versão servida](https://hml-erp.cpaferroeaco.com.br/.well-known/erp-version.json) · [Folga e proteção](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7630165371)
+
+## Preços históricos — esquema e SELECT aplicados em HML (11/12/2026)
+
+O HD retirou os dois diretórios de ensaio autorizados e mediu ganho de 51.429.376 bytes. Nova prévia confirmou proteção restaurada, hashes e folga acima da reserva. Em HML `b4b4a083`, o HD aplicou o DDL e o SELECT restrito de `ac5ffaeac` em uma transação. Pós-checagem pela identidade da API confirmou três FKs, RLS ativa e forçada, papel sem bypass, uma política de leitura, zero políticas de escrita e tabela vazia. Folga pós-operação de 22.787.620.864 bytes. A rota permanece desligada. Próxima decisão: ativação da rota e carga dos oito ajustes são operações próprias. Retorno de SELECT e retorno estrutural permanecem documentados. [Recibo do HD](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7629539950)
+
+Roteiro da próxima candidata, após autorização de ativação: HD confere flag e SHA servido e consulta `GET /api/v1/tabelas-preco/historico?limit=20&offset=0` em Empresa autorizada com permissão específica. Esperar HTTP 200, `data: []`, `meta.total: 0` e cache privado desabilitado enquanto a tabela estiver vazia. Testar ausência de Empresa com o código `EMPRESA_ID_REQUIRED`, perfil restrito com acesso negado e parâmetro estranho com 422. Revalidar também Preços vigentes e o retorno da flag. O ensaio com os oito ajustes tem decisão e manifesto próprios. [Contrato na #684](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/684)
+
+## Preços históricos — prévia autorizada bloqueada por espaço (11/12/2026)
+
+O HD recebeu autorização para o esquema e SELECT da #684 e conferiu destino, hashes, retorno e proteção restaurada. A prévia parou antes do SQL. Faltam 26.571.845 bytes para a reserva de recuperação no filesystem do Docker e backup. Próximo do HD: confirmar duplicata autorizada que libere a folga ou proteção alternativa prevista no procedimento e repetir a prévia. [Recibo](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7629322954)
+
+O HD identificou dois diretórios de ensaio de retorno de `f59946e3`, com cópia externa conferida e sem uso detectado na inspeção. O ganho estimado de 51.429.376 bytes cobriria o déficit medido, com margem estimada de 24.857.531 bytes. O HD aguarda decisão sobre a retirada dos dois diretórios e deve reconferir dependências, cópia e folga no ato, preservando `extracted`, o tar oficial e os backups. Em seguida, repetir a prévia. [Inspeção do HD](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7629449801)
+
+## Indicadores e legado — próximos passos (11/12/2026)
+
+- #686 integrada em `b2fa79db`: Estoque e Dashboard exibem “Produtos ativos” no modo HTTP. CI pré-merge aprovado no SHA `b03fc3ae7`. CI do SHA integrado em execução. Próximo da Nuvem: verificar o pacote único de API e web, manifesto e SHA-256. Após publicação pelo HD, comparar o cartão de Estoque e Dashboard com a grade padrão de Produtos no mesmo contexto, em Grupo CPA, CPA e 3Z. [PR #686](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/686) · [CI integrado](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/48840841413)
+- CI de `b2fa79db` passou e gerou o artefato 16553549876. O ZIP e o tar conferiram, e os marcadores de SHA de API/web coincidem. O pacote ficou retido porque o commit de merge saiu sem os trailers dos recursos já publicados e o manifesto omitiu `fornecedorRead` e `tabelaPrecoHttp`. Este checkpoint solicita nova geração oficial com ambos os trailers. A Nuvem confere os dois recursos no manifesto antes de entregar ao HD. [Artefato retido](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/48840841413/artifacts/16553549876)
+- EMP03: HD conferiu o par de trabalho. A VM local ainda não chegou ao SCI e a busca privada não confirmou o export. Os ambientes disponíveis à Nuvem não incluem um leitor Windows com SCI/SQL comprovado. Falta indicar o leitor por canal privado ou disponibilizar export nativo por Empresa, modalidade e corte. A sessão SCI também pode comprovar o campo CADASTRAL e a chave de Cliente. [Pedido do HD](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7629090368)
+
+## Indicadores — revisão do total de Produtos na #682 (11/12/2026)
+
+Em `78c3f361`, o cartão de Estoque mantém o rótulo “Total Produtos”, mas o HTTP consulta `ativo: true` e o modo legado passou de contar toda a lista para contar apenas ativos. A integração em `b8d1da637` já compartilha `countHttpCatalogProdutos` entre Estoque e Cadastros. O helper lê `meta.total` no catálogo oficial com `limit=0`. Sem parâmetro explícito, a API aplica `ativo=true`, inclusive na grade. A contraprova HTTP sintética com um ativo e um inativo confirmou um registro no catálogo padrão. Portanto, o total exibido corresponde aos produtos ativos do escopo. O rótulo precisa explicitar essa definição ao reaproveitar a #682. Os 52 testes focados de KPI e cliente HTTP passaram. Ao reaproveitar a #682, preserve o helper canônico e valide a comparação com a grade em contexto autorizado, incluindo ativo e inativo. [PR #682](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/682)
+
+## Preços históricos — DDL e retorno candidatos em revisão (11/12/2026)
+- CI de `ac5ffaeac` concluído com sucesso nos quatro jobs obrigatórios. O job de pacote HML foi pulado. A etapa de esquema e SELECT está pronta para decisão específica, com revalidação de catálogo, espaço e proteção restaurável pelo HD. [CI concluído](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/48835317363)
+
+- Revisão `a0b5fd407` da #684 limita a espera por lock a 5 s. Ensaio PostgreSQL 16 isolado confirmou ida e retorno com tabela vazia, recusa do retorno com dados e reversão integral da transação quando já há objeto com nome de índice candidato. A carga sintética criou 8, a repetição criou 0 e o ensaio deixou 0 persistidos. [Revisão](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/commit/a0b5fd407) · [CI em execução](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/48834376979)
+- O CI de `a0b5fd407` falhou no teste PGlite porque a migration 041 cria o índice composto de Produtos com o nome candidato. `ac5ffaeac` alinha os nomes da fixture ao catálogo confirmado da HML e preserva a recusa de colisão. Os três testes focados passaram. Os hashes dos SQLs ensaiados seguem iguais. A proposta é específica para o destino com os três nomes livres. Em destino com 041 aplicada e nome ocupado, interromper e revisar uma proposta de reutilização com verificação de definição e retorno que preserve o índice preexistente. [Diagnóstico do HD](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7628691432) · [CI do SHA corrigido](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/48835317363)
+- O HD confirmou em clone que a 041 com o nome original bloqueia aplicação e retorno e preserva OID e definição do índice. Com o índice renomeado na fixture, ida e retorno passaram e preservaram o índice preexistente. A prévia da HML deve confirmar novamente os três nomes livres. [Contraprova independente](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7628745229)
+- Contraprova de concorrência em PostgreSQL 16 isolado: outra sessão reteve o lock de Produtos. A aplicação encerrou após 5 s com SQLSTATE `55P03`; a tabela histórica e os dois índices ficaram ausentes.
+- SHA-256 da aplicação `7ef44951391cce705d9f8648e07b11c64e5b6e06376b5a4a1fbe86200f829fce` e do retorno `adfd7bf3cc9a538d005b2b9556f196a691687729073f4af524322c01393face0`. O acesso SELECT segue com SQL e retorno próprios.
+- O HD confirmou em leitura no schema efetivo de `b4b4a083` que os três nomes candidatos estão livres. O HD confirmou os hashes e ensaiou a revisão exata em clone PostgreSQL descartável. Aplicação em 0,148 s e retorno vazio em 0,129 s no clone. Colisão no segundo índice reverteu o primeiro. Retorno com uma linha recusou a operação e preservou os três objetos e a linha. Antes da execução, cabe ao HD revalidar destino, nomes, espaço e proteção restaurável. A decisão explícita deve cobrir tabela nova, dois índices em tabelas existentes e SELECT ao papel da API. Flag e carga real seguem decisões próprias. [Ensaio do HD](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7628636565) [Catálogo](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7628485983)
+
+## Preços históricos — ensaio de acesso concluído e escopo do DDL confirmado (11/12/2026)
+
+- O HD ensaiou `66967343c` em clone descartável com a mesma imagem PostgreSQL da HML. Criação da estrutura e concessão exclusiva de SELECT passaram. O retorno revogou SELECT e preservou a RLS forçada. O CI do SHA exato segue em acompanhamento. [Ensaio](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7628441887) · [CI](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/48833339699)
+- O catálogo real de `b4b4a083` confirmou a chave única composta em Empresas. Produtos e Unidades de Medida exigem os índices candidatos `uq_produtos_id_group_scope` e `uq_unidades_medida_id_group_scope`. A Nuvem deve conferir nomes, definições e dependências, definir limite de espera por lock e ensaiar retorno do DDL sem CASCADE. A revogação de SELECT tem retorno próprio. [Catálogo em leitura](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7628464000)
+- Antes de escrita, o HD revalida espaço e proteção restaurável do destino. A decisão de esquema e SELECT deve incluir os dois índices em tabelas existentes. A ativação da flag e a carga dos oito ajustes seguem etapas próprias.
+
+## HML — aceite autenticado da busca de Fornecedores (11/12/2026)
+
+Em `b4b4a083`, o HD confirmou abertura com login, busca por nome, código literal na primeira linha, página 2 com 20 de 789 e busca sem correspondência com total zero em Grupo CPA, CPA e 3Z. Preços vigentes retornou HTTP 200 e zero oficial em CPA e 3Z. Vinícius pode conferir em Cadastros Gerais → Fornecedores e Tabelas de Preço. [Recibo do HD](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7628401772)
+
+Preços históricos: PostgreSQL 16 sintético confirmou que o SELECT candidato `66967343c` respeita o isolamento por Empresa e retorna zero sem Empresa selecionada. Revogar a concessão bloqueou a consulta. O HD ainda precisa ensaiar o acesso com a topologia privada. DDL, acesso e carga continuam sem aplicação na HML. [SQL candidato e repasse](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7628360586)
+
+## HML — busca de Fornecedores em serviço em `b4b4a083` (11/12/2026)
+
+- O HD publicou API/web juntas. O marcador público confirmou `b4b4a083` nos dois componentes, marcadores de leitura ativos e Cadastros HTTP 200. Prévia com proteção pós-ACL `b4790631` restaurada e ACK, 2.241 arquivos conferidos e retorno `1d7c580e` preservado. Folga após troca de 22.737.092.608 bytes. Próximo do HD: aceite com login em Grupo CPA, CPA e 3Z, comparando o código exato na primeira linha, o total e a paginação, e revalidando Preços vigentes. [Publicação e executor](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7628280078)
+- Preços históricos: prévia em `1d7c580e` confirmou ausência da tabela no schema da API e papel sem bypass. A revisão #684 fica com flag desligada. Próximo da Nuvem: revisar implantação do DDL no schema fixado e concessão de SELECT ao papel efetivo, com RLS forçada e retorno da leitura. Próximo do HD: medir folga e confirmar proteção e destino para a operação proposta. Carga dos oito ajustes segue em decisão própria. [Prévia em leitura](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7628224734)
+
+## HML — `b4b4a083` conferido no destino, prévia do par exato pendente (11/12/2026)
+
+O HD conferiu ZIP, tar, retorno `1d7c580e` e proteção restaurada pós-ACL `b4790631`. Folga pós-transferência: 22.767.136.768 bytes. A Nuvem indicou a cópia privada homologada `feeff289` como base para parametrizar o novo par, preservando as verificações de identidade, integridade, proteção, espaço e retorno. O HD registra o hash da nova cópia e a prévia antes da troca. A HML ainda serve `1d7c580e`. [Recebimento](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7628138494) · [Referência do executor](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7628196128)
+
+## HML — próxima entrega de Fornecedores conferida (11/12/2026)
+
+API e web ainda servem `1d7c580e`. O pacote oficial `b4b4a083` foi entregue ao HD no canal privado. A comparação dos manifestos oficiais encontrou três arquivos alterados: repositório compilado de Fornecedores e marcadores de versão da API e da web. O runtime do navegador é igual fora do marcador. Próxima ação do HD: confirmar hash no destino, proteção restaurável vigente, retorno `1d7c580e` e espaço para a janela. Após publicação, conferir o código exato na primeira linha e o total paginado nas três seleções. [Artefato e roteiro](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7626980920)
+
+Preços históricos: CI da PR #684 aprovado; prévia da identidade efetiva da API aguarda o HD. [CI](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/48821460102) · [Prévia](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7626443991)
+
+## HML — Fornecedores `1d7c580e` em serviço (11/12/2026)
+
+- HD Externo publicou API e web `1d7c580e61c9094fce26c8454ad65509ddbbca1e` na HML com proteção pós-ACL `b4790631` restaurada e ACK do HD, folga e retorno `a8126304` preservado. Saúde e banco OK; Cadastros HTTP 200. [Publicação](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7626189018).
+- Aceite parcial autenticado: Grupo CPA, CPA e 3Z exibiram 789 Fornecedores, 20 linhas nas páginas 1 e 2 e total zero com paginação bloqueada na busca sem resultados. A primeira abertura em CPA e 3Z falhou em exibir a janela no ensaio. Preços: zero oficial em CPA e, após reabrir o bloco na 3Z, HTTP 200 e zero na grade. Próximo do HD: reproduzir a primeira abertura a partir de sessão limpa, buscar Fornecedores por nome e código e comparar a grade com a resposta da API. [Fornecedores](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7626431002) · [Preços na 3Z](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7626459320)
+- Preços históricos: DDL `c5cb7a0ed` e executor `35722a1f9` confirmados no clone sem rede; 8 criados, 8 reaproveitados na repetição, zero persistidos após rollback. [Recibo](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7626256967). Carga HML permanece decisão própria. Sem R2, migração da HML ou alterações no operacional.
+
+A Nuvem confirmou no acesso público que o marcador anuncia API/web `1d7c580e`, Cadastros responde HTTP 200 e o bundle principal é servido com HTTP 200. Para isolar o timeout, registre separadamente navegação até a tela de login, autenticação e abertura da grade. A confirmação HTTP pública antecede o aceite com sessão autorizada.
+
+## HML — checkpoint anterior à publicação de Fornecedores (11/12/2026)
+
+- API e web servem `a8126304`. Preços vigentes: após a alteração autorizada `5df3a215`, o HD confirmou HTTP 200 e total oficial zero em CPA e 3Z, sem GET de lista antes do clique. [Aceite de Preços](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7625119479)
+- Fornecedores `1d7c580e`: CI aprovado, pacote recebido e 2.241 entradas conferidas no staging. Próximo do HD Externo: comprovar proteção restaurável posterior à alteração de acesso, cópia externa e ACK, espaço e retorno para `a8126304`. A opção de espaço depende da autorização para os três diretórios arquivados. [Staging](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7625213992) · [Inventário](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7625335422)
+- Preços históricos #630: o HD repete o ensaio no clone com o manifesto privado e informa os SHAs usados para o SQL e o executor, além dos totais agregados. Referências: SQL `c5cb7a0ed`, executor `35722a1f9`. [Repasse](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7625946583)
+- Em `a8126304`, o HD confirmou os indicadores de Clientes, Produtos e Fornecedores nos três contextos. O total filtrado da grade de Fornecedores faz parte do aceite de `1d7c580e`. [Indicadores](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7624624918)
+
+## HML — `a8126304` em serviço (11/12/2026)
+
+- API e web servem `a81263040956d4be53cf0178f51e24de44192ce1`; saúde e banco OK, `/cadastros` HTTP 200. Prévia e troca passaram com o executor parametrizado, backup restaurado `e2f65735` e ACK. Par anterior `6b3f0c10` preservado na VPS. Folga pos-troca: 22.654.763.008 bytes. [Recibo da publicacao](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7624212630).
+- Aceite real pendente: ao carregar a interface nova, a aba Chrome exibiu o login. Vinicius entra na [HML](https://hml-erp.cpaferroeaco.com.br/cadastros); HD compara Precos e Produtos em Grupo CPA, CPA e 3Z e revalida Clientes e Fornecedores com as permissoes vigentes. Sem carga, R2, alteracao no operacional ou VPS final.
+- Precos historicos: clone descartavel da geracao `e2f65735` confirmou 8/8 vinculos unicos em uma Empresa, sem conflitos, em transacao somente leitura. [Recibo](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7624157692). Ativacao e carga seguem separadas.
+
+## Legado — originais de Preços históricos recuperados (11/12/2026)
+
+- HD Externo localizou no acervo privado da VPS o manifesto `0e1f390e` e o mapa `aeaefa7b`, ambos com SHA-256 confirmado. Comparação offline por Empresa e chave nativa tripla: uma Empresa, 8/8 chaves únicas coincidentes, zero divergências. Referências de Produto e Unidade presentes no mapa anterior. Falta identificar e consultar a restauração candidata. [Recibo sanitizado](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7624025033).
+- HML `a8126304`: autorização registrada, staging intacto, 22.655.004.672 bytes livres na reconferência e tar de retorno `6b3f0c10` íntegro. Aguardar a referência do executor vigente e confirmação da proteção para a janela; sem troca nesta rodada.
+
+## HML — prévia de `a8126304` (11/12/2026)
+
+- HD Externo confirmou por HTTP API/web `6b3f0c10`, `/ready` saudável e banco OK. Candidata oficial `a8126304` aprovada no clone sintético e em staging privado na VPS de teste: ZIP e tar íntegros, 2.241/2.241 entradas e marcador API/web conferidos. Folga pós-staging: 22.655.123.456 bytes.
+- Backup `e2f65735` relido por SHA-256 e conciliado com os recibos de restauração (38 tabelas) e ACK externo; sem nova restauração. Artefato de retorno `6b3f0c10` verificado na VPS. Próximo HD: confirmar executor e procedimento vigente de troca/retorno para o par exato e a validade da proteção para a janela. Não houve publicação nem aceite autenticado. [Recibo da prévia](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7623786073)
+- Legado: Preços históricos ainda depende da localização privada do manifesto e mapa e da restauração candidata. EMP03 ainda precisa de leitor Windows isolado funcional ou export nativo. Nenhuma carga, R2 ou alteração no operacional.
+
+## HML — aceite e indicador de Produtos (11/12/2026)
+
+- Marcador público da HML confirma API/web em `2be12a65`. HD Externo conferiu o pacote de Preços `6b3f0c10`, inclusive os 2.241 arquivos. Próximo do HD: fechar o aceite autenticado de `2be12a65`, validar a prévia com proteção e retorno para esse par e, após publicação, conferir a grade HTTP de Preços. [Recibo HD](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7596655920)
+- Produtos em 3Z: em `2be12a65` e `6b3f0c10`, a grade usa catálogo HTTP e o cartão usa a contagem genérica. A branch `codex/cadastros-total-catalogo-produtos` alinha Cadastros e Estoque ao total do catálogo de produtos ativos no contexto autorizado, incluindo mestres compartilhados. A consulta do indicador não traz registros. Passaram os ensaios sintéticos HTTP de escopo e acesso, o Chromium com total 273, atualização para zero e indisponibilidade e a compilação local. Nuvem acompanha CI. HD compara cartão, Estoque e `meta.total` da grade sem busca em Grupo CPA, CPA e 3Z após a candidata de Produtos ser publicada. Medições locais cobrem o disparo após clique. A latência real, reabertura, busca, página 2 e troca de contexto seguem no aceite em HML.
+- Legado: a fila da #666 segue como referência por empresa, domínio e corte. HD confirma a fonte do endereço CADASTRAL e chave do Cliente, além do relatório nativo SCI por empresa, modalidade e corte. Reutilizar os recibos dos lotes conciliados. Comercial 360 conserva o ensaio sintético e aguarda a jornada autenticada em CPA e 3Z. A referência Base44 V22.1 é `5f8083af`; a prova visual publicada depende de abrir a versão com sessão autorizada.
+
+## KPIs de cadastros nos painéis — revisão para HML
+
+- Comercial / Clientes: total e ativos do cadastro oficial, pelo escopo que a API autoriza. Compras / Fornecedores: mestres e ativos do Grupo, com permissão de leitura no contexto selecionado. Estoque / Produtos: total do catálogo oficial, incluindo os produtos compartilhados visíveis. O total vem do servidor. Clientes e Produtos reaproveitam os metadados da primeira página limitada a um registro. Fornecedores usa resumo agregado sem linhas de cadastro.
+- A interface diferencia zero, indisponibilidade e acesso restrito. Escritas HTTP na sessão invalidam os indicadores. Para importação externa, o painel em foco consulta novamente em até 15 s e ao retornar à janela. Revenda, Produção e Estoque Baixo no modo HTTP ficam sem número enquanto falta agregação oficial. Valores de estoque e listas operacionais têm fluxo próprio.
+- Auditoria inicial: Dashboard já usa contagem de Clientes pela ponte e metadados do catálogo de Produtos; Dashboard Corporativo reaproveita o mesmo catálogo. Relatório de Vendas por Região conta clientes no recorte por região, com finalidade distinta. Monitor do Sistema e demais métricas legadas ficam na fila de revisão de escopo e atualização.
+- Sonda de Cadastros no Chromium com transporte sintético, base `f59946e3` → revisão: menu 78,6 → 85,4 ms; clique até disparo da primeira leitura 56,8 → 51,4 ms. Zero contagens e listas antes do clique nas duas rodadas. São observações únicas e não medem latência HTTP real. Próximo ensaio: primeira página renderizada, reabertura, busca e página 2 com perfil autenticado nos contextos Grupo CPA, CPA e 3Z.
+
 ## HML e inventário externo — retomada de 09/12/2026
+
+**Aceite autenticado de Clientes — pendente (09/12, HD Externo).** Marcador público reconfirmou API/web em `117b6ac0`. O controlador do navegador falhou na inicialização e na repetição após reset do próprio controlador; nenhuma sessão foi aberta nem alterada. Não houve captura autenticada de consultas antes do clique, busca por nome/código, página 2 ou troca 3Z → CPA. Próximo: retomar com navegador funcional e login autorizado, repetir o roteiro em Grupo CPA, CPA e 3Z e registrar por contexto. Sem R2 nem operacional.
+
+**Clientes publicado só na HML (09/12, HD Externo).** API/web servem `117b6ac071daa9d829c66d0fadf849830bcfe20f`, `/ready` 200 e leitura sem sessão recusada 401. Prévia validou manifesto e 2.241 arquivos. Contêineres de retorno `1936c057` preservados. ACK de `3e7ce19f` revalidado; após retirada exclusivamente do par duplicado EXETPS autorizado e conferido no HD, ganho de 1.022.496.768 bytes. Agendador encerrou inativo com sucesso e restaurou `0940a570` (38 tabelas); tar e recibo copiados ao HD e conferidos por SHA-256. Cópias históricas elegíveis à retenção foram preservadas à parte. Folga pós-troca 22.926.348.288 bytes. Próximo: aceite com login em [Cadastros](https://hml-erp.cpaferroeaco.com.br/cadastros), por Grupo CPA, CPA e 3Z, conferindo busca, paginação, Cadastro só após clique e releitura da edição sintética. Navegador automatizado indisponível nesta rodada. Sem R2, migrações, VPS final ou operacional.
 
 - HD Externo: API e web confirmadas por HTTP em `1936c057`; tar de `117b6ac0` revalidado por SHA-256 em staging, sem deploy. Folga: 22.075.768.832 bytes; faltam 687.166.534 bytes para o mínimo documentado da restauração gerenciada. Agendador em falha e sem resposta à [decisão de proteção](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7527382704) para `3e7ce19f`. Retorno preservado, sem ensaio nesta rodada. R2 sem execução.
 - Legado: índice privado do HD registra 14/14 arquivos e 18.895.077.376 bytes iguais por tamanho e SHA-256 entre os metadados do Drive e o manifesto do HD. Prova de equivalência, não de restauração, empresa jurídica ou corte contábil. Sem reenvio. Próximo HD Externo: obter relatório nativo do SCI em leitor isolado e preservar EMP03.
@@ -8,6 +423,10 @@
 Codex implementou PATCH com revisão obrigatória, RBAC de edição no Grupo e auditoria transacional. O contrato preserva procedência e códigos legados. Contato e endereço de cobrança exigem permissões específicas no servidor, verificadas na transação antes e depois da escrita. O PATCH grava somente as colunas alteradas. A auditoria guarda antes e depois dos campos alterados com o sanitizador canônico, revisão e origem, na mesma transação. A contraprova PostgreSQL 16 com permissão SQL limitada a e-mail e metadados passou em 18/18 testes. Passaram 23/23 testes HTTP e de importação com dados sintéticos, incluindo rejeição em modo somente leitura, revisão antiga e reimportação após edição.
 
 O Antigravity confirmou edição autenticada em PostgreSQL 16 com RLS, concorrência 200/409, perfil restrito e releitura em nova sessão. A #657 de detalhe em leitura foi integrada em `f0de3854`. Próximo Codex: conferir CI da composição #659 sobre essa base. [Recibo](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7526123800). Antigravity usa o contrato registrado na matriz após a validação. Criação operacional e campos fiscais ou bancários dependem da revisão de schema e fonte.
+
+## Comercial 360 — quitação após novo login em clone (08/12/2026)
+
+Codex reforçou o ensaio de composição na base `042284b2`. O PostgreSQL 16 isolado passou 4/4 testes. O percurso inclui conversão, entregas, baixa parcial e quitação. O provedor sintético em loopback emite novo token pelo endpoint oficial de sessão. O token anterior é recusado, a nova sessão relê saldo zero e o reenvio confirma a baixa existente sem novo movimento. Falta o percurso de navegador com perfil efetivo em CPA e 3Z. Codex mantém a validação da composição; o HD Externo atende a HML.
 
 ## HML — cópia externa e espaço para Clientes (08/12/2026)
 
@@ -25,6 +444,11 @@ O Antigravity confirmou edição autenticada em PostgreSQL 16 com RLS, concorrê
 | Retorno de API/web | Reativar o par `1936c057` preservado com sua configuração e verificar o SHA, saúde, login e assets. Esse retorno de runtime não restaura o banco e não exige rebaixar o tar de backup. Preservar os objetos de retorno enquanto a candidata estiver em validação. |
 
 Na medição sanitizada de 21.306.302.464 bytes livres, faltavam 168.534.016 bytes para chegar à reserva simples e 1.456.632.902 bytes para o mínimo da captura e restauração gerenciada. Medir novamente após qualquer recuperação de espaço e antes de cada operação. R2 tem proteção fixada, pré-imagens e decisão próprias. O HD Externo verifica cópias, restauração, dependências e capacidade e executa a instalação. O Codex acompanha o CI de Cadastros, já concluído em `f0394af0`, e o ensaio autenticado ainda pendente. O roteiro de Clientes abaixo vale após confirmar `117b6ac0` na API e na web.
+## Preços vigentes #609 — gravação atômica (08/12/2026)
+
+Codex recompôs o recorte de backend de `9e0a59f8` sobre `3f407936`. Passaram 16/16 testes, incluindo rollback de cabeçalho e itens, RBAC, concorrência e releitura HTTP após reinício com código sintético `001`.
+
+Contrato para Antigravity: POST da coleção aceita `itens[]`; PATCH da tabela aceita `itens.criar`, `itens.atualizar` por ID e `itens.inativar` por ID, na transação do cabeçalho. Usar IDs mestre de produto e unidade. A integração do formulário depende da revisão do contrato e do aceite autenticado no clone. A origem e o vínculo da tabela 001 real seguem com HD Externo. Preços históricos #630 mantém a revisão própria.
 
 ## Carteira de Clientes — contrato de conciliação (08/12/2026)
 
@@ -404,6 +828,9 @@ A [fila canônica](LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md) mantém origem, desti
 - API HML reconfirmada em `1936c057`; folga medida de 23.119.781.888 bytes na VPS e 135.670.210.560 bytes no D:. Busca dirigida na área privada não encontrou o tar original de `acb0e13b` nem o delta histórico `20f7f96f` pelo nome. Nenhuma carga, transferência ou publicação nesta retomada.
 - VM do clone sem processo QEMU e SSH local recusado. Host Windows com 3.257.292 KiB livres, abaixo dos 4 GiB configurados para a VM. Não iniciada. Próximo HD Externo: retomar o volume existente após recuperar folga de RAM, conferir socket PostgreSQL e testar CPA direta, 3Z → CPA, busca por nome e edição CADASTRAL em cópia descartável. Não repetir o ensaio já confirmado na 3Z sem motivo.
 - Mapa de legado atualizado pelos recibos: seis objetos cobertos, 1.500 Clientes já reativados. EMP03 depende de leitor compatível no HD ou export nativo. Fiscal R3 depende de decisão específica. Baixas #626 dependem do delta renderizado exato e liberação de escrita. Sem novo lote de escrita comprovado nesta verificação.
+## Cliente360 — Cadastro fail-closed na UI (05/12/2026)
+
+- Nuvem, `cursor/cliente360-cadastro-fail-closed-3cfd`: sem `cadastroAllowed` o botão Cadastro não monta (`data-action=central360-abrir-cadastro-cliente` ausente). Com editar+visualizar → monta. Stage51 via remainder. Browser: Cliente360 view-only → sem Cadastro; com editar → Cadastro. Sem abrir formulário Clientes #640/#643.
 
 ## HD Externo: recibo de Clientes e saldo de transporte (05/12/2026)
 

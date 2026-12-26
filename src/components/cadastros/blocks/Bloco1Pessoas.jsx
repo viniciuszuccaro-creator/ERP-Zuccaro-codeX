@@ -1,4 +1,7 @@
 import React, { useEffect } from "react";
+import { isHttpBackendMode } from "@/api/base44Client";
+import { fornecedorReadApi } from "@/api/httpApiClient";
+import { useCadastroHttpKpi } from "@/components/lib/useCadastroHttpKpi";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useWindow } from "@/components/lib/useWindow";
@@ -29,12 +32,11 @@ function filterTiles(tiles, searchTerm) {
 export default function Bloco1Pessoas({ allCounts, isLoading, searchTerm = "", missingCounts = [] }) {
   const { openWindow } = useWindow();
   const { hasPermission } = usePermissions();
-  const { empresaAtual, grupoAtual, createInContext } = useContextoVisual();
+  const { empresaAtual, grupoAtual, createInContext, contextoValido, contexto } = useContextoVisual();
   const { user } = useUser();
   const { toast } = useToast();
   const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
   const empresaId = empresaAtual?.id || null;
-  const contextoValido = Boolean(groupId || empresaId);
 
   // ContatoB2B/Segmento/Região → Cadastros.pessoas (aliases no hook); Cliente/etc. idem.
   const canViewEntity = (entidade) => (
@@ -43,8 +45,23 @@ export default function Bloco1Pessoas({ allCounts, isLoading, searchTerm = "", m
     || hasPermission('Cadastros', null, 'visualizar')
   );
 
+  const fornecedorHttp = isHttpBackendMode && import.meta.env.VITE_ERP_HTTP_FORNECEDOR_READ === 'true';
+  const fornecedorKpi = useCadastroHttpKpi('Fornecedor', {
+    enabled: fornecedorHttp && contextoValido && canViewEntity('Fornecedor'),
+    groupId,
+    empresaId: contexto === 'grupo' ? null : empresaId,
+  }, async signal => {
+    const result = await fornecedorReadApi.summary(signal);
+    if (!Number.isSafeInteger(result?.total) || result.total < 0) {
+      throw new Error('FORNECEDOR_SUMMARY_INVALID');
+    }
+    return result;
+  });
+  const totalFornecedorHttp = fornecedorKpi.data?.total ?? null;
+
   const missingSet = new Set(Array.isArray(missingCounts) ? missingCounts : []);
   const getTotalEntidade = (entidade) => {
+    if (fornecedorHttp && entidade === 'Fornecedor') return totalFornecedorHttp;
     if (missingSet.has(entidade) || !Object.prototype.hasOwnProperty.call(allCounts || {}, entidade)) return null;
     const n = allCounts[entidade];
     return typeof n === 'number' && Number.isSafeInteger(n) && n >= 0 ? n : null;
@@ -190,8 +207,13 @@ export default function Bloco1Pessoas({ allCounts, isLoading, searchTerm = "", m
           aria-disabled={bloqueado}
           data-cadastros-tile="true"
           className={`rounded-sm hover:shadow-lg hover:-translate-y-0.5 transition-all duration-150 cursor-pointer group border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${bloqueado ? "opacity-75" : ""}`}
-          onClick={handleOpen}
-          onKeyDown={(e) => handleCadastroTileKeyDown(e, handleOpen)}
+          onClick={(e) => {
+            if (e.target instanceof Element && e.target.closest('button')) return;
+            handleOpen();
+          }}
+          onKeyDown={(e) => {
+            if (e.target === e.currentTarget) handleCadastroTileKeyDown(e, handleOpen);
+          }}
           data-permission={`Cadastros.${k}.visualizar`}
           data-action={`Cadastros.${k}.abrir`}
           data-context-required="group-or-company">
@@ -202,11 +224,16 @@ export default function Bloco1Pessoas({ allCounts, isLoading, searchTerm = "", m
                   <Icon className="w-4 h-4 text-sky-600" />
                 </div>
                 {t}
-                <CountBadgeSimplificado entities={[k]} allCounts={allCounts} missing={missingCounts} isLoading={isLoading} />
+                {fornecedorHttp && k === 'Fornecedor'
+                  ? <CountBadgeSimplificado entities={[k]} allCounts={allCounts || {}} precomputedTotal={totalFornecedorHttp} isLoading={fornecedorKpi.status === '…'} />
+                  : <CountBadgeSimplificado entities={[k]} allCounts={allCounts} missing={missingCounts} isLoading={isLoading} />}
               </CardTitle>
               <Button size="sm" className="bg-sky-600 hover:bg-sky-700 rounded-sm text-xs h-7"
-                onClick={(e) => { e.stopPropagation(); handleOpen(); }}
+                onClick={handleOpen}
                 disabled={bloqueado}
+                data-group-id={groupId}
+                data-empresa-id={contexto === "grupo" ? null : empresaId}
+                data-scope-type={contexto === "grupo" ? "group" : "company"}
                 data-permission={`Cadastros.${k}.visualizar`}
                 data-action={`Cadastros.${k}.abrir`}
                 data-context-required="group-or-company">

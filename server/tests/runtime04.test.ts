@@ -647,6 +647,11 @@ test('API Cliente isolation + pagination + search + soft delete + restore', asyn
   assert.equal(page1.data[0].codigo, '000001');
   assert.equal(page1.data[1].codigo, '000002');
 
+  const countOnly = await fetchOk(app, '/api/v1/clientes?limit=0&search=UNIQUE', {
+    headers: { 'x-group-id': GROUP_A, 'x-actor-id': ACTOR_A },
+  });
+  assert.deepEqual(countOnly, { data: [], meta: { limit: 0, offset: 0, total: 1, hasMore: false } });
+
   const page2 = await fetchOk(app, '/api/v1/clientes?limit=2&offset=2&order_by=codigo', {
     headers: { 'x-group-id': GROUP_A, 'x-actor-id': ACTOR_A },
   });

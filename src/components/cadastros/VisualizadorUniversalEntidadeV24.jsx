@@ -9,6 +9,7 @@ import React, { useState, useEffect, useCallback, useMemo, useRef } from "react"
 import { buildOrganizacionalPatch } from '@/api/organizacionalHttp';
 import { readErpHttpSession, HTTP_CONTEXT_CHANGED } from '@/api/erpHttpSession';
 import { fornecedorReadApi } from '@/api/httpApiClient';
+import { listTabelaPrecoHttp } from '@/api/tabelaPrecoHttp';
 import FornecedorHttpDetalheDialog from '@/components/cadastros/fornecedor/FornecedorHttpDetalheDialog';
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
@@ -287,7 +288,8 @@ export default function VisualizadorUniversalEntidadeV24({
   const TITULO   = tituloDisplay || ENTITY;
   const fornecedorHttp = ENTITY === "Fornecedor" && isHttpBackendMode && import.meta.env.VITE_ERP_HTTP_FORNECEDOR_READ === 'true';
   const produtoHttp = ENTITY === "Produto" && isHttpProdutoEnabled;
-  const canonicalRead = fornecedorHttp || produtoHttp;
+  const tabelaPrecoHttp = ENTITY === "TabelaPreco" && isHttpBackendMode && import.meta.env.VITE_ERP_HTTP_TABELA_PRECO === 'true';
+  const canonicalRead = fornecedorHttp || produtoHttp || tabelaPrecoHttp;
   const FormComponent = canonicalRead ? null : (FormComponentProp || DEFAULT_FORM_COMPONENTS[ENTITY] || null);
   const _camposPrincipais = camposPrincipais || [];
   const _extraColors      = extraColors || {};
@@ -331,9 +333,9 @@ export default function VisualizadorUniversalEntidadeV24({
     isLoading: permissionsLoading,
   };
   const canViewCadastro = hasCadastroEntityPermission(ENTITY, "visualizar", permCheckers);
-  const canCreateCadastro = !produtoHttp && hasCadastroEntityPermission(ENTITY, "criar", permCheckers);
-  const canEditCadastro = !produtoHttp && hasCadastroEntityPermission(ENTITY, "editar", permCheckers);
-  const canDeleteCadastro = !produtoHttp && hasCadastroEntityPermission(ENTITY, "excluir", permCheckers);
+  const canCreateCadastro = !produtoHttp && !tabelaPrecoHttp && hasCadastroEntityPermission(ENTITY, "criar", permCheckers);
+  const canEditCadastro = !produtoHttp && !tabelaPrecoHttp && hasCadastroEntityPermission(ENTITY, "editar", permCheckers);
+  const canDeleteCadastro = !produtoHttp && !tabelaPrecoHttp && hasCadastroEntityPermission(ENTITY, "excluir", permCheckers);
   const [supplierEpoch, setSupplierEpoch] = useState(0);
   const [supplierDetail, setSupplierDetail] = useState(null);
   const scopedPageRead = canonicalRead || clienteHttpPage;
@@ -479,10 +481,25 @@ export default function VisualizadorUniversalEntidadeV24({
 
   // Debounce busca
   const debRef = useRef(null);
+  const searchPendingRef = useRef(false);
+  const pageChosenDuringSearchRef = useRef(false);
+  const changeSearch = function(value) {
+    searchPendingRef.current = value !== debouncedSearch;
+    pageChosenDuringSearchRef.current = false;
+    setSearch(value);
+  };
+  const markPendingPageChoice = function() {
+    if (searchPendingRef.current) pageChosenDuringSearchRef.current = true;
+  };
   useEffect(function() {
     clearTimeout(debRef.current);
-    if (search === debouncedSearch) return;
-    debRef.current = setTimeout(function() { setDebouncedSearch(search); setPage(1); }, 350);
+    if (search === debouncedSearch) { searchPendingRef.current = false; return; }
+    debRef.current = setTimeout(function() {
+      setDebouncedSearch(search);
+      if (!pageChosenDuringSearchRef.current) setPage(1);
+      searchPendingRef.current = false;
+      pageChosenDuringSearchRef.current = false;
+    }, 350);
     return function() { clearTimeout(debRef.current); };
   }, [search, debouncedSearch]);
 
@@ -609,10 +626,24 @@ export default function VisualizadorUniversalEntidadeV24({
             typeof meta.hasMore !== 'boolean') throw new Error('PRODUTO_PAGE_INVALID');
         return { items: data, total: meta.total, hasMore: meta.hasMore };
       }
+      if (tabelaPrecoHttp) {
+        assertSupplierScope();
+        const result = await listTabelaPrecoHttp({
+          search: debouncedSearch?.trim(), limit: pageSize, offset: skip,
+          orderBy: backendSortField === 'created_date' ? 'created_at' : backendSortField,
+          orderDir: backendSortDir, signal,
+        });
+        assertSupplierScope();
+        signal?.throwIfAborted();
+        return result;
+      }
       if (fornecedorHttp) {
         assertSupplierScope();
         const result = await fornecedorReadApi.list({ search: debouncedSearch?.trim(), limit: pageSize, offset: skip, signal });
-        if (!Array.isArray(result?.items) || typeof result.hasMore !== 'boolean') throw new Error('FORNECEDOR_PAGE_INVALID');
+        if (!Array.isArray(result?.items) || typeof result.hasMore !== 'boolean'
+          || (result.total !== undefined && (!Number.isSafeInteger(result.total) || result.total < result.items.length))) {
+          throw new Error('FORNECEDOR_PAGE_INVALID');
+        }
         return result;
       }
       if (clienteHttpPage) assertSupplierScope();
@@ -650,9 +681,11 @@ export default function VisualizadorUniversalEntidadeV24({
       return getScopedCadastroPlaceholder(prev, previousQuery?.queryKey, queryKey);
     },
     // HTTP + Cliente sem piloto: não consultar store local (evita lista vazia como “sucesso”).
-    enabled: !!ENTITY && contextoValido && canViewCadastro && !clienteHttpSemPiloto && (!scopedPageRead || supplierMatches),
+    enabled: !!ENTITY && contextoValido && canViewCadastro && !clienteHttpSemPiloto && (!scopedPageRead || supplierMatches) && (!tabelaPrecoHttp || Boolean(empresaId)) && search === debouncedSearch,
   });
-  const produtoTotal = produtoHttp && supplierMatches && canViewCadastro && !isError ? rawItems?.total : undefined;
+  const pageTotal = (produtoHttp || tabelaPrecoHttp || fornecedorHttp) && supplierMatches && canViewCadastro && !isError ? rawItems?.total : undefined;
+  const displayedCountUnavailable = pageTotal === undefined && countsUnavailable
+    && (!fornecedorHttp || isError || (!isFetching && status !== 'pending' && supplierMatches && canViewCadastro));
   const clientePageTotal = clienteHttpPage && supplierMatches && canViewCadastro && !isError ? rawItems?.total : undefined;
 
   // items: estabilidade total — nunca desaparece durante sort/paginação/exclusão
@@ -686,8 +719,18 @@ export default function VisualizadorUniversalEntidadeV24({
   useEffect(function() {
     lastGoodData.current = [];
     everLoadedRef.current = false;
-    setPage(1);
   }, [ENTITY, empresaId, groupId, debouncedSearch]);
+
+  useEffect(function() {
+    setPage(1);
+  }, [ENTITY, empresaId, groupId]);
+
+  // A busca pode tornar a página selecionada inexistente; só ajustar com total oficial.
+  useEffect(function() {
+    if (!scopedPageRead || isFetching || isError || !Number.isSafeInteger(rawItems?.total) || rawItems.total < 0) return;
+    const lastPage = Math.max(1, Math.ceil(rawItems.total / pageSize));
+    if (page > lastPage) setPage(lastPage);
+  }, [scopedPageRead, isFetching, isError, rawItems, page, pageSize]);
 
   // Subscribe para invalidar quando houver mudanças na entidade
   useEffect(function() {
@@ -1240,6 +1283,9 @@ export default function VisualizadorUniversalEntidadeV24({
         </div>
       );
     }
+    if (tabelaPrecoHttp && !empresaId) {
+      return <div className="py-8 text-center text-sm text-slate-500" role="status">Selecione uma Empresa para consultar tabelas de preço.</div>;
+    }
     if (scopedPageRead && !supplierMatches) {
       return <p role="status" className="p-4" data-fonte-estado="aguardando-contexto">Aguarde a confirmação do contexto.</p>;
     }
@@ -1407,11 +1453,11 @@ export default function VisualizadorUniversalEntidadeV24({
           <span className="text-sm font-semibold text-slate-700 truncate max-w-[160px]">{TITULO}:</span>
           <Badge
             variant="outline"
-            className={"rounded-sm font-bold tabular-nums min-w-[32px] text-center " + (countsUnavailable ? "bg-amber-50 text-amber-800 border-amber-200" : "bg-blue-50 text-blue-700 border-blue-200")}
-            title={countsUnavailable ? "Contagem indisponível (erro de consulta — não é zero)" : undefined}
-            data-counts-unavailable={countsUnavailable ? "true" : "false"}
+            className={"rounded-sm font-bold tabular-nums min-w-[32px] text-center " + (displayedCountUnavailable ? "bg-amber-50 text-amber-800 border-amber-200" : "bg-blue-50 text-blue-700 border-blue-200")}
+            title={displayedCountUnavailable ? "Contagem indisponível (erro de consulta — não é zero)" : undefined}
+            data-counts-unavailable={displayedCountUnavailable ? "true" : "false"}
           >
-            {produtoTotal !== undefined ? produtoTotal.toLocaleString("pt-BR") : countsUnavailable
+            {pageTotal !== undefined ? pageTotal.toLocaleString("pt-BR") : displayedCountUnavailable
               ? <span aria-label="Contagem indisponível">—</span>
               : !countKnown
                 ? <span className="animate-pulse text-[10px]" data-counts-unknown-during-load="true" aria-label="Contagem carregando">···</span>
@@ -1424,14 +1470,14 @@ export default function VisualizadorUniversalEntidadeV24({
           <Input
             placeholder="Buscar..."
             value={search}
-            onChange={function(e) { setSearch(e.target.value); }}
+            onChange={function(e) { changeSearch(e.target.value); }}
             className="pl-8 h-9 rounded-sm text-sm bg-white border-slate-200"
             data-permission={cadastroPerm("visualizar")}
             data-action={`Cadastros.${ENTITY}.buscar`}
           />
           {search && (
             <button
-              onClick={function() { setSearch(""); }}
+              onClick={function() { changeSearch(""); }}
               className="absolute right-2 top-2.5 text-slate-400 hover:text-slate-600"
               data-permission={cadastroPerm("visualizar")}
               data-action={`Cadastros.${ENTITY}.limpar-busca`}
@@ -1605,7 +1651,7 @@ export default function VisualizadorUniversalEntidadeV24({
           Pág. {page} · {items.length} exibidos ·{" "}
           {scopedPageRead && !supplierMatches ? "aguardando contexto" : clienteHttpPage
             ? clientePageTotal !== undefined ? clientePageTotal + " total" : isError ? "total indisponível" : "total …"
-            : produtoTotal !== undefined ? produtoTotal + " total" : countsUnavailable
+            : pageTotal !== undefined ? pageTotal + " total" : displayedCountUnavailable
             ? "total indisponível"
             : !countKnown
               ? "total …"
@@ -1614,14 +1660,14 @@ export default function VisualizadorUniversalEntidadeV24({
         <div className="flex gap-1">
           <button
             type="button"
-            onClick={function() { setPage(1); }}
+            onClick={function() { markPendingPageChoice(); setPage(1); }}
             disabled={page === 1 || isFetching}
             className="h-7 px-2 border border-slate-200 rounded-sm bg-white hover:bg-slate-50 disabled:opacity-40"
             data-action={`Cadastros.${ENTITY}.primeira-pagina`}
           >«</button>
           <button
             type="button"
-            onClick={function() { setPage(function(p) { return Math.max(1, p - 1); }); }}
+            onClick={function() { markPendingPageChoice(); setPage(function(p) { return Math.max(1, p - 1); }); }}
             disabled={page === 1 || isFetching}
             className="h-7 px-2 border border-slate-200 rounded-sm bg-white hover:bg-slate-50 disabled:opacity-40"
             data-action={`Cadastros.${ENTITY}.pagina-anterior`}
@@ -1629,7 +1675,7 @@ export default function VisualizadorUniversalEntidadeV24({
           <span className="flex items-center justify-center h-7 px-2 border border-slate-200 rounded-sm bg-white font-semibold text-slate-700">{page}</span>
           <button
             type="button"
-            onClick={function() { setPage(function(p) { return p + 1; }); }}
+            onClick={function() { markPendingPageChoice(); setPage(function(p) { return p + 1; }); }}
             disabled={(scopedPageRead ? !rawItems?.hasMore : items.length < pageSize) || isFetching}
             className="h-7 px-2 border border-slate-200 rounded-sm bg-white hover:bg-slate-50 disabled:opacity-40"
             data-action={`Cadastros.${ENTITY}.proxima-pagina`}
