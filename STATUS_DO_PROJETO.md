@@ -2973,3 +2973,11 @@ Arvore original EXETPS: 1.839 arquivos, 2.438.903.826 bytes, todos equivalentes 
 
 - API e web `117b6ac0`, prontidão HTTP 200, retorno `1936c057` preservado. Agendador recuperado com backup `0940a570` restaurado e verificado no HD. Aceite com login pendente. R2 não executado. [Recibo e roteiro](docs/HANDOFF_ATUAL.md).
 
+
+## Notas preservadas da PR #648
+
+## Comercial 360 — próxima ação vs parametrização (05/12/2026)
+- Nuvem: [PR #648](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/648) rebaseada sobre #647. Live IDs; review limpa CPA↔3Z. Revisar: `canEdit`→edita; senão detalhe (histórico limpo antes do GET). Proposta sintética: `proposalMode` bloqueia Revisar/GET. 17/17. Sem server/V24/#640/#643. [Handoff](docs/HANDOFF_ATUAL.md).
+## Comercial 360 — filtros do shell no CPA↔3Z (05/12/2026)
+- Nuvem: [PR #647](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/647) tip `e11adf698`: liveGroupId/liveEmpresaId + teclado setas/Home/End nas situações. Incorporada na #648 via rebase.
+- A HML em `1936c057` confirmou os 1.500 Clientes reativados em leitura restrita no banco. No teste com login, o seletor alternou Grupo CPA, CPA e 3Z, mas o cartão de Clientes ficou desabilitado nos três contextos. O clone `acb0e13b` reúne as correções de abertura e edição cadastral e tem CI aprovado. O HD Externo reconstruiu o pacote de ensaio do SHA exato e conferiu o hash na VM (`ba74f048`). Próximo: verificar o SHA em serviço no clone e testar com login a abertura, a busca, a paginação e a edição com releitura em nova sessão. O recibo do tar original da Nuvem segue separado. [Recibos](docs/HANDOFF_ATUAL.md).

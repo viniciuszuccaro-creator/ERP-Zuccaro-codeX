@@ -314,18 +314,34 @@ export function resolvePedidoFluxoSummary({
     estadoOperacional = 'acesso_negado';
   }
 
-  const proximaAcao = nextCandidate
+  // Parametrização pendente: próxima ação oficial é revisar Pedido/Orçamento
+  // (não "Abrir Produção" bloqueado / etapa atual). Etapa atual na timeline permanece.
+  // mode=revisar_documento: UI abre o detalhe/edição existente (Comercial.jsx não consome deep-link).
+  let actionStage = nextCandidate;
+  let actionLabelPrefix = 'Abrir';
+  let actionMode = 'navegar_etapa';
+  if (pendenciasParametrizacao.length > 0 && !isCancelado) {
+    const docStage = stages.find((s) => s.key === (kind === 'orcamento' ? 'orcamento' : 'pedido')) || null;
+    if (docStage) {
+      actionStage = docStage;
+      actionLabelPrefix = 'Revisar';
+      actionMode = 'revisar_documento';
+    }
+  }
+
+  const proximaAcao = actionStage
     ? {
-      stageKey: nextCandidate.key,
-      label: `Abrir ${nextCandidate.label}`,
-      moduleLabel: nextCandidate.moduleLabel,
-      href: nextCandidate.href,
-      allowed: nextCandidate.allowed,
-      blockedReason: nextCandidate.allowed
+      stageKey: actionStage.key,
+      label: `${actionLabelPrefix} ${actionStage.label}`,
+      moduleLabel: actionStage.moduleLabel,
+      href: actionStage.href,
+      mode: actionMode,
+      allowed: actionStage.allowed,
+      blockedReason: actionStage.allowed
         ? null
-        : (nextCandidate.key === 'faturamento' && scopeType === 'grupo'
+        : (actionStage.key === 'faturamento' && scopeType === 'grupo'
           ? 'Selecione a Empresa responsável para faturar (NF-e bloqueada no Grupo).'
-          : `Sem permissão para acessar ${nextCandidate.moduleLabel}.`),
+          : `Sem permissão para acessar ${actionStage.moduleLabel}.`),
     }
     : null;
 
@@ -388,7 +404,10 @@ export function buildCentralPendencias({
         targetSituacao: null,
       });
     }
-    if (kind === 'pedido') {
+    // Sem inventar "próxima etapa" da máquina de status enquanto parametrização
+    // bloqueia o avanço oficial (alinha com resolvePedidoFluxoSummary).
+    const temPendenciaParam = items.some((p) => p.id === 'condicao_pagamento' || p.id === 'local_entrega');
+    if (kind === 'pedido' && !temPendenciaParam) {
       const next = nextPedidoStatus(selectedDocument);
       if (next && canUsePedidoAction(hasPermission, 'alterar-status')) {
         items.push({

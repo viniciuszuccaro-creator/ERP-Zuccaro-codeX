@@ -16,3 +16,11 @@ recibos no [STATUS_DO_PROJETO](../STATUS_DO_PROJETO.md). O STATUS também indica
 
 Procedimentos: [publicação e retorno](OPERACAO_DEV_VPS.md#publicação-e-retorno-na-vps-teste),
 [migração e conciliação](../PLANO_GO_LIVE.md#migração-e-conciliação-do-legado).
+
+## Notas preservadas da PR #648
+
+## Comercial 360 — próxima ação alinhada à parametrização (05/12/2026)
+- Nuvem, [PR #648](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/648): Revisar sob parametrização; live IDs; review limpa CPA↔3Z. `initialReviewEdit` edita só EM_ABERTO; senão detalhe com histórico limpo. `proposalMode` bloqueia Revisar/GET. 17/17. Sem V24/server/Clientes.
+
+## Comercial 360 — reset de filtros do shell no CPA↔3Z (05/12/2026)
+- Nuvem, [PR #647](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/647) `e11adf698`: `liveGroupId`/`liveEmpresaId`, zera busca/responsável/período/situação; teclado setas/Home/End. Incorporada na #648 via rebase. Roteiro HML: CPA → PRODUCAO+busca → 3Z → filtros limpos.
