@@ -2973,3 +2973,12 @@ Arvore original EXETPS: 1.839 arquivos, 2.438.903.826 bytes, todos equivalentes 
 
 - API e web `117b6ac0`, prontidão HTTP 200, retorno `1936c057` preservado. Agendador recuperado com backup `0940a570` restaurado e verificado no HD. Aceite com login pendente. R2 não executado. [Recibo e roteiro](docs/HANDOFF_ATUAL.md).
 
+
+## Notas preservadas da PR #768
+
+## Comercial 360 — tamanho do motivo do estorno em 14/12/2026
+Na composição de #764 e #766 sobre `283178ab0`, a API valida 3 a 500 pontos de código após retirar espaços das pontas e normalizar em NFC. Antes, `A😀` chegava à atualização e falhava na restrição de tamanho do banco. Com o ajuste, o ensaio da rota com Zod e banco simulado rejeitou 17 entradas sem escrita e aceitou 7 com repetição idempotente. A prova HTTP com PostgreSQL 16 ficou na suíte de composição para o CI. Integração e homologação pendentes.
+## Comercial 360 — consulta das baixas da parcela em 14/12/2026
+A consulta HTTP das baixas do Pedido acrescenta paginação por evento e indicação de estorno. A leitura exige autorização antes e depois da consulta e mantém o isolamento por Empresa. Faz parte da sequência da #764, com SQL candidato e sem instalação em HML.
+## Comercial 360 — estorno de baixa em 14/12/2026
+Recorte de backend sobre `283178ab0`. O estorno integral referencia a baixa original, exige motivo e permissão específica e devolve comprovante sem expor a lista de títulos. O ensaio isolado cobre concorrência, repetição, rollback de auditoria e saldo em nova sessão. Schema candidato, leitura das baixas para tela e homologação permanecem em etapas próprias.

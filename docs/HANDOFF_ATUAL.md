@@ -16,3 +16,14 @@ recibos no [STATUS_DO_PROJETO](../STATUS_DO_PROJETO.md). O STATUS também indica
 
 Procedimentos: [publicação e retorno](OPERACAO_DEV_VPS.md#publicação-e-retorno-na-vps-teste),
 [migração e conciliação](../PLANO_GO_LIVE.md#migração-e-conciliação-do-legado).
+
+## Notas preservadas da PR #768
+
+## Comercial 360 — regressão Unicode do estorno em 14/12/2026
+Nuvem — #601, origem 7703717395. Composição cumulativa de #764 e #766 (`1caf0b4a6`) com correção no motivo. Conferir no CI o teste de composição com PostgreSQL, incluindo 422 sem UPDATE para `A😀`, saldo e auditoria intactos, aceite de `AB😀` e repetição no limite de 500 pontos. Integrar a composição uma única vez, sem reaplicar as duas PRs. HD Externo — sem operação nesta entrega.
+
+## Comercial 360 — consulta das baixas da parcela em 14/12/2026
+Nuvem — base #764 `52829c15`. GET `/api/v1/pedidos/:id/titulos/baixas` exige `parcela`, usa `limite` até 50 e aceita `cursor`. Devolve `baixas` com pedido, parcela, evento, valor decimal e indicação de estorno, além de `proximo_cursor`. Interface liga o seletor existente ao contrato, apresenta o motivo no comando de estorno e relê o saldo oficial pela consulta autorizada. HD Externo — sem operação nesta rodada.
+
+## Comercial 360 — estorno de baixa em 14/12/2026
+Nuvem — estorno de baixa no contrato oficial de Pedido. Em clone descartável, conferir o SQL candidato, actor/RBAC, motivo, resposta limitada e saldo reaberto. Próximo de backend/interface: leitura autorizada dos eventos da parcela e ligação pelo formulário oficial. HD Externo — sem operação ou aplicação de DDL nesta entrega.
