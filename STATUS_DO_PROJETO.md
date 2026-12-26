@@ -1,20 +1,1250 @@
-## #50 STATUS REAL — Onda 5 Pedido origem/canal/idempotency (2026-09-26T20:50Z)
+## CURSOR — padrão azul Comercial tip `7d068dbb` (2026-10-09T11:45Z)
+
+| Campo | Valor |
+|---|---|
+| tip | `7d068dbb` · PR #257 |
+| browser | Comercial 10×blue PASS · Financeiro CR≠Régua PASS |
+| #255 | MERGED `99ee35b0` (inalterado funcionalmente) |
+| evidência | `browser-azul-comercial-7d068dbb-20261009.txt` |
+| próximo | merge #257 → rebuild main |
+
+## CURSOR — #255 MERGED + validação main `99ee35b0` (2026-10-09T11:05Z)
+
+| Campo | Valor |
+|---|---|
+| #255 | MERGED `99ee35b0` · implantado · browser Central360/Cadastros/Financeiro PASS |
+| visual | padrão azul Cadastros + CR green ≠ Régua violet travados em teste |
+| AGENTS | §14.1 exemplos ≠ operacional/legado; lista vazia ≠ reseed |
+| coordenação | #254 Codex (contexto/sessão); Legado staging privado |
+| evidências | `deploy-255-main-99ee35b0-20261009.txt`, `browser-255-main-99ee35b0-20261009.txt`, `ref-visual-azul-financeiro-20261009.txt` |
+| próximo | aguardar/apoiar #254 sem overlap de arquivos; ETL legado só em staging |
+
+## CURSOR — DetalhesCliente→Central360 entry tip `b2ce9611` (2026-10-09T10:36Z)
+
+| Campo | Valor |
+|---|---|
+| objetivo | Fechar FAIL_NAV UI Central360 via entrada V24 |
+| tip / PR | `b2ce9611` · [#255](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/255) |
+| mudança | `cliente-detalhes-360` → `openWindow(DetalhesCliente)` + Central360 |
+| CI | PASS |
+| implantado | `b2ce9611` erp-dev · rollback `pre-spa-login-20261009-101703` · flag CLIENTE_360=true |
+| browser | **PASS** detalhes-360+painel 360 · Carregar mais UI NO_BUTTON_MAYBE_EOF · API paginação PASS |
+| testes | 8/8 `comercial-clientes-tab-v24` (incl. regressão integrada #251+#252) |
+| #251+#252 | concluídos em main `d6cca4c2` |
+| pendência | merge #255 → main + rebuild no SHA de merge |
+| próximo | merge #255; depois programa canônico (Codex reserva outbox) |
+
+## CURSOR — #251+#252 em main `d6cca4c2` (2026-10-09T10:10Z)
+
+| Pacote | integrado | implantado | validado |
+|---|---|---|---|
+| #251 | `96287638` | superseded por d6cca4c2 | Empresas/Financeiro/API 360 PASS |
+| #252 | **`d6cca4c2`** MERGED | **`d6cca4c2`** erp-dev | Novo Cliente Cadastros+Ações PASS |
+| #248/#249/#250 | MERGED via #251 | — | ancestrais OK |
+
+Rollback: `pre-spa-login-20261009-100721`. Flag CLIENTE_360=true.
+Evidências novas: `deploy-252-main-d6cca4c2-20261009.txt`, `browser-252-main-d6cca4c2-20261009.txt`, `deploy-251-main-96287638-20261009.txt`, `browser-251-main-96287638-20261009.txt`.
+
+### Próxima entrega (reservada Cursor)
+`cursor/comercial-detalhes-cliente-360-entry-392b` — wire `DetalhesCliente`+Central360 a partir do Visualizador/Comercial. ≠ Codex outbox.
+
+## CURSOR — #251 MERGED+implantado `96287638` (2026-10-09T10:06Z)
+
+| Fase | Estado |
+|---|---|
+| implementado | #248+#249+#250 no merge-tree |
+| revisado | APROVAR COM RESSALVAS |
+| **integrado** | **`96287638` MERGED #251 → main** |
+| **implantado** | **`96287638`** erp-dev · flag CLIENTE_360=true · rollback `pre-spa-login-20261009-095826` |
+| **validado** | Playwright Empresas/Financeiro/sugestão PASS · API paginação/isolamento PASS · Central360 UI DetalhesCliente FAIL_NAV |
+| #248/#249/#250 | **MERGED** (ancestrais em main) |
+| #252 | rebase `d766e5df` · parecer APROVAR COM RESSALVAS · CI a correr |
+
+Evidências: `deploy-251-main-96287638-20261009.txt`, `browser-251-main-96287638-20261009.txt`.
+Próximo: merge/deploy #252; abrir consumidor DetalhesCliente se UI 360 for P0.
+
+## CURSOR — #252 rebase pós-#251 (2026-10-09T10:03Z)
+
+Branch `cursor/comercial-clientes-tab-v24-392b` · rebase `origin/main` `96287638` (#251 MERGED).
+| Fase | Estado |
+|---|---|
+| implementado | ClientesTab V24 + Ações Rápidas fail-closed + `cliente-novo` |
+| revisado | **APROVAR COM RESSALVAS** (rebase obrigatório — feito) |
+| overlap #251 | só STATUS/HANDOFF (runtime NONE) |
+| CI | a correr pós-push |
+| implantado | não |
+| validado | testes focados + browser a seguir |
+
+≠ Codex outbox/legado.
+
+## CURSOR — #251 parecer publicado + fechamento (2026-10-09T09:55Z)
+
+| Item | Valor |
+|---|---|
+| tip branch | `6ed9e7dc` |
+| runtime | `dd13fb5f` |
+| parecer | **APROVAR COM RESSALVAS** → `docs/vps/evidence/parecer-251-dd13fb5f-20261009.txt` |
+| CI | PASS |
+| overlap #252 | só STATUS/HANDOFF (runtime disjunto) |
+| merge main | em curso |
+| PR body GitHub | tentativa update; se BLOCKED, este handoff é canônico |
+
+## CURSOR — #251 CLIENTE_360 ON + validação (2026-10-09T09:43Z)
+
+| Item | Valor |
+|---|---|
+| código implantado | **`dd13fb5f`** |
+| flag | `VITE_ERP_HTTP_CLIENTE_360=true` (após prova Auth supabase_user) |
+| spa_asset | `index-B0gNWKWR.js` |
+| browser Central360 | **PASS** (visível) |
+| carregar mais UI | NO_BUTTON_MAYBE_EOF nesta vista; API limit/offset já PASS |
+| sugestão UI Novo | BLOCKED_NAV no path Cadastros headless → lote indep. [#252](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/252) |
+| branch tip docs | `3e0d61dd`+ |
+| merge main | **não** |
+| PRs redundantes #248/#249/#250 | manter abertas até merge #251; inventário no handoff anterior |
+
+Evidências: `deploy-251-c360-flag-on-dd13fb5f-20261009.txt`, `browser-251-c360-flag-on-dd13fb5f-20261009.txt`.
+
+## CURSOR — #251 continuidade (2026-10-09T09:39Z)
+
+| Fase | SHA / estado |
+|---|---|
+| branch tip | `8ad3cdbd` |
+| **implantado** | **`dd13fb5f`** erp-dev (asset `index-CMrmwZdE.js`) |
+| CI | PASS tip `8ad3cdbd` + `dd13fb5f` |
+| revisado | **APROVAR COM RESSALVAS** (parecer SHA final `dd13fb5f`; docs `8ad3cdbd` sem runtime) |
+| integrado | PR #251 aberta; **não** merged em main |
+| validado tip implantado | Playwright revalidação 2026-10-09: Empresas/Financeiro PASS; sugestão UI BLOCKED_NAV; 360 UI oculta (flag off) |
+| Auth prova CLIENTE_360 | `/api/v1/meta` → `auth.mode=supabase_user` · `browserLogin=true` · `central360ReadModel=true` · env=dev **PASS** |
+| PR body update | **BLOCKED** ManagePullRequest (repo rename) + `gh pr edit` (integration sem write) — corpo canônico neste handoff |
+
+### Inventário incorporado (#248/#249/#250 → #251)
+| Origem | Arquivos runtime |
+|---|---|
+| #249 | `Empresas.jsx`, `EmpresaSwitcher.jsx`, `input.jsx`, `localBase44Client.js`, `erpHttpSession.js`, `useContextoVisual.jsx`, `LaunchpadCard.jsx`, `ModulosGridFinanceiro.jsx`, `CaixaCentralLiquidacao.jsx`, `WindowModal.jsx`, `authSessionService.ts` + testes |
+| #248 | `clienteSugestaoVinculoUi.js`, `CadastroClienteCompleto.jsx`, `httpApiClient.js` (sugestaoVinculo) + teste UI |
+| #250 | `CentralCliente360Panel.jsx`, `centralCliente360Pagination.js`, `httpApiClient.js` (offsets), Dockerfile/compose flag, runtime test paginação |
+
+Antes de fechar #248/#249/#250: merge #251 → main e confirmar ancestrais no tip merged.
+
+### Lote indep. reservado (≠ #251)
+Branch `cursor/comercial-clientes-tab-v24-392b` — `ClientesTab.jsx` → Visualizador V24 (Cadastros); `AcoesRapidasGlobal.jsx` data-action; **não** edita arquivos do #251.
+
+≠ Codex outbox/legado/#236.
+
+## CURSOR — pacote #251 implantado+validado `dd13fb5f` (2026-10-08T21:01Z)
+
+| Fase | Estado |
+|---|---|
+| implementado | merge-tree #248 `bdf54b86` + #249 `4ab97760` + #250 `49e677ce` |
+| revisado | **APROVAR COM RESSALVAS** |
+| integrado | PR [#251](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/251) tip `dd13fb5f` (não merged em main) |
+| **implantado** | **`dd13fb5f`** erp-dev (antes `54b9f9d0`) |
+| **validado** | Playwright Empresas/Financeiro PASS · API paginação/sugestão/isolamento PASS |
+| flag CLIENTE_360 | `false` — UI 360 oculta; API central-360 testada |
+| rollback | `pre-spa-login-20261008-204827` · backup `pre-gate-e-20261008-204826.sql` |
+
+Evidências: `docs/vps/evidence/deploy-251-integra-dd13fb5f-20261008.txt`, `browser-251-integra-dd13fb5f-20261008.txt`.
+Pendência: UI Novo Cliente sugestão (BLOCKED_NAV headless); merge em main após aprovação humana.
+
+## CURSOR — parecer integração #251 (2026-10-08T20:45Z)
+
+| Item | Valor |
+|---|---|
+| branch | `cursor/cliente360-cadfin-integra-392b` |
+| tip | `100cf997` |
+| PR | [#251](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/251) |
+| parecer | **APROVAR COM RESSALVAS** (revisão independente) |
+| CI | em andamento |
+| implantado | **não** |
+| validado | **não** |
+| flag CLIENTE_360 | `false` no deploy |
+
+Ressalvas baixas: reset paginação via useEffect (sem vazamento cross-tenant); EmpresaSwitcher fallback HTTP sem groupId; Empresas FE sem usePermissions (pré-existente). Sem auto-mescla. Deploy DEV seguro após CI verde com flag off.
+
+## CURSOR — pacote integração #248+#249+#250 (2026-10-08T20:55Z)
+
+| PR | tip | neste branch |
+|---|---|---|
+| #249 Empresas/Financeiro | `4ab97760` | merge |
+| #248 sugestão UI | `bdf54b86` | merge |
+| #250 Central 360 página+reset | `49e677ce` | merge |
+| main base | `6ff6b0f2` | |
+| erp-dev atual | `54b9f9d0` | **≠** pacote — deploy pendente |
+
+Testes pré-push: UI página 3/3 · runtime central360 5/5 · (suite integração a seguir). ≠ Codex outbox/legado.
+
+## CURSOR — #250 reset escopo + flag CLIENTE_360 (2026-10-08T20:45Z)
+
+| Fase | Estado |
+|---|---|
+| implementado | reset `blockLimits` em troca cliente/grupo/empresa/ator/sessão; helpers scope; ARG/compose `VITE_ERP_HTTP_CLIENTE_360` opt-in; runtime 7 locais limit/offset |
+| integrado | **não** (PR #250 aberta; pacote com #248/#249 em andamento) |
+| implantado | **não** |
+| validado testes | UI 3/3 · runtime central360 5/5 PASS |
+| flag VPS | default `false` (só true após prova supabase_user em DEV) |
+
+≠ #248/#249 · ≠ Codex outbox/legado.
+
+## CURSOR — lote Central 360 paginação blocos (2026-10-08T20:20Z)
+
+Branch `cursor/comercial360-onda3-central360-pagina-392b` · base main.
+Reusa `central360` HTTP com `*_limit`/`*_offset`; UI "Carregar mais" por bloco; remove `slice(0,5)` morto.
+≠ #248/#249 · ≠ Codex outbox/legado.
+
+## CURSOR — pacote #248/#249 + lote Central360 página (2026-10-08T20:17Z)
+
+| item | tip | integrado | implantado | validado |
+|---|---|---|---|---|
+| #249 | `54b9f9d0` | PR aberta | erp-dev atual | browser PASS |
+| #248 | `bdf54b86` | PR CI PASS | temporário; restaurado #249 | API/bundle PASS; UI Novo BLOCKED_NAV |
+| lote indep. | Central360 paginação blocos | a abrir | — | — |
+
+## CURSOR — #249 validado browser `1e691933` (2026-10-08T20:08Z)
+
+Browser PASS: switcher · save/reopen · CNPJ origem · Caixa. Evidência `docs/vps/evidence/browser-249-empresas-save-1e691933-20261008.txt`.
+
+## CURSOR — #249 Empresas save implantado `1e691933` (2026-10-08T20:04Z)
+
+| item | tip | estado |
+|---|---|---|
+| [#249](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/249) SPA/Financeiro/Empresas | `1e691933` | **implantado+validado** browser PASS |
+| [#248](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/248) sugestão UI | `bdf54b86` | CI PASS; aguarda browser pós-deploy |
+
+## CURSOR — CI verde #248/#249 (2026-10-08T17:33Z)
+
+| PR | Tip CI | frontend/backend |
+|---|---|---|
+| [#248](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/248) sugestão UI | `bdf54b86` | **PASS** |
+| [#249](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/249) SPA/Financeiro/Empresas | tip branch incl. `9c19da80` | **PASS** |
+| implantado erp-dev | `b81bc1cd` | — |
+
+Aguarda review/merge. Persistência save Empresa segue BLOCKED.
+
+## CURSOR — tip implantado `b81bc1cd` (2026-10-08T17:30Z)
+
+| Pacote | Tip | PR | Estado |
+|---|---|---|---|
+| SPA UI + Financeiro + Empresas | **`b81bc1cd`** implantado erp-dev | [#249](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/249) | Caixa/CR/CP/Conciliação/Lote/Cartões PASS; Empresas lista PASS; save Empresa BLOCKED local |
+| Onda 3 sugestão UI + race | `bdf54b86` | [#248](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/248) | testes 5/5; aguarda CI/merge |
+| Legado destino | tip `fff3abc8` · main `6ff6b0f2` | — | contratos #113/#246/#245; sem reprocessar backup |
+| rollback | `pre-spa-login-20261008-173140` | — | |
+
+Evidências: `docs/vps/evidence/browser-financeiro-pos-caixa-9b2c9b63-20261008.txt`, `browser-financeiro-caixa-08da3b8e-20261008.txt`, `browser-empresas-lista-empresa-2e50ee33-20261008.txt`.
+
+## CURSOR — Empresas lista no escopo empresa (2026-10-08T17:22Z)
+
+Causa: `filterInContext('Empresa', …, 'group_id')` + `getFiltroContexto('group_id')` sobrescrevia `group_id` com UUID da empresa → lista vazia sem Editar.
+Fix: `MASTER_GROUP_SET` em `useContextoVisual` (leitura só por groupId canônico) + `queryKey` `empresas-cadastro` com `groupIdCadastro`.
+Testes: empresas-dialog-edit + contexto-multiempresa-policy **17/17**.
+Branch `cursor/spa-ui-empresas-financeiro-clicks-392b` · PR **#249**. ≠ Codex #209 / outbox.
+
+## CURSOR — paralelo SPA UI + Onda 3 sugestão UI (2026-10-08T17:06Z)
+
+| Pacote | Branch | SHA tip | Estado |
+|---|---|---|---|
+| SPA UI + Caixa Button | `cursor/spa-ui-empresas-financeiro-clicks-392b` | `9b2c9b63` | **implantado** erp-dev · PR **#249** · Caixa/CR/CP/Conciliação/Lote/Cartões PASS |
+| Onda 3 sugestão vínculo UI | `cursor/comercial360-onda3-sugestao-ui-392b` | `ce99d428` | implementado; PR **#248** draft |
+
+PR #248: https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/248  
+PR #249: https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/249  
+Evidência Financeiro: `docs/vps/evidence/browser-financeiro-caixa-08da3b8e-20261008.txt`.  
+Legado: destino tip `08da3b8e` + main `6ff6b0f2` (#113/#246/#245); sem reprocessar backup.
+
+## CURSOR — SPA UI empresas/financeiro `677b1ab1` (2026-10-08)
+
+| Fase | Estado |
+|---|---|
+| implementado | `51d11e75` → `677b1ab1` → `11fd3510` (branch `cursor/spa-ui-empresas-financeiro-clicks-392b`) |
+| integrado | **não** (ManagePullRequest indisponível — abrir PR manual) |
+| **implantado** | `11fd3510` erp-dev (rebuild API+web) |
+| auth session cnpj | **PASS** digits=14 CPA+3Z |
+| browser listagem Empresas + cores Financeiro | **PASS** |
+| browser seletor/Editar/close | PARTIAL (overlays Chrome; handlers no bundle) |
+| rollback | `pre-spa-login-20261008-161558` |
+| backup | `pre-gate-e-20261008-154546.sql` sha256=`ceb97054…` |
+
+Evidência: `docs/vps/evidence/browser-spa-ui-677b1ab1-20261008.txt`.
+PR: https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/new/cursor/spa-ui-empresas-financeiro-clicks-392b
+Próximo: merge PR → validação humana seletor/Editar; PATCH `/api/v1/empresas` fica pendente (não criado sem autorização).
+
+## CURSOR — validação login API pós-secrets (2026-10-08)
+
+| Fase | Estado |
+|---|---|
+| implantado | `68c311cc` |
+| login API | **PASS** 200 (secrets Environment) |
+| CPA/3Z IDs | CPA=`cccccccc-…` · 3Z=`c2c2c2c2-…` (mesmo group) |
+| isolamento pedidos | **PASS** CPA 0 ≠ 3Z 3 |
+| sugestao-vinculo #113 | **PASS** 200 + mescla proibida |
+| browser UI Cadastros/Financeiro | superseded por seção `677b1ab1` acima |
+
+Evidência: `docs/vps/evidence/browser-api-login-68c311cc-20261008.txt`.
+
+## CURSOR — #113 Onda 3 sugestão vínculo (2026-10-08T15:09Z)
+
+| Fase | SHA |
+|---|---|
+| implementado | `502122bc` |
+| **integrado** | `68c311cc` MERGED #113 |
+| **implantado** | `68c311cc` VPS |
+| validado rota | `GET .../sugestao-vinculo` → **401** sem token (não 404) |
+| validado CPA/3Z browser | BLOCKED `ERP_DEV_LOGIN_*` |
+
+Evidência: `docs/vps/evidence/deploy-113-main-68c311cc-20261008.txt`. Rollback `pre-spa-login-20261008-150832`.
+Contém também #246 Financeiro UX + #245 nginx 404-all.
+
+## CURSOR — #246 integrado+implantado `64301fdb` (2026-10-08T15:01Z)
+
+| Fase | SHA |
+|---|---|
+| implementado | `3faa46ff` |
+| **integrado** | `64301fdb` MERGED #246 |
+| **implantado** | `64301fdb` VPS rebuild |
+| validado health/snapshots | sim |
+| validado CPA/3Z browser | BLOCKED `ERP_DEV_LOGIN_*` |
+
+Evidência: `docs/vps/evidence/deploy-246-main-64301fdb-20261008.txt`. Rollback `pre-spa-login-20261008-150055`.
+
+## CURSOR — Onda 3 sugestão vínculo #113 (2026-10-08)
+
+| Item | Valor |
+|---|---|
+| Branch | `cursor/comercial360-onda3-sugestao-vinculo-4a49` |
+| Base | main `64301fdb` (#246+#245 integrados) |
+| Escopo | `GET /api/v1/clientes/sugestao-vinculo` — documento no Grupo; sem mescla; sem CRM HTTP |
+| Testes | `runtime-onda3-cliente-sugestao-vinculo` |
+| ≠ | outbox · Legado · top-produtos · CRM canônico |
+
+## Comercial 360 / Onda 3 — sugestão de vínculo (2026-09-29)
+
+- Leitura `GET /api/v1/clientes/sugestao-vinculo` no `ClienteService` existente. Não cria cliente, não mescla e não abre CRM HTTP.
+- Grupo compartilha o mestre; outro grupo e cliente inativo devolvem `sem_match`. Sem `visualizar`, 403. Duplicata no create continua 409.
+- Auditoria `possible_duplicate` com documento mascarado. Teste `runtime-onda3-cliente-sugestao-vinculo.test.ts` PASS; regressão Central 360 4/4 PASS.
+- CRM canônico permanece BLOCKED. Sem migration, merge ou VPS.
+
+## CURSOR — #246 Financeiro scope + stale cancel (2026-10-08)
+
+| Fase | Estado |
+|---|---|
+| implementado | `cancelFinanceiroQueriesOnScopeSwitch` + reset CR/CP/Caixa/Cartões/Conciliação/Lote |
+| integrado | PR #246 (rebase main `dd6c211d`) — CI a correr |
+| implantado | **não** (aguardar merge) |
+| validado VPS browser | BLOCKED `ERP_DEV_LOGIN_EMAIL` + `ERP_DEV_LOGIN_PASSWORD` |
+
+Testes focados empresa-switch **7/7**. ≠ outbox/legado/#245.
+
+## CURSOR — fases #245 reconciliadas (2026-10-08T14:52Z)
+
+| Fase | SHA | Nota |
+|---|---|---|
+| implementado | `542be525` | nginx regex 404 |
+| **integrado** | `dd6c211d` | MERGED #245 → main |
+| **implantado** | `dd6c211d` | VPS rebuild pós-merge |
+| validado health/snapshots | sim | 404 `base44-local-*.json` |
+| validado CPA/3Z browser | **não** | secrets login ausentes |
+
+Evidência: `docs/vps/evidence/reconcile-245-main-vps-dd6c211d-20261008.txt`.
+Rollback: `pre-spa-login-20261008-145118`.
+
+## CURSOR — Cadastros ↔ Financeiro ↔ troca de empresa (2026-10-08)
+
+Agente: lote pós-deploy independente (≠ outbox / legado / #245 snapshots).
+
+| Item | Valor |
+|---|---|
+| Branch | `cursor/cadastros-financeiro-empresa-ux-392b` |
+| Base | main `fa868f82` (rebase) |
+| Gap | scope fraco Financeiro; seleção residual CR/CP; Caixa/Cartões/Conciliação/Liquidação lote; título "Sessão inválida" no login |
+| Fix | `buildFinanceiroQueryScopeKey` + reset títulos; wire CaixaCentral/Cartoes/Conciliacao/LiquidacaoEmLote; App título "Entrar no ERP" |
+| Testes | financeiro-empresa-switch-ux + launchpad + snapshot-guard → **18/18** focados |
+| PR | a publicar neste push |
+| Deploy VPS | **não** (código UX); runtime VPS = `542be525` (#245 nginx) |
+
+
+## CURSOR — deploy erp-dev `542be525` nginx 404-all (2026-10-08)
+
+| Fase | Estado |
+|---|---|
+| integrado | PR #245 (draft) |
+| **implantado** | **sim** — rebuild spa-login `542be525` |
+| snapshots | **404** todos `base44-local-*.json` (HTTPS) |
+| browser CPA/3Z | BLOCKED sem ERP_DEV_LOGIN_* |
+
+Evidência: `docs/vps/evidence/deploy-542be525-snapshot-404-all-20261008.txt`.
+
+## CURSOR — nginx 404 para todos base44-local-*.json (2026-10-08)
+
+Agente: validação pós-deploy erp-dev `85049afd` encontrou gap: só `snapshot`/`core-snapshot` retornavam 404; `clientes`/`produtos`/`empresas` ainda HTTP 200 + HTML SPA.
+
+| Item | Valor |
+|---|---|
+| Branch | `cursor/spa-snapshot-paths-404-all-392b` |
+| Gap | `try_files` mascarava ausência de dumps legados |
+| Fix | `location ~ ^/base44-local-[^/]+\.json$` → 404 JSON |
+| Testes | `public-snapshot-exposure-guard` **5/5** |
+| Deploy VPS | após merge/CI — rebuild web |
+
+**≠** lote Financeiro UX / outbox / legado.
+
+
+## COORDENAÇÃO CURSOR → LEGADO — implantado=`9a277011` (2026-10-08 pós-deploy)
+
+Chat: [ERP ZUCCARO - CODEX/CURSOR](bc-d973626e-1060-4071-a25a-6a549769392b)
+Agente Legado: [Legado: versão implantada](bc-4427c136-a373-5bb6-83b8-ffa135fdb2d9)
+PR: [#211](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/211)
+
+| Campo | Valor |
+|---|---|
+| **Versão efetivamente implantada em erp-dev** | **`9a277011`** (não mais NONE) |
+| Imagens | `erp-api-dev` / `erp-web-dev` rebuild **2026-10-08T13:34Z** |
+| Smoke VPS | health/ready/web **200** · `auth.mode=supabase_user` · meta **ERP-RUNTIME-08B** |
+| Snapshots JSON públicos | **AUSENTES** (SPA HTML fallback ~1958B; 0 arquivos no nginx) |
+| Contratos no destino | #231 snapshots · #226 Cadastros Organizacional · #225 Financeiro · #203/#237 outbox · #239 troca empresa · #242 acesso VPS canônico |
+| Main GitHub tip | pode estar à frente só em docs (ex. `f6ec95bc`); **runtime VPS = `9a277011`** |
+| Flags Legado | `importAuthorized=false` · sintético ≠ importação · **não** alterar vínculos empresariais · mapper #48 intocado |
+| Checksum 153440Z | **UNVERIFIED** neste Cloud |
+| Contagens REAIS backup | **0** processadas neste agente |
+
+**HUMAN_NEXT (Legado — PC com HD):** somente verifier host-local — sem re-export/CADESP/transferência; sem tratar teste sintético como importação:
+```bash
+bash scripts/legado/executar-verifier-host-local.sh
+# ou: --reports-dir "D:/BACKUP ERP ANTIGO - CODEX/04_REPORTS"
+```
+Colar só `PASTE_TO_GIT_HOST_*` + JSON do verifier.
+
+**#211:** `gh pr edit` costuma falhar neste token — Cursor/humano: título `legado: erp-dev implantado=9a277011 — verifier host-local`; corpo = tabela acima + flags + HUMAN_NEXT verifier.
+
+### Histórico — versão implantada=NONE (pré-deploy, obsoleto)
+Antes do rebuild 13:34Z a VPS ainda estava em NONE (SPA last-mod 2026-09-27; snapshots HTTP 200; deploy BLOCKED SSH/MCP). Superseded pela seção acima.
+
+## CURSOR — validação pós-deploy `9a277011` (2026-10-08)
+
+| Item | Resultado |
+|---|---|
+| Versão VPS | **`9a277011`** implantada |
+| health/ready/web | **200** |
+| HTTPS meta | RUNTIME-08B · supabase_user |
+| Snapshots JSON | **ausentes** (HTML fallback 1958B; 0 arquivos) |
+| Browser CPA/3Z | em andamento (agente) |
+| Defeito tratado | nginx passa a **404** nos paths legados (não mascarar com SPA) |
+| Parecer Codex | #236 `6581cfec` — APROVAR runbook (sem rewrite) |
+| Evidência | `docs/vps/evidence/validacao-pos-deploy-9a277011-20261008.txt` |
+
+
+## ACESSO VPS CANÔNICO (2026-10-08)
+
+Contrato: `docs/OPERACAO_DEV_VPS.md` § Acesso operacional Cursor/Codex.
+Secrets Environment: `ERP_DEV_VPS_SSH_PRIVATE_KEY` + `ERP_DEV_VPS_SSH_USER` (fora do Git).
+PubKey `erp-zuccaro-vps` + fingerprint documentados. Após operação VPS: HANDOFF + `docs/vps/evidence/` + push.
+
+## CURSOR — deploy erp-dev main `9a277011` (2026-10-08T13:35Z)
+
+| Fase | Estado |
+|---|---|
+| integrado | sim (main `9a277011`) |
+| **implantado** | **sim** — SPA/API rebuild em srv1982741 |
+| validado VPS (browser CPA/3Z) | **pendente** hard refresh + login real |
+| snapshots públicos JSON | **ausentes** (fallback HTML SPA; não os dumps) |
+
+- Backup: `pre-gate-e-20261008-133238.sql` · 845186 B · sha256 `1f1b55b2…` · evidence `docs/vps/evidence/pre-gate-e-backup-latest.txt`
+- Rollback: `erp-zuccaro-erp-api:pre-spa-login-20261008-133314` / `…-web:…`
+- Evidência: `docs/vps/evidence/deploy-main-9a277011-20261008.txt`
+- Contém: #231 #226 #225 #203 #237 #239
+
+**HUMAN_NEXT browser:** abrir https://erp-dev.cpaferroeaco.com.br/ com hard refresh → login → CPA/3Z → Cadastros Empresas → Financeiro.
+
+## CURSOR — UX troca de empresa fail-closed (2026-10-08)
+
+Agente: [Comercial UX empresa-switch](bc-5656ace2-6ada-57dc-87dd-81e7868ccc0c)
+PR: [#239](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/239) · tip pós-rebase main (#240)
+
+- Gap: troca de grupo/empresa fechava form sem zerar seleção em massa / isSaving / formKey.
+- Fix: `buildCadastroScopeSwitchReset` + effect `scopeKey` no VisualizadorUniversal.
+- Testes: `cadastros-empresa-edicao-load` **15/15** · CI SUCCESS.
+- ≠ outbox #237 / legado.
+
+## HISTÓRICO — Legado versão implantada=NONE (obsoleto) (2026-10-08)
+
+**Versão efetivamente implantada em erp-dev: NONE.** Main tem #231/#226/#225/#203/#237 no código; SPA last-mod 2026-09-27; snapshots HTTP 200; deploy BLOCKED (SSH/MCP). Legado: só verifier no PC com HD.
+
+## CODEX — Onda 15 outbox sem sucesso fake por omissão (2026-10-08)
+
+- #237 MERGED; parecer `docs/PARECER_CURSOR_OUTBOX_237_SHA_4dcc61b4.md`.
+
+## CURSOR — pacote frentes paralelas (2026-10-08)
+
+Chat: [ERP ZUCCARO - CODEX/CURSOR](bc-d973626e-1060-4071-a25a-6a549769392b)
+
+| Fase | Main (#231…#237) | Deploy erp-dev | Legado |
+|---|---|---|---|
+| integrado | **sim** | código em main | scripts |
+| implantado | **não** | **BLOCKED** SSH/MCP | não |
+| validado VPS | **não** | snapshots HTTP 200 | N/A |
+
+## CODEX — Onda 15 outbox sem sucesso fake por omissão (2026-10-08)
+
+- Default consumer `disabled`; #237 MERGED; parecer Cursor `docs/PARECER_CURSOR_OUTBOX_237_SHA_4dcc61b4.md`.
+
+## CODEX Comercial — follow-up #226/#203 (2026-10-07T20:50Z)
+
+Agente: [Comercial Cadastros Empresas](bc-55d5261f-d7a1-5e68-9b15-bd09a65ecb6a)
+
+| Item | Estado |
+|---|---|
+| #226 ⊇ #227/#228/#229 | **SIM** · visual≡save Organizacional · merge `6dfd39d2` |
+| #203 outbox | **MERGED** `2403586e` (tip `91675712`) · CI SUCCESS |
+| #227/#228/#229 | **arquivar** (conteúdo em #226); close negado à integration — HUMAN close |
+| Main | `2403586e` (#231+#226+#225+#233+#234+#203) |
+| Deploy erp-dev | ainda BLOCKED VPS MCP |
+
+## CODEX — #203 outbox rebase main pós-#226 (2026-10-07)
+
+| Campo | Valor |
+|---|---|
+| PR | https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/203 |
+| Base | main `5c81a542` (#231+#226+#225) |
+| Escopo | claim/lease outbox — ≠ Cadastros/Financeiro/Legado |
+| #226 | **MERGED** `6dfd39d2` / tip `5271da58` |
+| Pendência | publisher real BLOCKED |
+
+## LEGADO — follow-up verifier (2026-10-07T20:50Z)
+
+Agente: [Legado evidência ERP novo](bc-4427c136-a373-5bb6-83b8-ffa135fdb2d9)
+
+| Campo | Valor |
+|---|---|
+| Estado | **BLOCKED** — execução real não avançou |
+| Checksum | **UNVERIFIED** (`FOUND_EXPORT=NONE`) |
+| Tentativa Cloud | `executar-verifier-host-local.sh` exit 4 `LEGACY_HOST_REPORTS_DIR_NOT_FOUND` |
+| Host com backup | PC proprietário `D:\BACKUP ERP ANTIGO - CODEX\04_REPORTS` (não este Cloud) |
+| Workers | 0 · sem `usePrivateWorker` |
+| Contagens reais | **0** processadas |
+| Sintético (≠ efetivo) | staging 8→4/1/1/2 · vínculos 3/4 |
+| PR | [#211](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/211) tip remoto `66f0520f` |
+
+**HUMAN_NEXT (único bloqueio):** no PC com o HD → `bash scripts/legado/executar-verifier-host-local.sh` → colar saída sanitizada · ou `cursor worker start` nesse PC.
+
+Dados reais / credenciais: fora do GitHub.
+
+## TRÊS PACOTES — integrado em main (2026-10-07T20:45Z)
+
+Chat: [ERP ZUCCARO - CODEX/CURSOR](bc-d973626e-1060-4071-a25a-6a549769392b)
+Main tip: `e2c51d84` (#231 + #226 + #225).
+
+| Fase | #231 snapshots | #226 Cadastros | #225 Financeiro | Legado | erp-dev |
+|---|---|---|---|---|---|
+| implementado | sim | sim | sim | scripts/verifier | — |
+| revisado | sim | sim | parcial (fluxo real local) | UNVERIFIED cloud | — |
+| integrado | **MERGED** `c0efab11` | **MERGED** `6dfd39d2` | **MERGED** `e2c51d84` | — | código em main |
+| implantado | **não** | **não** | **não** | não | **BLOCKED** VPS MCP timeout; workers 0; sem SSH neste Cloud |
+| validado VPS | **não** — assets ainda HTTP 200 (~13.8MB / ~1.0MB) | **não** | **não** | N/A | RUNTIME-08B pré-promoção |
+| dados reais | — | — | — | **0** (BLOCKED host HD) | — |
+
+**Pendência concreta de implantar:** Hostinger VPS MCP `vps_virtual-machines_list` timeout (−32001); self-hosted workers = 0; sem chave SSH no ambiente Cloud. Autorização válida ≠ conexão efetiva.
+
+**Arquivar (não mergear):** #227, #228, #229. Lote indep. Comercial: #203. Auth local #230 ≠ Auth VPS.
+
+| Frente | Responsável | Próxima ação |
+|---|---|---|
+| CODEX Comercial | [bc-55d5261f](bc-55d5261f-d7a1-5e68-9b15-bd09a65ecb6a) | #203 outbox; confirmar arquive 227/8/9 |
+| CURSOR | este chat | desbloquear VPS (MCP/SSH/worker) → backup → build/promover main `e2c51d84` → validar CPA/3Z + financeiro + snapshots 404 |
+| CODEX Legado | [bc-4427c136](bc-4427c136-a373-5bb6-83b8-ffa135fdb2d9) | **BLOCKED** exit4 HD ausente; HUMAN_NEXT no PC com D: |
+
+## TRÊS PACOTES — pós-merge #231+#226 (2026-10-07)
+
+| Fase | #231 | #226 Cadastros | #225 Financeiro | Legado | erp-dev |
+|---|---|---|---|---|---|
+| implementado | sim | sim | launchpad + fluxo real | scripts | — |
+| revisado | sim | sim | parcial | UNVERIFIED cloud | — |
+| integrado | **MERGED** `c0efab11` | **MERGED** `6dfd39d2` | tip rebase (este) | — | parcial em main |
+| implantado | não | não | não | não | MCP timeout |
+| validado VPS | pendente | pendente | pendente | N/A | RUNTIME-08B; snapshots HTTP 200 |
+| dados reais | — | — | — | pendente host | — |
+
+Ordem restante: merge **#225** → deploy com backup/rollback. Arquivar #227/#228/#229.
+
+## CURSOR — Financeiro #225 rebase pós-#226 (2026-10-07)
+
+- Integra main com #231+#226. Launchpad + fluxo real multiempresa preservados.
+- Veredito: **APROVAR/merge #225** após CI tip. Validação erp-dev pendente (deploy BLOCKED MCP).
+
+## CURSOR — Financeiro #225 fluxo real (2026-10-07)
+
+- Teste `financeiro-contexto-fluxo-real`: ContaReceber isolada empresa A/B via localBase44.
+- Grant plano 15 cards + granular. **Não** equivale a validação erp-dev.
+
+## CODEX — coordenação #231 snapshots (2026-10-07)
+
+| Campo | Valor |
+|---|---|
+| Estado | **MERGED** `c0efab11` |
+| Guard | `tests/public-snapshot-exposure-guard.test.js` |
+| Histórico | runbook separado — sem rewrite |
+| erp-dev | ainda HTTP 200 nos snapshots até deploy |
+
+## CODEX — #226 Cadastros (2026-10-07)
+
+**MERGED** `6dfd39d2`. Gate só `Cadastros.Organizacional`. Arquivar #227/#228/#229.
+
+## CURSOR — Financeiro estrutura / launchpad RBAC (2026-10-06)
+
+Helper `canViewFinanceLaunchpadModule` + ModuleTabs Financeiro. 15 submódulos. Fail-closed.
+
+---
+
+## CODEX — #231 na base deste merge (2026-10-07)
+
+#231 snapshots já em main (`c0efab11`). Esta branch #203 só rebase/merge de base; sem tocar Cadastros/Financeiro/Legado.
+
+## CODEX — lote indep. Onda 15 outbox #203 (2026-10-07)
+
+| Campo | Valor |
+|---|---|
+| PR | https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/203 |
+| HEAD | tip pós-merge main (#231) · CI a confirmar |
+| Escopo | claim/lease outbox `produto.publicado` — arquivos **≠** Cadastros #226, Financeiro #225, Legado |
+| Testes | outbox claim unit **15/15** revalidado neste ciclo |
+| Paralelo | Cadastros #226 `5271da58`; #231 **MERGED** main `c0efab11` |
+| Pendência | publisher real BLOCKED; HUMAN merge #203 após #226 |
+| Branch coord | `cursor/comercial360-onda15-outbox-ready-cb6a` |
+
+## Comercial 360 / Onda 15 - claim in-memory serializado + Promise.all (2026-10-06)
+
+- `InMemoryProdutoRepository.claimPublicationEvents` serializado (paridade SKIP LOCKED).
+- Teste: `Promise.all` de dois claims → um ganha, outro vazio; outbox claim **15/15 PASS**.
+- Sem publisher real / VPS / tip-port candidata.
+- Branch `cursor/comercial360-onda15-outbox-claim-392b` (PR #203).
+
+## Comercial 360 / Onda 15 - limpeza outbox na troca de Empresa (2026-10-06)
+
+- `ProdutoRelationsDamSection`: sem `empresaId`/produto/view → limpa listas e métricas outbox (isolamento tenant).
+- Testes UI 11/11; outbox retry/idempotência focados 7/7. Publisher real BLOCKED.
+- Divisão: Cursor dono desta branch (#203); Comercial não edita midia/outbox aqui.
+
+## Comercial 360 / Onda 15 - PG concorrencia + consumidor prepared (2026-10-04)
+
+- Continuacao #203: E2E PG com claim concorrente (SKIP LOCKED), lease/executor antigo, retry→dead-letter, isolamento empresa/grupo e rollback de append.
+- Consumidor prepared (`produtoOutboxConsumer`): modes fake|disabled|external; external nunca simula sucesso (canal/credenciais/gate bloqueado).
+- Meta `outboxConsumerPrepared`; env documentado em `server/.env.example`.
+- Sem publisher real, VPS, Auth, tip-port.
+- Testes: outbox unit 14/14; PG outbox 4/4.
+
+## Comercial 360 / Onda 15 - projeção allowlisted no publisher fake (2026-10-02)
+
+- Continuacao: `buildProdutoCatalogProjection` + `assertSafeCatalogProjection` (sem custo/margem/ncm/URL assinada/tenant); emit nos repos in-memory/PG; FakeCatalogPublisher valida e falha fechado em campo proibido; meta `outboxCatalogProjection`.
+- Sem canal real, worker cron, VPS, Auth, migration.
+- Testes: outbox unit+HTTP 19/19; PG outbox/claim 3/3.
+- Branch `cursor/comercial360-onda15-outbox-claim-392b` (PR #203).
+- Publisher real/reconciliacao externa continuam bloqueados.
+
+## Comercial 360 / Onda 15 - closeout in-repo claim/lease (2026-10-02)
+
+- Escopo in-repo fechado neste checkpoint: claim/lease/confirm/fail/reprocess/discard, list/metrics com `produtoId`, recibo idempotente, batch fake+metrics, HTTP/client prepared, UI Produto V22, E2E PostgreSQL (incl. discard/filtro).
+- Sem worker cron, publisher real, Storage/Auth/VPS, reconciliacao de canal.
+- Branch `cursor/comercial360-onda15-outbox-claim-392b` (PR #203) HEAD apos push deste lote.
+- Proximo: gate externo (Auth/Storage/publisher) ou frente independente autorizada; nao tip-port.
+
+## Comercial 360 / Onda 15 - filtro produtoId + discard dead-letter (2026-10-02)
+
+- Continuacao: list/metrics aceitam `produtoId`; `POST .../outbox/:id/discard` move dead_letter→`cancelled` com RBAC `Cadastros.produto.descartar`; UI escopa metricas/dead-letter ao produto e expoe Descartar; catalogo owner atualizado.
+- Sem worker cron, sem canal real, sem VPS, sem migration.
+- Testes: outbox+owner 21/21; http-api-client + PIM UI 27/27.
+- Branch `cursor/comercial360-onda15-outbox-claim-392b` (PR #203).
+- Onda 15 in-repo de claim/lease/ops locais fechada para este checkpoint; publisher real/reconciliacao externa continuam bloqueados.
+
+## Comercial 360 / Onda 15 - UI prepared outbox no Produto V22 (2026-10-02)
+
+- Continuacao: secao existente `ProdutoRelationsDamSection` mostra metricas/dead-letter read-only e botao reprocessar com RBAC `reprocessar`; form passa `canReprocess`.
+- Sem worker cron, sem canal real, sem VPS, sem migration, sem tela paralela.
+- Testes: produto-pim-ui 11/11.
+- Branch `cursor/comercial360-onda15-outbox-claim-392b` (PR #203).
+- Onda 15 in-repo quase fechada para claim/lease/ops locais; publisher real e reconciliacao externa continuam bloqueados.
+
+## Comercial 360 / Onda 15 - metricas locais outbox (2026-10-02)
+
+- Continuacao: batch `process` devolve `metrics.{published,retry,dead_letter,durationMs}`; `GET /api/v1/produtos/outbox/metrics` com contagens por status (RBAC visualizar); client `outboxMetrics`; meta `outboxMetrics`.
+- Sem worker cron, sem canal real, sem VPS, sem migration.
+- Testes: outbox 18/18; http-api-client 16/16.
+- Branch `cursor/comercial360-onda15-outbox-claim-392b` (PR #203).
+- Proximo gap seguro in-repo: UI prepared da listagem/metricas no Produto existente, ou fechar Onda 15 in-repo (publisher real bloqueado).
+
+## Comercial 360 / Onda 15 - listagem read-only outbox/dead-letter (2026-10-02)
+
+- Continuacao: `GET /api/v1/produtos/outbox?status=&limit=&offset=` (RBAC `visualizar`, `Cache-Control: no-store`, sem payload integral); client `outboxList`; meta `outboxListRead`; helper de teste `listPublicationEventSummaries` preserva PIM.
+- Sem worker cron, sem canal real, sem VPS, sem migration.
+- Testes: outbox service+HTTP 18/18; http-api-client 16/16; PIM outbox 2/2.
+- Branch `cursor/comercial360-onda15-outbox-claim-392b` (PR #203).
+- Proximo gap seguro in-repo: metricas do batch fake ou UI prepared da listagem; publisher real continua bloqueado.
+
+## Comercial 360 / Onda 15 - PostgreSQL claim/confirm/reprocess (2026-10-02)
+
+- Continuacao: E2E PostgreSQL no suite R10 existente cobre claim tenant-scoped, fail→dead_letter, reprocess→pending, confirm + recibo `already_published`, reclaim de lease expirado e isolamento de empresa cruzada.
+- Sem worker cron, sem canal real, sem VPS, sem migration.
+- Teste focado: 1/1 PASS com DATABASE_URL.
+- Branch `cursor/comercial360-onda15-outbox-claim-392b` (PR #203).
+- Proximo gap seguro in-repo: metricas/observabilidade local do batch fake ou listagem dead-letter read-only; publisher real continua bloqueado.
+
+## Comercial 360 / Onda 15 - recibo idempotente de confirm (2026-10-02)
+
+- Continuacao: confirm de evento ja `published` devolve `receipt: already_published` sem reauditar; primeira transicao `receipt: confirmed`; FakeCatalogPublisher nao duplica eventId; meta `outboxConfirmIdempotent`.
+- Sem worker cron, sem canal real, sem VPS, sem migration.
+- Testes: outbox service+HTTP 16/16.
+- Branch `cursor/comercial360-onda15-outbox-claim-392b` (PR #203).
+- Proximo gap seguro in-repo: cobertura PostgreSQL claim/confirm/reprocess; publisher real e reconciliacao externa continuam bloqueados.
+
+## Comercial 360 / Onda 15 - reprocess dead-letter com RBAC proprio (2026-10-02)
+
+- Continuacao: `POST /api/v1/produtos/outbox/:eventId/reprocess` move `dead_letter` → `pending` preservando eventId/schemaVersion; RBAC `Cadastros.produto.reprocessar` (nao basta `publicar`); auditoria before/after + reason sanitizado; client `outboxReprocess`; meta `outboxDeadLetterReprocess`; acao no catalogo owner.
+- Sem worker cron, sem canal real, sem VPS, sem migration.
+- Testes: outbox+owner 16/16; http-api-client 16/16.
+- Branch `cursor/comercial360-onda15-outbox-claim-392b` (PR #203).
+- Proximo gap seguro in-repo: recibo idempotente local do publisher fake ou cobertura PostgreSQL de claim/reprocess; publisher real e reconciliacao externa continuam bloqueados.
+
+## Comercial 360 / Onda 15 - reclaim lease expirado + HTTP fail (2026-10-02)
+
+- Continuacao: teste de reclaim apos `lockedUntil` expirado (token antigo invalidado; confirm so com token novo); HTTP `POST .../outbox/:id/fail` agenda retry com lease valido.
+- Sem worker cron, sem canal real, sem VPS, sem migration.
+- Testes: outbox service+HTTP 10/10.
+- Branch `cursor/comercial360-onda15-outbox-claim-392b` (PR #203).
+- Proximo gap seguro in-repo: auditoria/RBAC de reprocessamento dead-letter ou recibo idempotente local; publisher real e reconciliacao externa continuam bloqueados.
+
+## Comercial 360 / Onda 15 - HTTP process + client prepared (2026-10-02)
+
+- Continuacao: `POST /api/v1/produtos/outbox/process`; client prepared `outboxClaim|Confirm|Fail|Process`; meta `outboxFakeBatch`; testes fail-publisher→retry e claim concorrente.
+- Sem worker cron, sem canal real, sem VPS.
+- Testes: outbox service+HTTP 8/8; http-api-client 16/16.
+- Branch `cursor/comercial360-onda15-outbox-claim-392b` (PR #203).
+
+## Comercial 360 / Onda 15 - batch fake publisher (2026-10-02)
+
+- Continuacao: `FakeCatalogPublisher` + `processOutboxBatch` (claim→publish fake→confirm/fail) no service existente. Sem rede, sem worker HTTP, sem canal real.
+- Testes outbox claim: 5/5 (service+HTTP+batch).
+- Branch `cursor/comercial360-onda15-outbox-claim-392b` (PR #203).
+
+## Comercial 360 / Onda 15 - claim/lease outbox produto.publicado (2026-10-02)
+
+- Objetivo: menor checkpoint seguro da Onda 15 sem worker externo — claim concorrente, confirm e fail/retry/dead-letter sobre `integration_events` existente (colunas 018), lease token derivado (sem migration nova).
+- Reutilizado: `appendPublicationEvent`, `locked_until`/`attempts`/`next_attempt_at`/`dead_letter_at`, RBAC `publicar`, auditoria `IntegrationEvent`.
+- HTTP prepared: `POST /api/v1/produtos/outbox/claim|.../confirm|.../fail`; meta `produto.outboxClaimLease`. Sem publicacao externa, sem VPS.
+- Testes: runtime10-produto-outbox-claim + pim 36/36.
+- Branch `cursor/comercial360-onda15-outbox-claim-392b`.
+
+## Primeira senha do proprietário — candidato PASSWORD (2026-09-27)
+
+- Review automatizada #99 no HEAD39d3b905 apontou dois defeitos verificáveis, corrigidos no candidato seguinte: exigir admin em escopo GROUP e todas as permissões do arquivo canônico, rejeitando wildcard; resposta PUT 2xx ilegível/divergente fica auditada como unconfirmed e bloqueia retry. Testes incluem perfil rebaixado/empresa/permissões incompletas e JSON truncado. Revisão Cursor e CI do novo HEAD continuam obrigatórias; nenhuma redefinição executada.
+
+- Proprietário informou nunca ter definido/recebido senha. Leitura sanitizada DEV: conta única confirmada, senha existente, perfil GROUP/admin já vinculado; login real ainda NÃO concluído. #98 implantada em main9ed1a30e com API/SPA prontas, banco001–024 e backups/rollback preservados.
+- Melhoria do script existente: modo PASSWORD reutiliza Auth/perfil/tenant conferidos, backup e identidade efetiva. GET administrativo verifica ID/e-mail confirmado antes de PUT password; nenhuma conta/empresa/grant novo nem troca de API/SPA/3080.
+- Entrada e confirmação da nova senha exclusivamente pelo proprietário em TTY privada no Web Console, sem eco, export, argv, arquivo ou logs. Auditoria registra intenção antes da operação e resultado sem PII/credencial. Falha ambígua exige inspeção; não há retry nem rollback automático de Auth. Backup integral permanece privado; não restaurar credencial antiga desconhecida cegamente.
+- Testes exercitam código real com falhas de identidade/tenant/perfil, auditoria anterior/posterior e transporte. CI e revisão independente Cursor obrigatórias antes de merge/execução. Só concluir após login real, ambas empresas, Comercial e Configurações; canais OFF.
+
+## REVISÃO CURSOR — divisão Codex implementa / Cursor revisa (2026-09-27)
+
+Papel Cursor: revisão independente; **sem** implementação paralela do incidente de acesso; **sem** editar branches Codex.
+
+### P1 Acesso — #95 / script na main (`deploy-owner-access-incidente.sh`)
+
+| ID | Sev. | Tema | Achado |
+|---|---|---|---|
+| A1 | Alta | Pré-auditoria | Script muta groups/empresas/Auth/rebuild **sem** fingerprint do DB ligado à API 3080 nem inventário sanitizado prévio. |
+| A2 | Alta | Duplicidade | `ON CONFLICT` nos UUIDs do seed A **renomeia** tenant sintético para Grupo CPA/CPA/3Z; risco de colisão semântica se já houver outro CPA ou se Gate D depender dos nomes DEV. |
+| A3 | Alta | Senha | `OWNER_PASS` no `curl`/histórico; `set -a; source .env` exporta service_role ao ambiente. Sem `unset` pós-uso. Não há eco da senha em `tee` (positivo). |
+| A4 | Média | Backup | Backup de profiles no provision; falta backup de groups/empresas antes do rename. |
+| A5 | Média | 3080/rollback | Rebuild via `spa-login-rebuild` preserva 3080 se `ERP_DOCKER_NETWORK` definido; rollback sem rede já falhou na VPS. |
+
+**Veredito P1:** não reexecutar cego na VPS até Codex abrir **nova PR** com: auditoria read-only → decisão → mutação; sem rename silencioso; senha endurecida; backup groups/empresas; evidência sanitizada. Acesso **não** resolvido sem teste humano no browser.
+
+Comentário na PR GitHub: **BLOCKED** (API `addComment` / ManagePullRequest sem permissão neste agente). Achados ficam neste STATUS + chat.
+
+### P2 Omnicanal — #92
+
+| ID | Sev. | Achado |
+|---|---|---|
+| B1 | Bloqueante | PR declara NÃO APTA (gates #51/#52/#53, 025 NOT NULL, grants/policies). |
+| B2 | Bloqueante | 033 RLS company exige destino empresarial nos produtores. |
+| B3 | Alta | Merge cumulativo #68–#90 sem fechar bases canônicas. |
+
+**Veredito P2:** **não mergear #92** agora. Revisar #93 só após #92 aprovável. Canais OFF.
+
+### Estado VPS (última evidência humana)
+Auth owner criada (`owner_auth_count_after=1`); provision bloqueado por placeholder UUID; `unset` + re-run pendente **após** PR Codex corrigir A1–A5. Cursor não aplica VPS neste papel.
+
+## INCIDENTE — OWNER_GROUP_ID placeholder (2026-09-27T10:44Z)
+
+| Achado | Valor |
+|---|---|
+| Erro | `BLOCKED: OWNER_GROUP_ID_invalid_uuid` + SQL `invalid input syntax for type uuid: "<uuid-grupo-cpa>"` |
+| Causa | Variável de shell `OWNER_GROUP_ID='<uuid-grupo-cpa>'` de paste antigo (placeholder), sobrescreveu o UUID real |
+| Auth owner | `owner_auth_create=YES` / `owner_auth_count_after=1` — Auth criada; falta só provision+rebuild |
+| Correção | Script ignora placeholders; use `unset` + re-executar |
+
+### PASTE imediato (sem placeholders)
+
+```bash
+cd /opt/erp-zuccaro
+git fetch origin main && git checkout --detach origin/main
+unset OWNER_GROUP_ID OWNER_EMPRESA_ID EMPRESA_3Z_ID
+# OWNER_PASS já pode existir; Auth do owner já foi criada — pode omitir se count=1
+CONFIRM_OWNER_ACCESS_DEPLOY=YES GIT_REF=HEAD ERP_DOCKER_NETWORK=supabase_default \
+  bash scripts/vps/deploy-owner-access-incidente.sh
+```
+
+Se pedir `OWNER_PASS` de novo, use a mesma senha do login (mín. 8). Não cole senha no chat.
+
+## INCIDENTE ACESSO — evidência VPS 10:40Z (2026-09-27)
+
+| Achado | Valor |
+|---|---|
+| `expected_group_present` | **false** — Grupo CPA **não existia** no Postgres |
+| `expected_companies_active` | **0** — CPA ferro e aço / 3Z ausentes |
+| `auth_other_accounts` | **0** — **não há Auth do proprietário**; só conta synth |
+| Script deploy | **No such file** — faltou `git checkout --detach origin/main` após fetch |
+| Rollback | incompleto sem `ERP_DOCKER_NETWORK` — **não use rollback**; siga deploy à frente |
+
+### PASTE_VPS corrigido (obrigatório nesta ordem)
+
+```bash
+cd /opt/erp-zuccaro
+# 1) Trazer o script para o disco (fetch sozinho NÃO atualiza arquivos)
+git fetch origin main
+git checkout --detach origin/main
+test -f scripts/vps/deploy-owner-access-incidente.sh || { echo MISSING_SCRIPT; exit 1; }
+echo "tip=$(git rev-parse --short HEAD)"
+
+# 2) Deploy: cria Grupo CPA + empresas, Auth owner (OWNER_PASS), RBAC, rebuild
+# Defina OWNER_PASS com a senha que você usará no login (mín. 8). Não cole a senha no chat.
+CONFIRM_OWNER_ACCESS_DEPLOY=YES GIT_REF=HEAD ERP_DOCKER_NETWORK=supabase_default \
+  OWNER_PASS='…sua_senha…' \
+  bash scripts/vps/deploy-owner-access-incidente.sh
+```
+
+Prova esperada no final (sanitizada): `group_cpa=true`, `empresas_ativas=2`, `owner_admin=1`, `synth_admin=0`, `main_tip=…`.  
+Browser: **Sair** → login com e-mail proprietário + mesma senha → seletor Grupo CPA / CPA ferro e aço / 3Z → Comercial + Configurações.
+
+## INCIDENTE ACESSO OWNER — harden + deploy (2026-09-27)
+
+| Etapa | Resultado |
+|---|---|
+| **#91 merge** | **SIM** `4daad5f9` (seletor + logout) |
+| **Revisão HEAD** | API: admin/grupo → só empresas **Ativas do `group_id` do perfil**; perfil com `empresa_id` → só essa. Sessão: refresh Bearer obrigatório; login passa `empresas[]`; troca de empresa rejeita UUID fora da lista; `auth.me`/UserContext revalidam no BFF (não aceitam identidade fabricada só no browser). |
+| **Harden PR** | **#94** mesclada em `main` `022e4714` + script `scripts/vps/deploy-owner-access-incidente.sh` |
+| **CI main #91** | **SUCCESS** @ merge `4daad5f9` |
+| **CI main harden** | em validação pós `022e4714` |
+| **Deploy VPS** | **BLOCKED neste agente** — sem SSH/Hostinger MCP/workers. Requer paste humano abaixo. |
+| **Prova SHA/digest VPS** | **PENDENTE** (após paste) |
+| **API Grupo CPA + CPA/3Z p/ owner** | **PENDENTE** (após paste) |
+| **Logout→login→empresas→Comercial/Config** | **PENDENTE** validação humana pós-deploy |
+
+### PASTE_VPS — incidente (backup/rollback embutidos no rebuild)
+
+```bash
+cd /opt/erp-zuccaro
+git fetch origin main
+CONFIRM_OWNER_ACCESS_DEPLOY=YES GIT_REF=origin/main \
+  bash scripts/vps/deploy-owner-access-incidente.sh
+# Rollback se health falhar: CONFIRM_SPA_LOGIN_ROLLBACK=YES bash scripts/vps/spa-login-rollback-api-web.sh
+```
+
+Depois no browser: **Sair** → login `vinicius.zuccaro@gmail.com` → seletor Grupo CPA / CPA ferro e aço / 3Z LTDA → Comercial + Configurações. Rodapé **não** pode ser Gate D Synth.
+
+## ACESSO — Cadastros Gerais local ≠ Postgres (2026-09-27)
+
+| Campo | Valor |
+|---|---|
+| **Sintoma** | Login “novo” ainda como **Gate D Synth Actor**; seletor mostra nomes de teste (DEV/TESTE), não Grupo CPA / CPA ferro e aço / 3Z; alert “sem acesso a este grupo”; módulos negados |
+| **Causa** | Em modo HTTP, grupo/empresa vêm do **Postgres** (seed Gate D: Grupo/Empresa DEV sintéticos). **Cadastros Gerais** do browser grava no **localBase44** (IndexedDB) — não alimenta o seletor HTTP. Conta synth ≠ proprietário. |
+| **Ação VPS** | (1) Renomear/garantir tenant CPA no Postgres; (2) provisionar owner + demote synth; (3) rebuild `main` com #91; (4) **Sair** e login com e-mail real |
+
+### PASTE_VPS — alinhar nomes CPA + owner + rebuild
+
+```bash
+cd /opt/erp-zuccaro
+git fetch origin main && git checkout --detach origin/main
+echo "tip=$(git rev-parse --short HEAD)"
+
+# Ver o que existe hoje:
+docker exec -i supabase-db psql -X -U postgres -d postgres -At <<'SQL'
+SELECT 'group=' || id || '|' || nome_do_grupo FROM groups ORDER BY nome_do_grupo;
+SELECT 'empresa=' || id || '|' || COALESCE(nome_fantasia,razao_social) || '|g=' || group_id
+FROM empresas WHERE status='Ativa' ORDER BY 1;
+SQL
+
+# Se só houver seed sintético A (aaaaaaaa… / cccccccc… / c2c2c2c2…), alinhar NOMES
+# (sem CNPJ real). Ajuste os UUIDs se a consulta acima for diferente.
+docker exec -i supabase-db psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 <<'SQL'
+UPDATE groups SET nome_do_grupo = 'Grupo CPA', updated_at = timezone('utc', now())
+ WHERE id = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+UPDATE empresas SET
+  razao_social = 'CPA FERRO E ACO LTDA',
+  nome_fantasia = 'CPA ferro e aço',
+  updated_at = timezone('utc', now())
+ WHERE id = 'cccccccc-cccc-4ccc-8ccc-cccccccccccc';
+UPDATE empresas SET
+  razao_social = '3Z LTDA',
+  nome_fantasia = '3Z LTDA',
+  updated_at = timezone('utc', now())
+ WHERE id = 'c2c2c2c2-cccc-4ccc-8ccc-c2c2c2c2c2c2';
+SQL
+
+export OWNER_GROUP_ID='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
+export OWNER_EMPRESA_ID='cccccccc-cccc-4ccc-8ccc-cccccccccccc'
+
+CONFIRM_OWNER_ADMIN_PROFILE=YES \
+  OWNER_EMAIL='vinicius.zuccaro@gmail.com' \
+  DEMOTE_SYNTH=YES \
+  bash scripts/vps/provision-owner-admin-profile.sh
+
+CONFIRM_SPA_LOGIN_REBUILD=YES ERP_DOCKER_NETWORK=supabase_default GIT_REF=HEAD \
+  bash scripts/vps/spa-login-rebuild-api-web.sh
+```
+
+No browser: clicar **Sair** → login com **vinicius.zuccaro@gmail.com** (não Gate D). O canto inferior esquerdo deve mostrar **Vinicius Zuccaro**, não Gate D Synth. Seletor: Grupo CPA + CPA ferro e aço + 3Z LTDA.
+
+## ACESSO #91 — mesclado na main; aguarda deploy VPS (2026-09-27)
+
+| Campo | Valor |
+|---|---|
+| **Merge main** | **SIM** `4daad5f9` (PR #91 — seletor empresas + logout HTTP) |
+| **CI main** | em validação pós-merge |
+| **SHA ativo VPS** | **ainda NÃO** — build antigo explica seletor vazio após login novo |
+| **Login proprietário** | **PENDENTE** após paste abaixo |
+
+### PASTE_VPS #91 — rebuild + vincular proprietário (colar no SSH da VPS)
+
+```bash
+cd /opt/erp-zuccaro
+git fetch origin main
+git checkout --detach origin/main
+git merge-base --is-ancestor 4daad5f9 HEAD || { echo "BLOCKED: main sem merge #91"; git rev-parse HEAD; exit 1; }
+echo "main_tip=$(git rev-parse --short HEAD)"
+
+# 1) Descobrir UUIDs reais (Grupo CPA / empresas) — sem imprimir token:
+docker exec -i supabase-db psql -X -U postgres -d postgres -At <<'SQL'
+SELECT 'group=' || id || '|' || nome_do_grupo FROM groups ORDER BY nome_do_grupo;
+SELECT 'empresa=' || id || '|' || COALESCE(nome_fantasia, razao_social) || '|group=' || group_id
+FROM empresas WHERE status = 'Ativa' ORDER BY nome_fantasia NULLS LAST, razao_social;
+SQL
+
+# 2) Substitua os UUIDs abaixo pelos da consulta (Grupo CPA + uma empresa, ex. CPA ferro e aço):
+export OWNER_GROUP_ID='<uuid-grupo-cpa>'
+export OWNER_EMPRESA_ID='<uuid-cpa-ferro-e-aco>'
+
+CONFIRM_OWNER_ADMIN_PROFILE=YES \
+  OWNER_EMAIL='vinicius.zuccaro@gmail.com' \
+  DEMOTE_SYNTH=YES \
+  bash scripts/vps/provision-owner-admin-profile.sh
+
+# 3) Rebuild API + SPA com o código da main (seletor + logout):
+CONFIRM_SPA_LOGIN_REBUILD=YES ERP_DOCKER_NETWORK=supabase_default GIT_REF=HEAD \
+  bash scripts/vps/spa-login-rebuild-api-web.sh
+
+docker inspect -f 'name={{.Name}} image={{.Config.Image}} id={{.Id}}' erp-api-dev erp-web-dev
+curl -sS http://127.0.0.1:3080/api/v1/meta | python3 -c 'import sys,json;m=json.load(sys.stdin);print(m.get("runtime"), (m.get("auth") or {}).get("mode"))'
+```
+
+Depois no navegador **novo**: abrir erp-dev → login com a conta real → confirmar Grupo CPA, CPA ferro e aço e 3Z LTDA no seletor → abrir Comercial.
+
+## ACESSO — logout travado sem empresa (2026-09-27)
+
+| Campo | Valor |
+|---|---|
+| **Problema** | Usuário sem empresa/bloqueado não consegue sair (botão Sair só limpava sessão local e não voltava ao login) |
+| **Correção** | `AuthContext.logout` + `auth.logout` HTTP limpam Bearer e recarregam `/`; Layout usa `useAuth().logout`; botão **Sair** no header; escape **Sair e entrar com outra conta** nas telas GuardRails / banner sem empresa |
+| **Workaround imediato (antes do deploy)** | No console do browser em `erp-dev`: `localStorage.removeItem('base44_access_token'); localStorage.removeItem('erp_runtime_scope'); location.assign('/');` |
+| **PR** | #91 |
+
+## ACESSO — seletor de empresas vazio + GuardRails (2026-09-27)
+
+| Campo | Valor |
+|---|---|
+| **Problema** | Dropdown EMPRESA vazio; banner “selecione empresa”; tela “Acesso necessário”; usuário ainda como Gate D Synth Actor |
+| **Causa** | (1) Sessão HTTP só colocava 0–1 empresa em `empresas_vinculadas` e espelhava stub “Empresa ERP DEV”, sem listar Postgres. (2) `createHttpHybridClient` reutilizava `auth.isAuthenticated` local → GuardRails falhava com sessão Bearer válida. |
+| **Correção** | `GET/POST /api/v1/auth/session` devolve `group_name` + `empresas[]` do grupo; SPA espelha nomes reais; `buildHttpSessionUser` preenche vínculos; hybrid client usa auth HTTP; auto-seleciona 1ª empresa no boot. |
+| **Testes** | `server/tests/auth-session-password.test.ts` 3/3; `tests/erp-http-session.test.js` 13/13; `tsc` server OK |
+| **Deploy** | Após merge: rebuild SPA+API na VPS; **logout** do synth; **login** com a conta proprietária; validar Grupo CPA + CPA ferro e aço + 3Z LTDA no seletor |
+
+## INTEGRAÇÃO MAIN — registro separado (2026-09-27T09:55Z)
+
+Campos **separados** (não misturar):
+
+| Campo | #45 acesso | #46 alçada | #47 margem | #49 à vista |
+| --- | --- | --- | --- | --- |
+| **Merge em `main`** | SIM `da6fc9f0` | SIM `f98f2987` | SIM `b6897724` (tip `a261790d` ancestral) | SIM `534743de` (tip `ef72c4bd` ancestral) |
+| **CI da `main` após merge** | SUCCESS @ `da6fc9f0` | SUCCESS @ `f98f2987` | SUCCESS @ `b6897724` | SUCCESS @ `534743de` |
+| **SHA ativo na VPS** | **NÃO** — deploy ainda não executado | N/A código-only | N/A | N/A |
+| **Teste login proprietário** | **PENDENTE** (humano: logout/login + config + empresas) | N/A | N/A | N/A |
+
+Main tip após lote de merges: **`534743de`** (+ docs `4b78b9ec`+). Sem novas PRs empilhadas nesta janela. Codex: revisão cruzada dos merges + organizar #68–#89 sobre #50–#67.
+
+### PASTE_VPS #45 — deploy controlado (humano; NÃO executado pelo agente)
+
+Pré-requisitos: `OWNER_GROUP_ID` + `OWNER_EMPRESA_ID` reais; backup/rollback tags; Web Console VPS.
+
+```bash
+cd /opt/erp-zuccaro
+git fetch origin main
+git checkout --detach origin/main
+# Exige lote #45–#49 na árvore (merge tip 534743de); tip pode ser docs posterior.
+git merge-base --is-ancestor 534743de HEAD || { echo "BLOCKED: main sem merge #49 (534743de)"; git rev-parse HEAD; exit 1; }
+echo "main_tip=$(git rev-parse --short HEAD) lote_min=534743de"
+
+# Registrar ANTES (colar no STATUS — sem tokens):
+docker inspect -f '{{.Name}} {{.Id}} {{.Config.Image}}' erp-api-dev erp-web-dev 2>/dev/null || true
+
+export OWNER_GROUP_ID='<uuid>' OWNER_EMPRESA_ID='<uuid>'
+CONFIRM_OWNER_ADMIN_PROFILE=YES OWNER_EMAIL='vinicius.zuccaro@gmail.com' DEMOTE_SYNTH=YES \
+  bash scripts/vps/provision-owner-admin-profile.sh
+
+CONFIRM_SPA_LOGIN_REBUILD=YES ERP_DOCKER_NETWORK=supabase_default GIT_REF=HEAD \
+  bash scripts/vps/spa-login-rebuild-api-web.sh
+
+# Registrar DEPOIS + SHA ativo VPS:
+docker inspect -f 'name={{.Name}} image={{.Config.Image}} id={{.Id}}' erp-api-dev erp-web-dev
+curl -sS http://127.0.0.1:3080/api/v1/meta | python3 -c 'import sys,json;m=json.load(sys.stdin);print("runtime",m.get("runtime"));print("auth",(m.get("auth") or {}).get("mode"));print("pwd",(m.get("authSession") or {}).get("passwordLoginPath"))'
+```
+
+Rollback: `CONFIRM_SPA_LOGIN_ROLLBACK=YES bash scripts/vps/spa-login-rollback-api-web.sh`
+
+Após paste: proprietário testa logout/login, configurações e empresas. Só então marcar **Implantado** + **Login OK**.
+
+## #49 STATUS REAL — à vista libera desconto (rebase sobre #47) (2026-09-26T22:16Z)
 
 | Etapa | Estado |
 | --- | --- |
-| Implementado | **SIM** — backfill ORCAMENTO + 23505 canal antes de converted |
-| Testado | **SIM** — service + HTTP + migration order |
-| CI | **SIM** @ `55fc45a0` frontend+backend SUCCESS |
+| Implementado | **SIM** — `comercialCondicaoAvistaPolicy` + porta `alcadaConfig` + segregação #46 |
+| Testado | **SIM** — 36/36 (`desconto-alcada*` + `margem*` + `condicao-avista*`) |
+| CI | **PENDENTE** |
 | Mesclado | **NÃO** |
-| Implantado VPS | **NÃO** (migration 025 só após gate) |
+| Implantado | **N/A** |
 
-## Comercial 360 / Onda 5 - origem/canal/idempotency no Pedido (2026-09-26T20:50Z)
+## Comercial 360 / Onda 2 - condição à vista (rebase #49) (2026-09-26T22:16Z)
 
-- Branch `cursor/comercial360-onda5-pedido-origem-392b` (base `main`; PR #50).
-- Campos aditivos no Pedido canônico: `origem`, `canal`, `external_id`, `idempotency_key`.
-- Backfill: pedidos com `orcamento_id` → `origem=ORCAMENTO` **antes** de DEFAULT/NOT NULL MANUAL.
-- Catch de convert: `rethrowChannelConflict` antes de `ORCAMENTO_ALREADY_CONVERTED` (ambos 23505).
-- Sem módulo paralelo; reutiliza Pedido 017. Migration **não** aplicada em VPS neste lote.
+- Branch `cursor/comercial360-onda2-avista-392b` empilhada sobre `origin/cursor/comercial360-onda2-margem-392b` (`a261790d`).
+- Cherry-picks: `2a37c353` feat à vista · `59857100` alcadaConfig/422 · `ce420fc4` testes segregação.
+- À vista = parcelas ativas com `dias === 0`. Liberação de alçada **somente** com `avistaLiberaDescontoSemAprovar === true` (fail-closed sem config).
+- Mantém segregação #46 (outro aprovador; à vista **dispensa** alçada, não autoaprova). Valida `ORCAMENTO_DESCONTO_INVALIDO` antes da isenção.
+- Margem CostPort (#47) preservada. Sem UI omnicanal.
+- Testes: `comercial-condicao-avista*.ts` + desconto/margem — **36/36 PASS**.
+
+## INTEGRAÇÃO MAIN — registro separado (2026-09-27T09:45Z)
+
+| Item | #45 | #46 | #47 | #49 |
+| --- | --- | --- | --- | --- |
+| Merge em `main` | **SIM** `da6fc9f0` | **SIM** `f98f2987` | em andamento | pendente |
+| CI da `main` após merge | **SUCCESS** @ `da6fc9f0` | **SUCCESS** @ `f98f2987` | pendente | pendente |
+| SHA ativo na VPS | **NÃO** | N/A | N/A | N/A |
+| Teste login proprietário | **PENDENTE** (humano) | N/A | N/A | N/A |
+
+Ordem: #45 → #46 → #47 → #49. Deploy #45 controlado só após este lote + IDs humanos.
+
+## #47 STATUS REAL — alçada margem (CostPort) (2026-09-26T20:40Z)
+
+| Etapa | Estado |
+| --- | --- |
+| Implementado | **SIM** — `costPort` no createApp + auditoria approve com avaliação |
+| Testado | **SIM** — 11/11 unit · 4/4 HTTP (wiring createApp, sem mutar service.costs) |
+| CI | **PENDENTE** @ `280629b5` |
+| Re-review Codex | **PENDENTE** (fechamento funcional: wiring + audit) |
+| Mesclado | **NÃO** (base #46 ainda aberta) |
+| Implantado VPS | **N/A** |
+
+Pilha Onda 2: #46 desconto → #47 margem → #49 à vista. Legado prep #48 (sem HD). #45 acesso: scripts P1 corrigidos em `af8fafd5`; **implantado BLOCKED** (humano VPS + re-login).
+
+## Comercial 360 / Onda 2 - alçada de margem mínima (2026-09-26T17:45Z)
+
+- Branch `cursor/comercial360-onda2-margem-392b` (empilhada sobre #46; PR própria).
+- Custo **não** está no Produto MASTER DATA (`PRODUTO_FORBIDDEN_OPERATIONAL_FIELDS`). Porta opcional `ComercialCostPort`: ausente/null → **não inventa** custo (skip); stub/porto real → líquido vs custo com comparação inteira em micros; abaixo da mínima (default 0 bps = não vender abaixo do custo) exige `Comercial.{orcamento|pedido}.aprovar`.
+- Fail-closed 403 `MARGEM_ALCADA_DENIED`. Sem migration, rota ou módulo paralelo. Defaults fail-closed; sem percentuais de negócio inventados.
+- Testes: `comercial-margem-alcada.test.ts` + `comercial-margem-alcada-http.test.ts` (create Orçamento/Pedido + update com custo mutável).
+- #46: segregação desconto (outro aprovador + audit `approve` + catch só `PERMISSION_DENIED`) no onto; **mesclado NÃO**. #45: acesso owner — **implantado NÃO** (depende humano VPS + re-login).
+- Próximo Onda 2 após merge desta frente: condições/parcelas/promoções ou inventário legado sintético (HD indisponível).
+
+## #45 MERGE — acesso owner (2026-09-27T09:35Z)
+
+| Etapa | Estado |
+| --- | --- |
+| Implementado | **SIM** |
+| Mesclado em `main` | **SIM** — merge `da6fc9f0` (HEAD branch `48aaa4dc`) |
+| CI da `main` | **SUCCESS** @ `da6fc9f0` |
+| SHA ativo na VPS | **NÃO** |
+| Teste login proprietário | **PENDENTE** |
+
+## #46 STATUS REAL — alçada desconto (2026-09-26T22:20Z)
+
+| Etapa | Estado |
+| --- | --- |
+| Implementado | **SIM** — P1 segregação (outro aprovador + audit `approve`) + P2 catch só `PERMISSION_DENIED` |
+| Testado | **SIM** — 14/14 alcada unit+HTTP (autoaprovação 403; timeout → 500 não mascarado) |
+| CI | **PENDENTE** neste HEAD |
+| Re-review Codex | **PENDENTE** — bloqueios discussion_r4112240714 / r4112240716 |
+| Mesclado | **NÃO** |
+| Implantado VPS | **N/A** |
+
+Fluxo canônico: create com desconto acima da livre → 403 mesmo com `aprovar` (sem autoaprovação). Update/convert: ator com `aprovar` ≠ criador (audit create) + log `approve`. Falha operacional RBAC propaga (não vira `DESCONTO_ALCADA_DENIED`).
+
+
+## #46 STATUS REAL — alçada desconto (2026-09-26T17:30Z)
+
+| Etapa | Estado |
+| --- | --- |
+| Implementado | **SIM** — HEAD `4d0c50f7` |
+| Testado | **SIM** — 9/9 alcada unit+HTTP |
+| CI | **SIM** (frontend+backend SUCCESS nos checks do PR) |
+| Re-review Codex | **SIM** — aprovação técnica no delta P1; merge aguarda gates |
+| Mesclado | **NÃO** |
+| Implantado VPS | **N/A** (somente código/CI; sem deploy deste PR) |
+
+## Comercial 360 / Onda 2 - alçada P1 truncamento <1 bp (2026-09-26T17:20Z)
+
+- Achado Codex no HEAD `9415094f`: `descontoBps` truncava BigInt → desconto 0.01/1000 (0.1 bp) passava com alçada 0.
+- Fix: comparação inteira `descontoMicros * 10000n > subtotalMicros * lim` em `descontoExcedeAlcadaLivre`.
+- Testes: regressão unitária + HTTP create/update/convert sem `aprovar` → 403 exact + sem persistência (9/9 PASS).
+- Pedido Codex: re-revisar novo HEAD. #45 permanece independente (acesso).
+
+## Comercial 360 / Onda 2 - alçada HTTP exact DESCONTO_ALCADA_DENIED (2026-09-26T17:15Z)
+
+- Avanço #46 (branch separada; não bloqueia #45): teste HTTP exacto Orçamento/Pedido — criador sem `aprovar` → **403** `{ code: DESCONTO_ALCADA_DENIED }`; aprovador → 201.
+- Arquivo: `server/tests/comercial-desconto-alcada-http.test.ts` (5/5 com unitários).
+- Próximo Onda 2 nesta branch: margem/custo sensível (permissão própria), após re-review Codex da alçada.
+
+## Comercial 360 / Onda 2 - alçada de desconto (2026-09-26T16:40Z)
+
+- Branch `cursor/comercial360-onda2-alcada-desconto-392b` (separada da #45).
+- Política pura `comercialDescontoAlcadaPolicy`: desconto > alçada livre (0 bps) exige `Comercial.{orcamento|pedido}.aprovar`.
+- Orçamento/Pedido create/update/convert aplicam a regra após snapshot de preço; fail-closed 403 `DESCONTO_ALCADA_DENIED`.
+- Sem módulo paralelo; reutiliza agregados e RBAC existentes. UI `AprovacaoDescontos*` permanece a superfície legada.
+- Testes: alcada 3/3 + orc/ped service/http/onda2 — PASS.
+- #45 segue com RBAC owner explícito (implantação VPS após re-review Codex).
+
+## #45 STATUS REAL — acesso owner (2026-09-27T00:00Z)
+
+| Etapa | Estado |
+| --- | --- |
+| Implementado (código) | **SIM** — + restore usa `empresa_id` do perfil (não preferência local revogada) |
+| Testado (local) | **SIM** — erp-http-session 13/13 (A→B + fallback cruzado) |
+| CI | **PENDENTE** neste HEAD |
+| Re-review Codex | **PENDENTE** — P2 tenant local revogado |
+| Mesclado em `main` | **NÃO** |
+| Implantado VPS | **NÃO** — só após Codex OK + IDs humanos + logout/login real |
+
+`resolveRefreshEmpresaId`: vínculo explícito do perfil prevalece; perfil de Grupo só preserva preferência autorizada no mesmo grupo; fallback entre grupos não transporta empresa antiga.
+
+## #45 STATUS REAL — acesso owner (2026-09-26T22:05Z)
+
+| Etapa | Estado |
+| --- | --- |
+| Implementado (código) | **SIM** — scripts VPS + restore sessão via GET `/auth/session` + RBAC sem bypass admin |
+| Testado (local) | **SIM** — scripts reais 11/11 · erp-http-session 9/9 · auth-session 3/3 |
+| CI | **PENDENTE** neste HEAD |
+| Re-review Codex | **PENDENTE** — sessão/RBAC + scripts |
+| Mesclado em `main` | **NÃO** |
+| Implantado VPS | **NÃO** — só após Codex OK + IDs humanos + logout/login real |
+
+Lote sessão/RBAC: `refreshErpHttpSessionFromServer` (Bearer validado); `permissoes` no perfil HTTP; `ProtectedSection`/`usePermissions` sem bypass `role=admin`; espelho `http_perfil_*` com árvore server-side. Scripts: preflight portas + restore cp fail-closed.
+
+### PASTE_VPS (só após Codex OK + IDs humanos) — registrar digests
+
+```bash
+cd /opt/erp-zuccaro
+git fetch origin cursor/spa-login-http-supabase-392b
+git checkout --detach origin/cursor/spa-login-http-supabase-392b
+# Registrar ANTES:
+docker inspect -f '{{.Id}} {{.Config.Image}} {{index .RepoDigests 0}}' erp-api-dev erp-web-dev 2>/dev/null || true
+export OWNER_GROUP_ID='<uuid>' OWNER_EMPRESA_ID='<uuid>'
+CONFIRM_OWNER_ADMIN_PROFILE=YES OWNER_EMAIL='vinicius.zuccaro@gmail.com' DEMOTE_SYNTH=YES \
+  bash scripts/vps/provision-owner-admin-profile.sh
+CONFIRM_SPA_LOGIN_REBUILD=YES ERP_DOCKER_NETWORK=supabase_default GIT_REF=HEAD \
+  bash scripts/vps/spa-login-rebuild-api-web.sh
+# Registrar DEPOIS (colar evidência sanitizada — sem tokens):
+docker inspect -f 'name={{.Name}} image={{.Config.Image}} id={{.Id}}' erp-api-dev erp-web-dev
+curl -sS http://127.0.0.1:3080/api/v1/meta | python3 -c 'import sys,json;m=json.load(sys.stdin);print("runtime",m.get("runtime"));print("auth", (m.get("auth") or {}).get("mode"));print("pwd",(m.get("authSession") or {}).get("passwordLoginPath"))'
+```
+
+## #45 Codex P1 (cab15caa) — min(uuid), if invertido, rebuild, restore seletivo (2026-09-26T17:10Z)
+
+- Achados Codex do HEAD `cab15caa` corrigidos na mesma branch #45:
+  1. **sem `min(uuid)`**: count + `SELECT id` separados no provision.
+  2. **`if docker exec` não invertido**: exit 0 → `transaction=COMMITTED`; falha → exit 4 sem postcheck/OK.
+  3. **rebuild**: `compose build` **antes** de stop; `trap ERR` + `SWAP_STARTED` restaura 3080/3081 se a troca falhar.
+  4. **backup seletivo JSON** + `CONFIRM_OWNER_ADMIN_RESTORE=YES` (sem replay `pg_dump --data-only`).
+- Sessão SPA: `expiresAt`/`expires_in`, fail-closed em expirada/adulterada; troca de empresa atualiza `erp_runtime_scope`.
+- Testes: `vps-owner-provision-guard` 5/5 · `erp-http-session` 7/7 · `owner-provision-sql` (PGlite) 2/2 · `auth-session-http-exact` 2/2 · `owner-permission-tree` 2/2 (HTTP 200/403 exactos).
+- HEAD `67a3284b` · CI [36257722349](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/36257722349) frontend+backend **SUCCESS**. Comentário de re-review Codex postado na #45.
+- **VPS:** não executar até re-review Codex + humano com `OWNER_GROUP_ID`/`OWNER_EMPRESA_ID`; depois logout/login real.
+- #46 permanece em branch separada (avançada com HTTP exact alçada); não bloqueia esta correção de acesso.
+
+## #45 Codex P1 — RBAC explícito + backup + rollback fail-closed (2026-09-26T16:30Z)
+
+- Achados Codex corrigidos na branch #45 (sem rodar VPS ainda):
+  1. Grupo/Empresa explícitos + `empresas.group_id` conferido (já no lote anterior; mantido).
+  2. **Sem `*`**: `scripts/vps/owner-admin-permissoes.json` + `OWNER_ERP_PERMISSION_TREE` (Cadastros/Comercial/Sistema); testes 403 para comum e ação fora da allowlist.
+  3. Backup `profiles` antes da TX + demote synth na mesma TX + rollback de imagens; rollback/rebuild **recusam** container desconhecido em 3080/3081.
+- Testes: `owner-permission-tree` 2/2 PASS · HEAD `f4910e3c`.
+- **Implantação VPS:** após re-review Codex + humano com `OWNER_GROUP_ID`/`OWNER_EMPRESA_ID`; registrar SHA imagens + bundle; validar login owner.
+- Próximo código paralelo: Comercial 360 Onda 2 alçada/desconto/margem em branch separada.
+
+## #43 merged + provision/rebuild endurecidos (#45) (2026-09-26T16:20Z)
+
+- **#43 MERGED** em `main` @ `f37b8a65` · CI main [36254946184](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/36254946184) frontend+backend **SUCCESS** (seed Central 360 corrigido).
+- **#45** (não executar o script antigo na VPS):
+  - `provision-owner-admin-profile.sh`: exige Auth única (=1), perfil único (0|1), `OWNER_GROUP_ID`+`OWNER_EMPRESA_ID` explícitos e conferidos **antes** de UPDATE; owner+demote synth na **mesma TX**; falha se `owner_admin_ativos`/`synth_admin_ativos` ≠ esperados.
+  - `spa-login-rebuild-api-web.sh`: preserva 3080/3081, grava `.spa-login-rollback-tags`, auto-rollback em falha de health/marker.
+  - Novo: `spa-login-rollback-api-web.sh` (rollback executável com `CONFIRM_SPA_LOGIN_ROLLBACK=YES`).
+- **Não rodar** provision/rebuild na VPS até o humano colar o HEAD novo com `OWNER_GROUP_ID`/`OWNER_EMPRESA_ID`.
+
+## Owner admin — rebuild VPS confirmado (2026-09-26T14:58Z)
+
+- Evidência Web Console (sanitizada): `SPA_LOGIN_REBUILD_OK` · `merge_sha8=d696c00b` · `spa_asset=/assets/index-DUZjZKV8.js` · `spa_login_form_in_bundle=YES` · `auth_mode=supabase_user` · `password_login_path=/api/v1/auth/session` · `browser_login=True` · health 3080/3081=200 · runtime `ERP-RUNTIME-08B`.
+- Probe externo agente: SPA 200 com `index-DUZjZKV8.js`; bundle **sem** “Administrador DEV” forçado; meta API alinhada.
+- Rollback tags: `pre-spa-login-20260926-145653` (api/web).
+- **Pendente humano:** (1) se ainda não rodou — `provision-owner-admin-profile.sh` (`owner_admin_ativos=1` · `synth_admin_ativos=0`); (2) hard refresh + **logout/login com a conta real** e validar admin (módulos + empresas).
+- #45 CI verde no mesmo SHA. #44 CLOSED. #43 MERGEABLE (merge humano → CI main).
+
+## Owner admin real + demote synth (2026-09-26T14:55Z)
+
+- Objetivo: vincular `vinicius.zuccaro@gmail.com` como admin proprietário (role + `permissoes.*` + grupo/empresa), sem privilegiar o synth.
+- Código: sessão BFF devolve `role`/`full_name`; SPA monta usuário via `buildHttpSessionUser` (admin só se `role=admin` no Postgres).
+- VPS script: `scripts/vps/provision-owner-admin-profile.sh` (owner admin + `DEMOTE_SYNTH=YES`).
+- Implantado agora em `erp-dev`: bundle `index-BL-7pNHC.js` (ainda força “Administrador DEV” — **pré** deste lote). API `authSession.passwordLoginPath` + `supabase_user` OK. HTTPS OK — **não** reexecutar script #44.
+- PR #45 aberta (branch deployada). PR #44: HTTPS já OK → encerrar. PR #43 MERGEABLE/CI verde → merge humano para CI da `main`.
+- **Validação humana obrigatória:** após colar o bloco VPS abaixo + logout/login com a conta real, confirmar módulos/empresas e que o synth não é admin.
+
+### PASTE_TO_GIT_VPS (sanitizado — Web Console) — **somente após pull do HEAD novo**
+
+```bash
+cd /opt/erp-zuccaro
+git fetch origin cursor/spa-login-http-supabase-392b
+git checkout --detach origin/cursor/spa-login-http-supabase-392b
+
+# OBRIGATÓRIO: grupo/empresa explícitos (não inventar — conferir no DB antes)
+export OWNER_GROUP_ID='<uuid-grupo>'
+export OWNER_EMPRESA_ID='<uuid-empresa>'
+
+CONFIRM_OWNER_ADMIN_PROFILE=YES \
+  OWNER_EMAIL='vinicius.zuccaro@gmail.com' \
+  DEMOTE_SYNTH=YES \
+  bash scripts/vps/provision-owner-admin-profile.sh
+# Esperado: precheck_ok=YES · owner_auth_count=1 · owner_admin_ativos=1 · synth_admin_ativos=0
+
+CONFIRM_SPA_LOGIN_REBUILD=YES ERP_DOCKER_NETWORK=supabase_default \
+  GIT_REF=HEAD \
+  bash scripts/vps/spa-login-rebuild-api-web.sh
+# Rollback se preciso:
+# CONFIRM_SPA_LOGIN_ROLLBACK=YES ERP_DOCKER_NETWORK=supabase_default \
+#   bash scripts/vps/spa-login-rollback-api-web.sh
+```
+
+**Agente: não executar na VPS.** Humano cola evidência sanitizada + valida login owner.
+
+
+## SPA login — acesso total DEV (2ª correção) (2026-09-26T14:45Z)
+
+- Bundle anterior já tinha “Administrador DEV”, mas contexto HTTP ainda usava `localApiUser` → sem empresa real + entity create RBAC no espelho.
+- Fix: `useContextoGrupoEmpresa` usa sessão HTTP; espelho via `upsertHttpTenantLocalMirror` (sem RBAC); admin em `userTemAcessoEmpresa`; login BFF preenche `empresa_id` via COALESCE.
+- Colar VPS: grant profile + rebuild **api e web** + logout/login.
+
+
 
 ## Comercial 360 / Onda 2 - CI HTTP fixtures + snapshot preço (2026-09-25T20:05Z)
 
@@ -11000,3 +12230,85 @@ Checklist inicial:
 - Testes sinteticos cobrem MIME/assinatura forjados com hash correto e scanner sem resposta. Nenhum scanner real, estado de midia, RBAC, tenant, auditoria, rota ou migration foi alterado. Midia continua QUARENTENA e Produto HTTP desligado.
 - Validacoes locais: testes direcionados 12/12; backend serial 208 total / 197 pass / 0 fail / 11 skips condicionais sem DATABASE_URL; backend typecheck/build, frontend lint e audit:baseline, `git diff --check` PASS. Frontend nao foi alterado; a CI da PR repetira frontend/backend/PostgreSQL efemero. Sem VPS, bucket, 3080, dados reais ou merge.
 - Proximo passo: definir persistencia tenant-scoped de evidencia de scan e revisao comercial separada antes de adicionar transicao de QUARENTENA; gate DEV real continua pendente.
+
+
+## Incidente proprietário — candidato Codex 2026-09-27
+
+- Branch `codex/acesso-owner-auditoria-segura`, base main `0acb6ac1ca0267f3e253904c633a5dc46aa2472e`. Codex implementa e Cursor revisa; não aplicar antes de revisão independente e CI do HEAD.
+- Auditoria na conexão efetiva da API: banco postgres; um Auth proprietário existente, nenhum perfil ativo vinculado; Grupo CPA e duas empresas ativas já existentes. Proprietário autorizou reaproveitamento; sem novo cadastro, renomeação ou alteração de Auth nesta rodada. Backup privado em formato custom gerado e listagem do arquivo validada; restauração completa não executada.
+- Sessão e middleware convergem: vínculo de empresa restringe mesmo admin; perfil explicitamente de grupo permite as empresas ativas do grupo, sem fallback silencioso. Cabeçalhos não substituem Bearer verificado.
+- Script existente passa a AUDIT por padrão, IDs explícitos sem UUID fixture como fallback, prova banco API/direto, preflight sem mutação, backup antes de escrita. APPLY reutiliza existentes; BOOTSTRAP exige autorização separada, senha no terminal seguro e bloqueia senha em ambiente. Grant/demote geram auditoria atômica minimizada; falha no audit reverte perfil.
+- Procedimento candidato: canário API/SPA em rede privada e loopback 3086/3087; build com label de SHA; promover os mesmos image IDs somente após readiness/proxy/identidade fabricada/login bundle. Preservar 3080/3081, imagens de rollback, snapshots seletivos e backup SQL. Rollback de imagens não desfaz banco; restore seletivo de perfil é gate independente.
+- Validação local backend: 277 PASS / 0 FAIL / 15 SKIP (292); testes PGlite executam SQL real e preflight real. Backend typecheck/build e lint aprovados. Frontend typecheck apresenta dívida preexistente fora dos arquivos alterados; suíte local sofre restrições do ambiente Windows; build frontend aprovado com --configLoader native (bundler de config bloqueado por sandbox) — resultados da CI serão registrados no PR, sem alegar aprovação inexistente.
+- Estado: IMPLEMENTADO candidato; revisão/CI/merge/deploy ainda pendentes. VPS mantém imagens anteriores, sem deploy nesta rodada. Acesso não resolvido até logout/login real, seleção das duas empresas e Comercial/Configurações testados pelo proprietário. Canais omnicanal continuam OFF e HD fora da intervenção.
+
+## Codex — acesso96: correções da revisão de segurança (2026-09-27)
+
+- Candidato próprio; sem VPS, grant, merge ou novos cadastros. Corrige os quatro achados da review5330636163 no HEAD4fea5a6.
+- `.dockerignore` exclui backups privados do contexto do build SPA, evitando dump e env de recuperação no COPY/intermediate cache.
+- Canário consulta identidade efetiva do banco e compara com o banco direto antes de provisionar/promover; divergência preserva oficiais e limpa somente candidatos.
+- Guard de tenant e auditoria usam o mesmo vínculo email OU Auth do perfil sintético; vínculo de outro Grupo aborta a transação, e email divergente no mesmo Grupo recebe before/after auditável.
+- SQL real PGlite4 PASS/0 FAIL, incluindo audit-failure rollback e vínculo Auth com email divergente. Backend completo277 PASS/0 FAIL/15 SKIP; typecheck/build/lint/audit/diff PASS. Teste Bash novo preservado para CI Linux: sandbox Windows bloqueou mkdir/traversal, não houve execução VPS nem expectativa enfraquecida.
+- Revisão Cursor e CI do novo HEAD obrigatórias; CI anterior1077 não aprova estas mudanças. Após os gates: CI PUSH main, backup fresco, canário/APPLY, SHA/digests e teste real do proprietário. Canais OFF.
+- Validação frontend local: Vite/esbuild bloqueado por ACL de leitura do sandbox Windows (Access is denied ao resolver vite.config.js). Não declarar build/frontend/npm test completo local aprovado; CI Linux do novo HEAD executará frontend e harness Bash integral. Nenhuma configuração de segurança/teste removida para contornar o ambiente.
+
+## Acesso proprietário — falha operacional pg_read_file (2026-09-27)
+
+- #96 mesclada na main 56dae6966ae39a11eac3064ca7bb0d67553e7765 após parecer Cursor sobre 23252cc e CI; CI PUSH main #1135/run36326407270 SUCCESS frontend/backend.
+- VPS atualizada para esse SHA; AUDIT, identidade efetiva do banco, backup custom e canário API/SPA aprovados. APPLY abortou no provisionamento: `permission denied for function pg_read_file`, transação revertida, nenhuma promoção. Oficiais preservados; canário antigo exclusivamente localhost3086 parado reversivelmente com container/imagem preservados. Backups privados preservados.
+- Correção candidata em branch própria: JSON por COPY do cliente psql tanto na concessão quanto no restore seletivo, sem conceder leitura de arquivos do servidor nem elevar o usuário PostgreSQL. Preserva locks, validação de tenant, auditoria, transação e decisões do proprietário. Teste PostgreSQL CI com NOSUPERUSER/NOBYPASSRLS verifica leitura negada e COPY bem-sucedido, inclusive aspas/barra/acentos e comando real do restore.
+- Ainda requer CI do novo HEAD e revisão independente Cursor antes de merge/APPLY. Não declarar acesso/deploy concluído. Login real, duas empresas e Comercial/Configurações continuam pendentes; canais OFF. Nenhuma migration ou dado real publicado.
+# Incidente P0 — seleção Grupo/Empresa após login proprietário (2026-09-27)
+
+- Base sincronizada: main `3e327ea08cc638f84816b2f7e37c143a705f7f0c`; branch própria `codex/acesso-contexto-grupo`.
+- Reprodução: sessão Auth válida lista empresas, mas o hook de troca usa `Empresa.filter` do espelho local, cujo contexto pode ser outro; `usePermissions` prioriza PerfilAcesso local vazio. Hooks independentes não recebem a troca e restore HTTP escolhe primeira empresa mesmo na visão Grupo.
+- Correção no existente: contexto HTTP usa empresas/perfil revalidados no BFF; permissões HTTP vêm do usuário revalidado; evento de troca atualiza UserProvider/hooks. Visão Grupo é preservada para admin de perfil sem empresa; admin de filial não ganha Grupo ou outra empresa. Backend/RLS/RBAC continuam barreiras definitivas; preferências do navegador não autorizam servidor.
+- Regra operacional: Grupo consolida e compartilha cadastros; cada venda/operação que exige empresa mantém empresa responsável explícita. NF é emitida pela empresa jurídica. Esta correção não torna endpoints de escopo Empresa em consultas globais e não homologa ondas pendentes, canais, fiscal ou legado.
+- Testes sintéticos: hooks reais compilados exercitam troca Grupo/A/B sem acessar filtro local e permissões servidor com perfil local vazio; restore/revogação/empresa adulterada/filial restrita cobertos. Focados 31 PASS/0 FAIL. Lint e audit baseline PASS; build PASS com configLoader runner (loader padrão bloqueado por acesso a diretório ancestral no sandbox Windows).
+- Checks completos Windows: frontend 664 PASS/52 FAIL de execução de scripts Bash/caminhos/permissões locais; CI Linux deverá validar suíte integral, sem enfraquecer testes. Typecheck frontend: main 1625 diagnósticos preexistentes, candidato 1623, sem novos pares arquivo/código; duas falhas de tipagem do hook corrigidas. Nenhuma migration, cadastro, grant ou implantação executada neste lote.
+- Gate: revisão independente Cursor do HEAD final + CI verde; depois build/canário/backup/rollback de API/SPA e teste proprietário de logout/login/Grupo/ambas empresas/Comercial/Administração. Acesso ainda NÃO resolvido até prova implantada e confirmação do proprietário.
+
+## P0 — Guard HTTP dos módulos e catálogo explícito do proprietário (2026-09-27)
+
+- Base main `5dfa7562d01eae0efb39bf2f1b2e8409ba640f33`; branch própria `codex/acesso-guard-http`. Proprietário confirmou seleção Grupo/A/B, mas módulos continuam restritos: acesso ainda não resolvido.
+- Causa: `ProtectedSection` consulta `base44.functions.entityGuard` local mesmo em modo HTTP; perfil canônico anterior cobre apenas Cadastros/Comercial/Sistema. Nenhum perfil sintético é prova de autorização real.
+- Correção no existente: facade encaminha entityGuard ao GET auth/session já existente. Bearer revalidado no Auth, perfil/permissões e empresas ativas carregados no banco a cada chamada; seletor de perfil só pode pertencer à identidade autenticada. JSON estrito/bounded; parâmetros cliente não concedem role/permissões. Resposta somente allowed, no-store, sem Bearer na URL. Mutações continuam com RBAC/RLS próprios.
+- Grupo exige perfil admin sem empresa; empresa exige vínculo ativo no mesmo grupo. Guard normaliza vocabulário de apresentação; permissões canônicas de mutação permanecem exatas. Cache HTTP de aprovação desativado; resultado UI associado ao perfil/permissões/contexto e ACK antigo ignorado após troca.
+- Perfil explícito do proprietário reaproveita catálogo de módulos/seções/abas do editor de acessos existente e Contratos existente; preserva contratos canônicos e auditoria somente visualizar/exportar. JSON operacional e árvore TS têm paridade testada. Não há wildcard, novo módulo, tenant, Auth, migration, alteração de filiais ou ativação de canais.
+- Testes focados: 36 frontend + 7 backend PASS/0 FAIL, incluindo fachada real sem fallback local, componente real/cache/ACK, grupo/A/B, filial restrita, identidade/grupo/empresa fabricados, sessão expirada, revogação imediata e rejeição de permissões no payload. Backend completo 281 PASS/0 FAIL/16 SKIP (297). Backend typecheck/build, lint, audit baseline e diff-check PASS; SPA build PASS com configLoader runner.
+- Limitações locais: loader Vite padrão bloqueado por diretório ancestral no sandbox Windows; runner aprovado. Frontend completo 668 PASS/52 FAIL de scripts Bash/caminhos/permissões Windows (mesma classe de infraestrutura já registrada); suíte Linux/PG obrigatória na CI. Typecheck frontend continua com baseline de diagnósticos preexistentes; novos erros de tipagem do cliente desta alteração corrigidos, sem mascarar baseline.
+- Gate obrigatório: Cursor revisar HEAD final + CI verde antes merge/deploy. Aplicação usa procedimento existente com backup fresco, canário API/SPA, mesmo image ID promovido, grant somente perfil proprietário existente com antes/depois auditável e rollback seletivo de perfil/imagens; preservar 3080, backups e 06A. Rollback de código anterior reintroduz guard local e não prova acesso funcional. Nenhum grant/merge/deploy executado neste lote.
+- Próximo P0: implantar candidato aprovado e validar logout/login real nos três contextos, Comercial, Administração e demais módulos; confirmação final do proprietário. Acesso à tela não equivale a homologação de todos os fluxos comerciais/fiscais ou endpoints ainda incrementais.
+
+### Revisão independente #101 — correções B1/B2 no mesmo candidato
+- Cursor revogou parecer do HEAD d336734f em HANDOFF 20:18Z: campos entity_name/operation/function_name enviados pelo Layout causavam 422; paths reais Sistema.Configurações.Gerais e Sistema.Segurança não constavam do catálogo do owner.
+- Schema agora aceita somente esses três hints bounded opcionais, sem usá-los como identidade/permissão; role/permissoes/keys desconhecidas continuam 422. Payloads exatos do Layout testados (entidade/create e função), hints não autorizam módulo inexistente e tamanho excessivo é rejeitado.
+- Árvore owner preserva Configurações e inclui Gerais/Herança/Versionamento/Conflitos e Segurança/Políticas/Governança/Monitoramento/AcessoRealtime/Backup já existentes. Caminhos reais testados no backend HTTP e hook frontend; Auditoria.excluir continua negado. Não foi adicionado bypass de role nem criada tela/módulo.
+- Delta focado 37 frontend + 7 backend PASS; backend completo 281 PASS/0 FAIL/16 SKIP; typecheck/build backend, lint, audit, diff-check e build SPA runner PASS. CI/revisão do HEAD corrigido necessárias. Aprovação/CI do d336734f não autorizam este delta; nenhum merge/grant/deploy realizado.
+- Completação dos paths B2 conferida nos callers reais: Configurações.Fiscal/Integrações/IA/ConflictPolicy/Notificações incluídos explicitamente; painel de notificações existente corrigido de sequência de aliases para path Configurações.Notificações, sem remover funcionalidade nem autorizar paths desconhecidos. Testes backend e hook real cobrem todos esses paths.
+
+## CODEX — retirada de snapshots reais do bundle publico (2026-10-07)
+
+| Campo | Estado |
+|---|---|
+| Objetivo | Conter exposicao de snapshots reais do ERP novo no repositorio e nos assets publicos atuais |
+| Causa | Dois JSONs reais em `public/`; modo local e pagina de recuperacao buscavam automaticamente o snapshot por URL publica |
+| Mudanca | Retirados os dois assets da branch; hidratacao automatica removida; recuperacao local exige selecao explicita de arquivo e bloqueia host remoto; ignore e testes impedem regressao |
+| Seguranca | Nenhum valor real no diff novo; copias privadas preservadas; historico Git e build implantado ainda exigem tratamento coordenado |
+| Multiempresa | Recuperacao manual rejeita Grupo/Empresa incoerentes e IDs duplicados; nenhuma carga operacional afetada |
+| Testes | Foco 4/4, audit:baseline, lint, build e diff-check PASS; `dist` sem os dois assets. `npm test` raiz falha em guards bash/VPS no Windows; typecheck raiz falha amplamente fora do diff. Sem WSL/Docker local; CI Linux e gate de merge pendentes |
+| Pendencia | PR/CI/revisao e gate de implantacao; preparar limpeza de historico sem executar force-push nesta etapa |
+
+## Notas preservadas da PR #50
+
+## #50 STATUS REAL — Onda 5 Pedido origem/canal/idempotency (2026-09-26T20:50Z)
+| Implementado | **SIM** — backfill ORCAMENTO + 23505 canal antes de converted |
+| Testado | **SIM** — service + HTTP + migration order |
+| CI | **SIM** @ `55fc45a0` frontend+backend SUCCESS |
+| Implantado VPS | **NÃO** (migration 025 só após gate) |
+## Comercial 360 / Onda 5 - origem/canal/idempotency no Pedido (2026-09-26T20:50Z)
+- Branch `cursor/comercial360-onda5-pedido-origem-392b` (base `main`; PR #50).
+- Campos aditivos no Pedido canônico: `origem`, `canal`, `external_id`, `idempotency_key`.
+- Backfill: pedidos com `orcamento_id` → `origem=ORCAMENTO` **antes** de DEFAULT/NOT NULL MANUAL.
+- Catch de convert: `rethrowChannelConflict` antes de `ORCAMENTO_ALREADY_CONVERTED` (ambos 23505).
+- Sem módulo paralelo; reutiliza Pedido 017. Migration **não** aplicada em VPS neste lote.

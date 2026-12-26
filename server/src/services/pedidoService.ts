@@ -1,4 +1,4 @@
-import { AppError } from '../api/errors.js';
+import { AppError, isAppError } from '../api/errors.js';
 import { sanitizeAuditSnapshot } from '../audit/sanitizeAuditSnapshot.js';
 import type { AuditAction, AuditRepository, RequestContext } from '../audit/types.js';
 import type { DbQueryExecutor } from '../db/client.js';
@@ -14,6 +14,19 @@ import type { TabelaPrecoRepository } from '../repositories/inMemoryTabelaPrecoR
 import type { OrcamentoRepository } from '../repositories/orcamentoTypes.js';
 import { PEDIDO_ORIGENS, PEDIDO_STATUS, pedidoCreateSchema, type Pedido, type PedidoCreate, type PedidoOrigem, type PedidoRepository, type PedidoScope, type PedidoStatus } from '../repositories/pedidoTypes.js';
 import type { TenantEntityRepository } from './tenantCrudService.js';
+import {
+  assertDescontoDentroDaAlcadaOuAprovar,
+  descontoExcedeAlcadaLivre,
+  type DescontoAlcadaDecisao,
+} from './comercialDescontoAlcadaPolicy.js';
+import {
+  assertMargemDentroDaAlcadaOuAprovar,
+  type ComercialCostPort,
+} from './comercialMargemAlcadaPolicy.js';
+import {
+  deveLiberarDescontoSemAprovarPorAvista,
+  type ComercialAlcadaConfigPort,
+} from './comercialCondicaoAvistaPolicy.js';
 import { z } from 'zod';
 
 const conversionSchema = z.object({
@@ -35,6 +48,8 @@ export type PedidoSalePricePort = {
     input: { clienteEmpresaId: string; produtoId: string; unidadeMedidaId: string },
   ): Promise<{ preco: string; tabela_preco_id?: string } | null>;
 };
+
+export type { ComercialCostPort, ComercialAlcadaConfigPort };
 
 export function pedidoAuditSnapshot(row: Pedido) {
   return sanitizeAuditSnapshot({
@@ -63,6 +78,10 @@ export class PedidoService {
     private readonly obras: Pick<ObraRepository, 'get'>,
     private readonly tabelas: Pick<TabelaPrecoRepository, 'get'>,
     private readonly prices: PedidoSalePricePort,
+    /** Opcional: sem porta de custo a alçada de margem não roda (não inventa custo). */
+    private readonly costs: ComercialCostPort | null = null,
+    /** Opcional: config de alçada (à vista); ausente = fail-closed (não libera). */
+    private readonly alcadaConfig: ComercialAlcadaConfigPort | null = null,
   ) {}
 
   async create(ctx: RequestContext, payload: unknown) {
@@ -77,7 +96,11 @@ export class PedidoService {
         await this.assertChannelUniqueness(scope, data, executor);
         await this.validateReferences(scope, data, executor);
         const priced = await this.applyServerPriceSnapshots(ctx, data);
+        // Create: criador = actor → alçada acima da livre nunca autoaprova (à vista com regra explícita dispensa alçada).
+        await this.assertDescontoAlcada(ctx, scope, priced, ctx.actorId!, executor);
+        const margemDecision = await this.assertMargemAlcada(ctx, scope, priced.itens);
         const created = await this.repo.create(scope, priced, ctx.actorId!, executor);
+        await this.auditMargemOverride(ctx, created.id, margemDecision, executor);
         await this.auditRow(ctx, 'create', null, created, executor);
         return created;
       });
@@ -122,8 +145,30 @@ export class PedidoService {
         const data: PedidoCreate = this.normalizeCreate(dataParsed.data);
         await this.assertChannelUniqueness(scope, data, executor);
         await this.validateReferences(scope, data, executor);
+        // Segregação: aprovador do desconto ≠ criador do Orçamento (à vista com regra explícita dispensa alçada).
+        const criadorOrcamento = await this.resolveCriadorActorId('Orcamento', orcamentoId);
+        const alcada = await this.assertDescontoAlcada(ctx, scope, data, criadorOrcamento, executor);
+        const margemDecision = await this.assertMargemAlcada(ctx, scope, data.itens);
         const created = await this.repo.create(scope, data, ctx.actorId!, executor);
+        await this.auditMargemOverride(ctx, created.id, margemDecision, executor);
         await this.auditRow(ctx, 'create', null, created, executor);
+        if (alcada.aprovadaPorOutro) {
+          await this.audit.append({
+            groupId: ctx.groupId, empresaId: ctx.empresaId, actorId: ctx.actorId,
+            actorEmail: ctx.actorEmail, entity: 'Pedido', entityId: created.id, action: 'approve',
+            afterData: {
+              ...pedidoAuditSnapshot(created),
+              desconto_alcada: {
+                aprovada_por_outro: true,
+                desconto_bps: alcada.descontoBps,
+                criador_actor_id: criadorOrcamento,
+                origem: 'ORCAMENTO',
+                orcamento_id: orcamentoId,
+              },
+            },
+            requestId: ctx.requestId, ipAddress: ctx.ipAddress,
+          }, executor);
+        }
         return created;
       });
     } catch (error) {
@@ -174,9 +219,29 @@ export class PedidoService {
       await this.validateReferences(scope, data, executor);
       // Pedido originado de Orçamento: não reconsultar tabela (não-retroatividade).
       const priced = before.orcamento_id ? data : await this.applyServerPriceSnapshots(ctx, data);
+      const criador = await this.resolveCriadorActorId('Pedido', id);
+      const alcada = await this.assertDescontoAlcada(ctx, scope, priced, criador, executor);
+      const margemDecision = await this.assertMargemAlcada(ctx, scope, priced.itens);
       const after = await this.repo.update(scope, id, priced, ctx.actorId!, executor);
       if (!after) this.stateConflict();
+      await this.auditMargemOverride(ctx, after.id, margemDecision, executor);
       await this.auditRow(ctx, 'update', before, after, executor);
+      if (alcada.aprovadaPorOutro) {
+        await this.audit.append({
+          groupId: ctx.groupId, empresaId: ctx.empresaId, actorId: ctx.actorId,
+          actorEmail: ctx.actorEmail, entity: 'Pedido', entityId: after.id, action: 'approve',
+          beforeData: pedidoAuditSnapshot(before),
+          afterData: {
+            ...pedidoAuditSnapshot(after),
+            desconto_alcada: {
+              aprovada_por_outro: true,
+              desconto_bps: alcada.descontoBps,
+              criador_actor_id: criador,
+            },
+          },
+          requestId: ctx.requestId, ipAddress: ctx.ipAddress,
+        }, executor);
+      }
       return after;
     });
   }
@@ -276,6 +341,106 @@ export class PedidoService {
     await this.rbac.assertAllowed(ctx, 'Comercial', 'pedido', action, { allowGlobalWildcard: false });
     return { groupId: ctx.groupId, empresaId: ctx.empresaId };
   }
+
+  private async resolveCriadorActorId(entity: string, entityId: string): Promise<string | null> {
+    const entries = await this.audit.listByEntity(entity, entityId);
+    const created = entries.find((entry) => entry.action === 'create' && entry.actorId);
+    return created?.actorId ?? null;
+  }
+
+  private async canAprovarComercial(ctx: RequestContext): Promise<boolean> {
+    try {
+      await this.rbac.assertAllowed(ctx, 'Comercial', 'pedido', 'aprovar', { allowGlobalWildcard: false });
+      return true;
+    } catch (error) {
+      if (isAppError(error) && error.code === 'PERMISSION_DENIED') {
+        return false;
+      }
+      throw error;
+    }
+  }
+
+  private async assertDescontoAlcada(
+    ctx: RequestContext,
+    scope: PedidoScope,
+    data: PedidoCreate,
+    criadorActorId: string | null,
+    executor?: DbQueryExecutor,
+  ): Promise<DescontoAlcadaDecisao> {
+    const liberadoPorAvista = await this.resolveLiberacaoAvista(scope, data.condicao_pagamento_id, executor);
+    if (!liberadoPorAvista && !descontoExcedeAlcadaLivre(data.itens)) {
+      return { aprovacaoExigida: false, aprovadaPorOutro: false, descontoBps: 0 };
+    }
+
+    return assertDescontoDentroDaAlcadaOuAprovar({
+      items: data.itens,
+      canAprovar: liberadoPorAvista ? false : await this.canAprovarComercial(ctx),
+      actorId: ctx.actorId!,
+      criadorActorId,
+      entityLabel: 'Pedido',
+      liberadoPorAvista,
+    });
+  }
+
+  private async resolveLiberacaoAvista(
+    scope: PedidoScope,
+    condicaoId: string,
+    executor?: DbQueryExecutor,
+  ): Promise<boolean> {
+    if (!this.alcadaConfig) return false;
+    const cfg = await this.alcadaConfig.getConfig({
+      groupId: scope.groupId,
+      empresaId: scope.empresaId,
+    });
+    if (cfg?.avistaLiberaDescontoSemAprovar !== true) return false;
+    const condicao = await this.condicoes.get(scope, condicaoId, executor);
+    return deveLiberarDescontoSemAprovarPorAvista({
+      parcelas: condicao?.parcelas,
+      regraPermite: true,
+    });
+  }
+
+  private async assertMargemAlcada(
+    ctx: RequestContext,
+    scope: PedidoScope,
+    itens: PedidoCreate['itens'],
+  ) {
+    // Sem porta: skip sem consultar RBAC `aprovar` (não inventa custo / não mascara timeout).
+    if (!this.costs) return null;
+    return assertMargemDentroDaAlcadaOuAprovar({
+      groupId: scope.groupId,
+      empresaId: scope.empresaId,
+      items: itens,
+      costs: this.costs,
+      canAprovar: await this.canAprovarComercial(ctx),
+      entityLabel: 'Pedido',
+    });
+  }
+
+  private async auditMargemOverride(
+    ctx: RequestContext,
+    entityId: string,
+    decision: Awaited<ReturnType<typeof assertMargemDentroDaAlcadaOuAprovar>>,
+    executor?: DbQueryExecutor,
+  ) {
+    if (!decision?.overridden) return;
+    await this.audit.append({
+      groupId: ctx.groupId,
+      empresaId: ctx.empresaId,
+      actorId: ctx.actorId,
+      actorEmail: ctx.actorEmail,
+      entity: 'Pedido',
+      entityId,
+      action: 'approve',
+      afterData: {
+        margem_alcada_override: true,
+        margem_avaliacao: decision.evaluated,
+      },
+      requestId: ctx.requestId,
+      ipAddress: ctx.ipAddress,
+    }, executor);
+  }
+
   private async requirePedido(scope: PedidoScope, id: string, executor?: DbQueryExecutor) { const row = await this.repo.get(scope, id, executor); if (!row) throw new AppError(404, 'PEDIDO_NOT_FOUND', 'Pedido not found'); return row; }
   private async auditRow(ctx: RequestContext, action: AuditAction, before: Pedido | null, after: Pedido, executor?: DbQueryExecutor) { await this.audit.append({ groupId: ctx.groupId, empresaId: ctx.empresaId, actorId: ctx.actorId, actorEmail: ctx.actorEmail, entity: 'Pedido', entityId: after.id, action, beforeData: before ? pedidoAuditSnapshot(before) : undefined, afterData: pedidoAuditSnapshot(after), requestId: ctx.requestId, ipAddress: ctx.ipAddress }, executor); }
   private assertId(id: string, field: string) { if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(id)) throw new AppError(400, 'VALIDATION_ERROR', `Invalid ${field}`); }

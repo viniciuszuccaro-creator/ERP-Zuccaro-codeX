@@ -68,7 +68,7 @@ let httpHybridClient = null;
 
 /**
  * Modo http: entidades piloto no BFF; demais no localBase44 (migracao incremental).
- * Auth/functions/integrations permanecem no fallback local neste lote.
+ * Auth e entityGuard usam o BFF; demais functions/integrations preservam o fluxo existente.
  */
 function createHttpHybridClient() {
   const http = createHttpApiClient({
@@ -101,9 +101,83 @@ function createHttpHybridClient() {
     },
   });
 
+  // Auth no modo HTTP: sessão Bearer do BFF — não o auth.me local (senão GuardRails
+  // acusa "não autenticado" enquanto o header mostra o usuário HTTP).
+  const httpAuth = {
+    async me() {
+      const {
+        refreshErpHttpSessionFromServer,
+        buildHttpSessionUser,
+        ensureHttpTenantLocalMirror,
+        clearErpHttpSession,
+      } = await import('./erpHttpSession.js');
+      // Sempre revalida no BFF — não monta usuário só com localStorage fabricável.
+      const session = await refreshErpHttpSessionFromServer({});
+      if (!session?.token) {
+        clearErpHttpSession();
+        throw createAuthDeniedError({ reason: 'http_session_missing' });
+      }
+      try {
+        await ensureHttpTenantLocalMirror({
+          groupId: session.groupId,
+          empresaId: session.empresaId,
+          groupName: session.groupName,
+          empresas: session.empresas,
+          perfilAcessoId: `http_perfil_${session.actorId}`,
+          permissoes: session.permissoes || {},
+          perfilNome: session.fullName || session.email,
+        });
+      } catch {
+        /* espelho best-effort */
+      }
+      const user = buildHttpSessionUser(session);
+      if (!user) {
+        clearErpHttpSession();
+        throw createAuthDeniedError({ reason: 'http_session_incomplete' });
+      }
+      return user;
+    },
+    async isAuthenticated() {
+      try {
+        await this.me();
+        return true;
+      } catch {
+        return false;
+      }
+    },
+    async updateMe() {
+      return this.me();
+    },
+    async logout() {
+      const { clearErpHttpSession } = await import('./erpHttpSession.js');
+      clearErpHttpSession();
+      if (typeof window !== 'undefined') {
+        window.location.assign('/');
+      }
+      return true;
+    },
+    redirectToLogin() {
+      return import('./erpHttpSession.js').then(({ clearErpHttpSession }) => {
+        clearErpHttpSession();
+        if (typeof window !== 'undefined') {
+          window.location.assign('/');
+        }
+        return true;
+      });
+    },
+  };
+
   return {
     ...localBase44,
+    auth: httpAuth,
     entities,
+    functions: {
+      ...localBase44.functions,
+      async invoke(name, payload = {}) {
+        if (name === 'entityGuard') return http.entityGuard(payload);
+        return localBase44.functions.invoke(name, payload);
+      },
+    },
     _http: http,
     _backend: 'http',
   };
