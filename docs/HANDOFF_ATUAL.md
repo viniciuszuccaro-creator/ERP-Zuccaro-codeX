@@ -8666,3 +8666,18 @@ Remarge #353 ← Codex `e916d467` em `8d0580e1` (branch Codex intacta). Parecer 
 Pacote indep.: `RegiaoAtendimentoForm` — reopen HTTP `updated_at`, `mapRegiaoToForm` anti-wipe aninhados, boundId no submit. Testes `cursor-regiao-reopen` 8 PASS. Sem deploy/carga/merge main.
 (2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #542
+
+## Notas preservadas da PR #542
+## CURSOR — #542 AcoesRapidas CI SUCCESS (2026-11-06 America/Sao_Paulo)
+- Tip `3c6c855bb` **CI SUCCESS** 9/9. Multi-ator + novoPedido fail-closed + teste congelado alinhado.
+- Sem FF #401 (`b888b2c00`). Homolog BLOCKED. Sem merge/deploy/VPS.
+## CURSOR — #542 tip CI freeze queryKey (2026-11-06 America/Sao_Paulo)
+- Tip pós-`f9bcaf9e1`: teste `comercial-clientes-tab-v24` atualizado para cache multi-ator (#542).
+- Sem alterar runtime AcoesRapidas além do tip funcional. Homolog BLOCKED. Sem FF #401.
+## CURSOR — #542 AcoesRapidas fix ator/sessão (2026-11-06 America/Sao_Paulo)
+- queryKey multi-ator; novoPedido bloqueia loading/erro/stale. Homolog BLOCKED.
+## CURSOR — #542 AcoesRapidasGlobal CI SUCCESS (2026-11-05 America/Sao_Paulo)
+- Tip `c15bf427c` **CI SUCCESS** 6/6. Cliente filterInContext; Evento via user RBAC.
+- **#522–#542** multiempresa verde. FF #401 aguarda Codex. Homolog BLOCKED.
