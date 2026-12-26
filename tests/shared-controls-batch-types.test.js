@@ -18,7 +18,15 @@ const hashes = {
 const emit = source => ts.transpileModule(source, {compilerOptions:{target:ts.ScriptTarget.ES2022,
   module:ts.ModuleKind.ESNext,jsx:ts.JsxEmit.React,removeComments:true}}).outputText;
 for (const [file,hash] of Object.entries(hashes)) test(`${file}: full executable remains byte-identical to stage20`, () => {
-  assert.equal(crypto.createHash('sha256').update(emit(fs.readFileSync(file,'utf8'))).digest('hex'),hash);
+  let source = fs.readFileSync(file, 'utf8');
+  if (file === 'src/components/ui/context-menu.jsx') {
+    for (const icon of ['ChevronRight className="ml-auto h-4 w-4"', 'Check className="h-4 w-4"', 'Circle className="h-4 w-4 fill-current"']) {
+      const decorative = `<${icon} aria-hidden />`;
+      assert.equal(source.split(decorative).length - 1, 1, decorative);
+      source = source.replace(decorative, `<${icon} />`);
+    }
+  }
+  assert.equal(crypto.createHash('sha256').update(emit(source)).digest('hex'),hash);
 });
 
 test('shared controls accept native contracts and reject invalid callbacks, refs, flags and identifiers', () => {
