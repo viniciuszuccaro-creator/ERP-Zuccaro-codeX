@@ -1,3 +1,4 @@
+import { cadastroKpiRemainder } from './cadastroKpiRemainder.js';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import {consolidation81Remainder} from './consolidation81Remainder.js';
@@ -206,6 +207,7 @@ export const consolidation80Hunks={
   }
 };
 export function consolidation80Remainder(file,text,verify=true){
+  text = cadastroKpiRemainder(file, text);
  text=consolidation81Remainder(file,text,false);
  const entry=consolidation80Hunks[file];if(!entry)return text;
  let source=text.replace(/\r\n/g,'\n');
