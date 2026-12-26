@@ -16,3 +16,10 @@ recibos no [STATUS_DO_PROJETO](../STATUS_DO_PROJETO.md). O STATUS também indica
 
 Procedimentos: [publicação e retorno](OPERACAO_DEV_VPS.md#publicação-e-retorno-na-vps-teste),
 [migração e conciliação](../PLANO_GO_LIVE.md#migração-e-conciliação-do-legado).
+
+## Notas preservadas da PR #636
+
+## Dashboard — contexto do atalho Relatórios (03/12/2026)
+
+- Nuvem, branch `codex/dashboard-atalho-contexto`. No Chromium montado, o botão Relatórios ficou sem navegar quando o contexto React já estava ativo e o armazenamento local vazio. O botão agora envia Grupo, Empresa e tipo de contexto à proteção existente e mantém a verificação de permissão. O ensaio local passou após a correção, com abertura de Vendas e filtros do Grupo. Passaram 28 testes do Dashboard e 52 de preservação, além do lint focado.
+- HD Externo mantém a contraprova autenticada. Registrar contexto do seletor, eventuais respostas do guard e rota final para determinar se a falha do clone tem a mesma causa. A correção de centavos segue na PR #635.
