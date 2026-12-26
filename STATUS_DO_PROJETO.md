@@ -18724,3 +18724,13 @@ Próximo independente (sem esperar leitores): continua matriz — HistóricoProd
 | **Pins** | Fiscal/Empresa/Grupo/Usuario/CentroOperacao/Boletos intocados |
 | Fora | merge main · deploy · seed · count+1 |
 **Próximo:** CI tip; #446 Codex/CI em paralelo.
+
+## Notas preservadas da PR #452
+
+## CURSOR — VIGENTE (#452 logística ID técnico — indep. de #446) (2026-10-31 America/Sao_Paulo)
+| **Branch** | `cursor/cadastros-logistica-id-tecnico-392b` ← #451 |
+| **Escopo** | Banco/Transportadora/Motorista/Veiculo — ID técnico |
+| **Classe** | UX/apresentação ≠ recuperação de registros |
+| **#446** | tip `715860267` CI5597 fix — **fora desta candidata** |
+| Fora | merge · deploy · seed · count+1 |
+**Evidência:** `docs/evidence/cadastros-logistica-id-tecnico-20261031.txt`
