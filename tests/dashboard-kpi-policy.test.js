@@ -1,3 +1,4 @@
+import { buildSensitiveGuardRequest } from '../src/components/lib/sensitiveActionGuardPolicy.js';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
@@ -235,4 +236,20 @@ test('Filtros enviados pelo Dashboard descartam datas inexistentes e preservam o
   assert.equal(filtros.data_inicio, null);
   assert.equal(filtros.data_fim, '2028-02-29');
   assert.equal(resolveDashboardReportFiltersFromSearch('?data_fim=2026-13-01').data_fim, null);
+});
+
+test('Atalho do período solicita a permissão de Relatórios sem seção derivada do evento', async () => {
+  const source = await readFile(new URL('../src/components/dashboard/DashboardAcoesRapidas.jsx', import.meta.url), 'utf8');
+  const report = source.match(/key: "relatorios",([\s\S]*?)accent:/)?.[1];
+  assert.ok(report);
+  const actionName = report.match(/action: "([^"]+)"/)?.[1] ?? 'Dashboard.atalho.relatorios';
+  const permission = report.match(/permission: "([^"]+)"/)?.[1];
+  assert.equal(permission, 'Relatorios.visualizar');
+  for (const [scopeType, empresaId] of [['grupo', null], ['empresa', 'company']]) {
+    const request = buildSensitiveGuardRequest({ permission, actionName, groupId: 'group', empresaId, scopeType });
+    assert.equal(request.valid, true);
+    assert.equal(request.payload.section, null);
+    assert.equal(request.payload.empresa_id, empresaId);
+  }
+  assert.match(source, /data-action=\{action \|\|/);
 });
