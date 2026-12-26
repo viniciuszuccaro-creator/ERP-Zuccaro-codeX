@@ -48,6 +48,8 @@ Se for indispensável criar arquivo/componente auxiliar, registrar por que não 
 
 Não criar versões como `ComercialV2`, `FinanceiroNovo`, `DashboardNovo`, `PortalCliente2`, `RoteirizadorNovo`, `ChatbotNovo` para evitar corrigir o existente.
 
+Toda proposta de módulo deve registrar a finalidade, a rota e a fonte de dados oficiais, além da função equivalente encontrada e da decisão de reaproveitamento. A revisão deve verificar, por navegação, que o menu tem uma única entrada para a mesma finalidade e que os links legados continuam acessíveis com as permissões previstas.
+
 ## 1.2 Refatoração de estruturas grandes
 
 Arquivos acima de aproximadamente 400–600 linhas, ou cuja complexidade comprometa manutenção/testes, devem ser divididos quando forem tocados e quando isso for seguro. Extrair hooks, helpers, schemas, validators, componentes, serviços e funções puras reutilizáveis, preservando interface pública e comportamento.

@@ -74,6 +74,17 @@ function mapTimestamp(value: unknown): string | null {
   return value instanceof Date ? value.toISOString() : String(value);
 }
 
+function rethrowEmpresaPreferenceError(error: unknown): never {
+  if (!(error instanceof Error) || (error as { code?: string }).code !== 'P0001') throw error;
+  if (error.message.startsWith('TABELA_PRECO_NOT_AUTHORIZED:')) {
+    throw new AppError(409, 'TABELA_PRECO_NOT_AUTHORIZED', 'Price table unavailable in company');
+  }
+  if (error.message.startsWith('CONDICAO_PAGAMENTO_NOT_AUTHORIZED:')) {
+    throw new AppError(409, 'CONDICAO_PAGAMENTO_NOT_AUTHORIZED', 'Payment condition unavailable in company');
+  }
+  throw error;
+}
+
 function mapClienteEmpresa(row: Record<string, unknown>): ClienteEmpresa {
   const ativo = Boolean(row.ativo);
   const situacao = String(row.situacao_comercial ?? 'ATIVO') as ClienteEmpresa['situacao_comercial'];
@@ -259,6 +270,7 @@ export class PostgresClienteRepository implements ClienteRepository {
       params,
     );
     const total = Number(countResult.rows[0]?.total ?? 0);
+    if (!filter.operacao && !exportOptions && filter.limit === 0) return { rows: [], total };
     params.push(limit, offset);
     const result = await query.query(
       `SELECT * FROM clientes WHERE ${whereSql} ORDER BY ${orderBy}, created_at DESC${exportOptions ? ', id ASC' : ''} LIMIT $${params.length - 1} OFFSET $${params.length}`,
@@ -453,12 +465,26 @@ export class PostgresClienteRepository implements ClienteRepository {
     return row ? mapCliente(row) : null;
   }
 
+  private async setActive(scope: Scope, id: string, active: boolean, executor?: DbQueryExecutor): Promise<Cliente | null> {
+    if (!executor) return this.db.withTransaction(query => this.setActive(scope, id, active, query));
+    const current = await this.getById(scope, id, executor, { forUpdate: true });
+    if (!current) return null;
+    const result = await executor.query(
+      `UPDATE clientes SET ativo=$1, status=$2
+       WHERE group_id=$3 AND id=$4
+       RETURNING *, to_char(updated_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS cliente_updated_at_canonical`,
+      [active, active ? 'Ativo' : 'Inativo', scope.groupId, id],
+    );
+    const row = result.rows[0] as Record<string, unknown> | undefined;
+    return row ? mapCliente(row) : null;
+  }
+
   softDelete(scope: Scope, id: string,executor?:DbQueryExecutor) {
-    return this.update(scope, id, { ativo: false, status: 'Inativo' },executor);
+    return this.setActive(scope, id, false, executor);
   }
 
   restore(scope: Scope, id: string,executor?:DbQueryExecutor) {
-    return this.update(scope, id, { ativo: true, status: 'Ativo' },executor);
+    return this.setActive(scope, id, true, executor);
   }
 
   async listEmpresaLinks(
@@ -557,9 +583,9 @@ export class PostgresClienteRepository implements ClienteRepository {
           group_id, cliente_id, empresa_id, ativo, situacao_comercial,
           habilitado_operacao, bloqueado, observacao_comercial, condicao_pagamento_id, origem,
           legacy_id, legacy_code, source_system, migration_batch, imported_at,
-          created_by, updated_by
+          created_by, updated_by, tabela_preco_id
         ) VALUES (
-          $1,$2,$3,true,$4,$5,false,$6,$7,$8,$9,$10,$11,$12,$13,$14,$14
+          $1,$2,$3,true,$4,$5,false,$6,$7,$8,$9,$10,$11,$12,$13,$14,$14,$15
         )
         ON CONFLICT (cliente_id, empresa_id) DO NOTHING
         RETURNING *`,
@@ -578,6 +604,7 @@ export class PostgresClienteRepository implements ClienteRepository {
           data.migration_batch ?? null,
           data.imported_at ?? null,
           actorId ?? null,
+          data.tabela_preco_id ?? null,
         ],
       );
       const insertedRow = inserted.rows[0] as Record<string, unknown> | undefined;
@@ -606,24 +633,24 @@ export class PostgresClienteRepository implements ClienteRepository {
     const client = executor ?? this.db;
     const current = await this.getEmpresaLink(scope, clienteId, empresaId, executor);
     if (!current) return null;
+    // PostgreSQL fires UPDATE OF even when SET assigns the previous value.
+    // Revalidate both locked preferences only on operational changes (triggers 013 and 014).
+    const operational = data.situacao_comercial !== undefined || data.habilitado_operacao !== undefined
+      || data.tabela_preco_id !== undefined || data.condicao_pagamento_id !== undefined;
+    const preferenceSql = operational ? ', tabela_preco_id=$14, condicao_pagamento_id=$15' : '';
     const result = await client.query(
       `UPDATE cliente_empresas SET
-        situacao_comercial=$1, habilitado_operacao=$2, observacao_comercial=$3,
-        tabela_preco_id=$4, condicao_pagamento_id=$5,
-        origem=$6, legacy_id=$7, legacy_code=$8, source_system=$9,
-        migration_batch=$10, imported_at=$11, updated_by=$12
-       WHERE group_id=$13 AND cliente_id=$14 AND empresa_id=$15
+        situacao_comercial=COALESCE($1,situacao_comercial), habilitado_operacao=COALESCE($2,habilitado_operacao), observacao_comercial=$3,
+        origem=$4, legacy_id=$5, legacy_code=$6, source_system=$7,
+        migration_batch=$8, imported_at=$9, updated_by=$10${preferenceSql}
+       WHERE group_id=$11 AND cliente_id=$12 AND empresa_id=$13
        RETURNING *`,
       [
-        data.situacao_comercial ?? current.situacao_comercial,
-        data.habilitado_operacao ?? current.habilitado_operacao,
+        data.situacao_comercial ?? null,
+        data.habilitado_operacao ?? null,
         data.observacao_comercial === undefined
           ? current.observacao_comercial
           : data.observacao_comercial,
-        data.tabela_preco_id === undefined
-          ? current.tabela_preco_id
-          : data.tabela_preco_id,
-        data.condicao_pagamento_id === undefined ? current.condicao_pagamento_id : data.condicao_pagamento_id,
         data.origem ?? current.origem,
         data.legacy_id === undefined ? current.legacy_id : data.legacy_id,
         data.legacy_code === undefined ? current.legacy_code : data.legacy_code,
@@ -634,8 +661,12 @@ export class PostgresClienteRepository implements ClienteRepository {
         scope.groupId,
         clienteId,
         empresaId,
+        ...(operational ? [
+          data.tabela_preco_id === undefined ? current.tabela_preco_id : data.tabela_preco_id,
+          data.condicao_pagamento_id === undefined ? current.condicao_pagamento_id : data.condicao_pagamento_id,
+        ] : []),
       ],
-    );
+    ).catch(rethrowEmpresaPreferenceError);
     const row = result.rows[0] as Record<string, unknown> | undefined;
     return row ? mapClienteEmpresa(row) : null;
   }
@@ -649,17 +680,19 @@ export class PostgresClienteRepository implements ClienteRepository {
     motivo?: string | null,
     executor?: DbQueryExecutor,
   ): Promise<ClienteEmpresa | null> {
+    // Only unblock must fire the UPDATE OF triggers (013 and 014). Blocking must remain possible.
+    const preferenceSql = blocked ? '' : ', tabela_preco_id=tabela_preco_id, condicao_pagamento_id=condicao_pagamento_id';
     const result = await (executor ?? this.db).query(
       `UPDATE cliente_empresas SET
         bloqueado=$1,
         motivo_bloqueio=CASE WHEN $1 THEN $2 ELSE NULL END,
         bloqueado_em=CASE WHEN $1 THEN timezone('utc', now()) ELSE NULL END,
         bloqueado_por=CASE WHEN $1 THEN $3::uuid ELSE NULL END,
-        updated_by=$3
+        updated_by=$3${preferenceSql}
        WHERE group_id=$4 AND cliente_id=$5 AND empresa_id=$6 AND ativo=true
        RETURNING *`,
       [blocked, motivo ?? null, actorId ?? null, scope.groupId, clienteId, empresaId],
-    );
+    ).catch(rethrowEmpresaPreferenceError);
     const row = result.rows[0] as Record<string, unknown> | undefined;
     return row ? mapClienteEmpresa(row) : null;
   }
@@ -690,14 +723,15 @@ export class PostgresClienteRepository implements ClienteRepository {
     actorId?: string | null,
     executor?: DbQueryExecutor,
   ): Promise<ClienteEmpresa | null> {
+    // Revalidate both stored preferences via the UPDATE OF triggers (013 and 014).
     const result = await (executor ?? this.db).query(
       `UPDATE cliente_empresas SET
         ativo=true, situacao_comercial='ATIVO', habilitado_operacao=true,
-        updated_by=$1
+        tabela_preco_id=tabela_preco_id, condicao_pagamento_id=condicao_pagamento_id, updated_by=$1
        WHERE group_id=$2 AND cliente_id=$3 AND empresa_id=$4 AND ativo=false
        RETURNING *`,
       [actorId ?? null, scope.groupId, clienteId, empresaId],
-    );
+    ).catch(rethrowEmpresaPreferenceError);
     const row = result.rows[0] as Record<string, unknown> | undefined;
     return row ? mapClienteEmpresa(row) : null;
   }

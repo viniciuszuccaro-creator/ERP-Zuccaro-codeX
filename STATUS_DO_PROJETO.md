@@ -1,4 +1,935 @@
+## KPI — subtração decimal do saldo disponível (20/12/2026)
+
+Fila #601, comentário 7893150922, integração `935de651` após o merge da #905. Com custo R$ 10,05, o saldo 0,3 − 0,2 virava `0,09999999999999998` na subtração em `Number` e o Disponível saía R$ 1,00; o saldo 0,1 − 0 já saía R$ 1,01. O mesmo ocorria com os textos `'0.3'`, `'0.2'` e `'10.05'`. O hook passou a subtrair o estoque atual e o reservado em dígitos decimais e só então multiplicar pelo custo e arredondar a linha ao centavo. Os quatro casos devolvem Disponível R$ 1,01. Reservado de 0,2 × 10,05 permanece R$ 2,01. Custo médio zero, a fronteira 1,005 e o controle 10,255 continuam cobertos pelos testes anteriores. Prova focada: `tests/estoque-baixo-kpi-tela.test.js` 14/14 e `tests/estoque-baixo-kpi-grupo-contexto.test.js` 1/1, com `TZ=America/Sao_Paulo` e com `TZ=UTC`. `audit:baseline`, lint (0 erros, 2 avisos anteriores), typecheck, build e `git diff --check` passaram. `npm test`: 3259 passaram; 2 falhas já presentes neste clone e nesta base (baseline de publicação e inventário legado). Dashboard, relatório financeiro, relatório de estoque, `Estoque.jsx` e `KPIsEstoque` não foram editados. Próximo: a Nuvem conferir o SHA e o CI. Sem merge e sem HML/VPS.
+
+## KPI — centavo de fronteira no custo médio 1,005 (20/12/2026)
+
+Fila #601, revisão independente da #905 em `a42a6eb8`, HEAD anterior `b0ca5cc80`, integração `8f6d3f84`. Com custo médio 1,005, estoque atual 2 e reservado 1, `Math.round(quantidade * custo * 100)` usava o produto binário `100.49999999999999` e devolvia R$ 1,00 em Reservado e em Disponível. A linha decimal arredondada ao centavo é R$ 1,01 nos dois cartões. O hook passou a multiplicar a quantidade pelo custo em dígitos decimais e só então arredondar a metade para cima. Custo médio zero continua zero e não cai para a aquisição. O controle 10,255 × 90 permanece R$ 922,95, e 10,255 × 10 permanece R$ 102,55. Prova focada: `tests/estoque-baixo-kpi-tela.test.js` 13/13 e `tests/estoque-baixo-kpi-grupo-contexto.test.js` 1/1, com `TZ=America/Sao_Paulo` e com `TZ=UTC`. `audit:baseline`, lint (0 erros, 2 avisos anteriores), typecheck, build e `git diff --check` passaram. `npm test`: 3247 passaram; 2 falhas já presentes neste clone e nesta base (baseline de publicação e inventário legado). Dashboard, relatório financeiro e relatório de estoque não foram editados. Próximo: a Nuvem conferir o SHA corrigido e o CI antes de integrar.
+
+## KPI — leitura de grupo da tela Estoque e leitor contextual (20/12/2026)
+
+Revisão 4994520260 da #905, HEAD `a42a6eb8b`, integração `8f6d3f84`. A revisão 4994520260 afirmou que a visão de grupo da tela omite produto gravado só com `empresa_id`, porque `Produto.filter` não recebe os ids das empresas. No cliente local, `Produto.filter` e `entityListSorted` expandem o filtro de novo e exigem o alias do grupo. Com o mesmo banco sintético, a visão de grupo devolveu `com-grupo` e `outra-empresa` nos dois leitores. O produto `so-empresa`, sem campo de grupo, ficou de fora dos dois. `outro-grupo` ficou de fora. Na visão da empresa, os dois leitores devolveram só `com-grupo`. A leitura paginada da #905 não divergiu do leitor contextual. `Estoque.jsx` não foi alterado neste retorno. Dashboard e relatório financeiro permaneceram nas PRs reservadas.
+
+Prova focada: `tests/estoque-baixo-kpi-tela.test.js` 13/13 e `tests/estoque-baixo-kpi-grupo-contexto.test.js` 1/1, com `TZ=America/Sao_Paulo` e com `TZ=UTC`. O arquivo novo existe só para extrair a prova do cliente local, porque o contrato anterior passou de 600 linhas. `audit:baseline`, lint (0 erros, 2 avisos anteriores), typecheck, build e `git diff --check` passaram. `npm test`: 3247 passaram; 2 falhas já presentes neste clone e nesta base (baseline de publicação e inventário legado). Dashboard e relatório financeiro não foram editados. Próximo: a Nuvem conferir a revisão 4994520260. A paginação do Dashboard e do relatório financeiro continua nas PRs #894, #886 e #832.
+
+## KPI — custo médio multiplicado antes do arredondamento (20/12/2026)
+
+Fila #601, revisão da #905 no comentário 4994520266, HEAD anterior `2369288e8`. `custoUnitarioCentavos` arredondava o custo unitário para centavos antes de multiplicar pela quantidade. Com custo médio 10,255, disponível 90 e reservado 10, a regra antiga somava R$ 923,40 e R$ 102,60. Multiplicar a quantidade pelo custo e só então arredondar a linha, como `#876`, resulta em R$ 922,95 e R$ 102,55. Custo médio zero continua zero. A integração avançou para `8f6d3f84` sem alterar os arquivos de KPI deste recorte. Dashboard e relatório financeiro não foram editados. Prova focada: `tests/estoque-baixo-kpi-tela.test.js` 13/13 em São Paulo e em UTC. `audit:baseline`, lint (0 erros), typecheck, build e `git diff --check` passaram. `npm test`: 3246 passaram; 2 falhas já presentes na base.
+
+## KPI — segunda página de estoque e inadimplência (20/12/2026)
+
+Fila #601 (7892540954), integração `eec361dc`, #905 `0206a8127`. A paginação do Dashboard e do relatório financeiro ficou nas PRs já abertas: `Dashboard.jsx` na #894 `0cde8956` e `RelatorioFinanceiro.jsx` na #886 `c825f73e` / #832 `814d9ac1`. Esses arquivos não foram editados. #894 ainda lê Produto e ContaReceber com 9999. #886 e #832 também leem 9999; #886 avisa amostra a partir de 500 e bloqueia CSV, #832 torna totais indisponíveis no teto 500.
+
+Comparação com 501 registros, data civil 20/12/2026 em São Paulo. O único produto ativo no mínimo, custo médio zero, ficou só na segunda página da leitura do Dashboard (`p-500`). O único título vencido de R$ 10,25 ficou só na segunda página (`cr-500`). Na primeira página o derivado do Dashboard contou estoque baixo 0 e valor vencido R$ 0,00; o cartão, com amostra de 500 e teto de confiabilidade 200, fica `parcial` e mostra `Parcial`. O widget de estoque crítico recebe a contagem crua 0. O `RelatorioFinanceiro` da integração, aberto pelo mesmo clique, soma 0 títulos e R$ 0,00, sem aviso de amostra. Com a lista completa, estoque baixo é 1 e a inadimplência é 1 título de R$ 10,25. A tela Estoque da #905 pagina e conta 1. O `RelatorioEstoque` da integração lê 200 e ordena por estoque; o produto crítico ficou na terceira página, e a regra ainda é `<`.
+
+Prova focada: `tests/estoque-baixo-kpi-tela.test.js` 12/12 com `TZ=America/Sao_Paulo` e com `TZ=UTC`. `audit:baseline`, lint (0 erros, 2 avisos anteriores), typecheck, build e `git diff --check` passaram. `npm test`: 3245 passaram; 2 falhas já presentes neste clone e nesta base (baseline de publicação e inventário legado). Próximo: a Nuvem conferir a paginação nas PRs #894, #886 e #832. A #905 permanece sem alterar Dashboard e relatório financeiro.
+
+## KPI — valor reservado e disponível da tela Estoque (20/12/2026)
+
+Fila #601, integração `eec361dc`, branch `cursor/kpi-estoque-baixo-tela-3cfd`, HEAD anterior `e80c073fe`. O hook livre `useEstoqueDerivedData` valorizava Reservado e Disponível só com `custo_aquisicao`. Com três produtos sintéticos, a regra antiga somava R$ 12,00 reservados e R$ 33,00 disponíveis. Com `custo_medio ?? custo_aquisicao` em centavos, custo médio zero permanece zero: R$ 10,35 e R$ 10,45. O produto de custo médio 10,25 deixou de valer 3, e o de custo médio 0 deixou de cair para a aquisição 12.
+
+A leitura desses cartões pedia `filtrarPorContexto('Produto', {}, undefined, 5000)`, e `entityListSorted` devolve no máximo 500. Com 501 produtos, o único saldo valorizado ficou fora da página: disponível R$ 0,00 na leitura limitada e R$ 30,75 na paginação local de `Produto.filter` em lotes de 500. A chave passou a incluir usuário e grupo. Falha da leitura deixa de virar lista vazia. O cartão vigente `KPIsEstoque` ainda chama `toLocaleString` e está reservado em #796; por isso erro, carga e falta de permissão ainda não podem mostrar `Indisponível` nesses dois valores sem alterar o cartão. No modo HTTP a leitura contextual antiga permanece, com o teto do catálogo. `RelatorioEstoque` da integração continua em `custo_medio || custo_aquisicao` e limite 200, reservado em #813/#876. #876 `c73cf5d` já preserva custo médio zero no valor em estoque.
+
+Prova focada: `tests/estoque-baixo-kpi-tela.test.js` 11/11 com `TZ=America/Sao_Paulo` e, junto dos contratos de Dashboard, tipo de produto e cartão protegido, 67/67 com `TZ=UTC`. `audit:baseline`, lint (0 erros, 2 avisos anteriores), typecheck, build e `git diff --check` passaram. `npm test`: 3244 passaram; 2 falhas já presentes neste clone e nesta base (baseline de publicação sem o ancestral `e36231b3`, e inventário legado de mesmo tamanho). Dashboard, relatório de estoque e cartão não foram editados. Próximo: a Nuvem indicar o dono do cartão e do relatório oficial antes de fechar o estado de erro e a fórmula do relatório.
+
+## KPI — teto 500 na leitura do Dashboard e do relatório (20/12/2026)
+
+Fila #601, integração `2de2bbc12`, branch `cursor/kpi-estoque-baixo-tela-3cfd`, HEAD anterior `1db30abc1`. A fórmula de inadimplência e a de estoque baixo continuam compartilhadas quando a lista é a mesma. A leitura não é a mesma acima do teto efetivo: `entityListSorted` limita a 500, e Dashboard e `RelatorioFinanceiro` pedem 9999 sem paginar. Com 501 produtos, o único item no mínimo e com custo médio zero ficou fora da página do Dashboard (contagem 0) e entrou na paginação da tela Estoque (contagem 1). Com 501 títulos a receber, o único vencido de R$ 10,25 ficou fora das duas leituras de 9999. Troca CPA → 3Z → CPA: 1, depois 2, depois 1. Sem permissão, contexto inválido ou erro, a tela Estoque continua `Indisponível`.
+
+`RelatorioEstoque` da integração ainda usa `<` e limite 200. #813 `1c5b768` já conta `Ativo` com `<=`, avisa amostra no teto 500 e ainda valoriza `custo_medio || custo_aquisicao`. #876 `c73cf5d` conta `<=`, preserva custo médio zero e também lê 9999, com aviso de amostra no teto 500. Nenhum desses arquivos foi editado. Dashboard permanece reservado.
+
+Prova focada: `tests/estoque-baixo-kpi-tela.test.js` 8/8 com `TZ=UTC` e, junto de `tests/dashboard-overhaul-contracts.test.js`, 34/34 com `TZ=America/Sao_Paulo`. `audit:baseline`, lint (0 erros), typecheck, build e `git diff --check` passaram. `npm test`: 3241 passaram; 2 falhas já presentes neste clone e nesta base (baseline de publicação sem o ancestral `e36231b3`, e inventário legado de mesmo tamanho). Próximo: a Nuvem indicar quem pagina Produto e ContaReceber no Dashboard e no relatório, sem terceira versão.
+
+## KPI — inadimplência tela × relatório e estoque baixo da tela Estoque (20/12/2026)
+
+Fila #601, integração `2de2bbc12`, branch `cursor/kpi-estoque-baixo-tela-3cfd`. O clique de Inadimplência do Dashboard abre `Relatorios?tab=financeiro&kpi=inadimplencia`. Com a mesma lista e a data civil de São Paulo, `computeDashboardDerivedKpis` e `filterFinancialReportItems` selecionaram 3 títulos e R$ 40,75. Cancelado, Recebido e vencimento de hoje ficaram de fora; `atrasado` e meia-noite UTC do dia anterior entraram. Ressalva: se o agregado HTTP oficial estiver presente, o cartão do Dashboard pode mostrar esse valor, e o relatório continua na lista local. `DashboardInadimplencia` segue em #812/#874.
+
+A tela Estoque contava `estoque_disponivel <= estoque_minimo`. Passou a reutilizar `computeDashboardDerivedKpis` (`Ativo` e `estoque_atual <= estoque_minimo`). A chave da contagem inclui usuário e grupo. Falha, carregamento, revogação ou ausência de contexto mostram `Indisponível` ou `Carregando`, sem zero inventado. No modo HTTP o cartão de estoque baixo continua `—`. `RelatorioEstoque` permanece em #813/#876: ainda usa `<`, limite 200 e ignora `kpi=estoque_baixo`. `ProdutosTab` permanece na #498.
+
+Teste focado: `tests/estoque-baixo-kpi-tela.test.js` e `tests/dashboard-overhaul-contracts.test.js` 30/30 com `TZ=America/Sao_Paulo`. A prova de inadimplência também passou com `TZ=UTC`: o relógio do Dashboard fica no mesmo instante civil de São Paulo usado pelo relatório. `audit:baseline`, lint (0 erros), typecheck, build e `git diff --check` passaram. `npm test`: 3236 passaram; 3 falhas do clone (baseline de publicação e inventário legado), fora deste lote. #724 segue fora da integração. Próximo: alinhar o relatório oficial de estoque quando a Nuvem indicar a PR dona, sem abrir terceira versão do arquivo.
+
+## Obras — reenvio do local principal com vários usos (16/12/2026)
+
+Fila #601 (7781937380), integração `5b66e89a9`, inclui #855 `aba594040` uma vez. O reenvio de um local com ENTREGA antes de FISCAL principal podia trocar o uso em memória e registrar uma mudança inexistente. Em `obraService.ts`, após autorização, trava e leitura por Grupo, Cliente e Empresa, `setPrincipal` preserva o uso já principal sem gravar. Na troca, a auditoria usa o vínculo ativo que voltou como principal na transação.
+
+Ensaios isolados com dados sintéticos e dependências simuladas sobre a #855. Serviço e memória passaram de 11/18 para 18/18. O ensaio com o handler passou de 2/10 para 10/10, incluindo reenvio simultâneo. Regressões de UUID e escopo mantidas (9/9). Próximo passo P0 é conferir R06b e R08 em PostgreSQL 16 no CI e a revisão da composição antes de integrar. Sem operação ou aceite em HML.
+
+## Obras — UUID do local principal (16/12/2026)
+
+Fila #601 (7780307146), base `5b66e89a9`. Em `obraService.ts`, o validador aceitava maiúsculas, mas a comparação literal com o vínculo ativo devolvia 404. Após validar, `setPrincipal` usa o UUID em minúsculas na busca e no repositório, como na restauração. Mantidos o escopo por Grupo, Cliente e Empresa, a autorização e a auditoria na transação.
+
+Ensaios sintéticos isolados com dependências simuladas, sem servidor HTTP ou banco. Serviço e memória passaram de 10/13 para 13/13, incluindo reversão por falha de auditoria. O ensaio do handler com serviço e memória passou de 7/9 para 9/9. Regressões em `runtime06b.test.ts` e `runtime08-postgres-e2e.test.ts`. Próximo passo P0 é conferir o CI com HTTP e PostgreSQL 16 e a revisão da PR antes de integrar. Sem alteração de HML ou aceite.
+
+## Obras — desvinculação de endereço com vários usos (16/12/2026)
+
+Fila #601 (7773013700), sobre #850 `10f86a181` na cadeia de `375cd47b1`. O PostgreSQL desativava todos os usos em um DELETE, mas o serviço auditava apenas o primeiro e a memória deixava outro uso ativo. Em `obraService.ts`, desvincular e restaurar agora compartilham a leitura por Grupo, Cliente e Empresa após a trava, com o RBAC existente. Cada uso alterado recebe uma auditoria na mesma transação ou no lote atômico em memória. `inMemoryObraRepository.ts` desativa todos os usos do local e preserva o principal.
+
+Ensaio isolado dos métodos com dados sintéticos e dependências simuladas, 3/11 antes e 11/11 depois. R06b e R08 ampliados para cobrir falha na segunda auditoria, reversão, reenvio e repetição sem novo registro. Próximo passo P0 é conferir o CI HTTP/PostgreSQL e a revisão da composição antes de integrar a cadeia uma única vez. Sem mudança de schema, HML ou aceite.
+
+## Obras — reversão em memória (16/12/2026)
+
+Fila #601 (7771223494), integração `375cd47b1`, candidata cumulativa sobre #847 `45f7df082`. Em memória, as transações da mesma instância passam a executar em sequência com cópia profunda das obras. Se a primeira auditoria falhar, o vínculo de ENTREGA permanece inativo e pode ser restaurado novamente sem alterar o principal.
+
+Ensaio sintético isolado de métodos do serviço e repositório com dependências simuladas, 2/4 antes e 4/4 depois. R06b ampliado para validar reversão, reenvio e disputa. Conferir o CI da candidata antes de integrar a cadeia uma vez. Sem alteração de PostgreSQL, HML ou aceite.
+
+## Obras — restauração de local de entrega (16/12/2026)
+
+Fila #601 (7769652073), base `375cd47b1`, preserva #845 `b62eddd08`. A restauração de local agora verifica a empresa vinculada à obra e o estado inativo antes de gravar. A auditoria registra cada uso efetivamente reativado. O principal permanece intacto. Ausência ou repetição retorna 404.
+
+Ensaio sintético isolado com guardas simuladas, adaptador HTTP reduzido e PostgreSQL 16.16. Antes passaram 3/8 e depois 8/8. Duas requisições concorrentes produziram 200/404 e uma única auditoria de ENTREGA. Um nono teste confirmou a reversão transacional no PostgreSQL ao falhar a segunda auditoria de usos distintos. Conferir a API e as fixtures completas no CI da candidata antes da integração. Sem operação em HML.
+
+## Comercial 360 — código da tabela de preço (16/12/2026)
+
+Fila #601 (7767976249), base `375cd47b1`, inclui #833 `5c86e535f`. Em memória, a criação ignorava o código informado. Agora preserva os seis dígitos e reserva por grupo, inclusive após inativação. Códigos menores não reduzem a sequência. O campo de legado continua independente. A validação rejeita códigos malformados com 422 antes da escrita.
+
+Em grupo sem tabelas, o ensaio sintético isolado passou de 3/6 para 6/6, sem testes ignorados, com serviço em memória e adaptador HTTP reduzido, RBAC em memória e PostgreSQL 16.16. O código explícito `000042` precede o automático `000043`. Repetir o primeiro com outro nome retorna 409, mantendo duas tabelas e duas auditorias de criação. Conferir CI da candidata com a API completa e a fixture R08 já populada antes de integrar. Sem operação em HML.
+
+## Comercial 360 — UUID do produto na criação de item de preço (16/12/2026)
+
+Fila #601 (7766507093), base `375cd47b1`, preserva #831 `32a1c7e8f`. O serviço em memória retornava 404 ao receber em maiúsculas o UUID de um produto cadastrado em minúsculas. O schema de criação agora normaliza o UUID do produto antes de consultar, gravar e auditar, como já fazia para a unidade.
+
+Ensaio sintético isolado com adaptador HTTP reduzido, RBAC em memória e PostgreSQL 16.16. Antes, 14/15 passaram, com falha em memória. Depois, 15/15 passaram. Em tabelas distintas, ambas as grafias resultaram no mesmo ID canônico. A repetição em caixa inversa retornou 409, com um item e uma auditoria por tabela. Produto de outra empresa retornou 404 sem item nem auditoria. Conferir CI da candidata antes da integração. Sem operação em HML.
+
+## Comercial 360 — UUIDs na consulta de preço (16/12/2026)
+
+Fila #601 (7764586073), base `375cd47b1`, inclui #829 `2c9e8f973`. Em memória, mudar só a caixa do UUID da tabela do cliente trocava R$ 80 por R$ 100. Com o UUID do produto ou da unidade em maiúsculas, a consulta perdia o preço. A busca em resolvePrice agora preserva a chave exata e consulta também a chave canônica de UUID. Grupo e empresa continuam com comparação estrita.
+
+O teste novo falhou em memória e passou no PostgreSQL 16.16 antes do ajuste. Depois passaram 13/13 testes sintéticos focados e 13/13 com as três travas de Preços da #815 `c6f680329`. Nas três variações, preço do cliente até o último dia, padrão após o vencimento e nenhum preço na empresa sem tabela aplicável. Ensaio isolado com adaptador HTTP reduzido e RBAC em memória. Conferir CI da candidata e da composição completa antes de integrar. Sem operação em HML.
+
+## Comercial 360 — origem da tabela de preço (16/12/2026)
+
+Fila #601 (7763228391), base `375cd47b1`, inclui #828 `8f81bc8ff`. O POST aceitava em memória uma origem só com espaços ou fora da lista da migração 013. O PostgreSQL 16.16 recusava ambas com 23514. O schema agora valida as dez origens após aparar espaços, antes da reserva do código. Omitir a origem mantém ERP.
+
+Antes do ajuste, os dois testes novos falharam. Depois passaram 11/11 testes focados e 11/11 com as travas do serviço de Preços da #815 `c6f680329`. Ensaio sintético local em memória e PostgreSQL com adaptador HTTP reduzido e RBAC em memória. As recusas retornaram 422 sem mudar tabelas, sequência ou auditoria. Conferir CI da candidata e da composição completa antes de integrar. Sem operação em HML.
+
+## Comercial 360 — nome da tabela de preço (16/12/2026)
+
+Fila #601 (7761932305), base `375cd47b1`, inclui #827 `ec2d51b02`. O mínimo de um caractere era validado antes da limpeza do nome. A memória aceitou um nome vazio e o PostgreSQL 16.16 recusou a gravação com 23514. O schema compartilhado de criação e edição agora valida o mínimo no texto limpo e mantém o limite de 160 caracteres na entrada aparada.
+
+Os dois testes novos falharam antes da correção. Depois passaram 9/9 testes focados e 9/9 com o serviço de Preços combinado com #815 `c6f680329`. Ensaio local com memória, adaptador HTTP reduzido, RBAC em memória e PostgreSQL sintético. POST e PATCH inválidos retornaram 422 sem alterar tabela, sequência ou auditoria. Nome válido é limpo e o PATCH sem nome mantém o valor. Conferir o CI da PR e da composição completa antes de integrar. Sem operação em HML.
+
+## Comercial 360 — data da consulta de preço (16/12/2026)
+
+Fila #601 (7760735437), base `375cd47b1`, inclui #826 `ae348318e`. A conversão por Date aceitava ano zero em três consultas e o PostgreSQL recusava a data com 22008. As consultas direta, de cliente e de venda agora reutilizam a regra de calendário do cadastro antes de buscar preço. Datas inválidas retornam 422. A omissão mantém o dia de São Paulo.
+
+Os dois testes novos falharam antes da correção. Depois passaram 6/6 testes focados em isolamento local e 6/6 com o serviço de Preços combinado com #815 `c6f680329`. O ensaio usou memória e o handler GET preco-cliente em adaptador HTTP reduzido com RBAC em memória e PostgreSQL 16.16 sintético. Conferir CI da PR e da composição completa antes de integrar. Sem alteração de acesso, operação ou aceite em HML.
+
+## Comercial 360 — limite e precisão dos preços (16/12/2026)
+
+Fila #601 (7759631302), base `375cd47b1`, inclui #825 `544cb57cb`. O schema comum dos itens avulsos e em lote limita a parte inteira a 12 dígitos após desconsiderar zeros à esquerda, conforme NUMERIC(18,6). Preserva a representação decimal recebida sem passar por toFixed. Para o máximo exato, enviar a string `"999999999999.999999"`.
+
+Antes, a memória aceitou 1000000000000 e o PostgreSQL 16.16 retornou 22003. O número 999999999999.99 virava 999999999999.98999. Após o ajuste passaram 21/21 testes sintéticos locais e 21/21 com o serviço de Preços da #815 `c6f680329`. Houve dez recusas com 422 sem alteração em tabelas, itens, sequência ou auditoria. O ensaio local usa serviço em memória e adaptador HTTP reduzido com RBAC simulado no PostgreSQL. Conferir o CI da PR e o da composição completa antes de integrar. Sem operação ou aceite em HML.
+
+## Comercial 360 — calendário da vigência de preços (16/12/2026)
+
+Fila #601 (7758495422), base `375cd47b1`, inclui #824 `d2168816c`. POST e PATCH validam o calendário no início e no fim da vigência. Datas inexistentes retornam 422 antes de reservar código, gravar ou auditar. Permanecem válidos 29/02/2028 e fim nulo.
+
+Antes do ajuste, a memória aceitou 29/02/2026 e o PostgreSQL 16.16 retornou 22008. Passaram 18/18 testes sintéticos locais após o ajuste e 18/18 com o serviço de Preços da #815 `c6f680329`. O ensaio usa o serviço em memória e um adaptador HTTP reduzido com RBAC simulado no PostgreSQL. Conferir o CI da PR e da composição completa com #815 antes de integrar. Sem operação ou aceite em HML.
+
+## Comercial 360 — vigência parcial da tabela de preço (15/12/2026)
+
+Fila #601 (7757408410), base `375cd47b1`, inclui #823 `16517bcd6`. O PATCH compara as datas resultantes da edição com os valores persistidos para os campos omitidos. Informar somente um fim anterior ao início agora retorna 422 antes da gravação e da auditoria. Fim igual ao início e remoção explícita com null continuam válidos.
+
+Antes do ajuste, a memória aceitava o intervalo invertido e o PostgreSQL 16.16 disparava 23514. Após o ajuste, 16/16 testes locais passaram, também com os arquivos de Preços da #815 `c6f680329`. Ensaio sintético com serviço em memória e adaptador HTTP reduzido com RBAC simulado no PostgreSQL. Conferir CI da PR e da composição antes de integrar. Sem operação ou aceite em HML.
+
+## Comercial 360 — item repetido no PATCH da tabela de preço (15/12/2026)
+
+Fila #601 (7756200218), base `375cd47b1`. Inclui #822 `3c5440a21` e sua cadeia. O schema normaliza os UUIDs validados nas listas de atualização e inativação antes da verificação de duplicidade.
+
+No PostgreSQL 16.16 sintético da #822, duas grafias do mesmo item permitiam mudar o cabeçalho e o preço duas vezes, com três eventos. Repetir o ID entre listas ou em inativar resultava em 404. Após o ajuste, os três casos retornaram 422 sem escrita nem auditoria. Com dois itens distintos, a atualização e a inativação retornaram 200 com os eventos esperados.
+
+Passaram 14/14 testes locais com HTTP reduzido e RBAC simulado, também com os arquivos de Preços da #815 `c6f680329`. Conferir CI da PR e da composição antes de integrar, sem reaplicar antecessoras. Sem alteração de HML ou aceite.
+
+## Comercial 360 — UUID da unidade principal no item de preço (15/12/2026)
+
+Fila #601 (7755028062), base `375cd47b1`. Inclui a #821 `f281038bb` e suas antecessoras. A validação do item normaliza o UUID da unidade após validar o formato, antes da consulta e da gravação. Preserva a regra de unidades permitidas.
+
+No ensaio sintético com PostgreSQL 16.16, adaptador HTTP reduzido e RBAC simulado, a #821 devolvia 422 para o UUID principal em maiúsculas. Após o ajuste, ambas as grafias retornaram 201 em tabelas distintas com um item e um evento cada. Unidade ativa não permitida manteve 422 sem escrita adicional. Passaram 11/11 casos locais (8 PostgreSQL e 3 em memória), também na composição local dos arquivos de Preços com #815 `c6f680329`. Conferir o CI da PR e validar a composição em CI antes da integração. Sem mudança de HML ou aceite.
+
+## Comercial 360 — UUID da empresa no vínculo de preço (15/12/2026)
+
+Fila #601 (7753741724), base `375cd47b1`. Inclui #820 (`ae2fb958a`) e #817–#819. Com UUID de destino em maiúsculas, o POST de vínculo falhava na auditoria ao comparar o texto recebido com o UUID devolvido pelo PostgreSQL. O serviço agora normaliza o destino validado antes de conferir o grupo, gravar e localizar o vínculo ativo. Mantém as permissões e a transação existentes.
+
+Em PostgreSQL 16.16 isolado com HTTP reduzido, guarda de grupo real e RBAC simulado, reproduzido 500 na #820. Após o ajuste, ambas as grafias retornaram 201 com um vínculo de destino e um evento por tabela. Empresa de outro grupo retornou 409 sem escrita adicional. Sete casos PostgreSQL e dois em memória passaram em duas rodadas e na composição local dos arquivos de Preços com #815 (`c6f680329`). Validar o CI conjunto antes de integrar, sem reaplicar antecessoras. Sem alteração na HML.
+
+## Comercial 360 — restauração do vínculo de tabela de preço (15/12/2026)
+
+Fila #601 (7752449522), base `375cd47b1`. Inclui #819 (`186212a93`), #818 e #817. Duas restaurações simultâneas retornavam 200 e gravavam dois eventos sem estado anterior. Agora o serviço relê o vínculo sob trava e os repositórios reativam apenas um vínculo inativo existente. A segunda operação e a tentativa sobre vínculo ausente retornam 404 sem criar vínculo ou evento.
+
+Ensaio isolado com PostgreSQL 16.16, duas conexões, HTTP reduzido e guardas simuladas. Seis casos R08 e um em memória passaram, também na composição local dos arquivos de Preços com #815 (`c6f680329`). Uma transição auditada, proprietária e padrão preservados. Validar o CI conjunto antes da integração sem reaplicar antecessoras. Sem operação de HML.
+
+## Comercial 360 — desvinculação concorrente de tabela de preço (15/12/2026)
+
+Fila #601 (7750972718), base `375cd47b1`. Inclui #818 (`ba399d9de`) e #817. Quando a troca de B para A confirmava primeiro, a auditoria da desvinculação ainda indicava B como padrão. Em `tabelaPrecoService.ts`, `unlinkEmpresa` agora aguarda a trava do cabeçalho e do vínculo da filial de destino antes de reler no contexto original. O contrato de TabelaPrecoRepository e `postgresTabelaPrecoRepository.ts` usam a transação existente, sem mudanças de schema ou RBAC.
+
+O R08 reproduziu a leitura antiga na #818 em PostgreSQL 16.16 com duas conexões, HTTP reduzido e guardas simuladas. Com a correção, 5/5 em três rodadas e 5/5 na composição local com #815 (`c6f680329`). Nas duas ordens, A ficou como único padrão, a filial proprietária de B permaneceu intacta e houve só dois eventos. A remoção da proprietária de A retornou 409 e a repetição da desvinculação de B retornou 404. Validar o CI conjunto com #815 antes de integrar, sem reaplicar #817 ou #818. Sem operação na HML.
+
+## Comercial 360 — auditoria da troca de tabela padrão (15/12/2026)
+
+Fila #601 (7749375901), base `375cd47b1`. Este lote inclui a proteção da #817 (`cf50b92fa`). Na troca A → B → A, os dois eventos de TabelaPrecoEmpresa ficavam sem `before_data`. Ler antes da trava também gravava um valor desatualizado para A. Agora `setPadrao` trava o cabeçalho e os vínculos ativos da filial em ordem de ID antes de ler o vínculo e auditar a troca na mesma transação.
+
+No PostgreSQL 16.16 isolado, com duas conexões, HTTP reduzido e guardas simuladas, o novo teste R08 reproduziu as duas falhas em ensaios separados. Com a correção, passaram 3/3 em três rodadas e 3/3 na composição local com a #815 (`c6f680329`). As duas trocas registraram falso → verdadeiro, só A ficou padrão, a outra filial permaneceu intacta e a recusa não gerou evento. Conferir o CI conjunto com a #815 antes da integração, sem reaplicar a #817. HML e aceite seguem separados.
+
+## Comercial 360 — tabela de preço padrão e inativação (15/12/2026)
+
+Fila #601 (7747729774), base `375cd47b1`. A definição de padrão travava apenas os vínculos. Em disputa com a inativação, as duas operações retornavam 200 e deixavam a tabela padrão inativa. Em `tabelaPrecoService.ts`, a definição agora trava o cabeçalho antes de revalidar o estado, como faz a inativação. Sem alteração de RBAC ou schema.
+
+Em `runtime08-postgres-e2e.test.ts`, duas ordens verificam 409 se a definição vencer, 404 e preservação do padrão anterior se a inativação vencer, outra Empresa preservada e auditoria apenas da vencedora. No ensaio isolado com HTTP reduzido, guardas simuladas e PostgreSQL 16.16, passaram 2/2 em três rodadas e 2/2 na combinação local com #815 `c6f680329`. Próximo passo é conferir R08 no CI da PR antes da integração. Sem operação na HML.
+
+## HML — sucessora com correção de Condições de Pagamento
+
+A correção da #800 passou no CI de `4dde1995`. A candidata sucessora preserva os marcadores de leitura de Fornecedores e Preços HTTP. CI da sucessora, pacote, recebimento, SHA servido e aceite têm recibos próprios.
+
+Última HML comprovada: API e web em `283178ab0`, /ready 200. O HD Externo precisa do manifesto e dos hashes do novo pacote e do executor aprovado para a troca e o retorno a `283178ab0`. A #795 ficou em staging. O R2 e as cargas conservam decisões próprias. [Recibo do HD Externo](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7734130735)
+
+## Condições de pagamento — PATCH concorrente
+
+O PATCH preserva campos omitidos no servidor e obtém a imagem anterior de auditoria após aguardar a gravação concorrente. No ensaio sintético com duas conexões, editar nome e descrição em ordens distintas preserva as duas mudanças e o código legado. Sem alteração de schema ou instalação em HML.
+
+## Primeira onda — candidata de Cadastros, legado e condições
+
+A composição reúne #792, #767, #765, #774 e #777 com os ancestrais. O recorte de baixas e estornos segue na #794 com validação de compatibilidade de schema própria. Para CPA e Grupo CPA, o recibo de origem informa zero novos aptos para carga. Integrar código, verificar CI, entregar o pacote, instalar e aceitar são marcos separados.
+
+## Comercial 360 — trocas simultâneas de condição padrão (15/12/2026)
+
+Fila #601 (7732252838), sobre #791. Com A padrão, uma troca para B seguida de outra para A antes do primeiro commit registrava A como verdadeiro → verdadeiro. A operação agora trava, em ordem de ID, os vínculos da empresa antes de ler o valor anterior. Preservada a trava contra inativação. Em PostgreSQL 16.16 isolado com duas conexões, métodos extraídos, migrações 014/015, tabelas auxiliares sintéticas e guardas simuladas, passaram 19/24 antes e 24/24 em três execuções após o ajuste. Acrescentada prova HTTP ao R08. Integração e aceite pendentes.
+
+## Comercial 360 — auditoria da condição padrão (15/12/2026)
+
+Fila #601 (7730624903), sobre #790. Ao trocar o padrão da empresa, o registro de auditoria repetia os dados da condição. Agora registra somente o vínculo ativo da empresa, com os identificadores de condição e empresa, ativo e eh_padrao. Em PostgreSQL 16.16 isolado, três casos falharam antes e os 16 passaram após a correção. Prova com métodos extraídos, repositório de auditoria PostgreSQL, tabelas auxiliares sintéticas e guardas simuladas. O R08 HTTP verifica a transição e a preservação da segunda filial. Integração e aceite pendentes.
+
+## Condição de pagamento — definição do padrão e inativação concorrente (15/12/2026)
+
+Fila #601 (7729075233), sobre #789. Em três de quatro disputas, as duas transações confirmavam e a empresa ficava com uma condição inativa como padrão. A definição do padrão agora trava a condição na mesma transação antes de ler seu estado e trocar o padrão. PostgreSQL 16.16 isolado com métodos extraídos, migrações 014/015 e dados sintéticos passou em quatro disputas e nove controles, incluindo isolamento entre empresas e rollback em falha de auditoria. Acrescentados dois casos HTTP ao R08. Integração e HML pendentes.
+
+## Cliente–Empresa — condição de pagamento e inativação concorrente (15/12/2026)
+
+Fila #601 (7727703901), sobre #788. Em nove disputas sintéticas com duas conexões PostgreSQL 16.16, os métodos extraídos permitiram confirmar a gravação do vínculo e a inativação da condição. Agora a restauração e o POST/PATCH com condição explícita bloqueiam a condição e seu compartilhamento na transação. A inativação bloqueia a condição antes de recontar referências. Nas 12 disputas corrigidas houve um sucesso, um 409 e uma auditoria por disputa. Mais 24 controles isolados passaram. Seis cenários HTTP adicionados ao R08. Integração e HML pendentes.
+
+## Cliente–Empresa — concorrência no POST e PATCH com tabela de preço (15/12/2026)
+
+Fila #601 (7726339667), sobre #787. A criação e a edição com tabela explícita agora revalidam sua autorização na transação, após bloquear a tabela usada pela inativação. Mantida a validação inicial de permissão. Em PostgreSQL 16.16 isolado, métodos extraídos e gatilho 013 com dados sintéticos reproduziram oito confirmações duplas na versão anterior. Os oito casos corrigidos registraram apenas o vencedor. Mais dois casos cobriram a inativação entre a validação inicial e a transação. Testes HTTP adicionados ao R08. Integração e HML pendentes.
+
+## Cliente–Empresa — concorrência com inativação de tabela de preço (15/12/2026)
+
+Sobre #786, com duas conexões PostgreSQL 16.16 e dados sintéticos, restaurar o vínculo e inativar a tabela podiam confirmar juntas, deixando um vínculo ativo com tabela inativa. Os dois serviços agora travam a mesma tabela antes de revalidar ou contar referências. Prova isolada com métodos extraídos e gatilho 013, nas duas ordens, antes da escrita e antes do commit. Quatro reproduções antes e quatro casos corrigidos com um sucesso, um conflito 409 e só uma auditoria. Testes HTTP em R08 para as duas ordens. Integração e HML pendentes.
+
+## Cliente–Empresa — tabela inativa na restauração em 15/12/2026
+
+Fila #601 (7723897055), sobre #785. O gatilho 013 verifica o compartilhamento, que pode permanecer ativo após a inativação da tabela. ClienteEmpresaOperations.restore agora consulta a autorização existente na mesma transação e devolve 409 antes de gravar ou auditar sucesso. Mantidos escopo, permissões e preferência nula. Passaram 36 verificações isoladas em PGlite com trechos do serviço e repositórios, incluindo reprodução na #785. O R08 cobre a restauração por HTTP em PostgreSQL 16. Sem prova de inativação concorrente.
+
+## Cliente–Empresa — reativação com tabela compartilhada em 15/12/2026
+
+Fila #601 (7722708210), sobre #784. Restaurar e desbloquear podiam devolver elegibilidade após a revogação da tabela na filial. O repositório PostgreSQL agora inclui as duas preferências no UPDATE dessas transições para disparar 013 e 014. O mesmo tratamento do PATCH devolve 409 sem gravar ou auditar sucesso. Bloquear continua possível. Sem mudança de permissões. Passaram 28 provas isoladas com trechos do repositório e gatilhos em PGlite, incluindo a reprodução anterior. Conferir R08 HTTP/PG16 e CI da composição antes da HML.
+
+## Cliente–Empresa — edição após revogação da tabela de preço em 14/12/2026
+
+Fila #601 (7721571891). Após a revogação da tabela compartilhada com a filial, editar a observação disparava o gatilho 013. O PATCH cadastral agora preserva a tabela e a condição omitidas. Alterar situação, habilitação ou uma das preferências revalida ambas. Tabela revogada explícita continua retornando 404 e o conflito operacional da tabela retorna 409.
+
+## Cliente–Empresa — tabela de preço na criação em 14/12/2026
+
+Fila #601 (7720383519). O POST agora valida a leitura e a autorização da tabela ativa na empresa como o PATCH e grava a escolha no PostgreSQL. Repetir a criação mantém o vínculo. Omissão e nulo em um vínculo novo mantêm o padrão da empresa.
+
+## Cliente–Empresa — desbloqueio em 14/12/2026
+
+Fila #601 (7719358380). Em postgresClienteRepository.ts, o desbloqueio agora revalida a condição pelo gatilho 014. Se a condição estiver inativa ou sem autorização na empresa, o conflito 409 preserva o bloqueio, o motivo e a preferência. O vínculo continua podendo ser bloqueado mesmo após a revogação. Permissões, escopo e auditoria permanecem no serviço existente.
+
+## Cliente–Empresa — restauração do vínculo em 14/12/2026
+
+Na fila #601 (7717858148), a restauração revalida a condição armazenada na mesma atualização do vínculo. Condição inativa ou sem autorização na empresa gera conflito 409 e mantém o vínculo inativo, com a preferência preservada. Condição válida ou nula permite restaurar. A composição inclui a #778.
+
+## Cliente–Empresa — edição com condição indisponível em 14/12/2026
+
+Editar apenas observação comercial do vínculo Cliente–Empresa pode preservar uma condição antes cadastrada mesmo quando ela ficou indisponível. Mudanças de situação, habilitação ou tabela de preço continuam sujeitas à validação da condição e retornam conflito se ela perdeu a autorização. Validado com PostgreSQL descartável, sem carga ou mudança em HML.
+
+## Dashboard Corporativo — total de Clientes ativos em 14/12/2026
+
+No Dashboard Corporativo sobre #763, o cartão de Clientes Ativos substitui a amostra HTTP pela contagem oficial no Grupo autorizado. A consulta usa `ativo=true&limit=0`, preserva zero confirmado e mantém a lista no modo legado. A seleção de Empresa no modo HTTP exibe indisponibilidade enquanto faltar contagem oficial por filial.
+
+## Baixas históricas — identidade do fornecedor em 14/12/2026
+
+Na #601 (7701314209), a comparação do UUID do fornecedor agora aceita variação de caixa no manifesto, no bloco e no retorno SQL. Preserva origem, código literal e snapshots. Com a mesma suíte sintética e SQL simulado, passaram 7/11 na integração, 9/11 na #761 e 11/11 na composição. Próximo passo é conferir o CI e integrar a correção uma só vez.
+
+## Fornecedores — escopo da prévia histórica em 14/12/2026
+
+Na #601 (7701174406), a prévia de baixas históricas de Fornecedores agora reconhece a mesma Empresa quando o UUID varia em maiúsculas e minúsculas. IDs em listas são recusados antes de qualquer consulta. A grafia original e o hash do manifesto são preservados. A contraprova sintética reproduziu duas falhas antes e passou após o ajuste.
+
+## Endereços do legado e UUID do cliente — 14/12/2026
+
+Na #601 (7699430945), a retomada e a reversão recusavam o mesmo cliente quando o UUID vinha com letras maiúsculas. Sobre `283178ab0`, a composição preserva a #731 e compara apenas UUIDs válidos sem distinguir caixa. `legacy_id` e os demais identificadores continuam literais. Em memória, seis casos falharam na #731 e os dez passaram com a correção. A regressão PostgreSQL segue para o CI antes da integração.
+
+## Reversão de endereços legados — 13/12/2026
+
+#601 (7673457478), base `283178ab0`. A reversão usava a chave e o cliente sem confrontar o identificador legado. Em `persistencia-endereco-legado.mjs`, comparar o `legacy_id` com o registro salvo antes de inativar, cancelar uma pendência ou reconhecer uma repetição. Dois testes sintéticos em memória falharam na base e passaram após o ajuste. A suíte `legacy-address-postgres.test.ts` cobre a divergência e a auditoria dentro da transação existente.
+
+## Legado de Clientes — identidade da execução em 14/12/2026
+
+Na composição #757 (`4e0d010e8`), a grafia do UUID podia separar os recibos de uma execução entre lotes. A trava agora usa o UUID em minúsculas e a consulta recupera a grafia original por Grupo, sem alterar o manifesto. Em PGlite isolado com auditoria SQL e Clientes simulados, seis de sete cenários falharam antes e os sete passaram depois.
+
+## Composição de legado, sessão e estoque — 14/12/2026
+
+Base 283178ab0. Reúne #753 cb833171 (inclui #752), #754 a105fb8a e #756 9c37b396. Passaram 74 testes web e 26 de servidor em conjunto. Sem conclusão sobre a causa do sintoma de sessão na HML. Coordenador valida CI e revisão da composição. HD mantém o aceite autenticado e os lotes reais em separado.
+
+## Unidades — reversão de lote interrompido em 14/12/2026
+
+Na #752 (`126afc292`), um ID legado em outra linha impedia reverter a unidade já gravada. O modo exclusivo de reversão conserva os bytes originais e bloqueia vínculos ambíguos. As cinco regressões falharam antes e a suíte de Unidades passou em 21/21 com PGlite após o ajuste. Próximo passo P0 em código é conferir o CI da composição corrigida e integrar uma única vez.
+
+## Retomada do legado — 14/12/2026
+
+Composição de revisão sobre `283178ab0` com #748 (Unidades), #750 (Marcas, inclui #746/#749) e #751 (Clientes, inclui #732). Passaram 21 testes sintéticos no conjunto.
+
+## Legado — consistência do conjunto de arquivos em 14/12/2026
+
+O inventário legado revalida os arquivos e diretórios após o último hash. Em ensaio sintético, recusou o manifesto quando o MDF mudou durante o hash do LDF com tamanho e mtime preservados. Também recusou inclusão tardia e aceitou o par estável. São 15 testes locais. A conferência usa metadados e não substitui uma captura atômica.
+
+## Legado — estabilidade da origem durante o inventário em 14/12/2026
+
+A leitura do inventário rejeita mudança de ctime ou dispositivo durante o cálculo do hash, além das verificações existentes. A regressão sintética altera os bytes sem mudar tamanho ou data de modificação e impede a emissão de manifesto completo com o hash anterior.
+
+## Clientes e Comercial 360 — composição de 12/12/2026
+
+A composição inclui a chave real de resumo CRM (#701), as provas de limite, ordem, versão e procedência (#703–708) e a rejeição de endereços repetidos por variações na grafia do UUID (#709–710). Passaram 59 testes de interface e 15 de servidor. Sem carga de dados.
+
+## Legado de Fornecedores — 14/12/2026, #601 (7703011109)
+
+No ensaio de baixas históricas, valores acima de 2147483647 passavam pela validação JavaScript e podiam falhar no PostgreSQL após a confirmação de blocos anteriores. A prévia e a aplicação verificam os quatro campos inteiros de todo o manifesto antes da primeira transação. Oito regressões falharam na base `283178ab0`. Passaram 18/18 testes com SQL simulado e 22/22 na combinação local dos dois arquivos com #763 `0fb377ffe`.
+
+## Edição de endereços em lote — 12/12/2026
+
+Na base `391f6fb94`, duas edições do mesmo endereço passavam juntas quando a grafia do UUID variava entre maiúsculas e minúsculas. No lote da #601 (7658646305), `parseLocalBatch` uniformiza o UUID apenas na chave de duplicidade por operação. Preserva a grafia original, a ordem e operações distintas. A regressão sintética falhou antes do ajuste e os três casos passaram depois. Com os testes das #707 e #708, passaram 12/12 em isolamento. Aguardam integração e aceite na HML.
+
+## Comercial 360 — reentrada da filial em 12/12/2026
+
+A #699 reúne a correção do CRM e a prova de reentrada da filial. O pacote anterior 7eacc4227 foi recebido pelo HD. A HML ainda serve 2f60ce119 na API e web.
+
+## Leitura de endereços de clientes — 12/12/2026
+
+Lote #601 (7659575200) sobre `391f6fb94`. Na leitura, `snapshotLocais` aceitava duas linhas do mesmo endereço quando o UUID variava em maiúsculas e minúsculas ou espaços externos. A comparação agora segue o validador e mantém a grafia e a ordem dos IDs distintos. As duas falhas foram reproduzidas com transporte simulado. Após o ajuste passaram 3/3 testes e 5/5 com os limites da #705. Integração e aceite na HML pendentes.
+
+## Invalidação do resumo comercial — 12/12/2026
+
+Candidata #699 em revisão. Cobertura local de troca CPA → 3Z durante conversão e atualização do consolidado por ator. Aguardam aceite com login e conferência no destino do pacote cumulativo `7eacc4227`. A #684 foi ensaiada à parte, sem ativação nem carga.
+
+## Ciclo de indicadores e legado — 12/12/2026
+
+Composição de revisão sobre #698 e #665. O Comercial usa o resumo oficial do período para quantidade, valor e ticket de pedidos. A lista operacional segue paginada. O HD confirmou o monitor Windows de #698 e a HML em `2f60ce119`. A revisão do instalador e os cartões novos aguardam validação no destino. Ver HANDOFF.
+
+## Perfis e executor de consulta da #601 — 12/12/2026
+
+Doze perfis com três vagas. Seis testes sintéticos do HD e validação TOML passaram. Ver [protocolo](docs/EQUIPE_601.md). A execução local no Windows requer ativação e recibo. Sem operação em HML.
+
+## Ticket médio comercial — 12/12/2026
+
+O divisor exclui cancelados tal como a soma. Três falhas reproduzidas na base e seis testes focados passaram após a correção. Pendente validar indicador do período completo e aceite com os mesmos filtros em HML.
+
+## Equipe e entrada de pedidos — 12/12/2026
+
+#693 `68d10cc08` mantém três vagas, seis perfis Codex e uma referência de interface. #694 `68b61ba07` restringe a ação Novo pedido no detalhe de Cliente e na janela avulsa. Revisões independentes dos dois SHAs favoráveis. Última leitura HML API/web `2f60ce119`. O HD Externo opera a VPS. Conferir CI e repasse da composição na #601 antes de trocar de versão.
+
+## Comercial 360 — pacote conferido em 12/12/2026
+
+CI aprovado no SHA `510f2b9e7`. A Nuvem verificou API/web, manifesto com 2.240 arquivos, hashes e marcadores de Fornecedores e Preços vigentes do artefato 16568310369. HML ainda em `2f60ce119`. Próximo do HD após a operação da #689: conferir o pacote no destino, proteção, folga e retorno, publicar e validar o fluxo oficial em CPA e 3Z. [Repasse e roteiro](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7649290894)
+
+R2 — `6241d9ce` identifica o pacote de revisão. O HD recebeu as referências dos recibos para localizar os dez arquivos na área privada. Prévia em leitura pendente da confirmação do comando privado e da compatibilidade da proteção pós-DDL com o corte atual.
+
+## HML — #688 publicada em `2f60ce119` (11/12/2026)
+
+API e web conferidas no SHA da #688. HD confirmou contagem sem linhas e paginação em CPA e 3Z. Grupo CPA confirmou paginação e contagem sem linhas, com associação de filtros pendente. Novo Pedido em CPA não abriu no ensaio, bloqueando a busca no seletor do Comercial. Correção do botão Abrir em Pessoas na #689 com oito testes locais aprovados. [HANDOFF](docs/HANDOFF_ATUAL.md)
+
+## HML — contagens sob demanda em `de1b3a358` (11/12/2026)
+
+API e web servem `de1b3a358`. O HD confirmou o aceite de rede da #687 em Grupo CPA, CPA e 3Z. A #688 foi integrada em `2f60ce119` com CI aprovado, pacote repassado e hashes confirmados pelo HD Externo no destino. Publicação e aceite da #688 pendentes. [Publicação](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7632125334) · [HANDOFF](docs/HANDOFF_ATUAL.md)
+
+## HML — Produtos ativos em serviço (11/12/2026)
+
+API e web servem `83185a125`, com leitura de Fornecedores e Preços vigentes ativas. O HD verificou 273 Produtos ativos em Dashboard, Estoque e grade em CPA e 3Z. Grupo CPA confirmou o mesmo total nas três telas após estabilizar o contexto. [Complemento](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7630502613) [Aceite CPA e 3Z](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7630444232) [Recibo](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7630391190) · [HANDOFF](docs/HANDOFF_ATUAL.md)
+
+## HML — busca por código de Fornecedores publicada (11/12/2026)
+
+API e web servem `b4b4a083`, com retorno `1d7c580e` preservado. HD Externo confirmou o aceite da busca de Fornecedores em Grupo CPA, CPA e 3Z e zero oficial em Preços vigentes na CPA e na 3Z. Naquele checkpoint, Preços históricos ainda estava sem tabela. O HANDOFF registra a aplicação posterior do esquema e do SELECT, com a rota desligada e a tabela vazia. [Evidências e responsáveis](docs/HANDOFF_ATUAL.md)
+
+## HML — Fornecedores e Preços com aceite parcial em 1d7c580e (11/12/2026)
+
+API e web servem `1d7c580e`. O HD confirmou total 789, duas páginas e busca vazia com total zero em Grupo CPA, CPA e 3Z. Preços mostrou zero oficial em CPA e 3Z. Falta confirmar a primeira abertura em CPA e 3Z e busca positiva de Fornecedores. O ensaio de Preços históricos passou no clone com o manifesto privado. [Evidências e responsáveis](docs/HANDOFF_ATUAL.md)
+
+## HML — Preços e total de Produtos (11/12/2026)
+
+API e web servem `2be12a65`. O HD Externo conferiu os 2.241 arquivos de `6b3f0c10` e responde pelo aceite da versão atual, prévia e publicação de Preços. A Nuvem validou localmente a correção do total de Produtos em Cadastros e Estoque. CI e confirmação autenticada seguem na fila. [Evidências e responsáveis](docs/HANDOFF_ATUAL.md)
+
+## HML — execução e próxima ação (08/12/2026)
+
+- Réplica criptografada do backup `3e7ce19f` baixada do Drive e conferida por SHA-256 antes e depois da descriptografia. HD preservado. Próximo: Nuvem validar proteção oficial; HD Externo revalidar retorno antes de publicar Clientes. [Recibo](docs/HANDOFF_ATUAL.md).
+
+- A segunda limpeza autorizada liberou 479.039.488 bytes. Folga medida de 22.086.840.320 bytes; faltam 676.095.046 para a restauração gerenciada. Clientes ainda aguarda proteção oficial e retorno; R2 não executado. [Recibo](docs/HANDOFF_ATUAL.md).
+
+- HD Externo liberou 332.914.688 bytes e conferiu o staging privado de `117b6ac0`. A API segue em `1936c057`, sem troca de versão. A medição de 21.607.890.944 bytes livres cobre a reserva simples, mas falta proteção oficial: backup `3e7ce19f` restaurado e conferido no HD, sem ACK externo oficial, com rotina agendada em falha. Próximo: validar a proteção externa com a Nuvem e revalidar retorno. R2 separado, 0 gravados. [Recibo](docs/HANDOFF_ATUAL.md).
+
+## Fornecedores — edição do mestre existente (08/12/2026)
+
+Codex implementou PATCH com revisão obrigatória, RBAC de edição no Grupo e auditoria transacional. O contrato preserva procedência e códigos legados. Contato e endereço de cobrança exigem permissões específicas no servidor, verificadas na transação antes e depois da escrita. O PATCH grava somente as colunas alteradas. A auditoria guarda antes e depois dos campos alterados com o sanitizador canônico, revisão e origem, na mesma transação. A contraprova PostgreSQL 16 com permissão SQL limitada a e-mail e metadados passou em 18/18 testes. Passaram 23/23 testes HTTP e de importação com dados sintéticos, incluindo rejeição em modo somente leitura, revisão antiga e reimportação após edição.
+
+Próximo Codex: acompanhar CI e validar a edição em clone com perfil efetivo. Antigravity usa o contrato registrado na matriz após a validação. Criação operacional e campos fiscais ou bancários dependem da revisão de schema e fonte.
+## Preços vigentes #609 — gravação atômica (08/12/2026)
+
+Codex recompôs o recorte de backend de `9e0a59f8` sobre `3f407936`. Passaram 16/16 testes, incluindo rollback de cabeçalho e itens, RBAC, concorrência e releitura HTTP após reinício com código sintético `001`.
+
+Contrato para Antigravity: POST da coleção aceita `itens[]`; PATCH da tabela aceita `itens.criar`, `itens.atualizar` por ID e `itens.inativar` por ID, na transação do cabeçalho. Usar IDs mestre de produto e unidade. A integração do formulário depende da revisão do contrato e do aceite autenticado no clone. A origem e o vínculo da tabela 001 real seguem com HD Externo. Preços históricos #630 mantém a revisão própria.
+
+## Carteira SCI — contrato de conciliação (08/12/2026)
+
+O [mapa canônico](docs/LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md) fixa os campos mínimos por Empresa, modalidade e corte. O HD Externo deve gerar o relatório nativo do SCI e o recibo sanitizado. O Codex prepara a prévia após receber a prova. Escrita e saldo em HML seguem pendentes.
+
+## HML e migração — capacidade e próxima ação (08/12/2026)
+
+- API e web servem `1936c057`; candidata oficial `117b6ac0` com CI e pacote verificado no HD, ainda não instalada. R2 autorizado: 0 gravados, 1.469 pendentes. Na última medição de 21.306.302.464 bytes livres, faltavam 168.534.016 bytes para a reserva simples e 1.456.632.902 bytes para o backup gerenciado. O upgrade pago foi descartado. O HD Externo verifica cópias externas, restauração e dependências das duplicatas antes de medir novamente a folga, a proteção e o retorno por operação. [Recibo](docs/HANDOFF_ATUAL.md).
+
+## Fiscal R2 — autorizado, bloqueado por folga (07/12/2026)
+
+- Vinícius autorizou os 1.469 locais fiscais inativos de `9e310bb0`/`6241d9ce`, só HML. Proteção gerenciada e destino passaram em READ ONLY; faltam 150.908.928 bytes só para atingir 20 GiB, antes de temporários. Zero gravados. Próximo: providenciar folga técnica, revalidar e aplicar com a mesma autorização. R3 separado. [Recibo](docs/HANDOFF_ATUAL.md).
+
+## Fiscal R2 — proteção para decisão (07/12/2026)
+
+- 1.469 locais fiscais incompletos/inativos, manifesto `9e310bb0`. Prévia 1.469/1.469 e zero colisões. Backup gerenciado fixado `3e7ce19f`: cópia no HD relida pelo SHA e 38/38 tabelas iguais à HML por conferência READ ONLY. Próximo HD Externo: receber decisão específica, revalidar proteção/folga no ato e manter R3 fora. Nenhuma escrita. [Recibo](docs/HANDOFF_ATUAL.md).
+
+## Migração — proteção para as próximas cargas (07/12/2026)
+
+- Backup gerenciado: faltam 1.425.896.518 bytes de folga no filesystem do agendador, em medição com tamanho do banco reconferido em READ ONLY. Próximo HD Externo: liberar folga verificada ou obter admissão formal da proteção externa restaurada. Pacote das 10.104 baixas `31da310c` verificado no HD e na VPS, somente para revisão. [Recibo](docs/HANDOFF_ATUAL.md).
+
+## Migração — prévia fiscal revalidada (07/12/2026)
+
+- R2: 1.469/1.469 pré-imagens coincidentes na HML em leitura, zero colisões e ACL fechada; sem gravação. Histórico de Fornecedores: 10.104 ensaiados em clone com retomada e sem duplicatas. Proteção externa restaurada precisa ser admitida pelo procedimento ou substituída pela rotina oficial; autorizações ainda pendentes.
+- Clientes CADASTRAL e carteira EMP03: falta fonte nativa com finalidade e leitor isolado compatível ou export autorizado. Contrato de campos e andamento do teste autenticado no [HANDOFF](docs/HANDOFF_ATUAL.md).
+
+## Clientes — 1.469 locais fiscais ensaiados (07/12/2026)
+
+- R2 `6241d9ce`: ensaio integrado de supervisor no clone confirmou 1.469 locais fiscais, 1.469 auditorias, fechamento após interrupção e repetição sem janela. Próximo: decisão específica de escrita, conferência final de proteção/folga e execução apenas na HML se os controles passarem. [Recibo](docs/HANDOFF_ATUAL.md).
+
+- Janela de escrita candidata ensaiada com pin de clone: alvo divergente recusado, um commit seguido de interrupção, fechamento em outro processo, retomada sem duplicata e reversão auditada. Próximo: fixar worker/supervisor operacionais e a decisão específica. [Recibo](docs/HANDOFF_ATUAL.md).
+
+- Chaves definitivas `9e310bb0`: ensaio integral, repetição sem duplicatas e reversão auditada no clone. Backup agendado `3e7ce19f` com restauração registrada, 38/38 iguais à HML e SHA conferido no HD. Próximo: ensaiar a janela candidata e fechar decisão específica. [Recibo](docs/HANDOFF_ATUAL.md).
+
+- Prévia ao vivo HML: 1.469/1.469 correspondem à pré-imagem, zero conflitos, principal restrito e janela fechada. Backup fresco bloqueado por déficit de 1.018.377.286 bytes no volume do agendador. Próximo: fechar a proteção e o pacote exato antes da decisão de escrita. [Recibo](docs/HANDOFF_ATUAL.md).
+
+- HD Externo: coorte fiscal inativa `771eace1`, 1.469 conciliações no clone, repetição e reversão integrais, zero ativos e ACL fechada. R3 separado. Próximo: decisão de escopo, prévia e proteção atuais da HML, manifesto e janela de escrita exatos. [Recibo](docs/HANDOFF_ATUAL.md).
+
+## Clientes — fonte cadastral em investigação (07/12/2026)
+
+- Ensaio EXETPS original concluído em leitor isolado: `ClientesOportunidades` e `VendaExternaCliente` têm zero linhas nesse corte. Próximo: verificar a origem do endereço na tela ou export do `CADCLI.EXE`, sem classificar fiscal, cobrança ou entrega como cadastral. [Recibo](docs/HANDOFF_ATUAL.md).
+
+- HD Externo: rótulo `Endereço Cadastral` localizado no binário nativo `CADCLI.EXE` do acervo, sem execução. Próxima prova: abrir a cópia isolada, identificar qual campo a tela usa e verificar se a finalidade é distinta de cobrança, fiscal e entrega. [Hash e limites da evidência](docs/HANDOFF_ATUAL.md).
+
+- HD Externo: `ClientesOportunidades` é uma fonte candidata identificada no catálogo EXETPS, não um endereço cadastral comprovado. O ERP já possui os campos estruturados e as finalidades distintas. Próximo: comprovar o significado do campo no SCI ou no export nativo, rodar contagens no leitor isolado e só então preparar prévia. Nenhuma carga nova. [Evidência e contrato](docs/HANDOFF_ATUAL.md).
+## Cliente360 — Cadastro fail-closed na UI (05/12/2026)
+
+- Nuvem: branch `cursor/cliente360-cadastro-fail-closed-3cfd` (base Casa). Botão `central360-abrir-cadastro-cliente` só monta com `cadastroAllowed` (como Novo orçamento/pedido). Remainder em `readBoundaryRemainder` preserva stage51. 38/38 focadas. Sem server/V24/#640/#643. Paralelo #646–#650. [Handoff](docs/HANDOFF_ATUAL.md).
+
+## Clientes — aceite em HML pendente (05/12/2026)
+
+- Baixas históricas de Fornecedores: 10.104 eventos no manifesto `e9af1359`, recuperação e retomada canônicas comprovadas com dados sintéticos. Dossiê de revisão `c207dddd` consolida hashes e proteção, mas não autoriza execução. Próximo: ensaiar artefatos operacionais finais e vincular decisões específicas de acesso e escrita. [Recibo](docs/HANDOFF_ATUAL.md).
+
+- A HML em `1936c057` confirmou os 1.500 Clientes reativados em leitura restrita no banco. No teste com login, o seletor alternou Grupo CPA, CPA e 3Z, mas o cartão de Clientes ficou desabilitado nos três contextos. O clone `acb0e13b` reúne as correções de abertura e edição cadastral e tem CI aprovado. O HD Externo reconstruiu o pacote de ensaio do SHA exato e conferiu o hash na VM (`ba74f048`). A API do clone respondeu no SHA esperado e passou com login sintético em Grupo CPA, CPA e 3Z para listagem, busca por código e segunda página (`eeffae7d`). Próximo do HD Externo: testar a abertura do cartão e a edição com releitura no navegador, em cópia descartável. O recibo do tar original da Nuvem segue separado. [Recibos](docs/HANDOFF_ATUAL.md).
+- Endereços fiscais: dois candidatos inativos ensaiados no PostgreSQL restaurado, com retomada e reversão. Na HML `1936c057`, a consulta somente leitura confirmou a janela fechada. Recuperação com divergência passou no clone. O dossiê R3 `7f4b2041` aguarda decisão específica do Vinícius para dois endereços fiscais inativos do Grupo CPA. Após a decisão, o HD Externo revalida destino, backup, cópia externa, ator, papel e pré-imagens. [Handoff](docs/HANDOFF_ATUAL.md).
+- Legado: os seis objetos do recorte têm cobertura verificada na VPS pelos recibos; a EMP03 está representada por diferencial e não foi aberta ali. Nenhum reenvio necessário para esse recorte. [Recibos e próximo passo](docs/HANDOFF_ATUAL.md).
+
+## Comercial — orçamento direto validado no PostgreSQL (05/12/2026)
+
+- `77403099`, 2/2 no PostgreSQL sintético: CRUD de orçamento, isolamento por Empresa e rollback de auditoria e sequência. Aceite do formulário autenticado no pacote exato continua pendente. [Recibo](docs/HANDOFF_ATUAL.md).
+
+## Comercial — conversão autenticada verificada (05/12/2026)
+
+- `77403099`: 1/1 no cenário R40 HTTP com Bearer sintético, PostgreSQL real de ensaio, conexões restritas, replay e recusas por escopo. Aceite do tar e do formulário com login continua pendente. [Recibo](docs/HANDOFF_ATUAL.md).
+
+## Comercial — 13 contratos HTTP aprovados (05/12/2026)
+
+- SHA `77403099`, VM do HD: 13/13 em Orçamento/Produto–Empresa, incluindo escopo, RBAC e rollback de auditoria. Aceite do tar com login continua pendente. [Recibo](docs/HANDOFF_ATUAL.md).
+
+## Comercial — R41 aprovado no SHA 77403099 (05/12/2026)
+
+- Teste oficial com PostgreSQL sintético no HD: 2/2, zero ignorados. Não substitui POST com login no pacote candidato nem valida a policy candidata via HTTP. [Recibo](docs/HANDOFF_ATUAL.md).
+
+## Produto–Empresa — FOR SHARE validado no clone (05/12/2026)
+
+- Papel efetivo: comprovada a diferença entre SELECT e FOR SHARE. Policy candidata permitiu o bloqueio apenas na Empresa vinculada, sem alteração do Produto ou acesso cruzado; rollback conferido. Próximo: POST autenticado no pacote candidato exato. HML intacta. [Recibo](docs/HANDOFF_ATUAL.md).
+
+## Produto–Empresa — 041 e rollback validados (05/12/2026)
+
+- HML tem a chave composta requerida e não tem `produto_empresas`. No clone restaurado, 041 criou tabela vazia com RLS forçada e sem grants para `PUBLIC`; rollback preservou funções e Produtos. Próximo: aceite no pacote candidato exato, sem aplicação automática na HML. [Recibo](docs/HANDOFF_ATUAL.md).
+
+## Leitor SQL — volume separado dimensionado (05/12/2026)
+
+- VPS não tem segundo filesystem de dados montado. Os três pares exigem 14,23 GB brutos; prever 20 GiB livres em volume separado ou usar leitor isolado no HD. Nenhum recurso contratado ou banco aberto. [Recibo](docs/HANDOFF_ATUAL.md).
+
+## Transferências — leitor encontrado, variante EMP03 distinta (05/12/2026)
+
+- Leitor nativo isolado da VPS contém um par de trabalho com hashes diferentes dos do HD. Não iniciar como substituto. Próximo: volume privado separado, leitor isolado com acesso ao HD ou export nativo. [Capacidade e recibo](docs/HANDOFF_ATUAL.md).
+
+## Transferências — consulta isolada pronta (05/12/2026)
+
+- Consulta privada no HD preparada e validada por ScriptDom T-SQL 160. Falta executor SQL compatível com as três cópias READ_ONLY para ler a auditoria real. Nenhum vínculo aprovado ou gravado. [Recibo](docs/HANDOFF_ATUAL.md).
+
+## Transferências — trilha de auditoria identificada (05/12/2026)
+
+- SCI referencia o evento de inclusão em `AuditoriaSistema`, com campos candidatos a ligar Empresa e lançamento. Falta consultar linhas reais na cópia isolada. Não equiparar lançamento, sequência e `NUMEROTI`. [Recibo](docs/HANDOFF_ATUAL.md).
+
+## Transferências — mapeamento de Empresa na EXETPS (05/12/2026)
+
+- O relatório do SCI liga origem e destino do cabeçalho EXETPS a `Empresas.CODIGOEMPRESA`. Falta provar a ponte com `NUMEROTI` dos quatro eventos EMP03. Zero aptos, sem carga. [Recibo](docs/HANDOFF_ATUAL.md).
+
+## Transferências EMP03 — fonte candidata identificada (05/12/2026)
+
+- Quatro eventos conferidos em leitura, zero com as duas pontas no destino. O SCI referencia cabeçalho e itens de transferência na EXETPS; falta comprovar a ponte para `NUMEROTI` e resolver Empresa/local. Zero aptos. [Recibo](docs/HANDOFF_ATUAL.md).
+
+## Revenda — lista de conferência preparada (05/12/2026)
+
+- 224 materiais conciliados por código e ID de destino em lista privada conferida na VPS e no HD. Zero aptos sem o relatório nativo com Empresa, unidade, local e corte. [Recibo](docs/HANDOFF_ATUAL.md).
+
+## Revenda — relatório nativo identificado (05/12/2026)
+
+- As 224 linhas prioritárias vêm de `EMP03.dbo.EstoqueMateriais`, sem campos de Empresa, local ou corte. `CONTREST.EXE` contém os rótulos da conferência Grupo × Empresa e do inventário relativo à data. Próximo: abrir os relatórios em SCI isolado e conciliar o export. Nenhuma linha apta. [Recibo](docs/HANDOFF_ATUAL.md).
+
+## Revenda — recorte prioritário de 224 saldos (05/12/2026)
+
+- Entre as 316 linhas com Produto correspondente, 224 não têm segunda ocorrência no export. As outras 92 ficam separadas, 84 marcadas com saldo divergente. Priorizar relatório nativo para as 224, sem assumir que estão aptas. [Recibo](docs/HANDOFF_ATUAL.md).
+
+## Estoque de Revenda — recorte de conciliação identificado (04/12/2026)
+
+- `SALDOS-REVENDA-001`: 316 de 1.473 linhas correspondem por código legado a 270 Produtos da HML. Zero aptos sem comprovar Empresa, unidade de origem, local e corte. Próximo: buscar o relatório nativo desse recorte e separar códigos repetidos. O delta exato da #626 não apareceu na busca adicional na VM. [Recibo](docs/HANDOFF_ATUAL.md).
+
+## Baixas #626 — prévia atual concluída (04/12/2026)
+
+- HML `1936c057`: prévia `7b7e850c`, manifesto `e9af1359`, 9.963 + 141 pendentes e zero existentes/escritas. Falta delta renderizado `20f7f96f` com SHA-256 integral para a decisão específica. Clientes: novo rótulo de Empresa no executável SCI, mas zero vínculos operacionais comprovados; reproduzir no SCI isolado. [Recibo](docs/HANDOFF_ATUAL.md).
+
+## Clientes — seletor operacional sem vínculos (04/12/2026)
+
+- O repositório oficial da HML `1936c057` confirmou 17.472 ativos em Cadastros, busca e duas páginas distintas nos três contextos. Seletor em CPA e 3Z retorna zero: não há vínculos Cliente–Empresa gravados. Próximo: provar esses vínculos na origem e preparar prévia separada, sem escrita. Aceite com login segue pendente. [Recibo](docs/HANDOFF_ATUAL.md).
+
+## HML — versão e autenticação HTTP confirmadas (04/12/2026)
+
+- API e web em `1936c057`, saúde HTTP 200 e listagem de Clientes HTTP 401 sem sessão. Grade e seletor com login ainda pendentes por erro 3 na automação local. [Roteiro e recibo](docs/HANDOFF_ATUAL.md).
+
+## EMP03 — cópia integral pronta no HD (04/12/2026)
+
+- HD Externo: MDF/LDF reconstruídos fora da VM e relidos por SHA-256, 8.301.314.048 bytes. Próximo: leitor SQL compatível em Windows isolado, sem conexão a bancos da Empresa, para extrair a carteira SCI por Empresa e corte. Export de Clientes ainda ausente no acervo consultado. [Recibo](docs/HANDOFF_ATUAL.md).
+
+## EMP03 — transporte diferencial concluído (04/12/2026)
+
+- HD Externo: 12.068.011 bytes recebidos na VPS privada. Reconstrução em fluxo conferiu 2/2 SHA-256, cobrindo os 8.301.314.048 bytes do par do HD. Preservar o par-base da VPS, requisito da reconstrução. Próximo: leitura SQL em cópia isolada compatível; nenhum export ou carga ainda. [Recibo](docs/HANDOFF_ATUAL.md).
+
+## Baixas de Fornecedores — proteção atual conferida (04/12/2026)
+
+- HD Externo: `f450a827` confere com 38/38 tabelas da HML. Manifesto `e9af1359` íntegro, 10.104 eventos históricos e 789 mestres preservados; tabela de histórico ausente. Próximo: receber da Nuvem delta renderizado `20f7f96f` e configuração vinculada ao ator para prévia em leitura. Não autorizado gravar. EMP03 segue pendente de leitor compatível ou espaço. [Recibo](docs/HANDOFF_ATUAL.md).
+
+## EMP03 no HD e backup pós-reativação conferido (04/12/2026)
+
+- HD Externo: par EMP03 de 8.301.314.048 bytes extraído e conferido por SHA-256 no disco novo da VM do D:. Não aberto em SQL. Próximo: leitor x86-64 isolado compatível; QEMU TCG anterior não atingiu prontidão. A VPS ainda precisa de 825.111.659 bytes adicionais para o tar inteiro.
+- Backup HML `f450a827` pós-reativação restaurado com 38/38 verificações e cópia no HD conferida por SHA-256. Proteções anteriores preservadas, sem publicação ou carga. [Recibo](docs/HANDOFF_ATUAL.md).
+
+## Clientes e EMP03 — conferência pós-carga (04/12/2026)
+
+- HML `1936c057`: o papel restrito da API, em leitura com RLS, enxerga os 1.500 clientes reativados em Grupo CPA, CPA e 3Z. A grade e o seletor com login ainda não foram testados. Não reaplicar.
+- EMP03: sem espaço para o tar integral ou o LDF medido. Próximo: volume isolado no HD para extração ou liberar 761.787.500 bytes de folga adicional na VPS sem comprometer backup e serviços. [Recibo](docs/HANDOFF_ATUAL.md).
+
+## Clientes — 1.500 reativados na HML (04/12/2026)
+
+- HD Externo aplicou o manifesto `93a8f8dc` na HML `1936c057` com o runtime `5244d0cc`. Três lotes, 1.500 auditorias, 17.472 ativos e zero inativos. A conferência autenticada da grade e do seletor ainda está pendente após erro 3 na inicialização do navegador. [Recibo](docs/HANDOFF_ATUAL.md).
+
+## Clientes — lote dos 1.500 aplicado na HML (04/12/2026)
+
+- HD Externo: manifesto `93a8f8dc` aplicado com runtime `5244d0cc` após verificação 38/38 contra o backup `9ee3363d`. Estado: 17.472 ativos, zero inativos, 1.500 eventos, três checkpoints e zero permissões temporárias residuais. API permaneceu `1936c057`; nenhum deploy.
+- Próximo: teste da grade com login, pendente por erro 3 ao iniciar a automação do navegador. Não reaplicar. EMP03 requer 762.324.076 bytes adicionais na última medição. [Recibo](docs/HANDOFF_ATUAL.md).
+
+## Clientes — janela separada e recuperação comprovadas no clone (04/12/2026)
+
+- Executor privado `e08ebde0`: leitura concorrente passou durante escrita, sem locks exclusivos nas tabelas atendidas. Queda simulada e limpeza por nova conexão deixaram zero resíduos; nenhum cliente foi reativado na HML.
+- Próximo: ensaiar a aplicação completa, retomada após commit, repetição e reversão com esta revisão antes da HML. [Recibo](docs/HANDOFF_ATUAL.md).
+
+## Clientes — bloqueio de concorrência comprovado no clone (04/12/2026)
+
+- HD Externo: clone fresco restaurado, prévia 1.500/1.500. Aplicação interrompida após medir 338 s de locks exclusivos em Clientes, Perfis e Auditoria. Rollback confirmado sem resíduos; zero clientes gravados na HML.
+- Próximo: separar DDL curta da transação de dados e testar leitura concorrente e fechamento recuperável. EMP03 aguarda 756.642.924 bytes de folga adicional. [Recibo](docs/HANDOFF_ATUAL.md).
+
+## Clientes — travas de aplicação conferidas antes da conexão (04/12/2026)
+
+- HD Externo: executor privado `41884215` passou quatro testes negativos na VM. Próximo: executar no PostgreSQL descartável para verificar RLS, retomada e reversão antes da escrita autorizada na HML. Nenhuma carga executada. [Recibo](docs/HANDOFF_ATUAL.md).
+
+## Clientes — pacote oficial e prévia HML conferidos (04/12/2026)
+
+- HD Externo: executor `5244d0cc` recebido na área privada; prévia da coorte `93a8f8dc` na API HML `1936c057`: 1.500/1.500, zero divergências, ausências e escritas. Backup restaurado `9ee3363d` reconferido pelo SHA-256. A autorização já existe e cobre apenas `ativo,status` na HML.
+- Próximo: validar o modo de escrita restrito antes de aplicar os três grupos com checkpoints, auditoria e teste com login. Nenhum cliente gravado nesta rodada. Auditoria já recebida; EMP03 segue pendente de folga. [Recibo](docs/HANDOFF_ATUAL.md).
+
+## Clientes autorizados e Auditoria recebida (04/12/2026)
+
+- Vinícius autorizou a coorte `93a8f8dc` com o binário `5244d0cc`, em HML e limitada a `ativo,status`. A prévia repetida conferiu 1.500/1.500. Nuvem aguarda a cópia privada exata do executor para adaptar o pin de HML e a proteção `9ee3363d`. HD Externo mantém a janela de escrita fechada até o ensaio isolado do papel restrito.
+- Auditoria conferida na VPS. Resta o par EMP03 para transferência privada. [Recibo](docs/HANDOFF_ATUAL.md).
+
+## Backup HML — proteção fresca restaurada e copiada ao HD (04/12/2026)
+
+- Remoção autorizada de uma extração redundante liberou 2.442.518.528 bytes. Backup `9ee3363d` aprovado em 38 verificações de restauração e conferido externamente pelo SHA-256. Proteção já vinculada ao manifesto dos 1.500 Clientes. Falta a aprovação específica de escrita. O HD Externo reconfirma o destino e o estado do lote antes de aplicar. Nenhuma carga nova. [Recibo](docs/HANDOFF_ATUAL.md).
+
+## Clientes — roteiro da prévia e aceite por contexto (04/12/2026)
+
+- Lote de 1.500 com artefato oficial `5244d0cc` já recebido e ensaiado. A última prévia em HML conferiu 1.500/1.500, sem escrita. HD Externo reconfirma a prévia no destino atual e registra backup novo restaurado e aprovação específica antes de aplicar. [Roteiro](docs/HANDOFF_ATUAL.md#clientes--roteiro-de-conferência-do-lote-de-1500-04122026).
+
+## Leitor do legado — configuração do Windows conferida (04/12/2026)
+
+- Checagem administrativa concluída com o SQL parado e recibo no HD. A configuração aponta o banco de sistema e logs para o C:; o catálogo ainda precisa ser consultado em cópia isolada antes de retirar os 14 arquivos. [Recibo](docs/HANDOFF_ATUAL.md).
+
+## Legado e backup HML — bloqueio de espaço anterior à liberação (04/12/2026)
+
+- Antes da liberação registrada acima, o backup agendado foi bloqueado por reserva. Faltam 1.372.152.902 bytes para backup com restauração local e 19.141.583.942 bytes incluindo as seis variantes pendentes. Próximo: resolver capacidade ou validar o procedimento externo sem reduzir a margem técnica. Nenhuma transferência ou carga nova. [Recibo](docs/HANDOFF_ATUAL.md).
+
+## Empacotamento HML — CI, recebimento e teste básico confirmados (04/12/2026)
+
+- `e7697fa8`, artefato `15830208045`: CI aprovado, ZIP/tar conferidos no D: e API/web com SHA idêntico no teste isolado. Aceite com login e instalação em HML seguem pendentes. Vendas `77403099` e Expedição `56bd6690` mantêm seus ensaios em clones próprios. [Recibos](docs/HANDOFF_ATUAL.md).
+- O CI de `184bb52d` passou na segunda tentativa após falha de download de PostgreSQL no runner. [Execução](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/47317162698/attempts/2).
+
+## Piloto Windows — leitura agendada comprovada (04/12/2026)
+
+- Dois disparos por horário leram e registraram o SHA do HANDOFF no D:, sem sobreposição observada. A prova separada não executa Codex; o piloto completo da #638 permanece pendente. [Recibo](docs/HANDOFF_ATUAL.md).
+
+## Legado — fila de execução atualizada (04/12/2026)
+
+- Está no [mapa canônico](docs/LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md#fila-de-execução-por-domínio-e-empresa--04122026). Clientes e baixas históricas seguem prontos para a próxima etapa de revisão após proteção fresca e aprovações. Piloto Nuvem registrou o SHA do HANDOFF e parou na restrição de créditos da organização de API.
+
+## Legado — saldo de transporte e proteção (04/12/2026)
+
+- Seis variantes SQL pendentes, 17,77 GB, sem parcial por retomar. VPS abaixo da reserva; mínimo canônico de restauração exige mais 1.371.300.934 bytes. 789 checkpoints de Fornecedores reconferidos, sem recarga. Piloto #638 aguarda autenticação do GitHub CLI. [Detalhes](docs/HANDOFF_ATUAL.md).
+
+## Backup HML — recibo de ensaio externo (03/12/2026)
+
+- Backup histórico `15d69ea3`: 38/38 provas de conteúdo, ACLs e papéis equivalentes e RLS verificada em clone. Entrada truncada rejeitada. Falta proteção fresca; a VPS está 1.367.745.606 bytes abaixo do último mínimo canônico documentado. [Recibo e próximo passo](docs/HANDOFF_ATUAL.md).
+
+## Backup HML — cópia física inicia e encerra com runc (03/12/2026)
+
+- A cópia extraída do tar frio iniciou sem rede com collation 2.41 e AppArmor ativo. A parada limpa foi confirmada no controle do cluster. Falta conciliar conteúdo e permissões com o mesmo snapshot antes de avaliar retenção. [Detalhes](docs/HANDOFF_ATUAL.md).
+
+## Vendas e Expedição — pacotes de clone conferidos (03/12/2026)
+
+- Nuvem verificou os pacotes de clone `77403099` e `56bd6690`, com API e web no SHA de cada composição. HD Externo confirma recebimento por hash e executa os ensaios autenticados. Integração `977e4ec9` com CI aprovado. [Recibo e próximos passos](docs/HANDOFF_ATUAL.md#vendas-e-expedição--verificação-dos-pacotes-de-clone-03122026).
+
+## Backup HML — prova de inicialização física (03/12/2026)
+
+- A cópia fria iniciou em clone sem rede e foi encerrada. A validação integral exige runtime com collation 2.41; a VM atual fornece 2.39. Cópia da VPS preservada. [Detalhes](docs/HANDOFF_ATUAL.md).
+
+## Backup HML — cópia fria arquivada no HD (03/12/2026)
+
+- Tar e controle da cópia fria de 14/11 (389.421.526 bytes) conferidos por SHA-256 no HD. VPS preservada; falta vincular o recibo de restauração e confirmar ausência de dependências antes de considerar retirada. [Detalhes](docs/HANDOFF_ATUAL.md).
+
+## Backup HML — cópia truncada rejeitada (03/12/2026)
+
+- Teste no executor privado rejeitou entrada truncada por SHA-256 e `pg_restore`. A VPS permanece abaixo da reserva técnica; não iniciar backup fresco. [Detalhes](docs/HANDOFF_ATUAL.md).
+
+## Backup HML — restauração reproduzida em banco vazio (03/12/2026)
+
+- `15d69ea3`: banco novo no clone com `en_US.utf8` e UTC, restauração concluída e 38 provas sem divergências. Falta fechar a geração externa fresca; sem carga nem publicação. [Detalhes](docs/HANDOFF_ATUAL.md).
+
+## Backup HML — contraprova das 38 tabelas (03/12/2026)
+
+- `15d69ea3`: no clone externo, `en_US.utf8` e UTC reproduziram as 38 provas do recibo, sem divergências. PostgreSQL desligado. Próximo: incorporar a configuração ao procedimento validado de proteção fresca; sem alteração na HML. [Detalhes](docs/HANDOFF_ATUAL.md).
+
+## Backup HML — teste de restauração externa (03/12/2026)
+
+- `15d69ea3`: papéis e dump restaurados no clone privado, mas a prova de conteúdo de `entity_code_sequences` divergiu. Ensaio não aprovado; PostgreSQL desligado. Próximo: isolar a causa e repetir a comparação integral. [Detalhes](docs/HANDOFF_ATUAL.md).
+
+## Backup HML — candidato EMP03 preservado (03/12/2026)
+
+- A checagem do HD Externo encontrou SHA-256 diferente nos dois arquivos do par de trabalho EMP03 comparado com o conjunto de procedência do HD. O leitor parado ainda referencia o par. Não liberar para remoção. Déficit de 1.360.573.510 bytes frente ao mínimo anteriormente documentado; próximo passo: comparar outras variantes pelos recibos. [Detalhes](docs/HANDOFF_ATUAL.md).
+
+## Dashboard — contraprova autenticada no clone (03/12/2026)
+
+- `3d22ade2`: Grupo CPA → CPA → 3Z → Grupo CPA passou com HTTP 200 em Dashboard e Vendas. O 429 não reapareceu; a diferença de casas decimais do ticket permanece. Clone limpo, sem deploy. Próximo: receber `77403099` e `56bd6690` e validar os SHAs exatos. [Detalhes](docs/HANDOFF_ATUAL.md).
+
+## HD Externo — VM reconectada por SSH (03/12/2026)
+
+- D: passou em dois arquivos de controle e o overlay passou na verificação somente leitura. SSH local funcional, sessão sintética removida e oito pedidos de teste preservados. Próximo: receber e conferir `77403099` e `56bd6690` antes do ensaio. [Detalhes](docs/HANDOFF_ATUAL.md).
+
+## Dashboard — troca global e atalho conferidos (03/12/2026)
+
+- `3d22ade2`: Dashboard → Vendas preservou período, escopo e exclusão de cancelados em Grupo, CPA e 3Z. Na volta ao Grupo, Vendas recebeu 429 e mostrou indisponibilidade. Próximo: contraprova respeitando a janela e correção da formatação. Sem deploy. [Detalhes](docs/HANDOFF_ATUAL.md).
+
+## Dashboard — filtros do Corporativo conferidos (03/12/2026)
+
+- `3d22ade2`: Dashboard, Corporativo e Vendas confirmaram o mesmo escopo e período no Grupo. Filtros locais CPA/3Z do Corporativo exibiram as parcelas oficiais. Próximo: troca global de Empresa, atalho para Vendas e correção da formatação monetária. Sem deploy. [Detalhes](docs/HANDOFF_ATUAL.md).
+
+## Dashboard — divergência visual do ticket (03/12/2026)
+
+- `3d22ade2`: mesmo ticket oficial de `150.125000`, exibido como R$ 150,13 no Dashboard e R$ 150,125 no Corporativo. Filtros CPA/3Z ainda sem aceite. Próximo: alinhar formatação e conferir período e empresa por requisição. Sem deploy. [Detalhes](docs/HANDOFF_ATUAL.md).
+
+## Dashboard — login e layout confirmados no clone (03/12/2026)
+
+- `3d22ade2` forçava HTTPS ao abrir o clone HTTP por `127.0.0.1`. Com o hostname de desenvolvimento `localhost`, Chrome Windows confirmou sessão persistida e layout. Próximo: indicadores nas três visões, após terminar a inicialização. [Detalhes](docs/HANDOFF_ATUAL.md).
+
+## Dashboard — primeiro ponto após o login no clone (03/12/2026)
+
+- Em `3d22ade2`, POST 200 e formulário saiu, mas o layout principal não abriu e não houve consulta de Pedidos. Próximo: identificar a tela renderizada e testar as três visões. Sem publicação. [Detalhes](docs/HANDOFF_ATUAL.md).
+
+## Legado — saldo medido de variantes SQL grandes (03/12/2026)
+
+- Dos 20 caminhos MDF/LDF acima de 256 MiB, 14 têm conteúdo idêntico na VPS. Restam 6 variantes, 17.769.431.040 bytes únicos. A reserva impede envio bruto; próximo: leitura isolada no HD e exports, ou capacidade adicional. [Recibo](docs/HANDOFF_ATUAL.md).
+
+## Legado — importador e fila de conciliação (03/12/2026)
+
+- Em `6b6f9b18`, 86 testes sintéticos passaram. Clientes e baixas históricas têm prévias em leitura registradas. Os próximos recibos são backup fresco e decisão de escrita para Clientes, aprovação própria da #626, mapeamento de Revenda e exportação SCI por Empresa e corte. [Responsáveis e evidências](docs/HANDOFF_ATUAL.md#legado--contraprova-do-importador-e-próximos-lotes-03122026).
+
+## Dashboard e Vendas — HTTP autenticado no clone (03/12/2026)
+
+- `3d22ade2` confirmou resumo oficial em Grupo e nas duas empresas e POST de login 200 pelo Chrome no clone. A automação falhou após o POST, antes de comprovar a tela autenticada. Próximo: retomar a captura e comparar as telas antes de publicar. [Recibo](docs/HANDOFF_ATUAL.md).
+
+## Backup — proteção histórica no HD (03/12/2026)
+
+- Dois tars históricos e recibos (95.580.160 bytes em tars) verificados no HD. Nenhuma retirada na VPS; o gate de backup fresco continua pendente. [Detalhes](docs/HANDOFF_ATUAL.md).
+
+## Clientes — prévia HML revalidada (03/12/2026)
+
+- 1.500 de 1.500 fingerprints no destino, zero escrita. Cadastro de Clientes sem atualizações após `15d69ea3`; equivalência integral do backup ainda não comprovada. Faltam 1.351.083.078 bytes para o guard de restauração da VPS. Próximo: margem técnica, proteção atual e decisão específica. [Recibo](docs/HANDOFF_ATUAL.md).
+
+## Clientes — 1.500 reativações e reversões no clone (03/12/2026)
+
+- Binário oficial `5244d0cc`: três grupos de 500, retomada `0/500/500`, repetição sem escrita e reversão integral auditada. Contraprova em clone recusou reversão após edição posterior, com zero escritas. Próximo: prévia somente leitura, proteção atual e decisão específica antes de qualquer escrita em HML. [Recibo](docs/HANDOFF_ATUAL.md).
+
+## Base44 — revisão publicada da V22.1 identificada (03/12/2026)
+
+- O histórico autenticado registra publicação de `5f8083af` em 09/11. O código desse SHA identifica V22.1 e registra Documentação com duas abas. A referência posterior `2d8afca3` acrescenta Documentação ao menu e tem quatro abas. Seu recibo de publicação continua pendente. [Dossiê comparativo](docs/HANDOFF_ATUAL.md#dossiê-v22--comparação-inicial-do-menu-por-código).
+
+## Legado — correção de reativação integrada (03/12/2026)
+
+- `5244d0cc` passou no CI e teve API/web empacotadas no mesmo SHA. HD Externo confirmou o ZIP e o tar por checksum no HD. Próximo passo: ensaiar o binário oficial em clone com a coorte dos 1.500 e escrita limitada a duas colunas. Execução na HML aguarda a prova e a decisão específica. [Evidências](docs/HANDOFF_ATUAL.md).
+
+## Dashboard e Vendas: pacote 3d22ade2 conferido (03/12/2026)
+
+- HD Externo recebeu o artefato `15738860424` no HD e na VPS privada. API e web responderam HTTP 200 no SHA `3d22ade2` em smoke isolado, sem banco ou login. Próximo: aceite autenticado no clone com pedidos sintéticos em Grupo CPA, CPA e 3Z. Sem publicação ou escrita na HML. [Recibo sanitizado](docs/HANDOFF_ATUAL.md).
+
+## Vendas e reativação de Clientes (03/12/2026)
+
+- Vendas integrada em `3d22ade2`, CI e pacote verificados no runner. Correção de privilégio mínimo em `74235a6f`, branch de revisão, com provas locais e CI aprovado após reexecução do Chrome. [Evidências e pendências](docs/HANDOFF_ATUAL.md).
+
+## Dashboard — pacote aa6315ec recebido no HD e na VPS privada (03/12/2026)
+
+- Responsável: HD Externo. Artefato GitHub `15732159376`, run `47125875959`, cinco jobs concluídos com sucesso. ZIP 4.483.837 bytes, SHA `c3993995`, conferido no D:. Tar 4.151.403 bytes, SHA `1f8dc29f`, conferido no HD e na entrada privada da VPS; 2.240 arquivos validados por tamanho e SHA-256. Manifestos e marcador web apontam `aa6315ec66f9475ac26c51983fa76d4d6f6ea986`.
+- Smoke isolado, sem rede externa, banco ou credencial: API health/meta, marcador web e HTML retornaram 200; API e web informaram o mesmo SHA. Container removido. Ausente marcador de leitura de Fornecedores. A composição não substitui o clone de Expedição `56bd6690`, cujo ZIP não foi localizado.
+- Próximo: aceite autenticado do Dashboard/Relatórios no clone, com Grupo CPA, filtros CPA/3Z, números positivos, virada do mês e cancelados. Smoke não é aceite nem autorização de publicação. HML e operacional não alterados.
+
+## Legado — reativação com duas colunas comprovada em clone (03/12/2026)
+
+- Responsável: HD Externo, base `4a268061`. Backup `15d69ea3`, coorte `93a8f8dc` e executor de clone `9cd9b43a`. Variante isolada do repositório compilado `90f0d55a` substitui apenas a escrita de status/ativo pela SQL de duas colunas, sob papel restrito aos 1.500 IDs. A variante não altera o checkout de IE, o runtime servido nem os guards da integração.
+- Prévia 1.500/1.500. Interrupção após o commit do lote 1: retomada escreveu 0 no primeiro e 500 em cada um dos demais; replay integral escreveu 0. Reversão recusou edição posterior simulada e a preservou. Sem divergência, reversão dos três grupos e replay passaram com auditoria e checkpoints conferidos pelo executor. Totais finais do clone: 17.472 mestres, 15.972 ativos, 1.500 inativos. Clone removido.
+- Próximo Nuvem: revisar a implementação fonte e a extensão exata dos guardas sem enfraquecer testes. Depois CI e artefato definitivo, prévia/proteção frescas e aprovação específica de escrita. Não usar a variante de clone para publicar ou carregar. HML e operacional intactos.
+
+## Legado — reativação bloqueada com grant mínimo (03/12/2026)
+
+- Responsável: HD Externo, base `53d69d4a`. Backup pós-contatos `15d69ea3`, runtime `1936c057` existente em modo isolado, coorte exata `93a8f8dc`. Cópia de ensaio derivada de `871bd2b8`, pin físico exclusivo de clone `9cd9b43a`, sem rede ou acesso ao destino real.
+- Prévia confirmou 1.500 fingerprints. Primeiro grupo falhou com 42501 sob UPDATE somente de `ativo,status`: restore/softDelete delegam ao UPDATE genérico do mestre. Confirmado após a falha: 17.472 mestres, 15.972 ativos, 1.500 inativos e zero checkpoints. Clone removido; sem ampliar grants.
+- Próximo Nuvem: revisar atualização limitada para reativar/inativar, em conjunto com a proteção de extensões do repositório, mantendo RBAC, CAS e auditoria. HD Externo repete os três grupos e reversão com papel mínimo após o patch. Não pedir aprovação de carga até passar. HML e operacional sem escrita.
+
+## Legado — 1.500 Clientes inativos revalidados (03/12/2026)
+
+- Responsável: HD Externo, base `c3148af4`. Coorte `93a8f8dc`, decisão anterior `56cc0292` e executor `871bd2b8` conferidos por SHA-256. Prévia HML `1936c057` em READ ONLY com papel efetivo restrito: 500/500 nos três grupos, fingerprints, código e lote coincidentes, zero checkpoints. 17.472 mestres, 15.972 ativos e 1.500 inativos; ninguém reativado.
+- Backup `15d69ea3` restaurado e conferido no HD, 38/38 tabelas iguais ao destino. Recibo sucessor de revisão `ce0c5206` preservado no HD/VPS. Executor anterior fixa o hash da decisão ligada à proteção anterior; não reaproveitar o binário para escrita com recibo diferente.
+- Próximo: atualizar o pin do executor de forma revisada, ensaiar o binário exato com retomada e reversão e pedir decisão específica de reativação. Não criar mestres, vínculos ou locais, nem misturar IE. Sem carga, deploy ou operacional.
+
+## Cadastros e Vendas — atualização Nuvem (03/12/2026)
+
+- Teste isolado de Cadastros integrado em `fb1d2e50`, com CI aprovado. Cartões de Vendas com resumo oficial aprovados em `6a409674`, branch de revisão. [Evidências e próximos passos](docs/HANDOFF_ATUAL.md).
+
+## Legado — evidência de boleto nos títulos sem baixa (03/12/2026)
+
+- Responsável: HD Externo, base `8ba484f9`. EXETPS e EMP03 READ_ONLY em leitor sem rede. Dos 7.130 títulos sem baixa, 1.164 têm número bancário numérico positivo e cadastro único de banco; 1.162 correspondem a cinco códigos com histórico de homologação de boleto. Outros dois títulos com número positivo não têm cadastro bancário correspondente.
+- Nos 1.164, zero passaram no critério de homologação iniciada e encerrada antes do movimento, sem cancelamento registrado até a data bruta. 23 têm retorno com número bancário idêntico e 1.141 não. A comparação usou as datas brutas da fonte, sem converter para calendário civil. Histórico de homologação não comprova emissão, modalidade, baixa ou saldo do título.
+- Próximo: buscar relatório nativo e remessa/retorno do banco e período que identifiquem o boleto por chave. Não reclassificar ou agregar saldo pelo cadastro bancário. Leitor encerrado; sem carga, deploy ou alteração operacional.
+
+## Legado — cadastro bancário e caixa das parcelas de cartão (03/12/2026)
+
+- Responsável: HD Externo, base `23f0efb5`. Leitor isolado com EXETPS e EMP03 READ_ONLY. As 367 parcelas sem baixa apontam para 21 códigos bancários, todos com mestre único no EXETPS e flag nativa de cartão igual a 1. Nenhuma tem Empresa de conciliação preenchida; cadastro bancário não comprova operadora nem credor.
+- Nos dois caixas nativos, a chave Banco/NSU/Autorização/Parcela/Valor encontrou 96 candidatos únicos, seis ambíguos (quatro presentes nas duas tabelas) e 265 ausentes, em 108 linhas de caixa. A chave não contém Cliente ou Empresa e não prova baixa. Não somar com as duplicatas nem com a frente de Fornecedores.
+- Próximo: relatório nativo da carteira e comprovantes da operadora por Empresa, corte e parcela; resolver ambiguidades e reconciliar pagamentos/estornos antes de valores. Leitor desligado. Sem escrita, deploy ou alteração operacional.
+
+## Legado — emissor fiscal das parcelas de cartão (03/12/2026)
+
+- Responsável: HD Externo, base `c1eb4d8c`. EMP03 READ_ONLY no leitor isolado. Em 367 parcelas sem baixa, notas de saída por pedido/cliente apontam uma única Empresa emissora em 319: 272 candidatas CPA (códigos nativos 1 e 3) e 47 candidatas 3Z (código 2), conforme o mapa EXETPS já comprovado. Zero multiemissor nesse recorte; 48 sem emissor pela chave usada.
+- As 319 com emissor são exatamente as que sobrepõem duplicatas por pedido/cliente; uma candidata CPA está marcada para exclusão. As 48 restantes não têm sobreposição nessa chave. Emissor fiscal não equivale a Empresa credora ou operadora; não somar saldos nem promover vinculação.
+- Próximo: obter carteira nativa por Empresa/corte, provar operadora/credor e evento final da parcela; separar cartão, boleto e duplicata. Leitor desligado. Nenhuma escrita, deploy ou mudança operacional.
+
+## Legado — parcelas de cartão e borderôs na EMP03 (03/12/2026)
+
+- Responsável: HD Externo, base `6d32aff9`. Leitura isolada EMP03: 367 parcelas sem baixa. Por NSU/autorização/parcela/cliente/banco, 31 encontraram um borderô cada, todos sem data de baixa. Por pedido/sequência/parcela e valor literal, 43 encontraram uma ocorrência cada em outra tabela. Zero interseção entre as trilhas, 74 candidatos distintos; 293 sem correspondência, incluindo uma marcada para exclusão.
+- Dos 74 candidatos, 45 compartilham pedido/cliente com duplicatas. Das 293 sem borderô correspondente, 274 também têm essa sobreposição. Sobreposição por pedido não prova identidade nem pagamento. Nenhuma soma de saldo, transposição de modalidade ou baixa confirmada.
+- Próximo: validar identidade da operadora, ordem do evento, exclusão/estorno e natureza da carteira no relatório nativo por Empresa e corte. Leitor desligado; nenhuma transferência, escrita, deploy ou alteração operacional.
+
+## Legado — número bancário dos retornos de Clientes (03/12/2026)
+
+- Responsável: HD Externo, base `82b9540c`. Cópia EMP03 READ_ONLY, sem rede. Dos 317 eventos ligados à chave pedido/duplicata/sequência/banco, 78 coincidem literalmente com o número bancário cadastrado, 238 divergem e um tem números do título vazios. Nenhum coincide com o campo separado de número guardado do retorno. Zeros à esquerda preservados.
+- Os dois eventos com valor pago positivo estão nas divergências. Nos 78 de número coincidente, 14 têm data bruta de crédito e 67 têm ocorrência preenchida; isso não comprova pagamento, estorno, boleto nem saldo. Não foi localizado dicionário nativo de ocorrências ou relatório de carteira nas fontes consultadas.
+- Próximo: obter o dicionário/layout do banco e do período na origem e o relatório nativo de Clientes por Empresa e data de corte. Excluir divergências da apuração até resolver identidade. Leitor desligado; sem gravação, deploy ou operacional.
+
+## Dashboard Corporativo — resumo oficial integrado (03/12/2026)
+
+- Cartões e comparativo por Empresa integrados em `aa6315ec` com CI aprovado. Pacote API/web verificado pelo job. Recebimento, SHA servido e aceite funcional ainda pendentes. [Evidências](docs/HANDOFF_ATUAL.md).
+
+## Legado — retornos bancários de Clientes na EMP03 (03/12/2026)
+
+- Responsável: HD Externo, base `d8a8f672`. Cópia SQL READ_ONLY isolada: 5.538 cabeçalhos e 139.414 itens de retorno bancário. Cruzamento dos 7.130 títulos sem baixa por pedido/duplicata/sequência/banco, exigindo cabeçalho do retorno: 16 títulos com um retorno, 50 com múltiplos, 7.064 sem correspondência e zero chave de título ambígua.
+- Os 66 títulos vinculados somam 317 eventos, dos quais dois com valor pago positivo e 138 com data de crédito preenchida. Não equivale a pagamento comprovado, boleto confirmado ou saldo aberto. Não agregar cartão e duplicatas sem conciliar a modalidade.
+- Próximo: conferir número bancário, ocorrência, sequência/estornos e relatório nativo por Empresa e corte. Carteira de Clientes permanece separada da #626 de Fornecedores. Leitor encerrado; nenhuma carga, deploy ou alteração operacional.
+
+## Legado — ajustes de endereço dos 117 locais de entrega (03/12/2026)
+
+- Responsável: HD Externo, base `aa6315ec`. Recuperado o plano original `af4003dc`, já ligado ao mapa/recibo da carga. Seus 117 locais têm Cliente/Item único no export nativo. Cruzamento dirigido em leitura com os 3.096 ajustes verificados encontrou nove eventos candidatos para oito desses locais: sete de endereço e dois de outros tipos, nenhum com tipo explícito de número ou país. Recibo agregado privado `0581c860`.
+- Não reinterpretar a sequência do histórico, texto livre ou sufixo numérico como número oficial. Os 117 locais seguem sem complemento comprovado e não devem ser ativados. Próximo: obter export/documento nativo de entrega com número separado e vínculo verificável; preservar edições posteriores.
+- IE mantém WIP isolado e recibo `8af9fcfd`; a integração consultada ainda não incorpora a revisão do guard. ZIP `56bd6690` não localizado no recebimento do D: consultado. Baixas #626 aguardam aprovação própria. Sem carga, deploy ou alteração na HML ou no operacional.
+
+## Legado — ponte SCI e Base44 para Preços (03/12/2026)
+
+- Responsável: HD Externo. Recibo `12b9bbdc`: os 273 recibos da carga `8cfcc611` encontram o ID original no export Base44 de 871 Produtos (`23fab459`). Todos conservam o código literal e metadata de Empresa na origem Base44; as 273 pós-imagens são mestres sem Empresa proprietária. Em comparação com SCI, 273 códigos coincidem, 86 descrições e 235 unidades. Nenhum desses critérios é chave oficial entre as fontes.
+- Export histórico Base44 sem campo de ID SCI. Recibo nativo anterior confirmava `CodigoSistemaAntigo` e `CODIGOEXTERNO` vazios e nenhuma chave de ID Base44 na tabela auxiliar; configuração de Empresa sem FK direta. Nenhuma ponte oficial encontrada nesses artefatos. Recorte de 1.174 itens com código/unidade coincidentes do clone `cc62cf4b` permanece candidato, não lote apto.
+- Próximo: obter export ou regra oficial que ligue ID/material SCI ao ID Base44 e identifique Empresa e vigência da tabela. Enquanto faltar, manter preços fora de carga. Sem transferência, escrita, deploy ou alteração operacional.
+
+## Legado — cobertura nativa de Preços e arquivos maiores (03/12/2026)
+
+- Responsável: HD Externo, base `794f3d4a`. Cinco arquivos acima de 256 MiB fora dos MDF/LDF, 3.818.421.805 bytes. Três pacotes de transporte de EMP01, EMP03 e Auditoria (1.975.294.213 bytes lógicos) permanecem arquivados no HD; o recibo de limpeza documenta bytes efetivamente liberados distintos. ISO e pg.zip são ferramentas. Nenhum dos cinco é insumo necessário comprovado para retransmissão nesta rodada. Folga VPS: 23.388.942.336 bytes.
+- Preços: cinco exports privados com SHA-256 verificado. Todos os 5.162 itens têm cabeçalho único em seis tabelas e material único na origem; classe literal coincide e unidade está preenchida em todos. Zero chave Tabela/Material repetida. Para 3.567 itens há uma única relação nativa Grupo/Classe na fonte pesquisada. Recibo agregado `1ce70069`.
+- Próximo: provar o ID do Produto no destino, a unidade, Empresa, situação e vigência antes de montar o lote. A prova de origem não habilita atualização de preço. Baixas #626 aguardam autorização específica; ZIP `56bd6690` segue pendente de entrega. Sem transferência, carga, deploy ou alteração operacional.
+
+## HD Externo — proteção pós-carga, prévia #626 e pacote de clone (03/12/2026)
+
+- Recibos publicados: `a2b2d23a` e `890f584f`. Backup pós-contatos `15d69ea3` restaurado, 38 tabelas iguais ao destino na conferência e cópia do HD relida por SHA-256 `a978fe38`. Não reaplicar os quatro canais.
+- Prévia canônica HML `1936c057` em leitura: manifesto `e9af1359`, delta `20f7f96f`, 9.963 + 141 baixas históricas de Fornecedores pendentes, zero existentes. Escrita aguarda aprovação específica; não confirma pagamentos nem altera títulos ou saldos.
+- Próximo do HD Externo: receber pela via privada existente `ERP-Zuccaro-clone-56bd6690.zip`, SHA-256 `287395acb46c0414d4072e94feae88943f9107909a311944bce83d831ea2406d`. Não localizado na pasta de recebimento no D: nem na área privada consultada da VPS. Nuvem mantém o pacote na área de anexos. Após recebimento, conferir ZIP, tar e SQL e usar apenas no clone. Sem alteração na HML ou no operacional nesta rodada.
+
+## Legado — quatro canais aplicados e conciliados na HML (03/12/2026)
+
+- Responsável: HD Externo, base `8be4d1a9`. Autorização do proprietário para `676870ba` / `0b3c7ecf` / `8c2c6841` somente na HML. Backup restaurado `d48a6e70` com SHA externo igual e 38/38 provas de tabela iguais ao estado anterior da HML. Alvo, Grupo, origem, código e fingerprint conferidos antes de escrever.
+- Serviço canônico aplicou três telefones e um e-mail em um mestre ativo do Grupo CPA, com escalares e demais campos preservados, um evento de auditoria e um checkpoint `73b87edd`. Papel dedicado: um alvo visível, contexto de outra empresa bloqueado, UPDATE de nome e DELETE de auditoria negados. Janela encerrada com NOLOGIN, sem credencial, grants ou policies do lote.
+- Recibo `ea22ab09` conferido na VPS e no HD. Não reaplicar. Retorno apenas com decisão própria e comparação da pós-imagem. Sem deploy, alteração do papel da API ou do perfil, nem intervenção no operacional.
+
+## Dashboard Corporativo — diferença de período comprovada (03/12/2026)
+
+- Ensaio sintético confirmou que o Corporativo e o resumo oficial podem contar a mesma quantidade com valores diferentes quando data comercial, criação e cancelamentos divergem. [Evidência e próximo recorte](docs/HANDOFF_ATUAL.md).
+
+## Comercial 360 e Dashboard Corporativo (03/12/2026)
+
+- Controle sintético de conversão 3Z integrado em `5ce4af5e`, com CI aprovado após reexecução do frontend. Próximo ensaio depende da captura no clone autenticado.
+- Correção dos rótulos de valor dos pedidos no Corporativo integrada em `a1203e80`, com CI aprovado. Comparação dos totais e validação funcional pendentes. [Evidências](docs/HANDOFF_ATUAL.md).
+
+## Expedição fracionada — CI da composição (03/12/2026)
+
+- `56bd6690` passou no CI. Tar de clone com API e web no mesmo SHA, arquivos conferidos, Fornecedores em leitura e Expedição fracionada. HD Externo confere o recebimento e realiza o teste autenticado. O pacote permanece exclusivo para clone. [Roteiro e hashes](docs/HANDOFF_ATUAL.md).
+
+## Legado — decisão da janela restrita para quatro canais (03/12/2026)
+
+- Responsável: HD Externo, base `1d4363e0`. Pacote privado `676870ba`, abertura `0b3c7ecf`, encerramento `8c2c6841`, journal do clone `c56596f0`. Destino proposto: `hml344_restore_20261104.hml344_cpa_20261104`, um mestre ativo do Grupo CPA. Abertura cria papel dedicado inicialmente NOLOGIN, leitura limitada por RLS, UPDATE só de contatos e auditoria do alvo/ator. Sem alteração do papel da API, do perfil atual ou dos escalares.
+- No clone restaurado com o ator efetivo atual: quatro canais aplicados, retomada pós-commit sem duplicação, dois eventos auditados e retorno a NULL. Fechamento colocou NOLOGIN, encerrou uma conexão existente, rejeitou novo login e retirou grants/policies. Clone removido. HML em leitura `1936c057`: alvo único e NULL, três tabelas com RLS forçada e papel candidato ausente.
+- Aguardando aprovação específica. Antes de abrir: revalidar identidade, papel, proteção externa/backup e pré-imagem; usar credencial efêmera privada só no socket HML; fechar e conferir revogação mesmo em falha. Reversão separada, com comparação da pós-imagem e sem apagar auditoria. Nada gravado na HML ou no operacional.
+
+## Legado — preflight HML dos quatro canais (03/12/2026)
+
+- Responsável: HD Externo. Ensaio com o ID real no clone: `0de00ff3`, pacote `676870ba`, journal `1ce7abb2`. Preflight pela API HML `1936c057` em REPEATABLE READ READ ONLY, socket privado, banco/schema/OID/Grupo conferidos, sem fallback. Um alvo visível, ativo, mestre do Grupo, origem e código esperados e contatos SQL NULL. O perfil atual é diferente do ator histórico e tem editar/importar pela verificação canônica sem wildcard.
+- Papel da API: leitura de Clientes e auditoria, UPDATE de contatos e nome, INSERT sem DELETE de auditoria. Essa capacidade ampla não substitui o papel isolado do ensaio. Proposta: janela temporária separada para um cliente/Grupo, UPDATE só de contatos, auditoria limitada ao próprio alvo e revogação verificável. Falta fechar o delta, o ator autorizado a vincular e o retorno antes de pedir aprovação específica.
+- Backup `d48a6e70`: 48.138.240 bytes e SHA-256 `a1744661` conferidos na VPS e no HD; restauração registrada. O recibo do agendador segue com confirmação externa desmarcada; conferência independente não altera o recibo. Revalidar cobertura e pré-imagem no ato. Sem escrita, grants, deploy ou alteração operacional.
+
+## Legado — preservação de procedência na repetição (03/12/2026)
+
+- Nuvem integrou a correção do mapeador em `738eb0fd`. As quatro suítes do CI passaram. O job de empacotamento foi cancelado pelo GitHub por concorrência. O próximo ensaio de dados reais é no clone restaurado, com o serviço oficial, papel restrito e manifesto vinculado ao alvo, sob responsabilidade do HD Externo. [Evidência](docs/HANDOFF_ATUAL.md).
+
+## Legado — serviço e retomada dos quatro canais (03/12/2026)
+
+- Responsável: HD Externo, base `ceb80fb3`. Vinte testes canônicos de contatos passaram em PGlite. Em fixture descartável, os quatro canais do pacote privado `676870ba` seguiram pelo serviço e repositórios oficiais, com papel restrito da fixture, RBAC e auditoria. IDs de cliente, Grupo e ator da fixture são sintéticos.
+- A interrupção após commit, antes do journal, foi recuperada pelo executor existente: um replay, sem duplicação ou novo evento. Aplicação e reversão geraram dois eventos auditados; a reversão devolveu NULL, preservou escalares e foi recusada em cenário separado com edição posterior. Fixture encerrada. A prova reutilizou a fase de execução do checkpoint; não certifica ACL ou publicação de pacote na HML.
+- Próximo: aplicar o mesmo serviço ao clone restaurado com papel restrito e alvo real vinculado ao manifesto; depois revalidar backup, papel e escopo para decisão de escrita. Nenhuma carga, grant ou deploy na HML ou no operacional.
+
+## Legado — CAS e reversão de quatro canais no clone (03/12/2026)
+
+- Responsável: HD Externo, base `5019de9e`. Pacote privado `676870ba` contém quatro canais que passaram no schema oficial (três telefones e um e-mail), todos de um mestre ativo com `contatos IS NULL` no backup `d48a6e70`. SHA conferido no HD e na VPS.
+- Prova SQL em PostgreSQL 17 descartável, sem rede, com transação encerrada por rollback: um alvo e quatro canais; reaplicação pelo CAS escreveu zero; reversão recusou edição posterior simulada; sem divergência, devolveu SQL NULL e preservou os demais campos, inclusive escalares. Clone removido. Esta prova não executou o serviço canônico nem o registro de auditoria neste recorte real.
+- Próximo: validar o recorte pelo serviço canônico em clone com papel restrito, auditoria e checkpoint; conferir pré-imagem, metadados e autorização específica antes de propor gravação. Nada gravado na HML ou no operacional.
+
+## Legado — saldo de contatos fora do lote anterior (03/12/2026)
+
+- Responsável: HD Externo, base `c2593855`. Export e pacote anterior conferidos por SHA-256; 17.722 campos brutos de 7.308 códigos cruzados em PostgreSQL 17 descartável, sem rede, backup `d48a6e70`, somente leitura e schema explícito. Por identidade exata: 332 campos/102 mestres ativos, 3.795/1.500 inativos e 13.595/5.706 sem mestre exato.
+- Dos 5.706 códigos, 5.422 (13.096 campos) coincidem por código com candidatos da fila de origem registrada `LEGACY_TID_EXETPS`, sob identificador de origem diferente do lote de contatos. Isso não os torna mestres nem comprova equivalência de origem. Restam 284 códigos (499 campos) sem candidato na comparação. Inativos e fila preservados.
+- Nos mestres ativos: 326 canais têm chave existente e não devem ser reaplicados; dois falharam no schema. Quatro passaram (três telefones e um e-mail), todos com contatos SQL NULL no backup. Próximo: ensaiar esses quatro com o adaptador canônico, CAS de NULL, preservação de escalares, repetição e reversão. NULL representa desconhecido, não lista vazia. Nenhuma carga, alteração de acesso ou deploy.
+
+## Legado — validação canônica dos 197 canais (03/12/2026)
+
+- Responsável: HD Externo, base `0207e3ff`. O schema `clienteContatoSchema` vigente foi executado sobre os candidatos do inventário `3e62161b`, após conferir os hashes da fonte e do pacote anterior. Dois controles sintéticos confirmaram que o schema aceita um telefone de teste e rejeita um e-mail malformado.
+- Resultado: zero aptos. Os 175 e-mails tiveram erro de formato e os 22 telefones, erro de texto. Não normalizar por suposição. O campo de possível duplicidade por valor continua separado. Recibo privado `7b4c6055`, conferido no HD e na VPS; nenhuma carga, ensaio de escrita ou alteração de acesso.
+- Próximo: classificar os 17.722 campos fora dos códigos do lote anterior contra mestres e fila/histórico do backup, por origem e código. Só preparar complemento quando houver mestre comprovado, valor aceito pelo schema e lacuna no destino.
+
+## Legado — conferência de 197 canais no backup restaurado (03/12/2026)
+
+- Responsável: HD Externo, base `914da896`. Backup `d48a6e70` confirmado por SHA-256. Tabela canônica de Clientes restaurada em PostgreSQL 17 descartável, em memória, sem rede e com o tar somente leitura. Consulta UTF-8 em transação READ ONLY, sem fallback para public. Clone removido ao encerrar. Esta prova não ensaia ACL ou escrita.
+- No recorte privado `3e62161b`, os 197 campos checados (175 e-mails e 22 telefones) não tinham chave canônica, chave legada do mesmo tipo ou valor literal equivalente no destino restaurado. Escopo, ID, código e fonte conferiram; as chaves dos canais anteriores do lote ainda estavam presentes. Um campo com possível duplicidade por valor segue separado dos 197.
+- Próximo: executar o validador canônico sobre o recorte e ensaiar o complemento somente para canais válidos, mantendo os contatos atuais e exigindo fingerprint atualizado antes de qualquer escrita. Ausência nesse backup não comprova ausência na HML atual. Sem carga, alteração de acesso ou deploy.
+
+## Legado — cobertura do lote anterior de contatos (03/12/2026)
+
+- Responsável: HD Externo, base `6d0a949c`. Export nativo, pacote de aplicação e journal conferidos contra os hashes dos recibos. As 15.870 operações correspondem entre pacote e journal, com zero conflitos no recibo. Todos os 41.737 canais encontram chave e valor literal na fonte recortada: 33.418 telefones e 8.319 e-mails.
+- Fora do pacote: 17.920 campos não vazios, dos quais 17.722 pertencem a códigos não processados naquele lote. Isso não indica ausência no destino nem elegibilidade. Nos códigos já processados, há 198 campos em 173 clientes (176 e-mails e 22 telefones): um repete valor sob outra chave e 197 precisam de leitura do estado atual e validação canônica. Não mesclar pela igualdade de valor.
+- Próximo: cruzar os IDs já vinculados com backup restaurado em leitura, distinguir valores atuais, já conciliados, inválidos ou conflitantes e preservar edições posteriores. Inventário de reconciliação privado `3e62161b`; recibo agregado `dba4dca9` conferido no HD e na VPS. Nenhum novo lote apto, ensaio de carga ou escrita na HML/operacional.
+
+## Legado — cobertura das chaves nativas na EXETPS (03/12/2026)
+
+- Responsável: HD Externo, base `63a12a73`. Leitor descartável existente, sem rede ou portas, com 3 GiB e 0,65 CPU. Nove bases abriram `READ_ONLY`; leitor desligado ao fim. Sem restaurar novamente, copiar pares brutos ou consultar HML.
+- EXETPS: 48.568 chaves contato/cliente/sequência, sem duplicata, 48.134 com cliente único na origem; 35.309 chaves Obra/Cliente/Item/Sequência, sem duplicata, 35.225 com cliente único na origem. São relações na fonte, não elegibilidade no destino. Antes de preparar complemento de contatos, excluir os canais já conciliados e proteger edições posteriores.
+- Dos 3.096 ajustes, zero coincidiram pelo trio Cliente/Item/Sequência; 1.536 corresponderam por Cliente/Item a um candidato único e 1.560 não corresponderam. Próximo: obter a semântica nativa da sequência de ajustes e o mapeamento de Empresa antes de gerar manifesto. Recibo agregado conferido no HD e na VPS (`e4b5c762`). Nenhum dado pessoal exportado, nenhuma escrita na HML ou no operacional.
+
+## Legado — executor de baixas históricas (03/12/2026)
+
+- Nuvem compôs a PR #626 com `292fe68f`. Nove testes focados passaram. O HD Externo mantém a próxima prévia em leitura e a confirmação de destino, ator, backup e hashes. A autorização específica de escrita permanece pendente. [Evidência e retomada](docs/HANDOFF_ATUAL.md).
+
+## Legado privado — MDF/LDF acima de 256 MiB (03/12/2026)
+
+- Responsável: HD Externo. Base de execução: `e082eb19`. Dos 20 caminhos, dois coincidiram por SHA-256 (2.032.140.288 bytes), nove divergiram apesar do mesmo tamanho (34.221.326.336 bytes lógicos, 17.618.698.240 bytes únicos) e nove não tinham candidato por tamanho na área pesquisada (25.356.140.544 bytes brutos). A comparação releu 11 fontes no HD e quatro arquivos na VPS. Recibo privado nos dois lados. Variantes preservadas.
+- EMP01, EMP03, EXETPS e Auditoria têm MDF/LDF presentes no mesmo conjunto local; presença não comprova abertura. O log de Auditoria arquivado tem tamanho diferente dos demais. Folga VPS: 23.433.519.104 bytes. Próximo: selecionar pares pelo recibo e pela demanda, extrair em cópia isolada no HD e transferir apenas os insumos necessários por hash.
+- Carteira SCI: VM localizada no perfil privado do D:, desligada, oito redes desativadas. O boot anterior já falhou em DXE_AP com RAM suficiente. Falta Windows isolado funcional conectado somente ao SQL restaurado; nenhum relatório novo. Sem transferência de dados, carga, deploy ou alteração no operacional nesta rodada.
+
+## Legado — Clientes em escala sintética (03/12/2026)
+
+- O CI de `756bcd4f` confirmou no PostgreSQL 5.001 Clientes sintéticos em 11 lotes, sem duplicação na repetição e sem registros ativos ao final da reversão. Nuvem integrou a prova em `e4f37e24` e confirmou CI e empacotamento no SHA exato. Conferência do tar no destino, versão servida e aceite funcional seguem pendentes. A carga real depende da conciliação e da confirmação do destino pelo HD Externo. [Evidência e retomada](docs/HANDOFF_ATUAL.md).
+
+## Legado privado — faixa de 32 a 256 MiB concluída (03/12/2026)
+
+- Responsável: executor HD Externo. Base de execução: `864f4d4e`. Faixa completa: 48 caminhos, 22 reaproveitados por SHA-256 e 26 atendidos por 24 objetos únicos enviados em duas remessas (2.532.208.008 bytes físicos). Nesta retomada: 15 caminhos, 13 objetos, 2.035.404.168 bytes. Tamanho e SHA-256 relidos na VPS; zero pendentes na faixa. Recibo no HD e na área privada.
+- Folga após a transferência: 23.433.609.216 bytes. Acima de 256 MiB: cinco arquivos fora dos pares SQL (3.818.421.805 bytes) sem SHA-256 correspondente na área pesquisada; dos 20 MDF/LDF, nove (25.356.140.544 bytes) não têm candidato por tamanho, e os outros 11 ainda exigem comparação por SHA-256. Próximo: confirmar necessidade dos cinco arquivos e preparar extração isolada no HD pelos pares intactos, enviando os insumos ou exports necessários.
+- Transporte não é carga. Sem deploy, escrita em banco ou alteração no ERP operacional.
+
+## Verificações Nuvem — 03/12/2026
+
+- Comercial 360: 23 testes locais passaram. O HD Externo mantém o próximo ensaio da conversão 3Z com captura validada antes do clique.
+- Legado: regressão de retomada de Clientes integrada em `864f4d4e` com CI aprovado. Pacote do mesmo SHA publicado no GitHub. Conferência do tar no destino, SHA servido e aceite continuam pendentes. Evidências e próximos passos no [HANDOFF](docs/HANDOFF_ATUAL.md).
+
+## Legado privado — faixa de 8 a 32 MiB verificada (03/12/2026)
+
+- Responsável: executor HD Externo. Base: `70c4d5d4`. Dos 84 caminhos (1.229.420.948 bytes), 79 já tinham cópia íntegra na VPS. Os cinco faltantes (124.373.570 bytes) foram transferidos via SFTP retomável e conferidos por tamanho e SHA-256 no destino. Zero pendências nesta faixa; recibos no HD e na área privada.
+- Folga após a transferência: 25.965.912.064 bytes. Restam 73 caminhos acima de 32 MiB (69.979.172.924 bytes brutos), ainda não comparados integralmente por hash. Próximo passo: comparar por tamanho e SHA-256, priorizar insumos de migração e enviar apenas o saldo que couber com margem técnica.
+- Nenhuma carga, publicação ou alteração de acesso nesta rodada. HML e operacional não foram alterados.
+
 ## Cadastros — diagnóstico após retorno de 787ebae3
+
+- **Transporte integral do acervo, rodada HD Externo 03/12:** inventário físico do diretório do HD: 2.930 caminhos, 72.537.351.180 bytes, incluindo originais, variantes, exports, relatórios e arquivos de proteção; os 1.857 originais continuam com seu recibo próprio. Até 8 MiB: 2.773 caminhos/1.328.757.308 bytes, 2.734 reaproveitados por SHA-256 na área privada da VPS; 39 caminhos faltantes recebidos como 38 objetos, 24.829.087 bytes enviados e relidos por tamanho e SHA-256 (25.877.663 bytes lógicos), zero pendentes nessa faixa. Recibo privado no HD e na VPS. Os quatro exports de 03_EXPORT_STAGING já estavam íntegros. Acima de 8 MiB: 157 caminhos/71.208.593.872 bytes inventariados, SHA ainda pendente; 37 caminhos/31.807.020.535 bytes sem candidato sequer de tamanho na área pesquisada, não equivalem a bytes únicos. Folga final 26.090.393.600 bytes. Próximo HD Externo: comparar pelo manifesto existente e SHA-256 dos 157, priorizar faltantes por tamanho e espaço efetivo, enviar em faixas retomáveis sem apagar variantes, volumes ou backups. Sem nova carga, deploy ou alteração de banco.
+
+- **3Z salvou e reabriu orçamento pela interface, HD Externo:** `ce5a5a5e` no clone. Recarregar a sessão 3Z e aguardar a grade antes do clique fez o editor abrir. Orçamento sintético `00000002` salvo no navegador integrado e reaberto após recarga: 1 U3Z, preço oficial e total R$ 12,00. Diálogo de fechamento abriu; retirada com data habilitou Confirmar, mas o diálogo continuou aberto após o clique. Conferência somente leitura: 3Z zero pedidos vinculados, CPA um (prova HTTP anterior). Entrega não ensaiada: o perfil não tinha leitura de locais e não se presumiu endereço. Próximo HD Externo: capturar status da requisição de conversão pela interface e diferenciar guard, cancelamento e erro de API; sem repetir orçamento já gravado. Sem HML ou operacional.
+
+- **CPA, Orçamento → Pedido por HTTP no clone:** composição `ce5a5a5e`, Auth sintético e papel restrito, orçamento `00000002` salvo e reaberto pela interface (recibo `05b81fa3`, branch HD Externo), 1 UCPA a R$ 12,00. Na cópia descartável, leitura de auditoria por Grupo/Empresa e entidades Orçamento/Pedido, e migration canônica 044 aplicada após falha fechada `PEDIDO_SCHEMA_IDEMPOTENCY_MISSING`. POST de conversão para RETIRADA 201, GET Pedido 200 com preço/total R$ 12,00, repetição 409 `ORCAMENTO_ALREADY_CONVERTED`; um pedido pela chave de vínculo no banco. Sem entrega presumida, conversão pela interface, emissão ou cobrança. Próximo: repetir gravação/conversão pela interface na 3Z e investigar aviso pós-save da CPA; preservar prova HTTP. API e PostgreSQL encerrados; sem HML ou operacional.
+
+- **Comercial 360, checkpoint em `ce5a5a5e`:** quitação HTTP em CPA e 3Z concluída com Auth sintético e papel restrito (`44959bf3`); a auditoria e o saldo zero foram conferidos após reinício do banco (`79eadef6`). Login no Chrome e reabertura do Orçamento existente confirmados (`72b1d5a6`). O 503 de Produtos no editor foi `PRODUTO_EMPRESA_DISABLED` (`b878a78e`), distinto dos 503 de resumo de Pedidos. HD Externo retoma salvamento e conversão pela interface com unidades sintéticas por Empresa (`3c3260ab`). Aceite de ponta a ponta e a configuração contábil real continuam pendentes.
+
+- **Orçamento com preço oficial, prova HTTP HD Externo:** `ce5a5a5e` no clone descartável. Tabela e item sintéticos de R$ 10,00 por Empresa, unidade e produto, vinculados somente ao Cliente–Empresa sintético. A primeira tentativa revelou ausência de `orcamentos.tabela_preco_id`; migration canônica 039 de `574771aa` aplicada apenas no clone, sem fallback para `public`. POST autenticado com preço de R$ 999,00 e quantidade 3; CPA respondeu 201, 3Z persistiu na primeira execução após 039 e foi recuperado sem repetir a escrita. GET 200 nas duas Empresas preservou preço oficial R$ 10,00 e total R$ 30,00, um orçamento por escopo testado. Auth sintético, papel efetivo restrito e permissões de ensaio apenas no clone. Próximo: repetir pelo formulário real, validar conversão e seguir até expedição/quitação. Sem HML ou operacional.
+
+- **Financeiro `ce5a5a5e`, prova HTTP HD Externo:** clone descartável `expedicao_574771aa_fixture`, PostgreSQL só via socket e schema isolado sem `public`. API compilada em loopback, Auth sintético por requisição com dois tokens por empresa, papel efetivo NOSUPERUSER/NOBYPASSRLS via `SET ROLE` na conexão de ensaio, separado do pool de Auth. Para CPA e 3Z, nos pedidos sintéticos já fracionados: um título de R$ 30,00, faturamento repetido com replay, baixa de R$ 10,00 deixou R$ 20,00, quitação e repetição com replay; GET com segundo token devolveu um título com saldo R$ 0,00. A leitura inicial do pedido com `FOR UPDATE` exigiu policy de UPDATE por Grupo/Empresa no papel exclusivo do clone. Vínculos de plano e centro sintéticos; CC011 não usado. API e PostgreSQL encerrados. Não é aceite no navegador, nem prova de login SQL direto ou da jornada desde o orçamento. Próximo HD Externo: rodar interface autenticada com revenda e produção nos dois contextos. Sem HML, emissão ou cobrança real.
+
+- **Composição integrada, smoke HD Externo:** tar `ce5a5a5e` reconferido por SHA-256 e extraído na VM. Em loopback, API `/api/v1/meta`, marcador web e HTML do Dashboard responderam 200; API e web informaram `ce5a5a5ead56b158fd98768542964c855a4d714e`. Smoke com web servida pelo executor e API compilada, sem login. Consulta somente leitura no clone de `ed4e2875`: 12 centros ativos para 3Z; um ativo para CPA (`CC011` com `empresa_id` da CPA). Confirma cadastro no destino, não aplicação à venda na origem. `plano_contas`, `contas_receber` e `contas_receber_recebimentos` ausentes do schema isolado. Próximo HD Externo: compor as dependências contábeis canônicas em cópia descartável, com parâmetros sintéticos quando necessário, Auth e papel restrito; não usar CC011 operacionalmente sem prova de origem. API e PostgreSQL encerrados. `43df0663` não encontrado no D: consultado. Sem carga, publicação ou alteração na HML.
+
+- **Expedição #625, prova HTTP do HD Externo:** API compilada do tar `574771aa` em loopback, `/api/v1/meta` HTTP 200 com SHA `574771aa7a3e04c2986b5c5ab2056cb3a20cf0d5`, igual ao marcador web. Base descartável `expedicao_574771aa_fixture` derivada de `ed4e2875`, PostgreSQL apenas por socket, migrations 036/037 e delta fracionado aplicados só nessa base. CPA e 3Z, cada uma com pedido sintético de 3 unidades: entregas de 2 e 1 unidades retornaram 201 com IDs distintos; tentativa de 2 após a primeira recebeu 409 `ENTREGA_PEDIDO_ITENS_DIVERGENTES`; reenvio retornou o primeiro ID e o banco manteve duas entregas. Prova HTTP com headers de desenvolvimento e perfis sintéticos, não login real nem prova de ACL/RLS pelo papel restrito. API e PostgreSQL encerrados; base descartável preservada. Próximo HD Externo: composição com Auth de ensaio, revenda e produção por empresa, parcial e quitação em nova sessão. Sem emissão, cobrança ou alteração em HML/operacional.
+
+- **Recibo único HD Externo, 03/12/2026 (somente clone):** ZIP `ERP-Zuccaro-clones-574771aa-ce5a5a5e.zip`, 8.973.001 bytes, SHA-256 `d238ba5adae6192da2b8441221f83d840280f64390e05f1bf0359f9e7abf350c`, seis membros. `expedicao-fracionada-574771aa.tar.gz`: 4.151.228 bytes, SHA-256 `88cafe26ddd79a12ebff97e312cde53d1316b56cef9b3499db06c36e0fbaedc6`, 2.240 arquivos. `erp-ce5a5a5e-validacao.tar.gz`: 4.157.014 bytes, SHA-256 `de7f83dac4146b6b80cbc4836237b4148e67ed8093d8382abd0eb0b0212098ac`, 2.242 arquivos. D: e VM: hashes e todos os membros conferidos; manifestos externos e internos idênticos no D:, marcador web de cada SHA e marcador API `fornecedor-read.json` do integrado conferidos; versão HTTP ainda não exercitada. `43df0663` não recebido nos diretórios consultados. PR #601 consultada via Git, head `11c22887`. Executor Linux isolado acessível, `574771aa` extraído. Próximo HD Externo: preparar banco descartável, aplicar contrato de Expedição só no clone e executar aceite autenticado. Sem teste de venda, carga ou deploy em HML.
+
+- **CI exato da composição:** `ce5a5a5e` terminou com backend/PostgreSQL, A1 e Comercial–Expedição aprovados e uma falha de frontend. O hash esperado de `VisualizadorProdutos.jsx` antecedia as colunas oficiais de catálogo do commit `3d4cdc2f`. A sucessora `43df0663` altera somente a referência no teste e passou nos 11 testes focados. [CI original](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/47076699359) e [CI da sucessora](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/47077667676). O CI da sucessora passou em frontend, backend/PostgreSQL, A1 e Comercial–Expedição. O job de empacotamento HML foi pulado na branch de CI. O tar local da sucessora `erp-43df0663-validacao.tar.gz` contém 2.242 arquivos conferidos, API e web no mesmo SHA e SHA-256 `132d5567b7c89921c800ef29cea27ad742acf27f1562f253e481a91cce2edd89`. A Nuvem mantém o tar da sucessora como validação local. Os dois tars originais a transferir continuam reservados ao clone. Aceite autenticado e HML seguem pendentes.
+
+- **Comercial 360 e Expedição #625 na composição `ce5a5a5e`:** 14 testes passaram com dados sintéticos. Confirmada a presença do HEAD `574771aa` no SHA do pacote. A composição persistida passou por Cliente, Orçamento, Pedido, entregas fracionadas e financeiro interno. A API confirmou baixa parcial, repetição idempotente, auditoria e saldo `0.00` por parcela na releitura da mesma aplicação. Os testes também confirmaram isolamento por Empresa e recusa após revogação de acesso. HD Externo: repetir no clone autenticado para revenda e produção em CPA e 3Z, abrir nova sessão para conferir a quitação e registrar o vínculo contábil efetivo por Empresa. A conta `3.1.01` segue comprovada no Grupo. Ensaio local sem emissão ou cobrança real.
+
+- **Preços vigentes #609 na composição `ce5a5a5e`:** passaram 25 testes de API e snapshot com dados sintéticos. Listagem e detalhe HTTP preservaram o código literal `001` e a edição conjunta de cabeçalho e itens após reiniciar a aplicação. Falha em item reverteu a operação conjunta. Nuvem reconferiu o hash do tar original `59ad0919` (`1bb03fcbba8a3d7919caeb4895d133563b68089e564ee2f55cbb6b982db25964`). HD Externo: conferir o recebimento privado e repetir a leitura autenticada em clone. Para a `001` vista em Casa, preservar a sessão e capturar versão, contexto e origem efetiva antes de atribuir Empresa. O ensaio sintético mantém pendente a procedência da tabela real.
+
+- **Pacote geral para validação em clone:** a Nuvem compôs `ce5a5a5ead56b158fd98768542964c855a4d714e` a partir de `08efb7bf` e da #633 `98e7d80c`. Passaram 45 testes locais de interface, incluindo Vendas no Chromium. Na mesma composição passaram 51 testes locais de backend, cobrindo isolamento de contexto, resumo de Pedidos, snapshot de Preços e entregas fracionadas com repetição idempotente. API e web têm o mesmo SHA. Manifesto e marcadores conferidos para Fornecedores em leitura e Expedição fracionada. Arquivo `erp-ce5a5a5e-validacao.tar.gz`, SHA-256 `de7f83dac4146b6b80cbc4836237b4148e67ed8093d8382abd0eb0b0212098ac`, estado `UNPUBLISHED_VALIDATION`. O [CI da #633](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/46951026282) passou no SHA exato `98e7d80c` com backend, frontend e composição Comercial–Expedição. O job de empacotamento HML foi ignorado nesse run. O SHA combinado `ce5a5a5e` tem evidência local. Próximo passo do HD Externo após recebimento privado: no clone autenticado, conferir o mesmo período e exclusão de cancelados em Vendas e Dashboard, comparar Grupo CPA, CPA e 3Z e registrar zero oficial, acesso restrito e indisponibilidade. Sem instalação em HML ou aceite funcional.
 
 - **Baixas históricas #626, contraprova Nuvem:** composição local `2a8c5028` aplicou `7b7e850c` sobre `8280d126` sem conflitos. Nove testes passaram, incluindo recusa de destino divergente e exigência de autorização exata por modo, destino, manifesto, backup e delta de acesso. A branch de integração atual ainda contém somente os sete testes anteriores e não carrega os executores adicionais da #626. O HD Externo conserva o recibo de reversão em clone. Escrita em HML depende de aprovação específica.
 
@@ -7,6 +938,8 @@
 - **Relatórios, correlação de erros no clone:** recibo `a4cadecd` ligou um `TENANT_CONTEXT_EXPIRED` de Produtos a uma conexão que fechou antes da resposta pelo mesmo request ID. Os três HTTP 503 concluídos de Pedidos são eventos distintos. No código de `513f1589`, o status 503 pode vir de `AUTH_UNAVAILABLE`, `PROFILE_UNAVAILABLE` ou `PEDIDO_RESUMO_UNAVAILABLE`. Falta capturar apenas `error.code`, request ID, fase da troca e se a chamada era resumo da Empresa ou do Grupo, sem registrar a resposta completa. A #632 `5b8749a7` compõe sem conflito com este HEAD e está em rascunho, ainda sem execução de CI visível na API do GitHub.
 
 - **Composição local #631 + #632:** a Nuvem aplicou `36e90fe8` sem conflitos sobre `228be248`, incluindo Relatórios, Cadastros, Preços e Expedição. No SHA local `08efb7bf`, passaram 39 testes de backend (contexto, Pedidos, Expedição e persistência) e 20 de interface, incluindo Chromium. Nenhum pacote foi gerado para essa composição. CI remoto da #632 e recibo do HD Externo sobre os 503 continuam pendentes.
+
+- **Vendas, candidata #633:** em `1610a471`, os cards de quantidade, Valor dos pedidos e ticket usam o resumo oficial no modo HTTP. O contrato recebe período civil com fim exclusivo, exclusão de cancelados e status canônico quando aplicável. Os gráficos e o export mantêm a lista existente. Typecheck e 36 testes focados aprovados. Nuvem acompanha o CI da [PR #633](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/633). HD Externo valida em clone os totais positivos de Grupo, CPA e 3Z e a distinção entre zero oficial, acesso restrito e indisponível. Em `98e7d80c`, Chromium montou `RelatorioVendas` com o cliente HTTP real e respostas sintéticas: Grupo R$ 300,25 e ticket R$ 150,13, CPA R$ 100,13, 3Z R$ 200,13, além de zero oficial, 403 e 503. Confirmou período de 01 a 02/12 com fim exclusivo no dia 03 e exclusão de cancelados. Os 36 testes passaram. Aceite autenticado em clone segue pendente.
 
 - **Pedidos, valores positivos em clone:** `9c3c757a` confirma dois pedidos elegíveis, soma do Grupo de 300,250000 e ticket de 150,125000, excluindo cancelados e respeitando o início inclusivo e fim exclusivo. A aba Vendas de `513f1589` ainda soma `valor_total` da lista da fachada, limita o universo à resposta e exclui apenas o literal `Cancelado`. Para igualar indicadores, Nuvem deve ligar os cards de Vendas ao resumo oficial com os mesmos filtros, mantendo gráficos e export no contrato atual até haver agregações compatíveis. Aceite visual pendente.
 
@@ -2001,4 +2934,14 @@ Arvore original EXETPS: 1.839 arquivos, 2.438.903.826 bytes, todos equivalentes 
 - A consulta ao catalogo SQL da copia isolada EMP05, em modo somente leitura, encontrou zero linhas em `CentroCustosPedidos` e `NotaFiscalSaidasRateioCentroCusto`. Leitor desligado e estado `exited` conferido. Resultado restrito a esse snapshot; nao comprova o uso de CC011. Sem escrita na HML ou no operacional.
 
 - Consulta dirigida pelo Grupo e Empresa dos Centros CC011/CC001: 2 e 4 titulos visiveis, respectivamente; zero vinculo preenchido com Pedido, Centro de Custo ou Plano de Contas. Campos existem em ContaReceber, mas esse recorte nao comprova uso comercial nem substitui o rateio nativo. Recibo privado `8b03688fd1e7720266942db101b0e1ded3ef9ded4b7cb5b02a5e89be36e65347`. Sem carga ou alteracao.
+
+## HML e legado — retomada de 09/12/2026
+
+- API/web `1936c057`; pacote `117b6ac0` íntegro em staging. Sem proteção oficial validada, deploy ou R2. Legado: 14 cópias do Drive conciliadas por hash e tamanho com o manifesto do HD. [Recibo e próximas ações](docs/HANDOFF_ATUAL.md).
+
+## Clientes publicado em HML (09/12/2026)
+
+- Aceite autenticado ainda não executado: o controlador do navegador não iniciou. API/web reconfirmadas em `117b6ac0`; retomar a captura autenticada nos três contextos. [Roteiro](docs/HANDOFF_ATUAL.md).
+
+- API e web `117b6ac0`, prontidão HTTP 200, retorno `1936c057` preservado. Agendador recuperado com backup `0940a570` restaurado e verificado no HD. Aceite com login pendente. R2 não executado. [Recibo e roteiro](docs/HANDOFF_ATUAL.md).
 

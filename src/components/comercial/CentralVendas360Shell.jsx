@@ -656,6 +656,7 @@ export default function CentralVendas360Shell({
                   ) : (
                     <Suspense fallback={<p className="p-3 text-xs text-slate-500">Carregando Cliente360…</p>}>
                       <CentralCliente360Panel
+                        viaCentralVendas
                         clienteId={clienteForView}
                         groupId={groupId}
                         empresaId={empresaId}

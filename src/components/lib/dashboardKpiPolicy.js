@@ -280,14 +280,15 @@ const formatLocalOffset = (date) => {
  */
 export const buildIsoPeriodBoundsWithOffset = (periodo = 'mes', referenceDate = new Date()) => {
   const range = resolveDashboardPeriodRange(periodo, referenceDate);
-  return { ...range, ...buildCalendarPeriodBoundsWithOffset(range.data_inicio, range.data_fim) };
+  return { ...range, ...buildIsoCivilRangeBounds(range.data_inicio, range.data_fim) };
 };
 
-/** @param {string} start @param {string} end */
-export const buildCalendarPeriodBoundsWithOffset = (start, end) => {
-  if (!parseValidIsoDateOnly(start) || !parseValidIsoDateOnly(end) || start > end) return null;
-  const [sy, sm, sd] = start.split('-').map(Number);
-  const [ey, em, ed] = end.split('-').map(Number);
+export const buildIsoCivilRangeBounds = (dataInicio, dataFim) => {
+  const inicio = parseValidIsoDateOnly(dataInicio);
+  const fim = parseValidIsoDateOnly(dataFim);
+  if (!inicio || !fim || inicio > fim) return null;
+  const [sy, sm, sd] = inicio.split('-').map(Number);
+  const [ey, em, ed] = fim.split('-').map(Number);
   const startLocal = new Date(sy, sm - 1, sd, 0, 0, 0, 0);
   const endExclusiveLocal = new Date(ey, em - 1, ed + 1, 0, 0, 0, 0);
   return {

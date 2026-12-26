@@ -235,6 +235,7 @@ export class InMemoryClienteRepository implements ClienteRepository {
         return links.length === 1 ? [{ ...row, empresa_operacao: clienteOperacaoLinkSchema.parse(links[0]) }] : [];
       });
     }
+    if (!filter.operacao && filter.limit === 0) return { rows: [], total: all.length };
     const orderBy = filter.orderBy ?? 'codigo';
     const dir = filter.orderDir === 'desc' ? -1 : 1;
     all.sort((a, b) => {

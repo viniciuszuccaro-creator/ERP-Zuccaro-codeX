@@ -1,5 +1,5 @@
 import React, { Suspense } from "react";
-import { base44 } from "@/api/base44Client";
+import { base44, isHttpBackendMode } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
 import { Building2, Users, ShoppingCart, FileText, Upload, Package } from "lucide-react";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
@@ -18,6 +18,9 @@ import ModuleContent from "@/components/layout/ModuleContent";
 import ModuleTabs from "@/components/layout/ModuleTabs";
 import { Button } from "@/components/ui/button";
 
+import { useCadastroHttpKpi } from "@/components/lib/useCadastroHttpKpi";
+import { fornecedorReadApi } from "@/api/httpApiClient";
+
 const FornecedoresTab = React.lazy(() => import("../components/compras/FornecedoresTab"));
 const OrdensCompraTab = React.lazy(() => import("../components/compras/OrdensCompraTab"));
 const SolicitacoesCompraTab = React.lazy(() => import("../components/compras/SolicitacoesCompraTab"));
@@ -27,7 +30,7 @@ const OrdemCompraForm = React.lazy(() => import("../components/compras/OrdemComp
 
 export default function Compras() {
   const { hasPermission, isLoading: loadingPermissions } = usePermissions();
-  const { filtrarPorContexto, getFiltroContexto, empresaAtual, grupoAtual, createInContext } = useContextoVisual();
+  const { filtrarPorContexto, getFiltroContexto, estaNoGrupo, empresaAtual, grupoAtual, createInContext } = useContextoVisual();
   const { user } = useUser();
   const { openWindow } = useWindow();
   const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
@@ -52,6 +55,17 @@ export default function Compras() {
     enabled: contextoValido
   });
 
+  const fornecedoresKpi = useCadastroHttpKpi('Fornecedor', {
+    enabled: isHttpBackendMode && contextoValido && !loadingPermissions &&
+      (hasPermission('Compras', null, 'visualizar') || hasPermission('Compras', null, 'ver')),
+    groupId, empresaId: estaNoGrupo ? null : empresaAtual?.id,
+  }, async signal => {
+    const result = await fornecedorReadApi.summary(signal);
+    if (!Number.isSafeInteger(result?.total) || !Number.isSafeInteger(result?.ativos) ||
+      result.ativos < 0 || result.total < result.ativos) throw new Error('FORNECEDOR_SUMMARY_INVALID');
+    return result;
+  });
+
   const { data: totalFornecedores = 0 } = useQuery({
     queryKey: ['fornecedores-count-compras', contextKey],
     queryFn: async () => {
@@ -60,14 +74,14 @@ export default function Compras() {
           entityName: 'Fornecedor',
           filter: getFiltroContexto('empresa_dona_id', true)
         });
-        return response.data?.count || fornecedores.length;
+        return response.data?.count ?? fornecedores.length;
       } catch {
         return fornecedores.length;
       }
     },
     staleTime: 60000,
     retry: 1,
-    enabled: contextoValido
+    enabled: contextoValido && !isHttpBackendMode
   });
 
   const { data: ordensCompra = [] } = useQuery({
@@ -236,8 +250,8 @@ export default function Compras() {
       <ModuleLayout title="Compras e Suprimentos" subtitle="Fornecedores, OCs e recebimento" actions={<div className="flex items-center gap-2"><Button size="sm" disabled={!contextoValido || !podeCriarOC} onClick={() => openWindow(OrdemCompraForm, { windowMode: true, onSubmit: (data) => createInContext('OrdemCompra', data) }, { title: 'Nova Ordem de Compra', width: 1200, height: 780 })}>Nova OC</Button></div>}>
         <ModuleKPIs>
           <KPIsCompras
-            totalFornecedores={totalFornecedores}
-            fornecedoresAtivos={fornecedoresAtivos}
+            totalFornecedores={isHttpBackendMode ? fornecedoresKpi.data?.total ?? fornecedoresKpi.status : totalFornecedores}
+            fornecedoresAtivos={isHttpBackendMode ? fornecedoresKpi.data?.ativos ?? fornecedoresKpi.status : fornecedoresAtivos}
             totalOrdens={ordensCompraFiltradas.length}
             totalCompras={totalCompras}
           />
