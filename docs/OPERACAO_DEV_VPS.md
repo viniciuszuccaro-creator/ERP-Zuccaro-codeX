@@ -1,5 +1,27 @@
 # Operação DEV: GitHub, Codex, Cursor e VPS
 
+## Publicação e retorno na VPS TESTE
+
+1. Confirme a candidata aprovada, o SHA exato do CI e o manifesto de API e
+   web. Registre os hashes. Identifique a instância TESTE e a versão servida.
+2. Valide chegada e integridade no staging. Confirme separadamente a
+   identidade que pode publicar e a versão do executor aprovado.
+3. Confira o espaço nos volumes de extração, aplicação, backup e retorno.
+   Registre a recuperação do banco, os artefatos de retorno disponíveis no
+   destino aprovado e a compatibilidade do esquema. Rode a prévia e o
+   ensaio aplicáveis ao par. Ensaio sem banco tem aceite limitado a esse escopo.
+4. Com os critérios aprovados, publique API e web pelo procedimento
+   autorizado. Confira os dois SHAs, saúde, prontidão com banco, login e
+   a navegação do recorte. Se o aceite falhar, aplique o retorno previsto e
+   confirme a recuperação. Trate recuperação do banco conforme o plano aprovado.
+5. Registre evidência de pacote, staging, troca e aceite. Se a troca não
+   estiver automatizada, identifique quem executa e pelo canal aprovado.
+   Cargas, acessos e promoção à VPS Final seguem seus critérios próprios.
+
+As entradas datadas abaixo são recibos históricos. Revalide destino, identidade
+e autorização para o par atual antes de reutilizar qualquer procedimento.
+
+
 ## HML2f aplicada em16/11, sem alterar dados
 
 API/web2f1e1875/CI7210SUCCESS, mesmaURLHTTPS/porta privada/banco/Auth. Recibo
