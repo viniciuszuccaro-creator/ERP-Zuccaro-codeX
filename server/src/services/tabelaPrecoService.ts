@@ -192,8 +192,10 @@ export class TabelaPrecoService {
     const targetEmpresaId = empresaId.toLowerCase();
     await this.tenantGuard.assertEmpresaInGroup(ctx.groupId, targetEmpresaId);
     const updated = await this.repo.withTransaction(async (executor) => {
+      await this.repo.lock(this.scope(ctx), tabelaId, executor);
       await this.requireActive(ctx, tabelaId, executor);
       const after = await this.repo.linkEmpresa(this.scope(ctx), tabelaId, targetEmpresaId, ctx.actorId, executor);
+      if (!after) this.notFound();
       const link = after.empresas.find((row) => row.ativo && row.empresa_id === targetEmpresaId);
       if (!link) this.notFound();
       await this.appendLinkAudit(ctx, 'link', tabelaId, link, executor);

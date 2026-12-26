@@ -81,7 +81,7 @@ export interface TabelaPrecoRepository {
     empresaId: string,
     actorId: string | null | undefined,
     executor?: DbQueryExecutor,
-  ): Promise<TabelaPreco>;
+  ): Promise<TabelaPreco | null>;
   unlinkEmpresa(
     scope: TabelaPrecoScope,
     tabelaId: string,
@@ -424,8 +424,8 @@ export class InMemoryTabelaPrecoRepository implements TabelaPrecoRepository {
   }
 
   async linkEmpresa(scope: TabelaPrecoScope, tabelaId: string, empresaId: string, actorId: string | null | undefined) {
-    const current = this.tabelas.get(tabelaId);
-    if (!current || current.group_id !== scope.groupId) throw new Error('TABELA_PRECO_NOT_FOUND');
+    const current = this.require(scope, tabelaId);
+    if (!current?.ativo) return null;
     const existing = current.empresas.find((row) => row.empresa_id === empresaId);
     if (existing) {
       existing.ativo = true;
@@ -443,6 +443,7 @@ export class InMemoryTabelaPrecoRepository implements TabelaPrecoRepository {
     }
     current.updated_at = nowIso();
     current.updated_by = actorId ?? null;
+    this.tabelas.set(tabelaId, current);
     return this.clone(current);
   }
 

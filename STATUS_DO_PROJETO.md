@@ -2956,3 +2956,9 @@ Arvore original EXETPS: 1.839 arquivos, 2.438.903.826 bytes, todos equivalentes 
 
 - API e web `117b6ac0`, prontidão HTTP 200, retorno `1936c057` preservado. Agendador recuperado com backup `0940a570` restaurado e verificado no HD. Aceite com login pendente. R2 não executado. [Recibo e roteiro](docs/HANDOFF_ATUAL.md).
 
+
+## Notas preservadas da PR #865
+
+## Comercial 360 — vínculo de empresa à tabela de preço (16/12/2026)
+Fila #601 (7790917117), base `2de2bbc12`. O POST podia validar a tabela antes de uma inativação e gravar o vínculo depois. Em `tabelaPrecoService.ts`, `linkEmpresa` trava o cabeçalho antes de validar a tabela e o vínculo da solicitante na transação. Em `inMemoryTabelaPrecoRepository.ts`, a escrita revalida Grupo, Empresa e tabela ativa. Se perder o escopo ou a tabela for inativada, o serviço retorna 404 sem gravar nem auditar o vínculo.
+Em ensaio isolado sobre trechos revisados com dados sintéticos e cliente simulado, os dois casos de `runtime07b.test.ts` falharam na base e passaram após o ajuste. Sete controles adicionais passaram, incluindo reativação, permissões e trava simulada. Validar no CI os dois casos HTTP com duas conexões PostgreSQL 16 em `runtime08-postgres-e2e.test.ts`. Preservar #862, #863 e #864 na composição. Sem operação ou aceite em HML.
