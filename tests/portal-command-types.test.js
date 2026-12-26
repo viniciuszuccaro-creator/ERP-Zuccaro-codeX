@@ -1,3 +1,4 @@
+import {portalUploadPresentationRemainder} from './helpers/portalUploadPresentationRemainder.js';
 import { portalReadRemainder } from './helpers/portalReadRemainder.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -37,6 +38,7 @@ const settingsPresentationHunks = [
 ];
 for(const [kind,file] of Object.entries(files))test(`${file}: full executable runtime unchanged`,()=>{
   let source = fs.readFileSync(file, 'utf8');
+  if (kind === 'upload') source = portalUploadPresentationRemainder(source);
   if (kind === 'config') {
     source = source.replace(/\r\n/g, '\n');
     for (const [current, previous] of settingsPresentationHunks) {

@@ -1,3 +1,4 @@
+import {portalUploadPresentationRemainder} from './helpers/portalUploadPresentationRemainder.js';
 import test from 'node:test';
 import {consolidation82Hunks} from './helpers/consolidation82Remainder.js';
 import assert from 'node:assert/strict';
@@ -20,7 +21,9 @@ test('identity is an explicit nonempty primitive, never an inferred identifier',
  assert.equal(isPortalClienteIdentificado('synthetic-client'),true);
 });
 for(const file of Object.keys(portalIdentityHunks))test(file+': entire previous source preserved outside exact hunks',()=>{
- const source=fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n');portalIdentityRemainder(file,source);
+ const raw=fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n');
+ const source=file === prefix+'UploadProjetos.jsx' ? portalUploadPresentationRemainder(raw) : raw;
+ portalIdentityRemainder(file,source);
  assert.throws(()=>portalIdentityRemainder(file,source+'\n// unrelated change'));
  const [historical]=portalIdentityHunks[file].hunks[0];
  const after=source.includes(historical)?historical:consolidation82Hunks[file].hunks[0][0];
