@@ -305,7 +305,7 @@ test('Cliente adapters normalize actual aliases with primary precedence and no p
 
 test('Empresa reopen without validity metadata clears the previous expiry warning without a certificate fixture', () => {
   const path = 'src/components/cadastros/EmpresaForm.jsx';
-  const tree = parse(path, readOrganizacionalSource(path, 'utf8'));
+  const tree = parse(path, fs.readFileSync(path, 'utf8'));
   const effect = find(tree, node => ts.isCallExpression(node) && node.expression.getText(tree) === 'useEffect'
     && node.arguments[0].getText(tree).includes('setAlertaCertificado'))[0];
   let alert = { tipo: 'error' };
