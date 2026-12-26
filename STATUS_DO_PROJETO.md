@@ -1,3 +1,10 @@
+# Histórico do projeto
+
+Consulte o [quadro de retomada](docs/HANDOFF_ATUAL.md#quadro-de-retomada) para
+a posição de trabalho. As entradas abaixo preservam o estado observado em
+cada rodada. O coordenador consolida novos recibos, referenciando a evidência
+da execução e evitando repetir a mesma entrada no handoff.
+
 ## KPI — estados do relatório financeiro do módulo (21/12/2026)
 
 Retomada #601, HEAD anterior `2b8208d78`, integração `c6da4aa5`. O relatório do módulo mostrava o alerta de contexto ou permissão e ainda renderizava as abas com totais vazios. Acesso negado e falta de contexto passam a ficar só no alerta, sem abas e sem zero. Erro de leitura continua em `data-estado="erro"` e não vira lista vazia. Zero confirmado continua em `data-estado="vazio"` depois da leitura completa. A leitura paginada não marca amostra parcial, porque percorre o histórico em lotes de 200; o P1 de volume segue aberto até a opção B, já que esse percurso ainda baixa o histórico. O filtro textual continua excluindo `2026-12-20T15:00:00.000Z` e `2026-12-21T02:00:00.000Z` no período até 20/12. Prova focada: `tests/relatorio-financeiro-modulo.test.js` 7/7 em São Paulo e em UTC. `tests/estoque-baixo-kpi-tela.test.js` 14/14 e `tests/estoque-baixo-kpi-grupo-contexto.test.js` 1/1. O blob de `useEstoqueDerivedData.jsx` é o mesmo em `3c193c58`, `c6da4aa5` e neste HEAD; Disponível 0,3 − 0,2 com custo R$ 10,05 permanece R$ 1,01. `audit:baseline`, lint (0 erros, 2 avisos anteriores), typecheck, build e `git diff --check` passaram. `npm test`: 3266 passaram; 2 falhas já presentes no HEAD anterior (baseline de publicação sem o ancestral `e36231b3`, e inventário legado de mesmo tamanho). Dashboard, relatório de Relatórios (#886/#832) e hook de Estoque não foram editados. Sem merge e sem HML/VPS.
