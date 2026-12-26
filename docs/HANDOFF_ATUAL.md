@@ -1325,3 +1325,10 @@ Revisão tip #154–#184: atualizada pós-exploradores. Draft PR **#186** CI SUC
 Draft PR **#188** — calendário local + `min=` ENTREGA; RETIRADA exige data (schema/payload). Testes 25/25.
 #186 CI SUCCESS. Draft PR **#187** CI SUCCESS — tabs CR/CP + assertTitulosProntosParaCaixa.
 Revisão: [Onda6](bc-fae4c456-1c96-5a07-9431-a8f8d0f217f3) · [Onda4-5](bc-2b47b46d-a810-5eed-87a4-557c40ec6f36).
+
+## Notas preservadas da PR #189
+
+## AUTÔNOMO — tip print/share snapshot_gap (2026-09-30T12:48Z)
+#188 CI SUCCESS. Draft PR **#189** — print/share Pedido+Orçamento bloqueiam em snapshot_gap.
+Testes ui-policy 49/49. Sem merge/VPS. CI em curso.
+Draft PR **#188** CI SUCCESS — calendário local + RETIRADA presença.

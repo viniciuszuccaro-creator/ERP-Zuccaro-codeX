@@ -13610,3 +13610,16 @@ Fontes: [Revisar tip Onda6 #180-184](bc-fae4c456-1c96-5a07-9431-a8f8d0f217f3) ·
 | Próximo | CI; depois print/share+snapshot_gap ou audit crédito |
 | Testes | financeiro-titulo-policy 13/13; CI SUCCESS |
 | Próximo | Data entrega Pedido local+RETIRADA (Onda4/5 ressalva) |
+
+## Notas preservadas da PR #189
+
+## AUTÔNOMO — tip print/share bloqueia snapshot_gap (pós-#188) (2026-09-30T12:48Z)
+| Tip anterior | **#188** data entrega CI SUCCESS |
+| Choice | Fechar ressalva Onda4/5: print/share fail-closed em `snapshot_gap` (paridade resumo) |
+| Branch | `cursor/comercial360-print-share-snapshot-tip-392b` |
+| Draft PR | **#189** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/189 |
+| Escopo | `evaluatePedido/Orcamento PrintPdf+Share` + purpose `print` no gap hint |
+| Testes | pedido+orcamento ui-policy 49/49 |
+| Próximo | CI; residual audit `aprovar-credito` ou BLOCKED |
+| Testes | pedido-ui-policy 25/25; CI SUCCESS |
+| Próximo | print/share+snapshot_gap |
