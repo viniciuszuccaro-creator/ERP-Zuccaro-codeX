@@ -1,3 +1,14 @@
+# Histórico do projeto
+
+Consulte o [quadro de retomada](docs/HANDOFF_ATUAL.md#quadro-de-retomada) para
+a posição de trabalho. As entradas abaixo preservam o estado observado em
+cada rodada. O coordenador consolida novos recibos, referenciando a evidência
+da execução e evitando repetir a mesma entrada no handoff.
+
+## HML — incremento de paginação de Cadastros
+
+A correção de paginação contextual da #1082 foi reaplicada isoladamente sobre a base de homologação. O build de produção e 25 testes de leitura e contexto passaram. A tabela montada em DOM simulado exibiu duas páginas de 20 itens e voltou à primeira página ao trocar de empresa. CI, pacote HML e aceite operacional pendentes.
+
 ## Cursor — merge #598 com Casa tip c9a67d08 (21/12/2026 America/Sao_Paulo)
 
 Conflito só em `STATUS_DO_PROJETO.md` e `docs/HANDOFF_ATUAL.md`. O histórico vigente da Casa `c9a67d082` foi mantido no topo. Os prepends da retomada bc-d973 da #598 seguem depois desse histórico, sem apagar nenhum dos dois lados. `HANDOFF.md` e `docs/HANDOFF_CASA_2026-11-20.md` permanecem. Sem conflito de código.
