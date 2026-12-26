@@ -9827,3 +9827,31 @@ Referencias vigentes da migracao e recibos completos permanecem na3425d1fa0fc.
 ## Historico Cursor — #591 CI SUCCESS Fechar≠Cancelar (2026-11-11 America/Sao_Paulo)
 <!-- Historico preservado da frente342 5d1fa0fc; o checkpoint inicial prevalece. -->
 ## Estado vigente - validacao condicional bloqueou aplicacao SQL (2026-10-28)
+
+## Notas preservadas da PR #595
+
+## Notas preservadas da PR #595
+## Cursor — merge Continuity591 38b4e1ec → PR595 (2026-11-14 America/Sao_Paulo)
+Composição após CI Continuity SUCCESS. Completo/ClienteLocaisRevisao/Seletor
+`renderedSnapshot`+`snapshotLocais` do tip Codex; sem HML.
+## Cursor — PR595 residual P1 + peels CI (2026-11-14 America/Sao_Paulo)
+Identidade: Cursor. Branch `cursor/c360-pos594-continuidade-ui-392b` (PR595).
+Residual Codex @ `9b876f331`: `listBindingRef`/`listEpochRef`/`commitSelection` no
+Seletor — lista A não grava no binding B. Peels purpose/review/consolidation81
+corrigidos (CI frontend); pin Logistica stage45 `85526d50…`. Sem backend/CAS/HML.
+PROXIMO: CI tip; port PR596; Central360 itens/pagamento; Codex ativação locais.
+## Cursor — PR595 parecer UI endereços (2026-11-14 America/Sao_Paulo)
+Base tip `3e6461929` CI6998/6999. Reserva UI: Seletor, Completo, Logistica,
+PedidoCanonico, httpApiClient.listLocais, peels Continuity.
+Entregue (parecer): binding sync no onSelect; `endereco_incompleto === false`;
+listLocais envelope `{data,meta,partial}` / `LOCAIS_ENVELOPE_INVALID`;
+fiscal continua ClienteLocal; backend/CAS intactos.
+Testes: http-api-client + seletor-endereco-binding-595 + locais/pedido PASS.
+PROXIMO: push/CI do tip; não promover HML; Codex ativação locais / auxiliares 500.
+## Cursor — endereços operacionais / rascunho revisão (2026-11-14 America/Sao_Paulo)
+Identidade: Cursor. Base Continuity `7fa37aaf` / HML runtime `d054e2b3`.
+Branch `cursor/c360-pos594-continuidade-ui-392b` (PR595). Reservas: Completo,
+ClienteLocaisRevisao, GerenciarEnderecos, SeletorEnderecoEntregaPedido, peels.
+Entregue: mensagens diferenciadas; rascunho revisão→form canônico sem gravar;
+seletor operacional HTTP; RBAC cliente_local. Sem escrita HML/perfil/dados.
+Próximo verificável: CI tip; aceite com SHA API/web Codex; Central360 jornada.

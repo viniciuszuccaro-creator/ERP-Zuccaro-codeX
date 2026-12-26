@@ -20049,3 +20049,50 @@ Browser autenticado/sessao/aceite visual desta versao ainda pendentes; controle
 local/nativo kernelassets/oserror3. Janela ate12:10Z/09:10Brasilia, nao permanente.
 Proximo: aceite UI atual, depois componentes pendentes de enderecos e bindings;
 1500 continuam INATIVOS. Completude integral e pacoteVPS NAO declarados prontos.
+
+## Notas preservadas da PR #595
+
+## Cursor — merge Continuity591 38b4e1ec → PR595 (2026-11-14 America/Sao_Paulo)
+Composição após CI Continuity SUCCESS. Completo/ClienteLocaisRevisao/Seletor
+`renderedSnapshot`+`snapshotLocais` do tip Codex; sem HML.
+## Cursor — PR595 residual P1 binding + peels CI (2026-11-14)
+Executor: Cursor. Branch `cursor/c360-pos594-continuidade-ui-392b` (PR595).
+Não sobrescreve Continuity/PR594; backend/CAS e fiscal=ClienteLocal intactos.
+Correções sobre tip `9b876f331` (CI frontend FAIL):
+- `SeletorEnderecoEntregaPedido`: `listBindingRef`/`listEpochRef` + `commitSelection`
+  — handler tardio com operacionais A não chama `onChange` (nem null) no binding B;
+- peels purpose: tip→before externos + after Locais atualizado; review/consolidation81
+  restaurados (sem pin cego); pin stage45 LogisticaEntregaTab → `85526d50…`;
+- testes: cadastro-query-payload-boundaries + session-native + seletor-endereco-binding-595.
+Limitações: ativação locais / auxiliares 500 com Codex; CI tip ≠ HML `d054e2b3`.
+Próximo: push/CI deste tip → port residual para PR596 → Central360 itens/pagamento.
+## Cursor — PR595 parecer endereços UI (binding / incompleto / envelope) (2026-11-14)
+Executor: Cursor. Branch `cursor/c360-pos594-continuidade-ui-392b` (PR595) sobre tip
+anterior `3e6461929` (CI6998/6999 SUCCESS). Não sobrescreve Continuity/PR594.
+Não altera backend/CAS nem fiscal=ClienteLocal.
+Parecer Codex (DIRECIONADO @ `3e6461929`) — UI Cursor:
+- `SeletorEnderecoEntregaPedido`: sync de binding no `onSelect`; só aceita
+  `endereco_incompleto === false`; status parcial ≠ lista vazia;
+- `httpApiClient.listLocais`: devolve `{ data, meta, partial }`; envelope inválido
+  → `LOCAIS_ENVELOPE_INVALID` (nunca `[]` loaded/zero);
+- Consumidores: Completo / LogisticaEntregaTab / PedidoCanonico (`incompleto===false`);
+- peels purpose/review/selectedReference/conferencia atualizados; testes sintéticos
+  `seletor-endereco-binding-595` + CANAL listLocais + locais/pedido fail-closed PASS.
+Limitações: ativação BFF de local inativo e contratos 500 auxiliares seguem Codex;
+CI deste tip ≠ runtime HML servido (`d054e2b3`). Próximo: CI tip → port critérios
+para PR596 se necessário → Central360 12-col / itens-pagamento.
+## Cursor — endereços operacionais + rascunho de revisão (2026-11-14)
+Executor: Cursor. Branch `cursor/c360-pos594-continuidade-ui-392b` sobre Continuity
+`7fa37aaf` / runtime HML `d054e2b3` (PR594). Extras MASTER PR595 preservados.
+Lote UI endereços (sem HML/DDL/carga; 1500 ensaio intactos):
+- Mensagens: operacional vs revisão vs negado vs falha; sem zero falso;
+- `GerenciarEnderecos`: só `cliente_local.*` (não `Cliente.editar`);
+- `ClienteLocaisRevisao`: abrir rascunho no formulário canônico (não grava/ativa);
+- Fiscal: preenche só campos operacionais vazios; não sobrescreve manual;
+- `SeletorEnderecoEntregaPedido`: listLocais ativos+ENTREGA+id canônico;
+- peels Continuity + testes sintéticos (incl. review mounted PASS).
+PedidoCanonico: ENTREGA exige `cliente_local_id` ativo (fail-closed; incompleto fora do seletor).
+Bugbot PR595: loop `hasPermission` nos locais, seletor re-fetch em troca de contexto, reset `revisaoEntregaTotal`.
+Limitações: ativação real do local inativo no BFF permanece no save canônico
+Codex; aceite HML combina API/web. Próximo: Cliente360 rich + jornada Central360
+itens/pagamento; canais sem bloquear cadastro.
