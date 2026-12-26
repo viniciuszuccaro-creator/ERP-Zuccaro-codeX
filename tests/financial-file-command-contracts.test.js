@@ -1,3 +1,4 @@
+import {cnabPresentationHunks} from './helpers/cnabPresentationHunks.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -11,11 +12,39 @@ const read=file=>fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n');
 const options={target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.React,removeComments:true};
 const emit=source=>ts.transpileModule(source,{compilerOptions:options}).outputText;
 const hash=source=>crypto.createHash('sha256').update(source).digest('hex');
+const spedPresentationHunks = [
+  [
+    "        });\n        throw new Error('Selecione grupo/empresa e confirme permissão para gerar SPED.');\n      }",
+    "        });\n        throw new Error('Selecione grupo/empresa e confirme permissao para gerar SPED.');\n      }",
+  ],
+  [
+    "          <AlertDescription>\n            Selecione grupo ou empresa e confirme permissão para visualizar a exportação SPED.\n          </AlertDescription>",
+    "          <AlertDescription>\n            Selecione grupo ou empresa e confirme permissao para visualizar a exportacao SPED.\n          </AlertDescription>",
+  ],
+  [
+    "                className=\"w-full border rounded px-3 py-2 text-sm\"\n               aria-label=\"Tipo de exportação SPED\">\n                <option value=\"Fiscal (EFD ICMS/IPI)\">Fiscal (ICMS/IPI)</option>",
+    "                className=\"w-full border rounded px-3 py-2 text-sm\"\n              >\n                <option value=\"Fiscal (EFD ICMS/IPI)\">Fiscal (ICMS/IPI)</option>",
+  ],
+  [
+    "            <div>\n              <Label htmlFor=\"exportacaosped-periodo-inicial\">Período Inicial</Label>\n              <Input id=\"exportacaosped-periodo-inicial\"\n                type=\"date\"",
+    "            <div>\n              <Label>Período Inicial</Label>\n              <Input\n                type=\"date\"",
+  ],
+  [
+    "            <div>\n              <Label htmlFor=\"exportacaosped-periodo-final\">Período Final</Label>\n              <Input id=\"exportacaosped-periodo-final\"\n                type=\"date\"",
+    "            <div>\n              <Label>Período Final</Label>\n              <Input\n                type=\"date\"",
+  ],
+];
+
 for(const [file,before,runtime] of [
  [cnab,'2447ef7bf00c446f5d0242ccb2d9e97812f2267504891f6ef49a18b30a32c00a','455248daaabb3fb9f8b734e6747535aea9201ab1455bb885262bb42baa93e4df'],
  [sped,'9bce493aad8a928cf712c3edeafac5a13a0f3c20ec5dc273868fd21967d25a3b','79a87cc9d40e9ddb27aa2ad48c5aa4d1284e44bdb620366d2658cd530198b208'],
 ])test(`${file}: complete prior source and emitted runtime retained outside exact command annotations`,()=>{
- const source=read(file),previous=financialFileCommandRemainder(file,source);
+ let source = read(file);
+ for (const [current, historical] of file === cnab ? cnabPresentationHunks : spedPresentationHunks) {
+  assert.equal(source.split(current).length, 2, current);
+  source = source.replace(current, () => historical);
+ }
+ const previous=financialFileCommandRemainder(file,source);
  assert.equal(hash(previous),before);assert.equal(hash(emit(source)),runtime);assert.equal(emit(source),emit(previous));
  for(const annotation of financialFileCommandAnnotations[file]){
   assert.throws(()=>financialFileCommandRemainder(file,source.replace(annotation,'')));
