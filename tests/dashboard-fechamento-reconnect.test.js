@@ -45,13 +45,14 @@ test('widget preserva openWindow para o dashboard completo', () => {
 
 test('widget: pendência/erro distintos de zero (KPI fail-closed)', () => {
   assert.match(widget, /resolveFechamentoKpiState/);
+  assert.match(widget, /resolveWidgetFechamentoKpiLabel/);
   assert.match(widget, /contagemIndisponivel = kpiState !== 'ready'/);
-  assert.match(widget, /kpiState === 'error'/);
-  assert.match(widget, /return 'Erro'/);
-  assert.match(widget, /kpiState === 'loading'/);
-  assert.match(widget, /return '…'/);
   assert.match(widget, /erro de carga ≠ zero/);
   assert.match(widget, /contagens indisponíveis ≠ zero/);
+  const scope = readFileSync('src/components/comercial/fechamentoCacheScope.js', 'utf8');
+  assert.match(scope, /return 'Erro'/);
+  assert.match(scope, /return '…'/);
+  assert.match(scope, /kpiState === 'loading'/);
 });
 
 test('Dashboard: peels autorizados preservam hash pin do restante', () => {
