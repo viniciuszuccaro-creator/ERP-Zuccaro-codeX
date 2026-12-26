@@ -19003,3 +19003,30 @@ Correção no existente: `mapRegiaoToForm` + versão `updated_at ?? updated_date
 Próximo independente (sem esperar leitores): continua matriz — HistóricoProdutos ainda `filterInContext("Pedido")` em HTTP; OperadorCaixa/CondicaoComercialForm sem reopen canônico. Coordenar leitores com Codex quando publicar.
 (Atualizado 2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #568
+
+## Notas preservadas da PR #568
+## CURSOR — #566–#569 CI SUCCESS (2026-11-05 America/Sao_Paulo)
+| **#566** | ValidacaoCredito `04ba118fd` SUCCESS |
+| **#567** | DetalhesCadastro `fb7f80ec6` SUCCESS |
+| **#568** | SimularPagamento `df6c7e2dd` SUCCESS (pin + typecheck) |
+| **#569** | DetalhesColaborador `72b630446` SUCCESS |
+| **Fila** | #543/#554–#569 SUCCESS · FF #401 aguarda Codex · Homolog BLOCKED |
+| Fora | merge/deploy · VPS · seed · PR ≠ candidata |
+## CURSOR — #568 typecheck fix (2026-11-05 America/Sao_Paulo)
+| **Causa** | tip `228ceacc9` frontend FAIL: TS2339 `Error.code` em SimularPagamentoModal |
+| **Fix** | `Object.assign(new Error(...), { code })` + regenera hunk financialUiBoundary |
+| **Testes** | boundaries **26 PASS** · scope **4 PASS** · typecheck limpo |
+| **Fila** | #566/#567/#569 SUCCESS · FF #401 aguarda Codex |
+## CURSOR — #568 SimularPagamento pin fix (2026-11-05 America/Sao_Paulo)
+| **PR** | #568 — renova hunk `financialUiBoundary` (padrão #532 DuplicarMes) |
+| **Causa** | frontend FAIL: stage50 frozen hash fora dos hunks contados |
+| **Testes** | `financial-ui-command-boundaries` **26 PASS** + scope **4 PASS** |
+| **Fila** | #567 SUCCESS · #566/#569 em CI · FF #401 aguarda Codex |
+## CURSOR — SimularPagamentoModal escopo (2026-11-05 America/Sao_Paulo)
+| **Branch / PR** | `cursor/financeiro-simular-pagamento-scope-392b` ← #401 `b888b2c00` |
+| **Código** | createInContext/updateInContext; fail-closed mismatch; STALE_SCOPE |
+| **Testes** | `financeiro-simular-pagamento-scope` **4 PASS** |
+| **Fila** | #566/#567 em CI · #543/#554–#565 SUCCESS · FF #401 aguarda Codex |
+| Fora | merge/deploy · VPS · seed |
