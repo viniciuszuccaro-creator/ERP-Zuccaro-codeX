@@ -18694,3 +18694,14 @@ Próximo independente (sem esperar leitores): continua matriz — HistóricoProd
 | Fora | merge main · deploy · seed |
 **Evidência:** `docs/evidence/recuperacao-contatos-embed-sky-20261030.txt`
 **Próximo:** aceite Codex #449; #446 tip Codex P1/P2 em paralelo.
+
+## Notas preservadas da PR #450
+
+## CURSOR — VIGENTE (#450 tip 768981c87 CI SUCCESS — visual ≠ registros) (2026-10-30 America/Sao_Paulo)
+| **Tip** | `768981c87` — CI SUCCESS 6/6 (push **5578** / PR **5579**) |
+| **Escopo** | #448/#449 chrome ≠ recuperação de dados; pin Fiscal preservado |
+| **Testes** | cadastros-448-449-visual-nao-registros — **3 PASS** |
+| **#446/#401** | fora |
+| Fora | merge · deploy · seed · inventar registros |
+**Evidência:** `docs/evidence/cadastros-448-449-visual-nao-registros-20261030.txt`
+**Próximo:** `@codex` #450; probes dados em fonte autorizada; #446 tip `611aaa6ee` CI5577.
