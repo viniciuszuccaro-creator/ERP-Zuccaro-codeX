@@ -19003,3 +19003,14 @@ Correção no existente: `mapRegiaoToForm` + versão `updated_at ?? updated_date
 Próximo independente (sem esperar leitores): continua matriz — HistóricoProdutos ainda `filterInContext("Pedido")` em HTTP; OperadorCaixa/CondicaoComercialForm sem reopen canônico. Coordenar leitores com Codex quando publicar.
 (Atualizado 2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #427
+
+## Notas preservadas da PR #427
+## CURSOR — VIGENTE (Pacote C classificação erp-integra) (2026-10-29 16:35 America/Sao_Paulo)
+| Ref | `erp-integra-novo` `37c6f7d39` |
+| Achado | HistoricoProdutos HTTP **já canônico**; STATUS filterInContext obsoleto |
+| Painel 3-colunas | melhoria útil — extrair **após** #424 liberar arquivo |
+| Não restaurar | Documentacao / OAuthConsent / EmpresaOnboarding |
+| Fora | fold #401 · WIP13 · VPS · fictícios |
+**Evidência:** `docs/evidence/recuperacao-erp-integra-classificacao-20261029.txt`
