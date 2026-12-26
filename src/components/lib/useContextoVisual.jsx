@@ -447,9 +447,10 @@ export function useContextoVisual() {
             }
           };
 
+          /** @param {number | { persistSort?: boolean } | null} [skipOrOptions] */
           const filterInContext = async (entityName, criterios = {}, order = undefined, limit = undefined, campo = 'empresa_id', skipOrOptions = 0) => {
                    const skip = typeof skipOrOptions === 'number' && Number.isFinite(skipOrOptions) ? skipOrOptions : 0;
-                   const persistSort = !(skipOrOptions && typeof skipOrOptions === 'object' && skipOrOptions.persistSort === false);
+                   const persistSort = !(skipOrOptions != null && typeof skipOrOptions === 'object' && skipOrOptions.persistSort === false);
                    const ENTITY_CONTEXT_FIELD = { Fornecedor: 'empresa_dona_id', Transportadora: 'empresa_dona_id', Colaborador: 'empresa_alocada_id' };
                    const SHARED_SET = new Set(['Cliente','Fornecedor','Transportadora']);
                    const ctxCampo = ENTITY_CONTEXT_FIELD[entityName] || campo || 'empresa_id';

@@ -10,7 +10,7 @@ export const contextReadHunks = [
   ],
   // #724 e paginação de Cadastros compartilham o 6º argumento: número = skip, objeto = persistSort.
   [
-    "const filterInContext = async (entityName, criterios = {}, order = undefined, limit = undefined, campo = 'empresa_id', skipOrOptions = 0) => {\n                   const skip = typeof skipOrOptions === 'number' && Number.isFinite(skipOrOptions) ? skipOrOptions : 0;\n                   const persistSort = !(skipOrOptions && typeof skipOrOptions === 'object' && skipOrOptions.persistSort === false);\n",
+    "/** @param {number | { persistSort?: boolean } | null} [skipOrOptions] */\n          const filterInContext = async (entityName, criterios = {}, order = undefined, limit = undefined, campo = 'empresa_id', skipOrOptions = 0) => {\n                   const skip = typeof skipOrOptions === 'number' && Number.isFinite(skipOrOptions) ? skipOrOptions : 0;\n                   const persistSort = !(skipOrOptions != null && typeof skipOrOptions === 'object' && skipOrOptions.persistSort === false);\n",
     "const filterInContext = async (entityName, criterios = {}, order = undefined, limit = undefined, campo = 'empresa_id') => {\n",
   ],
   [
