@@ -12349,3 +12349,17 @@ Checklist inicial:
 ## #50 STATUS REAL — Onda 5 Pedido origem/canal/idempotency (2026-09-26T19:12Z)
 | CI | **SIM** — frontend+backend SUCCESS (`79678f54`, HTTP tests) |
 ## Comercial 360 / Onda 5 - origem/canal/idempotency no Pedido (2026-09-26T19:12Z)
+
+## Notas preservadas da PR #53
+
+## #53 STATUS REAL — Onda 4 Orçamento origem/canal/idempotency (2026-09-26T19:25Z)
+| Implementado | **SIM** — migration 028 + service/repos |
+| Testado | **SIM** — origem + versao + 08c/01 + onda5 |
+| CI | **SIM** — frontend+backend SUCCESS (`14694610`) |
+| Mesclado | **NÃO** (empilhada #50→#51→#52→#53) |
+## Comercial 360 / Onda 4 - origem/canal no Orçamento (2026-09-26T19:30Z)
+- Branch `cursor/comercial360-onda4-orcamento-origem-392b` (base #52).
+- Campos: `origem`, `canal`, `external_id`, `idempotency_key`, `campanha`.
+- Allowlist: MANUAL/SITE/PORTAL_B2B/APP/CHATBOT/MARKETPLACE/IMPORTACAO/CRM.
+- 409 em conflito; imutáveis no update; versão herda canal e zera idempotency.
+- Sem módulo paralelo. Anexos/PDF/aprovação: próximo ck (DAM existente).
