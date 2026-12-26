@@ -18589,3 +18589,16 @@ Próximo independente (sem esperar leitores): continua matriz — HistóricoProd
 | Fora | merge/deploy/carga; ledger paralelo |
 **Próximo:** CI deste tip · `@codex review` · composição #401. Sem merge/deploy.
 (2026-10-29 08:35 America/Sao_Paulo)
+
+## Notas preservadas da PR #411
+
+## CURSOR — VIGENTE (#411 tip c8c5f24c7 CI SUCCESS) (2026-10-29 11:43 America/Sao_Paulo)
+| **PR** | **#411** tip **`c8c5f24c7`** — Contatos escalar + unidade vs saldo |
+| **#412** | tip `c0ccadeae` CI SUCCESS — nome recebedor max200 |
+| **Próximo** | compose #401 com #411+#412+#407 |
+(2026-10-29 11:43 America/Sao_Paulo)
+## CURSOR — VIGENTE (#411 residual Contatos+unidade) (2026-10-29 11:28 America/Sao_Paulo)
+| **Branch** | `cursor/comercial360-achados-residual-p2-392b` ← #406 `73046b406` |
+| **Parecer** | 6498240997 + Codex #4413059634 |
+| **#401** | tip `450e830b6` — ainda SEM #407 |
+(2026-10-29 11:28 America/Sao_Paulo)

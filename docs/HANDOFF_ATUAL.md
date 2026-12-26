@@ -8560,3 +8560,8 @@ Pacote indep.: `RegiaoAtendimentoForm` — reopen HTTP `updated_at`, `mapRegiaoT
 - Testes 36+16 PASS. Evidência apontamentos-397-parecer-6493733950-saldo-unidade.
 - #404 `4e4770592` CI SUCCESS. #405 reopen CI. #401 composição após tip validado.
 - Sem merge/deploy/carga.
+
+## Notas preservadas da PR #411
+
+## CURSOR — #411 tip c8c5f24c7 CI SUCCESS (2026-10-29 11:43 America/Sao_Paulo)
+- Residual Contatos+unidade CI SUCCESS. Compose #401 com #412+#407 em seguida.
