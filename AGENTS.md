@@ -165,6 +165,14 @@ entre GitHub, workspace, VPS ou handoff exige parar e diagnosticar; não resetar
 forçar push, reaplicar migration ou recriar container silenciosamente. Nunca
 registrar segredos nos documentos.
 
+Contrato de acesso Cursor/Codex (host, paths, pubkey, nomes dos secrets,
+rebuild/rollback): `docs/OPERACAO_DEV_VPS.md` § «Acesso operacional Cursor /
+Codex». Credenciais ficam em Runtime Secrets do Environment
+(`ERP_DEV_VPS_SSH_PRIVATE_KEY`, `ERP_DEV_VPS_SSH_USER`) — nunca no Git nem no
+chat. Após qualquer operação VPS: atualizar `docs/HANDOFF_ATUAL.md`,
+`STATUS_DO_PROJETO.md` e evidência sanitizada em `docs/vps/evidence/`, com
+commit/push; não deixar só no disco do agente.
+
 ---
 
 # 4. MULTIEMPRESA ABSOLUTA
@@ -379,6 +387,14 @@ Prioridade:
 Preservar ID/código antigo, origem, data, lote, mapeamento antigo→novo, responsável e status de validação.
 
 Nunca migrar diretamente para produção sem staging e relatório de divergência. Migração deve ser reexecutável/idempotente sempre que tecnicamente possível.
+
+## 14.1 Exemplos / sintéticos ≠ dados operacionais / legado real
+
+- **Exemplos e cadastros auxiliares** já construídos no ERP novo (DEV/sintético) devem ser preservados quando úteis: verificar origem, consistência e vínculos antes de qualquer limpeza. Quantidades em telas/screenshots variam por versão — não forçar reprodução de contagens fixas (ex.: 11, 91, 14).
+- **Listagem vazia por contexto, permissão ou store local** não autoriza recriar registros, reseed destrutivo nem duplicar códigos/IDs. Diagnosticar filtro/escopo/RBAC primeiro.
+- **Carga real do ERP antigo** (produtos, clientes, fornecedores e demais entidades) ocorre em **staging privado**, a partir do backup original preservado. Reutilizar cadastros auxiliares do ERP novo somente com correspondência comprovada; apresentar conflitos e lacunas — não substituir tudo indiscriminadamente.
+- **Separar** registros de exemplo/fictícios dos operacionais. Não misturar clientes/produtos de demonstração com a carga real; não apagar exemplos com referências sem inventário e análise.
+- **Dados reais e credenciais ficam fora do GitHub.** Evidências publicadas são sanitizadas. Recuperação/carga operacional seguem gates vigentes, com backup e reversão.
 
 ---
 
