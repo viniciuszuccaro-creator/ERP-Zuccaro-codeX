@@ -24,30 +24,33 @@ const gerarConfiguracaoParcelas = (maxParcelas) => {
 export default function useFormaPagamentoForm({ formaPagamento, item, data, onSubmit, onSave, onClose }) {
   const formaPagamentoNorm = formaPagamento || item || data;
   const [abaAtiva, setAbaAtiva] = useState('geral');
-  const { empresaAtual, grupoAtual, contextoAtual, filterInContext, contextoKey } = useContextoVisual();
+  const { empresaAtual, grupoAtual, contexto, filterInContext } = useContextoVisual();
+  const contextoAtual = contexto;
   const { user } = useUser();
   const { hasPermission, isLoading: permissionsLoading } = usePermissions();
   const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || formaPagamentoNorm?.group_id || null;
-  const contextoValido = Boolean(empresaAtual?.id || groupId || formaPagamentoNorm?.empresa_id || formaPagamentoNorm?.group_id);
+  const empresaIdAtiva = empresaAtual?.id || formaPagamentoNorm?.empresa_id || null;
+  const contextKey = `${contexto || 'empresa'}:${groupId || 'none'}:${empresaIdAtiva || 'none'}`;
+  const contextoValido = Boolean(empresaIdAtiva || groupId);
   const podeCriar = !permissionsLoading && (hasPermission?.("Cadastros.FormaPagamento.criar") || hasPermission?.("Financeiro.FormaPagamento.criar"));
   const podeEditar = !permissionsLoading && (hasPermission?.("Cadastros.FormaPagamento.editar") || hasPermission?.("Financeiro.FormaPagamento.editar"));
   const podeSalvar = formaPagamentoNorm?.id ? podeEditar : podeCriar;
 
   const { data: bancos = [] } = useQuery({
-    queryKey: ['Banco', contextoKey, user?.id],
+    queryKey: ['Banco', contextKey, user?.id],
     queryFn: () => filterInContext('Banco', {}, 'nome_banco', 200),
     enabled: contextoValido,
   });
 
   const { data: gateways = [] } = useQuery({
-    queryKey: ['GatewayPagamento', contextoKey, user?.id],
+    queryKey: ['GatewayPagamento', contextKey, user?.id],
     queryFn: () => filterInContext('GatewayPagamento', { ativo: true }, 'nome', 200),
     enabled: contextoValido,
   });
 
-  const [formData, setFormData] = useState(() => formaPagamentoNorm || {
-    group_id: contextoAtual === 'grupo' ? empresaAtual?.group_id : undefined,
-    empresa_id: contextoAtual === 'empresa' ? empresaAtual?.id : undefined,
+  const buildInitialFormData = () => ({
+    group_id: groupId || undefined,
+    empresa_id: contexto !== 'grupo' ? (empresaAtual?.id || undefined) : undefined,
     codigo: '', descricao: '', tipo: 'Dinheiro', ativa: true,
     aceita_desconto: true, percentual_desconto_padrao: 0, aplicar_acrescimo: false, percentual_acrescimo_padrao: 0,
     prazo_compensacao_dias: 0, gerar_cobranca_online: false, integracao_obrigatoria: false,
@@ -56,13 +59,16 @@ export default function useFormaPagamentoForm({ formaPagamento, item, data, onSu
     disponivel_ecommerce: false, disponivel_pdv: true, observacoes: ''
   });
 
+  const [formData, setFormData] = useState(() => formaPagamentoNorm ? { ...formaPagamentoNorm } : buildInitialFormData());
+
   const lastIdRef = useRef(formaPagamentoNorm?.id || null);
   useEffect(() => {
-    if (formaPagamentoNorm?.id && formaPagamentoNorm.id !== lastIdRef.current) {
-      lastIdRef.current = formaPagamentoNorm.id;
-      setFormData({ ...formaPagamentoNorm });
+    const currentId = formaPagamentoNorm?.id || null;
+    if (currentId !== lastIdRef.current) {
+      lastIdRef.current = currentId;
+      setFormData(formaPagamentoNorm ? { ...formaPagamentoNorm } : buildInitialFormData());
     }
-  }, [formaPagamentoNorm]);
+  }, [formaPagamentoNorm?.id]);
 
   const handleMaxParcelasChange = (novoMax) => {
     setFormData({
@@ -85,8 +91,8 @@ export default function useFormaPagamentoForm({ formaPagamento, item, data, onSu
     if (!podeSalvar) { toast.error('Sem permissão para salvar forma de pagamento.'); return; }
     const payload = sanitizeOnWrite({
       ...formData,
-      group_id: groupId || formData.group_id,
-      empresa_id: contextoAtual === 'empresa' ? empresaAtual?.id : formData.empresa_id
+      group_id: formData.group_id || groupId || undefined,
+      empresa_id: formData.empresa_id || (contexto !== 'grupo' ? empresaAtual?.id : undefined)
     });
     if (onSubmit) onSubmit(payload);
     if (onSave) onSave();
