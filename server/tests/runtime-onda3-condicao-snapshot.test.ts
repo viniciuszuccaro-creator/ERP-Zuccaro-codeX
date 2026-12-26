@@ -81,7 +81,7 @@ function condicaoStub(overrides: Record<string, unknown> = {}) {
 
 function pricePort(preco = '25.500000') {
   return {
-    resolveSalePrice: async () => ({ preco, tabela_preco_id: tabelaId }),
+    resolveSalePrice: async () => ({ preco, tabela_preco_id: tabelaId, tabela_preco_codigo: 'TAB-01', tabela_preco_nome: 'Tabela sintetica' }),
   };
 }
 
@@ -140,7 +140,7 @@ function pedidoFixture(options: { condicao?: Record<string, unknown> | null } = 
     { get: async () => condicao } as never,
     { get: async () => ({ id: 'local', ativo: true }) } as never,
     { get: async () => ({ id: 'obra', ativo: true }) } as never,
-    { get: async () => ({ id: tabelaId, ativo: true }) } as never,
+    { get: async () => ({ id: tabelaId, codigo: 'TAB-01', nome: 'Tabela sintetica', ativo: true }) } as never,
     pricePort(),
   );
   return { service, repo, orcamentos, audit };
@@ -256,7 +256,7 @@ test('Onda3: Pedido update regrava snapshot da condição atual', async () => {
     { get: async () => live } as never,
     { get: async () => ({ id: 'local', ativo: true }) } as never,
     { get: async () => ({ id: 'obra', ativo: true }) } as never,
-    { get: async () => ({ id: tabelaId, ativo: true }) } as never,
+    { get: async () => ({ id: tabelaId, codigo: 'TAB-01', nome: 'Tabela sintetica', ativo: true }) } as never,
     pricePort('10.000000'),
   );
   const created = await service.create(ctx, pedidoPayload);
