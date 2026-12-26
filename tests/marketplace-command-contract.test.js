@@ -15,12 +15,52 @@ const digest=value=>crypto.createHash('sha256').update(value).digest('hex');
 const options={target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.React,removeComments:true};
 const emit=text=>ts.transpileModule(text,{compilerOptions:options}).outputText;
 
+const reviewedPresentation = [
+  [
+    "        await auditarMarketplace('Bloqueio por permissao', 'Tentativa de importar pedido externo sem permissao.', { pedido_externo_id: pedidoExterno?.id });\n        throw new Error('Seu perfil não permite importar pedidos externos.');\n      }",
+    "        await auditarMarketplace('Bloqueio por permissao', 'Tentativa de importar pedido externo sem permissao.', { pedido_externo_id: pedidoExterno?.id });\n        throw new Error('Seu perfil nao permite importar pedidos externos.');\n      }",
+  ],
+  [
+    "        });\n        throw new Error('Dados obrigatórios inválidos');\n      }",
+    "        });\n        throw new Error('Dados obrigatorios invalidos');\n      }",
+  ],
+  [
+    "        title: 'Importacao bloqueada',\n        description: 'Não foi possível importar o pedido neste contexto.',\n        variant: 'destructive'",
+    "        title: 'Importacao bloqueada',\n        description: 'Nao foi possivel importar o pedido neste contexto.',\n        variant: 'destructive'",
+  ],
+  [
+    "      toast({\n        title: 'Contexto obrigatório',\n        description: 'Selecione grupo e empresa antes de buscar pedidos.',",
+    "      toast({\n        title: 'Contexto obrigatorio',\n        description: 'Selecione grupo e empresa antes de buscar pedidos.',",
+  ],
+  [
+    "      toast({\n        title: 'Permissão negada',\n        description: 'Seu perfil não permite sincronizar marketplaces.',\n        variant: 'destructive'",
+    "      toast({\n        title: 'Permissao negada',\n        description: 'Seu perfil nao permite sincronizar marketplaces.',\n        variant: 'destructive'",
+  ],
+  [
+    "          title: 'Nenhum canal ativo',\n          description: 'Ative ao menos um marketplace na configuração antes de sincronizar.',\n          variant: 'destructive'",
+    "          title: 'Nenhum canal ativo',\n          description: 'Ative ao menos um marketplace na configuracao antes de sincronizar.',\n          variant: 'destructive'",
+  ],
+  [
+    "      toast({\n        title: 'Sincronização local concluída',\n        description: `${criados} pedido(s) simulados nos canais ativos (não importáveis até API real).`\n      });",
+    "      toast({\n        title: 'Sincronizacao local concluida',\n        description: `${criados} pedido(s) simulados nos canais ativos (nao importaveis ate API real).`\n      });",
+  ],
+  [
+    "      await auditarMarketplace('Erro Sincronizar Marketplaces', 'Falha na busca de pedidos externos.', { tipo_erro: 'unexpected_error' });\n      toast({ title: 'Erro na sincronização', description: error?.message || 'Não foi possível buscar novos pedidos.', variant: 'destructive' });\n    } finally {",
+    "      await auditarMarketplace('Erro Sincronizar Marketplaces', 'Falha na busca de pedidos externos.', { tipo_erro: 'unexpected_error' });\n      toast({ title: 'Erro na sincronizacao', description: error?.message || 'Nao foi possivel buscar novos pedidos.', variant: 'destructive' });\n    } finally {",
+  ],
+];
+
 test('complete prior marketplace source and emitted runtime retained, not just the mutation body',()=>{
  assert.ok(declaration);assert.equal(source.split(declaration).length,2);assert.equal(source.split(annotation).length,2);
- const previous=source.replace(declaration,'').replace(annotation,'');
+ let historical = source;
+ for (const [current, previous] of reviewedPresentation) {
+  assert.equal(historical.split(current).length, 2, current);
+  historical = historical.replace(current, () => previous);
+ }
+ const previous=historical.replace(declaration,'').replace(annotation,'');
  assert.equal(digest(previous),'fab3c7bcfdeeb24902cf8a7d9c5428e36d48a9c3886037fa0431d54f8bf2b2ab');
- assert.equal(digest(emit(source)),'fd8c7fa02b6f1679be471f1fb37e5207316cee78cd0c7edfceb4bc327247584c');
- assert.equal(emit(source),emit(previous));
+ assert.equal(digest(emit(historical)),'fd8c7fa02b6f1679be471f1fb37e5207316cee78cd0c7edfceb4bc327247584c');
+ assert.equal(emit(historical),emit(previous));
 });
 
 test('actual TypeScript caller contract rejects wrong identity types and does not authenticate opaque metadata',()=>{

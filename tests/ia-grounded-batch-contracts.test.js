@@ -403,16 +403,8 @@ const reviewedPresentation = {
   ],
   picking: [
     [
-      "      await base44.entities.AuditLog.create({\n        usuario: user?.full_name || user?.email || \"Usuário\",\n        usuario_id: user?.id,",
-      "      await base44.entities.AuditLog.create({\n        usuario: user?.full_name || user?.email || \"Usuario\",\n        usuario_id: user?.id,",
-    ],
-    [
       "    } catch (auditError) {\n      console.warn(\"Falha ao auditar separação/conferência IA:\", auditError);\n    }",
       "    } catch (auditError) {\n      console.warn(\"Falha ao auditar separacao/conferencia IA:\", auditError);\n    }",
-    ],
-    [
-      "          acao: \"SeparacaoConferenciaIA.validacao_bloqueada\",\n          descricao: \"Tentativa de validar item por IA sem contexto ou permissão.\",\n          sucesso: false,",
-      "          acao: \"SeparacaoConferenciaIA.validacao_bloqueada\",\n          descricao: \"Tentativa de validar item por IA sem contexto ou permissao.\",\n          sucesso: false,",
     ],
     [
       "        });\n        throw new Error(\"Contexto e permissão são obrigatórios para validar por IA.\");\n      }",
@@ -425,14 +417,6 @@ const reviewedPresentation = {
     [
       "Peso Esperado: ${Number(item.peso_total_kg || 0)} kg\nPeso Conferido: ${item.peso_conferido == null ? 'não medido' : Number(item.peso_conferido) + ' kg'}\n\nIdentifique divergências e sugira ações operacionais:\n1. Há divergência de quantidade?\n2. Há divergência de peso significativa acima de 5%? Se o peso não foi medido, não assuma divergência.\n3. Existem produtos similares seguros se o item estiver em falta?",
       "Peso Esperado: ${Number(item.peso_total_kg || 0)} kg\nPeso Conferido: ${item.peso_conferido == null ? 'nao medido' : Number(item.peso_conferido) + ' kg'}\n\nIdentifique divergencias e sugira acoes operacionais:\n1. Ha divergencia de quantidade?\n2. Ha divergencia de peso significativa acima de 5%? Se o peso nao foi medido, nao assuma divergencia.\n3. Existem produtos similares seguros se o item estiver em falta?",
-    ],
-    [
-      "      acao: \"SeparacaoConferenciaIA.validar_item\",\n      descricao: \"Item validado pela IA durante separação/conferência.\",\n      dadosNovos: { item, resultado }",
-      "      acao: \"SeparacaoConferenciaIA.validar_item\",\n      descricao: \"Item validado pela IA durante separacao/conferencia.\",\n      dadosNovos: { item, resultado }",
-    ],
-    [
-      "          acao: \"SeparacaoConferenciaIA.rota_bloqueada\",\n          descricao: \"Tentativa de otimizar rota de picking sem contexto ou permissão.\",\n          sucesso: false,",
-      "          acao: \"SeparacaoConferenciaIA.rota_bloqueada\",\n          descricao: \"Tentativa de otimizar rota de picking sem contexto ou permissao.\",\n          sucesso: false,",
     ],
     [
       "        });\n        throw new Error(\"Contexto e permissão são obrigatórios para otimizar rota.\");\n      }",
@@ -455,20 +439,12 @@ const reviewedPresentation = {
       "    mutationFn: async () => {\n      if (!pedido) throw new Error(\"Pedido nao encontrado para separacao.\");\n      if (!contextoValido) {",
     ],
     [
-      "          acao: \"SeparacaoConferenciaIA.finalizar_bloqueado\",\n          descricao: \"Tentativa de finalizar separação IA sem contexto grupo/empresa.\",\n          sucesso: false,",
-      "          acao: \"SeparacaoConferenciaIA.finalizar_bloqueado\",\n          descricao: \"Tentativa de finalizar separacao IA sem contexto grupo/empresa.\",\n          sucesso: false,",
-    ],
-    [
       "        });\n        throw new Error(\"Contexto multiempresa obrigatório para finalizar separação.\");\n      }",
       "        });\n        throw new Error(\"Contexto multiempresa obrigatorio para finalizar separacao.\");\n      }",
     ],
     [
-      "          acao: \"SeparacaoConferenciaIA.finalizar_bloqueado\",\n          descricao: \"Tentativa de finalizar separação IA sem permissão.\",\n          sucesso: false,",
-      "          acao: \"SeparacaoConferenciaIA.finalizar_bloqueado\",\n          descricao: \"Tentativa de finalizar separacao IA sem permissao.\",\n          sucesso: false,",
-    ],
-    [
-      "        });\n        throw new Error(\"Sem permissão para finalizar separação/conferência.\");\n      }\n      if (!window.confirm(\"Confirma finalizar a separação/conferência IA deste pedido?\")) {\n        await auditarSeparacaoIA({\n          acao: \"SeparacaoConferenciaIA.finalizar_cancelado\",\n          descricao: \"Usuário cancelou a finalização da separação IA.\",\n          sucesso: false,",
-      "        });\n        throw new Error(\"Sem permissao para finalizar separacao/conferencia.\");\n      }\n      if (!window.confirm(\"Confirma finalizar a separacao/conferencia IA deste pedido?\")) {\n        await auditarSeparacaoIA({\n          acao: \"SeparacaoConferenciaIA.finalizar_cancelado\",\n          descricao: \"Usuario cancelou a finalizacao da separacao IA.\",\n          sucesso: false,",
+      "        });\n        throw new Error(\"Sem permissão para finalizar separação/conferência.\");\n      }\n      if (!window.confirm(\"Confirma finalizar a separação/conferência IA deste pedido?\")) {\n        await auditarSeparacaoIA({",
+      "        });\n        throw new Error(\"Sem permissao para finalizar separacao/conferencia.\");\n      }\n      if (!window.confirm(\"Confirma finalizar a separacao/conferencia IA deste pedido?\")) {\n        await auditarSeparacaoIA({",
     ],
     [
       "      if (entregasCarregando || (entregas.length > 1 && !entregaAtiva)) {\n        throw new Error(\"Selecione a entrega para finalizar a conferência deste pedido.\");\n      }\n      if (entregas.length > 100) {\n        throw new Error(\"Entregas excedem o limite de consulta; conferência bloqueada.\");\n      }",
@@ -479,22 +455,6 @@ const reviewedPresentation = {
       "        divergencias_resumo: temDivergencia\n          ? `${Math.max(conclusion.qty.divergencias.length, separacao.divergencias.length)} divergencia(s) detectada(s).`\n          : \"\",",
     ],
     [
-      "          acao: \"SeparacaoConferenciaIA.finalizar.retry\",\n          descricao: \"Separação IA reusou registro existente (idempotência).\",\n          sucesso: true,",
-      "          acao: \"SeparacaoConferenciaIA.finalizar.retry\",\n          descricao: \"Separacao IA reusou registro existente (idempotencia).\",\n          sucesso: true,",
-    ],
-    [
-      "              usuario_id: user?.id,\n              observacao: \"Separação/conferência IA concluída sem divergências.\",\n              _legado_side_effect: _legado_side_effect || SEPARACAO_PEDIDO_LEGADO_SIDE_EFFECT,",
-      "              usuario_id: user?.id,\n              observacao: \"Separacao/conferencia IA concluida sem divergencias.\",\n              _legado_side_effect: _legado_side_effect || SEPARACAO_PEDIDO_LEGADO_SIDE_EFFECT,",
-    ],
-    [
-      "              usuario_id: user?.id,\n              observacao: \"Separação/conferência IA concluída com divergências.\",\n            },",
-      "              usuario_id: user?.id,\n              observacao: \"Separacao/conferencia IA concluida com divergencias.\",\n            },",
-    ],
-    [
-      "        acao: \"SeparacaoConferenciaIA.finalizar\",\n        descricao: \"Separação/conferência IA finalizada e pedido atualizado.\",\n        dadosAnteriores: existente || pedido,",
-      "        acao: \"SeparacaoConferenciaIA.finalizar\",\n        descricao: \"Separacao/conferencia IA finalizada e pedido atualizado.\",\n        dadosAnteriores: existente || pedido,",
-    ],
-    [
       "      queryClient.invalidateQueries({ queryKey: [\"separacoes\"] });\n      toast({ title: \"Separação concluída\", description: `${separacao.itens_separados.length} itens separados` });\n      onClose?.();",
       "      queryClient.invalidateQueries({ queryKey: [\"separacoes\"] });\n      toast({ title: \"Separacao concluida\", description: `${separacao.itens_separados.length} itens separados` });\n      onClose?.();",
     ],
@@ -503,24 +463,12 @@ const reviewedPresentation = {
       "      if (error?.message !== \"Finalizacao cancelada pelo usuario.\") {\n        toast({ title: \"Erro ao finalizar separacao\", description: error?.message, variant: \"destructive\" });\n      }",
     ],
     [
-      "        acao: \"SeparacaoConferenciaIA.scan_bloqueado\",\n        descricao: \"Tentativa de escanear item sem contexto ou permissão.\",\n        sucesso: false,",
-      "        acao: \"SeparacaoConferenciaIA.scan_bloqueado\",\n        descricao: \"Tentativa de escanear item sem contexto ou permissao.\",\n        sucesso: false,",
-    ],
-    [
       "      });\n      toast({ title: \"Operação bloqueada\", description: \"Selecione contexto válido e confirme permissão.\", variant: \"destructive\" });\n      return;",
       "      });\n      toast({ title: \"Operacao bloqueada\", description: \"Selecione contexto valido e confirme permissao.\", variant: \"destructive\" });\n      return;",
     ],
     [
-      "          acao: \"SeparacaoConferenciaIA.item_fora_pedido\",\n          descricao: \"Código escaneado não pertence ao pedido.\",\n          sucesso: false,",
-      "          acao: \"SeparacaoConferenciaIA.item_fora_pedido\",\n          descricao: \"Codigo escaneado nao pertence ao pedido.\",\n          sucesso: false,",
-    ],
-    [
       "        toast({\n          title: \"Item não esta no pedido\",\n          description: \"Código não encontrado neste pedido\",\n          variant: \"destructive\"",
       "        toast({\n          title: \"Item nao esta no pedido\",\n          description: \"Codigo nao encontrado neste pedido\",\n          variant: \"destructive\"",
-    ],
-    [
-      "        acao: \"SeparacaoConferenciaIA.codigo_nao_encontrado\",\n        descricao: \"Código de barras não localizado em produtos do contexto.\",\n        sucesso: false,",
-      "        acao: \"SeparacaoConferenciaIA.codigo_nao_encontrado\",\n        descricao: \"Codigo de barras nao localizado em produtos do contexto.\",\n        sucesso: false,",
     ],
     [
       "      });\n      toast({ title: \"Código não encontrado\", description: \"Produto não cadastrado\", variant: \"destructive\" });\n    }",
