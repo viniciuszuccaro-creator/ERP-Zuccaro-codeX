@@ -8350,3 +8350,57 @@ No código `84640c6c`, a execução completa de `npm run typecheck` retornou 164
 ### Rechecagem após lock — defeito reproduzido e corrigido
 
 A jornada ampliada revoga a permissão no executor logo após a leitura bloqueante da Entrega. Contra o código publicado anterior, falhou com `Missing expected rejection`: o registro parcial era aceito. Na correção, tenant/RBAC são rechecados depois do lock de Entrega em separação, registro, devolução e patch; criação revalida depois da leitura bloqueante de Pedido e antes do INSERT. Romaneio preserva rechecagem após carregar/travar entregas. A mesma jornada passou localmente com 403, estado anterior preservado e rollback da revogação sintética. Typecheck backend aprovado. Exigir nova CI/revisão desse último delta; não atribuir a ele a CI de SHAs anteriores.
+
+## Notas preservadas da PR #351
+
+## CURSOR — #351 merge consolidação `8e68484b` (2026-10-25)
+## CURSOR — #351 merge consolidação `3eccd369` (2026-10-24)
+| ambiente | Cursor Cloud `/workspace` |
+| base merge | consolidação tip **`3eccd369`** |
+| branch | `cursor/cadastros-reabrir-updated-392b` · PR #351 |
+| tip anterior | `4c1d6ce6` · API CONFLICTING/DIRTY |
+| conflitos | STATUS/HANDOFF — ambos lados preservados |
+## CURSOR — #351 PlanoContas + CI verde (2026-10-24)
+| tip CI | **`01bd2e35`** MERGEABLE CLEAN |
+| lote | PlanoContasForm `prevUpdatedRef` |
+| fila | forms `prevIdRef` restantes esgotados fora coorte ID-only/Marca |
+| próxima | recovery erp-integra (#349 fonte / Contratos equivalência) sem auth permissiva |
+## CURSOR — fila contínua (2026-10-24)
+| executor | Cursor Cloud `/workspace` · **sem** Codespace montado |
+| consolidação | tip **`4ab7a61b`** (branch Codex; não editar) |
+| #350/#347 | tip **`2d1f289f`** · MERGEABLE CLEAN · CI 6/6 · candidata integrável · visual owner pendente |
+| #351 cadastros | tip **`6e71e8b2`** CI verde + lote Moeda/Operador/CentroCusto em curso |
+| reserva alheia | #344 Legado · MarcaForm · `scripts/legado` · branch `codex/consolidacao-infra-20261017` |
+| retomada | CI subscriptions ativas nas branches Cursor; **sem** timer de polling de PR; autonomia permanente **não** declarada |
+| próxima | restantes forms `prevIdRef` · #349 só com fonte privada comprovada · sem alegar URL Codespace |
+## CURSOR — #351 merge consolidação `4ab7a61b` (2026-10-24)
+| base merge | tip **`4ab7a61b`** |
+| tip anterior | `19404da3` · CI SUCCESS · conflito docs |
+| conflitos | STATUS/HANDOFF — ambos lados |
+| #350 | `2d1f289f` MERGEABLE CLEAN · CI 6/6 · runner Cursor (não Codespace) |
+| fora | MarcaForm · branch Codex intocada |
+| próxima | Banco/Cargo/Departamento `prevUpdatedRef` |
+## CURSOR — #351 mestres produto reabrir (2026-10-24)
+| tip CI verde | **`42bde90d`** · 6/6 SUCCESS (harness Região + hashes FormaPagamento) |
+| tip publicado | **`af79c8d3`** · mestres produto · HEAD docs `19404da3` |
+| lote | UnidadeMedidaForm · GrupoProdutoForm · SetorAtividadeForm |
+| mudança | `prevUpdatedRef` + `idChanged\|updatedChanged` · submit bloqueia `isSubmitting` |
+| código/ID | `CadastroCodigoRegistroField` já presente (preservado) |
+| fora | MarcaForm (reserva #344) · sem auth permissiva · sem tela duplicada |
+| #350/#347 | CI SUCCESS → tip merge `2d1f289f` · sem alegar prévia Codespace |
+| próxima | demais forms só `prevIdRef` (Banco/Cargo/…) |
+## CURSOR — #351 CI verde + FormaPagamento/Região (2026-10-24)
+| tip anterior | **`4e90d897`** · CI 6/6 SUCCESS · mergeable clean |
+| lote | FormaPagamentoForm(+Completo) + RegiaoAtendimentoForm · `prevUpdatedRef` |
+| fora | MarcaForm (reserva) · #344 Legado |
+| testes | `cadastros-reopen-representante-updated` ampliado |
+## CURSOR — Representante reabrir+código (2026-10-24)
+| base | consolidação tip **`0b8bafa7`** |
+| branch | `cursor/cadastros-reabrir-updated-392b` |
+| pacote | RepresentanteForm + RepresentanteFormCompleto (ERP novo; fora #344) |
+| causa | só `prevIdRef` — save/reabrir com mesmo id não reidratava `updated_date` |
+| mudança | `prevUpdatedRef` + `idChanged\|updatedChanged` · código/ID via `CadastroCodigoRegistroField` no form simples |
+| #347/#350 | CI verde `1784dbf6`/`8ba3b5bf` em PR separada · não misturada neste PR |
+| testes | `cadastros-reopen-representante-updated` |
+| próxima | outros forms só com prevIdRef (FormaPagamentoForm, etc.) |
+Revisao atualizada em `8ba3b5bfbfcd2c626c58c86c81db7d27bd7c58b5` e tip merge Cursor `2d1f289f` sobre consolidacao `4ab7a61b`: a correcao substitui o acesso aos campos ilustrativos de `masters` por `proposalMasters`, mantendo a origem sintetica DEV; TS2339 resolvidos. Seis checks SUCCESS no tip merge. Aprovacao visual e merge continuam separados. Runner Cursor ≠ Codespace.

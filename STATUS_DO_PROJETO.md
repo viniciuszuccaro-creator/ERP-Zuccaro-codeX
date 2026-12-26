@@ -18282,3 +18282,62 @@ No código `84640c6c`, a execução completa de `npm run typecheck` retornou 164
 ### Rechecagem após lock — defeito reproduzido e corrigido
 
 A jornada ampliada revoga a permissão no executor logo após a leitura bloqueante da Entrega. Contra o código publicado anterior, falhou com `Missing expected rejection`: o registro parcial era aceito. Na correção, tenant/RBAC são rechecados depois do lock de Entrega em separação, registro, devolução e patch; criação revalida depois da leitura bloqueante de Pedido e antes do INSERT. Romaneio preserva rechecagem após carregar/travar entregas. A mesma jornada passou localmente com 403, estado anterior preservado e rollback da revogação sintética. Typecheck backend aprovado. Exigir nova CI/revisão desse último delta; não atribuir a ele a CI de SHAs anteriores.
+
+## Notas preservadas da PR #351
+
+## CURSOR — #351 merge consolidação `8e68484b` (2026-10-25)
+## CURSOR — #351 merge consolidação `3eccd369` (2026-10-24)
+| base merge | `codex/consolidacao-infra-20261017` tip **`3eccd369`** |
+| tip anterior | `4c1d6ce6` · CONFLICTING/DIRTY vs tip atual |
+| escopo | reopen `updated_date` cadastros (PlanoContas etc.) |
+| fora | branch Codex intocada · MarcaForm · sem force-push |
+## CURSOR — #351 PlanoContas reopen + CI `01bd2e35` (2026-10-24)
+| tip CI verde | **`01bd2e35`** · 6/6 · MERGEABLE CLEAN |
+| lote | PlanoContasForm · `prevUpdatedRef` + anti-duplo |
+| limitação | Operador/Moeda na coorte ID-only · MarcaForm/#344 intocados |
+| #350 | `2d1f289f` MERGEABLE CLEAN |
+## CURSOR — CI fix identidade: CentroCusto only (2026-10-24)
+| causa | `cursor-identidade-consolidacao` exige coorte ID-only em OperadorCaixa/MoedaIndice |
+| fix | restaurados Operador/Moeda ao tip `6e71e8b2`; CentroCusto mantém `prevUpdatedRef` |
+| fora | MarcaForm · #344 · sem relaxar o contrato identidade |
+## CURSOR — fila contínua + Moeda/Operador/CentroCusto (2026-10-24)
+| executor | Cursor Cloud · sem Codespace |
+| #350 | **`2d1f289f`** MERGEABLE CLEAN · CI 6/6 · candidata |
+| #351 tip anterior | **`6e71e8b2`** CI 6/6 · MERGEABLE CLEAN |
+| lote | MoedaIndiceForm · OperadorCaixaForm · CentroCustoForm · `prevUpdatedRef` |
+| reserva | #344 / MarcaForm / branch Codex |
+| retomada | subscriptions CI nas branches Cursor; sem timer de polling PR |
+| testes | `cadastros-reopen-representante-updated` 8 PASS |
+## CURSOR — #351 Turno/Veículo/Motorista/TipoDespesa (2026-10-24)
+| tip anterior | **`76fba28b`** · CI 6/6 · MERGEABLE CLEAN |
+| lote | TurnoForm · VeiculoForm · MotoristaForm · TipoDespesaForm |
+| mudança | `prevUpdatedRef` + anti-duplo · código/ID preservado |
+| fora | MarcaForm · #344 · sem merge/deploy |
+## CURSOR — #351 Banco/Cargo/Departamento + merge `4ab7a61b` (2026-10-24)
+| base merge | tip **`4ab7a61b`** |
+| merge | `cb5e20aa` · conflitos STATUS/HANDOFF preservados |
+| lote | BancoForm · CargoForm · DepartamentoForm · `prevUpdatedRef` + anti-duplo |
+| #350 | tip **`2d1f289f`** MERGEABLE CLEAN · CI 6/6 |
+| testes | `cadastros-reopen-representante-updated` 6 PASS |
+## CURSOR — #351 merge consolidação `4ab7a61b` (2026-10-24)
+| tip anterior | `19404da3` · CI SUCCESS · DIRTY vs consolidação |
+| fora | MarcaForm · branch Codex · scripts/legado só via merge |
+| #350 | tip `2d1f289f` MERGEABLE CLEAN · CI 6/6 |
+## CURSOR — #351 tip CI + mestres produto (2026-10-24)
+| tip CI verde | **`42bde90d`** · harness Região + hashes stage49 FormaPagamento · 6/6 SUCCESS |
+| tip publicado | **`af79c8d3`** / HEAD docs **`19404da3`** · UnidadeMedida/GrupoProduto/SetorAtividade |
+| lote | UnidadeMedidaForm · GrupoProdutoForm · SetorAtividadeForm · `prevUpdatedRef` + anti-duplo |
+| fora | MarcaForm (reserva) · #344 Legado · sem merge/deploy |
+| #350 | tip `8ba3b5bf`→`2d1f289f` CI SUCCESS |
+| testes | `cadastros-reopen-representante-updated` (mestres produto) |
+## CURSOR — #351 CI verde + FormaPagamento/Região (2026-10-24)
+| tip anterior | **`4e90d897`** · CI 6/6 SUCCESS · mergeable clean |
+| lote | FormaPagamentoForm(+Completo) + RegiaoAtendimentoForm · `prevUpdatedRef` |
+| fora | MarcaForm (reserva) · #344 Legado |
+| testes | `cadastros-reopen-representante-updated` ampliado |
+## CURSOR — Representante reabrir+código (2026-10-24)
+| base | `0b8bafa7` |
+| branch | `cursor/cadastros-reabrir-updated-392b` |
+| #350 | CI verde tip `1784dbf6` (PR separada) |
+| escopo | Representante reopen + código≠ID |
+| #344 | não tocado |
