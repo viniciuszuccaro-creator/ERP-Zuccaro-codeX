@@ -2956,3 +2956,9 @@ Arvore original EXETPS: 1.839 arquivos, 2.438.903.826 bytes, todos equivalentes 
 
 - API e web `117b6ac0`, prontidão HTTP 200, retorno `1936c057` preservado. Agendador recuperado com backup `0940a570` restaurado e verificado no HD. Aceite com login pendente. R2 não executado. [Recibo e roteiro](docs/HANDOFF_ATUAL.md).
 
+
+## Notas preservadas da PR #871
+
+## Comercial 360 — edições simultâneas da vigência de preços (17/12/2026)
+Fila #601 (7797786765), base `2de2bbc12`. Dois PATCHs em memória podiam inverter o período ou auditar a segunda edição a partir do estado inicial. Em `inMemoryTabelaPrecoRepository.ts`, uma fila por ID da tabela protege a releitura, validação, escrita e auditoria de `TabelaPrecoService.update`. A edição incompatível retorna 422 sem nova gravação ou auditoria. O PostgreSQL mantém o bloqueio existente.
+Com dados sintéticos, cliente e validação de entrada simulados, os dois testes de vigência em `runtime07b.test.ts` passaram de 1/2 para 2/2. Outros 3/3 ensaios isolados cobriram liberação após erro, tabelas independentes e recusas de permissão e empresa. Com os diffs de servidor de #862 a #870 aplicados localmente, passaram 9/9 casos focados, incluindo os de edição de #867 e #870. Próximo P0 é conferir CI e revisão, conciliar STATUS e validar a integração conjunta. Sem alteração na HML.

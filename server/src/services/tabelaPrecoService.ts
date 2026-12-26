@@ -139,7 +139,7 @@ export class TabelaPrecoService {
           for (const item of itens.criar) await this.createAuditedItem(ctx, tabelaId, item, executor);
         }
         return after;
-      });
+      }, tabelaId);
       return publicTabelaPreco(updated, { empresaId: ctx.empresaId });
     } catch (error) {
       this.rethrowKnown(error);

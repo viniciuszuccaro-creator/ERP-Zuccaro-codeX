@@ -1230,6 +1230,47 @@ test('preço em memória rejeita datas inexistentes no POST e PATCH sem gravar n
   assert.equal(audit.entries.length, 1);
 });
 
+test('preço em memória serializa PATCHs concorrentes de vigência nas duas ordens', async () => {
+  const periodo = { vigencia_inicio: '2026-12-01', vigencia_fim: '2026-12-31' };
+  const inicio20 = { vigencia_inicio: '2026-12-20' };
+  const inicio05 = { vigencia_inicio: '2026-12-05' };
+  const fim10 = { vigencia_fim: '2026-12-10' };
+  const vigencia = (row: unknown) => {
+    assert.ok(row && typeof row === 'object' && 'vigencia_inicio' in row && 'vigencia_fim' in row);
+    return { vigencia_inicio: row.vigencia_inicio, vigencia_fim: row.vigencia_fim };
+  };
+  for (const [first, second, valid] of [
+    [inicio20, fim10, false], [fim10, inicio20, false],
+    [inicio05, fim10, true], [fim10, inicio05, true],
+  ] as const) {
+    const { repo, audit, svc, scope, runtimeActorA } = memoryPriceFixture();
+    const original = await repo.create(scope, { nome: 'Vigência', moeda: 'BRL', ...periodo }, runtimeActorA);
+    const patch = (data: object) => svc.update(ctxA, original.id, data);
+    const [firstResult, secondResult] = await Promise.all([
+      patch(first),
+      valid ? patch(second) : assert.rejects(patch(second), { statusCode: 422, code: 'VALIDATION_ERROR' }),
+    ]);
+    const intermediate = { ...periodo, ...first };
+    const expected = valid ? { ...intermediate, ...second } : intermediate;
+    assert.deepEqual(vigencia(firstResult), intermediate);
+    if (valid) assert.deepEqual(vigencia(secondResult), expected);
+    assert.deepEqual(await repo.get(scope, original.id), {
+      ...original, ...expected, updated_at: secondResult ? secondResult.updated_at : firstResult.updated_at,
+    });
+    assert.equal(audit.entries.length, valid ? 2 : 1);
+    for (const entry of audit.entries) {
+      assert.deepEqual([entry.entity, entry.entityId, entry.action], ['TabelaPreco', original.id, 'update']);
+    }
+    const [initial, next] = audit.entries;
+    assert.deepEqual(vigencia(initial!.beforeData), periodo);
+    assert.deepEqual(vigencia(initial!.afterData), intermediate);
+    if (valid) {
+      assert.deepEqual(next!.beforeData, initial!.afterData);
+      assert.deepEqual(vigencia(next!.afterData), expected);
+    }
+  }
+});
+
 test('preço em memória valida a vigência resultante do PATCH parcial antes de gravar', async () => {
   const { repo, audit, svc, scope, runtimeActorA } = memoryPriceFixture();
   const inicio = '2026-12-15';
