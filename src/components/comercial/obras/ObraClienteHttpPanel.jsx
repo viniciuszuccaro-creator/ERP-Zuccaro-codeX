@@ -199,6 +199,7 @@ export default function ObraClienteHttpPanel({
           <div className="relative">
             <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-400" />
             <Input
+              aria-label="Buscar obra por nome ou código"
               value={search}
               onChange={(e) => { setSearch(e.target.value); setOffset(0); }}
               placeholder="Buscar obra por nome ou código..."
@@ -229,7 +230,7 @@ export default function ObraClienteHttpPanel({
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             <div>
               <label className="mb-1 block text-xs font-medium text-slate-700">Nome da Obra *</label>
-              <Input value={nome} onChange={(e) => setNome(e.target.value)} required maxLength={160} className="h-8 bg-white text-xs" />
+              <Input aria-label="Nome da Obra" value={nome} onChange={(e) => setNome(e.target.value)} required maxLength={160} className="h-8 bg-white text-xs" />
             </div>
             {mode === 'edit' && (
               <div>
@@ -285,7 +286,7 @@ export default function ObraClienteHttpPanel({
 
           <div>
             <label className="mb-1 block text-xs font-medium text-slate-700">Observação</label>
-            <Input value={observacao} onChange={(e) => setObservacao(e.target.value)} maxLength={500} className="h-8 bg-white text-xs" />
+            <Input aria-label="Observação" value={observacao} onChange={(e) => setObservacao(e.target.value)} maxLength={500} className="h-8 bg-white text-xs" />
           </div>
 
           <div className="flex justify-end gap-2">

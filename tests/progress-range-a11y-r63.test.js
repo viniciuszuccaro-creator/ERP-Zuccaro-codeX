@@ -10,7 +10,8 @@ test('Progress UI expõe role=progressbar e aria-valuenow', () => {
   assert.match(src, /role="progressbar"/);
   assert.match(src, /aria-valuemin=\{0\}/);
   assert.match(src, /aria-valuemax=\{100\}/);
-  assert.match(src, /aria-valuenow=\{Math\.round\(safeValue\)\}/);
+  assert.match(src, /const rounded = Math\.round\(safeValue\)/);
+  assert.match(src, /aria-valuenow=\{rounded\}/);
 });
 
 test('ConfiguracaoCanais range Temperatura tem id/aria', () => {
