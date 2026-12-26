@@ -2973,3 +2973,8 @@ Arvore original EXETPS: 1.839 arquivos, 2.438.903.826 bytes, todos equivalentes 
 
 - API e web `117b6ac0`, prontidão HTTP 200, retorno `1936c057` preservado. Agendador recuperado com backup `0940a570` restaurado e verificado no HD. Aceite com login pendente. R2 não executado. [Recibo e roteiro](docs/HANDOFF_ATUAL.md).
 
+
+## Notas preservadas da PR #764
+
+## Comercial 360 — estorno de baixa em 14/12/2026
+Recorte de backend sobre `283178ab0`. O estorno integral referencia a baixa original, exige motivo e permissão específica e devolve comprovante sem expor a lista de títulos. O ensaio isolado cobre concorrência, repetição, rollback de auditoria e saldo em nova sessão. Schema candidato, leitura das baixas para tela e homologação permanecem em etapas próprias.

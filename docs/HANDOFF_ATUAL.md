@@ -16,3 +16,8 @@ recibos no [STATUS_DO_PROJETO](../STATUS_DO_PROJETO.md). O STATUS também indica
 
 Procedimentos: [publicação e retorno](OPERACAO_DEV_VPS.md#publicação-e-retorno-na-vps-teste),
 [migração e conciliação](../PLANO_GO_LIVE.md#migração-e-conciliação-do-legado).
+
+## Notas preservadas da PR #764
+
+## Comercial 360 — estorno de baixa em 14/12/2026
+Nuvem — estorno de baixa no contrato oficial de Pedido. Em clone descartável, conferir o SQL candidato, actor/RBAC, motivo, resposta limitada e saldo reaberto. Próximo de backend/interface: leitura autorizada dos eventos da parcela e ligação pelo formulário oficial. HD Externo — sem operação ou aplicação de DDL nesta entrega.
