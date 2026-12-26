@@ -49,6 +49,6 @@ test('Portal notificações + modais financeiro + paginação + extrato', () => 
   assert.match(conc, /aria-label="Fechar conciliação manual"/);
   assert.match(pag, /<ChevronsLeft className="h-4 w-4" aria-hidden \/>/);
   assert.match(extrato, /title="Contas anteriores" aria-label="Contas anteriores"/);
-  assert.match(extrato, /title="Proximos vinculos" aria-label="Proximos vinculos"/);
+  assert.match(extrato, /title="Próximos vínculos" aria-label="Próximos vínculos"/);
   assert.doesNotMatch(extrato, /onClick=\{\(\)= aria-label/);
 });
