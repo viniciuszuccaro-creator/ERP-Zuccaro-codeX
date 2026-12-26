@@ -1,3 +1,4 @@
+import { invalidatePedidoAfterWrite } from './pedidoCache.js';
 import React, { useMemo, useRef, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import ConverterOportunidade from '@/components/crm/ConverterOportunidade';
@@ -215,6 +216,7 @@ function BlockCard({ title, icon: Icon, block, blockKey, renderRow, onLoadMore, 
  * Exige Bearer da sessão autenticada — sem token a query não dispara.
  */
 export default function CentralCliente360Panel({
+  viaCentralVendas = false,
   clienteId,
   groupId,
   empresaId,
@@ -288,7 +290,10 @@ export default function CentralCliente360Panel({
     try{
       await openCrmQuoteOrderWindow(row,{api:httpApi,assertCurrent,scope:{groupId,empresaId},viewKey:openedKey,
         blocks:(query.data?.data||query.data)?.blocks||{},openWindow,closeWindow,component:ConverterOportunidade,
-        invalidate:()=>queryClient.invalidateQueries({queryKey:['cliente-central-360',groupId,empresaId,actorId,clienteId,sessionKey]})});
+        invalidate:()=>Promise.all([
+          queryClient.invalidateQueries({queryKey:['cliente-central-360',groupId,empresaId,actorId,clienteId,sessionKey],refetchType:isCrmConversionScopeCurrent(openedScope,renderedScope.current,readErpHttpSession())?'active':'none'}),
+          invalidatePedidoAfterWrite(queryClient,openedScope,readErpHttpSession()),
+        ])});
     }catch(error){if(viewRef.current===openedKey)setConversionError(error?.message||'Falha ao abrir conversão.');}
   };
 
@@ -439,6 +444,7 @@ export default function CentralCliente360Panel({
   };
 
   const openCreate=async(kind)=>{
+    if(kind==='pedido'&&!canCreatePedido)return;
     const createKind=kind==='pedido'?'createPedido':'createOrcamento';
     const ticket=openGate.current.begin(createKind,viewKey);
     if(!ticket)return;
@@ -477,7 +483,7 @@ export default function CentralCliente360Panel({
   };
 
   const canCreateOrcamento=!permissionsLoading&&hasPermission('Comercial','orcamento','criar')&&hasPermission('Comercial','orcamento','visualizar');
-  const canCreatePedido=!permissionsLoading&&hasPermission('Comercial','pedido','criar')&&hasPermission('Comercial','pedido','visualizar');
+  const canCreatePedido=viaCentralVendas&&!permissionsLoading&&hasPermission('Comercial','pedido','criar')&&hasPermission('Comercial','pedido','visualizar');
 
   return (
     <div className="mb-6 space-y-3" data-permission="Cadastros.cliente.visualizar" data-central360="true">

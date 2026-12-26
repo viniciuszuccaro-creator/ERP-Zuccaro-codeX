@@ -21,6 +21,19 @@ test('ProdutoEmpresa HTTP: default OFF, corpo/contexto/RBAC explícitos e troca 
       const payload={ativo:true,habilitado_operacao:true,expected_version:0};
       const detailUrl=`http://127.0.0.1:${addr.port}/api/v1/produtos/${master.id}?operacao=true`;
       const listUrl=`http://127.0.0.1:${addr.port}/api/v1/produtos?operacao=true`;
+      const catalogUrl = listUrl.replace('operacao=true', 'catalogo=true');
+      for (const scope of [headers, {...headers, 'x-empresa-id': ID.empresaA2}]) {
+        const page = await (await fetch(catalogUrl, {headers: scope})).json();
+        assert.equal(page.meta.total, 1);
+        const totalOnly = await fetch(catalogUrl + '&limit=0', {headers: scope});
+        assert.equal(totalOnly.status, 200);
+        assert.deepEqual(await totalOnly.json(), {data: [], meta: {limit: 0, offset: 0, total: page.meta.total, hasMore: false}});
+      }
+      const empty = await (await fetch(catalogUrl + '&limit=0&search=nao-consta', {headers})).json();
+      assert.equal(empty.meta.total, 0);
+      const restricted = await fetch(catalogUrl + '&limit=0', {headers: {...headers, 'x-actor-id': ID.runtimeActorB}});
+      assert.equal(restricted.status, 403);
+
       if(enabled)assert.equal((await(await fetch(listUrl,{headers})).json()).meta.total,0);
       else assert.equal((await fetch(listUrl,{headers})).status,503);
       if(!enabled){assert.equal((await call(payload)).status,503);assert.equal((await fetch(detailUrl,{headers})).status,503);continue;}
