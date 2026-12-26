@@ -959,7 +959,7 @@ export default function Dashboard({ aggregateOverride = null } = {}) {
     },
     {
       key: "produtos_cadastrados",
-      title: "Produtos Cadastrados",
+      title: isHttpBackendMode ? "Produtos ativos" : "Produtos Cadastrados",
       value: !canSeeEstoque ? 'Sem acesso' : !hasContextoAtivo ? 'Indisponível'
         : produtosCountPending ? 'Carregando' : totalProdutos ?? 'Indisponível',
       icon: Package,
