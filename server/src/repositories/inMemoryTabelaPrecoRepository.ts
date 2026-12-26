@@ -404,8 +404,8 @@ export class InMemoryTabelaPrecoRepository implements TabelaPrecoRepository {
   }
 
   async restore(scope: TabelaPrecoScope, tabelaId: string, actorId: string | null | undefined) {
-    const current = this.tabelas.get(tabelaId);
-    if (!current || current.group_id !== scope.groupId || current.ativo) return null;
+    const current = this.require(scope, tabelaId);
+    if (!current || current.ativo) return null;
     const conflict = [...this.tabelas.values()].some((row) => (
       row.id !== tabelaId
       && row.ativo

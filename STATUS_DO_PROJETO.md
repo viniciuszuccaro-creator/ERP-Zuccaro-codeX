@@ -2956,3 +2956,9 @@ Arvore original EXETPS: 1.839 arquivos, 2.438.903.826 bytes, todos equivalentes 
 
 - API e web `117b6ac0`, prontidão HTTP 200, retorno `1936c057` preservado. Agendador recuperado com backup `0940a570` restaurado e verificado no HD. Aceite com login pendente. R2 não executado. [Recibo e roteiro](docs/HANDOFF_ATUAL.md).
 
+
+## Notas preservadas da PR #869
+
+## Comercial 360 — restauração de tabela de preço compartilhada (17/12/2026)
+Fila #601 (7795482379), base `2de2bbc12`. Se a proprietária desvinculava a solicitante e inativava a tabela depois da autorização inicial, a solicitante ainda conseguia restaurar o cabeçalho e gerar auditoria. A transação agora trava o cabeçalho, relê por Grupo e Empresa e exige vínculo ativo também na escrita em memória e PostgreSQL.
+Ensaio isolado dos trechos revisados com dados sintéticos em memória, de 1/3 para 3/3. Os três passaram também com os trechos comuns de #860 e #862–868. Sem vínculo, 404 e nenhuma restauração. Com vínculo, uma única auditoria de restauração mesmo com reenvio. Próximo P0 é conferir o CI com R08 em PostgreSQL 16 e conciliar STATUS na composição. Sem operação ou aceite em HML.
