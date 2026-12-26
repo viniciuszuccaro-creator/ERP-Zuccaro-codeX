@@ -16,3 +16,8 @@ recibos no [STATUS_DO_PROJETO](../STATUS_DO_PROJETO.md). O STATUS também indica
 
 Procedimentos: [publicação e retorno](OPERACAO_DEV_VPS.md#publicação-e-retorno-na-vps-teste),
 [migração e conciliação](../PLANO_GO_LIVE.md#migração-e-conciliação-do-legado).
+
+## Notas preservadas da PR #736
+
+## Legado — retomada de unidades de medida em 13/12/2026
+Nuvem — #601 (7678142322), base `283178ab0`. O importador recusa IDs compostos antes de processar o lote. Em isolamento, `0012` e `12` mantiveram destinos independentes nas duas ordens. Conferir CI e validar o teste PGlite na composição. Sem ação do HD, carga ou alteração na HML.
