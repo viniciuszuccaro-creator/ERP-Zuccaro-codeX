@@ -4,6 +4,7 @@
  * Sem travamento, sem pulos, UI moderna com status colors
  */
 import React, { useState, useEffect, useMemo } from "react";
+import { formatarDataCadastro } from './formatarDataCadastro';
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
@@ -91,7 +92,7 @@ export default function CadastrosTableUniversal({
 
   const formatValue = (value, column) => {
     if (value === null || value === undefined) return "—";
-    if (column.type === "date") return new Date(value).toLocaleDateString("pt-BR");
+    if (column.type === "date") return formatarDataCadastro(value) ?? String(value);
     if (column.type === "boolean") return value ? "✓" : "—";
     if (column.type === "number") return Number(value).toLocaleString("pt-BR");
     return String(value).substring(0, 60);
