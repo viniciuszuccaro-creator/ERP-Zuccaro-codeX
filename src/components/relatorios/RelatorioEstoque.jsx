@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import {
   BarChart, Bar, PieChart, Pie, Cell,
-  XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, ScatterChart, Scatter
+  XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer
 } from "recharts";
 import { Download, Package, AlertTriangle, TrendingDown, Archive } from "lucide-react";
 import useContextoVisual from "@/components/lib/useContextoVisual";
@@ -16,81 +16,165 @@ import FiltrosPeriodoEmpresa from "@/components/relatorios/FiltrosPeriodoEmpresa
 import { exportarCSV } from "@/components/relatorios/exportUtils";
 import { isDateInCalendarRange, resolveDashboardReportFiltersFromSearch } from "@/components/lib/dashboardKpiPolicy";
 
-const COLORS = ['#3b82f6','#10b981','#f59e0b','#ef4444','#8b5cf6','#06b6d4'];
+const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4'];
+const SAO_PAULO_TIMEZONE = 'America/Sao_Paulo';
+export const ESTOQUE_REL_ENTITY_LIST_CAP = 500;
+
+export function toRelatorioEstoqueCivilIso(rawValue, { fieldKind = 'timestamp' } = {}) {
+  if (rawValue === null || rawValue === undefined || rawValue === '') return null;
+  const text = String(rawValue).trim();
+  const dateOnlyOrMidnight = text.match(/^(\d{4}-\d{2}-\d{2})(?:T00:00:00(?:\.\d+)?Z)?$/);
+  if (dateOnlyOrMidnight && (fieldKind === 'date' || /^\d{4}-\d{2}-\d{2}$/.test(text))) {
+    return dateOnlyOrMidnight[1];
+  }
+  if (/^\d{4}-\d{2}-\d{2}$/.test(text)) return text;
+  const parsed = new Date(text);
+  if (Number.isNaN(parsed.getTime())) return null;
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: SAO_PAULO_TIMEZONE,
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(parsed);
+}
+
+export function computeRelatorioEstoque({ produtos = [], movimentacoes = [], data_inicio = '', data_fim = '' } = {}) {
+  const listaProdutos = Array.isArray(produtos) ? produtos : [];
+  const listaMovs = Array.isArray(movimentacoes) ? movimentacoes : [];
+
+  const produtosAtivos = listaProdutos.filter((p) => p?.status === 'Ativo');
+  const abaixoMinimo = produtosAtivos.filter((p) => Number(p.estoque_atual ?? 0) <= Number(p.estoque_minimo ?? 0));
+  const semEstoque = produtosAtivos.filter((p) => Number(p.estoque_atual ?? 0) <= 0);
+
+  let valorTotalCents = 0;
+  const grupoMap = {};
+  const classified = { A: 0, B: 0, C: 0, 'Sem Mov.': 0 };
+
+  produtosAtivos.forEach((p) => {
+    const qtd = Number(p.estoque_atual ?? 0) || 0;
+    const custo = Number(p.custo_medio ?? p.custo_aquisicao ?? 0) || 0;
+    const itemCents = Math.round(qtd * custo * 100);
+    valorTotalCents += itemCents;
+
+    const g = p.grupo || p.grupo_produto_nome || 'Outros';
+    if (!grupoMap[g]) grupoMap[g] = { grupo: g, quantidade: 0, valorCents: 0, valor: 0 };
+    grupoMap[g].quantidade += qtd;
+    grupoMap[g].valorCents += itemCents;
+    grupoMap[g].valor = grupoMap[g].valorCents / 100;
+
+    const abcKey = p.classificacao_abc && Object.prototype.hasOwnProperty.call(classified, p.classificacao_abc)
+      ? p.classificacao_abc
+      : 'Sem Mov.';
+    classified[abcKey] += 1;
+  });
+
+  const porGrupo = Object.values(grupoMap)
+    .map(({ valorCents: _vc, ...rest }) => rest)
+    .sort((a, b) => b.valor - a.valor || a.grupo.localeCompare(b.grupo, 'pt-BR'))
+    .slice(0, 10);
+
+  const curvaABC = Object.entries(classified).map(([name, value]) => ({ name, value }));
+
+  const movMap = {};
+  listaMovs.forEach((mv) => {
+    const hasCivilDate = Boolean(mv?.data_movimentacao);
+    const rawDate = hasCivilDate ? mv.data_movimentacao : (mv?.created_at || mv?.created_date);
+    const civil = toRelatorioEstoqueCivilIso(rawDate, { fieldKind: hasCivilDate ? 'date' : 'timestamp' });
+    if (!civil) return;
+    if (!isDateInCalendarRange(civil, data_inicio, data_fim, { fieldKind: 'date' })) return;
+    const mes = civil.slice(0, 7);
+    if (!movMap[mes]) movMap[mes] = { mes, entradas: 0, saidas: 0 };
+    if (mv.tipo_movimento === 'entrada') movMap[mes].entradas += Number(mv.quantidade || 0) || 0;
+    if (mv.tipo_movimento === 'saida') movMap[mes].saidas += Number(mv.quantidade || 0) || 0;
+  });
+  const movMensais = Object.values(movMap).sort((a, b) => a.mes.localeCompare(b.mes));
+
+  return {
+    produtosAtivos,
+    abaixoMinimo,
+    semEstoque,
+    valorTotal: valorTotalCents / 100,
+    porGrupo,
+    curvaABC,
+    movMensais,
+  };
+}
 
 export default function RelatorioEstoque() {
   const [filtros, setFiltros] = useState(() => {
     const synced = resolveDashboardReportFiltersFromSearch(typeof window !== 'undefined' ? window.location.search : '');
+    const hojeCivil = toRelatorioEstoqueCivilIso(new Date().toISOString()) || new Date().toISOString().split('T')[0];
     return {
-      data_inicio: synced.data_inicio || new Date(new Date().getFullYear(), 0, 1).toISOString().split('T')[0],
-      data_fim: synced.data_fim || new Date().toISOString().split('T')[0],
+      data_inicio: synced.data_inicio || `${hojeCivil.slice(0, 4)}-01-01`,
+      data_fim: synced.data_fim || hojeCivil,
       status: synced.status || null,
       kpi: synced.kpi || null,
       origem: synced.origem || null,
       periodoLabel: synced.periodoLabel || null,
     };
   });
-  const { filterInContext, empresaAtual, grupoAtual } = useContextoVisual();
+  const { filterInContext, empresaAtual, grupoAtual, contexto } = useContextoVisual();
   const { hasPermission } = usePermissions();
   const { user } = useUser();
   const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
-  const empresaId = empresaAtual?.id || null;
-  const contextKey = empresaId || groupId || "sem-contexto";
-  const contextoValido = contextKey !== "sem-contexto";
+  const empresaId = contexto === 'grupo' ? null : (empresaAtual?.id || null);
+  const contextoValido = Boolean(groupId || empresaId);
+  const contextKey = `${user?.id || 'anon'}:${contexto || 'empresa'}:${groupId || 'sem-grupo'}:${empresaId || 'todas'}`;
   const canViewRelatorio = hasPermission("Estoque", "Relatorios", "visualizar") ||
     hasPermission("Estoque", null, "visualizar");
   const canExportRelatorio = hasPermission("Estoque", "Relatorios", "exportar") ||
     hasPermission("Estoque", null, "exportar");
 
-  const { data: produtos = [] } = useQuery({
+  const {
+    data: produtos = [],
+    isLoading: isLoadingProdutos,
+    isError: isErrorProdutos,
+    error: errorProdutos,
+    refetch: refetchProdutos,
+  } = useQuery({
     queryKey: ['rel-produtos', contextKey],
-    queryFn: () => filterInContext('Produto', {}, '-estoque_atual', 200),
+    queryFn: () => filterInContext('Produto', {}, '-estoque_atual', 9999),
     enabled: contextoValido && canViewRelatorio,
   });
-  const { data: movimentacoes = [] } = useQuery({
+  const {
+    data: movimentacoes = [],
+    isLoading: isLoadingMov,
+    isError: isErrorMov,
+    error: errorMov,
+    refetch: refetchMov,
+  } = useQuery({
     queryKey: ['rel-mov', contextKey],
     queryFn: () => filterInContext('MovimentacaoEstoque', {}, '-data_movimentacao', 9999),
     enabled: contextoValido && canViewRelatorio,
   });
 
-  const produtosAtivos = produtos.filter(p => p.status === 'Ativo');
-  const abaixoMinimo = produtosAtivos.filter(p => (p.estoque_atual || 0) < (p.estoque_minimo || 0));
-  const semEstoque = produtosAtivos.filter(p => (p.estoque_atual || 0) <= 0);
-  const valorTotal = produtosAtivos.reduce((s, p) => s + ((p.estoque_atual || 0) * (p.custo_medio || p.custo_aquisicao || 0)), 0);
+  const isLoading = isLoadingProdutos || isLoadingMov;
+  const isError = isErrorProdutos || isErrorMov;
+  const errorMessage = errorProdutos?.message || errorMov?.message || 'Erro desconhecido';
+  const amostraTruncada =
+    (Array.isArray(produtos) && produtos.length >= ESTOQUE_REL_ENTITY_LIST_CAP) ||
+    (Array.isArray(movimentacoes) && movimentacoes.length >= ESTOQUE_REL_ENTITY_LIST_CAP);
 
-  const porGrupo = useMemo(() => {
-    const m = {};
-    produtosAtivos.forEach(p => {
-      const g = p.grupo || p.grupo_produto_nome || 'Outros';
-      if (!m[g]) m[g] = { grupo: g, quantidade: 0, valor: 0 };
-      m[g].quantidade += p.estoque_atual || 0;
-      m[g].valor += (p.estoque_atual || 0) * (p.custo_medio || p.custo_aquisicao || 0);
-    });
-    return Object.values(m).sort((a,b)=>b.valor-a.valor).slice(0,10);
-  }, [produtosAtivos]);
+  const {
+    produtosAtivos,
+    abaixoMinimo,
+    semEstoque,
+    valorTotal,
+    porGrupo,
+    curvaABC,
+    movMensais,
+  } = useMemo(
+    () =>
+      computeRelatorioEstoque({
+        produtos,
+        movimentacoes,
+        data_inicio: filtros.data_inicio,
+        data_fim: filtros.data_fim,
+      }),
+    [produtos, movimentacoes, filtros.data_inicio, filtros.data_fim]
+  );
 
-  const curvaABC = useMemo(() => {
-    const classified = { A: 0, B: 0, C: 0, 'Sem Mov.': 0 };
-    produtosAtivos.forEach(p => { classified[p.classificacao_abc || 'Sem Mov.']++; });
-    return Object.entries(classified).map(([name, value]) => ({ name, value }));
-  }, [produtosAtivos]);
-
-  const movMensais = useMemo(() => {
-    const m = {};
-    movimentacoes.filter(mv => {
-      const hasCivilDate = Boolean(mv.data_movimentacao);
-      const rawDate = hasCivilDate ? mv.data_movimentacao : (mv.created_at || mv.created_date);
-      return isDateInCalendarRange(rawDate, filtros.data_inicio, filtros.data_fim, { fieldKind: hasCivilDate ? 'date' : 'timestamp' });
-    }).forEach(mv => {
-      const mes = (mv.data_movimentacao||'').slice(0,7); if(!mes) return;
-      if(!m[mes]) m[mes] = { mes, entradas: 0, saidas: 0 };
-      if (mv.tipo_movimento === 'entrada') m[mes].entradas += mv.quantidade || 0;
-      if (mv.tipo_movimento === 'saida') m[mes].saidas += mv.quantidade || 0;
-    });
-    return Object.values(m).sort((a,b)=>a.mes.localeCompare(b.mes));
-  }, [movimentacoes, filtros]);
-
-  const fmt = v => `R$ ${Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
+  const fmt = (v) => `R$ ${Number(v).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}`;
 
   const auditarExportacao = async (nome, quantidade, sucesso = true, motivo = null) => {
     try {
@@ -116,8 +200,8 @@ export default function RelatorioEstoque() {
 
   const exportarRelatorio = async (dados, nomeArquivo) => {
     const quantidade = dados?.length || 0;
-    if (!contextoValido || !canExportRelatorio) {
-      await auditarExportacao(nomeArquivo, quantidade, false, "Tentativa de exportar relatorio de estoque sem contexto grupo/empresa ou permissao RBAC.");
+    if (!contextoValido || !canExportRelatorio || isError) {
+      await auditarExportacao(nomeArquivo, quantidade, false, "Tentativa de exportar relatorio de estoque sem contexto grupo/empresa, sem permissao RBAC ou com erro de carga.");
       return;
     }
     const confirmado = window.confirm(`Exportar ${quantidade} registros de ${nomeArquivo} para CSV?`);
@@ -135,12 +219,61 @@ export default function RelatorioEstoque() {
     await auditarExportacao(nomeArquivo, dadosComContexto.length, true);
   };
 
+  if (isLoading) {
+    return (
+      <div className="w-full h-48 flex items-center justify-center">
+        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" />
+      </div>
+    );
+  }
+
+  if (!contextoValido || !canViewRelatorio) {
+    return (
+      <div className="space-y-6 w-full h-full" data-permission="Estoque.Relatorios.visualizar" data-context-required="group-or-company">
+        <Alert className={contextoValido ? "border-red-300 bg-red-50 text-red-900" : "border-amber-300 bg-amber-50 text-amber-900"}>
+          <AlertTriangle className="h-5 w-5" />
+          <AlertDescription>
+            {!contextoValido
+              ? "Selecione grupo ou empresa para visualizar o relatório de estoque."
+              : "Acesso negado: seu perfil não possui permissão para visualizar o relatório de estoque."}
+          </AlertDescription>
+        </Alert>
+      </div>
+    );
+  }
+
+  if (isError) {
+    return (
+      <div className="space-y-6 w-full h-full" data-permission="Estoque.Relatorios.visualizar" data-context-required="group-or-company">
+        <Alert className="border-red-300 bg-red-50 text-red-900">
+          <AlertTriangle className="h-5 w-5" />
+          <AlertDescription className="flex flex-wrap items-center justify-between gap-2">
+            <span>Falha ao carregar relatório de estoque: {errorMessage}.</span>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => {
+                refetchProdutos();
+                refetchMov();
+              }}
+            >
+              Tentar novamente
+            </Button>
+          </AlertDescription>
+        </Alert>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6 w-full h-full" data-permission="Estoque.Relatorios.visualizar" data-context-required="group-or-company">
-      {(!contextoValido || !canViewRelatorio) && (
-        <Alert className="border-amber-300 bg-amber-50">
+      {amostraTruncada && (
+        <Alert className="border-amber-300 bg-amber-50 text-amber-900">
           <AlertTriangle className="h-5 w-5 text-amber-600" />
-          <AlertDescription>Selecione grupo ou empresa e confirme permissao para visualizar o relatorio de estoque.</AlertDescription>
+          <AlertDescription>
+            Amostra limitada aos primeiros {ESTOQUE_REL_ENTITY_LIST_CAP} registros retornados pela API. Os totais exibidos podem estar parciais.
+          </AlertDescription>
         </Alert>
       )}
       <FiltrosPeriodoEmpresa filtros={filtros} setFiltros={setFiltros} />
