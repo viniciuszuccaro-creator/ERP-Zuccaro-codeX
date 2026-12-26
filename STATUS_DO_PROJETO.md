@@ -1,3 +1,7 @@
+## #601 — paginação contextual de Cadastros
+
+A tabela universal envia o deslocamento ao leitor já existente e pede uma linha adicional para detectar a próxima página. A troca de empresa ou grupo volta à primeira página. Contratos do leitor e do contexto e build local aprovados. Validação com navegador e pacote TESTE pendentes.
+
 ## #601 — contratos de frontend
 
 A criação de pedidos fica restrita à Central de Vendas. Corrigido o JSX do botão CSV de ExportarConversas. Contrato de navegação e compilação JSX verificados no recorte. CI integrado e pacote TESTE pendentes.
