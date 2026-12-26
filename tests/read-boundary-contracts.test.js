@@ -1,3 +1,4 @@
+import {numericPresentationRemainder} from './helpers/numericPresentationRemainder.js';
 import { portalReadRemainder } from './helpers/portalReadRemainder.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -49,7 +50,7 @@ const reviewedPresentation = {
 };
 for (const [file, expected] of Object.entries(hashes)) test(`${file}: whole stage51 source retained outside exact read-boundary hunks`, () => {
   const digest = text => createHash('sha256').update(text).digest('hex');
-  let source = read(file);
+  let source = numericPresentationRemainder(file,read(file));
   for (const [current, previous] of reviewedPresentation[file] ?? []) {
     assert.equal(source.split(current).length - 1, 1, current);
     source = source.replace(current, previous);

@@ -1,3 +1,5 @@
+import {financialCommandPresentationRemainder} from './helpers/financialCommandPresentationRemainder.js';
+import {numericPresentationRemainder} from './helpers/numericPresentationRemainder.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -62,7 +64,8 @@ const reviewedPresentation = {
 };
 for(const [file,beforeHash] of hashes)test(`${file}: stage45 runtime retained outside exact numeric DOM attributes`,()=>{
   const current = file === 'src/api/localBase44Client.js' ? httpGroupScopeRemainder(read(file)) : read(file);
-  const guarded = file === 'src/components/comercial/FechamentoFinanceiroTab.jsx' ? financialUiBoundaryRemainder(file,current) : current;
+  const reviewed = numericPresentationRemainder(file,financialCommandPresentationRemainder(file==='src/components/financeiro/CartoesACompensar.jsx'?'CartoesACompensar':'',current));
+  const guarded = file === 'src/components/comercial/FechamentoFinanceiroTab.jsx' ? financialUiBoundaryRemainder(file,reviewed) : reviewed;
   let source=nativeDomAttributeRemainder(file,iaResponseValidationRemainder(file,guarded));
   for (const [after, before] of reviewedPresentation[file] ?? []) {
     assert.equal(source.split(after).length - 1, 1, after);
