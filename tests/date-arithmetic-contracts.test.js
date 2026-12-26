@@ -1,3 +1,4 @@
+import {portalDocumentsPresentationRemainder} from './helpers/portalDocumentsPresentationRemainder.js';
 import {empresaFormPresentationRemainder} from './helpers/empresaFormPresentationRemainder.js';
 import { organizacionalSourceForPath } from './helpers/organizacionalRemainder.js';
 const readOrganizacionalSource = (file, ...args) => organizacionalSourceForPath(file, fs.readFileSync(file, ...args));
@@ -234,8 +235,11 @@ test('date arithmetic cohort is fixed at 28 modules and 79 proven native Date op
 });
 for(const fixture of fixtures) test(`${fixture.file}: exact timestamp edits preserve all remaining executable code`,()=>{
   const currentSource = runtimeProofSource(fixture.file);
-  const historicalSource = fixture.file === "src/components/cadastros/EmpresaForm.jsx"
+  let historicalSource = fixture.file === "src/components/cadastros/EmpresaForm.jsx"
     ? empresaFormPresentationRemainder(currentSource) : currentSource;
+  if (fixture.file === "src/components/portal/DocumentosCliente.jsx") {
+    historicalSource = portalDocumentsPresentationRemainder(historicalSource);
+  }
   let source=queryKeyMigrationRemainder(fixture.file,primitiveUiBoundaryRemainder(fixture.file,iaResponseValidationRemainder(fixture.file,readBoundaryRemainder(fixture.file,componentContractRemainder(fixture.file,portalReadRemainder(fixture.file,organizacionalSourceForPath(fixture.file,historicalSource)))))));
   source=metricReportRemainder(fixture.file,boletoSourceRemainder(fixture.file,source));
   if(fixture.file==='src/components/rh/PontoTab.jsx')source=partialInputRemainder(fixture.file,source);

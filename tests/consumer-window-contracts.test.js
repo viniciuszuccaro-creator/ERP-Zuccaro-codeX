@@ -1,3 +1,4 @@
+import {portalDocumentsPresentationRemainder} from './helpers/portalDocumentsPresentationRemainder.js';
 import test from 'node:test';
 import {assertPortalTituloDoCliente,buildPortalDocumentoLinks} from '../src/components/lib/portalClientePolicy.js';
 import {consolidation84Hunks} from './helpers/consolidation84Remainder.js';
@@ -122,29 +123,11 @@ const reviewedPresentation = {
       "      \n      <table>\n        <thead>",
     ],
   ],
-  'src/components/portal/DocumentosCliente.jsx': [
-    ['Sessão do portal alterada.', 'Sessao do portal alterada.'],
-    ['Sessão do portal indisponível.', 'Sessao do portal indisponivel.'],
-    ['Visualização da fatura bloqueada.', 'Visualizacao da fatura bloqueada.'],
-    ['Usuário sem vínculo de cliente no portal.', 'Usuario sem vinculo de cliente no portal.'],
-    [' aria-label="Abas de documentos do cliente"', ''],
-    [' role="status" aria-live="polite" aria-busy="true">Carregando documentos do portal...', '>Carregando documentos do portal...'],
-    [' role="status" aria-live="polite" aria-busy="true">Carregando notas fiscais...', '>Carregando notas fiscais...'],
-    [' role="status" aria-live="polite" aria-busy="true">Carregando boletos...', '>Carregando boletos...'],
-    [' role="status" aria-live="polite">Nenhuma nota fiscal encontrada', '>Nenhuma nota fiscal encontrada'],
-    [' role="status" aria-live="polite">Nenhum boleto encontrado', '>Nenhum boleto encontrado'],
-    ['w-5 h-5" aria-hidden />', 'w-5 h-5" />'],
-    ['type="search"\n            autoComplete="off"\n            spellCheck={false}\n            aria-label="Buscar documentos do portal"\n            placeholder="Buscar documentos…"', 'placeholder="Buscar documentos..."'],
-    ['\n            data-action="portal-documentos-busca"', ''],
-    ['Código PIX copiado', 'Codigo PIX copiado'],
-    ['XML não disponível', 'XML nao disponivel'],
-    ["'PIX não disponível.'", "'PIX nao disponivel.'"],
-    ["'PIX não disponível'", "'PIX nao disponivel'"],
-  ],
 };
 
 for(const file of Object.keys(hashes))test(`${file}: complete stage60 source preserved outside counted consumer hunks`,()=>{
  let source = read(file);
+ if (file === 'src/components/portal/DocumentosCliente.jsx') source = portalDocumentsPresentationRemainder(source);
  for (const [current, previous] of reviewedPresentation[file] || []) {
   assert.equal(source.split(current).length, 2, current);
   source = source.replace(current, () => previous);
