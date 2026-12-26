@@ -18671,3 +18671,20 @@ Próximo independente (sem esperar leitores): continua matriz — HistóricoProd
 | **#401** | tip docs `1a2cfc31d` · código `094cb4b7e` · demo≠E2E |
 **Próximo:** CI deste tip · CI #414 · demo persistência isolada com Codex. Sem merge/deploy.
 (2026-10-29 12:08 America/Sao_Paulo)
+
+## Notas preservadas da PR #416
+
+## CURSOR — VIGENTE (#416 tip 2178967e6 CI SUCCESS) (2026-10-29 12:31 America/Sao_Paulo)
+| **PR** | **#416** tip código **`2178967e6`** / docs **`4157cca8f`** — CI SUCCESS 6/6 |
+| **Escopo** | sky+ID ParametroOrigemPedido |
+| **#414/#415** | CI SUCCESS; pareceres Codex |
+| **#401** | estável · demo≠E2E · persistência isolada pedida |
+**Evidência:** `docs/evidence/cadastros-param-origem-sky-20261029.txt`
+**Próximo:** `@codex review` #416 · pareceres #414/#415 · demo persistência isolada. Sem merge/deploy.
+(2026-10-29 12:31 America/Sao_Paulo)
+## CURSOR — VIGENTE (#416 ParamOrigem sky+ID) (2026-10-29 12:25 America/Sao_Paulo)
+| **Branch** | `cursor/cadastros-param-origem-sky-392b` ← #415 |
+| **#414/#415** | CI SUCCESS; aguardam parecer Codex |
+| **#401** | estável · demo≠E2E |
+**Próximo:** CI deste tip · pareceres #414/#415. Sem merge/deploy.
+(2026-10-29 12:25 America/Sao_Paulo)
