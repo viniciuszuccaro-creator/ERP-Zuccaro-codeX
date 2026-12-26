@@ -18,7 +18,7 @@ virtual. As decisões de publicação e os gates descritos abaixo continuam vige
 | Segurança | Perfil Codex `erp_seguranca` | Revisão defensiva de autorização e isolamento. |
 | Revisão da composição | Perfil Codex `erp_revisor_integracao` | Parecer somente leitura do SHA exato e das evidências; ocupa uma vaga quando necessário. |
 | Arquitetura | Perfil Codex `erp_arquitetura` | Equivalências e compatibilidade entre módulos. |
-| Base44 | Perfil Codex `erp_base44` | Paridade funcional e visual com V22. |
+| Base44 | Perfil Codex `erp_base44` | Paridade funcional e visual com a referência do handoff. |
 | Desempenho | Perfil Codex `erp_desempenho_kpis` | Latência das consultas e renderização. |
 | Indicadores | Perfil Codex `erp_dashboards` | Contratos dos KPIs, atualização e totais. |
 | Infraestrutura | Perfil Codex `erp_infraestrutura` | Análise dos recibos de capacidade e recuperação. Só o HD opera a HML. |
