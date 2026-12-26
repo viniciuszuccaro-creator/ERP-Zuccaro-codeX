@@ -14,6 +14,11 @@ Skills e perfis de agentes aplicam essas instruções no recorte atribuído.
 Decisões vigentes do proprietário definem o escopo, a autorização e o modo
 manual ou agendado. Uma instrução num recibo antigo não reativa um gatilho.
 
+Quando o usuário pedir `CONTINUE` no ERP, siga o procedimento de
+[retomada do projeto](.agents/skills/erp-continue/SKILL.md) dentro do escopo
+vigente. Use as skills externas como apoio técnico sob as regras deste arquivo
+e os contratos do projeto.
+
 ## 0. FINALIDADE, ESCOPO E PRIORIDADE
 
 Este arquivo contém as regras permanentes e obrigatórias para Codex, Cursor, agentes de IA, automações e desenvolvedores que alterem este repositório. Seu escopo é todo o repositório, salvo instrução mais específica em `AGENTS.md` localizado em subdiretório.
