@@ -98,7 +98,7 @@ test('delivery audit preserves both snapshots and related IDs; permission report
 test('audit storage failures retain current propagation or logging behavior, without claiming rollback',async()=>{
   for(const entry of cases){
     const {writes,logs,deps}=environment(true),run=bind(entry,deps);
-    if(entry.throws)await assert.rejects(run(payload(entry)),{message:entry.name==='auditPedido'?'Auditoria obrigatoria falhou para pedido.':'synthetic audit storage failure'});
+    if(entry.throws)await assert.rejects(run(payload(entry)),{message:entry.name==='auditPedido'?'Auditoria obrigatória falhou para pedido.':'synthetic audit storage failure'});
     else await run(payload(entry));
     assert.equal(writes.length,1);assert.equal(logs.length,1);
   }
