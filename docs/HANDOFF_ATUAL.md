@@ -4397,3 +4397,8 @@ Nuvem — #601, origem 7703717395. Composição cumulativa de #764 e #766 (`1caf
 Nuvem — base #764 `52829c15`. GET `/api/v1/pedidos/:id/titulos/baixas` exige `parcela`, usa `limite` até 50 e aceita `cursor`. Devolve `baixas` com pedido, parcela, evento, valor decimal e indicação de estorno, além de `proximo_cursor`. Interface liga o seletor existente ao contrato, apresenta o motivo no comando de estorno e relê o saldo oficial pela consulta autorizada. HD Externo — sem operação nesta rodada.
 ## Comercial 360 — estorno de baixa em 14/12/2026
 Nuvem — estorno de baixa no contrato oficial de Pedido. Em clone descartável, conferir o SQL candidato, actor/RBAC, motivo, resposta limitada e saldo reaberto. Próximo de backend/interface: leitura autorizada dos eventos da parcela e ligação pelo formulário oficial. HD Externo — sem operação ou aplicação de DDL nesta entrega.
+
+## Notas preservadas da PR #771
+
+## Comercial 360 — cliente HTTP de baixas e estorno em 14/12/2026
+Nuvem — base #768. Interface pode usar `pedidos.consultarBaixas(id, { parcela, limite, cursor, signal })` e `pedidos.estornarBaixa(id, { parcela, evento, valor, motivo }, { signal })`. O cursor pertence à parcela e ao contexto atual. Reconsultar `titulos` após o comprovante e preservar os deltas de interface da #601, inclusive as funções de estado financeiro. HD Externo — sem operação nesta entrega.

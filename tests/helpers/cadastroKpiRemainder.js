@@ -123,7 +123,26 @@ const pedidosComercial = [
   }
 ];
 
+const pedidoBaixas = [
+  "    /** @param {string} id @param {{parcela: number, limite?: number, cursor?: string|null, signal?: AbortSignal}} options */",
+  "    consultarBaixas(id, { parcela, limite, cursor, signal }) {",
+  "      return request(`/api/v1/pedidos/${encodeURIComponent(id)}/titulos/baixas`, { query: { parcela, limite, cursor }, signal });",
+  "    },",
+  "    /** @param {string} id @param {{parcela: number, evento: string, valor: string, motivo: string}} body @param {{signal?: AbortSignal}} [options] */",
+  "    estornarBaixa(id, body, { signal } = {}) {",
+  "      return request(`/api/v1/pedidos/${encodeURIComponent(id)}/titulos/estorno`, { method: 'POST', body, signal });",
+  "    },",
+];
+
 export function cadastroKpiRemainder(file, source) {
+  if (file === 'src/api/httpApiClient.js' && /consultarBaixas\(|estornarBaixa\(/.test(source)) {
+    const eol = source.includes('\r\n') ? '\r\n' : '\n';
+    const exact = pedidoBaixas.join(eol) + eol;
+    assert.equal(source.split(exact).length, 2, 'Exact Pedido payment and reversal methods');
+    const anchor = "    baixarTitulo(id, body, { signal } = {}) { return request(`/api/v1/pedidos/${encodeURIComponent(id)}/titulos/baixa`, { method: 'POST', body, signal }); }," + eol;
+    assert.ok(source.includes(anchor + exact), 'Payment methods must follow baixarTitulo');
+    source = source.replace(exact, '');
+  }
   if (file === 'src/pages/Comercial.jsx' && pedidosComercial.some(({ after }) => source.includes(after))) {
     for (const { before, after } of pedidosComercial) {
       assert.equal(source.split(after).length, 2, 'Exact Comercial official summary hunk');

@@ -2954,3 +2954,8 @@ Na composição de #764 e #766 sobre `283178ab0`, a API valida 3 a 500 pontos de
 A consulta HTTP das baixas do Pedido acrescenta paginação por evento e indicação de estorno. A leitura exige autorização antes e depois da consulta e mantém o isolamento por Empresa. Faz parte da sequência da #764, com SQL candidato e sem instalação em HML.
 ## Comercial 360 — estorno de baixa em 14/12/2026
 Recorte de backend sobre `283178ab0`. O estorno integral referencia a baixa original, exige motivo e permissão específica e devolve comprovante sem expor a lista de títulos. O ensaio isolado cobre concorrência, repetição, rollback de auditoria e saldo em nova sessão. Schema candidato, leitura das baixas para tela e homologação permanecem em etapas próprias.
+
+## Notas preservadas da PR #771
+
+## Comercial 360 — cliente HTTP de baixas e estorno em 14/12/2026
+O cliente HTTP de Pedidos expõe os métodos de consulta de baixas da parcela e de estorno sobre a #768. Usa autenticação e escopo do cliente existente, preserva valores decimais textuais e propaga cancelamento e erros à interface.
