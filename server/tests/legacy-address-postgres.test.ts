@@ -1,3 +1,7 @@
+import { createServer } from 'node:http';
+import { once } from 'node:events';
+import { createApp } from '../src/app.ts';
+import { loadConfig } from '../src/config/env.ts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
@@ -133,6 +137,66 @@ test('legacy address PostgreSQL: canonical service, audit and ledger are atomic 
         assert.equal(results.filter(r => r && typeof r === 'object' && 'created' in r && r.created === true).length, 1);
         assert.deepEqual(await counts(), { addresses: before.addresses + 1, maps: before.maps + 1, audits: before.audits + 1 });
       });
+      await t.test('reversal rejects a different source or batch without writes and is idempotent', async () => {
+        const original = source();
+        const created = await apply(original);
+        assert.equal(created.created, true);
+        const revert = (value: ReturnType<typeof source>) =>
+          persistirEnderecoClienteGrupoLegado(value, { transaction: factory(), action: 'revert' });
+        const snapshot = async () => (await f.admin.query(`SELECT
+          (SELECT to_jsonb(l) FROM cliente_locais l WHERE id=$1) AS address,
+          (SELECT jsonb_agg(to_jsonb(p) ORDER BY p.finalidade)
+            FROM cliente_local_finalidades p WHERE cliente_local_id=$1) AS purposes,
+          (SELECT to_jsonb(m) FROM pilot_worker_map m WHERE group_id=$2 AND source_key=$3) AS ledger,
+          (SELECT count(*)::int FROM audit_logs WHERE request_id=$4) AS audits`,
+        [created.id, original.groupId, original.key, ctx.requestId])).rows[0];
+        const assertRefusals = async (before: Awaited<ReturnType<typeof snapshot>>) => {
+          for (const change of [{ migration_batch: randomUUID() }, { source_system: 'OTHER_SYNTHETIC_SOURCE' }]) {
+            await assert.rejects(revert({ ...original, payload: { ...original.payload, ...change } }),
+              { code: 'WORKER_REVERSAL_SCOPE_DENIED' });
+            assert.deepEqual(await snapshot(), before);
+          }
+        };
+        const before = await snapshot();
+        assert.equal(before.address.ativo, true);
+        assert.equal(before.ledger.state, 'APPLIED');
+        await assertRefusals(before);
+        assert.deepEqual(await revert(original), { reverted: true });
+        const after = await snapshot();
+        assert.equal(after.address.ativo, false);
+        assert.equal(after.ledger.state, 'REVERTED');
+        assert.equal(after.audits, before.audits + 1);
+        assert.deepEqual(await revert(original), { reverted: false });
+        assert.deepEqual(await snapshot(), after);
+        await assertRefusals(after);
+      });
+      await t.test('partial fiscal address preserves its sole purpose and reverses without activating it', async () => {
+        const base = source();
+        const fiscal = { ...base, payload: { ...base.payload, nome: '', numero: '', pais: '',
+          endereco_incompleto: true, ativo: false, imported_at: new Date().toISOString(),
+          finalidades: [{ finalidade: 'FISCAL', principal: false }] } };
+        const options = { transaction: factory(), reviewOnly: true };
+        const before = await counts();
+        const created = await persistirEnderecoClienteGrupoLegado(fiscal, options);
+        assert.equal(created.created, true);
+        const local = await f.admin.query(`SELECT ativo, numero, pais, endereco_incompleto
+          FROM cliente_locais WHERE id=$1`, [created.id]);
+        assert.deepEqual(local.rows, [{ ativo: false, numero: '', pais: '', endereco_incompleto: true }]);
+        const purposes = await f.admin.query(`SELECT finalidade, principal
+          FROM cliente_local_finalidades WHERE cliente_local_id=$1`, [created.id]);
+        assert.deepEqual(purposes.rows, [{ finalidade: 'FISCAL', principal: false }]);
+        assert.equal((await persistirEnderecoClienteGrupoLegado(fiscal, options)).created, false);
+        assert.deepEqual(await counts(), { addresses: before.addresses + 1, maps: before.maps + 1, audits: before.audits + 1 });
+        const revert = { ...options, action: 'revert' as const };
+        const divergent = { ...fiscal, payload: { ...fiscal.payload, legacy_id: randomUUID() } };
+        await assert.rejects(persistirEnderecoClienteGrupoLegado(divergent, revert),
+          { code: 'LEGACY_ADDRESS_IDENTITY_CHANGED' });
+        assert.deepEqual(await counts(), { addresses: before.addresses + 1, maps: before.maps + 1, audits: before.audits + 1 });
+        assert.equal((await persistirEnderecoClienteGrupoLegado(fiscal, revert)).reverted, true);
+        assert.equal((await persistirEnderecoClienteGrupoLegado(fiscal, revert)).reverted, false);
+        const after = await f.admin.query('SELECT ativo FROM cliente_locais WHERE id=$1', [created.id]);
+        assert.deepEqual(after.rows, [{ ativo: false }]);
+      });
       await t.test('partial native address review: no defaults, no operational eligibility, exact replay and scoped reversal', async () => {
         const s={...source(),payload:{...source().payload,nome:'',numero:'',pais:'',
           endereco_incompleto:true,ativo:false,imported_at:new Date().toISOString()}};
@@ -181,19 +245,137 @@ test('legacy address PostgreSQL: canonical service, audit and ledger are atomic 
         await f.admin.query("UPDATE cliente_locais SET referencia='SYNTHETIC_MANUAL_EDIT' WHERE id=$1",[two[0].id]);
         await assert.rejects(persistirEnderecoClienteGrupoLegado(sameStreet,{transaction:factory(),reviewOnly:true,action:'revert'}),/DESTINATION_CHANGED_OUTSIDE_BATCH/);
       });
+      await t.test('cadastral address can be edited and reread while replay preserves the edit', async () => {
+        const cadastral = source('000042');
+        cadastral.payload.finalidades = [{ finalidade: 'CADASTRAL', principal: false }];
+        const delivery = await apply(source());
+        const imported = await apply(cadastral);
+        const service = new ClienteLocalService(new PostgresClienteLocalRepository(db),
+          new PostgresClienteRepository(db), new PostgresAuditRepository(db), new PostgresTenantGuard(db), realRbac);
+        const inScope = <T>(fn: (context: RequestContext) => Promise<T>) => {
+          const context = { ...ctx, requestId: randomUUID() };
+          return db.withTenantContext(context, () => fn(context));
+        };
+        const read = () => inScope(context => service.get(context, cadastral.clienteId, imported.id));
+        const before = await read();
+        assert.equal(before.legacy_id, '000042');
+        assert.deepEqual(before.finalidades.map(row => row.finalidade), ['CADASTRAL']);
+        await inScope(context => service.update(context, cadastral.clienteId, imported.id,
+          { complemento: 'SYNTHETIC USER EDIT' }));
+        await assert.rejects(apply(cadastral), /DESTINATION_CHANGED_OUTSIDE_BATCH/);
+        const after = await read();
+        assert.equal(after.complemento, 'SYNTHETIC USER EDIT');
+        assert.equal(after.legacy_id, before.legacy_id);
+        assert.equal(after.source_system, before.source_system);
+        assert.deepEqual(after.finalidades, before.finalidades);
+        const untouched = await inScope(context => service.get(context, cadastral.clienteId, delivery.id));
+        assert.deepEqual(untouched.finalidades.map(row => row.finalidade), ['ENTREGA']);
+        assert.notEqual(untouched.complemento, after.complemento);
+      });
+      await t.test('ENTREGA then CADASTRAL reconciles with canonical HTTP order and replays once', async () => {
+        const item = source('000043');
+        item.payload.finalidades.push({ finalidade: 'CADASTRAL', principal: false });
+        const original = structuredClone(item);
+        const before = await counts();
+        const first = await apply(item);
+        assert.equal(first.created, true);
+        assert.deepEqual(await apply(item), { id: first.id, created: false, updated: false });
+        assert.deepEqual(item, original);
+        assert.deepEqual(await counts(), { addresses: before.addresses + 1, maps: before.maps + 1, audits: before.audits + 1 });
+
+        // Dev headers identify the synthetic caller. Bind the restricted connection to this fixture's group.
+        const config = loadConfig({ NODE_ENV: 'test', ERP_ENV: 'dev', DATABASE_URL: url });
+        const { app } = createApp({ config, db, useMemory: false });
+        const server = createServer((req, res) => db.withTenantContext(ctx, () => app(req, res)));
+        server.listen(0, '127.0.0.1');
+        try {
+          await once(server, 'listening');
+          const address = server.address();
+          assert.ok(address && typeof address !== 'string');
+          const response = await fetch(`http://127.0.0.1:${address.port}/api/v1/clientes/${item.clienteId}/locais/${first.id}`, {
+            headers: { 'x-group-id': ctx.groupId, 'x-actor-id': ctx.actorId },
+          });
+          assert.equal(response.status, 200);
+          const { data } = await response.json();
+          assert.equal(data.legacy_id, '000043');
+          assert.deepEqual(data.finalidades.map((row: { finalidade: string; principal: boolean }) => ({ finalidade: row.finalidade, principal: row.principal })),
+            [...original.payload.finalidades].reverse());
+        } finally {
+          await new Promise<void>(resolve => server.close(() => resolve()));
+        }
+      });
+
+      await t.test('reconciliation rejects a changed principal or duplicate purpose and rolls back the patch', async () => {
+        const item = source('000044');
+        item.payload.finalidades.push({ finalidade: 'CADASTRAL', principal: false });
+        const first = await apply(item);
+        const before = await counts();
+        const { rows: [known] } = await f.admin.query(
+          'SELECT snapshot, payload_hash FROM pilot_worker_map WHERE group_id=$1 AND source_key=$2', [item.groupId, item.key]);
+        assert.equal(known.payload_hash, fingerprintEnderecoLegado(item.payload));
+        const delivery = item.payload.finalidades[0];
+        const patch = { complemento: 'SYNTHETIC PATCH' };
+        for (const finalidades of [
+          [{ ...delivery, principal: true }, item.payload.finalidades[1]],
+          [...item.payload.finalidades, delivery],
+        ]) {
+          const revision = { ...item, payload: { ...item.payload, ...patch, finalidades } };
+          await assert.rejects(persistirEnderecoClienteGrupoLegado(revision, {
+            transaction: factory(), allowUpdate: true, expectedFingerprint: item.fingerprint,
+            expectedSnapshot: fingerprintEnderecoLegado(known.snapshot), patch,
+          }), { code: 'LEGACY_ADDRESS_FIELD_RECONCILIATION_FAILED' });
+          assert.deepEqual(await counts(), before);
+          assert.deepEqual(await apply(item), { id: first.id, created: false, updated: false });
+        }
+      });
+
       await t.test('logical reversal and ledger are atomic; outside edits remain protected', async () => {
         const s = source(), first = await apply(s), transaction = factory();
         const before = await counts();
-        assert.equal((await persistirEnderecoClienteGrupoLegado(s, { transaction, action: 'revert' })).reverted, true);
+        const divergent = { ...s, payload: { ...s.payload, legacy_id: randomUUID() } };
+        const revert = { transaction, action: 'revert' as const };
+        await assert.rejects(persistirEnderecoClienteGrupoLegado(divergent, revert),
+          { code: 'LEGACY_ADDRESS_IDENTITY_CHANGED' });
+        assert.deepEqual(await counts(), before);
+        assert.equal((await persistirEnderecoClienteGrupoLegado(s, revert)).reverted, true);
         const map = (await f.admin.query<{ state: string; raw_source_json: unknown }>('SELECT state,raw_source_json FROM pilot_worker_map WHERE source_key=$1', [s.key])).rows[0];
         assert.equal(map.state, 'REVERTED'); assert.equal(fingerprintEnderecoLegado(map.raw_source_json), fingerprintEnderecoLegado(s.raw));
         assert.equal((await f.admin.query<{ ativo: boolean }>('SELECT ativo FROM cliente_locais WHERE id=$1', [first.id])).rows[0].ativo, false);
-        assert.equal((await persistirEnderecoClienteGrupoLegado(s, { transaction, action: 'revert' })).reverted, false);
+        assert.equal((await persistirEnderecoClienteGrupoLegado(s, revert)).reverted, false);
+        await assert.rejects(persistirEnderecoClienteGrupoLegado(divergent, revert),
+          { code: 'LEGACY_ADDRESS_IDENTITY_CHANGED' });
         const current = await counts(); assert.equal(current.addresses, before.addresses); assert.equal(current.audits, before.audits + 1);
         const edited = source(), created = await apply(edited);
         await f.admin.query("UPDATE cliente_locais SET numero='EXTERNAL' WHERE id=$1", [created.id]);
         await assert.rejects(persistirEnderecoClienteGrupoLegado(edited, { transaction: factory(), action: 'revert' }), /DESTINATION_CHANGED_OUTSIDE_BATCH/);
         assert.equal((await f.admin.query<{ state: string }>('SELECT state FROM pilot_worker_map WHERE source_key=$1', [edited.key])).rows[0].state, 'APPLIED');
+      });
+      await t.test('parent UUID casing preserves replay and reversal while legacy_id stays literal', async () => {
+        await f.admin.query('UPDATE clientes SET empresa_id=NULL WHERE id=$1', [ID.clientePjA]);
+        const before = await counts(), s = source('AbCd1234-aaaa-4aaa-8aaa-000000000042');
+        const upper = { ...s, clienteId: s.clienteId.toUpperCase() };
+        assert.notEqual(upper.clienteId, s.clienteId);
+        const first = await apply(s);
+        assert.equal(first.created, true);
+        assert.deepEqual(await persistirEnderecoClienteGrupoLegado(upper, { transaction: factory() }),
+          { id: first.id, created: false, updated: false });
+        const revert = { transaction: factory(), action: 'revert' as const };
+        const other = { ...s, clienteId: ID.clientePjA };
+        await assert.rejects(persistirEnderecoClienteGrupoLegado(other, revert), { code: 'WORKER_PARENT_CHANGED' });
+        const divergent = { ...upper, payload: { ...s.payload, legacy_id: s.payload.legacy_id.toLowerCase() } };
+        await assert.rejects(persistirEnderecoClienteGrupoLegado(divergent, revert), { code: 'LEGACY_ADDRESS_IDENTITY_CHANGED' });
+        const applied = { addresses: before.addresses + 1, maps: before.maps + 1, audits: before.audits + 1 };
+        assert.deepEqual(await counts(), applied);
+        const mixed = { ...s, clienteId: s.clienteId.replace('a', 'A') };
+        assert.equal((await persistirEnderecoClienteGrupoLegado(mixed, revert)).reverted, true);
+        assert.equal((await persistirEnderecoClienteGrupoLegado(upper, revert)).reverted, false);
+        await assert.rejects(persistirEnderecoClienteGrupoLegado(upper, { transaction: factory() }), { code: 'WORKER_RECORD_REVERTED' });
+        assert.deepEqual(await counts(), { ...applied, audits: applied.audits + 1 });
+        const result = await f.admin.query(`SELECT l.id, l.cliente_id, l.legacy_id, l.ativo, m.state, m.revision
+          FROM pilot_worker_map m JOIN cliente_locais l ON l.id=m.target_id AND l.cliente_id=m.cliente_id
+          WHERE m.group_id=$1 AND m.source_key=$2`, [s.groupId, s.key]);
+        assert.deepEqual(result.rows, [{ id: first.id, cliente_id: s.clienteId, legacy_id: s.payload.legacy_id,
+          ativo: false, state: 'REVERTED', revision: 1 }]);
       });
     } finally { await f.close(); }
   });

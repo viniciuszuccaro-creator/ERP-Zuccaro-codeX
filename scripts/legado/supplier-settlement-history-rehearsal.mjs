@@ -2,13 +2,39 @@ import { createHash } from 'node:crypto';
 
 const sha = bytes => createHash('sha256').update(bytes).digest('hex');
 const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
+const isUuid = value => typeof value === 'string' && uuid.test(value);
 const digest = /^[a-f0-9]{64}$/;
 const historyClass = 'BAIXA_HISTORICA_SEM_COMPROVANTE';
+const pgIntMax = 2_147_483_647;
 const entity = 'LegacySupplierSettlementHistory';
+
+// O cruzamento aprovado carrega o código literal e o UUID esperado, por Grupo.
+export async function verifySupplierHistoryLinks(q, groupId, links) {
+  if (typeof groupId !== 'string' || !uuid.test(groupId) || !Array.isArray(links) || !links.length
+      || links.some(link => !link || typeof link.sourceSystem !== 'string' || !link.sourceSystem.trim()
+        || typeof link.legacyCode !== 'string' || !link.legacyCode.trim()
+        || !isUuid(link.supplierId))) {
+    throw new Error('HISTORY_SUPPLIER_LINK_INVALID');
+  }
+  const identities = links.map(link => JSON.stringify([link.sourceSystem, link.legacyCode]));
+  if (new Set(identities).size !== identities.length) throw new Error('HISTORY_SUPPLIER_LINK_DUPLICATE');
+  const { rows } = await q.query(`SELECT i.ordinal::int AS ordinal, f.id::text AS "supplierId"
+    FROM jsonb_array_elements($2::jsonb) WITH ORDINALITY AS i(link, ordinal)
+    LEFT JOIN fornecedores f ON f.group_id=$1
+      AND f.source_system=i.link->>'sourceSystem'
+      AND f.codigo_legado=i.link->>'legacyCode'
+    ORDER BY i.ordinal`, [groupId, JSON.stringify(links)]);
+  if (rows.length !== links.length || rows.some((row, index) =>
+    row.ordinal !== index + 1 || !isUuid(row.supplierId)
+      || row.supplierId.toLowerCase() !== links[index].supplierId.toLowerCase())) {
+    throw new Error('HISTORY_SUPPLIER_LINK_MISMATCH');
+  }
+  return rows.length;
+}
 
 export function bindSupplierSettlementRehearsal({ db, audit, authorize, ctx, bytes, expectedSha, targetPin }) {
   if (sha(bytes) !== expectedSha || !db.withTenantContext || typeof authorize !== 'function'
-      || !uuid.test(ctx.actorId) || !uuid.test(ctx.groupId) || !uuid.test(ctx.empresaId)) {
+      || ![ctx.actorId, ctx.groupId, ctx.empresaId].every(id => typeof id === 'string' && uuid.test(id))) {
     throw new Error('HISTORY_SCOPE_OR_HASH');
   }
   const scope = Object.freeze({ ...ctx });
@@ -17,14 +43,32 @@ export function bindSupplierSettlementRehearsal({ db, audit, authorize, ctx, byt
       || m.createsPayable !== false || m.confirmsPayment !== false
       || m.destination?.groupId !== scope.groupId || !digest.test(m.sourceArchiveSha256)
       || !Array.isArray(m.rows) || m.rows.length !== m.count || !m.rows.length
-      || m.rows.some(r => !uuid.test(r.empresaId) || r.classe !== historyClass
+      || m.rows.some(r => !r || typeof r.empresaId !== 'string' || !uuid.test(r.empresaId)
+        || r.classe !== historyClass
         || ![r.relatorio, r.fornecedor, r.nota, r.dataBaixa].every(n => Number.isSafeInteger(n) && n > 0)
         || !/^([0-9A-F]{2}){1,25}$/.test(r.sequenciaHex)
         || typeof r.valor !== 'string' || !/^\d+(?:\.\d+)?$/.test(r.valor) || !/[1-9]/.test(r.valor))
       || new Set(m.rows.map(r => `${r.relatorio}:${r.sequenciaHex}`)).size !== m.rows.length) {
     throw new Error('HISTORY_INVALID_MANIFEST');
   }
-  const rows = m.rows.filter(r => r.empresaId === scope.empresaId);
+  // Compare UUID identity without changing manifest bytes, snapshots or the bound scope.
+  const companyId = scope.empresaId.toLowerCase();
+  const rows = m.rows.filter(r => r.empresaId.toLowerCase() === companyId);
+  const linksRequired = m.rows.some(row => Object.hasOwn(row, 'supplierLink'));
+  if (linksRequired) {
+    const byNativeSupplier = new Map();
+    for (const row of m.rows) {
+      const link = row.supplierLink;
+      if (!link || link.sourceSupplier !== row.fornecedor) throw new Error('HISTORY_SUPPLIER_LINK_COVERAGE');
+      if (!isUuid(link.supplierId)) throw new Error('HISTORY_SUPPLIER_LINK_INVALID');
+      const key = JSON.stringify([row.empresaId.toLowerCase(), row.fornecedor]);
+      const identity = JSON.stringify([link.sourceSystem, link.legacyCode, link.supplierId.toLowerCase()]);
+      if (byNativeSupplier.has(key) && byNativeSupplier.get(key) !== identity) {
+        throw new Error('HISTORY_SUPPLIER_LINK_MISMATCH');
+      }
+      byNativeSupplier.set(key, identity);
+    }
+  }
   if (!rows.length) throw new Error('HISTORY_COMPANY_NOT_PRESENT');
   const pin = { ...targetPin };
   const physicalKeys = ['cluster_id', 'database_oid', 'schema_oid'];
@@ -51,8 +95,18 @@ export function bindSupplierSettlementRehearsal({ db, audit, authorize, ctx, byt
           || physicalKeys.some(key => target[key] !== pin[key])) {
         throw new Error('HISTORY_REHEARSAL_DESTINATION_REQUIRED');
       }
-      await authorize(context, mode, q);
-      await q.query("SELECT pg_advisory_xact_lock(hashtext($1),hashtext($2))", [entity, scope.groupId]);
+      await authorize(context, mode === 'preflight' ? 'apply' : mode, q);
+      if (linksRequired) {
+        const links = new Map();
+        for (const { supplierLink } of block) {
+          const key = JSON.stringify([supplierLink.sourceSystem, supplierLink.legacyCode]);
+          if (links.has(key) && links.get(key).supplierId.toLowerCase() !== supplierLink.supplierId.toLowerCase()) {
+            throw new Error('HISTORY_SUPPLIER_LINK_MISMATCH');
+          }
+          links.set(key, supplierLink);
+        }
+        await verifySupplierHistoryLinks(q, scope.groupId, [...links.values()]);
+      }
       const args = [scope.groupId, scope.empresaId, m.sourceArchiveSha256, expectedSha, JSON.stringify(block)];
       const input = `WITH input AS (SELECT r, (r->>'relatorio')::int rel, r->>'sequenciaHex' seq
         FROM jsonb_array_elements($5::jsonb) AS r)`;
@@ -62,6 +116,15 @@ export function bindSupplierSettlementRehearsal({ db, audit, authorize, ctx, byt
       const reconcile = () => q.query(`${input}
         SELECT count(*)::int AS n, count(*) FILTER (WHERE h.archived)::int AS archived
         FROM input i JOIN legacy_supplier_settlement_history h ON ${match} AND ${exact}`, args);
+      if (mode === 'preflight') {
+        const { rows: [state] } = await q.query(`${input}
+          SELECT count(*) FILTER (WHERE ${exact} AND NOT h.archived)::int AS existing,
+            count(*)::int AS occupied
+          FROM input i JOIN legacy_supplier_settlement_history h ON ${match}`, args);
+        if (state.occupied !== state.existing) throw new Error('HISTORY_CONFLICT_OR_ARCHIVED');
+        return state.existing;
+      }
+      await q.query("SELECT pg_advisory_xact_lock(hashtext($1),hashtext($2))", [entity, scope.groupId]);
       let changed;
       if (mode === 'apply') {
         changed = (await q.query(`${input} INSERT INTO legacy_supplier_settlement_history
@@ -81,18 +144,27 @@ export function bindSupplierSettlementRehearsal({ db, audit, authorize, ctx, byt
       if (changed) await audit.append({ ...context, entity, action: mode === 'apply' ? 'create' : 'inactivate',
         afterData: { manifestSha256: expectedSha, count: changed, archived: mode === 'reverse' } }, q);
       return changed;
-    }));
+    }, mode === 'preflight' ? { readOnlySnapshot: true } : undefined));
   }
   return async ({ mode, batchSize = 1000, onCommitted = () => {} }) => {
-    if (!['apply', 'reverse'].includes(mode) || !Number.isInteger(batchSize) || batchSize < 1 || batchSize > 1000) {
+    if (!['apply', 'reverse', 'preflight'].includes(mode) || !Number.isInteger(batchSize) || batchSize < 1 || batchSize > 1000) {
       throw new Error('HISTORY_INVALID_RUN_OPTIONS');
     }
-    let changed = 0;
+    // A reversão de lotes antigos parcialmente aplicados precisa do manifesto original.
+    if (mode !== 'reverse' && m.rows.some(r =>
+      [r.relatorio, r.fornecedor, r.nota, r.dataBaixa].some(n => n > pgIntMax))) {
+      throw new Error('HISTORY_INVALID_MANIFEST');
+    }
+    if (mode === 'preflight' && !linksRequired) throw new Error('HISTORY_SUPPLIER_LINK_COVERAGE');
+    let total = 0;
     for (let offset = 0; offset < rows.length; offset += batchSize) {
       const count = await transact(mode, rows.slice(offset, offset + batchSize));
-      changed += count;
-      await onCommitted({ offset, changed: count });
+      total += count;
+      if (mode !== 'preflight') await onCommitted({ offset, changed: count });
     }
-    return { processed: rows.length, changed };
+    if (mode === 'preflight') {
+      return { processed: rows.length, existing: total, pending: rows.length - total };
+    }
+    return { processed: rows.length, changed: total };
   };
 }

@@ -563,6 +563,9 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
 
       const payload = buildPayload(data);
       if (isHttpBackendMode) {
+        if (clienteBoundId && data.status === 'Inativo' && cliente?.status !== 'Inativo') {
+          payload.ativo = false;
+        }
         const documentField = data.tipo === 'Pessoa Física' ? 'cpf' : data.tipo === 'Pessoa Jurídica' ? 'cnpj' : null;
         // The visible edited field owns the document; the hydrated alias may be stale.
         if (documentField && typeof data[documentField] === 'string') {
@@ -1743,6 +1746,22 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
                   </>
                 )}
 
+                {isHttpBackendMode && (
+                  <section className="col-span-2 space-y-2 border-t pt-4" aria-labelledby="cliente-endereco-cadastral">
+                    <h3 id="cliente-endereco-cadastral" className="font-semibold">Endereço cadastral</h3>
+                    {locaisViewForUi.filter(local => local._finalidades?.includes('CADASTRAL')
+                      || (locaisDraftOwnedRef.current && local.tipo_endereco === 'Cadastral')).map((local, index) => (
+                      <address key={local.id ?? index} className="text-sm not-italic">
+                        {[local.logradouro, local.numero, local.complemento, local.bairro, local.cidade, local.estado, local.cep]
+                          .filter(Boolean).join(', ') || local.apelido || 'Endereço incompleto'}
+                      </address>
+                    ))}
+                    <Button type="button" variant="outline" onClick={() => setActiveTab('enderecos')}>
+                      Abrir endereços do cliente
+                    </Button>
+                  </section>
+                )}
+
                 <div className="col-span-2 pt-4 border-t">
                   {isHttpBackendMode ? (
                     <p className="text-xs text-slate-600 mb-2" data-block="fiscal-cliente-local-canonico" role="note">
@@ -2071,12 +2090,12 @@ export default function CadastroClienteCompleto({ cliente: clienteProp, item, da
             <TabsContent value="enderecos" className="m-0 mt-4" data-cadastro-commit="draft">
               {formData.locais_entrega === undefined && Array.isArray(locaisHttpView) && locaisHttpView.length > 0 && (
                 <p className="mb-2 text-xs text-slate-600" data-fonte="cliente-locais-http" role="status">
-                  Endereços lidos de cliente_locais (canônico). Editar assume o rascunho;
-                  ao Salvar, grava via `/locais` (não no MASTER). Entrega ≠ cadastral.
+                  Edite o local pela finalidade cadastrada. As alterações são gravadas ao salvar o cliente.
                 </p>
               )}
               <GerenciarEnderecosClienteForm
                 enderecos={locaisViewForUi}
+                title={isHttpBackendMode ? "Endereços do cliente" : undefined}
                 onChange={applyEnderecosDraft}
                 commitMode="draft"
                 assertScopeCurrent={assertFormScopeCurrent}

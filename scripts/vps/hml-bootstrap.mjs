@@ -280,6 +280,14 @@ export async function preflightHml(db, expected) {
   });
 }
 
+export function readPackagedFornecedorMode(apiRoot, releaseSha) {
+  const marker = path.join(apiRoot, 'fornecedor-read.json');
+  if (!fs.existsSync(marker)) return false;
+  const value = JSON.parse(fs.readFileSync(marker, 'utf8'));
+  assert.deepEqual(value, { sha: releaseSha }, 'HML_FORNECEDOR_RELEASE_MISMATCH');
+  return true;
+}
+
 export async function startHml(file, apiRoot) {
   const source = readHmlConfig(file);
   const { loadConfig } = await import(pathToFileURL(path.join(apiRoot, 'dist/config/env.js')));
@@ -288,7 +296,8 @@ export async function startHml(file, apiRoot) {
   const config = loadConfig({ NODE_ENV: 'production', ERP_ENV: 'hml', ERP_AUTH_MODE: 'supabase_user',
     REQUIRE_DATABASE: 'true', ENABLE_TENANT_CONTEXT: 'true', DATABASE_URL: source.databaseUrl,
     AUTH_DATABASE_URL: source.databaseUrl, ...source.provider, APP_VERSION: source.sha, CORS_ORIGINS: source.origin,
-    ENABLE_PEDIDO_FINANCEIRO_HML: String(source.enablePedidoFinanceiro === true) });
+    ENABLE_PEDIDO_FINANCEIRO_HML: String(source.enablePedidoFinanceiro === true),
+    ENABLE_FORNECEDOR_HTTP_READ_ONLY: String(readPackagedFornecedorMode(apiRoot, source.sha)) });
   const clients = await createRuntimeDbClients(config);
   const originalFetch = globalThis.fetch;
   try {

@@ -57,7 +57,7 @@ const row = () => ({ id: 'o-1', numero: '1', status: 'EM_ABERTO', cliente_empres
 
 // Executa o componente real com hooks deterministas e transporte controlado.
 // As policies e os pickers continuam sendo as implementacoes de producao.
-async function mount() {
+async function mount({ validConversionCliente = true } = {}) {
   const source = await readFile(new URL('../src/components/comercial/OrcamentosTab.jsx', import.meta.url), 'utf8');
   const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.React } }).outputText;
   const state = []; const effects = []; const scheduled = []; let slot = 0;
@@ -80,7 +80,12 @@ async function mount() {
     '@tanstack/react-query': { useQueryClient: () => ({ invalidateQueries: (key) => invalidations.push(key) }),
       useQuery: ({ queryKey,...options }) => (plans.push({queryKey,...options}),queries.push(queryKey), queryKey[0] === 'orcamentos-http')
         ? { data: { data: [current], meta: { total: 1 } } }
-        : { data: { clientesEmpresa: [], clientes: [], condicoes: [], produtos: [], unidades: [], tabelas: [] } },
+        : queryKey[0] === 'orcamento-conversao-cliente' && queryKey.at(-1)
+          ? validConversionCliente ? { isSuccess: true, data: {
+            clientes: [{ id: 'c-1', nome: 'Cliente Sintético', ativo: true }],
+            clientesEmpresa: [{ cliente_id: 'c-1', situacao_comercial: 'ATIVO' }],
+          } } : { isError: true }
+          : { data: { clientesEmpresa: [], clientes: [], condicoes: [{ id: 'cp-1', nome: 'PIX' }], produtos: [], unidades: [], tabelas: [] } },
       // #414: hidratação por linha usa useQueries; mock não executa queryFn.
       useQueries: ({ queries: batch = [] } = {}) => {
         for (const item of batch) {
@@ -98,10 +103,12 @@ async function mount() {
         list: (...args) => request('listPedidos', getScope(), args), get: (...args) => request('getPedido', getScope(), args) },
     }) },
     './comercialProposalFixture':proposalFixture,'./OrcamentoProposalAside':{__esModule:true,default:'OrcamentoProposalAside'},
-    './ValidadorEstoquePedido':{__esModule:true,default:'ValidadorEstoquePedido'},
+    './PainelValidacaoFechamento':{__esModule:true,default:'PainelValidacaoFechamento'},
+    './centralFechamentoValidacao.js': await import('../src/components/comercial/centralFechamentoValidacao.js'),
+    './ValidadorEstoquePedido':{__esModule:true,default:'ValidadorEstoquePedido',conversionStockOkFromAvailability: () => true},
     './SeletorEnderecoEntregaPedido':{__esModule:true,default:'SeletorEnderecoEntregaPedido'},
     './centralVendas360Layout': await import('../src/components/comercial/centralVendas360Layout.js'),
-    './orcamentoUiPolicy': policy, './pedidoUiPolicy': pedidoPolicy, './comercialMasterPicker': picker,
+    './orcamentoUiPolicy': policy, './pedidoUiPolicy': pedidoPolicy, './pedidoCache.js': await import('../src/components/comercial/pedidoCache.js'), './comercialMasterPicker': picker,
     './centralCliente360Navigation': navigation,
     sonner: { toast: Object.fromEntries(['error', 'success', 'message', 'info'].map((kind) => [kind, (text) => messages.push({ kind, text })])) },
     '@/components/lib/exportacaoPDF': { gerarPDFOrcamento: () => true },
@@ -125,6 +132,41 @@ async function mount() {
     find, nodes, setSession: (scope) => { active = scope; }, setProps: (scope) => { props = scope; },
     revoke: () => { permission = false; }, setPermission: (rule) => { permissionRule = rule; }, setRecord: (record) => { current = record; } };
 }
+
+test('Central real: retirada em 3Z com sessão estável envia uma conversão', async () => {
+  const h = await mount();
+  const scope = { ...tresZ, token: 'synthetic-3z-session' };
+  h.setSession(scope);
+  h.setProps({ ...tresZ, sessionToken: scope.token, centralLayout: true, selectedCentralId: 'o-1' });
+  h.render(); h.render();
+  await h.find(n => n.props['data-action'] === 'central360-fechar-orcamento').props.onClick();
+  await flush(); h.render();
+  const dialog = () => h.nodes().find(n => n.type === 'Dialog' && n.props.open);
+  assert.ok(dialog());
+  h.nodes().filter(n => n.type === 'Select' && n.props.value === 'ENTREGA').at(-1).props.onValueChange('RETIRADA');
+  h.render();
+  h.nodes().filter(n => n.type === 'Input' && n.props.type === 'date').at(-1)
+    .props.onChange({ target: { value: '2027-02-01' } });
+  h.render();
+  const confirm = h.find(n => n.props['data-action'] === 'orcamento-converter-pedido');
+  assert.equal(confirm.props.disabled, false);
+  const response = deferred();
+  h.pending.convert = response;
+  const completion = confirm.props.onClick();
+  await confirm.props.onClick();
+  const calls = h.calls.filter(call => call.method === 'convert');
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].scope.empresaId, '3z');
+  assert.equal(calls[0].scope.token, scope.token);
+  assert.equal(calls[0].args[0], 'o-1');
+  assert.equal(calls[0].args[1].tipo_operacao, 'RETIRADA');
+  assert.equal(Object.hasOwn(calls[0].args[1], 'cliente_local_id'), false);
+  response.resolve({ id: 'synthetic-order' });
+  await completion;
+  h.render();
+  assert.equal(dialog(), undefined);
+  assert.equal(h.messages.filter(message => message.kind === 'success').length, 1);
+});
 
 test('Central real: fechamento fast-path nao rearma documento apos contexto ou sessao mudar', async () => {
   const original = { ...cpa, token: 'synthetic-session-a' };
@@ -205,7 +247,12 @@ test('Orcamento real: cancelar/converter bloqueiam clique duplo e callback tardi
       h.render(); click = h.button('Confirmar fechamento').props.onClick; }
     const result = click(); click(); assert.equal(h.calls.filter((c) => c.method === method).length, 1);
     h.setSession(tresZ); h.pending[method].resolve(row()); await result; await flush();
-    assert.equal(h.invalidations.length, 0); assert.equal(h.messages.filter((m) => m.kind === 'success').length, 0);
+    // A resposta tardia não pode operar na 3Z nem reabrir a tela da CPA.
+    assert.deepEqual(h.invalidations, method === 'convert' ? [
+      {queryKey:['pedidos-http','g','cpa','u'],refetchType:'none'},
+      {queryKey:['pedidos-http','g',null,'u','resumo-comercial','grupo'],refetchType:'none'},
+    ] : []);
+    assert.equal(h.messages.filter((m) => m.kind === 'success').length, 0);
   }
 });
 
@@ -342,4 +389,20 @@ test('347 entrar ou sair da proposta invalida callbacks antigos sem alterar o or
   const h=await mount();h.title('Editar').props.onClick();h.render();const captured=h.button('Salvar orçamento').props.onClick;
   h.setProps({...cpa,proposalMode:true});h.render();await captured();assert.equal(h.calls.length,0);
   h.setProps({...cpa,proposalMode:false});h.render();h.render();h.title('Editar').props.onClick();h.render();await h.button('Salvar orçamento').props.onClick();assert.equal(h.calls.length,1);
+});
+
+test('Fechar orçamento: vínculo canônico indisponível bloqueia também o callback com data e retirada', async () => {
+  const h = await mount({ validConversionCliente: false });
+  h.setProps({ ...cpa, centralLayout: true, selectedCentralId: 'o-1' });
+  h.render(); h.render();
+  await h.find(n => n.props['data-action'] === 'central360-fechar-orcamento').props.onClick();
+  await flush(); h.render();
+  h.nodes().filter(n => n.type === 'Select' && n.props.value === 'ENTREGA').at(-1).props.onValueChange('RETIRADA');
+  h.render();
+  h.nodes().filter(n => n.type === 'Input' && n.props.type === 'date').at(-1).props.onChange({ target: { value: '2027-01-31' } });
+  h.render();
+  const confirm = h.find(n => n.props['data-action'] === 'orcamento-converter-pedido');
+  assert.equal(confirm.props.disabled, true);
+  await confirm.props.onClick();
+  assert.equal(h.calls.filter(c => c.method === 'convert').length, 0);
 });
