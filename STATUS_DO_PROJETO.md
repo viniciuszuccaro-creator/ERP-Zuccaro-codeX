@@ -19003,3 +19003,45 @@ Correção no existente: `mapRegiaoToForm` + versão `updated_at ?? updated_date
 Próximo independente (sem esperar leitores): continua matriz — HistóricoProdutos ainda `filterInContext("Pedido")` em HTTP; OperadorCaixa/CondicaoComercialForm sem reopen canônico. Coordenar leitores com Codex quando publicar.
 (Atualizado 2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #474
+
+## Notas preservadas da PR #474
+## CURSOR — VIGENTE (Romaneio PDF wire) (2026-11-02 America/Sao_Paulo)
+| **Branch / PR** | `cursor/expedicao-romaneio-pdf-wire-392b` = **#474** |
+| **Base** | #472 tip `59e4aa50` (CI SUCCESS) |
+| **CI tip** | `9cb9b9ef` **SUCCESS 3/3** |
+| **Pacote** | RomaneioImpressao "Baixar PDF" → `gerarPDFRomaneio` existente |
+| **Classificação** | funcionalidade recuperada · registros NÃO · `exportacaoPDF` pin intacto |
+| **Nota matriz** | Limite/Duplicatas CentralAprovacoes = stub também no integra-novo@3c5788e2 |
+| Fora | merge · deploy · VPS · jsPDF novo · alterar pin exportacaoPDF |
+**Próximo:** `@codex review` #474 · #473 typecheck tip `fe4332f98` · #471 limpo.
+## CURSOR — VIGENTE (logística ID técnico residual) (2026-11-02 America/Sao_Paulo)
+| **Branch / PR** | `cursor/cadastros-logistica-id-tecnico-sky-392b` (nova) |
+| **Base** | #469 tip `058650a1` |
+| **Pacote** | ID técnico Banco/Transportadora/Motorista/Veiculo/UnidadeMedida (sky já presente) |
+| **Preservado** | código registro · reopen · Completos · #462 reopen Banco |
+| **≠** | recuperação de registros · seed/legado · #452 tip antigo (flake CRM) |
+| **#401 tip** | `b888b2c0` CI SUCCESS (reconfirmado) |
+**Próximo:** CI+Codex deste tip · #471 pin `5c06aa53` em paralelo.
+## CURSOR — VIGENTE (unificação overlaps Form/Completo) (2026-11-02 America/Sao_Paulo)
+| **Branch / PR** | `cursor/cadastros-overlaps-cliente-form-392b` = **#469** |
+| **HEAD tip** | `b47bfcdf` — docs CI SUCCESS (código `8f50540f` BOM+pin) |
+| **CI SUCCESS tip** | `b47bfcdf` 3/3 — [41481679969](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/41481679969) / [41481667440](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/41481667440) |
+| **Parecer Codex** | tip código `8f50540f` limpo · tip Cliente `37ffef9a` limpo · #401 Contatos limpo `b888b2c0` |
+| **Canônico** | Cliente → `CadastroClienteCompleto` · Representante → `RepresentanteFormCompleto` · TabelaPreco → `TabelaPrecoFormCompleto` · FormaPagamento → `FormaPagamentoFormCompleto` · Pedido (Comercial) → `PedidoFormCompleto` |
+| **Preservado (não apagar)** | Forms simples marcados NÃO-CANÔNICO · Funil×3 / Separacao×IA keep-both |
+| **C360 proposta** | canvas densificação + `docs/evidence/c360-proposta-densificacao-20261102.txt` |
+| **#401 tip** | `b888b2c0` CI SUCCESS 3/3 — Contatos assertScope: **Codex limpo** (2026-11-02 13:07 BRT, `has_any_findings: false`) |
+| **Prévia Codespace** | BLOCKED neste agente — `gh codespace` HTTP 403 |
+| **Dados desaparecidos** | BLOCKED — fonte pré-perda não identificada (sem seed/legado) |
+| Fora | merge main · deploy · VPS · delete · dados legado/seed |
+**Próximo:** CI+Codex #469 `f14cde57` · residual C360 no canônico (após aceite proposta) · Empresa Completo+windowMode (#463 sky separado) · Funil/Separação keep-both.
+| **HEAD docs** | `b888b2c0` — STATUS + P1 assertScopeCurrent |
+| **Código runtime prévio** | `ae4fdc86f` P2 · `dbbee42ea` P1 · `749bc0201` stage54 · `e340e170` assertScope |
+| **CI SUCCESS tip** | `b888b2c0` 3/3 — própria do SHA |
+| **Parecer Codex P1+P2** | tip `70a333197` limpo /6548107136 (deltas Contatos pós-parecer) |
+| **Composto aceito** | `075fc2260` = FF #446+#453+#454+pedido-detail |
+| **Branch / PR** | `cursor/composicao-397-342-prep-392b` = **#401** |
+| **Preservado** | Contatos/contagens · `src/api` · `server/src` · RBAC · aceites sessão/tabela/late/duplo-clique |
+**Próximo:** `@codex review` · fold seletivo sky #455–#468.
