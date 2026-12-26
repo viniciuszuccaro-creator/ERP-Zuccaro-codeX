@@ -4,10 +4,13 @@ import { cva } from "class-variance-authority";
 
 import { cn } from "@/lib/utils"
 import { base44 } from "@/api/base44Client";
+import { resolveErpAuthSessionToken } from "@/api/httpApiClient";
 import { toast } from "sonner";
 import usePermissions from "@/components/lib/usePermissions";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { buildSensitiveGuardRequest, getSensitiveGuardState, isSensitiveGuardAllowed } from "@/components/lib/sensitiveActionGuardPolicy";
+import { buildSensitiveGuardRequest } from "@/components/lib/sensitiveActionGuardPolicy";
+
+import { consultarAcaoSensivel } from "@/components/lib/consultarAcaoSensivel";
 
 const buttonVariants = cva(
   "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
@@ -54,7 +57,10 @@ const buttonVariants = cva(
 /** @type {React.ForwardRefExoticComponent<ButtonProps & React.RefAttributes<HTMLButtonElement>>} */
 const Button = React.forwardRef(({ className, variant, size, asChild = false, ...props }, ref) => {
   const Comp = asChild ? Slot : "button";
-  const { hasPermissionKey } = usePermissions();
+  const { hasPermissionKey, user, perfilAcesso, isLoading } = usePermissions();
+  const guardIdentity = React.useMemo(() => ({ user, perfilAcesso, isLoading }), [user, perfilAcesso, isLoading]);
+  const guardIdentityRef = React.useRef(guardIdentity);
+  guardIdentityRef.current = guardIdentity;
   const perm = props?.['data-permission'];
   let isAllowed = true;
   if (perm) {
@@ -93,7 +99,7 @@ const Button = React.forwardRef(({ className, variant, size, asChild = false, ..
     <Comp
       className={cn(buttonVariants({ variant, size, className }))}
       ref={ref}
-      {...withUIAudit(passProps)}
+      {...withUIAudit(passProps, guardIdentityRef)}
     />
   );
 })
@@ -102,43 +108,35 @@ Button.displayName = "Button"
 import { uiAuditWrap } from "@/components/lib/uiAudit";
 
 // HOC to wrap onClick with audit (non-invasive)
-function withUIAudit(props) {
+function withUIAudit(props, guardIdentityRef) {
   // Política híbrida: só bloquear ações sensíveis (data-sensitive ou perm); demais apenas auditar
   const isSensitive = !!(props?.__sensitive || props?.__perm);
 
-  // Reuso de cache/dedupe global do entityGuard (se existir)
-  const { cache: __guardCache, inflight: __guardInflight } = getSensitiveGuardState();
-  const GUARD_TTL_MS = 120_000;
+  const buildRequest = () => buildSensitiveGuardRequest({
+    permission: props?.__perm,
+    actionName: props?.['data-action'],
+    path: typeof window !== 'undefined' ? window.location.pathname : '',
+    storage: typeof window !== 'undefined' ? window.localStorage : null,
+    groupId: props?.__groupId || props?.['data-group-id'] || null,
+    empresaId: props?.__empresaId || props?.['data-empresa-id'] || null,
+    scopeType: props?.__scopeType || props?.['data-scope-type'] || null,
+  });
   const wrapIfDenied = (onClick) => async (e) => {
     if (isSensitive) {
-      const request = buildSensitiveGuardRequest({
-        permission: props?.__perm,
-        actionName: props?.['data-action'],
-        path: typeof window !== 'undefined' ? window.location.pathname : '',
-        storage: typeof window !== 'undefined' ? window.localStorage : null,
-        groupId: props?.__groupId || props?.['data-group-id'] || null,
-        empresaId: props?.__empresaId || props?.['data-empresa-id'] || null,
-        scopeType: props?.__scopeType || props?.['data-scope-type'] || null,
-      });
-      let allowed = false;
-
-      if (request.valid) {
-        const cached = __guardCache.get(request.key);
-        if (cached && Date.now() - cached.ts < GUARD_TTL_MS) {
-          allowed = cached.allowed === true;
-        } else {
-          let pending = __guardInflight.get(request.key);
-          if (!pending) {
-            pending = base44.functions.invoke('entityGuard', request.payload)
-              .then((response) => isSensitiveGuardAllowed(response))
-              .catch(() => false);
-            __guardInflight.set(request.key, pending);
-          }
-          allowed = await pending;
-          __guardCache.set(request.key, { allowed, ts: Date.now() });
-          __guardInflight.delete(request.key);
-        }
-      }
+      const request = buildRequest();
+      const identity = guardIdentityRef.current;
+      const token = resolveErpAuthSessionToken();
+      const allowed = await consultarAcaoSensivel(
+        request,
+        (payload) => base44.functions.invoke('entityGuard', payload),
+        () => {
+          const current = buildRequest();
+          return !identity.isLoading && identity === guardIdentityRef.current
+            && token === resolveErpAuthSessionToken()
+            && request.payload.scope_type === current.payload.scope_type
+            && request.key === current.key;
+        },
+      );
 
       if (!allowed) {
         e?.preventDefault?.();
