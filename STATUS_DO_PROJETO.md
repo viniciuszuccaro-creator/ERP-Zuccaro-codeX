@@ -19003,3 +19003,17 @@ Correção no existente: `mapRegiaoToForm` + versão `updated_at ?? updated_date
 Próximo independente (sem esperar leitores): continua matriz — HistóricoProdutos ainda `filterInContext("Pedido")` em HTTP; OperadorCaixa/CondicaoComercialForm sem reopen canônico. Coordenar leitores com Codex quando publicar.
 (Atualizado 2026-10-26 18:14 America/Sao_Paulo)
 ## CODEX — tip PR342 `b5cb34e1` (preservado na composição isolada)
+
+## Notas preservadas da PR #482
+
+## Notas preservadas da PR #482
+## CURSOR — VIGENTE (Pedido/Ações uniqueKey anti-duplicata) (2026-11-04 America/Sao_Paulo)
+| **Candidata #401** | tip **`b888b2c00`** · CI **5684** SUCCESS |
+| **PRs verdes** | #476–#**482** CI SUCCESS (não reabrir aceites) |
+| **Este pacote** | tip **`6b463436c`** CI SUCCESS — uniqueKey Pedido/Ações |
+| **Paralelo** | #481 KPI tip **`21c3655c4`** / docs `6a20d30df` CI SUCCESS |
+| **Evidência** | `docs/evidence/c360-pedido-uniquekey-20261104.txt` |
+| Classificação | navegação anti-duplicata · registros intocados |
+| Fora | PedidosTab hash-pin · Historico HTTP fold Codex · merge/deploy · seed · Base44 |
+**Homolog privada:** #475 gates — Base44/Codespace BLOCKED; sem dados reais em CI.
+**Próximo indep.:** cadastros/C360 residual fora reservas · CentralAprovacoes limite/duplicatas placeholder · sem port #441.
