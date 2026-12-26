@@ -133,6 +133,14 @@ const reviewedPresentationHunks = {
     ...['fornecedor', 'condicao_pagamento', 'forma_pagamento']
       .map(field => [' id="' + field + '">', '>']),
   ],
+  'src/components/estoque/RelatoriosEstoque.jsx': [
+    ['Falha ao auditar relatórios de estoque:', 'Falha ao auditar relatorios de estoque:'],
+    ['confirme permissão para visualizar relatórios de estoque.', 'confirme permissao para visualizar relatorios de estoque.'],
+    ['linhas do relatório de estoque (${tipo})', 'linhas do relatorio de estoque (${tipo})'],
+    ...['', ' (2)', ' (3)'].map(suffix => ['<Table aria-label="Tabela de relatórios de estoque' + suffix + '">', '<Table>']),
+    [' aria-label="Abas de relatórios de estoque"', ''],
+    [' role="status" aria-live="polite">Nenhum item parado!</p>', '>Nenhum item parado!</p>'],
+  ],
 };
 
 const fixtures=JSON.parse(readOrganizacionalSource('tests/fixtures/date-arithmetic-stage21.json','utf8'));
