@@ -29,6 +29,25 @@ for(const fixture of fixtures) test(`${fixture.file}: exact timestamp edits pres
   source=metricReportRemainder(fixture.file,boletoSourceRemainder(fixture.file,source));
   if(fixture.file==='src/components/rh/PontoTab.jsx')source=partialInputRemainder(fixture.file,source);
   if(fixture.file==='src/components/financeiro/contas-receber/TabelaReceber.jsx') source=consumerWindowRemainder(fixture.file,source);
+  if (fixture.file === 'src/components/expedicao/DetalhesEntregaView.jsx') {
+    const localizedLabels = [
+      ['Seu perfil não tem permissão para alterar entregas.', 'Seu perfil nao tem permissao para alterar entregas.'],
+      ['>Observações</Label>', '>Observacoes</Label>'],
+      [' role="status" aria-live="polite">Nenhum histórico disponível</p>', '>Nenhum historico disponivel</p>'],
+      [' role="status" aria-live="polite">Nenhuma notificacao enviada</p>', '>Nenhuma notificacao enviada</p>'],
+      [' aria-label="Abas de detalhes da entrega"', ''],
+      ['Selecione contexto válido e confirme permissão para alterar a entrega.', 'Selecione contexto valido e confirme permissao para alterar a entrega.'],
+      ['Sem permissão para registrar ocorrência.', 'Sem permissao para registrar ocorrencia.'],
+      ['Ocorrência exige motivo.', 'Ocorrencia exige motivo.'],
+      ['Quantidade entregue obrigatória na entrega parcial.', 'Quantidade entregue obrigatoria na entrega parcial.'],
+      ['>Informações</TabsTrigger>', '>Informacoes</TabsTrigger>'],
+      ['                Iniciar Separação', '                Iniciar Separacao'],
+    ];
+    for (const [current, historical] of localizedLabels) {
+      assert.equal(source.split(current).length - 1, 1, 'Localized delivery label occurrence count');
+      source = source.replace(current, historical);
+    }
+  }
   const ast=ts.createSourceFile(fixture.file,source,ts.ScriptTarget.Latest,true,ts.ScriptKind.JSX);
   assert.equal(ast.parseDiagnostics.length,0);
   const replacements=new Map();
