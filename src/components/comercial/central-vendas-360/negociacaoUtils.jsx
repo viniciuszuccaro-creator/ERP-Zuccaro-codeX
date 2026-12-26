@@ -174,16 +174,19 @@ export function proximaAcao(negociacao) {
   return negociacao.situacao;
 }
 
+const MICROS = 1_000_000;
+
+export function recalcularTotalItem(item) {
+  const bruto = numero(item.quantidade) * numero(item.valor_unitario);
+  return Math.round(bruto * (1 - numero(item.desconto_percentual) / 100) * MICROS) / MICROS;
+}
+
 export function totalizarItens(itens = []) {
-  return itens.reduce(
-    (acc, item) => {
-      const bruto = numero(item.quantidade) * numero(item.valor_unitario);
-      const desconto = (bruto * numero(item.desconto_percentual)) / 100;
-      acc.produtos += bruto;
-      acc.desconto += desconto;
-      acc.total += bruto - desconto;
-      return acc;
-    },
-    { produtos: 0, desconto: 0, frete: 0, total: 0 }
-  );
+  let produtos = 0;
+  let total = 0;
+  for (const item of itens) {
+    produtos += Math.round(numero(item.quantidade) * numero(item.valor_unitario) * MICROS);
+    total += Math.round(numero(item.valor_total ?? recalcularTotalItem(item)) * MICROS);
+  }
+  return { produtos: produtos / MICROS, desconto: (produtos - total) / MICROS, frete: 0, total: total / MICROS };
 }

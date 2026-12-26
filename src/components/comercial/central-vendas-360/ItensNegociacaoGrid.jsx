@@ -5,7 +5,7 @@ import useSaldosItensPedido from '@/components/comercial/central-vendas-360/useS
 import SaldoItemNegociacao from '@/components/comercial/central-vendas-360/SaldoItemNegociacao';
 import { Button } from '@/components/ui/button';
 import ItemNegociacaoLinha from '@/components/comercial/central-vendas-360/ItemNegociacaoLinha';
-import { brl, totalizarItens } from '@/components/comercial/central-vendas-360/negociacaoUtils';
+import { brl, recalcularTotalItem, totalizarItens } from '@/components/comercial/central-vendas-360/negociacaoUtils';
 
 export default function ItensNegociacaoGrid({ itens = [], setItens, editavel, permiteDesconto = true, pedido }) {
   const [mostrarSaldos, setMostrarSaldos] = useState(false);
@@ -13,7 +13,10 @@ export default function ItensNegociacaoGrid({ itens = [], setItens, editavel, pe
   const alterar = (id, campo, valor) => setItens((atual) => atual.map((item) => {
     if (item.id !== id) return item;
     const novo = { ...item, [campo]: valor };
-    return { ...novo, valor_total: Number(novo.quantidade || 0) * Number(novo.valor_unitario || 0) * (1 - Number(novo.desconto_percentual || 0) / 100) };
+    if (['quantidade', 'valor_unitario', 'desconto_percentual'].includes(campo)) {
+      novo.valor_total = recalcularTotalItem(novo);
+    }
+    return novo;
   }));
   const novoId = () => (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2, 9)}`);
   const incluir = (tipo) => setItens((atual) => [...atual, { id: `novo-${novoId()}`, produto_id: null, descricao: '', quantidade: 1, unidade: 'UN', valor_unitario: 0, desconto_percentual: 0, valor_total: 0, tipo }]);

@@ -28,7 +28,7 @@ test('central-vendas-360 mesa, grid, tabela, rodape e validacao renderizam em Ch
     import { createRoot } from 'react-dom/client';
     import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
     import { UserProvider } from '@/components/lib/UserContext';
-    import { orcamentoParaNegociacao } from '@/components/comercial/central-vendas-360/negociacaoUtils';
+    import { orcamentoParaNegociacao, recalcularTotalItem, totalizarItens } from '@/components/comercial/central-vendas-360/negociacaoUtils';
     import ItensNegociacaoGrid from '@/components/comercial/central-vendas-360/ItensNegociacaoGrid';
     import NovaNegociacaoDialog from '@/components/comercial/central-vendas-360/NovaNegociacaoDialog';
     import PainelValidacaoFechamento from '@/components/comercial/central-vendas-360/PainelValidacaoFechamento';
@@ -57,6 +57,12 @@ test('central-vendas-360 mesa, grid, tabela, rodape e validacao renderizam em Ch
       ],
     });
 
+    const fracionado = orcamentoParaNegociacao({ itens: [
+      { descricao: 'Item fracionado', quantidade: '2.500000', preco_unitario: '3.330000', total: '7.325000', desconto: '1.000000' },
+    ] }).itens[0];
+    const editado = { ...fracionado, quantidade: 5 };
+    editado.valor_total = recalcularTotalItem(editado);
+
     function App() {
       const [itens, setItens] = useState(negOrc.itens);
       useEffect(() => {
@@ -65,6 +71,7 @@ test('central-vendas-360 mesa, grid, tabela, rodape e validacao renderizam em Ch
 
       return (
         <div id="v360-mesa-root" className="p-4 space-y-4">
+          <div id="fracao">{fracionado.valor_total}|{totalizarItens([fracionado]).total}|{editado.valor_total}|{totalizarItens([editado]).total}</div>
           <TabelaNegociacoes
             negociacoes={[negOrc]}
             clientes={[{ id: 'c1', codigo: 'CLI-1', cidade: 'São Paulo' }]}
@@ -161,6 +168,7 @@ test('central-vendas-360 mesa, grid, tabela, rodape e validacao renderizam em Ch
       browser.once('exit', (code) => reject(new Error(`Chrome encerrou antes da renderização (${code})`)));
     })]);
     const stdout = html.replaceAll('&nbsp;', ' ');
+    assert.match(stdout, /<div id="fracao">7\.325\|7\.325\|14\.65\|14\.65<\/div>/);
     assert.ok(stdout.includes('ORC-0150'), `Deveria renderizar TabelaNegociacoes. DOM: ${stdout.slice(0, 600)}`);
     assert.ok(stdout.includes('Corte e Dobra / Montagem'), 'Deveria renderizar ItensNegociacaoGrid');
     assert.ok(stdout.includes('Viga I 150'), 'Deveria renderizar ItemNegociacaoLinha');

@@ -33,7 +33,7 @@ const assinaturaItens = (lista = []) => JSON.stringify(lista.map((item) => ({
   valor_unitario: Number(item.valor_unitario || 0),
   desconto_percentual: Number(item.desconto_percentual || 0),
   tipo: item.tipo || 'revenda',
-  valor_total: Number(Number(item.valor_total || 0).toFixed(2)),
+  valor_total: Number(item.valor_total || 0),
 })));
 
 export default function MesaNegociacao({
