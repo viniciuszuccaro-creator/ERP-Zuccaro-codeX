@@ -2973,3 +2973,8 @@ Arvore original EXETPS: 1.839 arquivos, 2.438.903.826 bytes, todos equivalentes 
 
 - API e web `117b6ac0`, prontidão HTTP 200, retorno `1936c057` preservado. Agendador recuperado com backup `0940a570` restaurado e verificado no HD. Aceite com login pendente. R2 não executado. [Recibo e roteiro](docs/HANDOFF_ATUAL.md).
 
+
+## Notas preservadas da PR #754
+
+## Sessão HTTP após troca de empresa — 14/12/2026
+Sobre `283178ab0`, o teste com AuthContext e armazenamento sintético confirmou que a sessão expirada deixava a interface autenticada. O aviso de mudança de contexto agora aguarda a conclusão da leitura e da revalidação em primeiro plano, sem atingir sessão nova ou armazenamento separado. `tests/erp-http-session.test.js` passou de 41/43 a 43/43 em isolamento. Revisão de integração, CI e aceite no navegador são etapas separadas.
