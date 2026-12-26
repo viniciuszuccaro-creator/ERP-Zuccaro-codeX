@@ -1,9 +1,13 @@
 // Painéis Financeiro e Pagamento da Central 360° — recebíveis reais (ContaReceber)
+import { isHttpBackendMode } from '@/api/base44Client';
+import { createHttpApiClient, central360SessionKey } from '@/api/httpApiClient';
+import { HTTP_CONTEXT_CHANGED, readErpHttpSession } from '@/api/erpHttpSession';
 import { useQuery } from '@tanstack/react-query';
 import { useContextoVisual } from '@/components/lib/useContextoVisual';
 import usePermissions from '@/components/lib/usePermissions';
 
 import { estadoLeituraPainel } from './estadoLeituraPainel';
+import { normalizarTitulosPedido } from './titulosPedidoPainel';
 
 const LIMITE_TITULOS = 40;
 
@@ -45,19 +49,56 @@ export function totaisTitulos(titulos = []) {
 export default function useTitulosFinanceiros({ clienteId, pedidoId, modo = 'cliente', ativo = false }) {
   const { hasPermission, isLoading: carregandoPermissao } = usePermissions();
   const { filterInContext, grupoAtual, empresaAtual } = useContextoVisual();
-  const permitido = !carregandoPermissao && hasPermission('Financeiro', null, 'ver');
+  const permitido = !carregandoPermissao && (isHttpBackendMode
+    ? hasPermission('Financeiro', 'contas_receber', 'visualizar')
+    : hasPermission('Financeiro', null, 'ver'));
   const porPedido = modo === 'pedido' && !!pedidoId;
   const filtro = porPedido ? { pedido_id: pedidoId } : { cliente_id: clienteId };
   const contextoKey = `${grupoAtual?.id || 'sem-grupo'}-${empresaAtual?.id || 'sem-empresa'}`;
 
+  const sessao = isHttpBackendMode ? readErpHttpSession() : null;
+  const chaveSessao = central360SessionKey(sessao?.token);
+  const temFonteOficial = porPedido && !!sessao?.token && sessao?.groupId === grupoAtual?.id
+    && sessao?.empresaId === empresaAtual?.id && Boolean(empresaAtual?.id);
   const consulta = useQuery({
-    queryKey: ['ContaReceber-painel360', contextoKey, modo, pedidoId || null, clienteId || null],
-    queryFn: () => filterInContext('ContaReceber', filtro, porPedido ? 'data_vencimento' : '-data_vencimento', LIMITE_TITULOS + 1),
-    enabled: ativo && permitido && !!(porPedido ? pedidoId : clienteId),
+    queryKey: ['ContaReceber-painel360', contextoKey, modo, pedidoId || null, clienteId || null,
+      isHttpBackendMode, sessao?.actorId, chaveSessao],
+    queryFn: async ({ signal }) => {
+      if (!isHttpBackendMode) {
+        return filterInContext('ContaReceber', filtro, porPedido ? 'data_vencimento' : '-data_vencimento', LIMITE_TITULOS + 1);
+      }
+      const controller = new AbortController();
+      const cancelar = () => controller.abort();
+      const confirmarSessao = () => {
+        const atual = readErpHttpSession();
+        if (atual?.token !== sessao.token || atual?.actorId !== sessao.actorId
+          || atual?.groupId !== sessao.groupId || atual?.empresaId !== sessao.empresaId) cancelar();
+        controller.signal.throwIfAborted();
+      };
+      signal.addEventListener('abort', cancelar, { once: true });
+      window.addEventListener(HTTP_CONTEXT_CHANGED, cancelar);
+      if (signal.aborted) cancelar();
+      try {
+        confirmarSessao();
+        const api = createHttpApiClient({ getScope: () => sessao }).pedidos;
+        const rows = await api.titulos(pedidoId, { signal: controller.signal });
+        confirmarSessao();
+        return normalizarTitulosPedido(rows, pedidoId);
+      } catch (error) {
+        confirmarSessao();
+        if (error?.code === 'TITULO_NAO_ENCONTRADO') return [];
+        throw error;
+      } finally {
+        signal.removeEventListener('abort', cancelar);
+        window.removeEventListener(HTTP_CONTEXT_CHANGED, cancelar);
+      }
+    },
+    enabled: ativo && permitido && (isHttpBackendMode ? temFonteOficial : !!(porPedido ? pedidoId : clienteId)),
     staleTime: 30000,
   });
 
-  const estado = estadoLeituraPainel(consulta, LIMITE_TITULOS);
+  const estado = !permitido || (isHttpBackendMode && !temFonteOficial)
+    ? 'indisponivel' : estadoLeituraPainel(consulta, LIMITE_TITULOS);
   const titulos = estado === 'completa' || estado === 'amostra'
     ? consulta.data.slice(0, LIMITE_TITULOS)
     : [];

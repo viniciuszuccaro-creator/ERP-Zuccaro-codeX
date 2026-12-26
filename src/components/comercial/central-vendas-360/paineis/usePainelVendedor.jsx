@@ -1,4 +1,5 @@
 // §37 do dossiê — indicadores do vendedor logado (hoje, mês, ticket, meta e retornos vencidos)
+import { isHttpBackendMode } from '@/api/base44Client';
 import { useMemo, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import usePermissions from '@/components/lib/usePermissions';
@@ -34,7 +35,7 @@ export default function usePainelVendedor({ ativo = false }) {
   const consultaPedidos = useQuery({
     queryKey: ['Pedido-painel-vendedor', contextoKey],
     queryFn: () => filterInContext('Pedido', { vendedor_id: usuarioId }, '-created_date', LIMITE + 1),
-    enabled: habilitado,
+    enabled: habilitado && !isHttpBackendMode,
     staleTime: 60000,
   });
 
@@ -52,7 +53,7 @@ export default function usePainelVendedor({ ativo = false }) {
     staleTime: 60000,
   });
 
-  const estadoPedidos = estadoLeituraPainel(consultaPedidos, LIMITE);
+  const estadoPedidos = isHttpBackendMode ? 'indisponivel' : estadoLeituraPainel(consultaPedidos, LIMITE);
   const pedidos = estadoPedidos === 'completa' ? consultaPedidos.data : null;
 
   const resumo = useMemo(() => {
