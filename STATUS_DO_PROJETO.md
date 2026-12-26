@@ -13409,3 +13409,15 @@ Diagnóstico: tip #165 verde; canônico tinha só resumo texto; PDF Orçamento j
 | Escopo | `resolveOrcamentoDetailSummaryUiState`; banner no detalhe; meta `detailSummaryUiFailClosed`; **sem migration** |
 | Colisão | CostPort BFF (sem fonte de custo — BLOCKED inventar); CreditPort 032; anexos; sem Codex/merge/VPS |
 | Próximo | CostPort só com porta real; Onda 6 se 032; ou fechar Onda 5 polish residual |
+
+## Notas preservadas da PR #171
+
+## AUTÔNOMO — tip Orçamento cancel motivo (pós-#170) (2026-09-29T23:45Z)
+| Choice | **Orçamento cancel motivo UI+API** fail-closed (paridade Pedido #164; motivo na auditoria; sem migration) |
+| Branch | `cursor/comercial360-onda5-orcamento-cancel-motivo-392b` |
+| Draft PR | **#171** — https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/171 |
+| Base | tip #170 CI SUCCESS |
+| Escopo | gate compartilhado `evaluateComercialCancelMotivoUiGate`; dialog motivo; `cancel(id,motivo)`; audit `cancel_motivo`; meta `cancelMotivoUiFailClosed` |
+| Testes | `orcamento-ui`+`pedido-ui` 44/44; runtime07b/08c/09 23/23; `git diff --check` OK |
+| Colisão | CostPort invent BLOCKED; CreditPort 032; anexos; sem Codex/merge/VPS |
+| Próximo | Onda 5 residual só com migration/origem/anexo **ou** Onda 6 se 032 |
