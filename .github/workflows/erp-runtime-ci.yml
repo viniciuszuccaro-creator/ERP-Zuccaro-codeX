@@ -23,14 +23,40 @@ jobs:
           from pathlib import Path
           import re
           import subprocess
+          from functools import lru_cache
+          from urllib.parse import unquote, urlsplit
 
           tracked = subprocess.check_output(["git", "ls-files", "-z"]).decode().split("\0")
           sources = [
               Path(file) for file in tracked
-              if file in {"AGENTS.md", "docs/HANDOFF_ATUAL.md"}
+              if file in {"README.md", "AGENTS.md", "docs/HANDOFF_ATUAL.md", "docs/EQUIPE_601.md"}
               or (file.startswith(".cursor/rules/") and file.endswith(".mdc"))
               or (file.startswith(".agents/skills/") and file.endswith("/SKILL.md"))
           ]
+          @lru_cache(maxsize=None)
+          def markdown_prose(path):
+              return re.sub(
+                  r"^ {0,3}(`{3,}|~{3,})[^\n]*\n.*?^ {0,3}\1[ \t]*(?:\n|$)",
+                  "", path.read_text(encoding="utf-8"), flags=re.M | re.S,
+              )
+
+          @lru_cache(maxsize=None)
+          def markdown_anchors(path):
+              prose = markdown_prose(path)
+              anchors = set(re.findall(r"""<a\s+(?:name|id)=["']([^"']+)""", prose, re.I))
+              headings = set()
+              for title in re.findall(r"^ {0,3}#{1,6}[ \t]+([^\n]+)", prose, re.M):
+                  title = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", title)
+                  title = re.sub(r"[ \t]+#+[ \t]*$", "", title).strip().lower()
+                  slug = re.sub(r"[^\w -]", "", title).replace(" ", "-")
+                  anchor = slug
+                  suffix = 1
+                  while anchor in headings:
+                      anchor = f"{slug}-{suffix}"
+                      suffix += 1
+                  headings.add(anchor)
+              return anchors | headings
+
           names = {}
           errors = []
           for source in sources:
@@ -44,16 +70,16 @@ jobs:
                   if identity in names:
                       errors.append(f"{source}: name duplicado com {names[identity]}")
                   names[identity] = source
-              prose = re.sub(
-                  r"^ {0,3}(`{3,}|~{3,})[^\n]*\n.*?^ {0,3}\1[ \t]*(?:\n|$)",
-                  "", content, flags=re.M | re.S,
-              )
-              for target in re.findall(r"\[[^\]\n]+\]\(([^)\s]+)\)", prose):
-                  link = target.split("#", 1)[0]
-                  if not link or "://" in link or ":" in link or link.startswith("/"):
+              for target in re.findall(r"(?<!!)\[[^\]\n]+\]\(([^)\s]+)\)", markdown_prose(source)):
+                  link = urlsplit(target)
+                  if link.scheme or link.netloc or link.path.startswith("/"):
                       continue
-                  if not (source.parent / link).exists():
+                  destination = (source.parent / unquote(link.path)).resolve() if link.path else source.resolve()
+                  if not destination.exists():
                       errors.append(f"{source}: referência local ausente: {target}")
+                  elif link.fragment and destination.suffix in {".md", ".mdc"}:
+                      if unquote(link.fragment) not in markdown_anchors(destination):
+                          errors.append(f"{source}: seção local ausente: {target}")
           if errors:
               raise SystemExit("\n".join(errors))
           print(f"Governança verificada em {len(sources)} arquivos")

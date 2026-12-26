@@ -2,24 +2,12 @@
 
 Atualizado em: 2026-11-29 (instrucoes operacionais alinhadas; backlog e provas historicas preservados)
 
-## Prioridade vigente
+## Como usar este plano
 
-As instrucoes de execucao deste plano seguem `AGENTS.md` e a secao vigente
-[Operacao coordenada de desenvolvimento](PLANO_GO_LIVE.md#operação-coordenada-de-desenvolvimento--29112026).
-Continuidade, reservas, criacao necessaria, branch e local de trabalho devem
-respeitar esse protocolo e as autorizacoes atuais. Nao pedir novamente uma
-permissao ja concedida para a mesma acao e escopo. Gates de acesso, dados,
-exclusao, backup, publicacao e aceite permanecem vigentes. Registros de lotes
-encerrados abaixo sao historico, nao uma nova fila nem revogacao das decisoes atuais.
-
-Seguir as cinco etapas de entrada em uso registradas em PLANO_GO_LIVE.md,
-secao "Prioridade vigente: entrada em uso". A lista unica de estado fica no
-topo de STATUS_DO_PROJETO.md e a continuidade em docs/HANDOFF_ATUAL.md.
-Nao criar outro plano. Comercial360/omnicanal avancados continuam no Codespace;
-nao antecedem a operacao inicial quando nao forem dependencia real dela.
-Recuperacao funcional/visual azul-clara e registros do ERP novo fazem parte
-da homologacao, com equivalencia/procedencia e sem substituir o ERP atual.
-A ordem de evolucao abaixo e historica e nao supera essa decisao nem os gates.
+Use este documento como referência para o backlog de melhorias e os registros
+históricos. Consulte o [plano de go-live](PLANO_GO_LIVE.md) para as prioridades
+e critérios de aceite, o [handoff](docs/HANDOFF_ATUAL.md) para a situação vigente
+e a [Regra Mãe](AGENTS.md) para o escopo de execução.
 
 Este plano organiza o que deve ser feito para melhorar o ERP Zuccaro respeitando a regra-mae: melhorar o existente, nao duplicar, nao apagar funcionalidades, conferir escopo e autorizacoes vigentes antes de incluir ou excluir, manter multiempresa, RBAC, seguranca e auditoria.
 

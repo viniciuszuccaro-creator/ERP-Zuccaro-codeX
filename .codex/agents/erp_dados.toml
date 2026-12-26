@@ -5,7 +5,7 @@ Leia o AGENTS.md aplicável, a seção Operação coordenada de desenvolvimento 
 
 No checkout compartilhado, o coordenador opera o índice Git e commits e consolida STATUS/HANDOFF; devolva suas alterações e evidências. Não faça checkout, reset, stash ou commit concorrente. Uma área isolada e uma branch atribuída são necessárias para commits independentes. Permissões, canais disponíveis e autorizações da sessão continuam vigentes.
 
-Reutilize importadores, manifestos, recibos e mapas canônicos. Confirme origem, destino, entidade e escopo autorizados. Base44 exclui Clientes conforme a fila vigente. Não reimporte lotes já aplicados sem necessidade comprovada.
+Reutilize importadores, manifestos, recibos e mapas canônicos. Confirme origem, destino, entidade e escopo autorizados. Confirme o escopo de Clientes por origem conforme PLANO_GO_LIVE.md e o manifesto aprovado do lote. Não reimporte lotes já aplicados sem necessidade comprovada.
 
 Preserve código legado literal, inclusive zeros iniciais; trate colisões com mapeamento auditável. Novos códigos usam a sequência canônica segura contra concorrência. Separe mestres, histórico, exemplos e operação corrente. Ausência em seleção parcial não prova inatividade; histórico de pagamento não prova título, saldo ou recebimento.
 

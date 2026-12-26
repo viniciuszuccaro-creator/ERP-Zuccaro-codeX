@@ -59,7 +59,7 @@ Se o cliente não oferecer seleção por nome, atribua ao subagente a leitura do
    defeito. Distinguir falha do produto, infraestrutura e cenário não executado.
 5. Reunir evidências no STATUS/HANDOFF existentes e publicar o lote válido na
    branch correta. Não tratar push ou CI como prova de publicação ou homologação.
-6. Continuar no próximo item autorizado e executável sem aguardar “continue”.
+6. Retomar o próximo item executável da atribuição conforme a seção 2.3 de AGENTS.md.
    Bloqueio vale para a tarefa afetada; seguir apenas em dependências independentes.
    Não ampliar acesso, inventar contrato ou dispensar backup para prosseguir.
 7. Encerrar o ciclo quando a fila autorizada estiver concluída, restarem somente
@@ -86,7 +86,7 @@ substitui as reservas mais recentes do HANDOFF.
 |---|---|---|
 | Backend / integrador | Revisar independentemente a leitura financeira canônica do Pedido e a composição da interface, aproveitando a correção já registrada. | Conferir CI da candidata exata e o contrato `pedidos.titulos(id)`; revisar as provas de revogação/contexto e preservar os escopos de escrita. |
 | Cursor | Corrigir e comprovar a linha do tempo financeira; continuar Dashboard e Cadastros nos arquivos já reservados. | Distinguir parcela planejada, título aberto, parcial, quitado, estorno e dado ausente com o contrato oficial. Provas montadas e roteiro de HML. |
-| Dados | Continuar a conciliação dos manifestos autorizados de Fornecedores, Produtos/Preços e demais entidades aptas. | Reutilizar recibos e mapeamentos. Base44 exclui Clientes. Não inferir UUID, unidade, empresa, vigência, pagamento ou inatividade. |
+| Dados | Continuar a conciliação dos manifestos autorizados de Fornecedores, Produtos/Preços e demais entidades aptas. | Reutilizar recibos e mapeamentos. A exclusão de Clientes se aplica ao recorte de migração do Base44 desta fila. A carga de Clientes do ERP antigo segue a seção Migração e conciliação do legado e seu manifesto aprovado. Não inferir UUID, unidade, empresa, vigência, pagamento ou inatividade. |
 | QA / segurança | Montar e executar a matriz do núcleo operacional sobre a candidata exata, reaproveitando testes existentes. | Fonte/função/componente/API/PG/navegador são provas distintas. HML e operações de teste dependem de ambiente, contas e escopo autorizados. |
 | Integrador / HML | Entregar Cadastros e as versões gerais aptas pelo procedimento existente. | Backup restaurável e cópia externa comprovada, mesmo SHA API/web, checks, destino e retorno. Um bloqueio de HML não impede tarefas de código independentes. |
 
