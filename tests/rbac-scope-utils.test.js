@@ -5,6 +5,7 @@ import {
   buildPerfilCardInfo,
   buildPerfilDeleteBlock,
   perfilNoEscopo,
+  usuarioNoEscopo,
 } from '../src/components/sistema/central-perfis-acesso/rbacScopeUtils.js';
 
 test('perfilNoEscopo rejects an unscoped profile', () => {
@@ -62,4 +63,16 @@ test('profile card keeps permission and linked-user totals consistent', () => {
   assert.equal(card.permissoesTotal, 2);
   assert.equal(card.usuariosVinculadosTotal, 1);
   assert.equal(card.nome, 'Operador');
+});
+
+test('user scope requires a matching group or company link', () => {
+  const empresa = { contexto: 'empresa', grupoAtivoId: 'g1', empresaAtivaId: 'e1' };
+  const grupo = { contexto: 'grupo', grupoAtivoId: 'g1', empresasGrupoIds: ['e1', 'e2'] };
+
+  assert.equal(usuarioNoEscopo({ ...empresa, usuario: { id: 'legacy' } }), false);
+  assert.equal(usuarioNoEscopo({ ...grupo, usuario: { id: 'legacy' } }), false);
+  assert.equal(usuarioNoEscopo({ ...empresa, usuario: { group_id: 'g1', empresa_id: 'e2' } }), false);
+  assert.equal(usuarioNoEscopo({ ...grupo, usuario: { empresa_id: 'e2' } }), true);
+  assert.equal(usuarioNoEscopo({ ...empresa, usuario: { empresas_vinculadas: [{ empresa_id: 'e1' }] } }), true);
+  assert.equal(usuarioNoEscopo({ ...empresa, empresaAtivaId: null, usuario: { empresa_id: 'e1' } }), false);
 });

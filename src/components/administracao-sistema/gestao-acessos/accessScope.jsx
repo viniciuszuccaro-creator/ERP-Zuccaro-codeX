@@ -1,6 +1,6 @@
-export const normalizeEmpresaIds = (values = []) => (Array.isArray(values) ? values : [])
-  .map((item) => (typeof item === "string" ? item : item?.empresa_id || item?.id))
-  .filter(Boolean);
+import { usuarioNoEscopo } from "../../sistema/central-perfis-acesso/rbacScopeUtils.js";
+
+export { normalizeEmpresaIds } from "../../sistema/central-perfis-acesso/rbacScopeUtils.js";
 
 export function getAccessScope({ contexto, empresaAtual, grupoAtual, empresasDoGrupo = [] } = {}) {
   const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
@@ -18,21 +18,13 @@ export function getAccessScope({ contexto, empresaAtual, grupoAtual, empresasDoG
 }
 
 export function isUserInAccessScope(user, scope, contexto, empresaAtual) {
-  const empresasVinculadas = normalizeEmpresaIds(user?.empresas_vinculadas);
-  if (!scope.contextoValido) return false;
-
-  if (contexto === "grupo") {
-    return user?.group_id === scope.groupId
-      || user?.grupo_id === scope.groupId
-      || user?.grupo_atual_id === scope.groupId
-      || scope.empresasIds.includes(user?.empresa_id)
-      || scope.empresasIds.includes(user?.empresa_atual_id)
-      || empresasVinculadas.some((id) => scope.empresasIds.includes(id));
-  }
-
-  return user?.empresa_id === empresaAtual?.id
-    || user?.empresa_atual_id === empresaAtual?.id
-    || empresasVinculadas.includes(empresaAtual?.id);
+  return scope.contextoValido && usuarioNoEscopo({
+    usuario: user,
+    contexto,
+    grupoAtivoId: scope.groupId,
+    empresaAtivaId: empresaAtual?.id,
+    empresasGrupoIds: scope.empresasIds,
+  });
 }
 
 export function buildAccessAudit({ operador, scope, empresaAtual, acao, entidade, registroId, descricao, dadosAnteriores, dadosNovos }) {
