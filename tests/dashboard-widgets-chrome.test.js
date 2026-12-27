@@ -101,7 +101,8 @@ test('dashboard widgets (IAInsights, MetasProgress, MultiempresaStatus, ERPHealt
                 anomaliasIA={{ details: [{ severity: 'alto' }] }}
                 previsoesIA={{ previsoes: [{ risco_ruptura: 'alto' }] }}
               />
-              <DashboardMetasProgress totalVendas={75000} metaVendasMensal={100000} entregasConcluidas={40} metaEntregasMensal={50} />
+              <DashboardMetasProgress totalVendas={75000} metaVendasMensal={100000} entregasConcluidas={40} metaEntregasMensal={50} taxaInadimplencia={7} metaInadimplenciaMax={5} />
+              <DashboardMetasProgress totalVendas={0} metaVendasMensal={100000} />
               <PedidosResumoPanel
                 pedidosRecentes={[{ id: 'p1', numero_pedido: '1001', cliente_nome: 'Construtora Alfa', data_pedido: '2026-12-24T12:00:00Z', status: 'Faturado', valor_total: 8900.5 }]}
                 pedidosPendentes={[]}
@@ -119,6 +120,10 @@ test('dashboard widgets (IAInsights, MetasProgress, MultiempresaStatus, ERPHealt
   assert.match(dom, /1 detectada/);
   assert.match(dom, /1 produto em risco/);
   assert.match(dom, /R\$(?:&nbsp;|\s)*75\.000/);
+  assert.match(dom, /7% \/ 5%/);
+  assert.match(dom, /140% do limite/);
+  assert.match(dom, /Entregas Concluídas · Dados indisponíveis/);
+  assert.match(dom, /0% da meta/);
   assert.match(dom, /Construtora Alfa/);
   assert.match(dom, /R\$(?:&nbsp;|\s)*8\.900,50/);
 });

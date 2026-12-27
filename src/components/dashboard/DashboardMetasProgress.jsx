@@ -1,9 +1,12 @@
 import React from "react";
 import { Target, TrendingUp, Truck, AlertCircle } from "lucide-react";
 
-function MetaBar({ label, realizado, meta, icon: Icon, color, formato = "numero" }) {
-  const pct = meta > 0 ? Math.min(100, Math.round((realizado / meta) * 100)) : 0;
-  const atingiu = pct >= 100;
+function MetaBar({ label, realizado, meta, icon: Icon, color, formato = "numero", limite = false }) {
+  if (!Number.isFinite(realizado) || realizado < 0 || !Number.isFinite(meta) || meta <= 0) {
+    return <p className="text-xs text-slate-600">{label} · Dados indisponíveis</p>;
+  }
+  const pct = Math.round((realizado / meta) * 100);
+  const atingiu = limite ? realizado <= meta : realizado >= meta;
   const fmt = (v) =>
     formato === "moeda"
       ? new Intl.NumberFormat("pt-BR", {
@@ -37,28 +40,29 @@ function MetaBar({ label, realizado, meta, icon: Icon, color, formato = "numero"
             className={`h-full rounded-full transition-all duration-700 ${
               atingiu
                 ? "bg-emerald-500"
-                : pct >= 70
+                : limite ? "bg-red-400"
+              : pct >= 70
                 ? "bg-blue-500"
                 : pct >= 40
                 ? "bg-amber-400"
                 : "bg-red-400"
             }`}
-            style={{ width: `${pct}%` }}
+            style={{ width: `${Math.min(100, pct)}%` }}
           />
         </div>
-        <p className="text-[10px] text-slate-400 mt-0.5">{pct}% da meta</p>
+        <p className="text-[10px] text-slate-400 mt-0.5">{pct}% {limite ? "do limite" : "da meta"}</p>
       </div>
     </div>
   );
 }
 
 export default function DashboardMetasProgress({
-  totalVendas = 0,
-  entregasConcluidas = 0,
-  taxaInadimplencia = 0,
-  metaVendasMensal = 100000,
-  metaEntregasMensal = 50,
-  metaInadimplenciaMax = 5,
+  totalVendas,
+  entregasConcluidas,
+  taxaInadimplencia,
+  metaVendasMensal,
+  metaEntregasMensal,
+  metaInadimplenciaMax,
 }) {
   return (
     <div className="w-full rounded-lg border border-slate-200 bg-white shadow-sm">
@@ -86,8 +90,9 @@ export default function DashboardMetasProgress({
         />
         <MetaBar
           label="Inadimplência Máxima"
-          realizado={metaInadimplenciaMax}
-          meta={Math.max(metaInadimplenciaMax, taxaInadimplencia)}
+          realizado={taxaInadimplencia}
+          meta={metaInadimplenciaMax}
+          limite
           icon={AlertCircle}
           color={{ bg: "bg-rose-50", text: "text-rose-600" }}
           formato="percentual"

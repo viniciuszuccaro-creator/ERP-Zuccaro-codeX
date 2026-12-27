@@ -63,7 +63,11 @@ export default function DashboardResumoTab({
   fluxo7Dias = [],
   anomaliasIA = {},
   previsoesIA = {},
+  canSeeComercial = false,
+  canSeeExpedicao = false,
   canSeeFinanceiro = false,
+  metas,
+  entregasPendentes,
   canSeeEstoque = false,
   onDrillDown,
   empresaId,
@@ -77,15 +81,6 @@ export default function DashboardResumoTab({
     acc[key] = (acc[key] || 0) + 1;
     return acc;
   }, {});
-
-  const totalVendasNum = statsCards?.[0]?.value
-    ? parseFloat(String(statsCards[0].value).replace(/[^0-9,]/g, "").replace(",", ".")) || 0
-    : 0;
-  const otdNum = parseInt(kpisOperacionais?.[0]?.value || "0", 10) || 0;
-  const entregasPend =
-    parseInt(kpiCards?.find((k) => k.title?.includes("Entregas"))?.value || "0", 10) || 0;
-  const inadimplNum = parseInt(kpisOperacionais?.[3]?.value || "0", 10) || 0;
-  const entregasConc = entregasPend > 0 ? Math.max(0, entregasPend - 2) : 0;
 
   return (
     <div className="w-full h-full space-y-6 mt-4">
@@ -124,29 +119,29 @@ export default function DashboardResumoTab({
         componentProps={{
           pedidosAguardandoAprovacao,
           produtosBaixoEstoque,
-          entregasPendentes:
-            kpisOperacionais?.find?.((k) => k.title?.includes("OTD"))?.subtitle?.split("/")?.[0] ||
-            0,
+          entregasPendentes,
           receitasPendentes,
           despesasPendentes,
-          canSeeComercial: true,
+          canSeeComercial,
           canSeeEstoque,
           canSeeFinanceiro,
-          canSeeExpedicao: true,
+          canSeeExpedicao,
           onDrillDown,
         }}
       />
 
-      <Slot
-        Component={PedidosResumoPanel}
-        fallbackH={24}
-        componentProps={{
-          pedidosRecentes,
-          pedidosPendentes,
-          pedidosAguardandoAprovacao,
-          onVerTodos: () => onDrillDown?.(createPageUrl("Comercial")),
-        }}
-      />
+      {canSeeComercial && (
+        <Slot
+          Component={PedidosResumoPanel}
+          fallbackH={24}
+          componentProps={{
+            pedidosRecentes,
+            pedidosPendentes,
+            pedidosAguardandoAprovacao,
+            onVerTodos: () => onDrillDown?.(createPageUrl("Comercial")),
+          }}
+        />
+      )}
 
       {canSeeFinanceiro && (
         <Slot
@@ -172,15 +167,20 @@ export default function DashboardResumoTab({
             }}
           />
         )}
-        <Slot
-          Component={DashboardMetasProgress}
-          fallbackH={20}
-          componentProps={{
-            totalVendas: totalVendasNum,
-            entregasConcluidas: entregasConc,
-            taxaInadimplencia: inadimplNum || otdNum * 0,
-          }}
-        />
+        {canSeeFinanceiro && metas && (
+          <Slot
+            Component={DashboardMetasProgress}
+            fallbackH={20}
+            componentProps={{
+              totalVendas: metas.totalVendas,
+              metaVendasMensal: metas.metaVendasMensal,
+              entregasConcluidas: canSeeExpedicao ? metas.entregasConcluidas : undefined,
+              metaEntregasMensal: canSeeExpedicao ? metas.metaEntregasMensal : undefined,
+              taxaInadimplencia: metas.taxaInadimplencia,
+              metaInadimplenciaMax: metas.metaInadimplenciaMax,
+            }}
+          />
+        )}
       </div>
 
       {canSeeFinanceiro && anomResumo.alto > 0 && (
