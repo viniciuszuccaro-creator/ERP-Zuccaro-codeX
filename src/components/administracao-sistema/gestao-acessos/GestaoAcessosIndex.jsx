@@ -42,11 +42,16 @@ export default function GestaoAcessosIndex() {
   const vinculosViaApi = resolveErpBackendMode() === 'http'
     && import.meta.env.VITE_ERP_HTTP_ACCESS_MEMBERSHIPS === 'true';
   const empresaId = contexto === 'grupo' ? null : empresaAtual?.id;
-  const actorId = vinculosViaApi ? readErpHttpSession()?.actorId : null;
+  const sessaoVinculos = vinculosViaApi ? readErpHttpSession() : null;
+  const actorId = sessaoVinculos?.actorId;
+  const podeConsultarVinculos = vinculosViaApi && podeVer && contextoValido && !!actorId
+    && sessaoVinculos.groupId === groupId
+    && (sessaoVinculos.empresaId || null) === (empresaId || null);
   const vinculos = useInfiniteQuery({
     queryKey: ['vinculos-acesso-http', groupId, empresaId, actorId],
     initialPageParam: undefined,
-    enabled: vinculosViaApi && podeVer && contextoValido && tab === 'usuarios' && !!actorId,
+    enabled: podeConsultarVinculos && tab === 'usuarios',
+    refetchInterval: 30_000,
     queryFn: ({ pageParam, signal }) => accessMembershipApi({
       groupId, empresaId, actorId, after: pageParam, signal,
     }),
@@ -291,10 +296,10 @@ export default function GestaoAcessosIndex() {
             {vinculosViaApi ? (
               <section className="space-y-3 p-3">
                 <h3 className="font-semibold">Vínculos de acesso</h3>
-                {(!contextoValido || !actorId) && <p>Selecione um contexto com sessão ativa.</p>}
-                {vinculos.isLoading && <p>Carregando vínculos…</p>}
-                {vinculos.isError && <p role="alert">Não foi possível consultar os vínculos neste contexto.</p>}
-                {vinculos.isSuccess && (
+                {!podeConsultarVinculos && <p>Selecione um contexto com sessão ativa.</p>}
+                {podeConsultarVinculos && vinculos.isLoading && <p>Carregando vínculos…</p>}
+                {podeConsultarVinculos && vinculos.isError && <p role="alert">Não foi possível consultar os vínculos neste contexto.</p>}
+                {podeConsultarVinculos && vinculos.isSuccess && (
                   <>
                     {!vinculos.data.pages[0].data.length && <p>Nenhum vínculo encontrado.</p>}
                     <ul className="divide-y">

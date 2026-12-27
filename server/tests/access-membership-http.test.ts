@@ -66,4 +66,9 @@ test('access membership reads enforce company scope, permission and pagination',
   const remainder = await next.json();
   assert.deepEqual(remainder.data.map((row: { id: string }) => row.id), [id(11), id(14)]);
   assert.equal(remainder.meta.nextCursor, null);
+
+  await pg.query("UPDATE profiles SET permissoes = '{}' WHERE id = $1", [actor]);
+  const revoked = await fetch(endpoint + '?after=' + page.meta.nextCursor, { headers });
+  assert.equal(revoked.status, 403);
+  assert.equal((await revoked.json()).data, undefined);
 });
