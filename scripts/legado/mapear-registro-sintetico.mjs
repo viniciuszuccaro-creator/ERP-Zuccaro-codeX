@@ -150,6 +150,9 @@ export const avaliarQuarentenaLegado = (row = {}, opts = {}) => {
     row.cod_empresa,
     row.empresa_codigo,
   );
+  if (!codigoEmpresa && opts.origemEmpresa === 'EMP03' && entidade === 'pedido') {
+    motivos.push('codigo_empresa_legado_ausente');
+  }
   if (codigoEmpresa) {
     const empresa = resolverEmpresaLegadoCodigo(codigoEmpresa, opts.origemEmpresa);
     if (opts.origemEmpresa === 'EMP03' && codigoEmpresa === '0') {
