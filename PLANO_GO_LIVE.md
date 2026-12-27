@@ -36,7 +36,7 @@ mesma fila em sequência e registrar a limitação; não simular agentes em exec
 
 ### Ciclo da Nuvem
 
-O [protocolo da equipe](docs/EQUIPE_601.md) relaciona os 12 perfis aos acionamentos da PR #601. O coordenador principal usa o perfil de coordenação sem ocupar uma vaga adicional. Os nomes dos seis perfis anteriores foram preservados.
+O [protocolo da equipe](docs/EQUIPE_601.md) orienta o repasse conforme o modo vigente. O coordenador principal usa o perfil de coordenação sem ocupar uma vaga adicional.
 
 Confira o [handoff vigente](docs/HANDOFF_ATUAL.md) e os últimos recibos da #601
 para identificar a versão servida, a integração e as reservas. Siga a ordem dos

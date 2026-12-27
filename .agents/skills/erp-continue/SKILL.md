@@ -17,7 +17,5 @@ description: Retoma uma tarefa atribuída do ERP Zuccaro a partir do último pon
    autorizado. Uma retomada manual permanece no chat solicitado. Agendamento,
    novo repasse e execução em outro ambiente seguem o escopo vigente.
 
-Para homologação visual, use os testes de navegador existentes e a ferramenta
-de navegador disponível no ambiente autorizado. Aplique guias de acessibilidade
-ou desempenho React ao recorte pertinente e valide as recomendações no runtime
-real do ERP.
+Para escolher uma ferramenta de teste ou revisão, consulte
+[os perfis e skills da equipe](../../../docs/EQUIPE_601.md#perfis-e-skills-por-tarefa).

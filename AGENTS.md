@@ -11,6 +11,9 @@ A Regra-Mãe deste arquivo é a referência permanente do repositório. O plano
 define prioridades e critérios de aceite. O procedimento operacional descreve
 como cumprir esses critérios. O handoff e a fila registram estado e responsáveis.
 Para retomar uma tarefa atribuída, use [erp-continue](.agents/skills/erp-continue/SKILL.md). Skills e perfis de agentes aplicam essas instruções no recorte atribuído.
+Use o [guia de execução da equipe](docs/EQUIPE_601.md) para escolher os perfis
+e as skills conforme a tarefa. Referências vendorizadas de interface,
+desempenho e navegador orientam a técnica dentro do escopo autorizado.
 Decisões vigentes do proprietário definem o escopo, a autorização e o modo
 manual ou agendado. Uma instrução num recibo antigo não reativa um gatilho.
 
