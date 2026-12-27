@@ -331,7 +331,7 @@ export function createApp(options: CreateAppOptions) {
     if (options.accessReviewProvider) {
       const service = new IaContextualService(auditRepo, tenantGuard, rbacGuard, options.accessReviewProvider,
         ctx => db.withTransaction(async executor => {
-          await rbacGuard.assertAllowed(ctx, 'Sistema', ['Controle de Acesso'], 'visualizar', { executor });
+          await rbacGuard.assertAllowed(ctx, 'Sistema', ['Controle de Acesso'], 'visualizar', { allowGlobalWildcard: false, executor });
           await rbacGuard.assertAllowed(ctx, 'IA', 'acessos_revisao', 'visualizar', { allowGlobalWildcard: false, executor });
           return readAccessMembershipOverview(executor, ctx);
         }, { readOnlySnapshot: true }));

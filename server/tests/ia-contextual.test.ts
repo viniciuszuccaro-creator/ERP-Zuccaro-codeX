@@ -165,6 +165,7 @@ test('access review accepts only scoped identifiers and sends only server aggreg
   const allowed = { ...access, IA: { acessos_revisao: ['visualizar'] } };
   const request = { purpose: 'acessos_revisao', group_id: G, empresa_id: E };
   let calls = 0;
+  let revokeDuringReview = false;
   const service = new IaContextualService(audit, tenant, rbac, {
     invoke: async () => assert.fail('free-text provider should not receive an access review'),
     explainAccessReview: async (facts) => {
@@ -172,6 +173,9 @@ test('access review accepts only scoped identifiers and sends only server aggreg
       assert.deepEqual(facts, {
         ativos: 4, inativos: 2, administradoresAtivos: 1, inativacoes: 3, reativacoes: 2, concessoesLeitura: 5, revogacoesLeitura: 1, days: 30,
       });
+      if (revokeDuringReview) {
+        rbac.link({ actorId: P, groupId: G, empresaId: E, permissions: access });
+      }
       return { resumo: 'Revise os vínculos administrativos e as reativações.' };
     },
   }, async verified => {
@@ -223,5 +227,10 @@ test('access review accepts only scoped identifiers and sends only server aggreg
   assert.equal(result.headers.get('cache-control'), 'no-store');
   assert.deepEqual(await result.json(), { data: { resumo: 'Revise os vínculos administrativos e as reativações.' } });
   assert.equal(calls, 2);
+  revokeDuringReview = true;
+  const revoked = await post('/revisao-acessos', {});
+  assert.equal(revoked.status, 403);
+  assert.equal(await revoked.text(), '');
+  assert.equal(calls, 3);
   assert.doesNotMatch(JSON.stringify(audit.entries), /texto livre|administradoresAtivos|Revise os vínculos/);
 });
