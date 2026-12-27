@@ -8,7 +8,7 @@ import { useContextoVisual } from "@/components/lib/useContextoVisual";
 import { useUser } from "@/components/lib/UserContext";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import AccessMembershipHistory from "./AccessMembershipHistory";
-import InativarVinculoForm from "./InativarVinculoForm";
+import AlterarStatusVinculoForm from "./AlterarStatusVinculoForm";
 import { accessMembershipApi } from "@/api/accessMembershipHttp";
 import { readErpHttpSession } from "@/api/erpHttpSession";
 import { resolveErpBackendMode } from "@/api/runtimeBackend";
@@ -51,6 +51,8 @@ export default function GestaoAcessosIndex() {
     && (sessaoVinculos.empresaId || null) === (empresaId || null);
   const podeInativarVinculos = podeConsultarVinculos && !!empresaId
     && hasPermission('Sistema', ['Controle de Acesso'], 'inativar');
+  const podeReativarVinculos = podeConsultarVinculos && !!empresaId
+    && hasPermission('Sistema', ['Controle de Acesso'], 'restaurar');
   const vinculos = useInfiniteQuery({
     queryKey: ['vinculos-acesso-http', groupId, empresaId, actorId],
     initialPageParam: undefined,
@@ -328,9 +330,10 @@ export default function GestaoAcessosIndex() {
                           {vinculo.temPermissaoEditarAcessos === true && (
                             <Badge variant="outline" className="ml-2">Permissão para editar acessos</Badge>
                           )}
-                          {podeInativarVinculos && vinculo.elegivelParaInativacao === true && (
-                            <InativarVinculoForm vinculo={vinculo} groupId={groupId} empresaId={empresaId}
-                              actorId={actorId} onInactivated={() => vinculos.refetch()} />
+                          {((podeInativarVinculos && vinculo.elegivelParaInativacao === true) ||
+                            (podeReativarVinculos && vinculo.elegivelParaReativacao === true)) && (
+                            <AlterarStatusVinculoForm key={String(vinculo.ativo)} vinculo={vinculo} groupId={groupId} empresaId={empresaId}
+                              actorId={actorId} onChanged={() => vinculos.refetch()} />
                           )}
                           <AccessMembershipHistory id={vinculo.id} groupId={groupId} empresaId={empresaId} actorId={actorId} />
                         </li>

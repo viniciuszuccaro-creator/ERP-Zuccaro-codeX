@@ -22,7 +22,7 @@ test('access membership reads enforce company scope, permission and pagination',
       id uuid, group_id uuid, empresa_id uuid, full_name text, role text, ativo boolean, permissoes jsonb
     );
     CREATE TABLE audit_logs (
-      group_id uuid, empresa_id uuid, actor_id uuid, actor_email text, entity text, entity_id uuid,
+      group_id uuid, empresa_id uuid, actor_id uuid, actor_email text, entity text, entity_id text,
       action text CHECK (action <> 'inactivate'), before_data jsonb, after_data jsonb,
       request_id text, ip_address text, id uuid DEFAULT gen_random_uuid(), created_at timestamptz DEFAULT now()
     );
@@ -156,6 +156,12 @@ test('access membership reads enforce company scope, permission and pagination',
 
   activeActor = actor;
   activeCompany = company;
+  const canRestore = async () => {
+    const response = await fetch(endpoint, { headers });
+    const { data } = await response.json();
+    return data.find((row: { id: string }) => row.id === id(14)).elegivelParaReativacao;
+  };
+  assert.equal(await canRestore(), true);
   const restore = () => fetch(endpoint + '/' + id(14) + '/reativacao', {
     method: 'POST',
     headers: { ...headers, 'Content-Type': 'application/json' },
@@ -169,6 +175,7 @@ test('access membership reads enforce company scope, permission and pagination',
 
   assert.equal((await inactivate(id(14))).status, 204);
   await pg.query("UPDATE profiles SET updated_at = updated_at + interval '1 second' WHERE id = $1", [id(14)]);
+  assert.equal(await canRestore(), false);
   assert.equal((await restore()).status, 409);
   assert.deepEqual((await pg.query('SELECT ativo FROM profiles WHERE id = $1', [id(14)])).rows, [{ ativo: false }]);
 

@@ -49,9 +49,18 @@ export function mountAccessMembershipRoutes(app: Express, db: DbClient, rbac: Rb
         }, 'Sistema', accessSection, 'visualizar', { executor });
 
         const limit = pagination.data.limit ?? 50;
-        const { rows } = await executor.query<{ id: string; empresa_id: string | null; role: string; ativo: boolean; permissoes: PermissionTree | null }>(
-          `SELECT id, group_id, empresa_id, full_name, role, ativo, permissoes
-           FROM profiles
+        const { rows } = await executor.query<{ id: string; empresa_id: string | null; role: string; ativo: boolean; permissoes: PermissionTree | null; reativacao_comprovada: boolean | null }>(
+          `SELECT id, group_id, empresa_id, full_name, role, ativo, permissoes,
+                  CASE WHEN ativo IS FALSE AND empresa_id = $2 THEN (
+                    SELECT a.action = 'inactivate'
+                      AND a.after_data->>'version' = extract(epoch FROM p.updated_at)::text
+                    FROM audit_logs a
+                    WHERE a.entity = 'VinculoAcesso' AND a.entity_id = p.id::text
+                      AND a.group_id = p.group_id AND a.empresa_id = p.empresa_id
+                    ORDER BY a.created_at DESC, a.id DESC
+                    LIMIT 1
+                  ) ELSE false END AS reativacao_comprovada
+           FROM profiles p
            WHERE ${membershipScope}
              AND ($3::uuid IS NULL OR id > $3)
            ORDER BY id
@@ -71,14 +80,17 @@ export function mountAccessMembershipRoutes(app: Express, db: DbClient, rbac: Rb
            WHERE ${membershipScope}`,
           [groupId, empresaId],
         )).rows[0];
-        const data = rows.slice(0, limit).map(({ permissoes, ...membership }) => ({
-          ...membership,
-          elegivelParaInativacao: Boolean(empresaId && membership.empresa_id === empresaId &&
-            membership.id !== req.actorId && membership.ativo === true &&
-            !isProtectedMembership(membership.role, permissoes)),
-          temPermissaoEditarAcessos: membership.ativo === true && permissoes !== null
-            && permissionTreeAllows(permissoes, 'Sistema', accessSection, 'editar'),
-        }));
+        const data = rows.slice(0, limit).map(({ permissoes, reativacao_comprovada, ...membership }) => {
+          const elegivel = Boolean(empresaId && membership.empresa_id === empresaId &&
+            membership.id !== req.actorId && !isProtectedMembership(membership.role, permissoes));
+          return {
+            ...membership,
+            elegivelParaInativacao: elegivel && membership.ativo === true,
+            elegivelParaReativacao: elegivel && membership.ativo === false && reativacao_comprovada === true,
+            temPermissaoEditarAcessos: membership.ativo === true && permissoes !== null
+              && permissionTreeAllows(permissoes, 'Sistema', accessSection, 'editar'),
+          };
+        });
         return {
           data,
           meta: {

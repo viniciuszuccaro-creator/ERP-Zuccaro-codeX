@@ -25,12 +25,21 @@ export async function accessMembershipApi(input) {
 
 /** @param {{groupId: string, empresaId: string, actorId: string, id: string, reason: string}} input */
 export async function inactivateAccessMembership(input) {
-  return requestMembership(input, `/${encodeURIComponent(input.id)}/inativacao`, {
+  return changeAccessMembershipStatus(input, 'inativacao');
+}
+
+/** @param {{groupId: string, empresaId: string, actorId: string, id: string, reason: string}} input */
+export async function restoreAccessMembership(input) {
+  return changeAccessMembershipStatus(input, 'reativacao');
+}
+
+async function changeAccessMembershipStatus(input, route) {
+  return requestMembership(input, `/${encodeURIComponent(input.id)}/${route}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ reason: input.reason }),
   }, async response => {
-    if (response.status !== 204) throw new Error('Resposta de inativação inválida.');
+    if (response.status !== 204) throw new Error('Resposta de alteração de vínculo inválida.');
   });
 }
 
