@@ -2,6 +2,21 @@
 
 Consulte as atribuições dos perfis na [operação coordenada](../PLANO_GO_LIVE.md#operação-coordenada-de-desenvolvimento--29112026) e as configurações em [`.codex/agents/`](../.codex/agents/). O primário usa erp_coordenador, reserva até dois executores por lote e uma vaga separada para erp_revisor_integracao. Só o coordenador publica o resultado consolidado. A sessão de monitoramento e a revisão por evento permanecem separadas.
 
+## Ponto de entrada por aplicativo
+
+O [AGENTS.md](../AGENTS.md) é a Regra Mãe para qualquer aplicativo.
+
+- **Codex e Cursor** abrem o repositório pela raiz e carregam o `AGENTS.md`.
+- **Antigravity** abre o repositório pela raiz e usa a
+  [regra de workspace](../.agents/rules/erp-regra-mae.md), que remete ao `AGENTS.md`.
+- **Outros aplicativos** carregam o `AGENTS.md` quando o cliente oferece esse
+  recurso. Quando não houver leitura automática, indique o arquivo na tarefa
+  inicial ou na configuração do workspace, mantendo o texto no repositório.
+
+Ao testar um cliente, peça que ele identifique o caminho da Regra Mãe, o SHA
+do checkout e o modo vigente no [handoff](HANDOFF_ATUAL.md) antes de executar
+a primeira tarefa.
+
 ## Perfis e skills por tarefa
 
 Os perfis nomeiam responsabilidades. A autorização vigente e as reservas
