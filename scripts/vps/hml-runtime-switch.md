@@ -31,3 +31,18 @@ de Cadastros separadamente.
 Execute `node --test tests/hml-runtime-switch.test.js` no checkout para
 verificar a lógica com o adaptador simulado. Os testes de integração do host,
 a revisão HML e o backup real permanecem requisitos para uso em TESTE.
+
+## Entrada manual no Linux
+
+O módulo privado do adaptador deve exportar `createHost()`, que retorna a
+interface da tabela. Use o caminho absoluto da revisão aprovada. O plano JSON
+deve pertencer ao usuário do executor e ter permissões privadas, por exemplo
+`0600`. Mantenha plano e adaptador fora do Git.
+
+```sh
+node scripts/vps/hml-runtime-switch-cli.mjs preflight /caminho/privado/plano.json /caminho/privado/adaptador.mjs
+```
+
+Substitua `preflight` por `switch` ou `rollback` somente para a operação
+autorizada no recibo da janela. O comando imprime o estado e o SHA verificado,
+ou um código de falha sanitizado com saída diferente de zero.
