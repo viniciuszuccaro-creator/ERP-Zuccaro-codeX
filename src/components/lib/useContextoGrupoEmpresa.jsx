@@ -227,13 +227,15 @@ export function useContextoGrupoEmpresa() {
               || ['token', 'actorId', 'groupId'].some(key => session[key] !== active[key])) {
             throw new Error('Contexto alterado durante a troca. Selecione a empresa novamente.');
           }
-          const empresa = session.empresas?.find(e => e.id === empresaId);
+          const empresa = session.empresas?.find(e => e.id === empresaId)
+            ?? session.profiles?.find(p => p.group_id === session.groupId && p.empresa_id === empresaId)
+              ?.empresas?.find(e => e.id === empresaId);
           if (!empresa) throw new Error('Empresa selecionada nao consta nas autorizacoes atuais deste perfil.');
           if (empresa.group_id !== session.groupId || empresa.status !== 'Ativa') {
             throw new Error('Empresa fora do Grupo ativo ou indisponivel nesta sessao.');
           }
-          switchErpHttpSessionEmpresa({ empresaId });
-          return empresa;
+          const next = switchErpHttpSessionEmpresa({ empresaId, profiles: session.profiles });
+          return next?.empresas?.find(e => e.id === empresaId) || empresa;
         } finally {
           if (typeof window !== 'undefined') window.removeEventListener(HTTP_CONTEXT_CHANGED, invalidate);
         }

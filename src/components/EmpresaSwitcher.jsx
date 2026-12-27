@@ -67,7 +67,7 @@ export default function EmpresaSwitcher() {
   const httpSession = isHttpBackendMode ? readErpHttpSession() : null;
   const httpGroupId = user?.grupo_atual_id || grupoAtual?.id;
   const httpBound = Boolean(httpSession && httpSession.actorId === user?.id && httpSession.groupId === httpGroupId);
-  const httpCompaniesKey = JSON.stringify(httpSession?.empresas?.map(e => [e.id, e.group_id, e.status]) || []);
+  const httpCompaniesKey = JSON.stringify(user?.empresas_para_troca ?? httpSession?.empresas ?? []);
   // Empresas disponíveis: somente empresas_vinculadas do usuario (sem Empresa.list global)
   const { data: empresasDisponiveis = [] } = useQuery({
     queryKey: ['empresas-usuario', user?.id, user?.grupo_atual_id,
@@ -77,7 +77,7 @@ export default function EmpresaSwitcher() {
         const active = readErpHttpSession();
         if (!active || active.actorId !== user?.id || active.groupId !== httpGroupId) return [];
         // Empty/revoked server membership must never revive an older mirror.
-        return (active.empresas || []).filter(e => e.group_id === active.groupId && e.status === 'Ativa');
+        return (user?.empresas_para_troca ?? active.empresas ?? []).filter(e => e.group_id === active.groupId && e.status === 'Ativa');
       }
       if (user?.empresas_vinculadas && user.empresas_vinculadas.length > 0) {
         const empresas = [];

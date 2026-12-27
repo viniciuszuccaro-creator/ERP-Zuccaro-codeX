@@ -1351,3 +1351,43 @@ test('revalidações simultâneas compartilham leitura sem guardar permissões p
   await refreshErpHttpSessionFromServer(options);
   assert.equal(requests, 2);
 });
+
+test('switch and refresh select a company-specific profile over a group profile', async () => {
+  const storage = memoryStorage();
+  const companyActor = '77777777-7777-4777-8777-777777777777';
+  const empresa = { id: EMPRESA_B, group_id: GROUP, razao_social: 'B', status: 'Ativa' };
+  const groupProfile = { id: ACTOR, group_id: GROUP, empresa_id: null, role: 'admin', empresas: [empresa] };
+  const companyProfile = { id: companyActor, group_id: GROUP, empresa_id: EMPRESA_B,
+    role: 'user', empresas: [empresa], permissoes: { CRM: { interacoes: ['visualizar'] } } };
+  const profiles = [groupProfile, companyProfile];
+  const persistGroup = () => persistErpHttpSession({
+    accessToken: 'fixture-identity', groupId: GROUP, empresaId: EMPRESA_B,
+    actorId: ACTOR, role: 'admin', empresas: [empresa], storage,
+  });
+
+  persistGroup();
+  assert.throws(() => switchErpHttpSessionEmpresa({
+    empresaId: EMPRESA_B, profiles: [...profiles, { ...companyProfile, id: EMPRESA_A }], storage,
+  }), /mais de um perfil/);
+  const switched = switchErpHttpSessionEmpresa({ empresaId: EMPRESA_B, profiles, storage });
+  assert.equal(switched.actorId, companyActor);
+  assert.equal(switched.role, 'user');
+  assert.equal(switched.profileEmpresaId, EMPRESA_B);
+
+  persistGroup();
+  const refreshed = await refreshErpHttpSessionFromServer({
+    storage, baseUrl: '', fetchImpl: async () => Response.json({ data: { profiles } }),
+  });
+  assert.equal(refreshed.actorId, companyActor);
+  assert.equal(refreshed.empresaId, EMPRESA_B);
+  assert.deepEqual(refreshed.permissoes, companyProfile.permissoes);
+
+  const empresaA = { ...empresa, id: EMPRESA_A, razao_social: 'A' };
+  const profileA = { ...companyProfile, id: ACTOR, empresa_id: EMPRESA_A, empresas: [empresaA] };
+  const verifiedUser = buildHttpSessionUser({
+    ...refreshed, actorId: ACTOR, empresaId: EMPRESA_A, profileEmpresaId: EMPRESA_A,
+    empresas: [empresaA], profiles: [profileA, companyProfile],
+  });
+  assert.deepEqual(verifiedUser.empresas_vinculadas.map(e => e.empresa_id), [EMPRESA_A]);
+  assert.deepEqual(verifiedUser.empresas_para_troca.map(e => e.id), [EMPRESA_A, EMPRESA_B]);
+});
