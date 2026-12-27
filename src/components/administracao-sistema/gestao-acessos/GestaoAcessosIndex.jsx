@@ -7,6 +7,7 @@ import { base44 } from "@/api/base44Client";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
 import { useUser } from "@/components/lib/UserContext";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { buildAccessReviewFindings } from "./accessReviewFindings";
 import AccessMembershipHistory from "./AccessMembershipHistory";
 import AlterarStatusVinculoForm from "./AlterarStatusVinculoForm";
 import { accessMembershipApi } from "@/api/accessMembershipHttp";
@@ -68,6 +69,7 @@ export default function GestaoAcessosIndex() {
 
   const resumoVinculos = vinculos.data?.pages[0]?.meta.summary;
   const atividadeVinculos = vinculos.data?.pages[0]?.meta.activity;
+  const revisaoAcessos = buildAccessReviewFindings(resumoVinculos, atividadeVinculos);
 
   const getDadosContexto = () => ({
     contexto: contexto || 'sem-contexto',
@@ -388,6 +390,19 @@ export default function GestaoAcessosIndex() {
                       <div><dt>Inativações</dt><dd className="font-semibold">{atividadeVinculos.inativacoes}</dd></div>
                       <div><dt>Reativações</dt><dd className="font-semibold">{atividadeVinculos.reativacoes}</dd></div>
                     </dl>
+                  </section>
+                )}
+                {podeConsultarVinculos && vinculos.isSuccess && revisaoAcessos.length > 0 && (
+                  <section className="space-y-2">
+                    <h4 className="font-medium">Pontos para revisão de acesso</h4>
+                    <ul className="space-y-2">
+                      {revisaoAcessos.map(({ key, evidence, review }) => (
+                        <li key={key} className="rounded-lg border p-3 text-sm">
+                          <p className="font-medium">{evidence}</p>
+                          <p>{review}</p>
+                        </li>
+                      ))}
+                    </ul>
                   </section>
                 )}
               </section>
