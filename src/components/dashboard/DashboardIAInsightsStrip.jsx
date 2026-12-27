@@ -28,10 +28,12 @@ export default function DashboardIAInsightsStrip({
   previsoesIA = {},
   loading = false,
 }) {
-  const anomList = Array.isArray(anomaliasIA?.details) ? anomaliasIA.details : [];
+  const temAnomalias = Array.isArray(anomaliasIA?.details);
+  const temPrevisoes = Array.isArray(previsoesIA?.previsoes);
+  const anomList = temAnomalias ? anomaliasIA.details : [];
   const altas = anomList.filter((a) => a.severity === "alto").length;
   const medias = anomList.filter((a) => a.severity === "medio").length;
-  const preds = (Array.isArray(previsoesIA?.previsoes) ? previsoesIA.previsoes : []).filter(
+  const preds = (temPrevisoes ? previsoesIA.previsoes : []).filter(
     (p) => p.risco_ruptura && p.risco_ruptura !== "baixo"
   ).length;
 
@@ -49,10 +51,7 @@ export default function DashboardIAInsightsStrip({
       <div className="flex items-center gap-2 mb-2">
         <Brain className="w-4 h-4 text-purple-600" />
         <span className="text-xs font-semibold text-purple-700">IA Insights</span>
-        <span className="inline-flex items-center rounded bg-purple-100 text-purple-700 text-[10px] px-1.5 py-0.5 font-medium">
-          <Sparkles className="w-2.5 h-2.5 mr-1 inline" />
-          Tempo real
-        </span>
+
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
@@ -67,8 +66,8 @@ export default function DashboardIAInsightsStrip({
           <InsightCard
             icon={Sparkles}
             title="Anomalias"
-            value="Nenhuma crítica"
-            severity="ok"
+            value={temAnomalias ? "Nenhuma crítica" : "Dados indisponíveis"}
+            severity={temAnomalias ? "ok" : "info"}
           />
         )}
 
@@ -92,17 +91,12 @@ export default function DashboardIAInsightsStrip({
           <InsightCard
             icon={Sparkles}
             title="Ruptura Estoque"
-            value="Estoque estável"
-            severity="ok"
+            value={temPrevisoes ? "Sem risco identificado na amostra" : "Dados indisponíveis"}
+            severity={temPrevisoes ? "ok" : "info"}
           />
         )}
 
-        <InsightCard
-          icon={Sparkles}
-          title="Status Geral IA"
-          value={altas === 0 && preds === 0 ? "Operação normal" : "Requer atenção"}
-          severity={altas === 0 && preds === 0 ? "ok" : "warning"}
-        />
+
       </div>
     </div>
   );

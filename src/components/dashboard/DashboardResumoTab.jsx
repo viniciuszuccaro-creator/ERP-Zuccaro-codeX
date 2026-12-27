@@ -84,14 +84,16 @@ export default function DashboardResumoTab({
 
   return (
     <div className="w-full h-full space-y-6 mt-4">
-      <Slot
-        Component={DashboardIAInsightsStrip}
-        fallbackH={8}
-        componentProps={{
-          anomaliasIA,
-          previsoesIA,
-        }}
-      />
+      {(canSeeFinanceiro || canSeeEstoque) && (
+        <Slot
+          Component={DashboardIAInsightsStrip}
+          fallbackH={8}
+          componentProps={{
+            anomaliasIA: canSeeFinanceiro ? anomaliasIA : undefined,
+            previsoesIA: canSeeEstoque ? previsoesIA : undefined,
+          }}
+        />
+      )}
 
       <Slot
         Component={StatsSection}

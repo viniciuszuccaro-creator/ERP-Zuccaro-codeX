@@ -101,6 +101,7 @@ test('dashboard widgets (IAInsights, MetasProgress, MultiempresaStatus, ERPHealt
                 anomaliasIA={{ details: [{ severity: 'alto' }] }}
                 previsoesIA={{ previsoes: [{ risco_ruptura: 'alto' }] }}
               />
+              <DashboardIAInsightsStrip />
               <DashboardMetasProgress totalVendas={75000} metaVendasMensal={100000} entregasConcluidas={40} metaEntregasMensal={50} taxaInadimplencia={7} metaInadimplenciaMax={5} />
               <DashboardMetasProgress totalVendas={0} metaVendasMensal={100000} />
               <PedidosResumoPanel
@@ -122,6 +123,8 @@ test('dashboard widgets (IAInsights, MetasProgress, MultiempresaStatus, ERPHealt
   assert.match(dom, /R\$(?:&nbsp;|\s)*75\.000/);
   assert.match(dom, /7% \/ 5%/);
   assert.match(dom, /140% do limite/);
+  assert.match(dom, /Anomalias<[^>]+><[^>]+>Dados indisponíveis/);
+  assert.doesNotMatch(dom, /Operação normal/);
   assert.match(dom, /Entregas Concluídas · Dados indisponíveis/);
   assert.match(dom, /0% da meta/);
   assert.match(dom, /Construtora Alfa/);
