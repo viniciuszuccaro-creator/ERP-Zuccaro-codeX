@@ -3,7 +3,7 @@ import test from 'node:test';
 import { loadConfig, publicConfigView } from '../src/config/env.ts';
 import { createOpenAiAccessReviewProvider } from '../src/services/openAiAccessReviewProvider.ts';
 
-const facts = { ativos: 4, inativos: 2, administradoresAtivos: 1, inativacoes: 3, reativacoes: 2, days: 30 };
+const facts = { ativos: 4, inativos: 2, administradoresAtivos: 1, inativacoes: 3, reativacoes: 2, concessoesLeitura: 5, revogacoesLeitura: 1, days: 30 };
 const config = { apiKey: 'fixture-key', model: 'fixture-model' };
 
 test('OpenAI access review sends only aggregate facts and requests structured output', async () => {

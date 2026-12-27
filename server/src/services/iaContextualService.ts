@@ -109,9 +109,9 @@ export class IaContextualService {
         const overview = await readAccessOverview!(Object.freeze({ ...ctx }));
         if (signal.aborted) throw new AppError(409, 'IA_REQUEST_CANCELLED', 'IA request cancelled');
         const { ativos, inativos, administradoresAtivos } = overview.summary;
-        const { inativacoes, reativacoes, days } = overview.activity;
+        const { inativacoes, reativacoes, concessoesLeitura, revogacoesLeitura, days } = overview.activity;
         return provider.explainAccessReview!(
-          Object.freeze({ ativos, inativos, administradoresAtivos, inativacoes, reativacoes, days }), signal,
+          Object.freeze({ ativos, inativos, administradoresAtivos, inativacoes, reativacoes, concessoesLeitura, revogacoesLeitura, days }), signal,
         );
       })
         .catch(() => { throw new AppError(503, 'IA_PROVIDER_UNAVAILABLE', 'IA provider unavailable'); });

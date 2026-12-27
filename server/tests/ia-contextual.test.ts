@@ -170,7 +170,7 @@ test('access review accepts only scoped identifiers and sends only server aggreg
     explainAccessReview: async (facts) => {
       calls++;
       assert.deepEqual(facts, {
-        ativos: 4, inativos: 2, administradoresAtivos: 1, inativacoes: 3, reativacoes: 2, days: 30,
+        ativos: 4, inativos: 2, administradoresAtivos: 1, inativacoes: 3, reativacoes: 2, concessoesLeitura: 5, revogacoesLeitura: 1, days: 30,
       });
       return { resumo: 'Revise os vínculos administrativos e as reativações.' };
     },
@@ -180,7 +180,7 @@ test('access review accepts only scoped identifiers and sends only server aggreg
     assert.equal(verified.empresaId, E);
     return {
       summary: { ativos: 4, inativos: 2, administradoresAtivos: 1 },
-      activity: { inativacoes: 3, reativacoes: 2, days: 30 },
+      activity: { inativacoes: 3, reativacoes: 2, concessoesLeitura: 5, revogacoesLeitura: 1, days: 30 },
     };
   });
 

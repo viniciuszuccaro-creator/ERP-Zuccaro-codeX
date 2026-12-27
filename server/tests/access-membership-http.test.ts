@@ -193,10 +193,10 @@ test('access membership changes, history and AI review enforce company scope', a
     [group, company, secondCompany, id(4)],
   );
   const readActivity = async () => (await (await fetch(endpoint + '?limit=1', { headers })).json()).meta.activity;
-  assert.deepEqual(await readActivity(), { inativacoes: 2, reativacoes: 1, days: 30 });
+  assert.deepEqual(await readActivity(), { inativacoes: 2, reativacoes: 1, concessoesLeitura: 0, revogacoesLeitura: 0, days: 30 });
   activeActor = id(15);
   activeCompany = undefined;
-  assert.deepEqual(await readActivity(), { inativacoes: 2, reativacoes: 2, days: 30 });
+  assert.deepEqual(await readActivity(), { inativacoes: 2, reativacoes: 2, concessoesLeitura: 0, revogacoesLeitura: 0, days: 30 });
   activeActor = actor;
   activeCompany = company;
 
@@ -274,8 +274,8 @@ test('access membership changes, history and AI review enforce company scope', a
     assert.deepEqual(await response.json(), { data: { resumo: 'Revise as alterações auditadas.' } });
   }
   assert.deepEqual(observed, [
-    { ativos: 3, inativos: 1, administradoresAtivos: 1, inativacoes: 2, reativacoes: 1, days: 30 },
-    { ativos: 3, inativos: 1, administradoresAtivos: 1, inativacoes: 0, reativacoes: 1, days: 30 },
+    { ativos: 3, inativos: 1, administradoresAtivos: 1, inativacoes: 2, reativacoes: 1, concessoesLeitura: 0, revogacoesLeitura: 0, days: 30 },
+    { ativos: 3, inativos: 1, administradoresAtivos: 1, inativacoes: 0, reativacoes: 1, concessoesLeitura: 0, revogacoesLeitura: 0, days: 30 },
   ]);
 
   const grantee = id(17);
@@ -352,6 +352,15 @@ test('access membership changes, history and AI review enforce company scope', a
   assert.equal((await readGrantee()).elegivelParaRevogarLeitura, false);
   assert.equal((await revokeRead(grantee)).status, 409);
   assert.deepEqual(await granteePermissions(), { ...originalPermissions, Sistema: { 'Controle de Acesso': ['visualizar'] } });
+
+  await pg.query(
+    `INSERT INTO audit_logs (group_id, empresa_id, entity, action, after_data)
+     VALUES ($1, $2, 'VinculoAcesso', 'link', '{"permission":"other","granted":true}'::jsonb),
+            ($1, $2, 'VinculoAcesso', 'update', '{"permission":"Sistema.Controle de Acesso.visualizar","granted":true}'::jsonb)`,
+    [group, company],
+  );
+  assert.deepEqual(await readActivity(),
+    { inativacoes: 2, reativacoes: 1, concessoesLeitura: 2, revogacoesLeitura: 1, days: 30 });
 
   await pg.query("UPDATE profiles SET permissoes = '{}' WHERE id = $1", [actor]);
   const revoked = await fetch(endpoint + '?after=' + page.meta.nextCursor, { headers });

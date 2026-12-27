@@ -1,4 +1,4 @@
-import { membershipScope, readAccessMembershipOverview } from '../services/accessMembershipOverview.js';
+import { membershipScope, readAccessMembershipOverview, readAccessPermission } from '../services/accessMembershipOverview.js';
 import type { Express } from 'express';
 import { z } from 'zod';
 import type { DbClient } from '../db/client.js';
@@ -22,7 +22,6 @@ const grantablePermissionTree = z.object({
 }).passthrough();
 
 const accessSection = ['Controle de Acesso'] as const;
-const readAccessPermission = 'Sistema.Controle de Acesso.visualizar';
 
 function isProtectedMembership(role: string, permissions: PermissionTree | null) {
   return role !== 'user' ||

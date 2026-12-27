@@ -37,6 +37,8 @@ export function createOpenAiAccessReviewProvider(
             administradoresAtivos: facts.administradoresAtivos,
             inativacoes: facts.inativacoes,
             reativacoes: facts.reativacoes,
+            concessoesLeitura: facts.concessoesLeitura,
+            revogacoesLeitura: facts.revogacoesLeitura,
             days: facts.days,
           }),
           text: {
