@@ -278,6 +278,23 @@ test('access membership changes, history and AI review enforce company scope', a
     { ativos: 3, inativos: 1, administradoresAtivos: 1, inativacoes: 0, reativacoes: 1, concessoesLeitura: 0, revogacoesLeitura: 0, days: 30 },
   ]);
 
+  // Exercise multiple profile rows before any schema change is applied to shared environments.
+  await pg.query('UPDATE profiles SET auth_user_id = $1 WHERE id IN ($2, $3)', [actor, secondActor, id(11)]);
+  const sameIdentity = await askReview('company-one', secondCompany);
+  assert.equal(sameIdentity.status, 200);
+  assert.deepEqual(observed.at(-1), observed[1]);
+
+  const duplicate = id(18);
+  await pg.query(
+    `INSERT INTO profiles (id, auth_user_id, group_id, empresa_id, role, ativo, permissoes)
+     VALUES ($1, $2, $3, $4, 'user', true, $5::jsonb)`,
+    [duplicate, actor, group, secondCompany, iaPermissions],
+  );
+  const ambiguous = await askReview('company-one', secondCompany);
+  assert.equal(ambiguous.status, 403);
+  assert.equal(observed.length, 3);
+  await pg.query('DELETE FROM profiles WHERE id = $1', [duplicate]);
+
   const grantee = id(17);
   const originalPermissions = { CRM: { interacoes: ['visualizar'] } };
   await pg.query(
