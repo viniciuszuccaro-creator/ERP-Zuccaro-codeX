@@ -50,7 +50,7 @@ export default function GestaoAcessosIndex() {
   const vinculos = useInfiniteQuery({
     queryKey: ['vinculos-acesso-http', groupId, empresaId, actorId],
     initialPageParam: undefined,
-    enabled: podeConsultarVinculos && tab === 'usuarios',
+    enabled: podeConsultarVinculos && (tab === 'usuarios' || tab === 'relatorios'),
     refetchInterval: 30_000,
     queryFn: ({ pageParam, signal }) => accessMembershipApi({
       groupId, empresaId, actorId, after: pageParam, signal,
@@ -143,7 +143,7 @@ export default function GestaoAcessosIndex() {
       });
       return filtrados;
     },
-    enabled: podeVer && contextoValido,
+    enabled: !vinculosViaApi && podeVer && contextoValido,
   });
   const { data: usuarios = [] } = useQuery({
     queryKey: ['usuarios', scopeKey],
@@ -177,12 +177,12 @@ export default function GestaoAcessosIndex() {
       }
       return filtrados;
     },
-    enabled: podeVer && contextoValido,
+    enabled: !vinculosViaApi && podeVer && contextoValido,
   });
   const { data: empresas = [] } = useQuery({
     queryKey: ['empresas-ga', scopeKey],
     queryFn: () => filterInContext('Empresa', {}, 'nome_fantasia', 500),
-    enabled: podeVer && !!scopeKey,
+    enabled: !vinculosViaApi && podeVer && !!scopeKey,
   });
 
   if (!podeVer) {
@@ -203,7 +203,7 @@ export default function GestaoAcessosIndex() {
   return (
     <div className="w-full h-full flex flex-col gap-3 min-h-0 overflow-hidden">
       {/* Banner RBAC com estatÃ­sticas */}
-      <div className="w-full grid grid-cols-1 sm:grid-cols-3 gap-3">
+      {!vinculosViaApi && <div className="w-full grid grid-cols-1 sm:grid-cols-3 gap-3">
         <Card className="border-blue-200 bg-blue-50">
           <CardContent className="p-3 flex items-center gap-3">
             <Shield className="w-8 h-8 text-blue-600 flex-shrink-0" />
@@ -237,10 +237,10 @@ export default function GestaoAcessosIndex() {
             </div>
           </CardContent>
         </Card>
-      </div>
+      </div>}
 
       {/* Aviso se hÃ¡ usuÃ¡rios sem perfil */}
-      {usuariosSemPerfil > 0 && (
+      {!vinculosViaApi && usuariosSemPerfil > 0 && (
         <div className="flex items-start gap-2 px-3 py-2 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-800 w-full">
           <AlertTriangle className="w-4 h-4 flex-shrink-0 text-amber-600 mt-0.5" />
           <span>
@@ -267,12 +267,12 @@ export default function GestaoAcessosIndex() {
             <TabsTrigger value="perfis" data-action="RBAC.tab.perfis" data-permission="Sistema.Controle de Acesso.visualizar" className="text-xs px-2.5 sm:px-4 py-1.5 whitespace-nowrap rounded-md data-[state=active]:bg-blue-600 data-[state=active]:text-white">
               <Shield className="w-3.5 h-3.5 mr-1" />
               Perfis RBAC
-              <Badge className="ml-1.5 text-[9px] bg-blue-100 text-blue-700 px-1">{perfisAtivos}</Badge>
+              {!vinculosViaApi && <Badge className="ml-1.5 text-[9px] bg-blue-100 text-blue-700 px-1">{perfisAtivos}</Badge>}
             </TabsTrigger>
             <TabsTrigger value="usuarios" data-action="RBAC.tab.usuarios" data-permission="Sistema.Controle de Acesso.visualizar" className="text-xs px-2.5 sm:px-4 py-1.5 whitespace-nowrap rounded-md data-[state=active]:bg-blue-600 data-[state=active]:text-white">
               <Users className="w-3.5 h-3.5 mr-1" />
               Usuarios
-              {usuariosSemPerfil > 0 && (
+              {!vinculosViaApi && usuariosSemPerfil > 0 && (
                 <Badge className="ml-1.5 text-[9px] bg-amber-100 text-amber-700 px-1">{usuariosSemPerfil} pendentes</Badge>
               )}
             </TabsTrigger>
@@ -345,7 +345,22 @@ export default function GestaoAcessosIndex() {
 
         <TabsContent value="relatorios" className="mt-3 w-full flex-1 min-h-0 overflow-auto">
           <div className="w-full h-full overflow-x-auto">
-            <RelatorioPermissoes perfis={perfis} usuarios={usuariosNoEscopo} empresas={empresas} />
+            {vinculosViaApi ? (
+              <section className="space-y-3 p-3">
+                <h3 className="font-semibold">Resumo de vínculos de acesso</h3>
+                {!podeConsultarVinculos && <p>Selecione um contexto com sessão ativa.</p>}
+                {podeConsultarVinculos && vinculos.isLoading && <p>Carregando resumo…</p>}
+                {podeConsultarVinculos && vinculos.isError && (
+                  <p role="alert">Não foi possível consultar o resumo neste contexto.</p>
+                )}
+                {podeConsultarVinculos && vinculos.isSuccess && (resumoVinculos ? (
+                  <dl className="grid max-w-sm grid-cols-2 gap-3 rounded-lg border p-3">
+                    <div><dt>Ativos</dt><dd className="font-semibold">{resumoVinculos.ativos}</dd></div>
+                    <div><dt>Inativos</dt><dd className="font-semibold">{resumoVinculos.inativos}</dd></div>
+                  </dl>
+                ) : <p role="status">Resumo indisponível neste servidor.</p>)}
+              </section>
+            ) : <RelatorioPermissoes perfis={perfis} usuarios={usuariosNoEscopo} empresas={empresas} />}
           </div>
         </TabsContent>
       </Tabs>
