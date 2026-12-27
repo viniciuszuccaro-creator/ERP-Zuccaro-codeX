@@ -39,6 +39,7 @@ export async function executeRuntimeSwitch(operation, plan, host) {
     const aliases = [...new Set([...plan.aliases, ...observed.aliases])];
 
     async function rollback() {
+      verifyTarget(plan, await host.inspect());
       // Attempt both components even when the first restore fails.
       const errors = [];
       for (const service of ['api', 'web']) {
@@ -55,7 +56,11 @@ export async function executeRuntimeSwitch(operation, plan, host) {
       return { status: 'restored', sha: baseline };
     }
 
-    if (operation === 'rollback') return rollback();
+    if (operation === 'rollback') {
+      requireProof([candidate, baseline].includes(observed.apiSha) &&
+        [candidate, baseline].includes(observed.webSha), 'HML_WRONG_ROLLBACK_SOURCE');
+      return rollback();
+    }
 
     verifyRuntime(observed, baseline, aliases);
     requireProof(observed.capacityOk === true, 'HML_CAPACITY');
