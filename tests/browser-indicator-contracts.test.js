@@ -6,6 +6,7 @@ import path from 'node:path';
 import ts from 'typescript';
 import {readBoundaryRemainder} from './helpers/readBoundaryRemainder.js';
 import {restoreDashboardCadastroCounts} from './helpers/restoreDashboardCadastroCounts.js';
+import {restoreDashboardIaAvailability} from './helpers/restoreDashboardIaAvailability.js';
 
 const files = {
   cache: ['src/components/lib/useIndexedDBCache.jsx', '26d395ddbdc117fcb9d79311412d66b1388a1f41638ba111306eba045824fb0c'],
