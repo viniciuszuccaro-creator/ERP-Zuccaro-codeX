@@ -11,6 +11,7 @@ import {batchDependencies,syntheticBatch} from './helpers/legadoBatchFixture.ts'
 import {persistirLoteClientesLegado,reverterLoteClientesLegado,prepararPersistenciaClientesLegado} from '../../scripts/legado/staging-persistence.mjs';
 import {assessPreparedClientScale} from '../../scripts/legado/scale-preflight.mjs';
 import {persistirPlanoClientesLegado} from '../../scripts/legado/staging-checkpoint.mjs';
+import {readClientImportProgress} from '../../scripts/legado/staging-progress.mjs';
 
 const url=process.env.DATABASE_URL;
 
@@ -189,13 +190,26 @@ test('PostgreSQL canonical 500 then 1000: commit-gap replay, full postimages, re
       assert.equal((await f.admin.query('SELECT count(*)::int AS n FROM clientes')).rows[0].n,beforeApproval);
       const composed=await persistirPlanoClientesLegado(input,deps,approval),applied=composed.receipts;
       assert.equal(composed.inserted,5001);assert.equal(composed.partialMastersOnly,true);
+      const readProgress=()=>readClientImportProgress({
+        context:plan.manifest.context,plan,query:f.admin,
+        authorize:async (scope:{groupId:string})=>scope.groupId===plan.manifest.context.groupId,
+      });
+      const progress=await readProgress();
+      assert.equal(progress.plannedBatches,11);
+      assert.equal(progress.committedBatches,11);
+      assert.equal(progress.pendingBatches,0);
+      assert.deepEqual(progress.totals,{inserted:5001,existing:0,conflicts:0,reversed:0});
       const replayed=await persistirPlanoClientesLegado(input,deps,approval);
       assert.ok(replayed.receipts.every(receipt=>receipt.replayed));
       assert.equal(replayed.newlyInserted,0);assert.equal(replayed.replayedBatches,11);
+      assert.deepEqual(await readProgress(),progress);
       assert.equal(new Set(applied.flatMap(receipt=>receipt.items.map(item=>item.id))).size,5001);
       for(const batch of [...plan.batches].reverse())await reverterLoteClientesLegado({...input,batchIndex:batch.index},deps);
       assert.equal((await f.admin.query('SELECT count(*)::int AS n FROM clientes WHERE migration_batch=ANY($1::text[]) AND ativo',
         [plan.batches.map(batch=>batch.id)])).rows[0].n,0);
+      const reversedProgress=await readProgress();
+      assert.equal(reversedProgress.reversedBatches,11);
+      assert.deepEqual(reversedProgress.totals,{inserted:0,existing:0,conflicts:0,reversed:5001});
       console.log(JSON.stringify({engine:'PostgreSQL',data:'SYNTHETIC',runRecords:5001,batchSizes:[...Array(10).fill(500),1],replayed:true,reversed:true}));
     }finally{await pool.end();await f.close();}
   });
