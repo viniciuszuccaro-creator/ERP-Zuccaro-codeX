@@ -1,0 +1,68 @@
+import { z } from 'zod';
+import type { IaProvider } from './iaContextualService.js';
+
+const responseSchema = z.object({
+  status: z.literal('completed'),
+  output: z.array(z.object({
+    type: z.string(),
+    content: z.array(z.object({ type: z.string(), text: z.string().optional() })).optional(),
+  })),
+});
+const explanationSchema = z.object({ resumo: z.string().trim().min(1).max(1600) }).strict();
+
+export function createOpenAiAccessReviewProvider(
+  config: Readonly<{ apiKey: string; model: string }>,
+  fetchImpl: typeof fetch = fetch,
+): Required<Pick<IaProvider, 'explainAccessReview'>> {
+  return {
+    async explainAccessReview(facts, signal) {
+      const response = await fetchImpl('https://api.openai.com/v1/responses', {
+        method: 'POST',
+        signal,
+        redirect: 'error',
+        headers: {
+          Authorization: `Bearer ${config.apiKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          model: config.model,
+          store: false,
+          max_output_tokens: 700,
+          instructions: 'Explique em português do Brasil os totais auditados de acesso em até dois parágrafos curtos. '
+            + 'Use somente as contagens fornecidas. Não identifique pessoas, atribua causas ou conclua que há '
+            + 'uma violação. Sugira o que um responsável pode conferir em uma revisão humana.',
+          input: JSON.stringify({
+            ativos: facts.ativos,
+            inativos: facts.inativos,
+            administradoresAtivos: facts.administradoresAtivos,
+            inativacoes: facts.inativacoes,
+            reativacoes: facts.reativacoes,
+            days: facts.days,
+          }),
+          text: {
+            format: {
+              type: 'json_schema',
+              name: 'revisao_acessos',
+              strict: true,
+              schema: {
+                type: 'object',
+                properties: { resumo: { type: 'string' } },
+                required: ['resumo'],
+                additionalProperties: false,
+              },
+            },
+          },
+        }),
+      });
+      if (!response.ok) throw new Error('OpenAI access review request failed');
+
+      const parsed = responseSchema.parse(await response.json());
+      const content = parsed.output.filter(item => item.type === 'message').flatMap(item => item.content ?? []);
+      const messages = content.filter(item => item.type === 'output_text');
+      if (content.some(item => item.type === 'refusal') || messages.length !== 1 || !messages[0].text) {
+        throw new Error('OpenAI access review response unavailable');
+      }
+      return explanationSchema.parse(JSON.parse(messages[0].text));
+    },
+  };
+}

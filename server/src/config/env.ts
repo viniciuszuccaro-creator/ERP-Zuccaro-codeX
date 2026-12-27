@@ -30,6 +30,9 @@ const envSchema = z.object({
   ENABLE_FORNECEDOR_HTTP: z.string().optional(),
   ENABLE_FORNECEDOR_HTTP_READ_ONLY: z.string().optional(),
   ENABLE_PEDIDO_FINANCEIRO_HML: z.string().optional(),
+  ENABLE_ACCESS_REVIEW_AI_HML: z.string().optional(),
+  OPENAI_API_KEY: z.string().optional(),
+  OPENAI_ACCESS_REVIEW_MODEL: z.string().optional(),
 });
 
 export type AppConfig = {
@@ -58,6 +61,7 @@ export type AppConfig = {
   fornecedorHttpEnabled?: boolean;
   fornecedorHttpReadOnly?: boolean;
   pedidoFinanceiroEnabled?: boolean;
+  openAiAccessReview?: { apiKey: string; model: string };
 };
 
 export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
@@ -74,6 +78,13 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   const pedidoFinanceiroEnabled = boolFromEnv(data.ENABLE_PEDIDO_FINANCEIRO_HML, false);
   if (pedidoFinanceiroEnabled && (data.ERP_ENV !== 'hml' || !tenantContextEnabled || authMode !== 'supabase_user' || !data.DATABASE_URL)) {
     throw new Error('Pedido financeiro requires HML PostgreSQL and authenticated tenant context');
+  }
+  const accessReviewAiEnabled = boolFromEnv(data.ENABLE_ACCESS_REVIEW_AI_HML, false);
+  const openAiKey = data.OPENAI_API_KEY?.trim();
+  const openAiModel = data.OPENAI_ACCESS_REVIEW_MODEL?.trim();
+  if (accessReviewAiEnabled && (data.ERP_ENV !== 'hml' || !tenantContextEnabled ||
+      authMode !== 'supabase_user' || !data.DATABASE_URL || !openAiKey || !openAiModel)) {
+    throw new Error('Access review AI requires authenticated HML PostgreSQL, an OpenAI key and a configured model');
   }
   if (data.AUTH_DATABASE_URL && (!data.DATABASE_URL || authMode !== 'supabase_user')) {
     throw new Error('AUTH_DATABASE_URL requires DATABASE_URL and supabase_user authentication');
@@ -119,6 +130,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     fornecedorHttpEnabled: boolFromEnv(data.ENABLE_FORNECEDOR_HTTP, false),
     fornecedorHttpReadOnly: boolFromEnv(data.ENABLE_FORNECEDOR_HTTP_READ_ONLY, false),
     pedidoFinanceiroEnabled,
+    openAiAccessReview: accessReviewAiEnabled && openAiKey && openAiModel
+      ? { apiKey: openAiKey, model: openAiModel } : undefined,
   };
 }
 
