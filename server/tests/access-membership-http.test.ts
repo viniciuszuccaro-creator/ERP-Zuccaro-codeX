@@ -29,13 +29,21 @@ test('access membership reads enforce company scope, permission and pagination',
       ('${id(14)}', '${group}', '${company}', 'Denied', 'user', true, '{"*":["visualizar"]}'),
       ('${id(15)}', '${group}', NULL, 'Group administrator', 'admin', true, '{"Sistema":{"Controle de Acesso":["visualizar"]}}');
   `);
-  const db: DbClient = {
-    async query<T extends QueryResultRow>(sql: string, params?: unknown[]) {
-      const { rows } = await pg.query<T>(sql, params);
+  const adaptQuery = (engine: Pick<PGlite, 'query'>): DbClient['query'] =>
+    async <T extends QueryResultRow>(sql: string, params?: unknown[]) => {
+      const { rows } = await engine.query<T>(sql, params);
       return { rows, rowCount: rows.length, fields: [], command: 'SELECT', oid: 0 };
-    },
+    };
+  const db: DbClient = {
+    query: adaptQuery(pg),
+    withTransaction: (work, options) => pg.transaction(async transaction => {
+      assert.equal(options?.readOnlySnapshot, true);
+      await transaction.exec('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY');
+      return work({ query: adaptQuery(transaction) });
+    }),
     async checkConnection() { return true; },
-    async close() {},
+    async end() {},
+    pool: null,
   };
   const app = express();
   let activeCompany: string | undefined = company;

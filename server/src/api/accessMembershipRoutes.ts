@@ -30,49 +30,52 @@ export function mountAccessMembershipRoutes(app: Express, db: DbClient, rbac: Rb
 
       const groupId = req.groupId as string;
       const empresaId = req.empresaId ?? null;
-      await rbac.assertAllowed({
-        requestId: req.requestId,
-        groupId,
-        empresaId,
-        actorId: req.actorId,
-        scopeType: req.scopeType,
-      }, 'Sistema', accessSection, 'visualizar');
+      const page = await db.withTransaction(async (executor) => {
+        await rbac.assertAllowed({
+          requestId: req.requestId,
+          groupId,
+          empresaId,
+          actorId: req.actorId,
+          scopeType: req.scopeType,
+        }, 'Sistema', accessSection, 'visualizar', { executor });
 
-      const limit = pagination.data.limit ?? 50;
-      const { rows } = await db.query<{ id: string; ativo: boolean; permissoes: PermissionTree | null }>(
-        `SELECT id, group_id, empresa_id, full_name, role, ativo, permissoes
-         FROM profiles
-         WHERE ${membershipScope}
-           AND ($3::uuid IS NULL OR id > $3)
-         ORDER BY id
-         LIMIT $4`,
-        [groupId, empresaId, pagination.data.after ?? null, limit + 1],
-      );
+        const limit = pagination.data.limit ?? 50;
+        const { rows } = await executor.query<{ id: string; ativo: boolean; permissoes: PermissionTree | null }>(
+          `SELECT id, group_id, empresa_id, full_name, role, ativo, permissoes
+           FROM profiles
+           WHERE ${membershipScope}
+             AND ($3::uuid IS NULL OR id > $3)
+           ORDER BY id
+           LIMIT $4`,
+          [groupId, empresaId, pagination.data.after ?? null, limit + 1],
+        );
 
-      const summary = pagination.data.after ? undefined : (await db.query<{
-        ativos: number;
-        inativos: number;
-        administradoresAtivos: number;
-      }>(
-        `SELECT count(*) FILTER (WHERE ativo IS TRUE)::int AS ativos,
-                count(*) FILTER (WHERE ativo IS FALSE)::int AS inativos,
-                count(*) FILTER (WHERE ativo IS TRUE AND role = 'admin')::int AS "administradoresAtivos"
-         FROM profiles
-         WHERE ${membershipScope}`,
-        [groupId, empresaId],
-      )).rows[0];
-      const data = rows.slice(0, limit).map(({ permissoes, ...membership }) => ({
-        ...membership,
-        temPermissaoEditarAcessos: membership.ativo === true && permissoes !== null
-          && permissionTreeAllows(permissoes, 'Sistema', accessSection, 'editar'),
-      }));
-      res.json({
-        data,
-        meta: {
-          nextCursor: rows.length > limit ? data[limit - 1].id : null,
-          ...(summary && { summary }),
-        },
-      });
+        const summary = pagination.data.after ? undefined : (await executor.query<{
+          ativos: number;
+          inativos: number;
+          administradoresAtivos: number;
+        }>(
+          `SELECT count(*) FILTER (WHERE ativo IS TRUE)::int AS ativos,
+                  count(*) FILTER (WHERE ativo IS FALSE)::int AS inativos,
+                  count(*) FILTER (WHERE ativo IS TRUE AND role = 'admin')::int AS "administradoresAtivos"
+           FROM profiles
+           WHERE ${membershipScope}`,
+          [groupId, empresaId],
+        )).rows[0];
+        const data = rows.slice(0, limit).map(({ permissoes, ...membership }) => ({
+          ...membership,
+          temPermissaoEditarAcessos: membership.ativo === true && permissoes !== null
+            && permissionTreeAllows(permissoes, 'Sistema', accessSection, 'editar'),
+        }));
+        return {
+          data,
+          meta: {
+            nextCursor: rows.length > limit ? data[limit - 1].id : null,
+            ...(summary && { summary }),
+          },
+        };
+      }, { readOnlySnapshot: true });
+      res.json(page);
     } catch (error) {
       next(error);
     }
