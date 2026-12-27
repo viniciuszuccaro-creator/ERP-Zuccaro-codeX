@@ -73,3 +73,33 @@ export function summarizeClientImportProgress({ context, plan, ledger }) {
     totals,
   };
 }
+
+/** The server supplies a read transaction and its group-permission check. */
+export async function readClientImportProgress({ context, plan, query, authorize }) {
+  const empty = summarizeClientImportProgress({ context, plan, ledger: [] });
+  if (await authorize(context, query) !== true) throw new Error("LEGACY_PROGRESS_FORBIDDEN");
+
+  // Scope and batch IDs are bound parameters. Fetch outcomes without the
+  // original customer codes, payloads or other audit snapshot fields.
+  const { rows } = await query.query(`
+    SELECT group_id::text AS "groupId", empresa_id AS "empresaId",
+           entity, entity_id AS "entityId", action,
+           jsonb_build_object(
+             'kind', after_data->'kind',
+             'runId', after_data->'runId',
+             'batchId', after_data->'batchId',
+             'manifestSha256', after_data->'manifestSha256',
+             'items', CASE WHEN jsonb_typeof(after_data->'items') = 'array' THEN
+               COALESCE((
+                 SELECT jsonb_agg(jsonb_build_object('outcome', item->'outcome'))
+                 FROM jsonb_array_elements(after_data->'items') AS items(item)
+               ), '[]'::jsonb)
+             END
+           ) AS "afterData"
+    FROM audit_logs
+    WHERE group_id = $1 AND empresa_id IS NULL
+      AND entity = 'LegacyClientImportBatch'
+      AND entity_id = ANY($2::text[])
+  `, [empty.groupId, plan.batches.map(batch => batch.id)]);
+  return summarizeClientImportProgress({ context, plan, ledger: rows });
+}
