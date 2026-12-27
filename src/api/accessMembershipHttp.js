@@ -34,6 +34,17 @@ export async function inactivateAccessMembership(input) {
   });
 }
 
+/** @param {{groupId: string, empresaId?: string | null, actorId: string, id: string, signal?: AbortSignal}} input */
+export async function readAccessMembershipHistory(input) {
+  const history = await requestMembership(input, `/${encodeURIComponent(input.id)}/historico`, {},
+    response => response.json());
+  if (!Array.isArray(history?.data) || typeof history.meta?.hasMore !== 'boolean' ||
+      (input.empresaId && history.data.some(row => row?.empresa_id !== input.empresaId))) {
+    throw new Error('Resposta de histórico inválida.');
+  }
+  return history;
+}
+
 async function requestMembership({ groupId, empresaId, actorId, signal }, path, options, parse) {
   const session = readErpHttpSession();
   const matches = (current) => current?.token && current.token === session?.token &&

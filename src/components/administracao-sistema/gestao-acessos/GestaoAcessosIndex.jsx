@@ -7,6 +7,7 @@ import { base44 } from "@/api/base44Client";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
 import { useUser } from "@/components/lib/UserContext";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import AccessMembershipHistory from "./AccessMembershipHistory";
 import InativarVinculoForm from "./InativarVinculoForm";
 import { accessMembershipApi } from "@/api/accessMembershipHttp";
 import { readErpHttpSession } from "@/api/erpHttpSession";
@@ -331,6 +332,7 @@ export default function GestaoAcessosIndex() {
                             <InativarVinculoForm vinculo={vinculo} groupId={groupId} empresaId={empresaId}
                               actorId={actorId} onInactivated={() => vinculos.refetch()} />
                           )}
+                          <AccessMembershipHistory id={vinculo.id} groupId={groupId} empresaId={empresaId} actorId={actorId} />
                         </li>
                       ))}
                     </ul>

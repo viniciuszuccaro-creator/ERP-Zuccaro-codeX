@@ -24,7 +24,7 @@ test('access membership reads enforce company scope, permission and pagination',
     CREATE TABLE audit_logs (
       group_id uuid, empresa_id uuid, actor_id uuid, actor_email text, entity text, entity_id uuid,
       action text CHECK (action <> 'inactivate'), before_data jsonb, after_data jsonb,
-      request_id text, ip_address text
+      request_id text, ip_address text, id uuid DEFAULT gen_random_uuid(), created_at timestamptz DEFAULT now()
     );
     INSERT INTO profiles VALUES
       ('${actor}', '${group}', '${company}', 'Actor', 'user', true, '{"Sistema":{"Controle de Acesso":["visualizar","editar","inativar"]}}'),
@@ -131,6 +131,30 @@ test('access membership reads enforce company scope, permission and pagination',
     after_data: { ativo: false, reason: 'Revisão periódica' },
   }]);
 
+  const historyUrl = endpoint + '/' + id(14) + '/historico';
+  const historyResponse = await fetch(historyUrl, { headers });
+  assert.equal(historyResponse.status, 200);
+  assert.match(historyResponse.headers.get('cache-control') ?? '', /no-store/);
+  const history = await historyResponse.json();
+  assert.equal(history.meta.hasMore, false);
+  assert.equal(history.data.length, 1);
+  assert.equal(history.data[0].actor_id, actor);
+  assert.equal(history.data[0].reason, 'Revisão periódica');
+  assert.equal(history.data[0].after_data, undefined);
+  assert.equal((await fetch(historyUrl, { headers: { ...headers, 'x-test-denied': 'yes' } })).status, 403);
+
+  activeActor = id(15);
+  activeCompany = secondCompany;
+  const otherCompanyHistory = await fetch(historyUrl, { headers });
+  assert.equal(otherCompanyHistory.status, 200);
+  assert.deepEqual((await otherCompanyHistory.json()).data, []);
+  activeCompany = undefined;
+  const groupHistory = await fetch(historyUrl, { headers });
+  assert.equal(groupHistory.status, 200);
+  assert.equal((await groupHistory.json()).data.length, 1);
+
+  activeActor = actor;
+  activeCompany = company;
   await pg.query("UPDATE profiles SET permissoes = '{}' WHERE id = $1", [actor]);
   const revoked = await fetch(endpoint + '?after=' + page.meta.nextCursor, { headers });
   assert.equal(revoked.status, 403);

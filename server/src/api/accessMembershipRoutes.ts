@@ -93,6 +93,40 @@ export function mountAccessMembershipRoutes(app: Express, db: DbClient, rbac: Rb
     }
   });
 
+  app.get('/api/v1/gestao-acessos/vinculos/:id/historico', requireTenantScope, async (req, res, next) => {
+    res.setHeader('Cache-Control', 'no-store, private');
+    try {
+      if (req.authVerified !== true || !req.actorId) {
+        throw new AppError(401, 'AUTH_REQUIRED', 'Verified session required');
+      }
+      const id = z.string().uuid().safeParse(req.params.id);
+      if (!id.success) throw new AppError(422, 'VALIDATION_ERROR', 'Invalid membership identifier');
+
+      const groupId = req.groupId as string;
+      const empresaId = req.empresaId ?? null;
+      const limit = 50;
+      const history = await db.withTransaction(async executor => {
+        await rbac.assertAllowed({
+          requestId: req.requestId, groupId, empresaId, actorId: req.actorId, scopeType: req.scopeType,
+        }, 'Sistema', accessSection, 'visualizar', { executor });
+        const { rows } = await executor.query(
+          `SELECT id, actor_id, empresa_id, action, created_at, after_data->>'reason' AS reason
+           FROM audit_logs
+           WHERE entity = 'VinculoAcesso' AND entity_id = $1
+             AND group_id = $2
+             AND ($3::uuid IS NULL OR empresa_id = $3)
+           ORDER BY created_at DESC, id DESC
+           LIMIT $4`,
+          [id.data.toLowerCase(), groupId, empresaId, limit + 1],
+        );
+        return { data: rows.slice(0, limit), meta: { hasMore: rows.length > limit } };
+      }, { readOnlySnapshot: true });
+      res.json(history);
+    } catch (error) {
+      next(error);
+    }
+  });
+
   const audit = new PostgresAuditRepository(db);
   app.post('/api/v1/gestao-acessos/vinculos/:id/inativacao', requireTenantScope, async (req, res, next) => {
     res.setHeader('Cache-Control', 'no-store, private');
