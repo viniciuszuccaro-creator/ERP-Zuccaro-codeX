@@ -88,6 +88,26 @@ As referências de cofre abaixo são rótulos de escopo da matriz. A confirmaç�
 - **MCP.** Projeto inicial usa os mesmos serviços de catálogo e rascunho, com validação de escopo, RBAC, sessão e auditoria do servidor. A saída do rascunho é proposta para revisão humana; quando o serviço não tiver uma operação de rascunho comprovada, retornar somente proposta de dados para revisão, sem gravar orçamento. Capacidades de escrita comercial ou operacional exigem alçada e identidade próprias. Nenhuma rotina operacional é exposta pelo piloto.
 - **Prova no SHA `c9a67d08`.** 37 testes sintéticos de Site S2S, catálogo e Obra e 4 testes HTTP de sessão passaram. Cobertura inclui revogação, escopo entre empresas e auditoria minimizada. Ainda faltam identidade real de Site/App, prova autenticada em HML e implantação do adaptador MCP. O teste do adaptador deve repetir o aceite com a mesma identidade antes/depois da revogação e demonstrar que consulta e rascunho usam as mesmas permissões.
 
+## Homologação de vínculos multiempresa e revisão de acessos por IA
+
+Use o [template do backend](../server/.env.example) e mantenha as duas opções
+desativadas até concluir o ensaio correspondente. As opções são independentes e
+exigem HML com autenticação Supabase, PostgreSQL e contexto multiempresa.
+
+| Etapa | Evidência de aceite |
+|---|---|
+| Preparar um clone isolado | Aplicar a [migração candidata](../server/schema-candidates/profile_identity_multiempresa.sql) no clone e testar com as contas de banco da API e de autenticação. Confirmar que o login e os vínculos implantados anteriormente continuam funcionando. |
+| Ativar provisionamento no clone | Com `ENABLE_ACCESS_MEMBERSHIP_PROVISIONING_HML=true`, validar `POST /api/v1/gestao-acessos/vinculos` em escopo de grupo. A sessão de teste precisa de `visualizar` e `criar` em Controle de Acesso. Enviar o vínculo de origem, empresa de destino, versão esperada e motivo pelos campos `sourceId`, `destinationId`, `expectedVersion` e `reason`. |
+| Validar o segundo vínculo | Confirmar HTTP 201, registro de auditoria na empresa de destino e perfil com permissões vazias. Repetir a solicitação e confirmar HTTP 409 e apenas um vínculo. Testar sessão sem permissão, escopo de empresa, destino de outro grupo e versão desatualizada. Conferir troca de empresa, revogação e isolamento de consultas e exportações. |
+| Validar revisão por IA em HML | Configurar `OPENAI_API_KEY` pelo gerenciador de segredos e definir `OPENAI_ACCESS_REVIEW_MODEL`. Com `ENABLE_ACCESS_REVIEW_AI_HML=true`, chamar `POST /api/v1/ia/revisao-acessos` com corpo vazio e sessão que tenha leitura em Controle de Acesso e em `IA.acessos_revisao`. Usar dados sintéticos na primeira chamada. |
+| Confirmar limites da IA | Confirmar resumo e recibo `IaInvocation`. O provedor recebe apenas contagens de 30 dias. Testar recusa sem RBAC ou em empresa fora do escopo e conferir que a revisão não altera permissões. Registrar apenas SHA, ambiente e resultados sanitizados. |
+
+Para interromper o piloto, desative a opção correspondente. Antes de desfazer
+a migração no clone, execute o [roteiro de reversão](../server/schema-candidates/profile_identity_multiempresa_rollback.sql).
+Ele interrompe a reversão se ainda existirem vínculos ou identidades incompatíveis
+com o esquema anterior. Reconcilie esses registros e repita o ensaio antes de
+considerar o retorno validado.
+
 ## Fontes de configuração e recibos
 
 - [Central de Integrações](../src/components/integracoes/CentralIntegracoes.jsx), [exemplo da API](../server/.env.example), [exemplo Site CPA](../.env.site-cpa.hml.example), [workflow de runtime](../.github/workflows/erp-runtime-ci.yml) e [plano de entrega](../PLANO_GO_LIVE.md).
