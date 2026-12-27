@@ -1,0 +1,122 @@
+import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
+import http from 'node:http';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import test from 'node:test';
+import { promisify } from 'node:util';
+import esbuild from 'esbuild';
+
+const execFileAsync = promisify(execFile);
+const ROOT = process.cwd();
+
+async function renderInChrome(entrySource) {
+  const tmpDir = await fs.mkdtemp('/tmp/dashboard-widgets-chrome-');
+  const entryPath = path.join(tmpDir, 'entry.jsx');
+  const outPath = path.join(tmpDir, 'bundle.js');
+  await fs.writeFile(entryPath, entrySource, 'utf8');
+
+  await esbuild.build({
+    entryPoints: [entryPath],
+    bundle: true,
+    outfile: outPath,
+    format: 'iife',
+    loader: { '.js': 'jsx', '.jsx': 'jsx' },
+    nodePaths: [path.join(ROOT, 'node_modules')],
+    alias: { '@': path.join(ROOT, 'src') },
+    define: {
+      'process.env.NODE_ENV': '"production"',
+      'import.meta.env': '{}',
+    },
+  });
+
+  const bundle = await fs.readFile(outPath, 'utf8');
+  const html = '<!doctype html><html><head><meta charset="utf-8"/></head><body><div id="root"></div><script src="/bundle.js"></script></body></html>';
+
+  const server = http.createServer((req, res) => {
+    if (req.url === '/bundle.js') {
+      res.writeHead(200, { 'content-type': 'application/javascript; charset=utf-8' });
+      res.end(bundle);
+      return;
+    }
+    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
+    res.end(html);
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const { port } = server.address();
+
+  try {
+    const { stdout } = await execFileAsync('/usr/bin/google-chrome', [
+      '--headless',
+      '--disable-gpu',
+      '--no-sandbox',
+      '--virtual-time-budget=3000',
+      '--dump-dom',
+      `http://127.0.0.1:${port}/`,
+    ]);
+    return stdout;
+  } finally {
+    server.close();
+    await fs.rm(tmpDir, { recursive: true, force: true });
+  }
+}
+
+test('dashboard widgets (IAInsights, MetasProgress, MultiempresaStatus, ERPHealthBanner, PedidosResumoPanel) renderizam no Chrome', async () => {
+  const dom = await renderInChrome(`
+    import React from 'react';
+    import { createRoot } from 'react-dom/client';
+    import { MemoryRouter } from 'react-router-dom';
+    import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+    import { UserProvider } from '@/components/lib/UserContext';
+    import DashboardIAInsightsStrip from '@/components/dashboard/DashboardIAInsightsStrip';
+    import DashboardMetasProgress from '@/components/dashboard/DashboardMetasProgress';
+    import DashboardMultiempresaStatus from '@/components/dashboard/DashboardMultiempresaStatus';
+    import ERPHealthBanner from '@/components/dashboard/ERPHealthBanner';
+    import PedidosResumoPanel from '@/components/dashboard/PedidosResumoPanel';
+
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    createRoot(document.getElementById('root')).render(
+      <MemoryRouter>
+        <QueryClientProvider client={qc}>
+          <UserProvider>
+            <div>
+              <ERPHealthBanner
+                autoLoad={false}
+                initialContext={{
+                  empresaAtual: { id: 'e1', nome_fantasia: 'Zuccaro Matriz' },
+                  grupoAtual: { id: 'g1', nome_do_grupo: 'Grupo Zuccaro' },
+                  estaNoGrupo: true,
+                  empresasDoGrupo: [{ id: 'e1' }, { id: 'e2' }],
+                }}
+                initialConfigs={[{ chave: 'integracao_nfe', ativa: true }]}
+              />
+              <DashboardMultiempresaStatus
+                autoLoad={false}
+                initialGrupo={{ id: 'g1', nome_do_grupo: 'Grupo Zuccaro' }}
+                initialStats={{ ativas: 2, inativas: 0, propagacoes: 4, operacoes: 18, erros: 0, integridade: 100 }}
+              />
+              <DashboardIAInsightsStrip
+                anomaliasIA={{ details: [{ severity: 'alto' }] }}
+                previsoesIA={{ previsoes: [{ risco_ruptura: 'alto' }] }}
+              />
+              <DashboardMetasProgress totalVendas={75000} metaVendasMensal={100000} entregasConcluidas={40} metaEntregasMensal={50} />
+              <PedidosResumoPanel
+                pedidosRecentes={[{ id: 'p1', numero_pedido: '1001', cliente_nome: 'Construtora Alfa', data_pedido: '2026-12-24T12:00:00Z', status: 'Faturado', valor_total: 8900.5 }]}
+                pedidosPendentes={[]}
+                pedidosAguardandoAprovacao={[]}
+              />
+            </div>
+          </UserProvider>
+        </QueryClientProvider>
+      </MemoryRouter>
+    );
+  `);
+
+  assert.match(dom, /Grupo Zuccaro/);
+  assert.match(dom, /100% íntegro/);
+  assert.match(dom, /1 detectada/);
+  assert.match(dom, /1 produto em risco/);
+  assert.match(dom, /R\$(?:&nbsp;|\s)*75\.000/);
+  assert.match(dom, /Construtora Alfa/);
+  assert.match(dom, /R\$(?:&nbsp;|\s)*8\.900,50/);
+});
