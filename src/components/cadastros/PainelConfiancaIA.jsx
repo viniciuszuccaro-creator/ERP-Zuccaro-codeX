@@ -64,8 +64,7 @@ export default function PainelConfiancaIA({ sugestoesIA }) {
                   score.valor >= 90 ? '[&>div]:bg-green-600' :
                   score.valor >= 75 ? '[&>div]:bg-blue-600' :
                   '[&>div]:bg-orange-600'
-                }`}
-              />
+                }`} aria-label="Nível de confiança da IA" />
             </div>
           ))}
         </div>

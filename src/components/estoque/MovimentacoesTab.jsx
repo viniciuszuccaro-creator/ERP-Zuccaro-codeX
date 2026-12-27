@@ -75,7 +75,7 @@ export default function MovimentacoesTab({ movimentacoes, produtos }) {
   const createMutation = useMutation({
     mutationFn: async (/** @type {Omit<typeof novaMovimentacao, 'quantidade' | 'tipo_movimentacao'> & {quantidade: string | number, tipo_movimentacao?: string, tipo_movimento?: string, empresa_id?: string, origem_movimento?: string, documento?: string}} */ data) => {
       if (!canCreateMovimentacao) {
-        throw new Error("Sem permissao para criar movimentacao de estoque.");
+        throw new Error("Sem permissão para criar movimentacao de estoque.");
       }
       if (!contextoValido) {
         throw new Error("Selecione grupo ou empresa antes de movimentar estoque.");
@@ -184,9 +184,13 @@ export default function MovimentacoesTab({ movimentacoes, produtos }) {
     >
       <div className="flex justify-between items-center mb-4">
         <div className="relative flex-1 max-w-md mr-4">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-4 h-4" />
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-4 h-4" aria-hidden />
           <Input
-            placeholder="Buscar por produto, código, tipo, movimento, documento, lote, responsável, centro custo..."
+            type="search"
+            autoComplete="off"
+            spellCheck={false}
+            aria-label="Buscar movimentações de estoque por produto, documento, lote ou responsável"
+            placeholder="Buscar por produto, código, tipo, movimento, documento, lote, responsável, centro custo…"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="pl-10"
@@ -250,7 +254,7 @@ export default function MovimentacoesTab({ movimentacoes, produtos }) {
                       data-permission="Estoque.Movimentacoes.criar"
                       data-action="Estoque.Movimentacoes.tipo"
                       data-context-required="group-or-company"
-                    >
+                     id="tipo_movimentacao">
                       <SelectValue placeholder="Selecione o tipo" />
                     </SelectTrigger>
                     <SelectContent>
@@ -274,7 +278,7 @@ export default function MovimentacoesTab({ movimentacoes, produtos }) {
                       data-permission="Estoque.Movimentacoes.criar"
                       data-action="Estoque.Movimentacoes.produto"
                       data-context-required="group-or-company"
-                    >
+                     id="produto">
                       <SelectValue placeholder="Selecione um produto" />
                     </SelectTrigger>
                     <SelectContent>
@@ -292,7 +296,7 @@ export default function MovimentacoesTab({ movimentacoes, produtos }) {
                   <div className="flex items-center">
                     <Input
                       id="quantidade"
-                      type="number"
+                      type="number" inputMode="decimal"
                       step="0.01"
                       value={novaMovimentacao.quantidade}
                       onChange={(e) => setNovaMovimentacao({ ...novaMovimentacao, quantidade: e.target.value })}
@@ -384,7 +388,7 @@ export default function MovimentacoesTab({ movimentacoes, produtos }) {
 
       <Card className="border-0 shadow-md">
         <div className="overflow-x-auto">
-          <Table>
+          <Table aria-label="Tabela de movimentações">
             <TableHeader>
               <TableRow className="bg-slate-50">
                 <TableHead>Data</TableHead>
@@ -425,7 +429,7 @@ export default function MovimentacoesTab({ movimentacoes, produtos }) {
 
         {filteredMovimentacoes.length === 0 && (
           <div className="text-center py-12">
-            <p className="text-slate-500">Nenhuma movimentação encontrada.</p>
+            <p className="text-slate-500" role="status" aria-live="polite">Nenhuma movimentação encontrada.</p>
           </div>
         )}
       </Card>

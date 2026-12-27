@@ -82,7 +82,7 @@ export default function FormularioEntrega({
       return true;
     } catch (error) {
       console.error('[FormularioEntrega] Falha ao auditar operacao', error);
-      sonnerToast.error('Nao foi possivel registrar a auditoria; verifique o servico.');
+      sonnerToast.error('Não foi possível registrar a auditoria; verifique o serviço.');
       return false;
     }
   };
@@ -95,7 +95,7 @@ export default function FormularioEntrega({
 
   const calcularPrevisaoEntrega = async () => {
     if (!contextoValido || !canSaveEntrega) {
-      await rejectAction('Entrega.previsao_ia.bloqueado', !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada', 'Contexto e permissao sao obrigatorios para calcular a previsao.');
+      await rejectAction('Entrega.previsao_ia.bloqueado', !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada', 'Contexto e permissão são obrigatórios para calcular a previsão.');
       return;
     }
     if (!formData.endereco_entrega_completo.cidade) {
@@ -114,7 +114,7 @@ export default function FormularioEntrega({
       sonnerToast.success('Previsao sugerida pela IA. Confirme para aplicar no formulario.');
     } catch (error) {
       await auditEntrega({ acao: 'Entrega.previsao_ia.erro', sucesso: false, motivo: error instanceof Error ? error.message : 'erro_ia' });
-      sonnerToast.error('Erro ao calcular previsao.');
+      sonnerToast.error('Erro ao calcular previsão.');
     } finally {
       setCalculandoPrevisao(false);
     }
@@ -124,7 +124,7 @@ export default function FormularioEntrega({
     if (!previsaoIA?.data_prevista || !window.confirm('Aplicar a data prevista sugerida pela IA no formulario de entrega?')) return;
     setFormData((previous) => ({ ...previous, data_previsao: String(previsaoIA.data_prevista) }));
     await auditEntrega({ acao: 'Entrega.previsao_ia.aplicar', dadosNovos: { data_previsao_aplicada: true } });
-    sonnerToast.success('Data prevista aplicada apos confirmacao.');
+    sonnerToast.success('Data prevista aplicada após confirmação.');
   };
 
   /** @param {EntregaFormData} data */
@@ -208,11 +208,11 @@ export default function FormularioEntrega({
   const handleSubmitForm = async () => {
     if (!contextoValido) {
       const motivo = estaNoGrupo && formData.empresa_id && !empresaPertence ? 'empresa_fora_do_grupo' : 'contexto_obrigatorio';
-      await rejectAction('Entrega.salvar.bloqueado', motivo, motivo === 'empresa_fora_do_grupo' ? 'A empresa selecionada nao pertence ao Grupo.' : 'Selecione Grupo e uma empresa autorizada.');
+      await rejectAction('Entrega.salvar.bloqueado', motivo, motivo === 'empresa_fora_do_grupo' ? 'A empresa selecionada não pertence ao Grupo.' : 'Selecione Grupo e uma empresa autorizada.');
       return;
     }
     if (!canSaveEntrega) {
-      await rejectAction(isEditing ? 'Entrega.editar.bloqueado' : 'Entrega.criar.bloqueado', 'permissao_negada', 'Seu perfil nao pode salvar entregas.');
+      await rejectAction(isEditing ? 'Entrega.editar.bloqueado' : 'Entrega.criar.bloqueado', 'permissao_negada', 'Seu perfil não pode salvar entregas.');
       return;
     }
     if (!formData.cliente_id) {
@@ -230,7 +230,7 @@ export default function FormularioEntrega({
 
   const buscarDadosGoogleMaps = async () => {
     if (!contextoValido || !canSaveEntrega) {
-      await rejectAction('Entrega.geolocalizacao.bloqueado', !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada', 'Contexto e permissao sao obrigatorios para buscar geolocalizacao.');
+      await rejectAction('Entrega.geolocalizacao.bloqueado', !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada', 'Contexto e permissão são obrigatórios para buscar geolocalização.');
       return;
     }
     const endereco = formData.endereco_entrega_completo;

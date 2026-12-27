@@ -127,8 +127,8 @@ export default function KitProdutoForm({
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>Nome do Kit *</Label>
-          <Input
+          <Label htmlFor="kitproduto-nome-do-kit">Nome do Kit *</Label>
+          <Input id="kitproduto-nome-do-kit"
             value={formData.nome_kit}
             onChange={(e) => setFormData({ ...formData, nome_kit: e.target.value })}
             required
@@ -138,8 +138,8 @@ export default function KitProdutoForm({
           />
         </div>
         <div>
-          <Label>Código</Label>
-          <Input
+          <Label htmlFor="kitproduto-codigo">Código</Label>
+          <Input id="kitproduto-codigo"
             value={formData.codigo_kit}
             onChange={(e) => setFormData({ ...formData, codigo_kit: e.target.value })}
             disabled={!podeSalvar}
@@ -149,8 +149,8 @@ export default function KitProdutoForm({
       </div>
 
       <div>
-        <Label>Descrição</Label>
-        <Textarea
+        <Label htmlFor="kitproduto-descricao">Descrição</Label>
+        <Textarea id="kitproduto-descricao"
           value={formData.descricao}
           onChange={(e) => setFormData({ ...formData, descricao: e.target.value })}
           rows={2}
@@ -188,12 +188,11 @@ export default function KitProdutoForm({
                     novosItens[idx] = { ...novosItens[idx], produto_id: e.target.value };
                     setFormData({ ...formData, itens_kit: novosItens });
                   }}
-                  data-action="editar-produto-item-kit"
-                />
+                  data-action="editar-produto-item-kit" aria-label="ID do Produto" />
               </div>
               <div className="w-24">
                 <Input
-                  type="number"
+                  type="number" inputMode="numeric"
                   placeholder="Qtd"
                   value={item.quantidade}
                   disabled={!podeSalvar}
@@ -205,8 +204,7 @@ export default function KitProdutoForm({
                     };
                     setFormData({ ...formData, itens_kit: novosItens });
                   }}
-                  data-action="editar-quantidade-item-kit"
-                />
+                  data-action="editar-quantidade-item-kit" aria-label="Qtd" />
               </div>
               <Button
                 type="button"
@@ -227,9 +225,9 @@ export default function KitProdutoForm({
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>Preço do Kit (R$)</Label>
-          <Input
-            type="number"
+          <Label htmlFor="kitproduto-preco-do-kit-r">Preço do Kit (R$)</Label>
+          <Input id="kitproduto-preco-do-kit-r"
+            type="number" inputMode="decimal"
             step="0.01"
             value={formData.preco_kit}
             onChange={(e) => setFormData({ ...formData, preco_kit: parseFloat(e.target.value) || 0 })}
@@ -246,15 +244,15 @@ export default function KitProdutoForm({
             data-action="alternar-desconto-kit-produto"
             data-sensitive="true"
             onCheckedChange={(v) => setFormData({ ...formData, aplicar_desconto_kit: v })}
-          />
+            aria-label="Aplicar Desconto" />
         </div>
       </div>
 
       {formData.aplicar_desconto_kit && (
         <div>
-          <Label>Desconto (%)</Label>
-          <Input
-            type="number"
+          <Label htmlFor="kitproduto-desconto">Desconto (%)</Label>
+          <Input id="kitproduto-desconto"
+            type="number" inputMode="decimal"
             step="0.01"
             value={formData.percentual_desconto}
             onChange={(e) => setFormData({ ...formData, percentual_desconto: parseFloat(e.target.value) || 0 })}
@@ -273,7 +271,7 @@ export default function KitProdutoForm({
           data-action="alternar-status-kit-produto"
           data-sensitive="true"
           onCheckedChange={(v) => setFormData({ ...formData, ativo: v })}
-        />
+          aria-label="Kit Ativo" />
       </div>
 
       <Button

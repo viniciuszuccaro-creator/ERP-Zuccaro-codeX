@@ -69,8 +69,8 @@ export default function CondicaoComercialForm({
     e.preventDefault();
     if (!podeSalvar) {
       alert(condicaoBoundId
-        ? "Sem permissao para editar condicoes comerciais."
-        : "Sem permissao para criar condicoes comerciais.");
+        ? "Sem permissão para editar condicoes comerciais."
+        : "Sem permissão para criar condicoes comerciais.");
       return;
     }
     onSubmit({
@@ -89,8 +89,8 @@ export default function CondicaoComercialForm({
         action="id-tecnico-condicao-comercial"
       />
       <div>
-        <Label>Nome da Condição *</Label>
-        <Input
+        <Label htmlFor="condicaocomercial-nome-da-condicao">Nome da Condição *</Label>
+        <Input id="condicaocomercial-nome-da-condicao"
           value={formData.nome_condicao}
           onChange={(e) => setFormData({ ...formData, nome_condicao: e.target.value })}
           required
@@ -99,9 +99,9 @@ export default function CondicaoComercialForm({
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>Tipo de Condição</Label>
+          <Label htmlFor="condicaocomercia-tipo-de-condicao">Tipo de Condição</Label>
           <Select value={formData.tipo_condicao} onValueChange={(v) => setFormData({ ...formData, tipo_condicao: v })}>
-            <SelectTrigger>
+            <SelectTrigger id="condicaocomercia-tipo-de-condicao">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -115,9 +115,9 @@ export default function CondicaoComercialForm({
         </div>
 
         <div>
-          <Label>Forma de Pagamento</Label>
+          <Label htmlFor="condicaocomercia-forma-de-pagamento">Forma de Pagamento</Label>
           <Select value={formData.forma_pagamento} onValueChange={(v) => setFormData({ ...formData, forma_pagamento: v })}>
-            <SelectTrigger>
+            <SelectTrigger id="condicaocomercia-forma-de-pagamento">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -135,18 +135,18 @@ export default function CondicaoComercialForm({
       {formData.forma_pagamento === 'Parcelado' && (
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <Label>Número de Parcelas</Label>
-            <Input
-              type="number"
+            <Label htmlFor="condicaocomercial-numero-de-parcelas">Número de Parcelas</Label>
+            <Input id="condicaocomercial-numero-de-parcelas"
+              type="number" inputMode="numeric"
               value={formData.numero_parcelas}
               onChange={(e) => setFormData({ ...formData, numero_parcelas: parseInt(e.target.value) })}
               min="1"
             />
           </div>
           <div>
-            <Label>Intervalo entre Parcelas (dias)</Label>
-            <Input
-              type="number"
+            <Label htmlFor="condicaocomercial-intervalo-entre-parcelas-dias">Intervalo entre Parcelas (dias)</Label>
+            <Input id="condicaocomercial-intervalo-entre-parcelas-dias"
+              type="number" inputMode="numeric"
               value={formData.intervalo_parcelas_dias}
               onChange={(e) => setFormData({ ...formData, intervalo_parcelas_dias: parseInt(e.target.value) })}
             />
@@ -156,18 +156,18 @@ export default function CondicaoComercialForm({
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>Desconto (%)</Label>
-          <Input
-            type="number"
+          <Label htmlFor="condicaocomercial-desconto">Desconto (%)</Label>
+          <Input id="condicaocomercial-desconto"
+            type="number" inputMode="decimal"
             step="0.01"
             value={formData.desconto_percentual}
             onChange={(e) => setFormData({ ...formData, desconto_percentual: parseFloat(e.target.value) })}
           />
         </div>
         <div>
-          <Label>Tipo de Frete</Label>
+          <Label htmlFor="condicaocomercia-tipo-de-frete">Tipo de Frete</Label>
           <Select value={formData.tipo_frete} onValueChange={(v) => setFormData({ ...formData, tipo_frete: v })}>
-            <SelectTrigger>
+            <SelectTrigger id="condicaocomercia-tipo-de-frete">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -180,8 +180,8 @@ export default function CondicaoComercialForm({
       </div>
 
       <div>
-        <Label>Descrição</Label>
-        <Textarea
+        <Label htmlFor="condicaocomercial-descricao">Descrição</Label>
+        <Textarea id="condicaocomercial-descricao"
           value={formData.descricao || ''}
           onChange={(e) => setFormData({ ...formData, descricao: e.target.value })}
           rows={2}
@@ -193,7 +193,7 @@ export default function CondicaoComercialForm({
         <Switch
           checked={formData.ativo}
           onCheckedChange={(v) => setFormData({ ...formData, ativo: v })}
-        />
+          aria-label="Condição Ativa" />
       </div>
 
       <Button

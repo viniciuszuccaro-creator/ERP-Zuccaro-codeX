@@ -61,8 +61,10 @@ export default function GerenciarContatosClienteForm({
   const [novoContato, setNovoContato] = useState({
     nome: "",
     cargo: "",
+    departamento: "",
     tipo: "Telefone",
     valor: "",
+    ramal: "",
     principal: false,
     observacao: ""
   });
@@ -71,8 +73,10 @@ export default function GerenciarContatosClienteForm({
     setNovoContato({
       nome: "",
       cargo: "",
+      departamento: "",
       tipo: "Telefone",
       valor: "",
+      ramal: "",
       principal: false,
       observacao: ""
     });
@@ -114,17 +118,34 @@ export default function GerenciarContatosClienteForm({
       return;
     }
 
+    const original = contatoEditando !== null ? contatos[contatoEditando] : null;
+    const sanitizedContato = { ...novoContato };
+    const optionalTextFields = ["nome", "cargo", "departamento", "ramal", "observacao"];
+    for (const field of optionalTextFields) {
+      const val = sanitizedContato[field];
+      const isEmpty = val === undefined || val === null || String(val).trim() === "";
+      if (isEmpty && (!original || !Object.prototype.hasOwnProperty.call(original, field) || original[field] === undefined || original[field] === null || String(original[field]).trim() === "")) {
+        delete sanitizedContato[field];
+      }
+    }
+    if (
+      sanitizedContato.principal === false
+      && (!original || !Object.prototype.hasOwnProperty.call(original, "principal"))
+    ) {
+      delete sanitizedContato.principal;
+    }
+
     const contatosAtualizados = [...contatos];
 
     if (contatoEditando !== null) {
-      contatosAtualizados[contatoEditando] = novoContato;
+      contatosAtualizados[contatoEditando] = sanitizedContato;
     } else {
-      contatosAtualizados.push(novoContato);
+      contatosAtualizados.push(sanitizedContato);
     }
 
     if (novoContato.principal) {
       contatosAtualizados.forEach((cont, idx) => {
-        if (idx !== contatoEditando) {
+        if (idx !== contatoEditando && (cont.principal || Object.prototype.hasOwnProperty.call(cont, "principal"))) {
           cont.principal = false;
         }
       });
@@ -165,7 +186,9 @@ export default function GerenciarContatosClienteForm({
       return;
     }
     setContatoEditando(index);
-    setNovoContato({ ...contatos[index] });
+    setNovoContato({
+      ...contatos[index],
+    });
     setDialogAberto(true);
   };
 
@@ -237,10 +260,15 @@ export default function GerenciarContatosClienteForm({
                       <p className="font-semibold">{contato.nome || 'Sem nome'}</p>
                       {contato.principal && <Badge className="bg-green-600 text-xs">Principal</Badge>}
                     </div>
-                    {contato.cargo && (
-                      <p className="text-xs text-slate-600">{contato.cargo}</p>
+                    {(contato.cargo || contato.departamento) && (
+                      <p className="text-xs text-slate-600">
+                        {[contato.cargo, contato.departamento].filter(Boolean).join(" • ")}
+                      </p>
                     )}
-                    <p className="text-sm text-slate-700 mt-1">{contato.valor}</p>
+                    <p className="text-sm text-slate-700 mt-1">
+                      {contato.valor}
+                      {contato.ramal ? <span className="text-xs text-slate-500 ml-1.5">(Ramal {contato.ramal})</span> : null}
+                    </p>
                     <Badge variant="outline" className="text-xs mt-1">{contato.tipo}</Badge>
                     {contato.observacao && (
                       <p className="text-xs text-slate-600 mt-1 italic">{contato.observacao}</p>
@@ -255,8 +283,8 @@ export default function GerenciarContatosClienteForm({
                     disabled={!podeEditar}
                     data-permission="Cadastros.Cliente.editar"
                     data-action="Cadastros.Cliente.contato.editar"
-                  >
-                    <Edit className="w-4 h-4 text-sky-600" />
+                   aria-label="Editar">
+                    <Edit className="w-4 h-4 text-sky-600"  aria-hidden />
                   </Button>
                   <Button
                     variant="ghost"
@@ -265,8 +293,8 @@ export default function GerenciarContatosClienteForm({
                     disabled={!podeEditar}
                     data-permission="Cadastros.Cliente.editar"
                     data-action="Cadastros.Cliente.contato.excluir"
-                  >
-                    <Trash2 className="w-4 h-4 text-red-600" />
+                   aria-label="Excluir">
+                    <Trash2 className="w-4 h-4 text-red-600"  aria-hidden />
                   </Button>
                 </div>
               </div>
@@ -275,8 +303,8 @@ export default function GerenciarContatosClienteForm({
         </div>
       ) : (
         <div className="text-center py-8 border-2 border-dashed border-slate-200 rounded-lg bg-slate-50">
-          <Phone className="w-12 h-12 text-slate-300 mx-auto mb-2" />
-          <p className="text-slate-500 text-sm">Nenhum contato cadastrado</p>
+          <Phone className="w-12 h-12 text-slate-300 mx-auto mb-2" aria-hidden />
+          <p className="text-slate-500 text-sm" role="status">Nenhum contato cadastrado</p>
           <Button 
             onClick={abrirNovo}
             variant="outline"
@@ -309,33 +337,55 @@ export default function GerenciarContatosClienteForm({
 
           <div className="space-y-4" data-block="contato-dialog-fields">
             <div>
-              <Label>Nome do Contato</Label>
+              <Label htmlFor="cliente-contato-nome">Nome do Contato</Label>
               <Input
-                value={novoContato.nome}
+                id="cliente-contato-nome"
+                name="contato_nome"
+                autoComplete="name"
+                value={novoContato.nome || ""}
                 onChange={(e) => setNovoContato({ ...novoContato, nome: e.target.value })}
-                placeholder="Ex: João Silva"
+                placeholder="Ex.: João Silva…"
                 disabled={bloqueado || !podeEditar}
               />
             </div>
 
-            <div>
-              <Label>Cargo / Departamento</Label>
-              <Input
-                value={novoContato.cargo}
-                onChange={(e) => setNovoContato({ ...novoContato, cargo: e.target.value })}
-                placeholder="Ex: Gerente de Compras"
-                disabled={bloqueado || !podeEditar}
-              />
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <Label htmlFor="cliente-contato-cargo">Cargo</Label>
+                <Input
+                  id="cliente-contato-cargo"
+                  name="contato_cargo"
+                  autoComplete="organization-title"
+                  value={novoContato.cargo || ""}
+                  onChange={(e) => setNovoContato({ ...novoContato, cargo: e.target.value })}
+                  placeholder="Ex.: Gerente de Compras…"
+                  disabled={bloqueado || !podeEditar}
+                  data-campo="contato-cargo"
+                />
+              </div>
+              <div>
+                <Label htmlFor="cliente-contato-departamento">Departamento</Label>
+                <Input
+                  id="cliente-contato-departamento"
+                  name="contato_departamento"
+                  autoComplete="organization"
+                  value={novoContato.departamento || ""}
+                  onChange={(e) => setNovoContato({ ...novoContato, departamento: e.target.value })}
+                  placeholder="Ex.: Financeiro…"
+                  disabled={bloqueado || !podeEditar}
+                  data-campo="contato-departamento"
+                />
+              </div>
             </div>
 
             <div>
-              <Label>Tipo de Contato *</Label>
+              <Label htmlFor="cliente-contato-tipo">Tipo de Contato *</Label>
               <Select
                 value={novoContato.tipo || "Telefone"}
                 onValueChange={(v) => setNovoContato({ ...novoContato, tipo: v })}
                 disabled={bloqueado || !podeEditar}
               >
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger id="cliente-contato-tipo"><SelectValue /></SelectTrigger>
                 <SelectContent className="z-[10000]">
                   <SelectItem value="Telefone">Telefone</SelectItem>
                   <SelectItem value="Celular">Celular</SelectItem>
@@ -348,35 +398,62 @@ export default function GerenciarContatosClienteForm({
               </p>
             </div>
 
-            <div>
-              <Label>Valor (Telefone/E-mail) *</Label>
-              <Input
-                value={novoContato.valor}
-                onChange={(e) => setNovoContato({ ...novoContato, valor: e.target.value })}
-                placeholder={novoContato.tipo === 'E-mail' ? 'email@exemplo.com' : '(11) 99999-9999'}
-                disabled={bloqueado || !podeEditar}
-              />
+            <div className="grid grid-cols-3 gap-3">
+              <div className="col-span-2">
+                <Label htmlFor="cliente-contato-valor">Valor (Telefone/E-mail) *</Label>
+                <Input
+                  id="cliente-contato-valor"
+                  name={novoContato.tipo === 'E-mail' ? 'email' : 'tel'}
+                  type={novoContato.tipo === 'E-mail' ? 'email' : 'tel'}
+                  inputMode={novoContato.tipo === 'E-mail' ? 'email' : 'tel'}
+                  autoComplete={novoContato.tipo === 'E-mail' ? 'email' : 'tel'}
+                  spellCheck={false}
+                  value={novoContato.valor || ""}
+                  onChange={(e) => setNovoContato({ ...novoContato, valor: e.target.value })}
+                  placeholder={novoContato.tipo === 'E-mail' ? 'email@exemplo.com…' : '(11) 99999-9999…'}
+                  disabled={bloqueado || !podeEditar}
+                  data-campo="contato-valor"
+                />
+              </div>
+              <div>
+                <Label htmlFor="cliente-contato-ramal">Ramal</Label>
+                <Input
+                  id="cliente-contato-ramal"
+                  name="contato_ramal"
+                  autoComplete="off"
+                  spellCheck={false}
+                  value={novoContato.ramal || ""}
+                  onChange={(e) => setNovoContato({ ...novoContato, ramal: e.target.value })}
+                  placeholder="Opcional…"
+                  disabled={bloqueado || !podeEditar}
+                  data-campo="contato-ramal"
+                />
+              </div>
             </div>
 
             <div>
-              <Label>Observação</Label>
+              <Label htmlFor="cliente-contato-observacao">Observação</Label>
               <Input
-                value={novoContato.observacao}
+                id="cliente-contato-observacao"
+                name="contato_observacao"
+                autoComplete="off"
+                value={novoContato.observacao || ""}
                 onChange={(e) => setNovoContato({ ...novoContato, observacao: e.target.value })}
-                placeholder="Ex: Ligar somente após 14h"
+                placeholder="Ex.: Ligar somente após 14h…"
                 disabled={bloqueado || !podeEditar}
               />
             </div>
 
             <div className="flex items-center gap-2 p-3 bg-green-50 rounded border">
               <input
+                id="cliente-contato-principal"
                 type="checkbox"
-                checked={novoContato.principal}
+                checked={Boolean(novoContato.principal)}
                 onChange={(e) => setNovoContato({ ...novoContato, principal: e.target.checked })}
                 className="w-4 h-4"
                 disabled={bloqueado || !podeEditar}
               />
-              <Label className="cursor-pointer font-normal">Marcar como contato principal</Label>
+              <Label htmlFor="cliente-contato-principal" className="cursor-pointer font-normal">Marcar como contato principal</Label>
             </div>
 
             <div className="flex justify-end gap-3 pt-4 border-t">

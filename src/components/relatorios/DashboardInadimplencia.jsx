@@ -173,7 +173,7 @@ export default function DashboardInadimplencia({ empresaId }) {
       {(!contextoValido || !canViewInadimplencia) && (
         <Alert className="border-amber-300 bg-amber-50">
           <AlertTriangle className="h-5 w-5 text-amber-600" />
-          <AlertDescription>Selecione grupo ou empresa e confirme permissao para visualizar inadimplencia.</AlertDescription>
+          <AlertDescription>Selecione grupo ou empresa e confirme permissão para visualizar inadimplência.</AlertDescription>
         </Alert>
       )}
       <div className="flex justify-between items-center">
@@ -186,7 +186,7 @@ export default function DashboardInadimplencia({ empresaId }) {
             value={filtroRisco}
             onChange={(e) => setFiltroRisco(e.target.value)}
             className="border rounded-lg px-3 py-2"
-          >
+           aria-label="Filtrar inadimplência por risco">
             <option value="todos">Todos</option>
             <option value="Crítico">Crítico</option>
             <option value="Alto">Alto</option>
@@ -205,7 +205,7 @@ export default function DashboardInadimplencia({ empresaId }) {
               grupo_id: groupId,
               empresa_id: empresaSelecionadaId
             }))} 
-            fileName="dashboard_inadimplencia" 
+            fileName="dashboard_inadimplência" 
             title="Dashboard de Inadimplência"
             module="Financeiro"
             section="Inadimplencia"
@@ -351,7 +351,7 @@ export default function DashboardInadimplencia({ empresaId }) {
         </CardHeader>
         <CardContent>
           <div className="overflow-x-auto">
-            <Table>
+            <Table aria-label="Tabela Dashboard Inadimplência">
               <TableHeader>
                 <TableRow className="bg-slate-50">
                   <TableHead>Cliente</TableHead>
@@ -439,7 +439,7 @@ export default function DashboardInadimplencia({ empresaId }) {
             {dadosFiltrados.length === 0 && (
               <div className="text-center py-12 text-slate-500">
                 <TrendingDown className="w-16 h-16 mx-auto mb-4 opacity-30" />
-                <p>Nenhum cliente com inadimplência no filtro selecionado</p>
+                <p role="status" aria-live="polite">Nenhum cliente com inadimplência no filtro selecionado</p>
               </div>
             )}
           </div>

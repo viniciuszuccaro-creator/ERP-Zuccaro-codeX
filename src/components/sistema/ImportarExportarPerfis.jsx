@@ -104,6 +104,7 @@ export default function ImportarExportarPerfis({ perfis, onImportar }) {
           onChange={importarPerfis}
           className="hidden"
           data-action="RBAC.Perfil.importar.arquivo"
+          aria-label="Importar perfis JSON"
         />
       </CardContent>
     </Card>

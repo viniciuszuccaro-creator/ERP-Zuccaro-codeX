@@ -21,19 +21,48 @@ const cases = [
 const read = file => fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
 const hash = text => crypto.createHash('sha256').update(text).digest('hex');
 const options = { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext, jsx: ts.JsxEmit.React, removeComments: true };
+const reviewedPresentation = {
+  "src/components/financeiro/GeradorLinkPagamento.jsx": [
+    ["        throw new Error(\"Sem permissão para gerar link de pagamento.\");", "        throw new Error(\"Sem permissao para gerar link de pagamento.\");"],
+    ["        throw new Error(\"Informe um título ou pedido com valor válido.\");", "        throw new Error(\"Informe um titulo ou pedido com valor valido.\");"],
+    ["      const confirmado = window.confirm(\"Gerar link de pagamento e ordem de liquidação pendente? Esta ação será auditada.\");", "      const confirmado = window.confirm(\"Gerar link de pagamento e ordem de liquidacao pendente? Esta acao sera auditada.\");"],
+    ["      if (!isSafeUrl(link)) throw new Error(\"Link de pagamento inválido.\");", "      if (!isSafeUrl(link)) throw new Error(\"Link de pagamento invalido.\");"],
+    ["                    : \"Seu perfil não tem permissão para gerar link de pagamento.\"}", "                    : \"Seu perfil nao tem permissao para gerar link de pagamento.\"}"],
+    ["              <Label htmlFor=\"geradorlinkpagam-gateway-de-pagamento\">Gateway de Pagamento</Label>", "              <Label>Gateway de Pagamento</Label>"],
+    ["                <SelectTrigger id=\"geradorlinkpagam-gateway-de-pagamento\">", "                <SelectTrigger>"],
+    ["              <Label htmlFor=\"geradorlinkpagamen-validade-do-link-dias\">Validade do Link (dias)</Label>\n              <Input id=\"geradorlinkpagamen-validade-do-link-dias\"\n                type=\"number\" inputMode=\"numeric\"", "              <Label>Validade do Link (dias)</Label>\n              <Input\n                type=\"number\""],
+    ["              <p>Pagamento sera registrado automaticamente após confirmação</p>\n              <p>Cliente receberá notificação por e-mail/WhatsApp</p>", "              <p>Pagamento sera registrado automaticamente apos confirmacao</p>\n              <p>Cliente recebera notificacao por e-mail/WhatsApp</p>"],
+  ],
+  "src/components/sistema/DashboardPerformance.jsx": [
+    ["         aria-label=\"Período do dashboard de performance\">", "        >"],
+    ["         aria-label=\"Filtrar performance por módulo\">", "        >"],
+    ["        <TabsList className=\"grid w-full grid-cols-4\" aria-label=\"Abas do dashboard de performance\">", "        <TabsList className=\"grid w-full grid-cols-4\">"],
+    ["                    <p role=\"status\" aria-live=\"polite\">Nenhuma query lenta detectada</p>", "                    <p>Nenhuma query lenta detectada</p>"],
+    ["                    <p role=\"status\" aria-live=\"polite\">Nenhum erro detectado</p>", "                    <p>Nenhum erro detectado</p>"],
+    ["                    <p role=\"status\" aria-live=\"polite\">Nenhum alerta ativo</p>", "                    <p>Nenhum alerta ativo</p>"],
+  ],
+};
 function before(source, annotation) {
   assert.equal(source.split(annotation).length, 2, 'one exact annotation');
   return source.replace(annotation, '');
 }
 for (const [file, annotation, expected] of cases) {
+  const verifiedSource = () => {
+    let source = read(file);
+    for (const [current, previous] of reviewedPresentation[file]) {
+      assert.equal(source.split(current).length - 1, 1, current);
+      source = source.replace(current, previous);
+    }
+    return source;
+  };
   test(`${file}: complete previous source and executable behavior unchanged`, () => {
-    const source = read(file), previous = before(source, annotation);
+    const source = verifiedSource(), previous = before(source, annotation);
     assert.equal(hash(previous), expected);
     assert.equal(ts.transpileModule(source, { compilerOptions: options }).outputText,
       ts.transpileModule(previous, { compilerOptions: options }).outputText);
   });
   test(`${file}: invariant rejects missing, duplicate and unrelated edits`, () => {
-    const source = read(file);
+    const source = verifiedSource();
     assert.throws(() => before(source.replace(annotation, ''), annotation));
     assert.throws(() => before(source.replace(annotation, annotation + annotation), annotation));
     assert.notEqual(hash(before('// unintended\n' + source, annotation)), expected);

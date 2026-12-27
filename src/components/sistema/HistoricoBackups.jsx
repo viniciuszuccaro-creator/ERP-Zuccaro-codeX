@@ -94,7 +94,7 @@ export default function HistoricoBackups({ empresaId, grupoId }) {
           motivo: 'permissao_negada',
           registroId: backup?.id,
         });
-        throw new Error('Sem permissao para restaurar backup.');
+        throw new Error('Sem permissão para restaurar backup.');
       }
       if (!isStatusBackupConcluido(backup?.status)) {
         throw new Error('Somente backup concluido pode ser restaurado.');
@@ -175,7 +175,7 @@ export default function HistoricoBackups({ empresaId, grupoId }) {
           motivo: 'permissao_negada',
           registroId: backupId,
         });
-        throw new Error('Sem permissao para expirar backup.');
+        throw new Error('Sem permissão para expirar backup.');
       }
 
       await updateInContext('BackupAutomatico', backupId, {
@@ -289,7 +289,7 @@ export default function HistoricoBackups({ empresaId, grupoId }) {
           </CardTitle>
         </CardHeader>
         <CardContent className="p-0">
-          <Table>
+          <Table aria-label="Tabela de histórico de backups">
             <TableHeader>
               <TableRow className="bg-slate-50">
                 <TableHead>Data/Hora</TableHead>
@@ -358,8 +358,8 @@ export default function HistoricoBackups({ empresaId, grupoId }) {
                         }}
                         title="Ver detalhes"
                         data-action="Backup.Historico.verDetalhes"
-                      >
-                        <Eye className="w-4 h-4" />
+                       aria-label="Ver detalhes">
+                        <Eye className="w-4 h-4"  aria-hidden />
                       </Button>
                       {isStatusBackupConcluido(backup.status) && (
                         <>
@@ -375,8 +375,8 @@ export default function HistoricoBackups({ empresaId, grupoId }) {
                             className="text-blue-600 hover:text-blue-700"
                             data-action="Backup.Historico.restaurar"
                             disabled={restaurarMutation.isPending || !contextoValido || !canRestaurar}
-                          >
-                            <RefreshCw className="w-4 h-4" />
+                           aria-label="Restaurar">
+                            <RefreshCw className="w-4 h-4"  aria-hidden />
                           </Button>
                           <Button
                             variant="ghost"
@@ -390,8 +390,8 @@ export default function HistoricoBackups({ empresaId, grupoId }) {
                             className="text-red-600 hover:text-red-700"
                             data-action="Backup.Historico.expirar"
                             disabled={excluirMutation.isPending || !contextoValido || !canExpirar}
-                          >
-                            <Trash2 className="w-4 h-4" />
+                           aria-label="Excluir">
+                            <Trash2 className="w-4 h-4"  aria-hidden />
                           </Button>
                         </>
                       )}
@@ -405,7 +405,7 @@ export default function HistoricoBackups({ empresaId, grupoId }) {
           {backupsAtivos.length === 0 && (
             <div className="text-center py-12 text-slate-500">
               <Database className="w-16 h-16 mx-auto mb-4 opacity-30" />
-              <p>Nenhum backup realizado</p>
+              <p role="status" aria-live="polite">Nenhum backup realizado</p>
             </div>
           )}
         </CardContent>

@@ -85,7 +85,7 @@ function ChatbotAtendimentoContent() {
   const enviarMensagemMutation = useMutation({
     mutationFn: async (/** @type {string} */ msg) => {
       if (!contextoValido || !canUseChatbot) {
-        throw new Error('Contexto (grupo+empresa) ou permissao obrigatoria para o chatbot.');
+        throw new Error('Contexto (grupo+empresa) ou permissão obrigatória para o chatbot.');
       }
       if (!sessaoAtual) {
         throw new Error('Sessao do chatbot nao inicializada.');
@@ -363,7 +363,7 @@ function ChatbotAtendimentoContent() {
   const handleEnviar = () => {
     if (!mensagem.trim()) return;
     if (!contextoValido || !canUseChatbot) {
-      toast.error('Selecione grupo/empresa e garanta permissao de atendimento');
+      toast.error('Selecione grupo/empresa e garanta permissão de atendimento');
       return;
     }
     enviarMensagemMutation.mutate(mensagem);
@@ -493,8 +493,8 @@ function ChatbotAtendimentoContent() {
               ))}
 
               {ultimasInteracoes.length === 0 && (
-                <div className="text-center py-12 text-slate-400">
-                  <Bot className="w-16 h-16 mx-auto mb-3 opacity-30" />
+                <div className="text-center py-12 text-slate-400" role="status">
+                  <Bot className="w-16 h-16 mx-auto mb-3 opacity-30" aria-hidden />
                   <p>Inicie a conversa enviando uma mensagem</p>
                 </div>
               )}
@@ -502,11 +502,16 @@ function ChatbotAtendimentoContent() {
 
             <div className="flex gap-2">
               <Input
+                type="text"
+                autoComplete="off"
+                spellCheck={true}
+                aria-label="Mensagem do chatbot"
                 value={mensagem}
                 onChange={(e) => setMensagem(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleEnviar()}
-                placeholder="Digite sua mensagem..."
+                placeholder="Digite sua mensagem…"
                 disabled={enviarMensagemMutation.isPending}
+                data-action="chatbot-mensagem"
               />
               <Button 
                 onClick={handleEnviar} 
@@ -572,7 +577,7 @@ function ChatbotAtendimentoContent() {
                 </div>
               ))}
               {intentsConfig.filter(i => i.requer_autenticacao).length === 0 && (
-                <p className="text-xs text-slate-500">Nenhum intent configurado</p>
+                <p className="text-xs text-slate-500" role="status" aria-live="polite">Nenhum intent configurado</p>
               )}
             </CardContent>
           </Card>
@@ -598,7 +603,7 @@ function ChatbotAtendimentoContent() {
                 </div>
               ))}
               {intentsConfig.filter(i => !i.requer_autenticacao).length === 0 && (
-                <p className="text-xs text-slate-500">Nenhum intent configurado</p>
+                <p className="text-xs text-slate-500" role="status" aria-live="polite">Nenhum intent configurado</p>
               )}
             </CardContent>
           </Card>

@@ -11,7 +11,7 @@ Tip docs: `dddf2732`. Veredito permanece **APROVAR merge → main**. #227 tip `5
 **SHA código:** `f64e89a570411dc130f504d277c0b1f8ba81d4b0`  
 **Tip docs:** `a856fede0e14639a48f2409bab95d98ec661dd33`  
 **CI código:** SUCCESS [37613106916](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/actions/runs/37613106916)  
-**Fonte implementação:** [Comercial Cadastros Empresas](bc-55d5261f-d7a1-5e68-9b15-bd09a65ecb6a)  
+**Fonte implementação:** Comercial Cadastros Empresas (`bc-55d5261f-d7a1-5e68-9b15-bd09a65ecb6a`)
 **Testes reportados:** 29/29
 
 ## Veredito

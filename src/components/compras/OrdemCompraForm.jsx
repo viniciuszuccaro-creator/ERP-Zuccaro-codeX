@@ -162,8 +162,8 @@ export default function OrdemCompraForm({ ordemCompra, onSubmit, windowMode = fa
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label>Número OC</Label>
-              <Input
+              <Label htmlFor="ordemcompra-numero-oc">Número OC</Label>
+              <Input id="ordemcompra-numero-oc"
                 {...register('numero_oc')}
                 placeholder="Gerado ao salvar"
                 disabled={!ordemCompra?.numero_oc}
@@ -190,9 +190,8 @@ export default function OrdemCompraForm({ ordemCompra, onSubmit, windowMode = fa
                     <SelectTrigger
                       data-permission="Compras.OrdemCompra.criar"
                       data-action="Compras.OrdemCompra.fornecedor"
-                      data-context-required="group-or-company"
-                    >
-                      <SelectValue placeholder="Selecione..." />
+                      data-context-required="group-or-company" aria-label="Seleção — Ordem Compra Form: Selecione…">
+                      <SelectValue placeholder="Selecione…" />
                     </SelectTrigger>
                     <SelectContent>
                       {fornecedores.filter(f => f.status === 'Ativo').map(f => (
@@ -206,8 +205,8 @@ export default function OrdemCompraForm({ ordemCompra, onSubmit, windowMode = fa
             </div>
 
             <div>
-              <Label>Data Solicitação *</Label>
-              <Input
+              <Label htmlFor="ordemcompra-data-solicitacao">Data Solicitação *</Label>
+              <Input id="ordemcompra-data-solicitacao"
                 type="date"
                 {...register('data_solicitacao')}
                 data-permission="Compras.OrdemCompra.criar"
@@ -218,8 +217,8 @@ export default function OrdemCompraForm({ ordemCompra, onSubmit, windowMode = fa
             </div>
 
             <div>
-              <Label>Entrega Prevista</Label>
-              <Input
+              <Label htmlFor="ordemcompra-entrega-prevista">Entrega Prevista</Label>
+              <Input id="ordemcompra-entrega-prevista"
                 type="date"
                 {...register('data_entrega_prevista')}
                 data-permission="Compras.OrdemCompra.criar"
@@ -229,9 +228,9 @@ export default function OrdemCompraForm({ ordemCompra, onSubmit, windowMode = fa
             </div>
 
             <div>
-              <Label>Prazo Entrega (dias)</Label>
-              <Input
-                type="number"
+              <Label htmlFor="ordemcompra-prazo-entrega-dias">Prazo Entrega (dias)</Label>
+              <Input id="ordemcompra-prazo-entrega-dias"
+                type="number" inputMode="numeric"
                 {...register('prazo_entrega_acordado', { valueAsNumber: true })}
                 data-permission="Compras.OrdemCompra.criar"
                 data-action="Compras.OrdemCompra.prazoEntrega"
@@ -249,8 +248,7 @@ export default function OrdemCompraForm({ ordemCompra, onSubmit, windowMode = fa
                     <SelectTrigger
                       data-permission="Compras.OrdemCompra.criar"
                       data-action="Compras.OrdemCompra.condicaoPagamento"
-                      data-context-required="group-or-company"
-                    >
+                      data-context-required="group-or-company">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -265,8 +263,8 @@ export default function OrdemCompraForm({ ordemCompra, onSubmit, windowMode = fa
             </div>
 
             <div className="col-span-2">
-              <Label>Observações</Label>
-              <Textarea
+              <Label htmlFor="ordemcompra-observacoes">Observações</Label>
+              <Textarea id="ordemcompra-observacoes"
                 {...register('observacoes')}
                 rows={2}
                 data-permission="Compras.OrdemCompra.criar"
@@ -289,15 +287,15 @@ export default function OrdemCompraForm({ ordemCompra, onSubmit, windowMode = fa
 
           <div className="grid grid-cols-5 gap-3 p-4 bg-slate-50 rounded-lg">
             <div>
-              <Label className="text-xs">Produto</Label>
+              <Label htmlFor="ordemcompra-produto" className="text-xs">Produto</Label>
               <Select value={novoItem.produto_id} onValueChange={handleProdutoChange}>
                 <SelectTrigger
                   className="h-9 text-xs"
                   data-permission="Compras.OrdemCompra.criar"
                   data-action="Compras.OrdemCompra.itemProduto"
                   data-context-required="group-or-company"
-                >
-                  <SelectValue placeholder="Selecione..." />
+                 id="ordemcompra-produto">
+                  <SelectValue placeholder="Selecione…" />
                 </SelectTrigger>
                 <SelectContent>
                   {produtos.filter(p => p.status === 'Ativo').map(p => (
@@ -310,9 +308,9 @@ export default function OrdemCompraForm({ ordemCompra, onSubmit, windowMode = fa
             </div>
 
             <div>
-              <Label className="text-xs">Qtd</Label>
-              <Input
-                type="number"
+              <Label htmlFor="ordemcompra-qtd" className="text-xs">Qtd</Label>
+              <Input id="ordemcompra-qtd"
+                type="number" inputMode="decimal"
                 step="0.01"
                 value={novoItem.quantidade_solicitada}
                 onChange={(e) => setNovoItem({ ...novoItem, quantidade_solicitada: parseFloat(e.target.value) || 0 })}
@@ -325,8 +323,8 @@ export default function OrdemCompraForm({ ordemCompra, onSubmit, windowMode = fa
             </div>
 
             <div>
-              <Label className="text-xs">Unidade</Label>
-              <Input
+              <Label htmlFor="ordemcompra-unidade" className="text-xs">Unidade</Label>
+              <Input id="ordemcompra-unidade"
                 value={novoItem.unidade}
                 readOnly
                 className="h-9 text-xs bg-slate-100"
@@ -337,9 +335,9 @@ export default function OrdemCompraForm({ ordemCompra, onSubmit, windowMode = fa
             </div>
 
             <div>
-              <Label className="text-xs">Valor Unit.</Label>
-              <Input
-                type="number"
+              <Label htmlFor="ordemcompra-valor-unit" className="text-xs">Valor Unit.</Label>
+              <Input id="ordemcompra-valor-unit"
+                type="number" inputMode="decimal"
                 step="0.01"
                 value={novoItem.valor_unitario}
                 onChange={(e) => setNovoItem({ ...novoItem, valor_unitario: parseFloat(e.target.value) || 0 })}
@@ -368,7 +366,7 @@ export default function OrdemCompraForm({ ordemCompra, onSubmit, windowMode = fa
             </div>
           </div>
 
-          <Table>
+          <Table aria-label="Tabela Ordem Compra">
             <TableHeader>
               <TableRow className="bg-slate-50">
                 <TableHead>Produto</TableHead>
@@ -396,8 +394,8 @@ export default function OrdemCompraForm({ ordemCompra, onSubmit, windowMode = fa
                       data-action="Compras.OrdemCompra.removerItem"
                       data-context-required="group-or-company"
                       data-sensitive="true"
-                    >
-                      <Trash2 className="w-4 h-4" />
+                     aria-label="Excluir">
+                      <Trash2 className="w-4 h-4"  aria-hidden />
                     </Button>
                   </TableCell>
                 </TableRow>

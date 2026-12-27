@@ -105,7 +105,7 @@ Retorne uma lista priorizada com score e motivo.`,
     ? (oportunidades.filter(o => o.status === "Ganho").length / oportunidades.length) * 100
     : 0;
 
-  if (isLoading) return <div className="p-6">Carregando funil...</div>;
+  if (isLoading) return <div className="p-6" role="status" aria-live="polite" aria-busy="true">Carregando funil...</div>;
 
   const containerClass = windowMode ? "w-full h-full flex flex-col overflow-hidden" : "h-full flex flex-col bg-gradient-to-br from-slate-50 to-purple-50";
 

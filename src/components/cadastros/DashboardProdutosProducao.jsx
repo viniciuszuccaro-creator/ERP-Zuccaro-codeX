@@ -111,7 +111,7 @@ export default function DashboardProdutosProducao({ onAbrirConversao }) {
             data-action="abrir-conversao-producao"
             data-sensitive
           >
-            <ArrowUpRight className="w-4 h-4 mr-2" />
+            <ArrowUpRight className="w-4 h-4 mr-2" aria-hidden />
             Converter Produtos
           </Button>
         )}
@@ -255,7 +255,7 @@ export default function DashboardProdutosProducao({ onAbrirConversao }) {
             ) : (
               <div className="text-center py-12 text-slate-500">
                 <Package className="w-12 h-12 mx-auto mb-2 opacity-30" />
-                <p>Sem dados de produção ainda</p>
+                <p role="status" aria-live="polite">Sem dados de produção ainda</p>
               </div>
             )}
           </CardContent>

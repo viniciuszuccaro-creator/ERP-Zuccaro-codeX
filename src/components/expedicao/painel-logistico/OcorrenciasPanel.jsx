@@ -89,7 +89,7 @@ export default function OcorrenciasPanel({ entrega, onUpdated }) {
         throw new Error("Contexto e permissao sao obrigatorios para registrar ocorrencia.");
       }
       if (!texto) throw new Error("Descricao obrigatoria.");
-      const confirmado = window.confirm("Confirma incluir esta ocorrencia na entrega selecionada?");
+      const confirmado = window.confirm("Confirma incluir esta ocorrência na entrega selecionada?");
       if (!confirmado) {
         await auditOcorrencia({ acao: "Entrega.ocorrencia.criar.cancelado", sucesso: false, motivo: "confirmacao_cancelada" });
         throw new Error("Inclusao cancelada pelo usuario.");
@@ -124,29 +124,29 @@ export default function OcorrenciasPanel({ entrega, onUpdated }) {
   return (
     <Card className="h-full flex flex-col" data-permission="Expedicao.Ocorrencias.visualizar" data-context-required="true">
       <CardHeader className="py-2 border-b bg-slate-50">
-        <CardTitle className="text-sm">Ocorrencias Logisticas</CardTitle>
+        <CardTitle className="text-sm">Ocorrências Logísticas</CardTitle>
       </CardHeader>
       <CardContent className="flex-1 overflow-auto p-3 space-y-3">
         {(!contextoValido || !canCreateOccurrence) && (
           <div className="rounded border border-red-200 bg-red-50 p-2 text-xs text-red-800">
-            {!contextoValido ? "Selecione grupo/empresa para registrar ocorrencias." : "Seu perfil nao tem permissao para registrar ocorrencias."}
+            {!contextoValido ? "Selecione grupo/empresa para registrar ocorrencias." : "Seu perfil não tem permissão para registrar ocorrencias."}
           </div>
         )}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-2">
           <div>
             <label className="text-xs">Tipo</label>
-            <select value={tipo} onChange={(e)=>setTipo(e.target.value)} className="w-full border rounded px-2 py-1 text-sm" disabled={!contextoValido || !canCreateOccurrence}>
+            <select value={tipo} onChange={(e)=>setTipo(e.target.value)} className="w-full border rounded px-2 py-1 text-sm" disabled={!contextoValido || !canCreateOccurrence} aria-label="Tipo da ocorrência logística">
               {TIPOS.map(t => <option key={t} value={t}>{t}</option>)}
             </select>
           </div>
           <div className="md:col-span-2">
-            <label className="text-xs">Descricao</label>
+            <label className="text-xs">Descrição</label>
             <Input value={descricao} onChange={(e)=>setDescricao(e.target.value)} placeholder="Detalhe a ocorrencia" disabled={!contextoValido || !canCreateOccurrence} />
           </div>
           <div className="md:col-span-3 flex items-center gap-2 text-xs">
-            <input type="file" accept="image/*" onChange={(e)=> e.target.files?.[0] && uploadFoto(e.target.files[0])} disabled={!contextoValido || !canCreateOccurrence || uploading} data-permission="Expedicao.Ocorrencias.criar" data-context-required="true" />
+            <input type="file" accept="image/*" onChange={(e)=> e.target.files?.[0] && uploadFoto(e.target.files[0])} disabled={!contextoValido || !canCreateOccurrence || uploading} data-permission="Expedicao.Ocorrencias.criar" data-context-required="true" aria-label="Foto da ocorrência logística" />
             {fotoUrl && <Badge variant="outline">Foto anexada</Badge>}
-            {uploading && <span className="text-slate-500">Carregando...</span>}
+            {uploading && <span className="text-slate-500" role="status" aria-live="polite" aria-busy="true">Carregando...</span>}
             <Button onClick={()=>addMutation.mutate()} disabled={!sanitizeText(descricao) || addMutation.isPending || !contextoValido || !canCreateOccurrence} className="ml-auto" data-action="Entrega.ocorrencia.criar" data-permission="Expedicao.Ocorrencias.criar" data-context-required="true" data-sensitive="true">Adicionar</Button>
           </div>
         </div>

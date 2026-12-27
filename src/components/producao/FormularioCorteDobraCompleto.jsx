@@ -306,8 +306,8 @@ export default function FormularioCorteDobraCompleto({ onSalvar, onCancelar, ite
         <CardContent className="p-6 space-y-4">
           <div className="grid grid-cols-2 gap-4"> {/* Changed to 2 columns as Elemento Estrutural moved */}
             <div>
-              <Label>Nome do Projeto / Obra *</Label>
-              <Input
+              <Label htmlFor="formulariocortedob-nome-do-projeto-obra">Nome do Projeto / Obra *</Label>
+              <Input id="formulariocortedob-nome-do-projeto-obra"
                 value={formData.nome_projeto}
                 onChange={(e) => setFormData({ ...formData, nome_projeto: e.target.value })}
                 placeholder="Ex: Edifício Solar, Casa Sr. João"
@@ -315,9 +315,9 @@ export default function FormularioCorteDobraCompleto({ onSalvar, onCancelar, ite
             </div>
             {/* Removed Elemento Estrutural Input from here - now a separate section */}
             <div>
-              <Label>Quantidade de Elementos (Repetições)</Label>
-              <Input
-                type="number"
+              <Label htmlFor="formulariocortedob-quantidade-de-elementos-repeticoes">Quantidade de Elementos (Repetições)</Label>
+              <Input id="formulariocortedob-quantidade-de-elementos-repeticoes"
+                type="number" inputMode="numeric"
                 value={formData.quantidade_elementos}
                 onChange={(e) => setFormData({ ...formData, quantidade_elementos: parseInt(e.target.value) || 1 })}
                 min="1"
@@ -398,13 +398,13 @@ export default function FormularioCorteDobraCompleto({ onSalvar, onCancelar, ite
         <Input
           value={elementoEstrutural}
           onChange={(e) => setElementoEstrutural(e.target.value)}
-          placeholder="V1, V2, C1, C2, B1..."
+          placeholder="V1, V2, C1, C2, B1…"
           required={elementoObrigatorio}
           className={elementoObrigatorio ? "border-red-300" : ""}
         />
         {elementoObrigatorio && (
-          <p className="text-xs text-red-600 mt-1">
-            ⚠️ Obrigatório: item processado por IA
+          <p className="text-xs text-red-600 mt-1" role="alert">
+            Obrigatório: item processado por IA
           </p>
         )}
       </div>
@@ -417,8 +417,8 @@ export default function FormularioCorteDobraCompleto({ onSalvar, onCancelar, ite
         <CardContent className="p-6 space-y-4">
           <div className="grid grid-cols-4 gap-4">
             <div>
-              <Label>Código da Posição</Label>
-              <Input
+              <Label htmlFor="formulariocortedob-codigo-da-posicao">Código da Posição</Label>
+              <Input id="formulariocortedob-codigo-da-posicao"
                 value={posicaoAtual.codigo}
                 onChange={(e) => setPosicaoAtual({ ...posicaoAtual, codigo: e.target.value })}
                 placeholder="N1"
@@ -426,12 +426,12 @@ export default function FormularioCorteDobraCompleto({ onSalvar, onCancelar, ite
             </div>
 
             <div>
-              <Label>Bitola (mm)</Label>
+              <Label htmlFor="formulariocorted-bitola-mm">Bitola (mm)</Label>
               <Select
                 value={posicaoAtual.bitola}
                 onValueChange={(v) => setPosicaoAtual({ ...posicaoAtual, bitola: v })}
               >
-                <SelectTrigger>
+                <SelectTrigger id="formulariocorted-bitola-mm">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -445,9 +445,9 @@ export default function FormularioCorteDobraCompleto({ onSalvar, onCancelar, ite
             </div>
 
             <div>
-              <Label>Quantidade de Barras</Label>
-              <Input
-                type="number"
+              <Label htmlFor="formulariocortedob-quantidade-de-barras">Quantidade de Barras</Label>
+              <Input id="formulariocortedob-quantidade-de-barras"
+                type="number" inputMode="numeric"
                 value={posicaoAtual.quantidade_barras}
                 onChange={(e) => setPosicaoAtual({ ...posicaoAtual, quantidade_barras: parseInt(e.target.value) || 0 })}
                 min="1"
@@ -455,12 +455,12 @@ export default function FormularioCorteDobraCompleto({ onSalvar, onCancelar, ite
             </div>
 
             <div>
-              <Label>Formato</Label>
+              <Label htmlFor="formulariocorted-formato">Formato</Label>
               <Select
                 value={posicaoAtual.formato}
                 onValueChange={handleFormatoChange}
               >
-                <SelectTrigger>
+                <SelectTrigger id="formulariocorted-formato">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -478,7 +478,7 @@ export default function FormularioCorteDobraCompleto({ onSalvar, onCancelar, ite
               <div key={medida}>
                 <Label className="capitalize">{medida.replace('_', ' ')} (cm)</Label>
                 <Input
-                  type="number"
+                  type="number" inputMode="decimal"
                   step="0.1"
                   value={posicaoAtual.medidas[medida]}
                   onChange={(e) => setPosicaoAtual({
@@ -495,13 +495,13 @@ export default function FormularioCorteDobraCompleto({ onSalvar, onCancelar, ite
               <Checkbox
                 checked={posicaoAtual.variavel}
                 onCheckedChange={(checked) => setPosicaoAtual({ ...posicaoAtual, variavel: checked })}
-              />
+                aria-label="Medida Variável" />
               <Label className="cursor-pointer">Medida Variável</Label>
             </div>
 
             <div className="flex-1">
-              <Label>Observações</Label>
-              <Input
+              <Label htmlFor="formulariocortedob-observacoes">Observações</Label>
+              <Input id="formulariocortedob-observacoes"
                 value={posicaoAtual.observacoes}
                 onChange={(e) => setPosicaoAtual({ ...posicaoAtual, observacoes: e.target.value })}
                 placeholder="Ex: dobra só lado esquerdo, 3 cortes, etc"
@@ -529,7 +529,7 @@ export default function FormularioCorteDobraCompleto({ onSalvar, onCancelar, ite
           </CardHeader>
           <CardContent className="p-0">
             <div className="overflow-x-auto">
-              <table className="w-full text-sm">
+              <table className="w-full text-sm" aria-label="Tabela Formulario Corte Dobra Completo">
                 <thead className="bg-slate-100">
                   <tr>
                     <th className="p-2 text-left">Código</th>
@@ -555,8 +555,8 @@ export default function FormularioCorteDobraCompleto({ onSalvar, onCancelar, ite
                       <td className="p-2 text-right">{pos.peso_unitario.toFixed(2)} kg</td>
                       <td className="p-2 text-right font-bold text-green-600">{pos.peso_total.toFixed(2)} kg</td>
                       <td className="p-2 text-center">
-                        <Button size="icon" variant="ghost" onClick={() => removerPosicao(index)}>
-                          <Trash2 className="w-4 h-4 text-red-500" />
+                        <Button size="icon" variant="ghost" onClick={() => removerPosicao(index)} aria-label="Excluir">
+                          <Trash2 className="w-4 h-4 text-red-500"  aria-hidden />
                         </Button>
                       </td>
                     </tr>

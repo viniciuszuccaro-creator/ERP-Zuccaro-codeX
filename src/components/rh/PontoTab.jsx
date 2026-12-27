@@ -196,7 +196,7 @@ export default function PontoTab({ pontos, colaboradores }) {
                       });
                     }}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger id="colaborador">
                       <SelectValue placeholder="Selecione o colaborador" />
                     </SelectTrigger>
                     <SelectContent>
@@ -226,7 +226,7 @@ export default function PontoTab({ pontos, colaboradores }) {
                     value={formData.tipo_dia}
                     onValueChange={(value) => setFormData({ ...formData, tipo_dia: value })}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger id="tipo_dia">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -301,7 +301,7 @@ export default function PontoTab({ pontos, colaboradores }) {
 
       <Card className="border-0 shadow-md">
         <div className="overflow-x-auto">
-          <Table>
+          <Table aria-label="Tabela de ponto">
             <TableHeader>
               <TableRow className="bg-slate-50">
                 <TableHead>Data</TableHead>
@@ -352,16 +352,18 @@ export default function PontoTab({ pontos, colaboradores }) {
                           size="icon"
                           onClick={() => aprovarMutation.mutate({ id: ponto.id })}
                           className="text-green-600 hover:text-green-700 hover:bg-green-50"
+                          aria-label="Aprovar ponto"
                         >
-                          <Check className="w-4 h-4" />
+                          <Check className="w-4 h-4" aria-hidden />
                         </Button>
                         <Button
                           variant="ghost"
                           size="icon"
                           onClick={() => rejeitarMutation.mutate({ id: ponto.id })}
                           className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                          aria-label="Rejeitar ponto"
                         >
-                          <X className="w-4 h-4" />
+                          <X className="w-4 h-4" aria-hidden />
                         </Button>
                       </div>
                     )}
@@ -375,7 +377,7 @@ export default function PontoTab({ pontos, colaboradores }) {
         {pontos.length === 0 && (
           <div className="text-center py-12">
             <Clock className="w-16 h-16 mx-auto mb-4 opacity-30 text-slate-400" />
-            <p className="text-slate-500">Nenhum registro de ponto encontrado</p>
+            <p className="text-slate-500" role="status" aria-live="polite">Nenhum registro de ponto encontrado</p>
           </div>
         )}
       </Card>

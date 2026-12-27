@@ -480,7 +480,7 @@ export default function IntegracaoRomaneio({ pedidosSelecionados = [], onClose, 
             <CardContent className="p-4 text-sm text-yellow-800">
               {!contextoValido
                 ? "Contexto incompleto: informe grupo e empresa operacional (pedido com empresa_id ou selecao de empresa) para criar romaneio."
-                : "Seu perfil nao tem permissao para criar romaneio."}
+                : "Seu perfil não tem permissão para criar romaneio."}
             </CardContent>
           </Card>
         )}
@@ -515,8 +515,8 @@ export default function IntegracaoRomaneio({ pedidosSelecionados = [], onClose, 
           </div>
 
           <div>
-            <Label>Placa *</Label>
-            <Input
+            <Label htmlFor="integracaoromaneio-placa">Placa *</Label>
+            <Input id="integracaoromaneio-placa"
               value={placa}
               onChange={(e) => setPlaca(sanitizePlaca(e.target.value))}
               placeholder="ABC-1234"
@@ -542,7 +542,7 @@ export default function IntegracaoRomaneio({ pedidosSelecionados = [], onClose, 
                   checked={Boolean(checklist[key])}
                   onCheckedChange={(checked) => setChecklist((prev) => ({ ...prev, [key]: Boolean(checked) }))}
                   disabled={!contextoValido || !canCreateRomaneio}
-                />
+                  aria-label={label} />
                 {label}
               </label>
             ))}
@@ -571,7 +571,7 @@ export default function IntegracaoRomaneio({ pedidosSelecionados = [], onClose, 
                   className="flex items-center gap-3 p-3 bg-slate-50 rounded-lg hover:bg-slate-100 cursor-pointer"
                   onClick={() => togglePedido(pedido.id)}
                 >
-                  <Checkbox checked={pedidosSelecionadosIds.includes(pedido.id)} onCheckedChange={() => togglePedido(pedido.id)} />
+                  <Checkbox checked={pedidosSelecionadosIds.includes(pedido.id)} onCheckedChange={() => togglePedido(pedido.id)} aria-label="# -" />
                   <div className="flex-1">
                     <p className="font-semibold text-sm">#{sanitizeText(pedido.numero_pedido)} - {sanitizeText(pedido.cliente_nome)}</p>
                     <p className="text-xs text-slate-600">

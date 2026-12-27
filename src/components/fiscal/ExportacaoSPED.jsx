@@ -60,7 +60,7 @@ export default function ExportacaoSPED({ empresaId }) {
           dados_novos: { tipoSped, periodoInicial, periodoFinal },
           data_hora: new Date().toISOString()
         });
-        throw new Error('Selecione grupo/empresa e confirme permissao para gerar SPED.');
+        throw new Error('Selecione grupo/empresa e confirme permissão para gerar SPED.');
       }
 
       // SIMULAÇÃO - Substituir por geração real do arquivo SPED
@@ -199,7 +199,7 @@ export default function ExportacaoSPED({ empresaId }) {
       {(!contextoValido || !canViewSPED) && (
         <Alert className="border-amber-300 bg-amber-50">
           <AlertDescription>
-            Selecione grupo ou empresa e confirme permissao para visualizar a exportacao SPED.
+            Selecione grupo ou empresa e confirme permissão para visualizar a exportação SPED.
           </AlertDescription>
         </Alert>
       )}
@@ -219,22 +219,22 @@ export default function ExportacaoSPED({ empresaId }) {
                 value={tipoSped}
                 onChange={(e) => setTipoSped(e.target.value)}
                 className="w-full border rounded px-3 py-2 text-sm"
-              >
+               aria-label="Tipo de exportação SPED">
                 <option value="Fiscal (EFD ICMS/IPI)">Fiscal (ICMS/IPI)</option>
                 <option value="Contribuições (EFD PIS/COFINS)">Contribuições (PIS/COFINS)</option>
               </select>
             </div>
             <div>
-              <Label>Período Inicial</Label>
-              <Input
+              <Label htmlFor="exportacaosped-periodo-inicial">Período Inicial</Label>
+              <Input id="exportacaosped-periodo-inicial"
                 type="date"
                 value={periodoInicial}
                 onChange={(e) => setPeriodoInicial(e.target.value)}
               />
             </div>
             <div>
-              <Label>Período Final</Label>
-              <Input
+              <Label htmlFor="exportacaosped-periodo-final">Período Final</Label>
+              <Input id="exportacaosped-periodo-final"
                 type="date"
                 value={periodoFinal}
                 onChange={(e) => setPeriodoFinal(e.target.value)}

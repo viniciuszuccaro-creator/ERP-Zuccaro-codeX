@@ -75,7 +75,7 @@ export default function ConciliacaoBancariaTab() {
   const podeAnalisarFonte = podeLerMovimentos && hasPermission('IA','financeiro_conciliacao','visualizar');
   const controlesDesabilitados = controlesBloqueados;
 
-  if (isLoading) return <div className="p-6">Carregando conciliações...</div>;
+  if (isLoading) return <div className="p-6" role="status" aria-live="polite" aria-busy="true">Carregando conciliações...</div>;
 
   return (
     <div className="space-y-6">
@@ -92,8 +92,8 @@ export default function ConciliacaoBancariaTab() {
                 value={contaSelecionadaId}
                 onChange={(e) => setContaSelecionadaId(e.target.value)}
                 disabled={controlesDesabilitados}
-              >
-                <option value="">Selecione...</option>
+               aria-label="Conta bancária para conciliação">
+                <option value="">Selecione…</option>
                 {contas.map(c => (
                   <option key={c.id} value={c.id}>
                     {c.banco} - {c.agencia}/{c.conta}
@@ -103,8 +103,8 @@ export default function ConciliacaoBancariaTab() {
             </div>
 
             <div>
-              <Label>Período Início</Label>
-              <Input
+              <Label htmlFor="conciliacaobancari-periodo-inicio">Período Início</Label>
+              <Input id="conciliacaobancari-periodo-inicio"
                 type="date"
                 value={periodo.inicio}
                 onChange={(e) => setPeriodo({ ...periodo, inicio: e.target.value })}
@@ -113,8 +113,8 @@ export default function ConciliacaoBancariaTab() {
             </div>
 
             <div>
-              <Label>Período Fim</Label>
-              <Input
+              <Label htmlFor="conciliacaobancari-periodo-fim">Período Fim</Label>
+              <Input id="conciliacaobancari-periodo-fim"
                 type="date"
                 value={periodo.fim}
                 onChange={(e) => setPeriodo({ ...periodo, fim: e.target.value })}
@@ -197,7 +197,7 @@ export default function ConciliacaoBancariaTab() {
         </CardHeader>
         <CardContent>
           <div className="overflow-x-auto">
-            <table className="w-full">
+            <table className="w-full" aria-label="Tabela de conciliações bancárias">
               <thead className="bg-slate-50">
                 <tr>
                   <th className="text-left p-3 text-sm font-semibold">Data</th>
@@ -213,7 +213,7 @@ export default function ConciliacaoBancariaTab() {
               <tbody>
                 {conciliacoes.length === 0 ? (
                   <tr>
-                    <td colSpan={8} className="text-center p-6 text-slate-500">
+                    <td colSpan={8} className="text-center p-6 text-slate-500" role="status" aria-live="polite">
                       Nenhuma conciliação encontrada
                     </td>
                   </tr>

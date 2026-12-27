@@ -216,7 +216,7 @@ export default function MonitorSistemaRealtime({ windowMode = false }) {
                     <span className="font-medium text-slate-900">{item.modulo}</span>
                   </div>
                   <div className="flex items-center gap-3">
-                    <Progress value={item.uptime} className="w-24" />
+                    <Progress value={item.uptime} className="w-24" aria-label="Progresso do monitoramento" />
                     <Badge className="bg-green-600">{item.uptime}%</Badge>
                   </div>
                 </div>
@@ -247,7 +247,7 @@ export default function MonitorSistemaRealtime({ windowMode = false }) {
                     <div key={idx} className="flex items-center justify-between">
                       <span className="text-sm text-slate-700">{item.modulo}</span>
                       <div className="flex items-center gap-2">
-                        <Progress value={(item.acessos / 1247) * 100} className="w-24" />
+                        <Progress value={(item.acessos / 1247) * 100} className="w-24" aria-label="Progresso do monitoramento (2)" />
                         <span className="text-sm font-semibold text-slate-900 w-12 text-right">
                           {item.acessos}
                         </span>

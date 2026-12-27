@@ -35,8 +35,174 @@ function replaceExact(text, after, before, count = 1) {
   assert.equal(text.split(after).length - 1, count, after);
   return text.split(after).join(before);
 }
+// Exact UI changes reviewed against 79e5a061. Dashboard composition is enumerated separately.
+const reviewedPresentation = {
+  modal: [
+    [
+      "            title=\"Minimizar\"\n            aria-label=\"Minimizar\"\n          >\n            <Minus className=\"w-4 h-4\" aria-hidden />\n          </button>",
+      "            title=\"Minimizar\"\n          >\n            <Minus className=\"w-4 h-4\" />\n          </button>",
+    ],
+    [
+      "            title={window.isMaximized ? 'Restaurar' : 'Maximizar'}\n            aria-label={window.isMaximized ? 'Restaurar' : 'Maximizar'}\n          >\n            {window.isMaximized ? (\n              <Minimize2 className=\"w-4 h-4\" aria-hidden />\n            ) : (\n              <Maximize2 className=\"w-4 h-4\" aria-hidden />\n            )}",
+      "            title={window.isMaximized ? 'Restaurar' : 'Maximizar'}\n          >\n            {window.isMaximized ? (\n              <Minimize2 className=\"w-4 h-4\" />\n            ) : (\n              <Maximize2 className=\"w-4 h-4\" />\n            )}",
+    ],
+  ],
+  driver: [
+    [
+      "    const move = (x, y) => { if (!drawing) return; ctx.strokeStyle = '#111'; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(lastX, lastY); ctx.lineTo(x, y); ctx.stroke(); lastX = x; lastY = y; };\n    const end = () => { drawing = false; try { setAssinaturaBase64(canvas.toDataURL('image/png')); } catch (error) { console.error('[Entrega] Falha ao capturar assinatura.', error); toast.error('Não foi possível capturar a assinatura.'); } };\n    const getPos = (e) => { if (e.touches?.[0]) { const rect = canvas.getBoundingClientRect(); return { x: e.touches[0].clientX - rect.left, y: e.touches[0].clientY - rect.top }; } const rect = canvas.getBoundingClientRect(); return { x: e.offsetX ?? 0, y: e.offsetY ?? 0 }; };",
+      "    const move = (x, y) => { if (!drawing) return; ctx.strokeStyle = '#111'; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(lastX, lastY); ctx.lineTo(x, y); ctx.stroke(); lastX = x; lastY = y; };\n    const end = () => { drawing = false; try { setAssinaturaBase64(canvas.toDataURL('image/png')); } catch (error) { console.error('[Entrega] Falha ao capturar assinatura.', error); toast.error('Nao foi possivel capturar a assinatura.'); } };\n    const getPos = (e) => { if (e.touches?.[0]) { const rect = canvas.getBoundingClientRect(); return { x: e.touches[0].clientX - rect.left, y: e.touches[0].clientY - rect.top }; } const rect = canvas.getBoundingClientRect(); return { x: e.offsetX ?? 0, y: e.offsetY ?? 0 }; };",
+    ],
+    [
+      "      });\n      throw new Error('Contexto ou permissão obrigatória para ação do motorista.');\n    }",
+      "      });\n      throw new Error('Contexto ou permissao obrigatoria para acao do motorista.');\n    }",
+    ],
+    [
+      "        await auditMotorista({ acao: 'Motorista.inicio.bloqueado', sucesso: false, motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada', entregaId: entrega?.id });\n        throw new Error('Contexto ou permissão obrigatória para iniciar entrega.');\n      }",
+      "        await auditMotorista({ acao: 'Motorista.inicio.bloqueado', sucesso: false, motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada', entregaId: entrega?.id });\n        throw new Error('Contexto ou permissao obrigatoria para iniciar entrega.');\n      }",
+    ],
+    [
+      "    } catch (error) {\n      toast.error(error?.message || 'Não foi possível iniciar a entrega');\n    }",
+      "    } catch (error) {\n      toast.error(error?.message || 'Nao foi possivel iniciar a entrega');\n    }",
+    ],
+    [
+      "            setFotoComprovante(String(reader.result || ''));\n            toast.success('Foto salva offline (será enviada no sync)');\n          };",
+      "            setFotoComprovante(String(reader.result || ''));\n            toast.success('Foto salva offline (sera enviada no sync)');\n          };",
+    ],
+    [
+      "      const canvas = document.getElementById('assinatura-canvas');\n      if (canvas && !(canvas instanceof HTMLCanvasElement)) throw new Error('Elemento de assinatura inválido.');\n      if (canvas instanceof HTMLCanvasElement) assinatura = canvas.toDataURL('image/png');",
+      "      const canvas = document.getElementById('assinatura-canvas');\n      if (canvas && !(canvas instanceof HTMLCanvasElement)) throw new Error('Elemento de assinatura invalido.');\n      if (canvas instanceof HTMLCanvasElement) assinatura = canvas.toDataURL('image/png');",
+    ],
+    [
+      "      console.error('[Entrega] Falha ao preparar assinatura.', error);\n      toast.error('Não foi possível preparar a assinatura da entrega.');\n      return;",
+      "      console.error('[Entrega] Falha ao preparar assinatura.', error);\n      toast.error('Nao foi possivel preparar a assinatura da entrega.');\n      return;",
+    ],
+    [
+      "            <p className=\"font-semibold\">App Motorista bloqueado</p>\n            <p>Selecione grupo e empresa e garanta permissão de entrega/motorista.</p>\n          </CardContent>",
+      "            <p className=\"font-semibold\">App Motorista bloqueado</p>\n            <p>Selecione grupo e empresa e garanta permissao de entrega/motorista.</p>\n          </CardContent>",
+    ],
+    [
+      "              <div className=\"mt-2 grid grid-cols-1 md:grid-cols-3 gap-2\">\n                <Input placeholder=\"Número do gateway SMS (ex.: 28900)\" value={smsNumero} onChange={(e)=>setSmsNumero(e.target.value)} aria-label=\"Número do gateway SMS (ex.: 28900)\" />\n                <Button variant=\"outline\" onClick={()=>{",
+      "              <div className=\"mt-2 grid grid-cols-1 md:grid-cols-3 gap-2\">\n                <Input placeholder=\"Número do gateway SMS (ex.: 28900)\" value={smsNumero} onChange={(e)=>setSmsNumero(e.target.value)} />\n                <Button variant=\"outline\" onClick={()=>{",
+    ],
+    [
+      "              <Truck className=\"w-16 h-16 mx-auto mb-4 opacity-30\" />\n              <p className=\"text-slate-500\" role=\"status\" aria-live=\"polite\">Nenhuma entrega pendente</p>\n            </div>",
+      "              <Truck className=\"w-16 h-16 mx-auto mb-4 opacity-30\" />\n              <p className=\"text-slate-500\">Nenhuma entrega pendente</p>\n            </div>",
+    ],
+    [
+      "          <div>\n            <Label htmlFor=\"appentregasmotoris-nome-de-quem-recebeu\">Nome de Quem Recebeu *</Label>\n            <Input id=\"appentregasmotoris-nome-de-quem-recebeu\"\n              value={nomeRecebedor}\n              onChange={(e) => setNomeRecebedor(e.target.value)}\n              placeholder=\"Nome completo…\"\n              className=\"mt-1\"",
+      "          <div>\n            <Label>Nome de Quem Recebeu *</Label>\n            <Input\n              value={nomeRecebedor}\n              onChange={(e) => setNomeRecebedor(e.target.value)}\n              placeholder=\"Nome completo...\"\n              className=\"mt-1\"",
+    ],
+    [
+      "          <div>\n            <Label htmlFor=\"appentregasmotoris-cpf-rg-opcional\">CPF/RG (Opcional)</Label>\n            <Input id=\"appentregasmotoris-cpf-rg-opcional\"\n              value={documentoRecebedor}",
+      "          <div>\n            <Label>CPF/RG (Opcional)</Label>\n            <Input\n              value={documentoRecebedor}",
+    ],
+    [
+      "            <div>\n              <Label htmlFor=\"appentregasmotoris-quantidade-entregue\">Quantidade entregue *</Label>\n              <Input id=\"appentregasmotoris-quantidade-entregue\"\n                type=\"number\" inputMode=\"numeric\"\n                value={qtdParcial}",
+      "            <div>\n              <Label>Quantidade entregue *</Label>\n              <Input\n                type=\"number\"\n                value={qtdParcial}",
+    ],
+    [
+      "            <div className=\"mt-2 grid grid-cols-1 md:grid-cols-3 gap-2\">\n              <Input placeholder=\"Número do gateway SMS\" value={smsNumero} onChange={(e)=>setSmsNumero(e.target.value)} aria-label=\"Número do gateway SMS\" />\n              <Button variant=\"outline\" onClick={()=>{",
+      "            <div className=\"mt-2 grid grid-cols-1 md:grid-cols-3 gap-2\">\n              <Input placeholder=\"Número do gateway SMS\" value={smsNumero} onChange={(e)=>setSmsNumero(e.target.value)} />\n              <Button variant=\"outline\" onClick={()=>{",
+    ],
+    [
+      "            <label className=\"text-xs text-slate-600\">Motivo</label>\n            <select className=\"w-full border rounded p-2\" value={reversaMotivo} onChange={(e)=>setReversaMotivo(e.target.value)} aria-label=\"Motivo da logística reversa\">\n              <option>Recusa Total</option>",
+      "            <label className=\"text-xs text-slate-600\">Motivo</label>\n            <select className=\"w-full border rounded p-2\" value={reversaMotivo} onChange={(e)=>setReversaMotivo(e.target.value)}>\n              <option>Recusa Total</option>",
+    ],
+    [
+      "                <label className=\"text-xs text-slate-600\">Quantidade Devolvida</label>\n                <input type=\"number\" inputMode=\"numeric\" className=\"w-full border rounded p-2\" value={reversaQtd} onChange={(e)=>setReversaQtd(parseFloat(e.target.value)||0)} />\n              </div>",
+      "                <label className=\"text-xs text-slate-600\">Quantidade Devolvida</label>\n                <input type=\"number\" className=\"w-full border rounded p-2\" value={reversaQtd} onChange={(e)=>setReversaQtd(parseFloat(e.target.value)||0)} />\n              </div>",
+    ],
+    [
+      "                <label className=\"text-xs text-slate-600\">Valor Devolvido (R$)</label>\n                <input type=\"number\" inputMode=\"decimal\" step=\"0.01\" className=\"w-full border rounded p-2\" value={reversaValor} onChange={(e)=>setReversaValor(parseFloat(e.target.value)||0)} />\n              </div>",
+      "                <label className=\"text-xs text-slate-600\">Valor Devolvido (R$)</label>\n                <input type=\"number\" step=\"0.01\" className=\"w-full border rounded p-2\" value={reversaValor} onChange={(e)=>setReversaValor(parseFloat(e.target.value)||0)} />\n              </div>",
+    ],
+  ],
+  dre: [
+    [
+      "          <AlertTriangle className=\"h-5 w-5 text-amber-600\" />\n          <AlertDescription>Selecione grupo ou empresa e confirme permissão para visualizar o DRE comparativo.</AlertDescription>\n        </Alert>",
+      "          <AlertTriangle className=\"h-5 w-5 text-amber-600\" />\n          <AlertDescription>Selecione grupo ou empresa e confirme permissao para visualizar o DRE comparativo.</AlertDescription>\n        </Alert>",
+    ],
+    [
+      "          <Select value={periodo} onValueChange={setPeriodo}>\n            <SelectTrigger className=\"w-32\" aria-label=\"Filtro do DRE comparativo\">\n              <SelectValue />",
+      "          <Select value={periodo} onValueChange={setPeriodo}>\n            <SelectTrigger className=\"w-32\">\n              <SelectValue />",
+    ],
+    [
+      "          <Select value={tipoGrafico} onValueChange={setTipoGrafico}>\n            <SelectTrigger className=\"w-32\" aria-label=\"Filtro do DRE comparativo (2)\">\n              <SelectValue />",
+      "          <Select value={tipoGrafico} onValueChange={setTipoGrafico}>\n            <SelectTrigger className=\"w-32\">\n              <SelectValue />",
+    ],
+    [
+      "          <div className=\"overflow-x-auto\">\n            <Table aria-label=\"Tabela DRE comparativo\">\n              <TableHeader>",
+      "          <div className=\"overflow-x-auto\">\n            <Table>\n              <TableHeader>",
+    ],
+  ],
+  export: [
+    [
+      "  fileName = \"relatorio\",\n  title = \"Relatório\",\n  module = \"Sistema\",",
+      "  fileName = \"relatorio\",\n  title = \"Relatorio\",\n  module = \"Sistema\",",
+    ],
+    [
+      "      });\n      alert(\"Selecione grupo/empresa e confirme permissão para exportar.\");\n      return false;",
+      "      });\n      alert(\"Selecione grupo/empresa e confirme permissao para exportar.\");\n      return false;",
+    ],
+    [
+      "    if (!safeData.length) {\n      alert(\"Não há dados para exportar\");\n      return false;",
+      "    if (!safeData.length) {\n      alert(\"Nao ha dados para exportar\");\n      return false;",
+    ],
+    [
+      "    if (!printWindow) {\n      alert(\"Não foi possível abrir a janela de impressão.\");\n      return;",
+      "    if (!printWindow) {\n      alert(\"Nao foi possivel abrir a janela de impressao.\");\n      return;",
+    ],
+    [
+      "      <DropdownMenuTrigger asChild>\n        <Button\n          variant=\"outline\"\n          size=\"sm\"\n          disabled={blocked}\n          aria-label={`Exportar ${title}`}\n          data-action={`${section}.exportar`}\n          data-context-required=\"group-or-company\"\n          data-sensitive=\"true\"\n        >\n          <Download className=\"w-4 h-4 mr-2\" aria-hidden />\n          Exportar",
+      "      <DropdownMenuTrigger asChild>\n        <Button variant=\"outline\" size=\"sm\" disabled={blocked} data-action={`${section}.exportar`} data-context-required=\"group-or-company\" data-sensitive=\"true\">\n          <Download className=\"w-4 h-4 mr-2\" />\n          Exportar",
+    ],
+    [
+      "        <DropdownMenuItem onClick={exportToExcel} disabled={blocked}>\n          <FileSpreadsheet className=\"w-4 h-4 mr-2 text-green-600\" aria-hidden />\n          Exportar Excel (CSV)",
+      "        <DropdownMenuItem onClick={exportToExcel} disabled={blocked}>\n          <FileSpreadsheet className=\"w-4 h-4 mr-2 text-green-600\" />\n          Exportar Excel (CSV)",
+    ],
+    [
+      "        <DropdownMenuItem onClick={exportToPDF} disabled={blocked}>\n          <FileText className=\"w-4 h-4 mr-2 text-red-600\" aria-hidden />\n          Exportar PDF (Imprimir)",
+      "        <DropdownMenuItem onClick={exportToPDF} disabled={blocked}>\n          <FileText className=\"w-4 h-4 mr-2 text-red-600\" />\n          Exportar PDF (Imprimir)",
+    ],
+  ],
+  quote: [
+    [
+      "    if (!isProdutoDisponivelSite(enriched, qty)) {\n      toast.error(\"Produto indisponível no estoque online ou sem preço.\");\n      return;",
+      "    if (!isProdutoDisponivelSite(enriched, qty)) {\n      toast.error(\"Produto indisponivel no estoque online ou sem preco.\");\n      return;",
+    ],
+    [
+      "          <div>\n            <h1 className=\"text-2xl lg:text-3xl font-bold text-slate-900 flex items-center gap-2\"><Store className=\"w-6 h-6 text-blue-600\" aria-hidden /> Catálogo • OrcamentoSite</h1>\n            <p className=\"text-slate-600 text-sm lg:text-base\">Multiempresa • Estoque por filial • Tabelas de preço</p>",
+      "          <div>\n            <h1 className=\"text-2xl lg:text-3xl font-bold text-slate-900 flex items-center gap-2\"><Store className=\"w-6 h-6 text-blue-600\"/> Catálogo • OrcamentoSite</h1>\n            <p className=\"text-slate-600 text-sm lg:text-base\">Multiempresa • Estoque por filial • Tabelas de preço</p>",
+    ],
+    [
+      "            <div className=\"relative\">\n              <Search className=\"w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400\" aria-hidden />\n              <Input\n                type=\"search\"\n                autoComplete=\"off\"\n                spellCheck={false}\n                aria-label=\"Buscar produtos do catálogo do site\"\n                value={busca}\n                onChange={(e) => setBusca(e.target.value)}\n                placeholder=\"Buscar produtos…\"\n                className=\"pl-9 w-[260px]\"\n                data-action=\"orcamento-site-busca-produtos\"\n              />\n            </div>\n            <Select value={tabelaId} onValueChange={setTabelaId}>\n              <SelectTrigger className=\"w-[220px]\" aria-label=\"Selecionar tabela de preço\">\n                <SelectValue placeholder=\"Tabela de preço…\" />\n              </SelectTrigger>",
+      "            <div className=\"relative\">\n              <Search className=\"w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400\" />\n              <Input value={busca} onChange={(e) => setBusca(e.target.value)} placeholder=\"Buscar produtos...\" className=\"pl-9 w-[260px]\" />\n            </div>\n            <Select value={tabelaId} onValueChange={setTabelaId}>\n              <SelectTrigger className=\"w-[220px]\">\n                <SelectValue placeholder=\"Tabela de preço\" />\n              </SelectTrigger>",
+    ],
+    [
+      "            {isLoading ? (\n              <div className=\"p-6 text-slate-500\" role=\"status\" aria-live=\"polite\" aria-busy=\"true\">Carregando produtos...</div>\n            ) : produtosFiltrados.length === 0 ? (\n              <div className=\"p-6 text-slate-500\" role=\"status\" aria-live=\"polite\">Nenhum produto encontrado.</div>\n            ) : (",
+      "            {isLoading ? (\n              <div className=\"p-6 text-slate-500\">Carregando produtos...</div>\n            ) : produtosFiltrados.length === 0 ? (\n              <div className=\"p-6 text-slate-500\">Nenhum produto encontrado.</div>\n            ) : (",
+    ],
+    [
+      "                        <div className=\"flex items-center gap-2 w-full\">\n                          <Input type=\"number\" inputMode=\"numeric\" min={1} defaultValue={1} className=\"w-20\" onChange={(e) => { const v = Math.max(1, Number(e.target.value)||1); e.target.dataset.q = String(v); }} aria-label=\"Campo — OrcamentoSite\" />\n                          <Button",
+      "                        <div className=\"flex items-center gap-2 w-full\">\n                          <Input type=\"number\" min={1} defaultValue={1} className=\"w-20\" onChange={(e) => { const v = Math.max(1, Number(e.target.value)||1); e.target.dataset.q = String(v); }} />\n                          <Button",
+    ],
+    [
+      "                        <span className=\"text-xs\">Qtd.</span>\n                        <Input type=\"number\" inputMode=\"numeric\" min={0} value={it.qty} className=\"w-20 h-8\" onChange={(e) => updateQty(it.produto.id, e.target.value)} aria-label=\"Campo — OrcamentoSite (2)\" />\n                        <Button size=\"sm\" variant=\"ghost\" onClick={() => removeItem(it.produto.id)}>Remover</Button>",
+      "                        <span className=\"text-xs\">Qtd.</span>\n                        <Input type=\"number\" min={0} value={it.qty} className=\"w-20 h-8\" onChange={(e) => updateQty(it.produto.id, e.target.value)} />\n                        <Button size=\"sm\" variant=\"ghost\" onClick={() => removeItem(it.produto.id)}>Remover</Button>",
+    ],
+    [
+      "                <div className=\"space-y-2 pt-2 border-t\">\n                  <Input type=\"text\" autoComplete=\"name\" spellCheck={false} aria-label=\"Nome do contato\" placeholder=\"Nome…\" value={contato.nome} onChange={(e) => setContato((c) => ({ ...c, nome: e.target.value }))} />\n                  <Input type=\"email\" autoComplete=\"email\" spellCheck={false} aria-label=\"E-mail do contato\" placeholder=\"E-mail…\" value={contato.email} onChange={(e) => setContato((c) => ({ ...c, email: e.target.value }))} />\n                  <Input type=\"tel\" inputMode=\"tel\" autoComplete=\"tel\" spellCheck={false} aria-label=\"Telefone do contato\" placeholder=\"Telefone…\" value={contato.telefone} onChange={(e) => setContato((c) => ({ ...c, telefone: e.target.value }))} />\n                  <Input type=\"text\" inputMode=\"numeric\" autoComplete=\"off\" spellCheck={false} aria-label=\"CPF ou CNPJ do contato\" placeholder=\"CPF/CNPJ…\" value={contato.documento} onChange={(e) => setContato((c) => ({ ...c, documento: e.target.value }))} />\n                </div>",
+      "                <div className=\"space-y-2 pt-2 border-t\">\n                  <Input placeholder=\"Nome\" value={contato.nome} onChange={(e) => setContato((c) => ({ ...c, nome: e.target.value }))} />\n                  <Input placeholder=\"E-mail\" value={contato.email} onChange={(e) => setContato((c) => ({ ...c, email: e.target.value }))} />\n                  <Input placeholder=\"Telefone\" value={contato.telefone} onChange={(e) => setContato((c) => ({ ...c, telefone: e.target.value }))} />\n                  <Input placeholder=\"CPF/CNPJ\" value={contato.documento} onChange={(e) => setContato((c) => ({ ...c, documento: e.target.value }))} />\n                </div>",
+    ],
+  ],
+};
+
 for (const [key, [,hash]] of Object.entries(files)) test(`${key}: only enumerated browser boundary edits; all other executable code unchanged`, () => {
-  let text = readBoundaryRemainder(files[key][0], source(key));
+  let text = source(key);
+  for (const [current, previous] of reviewedPresentation[key] || []) {
+    text = replaceExact(text, current, previous);
+  }
+  text = readBoundaryRemainder(files[key][0], text);
   if (key === 'cache') {
     text = replaceExact(text, 'req.onupgradeneeded = () => {\n      const db = req.result;', 'req.onupgradeneeded = (e) => {\n      const db = e.target.result;');
     text = replaceExact(text, 'req.onsuccess = () => { _db = req.result; resolve(_db); };', 'req.onsuccess = (e) => { _db = e.target.result; resolve(_db); };');
@@ -53,6 +219,7 @@ for (const [key, [,hash]] of Object.entries(files)) test(`${key}: only enumerate
   }
   if (key === 'dashboard') {
     text = restoreDashboardCadastroCounts(text);
+    text = replaceExact(text, '<p className="text-sm text-slate-600" role="status" aria-live="polite">', '<p className="text-sm text-slate-600">');
     let count = 0;
     text = text.replace(/Number\((otd|aproveitamentoBarra|taxaInadimplencia)\)(?= (?:>=|<) \d)/g, (_, value) => { count++; return value; });
     assert.equal(count, 12);
@@ -194,4 +361,13 @@ test('actual export props accept optional callbacks and only the existing export
   assert.equal(errors.length, 2, errors.map(e => ts.flattenDiagnosticMessageText(e.messageText, '\n')).join('\n'));
   assert.ok(errors.every(e => e.file.text.slice(e.file.getPositionOfLineAndCharacter(e.file.getLineAndCharacterOfPosition(e.start).line, 0)).startsWith('menu({data: [], action: \'pagar\'});') ||
     e.file.text.slice(e.file.getPositionOfLineAndCharacter(e.file.getLineAndCharacterOfPosition(e.start).line, 0)).startsWith("menu({data: [], onBeforeExport: event => 'invalid'});")));
+});
+
+test('Dashboard uses the canonical inadimplencia key for indicator state and report navigation', () => {
+  const dashboard = source('dashboard');
+  assert.match(dashboard, /key: "inadimplencia",/);
+  assert.match(dashboard, /indicatorState: vmStates\.inadimplencia,/);
+  assert.match(dashboard, /drillDownUrl: dashboardViewModel\.drillDownUrls\.inadimplencia,/);
+  assert.match(dashboard, /tab: 'financeiro', kpi: 'inadimplencia'/);
+  assert.doesNotMatch(dashboard, /(?:vmStates|drillDownUrls)\.inadimplência/);
 });

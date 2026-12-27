@@ -93,19 +93,24 @@ export default function PedidosCliente() {
   };
 
   if (isLoading) {
-    return <div className="p-6">Carregando pedidos...</div>;
+    return <div className="p-6" role="status" aria-live="polite" aria-busy="true">Carregando pedidos...</div>;
   }
 
   return (
     <div className="space-y-6 w-full h-full">
       <div className="flex items-center gap-4">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-5 h-5" />
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-5 h-5" aria-hidden />
           <Input
-            placeholder="Buscar por número do pedido..."
+            type="search"
+            autoComplete="off"
+            spellCheck={false}
+            aria-label="Buscar pedidos do portal por número"
+            placeholder="Buscar por número do pedido…"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="pl-10"
+            data-action="portal-pedidos-busca"
           />
         </div>
       </div>
@@ -143,7 +148,7 @@ export default function PedidosCliente() {
                     <span className="text-slate-600">Progresso do Pedido</span>
                     <span className="font-medium">{progress}%</span>
                   </div>
-                  <Progress value={progress} className="h-2" />
+                  <Progress value={progress} className="h-2" aria-label="Progresso do pedido" />
                 </div>
 
                 {entrega && (
@@ -189,7 +194,7 @@ export default function PedidosCliente() {
           <Card>
             <CardContent className="p-12 text-center">
               <Package className="w-16 h-16 text-slate-300 mx-auto mb-4" />
-              <p className="text-slate-500">Nenhum pedido encontrado</p>
+              <p className="text-slate-500" role="status" aria-live="polite">Nenhum pedido encontrado</p>
             </CardContent>
           </Card>
         )}
@@ -228,7 +233,7 @@ export default function PedidosCliente() {
                 <div>
                   <h4 className="font-semibold mb-2">Itens do Pedido</h4>
                   <div className="border rounded-lg overflow-hidden">
-                    <table className="w-full">
+                    <table className="w-full" aria-label="Tabela Pedidos Cliente">
                       <thead className="bg-slate-50">
                         <tr>
                           <th className="text-left p-3 text-sm font-medium">Produto</th>

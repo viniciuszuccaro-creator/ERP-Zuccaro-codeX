@@ -36,7 +36,7 @@ export default function ParametroPortalClienteForm({ parametro, onSubmit, window
       return;
     }
     if (!podeSalvar) {
-      alert('Sem permissao para salvar parametros do portal do cliente.');
+      alert('Sem permissão para salvar parâmetros do portal do cliente.');
       return;
     }
     onSubmit({
@@ -79,7 +79,7 @@ export default function ParametroPortalClienteForm({ parametro, onSubmit, window
                   data-permission="Cadastros.ParametroPortalCliente.editar"
                   data-action="alternar-portal-cliente"
                   data-sensitive
-                />
+                  aria-label="Habilitar Portal" />
               </div>
               <div className="flex items-center justify-between">
                 <Label>Visualizar Pedidos</Label>
@@ -90,7 +90,7 @@ export default function ParametroPortalClienteForm({ parametro, onSubmit, window
                   data-permission="Cadastros.ParametroPortalCliente.editar"
                   data-action="alternar-portal-visualizar-pedidos"
                   data-sensitive
-                />
+                  aria-label="Visualizar Pedidos" />
               </div>
               <div className="flex items-center justify-between">
                 <Label>Aprovar Orçamentos</Label>
@@ -101,7 +101,7 @@ export default function ParametroPortalClienteForm({ parametro, onSubmit, window
                   data-permission="Cadastros.ParametroPortalCliente.editar"
                   data-action="alternar-portal-aprovar-orcamentos"
                   data-sensitive
-                />
+                  aria-label="Aprovar Orçamentos" />
               </div>
               <div className="flex items-center justify-between">
                 <Label>Upload de Projetos</Label>
@@ -112,7 +112,7 @@ export default function ParametroPortalClienteForm({ parametro, onSubmit, window
                   data-permission="Cadastros.ParametroPortalCliente.editar"
                   data-action="alternar-portal-upload-projetos"
                   data-sensitive
-                />
+                  aria-label="Upload de Projetos" />
               </div>
               <div className="flex items-center justify-between">
                 <Label>Chat com Vendedor</Label>
@@ -123,7 +123,7 @@ export default function ParametroPortalClienteForm({ parametro, onSubmit, window
                   data-permission="Cadastros.ParametroPortalCliente.editar"
                   data-action="alternar-portal-chat"
                   data-sensitive
-                />
+                  aria-label="Chat com Vendedor" />
               </div>
               <div className="flex items-center justify-between">
                 <Label>Chamados</Label>
@@ -134,14 +134,14 @@ export default function ParametroPortalClienteForm({ parametro, onSubmit, window
                   data-permission="Cadastros.ParametroPortalCliente.editar"
                   data-action="alternar-portal-chamados"
                   data-sensitive
-                />
+                  aria-label="Chamados" />
               </div>
             </div>
 
             <div>
-              <Label>Prazo de Expiração (dias)</Label>
-              <Input
-                type="number"
+              <Label htmlFor="parametroportalcli-prazo-de-expiracao-dias">Prazo de Expiração (dias)</Label>
+              <Input id="parametroportalcli-prazo-de-expiracao-dias"
+                type="number" inputMode="numeric"
                 value={formData.prazo_expiracao_link_dias}
                 onChange={(e) => setFormData({ ...formData, prazo_expiracao_link_dias: parseInt(e.target.value) })}
                 disabled={!podeSalvar}

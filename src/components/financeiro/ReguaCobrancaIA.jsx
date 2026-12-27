@@ -53,9 +53,9 @@ export default function ReguaCobrancaIA({ empresaId: empresaIdProp, windowMode =
   const executarReguaMutation = useMutation({
     mutationFn: async () => {
       assertAutomacaoContext({ groupId, empresaId, scopeType });
-      if (!canExecutar) throw new Error('Sem permissao para executar a regua de cobranca.');
+      if (!canExecutar) throw new Error('Sem permissão para executar a régua de cobrança.');
       if (!requireAutomacaoHumanConfirm(
-        `Confirmar sugestoes da regua para ${titulosVencidos.length} titulo(s)? Nenhuma baixa sera feita; apenas interacoes CRM sugeridas.`,
+        `Confirmar sugestões da régua para ${titulosVencidos.length} título(s)? Nenhuma baixa será feita; apenas interações CRM sugeridas.`,
       )) {
         return stampAutomacaoResult({ executado: false, acoes: [], cancelado: true });
       }
@@ -75,7 +75,7 @@ export default function ReguaCobrancaIA({ empresaId: empresaIdProp, windowMode =
             titulo_id: titulo.id,
             diasAtraso,
             tom: 'amigavel',
-            mensagem: `Sugestao: lembrete WhatsApp para titulo ${titulo.numero_documento || titulo.descricao} (${diasAtraso} dia(s)).`,
+            mensagem: `Sugestão: lembrete WhatsApp para título ${titulo.numero_documento || titulo.descricao} (${diasAtraso} dia(s)).`,
           };
         } else if (diasAtraso >= 4 && diasAtraso <= 10) {
           acao = {
@@ -83,7 +83,7 @@ export default function ReguaCobrancaIA({ empresaId: empresaIdProp, windowMode =
             titulo_id: titulo.id,
             diasAtraso,
             tom: 'firme',
-            mensagem: `Sugestao: multi-canal para titulo ${titulo.numero_documento} (${diasAtraso} dias).`,
+            mensagem: `Sugestão: multi-canal para título ${titulo.numero_documento} (${diasAtraso} dias).`,
           };
         } else if (diasAtraso > 10) {
           acao = {
@@ -91,7 +91,7 @@ export default function ReguaCobrancaIA({ empresaId: empresaIdProp, windowMode =
             titulo_id: titulo.id,
             diasAtraso,
             tom: 'cobranca',
-            mensagem: `Sugestao CRM: titulo com ${diasAtraso} dias de atraso.`,
+            mensagem: `Sugestão CRM: título com ${diasAtraso} dias de atraso.`,
           };
           await createInContext('Interacao', {
             tipo: 'Ligação',
@@ -130,19 +130,19 @@ export default function ReguaCobrancaIA({ empresaId: empresaIdProp, windowMode =
     },
     onSuccess: (result) => {
       if (result?.cancelado) {
-        toast({ title: 'Execucao cancelada', description: 'Nenhuma acao da regua foi aplicada.' });
+        toast({ title: 'Execucao cancelada', description: 'Nenhuma ação da régua foi aplicada.' });
         return;
       }
       queryClient.invalidateQueries({ queryKey: ['titulos-vencidos-regua'] });
       queryClient.invalidateQueries({ queryKey: ['interacoes'] });
       toast({
         title: 'Regua confirmada',
-        description: `${(result?.acoes || []).length} sugestao(oes) processada(s) (sem baixa automatica)`,
+        description: `${(result?.acoes || []).length} sugestão(ões) processada(s) (sem baixa automática)`,
       });
     },
     onError: (error) => {
       toast({
-        title: 'Falha na regua',
+        title: 'Falha na régua',
         description: String(error?.message || error),
         variant: 'destructive',
       });
@@ -173,7 +173,7 @@ export default function ReguaCobrancaIA({ empresaId: empresaIdProp, windowMode =
   if (!contextoValido) {
     return (
       <div className="w-full p-4 rounded-lg border border-amber-200 bg-amber-50 text-amber-900 text-sm">
-        Selecione grupo e empresa para a regua de cobranca.
+        Selecione grupo e empresa para a régua de cobrança.
       </div>
     );
   }
@@ -181,7 +181,7 @@ export default function ReguaCobrancaIA({ empresaId: empresaIdProp, windowMode =
   if (!canView) {
     return (
       <div className="w-full p-4 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 text-sm">
-        Sem permissao para visualizar a regua de cobranca.
+        Sem permissão para visualizar a régua de cobrança.
       </div>
     );
   }
@@ -202,7 +202,7 @@ export default function ReguaCobrancaIA({ empresaId: empresaIdProp, windowMode =
         {titulosVencidos.length === 0 ? (
           <div className="text-center py-8 text-green-600">
             <TrendingUp className="w-12 h-12 mx-auto mb-3 opacity-50" />
-            <p className="font-semibold">Nenhum título vencido!</p>
+            <p className="font-semibold" role="status" aria-live="polite">Nenhum título vencido!</p>
             <p className="text-sm">Situação financeira em dia</p>
           </div>
         ) : (

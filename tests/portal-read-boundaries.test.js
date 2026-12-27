@@ -1,3 +1,6 @@
+import { financialTitlePresentationRemainder } from './helpers/financialTitlePresentationRemainder.js';
+import { portalDocumentsPresentationRemainder } from './helpers/portalDocumentsPresentationRemainder.js';
+import { portalBoletosPresentationRemainder } from './helpers/portalBoletosPresentationRemainder.js';
 import test from 'node:test';
 import {consolidation84Hunks} from './helpers/consolidation84Remainder.js';
 import {consolidation82Hunks,consolidation82Remainder} from './helpers/consolidation82Remainder.js';
@@ -13,6 +16,7 @@ import { portalReadHunks, portalReadRemainder } from './helpers/portalReadRemain
 
 const read = file => fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
 const digest = text => crypto.createHash('sha256').update(text).digest('hex');
+const docs = 'src/components/portal/DocumentosCliente.jsx';
 const frozen = {
   'src/lib/utils.js': '6f2e6d5cae1cce7c8663be5906fc9617a208d78fd6cf2815c8e260a10132e417',
   'src/components/financeiro/ContasReceberTab.jsx': 'd3168dad16aacf9e706a27f23b30b05fe310f792eee0db42ab76ae9ea796901a',
@@ -35,7 +39,9 @@ function expression(file, name, deps = {}) {
 const safe = expression('src/lib/utils.js', 'isSafeHttpUrl');
 const scalar = expression('src/lib/utils.js', 'displayScalar');
 for (const [file, hash] of Object.entries(frozen)) test(`${file}: exact read hunks preserve all other stage53 bytes`, () => {
-  const source = read(file);
+  let source = financialTitlePresentationRemainder(file, read(file));
+  if (file === docs) source = portalDocumentsPresentationRemainder(source);
+  if (file === 'src/components/portal/BoletosList.jsx') source = portalBoletosPresentationRemainder(source);
   assert.equal(digest(portalReadRemainder(file, source)), hash);
   for (const [current] of portalReadHunks[file]) {
     const target=[current,...(consolidation82Hunks[file]?.hunks||[]).map(h=>h[0]),...(consolidation84Hunks[file]?.hunks||[]).map(h=>h[0])].find(h=>source.includes(h));
@@ -56,7 +62,6 @@ test('HTTP guard allows absolute web URLs and rejects opaque inputs without coer
   for (const value of [opaque, null, undefined, 1, '', '/relative', 'javascript:alert(1)', 'data:text/plain,synthetic', 'file:///synthetic', 'blob:https://example.invalid/a', 'portal://synthetic', 'https://user:secret@example.invalid']) assert.equal(safe(value), false);
   assert.equal(coerced, false);
 });
-const docs = 'src/components/portal/DocumentosCliente.jsx';
 test('actual XML handler retains ownership denial and opens only safe links without opener', async () => {
   const calls = [], errors = [];
   const fn = expression(docs, 'handleDownloadNFe', { buildPortalDocumentoLinks, clienteId: 'synthetic-client', isSafeHttpUrl: safe, window: { open: (...args) => calls.push(args) }, toast: { error: message => errors.push(message) } });

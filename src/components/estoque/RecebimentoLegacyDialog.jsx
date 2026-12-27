@@ -160,7 +160,7 @@ export default function RecebimentoLegacyDialog({
                   data-permission="Estoque.Recebimento.criar"
                   data-action="Estoque.Recebimento.ordemCompra"
                   data-context-required="group-or-company"
-                >
+                 id="ordem_compra">
                   <SelectValue placeholder="Selecione uma OC" />
                 </SelectTrigger>
                 <SelectContent>
@@ -234,8 +234,7 @@ export default function RecebimentoLegacyDialog({
                       <SelectTrigger
                         data-permission="Estoque.Recebimento.criar"
                         data-action="Estoque.Recebimento.itemProduto"
-                        data-context-required="group-or-company"
-                      >
+                        data-context-required="group-or-company" aria-label="Selecione produto">
                         <SelectValue placeholder="Selecione produto" />
                       </SelectTrigger>
                       <SelectContent>
@@ -249,35 +248,32 @@ export default function RecebimentoLegacyDialog({
                   </div>
                   <div className="col-span-2">
                     <Input
-                      type="number"
+                      type="number" inputMode="numeric"
                       placeholder="Qtd Pedida"
                       value={item.quantidade_pedida}
                       onChange={(event) => handleItemChange(index, "quantidade_pedida", parseFloat(event.target.value) || 0)}
                       data-permission="Estoque.Recebimento.criar"
                       data-action="Estoque.Recebimento.quantidadePedida"
                       data-context-required="group-or-company"
-                      data-sensitive="true"
-                    />
+                      data-sensitive="true" aria-label="Qtd Pedida" />
                   </div>
                   <div className="col-span-2">
                     <Input
-                      type="number"
+                      type="number" inputMode="numeric"
                       placeholder="Qtd Recebida"
                       value={item.quantidade_recebida}
                       onChange={(event) => handleItemChange(index, "quantidade_recebida", parseFloat(event.target.value) || 0)}
                       data-permission="Estoque.Recebimento.criar"
                       data-action="Estoque.Recebimento.quantidadeRecebida"
                       data-context-required="group-or-company"
-                      data-sensitive="true"
-                    />
+                      data-sensitive="true" aria-label="Qtd Recebida" />
                   </div>
                   <div className="col-span-3">
                     <Select value={item.status_item} onValueChange={(value) => handleItemChange(index, "status_item", value)}>
                       <SelectTrigger
                         data-permission="Estoque.Recebimento.criar"
                         data-action="Estoque.Recebimento.statusItem"
-                        data-context-required="group-or-company"
-                      >
+                        data-context-required="group-or-company" aria-label="Campo do recebimento (2)">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -297,6 +293,7 @@ export default function RecebimentoLegacyDialog({
                       data-permission="Estoque.Recebimento.criar"
                       data-action="Estoque.Recebimento.removerItem"
                       data-context-required="group-or-company"
+                      aria-label="Remover item do recebimento"
                     >
                       ×
                     </Button>

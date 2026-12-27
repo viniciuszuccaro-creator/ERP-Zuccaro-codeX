@@ -183,7 +183,7 @@ export default function AnaliseCompletudeV21_7() {
                   <div className="flex items-center justify-between mb-3">
                     <h4 className="font-bold text-slate-900">{modulo.nome}</h4>
                     <div className="flex items-center gap-2">
-                      <Progress value={modulo.status} className="w-20" />
+                      <Progress value={modulo.status} className="w-20" aria-label="Progresso — Analise Completude V21 7" />
                       <Badge className="bg-green-600">{modulo.status}%</Badge>
                     </div>
                   </div>

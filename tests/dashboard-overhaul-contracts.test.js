@@ -206,6 +206,14 @@ test("buildDashboardViewModel monta estados corretos para Grupo, CPA, 3Z, perfil
   assert.match(vmGrupo.drillDownUrls.inadimplencia, /tab=financeiro/);
   assert.match(vmGrupo.drillDownUrls.inadimplencia, /kpi=inadimplencia/);
   assert.doesNotMatch(vmGrupo.drillDownUrls.inadimplencia, /status=Atrasado/);
+  assert.match(vmGrupo.shortcutUrls.comercial, /^\/Comercial\?/);
+  assert.match(vmGrupo.shortcutUrls.comercial, /periodo=mes/);
+  assert.match(vmGrupo.shortcutUrls.comercial, /scopeType=grupo/);
+  assert.match(vmGrupo.shortcutUrls.comercial, /group_id=grp-cpa/);
+  assert.match(vmGrupo.shortcutUrls.comercial, /origem=dashboard/);
+  assert.doesNotMatch(vmGrupo.shortcutUrls.comercial, /empresa_id=/);
+  assert.match(vmGrupo.shortcutUrls.relatorios, /^\/Relatorios\?/);
+  assert.equal(vmGrupo.shortcutUrls.relatorios, vmGrupo.drillDownUrls.relatoriosGeral);
 
   const vmRestrito = buildDashboardViewModel({
     hasContextoAtivo: true,
@@ -223,6 +231,10 @@ test("buildDashboardViewModel monta estados corretos para Grupo, CPA, 3Z, perfil
   assert.equal(vmRestrito.states.fluxoCaixa.state, "sem_acesso");
   assert.equal(vmRestrito.states.produtosCount.state, "zero_confirmado");
   assert.match(vmRestrito.drillDownUrls.estoque, /empresa_id=emp-3z/);
+  assert.match(vmRestrito.shortcutUrls.financeiro, /^\/Financeiro\?/);
+  assert.match(vmRestrito.shortcutUrls.financeiro, /empresa_id=emp-3z/);
+  assert.match(vmRestrito.shortcutUrls.financeiro, /periodo=mes/);
+  assert.match(vmRestrito.shortcutUrls.cadastros, /empresa_id=emp-3z/);
 
   const vmErro = buildDashboardViewModel({
     hasContextoAtivo: true,
@@ -243,8 +255,9 @@ test("buildDashboardViewModel monta estados corretos para Grupo, CPA, 3Z, perfil
   assert.ok(vmErro.failedSources.includes("Clientes"));
 });
 
-test("filterFinancialReportItems e isDashboardReceivableOverdue reproduzem exatamente a inadimplência do Dashboard", () => {
+test("filterFinancialReportItems e isDashboardReceivableOverdue reproduzem exatamente a inadimplência do Dashboard", (t) => {
   const ref = new Date("2026-11-28T12:00:00Z");
+  t.mock.timers.enable({ apis: ["Date"], now: ref });
   const contasReceber = [
     { id: "r1", status: "Pendente", valor: 500, data_vencimento: "2026-09-15" }, // vencido antes do mês atual
     { id: "r2", status: "Pendente", valor: 300, data_vencimento: "2026-11-10" }, // vencido dentro do mês
@@ -276,8 +289,9 @@ test("filterFinancialReportItems e isDashboardReceivableOverdue reproduzem exata
   assert.equal(totalDrillDown, derived.valorVencido);
 });
 
-test("filtrarPorPeriodoDashboard('semana') usa o mesmo intervalo de calendário do drill-down", () => {
-  const hoje = new Date();
+test("filtrarPorPeriodoDashboard('semana') usa o mesmo intervalo de calendário do drill-down", (t) => {
+  const hoje = new Date("2026-11-28T12:00:00Z");
+  t.mock.timers.enable({ apis: ["Date"], now: hoje });
   const seteDiasAtras = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() - 7, 10, 0, 0);
   const oitoDiasAtras = new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() - 8, 23, 0, 0);
   assert.equal(filtrarPorPeriodoDashboard(seteDiasAtras.toISOString(), 'semana'), true);
@@ -1061,6 +1075,83 @@ test("fetchOfficialPedidoResumo usa fábrica oficial vinculada à sessão canôn
     Object.defineProperty(globalThis, "window", { value: prevWindow, configurable: true, writable: true });
     globalThis.fetch = prevFetch;
   }
+});
+
+test("buildDashboardViewModel separa Valor de Pedidos, Faturamento (NF-e), Títulos e Recebimentos sem mascarar parcial/erro", () => {
+  const ref = new Date("2026-11-29T15:00:00Z");
+  const vm = buildDashboardViewModel({
+    periodo: "mes",
+    referenceDate: ref,
+    groupId: "grp-cpa",
+    empresaId: "emp-cpa",
+    scopeType: "empresa",
+    hasContextoAtivo: true,
+    permissions: {
+      canSeeComercial: true,
+      canSeeFinanceiro: true,
+      canSeeEstoque: true,
+      canSeeExpedicao: true,
+      canSeeProducao: true,
+      canSeeCRM: true,
+      canSeeFiscal: true,
+      canSeeRH: true,
+    },
+    derived: {
+      totalVendas: 48200,
+      pedidosPeriodo: [{ id: "p1" }, { id: "p2" }],
+      pedidosAguardando: 1,
+      ticketMedio: 24100,
+      receitasPendentes: 15000,
+      despesasPendentes: 4500,
+      fluxoCaixa: 10500,
+      taxaConversao: 40,
+      otd: 95,
+      pesoProduzido: 1200,
+      aproveitamentoBarra: 93,
+      taxaInadimplencia: 3.5,
+      valorVencido: 500,
+      entregasPendentes: 2,
+      produtosBaixoEstoque: 1,
+      nfAutorizadas: 4,
+      cobrancasPagas: 7,
+      totalColaboradores: 12,
+      amostrasLimitadas: {
+        pedidos: false,
+        contasReceber: true,
+        contasPagar: false,
+        notasFiscais: false,
+        cobrancas: false,
+      },
+    },
+    counts: { totalClientes: 80, totalProdutos: 120, totalColaboradores: 12 },
+    queryStates: {
+      pedidosPending: false,
+      pedidosError: false,
+      contasReceberPending: false,
+      contasReceberError: false,
+      contasPagarPending: false,
+      contasPagarError: true,
+      notasFiscaisPending: false,
+      notasFiscaisError: false,
+      cobrancasPending: false,
+      cobrancasError: false,
+    },
+    aggregate: null,
+  });
+
+  const keys = vm.financialSeparation.map((i) => i.key);
+  assert.deepEqual(keys, ["valor_pedidos", "faturamento_nfe", "titulos_receber", "titulos_pagar", "recebimentos"]);
+  assert.equal(vm.stripItems[0].label, "Valor de Pedidos (Este Mês)");
+  assert.equal(vm.stripItems[2].label, "Títulos a Receber");
+  assert.equal(vm.stripItems[3].label, "Títulos a Pagar");
+  assert.equal(vm.financialSeparation.find((i) => i.key === "valor_pedidos").indicatorState.state, "ok");
+  assert.equal(vm.financialSeparation.find((i) => i.key === "faturamento_nfe").formattedValue, "4 NF-e(s)");
+  assert.match(vm.financialSeparation.find((i) => i.key === "faturamento_nfe").drillDownUrl, /^\/Relatorios\?.*kpi=nfe_autorizadas/);
+  assert.equal(vm.financialSeparation.find((i) => i.key === "titulos_receber").indicatorState.state, "parcial");
+  assert.equal(vm.financialSeparation.find((i) => i.key === "titulos_receber").formattedValue, "Parcial");
+  assert.equal(vm.financialSeparation.find((i) => i.key === "titulos_pagar").indicatorState.state, "erro");
+  assert.equal(vm.financialSeparation.find((i) => i.key === "titulos_pagar").formattedValue, "Indisponível");
+  assert.equal(vm.financialSeparation.find((i) => i.key === "recebimentos").formattedValue, "7 baixa(s)");
 });
 
 test("Vendas usa o resumo oficial no período sem filtro de status e preserva zero confirmado", () => {

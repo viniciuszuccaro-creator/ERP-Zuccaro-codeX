@@ -81,11 +81,11 @@ run().then(r=>fetch('/result',{method:'POST',body:JSON.stringify(r)})).catch(e=>
     b.onResolve({ filter: /^@\/api\/erpHttpSession$/ }, () => ({ path: 'session', namespace: 'boundary' }));
     b.onResolve({ filter: /^@\/components\/lib\/useContextoVisual$/ }, () => ({ path: 'context', namespace: 'boundary' }));
     b.onResolve({ filter: /^@\/components\/lib\/usePermissions$/ }, () => ({ path: 'permissions', namespace: 'boundary' }));
-    b.onResolve({ filter: /(?:GerenciarContatosClienteForm|GerenciarEnderecosClienteForm|ClienteLocaisRevisao|HistoricoOrigemCliente|TimelineCliente|BuscaDadosPublicos)$/ }, () => ({ path: 'child', namespace: 'boundary' }));
+    b.onResolve({ filter: /(?:GerenciarContatosClienteForm|GerenciarEnderecosClienteForm|ClienteLocaisRevisao|HistoricoOrigemCliente|ClienteHistoricoPedidosSection|TimelineCliente|BuscaDadosPublicos)$/ }, () => ({ path: 'child', namespace: 'boundary' }));
     b.onResolve({ filter: /^@\/components\/ui\// }, args => ({ path: args.path.split('/').at(-1), namespace: 'boundary' }));
     b.onLoad({ filter: /.*/, namespace: 'boundary' }, args => ({ loader: 'jsx', resolveDir: process.cwd(), contents:
       args.path === 'api' ? `export const isHttpBackendMode=true;export const base44={auth:{me:async()=>({id:'actor'})}};`
-        : args.path === 'session' ? `export const readErpHttpSession=()=>({actorId:'actor',groupId:'g',empresaId:null,token:'synthetic'});`
+        : args.path === 'session' ? `export const HTTP_CONTEXT_CHANGED='erp-http-context-changed';export const readErpHttpSession=()=>({actorId:'actor',groupId:'g',empresaId:null,token:'synthetic'});`
         : args.path === 'http' ? `export const createHttpApiClient=()=>({clientes:{listLocais:async()=>[
           {id:'cad',logradouro:'Rua Cadastral Sintetica',finalidades:[{finalidade:'CADASTRAL'}]},
           {id:'delivery',logradouro:'Rua Entrega Sintetica',finalidades:[{finalidade:'ENTREGA'}]},

@@ -332,7 +332,7 @@ export default function HistoricoProduto({ produtoId, produto }) {
           ) : (
             <div className="text-center py-12 text-slate-500">
               <Activity className="w-12 h-12 mx-auto mb-2 opacity-30" />
-              <p className="text-sm">Sem dados de movimentação ainda</p>
+              <p className="text-sm" role="status" aria-live="polite">Sem dados de movimentação ainda</p>
             </div>
           )}
         </CardContent>

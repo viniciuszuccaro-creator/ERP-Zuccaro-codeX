@@ -80,7 +80,7 @@ export default function ChartCard({ title, type = 'bar', data, dataKey, xKey, he
         {data && data.length > 0 ? (
           renderChart()
         ) : (
-          <div className="flex items-center justify-center h-64 text-slate-400">
+          <div className="flex items-center justify-center h-64 text-slate-400" role="status" aria-live="polite">
             Sem dados para exibir
           </div>
         )}

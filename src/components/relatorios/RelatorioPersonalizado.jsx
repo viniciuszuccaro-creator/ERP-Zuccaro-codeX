@@ -75,7 +75,7 @@ export default function RelatorioPersonalizado() {
 
   const handleExportarCSV = async () => {
     try { await secure.exportCsv(); }
-    catch { toast.error('Exportacao nao concluida. Verifique autorizacao, filtros e disponibilidade.'); }
+    catch { toast.error('Exportação não concluída. Verifique autorização, filtros e disponibilidade.'); }
   };
   const handleExportarExcel = handleExportarCSV;
 
@@ -100,11 +100,11 @@ export default function RelatorioPersonalizado() {
 
   const renderVisualizacao = () => {
     if (isLoading) {
-      return <div className="text-center py-12">Carregando dados...</div>;
+      return <div className="text-center py-12" role="status" aria-live="polite" aria-busy="true">Carregando dados...</div>;
     }
 
     if (!dados.length) {
-      return <div className="text-center py-12 text-slate-500">Nenhum dado encontrado</div>;
+      return <div className="text-center py-12 text-slate-500" role="status" aria-live="polite">Nenhum dado encontrado</div>;
     }
 
     const camposExibir = secure.data?.fields || [];
@@ -116,7 +116,7 @@ export default function RelatorioPersonalizado() {
       case 'tabela':
         return (
           <div className="rounded-lg border">
-            <Table>
+            <Table aria-label="Tabela Relatório Personalizado">
               <TableHeader>
                 <TableRow>
                   {camposExibir.map(campo => (
@@ -234,11 +234,11 @@ export default function RelatorioPersonalizado() {
           <CardContent className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               <div>
-                <Label>Entidade</Label>
+                <Label htmlFor="relatoriopersona-entidade">Entidade</Label>
                 <Select value={config.entidade} onValueChange={(value) => {
                   setConfig({ ...config, entidade: value, campos: [], filtros: {} });
                 }}>
-                  <SelectTrigger>
+                  <SelectTrigger id="relatoriopersona-entidade">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -252,11 +252,11 @@ export default function RelatorioPersonalizado() {
               </div>
 
               <div>
-                <Label>Tipo de Visualização</Label>
+                <Label htmlFor="relatoriopersona-tipo-de-visualizacao">Tipo de Visualização</Label>
                 <Select value={config.tipo_visualizacao} onValueChange={(value) => {
                   setConfig({ ...config, tipo_visualizacao: value });
                 }}>
-                  <SelectTrigger>
+                  <SelectTrigger id="relatoriopersona-tipo-de-visualizacao">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -282,12 +282,12 @@ export default function RelatorioPersonalizado() {
 
               {config.tipo_visualizacao !== 'tabela' && (
                 <div>
-                  <Label>Agrupar por</Label>
+                  <Label htmlFor="relatoriopersona-agrupar-por">Agrupar por</Label>
                   <Select value={config.agrupamento} onValueChange={(value) => {
                     setConfig({ ...config, agrupamento: value });
                   }}>
-                    <SelectTrigger>
-                      <SelectValue placeholder="Selecione..." />
+                    <SelectTrigger id="relatoriopersona-agrupar-por">
+                      <SelectValue placeholder="Selecione…" />
                     </SelectTrigger>
                     <SelectContent>
                       {entidadeAtual?.campos.map(campo => (
@@ -301,8 +301,8 @@ export default function RelatorioPersonalizado() {
               )}
 
               <div>
-                <Label>Data Início</Label>
-                <Input
+                <Label htmlFor="relatoriopersonali-data-inicio">Data Início</Label>
+                <Input id="relatoriopersonali-data-inicio"
                   type="date"
                   value={config.data_inicio}
                   onChange={(e) => setConfig({ ...config, data_inicio: e.target.value })}
@@ -310,8 +310,8 @@ export default function RelatorioPersonalizado() {
               </div>
 
               <div>
-                <Label>Data Fim</Label>
-                <Input
+                <Label htmlFor="relatoriopersonali-data-fim">Data Fim</Label>
+                <Input id="relatoriopersonali-data-fim"
                   type="date"
                   value={config.data_fim}
                   onChange={(e) => setConfig({ ...config, data_fim: e.target.value })}
@@ -328,6 +328,7 @@ export default function RelatorioPersonalizado() {
                       <Checkbox
                         checked={config.campos.includes(campo)}
                         onCheckedChange={() => handleToggleCampo(campo)}
+                        aria-label={campo.replace(/_/g, ' ')}
                       />
                       <Label className="capitalize cursor-pointer">
                         {campo.replace(/_/g, ' ')}
