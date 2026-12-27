@@ -1,0 +1,88 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { executeRuntimeSwitch } from '../scripts/vps/hml-runtime-switch.mjs';
+
+function fixture() {
+  const plan = {
+    targetId: 'test-instance',
+    candidateSha: 'aabbdf099c369b47f3e1ee7cc272c5c064fe03b9',
+    rollbackSha: '283178ab0b7eafb0609ebc630be11601546eaa0a',
+    candidateDigest: 'b849388fd3121c0ecaaf470fbe8bf5889d4b26f623d8b53022ffc1fbc0c043dc',
+    rollbackDigest: 'a'.repeat(64),
+    backupDigest: 'b'.repeat(64),
+    aliases: ['erp-api'],
+  };
+  const observed = {
+    ...plan, environment: 'TESTE', capacityOk: true, healthOk: true, databaseOk: true,
+    apiSha: plan.rollbackSha, webSha: plan.rollbackSha, aliases: ['erp-api', 'proxy-local'],
+  };
+  const actions = [];
+  const host = {
+    inspect: async () => ({ ...observed }),
+    withLock: async run => run(),
+    restorationReceipt: async () => ({ ...plan, isolated: true, restorationVerified: true }),
+    rollbackReceipt: async () => ({ ...observed, operational: true }),
+    activate: async (service, sha, aliases) => {
+      actions.push('activate:' + service);
+      observed[service + 'Sha'] = sha;
+      observed.aliases = aliases;
+    },
+    restore: async (service, sha, aliases) => {
+      actions.push('restore:' + service);
+      observed[service + 'Sha'] = sha;
+      observed.aliases = aliases;
+      observed.healthOk = true;
+    },
+  };
+  return { plan, observed, actions, host };
+}
+
+test('preflight observacional valida o baseline e a capacidade', async () => {
+  const { plan, observed, actions, host } = fixture();
+  host.withLock = async () => assert.fail('preflight modificou o executor');
+  assert.equal((await executeRuntimeSwitch('preflight', plan, host)).status, 'preflight_ok');
+  observed.capacityOk = false;
+  await assert.rejects(executeRuntimeSwitch('preflight', plan, host), /HML_CAPACITY/);
+  assert.deepEqual(actions, []);
+});
+
+for (const [change, code] of [
+  [f => { f.observed.targetId = 'another-instance'; }, /HML_WRONG_TARGET/],
+  [f => { f.observed.apiSha = f.plan.candidateSha; }, /HML_RUNTIME_UNREADY/],
+  [f => { f.observed.candidateDigest = 'c'.repeat(64); }, /HML_ARTIFACT_MISMATCH/],
+  [f => { f.host.restorationReceipt = async () => null; }, /HML_RESTORATION_REQUIRED/],
+  [f => { f.host.rollbackReceipt = async () => null; }, /HML_REHEARSAL_REQUIRED/],
+]) {
+  test('pré-condição bloqueia a troca: ' + code.source, async () => {
+    const f = fixture();
+    change(f);
+    await assert.rejects(executeRuntimeSwitch('switch', f.plan, f.host), code);
+    assert.deepEqual(f.actions, []);
+  });
+}
+
+for (const failure of ['api', 'web', 'health']) {
+  test('falha parcial recupera API e web: ' + failure, async () => {
+    const { plan, observed, actions, host } = fixture();
+    const activate = host.activate;
+    host.activate = async (service, sha, aliases) => {
+      await activate(service, sha, aliases);
+      if (service === failure) throw Error('falha simulada');
+      if (failure === 'health') observed.healthOk = false;
+    };
+    await assert.rejects(executeRuntimeSwitch('switch', plan, host), /ROLLBACK_VERIFIED/);
+    assert.deepEqual(actions.slice(-2), ['restore:api', 'restore:web']);
+    assert.equal(observed.apiSha, plan.rollbackSha);
+    assert.equal(observed.webSha, plan.rollbackSha);
+    assert.deepEqual(observed.aliases, ['erp-api', 'proxy-local']);
+  });
+}
+
+test('troca e retorno explícito preservam aliases e marcadores', async () => {
+  const { plan, observed, host } = fixture();
+  assert.equal((await executeRuntimeSwitch('switch', plan, host)).sha, plan.candidateSha);
+  assert.equal(observed.apiSha, plan.candidateSha);
+  assert.equal(observed.webSha, plan.candidateSha);
+  assert.equal((await executeRuntimeSwitch('rollback', plan, host)).sha, plan.rollbackSha);
+  assert.deepEqual(observed.aliases, ['erp-api', 'proxy-local']);
+});
