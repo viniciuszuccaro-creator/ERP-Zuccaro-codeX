@@ -4,6 +4,7 @@ const candidate = 'aabbdf099c369b47f3e1ee7cc272c5c064fe03b9';
 const baseline = '283178ab0b7eafb0609ebc630be11601546eaa0a';
 const candidateDigest = 'b849388fd3121c0ecaaf470fbe8bf5889d4b26f623d8b53022ffc1fbc0c043dc';
 const sha256 = /^[a-f0-9]{64}$/;
+const services = ['api', 'web'];
 
 function requireProof(valid, code) {
   if (!valid) throw new Error(code);
@@ -20,7 +21,10 @@ function verifyTarget(plan, observed) {
 function verifyRuntime(observed, expected, aliases) {
   requireProof(observed.apiSha === expected && observed.webSha === expected &&
     observed.healthOk === true && observed.databaseOk === true, 'HML_RUNTIME_UNREADY');
-  requireProof(aliases.every(alias => observed.aliases.includes(alias)), 'HML_ALIAS_MISSING');
+  for (const service of services) {
+    requireProof(aliases[service].every(alias => observed.aliases?.[service]?.includes(alias)),
+      'HML_ALIAS_MISSING');
+  }
 }
 
 export async function executeRuntimeSwitch(operation, plan, host) {
@@ -35,16 +39,22 @@ export async function executeRuntimeSwitch(operation, plan, host) {
     'HML_PLAN_INVALID');
     requireProof(observed.candidateDigest === candidateDigest &&
       observed.rollbackDigest === plan.rollbackDigest, 'HML_ARTIFACT_MISMATCH');
-    requireProof(Array.isArray(plan.aliases) && plan.aliases.includes('erp-api'), 'HML_ALIAS_PLAN');
-    const aliases = [...new Set([...plan.aliases, ...observed.aliases])];
+    requireProof(services.every(service => Array.isArray(plan.aliases?.[service]) &&
+      Array.isArray(observed.aliases?.[service])) && plan.aliases.api.includes('erp-api') &&
+      !plan.aliases.web.includes('erp-api') && !observed.aliases.web.includes('erp-api'),
+    'HML_ALIAS_PLAN');
+    const aliases = Object.fromEntries(services.map(service => [
+      service,
+      [...new Set([...plan.aliases[service], ...observed.aliases[service]])],
+    ]));
 
     async function rollback() {
       verifyTarget(plan, await host.inspect());
       // Attempt both components even when the first restore fails.
       const errors = [];
-      for (const service of ['api', 'web']) {
+      for (const service of services) {
         try {
-          await host.restore(service, baseline, aliases);
+          await host.restore(service, baseline, aliases[service]);
         } catch (error) {
           errors.push(error);
         }
@@ -77,11 +87,11 @@ export async function executeRuntimeSwitch(operation, plan, host) {
       rehearsal.rollbackDigest === plan.rollbackDigest &&
       rehearsal.apiSha === baseline && rehearsal.webSha === baseline &&
       rehearsal.healthOk === true && rehearsal.databaseOk === true &&
-      aliases.every(alias => rehearsal.aliases?.includes(alias)), 'HML_REHEARSAL_REQUIRED');
+      services.every(service => aliases[service].every(alias => rehearsal.aliases?.[service]?.includes(alias))), 'HML_REHEARSAL_REQUIRED');
 
     try {
-      await host.activate('api', candidate, aliases);
-      await host.activate('web', candidate, aliases);
+      await host.activate('api', candidate, aliases.api);
+      await host.activate('web', candidate, aliases.web);
       const switched = await host.inspect();
       verifyTarget(plan, switched);
       verifyRuntime(switched, candidate, aliases);
