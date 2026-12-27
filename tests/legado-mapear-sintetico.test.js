@@ -500,3 +500,16 @@ test('prévia de pedido com código histórico 0 exige o destino CPA conciliado'
     assert.ok(divergente.quarentena_motivos.includes('destino_incompativel_com_vinculo_grupo_cpa_historico'));
   }
 });
+
+test('prévia coloca códigos empresariais fora do mapa em quarentena', () => {
+  for (const codigoEmpresa of ['constructor', 'toString', '__proto__']) {
+    for (const origemEmpresa of [undefined, 'EMP03']) {
+      assert.equal(resolverEmpresaLegadoCodigo(codigoEmpresa, origemEmpresa).conhecido, false);
+      const mapped = mapLegadoRowToCanonicalStub(
+        { codigo: '0012', nome: 'Cliente sintético', codigo_empresa: codigoEmpresa },
+        { origemEmpresa, groupId: 'g1' },
+      );
+      assert.ok(mapped.quarentena_motivos.includes('codigo_empresa_legado_desconhecido'));
+    }
+  }
+});

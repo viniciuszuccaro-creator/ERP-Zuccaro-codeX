@@ -93,8 +93,8 @@ export const resolverEmpresaLegadoCodigo = (codigo, origemEmpresa) => {
     return hit ? { codigo: c, ...hit, conhecido: true } : { codigo: c, conhecido: false };
   }
   if (c === '0') return { codigo: '0', conhecido: false, quarentena: true };
+  if (!Object.hasOwn(LEGADO_EMPRESA_CODIGO_MAP, c)) return { codigo: c, conhecido: false };
   const hit = LEGADO_EMPRESA_CODIGO_MAP[c];
-  if (!hit) return { codigo: c, conhecido: false };
   return { codigo: c, label: hit.label, ativo: hit.ativo, conhecido: true };
 };
 const first = (...vals) => {
