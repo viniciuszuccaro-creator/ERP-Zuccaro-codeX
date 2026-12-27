@@ -7,6 +7,7 @@ import { base44 } from "@/api/base44Client";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
 import { useUser } from "@/components/lib/UserContext";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import AccessReviewExplanation from "./AccessReviewExplanation";
 import { buildAccessReviewFindings } from "./accessReviewFindings";
 import AccessMembershipHistory from "./AccessMembershipHistory";
 import AlterarStatusVinculoForm from "./AlterarStatusVinculoForm";
@@ -50,6 +51,9 @@ export default function GestaoAcessosIndex() {
   const podeConsultarVinculos = vinculosViaApi && podeVer && contextoValido && !!actorId
     && sessaoVinculos.groupId === groupId
     && (sessaoVinculos.empresaId || null) === (empresaId || null);
+  const podeExplicarAcessos = podeConsultarVinculos
+    && import.meta.env.VITE_ERP_HTTP_ACCESS_REVIEW_AI === 'true'
+    && hasPermission('IA', ['acessos_revisao'], 'visualizar');
   const podeInativarVinculos = podeConsultarVinculos && !!empresaId
     && hasPermission('Sistema', ['Controle de Acesso'], 'inativar');
   const podeReativarVinculos = podeConsultarVinculos && !!empresaId
@@ -404,6 +408,10 @@ export default function GestaoAcessosIndex() {
                       ))}
                     </ul>
                   </section>
+                )}
+                {podeExplicarAcessos && vinculos.isSuccess && (
+                  <AccessReviewExplanation key={JSON.stringify([groupId, empresaId, actorId])}
+                    groupId={groupId} empresaId={empresaId} actorId={actorId} />
                 )}
               </section>
             ) : <RelatorioPermissoes perfis={perfis} usuarios={usuariosNoEscopo} empresas={empresas} />}

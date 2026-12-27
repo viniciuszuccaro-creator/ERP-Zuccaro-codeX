@@ -1,11 +1,13 @@
 import { HTTP_CONTEXT_CHANGED, readErpHttpSession } from './erpHttpSession.js';
 import { resolveErpApiBaseUrl } from './runtimeBackend.js';
 
+const membershipsPath = '/api/v1/gestao-acessos/vinculos';
+
 /** @param {{groupId: string, empresaId?: string | null, actorId: string, after?: string, signal?: AbortSignal}} input */
 export async function accessMembershipApi(input) {
   const { groupId, empresaId, after } = input;
   const query = after ? `?${new URLSearchParams({ after })}` : '';
-  const page = await requestMembership(input, query, {}, response => response.json());
+  const page = await requestAccessApi(input, membershipsPath + query, {}, response => response.json());
   const cursor = page?.meta?.nextCursor;
   if (!Array.isArray(page?.data) ||
       (cursor !== null && (typeof cursor !== 'string' || cursor !== page.data.at(-1)?.id))) {
@@ -34,7 +36,7 @@ export async function restoreAccessMembership(input) {
 }
 
 async function changeAccessMembershipStatus(input, route) {
-  return requestMembership(input, `/${encodeURIComponent(input.id)}/${route}`, {
+  return requestAccessApi(input, `${membershipsPath}/${encodeURIComponent(input.id)}/${route}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ reason: input.reason, expectedVersion: input.expectedVersion }),
@@ -45,7 +47,7 @@ async function changeAccessMembershipStatus(input, route) {
 
 /** @param {{groupId: string, empresaId?: string | null, actorId: string, id: string, signal?: AbortSignal}} input */
 export async function readAccessMembershipHistory(input) {
-  const history = await requestMembership(input, `/${encodeURIComponent(input.id)}/historico`, {},
+  const history = await requestAccessApi(input, `${membershipsPath}/${encodeURIComponent(input.id)}/historico`, {},
     response => response.json());
   if (!Array.isArray(history?.data) || typeof history.meta?.hasMore !== 'boolean' ||
       history.data.some(row => row?.group_id !== input.groupId ||
@@ -55,7 +57,18 @@ export async function readAccessMembershipHistory(input) {
   return history;
 }
 
-async function requestMembership({ groupId, empresaId, actorId, signal }, path, options, parse) {
+/** @param {{groupId: string, empresaId?: string | null, actorId: string, signal?: AbortSignal}} input */
+export async function explainAccessReview(input) {
+  const response = await requestAccessApi(input, '/api/v1/ia/revisao-acessos', { method: 'POST' },
+    result => result.json());
+  const summary = response?.data?.resumo;
+  if (typeof summary !== 'string' || !summary.trim() || summary.length > 1600) {
+    throw new Error('Explicação de acessos inválida.');
+  }
+  return summary;
+}
+
+async function requestAccessApi({ groupId, empresaId, actorId, signal }, path, options, parse) {
   const session = readErpHttpSession();
   const matches = (current) => current?.token && current.token === session?.token &&
     current.actorId === actorId && current.groupId === groupId &&
@@ -74,7 +87,7 @@ async function requestMembership({ groupId, empresaId, actorId, signal }, path, 
   const invalidate = () => { contextChanged = true; };
   browser?.addEventListener(HTTP_CONTEXT_CHANGED, invalidate);
   try {
-    const response = await fetch(`${resolveErpApiBaseUrl()}/api/v1/gestao-acessos/vinculos${path}`,
+    const response = await fetch(`${resolveErpApiBaseUrl()}${path}`,
       { ...options, headers: { ...headers, ...options.headers }, signal, cache: 'no-store' });
     if (!response.ok) throw new Error('Operação de vínculos indisponível.');
     const result = await parse(response);
