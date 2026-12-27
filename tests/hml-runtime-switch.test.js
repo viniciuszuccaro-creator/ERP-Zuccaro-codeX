@@ -86,3 +86,28 @@ test('troca e retorno explícito preservam aliases e marcadores', async () => {
   assert.equal((await executeRuntimeSwitch('rollback', plan, host)).sha, plan.rollbackSha);
   assert.deepEqual(observed.aliases, ['erp-api', 'proxy-local']);
 });
+
+test('retorno explícito recusa revisão fora da janela', async () => {
+  const { plan, observed, actions, host } = fixture();
+  observed.webSha = 'another-release';
+  await assert.rejects(executeRuntimeSwitch('rollback', plan, host), /HML_WRONG_ROLLBACK_SOURCE/);
+  assert.deepEqual(actions, []);
+});
+
+test('falha no retorno da API ainda tenta recuperar a web', async () => {
+  const { plan, observed, actions, host } = fixture();
+  const activate = host.activate;
+  host.activate = async (service, sha, aliases) => {
+    await activate(service, sha, aliases);
+    if (service === 'web') throw Error('falha na troca da web');
+  };
+  const restore = host.restore;
+  host.restore = async (service, sha, aliases) => {
+    if (service === 'api') throw Error('falha ao recuperar API');
+    await restore(service, sha, aliases);
+  };
+  await assert.rejects(executeRuntimeSwitch('switch', plan, host), /HML_SWITCH_AND_ROLLBACK_FAILED/);
+  assert.equal(actions.at(-1), 'restore:web');
+  assert.equal(observed.apiSha, plan.candidateSha);
+  assert.equal(observed.webSha, plan.rollbackSha);
+});
