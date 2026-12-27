@@ -435,11 +435,43 @@ test('access membership changes, history and AI review enforce company scope', a
     );
     assert.equal((await fetch(endpoint, { method: 'POST' })).status, 404);
     assert.equal((await provision(company)).status, 403);
+    // Model the runtime role and group-bound policies without granting access to the identity registry.
+    await pg.exec(`
+      CREATE ROLE membership_runtime NOSUPERUSER NOBYPASSRLS;
+      GRANT SELECT ON profiles, empresas TO membership_runtime;
+      GRANT UPDATE (id) ON profiles, empresas TO membership_runtime;
+      GRANT INSERT ON audit_logs TO membership_runtime;
+      ALTER TABLE profiles ENABLE ROW LEVEL SECURITY;
+      ALTER TABLE profiles FORCE ROW LEVEL SECURITY;
+      CREATE POLICY membership_runtime_read ON profiles FOR SELECT TO membership_runtime
+        USING (group_id::text = current_setting('app.group_id', true));
+      CREATE POLICY membership_runtime_lock ON profiles FOR UPDATE TO membership_runtime
+        USING (group_id::text = current_setting('app.group_id', true)) WITH CHECK (false);
+      ALTER TABLE audit_logs ENABLE ROW LEVEL SECURITY;
+      ALTER TABLE audit_logs FORCE ROW LEVEL SECURITY;
+      CREATE POLICY membership_runtime_audit ON audit_logs FOR INSERT TO membership_runtime
+        WITH CHECK (group_id::text = current_setting('app.group_id', true));
+      SELECT set_config('app.group_id', '${group}', false);
+      SET ROLE membership_runtime;
+    `);
+    assert.equal((await provision()).status, 503);
+    await assert.rejects(pg.query('SELECT * FROM profile_identities'), /permission denied/);
+    await pg.exec(`
+      RESET ROLE;
+      GRANT INSERT (auth_user_id, email, full_name, role, ativo, group_id, empresa_id, permissoes)
+        ON profiles TO membership_runtime;
+      CREATE POLICY membership_runtime_insert ON profiles FOR INSERT TO membership_runtime
+        WITH CHECK (group_id::text = current_setting('app.group_id', true) AND empresa_id IS NOT NULL
+          AND role = 'user' AND permissoes = '{}'::jsonb);
+      SET ROLE membership_runtime;
+    `);
     const response = await provision();
     assert.equal(response.status, 201);
     assert.match(response.headers.get('cache-control') ?? '', /no-store/);
     const { data: created } = await response.json();
     assert.equal((await provision()).status, 409);
+    assert.equal((await provision()).status, 409);
+    await pg.exec('RESET ROLE');
     const { rows } = await pg.query('SELECT auth_user_id, empresa_id, role, permissoes FROM profiles WHERE id = $1', [created.id]);
     assert.deepEqual(rows, [{ auth_user_id: identity, empresa_id: secondCompany, role: 'user', permissoes: {} }]);
     await assert.rejects(provisionCompanyMembership(db, guard, context, true, input), /already has a membership/);
