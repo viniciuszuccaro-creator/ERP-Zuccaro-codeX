@@ -30,7 +30,7 @@ test('CLI Linux valida o plano privado e recusa troca sem restauração', {
   };
   writeFileSync(adapterPath, [
     'export function createHost() { return {',
-    'inspect: async () => ' + JSON.stringify(state) + ',',
+    'inspect: async () => (' + JSON.stringify(state) + '),',
     'withLock: async run => run(),',
     'restorationReceipt: async () => null,',
     'activate: async () => { throw Error("a troca deveria ser bloqueada"); },',
