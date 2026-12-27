@@ -78,6 +78,7 @@ export async function explainAccessReview(input) {
   return summary;
 }
 
+/** @param {{ groupId: string, empresaId?: string | null, actorId: string, signal?: AbortSignal }} scope */
 async function requestAccessApi({ groupId, empresaId, actorId, signal }, path, options, parse) {
   const session = readErpHttpSession();
   const matches = (current) => current?.token && current.token === session?.token &&

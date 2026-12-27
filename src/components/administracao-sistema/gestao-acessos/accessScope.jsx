@@ -2,6 +2,10 @@ import { usuarioNoEscopo } from "../../sistema/central-perfis-acesso/rbacScopeUt
 
 export { normalizeEmpresaIds } from "../../sistema/central-perfis-acesso/rbacScopeUtils.js";
 
+/**
+ * @param {{ contexto?: string, empresaAtual?: { id?: string, group_id?: string, grupo_id?: string },
+ *   grupoAtual?: { id?: string }, empresasDoGrupo?: Array<{ id: string }> }} [context]
+ */
 export function getAccessScope({ contexto, empresaAtual, grupoAtual, empresasDoGrupo = [] } = {}) {
   const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
   const empresaId = contexto === "grupo" ? null : empresaAtual?.id || null;

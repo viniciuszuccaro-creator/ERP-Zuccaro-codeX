@@ -317,6 +317,7 @@ export function switchErpHttpSessionEmpresa(input) {
  *   fullName?: string | null,
  *   groupName?: string | null,
  *   empresas?: Array<{ id: string, group_id?: string, razao_social?: string, nome_fantasia?: string | null, cnpj?: string | null, status?: string }>,
+ *   profiles?: Array<{ id: string, group_id: string, empresa_id?: string | null, empresas?: Array<{ id: string, group_id?: string, status?: string }> }>,
  *   permissoes?: Record<string, unknown>,
  * }} session
  */
