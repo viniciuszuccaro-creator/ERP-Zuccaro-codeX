@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { AsyncLocalStorage } from 'node:async_hooks';
 import test from 'node:test';
+import { readFile } from 'node:fs/promises';
+import { provisionCompanyMembership } from '../src/services/accessMembershipProvisioning.js';
 import express from 'express';
 import { PGlite } from '@electric-sql/pglite';
 import type { QueryResultRow } from 'pg';
@@ -383,4 +385,45 @@ test('access membership changes, history and AI review enforce company scope', a
   const revoked = await fetch(endpoint + '?after=' + page.meta.nextCursor, { headers });
   assert.equal(revoked.status, 403);
   assert.equal((await revoked.json()).data, undefined);
+  await t.test('provisions a least-privilege membership with atomic audit after the candidate migration', async () => {
+    const groupActor = id(15);
+    const identity = id(40);
+    await pg.exec(`
+      UPDATE profiles SET auth_user_id = id;
+      ALTER TABLE profiles ADD CONSTRAINT profiles_auth_user_id_key UNIQUE (auth_user_id);
+      ALTER TABLE profiles ADD COLUMN email text;
+      ALTER TABLE profiles ALTER COLUMN id SET DEFAULT gen_random_uuid();
+      UPDATE profiles SET email = id::text || '@example.invalid';
+      ALTER TABLE profiles ALTER COLUMN email SET NOT NULL;
+      CREATE UNIQUE INDEX idx_profiles_email_lower ON profiles ((lower(email)));
+    `);
+    await pg.query('UPDATE profiles SET auth_user_id = $1, ativo = true WHERE id = $2', [identity, actor]);
+    await pg.query(`UPDATE profiles SET permissoes = '{"Sistema":{"Controle de Acesso":["visualizar","criar"]}}' WHERE id = $1`, [groupActor]);
+    await pg.exec(await readFile(new URL('../schema-candidates/profile_identity_multiempresa.sql', import.meta.url), 'utf8'));
+
+    const { rows: [source] } = await pg.query<{ version: string }>(
+      'SELECT extract(epoch FROM updated_at)::text AS version FROM profiles WHERE id = $1', [actor],
+    );
+    const guard = new PostgresRbacGuard(db);
+    const context = { actorId: groupActor, groupId: group, scopeType: 'grupo' as const, requestId: 'provisioning' };
+    const input = { sourceId: actor, destinationId: secondCompany, expectedVersion: source.version, reason: 'Segundo vínculo' };
+    await assert.rejects(provisionCompanyMembership(db, guard, context, false, input), /Verified session required/);
+    await assert.rejects(provisionCompanyMembership(db, guard, { ...context, scopeType: 'empresa', empresaId: company }, true, input), /Group scope required/);
+    await assert.rejects(provisionCompanyMembership(db, guard, { ...context, actorId: id(11) }, true, input));
+    await assert.rejects(provisionCompanyMembership(db, guard, context, true, { ...input, destinationId: id(99) }), /Eligible membership/);
+    await assert.rejects(provisionCompanyMembership(db, guard, context, true, { ...input, expectedVersion: '0' }), /Membership changed/);
+
+    await pg.exec("ALTER TABLE audit_logs ADD CONSTRAINT reject_provisioning CHECK (request_id <> 'provisioning') NOT VALID");
+    await assert.rejects(provisionCompanyMembership(db, guard, context, true, input), /reject_provisioning/);
+    assert.equal((await pg.query('SELECT id FROM profiles WHERE auth_user_id = $1', [identity])).rows.length, 1);
+    await pg.exec('ALTER TABLE audit_logs DROP CONSTRAINT reject_provisioning');
+
+    const created = await provisionCompanyMembership(db, guard, context, true, input);
+    const { rows } = await pg.query('SELECT auth_user_id, empresa_id, role, permissoes FROM profiles WHERE id = $1', [created.id]);
+    assert.deepEqual(rows, [{ auth_user_id: identity, empresa_id: secondCompany, role: 'user', permissoes: {} }]);
+    await assert.rejects(provisionCompanyMembership(db, guard, context, true, input), /already has a membership/);
+    const receipts = await pg.query('SELECT action, empresa_id, after_data FROM audit_logs WHERE request_id = $1', [context.requestId]);
+    assert.deepEqual(receipts.rows, [{ action: 'create', empresa_id: secondCompany, after_data: { source_profile_id: actor, reason: input.reason } }]);
+  });
+
 });
