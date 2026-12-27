@@ -53,7 +53,7 @@ Onde faltam exame ou confirmação, registre pendência no manifesto privado.
 O lote CPA permanece sem aplicação. A conciliação de cadastros pode avançar
 independentemente da posição financeira quando tiver seus próprios aceites.
 Vincule o snapshot, os hashes, a revisão do importador e os totais da prévia
-ao manifesto. Na reaplicação autorizada, confira zero inserções e recibos novos.
+ao manifesto. Na reaplicação autorizada, confira zero novas inserções e nenhum recibo novo.
 
 [Triagem CPA](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/issues/1146#issuecomment-8129486596) · [Recibo de inventário](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/issues/1146#issuecomment-8130721261) · [Controles EMP03](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/issues/1146#issuecomment-8130145527) · [Capturas de Fornecedores e Produtos](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/issues/1146#issuecomment-8130628599)
 
