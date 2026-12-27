@@ -161,6 +161,12 @@ export const avaliarQuarentenaLegado = (row = {}, opts = {}) => {
         motivos.push('destino_incompativel_com_vinculo_grupo_cpa_historico');
       }
     }
+    if (opts.origemEmpresa === 'EMP03' && entidade === 'pedido' && ['1', '2'].includes(codigoEmpresa)) {
+      const esperado = first(opts.crosswalkEmpresas?.[codigoEmpresa]);
+      const destino = first(opts.empresaId, row.empresa_id);
+      if (!esperado) motivos.push('vinculo_pedido_emp03_nao_comprovado');
+      else if (destino && destino !== esperado) motivos.push('destino_incompativel_com_vinculo_pedido_emp03');
+    }
     if (empresa.quarentena) motivos.push('codigo_empresa_legado_0');
     else if (!empresa.conhecido) motivos.push('codigo_empresa_legado_desconhecido');
     else if (!empresa.ativo) motivos.push('codigo_empresa_legado_inativa');
@@ -228,8 +234,8 @@ export const mapLegadoRowToCanonicalStub = (row = {}, opts = {}) => {
   const motivos = [...q.motivos];
   let pedido;
   if (entidade === 'pedido') {
-    const numero = pickAlias(row, aliases.numero);
-    const nota = pickAlias(row, aliases.nota);
+    const numero = first(pickAlias(row, aliases.numero));
+    const nota = first(pickAlias(row, aliases.nota));
     const semNfEmitida = nota === '999.999' || nota === '999999';
     if (!/^\d{1,6}$/.test(numero)) motivos.push('pedido_numero_invalido');
     if (nota && !semNfEmitida && !/^\d{1,6}$/.test(nota)) motivos.push('nota_numero_invalido');

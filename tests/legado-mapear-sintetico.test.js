@@ -501,6 +501,30 @@ test('prévia de pedido com código histórico 0 exige o destino CPA conciliado'
   }
 });
 
+test('prévia normaliza números de pedido e NF e reconhece marcador numérico', () => {
+  const options = { entidade: 'pedido', groupId: 'g1', empresaId: 'cpa' };
+  const row = { codigo_legado: '0001', numero_pedido: 7, numero_nf: 42 };
+  const comNota = mapLegadoRowToCanonicalStub(row, options);
+  assert.equal(comNota.numero_pedido, '000007');
+  assert.equal(comNota.numero_nf, '000042');
+  const semNota = mapLegadoRowToCanonicalStub({ ...row, numero_nf: 999999 }, options);
+  assert.equal(semNota.numero_nf, null);
+  assert.equal(semNota.numero_nf_origem, '999999');
+  assert.equal(semNota.sem_nf_emitida, true);
+});
+
+test('prévia de pedido EMP03 exige vínculo comprovado para CPA e 3Z', () => {
+  const options = { entidade: 'pedido', origemEmpresa: 'EMP03', groupId: 'g1', crosswalkEmpresas: { 1: 'cpa', 2: '3z' } };
+  for (const [codigo, empresaId, divergente] of [['1', 'cpa', '3z'], ['2', '3z', 'cpa']]) {
+    const row = { codigo_legado: '0001', numero_pedido: '7', codigo_empresa: codigo };
+    assert.equal(mapLegadoRowToCanonicalStub(row, { ...options, empresaId }).quarentena, false);
+    const errado = mapLegadoRowToCanonicalStub(row, { ...options, empresaId: divergente });
+    assert.ok(errado.quarentena_motivos.includes('destino_incompativel_com_vinculo_pedido_emp03'));
+    const semVinculo = mapLegadoRowToCanonicalStub(row, { ...options, empresaId, crosswalkEmpresas: {} });
+    assert.ok(semVinculo.quarentena_motivos.includes('vinculo_pedido_emp03_nao_comprovado'));
+  }
+});
+
 test('prévia coloca códigos empresariais fora do mapa em quarentena', () => {
   for (const codigoEmpresa of ['constructor', 'toString', '__proto__']) {
     for (const origemEmpresa of [undefined, 'EMP03']) {
