@@ -72,9 +72,20 @@ export const LEGADO_EMPRESA_CODIGO_MAP = Object.freeze({
  * @param {unknown} codigo
  * @returns {{ codigo: string, label?: string, ativo?: boolean, conhecido: boolean } | { codigo: string, conhecido: false, quarentena: true }}
  */
-export const resolverEmpresaLegadoCodigo = (codigo) => {
+const EMP03_CODIGOS = Object.freeze({
+  0: { label: 'Grupo_CPA_historico', ativo: true },
+  1: LEGADO_EMPRESA_CODIGO_MAP[1],
+  2: LEGADO_EMPRESA_CODIGO_MAP[2],
+  3: { label: 'EMP03_codigo_3_excluido', ativo: false },
+});
+
+export const resolverEmpresaLegadoCodigo = (codigo, origemEmpresa) => {
   const c = String(codigo ?? '').trim();
   if (!c) return { codigo: '', conhecido: false };
+  if (origemEmpresa === 'EMP03') {
+    const hit = Object.hasOwn(EMP03_CODIGOS, c) ? EMP03_CODIGOS[c] : null;
+    return hit ? { codigo: c, ...hit, conhecido: true } : { codigo: c, conhecido: false };
+  }
   if (c === '0') return { codigo: '0', conhecido: false, quarentena: true };
   const hit = LEGADO_EMPRESA_CODIGO_MAP[c];
   if (!hit) return { codigo: c, conhecido: false };
@@ -133,14 +144,15 @@ export const avaliarQuarentenaLegado = (row = {}, opts = {}) => {
     row.cod_empresa,
     row.empresa_codigo,
   );
-  if (codigoEmpresa === '0') {
-    motivos.push('codigo_empresa_legado_0');
-  }
-  if (codigoEmpresa && !LEGADO_EMPRESA_CODIGOS_VALIDOS.includes(codigoEmpresa) && codigoEmpresa !== '0') {
-    motivos.push('codigo_empresa_legado_desconhecido');
-  }
-  if (codigoEmpresa && LEGADO_EMPRESA_CODIGO_MAP[codigoEmpresa]?.ativo === false) {
-    motivos.push('codigo_empresa_legado_inativa');
+  if (codigoEmpresa) {
+    const empresa = resolverEmpresaLegadoCodigo(codigoEmpresa, opts.origemEmpresa);
+    if (opts.origemEmpresa === 'EMP03' && codigoEmpresa === '0'
+      && (!opts.crosswalkEmpresas?.['0'] || opts.crosswalkEmpresas['0'] !== opts.crosswalkEmpresas['1'])) {
+      motivos.push('vinculo_grupo_cpa_historico_nao_comprovado');
+    }
+    if (empresa.quarentena) motivos.push('codigo_empresa_legado_0');
+    else if (!empresa.conhecido) motivos.push('codigo_empresa_legado_desconhecido');
+    else if (!empresa.ativo) motivos.push('codigo_empresa_legado_inativa');
   }
   if (entidade === 'empresa') {
     const aliases = LEGADO_FIELD_ALIASES.empresa;
@@ -181,7 +193,7 @@ export const mapLegadoRowToCanonicalStub = (row = {}, opts = {}) => {
     throw new Error('Registro sintetico sem codigo nem nome/descricao mapeavel.');
   }
 
-  const q = avaliarQuarentenaLegado(row, { entidade });
+  const q = avaliarQuarentenaLegado(row, { ...opts, entidade });
   const codigoEmpresaLegado = first(
     row.codigo_empresa,
     row.codigoempresa,
@@ -189,7 +201,7 @@ export const mapLegadoRowToCanonicalStub = (row = {}, opts = {}) => {
     row.empresa_codigo,
   );
   const empresaLegado = codigoEmpresaLegado
-    ? resolverEmpresaLegadoCodigo(codigoEmpresaLegado)
+    ? resolverEmpresaLegadoCodigo(codigoEmpresaLegado, opts.origemEmpresa)
     : null;
   const compartilhado = LEGADO_MESTRES_COMPARTILHADOS.includes(entidade);
   const classeLegado = entidade === 'produto' ? String(pickAlias(row, aliases.classe)).trim() : '';

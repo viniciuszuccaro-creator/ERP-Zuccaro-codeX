@@ -434,3 +434,20 @@ test('native contacts: missing baseline/binding/validator rejects; no valid chan
   assert.throws(() => mapLegadoClienteContatos({ ...input, canonical: { ...input.canonical, contatos: principals } }, contactOptions),
     /CONTACT_CANONICAL_BASELINE_INVALID/);
 });
+
+test('prévia EMP03 preserva a origem histórica e quarentena códigos excluídos', () => {
+  const row = { codigo: '0012', nome: 'Cliente sintético', codigo_empresa: '0' };
+  const options = { origemEmpresa: 'EMP03', groupId: 'g1' };
+  assert.equal(mapLegadoRowToCanonicalStub(row, options).quarentena, true);
+  const historico = mapLegadoRowToCanonicalStub(row, {
+    ...options, crosswalkEmpresas: { 0: 'cpa', 1: 'cpa' },
+  });
+  assert.equal(historico.quarentena, false);
+  assert.equal(historico.codigo_legado, '0012');
+  assert.equal(historico.codigo_empresa_legado, '0');
+  assert.equal(historico.empresa_legado_label, 'Grupo_CPA_historico');
+  assert.equal(resolverEmpresaLegadoCodigo('1', 'EMP03').label, 'CPA_Central_Paulista');
+  assert.equal(resolverEmpresaLegadoCodigo('2', 'EMP03').label, '3Z_Armacao');
+  assert.equal(mapLegadoRowToCanonicalStub({ ...row, codigo_empresa: '3' }, options).quarentena, true);
+  assert.equal(resolverEmpresaLegadoCodigo('3').ativo, true);
+});
