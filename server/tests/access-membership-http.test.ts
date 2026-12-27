@@ -278,6 +278,42 @@ test('access membership changes, history and AI review enforce company scope', a
     { ativos: 3, inativos: 1, administradoresAtivos: 1, inativacoes: 0, reativacoes: 1, days: 30 },
   ]);
 
+  const grantee = id(17);
+  const originalPermissions = { CRM: { interacoes: ['visualizar'] } };
+  await pg.query(
+    `INSERT INTO profiles (id, group_id, empresa_id, full_name, role, ativo, permissoes)
+     VALUES ($1, $2, $3, 'Grantee', 'user', true, $4::jsonb)`,
+    [grantee, group, company, JSON.stringify(originalPermissions)],
+  );
+  const grant = async (target: string, expectedVersion?: string) => fetch(endpoint + '/' + target + '/concessao-leitura', {
+    method: 'POST',
+    headers: { ...headers, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ reason: 'Revisão de acesso', expectedVersion: expectedVersion ?? await readVersion(target) }),
+  });
+  assert.equal((await grant(grantee)).status, 403);
+  await pg.query('UPDATE profiles SET permissoes = $1::jsonb WHERE id = $2', [
+    JSON.stringify({ Sistema: { 'Controle de Acesso': ['visualizar', 'criar'] } }), actor,
+  ]);
+  assert.equal((await grant(actor)).status, 403);
+  assert.equal((await grant(secondActor)).status, 404);
+  assert.equal((await grant(id(14))).status, 403);
+  assert.equal((await grant(grantee, '0')).status, 409);
+
+  await pg.exec("ALTER TABLE audit_logs ADD CONSTRAINT reject_grant CHECK (action <> 'link')");
+  assert.equal((await grant(grantee)).status, 503);
+  const granteePermissions = async () => (await pg.query('SELECT permissoes FROM profiles WHERE id = $1', [grantee])).rows[0].permissoes;
+  assert.deepEqual(await granteePermissions(), originalPermissions);
+  await pg.exec('ALTER TABLE audit_logs DROP CONSTRAINT reject_grant');
+  assert.equal((await grant(grantee)).status, 204);
+  assert.equal((await grant(grantee)).status, 204);
+  assert.deepEqual(await granteePermissions(),
+    { ...originalPermissions, Sistema: { 'Controle de Acesso': ['visualizar'] } });
+  const grants = await pg.query<{ after_data: { permission: string; reason: string } }>(
+    "SELECT after_data FROM audit_logs WHERE entity_id = $1 AND action = 'link'", [grantee]);
+  assert.equal(grants.rows.length, 1);
+  assert.equal(grants.rows[0].after_data.permission, 'Sistema.Controle de Acesso.visualizar');
+  assert.equal(grants.rows[0].after_data.reason, 'Revisão de acesso');
+
   await pg.query("UPDATE profiles SET permissoes = '{}' WHERE id = $1", [actor]);
   const revoked = await fetch(endpoint + '?after=' + page.meta.nextCursor, { headers });
   assert.equal(revoked.status, 403);

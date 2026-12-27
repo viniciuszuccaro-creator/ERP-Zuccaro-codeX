@@ -12,10 +12,14 @@ const querySchema = z.object({
   limit: z.string().regex(/^\d{1,3}$/).transform(Number).pipe(z.number().int().min(1).max(100)).optional(),
 });
 
-const statusChangeSchema = z.object({
+const membershipChangeSchema = z.object({
   reason: z.string().trim().min(1).max(500),
   expectedVersion: z.string().regex(/^-?\d{1,18}(?:\.\d{1,6})?$/),
 }).strict();
+
+const grantablePermissionTree = z.object({
+  Sistema: z.object({ 'Controle de Acesso': z.array(z.string()).optional() }).passthrough().optional(),
+}).passthrough();
 
 const accessSection = ['Controle de Acesso'] as const;
 
@@ -146,7 +150,7 @@ export function mountAccessMembershipRoutes(app: Express, db: DbClient, rbac: Rb
           throw new AppError(403, 'COMPANY_SCOPE_REQUIRED', 'Company scope required');
         }
         const id = z.string().uuid().safeParse(req.params.id);
-        const command = statusChangeSchema.safeParse(req.body);
+        const command = membershipChangeSchema.safeParse(req.body);
         if (!id.success || !command.success) {
           throw new AppError(422, 'VALIDATION_ERROR', 'Invalid membership status change request');
         }
@@ -213,4 +217,79 @@ export function mountAccessMembershipRoutes(app: Express, db: DbClient, rbac: Rb
       }
     });
   }
+
+  app.post('/api/v1/gestao-acessos/vinculos/:id/concessao-leitura', requireTenantScope, async (req, res, next) => {
+    res.setHeader('Cache-Control', 'no-store, private');
+    try {
+      const { actorId, empresaId } = req;
+      if (req.authVerified !== true || !actorId) {
+        throw new AppError(401, 'AUTH_REQUIRED', 'Verified session required');
+      }
+      if (!empresaId || req.scopeType !== 'empresa') {
+        throw new AppError(403, 'COMPANY_SCOPE_REQUIRED', 'Company scope required');
+      }
+      const id = z.string().uuid().transform(value => value.toLowerCase()).safeParse(req.params.id);
+      const command = membershipChangeSchema.safeParse(req.body);
+      if (!id.success || !command.success) {
+        throw new AppError(422, 'VALIDATION_ERROR', 'Invalid access grant request');
+      }
+
+      const ctx = { requestId: req.requestId, groupId: req.groupId as string, empresaId, actorId, scopeType: req.scopeType };
+      await db.withTransaction(async executor => {
+        const authorize = async () => {
+          await rbac.assertAllowed(ctx, 'Sistema', accessSection, 'visualizar', { executor });
+          await rbac.assertAllowed(ctx, 'Sistema', accessSection, 'criar', { executor });
+        };
+        await authorize();
+        if (id.data === actorId.toLowerCase()) {
+          throw new AppError(403, 'MEMBERSHIP_PROTECTED', 'Membership is protected');
+        }
+
+        const { rows: [target] } = await executor.query<{
+          role: string; ativo: boolean; permissoes: PermissionTree | null; version: string;
+        }>(
+          `SELECT role, ativo, permissoes, extract(epoch FROM updated_at)::text AS version FROM profiles
+           WHERE id = $1 AND group_id = $2 AND empresa_id = $3
+           FOR UPDATE`,
+          [id.data, ctx.groupId, empresaId],
+        );
+        if (!target) throw new AppError(404, 'MEMBERSHIP_NOT_FOUND', 'Membership not found');
+        if (target.ativo !== true || isProtectedMembership(target.role, target.permissoes)) {
+          throw new AppError(403, 'MEMBERSHIP_PROTECTED', 'Membership is protected');
+        }
+
+        const parsedTree = grantablePermissionTree.safeParse(target.permissoes ?? {});
+        if (!parsedTree.success) {
+          throw new AppError(409, 'MEMBERSHIP_PERMISSION_CONFLICT', 'Unsupported current permission structure');
+        }
+        if (permissionTreeAllows(parsedTree.data, 'Sistema', accessSection, 'visualizar')) return;
+        if (target.version !== command.data.expectedVersion) {
+          throw new AppError(409, 'MEMBERSHIP_VERSION_CONFLICT', 'Membership changed since it was read');
+        }
+
+        const previousActions = parsedTree.data.Sistema?.['Controle de Acesso'] ?? [];
+        const permissionTree = {
+          ...parsedTree.data,
+          Sistema: { ...parsedTree.data.Sistema, 'Controle de Acesso': [...previousActions, 'visualizar'] },
+        };
+        const { rows: [updated] } = await executor.query<{ version: string }>(
+          `UPDATE profiles SET permissoes = $4::jsonb, updated_at = clock_timestamp()
+           WHERE id = $1 AND group_id = $2 AND empresa_id = $3
+           RETURNING extract(epoch FROM updated_at)::text AS version`,
+          [id.data, ctx.groupId, empresaId, JSON.stringify(permissionTree)],
+        );
+        const permission = 'Sistema.Controle de Acesso.visualizar';
+        await audit.append({
+          ...ctx, entity: 'VinculoAcesso', entityId: id.data, action: 'link',
+          beforeData: { permission, granted: false },
+          afterData: { permission, granted: true, reason: command.data.reason, version: updated.version },
+        }, executor);
+        await authorize();
+      });
+      res.status(204).end();
+    } catch (error) {
+      next(error instanceof AppError ? error
+        : new AppError(503, 'MEMBERSHIP_GRANT_UNAVAILABLE', 'Membership grant unavailable'));
+    }
+  });
 }
