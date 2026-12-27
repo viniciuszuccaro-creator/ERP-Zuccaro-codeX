@@ -51,7 +51,7 @@ export default function UsuarioForm({ usuario, item, data, initialData, defaultV
 
   const handleSubmit = async () => {
     if (!podeSalvar) {
-      alert(dadosIniciais?.id ? 'Sem permissao para editar usuarios.' : 'Sem permissao para convidar usuarios.');
+      alert(dadosIniciais?.id ? 'Sem permissão para editar usuarios.' : 'Sem permissão para convidar usuarios.');
       return;
     }
     if (!contextoValido) {
@@ -80,8 +80,8 @@ export default function UsuarioForm({ usuario, item, data, initialData, defaultV
         action="id-tecnico-usuario"
       />
       <div>
-        <Label>Nome Completo *</Label>
-        <Input
+        <Label htmlFor="usuario-nome-completo">Nome Completo *</Label>
+        <Input id="usuario-nome-completo"
           value={formData.full_name}
           onChange={(e) => setFormData({...formData, full_name: e.target.value})}
           placeholder="Nome do usuario"
@@ -93,9 +93,9 @@ export default function UsuarioForm({ usuario, item, data, initialData, defaultV
       </div>
 
       <div>
-        <Label>E-mail *</Label>
-        <Input
-          type="email"
+        <Label htmlFor="usuario-e-mail">E-mail *</Label>
+        <Input id="usuario-e-mail"
+          type="email" autoComplete="email"
           value={formData.email}
           onChange={(e) => setFormData({...formData, email: e.target.value})}
           placeholder="usuario@empresa.com"
@@ -107,9 +107,9 @@ export default function UsuarioForm({ usuario, item, data, initialData, defaultV
       </div>
 
       <div>
-        <Label>Nivel de Acesso</Label>
+        <Label htmlFor="usuario-nivel-de-acesso">Nivel de Acesso</Label>
         <Select value={formData.role} onValueChange={(v) => setFormData({...formData, role: v})} disabled={!podeSalvar}>
-          <SelectTrigger data-permission="Sistema.Usuario.editar" data-action="editar-nivel-usuario" data-sensitive>
+          <SelectTrigger data-permission="Sistema.Usuario.editar" data-action="editar-nivel-usuario" data-sensitive id="usuario-nivel-de-acesso">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -120,9 +120,9 @@ export default function UsuarioForm({ usuario, item, data, initialData, defaultV
       </div>
 
       <div>
-        <Label>Perfil de Acesso</Label>
+        <Label htmlFor="usuario-perfil-de-acesso">Perfil de Acesso</Label>
         <Select value={formData.perfil_acesso_id} onValueChange={(v) => setFormData({...formData, perfil_acesso_id: v})} disabled={!podeSalvar}>
-          <SelectTrigger data-permission="Sistema.Usuario.editar" data-action="editar-perfil-usuario" data-sensitive>
+          <SelectTrigger data-permission="Sistema.Usuario.editar" data-action="editar-perfil-usuario" data-sensitive id="usuario-perfil-de-acesso">
             <SelectValue placeholder="Selecione o perfil" />
           </SelectTrigger>
           <SelectContent>
@@ -135,7 +135,7 @@ export default function UsuarioForm({ usuario, item, data, initialData, defaultV
 
       <div className="flex items-center justify-between p-3 bg-slate-50 rounded">
         <div>
-          <Label>Usuario Ativo</Label>
+          <Label>Usuário Ativo</Label>
           <p className="text-xs text-slate-500">Permite login no sistema</p>
         </div>
         <Switch
@@ -145,7 +145,7 @@ export default function UsuarioForm({ usuario, item, data, initialData, defaultV
           data-permission="Sistema.Usuario.editar"
           data-action="alternar-usuario-ativo"
           data-sensitive
-        />
+          aria-label="Usuário Ativo" />
       </div>
 
       <Alert className="border-blue-200 bg-blue-50">

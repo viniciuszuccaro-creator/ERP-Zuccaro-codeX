@@ -106,15 +106,20 @@ export default function GestorDespesasRecorrentes({ windowMode = false }) {
         <CardHeader>
           <div className="flex items-center justify-between">
             <CardTitle className="flex items-center gap-2">
-              <Repeat className="w-5 h-5 text-sky-600" />
+              <Repeat className="w-5 h-5 text-sky-600" aria-hidden />
               Despesas Recorrentes
             </CardTitle>
             <div className="flex gap-2">
               <Input
-                placeholder="Buscar..."
+                type="search"
+                autoComplete="off"
+                spellCheck={false}
+                aria-label="Buscar despesas recorrentes"
+                placeholder="Buscar…"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="max-w-xs"
+                data-action="cadastros-despesas-recorrentes-busca"
               />
               <Button
                 onClick={() => openWindow(ConfiguracaoDespesaRecorrenteForm, {
@@ -144,7 +149,7 @@ export default function GestorDespesasRecorrentes({ windowMode = false }) {
           </div>
         </CardHeader>
         <CardContent className="p-0">
-          <Table>
+          <Table aria-label="Tabela Gestor Despesas Recorrentes">
             <TableHeader>
               <TableRow className="bg-slate-50">
                 <TableHead>Descrição</TableHead>
@@ -186,9 +191,9 @@ export default function GestorDespesasRecorrentes({ windowMode = false }) {
                         onClick={() => toggleAtivaMutation.mutate({ id: config.id, ativa: config.ativa })}
                         disabled={!contextoValido || !podeEditar || toggleAtivaMutation.isPending}
                         title={config.ativa ? "Desativar" : "Ativar"}
-                      >
+                       aria-label={config.ativa ? "Desativar" : "Ativar"}>
                         {config.ativa ? (
-                          <Pause className="w-4 h-4 text-orange-600" />
+                          <Pause className="w-4 h-4 text-orange-600"  aria-hidden />
                         ) : (
                           <Play className="w-4 h-4 text-green-600" />
                         )}
@@ -216,8 +221,8 @@ export default function GestorDespesasRecorrentes({ windowMode = false }) {
                         })}
                         disabled={!contextoValido || !podeEditar}
                         title="Editar"
-                      >
-                        <Edit2 className="w-4 h-4 text-blue-600" />
+                       aria-label="Editar">
+                        <Edit2 className="w-4 h-4 text-blue-600"  aria-hidden />
                       </Button>
                       <Button
                         variant="ghost"
@@ -229,8 +234,8 @@ export default function GestorDespesasRecorrentes({ windowMode = false }) {
                         }}
                         disabled={!podeExcluir || deleteMutation.isPending}
                         title="Excluir"
-                      >
-                        <Trash2 className="w-4 h-4 text-red-600" />
+                       aria-label="Excluir">
+                        <Trash2 className="w-4 h-4 text-red-600"  aria-hidden />
                       </Button>
                     </div>
                   </TableCell>
@@ -242,7 +247,7 @@ export default function GestorDespesasRecorrentes({ windowMode = false }) {
           {configsFiltradas.length === 0 && (
             <div className="text-center py-12 text-slate-500">
               <Repeat className="w-16 h-16 mx-auto mb-4 opacity-30" />
-              <p>Nenhuma configuração de despesa recorrente encontrada</p>
+              <p role="status" aria-live="polite">Nenhuma configuração de despesa recorrente encontrada</p>
             </div>
           )}
         </CardContent>

@@ -48,7 +48,7 @@ export default function ExportarConversas() {
         entidade: 'ConversaOmnicanal',
         descricao: sucesso
           ? `Exportacao ${formato} de conversas (${quantidade} registros).`
-          : `Exportacao ${formato} de conversas bloqueada: ${motivo || 'sem permissao ou contexto'}.`,
+          : `Exportacao ${formato} de conversas bloqueada: ${motivo || 'sem permissão ou contexto'}.`,
         dados_anteriores: null,
         dados_novos: { formato, quantidade, periodo, sucesso, motivo },
         data_hora: new Date().toISOString()
@@ -61,7 +61,7 @@ export default function ExportarConversas() {
   const carregarConversasPeriodo = async (formato) => {
     if (!contextoValido || !canExportConversas) {
       await auditarExportacao({ formato, sucesso: false, motivo: 'Contexto grupo/empresa ou permissao RBAC ausente.' });
-      toast.error('Selecione grupo/empresa e confirme permissao para exportar conversas');
+      toast.error('Selecione grupo/empresa e confirme permissão para exportar conversas');
       return null;
     }
 
@@ -211,7 +211,7 @@ export default function ExportarConversas() {
         {/* Botões de Exportação */}
         {(!contextoValido || !canExportConversas) && (
           <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
-            Selecione um grupo/empresa e confirme permissao de exportacao para baixar conversas.
+            Selecione um grupo/empresa e confirme permissão de exportacao para baixar conversas.
           </div>
         )}
         <div className="grid grid-cols-2 gap-2">
@@ -225,7 +225,7 @@ export default function ExportarConversas() {
             data-context-required="group-or-company"
             data-sensitive="true"
           >
-            <Table className="w-4 h-4" />
+            <Table className="w-4 h-4" aria-label="Tabela Exportar Conversas" />
             CSV
           </Button>
           <Button

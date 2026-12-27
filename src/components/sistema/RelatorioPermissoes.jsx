@@ -79,7 +79,7 @@ export default function RelatorioPermissoes({ perfis = [], usuarios = [], empres
       return;
     }
     if (!podeExportar) {
-      bloquearExportacao("permissao_negada", "Sem permissao para exportar relatorio de permissoes.");
+      bloquearExportacao("permissao_negada", "Sem permissão para exportar relatorio de permissoes.");
       return;
     }
 
@@ -135,7 +135,7 @@ export default function RelatorioPermissoes({ perfis = [], usuarios = [], empres
       return;
     }
     if (!podeExportar) {
-      bloquearExportacao("permissao_negada", "Sem permissao para exportar relatorio de permissoes.");
+      bloquearExportacao("permissao_negada", "Sem permissão para exportar relatorio de permissoes.");
       return;
     }
 

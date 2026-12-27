@@ -100,7 +100,7 @@ export default function GlobalAuditLog({ limite = 20, mostrarFiltros = true }) {
           {mostrarFiltros && (
             <div className="flex gap-2 flex-wrap">
               <Select value={filtroEntidade} onValueChange={setFiltroEntidade}>
-                <SelectTrigger className="w-32 h-8" data-action="GlobalAuditLog.filtroEntidade" data-permission="Sistema.Auditoria.visualizar">
+                <SelectTrigger className="w-32 h-8" data-action="GlobalAuditLog.filtroEntidade" data-permission="Sistema.Auditoria.visualizar" aria-label="Filtro do log global">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -113,7 +113,7 @@ export default function GlobalAuditLog({ limite = 20, mostrarFiltros = true }) {
               </Select>
 
               <Select value={filtroAcao} onValueChange={setFiltroAcao}>
-                <SelectTrigger className="w-32 h-8" data-action="GlobalAuditLog.filtroAcao" data-permission="Sistema.Auditoria.visualizar">
+                <SelectTrigger className="w-32 h-8" data-action="GlobalAuditLog.filtroAcao" data-permission="Sistema.Auditoria.visualizar" aria-label="Filtro do log global (2)">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -131,9 +131,9 @@ export default function GlobalAuditLog({ limite = 20, mostrarFiltros = true }) {
         <ScrollArea className="h-[400px]">
           <div className="p-4 space-y-3">
             {isLoading ? (
-              <p className="text-center text-slate-500 py-8">Carregando logs...</p>
+              <p className="text-center text-slate-500 py-8" role="status" aria-live="polite" aria-busy="true">Carregando logs...</p>
             ) : logsFiltrados.length === 0 ? (
-              <p className="text-center text-slate-500 py-8">Nenhum log encontrado</p>
+              <p className="text-center text-slate-500 py-8" role="status" aria-live="polite">Nenhum log encontrado</p>
             ) : (
               logsFiltrados.map((log, idx) => (
                 <div key={log.id || idx} className="flex items-start gap-3 p-3 border rounded hover:bg-slate-50 transition-colors">

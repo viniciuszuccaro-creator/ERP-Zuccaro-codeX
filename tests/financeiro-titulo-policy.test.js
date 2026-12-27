@@ -123,7 +123,7 @@ test('finance persistence blocks delete of settled titles and closes caixa/conci
   assert.match(updateTransitions, /decision\.conciliation/);
   assert.match(updateTransitions, /assertMutationAllowed\(entityName, 'conciliar'/);
   assert.match(fluxo, /origem_documento_id: `\$\{pedido\.id\}/);
-  assert.match(lote, /Sem permissao para baixa manual/);
+  assert.match(lote, /Sem permissão para baixa manual/);
   assert.doesNotMatch(ordens, /canEdit\('Financeiro', 'Caixa'\)/);
   assert.match(ordens, /ContaReceber', 'receber'/);
   assert.doesNotMatch(pdv, /canEdit\('Financeiro', 'Contas a Receber'\)/);

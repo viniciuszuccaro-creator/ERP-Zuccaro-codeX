@@ -118,11 +118,11 @@ export default function BitolasDisponiveis({ value, onChange, label = "Bitola", 
 
   if (produtos.length === 0) {
     return (
-      <div className="p-4 bg-orange-50 border border-orange-200 rounded-lg">
+      <div className="p-4 bg-orange-50 border border-orange-200 rounded-lg" role="status" aria-live="polite">
         <div className="flex items-start gap-3">
-          <AlertCircle className="w-5 h-5 text-orange-600 flex-shrink-0 mt-0.5" />
+          <AlertCircle className="w-5 h-5 text-orange-600 flex-shrink-0 mt-0.5" aria-hidden />
           <div>
-            <p className="font-semibold text-orange-900 mb-1">⚠️ Nenhuma Bitola Cadastrada</p>
+            <p className="font-semibold text-orange-900 mb-1" role="status" aria-live="polite">Nenhuma Bitola Cadastrada</p>
             <p className="text-sm text-orange-800">
               Para usar a produção, você precisa cadastrar bitolas no módulo <strong>Estoque e Almoxarifado</strong>.
             </p>
@@ -154,7 +154,7 @@ export default function BitolasDisponiveis({ value, onChange, label = "Bitola", 
       )}
       
       <Select value={value} onValueChange={onChange}>
-        <SelectTrigger>
+        <SelectTrigger aria-label="Selecionar bitola">
           <SelectValue placeholder={`Selecione ${tipo === 'aco' ? 'bitola do aço' : 'bitola do estribo'}`} />
         </SelectTrigger>
         <SelectContent>

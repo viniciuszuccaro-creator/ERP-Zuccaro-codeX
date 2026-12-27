@@ -1,5 +1,7 @@
 # 🏆 PORTAL DO CLIENTE V21.5 - DOCUMENTAÇÃO COMPLETA FINAL
 
+> Registro histórico desta versão. Consulte o [quadro de retomada](../../../docs/HANDOFF_ATUAL.md) para o estado e o aceite vigentes.
+
 ## ✅ STATUS: 100% FINALIZADO E PRONTO PARA PRODUÇÃO
 
 ---
@@ -16,6 +18,8 @@
 8. [Certificações](#certificações)
 
 ---
+
+<a name="visão-geral"></a>
 
 ## 🎯 VISÃO GERAL
 
@@ -35,6 +39,8 @@ Portal do Cliente V21.5 é uma solução completa e moderna para gestão de rela
 - ✅ **Zero Erros** - Production Ready
 
 ---
+
+<a name="componentes"></a>
 
 ## 🧩 COMPONENTES
 
@@ -356,6 +362,8 @@ Portal do Cliente V21.5 é uma solução completa e moderna para gestão de rela
 
 ---
 
+<a name="funcionalidades"></a>
+
 ## ⚡ FUNCIONALIDADES
 
 ### Tempo Real (8 Módulos)
@@ -392,6 +400,8 @@ Portal do Cliente V21.5 é uma solução completa e moderna para gestão de rela
 
 ---
 
+<a name="tecnologias"></a>
+
 ## 🛠️ TECNOLOGIAS
 
 ### Frontend
@@ -417,6 +427,8 @@ Portal do Cliente V21.5 é uma solução completa e moderna para gestão de rela
 - **3 Serviços** Core (InvokeLLM, UploadFile, Auth)
 
 ---
+
+<a name="arquitetura"></a>
 
 ## 🏗️ ARQUITETURA
 
@@ -468,6 +480,8 @@ Auto-refresh
 
 ---
 
+<a name="instalação"></a>
+
 ## 📦 INSTALAÇÃO
 
 ### Pré-requisitos
@@ -484,6 +498,8 @@ Todos os 19 componentes já estão criados e prontos para uso.
 3. Acesse `/portal` na sua aplicação
 
 ---
+
+<a name="uso"></a>
 
 ## 💻 USO
 
@@ -513,6 +529,8 @@ await base44.entities.Cliente.update(clienteId, {
 ```
 
 ---
+
+<a name="certificações"></a>
 
 ## 🏆 CERTIFICAÇÕES
 

@@ -158,7 +158,7 @@ export default function SeparacaoConferenciaIA({ pedidoId, onClose, windowMode =
         data_hora: new Date().toISOString()
       });
     } catch (auditError) {
-      console.warn("Falha ao auditar separacao/conferencia IA:", auditError);
+      console.warn("Falha ao auditar separação/conferência IA:", auditError);
     }
   };
 
@@ -171,21 +171,21 @@ export default function SeparacaoConferenciaIA({ pedidoId, onClose, windowMode =
           sucesso: false,
           dadosNovos: { motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada", item }
         });
-        throw new Error("Contexto e permissao sao obrigatorios para validar por IA.");
+        throw new Error("Contexto e permissão são obrigatórios para validar por IA.");
       }
 
       const resultado = await base44.integrations.Core.InvokeLLM({
-        prompt: `Analise a separacao do item de forma objetiva e segura.
+        prompt: `Analise a separação do item de forma objetiva e segura.
 
 Item Pedido: ${sanitizeText(item.descricao)}
 Quantidade Pedida: ${Number(item.quantidade_pedida || item.quantidade || 0)}
 Quantidade Separada: ${Number(item.quantidade_separada || 0)}
 Peso Esperado: ${Number(item.peso_total_kg || 0)} kg
-Peso Conferido: ${item.peso_conferido == null ? 'nao medido' : Number(item.peso_conferido) + ' kg'}
+Peso Conferido: ${item.peso_conferido == null ? 'não medido' : Number(item.peso_conferido) + ' kg'}
 
-Identifique divergencias e sugira acoes operacionais:
-1. Ha divergencia de quantidade?
-2. Ha divergencia de peso significativa acima de 5%? Se o peso nao foi medido, nao assuma divergencia.
+Identifique divergências e sugira ações operacionais:
+1. Há divergência de quantidade?
+2. Há divergência de peso significativa acima de 5%? Se o peso não foi medido, não assuma divergência.
 3. Existem produtos similares seguros se o item estiver em falta?
 4. Classificacao de risco: Baixo, Medio ou Alto.`,
         response_json_schema: {
@@ -223,15 +223,15 @@ Identifique divergencias e sugira acoes operacionais:
           sucesso: false,
           dadosNovos: { motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada" }
         });
-        throw new Error("Contexto e permissao sao obrigatorios para otimizar rota.");
+        throw new Error("Contexto e permissão são obrigatórios para otimizar rota.");
       }
 
       return validarRotaPickingIA(await base44.integrations.Core.InvokeLLM({
-        prompt: `Otimize a rota de picking para separacao de ${itens.length} itens.
+        prompt: `Otimize a rota de picking para separação de ${itens.length} itens.
 
 Itens: ${JSON.stringify(itens.map(i => ({
           produto: sanitizeText(i.produto_descricao || i.descricao),
-          localizacao: sanitizeText(i.localizacao || "Nao definida")
+          localizacao: sanitizeText(i.localizacao || "Não definida")
         })))}
 
 Gere uma rota otimizada considerando menor distancia, agrupamento por area/corredor, prioridade operacional e ordem logica de coleta.`,
@@ -254,7 +254,7 @@ Gere uma rota otimizada considerando menor distancia, agrupamento por area/corre
             tempo_estimado_min: { type: "number" }
           }
         }
-      }), itens.map(i => ({ produto: sanitizeText(i.produto_descricao || i.descricao), localizacao: sanitizeText(i.localizacao || "Nao definida") })));
+      }), itens.map(i => ({ produto: sanitizeText(i.produto_descricao || i.descricao), localizacao: sanitizeText(i.localizacao || "Não definida") })));
     },
     onSuccess: (resultado) => auditarSeparacaoIA({
       acao: "SeparacaoConferenciaIA.otimizar_rota",
@@ -271,7 +271,7 @@ Gere uma rota otimizada considerando menor distancia, agrupamento por area/corre
 
   const finalizarSeparacaoMutation = useMutation({
     mutationFn: async () => {
-      if (!pedido) throw new Error("Pedido nao encontrado para separacao.");
+      if (!pedido) throw new Error("Pedido não encontrado para separação.");
       if (!contextoValido) {
         await auditarSeparacaoIA({
           acao: "SeparacaoConferenciaIA.finalizar_bloqueado",
@@ -279,7 +279,7 @@ Gere uma rota otimizada considerando menor distancia, agrupamento por area/corre
           sucesso: false,
           dadosNovos: { motivo: "contexto_obrigatorio" }
         });
-        throw new Error("Contexto multiempresa obrigatorio para finalizar separacao.");
+        throw new Error("Contexto multiempresa obrigatório para finalizar separação.");
       }
       if (!canUseSeparacaoIA) {
         await auditarSeparacaoIA({
@@ -288,9 +288,9 @@ Gere uma rota otimizada considerando menor distancia, agrupamento por area/corre
           sucesso: false,
           dadosNovos: { motivo: "permissao_negada" }
         });
-        throw new Error("Sem permissao para finalizar separacao/conferencia.");
+        throw new Error("Sem permissão para finalizar separação/conferência.");
       }
-      if (!window.confirm("Confirma finalizar a separacao/conferencia IA deste pedido?")) {
+      if (!window.confirm("Confirma finalizar a separação/conferência IA deste pedido?")) {
         await auditarSeparacaoIA({
           acao: "SeparacaoConferenciaIA.finalizar_cancelado",
           descricao: "Usuario cancelou a finalizacao da separacao IA.",
@@ -301,10 +301,10 @@ Gere uma rota otimizada considerando menor distancia, agrupamento por area/corre
       }
 
       if (entregasCarregando || (entregas.length > 1 && !entregaAtiva)) {
-        throw new Error("Selecione a entrega para finalizar a conferencia deste pedido.");
+        throw new Error("Selecione a entrega para finalizar a conferência deste pedido.");
       }
       if (entregas.length > 100) {
-        throw new Error("Entregas excedem o limite de consulta; conferencia bloqueada.");
+        throw new Error("Entregas excedem o limite de consulta; conferência bloqueada.");
       }
 
       const anteriores = await filterInContext("SeparacaoConferencia", { pedido_id: pedido.id }, "-created_date", 100);
@@ -362,7 +362,7 @@ Gere uma rota otimizada considerando menor distancia, agrupamento por area/corre
         status: temDivergencia ? "com_divergencia" : conclusion.statusSeparacao,
         tem_divergencia: temDivergencia,
         divergencias_resumo: temDivergencia
-          ? `${Math.max(conclusion.qty.divergencias.length, separacao.divergencias.length)} divergencia(s) detectada(s).`
+          ? `${Math.max(conclusion.qty.divergencias.length, separacao.divergencias.length)} divergência(s) detectada(s).`
           : "",
         observacoes: sanitizeText(separacao.observacoes),
       };
@@ -439,12 +439,12 @@ Gere uma rota otimizada considerando menor distancia, agrupamento por area/corre
       queryClient.invalidateQueries({ queryKey: ["pedido-separacao-ia"] });
       queryClient.invalidateQueries({ queryKey: ["pedido"] });
       queryClient.invalidateQueries({ queryKey: ["separacoes"] });
-      toast({ title: "Separacao concluida", description: `${separacao.itens_separados.length} itens separados` });
+      toast({ title: "Separação concluída", description: `${separacao.itens_separados.length} itens separados` });
       onClose?.();
     },
     onError: (error) => {
       if (error?.message !== "Finalizacao cancelada pelo usuario.") {
-        toast({ title: "Erro ao finalizar separacao", description: error?.message, variant: "destructive" });
+        toast({ title: "Erro ao finalizar separação", description: error?.message, variant: "destructive" });
       }
     }
   });
@@ -481,7 +481,7 @@ Gere uma rota otimizada considerando menor distancia, agrupamento por area/corre
         sucesso: false,
         dadosNovos: { codigo, motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada" }
       });
-      toast({ title: "Operacao bloqueada", description: "Selecione contexto valido e confirme permissao.", variant: "destructive" });
+      toast({ title: "Operação bloqueada", description: "Selecione contexto válido e confirme permissão.", variant: "destructive" });
       return;
     }
 
@@ -550,8 +550,8 @@ Gere uma rota otimizada considerando menor distancia, agrupamento por area/corre
           dadosNovos: { codigo, produto_id: produto.id }
         });
         toast({
-          title: "Item nao esta no pedido",
-          description: "Codigo nao encontrado neste pedido",
+          title: "Item não esta no pedido",
+          description: "Código não encontrado neste pedido",
           variant: "destructive"
         });
       }
@@ -562,7 +562,7 @@ Gere uma rota otimizada considerando menor distancia, agrupamento por area/corre
         sucesso: false,
         dadosNovos: { codigo }
       });
-      toast({ title: "Codigo nao encontrado", description: "Produto nao cadastrado", variant: "destructive" });
+      toast({ title: "Código não encontrado", description: "Produto não cadastrado", variant: "destructive" });
     }
 
     setCodigoBarras("");
@@ -599,7 +599,7 @@ Gere uma rota otimizada considerando menor distancia, agrupamento por area/corre
       <div className={containerClass} data-permission="Expedicao.Separacao.editar" data-context-required="true">
         <Card className="border-yellow-200 bg-yellow-50">
           <CardContent className="p-4 text-sm text-yellow-800">
-            Selecione um contexto grupo/empresa e confirme permissao para usar separacao e conferencia com IA.
+            Selecione um contexto grupo/empresa e confirme permissão para usar separação e conferência com IA.
           </CardContent>
         </Card>
       </div>
@@ -613,7 +613,7 @@ Gere uma rota otimizada considerando menor distancia, agrupamento por area/corre
           <CardHeader>
             <div className="flex items-center justify-between gap-4">
               <div>
-                <CardTitle className="text-2xl">Separacao e Conferencia IA</CardTitle>
+                <CardTitle className="text-2xl">Separação e Conferência IA</CardTitle>
                 <CardDescription className="text-sky-100">
                   Pedido: {pedido?.numero_pedido || "-"} - Cliente: {pedido?.cliente_nome || "-"}
                 </CardDescription>
@@ -649,7 +649,7 @@ Gere uma rota otimizada considerando menor distancia, agrupamento por area/corre
                 }}
               >
                 <SelectTrigger id="separacao-ia-pedido" data-testid="separacao-ia-pedido-select">
-                  <SelectValue placeholder="Escolha um pedido elegível..." />
+                  <SelectValue placeholder="Escolha um pedido elegível…" />
                 </SelectTrigger>
                 <SelectContent>
                   {pedidosElegiveis.map((p) => (
@@ -660,7 +660,7 @@ Gere uma rota otimizada considerando menor distancia, agrupamento por area/corre
                 </SelectContent>
               </Select>
               {pedidosElegiveis.length === 0 && (
-                <p className="text-xs text-slate-500">Nenhum pedido elegível no contexto atual.</p>
+                <p className="text-xs text-slate-500" role="status" aria-live="polite">Nenhum pedido elegível no contexto atual.</p>
               )}
             </CardContent>
           </Card>
@@ -679,7 +679,7 @@ Gere uma rota otimizada considerando menor distancia, agrupamento por area/corre
             Entrega a conferir
             <select className="mt-1 w-full rounded border p-2" value={entregaSelecionadaId}
               onChange={(event) => setEntregaSelecionadaId(event.target.value)}
-              data-context-required="true">
+              data-context-required="true" aria-label="Entrega a conferir">
               <option value="">Selecione a entrega</option>
               {entregas.map((item) => (
                 <option key={item.id} value={item.id}>{item.numero_entrega || item.id}</option>
@@ -735,19 +735,18 @@ Gere uma rota otimizada considerando menor distancia, agrupamento por area/corre
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Scan className="w-5 h-5" />
-              Scanner de Codigo de Barras
+              Scanner de Código de Barras
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="flex gap-3 flex-col md:flex-row">
               <Input
-                placeholder="Escaneie ou digite o codigo..."
+                placeholder="Escaneie ou digite o codigo…"
                 value={codigoBarras}
                 onChange={(e) => setCodigoBarras(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleScanCodigoBarras()}
                 className="text-lg"
-                autoFocus
-              />
+                autoFocus aria-label="Escaneie ou digite o codigo…" />
               <Button
                 onClick={handleScanCodigoBarras}
                 className="bg-sky-600 hover:bg-sky-700"
@@ -810,7 +809,7 @@ Gere uma rota otimizada considerando menor distancia, agrupamento por area/corre
           </CardHeader>
           <CardContent>
             {separacao.itens_separados.length === 0 ? (
-              <div className="text-center py-8 text-slate-500">
+              <div className="text-center py-8 text-slate-500" role="status" aria-live="polite">
                 Nenhum item separado ainda. Use o scanner acima.
               </div>
             ) : (
@@ -879,7 +878,7 @@ Gere uma rota otimizada considerando menor distancia, agrupamento por area/corre
             data-sensitive="true"
           >
             <CheckCircle className="w-4 h-4 mr-2" />
-            Finalizar Separacao
+            Finalizar Separação
           </Button>
         </div>
       </div>

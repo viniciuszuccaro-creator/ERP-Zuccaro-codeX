@@ -14,7 +14,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { 
+import {
   Wallet,
   CheckCircle2,
   Clock,
@@ -82,13 +82,13 @@ export default function CaixaCentral({ windowMode = false }) {
     mutationFn: async ({ ordensIds, dados }) => {
       const resultados = [];
       if (!contextoValido || !podeLiquidar) throw new Error("Sem contexto ou permissÃ£o para liquidar.");
-      
+
       for (const ordemId of ordensIds) {
         const ordem = ordensLiquidacao.find(o => o.id === ordemId);
-        
+
         // Calcular valor líquido
         const valorLiquido = dados.valor_recebido + dados.acrescimo - dados.desconto;
-        
+
         // Atualizar ordem
         await updateInContext('CaixaOrdemLiquidacao', ordemId, {
           status: "Liquidado",
@@ -169,10 +169,10 @@ export default function CaixaCentral({ windowMode = false }) {
       toast.error("Selecione ao menos uma ordem para liquidar");
       return;
     }
-    
+
     const ordens = ordensLiquidacao.filter(o => ordensSelecionadas.includes(o.id));
     const valorTotal = ordens.reduce((sum, o) => sum + o.valor_total, 0);
-    
+
     setDadosLiquidacao({
       forma_pagamento: "",
       valor_recebido: valorTotal,
@@ -192,7 +192,7 @@ export default function CaixaCentral({ windowMode = false }) {
       toast.error("Valor recebido deve ser maior que zero");
       return;
     }
-    
+
     liquidarOrdens.mutate({
       ordensIds: ordensSelecionadas,
       dados: dadosLiquidacao
@@ -234,9 +234,9 @@ export default function CaixaCentral({ windowMode = false }) {
         <CardContent>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <Label>Tipo</Label>
+              <Label htmlFor="caixacentral-tipo">Tipo</Label>
               <Select value={filtros.tipo} onValueChange={(v) => setFiltros({...filtros, tipo: v})}>
-                <SelectTrigger>
+                <SelectTrigger id="caixacentral-tipo">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -247,9 +247,9 @@ export default function CaixaCentral({ windowMode = false }) {
               </Select>
             </div>
             <div>
-              <Label>Origem</Label>
+              <Label htmlFor="caixacentral-origem">Origem</Label>
               <Select value={filtros.origem} onValueChange={(v) => setFiltros({...filtros, origem: v})}>
-                <SelectTrigger>
+                <SelectTrigger id="caixacentral-origem">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -262,9 +262,9 @@ export default function CaixaCentral({ windowMode = false }) {
               </Select>
             </div>
             <div>
-              <Label>Status</Label>
+              <Label htmlFor="caixacentral-status">Status</Label>
               <Select value={filtros.status} onValueChange={(v) => setFiltros({...filtros, status: v})}>
-                <SelectTrigger>
+                <SelectTrigger id="caixacentral-status">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -307,7 +307,7 @@ export default function CaixaCentral({ windowMode = false }) {
       {/* Lista de Ordens */}
       <div className="space-y-3">
         {ordensLiquidacao.map(ordem => (
-          <Card 
+          <Card
             key={ordem.id}
             className={`cursor-pointer transition-all hover:shadow-lg ${
               ordensSelecionadas.includes(ordem.id) ? 'ring-2 ring-blue-500 bg-blue-50' : ''
@@ -320,8 +320,8 @@ export default function CaixaCentral({ windowMode = false }) {
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-4 flex-1">
                   <div className={`w-12 h-12 rounded-lg flex items-center justify-center ${
-                    ordem.tipo_operacao === "Recebimento" 
-                      ? 'bg-green-100' 
+                    ordem.tipo_operacao === "Recebimento"
+                      ? 'bg-green-100'
                       : 'bg-red-100'
                   }`}>
                     {ordem.tipo_operacao === "Recebimento" ? (
@@ -330,7 +330,7 @@ export default function CaixaCentral({ windowMode = false }) {
                       <ArrowUpCircle className="w-6 h-6 text-red-600" />
                     )}
                   </div>
-                  
+
                   <div className="flex-1">
                     <div className="flex items-center gap-2 mb-1">
                       <p className="font-medium text-slate-900">
@@ -352,7 +352,7 @@ export default function CaixaCentral({ windowMode = false }) {
                         </Badge>
                       )}
                     </div>
-                    
+
                     <div className="flex items-center gap-4 text-sm text-slate-600">
                       <span className="flex items-center gap-1">
                         <User className="w-3 h-3" />
@@ -369,7 +369,7 @@ export default function CaixaCentral({ windowMode = false }) {
                     </div>
                   </div>
                 </div>
-                
+
                 <div className="text-right">
                   <p className="text-2xl font-bold text-slate-900">
                     R$ {ordem.valor_total.toLocaleString('pt-BR', {minimumFractionDigits: 2})}
@@ -388,7 +388,7 @@ export default function CaixaCentral({ windowMode = false }) {
         <Card className="p-8">
           <div className="text-center text-slate-500">
             <Wallet className="w-12 h-12 mx-auto mb-3 text-slate-400" />
-            <p className="text-lg font-medium">Nenhuma ordem encontrada</p>
+            <p className="text-lg font-medium" role="status" aria-live="polite">Nenhuma ordem encontrada</p>
             <p className="text-sm">Altere os filtros ou aguarde novas movimentações</p>
           </div>
         </Card>
@@ -407,13 +407,13 @@ export default function CaixaCentral({ windowMode = false }) {
             <CardContent className="space-y-4 pt-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label>Forma de Pagamento *</Label>
-                  <Select 
+                  <Label htmlFor="caixacentral-forma-de-pagamento">Forma de Pagamento *</Label>
+                  <Select
                     value={dadosLiquidacao.forma_pagamento}
                     onValueChange={(v) => setDadosLiquidacao({...dadosLiquidacao, forma_pagamento: v})}
                     disabled={!contextoValido || !podeLiquidar || liquidarOrdens.isPending}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger id="caixacentral-forma-de-pagamento">
                       <SelectValue placeholder="Selecione" />
                     </SelectTrigger>
                     <SelectContent>
@@ -427,11 +427,11 @@ export default function CaixaCentral({ windowMode = false }) {
                     </SelectContent>
                   </Select>
                 </div>
-                
+
                 <div>
-                  <Label>Valor Recebido/Pago *</Label>
-                  <Input 
-                    type="number"
+                  <Label htmlFor="caixacentral-valor-recebido-pago">Valor Recebido/Pago *</Label>
+                  <Input id="caixacentral-valor-recebido-pago"
+                    type="number" inputMode="decimal"
                     step="0.01"
                     value={dadosLiquidacao.valor_recebido}
                     onChange={(e) => setDadosLiquidacao({...dadosLiquidacao, valor_recebido: parseFloat(e.target.value) || 0})}
@@ -442,20 +442,20 @@ export default function CaixaCentral({ windowMode = false }) {
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label>Acréscimo (Juros/Multa)</Label>
-                  <Input 
-                    type="number"
+                  <Label htmlFor="caixacentral-acrescimo-juros-multa">Acréscimo (Juros/Multa)</Label>
+                  <Input id="caixacentral-acrescimo-juros-multa"
+                    type="number" inputMode="decimal"
                     step="0.01"
                     value={dadosLiquidacao.acrescimo}
                     onChange={(e) => setDadosLiquidacao({...dadosLiquidacao, acrescimo: parseFloat(e.target.value) || 0})}
                     disabled={!contextoValido || !podeLiquidar || liquidarOrdens.isPending}
                   />
                 </div>
-                
+
                 <div>
-                  <Label>Desconto</Label>
-                  <Input 
-                    type="number"
+                  <Label htmlFor="caixacentral-desconto">Desconto</Label>
+                  <Input id="caixacentral-desconto"
+                    type="number" inputMode="decimal"
                     step="0.01"
                     value={dadosLiquidacao.desconto}
                     onChange={(e) => setDadosLiquidacao({...dadosLiquidacao, desconto: parseFloat(e.target.value) || 0})}
@@ -496,9 +496,9 @@ export default function CaixaCentral({ windowMode = false }) {
               </div>
 
               <div>
-                <Label>Observações</Label>
-                <Textarea 
-                  placeholder="Informações adicionais..."
+                <Label htmlFor="caixacentral-observacoes">Observações</Label>
+                <Textarea id="caixacentral-observacoes"
+                  placeholder="Informações adicionais…"
                   value={dadosLiquidacao.observacoes}
                   onChange={(e) => setDadosLiquidacao({...dadosLiquidacao, observacoes: e.target.value})}
                   rows={3}
@@ -507,14 +507,14 @@ export default function CaixaCentral({ windowMode = false }) {
               </div>
 
               <div className="flex gap-3">
-                <Button 
+                <Button
                   onClick={() => setModalLiquidacao(false)}
                   variant="outline"
                   className="flex-1"
                 >
                   Cancelar
                 </Button>
-                <Button 
+                <Button
                   onClick={confirmarLiquidacao}
                   className="flex-1 bg-green-600 hover:bg-green-700"
                   disabled={!contextoValido || !podeLiquidar || liquidarOrdens.isPending}

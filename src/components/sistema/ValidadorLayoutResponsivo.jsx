@@ -307,7 +307,7 @@ export default function ValidadorLayoutResponsivo() {
                   }`}>
                     {results.score}%
                   </p>
-                  <Progress value={results.score} className="mt-2 h-2" />
+                  <Progress value={results.score} className="mt-2 h-2" aria-label="Progresso — Validador Layout Responsivo" />
                 </CardContent>
               </Card>
 

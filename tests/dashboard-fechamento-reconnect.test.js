@@ -57,6 +57,9 @@ test('widget: pendência/erro distintos de zero (KPI fail-closed)', () => {
 test('Dashboard: peels autorizados preservam hash pin do restante', () => {
   let text = readBoundaryRemainder('src/pages/Dashboard.jsx', dashboard.replace(/\r\n/g, '\n'));
   text = restoreDashboardCadastroCounts(text);
+  const liveStatus = '<p className="text-sm text-slate-600" role="status" aria-live="polite">';
+  assert.equal(text.split(liveStatus).length, 2);
+  text = text.replace(liveStatus, '<p className="text-sm text-slate-600">');
   let count = 0;
   text = text.replace(/Number\((otd|aproveitamentoBarra|taxaInadimplencia)\)(?= (?:>=|<) \d)/g, (_, value) => {
     count++;

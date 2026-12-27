@@ -101,7 +101,7 @@ export default function ContaReceberForm({ conta, onSubmit, isSubmitting, window
       </Alert>
 
       <Tabs value={abaAtiva} onValueChange={setAbaAtiva}>
-        <TabsList className="grid grid-cols-4 w-full bg-slate-100">
+        <TabsList className="grid grid-cols-4 w-full bg-slate-100" aria-label="Abas da conta a receber">
           <TabsTrigger value="dados-gerais">
             <FileText className="w-4 h-4 mr-1" />
             Dados Gerais
@@ -148,12 +148,12 @@ export default function ContaReceberForm({ conta, onSubmit, isSubmitting, window
         {/* ABA 4: CONFIGURAÇÕES */}
         <TabsContent value="config" className="space-y-4">
           <div>
-            <Label>Origem do Título</Label>
+            <Label htmlFor="contareceber-origem-do-titulo">Origem do Título</Label>
             <Select
               value={formData.origem_tipo}
               onValueChange={(v) => setFormData({...formData, origem_tipo: v})}
             >
-              <SelectTrigger>
+              <SelectTrigger id="contareceber-origem-do-titulo">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -180,11 +180,11 @@ export default function ContaReceberForm({ conta, onSubmit, isSubmitting, window
           </div>
 
           <div>
-            <Label>Observações</Label>
-            <Textarea
+            <Label htmlFor="contareceber-observacoes">Observações</Label>
+            <Textarea id="contareceber-observacoes"
               value={formData.observacoes}
               onChange={(e) => setFormData({...formData, observacoes: e.target.value})}
-              placeholder="Observações adicionais..."
+              placeholder="Observações adicionais…"
               rows={4}
             />
           </div>

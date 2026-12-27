@@ -112,7 +112,7 @@ export default function SincronizacaoMarketplaces({ empresaId: empresaIdProp }) 
       }
       if (!podeExecutar) {
         await auditarMarketplace('Bloqueio por permissao', 'Tentativa de sincronizar marketplace sem permissao.', { marketplace });
-        throw new Error('Seu perfil nao permite sincronizar marketplaces.');
+        throw new Error('Seu perfil não permite sincronizar marketplaces.');
       }
       assertMarketplaceAtivo({ configs: configuracoesSalvas, origem: marketplace });
 
@@ -162,14 +162,14 @@ export default function SincronizacaoMarketplaces({ empresaId: empresaIdProp }) 
       queryClient.invalidateQueries({ queryKey: ['pedidos-externos-pendentes'] });
       toast({
         title: `${resultado.marketplace} sincronizado (local)`,
-        description: `${resultado.novos_pedidos} pedidos simulados — nao importaveis ate API real.`
+        description: `${resultado.novos_pedidos} pedidos simulados — não importáveis até API real.`
       });
     },
     onError: async (error) => {
       console.error('Falha ao sincronizar marketplace:', error);
       await auditarMarketplace('Erro Sincronizar Marketplace', 'Falha ao sincronizar marketplace.', { tipo_erro: error?.name || 'Error', mensagem: error?.message });
       toast({
-        title: 'Sincronizacao bloqueada',
+        title: 'Sincronização bloqueada',
         description: error?.message || 'Nao foi possivel concluir a sincronizacao.',
         variant: 'destructive'
       });
@@ -183,7 +183,7 @@ export default function SincronizacaoMarketplaces({ empresaId: empresaIdProp }) 
     if (!contextoValido || !permitido) {
       toast({
         title: !contextoValido ? 'Contexto obrigatorio' : 'Permissao negada',
-        description: !contextoValido ? 'Selecione grupo e empresa antes de alterar marketplaces.' : `Seu perfil nao permite ${operacao} esta configuracao.`,
+        description: !contextoValido ? 'Selecione grupo e empresa antes de alterar marketplaces.' : `Seu perfil não permite ${operacao} esta configuracao.`,
         variant: 'destructive'
       });
       await auditarMarketplace(
@@ -225,7 +225,7 @@ export default function SincronizacaoMarketplaces({ empresaId: empresaIdProp }) 
         'ConfiguracaoIntegracaoMarketplace',
         existente?.id || null
       );
-      toast({ title: 'Erro ao salvar marketplace', description: 'Nao foi possivel alterar o status.', variant: 'destructive' });
+      toast({ title: 'Erro ao salvar marketplace', description: 'Não foi possível alterar o status.', variant: 'destructive' });
     } finally {
       setSalvandoMarketplace(null);
     }
@@ -303,6 +303,7 @@ export default function SincronizacaoMarketplaces({ empresaId: empresaIdProp }) 
                         data-action="Integracoes.Marketplaces.alterarStatus"
                         data-permission={`Sistema.Integracoes.${operacao}`}
                         data-context-required="company"
+                        aria-label={`Marketplace ${mp.nome}`}
                       />
                       <Label className="text-sm">
                         {ativo ? 'Ativo' : 'Inativo'}
@@ -337,7 +338,7 @@ export default function SincronizacaoMarketplaces({ empresaId: empresaIdProp }) 
           <CardTitle className="text-base">Últimos Pedidos Externos</CardTitle>
         </CardHeader>
         <CardContent className="p-0 overflow-x-auto">
-          <Table>
+          <Table aria-label="Tabela Sincronização marketplaces">
             <TableHeader>
               <TableRow className="bg-slate-50">
                 <TableHead>Origem</TableHead>
@@ -376,7 +377,7 @@ export default function SincronizacaoMarketplaces({ empresaId: empresaIdProp }) 
           {pedidosExternos.length === 0 && (
             <div className="text-center py-12 text-slate-500">
               <ShoppingCart className="w-16 h-16 mx-auto mb-3 opacity-30" />
-              <p>Nenhum pedido externo sincronizado</p>
+              <p role="status" aria-live="polite">Nenhum pedido externo sincronizado</p>
             </div>
           )}
         </CardContent>

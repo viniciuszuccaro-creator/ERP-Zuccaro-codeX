@@ -170,7 +170,7 @@ export default function UploadProjetoForm({ onPecasExtraidas, windowMode = false
             <div className="flex items-center gap-3">
               <Loader2 className="w-6 h-6 text-sky-600 animate-spin" />
               <div className="flex-1">
-                <p className="font-semibold text-sky-900 mb-1">Processando projeto com IA...</p>
+                <p className="font-semibold text-sky-900 mb-1" role="status" aria-live="polite" aria-busy="true">Processando projeto com IA...</p>
                 <div className="w-full bg-sky-200 rounded-full h-2">
                   <div className="bg-sky-600 h-2 rounded-full transition-all duration-300" style={{ width: `${progresso}%` }} />
                 </div>

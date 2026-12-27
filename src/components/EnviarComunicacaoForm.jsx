@@ -158,7 +158,7 @@ export default function EnviarComunicacaoForm({ pedido, tipo = "manual", onEnvia
   const content = (
     <div className={`space-y-4 ${windowMode ? 'p-6 h-full overflow-auto' : ''}`}>
       <Tabs value={canal} onValueChange={setCanal} className="w-full">
-        <TabsList className="grid w-full grid-cols-2">
+        <TabsList className="grid w-full grid-cols-2" aria-label="Abas de envio de comunicação">
           <TabsTrigger value="whatsapp" className="data-[state=active]:bg-green-600 data-[state=active]:text-white">
             <MessageCircle className="w-4 h-4 mr-2" />
             WhatsApp
@@ -195,8 +195,8 @@ export default function EnviarComunicacaoForm({ pedido, tipo = "manual", onEnvia
           </div>
 
           <div>
-            <Label>Mensagem</Label>
-            <Textarea
+            <Label htmlFor="enviarcomunicacao-mensagem">Mensagem</Label>
+            <Textarea id="enviarcomunicacao-mensagem"
               value={mensagem}
               onChange={(e) => setMensagem(e.target.value)}
               rows={10}
@@ -244,8 +244,8 @@ export default function EnviarComunicacaoForm({ pedido, tipo = "manual", onEnvia
           </div>
 
           <div>
-            <Label>Mensagem</Label>
-            <Textarea
+            <Label htmlFor="enviarcomunicacao-mensagem-2">Mensagem</Label>
+            <Textarea id="enviarcomunicacao-mensagem-2"
               value={mensagem}
               onChange={(e) => setMensagem(e.target.value)}
               rows={10}
@@ -266,6 +266,7 @@ export default function EnviarComunicacaoForm({ pedido, tipo = "manual", onEnvia
                   <Checkbox
                     checked={anexos[key]}
                     onCheckedChange={(checked) => setAnexos({ ...anexos, [key]: checked })}
+                    aria-label={label}
                   />
                   <Label className="cursor-pointer flex items-center gap-2">
                     <Icon className="w-4 h-4" />

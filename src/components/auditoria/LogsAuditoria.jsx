@@ -89,7 +89,7 @@ export default function LogsAuditoria() {
       return;
     }
     if (!canExportAudit) {
-      toast.error('Sem permissao para exportar logs de auditoria.');
+      toast.error('Sem permissão para exportar logs de auditoria.');
       return;
     }
 
@@ -198,9 +198,9 @@ export default function LogsAuditoria() {
         <CardContent className="p-4">
           <div className="grid grid-cols-1 md:grid-cols-6 gap-4">
             <div>
-              <Label>Módulo</Label>
+              <Label htmlFor="logsauditoria-modulo">Módulo</Label>
               <Select value={filtroModulo} onValueChange={setFiltroModulo}>
-                <SelectTrigger className="mt-2" data-action="LogsAuditoria.filtroModulo" data-permission="Sistema.Auditoria.visualizar">
+                <SelectTrigger className="mt-2" data-action="LogsAuditoria.filtroModulo" data-permission="Sistema.Auditoria.visualizar" id="logsauditoria-modulo">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -213,9 +213,9 @@ export default function LogsAuditoria() {
             </div>
 
             <div>
-              <Label>Ação</Label>
+              <Label htmlFor="logsauditoria-acao">Ação</Label>
               <Select value={filtroAcao} onValueChange={setFiltroAcao}>
-                <SelectTrigger className="mt-2" data-action="LogsAuditoria.filtroAcao" data-permission="Sistema.Auditoria.visualizar">
+                <SelectTrigger className="mt-2" data-action="LogsAuditoria.filtroAcao" data-permission="Sistema.Auditoria.visualizar" id="logsauditoria-acao">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -228,11 +228,16 @@ export default function LogsAuditoria() {
             </div>
 
             <div>
-              <Label>Usuário</Label>
+              <Label htmlFor="logs-auditoria-usuario">Usuário</Label>
               <div className="relative mt-2">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-4 h-4" />
+                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-4 h-4" aria-hidden />
                 <Input
-                  placeholder="Buscar..."
+                  id="logs-auditoria-usuario"
+                  type="search"
+                  autoComplete="off"
+                  spellCheck={false}
+                  aria-label="Buscar logs de auditoria por usuário"
+                  placeholder="Buscar…"
                   value={filtroUsuario}
                   onChange={(e) => setFiltroUsuario(e.target.value)}
                   className="pl-9"
@@ -243,8 +248,8 @@ export default function LogsAuditoria() {
             </div>
 
             <div>
-              <Label>Período Início</Label>
-              <Input
+              <Label htmlFor="logsauditoria-periodo-inicio">Período Início</Label>
+              <Input id="logsauditoria-periodo-inicio"
                 type="date"
                 value={periodoInicio}
                 onChange={(e) => setPeriodoInicio(e.target.value)}
@@ -255,8 +260,8 @@ export default function LogsAuditoria() {
             </div>
 
             <div>
-              <Label>Período Fim</Label>
-              <Input
+              <Label htmlFor="logsauditoria-periodo-fim">Período Fim</Label>
+              <Input id="logsauditoria-periodo-fim"
                 type="date"
                 value={periodoFim}
                 onChange={(e) => setPeriodoFim(e.target.value)}
@@ -274,7 +279,7 @@ export default function LogsAuditoria() {
                   onCheckedChange={(checked) => setFiltroCritico(checked === true)}
                   data-action="LogsAuditoria.filtroCritico"
                   data-permission="Sistema.Auditoria.visualizar"
-                />
+                  aria-label="Somente criticos" />
                 <span className="text-sm text-slate-700">Somente criticos</span>
               </div>
             </div>
@@ -289,10 +294,10 @@ export default function LogsAuditoria() {
             <CardTitle>Registro de Atividades ({logsFiltrados.length})</CardTitle>
             <div className="flex items-center gap-4 text-sm flex-wrap justify-end">
               <div className="flex items-center gap-2">
-                <Checkbox checked={showDescricao} onCheckedChange={(checked) => setShowDescricao(checked === true)} data-action="LogsAuditoria.colunaDescricao" data-permission="Sistema.Auditoria.visualizar" /> Descrição
+                <Checkbox checked={showDescricao} onCheckedChange={(checked) => setShowDescricao(checked === true)} data-action="LogsAuditoria.colunaDescricao" data-permission="Sistema.Auditoria.visualizar" aria-label="Descrição" /> Descrição
               </div>
               <div className="flex items-center gap-2">
-                <Checkbox checked={showIP} onCheckedChange={(checked) => setShowIP(checked === true)} data-action="LogsAuditoria.colunaIP" data-permission="Sistema.Auditoria.visualizar" /> IP
+                <Checkbox checked={showIP} onCheckedChange={(checked) => setShowIP(checked === true)} data-action="LogsAuditoria.colunaIP" data-permission="Sistema.Auditoria.visualizar" aria-label="IP" /> IP
               </div>
               <Button
                 size="sm"
@@ -312,7 +317,7 @@ export default function LogsAuditoria() {
         </CardHeader>
         <CardContent className="p-0">
           <div className="overflow-x-auto max-h-[600px] overflow-y-auto">
-            <Table className="min-w-[1100px]">
+            <Table className="min-w-[1100px]" aria-label="Tabela Logs Auditoria">
               <TableHeader className="sticky top-0 bg-slate-50">
                 <TableRow>
                   <TableHead>Data/Hora</TableHead>
@@ -392,7 +397,7 @@ export default function LogsAuditoria() {
           {logsFiltrados.length === 0 && (
             <div className="text-center py-12 text-slate-500">
               <Shield className="w-16 h-16 mx-auto mb-4 opacity-30" />
-              <p>Nenhum log encontrado</p>
+              <p role="status" aria-live="polite">Nenhum log encontrado</p>
             </div>
           )}
         </CardContent>

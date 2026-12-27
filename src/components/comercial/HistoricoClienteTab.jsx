@@ -579,7 +579,7 @@ export default function HistoricoClienteTab({ formData, setFormData: _setFormDat
           ) : (
             <div className="text-center py-8 text-slate-500">
               <Package className="w-12 h-12 mx-auto mb-3 opacity-30" />
-              <p>Nenhum histórico de compras encontrado</p>
+              <p role="status" aria-live="polite">Nenhum histórico de compras encontrado</p>
             </div>
           )}
         </CardContent>
@@ -624,7 +624,7 @@ export default function HistoricoClienteTab({ formData, setFormData: _setFormDat
               ))}
             </div>
           ) : (
-            <p className="text-center text-slate-500 py-4">Nenhuma NF-e encontrada</p>
+            <p className="text-center text-slate-500 py-4" role="status" aria-live="polite">Nenhuma NF-e encontrada</p>
           )}
         </CardContent>
       </Card>
@@ -677,7 +677,7 @@ export default function HistoricoClienteTab({ formData, setFormData: _setFormDat
               ))}
             </div>
           ) : (
-            <p className="text-center text-slate-500 py-4">Nenhuma entrega registrada</p>
+            <p className="text-center text-slate-500 py-4" role="status" aria-live="polite">Nenhuma entrega registrada</p>
           )}
         </CardContent>
       </Card>
@@ -722,7 +722,7 @@ export default function HistoricoClienteTab({ formData, setFormData: _setFormDat
               ))}
             </div>
           ) : (
-            <p className="text-center text-slate-500 py-4">Nenhuma movimentação financeira</p>
+            <p className="text-center text-slate-500 py-4" role="status" aria-live="polite">Nenhuma movimentação financeira</p>
           )}
         </CardContent>
       </Card>

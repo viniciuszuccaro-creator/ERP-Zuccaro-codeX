@@ -60,7 +60,7 @@ export default function PainelGovernanca({ empresaId, grupoId }) {
   });
 
   if (!podeVerGovernanca) {
-    return <div className="p-4 text-sm text-slate-500">Sem permissao para visualizar governanca.</div>;
+    return <div className="p-4 text-sm text-slate-500">Sem permissão para visualizar governanca.</div>;
   }
 
   // KPIs de Governança
@@ -190,7 +190,7 @@ export default function PainelGovernanca({ empresaId, grupoId }) {
       )}
 
       <Tabs defaultValue="logs" className="space-y-4">
-        <TabsList>
+        <TabsList aria-label="Abas de governança e auditoria">
           <TabsTrigger value="logs" data-action="Governanca.tab.logs" data-permission="Sistema.Seguranca.visualizar" data-context-required="group-or-company">Logs de Auditoria</TabsTrigger>
           <TabsTrigger value="acessos" data-action="Governanca.tab.acessos" data-permission="Sistema.Seguranca.visualizar" data-context-required="group-or-company">Acessos e Logins</TabsTrigger>
           <TabsTrigger value="riscos" data-action="Governanca.tab.riscos" data-permission="Sistema.Seguranca.visualizar" data-context-required="group-or-company">Ações de Risco</TabsTrigger>
@@ -202,7 +202,7 @@ export default function PainelGovernanca({ empresaId, grupoId }) {
               <CardTitle className="text-base">Últimas Ações no Sistema</CardTitle>
             </CardHeader>
             <CardContent className="p-0">
-              <Table>
+              <Table aria-label="Tabela de governança">
                 <TableHeader>
                   <TableRow className="bg-slate-50">
                     <TableHead>Data/Hora</TableHead>
@@ -261,7 +261,7 @@ export default function PainelGovernanca({ empresaId, grupoId }) {
               <CardTitle className="text-base">Histórico de Acessos</CardTitle>
             </CardHeader>
             <CardContent className="p-0">
-              <Table>
+              <Table aria-label="Tabela de governança (2)">
                 <TableHeader>
                   <TableRow className="bg-slate-50">
                     <TableHead>Data/Hora</TableHead>
@@ -312,7 +312,7 @@ export default function PainelGovernanca({ empresaId, grupoId }) {
               </CardTitle>
             </CardHeader>
             <CardContent className="p-0">
-              <Table>
+              <Table aria-label="Tabela de governança (3)">
                 <TableHeader>
                   <TableRow className="bg-slate-50">
                     <TableHead>Data/Hora</TableHead>
@@ -367,7 +367,7 @@ export default function PainelGovernanca({ empresaId, grupoId }) {
               {auditoriaGlobal.filter(a => a.nivel_risco === 'Alto' || a.nivel_risco === 'Crítico').length === 0 && (
                 <div className="text-center py-12 text-slate-500">
                   <CheckCircle className="w-16 h-16 mx-auto mb-3 opacity-30" />
-                  <p>Nenhuma ação de alto risco detectada</p>
+                  <p role="status" aria-live="polite">Nenhuma ação de alto risco detectada</p>
                 </div>
               )}
             </CardContent>

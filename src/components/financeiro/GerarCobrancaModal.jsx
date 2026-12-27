@@ -72,30 +72,30 @@ export default function GerarCobrancaModal({ isOpen, onClose, contaReceber }) {
       modulo: "Financeiro",
       entidade: "ContaReceber",
       registro_id: contaReceber?.id || null,
-      descricao: `Geracao de cobranca: ${acao}`,
+      descricao: `Geração de cobrança: ${acao}`,
       empresa_id: empresaId,
       group_id: groupId,
     });
   };
 
   const validarAcaoSensivel = async (tipo) => {
-    if (!contaReceber?.id) throw new Error("Titulo financeiro nao informado.");
+    if (!contaReceber?.id) throw new Error("Título financeiro não informado.");
     if (!contextoValido || !empresaId) {
       await auditCobranca(`bloqueado_${tipo}_sem_contexto`, false, { tipo });
-      throw new Error("Selecione uma empresa do grupo antes de gerar cobranca.");
+      throw new Error("Selecione uma empresa do grupo antes de gerar cobrança.");
     }
     if (!podeGerarCobranca) {
       await auditCobranca(`bloqueado_${tipo}_sem_permissao`, false, { tipo, permissao: "Financeiro.ContaReceber.editar" });
-      throw new Error("Seu perfil nao permite gerar cobrancas.");
+      throw new Error("Seu perfil não permite gerar cobranças.");
     }
     if (!valorTitulo || valorTitulo <= 0) {
       await auditCobranca(`bloqueado_${tipo}_valor_invalido`, false, { tipo, valor: valorTitulo });
-      throw new Error("Titulo sem valor valido para cobranca.");
+      throw new Error("Título sem valor válido para cobrança.");
     }
     const confirmado = window.confirm(`Gerar ${tipo === "pix" ? "PIX" : "boleto"} para este titulo? Esta acao sera auditada.`);
     if (!confirmado) {
       await auditCobranca(`cancelado_${tipo}_pelo_usuario`, false, { tipo, valor: valorTitulo });
-      throw new Error("Geracao cancelada pelo usuario.");
+      throw new Error("Geração cancelada pelo usuário.");
     }
   };
 
@@ -252,10 +252,10 @@ export default function GerarCobrancaModal({ isOpen, onClose, contaReceber }) {
           <div className="flex items-center justify-between">
             <CardTitle className="flex items-center gap-2">
               <CreditCard className="w-5 h-5 text-sky-600" />
-              Gerar Cobranca
+              Gerar Cobrança
             </CardTitle>
-            <Button variant="ghost" size="icon" onClick={onClose} title="Fechar">
-              <X className="w-4 h-4" />
+            <Button variant="ghost" size="icon" onClick={onClose} title="Fechar" aria-label="Fechar geração de cobrança">
+              <X className="w-4 h-4" aria-hidden />
             </Button>
           </div>
         </CardHeader>
@@ -288,8 +288,8 @@ export default function GerarCobrancaModal({ isOpen, onClose, contaReceber }) {
               <AlertTriangle className="w-4 h-4 text-amber-600" />
               <AlertDescription className="text-amber-900">
                 {!contextoValido || !empresaId
-                  ? "Selecione uma empresa do grupo antes de gerar cobranca."
-                  : "Seu perfil nao tem permissao para gerar cobrancas."}
+                  ? "Selecione uma empresa do grupo antes de gerar cobrança."
+                  : "Seu perfil não tem permissão para gerar cobranças."}
               </AlertDescription>
             </Alert>
           )}
@@ -299,8 +299,8 @@ export default function GerarCobrancaModal({ isOpen, onClose, contaReceber }) {
               <AlertTriangle className="w-4 h-4 text-amber-600" />
               <AlertDescription className="text-amber-900 text-sm">
                 Gateway/provedor cadastrado no escopo, mas a geracao de {tipoGatewayLabel} neste modal
-                permanece em <strong>simulacao</strong> ate a integracao validada. Nao trate boleto/PIX
-                gerado aqui como cobranca real.
+                permanece em <strong>simulacao</strong> até a integração validada. Não trate boleto/PIX
+                gerado aqui como cobrança real.
               </AlertDescription>
             </Alert>
           )}
@@ -321,10 +321,10 @@ export default function GerarCobrancaModal({ isOpen, onClose, contaReceber }) {
               <AlertDescription>
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex-1 space-y-2">
-                    <p className="font-semibold text-amber-800">Gateway de pagamento nao configurado</p>
+                    <p className="font-semibold text-amber-800">Gateway de pagamento não configurado</p>
                     <p className="text-xs text-amber-700">
                       Para preparar {tipoGatewayLabel} em producao, cadastre um gateway ativo (Cadastros → Gateways de Pagamento)
-                      ou complete a Configuracao de Cobranca da empresa. Mesmo apos o cadastro, este modal gera apenas simulacao
+                      ou complete a Configuração de Cobrança da empresa. Mesmo apos o cadastro, este modal gera apenas simulacao
                       ate a integracao validada.
                     </p>
                     <div className="grid grid-cols-2 gap-2">
@@ -359,7 +359,7 @@ export default function GerarCobrancaModal({ isOpen, onClose, contaReceber }) {
                   <button
                     type="button"
                     className="text-amber-400 hover:text-amber-600 mt-0.5"
-                    aria-label="Dispensar orientacao de gateway"
+                    aria-label="Dispensar orientação de gateway"
                     onClick={() => setGatewayHintDismissed(true)}
                   >
                     <X className="w-4 h-4" />
@@ -371,7 +371,7 @@ export default function GerarCobrancaModal({ isOpen, onClose, contaReceber }) {
 
           {!cobrancaGerada ? (
             <Tabs value={tipoCobranca} onValueChange={setTipoCobranca}>
-              <TabsList className="grid grid-cols-3 w-full">
+              <TabsList className="grid grid-cols-3 w-full" aria-label="Abas de geração de cobrança">
                 <TabsTrigger value="pix" disabled={(!config?.habilitar_pix && configsCobranca.length > 0) || bloqueado}>
                   <QrCode className="w-4 h-4 mr-2" />
                   PIX
@@ -409,7 +409,7 @@ export default function GerarCobrancaModal({ isOpen, onClose, contaReceber }) {
               <TabsContent value="boleto" className="space-y-4">
                 <Alert className="border-orange-300 bg-orange-50">
                   <AlertDescription>
-                    <strong>Boleto bancario</strong> - Prazo conforme vencimento
+                    <strong>Boleto bancário</strong> - Prazo conforme vencimento
                   </AlertDescription>
                 </Alert>
                 <Button
@@ -462,7 +462,7 @@ export default function GerarCobrancaModal({ isOpen, onClose, contaReceber }) {
                       </div>
                     </div>
                     <p className="text-xs text-slate-500 text-center">
-                      Valido ate: {new Date(cobrancaGerada.dados.expirationDate).toLocaleString("pt-BR")}
+                      Válido até: {new Date(cobrancaGerada.dados.expirationDate).toLocaleString("pt-BR")}
                     </p>
                   </CardContent>
                 </Card>

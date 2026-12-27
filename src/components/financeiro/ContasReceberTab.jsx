@@ -30,9 +30,17 @@ import {
   buildFinanceiroQueryScopeKey,
   buildFinanceiroTitulosScopeSwitchReset,
   cancelFinanceiroQueriesOnScopeSwitch,
+  contaReceberMatchesDeepLinkSearch,
+  buildFinanceiroDeepLinkEmptyMessage,
 } from "@/components/financeiro/financeiroLaunchpadAccess";
 
-export default function ContasReceberTab({ contas, empresas = [], windowMode = false }) {
+export default function ContasReceberTab({
+  contas,
+  empresas = [],
+  windowMode = false,
+  initialSearchTerm = '',
+  deepLinkFocus = null,
+}) {
   const { createInContext, updateInContext, empresaAtual, grupoAtual } = useContextoVisual();
   const { user: authUser } = useUser();
   const { hasPermission, isLoading: permissionsLoading } = usePermissions();
@@ -61,7 +69,16 @@ export default function ContasReceberTab({ contas, empresas = [], windowMode = f
     .replace(/javascript:\s*/gi, "")
     .trim();
   const isSafeUrl = isSafeHttpUrl;
-  const [searchTerm, setSearchTerm] = useState("");
+  const [searchTerm, setSearchTerm] = useState(() => String(initialSearchTerm || '').trim());
+  const [deepLinkBanner, setDeepLinkBanner] = useState(() => (
+    deepLinkFocus
+      ? (deepLinkFocus.contaReceberId
+        ? `Foco do Comercial 360: título ${deepLinkFocus.contaReceberId}`
+        : deepLinkFocus.numero || deepLinkFocus.pedidoId
+          ? `Foco do Comercial 360: pedido ${deepLinkFocus.numero || deepLinkFocus.pedidoId}`
+          : 'Foco do Comercial 360 em Contas a Receber')
+      : null
+  ));
   const [statusFilter, setStatusFilter] = useState("todas");
   const [gerarCobrancaDialogOpen, setGerarCobrancaDialogOpen] = useState(false);
   const [simularPagamentoDialogOpen, setSimularPagamentoDialogOpen] = useState(false);
@@ -99,7 +116,15 @@ export default function ContasReceberTab({ contas, empresas = [], windowMode = f
     setContaParaSimulacao(reset.contaParaSimulacao);
     setContaParaLink(reset.contaParaLink);
     setDadosBaixa(reset.dadosBaixa);
+    setSearchTerm('');
+    setStatusFilter('todas');
+    setDeepLinkBanner(null);
   }, [scopeKey, queryClient]);
+
+  useEffect(() => {
+    const next = String(initialSearchTerm || '').trim();
+    if (next) setSearchTerm(next);
+  }, [initialSearchTerm]);
 
   const { data: empresasQuery = [] } = useQuery({
     queryKey: ['empresas', scopeKey],
@@ -143,12 +168,12 @@ export default function ContasReceberTab({ contas, empresas = [], windowMode = f
 
   const enviarParaCaixaMutation = useMutation({
     mutationFn: async (/** @type {Record<string, unknown>[]} */ titulos) => {
-      if (!contextoValido) throw new Error('Selecione grupo ou empresa antes de enviar titulos ao Caixa.');
-      if (!podeEnviarCaixaReceber) throw new Error('Sem permissao para enviar titulos ao Caixa.');
-      if (!Array.isArray(titulos) || titulos.length === 0) throw new Error('Selecione ao menos um titulo para enviar ao Caixa.');
+      if (!contextoValido) throw new Error('Selecione grupo ou empresa antes de enviar títulos ao Caixa.');
+      if (!podeEnviarCaixaReceber) throw new Error('Sem permissão para enviar títulos ao Caixa.');
+      if (!Array.isArray(titulos) || titulos.length === 0) throw new Error('Selecione ao menos um título para enviar ao Caixa.');
       const total = titulos.reduce((sum, titulo) => sum + Number(titulo.valor || 0), 0);
-      if (total <= 0) throw new Error('Valor total invalido para enviar ao Caixa.');
-      if (!window.confirm(`Enviar ${titulos.length} titulo(s) a receber para o Caixa no total de R$ ${total.toFixed(2)}?`)) {
+      if (total <= 0) throw new Error('Valor total inválido para enviar ao Caixa.');
+      if (!window.confirm(`Enviar ${titulos.length} título(s) a receber para o Caixa no total de R$ ${total.toFixed(2)}?`)) {
         await auditarFinanceiro({
           acao: 'Cancelamento',
           entidade: 'CaixaOrdemLiquidacao',
@@ -156,7 +181,7 @@ export default function ContasReceberTab({ contas, empresas = [], windowMode = f
           dadosNovos: { quantidade: titulos.length, valor_total: total },
           sucesso: false
         });
-        throw new Error('Envio ao Caixa cancelado pelo usuario.');
+        throw new Error('Envio ao Caixa cancelado pelo usuário.');
       }
       const ordens = await Promise.all(titulos.map(async (titulo) => {
         return await createInContext('CaixaOrdemLiquidacao', {
@@ -198,16 +223,16 @@ export default function ContasReceberTab({ contas, empresas = [], windowMode = f
       setContasSelecionadas([]);
     },
     onError: (error) => {
-      toast({ title: error?.message || 'Falha ao enviar titulos ao Caixa', variant: 'destructive' });
+      toast({ title: error?.message || 'Falha ao enviar títulos ao Caixa', variant: 'destructive' });
     }
   });
 
   const baixarTituloMutation = useMutation({
     mutationFn: async (/** @type {{id: string, dados: typeof dadosBaixa}} */ { id, dados }) => {
-      if (!contextoValido) throw new Error('Selecione grupo ou empresa antes de baixar titulo.');
-      if (!podeBaixarReceber) throw new Error('Sem permissao para baixar titulo.');
+      if (!contextoValido) throw new Error('Selecione grupo ou empresa antes de baixar título.');
+      if (!podeBaixarReceber) throw new Error('Sem permissão para baixar título.');
       const conta = contasList.find(c => c.id === id);
-      if (!conta) throw new Error('Titulo nao encontrado para baixa.');
+      if (!conta) throw new Error('Título não encontrado para baixa.');
       const dadosSanitizados = {
         ...dados,
         juros: Number(dados.juros || 0),
@@ -269,15 +294,15 @@ export default function ContasReceberTab({ contas, empresas = [], windowMode = f
       toast({ title: "✅ Título baixado com sucesso!" });
     },
     onError: (error) => {
-      toast({ title: error?.message || 'Falha ao baixar titulo', variant: 'destructive' });
+      toast({ title: error?.message || 'Falha ao baixar título', variant: 'destructive' });
     }
   });
 
   const baixarMultiplaMutation = useMutation({
     mutationFn: async (/** @type {typeof dadosBaixa} */ dados) => {
-      if (!contextoValido) throw new Error('Selecione grupo ou empresa antes da baixa multipla.');
-      if (!podeBaixarMultiplaReceber) throw new Error('Sem permissao para baixa multipla.');
-      if (contasSelecionadas.length === 0) throw new Error('Selecione ao menos um titulo para baixa multipla.');
+      if (!contextoValido) throw new Error('Selecione grupo ou empresa antes da baixa múltipla.');
+      if (!podeBaixarMultiplaReceber) throw new Error('Sem permissão para baixa múltipla.');
+      if (contasSelecionadas.length === 0) throw new Error('Selecione ao menos um título para baixa múltipla.');
       await Promise.all(contasSelecionadas.map(async (contaId) => {
         const conta = contasList.find(c => c.id === contaId);
         if (conta) {
@@ -298,7 +323,7 @@ export default function ContasReceberTab({ contas, empresas = [], windowMode = f
       toast({ title: `✅ ${contasSelecionadas.length} título(s) baixado(s)!` });
     },
     onError: (error) => {
-      toast({ title: error?.message || 'Falha na baixa multipla', variant: 'destructive' });
+      toast({ title: error?.message || 'Falha na baixa múltipla', variant: 'destructive' });
     }
   });
 
@@ -315,20 +340,7 @@ export default function ContasReceberTab({ contas, empresas = [], windowMode = f
 
   const filteredContas = contasList
     .filter(c => statusFilter === "todas" || c.status === statusFilter)
-    .filter(c => {
-      const searchLower = searchTerm.toLowerCase();
-      return c.cliente?.toLowerCase().includes(searchLower) ||
-        c.descricao?.toLowerCase().includes(searchLower) ||
-        c.numero_documento?.toLowerCase().includes(searchLower) ||
-        c.forma_cobranca?.toLowerCase().includes(searchLower) ||
-        c.status?.toLowerCase().includes(searchLower) ||
-        c.origem_tipo?.toLowerCase().includes(searchLower) ||
-        c.canal_origem?.toLowerCase().includes(searchLower) ||
-        c.marketplace_origem?.toLowerCase().includes(searchLower) ||
-        c.centro_custo?.toLowerCase().includes(searchLower) ||
-        c.projeto_obra?.toLowerCase().includes(searchLower) ||
-        c.observacoes?.toLowerCase().includes(searchLower);
-    });
+    .filter(c => contaReceberMatchesDeepLinkSearch(c, searchTerm));
 
   const totalSelecionado = contasList
     .filter(c => contasSelecionadas.includes(c.id))
@@ -357,7 +369,7 @@ export default function ContasReceberTab({ contas, empresas = [], windowMode = f
 
   const handleBaixar = (conta) => {
     if (!contextoValido) {
-      toast({ title: 'Selecione grupo ou empresa para baixar titulo', variant: 'destructive' });
+      toast({ title: 'Selecione grupo ou empresa para baixar título', variant: 'destructive' });
       return;
     }
     if (!podeBaixarReceber) {
@@ -379,7 +391,7 @@ export default function ContasReceberTab({ contas, empresas = [], windowMode = f
 
   const handleBaixarMultipla = () => {
     if (!contextoValido) {
-      toast({ title: 'Selecione grupo ou empresa para baixa multipla', variant: 'destructive' });
+      toast({ title: 'Selecione grupo ou empresa para baixa múltipla', variant: 'destructive' });
       return;
     }
     if (!podeBaixarMultiplaReceber) {
@@ -410,11 +422,11 @@ export default function ContasReceberTab({ contas, empresas = [], windowMode = f
       return;
     }
     if (!contaAtual && !podeBaixarMultiplaReceber) {
-      toast({ title: 'Sem permissao para baixa multipla', variant: 'destructive' });
+      toast({ title: 'Sem permissão para baixa múltipla', variant: 'destructive' });
       return;
     }
     const totalTitulos = contaAtual ? 1 : contasSelecionadas.length;
-    if (!window.confirm(`Confirmar baixa de ${totalTitulos} titulo(s) a receber?`)) {
+    if (!window.confirm(`Confirmar baixa de ${totalTitulos} título(s) a receber?`)) {
       auditarFinanceiro({
         acao: 'Cancelamento',
         entidade: 'ContaReceber',
@@ -436,6 +448,46 @@ export default function ContasReceberTab({ contas, empresas = [], windowMode = f
     <div className="space-y-1.5">
       <HeaderReceberCompacto />
       <KPIsReceber totais={totais} />
+      {deepLinkBanner ? (
+        <Alert
+          className="border-sky-200 bg-sky-50 text-sky-950"
+          role="status"
+          aria-live="polite"
+          data-testid="financeiro-deeplink-banner"
+          data-deeplink-pedido={deepLinkFocus?.pedidoId || undefined}
+          data-deeplink-titulo={deepLinkFocus?.contaReceberId || undefined}
+        >
+          <AlertDescription className="flex flex-wrap items-center justify-between gap-2 text-sm">
+            <span>{deepLinkBanner}</span>
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              className="h-7 px-2 text-sky-900"
+              aria-label="Limpar foco do Comercial 360"
+              onClick={() => {
+                setDeepLinkBanner(null);
+                setSearchTerm('');
+              }}
+            >
+              Limpar foco
+            </Button>
+          </AlertDescription>
+        </Alert>
+      ) : null}
+      {deepLinkBanner && filteredContas.length === 0 ? (
+        <Alert
+          className="border-amber-200 bg-amber-50 text-amber-950"
+          role="status"
+          aria-live="polite"
+          data-testid="financeiro-deeplink-empty"
+          data-deeplink-empty="true"
+        >
+          <AlertDescription className="text-sm">
+            {buildFinanceiroDeepLinkEmptyMessage(deepLinkFocus) || 'Nenhum título no foco do Comercial 360 neste contexto — sem presumir quitação.'}
+          </AlertDescription>
+        </Alert>
+      ) : null}
       <FiltrosReceber
         searchTerm={searchTerm}
         setSearchTerm={setSearchTerm}
@@ -449,7 +501,7 @@ export default function ContasReceberTab({ contas, empresas = [], windowMode = f
           const itens = contasSelecionadas.length > 0
             ? contasList.filter(c => contasSelecionadas.includes(c.id))
             : filteredContas;
-          if (!window.confirm(`Exportar ${itens.length} titulo(s) a receber com contexto grupo/empresa?`)) {
+          if (!window.confirm(`Exportar ${itens.length} título(s) a receber com contexto grupo/empresa?`)) {
             auditarFinanceiro({ acao: 'Cancelamento', entidade: 'ContaReceber', descricao: 'Exportacao de contas a receber cancelada pelo usuario', dadosNovos: { quantidade: itens.length }, sucesso: false });
             return;
           }
@@ -480,7 +532,7 @@ export default function ContasReceberTab({ contas, empresas = [], windowMode = f
         }, { title: '💰 Nova Conta a Receber', width: 900, height: 600 })}}
         onEnviarCaixa={() => { if (!hasPermission('Financeiro','ContaReceber','enviar_caixa') && !hasPermission('Financeiro','ContaReceber','editar')) { toast({ title: '⛔ Sem permissão para enviar ao Caixa', variant: 'destructive' }); return; }
           const titulos = contasList.filter(c => contasSelecionadas.includes(c.id));
-          if (!contextoValido || titulos.length === 0) { toast({ title: 'Selecione contexto e titulos para enviar ao Caixa', variant: 'destructive' }); return; }
+          if (!contextoValido || titulos.length === 0) { toast({ title: 'Selecione contexto e títulos para enviar ao Caixa', variant: 'destructive' }); return; }
           enviarParaCaixaMutation.mutate(titulos);
         }}
         baixarPending={baixarMultiplaMutation.isPending}
@@ -492,6 +544,7 @@ export default function ContasReceberTab({ contas, empresas = [], windowMode = f
         empresas={empresasData}
         statusColors={statusColors}
         contasSelecionadas={contasSelecionadas}
+        focusedRowId={deepLinkBanner ? (deepLinkFocus?.contaReceberId || null) : null}
         toggleSelecao={toggleSelecao}
         onPrint={(conta, empresa) => ImprimirBoleto({ conta, empresa, tipo: 'receber' })}
         onEdit={(conta, editar = false) => { if (editar && !hasPermission('Financeiro','ContaReceber','editar')) { toast({ title: '⛔ Sem permissão para editar', variant: 'destructive' }); return; } openWindow(ContaReceberForm, {
@@ -535,7 +588,7 @@ export default function ContasReceberTab({ contas, empresas = [], windowMode = f
       <div className="mt-3 flex items-center justify-between gap-2 text-sm">
         <div className="text-slate-600">Página {page}</div>
         <div className="flex items-center gap-2">
-          <select className="h-8 border rounded px-2" value={pageSize} onChange={(e)=>{ setPageSize(Number(e.target.value)); setPage(1); }}>
+          <select className="h-8 border rounded px-2" value={pageSize} onChange={(e)=>{ setPageSize(Number(e.target.value)); setPage(1); }} aria-label="Registros por página em contas a receber">
             {[10,20,50,100].map(n => (<option key={n} value={n}>{n}/página</option>))}
           </select>
           <Button variant="outline" size="sm" onClick={()=>setPage(p => Math.max(1, p-1))} disabled={page<=1}>Anterior</Button>
@@ -562,13 +615,13 @@ export default function ContasReceberTab({ contas, empresas = [], windowMode = f
             <div className="grid grid-cols-2 gap-4">
               {contaAtual && (
                 <div>
-                  <Label>Cliente</Label>
-                  <Input value={contaAtual?.cliente || ''} disabled />
+                  <Label htmlFor="contasreceber-cliente">Cliente</Label>
+                  <Input id="contasreceber-cliente" value={contaAtual?.cliente || ''} disabled />
                 </div>
               )}
               <div className={contaAtual ? '' : 'col-span-2'}>
-                <Label>Data Recebimento *</Label>
-                <Input
+                <Label htmlFor="contasreceber-data-recebimento">Data Recebimento *</Label>
+                <Input id="contasreceber-data-recebimento"
                   type="date"
                   value={dadosBaixa.data_recebimento}
                   onChange={(e) => setDadosBaixa({ ...dadosBaixa, data_recebimento: e.target.value })}
@@ -578,9 +631,9 @@ export default function ContasReceberTab({ contas, empresas = [], windowMode = f
             </div>
 
             <div>
-              <Label>Forma de Recebimento *</Label>
+              <Label htmlFor="contasreceber-forma-de-recebimento">Forma de Recebimento *</Label>
               <Select value={dadosBaixa.forma_recebimento} onValueChange={(v) => setDadosBaixa({ ...dadosBaixa, forma_recebimento: v })}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger id="contasreceber-forma-de-recebimento"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {formasPagamento.map(forma => (
                     <SelectItem key={forma.id} value={forma.descricao}>
@@ -592,9 +645,9 @@ export default function ContasReceberTab({ contas, empresas = [], windowMode = f
             </div>
 
             <div className="grid grid-cols-3 gap-4">
-              <div><Label>Juros (R$)</Label><Input type="number" step="0.01" value={dadosBaixa.juros} onChange={(e) => setDadosBaixa({ ...dadosBaixa, juros: parseFloat(e.target.value) || 0 })} /></div>
-              <div><Label>Multa (R$)</Label><Input type="number" step="0.01" value={dadosBaixa.multa} onChange={(e) => setDadosBaixa({ ...dadosBaixa, multa: parseFloat(e.target.value) || 0 })} /></div>
-              <div><Label>Desconto (R$)</Label><Input type="number" step="0.01" value={dadosBaixa.desconto} onChange={(e) => setDadosBaixa({ ...dadosBaixa, desconto: parseFloat(e.target.value) || 0 })} /></div>
+              <div><Label htmlFor="contasreceber-juros-r">Juros (R$)</Label><Input id="contasreceber-juros-r" type="number" inputMode="decimal" step="0.01" value={dadosBaixa.juros} onChange={(e) => setDadosBaixa({ ...dadosBaixa, juros: parseFloat(e.target.value) || 0 })} /></div>
+              <div><Label htmlFor="contasreceber-multa-r">Multa (R$)</Label><Input id="contasreceber-multa-r" type="number" inputMode="decimal" step="0.01" value={dadosBaixa.multa} onChange={(e) => setDadosBaixa({ ...dadosBaixa, multa: parseFloat(e.target.value) || 0 })} /></div>
+              <div><Label htmlFor="contasreceber-desconto-r">Desconto (R$)</Label><Input id="contasreceber-desconto-r" type="number" inputMode="decimal" step="0.01" value={dadosBaixa.desconto} onChange={(e) => setDadosBaixa({ ...dadosBaixa, desconto: parseFloat(e.target.value) || 0 })} /></div>
             </div>
 
             {contaAtual && (

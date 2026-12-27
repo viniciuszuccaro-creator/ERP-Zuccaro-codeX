@@ -143,7 +143,7 @@ export default function RelatorioFinanceiro({ empresaId, windowMode = false }) {
       {(!contextoValido || !canViewRelatorio) && (
         <Alert className="border-amber-300 bg-amber-50">
           <AlertDescription>
-            Selecione grupo ou empresa e confirme permissao para visualizar relatorios financeiros.
+            Selecione grupo ou empresa e confirme permissão para visualizar relatórios financeiros.
           </AlertDescription>
         </Alert>
       )}
@@ -152,8 +152,8 @@ export default function RelatorioFinanceiro({ empresaId, windowMode = false }) {
         <CardContent className="p-4">
           <div className="flex gap-4">
             <div>
-              <Label>Período Início</Label>
-              <Input
+              <Label htmlFor="relatoriofinanceir-periodo-inicio">Período Início</Label>
+              <Input id="relatoriofinanceir-periodo-inicio"
                 type="date"
                 value={periodoInicio}
                 onChange={(e) => setPeriodoInicio(e.target.value)}
@@ -161,8 +161,8 @@ export default function RelatorioFinanceiro({ empresaId, windowMode = false }) {
               />
             </div>
             <div>
-              <Label>Período Fim</Label>
-              <Input
+              <Label htmlFor="relatoriofinanceir-periodo-fim">Período Fim</Label>
+              <Input id="relatoriofinanceir-periodo-fim"
                 type="date"
                 value={periodoFim}
                 onChange={(e) => setPeriodoFim(e.target.value)}
@@ -170,9 +170,9 @@ export default function RelatorioFinanceiro({ empresaId, windowMode = false }) {
               />
             </div>
             <div>
-              <Label>Cliente</Label>
+              <Label htmlFor="relatoriofinance-cliente">Cliente</Label>
               <Select value={filtroCliente} onValueChange={setFiltroCliente}>
-                <SelectTrigger className="mt-2 w-48">
+                <SelectTrigger className="mt-2 w-48" id="relatoriofinance-cliente">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -185,7 +185,7 @@ export default function RelatorioFinanceiro({ empresaId, windowMode = false }) {
       </Card>
 
       <Tabs defaultValue="formas-pagamento">
-        <TabsList className="bg-white border flex-wrap h-auto">
+        <TabsList className="bg-white border flex-wrap h-auto" aria-label="Abas do relatório financeiro">
           <TabsTrigger value="formas-pagamento">
             <CreditCard className="w-4 h-4 mr-2" />
             Formas de Pagamento
@@ -229,7 +229,7 @@ export default function RelatorioFinanceiro({ empresaId, windowMode = false }) {
                 ) : (
                   <div className="text-center py-12 text-slate-500">
                     <CreditCard className="w-12 h-12 mx-auto mb-3 opacity-30" />
-                    <p>Nenhum recebimento registrado</p>
+                    <p role="status" aria-live="polite">Nenhum recebimento registrado</p>
                   </div>
                 )}
               </CardContent>
@@ -240,7 +240,7 @@ export default function RelatorioFinanceiro({ empresaId, windowMode = false }) {
                 <CardTitle className="text-base">Detalhamento</CardTitle>
               </CardHeader>
               <CardContent className="p-0">
-                <Table>
+                <Table aria-label="Tabela Relatório Financeiro">
                   <TableHeader>
                     <TableRow className="bg-slate-50">
                       <TableHead>Forma</TableHead>

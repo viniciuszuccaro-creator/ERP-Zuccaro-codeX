@@ -73,7 +73,10 @@ test('clique de inadimplência abre o RelatorioFinanceiro com o mesmo filtro e o
   assert.equal(filtros.kpi, 'inadimplencia');
   assert.equal(filtros.group_id, 'grupo-cpa');
   assert.equal(filtros.empresa_id, 'empresa-cpa');
-  assert.match(dashboardSrc, /tab: 'financeiro', kpi: 'inadimplencia'/);
+  const executiveTopSrc = readFileSync(new URL('../src/components/dashboard/DashboardExecutiveTopSection.jsx', import.meta.url), 'utf8');
+  assert.match(dashboardViewSrc, /inadimplencia: reportUrl\("financeiro", "inadimplencia"\)/);
+  assert.match(executiveTopSrc, /states\.inadimplencia\?\.state/);
+  assert.match(executiveTopSrc, /inadimplência: viewModel\?\.drillDownUrls\?\.inadimplencia/);
   assert.match(relatoriosSrc, /value="financeiro"/);
   assert.match(relatorioFinanceiroSrc, /kpi: synced\.kpi \|\| null/);
   assert.match(relatorioFinanceiroSrc, /filterFinancialReportItems\(receber/);

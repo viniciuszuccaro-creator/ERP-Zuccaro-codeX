@@ -35,7 +35,7 @@ export default function ContratosOverview({
 
     <Tabs value={activeTab} onValueChange={onTabChange}>
       <div className="overflow-x-auto pb-1">
-        <TabsList className="grid min-w-[760px] grid-cols-5 mb-4">
+        <TabsList className="grid min-w-[760px] grid-cols-5 mb-4" aria-label="Abas de contratos">
           <TabsTrigger value="todos">Todos ({contratos.length})</TabsTrigger>
           <TabsTrigger value="Vigente">Vigentes ({resumo.vigentes.length})</TabsTrigger>
           <TabsTrigger value="Aguardando Assinatura">Aguardando Assinatura ({resumo.aguardando.length})</TabsTrigger>
@@ -46,14 +46,24 @@ export default function ContratosOverview({
     </Tabs>
 
     <Card><CardContent className="p-4"><div className="relative">
-      <Search className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" />
-      <Input placeholder="Buscar por número, contratante, objeto, tipo, status, responsável, forma pagamento..." value={searchTerm} onChange={(event) => onSearchChange(event.target.value)} className="pl-10" />
+      <Search className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400" aria-hidden />
+      <Input
+        type="search"
+        autoComplete="off"
+        spellCheck={false}
+        aria-label="Buscar contratos por número, contratante, objeto, tipo, status ou responsável"
+        placeholder="Buscar por número, contratante, objeto, tipo, status, responsável, forma pagamento…"
+        value={searchTerm}
+        onChange={(event) => onSearchChange(event.target.value)}
+        className="pl-10"
+        data-action="contratos-busca"
+      />
     </div></CardContent></Card>
 
     <Card>
       <CardHeader><CardTitle>Contratos</CardTitle></CardHeader>
       <CardContent>
-        <div className="overflow-x-auto"><Table className="min-w-[980px]">
+        <div className="overflow-x-auto"><Table className="min-w-[980px]" aria-label="Tabela Contratos visão geral">
           <TableHeader><TableRow>
             <TableHead>Número</TableHead><TableHead>ID técnico</TableHead><TableHead>Tipo</TableHead><TableHead>Parte Contratante</TableHead><TableHead>Objeto</TableHead>
             <TableHead>Vigência</TableHead><TableHead>Valor Mensal</TableHead><TableHead>Status</TableHead><TableHead>Ações</TableHead>
@@ -89,7 +99,7 @@ export default function ContratosOverview({
             </TableRow>;
           })}</TableBody>
         </Table></div>
-        {filtrados.length === 0 && <div className="py-12 text-center"><FileText className="mx-auto mb-3 h-12 w-12 text-slate-400" /><p className="text-slate-500">Nenhum contrato encontrado</p></div>}
+        {filtrados.length === 0 && <div className="py-12 text-center"><FileText className="mx-auto mb-3 h-12 w-12 text-slate-400" /><p className="text-slate-500" role="status" aria-live="polite">Nenhum contrato encontrado</p></div>}
       </CardContent>
     </Card>
   </>;
@@ -104,7 +114,7 @@ function Kpi({ label, value, detail, icon: Icon, color, compact = false }) {
 
 /** @param {{title: string, onClick: () => void, icon: React.ComponentType<{className?: string}>, className?: string, disabled?: boolean}} props */
 function Action({ title, onClick, icon: Icon, className = '', disabled = false }) {
-  return <Button variant="ghost" size="icon" onClick={onClick} title={title} className={className} disabled={disabled}><Icon className="h-4 w-4" /></Button>;
+  return <Button variant="ghost" size="icon" onClick={onClick} title={title} className={className} disabled={disabled} aria-label={title}><Icon className="h-4 w-4"  aria-hidden /></Button>;
 }
 
 /** @param {Contrato} contrato */

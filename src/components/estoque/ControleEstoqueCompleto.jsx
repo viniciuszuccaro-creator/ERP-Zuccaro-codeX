@@ -52,7 +52,7 @@ export default function ControleEstoqueCompleto({ empresaId }) {
   const auditEstoqueControle = async (acao, detalhes = {}, sucesso = true) => {
     try {
       await createInContext('AuditLog', {
-        usuario: user?.full_name || user?.email || 'Usuario local',
+        usuario: user?.full_name || user?.email || 'Usuário local',
         usuario_id: user?.id || null,
         acao,
         modulo: 'Estoque',
@@ -126,8 +126,8 @@ export default function ControleEstoqueCompleto({ empresaId }) {
   // Fazer inventário
   const fazerInventarioMutation = useMutation({
     mutationFn: async ({ produtoId, quantidadeContada, lote, observacao }) => {
-      if (!contextoValido) throw new Error("Selecione grupo ou empresa antes de fazer inventario.");
-      if (!canAjustarInventario) throw new Error("Sem permissao para ajustar inventario.");
+      if (!contextoValido) throw new Error("Selecione grupo ou empresa antes de fazer inventário.");
+      if (!canAjustarInventario) throw new Error("Sem permissão para ajustar inventário.");
       if (!Number.isFinite(quantidadeContada) || quantidadeContada < 0) throw new Error("Quantidade contada invalida.");
       const produto = produtos.find(p => p.id === produtoId);
       if (!produto) throw new Error("Produto não encontrado");
@@ -177,8 +177,8 @@ export default function ControleEstoqueCompleto({ empresaId }) {
     onError: (error) => {
       auditEstoqueControle('inventario_bloqueado', { erro: error?.message }, false);
       toast({
-        title: "Erro no inventario",
-        description: error?.message || "Nao foi possivel ajustar o inventario",
+        title: "Erro no inventário",
+        description: error?.message || "Não foi possível ajustar o inventário",
         variant: "destructive",
       });
     },
@@ -188,7 +188,7 @@ export default function ControleEstoqueCompleto({ empresaId }) {
   const bloquearLoteVencidoMutation = useMutation({
     mutationFn: async ({ produtoId, numeroLote }) => {
       if (!contextoValido) throw new Error("Selecione grupo ou empresa antes de bloquear lote.");
-      if (!canBloquearLote) throw new Error("Sem permissao para bloquear lote.");
+      if (!canBloquearLote) throw new Error("Sem permissão para bloquear lote.");
       const produto = produtos.find(p => p.id === produtoId);
       if (!produto) throw new Error("Produto não encontrado");
 
@@ -297,7 +297,7 @@ export default function ControleEstoqueCompleto({ empresaId }) {
       )}
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full h-full" data-permission="Estoque.Controle.visualizar" data-context-required="group-or-company">
-        <TabsList className="bg-white border">
+        <TabsList className="bg-white border" aria-label="Abas de controle de estoque">
           <TabsTrigger value="reservas" data-action="Estoque.Controle.tab.reservas" data-permission="Estoque.Reservas.visualizar" data-context-required="group-or-company">
             <Lock className="w-4 h-4 mr-2" />
             Reservas ({reservas.length})
@@ -323,7 +323,7 @@ export default function ControleEstoqueCompleto({ empresaId }) {
               <CardTitle>Estoque Reservado</CardTitle>
             </CardHeader>
             <CardContent className="p-0">
-              <Table>
+              <Table aria-label="Tabela de controle de estoque">
                 <TableHeader>
                   <TableRow className="bg-slate-50">
                     <TableHead>Produto</TableHead>
@@ -351,7 +351,7 @@ export default function ControleEstoqueCompleto({ empresaId }) {
               {reservas.length === 0 && (
                 <div className="text-center py-12 text-slate-500">
                   <Lock className="w-16 h-16 mx-auto mb-4 opacity-30" />
-                  <p>Nenhuma reserva ativa</p>
+                  <p role="status" aria-live="polite">Nenhuma reserva ativa</p>
                 </div>
               )}
             </CardContent>
@@ -369,7 +369,7 @@ export default function ControleEstoqueCompleto({ empresaId }) {
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="p-0">
-                  <Table>
+                  <Table aria-label="Tabela de controle de estoque (2)">
                     <TableHeader>
                       <TableRow className="bg-yellow-100">
                         <TableHead>Produto</TableHead>
@@ -407,7 +407,7 @@ export default function ControleEstoqueCompleto({ empresaId }) {
                 <CardTitle>Todos os Lotes Ativos</CardTitle>
               </CardHeader>
               <CardContent className="p-0">
-                <Table>
+                <Table aria-label="Tabela de controle de estoque (3)">
                   <TableHeader>
                     <TableRow className="bg-slate-50">
                       <TableHead>Produto</TableHead>
@@ -451,7 +451,7 @@ export default function ControleEstoqueCompleto({ empresaId }) {
                 {produtosComLote.length === 0 && (
                   <div className="text-center py-12 text-slate-500">
                     <Package className="w-16 h-16 mx-auto mb-4 opacity-30" />
-                    <p>Nenhum produto com controle de lote</p>
+                    <p role="status" aria-live="polite">Nenhum produto com controle de lote</p>
                   </div>
                 )}
               </CardContent>
@@ -493,14 +493,14 @@ export default function ControleEstoqueCompleto({ empresaId }) {
                     });
                   }} className="space-y-4">
                     <div>
-                      <Label>Produto *</Label>
+                      <Label htmlFor="controleestoque-produto">Produto *</Label>
                       <Select name="produto" required>
                         <SelectTrigger
                           className="mt-2"
                           data-action="Estoque.Inventario.contagemRotativa.produto"
                           data-permission="Estoque.Inventario.criar"
                           data-context-required="group-or-company"
-                        >
+                         id="controleestoque-produto">
                           <SelectValue placeholder="Selecione o produto" />
                         </SelectTrigger>
                         <SelectContent>
@@ -515,9 +515,9 @@ export default function ControleEstoqueCompleto({ empresaId }) {
 
                     <div className="grid grid-cols-2 gap-4">
                       <div>
-                        <Label>Quantidade Contada *</Label>
-                        <Input
-                          type="number"
+                        <Label htmlFor="controleestoque-quantidade-contada">Quantidade Contada *</Label>
+                        <Input id="controleestoque-quantidade-contada"
+                          type="number" inputMode="decimal"
                           step="0.01"
                           name="quantidade"
                           required
@@ -528,8 +528,8 @@ export default function ControleEstoqueCompleto({ empresaId }) {
                         />
                       </div>
                       <div>
-                        <Label>Lote (se aplicável)</Label>
-                        <Input
+                        <Label htmlFor="controleestoque-lote-se-aplicavel">Lote (se aplicável)</Label>
+                        <Input id="controleestoque-lote-se-aplicavel"
                           type="text"
                           name="lote"
                           className="mt-2"
@@ -541,8 +541,8 @@ export default function ControleEstoqueCompleto({ empresaId }) {
                     </div>
 
                     <div>
-                      <Label>Observação</Label>
-                      <Input
+                      <Label htmlFor="controleestoque-observacao">Observação</Label>
+                      <Input id="controleestoque-observacao"
                         type="text"
                         name="observacao"
                         placeholder="Ex: Contagem física mensal"
@@ -617,7 +617,7 @@ export default function ControleEstoqueCompleto({ empresaId }) {
               <CardTitle>Classificação ABC por Valor</CardTitle>
             </CardHeader>
             <CardContent className="p-0">
-              <Table>
+              <Table aria-label="Tabela de controle de estoque (4)">
                 <TableHeader>
                   <TableRow className="bg-slate-50">
                     <TableHead>Classe</TableHead>

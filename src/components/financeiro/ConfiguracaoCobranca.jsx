@@ -153,17 +153,17 @@ export default function ConfiguracaoCobranca({ empresas, windowMode = false }) {
                 <Checkbox
                   checked={config.ativo}
                   onCheckedChange={(v) => setConfig({ ...config, ativo: v })}
-                />
+                  aria-label="Ativar cobrança para esta empresa" />
                 <Label className="text-base font-semibold">Ativar cobrança para esta empresa</Label>
               </div>
 
               <div>
-                <Label>Provedor *</Label>
+                <Label htmlFor="configuracaocobr-provedor">Provedor *</Label>
                 <Select
                   value={config.provedor_cobranca}
                   onValueChange={(v) => setConfig({ ...config, provedor_cobranca: v })}
                 >
-                  <SelectTrigger className="mt-2">
+                  <SelectTrigger className="mt-2" id="configuracaocobr-provedor">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -183,8 +183,8 @@ export default function ConfiguracaoCobranca({ empresas, windowMode = false }) {
                 <>
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <Label>URL da API</Label>
-                      <Input
+                      <Label htmlFor="configuracaocobran-url-da-api">URL da API</Label>
+                      <Input id="configuracaocobran-url-da-api"
                         value={config.api_url}
                         onChange={(e) => setConfig({ ...config, api_url: e.target.value })}
                         placeholder="https://api.asaas.com/v3"
@@ -192,9 +192,9 @@ export default function ConfiguracaoCobranca({ empresas, windowMode = false }) {
                       />
                     </div>
                     <div>
-                      <Label>API Key</Label>
-                      <Input
-                        type="password"
+                      <Label htmlFor="configuracaocobran-api-key">API Key</Label>
+                      <Input id="configuracaocobran-api-key"
+                        type="password" autoComplete="off"
                         value={config.api_key}
                         onChange={(e) => setConfig({ ...config, api_key: e.target.value })}
                         placeholder="Sua chave de API"
@@ -204,11 +204,11 @@ export default function ConfiguracaoCobranca({ empresas, windowMode = false }) {
                   </div>
 
                   <div>
-                    <Label>ID da Conta no Provedor</Label>
-                    <Input
+                    <Label htmlFor="configuracaocobran-id-da-conta-no-provedor">ID da Conta no Provedor</Label>
+                    <Input id="configuracaocobran-id-da-conta-no-provedor"
                       value={config.conta_id}
                       onChange={(e) => setConfig({ ...config, conta_id: e.target.value })}
-                      placeholder="acc_xxx..."
+                      placeholder="acc_xxx…"
                       className="mt-2"
                     />
                   </div>
@@ -227,21 +227,21 @@ export default function ConfiguracaoCobranca({ empresas, windowMode = false }) {
                 <Checkbox
                   checked={config.habilitar_boleto}
                   onCheckedChange={(v) => setConfig({ ...config, habilitar_boleto: v })}
-                />
+                  aria-label="Boleto Bancário" />
                 <Label className="text-base">Boleto Bancário</Label>
               </div>
               <div className="flex items-center gap-3">
                 <Checkbox
                   checked={config.habilitar_pix}
                   onCheckedChange={(v) => setConfig({ ...config, habilitar_pix: v })}
-                />
+                  aria-label="PIX" />
                 <Label className="text-base">PIX</Label>
               </div>
               <div className="flex items-center gap-3">
                 <Checkbox
                   checked={config.habilitar_cartao}
                   onCheckedChange={(v) => setConfig({ ...config, habilitar_cartao: v })}
-                />
+                  aria-label="Cartão de Crédito" />
                 <Label className="text-base">Cartão de Crédito</Label>
               </div>
             </CardContent>
@@ -255,18 +255,18 @@ export default function ConfiguracaoCobranca({ empresas, windowMode = false }) {
             <CardContent className="p-6">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label>Dias até Vencimento</Label>
-                  <Input
-                    type="number"
+                  <Label htmlFor="configuracaocobran-dias-ate-vencimento">Dias até Vencimento</Label>
+                  <Input id="configuracaocobran-dias-ate-vencimento"
+                    type="number" inputMode="numeric"
                     value={config.dias_vencimento_padrao}
                     onChange={(e) => setConfig({ ...config, dias_vencimento_padrao: parseInt(e.target.value) })}
                     className="mt-2"
                   />
                 </div>
                 <div>
-                  <Label>Multa após Vencimento (%)</Label>
-                  <Input
-                    type="number"
+                  <Label htmlFor="configuracaocobran-multa-apos-vencimento">Multa após Vencimento (%)</Label>
+                  <Input id="configuracaocobran-multa-apos-vencimento"
+                    type="number" inputMode="decimal"
                     step="0.01"
                     value={config.multa_pos_vencimento_percent}
                     onChange={(e) => setConfig({ ...config, multa_pos_vencimento_percent: parseFloat(e.target.value) })}
@@ -274,9 +274,9 @@ export default function ConfiguracaoCobranca({ empresas, windowMode = false }) {
                   />
                 </div>
                 <div>
-                  <Label>Juros ao Dia (%)</Label>
-                  <Input
-                    type="number"
+                  <Label htmlFor="configuracaocobran-juros-ao-dia">Juros ao Dia (%)</Label>
+                  <Input id="configuracaocobran-juros-ao-dia"
+                    type="number" inputMode="decimal"
                     step="0.001"
                     value={config.juros_ao_dia_percent}
                     onChange={(e) => setConfig({ ...config, juros_ao_dia_percent: parseFloat(e.target.value) })}
@@ -284,9 +284,9 @@ export default function ConfiguracaoCobranca({ empresas, windowMode = false }) {
                   />
                 </div>
                 <div>
-                  <Label>Desconto Antecipação (%)</Label>
-                  <Input
-                    type="number"
+                  <Label htmlFor="configuracaocobran-desconto-antecipacao">Desconto Antecipação (%)</Label>
+                  <Input id="configuracaocobran-desconto-antecipacao"
+                    type="number" inputMode="decimal"
                     step="0.01"
                     value={config.desconto_antecipacao_percent}
                     onChange={(e) => setConfig({ ...config, desconto_antecipacao_percent: parseFloat(e.target.value) })}
@@ -306,12 +306,12 @@ export default function ConfiguracaoCobranca({ empresas, windowMode = false }) {
               <CardContent className="p-6">
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <Label>Tipo de Chave</Label>
+                    <Label htmlFor="configuracaocobr-tipo-de-chave">Tipo de Chave</Label>
                     <Select
                       value={config.pix_tipo}
                       onValueChange={(v) => setConfig({ ...config, pix_tipo: v })}
                     >
-                      <SelectTrigger className="mt-2">
+                      <SelectTrigger className="mt-2" id="configuracaocobr-tipo-de-chave">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -324,8 +324,8 @@ export default function ConfiguracaoCobranca({ empresas, windowMode = false }) {
                     </Select>
                   </div>
                   <div>
-                    <Label>Chave PIX</Label>
-                    <Input
+                    <Label htmlFor="configuracaocobran-chave-pix">Chave PIX</Label>
+                    <Input id="configuracaocobran-chave-pix"
                       value={config.pix_chave}
                       onChange={(e) => setConfig({ ...config, pix_chave: e.target.value })}
                       placeholder="00.000.000/0001-00"
@@ -344,8 +344,8 @@ export default function ConfiguracaoCobranca({ empresas, windowMode = false }) {
             </CardHeader>
             <CardContent className="p-6 space-y-4">
               <div>
-                <Label>Mensagem Boleto</Label>
-                <Textarea
+                <Label htmlFor="configuracaocobran-mensagem-boleto">Mensagem Boleto</Label>
+                <Textarea id="configuracaocobran-mensagem-boleto"
                   value={config.mensagem_padrao_boleto}
                   onChange={(e) => setConfig({ ...config, mensagem_padrao_boleto: e.target.value })}
                   rows={2}
@@ -353,8 +353,8 @@ export default function ConfiguracaoCobranca({ empresas, windowMode = false }) {
                 />
               </div>
               <div>
-                <Label>Mensagem PIX</Label>
-                <Textarea
+                <Label htmlFor="configuracaocobran-mensagem-pix">Mensagem PIX</Label>
+                <Textarea id="configuracaocobran-mensagem-pix"
                   value={config.mensagem_padrao_pix}
                   onChange={(e) => setConfig({ ...config, mensagem_padrao_pix: e.target.value })}
                   rows={2}
@@ -374,14 +374,14 @@ export default function ConfiguracaoCobranca({ empresas, windowMode = false }) {
                 <Checkbox
                   checked={config.enviar_email_automatico}
                   onCheckedChange={(v) => setConfig({ ...config, enviar_email_automatico: v })}
-                />
+                  aria-label="Enviar e-mail automaticamente ao gerar cobrança" />
                 <Label>Enviar e-mail automaticamente ao gerar cobrança</Label>
               </div>
               <div className="flex items-center gap-3">
                 <Checkbox
                   checked={config.enviar_whatsapp_automatico}
                   onCheckedChange={(v) => setConfig({ ...config, enviar_whatsapp_automatico: v })}
-                />
+                  aria-label="Enviar WhatsApp automaticamente ao gerar cobrança" />
                 <Label>Enviar WhatsApp automaticamente ao gerar cobrança</Label>
               </div>
             </CardContent>
@@ -397,7 +397,7 @@ export default function ConfiguracaoCobranca({ empresas, windowMode = false }) {
                     <Checkbox
                       checked={config.modo_simulacao}
                       onCheckedChange={(v) => setConfig({ ...config, modo_simulacao: v })}
-                    />
+                      aria-label="Modo Simulação" />
                     <Label className="font-semibold text-yellow-900">Modo Simulação</Label>
                   </div>
                   <p className="text-sm text-yellow-800">

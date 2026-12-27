@@ -89,8 +89,8 @@ export default function ConfiguracaoNotificacoes({ empresaId, grupoId }) {
     }
     if (!podeEditarNotificacoes) {
       toast({
-        title: 'Sem permissao',
-        description: 'Voce nao tem permissao para editar notificacoes.',
+        title: 'Sem permissão',
+        description: 'Você não tem permissão para editar notificacoes.',
         variant: 'destructive'
       });
       return;
@@ -160,8 +160,8 @@ export default function ConfiguracaoNotificacoes({ empresaId, grupoId }) {
     }
     if (!podeEditarNotificacoes) {
       toast({
-        title: 'Sem permissao',
-        description: 'Voce nao tem permissao para restaurar padroes.',
+        title: 'Sem permissão',
+        description: 'Você não tem permissão para restaurar padroes.',
         variant: 'destructive'
       });
       return;
@@ -204,7 +204,7 @@ export default function ConfiguracaoNotificacoes({ empresaId, grupoId }) {
   if (!podeVerNotificacoes) {
     return (
       <div className="w-full p-4 rounded-lg border border-slate-200 bg-slate-50 text-slate-700 text-sm">
-        Sem permissao para visualizar configuracao de notificacoes.
+        Sem permissão para visualizar configuracao de notificacoes.
       </div>
     );
   }
@@ -299,6 +299,7 @@ export default function ConfiguracaoNotificacoes({ empresaId, grupoId }) {
                           onCheckedChange={() => toggleRegra(regra.id)}
                           disabled={!contextoValido || !podeEditarNotificacoes}
                           data-action={`Notificacoes.${regra.id}.ativo`}
+                          aria-label={regra.nome}
                         />
                         <div>
                           <p className="font-semibold text-slate-900">{regra.nome}</p>

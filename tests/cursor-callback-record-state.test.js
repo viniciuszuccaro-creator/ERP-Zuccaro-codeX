@@ -1,3 +1,4 @@
+import {empresaFormPresentationRemainder} from './helpers/empresaFormPresentationRemainder.js';
 import { organizacionalSourceForPath } from './helpers/organizacionalRemainder.js';
 const readOrganizacionalSource = (file, ...args) => organizacionalSourceForPath(file, fs.readFileSync(file, ...args));
 import test from 'node:test';
@@ -68,10 +69,110 @@ test('actual shared hook switches identity before effects, resets new records, p
   assert.equal(h.render({ nome: '' }, 'new:company-b')[0].nome, 'New company');
 });
 
+// Reviewed copy and GrupoEmpresarial presentation; surrounding permission and save code remain checked.
+const reviewedFormPresentation = {
+  ApiExterna: [
+    ["alert('Sem permissão para salvar APIs externas.');", "alert('Sem permissao para salvar APIs externas.');"],
+  ],
+  ChatbotCanal: [
+    ["alert('Sem permissão para salvar canais de chatbot.');", "alert('Sem permissao para salvar canais de chatbot.');"],
+  ],
+  ChatbotIntent: [
+    ["alert('Sem permissão para salvar intents do chatbot.');", "alert('Sem permissao para salvar intents do chatbot.');"],
+  ],
+  ConfiguracaoIntegracao: [
+    ["alert(dadosIniciais?.id ? \"Sem permissão para editar integracoes.\" : \"Sem permissão para criar integracoes.\");", "alert(dadosIniciais?.id ? \"Sem permissao para editar integracoes.\" : \"Sem permissao para criar integracoes.\");"],
+    ["alert(\"Empresa obrigatória para configuração de marketplace.\");", "alert(\"Empresa obrigatoria para configuracao de marketplace.\");"],
+    ["alert(\"Nome da integração ou marketplace é obrigatório\");", "alert(\"Nome da integracao ou marketplace e obrigatorio\");"],
+  ],
+  ConfiguracaoWhatsApp: [
+    ["alert(dadosIniciais?.id ? \"Sem permissão para editar configuracao do WhatsApp.\" : \"Sem permissão para criar configuracao do WhatsApp.\");", "alert(dadosIniciais?.id ? \"Sem permissao para editar configuracao do WhatsApp.\" : \"Sem permissao para criar configuracao do WhatsApp.\");"],
+    ["alert(\"Provedor e número do WhatsApp são obrigatórios.\");", "alert(\"Provedor e numero do WhatsApp sao obrigatorios.\");"],
+  ],
+  EventoNotificacao: [
+    ["alert('Sem permissão para salvar eventos/notificações.');", "alert('Sem permissao para salvar eventos/notificacoes.');"],
+  ],
+  GatewayPagamento: [
+    ["alert('Sem permissão para salvar gateways de pagamento.');", "alert('Sem permissao para salvar gateways de pagamento.');"],
+  ],
+  ParametroCaixaDiario: [
+    ["alert('Sem permissão para salvar parâmetros do caixa diário.');", "alert('Sem permissao para salvar parametros do caixa diario.');"],
+  ],
+  ParametroConciliacaoBancaria: [
+    ["alert('Sem permissão para salvar parâmetros de conciliação bancária.');", "alert('Sem permissao para salvar parametros de conciliacao bancaria.');"],
+  ],
+  ParametroPortalCliente: [
+    ["alert('Sem permissão para salvar parâmetros do portal do cliente.');", "alert('Sem permissao para salvar parametros do portal do cliente.');"],
+  ],
+  ParametroRecebimentoNFe: [
+    ["alert('Sem permissão para salvar parâmetros de recebimento de NF-e.');", "alert('Sem permissao para salvar parametros de recebimento de NF-e.');"],
+  ],
+  ParametroRoteirizacao: [
+    ["alert('Sem permissão para salvar parâmetros de roteirização.');", "alert('Sem permissao para salvar parametros de roteirizacao.');"],
+  ],
+  TabelaPreco: [
+    ["alert(dadosIniciais?.id ? 'Sem permissão para editar tabela de preco.' : 'Sem permissão para criar tabela de preco.');", "alert(dadosIniciais?.id ? 'Sem permissao para editar tabela de preco.' : 'Sem permissao para criar tabela de preco.');"],
+    ["alert('Preencha os campos obrigatórios');", "alert('Preencha os campos obrigatorios');"],
+  ],
+  CadastroFiscal: [
+    ["alert(dadosIniciais?.id ? 'Sem permissão para editar cadastro fiscal.' : 'Sem permissão para criar cadastro fiscal.');", "alert(dadosIniciais?.id ? 'Sem permissao para editar cadastro fiscal.' : 'Sem permissao para criar cadastro fiscal.');"],
+    ["alert('Preencha os campos obrigatórios');", "alert('Preencha os campos obrigatorios');"],
+  ],
+  GrupoEmpresarial: [
+    [
+      "    if (!podeSalvar) {\n      alert(dadosIniciais?.id ? \"Sem permissão para editar grupo empresarial.\" : \"Sem permissão para criar grupo empresarial.\");\n      return;",
+      "    if (!podeSalvar) {\n      alert(dadosIniciais?.id ? \"Sem permissao para editar grupo empresarial.\" : \"Sem permissao para criar grupo empresarial.\");\n      return;",
+    ],
+    [
+      "    if (!podeExcluir) {\n      alert(\"Sem permissão para excluir grupo empresarial.\");\n      return;",
+      "    if (!podeExcluir) {\n      alert(\"Sem permissao para excluir grupo empresarial.\");\n      return;",
+    ],
+    [
+      "    if (!podeEditar) {\n      alert(\"Sem permissão para alterar status do grupo empresarial.\");\n      return;",
+      "    if (!podeEditar) {\n      alert(\"Sem permissao para alterar status do grupo empresarial.\");\n      return;",
+    ],
+    [
+      "      <div>\n        <Label htmlFor=\"grupoempresarial-nome-do-grupo\">Nome do Grupo *</Label>\n        <Input id=\"grupoempresarial-nome-do-grupo\" value={formData.nome} onChange={(e) => setFormData({ ...formData, nome: e.target.value })} placeholder=\"Ex.: Grupo CPA…\" disabled={!podeSalvar} data-permission=\"Cadastros.Organizacional.editar\" data-action=\"editar-nome-grupo\" data-sensitive />\n      </div>",
+      "      <div>\n        <Label>Nome do Grupo *</Label>\n        <Input value={formData.nome} onChange={(e) => setFormData({ ...formData, nome: e.target.value })} placeholder=\"Ex: Grupo CPA\" disabled={!podeSalvar} data-permission=\"Cadastros.Organizacional.editar\" data-action=\"editar-nome-grupo\" data-sensitive />\n      </div>",
+    ],
+    [
+      "      <div>\n        <Label htmlFor=\"grupoempresarial-descricao\">Descrição</Label>\n        <Textarea id=\"grupoempresarial-descricao\" value={formData.descricao || \"\"} onChange={(e) => setFormData({ ...formData, descricao: e.target.value })} placeholder=\"Descrição do grupo empresarial…\" rows={2} disabled={!podeSalvar} data-permission=\"Cadastros.Organizacional.editar\" data-action=\"editar-descricao-grupo\" data-sensitive />\n      </div>",
+      "      <div>\n        <Label>Descricao</Label>\n        <Textarea value={formData.descricao || \"\"} onChange={(e) => setFormData({ ...formData, descricao: e.target.value })} placeholder=\"Descricao do grupo empresarial...\" rows={2} disabled={!podeSalvar} data-permission=\"Cadastros.Organizacional.editar\" data-action=\"editar-descricao-grupo\" data-sensitive />\n      </div>",
+    ],
+    [
+      "        <div>\n          <Label htmlFor=\"grupoempresarial-cnpj-do-grupo\">CNPJ do Grupo</Label>\n          <Input id=\"grupoempresarial-cnpj-do-grupo\" value={formData.cnpj || \"\"} onChange={(e) => setFormData({ ...formData, cnpj: e.target.value })} placeholder=\"00.000.000/0001-00…\" disabled={!podeSalvar} data-permission=\"Cadastros.Organizacional.editar\" data-action=\"editar-cnpj-grupo\" data-sensitive />\n        </div>",
+      "        <div>\n          <Label>CNPJ do Grupo</Label>\n          <Input value={formData.cnpj || \"\"} onChange={(e) => setFormData({ ...formData, cnpj: e.target.value })} placeholder=\"00.000.000/0001-00\" disabled={!podeSalvar} data-permission=\"Cadastros.Organizacional.editar\" data-action=\"editar-cnpj-grupo\" data-sensitive />\n        </div>",
+    ],
+    [
+      "        <div>\n          <Label htmlFor=\"grupoempresarial-inscricao-estadual\">Inscricao Estadual</Label>\n          <Input id=\"grupoempresarial-inscricao-estadual\" value={formData.inscricao_estadual || ''} onChange={(e) => setFormData({ ...formData, inscricao_estadual: e.target.value })} disabled={!podeEditarIE} data-permission={isHttpBackendMode ? 'Fiscal.tabelas_fiscais.editar' : 'Cadastros.Organizacional.editar'} data-action=\"editar-inscricao-grupo\" data-sensitive />\n        </div>",
+      "        <div>\n          <Label>Inscricao Estadual</Label>\n          <Input value={formData.inscricao_estadual || ''} onChange={(e) => setFormData({ ...formData, inscricao_estadual: e.target.value })} disabled={!podeEditarIE} data-permission={isHttpBackendMode ? 'Fiscal.tabelas_fiscais.editar' : 'Cadastros.Organizacional.editar'} data-action=\"editar-inscricao-grupo\" data-sensitive />\n        </div>",
+    ],
+    [
+      "        </div>\n        <Switch checked={formData.governanca_consolidada} onCheckedChange={(v) => setFormData({ ...formData, governanca_consolidada: v })} disabled={!podeSalvar || isHttpBackendMode} data-permission=\"Cadastros.GrupoEmpresarial.governanca\" data-action=\"alternar-governanca-grupo\" data-sensitive aria-label=\"Governanca Consolidada\" />\n      </div>",
+      "        </div>\n        <Switch checked={formData.governanca_consolidada} onCheckedChange={(v) => setFormData({ ...formData, governanca_consolidada: v })} disabled={!podeSalvar || isHttpBackendMode} data-permission=\"Cadastros.GrupoEmpresarial.governanca\" data-action=\"alternar-governanca-grupo\" data-sensitive />\n      </div>",
+    ],
+  ],
+  Usuario: [
+    ["alert(dadosIniciais?.id ? 'Sem permissão para editar usuarios.' : 'Sem permissão para convidar usuarios.');", "alert(dadosIniciais?.id ? 'Sem permissao para editar usuarios.' : 'Sem permissao para convidar usuarios.');"],
+  ],
+  ConfiguracaoBoletos: [
+    ["alert(dadosIniciais?.id ? \"Sem permissão para editar configuracao de boletos.\" : \"Sem permissão para criar configuracao de boletos.\");", "alert(dadosIniciais?.id ? \"Sem permissao para editar configuracao de boletos.\" : \"Sem permissao para criar configuracao de boletos.\");"],
+    ["alert(\"Provedor e API Key são obrigatórios.\");", "alert(\"Provedor e API Key sao obrigatorios.\");"],
+  ],
+  Webhook: [
+    ["alert('Sem permissão para salvar webhooks.');", "alert('Sem permissao para salvar webhooks.');"],
+  ],
+};
+
 for (const name of names) test(`${name}: unchanged save, permission, fields and defaults; scoped reopen identity`, () => {
   const file = `src/components/cadastros/${name}Form.jsx`;
   // #353: CodigoField autorizado em RotaPadrao/TabelaPreco — remainder restaura pin e36231b3.
-  const after = parse(file, cadastroCodigoRegistroRemainder(file, readOrganizacionalSource(file, 'utf8')));
+  let source = fs.readFileSync(file, 'utf8');
+  for (const [current, previous] of reviewedFormPresentation[name] || []) {
+    assert.equal(source.split(current).length, 2, current);
+    source = source.replace(current, () => previous);
+  }
+  const after = parse(file, cadastroCodigoRegistroRemainder(file, organizacionalSourceForPath(file, source)));
   const before = parse(file, execFileSync('git', ['show', `e36231b3a7e546aa9fd2529abb8d5edb61d8189c:${file}`], { encoding: 'utf8' }));
   const declarations = tree => find(tree, node => ts.isVariableDeclaration(node)
     && /^(handle|buildPayload|pode|contextoValido|groupId|dadosIniciais)/.test(node.name.getText(tree))).map(node => node.getText(tree));
@@ -225,12 +326,42 @@ test('Colaborador retains legacy-code permission and all save/status/delete hand
   assert.equal(state(after).initializer.expression.getText(after), 'useCadastroRecordState');
 });
 
+const reviewedPayloadFormPresentation = {
+  "cadastros/EmpresaFormCompleto.jsx": [
+    ["toast.error('Seu perfil não permite editar empresas.');", "toast.error('Seu perfil nao permite editar empresas.');"],
+    ["toast.error('Seu perfil não permite criar empresas.');", "toast.error('Seu perfil nao permite criar empresas.');"],
+    ["toast.error('Preencha Razão Social e CNPJ');", "toast.error('Preencha Razao Social e CNPJ');"],
+    ["toast.error('Seu perfil não permite excluir empresas.');", "toast.error('Seu perfil nao permite excluir empresas.');"],
+    ["toast.error('Seu perfil não permite alterar status de empresas.');", "toast.error('Seu perfil nao permite alterar status de empresas.');"],
+  ],
+  "cadastros/TransportadoraForm.jsx": [
+    ["toast({ title: \"Seu perfil não permite editar transportadoras.\", variant: \"destructive\" });", "toast({ title: \"Seu perfil nao permite editar transportadoras.\", variant: \"destructive\" });"],
+    ["toast({ title: \"Seu perfil não permite criar transportadoras.\", variant: \"destructive\" });", "toast({ title: \"Seu perfil nao permite criar transportadoras.\", variant: \"destructive\" });"],
+    ["toast({ title: \"Seu perfil não permite excluir transportadoras.\", variant: \"destructive\" });", "toast({ title: \"Seu perfil nao permite excluir transportadoras.\", variant: \"destructive\" });"],
+  ],
+  "cadastros/ProdutoForm.jsx": [
+    ["toast.error(dadosIniciais?.id ? \"Sem permissão para editar produtos.\" : \"Sem permissão para criar produtos.\");", "toast.error(dadosIniciais?.id ? \"Sem permissao para editar produtos.\" : \"Sem permissao para criar produtos.\");"],
+    ["toast.error(\"Descrição do produto é obrigatória.\");", "toast.error(\"Descricao do produto e obrigatoria.\");"],
+  ],
+  "cadastros/TabelaPrecoFormCompleto.jsx": [
+    ["toast.error('Seu perfil não permite excluir tabelas de preço');", "toast.error('Seu perfil nao permite excluir tabelas de preco');"],
+    ["toast.error('Selecione um grupo ou empresa antes de salvar a tabela de preço');", "toast.error('Selecione um grupo ou empresa antes de salvar a tabela de preco');"],
+    ["toast.error('Seu perfil não permite salvar tabelas de preço');", "toast.error('Seu perfil nao permite salvar tabelas de preco');"],
+  ],
+};
+
 for (const file of ['cadastros/EmpresaForm.jsx', 'cadastros/EmpresaFormCompleto.jsx',
   'cadastros/TransportadoraForm.jsx', 'cadastros/ProdutoForm.jsx',
   'comercial/ClienteFormCompleto.jsx', 'cadastros/TabelaPrecoFormCompleto.jsx']) {
   test(`${file}: retained payload owner, validators, complete initializer and permissions`, () => {
     const path = 'src/components/' + file;
-    const after = parse(path, iaResponseValidationRemainder(path, readOrganizacionalSource(path, 'utf8')));
+    let source = fs.readFileSync(path, 'utf8');
+    if (file === 'cadastros/EmpresaForm.jsx') source = empresaFormPresentationRemainder(source);
+    for (const [current, previous] of reviewedPayloadFormPresentation[file] || []) {
+      assert.equal(source.split(current).length, 2, current);
+      source = source.replace(current, () => previous);
+    }
+    const after = parse(path, iaResponseValidationRemainder(path, organizacionalSourceForPath(path, source)));
     const before = parse(path, execFileSync('git', ['show', `e36231b3a7e546aa9fd2529abb8d5edb61d8189c:${path}`], { encoding: 'utf8' }));
     const contract = tree => find(tree, node => ts.isVariableDeclaration(node)
       && /^(handle|buildPayload|pode|contextoValido|groupId|saveBlocked|permissao|schema)/.test(node.name.getText(tree)))
@@ -305,7 +436,7 @@ test('Cliente adapters normalize actual aliases with primary precedence and no p
 
 test('Empresa reopen without validity metadata clears the previous expiry warning without a certificate fixture', () => {
   const path = 'src/components/cadastros/EmpresaForm.jsx';
-  const tree = parse(path, readOrganizacionalSource(path, 'utf8'));
+  const tree = parse(path, fs.readFileSync(path, 'utf8'));
   const effect = find(tree, node => ts.isCallExpression(node) && node.expression.getText(tree) === 'useEffect'
     && node.arguments[0].getText(tree).includes('setAlertaCertificado'))[0];
   let alert = { tipo: 'error' };

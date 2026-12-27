@@ -145,6 +145,7 @@ export default function AcoesRapidasGlobal() {
           className="bg-blue-600 hover:bg-blue-700 shadow-md"
           data-action="acoes-rapidas-novo"
           data-context-required="group-or-company"
+          aria-label="Ações rápidas — Novo registro"
         >
           <Plus className="w-4 h-4 mr-2" />
           Novo

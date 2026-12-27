@@ -36,7 +36,7 @@ const escapeHtml = (value) => sanitizeCell(value)
 export default function ExportMenu({
   data,
   fileName = "relatorio",
-  title = "Relatorio",
+  title = "Relatório",
   module = "Sistema",
   section = "Exportacao",
   disabled = false,
@@ -85,11 +85,11 @@ export default function ExportMenu({
         formato,
         sucesso: false
       });
-      alert("Selecione grupo/empresa e confirme permissao para exportar.");
+      alert("Selecione grupo/empresa e confirme permissão para exportar.");
       return false;
     }
     if (!safeData.length) {
-      alert("Nao ha dados para exportar");
+      alert("Não há dados para exportar");
       return false;
     }
     if (typeof onBeforeExport === "function") {
@@ -165,7 +165,7 @@ export default function ExportMenu({
 
     const printWindow = window.open("", "", "height=600,width=800");
     if (!printWindow) {
-      alert("Nao foi possivel abrir a janela de impressao.");
+      alert("Não foi possível abrir a janela de impressão.");
       return;
     }
     printWindow.document.write(htmlTable);
@@ -178,18 +178,26 @@ export default function ExportMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" size="sm" disabled={blocked} data-action={`${section}.exportar`} data-context-required="group-or-company" data-sensitive="true">
-          <Download className="w-4 h-4 mr-2" />
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={blocked}
+          aria-label={`Exportar ${title}`}
+          data-action={`${section}.exportar`}
+          data-context-required="group-or-company"
+          data-sensitive="true"
+        >
+          <Download className="w-4 h-4 mr-2" aria-hidden />
           Exportar
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent>
         <DropdownMenuItem onClick={exportToExcel} disabled={blocked}>
-          <FileSpreadsheet className="w-4 h-4 mr-2 text-green-600" />
+          <FileSpreadsheet className="w-4 h-4 mr-2 text-green-600" aria-hidden />
           Exportar Excel (CSV)
         </DropdownMenuItem>
         <DropdownMenuItem onClick={exportToPDF} disabled={blocked}>
-          <FileText className="w-4 h-4 mr-2 text-red-600" />
+          <FileText className="w-4 h-4 mr-2 text-red-600" aria-hidden />
           Exportar PDF (Imprimir)
         </DropdownMenuItem>
       </DropdownMenuContent>
