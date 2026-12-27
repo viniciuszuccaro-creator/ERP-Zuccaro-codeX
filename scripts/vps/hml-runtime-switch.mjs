@@ -91,6 +91,7 @@ export async function executeRuntimeSwitch(operation, plan, host) {
       rehearsal.healthOk === true && rehearsal.databaseOk === true &&
       services.every(service => aliases[service].every(alias => rehearsal.aliases?.[service]?.includes(alias))), 'HML_REHEARSAL_REQUIRED');
 
+    await host.prepareSwitch?.();
     try {
       await host.activate('api', candidate, aliases.api);
       await host.activate('web', candidate, aliases.web);
