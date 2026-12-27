@@ -87,10 +87,14 @@ test('sistema/backup e sistema/monitoramento renderizam em Chrome real', async (
     res.end('<!doctype html><html><body><div id="root"></div><script type="module" src="/bundle.js"></script></body></html>');
   });
 
+  const chromeBin = process.env.CHROME_BIN
+    || ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser', 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'].find((p) => fs.existsSync(p))
+    || 'google-chrome';
+
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const { port } = server.address();
   try {
-    const { stdout } = await execFileAsync('/usr/bin/google-chrome', [
+    const { stdout } = await execFileAsync(chromeBin, [
       '--headless',
       '--no-sandbox',
       '--disable-gpu',
