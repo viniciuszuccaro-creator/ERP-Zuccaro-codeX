@@ -93,8 +93,10 @@ test('sistema/seguranca, useI18n, CheckupRelatorio e Guards renderizam em Chrome
 
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const { port } = server.address();
+  const chromeBin = process.env.CHROME_BIN || ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser', 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'].find((candidate) => fs.existsSync(candidate));
+  assert.ok(chromeBin, 'Chrome/Chromium binary not found; set CHROME_BIN to run browser test');
   try {
-    const { stdout } = await execFileAsync('/usr/bin/google-chrome', [
+    const { stdout } = await execFileAsync(chromeBin, [
       '--headless',
       '--no-sandbox',
       '--disable-gpu',
