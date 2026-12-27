@@ -1,6 +1,7 @@
 -- Proposta para ensaio isolado. O provisionamento precisa registrar a identidade
 -- antes de criar um perfil. Os IDs de profiles e as referências são preservados.
 BEGIN;
+SET LOCAL row_security = off;
 
 LOCK TABLE profiles IN ACCESS EXCLUSIVE MODE;
 
