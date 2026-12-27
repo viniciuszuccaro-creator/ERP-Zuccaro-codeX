@@ -164,6 +164,16 @@ Movimento, vencimento e baixa usam a data civil obtida somando os dias da origem
 
 O HD Externo gera o recibo a partir do SCI isolado. O Codex prepara a prévia a partir do relatório e dos eventos conciliados. Uma parcela exibida em mais de uma exportação deve ser vinculada à mesma obrigação quando houver prova de identidade. A carga fica pendente até a conciliação das diferenças e a decisão de escrita aplicável.
 
+### Executar a prévia de Contas a Receber
+
+Financeiro registra o corte transacional com hora, fuso e marcador de origem no recibo privado. Para cada estabelecimento e modalidade, prepara um arquivo de escopo aprovado com `empresa`, `modalidade` e `corte` (data civil ISO). O arquivo de extrato usa o mesmo escopo e inclui `relatorio`, `filtros`, `parcelas`, `eventos` e `totais`. Os valores monetários são inteiros em centavos. O corte e os valores devem vir da posição oficial do SCI. Conserve os códigos nativos como texto.
+
+```sh
+node scripts/legado/sci-receivables-preview.mjs "/caminho/privado/escopo.json" "/caminho/privado/extrato.json"
+```
+
+O código de saída `0` indica que a prévia conciliou. O código `1` indica divergência de saldo ou totais. O código `2` indica entrada inválida ou falha de consistência que impede a comparação. Registre o SHA do executor, a identificação sanitizada do recorte e o resumo de cada execução. Os arquivos de entrada permanecem no canal privado. O resultado registra `executavel: false` e serve à revisão do lote antes da decisão de carga.
+
 ### Conciliação de Clientes — 08/12/2026
 
 - **Identidade EXETPS:** os 22.895 códigos literais do export `ae900bee` foram localizados no mesmo Grupo, com 17.472 em mestres ativos e 5.423 na fila de revisão/histórico, sem sobreposição. Preservar os zeros à esquerda e evitar reaplicar as duas populações. A promoção da fila, os vínculos Cliente–Empresa e a finalidade cadastral dependem de prova nativa. [Recibo](HANDOFF_ATUAL.md).
