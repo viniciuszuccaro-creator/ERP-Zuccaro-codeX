@@ -15,6 +15,7 @@ test('access membership reads enforce company scope, permission and pagination',
   const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
   const group = id(1);
   const company = id(2);
+  const secondCompany = id(3);
   const actor = id(10);
   await pg.exec(`
     CREATE TABLE profiles (
@@ -23,9 +24,10 @@ test('access membership reads enforce company scope, permission and pagination',
     INSERT INTO profiles VALUES
       ('${actor}', '${group}', '${company}', 'Actor', 'user', true, '{"Sistema":{"Controle de Acesso":["visualizar"]}}'),
       ('${id(11)}', '${group}', NULL, 'Group', 'user', true, '{}'),
-      ('${id(12)}', '${group}', '${id(3)}', 'Other company', 'user', true, '{}'),
+      ('${id(12)}', '${group}', '${secondCompany}', 'Other company', 'user', true, '{}'),
       ('${id(13)}', '${id(4)}', NULL, 'Other group', 'user', true, '{}'),
-      ('${id(14)}', '${group}', '${company}', 'Denied', 'user', true, '{"*":["visualizar"]}');
+      ('${id(14)}', '${group}', '${company}', 'Denied', 'user', true, '{"*":["visualizar"]}'),
+      ('${id(15)}', '${group}', NULL, 'Group administrator', 'admin', true, '{"Sistema":{"Controle de Acesso":["visualizar"]}}');
   `);
   const db: DbClient = {
     async query<T extends QueryResultRow>(sql: string, params?: unknown[]) {
@@ -36,11 +38,13 @@ test('access membership reads enforce company scope, permission and pagination',
     async close() {},
   };
   const app = express();
+  let activeCompany: string | undefined = company;
+  let activeActor = actor;
   app.use((req, _res, next) => {
     req.groupId = group;
-    req.empresaId = company;
-    req.scopeType = 'empresa';
-    req.actorId = req.header('x-test-denied') ? id(14) : actor;
+    req.empresaId = activeCompany;
+    req.scopeType = activeCompany ? 'empresa' : 'grupo';
+    req.actorId = req.header('x-test-denied') ? id(14) : activeActor;
     req.authVerified = req.header('x-test-verified') === 'yes';
     next();
   });
@@ -64,9 +68,28 @@ test('access membership reads enforce company scope, permission and pagination',
   assert.equal(page.meta.nextCursor, actor);
   const next = await fetch(endpoint + '?after=' + page.meta.nextCursor, { headers });
   const remainder = await next.json();
-  assert.deepEqual(remainder.data.map((row: { id: string }) => row.id), [id(11), id(14)]);
+  assert.deepEqual(remainder.data.map((row: { id: string }) => row.id), [id(11), id(14), id(15)]);
   assert.equal(remainder.meta.nextCursor, null);
 
+  activeCompany = secondCompany;
+  assert.equal((await fetch(endpoint, { headers })).status, 403);
+  activeCompany = undefined;
+  assert.equal((await fetch(endpoint, { headers })).status, 403);
+
+  activeActor = id(15);
+  const groupResponse = await fetch(endpoint, { headers });
+  assert.equal(groupResponse.status, 200);
+  assert.deepEqual((await groupResponse.json()).data.map((row: { id: string }) => row.id),
+    [actor, id(11), id(12), id(14), id(15)]);
+
+  activeCompany = secondCompany;
+  const companyResponse = await fetch(endpoint, { headers });
+  assert.equal(companyResponse.status, 200);
+  assert.deepEqual((await companyResponse.json()).data.map((row: { id: string }) => row.id),
+    [id(11), id(12), id(15)]);
+
+  activeCompany = company;
+  activeActor = actor;
   await pg.query("UPDATE profiles SET permissoes = '{}' WHERE id = $1", [actor]);
   const revoked = await fetch(endpoint + '?after=' + page.meta.nextCursor, { headers });
   assert.equal(revoked.status, 403);
