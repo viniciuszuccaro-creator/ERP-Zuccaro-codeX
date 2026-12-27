@@ -468,3 +468,20 @@ test('prévia de pedidos históricos mantém NF separada e usa a chave original'
   assert.notEqual(semNota.chave_idempotente_migracao,
     mapLegadoRowToCanonicalStub({ ...row, codigo_legado: '0002' }, options).chave_idempotente_migracao);
 });
+
+test('prévia de pedido separa estabelecimentos e retém registros sem destino para revisão', () => {
+  const row = { codigo_legado: '0001', numero_pedido: '000007', numero_nf: '999999' };
+  const options = { entidade: 'pedido', groupId: 'g1' };
+  const cpa = mapLegadoRowToCanonicalStub(row, { ...options, empresaId: 'e1' });
+  const grupoCpa = mapLegadoRowToCanonicalStub(row, { ...options, empresaId: 'e3' });
+  const semDestino = mapLegadoRowToCanonicalStub(row, options);
+  assert.notEqual(cpa.chave_idempotente_migracao, grupoCpa.chave_idempotente_migracao);
+  assert.equal(cpa.numero_nf, null);
+  assert.equal(cpa.numero_nf_origem, '999999');
+  assert.equal(semDestino.quarentena, true);
+  assert.ok(semDestino.quarentena_motivos.includes('pedido_estabelecimento_ausente'));
+  assert.throws(() => mapLegadoRowToCanonicalStub(
+    { ...row, codigo_legado: '', empresa_id: 'e1' },
+    { ...options, empresaId: 'e1' },
+  ));
+});
