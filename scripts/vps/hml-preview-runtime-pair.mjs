@@ -63,8 +63,8 @@ export async function withVerifiedRuntimePair(candidateTar, rollbackZip, inspect
     return await inspect({
       status: 'PACKAGE_PAIR_VERIFIED',
       temporaryArchiveBytes: fs.statSync(candidateCopy).size + fs.statSync(rollbackCopy).size + bytes.length,
-      candidate: inspectRuntime(candidateCopy, path.join(workspace, 'candidate'), candidate.sha),
-      rollback: inspectRuntime(rollbackTar, path.join(workspace, 'rollback'), rollback.sha),
+      candidate: { ...inspectRuntime(candidateCopy, path.join(workspace, 'candidate'), candidate.sha), archiveSha256: candidate.archiveSha256 },
+      rollback: { ...inspectRuntime(rollbackTar, path.join(workspace, 'rollback'), rollback.sha), archiveSha256: rollback.archiveSha256 },
     }, workspace);
   } finally {
     fs.rmSync(workspace, { recursive: true, force: true });
