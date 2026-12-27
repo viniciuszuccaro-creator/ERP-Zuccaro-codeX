@@ -10,11 +10,11 @@ function fixture() {
     candidateDigest: 'b849388fd3121c0ecaaf470fbe8bf5889d4b26f623d8b53022ffc1fbc0c043dc',
     rollbackDigest: 'a'.repeat(64),
     backupDigest: 'b'.repeat(64),
-    aliases: ['erp-api'],
+    aliases: { api: ['erp-api'], web: ['erp-web'] },
   };
   const observed = {
     ...plan, environment: 'TESTE', capacityOk: true, healthOk: true, databaseOk: true,
-    apiSha: plan.rollbackSha, webSha: plan.rollbackSha, aliases: ['erp-api', 'proxy-local'],
+    apiSha: plan.rollbackSha, webSha: plan.rollbackSha, aliases: { api: ['erp-api', 'api-local'], web: ['erp-web', 'web-local'] },
   };
   const actions = [];
   const host = {
@@ -25,12 +25,12 @@ function fixture() {
     activate: async (service, sha, aliases) => {
       actions.push('activate:' + service);
       observed[service + 'Sha'] = sha;
-      observed.aliases = aliases;
+      observed.aliases = { ...observed.aliases, [service]: aliases };
     },
     restore: async (service, sha, aliases) => {
       actions.push('restore:' + service);
       observed[service + 'Sha'] = sha;
-      observed.aliases = aliases;
+      observed.aliases = { ...observed.aliases, [service]: aliases };
       observed.healthOk = true;
     },
   };
@@ -74,7 +74,7 @@ for (const failure of ['api', 'web', 'health']) {
     assert.deepEqual(actions.slice(-2), ['restore:api', 'restore:web']);
     assert.equal(observed.apiSha, plan.rollbackSha);
     assert.equal(observed.webSha, plan.rollbackSha);
-    assert.deepEqual(observed.aliases, ['erp-api', 'proxy-local']);
+    assert.deepEqual(observed.aliases, { api: ['erp-api', 'api-local'], web: ['erp-web', 'web-local'] });
   });
 }
 
@@ -84,7 +84,7 @@ test('troca e retorno explícito preservam aliases e marcadores', async () => {
   assert.equal(observed.apiSha, plan.candidateSha);
   assert.equal(observed.webSha, plan.candidateSha);
   assert.equal((await executeRuntimeSwitch('rollback', plan, host)).sha, plan.rollbackSha);
-  assert.deepEqual(observed.aliases, ['erp-api', 'proxy-local']);
+  assert.deepEqual(observed.aliases, { api: ['erp-api', 'api-local'], web: ['erp-web', 'web-local'] });
 });
 
 test('retorno explícito recusa revisão fora da janela', async () => {
@@ -110,4 +110,11 @@ test('falha no retorno da API ainda tenta recuperar a web', async () => {
   assert.equal(actions.at(-1), 'restore:web');
   assert.equal(observed.apiSha, plan.candidateSha);
   assert.equal(observed.webSha, plan.rollbackSha);
+});
+
+test('recusa erp-api no contêiner web antes da troca', async () => {
+  const { plan, observed, actions, host } = fixture();
+  observed.aliases.web = ['erp-web', 'erp-api'];
+  await assert.rejects(executeRuntimeSwitch('switch', plan, host), /HML_ALIAS_PLAN/);
+  assert.deepEqual(actions, []);
 });
