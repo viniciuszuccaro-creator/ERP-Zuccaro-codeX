@@ -473,14 +473,14 @@ export default function Dashboard({ aggregateOverride = null } = {}) {
   const { data: previsoesIA = {}, isLoading: loadingPrevIA } = useQuery({
     queryKey: ['iaPrevEstoque14', ...contextQueryKey, periodo],
     queryFn: async () => {
-      if (!hasContextoAtivo) return { previsoes: [] };
+      if (!hasContextoAtivo) return null;
       const filtros = getFiltroContexto('empresa_id', true);
       const res = await base44.functions.invoke('iaFinanceAnomalyScan', {
         filtros,
         previsao_estoque: { enabled: true, horizon_days: 14 },
         agente: 'estoque',
       });
-      return res?.data || { previsoes: [] };
+      return res?.data ?? null;
     },
     staleTime: 120000,
     enabled: Boolean(canSeeEstoque && hasContextoAtivo)
@@ -489,14 +489,14 @@ export default function Dashboard({ aggregateOverride = null } = {}) {
   const { data: previsoesIA30 = {} } = useQuery({
     queryKey: ['iaPrevEstoque30', ...contextQueryKey, periodo],
     queryFn: async () => {
-      if (!hasContextoAtivo) return { previsoes: [] };
+      if (!hasContextoAtivo) return null;
       const filtros = getFiltroContexto('empresa_id', true);
       const res = await base44.functions.invoke('iaFinanceAnomalyScan', {
         filtros,
         previsao_estoque: { enabled: true, horizon_days: 30 },
         agente: 'estoque',
       });
-      return res?.data || { previsoes: [] };
+      return res?.data ?? null;
     },
     staleTime: 120000,
     enabled: Boolean(canSeeEstoque && hasContextoAtivo)
@@ -505,10 +505,10 @@ export default function Dashboard({ aggregateOverride = null } = {}) {
   const { data: anomaliasIA = {}, isLoading: loadingAnomIA } = useQuery({
     queryKey: ['iaAnomaliasFinanceiro', ...contextQueryKey],
     queryFn: async () => {
-      if (!hasContextoAtivo) return { details: [] };
+      if (!hasContextoAtivo) return null;
       const filtros = getFiltroContexto('empresa_id', true);
       const res = await base44.functions.invoke('iaFinanceAnomalyScan', { filtros, agente: 'financeiro' });
-      return res?.data || { details: [] };
+      return res?.data ?? null;
     },
     staleTime: 120000,
     enabled: Boolean(canSeeFinanceiro && hasContextoAtivo)
@@ -1268,7 +1268,10 @@ export default function Dashboard({ aggregateOverride = null } = {}) {
                   <div className="h-10 rounded-md bg-slate-100 animate-pulse" />
                 ) : (
                   (() => {
-                    const list = anomaliasIA?.details || [];
+                    if (!Array.isArray(anomaliasIA?.details)) {
+                      return <p className="text-sm text-slate-600" role="status">Dados indisponíveis.</p>;
+                    }
+                    const list = anomaliasIA.details;
                     const hasAnomaly = anomaliasIA?.anomaly === true || list.length > 0;
                     if (!hasAnomaly) {
                       return (
@@ -1297,8 +1300,12 @@ export default function Dashboard({ aggregateOverride = null } = {}) {
           {/* Estoque Crítico */}
           {canSeeEstoque && (
           <WidgetEstoqueCritico 
-            preds14Count={(previsoesIA?.previsoes || []).filter(p => p.risco_ruptura && p.risco_ruptura !== 'baixo').length}
-            preds30Count={(previsoesIA30?.previsoes || []).filter(p => p.risco_ruptura && p.risco_ruptura !== 'baixo').length}
+            preds14Count={Array.isArray(previsoesIA?.previsoes)
+              ? previsoesIA.previsoes.filter(p => p.risco_ruptura && p.risco_ruptura !== 'baixo').length
+              : null}
+            preds30Count={Array.isArray(previsoesIA30?.previsoes)
+              ? previsoesIA30.previsoes.filter(p => p.risco_ruptura && p.risco_ruptura !== 'baixo').length
+              : null}
             count={produtosBaixoEstoque}
             onNavigate={() => handleDrillDown(createPageUrl("Estoque"))}
           />
@@ -1402,7 +1409,10 @@ export default function Dashboard({ aggregateOverride = null } = {}) {
                   <div className="h-10 rounded-md bg-slate-100 animate-pulse" />
                 ) : (
                   (() => {
-                    const preds = (previsoesIA?.previsoes || [])
+                    if (!Array.isArray(previsoesIA?.previsoes)) {
+                      return <p className="text-sm text-slate-600" role="status">Dados indisponíveis.</p>;
+                    }
+                    const preds = previsoesIA.previsoes
                       .filter(p => p.risco_ruptura && p.risco_ruptura !== 'baixo')
                       .sort((a, b) => (a.dias_cobertura ?? 999) - (b.dias_cobertura ?? 999))
                       .slice(0, 8);
@@ -1444,7 +1454,10 @@ export default function Dashboard({ aggregateOverride = null } = {}) {
                   <div className="h-10 rounded-md bg-slate-100 animate-pulse" />
                 ) : (
                   (() => {
-                    const preds = (previsoesIA30?.previsoes || [])
+                    if (!Array.isArray(previsoesIA30?.previsoes)) {
+                      return <p className="text-sm text-slate-600" role="status">Dados indisponíveis.</p>;
+                    }
+                    const preds = previsoesIA30.previsoes
                       .filter(p => p.risco_ruptura && p.risco_ruptura !== 'baixo')
                       .sort((a, b) => (a.dias_cobertura ?? 999) - (b.dias_cobertura ?? 999))
                       .slice(0, 8);

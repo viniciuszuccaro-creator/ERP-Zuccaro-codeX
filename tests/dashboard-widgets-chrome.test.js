@@ -70,6 +70,7 @@ test('dashboard widgets (IAInsights, MetasProgress, MultiempresaStatus, ERPHealt
     import { MemoryRouter } from 'react-router-dom';
     import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
     import { UserProvider } from '@/components/lib/UserContext';
+    import WidgetEstoqueCritico from '@/components/estoque/WidgetEstoqueCritico';
     import DashboardIAInsightsStrip from '@/components/dashboard/DashboardIAInsightsStrip';
     import DashboardMetasProgress from '@/components/dashboard/DashboardMetasProgress';
     import DashboardMultiempresaStatus from '@/components/dashboard/DashboardMultiempresaStatus';
@@ -102,6 +103,9 @@ test('dashboard widgets (IAInsights, MetasProgress, MultiempresaStatus, ERPHealt
                 previsoesIA={{ previsoes: [{ risco_ruptura: 'alto' }] }}
               />
               <DashboardIAInsightsStrip />
+              <section id="estoque-previsao-fixture">
+                <WidgetEstoqueCritico preds14Count={null} preds30Count={0} />
+              </section>
               <DashboardMetasProgress totalVendas={75000} metaVendasMensal={100000} entregasConcluidas={40} metaEntregasMensal={50} taxaInadimplencia={7} metaInadimplenciaMax={5} />
               <DashboardMetasProgress totalVendas={0} metaVendasMensal={100000} />
               <PedidosResumoPanel
@@ -120,6 +124,10 @@ test('dashboard widgets (IAInsights, MetasProgress, MultiempresaStatus, ERPHealt
   assert.match(dom, /100% íntegro/);
   assert.match(dom, /1 detectada/);
   assert.match(dom, /1 produto em risco/);
+  const rupturas = dom.match(/<section id="estoque-previsao-fixture">([\s\S]*?)<\/section>/)?.[1];
+  assert.ok(rupturas);
+  assert.match(rupturas, />Dados indisponíveis<\/div>/);
+  assert.match(rupturas, />0<\/div>/);
   assert.match(dom, /R\$(?:&nbsp;|\s)*75\.000/);
   assert.match(dom, /7% \/ 5%/);
   assert.match(dom, /140% do limite/);

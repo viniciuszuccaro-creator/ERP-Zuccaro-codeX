@@ -6,6 +6,7 @@ import path from 'node:path';
 import ts from 'typescript';
 import {readBoundaryRemainder} from './helpers/readBoundaryRemainder.js';
 import {restoreDashboardCadastroCounts} from './helpers/restoreDashboardCadastroCounts.js';
+import {restoreDashboardIaAvailability} from './helpers/restoreDashboardIaAvailability.js';
 
 const files = {
   cache: ['src/components/lib/useIndexedDBCache.jsx', '26d395ddbdc117fcb9d79311412d66b1388a1f41638ba111306eba045824fb0c'],
@@ -199,6 +200,7 @@ const reviewedPresentation = {
 
 for (const [key, [,hash]] of Object.entries(files)) test(`${key}: only enumerated browser boundary edits; all other executable code unchanged`, () => {
   let text = source(key);
+  if (key === 'dashboard') text = restoreDashboardIaAvailability(text);
   for (const [current, previous] of reviewedPresentation[key] || []) {
     text = replaceExact(text, current, previous);
   }
