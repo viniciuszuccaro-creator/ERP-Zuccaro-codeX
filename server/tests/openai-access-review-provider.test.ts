@@ -27,6 +27,22 @@ test('OpenAI access review sends only aggregate facts and requests structured ou
   assert.deepEqual(await provider.explainAccessReview(extended, signal), { resumo: 'Confira os vínculos administrativos.' });
 });
 
+test('invalid aggregates and cancelled reviews never reach OpenAI', async () => {
+  let calls = 0;
+  const provider = createOpenAiAccessReviewProvider(config, async () => {
+    calls += 1;
+    return new Response(null, { status: 500 });
+  });
+  const controller = new AbortController();
+  for (const ativos of [-1, 0.5, Infinity, { private: 'unexpected value' }]) {
+    await assert.rejects(provider.explainAccessReview({ ...facts, ativos } as typeof facts, controller.signal));
+  }
+  await assert.rejects(provider.explainAccessReview({ ...facts, days: 31 }, controller.signal));
+  controller.abort();
+  await assert.rejects(provider.explainAccessReview(facts, controller.signal));
+  assert.equal(calls, 0);
+});
+
 test('OpenAI access review rejects refusals and incomplete output', async () => {
   const signal = new AbortController().signal;
   for (const response of [

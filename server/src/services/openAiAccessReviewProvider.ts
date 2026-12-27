@@ -1,6 +1,18 @@
 import { z } from 'zod';
 import type { IaProvider } from './iaContextualService.js';
 
+const count = z.number().int().min(0).max(2_147_483_647);
+const aggregateSchema = z.object({
+  ativos: count,
+  inativos: count,
+  administradoresAtivos: count,
+  inativacoes: count,
+  reativacoes: count,
+  concessoesLeitura: count,
+  revogacoesLeitura: count,
+  days: z.literal(30),
+});
+
 const responseSchema = z.object({
   status: z.literal('completed'),
   output: z.array(z.object({
@@ -16,6 +28,8 @@ export function createOpenAiAccessReviewProvider(
 ): Required<Pick<IaProvider, 'explainAccessReview'>> {
   return {
     async explainAccessReview(facts, signal) {
+      const aggregates = aggregateSchema.parse(facts);
+      signal.throwIfAborted();
       const response = await fetchImpl('https://api.openai.com/v1/responses', {
         method: 'POST',
         signal,
@@ -31,16 +45,7 @@ export function createOpenAiAccessReviewProvider(
           instructions: 'Explique em português do Brasil os totais auditados de acesso em até dois parágrafos curtos. '
             + 'Use somente as contagens fornecidas. Não identifique pessoas, atribua causas ou conclua que há '
             + 'uma violação. Sugira o que um responsável pode conferir em uma revisão humana.',
-          input: JSON.stringify({
-            ativos: facts.ativos,
-            inativos: facts.inativos,
-            administradoresAtivos: facts.administradoresAtivos,
-            inativacoes: facts.inativacoes,
-            reativacoes: facts.reativacoes,
-            concessoesLeitura: facts.concessoesLeitura,
-            revogacoesLeitura: facts.revogacoesLeitura,
-            days: facts.days,
-          }),
+          input: JSON.stringify(aggregates),
           text: {
             format: {
               type: 'json_schema',
