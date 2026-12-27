@@ -21,6 +21,17 @@ Inventário sanitizado sobre `2de2bbc1`. CPA corresponde à EMP01, Grupo CPA à 
 
 Referência fixada em [Base44 ERP Integra `7f35614e`](https://github.com/viniciuszuccaro-creator/erp-integra-novo/tree/7f35614ed1e20b4b757164d614534a8ed7e039b4). A situação abaixo vem do registro de rotas e componentes nos repositórios. O aceite visual e por perfil depende de sessão autorizada.
 
+### Evidência por ambiente
+
+A árvore de `7f35614e` contém as páginas Cadastros, Dashboard e Comercial. A integração HML `ebf04731e` contém os equivalentes abaixo. Na VPS TESTE, o `/ready` confirma `283178ab0`. A abertura autenticada por perfil e Empresa continua pendente de recibo. O TAR `aabbdf09` está no staging e `f8a9f135` tem artefato oficial conferido para outra janela.
+
+| Menu e rota | Leitura e escopo na HML | Gravação e histórico | Aceite funcional na VPS TESTE |
+| --- | --- | --- | --- |
+| Cadastros Gerais · `/Cadastros` | `Cadastros.visualizar`, Empresa e Grupo selecionados. A aba de apps externos tem permissão própria. | Preservar os contratos HTTP ativos de Fornecedores e Tabelas de Preço. Conferir alterações permitidas, auditoria e releitura no mesmo contexto. | Abrir as abas com perfil autorizado e restrito. Validar busca, edição autorizada e troca de Empresa sem reaproveitar dados do contexto anterior. |
+| Dashboard · `/Dashboard` | Indicadores e resumo oficial de pedidos por período, Empresa e perfil. | Conferir o histórico no relatório de origem com os mesmos filtros. | Validar o valor e o destino de cada KPI, incluindo erro, amostra parcial e zero confirmado. Reavaliar #1053 e #921 sobre a base vigente antes da composição. |
+| Comercial 360 · `/Comercial` | `CentralVendas360Shell`, com módulos filtrados pelas permissões de Comercial e contexto da Empresa. | Validar gravação e histórico de cada transição nos serviços oficiais. Conferir estorno e trilha de auditoria. | Percorrer Cliente → Orçamento → Pedido → Estoque ou Produção → Expedição → Financeiro. Repetir com troca de contexto e perfil restrito. |
+
+
 | Módulo | Rota e perfil | Fonte | Situação no Base44 | Equivalente no ERP | Lacuna, teste e responsável |
 | --- | --- | --- | --- | --- | --- |
 | Cadastros Gerais | `/Cadastros`, perfil com leitura de Cadastros | Catálogo e serviços oficiais por contexto | Rota e entrada de menu presentes | `Cadastros` com seleção contextual | Nuvem compara navegação, ordem, densidade, filtros, responsividade e módulos em azul-claro. HD repete por Empresa, Grupo e perfil restrito, incluindo troca de página após 401/403. |
