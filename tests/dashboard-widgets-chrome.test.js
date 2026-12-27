@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import http from 'node:http';
+import { tmpdir } from 'node:os';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import test from 'node:test';
@@ -11,7 +12,7 @@ const execFileAsync = promisify(execFile);
 const ROOT = process.cwd();
 
 async function renderInChrome(entrySource) {
-  const tmpDir = await fs.mkdtemp('/tmp/dashboard-widgets-chrome-');
+  const tmpDir = await fs.mkdtemp(path.join(tmpdir(), 'dashboard-widgets-chrome-'));
   const entryPath = path.join(tmpDir, 'entry.jsx');
   const outPath = path.join(tmpDir, 'bundle.js');
   await fs.writeFile(entryPath, entrySource, 'utf8');
@@ -46,14 +47,15 @@ async function renderInChrome(entrySource) {
   const { port } = server.address();
 
   try {
-    const { stdout } = await execFileAsync('/usr/bin/google-chrome', [
+    const { stdout } = await execFileAsync(process.env.CHROME_BIN || '/usr/bin/google-chrome', [
       '--headless',
+      `--user-data-dir=${path.join(tmpDir, 'chrome-profile')}`,
       '--disable-gpu',
       '--no-sandbox',
       '--virtual-time-budget=3000',
       '--dump-dom',
       `http://127.0.0.1:${port}/`,
-    ]);
+    ], { timeout: 30000 });
     return stdout;
   } finally {
     server.close();
