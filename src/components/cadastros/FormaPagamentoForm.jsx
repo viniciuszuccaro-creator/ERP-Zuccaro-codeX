@@ -79,7 +79,7 @@ export default function FormaPagamentoForm({ forma, item, data, initialData, def
 
   const handleSubmit = async () => {
     if (!podeSalvar) {
-      alert(formaBoundId ? "Sem permissao para editar formas de pagamento." : "Sem permissao para criar formas de pagamento.");
+      alert(formaBoundId ? "Sem permissão para editar formas de pagamento." : "Sem permissão para criar formas de pagamento.");
       return;
     }
     if (!contextoValido) {
@@ -88,7 +88,7 @@ export default function FormaPagamentoForm({ forma, item, data, initialData, def
     }
     const payload = buildPayload();
     if (!payload.descricao || !payload.tipo) {
-      alert("Descricao e tipo sao obrigatorios.");
+      alert("Descrição e tipo são obrigatórios.");
       return;
     }
     onSubmit(payload);
@@ -96,7 +96,7 @@ export default function FormaPagamentoForm({ forma, item, data, initialData, def
 
   const handleExcluir = () => {
     if (!podeExcluir) {
-      alert("Sem permissao para excluir formas de pagamento.");
+      alert("Sem permissão para excluir formas de pagamento.");
       return;
     }
     if (!window.confirm(`Tem certeza que deseja excluir a forma de pagamento "${sanitizeText(formData.descricao, 180)}"? Esta acao nao pode ser desfeita.`)) {
@@ -109,7 +109,7 @@ export default function FormaPagamentoForm({ forma, item, data, initialData, def
 
   const handleAlternarStatus = () => {
     if (!podeEditar) {
-      alert("Sem permissao para alterar status da forma de pagamento.");
+      alert("Sem permissão para alterar status da forma de pagamento.");
       return;
     }
     const novoStatus = !formData.ativa;
@@ -120,8 +120,8 @@ export default function FormaPagamentoForm({ forma, item, data, initialData, def
     <FormWrapper schema={schema} defaultValues={formData} onSubmit={handleSubmit} externalData={formData} className="space-y-4">
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>Descricao *</Label>
-          <Input value={formData.descricao} onChange={(e) => setFormData({ ...formData, descricao: e.target.value })} placeholder="Ex: PIX, Boleto 30 dias" disabled={!podeSalvar} data-permission="Cadastros.FormaPagamento.editar" data-action="editar-descricao-forma-pagamento" data-sensitive />
+          <Label htmlFor="formapagamento-descricao">Descrição *</Label>
+          <Input id="formapagamento-descricao" value={formData.descricao} onChange={(e) => setFormData({ ...formData, descricao: e.target.value })} placeholder="Ex.: PIX, Boleto 30 dias…" disabled={!podeSalvar} data-permission="Cadastros.FormaPagamento.editar" data-action="editar-descricao-forma-pagamento" data-sensitive />
         </div>
 
       <CadastroCodigoRegistroField
@@ -133,9 +133,9 @@ export default function FormaPagamentoForm({ forma, item, data, initialData, def
       </div>
 
       <div>
-        <Label>Tipo de Pagamento *</Label>
+        <Label htmlFor="formapagamento-tipo-de-pagamento">Tipo de Pagamento *</Label>
         <Select value={formData.tipo} onValueChange={(v) => setFormData({ ...formData, tipo: v })} disabled={!podeSalvar}>
-          <SelectTrigger data-permission="Cadastros.FormaPagamento.editar" data-action="selecionar-tipo-forma-pagamento" data-sensitive>
+          <SelectTrigger data-permission="Cadastros.FormaPagamento.editar" data-action="selecionar-tipo-forma-pagamento" data-sensitive id="formapagamento-tipo-de-pagamento">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -152,13 +152,13 @@ export default function FormaPagamentoForm({ forma, item, data, initialData, def
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>Prazo Compensacao (dias)</Label>
-          <Input type="number" value={formData.prazo_compensacao_dias} onChange={(e) => setFormData({ ...formData, prazo_compensacao_dias: parseInt(e.target.value, 10) || 0 })} placeholder="0" disabled={!podeSalvar} data-permission="Cadastros.FormaPagamento.editar" data-action="editar-prazo-compensacao" data-sensitive />
+          <Label htmlFor="formapagamento-prazo-compensacao-dias">Prazo Compensação (dias)</Label>
+          <Input id="formapagamento-prazo-compensacao-dias" type="number" inputMode="numeric" value={formData.prazo_compensacao_dias} onChange={(e) => setFormData({ ...formData, prazo_compensacao_dias: parseInt(e.target.value, 10) || 0 })} placeholder="0" disabled={!podeSalvar} data-permission="Cadastros.FormaPagamento.editar" data-action="editar-prazo-compensacao" data-sensitive />
         </div>
 
         <div>
-          <Label>Desconto Padrao (%)</Label>
-          <Input type="number" step="0.01" value={formData.percentual_desconto_padrao} onChange={(e) => setFormData({ ...formData, percentual_desconto_padrao: parseFloat(e.target.value) || 0 })} placeholder="0.00" disabled={!podeSalvar} data-permission="Cadastros.FormaPagamento.editar" data-action="editar-desconto-padrao" data-sensitive />
+          <Label htmlFor="formapagamento-desconto-padrao">Desconto Padrao (%)</Label>
+          <Input id="formapagamento-desconto-padrao" type="number" inputMode="decimal" step="0.01" value={formData.percentual_desconto_padrao} onChange={(e) => setFormData({ ...formData, percentual_desconto_padrao: parseFloat(e.target.value) || 0 })} placeholder="0.00" disabled={!podeSalvar} data-permission="Cadastros.FormaPagamento.editar" data-action="editar-desconto-padrao" data-sensitive />
         </div>
       </div>
 
@@ -167,26 +167,26 @@ export default function FormaPagamentoForm({ forma, item, data, initialData, def
           <Label>Permite Parcelamento</Label>
           <p className="text-xs text-slate-500">Habilita parcelamento nesta forma</p>
         </div>
-        <Switch checked={formData.permite_parcelamento} onCheckedChange={(v) => setFormData({ ...formData, permite_parcelamento: v })} disabled={!podeSalvar} data-permission="Cadastros.FormaPagamento.editar" data-action="alternar-parcelamento" data-sensitive />
+        <Switch checked={formData.permite_parcelamento} onCheckedChange={(v) => setFormData({ ...formData, permite_parcelamento: v })} disabled={!podeSalvar} data-permission="Cadastros.FormaPagamento.editar" data-action="alternar-parcelamento" data-sensitive aria-label="Permite Parcelamento" />
       </div>
 
       {formData.permite_parcelamento && (
         <div className="grid grid-cols-2 gap-4 p-4 bg-sky-50 rounded border">
           <div>
-            <Label>Maximo de Parcelas</Label>
-            <Input type="number" value={formData.maximo_parcelas} onChange={(e) => setFormData({ ...formData, maximo_parcelas: parseInt(e.target.value, 10) || 1 })} placeholder="12" disabled={!podeSalvar} data-permission="Cadastros.FormaPagamento.editar" data-action="editar-maximo-parcelas" data-sensitive />
+            <Label htmlFor="formapagamento-maximo-de-parcelas">Maximo de Parcelas</Label>
+            <Input id="formapagamento-maximo-de-parcelas" type="number" inputMode="numeric" value={formData.maximo_parcelas} onChange={(e) => setFormData({ ...formData, maximo_parcelas: parseInt(e.target.value, 10) || 1 })} placeholder="12" disabled={!podeSalvar} data-permission="Cadastros.FormaPagamento.editar" data-action="editar-maximo-parcelas" data-sensitive />
           </div>
 
           <div>
-            <Label>Intervalo (dias)</Label>
-            <Input type="number" value={formData.intervalo_parcelas_dias} onChange={(e) => setFormData({ ...formData, intervalo_parcelas_dias: parseInt(e.target.value, 10) || 30 })} placeholder="30" disabled={!podeSalvar} data-permission="Cadastros.FormaPagamento.editar" data-action="editar-intervalo-parcelas" data-sensitive />
+            <Label htmlFor="formapagamento-intervalo-dias">Intervalo (dias)</Label>
+            <Input id="formapagamento-intervalo-dias" type="number" inputMode="numeric" value={formData.intervalo_parcelas_dias} onChange={(e) => setFormData({ ...formData, intervalo_parcelas_dias: parseInt(e.target.value, 10) || 30 })} placeholder="30" disabled={!podeSalvar} data-permission="Cadastros.FormaPagamento.editar" data-action="editar-intervalo-parcelas" data-sensitive />
           </div>
         </div>
       )}
 
       <div className="flex items-center justify-between p-3 bg-slate-50 rounded">
         <Label>Forma Ativa</Label>
-        <Switch checked={formData.ativa} onCheckedChange={(v) => setFormData({ ...formData, ativa: v })} disabled={!podeSalvar} data-permission="Cadastros.FormaPagamento.alterarStatus" data-action="alternar-forma-ativa" data-sensitive />
+        <Switch checked={formData.ativa} onCheckedChange={(v) => setFormData({ ...formData, ativa: v })} disabled={!podeSalvar} data-permission="Cadastros.FormaPagamento.alterarStatus" data-action="alternar-forma-ativa" data-sensitive aria-label="Forma Ativa" />
       </div>
 
       <div className="flex justify-end gap-3 pt-4 border-t">

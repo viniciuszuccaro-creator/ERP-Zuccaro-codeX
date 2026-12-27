@@ -505,7 +505,7 @@ Caso contrário, sugira:
 
   const gerarImagemIA = async () => {
     if (isHttpBackendMode) {
-      toast.error('Geracao de imagem indisponivel ate a ativacao do Storage do ERP');
+      toast.error('Geração de imagem indisponivel ate a ativacao do Storage do ERP');
       return;
     }
     if (!formData.descricao) {
@@ -550,7 +550,7 @@ Caso contrário, sugira:
       return;
     }
     if (produto?.id ? !podeEditar : !podeCriar) {
-      toast.error('Seu perfil nao permite salvar produtos');
+      toast.error('Seu perfil não permite salvar produtos');
       return;
     }
 
@@ -572,7 +572,7 @@ Caso contrário, sugira:
         }
       } catch (error) {
         console.error('Erro ao verificar código duplicado:', error);
-        toast.error('Nao foi possivel validar o codigo do produto. Tente novamente.');
+        toast.error('Não foi possível validar o código do produto. Tente novamente.');
         setAbaAtiva('dados-gerais');
         return;
       }
@@ -652,7 +652,7 @@ Caso contrário, sugira:
       return;
     }
     if (!podeExcluir) {
-      toast.error('Seu perfil nao permite excluir produtos');
+      toast.error('Seu perfil não permite excluir produtos');
       return;
     }
     if (produto?.id) {
@@ -698,7 +698,7 @@ Caso contrário, sugira:
                 data-permission="Cadastros.Produto.editar"
                 data-action="alternar-modo-manual-produto"
                 data-sensitive
-              />
+                aria-label="Preencher manualmente" />
             </div>
           </div>
         </AlertDescription>
@@ -706,7 +706,7 @@ Caso contrário, sugira:
 
       {/* ABAS DO FORMULÁRIO - 7 ABAS ETAPA 4 */}
       <Tabs value={abaAtiva} onValueChange={setAbaAtiva}>
-        <TabsList className="grid grid-cols-7 w-full bg-slate-100">
+        <TabsList className="grid grid-cols-7 w-full bg-slate-100" aria-label="Abas do cadastro de produto">
           <TabsTrigger value="dados-gerais">
             <Package className="w-4 h-4 mr-1" />
             Dados Gerais
@@ -827,8 +827,8 @@ Caso contrário, sugira:
                       }));
                     }}
                   >
-                    <SelectTrigger data-permission="Cadastros.Produto.editar" data-action="selecionar-setor-atividade-produto" data-sensitive>
-                      <SelectValue placeholder="Selecione..." />
+                    <SelectTrigger data-permission="Cadastros.Produto.editar" data-action="selecionar-setor-atividade-produto" data-sensitive aria-label="Campo do produto: Selecione…">
+                      <SelectValue placeholder="Selecione…" />
                     </SelectTrigger>
                     <SelectContent>
                       {setores.filter(s => s.ativo !== false).map(setor => (
@@ -861,8 +861,8 @@ Caso contrário, sugira:
                       }
                     }}
                   >
-                    <SelectTrigger data-permission="Cadastros.Produto.editar" data-action="selecionar-grupo-produto-produto" data-sensitive>
-                      <SelectValue placeholder="Selecione..." />
+                    <SelectTrigger data-permission="Cadastros.Produto.editar" data-action="selecionar-grupo-produto-produto" data-sensitive aria-label="Campo do produto: Selecione…">
+                      <SelectValue placeholder="Selecione…" />
                     </SelectTrigger>
                     <SelectContent>
                       {grupos.filter(g => g.ativo !== false).map(grupo => (
@@ -890,8 +890,8 @@ Caso contrário, sugira:
                       }));
                     }}
                   >
-                    <SelectTrigger data-permission="Cadastros.Produto.editar" data-action="selecionar-marca-produto" data-sensitive>
-                      <SelectValue placeholder="Selecione..." />
+                    <SelectTrigger data-permission="Cadastros.Produto.editar" data-action="selecionar-marca-produto" data-sensitive aria-label="Campo do produto: Selecione…">
+                      <SelectValue placeholder="Selecione…" />
                     </SelectTrigger>
                     <SelectContent>
                       {marcas.filter(m => m.ativo !== false).map(marca => (
@@ -915,8 +915,8 @@ Caso contrário, sugira:
 
               <div className="grid grid-cols-3 gap-4">
                 <div>
-                  <Label>Código/SKU</Label>
-                  <Input
+                  <Label htmlFor="produtoformv22-codigo-sku">Código/SKU</Label>
+                  <Input id="produtoformv22-codigo-sku"
                     value={formData.codigo}
                     onChange={(e) => setFormData(prev => ({...prev, codigo: e.target.value}))}
                     placeholder="Gerado ao salvar"
@@ -935,8 +935,8 @@ Caso contrário, sugira:
 
                 {produto?.id ? (
                   <div>
-                    <Label>ID técnico</Label>
-                    <Input
+                    <Label htmlFor="produtoformv22-id-tecnico">ID técnico</Label>
+                    <Input id="produtoformv22-id-tecnico"
                       value={String(produto.id)}
                       readOnly
                       disabled
@@ -948,8 +948,8 @@ Caso contrário, sugira:
                 ) : null}
 
                 <div>
-                  <Label>Código de Barras</Label>
-                  <Input
+                  <Label htmlFor="produtoformv22-codigo-de-barras">Código de Barras</Label>
+                  <Input id="produtoformv22-codigo-de-barras"
                     value={formData.codigo_barras}
                     onChange={(e) => setFormData(prev => ({...prev, codigo_barras: e.target.value}))}
                     placeholder="7891234567890"
@@ -960,9 +960,9 @@ Caso contrário, sugira:
                 </div>
 
                 <div>
-                  <Label>Tipo de Item</Label>
+                  <Label htmlFor="produtoformv22-tipo-de-item">Tipo de Item</Label>
                   <Select value={formData.tipo_item} onValueChange={(v) => setFormData(prev => ({...prev, tipo_item: v}))}>
-                    <SelectTrigger data-permission="Cadastros.Produto.editar" data-action="selecionar-tipo-item-produto" data-sensitive>
+                    <SelectTrigger data-permission="Cadastros.Produto.editar" data-action="selecionar-tipo-item-produto" data-sensitive id="produtoformv22-tipo-de-item">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -1042,7 +1042,7 @@ Caso contrário, sugira:
                   }));
                 }
               }}
-            />
+              aria-label="É uma Bitola de Aço?" />
           </div>
 
           {/* CAMPOS DE BITOLA */}
@@ -1053,9 +1053,9 @@ Caso contrário, sugira:
                 
                 <div className="grid grid-cols-3 gap-4">
                   <div>
-                    <Label>Diâmetro (mm) *</Label>
-                    <Input
-                      type="number"
+                    <Label htmlFor="produtoformv22-diametro-mm">Diâmetro (mm) *</Label>
+                    <Input id="produtoformv22-diametro-mm"
+                      type="number" inputMode="decimal"
                       step="0.1"
                       value={formData.bitola_diametro_mm}
                       onChange={(e) => setFormData(prev => ({...prev, bitola_diametro_mm: parseFloat(e.target.value) || 0}))}
@@ -1067,9 +1067,9 @@ Caso contrário, sugira:
                   </div>
 
                   <div>
-                    <Label>Peso Teórico (kg/m) *</Label>
-                    <Input
-                      type="number"
+                    <Label htmlFor="produtoformv22-peso-teorico-kg-m">Peso Teórico (kg/m) *</Label>
+                    <Input id="produtoformv22-peso-teorico-kg-m"
+                      type="number" inputMode="decimal"
                       step="0.001"
                       value={formData.peso_teorico_kg_m}
                       onChange={(e) => setFormData(prev => ({...prev, peso_teorico_kg_m: parseFloat(e.target.value) || 0}))}
@@ -1081,9 +1081,9 @@ Caso contrário, sugira:
                   </div>
 
                   <div>
-                    <Label>Tipo de Aço</Label>
+                    <Label htmlFor="produtoformv22-tipo-de-aco">Tipo de Aço</Label>
                     <Select value={formData.tipo_aco} onValueChange={(v) => setFormData(prev => ({...prev, tipo_aco: v}))}>
-                      <SelectTrigger data-permission="Cadastros.Produto.editar" data-action="selecionar-tipo-aco-produto" data-sensitive>
+                      <SelectTrigger data-permission="Cadastros.Produto.editar" data-action="selecionar-tipo-aco-produto" data-sensitive id="produtoformv22-tipo-de-aco">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -1095,9 +1095,9 @@ Caso contrário, sugira:
                   </div>
 
                   <div className="col-span-3">
-                    <Label>Comprimento Padrão da Barra (metros)</Label>
-                    <Input
-                      type="number"
+                    <Label htmlFor="produtoformv22-comprimento-padrao-da-barra-metros">Comprimento Padrão da Barra (metros)</Label>
+                    <Input id="produtoformv22-comprimento-padrao-da-barra-metros"
+                      type="number" inputMode="decimal"
                       step="0.1"
                       value={formData.comprimento_barra_padrao_m}
                       onChange={(e) => setFormData(prev => ({...prev, comprimento_barra_padrao_m: parseFloat(e.target.value) || 12}))}
@@ -1135,9 +1135,9 @@ Caso contrário, sugira:
           {/* STATUS */}
           <Card className="bg-white/60 backdrop-blur-md border-white/40 shadow-lg">
             <CardContent className="p-4">
-              <Label>Status</Label>
+              <Label htmlFor="produtoformv22-status">Status</Label>
               <Select value={formData.status} onValueChange={(v) => setFormData(prev => ({...prev, status: v}))}>
-                <SelectTrigger data-permission="Cadastros.Produto.alterarStatus" data-action="selecionar-status-produto" data-sensitive>
+                <SelectTrigger data-permission="Cadastros.Produto.alterarStatus" data-action="selecionar-status-produto" data-sensitive id="produtoformv22-status">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -1163,9 +1163,9 @@ Caso contrário, sugira:
               </Alert>
 
               <div>
-                <Label>Unidade Principal (Relatórios) *</Label>
+                <Label htmlFor="produtoformv22-unidade-principal-relatorios">Unidade Principal (Relatórios) *</Label>
                 <Select value={formData.unidade_principal} onValueChange={(v) => setFormData(prev => ({...prev, unidade_principal: v, unidade_medida: v }))}>
-                  <SelectTrigger data-permission="Cadastros.Produto.editar" data-action="selecionar-unidade-principal-produto" data-sensitive>
+                  <SelectTrigger data-permission="Cadastros.Produto.editar" data-action="selecionar-unidade-principal-produto" data-sensitive id="produtoformv22-unidade-principal-relatorios">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -1227,7 +1227,7 @@ Caso contrário, sugira:
 
         {/* ABA 4: E-COMMERCE */}
         <TabsContent value="ecommerce" className="space-y-6">
-          <Suspense fallback={<div className="p-4 text-sm text-muted-foreground">Carregando conteúdo do produto...</div>}>
+          <Suspense fallback={<div className="p-4 text-sm text-muted-foreground" role="status" aria-live="polite" aria-busy="true">Carregando conteúdo do produto...</div>}>
             <ProdutoPimSection formData={formData} setFormData={setFormData} />
           </Suspense>
           {produtoHttp && produto?.id && empresaAtual?.id && (
@@ -1261,7 +1261,7 @@ Caso contrário, sugira:
                     data-permission="Cadastros.Produto.editar"
                     data-action="alternar-exibir-site-produto"
                     data-sensitive
-                  />
+                    aria-label="Exibir no Site" />
                 </div>
 
                 <div className="flex items-center justify-between p-4 bg-white rounded-lg border">
@@ -1276,7 +1276,7 @@ Caso contrário, sugira:
                     data-permission="Cadastros.Produto.editar"
                     data-action="alternar-exibir-marketplace-produto"
                     data-sensitive
-                  />
+                    aria-label="Sincronizar Marketplace" />
                 </div>
               </div>
             </CardContent>
@@ -1309,16 +1309,17 @@ Caso contrário, sugira:
                 <Textarea
                   value={formData.descricao_seo || ''}
                   onChange={(e) => setFormData(prev => ({...prev, descricao_seo: e.target.value}))}
-                  placeholder="Descrição detalhada para SEO..."
+                  placeholder="Descrição detalhada para SEO…"
                   className="min-h-[100px]"
                   data-permission="Cadastros.Produto.editar"
                   data-action="editar-descricao-seo-produto"
                   data-sensitive
+                  aria-label="Descrição SEO do produto"
                 />
 
                 <div>
-                  <Label>URL Amigável (Slug)</Label>
-                  <Input
+                  <Label htmlFor="produtoformv22-url-amigavel-slug">URL Amigável (Slug)</Label>
+                  <Input id="produtoformv22-url-amigavel-slug"
                     value={formData.slug_site || ''}
                     onChange={(e) => setFormData(prev => ({
                       ...prev, 

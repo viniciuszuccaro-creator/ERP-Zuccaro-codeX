@@ -49,6 +49,7 @@ export default function MinimizedWindowsBar() {
                 }}
                 className="absolute -top-2 -right-2 w-5 h-5 bg-red-500 hover:bg-red-600 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all shadow-lg"
                 title="Fechar janela"
+                aria-label="Fechar janela"
               >
                 <X className="w-3 h-3 text-white" />
               </button>

@@ -151,7 +151,7 @@ export default function GestorFormasPagamento({ windowMode = false }) {
       </Alert>
 
       <Tabs value={abaAtiva} onValueChange={setAbaAtiva}>
-        <TabsList className="grid grid-cols-4 w-full bg-slate-100">
+        <TabsList className="grid grid-cols-4 w-full bg-slate-100" aria-label="Abas de formas de pagamento">
           <TabsTrigger value="gestao">
             <CreditCard className="w-4 h-4 mr-2" />
             Gestão
@@ -238,15 +238,22 @@ export default function GestorFormasPagamento({ windowMode = false }) {
         <CardContent className="p-4">
           <div className="flex gap-3">
             <Input
-              placeholder="Buscar por nome, tipo ou código..."
+              type="search"
+              autoComplete="off"
+              spellCheck={false}
+              aria-label="Buscar formas de pagamento por nome, tipo ou código"
+              placeholder="Buscar por nome, tipo ou código…"
               value={busca}
               onChange={(e) => setBusca(e.target.value)}
               className="max-w-md"
+              data-action="cadastros-formas-pagamento-busca"
             />
             <select
               value={filtroStatus}
               onChange={(e) => setFiltroStatus(e.target.value)}
               className="px-4 py-2 border rounded-lg"
+              aria-label="Filtrar status das formas de pagamento"
+              data-action="cadastros-formas-pagamento-filtro-status"
             >
               <option value="todas">Todas</option>
               <option value="ativas">Ativas</option>
@@ -262,7 +269,7 @@ export default function GestorFormasPagamento({ windowMode = false }) {
           <CardTitle>Formas Cadastradas ({formasFiltradas.length})</CardTitle>
         </CardHeader>
         <CardContent className="p-0">
-          <Table>
+          <Table aria-label="Tabela Gestor as Pagamento">
             <TableHeader>
               <TableRow className="bg-slate-50">
                 <TableHead className="w-12">
@@ -358,8 +365,8 @@ export default function GestorFormasPagamento({ windowMode = false }) {
                         onClick={() => handleEditar(forma)}
                         disabled={!contextoValido || !podeEditar}
                         title="Editar"
-                      >
-                        <Edit className="w-4 h-4 text-blue-600" />
+                       aria-label="Editar">
+                        <Edit className="w-4 h-4 text-blue-600"  aria-hidden />
                       </Button>
                       <Button
                         variant="ghost"
@@ -371,8 +378,8 @@ export default function GestorFormasPagamento({ windowMode = false }) {
                         }}
                         disabled={!podeExcluir || deleteMutation.isPending}
                         title="Excluir"
-                      >
-                        <Trash2 className="w-4 h-4 text-red-600" />
+                       aria-label="Excluir">
+                        <Trash2 className="w-4 h-4 text-red-600"  aria-hidden />
                       </Button>
                     </div>
                   </TableCell>
@@ -384,7 +391,7 @@ export default function GestorFormasPagamento({ windowMode = false }) {
           {formasFiltradas.length === 0 && (
             <div className="text-center py-12 text-slate-500">
               <CreditCard className="w-16 h-16 mx-auto mb-4 opacity-30" />
-              <p>Nenhuma forma de pagamento encontrada</p>
+              <p role="status" aria-live="polite">Nenhuma forma de pagamento encontrada</p>
             </div>
           )}
         </CardContent>
@@ -552,7 +559,7 @@ export default function GestorFormasPagamento({ windowMode = false }) {
                 ))}
                 {formasPagamento.filter(f => f.gerar_cobranca_online).length === 0 && (
                   <div className="text-center py-8 text-slate-500">
-                    <p>Nenhuma forma configurada para cobrança online</p>
+                    <p role="status" aria-live="polite">Nenhuma forma configurada para cobrança online</p>
                   </div>
                 )}
               </div>

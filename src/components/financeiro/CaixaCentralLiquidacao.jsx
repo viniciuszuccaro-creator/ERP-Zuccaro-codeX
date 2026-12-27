@@ -93,7 +93,7 @@ export default function CaixaCentralLiquidacao({ windowMode = false }) {
 
   const porForma = {};
   [...contasReceber, ...contasPagar].forEach((c) => {
-    const forma = c.forma_recebimento || c.forma_pagamento || "Nao definido";
+    const forma = c.forma_recebimento || c.forma_pagamento || "Não definido";
     if (!porForma[forma]) porForma[forma] = { receber: 0, pagar: 0 };
     if (c.valor) {
       if (contasReceber.includes(c)) porForma[forma].receber += Number(c.valor || 0);
@@ -103,11 +103,11 @@ export default function CaixaCentralLiquidacao({ windowMode = false }) {
 
   const modules = [
     { title: "Visao Geral", description: "Pendencias consolidadas", icon: List, color: "blue", component: VisaoGeralPendencias, windowTitle: "Visao Geral Pendencias", props: { contasReceber, contasPagar }, sensitive: false },
-    { title: "Movimentos Diarios", description: "Fluxo de caixa diario", icon: Calendar, color: "slate", component: MovimentosDiarios, windowTitle: "Movimentos Diarios", sensitive: false },
-    { title: "Liquidar", description: "Receber e pagar titulos", icon: TrendingUp, color: "green", component: LiquidarReceberPagar, windowTitle: "Liquidacao de Titulos", sensitive: true },
-    { title: "Liquidacao em Lote", description: "Baixa multipla com filtros", icon: DollarSign, color: "emerald", component: LiquidacaoEmLote, windowTitle: "Liquidacao em Lote", sensitive: true, props: { onClose: () => {} } },
+    { title: "Movimentos Diarios", description: "Fluxo de caixa diário", icon: Calendar, color: "slate", component: MovimentosDiarios, windowTitle: "Movimentos Diarios", sensitive: false },
+    { title: "Liquidar", description: "Receber e pagar títulos", icon: TrendingUp, color: "green", component: LiquidarReceberPagar, windowTitle: "Liquidação de Títulos", sensitive: true },
+    { title: "Liquidação em Lote", description: "Baixa múltipla com filtros", icon: DollarSign, color: "emerald", component: LiquidacaoEmLote, windowTitle: "Liquidacao em Lote", sensitive: true, props: { onClose: () => {} } },
     { title: "Ordens Pendentes", description: "Aguardando processamento", icon: Clock, color: "orange", component: OrdensLiquidacaoPendentes, windowTitle: "Ordens de Liquidacao", sensitive: true },
-    { title: "Cartoes", description: "Compensacao de cartoes", icon: CreditCard, color: "purple", component: CartoesACompensar, windowTitle: "Cartoes a Compensar", sensitive: true },
+    { title: "Cartoes", description: "Compensação de cartões", icon: CreditCard, color: "purple", component: CartoesACompensar, windowTitle: "Cartoes a Compensar", sensitive: true },
     { title: "Extrato Bancario", description: "Resumo de extratos", icon: Building2, color: "teal", component: ExtratoBancarioResumo, windowTitle: "Extrato Bancario", sensitive: false },
     { title: "Conciliacao", description: "Matching automatico", icon: FileText, color: "indigo", component: ConciliacaoBancariaTab, windowTitle: "Conciliacao Bancaria", sensitive: true },
     { title: "Historico", description: "Liquidacoes realizadas", icon: FileText, color: "slate", component: HistoricoLiquidacoes, windowTitle: "Historico de Liquidacoes", sensitive: false },
@@ -121,7 +121,7 @@ export default function CaixaCentralLiquidacao({ windowMode = false }) {
     }
     if (!canViewCaixa || (module.sensitive && !canOpenSensitive)) {
       await auditCaixa("bloqueado_sem_permissao", false, { modulo_caixa: module.title });
-      toast({ title: "Sem permissao para abrir este modulo do Caixa.", variant: "destructive" });
+      toast({ title: "Sem permissão para abrir este módulo do Caixa.", variant: "destructive" });
       return;
     }
     await auditCaixa("abrir_modulo_caixa", true, { modulo_caixa: module.title, sensivel: module.sensitive });
@@ -150,7 +150,7 @@ export default function CaixaCentralLiquidacao({ windowMode = false }) {
         <Alert className="border-amber-300 bg-amber-50">
           <AlertCircle className="w-4 h-4 text-amber-600" />
           <AlertDescription className="flex items-center justify-between gap-3 text-amber-900">
-            <span>{!contextoValido || !empresaId ? "Selecione uma empresa do grupo para operar o Caixa Central." : "Seu perfil nao tem permissao para visualizar o Caixa Central."}</span>
+            <span>{!contextoValido || !empresaId ? "Selecione uma empresa do grupo para operar o Caixa Central." : "Seu perfil não tem permissão para visualizar o Caixa Central."}</span>
             <Button variant="outline" size="sm" disabled data-action="caixa-contexto-bloqueado" data-context-required="group_id,empresa_id">
               Bloqueado
             </Button>
@@ -169,7 +169,7 @@ export default function CaixaCentralLiquidacao({ windowMode = false }) {
 
       <DistribuicaoFormasPagamento porForma={porForma} />
 
-      <Suspense fallback={<div className="p-4 text-sm text-slate-500">Carregando modulos do Caixa...</div>}>
+      <Suspense fallback={<div className="p-4 text-sm text-slate-500" role="status" aria-live="polite" aria-busy="true">Carregando modulos do Caixa...</div>}>
         <CaixaModulosGrid modules={modules} onModuleClick={handleModuleClick} />
       </Suspense>
     </div>

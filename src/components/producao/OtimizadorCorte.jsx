@@ -66,11 +66,11 @@ export default function OtimizadorCorte({ itens = [], onOtimizacaoCalculada }) {
     if (!contextoValido || !canOptimize) {
       await auditarOtimizador({
         acao: 'OtimizadorCorte.calculo_bloqueado',
-        descricao: 'Tentativa de calcular otimizacao sem contexto ou permissao.',
+        descricao: 'Tentativa de calcular otimização sem contexto ou permissão.',
         sucesso: false,
         dadosNovos: { motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada' },
       });
-      toast({ title: 'Acesso negado', description: 'Selecione contexto valido e confirme permissao para otimizar corte.', variant: 'destructive' });
+      toast({ title: 'Acesso negado', description: 'Selecione contexto válido e confirme permissão para otimizar corte.', variant: 'destructive' });
       return;
     }
 
@@ -304,9 +304,9 @@ export default function OtimizadorCorte({ itens = [], onOtimizacaoCalculada }) {
           {/* Configuração */}
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label>Tamanho Barra Padrão (cm)</Label>
-              <Input
-                type="number"
+              <Label htmlFor="otimizadorcorte-tamanho-barra-padrao-cm">Tamanho Barra Padrão (cm)</Label>
+              <Input id="otimizadorcorte-tamanho-barra-padrao-cm"
+                type="number" inputMode="numeric"
                 disabled={!contextoValido || !canOptimize}
                 data-permission="Producao.Engenharia.visualizar"
                 data-context-required="true"

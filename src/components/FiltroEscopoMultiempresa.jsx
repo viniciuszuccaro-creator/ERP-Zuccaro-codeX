@@ -24,7 +24,7 @@ export default function FiltroEscopoMultiempresa({
         <span className="text-sm font-semibold text-slate-700">Visualizar:</span>
       </div>
       <Select value={value} onValueChange={onChange}>
-        <SelectTrigger className="w-64">
+        <SelectTrigger className="w-64" aria-label="Escopo multiempresa">
           <SelectValue />
         </SelectTrigger>
         <SelectContent>

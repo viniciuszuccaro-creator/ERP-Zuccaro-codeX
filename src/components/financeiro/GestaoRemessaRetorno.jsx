@@ -307,7 +307,7 @@ export default function GestaoRemessaRetorno({ windowMode = false }) {
   const handleFileUpload = (e) => {
     const file = e.target.files?.[0];
     if (file) {
-      if (!window.confirm(`Processar arquivo de retorno ${file.name}? Esta acao pode baixar titulos automaticamente.`)) {
+      if (!window.confirm(`Processar arquivo de retorno ${file.name}? Esta ação pode baixar títulos automaticamente.`)) {
         auditarCNAB({ acao: 'Cancelamento', descricao: 'Usuario cancelou processamento de retorno CNAB.', dadosNovos: { arquivo_nome: file.name }, sucesso: false });
         return;
       }
@@ -329,7 +329,7 @@ export default function GestaoRemessaRetorno({ windowMode = false }) {
     <div className={containerClass}>
       <div className={contentClass}>
         <Tabs value={abaAtiva} onValueChange={setAbaAtiva} className="space-y-6">
-          <TabsList className="bg-white border shadow-sm">
+          <TabsList className="bg-white border shadow-sm" aria-label="Abas de remessa e retorno">
             <TabsTrigger value="remessa" className="data-[state=active]:bg-blue-600 data-[state=active]:text-white">
               <Send className="w-4 h-4 mr-2" />
               Gerar Remessa
@@ -378,11 +378,11 @@ export default function GestaoRemessaRetorno({ windowMode = false }) {
                 <CardTitle>Títulos Aptos para Remessa ({titulosAptosRemessa.length})</CardTitle>
               </CardHeader>
               <CardContent className="p-0">
-                <Table>
+                <Table aria-label="Tabela de remessa e retorno">
                   <TableHeader>
                     <TableRow className="bg-slate-50">
                       <TableHead className="w-12">
-                        <Checkbox
+                        <Checkbox aria-label="Selecionar todos"
                           checked={titulosSelecionados.length === titulosAptosRemessa.length && titulosAptosRemessa.length > 0}
                           onCheckedChange={(checked) => {
                             setTitulosSelecionados(checked ? titulosAptosRemessa.map(t => t.id) : []);
@@ -432,7 +432,7 @@ export default function GestaoRemessaRetorno({ windowMode = false }) {
                 {titulosAptosRemessa.length === 0 && (
                   <div className="text-center py-12 text-slate-500">
                     <FileText className="w-16 h-16 mx-auto mb-4 opacity-30" />
-                    <p>Nenhum título apto para remessa</p>
+                    <p role="status" aria-live="polite">Nenhum título apto para remessa</p>
                     <p className="text-xs mt-2">Títulos devem ter forma de cobrança "Boleto"</p>
                   </div>
                 )}
@@ -478,11 +478,12 @@ export default function GestaoRemessaRetorno({ windowMode = false }) {
                       data-permission="Financeiro.RemessaRetorno.editar"
                       data-context-required="true"
                       data-sensitive
+                      aria-label="Arquivo de retorno bancário"
                     />
                     {processandoRetorno && (
                       <div className="mt-4">
                         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-600 mx-auto"></div>
-                        <p className="text-sm text-slate-600 mt-2">Processando arquivo...</p>
+                        <p className="text-sm text-slate-600 mt-2" role="status" aria-live="polite" aria-busy="true">Processando arquivo...</p>
                       </div>
                     )}
                   </div>
@@ -498,7 +499,7 @@ export default function GestaoRemessaRetorno({ windowMode = false }) {
                 <CardTitle>Histórico de Arquivos CNAB</CardTitle>
               </CardHeader>
               <CardContent className="p-0">
-                <Table>
+                <Table aria-label="Tabela de remessa e retorno (2)">
                   <TableHeader>
                     <TableRow className="bg-slate-50">
                       <TableHead>Tipo</TableHead>
@@ -556,7 +557,7 @@ export default function GestaoRemessaRetorno({ windowMode = false }) {
                 {arquivos.length === 0 && (
                   <div className="text-center py-12 text-slate-500">
                     <FileText className="w-16 h-16 mx-auto mb-4 opacity-30" />
-                    <p>Nenhum arquivo processado ainda</p>
+                    <p role="status" aria-live="polite">Nenhum arquivo processado ainda</p>
                   </div>
                 )}
               </CardContent>
@@ -593,10 +594,10 @@ export default function GestaoRemessaRetorno({ windowMode = false }) {
               </Card>
 
               <div>
-                <Label>Banco *</Label>
+                <Label htmlFor="remessa-banco">Banco *</Label>
                 <Select value={bancoSelecionado} onValueChange={setBancoSelecionado} disabled={!contextoValido || !podeGerarRemessa || gerarRemessaMutation.isPending}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Selecione o banco..." />
+                  <SelectTrigger id="remessa-banco" aria-label="Selecionar banco da remessa">
+                    <SelectValue placeholder="Selecione o banco…" />
                   </SelectTrigger>
                   <SelectContent>
                     {bancos.map(banco => (
@@ -618,7 +619,7 @@ export default function GestaoRemessaRetorno({ windowMode = false }) {
                       toast.error("Selecione um banco");
                       return;
                     }
-                    if (!window.confirm(`Gerar remessa com ${titulosSelecionados.length} titulo(s) selecionado(s)?`)) {
+                    if (!window.confirm(`Gerar remessa com ${titulosSelecionados.length} título(s) selecionado(s)?`)) {
                       auditarCNAB({ acao: 'Cancelamento', descricao: 'Usuario cancelou geracao de remessa CNAB.', dadosNovos: { titulosSelecionados, bancoSelecionado }, sucesso: false });
                       return;
                     }

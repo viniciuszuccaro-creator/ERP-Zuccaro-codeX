@@ -26,7 +26,7 @@ export default function FiltroEmpresaContexto() {
     <div className="flex items-center gap-2">
       <Building2 className="w-4 h-4 text-slate-500" />
       <Select value={filtroEmpresa} onValueChange={setFiltroEmpresa}>
-        <SelectTrigger className="w-[200px]">
+        <SelectTrigger className="w-[200px]" aria-label="Filtrar por empresa">
           <SelectValue placeholder="Filtrar por empresa" />
         </SelectTrigger>
         <SelectContent>

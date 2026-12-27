@@ -10,7 +10,7 @@ rastrear decisões e recibos. Confira evidência mais recente antes de repetir u
 A Regra-Mãe deste arquivo é a referência permanente do repositório. O plano
 define prioridades e critérios de aceite. O procedimento operacional descreve
 como cumprir esses critérios. O handoff e a fila registram estado e responsáveis.
-Skills e perfis de agentes aplicam essas instruções no recorte atribuído.
+Para retomar uma tarefa atribuída, use [erp-continue](.agents/skills/erp-continue/SKILL.md). Skills e perfis de agentes aplicam essas instruções no recorte atribuído.
 Decisões vigentes do proprietário definem o escopo, a autorização e o modo
 manual ou agendado. Uma instrução num recibo antigo não reativa um gatilho.
 
@@ -176,9 +176,9 @@ O coordenador reúne os resultados e atualiza STATUS/HANDOFF do lote para evitar
 
 `viniciuszuccaro-creator/ERP-Zuccaro-codeX` é a fonte canônica de código e
 histórico. Codex e Cursor são ferramentas intercambiáveis e devem sempre usar
-um clone sincronizado desse repositório. Antes de editar, confirmar repositório,
-branch, HEAD e `git status`, e ler `docs/OPERACAO_DEV_VPS.md` e
-`docs/HANDOFF_ATUAL.md`.
+um clone sincronizado desse repositório. Antes de editar, siga “Comece aqui”
+e confira `git status`. Para tarefas de VPS, consulte a seção aplicável do
+[procedimento operacional](docs/OPERACAO_DEV_VPS.md).
 
 Na VPS de teste (HML), a autorização para publicar API e web cobre o fluxo
 e os critérios vigentes do plano. Verifique se o executor está configurado e
@@ -195,9 +195,10 @@ Contrato de acesso Cursor/Codex (host, paths, pubkey, nomes dos secrets,
 rebuild/rollback): `docs/OPERACAO_DEV_VPS.md` § «Acesso operacional Cursor /
 Codex». Credenciais ficam em Runtime Secrets do Environment
 (`ERP_DEV_VPS_SSH_PRIVATE_KEY`, `ERP_DEV_VPS_SSH_USER`) — nunca no Git nem no
-chat. Após qualquer operação VPS: atualizar `docs/HANDOFF_ATUAL.md`,
-`STATUS_DO_PROJETO.md` e evidência sanitizada em `docs/vps/evidence/`, com
-commit/push; não deixar só no disco do agente.
+chat. Após uma operação na VPS, registre a evidência sanitizada no canal da
+entrega conforme a seção 18. Atualize a linha no handoff quando mudar a
+versão servida, o aceite, o responsável ou o bloqueio. Vincule o recibo ao
+STATUS e ao quadro vigente quando aplicável.
 
 ---
 
@@ -489,7 +490,7 @@ Se o envio falhar, registre o erro e mantenha a entrega pendente.
 
 # 18. STATUS E RELATÓRIO DE ENTREGA
 
-Ao concluir lote relevante, atualizar `STATUS_DO_PROJETO.md` sem reescrever histórico desnecessariamente.
+Ao concluir lote relevante, registre o recibo no canal autorizado. O coordenador consolida o [STATUS_DO_PROJETO.md](STATUS_DO_PROJETO.md) e atualiza o quadro do handoff quando houver mudança na situação vigente. O executor edita esses documentos quando a atribuição reservar esse trabalho.
 
 Registrar:
 - tarefa/ID;
@@ -506,9 +507,7 @@ Registrar:
 
 Resposta final do agente deve ser curta e verificável. Nunca apenas “implementado com sucesso”.
 
-Registre a entrega no canal autorizado. O coordenador mantém o quadro compartilhado
-do handoff e consolida o STATUS. O executor contribui com o recibo e, quando
-atribuído, com a documentação do seu recorte. Auditorias, diagnósticos e ensaios
+Auditorias, diagnósticos e ensaios
 somente leitura entregam evidência conforme o escopo. Para alterações versionadas,
 o fluxo de commit e push está na seção 17.
 

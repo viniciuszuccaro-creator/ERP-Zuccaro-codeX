@@ -147,7 +147,7 @@ export default function GerenciarEnderecosClienteForm({
     const principalChanged = before ? Boolean(before.principal) !== Boolean(novoEndereco.principal)
       || before.tipo_endereco !== novoEndereco.tipo_endereco : novoEndereco.principal === true;
     if (principalChanged && !localAllowed('principal')) {
-      toast.error('Sem permissao para alterar finalidade ou endereco principal.');
+      toast.error('Sem permissão para alterar finalidade ou endereço principal.');
       return;
     }
 
@@ -250,6 +250,38 @@ export default function GerenciarEnderecosClienteForm({
     }
   };
 
+  const resolveFinalidadesEndereco = (endereco) => {
+    const detalhadas = Array.isArray(endereco?._finalidades_detalhadas)
+      ? endereco._finalidades_detalhadas.filter((item) => item && typeof item.finalidade === "string" && item.finalidade.trim())
+      : [];
+    const labelMap = {
+      ENTREGA: "Entrega",
+      COBRANCA: "Cobrança",
+      CADASTRAL: "Cadastral",
+      FISCAL: "Fiscal",
+      CORRESPONDENCIA: "Correspondência",
+      MATRIZ: "Matriz",
+      OBRA: "Obra",
+      OUTRO: "Outro",
+    };
+    if (detalhadas.length > 0) {
+      return detalhadas.map((item) => {
+        const key = String(item.finalidade).trim().toUpperCase();
+        return {
+          key,
+          label: labelMap[key] || item.finalidade,
+          principal: Boolean(item.principal),
+        };
+      });
+    }
+    const fallback = String(endereco?.tipo_endereco || "Entrega").trim() || "Entrega";
+    return [{
+      key: fallback.toUpperCase(),
+      label: fallback,
+      principal: Boolean(endereco?.principal),
+    }];
+  };
+
   const titleCount = countKnown ? ` (${enderecos.length})` : "";
   let emptyMessage = "Nenhum endereço operacional disponível.";
   if (loadStatus === "loading") emptyMessage = "Carregando endereços operacionais…";
@@ -264,11 +296,16 @@ export default function GerenciarEnderecosClienteForm({
 
   return (
     <div className="space-y-4" data-locais-load={loadStatus}>
-      <div className="flex justify-between items-center">
-        <h3 className="text-lg font-semibold">
-          {title}{titleCount}
-          {!countKnown && <span className="text-sm font-normal text-amber-800 ml-2">(contagem não confirmada)</span>}
-        </h3>
+      <div className="flex flex-wrap justify-between items-center gap-2">
+        <div>
+          <h3 className="text-lg font-semibold">
+            {title}{titleCount}
+            {!countKnown && <span className="text-sm font-normal text-amber-800 ml-2">(contagem não confirmada)</span>}
+          </h3>
+          <p className="text-xs text-slate-500">
+            Suporta múltiplos endereços de entrega, cobrança e obra vinculados ao cliente, com finalidade explícita.
+          </p>
+        </div>
         <Button
           onClick={abrirNovo}
           size="sm"
@@ -285,18 +322,31 @@ export default function GerenciarEnderecosClienteForm({
 
       {enderecos.length > 0 ? (
         <div className="space-y-2">
-          {enderecos.map((endereco, idx) => (
-            <div 
-              key={idx} 
+          {enderecos.map((endereco, idx) => {
+            const finalidadesExibicao = resolveFinalidadesEndereco(endereco);
+            return (
+            <div
+              key={endereco.id || idx}
               className="p-3 border rounded-lg hover:border-blue-500 transition-all bg-white"
+              data-endereco-card={endereco.id || String(idx)}
+              data-endereco-finalidade={finalidadesExibicao.map((f) => f.label).join(", ")}
             >
               <div className="flex items-start justify-between">
                 <div className="flex-1">
-                  <div className="flex items-center gap-2 mb-1">
+                  <div className="flex flex-wrap items-center gap-2 mb-1">
                     <MapPin className="w-4 h-4 text-blue-600" />
                     <p className="font-semibold">{endereco.apelido || `Endereço ${idx + 1}`}</p>
                     {endereco.principal && <Badge className="bg-green-600 text-xs">Principal</Badge>}
-                    <Badge variant="outline" className="text-xs">{endereco.tipo_endereco || 'Entrega'}</Badge>
+                    {finalidadesExibicao.map((fin) => (
+                      <Badge
+                        key={`${fin.key}-${fin.principal ? "p" : "s"}`}
+                        variant="outline"
+                        className="text-xs"
+                        data-finalidade-badge={fin.key}
+                      >
+                        Finalidade: {fin.label}{fin.principal && finalidadesExibicao.length > 1 ? " (Principal)" : ""}
+                      </Badge>
+                    ))}
                   </div>
                   <p className="text-sm text-slate-700">
                     {endereco.logradouro}, {endereco.numero}
@@ -349,8 +399,8 @@ export default function GerenciarEnderecosClienteForm({
                     disabled={bloqueado || !podeEditar || catalogBlocksMutations}
                     data-permission="Cadastros.cliente_local.editar"
                     data-action="Cadastros.Cliente.endereco.editar"
-                  >
-                    <Edit className="w-4 h-4 text-blue-600" />
+                   aria-label="Editar">
+                    <Edit className="w-4 h-4 text-blue-600"  aria-hidden />
                   </Button>
                   <Button
                     variant="ghost"
@@ -359,13 +409,14 @@ export default function GerenciarEnderecosClienteForm({
                     disabled={bloqueado || !podeInativar || catalogBlocksMutations}
                     data-permission="Cadastros.cliente_local.inativar"
                     data-action="Cadastros.Cliente.endereco.excluir"
-                  >
-                    <Trash2 className="w-4 h-4 text-red-600" />
+                   aria-label="Excluir">
+                    <Trash2 className="w-4 h-4 text-red-600"  aria-hidden />
                   </Button>
                 </div>
               </div>
             </div>
-          ))}
+            );
+          })}
         </div>
       ) : (
         <div className="text-center py-8 border-2 border-dashed border-slate-200 rounded-lg bg-slate-50">
@@ -416,22 +467,25 @@ export default function GerenciarEnderecosClienteForm({
           >
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <Label>Apelido do Endereço *</Label>
+                <Label htmlFor="cliente-endereco-apelido">Apelido do Endereço *</Label>
                 <Input
+                  id="cliente-endereco-apelido"
+                  name="cliente-endereco-apelido"
                   value={novoEndereco.apelido}
                   onChange={(e) => setNovoEndereco({ ...novoEndereco, apelido: e.target.value })}
-                  placeholder="Ex: Matriz, Filial Centro, Obra SP"
+                  autoComplete="off"
+                  placeholder="Ex.: Matriz, Filial Centro, Obra SP…"
                 />
               </div>
 
               <div>
-                <Label>Tipo de Endereço</Label>
+                <Label htmlFor="cliente-endereco-tipo">Finalidade / Tipo de Endereço</Label>
                 <Select
                   value={novoEndereco.tipo_endereco || ""}
                   disabled={enderecoEditando !== null && !podePrincipal}
                   onValueChange={(value) => setNovoEndereco({ ...novoEndereco, tipo_endereco: value })}
                 >
-                  <SelectTrigger data-action="endereco-tipo"><SelectValue /></SelectTrigger>
+                  <SelectTrigger id="cliente-endereco-tipo" data-action="endereco-tipo"><SelectValue /></SelectTrigger>
                   <SelectContent className="z-[10000]">
                     <SelectItem value="Entrega">Entrega</SelectItem>
                     <SelectItem value="Cobrança">Cobrança</SelectItem>
@@ -474,94 +528,138 @@ export default function GerenciarEnderecosClienteForm({
 
             <div className="grid grid-cols-4 gap-3">
               <div className="col-span-3">
-                <Label>Logradouro *</Label>
+                <Label htmlFor="cliente-endereco-logradouro">Logradouro *</Label>
                 <Input
+                  id="cliente-endereco-logradouro"
+                  name="cliente-endereco-logradouro"
                   value={novoEndereco.logradouro}
                   onChange={(e) => setNovoEndereco({ ...novoEndereco, logradouro: e.target.value })}
+                  autoComplete="street-address"
+                  placeholder="Ex.: Av. Paulista…"
                 />
               </div>
               <div>
-                <Label>Número *</Label>
+                <Label htmlFor="cliente-endereco-numero">Número *</Label>
                 <Input
+                  id="cliente-endereco-numero"
+                  name="cliente-endereco-numero"
                   value={novoEndereco.numero}
                   onChange={(e) => setNovoEndereco({ ...novoEndereco, numero: e.target.value })}
+                  autoComplete="off"
+                  spellCheck={false}
+                  placeholder="Ex.: 100…"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-3 gap-3">
               <div>
-                <Label>Bairro</Label>
+                <Label htmlFor="cliente-endereco-bairro">Bairro</Label>
                 <Input
+                  id="cliente-endereco-bairro"
+                  name="cliente-endereco-bairro"
                   value={novoEndereco.bairro}
                   onChange={(e) => setNovoEndereco({ ...novoEndereco, bairro: e.target.value })}
+                  autoComplete="address-level3"
+                  placeholder="Ex.: Bela Vista…"
                 />
               </div>
               <div>
-                <Label>Cidade</Label>
+                <Label htmlFor="cliente-endereco-cidade">Cidade</Label>
                 <Input
+                  id="cliente-endereco-cidade"
+                  name="cliente-endereco-cidade"
                   value={novoEndereco.cidade}
                   onChange={(e) => setNovoEndereco({ ...novoEndereco, cidade: e.target.value })}
+                  autoComplete="address-level2"
+                  placeholder="Ex.: São Paulo…"
                 />
               </div>
               <div>
-                <Label>Estado</Label>
+                <Label htmlFor="cliente-endereco-estado">Estado</Label>
                 <Input
+                  id="cliente-endereco-estado"
+                  name="cliente-endereco-estado"
                   value={novoEndereco.estado}
                   onChange={(e) => setNovoEndereco({ ...novoEndereco, estado: e.target.value })}
                   maxLength={2}
-                  placeholder="SP"
+                  autoComplete="address-level1"
+                  spellCheck={false}
+                  placeholder="SP…"
                 />
               </div>
               <div>
-                <Label>Pais</Label>
+                <Label htmlFor="cliente-endereco-pais">País</Label>
                 <Input
+                  id="cliente-endereco-pais"
+                  name="cliente-endereco-pais"
                   value={novoEndereco.pais ?? ""}
                   onChange={(e) => setNovoEndereco({ ...novoEndereco, pais: e.target.value })}
                   maxLength={80}
+                  autoComplete="country-name"
                   data-action="endereco-pais"
+                  placeholder="Brasil…"
                 />
               </div>
             </div>
 
             <div>
-              <Label>Complemento</Label>
+              <Label htmlFor="cliente-endereco-complemento">Complemento</Label>
               <Input
+                id="cliente-endereco-complemento"
+                name="cliente-endereco-complemento"
                 value={novoEndereco.complemento}
                 onChange={(e) => setNovoEndereco({ ...novoEndereco, complemento: e.target.value })}
-                placeholder="Apto, Sala, Bloco..."
+                autoComplete="address-line2"
+                placeholder="Apto, Sala, Bloco…"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <Label>Latitude (GPS)</Label>
+                <Label htmlFor="cliente-endereco-latitude">Latitude (GPS)</Label>
                 <Input
+                  id="cliente-endereco-latitude"
+                  name="cliente-endereco-latitude"
                   type="number"
+                  inputMode="decimal"
                   step="0.000001"
                   value={novoEndereco.latitude ?? ""}
                   onChange={(e) => setNovoEndereco({ ...novoEndereco, latitude: e.target.value.trim() === "" ? null : Number(e.target.value), coordinate_source: "MANUAL" })}
-                  placeholder="-23.550520"
+                  autoComplete="off"
+                  spellCheck={false}
+                  placeholder="-23.550520…"
                 />
               </div>
               <div>
-                <Label>Longitude (GPS)</Label>
+                <Label htmlFor="cliente-endereco-longitude">Longitude (GPS)</Label>
                 <Input
+                  id="cliente-endereco-longitude"
+                  name="cliente-endereco-longitude"
                   type="number"
+                  inputMode="decimal"
                   step="0.000001"
                   value={novoEndereco.longitude ?? ""}
                   onChange={(e) => setNovoEndereco({ ...novoEndereco, longitude: e.target.value.trim() === "" ? null : Number(e.target.value), coordinate_source: "MANUAL" })}
-                  placeholder="-46.633308"
+                  autoComplete="off"
+                  spellCheck={false}
+                  placeholder="-46.633308…"
                 />
               </div>
             </div>
 
             <div>
-              <Label>Link do Google Maps 🗺️</Label>
+              <Label htmlFor="cliente-endereco-mapa">Link do Google Maps</Label>
               <Input
+                id="cliente-endereco-mapa"
+                name="cliente-endereco-mapa"
+                type="url"
+                inputMode="url"
                 value={novoEndereco.mapa_url}
                 onChange={(e) => setNovoEndereco({ ...novoEndereco, mapa_url: e.target.value })}
-                placeholder="https://www.google.com/maps/..."
+                autoComplete="url"
+                spellCheck={false}
+                placeholder="https://www.google.com/maps/…"
               />
               <p className="text-xs text-slate-500 mt-1">
                 Cole o link direto do Google Maps ou deixe em branco para gerar automaticamente
@@ -570,60 +668,79 @@ export default function GerenciarEnderecosClienteForm({
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <Label>Horário Início Recebimento</Label>
+                <Label htmlFor="cliente-endereco-horario-inicio">Horário Início Recebimento</Label>
                 <Input
+                  id="cliente-endereco-horario-inicio"
+                  name="cliente-endereco-horario-inicio"
                   type="time"
                   value={novoEndereco.horario_inicio}
                   onChange={(e) => setNovoEndereco({ ...novoEndereco, horario_inicio: e.target.value })}
+                  autoComplete="off"
                 />
               </div>
               <div>
-                <Label>Horário Fim Recebimento</Label>
+                <Label htmlFor="cliente-endereco-horario-fim">Horário Fim Recebimento</Label>
                 <Input
+                  id="cliente-endereco-horario-fim"
+                  name="cliente-endereco-horario-fim"
                   type="time"
                   value={novoEndereco.horario_fim}
                   onChange={(e) => setNovoEndereco({ ...novoEndereco, horario_fim: e.target.value })}
+                  autoComplete="off"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <Label>Contato no Local</Label>
+                <Label htmlFor="cliente-endereco-contato-nome">Contato no Local</Label>
                 <Input
+                  id="cliente-endereco-contato-nome"
+                  name="cliente-endereco-contato-nome"
                   value={novoEndereco.contato_nome}
                   onChange={(e) => setNovoEndereco({ ...novoEndereco, contato_nome: e.target.value })}
-                  placeholder="Nome de quem recebe"
+                  autoComplete="name"
+                  placeholder="Nome de quem recebe…"
                 />
               </div>
               <div>
-                <Label>Telefone do Contato</Label>
+                <Label htmlFor="cliente-endereco-contato-telefone">Telefone do Contato</Label>
                 <Input
+                  id="cliente-endereco-contato-telefone"
+                  name="cliente-endereco-contato-telefone"
+                  type="tel"
+                  inputMode="tel"
                   value={novoEndereco.contato_telefone}
                   onChange={(e) => setNovoEndereco({ ...novoEndereco, contato_telefone: e.target.value })}
-                  placeholder="(11) 99999-9999"
+                  autoComplete="tel"
+                  spellCheck={false}
+                  placeholder="(11) 99999-9999…"
                 />
               </div>
             </div>
 
             <div>
-              <Label>Observações</Label>
+              <Label htmlFor="cliente-endereco-observacoes">Observações</Label>
               <Input
+                id="cliente-endereco-observacoes"
+                name="cliente-endereco-observacoes"
                 value={novoEndereco.observacoes}
                 onChange={(e) => setNovoEndereco({ ...novoEndereco, observacoes: e.target.value })}
-                placeholder="Instruções especiais de entrega..."
+                autoComplete="off"
+                placeholder="Instruções especiais de entrega…"
               />
             </div>
 
             <div className="flex items-center gap-2 p-3 bg-green-50 rounded border">
               <input
+                id="cliente-endereco-principal"
                 type="checkbox"
                 checked={novoEndereco.principal}
                 disabled={!podePrincipal}
                 onChange={(e) => setNovoEndereco({ ...novoEndereco, principal: e.target.checked })}
                 className="w-4 h-4"
               />
-              <Label className="cursor-pointer font-normal">Marcar como endereço principal</Label>
+              <Label htmlFor="cliente-endereco-principal" className="cursor-pointer font-normal">Marcar como endereço principal</Label>
             </div>
           </fieldset>
 

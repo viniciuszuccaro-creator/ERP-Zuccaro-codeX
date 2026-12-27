@@ -172,7 +172,7 @@ Detecte anomalias:
       tracks.forEach(track => track.stop());
       
       setCameraAtiva(false);
-      toast({ title: "Foto capturada", description: "Captura concluida; identidade facial nao verificada." });
+      toast({ title: "Foto capturada", description: "Captura concluída; identidade facial não verificada." });
     }
   };
 
@@ -180,7 +180,7 @@ Detecte anomalias:
   const simularBiometria = () => {
     // Em produção, integraria com leitor biométrico real
     setRegistroPonto(prev => ({ ...prev, biometria_validada: false }));
-    toast({ title: "Leitor biometrico indisponivel", description: "Nenhuma biometria foi validada." });
+    toast({ title: "Leitor biometrico indisponível", description: "Nenhuma biometria foi validada." });
   };
 
   // Registrar ponto
@@ -201,7 +201,7 @@ Detecte anomalias:
 
     // Validar com IA
     const validacao = await validarPontoIAMutation.mutateAsync(pontoFinal).catch(() => {
-      toast({ title: "Analise indisponivel", description: "Nao foi possivel validar a resposta da analise. Nenhum ponto foi registrado.", variant: "destructive" });
+      toast({ title: "Análise indisponível", description: "Não foi possível validar a resposta da análise. Nenhum ponto foi registrado.", variant: "destructive" });
       return null;
     });
     if (!validacao) return;
@@ -307,10 +307,17 @@ Detecte anomalias:
               
               {cameraAtiva ? (
                 <div className="space-y-3">
-                  <video ref={videoRef} autoPlay className="w-full rounded border" />
+                  <video
+                    ref={videoRef}
+                    autoPlay
+                    muted
+                    playsInline
+                    className="w-full rounded border"
+                    aria-label="Pré-visualização da câmera para captura facial"
+                  />
                   <div className="flex gap-2">
                     <Button onClick={capturarFotoFacial} className="flex-1 bg-green-600 hover:bg-green-700">
-                      <CheckCircle className="w-4 h-4 mr-2" />
+                      <CheckCircle className="w-4 h-4 mr-2" aria-hidden />
                       Capturar
                     </Button>
                     <Button onClick={() => setCameraAtiva(false)} variant="outline">
@@ -447,7 +454,7 @@ Detecte anomalias:
         </CardHeader>
         <CardContent>
           {pontosHoje.length === 0 ? (
-            <div className="text-center py-8 text-slate-500">
+            <div className="text-center py-8 text-slate-500" role="status" aria-live="polite">
               Nenhum ponto registrado hoje
             </div>
           ) : (

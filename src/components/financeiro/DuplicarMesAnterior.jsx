@@ -120,9 +120,9 @@ export default function DuplicarMesAnterior({ empresaId }) {
 
         <div className="space-y-4 flex-1 overflow-auto">
           <div>
-            <Label>Empresa (Opcional)</Label>
+            <Label htmlFor="duplicarmesanter-empresa-opcional">Empresa (Opcional)</Label>
             <Select value={empresaSelecionada} onValueChange={setEmpresaSelecionada}>
-              <SelectTrigger>
+              <SelectTrigger id="duplicarmesanter-empresa-opcional">
                 <SelectValue placeholder="Todas as empresas" />
               </SelectTrigger>
               <SelectContent>
@@ -136,16 +136,16 @@ export default function DuplicarMesAnterior({ empresaId }) {
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label>Mês de Referência (Origem)</Label>
-              <Input
+              <Label htmlFor="duplicarmesanterio-mes-de-referencia-origem">Mês de Referência (Origem)</Label>
+              <Input id="duplicarmesanterio-mes-de-referencia-origem"
                 type="month"
                 value={mesReferencia}
                 onChange={(e) => setMesReferencia(e.target.value)}
               />
             </div>
             <div>
-              <Label>Mês Destino</Label>
-              <Input
+              <Label htmlFor="duplicarmesanterio-mes-destino">Mês Destino</Label>
+              <Input id="duplicarmesanterio-mes-destino"
                 type="month"
                 value={mesDestino}
                 onChange={(e) => setMesDestino(e.target.value)}
@@ -177,11 +177,11 @@ export default function DuplicarMesAnterior({ empresaId }) {
 
           {contasMesAnterior.length > 0 && (
             <div className="border rounded-lg overflow-hidden">
-              <Table>
+              <Table aria-label="Tabela de duplicação do mês anterior">
                 <TableHeader>
                   <TableRow className="bg-slate-50">
                     <TableHead className="w-12">
-                      <Checkbox
+                      <Checkbox aria-label="Selecionar todos"
                         checked={contasSelecionadas.length === contasMesAnterior.length}
                         onCheckedChange={(checked) => {
                           setContasSelecionadas(

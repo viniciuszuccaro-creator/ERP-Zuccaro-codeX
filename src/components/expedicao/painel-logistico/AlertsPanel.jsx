@@ -95,7 +95,7 @@ export default function AlertsPanel({ entregas = [], rules, onSelectEntrega, con
       <CardContent className="space-y-2 overflow-auto max-h-[32vh]">
         {(!contextoValido || !canView) && (
           <div className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
-            {!contextoValido ? 'Selecione grupo/empresa para visualizar alertas.' : 'Seu perfil nao tem permissao para visualizar alertas.'}
+            {!contextoValido ? 'Selecione grupo/empresa para visualizar alertas.' : 'Seu perfil não tem permissão para visualizar alertas.'}
           </div>
         )}
         {alerts.length === 0 && <div className="text-sm text-slate-500">Sem alertas no momento.</div>}

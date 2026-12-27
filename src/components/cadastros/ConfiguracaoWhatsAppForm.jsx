@@ -48,7 +48,7 @@ export default function ConfiguracaoWhatsAppForm({ config, item, data, initialDa
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!podeSalvar) {
-      alert(dadosIniciais?.id ? "Sem permissao para editar configuracao do WhatsApp." : "Sem permissao para criar configuracao do WhatsApp.");
+      alert(dadosIniciais?.id ? "Sem permissão para editar configuracao do WhatsApp." : "Sem permissão para criar configuracao do WhatsApp.");
       return;
     }
     if (!contextoValido) {
@@ -76,7 +76,7 @@ export default function ConfiguracaoWhatsAppForm({ config, item, data, initialDa
     };
 
     if (!payload.provedor || !payload.numero_whatsapp) {
-      alert("Provedor e numero do WhatsApp sao obrigatorios.");
+      alert("Provedor e número do WhatsApp são obrigatórios.");
       return;
     }
 
@@ -89,7 +89,7 @@ export default function ConfiguracaoWhatsAppForm({ config, item, data, initialDa
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <MessageCircle className="w-5 h-5 text-sky-600" />
-            Configuracao WhatsApp Business
+            Configuração WhatsApp Business
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -100,9 +100,9 @@ export default function ConfiguracaoWhatsAppForm({ config, item, data, initialDa
           ) : null}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <Label>Provedor *</Label>
+              <Label htmlFor="configuracaowhat-provedor">Provedor *</Label>
               <Select value={formData.provedor} onValueChange={(val) => setFormData({ ...formData, provedor: val })} disabled={!podeSalvar}>
-                <SelectTrigger data-permission="Sistema.WhatsApp.editar" data-action="selecionar-provedor-whatsapp" data-sensitive>
+                <SelectTrigger data-permission="Sistema.WhatsApp.editar" data-action="selecionar-provedor-whatsapp" data-sensitive id="configuracaowhat-provedor">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -116,40 +116,40 @@ export default function ConfiguracaoWhatsAppForm({ config, item, data, initialDa
             </div>
 
             <div>
-              <Label>Numero WhatsApp *</Label>
-              <Input value={formData.numero_whatsapp} onChange={(e) => setFormData({ ...formData, numero_whatsapp: e.target.value })} placeholder="(11) 98765-4321" disabled={!podeSalvar} data-permission="Sistema.WhatsApp.editar" data-action="editar-numero-whatsapp" data-sensitive />
+              <Label htmlFor="configuracaowhatsa-numero-whatsapp">Numero WhatsApp *</Label>
+              <Input id="configuracaowhatsa-numero-whatsapp" value={formData.numero_whatsapp} onChange={(e) => setFormData({ ...formData, numero_whatsapp: e.target.value })} placeholder="(11) 98765-4321…" disabled={!podeSalvar} data-permission="Sistema.WhatsApp.editar" data-action="editar-numero-whatsapp" data-sensitive />
             </div>
           </div>
 
           <div>
-            <Label>URL da API</Label>
-            <Input value={formData.api_url} onChange={(e) => setFormData({ ...formData, api_url: e.target.value })} placeholder="https://evolution-api.com" disabled={!podeSalvar} data-permission="Sistema.WhatsApp.editar" data-action="editar-url-whatsapp" data-sensitive />
+            <Label htmlFor="configuracaowhatsa-url-da-api">URL da API</Label>
+            <Input id="configuracaowhatsa-url-da-api" value={formData.api_url} onChange={(e) => setFormData({ ...formData, api_url: e.target.value })} placeholder="https://evolution-api.com…" disabled={!podeSalvar} data-permission="Sistema.WhatsApp.editar" data-action="editar-url-whatsapp" data-sensitive />
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
-              <Label>API Key</Label>
-              <Input type="password" value={formData.api_key} onChange={(e) => setFormData({ ...formData, api_key: e.target.value })} placeholder="Token de autenticacao" disabled={!podeSalvar} data-permission="Sistema.WhatsApp.editar" data-action="editar-token-whatsapp" data-sensitive />
+              <Label htmlFor="configuracaowhatsa-api-key">API Key</Label>
+              <Input id="configuracaowhatsa-api-key" type="password" autoComplete="off" value={formData.api_key} onChange={(e) => setFormData({ ...formData, api_key: e.target.value })} placeholder="Token de autenticação…" disabled={!podeSalvar} data-permission="Sistema.WhatsApp.editar" data-action="editar-token-whatsapp" data-sensitive />
             </div>
 
             <div>
-              <Label>Instance ID</Label>
-              <Input value={formData.instance_id} onChange={(e) => setFormData({ ...formData, instance_id: e.target.value })} placeholder="ID da instancia" disabled={!podeSalvar} data-permission="Sistema.WhatsApp.editar" data-action="editar-instancia-whatsapp" data-sensitive />
+              <Label htmlFor="configuracaowhatsa-instance-id">Instance ID</Label>
+              <Input id="configuracaowhatsa-instance-id" value={formData.instance_id} onChange={(e) => setFormData({ ...formData, instance_id: e.target.value })} placeholder="ID da instância…" disabled={!podeSalvar} data-permission="Sistema.WhatsApp.editar" data-action="editar-instancia-whatsapp" data-sensitive />
             </div>
           </div>
 
           <div className="space-y-3 border-t pt-4">
             <p className="font-semibold text-slate-900">Eventos Automaticos</p>
-            <div className="flex items-center justify-between p-3 bg-slate-50 rounded"><Label>Pedido Aprovado</Label><Switch checked={formData.enviar_pedido_aprovado} onCheckedChange={(val) => setFormData({ ...formData, enviar_pedido_aprovado: val })} disabled={!podeSalvar} data-permission="Sistema.WhatsApp.alterarStatus" data-action="alternar-pedido-aprovado-whatsapp" data-sensitive /></div>
-            <div className="flex items-center justify-between p-3 bg-slate-50 rounded"><Label>Saida para Entrega</Label><Switch checked={formData.enviar_saida_entrega} onCheckedChange={(val) => setFormData({ ...formData, enviar_saida_entrega: val })} disabled={!podeSalvar} data-permission="Sistema.WhatsApp.alterarStatus" data-action="alternar-saida-entrega-whatsapp" data-sensitive /></div>
-            <div className="flex items-center justify-between p-3 bg-slate-50 rounded"><Label>Entrega Concluida</Label><Switch checked={formData.enviar_entrega_concluida} onCheckedChange={(val) => setFormData({ ...formData, enviar_entrega_concluida: val })} disabled={!podeSalvar} data-permission="Sistema.WhatsApp.alterarStatus" data-action="alternar-entrega-concluida-whatsapp" data-sensitive /></div>
-            <div className="flex items-center justify-between p-3 bg-slate-50 rounded"><Label>Enviar Cobranca</Label><Switch checked={formData.enviar_cobranca} onCheckedChange={(val) => setFormData({ ...formData, enviar_cobranca: val })} disabled={!podeSalvar} data-permission="Sistema.WhatsApp.alterarStatus" data-action="alternar-cobranca-whatsapp" data-sensitive /></div>
-            <div className="flex items-center justify-between p-3 bg-slate-50 rounded"><Label>Configuracao Ativa</Label><Switch checked={formData.ativo} onCheckedChange={(val) => setFormData({ ...formData, ativo: val })} disabled={!podeSalvar} data-permission="Sistema.WhatsApp.alterarStatus" data-action="alternar-configuracao-whatsapp" data-sensitive /></div>
+            <div className="flex items-center justify-between p-3 bg-slate-50 rounded"><Label>Pedido Aprovado</Label><Switch checked={formData.enviar_pedido_aprovado} onCheckedChange={(val) => setFormData({ ...formData, enviar_pedido_aprovado: val })} disabled={!podeSalvar} data-permission="Sistema.WhatsApp.alterarStatus" data-action="alternar-pedido-aprovado-whatsapp" data-sensitive aria-label="Pedido Aprovado" /></div>
+            <div className="flex items-center justify-between p-3 bg-slate-50 rounded"><Label>Saida para Entrega</Label><Switch checked={formData.enviar_saida_entrega} onCheckedChange={(val) => setFormData({ ...formData, enviar_saida_entrega: val })} disabled={!podeSalvar} data-permission="Sistema.WhatsApp.alterarStatus" data-action="alternar-saida-entrega-whatsapp" data-sensitive aria-label="Saida para Entrega" /></div>
+            <div className="flex items-center justify-between p-3 bg-slate-50 rounded"><Label>Entrega Concluida</Label><Switch checked={formData.enviar_entrega_concluida} onCheckedChange={(val) => setFormData({ ...formData, enviar_entrega_concluida: val })} disabled={!podeSalvar} data-permission="Sistema.WhatsApp.alterarStatus" data-action="alternar-entrega-concluida-whatsapp" data-sensitive aria-label="Entrega Concluida" /></div>
+            <div className="flex items-center justify-between p-3 bg-slate-50 rounded"><Label>Enviar Cobranca</Label><Switch checked={formData.enviar_cobranca} onCheckedChange={(val) => setFormData({ ...formData, enviar_cobranca: val })} disabled={!podeSalvar} data-permission="Sistema.WhatsApp.alterarStatus" data-action="alternar-cobranca-whatsapp" data-sensitive aria-label="Enviar Cobranca" /></div>
+            <div className="flex items-center justify-between p-3 bg-slate-50 rounded"><Label>Configuração Ativa</Label><Switch checked={formData.ativo} onCheckedChange={(val) => setFormData({ ...formData, ativo: val })} disabled={!podeSalvar} data-permission="Sistema.WhatsApp.alterarStatus" data-action="alternar-configuracao-whatsapp" data-sensitive aria-label="Configuração Ativa" /></div>
           </div>
 
           <div>
-            <Label>Observacoes</Label>
-            <Textarea value={formData.observacoes} onChange={(e) => setFormData({ ...formData, observacoes: e.target.value })} rows={2} disabled={!podeSalvar} data-permission="Sistema.WhatsApp.editar" data-action="editar-observacoes-whatsapp" data-sensitive />
+            <Label htmlFor="configuracaowhatsa-observacoes">Observações</Label>
+            <Textarea id="configuracaowhatsa-observacoes" value={formData.observacoes} onChange={(e) => setFormData({ ...formData, observacoes: e.target.value })} rows={2} disabled={!podeSalvar} data-permission="Sistema.WhatsApp.editar" data-action="editar-observacoes-whatsapp" data-sensitive />
           </div>
         </CardContent>
       </Card>

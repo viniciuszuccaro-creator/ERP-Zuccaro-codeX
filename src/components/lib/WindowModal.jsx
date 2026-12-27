@@ -150,8 +150,9 @@ export default function WindowModal({ window, children }) {
             }}
             className="p-1.5 hover:bg-blue-800 rounded transition-colors"
             title="Minimizar"
+            aria-label="Minimizar"
           >
-            <Minus className="w-4 h-4" />
+            <Minus className="w-4 h-4" aria-hidden />
           </button>
           <button
             type="button"
@@ -162,11 +163,12 @@ export default function WindowModal({ window, children }) {
             }}
             className="p-1.5 hover:bg-blue-800 rounded transition-colors"
             title={window.isMaximized ? 'Restaurar' : 'Maximizar'}
+            aria-label={window.isMaximized ? 'Restaurar' : 'Maximizar'}
           >
             {window.isMaximized ? (
-              <Minimize2 className="w-4 h-4" />
+              <Minimize2 className="w-4 h-4" aria-hidden />
             ) : (
-              <Maximize2 className="w-4 h-4" />
+              <Maximize2 className="w-4 h-4" aria-hidden />
             )}
           </button>
           <button

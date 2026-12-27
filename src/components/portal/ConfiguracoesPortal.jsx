@@ -116,7 +116,7 @@ export default function ConfiguracoesPortal() {
   };
 
   if (loadingUser || (user?.id && loadingCliente)) {
-    return <div className="p-6" data-portal-state="carregando">Carregando configurações...</div>;
+    return <div className="p-6" data-portal-state="carregando" role="status" aria-live="polite" aria-busy="true">Carregando configurações...</div>;
   }
 
   if (userFetched && (!user || (clienteFetched && !cliente))) {
@@ -159,7 +159,7 @@ export default function ConfiguracoesPortal() {
                 <Switch
                   checked={config.notif_pedidos}
                   onCheckedChange={(checked) => setConfig({ ...config, notif_pedidos: checked })}
-                />
+                  aria-label="Notificações de Pedidos" />
               </div>
 
               <div className="flex items-center justify-between p-4 bg-slate-50 rounded-lg">
@@ -170,7 +170,7 @@ export default function ConfiguracoesPortal() {
                 <Switch
                   checked={config.notif_entregas}
                   onCheckedChange={(checked) => setConfig({ ...config, notif_entregas: checked })}
-                />
+                  aria-label="Notificações de Entregas" />
               </div>
 
               <div className="flex items-center justify-between p-4 bg-slate-50 rounded-lg">
@@ -181,7 +181,7 @@ export default function ConfiguracoesPortal() {
                 <Switch
                   checked={config.notif_boletos}
                   onCheckedChange={(checked) => setConfig({ ...config, notif_boletos: checked })}
-                />
+                  aria-label="Notificações de Boletos" />
               </div>
 
               <div className="flex items-center justify-between p-4 bg-slate-50 rounded-lg">
@@ -192,7 +192,7 @@ export default function ConfiguracoesPortal() {
                 <Switch
                   checked={config.notif_orcamentos}
                   onCheckedChange={(checked) => setConfig({ ...config, notif_orcamentos: checked })}
-                />
+                  aria-label="Notificações de Orçamentos" />
               </div>
             </div>
           </div>
@@ -239,7 +239,7 @@ export default function ConfiguracoesPortal() {
                 <Switch
                   checked={config.email_marketing}
                   onCheckedChange={(checked) => setConfig({ ...config, email_marketing: checked })}
-                />
+                  aria-label="Receber E-mails Promocionais" />
               </div>
 
               <div className="flex items-center justify-between p-4 bg-green-50 rounded-lg border border-green-200">
@@ -250,7 +250,7 @@ export default function ConfiguracoesPortal() {
                 <Switch
                   checked={config.whatsapp_marketing}
                   onCheckedChange={(checked) => setConfig({ ...config, whatsapp_marketing: checked })}
-                />
+                  aria-label="Receber WhatsApp Marketing" />
               </div>
             </div>
           </div>
@@ -259,20 +259,20 @@ export default function ConfiguracoesPortal() {
             <h3 className="font-semibold text-lg mb-4">Meus Dados</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <Label className="text-sm text-slate-600">Nome</Label>
-                <Input value={user?.full_name || ''} disabled className="bg-slate-50" />
+                <Label htmlFor="configuracoesporta-nome" className="text-sm text-slate-600">Nome</Label>
+                <Input id="configuracoesporta-nome" value={user?.full_name || ''} disabled className="bg-slate-50" />
               </div>
               <div>
-                <Label className="text-sm text-slate-600">E-mail</Label>
-                <Input value={user?.email || ''} disabled className="bg-slate-50" />
+                <Label htmlFor="configuracoesporta-e-mail" className="text-sm text-slate-600">E-mail</Label>
+                <Input id="configuracoesporta-e-mail" value={user?.email || ''} disabled className="bg-slate-50" />
               </div>
               <div>
-                <Label className="text-sm text-slate-600">Empresa</Label>
-                <Input value={cliente?.nome || cliente?.razao_social || ''} disabled className="bg-slate-50" />
+                <Label htmlFor="configuracoesporta-empresa" className="text-sm text-slate-600">Empresa</Label>
+                <Input id="configuracoesporta-empresa" value={cliente?.nome || cliente?.razao_social || ''} disabled className="bg-slate-50" />
               </div>
               <div>
-                <Label className="text-sm text-slate-600">CNPJ/CPF</Label>
-                <Input value={cliente?.cnpj || cliente?.cpf || ''} disabled className="bg-slate-50" />
+                <Label htmlFor="configuracoesporta-cnpj-cpf" className="text-sm text-slate-600">CNPJ/CPF</Label>
+                <Input id="configuracoesporta-cnpj-cpf" value={cliente?.cnpj || cliente?.cpf || ''} disabled className="bg-slate-50" />
               </div>
             </div>
             <p className="text-xs text-slate-500 mt-3">

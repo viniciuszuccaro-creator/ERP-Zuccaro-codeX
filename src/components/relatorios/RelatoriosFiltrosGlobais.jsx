@@ -34,7 +34,7 @@ export default function RelatoriosFiltrosGlobais({ filtros, setFiltros }) {
             />
           </div>
           <div>
-            <Label>Período Rápido</Label>
+            <Label htmlFor="relatoriosfiltros-periodo-rapido">Período Rápido</Label>
             <Select
               value={filtros.periodo}
               onValueChange={(value) => {
@@ -60,7 +60,7 @@ export default function RelatoriosFiltrosGlobais({ filtros, setFiltros }) {
                 });
               }}
             >
-              <SelectTrigger className="w-40" data-permission="Relatorios.visualizar" data-action="Relatorios.filtro.periodo">
+              <SelectTrigger className="w-40" data-permission="Relatorios.visualizar" data-action="Relatorios.filtro.periodo" id="relatoriosfiltros-periodo-rapido">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

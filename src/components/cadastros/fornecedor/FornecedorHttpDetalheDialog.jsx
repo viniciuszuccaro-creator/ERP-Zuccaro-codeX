@@ -12,7 +12,7 @@ export default function FornecedorHttpDetalheDialog({ open, onClose, isPending, 
         <DialogHeader>
           <DialogTitle>Fornecedor</DialogTitle>
         </DialogHeader>
-        {isPending && <span>Carregando...</span>}
+        {isPending && <span role="status">Carregando…</span>}
         {isError && <p role="alert">Não foi possível consultar o fornecedor.</p>}
         {data && (
           <div className="space-y-4">

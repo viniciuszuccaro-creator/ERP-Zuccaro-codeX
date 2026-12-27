@@ -67,9 +67,9 @@ export default function SoDChecker() {
   useEffect(() => {
     if (podeExecutar) return;
     void audit({
-      acao: "Bloqueio por permissao",
+      acao: "Bloqueio por permissão",
       entidade: "SoD",
-      descricao: "Tentativa de visualizar execucao SoD sem permissao de edicao.",
+      descricao: "Tentativa de visualizar execucao SoD sem permissão de edicao.",
       dadosNovos: { motivo: "permissao_negada" },
       sucesso: false,
     });
@@ -81,13 +81,13 @@ export default function SoDChecker() {
     try {
       if (!podeExecutar) {
         await audit({
-          acao: "Bloqueio por permissao",
+          acao: "Bloqueio por permissão",
           entidade: "SoD",
-          descricao: "Tentativa de executar analise SoD sem permissao.",
+          descricao: "Tentativa de executar analise SoD sem permissão.",
           dadosNovos: { motivo: "permissao_negada" },
           sucesso: false,
         });
-        throw new Error("Sem permissao para executar analise SoD.");
+        throw new Error("Sem permissão para executar analise SoD.");
       }
 
       if (!hasValidScope) {
@@ -141,13 +141,13 @@ export default function SoDChecker() {
     try {
       if (!podeExecutar) {
         await audit({
-          acao: "Bloqueio por permissao",
+          acao: "Bloqueio por permissão",
           entidade: "PerfilAcesso",
-          descricao: "Tentativa de persistir conflitos SoD sem permissao.",
+          descricao: "Tentativa de persistir conflitos SoD sem permissão.",
           dadosNovos: { motivo: "permissao_negada" },
           sucesso: false,
         });
-        throw new Error("Sem permissao para persistir conflitos SoD.");
+        throw new Error("Sem permissão para persistir conflitos SoD.");
       }
 
       if (!hasValidScope) {
@@ -219,7 +219,7 @@ export default function SoDChecker() {
   };
 
   if (!podeExecutar) {
-    return <div className="p-2 text-xs text-slate-500">Sem permissao para analisar SoD.</div>;
+    return <div className="p-2 text-xs text-slate-500">Sem permissão para analisar SoD.</div>;
   }
 
   return (

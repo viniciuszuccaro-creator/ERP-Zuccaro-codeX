@@ -34,8 +34,31 @@ function initialForm(){
 }
 function payload(){return {...new Function(`return (${initialForm()});`)(),titulo:'Synthetic event',data_inicio:'2026-01-02',data_fim:'2026-01-02'};}
 
+const agendaAccessibilityEdits = [
+  ['onClick={navegarAnterior} aria-label="Período anterior da agenda"', 'onClick={navegarAnterior}'],
+  ['onClick={irParaHoje} aria-label="Ir para hoje na agenda"', 'onClick={irParaHoje}'],
+  ['onClick={navegarProximo} aria-label="Próximo período da agenda"', 'onClick={navegarProximo}'],
+  ['<ChevronLeft className="w-4 h-4" aria-hidden />', '<ChevronLeft className="w-4 h-4" />'],
+  ['<ChevronRight className="w-4 h-4" aria-hidden />', '<ChevronRight className="w-4 h-4" />'],
+  ['<SelectTrigger className="w-40" aria-label="Filtrar agenda por usuário">', '<SelectTrigger className="w-40">'],
+  ...['tipo', 'prioridade', 'pedido_id', 'status'].map(id => [
+    `<SelectTrigger id="${id}">`, '<SelectTrigger>',
+  ]),
+  ['placeholder="Filtrar por usuário…"', 'placeholder="Filtrar por usuário"'],
+  ['placeholder="Selecione…"', 'placeholder="Selecione..."'],
+  ['placeholder="Endereço ou sala…"', 'placeholder="Endereço ou sala"'],
+  ['placeholder="https://meet.google.com/…"', 'placeholder="https://meet.google.com/..."'],
+  ['id="tempo_lembrete"\n                              type="number" inputMode="numeric"',
+    'id="tempo_lembrete"\n                              type="number"'],
+];
+
 test('Agenda: emitted runtime matches approved Agenda baseline',()=>{
-  const emitted=ts.transpileModule(primitiveUiBoundaryRemainder(file,source),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext,jsx:ts.JsxEmit.React,removeComments:true}}).outputText;
+  let baselineSource = primitiveUiBoundaryRemainder(file, source);
+  for (const [after, before] of agendaAccessibilityEdits) {
+    assert.equal(baselineSource.split(after).length, 2, `Mudança de acessibilidade da Agenda: ${after}`);
+    baselineSource = baselineSource.replace(after, before);
+  }
+  const emitted=ts.transpileModule(baselineSource,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext,jsx:ts.JsxEmit.React,removeComments:true}}).outputText;
   assert.equal(crypto.createHash('sha256').update(emitted).digest('hex'),'be2f25c0c25fc4048e9c133f8acd2dfa9c0068432003cd23aad9ec7958f58566');
 });
 

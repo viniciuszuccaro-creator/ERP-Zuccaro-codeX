@@ -53,13 +53,13 @@ export default function MotorFiscalInteligente({ windowMode = false }) {
   const validarFiscalIAMutation = useMutation({
     mutationFn: async (/** @type {{pedidoId: string | number}} */ { pedidoId }) => {
       const ctx = assertIaUiContext({ groupId, empresaId, scopeType });
-      if (!canView) throw new Error("Sem permissao para validacao fiscal com IA.");
+      if (!canView) throw new Error("Sem permissão para validacao fiscal com IA.");
 
       const pedido = pedidos.find((p) => p.id === pedidoId);
-      if (!pedido) throw new Error("Pedido nao encontrado no contexto.");
+      if (!pedido) throw new Error("Pedido não encontrado no contexto.");
       const empresa = empresas.find((e) => e.id === pedido?.empresa_id) || empresaAtual;
 
-      toast.info("IA validando operacao fiscal (apenas sugestao)...");
+      toast.info("IA validando operação fiscal (apenas sugestão)...");
 
       const result = await invokeErpIa('fiscal_validacao', {
         group_id: ctx.group_id,
@@ -132,9 +132,9 @@ Retorne validação e alertas.`,
     onSuccess: ({ pedidoId, validacao }) => {
       setPedidoValidacao({ pedidoId, ...validacao });
       if (validacao.valido) {
-        toast.success("Sugestao fiscal sem alertas criticos. Revise antes de emitir NF.");
+        toast.success("Sugestão fiscal sem alertas críticos. Revise antes de emitir NF.");
       } else {
-        toast.warning("Sugestao fiscal com alertas. IA nao emite NF.");
+        toast.warning("Sugestão fiscal com alertas. IA não emite NF.");
       }
     },
     onError: (error) => {
@@ -258,7 +258,7 @@ Retorne validação e alertas.`,
           </CardHeader>
           <CardContent>
             <div className="overflow-x-auto">
-              <table className="w-full">
+              <table className="w-full" aria-label="Tabela Motor Fiscal Inteligente">
                 <thead className="bg-slate-50">
                   <tr>
                     <th className="text-left p-3 text-sm font-semibold">Pedido</th>
@@ -278,7 +278,7 @@ Retorne validação e alertas.`,
                     </tr>
                   ) : pedidosProntos.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="text-center p-6 text-slate-500">
+                      <td colSpan={6} className="text-center p-6 text-slate-500" role="status" aria-live="polite">
                         Nenhum pedido pronto para validação
                       </td>
                     </tr>

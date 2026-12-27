@@ -7,9 +7,14 @@ import usePermissions from "@/components/lib/usePermissions";
 const Tabs = TabsPrimitive.Root
 
 /** @type {React.ForwardRefExoticComponent<React.ComponentPropsWithoutRef<typeof TabsPrimitive.List> & React.RefAttributes<React.ElementRef<typeof TabsPrimitive.List>>>} */
-const TabsList = React.forwardRef(({ className, ...props }, ref) => (
+const TabsList = React.forwardRef(({
+  className,
+  "aria-label": ariaLabel,
+  ...props
+}, ref) => (
   <TabsPrimitive.List
     ref={ref}
+    aria-label={ariaLabel ?? "Abas"}
     className={cn(
       "inline-flex h-9 items-center justify-center rounded-lg bg-muted p-1 text-muted-foreground",
       className

@@ -1,3 +1,4 @@
+import {portalUploadPresentationRemainder} from './helpers/portalUploadPresentationRemainder.js';
 import test from 'node:test';
 import {consolidation82Hunks} from './helpers/consolidation82Remainder.js';
 import assert from 'node:assert/strict';
@@ -8,6 +9,28 @@ import {isPortalClienteIdentificado,assertPortalOrcamentoIdentificado,calcularCh
 import {portalIdentityHunks,portalIdentityRemainder} from './helpers/portalIdentityRemainder.js';
 
 const prefix='src/components/portal/';
+const reviewedPresentation = {
+  'AprovacaoComAssinatura.jsx': [
+    ["      } catch (error) { reportApprovalSignatureFailure('Falha ao iniciar alçada de aprovação', error, { orcamento_id: orcamento.id, pedido_id: pedido.id }); }", "      } catch (error) { reportApprovalSignatureFailure('Falha ao iniciar alcada de aprovacao', error, { orcamento_id: orcamento.id, pedido_id: pedido.id }); }", 1],
+    ["      } catch (error) { reportApprovalSignatureFailure('Falha ao auditar aceite do orçamento', error, { orcamento_id: orcamento.id, pedido_id: pedido.id }); }", "      } catch (error) { reportApprovalSignatureFailure('Falha ao auditar aceite do orcamento', error, { orcamento_id: orcamento.id, pedido_id: pedido.id }); }", 1],
+    ["      } catch (error) { reportApprovalSignatureFailure('Falha ao auditar solicitação de revisão', error, { orcamento_id: orcamento.id }); }", "      } catch (error) { reportApprovalSignatureFailure('Falha ao auditar solicitacao de revisao', error, { orcamento_id: orcamento.id }); }", 1],
+    ["  if (!isPortalClienteIdentificado(clienteId)) return <p role=\"status\">Cliente do portal não identificado. Operações indisponíveis.</p>;", "  if (!isPortalClienteIdentificado(clienteId)) return <p role=\"status\">Cliente do portal nao identificado. Operacoes indisponiveis.</p>;", 1],
+    ["              <p className=\"text-lg font-medium\" role=\"status\" aria-live=\"polite\">Nenhum orçamento pendente</p>", "              <p className=\"text-lg font-medium\">Nenhum orçamento pendente</p>", 1],
+    ["              <Label htmlFor=\"aprovacaocomassina-nome-completo-do-assinante\">Nome Completo do Assinante *</Label>\n              <Input id=\"aprovacaocomassina-nome-completo-do-assinante\"", "              <Label>Nome Completo do Assinante *</Label>\n              <Input", 1],
+  ],
+  'ChatVendedor.jsx': [
+    ["      if (!isPortalClienteIdentificado(clienteId)) throw new Error('Cliente do portal não identificado.');", "      if (!isPortalClienteIdentificado(clienteId)) throw new Error('Cliente do portal nao identificado.');", 2],
+    ["  if (!isPortalClienteIdentificado(clienteId)) return <p role=\"status\">Cliente do portal não identificado. Operações indisponíveis.</p>;", "  if (!isPortalClienteIdentificado(clienteId)) return <p role=\"status\">Cliente do portal nao identificado. Operacoes indisponiveis.</p>;", 1],
+    ["            placeholder=\"Digite sua mensagem…\"", "            placeholder=\"Digite sua mensagem...\"", 1],
+    ["            disabled={enviarMensagemMutation.isPending} aria-label=\"Digite sua mensagem…\" />", "            disabled={enviarMensagemMutation.isPending}\n          />", 1],
+  ],
+  'AnalyticsPortalCliente.jsx': [
+    ["  if (!isPortalClienteIdentificado(clienteId)) return <p role=\"status\">Cliente do portal não identificado. Operações indisponíveis.</p>;", "  if (!isPortalClienteIdentificado(clienteId)) return <p role=\"status\">Cliente do portal nao identificado. Operacoes indisponiveis.</p>;", 1],
+  ],
+  'HistoricoComprasCliente.jsx': [
+    ["  if (!isPortalClienteIdentificado(clienteId)) return <p role=\"status\">Cliente do portal não identificado. Operações indisponíveis.</p>;", "  if (!isPortalClienteIdentificado(clienteId)) return <p role=\"status\">Cliente do portal nao identificado. Operacoes indisponiveis.</p>;", 1],
+  ],
+};
 function callbacks(file,hook){
  const ast=ts.createSourceFile(file,fs.readFileSync(file,'utf8'),ts.ScriptTarget.Latest,true,ts.ScriptKind.JSX),result=[];
  function visit(n){if(ts.isCallExpression(n)&&n.expression.getText(ast)===hook){const object=n.arguments[0];result.push(Object.fromEntries(object.properties.filter(ts.isPropertyAssignment).map(p=>[p.name.getText(ast),p.initializer.getText(ast)])));}ts.forEachChild(n,visit);}visit(ast);return result;
@@ -20,7 +43,13 @@ test('identity is an explicit nonempty primitive, never an inferred identifier',
  assert.equal(isPortalClienteIdentificado('synthetic-client'),true);
 });
 for(const file of Object.keys(portalIdentityHunks))test(file+': entire previous source preserved outside exact hunks',()=>{
- const source=fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n');portalIdentityRemainder(file,source);
+ const raw=fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n');
+ let source=file === prefix+'UploadProjetos.jsx' ? portalUploadPresentationRemainder(raw) : raw;
+ for(const [current,previous,count] of reviewedPresentation[file.slice(prefix.length)] || []){
+  assert.equal(source.split(current).length,count+1,current);
+  source=source.replaceAll(current,previous);
+ }
+ portalIdentityRemainder(file,source);
  assert.throws(()=>portalIdentityRemainder(file,source+'\n// unrelated change'));
  const [historical]=portalIdentityHunks[file].hunks[0];
  const after=source.includes(historical)?historical:consolidation82Hunks[file].hunks[0][0];

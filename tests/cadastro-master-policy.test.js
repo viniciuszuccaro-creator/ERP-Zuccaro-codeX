@@ -255,7 +255,7 @@ test('product form no longer invents the next code from a frontend list', async 
   assert.doesNotMatch(form, /ultimoCodigo \+ 1/);
   assert.doesNotMatch(form, /produtos-codes-sample/);
   assert.match(form, /Gerado ao salvar/);
-  assert.match(form, /Nao foi possivel validar o codigo do produto/);
+  assert.match(form, /Não foi possível validar o código do produto/);
   assert.match(client, /applyLocalMasterCadastro/);
   assert.match(client, /applyMasterCadastroOnCreate/);
   assert.match(client, /group_id obrigatorio para cadastro mestre/);

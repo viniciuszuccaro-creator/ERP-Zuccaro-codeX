@@ -66,7 +66,7 @@ export default function AgendamentoRelatorios({ empresaId }) {
           dados_novos: data,
           data_hora: new Date().toISOString()
         });
-        throw new Error('Selecione grupo/empresa e confirme permissao para salvar agendamentos.');
+        throw new Error('Selecione grupo/empresa e confirme permissão para salvar agendamentos.');
       }
 
       const destinatariosSanitizados = sanitizeEmails(data.destinatarios);
@@ -90,7 +90,7 @@ export default function AgendamentoRelatorios({ empresaId }) {
           dados_novos: data,
           data_hora: new Date().toISOString()
         });
-        throw new Error('Salvamento do agendamento cancelado pelo usuario.');
+        throw new Error('Salvamento do agendamento cancelado pelo usuário.');
       }
 
       // Salvar configuracao
@@ -134,7 +134,7 @@ export default function AgendamentoRelatorios({ empresaId }) {
       toast({ title: '✅ Agendamento salvo!' });
     },
     onError: (error) => {
-      toast({ title: 'Agendamento nao salvo', description: error?.message || 'Verifique contexto e permissoes.', variant: 'destructive' });
+      toast({ title: 'Agendamento não salvo', description: error?.message || 'Verifique contexto e permissões.', variant: 'destructive' });
     }
   });
 
@@ -154,7 +154,7 @@ export default function AgendamentoRelatorios({ empresaId }) {
         {(!contextoValido || !canViewAgendamento) && (
           <Alert className="border-amber-300 bg-amber-50">
             <AlertDescription>
-              Selecione grupo ou empresa e confirme permissao para visualizar agendamentos de relatorios.
+              Selecione grupo ou empresa e confirme permissão para visualizar agendamentos de relatórios.
             </AlertDescription>
           </Alert>
         )}
@@ -170,22 +170,22 @@ export default function AgendamentoRelatorios({ empresaId }) {
             data-action="AgendamentoRelatorios.alterarAtivo"
             data-permission="Sistema.Relatorios.editar"
             data-context-required="group-or-company"
-          />
+            aria-label="Ativar Envio Automático" />
         </div>
 
         {agendamento.ativo && (
           <>
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label>Relatório</Label>
+                <Label htmlFor="agendamentorelatori-relatorio">Relatório</Label>
                 <Select
                   value={agendamento.relatorio}
                   onValueChange={(v) => setAgendamento({...agendamento, relatorio: v})}
                 >
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger id="agendamentorelatori-relatorio"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="dre">DRE Mensal</SelectItem>
-                    <SelectItem value="inadimplencia">Inadimplência</SelectItem>
+                    <SelectItem value="inadimplência">Inadimplência</SelectItem>
                     <SelectItem value="fluxo_caixa">Fluxo de Caixa</SelectItem>
                     <SelectItem value="vendas">Vendas do Período</SelectItem>
                     <SelectItem value="producao">Produção</SelectItem>
@@ -194,12 +194,12 @@ export default function AgendamentoRelatorios({ empresaId }) {
               </div>
 
               <div>
-                <Label>Frequência</Label>
+                <Label htmlFor="agendamentorelatori-frequencia">Frequência</Label>
                 <Select
                   value={agendamento.frequencia}
                   onValueChange={(v) => setAgendamento({...agendamento, frequencia: v})}
                 >
-                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectTrigger id="agendamentorelatori-frequencia"><SelectValue /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="diario">Diário</SelectItem>
                     <SelectItem value="semanal">Semanal</SelectItem>
@@ -222,11 +222,13 @@ export default function AgendamentoRelatorios({ empresaId }) {
               </div>
 
               <div>
-                <Label>Horário de Envio</Label>
+                <Label htmlFor="agendamento-horario-envio">Horário de Envio</Label>
                 <Input
+                  id="agendamento-horario-envio"
                   type="time"
                   value={agendamento.horario}
                   onChange={(e) => setAgendamento({...agendamento, horario: e.target.value})}
+                  aria-label="Horário de Envio"
                 />
               </div>
             </div>
@@ -250,7 +252,7 @@ export default function AgendamentoRelatorios({ empresaId }) {
                 checked={agendamento.incluir_graficos}
                 disabled={!contextoValido || !canEditAgendamento}
                 onCheckedChange={(v) => setAgendamento({...agendamento, incluir_graficos: v})}
-              />
+                aria-label="Incluir Gráficos" />
             </div>
           </>
         )}

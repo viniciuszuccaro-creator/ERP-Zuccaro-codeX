@@ -56,18 +56,18 @@ export default function CalculadoraImpostos({
         <CardContent className="p-6 space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label>Valor Unitário (R$)</Label>
-              <Input
-                type="number"
+              <Label htmlFor="calculadoraimposto-valor-unitario-r">Valor Unitário (R$)</Label>
+              <Input id="calculadoraimposto-valor-unitario-r"
+                type="number" inputMode="decimal"
                 step="0.01"
                 value={dados.valor_unitario}
                 onChange={(e) => setDados({...dados, valor_unitario: parseFloat(e.target.value) || 0})}
               />
             </div>
             <div>
-              <Label>Quantidade</Label>
-              <Input
-                type="number"
+              <Label htmlFor="calculadoraimposto-quantidade">Quantidade</Label>
+              <Input id="calculadoraimposto-quantidade"
+                type="number" inputMode="numeric"
                 value={dados.quantidade}
                 onChange={(e) => setDados({...dados, quantidade: parseInt(e.target.value) || 1})}
               />
@@ -76,8 +76,8 @@ export default function CalculadoraImpostos({
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label>NCM</Label>
-              <Input
+              <Label htmlFor="calculadoraimposto-ncm">NCM</Label>
+              <Input id="calculadoraimposto-ncm"
                 value={dados.ncm}
                 onChange={(e) => setDados({...dados, ncm: e.target.value})}
                 placeholder="00000000"
@@ -85,8 +85,8 @@ export default function CalculadoraImpostos({
               />
             </div>
             <div>
-              <Label>CFOP</Label>
-              <Input
+              <Label htmlFor="calculadoraimposto-cfop">CFOP</Label>
+              <Input id="calculadoraimposto-cfop"
                 value={dados.cfop}
                 onChange={(e) => setDados({...dados, cfop: e.target.value})}
                 placeholder="5102"
@@ -96,9 +96,9 @@ export default function CalculadoraImpostos({
           </div>
 
           <div>
-            <Label>Regime Tributário do Emitente</Label>
+            <Label htmlFor="calculadoraimpos-regime-tributario-do-emitente">Regime Tributário do Emitente</Label>
             <Select value={dados.regime_tributario} onValueChange={(v) => setDados({...dados, regime_tributario: v})}>
-              <SelectTrigger>
+              <SelectTrigger id="calculadoraimpos-regime-tributario-do-emitente">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -112,9 +112,9 @@ export default function CalculadoraImpostos({
 
           <div className="grid grid-cols-3 gap-4">
             <div>
-              <Label>UF Emitente</Label>
+              <Label htmlFor="calculadoraimpos-uf-emitente">UF Emitente</Label>
               <Select value={dados.uf_emitente} onValueChange={(v) => setDados({...dados, uf_emitente: v})}>
-                <SelectTrigger>
+                <SelectTrigger id="calculadoraimpos-uf-emitente">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -126,9 +126,9 @@ export default function CalculadoraImpostos({
               </Select>
             </div>
             <div>
-              <Label>UF Destinatário</Label>
+              <Label htmlFor="calculadoraimpos-uf-destinatario">UF Destinatário</Label>
               <Select value={dados.uf_destinatario} onValueChange={(v) => setDados({...dados, uf_destinatario: v})}>
-                <SelectTrigger>
+                <SelectTrigger id="calculadoraimpos-uf-destinatario">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -140,9 +140,9 @@ export default function CalculadoraImpostos({
               </Select>
             </div>
             <div>
-              <Label>Tipo Contribuinte</Label>
+              <Label htmlFor="calculadoraimpos-tipo-contribuinte">Tipo Contribuinte</Label>
               <Select value={dados.tipo_contribuinte} onValueChange={(v) => setDados({...dados, tipo_contribuinte: v})}>
-                <SelectTrigger>
+                <SelectTrigger id="calculadoraimpos-tipo-contribuinte">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

@@ -97,7 +97,7 @@ test('Chrome real: PainelValidacaoFechamento exibe bloqueios, expande por clique
     await Promise.race([exited, new Promise(resolve => setTimeout(resolve, 1500))]);
     server.closeAllConnections();
     server.close();
-    await rm(userDataDir, { recursive: true, force: true });
+    await rm(userDataDir, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
   }
 });
 

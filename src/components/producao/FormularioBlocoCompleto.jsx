@@ -213,7 +213,7 @@ export default function FormularioBlocoCompleto({ onSalvar, onCancelar, blocoIni
   const handleSalvar = () => {
     const auditarBloco = (acao, descricao, sucesso = true, dadosNovos = null) => {
       base44.entities.AuditLog.create({
-        usuario: user?.full_name || user?.email || "Usuario local",
+        usuario: user?.full_name || user?.email || "Usuário local",
         usuario_id: user?.id || null,
         empresa_id: empresaId,
         group_id: groupId,
@@ -291,17 +291,17 @@ export default function FormularioBlocoCompleto({ onSalvar, onCancelar, blocoIni
         <CardContent className="p-6 space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label>Identificador *</Label>
-              <Input
+              <Label htmlFor="formulariobloco-identificador">Identificador *</Label>
+              <Input id="formulariobloco-identificador"
                 value={formData.identificador}
                 onChange={(e) => setFormData({ ...formData, identificador: e.target.value })}
                 placeholder="Ex: BLOCO-01"
               />
             </div>
             <div>
-              <Label>Quantidade de Blocos *</Label>
-              <Input
-                type="number"
+              <Label htmlFor="formulariobloco-quantidade-de-blocos">Quantidade de Blocos *</Label>
+              <Input id="formulariobloco-quantidade-de-blocos"
+                type="number" inputMode="numeric"
                 min="1"
                 value={formData.quantidade}
                 onChange={(e) => setFormData({ ...formData, quantidade: parseInt(e.target.value) || 1 })}
@@ -316,7 +316,7 @@ export default function FormularioBlocoCompleto({ onSalvar, onCancelar, blocoIni
               <Label>Comprimento (cm) *</Label>
               <div className="relative">
                 <Input
-                  type="number"
+                  type="number" inputMode="numeric"
                   step="1"
                   value={formData.comprimento}
                   onChange={(e) => setFormData({ ...formData, comprimento: parseFloat(e.target.value) || 0 })}
@@ -328,7 +328,7 @@ export default function FormularioBlocoCompleto({ onSalvar, onCancelar, blocoIni
               <Label>Altura (cm) *</Label>
               <div className="relative">
                 <Input
-                  type="number"
+                  type="number" inputMode="numeric"
                   step="1"
                   value={formData.altura}
                   onChange={(e) => setFormData({ ...formData, altura: parseFloat(e.target.value) || 0 })}
@@ -340,7 +340,7 @@ export default function FormularioBlocoCompleto({ onSalvar, onCancelar, blocoIni
               <Label>Largura (cm) *</Label>
               <div className="relative">
                 <Input
-                  type="number"
+                  type="number" inputMode="numeric"
                   step="1"
                   value={formData.largura}
                   onChange={(e) => setFormData({ ...formData, largura: parseFloat(e.target.value) || 0 })}
@@ -352,7 +352,7 @@ export default function FormularioBlocoCompleto({ onSalvar, onCancelar, blocoIni
               <Label>Espaçamento (cm) *</Label>
               <div className="relative">
                 <Input
-                  type="number"
+                  type="number" inputMode="numeric"
                   step="1"
                   value={formData.espacamento_ferros}
                   onChange={(e) => setFormData({ ...formData, espacamento_ferros: parseFloat(e.target.value) || 15 })}
@@ -364,12 +364,12 @@ export default function FormularioBlocoCompleto({ onSalvar, onCancelar, blocoIni
 
           <div className="grid grid-cols-3 gap-4">
             <div>
-              <Label>Bitola Ferros Principais</Label>
+              <Label htmlFor="formulariobloco-bitola-ferros-principais">Bitola Ferros Principais</Label>
               <Select
                 value={formData.bitola_principal}
                 onValueChange={(v) => setFormData({ ...formData, bitola_principal: v })}
               >
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger id="formulariobloco-bitola-ferros-principais"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {Object.keys(PESOS_BITOLA).filter(b => parseFloat(b) >= 8.0).map(bitola => (
                     <SelectItem key={bitola} value={bitola}>{bitola}mm</SelectItem>
@@ -379,12 +379,12 @@ export default function FormularioBlocoCompleto({ onSalvar, onCancelar, blocoIni
             </div>
 
             <div>
-              <Label>Bitola Costelas</Label>
+              <Label htmlFor="formulariobloco-bitola-costelas">Bitola Costelas</Label>
               <Select
                 value={formData.bitola_costelas}
                 onValueChange={(v) => setFormData({ ...formData, bitola_costelas: v })}
               >
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger id="formulariobloco-bitola-costelas"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {Object.keys(PESOS_BITOLA).filter(b => parseFloat(b) >= 6.3 && parseFloat(b) <= 10.0).map(bitola => (
                     <SelectItem key={bitola} value={bitola}>{bitola}mm</SelectItem>
@@ -394,12 +394,12 @@ export default function FormularioBlocoCompleto({ onSalvar, onCancelar, blocoIni
             </div>
 
             <div>
-              <Label>Bitola Estribos</Label>
+              <Label htmlFor="formulariobloco-bitola-estribos">Bitola Estribos</Label>
               <Select
                 value={formData.estribo_bitola}
                 onValueChange={(v) => setFormData({ ...formData, estribo_bitola: v })}
               >
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger id="formulariobloco-bitola-estribos"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="4.2">4.2mm</SelectItem>
                   <SelectItem value="5.0">5.0mm</SelectItem>
@@ -410,9 +410,9 @@ export default function FormularioBlocoCompleto({ onSalvar, onCancelar, blocoIni
           </div>
 
           <div>
-            <Label>Distância entre Estribos (cm)</Label>
-            <Input
-              type="number"
+            <Label htmlFor="formulariobloco-distancia-entre-estribos-cm">Distância entre Estribos (cm)</Label>
+            <Input id="formulariobloco-distancia-entre-estribos-cm"
+              type="number" inputMode="numeric"
               step="1"
               value={formData.estribo_distancia}
               onChange={(e) => setFormData({ ...formData, estribo_distancia: parseFloat(e.target.value) || 15 })}

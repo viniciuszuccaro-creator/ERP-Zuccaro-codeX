@@ -36,9 +36,9 @@ export default function DocumentosCliente() {
     queryKey: ['portal-docs-contexto', sessionUser?.id],
     enabled: !!sessionUser?.id && !authLoading && !authError,
     queryFn: async () => {
-      if (!sessionUser?.id || authLoading || authError) throw new Error('Sessao do portal indisponivel.');
+      if (!sessionUser?.id || authLoading || authError) throw new Error('Sessão do portal indisponível.');
       const user = await base44.auth.me();
-      if (user?.id !== sessionUser.id) throw new Error('Sessao do portal alterada.');
+      if (user?.id !== sessionUser.id) throw new Error('Sessão do portal alterada.');
       const clientes = await base44.entities.Cliente.filter({ portal_usuario_id: user.id });
       const cliente = resolvePortalClienteVinculado(clientes, user);
       return { user, cliente, clienteId: cliente?.id || null };
@@ -107,7 +107,7 @@ export default function DocumentosCliente() {
     try {
       const links = buildPortalDocumentoLinks({ nfe, clienteId });
       if (isSafeHttpUrl(links.xml)) window.open(links.xml, '_blank', 'noopener,noreferrer');
-      else toast.error('XML nao disponivel');
+      else toast.error('XML não disponível');
     } catch (error) {
       toast.error(error?.message || 'Download bloqueado');
     }
@@ -139,11 +139,11 @@ export default function DocumentosCliente() {
         assertPortalTituloDoCliente({titulo: updated, clienteId});
         pix = updated.pix_copia_cola;
       }
-      if (typeof pix !== 'string' || !pix.trim()) throw new Error('PIX nao disponivel.');
+      if (typeof pix !== 'string' || !pix.trim()) throw new Error('PIX não disponível.');
       await navigator.clipboard.writeText(pix);
-      toast.success('Codigo PIX copiado');
+      toast.success('Código PIX copiado');
     } catch (error) {
-      toast.error(error?.message || 'PIX nao disponivel');
+      toast.error(error?.message || 'PIX não disponível');
     }
   };
 
@@ -158,29 +158,34 @@ export default function DocumentosCliente() {
   );
 
   if (loadingCtx) {
-    return <div className="p-6 text-sm text-slate-500">Carregando documentos do portal...</div>;
+    return <div className="p-6 text-sm text-slate-500" role="status" aria-live="polite" aria-busy="true">Carregando documentos do portal...</div>;
   }
 
   if (!clienteId) {
-    return <div className="p-6 text-sm text-amber-700">Usuario sem vinculo de cliente no portal.</div>;
+    return <div className="p-6 text-sm text-amber-700">Usuário sem vínculo de cliente no portal.</div>;
   }
 
   return (
     <div className="space-y-6 w-full h-full">
       <div className="flex items-center gap-4">
         <div className="relative flex-1">
-          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-5 h-5" />
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-5 h-5" aria-hidden />
           <Input
-            placeholder="Buscar documentos..."
+            type="search"
+            autoComplete="off"
+            spellCheck={false}
+            aria-label="Buscar documentos do portal"
+            placeholder="Buscar documentos…"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="pl-10"
+            data-action="portal-documentos-busca"
           />
         </div>
       </div>
 
       <Tabs defaultValue="nfes" className="w-full">
-        <TabsList className="grid w-full grid-cols-2">
+        <TabsList className="grid w-full grid-cols-2" aria-label="Abas de documentos do cliente">
           <TabsTrigger value="nfes">
             <FileText className="w-4 h-4 mr-2" />
             Notas Fiscais ({notasFiscais.length})
@@ -193,7 +198,7 @@ export default function DocumentosCliente() {
 
         <TabsContent value="nfes" className="space-y-4 mt-6 w-full">
           {loadingNFe ? (
-            <p>Carregando notas fiscais...</p>
+            <p role="status" aria-live="polite" aria-busy="true">Carregando notas fiscais...</p>
           ) : (
             <div className="grid gap-4 w-full">
               {filteredNFes.map((nfe) => (
@@ -259,7 +264,7 @@ export default function DocumentosCliente() {
                 <Card>
                   <CardContent className="p-12 text-center">
                     <FileText className="w-16 h-16 text-slate-300 mx-auto mb-4" />
-                    <p className="text-slate-500">Nenhuma nota fiscal encontrada</p>
+                    <p className="text-slate-500" role="status" aria-live="polite">Nenhuma nota fiscal encontrada</p>
                   </CardContent>
                 </Card>
               )}
@@ -269,7 +274,7 @@ export default function DocumentosCliente() {
 
         <TabsContent value="boletos" className="space-y-4 mt-6 w-full">
           {loadingBoletos ? (
-            <p>Carregando boletos...</p>
+            <p role="status" aria-live="polite" aria-busy="true">Carregando boletos...</p>
           ) : (
             <div className="grid gap-4 w-full">
               {filteredBoletos.map((conta) => {
@@ -340,7 +345,7 @@ export default function DocumentosCliente() {
                                   if (isSafeHttpUrl(url)) window.open(url, '_blank', 'noopener,noreferrer');
                                   else toast.error('URL da fatura invalida.');
                                 } catch (error) {
-                                  toast.error(error?.message || 'Visualizacao da fatura bloqueada.');
+                                  toast.error(error?.message || 'Visualização da fatura bloqueada.');
                                 }
                               }}
                               className="flex items-center gap-2"
@@ -360,7 +365,7 @@ export default function DocumentosCliente() {
                 <Card>
                   <CardContent className="p-12 text-center">
                     <CreditCard className="w-16 h-16 text-slate-300 mx-auto mb-4" />
-                    <p className="text-slate-500">Nenhum boleto encontrado</p>
+                    <p className="text-slate-500" role="status" aria-live="polite">Nenhum boleto encontrado</p>
                   </CardContent>
                 </Card>
               )}

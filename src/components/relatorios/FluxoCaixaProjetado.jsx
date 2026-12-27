@@ -123,7 +123,7 @@ export default function FluxoCaixaProjetado({ windowMode = false }) {
         entidade: "FluxoCaixaProjetado",
         descricao,
         usuario_id: user?.id || null,
-        usuario: user?.full_name || user?.email || "Usuario local",
+        usuario: user?.full_name || user?.email || "Usuário local",
         empresa_id: scopeType === 'grupo' ? null : empresaId,
         group_id: groupId,
         grupo_id: groupId,
@@ -141,7 +141,7 @@ export default function FluxoCaixaProjetado({ windowMode = false }) {
     if (!contextoValido || !canExportRelatorio) {
       await auditarRelatorio({
         acao: "Bloqueio",
-        descricao: "Exportacao do fluxo de caixa projetado bloqueada por falta de contexto ou permissao.",
+        descricao: "Exportação do fluxo de caixa projetado bloqueada por falta de contexto ou permissão.",
         dadosNovos: { formato, quantidade, mesesProjecao },
         sucesso: false
       });
@@ -151,7 +151,7 @@ export default function FluxoCaixaProjetado({ windowMode = false }) {
     if (!confirmado) {
       await auditarRelatorio({
         acao: "Cancelamento",
-        descricao: "Exportacao do fluxo de caixa projetado cancelada pelo usuario.",
+        descricao: "Exportação do fluxo de caixa projetado cancelada pelo usuário.",
         dadosNovos: { formato, quantidade, mesesProjecao },
         sucesso: false
       });
@@ -163,7 +163,7 @@ export default function FluxoCaixaProjetado({ windowMode = false }) {
   const registrarExportacao = async ({ formato, quantidade }) => {
     await auditarRelatorio({
       acao: "Exportacao",
-      descricao: "Exportacao do fluxo de caixa projetado.",
+      descricao: "Exportação do fluxo de caixa projetado.",
       dadosNovos: { formato, quantidade, mesesProjecao, saldoAtual }
     });
   };
@@ -178,8 +178,8 @@ export default function FluxoCaixaProjetado({ windowMode = false }) {
           <AlertTriangle className="h-5 w-5 text-amber-600" />
           <AlertDescription>
             {!contextoValido
-              ? 'Selecione grupo e empresa para visualizar a previsao de caixa.'
-              : 'Sem permissao para visualizar o fluxo de caixa projetado.'}
+              ? 'Selecione grupo e empresa para visualizar a previsão de caixa.'
+              : 'Sem permissão para visualizar o fluxo de caixa projetado.'}
           </AlertDescription>
         </Alert>
       )}
@@ -335,7 +335,7 @@ export default function FluxoCaixaProjetado({ windowMode = false }) {
         </CardHeader>
         <CardContent>
           <div className="overflow-x-auto">
-            <Table>
+            <Table aria-label="Tabela Fluxo Caixa Projetado">
               <TableHeader>
                 <TableRow className="bg-slate-50">
                   <TableHead>Mês</TableHead>

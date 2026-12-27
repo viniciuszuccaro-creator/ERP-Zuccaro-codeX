@@ -14,11 +14,56 @@ const frozen = {
   'src/components/comercial/CentralAprovacoesManager.jsx': '83ad4e3b0fe276e61e4ea4edf8eff7ae63c452d8c62b83f84701bd7bc6e2d62c',
   'src/components/comercial/PedidoFormCompleto.jsx': '11532f44ee23f67c934913579008ed6121b8d83559b29e122abb7a1098c4d8b3',
 };
+const approvalPresentation = [
+  [
+    "    } catch (error) {\n      console.error(\"[CentralAprovacoesManager] Falha ao auditar aprovação\", {\n        error: error?.message || String(error),",
+    "    } catch (error) {\n      console.error(\"[CentralAprovacoesManager] Falha ao auditar aprovacao\", {\n        error: error?.message || String(error),",
+  ],
+  [
+    "        });\n        throw new Error(\"Sem contexto ou permissão para aprovar pedido.\");\n      }",
+    "        });\n        throw new Error(\"Sem contexto ou permissao para aprovar pedido.\");\n      }",
+  ],
+  [
+    "      if (!pedido) {\n        throw new Error(\"Pedido não encontrado no contexto.\");\n      }",
+    "      if (!pedido) {\n        throw new Error(\"Pedido nao encontrado no contexto.\");\n      }",
+  ],
+  [
+    "        });\n        throw new Error(\"Sem contexto ou permissão para negar pedido.\");\n      }",
+    "        });\n        throw new Error(\"Sem contexto ou permissao para negar pedido.\");\n      }",
+  ],
+  [
+    "      <Tabs value={tabVisivel} onValueChange={setActiveTab} className=\"w-full\">\n        <TabsList className={`grid h-auto w-full grid-cols-1 ${totalTabs > 1 ? \"sm:grid-cols-2\" : \"\"} ${totalTabs >= 3 ? \"lg:grid-cols-3\" : \"\"} ${totalTabs >= 4 ? \"xl:grid-cols-4\" : \"\"} ${totalTabs >= 5 ? \"2xl:grid-cols-5\" : \"\"}`} aria-label=\"Abas da central de aprovações\">\n          {podeVisualizarAprovacoes && (",
+    "      <Tabs value={tabVisivel} onValueChange={setActiveTab} className=\"w-full\">\n        <TabsList className={`grid h-auto w-full grid-cols-1 ${totalTabs > 1 ? \"sm:grid-cols-2\" : \"\"} ${totalTabs >= 3 ? \"lg:grid-cols-3\" : \"\"} ${totalTabs >= 4 ? \"xl:grid-cols-4\" : \"\"} ${totalTabs >= 5 ? \"2xl:grid-cols-5\" : \"\"}`}>\n          {podeVisualizarAprovacoes && (",
+  ],
+  [
+    "            <CardContent className=\"p-0\">\n              <Table aria-label=\"Tabela da central de aprovações\">\n                <TableHeader>",
+    "            <CardContent className=\"p-0\">\n              <Table>\n                <TableHeader>",
+  ],
+  [
+    "                  <Clock className=\"w-16 h-16 mx-auto mb-4 opacity-30\" />\n                  <p role=\"status\" aria-live=\"polite\">Nenhum pedido pendente de aprovação de desconto</p>\n                </div>",
+    "                  <Clock className=\"w-16 h-16 mx-auto mb-4 opacity-30\" />\n                  <p>Nenhum pedido pendente de aprovação de desconto</p>\n                </div>",
+  ],
+  [
+    "            <CardContent className=\"p-0\">\n              <Table aria-label=\"Tabela da central de aprovações (2)\">\n                <TableHeader>",
+    "            <CardContent className=\"p-0\">\n              <Table>\n                <TableHeader>",
+  ],
+  [
+    "                  <ShieldCheck className=\"w-16 h-16 mx-auto mb-4 opacity-30\" />\n                  <p role=\"status\" aria-live=\"polite\">Nenhuma aprovação registrada</p>\n                </div>",
+    "                  <ShieldCheck className=\"w-16 h-16 mx-auto mb-4 opacity-30\" />\n                  <p>Nenhuma aprovação registrada</p>\n                </div>",
+  ],
+];
 for (const [file, hash] of Object.entries(frozen)) test(`${file}: only one type-only reference added to stage54 source`, () => {
   const reference = `/// <reference path="${file === hook ? './' : '../lib/'}browserRuntimeContracts.d.ts" />\n`;
   const source = read(file);
   assert.ok(source.startsWith(reference)); assert.equal(source.split(reference).length, 2);
-  assert.equal(digest(source.slice(reference.length)), hash);
+  let remainder = source.slice(reference.length);
+  if (file === 'src/components/comercial/CentralAprovacoesManager.jsx') {
+    for (const [current, previous] of approvalPresentation) {
+      assert.equal(remainder.split(current).length, 2, current);
+      remainder = remainder.replace(current, previous);
+    }
+  }
+  assert.equal(digest(remainder), hash);
   const options = { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext, jsx: ts.JsxEmit.React, removeComments: true };
   assert.equal(ts.transpileModule(source, { compilerOptions: options }).outputText, ts.transpileModule(source.slice(reference.length), { compilerOptions: options }).outputText);
 });

@@ -57,7 +57,7 @@ export default function BottlenecksPanel({ entregas = [], rules, onSelectEntrega
       <CardContent className="space-y-2 overflow-auto max-h-[32vh] text-sm">
         {(!contextoValido || !canView) && (
           <div className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
-            {!contextoValido ? 'Selecione grupo/empresa para visualizar gargalos.' : 'Seu perfil nao tem permissao para visualizar gargalos.'}
+            {!contextoValido ? 'Selecione grupo/empresa para visualizar gargalos.' : 'Seu perfil não tem permissão para visualizar gargalos.'}
           </div>
         )}
         {itens.length === 0 && <div className="text-slate-500">Sem gargalos detectados.</div>}

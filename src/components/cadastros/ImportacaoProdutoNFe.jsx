@@ -322,7 +322,7 @@ export default function ImportacaoProdutoNFe({ onProdutosCriados }) {
       <CardContent className="p-6 space-y-4">
         <Alert className="border-blue-200 bg-blue-50">
           <AlertDescription className="text-sm text-blue-900">
-            Upload do XML ou PDF da NF-e com staging, codigo legado, lote e reconciliacao (Gate 18).
+            Upload do XML ou PDF da NF-e com staging, código legado, lote e reconciliação (Gate 18).
           </AlertDescription>
         </Alert>
 

@@ -154,7 +154,7 @@ export default function OperadorCaixaForm({
       return;
     }
     if (!podeSalvar) {
-      toast.error("Seu perfil nao permite salvar operador de caixa.");
+      toast.error("Seu perfil não permite salvar operador de caixa.");
       return;
     }
     // Botão desabilitado ≠ proteção: handler bloqueia mesmo se submit for disparado direto.
@@ -246,7 +246,7 @@ export default function OperadorCaixaForm({
           <CardContent className="p-6 space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label>Colaborador *</Label>
+                <Label htmlFor="operadorcaixa-colaborador">Colaborador *</Label>
                 <Select
                   value={formData.colaborador_id}
                   onValueChange={(v) => {
@@ -258,8 +258,8 @@ export default function OperadorCaixaForm({
                     });
                   }}
                 >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Selecione o colaborador..." />
+                  <SelectTrigger id="operadorcaixa-colaborador">
+                    <SelectValue placeholder="Selecione o colaborador…" />
                   </SelectTrigger>
                   <SelectContent>
                     {colaboradores.map(c => (
@@ -270,13 +270,13 @@ export default function OperadorCaixaForm({
               </div>
 
               <div>
-                <Label>Empresa *</Label>
+                <Label htmlFor="operadorcaixa-empresa">Empresa *</Label>
                 <Select
                   value={formData.empresa_id}
                   onValueChange={(v) => setFormData({ ...formData, empresa_id: v })}
                 >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Selecione a empresa..." />
+                  <SelectTrigger id="operadorcaixa-empresa">
+                    <SelectValue placeholder="Selecione a empresa…" />
                   </SelectTrigger>
                   <SelectContent>
                     {empresas.map(e => (
@@ -291,8 +291,8 @@ export default function OperadorCaixaForm({
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label>Código do Operador</Label>
-                <Input
+                <Label htmlFor="operadorcaixa-codigo-do-operador">Código do Operador</Label>
+                <Input id="operadorcaixa-codigo-do-operador"
                   value={formData.codigo_operador}
                   onChange={(e) => setFormData({ ...formData, codigo_operador: e.target.value })}
                   placeholder="Ex: OP001"
@@ -300,8 +300,8 @@ export default function OperadorCaixaForm({
               </div>
 
               <div>
-                <Label>Nome do Caixa *</Label>
-                <Input
+                <Label htmlFor="operadorcaixa-nome-do-caixa">Nome do Caixa *</Label>
+                <Input id="operadorcaixa-nome-do-caixa"
                   value={formData.nome_caixa}
                   onChange={(e) => setFormData({ ...formData, nome_caixa: e.target.value })}
                   placeholder="Ex: Caixa 1"
@@ -312,9 +312,9 @@ export default function OperadorCaixaForm({
 
             <div className="grid grid-cols-3 gap-4">
               <div>
-                <Label>Limite Desconto (%)</Label>
-                <Input
-                  type="number"
+                <Label htmlFor="operadorcaixa-limite-desconto">Limite Desconto (%)</Label>
+                <Input id="operadorcaixa-limite-desconto"
+                  type="number" inputMode="decimal"
                   step="0.01"
                   value={formData.limite_desconto_percentual}
                   onChange={(e) => setFormData({ ...formData, limite_desconto_percentual: parseFloat(e.target.value) || 0 })}
@@ -322,9 +322,9 @@ export default function OperadorCaixaForm({
               </div>
 
               <div>
-                <Label>Limite Valor Venda (R$)</Label>
-                <Input
-                  type="number"
+                <Label htmlFor="operadorcaixa-limite-valor-venda-r">Limite Valor Venda (R$)</Label>
+                <Input id="operadorcaixa-limite-valor-venda-r"
+                  type="number" inputMode="decimal"
                   step="0.01"
                   value={formData.limite_valor_venda}
                   onChange={(e) => setFormData({ ...formData, limite_valor_venda: parseFloat(e.target.value) || 0 })}
@@ -333,13 +333,13 @@ export default function OperadorCaixaForm({
               </div>
 
               <div>
-                <Label>Turno</Label>
+                <Label htmlFor="operadorcaixa-turno">Turno</Label>
                 <Select
                   value={formData.turno_id}
                   onValueChange={(v) => setFormData({ ...formData, turno_id: v })}
                 >
-                  <SelectTrigger>
-                    <SelectValue placeholder="Selecione..." />
+                  <SelectTrigger id="operadorcaixa-turno">
+                    <SelectValue placeholder="Selecione…" />
                   </SelectTrigger>
                   <SelectContent>
                     {turnos.map(t => (
@@ -399,12 +399,12 @@ export default function OperadorCaixaForm({
             </div>
 
             <div>
-              <Label>Observações</Label>
-              <Textarea
+              <Label htmlFor="operadorcaixa-observacoes">Observações</Label>
+              <Textarea id="operadorcaixa-observacoes"
                 value={formData.observacoes}
                 onChange={(e) => setFormData({ ...formData, observacoes: e.target.value })}
                 rows={3}
-                placeholder="Observações sobre o operador..."
+                placeholder="Observações sobre o operador…"
               />
             </div>
 

@@ -54,8 +54,8 @@ export default function IconeAcessoFornecedor({ fornecedor, variant = "default" 
         size="icon"
         onClick={() => setPainelAberto(true)}
         title="Ver detalhes do fornecedor"
-      >
-        <Eye className="w-4 h-4" />
+       aria-label="Ver detalhes do fornecedor">
+        <Eye className="w-4 h-4"  aria-hidden />
       </Button>
       <PainelDinamicoFornecedor
         fornecedor={fornecedor}

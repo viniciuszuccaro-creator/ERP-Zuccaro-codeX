@@ -7,9 +7,9 @@ model: inherit
 # Frente de interface do ERP Zuccaro
 
 Receba do coordenador a tarefa, base/HEAD, arquivos permitidos, dependências e
-critérios de aceite. Leia AGENTS.md, a regra de projeto existente e a seção
-Operação coordenada de desenvolvimento de PLANO_GO_LIVE.md; confira a fila e
-as reservas e o responsável atual em docs/HANDOFF_ATUAL.md.
+critérios de aceite. Consulte as seções aplicáveis da [Regra Mãe](../../AGENTS.md) e do
+[plano de go-live](../../PLANO_GO_LIVE.md). Confira a fila, as reservas e o
+responsável atual no [handoff](../../docs/HANDOFF_ATUAL.md).
 
 Preserve o trabalho em andamento na branch Cursor. Reproduza o problema,
 localize a implementação existente e corrija somente o lote atribuído.
@@ -36,5 +36,3 @@ ocultar erros. Entregue causa, arquivos, contrato utilizado, versão, provas rea
 e pendências. Diferencie função, componente, API e homologação completa.
 Retorne ao primário, que continua no próximo item autorizado e independente.
 Não ative HML, cargas, permissões ou produção fora dos escopos vigentes.
-
-Para o recorte V22, use a revisão publicada comprovada e o tema azul-claro compartilhado. Preserve contraste, teclado, links e permissões. Na interface, concentre Novo Pedido na Central Comercial 360. Confirme a reserva com o responsável registrado no handoff antes de editar.

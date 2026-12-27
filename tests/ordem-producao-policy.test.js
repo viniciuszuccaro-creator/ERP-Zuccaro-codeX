@@ -68,7 +68,7 @@ test('fluxo existente nao usa relogio no numero da OP e fecha fail-open de edita
   assert.doesNotMatch(fluxo, /OP-\$\{Date\.now\(\)\}/);
   assert.doesNotMatch(fluxo, /Estoque atualizado por consumo de producao/);
   assert.doesNotMatch(modal, /OP-\$\{Date\.now\(\)\}/);
-  assert.match(modal, /Sem permissao para gerar ordem de producao/);
+  assert.match(modal, /Sem permissão para gerar ordem de producao/);
   assert.match(cadastro, /OrdemProducao: \{ field: 'numero_op'/);
   assert.match(apontamento, /concluirOPCompleto/);
   assert.match(apontamento, /Conferir e liberar/);
@@ -77,7 +77,7 @@ test('fluxo existente nao usa relogio no numero da OP e fecha fail-open de edita
   assert.match(client, /assertOpOnUpdate/);
   assert.match(client, /assertOpOnDelete/);
   assert.match(kanban, /filterInContext\('OrdemProducao'/);
-  assert.match(kanban, /Sem permissao para alterar OP no Kanban/);
+  assert.match(kanban, /Sem permissão para alterar OP no Kanban/);
   assert.match(form, /groupId && empresaId/);
   assert.match(form, /canAprovarOP/);
   assert.match(pedidos, /Producao', 'OrdemProducao', 'criar'/);

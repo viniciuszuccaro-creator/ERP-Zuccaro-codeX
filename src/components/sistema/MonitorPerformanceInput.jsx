@@ -61,9 +61,8 @@ export default function MonitorPerformanceInput() {
             value={testValue}
             onChange={handleChange}
             onKeyDown={handleKeyDown}
-            placeholder="Digite aqui para medir latência..."
-            className="bg-white"
-          />
+            placeholder="Digite aqui para medir latência…"
+            className="bg-white" aria-label="Digite aqui para medir latência…" />
           <p className="text-xs text-blue-700 mt-2">
             Digite naturalmente. A latência entre tecla pressionada e onChange será medida.
           </p>
@@ -93,7 +92,7 @@ export default function MonitorPerformanceInput() {
         <div className="space-y-2 max-h-64 overflow-auto">
           <p className="text-sm font-semibold text-slate-700">Últimas Medições:</p>
           {measurements.length === 0 && (
-            <p className="text-sm text-slate-500 italic">Nenhuma medição ainda. Digite no campo acima.</p>
+            <p className="text-sm text-slate-500 italic" role="status" aria-live="polite">Nenhuma medição ainda. Digite no campo acima.</p>
           )}
           {measurements.slice().reverse().map((m, idx) => (
             <div key={idx} className="flex items-center justify-between p-2 bg-white rounded border text-xs">

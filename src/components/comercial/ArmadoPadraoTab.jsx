@@ -181,26 +181,26 @@ export default function ArmadoPadraoTab({ formData, setFormData, empresaId, onNe
             {/* Campos Comuns */}
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
               <div>
-                <Label>Identificador</Label>
-                <Input
+                <Label htmlFor="armadopadraotab-identificador">Identificador</Label>
+                <Input id="armadopadraotab-identificador"
                   placeholder="Ex: V1, C2"
                   value={dadosPeca.identificador || ''}
                   onChange={(e) => setDadosPeca({ ...dadosPeca, identificador: e.target.value })}
                 />
               </div>
               <div>
-                <Label>Quantidade</Label>
-                <Input
-                  type="number"
+                <Label htmlFor="armadopadraotab-quantidade">Quantidade</Label>
+                <Input id="armadopadraotab-quantidade"
+                  type="number" inputMode="numeric"
                   min="1"
                   value={dadosPeca.quantidade || 1}
                   onChange={(e) => setDadosPeca({ ...dadosPeca, quantidade: parseInt(e.target.value) })}
                 />
               </div>
               <div>
-                <Label>Comprimento (m)</Label>
-                <Input
-                  type="number"
+                <Label htmlFor="armadopadraotab-comprimento-m">Comprimento (m)</Label>
+                <Input id="armadopadraotab-comprimento-m"
+                  type="number" inputMode="decimal"
                   step="0.01"
                   value={dadosPeca.comprimento || ''}
                   onChange={(e) => setDadosPeca({ ...dadosPeca, comprimento: parseFloat(e.target.value) })}
@@ -224,7 +224,7 @@ export default function ArmadoPadraoTab({ formData, setFormData, empresaId, onNe
                     });
                   }}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger aria-label="Seleção — Armado Padrao Tab: Selecione">
                     <SelectValue placeholder="Selecione" />
                   </SelectTrigger>
                   <SelectContent className="z-[99999]">
@@ -242,36 +242,36 @@ export default function ArmadoPadraoTab({ formData, setFormData, empresaId, onNe
             {tipoPeca === 'bloco' && (
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 p-4 bg-slate-50 rounded-lg">
                 <div>
-                  <Label>Altura (cm)</Label>
-                  <Input
-                    type="number"
+                  <Label htmlFor="armadopadraotab-altura-cm">Altura (cm)</Label>
+                  <Input id="armadopadraotab-altura-cm"
+                    type="number" inputMode="numeric"
                     value={dadosPeca.altura || ''}
                     onChange={(e) => setDadosPeca({ ...dadosPeca, altura: parseFloat(e.target.value) })}
                   />
                 </div>
                 <div>
-                  <Label>Largura (cm)</Label>
-                  <Input
-                    type="number"
+                  <Label htmlFor="armadopadraotab-largura-cm">Largura (cm)</Label>
+                  <Input id="armadopadraotab-largura-cm"
+                    type="number" inputMode="numeric"
                     value={dadosPeca.largura || ''}
                     onChange={(e) => setDadosPeca({ ...dadosPeca, largura: parseFloat(e.target.value) })}
                   />
                 </div>
                 <div>
-                  <Label>Espaçamento (cm)</Label>
-                  <Input
-                    type="number"
+                  <Label htmlFor="armadopadraotab-espacamento-cm">Espaçamento (cm)</Label>
+                  <Input id="armadopadraotab-espacamento-cm"
+                    type="number" inputMode="numeric"
                     value={dadosPeca.espacamento || 15}
                     onChange={(e) => setDadosPeca({ ...dadosPeca, espacamento: parseFloat(e.target.value) })}
                   />
                 </div>
                 <div>
-                  <Label>Bitola Principal</Label>
+                  <Label htmlFor="armadopadrao-bitola-principal">Bitola Principal</Label>
                   <Select
                     value={dadosPeca.bitola_principal}
                     onValueChange={(value) => setDadosPeca({ ...dadosPeca, bitola_principal: value })}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger id="armadopadrao-bitola-principal">
                       <SelectValue placeholder="Selecione" />
                     </SelectTrigger>
                     <SelectContent className="z-[99999]">
@@ -291,12 +291,12 @@ export default function ArmadoPadraoTab({ formData, setFormData, empresaId, onNe
               <>
                 <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
                   <div>
-                    <Label>Bitola Principal (CA-50)</Label>
+                    <Label htmlFor="armadopadrao-bitola-principal-ca-50">Bitola Principal (CA-50)</Label>
                     <Select
                       value={dadosPeca.bitola_principal}
                       onValueChange={(value) => setDadosPeca({ ...dadosPeca, bitola_principal: value })}
                     >
-                      <SelectTrigger>
+                      <SelectTrigger id="armadopadrao-bitola-principal-ca-50">
                         <SelectValue placeholder="Selecione" />
                       </SelectTrigger>
                       <SelectContent className="z-[99999]">
@@ -309,21 +309,21 @@ export default function ArmadoPadraoTab({ formData, setFormData, empresaId, onNe
                     </Select>
                   </div>
                   <div>
-                    <Label>Qtd Ferros Principais</Label>
-                    <Input
-                      type="number"
+                    <Label htmlFor="armadopadraotab-qtd-ferros-principais">Qtd Ferros Principais</Label>
+                    <Input id="armadopadraotab-qtd-ferros-principais"
+                      type="number" inputMode="numeric"
                       min="1"
                       value={dadosPeca.quantidade_ferros_principais || 4}
                       onChange={(e) => setDadosPeca({ ...dadosPeca, quantidade_ferros_principais: parseInt(e.target.value) })}
                     />
                   </div>
                   <div>
-                    <Label>Bitola Reforço (CA-50)</Label>
+                    <Label htmlFor="armadopadrao-bitola-reforco-ca-50">Bitola Reforço (CA-50)</Label>
                     <Select
                       value={dadosPeca.reforco_bitola || ''}
                       onValueChange={(value) => setDadosPeca({ ...dadosPeca, reforco_bitola: value === '__nenhum__' ? '' : value })}
                     >
-                      <SelectTrigger>
+                      <SelectTrigger id="armadopadrao-bitola-reforco-ca-50">
                         <SelectValue placeholder="Opcional" />
                       </SelectTrigger>
                       <SelectContent className="z-[99999]">
@@ -337,9 +337,9 @@ export default function ArmadoPadraoTab({ formData, setFormData, empresaId, onNe
                     </Select>
                   </div>
                   <div>
-                    <Label>Qtd Ferros Reforço</Label>
-                    <Input
-                      type="number"
+                    <Label htmlFor="armadopadraotab-qtd-ferros-reforco">Qtd Ferros Reforço</Label>
+                    <Input id="armadopadraotab-qtd-ferros-reforco"
+                      type="number" inputMode="numeric"
                       min="0"
                       value={dadosPeca.reforco_quantidade || 0}
                       onChange={(e) => setDadosPeca({ ...dadosPeca, reforco_quantidade: parseInt(e.target.value) })}
@@ -355,11 +355,11 @@ export default function ArmadoPadraoTab({ formData, setFormData, empresaId, onNe
                     <Checkbox
                       checked={dadosPeca.dobra_l1}
                       onCheckedChange={(checked) => setDadosPeca({ ...dadosPeca, dobra_l1: checked })}
-                    />
+                      aria-label="Dobra L1 (cm)" />
                     <Label>Dobra L1 (cm)</Label>
                     {dadosPeca.dobra_l1 && (
                       <Input
-                        type="number"
+                        type="number" inputMode="numeric"
                         className="w-24"
                         value={dadosPeca.dobra_lado1 || ''}
                         onChange={(e) => setDadosPeca({ ...dadosPeca, dobra_lado1: parseFloat(e.target.value) })}
@@ -370,11 +370,11 @@ export default function ArmadoPadraoTab({ formData, setFormData, empresaId, onNe
                     <Checkbox
                       checked={dadosPeca.dobra_l2}
                       onCheckedChange={(checked) => setDadosPeca({ ...dadosPeca, dobra_l2: checked })}
-                    />
+                      aria-label="Dobra L2 (cm)" />
                     <Label>Dobra L2 (cm)</Label>
                     {dadosPeca.dobra_l2 && (
                       <Input
-                        type="number"
+                        type="number" inputMode="numeric"
                         className="w-24"
                         value={dadosPeca.dobra_lado2 || ''}
                         onChange={(e) => setDadosPeca({ ...dadosPeca, dobra_lado2: parseFloat(e.target.value) })}
@@ -388,12 +388,12 @@ export default function ArmadoPadraoTab({ formData, setFormData, empresaId, onNe
                   <h3 className="font-semibold mb-3">Configuração de Estribos</h3>
                   <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
                     <div>
-                      <Label>Bitola Estribo</Label>
+                      <Label htmlFor="armadopadrao-bitola-estribo">Bitola Estribo</Label>
                       <Select
                         value={dadosPeca.estribo_bitola}
                         onValueChange={(value) => setDadosPeca({ ...dadosPeca, estribo_bitola: value })}
                       >
-                        <SelectTrigger>
+                        <SelectTrigger id="armadopadrao-bitola-estribo">
                           <SelectValue placeholder="Selecione" />
                         </SelectTrigger>
                         <SelectContent className="z-[99999]">
@@ -408,9 +408,9 @@ export default function ArmadoPadraoTab({ formData, setFormData, empresaId, onNe
 
                     {tipoPeca === 'estaca' ? (
                       <div>
-                        <Label>Diâmetro (cm)</Label>
-                        <Input
-                          type="number"
+                        <Label htmlFor="armadopadraotab-diametro-cm">Diâmetro (cm)</Label>
+                        <Input id="armadopadraotab-diametro-cm"
+                          type="number" inputMode="decimal"
                           value={dadosPeca.estribo_diametro || ''}
                           onChange={(e) => setDadosPeca({ ...dadosPeca, estribo_diametro: parseFloat(e.target.value) })}
                         />
@@ -418,17 +418,17 @@ export default function ArmadoPadraoTab({ formData, setFormData, empresaId, onNe
                     ) : (
                       <>
                         <div>
-                          <Label>Largura (cm)</Label>
-                          <Input
-                            type="number"
+                          <Label htmlFor="armadopadraotab-largura-cm-2">Largura (cm)</Label>
+                          <Input id="armadopadraotab-largura-cm-2"
+                            type="number" inputMode="numeric"
                             value={dadosPeca.estribo_largura || ''}
                             onChange={(e) => setDadosPeca({ ...dadosPeca, estribo_largura: parseFloat(e.target.value) })}
                           />
                         </div>
                         <div>
-                          <Label>Altura (cm)</Label>
-                          <Input
-                            type="number"
+                          <Label htmlFor="armadopadraotab-altura-cm-2">Altura (cm)</Label>
+                          <Input id="armadopadraotab-altura-cm-2"
+                            type="number" inputMode="numeric"
                             value={dadosPeca.estribo_altura || ''}
                             onChange={(e) => setDadosPeca({ ...dadosPeca, estribo_altura: parseFloat(e.target.value) })}
                           />
@@ -437,9 +437,9 @@ export default function ArmadoPadraoTab({ formData, setFormData, empresaId, onNe
                     )}
 
                     <div>
-                      <Label>Distância (cm)</Label>
-                      <Input
-                        type="number"
+                      <Label htmlFor="armadopadraotab-distancia-cm">Distância (cm)</Label>
+                      <Input id="armadopadraotab-distancia-cm"
+                        type="number" inputMode="numeric"
                         value={dadosPeca.distancia_estribo || 20}
                         onChange={(e) => setDadosPeca({ ...dadosPeca, distancia_estribo: parseFloat(e.target.value) })}
                       />
@@ -449,12 +449,12 @@ export default function ArmadoPadraoTab({ formData, setFormData, empresaId, onNe
                   {(tipoPeca === 'coluna' || tipoPeca === 'viga') && (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3">
                       <div>
-                        <Label>Lado Sem Estribo</Label>
+                        <Label htmlFor="armadopadrao-lado-sem-estribo">Lado Sem Estribo</Label>
                         <Select
                           value={dadosPeca.lado_sem_estribo}
                           onValueChange={(value) => setDadosPeca({ ...dadosPeca, lado_sem_estribo: value })}
                         >
-                          <SelectTrigger>
+                          <SelectTrigger id="armadopadrao-lado-sem-estribo">
                             <SelectValue placeholder="Selecione" />
                           </SelectTrigger>
                           <SelectContent className="z-[99999]">
@@ -467,9 +467,9 @@ export default function ArmadoPadraoTab({ formData, setFormData, empresaId, onNe
                       </div>
                       {dadosPeca.lado_sem_estribo !== 'nenhum' && dadosPeca.lado_sem_estribo && (
                         <div>
-                          <Label>Metragem Sem Estribo (cm)</Label>
-                          <Input
-                            type="number"
+                          <Label htmlFor="armadopadraotab-metragem-sem-estribo-cm">Metragem Sem Estribo (cm)</Label>
+                          <Input id="armadopadraotab-metragem-sem-estribo-cm"
+                            type="number" inputMode="numeric"
                             value={dadosPeca.metragem_sem_estribo || ''}
                             onChange={(e) => setDadosPeca({ ...dadosPeca, metragem_sem_estribo: parseFloat(e.target.value) })}
                           />

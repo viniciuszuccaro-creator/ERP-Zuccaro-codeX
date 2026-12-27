@@ -68,7 +68,7 @@ export default function DashboardRepresentantes() {
 
         <div className="flex items-center gap-2">
           <Select value={tipoFiltro} onValueChange={setTipoFiltro}>
-            <SelectTrigger className="w-48">
+            <SelectTrigger className="w-48" aria-label="Filtro do dashboard de representantes">
               <SelectValue />
             </SelectTrigger>
             <SelectContent className="z-[99999]">
@@ -79,7 +79,7 @@ export default function DashboardRepresentantes() {
           </Select>
 
           <Select value={periodoFiltro} onValueChange={setPeriodoFiltro}>
-            <SelectTrigger className="w-40">
+            <SelectTrigger className="w-40" aria-label="Filtro do dashboard de representantes (2)">
               <Calendar className="w-4 h-4 mr-2" />
               <SelectValue />
             </SelectTrigger>
@@ -212,7 +212,7 @@ export default function DashboardRepresentantes() {
         </CardHeader>
         <CardContent>
           <div className="overflow-x-auto">
-            <table className="w-full text-sm">
+            <table className="w-full text-sm" aria-label="Tabela Dashboard Representantes">
               <thead className="bg-slate-50">
                 <tr>
                   <th className="text-left p-3 font-semibold">#</th>
