@@ -451,3 +451,20 @@ test('prévia EMP03 preserva a origem histórica e quarentena códigos excluído
   assert.equal(mapLegadoRowToCanonicalStub({ ...row, codigo_empresa: '3' }, options).quarentena, true);
   assert.equal(resolverEmpresaLegadoCodigo('3').ativo, true);
 });
+
+test('prévia de pedidos históricos mantém NF separada e usa a chave original', () => {
+  const options = { entidade: 'pedido', groupId: 'g1', empresaId: 'e1' };
+  const row = { codigo_legado: '0001', numero_pedido: '7', numero_nf: '999.999', codigo_empresa: '1' };
+  const semNota = mapLegadoRowToCanonicalStub(row, options);
+  const comNota = mapLegadoRowToCanonicalStub({ ...row, numero_nf: '42' }, options);
+  assert.equal(semNota.numero_pedido, '000007');
+  assert.equal(semNota.numero_nf, null);
+  assert.equal(semNota.numero_nf_origem, '999.999');
+  assert.equal(semNota.sem_nf_emitida, true);
+  assert.equal(comNota.numero_nf, '000042');
+  assert.equal(comNota.sem_nf_emitida, false);
+  assert.equal(semNota.chave_idempotente_migracao, comNota.chave_idempotente_migracao);
+  assert.notEqual(semNota.fingerprint_migracao, comNota.fingerprint_migracao);
+  assert.notEqual(semNota.chave_idempotente_migracao,
+    mapLegadoRowToCanonicalStub({ ...row, codigo_legado: '0002' }, options).chave_idempotente_migracao);
+});

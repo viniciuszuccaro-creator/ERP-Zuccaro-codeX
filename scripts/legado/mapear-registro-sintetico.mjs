@@ -45,6 +45,12 @@ export const LEGADO_FIELD_ALIASES = Object.freeze({
     codigo: ['codigo', 'cod_obra', 'codigo_obra', 'obra_id', 'codigo_legado'],
     nome: ['nome', 'nome_obra', 'descricao', 'titulo'],
   },
+  pedido: {
+    codigo: ['codigo_legado', 'id_antigo'],
+    nome: [],
+    numero: ['numero_pedido', 'pedido_numero'],
+    nota: ['numero_nf', 'numero_nota'],
+  },
   condicao_pagamento: {
     codigo: ['codigo', 'cod_condicao', 'codigo_condicao', 'condicao_id', 'codigo_legado'],
     nome: ['nome', 'descricao', 'condicao', 'titulo'],
@@ -215,6 +221,22 @@ export const mapLegadoRowToCanonicalStub = (row = {}, opts = {}) => {
   const classificacaoValida = Boolean(tipoResolvido && !tipoResolvido.requiresReview && !tipoResolvido.usedDefault
     && typeof classificacao.unidade_medida_id === 'string' && first(classificacao.unidade_medida_id));
   const motivos = [...q.motivos];
+  let pedido;
+  if (entidade === 'pedido') {
+    const numero = pickAlias(row, aliases.numero);
+    const nota = pickAlias(row, aliases.nota);
+    const semNfEmitida = nota === '999.999' || nota === '999999';
+    if (!/^\d{1,6}$/.test(numero)) motivos.push('pedido_numero_invalido');
+    if (nota && !semNfEmitida && !/^\d{1,6}$/.test(nota)) motivos.push('nota_numero_invalido');
+    if (!first(opts.empresaId, row.empresa_id)) motivos.push('pedido_estabelecimento_ausente');
+    pedido = {
+      numero_pedido: /^\d{1,6}$/.test(numero) ? numero.padStart(6, '0') : null,
+      numero_nf: !semNfEmitida && /^\d{1,6}$/.test(nota) ? nota.padStart(6, '0') : null,
+      sem_nf_emitida: semNfEmitida,
+      numero_nf_origem: nota || null,
+      numero_pedido_origem: numero || null,
+    };
+  }
   if (entidade === 'produto' && (!classeLegado || !unidadeLegado || !classificacaoValida)) {
     motivos.push('produto_classe_unidade_sem_mapeamento');
   }
@@ -244,6 +266,7 @@ export const mapLegadoRowToCanonicalStub = (row = {}, opts = {}) => {
       }
       : { nome: nomeOuDesc, ...(nomeFantasia ? { nome_fantasia: nomeFantasia } : {}),
         ...(documento ? { documento } : {}) }),
+    ...pedido,
     origem: 'erp_antigo',
     ...(motivos.length
       ? {
@@ -267,6 +290,7 @@ export const mapLegadoRowToCanonicalStub = (row = {}, opts = {}) => {
     first(stamped.descricao).toLowerCase(), first(stamped.documento), first(stamped.nome_fantasia).toLowerCase(),
     first(stamped.classe_legado).toLowerCase(), first(stamped.unidade_legado).toLowerCase(),
     first(stamped.tipo_item), first(stamped.unidade_medida_id),
+    ...(pedido ? [pedido.numero_pedido_origem, pedido.numero_nf_origem] : []),
   ])).digest('hex');
 
   return {
