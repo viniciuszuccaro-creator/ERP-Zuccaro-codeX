@@ -12,6 +12,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Search, UserCog, Mail, Shield, Building2 } from "lucide-react";
 import GestaoUsuariosAvancada from "@/components/sistema/GestaoUsuariosAvancada";
 import usePermissions from "@/components/lib/usePermissions";
+import { perfilNoEscopo } from "@/components/sistema/central-perfis-acesso/rbacScopeUtils";
 import { isUserInAccessScope } from "./accessScope";
 import { toast } from "sonner";
 
@@ -34,9 +35,6 @@ export default function UsuariosTab() {
   const scopeKey = contextoValido
     ? (contexto === "grupo" ? grupoAtivoId : empresaAtual?.id)
     : "sem-contexto";
-  const normalizeEmpresaIds = (values = []) => (Array.isArray(values) ? values : [])
-    .map((item) => (typeof item === "string" ? item : item?.empresa_id || item?.id))
-    .filter(Boolean);
   const sanitizeEmail = (value) => String(value || "")
     .replace(/[<>"'`;\\]/g, "")
     .replace(/\s+/g, "")
@@ -52,21 +50,13 @@ export default function UsuariosTab() {
     empresas_grupo_ids: contexto === "grupo" ? empresasDoGrupo.map((empresa) => empresa.id).filter(Boolean) : [],
     ...extras
   });
-  const registroNoEscopo = (registro) => {
-    const empresasVinculadas = normalizeEmpresaIds(registro.empresas_vinculadas || registro.empresas || registro.empresas_ids);
-    const registroGroupId = registro.group_id || registro.grupo_id || registro.groupId || registro.grupoId;
-    const registroEmpresaId = registro.empresa_id || registro.empresaId || registro.empresa_atual_id;
-    const temMarcadorEscopo = Boolean(registroGroupId || registroEmpresaId || empresasVinculadas.length);
-
-    if (!temMarcadorEscopo) return false;
-    if (contexto === "grupo") {
-      const empresasIds = empresasDoGrupo.map((e) => e.id);
-      return registroGroupId === grupoAtivoId || empresasVinculadas.some((id) => empresasIds.includes(id));
-    }
-    return registroGroupId === grupoAtivoId
-      || registroEmpresaId === empresaAtual?.id
-      || empresasVinculadas.includes(empresaAtual?.id);
-  };
+  const registroNoEscopo = (perfil) => perfilNoEscopo({
+    perfil,
+    contexto,
+    grupoAtivoId: grupoAtivoId,
+    empresaAtivaId: empresaAtual?.id,
+    empresasGrupoIds: empresasDoGrupo.map((empresa) => empresa.id).filter(Boolean),
+  });
 
   const auditarUsuario = async ({ acao, descricao, dadosNovos, sucesso = true }) => {
     try {
@@ -106,11 +96,11 @@ export default function UsuariosTab() {
     queryKey: ["perfis-acesso-tab", scopeKey],
     queryFn: async () => {
       const scoped = contextoValido ? await filterInContext("PerfilAcesso", {}, "-updated_date", 500) : [];
-      if (scoped.length) return scoped;
+      if (scoped.length) return scoped.filter(registroNoEscopo);
       const rows = await base44.entities.PerfilAcesso.list("-updated_date", 500);
       return rows.filter(registroNoEscopo);
     },
-    enabled: true,
+    enabled: contextoValido,
   });
 
   const { data: empresas = [] } = useQuery({

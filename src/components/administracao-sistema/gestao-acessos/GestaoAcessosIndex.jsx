@@ -7,6 +7,7 @@ import { base44 } from "@/api/base44Client";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
 import { useUser } from "@/components/lib/UserContext";
 import { useQuery } from "@tanstack/react-query";
+import { perfilNoEscopo } from "@/components/sistema/central-perfis-acesso/rbacScopeUtils";
 import { isUserInAccessScope } from "./accessScope";
 import SoDChecker from "@/components/administracao-sistema/gestao-acessos/SoDChecker";
 import UsuariosTab from "@/components/administracao-sistema/gestao-acessos/UsuariosTab";
@@ -26,21 +27,13 @@ export default function GestaoAcessosIndex() {
   const normalizeEmpresaIds = (values = []) => (Array.isArray(values) ? values : [])
     .map((item) => (typeof item === 'string' ? item : item?.empresa_id || item?.id))
     .filter(Boolean);
-  const registroNoEscopo = (registro) => {
-    const empresasVinculadas = normalizeEmpresaIds(registro.empresas_vinculadas || registro.empresas || registro.empresas_ids);
-    const registroGroupId = registro.group_id || registro.grupo_id || registro.groupId || registro.grupoId;
-    const registroEmpresaId = registro.empresa_id || registro.empresaId || registro.empresa_atual_id;
-    const temMarcadorEscopo = Boolean(registroGroupId || registroEmpresaId || empresasVinculadas.length);
-
-    if (!temMarcadorEscopo) return false;
-    if (contexto === 'grupo') {
-      const empresasIds = empresasDoGrupo.map((e) => e.id);
-      return registroGroupId === groupId || empresasVinculadas.some((id) => empresasIds.includes(id));
-    }
-    return registroGroupId === groupId
-      || registroEmpresaId === empresaAtual?.id
-      || empresasVinculadas.includes(empresaAtual?.id);
-  };
+  const registroNoEscopo = (perfil) => perfilNoEscopo({
+    perfil,
+    contexto,
+    grupoAtivoId: groupId,
+    empresaAtivaId: empresaAtual?.id,
+    empresasGrupoIds: empresasDoGrupo.map((empresa) => empresa.id).filter(Boolean),
+  });
 
   const getDadosContexto = () => ({
     contexto: contexto || 'sem-contexto',
@@ -107,7 +100,7 @@ export default function GestaoAcessosIndex() {
     queryKey: ['perfis-acesso', scopeKey],
     queryFn: async () => {
       const scoped = await filterInContext('PerfilAcesso', {}, '-updated_date', 500);
-      if (scoped.length) return scoped;
+      if (scoped.length) return scoped.filter(registroNoEscopo);
       const rows = await base44.entities.PerfilAcesso.list('-updated_date', 500);
       const filtrados = rows.filter(registroNoEscopo);
       void auditarGestaoAcessos({
@@ -123,7 +116,7 @@ export default function GestaoAcessosIndex() {
       });
       return filtrados;
     },
-    enabled: podeVer,
+    enabled: podeVer && contextoValido,
   });
   const { data: usuarios = [] } = useQuery({
     queryKey: ['usuarios', scopeKey],

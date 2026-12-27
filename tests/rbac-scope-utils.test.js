@@ -76,3 +76,11 @@ test('user scope requires a matching group or company link', () => {
   assert.equal(usuarioNoEscopo({ ...empresa, usuario: { empresas_vinculadas: [{ empresa_id: 'e1' }] } }), true);
   assert.equal(usuarioNoEscopo({ ...empresa, empresaAtivaId: null, usuario: { empresa_id: 'e1' } }), false);
 });
+
+test('company profiles stay restricted to their assigned company', () => {
+  const contexto = { contexto: 'empresa', grupoAtivoId: 'g1', empresaAtivaId: 'e1' };
+  assert.equal(perfilNoEscopo({ ...contexto, perfil: { group_id: 'g1', empresa_id: 'e2' } }), false);
+  assert.equal(perfilNoEscopo({ ...contexto, perfil: { group_id: 'g1', empresa_id: 'e1' } }), true);
+  assert.equal(perfilNoEscopo({ ...contexto, perfil: { group_id: 'g2', empresa_id: 'e1' } }), false);
+  assert.equal(perfilNoEscopo({ ...contexto, perfil: { group_id: 'g1' } }), true);
+});
