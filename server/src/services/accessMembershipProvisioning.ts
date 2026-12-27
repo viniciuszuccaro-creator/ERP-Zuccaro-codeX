@@ -60,6 +60,20 @@ export async function provisionCompanyMembership(
       throw new AppError(409, 'MEMBERSHIP_VERSION_CONFLICT', 'Membership changed since it was read');
     }
 
+    // The scoped unique index alone cannot enforce ownership of the canonical email.
+    const { rows: [schema] } = await executor.query<{ ready: boolean }>(
+      `SELECT EXISTS (
+         SELECT 1 FROM pg_catalog.pg_constraint
+         WHERE conrelid = 'profiles'::regclass
+           AND confrelid = to_regclass('profile_identities')
+           AND conname = 'profiles_identity_email_fk'
+           AND contype = 'f' AND convalidated
+       ) AS ready`,
+    );
+    if (schema?.ready !== true) {
+      throw new AppError(503, 'MEMBERSHIP_SCHEMA_NOT_READY', 'Membership schema is not ready');
+    }
+
     const { rows: [created] } = await executor.query<{ id: string }>(
       `INSERT INTO profiles (auth_user_id, email, full_name, role, ativo, group_id, empresa_id, permissoes)
        SELECT auth_user_id, email, full_name, 'user', true, group_id, $2, '{}'::jsonb

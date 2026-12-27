@@ -402,7 +402,6 @@ test('access membership changes, history and AI review enforce company scope', a
     `);
     await pg.query('UPDATE profiles SET auth_user_id = $1, ativo = true WHERE id = $2', [identity, actor]);
     await pg.query(`UPDATE profiles SET permissoes = '{"Sistema":{"Controle de Acesso":["visualizar","criar"]}}' WHERE id = $1`, [groupActor]);
-    await pg.exec(await readFile(new URL('../schema-candidates/profile_identity_multiempresa.sql', import.meta.url), 'utf8'));
 
     const { rows: [source] } = await pg.query<{ version: string }>(
       'SELECT extract(epoch FROM updated_at)::text AS version FROM profiles WHERE id = $1', [actor],
@@ -415,6 +414,10 @@ test('access membership changes, history and AI review enforce company scope', a
     await assert.rejects(provisionCompanyMembership(db, guard, { ...context, actorId: id(11) }, true, input));
     await assert.rejects(provisionCompanyMembership(db, guard, context, true, { ...input, destinationId: id(99) }), /Eligible membership/);
     await assert.rejects(provisionCompanyMembership(db, guard, context, true, { ...input, expectedVersion: '0' }), /Membership changed/);
+
+    await assert.rejects(provisionCompanyMembership(db, guard, context, true, input), /Membership schema is not ready/);
+    assert.equal((await pg.query('SELECT id FROM profiles WHERE auth_user_id = $1', [identity])).rows.length, 1);
+    await pg.exec(await readFile(new URL('../schema-candidates/profile_identity_multiempresa.sql', import.meta.url), 'utf8'));
 
     await pg.exec("ALTER TABLE audit_logs ADD CONSTRAINT reject_provisioning CHECK (request_id <> 'provisioning') NOT VALID");
     await assert.rejects(provisionCompanyMembership(db, guard, context, true, input), /reject_provisioning/);
