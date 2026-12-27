@@ -1227,6 +1227,19 @@ test('resolveRefreshEmpresaId: perfil de grupo só preserva preferência autoriz
   }), null);
 });
 
+test('refresh does not restore an explicitly inactive or foreign company', () => {
+  for (const empresa of [
+    { id: EMPRESA_B, group_id: GROUP, status: 'Inativa' },
+    { id: EMPRESA_B, group_id: EMPRESA_A, status: 'Ativa' },
+  ]) {
+    const profile = { group_id: GROUP, empresa_id: EMPRESA_B, empresas: [empresa] };
+    assert.equal(resolveRefreshEmpresaId({ profile, profiles: [profile], preferredEmpresaId: EMPRESA_B }), null);
+    assert.equal(resolveRefreshEmpresaId({
+      profile: { ...profile, empresa_id: null }, profiles: [profile], preferredEmpresaId: EMPRESA_B,
+    }), null);
+  }
+});
+
 test('refresh: reassociação A→B ignora empresa local revogada', async () => {
   const storage = memoryStorage();
   persistErpHttpSession({
