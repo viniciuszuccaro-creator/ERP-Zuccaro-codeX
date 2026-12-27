@@ -526,7 +526,7 @@ test('prévia de pedido EMP03 exige vínculo comprovado para CPA e 3Z', () => {
 });
 
 test('prévia coloca pedido EMP03 sem código de origem em quarentena mesmo com empresa preenchida', () => {
-  const options = { entidade: 'pedido', origemEmpresa: 'EMP03', crosswalkEmpresas: { '1': 'cpa' } };
+  const options = { entidade: 'pedido', origemEmpresa: 'EMP03', groupId: 'g1', crosswalkEmpresas: { '1': 'cpa' } };
   for (const codigo_empresa of [undefined, null, '', '  ']) {
     const row = { codigo_legado: '0001', numero_pedido: '7', codigo_empresa, empresa_id: 'cpa' };
     const result = mapLegadoRowToCanonicalStub(row, options);
