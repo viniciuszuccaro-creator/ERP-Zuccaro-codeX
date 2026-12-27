@@ -62,6 +62,7 @@ export async function withVerifiedRuntimePair(candidateTar, rollbackZip, inspect
 
     return await inspect({
       status: 'PACKAGE_PAIR_VERIFIED',
+      temporaryArchiveBytes: fs.statSync(candidateCopy).size + fs.statSync(rollbackCopy).size + bytes.length,
       candidate: inspectRuntime(candidateCopy, path.join(workspace, 'candidate'), candidate.sha),
       rollback: inspectRuntime(rollbackTar, path.join(workspace, 'rollback'), rollback.sha),
     }, workspace);
@@ -72,16 +73,18 @@ export async function withVerifiedRuntimePair(candidateTar, rollbackZip, inspect
 
 // Required byte budgets come from the approved operation, including database
 // backup and any overlapping writes. Paths stay in the private input.
-export function checkRuntimePairCapacity(plan, pair) {
+export function checkRuntimePairCapacity(plan, pair = null) {
+  const candidateBytes = pair?.candidate.unpackedBytes ?? 0;
+  const rollbackBytes = pair?.rollback.unpackedBytes ?? 0;
   const volumes = new Map();
   for (const role of ['extraction', 'application', 'backup', 'rollback']) {
     const { directory, requiredBytes } = plan?.[role] ?? {};
     assert.ok(typeof directory === 'string' && path.isAbsolute(directory), 'HML_VOLUME_PATH_REQUIRED');
     assert.ok(Number.isSafeInteger(requiredBytes) && requiredBytes > 0, 'HML_VOLUME_BUDGET_REQUIRED');
     const minimum = {
-      extraction: pair.candidate.unpackedBytes + pair.rollback.unpackedBytes,
-      application: pair.candidate.unpackedBytes,
-      rollback: pair.rollback.unpackedBytes,
+      extraction: candidateBytes + rollbackBytes + (pair?.temporaryArchiveBytes ?? 0),
+      application: candidateBytes,
+      rollback: rollbackBytes,
       backup: 1,
     }[role];
     assert.ok(requiredBytes >= minimum, 'HML_VOLUME_BUDGET_BELOW_PACKAGE_SIZE');
@@ -113,10 +116,21 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   }
 
   const plan = capacityPlan ? JSON.parse(fs.readFileSync(capacityPlan, 'utf8')) : null;
-  assert.ok(!plan || (typeof plan.extraction?.directory === 'string' && path.isAbsolute(plan.extraction.directory)), 'HML_VOLUME_PATH_REQUIRED');
-  await withVerifiedRuntimePair(candidateTar, rollbackZip, result => {
-    const capacity = plan ? checkRuntimePairCapacity(plan, result) : null;
-    console.log(JSON.stringify({ ...result, ...(capacity ? { capacity } : {}) }));
-    if (capacity?.some(volume => !volume.sufficient)) process.exitCode = 1;
-  }, plan?.extraction.directory);
+  if (capacityPlan) {
+    const minimumArchiveBytes = fs.statSync(candidateTar).size + fs.statSync(rollbackZip).size;
+    const precheck = checkRuntimePairCapacity(plan, {
+      candidate: { unpackedBytes: 0 },
+      rollback: { unpackedBytes: 0 },
+      temporaryArchiveBytes: minimumArchiveBytes,
+    });
+    if (precheck.some(volume => !volume.sufficient)) {
+      console.log(JSON.stringify({ status: 'HML_CAPACITY_INSUFFICIENT', capacity: precheck }));
+      process.exit(1);
+    }
+  }
+
+  const result = await withVerifiedRuntimePair(candidateTar, rollbackZip, pair => pair, plan?.extraction.directory);
+  const capacity = plan ? checkRuntimePairCapacity(plan, result) : null;
+  console.log(JSON.stringify({ ...result, ...(capacity ? { capacity } : {}) }));
+  if (capacity?.some(volume => !volume.sufficient)) process.exitCode = 1;
 }
