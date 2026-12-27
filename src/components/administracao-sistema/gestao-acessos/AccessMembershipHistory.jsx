@@ -25,7 +25,7 @@ export default function AccessMembershipHistory({ id, version, groupId, empresaI
             {history.data.data.map((entry) => (
               <li key={entry.id}>
                 <p>
-                  {({ inactivate: "Inativação", restore: "Reativação", link: "Concessão de leitura" })[entry.action] || entry.action} ·{" "}
+                  {({ inactivate: "Inativação", restore: "Reativação", link: "Concessão de leitura", update: "Revogação de leitura" })[entry.action] || entry.action} ·{" "}
                   <time dateTime={entry.created_at}>{new Date(entry.created_at).toLocaleString("pt-BR")}</time>
                 </p>
                 <p>Operador {entry.actor_id}</p>

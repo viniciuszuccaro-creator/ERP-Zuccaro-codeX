@@ -314,6 +314,35 @@ test('access membership changes, history and AI review enforce company scope', a
   assert.equal(grants.rows[0].after_data.permission, 'Sistema.Controle de Acesso.visualizar');
   assert.equal(grants.rows[0].after_data.reason, 'Revisão de acesso');
 
+  const revokeRead = async (target: string, expectedVersion?: string) => fetch(endpoint + '/' + target + '/revogacao-leitura', {
+    method: 'POST',
+    headers: { ...headers, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ reason: 'Fim da atribuição', expectedVersion: expectedVersion ?? await readVersion(target) }),
+  });
+  assert.equal((await revokeRead(grantee)).status, 403);
+  await pg.query('UPDATE profiles SET permissoes = $1::jsonb WHERE id = $2', [
+    JSON.stringify({ Sistema: { 'Controle de Acesso': ['visualizar', 'criar', 'revogar'] } }), actor,
+  ]);
+  assert.equal((await revokeRead(secondActor)).status, 404);
+  assert.equal((await revokeRead(grantee, '0')).status, 409);
+
+  await pg.exec("ALTER TABLE audit_logs ADD CONSTRAINT reject_revocation CHECK (action <> 'update')");
+  assert.equal((await revokeRead(grantee)).status, 503);
+  assert.deepEqual(await granteePermissions(), { ...originalPermissions, Sistema: { 'Controle de Acesso': ['visualizar'] } });
+  await pg.exec('ALTER TABLE audit_logs DROP CONSTRAINT reject_revocation');
+  assert.equal((await revokeRead(grantee)).status, 204);
+  assert.equal((await revokeRead(grantee)).status, 204);
+  assert.deepEqual(await granteePermissions(), { ...originalPermissions, Sistema: { 'Controle de Acesso': [] } });
+  const revocations = await pg.query<{ after_data: { granted: boolean } }>(
+    "SELECT after_data FROM audit_logs WHERE entity_id = $1 AND action = 'update'", [grantee]);
+  assert.equal(revocations.rows.length, 1);
+  assert.equal(revocations.rows[0].after_data.granted, false);
+
+  assert.equal((await grant(grantee)).status, 204);
+  await pg.query("UPDATE profiles SET updated_at = updated_at + interval '1 second' WHERE id = $1", [grantee]);
+  assert.equal((await revokeRead(grantee)).status, 409);
+  assert.deepEqual(await granteePermissions(), { ...originalPermissions, Sistema: { 'Controle de Acesso': ['visualizar'] } });
+
   await pg.query("UPDATE profiles SET permissoes = '{}' WHERE id = $1", [actor]);
   const revoked = await fetch(endpoint + '?after=' + page.meta.nextCursor, { headers });
   assert.equal(revoked.status, 403);
