@@ -27,12 +27,13 @@ test('access membership reads enforce company scope, permission and pagination',
       request_id text, ip_address text, id uuid DEFAULT gen_random_uuid(), created_at timestamptz DEFAULT now()
     );
     INSERT INTO profiles VALUES
-      ('${actor}', '${group}', '${company}', 'Actor', 'user', true, '{"Sistema":{"Controle de Acesso":["visualizar","editar","inativar"]}}'),
+      ('${actor}', '${group}', '${company}', 'Actor', 'user', true, '{"Sistema":{"Controle de Acesso":["visualizar","editar","inativar","restaurar"]}}'),
       ('${id(11)}', '${group}', NULL, 'Group', 'user', true, '{}'),
       ('${id(12)}', '${group}', '${secondCompany}', 'Other company', 'admin', false, '{"Sistema":{"Controle de Acesso":["editar"]}}'),
       ('${id(13)}', '${id(4)}', NULL, 'Other group', 'admin', true, '{}'),
       ('${id(14)}', '${group}', '${company}', 'Denied', 'user', true, '{"*":["visualizar"]}'),
       ('${id(15)}', '${group}', NULL, 'Group administrator', 'admin', true, '{"Sistema":{"Controle de Acesso":["visualizar"]}}');
+    ALTER TABLE profiles ADD COLUMN updated_at timestamptz NOT NULL DEFAULT now();
   `);
   const adaptQuery = (engine: Pick<PGlite, 'query'>): DbClient['query'] =>
     async <T extends QueryResultRow>(sql: string, params?: unknown[]) => {
@@ -128,7 +129,7 @@ test('access membership reads enforce company scope, permission and pagination',
   const evidence = await pg.query('SELECT entity_id, actor_id, empresa_id, action, after_data FROM audit_logs');
   assert.deepEqual(evidence.rows, [{
     entity_id: id(14), actor_id: actor, empresa_id: company, action: 'inactivate',
-    after_data: { ativo: false, reason: 'Revisão periódica' },
+    after_data: { ativo: false, reason: 'Revisão periódica', version: (evidence.rows[0].after_data as { version: string }).version },
   }]);
 
   const historyUrl = endpoint + '/' + id(14) + '/historico';
@@ -155,6 +156,22 @@ test('access membership reads enforce company scope, permission and pagination',
 
   activeActor = actor;
   activeCompany = company;
+  const restore = () => fetch(endpoint + '/' + id(14) + '/reativacao', {
+    method: 'POST',
+    headers: { ...headers, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ reason: 'Revisão concluída' }),
+  });
+  assert.equal((await restore()).status, 204);
+  assert.equal((await restore()).status, 204);
+  const restored = await pg.query('SELECT ativo FROM profiles WHERE id = $1', [id(14)]);
+  assert.deepEqual(restored.rows, [{ ativo: true }]);
+  assert.equal((await pg.query("SELECT 1 FROM audit_logs WHERE action = 'restore'")).rows.length, 1);
+
+  assert.equal((await inactivate(id(14))).status, 204);
+  await pg.query("UPDATE profiles SET updated_at = updated_at + interval '1 second' WHERE id = $1", [id(14)]);
+  assert.equal((await restore()).status, 409);
+  assert.deepEqual((await pg.query('SELECT ativo FROM profiles WHERE id = $1', [id(14)])).rows, [{ ativo: false }]);
+
   await pg.query("UPDATE profiles SET permissoes = '{}' WHERE id = $1", [actor]);
   const revoked = await fetch(endpoint + '?after=' + page.meta.nextCursor, { headers });
   assert.equal(revoked.status, 403);
