@@ -19,6 +19,7 @@ function fixture() {
   const actions = [];
   const host = {
     inspect: async () => ({ ...observed }),
+    inspectIdentity: async () => ({ environment: observed.environment, targetId: observed.targetId }),
     withLock: async run => run(),
     restorationReceipt: async () => ({ ...plan, isolated: true, restorationVerified: true }),
     rollbackReceipt: async () => ({ ...observed, operational: true }),
@@ -117,4 +118,25 @@ test('recusa erp-api no contêiner web antes da troca', async () => {
   observed.aliases.web = ['erp-web', 'erp-api'];
   await assert.rejects(executeRuntimeSwitch('switch', plan, host), /HML_ALIAS_PLAN/);
   assert.deepEqual(actions, []);
+});
+
+
+test('sonda indisponivel durante a troca ainda permite restaurar ambos', async () => {
+  const f = fixture();
+  const inspect = f.host.inspect;
+  f.host.inspect = async () => {
+    if (f.actions.includes('activate:api') && !f.actions.includes('restore:web')) {
+      throw new Error('sonda temporariamente indisponivel');
+    }
+    return inspect();
+  };
+  await assert.rejects(executeRuntimeSwitch('switch', f.plan, f.host), /ROLLBACK_VERIFIED/);
+  assert.deepEqual(f.actions.slice(-2), ['restore:api', 'restore:web']);
+});
+
+test('identidade divergente impede acoes de retorno', async () => {
+  const f = fixture();
+  f.host.inspectIdentity = async () => ({ environment: 'TESTE', targetId: 'outro-host' });
+  await assert.rejects(executeRuntimeSwitch('rollback', f.plan, f.host), /HML_WRONG_TARGET/);
+  assert.deepEqual(f.actions, []);
 });

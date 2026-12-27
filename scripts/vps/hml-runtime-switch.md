@@ -9,6 +9,7 @@ no repositório.
 | Método | Contrato |
 | --- | --- |
 | `inspect()` | Lê a identidade efetiva do host, os SHA-256 dos artefatos, os marcadores servidos, a prontidão do banco e os aliases reais de API e web. O cálculo de capacidade usa os volumes efetivos do staging, da extração e do retorno conforme a #958. Esta operação é somente leitura. |
+| `inspectIdentity()` | Lê a identidade efetiva da VPS TESTE por meio de uma fonte administrativa local vinculada ao host. Precisa funcionar com a API, a web e suas sondas indisponíveis. Nunca derive a identidade do valor esperado do plano. O retorno recusa identidade divergente antes de restaurar qualquer serviço. |
 | `withLock(run)` | Mantém a trava exclusiva de publicação do host durante a verificação, a troca e eventual retorno. Libera a trava em caso de sucesso ou erro. |
 | `restorationReceipt()` | Lê o recibo do HD para o backup designado. Confere procedência pelo canal autorizado, identidade da janela, SHA-256 do backup e prova da restauração em destino isolado. |
 | `rollbackReceipt()` | Lê o recibo do ensaio operacional no destino autorizado. Confere o par, os hashes, API e web na versão de retorno, os aliases e as respostas de saúde e prontidão. |
