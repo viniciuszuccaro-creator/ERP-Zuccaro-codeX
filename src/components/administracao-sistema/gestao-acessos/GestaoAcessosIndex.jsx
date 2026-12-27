@@ -357,6 +357,12 @@ export default function GestaoAcessosIndex() {
                   <dl className="grid max-w-sm grid-cols-2 gap-3 rounded-lg border p-3">
                     <div><dt>Ativos</dt><dd className="font-semibold">{resumoVinculos.ativos}</dd></div>
                     <div><dt>Inativos</dt><dd className="font-semibold">{resumoVinculos.inativos}</dd></div>
+                    {Number.isInteger(resumoVinculos.administradoresAtivos) && (
+                      <div className="col-span-2">
+                        <dt>Vínculos administrativos ativos</dt>
+                        <dd className="font-semibold">{resumoVinculos.administradoresAtivos}</dd>
+                      </div>
+                    )}
                   </dl>
                 ) : <p role="status">Resumo indisponível neste servidor.</p>)}
               </section>

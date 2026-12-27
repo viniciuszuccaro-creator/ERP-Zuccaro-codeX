@@ -50,9 +50,11 @@ export function mountAccessMembershipRoutes(app: Express, db: DbClient, rbac: Rb
       const summary = pagination.data.after ? undefined : (await db.query<{
         ativos: number;
         inativos: number;
+        administradoresAtivos: number;
       }>(
         `SELECT count(*) FILTER (WHERE ativo IS TRUE)::int AS ativos,
-                count(*) FILTER (WHERE ativo IS FALSE)::int AS inativos
+                count(*) FILTER (WHERE ativo IS FALSE)::int AS inativos,
+                count(*) FILTER (WHERE ativo IS TRUE AND role = 'admin')::int AS "administradoresAtivos"
          FROM profiles
          WHERE ${membershipScope}`,
         [groupId, empresaId],
