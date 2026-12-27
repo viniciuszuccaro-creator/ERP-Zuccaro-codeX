@@ -40,8 +40,8 @@ function inspectRuntime(tar, root, sha) {
   return { sha, files: files.length, unpackedBytes: files.reduce((sum, file) => sum + file.bytes, 0) };
 }
 
-export async function withVerifiedRuntimePair(candidateTar, rollbackZip, inspect) {
-  const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'erp-hml-runtime-pair-'));
+export async function withVerifiedRuntimePair(candidateTar, rollbackZip, inspect, extractionRoot = os.tmpdir()) {
+  const workspace = fs.mkdtempSync(path.join(extractionRoot, 'erp-hml-runtime-pair-'));
   try {
     const candidateCopy = path.join(workspace, 'candidate.tar.gz');
     const rollbackCopy = path.join(workspace, 'rollback.zip');
@@ -70,12 +70,53 @@ export async function withVerifiedRuntimePair(candidateTar, rollbackZip, inspect
   }
 }
 
+// Required byte budgets come from the approved operation, including database
+// backup and any overlapping writes. Paths stay in the private input.
+export function checkRuntimePairCapacity(plan, pair) {
+  const volumes = new Map();
+  for (const role of ['extraction', 'application', 'backup', 'rollback']) {
+    const { directory, requiredBytes } = plan?.[role] ?? {};
+    assert.ok(typeof directory === 'string' && path.isAbsolute(directory), 'HML_VOLUME_PATH_REQUIRED');
+    assert.ok(Number.isSafeInteger(requiredBytes) && requiredBytes > 0, 'HML_VOLUME_BUDGET_REQUIRED');
+    const minimum = {
+      extraction: pair.candidate.unpackedBytes + pair.rollback.unpackedBytes,
+      application: pair.candidate.unpackedBytes,
+      rollback: pair.rollback.unpackedBytes,
+      backup: 1,
+    }[role];
+    assert.ok(requiredBytes >= minimum, 'HML_VOLUME_BUDGET_BELOW_PACKAGE_SIZE');
+
+    const status = fs.statSync(directory, { bigint: true });
+    assert.ok(status.isDirectory(), 'HML_VOLUME_PATH_NOT_DIRECTORY');
+    const disk = fs.statfsSync(directory, { bigint: true });
+    const availableBytes = disk.bavail * disk.bsize;
+    const volume = volumes.get(status.dev) ?? { roles: [], requiredBytes: 0n, availableBytes };
+    volume.roles.push(role);
+    volume.requiredBytes += BigInt(requiredBytes);
+    if (availableBytes < volume.availableBytes) volume.availableBytes = availableBytes;
+    volumes.set(status.dev, volume);
+  }
+
+  return [...volumes.values()].map(({ roles, requiredBytes, availableBytes }) => ({
+    roles,
+    requiredBytes: String(requiredBytes),
+    availableBytes: String(availableBytes),
+    sufficient: availableBytes >= requiredBytes,
+  }));
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const [candidateTar, rollbackZip, extra] = process.argv.slice(2);
+  const [candidateTar, rollbackZip, capacityPlan, extra] = process.argv.slice(2);
   if (!candidateTar || !rollbackZip || extra !== undefined) {
-    console.error('Usage: node scripts/vps/hml-preview-runtime-pair.mjs <candidate.tar.gz> <rollback.zip>');
+    console.error('Usage: node scripts/vps/hml-preview-runtime-pair.mjs <candidate.tar.gz> <rollback.zip> [private-capacity-plan.json]');
     process.exit(2);
   }
 
-  await withVerifiedRuntimePair(candidateTar, rollbackZip, result => console.log(JSON.stringify(result)));
+  const plan = capacityPlan ? JSON.parse(fs.readFileSync(capacityPlan, 'utf8')) : null;
+  assert.ok(!plan || (typeof plan.extraction?.directory === 'string' && path.isAbsolute(plan.extraction.directory)), 'HML_VOLUME_PATH_REQUIRED');
+  await withVerifiedRuntimePair(candidateTar, rollbackZip, result => {
+    const capacity = plan ? checkRuntimePairCapacity(plan, result) : null;
+    console.log(JSON.stringify({ ...result, ...(capacity ? { capacity } : {}) }));
+    if (capacity?.some(volume => !volume.sufficient)) process.exitCode = 1;
+  }, plan?.extraction.directory);
 }
