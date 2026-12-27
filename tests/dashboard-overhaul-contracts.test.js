@@ -437,10 +437,8 @@ test("Dashboard usa um único predicado de aguardando aprovação para chip, lis
   assert.match(src, /const pedidosAguardandoAprovacaoPeriodo = pedidosPeriodo\.filter\(p => p\?\.status === 'Aguardando Aprovação'\);/);
   assert.match(src, /const totalAguardandoAprovacaoPeriodo = pedidosAguardandoAprovacaoPeriodo\.length;/);
   assert.match(src, /const pedidosAguardandoAprovacao = pedidosAguardandoAprovacaoPeriodo\.slice\(0, 8\);/);
-  assert.match(src, /totalAguardandoAprovacaoPeriodo=\{totalAguardandoAprovacaoPeriodo\}/);
-  assert.match(src, /canSeeComercial && \(\s*<PedidosResumoPanel/);
-  const panel = readFileSync("src/components/dashboard/PedidosResumoPanel.jsx", "utf8");
-  assert.match(panel, /Exibindo \{pedidosAguardandoAprovacao.length\} de \{totalAguardandoAprovacaoPeriodo\} no período/);
+  assert.match(src, /<Badge className="bg-red-100 text-red-700">\{totalAguardandoAprovacaoPeriodo\}<\/Badge>/);
+  assert.match(src, /Exibindo \{pedidosAguardandoAprovacao\.length\} de \{totalAguardandoAprovacaoPeriodo\} no período\./);
 });
 
 test("resolveIndicatorState e buildDashboardViewModel propagam amostraLimitada como 'parcial' e aceitam resumo oficial de Pedidos do Codex", () => {
