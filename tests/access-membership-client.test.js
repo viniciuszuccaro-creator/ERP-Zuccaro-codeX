@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { accessMembershipApi } from '../src/api/accessMembershipHttp.js';
+import { accessMembershipApi, inactivateAccessMembership } from '../src/api/accessMembershipHttp.js';
 import { HTTP_CONTEXT_CHANGED } from '../src/api/erpHttpSession.js';
 
 test('membership read rejects a response after leaving and returning to the same company', async t => {
@@ -39,4 +39,25 @@ test('membership reads reject a repeated cursor and rows outside the requested c
 
   page = { data: [{ ...row, empresa_id: groupId }], meta: { nextCursor: null } };
   await assert.rejects(accessMembershipApi(scope), /fora do contexto ou da paginação/);
+});
+
+test('inactivation sends the justification only for the matching company session', async t => {
+  const id = n => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+  const scope = { actorId: id(1), groupId: id(2), empresaId: id(3), token: 'fixture-token' };
+  const browser = new EventTarget();
+  browser.localStorage = { getItem: key => key === 'erp_runtime_scope' ? JSON.stringify(scope) : null };
+  globalThis.window = browser;
+  t.after(() => { delete globalThis.window; });
+  const reason = 'Revisão periódica';
+  const fetchMock = t.mock.method(globalThis, 'fetch', async (url, options) => {
+    assert.equal(new URL(url).pathname, `/api/v1/gestao-acessos/vinculos/${id(4)}/inativacao`);
+    assert.equal(options.method, 'POST');
+    assert.equal(options.headers['X-Empresa-Id'], scope.empresaId);
+    assert.deepEqual(JSON.parse(options.body), { reason });
+    return new Response(null, { status: 204 });
+  });
+  await assert.rejects(inactivateAccessMembership({ ...scope, empresaId: id(5), id: id(4), reason }), /Contexto de acesso alterado/);
+  assert.equal(fetchMock.mock.callCount(), 0);
+  await inactivateAccessMembership({ ...scope, id: id(4), reason });
+  assert.equal(fetchMock.mock.callCount(), 1);
 });

@@ -18,6 +18,12 @@ const accessSection = ['Controle de Acesso'] as const;
 const membershipScope = `group_id = $1
   AND ($2::uuid IS NULL OR empresa_id IS NULL OR empresa_id = $2)`;
 
+function isProtectedMembership(role: string, permissions: PermissionTree | null) {
+  return role !== 'user' ||
+    (['criar', 'editar', 'inativar', 'bloquear', 'revogar', 'restaurar'] as const)
+      .some(action => permissionTreeAllows(permissions ?? {}, 'Sistema', accessSection, action));
+}
+
 export function mountAccessMembershipRoutes(app: Express, db: DbClient, rbac: RbacGuard) {
   app.get('/api/v1/gestao-acessos/vinculos', requireTenantScope, async (req, res, next) => {
     res.setHeader('Cache-Control', 'no-store, private');
@@ -43,7 +49,7 @@ export function mountAccessMembershipRoutes(app: Express, db: DbClient, rbac: Rb
         }, 'Sistema', accessSection, 'visualizar', { executor });
 
         const limit = pagination.data.limit ?? 50;
-        const { rows } = await executor.query<{ id: string; ativo: boolean; permissoes: PermissionTree | null }>(
+        const { rows } = await executor.query<{ id: string; empresa_id: string | null; role: string; ativo: boolean; permissoes: PermissionTree | null }>(
           `SELECT id, group_id, empresa_id, full_name, role, ativo, permissoes
            FROM profiles
            WHERE ${membershipScope}
@@ -67,6 +73,9 @@ export function mountAccessMembershipRoutes(app: Express, db: DbClient, rbac: Rb
         )).rows[0];
         const data = rows.slice(0, limit).map(({ permissoes, ...membership }) => ({
           ...membership,
+          elegivelParaInativacao: Boolean(empresaId && membership.empresa_id === empresaId &&
+            membership.id !== req.actorId && membership.ativo === true &&
+            !isProtectedMembership(membership.role, permissoes)),
           temPermissaoEditarAcessos: membership.ativo === true && permissoes !== null
             && permissionTreeAllows(permissoes, 'Sistema', accessSection, 'editar'),
         }));
@@ -118,9 +127,7 @@ export function mountAccessMembershipRoutes(app: Express, db: DbClient, rbac: Rb
           [id.data, ctx.groupId, empresaId],
         );
         if (!target) throw new AppError(404, 'MEMBERSHIP_NOT_FOUND', 'Membership not found');
-        const isAccessManager = (['criar', 'editar', 'inativar', 'bloquear', 'revogar', 'restaurar'] as const)
-          .some(action => permissionTreeAllows(target.permissoes ?? {}, 'Sistema', accessSection, action));
-        if (target.role !== 'user' || isAccessManager) {
+        if (isProtectedMembership(target.role, target.permissoes)) {
           throw new AppError(403, 'MEMBERSHIP_PROTECTED', 'Membership is protected');
         }
         if (!target.ativo) return;

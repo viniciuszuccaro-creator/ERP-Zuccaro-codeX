@@ -7,6 +7,7 @@ import { base44 } from "@/api/base44Client";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
 import { useUser } from "@/components/lib/UserContext";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import InativarVinculoForm from "./InativarVinculoForm";
 import { accessMembershipApi } from "@/api/accessMembershipHttp";
 import { readErpHttpSession } from "@/api/erpHttpSession";
 import { resolveErpBackendMode } from "@/api/runtimeBackend";
@@ -47,6 +48,8 @@ export default function GestaoAcessosIndex() {
   const podeConsultarVinculos = vinculosViaApi && podeVer && contextoValido && !!actorId
     && sessaoVinculos.groupId === groupId
     && (sessaoVinculos.empresaId || null) === (empresaId || null);
+  const podeInativarVinculos = podeConsultarVinculos && !!empresaId
+    && hasPermission('Sistema', ['Controle de Acesso'], 'inativar');
   const vinculos = useInfiniteQuery({
     queryKey: ['vinculos-acesso-http', groupId, empresaId, actorId],
     initialPageParam: undefined,
@@ -323,6 +326,10 @@ export default function GestaoAcessosIndex() {
                           </span>
                           {vinculo.temPermissaoEditarAcessos === true && (
                             <Badge variant="outline" className="ml-2">Permissão para editar acessos</Badge>
+                          )}
+                          {podeInativarVinculos && vinculo.elegivelParaInativacao === true && (
+                            <InativarVinculoForm vinculo={vinculo} groupId={groupId} empresaId={empresaId}
+                              actorId={actorId} onInactivated={() => vinculos.refetch()} />
                           )}
                         </li>
                       ))}
