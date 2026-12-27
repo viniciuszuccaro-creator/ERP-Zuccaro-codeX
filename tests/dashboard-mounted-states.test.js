@@ -331,8 +331,11 @@ test("Dashboard montado no Chrome: Grupo, troca CPA -> 3Z, perfil restrito, erro
 
           await wait(() => {
             const fat = rootEl.querySelector('[data-kpi-key="vendas_periodo"]');
-            return fat && fat.getAttribute('data-indicator-state') === 'sem_acesso';
-          }, 'perfil restrito');
+            const produtos = rootEl.querySelector('[data-kpi-key="produtos_canonico"]');
+            const estadoProdutos = produtos?.getAttribute('data-indicator-state');
+            return fat?.getAttribute('data-indicator-state') === 'sem_acesso'
+              && estadoProdutos && estadoProdutos !== 'carregando';
+          }, 'perfil restrito e consulta de produtos concluída');
 
           results.restrito = {
             faturamentoState: rootEl.querySelector('[data-kpi-key="vendas_periodo"]')?.getAttribute('data-indicator-state'),
