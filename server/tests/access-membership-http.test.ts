@@ -468,18 +468,23 @@ test('access membership changes, history and AI review enforce company scope', a
           AND role = 'user' AND permissoes = '{}'::jsonb);
       SET ROLE membership_runtime;
     `);
-    const response = await provision();
-    assert.equal(response.status, 201);
+    const attempts = await Promise.all([provision(), provision()]);
+    assert.deepEqual(attempts.map(response => response.status).sort(), [201, 409]);
+    const response = attempts.find(attempt => attempt.status === 201)!;
     assert.match(response.headers.get('cache-control') ?? '', /no-store/);
     const { data: created } = await response.json();
     assert.equal((await provision()).status, 409);
-    assert.equal((await provision()).status, 409);
     await pg.exec('RESET ROLE');
-    const { rows } = await pg.query('SELECT auth_user_id, empresa_id, role, permissoes FROM profiles WHERE id = $1', [created.id]);
+    const { rows } = await pg.query('SELECT auth_user_id, empresa_id, role, permissoes FROM profiles WHERE auth_user_id = $1 AND empresa_id = $2', [identity, secondCompany]);
     assert.deepEqual(rows, [{ auth_user_id: identity, empresa_id: secondCompany, role: 'user', permissoes: {} }]);
     await assert.rejects(provisionCompanyMembership(db, guard, context, true, input), /already has a membership/);
-    const receipts = await pg.query('SELECT action, empresa_id, after_data FROM audit_logs WHERE entity_id = $1', [created.id]);
-    assert.deepEqual(receipts.rows, [{ action: 'create', empresa_id: secondCompany, after_data: { source_profile_id: actor, reason: input.reason } }]);
+    const receipts = await pg.query(
+      `SELECT entity_id, action, empresa_id, after_data FROM audit_logs
+       WHERE entity = 'VinculoAcesso' AND group_id = $1 AND after_data->>'source_profile_id' = $2`,
+      [group, actor],
+    );
+    assert.deepEqual(receipts.rows, [{ entity_id: created.id, action: 'create', empresa_id: secondCompany,
+      after_data: { source_profile_id: actor, reason: input.reason } }]);
   });
 
 });
