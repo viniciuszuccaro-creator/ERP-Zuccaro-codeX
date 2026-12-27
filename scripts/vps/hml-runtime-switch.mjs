@@ -1,0 +1,95 @@
+// The host adapter must use the approved runtime inspection and swap procedures.
+// Observations and restoration receipts must come from trusted local sources.
+const candidate = 'aabbdf099c369b47f3e1ee7cc272c5c064fe03b9';
+const baseline = '283178ab0b7eafb0609ebc630be11601546eaa0a';
+const candidateDigest = 'b849388fd3121c0ecaaf470fbe8bf5889d4b26f623d8b53022ffc1fbc0c043dc';
+const sha256 = /^[a-f0-9]{64}$/;
+
+function requireProof(valid, code) {
+  if (!valid) throw new Error(code);
+}
+
+function verifyTarget(plan, observed) {
+  requireProof(
+    typeof plan.targetId === 'string' && plan.targetId.length > 0 &&
+      observed.environment === 'TESTE' && observed.targetId === plan.targetId,
+    'HML_WRONG_TARGET',
+  );
+}
+
+function verifyRuntime(observed, expected, aliases) {
+  requireProof(observed.apiSha === expected && observed.webSha === expected &&
+    observed.healthOk === true && observed.databaseOk === true, 'HML_RUNTIME_UNREADY');
+  requireProof(aliases.every(alias => observed.aliases.includes(alias)), 'HML_ALIAS_MISSING');
+}
+
+export async function executeRuntimeSwitch(operation, plan, host) {
+  requireProof(['preflight', 'switch', 'rollback'].includes(operation), 'HML_OPERATION_INVALID');
+
+  // Mutations and their preconditions are covered by the same operator lock.
+  const run = async () => {
+    const observed = await host.inspect();
+    verifyTarget(plan, observed);
+    requireProof(plan.candidateSha === candidate && plan.rollbackSha === baseline &&
+      plan.candidateDigest === candidateDigest && sha256.test(plan.rollbackDigest ?? ''),
+    'HML_PLAN_INVALID');
+    requireProof(observed.candidateDigest === candidateDigest &&
+      observed.rollbackDigest === plan.rollbackDigest, 'HML_ARTIFACT_MISMATCH');
+    requireProof(Array.isArray(plan.aliases) && plan.aliases.includes('erp-api'), 'HML_ALIAS_PLAN');
+    const aliases = [...new Set([...plan.aliases, ...observed.aliases])];
+
+    async function rollback() {
+      // Attempt both components even when the first restore fails.
+      const errors = [];
+      for (const service of ['api', 'web']) {
+        try {
+          await host.restore(service, baseline, aliases);
+        } catch (error) {
+          errors.push(error);
+        }
+      }
+      const restored = await host.inspect();
+      verifyTarget(plan, restored);
+      verifyRuntime(restored, baseline, aliases);
+      requireProof(errors.length === 0, 'HML_ROLLBACK_ACTION_FAILED');
+      return { status: 'restored', sha: baseline };
+    }
+
+    if (operation === 'rollback') return rollback();
+
+    verifyRuntime(observed, baseline, aliases);
+    requireProof(observed.capacityOk === true, 'HML_CAPACITY');
+    if (operation === 'preflight') return { status: 'preflight_ok', sha: baseline };
+
+    const receipt = await host.restorationReceipt();
+    requireProof(sha256.test(plan.backupDigest ?? '') && receipt?.isolated === true &&
+      receipt.restorationVerified === true && receipt.backupDigest === plan.backupDigest &&
+      receipt.targetId === plan.targetId && receipt.rollbackSha === baseline,
+    'HML_RESTORATION_REQUIRED');
+    const rehearsal = await host.rollbackReceipt();
+    requireProof(rehearsal?.operational === true && rehearsal.targetId === plan.targetId &&
+      rehearsal.candidateSha === candidate && rehearsal.candidateDigest === candidateDigest &&
+      rehearsal.rollbackDigest === plan.rollbackDigest &&
+      rehearsal.apiSha === baseline && rehearsal.webSha === baseline &&
+      rehearsal.healthOk === true && rehearsal.databaseOk === true &&
+      aliases.every(alias => rehearsal.aliases?.includes(alias)), 'HML_REHEARSAL_REQUIRED');
+
+    try {
+      await host.activate('api', candidate, aliases);
+      await host.activate('web', candidate, aliases);
+      const switched = await host.inspect();
+      verifyTarget(plan, switched);
+      verifyRuntime(switched, candidate, aliases);
+      return { status: 'switched', sha: candidate };
+    } catch (error) {
+      try {
+        await rollback();
+      } catch (rollbackError) {
+        throw new AggregateError([error, rollbackError], 'HML_SWITCH_AND_ROLLBACK_FAILED');
+      }
+      throw new Error('HML_SWITCH_FAILED_ROLLBACK_VERIFIED', { cause: error });
+    }
+  };
+
+  return operation === 'preflight' ? run() : host.withLock(run);
+}
