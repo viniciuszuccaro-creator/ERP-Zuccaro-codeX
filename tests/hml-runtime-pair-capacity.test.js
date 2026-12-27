@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
-import { checkRuntimePairCapacity } from '../scripts/vps/hml-preview-runtime-pair.mjs';
+import { checkRuntimePairCapacity, withVerifiedRuntimePair } from '../scripts/vps/hml-preview-runtime-pair.mjs';
 
 const pair = {
   candidate: { unpackedBytes: 20 },
@@ -44,4 +44,20 @@ test('rejeita plano incompleto e orçamento inferior aos artefatos', () => {
   assert.throws(() => checkRuntimePairCapacity({
     ...plan, application: { directory, requiredBytes: 19 },
   }, pair), /HML_VOLUME_BUDGET_BELOW_PACKAGE_SIZE/);
+});
+
+test('recusa pacote divergente e limpa somente a área temporária', async (t) => {
+  const directory = await mkdtemp(join(tmpdir(), 'erp-hml-pair-mismatch-'));
+  t.after(() => rm(directory, { recursive: true, force: true }));
+  const candidate = join(directory, 'candidate.tar.gz');
+  const rollback = join(directory, 'rollback.zip');
+  await writeFile(candidate, 'candidato sintético divergente');
+  await writeFile(rollback, 'retorno sintético');
+  const before = (await readdir(directory)).sort();
+
+  await assert.rejects(
+    withVerifiedRuntimePair(candidate, rollback, () => assert.fail('Par divergente chegou à inspeção'), directory),
+    /HML_ARCHIVE_SHA256_MISMATCH/,
+  );
+  assert.deepEqual((await readdir(directory)).sort(), before);
 });
