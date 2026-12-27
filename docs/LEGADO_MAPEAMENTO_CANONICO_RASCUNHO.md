@@ -20,7 +20,7 @@ O HD registra uma linha por **banco, variante, tabela, entidade, estabelecimento
 | Origem | Regra de vínculo para inventário e prévia |
 | --- | --- |
 | EMP01 | CPA na primeira onda. Confirmar estabelecimento pelo vínculo nativo antes de carimbar a Empresa de destino. |
-| EMP03 | Grupo CPA na primeira onda. Para o recorte fiscal, aplicar a decisão do proprietário: 0 = Grupo CPA com vínculo histórico à CPA, 1 = CPA, 2 = 3Z, 3 = preservação na origem e fora da carga operacional. Exigir titularidade nativa em cada documento. Divergências seguem em quarentena. |
+| EMP03 | Grupo CPA na primeira onda. Para o recorte fiscal, aplicar a decisão do proprietário: 0 = Grupo CPA histórico, com vínculo à CPA somente quando comprovado, 1 = CPA, 2 = 3Z, 3 = preservação na origem e fora da carga operacional. Exigir titularidade nativa em cada documento. Divergências seguem em quarentena. |
 | EMP02 | 3Z permanece inventariada. Comprovar seus próprios vínculos e cortes antes de preparar a carga. |
 | EMP04 e EMP05 | Os nomes MDF/LDF são rótulos da fonte. Operador SQL identifica origem, variante, período e titularidade independentemente do mapa fiscal da EMP03. |
 
@@ -34,6 +34,28 @@ O HD registra uma linha por **banco, variante, tabela, entidade, estabelecimento
 | Históricos, anexos e entidades adicionais | Inventariar toda tabela encontrada, inclusive auxiliares. Guardar chave, dependência, procedência e integridade. Anexo exige vínculo e acesso comprovados antes de liberar leitura ou carga. |
 
 **Primeiro lote `7959934841-clientes-01`.** Reutilizar `group_id|empresa_id|origem|entidade|codigo_legado`. O operador SQL confirma restauração isolada, fonte, corte e mapa por estabelecimento. Nuvem prepara a prévia por Empresa com manifesto, entradas, elegíveis, conflitos, reusos e quarentena fechando com a origem. O HD confere a gravação e a releitura após a autorização específica. Na retomada e na reexecução do mesmo manifesto, exigir zero novas gravações e nenhum recibo duplicado. Cadastros aptos podem avançar enquanto o Financeiro confirma seu corte. [Contrato do lote](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-8101557955) · [Estado da origem](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-8101520343)
+
+### Cobertura conferida pelo HD em 27/12/2026
+
+O inventário de trabalho tem 15 recortes: 11 em inventário, um em conciliação
+e três em revisão. Os totais abaixo são controles de origem. Período nativo,
+corte transacional com fuso, titularidade e saldos são campos distintos.
+Onde faltam exame ou confirmação, registre pendência no manifesto privado.
+
+| Origem e entidade | Contagem observada | Período e saldo | Próximo aceite |
+| --- | --- | --- | --- |
+| EMP01/CPA · Clientes EXETPS | 22.895 códigos literais: 19.365 exclusivos do recorte fiscal, 66 compartilhados e 3.464 fora do recorte | Exportação histórica. Corte transacional pendente. Saldo não aplicável. | Obter snapshot consistente do clone TESTE, confirmar origem, estabelecimento e corte. Sinalizar as 66 chaves e os 12 candidatos com documentos repetidos, sem deduplicar pelo documento. |
+| EMP01/CPA · notas e pedidos no código 1 | 139.249 notas e 25 pedidos nos controles existentes | Datas nativas preservadas. Conversão e corte pendentes. | Conferir chaves e titularidade, preservando número e apresentação de pedido e NF separadamente. |
+| EMP03/Grupo CPA · notas | 231.601 notas: 242 no código 0, 221.240 no 1, 9.828 no 2 e 291 no 3 | Períodos e corte por estabelecimento pendentes. | Preservar 0 como histórico e somente vincular a CPA com evidência própria. Aplicar o mapa fiscal vigente aos demais códigos. |
+| EMP03/Grupo CPA · propostas e duplicatas | 242.146 propostas e 238.790 duplicatas em controles independentes | Corte e posição SCI pendentes. Não inferir saldos ou titularidade pela contagem de notas. | Reconciliar chaves, períodos, parcelas, pagamentos, baixas e estornos no mesmo corte do SCI. |
+| Acervo · Fornecedores e Produtos | Duas capturas de 1.061 códigos de Fornecedores e uma captura com 2.360 linhas de Produtos | Fornecedores em horários distintos de 09/10 UTC. Corte operacional pendente. | Comparar as capturas pela chave nativa sem somar os Fornecedores. Validar fonte, estabelecimento e manifesto de Produtos separadamente. |
+
+O lote CPA permanece sem aplicação. A conciliação de cadastros pode avançar
+independentemente da posição financeira quando tiver seus próprios aceites.
+Vincule o snapshot, os hashes, a revisão do importador e os totais da prévia
+ao manifesto. Na reaplicação autorizada, confira zero inserções e recibos novos.
+
+[Triagem CPA](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/issues/1146#issuecomment-8129486596) · [Recibo de inventário](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/issues/1146#issuecomment-8130721261) · [Controles EMP03](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/issues/1146#issuecomment-8130145527) · [Capturas de Fornecedores e Produtos](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/issues/1146#issuecomment-8130628599)
 
 ## Primeira onda — 15/12/2026 BRT
 
