@@ -27,11 +27,15 @@ export const perfilNoEscopo = ({ perfil, contexto, grupoAtivoId, empresaAtivaId,
 export const usuarioNoEscopo = ({ usuario, contexto, grupoAtivoId, empresaAtivaId, empresasGrupoIds = [] }) => {
   if (!usuario || !grupoAtivoId) return false;
 
-  const vinculadas = normalizeEmpresaIds(usuario.empresas_vinculadas);
+  const grupoUsuario = usuario.group_id || usuario.grupo_id || usuario.grupo_atual_id;
+  if (grupoUsuario && grupoUsuario !== grupoAtivoId) return false;
+
+  const vinculadas = normalizeEmpresaIds(
+    (Array.isArray(usuario.empresas_vinculadas) ? usuario.empresas_vinculadas : [])
+      .filter((vinculo) => vinculo && vinculo.ativo !== false)
+  );
   if (contexto === "grupo") {
-    return usuario.group_id === grupoAtivoId ||
-      usuario.grupo_id === grupoAtivoId ||
-      usuario.grupo_atual_id === grupoAtivoId ||
+    return grupoUsuario === grupoAtivoId ||
       empresasGrupoIds.includes(usuario.empresa_id) ||
       empresasGrupoIds.includes(usuario.empresa_atual_id) ||
       vinculadas.some((id) => empresasGrupoIds.includes(id));

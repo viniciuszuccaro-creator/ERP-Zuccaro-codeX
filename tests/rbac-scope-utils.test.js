@@ -84,3 +84,11 @@ test('company profiles stay restricted to their assigned company', () => {
   assert.equal(perfilNoEscopo({ ...contexto, perfil: { group_id: 'g2', empresa_id: 'e1' } }), false);
   assert.equal(perfilNoEscopo({ ...contexto, perfil: { group_id: 'g1' } }), true);
 });
+
+test('user scope ignores inactive links and rejects a different group', () => {
+  const empresa = { contexto: 'empresa', grupoAtivoId: 'g1', empresaAtivaId: 'e1' };
+  assert.equal(usuarioNoEscopo({ ...empresa, usuario: {
+    empresas_vinculadas: [{ empresa_id: 'e1', ativo: false }],
+  } }), false);
+  assert.equal(usuarioNoEscopo({ ...empresa, usuario: { group_id: 'g2', empresa_id: 'e1' } }), false);
+});
