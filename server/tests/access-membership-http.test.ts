@@ -1,15 +1,18 @@
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
+import { AsyncLocalStorage } from 'node:async_hooks';
 import test from 'node:test';
 import express from 'express';
 import { PGlite } from '@electric-sql/pglite';
 import type { QueryResultRow } from 'pg';
+import { createApp } from '../src/app.js';
+import { loadConfig } from '../src/config/env.js';
 import { mountAccessMembershipRoutes } from '../src/api/accessMembershipRoutes.js';
 import { createErrorHandler } from '../src/middleware/errorHandler.js';
 import { PostgresRbacGuard } from '../src/db/rbacGuard.js';
 import type { DbClient } from '../src/db/client.js';
 
-test('access membership reads enforce company scope, permission and pagination', async t => {
+test('access membership changes, history and AI review enforce company scope', async t => {
   const pg = new PGlite();
   t.after(() => pg.close());
   const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
@@ -201,6 +204,79 @@ test('access membership reads enforce company scope, permission and pagination',
   assert.equal(await canRestore(), false);
   assert.equal((await restore()).status, 409);
   assert.deepEqual((await pg.query('SELECT ativo FROM profiles WHERE id = $1', [id(14)])).rows, [{ ativo: false }]);
+
+  await pg.exec(`
+    CREATE TABLE empresas (id uuid, group_id uuid, status text);
+    INSERT INTO empresas VALUES ('${company}', '${group}', 'Ativa'), ('${secondCompany}', '${group}', 'Ativa');
+    ALTER TABLE profiles ADD COLUMN auth_user_id uuid;
+    UPDATE profiles SET auth_user_id = id;
+  `);
+  const iaPermissions = JSON.stringify({
+    Sistema: { 'Controle de Acesso': ['visualizar'] },
+    IA: { acessos_revisao: ['visualizar'] },
+  });
+  await pg.query('UPDATE profiles SET permissoes = $1::jsonb WHERE id = $2', [iaPermissions, actor]);
+  const secondActor = id(16);
+  await pg.query(
+    `INSERT INTO profiles (id, auth_user_id, group_id, empresa_id, full_name, role, ativo, permissoes)
+     VALUES ($1, $1, $2, $3, 'Second operator', 'user', true, $4::jsonb)`,
+    [secondActor, group, secondCompany, iaPermissions],
+  );
+  const scopeState = new AsyncLocalStorage<{ groupId: string; empresaId?: string | null }>();
+  const config = loadConfig({
+    NODE_ENV: 'test', ERP_ENV: 'hml', DATABASE_URL: 'postgres://synthetic',
+    AUTH_DATABASE_URL: 'postgres://synthetic-auth', ENABLE_TENANT_CONTEXT: 'true',
+    SUPABASE_URL: 'https://auth.example.invalid', SUPABASE_ANON_KEY: 'synthetic',
+  });
+  const observed: unknown[] = [];
+  const { app: runtimeApp } = createApp({
+    config,
+    db: {
+      ...db,
+      withTenantContext: (scope, run) => scopeState.run(scope, run),
+      async withTransaction(work, options) {
+        assert.equal(scopeState.getStore()?.groupId, group);
+        assert.ok([company, secondCompany].includes(scopeState.getStore()?.empresaId ?? ''));
+        return db.withTransaction(work, options);
+      },
+    },
+    authDb: { query: db.query, withAuthIdentity: (_identity, work) => work(db) },
+    authFetchImpl: async (_url, init) => {
+      const token = new Headers(init?.headers).get('authorization');
+      if (token === 'Bearer company-one') return Response.json({ id: actor });
+      if (token === 'Bearer company-two') return Response.json({ id: secondActor });
+      return new Response(null, { status: 401 });
+    },
+    tenantContextEnabled: true,
+    accessReviewProvider: {
+      async explainAccessReview(facts) {
+        observed.push(facts);
+        return { resumo: 'Revise as alterações auditadas.' };
+      },
+    },
+  });
+  const runtimeServer = runtimeApp.listen(0, '127.0.0.1');
+  t.after(() => { runtimeServer.closeAllConnections(); runtimeServer.close(); });
+  await once(runtimeServer, 'listening');
+  const runtimeAddress = runtimeServer.address();
+  assert(runtimeAddress && typeof runtimeAddress !== 'string');
+  const askReview = (token: string, empresaId: string) => fetch(
+    `http://127.0.0.1:${runtimeAddress.port}/api/v1/ia/revisao-acessos`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${token}`, 'x-group-id': group, 'x-empresa-id': empresaId },
+    },
+  );
+  assert.equal((await askReview('company-one', secondCompany)).status, 403);
+  assert.equal(observed.length, 0);
+  for (const [token, scope] of [['company-one', company], ['company-two', secondCompany]]) {
+    const response = await askReview(token, scope);
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), { data: { resumo: 'Revise as alterações auditadas.' } });
+  }
+  assert.deepEqual(observed, [
+    { ativos: 3, inativos: 1, administradoresAtivos: 1, inativacoes: 2, reativacoes: 1, days: 30 },
+    { ativos: 3, inativos: 1, administradoresAtivos: 1, inativacoes: 0, reativacoes: 1, days: 30 },
+  ]);
 
   await pg.query("UPDATE profiles SET permissoes = '{}' WHERE id = $1", [actor]);
   const revoked = await fetch(endpoint + '?after=' + page.meta.nextCursor, { headers });
