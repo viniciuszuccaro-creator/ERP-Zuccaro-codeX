@@ -328,7 +328,7 @@ export default function GestaoAcessosIndex() {
                     {!vinculos.data.pages[0].data.length && <p>Nenhum vínculo encontrado.</p>}
                     <ul className="divide-y">
                       {vinculos.data.pages.flatMap((page) => page.data).map((vinculo) => (
-                        <li key={vinculo.id} className="py-2 text-sm">
+                        <li key={`${groupId}:${empresaId ?? "grupo"}:${actorId}:${vinculo.id}`} className="py-2 text-sm">
                           <span className="font-medium">{vinculo.full_name || 'Usuário sem nome'}</span>
                           <span className="ml-2">{vinculo.role} · {vinculo.ativo ? 'Ativo' : 'Inativo'}</span>
                           <span className="ml-2">
