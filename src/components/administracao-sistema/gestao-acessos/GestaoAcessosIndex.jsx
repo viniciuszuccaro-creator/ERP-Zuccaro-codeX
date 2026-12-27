@@ -60,6 +60,8 @@ export default function GestaoAcessosIndex() {
     retry: false,
   });
 
+  const resumoVinculos = vinculos.data?.pages[0]?.meta.summary;
+
   const getDadosContexto = () => ({
     contexto: contexto || 'sem-contexto',
     contexto_valido: contextoValido,
@@ -301,6 +303,11 @@ export default function GestaoAcessosIndex() {
                 {podeConsultarVinculos && vinculos.isError && <p role="alert">Não foi possível consultar os vínculos neste contexto.</p>}
                 {podeConsultarVinculos && vinculos.isSuccess && (
                   <>
+                    {resumoVinculos && (
+                      <p className="text-sm text-slate-600">
+                        {resumoVinculos.ativos} ativos · {resumoVinculos.inativos} inativos
+                      </p>
+                    )}
                     {!vinculos.data.pages[0].data.length && <p>Nenhum vínculo encontrado.</p>}
                     <ul className="divide-y">
                       {vinculos.data.pages.flatMap((page) => page.data).map((vinculo) => (

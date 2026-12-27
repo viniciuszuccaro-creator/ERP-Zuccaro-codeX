@@ -24,7 +24,7 @@ test('access membership reads enforce company scope, permission and pagination',
     INSERT INTO profiles VALUES
       ('${actor}', '${group}', '${company}', 'Actor', 'user', true, '{"Sistema":{"Controle de Acesso":["visualizar"]}}'),
       ('${id(11)}', '${group}', NULL, 'Group', 'user', true, '{}'),
-      ('${id(12)}', '${group}', '${secondCompany}', 'Other company', 'user', true, '{}'),
+      ('${id(12)}', '${group}', '${secondCompany}', 'Other company', 'user', false, '{}'),
       ('${id(13)}', '${id(4)}', NULL, 'Other group', 'user', true, '{}'),
       ('${id(14)}', '${group}', '${company}', 'Denied', 'user', true, '{"*":["visualizar"]}'),
       ('${id(15)}', '${group}', NULL, 'Group administrator', 'admin', true, '{"Sistema":{"Controle de Acesso":["visualizar"]}}');
@@ -66,10 +66,12 @@ test('access membership reads enforce company scope, permission and pagination',
   const page = await first.json();
   assert.deepEqual(page.data.map((row: { id: string }) => row.id), [actor]);
   assert.equal(page.meta.nextCursor, actor);
+  assert.deepEqual(page.meta.summary, { ativos: 4, inativos: 0 });
   const next = await fetch(endpoint + '?after=' + page.meta.nextCursor, { headers });
   const remainder = await next.json();
   assert.deepEqual(remainder.data.map((row: { id: string }) => row.id), [id(11), id(14), id(15)]);
   assert.equal(remainder.meta.nextCursor, null);
+  assert.equal(remainder.meta.summary, undefined);
 
   activeCompany = secondCompany;
   assert.equal((await fetch(endpoint, { headers })).status, 403);
@@ -79,7 +81,9 @@ test('access membership reads enforce company scope, permission and pagination',
   activeActor = id(15);
   const groupResponse = await fetch(endpoint, { headers });
   assert.equal(groupResponse.status, 200);
-  assert.deepEqual((await groupResponse.json()).data.map((row: { id: string }) => row.id),
+  const groupPage = await groupResponse.json();
+  assert.deepEqual(groupPage.meta.summary, { ativos: 4, inativos: 1 });
+  assert.deepEqual(groupPage.data.map((row: { id: string }) => row.id),
     [actor, id(11), id(12), id(14), id(15)]);
 
   activeCompany = secondCompany;

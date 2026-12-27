@@ -10,6 +10,9 @@ const querySchema = z.object({
   limit: z.string().regex(/^\d{1,3}$/).transform(Number).pipe(z.number().int().min(1).max(100)).optional(),
 });
 
+const membershipScope = `group_id = $1
+  AND ($2::uuid IS NULL OR empresa_id IS NULL OR empresa_id = $2)`;
+
 export function mountAccessMembershipRoutes(app: Express, db: DbClient, rbac: RbacGuard) {
   app.get('/api/v1/gestao-acessos/vinculos', requireTenantScope, async (req, res, next) => {
     res.setHeader('Cache-Control', 'no-store, private');
@@ -37,18 +40,30 @@ export function mountAccessMembershipRoutes(app: Express, db: DbClient, rbac: Rb
       const { rows } = await db.query<{ id: string }>(
         `SELECT id, group_id, empresa_id, full_name, role, ativo
          FROM profiles
-         WHERE group_id = $1
-           AND ($2::uuid IS NULL OR empresa_id IS NULL OR empresa_id = $2)
+         WHERE ${membershipScope}
            AND ($3::uuid IS NULL OR id > $3)
          ORDER BY id
          LIMIT $4`,
         [groupId, empresaId, pagination.data.after ?? null, limit + 1],
       );
 
+      const summary = pagination.data.after ? undefined : (await db.query<{
+        ativos: number;
+        inativos: number;
+      }>(
+        `SELECT count(*) FILTER (WHERE ativo IS TRUE)::int AS ativos,
+                count(*) FILTER (WHERE ativo IS FALSE)::int AS inativos
+         FROM profiles
+         WHERE ${membershipScope}`,
+        [groupId, empresaId],
+      )).rows[0];
       const data = rows.slice(0, limit);
       res.json({
         data,
-        meta: { nextCursor: rows.length > limit ? data[limit - 1].id : null },
+        meta: {
+          nextCursor: rows.length > limit ? data[limit - 1].id : null,
+          ...(summary && { summary }),
+        },
       });
     } catch (error) {
       next(error);
