@@ -1,0 +1,69 @@
+import assert from 'node:assert/strict';
+import { once } from 'node:events';
+import test from 'node:test';
+import express from 'express';
+import { PGlite } from '@electric-sql/pglite';
+import type { QueryResultRow } from 'pg';
+import { mountAccessMembershipRoutes } from '../src/api/accessMembershipRoutes.js';
+import { createErrorHandler } from '../src/middleware/errorHandler.js';
+import { PostgresRbacGuard } from '../src/db/rbacGuard.js';
+import type { DbClient } from '../src/db/client.js';
+
+test('access membership reads enforce company scope, permission and pagination', async t => {
+  const pg = new PGlite();
+  t.after(() => pg.close());
+  const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+  const group = id(1);
+  const company = id(2);
+  const actor = id(10);
+  await pg.exec(`
+    CREATE TABLE profiles (
+      id uuid, group_id uuid, empresa_id uuid, full_name text, role text, ativo boolean, permissoes jsonb
+    );
+    INSERT INTO profiles VALUES
+      ('${actor}', '${group}', '${company}', 'Actor', 'user', true, '{"Sistema":{"Controle de Acesso":["visualizar"]}}'),
+      ('${id(11)}', '${group}', NULL, 'Group', 'user', true, '{}'),
+      ('${id(12)}', '${group}', '${id(3)}', 'Other company', 'user', true, '{}'),
+      ('${id(13)}', '${id(4)}', NULL, 'Other group', 'user', true, '{}'),
+      ('${id(14)}', '${group}', '${company}', 'Denied', 'user', true, '{"*":["visualizar"]}');
+  `);
+  const db: DbClient = {
+    async query<T extends QueryResultRow>(sql: string, params?: unknown[]) {
+      const { rows } = await pg.query<T>(sql, params);
+      return { rows, rowCount: rows.length, fields: [], command: 'SELECT', oid: 0 };
+    },
+    async checkConnection() { return true; },
+    async close() {},
+  };
+  const app = express();
+  app.use((req, _res, next) => {
+    req.groupId = group;
+    req.empresaId = company;
+    req.scopeType = 'empresa';
+    req.actorId = req.header('x-test-denied') ? id(14) : actor;
+    req.authVerified = req.header('x-test-verified') === 'yes';
+    next();
+  });
+  mountAccessMembershipRoutes(app, db, new PostgresRbacGuard(db));
+  app.use(createErrorHandler({ erpEnv: 'hml' } as Parameters<typeof createErrorHandler>[0]));
+  const server = app.listen(0, '127.0.0.1');
+  t.after(() => server.close());
+  await once(server, 'listening');
+  const address = server.address();
+  assert(address && typeof address !== 'string');
+  const endpoint = `http://127.0.0.1:${address.port}/api/v1/gestao-acessos/vinculos`;
+  const headers = { 'x-test-verified': 'yes' };
+
+  assert.equal((await fetch(endpoint)).status, 401);
+  assert.equal((await fetch(endpoint, { headers: { ...headers, 'x-test-denied': 'yes' } })).status, 403);
+  const first = await fetch(endpoint + '?limit=1', { headers });
+  assert.equal(first.status, 200);
+  assert.match(first.headers.get('cache-control') ?? '', /no-store/);
+  const page = await first.json();
+  assert.deepEqual(page.data.map((row: { id: string }) => row.id), [actor]);
+  assert.equal(page.meta.nextCursor, actor);
+  const next = await fetch(endpoint + '?after=' + page.meta.nextCursor, { headers });
+  const remainder = await next.json();
+  assert.deepEqual(remainder.data.map((row: { id: string }) => row.id), [id(11), id(14)]);
+  assert.equal(remainder.meta.nextCursor, null);
+});

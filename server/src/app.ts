@@ -55,6 +55,7 @@ import { TenantCrudService } from './services/tenantCrudService.js';
 import { OrganizacionalService } from './services/organizacionalService.js';
 import type { A1VaultService } from './services/a1VaultService.js';
 import { createApiRouter } from './api/router.js';
+import { mountAccessMembershipRoutes } from './api/accessMembershipRoutes.js';
 import { InMemoryTabelaPrecoRepository } from './repositories/inMemoryTabelaPrecoRepository.js';
 import { PostgresTabelaPrecoRepository } from './repositories/postgresTabelaPrecoRepository.js';
 import { InMemoryCondicaoPagamentoRepository } from './repositories/inMemoryCondicaoPagamentoRepository.js';
@@ -321,6 +322,9 @@ export function createApp(options: CreateAppOptions) {
   if (!useMemory && config.authMode === 'supabase_user' && options.tenantContextEnabled === true) mountLegacyClientReviewRead(app, db, rbacGuard);
   if (!useMemory && config.authMode === 'supabase_user' && options.tenantContextEnabled === true && options.pedidoFinanceiroEnabled === true) mountPedidoFinanceiroRoutes(app, db, rbacGuard);
   if (!useMemory && config.erpEnv === 'hml' && config.authMode === 'supabase_user' && options.tenantContextEnabled === true && options.supplierSettlementHistoryEnabled === true) mountSupplierSettlementHistoryRead(app, db, rbacGuard);
+  if (!useMemory && config.erpEnv === 'hml' && config.authMode === 'supabase_user' && options.tenantContextEnabled === true) {
+    mountAccessMembershipRoutes(app, db, rbacGuard);
+  }
   app.use(notFoundHandler);
   app.use(createErrorHandler(config));
 

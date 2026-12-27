@@ -1,0 +1,57 @@
+import type { Express } from 'express';
+import { z } from 'zod';
+import type { DbClient } from '../db/client.js';
+import type { RbacGuard } from '../db/rbacGuard.js';
+import { requireTenantScope } from '../middleware/requestContext.js';
+import { AppError } from './errors.js';
+
+const querySchema = z.object({
+  after: z.string().uuid().optional(),
+  limit: z.string().regex(/^\d{1,3}$/).transform(Number).pipe(z.number().int().min(1).max(100)).optional(),
+});
+
+export function mountAccessMembershipRoutes(app: Express, db: DbClient, rbac: RbacGuard) {
+  app.get('/api/v1/gestao-acessos/vinculos', requireTenantScope, async (req, res, next) => {
+    res.setHeader('Cache-Control', 'no-store, private');
+    try {
+      if (req.authVerified !== true || !req.actorId) {
+        throw new AppError(401, 'AUTH_REQUIRED', 'Verified session required');
+      }
+
+      const pagination = querySchema.safeParse(req.query);
+      if (!pagination.success) {
+        throw new AppError(422, 'VALIDATION_ERROR', 'Invalid membership pagination');
+      }
+
+      const groupId = req.groupId as string;
+      const empresaId = req.empresaId ?? null;
+      await rbac.assertAllowed({
+        requestId: req.requestId,
+        groupId,
+        empresaId,
+        actorId: req.actorId,
+        scopeType: req.scopeType,
+      }, 'Sistema', ['Controle de Acesso'], 'visualizar');
+
+      const limit = pagination.data.limit ?? 50;
+      const { rows } = await db.query<{ id: string }>(
+        `SELECT id, group_id, empresa_id, full_name, role, ativo
+         FROM profiles
+         WHERE group_id = $1
+           AND ($2::uuid IS NULL OR empresa_id IS NULL OR empresa_id = $2)
+           AND ($3::uuid IS NULL OR id > $3)
+         ORDER BY id
+         LIMIT $4`,
+        [groupId, empresaId, pagination.data.after ?? null, limit + 1],
+      );
+
+      const data = rows.slice(0, limit);
+      res.json({
+        data,
+        meta: { nextCursor: rows.length > limit ? data[limit - 1].id : null },
+      });
+    } catch (error) {
+      next(error);
+    }
+  });
+}
