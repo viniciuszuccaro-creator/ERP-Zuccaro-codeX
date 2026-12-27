@@ -2,9 +2,9 @@ import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { CheckCircle2, XCircle } from 'lucide-react';
-import IntegrationConfigButtons from './IntegrationConfigButtons';
+import IntegrationConfigButtons from '../IntegrationConfigButtons';
 
-export default function IntegracaoCard({ integracao, empresaId, groupId }) {
+export default function IntegracaoCard({ integracao, empresaId, groupId, onAudit }) {
   const Icon = integracao.icon;
   const status = integracao.status;
   const configurado = status?.configurado || status?.conectado;
@@ -58,7 +58,12 @@ export default function IntegracaoCard({ integracao, empresaId, groupId }) {
           </div>
         </div>
 
-        <IntegrationConfigButtons integracao={integracao} empresaId={empresaId} groupId={groupId} />
+        <IntegrationConfigButtons
+          integracao={integracao}
+          empresaId={empresaId}
+          groupId={groupId}
+          onAudit={onAudit || (() => Promise.resolve())}
+        />
       </CardContent>
     </Card>
   );

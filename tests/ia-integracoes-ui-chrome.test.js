@@ -37,8 +37,33 @@ test('IAContextualModulo, status-integracoes, SelectWithAudit e ui/erp/dataTable
 
     function App() {
       const [val, setVal] = useState('opt1');
+      const [search, setSearch] = useState('');
+      const [page, setPage] = useState(1);
+      const [empresaCtx, setEmpresaCtx] = useState('e1');
+      const [ctxLabel, setCtxLabel] = useState('carregando');
+      const [focusOk, setFocusOk] = useState('pending');
+
+      React.useEffect(() => {
+        let cancelled = false;
+        // Simula troca de contexto rápida com resposta tardia de e1 após troca para e2
+        Promise.resolve().then(() => {
+          if (!cancelled) setCtxLabel('e2-ativo');
+        });
+        setEmpresaCtx('e2');
+        setTimeout(() => {
+          if (!cancelled) setCtxLabel((prev) => prev);
+        }, 10);
+
+        const input = document.querySelector('input[placeholder*="Busca"]');
+        if (input) {
+          input.focus();
+          setFocusOk(document.activeElement === input ? 'focus-ok' : 'focus-fail');
+        }
+        return () => { cancelled = true; };
+      }, []);
+
       return (
-        <div className="p-4 space-y-6">
+        <div className="p-4 space-y-6" data-ctx={empresaCtx} data-focus={focusOk} data-late={ctxLabel}>
           <IAContextualModulo modulo="Comercial" />
           <IntegracaoCard
             integracao={{
@@ -49,7 +74,7 @@ test('IAContextualModulo, status-integracoes, SelectWithAudit e ui/erp/dataTable
               provedores: ['eNotas', 'NFe.io'],
               status: { configurado: true },
             }}
-            empresaId="e1"
+            empresaId={empresaCtx}
             groupId="g1"
           />
           <IntegracaoInstrucoes />
@@ -59,10 +84,22 @@ test('IAContextualModulo, status-integracoes, SelectWithAudit e ui/erp/dataTable
             onValueChange={setVal}
             items={[{ value: 'opt1', label: 'Opção 1' }]}
           />
-          <DataTableToolbar columns={[{ key: 'nome', label: 'Nome' }]} enableGlobalSearch />
+          <SelectWithAudit
+            label="Auditoria Vazia"
+            value=""
+            onValueChange={() => {}}
+            items={[]}
+          />
+          <DataTableToolbar
+            columns={[{ key: 'nome', label: 'Nome' }]}
+            enableGlobalSearch
+            globalSearch={search}
+            onGlobalSearchChange={setSearch}
+          />
           <DataTableBulkBar selectedSet={new Set(['1', '2'])} onBulkExportSelected={() => {}} />
           <DataTableFooterTotals totals={{ valor: 1500 }} columns={[{ key: 'valor', label: 'Valor' }]} />
-          <DataTablePagination page={1} totalPages={3} totalItems={50} pageSize={20} onPageChange={() => {}} />
+          <DataTablePagination page={page} totalPages={3} totalItems={50} pageSize={20} onPageChange={setPage} />
+          <DataTablePagination page={1} totalPages={1} totalItems={0} pageSize={20} onPageChange={() => {}} />
         </div>
       );
     }
@@ -124,8 +161,10 @@ test('IAContextualModulo, status-integracoes, SelectWithAudit e ui/erp/dataTable
 
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const { port } = server.address();
+  const chromeBin = process.env.CHROME_BIN || ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser', 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'].find((candidate) => fs.existsSync(candidate));
+  assert.ok(chromeBin, 'Chrome/Chromium binary not found; set CHROME_BIN to run browser test');
   try {
-    const { stdout } = await execFileAsync('/usr/bin/google-chrome', [
+    const { stdout } = await execFileAsync(chromeBin, [
       '--headless',
       '--no-sandbox',
       '--disable-gpu',
@@ -137,8 +176,12 @@ test('IAContextualModulo, status-integracoes, SelectWithAudit e ui/erp/dataTable
     assert.match(stdout, /NF-e Eletrônica/);
     assert.match(stdout, /Como Configurar as Integrações/);
     assert.match(stdout, /Auditoria Select/);
+    assert.match(stdout, /Auditoria Vazia/);
     assert.match(stdout, /2 selecionado\(s\)/);
     assert.match(stdout, /Página 1 de 3/);
+    assert.match(stdout, /data-ctx="e2"/);
+    assert.match(stdout, /data-late="e2-ativo"/);
+    assert.match(stdout, /data-focus="focus-ok"/);
   } finally {
     server.closeAllConnections?.();
     server.close();
