@@ -485,6 +485,20 @@ test('access membership changes, history and AI review enforce company scope', a
     );
     assert.deepEqual(receipts.rows, [{ entity_id: created.id, action: 'create', empresa_id: secondCompany,
       after_data: { source_profile_id: actor, reason: input.reason } }]);
+
+    activeActor = groupActor;
+    const historyUrl = endpoint + '/' + created.id + '/historico';
+    activeCompany = company;
+    const sourceHistory = await fetch(historyUrl, { headers });
+    assert.equal(sourceHistory.status, 200);
+    assert.deepEqual((await sourceHistory.json()).data, []);
+    activeCompany = secondCompany;
+    const destinationHistory = await fetch(historyUrl, { headers });
+    assert.equal(destinationHistory.status, 200);
+    const { data: history } = await destinationHistory.json();
+    assert.equal(history.length, 1);
+    assert.equal(history[0].action, 'create');
+    assert.equal(history[0].reason, input.reason);
   });
 
 });
