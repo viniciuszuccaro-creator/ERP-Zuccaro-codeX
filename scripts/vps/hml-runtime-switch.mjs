@@ -3,6 +3,7 @@
 const candidate = 'aabbdf099c369b47f3e1ee7cc272c5c064fe03b9';
 const baseline = '283178ab0b7eafb0609ebc630be11601546eaa0a';
 const candidateDigest = 'b849388fd3121c0ecaaf470fbe8bf5889d4b26f623d8b53022ffc1fbc0c043dc';
+const rollbackDigest = '2edeb2bfee7f384d2ca757c2fb5124bae1f31b7b08a15e0ffe12e9398e999aa5';
 const sha256 = /^[a-f0-9]{64}$/;
 const services = ['api', 'web'];
 
@@ -35,7 +36,7 @@ export async function executeRuntimeSwitch(operation, plan, host) {
     const observed = await host.inspect();
     verifyTarget(plan, observed);
     requireProof(plan.candidateSha === candidate && plan.rollbackSha === baseline &&
-      plan.candidateDigest === candidateDigest && sha256.test(plan.rollbackDigest ?? ''),
+      plan.candidateDigest === candidateDigest && plan.rollbackDigest === rollbackDigest,
     'HML_PLAN_INVALID');
     requireProof(observed.candidateDigest === candidateDigest &&
       observed.rollbackDigest === plan.rollbackDigest, 'HML_ARTIFACT_MISMATCH');
