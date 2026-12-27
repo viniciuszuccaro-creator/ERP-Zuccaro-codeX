@@ -20,3 +20,23 @@ test('membership read rejects a response after leaving and returning to the same
   t.after(() => { delete globalThis.window; });
   await assert.rejects(accessMembershipApi(scope), /Contexto de acesso alterado/);
 });
+
+test('membership reads reject a repeated cursor and rows outside the requested company', async t => {
+  const groupId = '00000000-0000-4000-8000-000000000001';
+  const empresaId = '00000000-0000-4000-8000-000000000002';
+  const actorId = '00000000-0000-4000-8000-000000000003';
+  const scope = { groupId, empresaId, actorId, token: 'fixture-token' };
+  const row = { id: actorId, group_id: groupId, empresa_id: empresaId };
+  const browser = new EventTarget();
+  browser.localStorage = { getItem: key => key === 'erp_runtime_scope' ? JSON.stringify(scope) : null };
+  globalThis.window = browser;
+  t.after(() => { delete globalThis.window; });
+
+  let page = { data: [row], meta: { nextCursor: row.id } };
+  t.mock.method(globalThis, 'fetch', async () => Response.json(page));
+  assert.deepEqual(await accessMembershipApi(scope), page);
+  await assert.rejects(accessMembershipApi({ ...scope, after: row.id }), /fora do contexto ou da paginação/);
+
+  page = { data: [{ ...row, empresa_id: groupId }], meta: { nextCursor: null } };
+  await assert.rejects(accessMembershipApi(scope), /fora do contexto ou da paginação/);
+});

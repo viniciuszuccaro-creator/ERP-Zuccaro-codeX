@@ -28,9 +28,19 @@ export async function accessMembershipApi({ groupId, empresaId, actorId, after, 
 
     const page = await response.json();
     if (contextChanged || signal?.aborted || !matches(readErpHttpSession())) throw new Error('Contexto de acesso alterado.');
+    const cursor = page?.meta?.nextCursor;
     if (!Array.isArray(page?.data) ||
-        (page.meta?.nextCursor !== null && typeof page.meta?.nextCursor !== 'string')) {
+        (cursor !== null && (typeof cursor !== 'string' || cursor !== page.data.at(-1)?.id))) {
       throw new Error('Resposta de vínculos inválida.');
+    }
+
+    let previousId = after ?? '';
+    for (const row of page.data) {
+      if (typeof row?.id !== 'string' || row.id <= previousId || row.group_id !== groupId ||
+          (empresaId && row.empresa_id !== null && row.empresa_id !== empresaId)) {
+        throw new Error('Resposta de vínculos fora do contexto ou da paginação.');
+      }
+      previousId = row.id;
     }
     return page;
   } finally {
