@@ -1,3 +1,4 @@
+import { membershipScope, readAccessMembershipOverview } from '../services/accessMembershipOverview.js';
 import type { Express } from 'express';
 import { z } from 'zod';
 import type { DbClient } from '../db/client.js';
@@ -17,9 +18,6 @@ const statusChangeSchema = z.object({
 }).strict();
 
 const accessSection = ['Controle de Acesso'] as const;
-
-const membershipScope = `group_id = $1
-  AND ($2::uuid IS NULL OR empresa_id IS NULL OR empresa_id = $2)`;
 
 function isProtectedMembership(role: string, permissions: PermissionTree | null) {
   return role !== 'user' ||
@@ -72,32 +70,7 @@ export function mountAccessMembershipRoutes(app: Express, db: DbClient, rbac: Rb
           [groupId, empresaId, pagination.data.after ?? null, limit + 1],
         );
 
-        const summary = pagination.data.after ? undefined : (await executor.query<{
-          ativos: number;
-          inativos: number;
-          administradoresAtivos: number;
-        }>(
-          `SELECT count(*) FILTER (WHERE ativo IS TRUE)::int AS ativos,
-                  count(*) FILTER (WHERE ativo IS FALSE)::int AS inativos,
-                  count(*) FILTER (WHERE ativo IS TRUE AND role = 'admin')::int AS "administradoresAtivos"
-           FROM profiles
-           WHERE ${membershipScope}`,
-          [groupId, empresaId],
-        )).rows[0];
-        const activity = pagination.data.after ? undefined : (await executor.query<{
-          inativacoes: number;
-          reativacoes: number;
-        }>(
-          `SELECT count(*) FILTER (WHERE action = 'inactivate')::int AS inativacoes,
-                  count(*) FILTER (WHERE action = 'restore')::int AS reativacoes
-           FROM audit_logs
-           WHERE entity = 'VinculoAcesso' AND group_id = $1
-             AND ($2::uuid IS NULL OR empresa_id = $2)
-             AND action IN ('inactivate', 'restore')
-             AND created_at >= now() - interval '720 hours'
-             AND created_at <= now()`,
-          [groupId, empresaId],
-        )).rows[0];
+        const overview = pagination.data.after ? {} : await readAccessMembershipOverview(executor, { groupId, empresaId });
         const data = rows.slice(0, limit).map(({ permissoes, reativacao_comprovada, ...membership }) => {
           const elegivel = Boolean(empresaId && membership.empresa_id === empresaId &&
             membership.id !== req.actorId && !isProtectedMembership(membership.role, permissoes));
@@ -113,8 +86,7 @@ export function mountAccessMembershipRoutes(app: Express, db: DbClient, rbac: Rb
           data,
           meta: {
             nextCursor: rows.length > limit ? data[limit - 1].id : null,
-            ...(summary && { summary }),
-            ...(activity && { activity: { ...activity, days: 30 } }),
+            ...overview,
           },
         };
       }, { readOnlySnapshot: true });

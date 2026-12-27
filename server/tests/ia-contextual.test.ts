@@ -155,3 +155,43 @@ test('canonical app keeps prepared IA route unmounted during consolidation', asy
     assert.equal(response.status, 404);
   } finally { server.closeAllConnections(); await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve())); await db.end(); }
 });
+
+test('access review accepts only scoped identifiers and sends only server aggregates to the provider', async () => {
+  const audit = new InMemoryAuditRepository();
+  const tenant = new InMemoryTenantGuard();
+  tenant.link(E, G);
+  const rbac = new InMemoryRbacGuard();
+  const access = { Sistema: { 'Controle de Acesso': ['visualizar'] } };
+  const allowed = { ...access, IA: { acessos_revisao: ['visualizar'] } };
+  const request = { purpose: 'acessos_revisao', group_id: G, empresa_id: E };
+  let calls = 0;
+  const service = new IaContextualService(audit, tenant, rbac, {
+    invoke: async () => assert.fail('free-text provider should not receive an access review'),
+    explainAccessReview: async (facts) => {
+      calls++;
+      assert.deepEqual(facts, {
+        ativos: 4, inativos: 2, administradoresAtivos: 1, inativacoes: 3, reativacoes: 2, days: 30,
+      });
+      return { resumo: 'Revise os vínculos administrativos e as reativações.' };
+    },
+  }, async verified => {
+    assert.equal(verified.actorId, P);
+    assert.equal(verified.groupId, G);
+    assert.equal(verified.empresaId, E);
+    return {
+      summary: { ativos: 4, inativos: 2, administradoresAtivos: 1 },
+      activity: { inativacoes: 3, reativacoes: 2, days: 30 },
+    };
+  });
+
+  rbac.link({ actorId: P, groupId: G, empresaId: E, permissions: access });
+  await assert.rejects(service.invoke(ctx, request), code('PERMISSION_DENIED'));
+  rbac.link({ actorId: P, groupId: G, empresaId: E, permissions: allowed });
+  await assert.rejects(service.invoke(ctx, { ...request, prompt: 'texto livre' }), code('IA_INPUT_INVALID'));
+  await assert.rejects(service.invoke(ctx, { ...request, empresa_id: null }), code('IA_SCOPE_DENIED'));
+  await assert.rejects(new IaContextualService(audit, tenant, rbac).invoke(ctx, request), code('IA_PROVIDER_NOT_CONFIGURED'));
+  assert.equal(calls, 0);
+  assert.deepEqual(await service.invoke(ctx, request), { resumo: 'Revise os vínculos administrativos e as reativações.' });
+  assert.equal(calls, 1);
+  assert.doesNotMatch(JSON.stringify(audit.entries), /texto livre|administradoresAtivos|Revise os vínculos/);
+});
