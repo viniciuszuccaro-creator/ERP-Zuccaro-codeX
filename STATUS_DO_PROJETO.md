@@ -11,6 +11,9 @@ permanece disponível na revisão anterior ao enxugamento. O
 [handoff Cursor de setembro](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/blob/b116a5c4e63b3e5d683323f9b613d6be4b87a07d/docs/HANDOFF_CURSOR_VPS_HML.md)
 também está disponível na revisão histórica.
 
+As [notas de frontend preservadas pela integração da PR #601](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/blob/f8a9f1355dfe5202720ceb267c538c4f1f5712df/docs/HANDOFF_ATUAL.md#notas-preservadas-da-pr-601)
+mantêm os recortes, testes e roteiros originais na revisão arquivada.
+
 A [consolidação histórica de infraestrutura e pacotes](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/blob/440d0fdb15f90fa07dbb227ce2317475631aa176/docs/CONSOLIDACAO_INFRA_ETAPA1.md) permanece disponível na revisão arquivada. Para trabalhos atuais, consulte o [procedimento de VPS](docs/OPERACAO_DEV_VPS.md).
 
 O [guia histórico de acesso por Codespaces e pacote portátil](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/blob/5a4109ec489617fb1ad2c88012f6368cf6156f62/ABRIR_NO_OUTRO_COMPUTADOR.md) guarda as instruções e os diagnósticos de 2026. O [handoff](docs/HANDOFF_ATUAL.md) reúne os procedimentos vigentes.
