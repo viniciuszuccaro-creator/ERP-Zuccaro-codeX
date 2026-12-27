@@ -525,6 +525,16 @@ test('prévia de pedido EMP03 exige vínculo comprovado para CPA e 3Z', () => {
   }
 });
 
+test('prévia coloca pedido EMP03 sem código de origem em quarentena mesmo com empresa preenchida', () => {
+  const options = { entidade: 'pedido', origemEmpresa: 'EMP03', crosswalkEmpresas: { '1': 'cpa' } };
+  for (const codigo_empresa of [undefined, null, '', '  ']) {
+    const row = { codigo_legado: '0001', numero_pedido: '7', codigo_empresa, empresa_id: 'cpa' };
+    const result = mapLegadoRowToCanonicalStub(row, options);
+    assert.equal(result.quarentena, true);
+    assert.ok(result.quarentena_motivos.includes('codigo_empresa_legado_ausente'));
+  }
+});
+
 test('prévia coloca códigos empresariais fora do mapa em quarentena', () => {
   for (const codigoEmpresa of ['constructor', 'toString', '__proto__']) {
     for (const origemEmpresa of [undefined, 'EMP03']) {
