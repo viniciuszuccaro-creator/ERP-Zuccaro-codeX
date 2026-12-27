@@ -152,9 +152,14 @@ export const avaliarQuarentenaLegado = (row = {}, opts = {}) => {
   );
   if (codigoEmpresa) {
     const empresa = resolverEmpresaLegadoCodigo(codigoEmpresa, opts.origemEmpresa);
-    if (opts.origemEmpresa === 'EMP03' && codigoEmpresa === '0'
-      && (!opts.crosswalkEmpresas?.['0'] || opts.crosswalkEmpresas['0'] !== opts.crosswalkEmpresas['1'])) {
-      motivos.push('vinculo_grupo_cpa_historico_nao_comprovado');
+    if (opts.origemEmpresa === 'EMP03' && codigoEmpresa === '0') {
+      const cpa = first(opts.crosswalkEmpresas?.['1']);
+      const destino = first(opts.empresaId, row.empresa_id);
+      if (!cpa || first(opts.crosswalkEmpresas?.['0']) !== cpa) {
+        motivos.push('vinculo_grupo_cpa_historico_nao_comprovado');
+      } else if (!LEGADO_MESTRES_COMPARTILHADOS.includes(entidade) && destino && destino !== cpa) {
+        motivos.push('destino_incompativel_com_vinculo_grupo_cpa_historico');
+      }
     }
     if (empresa.quarentena) motivos.push('codigo_empresa_legado_0');
     else if (!empresa.conhecido) motivos.push('codigo_empresa_legado_desconhecido');

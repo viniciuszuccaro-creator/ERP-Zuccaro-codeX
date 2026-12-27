@@ -485,3 +485,18 @@ test('prévia de pedido separa estabelecimentos e retém registros sem destino p
     { ...options, empresaId: 'e1' },
   ));
 });
+
+test('prévia de pedido com código histórico 0 exige o destino CPA conciliado', () => {
+  const row = { codigo_legado: '0001', numero_pedido: '7', numero_nf: '999.999', codigo_empresa: '0' };
+  const options = { entidade: 'pedido', origemEmpresa: 'EMP03', groupId: 'g1', crosswalkEmpresas: { 0: 'cpa', 1: 'cpa' } };
+
+  const valido = mapLegadoRowToCanonicalStub(row, { ...options, empresaId: 'cpa' });
+  assert.equal(valido.empresa_id, 'cpa');
+  assert.equal(Boolean(valido.quarentena), false);
+
+  for (const [registro, config] of [[row, { ...options, empresaId: '3z' }], [{ ...row, empresa_id: '3z' }, options]]) {
+    const divergente = mapLegadoRowToCanonicalStub(registro, config);
+    assert.equal(divergente.quarentena, true);
+    assert.ok(divergente.quarentena_motivos.includes('destino_incompativel_com_vinculo_grupo_cpa_historico'));
+  }
+});
