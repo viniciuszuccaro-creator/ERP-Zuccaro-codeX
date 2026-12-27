@@ -18,5 +18,14 @@ export function buildAccessReviewFindings(summary, activity) {
       review: 'Confira a justificativa e a autorização no histórico do vínculo reativado.',
     });
   }
+  if (activity?.days === 30 && validCount(activity.concessoesLeitura) &&
+      validCount(activity.revogacoesLeitura) &&
+      (activity.concessoesLeitura > 0 || activity.revogacoesLeitura > 0)) {
+    findings.push({
+      key: 'permissoes-leitura',
+      evidence: `Permissões de leitura nos últimos 30 dias: ${activity.concessoesLeitura} concedidas e ${activity.revogacoesLeitura} revogadas.`,
+      review: 'Confira se as alterações de leitura têm justificativa e autorização no histórico do vínculo.',
+    });
+  }
   return findings;
 }
