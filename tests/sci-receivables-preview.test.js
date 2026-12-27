@@ -1,3 +1,7 @@
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { previewSciReceivables } from '../scripts/legado/sci-receivables-preview.mjs';
@@ -123,4 +127,33 @@ test('SCI fecha eventos do mesmo dia em conjunto sem inferir ordem intradiária'
     assert.equal(result.confere, true);
     assert.equal(result.parcelasComFechamentoNegativo, 0);
   }
+});
+
+test('CLI SCI entrega conciliação sanitizada e sinaliza divergência ou entrada inválida', (t) => {
+  const directory = mkdtempSync(join(tmpdir(), 'erp-sci-preview-'));
+  t.after(() => rmSync(directory, { recursive: true, force: true }));
+  const scopeFile = join(directory, 'escopo.json');
+  const receiptFile = join(directory, 'extrato.json');
+  writeFileSync(scopeFile, JSON.stringify(scope));
+  const run = (contents) => {
+    writeFileSync(receiptFile, contents);
+    return spawnSync(process.execPath, ['scripts/legado/sci-receivables-preview.mjs', scopeFile, receiptFile],
+      { encoding: 'utf8' });
+  };
+
+  const ok = run(JSON.stringify(sample()));
+  assert.equal(ok.status, 0, ok.stderr);
+  assert.deepEqual(JSON.parse(ok.stdout), preview(sample()));
+  assert.doesNotMatch(ok.stdout, /Empresa sintética|aaaaaaaa|clienteOrigem/);
+
+  const divergent = sample();
+  divergent.totais.saldoCentavos++;
+  const mismatch = run(JSON.stringify(divergent));
+  assert.equal(mismatch.status, 1);
+  assert.deepEqual(JSON.parse(mismatch.stdout).totaisDivergentes, ['saldoCentavos']);
+
+  const invalid = run('conteúdo privado');
+  assert.equal(invalid.status, 2);
+  assert.equal(JSON.parse(invalid.stderr).erro, 'SCI_ENTRADA_INVALIDA');
+  assert.doesNotMatch(invalid.stderr, /conteúdo privado|erp-sci-preview-/);
 });

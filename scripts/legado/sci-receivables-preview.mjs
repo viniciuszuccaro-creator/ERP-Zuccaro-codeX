@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
 import { z } from 'zod';
 
 // #655. Contrato interno de ensaio, posterior à identificação de Empresa e Cliente.
@@ -116,4 +118,24 @@ export function previewSciReceivables(expected, input) {
     eventosUnicos: events.size, eventosRepetidos: data.eventos.length - events.size,
     parcelasRepetidas: data.parcelas.length - items.size,
   };
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const [scopeFile, receiptFile, extra] = process.argv.slice(2);
+  if (!scopeFile || !receiptFile || extra !== undefined) {
+    console.error('Uso: node scripts/legado/sci-receivables-preview.mjs <escopo.json> <extrato.json>');
+    process.exitCode = 2;
+  } else {
+    try {
+      const expected = JSON.parse(readFileSync(scopeFile, 'utf8'));
+      const input = JSON.parse(readFileSync(receiptFile, 'utf8'));
+      const summary = previewSciReceivables(expected, input);
+      console.log(JSON.stringify(summary));
+      if (!summary.confere) process.exitCode = 1;
+    } catch (error) {
+      const code = /^SCI_[A-Z_]+$/.test(error?.message) ? error.message : 'SCI_ENTRADA_INVALIDA';
+      console.error(JSON.stringify({ confere: false, executavel: false, erro: code }));
+      process.exitCode = 2;
+    }
+  }
 }
