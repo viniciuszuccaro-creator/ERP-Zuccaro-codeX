@@ -18,6 +18,9 @@ const formatCurrency = (value) =>
   }).format(safeNumber(value));
 
 const formatDateSP = (value) => {
+  if (typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return value.split("-").reverse().join("/");
+  }
   const date = safeDate(value);
   return date ? date.toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" }) : "-";
 };
@@ -52,7 +55,7 @@ function PedidoRow({ pedido, mode = "valor" }) {
   );
 }
 
-function PedidoColumn({ title, badge, pedidos, emptyText, mode }) {
+function PedidoColumn({ title, badge, pedidos, emptyText, mode, footer }) {
   return (
     <div className="min-w-0">
       <div className="flex items-center justify-between mb-2">
@@ -68,6 +71,7 @@ function PedidoColumn({ title, badge, pedidos, emptyText, mode }) {
           />
         ))}
         {pedidos.length === 0 && <p className="text-sm text-slate-500">{emptyText}</p>}
+        {footer}
       </div>
     </div>
   );
@@ -77,6 +81,7 @@ export default function PedidosResumoPanel({
   pedidosRecentes = [],
   pedidosPendentes = [],
   pedidosAguardandoAprovacao = [],
+  totalAguardandoAprovacaoPeriodo = pedidosAguardandoAprovacao.length,
   onVerTodos,
 }) {
   return (
@@ -109,17 +114,24 @@ export default function PedidosResumoPanel({
           title="Aguardando Aprovação"
           badge={
             <span className="rounded bg-red-100 text-red-700 px-2 py-0.5 text-xs font-medium">
-              {pedidosAguardandoAprovacao.length}
+              {totalAguardandoAprovacaoPeriodo}
             </span>
           }
           pedidos={pedidosAguardandoAprovacao}
           emptyText="Sem aprovações pendentes."
           mode="aprovacao"
+          footer={totalAguardandoAprovacaoPeriodo > pedidosAguardandoAprovacao.length && (
+            <p className="text-xs text-slate-500">
+              Exibindo {pedidosAguardandoAprovacao.length} de {totalAguardandoAprovacaoPeriodo} no período.
+            </p>
+          )}
         />
       </div>
       <div className="flex justify-end mt-3">
         <button
           type="button"
+          data-permission="Comercial.visualizar"
+          data-action="Dashboard.abrir.Comercial"
           onClick={onVerTodos}
           className="px-3 py-1.5 rounded-md border border-slate-300 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50"
         >
