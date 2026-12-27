@@ -1,4 +1,4 @@
-import { readErpHttpSession } from './erpHttpSession.js';
+import { HTTP_CONTEXT_CHANGED, readErpHttpSession } from './erpHttpSession.js';
 import { resolveErpApiBaseUrl } from './runtimeBackend.js';
 
 /** @param {{groupId: string, empresaId?: string | null, actorId: string, after?: string, signal?: AbortSignal}} input */
@@ -17,15 +17,23 @@ export async function accessMembershipApi({ groupId, empresaId, actorId, after, 
   if (empresaId) headers['X-Empresa-Id'] = empresaId;
 
   const query = after ? `?${new URLSearchParams({ after })}` : '';
-  const response = await fetch(`${resolveErpApiBaseUrl()}/api/v1/gestao-acessos/vinculos${query}`,
-    { headers, signal, cache: 'no-store' });
-  if (!response.ok) throw new Error('Consulta de vínculos indisponível.');
+  const browser = typeof window === 'undefined' ? null : window;
+  let contextChanged = false;
+  const invalidate = () => { contextChanged = true; };
+  browser?.addEventListener(HTTP_CONTEXT_CHANGED, invalidate);
+  try {
+    const response = await fetch(`${resolveErpApiBaseUrl()}/api/v1/gestao-acessos/vinculos${query}`,
+      { headers, signal, cache: 'no-store' });
+    if (!response.ok) throw new Error('Consulta de vínculos indisponível.');
 
-  const page = await response.json();
-  if (signal?.aborted || !matches(readErpHttpSession())) throw new Error('Contexto de acesso alterado.');
-  if (!Array.isArray(page?.data) ||
-      (page.meta?.nextCursor !== null && typeof page.meta?.nextCursor !== 'string')) {
-    throw new Error('Resposta de vínculos inválida.');
+    const page = await response.json();
+    if (contextChanged || signal?.aborted || !matches(readErpHttpSession())) throw new Error('Contexto de acesso alterado.');
+    if (!Array.isArray(page?.data) ||
+        (page.meta?.nextCursor !== null && typeof page.meta?.nextCursor !== 'string')) {
+      throw new Error('Resposta de vínculos inválida.');
+    }
+    return page;
+  } finally {
+    browser?.removeEventListener(HTTP_CONTEXT_CHANGED, invalidate);
   }
-  return page;
 }
