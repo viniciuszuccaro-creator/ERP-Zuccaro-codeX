@@ -21,8 +21,13 @@ test('access membership reads enforce company scope, permission and pagination',
     CREATE TABLE profiles (
       id uuid, group_id uuid, empresa_id uuid, full_name text, role text, ativo boolean, permissoes jsonb
     );
+    CREATE TABLE audit_logs (
+      group_id uuid, empresa_id uuid, actor_id uuid, actor_email text, entity text, entity_id uuid,
+      action text CHECK (action <> 'inactivate'), before_data jsonb, after_data jsonb,
+      request_id text, ip_address text
+    );
     INSERT INTO profiles VALUES
-      ('${actor}', '${group}', '${company}', 'Actor', 'user', true, '{"Sistema":{"Controle de Acesso":["visualizar","editar"]}}'),
+      ('${actor}', '${group}', '${company}', 'Actor', 'user', true, '{"Sistema":{"Controle de Acesso":["visualizar","editar","inativar"]}}'),
       ('${id(11)}', '${group}', NULL, 'Group', 'user', true, '{}'),
       ('${id(12)}', '${group}', '${secondCompany}', 'Other company', 'admin', false, '{"Sistema":{"Controle de Acesso":["editar"]}}'),
       ('${id(13)}', '${id(4)}', NULL, 'Other group', 'admin', true, '{}'),
@@ -37,8 +42,7 @@ test('access membership reads enforce company scope, permission and pagination',
   const db: DbClient = {
     query: adaptQuery(pg),
     withTransaction: (work, options) => pg.transaction(async transaction => {
-      assert.equal(options?.readOnlySnapshot, true);
-      await transaction.exec('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY');
+      if (options?.readOnlySnapshot) await transaction.exec('SET TRANSACTION ISOLATION LEVEL REPEATABLE READ READ ONLY');
       return work({ query: adaptQuery(transaction) });
     }),
     async checkConnection() { return true; },
@@ -46,6 +50,7 @@ test('access membership reads enforce company scope, permission and pagination',
     pool: null,
   };
   const app = express();
+  app.use(express.json());
   let activeCompany: string | undefined = company;
   let activeActor = actor;
   app.use((req, _res, next) => {
@@ -106,6 +111,26 @@ test('access membership reads enforce company scope, permission and pagination',
 
   activeCompany = company;
   activeActor = actor;
+  const inactivate = (targetId: string) => fetch(endpoint + '/' + targetId + '/inativacao', {
+    method: 'POST',
+    headers: { ...headers, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ reason: 'Revisão periódica' }),
+  });
+  assert.equal((await inactivate(id(12))).status, 404);
+  assert.equal((await inactivate(actor)).status, 403);
+  assert.equal((await inactivate(id(15))).status, 404);
+
+  assert.equal((await inactivate(id(14))).status, 503);
+  assert.deepEqual((await pg.query('SELECT ativo FROM profiles WHERE id = $1', [id(14)])).rows, [{ ativo: true }]);
+  await pg.exec('ALTER TABLE audit_logs DROP CONSTRAINT audit_logs_action_check');
+  assert.equal((await inactivate(id(14))).status, 204);
+  assert.equal((await inactivate(id(14))).status, 204);
+  const evidence = await pg.query('SELECT entity_id, actor_id, empresa_id, action, after_data FROM audit_logs');
+  assert.deepEqual(evidence.rows, [{
+    entity_id: id(14), actor_id: actor, empresa_id: company, action: 'inactivate',
+    after_data: { ativo: false, reason: 'Revisão periódica' },
+  }]);
+
   await pg.query("UPDATE profiles SET permissoes = '{}' WHERE id = $1", [actor]);
   const revoked = await fetch(endpoint + '?after=' + page.meta.nextCursor, { headers });
   assert.equal(revoked.status, 403);

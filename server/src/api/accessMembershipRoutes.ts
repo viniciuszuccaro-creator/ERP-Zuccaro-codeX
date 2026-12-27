@@ -3,12 +3,15 @@ import { z } from 'zod';
 import type { DbClient } from '../db/client.js';
 import { permissionTreeAllows, type PermissionTree, type RbacGuard } from '../db/rbacGuard.js';
 import { requireTenantScope } from '../middleware/requestContext.js';
+import { PostgresAuditRepository } from '../audit/auditRepository.js';
 import { AppError } from './errors.js';
 
 const querySchema = z.object({
   after: z.string().uuid().optional(),
   limit: z.string().regex(/^\d{1,3}$/).transform(Number).pipe(z.number().int().min(1).max(100)).optional(),
 });
+
+const inactivationSchema = z.object({ reason: z.string().trim().min(1).max(500) }).strict();
 
 const accessSection = ['Controle de Acesso'] as const;
 
@@ -78,6 +81,69 @@ export function mountAccessMembershipRoutes(app: Express, db: DbClient, rbac: Rb
       res.json(page);
     } catch (error) {
       next(error);
+    }
+  });
+
+  const audit = new PostgresAuditRepository(db);
+  app.post('/api/v1/gestao-acessos/vinculos/:id/inativacao', requireTenantScope, async (req, res, next) => {
+    res.setHeader('Cache-Control', 'no-store, private');
+    try {
+      const { actorId, empresaId } = req;
+      if (req.authVerified !== true || !actorId) {
+        throw new AppError(401, 'AUTH_REQUIRED', 'Verified session required');
+      }
+      if (!empresaId || req.scopeType !== 'empresa') {
+        throw new AppError(403, 'COMPANY_SCOPE_REQUIRED', 'Company scope required');
+      }
+      const id = z.string().uuid().safeParse(req.params.id);
+      const command = inactivationSchema.safeParse(req.body);
+      if (!id.success || !command.success) {
+        throw new AppError(422, 'VALIDATION_ERROR', 'Invalid membership inactivation request');
+      }
+
+      const ctx = { requestId: req.requestId, groupId: req.groupId as string,
+        empresaId, actorId, scopeType: req.scopeType };
+      await db.withTransaction(async (executor) => {
+        await rbac.assertAllowed(ctx, 'Sistema', accessSection, 'inativar', { executor });
+        if (id.data.toLowerCase() === actorId.toLowerCase()) {
+          throw new AppError(403, 'MEMBERSHIP_PROTECTED', 'Membership is protected');
+        }
+
+        const { rows: [target] } = await executor.query<{
+          role: string; ativo: boolean; permissoes: PermissionTree | null;
+        }>(
+          `SELECT role, ativo, permissoes FROM profiles
+           WHERE id = $1 AND group_id = $2 AND empresa_id = $3
+           FOR UPDATE`,
+          [id.data, ctx.groupId, empresaId],
+        );
+        if (!target) throw new AppError(404, 'MEMBERSHIP_NOT_FOUND', 'Membership not found');
+        const isAccessManager = (['criar', 'editar', 'inativar', 'bloquear', 'revogar', 'restaurar'] as const)
+          .some(action => permissionTreeAllows(target.permissoes ?? {}, 'Sistema', accessSection, action));
+        if (target.role !== 'user' || isAccessManager) {
+          throw new AppError(403, 'MEMBERSHIP_PROTECTED', 'Membership is protected');
+        }
+        if (!target.ativo) return;
+
+        await executor.query(
+          `UPDATE profiles SET ativo = false WHERE id = $1 AND group_id = $2 AND empresa_id = $3`,
+          [id.data, ctx.groupId, empresaId],
+        );
+        await audit.append({
+          ...ctx,
+          entity: 'VinculoAcesso',
+          entityId: id.data,
+          action: 'inactivate',
+          beforeData: { ativo: true },
+          afterData: { ativo: false, reason: command.data.reason },
+        }, executor);
+        await rbac.assertAllowed(ctx, 'Sistema', accessSection, 'inativar', { executor });
+      });
+
+      res.status(204).end();
+    } catch (error) {
+      next(error instanceof AppError ? error
+        : new AppError(503, 'MEMBERSHIP_INACTIVATION_UNAVAILABLE', 'Membership inactivation unavailable'));
     }
   });
 }
