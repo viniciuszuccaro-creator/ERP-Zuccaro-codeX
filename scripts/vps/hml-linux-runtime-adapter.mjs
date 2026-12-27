@@ -37,7 +37,7 @@ function proxyOrigin(value) {
   return url.origin;
 }
 
-async function invokePinnedCommand(command, sha, aliases) {
+async function verifyPinnedCommand(command) {
   const { executable, args, sha256 } = command ?? {};
   if (typeof executable !== "string" || !isAbsolute(executable) ||
       !Array.isArray(args) || args.some(arg => typeof arg !== "string") ||
@@ -56,7 +56,11 @@ async function invokePinnedCommand(command, sha, aliases) {
   } finally {
     await file.close();
   }
-  await exec(executable, args, {
+}
+
+async function invokePinnedCommand(command, sha, aliases) {
+  await verifyPinnedCommand(command);
+  await exec(command.executable, command.args, {
     timeout: 120_000,
     maxBuffer: 512 * 1024,
     env: { ...process.env, DOCKER_HOST: dockerSocket, DOCKER_CONTEXT: "",
@@ -81,6 +85,7 @@ export function createLinuxRuntimeHost(profile, dependencies = {}) {
     return JSON.parse(stdout);
   });
   const runCommand = dependencies.runCommand ?? invokePinnedCommand;
+  const verifyCommand = dependencies.verifyCommand ?? verifyPinnedCommand;
   const readReceipt = dependencies.readReceipt ?? readPrivateJson;
   const wait = dependencies.wait ?? delay;
   const origin = proxyOrigin(profile.origin);
@@ -150,6 +155,14 @@ export function createLinuxRuntimeHost(profile, dependencies = {}) {
   return {
     inspectIdentity,
     inspect,
+    async prepareSwitch() {
+      if (!locked) throw new Error("HML_SWITCH_LOCK");
+      for (const action of ["activate", "restore"]) {
+        for (const service of services) {
+          await verifyCommand(profile.commands?.[action]?.[service]);
+        }
+      }
+    },
     restorationReceipt: () => readReceipt(profile.restorationReceipt),
     rollbackReceipt: () => readReceipt(profile.rollbackReceipt),
     activate: (service, sha, aliases) => apply("activate", service, sha, aliases),
