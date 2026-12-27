@@ -19,6 +19,7 @@ export default function IAAccessAnalyzer({ perfis = [], usuarios = [] }) {
       toast.error("Sem permissão para analisar riscos de acesso.");
       return;
     }
+    setResultado(null);
     setAnalisando(true);
     try {
       const res = await base44.integrations.Core.InvokeLLM({
@@ -62,9 +63,34 @@ export default function IAAccessAnalyzer({ perfis = [], usuarios = [] }) {
           },
         },
       });
-      setResultado(res);
-    } catch (e) {
-      toast.error("Erro na análise IA: " + e.message);
+      if (res?.local === true) {
+        toast.error("A análise de riscos por IA está indisponível neste ambiente.");
+        return;
+      }
+
+      const analise = res?.data ?? res?.response ?? res;
+      if (
+        !Number.isFinite(analise?.pontuacaoSeguranca) ||
+        analise.pontuacaoSeguranca < 0 ||
+        analise.pontuacaoSeguranca > 100 ||
+        typeof analise.principiosMenorPrivilegio !== "boolean" ||
+        typeof analise.resumo !== "string" ||
+        !analise.resumo.trim() ||
+        !Array.isArray(analise.riscos) ||
+        !Array.isArray(analise.recomendacoes) ||
+        !analise.recomendacoes.every((item) => typeof item === "string") ||
+        !analise.riscos.every((risco) =>
+          ["tipo", "descricao", "severidade", "recomendacao"].every(
+            (campo) => typeof risco?.[campo] === "string"
+          )
+        )
+      ) {
+        toast.error("A análise de riscos por IA retornou um resultado inválido.");
+        return;
+      }
+      setResultado(analise);
+    } catch {
+      toast.error("Não foi possível concluir a análise de riscos por IA.");
     } finally {
       setAnalisando(false);
     }
