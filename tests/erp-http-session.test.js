@@ -1369,6 +1369,12 @@ test('switch and refresh select a company-specific profile over a group profile'
   assert.throws(() => switchErpHttpSessionEmpresa({
     empresaId: EMPRESA_B, profiles: [...profiles, { ...companyProfile, id: EMPRESA_A }], storage,
   }), /mais de um perfil/);
+  for (const unavailable of [{ ...empresa, status: 'Inativa' }, { ...empresa, group_id: EMPRESA_A }]) {
+    assert.throws(() => switchErpHttpSessionEmpresa({
+      empresaId: EMPRESA_B, profiles: [groupProfile, { ...companyProfile, empresas: [unavailable] }], storage,
+    }), /não autorizada/);
+    assert.equal(readErpHttpSession(storage).actorId, ACTOR);
+  }
   const switched = switchErpHttpSessionEmpresa({ empresaId: EMPRESA_B, profiles, storage });
   assert.equal(switched.actorId, companyActor);
   assert.equal(switched.role, 'user');

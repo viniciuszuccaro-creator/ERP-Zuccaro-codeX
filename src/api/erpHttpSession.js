@@ -279,7 +279,7 @@ export function switchErpHttpSessionEmpresa(input) {
   const profile = exact[0];
   const authorized = profile ? (Array.isArray(profile.empresas) ? profile.empresas : []) : current.empresas ?? [];
   if (empresaId) {
-    const allowed = authorized.some((e) => String(e?.id || '') === empresaId)
+    const allowed = authorized.some((e) => e?.id === empresaId && e.group_id === current.groupId && e.status === 'Ativa')
       || (!profile && authorized.length === 0 && current.empresaId === empresaId);
     if (!allowed) throw new Error('Empresa não autorizada para este perfil. Faça login novamente.');
   }
