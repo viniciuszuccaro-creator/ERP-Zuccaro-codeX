@@ -25,8 +25,12 @@ test("adaptador Linux recupera API e web quando a sonda cai após trocar a API",
   };
   const actions = [];
   let httpDown = false;
+  let refuseRollbackWeb = true;
   const host = createLinuxRuntimeHost(profile, {
     identify: () => identity,
+    verifyCommand: async command => {
+      if (refuseRollbackWeb && command === profile.commands.restore.web) throw Error("HML_COMMAND_DIGEST");
+    },
     probe: async () => ({ pair: { candidate, rollback } }),
     networkInfo: async name => ({ "fixture-network": { Aliases: aliases[name] } }),
     fetchJson: async url => {
@@ -56,6 +60,9 @@ test("adaptador Linux recupera API e web quando a sonda cai após trocar a API",
   assert.equal((await executeRuntimeSwitch("preflight", plan, host)).sha, rollback.sha);
   assert.deepEqual(actions, []);
   await assert.rejects(host.activate("api", candidate.sha, aliases.api), /HML_SWITCH_LOCK/);
+  await assert.rejects(executeRuntimeSwitch("switch", plan, host), /HML_COMMAND_DIGEST/);
+  assert.deepEqual(actions, []);
+  refuseRollbackWeb = false;
   await assert.rejects(executeRuntimeSwitch("switch", plan, host), /HML_SWITCH_FAILED_ROLLBACK_VERIFIED/);
   assert.deepEqual(actions, [["api", candidate.sha], ["api", rollback.sha], ["web", rollback.sha]]);
   assert.deepEqual(observed, { api: rollback.sha, web: rollback.sha });
