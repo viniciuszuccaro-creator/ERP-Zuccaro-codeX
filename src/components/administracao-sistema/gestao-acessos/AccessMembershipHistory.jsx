@@ -2,10 +2,10 @@ import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { readAccessMembershipHistory } from "@/api/accessMembershipHttp";
 
-export default function AccessMembershipHistory({ id, groupId, empresaId, actorId }) {
+export default function AccessMembershipHistory({ id, version, groupId, empresaId, actorId }) {
   const [open, setOpen] = useState(false);
   const history = useQuery({
-    queryKey: ["historico-vinculo-http", groupId, empresaId, actorId, id],
+    queryKey: ["historico-vinculo-http", groupId, empresaId, actorId, id, version],
     queryFn: ({ signal }) => readAccessMembershipHistory({ id, groupId, empresaId, actorId, signal }),
     enabled: open,
     refetchInterval: 30_000,

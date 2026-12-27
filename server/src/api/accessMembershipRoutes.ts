@@ -126,7 +126,7 @@ export function mountAccessMembershipRoutes(app: Express, db: DbClient, rbac: Rb
           requestId: req.requestId, groupId, empresaId, actorId: req.actorId, scopeType: req.scopeType,
         }, 'Sistema', accessSection, 'visualizar', { executor });
         const { rows } = await executor.query(
-          `SELECT id, actor_id, empresa_id, action, created_at, after_data->>'reason' AS reason
+          `SELECT id, actor_id, group_id, empresa_id, action, created_at, after_data->>'reason' AS reason
            FROM audit_logs
            WHERE entity = 'VinculoAcesso' AND entity_id = $1
              AND group_id = $2

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { accessMembershipApi, inactivateAccessMembership } from '../src/api/accessMembershipHttp.js';
+import { accessMembershipApi, inactivateAccessMembership, readAccessMembershipHistory } from '../src/api/accessMembershipHttp.js';
 import { HTTP_CONTEXT_CHANGED } from '../src/api/erpHttpSession.js';
 
 test('membership read rejects a response after leaving and returning to the same company', async t => {
@@ -61,4 +61,20 @@ test('inactivation sends the justification only for the matching company session
   assert.equal(fetchMock.mock.callCount(), 0);
   await inactivateAccessMembership({ ...scope, id: id(4), reason, expectedVersion });
   assert.equal(fetchMock.mock.callCount(), 1);
+});
+
+test('history response must match the active group and company', async t => {
+  const id = n => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+  const scope = { actorId: id(1), groupId: id(2), empresaId: id(3), token: 'fixture-token' };
+  const browser = new EventTarget();
+  browser.localStorage = { getItem: key => key === 'erp_runtime_scope' ? JSON.stringify(scope) : null };
+  globalThis.window = browser;
+  t.after(() => { delete globalThis.window; });
+  const row = { id: id(4), group_id: scope.groupId, empresa_id: scope.empresaId };
+  let page = { data: [row], meta: { hasMore: false } };
+
+  t.mock.method(globalThis, 'fetch', async () => Response.json(page));
+  assert.deepEqual(await readAccessMembershipHistory({ ...scope, id: id(5) }), page);
+  page = { ...page, data: [{ ...row, group_id: id(6) }] };
+  await assert.rejects(readAccessMembershipHistory({ ...scope, id: id(5) }), /histórico inválida/);
 });

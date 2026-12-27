@@ -48,7 +48,8 @@ export async function readAccessMembershipHistory(input) {
   const history = await requestMembership(input, `/${encodeURIComponent(input.id)}/historico`, {},
     response => response.json());
   if (!Array.isArray(history?.data) || typeof history.meta?.hasMore !== 'boolean' ||
-      (input.empresaId && history.data.some(row => row?.empresa_id !== input.empresaId))) {
+      history.data.some(row => row?.group_id !== input.groupId ||
+        (input.empresaId && row.empresa_id !== input.empresaId))) {
     throw new Error('Resposta de histórico inválida.');
   }
   return history;

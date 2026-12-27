@@ -335,7 +335,7 @@ export default function GestaoAcessosIndex() {
                             <AlterarStatusVinculoForm key={String(vinculo.ativo)} vinculo={vinculo} groupId={groupId} empresaId={empresaId}
                               actorId={actorId} onChanged={() => vinculos.refetch()} />
                           )}
-                          <AccessMembershipHistory id={vinculo.id} groupId={groupId} empresaId={empresaId} actorId={actorId} />
+                          <AccessMembershipHistory id={vinculo.id} version={vinculo.version} groupId={groupId} empresaId={empresaId} actorId={actorId} />
                         </li>
                       ))}
                     </ul>
