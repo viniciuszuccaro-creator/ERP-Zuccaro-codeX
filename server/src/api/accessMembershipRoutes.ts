@@ -1,7 +1,7 @@
 import type { Express } from 'express';
 import { z } from 'zod';
 import type { DbClient } from '../db/client.js';
-import type { RbacGuard } from '../db/rbacGuard.js';
+import { permissionTreeAllows, type PermissionTree, type RbacGuard } from '../db/rbacGuard.js';
 import { requireTenantScope } from '../middleware/requestContext.js';
 import { AppError } from './errors.js';
 
@@ -9,6 +9,8 @@ const querySchema = z.object({
   after: z.string().uuid().optional(),
   limit: z.string().regex(/^\d{1,3}$/).transform(Number).pipe(z.number().int().min(1).max(100)).optional(),
 });
+
+const accessSection = ['Controle de Acesso'] as const;
 
 const membershipScope = `group_id = $1
   AND ($2::uuid IS NULL OR empresa_id IS NULL OR empresa_id = $2)`;
@@ -34,11 +36,11 @@ export function mountAccessMembershipRoutes(app: Express, db: DbClient, rbac: Rb
         empresaId,
         actorId: req.actorId,
         scopeType: req.scopeType,
-      }, 'Sistema', ['Controle de Acesso'], 'visualizar');
+      }, 'Sistema', accessSection, 'visualizar');
 
       const limit = pagination.data.limit ?? 50;
-      const { rows } = await db.query<{ id: string }>(
-        `SELECT id, group_id, empresa_id, full_name, role, ativo
+      const { rows } = await db.query<{ id: string; ativo: boolean; permissoes: PermissionTree | null }>(
+        `SELECT id, group_id, empresa_id, full_name, role, ativo, permissoes
          FROM profiles
          WHERE ${membershipScope}
            AND ($3::uuid IS NULL OR id > $3)
@@ -59,7 +61,11 @@ export function mountAccessMembershipRoutes(app: Express, db: DbClient, rbac: Rb
          WHERE ${membershipScope}`,
         [groupId, empresaId],
       )).rows[0];
-      const data = rows.slice(0, limit);
+      const data = rows.slice(0, limit).map(({ permissoes, ...membership }) => ({
+        ...membership,
+        temPermissaoEditarAcessos: membership.ativo === true && permissoes !== null
+          && permissionTreeAllows(permissoes, 'Sistema', accessSection, 'editar'),
+      }));
       res.json({
         data,
         meta: {

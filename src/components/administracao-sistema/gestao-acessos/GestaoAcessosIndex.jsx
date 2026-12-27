@@ -321,6 +321,9 @@ export default function GestaoAcessosIndex() {
                                 || vinculo.empresa_id
                               : 'Grupo'}
                           </span>
+                          {vinculo.temPermissaoEditarAcessos === true && (
+                            <Badge variant="outline" className="ml-2">Permissão para editar acessos</Badge>
+                          )}
                         </li>
                       ))}
                     </ul>

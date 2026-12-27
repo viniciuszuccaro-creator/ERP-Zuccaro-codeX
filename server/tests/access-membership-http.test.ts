@@ -22,9 +22,9 @@ test('access membership reads enforce company scope, permission and pagination',
       id uuid, group_id uuid, empresa_id uuid, full_name text, role text, ativo boolean, permissoes jsonb
     );
     INSERT INTO profiles VALUES
-      ('${actor}', '${group}', '${company}', 'Actor', 'user', true, '{"Sistema":{"Controle de Acesso":["visualizar"]}}'),
+      ('${actor}', '${group}', '${company}', 'Actor', 'user', true, '{"Sistema":{"Controle de Acesso":["visualizar","editar"]}}'),
       ('${id(11)}', '${group}', NULL, 'Group', 'user', true, '{}'),
-      ('${id(12)}', '${group}', '${secondCompany}', 'Other company', 'admin', false, '{}'),
+      ('${id(12)}', '${group}', '${secondCompany}', 'Other company', 'admin', false, '{"Sistema":{"Controle de Acesso":["editar"]}}'),
       ('${id(13)}', '${id(4)}', NULL, 'Other group', 'admin', true, '{}'),
       ('${id(14)}', '${group}', '${company}', 'Denied', 'user', true, '{"*":["visualizar"]}'),
       ('${id(15)}', '${group}', NULL, 'Group administrator', 'admin', true, '{"Sistema":{"Controle de Acesso":["visualizar"]}}');
@@ -66,11 +66,14 @@ test('access membership reads enforce company scope, permission and pagination',
   const page = await first.json();
   assert.deepEqual(page.data.map((row: { id: string }) => row.id), [actor]);
   assert.equal(page.meta.nextCursor, actor);
+  assert.equal(page.data[0].temPermissaoEditarAcessos, true);
+  assert.equal(page.data[0].permissoes, undefined);
   assert.deepEqual(page.meta.summary, { ativos: 4, inativos: 0, administradoresAtivos: 1 });
   const next = await fetch(endpoint + '?after=' + page.meta.nextCursor, { headers });
   const remainder = await next.json();
   assert.deepEqual(remainder.data.map((row: { id: string }) => row.id), [id(11), id(14), id(15)]);
   assert.equal(remainder.meta.nextCursor, null);
+  assert.equal(remainder.data.find((row: { id: string }) => row.id === id(15)).temPermissaoEditarAcessos, false);
   assert.equal(remainder.meta.summary, undefined);
 
   activeCompany = secondCompany;
@@ -82,6 +85,7 @@ test('access membership reads enforce company scope, permission and pagination',
   const groupResponse = await fetch(endpoint, { headers });
   assert.equal(groupResponse.status, 200);
   const groupPage = await groupResponse.json();
+  assert.equal(groupPage.data.find((row: { id: string }) => row.id === id(12)).temPermissaoEditarAcessos, false);
   assert.deepEqual(groupPage.meta.summary, { ativos: 4, inativos: 1, administradoresAtivos: 1 });
   assert.deepEqual(groupPage.data.map((row: { id: string }) => row.id),
     [actor, id(11), id(12), id(14), id(15)]);
