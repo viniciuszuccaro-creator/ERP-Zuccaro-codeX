@@ -1,3 +1,4 @@
+import { provisionCompanyMembership } from '../services/accessMembershipProvisioning.js';
 import { membershipScope, readAccessMembershipOverview, readAccessPermission } from '../services/accessMembershipOverview.js';
 import type { Express } from 'express';
 import { z } from 'zod';
@@ -29,7 +30,26 @@ function isProtectedMembership(role: string, permissions: PermissionTree | null)
       .some(action => permissionTreeAllows(permissions ?? {}, 'Sistema', accessSection, action));
 }
 
-export function mountAccessMembershipRoutes(app: Express, db: DbClient, rbac: RbacGuard) {
+export function mountAccessMembershipRoutes(app: Express, db: DbClient, rbac: RbacGuard, provisioningEnabled = false) {
+  if (provisioningEnabled) {
+    app.post('/api/v1/gestao-acessos/vinculos', requireTenantScope, async (req, res, next) => {
+      res.setHeader('Cache-Control', 'no-store, private');
+      try {
+        const membership = await provisionCompanyMembership(db, rbac, {
+          requestId: req.requestId,
+          groupId: req.groupId as string,
+          empresaId: req.empresaId,
+          scopeType: req.scopeType,
+          actorId: req.actorId,
+        }, req.authVerified === true, req.body);
+        res.status(201).json({ data: membership });
+      } catch (error) {
+        next(error instanceof AppError ? error
+          : new AppError(503, 'MEMBERSHIP_PROVISIONING_UNAVAILABLE', 'Membership provisioning unavailable'));
+      }
+    });
+  }
+
   app.get('/api/v1/gestao-acessos/vinculos', requireTenantScope, async (req, res, next) => {
     res.setHeader('Cache-Control', 'no-store, private');
     try {

@@ -327,7 +327,7 @@ export function createApp(options: CreateAppOptions) {
   if (!useMemory && config.authMode === 'supabase_user' && options.tenantContextEnabled === true && options.pedidoFinanceiroEnabled === true) mountPedidoFinanceiroRoutes(app, db, rbacGuard);
   if (!useMemory && config.erpEnv === 'hml' && config.authMode === 'supabase_user' && options.tenantContextEnabled === true && options.supplierSettlementHistoryEnabled === true) mountSupplierSettlementHistoryRead(app, db, rbacGuard);
   if (!useMemory && config.erpEnv === 'hml' && config.authMode === 'supabase_user' && options.tenantContextEnabled === true) {
-    mountAccessMembershipRoutes(app, db, rbacGuard);
+    mountAccessMembershipRoutes(app, db, rbacGuard, config.accessMembershipProvisioningEnabled === true);
     if (options.accessReviewProvider) {
       const service = new IaContextualService(auditRepo, tenantGuard, rbacGuard, options.accessReviewProvider,
         ctx => db.withTransaction(async executor => {

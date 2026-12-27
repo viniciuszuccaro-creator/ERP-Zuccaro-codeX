@@ -30,6 +30,7 @@ const envSchema = z.object({
   ENABLE_FORNECEDOR_HTTP: z.string().optional(),
   ENABLE_FORNECEDOR_HTTP_READ_ONLY: z.string().optional(),
   ENABLE_PEDIDO_FINANCEIRO_HML: z.string().optional(),
+  ENABLE_ACCESS_MEMBERSHIP_PROVISIONING_HML: z.string().optional(),
   ENABLE_ACCESS_REVIEW_AI_HML: z.string().optional(),
   OPENAI_API_KEY: z.string().optional(),
   OPENAI_ACCESS_REVIEW_MODEL: z.string().optional(),
@@ -61,6 +62,7 @@ export type AppConfig = {
   fornecedorHttpEnabled?: boolean;
   fornecedorHttpReadOnly?: boolean;
   pedidoFinanceiroEnabled?: boolean;
+  accessMembershipProvisioningEnabled?: boolean;
   openAiAccessReview?: { apiKey: string; model: string };
 };
 
@@ -78,6 +80,11 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
   const pedidoFinanceiroEnabled = boolFromEnv(data.ENABLE_PEDIDO_FINANCEIRO_HML, false);
   if (pedidoFinanceiroEnabled && (data.ERP_ENV !== 'hml' || !tenantContextEnabled || authMode !== 'supabase_user' || !data.DATABASE_URL)) {
     throw new Error('Pedido financeiro requires HML PostgreSQL and authenticated tenant context');
+  }
+  const accessMembershipProvisioningEnabled = boolFromEnv(data.ENABLE_ACCESS_MEMBERSHIP_PROVISIONING_HML, false);
+  if (accessMembershipProvisioningEnabled && (data.ERP_ENV !== 'hml' || !tenantContextEnabled ||
+      authMode !== 'supabase_user' || !data.DATABASE_URL)) {
+    throw new Error('Access membership provisioning requires authenticated HML PostgreSQL');
   }
   const accessReviewAiEnabled = boolFromEnv(data.ENABLE_ACCESS_REVIEW_AI_HML, false);
   const openAiKey = data.OPENAI_API_KEY?.trim();
@@ -130,6 +137,7 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): AppConfig {
     fornecedorHttpEnabled: boolFromEnv(data.ENABLE_FORNECEDOR_HTTP, false),
     fornecedorHttpReadOnly: boolFromEnv(data.ENABLE_FORNECEDOR_HTTP_READ_ONLY, false),
     pedidoFinanceiroEnabled,
+    accessMembershipProvisioningEnabled,
     openAiAccessReview: accessReviewAiEnabled && openAiKey && openAiModel
       ? { apiKey: openAiKey, model: openAiModel } : undefined,
   };

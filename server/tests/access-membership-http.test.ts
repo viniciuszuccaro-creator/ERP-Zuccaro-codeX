@@ -228,6 +228,7 @@ test('access membership changes, history and AI review enforce company scope', a
   const config = loadConfig({
     NODE_ENV: 'test', ERP_ENV: 'hml', DATABASE_URL: 'postgres://synthetic',
     AUTH_DATABASE_URL: 'postgres://synthetic-auth', ENABLE_TENANT_CONTEXT: 'true',
+    ENABLE_ACCESS_MEMBERSHIP_PROVISIONING_HML: 'true',
     SUPABASE_URL: 'https://auth.example.invalid', SUPABASE_ANON_KEY: 'synthetic',
   });
   const observed: unknown[] = [];
@@ -238,7 +239,8 @@ test('access membership changes, history and AI review enforce company scope', a
       withTenantContext: (scope, run) => scopeState.run(scope, run),
       async withTransaction(work, options) {
         assert.equal(scopeState.getStore()?.groupId, group);
-        assert.ok([company, secondCompany].includes(scopeState.getStore()?.empresaId ?? ''));
+        const scopedCompany = scopeState.getStore()?.empresaId;
+        assert.ok(scopedCompany == null || [company, secondCompany].includes(scopedCompany));
         return db.withTransaction(work, options);
       },
     },
@@ -246,6 +248,7 @@ test('access membership changes, history and AI review enforce company scope', a
     authFetchImpl: async (_url, init) => {
       const token = new Headers(init?.headers).get('authorization');
       if (token === 'Bearer company-one') return Response.json({ id: actor });
+      if (token === 'Bearer group-admin') return Response.json({ id: id(15) });
       if (token === 'Bearer company-two') return Response.json({ id: secondActor });
       return new Response(null, { status: 401 });
     },
@@ -418,11 +421,29 @@ test('access membership changes, history and AI review enforce company scope', a
     assert.equal((await pg.query('SELECT id FROM profiles WHERE auth_user_id = $1', [identity])).rows.length, 1);
     await pg.exec('ALTER TABLE audit_logs DROP CONSTRAINT reject_provisioning');
 
-    const created = await provisionCompanyMembership(db, guard, context, true, input);
+    const provision = (scope?: string) => fetch(
+      `http://127.0.0.1:${runtimeAddress.port}/api/v1/gestao-acessos/vinculos`, {
+        method: 'POST',
+        headers: {
+          authorization: 'Bearer group-admin',
+          'x-group-id': group,
+          'content-type': 'application/json',
+          ...(scope ? { 'x-empresa-id': scope } : {}),
+        },
+        body: JSON.stringify(input),
+      },
+    );
+    assert.equal((await fetch(endpoint, { method: 'POST' })).status, 404);
+    assert.equal((await provision(company)).status, 403);
+    const response = await provision();
+    assert.equal(response.status, 201);
+    assert.match(response.headers.get('cache-control') ?? '', /no-store/);
+    const { data: created } = await response.json();
+    assert.equal((await provision()).status, 409);
     const { rows } = await pg.query('SELECT auth_user_id, empresa_id, role, permissoes FROM profiles WHERE id = $1', [created.id]);
     assert.deepEqual(rows, [{ auth_user_id: identity, empresa_id: secondCompany, role: 'user', permissoes: {} }]);
     await assert.rejects(provisionCompanyMembership(db, guard, context, true, input), /already has a membership/);
-    const receipts = await pg.query('SELECT action, empresa_id, after_data FROM audit_logs WHERE request_id = $1', [context.requestId]);
+    const receipts = await pg.query('SELECT action, empresa_id, after_data FROM audit_logs WHERE entity_id = $1', [created.id]);
     assert.deepEqual(receipts.rows, [{ action: 'create', empresa_id: secondCompany, after_data: { source_profile_id: actor, reason: input.reason } }]);
   });
 
