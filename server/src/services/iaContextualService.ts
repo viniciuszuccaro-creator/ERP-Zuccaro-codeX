@@ -44,7 +44,7 @@ function boundedJson(value: unknown, limit: number): boolean {
 /** A provider is server-owned; absent configuration never falls back to demo/local data. */
 export class IaContextualService {
   constructor(private readonly audit: AuditRepository, private readonly tenant: TenantGuard,
-    private readonly rbac: RbacGuard, private readonly provider?: IaProvider,
+    private readonly rbac: RbacGuard, private readonly provider?: Partial<IaProvider>,
     private readonly readAccessOverview?: (ctx: Readonly<RequestContext>) => Promise<AccessOverview>) {}
 
   async invoke(ctx: RequestContext, raw: unknown, disconnected?: AbortSignal): Promise<string | object> {
@@ -87,7 +87,8 @@ export class IaContextualService {
     const provider = this.provider;
     const readAccessOverview = this.readAccessOverview;
     if (!provider || (input.purpose === 'acessos_revisao' &&
-        (!provider.explainAccessReview || !readAccessOverview))) {
+        (!provider.explainAccessReview || !readAccessOverview)) ||
+        (input.purpose !== 'acessos_revisao' && !provider.invoke)) {
       await record('provider_not_configured');
       throw new AppError(503, 'IA_PROVIDER_NOT_CONFIGURED', 'IA provider is not configured');
     }
@@ -104,7 +105,7 @@ export class IaContextualService {
         if (signal.aborted) cancel();
       });
       const invocation = Promise.resolve().then(async () => {
-        if (input.purpose !== 'acessos_revisao') return provider.invoke(structuredClone(input), Object.freeze({ ...ctx }), signal);
+        if (input.purpose !== 'acessos_revisao') return provider.invoke!(structuredClone(input), Object.freeze({ ...ctx }), signal);
         const overview = await readAccessOverview!(Object.freeze({ ...ctx }));
         if (signal.aborted) throw new AppError(409, 'IA_REQUEST_CANCELLED', 'IA request cancelled');
         const { ativos, inativos, administradoresAtivos } = overview.summary;

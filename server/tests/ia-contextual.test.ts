@@ -156,7 +156,7 @@ test('canonical app keeps prepared IA route unmounted during consolidation', asy
   } finally { server.closeAllConnections(); await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve())); await db.end(); }
 });
 
-test('access review accepts only scoped identifiers and sends only server aggregates to the provider', async () => {
+test('access review accepts only scoped identifiers and sends only server aggregates to the provider', async t => {
   const audit = new InMemoryAuditRepository();
   const tenant = new InMemoryTenantGuard();
   tenant.link(E, G);
@@ -193,5 +193,35 @@ test('access review accepts only scoped identifiers and sends only server aggreg
   assert.equal(calls, 0);
   assert.deepEqual(await service.invoke(ctx, request), { resumo: 'Revise os vínculos administrativos e as reativações.' });
   assert.equal(calls, 1);
+  const app = express();
+  app.use(express.json(), requestIdMiddleware, scopeMiddleware);
+  app.use((req, _res, next) => {
+    req.authVerified = req.header('authorization') === 'Bearer synthetic-session';
+    next();
+  });
+  mountIaContextualRoutes(app, service, true);
+  app.use((error: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+    res.status(error instanceof AppError ? error.statusCode : 500).end();
+  });
+  const server = app.listen(0, '127.0.0.1');
+  t.after(() => { server.closeAllConnections(); server.close(); });
+  await new Promise<void>(resolve => server.once('listening', resolve));
+  const address = server.address();
+  assert(address && typeof address !== 'string');
+  const base = `http://127.0.0.1:${address.port}/api/v1/ia`;
+  const headers = { 'content-type': 'application/json', 'x-group-id': G, 'x-empresa-id': E, 'x-actor-id': P };
+  const post = (path: string, body: unknown, verified = true) => fetch(base + path, {
+    method: 'POST',
+    headers: { ...headers, ...(verified && { authorization: 'Bearer synthetic-session' }) },
+    body: JSON.stringify(body),
+  });
+  assert.equal((await post('/invocations', input)).status, 404);
+  assert.equal((await post('/revisao-acessos', {}, false)).status, 401);
+  assert.equal((await post('/revisao-acessos', { prompt: 'texto livre' })).status, 422);
+  const result = await post('/revisao-acessos', {});
+  assert.equal(result.status, 200);
+  assert.equal(result.headers.get('cache-control'), 'no-store');
+  assert.deepEqual(await result.json(), { data: { resumo: 'Revise os vínculos administrativos e as reativações.' } });
+  assert.equal(calls, 2);
   assert.doesNotMatch(JSON.stringify(audit.entries), /texto livre|administradoresAtivos|Revise os vínculos/);
 });
