@@ -84,6 +84,20 @@ export function mountAccessMembershipRoutes(app: Express, db: DbClient, rbac: Rb
            WHERE ${membershipScope}`,
           [groupId, empresaId],
         )).rows[0];
+        const activity = pagination.data.after ? undefined : (await executor.query<{
+          inativacoes: number;
+          reativacoes: number;
+        }>(
+          `SELECT count(*) FILTER (WHERE action = 'inactivate')::int AS inativacoes,
+                  count(*) FILTER (WHERE action = 'restore')::int AS reativacoes
+           FROM audit_logs
+           WHERE entity = 'VinculoAcesso' AND group_id = $1
+             AND ($2::uuid IS NULL OR empresa_id = $2)
+             AND action IN ('inactivate', 'restore')
+             AND created_at >= now() - interval '720 hours'
+             AND created_at <= now()`,
+          [groupId, empresaId],
+        )).rows[0];
         const data = rows.slice(0, limit).map(({ permissoes, reativacao_comprovada, ...membership }) => {
           const elegivel = Boolean(empresaId && membership.empresa_id === empresaId &&
             membership.id !== req.actorId && !isProtectedMembership(membership.role, permissoes));
@@ -100,6 +114,7 @@ export function mountAccessMembershipRoutes(app: Express, db: DbClient, rbac: Rb
           meta: {
             nextCursor: rows.length > limit ? data[limit - 1].id : null,
             ...(summary && { summary }),
+            ...(activity && { activity: { ...activity, days: 30 } }),
           },
         };
       }, { readOnlySnapshot: true });

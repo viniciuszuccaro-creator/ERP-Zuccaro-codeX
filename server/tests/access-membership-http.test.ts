@@ -89,6 +89,7 @@ test('access membership reads enforce company scope, permission and pagination',
   assert.equal(remainder.meta.nextCursor, null);
   assert.equal(remainder.data.find((row: { id: string }) => row.id === id(15)).temPermissaoEditarAcessos, false);
   assert.equal(remainder.meta.summary, undefined);
+  assert.equal(remainder.meta.activity, undefined);
 
   activeCompany = secondCompany;
   assert.equal((await fetch(endpoint, { headers })).status, 403);
@@ -180,6 +181,22 @@ test('access membership reads enforce company scope, permission and pagination',
   assert.equal((await pg.query("SELECT 1 FROM audit_logs WHERE action = 'restore'")).rows.length, 1);
 
   assert.equal((await inactivate(id(14))).status, 204);
+  await pg.query(
+    `INSERT INTO audit_logs (group_id, empresa_id, entity, action, created_at)
+     VALUES ($1, $2, 'VinculoAcesso', 'restore', now() - interval '31 days'),
+            ($1, $3, 'VinculoAcesso', 'restore', now()),
+            ($4, $3, 'VinculoAcesso', 'restore', now()),
+            ($1, $2, 'OutroRecurso', 'restore', now())`,
+    [group, company, secondCompany, id(4)],
+  );
+  const readActivity = async () => (await (await fetch(endpoint + '?limit=1', { headers })).json()).meta.activity;
+  assert.deepEqual(await readActivity(), { inativacoes: 2, reativacoes: 1, days: 30 });
+  activeActor = id(15);
+  activeCompany = undefined;
+  assert.deepEqual(await readActivity(), { inativacoes: 2, reativacoes: 2, days: 30 });
+  activeActor = actor;
+  activeCompany = company;
+
   await pg.query("UPDATE profiles SET updated_at = updated_at + interval '1 second' WHERE id = $1", [id(14)]);
   assert.equal(await canRestore(), false);
   assert.equal((await restore()).status, 409);
