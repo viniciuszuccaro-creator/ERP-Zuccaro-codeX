@@ -13,6 +13,28 @@ destino antes de operacao;045-049 nao devem executar automaticamente.
 
 A fila de execução e suas dependências estão no [HANDOFF atual](HANDOFF_ATUAL.md). As contagens do inventário registram o recorte da fonte. A elegibilidade para ensaio depende da chave nativa, do escopo de destino e dos vínculos oficiais. A conciliação identifica o que já existe, o que entra no lote, o que foi excluído e o que permanece pendente. A escrita em HML segue as aprovações de cada lote.
 
+## Inventário integral e aceite por lote
+
+O HD registra uma linha por **banco, variante, tabela, entidade, estabelecimento e período** no manifesto privado. A linha conserva a origem, o corte com hora e fuso, a chave nativa, o alvo autorizado, as transformações, as dependências e os totais reconciliados. O recibo sanitizado registra somente contagens, versão do mapeamento, hashes e códigos de exceção. Tabela não consultada fica como pendente. Total zero exige consulta concluída no corte.
+
+| Origem | Regra de vínculo para inventário e prévia |
+| --- | --- |
+| EMP01 | CPA na primeira onda. Confirmar estabelecimento pelo vínculo nativo antes de carimbar a Empresa de destino. |
+| EMP03 | Grupo CPA na primeira onda. Para o recorte fiscal, aplicar a decisão do proprietário: 0 = Grupo CPA com vínculo histórico à CPA, 1 = CPA, 2 = 3Z, 3 = preservação na origem e fora da carga operacional. Exigir titularidade nativa em cada documento. Divergências seguem em quarentena. |
+| EMP02 | 3Z permanece inventariada. Comprovar seus próprios vínculos e cortes antes de preparar a carga. |
+| EMP04 e EMP05 | Os nomes MDF/LDF são rótulos da fonte. Operador SQL identifica origem, variante, período e titularidade independentemente do mapa fiscal da EMP03. |
+
+| Cobertura a conferir em cada fonte | Chave, transformação e conciliação |
+| --- | --- |
+| Clientes, contatos, telefones, e-mails, endereços fiscais e de entrega, obras e vínculos Cliente–Empresa | `Clientes.CODIGOCLIENTE` preservado e chaves nativas dos filhos. Conciliar titularidade, finalidade, pai e estabelecimento antes de vincular. |
+| Fornecedores, produtos, preços, unidades e conversões | Código nativo e vínculo com Empresa ou Grupo conforme o mestre. Conciliar vigência dos preços, unidade de origem, fator de conversão e arredondamento oficial. |
+| Saldos e movimentos de estoque | Produto, unidade, local, Empresa, data e chave do movimento. Conciliar posição de abertura, entradas, saídas, estornos e saldo no corte. |
+| Pedidos e notas | Chave nativa por documento e item, vínculo fiscal, Empresa e emitente. Manter número de pedido e número fiscal em campos distintos, com apresentação de seis casas. Tratar `999.999` como marcador de pedido sem NF emitida e preservar seu sequencial. |
+| Duplicatas a receber e a pagar, cartão a receber, baixas e estornos | Título, parcela, evento, modalidade e titularidade. Financeiro valida valores em centavos, situação e saldo no mesmo corte da origem por Empresa. |
+| Históricos, anexos e entidades adicionais | Inventariar toda tabela encontrada, inclusive auxiliares. Guardar chave, dependência, procedência e integridade. Anexo exige vínculo e acesso comprovados antes de liberar leitura ou carga. |
+
+**Primeiro lote `7959934841-clientes-01`.** Reutilizar `group_id|empresa_id|origem|entidade|codigo_legado`. O operador SQL confirma restauração isolada, fonte, corte e mapa por estabelecimento. Nuvem prepara a prévia por Empresa com manifesto, entradas, elegíveis, conflitos, reusos e quarentena fechando com a origem. O HD confere a gravação e a releitura após a autorização específica. Na retomada e na reexecução do mesmo manifesto, exigir zero novas gravações e nenhum recibo duplicado. Cadastros aptos podem avançar enquanto o Financeiro confirma seu corte. [Contrato do lote](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-8101557955) · [Estado da origem](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-8101520343)
+
 ## Primeira onda — 15/12/2026 BRT
 
 O [recibo do HD na #601](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-7732738713) atualiza a prioridade e os bloqueios. Os quadros anteriores de aptidão e autorização abaixo valem para seus respectivos cortes.

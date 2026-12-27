@@ -434,3 +434,69 @@ test('native contacts: missing baseline/binding/validator rejects; no valid chan
   assert.throws(() => mapLegadoClienteContatos({ ...input, canonical: { ...input.canonical, contatos: principals } }, contactOptions),
     /CONTACT_CANONICAL_BASELINE_INVALID/);
 });
+
+test('prévia EMP03 preserva a origem histórica e quarentena códigos excluídos', () => {
+  const row = { codigo: '0012', nome: 'Cliente sintético', codigo_empresa: '0' };
+  const options = { origemEmpresa: 'EMP03', groupId: 'g1' };
+  assert.equal(mapLegadoRowToCanonicalStub(row, options).quarentena, true);
+  const historico = mapLegadoRowToCanonicalStub(row, {
+    ...options, crosswalkEmpresas: { 0: 'cpa', 1: 'cpa' },
+  });
+  assert.equal(historico.quarentena, false);
+  assert.equal(historico.codigo_legado, '0012');
+  assert.equal(historico.codigo_empresa_legado, '0');
+  assert.equal(historico.empresa_legado_label, 'Grupo_CPA_historico');
+  assert.equal(resolverEmpresaLegadoCodigo('1', 'EMP03').label, 'CPA_Central_Paulista');
+  assert.equal(resolverEmpresaLegadoCodigo('2', 'EMP03').label, '3Z_Armacao');
+  assert.equal(mapLegadoRowToCanonicalStub({ ...row, codigo_empresa: '3' }, options).quarentena, true);
+  assert.equal(resolverEmpresaLegadoCodigo('3').ativo, true);
+});
+
+test('prévia de pedidos históricos mantém NF separada e usa a chave original', () => {
+  const options = { entidade: 'pedido', groupId: 'g1', empresaId: 'e1' };
+  const row = { codigo_legado: '0001', numero_pedido: '7', numero_nf: '999.999', codigo_empresa: '1' };
+  const semNota = mapLegadoRowToCanonicalStub(row, options);
+  const comNota = mapLegadoRowToCanonicalStub({ ...row, numero_nf: '42' }, options);
+  assert.equal(semNota.numero_pedido, '000007');
+  assert.equal(semNota.numero_nf, null);
+  assert.equal(semNota.numero_nf_origem, '999.999');
+  assert.equal(semNota.sem_nf_emitida, true);
+  assert.equal(comNota.numero_nf, '000042');
+  assert.equal(comNota.sem_nf_emitida, false);
+  assert.equal(semNota.chave_idempotente_migracao, comNota.chave_idempotente_migracao);
+  assert.notEqual(semNota.fingerprint_migracao, comNota.fingerprint_migracao);
+  assert.notEqual(semNota.chave_idempotente_migracao,
+    mapLegadoRowToCanonicalStub({ ...row, codigo_legado: '0002' }, options).chave_idempotente_migracao);
+});
+
+test('prévia de pedido separa estabelecimentos e retém registros sem destino para revisão', () => {
+  const row = { codigo_legado: '0001', numero_pedido: '000007', numero_nf: '999999' };
+  const options = { entidade: 'pedido', groupId: 'g1' };
+  const cpa = mapLegadoRowToCanonicalStub(row, { ...options, empresaId: 'e1' });
+  const grupoCpa = mapLegadoRowToCanonicalStub(row, { ...options, empresaId: 'e3' });
+  const semDestino = mapLegadoRowToCanonicalStub(row, options);
+  assert.notEqual(cpa.chave_idempotente_migracao, grupoCpa.chave_idempotente_migracao);
+  assert.equal(cpa.numero_nf, null);
+  assert.equal(cpa.numero_nf_origem, '999999');
+  assert.equal(semDestino.quarentena, true);
+  assert.ok(semDestino.quarentena_motivos.includes('pedido_estabelecimento_ausente'));
+  assert.throws(() => mapLegadoRowToCanonicalStub(
+    { ...row, codigo_legado: '', empresa_id: 'e1' },
+    { ...options, empresaId: 'e1' },
+  ));
+});
+
+test('prévia de pedido com código histórico 0 exige o destino CPA conciliado', () => {
+  const row = { codigo_legado: '0001', numero_pedido: '7', numero_nf: '999.999', codigo_empresa: '0' };
+  const options = { entidade: 'pedido', origemEmpresa: 'EMP03', groupId: 'g1', crosswalkEmpresas: { 0: 'cpa', 1: 'cpa' } };
+
+  const valido = mapLegadoRowToCanonicalStub(row, { ...options, empresaId: 'cpa' });
+  assert.equal(valido.empresa_id, 'cpa');
+  assert.equal(Boolean(valido.quarentena), false);
+
+  for (const [registro, config] of [[row, { ...options, empresaId: '3z' }], [{ ...row, empresa_id: '3z' }, options]]) {
+    const divergente = mapLegadoRowToCanonicalStub(registro, config);
+    assert.equal(divergente.quarentena, true);
+    assert.ok(divergente.quarentena_motivos.includes('destino_incompativel_com_vinculo_grupo_cpa_historico'));
+  }
+});
