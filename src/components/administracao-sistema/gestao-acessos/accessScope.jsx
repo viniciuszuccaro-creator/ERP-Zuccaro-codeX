@@ -19,16 +19,14 @@ export function getAccessScope({ contexto, empresaAtual, grupoAtual, empresasDoG
 
 export function isUserInAccessScope(user, scope, contexto, empresaAtual) {
   const empresasVinculadas = normalizeEmpresaIds(user?.empresas_vinculadas);
-  const temMarcadorEscopo = Boolean(
-    user?.group_id || user?.grupo_id || user?.grupo_atual_id || user?.empresa_id || user?.empresa_atual_id || empresasVinculadas.length
-  );
-
-  if (!temMarcadorEscopo) return true;
+  if (!scope.contextoValido) return false;
 
   if (contexto === "grupo") {
     return user?.group_id === scope.groupId
       || user?.grupo_id === scope.groupId
       || user?.grupo_atual_id === scope.groupId
+      || scope.empresasIds.includes(user?.empresa_id)
+      || scope.empresasIds.includes(user?.empresa_atual_id)
       || empresasVinculadas.some((id) => scope.empresasIds.includes(id));
   }
 

@@ -7,6 +7,7 @@ import { base44 } from "@/api/base44Client";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
 import { useUser } from "@/components/lib/UserContext";
 import { useQuery } from "@tanstack/react-query";
+import { isUserInAccessScope } from "./accessScope";
 import SoDChecker from "@/components/administracao-sistema/gestao-acessos/SoDChecker";
 import UsuariosTab from "@/components/administracao-sistema/gestao-acessos/UsuariosTab";
 import { Shield, Users, BarChart3, AlertTriangle, CheckCircle2 } from "lucide-react";
@@ -128,6 +129,7 @@ export default function GestaoAcessosIndex() {
     queryKey: ['usuarios', scopeKey],
     queryFn: async () => {
       const rows = await base44.entities.User.list();
+      const scope = { contextoValido, groupId, empresasIds: empresasDoGrupo.map((e) => e.id).filter(Boolean) };
       let usuariosSemMarcadorEscopo = 0;
       const filtrados = rows.filter((u) => {
         const empresasVinculadas = normalizeEmpresaIds(u.empresas_vinculadas);
@@ -136,23 +138,14 @@ export default function GestaoAcessosIndex() {
         );
         if (!temMarcadorEscopo) {
           usuariosSemMarcadorEscopo += 1;
-          return true;
+          return false;
         }
-        if (contexto === 'grupo') {
-          const empresasIds = empresasDoGrupo.map((e) => e.id);
-          return u.group_id === groupId
-            || u.grupo_id === groupId
-            || u.grupo_atual_id === groupId
-            || empresasVinculadas.some((id) => empresasIds.includes(id));
-        }
-        return u.empresa_id === empresaAtual?.id
-          || u.empresa_atual_id === empresaAtual?.id
-          || empresasVinculadas.includes(empresaAtual?.id);
+        return isUserInAccessScope(u, scope, contexto, empresaAtual);
       });
       if (usuariosSemMarcadorEscopo > 0) {
         void auditarGestaoAcessos({
           acao: 'Alerta usuarios sem escopo',
-          descricao: 'Consulta de usuarios encontrou registros sem marcador multiempresa explicito. Fluxo preservado para revisao gradual.',
+          descricao: 'Consulta de usuarios encontrou registros sem marcador multiempresa explicito. Registros omitidos da consulta por escopo.',
           dadosNovos: {
             total_bruto: rows.length,
             total_no_escopo: filtrados.length,
@@ -164,7 +157,7 @@ export default function GestaoAcessosIndex() {
       }
       return filtrados;
     },
-    enabled: podeVer && scopeKey !== 'sem-contexto',
+    enabled: podeVer && contextoValido,
   });
   const { data: empresas = [] } = useQuery({
     queryKey: ['empresas-ga', scopeKey],

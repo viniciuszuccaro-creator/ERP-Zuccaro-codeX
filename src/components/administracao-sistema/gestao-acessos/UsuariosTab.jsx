@@ -12,6 +12,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Search, UserCog, Mail, Shield, Building2 } from "lucide-react";
 import GestaoUsuariosAvancada from "@/components/sistema/GestaoUsuariosAvancada";
 import usePermissions from "@/components/lib/usePermissions";
+import { isUserInAccessScope } from "./accessScope";
 import { toast } from "sonner";
 
 export default function UsuariosTab() {
@@ -87,29 +88,16 @@ export default function UsuariosTab() {
     }
   };
 
-  const usuarioNoEscopo = (u) => {
-    const empresasVinculadas = normalizeEmpresaIds(u.empresas_vinculadas);
-    const temMarcadorEscopo = Boolean(
-      u.group_id || u.grupo_id || u.grupo_atual_id || u.empresa_id || u.empresa_atual_id || empresasVinculadas.length
-    );
-    if (!temMarcadorEscopo) return true;
-    if (contexto === "grupo") {
-      const empresasIds = empresasDoGrupo.map((e) => e.id);
-      return u.group_id === grupoAtivoId
-        || u.grupo_id === grupoAtivoId
-        || u.grupo_atual_id === grupoAtivoId
-        || empresasVinculadas.some((id) => empresasIds.includes(id));
-    }
-    return u.empresa_id === empresaAtual?.id
-      || u.empresa_atual_id === empresaAtual?.id
-      || empresasVinculadas.includes(empresaAtual?.id);
-  };
-
   const { data: usuarios = [], isLoading: loadingUsers } = useQuery({
     queryKey: ["usuarios-gestao", scopeKey],
     queryFn: async () => {
       const rows = await base44.entities.User.list();
-      return rows.filter(usuarioNoEscopo);
+      const scope = {
+        contextoValido,
+        groupId: grupoAtivoId,
+        empresasIds: empresasDoGrupo.map((empresa) => empresa.id).filter(Boolean),
+      };
+      return rows.filter((usuario) => isUserInAccessScope(usuario, scope, contexto, empresaAtual));
     },
     enabled: contextoValido,
   });
