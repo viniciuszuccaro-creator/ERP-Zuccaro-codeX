@@ -47,3 +47,44 @@ node scripts/vps/hml-runtime-switch-cli.mjs preflight /caminho/privado/plano.jso
 Substitua `preflight` por `switch` ou `rollback` somente para a operação
 autorizada no recibo da janela. O comando imprime o estado e o SHA verificado,
 ou um código de falha sanitizado com saída diferente de zero.
+
+## Adaptador Linux versionado
+
+O adaptador `hml-linux-runtime-adapter.mjs` lê o perfil privado indicado por
+`ERP_HML_LINUX_PROFILE`. Use um arquivo regular, de propriedade do operador
+e com modo `0600`. A HML fornece o perfil aprovado com estes campos:
+
+- `identity` contém `environment` igual a `TESTE`, `targetId`, `hostname` e
+  `machineIdDigest`. O digest é o SHA-256 do conteúdo de `/etc/machine-id`
+  sem a quebra de linha, conferido no canal administrativo.
+- `origin` é a origem HTTPS do proxy TESTE ou HTTP em loopback. O adaptador
+  consulta `/api/v1/meta`, `/.well-known/erp-version.json`, `/health` e
+  `/ready`. A versão da API vem de `config.version` e o banco de
+  `database` igual a `ok`.
+- `network` e `containers.api` / `containers.web` identificam a rede e os
+  contêineres locais. Docker é consultado pelo socket Unix local.
+- `candidateTar`, `rollbackZip` e `capacityPlan` apontam aos artefatos e
+  aos orçamentos privados de extração, aplicação, backup e retorno.
+- `lockPath` é o diretório de trava exclusivo da operação, em área privada
+  do host. `restorationReceipt` e `rollbackReceipt` são arquivos JSON
+  privados produzidos e conferidos pelo operador autorizado.
+- `commands.activate.api`, `commands.activate.web`, `commands.restore.api`
+  e `commands.restore.web` apontam a executáveis revisados. Cada entrada
+  contém `executable` absoluto, `args` e `sha256`. Os executáveis recebem
+  `ERP_HML_EXPECTED_SHA` e `ERP_HML_ALIASES_JSON` e devem aplicar somente o
+  serviço indicado. O adaptador chama os executáveis diretamente e confere
+  novamente os serviços pelo proxy.
+
+No host, use Node.js compatível com o projeto, Docker CLI, tar e unzip.
+Comece pelo pré-voo e valide os volumes reais. O módulo faz extração temporária
+para conferência de artefatos e preserva os serviços nesse modo.
+
+```sh
+ERP_HML_LINUX_PROFILE=/caminho/privado/perfil-teste.json \
+  node scripts/vps/hml-runtime-switch-cli.mjs preflight \
+  /caminho/privado/plano.json "$PWD/scripts/vps/hml-linux-runtime-adapter.mjs"
+```
+
+Aprovação do perfil, revisão dos executáveis, recibos reais e ensaio no
+destino são requisitos da operação. O teste sintético injeta sondas e
+comandos simulados para verificar as decisões do adaptador.
