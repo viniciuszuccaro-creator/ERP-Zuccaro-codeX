@@ -6,7 +6,11 @@ import RelatorioPermissoes from "@/components/sistema/RelatorioPermissoes";
 import { base44 } from "@/api/base44Client";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
 import { useUser } from "@/components/lib/UserContext";
-import { useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { accessMembershipApi } from "@/api/accessMembershipHttp";
+import { readErpHttpSession } from "@/api/erpHttpSession";
+import { resolveErpBackendMode } from "@/api/runtimeBackend";
+import { Button } from "@/components/ui/button";
 import { perfilNoEscopo } from "@/components/sistema/central-perfis-acesso/rbacScopeUtils";
 import { isUserInAccessScope } from "./accessScope";
 import SoDChecker from "@/components/administracao-sistema/gestao-acessos/SoDChecker";
@@ -33,6 +37,22 @@ export default function GestaoAcessosIndex() {
     grupoAtivoId: groupId,
     empresaAtivaId: empresaAtual?.id,
     empresasGrupoIds: empresasDoGrupo.map((empresa) => empresa.id).filter(Boolean),
+  });
+
+  const vinculosViaApi = resolveErpBackendMode() === 'http'
+    && import.meta.env.VITE_ERP_HTTP_ACCESS_MEMBERSHIPS === 'true';
+  const empresaId = contexto === 'grupo' ? null : empresaAtual?.id;
+  const actorId = vinculosViaApi ? readErpHttpSession()?.actorId : null;
+  const vinculos = useInfiniteQuery({
+    queryKey: ['vinculos-acesso-http', groupId, empresaId, actorId],
+    initialPageParam: undefined,
+    enabled: vinculosViaApi && podeVer && contextoValido && tab === 'usuarios' && !!actorId,
+    queryFn: ({ pageParam, signal }) => accessMembershipApi({
+      groupId, empresaId, actorId, after: pageParam, signal,
+    }),
+    getNextPageParam: (page) => page.meta.nextCursor ?? undefined,
+    gcTime: 0,
+    retry: false,
   });
 
   const getDadosContexto = () => ({
@@ -268,7 +288,40 @@ export default function GestaoAcessosIndex() {
 
         <TabsContent value="usuarios" className="mt-3 w-full flex-1 min-h-0 overflow-auto">
           <div className="w-full h-full">
-            <UsuariosTab />
+            {vinculosViaApi ? (
+              <section className="space-y-3 p-3">
+                <h3 className="font-semibold">Vínculos de acesso</h3>
+                {(!contextoValido || !actorId) && <p>Selecione um contexto com sessão ativa.</p>}
+                {vinculos.isLoading && <p>Carregando vínculos…</p>}
+                {vinculos.isError && <p role="alert">Não foi possível consultar os vínculos neste contexto.</p>}
+                {vinculos.isSuccess && (
+                  <>
+                    {!vinculos.data.pages[0].data.length && <p>Nenhum vínculo encontrado.</p>}
+                    <ul className="divide-y">
+                      {vinculos.data.pages.flatMap((page) => page.data).map((vinculo) => (
+                        <li key={vinculo.id} className="py-2 text-sm">
+                          <span className="font-medium">{vinculo.full_name || 'Usuário sem nome'}</span>
+                          <span className="ml-2">{vinculo.role} · {vinculo.ativo ? 'Ativo' : 'Inativo'}</span>
+                          <span className="ml-2">
+                            {vinculo.empresa_id
+                              ? empresasDoGrupo.find((empresa) => empresa.id === vinculo.empresa_id)?.nome_fantasia
+                                || (vinculo.empresa_id === empresaId ? empresaAtual?.nome_fantasia : null)
+                                || vinculo.empresa_id
+                              : 'Grupo'}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                    {vinculos.hasNextPage && (
+                      <Button variant="outline" disabled={vinculos.isFetchingNextPage}
+                        onClick={() => vinculos.fetchNextPage()}>
+                        {vinculos.isFetchingNextPage ? 'Carregando…' : 'Carregar mais'}
+                      </Button>
+                    )}
+                  </>
+                )}
+              </section>
+            ) : <UsuariosTab />}
           </div>
         </TabsContent>
 
