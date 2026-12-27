@@ -49,7 +49,8 @@ export async function executeRuntimeSwitch(operation, plan, host) {
     ]));
 
     async function rollback() {
-      verifyTarget(plan, await host.inspect());
+      // Identity must remain observable when runtime probes are unavailable.
+      verifyTarget(plan, await host.inspectIdentity());
       // Attempt both components even when the first restore fails.
       const errors = [];
       for (const service of services) {
@@ -108,3 +109,4 @@ export async function executeRuntimeSwitch(operation, plan, host) {
 
   return operation === 'preflight' ? run() : host.withLock(run);
 }
+
