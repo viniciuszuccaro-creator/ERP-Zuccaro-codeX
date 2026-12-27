@@ -112,15 +112,21 @@ test('access membership reads enforce company scope, permission and pagination',
 
   activeCompany = company;
   activeActor = actor;
-  const inactivate = (targetId: string) => fetch(endpoint + '/' + targetId + '/inativacao', {
+  const readVersion = async (targetId: string) => {
+    const { rows } = await pg.query<{ version: string }>(
+      'SELECT extract(epoch FROM updated_at)::text AS version FROM profiles WHERE id = $1', [targetId]);
+    return rows[0].version;
+  };
+  const inactivate = async (targetId: string, expectedVersion?: string) => fetch(endpoint + '/' + targetId + '/inativacao', {
     method: 'POST',
     headers: { ...headers, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ reason: 'Revisão periódica' }),
+    body: JSON.stringify({ reason: 'Revisão periódica', expectedVersion: expectedVersion ?? await readVersion(targetId) }),
   });
   assert.equal((await inactivate(id(12))).status, 404);
   assert.equal((await inactivate(actor)).status, 403);
   assert.equal((await inactivate(id(15))).status, 404);
 
+  assert.equal((await inactivate(id(14), '0')).status, 409);
   assert.equal((await inactivate(id(14))).status, 503);
   assert.deepEqual((await pg.query('SELECT ativo FROM profiles WHERE id = $1', [id(14)])).rows, [{ ativo: true }]);
   await pg.exec('ALTER TABLE audit_logs DROP CONSTRAINT audit_logs_action_check');
@@ -162,10 +168,10 @@ test('access membership reads enforce company scope, permission and pagination',
     return data.find((row: { id: string }) => row.id === id(14)).elegivelParaReativacao;
   };
   assert.equal(await canRestore(), true);
-  const restore = () => fetch(endpoint + '/' + id(14) + '/reativacao', {
+  const restore = async () => fetch(endpoint + '/' + id(14) + '/reativacao', {
     method: 'POST',
     headers: { ...headers, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ reason: 'Revisão concluída' }),
+    body: JSON.stringify({ reason: 'Revisão concluída', expectedVersion: await readVersion(id(14)) }),
   });
   assert.equal((await restore()).status, 204);
   assert.equal((await restore()).status, 204);

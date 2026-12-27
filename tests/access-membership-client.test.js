@@ -49,15 +49,16 @@ test('inactivation sends the justification only for the matching company session
   globalThis.window = browser;
   t.after(() => { delete globalThis.window; });
   const reason = 'Revisão periódica';
+  const expectedVersion = '1700000000.000000';
   const fetchMock = t.mock.method(globalThis, 'fetch', async (url, options) => {
     assert.equal(new URL(url).pathname, `/api/v1/gestao-acessos/vinculos/${id(4)}/inativacao`);
     assert.equal(options.method, 'POST');
     assert.equal(options.headers['X-Empresa-Id'], scope.empresaId);
-    assert.deepEqual(JSON.parse(options.body), { reason });
+    assert.deepEqual(JSON.parse(options.body), { reason, expectedVersion });
     return new Response(null, { status: 204 });
   });
-  await assert.rejects(inactivateAccessMembership({ ...scope, empresaId: id(5), id: id(4), reason }), /Contexto de acesso alterado/);
+  await assert.rejects(inactivateAccessMembership({ ...scope, empresaId: id(5), id: id(4), reason, expectedVersion }), /Contexto de acesso alterado/);
   assert.equal(fetchMock.mock.callCount(), 0);
-  await inactivateAccessMembership({ ...scope, id: id(4), reason });
+  await inactivateAccessMembership({ ...scope, id: id(4), reason, expectedVersion });
   assert.equal(fetchMock.mock.callCount(), 1);
 });

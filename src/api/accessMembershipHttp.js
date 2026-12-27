@@ -23,12 +23,12 @@ export async function accessMembershipApi(input) {
   return page;
 }
 
-/** @param {{groupId: string, empresaId: string, actorId: string, id: string, reason: string}} input */
+/** @param {{groupId: string, empresaId: string, actorId: string, id: string, reason: string, expectedVersion: string}} input */
 export async function inactivateAccessMembership(input) {
   return changeAccessMembershipStatus(input, 'inativacao');
 }
 
-/** @param {{groupId: string, empresaId: string, actorId: string, id: string, reason: string}} input */
+/** @param {{groupId: string, empresaId: string, actorId: string, id: string, reason: string, expectedVersion: string}} input */
 export async function restoreAccessMembership(input) {
   return changeAccessMembershipStatus(input, 'reativacao');
 }
@@ -37,7 +37,7 @@ async function changeAccessMembershipStatus(input, route) {
   return requestMembership(input, `/${encodeURIComponent(input.id)}/${route}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ reason: input.reason }),
+    body: JSON.stringify({ reason: input.reason, expectedVersion: input.expectedVersion }),
   }, async response => {
     if (response.status !== 204) throw new Error('Resposta de alteração de vínculo inválida.');
   });

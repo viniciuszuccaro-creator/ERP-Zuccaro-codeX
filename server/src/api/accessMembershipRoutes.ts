@@ -11,7 +11,10 @@ const querySchema = z.object({
   limit: z.string().regex(/^\d{1,3}$/).transform(Number).pipe(z.number().int().min(1).max(100)).optional(),
 });
 
-const statusChangeSchema = z.object({ reason: z.string().trim().min(1).max(500) }).strict();
+const statusChangeSchema = z.object({
+  reason: z.string().trim().min(1).max(500),
+  expectedVersion: z.string().regex(/^-?\d{1,18}(?:\.\d{1,6})?$/),
+}).strict();
 
 const accessSection = ['Controle de Acesso'] as const;
 
@@ -49,8 +52,9 @@ export function mountAccessMembershipRoutes(app: Express, db: DbClient, rbac: Rb
         }, 'Sistema', accessSection, 'visualizar', { executor });
 
         const limit = pagination.data.limit ?? 50;
-        const { rows } = await executor.query<{ id: string; empresa_id: string | null; role: string; ativo: boolean; permissoes: PermissionTree | null; reativacao_comprovada: boolean | null }>(
+        const { rows } = await executor.query<{ id: string; empresa_id: string | null; role: string; ativo: boolean; permissoes: PermissionTree | null; version: string; reativacao_comprovada: boolean | null }>(
           `SELECT id, group_id, empresa_id, full_name, role, ativo, permissoes,
+                  extract(epoch FROM p.updated_at)::text AS version,
                   CASE WHEN ativo IS FALSE AND empresa_id = $2 THEN (
                     SELECT a.action = 'inactivate'
                       AND a.after_data->>'version' = extract(epoch FROM p.updated_at)::text
@@ -181,6 +185,9 @@ export function mountAccessMembershipRoutes(app: Express, db: DbClient, rbac: Rb
             throw new AppError(403, 'MEMBERSHIP_PROTECTED', 'Membership is protected');
           }
           if (target.ativo === active) return;
+          if (target.version !== command.data.expectedVersion) {
+            throw new AppError(409, 'MEMBERSHIP_VERSION_CONFLICT', 'Membership changed since it was read');
+          }
           const membershipId = id.data.toLowerCase();
           if (active) {
             const { rows: [lastChange] } = await executor.query<{ action: string; version: string | null }>(
