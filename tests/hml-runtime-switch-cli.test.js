@@ -20,7 +20,7 @@ test('CLI Linux valida o plano privado e recusa troca sem restauração', {
     candidateSha: 'aabbdf099c369b47f3e1ee7cc272c5c064fe03b9',
     rollbackSha: '283178ab0b7eafb0609ebc630be11601546eaa0a',
     candidateDigest: 'b849388fd3121c0ecaaf470fbe8bf5889d4b26f623d8b53022ffc1fbc0c043dc',
-    rollbackDigest: 'a'.repeat(64),
+    rollbackDigest: '2edeb2bfee7f384d2ca757c2fb5124bae1f31b7b08a15e0ffe12e9398e999aa5',
     aliases: { api: ['erp-api'], web: ['erp-web'] },
   };
   writeFileSync(planPath, JSON.stringify(plan), { mode: 0o600 });
