@@ -22,6 +22,7 @@ const grantablePermissionTree = z.object({
 }).passthrough();
 
 const accessSection = ['Controle de Acesso'] as const;
+const readAccessPermission = 'Sistema.Controle de Acesso.visualizar';
 
 function isProtectedMembership(role: string, permissions: PermissionTree | null) {
   return role !== 'user' ||
@@ -54,7 +55,7 @@ export function mountAccessMembershipRoutes(app: Express, db: DbClient, rbac: Rb
         }, 'Sistema', accessSection, 'visualizar', { executor });
 
         const limit = pagination.data.limit ?? 50;
-        const { rows } = await executor.query<{ id: string; empresa_id: string | null; role: string; ativo: boolean; permissoes: PermissionTree | null; version: string; reativacao_comprovada: boolean | null }>(
+        const { rows } = await executor.query<{ id: string; empresa_id: string | null; role: string; ativo: boolean; permissoes: PermissionTree | null; version: string; reativacao_comprovada: boolean | null; concessao_comprovada: boolean | null }>(
           `SELECT id, group_id, empresa_id, full_name, role, ativo, permissoes,
                   extract(epoch FROM p.updated_at)::text AS version,
                   CASE WHEN ativo IS FALSE AND empresa_id = $2 THEN (
@@ -65,21 +66,36 @@ export function mountAccessMembershipRoutes(app: Express, db: DbClient, rbac: Rb
                       AND a.group_id = p.group_id AND a.empresa_id = p.empresa_id
                     ORDER BY a.created_at DESC, a.id DESC
                     LIMIT 1
-                  ) ELSE false END AS reativacao_comprovada
+                  ) ELSE false END AS reativacao_comprovada,
+                  CASE WHEN ativo IS TRUE AND empresa_id = $2 THEN (
+                    SELECT a.action = 'link'
+                      AND a.after_data->>'version' = extract(epoch FROM p.updated_at)::text
+                    FROM audit_logs a
+                    WHERE a.entity = 'VinculoAcesso' AND a.entity_id = p.id::text
+                      AND a.group_id = p.group_id AND a.empresa_id = p.empresa_id
+                      AND a.after_data->>'permission' = $5
+                    ORDER BY a.created_at DESC, a.id DESC
+                    LIMIT 1
+                  ) ELSE false END AS concessao_comprovada
            FROM profiles p
            WHERE ${membershipScope}
              AND ($3::uuid IS NULL OR id > $3)
            ORDER BY id
            LIMIT $4`,
-          [groupId, empresaId, pagination.data.after ?? null, limit + 1],
+          [groupId, empresaId, pagination.data.after ?? null, limit + 1, readAccessPermission],
         );
 
         const overview = pagination.data.after ? {} : await readAccessMembershipOverview(executor, { groupId, empresaId });
-        const data = rows.slice(0, limit).map(({ permissoes, reativacao_comprovada, ...membership }) => {
+        const data = rows.slice(0, limit).map(({ permissoes, reativacao_comprovada, concessao_comprovada, ...membership }) => {
           const elegivel = Boolean(empresaId && membership.empresa_id === empresaId &&
             membership.id !== req.actorId && !isProtectedMembership(membership.role, permissoes));
+          const podeAlterarLeitura = elegivel && membership.ativo === true
+            && grantablePermissionTree.safeParse(permissoes ?? {}).success;
+          const temLeitura = permissionTreeAllows(permissoes ?? {}, 'Sistema', accessSection, 'visualizar');
           return {
             ...membership,
+            elegivelParaConcederLeitura: podeAlterarLeitura && !temLeitura,
+            elegivelParaRevogarLeitura: podeAlterarLeitura && temLeitura && concessao_comprovada === true,
             elegivelParaInativacao: elegivel && membership.ativo === true,
             elegivelParaReativacao: elegivel && membership.ativo === false && reativacao_comprovada === true,
             temPermissaoEditarAcessos: membership.ativo === true && permissoes !== null
@@ -272,7 +288,7 @@ export function mountAccessMembershipRoutes(app: Express, db: DbClient, rbac: Rb
             throw new AppError(409, 'MEMBERSHIP_VERSION_CONFLICT', 'Membership changed since it was read');
           }
 
-          const permission = 'Sistema.Controle de Acesso.visualizar';
+          const permission = readAccessPermission;
           if (!grant) {
             const { rows: [lastChange] } = await executor.query<{ action: string; version: string | null }>(
               `SELECT action, after_data->>'version' AS version FROM audit_logs

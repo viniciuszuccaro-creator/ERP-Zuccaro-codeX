@@ -285,6 +285,13 @@ test('access membership changes, history and AI review enforce company scope', a
      VALUES ($1, $2, $3, 'Grantee', 'user', true, $4::jsonb)`,
     [grantee, group, company, JSON.stringify(originalPermissions)],
   );
+  const readGrantee = async () => {
+    const response = await fetch(endpoint, { headers });
+    const { data } = await response.json();
+    return data.find((row: { id: string }) => row.id === grantee);
+  };
+  assert.equal((await readGrantee()).elegivelParaConcederLeitura, true);
+  assert.equal((await readGrantee()).elegivelParaRevogarLeitura, false);
   const grant = async (target: string, expectedVersion?: string) => fetch(endpoint + '/' + target + '/concessao-leitura', {
     method: 'POST',
     headers: { ...headers, 'Content-Type': 'application/json' },
@@ -314,6 +321,8 @@ test('access membership changes, history and AI review enforce company scope', a
   assert.equal(grants.rows[0].after_data.permission, 'Sistema.Controle de Acesso.visualizar');
   assert.equal(grants.rows[0].after_data.reason, 'Revisão de acesso');
 
+  assert.equal((await readGrantee()).elegivelParaConcederLeitura, false);
+  assert.equal((await readGrantee()).elegivelParaRevogarLeitura, true);
   const revokeRead = async (target: string, expectedVersion?: string) => fetch(endpoint + '/' + target + '/revogacao-leitura', {
     method: 'POST',
     headers: { ...headers, 'Content-Type': 'application/json' },
@@ -340,6 +349,7 @@ test('access membership changes, history and AI review enforce company scope', a
 
   assert.equal((await grant(grantee)).status, 204);
   await pg.query("UPDATE profiles SET updated_at = updated_at + interval '1 second' WHERE id = $1", [grantee]);
+  assert.equal((await readGrantee()).elegivelParaRevogarLeitura, false);
   assert.equal((await revokeRead(grantee)).status, 409);
   assert.deepEqual(await granteePermissions(), { ...originalPermissions, Sistema: { 'Controle de Acesso': ['visualizar'] } });
 

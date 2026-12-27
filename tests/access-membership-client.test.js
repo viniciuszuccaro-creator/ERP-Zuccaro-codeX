@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { accessMembershipApi, inactivateAccessMembership, readAccessMembershipHistory, explainAccessReview } from '../src/api/accessMembershipHttp.js';
+import { accessMembershipApi, inactivateAccessMembership, readAccessMembershipHistory, explainAccessReview, grantAccessMembershipRead, revokeAccessMembershipRead } from '../src/api/accessMembershipHttp.js';
 import { HTTP_CONTEXT_CHANGED } from '../src/api/erpHttpSession.js';
 
 test('membership read rejects a response after leaving and returning to the same company', async t => {
@@ -99,4 +99,25 @@ test('access review sends an empty request to the dedicated route and rejects a 
   assert.equal(await explainAccessReview(scope), 'Revise os vínculos administrativos.');
   contextChanged = true;
   await assert.rejects(explainAccessReview(scope), /Contexto de acesso alterado/);
+});
+
+test('grant and revoke use distinct audited routes with the expected membership version', async t => {
+  const id = n => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+  const scope = { actorId: id(1), groupId: id(2), empresaId: id(3), token: 'fixture-token' };
+  const input = { ...scope, id: id(4), reason: 'Revisão', expectedVersion: '1700000000.000001' };
+  const browser = new EventTarget();
+  browser.localStorage = { getItem: key => key === 'erp_runtime_scope' ? JSON.stringify(scope) : null };
+  globalThis.window = browser;
+  t.after(() => { delete globalThis.window; });
+  const paths = [];
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    paths.push(new URL(url).pathname);
+    assert.equal(options.method, 'POST');
+    assert.deepEqual(JSON.parse(options.body), { reason: input.reason, expectedVersion: input.expectedVersion });
+    return new Response(null, { status: 204 });
+  });
+  await grantAccessMembershipRead(input);
+  await revokeAccessMembershipRead(input);
+  const base = `/api/v1/gestao-acessos/vinculos/${input.id}`;
+  assert.deepEqual(paths, [base + '/concessao-leitura', base + '/revogacao-leitura']);
 });

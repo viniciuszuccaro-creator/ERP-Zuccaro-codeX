@@ -27,15 +27,25 @@ export async function accessMembershipApi(input) {
 
 /** @param {{groupId: string, empresaId: string, actorId: string, id: string, reason: string, expectedVersion: string}} input */
 export async function inactivateAccessMembership(input) {
-  return changeAccessMembershipStatus(input, 'inativacao');
+  return changeAccessMembership(input, 'inativacao');
 }
 
 /** @param {{groupId: string, empresaId: string, actorId: string, id: string, reason: string, expectedVersion: string}} input */
 export async function restoreAccessMembership(input) {
-  return changeAccessMembershipStatus(input, 'reativacao');
+  return changeAccessMembership(input, 'reativacao');
 }
 
-async function changeAccessMembershipStatus(input, route) {
+/** @param {{groupId: string, empresaId: string, actorId: string, id: string, reason: string, expectedVersion: string}} input */
+export async function grantAccessMembershipRead(input) {
+  return changeAccessMembership(input, 'concessao-leitura');
+}
+
+/** @param {{groupId: string, empresaId: string, actorId: string, id: string, reason: string, expectedVersion: string}} input */
+export async function revokeAccessMembershipRead(input) {
+  return changeAccessMembership(input, 'revogacao-leitura');
+}
+
+async function changeAccessMembership(input, route) {
   return requestAccessApi(input, `${membershipsPath}/${encodeURIComponent(input.id)}/${route}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

@@ -58,6 +58,10 @@ export default function GestaoAcessosIndex() {
     && hasPermission('Sistema', ['Controle de Acesso'], 'inativar');
   const podeReativarVinculos = podeConsultarVinculos && !!empresaId
     && hasPermission('Sistema', ['Controle de Acesso'], 'restaurar');
+  const podeConcederLeitura = podeConsultarVinculos && !!empresaId
+    && hasPermission('Sistema', ['Controle de Acesso'], 'criar');
+  const podeRevogarLeitura = podeConsultarVinculos && !!empresaId
+    && hasPermission('Sistema', ['Controle de Acesso'], 'revogar');
   const vinculos = useInfiniteQuery({
     queryKey: ['vinculos-acesso-http', groupId, empresaId, actorId],
     initialPageParam: undefined,
@@ -339,7 +343,14 @@ export default function GestaoAcessosIndex() {
                           )}
                           {((podeInativarVinculos && vinculo.elegivelParaInativacao === true) ||
                             (podeReativarVinculos && vinculo.elegivelParaReativacao === true)) && (
-                            <AlterarStatusVinculoForm key={String(vinculo.ativo)} vinculo={vinculo} groupId={groupId} empresaId={empresaId}
+                            <AlterarStatusVinculoForm key={String(vinculo.ativo)} action={vinculo.ativo ? "inativar" : "restaurar"} vinculo={vinculo} groupId={groupId} empresaId={empresaId}
+                              actorId={actorId} onChanged={() => vinculos.refetch()} />
+                          )}
+                          {((podeConcederLeitura && vinculo.elegivelParaConcederLeitura === true) ||
+                            (podeRevogarLeitura && vinculo.elegivelParaRevogarLeitura === true)) && (
+                            <AlterarStatusVinculoForm key={vinculo.elegivelParaRevogarLeitura ? "revogar-leitura" : "conceder-leitura"}
+                              action={vinculo.elegivelParaRevogarLeitura ? "revogar" : "conceder"}
+                              vinculo={vinculo} groupId={groupId} empresaId={empresaId}
                               actorId={actorId} onChanged={() => vinculos.refetch()} />
                           )}
                           <AccessMembershipHistory id={vinculo.id} version={vinculo.version} groupId={groupId} empresaId={empresaId} actorId={actorId} />
