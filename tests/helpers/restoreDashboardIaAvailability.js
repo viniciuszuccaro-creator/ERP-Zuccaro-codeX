@@ -97,7 +97,7 @@ const reviewedBlocks = [
                       return (`],
   [`          {/* Estoque Crítico */}
           {canSeeEstoque && (
-          <WidgetEstoqueCritico 
+          <WidgetEstoqueCritico${" "}
             preds14Count={Array.isArray(previsoesIA?.previsoes)
               ? previsoesIA.previsoes.filter(p => p.risco_ruptura && p.risco_ruptura !== 'baixo').length
               : null}
@@ -109,7 +109,7 @@ const reviewedBlocks = [
           />`,
    `          {/* Estoque Crítico */}
           {canSeeEstoque && (
-          <WidgetEstoqueCritico 
+          <WidgetEstoqueCritico${" "}
             preds14Count={(previsoesIA?.previsoes || []).filter(p => p.risco_ruptura && p.risco_ruptura !== 'baixo').length}
             preds30Count={(previsoesIA30?.previsoes || []).filter(p => p.risco_ruptura && p.risco_ruptura !== 'baixo').length}
             count={produtosBaixoEstoque}
