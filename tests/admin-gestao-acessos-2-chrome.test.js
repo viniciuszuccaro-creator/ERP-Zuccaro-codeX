@@ -57,6 +57,7 @@ test('gestao-acessos parte 2 renderiza em Chrome real', async () => {
           }
           return new Promise(resolve => {
             setTimeout(() => {
+              scope.dataset.loadingAnnouncement = scope.querySelector('p[role="status"]')?.textContent;
               save(companyB);
               window.dispatchEvent(new Event(HTTP_CONTEXT_CHANGED));
               setEmpresaId(companyB);
@@ -146,6 +147,7 @@ test('gestao-acessos parte 2 renderiza em Chrome real', async () => {
     assert.match(stdout, /Governança de Acessos/);
     assert.match(stdout, /Checklist do Plano de Melhoria/);
     assert.match(stdout, /Roadmap de Maturidade de Acessos/);
+    assert.match(stdout, /data-loading-announcement="Gerando explicação por IA…"/);
     assert.match(stdout, /data-previous-aborted="true"/);
     assert.match(stdout, /Resumo do novo contexto sintético/);
     assert.doesNotMatch(stdout, /Resumo atrasado do contexto anterior/);
