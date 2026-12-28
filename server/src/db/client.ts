@@ -125,7 +125,14 @@ export function createPoolDbClient(pool: Pool): DbClient {
         client.release(discard);
       }
     },
-    async checkConnection() { const result = await pool.query('SELECT 1 AS ok'); return result.rows[0]?.ok === 1; },
+    async checkConnection() {
+      try {
+        const result = await pool.query('SELECT 1 AS ok');
+        return result.rows[0]?.ok === 1;
+      } catch {
+        return false;
+      }
+    },
     async end() { await pool.end(); },
   };
   return api;
@@ -142,6 +149,9 @@ export function createDbClient(config: AppConfig): DbClient {
     idleTimeoutMillis: 30_000,
     connectionTimeoutMillis: 5_000,
   });
+
+  // pg emits errors for idle clients outside the request that used the connection.
+  pool.on('error', () => console.warn('[erp-api] PostgreSQL idle connection lost'));
 
   return createPoolDbClient(pool);
 }

@@ -24,6 +24,28 @@ function fixture(failRollback = false) {
   } as unknown as Pool;
   return { db: createPoolDbClient(pool), events, releases };
 }
+test('idle pool errors are handled without logging private connection details', async t => {
+  const warn = t.mock.method(console, 'warn', () => {});
+  const config = loadConfig({
+    NODE_ENV: 'test', ERP_ENV: 'dev', DATABASE_URL: 'postgres://postgres:fixture@127.0.0.1/erp_test',
+  });
+  const db = createDbClient(config);
+  try {
+    assert.ok(db.pool);
+    db.pool.emit('error', new Error('synthetic private connection details'));
+    assert.deepEqual(warn.mock.calls.map(call => call.arguments), [
+      ['[erp-api] PostgreSQL idle connection lost'],
+    ]);
+  } finally {
+    await db.end();
+  }
+});
+
+test('database readiness reports unavailable when the pool query rejects', async () => {
+  const pool = { query: async () => { throw new Error('connection refused'); } } as unknown as Pool;
+  assert.equal(await createPoolDbClient(pool).checkConnection(), false);
+});
+
 test('Tenant context: bootstrap raw, scoped queries isolated and immutable', async () => {
   const { db, events } = fixture();
   await db.query('BOOTSTRAP');
