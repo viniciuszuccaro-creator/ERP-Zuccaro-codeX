@@ -424,6 +424,9 @@ test('access membership changes, history and AI review enforce company scope', a
     await assert.rejects(provisionCompanyMembership(db, guard, context, true, { ...input, destinationId: id(99) }), /Eligible membership/);
     await assert.rejects(provisionCompanyMembership(db, guard, context, true, { ...input, expectedVersion: '0' }), /Membership changed/);
 
+    await pg.query(`UPDATE profiles SET permissoes = '{"*":["visualizar","criar"]}' WHERE id = $1`, [groupActor]);
+    await assert.rejects(provisionCompanyMembership(db, guard, context, true, input), { code: 'PERMISSION_DENIED' });
+    await pg.query(`UPDATE profiles SET permissoes = '{"Sistema":{"Controle de Acesso":["visualizar","criar"]}}' WHERE id = $1`, [groupActor]);
     await assert.rejects(provisionCompanyMembership(db, guard, context, true, input), /Membership schema is not ready/);
     assert.equal((await pg.query('SELECT id FROM profiles WHERE auth_user_id = $1', [identity])).rows.length, 1);
     await pg.exec(await readFile(new URL('../schema-candidates/profile_identity_multiempresa.sql', import.meta.url), 'utf8'));
