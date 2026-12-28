@@ -8,8 +8,8 @@ import { pathToFileURL } from 'node:url';
 import { fileManifest } from './package-hml-runtime.mjs';
 
 const candidate = {
-  sha: 'aabbdf099c369b47f3e1ee7cc272c5c064fe03b9',
-  archiveSha256: 'b849388fd3121c0ecaaf470fbe8bf5889d4b26f623d8b53022ffc1fbc0c043dc',
+  sha: '62352d04fd381681a9f9814dbc44fb14906cc41a',
+  archiveSha256: '8570e756f57c672df8c5dd3e68b426907df22469d00ffe30f155ee5af4495619',
 };
 
 const rollback = {
@@ -63,8 +63,8 @@ export async function withVerifiedRuntimePair(candidateTar, rollbackZip, inspect
     return await inspect({
       status: 'PACKAGE_PAIR_VERIFIED',
       temporaryArchiveBytes: fs.statSync(candidateCopy).size + fs.statSync(rollbackCopy).size + bytes.length,
-      candidate: inspectRuntime(candidateCopy, path.join(workspace, 'candidate'), candidate.sha),
-      rollback: inspectRuntime(rollbackTar, path.join(workspace, 'rollback'), rollback.sha),
+      candidate: { ...inspectRuntime(candidateCopy, path.join(workspace, 'candidate'), candidate.sha), archiveSha256: candidate.archiveSha256 },
+      rollback: { ...inspectRuntime(rollbackTar, path.join(workspace, 'rollback'), rollback.sha), archiveSha256: rollback.archiveSha256 },
     }, workspace);
   } finally {
     fs.rmSync(workspace, { recursive: true, force: true });
