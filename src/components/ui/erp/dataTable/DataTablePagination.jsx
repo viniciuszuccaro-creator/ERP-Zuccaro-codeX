@@ -11,6 +11,7 @@ export default function DataTablePagination({ page = 1, totalPages = 1, totalIte
       </div>
       <div className="flex items-center gap-2">
         <select
+          aria-label="Itens por página"
           className="h-8 border rounded-sm px-2"
           value={pageSize}
           onChange={(e) => onPageSizeChange && onPageSizeChange(Number(e.target.value))}

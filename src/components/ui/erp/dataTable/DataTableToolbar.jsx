@@ -46,7 +46,8 @@ export default function DataTableToolbar({
           value={globalSearchValue}
           onChange={(e) => onGlobalSearchChange && onGlobalSearchChange(e.target.value)}
           className="h-8 w-full sm:w-64 border rounded-sm px-2 text-sm"
-          placeholder="Busca global..."
+          aria-label="Busca global"
+          placeholder="Busca global…"
         />
       )}
     </div>
