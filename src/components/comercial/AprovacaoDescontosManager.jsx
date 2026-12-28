@@ -97,7 +97,7 @@ function AprovacaoDescontosManager({ windowMode = false, empresaId = null }) {
         data_hora: new Date().toISOString()
       });
     } catch (error) {
-      console.error('[AprovacaoDescontosManager] Falha ao auditar acao', error);
+      console.error('[AprovacaoDescontosManager] Falha ao auditar ação', error);
     }
   };
 
@@ -113,12 +113,12 @@ function AprovacaoDescontosManager({ windowMode = false, empresaId = null }) {
     mutationFn: async ({ pedidoId, dados }) => {
       if (!contextoValido || !podeEditarAprovacoes) {
         await auditAprovacaoLegacy({
-          acao: "Aprovacao bloqueada",
+          acao: "Aprovação bloqueada",
           descricao: "Bloqueio ao aprovar desconto no componente legacy",
           sucesso: false,
           detalhes: { pedido_id: pedidoId, motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada" }
         });
-        throw new Error("Sem contexto ou permissao para aprovar pedido.");
+        throw new Error("Sem contexto ou permissão para aprovar pedido.");
       }
 
       const pedido = pedidos.find((p) => p.id === pedidoId) || null;
@@ -192,7 +192,7 @@ function AprovacaoDescontosManager({ windowMode = false, empresaId = null }) {
           sucesso: false,
           detalhes: { pedido_id: pedidoId, motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada" }
         });
-        throw new Error("Sem contexto ou permissao para negar pedido.");
+        throw new Error("Sem contexto ou permissão para negar pedido.");
       }
 
       const pedido = pedidos.find((p) => p.id === pedidoId) || null;
@@ -363,7 +363,7 @@ function AprovacaoDescontosManager({ windowMode = false, empresaId = null }) {
           </CardTitle>
         </CardHeader>
         <CardContent className="p-0">
-          <Table>
+          <Table aria-label="Tabela de aprovação de descontos">
             <TableHeader>
               <TableRow className="bg-slate-50">
                 <TableHead>Pedido</TableHead>
@@ -463,7 +463,7 @@ function AprovacaoDescontosManager({ windowMode = false, empresaId = null }) {
           {pedidosPendentes.length === 0 && (
             <div className="text-center py-12 text-slate-500">
               <Clock className="w-16 h-16 mx-auto mb-4 opacity-30" />
-              <p>Nenhum pedido pendente de aprovação</p>
+              <p role="status" aria-live="polite">Nenhum pedido pendente de aprovação</p>
             </div>
           )}
         </CardContent>
@@ -475,7 +475,7 @@ function AprovacaoDescontosManager({ windowMode = false, empresaId = null }) {
           <CardTitle>Histórico de Aprovações</CardTitle>
         </CardHeader>
         <CardContent className="p-0">
-          <Table>
+          <Table aria-label="Tabela de aprovação de descontos (2)">
             <TableHeader>
               <TableRow className="bg-slate-50">
                 <TableHead>Pedido</TableHead>
@@ -523,7 +523,7 @@ function AprovacaoDescontosManager({ windowMode = false, empresaId = null }) {
           {[...pedidosAprovados, ...pedidosNegados].length === 0 && (
             <div className="text-center py-12 text-slate-500">
               <ShieldCheck className="w-16 h-16 mx-auto mb-4 opacity-30" />
-              <p>Nenhuma aprovação registrada ainda</p>
+              <p role="status" aria-live="polite">Nenhuma aprovação registrada ainda</p>
             </div>
           )}
         </CardContent>
@@ -608,11 +608,11 @@ function AprovacaoDescontosManager({ windowMode = false, empresaId = null }) {
 
               {/* COMENTÁRIOS */}
               <div>
-                <Label>Comentários da Aprovação/Negação</Label>
-                <Textarea
+                <Label htmlFor="aprovacaodescontos-comentarios-da-aprovacao-negacao">Comentários da Aprovação/Negação</Label>
+                <Textarea id="aprovacaodescontos-comentarios-da-aprovacao-negacao"
                   value={comentariosAprovacao}
                   onChange={(e) => setComentariosAprovacao(e.target.value)}
-                  placeholder="Informe o motivo da decisão..."
+                  placeholder="Informe o motivo da decisão…"
                   rows={4}
                 />
               </div>

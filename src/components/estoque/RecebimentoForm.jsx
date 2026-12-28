@@ -104,7 +104,7 @@ export default function RecebimentoForm({ recebimento, onSubmit, windowMode = fa
 
           <div className="grid grid-cols-2 gap-4">
             <div className="col-span-2">
-              <Label>Ordem de Compra *</Label>
+              <Label htmlFor="recebimento-ordem-de-compra">Ordem de Compra *</Label>
               <Select
                 value={formData.ordem_compra_id}
                 onValueChange={handleOCChange}
@@ -114,8 +114,8 @@ export default function RecebimentoForm({ recebimento, onSubmit, windowMode = fa
                   data-permission="Estoque.Recebimento.criar"
                   data-action="Estoque.Recebimento.ordemCompra"
                   data-context-required="group-or-company"
-                >
-                  <SelectValue placeholder="Selecione..." />
+                 id="recebimento-ordem-de-compra">
+                  <SelectValue placeholder="Selecione…" />
                 </SelectTrigger>
                 <SelectContent>
                   {ordensCompra.filter(o => o.status === 'Enviada ao Fornecedor' || o.status === 'Em Processo').map(o => (
@@ -128,8 +128,8 @@ export default function RecebimentoForm({ recebimento, onSubmit, windowMode = fa
             </div>
 
             <div>
-              <Label>Data Recebimento *</Label>
-              <Input
+              <Label htmlFor="recebimento-data-recebimento">Data Recebimento *</Label>
+              <Input id="recebimento-data-recebimento"
                 type="date"
                 value={formData.data_recebimento}
                 onChange={(e) => setFormData({ ...formData, data_recebimento: e.target.value })}
@@ -141,8 +141,8 @@ export default function RecebimentoForm({ recebimento, onSubmit, windowMode = fa
             </div>
 
             <div>
-              <Label>Nota Fiscal</Label>
-              <Input
+              <Label htmlFor="recebimento-nota-fiscal">Nota Fiscal</Label>
+              <Input id="recebimento-nota-fiscal"
                 value={formData.nota_fiscal}
                 onChange={(e) => setFormData({ ...formData, nota_fiscal: e.target.value })}
                 data-permission="Estoque.Recebimento.criar"
@@ -153,8 +153,8 @@ export default function RecebimentoForm({ recebimento, onSubmit, windowMode = fa
             </div>
 
             <div>
-              <Label>Transportadora</Label>
-              <Input
+              <Label htmlFor="recebimento-transportadora">Transportadora</Label>
+              <Input id="recebimento-transportadora"
                 value={formData.transportadora}
                 onChange={(e) => setFormData({ ...formData, transportadora: e.target.value })}
                 data-permission="Estoque.Recebimento.criar"
@@ -164,8 +164,8 @@ export default function RecebimentoForm({ recebimento, onSubmit, windowMode = fa
             </div>
 
             <div>
-              <Label>Conferente</Label>
-              <Input
+              <Label htmlFor="recebimento-conferente">Conferente</Label>
+              <Input id="recebimento-conferente"
                 value={formData.conferente}
                 onChange={(e) => setFormData({ ...formData, conferente: e.target.value })}
                 data-permission="Estoque.Recebimento.criar"
@@ -186,7 +186,7 @@ export default function RecebimentoForm({ recebimento, onSubmit, windowMode = fa
         <CardContent className="p-6 space-y-4">
           <h3 className="font-bold">Itens Recebidos</h3>
 
-          <Table>
+          <Table aria-label="Tabela Recebimento">
             <TableHeader>
               <TableRow className="bg-slate-50">
                 <TableHead>Produto</TableHead>
@@ -202,7 +202,7 @@ export default function RecebimentoForm({ recebimento, onSubmit, windowMode = fa
                   <TableCell>{item.quantidade_solicitada} {item.unidade}</TableCell>
                   <TableCell>
                     <Input
-                      type="number"
+                      type="number" inputMode="decimal"
                       step="0.01"
                       value={item.quantidade_recebida}
                       onChange={(e) => {
@@ -216,8 +216,7 @@ export default function RecebimentoForm({ recebimento, onSubmit, windowMode = fa
                       data-permission="Estoque.Recebimento.criar"
                       data-action="Estoque.Recebimento.quantidadeRecebida"
                       data-context-required="group-or-company"
-                      data-sensitive="true"
-                    />
+                      data-sensitive="true" aria-label="Campo — RecebimentoForm" />
                   </TableCell>
                   <TableCell>
                     {item.divergencia && (
@@ -236,15 +235,15 @@ export default function RecebimentoForm({ recebimento, onSubmit, windowMode = fa
           )}
 
           <div>
-            <Label>Observações do Recebimento</Label>
-            <Textarea
+            <Label htmlFor="recebimento-observacoes-do-recebimento">Observações do Recebimento</Label>
+            <Textarea id="recebimento-observacoes-do-recebimento"
               value={formData.observacoes}
               onChange={(e) => setFormData({ ...formData, observacoes: e.target.value })}
               data-permission="Estoque.Recebimento.criar"
               data-action="Estoque.Recebimento.observacoes"
               data-context-required="group-or-company"
               rows={3}
-              placeholder="Avarias, divergências, condições da entrega..."
+              placeholder="Avarias, divergências, condições da entrega…"
             />
           </div>
         </CardContent>

@@ -116,8 +116,8 @@ export default function GrupoProdutoForm({ grupo, grupoProduto, item, data, init
         action="codigo-registro-grupo-produto"
       />
       <div>
-        <Label>Nome do Grupo *</Label>
-        <Input
+        <Label htmlFor="grupoproduto-nome-do-grupo">Nome do Grupo *</Label>
+        <Input id="grupoproduto-nome-do-grupo"
           value={formData.nome_grupo}
           disabled={camposBloqueados}
           onChange={(e) => setFormData({...formData, nome_grupo: e.target.value})}
@@ -127,9 +127,9 @@ export default function GrupoProdutoForm({ grupo, grupoProduto, item, data, init
       </div>
 
       <div>
-        <Label>Natureza *</Label>
+        <Label htmlFor="grupoproduto-natureza">Natureza *</Label>
         <Select value={formData.natureza} disabled={camposBloqueados} onValueChange={(v) => setFormData({...formData, natureza: v})}>
-          <SelectTrigger data-action="selecionar-natureza-grupo-produto">
+          <SelectTrigger data-action="selecionar-natureza-grupo-produto" id="grupoproduto-natureza">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -143,8 +143,8 @@ export default function GrupoProdutoForm({ grupo, grupoProduto, item, data, init
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>NCM Padrão</Label>
-          <Input
+          <Label htmlFor="grupoproduto-ncm-padrao">NCM Padrão</Label>
+          <Input id="grupoproduto-ncm-padrao"
             value={formData.ncm_padrao}
             disabled={camposBloqueados}
             onChange={(e) => setFormData({...formData, ncm_padrao: e.target.value})}
@@ -153,9 +153,9 @@ export default function GrupoProdutoForm({ grupo, grupoProduto, item, data, init
           />
         </div>
         <div>
-          <Label>Margem Sugerida (%)</Label>
-          <Input
-            type="number"
+          <Label htmlFor="grupoproduto-margem-sugerida">Margem Sugerida (%)</Label>
+          <Input id="grupoproduto-margem-sugerida"
+            type="number" inputMode="decimal"
             step="0.01"
             value={formData.margem_sugerida ?? ''}
             disabled={camposBloqueados}
@@ -174,7 +174,7 @@ export default function GrupoProdutoForm({ grupo, grupoProduto, item, data, init
           data-permission={permissao("editar", "alterarStatus")}
           data-action="alternar-status-grupo-produto"
           data-sensitive="true"
-        />
+          aria-label="Grupo Ativo" />
       </div>
 
       <div className="flex justify-end gap-3 pt-4 border-t">

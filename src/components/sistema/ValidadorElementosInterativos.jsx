@@ -326,7 +326,7 @@ export default function ValidadorElementosInterativos() {
                   }`}>
                     {results.score}%
                   </p>
-                  <Progress value={results.score} className="mt-2 h-2" />
+                  <Progress value={results.score} className="mt-2 h-2" aria-label="Progresso — Validador Elementos Interativos" />
                 </CardContent>
               </Card>
 

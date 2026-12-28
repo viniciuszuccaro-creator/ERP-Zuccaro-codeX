@@ -47,7 +47,7 @@ export default function ChamadosWidget({ cliente }) {
             Converse conosco: abra chamados ou pergunte sobre seus pedidos.
           </div>
           <div className="flex gap-2">
-            <Textarea value={mensagem} onChange={(e) => setMensagem(e.target.value)} placeholder="Descreva seu problema ou dúvida..." className="min-h-[80px]" />
+            <Textarea value={mensagem} onChange={(e) => setMensagem(e.target.value)} placeholder="Descreva seu problema ou dúvida…" className="min-h-[80px]" aria-label="Mensagem do chamado" />
           </div>
           <div className="flex justify-end">
             <Button onClick={() => novaMut.mutate()} disabled={!mensagem.trim() || novaMut.isPending} className="gap-2">
@@ -58,7 +58,7 @@ export default function ChamadosWidget({ cliente }) {
       </Card>
 
       <div className="space-y-2">
-        {isLoading && <div className="text-sm text-muted-foreground">Carregando chamados...</div>}
+        {isLoading && <div className="text-sm text-muted-foreground" role="status" aria-live="polite" aria-busy="true">Carregando chamados...</div>}
         {chamados.map((c) => (
           <Card key={c.id}>
             <CardContent className="p-4">
@@ -71,7 +71,7 @@ export default function ChamadosWidget({ cliente }) {
           </Card>
         ))}
         {(!isLoading && chamados.length === 0) && (
-          <div className="text-sm text-muted-foreground">Nenhum chamado encontrado.</div>
+          <div className="text-sm text-muted-foreground" role="status" aria-live="polite">Nenhum chamado encontrado.</div>
         )}
       </div>
     </div>

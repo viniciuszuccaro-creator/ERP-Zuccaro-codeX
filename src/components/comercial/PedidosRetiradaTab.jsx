@@ -227,18 +227,23 @@ export default function PedidosRetiradaTab({ windowMode = false }) {
         <CardContent className="p-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" aria-hidden />
               <Input
+                type="search"
+                autoComplete="off"
+                spellCheck={false}
+                aria-label="Buscar pedidos de retirada por pedido ou cliente"
                 value={busca}
                 onChange={(e) => setBusca(e.target.value)}
-                placeholder="Buscar por pedido ou cliente..."
+                placeholder="Buscar por pedido ou cliente…"
                 className="pl-10"
+                data-action="comercial-pedidos-retirada-busca"
               />
             </div>
 
             <Select value={statusFiltro} onValueChange={setStatusFiltro}>
-              <SelectTrigger>
-                <SelectValue placeholder="Todos os status" />
+              <SelectTrigger aria-label="Filtrar status dos pedidos de retirada">
+                <SelectValue placeholder="Todos os status…" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="todos">Todos os Status</SelectItem>
@@ -256,7 +261,7 @@ export default function PedidosRetiradaTab({ windowMode = false }) {
       {/* Lista de Pedidos */}
       <Card className="border-0 shadow-md">
         <CardContent className="p-0">
-          <Table>
+          <Table aria-label="Tabela Pedidos Retirada">
             <TableHeader>
               <TableRow className="bg-slate-50">
                 <TableHead>Pedido</TableHead>
@@ -336,7 +341,7 @@ export default function PedidosRetiradaTab({ windowMode = false }) {
           {pedidosFiltrados.length === 0 && (
             <div className="text-center py-12 text-slate-500">
               <Package className="w-16 h-16 mx-auto mb-4 opacity-30" />
-              <p>Nenhum pedido para retirada encontrado</p>
+              <p role="status" aria-live="polite">Nenhum pedido para retirada encontrado</p>
             </div>
           )}
         </CardContent>
@@ -372,8 +377,8 @@ export default function PedidosRetiradaTab({ windowMode = false }) {
 
               <div className="space-y-3">
                 <div>
-                  <Label>Nome de Quem Retirou *</Label>
-                  <Input
+                  <Label htmlFor="pedidosretirada-nome-de-quem-retirou">Nome de Quem Retirou *</Label>
+                  <Input id="pedidosretirada-nome-de-quem-retirou"
                     value={nomeRecebedor}
                     onChange={(e) => setNomeRecebedor(e.target.value)}
                     placeholder="Nome completo"
@@ -381,8 +386,8 @@ export default function PedidosRetiradaTab({ windowMode = false }) {
                 </div>
 
                 <div>
-                  <Label>CPF/RG de Quem Retirou</Label>
-                  <Input
+                  <Label htmlFor="pedidosretirada-cpf-rg-de-quem-retirou">CPF/RG de Quem Retirou</Label>
+                  <Input id="pedidosretirada-cpf-rg-de-quem-retirou"
                     value={docRecebedor}
                     onChange={(e) => setDocRecebedor(e.target.value)}
                     placeholder="Documento"
@@ -390,11 +395,11 @@ export default function PedidosRetiradaTab({ windowMode = false }) {
                 </div>
 
                 <div>
-                  <Label>Observações da Retirada</Label>
-                  <Textarea
+                  <Label htmlFor="pedidosretirada-observacoes-da-retirada">Observações da Retirada</Label>
+                  <Textarea id="pedidosretirada-observacoes-da-retirada"
                     value={observacoes}
                     onChange={(e) => setObservacoes(e.target.value)}
-                    placeholder="Ex: Retirado pessoalmente pelo responsável..."
+                    placeholder="Ex: Retirado pessoalmente pelo responsável…"
                     rows={3}
                   />
                 </div>

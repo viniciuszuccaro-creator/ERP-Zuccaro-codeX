@@ -33,7 +33,7 @@ export default function ToggleRow({ configs, chave, categoria, label, desc, savi
       </div>
       <div className="flex items-center gap-2 flex-shrink-0">
         {isSaving && <RefreshCw className="w-3 h-3 text-blue-500 animate-spin" />}
-        <Badge className={badgeClass} title={!canEdit ? 'Sem permissao para editar' : undefined}>
+        <Badge className={badgeClass} title={!canEdit ? 'Sem permissão para editar' : undefined}>
           {isSaving ? 'Salvando…' : val ? 'Ativo' : 'Inativo'}
         </Badge>
         <Switch

@@ -22,21 +22,29 @@ import PlanoContasForm from "@/components/cadastros/PlanoContasForm";
 import TipoDespesaForm from "@/components/cadastros/TipoDespesaForm";
 import MoedaIndiceForm from "@/components/cadastros/MoedaIndiceForm";
 import OperadorCaixaForm from "@/components/cadastros/OperadorCaixaForm";
-import { matchesCadastroEntitySearch, handleCadastroTileKeyDown } from "@/components/cadastros/cadastrosSearchFilter";
+import {
+  matchesCadastroEntitySearch,
+  handleCadastroTileKeyDown,
+  resolveCadastroTileState,
+  cadastroTileButtonText,
+  cadastroTileBodyHint,
+  cadastroTileAriaLabel,
+} from "@/components/cadastros/cadastrosSearchFilter";
 
 function filterTiles(tiles, searchTerm) {
   if (!String(searchTerm || "").trim()) return tiles;
   return tiles.filter(({ k, t }) => matchesCadastroEntitySearch(searchTerm, k, t));
 }
 
-export default function Bloco3Financeiro({ allCounts, isLoading, searchTerm = "", missingCounts = [] }) {
+export default function Bloco3Financeiro({ allCounts, isLoading, searchTerm = "", missingCounts = [], contextoCarregando = false }) {
   const { openWindow } = useWindow();
   const { hasPermission } = usePermissions();
-  const { empresaAtual, grupoAtual, createInContext, contextoValido } = useContextoVisual();
+  const { empresaAtual, grupoAtual, createInContext, contextoValido: contextoInformado } = useContextoVisual();
   const { user } = useUser();
   const { toast } = useToast();
   const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
   const empresaId = empresaAtual?.id || null;
+  const contextoValido = typeof contextoInformado === "boolean" ? contextoInformado : Boolean(groupId || empresaId);
 
   const missingSet = new Set(Array.isArray(missingCounts) ? missingCounts : []);
   const getTotalEntidade = (entidade) => {
@@ -97,10 +105,10 @@ export default function Bloco3Financeiro({ allCounts, isLoading, searchTerm = ""
     if (!canViewEntity(entidade)) {
       toast({
         title: "Acesso negado",
-        description: "Seu perfil nao possui permissao para visualizar este cadastro.",
+        description: "Seu perfil não possui permissão para visualizar este cadastro.",
         variant: "destructive",
       });
-      registrarAuditoria(entidade, "Bloqueio por permissao", false, { motivo: "permissao_negada", titulo });
+      registrarAuditoria(entidade, "Bloqueio por permissão", false, { motivo: "permissao_negada", titulo });
       return;
     }
     registrarAuditoria(entidade, "Visualizacao", true, { titulo, campos_principais: campos, visualizador: "VisualizadorUniversalEntidadeV24", window_mode: true });
@@ -169,57 +177,65 @@ export default function Bloco3Financeiro({ allCounts, isLoading, searchTerm = ""
       </Card>
 
       {filteredTiles.length === 0 && (
-        <div className="lg:col-span-2 rounded-sm border border-dashed border-slate-200 bg-slate-50 p-4 text-xs text-slate-500 flex items-center">
+        <div className="lg:col-span-2 rounded-sm border border-dashed border-slate-200 bg-slate-50 p-4 text-xs text-slate-500 flex items-center" role="status" aria-live="polite">
           Nenhum cadastro de Financeiro &amp; Fiscal corresponde à busca.
         </div>
       )}
 
       {filteredTiles.map(({ k, t, i: Icon, c, f: FormComp }) => {
         const permitido = canViewEntity(k);
-        const bloqueado = !contextoValido || !permitido;
+        const tileState = resolveCadastroTileState({ contextoCarregando, contextoValido, permitido });
+        const bloqueado = tileState !== "liberado";
         const handleOpen = openList(k, t, Icon, c, FormComp);
         return (
         <Card
           key={k}
           role="button"
-          tabIndex={0}
+          tabIndex={bloqueado ? -1 : 0}
           aria-disabled={bloqueado}
+          aria-busy={tileState === "carregando" ? "true" : undefined}
+          aria-label={cadastroTileAriaLabel(t, tileState)}
           data-cadastros-tile="true"
+          data-tile-entity={k}
+          data-tile-state={tileState}
           className={`rounded-sm hover:shadow-lg hover:-translate-y-0.5 transition-all duration-150 cursor-pointer group border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${bloqueado ? "opacity-75" : ""}`}
-          onClick={handleOpen}
-          onKeyDown={(e) => handleCadastroTileKeyDown(e, handleOpen)}
+          onClick={bloqueado ? undefined : handleOpen}
+          onKeyDown={bloqueado ? undefined : (e) => handleCadastroTileKeyDown(e, handleOpen)}
           data-permission={`Cadastros.${k}.visualizar`}
           data-action={`Cadastros.${k}.abrir`}
           data-context-required="group-or-company"
         >
           <CardHeader className="bg-gradient-to-r from-slate-50 to-white border-b pb-3">
-            <div className="flex items-center justify-between">
-              <CardTitle className="text-sm font-semibold flex items-center gap-2 text-slate-700">
-                <div className="p-1.5 rounded-sm bg-sky-50 group-hover:bg-sky-100 transition-colors">
-                  <Icon className="w-4 h-4 text-sky-600" />
+            <div className="flex items-center justify-between gap-2 min-w-0">
+              <CardTitle className="text-sm font-semibold flex items-center gap-2 text-slate-700 min-w-0">
+                <div className="p-1.5 rounded-sm bg-sky-50 group-hover:bg-sky-100 transition-colors shrink-0">
+                  <Icon className="w-4 h-4 text-sky-600" aria-hidden="true" />
                 </div>
-                {t}
+                <span className="truncate">{t}</span>
                 <CountBadgeSimplificado entities={[k]} allCounts={allCounts} missing={missingCounts} isLoading={isLoading} />
               </CardTitle>
+              {/* Gate: canViewEntity + disabled — sem data-permission no Button (evita “Acesso negado” falso). */}
               <Button
+                type="button"
                 size="sm"
-                className="bg-sky-600 hover:bg-sky-700 rounded-sm text-xs h-7"
-                onClick={(e) => { e.stopPropagation(); handleOpen(); }}
+                className="bg-sky-600 hover:bg-sky-700 rounded-sm text-xs h-7 shrink-0"
+                onClick={(e) => { e.stopPropagation(); if (!bloqueado) handleOpen(); }}
                 disabled={bloqueado}
-                data-permission={`Cadastros.${k}.visualizar`}
+                aria-busy={tileState === "carregando" ? "true" : undefined}
+                aria-label={tileState === "carregando" ? `Carregando ${t}` : `Abrir ${t}`}
                 data-action={`Cadastros.${k}.abrir`}
+                data-sensitive="true"
                 data-context-required="group-or-company"
+                data-tile-state={tileState}
               >
-                Abrir
+                {cadastroTileButtonText(tileState)}
               </Button>
             </div>
           </CardHeader>
           <CardContent className="p-3 text-xs text-slate-500">
-            {!contextoValido
-              ? "Selecione grupo ou empresa para abrir."
-              : !permitido
-                ? "Sem permissão para visualizar este cadastro."
-                : "Clique ou pressione Enter para listar, criar e editar."}
+            {cadastroTileBodyHint(tileState, {
+              liberadoHint: "Clique ou pressione Enter para listar, criar e editar.",
+            })}
           </CardContent>
         </Card>
         );

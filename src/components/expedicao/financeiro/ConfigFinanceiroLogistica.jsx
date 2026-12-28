@@ -108,7 +108,7 @@ export default function ConfigFinanceiroLogistica({ empresaId, groupId: groupIdP
         custo_km: Math.max(0, Number(values.custo_km || 0)),
         dias_vencimento: Math.max(0, Number(values.dias_vencimento || 0))
       };
-      const confirmado = window.confirm("Confirma salvar a configuracao financeira logistica para o contexto atual?");
+      const confirmado = window.confirm("Confirma salvar a configuração financeira logística para o contexto atual?");
       if (!confirmado) {
         await auditConfig({ acao: "FinanceiroLogistica.config.salvar.cancelado", sucesso: false, motivo: "confirmacao_cancelada" });
         throw new Error("Salvamento cancelado pelo usuario.");
@@ -135,18 +135,18 @@ export default function ConfigFinanceiroLogistica({ empresaId, groupId: groupIdP
 
   return (
     <Card data-permission="Expedicao.FinanceiroLogistica.editar" data-context-required="true">
-      <CardHeader><CardTitle>Configuracao Financeira de Logistica</CardTitle></CardHeader>
+      <CardHeader><CardTitle>Configuração Financeira de Logística</CardTitle></CardHeader>
       <CardContent className="grid gap-3">
         {(!contextoValido || !canEditConfig) && (
           <div className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
-            {!contextoValido ? "Selecione Grupo e Empresa (ambos) para configurar financeiro logistico." : "Seu perfil nao tem permissao para alterar esta configuracao."}
+            {!contextoValido ? "Selecione Grupo e Empresa (ambos) para configurar financeiro logistico." : "Seu perfil não tem permissão para alterar esta configuracao."}
           </div>
         )}
         <div className="grid md:grid-cols-2 gap-3">
           <div>
             <label className="text-sm">Centro de Custo Padrao</label>
             <Select value={form.centro_custo_id} onValueChange={(v) => setForm({ ...form, centro_custo_id: v })} disabled={!contextoValido || !canEditConfig}>
-              <SelectTrigger><SelectValue placeholder="Selecione..." /></SelectTrigger>
+              <SelectTrigger aria-label="Configuração financeira logística: Selecione…"><SelectValue placeholder="Selecione…" /></SelectTrigger>
               <SelectContent>
                 {centros.map(c => <SelectItem key={c.id} value={c.id}>{c.codigo ? `${c.codigo} - ` : ''}{c.descricao}</SelectItem>)}
               </SelectContent>
@@ -155,7 +155,7 @@ export default function ConfigFinanceiroLogistica({ empresaId, groupId: groupIdP
           <div>
             <label className="text-sm">Plano de Contas Padrao</label>
             <Select value={form.plano_contas_id} onValueChange={(v) => setForm({ ...form, plano_contas_id: v })} disabled={!contextoValido || !canEditConfig}>
-              <SelectTrigger><SelectValue placeholder="Selecione..." /></SelectTrigger>
+              <SelectTrigger aria-label="Configuração financeira logística: Selecione…"><SelectValue placeholder="Selecione…" /></SelectTrigger>
               <SelectContent>
                 {planos.map(p => <SelectItem key={p.id} value={p.id}>{p.descricao || p.codigo || p.id}</SelectItem>)}
               </SelectContent>
@@ -171,15 +171,15 @@ export default function ConfigFinanceiroLogistica({ empresaId, groupId: groupIdP
           </div>
           <div>
             <label className="text-sm">Custo por KM (R$)</label>
-            <Input type="number" value={form.custo_km} onChange={(e) => setForm({ ...form, custo_km: Math.max(0, Number(e.target.value)||0) })} disabled={!contextoValido || !canEditConfig} />
+            <Input type="number" inputMode="numeric" value={form.custo_km} onChange={(e) => setForm({ ...form, custo_km: Math.max(0, Number(e.target.value)||0) })} disabled={!contextoValido || !canEditConfig} />
           </div>
           <div>
             <label className="text-sm">Dias para Vencimento</label>
-            <Input type="number" value={form.dias_vencimento} onChange={(e) => setForm({ ...form, dias_vencimento: Math.max(0, Number(e.target.value)||0) })} disabled={!contextoValido || !canEditConfig} />
+            <Input type="number" inputMode="numeric" value={form.dias_vencimento} onChange={(e) => setForm({ ...form, dias_vencimento: Math.max(0, Number(e.target.value)||0) })} disabled={!contextoValido || !canEditConfig} />
           </div>
         </div>
         <div className="flex justify-end">
-          <Button onClick={() => saveMutation.mutate(form)} disabled={saveMutation.isPending || !contextoValido || !canEditConfig} data-action="FinanceiroLogistica.config.salvar" data-permission="Expedicao.FinanceiroLogistica.editar" data-context-required="true" data-sensitive="true">Salvar Configuracao</Button>
+          <Button onClick={() => saveMutation.mutate(form)} disabled={saveMutation.isPending || !contextoValido || !canEditConfig} data-action="FinanceiroLogistica.config.salvar" data-permission="Expedicao.FinanceiroLogistica.editar" data-context-required="true" data-sensitive="true">Salvar Configuração</Button>
         </div>
       </CardContent>
     </Card>

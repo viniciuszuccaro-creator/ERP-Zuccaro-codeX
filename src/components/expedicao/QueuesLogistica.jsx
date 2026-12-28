@@ -57,7 +57,7 @@ export default function QueuesLogistica({ entregas = [], empresaId = null, group
               </div>
             ))}
             {l.items.length === 0 && (
-              <div className="text-xs text-slate-500">Sem itens</div>
+              <div className="text-xs text-slate-500" role="status" aria-live="polite">Sem itens</div>
             )}
           </div>
         </div>

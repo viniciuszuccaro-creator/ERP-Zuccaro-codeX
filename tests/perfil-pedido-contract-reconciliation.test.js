@@ -130,12 +130,23 @@ test('Pedidos tab keeps separate canonical routing and preserves all mutation ha
   const names = ['deleteMutation', 'executarAcaoSensivelPedido', 'marcarProntoParaFaturarSeguro', 'marcarProntoParaFaturarMutation',
     'solicitarExclusaoPedido', 'analisarAprovacaoSeguro', 'exportarPedidosCSV'];
   const before = variables(old), after = variables(ast);
+  const reviewedMessages = {
+    deleteMutation: ['Sem permissão para excluir pedido.', 'Sem permissao para excluir pedido.'],
+    executarAcaoSensivelPedido: ['Sem permissão para executar esta acao', 'Sem permissao para executar esta acao'],
+    marcarProntoParaFaturarSeguro: ['Sem permissão para alterar o status', 'Sem permissao para alterar o status'],
+    analisarAprovacaoSeguro: ['Sem permissão para analisar aprovação', 'Sem permissao para analisar aprovacao'],
+  };
   for (const name of names.filter(name => before.has(name))) {
     let current = after.get(name).getText(ast).replace(/\r\n/g, '\n');
     if (name === 'deleteMutation') {
       const annotation = '/** @type {{id: string} & Record<string, unknown>} */ ';
       assert.equal(current.split(annotation).length, 2);
       current = current.replace(annotation, '');
+    }
+    if (reviewedMessages[name]) {
+      const [visible, historical] = reviewedMessages[name];
+      assert.equal(current.split(visible).length, 2, name);
+      current = current.replace(visible, historical);
     }
     assert.equal(current, before.get(name).getText(old).replace(/\r\n/g, '\n'), name);
   }

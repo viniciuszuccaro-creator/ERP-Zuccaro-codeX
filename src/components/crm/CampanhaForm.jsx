@@ -78,7 +78,7 @@ export default function CampanhaForm({ campanha, onSubmit, windowMode = false })
             value={formData.tipo}
             onValueChange={(value) => setFormData({ ...formData, tipo: value })}
           >
-            <SelectTrigger>
+            <SelectTrigger id="tipo_camp">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -99,7 +99,7 @@ export default function CampanhaForm({ campanha, onSubmit, windowMode = false })
             value={formData.publico_alvo}
             onValueChange={(value) => setFormData({ ...formData, publico_alvo: value })}
           >
-            <SelectTrigger>
+            <SelectTrigger id="publico_alvo">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -141,7 +141,7 @@ export default function CampanhaForm({ campanha, onSubmit, windowMode = false })
           <Label htmlFor="orcamento_camp">Orçamento</Label>
           <Input
             id="orcamento_camp"
-            type="number"
+            type="number" inputMode="decimal"
             step="0.01"
             value={formData.orcamento}
             onChange={(e) => setFormData({ ...formData, orcamento: e.target.value })}

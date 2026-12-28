@@ -38,7 +38,7 @@ async function run(){
  check('real_rows_not_draft',host.querySelectorAll('li').length===50&&host.textContent.includes('51 locais fiscais'));
  check('fiscal_in_own_section',host.querySelector('[aria-label="Fiscal em revisao"]')&&host.textContent.includes('Endereco fiscal recuperado'));
  check('no_edit_or_activation',host.querySelectorAll('input,select,textarea,a').length===0&&!/Salvar|Ativar|Excluir/.test(host.textContent));
- check('missing_not_invented',host.textContent.includes('Nao informado / pendente')&&host.textContent.includes('FISCAL'));
+ check('missing_not_invented',host.textContent.includes('Não informado / pendente')&&host.textContent.includes('FISCAL'));
  host.querySelector('[aria-label="Proxima pagina de revisao"]').click();await pause();
  check('old_page_hidden',host.querySelectorAll('li').length===0);reply(pending.shift(),[local('page-2')],51,50);await pause();
  check('second_page_exact',host.querySelectorAll('li').length===1&&host.textContent.includes('pagina 2'));

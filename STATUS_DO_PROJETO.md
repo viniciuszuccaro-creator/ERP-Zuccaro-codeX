@@ -1,3 +1,222 @@
+# Histórico do projeto
+
+Consulte o [quadro de retomada](docs/HANDOFF_ATUAL.md#quadro-de-retomada) para
+a posição de trabalho. As entradas abaixo preservam o estado observado em
+cada rodada. O coordenador consolida novos recibos, referenciando a evidência
+da execução e evitando repetir a mesma entrada no handoff.
+
+
+O [histórico de repasses do handoff](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/blob/fbe7bd5a340017895e7984417445b267dcbc4698/docs/HANDOFF_ATUAL.md#histórico-de-repasses)
+permanece disponível na revisão anterior ao enxugamento. O
+[handoff Cursor de setembro](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/blob/b116a5c4e63b3e5d683323f9b613d6be4b87a07d/docs/HANDOFF_CURSOR_VPS_HML.md)
+também está disponível na revisão histórica.
+
+As [notas de frontend preservadas pela integração da PR #601](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/blob/f8a9f1355dfe5202720ceb267c538c4f1f5712df/docs/HANDOFF_ATUAL.md#notas-preservadas-da-pr-601)
+mantêm os recortes, testes e roteiros originais na revisão arquivada.
+
+A [consolidação histórica de infraestrutura e pacotes](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/blob/440d0fdb15f90fa07dbb227ce2317475631aa176/docs/CONSOLIDACAO_INFRA_ETAPA1.md) permanece disponível na revisão arquivada. Para trabalhos atuais, consulte o [procedimento de VPS](docs/OPERACAO_DEV_VPS.md).
+
+O [guia histórico de acesso por Codespaces e pacote portátil](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/blob/5a4109ec489617fb1ad2c88012f6368cf6156f62/ABRIR_NO_OUTRO_COMPUTADOR.md) guarda as instruções e os diagnósticos de 2026. O [handoff](docs/HANDOFF_ATUAL.md) reúne os procedimentos vigentes.
+
+## Validação da retomada de publicação em TESTE
+
+Ensaio em leitura da skill `erp-continue` em 26/12/2026. O quadro levou ao
+[procedimento de publicação e retorno](docs/OPERACAO_DEV_VPS.md#publicação-e-retorno-na-vps-teste)
+e ao [repasse operacional na #601](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/pull/601#issuecomment-8097084003).
+A candidata `3c193c58` estava conferida em staging no recibo. A consulta
+ao `/ready` confirmou a API em `283178ab0` e o banco disponível.
+Pendente da Nuvem/HML: aceite do executor API e web, backup recuperável
+e destino do retorno. O ensaio terminou na identificação desse bloqueio,
+antes da troca de versão, do login e do aceite funcional.
+
+## Certificações históricas V21.5 e V21.6
+
+Três certificações antigas de conclusão e suas seis cópias idênticas com extensão JSX foram retiradas da árvore ativa após busca por consumidores versionados. Elas registram alegações das versões indicadas. O aceite vigente é acompanhado no plano de go-live e no quadro de retomada. Os arquivos originais permanecem consultáveis na revisão arquivada.
+
+[CERTIFICACAO_FINAL_SISTEMA_100_V21_5](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/blob/aabbdf099c369b47f3e1ee7cc272c5c064fe03b9/src/components/sistema/CERTIFICACAO_FINAL_SISTEMA_100_V21_5.md) · [CERTIFICACAO_FINAL_TOTAL_V21_5](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/blob/aabbdf099c369b47f3e1ee7cc272c5c064fe03b9/src/components/sistema/CERTIFICACAO_FINAL_TOTAL_V21_5.md) · [CERTIFICACAO_OFICIAL_100_V21_6_FINAL](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/blob/aabbdf099c369b47f3e1ee7cc272c5c064fe03b9/src/components/sistema/CERTIFICACAO_OFICIAL_100_V21_6_FINAL.md)
+
+## HML — incremento de paginação de Cadastros
+
+A correção de paginação contextual da #1082 foi reaplicada isoladamente sobre a base de homologação. O build de produção e 25 testes de leitura e contexto passaram. A tabela montada em DOM simulado exibiu duas páginas de 20 itens e voltou à primeira página ao trocar de empresa. CI, pacote HML e aceite operacional pendentes.
+
+## KPI — subtração decimal do saldo disponível (20/12/2026)
+
+Fila #601, comentário 7893150922, integração `935de651` após o merge da #905. Com custo R$ 10,05, o saldo 0,3 − 0,2 virava `0,09999999999999998` na subtração em `Number` e o Disponível saía R$ 1,00; o saldo 0,1 − 0 já saía R$ 1,01. O mesmo ocorria com os textos `'0.3'`, `'0.2'` e `'10.05'`. O hook passou a subtrair o estoque atual e o reservado em dígitos decimais e só então multiplicar pelo custo e arredondar a linha ao centavo. Os quatro casos devolvem Disponível R$ 1,01. Reservado de 0,2 × 10,05 permanece R$ 2,01. Custo médio zero, a fronteira 1,005 e o controle 10,255 continuam cobertos pelos testes anteriores. Prova focada: `tests/estoque-baixo-kpi-tela.test.js` 14/14 e `tests/estoque-baixo-kpi-grupo-contexto.test.js` 1/1, com `TZ=America/Sao_Paulo` e com `TZ=UTC`. `audit:baseline`, lint (0 erros, 2 avisos anteriores), typecheck, build e `git diff --check` passaram. `npm test`: 3259 passaram; 2 falhas já presentes neste clone e nesta base (baseline de publicação e inventário legado). Dashboard, relatório financeiro, relatório de estoque, `Estoque.jsx` e `KPIsEstoque` não foram editados. Próximo: a Nuvem conferir o SHA e o CI. Sem merge e sem HML/VPS.
+
+## KPI — centavo de fronteira no custo médio 1,005 (20/12/2026)
+
+Fila #601, revisão independente da #905 em `a42a6eb8`, HEAD anterior `b0ca5cc80`, integração `8f6d3f84`. Com custo médio 1,005, estoque atual 2 e reservado 1, `Math.round(quantidade * custo * 100)` usava o produto binário `100.49999999999999` e devolvia R$ 1,00 em Reservado e em Disponível. A linha decimal arredondada ao centavo é R$ 1,01 nos dois cartões. O hook passou a multiplicar a quantidade pelo custo em dígitos decimais e só então arredondar a metade para cima. Custo médio zero continua zero e não cai para a aquisição. O controle 10,255 × 90 permanece R$ 922,95, e 10,255 × 10 permanece R$ 102,55. Prova focada: `tests/estoque-baixo-kpi-tela.test.js` 13/13 e `tests/estoque-baixo-kpi-grupo-contexto.test.js` 1/1, com `TZ=America/Sao_Paulo` e com `TZ=UTC`. `audit:baseline`, lint (0 erros, 2 avisos anteriores), typecheck, build e `git diff --check` passaram. `npm test`: 3247 passaram; 2 falhas já presentes neste clone e nesta base (baseline de publicação e inventário legado). Dashboard, relatório financeiro e relatório de estoque não foram editados. Próximo: a Nuvem conferir o SHA corrigido e o CI antes de integrar.
+
+## KPI — leitura de grupo da tela Estoque e leitor contextual (20/12/2026)
+
+Revisão 4994520260 da #905, HEAD `a42a6eb8b`, integração `8f6d3f84`. A revisão 4994520260 afirmou que a visão de grupo da tela omite produto gravado só com `empresa_id`, porque `Produto.filter` não recebe os ids das empresas. No cliente local, `Produto.filter` e `entityListSorted` expandem o filtro de novo e exigem o alias do grupo. Com o mesmo banco sintético, a visão de grupo devolveu `com-grupo` e `outra-empresa` nos dois leitores. O produto `so-empresa`, sem campo de grupo, ficou de fora dos dois. `outro-grupo` ficou de fora. Na visão da empresa, os dois leitores devolveram só `com-grupo`. A leitura paginada da #905 não divergiu do leitor contextual. `Estoque.jsx` não foi alterado neste retorno. Dashboard e relatório financeiro permaneceram nas PRs reservadas.
+
+Prova focada: `tests/estoque-baixo-kpi-tela.test.js` 13/13 e `tests/estoque-baixo-kpi-grupo-contexto.test.js` 1/1, com `TZ=America/Sao_Paulo` e com `TZ=UTC`. O arquivo novo existe só para extrair a prova do cliente local, porque o contrato anterior passou de 600 linhas. `audit:baseline`, lint (0 erros, 2 avisos anteriores), typecheck, build e `git diff --check` passaram. `npm test`: 3247 passaram; 2 falhas já presentes neste clone e nesta base (baseline de publicação e inventário legado). Dashboard e relatório financeiro não foram editados. Próximo: a Nuvem conferir a revisão 4994520260. A paginação do Dashboard e do relatório financeiro continua nas PRs #894, #886 e #832.
+
+## KPI — custo médio multiplicado antes do arredondamento (20/12/2026)
+
+Fila #601, revisão da #905 no comentário 4994520266, HEAD anterior `2369288e8`. `custoUnitarioCentavos` arredondava o custo unitário para centavos antes de multiplicar pela quantidade. Com custo médio 10,255, disponível 90 e reservado 10, a regra antiga somava R$ 923,40 e R$ 102,60. Multiplicar a quantidade pelo custo e só então arredondar a linha, como `#876`, resulta em R$ 922,95 e R$ 102,55. Custo médio zero continua zero. A integração avançou para `8f6d3f84` sem alterar os arquivos de KPI deste recorte. Dashboard e relatório financeiro não foram editados. Prova focada: `tests/estoque-baixo-kpi-tela.test.js` 13/13 em São Paulo e em UTC. `audit:baseline`, lint (0 erros), typecheck, build e `git diff --check` passaram. `npm test`: 3246 passaram; 2 falhas já presentes na base.
+
+## KPI — segunda página de estoque e inadimplência (20/12/2026)
+
+Fila #601 (7892540954), integração `eec361dc`, #905 `0206a8127`. A paginação do Dashboard e do relatório financeiro ficou nas PRs já abertas: `Dashboard.jsx` na #894 `0cde8956` e `RelatorioFinanceiro.jsx` na #886 `c825f73e` / #832 `814d9ac1`. Esses arquivos não foram editados. #894 ainda lê Produto e ContaReceber com 9999. #886 e #832 também leem 9999; #886 avisa amostra a partir de 500 e bloqueia CSV, #832 torna totais indisponíveis no teto 500.
+
+Comparação com 501 registros, data civil 20/12/2026 em São Paulo. O único produto ativo no mínimo, custo médio zero, ficou só na segunda página da leitura do Dashboard (`p-500`). O único título vencido de R$ 10,25 ficou só na segunda página (`cr-500`). Na primeira página o derivado do Dashboard contou estoque baixo 0 e valor vencido R$ 0,00; o cartão, com amostra de 500 e teto de confiabilidade 200, fica `parcial` e mostra `Parcial`. O widget de estoque crítico recebe a contagem crua 0. O `RelatorioFinanceiro` da integração, aberto pelo mesmo clique, soma 0 títulos e R$ 0,00, sem aviso de amostra. Com a lista completa, estoque baixo é 1 e a inadimplência é 1 título de R$ 10,25. A tela Estoque da #905 pagina e conta 1. O `RelatorioEstoque` da integração lê 200 e ordena por estoque; o produto crítico ficou na terceira página, e a regra ainda é `<`.
+
+Prova focada: `tests/estoque-baixo-kpi-tela.test.js` 12/12 com `TZ=America/Sao_Paulo` e com `TZ=UTC`. `audit:baseline`, lint (0 erros, 2 avisos anteriores), typecheck, build e `git diff --check` passaram. `npm test`: 3245 passaram; 2 falhas já presentes neste clone e nesta base (baseline de publicação e inventário legado). Próximo: a Nuvem conferir a paginação nas PRs #894, #886 e #832. A #905 permanece sem alterar Dashboard e relatório financeiro.
+
+## KPI — valor reservado e disponível da tela Estoque (20/12/2026)
+
+Fila #601, integração `eec361dc`, branch `cursor/kpi-estoque-baixo-tela-3cfd`, HEAD anterior `e80c073fe`. O hook livre `useEstoqueDerivedData` valorizava Reservado e Disponível só com `custo_aquisicao`. Com três produtos sintéticos, a regra antiga somava R$ 12,00 reservados e R$ 33,00 disponíveis. Com `custo_medio ?? custo_aquisicao` em centavos, custo médio zero permanece zero: R$ 10,35 e R$ 10,45. O produto de custo médio 10,25 deixou de valer 3, e o de custo médio 0 deixou de cair para a aquisição 12.
+
+A leitura desses cartões pedia `filtrarPorContexto('Produto', {}, undefined, 5000)`, e `entityListSorted` devolve no máximo 500. Com 501 produtos, o único saldo valorizado ficou fora da página: disponível R$ 0,00 na leitura limitada e R$ 30,75 na paginação local de `Produto.filter` em lotes de 500. A chave passou a incluir usuário e grupo. Falha da leitura deixa de virar lista vazia. O cartão vigente `KPIsEstoque` ainda chama `toLocaleString` e está reservado em #796; por isso erro, carga e falta de permissão ainda não podem mostrar `Indisponível` nesses dois valores sem alterar o cartão. No modo HTTP a leitura contextual antiga permanece, com o teto do catálogo. `RelatorioEstoque` da integração continua em `custo_medio || custo_aquisicao` e limite 200, reservado em #813/#876. #876 `c73cf5d` já preserva custo médio zero no valor em estoque.
+
+Prova focada: `tests/estoque-baixo-kpi-tela.test.js` 11/11 com `TZ=America/Sao_Paulo` e, junto dos contratos de Dashboard, tipo de produto e cartão protegido, 67/67 com `TZ=UTC`. `audit:baseline`, lint (0 erros, 2 avisos anteriores), typecheck, build e `git diff --check` passaram. `npm test`: 3244 passaram; 2 falhas já presentes neste clone e nesta base (baseline de publicação sem o ancestral `e36231b3`, e inventário legado de mesmo tamanho). Dashboard, relatório de estoque e cartão não foram editados. Próximo: a Nuvem indicar o dono do cartão e do relatório oficial antes de fechar o estado de erro e a fórmula do relatório.
+
+## KPI — teto 500 na leitura do Dashboard e do relatório (20/12/2026)
+
+Fila #601, integração `2de2bbc12`, branch `cursor/kpi-estoque-baixo-tela-3cfd`, HEAD anterior `1db30abc1`. A fórmula de inadimplência e a de estoque baixo continuam compartilhadas quando a lista é a mesma. A leitura não é a mesma acima do teto efetivo: `entityListSorted` limita a 500, e Dashboard e `RelatorioFinanceiro` pedem 9999 sem paginar. Com 501 produtos, o único item no mínimo e com custo médio zero ficou fora da página do Dashboard (contagem 0) e entrou na paginação da tela Estoque (contagem 1). Com 501 títulos a receber, o único vencido de R$ 10,25 ficou fora das duas leituras de 9999. Troca CPA → 3Z → CPA: 1, depois 2, depois 1. Sem permissão, contexto inválido ou erro, a tela Estoque continua `Indisponível`.
+
+`RelatorioEstoque` da integração ainda usa `<` e limite 200. #813 `1c5b768` já conta `Ativo` com `<=`, avisa amostra no teto 500 e ainda valoriza `custo_medio || custo_aquisicao`. #876 `c73cf5d` conta `<=`, preserva custo médio zero e também lê 9999, com aviso de amostra no teto 500. Nenhum desses arquivos foi editado. Dashboard permanece reservado.
+
+Prova focada: `tests/estoque-baixo-kpi-tela.test.js` 8/8 com `TZ=UTC` e, junto de `tests/dashboard-overhaul-contracts.test.js`, 34/34 com `TZ=America/Sao_Paulo`. `audit:baseline`, lint (0 erros), typecheck, build e `git diff --check` passaram. `npm test`: 3241 passaram; 2 falhas já presentes neste clone e nesta base (baseline de publicação sem o ancestral `e36231b3`, e inventário legado de mesmo tamanho). Próximo: a Nuvem indicar quem pagina Produto e ContaReceber no Dashboard e no relatório, sem terceira versão.
+
+## KPI — inadimplência tela × relatório e estoque baixo da tela Estoque (20/12/2026)
+
+Fila #601, integração `2de2bbc12`, branch `cursor/kpi-estoque-baixo-tela-3cfd`. O clique de Inadimplência do Dashboard abre `Relatorios?tab=financeiro&kpi=inadimplencia`. Com a mesma lista e a data civil de São Paulo, `computeDashboardDerivedKpis` e `filterFinancialReportItems` selecionaram 3 títulos e R$ 40,75. Cancelado, Recebido e vencimento de hoje ficaram de fora; `atrasado` e meia-noite UTC do dia anterior entraram. Ressalva: se o agregado HTTP oficial estiver presente, o cartão do Dashboard pode mostrar esse valor, e o relatório continua na lista local. `DashboardInadimplencia` segue em #812/#874.
+
+A tela Estoque contava `estoque_disponivel <= estoque_minimo`. Passou a reutilizar `computeDashboardDerivedKpis` (`Ativo` e `estoque_atual <= estoque_minimo`). A chave da contagem inclui usuário e grupo. Falha, carregamento, revogação ou ausência de contexto mostram `Indisponível` ou `Carregando`, sem zero inventado. No modo HTTP o cartão de estoque baixo continua `—`. `RelatorioEstoque` permanece em #813/#876: ainda usa `<`, limite 200 e ignora `kpi=estoque_baixo`. `ProdutosTab` permanece na #498.
+
+Teste focado: `tests/estoque-baixo-kpi-tela.test.js` e `tests/dashboard-overhaul-contracts.test.js` 30/30 com `TZ=America/Sao_Paulo`. A prova de inadimplência também passou com `TZ=UTC`: o relógio do Dashboard fica no mesmo instante civil de São Paulo usado pelo relatório. `audit:baseline`, lint (0 erros), typecheck, build e `git diff --check` passaram. `npm test`: 3236 passaram; 3 falhas do clone (baseline de publicação e inventário legado), fora deste lote. #724 segue fora da integração. Próximo: alinhar o relatório oficial de estoque quando a Nuvem indicar a PR dona, sem abrir terceira versão do arquivo.
+
+## Obras — reenvio do local principal com vários usos (16/12/2026)
+
+Fila #601 (7781937380), integração `5b66e89a9`, inclui #855 `aba594040` uma vez. O reenvio de um local com ENTREGA antes de FISCAL principal podia trocar o uso em memória e registrar uma mudança inexistente. Em `obraService.ts`, após autorização, trava e leitura por Grupo, Cliente e Empresa, `setPrincipal` preserva o uso já principal sem gravar. Na troca, a auditoria usa o vínculo ativo que voltou como principal na transação.
+
+Ensaios isolados com dados sintéticos e dependências simuladas sobre a #855. Serviço e memória passaram de 11/18 para 18/18. O ensaio com o handler passou de 2/10 para 10/10, incluindo reenvio simultâneo. Regressões de UUID e escopo mantidas (9/9). Próximo passo P0 é conferir R06b e R08 em PostgreSQL 16 no CI e a revisão da composição antes de integrar. Sem operação ou aceite em HML.
+
+## Obras — UUID do local principal (16/12/2026)
+
+Fila #601 (7780307146), base `5b66e89a9`. Em `obraService.ts`, o validador aceitava maiúsculas, mas a comparação literal com o vínculo ativo devolvia 404. Após validar, `setPrincipal` usa o UUID em minúsculas na busca e no repositório, como na restauração. Mantidos o escopo por Grupo, Cliente e Empresa, a autorização e a auditoria na transação.
+
+Ensaios sintéticos isolados com dependências simuladas, sem servidor HTTP ou banco. Serviço e memória passaram de 10/13 para 13/13, incluindo reversão por falha de auditoria. O ensaio do handler com serviço e memória passou de 7/9 para 9/9. Regressões em `runtime06b.test.ts` e `runtime08-postgres-e2e.test.ts`. Próximo passo P0 é conferir o CI com HTTP e PostgreSQL 16 e a revisão da PR antes de integrar. Sem alteração de HML ou aceite.
+
+## Obras — desvinculação de endereço com vários usos (16/12/2026)
+
+Fila #601 (7773013700), sobre #850 `10f86a181` na cadeia de `375cd47b1`. O PostgreSQL desativava todos os usos em um DELETE, mas o serviço auditava apenas o primeiro e a memória deixava outro uso ativo. Em `obraService.ts`, desvincular e restaurar agora compartilham a leitura por Grupo, Cliente e Empresa após a trava, com o RBAC existente. Cada uso alterado recebe uma auditoria na mesma transação ou no lote atômico em memória. `inMemoryObraRepository.ts` desativa todos os usos do local e preserva o principal.
+
+Ensaio isolado dos métodos com dados sintéticos e dependências simuladas, 3/11 antes e 11/11 depois. R06b e R08 ampliados para cobrir falha na segunda auditoria, reversão, reenvio e repetição sem novo registro. Próximo passo P0 é conferir o CI HTTP/PostgreSQL e a revisão da composição antes de integrar a cadeia uma única vez. Sem mudança de schema, HML ou aceite.
+
+## Obras — reversão em memória (16/12/2026)
+
+Fila #601 (7771223494), integração `375cd47b1`, candidata cumulativa sobre #847 `45f7df082`. Em memória, as transações da mesma instância passam a executar em sequência com cópia profunda das obras. Se a primeira auditoria falhar, o vínculo de ENTREGA permanece inativo e pode ser restaurado novamente sem alterar o principal.
+
+Ensaio sintético isolado de métodos do serviço e repositório com dependências simuladas, 2/4 antes e 4/4 depois. R06b ampliado para validar reversão, reenvio e disputa. Conferir o CI da candidata antes de integrar a cadeia uma vez. Sem alteração de PostgreSQL, HML ou aceite.
+
+## Obras — restauração de local de entrega (16/12/2026)
+
+Fila #601 (7769652073), base `375cd47b1`, preserva #845 `b62eddd08`. A restauração de local agora verifica a empresa vinculada à obra e o estado inativo antes de gravar. A auditoria registra cada uso efetivamente reativado. O principal permanece intacto. Ausência ou repetição retorna 404.
+
+Ensaio sintético isolado com guardas simuladas, adaptador HTTP reduzido e PostgreSQL 16.16. Antes passaram 3/8 e depois 8/8. Duas requisições concorrentes produziram 200/404 e uma única auditoria de ENTREGA. Um nono teste confirmou a reversão transacional no PostgreSQL ao falhar a segunda auditoria de usos distintos. Conferir a API e as fixtures completas no CI da candidata antes da integração. Sem operação em HML.
+
+## Comercial 360 — código da tabela de preço (16/12/2026)
+
+Fila #601 (7767976249), base `375cd47b1`, inclui #833 `5c86e535f`. Em memória, a criação ignorava o código informado. Agora preserva os seis dígitos e reserva por grupo, inclusive após inativação. Códigos menores não reduzem a sequência. O campo de legado continua independente. A validação rejeita códigos malformados com 422 antes da escrita.
+
+Em grupo sem tabelas, o ensaio sintético isolado passou de 3/6 para 6/6, sem testes ignorados, com serviço em memória e adaptador HTTP reduzido, RBAC em memória e PostgreSQL 16.16. O código explícito `000042` precede o automático `000043`. Repetir o primeiro com outro nome retorna 409, mantendo duas tabelas e duas auditorias de criação. Conferir CI da candidata com a API completa e a fixture R08 já populada antes de integrar. Sem operação em HML.
+
+## Comercial 360 — UUID do produto na criação de item de preço (16/12/2026)
+
+Fila #601 (7766507093), base `375cd47b1`, preserva #831 `32a1c7e8f`. O serviço em memória retornava 404 ao receber em maiúsculas o UUID de um produto cadastrado em minúsculas. O schema de criação agora normaliza o UUID do produto antes de consultar, gravar e auditar, como já fazia para a unidade.
+
+Ensaio sintético isolado com adaptador HTTP reduzido, RBAC em memória e PostgreSQL 16.16. Antes, 14/15 passaram, com falha em memória. Depois, 15/15 passaram. Em tabelas distintas, ambas as grafias resultaram no mesmo ID canônico. A repetição em caixa inversa retornou 409, com um item e uma auditoria por tabela. Produto de outra empresa retornou 404 sem item nem auditoria. Conferir CI da candidata antes da integração. Sem operação em HML.
+
+## Comercial 360 — UUIDs na consulta de preço (16/12/2026)
+
+Fila #601 (7764586073), base `375cd47b1`, inclui #829 `2c9e8f973`. Em memória, mudar só a caixa do UUID da tabela do cliente trocava R$ 80 por R$ 100. Com o UUID do produto ou da unidade em maiúsculas, a consulta perdia o preço. A busca em resolvePrice agora preserva a chave exata e consulta também a chave canônica de UUID. Grupo e empresa continuam com comparação estrita.
+
+O teste novo falhou em memória e passou no PostgreSQL 16.16 antes do ajuste. Depois passaram 13/13 testes sintéticos focados e 13/13 com as três travas de Preços da #815 `c6f680329`. Nas três variações, preço do cliente até o último dia, padrão após o vencimento e nenhum preço na empresa sem tabela aplicável. Ensaio isolado com adaptador HTTP reduzido e RBAC em memória. Conferir CI da candidata e da composição completa antes de integrar. Sem operação em HML.
+
+## Comercial 360 — origem da tabela de preço (16/12/2026)
+
+Fila #601 (7763228391), base `375cd47b1`, inclui #828 `8f81bc8ff`. O POST aceitava em memória uma origem só com espaços ou fora da lista da migração 013. O PostgreSQL 16.16 recusava ambas com 23514. O schema agora valida as dez origens após aparar espaços, antes da reserva do código. Omitir a origem mantém ERP.
+
+Antes do ajuste, os dois testes novos falharam. Depois passaram 11/11 testes focados e 11/11 com as travas do serviço de Preços da #815 `c6f680329`. Ensaio sintético local em memória e PostgreSQL com adaptador HTTP reduzido e RBAC em memória. As recusas retornaram 422 sem mudar tabelas, sequência ou auditoria. Conferir CI da candidata e da composição completa antes de integrar. Sem operação em HML.
+
+## Comercial 360 — nome da tabela de preço (16/12/2026)
+
+Fila #601 (7761932305), base `375cd47b1`, inclui #827 `ec2d51b02`. O mínimo de um caractere era validado antes da limpeza do nome. A memória aceitou um nome vazio e o PostgreSQL 16.16 recusou a gravação com 23514. O schema compartilhado de criação e edição agora valida o mínimo no texto limpo e mantém o limite de 160 caracteres na entrada aparada.
+
+Os dois testes novos falharam antes da correção. Depois passaram 9/9 testes focados e 9/9 com o serviço de Preços combinado com #815 `c6f680329`. Ensaio local com memória, adaptador HTTP reduzido, RBAC em memória e PostgreSQL sintético. POST e PATCH inválidos retornaram 422 sem alterar tabela, sequência ou auditoria. Nome válido é limpo e o PATCH sem nome mantém o valor. Conferir o CI da PR e da composição completa antes de integrar. Sem operação em HML.
+
+## Comercial 360 — data da consulta de preço (16/12/2026)
+
+Fila #601 (7760735437), base `375cd47b1`, inclui #826 `ae348318e`. A conversão por Date aceitava ano zero em três consultas e o PostgreSQL recusava a data com 22008. As consultas direta, de cliente e de venda agora reutilizam a regra de calendário do cadastro antes de buscar preço. Datas inválidas retornam 422. A omissão mantém o dia de São Paulo.
+
+Os dois testes novos falharam antes da correção. Depois passaram 6/6 testes focados em isolamento local e 6/6 com o serviço de Preços combinado com #815 `c6f680329`. O ensaio usou memória e o handler GET preco-cliente em adaptador HTTP reduzido com RBAC em memória e PostgreSQL 16.16 sintético. Conferir CI da PR e da composição completa antes de integrar. Sem alteração de acesso, operação ou aceite em HML.
+
+## Comercial 360 — limite e precisão dos preços (16/12/2026)
+
+Fila #601 (7759631302), base `375cd47b1`, inclui #825 `544cb57cb`. O schema comum dos itens avulsos e em lote limita a parte inteira a 12 dígitos após desconsiderar zeros à esquerda, conforme NUMERIC(18,6). Preserva a representação decimal recebida sem passar por toFixed. Para o máximo exato, enviar a string `"999999999999.999999"`.
+
+Antes, a memória aceitou 1000000000000 e o PostgreSQL 16.16 retornou 22003. O número 999999999999.99 virava 999999999999.98999. Após o ajuste passaram 21/21 testes sintéticos locais e 21/21 com o serviço de Preços da #815 `c6f680329`. Houve dez recusas com 422 sem alteração em tabelas, itens, sequência ou auditoria. O ensaio local usa serviço em memória e adaptador HTTP reduzido com RBAC simulado no PostgreSQL. Conferir o CI da PR e o da composição completa antes de integrar. Sem operação ou aceite em HML.
+
+## Comercial 360 — calendário da vigência de preços (16/12/2026)
+
+Fila #601 (7758495422), base `375cd47b1`, inclui #824 `d2168816c`. POST e PATCH validam o calendário no início e no fim da vigência. Datas inexistentes retornam 422 antes de reservar código, gravar ou auditar. Permanecem válidos 29/02/2028 e fim nulo.
+
+Antes do ajuste, a memória aceitou 29/02/2026 e o PostgreSQL 16.16 retornou 22008. Passaram 18/18 testes sintéticos locais após o ajuste e 18/18 com o serviço de Preços da #815 `c6f680329`. O ensaio usa o serviço em memória e um adaptador HTTP reduzido com RBAC simulado no PostgreSQL. Conferir o CI da PR e da composição completa com #815 antes de integrar. Sem operação ou aceite em HML.
+
+## Comercial 360 — vigência parcial da tabela de preço (15/12/2026)
+
+Fila #601 (7757408410), base `375cd47b1`, inclui #823 `16517bcd6`. O PATCH compara as datas resultantes da edição com os valores persistidos para os campos omitidos. Informar somente um fim anterior ao início agora retorna 422 antes da gravação e da auditoria. Fim igual ao início e remoção explícita com null continuam válidos.
+
+Antes do ajuste, a memória aceitava o intervalo invertido e o PostgreSQL 16.16 disparava 23514. Após o ajuste, 16/16 testes locais passaram, também com os arquivos de Preços da #815 `c6f680329`. Ensaio sintético com serviço em memória e adaptador HTTP reduzido com RBAC simulado no PostgreSQL. Conferir CI da PR e da composição antes de integrar. Sem operação ou aceite em HML.
+
+## Comercial 360 — item repetido no PATCH da tabela de preço (15/12/2026)
+
+Fila #601 (7756200218), base `375cd47b1`. Inclui #822 `3c5440a21` e sua cadeia. O schema normaliza os UUIDs validados nas listas de atualização e inativação antes da verificação de duplicidade.
+
+No PostgreSQL 16.16 sintético da #822, duas grafias do mesmo item permitiam mudar o cabeçalho e o preço duas vezes, com três eventos. Repetir o ID entre listas ou em inativar resultava em 404. Após o ajuste, os três casos retornaram 422 sem escrita nem auditoria. Com dois itens distintos, a atualização e a inativação retornaram 200 com os eventos esperados.
+
+Passaram 14/14 testes locais com HTTP reduzido e RBAC simulado, também com os arquivos de Preços da #815 `c6f680329`. Conferir CI da PR e da composição antes de integrar, sem reaplicar antecessoras. Sem alteração de HML ou aceite.
+
+## Comercial 360 — UUID da unidade principal no item de preço (15/12/2026)
+
+Fila #601 (7755028062), base `375cd47b1`. Inclui a #821 `f281038bb` e suas antecessoras. A validação do item normaliza o UUID da unidade após validar o formato, antes da consulta e da gravação. Preserva a regra de unidades permitidas.
+
+No ensaio sintético com PostgreSQL 16.16, adaptador HTTP reduzido e RBAC simulado, a #821 devolvia 422 para o UUID principal em maiúsculas. Após o ajuste, ambas as grafias retornaram 201 em tabelas distintas com um item e um evento cada. Unidade ativa não permitida manteve 422 sem escrita adicional. Passaram 11/11 casos locais (8 PostgreSQL e 3 em memória), também na composição local dos arquivos de Preços com #815 `c6f680329`. Conferir o CI da PR e validar a composição em CI antes da integração. Sem mudança de HML ou aceite.
+
+## Comercial 360 — UUID da empresa no vínculo de preço (15/12/2026)
+
+Fila #601 (7753741724), base `375cd47b1`. Inclui #820 (`ae2fb958a`) e #817–#819. Com UUID de destino em maiúsculas, o POST de vínculo falhava na auditoria ao comparar o texto recebido com o UUID devolvido pelo PostgreSQL. O serviço agora normaliza o destino validado antes de conferir o grupo, gravar e localizar o vínculo ativo. Mantém as permissões e a transação existentes.
+
+Em PostgreSQL 16.16 isolado com HTTP reduzido, guarda de grupo real e RBAC simulado, reproduzido 500 na #820. Após o ajuste, ambas as grafias retornaram 201 com um vínculo de destino e um evento por tabela. Empresa de outro grupo retornou 409 sem escrita adicional. Sete casos PostgreSQL e dois em memória passaram em duas rodadas e na composição local dos arquivos de Preços com #815 (`c6f680329`). Validar o CI conjunto antes de integrar, sem reaplicar antecessoras. Sem alteração na HML.
+
+## Comercial 360 — restauração do vínculo de tabela de preço (15/12/2026)
+
+Fila #601 (7752449522), base `375cd47b1`. Inclui #819 (`186212a93`), #818 e #817. Duas restaurações simultâneas retornavam 200 e gravavam dois eventos sem estado anterior. Agora o serviço relê o vínculo sob trava e os repositórios reativam apenas um vínculo inativo existente. A segunda operação e a tentativa sobre vínculo ausente retornam 404 sem criar vínculo ou evento.
+
+Ensaio isolado com PostgreSQL 16.16, duas conexões, HTTP reduzido e guardas simuladas. Seis casos R08 e um em memória passaram, também na composição local dos arquivos de Preços com #815 (`c6f680329`). Uma transição auditada, proprietária e padrão preservados. Validar o CI conjunto antes da integração sem reaplicar antecessoras. Sem operação de HML.
+
+## Comercial 360 — desvinculação concorrente de tabela de preço (15/12/2026)
+
+Fila #601 (7750972718), base `375cd47b1`. Inclui #818 (`ba399d9de`) e #817. Quando a troca de B para A confirmava primeiro, a auditoria da desvinculação ainda indicava B como padrão. Em `tabelaPrecoService.ts`, `unlinkEmpresa` agora aguarda a trava do cabeçalho e do vínculo da filial de destino antes de reler no contexto original. O contrato de TabelaPrecoRepository e `postgresTabelaPrecoRepository.ts` usam a transação existente, sem mudanças de schema ou RBAC.
+
+O R08 reproduziu a leitura antiga na #818 em PostgreSQL 16.16 com duas conexões, HTTP reduzido e guardas simuladas. Com a correção, 5/5 em três rodadas e 5/5 na composição local com #815 (`c6f680329`). Nas duas ordens, A ficou como único padrão, a filial proprietária de B permaneceu intacta e houve só dois eventos. A remoção da proprietária de A retornou 409 e a repetição da desvinculação de B retornou 404. Validar o CI conjunto com #815 antes de integrar, sem reaplicar #817 ou #818. Sem operação na HML.
+
+## Comercial 360 — auditoria da troca de tabela padrão (15/12/2026)
+
+Fila #601 (7749375901), base `375cd47b1`. Este lote inclui a proteção da #817 (`cf50b92fa`). Na troca A → B → A, os dois eventos de TabelaPrecoEmpresa ficavam sem `before_data`. Ler antes da trava também gravava um valor desatualizado para A. Agora `setPadrao` trava o cabeçalho e os vínculos ativos da filial em ordem de ID antes de ler o vínculo e auditar a troca na mesma transação.
+
+No PostgreSQL 16.16 isolado, com duas conexões, HTTP reduzido e guardas simuladas, o novo teste R08 reproduziu as duas falhas em ensaios separados. Com a correção, passaram 3/3 em três rodadas e 3/3 na composição local com a #815 (`c6f680329`). As duas trocas registraram falso → verdadeiro, só A ficou padrão, a outra filial permaneceu intacta e a recusa não gerou evento. Conferir o CI conjunto com a #815 antes da integração, sem reaplicar a #817. HML e aceite seguem separados.
+
+## Comercial 360 — tabela de preço padrão e inativação (15/12/2026)
+
+Fila #601 (7747729774), base `375cd47b1`. A definição de padrão travava apenas os vínculos. Em disputa com a inativação, as duas operações retornavam 200 e deixavam a tabela padrão inativa. Em `tabelaPrecoService.ts`, a definição agora trava o cabeçalho antes de revalidar o estado, como faz a inativação. Sem alteração de RBAC ou schema.
+
+Em `runtime08-postgres-e2e.test.ts`, duas ordens verificam 409 se a definição vencer, 404 e preservação do padrão anterior se a inativação vencer, outra Empresa preservada e auditoria apenas da vencedora. No ensaio isolado com HTTP reduzido, guardas simuladas e PostgreSQL 16.16, passaram 2/2 em três rodadas e 2/2 na combinação local com #815 `c6f680329`. Próximo passo é conferir R08 no CI da PR antes da integração. Sem operação na HML.
+
 ## HML — sucessora com correção de Condições de Pagamento
 
 A correção da #800 passou no CI de `4dde1995`. A candidata sucessora preserva os marcadores de leitura de Fornecedores e Preços HTTP. CI da sucessora, pacote, recebimento, SHA servido e aceite têm recibos próprios.
@@ -390,7 +609,7 @@ O [mapa canônico](docs/LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md) fixa os campos m
 
 ## Clientes — roteiro da prévia e aceite por contexto (04/12/2026)
 
-- Lote de 1.500 com artefato oficial `5244d0cc` já recebido e ensaiado. A última prévia em HML conferiu 1.500/1.500, sem escrita. HD Externo reconfirma a prévia no destino atual e registra backup novo restaurado e aprovação específica antes de aplicar. [Roteiro](docs/HANDOFF_ATUAL.md#clientes--roteiro-de-conferência-do-lote-de-1500-04122026).
+- Lote de 1.500 com artefato oficial `5244d0cc` já recebido e ensaiado. A última prévia em HML conferiu 1.500/1.500, sem escrita. HD Externo reconfirma a prévia no destino atual e registra backup novo restaurado e aprovação específica antes de aplicar. [Roteiro](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/blob/fbe7bd5a340017895e7984417445b267dcbc4698/docs/HANDOFF_ATUAL.md#clientes--roteiro-de-conferência-do-lote-de-1500-04122026).
 
 ## Leitor do legado — configuração do Windows conferida (04/12/2026)
 
@@ -427,7 +646,7 @@ O [mapa canônico](docs/LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md) fixa os campos m
 
 ## Vendas e Expedição — pacotes de clone conferidos (03/12/2026)
 
-- Nuvem verificou os pacotes de clone `77403099` e `56bd6690`, com API e web no SHA de cada composição. HD Externo confirma recebimento por hash e executa os ensaios autenticados. Integração `977e4ec9` com CI aprovado. [Recibo e próximos passos](docs/HANDOFF_ATUAL.md#vendas-e-expedição--verificação-dos-pacotes-de-clone-03122026).
+- Nuvem verificou os pacotes de clone `77403099` e `56bd6690`, com API e web no SHA de cada composição. HD Externo confirma recebimento por hash e executa os ensaios autenticados. Integração `977e4ec9` com CI aprovado. [Recibo e próximos passos](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/blob/fbe7bd5a340017895e7984417445b267dcbc4698/docs/HANDOFF_ATUAL.md#vendas-e-expedição--verificação-dos-pacotes-de-clone-03122026).
 
 ## Backup HML — prova de inicialização física (03/12/2026)
 
@@ -491,7 +710,7 @@ O [mapa canônico](docs/LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md) fixa os campos m
 
 ## Legado — importador e fila de conciliação (03/12/2026)
 
-- Em `6b6f9b18`, 86 testes sintéticos passaram. Clientes e baixas históricas têm prévias em leitura registradas. Os próximos recibos são backup fresco e decisão de escrita para Clientes, aprovação própria da #626, mapeamento de Revenda e exportação SCI por Empresa e corte. [Responsáveis e evidências](docs/HANDOFF_ATUAL.md#legado--contraprova-do-importador-e-próximos-lotes-03122026).
+- Em `6b6f9b18`, 86 testes sintéticos passaram. Clientes e baixas históricas têm prévias em leitura registradas. Os próximos recibos são backup fresco e decisão de escrita para Clientes, aprovação própria da #626, mapeamento de Revenda e exportação SCI por Empresa e corte. [Responsáveis e evidências](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/blob/fbe7bd5a340017895e7984417445b267dcbc4698/docs/HANDOFF_ATUAL.md#legado--contraprova-do-importador-e-próximos-lotes-03122026).
 
 ## Dashboard e Vendas — HTTP autenticado no clone (03/12/2026)
 
@@ -511,7 +730,7 @@ O [mapa canônico](docs/LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md) fixa os campos m
 
 ## Base44 — revisão publicada da V22.1 identificada (03/12/2026)
 
-- O histórico autenticado registra publicação de `5f8083af` em 09/11. O código desse SHA identifica V22.1 e registra Documentação com duas abas. A referência posterior `2d8afca3` acrescenta Documentação ao menu e tem quatro abas. Seu recibo de publicação continua pendente. [Dossiê comparativo](docs/HANDOFF_ATUAL.md#dossiê-v22--comparação-inicial-do-menu-por-código).
+- O histórico autenticado registra publicação de `5f8083af` em 09/11. O código desse SHA identifica V22.1 e registra Documentação com duas abas. A referência posterior `2d8afca3` acrescenta Documentação ao menu e tem quatro abas. Seu recibo de publicação continua pendente. [Dossiê comparativo](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/blob/fbe7bd5a340017895e7984417445b267dcbc4698/docs/HANDOFF_ATUAL.md#dossiê-v22--comparação-inicial-do-menu-por-código).
 
 ## Legado — correção de reativação integrada (03/12/2026)
 
@@ -1037,11 +1256,11 @@ O [mapa canônico](docs/LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md) fixa os campos m
 - HD Externo concluiu o ensaio do manifesto `e9af1359` em clone descartável, conforme o recibo acima. A escrita na HML continua condicionada a backup atualizado e autorização específica.
 - Nuvem confirmou o CI de Expedição da PR #625 no SHA `574771aa`: frontend, backend, A1 e composição aprovados. O pacote de runtime foi pulado. HD Externo segue responsável pelo aceite autenticado em CPA e 3Z.
 
-- Nuvem reproduziu o tar byte a byte a partir do Git. O comando e o conteúdo esperado do recibo estão no [HANDOFF](docs/HANDOFF_ATUAL.md#reprodução-do-pacote-de-ensaio-no-hd-externo).
+- Nuvem reproduziu o tar byte a byte a partir do Git. O comando e o conteúdo esperado do recibo estão no [HANDOFF](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/blob/fbe7bd5a340017895e7984417445b267dcbc4698/docs/HANDOFF_ATUAL.md#reprodução-do-pacote-de-ensaio-no-hd-externo).
 
 ## Migração em escala — fila atualizada
 
-- [HANDOFF](docs/HANDOFF_ATUAL.md#migração-em-escala--próximos-lotes-por-evidência) registra o ensaio privado de 10.104 baixas, a revisão do executor das 1.500 reativações e a evidência que falta para Revenda, Obras, Preços, Pedidos e Recebíveis.
+- [HANDOFF](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/blob/fbe7bd5a340017895e7984417445b267dcbc4698/docs/HANDOFF_ATUAL.md#migração-em-escala--próximos-lotes-por-evidência) registra o ensaio privado de 10.104 baixas, a revisão do executor das 1.500 reativações e a evidência que falta para Revenda, Obras, Preços, Pedidos e Recebíveis.
 
 - Reativação: `1aca05e8` identifica um artefato privado para runtime anterior. O HD Externo disponibiliza o sucessor de escrita para revisão da Nuvem. A aplicação e a reversão desse sucessor ainda precisam ser ensaiadas no runtime `1936c057`.
 
@@ -2767,3 +2986,739 @@ Arvore original EXETPS: 1.839 arquivos, 2.438.903.826 bytes, todos equivalentes 
 
 - API e web `117b6ac0`, prontidão HTTP 200, retorno `1936c057` preservado. Agendador recuperado com backup `0940a570` restaurado e verificado no HD. Aceite com login pendente. R2 não executado. [Recibo e roteiro](docs/HANDOFF_ATUAL.md).
 
+## Notas preservadas da PR #601
+
+## 05/12/2026 — Recorte 104 PR #601: mojibake/cobrança/sync/locais pt-BR
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
+- **UX:** Corrige mojibake (PriceBrain, seletor produção, caixa); Gerar Cobrança; sync marketplaces; locais cliente; chamados; OP obrigatória.
+- **Provas:** `tests/ptbr-moji-cobranca-sync-r104.test.js` PASS.
+- **Dependência Nuvem:** HML; consolidação DashboardCorporativo/Chatbot×Hub.
+- **Validação focada (fila CONTINUE):** testes acima PASS.
+- **Próximo:** HML; consolidação visual pós-Nuvem; próximo slice UX/a11y finishable.
+## 05/12/2026 — Recorte 103 PR #601: RBAC/compras/financeiro pt-BR
+- **UX:** ProtectedAction/portal; solicitações/ordens de compra (corrige nulls); Central de Aprovações; usuários/RBAC; importação migração; títulos Caixa.
+- **Provas:** `tests/ptbr-rbac-compras-financeiro-r103.test.js` PASS.
+## 05/12/2026 — Recorte 102 PR #601: PedidosTab/comercial pt-BR
+- **UX:** PedidosTab (exclusão/edição/aprovação/exportação + mojibake); comissões; histórico produtos; auditoria NF.
+- **Provas:** `tests/ptbr-pedidos-comercial-r102.test.js` PASS.
+## 05/12/2026 — Recorte 101 PR #601: expedição/portal/pagamento pt-BR
+- **UX:** Separação/conferência IA, entrega/config expedição, previsão logística, link de pagamento, portal documentos/rastreio e app motorista.
+- **Provas:** `tests/ptbr-expedicao-portal-r101.test.js` PASS.
+- **Próximo:** HML; consolidação visual pós-Nuvem; próximo slice UX/a11y finishable (ex.: PedidosTab pt-BR).
+## 05/12/2026 — Recorte 100 PR #601: portal/relatórios/chatbot pt-BR
+- **UX:** Sessão/notificações/orçamento do portal; exportações e agendamento de relatórios; chatbot fail-closed; análise de governança/churn.
+- **Provas:** `tests/ptbr-portal-relatorios-r100.test.js` PASS.
+## 05/12/2026 — Recorte 99 PR #601: produção/régua/reposição pt-BR
+- **UX:** Acentuação fail-closed em Kanban/OP/apontamento, IA reposição/recompra, régua de cobrança, título/cobrança e alçada portal; corrige mojibake em SeletorProdutosProducao.
+- **Provas:** `tests/ptbr-producao-regua-r99.test.js` PASS.
+## 05/12/2026 — Recorte 98 PR #601: extrato bancário + inventário pt-BR
+- **UX:** Acentuação no diálogo de extrato (título, vínculos, erros, IA) e mensagens de inventário/liquidação de títulos.
+- **Provas:** `tests/ptbr-extrato-inventario-r98.test.js` PASS.
+## 05/12/2026 — Recorte 97 PR #601: portal/financeiro pt-BR fail-closed
+- **UX:** Acentuação em mensagens fail-closed do portal (cliente não identificado/operações) e financeiro (título/cobrança/gateway).
+- **Provas:** `tests/ptbr-portal-financeiro-r97.test.js` PASS.
+## 05/12/2026 — Recorte 96 PR #601: pt-BR UI restante
+- **UX:** Acentuação em Usuário/previsão/inventário/boleto bancário/seleção; fallback `Usuário local` em módulos operacionais.
+- **Provas:** `tests/ptbr-ui-r96.test.js` PASS.
+## 05/12/2026 — Recorte 95 PR #601: alertas de permissão pt-BR
+- **UX:** Acentuação em AlertDescription/toasts de permissão (relatórios, financeiro, chatbot, expedição); queryKey `dashboard-inadimplencia` permanece ASCII.
+- **Provas:** `tests/alertas-permissao-ptbr-r95.test.js` PASS.
+## 05/12/2026 — Recorte 94 PR #601: Labels Observações/Descrição pt-BR
+- **UX:** Acentuação em Labels/títulos (Observações, Descrição, Logística, Liquidação, Configuração) em cadastros, NF-e, expedição e caixa.
+- **Provas:** `tests/labels-ptbr-r94.test.js` PASS.
+## 05/12/2026 — Recorte 93b PR #601: corrigir Checkbox conciliação
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601).
+- **Correção:** Restaura `onCheckedChange={() => ...}` corrompido ao injetar aria-label; mantém `aria-label` no Checkbox; Label Observações Logísticas.
+- **Provas:** guard de corrupção + `tests/ptbr-input-aria-r93.test.js` PASS.
+- **Próximo:** HML; consolidação visual pós-Nuvem.
+## 05/12/2026 — Recorte 93 PR #601: pt-BR restante + Input/Checkbox aria
+- **UX/a11y:** Acentos em régua/cobrança/histórico/boletos; `SelectItem` Produção só no rótulo; 48 Inputs e checkbox de conciliação em lote nomeados.
+- **Provas:** `tests/ptbr-input-aria-r93.test.js` PASS.
+## 05/12/2026 — Recorte 92b PR #601: ajustar labels SelectTrigger
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados.
+- **Correção:** Labels da importação em lote por coluna; prova alinhada aos aria reais de EntregasListagem.
+- **Provas:** `tests/selecttrigger-aria-r92.test.js` PASS.
+## 05/12/2026 — Recorte 91 PR #601: table HTML aria + pt-BR restante
+- **UX/a11y:** `aria-label` em 31 `<table>` nativas; acentuação em frete/separação/integração/extrato; Switch de fechamento automático nomeado.
+- **Provas:** `tests/native-table-ptbr-r91.test.js` PASS.
+- **Próximo:** HML; SelectTrigger restantes; consolidação visual pós-Nuvem.
+## 05/12/2026 — Recorte 90 PR #601: Progress aria-label contextual
+- **UX/a11y:** `aria-label` contextual em 60 `<Progress>` (comercial, chatbot, portal, estoque, sistema, logística); default genérico do `ui/progress` permanece como fallback.
+- **Provas:** `tests/progress-aria-r90.test.js` PASS.
+- **Próximo:** HML; próximo slice UX/a11y finishable; consolidação visual pós-Nuvem.
+## 05/12/2026 — Recorte 89 PR #601: Table aria-label (lote restante)
+- **UX/a11y:** `aria-label` nas 66 `<Table>` restantes (portal, RH, relatórios, caixa central, estoque, expedição, páginas).
+- **Provas:** `tests/table-aria-r89.test.js` PASS.
+- **Próximo:** HML; Progress sem aria; consolidação visual pós-Nuvem.
+## 05/12/2026 — Recorte 88 PR #601: Table aria-label (lote 1)
+- **UX/a11y:** `aria-label` em 55 `<Table>` de 21 telas (financeiro, estoque, comercial, sistema, produção).
+- **Provas:** `tests/table-aria-r88.test.js` PASS.
+- **Próximo:** HML; restante Tables sem nome; Progress sem aria; consolidação visual pós-Nuvem.
+## 05/12/2026 — Recorte 87 PR #601: TabsList aria-label (lote restante)
+- **UX/a11y:** `aria-label` nos 50 `TabsList` restantes (cadastros, sistema, admin, dashboard, pedido, páginas).
+- **Provas:** `tests/tabslist-aria-r87.test.js` PASS.
+- **Próximo:** HML; consolidação visual pós-Nuvem; próximo slice UX/a11y finishable fora de TabsList.
+## 05/12/2026 — Recorte 86 PR #601: TabsList aria-label (lote 1)
+- **UX/a11y:** `aria-label` em 25 `TabsList` (produção, financeiro, estoque, comercial, portal, layout, governança).
+- **Provas:** `tests/tabslist-aria-r86.test.js` PASS.
+- **Próximo:** HML; restante ~50 TabsList sem nome; consolidação visual pós-Nuvem.
+## 05/12/2026 — Recorte 85 PR #601: títulos pt-BR + empty status
+- **UX/a11y:** Títulos/Badge com acentuação (Separação, Configuração, Homologação, Relatório, Ocorrências); empty states de conciliação e dashboard tempo real.
+- **Provas:** `tests/titles-empty-ptbr-r85.test.js` PASS.
+## 05/12/2026 — Recorte 84 PR #601: empty states role=status
+- **UX/a11y:** `role="status"` + `aria-live="polite"` em estados vazios (financeiro, expedição, fiscal, chatbot, produção); “cartão” acentuado.
+- **Provas:** `tests/empty-state-status-r84.test.js` PASS.
+- **Próximo:** HML; próximos empty states inline; consolidação visual pós-Nuvem.
+## 05/12/2026 — Recorte 83 PR #601: aria-label em Button size=icon
+- **UX/a11y:** `aria-label` em ~92 botões `size="icon"` (comercial, expedição, chatbot, cadastros, financeiro, hub); reutiliza `title` quando já existia.
+- **Provas:** `tests/icon-button-aria-r83.test.js` PASS.
+- **Próximo:** HML; ~5 icon buttons restantes sem mapeamento; consolidação visual pós-Nuvem.
+## 05/12/2026 — Recorte 82 PR #601: toasts/attrs pt-BR restantes
+- **UX:** Acentuação pt-BR em toasts title/description e attrs restantes (~21 arquivos: compras, expedição, integrações, financeiro, sistema).
+- **Provas:** `tests/toast-labels-ptbr-r82.test.js` PASS.
+- **Próximo:** HML; icon buttons sem aria-label (lote); consolidação visual pós-Nuvem.
+## 05/12/2026 — Recorte 81 PR #601: labels/aria/title pt-BR
+- **UX:** Acentuação pt-BR em Label/aria-label/title/placeholder e toasts de integração (~24 arquivos).
+- **Provas:** `tests/ui-labels-ptbr-r81.test.js` PASS.
+## 05/12/2026 — Recorte 80 PR #601: useToast + NotificationCenter
+- **UX:** Acentuação pt-BR em `title`/`description` de useToast (~46 arquivos); NotificationCenter TabsList nomeada.
+- **Provas:** `tests/usetoast-notification-ptbr-r80.test.js` PASS.
+## 05/12/2026 — Recorte 79 PR #601: toasts/alerts fora de Cadastros pt-BR
+- **UX:** Acentuação pt-BR em toasts/alerts/confirms de financeiro, chatbot, fiscal, logística, expedição, sistema, admin, IA e páginas (62 arquivos).
+- **Provas:** `tests/toasts-alerts-ptbr-r79.test.js` PASS.
+## 05/12/2026 — Recorte 78 PR #601: alerts/toasts Cadastros pt-BR
+- **UX:** Acentuação pt-BR em alerts/toasts dos formulários de Cadastros (permissão, obrigatórios, região, preço, empresa, etc.). Cobertura sem acento → 0 (exceto V24 reservado).
+- **Provas:** `tests/cadastros-alerts-ptbr-r78.test.js` PASS.
+- **Próximo:** HML; toasts/alerts fora de Cadastros; consolidação visual pós-Nuvem.
+## 05/12/2026 — Recorte 77 PR #601: AdminTabs mobile + toasts pt-BR
+- **UX:** AdminTabs abas nomeadas no mobile; toasts com acentuação (inventário, portal docs/PIX, cartões, OP, entrega, motorista, relatório).
+- **Provas:** `tests/admin-tabs-toast-ptbr-r77.test.js` PASS.
+- **Próximo:** HML; consolidação visual pós-Nuvem; próximo slice a11y/UX finishable (alerts cadastros restantes).
+## 05/12/2026 — Recorte 76 PR #601: Tabs/Portal/Sonner/video
+- **UX:** TabsList `aria-label` padrão; PortalTabsNav abas nomeadas (mobile icon-only); Sonner “Fechar notificação”; video biométrico nomeado; ícones decorativos.
+- **Provas:** `tests/tabs-portal-sonner-a11y-r76.test.js` PASS.
+- **Próximo:** HML; consolidação visual pós-Nuvem; próximo slice a11y/UX finishable.
+## 05/12/2026 — Recorte 75 PR #601: ExportMenu/Scroll/Alert/Radio
+- **UX:** ExportMenu alerts/título com acentuação; ScrollBar nomeada; Alert `aria-live`; RadioGroup NF-e nomeado; toast PIX portal.
+- **Provas:** `tests/export-scroll-alert-a11y-r75.test.js` PASS.
+## 05/12/2026 — Recorte 74 PR #601: Progress/Slider/OTP + ExportButton
+- **UX:** Progress com `aria-label`/`aria-valuetext` padrão; Slider e InputOTP nomeados; ExportButton a11y + acentuação; Progress do wizard de pedido nomeado.
+- **Provas:** `tests/progress-slider-otp-export-a11y-r74.test.js` PASS.
+## 05/12/2026 — Recorte 73 PR #601: ícones de menu + Download pt-BR
+- **UX:** `aria-hidden` em chevrons/checks de accordion, dropdown, menubar e context-menu; “Baixar XML/documento” pt-BR; ExportMenu e ações de documento de fornecedor nomeadas.
+- **Provas:** `tests/menu-icons-download-a11y-r73.test.js` PASS.
+## 05/12/2026 — Recorte 72 PR #601: Calendar pt-BR + FilterBar/Select
+- **UX:** Calendar com `locale=ptBR` e labels de navegação em português; FilterBar corrige import de `Button` e nomeia filtros/limpar; Select chevron/scroll a11y; PedidoTabsNav ícones decorativos ocultos.
+- **Provas:** `tests/calendar-filterbar-a11y-r72.test.js` PASS.
+## 05/12/2026 — Recorte 71 PR #601: primitives UI a11y pt-BR
+- **UX:** Localização pt-BR de rótulos a11y em breadcrumb, carousel, pagination e sidebar (trilha, slides, paginação Anterior/Próxima, alternar barra lateral).
+- **Provas:** `tests/ui-primitives-ptbr-a11y-r71.test.js` PASS.
+## 05/12/2026 — Recorte 70 PR #601: ResizableHandle + DialogTitle
+- **UX:** `ResizableHandle` com `aria-label` padrão (“Redimensionar painéis”) e remoção de `aria-orientation` hardcoded; `DialogTitle` em diálogos sem título (PesquisaUniversal, Command, ControlsBar, Performance, PedidosEntrega, painéis/cadastros dinâmicos); botão fechar do Dialog em pt-BR (“Fechar”).
+- **Provas:** `tests/resizable-dialog-title-a11y-r70.test.js` PASS.
+## 05/12/2026 — Recorte 69 PR #601: cobertura Textarea aria-label
+- **UX:** aria-label em Textareas restantes (fechamento, expedição WhatsApp, logística, SEO, chamados, base conhecimento, etc.). Cobertura Textarea sem nome → 0.
+- **Provas:** `tests/textarea-aria-label-a11y-r69.test.js` PASS.
+## 05/12/2026 — Recorte 68 PR #601: file Inputs + Skeleton a11y
+- **UX:** aria-label nos 8 `type=file` restantes (Hub, chatbot, remessa, planilha, perfis, ocorrência, portal); Skeleton `aria-hidden`; Table/Card/FormSkeleton com `role=status`.
+- **Provas:** `tests/file-inputs-skeleton-a11y-r68.test.js` PASS.
+- **Próximo:** HML; Textareas sem Label; consolidação visual pós-Nuvem.
+## 05/12/2026 — Recorte 67 PR #601: cobertura total Checkbox aria-label
+- **UX:** fecha Checkboxes restantes (lotes financeiro, OC, entregas, Gerar OP, RBAC empresas/ações, filtro só futuras). Cobertura Checkbox sem nome → 0 (exceto primitivo ui).
+- **Provas:** `tests/checkbox-full-coverage-a11y-r67.test.js` PASS.
+## 05/12/2026 — Recorte 66 PR #601: Checkbox DataTable / anexos / import XML
+- **UX:** aria-label em DataTable (todos/linha), EnviarComunicacaoForm, OpcoesImportacao XML, RelatorioPersonalizado campos, CotacaoForm fornecedores; selects-all em tabelas financeiro/expedição.
+- **Provas:** `tests/checkbox-coverage-a11y-r66.test.js` PASS.
+- **Pendência a11y:** ~22 Checkboxes ainda sem nome (linhas de lote financeiro etc.).
+- **Próximo:** HML; Checkboxes de linha restantes; consolidação visual pós-Nuvem.
+## 05/12/2026 — Recorte 65 PR #601: Switches dinâmicos nomeados (cobertura total)
+- **UX:** aria-label dinâmico nos Switches restantes (WhatsApp eventos, multicanal, automações, marketplaces, RBAC granular, prefs categorias/prioridades, canais origem, NF-e automático). Cobertura Switch sem nome → 0 (exceto primitivo ui).
+- **Provas:** `tests/switch-dynamic-aria-r65.test.js` PASS.
+## 05/12/2026 — Recorte 64 PR #601: Switch Label-depois / descrição lateral
+- **UX:** +23 Switches com aria-label (Label após o switch ou texto descritivo ao lado): Configurações Usuário, Canais IA/SLA, Item Produção, 2FA, etc.
+- **Provas:** `tests/switch-label-after-a11y-r64.test.js` PASS.
+- **Próximo:** HML; Switches dinâmicos restantes (~14); consolidação visual pós-Nuvem.
+## 05/12/2026 — Recorte 63 PR #601: Progress progressbar + range Temperatura
+- **UX:** `Progress` com `role=progressbar` + aria-value*; range Temperatura em ConfiguracaoCanais com Label/htmlFor.
+- **Provas:** `tests/progress-range-a11y-r63.test.js` PASS.
+- **Próximo:** HML; Switches restantes sem Label estático; consolidação visual pós-Nuvem.
+## 05/12/2026 — Recorte 62 PR #601: time Inputs restantes + role=alert
+- **UX:** time Inputs em AgendamentoRelatorios e ConfiguracaoCanais; Switch/dia nos canais; `role=alert` nos avisos obrigatórios de Armado/Corte-Dobra.
+- **Provas:** `tests/time-inputs-alert-a11y-r62.test.js` PASS.
+## 05/12/2026 — Recorte 61 PR #601: aria-label em Checkbox via Label vizinho
+- **UX:** `aria-label` em ~31 Checkboxes (14 arquivos) a partir do Label/texto vizinho (comunicação, cobrança, romaneio, cliente fiscal).
+- **Provas:** `tests/checkbox-aria-label-a11y-r61.test.js` PASS.
+- **Próximo:** HML; restante Switches/Checkboxes sem Label estático; consolidação visual pós-Nuvem.
+## 05/12/2026 — Recorte 60 PR #601: aria-label em Switch via Label vizinho
+- **UX:** `aria-label` em ~184 Switches com Label estático imediato (67 arquivos); self-closing preservados.
+- **Provas:** `tests/switch-aria-label-a11y-r60.test.js` PASS.
+- **Próximo:** HML; Checkbox labels; consolidação visual pós-Nuvem.
+## 05/12/2026 — Recorte 59 PR #601: corrige selectselect/ButtonButton + a11y nativa
+- **UX/bugfix:** remove 23 tags `<selectselect` (regressão R48) e 3 `<ButtonButton`; aria-label em botões nativos (chat, toast, estrelas, janelas); busy Processando/Buscando; FAQ `aria-expanded`.
+- **Provas:** `tests/select-button-tag-corruption-r59.test.js` PASS.
+- **Próximo:** HML; Switch/aria-labelledby; consolidação visual pós-Nuvem.
+## 05/12/2026 — Recorte 58 PR #601: loading states role=status aria-busy
+- **UX:** `role="status"` + `aria-live="polite"` + `aria-busy="true"` em ~47 mensagens Carregando/Loading/Aguarde (42 arquivos).
+- **Provas:** `tests/loading-states-status-a11y-r58.test.js` PASS.
+- **Próximo:** HML; ícones Button size=icon sem nome acessível; consolidação visual pós-Nuvem.
+## 05/12/2026 — Recorte 57 PR #601: empty states role=status
+- **UX:** `role="status"` + `aria-live="polite"` em ~225 mensagens de vazio (Nenhum/Nenhuma/Sem registros); BitolasDisponiveis; evita status aninhado no NotificationCenter.
+- **Provas:** `tests/empty-states-status-a11y-r57.test.js` PASS.
+## 05/12/2026 — Recorte 56 PR #601: aria-label em Inputs type=date
+- **Forms:** aria-label (ou id) em todos os Inputs `type=date` restantes sem rótulo (Extrato, Inventário, Pedido, Expedição, etc.).
+- **Provas:** `tests/date-inputs-a11y-r56.test.js` PASS.
+- **Próximo:** empty states role=status; HML.
+## 05/12/2026 — Recorte 55 PR #601: inputMode em type=number
+- **Forms:** `inputMode="numeric"|"decimal"` em ~427 Inputs `type=number` (143 arquivos); LEFT=0.
+- **Provas:** `tests/inputmode-number-a11y-r55.test.js` PASS.
+- **Próximo:** HML; consolidação visual; suite snapshots sob Nuvem.
+## 05/12/2026 — Recorte 54 PR #601: autoComplete email/password
+- **Forms:** `autoComplete="email"`/`username` em emails; `autoComplete="off"` em password/API keys (28 campos, 24 arquivos).
+- **Provas:** `tests/autocomplete-email-password-a11y-r54.test.js` PASS.
+- **Próximo:** inputMode em number; suite snapshots; HML.
+## 05/12/2026 — Suite npm test após R53 (PR #601)
+- **Resultado:** `npm test` → 3042 pass / 196 fail (snapshots “runtime unchanged” e contratos de estágio pré-existentes ao tocar a11y).
+- **Focado a11y R44–R53:** PASS após correção SelectTrigger certificado em ConfigFiscalAutomatica.
+- **Não mascarar baseline:** falhas de snapshot por atributos a11y intencionais; sem alterar testes de estágio.
+- **Próximo:** HML Nuvem; consolidação DashboardCorporativo/Chatbot×Hub; suite verde só com alinhamento Codex/Nuvem se necessário.
+## 05/12/2026 — Recorte 53 PR #601: Label htmlFor nos Selects shadcn
+- **Selects:** ~290 Label↔SelectTrigger com htmlFor/id; leftovers Relatórios/Expedição/Conciliação.
+- **Provas:** `tests/label-select-htmlfor-a11y-r53.test.js` PASS.
+- **Próximo:** suite completa; HML; consolidação visual pós-Nuvem.
+## 05/12/2026 — Recorte 52 PR #601: SelectTrigger id ↔ Label htmlFor
+- **Selects shadcn:** ids nos SelectTrigger alinhados ao htmlFor (Agenda, Configurações Usuário, Cliente, CentroCusto, etc.); revertidos ids incorretos que colidiam com Input.
+- **Provas:** `tests/selecttrigger-htmlfor-a11y-r52.test.js` PASS.
+## 05/12/2026 — Recorte 51 PR #601: Label htmlFor restante (varredura)
+- **Forms:** ~546 vínculos Label↔Input/Textarea restantes; ContratoForm SelectTrigger ids; LEFT Label+Input = 0 (exceto reservados).
+- **Provas:** `tests/label-htmlfor-forms-a11y-r51.test.js` PASS.
+## 05/12/2026 — Recorte 50 PR #601: Label htmlFor lote 2 (Produto/Empresa/Armado)
+- **Forms:** ~158 vínculos adicionais (Produto, Empresa, Armado, Endereços, FiscalContabil, Chatbot canais, Cobrança, Banco, Backup, Apontamento, OC).
+- **Provas:** `tests/label-htmlfor-forms-a11y-r50.test.js` PASS.
+- **Próximo:** demais Label+htmlFor; suite completa quando fila esvaziar; HML.
+## 05/12/2026 — Recorte 49 PR #601: Label htmlFor em formulários prioritários
+- **Forms:** ~210 vínculos Label↔Input/Textarea (ItemProdução, Representante, Transportadora, Gateway, PrincipalTab, Evento, Colaborador, Oportunidade, Portal, Produção Mobile, etc.).
+- **Provas:** `tests/label-htmlfor-forms-a11y-r49.test.js` PASS.
+## 05/12/2026 — Recorte 48 PR #601: selects nativos restantes
+- **Selects:** aria-label nos 24 `<select>` nativos restantes (Financeiro, Relatórios, Chatbot, Expedição, Sistema, Estoque, Compras, Mobile, Admin).
+- **Provas:** `tests/selects-nativos-a11y-r48.test.js` PASS (varredura + amostras).
+- **Próximo:** Label+htmlFor em formulários restantes; suite completa quando fila esvaziar; HML.
+## 05/12/2026 — Recorte 47 PR #601: ícones restantes e selects operacionais
+- **Ícones:** restante de `size="icon"` sem aria-label coberto (exceto sidebar shadcn); fechar detalhes; upload; ponto RH; remover item.
+- **Selects:** Contas Pagar/Receber pageSize; Roteirização motorista/veículo; RentabilidadeProduto.
+- **Provas:** `tests/icones-selects-a11y-r47.test.js` PASS (inclui varredura de ícones).
+- **Próximo:** suite completa quando fila esvaziar; HML; consolidação visual pós-Nuvem.
+## 05/12/2026 — Recorte 46 PR #601: ações de listagem, OP, Chatbot, Assinatura
+- **Listagens:** aria-label em ícones de Entregas, Comissões, Orçamentos, Contas a Pagar, gestores Cadastros, Chatbot, Compras, Fiscal, Sistema.
+- **Produção / Chatbot / Assinatura:** FormularioOrdemProducao labels/selects; Templates/Canais; AssinaturaEletronicaModal htmlFor.
+- **Provas:** `tests/listagens-op-assinatura-a11y-r46.test.js` PASS.
+## 05/12/2026 — Recorte 45 PR #601: Agenda, Hub, Aprovação Descontos, Kanban, Portal, Financeiro
+- **Agenda / Hub:** navegação período; filtros canal/prioridade; anexar/enviar/respostas rápidas.
+- **Comercial / Produção / Fiscal:** Aprovação Descontos filtros tipados; Kanban empresa; editar conta no plano.
+- **Portal / Financeiro / UI:** Notificações Portal; fechar cobrança/simulação/conciliação; Extrato import nav; PaginationControls ícones.
+- **Provas:** `tests/agenda-hub-aprovacao-kanban-a11y-r45.test.js` PASS.
+## 05/12/2026 — Recorte 44 PR #601: EmptyState, Notificações, Dashboard Corporativo, CEP
+- **Shared:** EmptyState `role=status`; NotificationCenter aria no sino/arquivar; layout Ctrl+K.
+- **Dashboard Corporativo:** filtros período/empresa com aria (sem consolidação Chatbot×Hub).
+- **Comercial/Financeiro:** BuscaCEP tipado; Conciliação em lote `type=search`.
+- **Provas:** `tests/empty-notif-dashboard-cep-a11y.test.js` PASS.
+## 05/12/2026 — Recorte 43 PR #601: placeholders … em lote + CRM/Fiscal/Painel
+- **Lote:** placeholders tipográficos restantes em Portal/RH/Compras/Expedição UI/Sistema/etc. (exceto V24).
+- **Buscas:** CRM Oportunidades/Interações/Campanhas; Plano de Contas; Painel Logístico; GerenciadorTemplates; FiltrosCompras aria.
+- **Provas:** `tests/placeholders-crm-fiscal-r43.test.js` PASS.
+## 05/12/2026 — Recorte 42 PR #601: RBAC, Contratos, Entregas e Chatbot buscas a11y
+- **Sistema:** GerenciamentoAcessos, CentralPerfis, MatrizPermissões, UsuariosTab tipados.
+- **Contratos/Expedição UI:** ContratosOverview + EntregasListagem (componente; página `Expedicao.jsx` intacta).
+- **Chatbot:** Templates, BaseConhecimento, RespostasRápidas, CriarPedidoChat; forms Estoque/Produção/`…`.
+- **Provas:** `tests/rbac-contratos-expedicao-chatbot-a11y.test.js` PASS.
+## 05/12/2026 — Recorte 41 PR #601: Estoque tabs, Portal e Produção buscas a11y
+- **Estoque:** Solicitações, Recebimento, Requisições, Lotes com `type=search`/`…`.
+- **Portal:** Pedidos, FAQ, Documentos, Downloads; chats/chamados placeholders `…`.
+- **Produção:** SeletorProdutos busca tipada + UTF-8 “código”.
+- **Provas:** `tests/estoque-portal-producao-buscas-a11y.test.js` PASS.
+## 05/12/2026 — Recorte 40 PR #601: switcher, pesquisa universal, estoque, compras, auditoria
+- **Global:** `EmpresaSwitcher` e `PesquisaUniversal` com `type=search`/`aria`/`…`; empty pesquisa com `role=status`.
+- **Módulos:** Timeline Cliente, Movimentações Estoque, OC/Fornecedores Compras, Logs Auditoria.
+- **Provas:** `tests/switcher-pesquisa-estoque-compras-a11y.test.js` PASS.
+## 05/12/2026 — Recorte 39 PR #601: placeholders … Agenda/Comercial/Financeiro restantes
+- **Pages:** Agenda (filtro usuário aria + meet/`…`); ProducaoMobile observação `…`.
+- **Comercial/Financeiro:** Fechamento, wizard, revenda, comissão, ContaReceberDadosGerais, cobrança, ordens — sem `placeholder="..."`.
+- **Provas:** `tests/comercial-financeiro-placeholders-r39.test.js` PASS.
+## 05/12/2026 — Recorte 38 PR #601: pages Empresas/Site/Hub + forms Financeiro a11y
+- **Pages:** Empresas, OrcamentoSite (busca + contato tipado), HubAtendimento e Chatbot (mensagem/`…`) — sem consolidar Hub×Chatbot.
+- **Financeiro:** ContaPagar/Receber/Movimento/Caixa/Liquidação placeholders `…`.
+- **Provas:** `tests/pages-financeiro-a11y-r38.test.js` PASS.
+## 05/12/2026 — Recorte 37 PR #601: placeholders … em forms Cadastros
+- **Forms:** Gateway, Operador, Unidade, Empresa/Grupo/Representante, WhatsApp/Boletos/Integração, Moeda, Origem, Fiscal, seções Produto.
+- **Correção:** placeholder “conta contábil” UTF-8 em `FiscalContabilSection`.
+- **Provas:** `tests/cadastros-forms-placeholders-a11y.test.js` PASS.
+## 05/12/2026 — Recorte 36 PR #601: buscas Financeiro/Comercial restantes + Isolado
+- **Financeiro:** Conciliação, Multicanal, PDV (produto/cliente) tipados; carrinho vazio `role=status`.
+- **Comercial/Cadastros:** Revenda, itens tabela preço, histórico pedidos, TabelaPreço Completo, VisualizadorUniversal (não V24).
+- **UI:** `SearchInputIsolado` com `type=search`/`…`.
+- **Provas:** `tests/financeiro-comercial-buscas-restantes-a11y.test.js` PASS.
+## 05/12/2026 — Recorte 35 PR #601: buscas Comercial/Fiscal + FormaPagamento a11y
+- **Comercial:** Clientes, Pedidos (placeholder UTF-8), Entrega/Retirada, Selecionar Produto, Comissões com busca tipada.
+- **Fiscal UI:** NotasFiscais busca/`…` + empty `role=status`; FormaPagamento Completo selects `…`.
+- **Provas:** `tests/comercial-buscas-a11y.test.js` PASS.
+## 05/12/2026 — Recorte 34 PR #601: buscas Cadastros compartilhadas + Despesas a11y
+- **Compartilhado:** `CadastrosTableUniversal` e `CadastroEntitySelect` com `type=search`/`…`; empty com `role=status`.
+- **Gestores:** Formas de Pagamento, Despesas Recorrentes e Origem Pedido com busca tipada; selects Despesa `…`.
+- **Provas:** `tests/cadastros-buscas-compartilhadas-a11y.test.js` PASS.
+## 05/12/2026 — Recorte 33 PR #601: Gateways/Filial/forms + Remessa + Produto a11y
+- **Cadastros:** Gateways busca tipada; Filial/Segmento/Departamento/TabelaPreço/Marca com labels/`…`; Produto selects `…`.
+- **Financeiro:** Remessa banco com `htmlFor`/aria e placeholder `…`.
+- **Provas:** `tests/cadastros-forms-remessa-a11y.test.js` PASS.
+## 05/12/2026 — Recorte 32 PR #601: endereço Cliente + ContatoB2B + Representantes a11y
+- **Cliente Completo:** logradouro/número/bairro/cidade/UF com `autoComplete` e placeholders `…`.
+- **ContatoB2B:** `htmlFor`, e-mail/tel tipados, placeholders `…`.
+- **Representantes:** busca `type=search` + aria; filtros tipados; empty contatos Cliente com `role=status`.
+- **Provas:** `tests/cliente-endereco-contatob2b-representantes-a11y.test.js` PASS.
+## 05/12/2026 — Recorte 31 PR #601: nomes Cliente + KPIs/Header Financeiro a11y
+- **Cliente Completo:** nome/razão/fantasia com `autoComplete`/`type`/`spellCheck` e placeholders `…`; selects com reticências tipográficas.
+- **Financeiro:** Header ícones `aria-hidden` + badge consolidada; KPIs launchpad com `role=region`, `aria-label` por card e ícones decorativos ocultos.
+- **Provas:** `tests/cliente-nomes-financeiro-kpis-a11y.test.js` + doc Cliente PASS.
+## 05/12/2026 — Recorte 30 PR #601: cards de bloco Cadastros + docs Cliente tipados
+- **Cadastros:** cards resumo dos 6 blocos com `aria-label`; ícones decorativos `aria-hidden`.
+- **Cliente Completo:** CNPJ/CPF/CEP com `inputMode`/`autoComplete`/`spellCheck` e placeholders `…`.
+- **Provas:** `tests/cadastros-cliente-doc-a11y.test.js` + tiles/importado PASS.
+## 05/12/2026 — Recorte 29 PR #601: limpar busca Cadastros + empty Pagar + títulos a11y
+- **Cadastros:** botões Limpar busca com aria-label/`data-action` + focus-visible.
+- **Financeiro:** TabelaPagar lista vazia com `role=status`.
+- **Comercial 360:** PedidoTitulosHttp com `aria-busy`, `Carregando títulos…`, labels htmlFor e tabela `scope=col`.
+- **Provas:** `tests/cadastros-pagar-titulos-a11y.test.js` + regressões PASS.
+## 05/12/2026 — Recorte 28 PR #601: SearchInput tipado + LaunchpadCard aria-label
+- **SearchInput:** `type=search` padrão, aria-label e placeholder `…`; Cadastros com rótulo “Busca universal…”.
+- **LaunchpadCard:** `aria-label="Abrir …"` + ícone `aria-hidden`.
+- **Provas:** `tests/searchinput-launchpad-a11y.test.js` + launchpad/tiles PASS.
+## 05/12/2026 — Recorte 27 PR #601: a11y filtros DataTable + buscas Orçamentos
+- **DataTable:** filtros de coluna com `type=search`, aria-label e placeholder `…`.
+- **Orçamentos:** busca lista/cliente/produto tipadas + `data-action=orcamento-filtro-search`.
+- **Provas:** `tests/datatable-orcamento-a11y-busca.test.js` + orçamento/pedido PASS.
+## 05/12/2026 — Recorte 26 PR #601: a11y busca Pedidos + destaque deep-link no DataTable
+- **Comercial:** PedidoCanonicoPanel — buscas `type=search`, placeholders `…`, aria-label nos filtros de status/operação.
+- **Financeiro:** ERPDataTable `focusedRowId` + Contas a Receber destaca título do deep-link (`data-deeplink-focus` / `aria-current`).
+- **Provas:** `tests/pedido-lista-a11y-deeplink-focus.test.js` + deep-link/360 PASS.
+## 05/12/2026 — Recorte 25 PR #601: a11y Contas a Pagar + busca tipada Central 360
+- **Financeiro:** FiltrosPagar com `type=search`/aria-label/placeholders `…`; filtro por id/pedido/fornecedor; limpa busca na troca CPA↔3Z. Status Receber/Pagar com aria-label.
+- **Comercial 360:** pesquisa universal e responsável com `type=search` + `spellCheck={false}`.
+- **Provas:** `tests/financeiro-pagar-a11y-central360.test.js` + regressão deep-link/360/empresa-switch PASS.
+## 05/12/2026 — Recorte 24 PR #601: deep-link Financeiro vazio fail-closed (sem presumir quitação)
+- **Financeiro:** Contas a Receber exibe `financeiro-deeplink-empty` quando o foco 360 não encontra título na listagem do contexto — mensagem explícita, sem inventar quitação/zero.
+- **Provas:** `tests/financeiro-comercial-deeplink.test.js` PASS.
+- **Dependência Nuvem:** HML deep-link com título ausente na página; consolidação DashboardCorporativo/Chatbot×Hub.
+## 05/12/2026 — Recorte 23 PR #601: tile Abrir Cadastros com estado `carregando` na troca CPA↔3Z
+- **Cadastros (existente):**
+  - `resolveCadastroTileState` prioriza `carregando` sobre `sem_contexto`/`sem_permissao` durante hidratação HTTP.
+  - Blocos 1–6 recebem `contextoCarregando` da barra oficial; botão mostra `Carregando…` + `aria-busy` (não “Acesso negado”).
+  - GrupoEmpresarial (Bloco5) preserva exceção de contexto.
+- **Provas:** `tests/cadastro-tile-carregando.test.js` + pins Abrir em `cliente-lista-campos-http-591` PASS.
+- **Dependência Nuvem:** HML autenticada da janela CPA↔3Z; consolidação DashboardCorporativo/Chatbot×Hub.
+## 05/12/2026 — Recorte 22 PR #601: deep-link Comercial 360 → Financeiro (pedido/título)
+- **Financeiro (tela existente):**
+  - Consome `pedido_id` / `numero` / `conta_receber_id` / `parcela` / `aba=contas_receber` emitidos pelo 360.
+  - Gate fail-closed: sem contexto, sem permissão ou empresa/grupo incompatível → banner (não abre título).
+  - Abre Contas a Receber com busca pré-preenchida + banner de foco; limpa foco na troca CPA↔3Z.
+  - Filtro de títulos passa a casar id/pedido/parcela; busca com `type=search` + aria-label.
+- **Provas:** `tests/financeiro-comercial-deeplink.test.js` + regressão launchpad/empresa-switch PASS.
+- **Dependência Nuvem:** HML autenticada do deep-link CPA/3Z; consolidação DashboardCorporativo/Chatbot×Hub.
+- **Próximo:** suite completa quando fila esvaziar; HML deep-link; consolidação visual pós-Nuvem.
+## 05/12/2026 — Recorte 21 PR #601: a11y estados/ações 360 (parcial + conversão) + importados
+- **Comercial 360:**
+  - `PedidoTimelineFluxo`: badges operacionais com `role="status"`; CTAs próxima ação / ativar empresa com `aria-label` + focus-visible; etapas com `aria-label`/`aria-disabled`.
+  - Diálogo Fechar→Pedido: `htmlFor`/ids em Operação e Data; local de entrega com `aria-labelledby`.
+- **Cliente importados:** e-mail/tel/celular com `type`/`inputMode`/`autoComplete`/`spellCheck={false}` e placeholders `…`.
+- **Provas:** `tests/comercial360-a11y-estados.test.js`; `comercial-360-flow` + orçamento + Chrome importado PASS.
+- **Dependência Nuvem:** HML autenticada; consolidação DashboardCorporativo/Chatbot×Hub.
+## 05/12/2026 — Recorte 20 PR #601: prova Chrome descarte contexto + a11y conversão 360
+- **Cliente:** `mounted-cliente-importado-edicao` prova `HTTP_CONTEXT_CHANGED` → espelho Cadastral e cards de Endereços limpam; reabertura restaura o espelho.
+- **Comercial 360 — Orçamentos:** loading/salvar/fechar com `…`; `aria-live` no carregamento; `aria-busy` no Salvar e Confirmar fechamento (conversão).
+- **Provas:** `tests/cliente-enderecos-a11y-contexto.test.js` (+ asserts 360); Chrome importado; `orcamento-component-behavior`.
+- **Validação focada (fila CONTINUE):** testes acima PASS; suite integral quando fila esvaziar.
+## 05/12/2026 — Recorte 19 PR #601: descarte locais na troca de empresa + a11y Endereços
+- **Cliente — troca de contexto:** `CadastroClienteCompleto` escuta `HTTP_CONTEXT_CHANGED` e descarta `locaisHttpView`/baseline/rascunho `locais_entrega` (espelho Cadastral incluso) — evita resposta antiga CPA↔3Z.
+- **Endereços (web-design-guidelines):** `GerenciarEnderecosClienteForm` — `htmlFor`/`id`/`name`, `autoComplete`, `type`/`inputMode` tel|url|decimal, `spellCheck={false}`, placeholders com `…`, checkbox com label associada; emoji removido do label Maps.
+- **Provas:** `tests/cliente-enderecos-a11y-contexto.test.js`; peels Completo; Chrome `mounted-cliente-importado-edicao` + reopen behavioral + documento mounted.
+- **Dependência Nuvem (inalterada):** HML autenticada do espelho Cadastral; conversão 4xx/5xx; consolidação DashboardCorporativo/Chatbot×Hub.
+- **Validação focada (fila CONTINUE ativa — suite completa na rodada seguinte se fila vazia):** typecheck PASS, `git diff --check` PASS, testes Completo/Endereços/Chrome importado PASS.
+- **Próximo:** suite completa se fila vazia; HML autenticada; consolidação visual pós-Nuvem.
+## 05/12/2026 — Recorte 18 PR #601: espelho endereço cadastral Cliente + skills #641 + 360 conversão/parcial
+- **Diagnóstico:** detalhe MASTER HTTP não traz `cep`/`logradouro` flat; endereço canônico = `cliente_locais` (CADASTRAL/FISCAL). Formulário ligava campos a `MASTER.endereco_principal` vazio/desabilitado — dados chegavam nos locais e não apareciam.
+- **Correção (só frontend existente + extração):**
+  - `clienteEnderecoPrincipalMirror.js` + `CadastroClienteCompleto.jsx`: espelho visual CADASTRAL→FISCAL nos campos oficiais sem mutar rascunho de save (HTTP continua rejeitando MASTER significativo).
+  - Edição canônica na aba Endereços (`GerenciarEnderecosClienteForm`, finalidade Cadastral); ENTREGA ≠ CADASTRAL.
+  - Peels `clienteLocalOperationalRemainder.js` / imported hunks atualizados; hash operacional preservado.
+- **Provas:** `tests/cliente-endereco-principal-mirror.test.js`; `tests/mounted-cliente-importado-edicao.test.js` (abrir→espelho→editar Cadastral→salvar→reabrir; read-only; wire omite `endereco_principal`); captura `docs/evidence/cliente-cadastral-mirror-chrome-20261205.png`.
+- **Skills #641:** branch `codex/skills-erp-piloto` @ `6b4d863c7`; skills no checkout; evidência `docs/evidence/skills-piloto-641-confirmacao-20261205.txt` (web-design + Playwright/Chrome + CONTINUE).
+- **Comercial 360 (paralelo):** conversão Orçamento→Pedido e entrega parcial já no Recortes 12–15; `tests/comercial-360-flow.test.js` 10/10 PASS. HML 4xx/5xx real = Nuvem.
+- **Roteiro Vinícius:** `docs/evidence/cliente-cadastral-mirror-roteiro-vinicius-20261205.txt`.
+- **Busca/paginação/zero rede pré-clique:** cobertos no Recorte 3B (`mounted-cadastros-layout-acoes`); sem regressão neste lote.
+- **Validação completa (dados sintéticos ≠ HML real):** `npm run audit:baseline` PASS, `TZ=America/Sao_Paulo npm test` **3.137/3.137 PASS (0 FAIL, 0 SKIP)**, `npm run lint` PASS (0 erros / 2 warnings pré-existentes), `npm run typecheck` PASS, `npm run build` PASS (12.55s), `git diff --check` PASS.
+- **Próximo:** HML autenticada do espelho Cadastral; HML conversão 4xx/5xx; consolidação visual pós-Nuvem.
+## 05/12/2026 — Recorte 17 PR #601: prova Chrome quickAccess + contexto 360 + a11y Fornecedor
+- **Dashboard (prova Chrome):** `tests/dashboard-mounted-states.test.js` valida cards Acesso Rápido (`Dashboard.abrir.Comercial e Vendas` / Financeiro) com `data-drilldown-url` em CPA trimestre e 3Z mês (`periodo` + `empresa_id` + `origem=dashboard`), alinhados à barra de atalhos.
+- **Comercial 360:** `central360-contexto` com badge Escopo Grupo/Empresa, `data-scope-type` / `data-empresa-id` / `data-group-id` e aviso NF-e no Grupo.
+- **Cadastros Fornecedor:** `FornecedorFormSections` contato — `type`/`inputMode` email|tel|url, autocomplete, spellCheck=false, placeholders com `…` (web-design-guidelines).
+- **Dependências Nuvem (inalteradas):** HML autenticada; agregados NF-e/Recebimentos; consolidação DashboardCorporativo/Chatbot×Hub.
+- **Validação completa (dados sintéticos ≠ HML real):** `npm run audit:baseline` PASS, `TZ=America/Sao_Paulo npm test` **3.133/3.133 PASS (0 FAIL, 0 SKIP)**, `npm run lint` PASS (0 erros / 2 warnings pré-existentes), `npm run typecheck` PASS, `npm run build` PASS (12.60s), `git diff --check` PASS.
+- **Próximo:** HML autenticada CPA/3Z; consolidação visual pós-Nuvem.
+## 05/12/2026 — Recorte 16 PR #601: quickAccess período/contexto + motivo timeline compacta + Pedido oficial
+- **Dashboard — cards Acesso Rápido:**
+  - `quickAccess` passa a usar `dashboardViewModel.shortcutUrls` (período + `group_id`/`empresa_id` + `scopeType` + `origem=dashboard`) e navega via `handleNavigateDirect` (evita duplicar query em `handleDrillDown`).
+  - `QuickAccessModulesGrid`: `data-drilldown-url` para inspeção HML.
+  - Peel `restoreDashboardCadastroCounts.js` atualizado; `DASHBOARD_PIN` preservado.
+  - `PedidoTimelineFluxo`: em `compact`, etapas bloqueadas exibem `stage.hint` (`data-timeline-stage-motivo`) — motivo deixou de ficar só no `title`.
+  - `PedidoCanonicoPanel.message`: prioriza corpo oficial da API (paridade com Orçamentos).
+- **Dependências Nuvem:** HML autenticada; agregados NF-e/Recebimentos; consolidação DashboardCorporativo (hash-pinned — sem merge sem decisão).
+- **Validação completa (dados sintéticos ≠ HML real):** `npm run audit:baseline` PASS, `TZ=America/Sao_Paulo npm test` **3.131/3.131 PASS (0 FAIL, 0 SKIP)**, `npm run lint` PASS (0 erros / 2 warnings pré-existentes), `npm run typecheck` PASS, `npm run build` PASS (12.54s), `git diff --check` PASS. `DASHBOARD_PIN` preservado.
+- **Próximo:** HML CPA/3Z dos cards quickAccess + timeline bloqueada; consolidação visual pós-Nuvem.
+## 05/12/2026 — Recorte 15 PR #601: Abrir Cadastros (blocos 2–6) + mensagem oficial conversão 360
+- **Cadastros — mesmo gate do cartão Clientes em todos os blocos:**
+  - `Bloco2Produtos` (tile Produtos + auxiliares), `Bloco3Financeiro`, `Bloco4Logistica` (Abrir + App Motorista), `Bloco5Organizacional`, `Bloco6Tecnologia`: Button Abrir sem `data-permission` que mascarava `canViewEntity`; `data-tile-state` / `data-tile-entity`; `tabIndex`/teclado bloqueados quando `sem_contexto`/`sem_permissao`; `aria-label` no Abrir.
+- **Comercial 360 — conversão Orçamento→Pedido:**
+  - `OrcamentosTab.errorMessage`: prioriza `body.error.message` (ou `body.message`) oficial antes dos fallbacks 403/409/422 — cobre vínculo cliente inelegível na empresa e demais condições HTTP.
+  - Prova sintética (não HML): `tests/orcamento-component-behavior.test.js` com 409/422 + Alert `orcamento-conversion-error` mantendo o diálogo aberto.
+- **Dependências Nuvem (inalteradas):** HML real CPA/3Z com 4xx/5xx; agregados Dashboard; peel `quickAccess` (hash Dashboard); consolidação DashboardCorporativo/Home/Chatbot×Hub.
+- **Validação completa (dados sintéticos ≠ HML real):** `npm run audit:baseline` PASS, `TZ=America/Sao_Paulo npm test` **3.128/3.128 PASS (0 FAIL, 0 SKIP)**, `npm run lint` PASS (0 erros / 2 warnings pré-existentes), `npm run typecheck` PASS, `npm run build` PASS (12.85s), `git diff --check` PASS.
+- **Próximo:** HML conversão autenticada; `quickAccess` só com autorização peel; consolidação visual pós-Nuvem.
+## 05/12/2026 — Recorte 14 PR #601: skills piloto + cartão Clientes + contexto 360 + inventário v22
+- **Skills ERP piloto (`codex/skills-erp-piloto` @ `fdbfddaef`):**
+  - Worktree `/tmp/erp-skills-piloto` confirmou `web-design-guidelines`, `vercel-react-best-practices`, `playwright-cli` (+ `erp-continue`).
+  - Checkout das skills para este branch (antes ausentes na PR #601). Evidência: `docs/evidence/skills-piloto-web-design-20261205.txt` (SHA-256 `command.md` = `d246b026…`).
+  - Cursor Desktop version: N/A neste Cloud Agent (`CURSOR_VERSION` unset; run `bc-e6e96f5a-4a9c-4842-bd81-8741739f3cfd`).
+  - Invocação explícita `web-design-guidelines` no formulário de Contatos do Cliente + achados em `CadastroClienteCompleto` (placeholders ASCII; Completo permanece hash-pinned — só documentados).
+- **Cadastros — cartão Clientes (causa do Abrir “morto”):**
+  - `Bloco1Pessoas.jsx`: Button Abrir deixou de usar `data-permission={Cadastros.${k}.visualizar}` (Button UI mascara com “Acesso negado” quando o perfil só tem `Cadastros.visualizar`/`pessoas`, enquanto `canViewEntity` libera). Gate real: `canViewEntity` + `disabled` + `data-tile-state`.
+  - Contatos: `GerenciarContatosClienteForm.jsx` — `htmlFor`, `type`/`inputMode` email|tel, `autocomplete`, placeholders com `…`.
+  - Latência: baseline Chrome montado Recorte 11 `openTimingMs` ~121 ms (sintético); HD Externo fora do escopo deste clone GitHub — reprodução autenticada = dependência Nuvem/VPS.
+  - Testes: `tests/cliente-lista-campos-http-591.test.js` (tile Abrir + contatos a11y + timeline contexto).
+  - `PedidoTimelineFluxo.jsx`: badge de empresa sempre visível (`data-empresa-contexto=nome|grupo|id|ausente`) + `blockedReason` já exibido quando próxima ação negada.
+  - Conversão 3Z / entrega parcial: UI e provas já no Recorte 12–13; HML 4xx/5xx real permanece dependência Nuvem.
+  - Elegibilidade cliente sem vínculo: aviso oficial `data-cliente-picker-empty` (Recorte 11) mantido.
+- **Inventário rotas / módulos mesma finalidade (sem criar paralelo):**
+  | Item | Rota | Perfil | Contrato de dados | Ação proposta |
+  |---|---|---|---|---|
+  | Dashboard oficial | `/Dashboard` | Operação | KPIs HTTP + counts Cadastros; NF-e/Recebimentos pendentes | Manter azul-claro; validar período/empresa/valor vs `/Relatorios` com agregados oficiais (Nuvem) |
+  | Dashboard Corporativo | `/DashboardCorporativo` | Diretoria | Derivado local | **Não duplicar** — consolidar sob Nuvem reusando componentes oficiais |
+  | Dashboard Fechamento | `/DashboardFechamentoPedidos` (+ aba em `/Comercial`) | Comercial/Financeiro | Pedidos/financeiro | Manter se fluxo distinto; alinhar visual/atalhos de período |
+  | Home | `/Home` | Landing legado | — | Não criar paralelo; redirecionar/aterrar em `/Dashboard` sob Nuvem |
+  | Central Comercial 360 | `/Comercial` | Comercial | HTTP oficiais Orçamento/Pedido/Expedição | Continuar shell atual |
+  | Cadastros Gerais | `/Cadastros` | Cadastros | Listagens sob demanda | Zero rede antes do clique; cartão Clientes corrigido neste lote |
+  | Hub Atendimento | `/HubAtendimento` | Atendimento | Canais/conversas | Fonte canônica; não criar 3º hub |
+  | Chatbot Atendimento | `/ChatbotAtendimento` | Atendimento | Intents/canais | Overlap com Hub — consolidar sob Nuvem; preservar rota |
+  | Portal Cliente | `/PortalCliente` | Cliente B2B | Portal HTTP | Canônico |
+  | portal (minúsculo) | `/portal` | Alias | Mesmo portal | Manter alias; não duplicar UI |
+  | FinanceiroEtapa4 | *(arquivo órfão, fora de `pages.config`)* | Financeiro | — | **Não registrar rota nova** — extrair/consolidar em `/Financeiro` sob Nuvem |
+- **Dependências Nuvem/Codex:** HML login HD Externo (fora deste agente); agregados Dashboard NF-e/Recebimentos; conversão Orçamento→Pedido 4xx/5xx reais; consolidação DashboardCorporativo/Home/Chatbot×Hub; vínculo `cliente_empresa` 3Z.
+- **Validação completa (dados sintéticos ≠ HML real):** `npm run audit:baseline` PASS, `TZ=America/Sao_Paulo npm test` **3.125/3.125 PASS (0 FAIL, 0 SKIP)**, `npm run lint` PASS (0 erros / 2 warnings pré-existentes), `npm run typecheck` PASS, `npm run build` PASS (12.73s), `git diff --check` PASS.
+- **Próximo recorte:** HML conversão 4xx/5xx; peel/hash `quickAccess` Dashboard se Nuvem autorizar; consolidação visual pós-decisão Nuvem.
+## 05/12/2026 — Recorte 13 PR #601: prova Chrome atalhos Dashboard + timeline entrega parcial + peel erros inline
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601). Zero diff em caminhos reservados ao Codex.
+- **Dashboard atalhos (Chrome montado):**
+  - `tests/dashboard-mounted-states.test.js`: seed `group_atual_id`/`empresa_atual_id`/`contexto_atual` para `entityGuard`; clique real `Dashboard.atalho.comercial` no Grupo → `/Comercial?periodo=mes&scopeType=grupo&group_id=…` (sem `empresa_id`); CPA trimestre e 3Z validam `data-drilldown-url` com período/empresa.
+- **Comercial 360 entrega parcial (Chrome montado):**
+  - `tests/mounted-cadastro-select-and-comercial360.test.js`: cenário 8/8 `entregaParcial3z` — `estadoOperacional=entrega_parcial`, Expedição `parcial`, badge + CTA → `/Expedicao`.
+- **Peel erros inline:** `tests/pedido-ui-policy.test.js` cobre `orcamento-action-error` / `orcamento-conversion-error` / `pedido-form-error` com toast preservado.
+- **Capturas:** `docs/evidence/dashboard-atalhos-chrome-mounted-20261205.png`, `docs/evidence/comercial360-entrega-parcial-chrome-20261205.png`.
+- **Dependência Nuvem/Codex:** HML real de conversão Orçamento→Pedido com 4xx/5xx HTTP (feedback já wired no frontend); agregados NF-e/Recebimentos; consolidação `DashboardCorporativo`.
+- **Validação completa (dados sintéticos ≠ HML real):** `npm run audit:baseline` PASS, `TZ=America/Sao_Paulo npm test` **3.122/3.122 PASS**, `npm run lint` PASS, `npm run typecheck` PASS, `npm run build` PASS, `git diff --check` PASS.
+- **Próximo recorte disponível (frontend):** HML integrada CPA/3Z após merge; cards `quickAccess` do Dashboard ainda usam `createPageUrl` sem query (atalhos da barra superior já ok) — alinhar só com peel/hash Dashboard se a Nuvem autorizar; consolidação visual azul-claro dos dashboards paralelos.
+## 05/12/2026 — Recorte 12 PR #601: Comercial 360 entrega parcial + erros inline + atalhos Dashboard com período/contexto
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601, base `codex/casa-fechamento-hml-20261114`). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`).
+- **Comercial 360 — entrega parcial (contrato oficial, sem inventar):**
+  - `centralVendas360Flow.js`: `resolvePedidoEntregaParcial` lê `entrega_parcial` / status parcial; etapa Expedição usa `status: 'parcial'`; `estadoOperacional: 'entrega_parcial'`; próxima ação `Continuar Entrega Parcial na Expedição`.
+  - `PedidoTimelineFluxo.jsx`: estilo `parcial`, badge `Entrega parcial em curso`, badgeLabel na Expedição.
+- **Feedback inline de erro (gravação/conversão):**
+  - `OrcamentosTab.jsx`: `actionError` + `Alert` `data-testid="orcamento-action-error"` / `orcamento-conversion-error` (toast mantido).
+  - `PedidoCanonicoPanel.jsx`: `formError` + `Alert` `data-testid="pedido-form-error"` (form preservado em falha/conflito de intenção).
+- **Dashboard — atalhos com período + contexto:**
+  - `dashboardViewModel.js`: `shortcutUrls` via `buildKpiDrillDownParams` (origem=dashboard, periodo, group_id/empresa_id, scopeType).
+  - `DashboardAcoesRapidas.jsx` + `DashboardExecutiveTopSection.jsx`: consomem `shortcutUrls`; `data-drilldown-url` nos botões.
+- **Testes:** `tests/comercial-360-flow.test.js` (entrega parcial 3Z), `tests/dashboard-overhaul-contracts.test.js` (shortcutUrls Grupo/Empresa), `tests/pedido-ui-policy.test.js` (peel pós-sucesso com `setFormError`).
+- **Capturas sintéticas:** `docs/evidence/comercial360-entrega-parcial-3z-20261205.png`, `docs/evidence/dashboard-atalhos-periodo-contexto-20261205.png`.
+- **Roteiro HML curto:** `/Comercial` na 3Z abrir pedido com `entrega_parcial` → timeline `parcial` + Continuar Entrega Parcial; forçar falha de gravar/converter e ver Alert inline; `/Dashboard` período mês/trimestre → atalho Comercial/Financeiro/Relatórios com query `periodo`+`group_id`/`empresa_id`.
+- **Dependências Nuvem/Codex (inalteradas):** agregados NF-e/Recebimentos no Dashboard; evidência oficial `entrega_parcial` na Expedição/Pedido HTTP; consolidação `DashboardCorporativo`.
+- **Validação completa (dados sintéticos ≠ HML real):** `npm run audit:baseline` PASS, `TZ=America/Sao_Paulo npm test` **3.121/3.121 PASS (0 FAIL, 0 SKIP)**, `npm run lint` PASS (0 erros; 2 warnings pré-existentes fora do lote), `npm run typecheck` PASS, `npm run build` PASS (12.57s), `git diff --check` PASS.
+- **Próximo recorte disponível (frontend):** prova Chrome montada de atalho Dashboard→módulo com período preservado; HML de conversão Orçamento→Pedido com erro 4xx/5xx real; consolidação visual azul-claro dos dashboards após decisão da Nuvem.
+## 05/12/2026 — Recorte 11 PR #601: Bugbot (Dashboard/Cadastros/Fornecedor) + elegibilidade cliente Comercial 360 + inventário Base44 v22
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601, base `codex/casa-fechamento-hml-20261114`). Zero diff em caminhos reservados ao Codex.
+- **Correções Bugbot Medium (`11c228870` → este lote):**
+  1. **Dashboard (`Dashboard.jsx` + peel `restoreDashboardCadastroCounts.js`):** `isLoadingContexto` passa a considerar sessão HTTP com `token` + `groupId` desalinhada mesmo quando o contexto visual limpa brevemente (`!hasContextoAtivo`), exibindo `Carregando contexto da empresa…` em vez do alerta enganoso de selecionar contexto.
+  2. **Cadastros (`Cadastros.jsx`):** `groupId` aceita alias `empresaAtual.grupo_id` (igual a `VisualizadorProdutos`), evitando `Carregando contexto…` preso e liberando o prompt real de contexto quando apropriado. Prova Chrome: troca `Grupo CPA → CPA → 3Z`, descarte de resposta atrasada e alias `grupo_id` em `tests/mounted-cadastros-layout-acoes.test.js`. Tempo de abertura medido (`openTimingMs`, amostra sintética local ~121 ms).
+  3. **Fornecedor (`CadastroFornecedorCompleto.jsx` + peel):** `buildPayload` remove `codigo_legado`/`source_system`/`legacy_id`/`migration_batch` vazios herdados do spread do formulário inicial; criação nova omite as chaves. Prova Chrome em `tests/mounted-fornecedor-edicao.test.js`.
+- **Comercial 360 — elegibilidade no seletor da empresa:**
+  - `comercialMasterPicker.js`: `explainClienteEmpresaPickerEmpty` distingue `inelegivel_empresa` (existe em Cadastros, bloqueado/inapto) de `sem_resultado`.
+  - UI em `OrcamentosTab.jsx` e `PedidoCanonicoPanel.jsx` com `role="status"` + `data-cliente-picker-empty`.
+  - Teste: `tests/comercial-master-picker.test.js`. Captura: `comercial360-cliente-inelegivel-3z-20261205.png`.
+- **Inventário inicial vs Base44 v22 (ação proposta — sem criar tela paralela):**
+  | Item | Rota / ponto | Público | Função | Fonte de dados | Ação proposta |
+  |---|---|---|---|---|---|
+  | Dashboard oficial | `/Dashboard` | Operação | KPIs período/contexto | Resumo pedidos HTTP + counts Cadastros; NF-e/Recebimentos pendentes | Manter referência azul-claro; atalhos já preservam período/contexto na volta de `/Relatorios` |
+  | Dashboard Corporativo | `/DashboardCorporativo` | Diretoria | Visão alternativa | Derivado local | **Não duplicar** — documentar overlap; reutilizar componentes do Dashboard oficial ou consolidar sob decisão da Nuvem |
+  | Dashboard Fechamento Pedidos | `/DashboardFechamentoPedidos` | Comercial/Financeiro | Fechamento | Pedidos/financeiro | Manter se fluxo distinto; alinhar visual azul-claro e atalhos de período |
+  | Central Comercial 360 | `/Comercial` (shell existente) | Comercial | Orçamento→Pedido→Expedição→Faturamento→Recebimento | Contratos HTTP oficiais | Continuar no shell atual; elegibilidade cliente neste lote |
+  | Cadastros Gerais | `/Cadastros` | Cadastros | Entidades fechadas sob demanda | HTTP/listagens oficiais | Já com zero rede antes do clique; seguir medindo `openTimingMs` |
+- **Dependências para a Nuvem/Codex:** agregados Dashboard (NF-e, Recebimentos); vínculo elegível `cliente_empresa` na 3Z quando o seletor mostra `inelegivel_empresa`; decisão de consolidação `DashboardCorporativo` vs `/Dashboard`.
+- **Validação completa (dados sintéticos ≠ HML real):** `npm run audit:baseline` PASS, `TZ=America/Sao_Paulo npm test` **3.120/3.120 PASS (0 FAIL, 0 SKIP)**, `npm run lint` PASS, `npm run typecheck` PASS, `npm run build` PASS (12.42s), `git diff --check` PASS.
+- **Próximo recorte disponível (frontend):** feedback de erro + entrega parcial no fluxo Orçamento→Pedido→Expedição da 3Z; atalhos Dashboard preservando período/contexto com prova montada adicional se a Nuvem publicar novos agregados.
+## 30/11/2026 — Recortes 7 a 10 PR #601 (`2baa8d6c6` → `4eab5ec92`): Cadastros/Produtos de Revenda, Fornecedor, Financeiro 360 e Dashboard Contexto
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601, base `codex/casa-fechamento-hml-20261114`). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `src/components/cadastros/VisualizadorUniversalEntidadeV24.jsx`, `src/pages/Relatorios.jsx`, `src/pages/Expedicao.jsx`, `.cursor/*`, `.codex/*`, `AGENTS.md`, `PLANO_*.md`, `docs/vps/evidence/*`).
+- **Recortes independentes liberados sobre `5fdbdf34`:**
+  1. **Recorte 7 (`2baa8d6c6`) — Cadastros Gerais (troca de Empresa sem alerta enganoso) + Catálogo de Produtos de Revenda:**
+     - `src/pages/Cadastros.jsx`: exibe badge `"Carregando contexto…"` (`data-cadastros-contexto-estado="carregando"`) e aviso `role="status"` enquanto o contexto de Grupo/Empresa está carregando ou trocando, suprimindo a mensagem enganosa de selecionar contexto durante a transição.
+     - `src/components/cadastros/VisualizadorProdutos.jsx` (+ peel em `tests/helpers/iaResponseValidationRemainder.js`): adiciona colunas explícitas **Unidade** (`unidade_medida`), **Tipo** (`tipo_item`) e **Classificação** (`grupo_legado`), faixa de escopo/carregamento e legenda explícita de indisponibilidade (`—` = dado ausente/sem evidência, nunca zero inventado).
+     - `tests/mounted-cadastros-layout-acoes.test.js`: prova no Chrome real cobrindo 0 chamadas antes do clique, estado de carregamento em troca de Empresa, estado vazio e catálogo de Produtos de Revenda em **Grupo CPA**, **CPA** e **3Z**, incluindo descarte de resposta atrasada de `CPA` durante troca rápida `Grupo CPA → CPA → 3Z`.
+  2. **Recorte 8 (`ce6a424d8`) — Fornecedores (código legado com zeros à esquerda, contato WhatsApp, erro inline e modo somente leitura):**
+     - `src/components/cadastros/CadastroFornecedorCompleto.jsx` + `src/components/cadastros/fornecedor/FornecedorFormSections.jsx`: preserva `codigo_legado` com zeros à esquerda (`"000456"`), exibe badge `Legado: 000456` e campo bloqueado `#fornecedor_codigo_legado` com procedência (`source_system`, `migration_batch`), expõe `#whatsapp`, aplica bloqueio real em modo somente leitura (`data-fornecedor-readonly="true"` + `<fieldset disabled>`) e alerta inline `role="alert"` (`data-fornecedor-save-error="true"`) preservando o rascunho em erro de salvamento.
+     - `tests/mounted-fornecedor-edicao.test.js`: prova no Chrome real cobrindo edição, falha HTTP `503` preservando rascunho, salvamento + reabertura preservando `codigo_legado: "000456"`, e modo somente leitura sem escrita.
+  3. **Recorte 9 (`f1e70b378`) — Financeiro na Comercial 360 (modalidade, estados distintos e prova mobile 390px + teclado/Esc):**
+     - `src/components/comercial/centralVendas360Flow.js` + `src/components/comercial/pedido/PedidoTitulosHttp.jsx`: adiciona `resolveTituloModalidade(row)` e `resolveTituloRowSummary(row)` em aritmética `BigInt` (`parseOfficialMoneyMicros`) diferenciando **Planejamento financeiro**, **Boleto em aberto**, **Cartão em aberto**, **Em aberto**, **Baixa parcial**, **Quitado**, **Estornado** e **Indisponível** (sem fabricar modalidade; exibe `'Não informada'` + nota de contrato `data-titulos-contrato-nota="modalidade"` quando ausente e exclui `estornado`/`indisponivel` da seleção de baixa). Tabela atualizada para `Parcela | Modalidade | Situação | Vencimento | Valor original | Valor recebido | Saldo` (`Saldo` preservado em `td:last-child`).
+     - `tests/comercial-360-flow.test.js` + `tests/mounted-cadastro-select-and-comercial360.test.js`: 15/15 PASS (incluindo `tests/pedido-titulos-http-mounted.test.js`), preservando campos nulos, título de outro pedido e parcela duplicada, e validando Comercial 360 em container estreito `390px` com teclado `Enter`, `Esc` e restauração de filtros/foco.
+  4. **Recorte 10 (`0084651c7`) — Dashboard (troca de Empresa sem alerta enganoso de contexto):**
+     - `src/pages/Dashboard.jsx`, `src/components/dashboard/DashboardExecutiveTopSection.jsx`, `src/components/dashboard/DashboardMultiempresaBanner.jsx`: propaga `isLoadingContexto` para exibir `role="status"` `"Carregando contexto da empresa…"` (`data-context-state="carregando"`) ou `"Atualizando contexto…"` (`data-context-switching="true"`) durante troca de Empresa em vez do alerta de selecionar contexto.
+     - `tests/dashboard-mounted-states.test.js`: prova Chrome real para estados `carregando`, `trocando` e `sem contexto`.
+  5. **Peels autorizados mantendo hash pins (`4eab5ec92`):**
+     - `src/components/cadastros/CadastroFornecedorCompleto.jsx`, `tests/cadastro-query-payload-boundaries.test.js`, `tests/helpers/restoreDashboardCadastroCounts.js`: mantém 100% dos hash pins SHA-256 originais intocados (`b8def9d66502f8dba814f1ecf457e40b59215cbdc2d31866590fad491db587fb` e `DASHBOARD_PIN`).
+- **Contratos de backend encaminhados ao Codex (pendentes para evolução completa sem mock):**
+  1. **Financeiro 360 (`GET /api/v1/pedidos/:id/titulos`):** expor campo oficial `modalidade` / `forma_pagamento` por título e status/eventos explícitos de `estornado` (e baixa parcial/estorno com histórico).
+  2. **Fornecedores:** contrato HTTP canônico para edição/criação, múltiplos contatos/endereços (equivalente ao `/locais` de Clientes) e histórico de compras paginado por período/Empresa.
+  3. **Dashboard Base44:** agregados oficiais de período (Empresa e Grupo com decomposição por `empresa_id`) para Faturamento (NF-e), Recebimentos/Contas a Receber, Contas a Pagar, Fluxo de Caixa, Estoque, Produção e Expedição (complementando o resumo oficial de Pedidos já integrado).
+  4. Mantidos da rodada anterior: filtro de período server-side e listagem paginada em Grupo no `GET /api/v1/pedidos` para Histórico de Compras; alinhamento RBAC singular/plural do botão `Produtos` em `/Cadastros`; campos HTTP pendentes de Clientes (`condicao_comercial`, `configuracao_fiscal`, vínculos comerciais, `documentos[]`, extras logísticos de `cliente_locais`).
+- **Validação completa (dados sintéticos ≠ homologação real HML):** `npm run audit:baseline` PASS, `TZ=America/Sao_Paulo npm test` **3.119/3.119 PASS (0 FAIL, 0 SKIP, 0 TODO)**, `npm run lint` PASS (0 erros), `npm run typecheck` PASS, `npm run build` PASS (13.68s), `git diff --check` PASS.
+- **Capturas sintéticas anexadas na PR #601:** `cadastros-produtos-revenda-20261130.png`, `fornecedor-importado-edicao-20261130.png`, `comercial360-financeiro-estados-20261130.png` e `dashboard-contexto-metricas-20261130.png`.
+- **Próximo passo recomendado:** homologação integrada na HML pelo Codex (CPA e 3Z) após merge/revisão da PR #601 e implementação dos contratos backend listados acima.
+## 30/11/2026 — Rodada Bugbot PR #601 (`a899dfb96` → 6/6 Achados Medium Fechados: Comercial 360, Clientes e Produtos)
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601, base `codex/casa-fechamento-hml-20261114`). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`, `.cursor/*`, `.codex/*`, `AGENTS.md`, `PLANO_*.md`, `docs/vps/evidence/*`).
+- **Correções dos achados Medium do Bugbot (`dc7c2eec6`, `c686e410b` e fechamento fino):**
+  1. **Timeline em linhas de listagem sem `itens` (`centralVendas360Flow.js` + `PedidoTimelineFluxo.jsx`):** adicionada `resolvePedidoProducaoState` (`'producao' | 'revenda' | 'indefinido'`) que respeita `itens`, `status === 'EM_PRODUCAO'`, `requer_producao`/`tem_producao`/`possui_producao` e `ordem_producao_id`/`ordens_producao`. Em `producaoState === 'indefinido'`, delega a `stageStatus(3, rank >= 4, false)`: pedidos anteriores à Produção exibem `pendente` (`Itens pendentes`) sem fabricar `Revenda`/`N/A`, enquanto pedidos já avançados (`PRONTO_ENTREGA`, `FINALIZADO`) marcam etapa superada (`concluido`, badge `Itens não carregados`) para nunca bloquear pedidos concluídos na fila.
+  2. **Troca `Grupo ↔ Empresa` no `CentralVendas360Shell.jsx`:** `onHttpContextChanged` normaliza `token`, `groupId`, `empresaId` e `actorId` com `String(value || '').trim()`, detectando transições `'' ↔ uuid` (`Grupo → Empresa` e `Empresa → Grupo`) e limpando seleção e snapshots financeiros do escopo anterior mesmo com props congeladas na janela.
+  3. **Sincronia entre detalhe e `CentralVendas360Shell` (`PedidoCanonicoPanel.jsx`):** ao reabrir detalhe via `show(row)`, captura `epochAtOpen = selectionEpochLiveRef.current`, limpa o snapshot financeiro em cache do shell (`onFinanceiroSnapshotChange(row.id, null, { selectionEpoch: epochAtOpen })`) junto do estado local, e só republica o detalhe hidratado (`api.get(row.id)`) via `notifyCentralSelect(detail, epochAtOpen)` se `selectionEpochLiveRef.current === epochAtOpen`, impedindo tanto divergência entre timeline compacta e modal quanto ressurreição de seleção limpa após troca de `Situação`/escopo em voo.
+  4. **Modo somente leitura em todas as abas de `CadastroClienteCompleto.jsx`:** introduzido `formFieldsLocked` (`isReadOnlyMode || isLoadingRecord || loadIncomplete`), bloqueando via `<fieldset disabled>` e guards (`applyContatosDraft`, `applyEnderecosDraft`, `openLocalDraftFromReview`) também `Endereço Principal (Fiscal)`, `Contatos`, `Endereços`, `Financeiro`, `Fiscal` e botão `Selecionar Arquivos` em `Anexos` (preservando `ClienteLocaisRevisao` sob RBAC próprio `cliente_local` e todos os testes de preservação/SHA-256 via `tests/helpers/clienteLocalOperationalRemainder.js`).
+  5. **Escalares ausentes omit-aware em `ClienteDadosImportadosSection.jsx`:** `prepareClienteImportedMasterFields` só envia `null` para `nome_social`, `email`, `telefone`, `celular` e `codigo_legado` quando `originalRecord` possuía valor não-vazio (limpeza explícita); campos originalmente ausentes são omitidos do payload (`delete payload[key]`) e `updateScalarField` grava `undefined` quando `!hadValue`.
+  6. **Estado de carregamento/erro/vazio do modal de Setor em `VisualizadorProdutos.jsx`:** `SetorAtividade` passa a expor `isLoading`, `isFetching` e `isError`, desabilitando `<Select>` durante carregamento/erro com placeholders/avisos explícitos, bloqueando `Atualizar Produtos` até o setor estar resolvido e exibindo toast destrutivo se o setor não existir no contexto (preservando `tests/production-command-types.test.js` via peel exato em `tests/helpers/iaResponseValidationRemainder.js`).
+- **Cobertura de regressão adicionada:** `tests/comercial-360-flow.test.js` (linhas sem `itens` + `requer_producao`), `tests/mounted-cadastro-select-and-comercial360.test.js` (reabertura de detalhe limpando snapshot do shell + transição `Empresa → Grupo` limpando seleção no Chrome real) e `tests/mounted-cliente-importado-edicao.test.js` (omissão de escalares ausentes no payload PF + inputs desabilitados nas abas `Financeiro` e `Fiscal` em modo somente leitura no Chrome real).
+- **Validação completa (dados sintéticos ≠ homologação real HML):** `npm run audit:baseline` PASS, `npm run lint` PASS (0 erros), `npm run typecheck` PASS, `npm run build` PASS, `TZ=America/Sao_Paulo npm test` **3.114/3.114 PASS (0 FAIL, 0 SKIP)**, `git diff --check` PASS.
+## 30/11/2026 — Rodada Bugbot PR #601 (`562ed9c87`): Saldo 6 decimais em `PedidoTitulosHttp` e `origem` persistível em Clientes
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601, sincronizada com `origin/codex/casa-fechamento-hml-20261114` em `562ed9c87`, preservando integralmente o histórico do Codex). Zero diff em caminhos reservados ao Codex.
+- **Correções dos 2 achados Medium do Bugbot (`562ed9c87`):**
+  1. **`PedidoTitulosHttp.jsx` (`hasOpenOfficialSaldo`):** reutiliza `parseOfficialMoneyMicros` (`centralVendas360Flow.js`, aritmética exata `BigInt` até 6 casas decimais) em vez de comparar apenas strings `'0'`, `'0.0'` e `'0.00'`. Títulos quitados retornados pelo backend com `"0.000000"` deixam de exibir `Registrar baixa` e permanecem 100% alinhados ao estágio `quitado` da timeline. Coberto no Chrome real em `tests/mounted-cadastro-select-and-comercial360.test.js` (`mode=quitado6`, `saldo: "0.000000"`).
+  2. **`ClienteDadosImportadosSection.jsx` (`Select` de `origem`):** removida a opção não persistível `Não informada` (`__none__`), já que `clientes.origem` no contrato backend (`server/src/repositories/clienteTypes.ts` / `postgresClienteRepository.ts`) é enum obrigatório não-nulável (`CLIENTE_ORIGENS`, padrão `'ERP'`, omissão preserva valor anterior). O campo mantém placeholder `"Não informada (padrão ERP)"` apenas enquanto vazio/não carregado e oferece somente valores efetivamente persistíveis (`CLIENTE_ORIGEM_OPTIONS`), garantindo persistência fiel ao salvar e reabrir. Coberto no Chrome real em `tests/mounted-cliente-importado-edicao.test.js`.
+- **Observação sobre CI `erp-runtime-ci / frontend` em `562ed9c87`:** a única falha registrada naquele run foi timeout transitório de 20s em `tests/cadastros-abertura-mounted.test.js` (arquivo do Codex, zero diff na PR, passando em `685ms` localmente e verde em `ab83f964c`).
+- **Validação completa (dados sintéticos ≠ homologação real HML):** `npm run audit:baseline`, `TZ=America/Sao_Paulo npm test`, `npm run lint`, `npm run typecheck`, `npm run build` e `git diff --check` executados antes do push.
+## 30/11/2026 — Rodada Bugbot PR #601 + Sincronização Limpa com Base `codex/casa-fechamento-hml-20261114`
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601, sincronizada com `origin/codex/casa-fechamento-hml-20261114` em `a96aef0bd`, preservando integralmente o histórico do Codex). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`, `.cursor/*`, `.codex/*`, `AGENTS.md`, `PLANO_*.md`, `docs/vps/evidence/*`).
+- **Correções adicionais pós-revisão Bugbot + estabilidade CI (`f3d03df39` + `c3674bfd0`):**
+  1. **Bugbot Medium (`f3d03df39`) — `PedidoCanonicoPanel.jsx` + `ClienteHistoricoPedidosSection.jsx` + `tests/mounted-cliente-historico-compras.test.js`:**
+     - **Sem flash nem fetch da listagem geral no Histórico (`detailOnly={true}`):** `ClienteHistoricoPedidosSection` abre `PedidoCanonicoPanel` com `detailOnly={true}`, desabilitando o fetch de `pedidos.list` e suprimindo cabeçalho `Novo pedido`, filtros, tabela geral da empresa e paginação geral; elimina qualquer flash de pedidos de outros clientes ao abrir ou fechar o detalhe.
+     - **Fechar `Editar` retorna ao detalhe (`returnToDetailOnFormCloseRef`):** ao abrir `Editar` a partir do detalhe do pedido, fechar o formulário (`Fechar` ou `Escape`) reabre `pedido-detail-dialog` em vez de chamar `onDetailClosed` e expulsar o usuário do Histórico. `onDetailClosed` dispara apenas quando o detalhe fecha sem `formOpen`. Validado em novo teste montado no Chrome com `PedidoCanonicoPanel` real.
+  2. **Estabilidade CI (`c3674bfd0`) — `tests/mounted-cadastros-layout-acoes.test.js`:** aguarda desmontagem completa de `VisualizadorClientes` (`!document.querySelector('[data-action="Cadastros.Cliente.buscar"]')`) após `window.__closeAllWindows()` antes de restaurar sessão/contexto CPA e disparar `HTTP_CONTEXT_CHANGED`, eliminando o fetch `/clientes` tardio que interferia na contagem de requests de `/produtos` no job `erp-runtime-ci / frontend` (5/5 rodadas consecutivas PASS).
+- **Validação completa (dados sintéticos ≠ homologação real HML):** `npm run audit:baseline` PASS, `TZ=America/Sao_Paulo npm test` **3.113/3.113 PASS (0 FAIL, 0 SKIP)**, `npm run lint` PASS (0 erros), `npm run typecheck` PASS, `npm run build` PASS, `git diff --check` PASS.
+## 30/11/2026 — Rodada Bugbot PR #601 (10/10 Achados Resolvidos: Histórico de Compras, Clientes e Comercial 360)
+- **Branch / PR:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601, base `codex/casa-fechamento-hml-20261114`). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`, `.cursor/*`, `.codex/*`, `AGENTS.md`, `PLANO_*.md`).
+- **Correções cirúrgicas em commits independentes sobre `0ac551bb0`:**
+  1. **Histórico de Compras (`f5581b242` + `c3195fa8c`) — `ClienteHistoricoPedidosSection.jsx` + `PedidoCanonicoPanel.jsx` + `tests/mounted-cliente-historico-compras.test.js`:**
+     - **High (`Escape` sobre diálogos filhos + retorno em 1 toque via `onDetailClosed`):** `PedidoCanonicoPanel` agora aceita `onDetailClosed` (disparado quando `detailOpen` fecha sem `formOpen`, ou quando `formOpen` fecha sem `detailOpen`), ligado a `handleCloseDetail` em `ClienteHistoricoPedidosSection`. Assim, com `pedido-cancel-dialog` ou `pedido-status-dialog` aberto, o 1º `Escape` fecha **apenas** o diálogo filho preservando `motivo` e detalhe; sem diálogo filho, 1 único `Escape` (ou clique em `Fechar`) fecha o modal do pedido e retorna direto à lista filtrada do Histórico preservando filtros, página, rolagem e foco — nunca deixando a listagem geral da empresa exposta.
+     - **Medium (filtro de período + paginação):** trocar `periodoFilter` reseta `currentPage` para `1`; quando a página atual fica sem resultados no período mas existem outras páginas (`meta.total > itemsPerPage || currentPage > 1 || meta.hasMore`), mantém `PaginationControls` visível com aviso `data-historico-mensagem="pagina-sem-periodo"` e botão `Limpar filtros`.
+     - **Medium (fuso horário Brasil `America/Sao_Paulo`):** `parseCivilDate` / `formatDatePtBr` / `resolvePedidoCivilDayMs` tratam datas ISO civis (`YYYY-MM-DD` / `YYYY-MM-DDT00:00:00Z`) sem deslocamento UTC-3 e comparam o cutoff de 30/90/365 dias por meia-noite civil local.
+  2. **Formulário oficial de Clientes (`371cf255f`) — `GerenciarContatosClienteForm.jsx` + `ClienteDadosImportadosSection.jsx` + `tests/mounted-cliente-importado-edicao.test.js`:**
+     - **Medium (omit-aware em contatos):** edição/criação de contatos preserva semântica omit-aware, sem injetar `""` em `departamento`, `ramal`, `cargo`, `observacao` ou `principal: false` quando estavam ausentes.
+     - **Low (limpar `origem`):** adicionada opção explícita `Não informada` (`__none__`) no `Select` de `origem` para cliente não-importado.
+  3. **Central Comercial 360 (`b2ef8704b`) — `PedidoTitulosHttp.jsx`, `centralVendas360Flow.js`, `PedidoCanonicoPanel.jsx` + `tests/comercial-360-flow.test.js`:**
+     - **Medium (`Enter` na linha):** tecla `Enter` sempre abre o detalhe read-only (`show(row)`), alinhado ao fluxo de teclado HML (edição permanece no botão explícito / duplo-clique); adicionado `data-testid="pedido-form-dialog"` no diálogo de edição.
+     - **Medium (`CANCELADO` na etapa Aprovação):** `stageStatus` passa a marcar `stepRank <= 1.5` como `cancelado` quando `isCancelado`, evitando que pedido cancelado mostre `Aprovação` como `pendente`.
+     - **Medium (`pedido_id` ausente em títulos):** `PedidoTitulosHttp.jsx` rejeita `pedido_id` ausente na tabela e no `notifyState` quando integrado ao timeline (`typeof onTitulosStateChange === 'function'`), eliminando divergência tabela vs timeline e mantendo compatibilidade com `tests/pedido-titulos-http-mounted.test.js`.
+     - **Medium (`local_entrega` na fila por equipe):** classificado em `area: 'Comercial'` (dono da edição do pedido).
+     - **Medium (`fila_financeiro` em orçamentos):** não envia UUID de orçamento como `pedido_id` no link `/Financeiro`.
+  4. **Estabilidade CI Cadastros Chrome (`25fbd2b15`) — `tests/mounted-cadastros-layout-acoes.test.js`:** eliminada corrida entre registro de `fetch` e renderização React nas buscas por nome (`Horizonte` em Cliente e `Chapa` em Produto), corrigindo a falha isolada do job `erp-runtime-ci / frontend` (`46442020318`).
+- **Validação completa (dados sintéticos ≠ homologação real HML):** `npm run audit:baseline` PASS, `TZ=America/Sao_Paulo npm test` **3.112/3.112 PASS (0 FAIL, 0 SKIP, 0 CANCELLED)**, `npm run lint` PASS (0 erros, 2 warnings pré-existentes), `npm run typecheck` PASS, `npm run build` PASS, `git diff --check` PASS.
+## 30/11/2026 — Recortes 5, 6 e 1C PR #601 (Clientes Múltiplos Endereços/Contatos, Histórico de Compras sob Demanda e Fila Comercial 360)
+- **Novos recortes independentes liberados sobre `62f9b04e9`:**
+  1. **Recorte 5 — Formulário oficial de Clientes: múltiplos contatos e múltiplos endereços de entrega com finalidade clara (`804e6e20d`):**
+     - **Arquivos:** `src/components/cadastros/GerenciarEnderecosClienteForm.jsx`, `tests/mounted-cliente-importado-edicao.test.js`.
+     - **Mudança:** `GerenciarEnderecosClienteForm.jsx` passa a exibir explicitamente todas as finalidades oficiais de cada local (`Finalidade: Entrega`, `Finalidade: Cobrança (Principal)`, `Finalidade: Obra`, etc.) via `resolveFinalidadesEndereco` (consumindo `_finalidades_detalhadas` de `cliente_locais` ou `tipo_endereco`), mantendo suporte a múltiplos endereços de entrega no contrato canônico (`cliente_locais`) sem duplicar componente.
+     - **Prova Chrome real:** `tests/mounted-cliente-importado-edicao.test.js` monta o componente real `GerenciarEnderecosClienteForm` (sem mock) junto a `CadastroClienteCompleto` + `GerenciarContatosClienteForm`, cobrindo edição/inclusão de 3 contatos (`departamento`/`ramal`), 3 endereços com múltiplas finalidades (`Obra Norte`, `Filial Cobrança` com `Cobrança (Principal)` + `Entrega`, inclusão de `Galpão Sul Entrega` com `CEP` e `País`), `Endereço Principal (Fiscal)` em Dados Gerais, `codigo_legado` com zero à esquerda (`"000123"` importado protegido e `"00987"` PF), erros `503`/`409` preservando rascunho, salvamento + reabertura e modo somente leitura.
+  2. **Recorte 6 — Histórico de Compras vinculado ao Cliente no detalhe existente (`18f683d42`):**
+     - **Arquivos:** `src/components/comercial/ClienteHistoricoPedidosSection.jsx` (extração modular de `CadastroClienteCompleto.jsx`), `src/components/cadastros/CadastroClienteCompleto.jsx`, `tests/helpers/clienteLocalOperationalRemainder.js`, `tests/cliente-documento-mounted.test.js`, `tests/mounted-cliente-historico-compras.test.js`.
+     - **Mudança:** integrado na aba `Histórico` existente do detalhe do Cliente com carregamento **100% sob demanda** (zero requisições antes de abrir a aba), consumindo a fonte oficial HTTP (`createHttpApiClient().pedidos.list({ clienteId, limit, offset, search, status })` + `assertHistoricoHttpScope` + `historicoSessionCacheKey`), paginação via `PaginationControls`, colunas **Data, Código, Empresa, Situação, Valor** (distinguindo `R$ 0,00` confirmado de `—` ausente), filtros por **código**, **situação**, **período** (com aviso explícito quando `hasMore=true` por limitação atual do endpoint) e **Empresa** (empresas autorizadas no Grupo), abertura inline do detalhe oficial `PedidoCanonicoPanel` (e opção `openWindow`) com restauração de filtros, página, rolagem e foco ao voltar/`Escape`, e estados distintos (`vazio`, `indisponivel`, `restrito`, `carregando`, `ok`). Preserva 100% dos testes de integridade/SHA-256 de `CadastroClienteCompleto.jsx`.
+     - **Prova Chrome real (`tests/mounted-cliente-historico-compras.test.js`):** zero chamadas a `/api/v1/pedidos` antes da abertura da aba `Histórico`, paginação página 1→2 (`offset=20`), busca + situação + período, abertura do detalhe oficial e retorno com `Escape` preservando filtros e foco, estado vazio confirmado, indisponível (`503` + `Tentar novamente`), restrito (`403` e RBAC negado sem rede) e visão de Grupo exigindo Empresa autorizada (`3Z Indústria`).
+  3. **Recorte 1C — Central Comercial 360: refinamento da fila por equipe (`1835e6109`):**
+     - **Arquivos:** `src/components/comercial/centralVendas360Flow.js`, `src/components/comercial/CentralVendas360Shell.jsx`, `tests/mounted-cadastro-select-and-comercial360.test.js`.
+     - **Mudança:** cada item da fila por equipe exibe agora **código do documento, Cliente, Empresa responsável** (sempre que disponível), **etapa, motivo, responsável e próxima ação permitida**, provado no Chrome real em `tests/mounted-cadastro-select-and-comercial360.test.js`.
+- **Contratos faltantes de Histórico de Compras encaminhados ao Codex:**
+  1. **Filtro de período server-side na listagem paginada (`GET /api/v1/pedidos`):** hoje `httpApiClient.js:761` bloqueia `periodo_inicio`/`periodo_fim` quando `incluir_resumo !== true`; necessário aceitar `periodo_inicio` e `periodo_fim` junto a `cliente_id`, `limit` e `offset` para filtrar todas as páginas no backend (atualmente o frontend aplica na página atual com aviso explícito quando `hasMore=true`).
+  2. **Listagem paginada de pedidos do Cliente em visão de Grupo (`GET /api/v1/pedidos`):** hoje `server/src/middleware/requestContext.ts:100` só aceita escopo `grupo` com `incluir_resumo=true&limit=0`; necessário permitir listagem paginada por `cliente_id` (com `empresa_id` opcional dentro das empresas autorizadas do usuário) retornando `empresa_id` e `empresa_nome` por linha. Enquanto ausente, o frontend exibe seleção explícita de Empresa autorizada e trata o consolidado como indisponível (nunca vazio falso).
+  3. Mantidos encaminhados ao Codex: alinhamento de chaves singular/plural do botão **Produtos** em `Cadastros` (`Bloco2Produtos.jsx:231` vs `usePermissions.jsx` `SECTION_ALIASES`), campos HTTP pendentes de Clientes (`condicao_comercial`, `configuracao_fiscal`, vínculos comerciais, `documentos[]`, extras logísticos de `cliente_locais`) e agregados oficiais do Dashboard Base44.
+- **Validação completa (dados sintéticos ≠ homologação real HML):** `npm run audit:baseline` PASS, `TZ=America/Sao_Paulo npm test` **3.111/3.111 PASS (0 FAIL, 0 SKIP, 0 CANCELLED)**, `npm run lint` PASS (0 erros, 2 warnings pré-existentes), `npm run typecheck` PASS, `npm run build` PASS, `git diff --check` PASS.
+- **Novas capturas sintéticas anexadas na PR #601:** `cliente-enderecos-finalidades-20261130.png` e `cliente-historico-compras-20261130.png` (somadas a `cliente-importado-edicao-20261130.png`, `comercial360-pendencias-equipes-20261130.png`, `dashboard-base44-grupo-20261130.png` e `cadastros-fechado-zero-rede-20261130.png`).
+## 30/11/2026 — Recorte 4 PR #601 (Clientes Importados Editáveis + Diagnóstico Botão Produtos + Contratos Codex)
+- **Novo recorte independente liberado (`022f684e2`) — Formulário de Clientes Importados:**
+  - **Arquivos:** `src/components/cadastros/ClienteDadosImportadosSection.jsx` (extração modular de `CadastroClienteCompleto.jsx` — 2.527 linhas, conforme Regra-Mãe §3/§11), `src/components/cadastros/CadastroClienteCompleto.jsx`, `src/components/cadastros/GerenciarContatosClienteForm.jsx`, `tests/helpers/clienteLocalOperationalRemainder.js`, `tests/cadastros-reopen-cliente-fornecedor-completo-behavioral.test.js`, `tests/mounted-cliente-importado-edicao.test.js`.
+  - **Campos MASTER importados expostos e editáveis no formulário existente:** `nome_social`, `codigo_legado` (preservando zeros à esquerda como string, ex.: `"000123"`, e automaticamente protegido/imutável quando `source_system && codigo_legado` confirmam procedência importada no servidor), `origem`, metadados de procedência somente leitura quando presentes (`source_system`, `legacy_id`, `migration_batch`), contatos escalares MASTER (`email`, `telefone`, `celular`, com nota `Celular ≠ WhatsApp`) e extensões MASTER omit-aware (`inscricao_produtor_rural`, `numero_caixa_postal`, `cep_caixa_postal`, `caixa_postal_cobranca` — nunca fabricadas nem enviadas quando ausentes na carga; limpeza explícita envia `null`).
+  - **Múltiplos contatos e endereços:** `GerenciarContatosClienteForm.jsx` passa a exibir nos cards e editar no diálogo `departamento` e `ramal` (já suportados por `clienteContatoSchema`), preservando `contatos[]` e `expectedVersion`/CAS e o vínculo oficial `cliente_locais` em `GerenciarEnderecosClienteForm.jsx` / `ClienteLocaisRevisao.jsx`.
+  - **Modo somente leitura e erros de salvamento:** quando o usuário tem visualização sem permissão de edição/criação, exibe banner `data-cliente-readonly="true"` e desabilita campos MASTER e botão `Salvar Cliente` (mantendo `ClienteLocaisRevisao` governado pelo seu RBAC próprio de `cliente_local`); falhas reais de salvamento (`503 CLIENTE_MASTER_STORAGE_REQUIRED`, `409 LEGACY_RECONCILIATION_REQUIRED`, `409 DUPLICATE_DOCUMENT`, `409` CAS, `422 CLIENTE_HTTP_UNSUPPORTED_FIELDS`, `403`) exibem alerta inline persistente (`data-cliente-save-error="true"`) preservando integralmente o rascunho.
+  - **Preservação histórica:** todos os testes de preservação/SHA-256 de `CadastroClienteCompleto.jsx` (`cliente-documento-mounted`, `cliente-local-batch-preservation`, `cliente-master-extras-ui-594`, `cadastro-query-payload-boundaries`) seguem 100% íntegros.
+- **Contratos faltantes de Clientes encaminhados ao Codex (não implementados no frontend sem contrato HTTP):**
+  1. `condicao_comercial` (`tabela_preco_id`, `forma_pagamento_padrao_id`, `condicao_pagamento`, `percentual_desconto`, `limite_credito`, `limite_credito_utilizado`, `situacao_credito`) — cenário: edição da aba Financeiro em Cliente; esperado: campos aceitos em `clienteUpdateSchema`/`toClienteMasterHttpPayload` com validação/RBAC próprio e auditoria.
+  2. `configuracao_fiscal` (`regime_tributario`, `cfop_padrao_venda`, `tipo_contribuinte`, `contribuinte_icms`, `isento_ipi`, `isento_icms`, `observacoes_fiscais`) — cenário: edição da aba Fiscal em Cliente; esperado: persistência canônica no servidor.
+  3. Vínculos comerciais (`vendedor_responsavel_id`/`vendedor_responsavel`, `indicador_id`/`indicador_nome`, `regiao_atendimento_id`/`regiao_atendimento`) e `motivo_inatividade` — cenário: atribuição comercial/inativação no formulário; esperado: contrato oficial com validação de escopo/FK.
+  4. `documentos[]` (aba Anexos) — hoje fail-closed `422 CLIENTE_HTTP_UNSUPPORTED_FIELDS`; esperado: endpoint/upload seguro com MIME/tamanho/escopo.
+  5. Campos extras de `cliente_locais` (`horario_inicio`, `horario_fim`, `contato_nome`, `contato_telefone`, `tipo_descarga`, `janela_entrega_preferencial`, `mapa_url`) — cenário: detalhes logísticos por local de entrega; esperado: colunas/schema em `cliente_locais` quando priorizado.
+- **Diagnóstico do botão `Produtos` desabilitado em `/Cadastros` (registrado ao Codex sem ampliar acesso pelo frontend):**
+  - **Condição observada na interface:** em `src/components/cadastros/blocks/Bloco2Produtos.jsx:231-233`, o botão `Abrir` de Produtos usa `disabled={!contextoValido || !podeVerProduto}` e `data-permission="Cadastros.Produto.visualizar"`. Em `src/components/ui/button.jsx:57-89`, o atributo `data-permission` chama `hasPermissionKey("Cadastros.Produto.visualizar")` diretamente (sem os fallbacks de `canViewEntity`). Em `src/components/lib/usePermissions.jsx:50-142`, `SECTION_ALIASES` mapeia `cliente`/`clientes` → `'pessoas'` e `departamento`/`cargo`/`turno` → `'organizacional'`, **mas omite `produto`/`produtos`** (e as demais entidades do Bloco 2: `servico`, `setoratividade`, `grupoproduto`, `marca`, `tabelapreco`, `kitproduto`, `catalogoweb`, `unidademedida`). Assim, quando `/api/v1/auth/session` entrega `user.permissoes.Cadastros.produtos` (seção owner no plural, sem curinga nem chave singular `produto`), o backend aceita a rota mas `getNodeByPath(perms.Cadastros, ["Produto"])` retorna `undefined` → `false`, desabilitando o botão como `Acesso negado`.
+  - **Contrato esperado (decisão Codex/backend/segurança):** alinhar de forma canônica o formato retornado em `/api/v1/auth/session` (`user.permissoes.Cadastros.produtos` vs chave singular `Produto`) e a tabela de aliases/chaves de `usePermissions.jsx` sob controle de segurança do Codex, preservando fail-closed e sem ampliar grants pelo frontend.
+- **Validação completa (dados sintéticos ≠ homologação real HML):** `npm run audit:baseline` PASS, `TZ=America/Sao_Paulo npm test` **3.110/3.110 PASS (0 FAIL, 0 SKIP, 0 CANCELLED)** (inclui novo teste Chrome real `tests/mounted-cliente-importado-edicao.test.js`), `npm run lint` PASS (0 erros, 2 warnings pré-existentes), `npm run typecheck` PASS, `npm run build` PASS, `git diff --check` PASS.
+- **Captura sintética anexada na PR #601:** `cliente-importado-edicao-20261130.png` (somada a `comercial360-pendencias-equipes-20261130.png`, `dashboard-base44-grupo-20261130.png` e `cadastros-fechado-zero-rede-20261130.png`).
+## 30/11/2026 — Avanço Frontend PR #601 (Recortes 1B, 2B e 3B: Pendências por Equipe, Esc com Diálogo Filho, Dashboard Carregando/Mobile e Prova de Rede HTTP Cadastros)
+- **Novos recortes independentes liberados sobre `0ab4b6c39`:**
+  1. **Recorte 1B — Comercial 360 (`77d076f22`):**
+     - **Arquivos:** `src/components/comercial/centralVendas360Flow.js`, `src/components/comercial/CentralVendas360Shell.jsx`, `src/components/comercial/PedidoCanonicoPanel.jsx`, `tests/comercial-360-flow.test.js`, `tests/mounted-cadastro-select-and-comercial360.test.js`.
+     - **Melhorias:** fila de pendências organizada e filtrável por equipe (**Todas**, **Comercial**, **Produção**, **Expedição**, **Financeiro**) com badge de área, destaque explícito da **Empresa responsável** na visão de Grupo (tanto na barra de pendências quanto no cabeçalho do detalhe do pedido), barra de pesquisa/filtros responsiva (`flex-wrap`, `w-full sm:w-...`) para tela menor, e interceptação de `Escape` em fase de captura garantindo que o 1º `Escape` feche **apenas** o diálogo filho (`pedido-status-dialog` / `pedido-cancel-dialog`) mantendo o detalhe pai aberto, enquanto o 2º `Escape` fecha o detalhe e restaura foco + rolagem na linha.
+  2. **Recorte 2B — Dashboard Base44 (`544009199`):**
+     - **Arquivos:** `src/components/dashboard/DashboardExecutiveTopSection.jsx`, `tests/dashboard-mounted-states.test.js`.
+     - **Melhorias:** badge explícito de escopo (`Grupo • ...` / `Empresa • ...`) na faixa de primeira dobra `Pedidos × Faturamento (NF-e) × Recebimentos`, mantendo `DASHBOARD_PIN` 100% intacto; prova montada no Chrome real ampliada para validar explicitamente o estado **`carregando`** (`data-indicator-state="carregando"` enquanto requisição pendente, distinto de `parcial`, `indisponivel`/`erro`, `sem_acesso` e `zero_confirmado`) e layout em **tela menor (390px)** sem estouro horizontal.
+  3. **Recorte 3B — Cadastros Gerais (`fe78e490d`):**
+     - **Arquivos:** `tests/mounted-cadastros-layout-acoes.test.js`.
+     - **Melhorias:** novo teste montado no Chrome real com rede HTTP interceptada (`Cadastros` + `AcoesRapidasGlobal` + `WindowProvider` + `WindowRenderer` + `VisualizadorUniversalEntidadeV24` + `VisualizadorProdutos`) comprovando **ZERO requisições HTTP** antes da escolha de entidade e após expandir bloco; após clique em **Cliente** e **Produto**, carregamento exclusivo da entidade/página solicitada (zero `SetorAtividade` na abertura), busca por código e nome, paginação, total filtrado, estado de erro HTTP 503 + `Tentar novamente`, reabertura e troca de contexto **`CPA → 3Z`** sem vazamento de dados (preservando `a8de719c` intacto).
+- **Validação completa (dados sintéticos ≠ homologação real HML):** `npm run audit:baseline` PASS, `TZ=America/Sao_Paulo npm test` **3.109/3.109 PASS (0 FAIL, 0 SKIP, 0 CANCELLED)**, `npm run lint` PASS (0 erros, 2 warnings pré-existentes), `npm run typecheck` PASS, `npm run build` PASS, `git diff --check` PASS.
+- **Capturas sintéticas anexadas na PR #601:** `comercial360-pendencias-equipes-20261130.png`, `dashboard-base44-grupo-20261130.png` e `cadastros-fechado-zero-rede-20261130.png`.
+- **Dependências encaminhadas ao Codex (backend/integração):**
+  1. **Comercial 360:** eventos oficiais de estorno de recebimento e agregados/contagens oficiais de pendências por equipe/etapa no endpoint de listagem (quando houver necessidade de contador consolidado sem depender da página corrente).
+  2. **Dashboard Base44:** endpoints oficiais agregados de período (Empresa e Grupo com decomposição por empresa) para **Faturamento (NF-e)**, **Recebimentos**, **Contas a Receber**, **Contas a Pagar**, **Inadimplência**, **Fluxo de Caixa**, **Estoque (baixo estoque/valor)**, **Produção (OPs)** e **Expedição (OTD/Entregas)** — hoje apenas `Pedidos` (`GET /api/v1/pedidos?incluir_resumo=true`) e contagens de `Cadastros Gerais` (`countEntities`) usam agregados oficiais; os demais operam com detecção fail-closed `Parcial`/`Indisponível`.
+  3. **Sessão/HML (`a8de719c`):** aceite autenticado pendente na HML cobrindo troca `CPA ↔ 3Z` em Comercial 360, Dashboard e Cadastros.
+## 30/11/2026 — Fechamento dos 3 Recortes Frontend PR #601 (Comercial 360, Cadastros Gerais e Dashboard)
+- **Recorte 1 — Comercial 360 (`a9f88d11e`) — Resolução de P1, P2, 8 etapas oficiais e falha `Escape` no detalhe de Produção:**
+  - **Arquivos liberados:** `src/components/comercial/centralVendas360Flow.js`, `src/components/comercial/PedidoTimelineFluxo.jsx`, `src/components/comercial/pedido/PedidoTitulosHttp.jsx`, `src/components/comercial/PedidoCanonicoPanel.jsx`, `tests/comercial-360-flow.test.js`, `tests/mounted-cadastro-select-and-comercial360.test.js`.
+  - **[P1 #601/7263280149]:** removida qualquer inferência sobre campos financeiros `null`/ausentes (`valor_recebido`/`saldo`); qualquer campo faltante ou malformado marca `indisponivel` exibindo apenas a informação disponível, sem jamais concluir quitação ou renderizar `NaN`/`R$ 0,00`.
+  - **[P2 #601/7263280149]:** validação estrita de `titulo.pedido_id === document.id`, `parcela` inteiro positivo e unicidade da chave composta `(pedido_id, parcela)` tanto em `centralVendas360Flow.js` quanto em `PedidoTitulosHttp.jsx` (fail-closed: limpa tabela, exibe alerta e marca `indisponivel`).
+  - **8 etapas oficiais:** `Orçamento → Pedido → Aprovação → Estoque → Produção → Expedição → Faturamento (NF-e) → Financeiro` (com Produção exibida como `Não aplicável` na Revenda e etapa/pendência real na Produção).
+  - **[CI #601/7263256127 `Timeout: close prod detail`]:** handler determinístico de tecla `Escape` em `PedidoCanonicoPanel.jsx` (sem interferir em diálogos filhos de cancelamento/transição), linhas da lista navegáveis por teclado (`Enter`/`Space`) e restauração da posição de rolagem e foco (`[data-row-id]`) ao fechar o detalhe.
+- **Recorte 2 — Cadastros Gerais (`ee919d69e` + `b000371f6`) — Zero query em segundo plano, UX Produtos/Seletor e fix `ENOTEMPTY` na CI:**
+  - **Arquivos liberados:** `src/components/cadastros/VisualizadorProdutos.jsx`, `src/components/cadastros/CadastroEntitySelect.jsx`, `tests/mounted-cadastros-layout-acoes.test.js`, `tests/helpers/iaResponseValidationRemainder.js`.
+  - Query de `SetorAtividade` em `VisualizadorProdutos.jsx` restrita a `enabled: contextoValido && isSetorModalOpen`; coluna `codigo` priorizada antes de `descricao`, select de setor com `codigo — nome`, padding responsivo (`p-2 sm:p-4`) e `max-w-[calc(100vw-1rem)]` no `SelectContent` de `CadastroEntitySelect.jsx`.
+  - Cleanup determinístico (`SIGKILL` + `maxRetries: 10`) no teste montado de Cadastros (eliminando `ENOTEMPTY` na CI `46311856099`) + validação de colapso/reabertura por teclado com zero consultas de lista antes do clique; peel exato em `tests/helpers/iaResponseValidationRemainder.js` preservando o hash original de `tests/production-command-types.test.js`.
+- **Recorte 3 — Dashboard (`adca3a197`) — Composição compacta Base44 na primeira dobra e round-trip de filtros:**
+  - **Arquivos liberados:** `src/components/dashboard/DashboardExecutiveTopSection.jsx`, `src/components/dashboard/DashboardKPIStrip.jsx`, `tests/dashboard-mounted-states.test.js`.
+  - Faixa compacta `Pedidos × Faturamento (NF-e) × Recebimentos` (`data-block="dashboard-executive-separation"`) posicionada na primeira dobra acima dos atalhos, com drill-down preservando período e contexto (`Grupo`/`Empresa`) e badges claros para `Carregando`, `Parcial`, `Indisponível`, `Sem acesso` e `Zero confirmado` em `DashboardKPIStrip.jsx` (preservando `DASHBOARD_PIN` 100% intacto).
+  - Prova montada em Chrome real ampliada para validar ida `/Dashboard (periodo=trimestre) → /Relatorios?periodo=trimestre&empresa_id=emp-cpa → volta ao /Dashboard` preservando período e contexto.
+- **Validação completa (dados sintéticos ≠ homologação real HML):** `npm run audit:baseline` PASS, `TZ=America/Sao_Paulo npm test` **3.108/3.108 PASS (0 FAIL, 0 SKIP)**, `npm run lint` PASS (0 erros, 2 warnings pré-existentes), `npm run typecheck` PASS, `npm run build` PASS (`✓ built in 13.54s`), `git diff --check` PASS.
+- **Dependências de backend / coordenação Codex:** (1) agregados oficiais de período para Financeiro (Faturamento NF-e, Contas a Receber/Pagar, Recebimentos, Inadimplência, Fluxo de Caixa), Estoque, Produção e Expedição; (2) eventos oficiais de estorno quando disponíveis; (3) investigação da negativa de acesso em `/Cadastros` na 3Z em HML (`ca3cc7e47` — decisão local/hidratação de sessão antes do guard durante troca de empresa, sem alterar grants).
+- **Próximo passo recomendado:** revisão/port controlado dos 3 recortes pelo Codex na branch de integração e validação em HML seguindo o roteiro publicado na PR #601.
+## 29/11/2026 — Lote Comercial 360 + Regressões Bugbot PR #601 (Validação Chrome Real Revenda/Produção)
+- **Branch / PR preservados:** `cursor/frontend-dashboard-cadastros-3cfd` (PR #601, base `codex/casa-fechamento-hml-20261114`). Zero diff em caminhos reservados ao Codex (`server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`, `.cursor/*`, `.codex/*`, `AGENTS.md`, `PLANO_*.md`).
+- **Mudanças implementadas (reutilizando exclusivamente os arquivos existentes):**
+  1. **Propagação do snapshot oficial de títulos (`GET /api/v1/pedidos/:id/titulos`) até o shell Comercial 360 (`CentralVendas360Shell.jsx` + `PedidoCanonicoPanel.jsx`):** o snapshot financeiro consultado no detalhe propaga para `buildCentralPendencias` e para o `PedidoTimelineFluxo` compacto do shell, com limpeza fail-closed em troca de situação/contexto/sessão, revogação de permissão e evento `'erp-http-context-changed'`.
+  2. **Fila de pendências e detalhe com motivo, responsável, etapa e próxima ação (`centralVendas360Flow.js`, `PedidoTimelineFluxo.jsx`, `CentralVendas360Shell.jsx`):** `resolvePedidoFluxoSummary` expõe `responsavel` e `motivo`; o detalhe renderiza badge `Responsável: ...` junto de `Revenda`/`Com Produção`, etapa parada, motivo e próxima ação; a barra de pendências exibe visivelmente etapa, motivo, responsável e ação em ambos os fluxos (Revenda e Produção).
+  3. **Estorno com saldo `0.00` (`centralVendas360Flow.js`):** títulos com estorno registrado permanecem em `financeiroEstado: 'estornado'` mesmo quando `totalSaldo === 0n` (jamais caem no fallback `titulo_aberto` ou `quitado`).
+  4. **Falha `503` em consulta de títulos (`PedidoTitulosHttp.jsx`):** leitura `GET /titulos` passa `clearRowsOnError: true`, limpando tabela antiga e pendência também em `503`/rede para manter tabela e timeline consistentes (preservando retry idempotente de `POST /titulos/baixa` em `502`).
+  5. **Busca inline em `CadastroEntitySelect.jsx`:** mantém um `<SelectItem className="hidden" aria-hidden="true">` para `matchedOption` quando filtrado pela busca inline, evitando que o trigger perca o rótulo oficial `codigo — descricao` enquanto a busca está aberta.
+- **Provas montadas no Chrome real (dados sintéticos ≠ homologação real HML):** `tests/mounted-cadastro-select-and-comercial360.test.js` (novo teste completo montando `CentralVendas360Shell` + `PedidoCanonicoPanel` + `PedidoTimelineFluxo` + `PedidoTitulosHttp` via HTTP local em **Produção** e **Revenda** com parcela planejada + `404 TITULO_NAO_ENCONTRADO` comprovando que jamais aparece como quitada na fila nem no detalhe, propagação de `200 quitado` ao shell, purge em `'erp-http-context-changed'`, limpeza de tabela em `503` e preservação do rótulo oficial no trigger durante busca inline) + `tests/comercial-360-flow.test.js` (estorno com saldo `0.00`). Capturas sanitizadas publicadas na PR #601 (`comercial360-producao-pendencia-detalhe-20261129.png` e `comercial360-revenda-parcela-planejada-20261129.png`).
+- **Validação completa:** `npm run audit:baseline` PASS, `TZ=America/Sao_Paulo npm test` **3.107/3.107 PASS (0 FAIL, 0 SKIP)**, `npm run typecheck` PASS, `npm run lint` PASS (0 erros), `npm run build` PASS, `git diff --check` PASS.
+- **Próximo passo recomendado (frontend):** seguir para revisão/port controlado da PR #601 pelo Codex e, em paralelo na fila frontend, evoluir a tela existente de **Financeiro** (`/Financeiro`) consumindo os deep links oficiais (`pedido_id`/`parcela`/`conta_receber_id`) vindos da Comercial 360.
+## 29/11/2026 — Fechamento Frontend PR #601: Timeline Financeira (`b618`), Separação Dashboard, Cadastros/Layout e Sincronização PR #602/#603
+- **Branch / Base / SHAs de código liberados (PR #601):** `cursor/frontend-dashboard-cadastros-3cfd` sincronizada com `origin/codex/casa-fechamento-hml-20261114` em `86228926a6d404b69742128c1fd5e6c82b22e39f` (incorporando PR #602 `47764211dbe9b54883636b004ff4773939c1ffe2` / árvore `664f1d644dd8f2a54d5f50ef7bcd68d2dc59c1b2`, PR #603 `86228926a6d404b69742128c1fd5e6c82b22e39f` / `5ae1baa9a`, e backend `b61886c0c75d0d5b188df1f71e392c7be5b24581`). Commits de código da entrega: `4d4784917` (timeline financeira + contrato `b618` `pedidos.titulos(id)`), `dd4988db7` (separação Comercial × Fiscal × Financeiro no Dashboard), `e9db8cddc` (busca inline + prova Chrome real `/Cadastros` + `Layout` + `AcoesRapidasGlobal`) e `eb752a921` (defaults de `buildOfficialStageHref` + atualização de peels em `restoreDashboardCadastroCounts.js` mantendo `DASHBOARD_PIN` intacto).
+- **Adoção das orientações PR #602 + PR #603 e transparência do perfil `erp-frontend`:**
+  - **Arquivos adotados (zero diff vs `86228926a`):** `.cursor/rules/regra-mae-erp-zuccaro.mdc`, `.cursor/agents/erp-frontend.md`, `AGENTS.md`, `PLANO_GO_LIVE.md` (`Operação coordenada de desenvolvimento`), `PLANO_MELHORIA_ERP_ZUCCARO.md` e `.codex/*`.
+  - **Perfil configurado × reconhecido/invocado:** `.cursor/agents/erp-frontend.md` está **configurado e commitado** na branch, mas **não foi recarregado/reconhecido nativamente** em `<available_subagent_types>` nesta sessão ativa do Cursor Cloud Agent; portanto **não foi invocado como subagente nomeado**. O executor atual aplicou integralmente o escopo e as restrições de `erp-frontend.md` sem simular ativação (uma nova sessão Cursor sobre a branch fará a descoberta nativa).
+- **Hunks frontend liberados para revisão/port controlado pelo Codex (19 arquivos `src/tests`; ZERO diff em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx`, `Expedicao.jsx`):**
+  1. **Comercial 360 — Fechamento do resíduo P1 financeiro + contrato `b618` (`GET /api/v1/pedidos/:id/titulos`):** `src/components/comercial/{centralVendas360Flow.js,PedidoTimelineFluxo.jsx,pedido/PedidoTitulosHttp.jsx,PedidoCanonicoPanel.jsx,CentralVendas360Shell.jsx}`, `tests/{comercial-360-flow.test.js,mounted-cadastro-select-and-comercial360.test.js}`. Usa aritmética exata `BigInt` micro-units (`parseOfficialMoneyMicros`) sobre strings decimais oficiais e chave `pedido_id+parcela`; distingue `nao_iniciado`, `cancelado`, `faturamento_pendente`, `parcela_planejada` (nunca `concluido`/`quitado`), `titulo_aberto`, `baixa_parcial`, `estornado`, `quitado` e `indisponivel`. Em `404 TITULO_NAO_ENCONTRADO` mantém `parcela_planejada`/`faturamento_pendente`; em `401`/`403`/`409` limpa imediatamente `rows` e pendência (fail-closed) evitando persistência visual após revogação ou troca de contexto; em `503` reporta `indisponivel` sem fabricar zero.
+  2. **Dashboard Executivo (`/Dashboard`) — Separação explícita de domínios fail-closed:** `src/components/dashboard/{DashboardHeader.jsx,dashboardViewModel.js,FinancialSummary.jsx}`, `src/pages/Dashboard.jsx`, `tests/{dashboard-overhaul-contracts.test.js,dashboard-mounted-states.test.js,helpers/restoreDashboardCadastroCounts.js}`. Separa `Valor de Pedidos`, `Faturamento (NF-e)`, `Títulos a Receber`, `Títulos a Pagar` e `Recebimentos`, exibe badge explícito de escopo (`Grupo`/`Empresa`) e período no cabeçalho, bloqueia contagens inexatas nos atalhos rápidos e expõe estados `Parcial`/`Indisponível` com drill-down para `/Relatorios`.
+  3. **Cadastros Gerais (`/Cadastros`) e Seletores Oficiais:** `src/components/cadastros/CadastroEntitySelect.jsx`, `src/components/ui/PaginationControls.jsx`, `src/pages/Cadastros.jsx`, `src/components/AcoesRapidasGlobal.jsx`, `tests/{cadastros-ux-keyboard.test.js,mounted-cadastros-layout-acoes.test.js}`. Busca inline insensível a acento, estado vazio + `"Limpar busca"`, erro+retry e prova montada em Chrome real com `Layout` + `AcoesRapidasGlobal` confirmando zero consultas de rede antes do clique.
+- **Validação completa (dados 100% sintéticos — não substitui homologação real em HML `a305a143`):** `npm run audit:baseline` PASS, `TZ=America/Sao_Paulo npm test` **3.105/3.105 PASS (0 FAIL, 0 SKIP)** (inclui prova montada em Chrome real de `PedidoTitulosHttp` + `PedidoTimelineFluxo` + `createHttpApiClient` sobre os 8 cenários do contrato `b618`, `Dashboard` e `Cadastros` + `Layout` + `AcoesRapidasGlobal`), `npm run typecheck` PASS (0 erros), `npm run lint` PASS (0 erros, 2 warnings pré-existentes), `npm run build` PASS, `git diff --check` PASS. Capturas sanitizadas com dados sintéticos anexadas na PR #601 (`comercial360-timeline-financeira-20261129.png` e `dashboard-separacao-oficial-20261129.png`).
+- **Dependências de API (Codex):** agregados oficiais do período para Financeiro (Faturamento NF-e, Contas a Receber, Contas a Pagar, Inadimplência, Fluxo de Caixa, Recebimentos), Estoque, Produção e Expedição; eventos oficiais de estorno de recebimento quando expostos pelo backend (não inventados pelo resumo de saldo).
+- **Próxima tarefa independente autorizada (frontend):** evoluir a tela existente de **Financeiro** (`/Financeiro`: leitura de `pedido_id`/`parcela`/`conta_receber_id` vindos do Comercial 360, estados fail-closed vazio/parcial/erro/sem acesso, busca/filtros por Empresa/período/status e prova montada em Chrome real com dados sintéticos).
+## Liberação Explícita de Hunks Frontend PR #601 — Dashboard (`c457e9f29`), Comercial 360 (`46ad78856`) e Cadastros/Seletores (2026-11-29)
+- **Divisão permanente Cursor ↔ Codex (registrada no HANDOFF para próximas retomadas):** **Cursor** implementa/melhora frontend e visual no PR #601 indicando commit, trechos prontos e testes executados; **Codex** revisa os trechos, integra ao backend, valida o pacote completo, publica na VPS de teste e, em paralelo, publica **Cadastros Gerais** assim que a cópia externa do backup estiver confirmada.
+- **Branch / Base / Commits liberados:** `cursor/frontend-dashboard-cadastros-3cfd` sincronizada com `codex/casa-fechamento-hml-20261114` (`3b591cdbf`, preservando 100% dos históricos e headers do Codex). Código validado sobre `c457e9f29` (aceite dirigido do Codex no P1 `55a5544e`, CI `46296946523` SUCCESS) + `46ad78856` (corrige observação Bugbot em `centralVendas360Flow.js`: pedido `FINALIZADO` sem `nota_fiscal_id` mantém Faturamento como etapa `atual` em vez de `concluido` falso, respeitando bloqueio de NF-e no Grupo, e adiciona guarda para abertura vazia de `/Cadastros` + `AcoesRapidasGlobal`). Zero alterações em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx` ou `Expedicao.jsx`; HML preservada em `a305a143`.
+- **Hunks frontend liberados para port controlado pelo Codex (sem copiar a branch inteira nem sobrescrever headers documentais do Codex):**
+  - **Recorte 1 — Dashboard oficial (`/Dashboard`, contrato `d1efa9b5e` `api.pedidos.list`):** `src/pages/Dashboard.jsx`, `src/components/dashboard/dashboardPedidoResumoClient.js`, `src/components/dashboard/dashboardViewModel.js`, `src/components/lib/dashboardKpiPolicy.js`, `src/components/dashboard/DashboardHeader.jsx`, `src/components/dashboard/DashboardExecutiveTopSection.jsx`, `src/components/dashboard/DashboardKPIStrip.jsx`, `src/components/dashboard/DashboardAlertsBar.jsx`, `src/components/dashboard/DashboardAcoesRapidas.jsx`, `src/components/dashboard/DashboardMultiempresaBanner.jsx`, `src/components/dashboard/StatsSection.jsx`, `src/components/dashboard/KPIsOperacionaisSection.jsx`, `src/components/dashboard/SecondaryKPIsSection.jsx`, `src/components/relatorios/FiltrosPeriodoEmpresa.jsx`, `src/components/relatorios/RelatorioVendas.jsx`, `src/components/relatorios/RelatorioFinanceiro.jsx`, `src/components/relatorios/RelatorioEstoque.jsx`, `src/components/relatorios/RelatorioProducao.jsx`, `src/components/relatorios/RelatorioDRE.jsx`, `tests/dashboard-overhaul-contracts.test.js`, `tests/dashboard-mounted-states.test.js`, `tests/helpers/restoreDashboardCadastroCounts.js`.
+  - **Recorte 2 — Comercial 360 prático (`/Comercial` na Central existente):** `src/components/comercial/centralVendas360Flow.js`, `src/components/comercial/centralVendas360Layout.js`, `src/components/comercial/CentralVendas360Shell.jsx`, `src/components/comercial/PedidoCanonicoPanel.jsx`, `src/components/comercial/PedidoTimelineFluxo.jsx`, `src/components/comercial/OrcamentosTab.jsx`, `tests/comercial-360-flow.test.js`, `tests/mounted-cadastro-select-and-comercial360.test.js`.
+  - **Recorte 3 — Cadastros Gerais (`/Cadastros`) e Seletores Oficiais:** `src/pages/Cadastros.jsx`, `src/components/cadastros/CadastroEntitySelect.jsx`, `src/components/cadastros/cadastrosSearchFilter.js`, `src/components/cadastros/blocks/Bloco1Pessoas.jsx`..`Bloco6Tecnologia.jsx`, `src/components/rh/ColaboradorForm.jsx`, `src/components/ui/SearchInput.jsx`, `tests/cadastros-ux-keyboard.test.js` (+ parte de seletores em `tests/mounted-cadastro-select-and-comercial360.test.js`).
+- **Proposta de consolidação de telas equivalentes (sem apagar nada sem autorização, Regra-Mãe §4/§10):** consolidar `DashboardCorporativo.jsx` / `DashboardFechamentoPedidos.jsx` / `Home.jsx` em `Dashboard.jsx`; `FinanceiroEtapa4.jsx` em `Financeiro.jsx`; `portal.jsx` em `PortalCliente.jsx`; `ChatbotAtendimento.jsx` em `HubAtendimento.jsx`, preservando rotas e atalhos existentes.
+- **Dependências de API pendentes no Codex (sem inventar zero):** agregados oficiais do período para Financeiro (Faturamento NF-e, Contas a Receber, Contas a Pagar, Inadimplência, Fluxo de Caixa, Recebimentos), Estoque, Produção e Expedição (compatíveis com `normalizeDashboardAggregateContract`; enquanto pendentes, permanecem em derivado/parcial diferenciados de `valor_de_pedidos`).
+- **Validação completa (dados 100% sintéticos):** `npm run audit:baseline` PASS, `TZ=America/Sao_Paulo npm test` **3.100/3.100 PASS (0 FAIL, 0 SKIP)**, `npm run typecheck` PASS (0 erros), `npm run lint` PASS (0 erros, 2 warnings pré-existentes), `npm run build` PASS, `git diff --check` limpo.
+## Frontend Dashboard (wiring real da sessão `8c50424ef`), Comercial 360 (`47a6c6d9a`) e Seletores Oficiais — P1 do SHA `55a5544e` encerrado no PR #601 (2026-11-29)
+- **Branch / Base / Commits de código:** `cursor/frontend-dashboard-cadastros-3cfd` sincronizada com `codex/casa-fechamento-hml-20261114` (`11d33eee3`, preservando 100% dos históricos). Commits desta rodada: `8c50424ef` (corrige o achado P1 do Codex no SHA `55a5544e`) e `47a6c6d9a` (enriquece pendências do Comercial 360 com `motivo`/`etapa`/`responsavel` e amplia prova Chrome real do `CadastroEntitySelect` para lista vazia + abrir/fechar/reabrir preservando ID remoto). Zero alterações em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx` ou `Expedicao.jsx`; HML preservada em `a305a143`.
+- **Encerramento do achado P1 do Codex no SHA `55a5544e`:**
+  1. **Fábrica oficial vinculada à sessão canônica sem alterar o singleton global:** `src/components/dashboard/dashboardPedidoResumoClient.js` trocou o singleton sem escopo `httpApiClient` por instância local `createHttpApiClient({ getScope: () => readErpHttpSession() || {}, fetchImpl: (...args) => globalThis.fetch(...args) })` (mesmo padrão das APIs restritas do SDK), reutilizando `api.pedidos.list` e mantendo o singleton global `httpApiClient` inalterado para os demais consumidores.
+  2. **Alinhamento de escopo, sem segredo na `queryKey` e fail-closed em erros/revogação:** `isErpSessionAlignedWithDashboardContext` valida sessão canônica antes e após a chamada; `buildErpSessionFingerprint` compõe a `queryKey` sem nunca incluir Bearer literal; `Dashboard.jsx` (espelhado em `tests/helpers/restoreDashboardCadastroCounts.js`) cancela e remove queries `['pedidos-resumo-oficial']` em `HTTP_CONTEXT_CHANGED`, purga imediatamente dados anteriores ao detectar `clearErpHttpSession()` e propaga `403` (`sem_acesso`), `503`/nulos (`erro` / `Indisponível`, jamais `R$ 0,00`) e `401`/revogação (`erro` / `Indisponível`) até `dashboardViewModel.js`.
+  3. **Prova ponta a ponta no Chrome real SEM `aggregateOverride`:** novo teste em `tests/dashboard-mounted-states.test.js` monta `<Dashboard />` atravessando `dashboardPedidoResumoClient` → `createHttpApiClient({ getScope })` → `pedidos.list` → `readFornecedor` → `window.fetch` (com `persistErpHttpSession`, `switchErpHttpSessionEmpresa`, `clearErpHttpSession` e transporte HTTP sintético) e comprova: chamada real enviada com `Authorization` + `X-Group-Id` + `X-Empresa-Id` em Empresa CPA (`limit=1`, 201 oficial, Financeiro `parcial`), Grupo CPA em `somente_resumo` (`limit=0`, `offset=0`, `data: []`, sem `X-Empresa-Id`, decomposição CPA 120 + 3Z 81), 3Z (`zero_confirmado`), campos nulos (`503` → `Indisponível`, nunca `R$ 0,00`), HTTP `403` (`sem_acesso`), perfil restrito (`0` fetches + `sem_acesso`), `CPA → 3Z → CPA` com resposta HTTP tardia abortada (`409 CONTEXT_CHANGED`, mantendo `R$ 55.555,00` e descartando `R$ 888.888,00`), revogação de sessão em runtime (`clearErpHttpSession()` + `HTTP_CONTEXT_CHANGED` purgando o valor anterior imediatamente) e 201 elegíveis com página de 200 sem resumo oficial (`parcial`). Contraprova unitária adicional em `tests/dashboard-overhaul-contracts.test.js` também confirma que o singleton global `httpApiClient` segue intacto (`401 AUTH_REQUIRED`, `fetches = 0`).
+- **Validação completa (dados 100% sintéticos):**
+  - `TZ=America/Sao_Paulo npm test`: **3.098/3.098 PASS (0 FAIL, 0 SKIP)**; foco Dashboard + Comercial 360 + CadastroEntitySelect + Orçamento: **51/51 PASS**.
+  - `npm run audit:baseline` PASS, `npm run typecheck` PASS (0 erros), `npm run lint` PASS (0 erros, 2 warnings pré-existentes), `npm run build` PASS, `git diff --check` limpo.
+- **Dependências de API pendentes no Codex (sem inventar zero):** agregados oficiais do período para Financeiro (Faturamento NF-e, Contas a Receber, Contas a Pagar, Inadimplência, Fluxo de Caixa, Recebimentos), Estoque, Produção e Expedição (compatíveis com `normalizeDashboardAggregateContract`; enquanto pendentes, permanecem com diferenciação explícita frente a `valor_de_pedidos`).
+- **Próximo passo:** acompanhar CI do novo HEAD do PR #601 até conclusão; Codex revisar o delta do novo SHA, compor na branch de integração e incluir na próxima versão geral da VPS de teste para homologação do Vinícius.
+## Frontend Dashboard, Comercial 360 e Seletores Oficiais — consumidor SDK `d1efa9b5e` e contraprova Codex encerrada no PR #601 (2026-11-29)
+- **Branch / Base / Commits de código:** `cursor/frontend-dashboard-cadastros-3cfd` sincronizada com `codex/casa-fechamento-hml-20261114` (`f0f4f38c2`, preservando 100% dos históricos). Commits desta entrega: `3e3975664` (Dashboard + normalizador estrito + relatórios), `6bdb83ea0` (`CadastroEntitySelect` A→B→A + revogação), `5dbae59d4` (Comercial 360 prático + testes montados no Chrome). Zero alterações em `server/*`, `src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `Relatorios.jsx` ou `Expedicao.jsx`; HML preservada em `a305a143`.
+- **Contraprova do Codex (`03798f3a3` / revisão `925b52d9`) encerrada:**
+  1. **Consumidor oficial `httpApiClient.pedidos.list` (`d1efa9b5e`):** `dashboardPedidoResumoClient.js` removeu o `fetch` próprio e consome exclusivamente `httpApiClient.pedidos.list`, reutilizando sessão, perfil, contexto e abortamento via `HTTP_CONTEXT_CHANGED` + `AbortSignal`. Passa `periodoInicio`, `periodoFim` e `excluirCancelados: true` explicitamente; no escopo `grupo`, envia `limit: 0`, `offset: 0`, consome `meta.resumo` (`modo: 'somente_resumo'`, `data: []` preservado como página suprimida, nunca zero) e renderiza decomposição por Empresa (`DashboardMultiempresaBanner.jsx`) com clique para abrir a Empresa responsável.
+  2. **Normalizador estrito contra falso zero e decimais preservados:** `normalizePedidoResumoContract` (`dashboardKpiPolicy.js`) rejeita `quantidade: null` / `valor_total: null` / `ticket_medio: null` / período ou natureza ausentes (não promove `null`/`""` para `0`), exige decimais estritos de 6 casas (`^\d{1,30}\.\d{6}$`), `estado === 'confirmado'`, `fonte === 'Pedido'`, `natureza === 'valor_de_pedidos'`, `meta.total === resumo.quantidade` e reconciliação exata em `BigInt` da decomposição por Empresa no Grupo. Em `dashboardViewModel.js`, `formatBRL`/`formatInt` e campos nulos em contrato incompleto renderizam `Indisponível` (`state: 'erro'`), preservando zero apenas quando confirmado pela fonte.
+  3. **Limite real 200/201 + A→B→A + revogação + `DATE` vs `TIMESTAMPTZ`:** `CANONICAL_API_LIST_CAP = 200` identifica 200 retornados de 201 elegíveis como `Parcial`; `Dashboard.jsx` (espelhado em `restoreDashboardCadastroCounts.js`) isola `activeScopeEpoch` + `httpSessionEpoch` em todas as `queryKey`s, impedindo resposta tardia em `CPA → 3Z → CPA`; `toComparableLocalIsoDate` distingue `fieldKind: 'date'` de `fieldKind: 'timestamp'` no Dashboard e nos 4 relatórios.
+  4. **Comercial 360 prático (tela existente):** `CentralVendas360Shell.jsx`, `PedidoCanonicoPanel.jsx`, `OrcamentosTab.jsx`, `PedidoTimelineFluxo.jsx` e `centralVendas360Flow.js` entregam filtro de **Responsável**, busca por código/nome, filtros por Empresa/etapa/período, fila de pendências com origem identificada, detalhe do pedido com linha do tempo oficial de 7 etapas (diferenciando **Revenda** vs **Com Produção**), **Empresa responsável**, pendência de parametrização (`condicao_pagamento_id` / `cliente_local_id`), **Próxima ação permitida** respeitando RBAC e bloqueio de NF-e no Grupo, e preservação de filtros/posição ao retornar do detalhe.
+  5. **`CadastroEntitySelect.jsx`:** reage a `HTTP_CONTEXT_CHANGED` (`contextEpoch` nas `queryKey`s contra resposta tardia A→B→A), detecta revogação de sessão (`sessao_revogada` fail-closed removendo cache), preserva lookup oficial por ID fora da página (`getInContext`), `codigo — descricao`, proteção contra homônimo e estado `referencia_indisponivel`.
+- **Testes e validação completa (dados 100% sintéticos):**
+  - `TZ=America/Sao_Paulo npm test`: **3.096/3.096 PASS (0 FAIL, 0 SKIP)**, incluindo Chrome real montado (`tests/dashboard-mounted-states.test.js`: 200/201 `Parcial`, Empresa 201 oficial, Grupo `somente_resumo` com decomposição CPA+3Z, `CPA → 3Z` e `CPA → 3Z → CPA` com resposta tardia, revogação parcial Comercial e total Dashboard, e contrato incompleto com nulos → `Indisponível`; `tests/mounted-cadastro-select-and-comercial360.test.js`: ID fora da página, referência indisponível, resposta tardia, `sessao_revogada`, pedido **Produção**, pedido **Revenda**, Grupo + perfil restrito e retorno preservando filtros).
+  - `npm run audit:baseline` PASS, `npm run typecheck` PASS, `npm run lint` PASS (0 erros, 2 warnings pré-existentes), `npm run build` PASS (`15.43s`), `git diff --check` limpo.
+- **Dependências de API pendentes no Codex (sem inventar zero):** agregados oficiais do período para Financeiro (Faturamento NF-e, Contas a Receber, Contas a Pagar, Inadimplência, Fluxo de Caixa, Recebimentos), Estoque, Produção e Expedição (compatíveis com `normalizeDashboardAggregateContract`; enquanto pendentes, permanecem em derivado/parcial com diferenciação explícita frente a `valor_de_pedidos`).
+- **Próximo passo:** Codex revisar o delta no PR #601, compor na branch de integração e incluir na próxima versão geral da VPS HML para homologação do Vinícius (Dashboard Grupo/CPA/3Z/restrito + Comercial 360 Revenda e Produção + Cadastros Gerais/seletores).
+## Frontend Dashboard, Comercial 360 e Seletores Oficiais — fechamento PR #601 (2026-11-29)
+- **Branch / Base:** `cursor/frontend-dashboard-cadastros-3cfd` sincronizada com `codex/casa-fechamento-hml-20261114` (merge `8a912ad1e`, preservando históricos); zero alterações em `server/*`, `src/api/*` e `VisualizadorUniversalEntidadeV24.jsx`; HML preservada em `a305a143`.
+- **O que foi corrigido e entregue:**
+  1. **Dashboard (`amostraLimitada` → `parcial` + resumo oficial de Pedidos do Codex):**
+     - `dashboardKpiPolicy.js`, `dashboardViewModel.js`, `Dashboard.jsx` (espelhado em `tests/helpers/restoreDashboardCadastroCounts.js`) e componentes (`DashboardKPIStrip`, `DashboardMultiempresaBanner`, `DashboardExecutiveTopSection`, `StatsSection`, `KPIsOperacionaisSection`, `SecondaryKPIsSection`) propagam `amostrasLimitadas` por domínio até a interface real. Conjunto parcial exibe estado explícito `parcial` (`Parcial` / `"Amostra parcial (totalização indisponível)"`) e nunca confirma total ou zero sobre amostra truncada.
+     - Novo cliente somente leitura `src/components/dashboard/dashboardPedidoResumoClient.js` consome `GET /api/v1/pedidos?incluir_resumo=true&periodo_inicio=...&periodo_fim=...&excluir_cancelados=true&limit=1` (escopo `empresa`, fail-closed sem bearer/escopo ou em `grupo`, com `AbortSignal` e `normalizePedidoResumoContract`). Quando confirmado, Pedidos recebe selo `"Oficial"` (`Pedidos oficiais • Demais derivados`) sem promover Financeiro/Estoque/Produção.
+  2. **Seletor oficial de Cadastros Gerais (`CadastroEntitySelect.jsx`):**
+     - `queryKey` escopada por ator/sessão/contexto/grupo/empresa/limite; `valueId` salvo resolve exclusivamente por ID sem sequestro por rótulo homônimo; lookup oficial fora da página via `getInContext(entityName, id)` (com fallback `filterInContext`); exibe `codigo — descricao` e estado claro `referencia_indisponivel` (`Referência indisponível (ID ...)`) preservando o ID salvo.
+  3. **Comercial 360 prático na tela existente:**
+     - `centralVendas360Flow.js`, `PedidoTimelineFluxo.jsx`, `CentralVendas360Shell.jsx`, `PedidoCanonicoPanel.jsx` e `OrcamentosTab.jsx`: busca por código e nome, filtro por Empresa autorizada, etapa e período, faixa de pendências operacionais, detalhe do pedido com linha do tempo oficial de 7 etapas (`Orçamento → Pedido → Estoque → Produção → Expedição/Retirada → Faturamento (NF-e) → Financeiro`) respeitando RBAC fail-closed e bloqueio de NF-e no Grupo, e preservação de filtros/página/scroll ao voltar do detalhe.
+- **Testes montados no Chrome real (dados 100% sintéticos):**
+  - `tests/dashboard-mounted-states.test.js`: 9 cenários (Grupo CPA, CPA, 3Z, perfil restrito, erro, zero confirmado, `amostraLimitada` → `parcial`, `meta.resumo` oficial de Pedidos + Financeiro parcial, resposta atrasada CPA → 3Z e drill-down para `/Relatorios`).
+  - `tests/mounted-cadastro-select-and-comercial360.test.js` + `tests/comercial-360-flow.test.js` + `tests/dashboard-overhaul-contracts.test.js`: ID fora da página sem homônimo, referência indisponível, resposta atrasada CPA → 3Z, filtros/pendências/timeline/detalhe/retorno e bloqueios Grupo + perfil restrito.
+- **Validação final:** `TZ=America/Sao_Paulo npm test` **3.088/3.088 PASS (0 FAIL)**, `npm run audit:baseline` PASS, `npm run typecheck` PASS, `npm run lint` PASS (0 erros, 2 warnings pré-existentes), `npm run build` PASS, `git diff --check` limpo.
+- **Dependências de API pendentes no Codex (sem inventar zero):**
+  - Agregado consolidado de Pedidos no escopo `grupo` (hoje fail-closed em derivado/parcial).
+  - Contratos oficiais de agregados de Financeiro (`contas_receber`, `contas_pagar`, `inadimplencia`, `fluxo_caixa`), Estoque, Produção e Expedição (enquanto pendentes, permanecem em derivado/parcial com selo honesto).
+- **Próximo passo:** Codex revisar/integrar PR #601 na branch de integração e incluir na próxima versão geral da VPS; Vinícius validar Dashboard (Grupo/CPA/3Z + drill-down), Comercial 360 (busca/filtros/pendências/linha do tempo/detalhe) e Cadastros Gerais/seletores na VPS.
+## Frontend Dashboard: rodada 5 da revisao Bugbot no PR #601 (2026-11-28)
+- **Objetivo:** corrigir a regressao de datas em meia-noite UTC introduzida pela rodada 4 (Bugbot `8d6dcb8f`).
+- **Causa:** datas `date` do SQL chegam como `YYYY-MM-DDT00:00:00Z`. A conversao local as deslocava para o dia anterior em UTC-3, e os limites `YYYY-MM-DD` as excluiam do periodo. A rodada 4 propagou o mesmo problema aos quatro relatorios.
+- **Corrigido:**
+  - `dashboardKpiPolicy.js`: `parseSqlUtcMidnightDate` trata `YYYY-MM-DDT00:00:00(.000)Z` como dia de calendario; usado em `toComparableLocalIsoDate`, em `isDashboardReceivableOverdue` e em todos os periodos de `filtrarPorPeriodoDashboard` (`dia`, `semana`, `mes`, `trimestre`, `ano`). Instantes reais continuam no dia local.
+  - Novo export `isDateInCalendarRange(raw, dataInicio, dataFim)` no mesmo modulo, usado por `RelatorioVendas`, `RelatorioEstoque`, `RelatorioDRE` e `RelatorioProducao` em vez de `new Date(...)` com limites locais. Os relatorios e o Dashboard passam a usar a mesma regra.
+- **Limite conhecido:** um `created_date` gravado exatamente em `00:00:00.000Z` cai no dia UTC, nao no local. Aceito por ser raro; registrado para revisao se o contrato de dados mudar.
+- **Testes:** `tests/dashboard-overhaul-contracts.test.js` ganha casos para meia-noite UTC no primeiro dia da janela, vencimento de meia-noite UTC, instante real local e todos os periodos de `filtrarPorPeriodoDashboard` (`dia`, `semana`, `mes`, `trimestre`, `ano`).
+- **Validacao:** `npm test` 3080/3080 em `TZ=America/Sao_Paulo`; testes direcionados tambem em `TZ=UTC`; build, typecheck, `audit:baseline`, `git diff --check` e lint (0 erros, 2 warnings preexistentes).
+- **Proximo passo:** aguardar nova revisao do PR #601.
+## Frontend Dashboard: rodada 4 da revisao Bugbot no PR #601 (2026-11-28)
+- **Objetivo:** corrigir divergencias entre o Dashboard e os drill-downs de Relatorios (intervalo da semana e contador de aprovacoes).
+  - Intervalo de datas: `RelatorioVendas`, `RelatorioEstoque`, `RelatorioDRE` e `RelatorioProducao` passam a iniciar o filtro em `new Date(filtros.data_inicio + 'T00:00:00')` (meia-noite local, como o fim `T23:59:59`). Antes, `new Date('YYYY-MM-DD')` era meia-noite UTC e incluia registros das 21:00 do dia anterior em UTC-3. Isso afetava todos os periodos, nao apenas a semana.
+  - Aguardando Aprovacao: chip, lista e drill-down usam o mesmo predicado do periodo (`pedidosPeriodo` com `status === 'Aguardando Aprovação'`). A lista exibe no maximo 8 itens e mostra "Exibindo X de Y no periodo" quando Y > 8.
+  - Decisao registrada: o predicado de aprovacao passa a ser somente por `status`. O antigo `status_aprovacao === 'pendente'` saiu da previa do Dashboard para bater com a contagem do drill-down. Se o negocio exigir os dois criterios, a mudanca precisa ser decidida antes de reintroduzir o campo.
+- **Estruturas reutilizadas:** `pedidosPeriodo` do hook de KPIs existente, `dashboardKpiPolicy` e os relatorios existentes. Nenhum arquivo novo.
+- **Multiempresa/RBAC/auditoria:** sem mudanca de escopo. Listas continuam vindas de `filterInContext` (groupId/empresaId).
+- **Helper de pin:** `tests/helpers/restoreDashboardCadastroCounts.js` espelha o novo bloco de aprovacao e a linha de "Exibindo X de Y".
+- **Testes:** novos casos em `tests/dashboard-overhaul-contracts.test.js` para `T00:00:00` nos quatro relatorios e para o predicado unico de aprovacao no Dashboard.
+- **Validacao:** `npm run typecheck`, `npm run build`, `npm run audit:baseline`, `git diff --check`, testes direcionados em `TZ=America/Sao_Paulo` e `npm test` (3076/3076). `npm run lint` sem erros (2 warnings preexistentes).
+- **Pendencias:** mesmas da rodada anterior (contraprova React montada dos KPIs, endpoint oficial de agregados do Codex, verificacao de sessao/queryKey e revogacao em `CadastroEntitySelect`). Datas somente-data em `data_pedido` (ex.: `2026-11-20`) continuam sendo interpretadas como UTC pelo `new Date(...)` dos dois lados; isso e consistente entre Dashboard e relatorios, mas merece revisao de contrato de dados.
+## Frontend Dashboard e Cadastros Gerais: correcoes da revisao Bugbot/Codex no PR #601 (2026-11-28)
+- **Objetivo:** corrigir os achados de revisao automatica do PR #601 sobre KPIs do Dashboard e seletor de cadastro.
+  - Aguardando Aprovacao: contador do KPI e do chip agora usa a contagem do periodo (`status === 'Aguardando Aprovação'`), alinhada ao drill-down; deixou de ser limitada a 8 itens.
+  - Semana: `filtrarPorPeriodoDashboard('semana')` usa o intervalo de calendario de `resolveDashboardPeriodRange` (mesmo do drill-down), e nao mais janela rolante de 7x24h.
+  - Relatorio financeiro: filtro de status so se aplica a contas a pagar quando o KPI e `contas_pagar`; contas a receber mantem o filtro.
+  - Subtitulos de Vendas, Fluxo de Caixa e Inadimplencia passam por `formatDisplayByState`; nao exibem "0 pedidos", "Negativo" ou "R$ 0,00 vencido" em estados `carregando`/`erro`/`sem_acesso`.
+  - `amostraLimitada` (listas no teto de 9999) passa do hook de KPIs ao view-model, sinalizando dados parciais.
+  - `CadastroEntitySelect`: com ID salvo, a resolucao e somente por ID; rotulo homonimo fora da pagina de 200 registros nao substitui o ID.
+  - Entregas Pendentes (card secundario do Dashboard): `drillDown` alinhado a `createPageUrl("Expedicao")` com `kpi: 'entregas_pendentes'` (mesmo destino da faixa superior, sem desviar para `/Relatorios?tab=producao`).
+  - Vencimentos `YYYY-MM-DD` em `isDashboardReceivableOverdue` e janela de `filterFinancialReportItems`: comparacao por data de calendario local (`toIsoDate`), eliminando adiantamento de inadimplencia em UTC-3 (21:00 da vespera) e falso atraso no proprio dia de vencimento.
+  - Coerencia entre receber e pagar em `filterFinancialReportItems` e `RelatorioFinanceiro`: `inadimplencia` nao mistura contas a pagar do periodo no saldo/fluxo (`pagar` vazio); `fluxo_caixa`, `contas_receber` e `contas_pagar` aplicam o mesmo escopo pendente em ambos os lados, com banner e botao "Filtrar por período".
+- **Estruturas reutilizadas:** `computeDashboardDerivedKpis`, `resolveDashboardPeriodRange`, `isDashboardReceivableOverdue`, `filterFinancialReportItems`, `formatDisplayByState`, `RelatorioFinanceiro`, `CadastroEntitySelect` existentes. Nenhum arquivo novo.
+- **Multiempresa/RBAC/auditoria:** sem mudanca de escopo; contadores continuam derivados de listas ja filtradas por `filterInContext` (groupId/empresaId).
+- **Testes:** novos casos em `tests/dashboard-overhaul-contracts.test.js` (semana calendario, status de pagar, contagem de aprovacao acima de 8, vencimento `YYYY-MM-DD` local em UTC-3, coerencia receber/pagar nos KPIs financeiros, alinhamento de entregas para Expedicao) e `tests/cadastros-ux-keyboard.test.js` (ID salvo sem fallback por rotulo). `tests/helpers/restoreDashboardCadastroCounts.js` espelha as edicoes do Dashboard para manter o pin de fronteira.
+- **Validacao:** `npm run typecheck`, `npm run build`, `npm run audit:baseline`, `git diff --check`, testes direcionados em `TZ=America/Sao_Paulo` e `npm test` (3074/3074). `npm run lint` sem erros (2 warnings preexistentes em `PedidoTabsContainer.jsx` e `EntregasListagem.jsx`).
+- **Pendencias (nao cobertas aqui):** contraprova com componente React montado para os KPIs corrigidos; leitura de query params `kpi`/`periodo` dentro do launchpad `Expedicao.jsx` (fora do escopo deste lote); integracao com endpoint oficial de agregados do periodo (backend Codex); verificacao de sessao/queryKey e revogacao no `CadastroEntitySelect`.
+- **Proximo passo:** revisar PR #601 com os novos commits e, se aprovado, decidir a integracao dos agregados oficiais com o Codex.
+## Frontend Dashboard e Cadastros Gerais em branch separada (2026-11-28)
+- **Branch de entrega frontend:** `cursor/frontend-dashboard-cadastros-3cfd` (a partir de `codex/casa-fechamento-hml-20261114`), sem alterar sessão/API/paginação conduzidas pelo Codex (`src/api/*`, `VisualizadorUniversalEntidadeV24.jsx`, `server/*`) e sem deploy na HML (HML mantida em `a305a143`).
+- **Dashboard Executivo retomado e substituído na rota `/Dashboard` (referência `erp-integra-novo`):** cabeçalho compacto (`DashboardHeader`), faixa multiempresa com troca rápida Grupo/CPA/3Z (`DashboardMultiempresaBanner`), barra de alertas operacionais (`DashboardAlertsBar`), strip de 8 KPIs (`DashboardKPIStrip`), ações rápidas (`DashboardAcoesRapidas`) e view-model fail-closed (`dashboardViewModel.js`). Corrigido bug real onde `initialData: []` + `staleTime: 120000` impedia o fetch inicial dos KPIs operacionais; `ticketMedio` calcula apenas sobre pedidos válidos (sem cancelados). Todos os indicadores abrem `/Relatorios` com filtros sincronizados (`tab`, `periodo`, `data_inicio`, `data_fim`, `status`, `group_id`, `empresa_id`, `scopeType`) refletidos em `FiltrosPeriodoEmpresa` e nos 4 relatórios (`Vendas`, `Financeiro`, `Estoque`, `Produção`).
+- **Contratos e pendência de backend (Codex):** contagens canônicas usam `countEntities` + `buildContextFilter`; indicadores operacionais suportam `normalizeDashboardAggregateContract` (pronto para o endpoint/função oficial de agregados do período do Codex — ainda pendente no backend; validado com payload sintético apenas em teste de interface). Estados explícitos diferenciados: `sem_contexto`, `sem_acesso`, `carregando`, `erro`, `zero_confirmado` e `ok`.
+- **Cadastros Gerais UX + seletores oficiais:** busca acento-insensível (`cadastrosSearchFilter.js`), atalho `/` + limpar (`Esc`), auto-expansão sem rede pelo catálogo estático dos 6 blocos, navegação por teclado (`Enter`/`Space`/setas/`Home`/`End`), barra compacta de escopo multiempresa e retry de erros — preservando abertura com seleção vazia e carregamento somente após clique. Novo seletor reutilizável `CadastroEntitySelect.jsx` adotado em `ColaboradorForm.jsx` gravando `cargo_id`, `departamento_id` e `turno_id` oficiais. Proposta de consolidação de módulos equivalentes documentada no PR para decisão antes de qualquer remoção.
+- **Validação concluída (zero dados reais):** `npm run typecheck`, `npm run build`, `npm run lint`, `npm run audit:baseline`, `git diff --check` e suíte completa `npm test` (3.065/3.065 após `npm --prefix server ci`), incluindo `tests/dashboard-mounted-states.test.js` no Chrome real (Grupo, troca CPA → 3Z, zero confirmado, perfil restrito, erro, agregado sintético e drill-down) + 4 capturas sanitizadas no PR.
+- **Pronto para integração pelo Codex:** pacote frontend completo na branch `cursor/frontend-dashboard-cadastros-3cfd` pronto para revisão/merge na próxima versão geral da VPS de teste; pendente no backend apenas o endpoint oficial de agregados operacionais do período para trocar o selo `"Derivado de listagem"` por `"Agregados oficiais"`.

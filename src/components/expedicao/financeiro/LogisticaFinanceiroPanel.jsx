@@ -193,7 +193,7 @@ export default function LogisticaFinanceiroPanel({ empresaId }) {
       await auditFinanceiro({ acao: "FinanceiroLogistica.conciliarCP.bloqueado", sucesso: false, motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada", detalhes: { conta_id: cp?.id } });
       return;
     }
-    if (!window.confirm("Confirma conciliar esta despesa logistica?")) {
+    if (!window.confirm("Confirma conciliar esta despesa logística?")) {
       await auditFinanceiro({ acao: "FinanceiroLogistica.conciliarCP.cancelado", sucesso: false, motivo: "confirmacao_cancelada", detalhes: { conta_id: cp?.id } });
       return;
     }
@@ -211,7 +211,7 @@ export default function LogisticaFinanceiroPanel({ empresaId }) {
   if (!contextoValido || !canView) {
     return (
       <div className="w-full h-full space-y-3" data-permission="Expedicao.FinanceiroLogistica.visualizar" data-context-required="true">
-        <Card className="border-yellow-200 bg-yellow-50"><CardContent className="p-4 text-sm text-yellow-800">Selecione contexto grupo/empresa e confirme permissao para visualizar o financeiro logistico.</CardContent></Card>
+        <Card className="border-yellow-200 bg-yellow-50"><CardContent className="p-4 text-sm text-yellow-800">Selecione contexto grupo/empresa e confirme permissão para visualizar o financeiro logistico.</CardContent></Card>
       </div>
     );
   }
@@ -224,14 +224,14 @@ export default function LogisticaFinanceiroPanel({ empresaId }) {
         <Card><CardHeader className="pb-1"><CardTitle className="text-sm">CP (Gerado)</CardTitle></CardHeader><CardContent><div className="text-xl font-semibold text-rose-700">R$ {totalCP.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}</div></CardContent></Card>
       </div>
 
-      <Section title="Acoes Rapidas" extra={<Badge variant="outline" className="text-xs">Config necessaria para gerar titulos</Badge>}>
+      <Section title="Acoes Rapidas" extra={<Badge variant="outline" className="text-xs">Configuração necessária para gerar títulos</Badge>}>
         <div className="flex flex-wrap gap-2">
           <Button onClick={() => gerarCRMutation.mutate()} disabled={gerarCRMutation.isPending || !canGenerate} data-action="FinanceiroLogistica.gerarCR" data-permission="Expedicao.FinanceiroLogistica.criar" data-context-required="true" data-sensitive="true">Gerar Contas a Receber por Entregas Entregues</Button>
           <Button variant="outline" onClick={() => gerarCPCombustivelMutation.mutate()} disabled={gerarCPCombustivelMutation.isPending || !canGenerate} data-action="FinanceiroLogistica.gerarCPCombustivel" data-permission="Expedicao.FinanceiroLogistica.criar" data-context-required="true" data-sensitive="true">Gerar Contas a Pagar de Combustivel</Button>
         </div>
       </Section>
 
-      <Section title="Conciliacao de Recebimentos">
+      <Section title="Conciliação de Recebimentos">
         <div className="grid gap-2 max-h-[260px] overflow-auto">
           {crLog.length === 0 && <div className="text-sm text-slate-500">Sem titulos gerados [LOG].</div>}
           {crLog.map((c) => (
@@ -243,7 +243,7 @@ export default function LogisticaFinanceiroPanel({ empresaId }) {
         </div>
       </Section>
 
-      <Section title="Conciliacao de Despesas">
+      <Section title="Conciliação de Despesas">
         <div className="grid gap-2 max-h-[260px] overflow-auto">
           {cpLog.length === 0 && <div className="text-sm text-slate-500">Sem despesas geradas [LOG].</div>}
           {cpLog.map((c) => (
@@ -255,7 +255,7 @@ export default function LogisticaFinanceiroPanel({ empresaId }) {
         </div>
       </Section>
 
-      <Section title="Configuracao Padrao"><ConfigFinanceiroLogistica empresaId={effectiveEmpresaId} groupId={effectiveGroupId} onAudit={auditFinanceiro} /></Section>
+      <Section title="Configuração Padrão"><ConfigFinanceiroLogistica empresaId={effectiveEmpresaId} groupId={effectiveGroupId} onAudit={auditFinanceiro} /></Section>
     </div>
   );
 }

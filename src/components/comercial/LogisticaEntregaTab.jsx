@@ -45,7 +45,7 @@ export default function LogisticaEntregaTab({ formData, setFormData, clientes = 
 
   const handleCriarEtapa = (novaEtapa) => {
     if (!canManageStages) {
-      toast.error("Sem permissao para criar etapa de entrega.");
+      toast.error("Sem permissão para criar etapa de entrega.");
       return;
     }
     if (!window.confirm("Confirma incluir esta nova etapa de entrega/faturamento no pedido?")) return;
@@ -70,7 +70,7 @@ export default function LogisticaEntregaTab({ formData, setFormData, clientes = 
 
   const removerEtapa = (etapaId) => {
     if (!canManageStages) {
-      toast.error("Sem permissao para remover etapa de entrega.");
+      toast.error("Sem permissão para remover etapa de entrega.");
       return;
     }
     if (!window.confirm("Confirma remover esta etapa do pedido?")) return;
@@ -85,7 +85,7 @@ export default function LogisticaEntregaTab({ formData, setFormData, clientes = 
 
   const calcularFreteAutomatico = async () => {
     if (!formData?.endereco_entrega_principal?.cep) {
-      toast.error("Configure o endereco de entrega primeiro");
+      toast.error("Configure o endereço de entrega primeiro");
       return;
     }
 
@@ -115,7 +115,7 @@ export default function LogisticaEntregaTab({ formData, setFormData, clientes = 
     const dataFormatada = dataEntrega.toISOString().split("T")[0];
 
     setFormData(prev => ({ ...prev, data_prevista_entrega: dataFormatada }));
-    toast.success(`Data sugerida: ${diasProducao} dias de producao + ${diasFrete} dias de frete`);
+    toast.success(`Data sugerida: ${diasProducao} dias de produção + ${diasFrete} dias de frete`);
   };
 
   return (
@@ -165,7 +165,7 @@ export default function LogisticaEntregaTab({ formData, setFormData, clientes = 
           <BuscaCEP onEnderecoEncontrado={(endereco) => setFormData(prev => ({ ...prev, endereco_entrega_principal: endereco }))} />
 
           <div className="border-t pt-4">
-            <Label>Link do Google Maps (opcional para roteirizacao precisa)</Label>
+            <Label>Link do Google Maps (opcional para roteirização precisa)</Label>
             <div className="flex gap-2 mt-2">
               <Input
                 value={formData?.endereco_entrega_principal?.mapa_url || ""}
@@ -176,12 +176,12 @@ export default function LogisticaEntregaTab({ formData, setFormData, clientes = 
                     mapa_url: sanitizeUrl(e.target.value)
                   }
                 }))}
-                placeholder="Cole o link do Google Maps aqui..."
+                placeholder="Cole o link do Google Maps aqui…"
                 className="flex-1"
               />
               {formData?.endereco_entrega_principal?.mapa_url && (
-                <Button variant="outline" size="icon" onClick={() => window.open(formData.endereco_entrega_principal.mapa_url, "_blank", "noopener,noreferrer")}>
-                  <MapPin className="w-4 h-4" />
+                <Button variant="outline" size="icon" onClick={() => window.open(formData.endereco_entrega_principal.mapa_url, "_blank", "noopener,noreferrer")} aria-label="Localização">
+                  <MapPin className="w-4 h-4"  aria-hidden />
                 </Button>
               )}
             </div>
@@ -280,7 +280,7 @@ export default function LogisticaEntregaTab({ formData, setFormData, clientes = 
       <Card>
         <CardHeader>
           <div className="flex items-center justify-between gap-3">
-            <CardTitle className="text-base flex items-center gap-2"><Truck className="w-5 h-5 text-orange-600" />Informacoes de Frete</CardTitle>
+            <CardTitle className="text-base flex items-center gap-2"><Truck className="w-5 h-5 text-orange-600" />Informações de Frete</CardTitle>
             <Button size="sm" variant="outline" onClick={calcularFreteAutomatico} data-action="Pedido.frete.calcular" data-sensitive="true">
               <Calculator className="w-4 h-4 mr-2" />Calcular Frete
             </Button>
@@ -289,7 +289,7 @@ export default function LogisticaEntregaTab({ formData, setFormData, clientes = 
         <CardContent className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <Label>Tipo de Logistica *</Label>
+              <Label>Tipo de Logística *</Label>
               <select
                 value={formData?.tipo_frete || "CIF"}
                 onChange={(e) => {
@@ -297,7 +297,7 @@ export default function LogisticaEntregaTab({ formData, setFormData, clientes = 
                   toast.info(e.target.value === "Retirada" ? "Pedido configurado para retirada no local." : "Pedido configurado para entrega ao cliente.");
                 }}
                 className="w-full p-2 border rounded-lg"
-              >
+               aria-label="Tipo de logística/frete">
                 <option value="CIF">ENTREGA - CIF (por nossa conta)</option>
                 <option value="FOB">ENTREGA - FOB (por conta do cliente)</option>
                 <option value="Retirada">RETIRADA no local</option>
@@ -306,19 +306,19 @@ export default function LogisticaEntregaTab({ formData, setFormData, clientes = 
             </div>
 
             <div>
-              <Label>Valor do Frete</Label>
-              <Input type="number" step="0.01" value={freteGratis ? 0 : (formData?.valor_frete || 0)} onChange={(e) => !freteGratis && setFormData(prev => ({ ...prev, valor_frete: parseFloat(e.target.value) || 0 }))} disabled={freteGratis} className={freteGratis ? "bg-green-50 font-bold text-green-600" : ""} />
+              <Label htmlFor="logisticaentrega-valor-do-frete">Valor do Frete</Label>
+              <Input id="logisticaentrega-valor-do-frete" type="number" inputMode="decimal" step="0.01" value={freteGratis ? 0 : (formData?.valor_frete || 0)} onChange={(e) => !freteGratis && setFormData(prev => ({ ...prev, valor_frete: parseFloat(e.target.value) || 0 }))} disabled={freteGratis} className={freteGratis ? "bg-green-50 font-bold text-green-600" : ""} />
             </div>
 
             <div>
               <div className="flex items-center justify-between mb-2"><Label>Previsao Entrega</Label><Button size="sm" variant="ghost" onClick={sugerirDataEntrega} className="h-6 text-xs">Sugerir</Button></div>
-              <Input type="date" value={formData?.data_prevista_entrega || ""} onChange={(e) => setFormData(prev => ({ ...prev, data_prevista_entrega: e.target.value }))} />
+              <Input type="date" aria-label="Data prevista de entrega" value={formData?.data_prevista_entrega || ""} onChange={(e) => setFormData(prev => ({ ...prev, data_prevista_entrega: e.target.value }))} />
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div><Label>Janela de Entrega - Inicio</Label><Input type="time" value={formData?.endereco_entrega_principal?.horario_inicio || ""} onChange={(e) => setFormData(prev => ({ ...prev, endereco_entrega_principal: { ...(prev?.endereco_entrega_principal || {}), horario_inicio: e.target.value } }))} /></div>
-            <div><Label>Janela de Entrega - Fim</Label><Input type="time" value={formData?.endereco_entrega_principal?.horario_fim || ""} onChange={(e) => setFormData(prev => ({ ...prev, endereco_entrega_principal: { ...(prev?.endereco_entrega_principal || {}), horario_fim: e.target.value } }))} /></div>
+            <div><Label htmlFor="logisticaentrega-janela-de-entrega-inicio">Janela de Entrega - Inicio</Label><Input id="logisticaentrega-janela-de-entrega-inicio" type="time" value={formData?.endereco_entrega_principal?.horario_inicio || ""} onChange={(e) => setFormData(prev => ({ ...prev, endereco_entrega_principal: { ...(prev?.endereco_entrega_principal || {}), horario_inicio: e.target.value } }))} /></div>
+            <div><Label htmlFor="logisticaentrega-janela-de-entrega-fim">Janela de Entrega - Fim</Label><Input id="logisticaentrega-janela-de-entrega-fim" type="time" value={formData?.endereco_entrega_principal?.horario_fim || ""} onChange={(e) => setFormData(prev => ({ ...prev, endereco_entrega_principal: { ...(prev?.endereco_entrega_principal || {}), horario_fim: e.target.value } }))} /></div>
           </div>
         </CardContent>
       </Card>
@@ -331,7 +331,8 @@ export default function LogisticaEntregaTab({ formData, setFormData, clientes = 
             onChange={(e) => setFormData(prev => ({ ...prev, endereco_entrega_principal: { ...(prev?.endereco_entrega_principal || {}), instrucoes_entrega: sanitizeText(e.target.value) } }))}
             className="w-full p-3 border rounded-lg"
             rows={4}
-            placeholder="Ex: Portaria 2, avisar com 30 min de antecedencia..."
+            placeholder="Ex: Portaria 2, avisar com 30 min de antecedencia…"
+            aria-label="Instruções de Entrega"
           />
         </CardContent>
       </Card>

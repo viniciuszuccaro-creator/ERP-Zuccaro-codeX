@@ -112,8 +112,8 @@ export default function RelatorioPedidosPorOrigem({ empresaId, windowMode = fals
         modulo: 'Comercial',
         entidade: 'RelatorioPedidosPorOrigem',
         descricao: sucesso
-          ? 'Exportacao CSV do relatorio de pedidos por origem'
-          : (motivo || 'Bloqueio de exportacao do relatorio de pedidos por origem por contexto ou RBAC'),
+          ? 'Exportacao CSV do relatório de pedidos por origem'
+          : (motivo || 'Bloqueio de exportacao do relatório de pedidos por origem por contexto ou RBAC'),
         usuario_id: user?.id || null,
         usuario: user?.email || user?.full_name || 'Usuario',
         empresa_id: empresaSelecionadaId,
@@ -132,19 +132,19 @@ export default function RelatorioPedidosPorOrigem({ empresaId, windowMode = fals
         data_hora: new Date().toISOString()
       });
     } catch (error) {
-      console.warn('Falha ao auditar exportacao de pedidos por origem:', error);
+      console.warn('Falha ao auditar exportação de pedidos por origem:', error);
     }
   };
 
   const handleExportar = async () => {
     if (!contextoValido || !canExportRelatorio) {
-      await auditarExportacao(false, 'Tentativa de exportar pedidos por origem sem contexto grupo/empresa ou permissao RBAC.');
+      await auditarExportacao(false, 'Tentativa de exportar pedidos por origem sem contexto grupo/empresa ou permissão RBAC.');
       return;
     }
 
     const confirmado = window.confirm(`Exportar ${origens.length} origens e ${pedidosFiltrados.length} pedidos para CSV?`);
     if (!confirmado) {
-      await auditarExportacao(false, 'Exportacao CSV do relatorio de pedidos por origem cancelada pelo usuario.');
+      await auditarExportacao(false, 'Exportação CSV do relatório de pedidos por origem cancelada pelo usuário.');
       return;
     }
 
@@ -187,14 +187,14 @@ export default function RelatorioPedidosPorOrigem({ empresaId, windowMode = fals
       {(!contextoValido || !canViewRelatorio) && (
         <Alert className="mb-4 border-amber-300 bg-amber-50">
           <AlertDescription>
-            Selecione grupo ou empresa e confirme permissao para visualizar pedidos por origem.
+            Selecione grupo ou empresa e confirme permissão para visualizar pedidos por origem.
           </AlertDescription>
         </Alert>
       )}
       
       <Tabs value={abaAtiva} onValueChange={setAbaAtiva} className={windowMode ? "w-full h-full flex flex-col" : ""}>
         <div className={windowMode ? "p-6 pb-4" : "mb-4"}>
-          <TabsList className="bg-slate-100">
+          <TabsList className="bg-slate-100" aria-label="Abas do relatório de pedidos por origem">
             <TabsTrigger value="relatorio">
               <FileText className="w-4 h-4 mr-2" />
               Relatório Detalhado
@@ -271,7 +271,7 @@ export default function RelatorioPedidosPorOrigem({ empresaId, windowMode = fals
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <Table>
+              <Table aria-label="Tabela de pedidos por origem">
                 <TableHeader>
                   <TableRow>
                     <TableHead>Origem</TableHead>
@@ -324,7 +324,7 @@ export default function RelatorioPedidosPorOrigem({ empresaId, windowMode = fals
             </CardHeader>
             <CardContent>
               <div className="max-h-96 overflow-y-auto">
-                <Table>
+                <Table aria-label="Tabela de pedidos por origem (2)">
                   <TableHeader>
                     <TableRow>
                       <TableHead>Número</TableHead>

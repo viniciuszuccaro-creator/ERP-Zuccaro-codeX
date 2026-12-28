@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from "react";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 
 export default function PerformanceReportDialog({ open, onOpenChange, entregas = [], contextoValido = true, canExport = true, onAudit }) {
@@ -44,7 +44,7 @@ export default function PerformanceReportDialog({ open, onOpenChange, entregas =
       await onAudit?.({ acao: 'PainelLogistico.relatorio.exportar.bloqueado', sucesso: false, motivo: 'sem_linhas', detalhes: { filename } });
       return;
     }
-    const confirmado = window.confirm(`Confirma exportar ${rows.length} linhas do relatorio logistico?`);
+    const confirmado = window.confirm(`Confirma exportar ${rows.length} linhas do relatório logistico?`);
     if (!confirmado) {
       await onAudit?.({ acao: 'PainelLogistico.relatorio.exportar.cancelado', sucesso: false, motivo: 'confirmacao_cancelada', detalhes: { filename, linhas: rows.length } });
       return;
@@ -62,17 +62,17 @@ export default function PerformanceReportDialog({ open, onOpenChange, entregas =
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-4xl w-full" data-permission="Expedicao.Relatorios.visualizar" data-context-required="true">
         <div className="flex items-center justify-between mb-3">
-          <h3 className="text-lg font-semibold">Relatório de Performance Logística</h3>
+          <DialogTitle className="text-lg font-semibold">Relatório de Performance Logística</DialogTitle>
           <div className="flex items-center gap-2">
-            <input type="date" value={periodo.de} onChange={(e)=>setPeriodo({ ...periodo, de: e.target.value })} className="border rounded px-2 py-1 text-sm"/>
+            <input type="date" aria-label="Selecionar data" value={periodo.de} onChange={(e)=>setPeriodo({ ...periodo, de: e.target.value })} className="border rounded px-2 py-1 text-sm"/>
             <span className="text-sm">até</span>
-            <input type="date" value={periodo.ate} onChange={(e)=>setPeriodo({ ...periodo, ate: e.target.value })} className="border rounded px-2 py-1 text-sm"/>
+            <input type="date" aria-label="Data fim" value={periodo.ate} onChange={(e)=>setPeriodo({ ...periodo, ate: e.target.value })} className="border rounded px-2 py-1 text-sm"/>
           </div>
         </div>
 
         {(!contextoValido || !canExport) && (
           <div className="mb-3 rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
-            {!contextoValido ? 'Selecione grupo/empresa para exportar relatorios.' : 'Seu perfil nao tem permissao para exportar relatorios.'}
+            {!contextoValido ? 'Selecione grupo/empresa para exportar relatórios.' : 'Seu perfil não tem permissão para exportar relatórios.'}
           </div>
         )}
 
@@ -85,7 +85,7 @@ export default function PerformanceReportDialog({ open, onOpenChange, entregas =
               )}
             </div>
             <div className="border rounded">
-              <table className="w-full text-sm">
+              <table className="w-full text-sm" aria-label="Tabela Performance Report Dialog">
                 <thead className="bg-slate-50">
                   <tr>
                     <th className="text-left p-2">Motorista</th>
@@ -120,7 +120,7 @@ export default function PerformanceReportDialog({ open, onOpenChange, entregas =
               )}
             </div>
             <div className="border rounded">
-              <table className="w-full text-sm">
+              <table className="w-full text-sm" aria-label="Tabela Performance Report Dialog (2)">
                 <thead className="bg-slate-50">
                   <tr>
                     <th className="text-left p-2">Rota</th>

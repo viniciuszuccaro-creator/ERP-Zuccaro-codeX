@@ -42,7 +42,7 @@ export default function HistoricoLiquidacoes() {
       {(!contextoValido || !canViewHistorico) && (
         <Alert className="m-4 border-amber-300 bg-amber-50" data-permission="Financeiro.CaixaCentral.visualizar" data-context-required="true">
           <AlertTriangle className="h-5 w-5 text-amber-600" />
-          <AlertDescription>Selecione grupo ou empresa e confirme permissao para visualizar historico de liquidacoes.</AlertDescription>
+          <AlertDescription>Selecione grupo ou empresa e confirme permissão para visualizar histórico de liquidações.</AlertDescription>
         </Alert>
       )}
       <CardHeader className="bg-slate-50 border-b">
@@ -53,7 +53,7 @@ export default function HistoricoLiquidacoes() {
       </CardHeader>
       <CardContent className="p-0">
         <div className="max-h-[500px] overflow-auto">
-          <Table>
+          <Table aria-label="Tabela Histórico Liquidações">
             <TableHeader>
               <TableRow className="bg-slate-50">
                 <TableHead>Data Processamento</TableHead>
@@ -104,7 +104,7 @@ export default function HistoricoLiquidacoes() {
         {ordensLiquidadas.length === 0 && ordensCanceladas.length === 0 && (
           <div className="text-center py-12 text-slate-500">
             <CheckCircle2 className="w-16 h-16 mx-auto mb-4 opacity-30" />
-            <p>Nenhum histórico ainda</p>
+            <p role="status" aria-live="polite">Nenhum histórico ainda</p>
           </div>
         )}
       </CardContent>

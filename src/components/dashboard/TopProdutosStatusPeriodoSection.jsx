@@ -28,7 +28,7 @@ export default function TopProdutosStatusPeriodoSection({ topProdutos, dadosVend
           ) : (
             <div className="py-20 text-center text-slate-500">
               <Package className="w-12 h-12 mx-auto mb-2 opacity-30" />
-              <p>Nenhuma venda no período</p>
+              <p role="status" aria-live="polite">Nenhuma venda no período</p>
             </div>
           )}
         </CardContent>
@@ -59,7 +59,7 @@ export default function TopProdutosStatusPeriodoSection({ topProdutos, dadosVend
           ) : (
             <div className="py-20 text-center text-slate-500">
               <PieChart className="w-12 h-12 mx-auto mb-2 opacity-30" />
-              <p>Nenhum pedido no período</p>
+              <p role="status" aria-live="polite">Nenhum pedido no período</p>
             </div>
           )}
         </CardContent>

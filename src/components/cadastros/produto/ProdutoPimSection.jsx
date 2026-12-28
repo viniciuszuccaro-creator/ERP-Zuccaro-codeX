@@ -84,7 +84,7 @@ export default function ProdutoPimSection({ formData, setFormData }) {
           <Label htmlFor="multiplo-venda">Múltiplo de venda</Label>
           <Input
             id="multiplo-venda"
-            type="number"
+            type="number" inputMode="decimal"
             min="0.000001"
             step="0.000001"
             value={formData.multiplo_venda ?? 1}
@@ -95,7 +95,7 @@ export default function ProdutoPimSection({ formData, setFormData }) {
           <Label htmlFor="quantidade-minima-venda">Quantidade mínima</Label>
           <Input
             id="quantidade-minima-venda"
-            type="number"
+            type="number" inputMode="decimal"
             min="0"
             step="0.000001"
             value={formData.quantidade_minima_venda ?? 0}

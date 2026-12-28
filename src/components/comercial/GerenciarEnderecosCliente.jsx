@@ -199,15 +199,15 @@ export default function GerenciarEnderecosCliente({ clienteId, onSelecionarEnder
                       variant="ghost"
                       size="icon"
                       onClick={() => handleEditarEndereco(idx)}
-                    >
-                      <Edit className="w-4 h-4 text-blue-600" />
+                     aria-label="Editar">
+                      <Edit className="w-4 h-4 text-blue-600"  aria-hidden />
                     </Button>
                     <Button
                       variant="ghost"
                       size="icon"
                       onClick={() => handleExcluirEndereco(idx)}
-                    >
-                      <Trash2 className="w-4 h-4 text-red-600" />
+                     aria-label="Excluir">
+                      <Trash2 className="w-4 h-4 text-red-600"  aria-hidden />
                     </Button>
                   </div>
                 </div>
@@ -215,7 +215,7 @@ export default function GerenciarEnderecosCliente({ clienteId, onSelecionarEnder
             ))}
           </div>
         ) : (
-          <p className="text-slate-500 text-center py-6">
+          <p className="text-slate-500 text-center py-6" role="status" aria-live="polite">
             Nenhum endereço cadastrado. Clique em "Novo Endereço" para adicionar.
           </p>
         )}
@@ -232,8 +232,8 @@ export default function GerenciarEnderecosCliente({ clienteId, onSelecionarEnder
 
           <div className="space-y-4">
             <div>
-              <Label>Apelido do Endereço *</Label>
-              <Input
+              <Label htmlFor="gerenciarenderecos-apelido-do-endereco">Apelido do Endereço *</Label>
+              <Input id="gerenciarenderecos-apelido-do-endereco"
                 value={novoEndereco.apelido}
                 onChange={(e) => setNovoEndereco({ ...novoEndereco, apelido: e.target.value })}
                 placeholder="Ex: Matriz, Filial Centro, Galpão 2"
@@ -252,15 +252,15 @@ export default function GerenciarEnderecosCliente({ clienteId, onSelecionarEnder
 
             <div className="grid grid-cols-4 gap-3">
               <div className="col-span-3">
-                <Label>Logradouro *</Label>
-                <Input
+                <Label htmlFor="gerenciarenderecos-logradouro">Logradouro *</Label>
+                <Input id="gerenciarenderecos-logradouro"
                   value={novoEndereco.logradouro}
                   onChange={(e) => setNovoEndereco({ ...novoEndereco, logradouro: e.target.value })}
                 />
               </div>
               <div>
-                <Label>Número *</Label>
-                <Input
+                <Label htmlFor="gerenciarenderecos-numero">Número *</Label>
+                <Input id="gerenciarenderecos-numero"
                   value={novoEndereco.numero}
                   onChange={(e) => setNovoEndereco({ ...novoEndereco, numero: e.target.value })}
                 />
@@ -269,22 +269,22 @@ export default function GerenciarEnderecosCliente({ clienteId, onSelecionarEnder
 
             <div className="grid grid-cols-3 gap-3">
               <div>
-                <Label>Bairro</Label>
-                <Input
+                <Label htmlFor="gerenciarenderecos-bairro">Bairro</Label>
+                <Input id="gerenciarenderecos-bairro"
                   value={novoEndereco.bairro}
                   onChange={(e) => setNovoEndereco({ ...novoEndereco, bairro: e.target.value })}
                 />
               </div>
               <div>
-                <Label>Cidade</Label>
-                <Input
+                <Label htmlFor="gerenciarenderecos-cidade">Cidade</Label>
+                <Input id="gerenciarenderecos-cidade"
                   value={novoEndereco.cidade}
                   onChange={(e) => setNovoEndereco({ ...novoEndereco, cidade: e.target.value })}
                 />
               </div>
               <div>
-                <Label>Estado</Label>
-                <Input
+                <Label htmlFor="gerenciarenderecos-estado">Estado</Label>
+                <Input id="gerenciarenderecos-estado"
                   value={novoEndereco.estado}
                   onChange={(e) => setNovoEndereco({ ...novoEndereco, estado: e.target.value })}
                   maxLength={2}
@@ -293,8 +293,8 @@ export default function GerenciarEnderecosCliente({ clienteId, onSelecionarEnder
             </div>
 
             <div>
-              <Label>Complemento</Label>
-              <Input
+              <Label htmlFor="gerenciarenderecos-complemento">Complemento</Label>
+              <Input id="gerenciarenderecos-complemento"
                 value={novoEndereco.complemento}
                 onChange={(e) => setNovoEndereco({ ...novoEndereco, complemento: e.target.value })}
               />
@@ -302,18 +302,18 @@ export default function GerenciarEnderecosCliente({ clienteId, onSelecionarEnder
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <Label>Latitude</Label>
-                <Input
-                  type="number"
+                <Label htmlFor="gerenciarenderecos-latitude">Latitude</Label>
+                <Input id="gerenciarenderecos-latitude"
+                  type="number" inputMode="decimal"
                   step="0.000001"
                   value={novoEndereco.latitude || ""}
                   onChange={(e) => setNovoEndereco({ ...novoEndereco, latitude: parseFloat(e.target.value) || null })}
                 />
               </div>
               <div>
-                <Label>Longitude</Label>
-                <Input
-                  type="number"
+                <Label htmlFor="gerenciarenderecos-longitude">Longitude</Label>
+                <Input id="gerenciarenderecos-longitude"
+                  type="number" inputMode="decimal"
                   step="0.000001"
                   value={novoEndereco.longitude || ""}
                   onChange={(e) => setNovoEndereco({ ...novoEndereco, longitude: parseFloat(e.target.value) || null })}
@@ -322,25 +322,25 @@ export default function GerenciarEnderecosCliente({ clienteId, onSelecionarEnder
             </div>
 
             <div>
-              <Label>Link do Google Maps</Label>
-              <Input
+              <Label htmlFor="gerenciarenderecos-link-do-google-maps">Link do Google Maps</Label>
+              <Input id="gerenciarenderecos-link-do-google-maps"
                 value={novoEndereco.link_mapa}
                 onChange={(e) => setNovoEndereco({ ...novoEndereco, link_mapa: e.target.value })}
-                placeholder="https://maps.google.com/..."
+                placeholder="https://maps.google.com/…"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <Label>Contato no Local</Label>
-                <Input
+                <Label htmlFor="gerenciarenderecos-contato-no-local">Contato no Local</Label>
+                <Input id="gerenciarenderecos-contato-no-local"
                   value={novoEndereco.contato_nome}
                   onChange={(e) => setNovoEndereco({ ...novoEndereco, contato_nome: e.target.value })}
                 />
               </div>
               <div>
-                <Label>Telefone do Contato</Label>
-                <Input
+                <Label htmlFor="gerenciarenderecos-telefone-do-contato">Telefone do Contato</Label>
+                <Input id="gerenciarenderecos-telefone-do-contato"
                   value={novoEndereco.contato_telefone}
                   onChange={(e) => setNovoEndereco({ ...novoEndereco, contato_telefone: e.target.value })}
                 />

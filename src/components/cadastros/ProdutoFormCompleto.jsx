@@ -121,13 +121,13 @@ export default function ProdutoFormCompleto({ produto, item, data, initialData, 
       return;
     }
     if (!podeSalvar) {
-      toast.error(dadosIniciais?.id ? "Sem permissao para editar produtos." : "Sem permissao para criar produtos.");
+      toast.error(dadosIniciais?.id ? "Sem permissão para editar produtos." : "Sem permissão para criar produtos.");
       return;
     }
 
     const payload = buildPayload({ ...formData, ...ecommercePatch });
     if (!payload.descricao) {
-      toast.error("Descricao do produto e obrigatoria.");
+      toast.error("Descrição do produto é obrigatória.");
       return;
     }
     if (!onSubmit) return;
@@ -148,7 +148,7 @@ export default function ProdutoFormCompleto({ produto, item, data, initialData, 
       return;
     }
     if (!podeCriar) {
-      toast.error("Sem permissao para criar produtos por importacao.");
+      toast.error("Sem permissão para criar produtos por importação.");
       return;
     }
 
@@ -204,7 +204,7 @@ export default function ProdutoFormCompleto({ produto, item, data, initialData, 
 
       {/* Abas do FormulÃ¡rio */}
       <Tabs value={abaAtiva} onValueChange={setAbaAtiva} className="w-full h-full">
-        <TabsList className="grid grid-cols-4 w-full bg-slate-100">
+        <TabsList className="grid grid-cols-4 w-full bg-slate-100" aria-label="Abas do cadastro de produto">
           <TabsTrigger value="dados-gerais" className="flex items-center gap-2">
             <Package className="w-4 h-4" />
             Dados Gerais

@@ -62,13 +62,13 @@ export default function FeriasForm({ ferias, colaboradores = [], onSubmit, windo
           </h3>
 
           <div>
-            <Label>Colaborador *</Label>
-            <Select 
-              value={formData.colaborador_id} 
+            <Label htmlFor="ferias-colaborador">Colaborador *</Label>
+            <Select
+              value={formData.colaborador_id}
               onValueChange={(v) => setFormData({...formData, colaborador_id: v})}
               required
             >
-              <SelectTrigger>
+              <SelectTrigger id="ferias-colaborador">
                 <SelectValue placeholder="Selecione o colaborador" />
               </SelectTrigger>
               <SelectContent>
@@ -83,8 +83,8 @@ export default function FeriasForm({ ferias, colaboradores = [], onSubmit, windo
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label>Data Início *</Label>
-              <Input
+              <Label htmlFor="ferias-data-inicio">Data Início *</Label>
+              <Input id="ferias-data-inicio"
                 type="date"
                 value={formData.data_inicio}
                 onChange={(e) => setFormData({...formData, data_inicio: e.target.value})}
@@ -93,8 +93,8 @@ export default function FeriasForm({ ferias, colaboradores = [], onSubmit, windo
             </div>
 
             <div>
-              <Label>Data Fim *</Label>
-              <Input
+              <Label htmlFor="ferias-data-fim">Data Fim *</Label>
+              <Input id="ferias-data-fim"
                 type="date"
                 value={formData.data_fim}
                 onChange={(e) => setFormData({...formData, data_fim: e.target.value})}
@@ -106,10 +106,10 @@ export default function FeriasForm({ ferias, colaboradores = [], onSubmit, windo
           <div>
             <Label>Dias Solicitados</Label>
             <div className="flex items-center gap-3">
-              <Input 
-                type="number" 
-                value={formData.dias_solicitados} 
-                readOnly 
+              <Input
+                type="number" inputMode="numeric"
+                value={formData.dias_solicitados}
+                readOnly
                 className="bg-slate-50"
               />
               <Badge className="bg-blue-100 text-blue-700">
@@ -119,12 +119,12 @@ export default function FeriasForm({ ferias, colaboradores = [], onSubmit, windo
           </div>
 
           <div>
-            <Label>Tipo</Label>
-            <Select 
-              value={formData.tipo} 
+            <Label htmlFor="ferias-tipo">Tipo</Label>
+            <Select
+              value={formData.tipo}
               onValueChange={(v) => setFormData({...formData, tipo: v})}
             >
-              <SelectTrigger>
+              <SelectTrigger id="ferias-tipo">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -136,11 +136,11 @@ export default function FeriasForm({ ferias, colaboradores = [], onSubmit, windo
           </div>
 
           <div>
-            <Label>Observações</Label>
-            <Textarea
+            <Label htmlFor="ferias-observacoes">Observações</Label>
+            <Textarea id="ferias-observacoes"
               value={formData.observacoes}
               onChange={(e) => setFormData({...formData, observacoes: e.target.value})}
-              placeholder="Informações adicionais..."
+              placeholder="Informações adicionais…"
               rows={3}
             />
           </div>
@@ -148,8 +148,8 @@ export default function FeriasForm({ ferias, colaboradores = [], onSubmit, windo
       </Card>
 
       <div className="flex justify-end gap-3 pt-4 border-t sticky bottom-0 bg-white">
-        <Button 
-          type="submit" 
+        <Button
+          type="submit"
           disabled={!formData.colaborador_id || !formData.data_inicio || !formData.data_fim}
           className="bg-blue-600 hover:bg-blue-700"
         >

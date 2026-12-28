@@ -35,7 +35,7 @@ export default function CadastroFiscalForm({ cadastroFiscal, item, data, initial
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!podeSalvar) {
-      alert(dadosIniciais?.id ? 'Sem permissao para editar cadastro fiscal.' : 'Sem permissao para criar cadastro fiscal.');
+      alert(dadosIniciais?.id ? 'Sem permissão para editar cadastro fiscal.' : 'Sem permissão para criar cadastro fiscal.');
       return;
     }
     if (!contextoValido) {
@@ -54,7 +54,7 @@ export default function CadastroFiscalForm({ cadastroFiscal, item, data, initial
       nome: sanitizeCode(formData.codigo) + " - " + sanitizeText(formData.descricao, 120)
     };
     if (!payload.tipo_cadastro || !payload.codigo) {
-      alert('Preencha os campos obrigatorios');
+      alert('Preencha os campos obrigatórios');
       return;
     }
     onSubmit(payload);
@@ -69,9 +69,9 @@ export default function CadastroFiscalForm({ cadastroFiscal, item, data, initial
         action="id-tecnico-cadastro-fiscal"
       />
       <div>
-        <Label>Tipo de Cadastro *</Label>
+        <Label htmlFor="cadastrofiscal-tipo-de-cadastro">Tipo de Cadastro *</Label>
         <Select value={formData.tipo_cadastro} onValueChange={(v) => setFormData({...formData, tipo_cadastro: v})} disabled={!podeSalvar}>
-          <SelectTrigger data-permission="Cadastros.CadastroFiscal.editar" data-action="editar-tipo-cadastro-fiscal" data-sensitive>
+          <SelectTrigger data-permission="Cadastros.CadastroFiscal.editar" data-action="editar-tipo-cadastro-fiscal" data-sensitive id="cadastrofiscal-tipo-de-cadastro">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -84,8 +84,8 @@ export default function CadastroFiscalForm({ cadastroFiscal, item, data, initial
       </div>
 
       <div>
-        <Label>Codigo *</Label>
-        <Input
+        <Label htmlFor="cadastrofiscal-codigo">Codigo *</Label>
+        <Input id="cadastrofiscal-codigo"
           value={formData.codigo}
           onChange={(e) => setFormData({...formData, codigo: e.target.value})}
           placeholder={
@@ -102,12 +102,12 @@ export default function CadastroFiscalForm({ cadastroFiscal, item, data, initial
       </div>
 
       <div>
-        <Label>Descricao *</Label>
-        <Textarea
+        <Label htmlFor="cadastrofiscal-descricao">Descrição *</Label>
+        <Textarea id="cadastrofiscal-descricao"
           value={formData.descricao}
           onChange={(e) => setFormData({...formData, descricao: e.target.value})}
           rows={2}
-          placeholder="Descricao completa"
+          placeholder="Descrição completa"
           disabled={!podeSalvar}
           data-permission="Cadastros.CadastroFiscal.editar"
           data-action="editar-descricao-cadastro-fiscal"
@@ -117,9 +117,9 @@ export default function CadastroFiscalForm({ cadastroFiscal, item, data, initial
 
       {formData.tipo_cadastro === 'NCM' && (
         <div>
-          <Label>Aliquota Padrao IPI (%)</Label>
-          <Input
-            type="number"
+          <Label htmlFor="cadastrofiscal-aliquota-padrao-ipi">Aliquota Padrao IPI (%)</Label>
+          <Input id="cadastrofiscal-aliquota-padrao-ipi"
+            type="number" inputMode="decimal"
             step="0.01"
             value={formData.aliquota_padrao}
             onChange={(e) => setFormData({...formData, aliquota_padrao: parseFloat(e.target.value)})}
@@ -132,8 +132,8 @@ export default function CadastroFiscalForm({ cadastroFiscal, item, data, initial
       )}
 
       <div>
-        <Label>Observacoes</Label>
-        <Textarea
+        <Label htmlFor="cadastrofiscal-observacoes">Observações</Label>
+        <Textarea id="cadastrofiscal-observacoes"
           value={formData.observacoes}
           onChange={(e) => setFormData({...formData, observacoes: e.target.value})}
           rows={2}

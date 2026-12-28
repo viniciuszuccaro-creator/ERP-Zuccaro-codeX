@@ -240,7 +240,7 @@ export default function ConfiguracoesUsuario() {
       </Card>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-        <TabsList className="bg-white border shadow-sm">
+        <TabsList className="bg-white border shadow-sm" aria-label="Abas de configurações do usuário">
           <TabsTrigger value="notificacoes" className="data-[state=active]:bg-blue-600 data-[state=active]:text-white">
             <Bell className="w-4 h-4 mr-2" />
             Notificações
@@ -276,7 +276,7 @@ export default function ConfiguracoesUsuario() {
                   onCheckedChange={(checked) =>
                     updateNotificationPref('notificacoes_ativadas', checked)
                   }
-                />
+                  aria-label="Ativar ou desativar todas as notificações do sistema" />
               </div>
 
               {!preferencesForm.preferencias_notificacoes.notificacoes_ativadas && (
@@ -310,7 +310,7 @@ export default function ConfiguracoesUsuario() {
                           onCheckedChange={(checked) =>
                             updateNotificationPref('canais.sistema', checked)
                           }
-                        />
+                          aria-label="Notificações dentro do sistema" />
                       </div>
 
                       <div className="flex items-center justify-between">
@@ -323,7 +323,7 @@ export default function ConfiguracoesUsuario() {
                           onCheckedChange={(checked) =>
                             updateNotificationPref('canais.email', checked)
                           }
-                        />
+                          aria-label="Receber notificações por e-mail" />
                       </div>
 
                       <div className="flex items-center justify-between">
@@ -357,6 +357,7 @@ export default function ConfiguracoesUsuario() {
                               updateNotificationPref('canais.push', checked);
                             }}
                             disabled={!preferencesForm.preferencias_notificacoes.notificacoes_ativadas}
+                            aria-label="Push Desktop"
                           />
                         </div>
                       </div>
@@ -396,6 +397,7 @@ export default function ConfiguracoesUsuario() {
                               checked={preferencesForm.preferencias_notificacoes.categorias[cat.key]}
                               onCheckedChange={(checked) => updateNotificationPref(`categorias.${cat.key}`, checked)}
                               disabled={!preferencesForm.preferencias_notificacoes.notificacoes_ativadas}
+                              aria-label={cat.label}
                             />
                           </div>
                         ))}
@@ -427,6 +429,7 @@ export default function ConfiguracoesUsuario() {
                               checked={preferencesForm.preferencias_notificacoes.prioridades[prio.key]}
                               onCheckedChange={(checked) => updateNotificationPref(`prioridades.${prio.key}`, checked)}
                               disabled={!preferencesForm.preferencias_notificacoes.notificacoes_ativadas}
+                              aria-label={`Prioridade ${prio.label}`}
                             />
                           </div>
                         ))}
@@ -450,7 +453,7 @@ export default function ConfiguracoesUsuario() {
                           checked={preferencesForm.preferencias_notificacoes.horario_silencioso.ativo}
                           onCheckedChange={(checked) => updateNotificationPref('horario_silencioso.ativo', checked)}
                           disabled={!preferencesForm.preferencias_notificacoes.notificacoes_ativadas}
-                        />
+                          aria-label="Pausar notificações em horários específicos" />
                       </div>
 
                       {preferencesForm.preferencias_notificacoes.horario_silencioso.ativo && (
@@ -494,7 +497,7 @@ export default function ConfiguracoesUsuario() {
                           checked={preferencesForm.preferencias_notificacoes.resumo_email.ativo}
                           onCheckedChange={(checked) => updateNotificationPref('resumo_email.ativo', checked)}
                           disabled={!preferencesForm.preferencias_notificacoes.notificacoes_ativadas}
-                        />
+                          aria-label="Receba um resumo das notificações por e-mail" />
                       </div>
 
                       {preferencesForm.preferencias_notificacoes.resumo_email.ativo && (
@@ -505,7 +508,7 @@ export default function ConfiguracoesUsuario() {
                               value={preferencesForm.preferencias_notificacoes.resumo_email.frequencia}
                               onValueChange={(value) => updateNotificationPref('resumo_email.frequencia', value)}
                             >
-                              <SelectTrigger>
+                              <SelectTrigger id="frequencia">
                                 <SelectValue />
                               </SelectTrigger>
                               <SelectContent>
@@ -547,7 +550,7 @@ export default function ConfiguracoesUsuario() {
                             updateNotificationPref('som_notificacao', checked)
                           }
                           disabled={!preferencesForm.preferencias_notificacoes.notificacoes_ativadas}
-                        />
+                          aria-label="Reproduzir som ao receber notificação" />
                       </div>
 
                       <div className="flex items-center justify-between">
@@ -561,7 +564,7 @@ export default function ConfiguracoesUsuario() {
                             updateNotificationPref('notificacao_desktop', checked)
                           }
                           disabled={!preferencesForm.preferencias_notificacoes.notificacoes_ativadas}
-                        />
+                          aria-label="Mostrar notificações mesmo quando não estiver no sistema" />
                       </div>
                     </div>
                   </div>
@@ -585,7 +588,7 @@ export default function ConfiguracoesUsuario() {
                     value={preferencesForm.configuracoes_sistema.tema}
                     onValueChange={(value) => updateSystemPref('tema', value)}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger id="tema">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -602,7 +605,7 @@ export default function ConfiguracoesUsuario() {
                     value={preferencesForm.configuracoes_sistema.idioma}
                     onValueChange={(value) => updateSystemPref('idioma', value)}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger id="idioma">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -619,7 +622,7 @@ export default function ConfiguracoesUsuario() {
                     value={preferencesForm.configuracoes_sistema.formato_data}
                     onValueChange={(value) => updateSystemPref('formato_data', value)}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger id="formato_data">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -636,7 +639,7 @@ export default function ConfiguracoesUsuario() {
                     value={preferencesForm.configuracoes_sistema.formato_moeda}
                     onValueChange={(value) => updateSystemPref('formato_moeda', value)}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger id="formato_moeda">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -653,7 +656,7 @@ export default function ConfiguracoesUsuario() {
                     value={preferencesForm.configuracoes_sistema.timezone}
                     onValueChange={(value) => updateSystemPref('timezone', value)}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger id="timezone">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>

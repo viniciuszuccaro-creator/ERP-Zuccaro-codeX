@@ -189,13 +189,13 @@ export function useToggleConfig(empresaId, grupoId, queryKey) {
     if (saving[chave] || pendingRef.current[chave]) return;
 
     if (!canEditConfigByPermission(hasPermission, chave, categoria)) {
-      toast.error('Sem permissao para alterar esta configuracao.');
+      toast.error('Sem permissão para alterar esta configuração.');
       return false;
     }
 
     const scope = getScope();
     if (!scope.empresa_id && !scope.group_id) {
-      toast.error('Selecione um grupo ou empresa antes de alterar esta configuracao.');
+      toast.error('Selecione um grupo ou empresa antes de alterar esta configuração.');
       return false;
     }
 

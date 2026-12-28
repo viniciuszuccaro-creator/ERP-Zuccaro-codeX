@@ -146,7 +146,7 @@ export default function WizardEtapa1Cliente({ formData, setFormData, clientes = 
           <Label htmlFor="cliente-select">Cliente *</Label>
           <Select value={formData.cliente_id} onValueChange={handleClienteChange}>
             <SelectTrigger id="cliente-select">
-              <SelectValue placeholder="Selecione o cliente..." />
+              <SelectValue placeholder="Selecione o cliente…" />
             </SelectTrigger>
             <SelectContent className="max-h-60 z-[99999]">
               {clientes.map(c => (
@@ -187,7 +187,7 @@ export default function WizardEtapa1Cliente({ formData, setFormData, clientes = 
             onValueChange={(v) => setFormData && setFormData(prev => ({ ...(prev || {}), prioridade: v }))}
           >
             <SelectTrigger id="prioridade-select">
-              <SelectValue placeholder="Selecione a prioridade..." />
+              <SelectValue placeholder="Selecione a prioridade…" />
             </SelectTrigger>
             <SelectContent className="z-[99999]">
                 <SelectItem value="Baixa">Baixa</SelectItem>
@@ -205,7 +205,7 @@ export default function WizardEtapa1Cliente({ formData, setFormData, clientes = 
             onValueChange={(v) => setFormData(prev => ({ ...prev, tipo_pedido: v }))}
           >
             <SelectTrigger id="tipo-pedido-select">
-              <SelectValue placeholder="Selecione o tipo de pedido..." />
+              <SelectValue placeholder="Selecione o tipo de pedido…" />
             </SelectTrigger>
             <SelectContent className="z-[99999]">
               <SelectItem value="Revenda">Apenas Revenda</SelectItem>
@@ -269,7 +269,7 @@ export default function WizardEtapa1Cliente({ formData, setFormData, clientes = 
             onValueChange={handleObraDestinoChange}
           >
             <SelectTrigger id="obra-destino-select">
-              <SelectValue placeholder="Selecione a obra/local de entrega..." />
+              <SelectValue placeholder="Selecione a obra/local de entrega…" />
             </SelectTrigger>
             <SelectContent className="z-[99999]">
               <SelectItem value="none">

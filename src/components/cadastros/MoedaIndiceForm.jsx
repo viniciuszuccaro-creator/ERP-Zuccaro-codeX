@@ -68,11 +68,11 @@ export default function MoedaIndiceForm({ moeda, moedaIndice, item, data, onSubm
   const handleSubmit = (e) => {
     e.preventDefault();
     if (moedaBoundId && !podeEditar) {
-      alert("Sem permissao para editar moedas e indices.");
+      alert("Sem permissão para editar moedas e índices.");
       return;
     }
     if (!moedaBoundId && !podeCriar) {
-      alert("Sem permissao para criar moedas e indices.");
+      alert("Sem permissão para criar moedas e índices.");
       return;
     }
     if (!contextoValido) {
@@ -103,11 +103,11 @@ export default function MoedaIndiceForm({ moeda, moedaIndice, item, data, onSubm
       />
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>Código *</Label>
-          <Input
+          <Label htmlFor="moedaindice-codigo">Código *</Label>
+          <Input id="moedaindice-codigo"
             value={formData.codigo}
             onChange={(e) => setFormData({ ...formData, codigo: e.target.value })}
-            placeholder="USD, EUR, IPCA..."
+            placeholder="USD, EUR, IPCA…"
             required
             disabled={!podeSalvar}
             data-permission="Financeiro.MoedaIndice.editar"
@@ -116,8 +116,8 @@ export default function MoedaIndiceForm({ moeda, moedaIndice, item, data, onSubm
           />
         </div>
         <div>
-          <Label>Nome *</Label>
-          <Input
+          <Label htmlFor="moedaindice-nome">Nome *</Label>
+          <Input id="moedaindice-nome"
             value={formData.nome}
             onChange={(e) => setFormData({ ...formData, nome: e.target.value })}
             required
@@ -131,9 +131,9 @@ export default function MoedaIndiceForm({ moeda, moedaIndice, item, data, onSubm
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>Tipo</Label>
+          <Label htmlFor="moedaindice-tipo">Tipo</Label>
           <Select value={formData.tipo} onValueChange={(v) => setFormData({ ...formData, tipo: v })}>
-            <SelectTrigger disabled={!podeSalvar} data-permission="Financeiro.MoedaIndice.editar" data-action="selecionar-tipo-moeda-indice" data-sensitive>
+            <SelectTrigger disabled={!podeSalvar} data-permission="Financeiro.MoedaIndice.editar" data-action="selecionar-tipo-moeda-indice" data-sensitive id="moedaindice-tipo">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -143,9 +143,9 @@ export default function MoedaIndiceForm({ moeda, moedaIndice, item, data, onSubm
           </Select>
         </div>
         <div>
-          <Label>Cotação Atual</Label>
-          <Input
-            type="number"
+          <Label htmlFor="moedaindice-cotacao-atual">Cotação Atual</Label>
+          <Input id="moedaindice-cotacao-atual"
+            type="number" inputMode="decimal"
             step="0.0001"
             value={formData.cotacao_atual}
             onChange={(e) => setFormData({ ...formData, cotacao_atual: parseFloat(e.target.value) })}
@@ -166,7 +166,7 @@ export default function MoedaIndiceForm({ moeda, moedaIndice, item, data, onSubm
           data-permission="Financeiro.MoedaIndice.alterarStatus"
           data-action="alternar-status-moeda-indice"
           data-sensitive
-        />
+          aria-label="Ativo" />
       </div>
 
       <Button

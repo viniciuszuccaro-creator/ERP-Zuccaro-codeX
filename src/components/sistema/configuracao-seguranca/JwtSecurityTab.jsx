@@ -38,20 +38,20 @@ export default function JwtSecurityTab({ formData, setFormData, controlesDesabil
   checked={formData.jwt_ativo}
   disabled={controlesDesabilitados}
   onCheckedChange={(checked) => setFormData({...formData, jwt_ativo: checked})}
-  />
+  aria-label="JWT Ativo" />
   </div>
 
   {formData.jwt_ativo && (
   <>
   <div className="grid grid-cols-2 gap-4">
   <div>
-  <Label>Algoritmo</Label>
+  <Label htmlFor="jwtsecurity-algoritmo">Algoritmo</Label>
   <Select
   value={formData.jwt_algoritmo}
   disabled={controlesDesabilitados}
   onValueChange={(value) => setFormData({...formData, jwt_algoritmo: value})}
   >
-  <SelectTrigger data-action="Seguranca.jwt.algoritmo">
+  <SelectTrigger data-action="Seguranca.jwt.algoritmo" id="jwtsecurity-algoritmo">
   <SelectValue />
   </SelectTrigger>
   <SelectContent>
@@ -64,9 +64,9 @@ export default function JwtSecurityTab({ formData, setFormData, controlesDesabil
   </div>
 
   <div>
-  <Label>Validade Access Token (min)</Label>
-  <Input
-  type="number"
+  <Label htmlFor="jwtsecurity-validade-access-token-min">Validade Access Token (min)</Label>
+  <Input id="jwtsecurity-validade-access-token-min"
+  type="number" inputMode="numeric"
   min="5"
   max="120"
   value={formData.jwt_validade_access_minutos}
@@ -79,9 +79,9 @@ export default function JwtSecurityTab({ formData, setFormData, controlesDesabil
   </div>
 
   <div>
-  <Label>Validade Refresh Token (dias)</Label>
-  <Input
-  type="number"
+  <Label htmlFor="jwtsecurity-validade-refresh-token-dias">Validade Refresh Token (dias)</Label>
+  <Input id="jwtsecurity-validade-refresh-token-dias"
+  type="number" inputMode="numeric"
   min="1"
   max="90"
   value={formData.jwt_validade_refresh_dias}
@@ -105,7 +105,7 @@ export default function JwtSecurityTab({ formData, setFormData, controlesDesabil
   checked={formData.jwt_rotacao_refresh}
   disabled={controlesDesabilitados}
   onCheckedChange={(checked) => setFormData({...formData, jwt_rotacao_refresh: checked})}
-  />
+  aria-label="Rotação de Refresh Tokens" />
   </div>
 
   <div className="flex items-center justify-between">
@@ -118,7 +118,7 @@ export default function JwtSecurityTab({ formData, setFormData, controlesDesabil
   checked={formData.jwt_familia_tokens}
   disabled={controlesDesabilitados}
   onCheckedChange={(checked) => setFormData({...formData, jwt_familia_tokens: checked})}
-  />
+  aria-label="Família de Tokens" />
   </div>
 
   {formData.jwt_familia_tokens && (
@@ -132,7 +132,7 @@ export default function JwtSecurityTab({ formData, setFormData, controlesDesabil
   checked={formData.jwt_revogar_familia_em_suspeita}
   disabled={controlesDesabilitados}
   onCheckedChange={(checked) => setFormData({...formData, jwt_revogar_familia_em_suspeita: checked})}
-  />
+  aria-label="Revogar Família em Suspeita" />
   </div>
   )}
   </div>

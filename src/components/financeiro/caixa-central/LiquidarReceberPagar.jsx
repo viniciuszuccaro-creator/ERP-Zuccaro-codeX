@@ -93,7 +93,7 @@ export default function LiquidarReceberPagar() {
       }
       if (!podeEnviarCaixa) {
         await auditLiquidacao("bloqueado_sem_permissao", false, { tipo, quantidade: lista.length });
-        throw new Error("Sem permissao para enviar titulos ao caixa.");
+        throw new Error("Sem permissão para enviar títulos ao caixa.");
       }
       if (!lista.length) {
         throw new Error("Selecione pelo menos um titulo.");
@@ -103,7 +103,7 @@ export default function LiquidarReceberPagar() {
         await auditLiquidacao("bloqueado_valor_invalido", false, { tipo, total });
         throw new Error("Os titulos selecionados nao possuem valor valido.");
       }
-      const confirmado = window.confirm(`Enviar ${lista.length} titulo(s) para o Caixa? Total R$ ${formatCurrency(total)}. Esta acao sera auditada.`);
+      const confirmado = window.confirm(`Enviar ${lista.length} título(s) para o Caixa? Total R$ ${formatCurrency(total)}. Esta ação será auditada.`);
       if (!confirmado) {
         await auditLiquidacao("cancelado_pelo_usuario", false, { tipo, quantidade: lista.length, total });
         throw new Error("Envio cancelado pelo usuario.");
@@ -178,18 +178,18 @@ export default function LiquidarReceberPagar() {
     return (
       <Card className="border-0 shadow-md">
         <CardContent className="p-0">
-          <Table>
+          <Table aria-label="Tabela liquidar receber e pagar">
             <TableHeader>
               <TableRow className="bg-slate-50">
                 <TableHead className="w-12">
-                  <Checkbox
+                  <Checkbox aria-label="Selecionar todos"
                     checked={selecionados.length === lista.length && lista.length > 0}
                     onCheckedChange={(checked) => selecionarTodos(checked, tipo, lista)}
                     disabled={bloqueado || lista.length === 0}
                   />
                 </TableHead>
                 <TableHead>{labelNome}</TableHead>
-                <TableHead>Descricao</TableHead>
+                <TableHead>Descrição</TableHead>
                 <TableHead>Vencimento</TableHead>
                 <TableHead>Valor</TableHead>
                 <TableHead>Status</TableHead>
@@ -204,7 +204,7 @@ export default function LiquidarReceberPagar() {
                       checked={selecionados.includes(conta.id)}
                       onCheckedChange={() => toggleSelecao(conta.id, tipo)}
                       disabled={bloqueado}
-                    />
+                      aria-label={`Selecionar ${conta.id}`} />
                   </TableCell>
                   <TableCell className="font-medium">{sanitizeText(isReceber ? conta.cliente : conta.fornecedor) || "-"}</TableCell>
                   <TableCell className="max-w-xs truncate">{sanitizeText(conta.descricao)}</TableCell>
@@ -235,7 +235,7 @@ export default function LiquidarReceberPagar() {
           {lista.length === 0 && (
             <div className="text-center py-12 text-slate-500">
               <CheckCircle2 className="w-16 h-16 mx-auto mb-4 opacity-30" />
-              <p>Nenhuma conta {isReceber ? "a receber" : "a pagar"} pendente</p>
+              <p role="status" aria-live="polite">Nenhuma conta {isReceber ? "a receber" : "a pagar"} pendente</p>
             </div>
           )}
         </CardContent>
@@ -251,13 +251,13 @@ export default function LiquidarReceberPagar() {
           <AlertDescription className="text-amber-900">
             {!contextoValido || !empresaId
               ? "Selecione uma empresa do grupo antes de enviar titulos ao Caixa."
-              : "Seu perfil nao tem permissao para enviar titulos ao Caixa."}
+              : "Seu perfil não tem permissão para enviar títulos ao Caixa."}
           </AlertDescription>
         </Alert>
       )}
 
       <Tabs value={abaAtiva} onValueChange={setAbaAtiva}>
-        <TabsList className="bg-white border shadow-sm">
+        <TabsList className="bg-white border shadow-sm" aria-label="Abas de liquidação receber e pagar">
           <TabsTrigger value="receber" className="data-[state=active]:bg-green-600 data-[state=active]:text-white">
             <TrendingUp className="w-4 h-4 mr-2" />
             Liquidar Receber
@@ -272,7 +272,7 @@ export default function LiquidarReceberPagar() {
           <Alert className="border-green-300 bg-green-50">
             <AlertDescription className="flex items-center justify-between gap-3">
               <div>
-                <p className="font-semibold text-green-900">Liquidacao de Contas a Receber</p>
+                <p className="font-semibold text-green-900">Liquidação de Contas a Receber</p>
                 <p className="text-xs text-green-700">Selecione titulos para enviar ao Caixa</p>
               </div>
               {titulosSelecionadosReceber.length > 0 && (
@@ -301,7 +301,7 @@ export default function LiquidarReceberPagar() {
           <Alert className="border-red-300 bg-red-50">
             <AlertDescription className="flex items-center justify-between gap-3">
               <div>
-                <p className="font-semibold text-red-900">Liquidacao de Contas a Pagar</p>
+                <p className="font-semibold text-red-900">Liquidação de Contas a Pagar</p>
                 <p className="text-xs text-red-700">Selecione titulos para enviar ao Caixa</p>
               </div>
               {titulosSelecionadosPagar.length > 0 && (

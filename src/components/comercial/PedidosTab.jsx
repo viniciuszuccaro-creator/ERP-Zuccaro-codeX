@@ -77,7 +77,7 @@ function PedidosOperacaoLegada({ pedidos, clientes, isLoading, empresas, onCreat
   const { page, setPage, pageSize, setPageSize } = useBackendPagination('Pedido', 20);
   const [sortField, setSortField, sortDirection, setSortDirection] = usePersistedSort('Pedido', 'data_pedido', 'desc');
 
-  // persistÃªncia de sort movida para usePersistedSort
+  // persistência de sort movida para usePersistedSort
 
   const { data: pedidosBackend = [] } = useEntityListSorted('Pedido', {}, { sortField, sortDirection, page, pageSize, limit: pageSize, campo: 'empresa_id', enabled: contextoValido && canViewPedido });
   const pedidosList = Array.isArray(pedidos) && pedidos.length ? pedidos : pedidosBackend;
@@ -114,11 +114,11 @@ function PedidosOperacaoLegada({ pedidos, clientes, isLoading, empresas, onCreat
       });
     } catch (error) {
       console.error('Falha ao auditar pedido:', error);
-      throw new Error('Auditoria obrigatoria falhou para pedido.');
+      throw new Error('Auditoria obrigatória falhou para pedido.');
     }
   };
 
-  // SeleÃ§Ã£o em massa + exportaÃ§Ã£o
+  // Seleção em massa + exportação
   const [selectedPedidos, setSelectedPedidos] = useState([]);
   const togglePedido = (id) => setSelectedPedidos(prev => prev.includes(id) ? prev.filter(x => x !== id) : [...prev, id]);
   const toggleAllPedidos = (checked, lista) => setSelectedPedidos(checked ? lista.map(p => p.id) : []);
@@ -147,7 +147,7 @@ function PedidosOperacaoLegada({ pedidos, clientes, isLoading, empresas, onCreat
           sucesso: false,
           detalhes: { motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada' }
         });
-        throw new Error(!contextoValido ? 'Selecione grupo ou empresa antes de excluir.' : 'Sem permissao para excluir pedido.');
+        throw new Error(!contextoValido ? 'Selecione grupo ou empresa antes de excluir.' : 'Sem permissão para excluir pedido.');
       }
       await auditPedido({
         acao: 'Exclusao solicitada',
@@ -181,7 +181,7 @@ function PedidosOperacaoLegada({ pedidos, clientes, isLoading, empresas, onCreat
         sucesso: false,
         detalhes: { motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada' }
       });
-      toast({ title: !contextoValido ? 'Selecione grupo ou empresa antes de continuar' : 'Sem permissao para executar esta acao', variant: 'destructive' });
+      toast({ title: !contextoValido ? 'Selecione grupo ou empresa antes de continuar' : 'Sem permissão para executar esta acao', variant: 'destructive' });
       return;
     }
     toast({ title: toastTitle });
@@ -197,7 +197,7 @@ function PedidosOperacaoLegada({ pedidos, clientes, isLoading, empresas, onCreat
         sucesso: false,
         detalhes: { motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada' }
       });
-      toast({ title: !contextoValido ? 'Selecione grupo ou empresa antes de visualizar' : 'Sem permissao para visualizar pedido', variant: 'destructive' });
+      toast({ title: !contextoValido ? 'Selecione grupo ou empresa antes de visualizar' : 'Sem permissão para visualizar pedido', variant: 'destructive' });
       return;
     }
     await auditPedido({ acao: 'Visualizacao', pedido, descricao: 'Abrir visualizacao do pedido' });
@@ -213,7 +213,7 @@ function PedidosOperacaoLegada({ pedidos, clientes, isLoading, empresas, onCreat
         sucesso: false,
         detalhes: { motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada' }
       });
-      toast({ title: !contextoValido ? 'Selecione grupo ou empresa antes de imprimir' : 'Sem permissao para imprimir pedido', variant: 'destructive' });
+      toast({ title: !contextoValido ? 'Selecione grupo ou empresa antes de imprimir' : 'Sem permissão para imprimir pedido', variant: 'destructive' });
       return;
     }
     const empresa = empresas?.find(e => e.id === pedido.empresa_id);
@@ -229,7 +229,7 @@ function PedidosOperacaoLegada({ pedidos, clientes, isLoading, empresas, onCreat
         sucesso: false,
         detalhes: { motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada', total: lista.length }
       });
-      toast({ title: !contextoValido ? 'Selecione grupo ou empresa antes de exportar' : 'Sem permissao para exportar pedidos', variant: 'destructive' });
+      toast({ title: !contextoValido ? 'Selecione grupo ou empresa antes de exportar' : 'Sem permissão para exportar pedidos', variant: 'destructive' });
       return;
     }
     exportarPedidosCSV(lista);
@@ -246,7 +246,7 @@ function PedidosOperacaoLegada({ pedidos, clientes, isLoading, empresas, onCreat
         sucesso: false,
         detalhes: { motivo: !contextoValido ? 'contexto_obrigatorio' : bloqueadoPorAprovacao ? 'aprovacao_pendente' : 'permissao_negada' }
       });
-      toast({ title: !contextoValido ? 'Selecione grupo ou empresa antes de editar' : 'Sem permissao para editar este pedido', variant: 'destructive' });
+      toast({ title: !contextoValido ? 'Selecione grupo ou empresa antes de editar' : 'Sem permissão para editar este pedido', variant: 'destructive' });
       return;
     }
     await auditPedido({ acao: 'Edicao', pedido, descricao: 'Abrir editor de pedido' });
@@ -262,7 +262,7 @@ function PedidosOperacaoLegada({ pedidos, clientes, isLoading, empresas, onCreat
         sucesso: false,
         detalhes: { motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada', status_anterior: pedido?.status, status_novo: 'Pronto para Faturar' }
       });
-      toast({ title: !contextoValido ? 'Selecione grupo ou empresa antes de alterar o status' : 'Sem permissao para alterar o status', variant: 'destructive' });
+      toast({ title: !contextoValido ? 'Selecione grupo ou empresa antes de alterar o status' : 'Sem permissão para alterar o status', variant: 'destructive' });
       return;
     }
     try {
@@ -285,7 +285,7 @@ function PedidosOperacaoLegada({ pedidos, clientes, isLoading, empresas, onCreat
         sucesso: false,
         detalhes: { motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada' }
       });
-      toast({ title: !contextoValido ? 'Selecione grupo ou empresa antes de analisar' : 'Sem permissao para analisar aprovacao', variant: 'destructive' });
+      toast({ title: !contextoValido ? 'Selecione grupo ou empresa antes de analisar' : 'Sem permissão para analisar aprovação', variant: 'destructive' });
       return;
     }
     await auditPedido({ acao: 'Analise de aprovacao', pedido, descricao: 'Abrir Central de Aprovacoes' });
@@ -301,7 +301,7 @@ function PedidosOperacaoLegada({ pedidos, clientes, isLoading, empresas, onCreat
         sucesso: false,
         detalhes: { motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada', status: pedido?.status }
       });
-      toast({ title: !contextoValido ? 'Selecione grupo ou empresa antes de fechar o pedido' : 'Sem permissao para fechar pedido', variant: 'destructive' });
+      toast({ title: !contextoValido ? 'Selecione grupo ou empresa antes de fechar o pedido' : 'Sem permissão para fechar pedido', variant: 'destructive' });
       return;
     }
     await auditPedido({ acao: 'Fechamento iniciado', pedido, descricao: 'Abrir automacao de fechamento do pedido', detalhes: { status: pedido?.status } });
@@ -321,7 +321,7 @@ function PedidosOperacaoLegada({ pedidos, clientes, isLoading, empresas, onCreat
           toast({ title: 'Pedido fechado com sucesso!' });
         }
       },
-      { title: `Automacao - Pedido ${pedido.numero_pedido}`, width: 1200, height: 700 }
+      { title: `Automação - Pedido ${pedido.numero_pedido}`, width: 1200, height: 700 }
     );
   };
 
@@ -333,7 +333,7 @@ function PedidosOperacaoLegada({ pedidos, clientes, isLoading, empresas, onCreat
         sucesso: false,
         detalhes: { motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada' }
       });
-      toast({ title: !contextoValido ? 'Selecione grupo ou empresa antes de criar pedido' : 'Sem permissao para criar pedido', variant: 'destructive' });
+      toast({ title: !contextoValido ? 'Selecione grupo ou empresa antes de criar pedido' : 'Sem permissão para criar pedido', variant: 'destructive' });
       return;
     }
     await auditPedido({ acao: 'Criacao iniciada', descricao: 'Abrir formulario de novo pedido' });
@@ -358,12 +358,12 @@ function PedidosOperacaoLegada({ pedidos, clientes, isLoading, empresas, onCreat
     return matchStatus && matchSearch && matchEmpresa;
   });
 
-  // ETAPA 4: EstatÃ­sticas de aprovaÃ§Ã£o
+  // ETAPA 4: Estatísticas de aprovação
   const pedidosPendentesAprovacao = pedidosList.filter(p => p.status_aprovacao === "pendente");
   const pedidosAprovados = pedidosList.filter(p => p.status_aprovacao === "aprovado");
   const pedidosNegados = pedidosList.filter(p => p.status_aprovacao === "negado");
 
-  // SeleÃ§Ã£o padronizada (todos os registros visÃ­veis)
+  // Seleção padronizada (todos os registros visíveis)
   const allSelected = React.useMemo(() => selectedPedidos.length === filteredPedidos.length && filteredPedidos.length > 0, [selectedPedidos, filteredPedidos]);
   const onToggleSelectAll = () => {
     if (!allSelected) setSelectedPedidos(filteredPedidos.map(p => p.id));
@@ -380,7 +380,7 @@ function PedidosOperacaoLegada({ pedidos, clientes, isLoading, empresas, onCreat
         sucesso: false,
         detalhes: { canal: 'whatsapp', pedido_ids: alvo, motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada' }
       });
-      toast({ title: !contextoValido ? 'Selecione grupo ou empresa antes de notificar' : 'Sem permissao para notificar pedidos', variant: 'destructive' });
+      toast({ title: !contextoValido ? 'Selecione grupo ou empresa antes de notificar' : 'Sem permissão para notificar pedidos', variant: 'destructive' });
       return;
     }
     try {
@@ -402,7 +402,7 @@ function PedidosOperacaoLegada({ pedidos, clientes, isLoading, empresas, onCreat
         sucesso: false,
         detalhes: { canal: 'email', pedido_ids: alvo, motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada' }
       });
-      toast({ title: !contextoValido ? 'Selecione grupo ou empresa antes de notificar' : 'Sem permissao para notificar pedidos', variant: 'destructive' });
+      toast({ title: !contextoValido ? 'Selecione grupo ou empresa antes de notificar' : 'Sem permissão para notificar pedidos', variant: 'destructive' });
       return;
     }
     try {
@@ -436,7 +436,7 @@ function PedidosOperacaoLegada({ pedidos, clientes, isLoading, empresas, onCreat
         {pedidoLegacyStatusLabel(r.status)}
       </Badge>
     ) },
-    { key: 'aprovacao', label: 'AprovaÃ§Ã£o', render: (r) => (
+    { key: 'aprovacao', label: 'Aprovação', render: (r) => (
       r.status_aprovacao === 'pendente' ? (
         <Badge className="bg-orange-100 text-orange-700"><Clock className="w-3 h-3 mr-1" />Pendente</Badge>
       ) : r.status_aprovacao === 'aprovado' ? (
@@ -447,7 +447,7 @@ function PedidosOperacaoLegada({ pedidos, clientes, isLoading, empresas, onCreat
         <Badge variant="outline" className="text-xs">-</Badge>
       )
     ) },
-    { key: 'actions', label: 'AÃ§Ãµes RÃ¡pidas', render: (pedido) => (
+    { key: 'actions', label: 'Ações Rápidas', render: (pedido) => (
       <div className="flex items-center gap-1">
         {pedido.status === 'Rascunho' && (
           <Button 
@@ -470,7 +470,7 @@ function PedidosOperacaoLegada({ pedidos, clientes, isLoading, empresas, onCreat
            data-sensitive
            disabled={!contextoValido || !canEditPedido || (pedido.status_aprovacao === 'pendente' && !canApprovePedido)}
            onClick={() => editarPedidoSeguro(pedido)}
-           title={pedido.status_aprovacao === 'pendente' ? 'EdiÃ§Ã£o bloqueada atÃ© aprovaÃ§Ã£o' : 'Editar Pedido'}
+           title={pedido.status_aprovacao === 'pendente' ? 'Edição bloqueada até aprovação' : 'Editar Pedido'}
            className="h-8 px-2"
          >
           <Edit2 className="w-3 h-3 mr-1" />
@@ -528,7 +528,7 @@ function PedidosOperacaoLegada({ pedidos, clientes, isLoading, empresas, onCreat
         </Button>
 
         {pedido.status_aprovacao === 'pendente' && (
-          <Button variant="ghost" size="sm" data-permission="Comercial.Pedido.aprovar" data-sensitive onClick={() => analisarAprovacaoSeguro(pedido)} disabled={!contextoValido || !canApprovePedido} title="Analisar AprovaÃ§Ã£o" className="h-8 px-2 text-orange-600 animate-pulse">
+          <Button variant="ghost" size="sm" data-permission="Comercial.Pedido.aprovar" data-sensitive onClick={() => analisarAprovacaoSeguro(pedido)} disabled={!contextoValido || !canApprovePedido} title="Analisar Aprovação" className="h-8 px-2 text-orange-600 animate-pulse">
             <ShieldCheck className="w-3 h-3 mr-1" />
             <span className="text-xs">Analisar</span>
           </Button>
@@ -563,24 +563,24 @@ function PedidosOperacaoLegada({ pedidos, clientes, isLoading, empresas, onCreat
       items.push({ key: 'excluir', label: 'Excluir', action: async () => solicitarExclusaoPedido(pedido) });
     }
     if (contextoValido && canApprovePedido && pedido.status_aprovacao === 'pendente') {
-      items.push({ key: 'aprovar', label: 'Analisar AprovaÃ§Ã£o', action: async () => analisarAprovacaoSeguro(pedido) });
+      items.push({ key: 'aprovar', label: 'Analisar Aprovação', action: async () => analisarAprovacaoSeguro(pedido) });
     }
     return items;
   };
 
   return (
     <div className="w-full h-full flex flex-col space-y-6">
-      {/* ETAPA 4: ALERTA DE APROVAÃ‡Ã•ES PENDENTES */}
+      {/* ETAPA 4: ALERTA DE APROVAÇÕES PENDENTES */}
       {pedidosPendentesAprovacao.length > 0 && (
         <Alert className="border-orange-300 bg-orange-50">
           <AlertDescription className="flex items-center justify-between">
             <div>
               <p className="font-semibold text-orange-900 flex items-center gap-2">
                 <AlertCircle className="w-5 h-5" />
-                {pedidosPendentesAprovacao.length} pedido(s) aguardando aprovaÃ§Ã£o
+                {pedidosPendentesAprovacao.length} pedido(s) aguardando aprovação
                 </p>
                 <p className="text-xs text-orange-700 mt-1">
-                Pedidos com descontos ou outras pendÃªncias financeiras aguardam sua anÃ¡lise.
+                Pedidos com descontos ou outras pendências financeiras aguardam sua análise.
                 </p>
                 </div>
                 <Button
@@ -591,22 +591,22 @@ function PedidosOperacaoLegada({ pedidos, clientes, isLoading, empresas, onCreat
                 className="bg-orange-600 hover:bg-orange-600/90"
             >
               <ShieldCheck className="w-4 h-4 mr-2" />
-              Gerenciar AprovaÃ§Ãµes
+              Gerenciar Aprovações
             </Button>
           </AlertDescription>
         </Alert>
       )}
 
-      {/* Bloco Resumido de AprovaÃ§Ã£o + NotificaÃ§Ãµes */}
+      {/* Bloco Resumido de Aprovação + Notificações */}
       {pedidosPendentesAprovacao.length > 0 && (
         <Card className="bg-white/60 backdrop-blur-md border-white/40 shadow">
           <CardContent className="p-4 flex items-center justify-between">
             <div className="text-sm text-slate-700">
-              HÃ¡ <span className="font-semibold">{pedidosPendentesAprovacao.length}</span> pedido(s) aguardando aprovaÃ§Ã£o.
+              Há <span className="font-semibold">{pedidosPendentesAprovacao.length}</span> pedido(s) aguardando aprovação.
             </div>
             <div className="flex items-center gap-2">
               <Button data-permission="Comercial.Pedido.aprovar" data-sensitive onClick={() => analisarAprovacaoSeguro(null)} disabled={!contextoValido || !canApprovePedido} className="bg-orange-600 hover:bg-orange-600/90">
-                Central de AprovaÃ§Ãµes
+                Central de Aprovações
               </Button>
               <Button variant="outline" data-permission="Comercial.Pedido.notificar" onClick={() => notifyWhatsAppPendentes(selectedPedidos)} disabled={!contextoValido || !canNotifyPedido}>
                 Notificar WhatsApp
@@ -619,13 +619,13 @@ function PedidosOperacaoLegada({ pedidos, clientes, isLoading, empresas, onCreat
         </Card>
       )}
 
-      {/* ESTATÃSTICAS DE APROVAÃ‡ÃƒO */}
+      {/* ESTATÍSTICAS DE APROVAÇÃO */}
       {(pedidosAprovados.length > 0 || pedidosNegados.length > 0 || pedidosPendentesAprovacao.length > 0) && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <Card className="bg-white/60 backdrop-blur-md border-white/40 shadow">
             <CardContent className="p-4 flex items-center justify-between">
               <div>
-                <p className="text-sm text-orange-700">Pendentes AprovaÃ§Ã£o</p>
+                <p className="text-sm text-orange-700">Pendentes Aprovação</p>
                 <p className="text-2xl font-bold text-orange-900">{pedidosPendentesAprovacao.length}</p>
               </div>
               <Clock className="w-8 h-8 text-orange-400" />
@@ -670,12 +670,14 @@ function PedidosOperacaoLegada({ pedidos, clientes, isLoading, empresas, onCreat
                 <SearchInput
                   value={searchTerm}
                   onChange={setSearchTerm}
-                  placeholder="Buscar por nÃºmero, cliente, vendedor, tipo, origem, status..."
+                  placeholder="Buscar por número, cliente, vendedor, tipo, origem, status…"
+                  aria-label="Buscar pedidos por número, cliente, vendedor, tipo, origem ou status"
                   className="flex-1"
+                  data-action="comercial-pedidos-busca"
                 />
                 <Select value={statusFilter} onValueChange={setStatusFilter}>
-                  <SelectTrigger className="w-full sm:w-64">
-                    <SelectValue placeholder="Filtrar por status" />
+                  <SelectTrigger className="w-full sm:w-64" aria-label="Filtrar status dos pedidos">
+                    <SelectValue placeholder="Filtrar por status…" />
                   </SelectTrigger>
                   <SelectContent className="z-[99999]">
                     <SelectItem value="todos">Todos</SelectItem>
@@ -712,7 +714,7 @@ function PedidosOperacaoLegada({ pedidos, clientes, isLoading, empresas, onCreat
                   </ProtectedAction>
                   <Button variant="outline" data-permission="Comercial.Pedido.notificar" onClick={() => notifyWhatsAppPendentes(selectedPedidos)} disabled={!contextoValido || !canNotifyPedido}>WhatsApp</Button>
                   <Button variant="outline" data-permission="Comercial.Pedido.notificar" onClick={() => notifyEmailPendentes(selectedPedidos)} disabled={!contextoValido || !canNotifyPedido}>Email</Button>
-                  <Button variant="ghost" onClick={() => setSelectedPedidos([])}>Limpar SeleÃ§Ã£o</Button>
+                  <Button variant="ghost" onClick={() => setSelectedPedidos([])}>Limpar Seleção</Button>
                 </div>
               </AlertDescription>
             </Alert>
@@ -737,12 +739,12 @@ function PedidosOperacaoLegada({ pedidos, clientes, isLoading, empresas, onCreat
             onPageSizeChange={(n) => { setPageSize(n); setPage(1); }}
           />
 
-{/* paginaÃ§Ã£o integrada ao ERPDataTable */}
+{/* paginação integrada ao ERPDataTable */}
 
           {filteredPedidos.length === 0 && (
             <div className="text-center py-12 text-slate-500">
               <FileText className="w-16 h-16 mx-auto mb-4 opacity-30" />
-              <p>Nenhum pedido encontrado</p>
+              <p role="status" aria-live="polite">Nenhum pedido encontrado</p>
             </div>
           )}
         </CardContent>

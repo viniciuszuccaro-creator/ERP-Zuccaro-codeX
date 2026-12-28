@@ -1,3 +1,5 @@
+import {financialCommandPresentationRemainder} from './helpers/financialCommandPresentationRemainder.js';
+import {numericPresentationRemainder} from './helpers/numericPresentationRemainder.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -26,10 +28,33 @@ const hashes = [
 ];
 const read=file=>fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n');
 const emit=source=>ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext,jsx:ts.JsxEmit.React,removeComments:true}}).outputText;
+const reviewedPresentation = {
+  "src/components/expedicao/EnvioMensagemAutomatica.jsx": [
+    ["            {!contextoValido ? \"Selecione grupo/empresa e entrega para enviar WhatsApp.\" : \"Seu perfil não tem permissão para enviar WhatsApp.\"}", "            {!contextoValido ? \"Selecione grupo/empresa e entrega para enviar WhatsApp.\" : \"Seu perfil nao tem permissao para enviar WhatsApp.\"}"],
+    ["              <Label htmlFor=\"enviomensagemautom-ou-escreva-uma-mensagem-personalizada\">Ou escreva uma mensagem personalizada:</Label>\n              <Textarea id=\"enviomensagemautom-ou-escreva-uma-mensagem-personalizada\" value={mensagemCustom} onChange={(e) => setMensagemCustom(e.target.value)} placeholder=\"Digite sua mensagem…\" rows={4} className=\"mt-2\" disabled={disabled} />", "              <Label>Ou escreva uma mensagem personalizada:</Label>\n              <Textarea value={mensagemCustom} onChange={(e) => setMensagemCustom(e.target.value)} placeholder=\"Digite sua mensagem...\" rows={4} className=\"mt-2\" disabled={disabled} />"],
+  ],
+  "src/components/expedicao/painel-logistico/DriverChat.jsx": [
+    ["            {!contextoValido ? \"Selecione grupo/empresa para enviar mensagens.\" : \"Seu perfil não tem permissão para enviar mensagens.\"}", "            {!contextoValido ? \"Selecione grupo/empresa para enviar mensagens.\" : \"Seu perfil nao tem permissao para enviar mensagens.\"}"],
+    ["        <Input value={msg} onChange={(e)=>setMsg(e.target.value)} placeholder=\"Escreva uma mensagem…\" className=\"flex-1\" disabled={enviarMutation.isPending || !contextoValido || !canSend} aria-label=\"Escreva uma mensagem…\" />", "        <Input value={msg} onChange={(e)=>setMsg(e.target.value)} placeholder=\"Escreva uma mensagem...\" className=\"flex-1\" disabled={enviarMutation.isPending || !contextoValido || !canSend} />"],
+  ],
+  'src/components/expedicao/financeiro/LogisticaFinanceiroPanel.jsx': [
+    ['Confirma conciliar esta despesa logística?', 'Confirma conciliar esta despesa logistica?'],
+    ['confirme permissão para visualizar o financeiro logistico.', 'confirme permissao para visualizar o financeiro logistico.'],
+    ['Configuração necessária para gerar títulos', 'Config necessaria para gerar titulos'],
+    ['title="Conciliação de Recebimentos"', 'title="Conciliacao de Recebimentos"'],
+    ['title="Conciliação de Despesas"', 'title="Conciliacao de Despesas"'],
+    ['title="Configuração Padrão"', 'title="Configuracao Padrao"'],
+  ],
+};
 for(const [file,beforeHash] of hashes)test(`${file}: stage45 runtime retained outside exact numeric DOM attributes`,()=>{
   const current = file === 'src/api/localBase44Client.js' ? httpGroupScopeRemainder(read(file)) : read(file);
-  const guarded = file === 'src/components/comercial/FechamentoFinanceiroTab.jsx' ? financialUiBoundaryRemainder(file,current) : current;
+  const reviewed = numericPresentationRemainder(file,financialCommandPresentationRemainder(file==='src/components/financeiro/CartoesACompensar.jsx'?'CartoesACompensar':'',current));
+  const guarded = file === 'src/components/comercial/FechamentoFinanceiroTab.jsx' ? financialUiBoundaryRemainder(file,reviewed) : reviewed;
   let source=nativeDomAttributeRemainder(file,iaResponseValidationRemainder(file,guarded));
+  for (const [after, before] of reviewedPresentation[file] ?? []) {
+    assert.equal(source.split(after).length - 1, 1, after);
+    source = source.replace(after, before);
+  }
   if (file === 'src/components/crm/crmFormSubmission.js') {
     // Reconstituir somente a ordem anterior para verificar o hash do restante.
     const reordered = `validateCrmQuoteOrderResult(row,result,scope);
@@ -92,4 +117,35 @@ test('actual mirror input contract accepts the complete producer projection and 
   const errors=ts.createProgram([filename],options,host).getSemanticDiagnostics().filter(error=>error.file&&path.resolve(error.file.fileName)===filename);
   assert.equal(errors.length,invalid.length,JSON.stringify(errors.map(error=>ts.flattenDiagnosticMessageText(error.messageText,'\n'))));
   assert.deepEqual(errors.map(error=>error.file.getLineAndCharacterOfPosition(error.start).line),invalid.map((_,index)=>first+index));
+});
+
+test('delivery date suggestion saves the date and reports both lead times', () => {
+  const file = 'src/components/comercial/LogisticaEntregaTab.jsx';
+  const ast = ts.createSourceFile(file, read(file), ts.ScriptTarget.Latest, true, ts.ScriptKind.JSX);
+  let handler;
+  function visit(node) {
+    if (ts.isVariableDeclaration(node) && node.name.getText(ast) === 'sugerirDataEntrega') {
+      handler = node.initializer;
+    }
+    ts.forEachChild(node, visit);
+  }
+  visit(ast);
+  assert.ok(handler);
+  const formData = { itens_corte_dobra: [{}] };
+  let saved;
+  let message;
+  const clock = class extends Date {
+    constructor() { super(2026, 0, 8, 12); }
+  };
+  const run = new Function('formData', 'setFormData', 'toast', 'Date', `return (${handler.getText(ast)});`)(
+    formData,
+    update => { saved = update(formData); },
+    { success: value => { message = value; } },
+    clock,
+  );
+  run();
+  const expected = new clock();
+  expected.setDate(expected.getDate() + 10);
+  assert.deepEqual(saved, { ...formData, data_prevista_entrega: expected.toISOString().split('T')[0] });
+  assert.match(message, /7 dias de produção \+ 3 dias de frete/);
 });

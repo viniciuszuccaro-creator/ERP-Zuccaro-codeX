@@ -59,7 +59,7 @@ export default function ParametroOrigemPedidoForm({
   const mutation = useMutation({
     mutationFn: (data) => {
       if (!contextoValido) throw new Error("Selecione um grupo ou empresa antes de salvar.");
-      if (!podeSalvar) throw new Error("Seu perfil nao permite salvar canais de origem.");
+      if (!podeSalvar) throw new Error("Seu perfil não permite salvar canais de origem.");
       const payload = {
         ...data,
         ...(empresaAtual?.id && !data.empresa_id ? { empresa_id: empresaAtual.id } : {}),
@@ -128,7 +128,7 @@ export default function ParametroOrigemPedidoForm({
                   value={formData.canal}
                   onValueChange={(value) => setFormData({ ...formData, canal: value })}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger id="canal">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -153,7 +153,7 @@ export default function ParametroOrigemPedidoForm({
                   value={formData.tipo_criacao}
                   onValueChange={(value) => setFormData({ ...formData, tipo_criacao: value })}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger id="tipo_criacao">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -170,7 +170,7 @@ export default function ParametroOrigemPedidoForm({
                   value={formData.cor_badge}
                   onValueChange={(value) => setFormData({ ...formData, cor_badge: value })}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger id="cor_badge">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -202,7 +202,7 @@ export default function ParametroOrigemPedidoForm({
                 id="descricao"
                 value={formData.descricao}
                 onChange={(e) => setFormData({ ...formData, descricao: e.target.value })}
-                placeholder="Descreva como este canal funciona..."
+                placeholder="Descreva como este canal funciona…"
                 rows={2}
               />
             </div>
@@ -228,7 +228,7 @@ export default function ParametroOrigemPedidoForm({
                   value={formData.origem_pedido_manual}
                   onValueChange={(value) => setFormData({ ...formData, origem_pedido_manual: value })}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger id="origem_pedido_manual">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -260,7 +260,7 @@ export default function ParametroOrigemPedidoForm({
                     value={formData.origem_pedido_automatico}
                     onValueChange={(value) => setFormData({ ...formData, origem_pedido_automatico: value })}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger id="origem_pedido_automatico">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -289,7 +289,7 @@ export default function ParametroOrigemPedidoForm({
                     </p>
                   </div>
                   <Switch
-                    id="bloquear_edicao"
+                    id="bloquear_edicao" aria-label="Bloquear edição automática"
                     checked={formData.bloquear_edicao_automatico}
                     onCheckedChange={(checked) => 
                       setFormData({ ...formData, bloquear_edicao_automatico: checked })
@@ -323,7 +323,7 @@ export default function ParametroOrigemPedidoForm({
                 <Label htmlFor="api_token">Token de Autenticação</Label>
                 <Input
                   id="api_token"
-                  type="password"
+                  type="password" autoComplete="off"
                   value={formData.api_token}
                   onChange={(e) => setFormData({ ...formData, api_token: e.target.value })}
                   placeholder="Token secreto da API"

@@ -244,7 +244,7 @@ export default function RelatorioFormasPagamento() {
         </CardHeader>
         <CardContent className="p-0">
           <div className="overflow-x-auto">
-            <table className="w-full">
+            <table className="w-full" aria-label="Tabela Relatório Formas Pagamento">
               <thead className="bg-slate-100 border-b">
                 <tr>
                   <th className="text-left p-3 text-xs font-semibold">Forma</th>

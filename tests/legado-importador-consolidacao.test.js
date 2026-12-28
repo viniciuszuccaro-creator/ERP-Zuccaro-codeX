@@ -15,10 +15,22 @@ const sourcePath='scripts/legado/consumir-lote-staging.mjs';
 const exportLine="export { persistirEnderecoClienteGrupoLegado, criarRegistroEnderecoPilotoPostgres } from './persistencia-endereco-legado.mjs';\n";
 const readHead=path=>execFileSync('git',['show',`e36231b3a7e546aa9fd2529abb8d5edb61d8189c:${path}`],{encoding:'utf8'}).replaceAll('\r\n','\n');
 
-test('importer consolidation preserves every remote consumer/reconciliation byte except the reviewed address export',()=>{
+test('importer consolidation preserves every remote consumer/reconciliation byte outside the reviewed address export and concurrent identity retry',()=>{
   const current=readOrganizacionalSource(sourcePath,'utf8').replaceAll('\r\n','\n');
   assert.equal(current.split(exportLine).length,2);
-  assert.equal(current.replace(exportLine,''),readHead(sourcePath));
+  const retry = `    const codigoLegado = String(mapped.codigo_legado);
+    let identity = await service.findByLegacyIdentity(ctx, sourceSystem, codigoLegado);
+    const suggestion = await service.sugerirVinculo(ctx, { documento: mapped.documento });
+    if (!identity && !suggestion.sugestao) return null;
+    // The unique-document winner may commit between these two reads.
+    if (!identity && suggestion.sugestao) {
+      identity = await service.findByLegacyIdentity(ctx, sourceSystem, codigoLegado);
+    }`;
+  const previous = `    const identity = await service.findByLegacyIdentity(ctx, sourceSystem, String(mapped.codigo_legado));
+    const suggestion = await service.sugerirVinculo(ctx, { documento: mapped.documento });
+    if (!identity && !suggestion.sugestao) return null;`;
+  assert.equal(current.split(retry).length,2);
+  assert.equal(current.replace(exportLine,'').replace(retry,previous),readHead(sourcePath));
 });
 
 test('importer consolidation retains all remote staging tests unchanged while adding preserved address tests',()=>{

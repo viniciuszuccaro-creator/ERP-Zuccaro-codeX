@@ -77,7 +77,7 @@ export default function RomaneioImpressao({ romaneio, entregas, empresa }) {
         )}
 
         {/* Tabela de Entregas */}
-        <table className="w-full border-collapse border border-black mb-4">
+        <table className="w-full border-collapse border border-black mb-4" aria-label="Tabela Romaneio Impressao">
           <thead>
             <tr className="bg-gray-200 print:bg-gray-300">
               <th className="border border-black p-2 text-xs">Ordem</th>
