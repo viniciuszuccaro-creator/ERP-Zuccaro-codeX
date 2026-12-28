@@ -55,7 +55,7 @@ import { TenantCrudService } from './services/tenantCrudService.js';
 import { OrganizacionalService } from './services/organizacionalService.js';
 import type { A1VaultService } from './services/a1VaultService.js';
 import { createApiRouter } from './api/router.js';
-import { mountIaContextualRoutes } from './api/iaContextualRoutes.js';
+import { accessReviewPath, mountIaContextualRoutes } from './api/iaContextualRoutes.js';
 import { IaContextualService, type IaProvider } from './services/iaContextualService.js';
 import { readAccessMembershipOverview } from './services/accessMembershipOverview.js';
 import { mountAccessMembershipRoutes } from './api/accessMembershipRoutes.js';
@@ -268,6 +268,12 @@ export function createApp(options: CreateAppOptions) {
     },
     credentials: true,
   }));
+  if (options.accessReviewProvider) {
+    app.post(accessReviewPath, (_req, res, next) => {
+      res.setHeader('Cache-Control', 'no-store');
+      next();
+    });
+  }
   app.use(express.json({ limit: config.bodyLimit }));
   app.use(rateLimit({
     windowMs: config.rateLimitWindowMs,

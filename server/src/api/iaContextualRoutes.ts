@@ -4,10 +4,12 @@ import { AppError } from './errors.js';
 import { requireTenantScope } from '../middleware/requestContext.js';
 import type { IaContextualService } from '../services/iaContextualService.js';
 
+export const accessReviewPath = '/api/v1/ia/revisao-acessos';
+
 const emptyBody = z.object({}).strict();
 
 export function mountIaContextualRoutes(router: Router, service: IaContextualService, accessReviewOnly = false) {
-  const path = accessReviewOnly ? '/api/v1/ia/revisao-acessos' : '/api/v1/ia/invocations';
+  const path = accessReviewOnly ? accessReviewPath : '/api/v1/ia/invocations';
   router.post(path, (_req, res, next) => {
     res.setHeader('Cache-Control', 'no-store');
     next();

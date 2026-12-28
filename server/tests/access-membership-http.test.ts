@@ -286,6 +286,10 @@ test('access membership changes, history and AI review enforce company scope', a
       headers: { authorization: `Bearer ${token}`, 'x-group-id': group, 'x-empresa-id': empresaId },
     },
   );
+  const unauthenticatedReview = await fetch(`http://127.0.0.1:${runtimeAddress.port}/api/v1/ia/revisao-acessos`, { method: 'POST' });
+  assert.equal(unauthenticatedReview.status, 401);
+  assert.equal(unauthenticatedReview.headers.get('cache-control'), 'no-store');
+  await unauthenticatedReview.arrayBuffer();
   assert.equal((await askReview('company-one', secondCompany)).status, 403);
   assert.equal(observed.length, 0);
   for (const permissions of [
