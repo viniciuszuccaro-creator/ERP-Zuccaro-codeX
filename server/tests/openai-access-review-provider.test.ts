@@ -83,6 +83,18 @@ test('access review rejects a response with invalid UTF-8 inside an otherwise va
   await assert.rejects(provider.explainAccessReview(facts, new AbortController().signal), TypeError);
 });
 
+test('aborting an access review cancels a pending response stream', async () => {
+  const controller = new AbortController();
+  let cancelled = false;
+  const body = new ReadableStream<Uint8Array>({
+    pull() { controller.abort(); },
+    cancel() { cancelled = true; },
+  }, { highWaterMark: 0 });
+  const provider = createOpenAiAccessReviewProvider(config, async () => new Response(body));
+  await assert.rejects(provider.explainAccessReview(facts, controller.signal), { name: 'AbortError' });
+  assert.equal(cancelled, true);
+});
+
 test('access review provider config is opt-in, HML only, and excluded from public config', () => {
   const env = {
     ERP_ENV: 'hml',
