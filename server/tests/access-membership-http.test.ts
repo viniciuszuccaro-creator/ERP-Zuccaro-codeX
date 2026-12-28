@@ -436,6 +436,25 @@ test('access membership changes, history and AI review enforce company scope', a
     assert.equal((await pg.query('SELECT id FROM profiles WHERE auth_user_id = $1', [identity])).rows.length, 1);
     await pg.exec('ALTER TABLE audit_logs DROP CONSTRAINT reject_provisioning');
 
+    // Change the actor's grants during the pending write to exercise the final permission check.
+    await pg.exec(`
+      CREATE FUNCTION revoke_provisioning_read() RETURNS trigger LANGUAGE plpgsql AS $$
+      BEGIN
+        UPDATE profiles SET permissoes = '{"Sistema":{"Controle de Acesso":["criar"]}}'
+          WHERE id = NEW.actor_id;
+        RETURN NEW;
+      END;
+      $$;
+      CREATE TRIGGER revoke_provisioning_read AFTER INSERT ON audit_logs
+        FOR EACH ROW WHEN (NEW.request_id = 'provisioning')
+        EXECUTE FUNCTION revoke_provisioning_read();
+    `);
+    await assert.rejects(provisionCompanyMembership(db, guard, context, true, input), { code: 'PERMISSION_DENIED' });
+    assert.equal((await pg.query('SELECT id FROM profiles WHERE auth_user_id = $1', [identity])).rows.length, 1);
+    assert.equal((await pg.query("SELECT 1 FROM audit_logs WHERE request_id = 'provisioning'")).rows.length, 0);
+    await pg.exec('DROP TRIGGER revoke_provisioning_read ON audit_logs; DROP FUNCTION revoke_provisioning_read()');
+
+
     const provision = (scope?: string) => fetch(
       `http://127.0.0.1:${runtimeAddress.port}/api/v1/gestao-acessos/vinculos`, {
         method: 'POST',
