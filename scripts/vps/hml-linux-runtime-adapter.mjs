@@ -165,10 +165,21 @@ export function createLinuxRuntimeHost(profile, dependencies = {}) {
     expectedRuntimeSha = sha;
   }
 
+  async function verifyServiceCommand(action, service) {
+    try {
+      await verifyCommand(profile.commands?.[action]?.[service]);
+    } catch (cause) {
+      const code = /^HML_COMMAND_[A-Z_]+$/.test(cause?.message)
+        ? cause.message
+        : "HML_COMMAND_PROFILE";
+      throw new Error(`${code}: commands.${action}.${service}`, { cause });
+    }
+  }
+
   async function verifySwitchCommands() {
     for (const action of ["activate", "restore"]) {
       for (const service of services) {
-        await verifyCommand(profile.commands?.[action]?.[service]);
+        await verifyServiceCommand(action, service);
       }
     }
   }
@@ -180,7 +191,7 @@ export function createLinuxRuntimeHost(profile, dependencies = {}) {
     async prepareRollback() {
       if (!locked) throw new Error("HML_SWITCH_LOCK");
       for (const service of services) {
-        await verifyCommand(profile.commands?.restore?.[service]);
+        await verifyServiceCommand("restore", service);
       }
     },
     async prepareSwitch() {
