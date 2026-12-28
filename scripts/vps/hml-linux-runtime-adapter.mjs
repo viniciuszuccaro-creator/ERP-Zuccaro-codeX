@@ -165,6 +165,14 @@ export function createLinuxRuntimeHost(profile, dependencies = {}) {
     expectedRuntimeSha = sha;
   }
 
+  async function verifySwitchCommands() {
+    for (const action of ["activate", "restore"]) {
+      for (const service of services) {
+        await verifyCommand(profile.commands?.[action]?.[service]);
+      }
+    }
+  }
+
   return {
     inspectIdentity,
     inspectArtifacts,
@@ -177,12 +185,9 @@ export function createLinuxRuntimeHost(profile, dependencies = {}) {
     },
     async prepareSwitch() {
       if (!locked) throw new Error("HML_SWITCH_LOCK");
-      for (const action of ["activate", "restore"]) {
-        for (const service of services) {
-          await verifyCommand(profile.commands?.[action]?.[service]);
-        }
-      }
+      await verifySwitchCommands();
     },
+    verifySwitchCommands,
     restorationReceipt: () => readReceipt(profile.restorationReceipt),
     rollbackReceipt: () => readReceipt(profile.rollbackReceipt),
     activate: (service, sha, aliases) => apply("activate", service, sha, aliases),

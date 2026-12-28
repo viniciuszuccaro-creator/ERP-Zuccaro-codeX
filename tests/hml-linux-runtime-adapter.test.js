@@ -69,7 +69,10 @@ test("adaptador Linux recupera API e web com sondas HTTP ou contÃªiner indisponÃ
   });
 
   const host = makeHost();
+  await assert.rejects(executeRuntimeSwitch("preflight", plan, host), /HML_COMMAND_DIGEST/);
+  refuseRollbackWeb = false;
   assert.equal((await executeRuntimeSwitch("preflight", plan, host)).sha, rollback.sha);
+  refuseRollbackWeb = true;
   assert.deepEqual(actions, []);
   await assert.rejects(host.activate("api", candidate.sha, aliases.api), /HML_SWITCH_LOCK/);
   await assert.rejects(executeRuntimeSwitch("switch", plan, host), /HML_COMMAND_DIGEST/);

@@ -96,7 +96,10 @@ export async function executeRuntimeSwitch(operation, plan, host) {
 
     verifyRuntime(observed, baseline, aliases);
     requireProof(observed.capacityOk === true, 'HML_CAPACITY');
-    if (operation === 'preflight') return { status: 'preflight_ok', sha: baseline };
+    if (operation === 'preflight') {
+      await host.verifySwitchCommands?.();
+      return { status: 'preflight_ok', sha: baseline };
+    }
 
     const receipt = await host.restorationReceipt();
     requireProof(sha256.test(plan.backupDigest ?? '') && receipt?.isolated === true &&

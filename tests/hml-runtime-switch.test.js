@@ -44,6 +44,8 @@ test('preflight observacional valida o baseline e a capacidade', async () => {
   const { plan, observed, actions, host } = fixture();
   host.withLock = async () => assert.fail('preflight modificou o executor');
   assert.equal((await executeRuntimeSwitch('preflight', plan, host)).status, 'preflight_ok');
+  host.verifySwitchCommands = async () => { throw new Error('HML_COMMAND_NOT_EXECUTABLE'); };
+  await assert.rejects(executeRuntimeSwitch('preflight', plan, host), /HML_COMMAND_NOT_EXECUTABLE/);
   observed.capacityOk = false;
   await assert.rejects(executeRuntimeSwitch('preflight', plan, host), /HML_CAPACITY/);
   assert.deepEqual(actions, []);
