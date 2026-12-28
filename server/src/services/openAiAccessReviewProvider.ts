@@ -22,6 +22,30 @@ const responseSchema = z.object({
 });
 const explanationSchema = z.object({ resumo: z.string().trim().min(1).max(1600) }).strict();
 
+const maxResponseBytes = 64 * 1024;
+
+async function readAccessReviewResponse(response: Response): Promise<unknown> {
+  if (!response.body) throw new Error('OpenAI access review response unavailable');
+  const reader = response.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let bytes = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      bytes += value.byteLength;
+      if (bytes > maxResponseBytes) throw new Error('OpenAI access review response exceeds byte limit');
+      chunks.push(value);
+    }
+    return JSON.parse(Buffer.concat(chunks, bytes).toString('utf8'));
+  } catch (error) {
+    void reader.cancel().catch(() => undefined);
+    throw error;
+  } finally {
+    reader.releaseLock();
+  }
+}
+
 export function createOpenAiAccessReviewProvider(
   config: Readonly<{ apiKey: string; model: string }>,
   fetchImpl: typeof fetch = fetch,
@@ -61,9 +85,12 @@ export function createOpenAiAccessReviewProvider(
           },
         }),
       });
-      if (!response.ok) throw new Error('OpenAI access review request failed');
+      if (!response.ok) {
+        void response.body?.cancel().catch(() => undefined);
+        throw new Error('OpenAI access review request failed');
+      }
 
-      const parsed = responseSchema.parse(await response.json());
+      const parsed = responseSchema.parse(await readAccessReviewResponse(response));
       const content = parsed.output.filter(item => item.type === 'message').flatMap(item => item.content ?? []);
       const messages = content.filter(item => item.type === 'output_text');
       if (content.some(item => item.type === 'refusal') || messages.length !== 1 || !messages[0].text) {

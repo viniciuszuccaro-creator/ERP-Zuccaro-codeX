@@ -54,6 +54,20 @@ test('OpenAI access review rejects refusals and incomplete output', async () => 
   }
 });
 
+test('access review stops reading a streamed response beyond the byte limit', async () => {
+  let cancelled = false;
+  const body = new ReadableStream<Uint8Array>({
+    start(controller) {
+      controller.enqueue(new Uint8Array(40 * 1024));
+      controller.enqueue(new Uint8Array(40 * 1024));
+    },
+    cancel() { cancelled = true; },
+  });
+  const provider = createOpenAiAccessReviewProvider(config, async () => new Response(body));
+  await assert.rejects(provider.explainAccessReview(facts, new AbortController().signal), /exceeds byte limit/);
+  assert.equal(cancelled, true);
+});
+
 test('access review provider config is opt-in, HML only, and excluded from public config', () => {
   const env = {
     ERP_ENV: 'hml',
