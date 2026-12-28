@@ -12,10 +12,10 @@ export default class ErrorBoundary extends React.Component {
     return { hasError: true, error };
   }
 
-  componentDidCatch(error, info) {
+  async componentDidCatch(error, info) {
     console.error("ErrorBoundary caught:", error, info);
     try {
-      base44.entities?.AuditLog?.create?.({
+      await base44.entities?.AuditLog?.create?.({
         usuario: 'UI',
         acao: 'Visualização',
         modulo: 'Sistema',

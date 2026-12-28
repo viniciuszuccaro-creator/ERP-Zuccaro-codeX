@@ -144,6 +144,15 @@ test('falha no carregamento do mapa preserva os demais painéis do Dashboard', a
     import React, { lazy, Suspense } from 'react';
     import { createRoot } from 'react-dom/client';
     import ErrorBoundary from '@/components/lib/ErrorBoundary';
+    import { base44 } from '@/api/base44Client';
+
+    base44.entities = { AuditLog: { create: async () => {
+      document.body.dataset.auditAttempted = 'true';
+      throw new Error('Auditoria indisponível');
+    } } };
+    window.addEventListener('unhandledrejection', () => {
+      document.body.dataset.unhandledRejection = 'true';
+    });
 
     const MapaTempoReal = lazy(() => Promise.reject(new Error('Falha ao carregar o mapa')));
 
@@ -162,6 +171,8 @@ test('falha no carregamento do mapa preserva os demais painéis do Dashboard', a
     );
   `);
 
+  assert.match(dom, /data-audit-attempted="true"/);
+  assert.doesNotMatch(dom, /data-unhandled-rejection/);
   assert.match(dom, /<h1>Dashboard<\/h1>/);
   assert.match(dom, /<section aria-label="Mapa em tempo real"><p role="status">Mapa em tempo real indisponível\.<\/p><\/section>/);
   assert.match(dom, /<section>Pedidos recentes<\/section>/);
