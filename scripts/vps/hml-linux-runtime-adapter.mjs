@@ -122,9 +122,11 @@ export function createLinuxRuntimeHost(profile, dependencies = {}) {
         marker.environment !== "hml" || marker.apiSha !== webSha || marker.sha !== webSha) {
       throw new Error("HML_RUNTIME_MARKER_INVALID");
     }
-    const aliases = Object.fromEntries(services.map((service, index) =>
-      [service, networks[index]?.[profile.network]?.Aliases]));
-    if (!services.every(service => Array.isArray(aliases[service]))) throw new Error("HML_ALIAS_MISSING");
+    const aliases = Object.fromEntries(services.map((service, index) => {
+      const names = networks[index]?.[profile.network]?.Aliases;
+      if (!Array.isArray(names)) throw new Error("HML_ALIAS_MISSING");
+      return [service, names.filter(name => name !== profile.containers[service] || name === "erp-api")];
+    }));
     return { apiSha, webSha, aliases, healthOk: true, databaseOk: ready?.database === "ok" };
   }
 

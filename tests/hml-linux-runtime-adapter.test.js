@@ -39,7 +39,7 @@ test("adaptador Linux recupera API e web com sondas HTTP ou contêiner indispon�
       : { ...rollback, archiveSha256: "0".repeat(64) } } }),
     networkInfo: async name => {
       if (name === "web" && webMissing) throw Error("contêiner web ausente");
-      return { "fixture-network": { Aliases: aliases[name] } };
+      return { "fixture-network": { Aliases: [name, ...aliases[name]] } };
     },
     fetchJson: async url => {
       if (httpDown) throw Error("sonda indisponível");
