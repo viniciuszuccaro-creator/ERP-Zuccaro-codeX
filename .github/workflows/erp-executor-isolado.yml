@@ -33,12 +33,12 @@ jobs:
             next="$active-next"
             previous="$active-previous"
             baseline_id=$(docker run -d --name "$active" --network "$network" "${network_args[@]}" \
-              --label "org.opencontainers.image.revision=$base" --label "erp.hml.service=$service" busybox:1.36 sleep 300)
+              --label "erp.hml.release=${base:0:8}" busybox:1.36 sleep 300)
             candidate_id=$(docker create --name "$next" --network "$network" "${network_args[@]}" \
               --label "org.opencontainers.image.revision=$candidate" --label "erp.hml.service=$service" busybox:1.36 sleep 300)
-            ERP_HML_EXPECTED_SHA="$candidate" ERP_HML_ALIASES_JSON="$aliases" "./activate-$service" "$active" "$next" "$previous" "$network"
+            ERP_HML_EXPECTED_SHA="$candidate" ERP_HML_ALIASES_JSON="$aliases" "./activate-$service" "$active" "$next" "$previous" "$network" "$baseline_id"
             test "$(docker inspect -f '{{.Id}} {{.State.Running}}' "$active")" = "$candidate_id true"
-            ERP_HML_EXPECTED_SHA="$base" ERP_HML_ALIASES_JSON="$aliases" "./restore-$service" "$active" "$next" "$previous" "$network"
+            ERP_HML_EXPECTED_SHA="$base" ERP_HML_ALIASES_JSON="$aliases" "./restore-$service" "$active" "$next" "$previous" "$network" "$baseline_id"
             test "$(docker inspect -f '{{.Id}} {{.State.Running}}' "$active")" = "$baseline_id true"
             docker rm -f "$active" "$next"
           done

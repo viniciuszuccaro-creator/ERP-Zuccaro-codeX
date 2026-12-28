@@ -19,12 +19,20 @@ def docker(*args):
 def inspect(name):
     return json.loads(docker("container", "inspect", name))[0]
 
-def verify(candidate, network, slots):
-    labels = candidate["Config"].get("Labels") or {}
-    if labels.get("org.opencontainers.image.revision") != REVISION:
+def revision_for(container, baseline_id):
+    labels = container["Config"].get("Labels") or {}
+    revision = labels.get("org.opencontainers.image.revision")
+    service = labels.get("erp.hml.service")
+    if service == SERVICE and revision in (REVISION, @OTHER@):
+        return revision
+    if (container["Id"] == baseline_id and not revision and not service
+            and labels.get("erp.hml.release") in (@BASE@, @BASE@[:8])):
+        return @BASE@
+    raise ValueError("container_identity_mismatch")
+
+def verify(candidate, network, slots, baseline_id, expected):
+    if revision_for(candidate, baseline_id) != expected:
         raise ValueError("revision_mismatch")
-    if labels.get("erp.hml.service") != SERVICE:
-        raise ValueError("service_mismatch")
     endpoint = candidate["NetworkSettings"]["Networks"].get(network)
     if not endpoint:
         raise ValueError("network_mismatch")
@@ -34,7 +42,9 @@ def verify(candidate, network, slots):
         raise ValueError("alias_mismatch")
 
 def main():
-    active_name, activation_slot, rollback_slot, network = sys.argv[1:]
+    active_name, activation_slot, rollback_slot, network, baseline_id = sys.argv[1:]
+    if not re.fullmatch(r"[0-9a-f]{64}", baseline_id):
+        raise ValueError("invalid_baseline_id")
     names = (active_name, activation_slot, rollback_slot)
     if len(set(names)) != 3 or not all(re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]*", n) for n in (*names, network)):
         raise ValueError("invalid_names")
@@ -43,9 +53,9 @@ def main():
     current = inspect(active_name)
     if current["Name"] != "/" + active_name:
         raise ValueError("active_name_mismatch")
-    active_revision = (current["Config"].get("Labels") or {}).get("org.opencontainers.image.revision")
+    active_revision = revision_for(current, baseline_id)
     if active_revision == REVISION:
-        verify(current, network, names)
+        verify(current, network, names, baseline_id, REVISION)
         if not current["State"]["Running"]:
             docker("start", current["Id"])
         return
@@ -55,9 +65,9 @@ def main():
     target = inspect(target_slot)
     if target["Name"] != "/" + target_slot or target["State"]["Running"]:
         raise ValueError("target_not_stopped")
-    verify(target, network, names)
+    verify(target, network, names, baseline_id, REVISION)
     current_aliases = current["NetworkSettings"]["Networks"].get(network, {}).get("Aliases") or []
-    if (current["Config"].get("Labels") or {}).get("erp.hml.service") != SERVICE or sorted(set(current_aliases) - {active_name, current["Id"][:12], *names}) != ALIASES:
+    if sorted(set(current_aliases) - {active_name, current["Id"][:12], *names}) != ALIASES:
         raise ValueError("active_service_mismatch")
     if current["HostConfig"]["PortBindings"] != target["HostConfig"]["PortBindings"]:
         raise ValueError("port_mismatch")
@@ -72,7 +82,7 @@ def main():
         promoted = True
         docker("start", target["Id"])
         verified = inspect(active_name)
-        verify(verified, network, names)
+        verify(verified, network, names, baseline_id, REVISION)
         if verified["Id"] != target["Id"] or not verified["State"]["Running"]:
             raise ValueError("target_not_running")
     except Exception:
@@ -103,7 +113,7 @@ for service in ('api', 'web'):
     ):
         name = f'{operation}-{service}'
         path = root / name
-        path.write_text(template.replace('@SERVICE@', repr(service)).replace('@REVISION@', repr(rev)).replace('@OTHER@', repr(other)).replace('@SLOTS@', slots))
+        path.write_text(template.replace('@SERVICE@', repr(service)).replace('@REVISION@', repr(rev)).replace('@OTHER@', repr(other)).replace('@SLOTS@', slots).replace('@BASE@', repr(restore)))
         path.chmod(0o755)
         entries.append(f'{hashlib.sha256(path.read_bytes()).hexdigest()}  {name}')
 (root / 'SHA256SUMS').write_text('\n'.join(entries) + '\n')
