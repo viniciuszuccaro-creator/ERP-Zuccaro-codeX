@@ -72,7 +72,9 @@ test("adaptador Linux recupera API e web quando a sonda cai após trocar a API",
   assert.deepEqual(restored.aliases, aliases);
 });
 
-test("prepara retorno com verificação real dos comandos antes de executá-los", async t => {
+test("prepara retorno com verificação real dos comandos antes de executá-los", {
+  skip: process.platform !== "linux" && "Requer permissões e proprietário POSIX no Linux",
+}, async t => {
   const root = await realpath(await mkdtemp(join(tmpdir(), "erp-linux-command-")));
   t.after(() => rm(root, { recursive: true, force: true }));
   const executable = join(root, "restore");
