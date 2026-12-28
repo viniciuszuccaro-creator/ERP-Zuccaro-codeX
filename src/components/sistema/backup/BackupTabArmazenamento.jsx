@@ -13,9 +13,9 @@ export default function BackupTabArmazenamento({ formData, setFormData }) {
       <CardHeader><CardTitle className="text-base flex items-center gap-2"><Cloud className="w-5 h-5 text-blue-600" />Provedor de Armazenamento</CardTitle></CardHeader>
       <CardContent className="space-y-4">
         <div>
-          <Label>Provedor</Label>
+          <Label htmlFor="backuptabarmazenamento-provedor">Provedor</Label>
           <Select value={formData.provider_storage} onValueChange={(v) => setFormData({ ...formData, provider_storage: v })}>
-            <SelectTrigger data-action="Backup.providerStorage"><SelectValue /></SelectTrigger>
+            <SelectTrigger id="backuptabarmazenamento-provedor" data-action="Backup.providerStorage"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="Base44 Cloud">Base44 Cloud (Recomendado)</SelectItem>
               <SelectItem value="AWS S3">AWS S3</SelectItem>
@@ -59,7 +59,7 @@ export default function BackupTabArmazenamento({ formData, setFormData }) {
         )}
         <div className="flex items-center justify-between pt-4 border-t">
           <div><Label>Replicação Geográfica</Label><p className="text-xs text-slate-600">Replicar em múltiplas regiões</p></div>
-          <Switch data-action="Backup.replicacaoGeografica" checked={formData.replicacao_geografica} onCheckedChange={(c) => setFormData({ ...formData, replicacao_geografica: c })} />
+          <Switch aria-label="Replicação Geográfica" data-action="Backup.replicacaoGeografica" checked={formData.replicacao_geografica} onCheckedChange={(c) => setFormData({ ...formData, replicacao_geografica: c })} />
         </div>
       </CardContent>
     </Card>

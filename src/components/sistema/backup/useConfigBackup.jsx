@@ -6,6 +6,7 @@ import { useContextoVisual } from "@/components/lib/useContextoVisual";
 import { useUser } from "@/components/lib/UserContext";
 import usePermissions from "@/components/lib/usePermissions";
 import { sanitizeOnWrite } from "@/components/lib/sanitizeOnWrite";
+import { avaliarReciboBackup } from "@/components/lib/viradaProducaoPolicy";
 
 export default function useConfigBackup({ empresaId, grupoId } = {}) {
   const queryClient = useQueryClient();
@@ -60,16 +61,14 @@ export default function useConfigBackup({ empresaId, grupoId } = {}) {
       const result = config?.id
         ? await base44.entities.ConfiguracaoBackup.update(config.id, stamped)
         : await base44.entities.ConfiguracaoBackup.create(stamped);
-      try {
-        const me = await base44.auth.me();
-        await base44.entities.AuditLog.create({
-          usuario: me?.full_name || me?.email || 'Usuario', usuario_id: me?.id || null,
-          acao: config?.id ? 'Edicao' : 'Criacao', modulo: 'Backup', entidade: 'ConfiguracaoBackup',
-          registro_id: result?.id || config?.id, empresa_id: empresaAtivaId || null, group_id: grupoAtivoId || null,
-          descricao: 'Configuracao de backup atualizada', dados_novos: stamped, sucesso: true,
-          data_hora: new Date().toISOString()
-        });
-      } catch (e) { console.error('[backup] catch:', e); }
+      const me = await base44.auth.me();
+      await base44.entities.AuditLog.create({
+        usuario: me?.full_name || me?.email || 'Usuario', usuario_id: me?.id || null,
+        acao: config?.id ? 'Edicao' : 'Criacao', modulo: 'Backup', entidade: 'ConfiguracaoBackup',
+        registro_id: result?.id || config?.id, empresa_id: empresaAtivaId || null, group_id: grupoAtivoId || null,
+        descricao: 'Configuracao de backup atualizada', dados_novos: stamped, sucesso: true,
+        data_hora: new Date().toISOString()
+      });
       return result;
     },
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ['config-backup', scopeId, user?.id] }); toast.success('✅ Configuração salva com sucesso!'); },
@@ -77,51 +76,53 @@ export default function useConfigBackup({ empresaId, grupoId } = {}) {
     onSettled: () => setSalvando(false)
   });
 
+  const registrarAuditoriaBackup = async ({ acao, backup, descricao, sucesso, dados }) => {
+    const me = await base44.auth.me();
+    await base44.entities.AuditLog.create({
+      usuario: me?.full_name || me?.email || 'Usuario', usuario_id: me?.id || null,
+      acao, modulo: 'Backup', entidade: 'BackupAutomatico', registro_id: backup?.id,
+      empresa_id: empresaAtivaId || null, group_id: grupoAtivoId || null,
+      descricao, dados_novos: dados, sucesso, data_hora: new Date().toISOString()
+    });
+  };
+
   const executarBackupManualMutation = useMutation({
     mutationFn: async () => {
-      const numeroBackup = `BKP-${Date.now()}`;
+      const agora = new Date().toISOString();
+      // O backend carimba número, hash, resumo e snapshot (applyBackupOnCreate) e rejeita backup concluído inválido.
       const backup = await base44.entities.BackupAutomatico.create(sanitizeOnWrite({
         group_id: grupoAtivoId, empresa_id: empresaAtivaId, tipo_backup: 'Completo',
-        escopo: empresaAtivaId ? 'empresa' : 'grupo', numero_backup: numeroBackup,
-        data_hora_inicio: new Date().toISOString(), status: 'Em Progresso', trigger: 'Manual',
-        modulos_incluidos: ['Todos'], provider_storage: formData.provider_storage || 'Base44 Cloud',
-        criptografado: formData.criptografia_ativa, automatico: false, executado_por: 'Sistema'
+        escopo: empresaAtivaId ? 'empresa' : 'grupo', status: 'Concluido', trigger: 'Manual',
+        origem_backup: 'erp_novo', modulos_incluidos: ['Todos'],
+        provider_storage: formData.provider_storage || 'Base44 Cloud',
+        criptografado: formData.criptografia_ativa, automatico: false, executado_por: 'Sistema',
+        data_hora_inicio: agora, data_hora_fim: agora
       }));
-      try {
-        const me = await base44.auth.me();
-        await base44.entities.AuditLog.create({
-          usuario: me?.full_name || me?.email || 'Usuario', usuario_id: me?.id || null,
-          acao: 'Execucao', modulo: 'Backup', entidade: 'BackupAutomatico', registro_id: backup?.id,
-          empresa_id: empresaAtivaId || null, group_id: grupoAtivoId || null,
-          descricao: `Backup manual iniciado (${numeroBackup})`, dados_novos: backup, sucesso: true,
-          data_hora: new Date().toISOString()
+      const recibo = avaliarReciboBackup(backup);
+      if (!recibo.concluido || !recibo.integro) {
+        await registrarAuditoriaBackup({
+          acao: 'Execucao', backup, sucesso: false,
+          descricao: `Backup manual sem recibo íntegro (${backup?.numero_backup || backup?.id || 'sem número'})`,
+          dados: { numero_backup: backup?.numero_backup, status: backup?.status, hash_integridade: backup?.hash_integridade }
         });
-      } catch (e) { console.error('[backup] catch:', e); }
-      setTimeout(async () => {
-        await base44.entities.BackupAutomatico.update(backup.id, sanitizeOnWrite({
-          status: 'Concluído', data_hora_fim: new Date().toISOString(), duracao_segundos: 3,
-          quantidade_total_registros: 1500, tamanho_backup_mb: 45.2, tamanho_comprimido_mb: 12.8,
-          taxa_compressao: 71.7, hash_integridade: 'sha256:' + Math.random().toString(36).substring(2, 15),
-          arquivo_path: `/backups/${empresaAtivaId || grupoAtivoId}/${numeroBackup}.json.gz`,
-          validacao_integridade: { validado: true, hash_valido: true, arquivo_integro: true, pode_restaurar: true }
-        }));
-        try {
-          const me = await base44.auth.me();
-          await base44.entities.AuditLog.create({
-            usuario: me?.full_name || me?.email || 'Usuario', usuario_id: me?.id || null,
-            acao: 'Conclusao', modulo: 'Backup', entidade: 'BackupAutomatico', registro_id: backup?.id,
-            empresa_id: empresaAtivaId || null, group_id: grupoAtivoId || null,
-            descricao: `Backup manual concluido (${numeroBackup})`, dados_novos: { status: 'Concluido', numero_backup: numeroBackup },
-            sucesso: true, data_hora: new Date().toISOString()
-          });
-        } catch (e) { console.error('[backup] catch:', e); }
-        queryClient.invalidateQueries({ queryKey: ['backups', scopeId] });
-        toast.success('✅ Backup concluído com sucesso!');
-      }, 3000);
+        throw new Error('BACKUP_RECIBO_INVALIDO');
+      }
+      await registrarAuditoriaBackup({
+        acao: 'Execucao', backup, sucesso: true,
+        descricao: `Backup manual concluido (${backup.numero_backup})`,
+        dados: { numero_backup: backup.numero_backup, hash_integridade: backup.hash_integridade, quantidade_total_registros: backup.quantidade_total_registros, restauravel: recibo.restauravel }
+      });
       return backup;
     },
-    onSuccess: () => toast.success('🚀 Backup manual iniciado!', { description: 'O backup está sendo processado...' }),
-    onError: () => toast.error('❌ Erro ao executar backup manual')
+    onSuccess: (backup) => {
+      queryClient.invalidateQueries({ queryKey: ['backups', scopeId] });
+      toast.success('✅ Backup concluído com recibo íntegro', { description: backup?.numero_backup });
+    },
+    onError: (error) => toast.error(
+      error?.message === 'BACKUP_RECIBO_INVALIDO'
+        ? '❌ Backend não devolveu recibo íntegro; o backup não foi considerado concluído'
+        : '❌ Erro ao executar backup manual'
+    )
   });
 
   const handleSalvar = () => {

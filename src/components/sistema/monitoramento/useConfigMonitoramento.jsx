@@ -57,17 +57,15 @@ export default function useConfigMonitoramento({ empresaId, grupoId } = {}) {
       const result = config?.id
         ? await base44.entities.ConfiguracaoMonitoramento.update(config.id, stamped)
         : await base44.entities.ConfiguracaoMonitoramento.create(stamped);
-      try {
-        const me = await base44.auth.me();
-        await base44.entities.AuditLog.create({
-          usuario: me?.full_name || me?.email || "Usuario", usuario_id: me?.id || null,
-          acao: config?.id ? "Edição" : "Criação", modulo: "Sistema", tipo_auditoria: "sistema",
-          entidade: "ConfiguracaoMonitoramento", registro_id: result?.id || config?.id,
-          empresa_id: empresaAtivaId || null, group_id: grupoAtivoId || null,
-          descricao: "Configuração de monitoramento atualizada", dados_novos: stamped,
-          sucesso: true, data_hora: new Date().toISOString(),
-        });
-      } catch (e) { console.error('[monitoramento] catch:', e); }
+      const me = await base44.auth.me();
+      await base44.entities.AuditLog.create({
+        usuario: me?.full_name || me?.email || "Usuario", usuario_id: me?.id || null,
+        acao: config?.id ? "Edição" : "Criação", modulo: "Sistema", tipo_auditoria: "sistema",
+        entidade: "ConfiguracaoMonitoramento", registro_id: result?.id || config?.id,
+        empresa_id: empresaAtivaId || null, group_id: grupoAtivoId || null,
+        descricao: "Configuração de monitoramento atualizada", dados_novos: stamped,
+        sucesso: true, data_hora: new Date().toISOString(),
+      });
       return result;
     },
     onSuccess: () => { queryClient.invalidateQueries({ queryKey: ["config-monitoramento", scopeId, user?.id] }); toast.success("✅ Configuração salva!"); },

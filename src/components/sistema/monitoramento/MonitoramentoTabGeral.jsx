@@ -12,12 +12,12 @@ export default function MonitoramentoTabGeral({ formData, setFormData }) {
       <CardContent className="space-y-4">
         <div className="flex items-center justify-between">
           <div><Label className="text-base">Monitoramento Ativo</Label><p className="text-sm text-slate-600">Ativar monitoramento de performance</p></div>
-          <Switch data-action="Monitoramento.ativo" checked={formData.ativo} onCheckedChange={(checked) => setFormData({ ...formData, ativo: checked })} />
+          <Switch aria-label="Monitoramento Ativo" data-action="Monitoramento.ativo" checked={formData.ativo} onCheckedChange={(checked) => setFormData({ ...formData, ativo: checked })} />
         </div>
         <div>
-          <Label>Nível de Monitoramento</Label>
+          <Label htmlFor="monitoramentotabgeral-nivel-de-monitoramento">Nível de Monitoramento</Label>
           <Select value={formData.nivel_monitoramento} onValueChange={(value) => setFormData({ ...formData, nivel_monitoramento: value })}>
-            <SelectTrigger data-action="Monitoramento.nivel"><SelectValue /></SelectTrigger>
+            <SelectTrigger id="monitoramentotabgeral-nivel-de-monitoramento" data-action="Monitoramento.nivel"><SelectValue /></SelectTrigger>
             <SelectContent>
               <SelectItem value="Básico">Básico (apenas erros)</SelectItem>
               <SelectItem value="Intermediário">Intermediário (erros + lentos)</SelectItem>
@@ -29,12 +29,12 @@ export default function MonitoramentoTabGeral({ formData, setFormData }) {
         </div>
         <div className="grid grid-cols-2 gap-4">
           <div>
-            <Label>Intervalo de Coleta (segundos)</Label>
-            <Input type="number" min="10" max="300" value={formData.intervalo_coleta_segundos} onChange={(e) => setFormData({ ...formData, intervalo_coleta_segundos: parseInt(e.target.value, 10) })} />
+            <Label htmlFor="monitoramentotabgeral-intervalo-de-coleta-segundos">Intervalo de Coleta (segundos)</Label>
+            <Input id="monitoramentotabgeral-intervalo-de-coleta-segundos" type="number" min="10" max="300" value={formData.intervalo_coleta_segundos} onChange={(e) => setFormData({ ...formData, intervalo_coleta_segundos: parseInt(e.target.value, 10) })} />
           </div>
           <div>
-            <Label>Retenção de Logs (dias)</Label>
-            <Input type="number" min="7" max="365" value={formData.retencao_logs_dias} onChange={(e) => setFormData({ ...formData, retencao_logs_dias: parseInt(e.target.value, 10) })} />
+            <Label htmlFor="monitoramentotabgeral-retencao-de-logs-dias">Retenção de Logs (dias)</Label>
+            <Input id="monitoramentotabgeral-retencao-de-logs-dias" type="number" min="7" max="365" value={formData.retencao_logs_dias} onChange={(e) => setFormData({ ...formData, retencao_logs_dias: parseInt(e.target.value, 10) })} />
           </div>
         </div>
         <div className="border-t pt-4 space-y-3">
@@ -46,7 +46,7 @@ export default function MonitoramentoTabGeral({ formData, setFormData }) {
           ].map(({ key, label, desc, action }) => (
             <div key={key} className="flex items-center justify-between">
               <div><Label>{label}</Label><p className="text-xs text-slate-600">{desc}</p></div>
-              <Switch data-action={action} checked={formData[key]} onCheckedChange={(checked) => setFormData({ ...formData, [key]: checked })} />
+              <Switch aria-label={label} data-action={action} checked={formData[key]} onCheckedChange={(checked) => setFormData({ ...formData, [key]: checked })} />
             </div>
           ))}
         </div>

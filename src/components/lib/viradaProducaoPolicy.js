@@ -244,6 +244,19 @@ export const isBackupErpValido = (backup = {}) => {
   return hasBackupSnapshot(backup);
 };
 
+/**
+ * Sucesso e restauração dependem do recibo real do backend: status concluído, número estável,
+ * hash, total e snapshot (isBackupErpValido) mais a validação de integridade do artefato.
+ * @param {ViradaRecord | null | undefined} backup
+ */
+export const avaliarReciboBackup = (backup) => {
+  const concluido = isStatusBackupConcluido(backup?.status);
+  const integro = Boolean(backup) && isBackupErpValido(backup || {});
+  const validacao = backup?.validacao_integridade || {};
+  const restauravel = integro && validacao.arquivo_integro === true && validacao.pode_restaurar === true;
+  return { concluido, integro, restauravel };
+};
+
 /** @param {JanelaMigracaoOptions} options */
 export const isJanelaMigracaoCongelada = ({ configs = [], configBackup = {} } = {}) => {
   if (configBackup.janela_migracao_congelada === true) return true;
