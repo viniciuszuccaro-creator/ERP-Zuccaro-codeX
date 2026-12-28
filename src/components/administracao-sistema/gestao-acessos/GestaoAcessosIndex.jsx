@@ -325,7 +325,7 @@ export default function GestaoAcessosIndex() {
                         {resumoVinculos.ativos} ativos · {resumoVinculos.inativos} inativos
                       </p>
                     )}
-                    {!vinculos.data.pages[0].data.length && <p>Nenhum vínculo encontrado.</p>}
+                    {!vinculos.data.pages[0].data.length && <p role="status">Nenhum vínculo encontrado.</p>}
                     <ul className="divide-y">
                       {vinculos.data.pages.flatMap((page) => page.data).map((vinculo) => (
                         <li key={`${groupId}:${empresaId ?? "grupo"}:${actorId}:${vinculo.id}`} className="py-2 text-sm">
