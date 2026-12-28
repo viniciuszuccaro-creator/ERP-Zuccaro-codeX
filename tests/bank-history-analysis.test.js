@@ -33,7 +33,10 @@ function fixture(){
 for(const path of Object.keys(consolidation80Hunks))test(path+': entire stage79 source retained outside exact stage80 hunks',()=>{
  const current=fs.readFileSync(path,'utf8');consolidation80Remainder(path,current);
  assert.throws(()=>consolidation80Remainder(path,current+'\n// unrelated'));
- const [after]=consolidation80Hunks[path].hunks[0];assert.throws(()=>consolidation80Remainder(path,current.replace(/\r\n/g,'\n').replace(after,'')));
+ const source=current.replace(/\r\n/g,'\n');
+ const retainedHunk=consolidation80Hunks[path].hunks.find(([after])=>source.includes(after));
+ assert.ok(retainedHunk,'expected a historical hunk still present in the current source');
+ assert.throws(()=>consolidation80Remainder(path,source.replace(retainedHunk[0],'')));
 });
 test('IA input contains actual bounded evidence only; output cannot invent identities, signs or automatic writes',()=>{
  const evidence=bankAnalysisInput({scope,accountId,source,movements});
