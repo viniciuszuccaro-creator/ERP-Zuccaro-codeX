@@ -81,8 +81,14 @@ e com modo `0600`. A HML fornece o perfil aprovado com estes campos:
   e `commands.restore.web` apontam a executáveis revisados. Cada entrada
   contém `executable` absoluto, `args` e `sha256`. Os executáveis recebem
   `ERP_HML_EXPECTED_SHA` e `ERP_HML_ALIASES_JSON` e devem aplicar somente o
-  serviço indicado. O adaptador chama os executáveis diretamente e confere
-  novamente os serviços pelo proxy.
+  serviço indicado. O pré-voo Linux confere o SHA-256 e a permissão de
+  execução das quatro entradas. Uma falha identifica a entrada do perfil,
+  como `commands.restore.web`. A troca confere novamente os comandos sob
+  a trava e chama os executáveis diretamente.
+- A inspeção Docker separa o nome do contêiner dos aliases explícitos.
+  Um endpoint da web com `Aliases: null` representa uma lista vazia.
+  O alias `erp-api` é obrigatório na API e vedado na web, inclusive após
+  a troca ou o retorno. O adaptador também confere os serviços pelo proxy.
 
 No host, use Node.js compatível com o projeto, Docker CLI, tar e unzip.
 Comece pelo pré-voo e valide os volumes reais. O módulo faz extração temporária
