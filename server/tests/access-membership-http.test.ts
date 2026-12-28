@@ -307,6 +307,14 @@ test('access membership changes, history and AI review enforce company scope', a
   assert.equal(sameIdentity.status, 200);
   assert.deepEqual(observed.at(-1), observed[1]);
 
+  // This identity keeps its grant in company one when company two suspends it.
+  await pg.query('UPDATE profiles SET ativo = false WHERE id = $1', [secondActor]);
+  assert.equal((await askReview('company-one', secondCompany)).status, 403);
+  assert.equal(observed.length, 3);
+  assert.equal((await askReview('company-one', company)).status, 200);
+  assert.deepEqual(observed.at(-1), observed[0]);
+  await pg.query('UPDATE profiles SET ativo = true WHERE id = $1', [secondActor]);
+
   const duplicate = id(18);
   await pg.query(
     `INSERT INTO profiles (id, auth_user_id, group_id, empresa_id, role, ativo, permissoes)
@@ -315,7 +323,7 @@ test('access membership changes, history and AI review enforce company scope', a
   );
   const ambiguous = await askReview('company-one', secondCompany);
   assert.equal(ambiguous.status, 403);
-  assert.equal(observed.length, 3);
+  assert.equal(observed.length, 4);
   await pg.query('DELETE FROM profiles WHERE id = $1', [duplicate]);
 
   const grantee = id(17);
