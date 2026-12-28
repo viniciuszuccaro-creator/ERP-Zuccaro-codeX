@@ -49,10 +49,15 @@ test('gestao-acessos parte 2 renderiza em Chrome real', async () => {
           empresas: [{ id: empresaId, group_id: groupId, status: 'Ativa' }],
         });
         save(companyA);
+        let attemptsInCompanyB = 0;
         window.fetch = async (url, options) => {
           if (!String(url).endsWith('/api/v1/ia/revisao-acessos')) return originalFetch(url, options);
           const headers = new Headers(options.headers);
           if (headers.get('x-empresa-id') === companyB) {
+            attemptsInCompanyB += 1;
+            if (attemptsInCompanyB === 1) {
+              return Response.json({ error: { message: 'Detalhe privado do provedor simulado' } }, { status: 503 });
+            }
             return Response.json({ data: { resumo: 'Resumo do novo contexto sintético.' } });
           }
           return new Promise(resolve => {
@@ -66,13 +71,20 @@ test('gestao-acessos parte 2 renderiza em Chrome real', async () => {
               setTimeout(() => {
                 scope.querySelector('button').click();
                 setTimeout(() => {
+                  const alert = scope.querySelector('[role="alert"]');
+                  scope.dataset.providerErrorSanitized = String(
+                    alert?.textContent === 'A explicação por IA está indisponível para este contexto.'
+                  );
+                  scope.querySelector('button').click();
+                }, 40);
+                setTimeout(() => {
                   scope.dataset.currentSummarySeen = String(
                     scope.textContent.includes('Resumo do novo contexto sintético')
                   );
                   save(companyA);
                   window.dispatchEvent(new Event(HTTP_CONTEXT_CHANGED));
                   setEmpresaId(companyA);
-                }, 50);
+                }, 100);
               }, 80);
             }, 50);
           });
@@ -159,6 +171,7 @@ test('gestao-acessos parte 2 renderiza em Chrome real', async () => {
     assert.match(stdout, /Roadmap de Maturidade de Acessos/);
     assert.match(stdout, /data-loading-announcement="Gerando explicação por IA…"/);
     assert.match(stdout, /data-previous-aborted="true"/);
+    assert.match(stdout, /data-provider-error-sanitized="true"/);
     assert.match(stdout, /data-current-summary-seen="true"/);
     assert.doesNotMatch(stdout, /Resumo do novo contexto sintético/);
     assert.doesNotMatch(stdout, /Resumo atrasado do contexto anterior/);
