@@ -31,6 +31,47 @@ test('gestao-acessos parte 2 renderiza em Chrome real', async () => {
     import AccessRiskMatrix from '@/components/administracao-sistema/gestao-acessos/AccessRiskMatrix';
     import CoberturaMultiempresa from '@/components/administracao-sistema/gestao-acessos/CoberturaMultiempresa';
     import IAAccessAnalyzer from '@/components/administracao-sistema/gestao-acessos/IAAccessAnalyzer';
+    import AccessReviewExplanation from '@/components/administracao-sistema/gestao-acessos/AccessReviewExplanation';
+    import { HTTP_CONTEXT_CHANGED, persistErpHttpSession } from '@/api/erpHttpSession';
+
+    const groupId = '11111111-1111-4111-8111-111111111111';
+    const actorId = '22222222-2222-4222-8222-222222222222';
+    const companyA = '33333333-3333-4333-8333-333333333333';
+    const companyB = '44444444-4444-4444-8444-444444444444';
+
+    function ReviewScenario() {
+      const [empresaId, setEmpresaId] = React.useState(companyA);
+      React.useEffect(() => {
+        const originalFetch = window.fetch;
+        const scope = document.getElementById('review-fixture');
+        const save = empresaId => persistErpHttpSession({
+          accessToken: 'synthetic-test-token', groupId, actorId, empresaId,
+          empresas: [{ id: empresaId, group_id: groupId, status: 'Ativa' }],
+        });
+        save(companyA);
+        window.fetch = async (url, options) => {
+          if (!String(url).endsWith('/api/v1/ia/revisao-acessos')) return originalFetch(url, options);
+          const headers = new Headers(options.headers);
+          if (headers.get('x-empresa-id') === companyB) {
+            return Response.json({ data: { resumo: 'Resumo do novo contexto sintético.' } });
+          }
+          return new Promise(resolve => {
+            setTimeout(() => {
+              save(companyB);
+              window.dispatchEvent(new Event(HTTP_CONTEXT_CHANGED));
+              setEmpresaId(companyB);
+              scope.dataset.previousAborted = String(options.signal.aborted);
+              resolve(Response.json({ data: { resumo: 'Resumo atrasado do contexto anterior.' } }));
+              setTimeout(() => scope.querySelector('button').click(), 80);
+            }, 50);
+          });
+        };
+        const start = setTimeout(() => scope.querySelector('button').click(), 50);
+        return () => { clearTimeout(start); window.fetch = originalFetch; };
+      }, []);
+      return <div id="review-fixture"><AccessReviewExplanation groupId={groupId} empresaId={empresaId} actorId={actorId} /></div>;
+    }
+
 
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, enabled: false } } });
     const perfis = [{ id: 'p1', nome_perfil: 'Gerente', nivel_perfil: 'Gerencial', ativo: true, permissoes: { Comercial: ['ver', 'aprovar'] } }];
@@ -53,6 +94,7 @@ test('gestao-acessos parte 2 renderiza em Chrome real', async () => {
             <AccessRiskMatrix perfis={perfis} usuarios={usuarios} auditorias={auditorias} />
             <CoberturaMultiempresa perfis={perfis} usuarios={usuarios} empresas={empresas} />
             <IAAccessAnalyzer perfis={perfis} usuarios={usuarios} />
+            <ReviewScenario />
           </div>
         </UserProvider>
       </QueryClientProvider>
@@ -103,6 +145,9 @@ test('gestao-acessos parte 2 renderiza em Chrome real', async () => {
     assert.match(stdout, /Governança de Acessos/);
     assert.match(stdout, /Checklist do Plano de Melhoria/);
     assert.match(stdout, /Roadmap de Maturidade de Acessos/);
+    assert.match(stdout, /data-previous-aborted="true"/);
+    assert.match(stdout, /Resumo do novo contexto sintético/);
+    assert.doesNotMatch(stdout, /Resumo atrasado do contexto anterior/);
     assert.match(stdout, /Matriz de Risco de Acessos/);
     assert.match(stdout, /Cobertura RBAC por Empresa/);
     assert.match(stdout, /IA — Análise de Riscos de Acesso/);
