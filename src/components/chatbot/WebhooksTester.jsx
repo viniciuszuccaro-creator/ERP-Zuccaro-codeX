@@ -33,7 +33,7 @@ export default function WebhooksTester({ canalConfig }) {
   const testarMutation = useMutation({
     mutationFn: async () => {
       if (!contextoValido || !canTestWebhook) {
-        throw new Error('Selecione grupo/empresa e confirme permissao de integracoes antes de testar webhook.');
+        throw new Error('Selecione grupo/empresa e confirme permissão de integracoes antes de testar webhook.');
       }
       if (!empresaAtual?.id) {
         throw new Error('Selecione a empresa do atendimento antes de ingestir o canal.');
@@ -119,8 +119,7 @@ export default function WebhooksTester({ canalConfig }) {
           <Input
             value={canalConfig?.webhook_url || 'local-ingest (sem URL externa)'}
             disabled
-            className="font-mono text-xs"
-          />
+            className="font-mono text-xs" aria-label="Campo — WebhooksTester" />
         </div>
 
         <div>
@@ -130,7 +129,7 @@ export default function WebhooksTester({ canalConfig }) {
             onChange={(e) => setPayload(e.target.value)}
             className="font-mono text-xs h-32"
             disabled={!contextoValido || !canTestWebhook}
-          />
+            aria-label="Payload de Teste (JSON):" />
         </div>
 
         <Button

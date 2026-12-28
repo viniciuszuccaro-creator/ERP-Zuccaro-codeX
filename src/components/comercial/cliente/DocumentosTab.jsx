@@ -27,7 +27,7 @@ export default function DocumentosTab({ formData, setFormData, handleUploadDocum
       {documentos.length === 0 ? (
         <Card className="p-8 text-center">
           <Paperclip className="w-12 h-12 text-slate-300 mx-auto mb-3" />
-          <p className="text-slate-500">Nenhum documento anexado</p>
+          <p className="text-slate-500" role="status" aria-live="polite">Nenhum documento anexado</p>
         </Card>
       ) : (
         <div className="space-y-2">
@@ -43,8 +43,8 @@ export default function DocumentosTab({ formData, setFormData, handleUploadDocum
                   <p className="text-sm truncate">{doc.nome_arquivo}</p>
                 </div>
                 <div>
-                  <Label className="text-xs">Validade</Label>
-                  <Input
+                  <Label htmlFor="documentos-validade" className="text-xs">Validade</Label>
+                  <Input id="documentos-validade"
                     type="date"
                     value={doc.data_validade || ""}
                     onChange={(e) => {
@@ -59,11 +59,11 @@ export default function DocumentosTab({ formData, setFormData, handleUploadDocum
                   {doc.data_validade && <p className="text-xs text-slate-500 mt-1">⚠️ Alerta 30 dias antes</p>}
                 </div>
                 <div className="flex gap-1 justify-end">
-                  <Button type="button" variant="ghost" size="icon">
-                    <Download className="w-4 h-4" />
+                  <Button type="button" variant="ghost" size="icon" aria-label="Baixar">
+                    <Download className="w-4 h-4"  aria-hidden />
                   </Button>
-                  <Button type="button" variant="ghost" size="icon" onClick={() => removerDocumento(index)}>
-                    <Trash2 className="w-4 h-4 text-red-500" />
+                  <Button type="button" variant="ghost" size="icon" onClick={() => removerDocumento(index)} aria-label="Excluir">
+                    <Trash2 className="w-4 h-4 text-red-500"  aria-hidden />
                   </Button>
                 </div>
               </div>

@@ -112,7 +112,7 @@ export const ImprimirOrdemCompra = ({ oc, empresa, fornecedor }) => {
           </div>
         </div>
 
-        <table>
+        <table aria-label="Tabela Imprimir Ordem Compra">
           <thead>
             <tr>
               <th style="width: 8%;">Item</th>

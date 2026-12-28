@@ -174,7 +174,7 @@ export default function SeparacaoConferencia({
           sucesso: false,
           dadosNovos: { motivo: "permissao_negada" },
         });
-        throw new Error("Sem permissao para concluir separacao/conferencia.");
+        throw new Error("Sem permissão para concluir separacao/conferencia.");
       }
 
       const conclusion = resolveSeparacaoConclusion({
@@ -423,7 +423,7 @@ export default function SeparacaoConferencia({
       });
       toast({
         title: "Acesso negado",
-        description: "Selecione contexto valido e confirme permissao para concluir a conferencia.",
+        description: "Selecione contexto válido e confirme permissão para concluir a conferência.",
         variant: "destructive"
       });
       return;
@@ -434,7 +434,7 @@ export default function SeparacaoConferencia({
       assertSeparacaoChecklist(checklist);
     } catch (policyError) {
       toast({
-        title: "Validacao de separacao",
+        title: "Validação de separação",
         description: String(policyError?.message || policyError),
         variant: "destructive"
       });
@@ -458,7 +458,7 @@ export default function SeparacaoConferencia({
   const itensDivergentes = itens.filter(i => i.divergencia);
 
   if (isLoading || pedidoLoading) {
-    return <p>Carregando dados da entrega...</p>;
+    return <p role="status" aria-live="polite" aria-busy="true">Carregando dados da entrega...</p>;
   }
 
   if (isError) {
@@ -481,7 +481,7 @@ export default function SeparacaoConferencia({
             <p className="text-red-600 text-sm">Sem permissão para Separação/Conferência.</p>
           )}
           {candidatas.length === 0 ? (
-            <p className="text-gray-500">Nenhuma entrega candidata no contexto atual.</p>
+            <p className="text-gray-500" role="status" aria-live="polite">Nenhuma entrega candidata no contexto atual.</p>
           ) : (
             <div className="space-y-2 max-h-[60vh] overflow-auto">
               {candidatas.map((e) => {
@@ -537,7 +537,7 @@ export default function SeparacaoConferencia({
       </Card>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-        <TabsList className="grid w-full grid-cols-2">
+        <TabsList className="grid w-full grid-cols-2" aria-label="Abas de separação e conferência">
           <TabsTrigger value="scanner">
             <QrCode className="w-4 h-4 mr-2" />
             Scanner QR Code
@@ -588,7 +588,7 @@ export default function SeparacaoConferencia({
                 <CardTitle className="text-base">Itens para Separação</CardTitle>
               </CardHeader>
               <CardContent className="p-0">
-                <Table>
+                <Table aria-label="Tabela Separação Conferência">
                   <TableHeader>
                     <TableRow className="bg-slate-50">
                       <TableHead>Item</TableHead>
@@ -621,14 +621,13 @@ export default function SeparacaoConferencia({
                         </TableCell>
                         <TableCell>
                           <Input
-                            type="number"
+                            type="number" inputMode="numeric"
                             value={item.quantidade_separada}
                             onChange={(e) => atualizarItem(idx, "quantidade_separada", parseFloat(e.target.value) || 0)}
                             disabled={!contextoValido || !canConcluirSeparacao}
                             data-permission="Expedicao.Separacao.criar"
                             data-context-required="true"
-                            className="text-center font-semibold h-10"
-                          />
+                            className="text-center font-semibold h-10" aria-label="Campo da separação e conferência" />
                         </TableCell>
                         <TableCell>
                           {item.divergencia ? (
@@ -647,9 +646,8 @@ export default function SeparacaoConferencia({
                             disabled={!contextoValido || !canConcluirSeparacao}
                             data-permission="Expedicao.Separacao.criar"
                             data-context-required="true"
-                            placeholder="Obs..."
-                            className="text-sm h-8"
-                          />
+                            placeholder="Obs…"
+                            className="text-sm h-8" aria-label="Obs…" />
                         </TableCell>
                       </TableRow>
                     ))}

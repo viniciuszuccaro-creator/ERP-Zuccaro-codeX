@@ -1,5 +1,7 @@
 # 🏆 CERTIFICAÇÃO FINAL ABSOLUTA - V21.6
 
+> Registro histórico desta versão. Consulte o [quadro de retomada](../../../docs/HANDOFF_ATUAL.md) para o estado e o aceite vigentes.
+
 ## SISTEMA DE FECHAMENTO AUTOMÁTICO DE PEDIDOS
 ## **VALIDAÇÃO DEFINITIVA E HOMOLOGAÇÃO PARA PRODUÇÃO**
 
@@ -14,6 +16,8 @@
 6. [Certificados Emitidos](#certificados-emitidos)
 
 ---
+
+<a name="declaração-oficial"></a>
 
 ## 📜 DECLARAÇÃO OFICIAL
 
@@ -53,6 +57,8 @@
 ```
 
 ---
+
+<a name="componentes-validados"></a>
 
 ## ✅ COMPONENTES VALIDADOS (4/4)
 
@@ -147,6 +153,8 @@
 **Validado em:** 11/12/2025 14:45 BRT ✅
 
 ---
+
+<a name="módulos-melhorados"></a>
 
 ## ✅ MÓDULOS MELHORADOS (7/7)
 
@@ -274,6 +282,8 @@
 
 ---
 
+<a name="integrações-confirmadas"></a>
+
 ## ✅ INTEGRAÇÕES CONFIRMADAS (20/20)
 
 | # | Origem | Destino | Tipo | Status |
@@ -298,6 +308,8 @@
 **Validação:** 11/12/2025 14:45 BRT ✅
 
 ---
+
+<a name="testes-aprovados"></a>
 
 ## ✅ TESTES APROVADOS (15/15)
 
@@ -327,6 +339,8 @@
 **Taxa de Sucesso:** ✅ 15/15 = 100%
 
 ---
+
+<a name="certificados-emitidos"></a>
 
 ## ✅ CERTIFICADOS EMITIDOS (7/7)
 

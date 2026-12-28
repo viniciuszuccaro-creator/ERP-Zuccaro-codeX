@@ -35,7 +35,7 @@ export default function IAChurnMonitoramento() {
   const calcularChurnMutation = useMutation({
     mutationFn: async () => {
       if (!contextoValido) {
-        throw new Error('Selecione um grupo ou empresa antes de executar a analise de churn.');
+        throw new Error('Selecione um grupo ou empresa antes de executar a análise de churn.');
       }
 
       const clientesEmRisco = buildChurnSuggestions({ clientes, pedidos });
@@ -70,9 +70,9 @@ export default function IAChurnMonitoramento() {
       if (!contextoValido) {
         throw new Error('Selecione um grupo ou empresa antes de gravar a sugestao.');
       }
-      const confirmado = window.confirm(`Gravar sugestao de churn para ${cliente.nome}? Isso atualiza o cadastro e cria oportunidade.`);
+      const confirmado = window.confirm(`Gravar sugestão de churn para ${cliente.nome}? Isso atualiza o cadastro e cria oportunidade.`);
       if (!confirmado) {
-        throw new Error('Gravacao cancelada.');
+        throw new Error('Gravação cancelada.');
       }
       await updateInContext('Cliente', cliente.id, {
         dias_sem_comprar: cliente.dias_sem_comprar,
@@ -86,7 +86,7 @@ export default function IAChurnMonitoramento() {
       setSugestoes((atual) => atual.filter((item) => item.id !== clienteId));
       queryClient.invalidateQueries({ queryKey: ['clientes'] });
       queryClient.invalidateQueries({ queryKey: ['oportunidades'] });
-      toast.success('Sugestao de churn gravada apos confirmacao.');
+      toast.success('Sugestão de churn gravada após confirmação.');
     },
     onError: (error) => {
       if (String(error?.message || '').includes('cancelada')) return;

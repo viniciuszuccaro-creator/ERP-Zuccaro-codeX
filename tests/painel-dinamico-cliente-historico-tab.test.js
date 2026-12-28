@@ -981,7 +981,7 @@ test('assertHistoricoHttpScope: troca de actor ou rotacao de sessao falha fechad
       expectedActorId: 'actor-a',
       expectedSessionKey: keyA,
     }),
-    /usuario|SESSION_ACTOR/i,
+    { code: 'SESSION_ACTOR_CHANGED' },
   );
   assert.throws(
     () => assertHistoricoHttpScope({
@@ -991,7 +991,7 @@ test('assertHistoricoHttpScope: troca de actor ou rotacao de sessao falha fechad
       expectedActorId: 'actor-a',
       expectedSessionKey: keyA,
     }),
-    /rotacion|SESSION_ROTATED/i,
+    { code: 'SESSION_ROTATED' },
   );
   // P1 Codex: JWTs distintos com mesmo prefixo de 16 chars NÃO compartilham cacheKey.
   const samePrefixA = `${'eyJhbGciOiJIUzI1NiJ9'}.payload-one.sig-aaaa`;

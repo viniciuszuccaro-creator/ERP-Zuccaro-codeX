@@ -86,7 +86,7 @@ export default function MinhasOportunidades() {
   };
 
   if (isLoading) {
-    return <div className="p-6">Carregando oportunidades...</div>;
+    return <div className="p-6" role="status" aria-live="polite" aria-busy="true">Carregando oportunidades...</div>;
   }
 
   const valorTotalPipeline = oportunidades
@@ -205,7 +205,7 @@ export default function MinhasOportunidades() {
                     <span className="text-slate-600">Etapa: {oportunidade.etapa}</span>
                     <span className="font-medium">{progress}%</span>
                   </div>
-                  <Progress value={progress} className="h-2" />
+                  <Progress value={progress} className="h-2" aria-label="Progresso da oportunidade" />
                 </div>
 
                 <div className="grid grid-cols-2 gap-4 mt-4 pt-4 border-t">
@@ -241,7 +241,7 @@ export default function MinhasOportunidades() {
           <Card>
             <CardContent className="p-12 text-center">
               <Target className="w-16 h-16 text-slate-300 mx-auto mb-4" />
-              <p className="text-slate-500">Nenhuma oportunidade em andamento</p>
+              <p className="text-slate-500" role="status" aria-live="polite">Nenhuma oportunidade em andamento</p>
               <p className="text-sm text-slate-400 mt-2">
                 Solicite um orçamento para iniciar uma nova negociação
               </p>

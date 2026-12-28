@@ -114,8 +114,8 @@ export default function ServicoForm({
       />
 
       <div>
-        <Label>Descrição do Serviço *</Label>
-        <Input
+        <Label htmlFor="servico-descricao-do-servico">Descrição do Serviço *</Label>
+        <Input id="servico-descricao-do-servico"
           value={formData.descricao}
           onChange={(e) => setFormData({ ...formData, descricao: e.target.value })}
           placeholder="Ex: Corte de Aço, Dobra, Soldagem"
@@ -127,8 +127,8 @@ export default function ServicoForm({
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>Código</Label>
-          <Input
+          <Label htmlFor="servico-codigo">Código</Label>
+          <Input id="servico-codigo"
             value={formData.codigo_servico}
             onChange={(e) => setFormData({ ...formData, codigo_servico: e.target.value })}
             placeholder="SRV-001"
@@ -138,13 +138,13 @@ export default function ServicoForm({
         </div>
 
         <div>
-          <Label>Tipo de Serviço</Label>
+          <Label htmlFor="servico-tipo-de-servico">Tipo de Serviço</Label>
           <Select
             value={formData.tipo_servico}
             onValueChange={(v) => setFormData({ ...formData, tipo_servico: v })}
             disabled={!podeSalvar}
           >
-            <SelectTrigger data-action="selecionar-tipo-servico">
+            <SelectTrigger data-action="selecionar-tipo-servico" id="servico-tipo-de-servico">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -159,13 +159,13 @@ export default function ServicoForm({
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>Unidade de Cobrança</Label>
+          <Label htmlFor="servico-unidade-de-cobranca">Unidade de Cobrança</Label>
           <Select
             value={formData.unidade}
             onValueChange={(v) => setFormData({ ...formData, unidade: v })}
             disabled={!podeSalvar}
           >
-            <SelectTrigger data-action="selecionar-unidade-servico">
+            <SelectTrigger data-action="selecionar-unidade-servico" id="servico-unidade-de-cobranca">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -178,9 +178,9 @@ export default function ServicoForm({
         </div>
 
         <div>
-          <Label>Preço do Serviço *</Label>
-          <Input
-            type="number"
+          <Label htmlFor="servico-preco-do-servico">Preço do Serviço *</Label>
+          <Input id="servico-preco-do-servico"
+            type="number" inputMode="decimal"
             step="0.01"
             value={formData.preco_servico}
             onChange={(e) => setFormData({ ...formData, preco_servico: parseFloat(e.target.value) || 0 })}
@@ -191,8 +191,8 @@ export default function ServicoForm({
       </div>
 
       <div>
-        <Label>Observações</Label>
-        <Textarea
+        <Label htmlFor="servico-observacoes">Observações</Label>
+        <Textarea id="servico-observacoes"
           value={formData.observacoes}
           onChange={(e) => setFormData({ ...formData, observacoes: e.target.value })}
           rows={3}
@@ -210,7 +210,7 @@ export default function ServicoForm({
           data-permission="Cadastros.Servico.alterarStatus"
           data-action="alternar-status-servico"
           data-sensitive="true"
-        />
+          aria-label="Serviço Ativo" />
       </div>
 
       <div className="flex justify-end gap-3 pt-4 border-t border-sky-100">

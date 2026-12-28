@@ -123,7 +123,7 @@ const corporateCountEdits = [
     "  });\n\n  const { data: clientes = [] } = useQuery({\n    queryKey: ['clientes-dashboard', grupoAtual?.id],\n    queryFn: () => estaNoGrupo\n      ? base44.entities.Cliente.filter({ group_id: grupoAtual?.id }, '-created_date', 9999)\n      : base44.entities.Cliente.list('-created_date', 9999),\n  });\n\n  const { data: totalClientes = 0 } = useQuery({\n    queryKey: ['clientes-count-corp', grupoAtual?.id],\n    queryFn: async () => {\n      try {\n        const response = await base44.functions.invoke('countEntities', {\n          entityName: 'Cliente',\n          filter: estaNoGrupo ? { group_id: grupoAtual?.id } : {}\n        });\n        return response.data?.count || clientes.length;\n      } catch {\n        return clientes.length;\n      }\n    },\n    staleTime: 60000,\n    retry: 1\n  });\n\n"
   ],
   [
-    "  });\n\n  const { data: produtos = [], isError: erroProdutos, isPending: carregandoProdutos } = useQuery({\n    queryKey: ['produtos-dashboard', grupoAtual?.id],\n    queryFn: () => estaNoGrupo\n",
+    "  });\n\n  const { data: produtos = [], isError: erroProdutos, isPending: carregandoProdutos } = useQuery({\n    queryKey: ['produtos-dashboard', grupoAtual?.id],\n    enabled: !isHttpBackendMode,\n    queryFn: () => estaNoGrupo\n",
     "  });\n\n  const { data: produtos = [] } = useQuery({\n    queryKey: ['produtos-dashboard', grupoAtual?.id],\n    queryFn: () => estaNoGrupo\n"
   ],
   [

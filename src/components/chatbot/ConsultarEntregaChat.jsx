@@ -103,7 +103,7 @@ export default function ConsultarEntregaChat({ clienteId, conversa }) {
         <CardContent className="p-4">
           <div className="flex items-center gap-3">
             <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-blue-600" />
-            <span className="text-sm text-slate-600">Carregando entregas...</span>
+            <span className="text-sm text-slate-600" role="status" aria-live="polite" aria-busy="true">Carregando entregas...</span>
           </div>
         </CardContent>
       </Card>
@@ -134,7 +134,7 @@ export default function ConsultarEntregaChat({ clienteId, conversa }) {
           <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
             <AlertCircle className="w-4 h-4 mt-0.5" />
             <span>
-              Selecione grupo/empresa e confirme permissao de entregas ou atendimento para consultar rastreamento.
+              Selecione grupo/empresa e confirme permissão de entregas ou atendimento para consultar rastreamento.
             </span>
           </div>
         )}
@@ -142,7 +142,7 @@ export default function ConsultarEntregaChat({ clienteId, conversa }) {
         {entregas.length === 0 && entregasRecentes.length === 0 ? (
           <div className="text-center py-6 text-slate-400">
             <Truck className="w-10 h-10 mx-auto mb-2 opacity-30" />
-            <p className="text-sm">Nenhuma entrega encontrada</p>
+            <p className="text-sm" role="status" aria-live="polite">Nenhuma entrega encontrada</p>
           </div>
         ) : (
           <>

@@ -8,7 +8,7 @@ import { AlertTriangle, X, ChevronRight, Package, DollarSign, ShoppingCart, Zap,
 
 const ALERT_CONFIG = {
   estoque: { icon: Package, color: "text-red-700", bg: "bg-red-50 border-red-200", label: "Estoque crítico" },
-  inadimplencia: { icon: DollarSign, color: "text-orange-700", bg: "bg-orange-50 border-orange-200", label: "Inadimplência" },
+  inadimplência: { icon: DollarSign, color: "text-orange-700", bg: "bg-orange-50 border-orange-200", label: "Inadimplência" },
   pedidos: { icon: ShoppingCart, color: "text-amber-800", bg: "bg-amber-50 border-amber-200", label: "Pedidos aguardando" },
   anomalia: { icon: Zap, color: "text-purple-700", bg: "bg-purple-50 border-purple-200", label: "Anomalia financeira" },
 };
@@ -127,11 +127,11 @@ export default function DashboardAlertsBar(/** @type {any} */ {
       action: "Dashboard.alerta.estoque-critico",
     },
     canSeeFinanceiro && Number.isFinite(inadN) && inadN >= 10 && {
-      type: "inadimplencia",
+      type: "inadimplência",
       message: `Inadimplência em ${inadN}% — atenção`,
-      to: drillDownUrls.inadimplencia || "/Relatorios?tab=financeiro",
+      to: drillDownUrls.inadimplência || "/Relatorios?tab=financeiro",
       permission: "Financeiro.visualizar",
-      action: "Dashboard.alerta.inadimplencia",
+      action: "Dashboard.alerta.inadimplência",
     },
     canSeeComercial && Number.isFinite(pedN) && pedN > 0 && {
       type: "pedidos",

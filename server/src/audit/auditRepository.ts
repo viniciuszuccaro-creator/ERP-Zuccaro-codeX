@@ -73,6 +73,11 @@ export class InMemoryAuditRepository implements AuditRepository {
     this.entries.push({ ...entry });
   }
 
+  async appendBatch(entries: readonly AuditEntry[]): Promise<void> {
+    const pending = entries.map((entry) => ({ ...entry }));
+    this.entries.push(...pending);
+  }
+
   async listByEntity(entity: string, entityId: string, _executor?: DbQueryExecutor): Promise<AuditEntry[]> {
     return this.entries.filter((e) => e.entity === entity && e.entityId === entityId);
   }

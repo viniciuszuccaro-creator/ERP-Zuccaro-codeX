@@ -194,7 +194,7 @@ export default function GerenciadorTemplates() {
       {/* Header */}
       {(!contextoValido || !canViewTemplates) && (
         <div className="text-sm text-amber-800 bg-amber-50 border border-amber-200 rounded-md p-3">
-          Selecione grupo/empresa e confirme permissao para visualizar templates de atendimento.
+          Selecione grupo/empresa e confirme permissão para visualizar templates de atendimento.
         </div>
       )}
 
@@ -228,10 +228,15 @@ export default function GerenciadorTemplates() {
       <Card>
         <CardContent className="p-4">
           <Input
-            placeholder="Buscar templates por nome, categoria ou conteúdo..."
+            type="search"
+            autoComplete="off"
+            spellCheck={false}
+            aria-label="Buscar templates por nome, categoria ou conteúdo"
+            placeholder="Buscar templates por nome, categoria ou conteúdo…"
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
             className="w-full"
+            data-action="chatbot-gerenciador-templates-busca"
           />
         </CardContent>
       </Card>
@@ -255,8 +260,8 @@ export default function GerenciadorTemplates() {
                     data-action="GerenciadorTemplates.copiar"
                     data-permission="CRM.Atendimento.visualizar"
                     data-context-required="group-or-company"
-                  >
-                    <Copy className="w-4 h-4" />
+                   aria-label="Copiar">
+                    <Copy className="w-4 h-4"  aria-hidden />
                   </Button>
                   <Button
                     variant="ghost"
@@ -267,8 +272,8 @@ export default function GerenciadorTemplates() {
                     data-action="GerenciadorTemplates.editar"
                     data-permission="CRM.Atendimento.editar"
                     data-context-required="group-or-company"
-                  >
-                    <Edit2 className="w-4 h-4" />
+                   aria-label="Editar">
+                    <Edit2 className="w-4 h-4"  aria-hidden />
                   </Button>
                   <Button
                     variant="ghost"
@@ -284,8 +289,8 @@ export default function GerenciadorTemplates() {
                       }
                     }}
                     className="h-8 w-8 text-red-600 hover:text-red-700"
-                  >
-                    <Trash2 className="w-4 h-4" />
+                   aria-label="Excluir">
+                    <Trash2 className="w-4 h-4"  aria-hidden />
                   </Button>
                 </div>
               </div>
@@ -328,8 +333,8 @@ export default function GerenciadorTemplates() {
 
           <div className="space-y-4 py-4">
             <div>
-              <Label>Nome do Template</Label>
-              <Input
+              <Label htmlFor="gerenciadortemplat-nome-do-template">Nome do Template</Label>
+              <Input id="gerenciadortemplat-nome-do-template"
                 value={formData.nome}
                 onChange={(e) => setFormData({ ...formData, nome: e.target.value })}
                 placeholder="Ex: Saudação Padrão"
@@ -343,7 +348,7 @@ export default function GerenciadorTemplates() {
                 value={formData.categoria}
                 onChange={(e) => setFormData({ ...formData, categoria: e.target.value })}
                 className="mt-1 w-full px-3 py-2 border border-slate-300 rounded-md"
-              >
+               aria-label="Categoria do template">
                 {categorias.map(cat => (
                   <option key={cat} value={cat}>{cat}</option>
                 ))}
@@ -351,11 +356,11 @@ export default function GerenciadorTemplates() {
             </div>
 
             <div>
-              <Label>Conteúdo da Mensagem</Label>
-              <Textarea
+              <Label htmlFor="gerenciadortemplat-conteudo-da-mensagem">Conteúdo da Mensagem</Label>
+              <Textarea id="gerenciadortemplat-conteudo-da-mensagem"
                 value={formData.conteudo}
                 onChange={(e) => setFormData({ ...formData, conteudo: e.target.value })}
-                placeholder="Digite o template aqui... Use {{variavel}} para campos dinâmicos"
+                placeholder="Digite o template aqui… Use {{variavel}} para campos dinâmicos"
                 className="mt-1 h-32"
               />
               <p className="text-xs text-slate-500 mt-1">

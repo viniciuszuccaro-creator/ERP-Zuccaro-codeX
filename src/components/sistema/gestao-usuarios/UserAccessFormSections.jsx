@@ -53,8 +53,8 @@ export default function UserAccessFormSections({ usuario, formData, setFormData,
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
       <div>
-      <Label>Cargo</Label>
-      <Input
+      <Label htmlFor="useraccessformsect-cargo">Cargo</Label>
+      <Input id="useraccessformsect-cargo"
       value={formData.cargo}
       disabled={controlesDesabilitados}
       onChange={(e) => setFormData({ ...formData, cargo: sanitizeText(e.target.value, 120) })}
@@ -65,8 +65,8 @@ export default function UserAccessFormSections({ usuario, formData, setFormData,
       />
       </div>
       <div>
-      <Label>Departamento</Label>
-      <Input
+      <Label htmlFor="useraccessformsect-departamento">Departamento</Label>
+      <Input id="useraccessformsect-departamento"
       value={formData.departamento}
       disabled={controlesDesabilitados}
       onChange={(e) => setFormData({ ...formData, departamento: sanitizeText(e.target.value, 120) })}
@@ -77,8 +77,8 @@ export default function UserAccessFormSections({ usuario, formData, setFormData,
       />
       </div>
       <div>
-      <Label>Telefone</Label>
-      <Input
+      <Label htmlFor="useraccessformsect-telefone">Telefone</Label>
+      <Input id="useraccessformsect-telefone"
       value={formData.telefone}
       disabled={controlesDesabilitados}
       onChange={(e) => setFormData({ ...formData, telefone: sanitizePhone(e.target.value) })}
@@ -96,7 +96,7 @@ export default function UserAccessFormSections({ usuario, formData, setFormData,
       data-permission="Sistema.Controle de Acesso.editar"
       data-action="RBAC.Usuario.2fa"
       data-sensitive="true"
-      />
+      aria-label="Autenticação 2FA" />
       <Label className="cursor-pointer flex items-center gap-2">
       <Fingerprint className="w-4 h-4 text-green-600" />
       Autenticação 2FA
@@ -110,17 +110,17 @@ export default function UserAccessFormSections({ usuario, formData, setFormData,
       data-permission="Sistema.Controle de Acesso.editar"
       data-action="RBAC.Usuario.piloto"
       data-sensitive="true"
-      />
-      <Label className="cursor-pointer">Usuario piloto</Label>
+      aria-label="Usuário piloto" />
+      <Label className="cursor-pointer">Usuário piloto</Label>
       </div>
       <div>
-      <Label>Papel no piloto</Label>
+      <Label htmlFor="useraccessformse-papel-no-piloto">Papel no piloto</Label>
       <Select
       value={formData.papel_piloto || ''}
       disabled={controlesDesabilitados || !formData.usuario_piloto}
       onValueChange={(v) => setFormData({ ...formData, papel_piloto: v })}
       >
-      <SelectTrigger className="mt-1" data-action="RBAC.Usuario.papel_piloto">
+      <SelectTrigger className="mt-1" data-action="RBAC.Usuario.papel_piloto" id="useraccessformse-papel-no-piloto">
       <SelectValue placeholder="Selecione o papel" />
       </SelectTrigger>
       <SelectContent>
@@ -143,13 +143,13 @@ export default function UserAccessFormSections({ usuario, formData, setFormData,
       </CardTitle>
       </CardHeader>
       <CardContent className="p-4">
-      <Label>Perfil de Acesso *</Label>
+      <Label htmlFor="useraccessformse-perfil-de-acesso">Perfil de Acesso *</Label>
       <Select
       value={formData.perfil_acesso_id}
       disabled={controlesDesabilitados}
       onValueChange={(v) => setFormData({ ...formData, perfil_acesso_id: v })}
       >
-      <SelectTrigger className="mt-1" data-permission="Sistema.Controle de Acesso.editar" data-action="RBAC.Usuario.perfil" data-sensitive="true">
+      <SelectTrigger className="mt-1" data-permission="Sistema.Controle de Acesso.editar" data-action="RBAC.Usuario.perfil" data-sensitive="true" id="useraccessformse-perfil-de-acesso">
       <SelectValue placeholder="Selecionar perfil" />
       </SelectTrigger>
       <SelectContent>
@@ -179,13 +179,13 @@ export default function UserAccessFormSections({ usuario, formData, setFormData,
       </CardHeader>
       <CardContent className="p-4 space-y-3">
       <div>
-      <Label>Tipo de acesso</Label>
+      <Label htmlFor="useraccessformse-tipo-de-acesso">Tipo de acesso</Label>
       <Select
       value={formData.nivel_acesso_contexto}
       disabled={controlesDesabilitados}
       onValueChange={(v) => setFormData({ ...formData, nivel_acesso_contexto: v })}
       >
-      <SelectTrigger className="mt-1" data-permission="Sistema.Controle de Acesso.editar" data-action="RBAC.Usuario.escopoAcesso" data-context-required="group-or-company" data-sensitive="true">
+      <SelectTrigger className="mt-1" data-permission="Sistema.Controle de Acesso.editar" data-action="RBAC.Usuario.escopoAcesso" data-context-required="group-or-company" data-sensitive="true" id="useraccessformse-tipo-de-acesso">
       <SelectValue />
       </SelectTrigger>
       <SelectContent>
@@ -230,6 +230,7 @@ export default function UserAccessFormSections({ usuario, formData, setFormData,
       data-action={`RBAC.Usuario.empresa.${empresa.id}`}
       data-context-required="group-or-company"
       data-sensitive="true"
+      aria-label={empresa.nome_fantasia || empresa.razao_social || `Empresa ${empresa.id}`}
       />
       <div className="flex-1">
       <p className="font-medium text-sm">{empresa.nome_fantasia || empresa.razao_social}</p>
@@ -275,13 +276,14 @@ export default function UserAccessFormSections({ usuario, formData, setFormData,
       data-permission="Sistema.Controle de Acesso.editar"
       data-action="RBAC.Usuario.restricao.proprios"
       data-sensitive="true"
+      aria-label="Visualizar apenas próprios registros"
       />
       </div>
 
       <div>
-      <Label>Limite de Aprovação (R$)</Label>
-      <Input
-      type="number"
+      <Label htmlFor="useraccessformsect-limite-de-aprovacao-r">Limite de Aprovação (R$)</Label>
+      <Input id="useraccessformsect-limite-de-aprovacao-r"
+      type="number" inputMode="numeric"
       value={formData.restricoes_adicionais?.limite_aprovacao_valor || 0}
       disabled={controlesDesabilitados}
       onChange={(e) => setFormData({
@@ -301,13 +303,13 @@ export default function UserAccessFormSections({ usuario, formData, setFormData,
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
       <div>
-      <Label>Setores permitidos</Label>
-      <Input
+      <Label htmlFor="useraccessformsect-setores-permitidos">Setores permitidos</Label>
+      <Input id="useraccessformsect-setores-permitidos"
       value={(formData.restricoes_adicionais?.departamentos_permitidos || []).join(", ")}
       disabled={controlesDesabilitados}
       onChange={(e) => setRestricaoLista("departamentos_permitidos", e.target.value)}
       className="mt-1"
-      placeholder="Comercial, Financeiro, Producao"
+      placeholder="Comercial, Financeiro, Produção"
       data-permission="Sistema.Controle de Acesso.editar"
       data-action="RBAC.Usuario.setoresPermitidos"
       data-context-required="group-or-company"
@@ -315,8 +317,8 @@ export default function UserAccessFormSections({ usuario, formData, setFormData,
       />
       </div>
       <div>
-      <Label>Centros de custo permitidos</Label>
-      <Input
+      <Label htmlFor="useraccessformsect-centros-de-custo-permitidos">Centros de custo permitidos</Label>
+      <Input id="useraccessformsect-centros-de-custo-permitidos"
       value={(formData.restricoes_adicionais?.centros_custo_permitidos || []).join(", ")}
       disabled={controlesDesabilitados}
       onChange={(e) => setRestricaoLista("centros_custo_permitidos", e.target.value)}

@@ -54,8 +54,8 @@ export default function IconeAcessoColaborador({ colaborador, variant = "default
         size="icon"
         onClick={() => setPainelAberto(true)}
         title="Ver detalhes do colaborador"
-      >
-        <Eye className="w-4 h-4" />
+       aria-label="Ver detalhes do colaborador">
+        <Eye className="w-4 h-4"  aria-hidden />
       </Button>
       <PainelDinamicoColaborador
         colaborador={colaborador}

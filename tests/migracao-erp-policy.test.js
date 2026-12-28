@@ -922,7 +922,7 @@ test('importadores existentes fazem staging e reconciliam', async () => {
   assert.match(planilha, /assertReconciliacaoMigracao/);
   assert.match(planilha, /confirmado: false/);
   assert.match(planilha, /contextoGrupoId/);
-  assert.match(planilha, /Auditoria obrigatoria falhou/);
+  assert.match(planilha, /Auditoria obrigat[óo]ria falhou/);
   assert.match(nfe, /stampMigracaoRecord/);
   assert.match(nfe, /assertReconciliacaoMigracao/);
   assert.match(nfe, /origem_migracao: 'nfe_xml'/);
@@ -948,11 +948,11 @@ test('importadores existentes fazem staging e reconciliam', async () => {
   assert.doesNotMatch(recebimento, /console\.warn\('Falha ao auditar importacao de NF-e:/);
   const botoes = await readFile(new URL('../src/components/cadastros/BotoesImportacaoProduto.jsx', import.meta.url), 'utf8');
   assert.match(botoes, /groupId && \(contexto === 'grupo' \|\| empresaId\)/);
-  assert.match(botoes, /Auditoria obrigatoria falhou/);
+  assert.match(botoes, /Auditoria obrigat[óo]ria falhou/);
   assert.doesNotMatch(botoes, /catch \(_\) \{\}/);
   const ocTab = await readFile(new URL('../src/components/compras/OrdensCompraTab.jsx', import.meta.url), 'utf8');
   assert.match(ocTab, /groupId && \(contexto === 'grupo' \|\| empresaId\)/);
-  assert.match(ocTab, /Auditoria obrigatoria falhou para ordem de compra/);
+  assert.match(ocTab, /Auditoria obrigatória falhou para ordem de compra/);
   assert.doesNotMatch(ocTab, /console\.warn\('Falha ao auditar ordem de compra:/);
   const ocForm = await readFile(new URL('../src/components/compras/RecebimentoOCForm.jsx', import.meta.url), 'utf8');
   assert.match(ocForm, /groupId && \(contexto === 'grupo' \|\| empresaId\)/);
@@ -967,7 +967,7 @@ test('importadores existentes fazem staging e reconciliam', async () => {
   ]) {
     const src = await readFile(new URL(`../src/components/compras/${name}`, import.meta.url), 'utf8');
     assert.match(src, /groupId && \(contexto === 'grupo' \|\| empresaId\)/, name);
-    assert.match(src, /Auditoria obrigatoria falhou/, name);
+    assert.match(src, /Auditoria obrigat[óo]ria falhou/, name);
     assert.doesNotMatch(src, /Boolean\(groupId \|\| empresaId\)/, name);
     assert.doesNotMatch(src, /console\.warn\('Falha ao auditar/, name);
   }

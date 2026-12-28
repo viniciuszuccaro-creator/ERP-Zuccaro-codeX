@@ -257,13 +257,13 @@ export default function LogisticaReversa({ entrega, onConcluido }) {
       <CardContent className="p-6 space-y-4">
         {(!contextoValido || !canProcess) && (
           <div className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
-            {!contextoValido ? "Selecione grupo/empresa e entrega para processar logistica reversa." : "Seu perfil nao tem permissao para processar logistica reversa."}
+            {!contextoValido ? "Selecione grupo/empresa e entrega para processar logistica reversa." : "Seu perfil não tem permissão para processar logistica reversa."}
           </div>
         )}
         <div>
-          <Label>Motivo da Recusa</Label>
+          <Label htmlFor="logisticareversa-motivo-da-recusa">Motivo da Recusa</Label>
           <Select value={motivo} onValueChange={setMotivo} disabled={!contextoValido || !canProcess || processarDevolucaoMutation.isPending}>
-            <SelectTrigger className="mt-1" data-testid="logistica-reversa-motivo" data-action="Entrega.logisticaReversa.motivo"><SelectValue placeholder="Selecione o motivo..." /></SelectTrigger>
+            <SelectTrigger className="mt-1" data-testid="logistica-reversa-motivo" data-action="Entrega.logisticaReversa.motivo" id="logisticareversa-motivo-da-recusa"><SelectValue placeholder="Selecione o motivo…" /></SelectTrigger>
             <SelectContent>
               <SelectItem value="Recusa de Recebimento">Recusa de Recebimento</SelectItem>
               <SelectItem value="Produto Danificado">Produto Danificado</SelectItem>
@@ -275,14 +275,14 @@ export default function LogisticaReversa({ entrega, onConcluido }) {
         </div>
 
         <div>
-          <Label>Detalhes</Label>
-          <Textarea value={detalhes} onChange={(e) => setDetalhes(e.target.value)} placeholder="Descreva o que aconteceu..." rows={3} className="mt-1" disabled={!contextoValido || !canProcess || processarDevolucaoMutation.isPending} data-testid="logistica-reversa-detalhes" />
+          <Label htmlFor="logisticareversa-detalhes">Detalhes</Label>
+          <Textarea id="logisticareversa-detalhes" value={detalhes} onChange={(e) => setDetalhes(e.target.value)} placeholder="Descreva o que aconteceu…" rows={3} className="mt-1" disabled={!contextoValido || !canProcess || processarDevolucaoMutation.isPending} data-testid="logistica-reversa-detalhes" />
         </div>
 
         <div>
-          <Label>Ação a Tomar</Label>
+          <Label htmlFor="logisticareversa-acao-a-tomar">Ação a Tomar</Label>
           <Select value={acao} onValueChange={setAcao} disabled={!contextoValido || !canProcess || processarDevolucaoMutation.isPending}>
-            <SelectTrigger className="mt-1" data-testid="logistica-reversa-acao" data-action="Entrega.logisticaReversa.acao"><SelectValue placeholder="Selecione a ação..." /></SelectTrigger>
+            <SelectTrigger className="mt-1" data-testid="logistica-reversa-acao" data-action="Entrega.logisticaReversa.acao" id="logisticareversa-acao-a-tomar"><SelectValue placeholder="Selecione a ação…" /></SelectTrigger>
             <SelectContent>
               <SelectItem value="devolver_estoque">Devolver ao Estoque</SelectItem>
               <SelectItem value="descartar">Descartar (Refugo)</SelectItem>

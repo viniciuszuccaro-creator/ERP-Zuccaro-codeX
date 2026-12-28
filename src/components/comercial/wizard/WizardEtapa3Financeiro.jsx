@@ -36,13 +36,13 @@ export default function WizardEtapa3Financeiro({ dados, onChange }) {
         </CardHeader>
         <CardContent className="p-4 space-y-4">
           <div>
-            <Label>Forma de Pagamento *</Label>
+            <Label htmlFor="wizardetapa3fina-forma-de-pagamento">Forma de Pagamento *</Label>
             <Select
               value={dados.forma_pagamento || ''}
               onValueChange={(value) => onChange({ forma_pagamento: value })}
             >
-              <SelectTrigger>
-                <SelectValue placeholder="Selecione..." />
+              <SelectTrigger id="wizardetapa3fina-forma-de-pagamento">
+                <SelectValue placeholder="Selecione…" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="À Vista">À Vista</SelectItem>
@@ -57,13 +57,13 @@ export default function WizardEtapa3Financeiro({ dados, onChange }) {
           </div>
 
           <div>
-            <Label>Condição de Pagamento *</Label>
+            <Label htmlFor="wizardetapa3fina-condicao-de-pagamento">Condição de Pagamento *</Label>
             <Select
               value={dados.condicao_pagamento || ''}
               onValueChange={(value) => onChange({ condicao_pagamento: value })}
             >
-              <SelectTrigger>
-                <SelectValue placeholder="Selecione..." />
+              <SelectTrigger id="wizardetapa3fina-condicao-de-pagamento">
+                <SelectValue placeholder="Selecione…" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="À Vista">À Vista</SelectItem>
@@ -78,9 +78,9 @@ export default function WizardEtapa3Financeiro({ dados, onChange }) {
           </div>
 
           <div>
-            <Label>Valor do Frete</Label>
-            <Input
-              type="number"
+            <Label htmlFor="wizardetapa3financ-valor-do-frete">Valor do Frete</Label>
+            <Input id="wizardetapa3financ-valor-do-frete"
+              type="number" inputMode="decimal"
               step="0.01"
               value={dados.valor_frete || 0}
               onChange={(e) => onChange({ valor_frete: parseFloat(e.target.value) || 0 })}

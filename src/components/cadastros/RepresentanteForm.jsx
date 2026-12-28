@@ -49,7 +49,7 @@ export default function RepresentanteForm({ representante, item, data, initialDa
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!podeSalvarBound) {
-      alert(representanteBoundId ? 'Sem permissao para editar representantes.' : 'Sem permissao para criar representantes.');
+      alert(representanteBoundId ? 'Sem permissão para editar representantes.' : 'Sem permissão para criar representantes.');
       return;
     }
     if (!contextoValido) {
@@ -86,8 +86,8 @@ export default function RepresentanteForm({ representante, item, data, initialDa
         action="codigo-registro-representante"
       />
       <div>
-        <Label>Nome *</Label>
-        <Input
+        <Label htmlFor="representante-nome">Nome *</Label>
+        <Input id="representante-nome"
           value={formData.nome}
           onChange={(e) => setFormData({...formData, nome: e.target.value})}
           placeholder="Nome do representante"
@@ -100,8 +100,8 @@ export default function RepresentanteForm({ representante, item, data, initialDa
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>CPF/CNPJ</Label>
-          <Input
+          <Label htmlFor="representante-cpf-cnpj">CPF/CNPJ</Label>
+          <Input id="representante-cpf-cnpj"
             value={formData.cpf_cnpj}
             onChange={(e) => setFormData({...formData, cpf_cnpj: e.target.value})}
             disabled={!podeSalvarBound}
@@ -111,9 +111,9 @@ export default function RepresentanteForm({ representante, item, data, initialDa
           />
         </div>
         <div>
-          <Label>Tipo de Contrato</Label>
+          <Label htmlFor="representante-tipo-de-contrato">Tipo de Contrato</Label>
           <Select value={formData.tipo_contrato} onValueChange={(v) => setFormData({...formData, tipo_contrato: v})} disabled={!podeSalvarBound}>
-            <SelectTrigger data-permission="Cadastros.Representante.editar" data-action="editar-contrato-representante" data-sensitive>
+            <SelectTrigger data-permission="Cadastros.Representante.editar" data-action="editar-contrato-representante" data-sensitive id="representante-tipo-de-contrato">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -127,9 +127,9 @@ export default function RepresentanteForm({ representante, item, data, initialDa
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>E-mail</Label>
-          <Input
-            type="email"
+          <Label htmlFor="representante-e-mail">E-mail</Label>
+          <Input id="representante-e-mail"
+            type="email" autoComplete="email"
             value={formData.email}
             onChange={(e) => setFormData({...formData, email: e.target.value})}
             disabled={!podeSalvarBound}
@@ -139,8 +139,8 @@ export default function RepresentanteForm({ representante, item, data, initialDa
           />
         </div>
         <div>
-          <Label>WhatsApp</Label>
-          <Input
+          <Label htmlFor="representante-whatsapp">WhatsApp</Label>
+          <Input id="representante-whatsapp"
             value={formData.whatsapp}
             onChange={(e) => setFormData({...formData, whatsapp: e.target.value})}
             disabled={!podeSalvarBound}
@@ -152,9 +152,9 @@ export default function RepresentanteForm({ representante, item, data, initialDa
       </div>
 
       <div>
-        <Label>Comissao Padrao (%)</Label>
-        <Input
-          type="number"
+        <Label htmlFor="representante-comissao-padrao">Comissao Padrao (%)</Label>
+        <Input id="representante-comissao-padrao"
+          type="number" inputMode="decimal"
           step="0.01"
           value={formData.comissao_percentual}
           onChange={(e) => setFormData({...formData, comissao_percentual: parseFloat(e.target.value)})}
@@ -174,7 +174,7 @@ export default function RepresentanteForm({ representante, item, data, initialDa
           data-permission="Cadastros.Representante.editar"
           data-action="alternar-representante-ativo"
           data-sensitive
-        />
+          aria-label="Representante Ativo" />
       </div>
 
       <div className="flex justify-end gap-3 pt-4 border-t">

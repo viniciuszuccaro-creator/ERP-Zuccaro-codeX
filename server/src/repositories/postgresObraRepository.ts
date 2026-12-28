@@ -361,11 +361,13 @@ export class PostgresObraRepository implements ObraRepository {
     actorId: string | null | undefined,
     executor?: DbQueryExecutor,
   ) {
-    await this.exec(executor).query(
+    const result = await this.exec(executor).query(
       `UPDATE obra_locais SET ativo=true, updated_by=$4, updated_at=timezone('utc', now())
-       WHERE group_id=$1 AND obra_id=$2 AND cliente_local_id=$3 AND ativo=false`,
+       WHERE group_id=$1 AND obra_id=$2 AND cliente_local_id=$3 AND ativo=false
+       RETURNING id`,
       [scope.groupId, obraId, localId, actorId ?? null],
     );
+    if (!result.rows[0]) return null;
     return this.require(scope, obraId, executor);
   }
 

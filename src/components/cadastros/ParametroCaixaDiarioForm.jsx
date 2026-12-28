@@ -36,7 +36,7 @@ export default function ParametroCaixaDiarioForm({ parametro, onSubmit, windowMo
       return;
     }
     if (!podeSalvar) {
-      alert('Sem permissao para salvar parametros do caixa diario.');
+      alert('Sem permissão para salvar parâmetros do caixa diário.');
       return;
     }
     onSubmit({
@@ -79,7 +79,7 @@ export default function ParametroCaixaDiarioForm({ parametro, onSubmit, windowMo
                   data-permission="Cadastros.ParametroCaixaDiario.editar"
                   data-action="alternar-exigir-abertura-caixa"
                   data-sensitive
-                />
+                  aria-label="Exigir Abertura Caixa" />
               </div>
               <div className="flex items-center justify-between">
                 <Label className="text-sm">Exigir Fechamento Caixa</Label>
@@ -90,7 +90,7 @@ export default function ParametroCaixaDiarioForm({ parametro, onSubmit, windowMo
                   data-permission="Cadastros.ParametroCaixaDiario.editar"
                   data-action="alternar-exigir-fechamento-caixa"
                   data-sensitive
-                />
+                  aria-label="Exigir Fechamento Caixa" />
               </div>
               <div className="flex items-center justify-between">
                 <Label className="text-sm">Permitir Sangria</Label>
@@ -101,7 +101,7 @@ export default function ParametroCaixaDiarioForm({ parametro, onSubmit, windowMo
                   data-permission="Cadastros.ParametroCaixaDiario.editar"
                   data-action="alternar-permitir-sangria"
                   data-sensitive
-                />
+                  aria-label="Permitir Sangria" />
               </div>
               <div className="flex items-center justify-between">
                 <Label className="text-sm">Permitir Suprimento</Label>
@@ -112,15 +112,15 @@ export default function ParametroCaixaDiarioForm({ parametro, onSubmit, windowMo
                   data-permission="Cadastros.ParametroCaixaDiario.editar"
                   data-action="alternar-permitir-suprimento"
                   data-sensitive
-                />
+                  aria-label="Permitir Suprimento" />
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label>Valor Máximo Sangria (R$)</Label>
-                <Input
-                  type="number"
+                <Label htmlFor="parametrocaixadiar-valor-maximo-sangria-r">Valor Máximo Sangria (R$)</Label>
+                <Input id="parametrocaixadiar-valor-maximo-sangria-r"
+                  type="number" inputMode="decimal"
                   value={formData.valor_maximo_sangria}
                   onChange={(e) => setFormData({ ...formData, valor_maximo_sangria: parseFloat(e.target.value) })}
                   disabled={!podeSalvar}
@@ -130,9 +130,9 @@ export default function ParametroCaixaDiarioForm({ parametro, onSubmit, windowMo
                 />
               </div>
               <div>
-                <Label>Tolerância Divergência (R$)</Label>
-                <Input
-                  type="number"
+                <Label htmlFor="parametrocaixadiar-tolerancia-divergencia-r">Tolerância Divergência (R$)</Label>
+                <Input id="parametrocaixadiar-tolerancia-divergencia-r"
+                  type="number" inputMode="numeric"
                   value={formData.tolerancia_divergencia}
                   onChange={(e) => setFormData({ ...formData, tolerancia_divergencia: parseFloat(e.target.value) })}
                   disabled={!podeSalvar}

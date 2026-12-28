@@ -76,7 +76,7 @@ CONTEXTO DA CONVERSA:
 - EmpresaId: ${empresaId || 'sem-empresa'}
 - Canal: ${sanitizePromptText(conversa.canal, 80)}
 - Sentimento detectado: ${sanitizePromptText(conversa.sentimento_geral || 'Neutro', 80)}
-- Intent principal: ${sanitizePromptText(conversa.intent_principal || 'nao identificado', 120)}
+- Intent principal: ${sanitizePromptText(conversa.intent_principal || 'não identificado', 120)}
 - Status: ${sanitizePromptText(conversa.status, 80)}
 
 Gere 3 respostas curtas e profissionais que o atendente pode usar.
@@ -235,7 +235,7 @@ Também sugira 2 ações que o atendente deve considerar.`,
                 >
                   <div className="flex items-start justify-between gap-2">
                     <p className="text-xs text-slate-700 flex-1">{resp.texto}</p>
-                    <button className="opacity-0 group-hover:opacity-100 transition-opacity">
+                    <button className="opacity-0 group-hover:opacity-100 transition-opacity" aria-label="Copiar">
                       <Copy className="w-3 h-3 text-slate-400" />
                     </button>
                   </div>

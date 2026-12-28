@@ -49,7 +49,7 @@ export default function IAPrevisaoEntrega({ pedido, historico = [], windowMode =
     setCarregando(true);
     try {
       assertIaUiContext({ groupId, empresaId, scopeType });
-      if (!canExecutar) throw new Error("Sem permissao para calcular previsao de entrega.");
+      if (!canExecutar) throw new Error("Sem permissão para calcular previsao de entrega.");
       if (!pedido || pedido.id == null || pedido.id === '') throw new Error("Pedido com identidade obrigatorio para previsao.");
 
       const prompt = sanitizeIaPrompt(`Voce e um sistema de IA especializado em previsao de entregas logisticas.
@@ -84,10 +84,10 @@ Retorne apenas sugestao; nao execute alteracao no pedido.`);
       const validada = validarPrevisaoEntregaIA(resultado);
       iaResultScope.current = activeScope;
       setPrevisao(validada);
-      toast.success("Previsao sugerida pela IA (pedido nao alterado).");
+      toast.success("Previsão sugerida pela IA (pedido não alterado).");
     } catch (error) {
       if (!isCurrent()) return;
-      toast.error("Erro ao calcular previsao: " + (error?.message || error));
+      toast.error("Erro ao calcular previsão: " + (error?.message || error));
     } finally {
       activeScope.pending = false;
       if (isCurrent()) setCarregando(false);
@@ -108,7 +108,7 @@ Retorne apenas sugestao; nao execute alteracao no pedido.`);
     return (
       <Card className={`border-0 shadow-lg ${containerClass}`}>
         <CardContent className="p-4 text-sm text-slate-700">
-          Sem permissao para usar previsao de entrega com IA.
+          Sem permissão para usar previsao de entrega com IA.
         </CardContent>
       </Card>
     );

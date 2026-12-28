@@ -44,7 +44,7 @@ export default function SolicitarOrcamento() {
         if (Array.isArray(c) && c[0]) { empresaId = c[0].empresa_id || null; groupId = c[0].group_id || null; }
       } catch (error) {
         console.error('[SolicitarOrcamento] Falha ao resolver contexto do cliente', error);
-        throw new Error('Contexto do cliente indisponivel para solicitar orcamento.');
+        throw new Error('Contexto do cliente indisponível para solicitar orçamento.');
       }
       return await base44.entities.Oportunidade.create({
         titulo: data.titulo,
@@ -165,7 +165,7 @@ export default function SolicitarOrcamento() {
             </Label>
             <Textarea
               id="descricao"
-              placeholder="Descreva o que você precisa, quantidades estimadas, especificações técnicas..."
+              placeholder="Descreva o que você precisa, quantidades estimadas, especificações técnicas…"
               value={formData.descricao}
               onChange={(e) => setFormData({ ...formData, descricao: e.target.value })}
               rows={6}
@@ -178,7 +178,7 @@ export default function SolicitarOrcamento() {
               <Label htmlFor="valor_estimado">Valor Estimado (R$)</Label>
               <Input
                 id="valor_estimado"
-                type="number"
+                type="number" inputMode="decimal"
                 step="0.01"
                 placeholder="0,00"
                 value={formData.valor_estimado}
@@ -201,7 +201,7 @@ export default function SolicitarOrcamento() {
             <Label htmlFor="observacoes">Observações Adicionais</Label>
             <Textarea
               id="observacoes"
-              placeholder="Informações complementares..."
+              placeholder="Informações complementares…"
               value={formData.observacoes}
               onChange={(e) => setFormData({ ...formData, observacoes: e.target.value })}
               rows={3}

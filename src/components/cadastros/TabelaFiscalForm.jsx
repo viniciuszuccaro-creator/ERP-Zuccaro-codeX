@@ -223,7 +223,7 @@ Seja preciso e cite a legislação aplicável.`,
           )}
 
           <Tabs value={abaAtiva} onValueChange={setAbaAtiva}>
-            <TabsList className="grid grid-cols-3 w-full">
+            <TabsList className="grid grid-cols-3 w-full" aria-label="Abas da tabela fiscal">
               <TabsTrigger value="configuracao">⚙️ Configuração</TabsTrigger>
               <TabsTrigger value="tributos">💰 Tributos</TabsTrigger>
               <TabsTrigger value="validacao">✅ Validação</TabsTrigger>
@@ -232,8 +232,8 @@ Seja preciso e cite a legislação aplicável.`,
             {/* ABA CONFIGURAÇÃO */}
             <TabsContent value="configuracao" className="space-y-4">
               <div>
-                <Label>Nome da Regra *</Label>
-                <Input
+                <Label htmlFor="tabelafiscal-nome-da-regra">Nome da Regra *</Label>
+                <Input id="tabelafiscal-nome-da-regra"
                   value={formData.nome_regra}
                   onChange={(e) => setFormData({ ...formData, nome_regra: e.target.value })}
                   placeholder="Ex: Venda Simples Nacional - Dentro do Estado"
@@ -243,12 +243,12 @@ Seja preciso e cite a legislação aplicável.`,
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label>Regime Tributário *</Label>
+                  <Label htmlFor="tabelafiscal-regime-tributario">Regime Tributário *</Label>
                   <Select
                     value={formData.regime_tributario}
                     onValueChange={(value) => setFormData({ ...formData, regime_tributario: value })}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger id="tabelafiscal-regime-tributario">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -260,12 +260,12 @@ Seja preciso e cite a legislação aplicável.`,
                 </div>
 
                 <div>
-                  <Label>Cenário de Operação *</Label>
+                  <Label htmlFor="tabelafiscal-cenario-de-operacao">Cenário de Operação *</Label>
                   <Select
                     value={formData.cenario_operacao}
                     onValueChange={(value) => setFormData({ ...formData, cenario_operacao: value })}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger id="tabelafiscal-cenario-de-operacao">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -284,8 +284,8 @@ Seja preciso e cite a legislação aplicável.`,
 
               <div className="grid grid-cols-3 gap-4">
                 <div>
-                  <Label>NCM</Label>
-                  <Input
+                  <Label htmlFor="tabelafiscal-ncm">NCM</Label>
+                  <Input id="tabelafiscal-ncm"
                     value={formData.ncm}
                     onChange={(e) => setFormData({ ...formData, ncm: e.target.value })}
                     placeholder="Ex: 72142000"
@@ -293,8 +293,8 @@ Seja preciso e cite a legislação aplicável.`,
                 </div>
 
                 <div>
-                  <Label>CFOP *</Label>
-                  <Input
+                  <Label htmlFor="tabelafiscal-cfop">CFOP *</Label>
+                  <Input id="tabelafiscal-cfop"
                     value={formData.cfop}
                     onChange={(e) => setFormData({ ...formData, cfop: e.target.value })}
                     placeholder="Ex: 5102"
@@ -303,12 +303,12 @@ Seja preciso e cite a legislação aplicável.`,
                 </div>
 
                 <div>
-                  <Label>Destino</Label>
+                  <Label htmlFor="tabelafiscal-destino">Destino</Label>
                   <Select
                     value={formData.destino_operacao}
                     onValueChange={(value) => setFormData({ ...formData, destino_operacao: value })}
                   >
-                    <SelectTrigger>
+                    <SelectTrigger id="tabelafiscal-destino">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -321,12 +321,12 @@ Seja preciso e cite a legislação aplicável.`,
               </div>
 
               <div>
-                <Label>Tipo de Cliente</Label>
+                <Label htmlFor="tabelafiscal-tipo-de-cliente">Tipo de Cliente</Label>
                 <Select
                   value={formData.tipo_cliente}
                   onValueChange={(value) => setFormData({ ...formData, tipo_cliente: value })}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger id="tabelafiscal-tipo-de-cliente">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -348,17 +348,17 @@ Seja preciso e cite a legislação aplicável.`,
                 <CardContent className="space-y-3">
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <Label className="text-xs">CST/CSOSN</Label>
-                      <Input
+                      <Label htmlFor="tabelafiscal-cst-csosn" className="text-xs">CST/CSOSN</Label>
+                      <Input id="tabelafiscal-cst-csosn"
                         value={formData.icms_cst_csosn}
                         onChange={(e) => setFormData({ ...formData, icms_cst_csosn: e.target.value })}
                         placeholder="Ex: 102"
                       />
                     </div>
                     <div>
-                      <Label className="text-xs">Alíquota (%)</Label>
-                      <Input
-                        type="number"
+                      <Label htmlFor="tabelafiscal-aliquota" className="text-xs">Alíquota (%)</Label>
+                      <Input id="tabelafiscal-aliquota"
+                        type="number" inputMode="decimal"
                         step="0.01"
                         value={formData.icms_aliquota}
                         onChange={(e) => setFormData({ ...formData, icms_aliquota: parseFloat(e.target.value) || 0 })}
@@ -368,18 +368,18 @@ Seja preciso e cite a legislação aplicável.`,
 
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <Label className="text-xs">Redução Base (%)</Label>
-                      <Input
-                        type="number"
+                      <Label htmlFor="tabelafiscal-reducao-base" className="text-xs">Redução Base (%)</Label>
+                      <Input id="tabelafiscal-reducao-base"
+                        type="number" inputMode="decimal"
                         step="0.01"
                         value={formData.icms_reducao_base}
                         onChange={(e) => setFormData({ ...formData, icms_reducao_base: parseFloat(e.target.value) || 0 })}
                       />
                     </div>
                     <div>
-                      <Label className="text-xs">MVA ST (%)</Label>
-                      <Input
-                        type="number"
+                      <Label htmlFor="tabelafiscal-mva-st" className="text-xs">MVA ST (%)</Label>
+                      <Input id="tabelafiscal-mva-st"
+                        type="number" inputMode="decimal"
                         step="0.01"
                         value={formData.icms_st_mva}
                         onChange={(e) => setFormData({ ...formData, icms_st_mva: parseFloat(e.target.value) || 0 })}
@@ -396,17 +396,17 @@ Seja preciso e cite a legislação aplicável.`,
                   </CardHeader>
                   <CardContent className="space-y-3">
                     <div>
-                      <Label className="text-xs">CST</Label>
-                      <Input
+                      <Label htmlFor="tabelafiscal-cst" className="text-xs">CST</Label>
+                      <Input id="tabelafiscal-cst"
                         value={formData.pis_cst}
                         onChange={(e) => setFormData({ ...formData, pis_cst: e.target.value })}
                         placeholder="Ex: 01"
                       />
                     </div>
                     <div>
-                      <Label className="text-xs">Alíquota (%)</Label>
-                      <Input
-                        type="number"
+                      <Label htmlFor="tabelafiscal-aliquota-2" className="text-xs">Alíquota (%)</Label>
+                      <Input id="tabelafiscal-aliquota-2"
+                        type="number" inputMode="decimal"
                         step="0.01"
                         value={formData.pis_aliquota}
                         onChange={(e) => setFormData({ ...formData, pis_aliquota: parseFloat(e.target.value) || 0 })}
@@ -421,17 +421,17 @@ Seja preciso e cite a legislação aplicável.`,
                   </CardHeader>
                   <CardContent className="space-y-3">
                     <div>
-                      <Label className="text-xs">CST</Label>
-                      <Input
+                      <Label htmlFor="tabelafiscal-cst-2" className="text-xs">CST</Label>
+                      <Input id="tabelafiscal-cst-2"
                         value={formData.cofins_cst}
                         onChange={(e) => setFormData({ ...formData, cofins_cst: e.target.value })}
                         placeholder="Ex: 01"
                       />
                     </div>
                     <div>
-                      <Label className="text-xs">Alíquota (%)</Label>
-                      <Input
-                        type="number"
+                      <Label htmlFor="tabelafiscal-aliquota-3" className="text-xs">Alíquota (%)</Label>
+                      <Input id="tabelafiscal-aliquota-3"
+                        type="number" inputMode="decimal"
                         step="0.01"
                         value={formData.cofins_aliquota}
                         onChange={(e) => setFormData({ ...formData, cofins_aliquota: parseFloat(e.target.value) || 0 })}
@@ -448,17 +448,17 @@ Seja preciso e cite a legislação aplicável.`,
                   </CardHeader>
                   <CardContent className="space-y-3">
                     <div>
-                      <Label className="text-xs">CST</Label>
-                      <Input
+                      <Label htmlFor="tabelafiscal-cst-3" className="text-xs">CST</Label>
+                      <Input id="tabelafiscal-cst-3"
                         value={formData.ipi_cst}
                         onChange={(e) => setFormData({ ...formData, ipi_cst: e.target.value })}
                         placeholder="Ex: 53"
                       />
                     </div>
                     <div>
-                      <Label className="text-xs">Alíquota (%)</Label>
-                      <Input
-                        type="number"
+                      <Label htmlFor="tabelafiscal-aliquota-4" className="text-xs">Alíquota (%)</Label>
+                      <Input id="tabelafiscal-aliquota-4"
+                        type="number" inputMode="decimal"
                         step="0.01"
                         value={formData.ipi_aliquota}
                         onChange={(e) => setFormData({ ...formData, ipi_aliquota: parseFloat(e.target.value) || 0 })}
@@ -473,18 +473,18 @@ Seja preciso e cite a legislação aplicável.`,
                   </CardHeader>
                   <CardContent className="space-y-3">
                     <div>
-                      <Label className="text-xs">FCP (%)</Label>
-                      <Input
-                        type="number"
+                      <Label htmlFor="tabelafiscal-fcp" className="text-xs">FCP (%)</Label>
+                      <Input id="tabelafiscal-fcp"
+                        type="number" inputMode="decimal"
                         step="0.01"
                         value={formData.fcp_aliquota}
                         onChange={(e) => setFormData({ ...formData, fcp_aliquota: parseFloat(e.target.value) || 0 })}
                       />
                     </div>
                     <div>
-                      <Label className="text-xs">DIFAL (%)</Label>
-                      <Input
-                        type="number"
+                      <Label htmlFor="tabelafiscal-difal" className="text-xs">DIFAL (%)</Label>
+                      <Input id="tabelafiscal-difal"
+                        type="number" inputMode="decimal"
                         step="0.01"
                         value={formData.diferencial_aliquota}
                         onChange={(e) => setFormData({ ...formData, diferencial_aliquota: parseFloat(e.target.value) || 0 })}
@@ -542,9 +542,9 @@ Seja preciso e cite a legislação aplicável.`,
 
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <Label className="text-xs">Prioridade</Label>
-                      <Input
-                        type="number"
+                      <Label htmlFor="tabelafiscal-prioridade" className="text-xs">Prioridade</Label>
+                      <Input id="tabelafiscal-prioridade"
+                        type="number" inputMode="numeric"
                         value={formData.prioridade}
                         onChange={(e) => setFormData({ ...formData, prioridade: parseInt(e.target.value) || 100 })}
                       />
@@ -552,12 +552,12 @@ Seja preciso e cite a legislação aplicável.`,
                     </div>
 
                     <div>
-                      <Label className="text-xs">Origem da Mercadoria</Label>
+                      <Label htmlFor="tabelafiscal-origem-da-mercadoria" className="text-xs">Origem da Mercadoria</Label>
                       <Select
                         value={formData.origem_mercadoria}
                         onValueChange={(value) => setFormData({ ...formData, origem_mercadoria: value })}
                       >
-                        <SelectTrigger>
+                        <SelectTrigger id="tabelafiscal-origem-da-mercadoria">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -570,11 +570,11 @@ Seja preciso e cite a legislação aplicável.`,
                   </div>
 
                   <div>
-                    <Label>Legislação Base</Label>
-                    <Textarea
+                    <Label htmlFor="tabelafiscal-legislacao-base">Legislação Base</Label>
+                    <Textarea id="tabelafiscal-legislacao-base"
                       value={formData.legislacao_base || ""}
                       onChange={(e) => setFormData({ ...formData, legislacao_base: e.target.value })}
-                      placeholder="Referência à legislação..."
+                      placeholder="Referência à legislação…"
                       rows={2}
                     />
                   </div>
@@ -592,7 +592,7 @@ Seja preciso e cite a legislação aplicável.`,
                 disabled={!podeSalvar}
                 data-permission="Cadastros.TabelaFiscal.alterarStatus"
                 data-sensitive="true"
-              />
+                aria-label="Regra Ativa" />
               <Label>Regra Ativa</Label>
             </div>
 

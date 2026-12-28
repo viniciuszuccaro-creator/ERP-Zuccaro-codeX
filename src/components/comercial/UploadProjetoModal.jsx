@@ -257,8 +257,7 @@ Retorne um JSON estruturado com todas as peças encontradas e um resumo do proje
                 <div className="flex items-center gap-3">
                   <Loader2 className="w-6 h-6 text-purple-600 animate-spin" />
                   <div className="flex-1">
-                    <p className="font-semibold text-purple-900 mb-1">
-                      Processando projeto com IA...
+                    <p className="font-semibold text-purple-900 mb-1" role="status" aria-live="polite" aria-busy="true">Processando projeto com IA...
                     </p>
                     <div className="w-full bg-purple-200 rounded-full h-2">
                       <div 

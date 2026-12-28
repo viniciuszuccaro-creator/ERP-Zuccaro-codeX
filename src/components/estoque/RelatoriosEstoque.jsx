@@ -45,7 +45,7 @@ export default function RelatoriosEstoque({ produtos, movimentacoes }) {
         data_hora: new Date().toISOString(),
       });
     } catch (error) {
-      console.warn('Falha ao auditar relatorios de estoque:', error);
+      console.warn('Falha ao auditar relatórios de estoque:', error);
     }
   };
 
@@ -166,7 +166,7 @@ export default function RelatoriosEstoque({ produtos, movimentacoes }) {
       return false;
     }
 
-    const confirmado = window.confirm(`Confirma exportar ${rows.length} linhas do relatorio de estoque (${tipo}) em ${String(formato).toUpperCase()}?`);
+    const confirmado = window.confirm(`Confirma exportar ${rows.length} linhas do relatório de estoque (${tipo}) em ${String(formato).toUpperCase()}?`);
     if (!confirmado) {
       await auditRelatorioEstoque({
         acao: 'RelatoriosEstoque.exportar_cancelado',
@@ -206,12 +206,12 @@ export default function RelatoriosEstoque({ produtos, movimentacoes }) {
       {(!contextoValido || !canViewRelatorios) && (
         <Card className="border-amber-300 bg-amber-50">
           <CardContent className="p-4 text-sm text-amber-900">
-            Selecione grupo ou empresa e confirme permissao para visualizar relatorios de estoque.
+            Selecione grupo ou empresa e confirme permissão para visualizar relatórios de estoque.
           </CardContent>
         </Card>
       )}
       <Tabs defaultValue="abc" className="w-full h-full" data-permission="Estoque.Relatorios.visualizar" data-context-required="group-or-company">
-        <TabsList className="bg-white border flex-wrap h-auto">
+        <TabsList className="bg-white border flex-wrap h-auto" aria-label="Abas de relatórios de estoque">
           <TabsTrigger value="abc" data-action="RelatoriosEstoque.tab_abc" data-permission="Estoque.Relatorios.visualizar" data-context-required="group-or-company">
             <TrendingUp className="w-4 h-4 mr-2" />
             Curva ABC
@@ -311,7 +311,7 @@ export default function RelatoriosEstoque({ produtos, movimentacoes }) {
               </div>
             </CardHeader>
             <CardContent className="p-0">
-              <Table>
+              <Table aria-label="Tabela de relatórios de estoque">
                 <TableHeader>
                   <TableRow className="bg-slate-50">
                     <TableHead>Classe</TableHead>
@@ -369,7 +369,7 @@ export default function RelatoriosEstoque({ produtos, movimentacoes }) {
               </div>
             </CardHeader>
             <CardContent className="p-0">
-              <Table>
+              <Table aria-label="Tabela de relatórios de estoque (2)">
                 <TableHeader>
                   <TableRow className="bg-slate-50">
                     <TableHead>Produto</TableHead>
@@ -435,7 +435,7 @@ export default function RelatoriosEstoque({ produtos, movimentacoes }) {
               </div>
             </CardHeader>
             <CardContent className="p-0">
-              <Table>
+              <Table aria-label="Tabela de relatórios de estoque (3)">
                 <TableHeader>
                   <TableRow className="bg-slate-50">
                     <TableHead>Produto</TableHead>
@@ -469,7 +469,7 @@ export default function RelatoriosEstoque({ produtos, movimentacoes }) {
               {itensParados.length === 0 && (
                 <div className="text-center py-12 text-slate-500">
                   <CheckCircle className="w-16 h-16 mx-auto mb-4 text-green-500 opacity-50" />
-                  <p className="text-green-700 font-semibold">Nenhum item parado!</p>
+                  <p className="text-green-700 font-semibold" role="status" aria-live="polite">Nenhum item parado!</p>
                   <p className="text-sm">Todo o estoque está em movimento</p>
                 </div>
               )}

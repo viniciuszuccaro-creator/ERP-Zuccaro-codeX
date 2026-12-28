@@ -110,7 +110,7 @@ export default function AppEntregasMotorista() {
     let drawing = false; let lastX = 0; let lastY = 0;
     const start = (x, y) => { drawing = true; lastX = x; lastY = y; };
     const move = (x, y) => { if (!drawing) return; ctx.strokeStyle = '#111'; ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(lastX, lastY); ctx.lineTo(x, y); ctx.stroke(); lastX = x; lastY = y; };
-    const end = () => { drawing = false; try { setAssinaturaBase64(canvas.toDataURL('image/png')); } catch (error) { console.error('[Entrega] Falha ao capturar assinatura.', error); toast.error('Nao foi possivel capturar a assinatura.'); } };
+    const end = () => { drawing = false; try { setAssinaturaBase64(canvas.toDataURL('image/png')); } catch (error) { console.error('[Entrega] Falha ao capturar assinatura.', error); toast.error('Não foi possível capturar a assinatura.'); } };
     const getPos = (e) => { if (e.touches?.[0]) { const rect = canvas.getBoundingClientRect(); return { x: e.touches[0].clientX - rect.left, y: e.touches[0].clientY - rect.top }; } const rect = canvas.getBoundingClientRect(); return { x: e.offsetX ?? 0, y: e.offsetY ?? 0 }; };
     const mdown = (e) => { const p = getPos(e); start(p.x, p.y); };
     const mmove = (e) => { const p = getPos(e); move(p.x, p.y); e.preventDefault(); };
@@ -187,7 +187,7 @@ export default function AppEntregasMotorista() {
         motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada',
         entregaId: entrega?.id,
       });
-      throw new Error('Contexto ou permissao obrigatoria para acao do motorista.');
+      throw new Error('Contexto ou permissão obrigatória para ação do motorista.');
     }
     const stampedPatch = {
       ...patch,
@@ -303,12 +303,12 @@ export default function AppEntregasMotorista() {
     try {
       if (!contextoValido || !canAgirEntrega) {
         await auditMotorista({ acao: 'Motorista.inicio.bloqueado', sucesso: false, motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada', entregaId: entrega?.id });
-        throw new Error('Contexto ou permissao obrigatoria para iniciar entrega.');
+        throw new Error('Contexto ou permissão obrigatória para iniciar entrega.');
       }
       const patch = buildInicioPatch({ entrega, user, localizacao, motoristas: motoristasCadastro });
       await aplicarPatchEntrega(entrega, patch, '🚚 Entrega iniciada!', 'Motorista.inicio', { keepOpen: true });
     } catch (error) {
-      toast.error(error?.message || 'Nao foi possivel iniciar a entrega');
+      toast.error(error?.message || 'Não foi possível iniciar a entrega');
     }
   };
 
@@ -336,7 +336,7 @@ export default function AppEntregasMotorista() {
           const reader = new FileReader();
           reader.onload = () => {
             setFotoComprovante(String(reader.result || ''));
-            toast.success('Foto salva offline (sera enviada no sync)');
+            toast.success('Foto salva offline (será enviada no sync)');
           };
           reader.onerror = () => toast.error('Falha ao ler foto offline');
           reader.readAsDataURL(file);
@@ -366,11 +366,11 @@ export default function AppEntregasMotorista() {
     let assinatura = assinaturaBase64;
     try {
       const canvas = document.getElementById('assinatura-canvas');
-      if (canvas && !(canvas instanceof HTMLCanvasElement)) throw new Error('Elemento de assinatura invalido.');
+      if (canvas && !(canvas instanceof HTMLCanvasElement)) throw new Error('Elemento de assinatura inválido.');
       if (canvas instanceof HTMLCanvasElement) assinatura = canvas.toDataURL('image/png');
     } catch (error) {
       console.error('[Entrega] Falha ao preparar assinatura.', error);
-      toast.error('Nao foi possivel preparar a assinatura da entrega.');
+      toast.error('Não foi possível preparar a assinatura da entrega.');
       return;
     }
 
@@ -428,7 +428,7 @@ export default function AppEntregasMotorista() {
         <Card className="w-full max-w-md border-amber-200 bg-amber-50">
           <CardContent className="p-6 space-y-2 text-sm text-amber-950">
             <p className="font-semibold">App Motorista bloqueado</p>
-            <p>Selecione grupo e empresa e garanta permissao de entrega/motorista.</p>
+            <p>Selecione grupo e empresa e garanta permissão de entrega/motorista.</p>
           </CardContent>
         </Card>
       </div>
@@ -482,7 +482,7 @@ export default function AppEntregasMotorista() {
             <AlertDescription className="text-sm text-amber-800">
               Sem conexão: você pode enviar sua localização por SMS para o centro de operações.
               <div className="mt-2 grid grid-cols-1 md:grid-cols-3 gap-2">
-                <Input placeholder="Número do gateway SMS (ex.: 28900)" value={smsNumero} onChange={(e)=>setSmsNumero(e.target.value)} />
+                <Input placeholder="Número do gateway SMS (ex.: 28900)" value={smsNumero} onChange={(e)=>setSmsNumero(e.target.value)} aria-label="Número do gateway SMS (ex.: 28900)" />
                 <Button variant="outline" onClick={()=>{
                   const lat = localizacao?.latitude?.toFixed(6) || 'LAT';
                   const lng = localizacao?.longitude?.toFixed(6) || 'LNG';
@@ -567,7 +567,7 @@ export default function AppEntregasMotorista() {
           {minhasEntregas.length === 0 && (
             <div className="text-center py-12">
               <Truck className="w-16 h-16 mx-auto mb-4 opacity-30" />
-              <p className="text-slate-500">Nenhuma entrega pendente</p>
+              <p className="text-slate-500" role="status" aria-live="polite">Nenhuma entrega pendente</p>
             </div>
           )}
         </div>
@@ -667,18 +667,18 @@ export default function AppEntregasMotorista() {
           </div>
 
           <div>
-            <Label>Nome de Quem Recebeu *</Label>
-            <Input
+            <Label htmlFor="appentregasmotoris-nome-de-quem-recebeu">Nome de Quem Recebeu *</Label>
+            <Input id="appentregasmotoris-nome-de-quem-recebeu"
               value={nomeRecebedor}
               onChange={(e) => setNomeRecebedor(e.target.value)}
-              placeholder="Nome completo..."
+              placeholder="Nome completo…"
               className="mt-1"
             />
           </div>
 
           <div>
-            <Label>CPF/RG (Opcional)</Label>
-            <Input
+            <Label htmlFor="appentregasmotoris-cpf-rg-opcional">CPF/RG (Opcional)</Label>
+            <Input id="appentregasmotoris-cpf-rg-opcional"
               value={documentoRecebedor}
               onChange={(e) => setDocumentoRecebedor(e.target.value)}
               placeholder="000.000.000-00"
@@ -695,9 +695,9 @@ export default function AppEntregasMotorista() {
           </div>
           {entregaParcial && (
             <div>
-              <Label>Quantidade entregue *</Label>
-              <Input
-                type="number"
+              <Label htmlFor="appentregasmotoris-quantidade-entregue">Quantidade entregue *</Label>
+              <Input id="appentregasmotoris-quantidade-entregue"
+                type="number" inputMode="numeric"
                 value={qtdParcial}
                 onChange={(e) => setQtdParcial(parseFloat(e.target.value) || 0)}
                 className="mt-1"
@@ -740,7 +740,7 @@ export default function AppEntregasMotorista() {
           <AlertDescription className="text-sm text-amber-800">
             Sem conexão: envie sua posição via SMS.
             <div className="mt-2 grid grid-cols-1 md:grid-cols-3 gap-2">
-              <Input placeholder="Número do gateway SMS" value={smsNumero} onChange={(e)=>setSmsNumero(e.target.value)} />
+              <Input placeholder="Número do gateway SMS" value={smsNumero} onChange={(e)=>setSmsNumero(e.target.value)} aria-label="Número do gateway SMS" />
               <Button variant="outline" onClick={()=>{
                 const lat = localizacao?.latitude?.toFixed(6) || 'LAT';
                 const lng = localizacao?.longitude?.toFixed(6) || 'LNG';
@@ -795,7 +795,7 @@ export default function AppEntregasMotorista() {
           </summary>
           <div className="p-4 pt-0 space-y-3">
             <label className="text-xs text-slate-600">Motivo</label>
-            <select className="w-full border rounded p-2" value={reversaMotivo} onChange={(e)=>setReversaMotivo(e.target.value)}>
+            <select className="w-full border rounded p-2" value={reversaMotivo} onChange={(e)=>setReversaMotivo(e.target.value)} aria-label="Motivo da logística reversa">
               <option>Recusa Total</option>
               <option>Recusa Parcial</option>
               <option>Avaria</option>
@@ -805,11 +805,11 @@ export default function AppEntregasMotorista() {
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="text-xs text-slate-600">Quantidade Devolvida</label>
-                <input type="number" className="w-full border rounded p-2" value={reversaQtd} onChange={(e)=>setReversaQtd(parseFloat(e.target.value)||0)} />
+                <input type="number" inputMode="numeric" className="w-full border rounded p-2" value={reversaQtd} onChange={(e)=>setReversaQtd(parseFloat(e.target.value)||0)} />
               </div>
               <div>
                 <label className="text-xs text-slate-600">Valor Devolvido (R$)</label>
-                <input type="number" step="0.01" className="w-full border rounded p-2" value={reversaValor} onChange={(e)=>setReversaValor(parseFloat(e.target.value)||0)} />
+                <input type="number" inputMode="decimal" step="0.01" className="w-full border rounded p-2" value={reversaValor} onChange={(e)=>setReversaValor(parseFloat(e.target.value)||0)} />
               </div>
             </div>
             <Button

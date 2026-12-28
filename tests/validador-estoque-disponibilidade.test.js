@@ -195,11 +195,14 @@ test('OrcamentosTab: convers√£o usa conversionStockOkFromAvailability (insufici√
   for (const submitting of [false, true]) {
     for (const conversionStockOk of [false, true]) {
       for (const data_entrega_solicitada of ['', '2027-01-31']) {
-        const actual = vm.runInNewContext(disabled[1], {
-          submitting, conversionStockOk, conversion: { data_entrega_solicitada },
-        });
-        assert.equal(actual, submitting || !conversionStockOk || !data_entrega_solicitada,
-          `envio=${submitting}, estoque=${conversionStockOk}, data=${Boolean(data_entrega_solicitada)}`);
+        for (const conversionValidation of [null, { ok: false }, { ok: true, carregando: true }, { ok: true }]) {
+          const actual = vm.runInNewContext(disabled[1], {
+            submitting, conversionStockOk, conversionValidation, conversion: { data_entrega_solicitada },
+          });
+          assert.equal(actual, submitting || !conversionValidation?.ok || Boolean(conversionValidation?.carregando)
+            || !conversionStockOk || !data_entrega_solicitada,
+          `envio=${submitting}, estoque=${conversionStockOk}, data=${Boolean(data_entrega_solicitada)}, painel=${JSON.stringify(conversionValidation)}`);
+        }
       }
     }
   }

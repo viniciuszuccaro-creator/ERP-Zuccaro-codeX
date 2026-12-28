@@ -132,7 +132,7 @@ export default function WizardPedido({ pedido, onSalvar, onCancelar, clientes })
             <CardTitle className="text-sm">Progresso Geral</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3">
-            <Progress value={progressoTotal} className="h-2" />
+            <Progress value={progressoTotal} className="h-2" aria-label="Progresso do assistente de pedido" />
             <p className="text-xs text-slate-600 text-center">
               {progressoTotal.toFixed(0)}% concluído
             </p>
@@ -182,7 +182,7 @@ export default function WizardPedido({ pedido, onSalvar, onCancelar, clientes })
                     <p className="text-xs text-slate-600 mt-1">{etapa.descricao}</p>
                     {!concluida && (
                       <div className="mt-2">
-                        <Progress value={progresso} className="h-1" />
+                        <Progress value={progresso} className="h-1" aria-label="Progresso do assistente de pedido (2)" />
                       </div>
                     )}
                   </div>

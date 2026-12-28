@@ -125,12 +125,12 @@ function CrmLegadoAdapterBlock({ clienteId, groupId, empresaId, actorId, session
           Abrir CRM
         </Button>
       </div>
-      {query.isLoading && <p className="text-xs text-slate-500">Carregando oportunidades do cliente…</p>}
+      {query.isLoading && <p className="text-xs text-slate-500" role="status" aria-live="polite" aria-busy="true">Carregando oportunidades do cliente…</p>}
       {query.isError && (
         <p className="text-xs text-red-700">Falha ao ler CRM legado (fonte Oportunidade). Tente novamente.</p>
       )}
       {!query.isLoading && !query.isError && rows.length === 0 && (
-        <p className="text-xs text-slate-500">Nenhuma oportunidade deste cliente no contexto atual.</p>
+        <p className="text-xs text-slate-500" role="status" aria-live="polite">Nenhuma oportunidade deste cliente no contexto atual.</p>
       )}
       {rows.map((row) => (
         <div key={row.id || row.titulo} className="text-sm flex items-center justify-between border-b last:border-0 py-1">
@@ -195,7 +195,7 @@ function BlockCard({ title, icon: Icon, block, blockKey, renderRow, onLoadMore, 
         </div>
       )}
       {status === 'ok' && rows.length === 0 && (
-        <p className="text-xs text-slate-500">Nenhum registro neste contexto.</p>
+        <p className="text-xs text-slate-500" role="status" aria-live="polite">Nenhum registro neste contexto.</p>
       )}
       {status === 'forbidden' && (
         <p className="text-xs text-amber-700">Sem permissão para este bloco.</p>
@@ -367,7 +367,7 @@ export default function CentralCliente360Panel({
   }
 
   if (query.isLoading && !query.data) {
-    return <p className="text-sm text-slate-500 mb-4">Carregando Central 360…</p>;
+    return <p className="text-sm text-slate-500 mb-4" role="status" aria-live="polite" aria-busy="true">Carregando Central 360…</p>;
   }
 
   if (query.isError) {

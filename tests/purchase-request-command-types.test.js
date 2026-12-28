@@ -1,3 +1,5 @@
+import {groundedPresentationRemainder} from './helpers/groundedPresentationRemainder.js';
+import {producerPresentationRemainder} from './helpers/producerPresentationRemainder.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -26,7 +28,9 @@ function payload(file,name){
   return form(file);
 }
 for(const [file,hash] of [[cot,'a47e21080cf561c2a9f9d20038519e90acfdc8cf11d2a4e5be4978f7341b64c9'],[sol,'aebd4dfc9c1fd5aaa78de56cba53cb10510cfe30c21d185e85d2defe25204b1a']])test(`${file}: full executable runtime unchanged`,()=>{
-  const emitted=ts.transpileModule(iaResponseValidationRemainder(file,fs.readFileSync(file,'utf8')),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext,jsx:ts.JsxEmit.React,removeComments:true}}).outputText;
+  const source=fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n');
+  const reviewed=file===sol?groundedPresentationRemainder('purchase',source):producerPresentationRemainder(file,source);
+  const emitted=ts.transpileModule(iaResponseValidationRemainder(file,reviewed),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext,jsx:ts.JsxEmit.React,removeComments:true}}).outputText;
   assert.equal(crypto.createHash('sha256').update(emitted).digest('hex'),hash);
 });
 test('six actual command parameters accept existing payloads and reject invalid types and missing fields',()=>{

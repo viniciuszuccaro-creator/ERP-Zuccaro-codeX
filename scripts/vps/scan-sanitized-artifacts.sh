@@ -10,7 +10,7 @@ echo "SANITIZE_SCAN_BEGIN utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 targets=(
   "$ROOT/docs/vps"
   "$ROOT/docs/TERMO_AUTORIZACAO_GATES_D_E_F.md"
-  "$ROOT/docs/HANDOFF_CURSOR_VPS_HML.md"
+  "$ROOT/docs/HANDOFF_ATUAL.md"
   "$ROOT/docs/PACOTE_AUTORIZACAO_GATES_D_E.md"
   "$ROOT/docs/CONTRATO_CURSOR_CODEX_VPS_CANARIO.md"
   "$ROOT/docs/GATE_C_RESULTADO_2026-09-24.md"

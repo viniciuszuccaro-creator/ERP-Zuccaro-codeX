@@ -190,12 +190,17 @@ export default function ItensRevendaTab({ formData, setFormData, onNext }) {
         <CardContent className="space-y-4">
           <div className="flex gap-3">
             <div className="flex-1 relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" aria-hidden />
               <Input
-                placeholder="Buscar produto por código ou nome..."
+                type="search"
+                autoComplete="off"
+                spellCheck={false}
+                aria-label="Buscar produto de revenda por código ou nome"
+                placeholder="Buscar produto por código ou nome…"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 className="pl-10"
+                data-action="comercial-itens-revenda-busca"
               />
             </div>
             <Button
@@ -261,9 +266,9 @@ export default function ItensRevendaTab({ formData, setFormData, onNext }) {
 
               <div className="grid grid-cols-4 gap-3">
                 <div>
-                  <Label className="text-xs">Quantidade</Label>
-                  <Input
-                    type="number"
+                  <Label htmlFor="itensrevenda-quantidade" className="text-xs">Quantidade</Label>
+                  <Input id="itensrevenda-quantidade"
+                    type="number" inputMode="decimal"
                     min="0.01"
                     step="0.01"
                     value={quantidade}
@@ -295,9 +300,9 @@ export default function ItensRevendaTab({ formData, setFormData, onNext }) {
                 </div>
 
                 <div>
-                  <Label className="text-xs">Desconto (%)</Label>
-                  <Input
-                    type="number"
+                  <Label htmlFor="itensrevenda-desconto" className="text-xs">Desconto (%)</Label>
+                  <Input id="itensrevenda-desconto"
+                    type="number" inputMode="decimal"
                     min="0"
                     max="100"
                     step="0.1"
@@ -307,8 +312,8 @@ export default function ItensRevendaTab({ formData, setFormData, onNext }) {
                 </div>
 
                 <div>
-                  <Label className="text-xs">Valor Total</Label>
-                  <Input
+                  <Label htmlFor="itensrevenda-valor-total" className="text-xs">Valor Total</Label>
+                  <Input id="itensrevenda-valor-total"
                     value={`R$ ${((produtoSelecionado.preco_venda * quantidade) * (1 - descontoItem / 100)).toFixed(2)}`}
                     disabled
                     className="font-bold text-green-600"
@@ -344,7 +349,7 @@ export default function ItensRevendaTab({ formData, setFormData, onNext }) {
         </CardHeader>
         <CardContent className="p-0">
           {formData.itens_revenda && formData.itens_revenda.length > 0 ? (
-            <Table>
+            <Table aria-label="Tabela Itens Revenda">
               <TableHeader>
                 <TableRow className="bg-slate-50">
                   <TableHead>SKU</TableHead>
@@ -397,8 +402,8 @@ export default function ItensRevendaTab({ formData, setFormData, onNext }) {
                         size="icon"
                         onClick={() => removerItem(index)}
                         className="text-red-600 hover:text-red-700"
-                      >
-                        <Trash2 className="w-4 h-4" />
+                       aria-label="Excluir">
+                        <Trash2 className="w-4 h-4"  aria-hidden />
                       </Button>
                     </TableCell>
                   </TableRow>
@@ -408,7 +413,7 @@ export default function ItensRevendaTab({ formData, setFormData, onNext }) {
           ) : (
             <div className="text-center py-12 text-slate-500">
               <Package className="w-16 h-16 mx-auto mb-4 opacity-30" />
-              <p>Nenhum item de revenda adicionado</p>
+              <p role="status" aria-live="polite">Nenhum item de revenda adicionado</p>
               <p className="text-sm mt-1">Use a busca acima para adicionar produtos</p>
             </div>
           )}

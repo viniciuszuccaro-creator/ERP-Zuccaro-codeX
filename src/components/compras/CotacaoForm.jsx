@@ -109,7 +109,7 @@ export default function CotacaoForm({ cotacao, onSubmit, windowMode = false }) {
         motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada',
         dados: { numero_cotacao: data.numero_cotacao, fornecedores: data.fornecedores_selecionados?.length || 0 }
       });
-      throw new Error(!contextoValido ? 'Selecione grupo e empresa antes de criar cotacao.' : 'Sem permissao para criar cotacao.');
+      throw new Error(!contextoValido ? 'Selecione grupo e empresa antes de criar cotacao.' : 'Sem permissão para criar cotacao.');
     }
 
     const payload = carimbarContexto({
@@ -150,8 +150,8 @@ export default function CotacaoForm({ cotacao, onSubmit, windowMode = false }) {
 
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label>Nº Cotação</Label>
-              <Input
+              <Label htmlFor="cotacao-no-cotacao">Nº Cotação</Label>
+              <Input id="cotacao-no-cotacao"
                 {...register('numero_cotacao')}
                 readOnly
                 className="bg-slate-50"
@@ -162,8 +162,8 @@ export default function CotacaoForm({ cotacao, onSubmit, windowMode = false }) {
             </div>
 
             <div>
-              <Label>Data Limite Resposta *</Label>
-              <Input
+              <Label htmlFor="cotacao-data-limite-resposta">Data Limite Resposta *</Label>
+              <Input id="cotacao-data-limite-resposta"
                 type="date"
                 {...register('data_limite_resposta')}
                 data-permission="Compras.Cotacao.criar"
@@ -174,8 +174,8 @@ export default function CotacaoForm({ cotacao, onSubmit, windowMode = false }) {
             </div>
 
             <div className="col-span-2">
-              <Label>Descrição da Cotação *</Label>
-              <Input
+              <Label htmlFor="cotacao-descricao-da-cotacao">Descrição da Cotação *</Label>
+              <Input id="cotacao-descricao-da-cotacao"
                 {...register('descricao')}
                 placeholder="Ex: Cotação de Bitolas - Lote Fevereiro"
                 data-permission="Compras.Cotacao.criar"
@@ -219,8 +219,7 @@ export default function CotacaoForm({ cotacao, onSubmit, windowMode = false }) {
                         <SelectTrigger
                           data-permission="Compras.Cotacao.criar"
                           data-action="Compras.CotacaoForm.itemProduto"
-                          data-context-required="group-and-company"
-                        >
+                          data-context-required="group-and-company" aria-label="Campo da cotação: Produto">
                           <SelectValue placeholder="Produto" />
                         </SelectTrigger>
                         <SelectContent>
@@ -236,14 +235,13 @@ export default function CotacaoForm({ cotacao, onSubmit, windowMode = false }) {
                 </div>
                 <div className="col-span-2">
                   <Input
-                    type="number"
+                    type="number" inputMode="numeric"
                     placeholder="Qtd"
                     {...register(`itens.${idx}.quantidade`, { valueAsNumber: true })}
                     data-permission="Compras.Cotacao.criar"
                     data-action="Compras.CotacaoForm.itemQuantidade"
                     data-context-required="group-and-company"
-                    data-sensitive="true"
-                  />
+                    data-sensitive="true" aria-label="Qtd" />
                   {errors.itens?.[idx]?.quantidade && <p className="text-red-600 text-xs mt-1">{errors.itens[idx].quantidade.message}</p>}
                 </div>
                 <div className="col-span-2">
@@ -255,8 +253,7 @@ export default function CotacaoForm({ cotacao, onSubmit, windowMode = false }) {
                         <SelectTrigger
                           data-permission="Compras.Cotacao.criar"
                           data-action="Compras.CotacaoForm.itemUnidade"
-                          data-context-required="group-and-company"
-                        >
+                          data-context-required="group-and-company" aria-label="Campo da cotação (2)">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -275,8 +272,7 @@ export default function CotacaoForm({ cotacao, onSubmit, windowMode = false }) {
                     {...register(`itens.${idx}.observacoes`)}
                     data-permission="Compras.Cotacao.criar"
                     data-action="Compras.CotacaoForm.itemObservacoes"
-                    data-context-required="group-and-company"
-                  />
+                    data-context-required="group-and-company" aria-label="Obs" />
                 </div>
                 <div className="col-span-1 flex items-center justify-center">
                   {fields.length > 1 && (
@@ -289,8 +285,8 @@ export default function CotacaoForm({ cotacao, onSubmit, windowMode = false }) {
                       data-permission="Compras.Cotacao.criar"
                       data-action="Compras.CotacaoForm.removerItem"
                       data-context-required="group-and-company"
-                    >
-                      <Trash2 className="w-4 h-4 text-red-600" />
+                     aria-label="Excluir">
+                      <Trash2 className="w-4 h-4 text-red-600"  aria-hidden />
                     </Button>
                   )}
                 </div>
@@ -313,7 +309,7 @@ export default function CotacaoForm({ cotacao, onSubmit, windowMode = false }) {
                     data-permission="Compras.Cotacao.criar"
                     data-action="Compras.CotacaoForm.selecionarFornecedor"
                     data-context-required="group-and-company"
-                  />
+                    aria-label={fornecedor.nome} />
                   <div className="flex-1">
                     <p className="font-medium text-sm">{fornecedor.nome}</p>
                     <Badge variant="outline" className="text-xs mt-1">
@@ -332,11 +328,11 @@ export default function CotacaoForm({ cotacao, onSubmit, windowMode = false }) {
           </div>
 
           <div>
-            <Label>Observações Gerais</Label>
-            <Textarea
+            <Label htmlFor="cotacao-observacoes-gerais">Observações Gerais</Label>
+            <Textarea id="cotacao-observacoes-gerais"
               {...register('observacoes_gerais')}
               rows={3}
-              placeholder="Condições especiais, prazos..."
+              placeholder="Condições especiais, prazos…"
               data-permission="Compras.Cotacao.criar"
               data-action="Compras.CotacaoForm.observacoesGerais"
               data-context-required="group-and-company"

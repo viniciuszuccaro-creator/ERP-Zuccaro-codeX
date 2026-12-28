@@ -807,14 +807,14 @@ function Agenda() {
           <div className="flex flex-col sm:flex-row justify-between gap-4">
             <div className="flex items-center gap-3">
               <div className="flex items-center gap-2">
-                <Button variant="outline" size="icon" onClick={navegarAnterior}>
-                  <ChevronLeft className="w-4 h-4" />
+                <Button variant="outline" size="icon" onClick={navegarAnterior} aria-label="Período anterior da agenda">
+                  <ChevronLeft className="w-4 h-4" aria-hidden />
                 </Button>
-                <Button variant="outline" onClick={irParaHoje}>
+                <Button variant="outline" onClick={irParaHoje} aria-label="Ir para hoje na agenda">
                   Hoje
                 </Button>
-                <Button variant="outline" size="icon" onClick={navegarProximo}>
-                  <ChevronRight className="w-4 h-4" />
+                <Button variant="outline" size="icon" onClick={navegarProximo} aria-label="Próximo período da agenda">
+                  <ChevronRight className="w-4 h-4" aria-hidden />
                 </Button>
               </div>
               <h2 className="text-xl font-semibold">{getTituloCalendario()}</h2>
@@ -822,8 +822,8 @@ function Agenda() {
 
             <div className="flex items-center gap-3">
               <Select value={filtroUsuario} onValueChange={setFiltroUsuario}>
-                <SelectTrigger className="w-40">
-                  <SelectValue placeholder="Filtrar por usuário" />
+                <SelectTrigger className="w-40" aria-label="Filtrar agenda por usuário">
+                  <SelectValue placeholder="Filtrar por usuário…" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="todos">Todos</SelectItem>
@@ -915,7 +915,7 @@ function Agenda() {
                           value={eventoForm.tipo}
                           onValueChange={(value) => setEventoForm({ ...eventoForm, tipo: value })}
                         >
-                          <SelectTrigger>
+                          <SelectTrigger id="tipo">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
@@ -936,7 +936,7 @@ function Agenda() {
                           value={eventoForm.prioridade}
                           onValueChange={(value) => setEventoForm({ ...eventoForm, prioridade: value })}
                         >
-                          <SelectTrigger>
+                          <SelectTrigger id="prioridade">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
@@ -1026,8 +1026,8 @@ function Agenda() {
                           value={eventoForm.pedido_id}
                           onValueChange={(value) => setEventoForm({ ...eventoForm, pedido_id: value })}
                         >
-                          <SelectTrigger>
-                            <SelectValue placeholder="Selecione..." />
+                          <SelectTrigger id="pedido_id">
+                            <SelectValue placeholder="Selecione…" />
                           </SelectTrigger>
                           <SelectContent>
                             <SelectItem value={null}>Nenhum</SelectItem>
@@ -1046,7 +1046,7 @@ function Agenda() {
                           id="local"
                           value={eventoForm.local}
                           onChange={(e) => setEventoForm({ ...eventoForm, local: e.target.value })}
-                          placeholder="Endereço ou sala"
+                          placeholder="Endereço ou sala…"
                         />
                       </div>
 
@@ -1056,7 +1056,7 @@ function Agenda() {
                           id="link_reuniao"
                           value={eventoForm.link_reuniao}
                           onChange={(e) => setEventoForm({ ...eventoForm, link_reuniao: e.target.value })}
-                          placeholder="https://meet.google.com/..."
+                          placeholder="https://meet.google.com/…"
                         />
                       </div>
 
@@ -1066,7 +1066,7 @@ function Agenda() {
                           value={eventoForm.status}
                           onValueChange={(value) => setEventoForm({ ...eventoForm, status: value })}
                         >
-                          <SelectTrigger>
+                          <SelectTrigger id="status">
                             <SelectValue />
                           </SelectTrigger>
                           <SelectContent>
@@ -1117,7 +1117,7 @@ function Agenda() {
                             <Label htmlFor="tempo_lembrete">Lembrar com (minutos de antecedência)</Label>
                             <Input
                               id="tempo_lembrete"
-                              type="number"
+                              type="number" inputMode="numeric"
                               value={eventoForm.tempo_lembrete}
                               onChange={(e) => setEventoForm({ ...eventoForm, tempo_lembrete: parseInt(e.target.value) })}
                               min="0"
