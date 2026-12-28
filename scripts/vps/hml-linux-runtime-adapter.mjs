@@ -41,7 +41,7 @@ async function verifyPinnedCommand(command) {
   const { executable, args, sha256 } = command ?? {};
   if (typeof executable !== "string" || !isAbsolute(executable) ||
       !Array.isArray(args) || args.some(arg => typeof arg !== "string") ||
-      !/^[0-9a-f]{64}$/.test(sha256 ?? "") || !shaPattern.test(sha) ||
+      !/^[0-9a-f]{64}$/.test(sha256 ?? "") ||
       await realpath(executable) !== executable) {
     throw new Error("HML_COMMAND_PROFILE");
   }
@@ -59,6 +59,7 @@ async function verifyPinnedCommand(command) {
 }
 
 async function invokePinnedCommand(command, sha, aliases) {
+  if (!shaPattern.test(sha)) throw new Error("HML_COMMAND_PROFILE");
   await verifyPinnedCommand(command);
   await exec(command.executable, command.args, {
     timeout: 120_000,

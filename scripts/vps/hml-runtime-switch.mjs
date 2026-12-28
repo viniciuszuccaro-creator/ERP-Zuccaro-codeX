@@ -47,7 +47,13 @@ export async function executeRuntimeSwitch(operation, plan, host) {
       requireProof(artifacts.candidateDigest === candidateDigest &&
         artifacts.rollbackDigest === rollbackDigest, 'HML_ARTIFACT_MISMATCH');
       await host.prepareRollback();
-      observed = await host.inspect().catch(() => null);
+      try {
+        observed = await host.inspect();
+      } catch (error) {
+        if (['HML_RUNTIME_MARKER_INVALID', 'HML_ALIAS_MISSING'].includes(error?.message)) {
+          throw error;
+        }
+      }
     } else {
       observed = await host.inspect();
     }

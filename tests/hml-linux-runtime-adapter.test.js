@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { mkdtemp, rmdir } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { mkdtemp, realpath, rm, rmdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -69,4 +70,29 @@ test("adaptador Linux recupera API e web quando a sonda cai após trocar a API",
   const restored = await host.inspect();
   assert.equal(restored.databaseOk, true);
   assert.deepEqual(restored.aliases, aliases);
+});
+
+test("prepara retorno com verificação real dos comandos antes de executá-los", async t => {
+  const root = await realpath(await mkdtemp(join(tmpdir(), "erp-linux-command-")));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const executable = join(root, "restore");
+  const contents = "#!/bin/sh\nexit 1\n";
+  await writeFile(executable, contents, { mode: 0o700 });
+  const command = {
+    executable,
+    args: [],
+    sha256: createHash("sha256").update(contents).digest("hex"),
+  };
+  const restore = { api: command, web: command };
+  const host = createLinuxRuntimeHost({
+    origin: "http://127.0.0.1",
+    lockPath: join(root, "lock"),
+    network: "fixture-network",
+    containers: { api: "api", web: "web" },
+    commands: { restore },
+  }, { identify: () => ({ environment: "TESTE", targetId: "fixture" }) });
+
+  await host.withLock(() => host.prepareRollback());
+  restore.web = { ...command, sha256: "0".repeat(64) };
+  await assert.rejects(host.withLock(() => host.prepareRollback()), /HML_COMMAND_DIGEST/);
 });
