@@ -138,4 +138,3 @@ export async function executeRuntimeSwitch(operation, plan, host) {
 
   return operation === 'preflight' ? run() : host.withLock(run);
 }
-
