@@ -19,6 +19,8 @@ function fixture() {
   const actions = [];
   const host = {
     inspect: async () => ({ ...observed }),
+    inspectArtifacts: async () => ({ candidateDigest: observed.candidateDigest, rollbackDigest: observed.rollbackDigest }),
+    prepareRollback: async () => {},
     inspectIdentity: async () => ({ environment: observed.environment, targetId: observed.targetId }),
     withLock: async run => run(),
     restorationReceipt: async () => ({ ...plan, isolated: true, restorationVerified: true }),
@@ -139,4 +141,31 @@ test('identidade divergente impede acoes de retorno', async () => {
   f.host.inspectIdentity = async () => ({ environment: 'TESTE', targetId: 'outro-host' });
   await assert.rejects(executeRuntimeSwitch('rollback', f.plan, f.host), /HML_WRONG_TARGET/);
   assert.deepEqual(f.actions, []);
+});
+
+
+test('retorno explícito restaura API e web quando a sondagem inicial falha', async () => {
+  const { plan, actions, host } = fixture();
+  const inspect = host.inspect;
+  host.inspect = async () => {
+    if (actions.length === 0) throw new Error('runtime indisponível');
+    return inspect();
+  };
+  assert.deepEqual(await executeRuntimeSwitch('rollback', plan, host), {
+    status: 'restored', sha: plan.rollbackSha,
+  });
+  assert.deepEqual(actions, ['restore:api', 'restore:web']);
+});
+
+test('artefato ou comando divergente impede retorno com runtime indisponível', async () => {
+  for (const [configure, expected] of [
+    [host => { host.inspectArtifacts = async () => ({}); }, /HML_ARTIFACT_MISMATCH/],
+    [host => { host.prepareRollback = async () => { throw new Error('HML_COMMAND_DIGEST'); }; }, /HML_COMMAND_DIGEST/],
+  ]) {
+    const { plan, actions, host } = fixture();
+    host.inspect = async () => { throw new Error('runtime indisponível'); };
+    configure(host);
+    await assert.rejects(executeRuntimeSwitch('rollback', plan, host), expected);
+    assert.deepEqual(actions, []);
+  }
 });

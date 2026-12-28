@@ -33,20 +33,34 @@ export async function executeRuntimeSwitch(operation, plan, host) {
 
   // Mutations and their preconditions are covered by the same operator lock.
   const run = async () => {
-    const observed = await host.inspect();
-    verifyTarget(plan, observed);
     requireProof(plan.candidateSha === candidate && plan.rollbackSha === baseline &&
       plan.candidateDigest === candidateDigest && plan.rollbackDigest === rollbackDigest,
     'HML_PLAN_INVALID');
-    requireProof(observed.candidateDigest === candidateDigest &&
-      observed.rollbackDigest === plan.rollbackDigest, 'HML_ARTIFACT_MISMATCH');
-    requireProof(services.every(service => Array.isArray(plan.aliases?.[service]) &&
-      Array.isArray(observed.aliases?.[service])) && plan.aliases.api.includes('erp-api') &&
-      !plan.aliases.web.includes('erp-api') && !observed.aliases.web.includes('erp-api'),
+    requireProof(services.every(service => Array.isArray(plan.aliases?.[service])) &&
+      plan.aliases.api.includes('erp-api') && !plan.aliases.web.includes('erp-api'),
     'HML_ALIAS_PLAN');
+
+    let observed;
+    if (operation === 'rollback') {
+      verifyTarget(plan, await host.inspectIdentity());
+      const artifacts = await host.inspectArtifacts();
+      requireProof(artifacts.candidateDigest === candidateDigest &&
+        artifacts.rollbackDigest === rollbackDigest, 'HML_ARTIFACT_MISMATCH');
+      await host.prepareRollback();
+      observed = await host.inspect().catch(() => null);
+    } else {
+      observed = await host.inspect();
+    }
+    if (observed) {
+      verifyTarget(plan, observed);
+      requireProof(observed.candidateDigest === candidateDigest &&
+        observed.rollbackDigest === rollbackDigest, 'HML_ARTIFACT_MISMATCH');
+      requireProof(services.every(service => Array.isArray(observed.aliases?.[service])) &&
+        !observed.aliases.web.includes('erp-api'), 'HML_ALIAS_PLAN');
+    }
     const aliases = Object.fromEntries(services.map(service => [
       service,
-      [...new Set([...plan.aliases[service], ...observed.aliases[service]])],
+      [...new Set([...plan.aliases[service], ...(observed?.aliases[service] ?? [])])],
     ]));
 
     async function rollback() {
@@ -69,8 +83,8 @@ export async function executeRuntimeSwitch(operation, plan, host) {
     }
 
     if (operation === 'rollback') {
-      requireProof([candidate, baseline].includes(observed.apiSha) &&
-        [candidate, baseline].includes(observed.webSha), 'HML_WRONG_ROLLBACK_SOURCE');
+      requireProof(!observed || ([candidate, baseline].includes(observed.apiSha) &&
+        [candidate, baseline].includes(observed.webSha)), 'HML_WRONG_ROLLBACK_SOURCE');
       return rollback();
     }
 

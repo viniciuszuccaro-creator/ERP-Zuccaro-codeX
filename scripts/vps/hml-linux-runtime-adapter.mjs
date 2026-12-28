@@ -122,18 +122,25 @@ export function createLinuxRuntimeHost(profile, dependencies = {}) {
     return { apiSha, webSha, aliases, healthOk: true, databaseOk: ready?.database === "ok" };
   }
 
+  async function inspectArtifacts() {
+    inspectIdentity();
+    artifacts ??= await probe(profile);
+    return {
+      candidateDigest: artifacts.pair.candidate.archiveSha256,
+      rollbackDigest: artifacts.pair.rollback.archiveSha256,
+    };
+  }
+
   async function inspect() {
     const identity = inspectIdentity();
-    artifacts ??= await probe(profile);
+    const digests = await inspectArtifacts();
     const attempts = expectedRuntimeSha ? 20 : 1;
     for (let index = 0; index < attempts; index++) {
       try {
         const runtime = await inspectRuntime();
         if (!expectedRuntimeSha || (runtime.apiSha === expectedRuntimeSha &&
             runtime.webSha === expectedRuntimeSha && runtime.databaseOk)) {
-          return { ...identity, ...runtime, capacityOk: true,
-            candidateDigest: artifacts.pair.candidate.archiveSha256,
-            rollbackDigest: artifacts.pair.rollback.archiveSha256 };
+          return { ...identity, ...runtime, capacityOk: true, ...digests };
         }
       } catch (error) {
         if (index + 1 === attempts) throw error;
@@ -154,7 +161,14 @@ export function createLinuxRuntimeHost(profile, dependencies = {}) {
 
   return {
     inspectIdentity,
+    inspectArtifacts,
     inspect,
+    async prepareRollback() {
+      if (!locked) throw new Error("HML_SWITCH_LOCK");
+      for (const service of services) {
+        await verifyCommand(profile.commands?.restore?.[service]);
+      }
+    },
     async prepareSwitch() {
       if (!locked) throw new Error("HML_SWITCH_LOCK");
       for (const action of ["activate", "restore"]) {
