@@ -59,7 +59,7 @@ export default function ChamadosCliente({ clienteId, clienteNome }) {
     enabled: Boolean(clienteId && clienteData?.empresa_id && clienteData?.group_id),
     queryFn: async () => {
       if (!clienteId || !clienteData?.empresa_id || !clienteData?.group_id) {
-        throw new Error('Contexto de Grupo e Empresa obrigatorio para consultar chamados.');
+        throw new Error('Contexto de Grupo e Empresa obrigatório para consultar chamados.');
       }
       const filtros = {
         cliente_id: clienteId,
@@ -74,7 +74,7 @@ export default function ChamadosCliente({ clienteId, clienteNome }) {
     mutationFn: async (/** @type {typeof formChamado} */ data) => {
       const cli = clienteData || (await base44.entities.Cliente.filter({ id: clienteId }).then(r=>r?.[0]));
       if (!cli?.group_id || !cli?.empresa_id) {
-        throw new Error('Contexto de Grupo e Empresa obrigatorio para abrir chamado.');
+        throw new Error('Contexto de Grupo e Empresa obrigatório para abrir chamado.');
       }
       const payload = sanitizeOnWrite({
         ...data,
@@ -213,12 +213,12 @@ export default function ChamadosCliente({ clienteId, clienteNome }) {
             </DialogHeader>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <Label>Categoria *</Label>
+                <Label htmlFor="chamadoscliente-categoria">Categoria *</Label>
                 <Select
                   value={formChamado.categoria}
                   onValueChange={(value) => setFormChamado({ ...formChamado, categoria: value })}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger id="chamadoscliente-categoria">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -233,12 +233,12 @@ export default function ChamadosCliente({ clienteId, clienteNome }) {
               </div>
 
               <div>
-                <Label>Prioridade *</Label>
+                <Label htmlFor="chamadoscliente-prioridade">Prioridade *</Label>
                 <Select
                   value={formChamado.prioridade}
                   onValueChange={(value) => setFormChamado({ ...formChamado, prioridade: value })}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger id="chamadoscliente-prioridade">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -251,8 +251,8 @@ export default function ChamadosCliente({ clienteId, clienteNome }) {
               </div>
 
               <div>
-                <Label>Título *</Label>
-                <Input
+                <Label htmlFor="chamadoscliente-titulo">Título *</Label>
+                <Input id="chamadoscliente-titulo"
                   value={formChamado.titulo}
                   onChange={(e) => setFormChamado({ ...formChamado, titulo: e.target.value })}
                   placeholder="Resumo do problema"
@@ -261,11 +261,11 @@ export default function ChamadosCliente({ clienteId, clienteNome }) {
               </div>
 
               <div>
-                <Label>Descrição Detalhada *</Label>
-                <Textarea
+                <Label htmlFor="chamadoscliente-descricao-detalhada">Descrição Detalhada *</Label>
+                <Textarea id="chamadoscliente-descricao-detalhada"
                   value={formChamado.descricao}
                   onChange={(e) => setFormChamado({ ...formChamado, descricao: e.target.value })}
-                  placeholder="Descreva o problema com o máximo de detalhes possível..."
+                  placeholder="Descreva o problema com o máximo de detalhes possível…"
                   rows={5}
                   required
                 />
@@ -297,7 +297,7 @@ export default function ChamadosCliente({ clienteId, clienteNome }) {
 
       <Card className="border-0 shadow-md w-full">
         <CardContent className="p-0 w-full overflow-x-auto">
-          <Table className="w-full">
+          <Table className="w-full" aria-label="Tabela Chamados cliente">
             <TableHeader>
               <TableRow className="bg-slate-50">
                 <TableHead>Nº</TableHead>
@@ -378,7 +378,7 @@ export default function ChamadosCliente({ clienteId, clienteNome }) {
           {chamados.length === 0 && (
             <div className="text-center py-12 text-slate-500">
               <MessageSquare className="w-16 h-16 mx-auto mb-4 opacity-30" />
-              <p className="font-semibold">Nenhum chamado aberto</p>
+              <p className="font-semibold" role="status" aria-live="polite">Nenhum chamado aberto</p>
               <p className="text-sm mt-2">Abra um chamado para solicitar suporte</p>
             </div>
           )}

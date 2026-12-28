@@ -61,7 +61,7 @@ export function ProtectedAction({
         __guardCache.set(key, { allowed: backendAllowed, ts: Date.now() });
         setAllowedFinal(backendAllowed && hasPermission(module, section, action));
       }).catch((error) => {
-        console.warn('[RBAC] Guard indisponivel; acao protegida bloqueada.', error);
+        console.warn('[RBAC] Guard indisponível; ação protegida bloqueada.', error);
         setAllowedFinal(false);
       });
       return;
@@ -74,7 +74,7 @@ export function ProtectedAction({
       empresa_id: empresaAtual?.id || null,
       group_id: grupoAtual?.id || null,
     }).then(isSensitiveGuardAllowed).catch((error) => {
-      console.warn('[RBAC] Guard indisponivel; acao protegida bloqueada.', error);
+      console.warn('[RBAC] Guard indisponível; ação protegida bloqueada.', error);
       return false;
     });
     __guardInflight.set(key, p);

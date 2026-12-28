@@ -40,7 +40,7 @@ export default function SimuladorPagamento({ valorInicial = 1000, contexto = 'pd
               <div className="flex items-center gap-2 mt-1">
                 <DollarSign className="w-4 h-4 text-blue-600" />
                 <Input
-                  type="number"
+                  type="number" inputMode="decimal"
                   step="0.01"
                   value={valor}
                   onChange={(e) => setValor(parseFloat(e.target.value) || 0)}
@@ -53,7 +53,7 @@ export default function SimuladorPagamento({ valorInicial = 1000, contexto = 'pd
               <div className="flex items-center gap-2 mt-1">
                 <DollarSign className="w-4 h-4 text-green-600" />
                 <Input
-                  type="number"
+                  type="number" inputMode="decimal"
                   step="0.01"
                   value={capacidadeMensal}
                   onChange={(e) => setCapacidadeMensal(parseFloat(e.target.value) || 0)}

@@ -422,7 +422,7 @@ function ClienteFormCompleto({ cliente: clienteProp = undefined, item = undefine
   return (
     <FormWrapper schema={clienteCompletoSchema} onSubmit={handleSubmit} externalData={formData} className="space-y-4 w-full h-full">
       <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full h-full">
-        <TabsList className="grid w-full grid-cols-6 mb-6">
+        <TabsList className="grid w-full grid-cols-6 mb-6" aria-label="Abas do cadastro de cliente">
           <TabsTrigger value="principal">
             <User className="w-4 h-4 mr-2" />
             Principal

@@ -1,3 +1,4 @@
+import {producerPresentationRemainder} from './helpers/producerPresentationRemainder.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -12,7 +13,7 @@ for(const [file,hash] of [
   [utils,'65a58bc203164b1b8adc2cab5011b477828a07ebc858b9e78cfcd7f80737a9de'],
   [central,'1adac6e670f805177c550aefa3d8ccd3872c8bf2cdd0c2bec517af0c5be5899a'],
 ])test(`${file}: entire executable runtime remains unchanged`,()=>{
-  const emitted=ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext,jsx:ts.JsxEmit.React,removeComments:true}}).outputText;
+  const emitted=ts.transpileModule(producerPresentationRemainder(file,fs.readFileSync(file,'utf8')),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext,jsx:ts.JsxEmit.React,removeComments:true}}).outputText;
   assert.equal(crypto.createHash('sha256').update(emitted).digest('hex'),hash);
 });
 

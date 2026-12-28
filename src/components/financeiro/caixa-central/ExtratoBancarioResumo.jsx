@@ -70,7 +70,7 @@ export default function ExtratoBancarioResumo() {
         entidade: 'ExtratoBancario',
         descricao,
         usuario_id: user?.id || null,
-        usuario: user?.full_name || user?.email || 'Usuario local',
+        usuario: user?.full_name || user?.email || 'Usuário local',
         empresa_id: empresaId,
         group_id: groupId,
         grupo_id: groupId,
@@ -80,7 +80,7 @@ export default function ExtratoBancarioResumo() {
         data_hora: new Date().toISOString()
       });
     } catch (error) {
-      console.warn('Falha ao auditar extrato bancario:', error);
+      console.warn('Falha ao auditar extrato bancário:', error);
     }
   };
 
@@ -106,7 +106,7 @@ export default function ExtratoBancarioResumo() {
     if (!window.confirm(`Exportar ${extratos.length} lancamento(s) bancario(s) de ${dataInicio} ate ${dataFim}?`)) {
       await auditarExtrato({
         acao: 'Cancelamento',
-        descricao: 'Exportacao de extrato bancario cancelada pelo usuario.',
+        descricao: 'Exportacao de extrato bancário cancelada pelo usuario.',
         dadosNovos: { dataInicio, dataFim, quantidade: extratos.length },
         sucesso: false
       });
@@ -140,7 +140,7 @@ export default function ExtratoBancarioResumo() {
 
     await auditarExtrato({
       acao: 'Exportacao',
-      descricao: 'Exportacao CSV do resumo de extrato bancario.',
+      descricao: 'Exportacao CSV do resumo de extrato bancário.',
       dadosNovos: { dataInicio, dataFim, quantidade: extratos.length, group_id: groupId, empresa_id: empresaId }
     });
   };
@@ -160,7 +160,7 @@ export default function ExtratoBancarioResumo() {
       {(!contextoValido || !canViewExtrato) && (
         <Alert className="border-amber-300 bg-amber-50">
           <AlertTriangle className="h-5 w-5 text-amber-600" />
-          <AlertDescription>Selecione grupo ou empresa e confirme permissao para visualizar o extrato bancario.</AlertDescription>
+          <AlertDescription>Selecione grupo ou empresa e confirme permissão para visualizar o extrato bancário.</AlertDescription>
         </Alert>
       )}
       {/* Filtros de Período */}
@@ -175,14 +175,14 @@ export default function ExtratoBancarioResumo() {
               <div className="flex items-center gap-2">
                 <Calendar className="w-4 h-4 text-slate-400" />
                 <Input
-                  type="date"
+                  type="date" aria-label="Data início"
                   value={dataInicio}
                   onChange={(e) => setDataInicio(e.target.value)}
                   className="w-40 h-8"
                 />
                 <span className="text-slate-500">até</span>
                 <Input
-                  type="date"
+                  type="date" aria-label="Data fim"
                   value={dataFim}
                   onChange={(e) => setDataFim(e.target.value)}
                   className="w-40 h-8"
@@ -294,7 +294,7 @@ export default function ExtratoBancarioResumo() {
         </CardHeader>
         <CardContent className="p-0">
           <div className="max-h-96 overflow-auto">
-            <Table>
+            <Table aria-label="Tabela Extrato Bancario Resumo">
               <TableHeader>
                 <TableRow className="bg-slate-50">
                   <TableHead>Data</TableHead>
@@ -346,7 +346,7 @@ export default function ExtratoBancarioResumo() {
           {extratos.length === 0 && (
             <div className="text-center py-12 text-slate-500">
               <Building2 className="w-16 h-16 mx-auto mb-4 opacity-30" />
-              <p>Nenhum lançamento bancário encontrado no período</p>
+              <p role="status" aria-live="polite">Nenhum lançamento bancário encontrado no período</p>
             </div>
           )}
         </CardContent>

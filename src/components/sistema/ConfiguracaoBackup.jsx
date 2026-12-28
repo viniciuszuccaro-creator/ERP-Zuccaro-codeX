@@ -224,7 +224,7 @@ export default function ConfiguracaoBackup({ empresaId, grupoId }) {
       return;
     }
     if (!podeEditarBackup) {
-      toast.error('Sem permissao para editar configuracoes de backup.');
+      toast.error('Sem permissão para editar configurações de backup.');
       return;
     }
     setSalvando(true);
@@ -237,7 +237,7 @@ export default function ConfiguracaoBackup({ empresaId, grupoId }) {
       return;
     }
     if (!podeExecutarBackup) {
-      toast.error('Sem permissao para executar backup manual.');
+      toast.error('Sem permissão para executar backup manual.');
       return;
     }
     executarBackupManualMutation.mutate();
@@ -312,7 +312,7 @@ export default function ConfiguracaoBackup({ empresaId, grupoId }) {
       </Alert>
 
       <Tabs defaultValue="geral" className="w-full">
-        <TabsList className="grid w-full grid-cols-4">
+        <TabsList className="grid w-full grid-cols-4" aria-label="Abas de configuração de backup">
           <TabsTrigger value="geral" data-action="Backup.tab.geral">
             <Settings className="w-4 h-4 mr-2" />
             Geral
@@ -347,31 +347,31 @@ export default function ConfiguracaoBackup({ empresaId, grupoId }) {
                   data-action="Backup.automatico.ativo"
                   checked={formData.ativo}
                   onCheckedChange={(checked) => setFormData({...formData, ativo: checked})}
-                />
+                  aria-label="Backup Automático" />
               </div>
 
               {VIRADA_CHECKLIST.map((campo) => (
                 <div key={campo} className="flex items-center justify-between">
                   <div>
                     <Label className="text-base">{campo.replace(/_/g, ' ')}</Label>
-                    <p className="text-sm text-slate-600">Obrigatorio para virada de producao</p>
+                    <p className="text-sm text-slate-600">Obrigatório para virada de produção</p>
                   </div>
                   <Switch
                     data-action={`Backup.virada.${campo}`}
                     checked={formData[campo] === true}
                     onCheckedChange={(checked) => setFormData({ ...formData, [campo]: checked })}
-                  />
+                    aria-label="Obrigatório para virada de produção" />
                 </div>
               ))}
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label>Frequência</Label>
+                  <Label htmlFor="configuracaoback-frequencia">Frequência</Label>
                   <Select
                     value={formData.frequencia}
                     onValueChange={(value) => setFormData({...formData, frequencia: value})}
                   >
-                    <SelectTrigger data-action="Backup.frequencia">
+                    <SelectTrigger data-action="Backup.frequencia" id="configuracaoback-frequencia">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -384,8 +384,8 @@ export default function ConfiguracaoBackup({ empresaId, grupoId }) {
                 </div>
 
                 <div>
-                  <Label>Horário de Execução</Label>
-                  <Input
+                  <Label htmlFor="configuracaobackup-horario-de-execucao">Horário de Execução</Label>
+                  <Input id="configuracaobackup-horario-de-execucao"
                     type="time"
                     value={formData.horario_execucao}
                     onChange={(e) => setFormData({...formData, horario_execucao: e.target.value})}
@@ -394,12 +394,12 @@ export default function ConfiguracaoBackup({ empresaId, grupoId }) {
 
                 {formData.frequencia === 'Semanal' && (
                   <div>
-                    <Label>Dia da Semana</Label>
+                    <Label htmlFor="configuracaoback-dia-da-semana">Dia da Semana</Label>
                     <Select
                       value={formData.dia_semana}
                       onValueChange={(value) => setFormData({...formData, dia_semana: value})}
                     >
-                      <SelectTrigger data-action="Backup.diaSemana">
+                      <SelectTrigger data-action="Backup.diaSemana" id="configuracaoback-dia-da-semana">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -417,9 +417,9 @@ export default function ConfiguracaoBackup({ empresaId, grupoId }) {
 
                 {formData.frequencia === 'Mensal' && (
                   <div>
-                    <Label>Dia do Mês</Label>
-                    <Input
-                      type="number"
+                    <Label htmlFor="configuracaobackup-dia-do-mes">Dia do Mês</Label>
+                    <Input id="configuracaobackup-dia-do-mes"
+                      type="number" inputMode="numeric"
                       min="1"
                       max="31"
                       value={formData.dia_mes || 1}
@@ -429,12 +429,12 @@ export default function ConfiguracaoBackup({ empresaId, grupoId }) {
                 )}
 
                 <div>
-                  <Label>Tipo de Backup</Label>
+                  <Label htmlFor="configuracaoback-tipo-de-backup">Tipo de Backup</Label>
                   <Select
                     value={formData.tipo_backup_padrao}
                     onValueChange={(value) => setFormData({...formData, tipo_backup_padrao: value})}
                   >
-                    <SelectTrigger data-action="Backup.tipoBackupPadrao">
+                    <SelectTrigger data-action="Backup.tipoBackupPadrao" id="configuracaoback-tipo-de-backup">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -446,9 +446,9 @@ export default function ConfiguracaoBackup({ empresaId, grupoId }) {
                 </div>
 
                 <div>
-                  <Label>Retenção (dias)</Label>
-                  <Input
-                    type="number"
+                  <Label htmlFor="configuracaobackup-retencao-dias">Retenção (dias)</Label>
+                  <Input id="configuracaobackup-retencao-dias"
+                    type="number" inputMode="numeric"
                     min="7"
                     max="365"
                     value={formData.retencao_dias}
@@ -470,7 +470,7 @@ export default function ConfiguracaoBackup({ empresaId, grupoId }) {
                     data-action="Backup.incluirAnexos"
                     checked={formData.incluir_anexos}
                     onCheckedChange={(checked) => setFormData({...formData, incluir_anexos: checked})}
-                  />
+                    aria-label="Incluir Anexos" />
                 </div>
 
                 <div className="flex items-center justify-between">
@@ -482,7 +482,7 @@ export default function ConfiguracaoBackup({ empresaId, grupoId }) {
                     data-action="Backup.incluirLogs"
                     checked={formData.incluir_logs}
                     onCheckedChange={(checked) => setFormData({...formData, incluir_logs: checked})}
-                  />
+                    aria-label="Incluir Logs de Auditoria" />
                 </div>
 
                 <div className="flex items-center justify-between">
@@ -494,7 +494,7 @@ export default function ConfiguracaoBackup({ empresaId, grupoId }) {
                     data-action="Backup.validarIntegridade"
                     checked={formData.validar_integridade}
                     onCheckedChange={(checked) => setFormData({...formData, validar_integridade: checked})}
-                  />
+                    aria-label="Validar Integridade" />
                 </div>
               </div>
             </CardContent>
@@ -512,12 +512,12 @@ export default function ConfiguracaoBackup({ empresaId, grupoId }) {
             </CardHeader>
             <CardContent className="space-y-4">
               <div>
-                <Label>Provedor</Label>
+                <Label htmlFor="configuracaoback-provedor">Provedor</Label>
                 <Select
                   value={formData.provider_storage}
                   onValueChange={(value) => setFormData({...formData, provider_storage: value})}
                 >
-                  <SelectTrigger data-action="Backup.providerStorage">
+                  <SelectTrigger data-action="Backup.providerStorage" id="configuracaoback-provedor">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -570,8 +570,8 @@ export default function ConfiguracaoBackup({ empresaId, grupoId }) {
                   <p className="text-sm font-semibold text-slate-900">Configuração AWS S3</p>
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <Label className="text-xs">Bucket Name</Label>
-                      <Input
+                      <Label htmlFor="configuracaobackup-bucket-name" className="text-xs">Bucket Name</Label>
+                      <Input id="configuracaobackup-bucket-name"
                         placeholder="my-backups"
                         value={formData.aws_s3_config?.bucket_name || ''}
                         onChange={(e) => setFormData({
@@ -582,8 +582,8 @@ export default function ConfiguracaoBackup({ empresaId, grupoId }) {
                       />
                     </div>
                     <div>
-                      <Label className="text-xs">Region</Label>
-                      <Input
+                      <Label htmlFor="configuracaobackup-region" className="text-xs">Region</Label>
+                      <Input id="configuracaobackup-region"
                         placeholder="us-east-1"
                         value={formData.aws_s3_config?.region || ''}
                         onChange={(e) => setFormData({
@@ -594,10 +594,10 @@ export default function ConfiguracaoBackup({ empresaId, grupoId }) {
                       />
                     </div>
                     <div>
-                      <Label className="text-xs">Access Key ID</Label>
-                      <Input
-                        type="password"
-                        placeholder="AKIA..."
+                      <Label htmlFor="configuracaobackup-access-key-id" className="text-xs">Access Key ID</Label>
+                      <Input id="configuracaobackup-access-key-id"
+                        type="password" autoComplete="off"
+                        placeholder="AKIA…"
                         value={formData.aws_s3_config?.access_key_id || ''}
                         onChange={(e) => setFormData({
                           ...formData,
@@ -607,9 +607,9 @@ export default function ConfiguracaoBackup({ empresaId, grupoId }) {
                       />
                     </div>
                     <div>
-                      <Label className="text-xs">Secret Access Key</Label>
-                      <Input
-                        type="password"
+                      <Label htmlFor="configuracaobackup-secret-access-key" className="text-xs">Secret Access Key</Label>
+                      <Input id="configuracaobackup-secret-access-key"
+                        type="password" autoComplete="off"
                         placeholder="***"
                         value={formData.aws_s3_config?.secret_access_key || ''}
                         onChange={(e) => setFormData({
@@ -632,7 +632,7 @@ export default function ConfiguracaoBackup({ empresaId, grupoId }) {
                   data-action="Backup.replicacaoGeografica"
                   checked={formData.replicacao_geografica}
                   onCheckedChange={(checked) => setFormData({...formData, replicacao_geografica: checked})}
-                />
+                  aria-label="Replicação Geográfica" />
               </div>
             </CardContent>
           </Card>
@@ -657,7 +657,7 @@ export default function ConfiguracaoBackup({ empresaId, grupoId }) {
                   data-action="Backup.criptografiaAtiva"
                   checked={formData.criptografia_ativa}
                   onCheckedChange={(checked) => setFormData({...formData, criptografia_ativa: checked})}
-                />
+                  aria-label="Criptografia" />
               </div>
 
               {formData.criptografia_ativa && (
@@ -683,18 +683,18 @@ export default function ConfiguracaoBackup({ empresaId, grupoId }) {
                     data-action="Backup.compressaoAtiva"
                     checked={formData.compressao_ativa}
                     onCheckedChange={(checked) => setFormData({...formData, compressao_ativa: checked})}
-                  />
+                    aria-label="Compressão" />
                 </div>
 
                 {formData.compressao_ativa && (
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <Label className="text-xs">Algoritmo</Label>
+                      <Label htmlFor="configuracaoback-algoritmo" className="text-xs">Algoritmo</Label>
                       <Select
                         value={formData.algoritmo_compressao}
                         onValueChange={(value) => setFormData({...formData, algoritmo_compressao: value})}
                       >
-                        <SelectTrigger className="text-sm" data-action="Backup.algoritmoCompressao">
+                        <SelectTrigger className="text-sm" data-action="Backup.algoritmoCompressao" id="configuracaoback-algoritmo">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -706,9 +706,9 @@ export default function ConfiguracaoBackup({ empresaId, grupoId }) {
                       </Select>
                     </div>
                     <div>
-                      <Label className="text-xs">Nível (1-9)</Label>
-                      <Input
-                        type="number"
+                      <Label htmlFor="configuracaobackup-nivel-1-9" className="text-xs">Nível (1-9)</Label>
+                      <Input id="configuracaobackup-nivel-1-9"
+                        type="number" inputMode="numeric"
                         min="1"
                         max="9"
                         value={formData.nivel_compressao || 6}
@@ -742,13 +742,13 @@ export default function ConfiguracaoBackup({ empresaId, grupoId }) {
                   data-action="Backup.notificarEmail"
                   checked={formData.notificar_email}
                   onCheckedChange={(checked) => setFormData({...formData, notificar_email: checked})}
-                />
+                  aria-label="Notificar por E-mail" />
               </div>
 
               {formData.notificar_email && (
                 <div>
-                  <Label>E-mails para Notificação</Label>
-                  <Input
+                  <Label htmlFor="configuracaobackup-e-mails-para-notificacao">E-mails para Notificação</Label>
+                  <Input id="configuracaobackup-e-mails-para-notificacao"
                     placeholder="admin@empresa.com, ti@empresa.com"
                     value={(formData.emails_notificacao || []).join(', ')}
                     onChange={(e) => setFormData({
@@ -771,7 +771,7 @@ export default function ConfiguracaoBackup({ empresaId, grupoId }) {
                   data-action="Backup.notificarApenasErro"
                   checked={formData.notificar_apenas_erro}
                   onCheckedChange={(checked) => setFormData({...formData, notificar_apenas_erro: checked})}
-                />
+                  aria-label="Notificar Apenas Erros" />
               </div>
             </CardContent>
           </Card>

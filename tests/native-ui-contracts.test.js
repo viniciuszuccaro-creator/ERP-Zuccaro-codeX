@@ -10,8 +10,32 @@ const runtimeHashes = {
   'src/components/ui/alert-dialog.jsx': '7fb8c7c90ac865d4286d41e25504a49adaa2ed2b55078111554964bf09781558',
   'src/components/ui/resizable.jsx': '5cf1f5e74a36db9eb0a65f070783f5614072ba3a4351d5e0b264c7aa97e6f859',
 };
+const reviewedAccessibility = {
+  "src/components/ui/accordion.jsx": [
+    [
+      "      <ChevronDown\n        className=\"h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200\"\n        aria-hidden />\n    </AccordionPrimitive.Trigger>",
+      "      <ChevronDown\n        className=\"h-4 w-4 shrink-0 text-muted-foreground transition-transform duration-200\" />\n    </AccordionPrimitive.Trigger>",
+    ],
+  ],
+  "src/components/ui/resizable.jsx": [
+    [
+      "  className,\n  \"aria-label\": ariaLabel,\n  ...props\n}) => (\n  <ResizablePrimitive.PanelResizeHandle\n    role=\"separator\"\n    aria-label={ariaLabel ?? \"Redimensionar painéis\"}\n    data-panel-resize-handle\n    data-resize-handle",
+      "  className,\n  ...props\n}) => (\n  <ResizablePrimitive.PanelResizeHandle role=\"separator\" aria-orientation=\"horizontal\" data-panel-resize-handle\n    data-resize-handle",
+    ],
+    [
+      "        className=\"z-10 pointer-events-none flex h-4 w-3 items-center justify-center rounded-sm border bg-border\">\n        <GripVertical className=\"h-2.5 w-2.5\" aria-hidden />\n      </div>",
+      "        className=\"z-10 pointer-events-none flex h-4 w-3 items-center justify-center rounded-sm border bg-border\">\n        <GripVertical className=\"h-2.5 w-2.5\" />\n      </div>",
+    ],
+  ],
+};
+
 for (const [file,expected] of Object.entries(runtimeHashes)) test(`${file}: native prop annotations preserve complete emitted runtime`, () => {
-  const emitted = ts.transpileModule(fs.readFileSync(file,'utf8'), {
+  let source = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
+  for (const [current, previous] of reviewedAccessibility[file] || []) {
+    assert.equal(source.split(current).length, 2, current);
+    source = source.replace(current, () => previous);
+  }
+  const emitted = ts.transpileModule(source, {
     compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext,removeComments:true,jsx:ts.JsxEmit.React},
   }).outputText;
   assert.equal(crypto.createHash('sha256').update(emitted).digest('hex'),expected);

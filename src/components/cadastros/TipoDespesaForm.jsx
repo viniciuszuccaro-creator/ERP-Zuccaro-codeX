@@ -57,11 +57,11 @@ export default function TipoDespesaForm({ tipo, tipoDespesa, item, data, onSubmi
     e.preventDefault();
     if (isSubmitting) return;
     if (dadosIniciais?.id && !podeEditar) {
-      alert("Sem permissao para editar tipos de despesa.");
+      alert("Sem permissão para editar tipos de despesa.");
       return;
     }
     if (!dadosIniciais?.id && !podeCriar) {
-      alert("Sem permissao para criar tipos de despesa.");
+      alert("Sem permissão para criar tipos de despesa.");
       return;
     }
     if (!contextoValido) {
@@ -92,15 +92,15 @@ export default function TipoDespesaForm({ tipo, tipoDespesa, item, data, onSubmi
         action="codigo-registro-tipo-despesa"
       />
         <div>
-          <Label>Nome *</Label>
-          <Input value={formData.nome} onChange={(e) => setFormData({ ...formData, nome: e.target.value })} placeholder="Energia Elétrica" required disabled={!podeSalvar} data-permission="Financeiro.TipoDespesa.editar" data-action="editar-nome-tipo-despesa" data-sensitive />
+          <Label htmlFor="tipodespesa-nome">Nome *</Label>
+          <Input id="tipodespesa-nome" value={formData.nome} onChange={(e) => setFormData({ ...formData, nome: e.target.value })} placeholder="Energia Elétrica…" required disabled={!podeSalvar} data-permission="Financeiro.TipoDespesa.editar" data-action="editar-nome-tipo-despesa" data-sensitive />
         </div>
       </div>
 
       <div>
-        <Label>Categoria</Label>
+        <Label htmlFor="tipodespesa-categoria">Categoria</Label>
         <Select value={formData.categoria} onValueChange={(v) => setFormData({ ...formData, categoria: v })}>
-          <SelectTrigger disabled={!podeSalvar} data-permission="Financeiro.TipoDespesa.editar" data-action="selecionar-categoria-tipo-despesa" data-sensitive><SelectValue /></SelectTrigger>
+          <SelectTrigger disabled={!podeSalvar} data-permission="Financeiro.TipoDespesa.editar" data-action="selecionar-categoria-tipo-despesa" data-sensitive id="tipodespesa-categoria"><SelectValue /></SelectTrigger>
           <SelectContent>
             {['Fixa','Variável','Operacional','Administrativa','Comercial','Fiscal','Investimento','Utilidades','Outros'].map(c => (
               <SelectItem key={c} value={c}>{c}</SelectItem>
@@ -110,12 +110,12 @@ export default function TipoDespesaForm({ tipo, tipoDespesa, item, data, onSubmi
       </div>
 
       <div>
-        <Label>Conta Contábil Padrão</Label>
+        <Label htmlFor="tipodespesa-conta-contabil-padrao">Conta Contábil Padrão</Label>
         <Select value={formData.conta_contabil_padrao_id || ''} onValueChange={(v) => {
           const conta = contasContabeis.find(c => c.id === v);
           setFormData({ ...formData, conta_contabil_padrao_id: v, conta_contabil_padrao_nome: conta?.nome || '' });
         }}>
-          <SelectTrigger disabled={!contextoValido || !podeSalvar} data-permission="Financeiro.TipoDespesa.editar" data-action="selecionar-conta-padrao-tipo-despesa" data-sensitive><SelectValue placeholder="Selecione a conta..." /></SelectTrigger>
+          <SelectTrigger disabled={!contextoValido || !podeSalvar} data-permission="Financeiro.TipoDespesa.editar" data-action="selecionar-conta-padrao-tipo-despesa" data-sensitive id="tipodespesa-conta-contabil-padrao"><SelectValue placeholder="Selecione a conta…" /></SelectTrigger>
           <SelectContent>
             {contasContabeis.map(c => <SelectItem key={c.id} value={c.id}>{c.codigo} - {c.nome}</SelectItem>)}
           </SelectContent>
@@ -123,12 +123,12 @@ export default function TipoDespesaForm({ tipo, tipoDespesa, item, data, onSubmi
       </div>
 
       <div>
-        <Label>Centro de Resultado Padrão</Label>
+        <Label htmlFor="tipodespesa-centro-de-resultado-padrao">Centro de Resultado Padrão</Label>
         <Select value={formData.centro_resultado_padrao_id || ''} onValueChange={(v) => {
           const centro = centrosResultado.find(c => c.id === v);
           setFormData({ ...formData, centro_resultado_padrao_id: v, centro_resultado_padrao_nome: centro?.nome || '' });
         }}>
-          <SelectTrigger disabled={!contextoValido || !podeSalvar} data-permission="Financeiro.TipoDespesa.editar" data-action="selecionar-centro-resultado-tipo-despesa" data-sensitive><SelectValue placeholder="Selecione o centro..." /></SelectTrigger>
+          <SelectTrigger disabled={!contextoValido || !podeSalvar} data-permission="Financeiro.TipoDespesa.editar" data-action="selecionar-centro-resultado-tipo-despesa" data-sensitive id="tipodespesa-centro-de-resultado-padrao"><SelectValue placeholder="Selecione o centro…" /></SelectTrigger>
           <SelectContent>
             {centrosResultado.map(c => <SelectItem key={c.id} value={c.id}>{c.codigo} - {c.nome}</SelectItem>)}
           </SelectContent>
@@ -136,19 +136,19 @@ export default function TipoDespesaForm({ tipo, tipoDespesa, item, data, onSubmi
       </div>
 
       <div>
-        <Label>Observações</Label>
-        <Textarea value={formData.observacoes || ''} onChange={(e) => setFormData({ ...formData, observacoes: e.target.value })} rows={2} disabled={!podeSalvar} data-permission="Financeiro.TipoDespesa.editar" data-action="editar-observacoes-tipo-despesa" data-sensitive />
+        <Label htmlFor="tipodespesa-observacoes">Observações</Label>
+        <Textarea id="tipodespesa-observacoes" value={formData.observacoes || ''} onChange={(e) => setFormData({ ...formData, observacoes: e.target.value })} rows={2} disabled={!podeSalvar} data-permission="Financeiro.TipoDespesa.editar" data-action="editar-observacoes-tipo-despesa" data-sensitive />
       </div>
 
       <div className="grid grid-cols-2 gap-4">
         <div className="flex items-center justify-between p-3 border rounded-sm bg-slate-50">
           <Label>Exige Aprovação</Label>
-          <Switch checked={!!formData.exige_aprovacao} onCheckedChange={(v) => setFormData({ ...formData, exige_aprovacao: v })} disabled={!podeSalvar} data-permission="Financeiro.TipoDespesa.aprovacao" data-action="alternar-aprovacao-tipo-despesa" data-sensitive />
+          <Switch checked={!!formData.exige_aprovacao} onCheckedChange={(v) => setFormData({ ...formData, exige_aprovacao: v })} disabled={!podeSalvar} data-permission="Financeiro.TipoDespesa.aprovacao" data-action="alternar-aprovacao-tipo-despesa" data-sensitive aria-label="Exige Aprovação" />
         </div>
         {formData.exige_aprovacao && (
           <div>
-            <Label>Limite para Aprovação Automática (R$)</Label>
-            <Input type="number" step="0.01" value={formData.limite_aprovacao_automatica || 0}
+            <Label htmlFor="tipodespesa-limite-para-aprovacao-automatica-r">Limite para Aprovação Automática (R$)</Label>
+            <Input id="tipodespesa-limite-para-aprovacao-automatica-r" type="number" inputMode="decimal" step="0.01" value={formData.limite_aprovacao_automatica || 0}
               onChange={(e) => setFormData({ ...formData, limite_aprovacao_automatica: parseFloat(e.target.value) || 0 })} disabled={!podeSalvar} data-permission="Financeiro.TipoDespesa.aprovacao" data-action="editar-limite-aprovacao-tipo-despesa" data-sensitive />
           </div>
         )}
@@ -156,12 +156,12 @@ export default function TipoDespesaForm({ tipo, tipoDespesa, item, data, onSubmi
 
       <div className="flex items-center justify-between p-3 border rounded-sm bg-slate-50">
         <Label>Pode ser Recorrente</Label>
-        <Switch checked={!!formData.pode_ser_recorrente} onCheckedChange={(v) => setFormData({ ...formData, pode_ser_recorrente: v })} disabled={!podeSalvar} data-permission="Financeiro.TipoDespesa.editar" data-action="alternar-recorrencia-tipo-despesa" data-sensitive />
+        <Switch checked={!!formData.pode_ser_recorrente} onCheckedChange={(v) => setFormData({ ...formData, pode_ser_recorrente: v })} disabled={!podeSalvar} data-permission="Financeiro.TipoDespesa.editar" data-action="alternar-recorrencia-tipo-despesa" data-sensitive aria-label="Pode ser Recorrente" />
       </div>
 
       <div className="flex items-center justify-between p-3 border rounded-sm bg-slate-50">
         <Label className="font-semibold">Tipo Ativo</Label>
-        <Switch checked={!!formData.ativo} onCheckedChange={(v) => setFormData({ ...formData, ativo: v })} disabled={!podeSalvar} data-permission="Financeiro.TipoDespesa.alterarStatus" data-action="alternar-status-tipo-despesa" data-sensitive />
+        <Switch checked={!!formData.ativo} onCheckedChange={(v) => setFormData({ ...formData, ativo: v })} disabled={!podeSalvar} data-permission="Financeiro.TipoDespesa.alterarStatus" data-action="alternar-status-tipo-despesa" data-sensitive aria-label="Tipo Ativo" />
       </div>
 
       <Button

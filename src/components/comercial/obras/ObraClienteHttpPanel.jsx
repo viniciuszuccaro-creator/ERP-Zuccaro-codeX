@@ -199,9 +199,10 @@ export default function ObraClienteHttpPanel({
           <div className="relative">
             <Search className="pointer-events-none absolute left-2.5 top-2.5 h-3.5 w-3.5 text-slate-400" />
             <Input
+              aria-label="Buscar obra por nome ou código"
               value={search}
               onChange={(e) => { setSearch(e.target.value); setOffset(0); }}
-              placeholder="Buscar obra por nome ou código..."
+              placeholder="Buscar obra por nome ou código…"
               className="h-8 w-56 pl-8 text-xs"
               data-action="Cadastros.Obra.buscar"
             />
@@ -229,12 +230,13 @@ export default function ObraClienteHttpPanel({
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
             <div>
               <label className="mb-1 block text-xs font-medium text-slate-700">Nome da Obra *</label>
-              <Input value={nome} onChange={(e) => setNome(e.target.value)} required maxLength={160} className="h-8 bg-white text-xs" />
+              <Input aria-label="Nome da Obra" value={nome} onChange={(e) => setNome(e.target.value)} required maxLength={160} className="h-8 bg-white text-xs" />
             </div>
             {mode === 'edit' && (
               <div>
                 <label className="mb-1 block text-xs font-medium text-slate-700">Status</label>
                 <select
+                  aria-label="Status"
                   value={status}
                   onChange={(e) => setStatus(e.target.value)}
                   className="h-8 w-full rounded-md border border-slate-200 bg-white px-2 text-xs"
@@ -252,6 +254,7 @@ export default function ObraClienteHttpPanel({
               <div>
                 <label className="mb-1 block text-xs font-medium text-slate-700">Endereço Principal (cliente_locais) *</label>
                 <select
+                  aria-label="Endereço Principal (cliente_locais)"
                   value={selectedLocalId}
                   onChange={(e) => setSelectedLocalId(e.target.value)}
                   required
@@ -268,6 +271,7 @@ export default function ObraClienteHttpPanel({
               <div>
                 <label className="mb-1 block text-xs font-medium text-slate-700">Uso na Obra *</label>
                 <select
+                  aria-label="Uso na Obra"
                   value={selectedUso}
                   onChange={(e) => setSelectedUso(e.target.value)}
                   className="h-8 w-full rounded-md border border-slate-200 bg-white px-2 text-xs"
@@ -282,7 +286,7 @@ export default function ObraClienteHttpPanel({
 
           <div>
             <label className="mb-1 block text-xs font-medium text-slate-700">Observação</label>
-            <Input value={observacao} onChange={(e) => setObservacao(e.target.value)} maxLength={500} className="h-8 bg-white text-xs" />
+            <Input aria-label="Observação" value={observacao} onChange={(e) => setObservacao(e.target.value)} maxLength={500} className="h-8 bg-white text-xs" />
           </div>
 
           <div className="flex justify-end gap-2">
@@ -298,7 +302,7 @@ export default function ObraClienteHttpPanel({
 
       <div className="divide-y divide-slate-100">
         {rows.length === 0 && !loading && (
-          <p className="py-4 text-center text-xs text-slate-500">Nenhuma obra encontrada para este cliente.</p>
+          <p role="status" className="py-4 text-center text-xs text-slate-500">Nenhuma obra encontrada para este cliente.</p>
         )}
         {rows.map((obra) => {
           const principalLocal = (obra.locais || []).find((l) => l.principal && l.ativo !== false);

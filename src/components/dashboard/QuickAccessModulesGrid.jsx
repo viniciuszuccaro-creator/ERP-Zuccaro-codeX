@@ -13,6 +13,7 @@ export default function QuickAccessModulesGrid({ modules, onClick }) {
             onClick={() => onClick(module.url)}
             data-permission={module.permission}
             data-action={`Dashboard.abrir.${module.title}`}
+            data-drilldown-url={module.url || undefined}
             className="hover:shadow-xl transition-all duration-300 border-0 overflow-hidden group cursor-pointer h-full"
           >
             <div className={`h-2 bg-gradient-to-r ${module.color}`} />

@@ -363,36 +363,49 @@ export default function AssinaturaEletronicaModal({
             {/* Dados do Assinante */}
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <Label>Nome Completo *</Label>
+                <Label htmlFor="assinatura-nome-completo">Nome Completo *</Label>
                 <Input
+                  id="assinatura-nome-completo"
+                  autoComplete="name"
+                  aria-label="Nome completo do signatário"
                   value={dadosAssinatura.nome_completo}
                   onChange={(e) => setDadosAssinatura(prev => ({...prev, nome_completo: e.target.value}))}
                   required
                 />
               </div>
               <div>
-                <Label>CPF *</Label>
+                <Label htmlFor="assinatura-cpf">CPF *</Label>
                 <Input
+                  id="assinatura-cpf"
+                  inputMode="numeric"
+                  autoComplete="off"
+                  aria-label="CPF do signatário"
                   value={dadosAssinatura.cpf}
                   onChange={(e) => setDadosAssinatura(prev => ({...prev, cpf: e.target.value}))}
-                  placeholder="000.000.000-00"
+                  placeholder="000.000.000-00…"
                   required
                 />
               </div>
               <div>
-                <Label>E-mail</Label>
+                <Label htmlFor="assinatura-email">E-mail</Label>
                 <Input
+                  id="assinatura-email"
                   type="email"
+                  autoComplete="email"
+                  aria-label="E-mail do signatário"
                   value={dadosAssinatura.email}
                   onChange={(e) => setDadosAssinatura(prev => ({...prev, email: e.target.value}))}
                 />
               </div>
               <div>
-                <Label>Cargo</Label>
+                <Label htmlFor="assinatura-cargo">Cargo</Label>
                 <Input
+                  id="assinatura-cargo"
+                  autoComplete="organization-title"
+                  aria-label="Cargo do signatário"
                   value={dadosAssinatura.cargo}
                   onChange={(e) => setDadosAssinatura(prev => ({...prev, cargo: e.target.value}))}
-                  placeholder="Ex: Diretor"
+                  placeholder="Ex.: Diretor…"
                 />
               </div>
             </div>

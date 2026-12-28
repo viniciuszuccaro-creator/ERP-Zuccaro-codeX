@@ -33,11 +33,15 @@ export default function LaunchpadCard({
 }) {
   void badgeVariant;
   const gradient = COLOR_CLASSES[color] || COLOR_CLASSES.blue;
+  const ariaLabel = typeof title === 'string' && title.trim()
+    ? `Abrir ${title.trim()}`
+    : 'Abrir módulo financeiro';
 
   return (
     <Card
       role="button"
       tabIndex={0}
+      aria-label={ariaLabel}
       onClick={(e) => {
         e.stopPropagation();
         onClick?.(e);
@@ -66,13 +70,13 @@ export default function LaunchpadCard({
         focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-slate-400
       `}>
       
-      <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -mr-16 -mt-16 pointer-events-none" />
-      <div className="absolute bottom-0 left-0 w-24 h-24 bg-black/10 rounded-full -ml-12 -mb-12 pointer-events-none" />
+      <div className="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -mr-16 -mt-16 pointer-events-none" aria-hidden />
+      <div className="absolute bottom-0 left-0 w-24 h-24 bg-black/10 rounded-full -ml-12 -mb-12 pointer-events-none" aria-hidden />
       
       <CardContent className="bg-transparent p-5 relative z-10 flex flex-col h-full justify-between min-h-[140px]">
         <div className="flex items-start justify-between mb-3">
           <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-lg flex items-center justify-center flex-shrink-0">
-            <Icon className="w-6 h-6 text-white" />
+            <Icon className="w-6 h-6 text-white" aria-hidden />
           </div>
           {badge &&
           <Badge className="bg-white/30 text-white border-white/50">

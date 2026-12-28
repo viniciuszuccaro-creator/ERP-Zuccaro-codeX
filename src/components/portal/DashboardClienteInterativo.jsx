@@ -32,7 +32,7 @@ export default function DashboardClienteInterativo() {
   const vinculoQuery = useQuery({
     queryKey: ['cliente-portal', user?.id],
     queryFn: async () => {
-      if (!user?.id || authLoading || authError) throw new Error('Sessao do portal indisponivel.');
+      if (!user?.id || authLoading || authError) throw new Error('Sessão do portal indisponível.');
       const clientes = await base44.entities.Cliente.filter({ portal_usuario_id: user.id });
       return resolvePortalClienteVinculado(clientes, user);
     },
@@ -344,7 +344,7 @@ export default function DashboardClienteInterativo() {
                         </Badge>
                       </div>
 
-                      <Progress value={progress} className="mb-2 h-2" />
+                      <Progress value={progress} className="mb-2 h-2" aria-label="Progresso do indicador" />
 
                       <div className="flex justify-between items-center text-sm">
                         <p className="text-slate-600">{progress}% concluído</p>
@@ -360,7 +360,7 @@ export default function DashboardClienteInterativo() {
               {pedidosAtivos.length === 0 && (
                 <div className="text-center py-12 text-slate-500">
                   <ShoppingBag className="w-12 h-12 mx-auto mb-2 opacity-30" />
-                  <p className="text-sm">Nenhum pedido ativo</p>
+                  <p className="text-sm" role="status" aria-live="polite">Nenhum pedido ativo</p>
                 </div>
               )}
             </div>
@@ -413,7 +413,7 @@ export default function DashboardClienteInterativo() {
               {atividadesRecentes.length === 0 && (
                 <div className="text-center py-12 text-slate-500">
                   <Clock className="w-12 h-12 mx-auto mb-2 opacity-30" />
-                  <p className="text-sm">Nenhuma atividade recente</p>
+                  <p className="text-sm" role="status" aria-live="polite">Nenhuma atividade recente</p>
                 </div>
               )}
             </div>

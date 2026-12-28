@@ -34,7 +34,7 @@ export default function VersionamentoConfigPanel() {
         throw new Error('Selecione um grupo ou empresa antes de restaurar configuracoes.');
       }
       if (!podeRestaurarConfig) {
-        throw new Error('Sem permissao para restaurar configuracoes.');
+        throw new Error('Sem permissão para restaurar configuracoes.');
       }
       if (!registroId) {
         throw new Error('Historico sem registro vinculado para restaurar.');
@@ -50,7 +50,7 @@ export default function VersionamentoConfigPanel() {
       if (empresaAtual?.id) payload.empresa_id = empresaAtual.id;
       const result = await updateInContext('ConfiguracaoSistema', registroId, payload);
       await createInContext('AuditLog', {
-        usuario: user?.full_name || user?.email || 'Usuario local',
+        usuario: user?.full_name || user?.email || 'Usuário local',
         usuario_id: user?.id || null,
         empresa_id: empresaAtual?.id || null,
         group_id: grupoAtual?.id || null,
@@ -69,7 +69,7 @@ export default function VersionamentoConfigPanel() {
       queryClient.invalidateQueries({ queryKey: ['audit-config'] });
       queryClient.invalidateQueries({ queryKey: ['cfg-sistema-grupo'] });
       queryClient.invalidateQueries({ queryKey: ['cfg-sistema-empresa'] });
-      toast.success('Configuracao restaurada e auditada.');
+      toast.success('Configuração restaurada e auditada.');
     },
     onError: (error) => {
       toast.error(error?.message || 'Nao foi possivel restaurar a configuracao.');

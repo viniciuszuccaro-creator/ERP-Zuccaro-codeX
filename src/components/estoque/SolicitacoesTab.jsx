@@ -31,7 +31,7 @@ export default function SolicitacoesTab({ solicitacoes, produtos }) {
 
   const aprovarSolicitacaoMutation = useMutation({
     mutationFn: async (/** @type {{solicitacao: Record<string, unknown> & {id: string}, aprovador: string}} */ { solicitacao, aprovador }) => {
-      if (!podeAprovarSolicitacao) throw new Error("Sem permissao para aprovar solicitacao.");
+      if (!podeAprovarSolicitacao) throw new Error("Sem permissão para aprovar solicitacao.");
       const updated = await updateInContext('SolicitacaoCompra', solicitacao.id, {
         status: 'Aprovada',
         aprovador: aprovador,
@@ -46,7 +46,7 @@ export default function SolicitacoesTab({ solicitacoes, produtos }) {
 
   const rejeitarSolicitacaoMutation = useMutation({
     mutationFn: async (/** @type {{solicitacao: Record<string, unknown> & {id: string}, aprovador: string, motivo: string}} */ { solicitacao, aprovador, motivo }) => {
-      if (!podeAprovarSolicitacao) throw new Error("Sem permissao para rejeitar solicitacao.");
+      if (!podeAprovarSolicitacao) throw new Error("Sem permissão para rejeitar solicitacao.");
       const updated = await updateInContext('SolicitacaoCompra', solicitacao.id, {
         status: 'Rejeitada',
         aprovador: aprovador,
@@ -113,12 +113,17 @@ export default function SolicitacoesTab({ solicitacoes, produtos }) {
     <div className="space-y-6">
       <div className="flex justify-between items-center mb-4">
         <div className="relative w-full max-w-sm">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" aria-hidden />
           <Input
-            placeholder="Buscar por produto, nº solicitação, solicitante, setor, status, aprovador..."
+            type="search"
+            autoComplete="off"
+            spellCheck={false}
+            aria-label="Buscar solicitações de estoque por produto, número, solicitante, setor ou status"
+            placeholder="Buscar por produto, nº solicitação, solicitante, setor, status, aprovador…"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="pl-9"
+            data-action="estoque-solicitacoes-busca"
           />
         </div>
         <Button 
@@ -152,7 +157,7 @@ export default function SolicitacoesTab({ solicitacoes, produtos }) {
 
       <Card className="border-0 shadow-md">
         <div className="overflow-x-auto">
-          <Table>
+          <Table aria-label="Tabela Solicitações">
             <TableHeader>
               <TableRow className="bg-slate-50">
                 <TableHead>Data</TableHead>
@@ -217,7 +222,7 @@ export default function SolicitacoesTab({ solicitacoes, produtos }) {
 
         {filteredSolicitacoes.length === 0 && (
           <div className="text-center py-12">
-            <p className="text-slate-500">Nenhuma solicitação encontrada</p>
+            <p className="text-slate-500" role="status" aria-live="polite">Nenhuma solicitação encontrada</p>
           </div>
         )}
       </Card>

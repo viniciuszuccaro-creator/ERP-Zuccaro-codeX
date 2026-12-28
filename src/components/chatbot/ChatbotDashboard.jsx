@@ -182,7 +182,7 @@ export default function ChatbotDashboard() {
     <div className="w-full h-full space-y-6 overflow-auto" data-permission="CRM.Atendimento.visualizar" data-context-required="group-or-company">
       {(!contextoValido || !canViewDashboard) && (
         <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
-          Selecione um grupo/empresa e confirme permissao de atendimento para visualizar o dashboard.
+          Selecione um grupo/empresa e confirme permissão de atendimento para visualizar o dashboard.
         </div>
       )}
 
@@ -387,7 +387,7 @@ export default function ChatbotDashboard() {
         </CardHeader>
         <CardContent>
           <div className="overflow-x-auto">
-            <table className="w-full">
+            <table className="w-full" aria-label="Tabela Chatbot Dashboard">
               <thead>
                 <tr className="border-b text-left">
                   <th className="pb-3 text-xs font-semibold text-slate-600">Cliente</th>

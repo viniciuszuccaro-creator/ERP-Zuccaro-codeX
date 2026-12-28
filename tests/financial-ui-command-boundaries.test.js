@@ -1,3 +1,4 @@
+import {financialCommandPresentationRemainder} from './helpers/financialCommandPresentationRemainder.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -18,15 +19,19 @@ const before = {
   ConciliacaoBancariaTab: 'd0bd969c78a9e128bd6765b15f21acb16197be64f6e80490f1a7379b34b09130',
   SimularPagamentoModal: '7da440559d2d82d0c4323432220dafa2c1b6286db3e41a5220131a2f198be647',
 };
+// Reviewed UI changes against 79e5a061. Persisted audit values remain part of the historical proof.
+
+
 for (const [name, expected] of Object.entries(before)) test(`${name}: complete stage50 source frozen outside exactly counted integration hunks`, () => {
   const file = prefix + name + '.jsx';
-  const restored = financialUiBoundaryRemainder(file, read(file));
+  const source = financialCommandPresentationRemainder(name, read(file));
+  const restored = financialUiBoundaryRemainder(file, source);
   assert.equal(createHash('sha256').update(restored).digest('hex'), expected);
   const [historicCurrent, historicPrevious] = financialUiBoundaryHunks[file][0];
-  const [current,previous] = read(file).includes(historicCurrent) ? [historicCurrent,historicPrevious] : consolidation80Hunks[file].hunks[0];
-  assert.throws(() => financialUiBoundaryRemainder(file, read(file).replace(current, previous)));
-  assert.throws(() => financialUiBoundaryRemainder(file, read(file).replace(current, current + '\n' + current)));
-  assert.notEqual(createHash('sha256').update(financialUiBoundaryRemainder(file, '// unrelated edit\n' + read(file))).digest('hex'), expected);
+  const [current,previous] = source.includes(historicCurrent) ? [historicCurrent,historicPrevious] : consolidation80Hunks[file].hunks[0];
+  assert.throws(() => financialUiBoundaryRemainder(file, source.replace(current, previous)));
+  assert.throws(() => financialUiBoundaryRemainder(file, source.replace(current, current + '\n' + current)));
+  assert.notEqual(createHash('sha256').update(financialUiBoundaryRemainder(file, '// unrelated edit\n' + source)).digest('hex'), expected);
 });
 const parse = file => ts.createSourceFile(file, read(file), ts.ScriptTarget.Latest, true, ts.ScriptKind.JSX);
 function nodes(tree, predicate) {

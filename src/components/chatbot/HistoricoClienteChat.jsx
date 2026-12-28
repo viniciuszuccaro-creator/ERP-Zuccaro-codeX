@@ -146,7 +146,7 @@ export default function HistoricoClienteChat({ clienteId }) {
         </CardHeader>
         <CardContent className="space-y-2">
           {pedidos.length === 0 ? (
-            <p className="text-xs text-slate-500">Nenhum pedido</p>
+            <p className="text-xs text-slate-500" role="status" aria-live="polite">Nenhum pedido</p>
           ) : (
             pedidos.map((pedido) => (
               <div key={pedido.id} className="p-2 bg-slate-50 rounded text-xs">
@@ -176,7 +176,7 @@ export default function HistoricoClienteChat({ clienteId }) {
         </CardHeader>
         <CardContent className="space-y-2">
           {conversasAnteriores.length === 0 ? (
-            <p className="text-xs text-slate-500">Nenhuma conversa anterior</p>
+            <p className="text-xs text-slate-500" role="status" aria-live="polite">Nenhuma conversa anterior</p>
           ) : (
             conversasAnteriores.slice(0, 5).map((conv) => (
               <div key={conv.id} className="p-2 bg-slate-50 rounded text-xs">

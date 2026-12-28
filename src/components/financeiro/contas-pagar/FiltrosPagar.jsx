@@ -34,14 +34,20 @@ export default function FiltrosPagar({
           </ProtectedAction>
 
           <Input
-            placeholder="Buscar por fornecedor, descrição, documento, CPF/CNPJ, categoria, projeto..."
+            id="financeiro-pagar-busca"
+            type="search"
+            autoComplete="off"
+            spellCheck={false}
+            aria-label="Buscar títulos a pagar por fornecedor, documento, pedido ou id"
+            placeholder="Buscar por fornecedor, documento, pedido, id…"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="max-w-md h-8"
+            data-action="financeiro-pagar-busca"
           />
 
           <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="w-32 h-8">
+            <SelectTrigger className="w-32 h-8" aria-label="Filtrar status dos títulos a pagar">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>

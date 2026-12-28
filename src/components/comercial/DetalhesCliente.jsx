@@ -91,8 +91,8 @@ export default function DetalhesCliente({ cliente, onClose, windowMode = false }
               </div>
             </div>
             {!windowMode && (
-              <Button variant="ghost" size="icon" onClick={onClose}>
-                <X className="w-5 h-5" />
+              <Button variant="ghost" size="icon" onClick={onClose} aria-label="Fechar detalhes do cliente">
+                <X className="w-5 h-5" aria-hidden />
               </Button>
             )}
           </div>

@@ -87,7 +87,7 @@ export const ImprimirPedido = ({ pedido, empresa }) => {
           ` : ''}
         </div>
 
-        <table>
+        <table aria-label="Tabela impressao">
           <thead>
             <tr>
               <th>Item</th>
@@ -226,7 +226,7 @@ export const ImprimirRomaneio = ({ romaneio, empresa, entregas }) => {
           <strong>Peso Total:</strong> ${romaneio.peso_total_kg?.toFixed(2) || '0'} kg
         </div>
 
-        <table>
+        <table aria-label="Tabela impressao (2)">
           <thead>
             <tr>
               <th style="width: 5%;">Seq</th>
@@ -333,7 +333,7 @@ export const ImprimirDANFESimplificado = ({ nfe, empresa }) => {
           ${nfe.cliente_cpf_cnpj ? `CPF/CNPJ: ${nfe.cliente_cpf_cnpj}` : ''}
         </div>
 
-        <table>
+        <table aria-label="Tabela impressao (3)">
           <thead>
             <tr>
               <th>Cód</th>

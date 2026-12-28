@@ -26,16 +26,32 @@ test('defaults opcionais mantem entradas e corpo de DataTable', () => {
   const before = signature(execFileSync('git', ['show', `e36231b3a7e546aa9fd2529abb8d5edb61d8189c:${path}`], { encoding: 'utf8' }));
   const after = signature(readFileSync(path, 'utf8'));
   const bulkWiring = "    onBulkDeleteSelected: wrapAudit('ERPDataTable.onBulkDeleteSelected', onBulkDeleteSelected),\n    onBulkExportSelected: wrapAudit('ERPDataTable.onBulkExportSelected', onBulkExportSelected),\n";
-  const normalizedBody = after.body.replace(/\r\n/g, '\n');
+  const presentationHunks = [
+    ["            className=\"h-8 w-full sm:w-64 border rounded-sm px-2 text-sm\"\n            placeholder=\"Busca global…\"\n          />\n", "            className=\"h-8 w-full sm:w-64 border rounded-sm px-2 text-sm\"\n            placeholder=\"Busca global...\"\n          />\n"],
+    ["              <TableHead className={`w-10 ${padX} ${padYHead}`}>\n                <Checkbox\n                  checked={allSelected}\n                  onCheckedChange={audited.onToggleSelectAll}\n                  aria-label=\"Selecionar todos os registros\"\n                />\n              </TableHead>\n", "              <TableHead className={`w-10 ${padX} ${padYHead}`}>\n                <Checkbox checked={allSelected} onCheckedChange={audited.onToggleSelectAll} />\n              </TableHead>\n"],
+    ["                      <input\n                        type=\"search\"\n                        autoComplete=\"off\"\n                        spellCheck={false}\n                        aria-label={`Filtrar coluna ${col.label}`}\n                        data-action={`datatable-filtro-coluna-${col.key}`}\n                        value={localFilters[col.key] || \"\"}\n", "                      <input\n                        value={localFilters[col.key] || \"\"}\n"],
+    ["                        className=\"w-full h-7 px-2 text-xs border rounded-sm focus:ring-1 focus:ring-blue-500\"\n                        placeholder={`Filtrar ${col.label}…`}\n                      />\n", "                        className=\"w-full h-7 px-2 text-xs border rounded-sm focus:ring-1 focus:ring-blue-500\"\n                        placeholder={`Filtrar ${col.label}`}\n                      />\n"],
+    ["              data.map((row) => {\n                const isFocused = focusedRowId != null && String(row.id) === String(focusedRowId);\n                const tr = (\n                  <TableRow\n                    key={row.id}\n                    className={isFocused ? \"bg-sky-50/90 ring-1 ring-inset ring-sky-200 hover:bg-sky-50\" : \"hover:bg-blue-50/40\"}\n                    data-deeplink-focus={isFocused ? \"true\" : undefined}\n                    aria-current={isFocused ? \"true\" : undefined}\n                  >\n                    <TableCell className={`${padX} ${padYCell}`}>\n                      {isRowSelectable(row) ? (\n                        <Checkbox\n                          checked={selectedSet.has(row.id)}\n                          onCheckedChange={() => audited.onToggleItem && audited.onToggleItem(row.id)}\n                          aria-label={`Selecionar registro ${row.id}`}\n                        />\n                      ) : (\n", "              data.map((row) => {\n                const tr = (\n                  <TableRow key={row.id} className=\"hover:bg-blue-50/40\">\n                    <TableCell className={`${padX} ${padYCell}`}>\n                      {isRowSelectable(row) ? (\n                        <Checkbox checked={selectedSet.has(row.id)} onCheckedChange={() => audited.onToggleItem && audited.onToggleItem(row.id)} />\n                      ) : (\n"],
+    ["                                <DropdownMenuTrigger asChild>\n                                  <Button variant=\"ghost\" size=\"icon\" className=\"h-7 w-7 rounded-sm\" aria-label=\"Mais opções\">\n                                    <MoreVertical className=\"w-4 h-4\"  aria-hidden />\n                                  </Button>\n", "                                <DropdownMenuTrigger asChild>\n                                  <Button variant=\"ghost\" size=\"icon\" className=\"h-7 w-7 rounded-sm\">\n                                    <MoreVertical className=\"w-4 h-4\" />\n                                  </Button>\n"],
+    ["              onChange={(e) => audited.onPageSizeChange && audited.onPageSizeChange(Number(e.target.value))}\n             aria-label=\"Registros por página da tabela\">\n              {[10, 20, 50, 100].map((n) => (\n", "              onChange={(e) => audited.onPageSizeChange && audited.onPageSizeChange(Number(e.target.value))}\n            >\n              {[10, 20, 50, 100].map((n) => (\n"],
+  ];
+  let normalizedBody = after.body.replace(/\r\n/g, '\n');
+  for (const [current, historical] of presentationHunks) {
+    assert.equal(normalizedBody.split(current).length, 2, 'reviewed DataTable presentation change');
+    normalizedBody = normalizedBody.replace(current, historical);
+  }
   assert.equal(normalizedBody.split(bulkWiring).length, 2);
   assert.equal(normalizedBody.replace(bulkWiring, '').replace(
     'onToggleSelectAll, onToggleItem, onBulkDeleteSelected, onBulkExportSelected]);',
     'onToggleSelectAll, onToggleItem]);'), before.body.replace(/\r\n/g, '\n'));
+  assert.equal(after.evaluate({ focusedRowId: 0 }).focusedRowId, 0);
   const callback = () => {};
   for (const props of [{}, { onSortChange: callback, onColumnFiltersChange: callback,
     rowActionsRender: callback, selectedIds: new Set(['A']), permission: 'read' },
   { onSortChange: null, onBulkDeleteSelected: undefined, selectedIds: ['A'] }]) {
-    assert.deepEqual(after.evaluate(props), before.evaluate(props));
+    const { focusedRowId, ...legacyProps } = after.evaluate(props);
+    assert.equal(focusedRowId, null);
+    assert.deepEqual(legacyProps, before.evaluate(props));
   }
 });
 

@@ -201,7 +201,7 @@ export default function PainelDinamicoColaborador({ colaborador, isOpen, onClose
             </h3>
 
             <Tabs defaultValue="ops" className="w-full">
-              <TabsList className="grid w-full grid-cols-2">
+              <TabsList className="grid w-full grid-cols-2" aria-label="Abas do painel do colaborador">
                 <TabsTrigger value="ops">Produção</TabsTrigger>
                 <TabsTrigger value="cargos">Cargos</TabsTrigger>
               </TabsList>
@@ -238,7 +238,7 @@ export default function PainelDinamicoColaborador({ colaborador, isOpen, onClose
                 ) : (
                   <div className="text-center py-8 text-slate-500">
                     <Briefcase className="w-12 h-12 mx-auto mb-2 opacity-30" />
-                    <p className="text-sm">Nenhuma OP registrada</p>
+                    <p className="text-sm" role="status" aria-live="polite">Nenhuma OP registrada</p>
                   </div>
                 )}
               </TabsContent>
@@ -271,7 +271,7 @@ export default function PainelDinamicoColaborador({ colaborador, isOpen, onClose
                 ) : (
                   <div className="text-center py-8 text-slate-500">
                     <Award className="w-12 h-12 mx-auto mb-2 opacity-30" />
-                    <p className="text-sm">Nenhuma mudança de cargo</p>
+                    <p className="text-sm" role="status" aria-live="polite">Nenhuma mudança de cargo</p>
                   </div>
                 )}
               </TabsContent>
@@ -281,7 +281,7 @@ export default function PainelDinamicoColaborador({ colaborador, isOpen, onClose
         {/* Coluna 3: Ponto e Férias */}
         <div className="space-y-4">
             <Tabs defaultValue="ponto" className="w-full">
-              <TabsList className="grid w-full grid-cols-2">
+              <TabsList className="grid w-full grid-cols-2" aria-label="Abas do painel do colaborador">
                 <TabsTrigger value="ponto">Ponto</TabsTrigger>
                 <TabsTrigger value="ferias">Férias</TabsTrigger>
               </TabsList>
@@ -325,7 +325,7 @@ export default function PainelDinamicoColaborador({ colaborador, isOpen, onClose
                 ) : (
                   <div className="text-center py-8 text-slate-500">
                     <Clock className="w-12 h-12 mx-auto mb-2 opacity-30" />
-                    <p className="text-sm">Nenhum ponto registrado</p>
+                    <p className="text-sm" role="status" aria-live="polite">Nenhum ponto registrado</p>
                   </div>
                 )}
               </TabsContent>
@@ -368,7 +368,7 @@ export default function PainelDinamicoColaborador({ colaborador, isOpen, onClose
                 ) : (
                   <div className="text-center py-8 text-slate-500">
                     <Calendar className="w-12 h-12 mx-auto mb-2 opacity-30" />
-                    <p className="text-sm">Nenhum período de férias</p>
+                    <p className="text-sm" role="status" aria-live="polite">Nenhum período de férias</p>
                   </div>
                 )}
               </TabsContent>
@@ -385,6 +385,7 @@ export default function PainelDinamicoColaborador({ colaborador, isOpen, onClose
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-[1180px] max-h-[620px] overflow-y-auto">
+        <DialogTitle className="sr-only">Painel dinâmico do colaborador</DialogTitle>
         {content}
       </DialogContent>
     </Dialog>

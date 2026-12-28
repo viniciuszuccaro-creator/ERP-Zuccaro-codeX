@@ -169,7 +169,7 @@ test('simulacao e telas existentes deixam de inventar id e numero', async () => 
   assert.match(comercial, /Em Revisão/);
   assert.doesNotMatch(comercial, /catch \(_\) \{\}/);
   assert.doesNotMatch(comercial, /numero_pedido: numero/);
-  assert.match(config, /Empresa obrigatoria para configuracao de marketplace/);
+  assert.match(config, /Empresa obrigatória para configuração de marketplace/);
   assert.match(webhook, /itens_obrigatorios/);
   assert.match(webhook, /nada_processado/);
   assert.match(webhook, /marketplaceLabel/);
