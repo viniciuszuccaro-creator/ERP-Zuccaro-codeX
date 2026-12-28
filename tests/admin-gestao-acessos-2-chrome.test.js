@@ -70,27 +70,33 @@ test('gestao-acessos parte 2 renderiza em Chrome real', async () => {
               resolve(Response.json({ data: { resumo: 'Resumo atrasado do contexto anterior.' } }));
               setTimeout(() => {
                 scope.querySelector('button').click();
-                setTimeout(() => {
-                  const alert = scope.querySelector('[role="alert"]');
-                  scope.dataset.providerErrorSanitized = String(
-                    alert?.textContent === 'A explicação por IA está indisponível para este contexto.'
-                  );
-                  scope.querySelector('button').click();
-                }, 40);
-                setTimeout(() => {
-                  scope.dataset.currentSummarySeen = String(
-                    scope.textContent.includes('Resumo do novo contexto sintético')
-                  );
-                  save(companyA);
-                  window.dispatchEvent(new Event(HTTP_CONTEXT_CHANGED));
-                  setEmpresaId(companyA);
-                }, 100);
               }, 80);
             }, 50);
           });
         };
+        const observeReview = new MutationObserver(() => {
+          const alert = scope.querySelector('[role="alert"]');
+          if (alert && !scope.dataset.providerErrorSanitized) {
+            scope.dataset.providerErrorSanitized = String(
+              alert.textContent === 'A explicação por IA está indisponível para este contexto.'
+            );
+            scope.querySelector('button').click();
+          }
+          if (scope.textContent.includes('Resumo do novo contexto sintético')) {
+            observeReview.disconnect();
+            scope.dataset.currentSummarySeen = 'true';
+            save(companyA);
+            window.dispatchEvent(new Event(HTTP_CONTEXT_CHANGED));
+            setEmpresaId(companyA);
+          }
+        });
+        observeReview.observe(scope, { childList: true, subtree: true, characterData: true });
         const start = setTimeout(() => scope.querySelector('button').click(), 50);
-        return () => { clearTimeout(start); window.fetch = originalFetch; };
+        return () => {
+          observeReview.disconnect();
+          clearTimeout(start);
+          window.fetch = originalFetch;
+        };
       }, []);
       return <div id="review-fixture"><AccessReviewExplanation groupId={groupId} empresaId={empresaId} actorId={actorId} /></div>;
     }
