@@ -166,6 +166,7 @@ test('access review accepts only scoped identifiers and sends only server aggreg
   const request = { purpose: 'acessos_revisao', group_id: G, empresa_id: E };
   let calls = 0;
   let revokeDuringReview = false;
+  let denyAggregateRead = false;
   const service = new IaContextualService(audit, tenant, rbac, {
     invoke: async () => assert.fail('free-text provider should not receive an access review'),
     explainAccessReview: async (facts) => {
@@ -179,6 +180,7 @@ test('access review accepts only scoped identifiers and sends only server aggreg
       return { resumo: 'Revise os vínculos administrativos e as reativações.' };
     },
   }, async verified => {
+    if (denyAggregateRead) throw new AppError(403, 'PERMISSION_DENIED', 'Permission denied');
     assert.equal(verified.actorId, P);
     assert.equal(verified.groupId, G);
     assert.equal(verified.empresaId, E);
@@ -227,6 +229,12 @@ test('access review accepts only scoped identifiers and sends only server aggreg
   assert.equal(result.headers.get('cache-control'), 'no-store');
   assert.deepEqual(await result.json(), { data: { resumo: 'Revise os vínculos administrativos e as reativações.' } });
   assert.equal(calls, 2);
+  denyAggregateRead = true;
+  const blockedBeforeSend = await post('/revisao-acessos', {});
+  assert.equal(blockedBeforeSend.status, 403);
+  assert.equal(calls, 2);
+  assert.equal(audit.entries.at(-1)?.action, 'block');
+  denyAggregateRead = false;
   revokeDuringReview = true;
   const revoked = await post('/revisao-acessos', {});
   assert.equal(revoked.status, 403);
