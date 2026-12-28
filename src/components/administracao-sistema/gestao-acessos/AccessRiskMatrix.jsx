@@ -1,3 +1,4 @@
+import { accessRiskSeverityClass } from "./accessRiskSeverity";
 import React from "react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -20,13 +21,6 @@ export default function AccessRiskMatrix({ perfis = [], usuarios = [], auditoria
     { label: "Bloqueios recentes", value: recentBlocks, level: recentBlocks ? "medio" : "baixo", hint: recentBlocks ? "Ver auditoria detalhada" : "Sem bloqueios recentes", icon: recentBlocks ? AlertTriangle : CheckCircle2 },
   ];
 
-  const levelClass = {
-    baixo: "bg-emerald-100 text-emerald-700 border-emerald-200",
-    medio: "bg-amber-100 text-amber-700 border-amber-200",
-    alto: "bg-orange-100 text-orange-700 border-orange-200",
-    critico: "bg-red-100 text-red-700 border-red-200",
-  };
-
   return (
     <Card className="w-full">
       <CardContent className="p-4 space-y-3">
@@ -41,7 +35,7 @@ export default function AccessRiskMatrix({ perfis = [], usuarios = [], auditoria
           {risks.map((risk) => {
             const Icon = risk.icon;
             return (
-              <div key={risk.label} className={`rounded-xl border p-3 ${levelClass[risk.level]}`}>
+              <div key={risk.label} className={`rounded-xl border p-3 ${accessRiskSeverityClass(risk.level)}`}>
                 <div className="flex items-center justify-between gap-2">
                   <Icon className="w-4 h-4" />
                   <Badge variant="outline" className="text-[10px] capitalize bg-white/60">{risk.level}</Badge>

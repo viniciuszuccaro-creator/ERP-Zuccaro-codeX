@@ -1,3 +1,4 @@
+import { accessRiskSeverityClass } from "./accessRiskSeverity";
 import React, { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -97,13 +98,6 @@ export default function IAAccessAnalyzer({ perfis = [], usuarios = [] }) {
     }
   };
 
-  const corSeveridade = (s) =>
-    s === "alta"
-      ? "bg-red-100 text-red-700 border-red-200"
-      : s === "media"
-      ? "bg-amber-100 text-amber-700 border-amber-200"
-      : "bg-green-100 text-green-700 border-green-200";
-
   const corPontuacao = (p) =>
     p >= 80
       ? "text-emerald-600"
@@ -187,7 +181,7 @@ export default function IAAccessAnalyzer({ perfis = [], usuarios = [] }) {
                 </p>
                 <div className="space-y-2">
                   {resultado.riscos.map((risco, i) => (
-                    <div key={i} className={`p-2 rounded-lg border text-xs ${corSeveridade(risco.severidade)}`}>
+                    <div key={i} className={`p-2 rounded-lg border text-xs ${accessRiskSeverityClass(risco.severidade)}`}>
                       <div className="flex items-center gap-2 mb-1">
                         <Badge variant="outline" className="text-xs border-current">{risco.severidade}</Badge>
                         <span className="font-semibold">{risco.tipo}</span>
