@@ -245,6 +245,11 @@ export function readErpHttpSession(storage = null, options = {}) {
   }
 }
 
+function findGroupProfiles(profiles, groupId) {
+  return (Array.isArray(profiles) ? profiles : []).filter(p =>
+    p?.group_id === groupId && p.empresa_id === null && isUuid(p.id));
+}
+
 function findExactCompanyProfile(profiles, groupId, empresaId) {
   if (!isUuid(empresaId)) return [];
   return (Array.isArray(profiles) ? profiles : []).filter(p =>
@@ -269,14 +274,14 @@ export function switchErpHttpSessionEmpresa(input) {
   if (empresaId && !isUuid(empresaId)) {
     throw new Error('empresaId inválido na troca de contexto');
   }
-  // Visão Grupo: só perfis com empresa_id NULL no servidor (autorização explícita
-  // do próprio grupo). Não exige role admin — e não libera grupos alheios.
-  if (!empresaId && current.profileEmpresaId) {
-    throw new Error('Perfil sem autorização para operar no Grupo');
-  }
   const exact = findExactCompanyProfile(input.profiles, current.groupId, empresaId);
   if (exact.length > 1) throw new Error('Há mais de um perfil autorizado para esta empresa.');
-  const profile = exact[0];
+  const groups = findGroupProfiles(input.profiles, current.groupId);
+  const groupProfile = groups.length === 1 ? groups[0] : undefined;
+  const profile = exact[0] ?? groupProfile;
+  if (!empresaId && !groupProfile && (current.profileEmpresaId || Array.isArray(input.profiles))) {
+    throw new Error('Perfil sem autorização para operar no Grupo');
+  }
   const authorized = profile ? (Array.isArray(profile.empresas) ? profile.empresas : []) : current.empresas ?? [];
   if (empresaId) {
     const allowed = authorized.some((e) => e?.id === empresaId && e.group_id === current.groupId && e.status === 'Ativa')
@@ -293,7 +298,7 @@ export function switchErpHttpSessionEmpresa(input) {
     fullName: profile ? profile.full_name : current.fullName,
     groupName: profile?.group_name ?? current.groupName,
     empresas: authorized,
-    profileEmpresaId: profile?.empresa_id ?? current.profileEmpresaId,
+    profileEmpresaId: profile ? profile.empresa_id : current.profileEmpresaId,
     scopeType: empresaId ? 'empresa' : 'grupo',
     expiresAt: current.expiresAt,
     storage,
@@ -351,6 +356,13 @@ export function buildHttpSessionUser(session) {
   const perfilAcessoId = `http_perfil_${actorId}`;
   const empresasParaTroca = new Map(empresasServer
     .filter(e => e?.group_id === groupId && e.status === 'Ativa').map(e => [e.id, e]));
+  const groupProfiles = findGroupProfiles(session.profiles, groupId);
+  const groupProfile = groupProfiles.length === 1 ? groupProfiles[0] : undefined;
+  for (const empresa of groupProfile?.empresas ?? []) {
+    if (isUuid(empresa?.id) && empresa.group_id === groupId && empresa.status === 'Ativa') {
+      empresasParaTroca.set(empresa.id, empresa);
+    }
+  }
   for (const profile of session.profiles ?? []) {
     if (profile?.group_id !== groupId || !isUuid(profile.empresa_id) || !isUuid(profile.id)) continue;
     const empresa = profile.empresas?.find(e => e.id === profile.empresa_id && e.group_id === groupId && e.status === 'Ativa');
@@ -374,7 +386,7 @@ export function buildHttpSessionUser(session) {
     empresa_padrao_id: empresaAtual,
     // empresa_id NULL no perfil = autorização explícita do servidor para o próprio Grupo.
     // Não promover user a admin nem conceder grupos fora da sessão.
-    pode_operar_em_grupo: !session.profileEmpresaId,
+    pode_operar_em_grupo: Array.isArray(session.profiles) ? Boolean(groupProfile) : !session.profileEmpresaId,
     pode_ver_todas_empresas: isAdmin || empresasVinculadas.length > 1,
     empresas_vinculadas: empresasVinculadas,
     empresas_para_troca: [...empresasParaTroca.values()],

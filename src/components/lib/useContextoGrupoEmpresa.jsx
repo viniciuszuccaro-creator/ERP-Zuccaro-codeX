@@ -163,7 +163,7 @@ export function useContextoGrupoEmpresa() {
         if (!serverUser?.pode_operar_em_grupo || session.groupId !== grupoId) {
           throw new Error('Grupo não autorizado para este perfil');
         }
-        switchErpHttpSessionEmpresa({ empresaId: null });
+        switchErpHttpSessionEmpresa({ empresaId: null, profiles: session.profiles });
         return { id: grupoId, nome_do_grupo: session.groupName, status: 'Ativo' };
       }
       const grupos = await base44.entities.GrupoEmpresarial.filter({ id: grupoId });

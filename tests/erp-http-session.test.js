@@ -1387,7 +1387,8 @@ test('switch and refresh select a company-specific profile over a group profile'
   const storage = memoryStorage();
   const companyActor = '77777777-7777-4777-8777-777777777777';
   const empresa = { id: EMPRESA_B, group_id: GROUP, razao_social: 'B', status: 'Ativa' };
-  const groupProfile = { id: ACTOR, group_id: GROUP, empresa_id: null, role: 'admin', empresas: [empresa] };
+  const empresaA = { ...empresa, id: EMPRESA_A, razao_social: 'A' };
+  const groupProfile = { id: ACTOR, group_id: GROUP, empresa_id: null, role: 'admin', empresas: [empresaA, empresa] };
   const companyProfile = { id: companyActor, group_id: GROUP, empresa_id: EMPRESA_B,
     role: 'user', empresas: [empresa], permissoes: { CRM: { interacoes: ['visualizar'] } } };
   const profiles = [groupProfile, companyProfile];
@@ -1419,7 +1420,20 @@ test('switch and refresh select a company-specific profile over a group profile'
   assert.equal(refreshed.empresaId, EMPRESA_B);
   assert.deepEqual(refreshed.permissoes, companyProfile.permissoes);
 
-  const empresaA = { ...empresa, id: EMPRESA_A, razao_social: 'A' };
+  const companyUi = buildHttpSessionUser(refreshed);
+  assert.equal(companyUi.pode_operar_em_grupo, true);
+  assert.deepEqual(companyUi.empresas_vinculadas.map(e => e.empresa_id), [EMPRESA_B]);
+  assert.deepEqual(new Set(companyUi.empresas_para_troca.map(e => e.id)), new Set([EMPRESA_A, EMPRESA_B]));
+  assert.throws(() => switchErpHttpSessionEmpresa({ empresaId: null, profiles: [companyProfile], storage }),
+    /sem autorização para operar no Grupo/);
+  const returned = switchErpHttpSessionEmpresa({ empresaId: null, profiles: refreshed.profiles, storage });
+  assert.equal(returned.actorId, ACTOR);
+  assert.equal(returned.empresaId, null);
+  assert.equal(returned.profileEmpresaId, null);
+  assert.equal(returned.scopeType, 'grupo');
+  const groupOnlyCompany = switchErpHttpSessionEmpresa({ empresaId: EMPRESA_A, profiles, storage });
+  assert.equal(groupOnlyCompany.actorId, ACTOR);
+  assert.equal(groupOnlyCompany.empresaId, EMPRESA_A);
   const profileA = { ...companyProfile, id: ACTOR, empresa_id: EMPRESA_A, empresas: [empresaA] };
   const verifiedUser = buildHttpSessionUser({
     ...refreshed, actorId: ACTOR, empresaId: EMPRESA_A, profileEmpresaId: EMPRESA_A,
