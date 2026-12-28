@@ -26,12 +26,15 @@ test("adaptador Linux recupera API e web quando a sonda cai após trocar a API",
   const actions = [];
   let httpDown = false;
   let refuseRollbackWeb = true;
-  const host = createLinuxRuntimeHost(profile, {
+  let rollbackArtifactValid = true;
+  const makeHost = () => createLinuxRuntimeHost(profile, {
     identify: () => identity,
     verifyCommand: async command => {
       if (refuseRollbackWeb && command === profile.commands.restore.web) throw Error("HML_COMMAND_DIGEST");
     },
-    probe: async () => ({ pair: { candidate, rollback } }),
+    probe: async () => ({ pair: { candidate, rollback: rollbackArtifactValid
+      ? rollback
+      : { ...rollback, archiveSha256: "0".repeat(64) } } }),
     networkInfo: async name => ({ "fixture-network": { Aliases: aliases[name] } }),
     fetchJson: async url => {
       if (httpDown) throw Error("sonda indisponível");
@@ -57,6 +60,7 @@ test("adaptador Linux recupera API e web quando a sonda cai após trocar a API",
     wait: async () => {},
   });
 
+  const host = makeHost();
   assert.equal((await executeRuntimeSwitch("preflight", plan, host)).sha, rollback.sha);
   assert.deepEqual(actions, []);
   await assert.rejects(host.activate("api", candidate.sha, aliases.api), /HML_SWITCH_LOCK/);
@@ -70,15 +74,20 @@ test("adaptador Linux recupera API e web quando a sonda cai após trocar a API",
   assert.equal(restored.databaseOk, true);
   assert.deepEqual(restored.aliases, aliases);
 
-  // Explicit rollback must start while HTTP is down.
+  // Explicit rollback from a new process has no cached probe and starts with HTTP down.
   httpDown = true;
   observed.api = candidate.sha;
   actions.length = 0;
+  rollbackArtifactValid = false;
+  await assert.rejects(executeRuntimeSwitch("rollback", plan, makeHost()), /HML_ARTIFACT_MISMATCH/);
+  assert.deepEqual(actions, []);
+  rollbackArtifactValid = true;
   refuseRollbackWeb = true;
-  await assert.rejects(executeRuntimeSwitch("rollback", plan, host), /HML_COMMAND_DIGEST/);
+  await assert.rejects(executeRuntimeSwitch("rollback", plan, makeHost()), /HML_COMMAND_DIGEST/);
   assert.deepEqual(actions, []);
   refuseRollbackWeb = false;
-  assert.equal((await executeRuntimeSwitch("rollback", plan, host)).sha, rollback.sha);
+  const recoveryHost = makeHost();
+  assert.equal((await executeRuntimeSwitch("rollback", plan, recoveryHost)).sha, rollback.sha);
   assert.deepEqual(actions, [["api", rollback.sha], ["web", rollback.sha]]);
-  assert.equal((await host.inspect()).databaseOk, true);
+  assert.equal((await recoveryHost.inspect()).databaseOk, true);
 });
