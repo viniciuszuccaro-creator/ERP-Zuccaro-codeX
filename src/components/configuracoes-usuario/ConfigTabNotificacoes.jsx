@@ -41,7 +41,7 @@ export default function ConfigTabNotificacoes({
         {/* Master Switch */}
         <div className="flex items-center justify-between p-4 bg-blue-50 rounded-lg border border-blue-200">
           <div><p className="font-semibold text-slate-900">Habilitar Notificações</p><p className="text-sm text-slate-600">Ativar ou desativar todas as notificações do sistema</p></div>
-          <Switch checked={ativo} onCheckedChange={(c) => updateNotificationPref('notificacoes_ativadas', c)} />
+          <Switch aria-label="Habilitar Notificações" checked={ativo} onCheckedChange={(c) => updateNotificationPref('notificacoes_ativadas', c)} />
         </div>
 
         {!ativo && (
@@ -63,7 +63,7 @@ export default function ConfigTabNotificacoes({
                 ].map(ch => (
                   <div key={ch.path} className="flex items-center justify-between">
                     <div><p className="font-medium text-slate-900">{ch.label}</p><p className="text-sm text-slate-600">{ch.desc}</p></div>
-                    <Switch checked={prefs.canais[ch.path.split('.')[1]]} onCheckedChange={(c) => updateNotificationPref(ch.path, c)} />
+                    <Switch aria-label={ch.label} checked={prefs.canais[ch.path.split('.')[1]]} onCheckedChange={(c) => updateNotificationPref(ch.path, c)} />
                   </div>
                 ))}
                 <div className="flex items-center justify-between">
@@ -74,7 +74,7 @@ export default function ConfigTabNotificacoes({
                   </div>
                   <div className="flex items-center gap-2">
                     {!pushHabilitado && prefs.canais.push && <Button size="sm" variant="outline" onClick={handleSolicitarPush} className="text-xs">Permitir</Button>}
-                    <Switch checked={prefs.canais.push} onCheckedChange={(c) => { if (c && !pushHabilitado) handleSolicitarPush(); updateNotificationPref('canais.push', c); }} />
+                    <Switch aria-label="Push Desktop" checked={prefs.canais.push} onCheckedChange={(c) => { if (c && !pushHabilitado) handleSolicitarPush(); updateNotificationPref('canais.push', c); }} />
                   </div>
                 </div>
                 {pushHabilitado && prefs.canais.push && (
@@ -92,7 +92,7 @@ export default function ConfigTabNotificacoes({
                   {CATEGORIAS.map(cat => (
                     <div key={cat.key} className="flex items-center justify-between p-3 border rounded-lg hover:bg-slate-100 transition-colors">
                       <div className="flex items-center gap-2"><cat.icon className={`w-4 h-4 ${cat.color}`} /><span className="font-medium text-slate-900">{cat.label}</span></div>
-                      <Switch checked={prefs.categorias[cat.key]} onCheckedChange={(c) => updateNotificationPref(`categorias.${cat.key}`, c)} />
+                      <Switch aria-label={`Categoria ${cat.label}`} checked={prefs.categorias[cat.key]} onCheckedChange={(c) => updateNotificationPref(`categorias.${cat.key}`, c)} />
                     </div>
                   ))}
                 </div>
@@ -107,7 +107,7 @@ export default function ConfigTabNotificacoes({
                 {PRIORIDADES.map(prio => (
                   <div key={prio.key} className="flex items-center justify-between p-3 border rounded-lg hover:bg-slate-100 transition-colors">
                     <div className="flex items-center gap-2"><Badge className={prio.color}>{prio.label}</Badge><span className="text-sm text-slate-600">{prio.desc}</span></div>
-                    <Switch checked={prefs.prioridades[prio.key]} onCheckedChange={(c) => updateNotificationPref(`prioridades.${prio.key}`, c)} />
+                    <Switch aria-label={`Prioridade ${prio.label}`} checked={prefs.prioridades[prio.key]} onCheckedChange={(c) => updateNotificationPref(`prioridades.${prio.key}`, c)} />
                   </div>
                 ))}
               </div>
@@ -119,12 +119,12 @@ export default function ConfigTabNotificacoes({
               <div className="space-y-3 bg-slate-50 p-4 rounded-lg">
                 <div className="flex items-center justify-between">
                   <div><p className="font-medium text-slate-900">Não Perturbe</p><p className="text-sm text-slate-600">Pausar notificações em horários específicos</p></div>
-                  <Switch checked={prefs.horario_silencioso.ativo} onCheckedChange={(c) => updateNotificationPref('horario_silencioso.ativo', c)} />
+                  <Switch aria-label="Não Perturbe" checked={prefs.horario_silencioso.ativo} onCheckedChange={(c) => updateNotificationPref('horario_silencioso.ativo', c)} />
                 </div>
                 {prefs.horario_silencioso.ativo && (
                   <div className="grid grid-cols-2 gap-4 pt-4 border-t mt-4">
-                    <div><Label>Início</Label><Input type="time" value={prefs.horario_silencioso.inicio} onChange={(e) => updateNotificationPref('horario_silencioso.inicio', e.target.value)} /></div>
-                    <div><Label>Fim</Label><Input type="time" value={prefs.horario_silencioso.fim} onChange={(e) => updateNotificationPref('horario_silencioso.fim', e.target.value)} /></div>
+                    <div><Label htmlFor="configtabnotificacoes-horario-inicio">Início</Label><Input id="configtabnotificacoes-horario-inicio" aria-label="Início do horário silencioso" type="time" value={prefs.horario_silencioso.inicio} onChange={(e) => updateNotificationPref('horario_silencioso.inicio', e.target.value)} /></div>
+                    <div><Label htmlFor="configtabnotificacoes-horario-fim">Fim</Label><Input id="configtabnotificacoes-horario-fim" aria-label="Fim do horário silencioso" type="time" value={prefs.horario_silencioso.fim} onChange={(e) => updateNotificationPref('horario_silencioso.fim', e.target.value)} /></div>
                   </div>
                 )}
               </div>
@@ -136,18 +136,18 @@ export default function ConfigTabNotificacoes({
               <div className="space-y-3 bg-slate-50 p-4 rounded-lg">
                 <div className="flex items-center justify-between">
                   <div><p className="font-medium text-slate-900">Enviar Resumo Periódico</p><p className="text-sm text-slate-600">Receba um resumo das notificações por e-mail</p></div>
-                  <Switch checked={prefs.resumo_email.ativo} onCheckedChange={(c) => updateNotificationPref('resumo_email.ativo', c)} />
+                  <Switch aria-label="Enviar Resumo Periódico" checked={prefs.resumo_email.ativo} onCheckedChange={(c) => updateNotificationPref('resumo_email.ativo', c)} />
                 </div>
                 {prefs.resumo_email.ativo && (
                   <div className="grid grid-cols-2 gap-4 pt-4 border-t mt-4">
                     <div>
-                      <Label>Frequência</Label>
+                      <Label htmlFor="configtabnotificacoes-frequencia">Frequência</Label>
                       <Select value={prefs.resumo_email.frequencia} onValueChange={(v) => updateNotificationPref('resumo_email.frequencia', v)}>
-                        <SelectTrigger><SelectValue /></SelectTrigger>
+                        <SelectTrigger id="configtabnotificacoes-frequencia"><SelectValue /></SelectTrigger>
                         <SelectContent><SelectItem value="Diário">Diário</SelectItem><SelectItem value="Semanal">Semanal (Segunda-feira)</SelectItem><SelectItem value="Mensal">Mensal (Dia 1)</SelectItem></SelectContent>
                       </Select>
                     </div>
-                    <div><Label>Horário de Envio</Label><Input type="time" value={prefs.resumo_email.horario} onChange={(e) => updateNotificationPref('resumo_email.horario', e.target.value)} /></div>
+                    <div><Label htmlFor="configtabnotificacoes-horario-envio">Horário de Envio</Label><Input id="configtabnotificacoes-horario-envio" aria-label="Horário de Envio" type="time" value={prefs.resumo_email.horario} onChange={(e) => updateNotificationPref('resumo_email.horario', e.target.value)} /></div>
                   </div>
                 )}
               </div>
@@ -163,7 +163,7 @@ export default function ConfigTabNotificacoes({
                 ].map(opt => (
                   <div key={opt.path} className="flex items-center justify-between">
                     <div><p className="font-medium text-slate-900">{opt.label}</p><p className="text-sm text-slate-600">{opt.desc}</p></div>
-                    <Switch checked={prefs[opt.path]} onCheckedChange={(c) => updateNotificationPref(opt.path, c)} />
+                    <Switch aria-label={opt.label} checked={prefs[opt.path]} onCheckedChange={(c) => updateNotificationPref(opt.path, c)} />
                   </div>
                 ))}
               </div>
