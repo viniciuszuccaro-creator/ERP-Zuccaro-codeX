@@ -16,6 +16,23 @@ spec.loader.exec_module(backup)
 
 
 class StreamingProof(unittest.TestCase):
+    def test_backup_space_reports_deficit_without_reducing_reserve(self):
+        for recovery_bytes, minimum in (
+            (0, 20 * 1024**3 + 256 * 1024**2 + 1),
+            (3 * 1024**3, 23 * 1024**3 + 1),
+        ):
+            with self.subTest(recovery_bytes=recovery_bytes):
+                usage = types.SimpleNamespace(free=minimum - 1)
+                with patch.object(backup.shutil, 'disk_usage', return_value=usage):
+                    with self.assertRaisesRegex(
+                        RuntimeError,
+                        f'^RECOVERY_SPACE_RESERVE free_bytes={minimum - 1} '
+                        f'minimum_bytes={minimum} deficit_bytes=1$',
+                    ):
+                        backup.require_backup_space('.', 'RECOVERY_SPACE_RESERVE', recovery_bytes)
+                    usage.free = minimum
+                    backup.require_backup_space('.', 'RECOVERY_SPACE_RESERVE', recovery_bytes)
+
     def test_snapshot_wait_covers_the_server_deadline(self):
         self.assertGreater(backup.SNAPSHOT_STATEMENT_SECONDS, 30)
         self.assertGreater(backup.SNAPSHOT_READ_SECONDS, backup.SNAPSHOT_STATEMENT_SECONDS)
