@@ -10,7 +10,7 @@ import { executeRuntimeSwitch } from "../scripts/vps/hml-runtime-switch.mjs";
 test("adaptador Linux recupera API e web com sondas HTTP ou contêiner indisponíveis", async t => {
   const root = await mkdtemp(join(tmpdir(), "erp-linux-adapter-"));
   t.after(() => rmdir(root));
-  const candidate = { sha: "aabbdf099c369b47f3e1ee7cc272c5c064fe03b9", archiveSha256: "b849388fd3121c0ecaaf470fbe8bf5889d4b26f623d8b53022ffc1fbc0c043dc" };
+  const candidate = { sha: "62352d04fd381681a9f9814dbc44fb14906cc41a", archiveSha256: "8570e756f57c672df8c5dd3e68b426907df22469d00ffe30f155ee5af4495619" };
   const rollback = { sha: "283178ab0b7eafb0609ebc630be11601546eaa0a", archiveSha256: "2edeb2bfee7f384d2ca757c2fb5124bae1f31b7b08a15e0ffe12e9398e999aa5" };
   const aliases = { api: ["erp-api"], web: [] };
   const plan = { targetId: "fixture", candidateSha: candidate.sha, rollbackSha: rollback.sha,

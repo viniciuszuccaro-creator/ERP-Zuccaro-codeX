@@ -1,8 +1,8 @@
 // The host adapter must use the approved runtime inspection and swap procedures.
 // Observations and restoration receipts must come from trusted local sources.
-const candidate = 'aabbdf099c369b47f3e1ee7cc272c5c064fe03b9';
+const candidate = '62352d04fd381681a9f9814dbc44fb14906cc41a';
 const baseline = '283178ab0b7eafb0609ebc630be11601546eaa0a';
-const candidateDigest = 'b849388fd3121c0ecaaf470fbe8bf5889d4b26f623d8b53022ffc1fbc0c043dc';
+const candidateDigest = '8570e756f57c672df8c5dd3e68b426907df22469d00ffe30f155ee5af4495619';
 const rollbackDigest = '2edeb2bfee7f384d2ca757c2fb5124bae1f31b7b08a15e0ffe12e9398e999aa5';
 const sha256 = /^[a-f0-9]{64}$/;
 const services = ['api', 'web'];
