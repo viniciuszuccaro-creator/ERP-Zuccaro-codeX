@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -21,6 +21,7 @@ export default function PerfilFormModal({
   isSaving = false,
   canManage = true,
 }) {
+  const fieldId = useId();
   const [modulosExpandidos, setModulosExpandidos] = useState([]);
 
   const contarPermissoesTotal = () =>
@@ -149,8 +150,8 @@ export default function PerfilFormModal({
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <Label className="text-xs">Nome *</Label>
-              <Input
+              <Label className="text-xs" htmlFor={`${fieldId}-nome`}>Nome *</Label>
+              <Input id={`${fieldId}-nome`}
                 value={formPerfil.nome_perfil}
                 onChange={(e) =>
                   setFormPerfil({ ...formPerfil, nome_perfil: e.target.value })
@@ -162,14 +163,14 @@ export default function PerfilFormModal({
               />
             </div>
             <div>
-              <Label className="text-xs">Nível</Label>
+              <Label className="text-xs" htmlFor={`${fieldId}-nivel`}>Nível</Label>
               <Select
                 value={formPerfil.nivel_perfil}
                 onValueChange={(v) =>
                   setFormPerfil({ ...formPerfil, nivel_perfil: v })
                 }
               >
-                <SelectTrigger className="mt-1" disabled={!canManage}>
+                <SelectTrigger id={`${fieldId}-nivel`} className="mt-1" disabled={!canManage}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -182,9 +183,9 @@ export default function PerfilFormModal({
               </Select>
             </div>
             <div>
-              <Label className="text-xs">Status</Label>
+              <Label className="text-xs" htmlFor={`${fieldId}-status`}>Status</Label>
               <div className="flex items-center gap-2 mt-2">
-                <Switch
+                <Switch id={`${fieldId}-status`}
                   checked={formPerfil.ativo}
                   disabled={!canManage}
                   onCheckedChange={(v) =>
@@ -199,8 +200,8 @@ export default function PerfilFormModal({
           </div>
 
           <div>
-            <Label className="text-xs">Descrição</Label>
-            <Textarea
+            <Label className="text-xs" htmlFor={`${fieldId}-descricao`}>Descrição</Label>
+            <Textarea id={`${fieldId}-descricao`}
               value={formPerfil.descricao}
               onChange={(e) =>
                 setFormPerfil({ ...formPerfil, descricao: e.target.value })
