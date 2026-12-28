@@ -182,9 +182,9 @@ export default function PerfilFormModal({
               </Select>
             </div>
             <div>
-              <Label className="text-xs">Status</Label>
+              <Label htmlFor="perfil-status" className="text-xs">Status</Label>
               <div className="flex items-center gap-2 mt-2">
-                <Switch
+                <Switch id="perfil-status"
                   checked={formPerfil.ativo}
                   disabled={!canManage}
                   onCheckedChange={(v) =>
@@ -199,8 +199,8 @@ export default function PerfilFormModal({
           </div>
 
           <div>
-            <Label className="text-xs">Descrição</Label>
-            <Textarea
+            <Label htmlFor="perfil-descricao" className="text-xs">Descrição</Label>
+            <Textarea id="perfil-descricao"
               value={formPerfil.descricao}
               onChange={(e) =>
                 setFormPerfil({ ...formPerfil, descricao: e.target.value })
