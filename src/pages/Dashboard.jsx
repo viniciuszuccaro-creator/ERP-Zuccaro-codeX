@@ -1169,9 +1169,11 @@ export default function Dashboard({ aggregateOverride = null } = {}) {
             <ProtectedSection module="Expedição" action="ver" hideInstead>
               <Card className="bg-white/80 backdrop-blur-sm rounded-md shadow-sm">
                 <CardContent>
-                  <Suspense fallback={<div className="h-40 rounded-md bg-slate-100 animate-pulse" />}>
-                    <MapaTempoReal />
-                  </Suspense>
+                  <ErrorBoundary fallback={<p role="status" className="p-3 text-sm text-slate-600">Mapa em tempo real indisponível. Recarregue a página para tentar novamente.</p>}>
+                    <Suspense fallback={<div className="h-40 rounded-md bg-slate-100 animate-pulse" />}>
+                      <MapaTempoReal />
+                    </Suspense>
+                  </ErrorBoundary>
                 </CardContent>
               </Card>
             </ProtectedSection>
