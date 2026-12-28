@@ -68,6 +68,17 @@ test('access review stops reading a streamed response beyond the byte limit', as
   assert.equal(cancelled, true);
 });
 
+test('access review rejects a response with invalid UTF-8 inside an otherwise valid summary', async () => {
+  const envelope = JSON.stringify({
+    status: 'completed',
+    output: [{ type: 'message', content: [{ type: 'output_text', text: '{"resumo":"#"}' }] }],
+  });
+  const bytes = new TextEncoder().encode(envelope);
+  bytes[bytes.indexOf(0x23)] = 0xff;
+  const provider = createOpenAiAccessReviewProvider(config, async () => new Response(bytes));
+  await assert.rejects(provider.explainAccessReview(facts, new AbortController().signal), TypeError);
+});
+
 test('access review provider config is opt-in, HML only, and excluded from public config', () => {
   const env = {
     ERP_ENV: 'hml',

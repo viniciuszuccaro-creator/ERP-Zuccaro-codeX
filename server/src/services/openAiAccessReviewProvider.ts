@@ -37,7 +37,7 @@ async function readAccessReviewResponse(response: Response): Promise<unknown> {
       if (bytes > maxResponseBytes) throw new Error('OpenAI access review response exceeds byte limit');
       chunks.push(value);
     }
-    return JSON.parse(Buffer.concat(chunks, bytes).toString('utf8'));
+    return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(Buffer.concat(chunks, bytes)));
   } catch (error) {
     void reader.cancel().catch(() => undefined);
     throw error;
