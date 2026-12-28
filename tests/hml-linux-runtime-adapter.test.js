@@ -7,7 +7,7 @@ import { test } from "node:test";
 import { createLinuxRuntimeHost } from "../scripts/vps/hml-linux-runtime-adapter.mjs";
 import { executeRuntimeSwitch } from "../scripts/vps/hml-runtime-switch.mjs";
 
-test("adaptador Linux recupera API e web quando a sonda cai após trocar a API", async t => {
+test("adaptador Linux recupera API e web com sondas HTTP ou contêiner indisponíveis", async t => {
   const root = await mkdtemp(join(tmpdir(), "erp-linux-adapter-"));
   t.after(() => rmdir(root));
   const candidate = { sha: "aabbdf099c369b47f3e1ee7cc272c5c064fe03b9", archiveSha256: "b849388fd3121c0ecaaf470fbe8bf5889d4b26f623d8b53022ffc1fbc0c043dc" };
@@ -26,14 +26,21 @@ test("adaptador Linux recupera API e web quando a sonda cai após trocar a API",
   };
   const actions = [];
   let httpDown = false;
+  let webMissing = false;
   let refuseRollbackWeb = true;
-  const host = createLinuxRuntimeHost(profile, {
+  let rollbackArtifactValid = true;
+  const makeHost = () => createLinuxRuntimeHost(profile, {
     identify: () => identity,
     verifyCommand: async command => {
       if (refuseRollbackWeb && command === profile.commands.restore.web) throw Error("HML_COMMAND_DIGEST");
     },
-    probe: async () => ({ pair: { candidate, rollback } }),
-    networkInfo: async name => ({ "fixture-network": { Aliases: aliases[name] } }),
+    probe: async () => ({ pair: { candidate, rollback: rollbackArtifactValid
+      ? rollback
+      : { ...rollback, archiveSha256: "0".repeat(64) } } }),
+    networkInfo: async name => {
+      if (name === "web" && webMissing) throw Error("contêiner web ausente");
+      return { "fixture-network": { Aliases: aliases[name] } };
+    },
     fetchJson: async url => {
       if (httpDown) throw Error("sonda indisponível");
       if (url.endsWith("/meta")) return { config: { version: observed.api } };
@@ -49,7 +56,10 @@ test("adaptador Linux recupera API e web quando a sonda cai após trocar a API",
         httpDown = true;
         throw Error("falha após troca parcial");
       }
-      if (service === "web" && sha === rollback.sha) httpDown = false;
+      if (service === "web" && sha === rollback.sha) {
+        httpDown = false;
+        webMissing = false;
+      }
     },
     readReceipt: async name => name === "restoration"
       ? { ...plan, isolated: true, restorationVerified: true }
@@ -58,6 +68,7 @@ test("adaptador Linux recupera API e web quando a sonda cai após trocar a API",
     wait: async () => {},
   });
 
+  const host = makeHost();
   assert.equal((await executeRuntimeSwitch("preflight", plan, host)).sha, rollback.sha);
   assert.deepEqual(actions, []);
   await assert.rejects(host.activate("api", candidate.sha, aliases.api), /HML_SWITCH_LOCK/);
@@ -70,6 +81,29 @@ test("adaptador Linux recupera API e web quando a sonda cai após trocar a API",
   const restored = await host.inspect();
   assert.equal(restored.databaseOk, true);
   assert.deepEqual(restored.aliases, aliases);
+
+  // Explicit rollback from a new process has no cached probe and starts with HTTP down.
+  httpDown = true;
+  observed.api = candidate.sha;
+  actions.length = 0;
+  rollbackArtifactValid = false;
+  await assert.rejects(executeRuntimeSwitch("rollback", plan, makeHost()), /HML_ARTIFACT_MISMATCH/);
+  assert.deepEqual(actions, []);
+  rollbackArtifactValid = true;
+  refuseRollbackWeb = true;
+  await assert.rejects(executeRuntimeSwitch("rollback", plan, makeHost()), /HML_COMMAND_DIGEST/);
+  assert.deepEqual(actions, []);
+  refuseRollbackWeb = false;
+  httpDown = false;
+  webMissing = true;
+  const recoveryHost = makeHost();
+  assert.equal((await executeRuntimeSwitch("rollback", plan, recoveryHost)).sha, rollback.sha);
+  assert.deepEqual(actions, [["api", rollback.sha], ["web", rollback.sha]]);
+  const recovered = await recoveryHost.inspect();
+  assert.equal(recovered.apiSha, rollback.sha);
+  assert.equal(recovered.webSha, rollback.sha);
+  assert.equal(recovered.databaseOk, true);
+  assert.deepEqual(recovered.aliases, aliases);
 });
 
 test("prepara retorno com verificação real dos comandos antes de executá-los", {
