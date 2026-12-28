@@ -1,3 +1,4 @@
+import { accessManagementRemainder } from './setorRbacRemainder.js';
 import { cadastroKpiRemainder } from './cadastroKpiRemainder.js';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -824,6 +825,7 @@ export function clienteEmpresaPatchRemainder(source) {
 }
 
 export function organizacionalRemainder(file, source) {
+ source=accessManagementRemainder(file,source);
  if (file === 'src/components/cadastros/VisualizadorUniversalEntidadeV24.jsx' && source.includes('const displayedCountUnavailable =')) {
   for (const [reviewed, historical] of supplierPageTotalHunks) {
    assert.equal(source.split(reviewed).length, 2, 'Exact supplier page total hunk');

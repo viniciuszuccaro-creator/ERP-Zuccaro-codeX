@@ -8,7 +8,7 @@ import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { loadCanonicalRehearsalSources } from './helpers/hmlCanonicalSourceRehearsal.js';
 import './helpers/hmlCanonicalCommercialRehearsal.js';
-import { validateHmlConfig, readHmlConfig, hmlAuthFetch, preflightHml, reviewHmlClienteContracts } from '../scripts/vps/hml-bootstrap.mjs';
+import { validateHmlConfig, readHmlConfig, hmlAuthFetch, hmlAccessReviewFetch, preflightHml, reviewHmlClienteContracts } from '../scripts/vps/hml-bootstrap.mjs';
 
 const simpleRelationCases = [
   { table: 'unidades_medida', nextMarker: '-- grupos_produto', nameColumn: 'nome_completo', sigla: true,
@@ -482,4 +482,23 @@ test('HML offline overlay binds historical deferred objects and refuses implicit
   const cli=JSON.parse(execFileSync(process.execPath,[fileURLToPath(new URL('../scripts/vps/hml-bootstrap.mjs',import.meta.url)),'--review-overlay'],{encoding:'utf8',env:{PATH:process.env.PATH,NODE_ENV:'production',DATABASE_URL:'postgresql://forbidden.invalid/never'},timeout:5000}));
   assert.deepEqual(cli,report);
   assert.throws(()=>execFileSync(process.execPath,[fileURLToPath(new URL('../scripts/vps/hml-bootstrap.mjs',import.meta.url)),'--review-overlay','SYNTHETIC-DO-NOT-ECHO'],{encoding:'utf8',stdio:'pipe',timeout:5000}),err=>err.status===1&&String(err.stderr).trim()==='HML_OVERLAY_REVIEW_FAILED'&&!String(err.stderr).includes('SYNTHETIC-DO-NOT-ECHO')&&String(err.stdout)==='');
+});
+
+test('HML access review validates private credentials and confines network egress', async () => {
+  const accessReview = { apiKey: 'synthetic-key', model: 'fixture-model' };
+  assert.deepEqual(validateHmlConfig({ ...fixture(), accessReview }).accessReview, accessReview);
+  for (const invalid of [{ ...accessReview, origin: 'https://example.com' },
+    { ...accessReview, apiKey: 'invalid key' }, { ...accessReview, model: 'invalid model' }]) {
+    assert.throws(() => validateHmlConfig({ ...fixture(), accessReview: invalid }));
+  }
+
+  const endpoint = 'https://api.openai.com/v1/responses';
+  const calls = [];
+  const fetchReview = hmlAccessReviewFetch(async (...args) => calls.push(args));
+  await fetchReview(endpoint, { method: 'POST', redirect: 'follow' });
+  assert.throws(() => fetchReview(endpoint, { method: 'GET' }), /HML_EXTERNAL_EFFECT_BLOCKED/);
+  for (const target of [endpoint + '?x=1', endpoint + '/other', 'https://example.com/v1/responses']) {
+    assert.throws(() => fetchReview(target, { method: 'POST' }), /HML_EXTERNAL_EFFECT_BLOCKED/);
+  }
+  assert.deepEqual(calls, [[endpoint, { method: 'POST', redirect: 'error' }]]);
 });

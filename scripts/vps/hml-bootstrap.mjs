@@ -14,8 +14,8 @@ const clienteSourcePins = {
 };
 const contactsCheck = "CHECK (((contatos IS NULL) OR CASE WHEN (jsonb_typeof(contatos) = 'array'::text) THEN (jsonb_array_length(contatos) <= 200) ELSE false END))";
 const normalizeCatalog = value => typeof value === 'string' ? value.replace(/\s+/g, ' ').trim() : '';
-const exactKeys = (value, keys) => assert.ok(value && typeof value === 'object' && !Array.isArray(value)
-  && JSON.stringify(Object.keys(value).sort()) === JSON.stringify(keys.slice().sort()), 'HML_CLIENTE_METADATA_INVALID');
+const exactKeys = (value, keys, errorCode = 'HML_CLIENTE_METADATA_INVALID') => assert.ok(value && typeof value === 'object' && !Array.isArray(value)
+  && JSON.stringify(Object.keys(value).sort()) === JSON.stringify(keys.slice().sort()), errorCode);
 
 export function reviewHmlClienteContracts(snapshot, canonicalSources) {
   exactKeys(canonicalSources, ['contactsNullCas', 'legacyIdentity']);
@@ -183,9 +183,14 @@ function reviewOverlayRepository() {
 // Portable form of the recovered private HML bootstrap; app/Auth/DB remain canonical.
 export function validateHmlConfig(value, now = Date.now()) {
   assert.ok(value && typeof value === 'object' && !Array.isArray(value));
-  assert.deepEqual(Object.keys(value).filter(key => key !== 'a1VaultConfigFile' && key !== 'enablePedidoFinanceiro').sort(), ['databaseUrl', 'expected', 'origin', 'provider', 'sha']);
+  assert.deepEqual(Object.keys(value).filter(key => key !== 'a1VaultConfigFile' && key !== 'enablePedidoFinanceiro' && key !== 'accessReview').sort(), ['databaseUrl', 'expected', 'origin', 'provider', 'sha']);
   if (Object.hasOwn(value, 'enablePedidoFinanceiro')) {
     assert.equal(typeof value.enablePedidoFinanceiro, 'boolean');
+  }
+  if (Object.hasOwn(value, 'accessReview')) {
+    exactKeys(value.accessReview, ['apiKey', 'model'], 'HML_ACCESS_REVIEW_CONFIG_INVALID');
+    assert.ok(typeof value.accessReview.apiKey === 'string' && /^\S{1,512}$/.test(value.accessReview.apiKey), 'HML_ACCESS_REVIEW_KEY_INVALID');
+    assert.ok(typeof value.accessReview.model === 'string' && /^[a-zA-Z0-9._:-]{1,128}$/.test(value.accessReview.model), 'HML_ACCESS_REVIEW_MODEL_INVALID');
   }
   if (value.a1VaultConfigFile !== undefined) {
     assert.equal(typeof value.a1VaultConfigFile, 'string');
@@ -288,14 +293,39 @@ export function readPackagedFornecedorMode(apiRoot, releaseSha) {
   return true;
 }
 
+export function readPackagedAccessReviewMode(apiRoot, releaseSha) {
+  const marker = path.join(apiRoot, 'access-review.json');
+  if (!fs.existsSync(marker)) return false;
+  const value = JSON.parse(fs.readFileSync(marker, 'utf8'));
+  assert.deepEqual(value, { sha: releaseSha, validation: true }, 'HML_ACCESS_REVIEW_RELEASE_MISMATCH');
+  return true;
+}
+
+export function hmlAccessReviewFetch(originalFetch) {
+  return (input, init = {}) => {
+    if (input !== 'https://api.openai.com/v1/responses' || init.method !== 'POST') {
+      throw new Error('HML_EXTERNAL_EFFECT_BLOCKED');
+    }
+    return originalFetch(input, { ...init, redirect: 'error' });
+  };
+}
+
 export async function startHml(file, apiRoot) {
   const source = readHmlConfig(file);
+  if (source.accessReview) {
+    assert.ok(readPackagedAccessReviewMode(apiRoot, source.sha), 'HML_ACCESS_REVIEW_REQUIRES_VALIDATION_PACKAGE');
+  }
   const { loadConfig } = await import(pathToFileURL(path.join(apiRoot, 'dist/config/env.js')));
   const { createRuntimeDbClients } = await import(pathToFileURL(path.join(apiRoot, 'dist/db/client.js')));
   const { createApp } = await import(pathToFileURL(path.join(apiRoot, 'dist/app.js')));
   const config = loadConfig({ NODE_ENV: 'production', ERP_ENV: 'hml', ERP_AUTH_MODE: 'supabase_user',
     REQUIRE_DATABASE: 'true', ENABLE_TENANT_CONTEXT: 'true', DATABASE_URL: source.databaseUrl,
     AUTH_DATABASE_URL: source.databaseUrl, ...source.provider, APP_VERSION: source.sha, CORS_ORIGINS: source.origin,
+    ...(source.accessReview ? {
+      ENABLE_ACCESS_REVIEW_AI_HML: 'true',
+      OPENAI_API_KEY: source.accessReview.apiKey,
+      OPENAI_ACCESS_REVIEW_MODEL: source.accessReview.model,
+    } : {}),
     ENABLE_PEDIDO_FINANCEIRO_HML: String(source.enablePedidoFinanceiro === true),
     ENABLE_FORNECEDOR_HTTP_READ_ONLY: String(readPackagedFornecedorMode(apiRoot, source.sha)) });
   const clients = await createRuntimeDbClients(config);
@@ -307,8 +337,15 @@ export async function startHml(file, apiRoot) {
     globalThis.fetch = authFetch;
     const { createConfiguredA1Vault } = await import(pathToFileURL(path.join(apiRoot, 'dist/services/a1VaultConfiguration.js')));
     const a1VaultService = await createConfiguredA1Vault(clients.db, source.a1VaultConfigFile);
+    let accessReviewProvider;
+    if (config.openAiAccessReview) {
+      const { createOpenAiAccessReviewProvider } = await import(
+        pathToFileURL(path.join(apiRoot, 'dist/services/openAiAccessReviewProvider.js')),
+      );
+      accessReviewProvider = createOpenAiAccessReviewProvider(config.openAiAccessReview, hmlAccessReviewFetch(originalFetch));
+    }
     const { app } = createApp({ config, db: clients.db, authDb: clients.authDb,
-      tenantContextEnabled: true, authFetchImpl: authFetch, a1VaultService,
+      tenantContextEnabled: true, authFetchImpl: authFetch, a1VaultService, accessReviewProvider,
       pedidoFinanceiroEnabled: config.pedidoFinanceiroEnabled });
     const server = app.listen(config.port, '0.0.0.0');
     await new Promise((resolve, reject) => { server.once('listening', resolve); server.once('error', reject); });
@@ -322,7 +359,7 @@ export async function startHml(file, apiRoot) {
     process.once('SIGTERM', () => void close());
     process.once('SIGINT', () => void close());
     console.log(JSON.stringify({ event: 'HML_CANONICAL_API_READY', sha: source.sha,
-      auth: 'supabase_user', physicalVerified: true, externalEffects: false }));
+      auth: 'supabase_user', physicalVerified: true, externalEffects: Boolean(accessReviewProvider) }));
     return { close, server };
   } catch (error) {
     globalThis.fetch = originalFetch;

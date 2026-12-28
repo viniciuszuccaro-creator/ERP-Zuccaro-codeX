@@ -91,14 +91,14 @@ test('lib/contexto e lib/contexto-grupo funcionam em Chrome real', async () => {
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const { port } = server.address();
   try {
-    const { stdout } = await execFileAsync('/usr/bin/google-chrome', [
+    const { stdout } = await execFileAsync(process.env.CHROME_BIN || '/usr/bin/google-chrome', [
       '--headless',
       '--no-sandbox',
       '--disable-gpu',
       '--virtual-time-budget=3000',
       '--dump-dom',
       `http://127.0.0.1:${port}/`,
-    ]);
+    ], { timeout: 15_000 });
     assert.match(stdout, /Contexto Helpers OK/);
     assert.match(stdout, /data-sanitized="Teste"/);
     assert.match(stdout, /data-group="g1"/);
