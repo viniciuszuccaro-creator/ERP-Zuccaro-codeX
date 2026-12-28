@@ -41,7 +41,7 @@ async function verifyPinnedCommand(command) {
   const { executable, args, sha256 } = command ?? {};
   if (typeof executable !== "string" || !isAbsolute(executable) ||
       !Array.isArray(args) || args.some(arg => typeof arg !== "string") ||
-      !/^[0-9a-f]{64}$/.test(sha256 ?? "") || !shaPattern.test(sha) ||
+      !/^[0-9a-f]{64}$/.test(sha256 ?? "") ||
       await realpath(executable) !== executable) {
     throw new Error("HML_COMMAND_PROFILE");
   }
@@ -59,6 +59,7 @@ async function verifyPinnedCommand(command) {
 }
 
 async function invokePinnedCommand(command, sha, aliases) {
+  if (!shaPattern.test(sha)) throw new Error("HML_COMMAND_PROFILE");
   await verifyPinnedCommand(command);
   await exec(command.executable, command.args, {
     timeout: 120_000,
@@ -122,6 +123,22 @@ export function createLinuxRuntimeHost(profile, dependencies = {}) {
     return { apiSha, webSha, aliases, healthOk: true, databaseOk: ready?.database === "ok" };
   }
 
+  async function inspectRollback() {
+    const identity = inspectIdentity();
+    artifacts ??= await probe(profile);
+    const verified = {
+      ...identity,
+      candidateDigest: artifacts.pair.candidate.archiveSha256,
+      rollbackDigest: artifacts.pair.rollback.archiveSha256,
+    };
+    try {
+      return { ...verified, ...await inspectRuntime() };
+    } catch (error) {
+      if (["HML_RUNTIME_MARKER_INVALID", "HML_ALIAS_MISSING"].includes(error.message)) throw error;
+      return { ...verified, runtimeUnavailable: true };
+    }
+  }
+
   async function inspect() {
     const identity = inspectIdentity();
     artifacts ??= await probe(profile);
@@ -155,6 +172,13 @@ export function createLinuxRuntimeHost(profile, dependencies = {}) {
   return {
     inspectIdentity,
     inspect,
+    inspectRollback,
+    async prepareRollback() {
+      if (!locked) throw new Error("HML_SWITCH_LOCK");
+      for (const service of services) {
+        await verifyCommand(profile.commands?.restore?.[service]);
+      }
+    },
     async prepareSwitch() {
       if (!locked) throw new Error("HML_SWITCH_LOCK");
       for (const action of ["activate", "restore"]) {

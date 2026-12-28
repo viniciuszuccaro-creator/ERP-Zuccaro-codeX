@@ -69,4 +69,16 @@ test("adaptador Linux recupera API e web quando a sonda cai após trocar a API",
   const restored = await host.inspect();
   assert.equal(restored.databaseOk, true);
   assert.deepEqual(restored.aliases, aliases);
+
+  // Explicit rollback must start while HTTP is down.
+  httpDown = true;
+  observed.api = candidate.sha;
+  actions.length = 0;
+  refuseRollbackWeb = true;
+  await assert.rejects(executeRuntimeSwitch("rollback", plan, host), /HML_COMMAND_DIGEST/);
+  assert.deepEqual(actions, []);
+  refuseRollbackWeb = false;
+  assert.equal((await executeRuntimeSwitch("rollback", plan, host)).sha, rollback.sha);
+  assert.deepEqual(actions, [["api", rollback.sha], ["web", rollback.sha]]);
+  assert.equal((await host.inspect()).databaseOk, true);
 });

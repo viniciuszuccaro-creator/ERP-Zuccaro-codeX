@@ -33,7 +33,11 @@ export async function executeRuntimeSwitch(operation, plan, host) {
 
   // Mutations and their preconditions are covered by the same operator lock.
   const run = async () => {
-    const observed = await host.inspect();
+    const observed = operation === 'rollback' && host.inspectRollback
+      ? await host.inspectRollback()
+      : await host.inspect();
+    const runtimeUnavailable = operation === 'rollback' && observed.runtimeUnavailable === true;
+    const observedAliases = runtimeUnavailable ? plan.aliases : observed.aliases;
     verifyTarget(plan, observed);
     requireProof(plan.candidateSha === candidate && plan.rollbackSha === baseline &&
       plan.candidateDigest === candidateDigest && plan.rollbackDigest === rollbackDigest,
@@ -41,12 +45,12 @@ export async function executeRuntimeSwitch(operation, plan, host) {
     requireProof(observed.candidateDigest === candidateDigest &&
       observed.rollbackDigest === plan.rollbackDigest, 'HML_ARTIFACT_MISMATCH');
     requireProof(services.every(service => Array.isArray(plan.aliases?.[service]) &&
-      Array.isArray(observed.aliases?.[service])) && plan.aliases.api.includes('erp-api') &&
-      !plan.aliases.web.includes('erp-api') && !observed.aliases.web.includes('erp-api'),
+      Array.isArray(observedAliases?.[service])) && plan.aliases.api.includes('erp-api') &&
+      !plan.aliases.web.includes('erp-api') && !observedAliases.web.includes('erp-api'),
     'HML_ALIAS_PLAN');
     const aliases = Object.fromEntries(services.map(service => [
       service,
-      [...new Set([...plan.aliases[service], ...observed.aliases[service]])],
+      [...new Set([...plan.aliases[service], ...observedAliases[service]])],
     ]));
 
     async function rollback() {
@@ -69,8 +73,9 @@ export async function executeRuntimeSwitch(operation, plan, host) {
     }
 
     if (operation === 'rollback') {
-      requireProof([candidate, baseline].includes(observed.apiSha) &&
-        [candidate, baseline].includes(observed.webSha), 'HML_WRONG_ROLLBACK_SOURCE');
+      requireProof(runtimeUnavailable || ([candidate, baseline].includes(observed.apiSha) &&
+        [candidate, baseline].includes(observed.webSha)), 'HML_WRONG_ROLLBACK_SOURCE');
+      await host.prepareRollback?.();
       return rollback();
     }
 
