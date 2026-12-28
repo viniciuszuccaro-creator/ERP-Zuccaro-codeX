@@ -1,0 +1,45 @@
+name: ERP executor Docker isolado
+on:
+  push:
+    branches: [codex/validacao-executor-teste]
+permissions:
+  contents: read
+jobs:
+  disposable-docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validar executáveis com contêineres descartáveis
+        working-directory: scripts/vps/executor-isolado
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 build.py
+          sha256sum -c SHA256SUMS
+          python3 -m unittest -v test_isolated.py
+          network=erp-fixture-${GITHUB_RUN_ID}
+          docker network create --internal "$network"
+          base=283178ab0b7eafb0609ebc630be11601546eaa0a
+          candidate=aabbdf099c369b47f3e1ee7cc272c5c064fe03b9
+          for service in api web; do
+            aliases='[]'
+            network_args=()
+            if [[ "$service" == api ]]; then
+              aliases='["erp-api"]'
+              network_args=(--network-alias erp-api)
+            fi
+            active="fixture-$service"
+            next="$active-next"
+            previous="$active-previous"
+            baseline_id=$(docker run -d --name "$active" --network "$network" "${network_args[@]}" \
+              --label "org.opencontainers.image.revision=$base" --label "erp.hml.service=$service" busybox:1.36 sleep 300)
+            candidate_id=$(docker create --name "$next" --network "$network" "${network_args[@]}" \
+              --label "org.opencontainers.image.revision=$candidate" --label "erp.hml.service=$service" busybox:1.36 sleep 300)
+            ERP_HML_EXPECTED_SHA="$candidate" ERP_HML_ALIASES_JSON="$aliases" "./activate-$service" "$active" "$next" "$previous" "$network"
+            test "$(docker inspect -f '{{.Id}} {{.State.Running}}' "$active")" = "$candidate_id true"
+            ERP_HML_EXPECTED_SHA="$base" ERP_HML_ALIASES_JSON="$aliases" "./restore-$service" "$active" "$next" "$previous" "$network"
+            test "$(docker inspect -f '{{.Id}} {{.State.Running}}' "$active")" = "$baseline_id true"
+            docker rm -f "$active" "$next"
+          done
+          docker network rm "$network"
