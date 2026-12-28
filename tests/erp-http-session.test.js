@@ -1081,6 +1081,24 @@ test('loginErpHttpSession persiste expires_in e monta admin/comum conforme role 
   }
 });
 
+test('login refuses profiles whose company is inactive or belongs to another group', async () => {
+  for (const empresa of [
+    { id: EMPRESA_A, group_id: GROUP, status: 'Inativa' },
+    { id: EMPRESA_A, group_id: EMPRESA_B, status: 'Ativa' },
+  ]) {
+    await assert.rejects(loginErpHttpSession({
+      email: 'operator@example.invalid',
+      password: 'fixture-password',
+      baseUrl: '',
+      fetchImpl: async () => Response.json({ data: {
+        access_token: 'fixture-token',
+        expires_in: 3600,
+        profiles: [{ id: ACTOR, group_id: GROUP, empresa_id: EMPRESA_A, empresas: [empresa] }],
+      } }),
+    }), /Login sem perfil ativo no ERP/);
+  }
+});
+
 test('login novo invalida carga antiga; tentativa substituída não persiste nem emite evento', async () => {
   const storage = memoryStorage();
   const originalStorage = globalThis.localStorage;

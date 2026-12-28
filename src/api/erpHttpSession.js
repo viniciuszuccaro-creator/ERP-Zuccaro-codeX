@@ -485,7 +485,8 @@ export async function loginErpHttpSession(input) {
   const accessToken = String(data.access_token || '').trim();
   const expiresIn = typeof data.expires_in === 'number' ? data.expires_in : 0;
   const profiles = Array.isArray(data.profiles) ? data.profiles : [];
-  const profile = profiles.find((p) => p?.group_id && p?.id) || profiles[0];
+  const profile = profiles.find(p => isUuid(p?.group_id) && isUuid(p?.id) &&
+    (!p.empresa_id || resolveRefreshEmpresaId({ profile: p, profiles }) === p.empresa_id));
   if (!accessToken || !profile?.id || !profile?.group_id) {
     throw new Error('Login sem perfil ativo no ERP');
   }
@@ -502,7 +503,7 @@ export async function loginErpHttpSession(input) {
   const groupName = typeof profile.group_name === 'string' && profile.group_name.trim()
     ? profile.group_name.trim()
     : null;
-  const empresas = Array.isArray(profile.empresas) ? profile.empresas : [];
+  const empresas = authorizedRefreshCompanies(profile);
   const session = {
     accessToken,
     groupId: String(profile.group_id),
