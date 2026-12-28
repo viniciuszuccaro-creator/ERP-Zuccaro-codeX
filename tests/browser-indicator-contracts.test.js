@@ -1,3 +1,4 @@
+import { restoreDashboardRealtimeMap } from './helpers/restoreDashboardRealtimeMap.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -200,7 +201,7 @@ const reviewedPresentation = {
 
 for (const [key, [,hash]] of Object.entries(files)) test(`${key}: only enumerated browser boundary edits; all other executable code unchanged`, () => {
   let text = source(key);
-  if (key === 'dashboard') text = restoreDashboardIaAvailability(text);
+  if (key === 'dashboard') text = restoreDashboardIaAvailability(restoreDashboardRealtimeMap(text));
   for (const [current, previous] of reviewedPresentation[key] || []) {
     text = replaceExact(text, current, previous);
   }

@@ -1,3 +1,4 @@
+import { restoreDashboardRealtimeMap } from './helpers/restoreDashboardRealtimeMap.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -56,7 +57,7 @@ test('widget: pendência/erro distintos de zero (KPI fail-closed)', () => {
 });
 
 test('Dashboard: peels autorizados preservam hash pin do restante', () => {
-  const restored = restoreDashboardIaAvailability(dashboard.replace(/\r\n/g, '\n'));
+  const restored = restoreDashboardIaAvailability(restoreDashboardRealtimeMap(dashboard.replace(/\r\n/g, '\n')));
   let text = readBoundaryRemainder('src/pages/Dashboard.jsx', restored);
   text = restoreDashboardCadastroCounts(text);
   const liveStatus = '<p className="text-sm text-slate-600" role="status" aria-live="polite">';
