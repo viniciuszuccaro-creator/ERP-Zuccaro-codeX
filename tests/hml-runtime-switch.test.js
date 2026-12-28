@@ -125,6 +125,17 @@ test('recusa erp-api no contêiner web antes da troca', async () => {
 });
 
 
+test('retorno não confirma prontidão se a web ganhar o alias reservado da API', async () => {
+  const { plan, observed, host } = fixture();
+  const restore = host.restore;
+  host.restore = async (service, sha, aliases) => {
+    await restore(service, sha, aliases);
+    if (service === 'web') observed.aliases.web = [...observed.aliases.web, 'erp-api'];
+  };
+
+  await assert.rejects(executeRuntimeSwitch('rollback', plan, host), /HML_ALIAS_PLAN/);
+});
+
 test('sonda indisponivel durante a troca ainda permite restaurar ambos', async () => {
   const f = fixture();
   const inspect = f.host.inspect;

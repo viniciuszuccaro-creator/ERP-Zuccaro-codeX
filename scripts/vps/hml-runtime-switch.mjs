@@ -22,6 +22,8 @@ function verifyTarget(plan, observed) {
 function verifyRuntime(observed, expected, aliases) {
   requireProof(observed.apiSha === expected && observed.webSha === expected &&
     observed.healthOk === true && observed.databaseOk === true, 'HML_RUNTIME_UNREADY');
+  requireProof(Array.isArray(observed.aliases?.web) && !observed.aliases.web.includes('erp-api'),
+    'HML_ALIAS_PLAN');
   for (const service of services) {
     requireProof(aliases[service].every(alias => observed.aliases?.[service]?.includes(alias)),
       'HML_ALIAS_MISSING');
