@@ -233,6 +233,7 @@ test('access membership changes, history and AI review enforce company scope', a
     SUPABASE_URL: 'https://auth.example.invalid', SUPABASE_ANON_KEY: 'synthetic',
   });
   const observed: unknown[] = [];
+  let suspendDuringReview = false;
   const { app: runtimeApp } = createApp({
     config,
     db: {
@@ -261,6 +262,9 @@ test('access membership changes, history and AI review enforce company scope', a
       assert.equal(body.text.format.strict, true);
       assert.doesNotMatch(String(request?.body), /00000000-0000-4000-8000-/);
       observed.push(JSON.parse(body.input));
+      if (suspendDuringReview) {
+        await pg.query('UPDATE profiles SET ativo = false WHERE id = $1', [secondActor]);
+      }
       return Response.json({
         status: 'completed',
         output: [{ type: 'message', content: [{
@@ -325,6 +329,17 @@ test('access membership changes, history and AI review enforce company scope', a
   assert.equal(ambiguous.status, 403);
   assert.equal(observed.length, 4);
   await pg.query('DELETE FROM profiles WHERE id = $1', [duplicate]);
+
+  suspendDuringReview = true;
+  const lateResponse = await askReview('company-one', secondCompany);
+  assert.equal(lateResponse.status, 403);
+  const lateBody = await lateResponse.json();
+  assert.equal(lateBody.error.code, 'PERMISSION_DENIED');
+  assert.equal(lateBody.data, undefined);
+  assert.deepEqual(observed.at(-1), observed[1]);
+  assert.equal(observed.length, 5);
+  suspendDuringReview = false;
+  await pg.query('UPDATE profiles SET ativo = true WHERE id = $1', [secondActor]);
 
   const grantee = id(17);
   const originalPermissions = { CRM: { interacoes: ['visualizar'] } };
