@@ -105,8 +105,7 @@ export default function VisualizacaoInteligente({ produto, pedidos = [], ops = [
             </div>
             <Progress 
               value={percentualDisponivel} 
-              className={`h-2 ${critico ? 'bg-red-200' : 'bg-slate-200'}`}
-            />
+              className={`h-2 ${critico ? 'bg-red-200' : 'bg-slate-200'}`} aria-label="Percentual de estoque disponível" />
           </div>
 
           {critico && (
@@ -131,7 +130,7 @@ export default function VisualizacaoInteligente({ produto, pedidos = [], ops = [
             {reservasPedidos.length > 0 && (
               <div>
                 <h3 className="font-semibold mb-2 text-sm">Pedidos ({reservasPedidos.length})</h3>
-                <Table>
+                <Table aria-label="Tabela de visualização inteligente de estoque">
                   <TableHeader>
                     <TableRow>
                       <TableHead>Pedido</TableHead>
@@ -162,7 +161,7 @@ export default function VisualizacaoInteligente({ produto, pedidos = [], ops = [
             {reservasOPs.length > 0 && (
               <div>
                 <h3 className="font-semibold mb-2 text-sm">Ordens de Produção ({reservasOPs.length})</h3>
-                <Table>
+                <Table aria-label="Tabela de visualização inteligente de estoque (2)">
                   <TableHeader>
                     <TableRow>
                       <TableHead>OP</TableHead>
@@ -191,7 +190,7 @@ export default function VisualizacaoInteligente({ produto, pedidos = [], ops = [
             )}
 
             {totalReservas === 0 && (
-              <p className="text-center text-slate-500 py-8">Nenhuma reserva ativa</p>
+              <p className="text-center text-slate-500 py-8" role="status" aria-live="polite">Nenhuma reserva ativa</p>
             )}
           </div>
         </DialogContent>

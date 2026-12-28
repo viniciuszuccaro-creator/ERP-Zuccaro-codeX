@@ -89,7 +89,7 @@ function DashboardTempoReal({ empresaId = null, windowMode: _windowMode = false 
       <div className="w-full h-full flex items-center justify-center py-12">
         <div className="text-center">
           <div className="w-12 h-12 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-          <p className="text-slate-600">Carregando dados em tempo real...</p>
+          <p className="text-slate-600" role="status" aria-live="polite" aria-busy="true">Carregando dados em tempo real...</p>
         </div>
       </div>
     );
@@ -143,7 +143,7 @@ function DashboardTempoReal({ empresaId = null, windowMode: _windowMode = false 
         {semDadosKPI && !kpiQuery.error && (
           <Alert className="border-amber-300 bg-amber-50">
             <AlertDescription className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <span>Nenhum dado recente por enquanto.</span>
+              <span role="status" aria-live="polite">Nenhum dado recente por enquanto.</span>
               <Button size="sm" variant="outline" onClick={() => canRefreshDashboard && kpiQuery.refetch()} disabled={!canRefreshDashboard} data-permission="Dashboard.Tempo Real.atualizar">
                 Atualizar
               </Button>

@@ -54,7 +54,7 @@ export default function HistoricoComprasCliente({ clienteId }) {
     quantidade: p.quantidade,
   }));
 
-  if (!isPortalClienteIdentificado(clienteId)) return <p role="status">Cliente do portal nao identificado. Operacoes indisponiveis.</p>;
+  if (!isPortalClienteIdentificado(clienteId)) return <p role="status">Cliente do portal não identificado. Operações indisponíveis.</p>;
   return (
     <div className="space-y-6 w-full h-full">
       {/* KPIs de Fidelidade */}

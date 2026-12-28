@@ -32,6 +32,6 @@ export default function ClienteConferenciaLegado() {
   <button type="button" className="rounded bg-blue-600 px-3 py-2 text-white disabled:opacity-50" disabled={busy||!allowed||!input} onClick={run}>{busy?'Conferindo…':'Conferir coorte'}</button>
   {!allowed&&<p role="status">Selecione o Grupo e uma sessão com permissões de visualizar e importar clientes.</p>}
   {error&&<p role="alert">{error}</p>}
-  {rows&&<table><caption>Resultados por posição na coorte</caption><thead><tr><th>Posição</th><th>Documento: código / ativo</th><th>Legado: código / ativo</th></tr></thead><tbody>{rows.map(row=><tr key={row.indice}><td>{row.indice+1}</td><td>{row.documento?row.documento.codigo+' / '+(row.documento.ativo?'ativo':'inativo'):'sem correspondência'}</td><td>{row.legado?row.legado.codigo+' / '+(row.legado.ativo?'ativo':'inativo'):'sem correspondência'}</td></tr>)}</tbody></table>}
+  {rows&&<table aria-label="Tabela Cliente Conferência Legado"><caption>Resultados por posição na coorte</caption><thead><tr><th>Posição</th><th>Documento: código / ativo</th><th>Legado: código / ativo</th></tr></thead><tbody>{rows.map(row=><tr key={row.indice}><td>{row.indice+1}</td><td>{row.documento?row.documento.codigo+' / '+(row.documento.ativo?'ativo':'inativo'):'sem correspondência'}</td><td>{row.legado?row.legado.codigo+' / '+(row.legado.ativo?'ativo':'inativo'):'sem correspondência'}</td></tr>)}</tbody></table>}
  </section>;
 }

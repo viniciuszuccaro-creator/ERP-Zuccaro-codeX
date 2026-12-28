@@ -89,7 +89,7 @@ export default function AdministracaoSistema() {
 
   if (isLoading) {
     return (
-      <div className="w-full h-full flex items-center justify-center text-slate-600">
+      <div className="w-full h-full flex items-center justify-center text-slate-600" role="status" aria-live="polite" aria-busy="true">
         Carregando permissões...
       </div>
     );

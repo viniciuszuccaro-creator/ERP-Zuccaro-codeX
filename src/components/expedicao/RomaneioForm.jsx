@@ -137,7 +137,7 @@ export default function RomaneioForm({ isOpen, onClose, empresaId, windowMode = 
 
       if (!canGerarRomaneio) {
         await auditRomaneio({ acao: "Romaneio.gerar.bloqueado", sucesso: false, motivo: "permissao_negada" });
-        throw new Error("Voce nao tem permissao para gerar romaneio.");
+        throw new Error("Você não tem permissão para gerar romaneio.");
       }
 
       if (!checklistCompleto) {
@@ -347,7 +347,7 @@ export default function RomaneioForm({ isOpen, onClose, empresaId, windowMode = 
 
     if (!canGerarRomaneio) {
       await auditRomaneio({ acao: "Romaneio.gerar.bloqueado", sucesso: false, motivo: "permissao_negada" });
-      toast({ title: "Permissao negada", description: "Voce nao tem permissao para gerar romaneio.", variant: "destructive" });
+      toast({ title: "Permissao negada", description: "Você não tem permissão para gerar romaneio.", variant: "destructive" });
       return;
     }
 
@@ -415,7 +415,7 @@ export default function RomaneioForm({ isOpen, onClose, empresaId, windowMode = 
                     className="mt-2 w-full border rounded-md px-3 py-2 text-sm"
                     data-permission="Expedicao.Romaneios.criar"
                     data-context-required="true"
-                  >
+                   aria-label="Motorista do romaneio">
                     <option value="">Selecione o motorista...</option>
                     {motoristas.map((m) => (
                       <option key={m.id} value={m.id}>{m.nome_completo || m.nome || m.id}</option>
@@ -427,21 +427,20 @@ export default function RomaneioForm({ isOpen, onClose, empresaId, windowMode = 
                       onChange={(e) => setFormData({ ...formData, motorista: e.target.value })}
                       required
                       className="mt-2"
-                      placeholder="Nome do motorista (cadastro vazio)"
-                    />
+                      placeholder="Nome do motorista (cadastro vazio)" aria-label="Nome do motorista (cadastro vazio)" />
                   ) : null}
                 </div>
                 <div>
-                  <Label>Telefone Motorista</Label>
-                  <Input
+                  <Label htmlFor="romaneio-telefone-motorista">Telefone Motorista</Label>
+                  <Input id="romaneio-telefone-motorista"
                     value={formData.motorista_telefone}
                     onChange={(e) => setFormData({ ...formData, motorista_telefone: e.target.value })}
                     className="mt-2"
                   />
                 </div>
                 <div>
-                  <Label>Veículo</Label>
-                  <Input
+                  <Label htmlFor="romaneio-veiculo">Veículo</Label>
+                  <Input id="romaneio-veiculo"
                     value={formData.veiculo}
                     onChange={(e) => setFormData({ ...formData, veiculo: e.target.value })}
                     placeholder="Ex: Caminhão Iveco"
@@ -449,8 +448,8 @@ export default function RomaneioForm({ isOpen, onClose, empresaId, windowMode = 
                   />
                 </div>
                 <div>
-                  <Label>Placa</Label>
-                  <Input
+                  <Label htmlFor="romaneio-placa">Placa</Label>
+                  <Input id="romaneio-placa"
                     value={formData.placa}
                     onChange={(e) => setFormData({ ...formData, placa: e.target.value })}
                     placeholder="ABC-1234"
@@ -471,7 +470,7 @@ export default function RomaneioForm({ isOpen, onClose, empresaId, windowMode = 
             <CardContent className="p-3 space-y-3" data-testid="romaneio-entregas-filtros" data-action="Expedicao.romaneio.filtro-entregas">
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                 <Select value={cidadeFiltro} onValueChange={setCidadeFiltro}>
-                  <SelectTrigger className="h-8" data-testid="romaneio-filtro-cidade">
+                  <SelectTrigger className="h-8" data-testid="romaneio-filtro-cidade" aria-label="Cidade">
                     <SelectValue placeholder="Cidade" />
                   </SelectTrigger>
                   <SelectContent>
@@ -482,7 +481,7 @@ export default function RomaneioForm({ isOpen, onClose, empresaId, windowMode = 
                   </SelectContent>
                 </Select>
                 <Select value={clienteIdRomaneio} onValueChange={setClienteIdRomaneio}>
-                  <SelectTrigger className="h-8" data-testid="romaneio-filtro-cliente">
+                  <SelectTrigger className="h-8" data-testid="romaneio-filtro-cliente" aria-label="Cliente">
                     <SelectValue placeholder="Cliente" />
                   </SelectTrigger>
                   <SelectContent>
@@ -512,15 +511,16 @@ export default function RomaneioForm({ isOpen, onClose, empresaId, windowMode = 
                   <Checkbox
                     checked={soFuturasRomaneio}
                     onCheckedChange={(checked) => setSoFuturasRomaneio(checked === true)}
+                    aria-label="Só entregas futuras"
                   />
                   Só entregas futuras
                 </label>
               </div>
-              <Table>
+              <Table aria-label="Tabela Romaneio">
                 <TableHeader>
                   <TableRow className="bg-slate-50">
                     <TableHead className="w-12">
-                      <Checkbox
+                      <Checkbox aria-label="Selecionar todos"
                         checked={entregasFiltradas.length > 0 && formData.entregas_selecionadas.length === entregasFiltradas.length}
                         disabled={!contextoValido || !canGerarRomaneio}
                         data-permission="Expedicao.Romaneios.criar"
@@ -551,7 +551,7 @@ export default function RomaneioForm({ isOpen, onClose, empresaId, windowMode = 
                           data-permission="Expedicao.Romaneios.criar"
                           data-context-required="true"
                           onCheckedChange={() => toggleEntrega(entrega.id)}
-                        />
+                          aria-label={`Selecionar ${entrega.id}`} />
                       </TableCell>
                       <TableCell className="font-medium">{entrega.numero_pedido || '-'}</TableCell>
                       <TableCell>{entrega.cliente_nome}</TableCell>
@@ -580,11 +580,11 @@ export default function RomaneioForm({ isOpen, onClose, empresaId, windowMode = 
               {entregas.length === 0 && (
                 <div className="text-center py-12 text-slate-500">
                   <Truck className="w-16 h-16 mx-auto mb-4 opacity-30" />
-                  <p>Nenhuma entrega pronta para romaneio</p>
+                  <p role="status" aria-live="polite">Nenhuma entrega pronta para romaneio</p>
                 </div>
               )}
               {entregas.length > 0 && entregasFiltradas.length === 0 && (
-                <div className="text-center py-8 text-slate-500 text-sm" data-testid="romaneio-entregas-filtro-vazio">
+                <div className="text-center py-8 text-slate-500 text-sm" data-testid="romaneio-entregas-filtro-vazio" role="status" aria-live="polite">
                   Nenhuma entrega corresponde aos filtros de cidade/futuras.
                 </div>
               )}
@@ -633,33 +633,33 @@ export default function RomaneioForm({ isOpen, onClose, empresaId, windowMode = 
                 <Checkbox
                   checked={checklist.documentos_ok}
                   onCheckedChange={(v) => setChecklist({ ...checklist, documentos_ok: v })}
-                />
+                  aria-label="Documentos conferidos (NF-e, romaneio, etc.)" />
                 <Label>Documentos conferidos (NF-e, romaneio, etc.)</Label>
               </div>
               <div className="flex items-center gap-3">
                 <Checkbox
                   checked={checklist.veiculo_ok}
                   onCheckedChange={(v) => setChecklist({ ...checklist, veiculo_ok: v })}
-                />
+                  aria-label="Veículo em boas condições" />
                 <Label>Veículo em boas condições</Label>
               </div>
               <div className="flex items-center gap-3">
                 <Checkbox
                   checked={checklist.carga_conferida}
                   onCheckedChange={(v) => setChecklist({ ...checklist, carga_conferida: v })}
-                />
+                  aria-label="Carga conferida e amarrada" />
                 <Label>Carga conferida e amarrada</Label>
               </div>
               <div className="flex items-center gap-3">
                 <Checkbox
                   checked={checklist.combustivel_ok}
                   onCheckedChange={(v) => setChecklist({ ...checklist, combustivel_ok: v })}
-                />
+                  aria-label="Combustível suficiente" />
                 <Label>Combustível suficiente</Label>
               </div>
               <div className="mt-3">
-                <Label>Observações do Checklist</Label>
-                <Textarea
+                <Label htmlFor="romaneio-observacoes-do-checklist">Observações do Checklist</Label>
+                <Textarea id="romaneio-observacoes-do-checklist"
                   value={checklist.observacoes}
                   onChange={(e) => setChecklist({ ...checklist, observacoes: e.target.value })}
                   rows={2}
@@ -671,12 +671,12 @@ export default function RomaneioForm({ isOpen, onClose, empresaId, windowMode = 
 
           {/* Instruções */}
           <div>
-            <Label>Instruções para o Motorista</Label>
-            <Textarea
+            <Label htmlFor="romaneio-instrucoes-para-o-motorista">Instruções para o Motorista</Label>
+            <Textarea id="romaneio-instrucoes-para-o-motorista"
               value={formData.instrucoes_motorista}
               onChange={(e) => setFormData({ ...formData, instrucoes_motorista: e.target.value })}
               rows={3}
-              placeholder="Observações e instruções especiais..."
+              placeholder="Observações e instruções especiais…"
               className="mt-2"
             />
           </div>

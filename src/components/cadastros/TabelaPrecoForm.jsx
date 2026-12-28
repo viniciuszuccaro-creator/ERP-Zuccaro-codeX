@@ -37,7 +37,7 @@ export default function TabelaPrecoForm({ tabela, item, data, initialData, defau
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!podeSalvar) {
-      alert(dadosIniciais?.id ? 'Sem permissao para editar tabela de preco.' : 'Sem permissao para criar tabela de preco.');
+      alert(dadosIniciais?.id ? 'Sem permissão para editar tabela de preco.' : 'Sem permissão para criar tabela de preco.');
       return;
     }
     if (!contextoValido) {
@@ -57,7 +57,7 @@ export default function TabelaPrecoForm({ tabela, item, data, initialData, defau
     };
     if (!podeEditarCodigoLegado) delete payload.codigo_tabela_legado;
     if (!payload.nome || !payload.tipo || !payload.data_inicio) {
-      alert('Preencha os campos obrigatorios');
+      alert('Preencha os campos obrigatórios');
       return;
     }
     onSubmit(payload);
@@ -72,24 +72,61 @@ export default function TabelaPrecoForm({ tabela, item, data, initialData, defau
         action="codigo-registro-tabela-preco"
       />
       <div>
-        <Label>Nome da Tabela *</Label>
-        <Input value={formData.nome} onChange={(e) => setFormData({ ...formData, nome: e.target.value })} placeholder="Ex: Atacado SP, Varejo Nacional" disabled={!podeSalvar} data-permission="Cadastros.TabelaPreco.editar" data-action="editar-nome-tabela-preco" data-sensitive />
+        <Label htmlFor="tabela-preco-nome">Nome da Tabela *</Label>
+        <Input
+          id="tabela-preco-nome"
+          type="text"
+          autoComplete="off"
+          spellCheck={false}
+          value={formData.nome}
+          onChange={(e) => setFormData({ ...formData, nome: e.target.value })}
+          placeholder="Ex.: Atacado SP, Varejo Nacional…"
+          disabled={!podeSalvar}
+          data-permission="Cadastros.TabelaPreco.editar"
+          data-action="editar-nome-tabela-preco"
+          data-sensitive
+        />
       </div>
 
       <div>
-        <Label>Descricao</Label>
-        <Input value={formData.descricao} onChange={(e) => setFormData({ ...formData, descricao: e.target.value })} placeholder="Descricao interna" disabled={!podeSalvar} data-permission="Cadastros.TabelaPreco.editar" data-action="editar-descricao-tabela-preco" data-sensitive />
+        <Label htmlFor="tabela-preco-descricao">Descrição</Label>
+        <Input
+          id="tabela-preco-descricao"
+          type="text"
+          autoComplete="off"
+          spellCheck={false}
+          value={formData.descricao}
+          onChange={(e) => setFormData({ ...formData, descricao: e.target.value })}
+          placeholder="Descrição interna…"
+          disabled={!podeSalvar}
+          data-permission="Cadastros.TabelaPreco.editar"
+          data-action="editar-descricao-tabela-preco"
+          data-sensitive
+        />
       </div>
 
       <div>
-        <Label>Codigo da tabela no ERP antigo</Label>
-        <Input value={formData.codigo_tabela_legado || ''} onChange={(e) => setFormData({ ...formData, codigo_tabela_legado: e.target.value })} maxLength={64} placeholder="Ex: TAB-01" disabled={!podeSalvar || !podeEditarCodigoLegado} data-permission="Cadastros.Produtos.TabelaPreco.codigo_tabela_legado.editar" data-action="editar-codigo-legado-tabela-preco" data-sensitive />
+        <Label htmlFor="tabela-preco-codigo-legado">Codigo da tabela no ERP antigo</Label>
+        <Input
+          id="tabela-preco-codigo-legado"
+          type="text"
+          autoComplete="off"
+          spellCheck={false}
+          value={formData.codigo_tabela_legado || ''}
+          onChange={(e) => setFormData({ ...formData, codigo_tabela_legado: e.target.value })}
+          maxLength={64}
+          placeholder="Ex.: TAB-01…"
+          disabled={!podeSalvar || !podeEditarCodigoLegado}
+          data-permission="Cadastros.Produtos.TabelaPreco.codigo_tabela_legado.editar"
+          data-action="editar-codigo-legado-tabela-preco"
+          data-sensitive
+        />
       </div>
 
       <div>
-        <Label>Tipo de Tabela *</Label>
+        <Label htmlFor="tabelapreco-tipo-de-tabela">Tipo de Tabela *</Label>
         <Select value={formData.tipo} onValueChange={(v) => setFormData({ ...formData, tipo: v })} disabled={!podeSalvar}>
-          <SelectTrigger data-permission="Cadastros.TabelaPreco.editar" data-action="selecionar-tipo-tabela-preco" data-sensitive><SelectValue /></SelectTrigger>
+          <SelectTrigger data-permission="Cadastros.TabelaPreco.editar" data-action="selecionar-tipo-tabela-preco" data-sensitive id="tabelapreco-tipo-de-tabela"><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value="Padrao">Padrao</SelectItem>
             <SelectItem value="Atacado">Atacado</SelectItem>
@@ -102,18 +139,18 @@ export default function TabelaPrecoForm({ tabela, item, data, initialData, defau
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>Data Inicio *</Label>
-          <Input type="date" value={formData.data_inicio} onChange={(e) => setFormData({ ...formData, data_inicio: e.target.value })} disabled={!podeSalvar} data-permission="Cadastros.TabelaPreco.editar" data-action="editar-data-inicio-tabela-preco" data-sensitive />
+          <Label htmlFor="tabelapreco-data-inicio">Data Inicio *</Label>
+          <Input id="tabelapreco-data-inicio" type="date" value={formData.data_inicio} onChange={(e) => setFormData({ ...formData, data_inicio: e.target.value })} disabled={!podeSalvar} data-permission="Cadastros.TabelaPreco.editar" data-action="editar-data-inicio-tabela-preco" data-sensitive />
         </div>
         <div>
-          <Label>Data Fim</Label>
-          <Input type="date" value={formData.data_fim} onChange={(e) => setFormData({ ...formData, data_fim: e.target.value })} disabled={!podeSalvar} data-permission="Cadastros.TabelaPreco.editar" data-action="editar-data-fim-tabela-preco" data-sensitive />
+          <Label htmlFor="tabelapreco-data-fim">Data Fim</Label>
+          <Input id="tabelapreco-data-fim" type="date" value={formData.data_fim} onChange={(e) => setFormData({ ...formData, data_fim: e.target.value })} disabled={!podeSalvar} data-permission="Cadastros.TabelaPreco.editar" data-action="editar-data-fim-tabela-preco" data-sensitive />
         </div>
       </div>
 
       <div className="flex items-center justify-between p-3 bg-slate-50 rounded">
         <Label>Tabela Ativa</Label>
-        <Switch checked={formData.ativo} onCheckedChange={(v) => setFormData({ ...formData, ativo: v })} disabled={!podeSalvar} data-permission="Cadastros.TabelaPreco.alterarStatus" data-action="alternar-status-tabela-preco" data-sensitive />
+        <Switch checked={formData.ativo} onCheckedChange={(v) => setFormData({ ...formData, ativo: v })} disabled={!podeSalvar} data-permission="Cadastros.TabelaPreco.alterarStatus" data-action="alternar-status-tabela-preco" data-sensitive aria-label="Tabela Ativa" />
       </div>
 
       <div className="flex justify-end gap-3 pt-4 border-t">

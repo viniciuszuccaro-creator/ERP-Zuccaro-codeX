@@ -34,7 +34,7 @@ export default function CaixaPDVCompleto({ empresaAtual: empresaProp, windowMode
   const [buscaCliente, setBuscaCliente] = useState("");
   const [caixaAberto, setCaixaAberto] = useState(false);
   const [saldoInicial, setSaldoInicial] = useState(0);
-  
+
   const queryClient = useQueryClient();
   const {
     empresaAtual: empresaContexto,
@@ -70,7 +70,7 @@ export default function CaixaPDVCompleto({ empresaAtual: empresaProp, windowMode
   const nfeBloqueada = emitirNFe && (!empresaId || !podeEmitirNFePDV || !clienteSelecionado);
   const entregaBloqueada = tipoEntrega === 'Entrega' && (!empresaId || !clienteSelecionado || !podeCriarEntregaPDV);
   const financeiroBloqueado = (emitirBoleto || formasPagamentoVenda.some(f => f.forma_descricao !== 'Dinheiro')) && !podeCriarReceberPDV;
-  
+
   // Hook centralizado de formas de pagamento
   const { formasPagamento, obterFormasPorContexto, obterConfiguracao, isLoading: loadingFormas } = useFormasPagamento({ empresa_id: empresaAtual?.id });
   const formasPDV = obterFormasPorContexto('pdv');
@@ -189,7 +189,7 @@ export default function CaixaPDVCompleto({ empresaAtual: empresaProp, windowMode
 
   const abrirCaixa = useMutation({
     mutationFn: async (/** @type {typeof saldoInicial} */ saldo) => {
-      if (controlesDesabilitados) throw new Error("Sem contexto ou permissÃ£o para abrir caixa.");
+      if (controlesDesabilitados) throw new Error("Sem contexto ou permissão para abrir caixa.");
       await createInContext('CaixaMovimento', {
         ...(empresaAtual?.id ? { empresa_id: empresaAtual.id } : {}),
         ...(groupId ? { group_id: groupId, grupo_id: groupId } : {}),
@@ -214,7 +214,7 @@ export default function CaixaPDVCompleto({ empresaAtual: empresaProp, windowMode
     mutationFn: async () => {
       if (controlesDesabilitados) {
         await auditCaixaAction('pdv_venda_bloqueada', { motivo: 'contexto_ou_permissao', entidade: 'Pedido' }, false);
-        throw new Error("Sem contexto ou permissao para finalizar venda.");
+        throw new Error("Sem contexto ou permissão para finalizar venda.");
       }
       if (!window.confirm(`Confirmar finalizacao da venda no valor de R$ ${totalVenda.toFixed(2)}?`)) {
         await auditCaixaAction('pdv_venda_cancelada', { motivo: 'confirmacao_cancelada', entidade: 'Pedido', valor_total: totalVenda }, false);
@@ -222,15 +222,15 @@ export default function CaixaPDVCompleto({ empresaAtual: empresaProp, windowMode
       }
       if (entregaBloqueada) {
         await auditCaixaAction('pdv_entrega_bloqueada', { motivo: 'empresa_cliente_ou_permissao', entidade: 'Entrega', cliente_id: clienteSelecionado?.id || null }, false);
-        throw new Error("Entrega pelo PDV exige empresa, cliente e permissao de expedicao.");
+        throw new Error("Entrega pelo PDV exige empresa, cliente e permissão de expedição.");
       }
       if (nfeBloqueada) {
         await auditCaixaAction('pdv_nfe_bloqueada', { motivo: 'empresa_cliente_ou_permissao', entidade: 'NotaFiscal', cliente_id: clienteSelecionado?.id || null }, false);
-        throw new Error("NF-e pelo PDV exige empresa faturadora, cliente e permissao fiscal.");
+        throw new Error("NF-e pelo PDV exige empresa faturadora, cliente e permissão fiscal.");
       }
       if (financeiroBloqueado) {
         await auditCaixaAction('pdv_financeiro_bloqueado', { motivo: 'permissao_contas_receber', entidade: 'ContaReceber' }, false);
-        throw new Error("Sem permissao para gerar conta a receber pelo PDV.");
+        throw new Error("Sem permissão para gerar conta a receber pelo PDV.");
       }
       const pedido = await createInContext('Pedido', {
         ...(empresaAtual?.id ? { empresa_id: empresaAtual.id } : {}),
@@ -356,9 +356,9 @@ export default function CaixaPDVCompleto({ empresaAtual: empresaProp, windowMode
       setTipoEntrega("Retirada");
       setEnderecoEntrega("");
       queryClient.invalidateQueries();
-      
+
       const mensagemTipo = tipoEntrega === "Retirada" ? "🏪 RETIRADA NO LOCAL" : "🚚 ENTREGA CRIADA";
-      
+
       if (troco > 0) {
         toast.success(`✅ Venda ${pedido.numero_pedido} finalizada!\n${mensagemTipo}\n🟢 TROCO: R$ ${troco.toFixed(2)}`);
       } else {
@@ -372,11 +372,11 @@ export default function CaixaPDVCompleto({ empresaAtual: empresaProp, windowMode
       const podeTipo = tipo === 'receber' ? podeLiquidarTitulosReceber : podeLiquidarTitulosPagar;
       if (!contextoValido || !podeTipo) {
         await auditCaixaAction('pdv_liquidacao_bloqueada', { motivo: 'contexto_ou_permissao', entidade: tipo === 'receber' ? 'ContaReceber' : 'ContaPagar', titulo_id: titulo?.id }, false);
-        throw new Error("Sem contexto ou permissao para liquidar titulo.");
+        throw new Error("Sem contexto ou permissão para liquidar título.");
       }
       if (!window.confirm(`Confirmar liquidacao de ${tipo === 'receber' ? 'recebimento' : 'pagamento'} no valor de R$ ${(titulo.valor || 0).toFixed(2)} via ${forma}?`)) {
         await auditCaixaAction('pdv_liquidacao_cancelada', { motivo: 'confirmacao_cancelada', entidade: tipo === 'receber' ? 'ContaReceber' : 'ContaPagar', titulo_id: titulo?.id, valor: titulo?.valor, forma }, false);
-        throw new Error("Liquidacao cancelada pelo usuario.");
+        throw new Error("Liquidação cancelada pelo usuário.");
       }
       if (tipo === 'receber') {
         await updateInContext('ContaReceber', titulo.id, {
@@ -430,7 +430,7 @@ export default function CaixaPDVCompleto({ empresaAtual: empresaProp, windowMode
 
   const fecharCaixa = useMutation({
     mutationFn: async () => {
-      if (controlesDesabilitados) throw new Error("Sem contexto ou permissÃ£o para fechar caixa.");
+      if (controlesDesabilitados) throw new Error("Sem contexto ou permissão para fechar caixa.");
       await createInContext('CaixaMovimento', {
         ...(empresaAtual?.id ? { empresa_id: empresaAtual.id } : {}),
         ...(groupId ? { group_id: groupId, grupo_id: groupId } : {}),
@@ -469,9 +469,9 @@ export default function CaixaPDVCompleto({ empresaAtual: empresaProp, windowMode
               </CardContent>
             </Card>
             <div>
-              <Label>Saldo Inicial em Dinheiro (R$)</Label>
-              <Input
-                type="number"
+              <Label htmlFor="caixapdv-saldo-inicial-em-dinheiro-r">Saldo Inicial em Dinheiro (R$)</Label>
+              <Input id="caixapdv-saldo-inicial-em-dinheiro-r"
+                type="number" inputMode="decimal"
                 step="0.01"
                 value={saldoInicial}
                 onChange={(e) => setSaldoInicial(parseFloat(e.target.value) || 0)}
@@ -545,7 +545,7 @@ export default function CaixaPDVCompleto({ empresaAtual: empresaProp, windowMode
       </div>
 
       <Tabs value={abaAtiva} onValueChange={setAbaAtiva}>
-        <TabsList className="grid grid-cols-5">
+        <TabsList className="grid grid-cols-5" aria-label="Abas do caixa PDV">
           <TabsTrigger value="venda">💰 Venda</TabsTrigger>
           <TabsTrigger value="pedidos">📦 Pedidos</TabsTrigger>
           <TabsTrigger value="receber">💚 Receber</TabsTrigger>
@@ -560,10 +560,15 @@ export default function CaixaPDVCompleto({ empresaAtual: empresaProp, windowMode
             <Card>
               <CardHeader className="pb-3">
                 <Input
-                  placeholder="🔍 Buscar produto..."
+                  type="search"
+                  autoComplete="off"
+                  spellCheck={false}
+                  aria-label="Buscar produto no PDV"
+                  placeholder="Buscar produto…"
                   value={buscaProduto}
                   onChange={(e) => setBuscaProduto(e.target.value)}
                   disabled={controlesDesabilitados}
+                  data-action="financeiro-pdv-busca-produto"
                 />
               </CardHeader>
               <CardContent className="max-h-[500px] overflow-auto">
@@ -600,8 +605,8 @@ export default function CaixaPDVCompleto({ empresaAtual: empresaProp, windowMode
               <CardContent className="space-y-3">
                 <div className="max-h-[280px] overflow-auto space-y-2">
                   {carrinho.length === 0 ? (
-                    <div className="text-center py-8 text-slate-400">
-                      <ShoppingCart className="w-12 h-12 mx-auto mb-2" />
+                    <div className="text-center py-8 text-slate-400" role="status">
+                      <ShoppingCart className="w-12 h-12 mx-auto mb-2" aria-hidden />
                       <p className="text-sm">Carrinho vazio</p>
                     </div>
                   ) : (
@@ -626,13 +631,18 @@ export default function CaixaPDVCompleto({ empresaAtual: empresaProp, windowMode
 
                 <div className="border-t pt-3 space-y-3">
                   <div>
-                    <Label className="text-xs">Cliente</Label>
-                    <Input
-                      placeholder="Buscar cliente..."
+                    <Label htmlFor="caixapdv-cliente" className="text-xs">Cliente</Label>
+                    <Input id="caixapdv-cliente"
+                      type="search"
+                      autoComplete="off"
+                      spellCheck={false}
+                      aria-label="Buscar cliente no PDV"
+                      placeholder="Buscar cliente…"
                       value={buscaCliente}
                       onChange={(e) => setBuscaCliente(e.target.value)}
                       className="h-8"
                       disabled={controlesDesabilitados}
+                      data-action="financeiro-pdv-busca-cliente"
                     />
                     {buscaCliente && clientesFiltrados.length > 0 && (
                       <div className="max-h-24 overflow-auto border rounded mt-1 bg-white">
@@ -655,9 +665,9 @@ export default function CaixaPDVCompleto({ empresaAtual: empresaProp, windowMode
                     <div>
                       <Label className="text-xs">Desconto</Label>
                       <div className="flex gap-1">
-                        <Input type="number" step="0.01" value={desconto} onChange={(e) => setDesconto(parseFloat(e.target.value) || 0)} className="h-8" />
+                        <Input type="number" inputMode="decimal" step="0.01" value={desconto} onChange={(e) => setDesconto(parseFloat(e.target.value) || 0)} className="h-8" />
                         <Select value={tipoDesconto} onValueChange={setTipoDesconto}>
-                          <SelectTrigger className="h-8 w-14"><SelectValue /></SelectTrigger>
+                          <SelectTrigger className="h-8 w-14" aria-label="Seleção do caixa PDV"><SelectValue /></SelectTrigger>
                           <SelectContent>
                             <SelectItem value="valor">R$</SelectItem>
                             <SelectItem value="percentual">%</SelectItem>
@@ -668,9 +678,9 @@ export default function CaixaPDVCompleto({ empresaAtual: empresaProp, windowMode
                     <div>
                       <Label className="text-xs">Acréscimo</Label>
                       <div className="flex gap-1">
-                        <Input type="number" step="0.01" value={acrescimo} onChange={(e) => setAcrescimo(parseFloat(e.target.value) || 0)} className="h-8" />
+                        <Input type="number" inputMode="decimal" step="0.01" value={acrescimo} onChange={(e) => setAcrescimo(parseFloat(e.target.value) || 0)} className="h-8" />
                         <Select value={tipoAcrescimo} onValueChange={setTipoAcrescimo}>
-                          <SelectTrigger className="h-8 w-14"><SelectValue /></SelectTrigger>
+                          <SelectTrigger className="h-8 w-14" aria-label="Seleção do caixa PDV (2)"><SelectValue /></SelectTrigger>
                           <SelectContent>
                             <SelectItem value="valor">R$</SelectItem>
                             <SelectItem value="percentual">%</SelectItem>
@@ -747,8 +757,8 @@ export default function CaixaPDVCompleto({ empresaAtual: empresaProp, windowMode
 
                       return (
                         <div key={idx} className="flex gap-1">
-                          <Select 
-                            value={fp.forma_id || ""} 
+                          <Select
+                            value={fp.forma_id || ""}
                             onValueChange={(formaId) => {
                               const forma = formasPDV.find(f => f.id === formaId);
                               const novas = [...formasPagamentoVenda];
@@ -758,7 +768,7 @@ export default function CaixaPDVCompleto({ empresaAtual: empresaProp, windowMode
                               setFormasPagamentoVenda(novas);
                             }}
                           >
-                            <SelectTrigger className="h-8 flex-1"><SelectValue placeholder="Forma" /></SelectTrigger>
+                            <SelectTrigger className="h-8 flex-1" aria-label="Seleção do caixa PDV: Forma"><SelectValue placeholder="Forma" /></SelectTrigger>
                             <SelectContent>
                               {formasPDV.map(forma => (
                                 <SelectItem key={forma.id} value={forma.id}>
@@ -767,38 +777,36 @@ export default function CaixaPDVCompleto({ empresaAtual: empresaProp, windowMode
                               ))}
                             </SelectContent>
                           </Select>
-                          <Input 
-                            type="number" 
-                            step="0.01" 
-                            value={fp.valor} 
+                          <Input
+                            type="number" inputMode="decimal"
+                            step="0.01"
+                            value={fp.valor}
                             onChange={(e) => {
                               const novas = [...formasPagamentoVenda];
                               novas[idx].valor = parseFloat(e.target.value) || 0;
                               setFormasPagamentoVenda(novas);
-                            }} 
-                            placeholder="Valor" 
-                            className="h-8 w-24" 
-                          />
+                            }}
+                            placeholder="Valor"
+                            className="h-8 w-24" aria-label="Valor" />
                           {permiteParcelar && (
-                            <Input 
-                              type="number" 
-                              min="1" 
+                            <Input
+                              type="number" inputMode="numeric"
+                              min="1"
                               max={configForma?.max_parcelas || 12}
-                              value={fp.parcelas || 1} 
+                              value={fp.parcelas || 1}
                               onChange={(e) => {
                                 const novas = [...formasPagamentoVenda];
                                 novas[idx].parcelas = parseInt(e.target.value) || 1;
                                 setFormasPagamentoVenda(novas);
-                              }} 
-                              placeholder="Parc" 
-                              className="h-8 w-16" 
-                            />
+                              }}
+                              placeholder="Parc"
+                              className="h-8 w-16" aria-label="Parc" />
                           )}
                           {formasPagamentoVenda.length > 1 && (
-                            <Button 
-                              size="sm" 
-                              variant="ghost" 
-                              onClick={() => setFormasPagamentoVenda(formasPagamentoVenda.filter((_, i) => i !== idx))} 
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => setFormasPagamentoVenda(formasPagamentoVenda.filter((_, i) => i !== idx))}
                               className="h-8 w-8 p-0"
                             >
                               <Trash2 className="w-4 h-4 text-red-600" />
@@ -807,10 +815,10 @@ export default function CaixaPDVCompleto({ empresaAtual: empresaProp, windowMode
                         </div>
                       );
                     })}
-                    <Button 
-                      size="sm" 
-                      variant="outline" 
-                      onClick={() => setFormasPagamentoVenda([...formasPagamentoVenda, { forma_id: null, forma_descricao: "Selecione", valor: 0, parcelas: 1 }])} 
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => setFormasPagamentoVenda([...formasPagamentoVenda, { forma_id: null, forma_descricao: "Selecione", valor: 0, parcelas: 1 }])}
                       className="w-full"
                     >
                       <Plus className="w-4 h-4 mr-1" /> Adicionar Forma
@@ -852,7 +860,7 @@ export default function CaixaPDVCompleto({ empresaAtual: empresaProp, windowMode
         <TabsContent value="pedidos">
           <Card>
             <CardContent className="p-0">
-              <Table>
+              <Table aria-label="Tabela do caixa PDV">
                 <TableHeader>
                   <TableRow>
                     <TableHead>Pedido</TableHead>
@@ -884,7 +892,7 @@ export default function CaixaPDVCompleto({ empresaAtual: empresaProp, windowMode
         <TabsContent value="receber">
           <Card>
             <CardContent className="p-0">
-              <Table>
+              <Table aria-label="Tabela do caixa PDV (2)">
                 <TableHeader>
                   <TableRow>
                     <TableHead>Cliente</TableHead>
@@ -917,7 +925,7 @@ export default function CaixaPDVCompleto({ empresaAtual: empresaProp, windowMode
         <TabsContent value="pagar">
           <Card>
             <CardContent className="p-0">
-              <Table>
+              <Table aria-label="Tabela do caixa PDV (3)">
                 <TableHeader>
                   <TableRow>
                     <TableHead>Fornecedor</TableHead>
@@ -974,7 +982,7 @@ export default function CaixaPDVCompleto({ empresaAtual: empresaProp, windowMode
 
           <Card>
             <CardContent className="p-0">
-              <Table>
+              <Table aria-label="Tabela do caixa PDV (4)">
                 <TableHeader>
                   <TableRow>
                     <TableHead>Hora</TableHead>
@@ -987,7 +995,7 @@ export default function CaixaPDVCompleto({ empresaAtual: empresaProp, windowMode
                   {movimentosHoje.map(m => {
                     const pedidoVinculado = pedidos.find(p => p.id === m.pedido_id);
                     const descricaoCompleta = m.descricao || '';
-                    
+
                     return (
                       <TableRow key={m.id}>
                         <TableCell>

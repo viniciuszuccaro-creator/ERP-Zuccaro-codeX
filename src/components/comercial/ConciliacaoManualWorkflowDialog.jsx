@@ -65,9 +65,9 @@ export default function ConciliacaoManualWorkflowDialog({
         ) : (
           <div className="space-y-4">
             <div className="space-y-2">
-              <Label>Decisão {config.domainLabel}</Label>
+              <Label htmlFor="conciliacao-manual-decisao">Decisão {config.domainLabel}</Label>
               <Select value={decision} onValueChange={onDecisionChange}>
-                <SelectTrigger><SelectValue placeholder="Selecione" /></SelectTrigger>
+                <SelectTrigger id="conciliacao-manual-decisao" aria-label="Decisão da conciliação manual"><SelectValue placeholder="Selecione…" /></SelectTrigger>
                 <SelectContent>
                   {config.decisions.map((item) => (
                     <SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>

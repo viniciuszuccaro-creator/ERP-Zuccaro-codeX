@@ -39,7 +39,7 @@ export default function ExportButton({ data = [], filename = "export", columns =
   
   const exportToCSV = async () => {
     if (disabled) {
-      toast.error('Exportacao bloqueada por permissao ou contexto');
+      toast.error('Exportação bloqueada por permissão ou contexto');
       return;
     }
 
@@ -75,7 +75,7 @@ export default function ExportButton({ data = [], filename = "export", columns =
 
   const exportToJSON = async () => {
     if (disabled) {
-      toast.error('Exportacao bloqueada por permissao ou contexto');
+      toast.error('Exportação bloqueada por permissão ou contexto');
       return;
     }
 
@@ -105,18 +105,24 @@ export default function ExportButton({ data = [], filename = "export", columns =
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" size="sm" disabled={disabled} {...buttonProps}>
-          <Download className="w-4 h-4 mr-2" />
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={disabled}
+          aria-label="Exportar dados"
+          {...buttonProps}
+        >
+          <Download className="w-4 h-4 mr-2" aria-hidden />
           Exportar
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuItem onClick={exportToCSV}>
-          <FileText className="w-4 h-4 mr-2 text-green-600" />
+          <FileText className="w-4 h-4 mr-2 text-green-600" aria-hidden />
           CSV (Excel)
         </DropdownMenuItem>
         <DropdownMenuItem onClick={exportToJSON}>
-          <FileText className="w-4 h-4 mr-2 text-blue-600" />
+          <FileText className="w-4 h-4 mr-2 text-blue-600" aria-hidden />
           JSON
         </DropdownMenuItem>
       </DropdownMenuContent>

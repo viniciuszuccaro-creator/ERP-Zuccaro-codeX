@@ -157,7 +157,7 @@ export default function DashboardRefugoIA({ empresaId }) {
             ) : (
               <div className="text-center py-12 text-slate-500">
                 <User className="w-12 h-12 mx-auto mb-2 opacity-30" />
-                <p className="text-sm">Sem dados de refugo por operador</p>
+                <p className="text-sm" role="status" aria-live="polite">Sem dados de refugo por operador</p>
               </div>
             )}
           </CardContent>
@@ -188,7 +188,7 @@ export default function DashboardRefugoIA({ empresaId }) {
             ) : (
               <div className="text-center py-12 text-slate-500">
                 <Package className="w-12 h-12 mx-auto mb-2 opacity-30" />
-                <p className="text-sm">Sem dados de refugo por bitola</p>
+                <p className="text-sm" role="status" aria-live="polite">Sem dados de refugo por bitola</p>
               </div>
             )}
           </CardContent>

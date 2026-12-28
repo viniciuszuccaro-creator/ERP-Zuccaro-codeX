@@ -232,7 +232,7 @@ Retorne a melhor sequência de entregas, distância total, tempo estimado e cust
           <label className="text-sm text-slate-700 flex flex-col gap-1 min-w-[160px]">
             Data da rota
             <input
-              type="date"
+              type="date" aria-label="Selecionar data"
               value={dataRota}
               onChange={(e) => setDataRota(e.target.value)}
               className="border rounded-md px-3 py-2 text-sm"
@@ -245,10 +245,11 @@ Retorne a melhor sequência de entregas, distância total, tempo estimado e cust
               value={motoristaSelecionado}
               onChange={(e) => setMotoristaSelecionado(e.target.value)}
               className="border rounded-md px-3 py-2 text-sm"
+              aria-label="Selecionar motorista da rota"
               data-permission="Expedicao.Rotas.criar"
               data-context-required="true"
             >
-              <option value="">Selecione...</option>
+              <option value="">Selecione…</option>
               {motoristas.map((m) => (
                 <option key={m.id} value={m.id}>{m.nome_completo || m.nome || m.full_name || m.id}</option>
               ))}
@@ -260,10 +261,11 @@ Retorne a melhor sequência de entregas, distância total, tempo estimado e cust
               value={veiculoSelecionado}
               onChange={(e) => setVeiculoSelecionado(e.target.value)}
               className="border rounded-md px-3 py-2 text-sm"
+              aria-label="Selecionar veículo da rota"
               data-permission="Expedicao.Rotas.criar"
               data-context-required="true"
             >
-              <option value="">Selecione...</option>
+              <option value="">Selecione…</option>
               {veiculos.map((v) => (
                 <option key={v.id} value={v.id}>{v.placa || v.descricao || v.modelo || v.id}</option>
               ))}
@@ -273,7 +275,7 @@ Retorne a melhor sequência de entregas, distância total, tempo estimado e cust
             onClick={() => {
               if (!contextoValido || !canGenerateRoteirizacao) {
                 auditIA({ acao: "RoteirizacaoIA.gerar.bloqueado", sucesso: false, motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada" });
-                toast.error("Contexto (grupo+empresa) ou permissao obrigatoria para gerar rota com IA");
+                toast.error("Contexto (grupo+empresa) ou permissão obrigatória para gerar rota com IA");
                 return;
               }
               if (!motoristaSelecionado || !veiculoSelecionado) {
@@ -360,7 +362,7 @@ Retorne a melhor sequência de entregas, distância total, tempo estimado e cust
        </CardHeader>
        <CardContent>
          <div className="overflow-x-auto">
-            <table className="w-full">
+            <table className="w-full" aria-label="Tabela de roteirização inteligente">
               <thead className="bg-slate-50">
                 <tr>
                   <th className="text-left p-3 text-sm font-semibold">Data</th>
@@ -377,7 +379,7 @@ Retorne a melhor sequência de entregas, distância total, tempo estimado e cust
               <tbody>
                 {rotas.length === 0 ? (
                   <tr>
-                    <td colSpan={9} className="text-center p-6 text-slate-500">
+                    <td colSpan={9} className="text-center p-6 text-slate-500" role="status" aria-live="polite">
                       Nenhuma rota gerada ainda
                     </td>
                   </tr>

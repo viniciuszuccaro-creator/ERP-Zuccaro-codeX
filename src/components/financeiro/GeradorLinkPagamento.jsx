@@ -96,15 +96,15 @@ export default function GeradorLinkPagamento({ titulo, pedido, onClose }) {
       }
       if (!podeGerarLink) {
         await auditLink("bloqueado_sem_permissao", false, { permissao: "Financeiro.ContaReceber.editar" });
-        throw new Error("Sem permissao para gerar link de pagamento.");
+        throw new Error("Sem permissão para gerar link de pagamento.");
       }
       if (!valor || valor <= 0) {
         await auditLink("bloqueado_valor_invalido", false, { valor });
-        throw new Error("Informe um titulo ou pedido com valor valido.");
+        throw new Error("Informe um título ou pedido com valor válido.");
       }
       const gateway = allowedGateways.has(config.gateway) ? config.gateway : "asaas";
       const validadeDias = Math.min(Math.max(Number(config.validade_dias) || 7, 1), 30);
-      const confirmado = window.confirm("Gerar link de pagamento e ordem de liquidacao pendente? Esta acao sera auditada.");
+      const confirmado = window.confirm("Gerar link de pagamento e ordem de liquidação pendente? Esta ação será auditada.");
       if (!confirmado) {
         await auditLink("cancelado_pelo_usuario", false, { valor, gateway });
         throw new Error("Geracao cancelada pelo usuario.");
@@ -127,7 +127,7 @@ export default function GeradorLinkPagamento({ titulo, pedido, onClose }) {
       }));
 
       const link = `https://pag.erp-integra.com.br/${gateway}/${encodeURIComponent(pagamento.id)}`;
-      if (!isSafeUrl(link)) throw new Error("Link de pagamento invalido.");
+      if (!isSafeUrl(link)) throw new Error("Link de pagamento inválido.");
 
       await updateInContext("PagamentoOmnichannel", pagamento.id, withContext({ link_pagamento: link }));
 
@@ -224,18 +224,18 @@ export default function GeradorLinkPagamento({ titulo, pedido, onClose }) {
                 <AlertDescription className="text-amber-900">
                   {!contextoValido || !empresaId
                     ? "Selecione uma empresa do grupo antes de gerar o link."
-                    : "Seu perfil nao tem permissao para gerar link de pagamento."}
+                    : "Seu perfil não tem permissão para gerar link de pagamento."}
                 </AlertDescription>
               </Alert>
             )}
 
             <div>
-              <Label>Gateway de Pagamento</Label>
+              <Label htmlFor="geradorlinkpagam-gateway-de-pagamento">Gateway de Pagamento</Label>
               <Select
                 value={config.gateway}
                 onValueChange={(v) => setConfig({ ...config, gateway: allowedGateways.has(v) ? v : "asaas" })}
               >
-                <SelectTrigger>
+                <SelectTrigger id="geradorlinkpagam-gateway-de-pagamento">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -247,9 +247,9 @@ export default function GeradorLinkPagamento({ titulo, pedido, onClose }) {
             </div>
 
             <div>
-              <Label>Validade do Link (dias)</Label>
-              <Input
-                type="number"
+              <Label htmlFor="geradorlinkpagamen-validade-do-link-dias">Validade do Link (dias)</Label>
+              <Input id="geradorlinkpagamen-validade-do-link-dias"
+                type="number" inputMode="numeric"
                 min="1"
                 max="30"
                 value={config.validade_dias}
@@ -302,8 +302,8 @@ export default function GeradorLinkPagamento({ titulo, pedido, onClose }) {
 
             <div className="space-y-2 text-sm text-slate-600">
               <p>Link expira em {config.validade_dias} dias</p>
-              <p>Pagamento sera registrado automaticamente apos confirmacao</p>
-              <p>Cliente recebera notificacao por e-mail/WhatsApp</p>
+              <p>Pagamento sera registrado automaticamente após confirmação</p>
+              <p>Cliente receberá notificação por e-mail/WhatsApp</p>
             </div>
 
             {onClose && (

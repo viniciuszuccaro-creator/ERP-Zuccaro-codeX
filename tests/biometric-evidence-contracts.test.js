@@ -9,9 +9,36 @@ import {biometricEvidenceFile as file,biometricEvidenceHunks,biometricEvidenceRe
 
 const policy='src/components/lib/iaResponsePolicy.js';
 const read=file=>fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n');
+const reviewedPresentation = [
+  ["      \n      setCameraAtiva(false);\n      toast({ title: \"Foto capturada\", description: \"Captura concluída; identidade facial não verificada.\" });\n    }\n  };\n", "      \n      setCameraAtiva(false);\n      toast({ title: \"Foto capturada\", description: \"Captura concluida; identidade facial nao verificada.\" });\n    }\n  };\n"],
+  ["    // Em produção, integraria com leitor biométrico real\n    setRegistroPonto(prev => ({ ...prev, biometria_validada: false }));\n    toast({ title: \"Leitor biometrico indisponível\", description: \"Nenhuma biometria foi validada.\" });\n  };\n\n", "    // Em produção, integraria com leitor biométrico real\n    setRegistroPonto(prev => ({ ...prev, biometria_validada: false }));\n    toast({ title: \"Leitor biometrico indisponivel\", description: \"Nenhuma biometria foi validada.\" });\n  };\n\n"],
+  ["    // Validar com IA\n    const validacao = await validarPontoIAMutation.mutateAsync(pontoFinal).catch(() => {\n      toast({ title: \"Análise indisponível\", description: \"Não foi possível validar a resposta da análise. Nenhum ponto foi registrado.\", variant: \"destructive\" });\n      return null;\n    });\n", "    // Validar com IA\n    const validacao = await validarPontoIAMutation.mutateAsync(pontoFinal).catch(() => {\n      toast({ title: \"Analise indisponivel\", description: \"Nao foi possivel validar a resposta da analise. Nenhum ponto foi registrado.\", variant: \"destructive\" });\n      return null;\n    });\n"],
+  ["              {cameraAtiva ? (\n                <div className=\"space-y-3\">\n                  <video\n                    ref={videoRef}\n                    autoPlay\n                    muted\n                    playsInline\n                    className=\"w-full rounded border\"\n                    aria-label=\"Pré-visualização da câmera para captura facial\"\n                  />\n                  <div className=\"flex gap-2\">\n                    <Button onClick={capturarFotoFacial} className=\"flex-1 bg-green-600 hover:bg-green-700\">\n                      <CheckCircle className=\"w-4 h-4 mr-2\" aria-hidden />\n                      Capturar\n                    </Button>\n", "              {cameraAtiva ? (\n                <div className=\"space-y-3\">\n                  <video ref={videoRef} autoPlay className=\"w-full rounded border\" />\n                  <div className=\"flex gap-2\">\n                    <Button onClick={capturarFotoFacial} className=\"flex-1 bg-green-600 hover:bg-green-700\">\n                      <CheckCircle className=\"w-4 h-4 mr-2\" />\n                      Capturar\n                    </Button>\n"],
+  ["        <CardContent>\n          {pontosHoje.length === 0 ? (\n            <div className=\"text-center py-8 text-slate-500\" role=\"status\" aria-live=\"polite\">\n              Nenhum ponto registrado hoje\n            </div>\n", "        <CardContent>\n          {pontosHoje.length === 0 ? (\n            <div className=\"text-center py-8 text-slate-500\">\n              Nenhum ponto registrado hoje\n            </div>\n"],
+];
+
+function evidencePresentationRemainder(path, source) {
+ if (path === file && source.includes('aria-label="Pré-visualização da câmera para captura facial"')) {
+  for (const [current, previous] of reviewedPresentation) {
+   assert.equal(source.split(current).length, 2, 'Exact biometric presentation change');
+   source = source.replace(current, () => previous);
+  }
+ }
+ return source;
+}
+
+function historicalEvidenceSource(path, source) {
+ return biometricEvidenceRemainder(path, evidencePresentationRemainder(path, source));
+}
+
 for(const [path,hash,hunks] of [[file,'61eeef9aef6a63bb442d78433d5b2b82d21a6f3cc489c0ace873714e1b5e7503',biometricEvidenceHunks],[policy,'fc4a1e07da5b30c8180c5b7b2f4fc70ba2180559d33d6d529422c27b3b81da32',[[pointValidatorAddition,'']]]])test(`${path}: full prior source retained outside exact evidence/validator hunks`,()=>{
- const source=read(path);assert.equal(crypto.createHash('sha256').update(biometricEvidenceRemainder(path,source)).digest('hex'),hash);
- for(const [after] of hunks){assert.throws(()=>biometricEvidenceRemainder(path,source.replace(after,'')));assert.throws(()=>biometricEvidenceRemainder(path,source.replace(after,after+after)));}
+ const source=read(path);assert.equal(crypto.createHash('sha256').update(historicalEvidenceSource(path,source)).digest('hex'),hash);
+ const comparisonSource = evidencePresentationRemainder(path, source);
+ for (const [after] of hunks) {
+  assert.equal(comparisonSource.split(after).length, 2);
+  assert.throws(() => biometricEvidenceRemainder(path, comparisonSource.replace(after, '')));
+  assert.throws(() => biometricEvidenceRemainder(path, comparisonSource.replace(after, after + after)));
+ }
 });
 const response=patch=>({risco:'Baixo',requer_aprovacao_gestor:false,observacoes_ia:'synthetic observation',...patch});
 test('point IA validator accepts structured or JSON responses using only the existing risk vocabulary',()=>{
@@ -33,7 +60,7 @@ function variable(name,source=read(file)){
  visit(ast);assert.ok(match,name);return {ast,node:match};
 }
 function bind(name,deps={},before=false,mutation=false){
- const {ast,node}=variable(name,before?biometricEvidenceRemainder(file,read(file)):read(file));
+ const {ast,node}=variable(name,before?historicalEvidenceSource(file,read(file)):read(file));
  const fn=mutation?node.initializer.arguments[0].properties.find(property=>property.name?.getText(ast)==='mutationFn').initializer:node.initializer;
  return new Function(...Object.keys(deps),'return ('+fn.getText(ast)+');')(...Object.values(deps));
 }
@@ -43,7 +70,7 @@ test('counterproof: simulated fingerprint formerly set verified=true; current ha
   let state={...initial(),biometria_validada:false};const notices=[];
   bind('simularBiometria',{setRegistroPonto:fn=>{state=fn(state);},toast:row=>notices.push(row)},before)();
   assert.equal(state.biometria_validada,before);assert.equal(notices.length,1);
-  if(!before)assert.equal(notices[0].title,'Leitor biometrico indisponivel');
+  if(!before)assert.equal(notices[0].title,'Leitor biometrico indisponível');
  }
 });
 test('simulation also clears an unproven stale true flag, without fabricating a hardware receipt',()=>{
@@ -59,7 +86,7 @@ test('photo capture preserves canvas/image/stream cleanup but no longer asserts 
   bind('capturarFotoFacial',{videoRef:{current:video},document:{createElement:name=>{assert.equal(name,'canvas');return canvas;}},setRegistroPonto:fn=>{state=fn(state);},setCameraAtiva:value=>calls.push(['camera',value]),toast:row=>notices.push(row)},before)();
   assert.equal(state.biometria_validada,false);assert.equal(canvas.width,8);assert.equal(canvas.height,6);
   assert.deepEqual(calls,['draw','stop',['camera',false]]);output.push(state.foto_facial_url);
-  if(!before)assert.equal(notices[0].description,'Captura concluida; identidade facial nao verificada.');
+  if(!before)assert.equal(notices[0].description,'Captura concluída; identidade facial não verificada.');
  }
  assert.equal(output[0],output[1]);
 });
@@ -79,7 +106,7 @@ function handler({before=false,reply=response(),failure=false,selected=true}={})
 }
 test('counterproof: incomplete IA used to fall through into registration; now blocked with a user-visible error',async()=>{
  const old=handler({before:true,reply:{}}),now=handler({reply:{}});await old.run('entrada');await now.run('entrada');
- assert.equal(old.commands.length,1);assert.deepEqual(now.commands,[]);assert.equal(now.notices.at(-1).title,'Analise indisponivel');
+ assert.equal(old.commands.length,1);assert.deepEqual(now.commands,[]);assert.equal(now.notices.at(-1).title,'Análise indisponível');
 });
 test('invalid IA and provider failure cannot register a point or expose the response in the notice',async()=>{
  for(const options of [{reply:'synthetic-private-marker'},{reply:response({requer_aprovacao_gestor:'false',observacoes_ia:'synthetic-private-marker'})},{failure:true}]){

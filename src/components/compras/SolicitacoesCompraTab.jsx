@@ -109,7 +109,7 @@ export default function SolicitacoesCompraTab({ solicitacoes, windowMode = false
         data_hora: new Date().toISOString()
       });
     } catch (error) {
-      console.warn('Falha ao auditar solicitacao de compra:', error);
+      console.warn('Falha ao auditar solicitação de compra:', error);
     }
   };
 
@@ -128,7 +128,7 @@ export default function SolicitacoesCompraTab({ solicitacoes, windowMode = false
           motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada',
           dados: { produto_id: data?.produto_id, produto_descricao: data?.produto_descricao }
         });
-        throw new Error(!contextoValido ? 'Selecione grupo ou empresa antes de criar solicitacao.' : 'Sem permissao para criar solicitacao.');
+        throw new Error(!contextoValido ? 'Selecione grupo ou empresa antes de criar solicitação.' : 'Sem permissão para criar solicitação.');
       }
       return createInContext('SolicitacaoCompra', {
       ...data,
@@ -149,7 +149,7 @@ export default function SolicitacoesCompraTab({ solicitacoes, windowMode = false
       toast({ title: "✅ Solicitação criada!" });
     },
     onError: (error) => {
-      toast({ title: "Solicitacao nao criada", description: error?.message || "Erro ao criar solicitacao.", variant: "destructive" });
+      toast({ title: "Solicitação não criada", description: error?.message || "Erro ao criar solicitação.", variant: "destructive" });
     },
   });
 
@@ -237,7 +237,7 @@ export default function SolicitacoesCompraTab({ solicitacoes, windowMode = false
           motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada',
           dados: { origem: 'sugestao_ia' }
         });
-        throw new Error(!contextoValido ? 'Selecione grupo ou empresa antes de sugerir compras.' : 'Sem permissao para criar solicitacoes via IA.');
+        throw new Error(!contextoValido ? 'Selecione grupo ou empresa antes de sugerir compras.' : 'Sem permissão para criar solicitacoes via IA.');
       }
       // Buscar produtos com estoque baixo
       const todosProdutos = await filterInContext('Produto', {}, '-updated_date', 9999);
@@ -363,7 +363,7 @@ Retorne JSON com:
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!contextoValido || !canCreateSolicitacao) {
-      toast({ title: !contextoValido ? 'Selecione grupo ou empresa antes de criar' : 'Sem permissao para criar', variant: 'destructive' });
+      toast({ title: !contextoValido ? 'Selecione grupo ou empresa antes de criar' : 'Sem permissão para criar', variant: 'destructive' });
       auditSolicitacaoCompra({ acao: 'SolicitacaoCompra.criacao_bloqueada', sucesso: false, motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada', dados: { produto_id: formData.produto_id, produto_descricao: formData.produto_descricao } });
       return;
     }
@@ -372,7 +372,7 @@ Retorne JSON com:
 
   const handleAprovar = (solicitacao) => {
     if (!contextoValido || !canApproveSolicitacao) {
-      toast({ title: !contextoValido ? 'Selecione grupo ou empresa antes de aprovar' : 'Sem permissao para aprovar', variant: 'destructive' });
+      toast({ title: !contextoValido ? 'Selecione grupo ou empresa antes de aprovar' : 'Sem permissão para aprovar', variant: 'destructive' });
       auditSolicitacaoCompra({ acao: 'SolicitacaoCompra.aprovacao_bloqueada', sucesso: false, motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada', dados: { solicitacao_id: solicitacao.id, numero_solicitacao: solicitacao.numero_solicitacao } });
       return;
     }
@@ -383,7 +383,7 @@ Retorne JSON com:
 
   const handleRejeitar = (solicitacao) => {
     if (!contextoValido || !canRejectSolicitacao) {
-      toast({ title: !contextoValido ? 'Selecione grupo ou empresa antes de rejeitar' : 'Sem permissao para rejeitar', variant: 'destructive' });
+      toast({ title: !contextoValido ? 'Selecione grupo ou empresa antes de rejeitar' : 'Sem permissão para rejeitar', variant: 'destructive' });
       auditSolicitacaoCompra({ acao: 'SolicitacaoCompra.rejeicao_bloqueada', sucesso: false, motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada', dados: { solicitacao_id: solicitacao.id, numero_solicitacao: solicitacao.numero_solicitacao } });
       return;
     }
@@ -395,7 +395,7 @@ Retorne JSON com:
 
   const handleGerarOC = (solicitacao) => {
     if (!contextoValido || !canGerarOC) {
-      toast({ title: !contextoValido ? 'Selecione grupo ou empresa antes de gerar OC' : 'Sem permissao para gerar OC', variant: 'destructive' });
+      toast({ title: !contextoValido ? 'Selecione grupo ou empresa antes de gerar OC' : 'Sem permissão para gerar OC', variant: 'destructive' });
       auditSolicitacaoCompra({ acao: 'SolicitacaoCompra.geracao_oc_bloqueada', sucesso: false, motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada', dados: { solicitacao_id: solicitacao.id, numero_solicitacao: solicitacao.numero_solicitacao } });
       return;
     }
@@ -498,7 +498,7 @@ Retorne JSON com:
               >
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <Label>Produto *</Label>
+                    <Label htmlFor="solicitacoescomp-produto">Produto *</Label>
                     <Select
                       value={formData.produto_id}
                       onValueChange={(v) => {
@@ -516,8 +516,8 @@ Retorne JSON com:
                         data-permission="Compras.SolicitacaoCompra.criar"
                         data-action="Compras.SolicitacaoCompra.produto"
                         data-context-required="group-or-company"
-                      >
-                        <SelectValue placeholder="Selecione..." />
+                       id="solicitacoescomp-produto">
+                        <SelectValue placeholder="Selecione…" />
                       </SelectTrigger>
                       <SelectContent>
                         {produtos.map(p => (
@@ -531,9 +531,9 @@ Retorne JSON com:
 
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <Label>Quantidade *</Label>
-                      <Input
-                        type="number"
+                      <Label htmlFor="solicitacoescompra-quantidade">Quantidade *</Label>
+                      <Input id="solicitacoescompra-quantidade"
+                        type="number" inputMode="decimal"
                         step="0.01"
                         min="0.01"
                         value={formData.quantidade_solicitada}
@@ -546,8 +546,8 @@ Retorne JSON com:
                       />
                     </div>
                     <div>
-                      <Label>Unidade</Label>
-                      <Input
+                      <Label htmlFor="solicitacoescompra-unidade">Unidade</Label>
+                      <Input id="solicitacoescompra-unidade"
                         value={formData.unidade_medida}
                         readOnly
                         className="bg-slate-50"
@@ -559,7 +559,7 @@ Retorne JSON com:
                   </div>
 
                   <div>
-                    <Label>Prioridade</Label>
+                    <Label htmlFor="solicitacoescomp-prioridade">Prioridade</Label>
                     <Select
                       value={formData.prioridade}
                       onValueChange={(v) => setFormData({ ...formData, prioridade: v })}
@@ -567,8 +567,7 @@ Retorne JSON com:
                       <SelectTrigger
                         data-permission="Compras.SolicitacaoCompra.criar"
                         data-action="Compras.SolicitacaoCompra.prioridade"
-                        data-context-required="group-or-company"
-                      >
+                        data-context-required="group-or-company" id="solicitacoescomp-prioridade">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -581,8 +580,8 @@ Retorne JSON com:
                   </div>
 
                   <div>
-                    <Label>Data Necessidade</Label>
-                    <Input
+                    <Label htmlFor="solicitacoescompra-data-necessidade">Data Necessidade</Label>
+                    <Input id="solicitacoescompra-data-necessidade"
                       type="date"
                       value={formData.data_necessidade}
                       onChange={(e) => setFormData({ ...formData, data_necessidade: e.target.value })}
@@ -593,11 +592,11 @@ Retorne JSON com:
                   </div>
 
                   <div className="col-span-2">
-                    <Label>Justificativa *</Label>
-                    <Textarea
+                    <Label htmlFor="solicitacoescompra-justificativa">Justificativa *</Label>
+                    <Textarea id="solicitacoescompra-justificativa"
                       value={formData.justificativa}
                       onChange={(e) => setFormData({ ...formData, justificativa: e.target.value })}
-                      placeholder="Explique o motivo da compra..."
+                      placeholder="Explique o motivo da compra…"
                       required
                       rows={3}
                       data-permission="Compras.SolicitacaoCompra.criar"
@@ -643,7 +642,7 @@ Retorne JSON com:
           {selectedSolicitacoes.length > 0 && (
             <Alert className="m-4 border-blue-300 bg-blue-50">
               <AlertDescription className="flex items-center justify-between">
-                <div className="text-blue-900 font-semibold">{selectedSolicitacoes.length} solicita e7 e3o(ões) selecionada(s)</div>
+                <div className="text-blue-900 font-semibold">{selectedSolicitacoes.length} solicitação(ões) selecionada(s)</div>
                 <div className="flex gap-2">
                   <Button variant="outline" onClick={() => exportarSolicitacoesCSV(solList.filter(s => selectedSolicitacoes.includes(s.id)))}>
                     <Download className="w-4 h-4 mr-2" /> Exportar CSV
@@ -684,8 +683,8 @@ Retorne JSON com:
                           data-sensitive="true"
                           onClick={() => handleAprovar(s)}
                           title="Aprovar"
-                        >
-                          <CheckCircle2 className="w-4 h-4 text-green-600" />
+                         aria-label="Aprovar">
+                          <CheckCircle2 className="w-4 h-4 text-green-600"  aria-hidden />
                         </Button>
                       )}
                       {canRejectSolicitacao && (
@@ -698,8 +697,8 @@ Retorne JSON com:
                           data-sensitive="true"
                           onClick={() => handleRejeitar(s)}
                           title="Rejeitar"
-                        >
-                          <XCircle className="w-4 h-4 text-red-600" />
+                         aria-label="Rejeitar">
+                          <XCircle className="w-4 h-4 text-red-600"  aria-hidden />
                         </Button>
                       )}
                     </>

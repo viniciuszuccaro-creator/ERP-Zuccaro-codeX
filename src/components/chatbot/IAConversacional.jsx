@@ -78,7 +78,7 @@ CONTEXTO:
 - Canal: ${sanitizePromptText(conversa.canal, 80)}
 - Status: ${sanitizePromptText(conversa.status, 80)}
 - Sentimento atual: ${sanitizePromptText(conversa.sentimento_geral, 80)}
-- Intent principal: ${sanitizePromptText(conversa.intent_principal || 'nao identificado', 120)}
+- Intent principal: ${sanitizePromptText(conversa.intent_principal || 'não identificado', 120)}
 
 Forneça:
 1. Resumo executivo (1 linha)

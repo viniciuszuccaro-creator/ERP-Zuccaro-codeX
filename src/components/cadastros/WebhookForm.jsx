@@ -36,7 +36,7 @@ export default function WebhookForm({ webhook, onSubmit, isSubmitting, windowMod
       return;
     }
     if (!podeSalvar) {
-      alert('Sem permissao para salvar webhooks.');
+      alert('Sem permissão para salvar webhooks.');
       return;
     }
     onSubmit({
@@ -56,8 +56,8 @@ export default function WebhookForm({ webhook, onSubmit, isSubmitting, windowMod
         action="id-tecnico-webhook"
       />
       <div>
-        <Label>Nome do Webhook *</Label>
-        <Input
+        <Label htmlFor="webhook-nome-do-webhook">Nome do Webhook *</Label>
+        <Input id="webhook-nome-do-webhook"
           value={formData.nome_webhook}
           onChange={(e) => setFormData({ ...formData, nome_webhook: e.target.value })}
           required
@@ -70,9 +70,9 @@ export default function WebhookForm({ webhook, onSubmit, isSubmitting, windowMod
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>Evento Gatilho *</Label>
+          <Label htmlFor="webhook-evento-gatilho">Evento Gatilho *</Label>
           <Select value={formData.evento_gatilho} onValueChange={(v) => setFormData({ ...formData, evento_gatilho: v })} disabled={!podeSalvar}>
-            <SelectTrigger data-permission="Cadastros.Webhook.editar" data-action="editar-evento-webhook" data-sensitive>
+            <SelectTrigger data-permission="Cadastros.Webhook.editar" data-action="editar-evento-webhook" data-sensitive id="webhook-evento-gatilho">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -87,9 +87,9 @@ export default function WebhookForm({ webhook, onSubmit, isSubmitting, windowMod
           </Select>
         </div>
         <div>
-          <Label>Método HTTP</Label>
+          <Label htmlFor="webhook-metodo-http">Método HTTP</Label>
           <Select value={formData.metodo_http} onValueChange={(v) => setFormData({ ...formData, metodo_http: v })} disabled={!podeSalvar}>
-            <SelectTrigger data-permission="Cadastros.Webhook.editar" data-action="editar-metodo-webhook" data-sensitive>
+            <SelectTrigger data-permission="Cadastros.Webhook.editar" data-action="editar-metodo-webhook" data-sensitive id="webhook-metodo-http">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -102,8 +102,8 @@ export default function WebhookForm({ webhook, onSubmit, isSubmitting, windowMod
       </div>
 
       <div>
-        <Label>URL de Destino *</Label>
-        <Input
+        <Label htmlFor="webhook-url-de-destino">URL de Destino *</Label>
+        <Input id="webhook-url-de-destino"
           value={formData.url_destino}
           onChange={(e) => setFormData({ ...formData, url_destino: e.target.value })}
           placeholder="https://api.example.com/webhook"
@@ -116,8 +116,8 @@ export default function WebhookForm({ webhook, onSubmit, isSubmitting, windowMod
       </div>
 
       <div>
-        <Label>Descrição</Label>
-        <Textarea
+        <Label htmlFor="webhook-descricao">Descrição</Label>
+        <Textarea id="webhook-descricao"
           value={formData.descricao}
           onChange={(e) => setFormData({ ...formData, descricao: e.target.value })}
           rows={2}
@@ -136,7 +136,7 @@ export default function WebhookForm({ webhook, onSubmit, isSubmitting, windowMod
           data-permission="Cadastros.Webhook.editar"
           data-action="alternar-webhook"
           data-sensitive
-        />
+          aria-label="Webhook Ativo" />
       </div>
 
       <Button type="submit" className="w-full bg-sky-600 hover:bg-sky-700" disabled={isSubmitting || !contextoValido || !podeSalvar} data-permission="Cadastros.Webhook.salvar" data-action="salvar-webhook" data-sensitive>

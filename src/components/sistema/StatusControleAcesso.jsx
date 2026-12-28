@@ -58,7 +58,7 @@ export default function StatusControleAcesso({ usuarios = [] }) {
   const salvarCenariosMutation = useMutation({
     mutationFn: async (nextMap) => {
       if (!contextoValido) throw new Error("Selecione o grupo para homologar cenarios.");
-      if (!canEdit) throw new Error("Sem permissao para registrar cenarios piloto.");
+      if (!canEdit) throw new Error("Sem permissão para registrar cenarios piloto.");
       const valor_json = CENARIOS_PILOTO.map((id) => ({
         id,
         ok: Boolean(nextMap[id]),
@@ -156,7 +156,7 @@ export default function StatusControleAcesso({ usuarios = [] }) {
             </p>
           )}
           {isLoading ? (
-            <p className="text-xs text-slate-500">Carregando cenarios...</p>
+            <p className="text-xs text-slate-500" role="status" aria-live="polite" aria-busy="true">Carregando cenarios...</p>
           ) : (
             <div className="grid md:grid-cols-2 gap-2">
               {CENARIOS_PILOTO.map((cenario) => {
@@ -178,7 +178,7 @@ export default function StatusControleAcesso({ usuarios = [] }) {
             </div>
           )}
           {!canEdit && contextoValido && (
-            <p className="text-xs text-slate-500">Sem permissao para marcar cenarios (somente leitura).</p>
+            <p className="text-xs text-slate-500">Sem permissão para marcar cenarios (somente leitura).</p>
           )}
         </div>
 
@@ -188,7 +188,7 @@ export default function StatusControleAcesso({ usuarios = [] }) {
             NF producao so com usuario piloto
           </Badge>
           {completo ? (
-            <Badge className="bg-green-700 text-white">Homologacao critica pronta para virada</Badge>
+            <Badge className="bg-green-700 text-white">Homologação crítica pronta para virada</Badge>
           ) : (
             <Button
               type="button"
@@ -197,7 +197,7 @@ export default function StatusControleAcesso({ usuarios = [] }) {
               disabled
               title="Conclua papeis e cenarios"
             >
-              Homologacao incompleta
+              Homologação incompleta
             </Button>
           )}
         </div>

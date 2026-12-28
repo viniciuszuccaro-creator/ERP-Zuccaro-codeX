@@ -2,7 +2,7 @@ import React from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { base44 } from "@/api/base44Client";
 
 const ALL_STATUSES = [
@@ -34,7 +34,7 @@ export default function ControlsBar({ filters, setFilters, rules, onSaveRules, l
         await onAudit?.({ acao: "PainelLogistico.simulacao.bloqueada", sucesso: false, motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada" });
         return;
       }
-      const confirmado = window.confirm('Confirma executar a simulacao logistica com os parametros atuais?');
+      const confirmado = window.confirm('Confirma executar a simulação logística com os parâmetros atuais?');
       if (!confirmado) {
         await onAudit?.({ acao: 'PainelLogistico.simulacao.cancelada', sucesso: false, motivo: 'confirmacao_cancelada' });
         return;
@@ -56,15 +56,15 @@ export default function ControlsBar({ filters, setFilters, rules, onSaveRules, l
         <div className="grid md:grid-cols-2 gap-2">
           <div>
             <label className="text-sm">Veículos</label>
-            <input className="w-full border rounded px-2 py-1" type="number" value={params.vehicles} onChange={(e)=>setNumericParam('vehicles', e.target.value, 1)} />
+            <input className="w-full border rounded px-2 py-1" type="number" inputMode="numeric" value={params.vehicles} onChange={(e)=>setNumericParam('vehicles', e.target.value, 1)} />
           </div>
           <div>
             <label className="text-sm">Capacidade (kg)</label>
-            <input className="w-full border rounded px-2 py-1" type="number" value={params.maxCapacityKg} onChange={(e)=>setNumericParam('maxCapacityKg', e.target.value, 0)} />
+            <input className="w-full border rounded px-2 py-1" type="number" inputMode="decimal" value={params.maxCapacityKg} onChange={(e)=>setNumericParam('maxCapacityKg', e.target.value, 0)} />
           </div>
           <div>
             <label className="text-sm">Volume (m³)</label>
-            <input className="w-full border rounded px-2 py-1" type="number" value={params.maxVolumeM3} onChange={(e)=>setNumericParam('maxVolumeM3', e.target.value, 0)} />
+            <input className="w-full border rounded px-2 py-1" type="number" inputMode="numeric" value={params.maxVolumeM3} onChange={(e)=>setNumericParam('maxVolumeM3', e.target.value, 0)} />
           </div>
           <div className="flex items-center gap-2 mt-6">
             <input id="tw" type="checkbox" checked={params.considerTimeWindows} onChange={(e)=>setParams({...params, considerTimeWindows: e.target.checked})} />
@@ -89,7 +89,17 @@ export default function ControlsBar({ filters, setFilters, rules, onSaveRules, l
 
   return (
     <div className="w-full flex flex-wrap items-center gap-2" data-permission="Expedicao.PainelLogistico.visualizar" data-context-required="true">
-      <Input placeholder="Buscar cliente, pedido..." value={filters.q || ''} onChange={(e) => setFilters({ ...filters, q: e.target.value })} className="w-[220px]" />
+      <Input
+        type="search"
+        autoComplete="off"
+        spellCheck={false}
+        aria-label="Buscar no painel logístico por cliente ou pedido"
+        placeholder="Buscar cliente, pedido…"
+        value={filters.q || ''}
+        onChange={(e) => setFilters({ ...filters, q: e.target.value })}
+        className="w-[220px]"
+        data-action="painel-logistico-busca"
+      />
       <div className="flex flex-wrap gap-1">
         {ALL_STATUSES.map((s) => (
           <button key={s} onClick={() => toggleStatus(s)} className={`text-xs px-2 py-1 rounded border ${filters.statuses?.includes(s) ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-700 hover:bg-slate-50'}`}>{s}</button>
@@ -103,22 +113,23 @@ export default function ControlsBar({ filters, setFilters, rules, onSaveRules, l
 
       <Dialog open={open===true} onOpenChange={(v)=>setOpen(v?true:false)}>
         <DialogContent className="max-w-md">
+          <DialogTitle>Configurar regras do painel logístico</DialogTitle>
           <div className="space-y-3">
             <div>
               <label className="text-sm">Atraso mínimo (horas)</label>
-              <Input type="number" value={local.minAtrasoHoras ?? 1} onChange={(e) => setLocal({ ...local, minAtrasoHoras: Number(e.target.value)||1 })} />
+              <Input type="number" inputMode="numeric" value={local.minAtrasoHoras ?? 1} onChange={(e) => setLocal({ ...local, minAtrasoHoras: Number(e.target.value)||1 })} />
             </div>
             <div>
               <label className="text-sm">Máx. fila por rota</label>
-              <Input type="number" value={local.maxFilaRota ?? 8} onChange={(e) => setLocal({ ...local, maxFilaRota: Number(e.target.value)||8 })} />
+              <Input type="number" inputMode="numeric" value={local.maxFilaRota ?? 8} onChange={(e) => setLocal({ ...local, maxFilaRota: Number(e.target.value)||8 })} />
             </div>
             <div>
               <label className="text-sm">Máx. horas em trânsito</label>
-              <Input type="number" value={local.maxTransitoHoras ?? 6} onChange={(e) => setLocal({ ...local, maxTransitoHoras: Number(e.target.value)||6 })} />
+              <Input type="number" inputMode="numeric" value={local.maxTransitoHoras ?? 6} onChange={(e) => setLocal({ ...local, maxTransitoHoras: Number(e.target.value)||6 })} />
             </div>
             <div>
               <label className="text-sm">Máx. horas de espera no CD</label>
-              <Input type="number" value={local.maxEsperaCentroHoras ?? 4} onChange={(e) => setLocal({ ...local, maxEsperaCentroHoras: Number(e.target.value)||4 })} />
+              <Input type="number" inputMode="numeric" value={local.maxEsperaCentroHoras ?? 4} onChange={(e) => setLocal({ ...local, maxEsperaCentroHoras: Number(e.target.value)||4 })} />
             </div>
             <div className="flex justify-end gap-2 pt-2">
               <Button variant="outline" onClick={() => setOpen(false)}>Cancelar</Button>
@@ -138,6 +149,7 @@ export default function ControlsBar({ filters, setFilters, rules, onSaveRules, l
       {/* Dialogo de simulação */}
       <Dialog open={open==='sim'} onOpenChange={(v)=>setOpen(v?'sim':false)}>
         <DialogContent className="max-w-lg">
+          <DialogTitle className="sr-only">Simular cenário logístico</DialogTitle>
           <SimuladorWhatIf onClose={()=>setOpen(false)} />
         </DialogContent>
       </Dialog>

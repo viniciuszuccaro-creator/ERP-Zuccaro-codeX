@@ -260,7 +260,7 @@ export default function ComprovanteDigital({ entrega, isOpen, onClose, windowMod
         </div>
         <div>
           <Label htmlFor="observacoes">Observações do Recebimento</Label>
-          <Textarea id="observacoes" value={formData.observacoes_recebimento} onChange={(e) => setFormData({ ...formData, observacoes_recebimento: e.target.value })} rows={3} placeholder="Informações adicionais sobre o recebimento..." disabled={!contextoValido || !canConfirm || uploading} />
+          <Textarea id="observacoes" value={formData.observacoes_recebimento} onChange={(e) => setFormData({ ...formData, observacoes_recebimento: e.target.value })} rows={3} placeholder="Informações adicionais sobre o recebimento…" disabled={!contextoValido || !canConfirm || uploading} />
         </div>
       </div>
 

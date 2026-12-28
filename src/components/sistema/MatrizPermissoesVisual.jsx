@@ -137,9 +137,13 @@ export default function MatrizPermissoesVisual({ perfis = [], estruturaSistema }
       {/* Busca */}
       <div className="flex items-center gap-4">
         <div className="relative flex-1">
-          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" aria-hidden />
           <Input
-            placeholder="Buscar módulos..."
+            type="search"
+            autoComplete="off"
+            spellCheck={false}
+            aria-label="Buscar módulos na matriz de permissões"
+            placeholder="Buscar módulos…"
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
             className="pl-9"
@@ -156,7 +160,7 @@ export default function MatrizPermissoesVisual({ perfis = [], estruturaSistema }
       <Card className="w-full">
         <ScrollArea className="w-full h-[600px]">
           <div className="min-w-max">
-            <table className="w-full border-collapse">
+            <table className="w-full border-collapse" aria-label="Tabela da matriz de permissões">
               <thead className="sticky top-0 bg-white z-10">
                 <tr>
                   <th className="border p-3 bg-slate-100 text-left min-w-[200px]">

@@ -193,10 +193,10 @@ export default function RepresentanteFormCompleto({ representante: representante
       const payload = buildPayload(data);
 
       if (representanteBoundId) {
-        if (!podeEditar) throw new Error("Seu perfil nao permite editar representantes.");
+        if (!podeEditar) throw new Error("Seu perfil não permite editar representantes.");
         return updateInContext('Representante', representanteBoundId, payload);
       }
-      if (!podeCriar) throw new Error("Seu perfil nao permite criar representantes.");
+      if (!podeCriar) throw new Error("Seu perfil não permite criar representantes.");
       return createInContext('Representante', payload);
     },
     onSuccess: (_result, savedPayload) => {
@@ -218,7 +218,7 @@ export default function RepresentanteFormCompleto({ representante: representante
     mutationFn: (id) => {
       assertFormScopeCurrent();
       if (!contextoValido) throw new Error("Selecione um grupo ou empresa antes de excluir representantes.");
-      if (!podeExcluir) throw new Error("Seu perfil nao permite excluir representantes.");
+      if (!podeExcluir) throw new Error("Seu perfil não permite excluir representantes.");
       return deleteInContext('Representante', id);
     },
     onSuccess: () => {
@@ -245,7 +245,7 @@ export default function RepresentanteFormCompleto({ representante: representante
   };
   const handleAlternarStatus = () => {
     if (!podeEditar) {
-      toast({ title: "Seu perfil nao permite alterar status de representantes.", variant: "destructive" });
+      toast({ title: "Seu perfil não permite alterar status de representantes.", variant: "destructive" });
       return;
     }
     if (!contextoValido) {
@@ -365,7 +365,7 @@ export default function RepresentanteFormCompleto({ representante: representante
       </div>
 
       <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col overflow-hidden">
-        <TabsList className="grid w-full grid-cols-5 flex-shrink-0 px-6 bg-slate-50">
+        <TabsList className="grid w-full grid-cols-5 flex-shrink-0 px-6 bg-slate-50" aria-label="Abas do cadastro de representante">
           <TabsTrigger value="dados-gerais"><Users className="w-3 h-3 mr-1" />Dados Gerais</TabsTrigger>
           <TabsTrigger value="comissao"><DollarSign className="w-3 h-3 mr-1" />Comissão</TabsTrigger>
           <TabsTrigger value="pagamento"><Building2 className="w-3 h-3 mr-1" />Pagamento</TabsTrigger>
@@ -384,9 +384,9 @@ export default function RepresentanteFormCompleto({ representante: representante
               />
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label>Tipo de Pessoa *</Label>
+                  <Label htmlFor="representantefor-tipo-de-pessoa">Tipo de Pessoa *</Label>
                   <Select value={formData.tipo_pessoa} onValueChange={(v) => setFormData({ ...formData, tipo_pessoa: v })}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger id="representantefor-tipo-de-pessoa"><SelectValue /></SelectTrigger>
                     <SelectContent className="z-[99999]">
                       <SelectItem value="Pessoa Física">Pessoa Física</SelectItem>
                       <SelectItem value="Pessoa Jurídica">Pessoa Jurídica</SelectItem>
@@ -395,9 +395,9 @@ export default function RepresentanteFormCompleto({ representante: representante
                 </div>
 
                 <div>
-                  <Label>Tipo de Representante *</Label>
+                  <Label htmlFor="representantefor-tipo-de-representante">Tipo de Representante *</Label>
                   <Select value={formData.tipo_representante} onValueChange={(v) => setFormData({ ...formData, tipo_representante: v })}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger id="representantefor-tipo-de-representante"><SelectValue /></SelectTrigger>
                     <SelectContent className="z-[99999]">
                       <SelectItem value="Representante Comercial">🤝 Representante Comercial</SelectItem>
                       <SelectItem value="Construtor">🏗️ Construtor</SelectItem>
@@ -411,19 +411,19 @@ export default function RepresentanteFormCompleto({ representante: representante
                 </div>
 
                 <div className="col-span-2">
-                  <Label>Nome / Razão Social *</Label>
-                  <Input value={formData.nome} onChange={(e) => setFormData({ ...formData, nome: e.target.value })} required />
+                  <Label htmlFor="representante-nome-razao-social">Nome / Razão Social *</Label>
+                  <Input id="representante-nome-razao-social" value={formData.nome} onChange={(e) => setFormData({ ...formData, nome: e.target.value })} required />
                 </div>
 
                 {formData.tipo_pessoa === "Pessoa Jurídica" && (
                   <>
                     <div>
-                      <Label>Razão Social</Label>
-                      <Input value={formData.razao_social} onChange={(e) => setFormData({ ...formData, razao_social: e.target.value })} />
+                      <Label htmlFor="representante-razao-social">Razão Social</Label>
+                      <Input id="representante-razao-social" value={formData.razao_social} onChange={(e) => setFormData({ ...formData, razao_social: e.target.value })} />
                     </div>
                     <div>
-                      <Label>CNPJ</Label>
-                      <Input value={formData.cnpj} onChange={(e) => setFormData({ ...formData, cnpj: e.target.value })} placeholder="00.000.000/0000-00" />
+                      <Label htmlFor="representante-cnpj">CNPJ</Label>
+                      <Input id="representante-cnpj" value={formData.cnpj} onChange={(e) => setFormData({ ...formData, cnpj: e.target.value })} placeholder="00.000.000/0000-00…" />
                     </div>
                     <div className="col-span-2">
                       <BotaoBuscaAutomatica tipo="cnpj" valor={formData.cnpj} onDadosEncontrados={handleDadosCNPJ} disabled={!formData.cnpj || formData.cnpj.replace(/\D/g, '').length < 14} />
@@ -434,8 +434,8 @@ export default function RepresentanteFormCompleto({ representante: representante
                 {formData.tipo_pessoa === "Pessoa Física" && (
                   <>
                     <div>
-                      <Label>CPF</Label>
-                      <Input value={formData.cpf} onChange={(e) => setFormData({ ...formData, cpf: e.target.value })} placeholder="000.000.000-00" />
+                      <Label htmlFor="representante-cpf">CPF</Label>
+                      <Input id="representante-cpf" value={formData.cpf} onChange={(e) => setFormData({ ...formData, cpf: e.target.value })} placeholder="000.000.000-00…" />
                     </div>
                     <div>
                       <Label>&nbsp;</Label>
@@ -452,29 +452,29 @@ export default function RepresentanteFormCompleto({ representante: representante
                 {(formData.tipo_representante === 'Arquiteto' || formData.tipo_representante === 'Engenheiro') && (
                   <>
                     <div>
-                      <Label>CREA / CAU</Label>
-                      <Input value={formData.crea_cau} onChange={(e) => setFormData({ ...formData, crea_cau: e.target.value })} placeholder="Número do registro profissional" />
+                      <Label htmlFor="representante-crea-cau">CREA / CAU</Label>
+                      <Input id="representante-crea-cau" value={formData.crea_cau} onChange={(e) => setFormData({ ...formData, crea_cau: e.target.value })} placeholder="Número do registro profissional…" />
                     </div>
                     <div>
-                      <Label>Registro Profissional</Label>
-                      <Input value={formData.registro_profissional} onChange={(e) => setFormData({ ...formData, registro_profissional: e.target.value })} />
+                      <Label htmlFor="representante-registro-profissional">Registro Profissional</Label>
+                      <Input id="representante-registro-profissional" value={formData.registro_profissional} onChange={(e) => setFormData({ ...formData, registro_profissional: e.target.value })} />
                     </div>
                   </>
                 )}
 
                 <div>
-                  <Label>E-mail</Label>
-                  <Input type="email" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} />
+                  <Label htmlFor="representante-e-mail">E-mail</Label>
+                  <Input id="representante-e-mail" type="email" autoComplete="email" value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} />
                 </div>
 
                 <div>
-                  <Label>Telefone</Label>
-                  <Input value={formData.telefone} onChange={(e) => setFormData({ ...formData, telefone: e.target.value })} />
+                  <Label htmlFor="representante-telefone">Telefone</Label>
+                  <Input id="representante-telefone" value={formData.telefone} onChange={(e) => setFormData({ ...formData, telefone: e.target.value })} />
                 </div>
 
                 <div className="col-span-2">
-                  <Label>WhatsApp</Label>
-                  <Input value={formData.whatsapp} onChange={(e) => setFormData({ ...formData, whatsapp: e.target.value })} placeholder="(00) 00000-0000" />
+                  <Label htmlFor="representante-whatsapp">WhatsApp</Label>
+                  <Input id="representante-whatsapp" value={formData.whatsapp} onChange={(e) => setFormData({ ...formData, whatsapp: e.target.value })} placeholder="(00) 00000-0000…" />
                 </div>
 
                 <div className="col-span-2 pt-4 border-t">
@@ -484,32 +484,32 @@ export default function RepresentanteFormCompleto({ representante: representante
                   </h3>
                   <div className="grid grid-cols-4 gap-4">
                     <div>
-                      <Label>CEP</Label>
-                      <Input value={formData.endereco?.cep || ""} onChange={(e) => setFormData({ ...formData, endereco: { ...formData.endereco, cep: e.target.value } })} />
+                      <Label htmlFor="representante-cep">CEP</Label>
+                      <Input id="representante-cep" value={formData.endereco?.cep || ""} onChange={(e) => setFormData({ ...formData, endereco: { ...formData.endereco, cep: e.target.value } })} />
                     </div>
                     <div>
                       <Label>&nbsp;</Label>
                       <BotaoBuscaAutomatica tipo="cep" valor={formData.endereco?.cep} onDadosEncontrados={handleDadosCEP} disabled={!formData.endereco?.cep || formData.endereco.cep.replace(/\D/g, '').length < 8} />
                     </div>
                     <div className="col-span-2">
-                      <Label>Logradouro</Label>
-                      <Input value={formData.endereco?.logradouro || ""} onChange={(e) => setFormData({ ...formData, endereco: { ...formData.endereco, logradouro: e.target.value } })} />
+                      <Label htmlFor="representante-logradouro">Logradouro</Label>
+                      <Input id="representante-logradouro" value={formData.endereco?.logradouro || ""} onChange={(e) => setFormData({ ...formData, endereco: { ...formData.endereco, logradouro: e.target.value } })} />
                     </div>
                     <div>
-                      <Label>Número</Label>
-                      <Input value={formData.endereco?.numero || ""} onChange={(e) => setFormData({ ...formData, endereco: { ...formData.endereco, numero: e.target.value } })} />
+                      <Label htmlFor="representante-numero">Número</Label>
+                      <Input id="representante-numero" value={formData.endereco?.numero || ""} onChange={(e) => setFormData({ ...formData, endereco: { ...formData.endereco, numero: e.target.value } })} />
                     </div>
                     <div>
-                      <Label>Bairro</Label>
-                      <Input value={formData.endereco?.bairro || ""} onChange={(e) => setFormData({ ...formData, endereco: { ...formData.endereco, bairro: e.target.value } })} />
+                      <Label htmlFor="representante-bairro">Bairro</Label>
+                      <Input id="representante-bairro" value={formData.endereco?.bairro || ""} onChange={(e) => setFormData({ ...formData, endereco: { ...formData.endereco, bairro: e.target.value } })} />
                     </div>
                     <div>
-                      <Label>Cidade</Label>
-                      <Input value={formData.endereco?.cidade || ""} onChange={(e) => setFormData({ ...formData, endereco: { ...formData.endereco, cidade: e.target.value } })} />
+                      <Label htmlFor="representante-cidade">Cidade</Label>
+                      <Input id="representante-cidade" value={formData.endereco?.cidade || ""} onChange={(e) => setFormData({ ...formData, endereco: { ...formData.endereco, cidade: e.target.value } })} />
                     </div>
                     <div>
-                      <Label>UF</Label>
-                      <Input value={formData.endereco?.estado || ""} onChange={(e) => setFormData({ ...formData, endereco: { ...formData.endereco, estado: e.target.value } })} maxLength={2} />
+                      <Label htmlFor="representante-uf">UF</Label>
+                      <Input id="representante-uf" value={formData.endereco?.estado || ""} onChange={(e) => setFormData({ ...formData, endereco: { ...formData.endereco, estado: e.target.value } })} maxLength={2} />
                     </div>
                   </div>
                 </div>
@@ -542,8 +542,8 @@ export default function RepresentanteFormCompleto({ representante: representante
                 </div>
 
                 <div className="col-span-2">
-                  <Label>Observações</Label>
-                  <Textarea value={formData.observacoes} onChange={(e) => setFormData({ ...formData, observacoes: e.target.value })} rows={3} />
+                  <Label htmlFor="representante-observacoes">Observações</Label>
+                  <Textarea id="representante-observacoes" value={formData.observacoes} onChange={(e) => setFormData({ ...formData, observacoes: e.target.value })} rows={3} />
                 </div>
               </div>
             </TabsContent>
@@ -551,9 +551,9 @@ export default function RepresentanteFormCompleto({ representante: representante
             <TabsContent value="comissao" className="space-y-4 m-0 mt-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label>Tipo de Comissão *</Label>
+                  <Label htmlFor="representantefor-tipo-de-comissao">Tipo de Comissão *</Label>
                   <Select value={formData.tipo_comissao} onValueChange={(v) => setFormData({ ...formData, tipo_comissao: v })}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger id="representantefor-tipo-de-comissao"><SelectValue /></SelectTrigger>
                     <SelectContent className="z-[99999]">
                       <SelectItem value="Percentual">📊 Percentual sobre venda</SelectItem>
                       <SelectItem value="Valor Fixo por Venda">💵 Valor fixo por venda</SelectItem>
@@ -565,9 +565,9 @@ export default function RepresentanteFormCompleto({ representante: representante
                 </div>
 
                 <div>
-                  <Label>Status do Contrato</Label>
+                  <Label htmlFor="representantefor-status-do-contrato">Status do Contrato</Label>
                   <Select value={formData.status} onValueChange={(v) => setFormData({ ...formData, status: v })}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger id="representantefor-status-do-contrato"><SelectValue /></SelectTrigger>
                     <SelectContent className="z-[99999]">
                       <SelectItem value="Ativo">✅ Ativo</SelectItem>
                       <SelectItem value="Inativo">❌ Inativo</SelectItem>
@@ -578,40 +578,40 @@ export default function RepresentanteFormCompleto({ representante: representante
 
                 {(formData.tipo_comissao === 'Percentual' || formData.tipo_comissao === 'Misto' || formData.tipo_comissao === 'Cashback Percentual') && (
                   <div>
-                    <Label>Percentual de Comissão (%)</Label>
-                    <Input type="number" step="0.01" min="0" max="100" value={formData.percentual_comissao} onChange={(e) => setFormData({ ...formData, percentual_comissao: parseFloat(e.target.value) || 0 })} />
+                    <Label htmlFor="representante-percentual-de-comissao">Percentual de Comissão (%)</Label>
+                    <Input id="representante-percentual-de-comissao" type="number" inputMode="decimal" step="0.01" min="0" max="100" value={formData.percentual_comissao} onChange={(e) => setFormData({ ...formData, percentual_comissao: parseFloat(e.target.value) || 0 })} />
                   </div>
                 )}
 
                 {(formData.tipo_comissao === 'Valor Fixo por Venda' || formData.tipo_comissao === 'Misto' || formData.tipo_comissao === 'Cashback Fixo') && (
                   <div>
-                    <Label>Valor Fixo por Venda (R$)</Label>
-                    <Input type="number" step="0.01" min="0" value={formData.valor_fixo_comissao} onChange={(e) => setFormData({ ...formData, valor_fixo_comissao: parseFloat(e.target.value) || 0 })} />
+                    <Label htmlFor="representante-valor-fixo-por-venda-r">Valor Fixo por Venda (R$)</Label>
+                    <Input id="representante-valor-fixo-por-venda-r" type="number" inputMode="decimal" step="0.01" min="0" value={formData.valor_fixo_comissao} onChange={(e) => setFormData({ ...formData, valor_fixo_comissao: parseFloat(e.target.value) || 0 })} />
                   </div>
                 )}
 
                 {formData.tipo_comissao.includes('Cashback') && (
                   <div>
-                    <Label>Cashback Adicional (%)</Label>
-                    <Input type="number" step="0.01" min="0" max="100" value={formData.percentual_cashback} onChange={(e) => setFormData({ ...formData, percentual_cashback: parseFloat(e.target.value) || 0 })} />
+                    <Label htmlFor="representante-cashback-adicional">Cashback Adicional (%)</Label>
+                    <Input id="representante-cashback-adicional" type="number" inputMode="decimal" step="0.01" min="0" max="100" value={formData.percentual_cashback} onChange={(e) => setFormData({ ...formData, percentual_cashback: parseFloat(e.target.value) || 0 })} />
                     <p className="text-xs text-slate-500 mt-1">Cashback cumulativo com comissão</p>
                   </div>
                 )}
 
                 <div>
-                  <Label>Limite Mensal de Comissão (R$)</Label>
-                  <Input type="number" step="0.01" min="0" value={formData.limite_mensal_comissao} onChange={(e) => setFormData({ ...formData, limite_mensal_comissao: parseFloat(e.target.value) || 0 })} placeholder="0 = sem limite" />
+                  <Label htmlFor="representante-limite-mensal-de-comissao-r">Limite Mensal de Comissão (R$)</Label>
+                  <Input id="representante-limite-mensal-de-comissao-r" type="number" inputMode="decimal" step="0.01" min="0" value={formData.limite_mensal_comissao} onChange={(e) => setFormData({ ...formData, limite_mensal_comissao: parseFloat(e.target.value) || 0 })} placeholder="0 = sem limite" />
                   <p className="text-xs text-slate-500 mt-1">0 = sem limite</p>
                 </div>
 
                 <div>
-                  <Label>Vigência do Contrato - Início</Label>
-                  <Input type="date" value={formData.data_inicio_contrato} onChange={(e) => setFormData({ ...formData, data_inicio_contrato: e.target.value })} />
+                  <Label htmlFor="representante-vigencia-do-contrato-inicio">Vigência do Contrato - Início</Label>
+                  <Input id="representante-vigencia-do-contrato-inicio" type="date" value={formData.data_inicio_contrato} onChange={(e) => setFormData({ ...formData, data_inicio_contrato: e.target.value })} />
                 </div>
 
                 <div>
-                  <Label>Vigência do Contrato - Fim</Label>
-                  <Input type="date" value={formData.data_fim_contrato} onChange={(e) => setFormData({ ...formData, data_fim_contrato: e.target.value })} />
+                  <Label htmlFor="representante-vigencia-do-contrato-fim">Vigência do Contrato - Fim</Label>
+                  <Input id="representante-vigencia-do-contrato-fim" type="date" value={formData.data_fim_contrato} onChange={(e) => setFormData({ ...formData, data_fim_contrato: e.target.value })} />
                 </div>
 
                 <div className="col-span-2">
@@ -650,9 +650,9 @@ export default function RepresentanteFormCompleto({ representante: representante
             <TabsContent value="pagamento" className="space-y-4 m-0 mt-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label>Forma de Pagamento Preferencial</Label>
+                  <Label htmlFor="representantefor-forma-de-pagamento-preferencial">Forma de Pagamento Preferencial</Label>
                   <Select value={formData.forma_pagamento_comissao} onValueChange={(v) => setFormData({ ...formData, forma_pagamento_comissao: v })}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger id="representantefor-forma-de-pagamento-preferencial"><SelectValue /></SelectTrigger>
                     <SelectContent className="z-[99999]">
                       <SelectItem value="PIX">PIX</SelectItem>
                       <SelectItem value="Transferência">Transferência</SelectItem>
@@ -664,9 +664,9 @@ export default function RepresentanteFormCompleto({ representante: representante
                 </div>
 
                 <div>
-                  <Label>Tipo de Chave PIX</Label>
+                  <Label htmlFor="representantefor-tipo-de-chave-pix">Tipo de Chave PIX</Label>
                   <Select value={formData.dados_bancarios?.tipo_pix || "CPF"} onValueChange={(v) => setFormData({ ...formData, dados_bancarios: { ...formData.dados_bancarios, tipo_pix: v } })}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger id="representantefor-tipo-de-chave-pix"><SelectValue /></SelectTrigger>
                     <SelectContent className="z-[99999]">
                       <SelectItem value="CPF">CPF</SelectItem>
                       <SelectItem value="CNPJ">CNPJ</SelectItem>
@@ -678,29 +678,29 @@ export default function RepresentanteFormCompleto({ representante: representante
                 </div>
 
                 <div className="col-span-2">
-                  <Label>Chave PIX</Label>
-                  <Input value={formData.dados_bancarios?.pix_chave || ""} onChange={(e) => setFormData({ ...formData, dados_bancarios: { ...formData.dados_bancarios, pix_chave: e.target.value } })} placeholder="Digite a chave PIX" />
+                  <Label htmlFor="representante-chave-pix">Chave PIX</Label>
+                  <Input id="representante-chave-pix" value={formData.dados_bancarios?.pix_chave || ""} onChange={(e) => setFormData({ ...formData, dados_bancarios: { ...formData.dados_bancarios, pix_chave: e.target.value } })} placeholder="Digite a chave PIX" />
                 </div>
 
                 <div>
-                  <Label>Banco</Label>
-                  <Input value={formData.dados_bancarios?.banco || ""} onChange={(e) => setFormData({ ...formData, dados_bancarios: { ...formData.dados_bancarios, banco: e.target.value } })} placeholder="Ex: 001 - Banco do Brasil" />
+                  <Label htmlFor="representante-banco">Banco</Label>
+                  <Input id="representante-banco" value={formData.dados_bancarios?.banco || ""} onChange={(e) => setFormData({ ...formData, dados_bancarios: { ...formData.dados_bancarios, banco: e.target.value } })} placeholder="Ex: 001 - Banco do Brasil" />
                 </div>
 
                 <div>
-                  <Label>Agência</Label>
-                  <Input value={formData.dados_bancarios?.agencia || ""} onChange={(e) => setFormData({ ...formData, dados_bancarios: { ...formData.dados_bancarios, agencia: e.target.value } })} />
+                  <Label htmlFor="representante-agencia">Agência</Label>
+                  <Input id="representante-agencia" value={formData.dados_bancarios?.agencia || ""} onChange={(e) => setFormData({ ...formData, dados_bancarios: { ...formData.dados_bancarios, agencia: e.target.value } })} />
                 </div>
 
                 <div>
-                  <Label>Conta</Label>
-                  <Input value={formData.dados_bancarios?.conta || ""} onChange={(e) => setFormData({ ...formData, dados_bancarios: { ...formData.dados_bancarios, conta: e.target.value } })} />
+                  <Label htmlFor="representante-conta">Conta</Label>
+                  <Input id="representante-conta" value={formData.dados_bancarios?.conta || ""} onChange={(e) => setFormData({ ...formData, dados_bancarios: { ...formData.dados_bancarios, conta: e.target.value } })} />
                 </div>
 
                 <div>
-                  <Label>Tipo de Conta</Label>
+                  <Label htmlFor="representantefor-tipo-de-conta">Tipo de Conta</Label>
                   <Select value={formData.dados_bancarios?.tipo_conta || "Corrente"} onValueChange={(v) => setFormData({ ...formData, dados_bancarios: { ...formData.dados_bancarios, tipo_conta: v } })}>
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger id="representantefor-tipo-de-conta"><SelectValue /></SelectTrigger>
                     <SelectContent className="z-[99999]">
                       <SelectItem value="Corrente">Corrente</SelectItem>
                       <SelectItem value="Poupança">Poupança</SelectItem>
@@ -816,7 +816,7 @@ export default function RepresentanteFormCompleto({ representante: representante
               ) : (
                 <div className="text-center py-12 text-slate-500">
                   <Target className="w-16 h-16 mx-auto mb-4 opacity-30" />
-                  <p>Nenhum cliente indicado ainda</p>
+                  <p role="status" aria-live="polite">Nenhum cliente indicado ainda</p>
                 </div>
               )}
             </TabsContent>
@@ -833,6 +833,7 @@ export default function RepresentanteFormCompleto({ representante: representante
   return (
     <Dialog open={isOpen} onOpenChange={onCloseNorm}>
       <DialogContent className="max-w-[95vw] max-h-[95vh] flex flex-col p-0 overflow-hidden">
+        <DialogTitle className="sr-only">Cadastro completo de representante</DialogTitle>
         {content}
       </DialogContent>
     </Dialog>

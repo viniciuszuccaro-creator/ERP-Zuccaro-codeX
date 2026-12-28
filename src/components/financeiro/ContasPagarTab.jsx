@@ -26,6 +26,7 @@ import {
   buildFinanceiroQueryScopeKey,
   buildFinanceiroTitulosScopeSwitchReset,
   cancelFinanceiroQueriesOnScopeSwitch,
+  contaPagarMatchesSearch,
 } from "@/components/financeiro/financeiroLaunchpadAccess";
 
 export default function ContasPagarTab({ contas, windowMode = false }) {
@@ -83,6 +84,8 @@ export default function ContasPagarTab({ contas, windowMode = false }) {
     setContaAtual(reset.contaAtual);
     setDialogBaixaOpen(reset.dialogBaixaOpen);
     setDadosBaixa(reset.dadosBaixa);
+    setSearchTerm('');
+    setStatusFilter('todos');
   }, [scopeKey, queryClient]);
 
   const { data: empresas = [] } = useQuery({
@@ -119,12 +122,12 @@ export default function ContasPagarTab({ contas, windowMode = false }) {
 
   const enviarParaCaixaMutation = useMutation({
     mutationFn: async (/** @type {Record<string, unknown>[]} */ titulos) => {
-      if (!contextoValido) throw new Error('Selecione grupo ou empresa antes de enviar titulos ao Caixa.');
-      if (!podeEnviarCaixaPagar) throw new Error('Sem permissao para enviar titulos ao Caixa.');
-      if (!Array.isArray(titulos) || titulos.length === 0) throw new Error('Selecione ao menos um titulo para enviar ao Caixa.');
+      if (!contextoValido) throw new Error('Selecione grupo ou empresa antes de enviar títulos ao Caixa.');
+      if (!podeEnviarCaixaPagar) throw new Error('Sem permissão para enviar títulos ao Caixa.');
+      if (!Array.isArray(titulos) || titulos.length === 0) throw new Error('Selecione ao menos um título para enviar ao Caixa.');
       const total = titulos.reduce((sum, titulo) => sum + Number(titulo.valor || 0), 0);
-      if (total <= 0) throw new Error('Valor total invalido para enviar ao Caixa.');
-      if (!window.confirm(`Enviar ${titulos.length} titulo(s) a pagar para o Caixa no total de R$ ${total.toFixed(2)}?`)) {
+      if (total <= 0) throw new Error('Valor total inválido para enviar ao Caixa.');
+      if (!window.confirm(`Enviar ${titulos.length} título(s) a pagar para o Caixa no total de R$ ${total.toFixed(2)}?`)) {
         await auditarFinanceiro({
           acao: 'Cancelamento',
           entidade: 'CaixaOrdemLiquidacao',
@@ -132,7 +135,7 @@ export default function ContasPagarTab({ contas, windowMode = false }) {
           dadosNovos: { quantidade: titulos.length, valor_total: total },
           sucesso: false
         });
-        throw new Error('Envio ao Caixa cancelado pelo usuario.');
+        throw new Error('Envio ao Caixa cancelado pelo usuário.');
       }
       const ordens = await Promise.all(titulos.map(async (titulo) => {
         return await createInContext('CaixaOrdemLiquidacao', {
@@ -174,16 +177,16 @@ export default function ContasPagarTab({ contas, windowMode = false }) {
       setContasSelecionadas([]);
     },
     onError: (error) => {
-      toast({ title: error?.message || 'Falha ao enviar titulos ao Caixa', variant: 'destructive' });
+      toast({ title: error?.message || 'Falha ao enviar títulos ao Caixa', variant: 'destructive' });
     }
   });
 
   const baixarTituloMutation = useMutation({
     mutationFn: async (/** @type {{id: string, dados: typeof dadosBaixa}} */ { id, dados }) => {
-      if (!contextoValido) throw new Error('Selecione grupo ou empresa antes de pagar titulo.');
-      if (!podeBaixarPagar) throw new Error('Sem permissao para pagar titulo.');
+      if (!contextoValido) throw new Error('Selecione grupo ou empresa antes de pagar título.');
+      if (!podeBaixarPagar) throw new Error('Sem permissão para pagar título.');
       const conta = contasList.find(c => c.id === id);
-      if (!conta) throw new Error('Titulo nao encontrado para pagamento.');
+      if (!conta) throw new Error('Título não encontrado para pagamento.');
       const dadosSanitizados = {
         ...dados,
         juros: Number(dados.juros || 0),
@@ -193,7 +196,7 @@ export default function ContasPagarTab({ contas, windowMode = false }) {
         observacoes: sanitizeText(dados.observacoes)
       };
       const valorTotal = Number(conta.valor || 0) + dadosSanitizados.juros + dadosSanitizados.multa - dadosSanitizados.desconto;
-      if (valorTotal <= 0) throw new Error('Valor total invalido para pagamento.');
+      if (valorTotal <= 0) throw new Error('Valor total inválido para pagamento.');
       
       await createInContext('CaixaMovimento', {
         empresa_id: conta.empresa_id || empresaId,
@@ -246,15 +249,15 @@ export default function ContasPagarTab({ contas, windowMode = false }) {
       toast({ title: "✅ Título pago!" });
     },
     onError: (error) => {
-      toast({ title: error?.message || 'Falha ao pagar titulo', variant: 'destructive' });
+      toast({ title: error?.message || 'Falha ao pagar título', variant: 'destructive' });
     }
   });
 
   const baixarMultiplaMutation = useMutation({
     mutationFn: async (/** @type {typeof dadosBaixa} */ dados) => {
-      if (!contextoValido) throw new Error('Selecione grupo ou empresa antes do pagamento multiplo.');
-      if (!podeBaixarMultiplaPagar) throw new Error('Sem permissao para pagamento multiplo.');
-      if (contasSelecionadas.length === 0) throw new Error('Selecione ao menos um titulo para pagamento multiplo.');
+      if (!contextoValido) throw new Error('Selecione grupo ou empresa antes do pagamento múltiplo.');
+      if (!podeBaixarMultiplaPagar) throw new Error('Sem permissão para pagamento múltiplo.');
+      if (contasSelecionadas.length === 0) throw new Error('Selecione ao menos um título para pagamento múltiplo.');
       await Promise.all(contasSelecionadas.map(async (contaId) => {
         const conta = contasList.find(c => c.id === contaId);
         if (conta) {
@@ -274,16 +277,16 @@ export default function ContasPagarTab({ contas, windowMode = false }) {
       toast({ title: `✅ ${contasSelecionadas.length} título(s) pago(s)!` });
     },
     onError: (error) => {
-      toast({ title: error?.message || 'Falha no pagamento multiplo', variant: 'destructive' });
+      toast({ title: error?.message || 'Falha no pagamento múltiplo', variant: 'destructive' });
     }
   });
 
   const aprovarPagamentoMutation = useMutation({
     mutationFn: async (/** @type {string} */ contaId) => {
       if (!contextoValido) throw new Error('Selecione grupo ou empresa antes de aprovar pagamento.');
-      if (!podeAprovarPagar) throw new Error('Sem permissao para aprovar pagamento.');
+      if (!podeAprovarPagar) throw new Error('Sem permissão para aprovar pagamento.');
       const conta = contasList.find(c => c.id === contaId);
-      if (!conta) throw new Error('Titulo nao encontrado para aprovacao.');
+      if (!conta) throw new Error('Título não encontrado para aprovação.');
       return await updateInContext('ContaPagar', contaId, {
         group_id: conta.group_id || groupId,
         grupo_id: conta.grupo_id || conta.group_id || groupId,
@@ -314,20 +317,7 @@ export default function ContasPagarTab({ contas, windowMode = false }) {
 
   const contasFiltradas = contasList
     .filter(c => statusFilter === "todos" || c.status === statusFilter)
-    .filter(c => {
-      const searchLower = searchTerm.toLowerCase();
-      return c.fornecedor?.toLowerCase().includes(searchLower) ||
-        c.descricao?.toLowerCase().includes(searchLower) ||
-        c.numero_documento?.toLowerCase().includes(searchLower) ||
-        c.favorecido_cpf_cnpj?.includes(searchLower) ||
-        c.categoria?.toLowerCase().includes(searchLower) ||
-        c.status?.toLowerCase().includes(searchLower) ||
-        c.origem_tipo?.toLowerCase().includes(searchLower) ||
-        c.canal_origem?.toLowerCase().includes(searchLower) ||
-        c.centro_custo?.toLowerCase().includes(searchLower) ||
-        c.projeto_obra?.toLowerCase().includes(searchLower) ||
-        c.observacoes?.toLowerCase().includes(searchLower);
-    });
+    .filter(c => contaPagarMatchesSearch(c, searchTerm));
 
   const totalSelecionado = contasList
     .filter(c => contasSelecionadas.includes(c.id))
@@ -348,7 +338,7 @@ export default function ContasPagarTab({ contas, windowMode = false }) {
 
   const handleBaixar = (conta) => {
     if (!contextoValido) {
-      toast({ title: 'Selecione grupo ou empresa para pagar titulo', variant: 'destructive' });
+      toast({ title: 'Selecione grupo ou empresa para pagar título', variant: 'destructive' });
       return;
     }
     if (!podeBaixarPagar) {
@@ -370,7 +360,7 @@ export default function ContasPagarTab({ contas, windowMode = false }) {
 
   const handleBaixarMultipla = () => {
     if (!contextoValido) {
-      toast({ title: 'Selecione grupo ou empresa para baixa multipla', variant: 'destructive' });
+      toast({ title: 'Selecione grupo ou empresa para baixa múltipla', variant: 'destructive' });
       return;
     }
     if (!podeBaixarMultiplaPagar) {
@@ -401,11 +391,11 @@ export default function ContasPagarTab({ contas, windowMode = false }) {
       return;
     }
     if (!contaAtual && !podeBaixarMultiplaPagar) {
-      toast({ title: 'Sem permissao para baixa multipla', variant: 'destructive' });
+      toast({ title: 'Sem permissão para baixa múltipla', variant: 'destructive' });
       return;
     }
     const totalTitulos = contaAtual ? 1 : contasSelecionadas.length;
-    if (!window.confirm(`Confirmar pagamento de ${totalTitulos} titulo(s) a pagar?`)) {
+    if (!window.confirm(`Confirmar pagamento de ${totalTitulos} título(s) a pagar?`)) {
       auditarFinanceiro({
         acao: 'Cancelamento',
         entidade: 'ContaPagar',
@@ -440,7 +430,7 @@ export default function ContasPagarTab({ contas, windowMode = false }) {
           const itens = contasSelecionadas.length > 0
             ? contasList.filter(c => contasSelecionadas.includes(c.id))
             : contasFiltradas;
-          if (!window.confirm(`Exportar ${itens.length} titulo(s) a pagar com contexto grupo/empresa?`)) {
+          if (!window.confirm(`Exportar ${itens.length} título(s) a pagar com contexto grupo/empresa?`)) {
             auditarFinanceiro({ acao: 'Cancelamento', entidade: 'ContaPagar', descricao: 'Exportacao de contas a pagar cancelada pelo usuario', dadosNovos: { quantidade: itens.length }, sucesso: false });
             return;
           }
@@ -472,7 +462,7 @@ export default function ContasPagarTab({ contas, windowMode = false }) {
         onEnviarCaixa={() => {
           const titulos = contasList.filter(c => contasSelecionadas.includes(c.id));
           if (!hasPermission('Financeiro','ContaPagar','enviar_caixa') && !hasPermission('Financeiro','ContaPagar','editar')) { toast({ title: '⛔ Sem permissão para enviar ao Caixa', variant: 'destructive' }); return; }
-          if (!contextoValido || titulos.length === 0) { toast({ title: 'Selecione contexto e titulos para enviar ao Caixa', variant: 'destructive' }); return; }
+          if (!contextoValido || titulos.length === 0) { toast({ title: 'Selecione contexto e títulos para enviar ao Caixa', variant: 'destructive' }); return; }
           enviarParaCaixaMutation.mutate(titulos);
         }}
         empresaId={empresaId}
@@ -516,7 +506,7 @@ export default function ContasPagarTab({ contas, windowMode = false }) {
       <div className="mt-3 flex items-center justify-between gap-2 text-sm">
         <div className="text-slate-600">Página {page}</div>
         <div className="flex items-center gap-2">
-          <select className="h-8 border rounded px-2" value={pageSize} onChange={(e)=>{ setPageSize(Number(e.target.value)); setPage(1); }}>
+          <select className="h-8 border rounded px-2" value={pageSize} onChange={(e)=>{ setPageSize(Number(e.target.value)); setPage(1); }} aria-label="Registros por página em contas a pagar">
             {[10,20,50,100].map(n => (<option key={n} value={n}>{n}/página</option>))}
           </select>
           <Button variant="outline" size="sm" onClick={()=>setPage(p => Math.max(1, p-1))} disabled={page<=1}>Anterior</Button>
@@ -543,13 +533,13 @@ export default function ContasPagarTab({ contas, windowMode = false }) {
             <div className="grid grid-cols-2 gap-4">
               {contaAtual && (
                 <div>
-                  <Label>Fornecedor</Label>
-                  <Input value={contaAtual?.fornecedor || ''} disabled />
+                  <Label htmlFor="contaspagar-fornecedor">Fornecedor</Label>
+                  <Input id="contaspagar-fornecedor" value={contaAtual?.fornecedor || ''} disabled />
                 </div>
               )}
               <div className={contaAtual ? '' : 'col-span-2'}>
-                <Label>Data Pagamento *</Label>
-                <Input
+                <Label htmlFor="contaspagar-data-pagamento">Data Pagamento *</Label>
+                <Input id="contaspagar-data-pagamento"
                   type="date"
                   value={dadosBaixa.data_pagamento}
                   onChange={(e) => setDadosBaixa({ ...dadosBaixa, data_pagamento: e.target.value })}
@@ -559,9 +549,9 @@ export default function ContasPagarTab({ contas, windowMode = false }) {
             </div>
 
             <div>
-              <Label>Forma de Pagamento *</Label>
+              <Label htmlFor="contaspagar-forma-de-pagamento">Forma de Pagamento *</Label>
               <Select value={dadosBaixa.forma_pagamento} onValueChange={(v) => setDadosBaixa({ ...dadosBaixa, forma_pagamento: v })}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger id="contaspagar-forma-de-pagamento"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {formasPagamento.map(forma => (
                     <SelectItem key={forma.id} value={forma.descricao}>
@@ -573,9 +563,9 @@ export default function ContasPagarTab({ contas, windowMode = false }) {
             </div>
 
             <div className="grid grid-cols-3 gap-4">
-              <div><Label>Juros (R$)</Label><Input type="number" step="0.01" value={dadosBaixa.juros} onChange={(e) => setDadosBaixa({ ...dadosBaixa, juros: parseFloat(e.target.value) || 0 })} /></div>
-              <div><Label>Multa (R$)</Label><Input type="number" step="0.01" value={dadosBaixa.multa} onChange={(e) => setDadosBaixa({ ...dadosBaixa, multa: parseFloat(e.target.value) || 0 })} /></div>
-              <div><Label>Desconto (R$)</Label><Input type="number" step="0.01" value={dadosBaixa.desconto} onChange={(e) => setDadosBaixa({ ...dadosBaixa, desconto: parseFloat(e.target.value) || 0 })} /></div>
+              <div><Label htmlFor="contaspagar-juros-r">Juros (R$)</Label><Input id="contaspagar-juros-r" type="number" inputMode="decimal" step="0.01" value={dadosBaixa.juros} onChange={(e) => setDadosBaixa({ ...dadosBaixa, juros: parseFloat(e.target.value) || 0 })} /></div>
+              <div><Label htmlFor="contaspagar-multa-r">Multa (R$)</Label><Input id="contaspagar-multa-r" type="number" inputMode="decimal" step="0.01" value={dadosBaixa.multa} onChange={(e) => setDadosBaixa({ ...dadosBaixa, multa: parseFloat(e.target.value) || 0 })} /></div>
+              <div><Label htmlFor="contaspagar-desconto-r">Desconto (R$)</Label><Input id="contaspagar-desconto-r" type="number" inputMode="decimal" step="0.01" value={dadosBaixa.desconto} onChange={(e) => setDadosBaixa({ ...dadosBaixa, desconto: parseFloat(e.target.value) || 0 })} /></div>
             </div>
 
             {contaAtual && (

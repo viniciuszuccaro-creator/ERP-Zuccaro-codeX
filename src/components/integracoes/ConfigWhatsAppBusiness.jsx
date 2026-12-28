@@ -108,7 +108,7 @@ export default function ConfigWhatsAppBusiness({ empresaId: empresaIdProp }) {
       }
       if (!podeSalvar) {
         await auditarWhatsApp('Bloqueio por permissao', 'Tentativa de salvar WhatsApp Business sem permissao.', { operacao: operacaoSalvar });
-        throw new Error('Seu perfil nao permite salvar integracoes.');
+        throw new Error('Seu perfil não permite salvar integracoes.');
       }
       const telefoneNormalizado = String(dados.numero_whatsapp || '').replace(/\D/g, '').slice(0, 13);
       if (telefoneNormalizado && (telefoneNormalizado.length < 10 || telefoneNormalizado.length > 13)) {
@@ -155,7 +155,7 @@ export default function ConfigWhatsAppBusiness({ empresaId: empresaIdProp }) {
       });
       toast({
         title: 'Erro ao salvar',
-        description: 'Nao foi possivel salvar a configuracao.',
+        description: 'Não foi possível salvar a configuração.',
         variant: 'destructive'
       });
     }
@@ -174,7 +174,7 @@ export default function ConfigWhatsAppBusiness({ empresaId: empresaIdProp }) {
     if (!podeExecutar) {
       toast({
         title: 'Permissao negada',
-        description: 'Seu perfil nao permite testar integracoes.',
+        description: 'Seu perfil não permite testar integrações.',
         variant: 'destructive'
       });
       await auditarWhatsApp('Bloqueio por permissao', 'Tentativa de testar WhatsApp Business sem permissao.');
@@ -208,7 +208,7 @@ export default function ConfigWhatsAppBusiness({ empresaId: empresaIdProp }) {
       } else {
         toast({ 
           title: '❌ Erro no teste',
-          description: 'O provedor nao confirmou o envio.',
+          description: 'O provedor não confirmou o envio.',
           variant: 'destructive'
         });
       }
@@ -218,7 +218,7 @@ export default function ConfigWhatsAppBusiness({ empresaId: empresaIdProp }) {
       await auditarWhatsApp('Erro Teste WhatsApp Business', 'Falha ao testar envio WhatsApp Business.', { tipo_erro: 'unexpected_error', numero_informado: Boolean(telefoneNormalizado) });
       toast({ 
         title: '❌ Erro',
-        description: 'Nao foi possivel concluir o teste.',
+        description: 'Não foi possível concluir o teste.',
         variant: 'destructive'
       });
     } finally {
@@ -281,12 +281,12 @@ export default function ConfigWhatsAppBusiness({ empresaId: empresaIdProp }) {
                 data-action="Integracoes.WhatsApp.ativo"
                 data-permission={`Sistema.Integracoes.${operacaoSalvar}`}
                 data-context-required="group-or-company"
-              />
+                aria-label="Habilitar envios automáticos" />
             </div>
 
             <div>
-              <Label>Número WhatsApp da Empresa</Label>
-              <Input
+              <Label htmlFor="configwhatsappbusi-numero-whatsapp-da-empresa">Número WhatsApp da Empresa</Label>
+              <Input id="configwhatsappbusi-numero-whatsapp-da-empresa"
                 value={config.numero_whatsapp}
                 onChange={(e) => setConfig({ ...config, numero_whatsapp: e.target.value })}
                 placeholder="(11) 98765-4321"
@@ -302,9 +302,9 @@ export default function ConfigWhatsAppBusiness({ empresaId: empresaIdProp }) {
             </div>
 
             <div>
-              <Label>API Token (Opcional)</Label>
-              <Input
-                type="password"
+              <Label htmlFor="configwhatsappbusi-api-token-opcional">API Token (Opcional)</Label>
+              <Input id="configwhatsappbusi-api-token-opcional"
+                type="password" autoComplete="off"
                 value={config.api_token}
                 onChange={(e) => setConfig({ ...config, api_token: e.target.value })}
                 placeholder="Token da API WhatsApp Business"

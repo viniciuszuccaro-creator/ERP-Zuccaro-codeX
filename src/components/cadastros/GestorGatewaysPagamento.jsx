@@ -104,15 +104,20 @@ export default function GestorGatewaysPagamento({ windowMode = false }) {
         <CardHeader>
           <div className="flex items-center justify-between">
             <CardTitle className="flex items-center gap-2">
-              <CreditCard className="w-5 h-5 text-blue-600" />
+              <CreditCard className="w-5 h-5 text-blue-600" aria-hidden />
               Gateways de Pagamento
             </CardTitle>
             <div className="flex gap-2">
               <Input
-                placeholder="Buscar gateway..."
+                type="search"
+                autoComplete="off"
+                spellCheck={false}
+                aria-label="Buscar gateway de pagamento"
+                placeholder="Buscar gateway…"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="max-w-xs"
+                data-action="cadastros-gateways-busca"
               />
               <Button
                 onClick={() => openWindow(GatewayPagamentoForm, {
@@ -142,7 +147,7 @@ export default function GestorGatewaysPagamento({ windowMode = false }) {
           </div>
         </CardHeader>
         <CardContent className="p-0">
-          <Table>
+          <Table aria-label="Tabela Gestor Gateways Pagamento">
             <TableHeader>
               <TableRow className="bg-slate-50">
                 <TableHead>Nome</TableHead>
@@ -202,9 +207,9 @@ export default function GestorGatewaysPagamento({ windowMode = false }) {
                         onClick={() => toggleAtivoMutation.mutate({ id: gateway.id, ativo: gateway.ativo })}
                         disabled={!contextoValido || !podeEditar || toggleAtivoMutation.isPending}
                         title={gateway.ativo ? "Desativar" : "Ativar"}
-                      >
+                       aria-label={gateway.ativo ? "Desativar" : "Ativar"}>
                         {gateway.ativo ? (
-                          <Pause className="w-4 h-4 text-orange-600" />
+                          <Pause className="w-4 h-4 text-orange-600"  aria-hidden />
                         ) : (
                           <Play className="w-4 h-4 text-green-600" />
                         )}
@@ -232,8 +237,8 @@ export default function GestorGatewaysPagamento({ windowMode = false }) {
                         })}
                         disabled={!contextoValido || !podeEditar}
                         title="Editar"
-                      >
-                        <Edit2 className="w-4 h-4 text-blue-600" />
+                       aria-label="Editar">
+                        <Edit2 className="w-4 h-4 text-blue-600"  aria-hidden />
                       </Button>
                       <Button
                         variant="ghost"
@@ -245,8 +250,8 @@ export default function GestorGatewaysPagamento({ windowMode = false }) {
                         }}
                         disabled={!podeExcluir || deleteMutation.isPending}
                         title="Excluir"
-                      >
-                        <Trash2 className="w-4 h-4 text-red-600" />
+                       aria-label="Excluir">
+                        <Trash2 className="w-4 h-4 text-red-600"  aria-hidden />
                       </Button>
                     </div>
                   </TableCell>
@@ -258,7 +263,7 @@ export default function GestorGatewaysPagamento({ windowMode = false }) {
           {gatewaysFiltrados.length === 0 && (
             <div className="text-center py-12 text-slate-500">
               <CreditCard className="w-16 h-16 mx-auto mb-4 opacity-30" />
-              <p>Nenhum gateway de pagamento configurado</p>
+              <p role="status" aria-live="polite">Nenhum gateway de pagamento configurado</p>
             </div>
           )}
         </CardContent>

@@ -130,10 +130,10 @@ export default function RelatorioVendasPorRegiao() {
         modulo: 'Comercial',
         entidade: 'RelatorioVendasPorRegiao',
         descricao: sucesso
-          ? 'Exportacao CSV do relatorio de vendas por regiao'
-          : (motivo || 'Bloqueio de exportacao do relatorio de vendas por regiao por contexto ou RBAC'),
+          ? 'Exportação CSV do relatório de vendas por região'
+          : (motivo || 'Bloqueio de exportacao do relatório de vendas por região por contexto ou RBAC'),
         usuario_id: user?.id || null,
-        usuario: user?.email || user?.full_name || 'Usuario',
+        usuario: user?.email || user?.full_name || 'Usuário',
         empresa_id: empresaId,
         group_id: groupId,
         grupo_id: groupId,
@@ -149,19 +149,19 @@ export default function RelatorioVendasPorRegiao() {
         data_hora: new Date().toISOString()
       });
     } catch (error) {
-      console.warn('Falha ao auditar exportacao de vendas por regiao:', error);
+      console.warn('Falha ao auditar exportacao de vendas por região:', error);
     }
   };
 
   const exportarCSV = async () => {
     if (!contextoValido || !canExportRelatorio) {
-      await auditarExportacao(false, 'Tentativa de exportar vendas por regiao sem contexto grupo/empresa ou permissao RBAC.');
+      await auditarExportacao(false, 'Tentativa de exportar vendas por região sem contexto grupo/empresa ou permissão RBAC.');
       return;
     }
 
-    const confirmado = window.confirm(`Exportar ${dadosPorRegiao.length} regioes para CSV?`);
+    const confirmado = window.confirm(`Exportar ${dadosPorRegiao.length} regiões para CSV?`);
     if (!confirmado) {
-      await auditarExportacao(false, 'Exportacao CSV do relatorio de vendas por regiao cancelada pelo usuario.');
+      await auditarExportacao(false, 'Exportação CSV do relatório de vendas por região cancelada pelo usuário.');
       return;
     }
 
@@ -198,7 +198,7 @@ export default function RelatorioVendasPorRegiao() {
       {(!contextoValido || !canViewRelatorio) && (
         <Alert className="border-amber-300 bg-amber-50">
           <AlertDescription>
-            Selecione grupo ou empresa e confirme permissao para visualizar vendas por regiao.
+            Selecione grupo ou empresa e confirme permissão para visualizar vendas por região.
           </AlertDescription>
         </Alert>
       )}
@@ -229,9 +229,9 @@ export default function RelatorioVendasPorRegiao() {
         <CardContent className="p-4">
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label>Período</Label>
+              <Label htmlFor="relatoriovendasp-periodo">Período</Label>
               <Select value={periodoSelecionado} onValueChange={setPeriodoSelecionado}>
-                <SelectTrigger>
+                <SelectTrigger id="relatoriovendasp-periodo">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -246,9 +246,9 @@ export default function RelatorioVendasPorRegiao() {
             </div>
 
             <div>
-              <Label>Vendedor</Label>
+              <Label htmlFor="relatoriovendasp-vendedor">Vendedor</Label>
               <Select value={vendedorSelecionado} onValueChange={setVendedorSelecionado}>
-                <SelectTrigger>
+                <SelectTrigger id="relatoriovendasp-vendedor">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -457,7 +457,7 @@ export default function RelatorioVendasPorRegiao() {
           {dadosPorRegiao.length === 0 && (
             <div className="text-center py-12 text-slate-500">
               <MapPin className="w-16 h-16 mx-auto mb-4 opacity-30" />
-              <p>Nenhuma região cadastrada ou sem vendas no período</p>
+              <p role="status" aria-live="polite">Nenhuma região cadastrada ou sem vendas no período</p>
             </div>
           )}
         </CardContent>

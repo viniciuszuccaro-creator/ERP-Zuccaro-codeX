@@ -416,8 +416,13 @@ test('PedidoCanonicoPanel: salvar reabre detalhe com tabela_preco gravada (espel
   const saveLine = panel.split('\n').find((value) => value.includes('const save=async'));
   assert.ok(saveLine);
   // Pós-sucesso: fecha form, abre detalhe com o gravado e carrega histórico no mesmo ticket.
-  assert.match(saveLine, /setSelected\(saved\);setDirty\(false\);setFormOpen\(false\);setEditing\(null\);setDetailOpen\(true\)/);
+  // setFormError(null) limpa o alerta inline de falha anterior sem alterar o fluxo de reabertura.
+  assert.match(
+    saveLine,
+    /setSelected\(saved\);setDirty\(false\);(?:setFormError\(null\);)?setFormOpen\(false\);setEditing\(null\);setDetailOpen\(true\)/,
+  );
   assert.match(saveLine, /if\(saved\?\.id\)await loadHistory\(saved\.id,ticket\)/);
+  assert.match(panel, /data-testid="pedido-form-error"/);
   assert.match(panel, /pedido-detalhe-tabela-preco/);
   assert.match(panel, /tabelaLabel/);
   assert.match(panel, /condicaoLabel/);
@@ -426,6 +431,18 @@ test('PedidoCanonicoPanel: salvar reabre detalhe com tabela_preco gravada (espel
   assert.match(panel, /tabelaLabel\(selected\.tabela_preco_id\)/);
   assert.match(panel, /condicaoLabel\(selected\.condicao_pagamento_id\)/);
   assert.match(panel, /clientLabel\(selected\.cliente_empresa_id\)/);
+});
+
+test('OrcamentosTab e PedidoCanonicoPanel: Alert inline de falha (gravação/conversão) sem apagar toast', async () => {
+  const orc = await readFile(new URL('../src/components/comercial/OrcamentosTab.jsx', import.meta.url), 'utf8');
+  const panel = await readFile(new URL('../src/components/comercial/PedidoCanonicoPanel.jsx', import.meta.url), 'utf8');
+  assert.match(orc, /const \[actionError, setActionError\] = useState\(null\)/);
+  assert.match(orc, /data-testid="orcamento-action-error"/);
+  assert.match(orc, /data-testid="orcamento-conversion-error"/);
+  assert.match(orc, /setActionError\(msg\);\s*toast\.error\(msg\)/s);
+  assert.match(panel, /const \[formError,setFormError\]=useState\(null\)/);
+  assert.match(panel, /data-testid="pedido-form-error"/);
+  assert.match(panel, /setFormError\(msg\);toast\.error\(msg\)/);
 });
 
 

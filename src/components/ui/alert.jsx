@@ -24,6 +24,7 @@ const Alert = React.forwardRef(({ className, variant, ...props }, ref) => (
   <div
     ref={ref}
     role="alert"
+    aria-live={variant === "destructive" ? "assertive" : "polite"}
     className={cn(alertVariants({ variant }), className)}
     {...props} />
 ))

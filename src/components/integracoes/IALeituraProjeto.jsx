@@ -31,7 +31,7 @@ export default function IALeituraProjeto({ configuracao, windowMode = false }) {
   const auditarLeituraProjeto = async (acao, descricao, dadosNovos = null) => {
     try {
       await createInContext('AuditLog', {
-        usuario: user?.full_name || user?.email || 'Usuario local',
+        usuario: user?.full_name || user?.email || 'Usuário local',
         usuario_id: user?.id || null,
         empresa_id: empresaId,
         group_id: groupId,
@@ -80,8 +80,8 @@ export default function IALeituraProjeto({ configuracao, windowMode = false }) {
     }
 
     if (!podeProcessar) {
-      await auditarLeituraProjeto('Bloqueio por permissao', 'Tentativa de processar leitura de projeto sem permissao.', resumoArquivo());
-      toast({ title: "Permissao negada", description: "Seu perfil nao permite processar projetos com IA.", variant: "destructive" });
+      await auditarLeituraProjeto('Bloqueio por permissão', 'Tentativa de processar leitura de projeto sem permissão.', resumoArquivo());
+      toast({ title: "Permissao negada", description: "Seu perfil não permite processar projetos com IA.", variant: "destructive" });
       return;
     }
 
@@ -106,7 +106,7 @@ export default function IALeituraProjeto({ configuracao, windowMode = false }) {
       });
       toast({
         title: "Erro no processamento",
-        description: 'Nao foi possivel processar o arquivo. Tente novamente.',
+        description: 'Não foi possível processar o arquivo. Tente novamente.',
         variant: "destructive"
       });
     } finally {
@@ -246,7 +246,7 @@ Forneça as dimensões em milímetros (mm) e espaçamento de estribos em centím
             <div>
               <Label htmlFor="modoLeitura">Modo de Leitura</Label>
               <Select value={modoLeitura} onValueChange={setModoLeitura} disabled={!contextoValido || !podeProcessar}>
-                <SelectTrigger>
+                <SelectTrigger id="modoLeitura">
                   <SelectValue placeholder="Selecione o modo de leitura" />
                 </SelectTrigger>
                 <SelectContent>

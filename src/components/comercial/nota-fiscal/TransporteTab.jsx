@@ -8,7 +8,7 @@ export default function TransporteTab({ formData, setFormData }) {
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>Modalidade de Frete</Label>
+          <Label htmlFor="transporte-modalidade-de-frete">Modalidade de Frete</Label>
           <Select
             value={formData.transportadora?.modalidade_frete || "CIF"}
             onValueChange={(value) => setFormData({
@@ -16,7 +16,7 @@ export default function TransporteTab({ formData, setFormData }) {
               transportadora: { ...formData.transportadora, modalidade_frete: value }
             })}
           >
-            <SelectTrigger>
+            <SelectTrigger id="transporte-modalidade-de-frete">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -29,8 +29,8 @@ export default function TransporteTab({ formData, setFormData }) {
         </div>
 
         <div>
-          <Label>Transportadora</Label>
-          <Input
+          <Label htmlFor="transporte-transportadora">Transportadora</Label>
+          <Input id="transporte-transportadora"
             value={formData.transportadora?.nome || ""}
             onChange={(e) => setFormData({
               ...formData,
@@ -43,9 +43,9 @@ export default function TransporteTab({ formData, setFormData }) {
 
       <div className="grid grid-cols-3 gap-4">
         <div>
-          <Label>Volumes</Label>
-          <Input
-            type="number"
+          <Label htmlFor="transporte-volumes">Volumes</Label>
+          <Input id="transporte-volumes"
+            type="number" inputMode="numeric"
             value={formData.transportadora?.volumes || 0}
             onChange={(e) => setFormData({
               ...formData,
@@ -55,9 +55,9 @@ export default function TransporteTab({ formData, setFormData }) {
         </div>
 
         <div>
-          <Label>Peso Bruto (kg)</Label>
-          <Input
-            type="number"
+          <Label htmlFor="transporte-peso-bruto-kg">Peso Bruto (kg)</Label>
+          <Input id="transporte-peso-bruto-kg"
+            type="number" inputMode="decimal"
             step="0.001"
             value={formData.transportadora?.peso_bruto || 0}
             onChange={(e) => setFormData({
@@ -68,9 +68,9 @@ export default function TransporteTab({ formData, setFormData }) {
         </div>
 
         <div>
-          <Label>Peso Líquido (kg)</Label>
-          <Input
-            type="number"
+          <Label htmlFor="transporte-peso-liquido-kg">Peso Líquido (kg)</Label>
+          <Input id="transporte-peso-liquido-kg"
+            type="number" inputMode="decimal"
             step="0.001"
             value={formData.transportadora?.peso_liquido || 0}
             onChange={(e) => setFormData({

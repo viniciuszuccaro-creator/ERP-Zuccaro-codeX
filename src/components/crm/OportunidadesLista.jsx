@@ -75,7 +75,7 @@ export default function OportunidadesLista({ oportunidades = [], windowMode = fa
 
   const convertMutation = useMutation({
     mutationFn: async (/** @type {{oportunidade: Parameters<typeof buildDocumentoFromOportunidade>[0] & {id: string}, tipo: string}} */ { oportunidade, tipo }) => {
-      if (!canConvert) throw new Error("Sem permissao para converter oportunidade.");
+      if (!canConvert) throw new Error("Sem permissão para converter oportunidade.");
       const documento = await createInContext(
         "Pedido",
         buildDocumentoFromOportunidade(oportunidade, tipo, empresaAtual?.id || oportunidade.empresa_id),
@@ -132,10 +132,15 @@ export default function OportunidadesLista({ oportunidades = [], windowMode = fa
         </div>
         <div className="flex items-center gap-2">
           <Input
+            type="search"
+            autoComplete="off"
+            spellCheck={false}
+            aria-label="Buscar oportunidades por título, cliente ou código"
             className="w-64"
-            placeholder="Buscar título, cliente ou código"
+            placeholder="Buscar título, cliente ou código…"
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
+            data-action="crm-oportunidades-busca"
           />
           {canCreate && (
             <Button size="sm" onClick={() => abrirForm()}>
@@ -147,7 +152,7 @@ export default function OportunidadesLista({ oportunidades = [], windowMode = fa
 
       <div className="border rounded-lg divide-y bg-white">
         {lista.length === 0 && (
-          <p className="p-6 text-sm text-slate-500">Nenhuma oportunidade no contexto atual.</p>
+          <p className="p-6 text-sm text-slate-500" role="status" aria-live="polite">Nenhuma oportunidade no contexto atual.</p>
         )}
         {lista.map((item) => (
           <div key={item.id} className="p-3 flex flex-wrap items-center gap-3 justify-between hover:bg-slate-50">

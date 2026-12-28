@@ -60,7 +60,7 @@ export default function StatusIntegracoes({ empresaId, groupId }) {
   const auditStatus = async ({ acao, integracao, sucesso, operacao = null, configurado = null, conectado = null }) => {
     try {
       await createInContext('AuditLog', {
-        usuario: user?.full_name || user?.email || 'Usuario local',
+        usuario: user?.full_name || user?.email || 'Usuário local',
         usuario_id: user?.id || null,
         empresa_id: empresaId || null,
         group_id: groupId || null,
@@ -91,7 +91,7 @@ export default function StatusIntegracoes({ empresaId, groupId }) {
   const podeVerificar = async (integracao, setStatus) => {
     if (contextoValido && podeExecutarIntegracoes) return true;
     setStatus(summarizeIntegrationStatus({ erro: true }));
-    await auditStatus({ acao: contextoValido ? 'Bloqueio por permissao' : 'Bloqueio sem contexto', integracao, sucesso: false });
+    await auditStatus({ acao: contextoValido ? 'Bloqueio por permissão' : 'Bloqueio sem contexto', integracao, sucesso: false });
     return false;
   };
 

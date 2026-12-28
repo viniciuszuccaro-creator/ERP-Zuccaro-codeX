@@ -50,6 +50,62 @@ export function filterClienteEmpresaOptions(links, clientesById, query, selected
   });
 }
 
+/**
+ * Mensagem UX quando a busca do seletor de cliente da empresa fica vazia.
+ * Distingue "existe em Cadastros, mas não elegível nesta empresa" de "nenhum resultado no filtro".
+ * Não inventa vínculo: só usa links/clientes já carregados no catálogo oficial da tela.
+ */
+export function explainClienteEmpresaPickerEmpty({
+  query = '',
+  links = [],
+  clientesById = null,
+  options = [],
+  selectedId = null,
+} = {}) {
+  const q = normalizeMasterQuery(query);
+  if (!q) return null;
+  if (Array.isArray(options) && options.length > 0) return null;
+
+  const matchesQuery = (link) => {
+    if (!link) return false;
+    if (selectedId && link.id === selectedId) return true;
+    const cliente = clientesById?.get?.(link.cliente_id) || {};
+    return masterMatchesQuery(
+      {
+        codigo: link.codigo,
+        clienteCodigo: cliente.codigo,
+        razao: cliente.razao_social,
+        fantasia: cliente.nome_fantasia,
+        nome: cliente.nome,
+      },
+      q,
+      ['codigo', 'clienteCodigo', 'razao', 'fantasia', 'nome'],
+    );
+  };
+
+  const ineligibleMatches = (links || []).filter((link) => {
+    if (!matchesQuery(link)) return false;
+    return link?.ativo === false
+      || link?.habilitado_operacao === false
+      || link?.bloqueado === true
+      || link?.elegivel_operacao === false;
+  });
+
+  if (ineligibleMatches.length > 0) {
+    return {
+      kind: 'inelegivel_empresa',
+      message:
+        'Cliente encontrado em Cadastros, mas ainda não elegível no seletor desta empresa (inativo, bloqueado ou inapto à operação). Conclua o vínculo elegível em Cadastros Gerais antes de usar no Comercial.',
+    };
+  }
+
+  return {
+    kind: 'sem_resultado',
+    message:
+      'Nenhum cliente elegível nesta empresa para o filtro atual. Se o cliente já existe em Cadastros Gerais, confirme o vínculo ativo e apto à operação na empresa selecionada (ex.: 3Z).',
+  };
+}
+
 export function filterProdutoOptions(produtos, query) {
   return (produtos || []).filter((produto) => {
     if (produto?.ativo === false) return false;

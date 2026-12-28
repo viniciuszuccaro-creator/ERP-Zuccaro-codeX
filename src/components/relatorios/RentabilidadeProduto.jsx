@@ -155,7 +155,7 @@ export default function RentabilidadeProduto({ empresaId }) {
       {(!contextoValido || !canViewRentabilidade) && (
         <Alert className="border-amber-300 bg-amber-50">
           <AlertCircle className="h-5 w-5 text-amber-600" />
-          <AlertDescription>Selecione grupo ou empresa e confirme permissao para visualizar rentabilidade por produto.</AlertDescription>
+          <AlertDescription>Selecione grupo ou empresa e confirme permissão para visualizar rentabilidade por produto.</AlertDescription>
         </Alert>
       )}
       <div className="flex justify-between items-center">
@@ -168,6 +168,7 @@ export default function RentabilidadeProduto({ empresaId }) {
             value={periodo}
             onChange={(e) => setPeriodo(parseInt(e.target.value))}
             className="border rounded-lg px-3 py-2"
+            aria-label="Período da rentabilidade por produto"
           >
             <option value={3}>3 meses</option>
             <option value={6}>6 meses</option>
@@ -178,6 +179,7 @@ export default function RentabilidadeProduto({ empresaId }) {
             value={ordenacao}
             onChange={(e) => setOrdenacao(e.target.value)}
             className="border rounded-lg px-3 py-2"
+            aria-label="Ordenação da rentabilidade por produto"
           >
             <option value="margem_valor">Margem (R$)</option>
             <option value="margem_percentual">Margem (%)</option>
@@ -375,7 +377,7 @@ export default function RentabilidadeProduto({ empresaId }) {
         </CardHeader>
         <CardContent>
           <div className="overflow-x-auto">
-            <Table>
+            <Table aria-label="Tabela Rentabilidade Produto">
               <TableHeader>
                 <TableRow className="bg-slate-50">
                   <TableHead>#</TableHead>

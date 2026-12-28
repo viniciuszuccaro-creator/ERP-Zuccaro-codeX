@@ -148,15 +148,23 @@ export class InMemoryObraRepository implements ObraRepository {
     ativo: boolean;
   }>();
   private clienteEmpresas = new Set<string>();
+  private transactionTail: Promise<void> = Promise.resolve();
 
   withTransaction<T>(fn: (executor?: DbQueryExecutor) => Promise<T>): Promise<T> {
-    const obras = new Map(this.obras);
-    const sequences = new Map(this.sequences);
-    return Promise.resolve(fn(undefined)).catch((error) => {
-      this.obras = obras;
-      this.sequences = sequences;
-      throw error;
+    // O rollback repõe o mapa inteiro e não pode desfazer outra transação já confirmada.
+    const transaction = this.transactionTail.then(async () => {
+      const obras = structuredClone(this.obras);
+      const sequences = new Map(this.sequences);
+      try {
+        return await fn(undefined);
+      } catch (error) {
+        this.obras = obras;
+        this.sequences = sequences;
+        throw error;
+      }
     });
+    this.transactionTail = transaction.then(() => undefined, () => undefined);
+    return transaction;
   }
 
   seedLocal(local: {
@@ -335,26 +343,29 @@ export class InMemoryObraRepository implements ObraRepository {
 
   async unlinkLocal(scope: ObraScope, obraId: string, localId: string, actorId: string | null | undefined) {
     const current = await this.require(scope, obraId);
-    const existing = current.locais.find((row) => row.cliente_local_id === localId && row.ativo);
-    if (!existing) return null;
-    if (existing.principal && current.ativo) {
+    const active = current.locais.filter((row) => row.cliente_local_id === localId && row.ativo);
+    if (!active.length) return null;
+    if (active.some((row) => row.principal)) {
       throw new Error('PRINCIPAL_REQUIRED');
     }
-    existing.ativo = false;
-    existing.principal = false;
-    existing.updated_by = actorId ?? null;
-    existing.updated_at = nowIso();
+    for (const row of active) {
+      row.ativo = false;
+      row.updated_by = actorId ?? null;
+      row.updated_at = nowIso();
+    }
     Object.assign(current, stamp(actorId, current));
     return structuredClone(current);
   }
 
   async restoreLocal(scope: ObraScope, obraId: string, localId: string, actorId: string | null | undefined) {
     const current = await this.require(scope, obraId);
-    const existing = current.locais.find((row) => row.cliente_local_id === localId);
-    if (!existing) return null;
-    existing.ativo = true;
-    existing.updated_by = actorId ?? null;
-    existing.updated_at = nowIso();
+    const inactive = current.locais.filter((row) => row.cliente_local_id === localId && !row.ativo);
+    if (!inactive.length) return null;
+    for (const row of inactive) {
+      row.ativo = true;
+      row.updated_by = actorId ?? null;
+      row.updated_at = nowIso();
+    }
     this.assertSinglePrincipal(current);
     Object.assign(current, stamp(actorId, current));
     return structuredClone(current);

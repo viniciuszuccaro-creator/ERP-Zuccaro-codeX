@@ -38,7 +38,7 @@ export default function WizardEtapa2Itens({ dados, onChange }) {
         </CardHeader>
         <CardContent className="p-4">
           <Tabs defaultValue="revenda">
-            <TabsList className="w-full">
+            <TabsList className="w-full" aria-label="Abas de itens do wizard de pedido">
               <TabsTrigger value="revenda" className="flex-1">
                 <Package className="w-4 h-4 mr-2" />
                 Revenda ({dados.itens_revenda?.length || 0})
@@ -77,8 +77,8 @@ export default function WizardEtapa2Itens({ dados, onChange }) {
                         size="icon"
                         className="h-8 w-8 text-red-600"
                         onClick={() => removerItemRevenda(idx)}
-                      >
-                        <Trash2 className="w-4 h-4" />
+                       aria-label="Excluir">
+                        <Trash2 className="w-4 h-4"  aria-hidden />
                       </Button>
                     </div>
                   </div>
@@ -117,8 +117,8 @@ export default function WizardEtapa2Itens({ dados, onChange }) {
                         size="icon"
                         className="h-8 w-8 text-red-600"
                         onClick={() => removerItemProducao(idx)}
-                      >
-                        <Trash2 className="w-4 h-4" />
+                       aria-label="Excluir">
+                        <Trash2 className="w-4 h-4"  aria-hidden />
                       </Button>
                     </div>
                   </div>

@@ -1,7 +1,7 @@
 # Parecer Cursor — consolidação Empresas #226 / #227 / #228 (SHA exato)
 
 **Data:** 2026-10-07  
-**Chat:** [ERP ZUCCARO - CODEX/CURSOR](bc-d973626e-1060-4071-a25a-6a549769392b)  
+**Chat:** ERP ZUCCARO - CODEX/CURSOR (`bc-d973626e-1060-4071-a25a-6a549769392b`)
 **Método:** comparação por SHA dos HEADs; **não** se presume que #226 já contém #228.
 
 | PR | Branch | Base | HEAD (no parecer) |

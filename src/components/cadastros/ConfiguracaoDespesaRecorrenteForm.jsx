@@ -128,7 +128,7 @@ export default function ConfiguracaoDespesaRecorrenteForm({ config, windowMode =
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!current.current.podeSalvar || current.current.identity !== identity || !scope.isCurrent()) {
-      toast.error('Contexto ou permissao indisponiveis. Reabra a despesa antes de salvar.');
+      toast.error('Contexto ou permissão indisponíveis. Reabra a despesa antes de salvar.');
       return;
     }
     if (!podeConsultar || ![fornecedoresReady, centrosCustoReady, formasPagamentoReady, empresasReady, tiposDespesaReady, planoContasReady, centrosResultadoReady].every(Boolean)) {
@@ -197,7 +197,7 @@ export default function ConfiguracaoDespesaRecorrenteForm({ config, windowMode =
             </p>
           ) : null}
           <Tabs defaultValue="geral" className="w-full">
-            <TabsList className="grid w-full grid-cols-4">
+            <TabsList className="grid w-full grid-cols-4" aria-label="Abas de despesa recorrente">
               <TabsTrigger value="geral">
                 <DollarSign className="w-4 h-4 mr-2" />
                 Geral
@@ -218,7 +218,7 @@ export default function ConfiguracaoDespesaRecorrenteForm({ config, windowMode =
 
             <TabsContent value="geral" className="space-y-4 mt-4">
               <div>
-                <Label>Tipo de Despesa *</Label>
+                <Label htmlFor="configuracaodespesa-tipo-despesa">Tipo de Despesa *</Label>
                 <Select
                   value={formData.tipo_despesa_id}
                   onValueChange={(v) => {
@@ -236,7 +236,7 @@ export default function ConfiguracaoDespesaRecorrenteForm({ config, windowMode =
                   }}
                   required
                 >
-                  <SelectTrigger><SelectValue placeholder="Selecione um tipo..." /></SelectTrigger>
+                  <SelectTrigger id="configuracaodespesa-tipo-despesa"><SelectValue placeholder="Selecione um tipo…" /></SelectTrigger>
                   <SelectContent>
                     {tiposDespesa.map(td => (
                       <SelectItem key={td.id} value={td.id}>{td.nome} ({td.categoria})</SelectItem>
@@ -249,8 +249,8 @@ export default function ConfiguracaoDespesaRecorrenteForm({ config, windowMode =
               </div>
 
               <div>
-                <Label>Descrição da Despesa *</Label>
-                <Input
+                <Label htmlFor="configuracaodespes-descricao-da-despesa">Descrição da Despesa *</Label>
+                <Input id="configuracaodespes-descricao-da-despesa"
                   value={formData.descricao}
                   onChange={(e) => setFormData({ ...formData, descricao: e.target.value })}
                   placeholder="Ex: Aluguel Loja Centro"
@@ -259,13 +259,13 @@ export default function ConfiguracaoDespesaRecorrenteForm({ config, windowMode =
               </div>
 
               <div>
-                <Label>Empresa Proprietária *</Label>
+                <Label htmlFor="configuracaodesp-empresa-proprietaria">Empresa Proprietária *</Label>
                 <Select
                   value={formData.empresa_id || ''}
                   onValueChange={(v) => setFormData({ ...formData, empresa_id: v, origem: 'empresa' })}
                   required={!formData.rateio_automatico}
                 >
-                  <SelectTrigger><SelectValue placeholder="Selecione a empresa..." /></SelectTrigger>
+                  <SelectTrigger id="configuracaodesp-empresa-proprietaria"><SelectValue placeholder="Selecione a empresa…" /></SelectTrigger>
                   <SelectContent>
                     {empresas.map(emp => (
                       <SelectItem key={emp.id} value={emp.id}>{emp.nome_fantasia || emp.razao_social}</SelectItem>
@@ -279,7 +279,7 @@ export default function ConfiguracaoDespesaRecorrenteForm({ config, windowMode =
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label>Fornecedor</Label>
+                  <Label htmlFor="configuracaodesp-fornecedor">Fornecedor</Label>
                   <Select
                     value={formData.fornecedor_id || ''}
                     onValueChange={(v) => {
@@ -291,7 +291,7 @@ export default function ConfiguracaoDespesaRecorrenteForm({ config, windowMode =
                       });
                     }}
                   >
-                    <SelectTrigger><SelectValue placeholder="Selecione..." /></SelectTrigger>
+                    <SelectTrigger id="configuracaodesp-fornecedor"><SelectValue placeholder="Selecione…" /></SelectTrigger>
                     <SelectContent>
                       {fornecedores.map(f => (
                         <SelectItem key={f.id} value={f.id}>{f.nome}</SelectItem>
@@ -300,7 +300,7 @@ export default function ConfiguracaoDespesaRecorrenteForm({ config, windowMode =
                   </Select>
                 </div>
                 <div>
-                  <Label>Centro de Custo</Label>
+                  <Label htmlFor="configuracaodesp-centro-de-custo">Centro de Custo</Label>
                   <Select
                     value={formData.centro_custo_id || ''}
                     onValueChange={(v) => {
@@ -312,7 +312,7 @@ export default function ConfiguracaoDespesaRecorrenteForm({ config, windowMode =
                       });
                     }}
                   >
-                    <SelectTrigger><SelectValue placeholder="Selecione..." /></SelectTrigger>
+                    <SelectTrigger id="configuracaodesp-centro-de-custo"><SelectValue placeholder="Selecione…" /></SelectTrigger>
                     <SelectContent>
                       {centrosCusto.map(cc => (
                         <SelectItem key={cc.id} value={cc.id}>{cc.descricao}</SelectItem>
@@ -324,7 +324,7 @@ export default function ConfiguracaoDespesaRecorrenteForm({ config, windowMode =
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label>Conta Contábil (Opcional)</Label>
+                  <Label htmlFor="configuracaodesp-conta-contabil-opcional">Conta Contábil (Opcional)</Label>
                   <Select
                     value={formData.conta_contabil_id || ''}
                     onValueChange={(v) => {
@@ -336,7 +336,7 @@ export default function ConfiguracaoDespesaRecorrenteForm({ config, windowMode =
                       });
                     }}
                   >
-                    <SelectTrigger><SelectValue placeholder="Herda do Tipo ou selecione..." /></SelectTrigger>
+                    <SelectTrigger id="configuracaodesp-conta-contabil-opcional"><SelectValue placeholder="Herda do Tipo ou selecione…" /></SelectTrigger>
                     <SelectContent>
                       {planoContas.map(pc => (
                         <SelectItem key={pc.id} value={pc.id}>{pc.codigo} - {pc.nome}</SelectItem>
@@ -348,7 +348,7 @@ export default function ConfiguracaoDespesaRecorrenteForm({ config, windowMode =
                   </p>
                 </div>
                 <div>
-                  <Label>Centro de Resultado (Opcional)</Label>
+                  <Label htmlFor="configuracaodesp-centro-de-resultado-opcional">Centro de Resultado (Opcional)</Label>
                   <Select
                     value={formData.centro_resultado_id || ''}
                     onValueChange={(v) => {
@@ -360,7 +360,7 @@ export default function ConfiguracaoDespesaRecorrenteForm({ config, windowMode =
                       });
                     }}
                   >
-                    <SelectTrigger><SelectValue placeholder="Herda do Tipo ou selecione..." /></SelectTrigger>
+                    <SelectTrigger id="configuracaodesp-centro-de-resultado-opcional"><SelectValue placeholder="Herda do Tipo ou selecione…" /></SelectTrigger>
                     <SelectContent>
                       {centrosResultado.map(cr => (
                         <SelectItem key={cr.id} value={cr.id}>{cr.codigo} - {cr.nome}</SelectItem>
@@ -375,9 +375,9 @@ export default function ConfiguracaoDespesaRecorrenteForm({ config, windowMode =
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label>Valor Base *</Label>
-                  <Input
-                    type="number"
+                  <Label htmlFor="configuracaodespes-valor-base">Valor Base *</Label>
+                  <Input id="configuracaodespes-valor-base"
+                    type="number" inputMode="decimal"
                     step="0.01"
                     value={formData.valor_base}
                     onChange={(e) => setFormData({ ...formData, valor_base: parseFloat(e.target.value) || 0 })}
@@ -385,7 +385,7 @@ export default function ConfiguracaoDespesaRecorrenteForm({ config, windowMode =
                   />
                 </div>
                 <div>
-                  <Label>Forma de Pagamento Padrão</Label>
+                  <Label htmlFor="configuracaodesp-forma-de-pagamento-padrao">Forma de Pagamento Padrão</Label>
                   <Select
                     value={formData.forma_pagamento_id || ''}
                     onValueChange={(v) => {
@@ -397,7 +397,7 @@ export default function ConfiguracaoDespesaRecorrenteForm({ config, windowMode =
                       });
                     }}
                   >
-                    <SelectTrigger><SelectValue placeholder="Selecione..." /></SelectTrigger>
+                    <SelectTrigger id="configuracaodesp-forma-de-pagamento-padrao"><SelectValue placeholder="Selecione…" /></SelectTrigger>
                     <SelectContent>
                       {formasPagamento.map(f => (
                         <SelectItem key={f.id} value={f.id}>{f.descricao}</SelectItem>
@@ -411,12 +411,12 @@ export default function ConfiguracaoDespesaRecorrenteForm({ config, windowMode =
             <TabsContent value="recorrencia" className="space-y-4 mt-4">
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label>Periodicidade *</Label>
+                  <Label htmlFor="configuracaodesp-periodicidade">Periodicidade *</Label>
                   <Select
                     value={formData.periodicidade}
                     onValueChange={(v) => setFormData({ ...formData, periodicidade: v })}
                   >
-                    <SelectTrigger><SelectValue /></SelectTrigger>
+                    <SelectTrigger id="configuracaodesp-periodicidade"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="Semanal">Semanal</SelectItem>
                       <SelectItem value="Quinzenal">Quinzenal</SelectItem>
@@ -429,9 +429,9 @@ export default function ConfiguracaoDespesaRecorrenteForm({ config, windowMode =
                   </Select>
                 </div>
                 <div>
-                  <Label>Dia do Vencimento</Label>
-                  <Input
-                    type="number"
+                  <Label htmlFor="configuracaodespes-dia-do-vencimento">Dia do Vencimento</Label>
+                  <Input id="configuracaodespes-dia-do-vencimento"
+                    type="number" inputMode="numeric"
                     min="1"
                     max="31"
                     value={formData.dia_vencimento}
@@ -442,8 +442,8 @@ export default function ConfiguracaoDespesaRecorrenteForm({ config, windowMode =
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <Label>Data Início *</Label>
-                  <Input
+                  <Label htmlFor="configuracaodespes-data-inicio">Data Início *</Label>
+                  <Input id="configuracaodespes-data-inicio"
                     type="date"
                     value={formData.data_inicio}
                     onChange={(e) => setFormData({ ...formData, data_inicio: e.target.value })}
@@ -451,8 +451,8 @@ export default function ConfiguracaoDespesaRecorrenteForm({ config, windowMode =
                   />
                 </div>
                 <div>
-                  <Label>Data Fim (Opcional)</Label>
-                  <Input
+                  <Label htmlFor="configuracaodespes-data-fim-opcional">Data Fim (Opcional)</Label>
+                  <Input id="configuracaodespes-data-fim-opcional"
                     type="date"
                     value={formData.data_fim}
                     onChange={(e) => setFormData({ ...formData, data_fim: e.target.value })}
@@ -473,7 +473,7 @@ export default function ConfiguracaoDespesaRecorrenteForm({ config, windowMode =
                             : (formData.meses_aplicacao || []).filter(m => m !== mes.value);
                           setFormData({ ...formData, meses_aplicacao: novos });
                         }}
-                      />
+                        aria-label={mes.label} />
                       <label className="text-xs">{mes.label}</label>
                     </div>
                   ))}
@@ -488,18 +488,18 @@ export default function ConfiguracaoDespesaRecorrenteForm({ config, windowMode =
                 <Switch
                   checked={formData.ajuste_inflacao}
                   onCheckedChange={(checked) => setFormData({ ...formData, ajuste_inflacao: checked })}
-                />
+                  aria-label="Ajustar por Inflação" />
               </div>
 
               {formData.ajuste_inflacao && (
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <Label>Índice de Ajuste</Label>
+                    <Label htmlFor="configuracaodesp-indice-de-ajuste">Índice de Ajuste</Label>
                     <Select
                       value={formData.indice_ajuste}
                       onValueChange={(v) => setFormData({ ...formData, indice_ajuste: v })}
                     >
-                      <SelectTrigger><SelectValue /></SelectTrigger>
+                      <SelectTrigger id="configuracaodesp-indice-de-ajuste"><SelectValue /></SelectTrigger>
                       <SelectContent>
                         <SelectItem value="IPCA">IPCA</SelectItem>
                         <SelectItem value="IGP-M">IGP-M</SelectItem>
@@ -509,9 +509,9 @@ export default function ConfiguracaoDespesaRecorrenteForm({ config, windowMode =
                     </Select>
                   </div>
                   <div>
-                    <Label>% Ajuste Anual Previsto</Label>
-                    <Input
-                      type="number"
+                    <Label htmlFor="configuracaodespes-ajuste-anual-previsto">% Ajuste Anual Previsto</Label>
+                    <Input id="configuracaodespes-ajuste-anual-previsto"
+                      type="number" inputMode="decimal"
                       step="0.01"
                       value={formData.percentual_ajuste_anual}
                       onChange={(e) => setFormData({ ...formData, percentual_ajuste_anual: parseFloat(e.target.value) })}
@@ -530,15 +530,15 @@ export default function ConfiguracaoDespesaRecorrenteForm({ config, windowMode =
                 <Switch
                   checked={formData.gerar_automaticamente}
                   onCheckedChange={(checked) => setFormData({ ...formData, gerar_automaticamente: checked })}
-                />
+                  aria-label="Gerar Automaticamente" />
               </div>
 
               {formData.gerar_automaticamente && (
                 <>
                   <div>
-                    <Label>Antecedência (Dias)</Label>
-                    <Input
-                      type="number"
+                    <Label htmlFor="configuracaodespes-antecedencia-dias">Antecedência (Dias)</Label>
+                    <Input id="configuracaodespes-antecedencia-dias"
+                      type="number" inputMode="numeric"
                       value={formData.antecedencia_dias}
                       onChange={(e) => setFormData({ ...formData, antecedencia_dias: parseInt(e.target.value) })}
                     />
@@ -555,7 +555,7 @@ export default function ConfiguracaoDespesaRecorrenteForm({ config, windowMode =
                     <Switch
                       checked={formData.notificar_criacao}
                       onCheckedChange={(checked) => setFormData({ ...formData, notificar_criacao: checked })}
-                    />
+                      aria-label="Notificar na Criação" />
                   </div>
                 </>
               )}
@@ -568,7 +568,7 @@ export default function ConfiguracaoDespesaRecorrenteForm({ config, windowMode =
                 <Switch
                   checked={formData.ativa}
                   onCheckedChange={(checked) => setFormData({ ...formData, ativa: checked })}
-                />
+                  aria-label="Configuração Ativa" />
               </div>
             </TabsContent>
 
@@ -581,7 +581,7 @@ export default function ConfiguracaoDespesaRecorrenteForm({ config, windowMode =
                 <Switch
                   checked={formData.rateio_automatico}
                   onCheckedChange={(checked) => setFormData({ ...formData, rateio_automatico: checked })}
-                />
+                  aria-label="Rateio Automático entre Empresas" />
               </div>
 
               {formData.rateio_automatico && (
@@ -609,11 +609,11 @@ export default function ConfiguracaoDespesaRecorrenteForm({ config, windowMode =
                               });
                             }
                           }}
-                        />
+                          aria-label={empresa.nome_fantasia} />
                         <span className="flex-1 text-sm">{empresa.nome_fantasia}</span>
                         {rateio && (
                           <Input
-                            type="number"
+                            type="number" inputMode="decimal"
                             step="0.01"
                             placeholder="%"
                             className="w-20"
@@ -627,8 +627,7 @@ export default function ConfiguracaoDespesaRecorrenteForm({ config, windowMode =
                                     : er
                                 )
                               });
-                            }}
-                          />
+                            }} aria-label="%" />
                         )}
                       </div>
                     );

@@ -196,7 +196,7 @@ export default function EmpresaForm({
       return;
     }
     if (!podeSalvar) {
-      toast.error(dadosIniciais?.id ? "Seu perfil nao permite editar empresas." : "Seu perfil nao permite criar empresas.");
+      toast.error(dadosIniciais?.id ? "Seu perfil não permite editar empresas." : "Seu perfil não permite criar empresas.");
       return;
     }
     if (!contextoValido) {
@@ -206,11 +206,11 @@ export default function EmpresaForm({
 
     const payload = buildPayload();
     if (dadosIniciais?.id && payload.id !== dadosIniciais.id) {
-      toast.error("ID da empresa nao pode ser alterado.");
+      toast.error("ID da empresa não pode ser alterado.");
       return;
     }
     if (!payload.razao_social || !payload.cnpj) {
-      toast.error("Razao Social e CNPJ sao obrigatorios.");
+      toast.error("Razão Social e CNPJ são obrigatórios.");
       return;
     }
     persistBusy.current = true;
@@ -234,32 +234,32 @@ export default function EmpresaForm({
       <CadastroCodigoRegistroField value={dadosIniciais?.codigo} hasId={Boolean(dadosIniciais?.id)} entityId={dadosIniciais?.id} action="codigo-registro-empresa" />
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>Razao Social *</Label>
-          <Input value={formData.razao_social} onChange={(e) => setFormData({ ...formData, razao_social: e.target.value })} disabled={!podeSalvar || saveBlocked} data-permission={permissaoFormulario} data-action="editar-razao-social-empresa" data-sensitive />
+          <Label htmlFor="empresa-razao-social">Razao Social *</Label>
+          <Input id="empresa-razao-social" value={formData.razao_social} onChange={(e) => setFormData({ ...formData, razao_social: e.target.value })} disabled={!podeSalvar || saveBlocked} data-permission={permissaoFormulario} data-action="editar-razao-social-empresa" data-sensitive />
         </div>
 
         <div>
-          <Label>Nome Fantasia</Label>
-          <Input value={formData.nome_fantasia} onChange={(e) => setFormData({ ...formData, nome_fantasia: e.target.value })} disabled={!podeSalvar || saveBlocked} data-permission={permissaoFormulario} data-action="editar-nome-fantasia-empresa" data-sensitive />
+          <Label htmlFor="empresa-nome-fantasia">Nome Fantasia</Label>
+          <Input id="empresa-nome-fantasia" value={formData.nome_fantasia} onChange={(e) => setFormData({ ...formData, nome_fantasia: e.target.value })} disabled={!podeSalvar || saveBlocked} data-permission={permissaoFormulario} data-action="editar-nome-fantasia-empresa" data-sensitive />
         </div>
       </div>
 
       <div className="grid grid-cols-2 gap-4">
         <div>
-          <Label>CNPJ *</Label>
-          <Input value={formData.cnpj} onChange={(e) => setFormData({ ...formData, cnpj: e.target.value })} placeholder="00.000.000/0000-00" disabled={!podeSalvar || saveBlocked} data-permission={permissaoFormulario} data-action="editar-cnpj-empresa" data-sensitive />
+          <Label htmlFor="empresa-cnpj">CNPJ *</Label>
+          <Input id="empresa-cnpj" value={formData.cnpj} onChange={(e) => setFormData({ ...formData, cnpj: e.target.value })} placeholder="00.000.000/0000-00…" disabled={!podeSalvar || saveBlocked} data-permission={permissaoFormulario} data-action="editar-cnpj-empresa" data-sensitive />
         </div>
 
         <div>
-          <Label>Inscricao Estadual</Label>
-          <Input value={formData.inscricao_estadual || ''} onChange={(e) => setFormData({ ...formData, inscricao_estadual: e.target.value })} disabled={!podeEditarFiscal || saveBlocked || !supportsIE} data-permission={fiscalPermission} data-action="editar-inscricao-estadual-empresa" data-sensitive />
+          <Label htmlFor="empresa-inscricao-estadual">Inscricao Estadual</Label>
+          <Input id="empresa-inscricao-estadual" value={formData.inscricao_estadual || ''} onChange={(e) => setFormData({ ...formData, inscricao_estadual: e.target.value })} disabled={!podeEditarFiscal || saveBlocked || !supportsIE} data-permission={fiscalPermission} data-action="editar-inscricao-estadual-empresa" data-sensitive />
         </div>
       </div>
 
       <div>
-        <Label>Regime Tributario</Label>
+        <Label htmlFor="empresa-regime-tributario">Regime Tributario</Label>
         <Select value={formData.regime_tributario} onValueChange={(v) => setFormData({ ...formData, regime_tributario: v })} disabled={!podeEditarFiscal || saveBlocked || !supportsRegime}>
-          <SelectTrigger data-permission={fiscalPermission} data-action="selecionar-regime-tributario-empresa" data-sensitive>
+          <SelectTrigger data-permission={fiscalPermission} data-action="selecionar-regime-tributario-empresa" data-sensitive id="empresa-regime-tributario">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -278,7 +278,7 @@ export default function EmpresaForm({
             ready={vault.certificateQuery.isSuccess && !vault.certificateQuery.isFetching}
             onUploaded={() => queryClient.invalidateQueries({ queryKey: vault.certificateQueryKey })} />
           {!vault.scopeMatches && <p role="status" className="text-xs text-amber-800">Contexto da empresa indisponivel para o certificado.</p>}
-          {vault.scopeMatches && !vault.allowed && <p role="status" className="text-xs text-amber-800">Sem permissao para certificados.</p>}
+          {vault.scopeMatches && !vault.allowed && <p role="status" className="text-xs text-amber-800">Sem permissão para certificados.</p>}
           {vault.scopeMatches && vault.allowed && vault.certificateQuery.isError && <p role="alert" className="text-xs text-red-700">Cofre A1 indisponivel. Nenhum envio confirmado.</p>}
         </> : <>
         {!podeEditarCertificado && (
@@ -289,14 +289,14 @@ export default function EmpresaForm({
 
         <div className="grid grid-cols-2 gap-4 mb-3">
           <div>
-            <Label>Data de Validade</Label>
-            <Input type="date" value={formData.certificado_digital?.data_validade || ""} onChange={(e) => setFormData({ ...formData, certificado_digital: { ...formData.certificado_digital, data_validade: e.target.value } })} disabled={!podeEditarCertificado || saveBlocked} data-permission={permissaoCertificado} data-action="editar-validade-certificado" data-sensitive />
+            <Label htmlFor="empresa-data-de-validade">Data de Validade</Label>
+            <Input id="empresa-data-de-validade" type="date" value={formData.certificado_digital?.data_validade || ""} onChange={(e) => setFormData({ ...formData, certificado_digital: { ...formData.certificado_digital, data_validade: e.target.value } })} disabled={!podeEditarCertificado || saveBlocked} data-permission={permissaoCertificado} data-action="editar-validade-certificado" data-sensitive />
           </div>
 
           <div>
-            <Label>Tipo</Label>
+            <Label htmlFor="empresa-tipo">Tipo</Label>
             <Select value={formData.certificado_digital?.tipo || "A1"} onValueChange={(v) => setFormData({ ...formData, certificado_digital: { ...formData.certificado_digital, tipo: v } })} disabled={!podeEditarCertificado || saveBlocked}>
-              <SelectTrigger data-permission={permissaoCertificado} data-action="selecionar-tipo-certificado" data-sensitive>
+              <SelectTrigger data-permission={permissaoCertificado} data-action="selecionar-tipo-certificado" data-sensitive id="empresa-tipo">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

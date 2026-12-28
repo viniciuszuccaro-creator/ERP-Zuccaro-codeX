@@ -145,7 +145,7 @@ function DashboardEntregasRealtime({ empresaId, windowMode = false }) {
             <div className="space-y-2">
               {metricas.entregasAtrasadas > 0 && <div className="p-3 bg-red-50 border border-red-200 rounded"><Badge variant="destructive">Urgente</Badge><span className="ml-2 font-medium">{metricas.entregasAtrasadas} entregas atrasadas</span></div>}
               {metricas.taxaSucesso < 90 && <div className="p-3 bg-yellow-50 border border-yellow-200 rounded"><Badge className="bg-yellow-600">Atencao</Badge><span className="ml-2 font-medium">Taxa de sucesso abaixo da meta (90%)</span></div>}
-              {metricas.entregasAtrasadas === 0 && metricas.taxaSucesso >= 90 && <div className="p-3 bg-green-50 border border-green-200 rounded text-center"><CheckCircle className="w-5 h-5 inline text-green-600 mr-2" /><span className="font-medium text-green-800">Operacao logistica dentro dos padroes!</span></div>}
+              {metricas.entregasAtrasadas === 0 && metricas.taxaSucesso >= 90 && <div className="p-3 bg-green-50 border border-green-200 rounded text-center"><CheckCircle className="w-5 h-5 inline text-green-600 mr-2" /><span className="font-medium text-green-800">Operação logística dentro dos padrões!</span></div>}
             </div>
           </CardContent>
         </Card>

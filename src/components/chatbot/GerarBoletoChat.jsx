@@ -102,9 +102,9 @@ export default function GerarBoletoChat({ conversa, clienteId, onBoletoEnviado }
       }
       if (!podeGerarBoleto) {
         await auditBoletoChat("bloqueado_sem_permissao", false, { titulo_id: titulo.id, permissao: "Financeiro.ContaReceber.editar" });
-        throw new Error("Sem permissao para gerar boleto pelo chat.");
+        throw new Error("Sem permissão para gerar boleto pelo chat.");
       }
-      const confirmado = window.confirm("Disponibilizar boleto existente e registrar na conversa? Esta acao sera auditada.");
+      const confirmado = window.confirm("Disponibilizar boleto existente e registrar na conversa? Esta ação será auditada.");
       if (!confirmado) {
         await auditBoletoChat("cancelado_pelo_usuario", false, { titulo_id: titulo.id, valor: titulo.valor || 0 });
         throw new Error("Geracao cancelada pelo usuario.");
@@ -203,7 +203,7 @@ export default function GerarBoletoChat({ conversa, clienteId, onBoletoEnviado }
         <CardContent className="p-4">
           <div className="flex items-center gap-3">
             <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-blue-600" />
-            <span className="text-sm text-slate-600">Carregando titulos...</span>
+            <span className="text-sm text-slate-600" role="status" aria-live="polite" aria-busy="true">Carregando titulos...</span>
           </div>
         </CardContent>
       </Card>
@@ -229,14 +229,14 @@ export default function GerarBoletoChat({ conversa, clienteId, onBoletoEnviado }
         {bloqueado && (
           <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
             <AlertCircle className="w-4 h-4 mt-0.5" />
-            <span>{!contextoValido || !empresaId ? "Selecione uma empresa do grupo para consultar boletos." : "Seu perfil nao tem permissao para gerar boleto pelo chat."}</span>
+            <span>{!contextoValido || !empresaId ? "Selecione uma empresa do grupo para consultar boletos." : "Seu perfil não tem permissão para gerar boleto pelo chat."}</span>
           </div>
         )}
 
         {titulos.length === 0 ? (
           <div className="text-center py-6 text-slate-400">
             <DollarSign className="w-10 h-10 mx-auto mb-2 opacity-30" />
-            <p className="text-sm">Nenhum titulo em aberto</p>
+            <p className="text-sm" role="status" aria-live="polite">Nenhum titulo em aberto</p>
           </div>
         ) : (
           <>

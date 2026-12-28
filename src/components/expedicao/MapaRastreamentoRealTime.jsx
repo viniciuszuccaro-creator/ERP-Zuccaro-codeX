@@ -58,7 +58,7 @@ export default function MapaRastreamentoRealTime({ entregaId, empresaId }) {
       <Card className="h-full" data-permission="Expedicao.Rastreamento.visualizar" data-context-required="true">
         <CardContent className="p-12 text-center text-amber-700 bg-amber-50">
           <MapPin className="w-12 h-12 mx-auto mb-3 opacity-40" />
-          <p>Selecione um contexto grupo/empresa e confirme permissao para visualizar o rastreamento.</p>
+          <p>Selecione um contexto grupo/empresa e confirme permissão para visualizar o rastreamento.</p>
         </CardContent>
       </Card>
     );

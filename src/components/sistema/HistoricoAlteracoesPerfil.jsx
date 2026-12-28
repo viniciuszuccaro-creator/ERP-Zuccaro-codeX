@@ -114,7 +114,7 @@ export default function HistoricoAlteracoesPerfil({ perfilId }) {
           ) : (
             <div className="text-center py-12 text-slate-500">
               <History className="w-12 h-12 mx-auto mb-3 opacity-30" />
-              <p>Nenhuma alteração registrada</p>
+              <p role="status" aria-live="polite">Nenhuma alteração registrada</p>
             </div>
           )}
         </ScrollArea>

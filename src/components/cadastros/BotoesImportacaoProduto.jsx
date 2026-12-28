@@ -53,7 +53,7 @@ export default function BotoesImportacaoProduto({ onProdutosCriados }) {
 
     if (!podeImportarProduto) {
       await auditarAberturaImportacao("Cadastros.Produto.importacao_nfe.negada", false, "Permissao negada para importar produtos.");
-      toast.error("Sem permissao para importar produtos.");
+      toast.error("Sem permissão para importar produtos.");
       return;
     }
 

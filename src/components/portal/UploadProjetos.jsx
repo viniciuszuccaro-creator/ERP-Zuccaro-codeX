@@ -58,7 +58,7 @@ export default function UploadProjetos({ clienteId, clienteNome }) {
 
   const uploadProjetoMutation = useMutation({
     mutationFn: async (/** @type {File} */ file) => {
-      if (!isPortalClienteIdentificado(clienteId)) throw new Error('Cliente do portal nao identificado.');
+      if (!isPortalClienteIdentificado(clienteId)) throw new Error('Cliente do portal não identificado.');
       setUploading(true);
       
       // Upload do arquivo
@@ -142,7 +142,7 @@ export default function UploadProjetos({ clienteId, clienteNome }) {
     }
   };
 
-  if (!isPortalClienteIdentificado(clienteId)) return <p role="status">Cliente do portal nao identificado. Operacoes indisponiveis.</p>;
+  if (!isPortalClienteIdentificado(clienteId)) return <p role="status">Cliente do portal não identificado. Operações indisponíveis.</p>;
   return (
     <div className="space-y-6 w-full h-full">
       <div>
@@ -180,17 +180,18 @@ export default function UploadProjetos({ clienteId, clienteNome }) {
                     accept=".pdf,.dwg,.dxf,.png,.jpg,.jpeg"
                     onChange={handleFileSelect}
                     disabled={uploading}
+                    aria-label="Arquivo do Projeto"
                   />
                 </label>
               </div>
             </div>
 
             <div>
-              <Label>Descrição do Projeto</Label>
-              <Textarea
+              <Label htmlFor="uploadprojetos-descricao-do-projeto">Descrição do Projeto</Label>
+              <Textarea id="uploadprojetos-descricao-do-projeto"
                 value={descricaoProjeto}
                 onChange={(e) => setDescricaoProjeto(e.target.value)}
-                placeholder="Descreva brevemente seu projeto (opcional)..."
+                placeholder="Descreva brevemente seu projeto (opcional)…"
                 rows={3}
                 disabled={uploading}
               />
@@ -298,7 +299,7 @@ export default function UploadProjetos({ clienteId, clienteNome }) {
           ) : (
             <div className="text-center py-12 text-slate-500">
               <Upload className="w-16 h-16 mx-auto mb-4 opacity-30" />
-              <p className="font-semibold">Nenhum projeto enviado</p>
+              <p className="font-semibold" role="status" aria-live="polite">Nenhum projeto enviado</p>
               <p className="text-sm mt-2">Envie seus projetos para receber orçamentos rápidos</p>
             </div>
           )}

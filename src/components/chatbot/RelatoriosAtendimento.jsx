@@ -156,8 +156,8 @@ export default function RelatoriosAtendimento() {
         modulo: 'CRM',
         entidade: 'RelatoriosAtendimento',
         descricao: sucesso
-          ? 'Exportacao CSV de relatorio de atendimento'
-          : 'Bloqueio de exportacao de relatorio de atendimento por contexto ou RBAC',
+          ? 'Exportação CSV de relatório de atendimento'
+          : 'Bloqueio de exportação de relatório de atendimento por contexto ou RBAC',
         usuario_id: user?.id || null,
         usuario: user?.email || user?.full_name || 'Usuario',
         tipo_auditoria: sucesso ? 'operacional' : 'seguranca',
@@ -169,7 +169,7 @@ export default function RelatoriosAtendimento() {
         data_hora: new Date().toISOString()
       });
     } catch (error) {
-      console.warn('Falha ao auditar relatorio de atendimento:', error);
+      console.warn('Falha ao auditar relatório de atendimento:', error);
     }
   };
 
@@ -222,7 +222,7 @@ export default function RelatoriosAtendimento() {
         {(!contextoValido || !canViewRelatorio) && (
           <Alert className="border-amber-300 bg-amber-50">
             <AlertDescription>
-              Selecione grupo ou empresa e confirme permissao para visualizar relatorios de atendimento.
+              Selecione grupo ou empresa e confirme permissão para visualizar relatórios de atendimento.
             </AlertDescription>
           </Alert>
         )}
@@ -241,7 +241,7 @@ export default function RelatoriosAtendimento() {
               value={periodo}
               onChange={(e) => setPeriodo(e.target.value)}
               className="px-3 py-2 border rounded-md text-sm bg-white"
-            >
+             aria-label="Período dos relatórios de atendimento">
               <option value="7dias">Últimos 7 dias</option>
               <option value="30dias">Últimos 30 dias</option>
               <option value="90dias">Últimos 90 dias</option>
@@ -451,7 +451,7 @@ export default function RelatoriosAtendimento() {
           <Card>
             <CardContent className="p-12 text-center">
               <FileText className="w-16 h-16 mx-auto mb-4 text-slate-300" />
-              <p className="text-slate-500">Nenhum dado disponível para o período selecionado</p>
+              <p className="text-slate-500" role="status" aria-live="polite">Nenhum dado disponível para o período selecionado</p>
             </CardContent>
           </Card>
         )}
