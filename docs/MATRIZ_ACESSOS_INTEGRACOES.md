@@ -111,6 +111,24 @@ apenas pelo proprietário. O inicializador confere o SHA do pacote e limita
 a conexão do adaptador a `POST https://api.openai.com/v1/responses`, com
 redirecionamentos bloqueados. Omitir `accessReview` mantém a integração desligada.
 
+### Aceite com duas empresas em HML
+
+Use duas empresas de teste com contagens sintéticas distintas e sessões Supabase
+autorizadas. Confira o SHA da API e da interface antes do ensaio.
+
+| Cenário | Resultado esperado |
+|---|---|
+| Sessão com leitura de Controle de Acesso e de `IA.acessos_revisao` na empresa ativa | HTTP 200 com o resumo do recorte autorizado e `Cache-Control: no-store`. O recibo `IaInvocation` registra a conclusão na empresa e no perfil usados. |
+| Sessão válida sem uma das duas permissões na própria empresa | HTTP 403 antes de acionar o provedor, sem resumo na resposta. |
+| Sessão com vínculo válido apenas na primeira empresa | A segunda empresa fica indisponível para essa sessão. A sessão autorizada da segunda empresa retorna somente os indicadores dela. |
+| Troca de empresa com uma revisão em andamento ou concluída | A interface cancela a solicitação anterior e limpa o resumo anterior. Somente a revisão do novo contexto pode ser exibida. |
+| Revogação durante a chamada ao provedor | Em um vínculo descartável, suspenda o acesso durante a revisão. Se a suspensão ocorreu antes da verificação final, a API retorna HTTP 403 sem resumo e registra o bloqueio no contexto original. |
+| Provedor indisponível | HTTP 503 com `Cache-Control: no-store` e mensagem genérica. A auditoria registra a falha. Após a recuperação, uma nova tentativa pode retornar um resumo. |
+
+No recibo, anote o SHA, o cenário, o resultado HTTP e a referência sanitizada
+de auditoria. Use rótulos para as empresas e perfis de teste. Mantenha tokens
+e credenciais no canal privado.
+
 Para interromper o piloto, desative a opção correspondente. Antes de desfazer
 a migração no clone, execute o [roteiro de reversão](../server/schema-candidates/profile_identity_multiempresa_rollback.sql).
 Ele interrompe a reversão se ainda existirem vínculos ou identidades incompatíveis
