@@ -33,6 +33,24 @@ class StreamingProof(unittest.TestCase):
                     usage.free = minimum
                     backup.require_backup_space('.', 'RECOVERY_SPACE_RESERVE', recovery_bytes)
 
+    def test_capacity_reads_logical_size_from_the_configured_database(self):
+        config = {'database': 'erp_test'}
+        with patch.object(backup, 'Database') as database, patch.object(
+            backup.shutil, 'disk_usage', return_value=types.SimpleNamespace(free=22 * 1024**3)
+        ):
+            database.return_value.sql.return_value = str(1024**3)
+            result = backup.inspect_capacity(config, pathlib.Path('.'))
+        database.assert_called_once_with(config)
+        database.return_value.sql.assert_called_once_with(
+            'erp_test', 'SELECT pg_database_size(current_database())'
+        )
+        self.assertEqual(result, {
+            'database_bytes': 1024**3,
+            'free_bytes': 22 * 1024**3,
+            'minimum_bytes': 23 * 1024**3 + 1,
+            'deficit_bytes': 1024**3 + 1,
+        })
+
     def test_snapshot_wait_covers_the_server_deadline(self):
         self.assertGreater(backup.SNAPSHOT_STATEMENT_SECONDS, 30)
         self.assertGreater(backup.SNAPSHOT_READ_SECONDS, backup.SNAPSHOT_STATEMENT_SECONDS)

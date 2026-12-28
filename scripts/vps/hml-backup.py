@@ -247,12 +247,25 @@ def prune(root, keep):
             private(root / (item['name'] + suffix)).unlink()
 
 
-def require_backup_space(root, reason, recovery_bytes):
+def backup_space(root, recovery_bytes):
     free = shutil.disk_usage(root).free
     minimum = 20 * 1024**3 + max(256 * 1024**2, recovery_bytes) + 1
-    require(free >= minimum,
-            f'{reason} free_bytes={free} minimum_bytes={minimum} '
-            f'deficit_bytes={max(0, minimum - free)}')
+    return {'free_bytes': free, 'minimum_bytes': minimum, 'deficit_bytes': max(0, minimum - free)}
+
+
+def require_backup_space(root, reason, recovery_bytes):
+    space = backup_space(root, recovery_bytes)
+    require(space['deficit_bytes'] == 0,
+            reason + ' ' + ' '.join(f'{key}={value}' for key, value in space.items()))
+
+
+def database_size(db, database):
+    return int(db.sql(database, "SELECT pg_database_size(current_database())"))
+
+
+def inspect_capacity(c, root):
+    size = database_size(Database(c), c['database'])
+    return {'database_bytes': size, **backup_space(root, size * 3)}
 
 
 def backup(c):
@@ -267,7 +280,7 @@ def backup(c):
     with open(root / '.writer.lock', 'a') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         db = Database(c)
-        size = int(db.sql(c['database'], "SELECT pg_database_size(current_database())"))
+        size = database_size(db, c['database'])
         require_backup_space(root, 'RECOVERY_SPACE_RESERVE', size * 3)
         roles_query = ("SELECT md5(jsonb_build_object('roles',"
             "(SELECT jsonb_agg(to_jsonb(r) ORDER BY rolname) FROM pg_authid r), 'memberships',"
@@ -323,7 +336,7 @@ def backup(c):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('action', choices=['--backup', '--list', '--ack'])
+    parser.add_argument('action', choices=['--backup', '--list', '--ack', '--capacity'])
     parser.add_argument('config')
     parser.add_argument('name', nargs='?')
     parser.add_argument('sha256', nargs='?')
@@ -334,6 +347,8 @@ def main():
     root = pathlib.Path(c['backupDir'])
     if args.action == '--backup':
         backup(c)
+    elif args.action == '--capacity':
+        print(json.dumps(inspect_capacity(c, root)))
     elif args.action == '--list':
         print(json.dumps(items(root)))
     else:
