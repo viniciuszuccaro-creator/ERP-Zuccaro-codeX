@@ -15,6 +15,22 @@ const accessManagementWiring = [
 export function accessManagementRemainder(file, text) {
   if (file === 'server/src/app.ts' && /mountAccessMembershipRoutes|accessReviewProvider|readAccessMembershipOverview/.test(text)) {
     const eol = text.includes('\r\n') ? '\r\n' : '\n';
+    if (text.includes('accessReviewPath')) {
+      const cacheWiring = [
+        "  if (options.accessReviewProvider) {",
+        "    app.post(accessReviewPath, (_req, res, next) => {",
+        "      res.setHeader('Cache-Control', 'no-store');",
+        "      next();",
+        "    });",
+        "  }",
+        "",
+      ].join(eol);
+      assert.equal(text.split(cacheWiring).length, 2, 'exact opt-in access review cache wiring');
+      text = text.replace(cacheWiring, '').replace(
+        "import { accessReviewPath, mountIaContextualRoutes }",
+        "import { mountIaContextualRoutes }",
+      );
+    }
     for (const hunk of accessManagementWiring) {
       const exact = hunk.replaceAll('\n', eol);
       assert.equal(text.split(exact).length, 2, 'exact opt-in access management wiring');
