@@ -823,6 +823,30 @@ export function clienteEmpresaPatchRemainder(source) {
  return result;
 }
 
+// Additions from the HML access composition to the historical app wiring.
+const hmlAccessAppHunks = [
+  `import { mountIaContextualRoutes } from './api/iaContextualRoutes.js';
+import { IaContextualService, type IaProvider } from './services/iaContextualService.js';
+import { readAccessMembershipOverview } from './services/accessMembershipOverview.js';
+import { mountAccessMembershipRoutes } from './api/accessMembershipRoutes.js';
+`,
+  `  accessReviewProvider?: Required<Pick<IaProvider, 'explainAccessReview'>>;
+`,
+  `  if (!useMemory && config.erpEnv === 'hml' && config.authMode === 'supabase_user' && options.tenantContextEnabled === true) {
+    mountAccessMembershipRoutes(app, db, rbacGuard, config.accessMembershipProvisioningEnabled === true);
+    if (options.accessReviewProvider) {
+      const service = new IaContextualService(auditRepo, tenantGuard, rbacGuard, options.accessReviewProvider,
+        ctx => db.withTransaction(async executor => {
+          await rbacGuard.assertAllowed(ctx, 'Sistema', ['Controle de Acesso'], 'visualizar', { allowGlobalWildcard: false, executor });
+          await rbacGuard.assertAllowed(ctx, 'IA', 'acessos_revisao', 'visualizar', { allowGlobalWildcard: false, executor });
+          return readAccessMembershipOverview(executor, ctx);
+        }, { readOnlySnapshot: true }));
+      mountIaContextualRoutes(app, service, true);
+    }
+  }
+`,
+];
+
 export function organizacionalRemainder(file, source) {
  if (file === 'src/components/cadastros/VisualizadorUniversalEntidadeV24.jsx' && source.includes('const displayedCountUnavailable =')) {
   for (const [reviewed, historical] of supplierPageTotalHunks) {
@@ -848,6 +872,12 @@ export function organizacionalRemainder(file, source) {
  source=produtoCatalogoRemainder(file,source);
  const entry=entries[file]; if(!entry) return source;
  let result=source.replace(/\r\n/g,'\n');
+ if (file === 'server/src/app.ts' && hmlAccessAppHunks.some(hunk => result.includes(hunk.trimEnd().split('\n')[0]))) {
+  for (const hunk of hmlAccessAppHunks) {
+   assert.equal(result.split(hunk).length, 2, 'Exact HML access app hunk');
+   result = result.replace(hunk, '');
+  }
+ }
  if(file==='server/src/repositories/postgresClienteRepository.ts' && result.includes('  private async setActive(')){
   const reviewed="  private async setActive(scope: Scope, id: string, active: boolean, executor?: DbQueryExecutor): Promise<Cliente | null> {\n    if (!executor) return this.db.withTransaction(query => this.setActive(scope, id, active, query));\n    const current = await this.getById(scope, id, executor, { forUpdate: true });\n    if (!current) return null;\n    const result = await executor.query(\n      `UPDATE clientes SET ativo=$1, status=$2\n       WHERE group_id=$3 AND id=$4\n       RETURNING *, to_char(updated_at AT TIME ZONE 'UTC', 'YYYY-MM-DD\"T\"HH24:MI:SS.US\"Z\"') AS cliente_updated_at_canonical`,\n      [active, active ? 'Ativo' : 'Inativo', scope.groupId, id],\n    );\n    const row = result.rows[0] as Record<string, unknown> | undefined;\n    return row ? mapCliente(row) : null;\n  }\n\n  softDelete(scope: Scope, id: string,executor?:DbQueryExecutor) {\n    return this.setActive(scope, id, false, executor);\n  }\n\n  restore(scope: Scope, id: string,executor?:DbQueryExecutor) {\n    return this.setActive(scope, id, true, executor);\n  }\n\n";
   const historical="  softDelete(scope: Scope, id: string,executor?:DbQueryExecutor) {\n    return this.update(scope, id, { ativo: false, status: 'Inativo' },executor);\n  }\n\n  restore(scope: Scope, id: string,executor?:DbQueryExecutor) {\n    return this.update(scope, id, { ativo: true, status: 'Ativo' },executor);\n  }\n\n";
