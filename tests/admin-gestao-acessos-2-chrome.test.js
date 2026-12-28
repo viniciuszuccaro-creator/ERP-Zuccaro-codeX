@@ -140,6 +140,7 @@ test('gestao-acessos parte 2 renderiza em Chrome real', async () => {
     ], { timeout: 15_000 });
     assert.match(stdout, /Plano de Ação Operacional/);
     assert.match(stdout, /Auditoria de Acessos/);
+    assert.match(stdout, /<input[^>]+aria-label="Buscar evento de auditoria"/);
     assert.match(stdout, /Automação Inteligente de Acessos/);
     assert.match(stdout, /Mapa de Cobertura RBAC/);
     assert.match(stdout, /Governança de Acessos/);
