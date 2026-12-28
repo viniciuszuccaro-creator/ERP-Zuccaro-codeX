@@ -78,6 +78,10 @@ test("adaptador Linux recupera API e web com sondas HTTP ou contÃªiner indisponÃ
   await assert.rejects(executeRuntimeSwitch("switch", plan, host), /HML_COMMAND_DIGEST/);
   assert.deepEqual(actions, []);
   refuseRollbackWeb = false;
+  rollbackArtifactValid = false;
+  await assert.rejects(executeRuntimeSwitch("switch", plan, host), /HML_ARTIFACT_MISMATCH/);
+  assert.deepEqual(actions, []);
+  rollbackArtifactValid = true;
   await assert.rejects(executeRuntimeSwitch("switch", plan, host), /HML_SWITCH_FAILED_ROLLBACK_VERIFIED/);
   assert.deepEqual(actions, [["api", candidate.sha], ["api", rollback.sha], ["web", rollback.sha]]);
   assert.deepEqual(observed, { api: rollback.sha, web: rollback.sha });

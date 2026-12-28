@@ -207,6 +207,8 @@ export function createLinuxRuntimeHost(profile, dependencies = {}) {
       inspectIdentity();
       await mkdir(profile.lockPath, { mode: 0o700 });
       locked = true;
+      artifacts = undefined;
+      expectedRuntimeSha = undefined;
       try {
         return await run();
       } finally {
