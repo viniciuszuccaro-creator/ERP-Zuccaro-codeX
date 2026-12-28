@@ -12,10 +12,10 @@ export default class ErrorBoundary extends React.Component {
     return { hasError: true, error };
   }
 
-  componentDidCatch(error, info) {
+  async componentDidCatch(error, info) {
     console.error("ErrorBoundary caught:", error, info);
     try {
-      base44.entities?.AuditLog?.create?.({
+      await base44.entities?.AuditLog?.create?.({
         usuario: 'UI',
         acao: 'Visualização',
         modulo: 'Sistema',
@@ -37,6 +37,8 @@ export default class ErrorBoundary extends React.Component {
 
   render() {
     if (this.state.hasError) {
+      if (this.props.fallback !== undefined) return this.props.fallback;
+
       return (
         <div className="w-full h-full min-h-[50vh] flex items-center justify-center p-6">
           <div className="max-w-md w-full bg-white border rounded-xl shadow-sm p-6 text-center">

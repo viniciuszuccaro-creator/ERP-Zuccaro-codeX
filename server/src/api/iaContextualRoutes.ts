@@ -4,11 +4,16 @@ import { AppError } from './errors.js';
 import { requireTenantScope } from '../middleware/requestContext.js';
 import type { IaContextualService } from '../services/iaContextualService.js';
 
+export const accessReviewPath = '/api/v1/ia/revisao-acessos';
+
 const emptyBody = z.object({}).strict();
 
 export function mountIaContextualRoutes(router: Router, service: IaContextualService, accessReviewOnly = false) {
-  const path = accessReviewOnly ? '/api/v1/ia/revisao-acessos' : '/api/v1/ia/invocations';
-  router.post(path, requireTenantScope, async (req, res, next) => {
+  const path = accessReviewOnly ? accessReviewPath : '/api/v1/ia/invocations';
+  router.post(path, (_req, res, next) => {
+    res.setHeader('Cache-Control', 'no-store');
+    next();
+  }, requireTenantScope, async (req, res, next) => {
     const cancelled = new AbortController();
     const onClose = () => { if (!res.writableEnded) cancelled.abort(); };
     res.once('close', onClose);
@@ -26,7 +31,6 @@ export function mountIaContextualRoutes(router: Router, service: IaContextualSer
       const data = await service.invoke({ requestId: req.requestId, groupId: req.groupId,
         empresaId: req.empresaId, actorId: req.actorId, scopeType: req.scopeType,
       }, input, cancelled.signal);
-      res.setHeader('Cache-Control', 'no-store');
       res.json({ data });
     } catch (error) { next(error); }
     finally { res.off('close', onClose); }

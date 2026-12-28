@@ -41,6 +41,9 @@ export default function AccessReviewExplanation({ groupId, empresaId, actorId })
       <Button type="button" variant="outline" size="sm" onClick={explain} disabled={result?.status === "loading"}>
         {result?.status === "loading" ? "Gerando explicação…" : "Explicar indicadores com IA"}
       </Button>
+      <p role="status" className="sr-only">
+        {result?.status === "loading" ? "Gerando explicação por IA…" : null}
+      </p>
       {result?.status === "error" && <p role="alert">A explicação por IA está indisponível para este contexto.</p>}
       {result?.status === "success" && (
         <div className="space-y-1 rounded-lg border p-3 text-sm" role="status">

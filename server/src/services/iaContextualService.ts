@@ -104,17 +104,20 @@ export class IaContextualService {
         signal.addEventListener('abort', cancel, { once: true });
         if (signal.aborted) cancel();
       });
+      const callProvider = (invoke: () => Promise<unknown>) => Promise.resolve().then(invoke)
+        .catch(() => { throw new AppError(503, 'IA_PROVIDER_UNAVAILABLE', 'IA provider unavailable'); });
       const invocation = Promise.resolve().then(async () => {
-        if (input.purpose !== 'acessos_revisao') return provider.invoke!(structuredClone(input), Object.freeze({ ...ctx }), signal);
+        if (input.purpose !== 'acessos_revisao') {
+          return callProvider(() => provider.invoke!(structuredClone(input), Object.freeze({ ...ctx }), signal));
+        }
         const overview = await readAccessOverview!(Object.freeze({ ...ctx }));
         if (signal.aborted) throw new AppError(409, 'IA_REQUEST_CANCELLED', 'IA request cancelled');
         const { ativos, inativos, administradoresAtivos } = overview.summary;
         const { inativacoes, reativacoes, concessoesLeitura, revogacoesLeitura, days } = overview.activity;
-        return provider.explainAccessReview!(
+        return callProvider(() => provider.explainAccessReview!(
           Object.freeze({ ativos, inativos, administradoresAtivos, inativacoes, reativacoes, concessoesLeitura, revogacoesLeitura, days }), signal,
-        );
-      })
-        .catch(() => { throw new AppError(503, 'IA_PROVIDER_UNAVAILABLE', 'IA provider unavailable'); });
+        ));
+      });
       const result: unknown = await Promise.race([invocation, cancelled]);
       if ((typeof result !== 'string' && (!result || typeof result !== 'object' || Array.isArray(result)))
         || !boundedJson(result, 250000)) throw new AppError(502, 'IA_RESPONSE_INVALID', 'Invalid IA provider response');
@@ -130,7 +133,9 @@ export class IaContextualService {
       await record('completed');
       return explanation?.data ?? result;
     } catch (error) {
-      await record('failed');
+      const deniedAccessReview = input.purpose === 'acessos_revisao'
+        && error instanceof AppError && error.statusCode === 403;
+      await record(deniedAccessReview ? 'denied' : 'failed');
       if (error instanceof AppError) throw error;
       throw new AppError(503, 'IA_PROVIDER_UNAVAILABLE', 'IA provider unavailable');
     } finally {

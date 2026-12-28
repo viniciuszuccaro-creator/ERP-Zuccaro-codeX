@@ -187,19 +187,22 @@ test('troca real distingue falha de sessao e descarta contexto antigo, inclusive
       switchErpHttpSessionEmpresa: ({ empresaId }) => selected.push(empresaId) },
   }, { window: { addEventListener: (_, fn) => listeners.add(fn), removeEventListener: (_, fn) => listeners.delete(fn) } });
   hooks.useContextoGrupoEmpresa();
-  const mutation = mutations[1];
-  result = null;
-  await assert.rejects(mutation.mutationFn(EMPRESA_A), /revalidar a sessao/);
-  assert.equal(listeners.size, 0);
-  for (const change of ['actorId', 'groupId', 'token', 'empresaId', 'roundtrip']) {
-    active = initial; result = initial; deferred = true;
-    const pending = mutation.mutationFn(EMPRESA_A);
-    if (change === 'roundtrip') { listeners.forEach(fn => fn()); active = { ...initial }; }
-    else active = { ...initial, [change]: 'changed' };
-    release(initial);
-    await assert.rejects(pending, /Contexto alterado/);
+  for (const [mutation, target] of [[mutations[0], GROUP], [mutations[1], EMPRESA_A]]) {
+    deferred = false;
+    result = null;
+    await assert.rejects(mutation.mutationFn(target), /revalidar a sessao/);
     assert.equal(listeners.size, 0);
+    for (const change of ['actorId', 'groupId', 'token', 'empresaId', 'roundtrip']) {
+      active = initial; result = initial; deferred = true;
+      const pending = mutation.mutationFn(target);
+      if (change === 'roundtrip') { listeners.forEach(fn => fn()); active = { ...initial }; }
+      else active = { ...initial, [change]: 'changed' };
+      release(initial);
+      await assert.rejects(pending, /Contexto alterado/);
+      assert.equal(listeners.size, 0);
+    }
   }
+  const mutation = mutations[1];
   deferred = false; active = initial;
   result = { ...initial, empresas: [] };
   await assert.rejects(mutation.mutationFn(EMPRESA_A), /nao consta/);
@@ -1420,6 +1423,24 @@ test('switch and refresh select a company-specific profile over a group profile'
   assert.deepEqual(refreshed.permissoes, companyProfile.permissoes);
 
   const empresaA = { ...empresa, id: EMPRESA_A, razao_social: 'A' };
+  const groupWithBoth = { ...groupProfile, empresas: [empresaA, empresa] };
+  const revalidatedProfiles = [groupWithBoth, companyProfile];
+  const companyUser = buildHttpSessionUser({ ...refreshed, profiles: revalidatedProfiles });
+  assert.equal(companyUser.pode_operar_em_grupo, true);
+  assert.deepEqual(companyUser.empresas_vinculadas.map(e => e.empresa_id), [EMPRESA_B]);
+  assert.deepEqual(companyUser.empresas_para_troca.map(e => e.id).sort(), [EMPRESA_A, EMPRESA_B].sort());
+  assert.throws(() => switchErpHttpSessionEmpresa({
+    empresaId: null, profiles: [companyProfile], storage,
+  }), /sem autorização/);
+  const backToGroup = switchErpHttpSessionEmpresa({ empresaId: null, profiles: revalidatedProfiles, storage });
+  assert.equal(backToGroup.actorId, ACTOR);
+  assert.equal(backToGroup.profileEmpresaId, null);
+  assert.equal(backToGroup.scopeType, 'grupo');
+  switchErpHttpSessionEmpresa({ empresaId: EMPRESA_B, profiles: revalidatedProfiles, storage });
+  const directToA = switchErpHttpSessionEmpresa({ empresaId: EMPRESA_A, profiles: revalidatedProfiles, storage });
+  assert.equal(directToA.actorId, ACTOR);
+  assert.equal(directToA.empresaId, EMPRESA_A);
+
   const profileA = { ...companyProfile, id: ACTOR, empresa_id: EMPRESA_A, empresas: [empresaA] };
   const verifiedUser = buildHttpSessionUser({
     ...refreshed, actorId: ACTOR, empresaId: EMPRESA_A, profileEmpresaId: EMPRESA_A,

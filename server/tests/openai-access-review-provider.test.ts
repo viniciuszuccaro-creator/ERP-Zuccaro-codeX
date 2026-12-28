@@ -38,6 +38,10 @@ test('invalid aggregates and cancelled reviews never reach OpenAI', async () => 
     await assert.rejects(provider.explainAccessReview({ ...facts, ativos } as typeof facts, controller.signal));
   }
   await assert.rejects(provider.explainAccessReview({ ...facts, days: 31 }, controller.signal));
+  await assert.rejects(
+    provider.explainAccessReview({ ...facts, administradoresAtivos: facts.ativos + 1 }, controller.signal),
+    /Active administrators cannot exceed active memberships/,
+  );
   controller.abort();
   await assert.rejects(provider.explainAccessReview(facts, controller.signal));
   assert.equal(calls, 0);
@@ -52,6 +56,43 @@ test('OpenAI access review rejects refusals and incomplete output', async () => 
     const provider = createOpenAiAccessReviewProvider(config, async () => Response.json(response));
     await assert.rejects(provider.explainAccessReview(facts, signal));
   }
+});
+
+test('access review stops reading a streamed response beyond the byte limit', async () => {
+  let cancelled = false;
+  const body = new ReadableStream<Uint8Array>({
+    start(controller) {
+      controller.enqueue(new Uint8Array(40 * 1024));
+      controller.enqueue(new Uint8Array(40 * 1024));
+    },
+    cancel() { cancelled = true; },
+  });
+  const provider = createOpenAiAccessReviewProvider(config, async () => new Response(body));
+  await assert.rejects(provider.explainAccessReview(facts, new AbortController().signal), /exceeds byte limit/);
+  assert.equal(cancelled, true);
+});
+
+test('access review rejects a response with invalid UTF-8 inside an otherwise valid summary', async () => {
+  const envelope = JSON.stringify({
+    status: 'completed',
+    output: [{ type: 'message', content: [{ type: 'output_text', text: '{"resumo":"#"}' }] }],
+  });
+  const bytes = new TextEncoder().encode(envelope);
+  bytes[bytes.indexOf(0x23)] = 0xff;
+  const provider = createOpenAiAccessReviewProvider(config, async () => new Response(bytes));
+  await assert.rejects(provider.explainAccessReview(facts, new AbortController().signal), TypeError);
+});
+
+test('aborting an access review cancels a pending response stream', async () => {
+  const controller = new AbortController();
+  let cancelled = false;
+  const body = new ReadableStream<Uint8Array>({
+    pull() { controller.abort(); },
+    cancel() { cancelled = true; },
+  }, { highWaterMark: 0 });
+  const provider = createOpenAiAccessReviewProvider(config, async () => new Response(body));
+  await assert.rejects(provider.explainAccessReview(facts, controller.signal), { name: 'AbortError' });
+  assert.equal(cancelled, true);
 });
 
 test('access review provider config is opt-in, HML only, and excluded from public config', () => {

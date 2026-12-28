@@ -11,6 +11,9 @@ const aggregateSchema = z.object({
   concessoesLeitura: count,
   revogacoesLeitura: count,
   days: z.literal(30),
+}).refine(({ ativos, administradoresAtivos }) => administradoresAtivos <= ativos, {
+  path: ['administradoresAtivos'],
+  message: 'Active administrators cannot exceed active memberships',
 });
 
 const responseSchema = z.object({
@@ -21,6 +24,35 @@ const responseSchema = z.object({
   })),
 });
 const explanationSchema = z.object({ resumo: z.string().trim().min(1).max(1600) }).strict();
+
+const maxResponseBytes = 64 * 1024;
+
+async function readAccessReviewResponse(response: Response, signal: AbortSignal): Promise<unknown> {
+  if (!response.body) throw new Error('OpenAI access review response unavailable');
+  const reader = response.body.getReader();
+  const cancel = () => { void reader.cancel().catch(() => undefined); };
+  signal.addEventListener('abort', cancel, { once: true });
+  const chunks: Uint8Array[] = [];
+  let bytes = 0;
+  try {
+    signal.throwIfAborted();
+    while (true) {
+      const { done, value } = await reader.read();
+      signal.throwIfAborted();
+      if (done) break;
+      bytes += value.byteLength;
+      if (bytes > maxResponseBytes) throw new Error('OpenAI access review response exceeds byte limit');
+      chunks.push(value);
+    }
+    return JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(Buffer.concat(chunks, bytes)));
+  } catch (error) {
+    cancel();
+    throw error;
+  } finally {
+    signal.removeEventListener('abort', cancel);
+    reader.releaseLock();
+  }
+}
 
 export function createOpenAiAccessReviewProvider(
   config: Readonly<{ apiKey: string; model: string }>,
@@ -61,9 +93,12 @@ export function createOpenAiAccessReviewProvider(
           },
         }),
       });
-      if (!response.ok) throw new Error('OpenAI access review request failed');
+      if (!response.ok) {
+        void response.body?.cancel().catch(() => undefined);
+        throw new Error('OpenAI access review request failed');
+      }
 
-      const parsed = responseSchema.parse(await response.json());
+      const parsed = responseSchema.parse(await readAccessReviewResponse(response, signal));
       const content = parsed.output.filter(item => item.type === 'message').flatMap(item => item.content ?? []);
       const messages = content.filter(item => item.type === 'output_text');
       if (content.some(item => item.type === 'refusal') || messages.length !== 1 || !messages[0].text) {

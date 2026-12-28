@@ -34,6 +34,26 @@ function resolveVerifiedHttpVisualContext(user, session) {
   };
 }
 
+async function trocarContextoHttpComSessaoAtual(trocar) {
+  const opened = readErpHttpSession();
+  if (!opened) throw new Error('Sessao ausente, invalida ou expirada. Entre novamente para trocar de contexto.');
+  let changed = false;
+  const invalidate = () => { changed = true; };
+  if (typeof window !== 'undefined') window.addEventListener(HTTP_CONTEXT_CHANGED, invalidate);
+  try {
+    const session = await refreshErpHttpSessionFromServer({});
+    if (!session) throw new Error('Nao foi possivel revalidar a sessao. A troca de contexto nao foi realizada.');
+    const active = readErpHttpSession();
+    if (changed || !active || ['token', 'actorId', 'groupId', 'empresaId', 'scopeType'].some(key => active[key] !== opened[key])
+        || ['token', 'actorId', 'groupId'].some(key => session[key] !== active[key])) {
+      throw new Error('Contexto alterado durante a troca. Selecione o destino novamente.');
+    }
+    return trocar(session);
+  } finally {
+    if (typeof window !== 'undefined') window.removeEventListener(HTTP_CONTEXT_CHANGED, invalidate);
+  }
+}
+
 export function useContextoGrupoEmpresa() {
   const isRemoteApiKeyMode = isApiKeyMode && !isLocalOnlyMode && !isHttpBackendMode;
   const { user: verifiedUser, isLoading: loadingVerifiedUser, error: verifiedUserError } = useUser();
@@ -158,13 +178,14 @@ export function useContextoGrupoEmpresa() {
     /** @param {string} grupoId */
     mutationFn: async (grupoId) => {
       if (isHttpBackendMode) {
-        const session = await refreshErpHttpSessionFromServer({});
-        const serverUser = session && buildHttpSessionUser(session);
-        if (!serverUser?.pode_operar_em_grupo || session.groupId !== grupoId) {
-          throw new Error('Grupo não autorizado para este perfil');
-        }
-        switchErpHttpSessionEmpresa({ empresaId: null });
-        return { id: grupoId, nome_do_grupo: session.groupName, status: 'Ativo' };
+        return trocarContextoHttpComSessaoAtual(session => {
+          const serverUser = session && buildHttpSessionUser(session);
+          if (!serverUser?.pode_operar_em_grupo || session.groupId !== grupoId) {
+            throw new Error('Grupo não autorizado para este perfil');
+          }
+          switchErpHttpSessionEmpresa({ empresaId: null, profiles: session.profiles });
+          return { id: grupoId, nome_do_grupo: session.groupName, status: 'Ativo' };
+        });
       }
       const grupos = await base44.entities.GrupoEmpresarial.filter({ id: grupoId });
       const grupo = grupos[0];
@@ -214,21 +235,11 @@ export function useContextoGrupoEmpresa() {
     /** @param {string} empresaId */
     mutationFn: async (empresaId) => {
       if (isHttpBackendMode) {
-        const opened = readErpHttpSession();
-        if (!opened) throw new Error('Sessao ausente, invalida ou expirada. Entre novamente para trocar de empresa.');
-        let changed = false;
-        const invalidate = () => { changed = true; };
-        if (typeof window !== 'undefined') window.addEventListener(HTTP_CONTEXT_CHANGED, invalidate);
-        try {
-          const session = await refreshErpHttpSessionFromServer({});
-          if (!session) throw new Error('Nao foi possivel revalidar a sessao. A troca de empresa nao foi realizada.');
-          const active = readErpHttpSession();
-          if (changed || !active || ['token', 'actorId', 'groupId', 'empresaId', 'scopeType'].some(key => active[key] !== opened[key])
-              || ['token', 'actorId', 'groupId'].some(key => session[key] !== active[key])) {
-            throw new Error('Contexto alterado durante a troca. Selecione a empresa novamente.');
-          }
+        return trocarContextoHttpComSessaoAtual(session => {
           const empresa = session.empresas?.find(e => e.id === empresaId)
             ?? session.profiles?.find(p => p.group_id === session.groupId && p.empresa_id === empresaId)
+              ?.empresas?.find(e => e.id === empresaId)
+            ?? session.profiles?.find(p => p.group_id === session.groupId && p.empresa_id === null)
               ?.empresas?.find(e => e.id === empresaId);
           if (!empresa) throw new Error('Empresa selecionada nao consta nas autorizacoes atuais deste perfil.');
           if (empresa.group_id !== session.groupId || empresa.status !== 'Ativa') {
@@ -236,9 +247,7 @@ export function useContextoGrupoEmpresa() {
           }
           const next = switchErpHttpSessionEmpresa({ empresaId, profiles: session.profiles });
           return next?.empresas?.find(e => e.id === empresaId) || empresa;
-        } finally {
-          if (typeof window !== 'undefined') window.removeEventListener(HTTP_CONTEXT_CHANGED, invalidate);
-        }
+        });
       }
       const empresas = await base44.entities.Empresa.filter({ id: empresaId });
       const empresa = empresas[0];

@@ -110,6 +110,12 @@ test('gestao-acessos parte 1 renderiza em Chrome real', async () => {
     assert.match(stdout, /Perfis RBAC/);
     assert.match(stdout, /Mapa de Permissões RBAC/);
     assert.match(stdout, /Editar: Vendedor Padrão/);
+    for (const [label, role] of [['Status', 'switch'], ['Descrição', 'textarea']]) {
+      const fieldId = stdout.match(new RegExp('<label[^>]+for="([^"]+)"[^>]*>' + label + '</label>'))?.[1];
+      assert.ok(fieldId, 'O rótulo deve apontar para um campo: ' + label);
+      const field = stdout.match(new RegExp('<[^>]+id="' + fieldId + '"[^>]*>'))?.[0];
+      assert.ok(field && (role === 'switch' ? field.includes('role="switch"') : field.startsWith('<textarea')));
+    }
   } finally {
     server.closeAllConnections?.();
     server.close();

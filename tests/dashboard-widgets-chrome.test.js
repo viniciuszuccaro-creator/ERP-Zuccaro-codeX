@@ -138,3 +138,43 @@ test('dashboard widgets (IAInsights, MetasProgress, MultiempresaStatus, ERPHealt
   assert.match(dom, /Construtora Alfa/);
   assert.match(dom, /R\$(?:&nbsp;|\s)*8\.900,50/);
 });
+
+test('ErrorBoundary local preserva os demais painéis quando o carregamento e a auditoria falham', async () => {
+  const dom = await renderInChrome(`
+    import React, { lazy, Suspense } from 'react';
+    import { createRoot } from 'react-dom/client';
+    import ErrorBoundary from '@/components/lib/ErrorBoundary';
+    import { base44 } from '@/api/base44Client';
+
+    base44.entities = { AuditLog: { create: async () => {
+      document.body.dataset.auditAttempted = 'true';
+      throw new Error('Auditoria indisponível');
+    } } };
+    window.addEventListener('unhandledrejection', () => {
+      document.body.dataset.unhandledRejection = 'true';
+    });
+
+    const MapaTempoReal = lazy(() => Promise.reject(new Error('Falha ao carregar o mapa')));
+
+    createRoot(document.getElementById('root')).render(
+      <ErrorBoundary>
+        <h1>Dashboard</h1>
+        <section aria-label="Mapa em tempo real">
+          <ErrorBoundary fallback={<p role="status">Mapa em tempo real indisponível.</p>}>
+            <Suspense fallback={<p>Carregando mapa</p>}>
+              <MapaTempoReal />
+            </Suspense>
+          </ErrorBoundary>
+        </section>
+        <section>Pedidos recentes</section>
+      </ErrorBoundary>
+    );
+  `);
+
+  assert.match(dom, /data-audit-attempted="true"/);
+  assert.doesNotMatch(dom, /data-unhandled-rejection/);
+  assert.match(dom, /<h1>Dashboard<\/h1>/);
+  assert.match(dom, /<section aria-label="Mapa em tempo real"><p role="status">Mapa em tempo real indisponível\.<\/p><\/section>/);
+  assert.match(dom, /<section>Pedidos recentes<\/section>/);
+  assert.doesNotMatch(dom, /Ocorreu um erro inesperado|Carregando mapa/);
+});

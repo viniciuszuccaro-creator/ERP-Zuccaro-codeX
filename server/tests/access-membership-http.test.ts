@@ -1,3 +1,4 @@
+import { createOpenAiAccessReviewProvider } from '../src/services/openAiAccessReviewProvider.js';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { AsyncLocalStorage } from 'node:async_hooks';
@@ -232,6 +233,8 @@ test('access membership changes, history and AI review enforce company scope', a
     SUPABASE_URL: 'https://auth.example.invalid', SUPABASE_ANON_KEY: 'synthetic',
   });
   const observed: unknown[] = [];
+  let suspendDuringReview = false;
+  let failProvider = false;
   const { app: runtimeApp } = createApp({
     config,
     db: {
@@ -253,12 +256,24 @@ test('access membership changes, history and AI review enforce company scope', a
       return new Response(null, { status: 401 });
     },
     tenantContextEnabled: true,
-    accessReviewProvider: {
-      async explainAccessReview(facts) {
-        observed.push(facts);
-        return { resumo: 'Revise as alterações auditadas.' };
-      },
-    },
+    accessReviewProvider: createOpenAiAccessReviewProvider({ apiKey: 'synthetic', model: 'synthetic' }, async (url, request) => {
+      assert.equal(url, 'https://api.openai.com/v1/responses');
+      const body = JSON.parse(String(request?.body));
+      assert.equal(body.store, false);
+      assert.equal(body.text.format.strict, true);
+      assert.doesNotMatch(String(request?.body), /00000000-0000-4000-8000-/);
+      observed.push(JSON.parse(body.input));
+      if (failProvider) return new Response("synthetic-private-provider-detail", { status: 503 });
+      if (suspendDuringReview) {
+        await pg.query('UPDATE profiles SET ativo = false WHERE id = $1', [secondActor]);
+      }
+      return Response.json({
+        status: 'completed',
+        output: [{ type: 'message', content: [{
+          type: 'output_text', text: JSON.stringify({ resumo: 'Revise as alterações auditadas.' }),
+        }] }],
+      });
+    }),
   });
   const runtimeServer = runtimeApp.listen(0, '127.0.0.1');
   t.after(() => { runtimeServer.closeAllConnections(); runtimeServer.close(); });
@@ -271,8 +286,21 @@ test('access membership changes, history and AI review enforce company scope', a
       headers: { authorization: `Bearer ${token}`, 'x-group-id': group, 'x-empresa-id': empresaId },
     },
   );
+  const unauthenticatedReview = await fetch(`http://127.0.0.1:${runtimeAddress.port}/api/v1/ia/revisao-acessos`, { method: 'POST' });
+  assert.equal(unauthenticatedReview.status, 401);
+  assert.equal(unauthenticatedReview.headers.get('cache-control'), 'no-store');
+  await unauthenticatedReview.arrayBuffer();
   assert.equal((await askReview('company-one', secondCompany)).status, 403);
   assert.equal(observed.length, 0);
+  for (const permissions of [
+    { '*': ['visualizar'], IA: { acessos_revisao: ['visualizar'] } },
+    { Sistema: { 'Controle de Acesso': ['visualizar'] } },
+  ]) {
+    await pg.query('UPDATE profiles SET permissoes = $1::jsonb WHERE id = $2', [JSON.stringify(permissions), actor]);
+    assert.equal((await askReview('company-one', company)).status, 403);
+    assert.equal(observed.length, 0);
+  }
+  await pg.query('UPDATE profiles SET permissoes = $1::jsonb WHERE id = $2', [iaPermissions, actor]);
   for (const [token, scope] of [['company-one', company], ['company-two', secondCompany]]) {
     const response = await askReview(token, scope);
     assert.equal(response.status, 200);
@@ -289,6 +317,14 @@ test('access membership changes, history and AI review enforce company scope', a
   assert.equal(sameIdentity.status, 200);
   assert.deepEqual(observed.at(-1), observed[1]);
 
+  // This identity keeps its grant in company one when company two suspends it.
+  await pg.query('UPDATE profiles SET ativo = false WHERE id = $1', [secondActor]);
+  assert.equal((await askReview('company-one', secondCompany)).status, 403);
+  assert.equal(observed.length, 3);
+  assert.equal((await askReview('company-one', company)).status, 200);
+  assert.deepEqual(observed.at(-1), observed[0]);
+  await pg.query('UPDATE profiles SET ativo = true WHERE id = $1', [secondActor]);
+
   const duplicate = id(18);
   await pg.query(
     `INSERT INTO profiles (id, auth_user_id, group_id, empresa_id, role, ativo, permissoes)
@@ -297,8 +333,53 @@ test('access membership changes, history and AI review enforce company scope', a
   );
   const ambiguous = await askReview('company-one', secondCompany);
   assert.equal(ambiguous.status, 403);
-  assert.equal(observed.length, 3);
+  assert.equal(observed.length, 4);
   await pg.query('DELETE FROM profiles WHERE id = $1', [duplicate]);
+
+  suspendDuringReview = true;
+  const lateResponse = await askReview('company-one', secondCompany);
+  assert.equal(lateResponse.status, 403);
+  assert.equal(lateResponse.headers.get('cache-control'), 'no-store');
+  const lateBody = await lateResponse.json();
+  assert.equal(lateBody.error.code, 'PERMISSION_DENIED');
+  assert.equal(lateBody.data, undefined);
+  const reviewAudit = await pg.query(
+    `SELECT group_id, empresa_id, actor_id, action, after_data FROM audit_logs
+     WHERE entity = 'IaInvocation' AND request_id = $1 ORDER BY action`,
+    [lateBody.error.requestId],
+  );
+  assert.deepEqual(reviewAudit.rows, [['block', 'denied'], ['read', 'started']].map(([action, status]) => ({
+    group_id: group,
+    empresa_id: secondCompany,
+    actor_id: secondActor,
+    action,
+    after_data: { purpose: 'acessos_revisao', status, mode: 'suggestion_only' },
+  })));
+  assert.deepEqual(observed.at(-1), observed[1]);
+  assert.equal(observed.length, 5);
+  suspendDuringReview = false;
+  await pg.query('UPDATE profiles SET ativo = true WHERE id = $1', [secondActor]);
+
+  failProvider = true;
+  const providerFailure = await askReview('company-one', secondCompany);
+  assert.equal(providerFailure.status, 503);
+  assert.equal(providerFailure.headers.get('cache-control'), 'no-store');
+  const providerFailureBody = await providerFailure.text();
+  assert.doesNotMatch(providerFailureBody, /synthetic-private-provider-detail/);
+  const { error: providerError, data: providerData } = JSON.parse(providerFailureBody);
+  assert.equal(providerError.code, 'IA_PROVIDER_UNAVAILABLE');
+  assert.equal(providerData, undefined);
+  const providerAudit = await pg.query(
+    `SELECT empresa_id, actor_id, after_data FROM audit_logs
+     WHERE entity = 'IaInvocation' AND request_id = $1 ORDER BY after_data->>'status'`,
+    [providerError.requestId],
+  );
+  assert.deepEqual(providerAudit.rows, ['failed', 'started'].map(status => ({
+    empresa_id: secondCompany,
+    actor_id: secondActor,
+    after_data: { purpose: 'acessos_revisao', status, mode: 'suggestion_only' },
+  })));
+  failProvider = false;
 
   const grantee = id(17);
   const originalPermissions = { CRM: { interacoes: ['visualizar'] } };
@@ -415,6 +496,9 @@ test('access membership changes, history and AI review enforce company scope', a
     await assert.rejects(provisionCompanyMembership(db, guard, context, true, { ...input, destinationId: id(99) }), /Eligible membership/);
     await assert.rejects(provisionCompanyMembership(db, guard, context, true, { ...input, expectedVersion: '0' }), /Membership changed/);
 
+    await pg.query(`UPDATE profiles SET permissoes = '{"*":["visualizar","criar"]}' WHERE id = $1`, [groupActor]);
+    await assert.rejects(provisionCompanyMembership(db, guard, context, true, input), { code: 'PERMISSION_DENIED' });
+    await pg.query(`UPDATE profiles SET permissoes = '{"Sistema":{"Controle de Acesso":["visualizar","criar"]}}' WHERE id = $1`, [groupActor]);
     await assert.rejects(provisionCompanyMembership(db, guard, context, true, input), /Membership schema is not ready/);
     assert.equal((await pg.query('SELECT id FROM profiles WHERE auth_user_id = $1', [identity])).rows.length, 1);
     await pg.exec(await readFile(new URL('../schema-candidates/profile_identity_multiempresa.sql', import.meta.url), 'utf8'));
@@ -423,6 +507,25 @@ test('access membership changes, history and AI review enforce company scope', a
     await assert.rejects(provisionCompanyMembership(db, guard, context, true, input), /reject_provisioning/);
     assert.equal((await pg.query('SELECT id FROM profiles WHERE auth_user_id = $1', [identity])).rows.length, 1);
     await pg.exec('ALTER TABLE audit_logs DROP CONSTRAINT reject_provisioning');
+
+    // Change the actor's grants during the pending write to exercise the final permission check.
+    await pg.exec(`
+      CREATE FUNCTION revoke_provisioning_read() RETURNS trigger LANGUAGE plpgsql AS $$
+      BEGIN
+        UPDATE profiles SET permissoes = '{"Sistema":{"Controle de Acesso":["criar"]}}'
+          WHERE id = NEW.actor_id;
+        RETURN NEW;
+      END;
+      $$;
+      CREATE TRIGGER revoke_provisioning_read AFTER INSERT ON audit_logs
+        FOR EACH ROW WHEN (NEW.request_id = 'provisioning')
+        EXECUTE FUNCTION revoke_provisioning_read();
+    `);
+    await assert.rejects(provisionCompanyMembership(db, guard, context, true, input), { code: 'PERMISSION_DENIED' });
+    assert.equal((await pg.query('SELECT id FROM profiles WHERE auth_user_id = $1', [identity])).rows.length, 1);
+    assert.equal((await pg.query("SELECT 1 FROM audit_logs WHERE request_id = 'provisioning'")).rows.length, 0);
+    await pg.exec('DROP TRIGGER revoke_provisioning_read ON audit_logs; DROP FUNCTION revoke_provisioning_read()');
+
 
     const provision = (scope?: string) => fetch(
       `http://127.0.0.1:${runtimeAddress.port}/api/v1/gestao-acessos/vinculos`, {

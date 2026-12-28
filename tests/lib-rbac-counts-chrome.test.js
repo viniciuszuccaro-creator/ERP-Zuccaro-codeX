@@ -92,14 +92,14 @@ test('RBACRoute, useCountEntitiesOptimized e useCountEntitiesWithCircuitBreaker 
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const { port } = server.address();
   try {
-    const { stdout } = await execFileAsync('/usr/bin/google-chrome', [
+    const { stdout } = await execFileAsync(process.env.CHROME_BIN || '/usr/bin/google-chrome', [
       '--headless',
       '--no-sandbox',
       '--disable-gpu',
       '--virtual-time-budget=3000',
       '--dump-dom',
       `http://127.0.0.1:${port}/`,
-    ]);
+    ], { timeout: 15_000 });
     assert.match(stdout, /Conteúdo Protegido RBAC/);
     assert.match(stdout, /data-circuit="CLOSED"/);
     assert.match(stdout, /data-protected="false"/);

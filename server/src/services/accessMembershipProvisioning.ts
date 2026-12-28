@@ -33,8 +33,11 @@ export async function provisionCompanyMembership(
   const section = ['Controle de Acesso'] as const;
 
   return db.withTransaction(async executor => {
-    await rbac.assertAllowed(ctx, 'Sistema', section, 'visualizar', { executor });
-    await rbac.assertAllowed(ctx, 'Sistema', section, 'criar', { executor });
+    const assertProvisioningAllowed = async () => {
+      await rbac.assertAllowed(ctx, 'Sistema', section, 'visualizar', { allowGlobalWildcard: false, executor });
+      await rbac.assertAllowed(ctx, 'Sistema', section, 'criar', { allowGlobalWildcard: false, executor });
+    };
+    await assertProvisioningAllowed();
 
     const { rows: [source] } = await executor.query<{ version: string }>(
       `SELECT extract(epoch FROM p.updated_at)::text AS version
@@ -94,7 +97,7 @@ export async function provisionCompanyMembership(
       action: 'create',
       afterData: { source_profile_id: sourceId, reason },
     }, executor);
-    await rbac.assertAllowed(ctx, 'Sistema', section, 'criar', { executor });
+    await assertProvisioningAllowed();
     return created;
   });
 }
