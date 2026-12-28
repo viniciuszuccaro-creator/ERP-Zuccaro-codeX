@@ -130,7 +130,9 @@ export class IaContextualService {
       await record('completed');
       return explanation?.data ?? result;
     } catch (error) {
-      await record('failed');
+      const deniedAccessReview = input.purpose === 'acessos_revisao'
+        && error instanceof AppError && error.statusCode === 403;
+      await record(deniedAccessReview ? 'denied' : 'failed');
       if (error instanceof AppError) throw error;
       throw new AppError(503, 'IA_PROVIDER_UNAVAILABLE', 'IA provider unavailable');
     } finally {

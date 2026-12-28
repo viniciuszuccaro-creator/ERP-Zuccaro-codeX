@@ -232,5 +232,8 @@ test('access review accepts only scoped identifiers and sends only server aggreg
   assert.equal(revoked.status, 403);
   assert.equal(await revoked.text(), '');
   assert.equal(calls, 3);
+  const blocked = audit.entries.at(-1);
+  assert.equal(blocked?.action, 'block');
+  assert.deepEqual(blocked?.afterData, { purpose: 'acessos_revisao', status: 'denied', mode: 'suggestion_only' });
   assert.doesNotMatch(JSON.stringify(audit.entries), /texto livre|administradoresAtivos|Revise os vínculos/);
 });
