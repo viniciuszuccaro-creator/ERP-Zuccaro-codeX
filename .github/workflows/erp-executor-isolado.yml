@@ -1,7 +1,7 @@
 name: ERP executor Docker isolado
 on:
   push:
-    branches: [codex/validacao-executor-teste]
+    branches: [codex/validacao-executor-teste, codex/executor-base-legada]
 permissions:
   contents: read
 jobs:
@@ -33,9 +33,14 @@ jobs:
             next="$active-next"
             previous="$active-previous"
             baseline_id=$(docker run -d --name "$active" --network "$network" "${network_args[@]}" \
-              --label "org.opencontainers.image.revision=$base" --label "erp.hml.service=$service" busybox:1.36 sleep 300)
+              --label "erp.hml.release=$base" busybox:1.36 sleep 300)
             candidate_id=$(docker create --name "$next" --network "$network" "${network_args[@]}" \
               --label "org.opencontainers.image.revision=$candidate" --label "erp.hml.service=$service" busybox:1.36 sleep 300)
+            if ERP_HML_BASELINE_CONTAINER_ID="$candidate_id" ERP_HML_EXPECTED_SHA="$candidate" ERP_HML_ALIASES_JSON="$aliases" "./activate-$service" "$active" "$next" "$previous" "$network"; then
+              exit 1
+            fi
+            test "$(docker inspect -f '{{.Id}} {{.State.Running}}' "$active")" = "$baseline_id true"
+            export ERP_HML_BASELINE_CONTAINER_ID="$baseline_id"
             ERP_HML_EXPECTED_SHA="$candidate" ERP_HML_ALIASES_JSON="$aliases" "./activate-$service" "$active" "$next" "$previous" "$network"
             test "$(docker inspect -f '{{.Id}} {{.State.Running}}' "$active")" = "$candidate_id true"
             ERP_HML_EXPECTED_SHA="$base" ERP_HML_ALIASES_JSON="$aliases" "./restore-$service" "$active" "$next" "$previous" "$network"
