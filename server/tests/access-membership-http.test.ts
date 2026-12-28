@@ -273,6 +273,15 @@ test('access membership changes, history and AI review enforce company scope', a
   );
   assert.equal((await askReview('company-one', secondCompany)).status, 403);
   assert.equal(observed.length, 0);
+  for (const permissions of [
+    { '*': ['visualizar'], IA: { acessos_revisao: ['visualizar'] } },
+    { Sistema: { 'Controle de Acesso': ['visualizar'] } },
+  ]) {
+    await pg.query('UPDATE profiles SET permissoes = $1::jsonb WHERE id = $2', [JSON.stringify(permissions), actor]);
+    assert.equal((await askReview('company-one', company)).status, 403);
+    assert.equal(observed.length, 0);
+  }
+  await pg.query('UPDATE profiles SET permissoes = $1::jsonb WHERE id = $2', [iaPermissions, actor]);
   for (const [token, scope] of [['company-one', company], ['company-two', secondCompany]]) {
     const response = await askReview(token, scope);
     assert.equal(response.status, 200);
