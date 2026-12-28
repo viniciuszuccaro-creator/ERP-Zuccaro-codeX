@@ -38,6 +38,10 @@ test('invalid aggregates and cancelled reviews never reach OpenAI', async () => 
     await assert.rejects(provider.explainAccessReview({ ...facts, ativos } as typeof facts, controller.signal));
   }
   await assert.rejects(provider.explainAccessReview({ ...facts, days: 31 }, controller.signal));
+  await assert.rejects(
+    provider.explainAccessReview({ ...facts, administradoresAtivos: facts.ativos + 1 }, controller.signal),
+    /Active administrators cannot exceed active memberships/,
+  );
   controller.abort();
   await assert.rejects(provider.explainAccessReview(facts, controller.signal));
   assert.equal(calls, 0);

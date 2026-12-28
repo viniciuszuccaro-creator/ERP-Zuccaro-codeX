@@ -11,6 +11,9 @@ const aggregateSchema = z.object({
   concessoesLeitura: count,
   revogacoesLeitura: count,
   days: z.literal(30),
+}).refine(({ ativos, administradoresAtivos }) => administradoresAtivos <= ativos, {
+  path: ['administradoresAtivos'],
+  message: 'Active administrators cannot exceed active memberships',
 });
 
 const responseSchema = z.object({
