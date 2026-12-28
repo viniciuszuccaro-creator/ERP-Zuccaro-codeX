@@ -5,7 +5,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { readPackagedFornecedorMode } from '../scripts/vps/hml-bootstrap.mjs';
-import { fileManifest, isPublishedIntegrationSource, runtimeDependencies } from '../scripts/vps/package-hml-runtime.mjs';
+import { fileManifest, isPublishedIntegrationSource, packageRuntime, runtimeDependencies } from '../scripts/vps/package-hml-runtime.mjs';
 
 function temporary(fn) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'erp-hml-package-'));
@@ -43,6 +43,17 @@ test('HML dependencies use exact installed production versions and reject platfo
   lock.packages['node_modules/example'] = { version: '1.0.0', os: ['win32'] }; write();
   assert.throws(() => runtimeDependencies(root), /PLATFORM_DEPENDENCY_REQUIRES_LINUX_BUILD/);
 }));
+
+test('HML access review cannot be included in a release package', async t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'erp-hml-access-review-'));
+  t.after(() => fs.rmdirSync(root));
+  const destination = path.join(root, 'candidate');
+  for (const integration of [false, true]) {
+    await assert.rejects(packageRuntime(destination, { accessReview: true, integration }),
+      /ACCESS_REVIEW_FLAG_REQUIRES_VALIDATION/);
+    assert.equal(fs.existsSync(destination), false);
+  }
+});
 
 test('HML supplier read mode requires a marker matching the release SHA', () => temporary(root => {
   const sha = 'a'.repeat(40);
