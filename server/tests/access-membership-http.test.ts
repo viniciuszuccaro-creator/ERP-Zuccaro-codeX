@@ -1,3 +1,4 @@
+import { createOpenAiAccessReviewProvider } from '../src/services/openAiAccessReviewProvider.js';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { AsyncLocalStorage } from 'node:async_hooks';
@@ -253,12 +254,20 @@ test('access membership changes, history and AI review enforce company scope', a
       return new Response(null, { status: 401 });
     },
     tenantContextEnabled: true,
-    accessReviewProvider: {
-      async explainAccessReview(facts) {
-        observed.push(facts);
-        return { resumo: 'Revise as alterações auditadas.' };
-      },
-    },
+    accessReviewProvider: createOpenAiAccessReviewProvider({ apiKey: 'synthetic', model: 'synthetic' }, async (url, request) => {
+      assert.equal(url, 'https://api.openai.com/v1/responses');
+      const body = JSON.parse(String(request?.body));
+      assert.equal(body.store, false);
+      assert.equal(body.text.format.strict, true);
+      assert.doesNotMatch(String(request?.body), /00000000-0000-4000-8000-/);
+      observed.push(JSON.parse(body.input));
+      return Response.json({
+        status: 'completed',
+        output: [{ type: 'message', content: [{
+          type: 'output_text', text: JSON.stringify({ resumo: 'Revise as alterações auditadas.' }),
+        }] }],
+      });
+    }),
   });
   const runtimeServer = runtimeApp.listen(0, '127.0.0.1');
   t.after(() => { runtimeServer.closeAllConnections(); runtimeServer.close(); });
