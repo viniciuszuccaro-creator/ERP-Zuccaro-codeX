@@ -63,7 +63,17 @@ test('gestao-acessos parte 2 renderiza em Chrome real', async () => {
               setEmpresaId(companyB);
               scope.dataset.previousAborted = String(options.signal.aborted);
               resolve(Response.json({ data: { resumo: 'Resumo atrasado do contexto anterior.' } }));
-              setTimeout(() => scope.querySelector('button').click(), 80);
+              setTimeout(() => {
+                scope.querySelector('button').click();
+                setTimeout(() => {
+                  scope.dataset.currentSummarySeen = String(
+                    scope.textContent.includes('Resumo do novo contexto sintético')
+                  );
+                  save(companyA);
+                  window.dispatchEvent(new Event(HTTP_CONTEXT_CHANGED));
+                  setEmpresaId(companyA);
+                }, 50);
+              }, 80);
             }, 50);
           });
         };
@@ -149,7 +159,8 @@ test('gestao-acessos parte 2 renderiza em Chrome real', async () => {
     assert.match(stdout, /Roadmap de Maturidade de Acessos/);
     assert.match(stdout, /data-loading-announcement="Gerando explicação por IA…"/);
     assert.match(stdout, /data-previous-aborted="true"/);
-    assert.match(stdout, /Resumo do novo contexto sintético/);
+    assert.match(stdout, /data-current-summary-seen="true"/);
+    assert.doesNotMatch(stdout, /Resumo do novo contexto sintético/);
     assert.doesNotMatch(stdout, /Resumo atrasado do contexto anterior/);
     assert.match(stdout, /Matriz de Risco de Acessos/);
     assert.match(stdout, /Cobertura RBAC por Empresa/);
