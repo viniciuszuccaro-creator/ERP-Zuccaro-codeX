@@ -12,8 +12,11 @@
 set -Eeuo pipefail
 
 # The HML mode reuses this entry point, without the legacy operational defaults.
-if [[ "${1:-}" == '--hml' ]]; then
+if [[ "${1:-}" == '--hml' || "${1:-}" == '--hml-capacity' ]]; then
   [[ $# == 2 ]] || { echo 'HML_BACKUP_CONFIG_REQUIRED' >&2; exit 2; }
+  if [[ "$1" == '--hml-capacity' ]]; then
+    exec python3 "$(dirname "$0")/hml-backup.py" --capacity "$2"
+  fi
   exec python3 "$(dirname "$0")/hml-backup.py" --backup "$2"
 fi
 
@@ -31,7 +34,9 @@ DUMP_COMPLETE=0
 usage() {
   cat <<'EOF'
 Uso: create-pre-gate-e-backup.sh [--self-test]
-  --self-test  exercita umask/perms/cleanup sem Docker (CI/local)
+  --self-test                    exercita umask/perms/cleanup sem Docker (CI/local)
+  --hml CONFIG_PRIVADA           cria e verifica backup HML
+  --hml-capacity CONFIG_PRIVADA  consulta capacidade do backup HML em somente leitura
 EOF
 }
 
