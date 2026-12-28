@@ -1,7 +1,7 @@
 import { execFile } from "node:child_process";
 import { createHash } from "node:crypto";
 import { constants } from "node:fs";
-import { mkdir, open, realpath, rmdir } from "node:fs/promises";
+import { access, mkdir, open, realpath, rmdir } from "node:fs/promises";
 import { isAbsolute } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
 import { promisify } from "node:util";
@@ -52,6 +52,11 @@ async function verifyPinnedCommand(command) {
         (stat.mode & 0o022) !== 0 || stat.size > 1048576 ||
         createHash("sha256").update(await file.readFile()).digest("hex") !== sha256) {
       throw new Error("HML_COMMAND_DIGEST");
+    }
+    try {
+      await access(executable, constants.X_OK);
+    } catch (cause) {
+      throw new Error("HML_COMMAND_NOT_EXECUTABLE", { cause });
     }
   } finally {
     await file.close();

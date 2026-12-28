@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { mkdtemp, realpath, rm, rmdir, writeFile } from "node:fs/promises";
+import { chmod, mkdtemp, realpath, rm, rmdir, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -127,6 +127,9 @@ test("prepara retorno com verificação real dos comandos antes de executá-los"
   }, { identify: () => ({ environment: "TESTE", targetId: "fixture" }) });
 
   await host.withLock(() => host.prepareRollback());
+  await chmod(executable, 0o600);
+  await assert.rejects(host.withLock(() => host.prepareRollback()), /HML_COMMAND_NOT_EXECUTABLE/);
+  await chmod(executable, 0o700);
   restore.web = { ...command, sha256: "0".repeat(64) };
   await assert.rejects(host.withLock(() => host.prepareRollback()), /HML_COMMAND_DIGEST/);
 });
