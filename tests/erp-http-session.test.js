@@ -187,19 +187,22 @@ test('troca real distingue falha de sessao e descarta contexto antigo, inclusive
       switchErpHttpSessionEmpresa: ({ empresaId }) => selected.push(empresaId) },
   }, { window: { addEventListener: (_, fn) => listeners.add(fn), removeEventListener: (_, fn) => listeners.delete(fn) } });
   hooks.useContextoGrupoEmpresa();
-  const mutation = mutations[1];
-  result = null;
-  await assert.rejects(mutation.mutationFn(EMPRESA_A), /revalidar a sessao/);
-  assert.equal(listeners.size, 0);
-  for (const change of ['actorId', 'groupId', 'token', 'empresaId', 'roundtrip']) {
-    active = initial; result = initial; deferred = true;
-    const pending = mutation.mutationFn(EMPRESA_A);
-    if (change === 'roundtrip') { listeners.forEach(fn => fn()); active = { ...initial }; }
-    else active = { ...initial, [change]: 'changed' };
-    release(initial);
-    await assert.rejects(pending, /Contexto alterado/);
+  for (const [mutation, target] of [[mutations[0], GROUP], [mutations[1], EMPRESA_A]]) {
+    deferred = false;
+    result = null;
+    await assert.rejects(mutation.mutationFn(target), /revalidar a sessao/);
     assert.equal(listeners.size, 0);
+    for (const change of ['actorId', 'groupId', 'token', 'empresaId', 'roundtrip']) {
+      active = initial; result = initial; deferred = true;
+      const pending = mutation.mutationFn(target);
+      if (change === 'roundtrip') { listeners.forEach(fn => fn()); active = { ...initial }; }
+      else active = { ...initial, [change]: 'changed' };
+      release(initial);
+      await assert.rejects(pending, /Contexto alterado/);
+      assert.equal(listeners.size, 0);
+    }
   }
+  const mutation = mutations[1];
   deferred = false; active = initial;
   result = { ...initial, empresas: [] };
   await assert.rejects(mutation.mutationFn(EMPRESA_A), /nao consta/);
