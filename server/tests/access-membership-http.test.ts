@@ -335,6 +335,7 @@ test('access membership changes, history and AI review enforce company scope', a
   suspendDuringReview = true;
   const lateResponse = await askReview('company-one', secondCompany);
   assert.equal(lateResponse.status, 403);
+  assert.equal(lateResponse.headers.get('cache-control'), 'no-store');
   const lateBody = await lateResponse.json();
   assert.equal(lateBody.error.code, 'PERMISSION_DENIED');
   assert.equal(lateBody.data, undefined);
@@ -358,6 +359,7 @@ test('access membership changes, history and AI review enforce company scope', a
   failProvider = true;
   const providerFailure = await askReview('company-one', secondCompany);
   assert.equal(providerFailure.status, 503);
+  assert.equal(providerFailure.headers.get('cache-control'), 'no-store');
   const providerFailureBody = await providerFailure.text();
   assert.doesNotMatch(providerFailureBody, /synthetic-private-provider-detail/);
   const { error: providerError, data: providerData } = JSON.parse(providerFailureBody);
