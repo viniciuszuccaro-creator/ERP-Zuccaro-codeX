@@ -234,6 +234,7 @@ test('access membership changes, history and AI review enforce company scope', a
   });
   const observed: unknown[] = [];
   let suspendDuringReview = false;
+  let failProvider = false;
   const { app: runtimeApp } = createApp({
     config,
     db: {
@@ -262,6 +263,7 @@ test('access membership changes, history and AI review enforce company scope', a
       assert.equal(body.text.format.strict, true);
       assert.doesNotMatch(String(request?.body), /00000000-0000-4000-8000-/);
       observed.push(JSON.parse(body.input));
+      if (failProvider) return new Response("synthetic-private-provider-detail", { status: 503 });
       if (suspendDuringReview) {
         await pg.query('UPDATE profiles SET ativo = false WHERE id = $1', [secondActor]);
       }
@@ -352,6 +354,26 @@ test('access membership changes, history and AI review enforce company scope', a
   assert.equal(observed.length, 5);
   suspendDuringReview = false;
   await pg.query('UPDATE profiles SET ativo = true WHERE id = $1', [secondActor]);
+
+  failProvider = true;
+  const providerFailure = await askReview('company-one', secondCompany);
+  assert.equal(providerFailure.status, 503);
+  const providerFailureBody = await providerFailure.text();
+  assert.doesNotMatch(providerFailureBody, /synthetic-private-provider-detail/);
+  const { error: providerError, data: providerData } = JSON.parse(providerFailureBody);
+  assert.equal(providerError.code, 'IA_PROVIDER_UNAVAILABLE');
+  assert.equal(providerData, undefined);
+  const providerAudit = await pg.query(
+    `SELECT empresa_id, actor_id, after_data FROM audit_logs
+     WHERE entity = 'IaInvocation' AND request_id = $1 ORDER BY after_data->>'status'`,
+    [providerError.requestId],
+  );
+  assert.deepEqual(providerAudit.rows, ['failed', 'started'].map(status => ({
+    empresa_id: secondCompany,
+    actor_id: secondActor,
+    after_data: { purpose: 'acessos_revisao', status, mode: 'suggestion_only' },
+  })));
+  failProvider = false;
 
   const grantee = id(17);
   const originalPermissions = { CRM: { interacoes: ['visualizar'] } };
