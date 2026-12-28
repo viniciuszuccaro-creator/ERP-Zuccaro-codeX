@@ -11,6 +11,30 @@ test('published Linux backup entry point has LF line endings', () => {
   assert.ok(!fs.readFileSync('scripts/vps/create-pre-gate-e-backup.sh','utf8').includes('\r'));
 });
 
+test('operational capacity entry requires a private profile', { skip: process.platform !== 'linux' }, () => {
+  const script = 'scripts/vps/create-pre-gate-e-backup.sh';
+  const run = (...args) => spawnSync('bash', [script, '--hml-capacity', ...args], {
+    encoding: 'utf8', timeout: 5000,
+  });
+
+  for (const args of [[], ['profile.json', 'unexpected']]) {
+    const result = run(...args);
+    assert.equal(result.status, 2);
+    assert.equal(result.stderr.trim(), 'HML_BACKUP_CONFIG_REQUIRED');
+    assert.equal(result.stdout, '');
+  }
+
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'hml-capacity-test-'));
+  try {
+    const result = run(path.join(dir, 'missing.json'));
+    assert.equal(result.status, 1);
+    assert.equal(result.stderr.trim(), 'HML_BACKUP_BLOCKED:FileNotFoundError');
+    assert.equal(result.stdout, '');
+  } finally {
+    fs.rmdirSync(dir);
+  }
+});
+
 test('external copy rejects traversal, duplicate names, untested restores and corrupt bytes', () => {
   const valid = { name: 'hml-20261114T120000Z-00000000', bytes: 3,
     sha256: createHash('sha256').update('abc').digest('hex'), restoreVerified: true };
