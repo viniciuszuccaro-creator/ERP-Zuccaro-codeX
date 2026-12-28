@@ -12,7 +12,7 @@ test("adaptador Linux recupera API e web com sondas HTTP ou contêiner indispon�
   t.after(() => rmdir(root));
   const candidate = { sha: "aabbdf099c369b47f3e1ee7cc272c5c064fe03b9", archiveSha256: "b849388fd3121c0ecaaf470fbe8bf5889d4b26f623d8b53022ffc1fbc0c043dc" };
   const rollback = { sha: "283178ab0b7eafb0609ebc630be11601546eaa0a", archiveSha256: "2edeb2bfee7f384d2ca757c2fb5124bae1f31b7b08a15e0ffe12e9398e999aa5" };
-  const aliases = { api: ["erp-api"], web: ["erp-web"] };
+  const aliases = { api: ["erp-api"], web: [] };
   const plan = { targetId: "fixture", candidateSha: candidate.sha, rollbackSha: rollback.sha,
     candidateDigest: candidate.archiveSha256, rollbackDigest: rollback.archiveSha256,
     aliases, backupDigest: "b".repeat(64) };
@@ -39,7 +39,7 @@ test("adaptador Linux recupera API e web com sondas HTTP ou contêiner indispon�
       : { ...rollback, archiveSha256: "0".repeat(64) } } }),
     networkInfo: async name => {
       if (name === "web" && webMissing) throw Error("contêiner web ausente");
-      return { "fixture-network": { Aliases: [name, ...aliases[name]] } };
+      return { "fixture-network": { Aliases: name === "web" ? null : [name, ...aliases[name]] } };
     },
     fetchJson: async url => {
       if (httpDown) throw Error("sonda indisponível");

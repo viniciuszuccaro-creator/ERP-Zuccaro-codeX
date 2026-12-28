@@ -123,7 +123,8 @@ export function createLinuxRuntimeHost(profile, dependencies = {}) {
       throw new Error("HML_RUNTIME_MARKER_INVALID");
     }
     const aliases = Object.fromEntries(services.map((service, index) => {
-      const names = networks[index]?.[profile.network]?.Aliases;
+      const endpoint = networks[index]?.[profile.network];
+      const names = endpoint?.Aliases === null ? [] : endpoint?.Aliases;
       if (!Array.isArray(names)) throw new Error("HML_ALIAS_MISSING");
       return [service, names.filter(name => name !== profile.containers[service] || name === "erp-api")];
     }));
