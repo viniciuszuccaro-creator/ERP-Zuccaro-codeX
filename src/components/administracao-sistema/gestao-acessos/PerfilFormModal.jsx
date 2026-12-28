@@ -149,8 +149,8 @@ export default function PerfilFormModal({
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <Label className="text-xs">Nome *</Label>
-              <Input
+              <Label htmlFor="perfil-nome" className="text-xs">Nome *</Label>
+              <Input id="perfil-nome"
                 value={formPerfil.nome_perfil}
                 onChange={(e) =>
                   setFormPerfil({ ...formPerfil, nome_perfil: e.target.value })
@@ -162,14 +162,14 @@ export default function PerfilFormModal({
               />
             </div>
             <div>
-              <Label className="text-xs">Nível</Label>
+              <Label htmlFor="perfil-nivel" className="text-xs">Nível</Label>
               <Select
                 value={formPerfil.nivel_perfil}
                 onValueChange={(v) =>
                   setFormPerfil({ ...formPerfil, nivel_perfil: v })
                 }
               >
-                <SelectTrigger className="mt-1" disabled={!canManage}>
+                <SelectTrigger id="perfil-nivel" className="mt-1" disabled={!canManage}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>

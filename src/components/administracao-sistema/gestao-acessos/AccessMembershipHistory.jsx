@@ -16,11 +16,11 @@ export default function AccessMembershipHistory({ id, version, groupId, empresaI
   return (
     <details className="mt-2" onToggle={(event) => setOpen(event.currentTarget.open)}>
       <summary className="cursor-pointer font-medium">Histórico de acesso</summary>
-      {open && history.isLoading && <p>Carregando histórico…</p>}
+      {open && history.isLoading && <p role="status">Carregando histórico…</p>}
       {open && history.isError && <p role="alert">Não foi possível consultar o histórico neste contexto.</p>}
       {open && history.isSuccess && (
         <>
-          {!history.data.data.length && <p>Nenhuma alteração registrada neste contexto.</p>}
+          {!history.data.data.length && <p role="status">Nenhuma alteração registrada neste contexto.</p>}
           <ul className="space-y-2">
             {history.data.data.map((entry) => (
               <li key={entry.id}>

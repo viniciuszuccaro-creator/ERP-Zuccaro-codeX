@@ -120,6 +120,7 @@ export default function PermissoesAccordion({
                                   }`}
                                 >
                                   <Checkbox
+                                    aria-label={acao.nome}
                                     checked={marcado}
                                     disabled={disabled}
                                     data-action={`RBAC.Permissao.${modId}.${secId}.${acao.id}`}
