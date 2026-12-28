@@ -60,12 +60,13 @@ export function isPublishedIntegrationSource(repo, sha, remoteHead) {
     file === 'docs/LEGADO_MAPEAMENTO_CANONICO_RASCUNHO.md');
 }
 
-export async function packageRuntime(destination, { validation = false, fornecedorRead = false, integration = false } = {}) {
+export async function packageRuntime(destination, { validation = false, fornecedorRead = false, integration = false, accessReview = false } = {}) {
   assert.notEqual(os.hostname(), 'srv1982741', 'BUILD_ON_SHARED_VPS_FORBIDDEN');
   destination = path.resolve(destination);
   assert.ok(!destination.startsWith(repository + path.sep) && !fs.existsSync(destination), 'NEW_EXTERNAL_PACKAGE_REQUIRED');
   const sha = command('git', ['rev-parse', 'HEAD']);
   assert.ok(!fornecedorRead || validation, 'FORNECEDOR_READ_FLAG_REQUIRES_VALIDATION');
+  assert.ok(!accessReview || validation, 'ACCESS_REVIEW_FLAG_REQUIRES_VALIDATION');
   // As opções do pacote oficial são determinadas pelo commit publicado.
   const enableFornecedorRead = validation ? fornecedorRead : command('git', [
     'show', '-s', '--format=%(trailers:key=HML-Fornecedor-Read,valueonly,unfold)', sha,
@@ -93,6 +94,10 @@ export async function packageRuntime(destination, { validation = false, forneced
     for (const key of Object.keys(process.env)) if (/^(VITE_|BASE44_)/.test(key)) delete process.env[key];
     Object.assign(process.env, { VITE_ERP_BACKEND: 'http', VITE_ERP_HTTP_CLIENTE_360: 'true',
       VITE_ERP_HTTP_PRODUTO: 'true', VITE_ERP_API_SAME_ORIGIN: 'true', VITE_ERP_API_BASE_URL: '' });
+    if (accessReview) {
+      process.env.VITE_ERP_HTTP_ACCESS_MEMBERSHIPS = 'true';
+      process.env.VITE_ERP_HTTP_ACCESS_REVIEW_AI = 'true';
+    }
     if (enableFornecedorRead) process.env.VITE_ERP_HTTP_FORNECEDOR_READ = 'true';
     if (enableTabelaPrecoHttp) process.env.VITE_ERP_HTTP_TABELA_PRECO = 'true';
     const { build } = await import('vite');
@@ -116,7 +121,8 @@ export async function packageRuntime(destination, { validation = false, forneced
   fs.writeFileSync(path.join(marker, 'erp-version.json'), JSON.stringify({ sha,
     sourceState: published ? 'PUBLISHED_CLEAN' : 'UNPUBLISHED_VALIDATION', environment: 'hml',
     dataInBuild: false, apiSha: sha, webSha: sha, ...(enableFornecedorRead ? { fornecedorRead: true } : {}),
-    ...(enableTabelaPrecoHttp ? { tabelaPrecoHttp: true } : {}) }));
+    ...(enableTabelaPrecoHttp ? { tabelaPrecoHttp: true } : {}),
+    ...(accessReview ? { accessReview: true } : {}) }));
   const files = fileManifest(destination);
   assert.equal(command('git', ['status', '--porcelain']), before, 'CHECKOUT_CHANGED_DURING_PACKAGE');
   const result = { version: 1, sha, sourceState: published ? 'PUBLISHED_CLEAN' : 'UNPUBLISHED_VALIDATION',
@@ -124,6 +130,7 @@ export async function packageRuntime(destination, { validation = false, forneced
     files, bytes: files.reduce((sum, f) => sum + f.bytes, 0), filesSha256: digest(JSON.stringify(files)),
     ...(enableFornecedorRead ? { fornecedorRead: true } : {}),
     ...(enableTabelaPrecoHttp ? { tabelaPrecoHttp: true } : {}),
+    ...(accessReview ? { accessReview: true } : {}),
     databaseOrSecretsIncluded: false, migrationsExecuted: false };
   fs.writeFileSync(path.join(destination, 'manifest.json'), JSON.stringify(result));
   console.log(JSON.stringify({ sha, state: result.sourceState, files: files.length, bytes: result.bytes,
@@ -136,6 +143,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   packageRuntime(process.argv[2], {
     validation: flags.includes('--validation'),
     integration: flags.includes('--integration'),
+    accessReview: flags.includes('--access-review'),
     ...(flags.includes('--fornecedor-read') ? { fornecedorRead: true } : {}),
   }).catch(error => {
     console.error(error.message); process.exitCode = 1;

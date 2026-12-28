@@ -102,6 +102,11 @@ exigem HML com autenticação Supabase, PostgreSQL e contexto multiempresa.
 | Validar revisão por IA em HML | Configurar `OPENAI_API_KEY` pelo gerenciador de segredos e definir `OPENAI_ACCESS_REVIEW_MODEL`. Com `ENABLE_ACCESS_REVIEW_AI_HML=true`, chamar `POST /api/v1/ia/revisao-acessos` com corpo vazio e sessão que tenha leitura em Controle de Acesso e em `IA.acessos_revisao`. Usar dados sintéticos na primeira chamada. |
 | Confirmar limites da IA | Confirmar resumo e recibo `IaInvocation`. O provedor recebe apenas contagens de 30 dias. Testar recusa sem RBAC ou em empresa fora do escopo e conferir que a revisão não altera permissões. Registrar apenas SHA, ambiente e resultados sanitizados. |
 
+Para incluir a interface no ensaio local, execute o empacotador com
+`--validation --access-review` e um destino novo fora do checkout. O marcador
+`accessReview` identifica o pacote de validação. A API ainda exige a configuração
+de IA no backend e as permissões do operador.
+
 Para interromper o piloto, desative a opção correspondente. Antes de desfazer
 a migração no clone, execute o [roteiro de reversão](../server/schema-candidates/profile_identity_multiempresa_rollback.sql).
 Ele interrompe a reversão se ainda existirem vínculos ou identidades incompatíveis
