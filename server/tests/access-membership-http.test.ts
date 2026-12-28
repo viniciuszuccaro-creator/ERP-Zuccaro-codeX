@@ -336,6 +336,18 @@ test('access membership changes, history and AI review enforce company scope', a
   const lateBody = await lateResponse.json();
   assert.equal(lateBody.error.code, 'PERMISSION_DENIED');
   assert.equal(lateBody.data, undefined);
+  const reviewAudit = await pg.query(
+    `SELECT group_id, empresa_id, actor_id, action, after_data FROM audit_logs
+     WHERE entity = 'IaInvocation' AND request_id = $1 ORDER BY action`,
+    [lateBody.error.requestId],
+  );
+  assert.deepEqual(reviewAudit.rows, [['block', 'denied'], ['read', 'started']].map(([action, status]) => ({
+    group_id: group,
+    empresa_id: secondCompany,
+    actor_id: secondActor,
+    action,
+    after_data: { purpose: 'acessos_revisao', status, mode: 'suggestion_only' },
+  })));
   assert.deepEqual(observed.at(-1), observed[1]);
   assert.equal(observed.length, 5);
   suspendDuringReview = false;
