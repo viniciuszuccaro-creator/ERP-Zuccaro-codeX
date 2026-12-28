@@ -26,7 +26,7 @@ export function gerarPDFRelatorio(titulo, dados, colunas, empresa = {}) {
         <h1>${titulo}</h1>
         <div>Gerado em ${new Date().toLocaleString('pt-BR')}</div>
       </div>
-      <table>
+      <table aria-label="Dados do relatório">
         <thead>
           <tr>${colunas.map(col => `<th>${col.label}</th>`).join('')}</tr>
         </thead>

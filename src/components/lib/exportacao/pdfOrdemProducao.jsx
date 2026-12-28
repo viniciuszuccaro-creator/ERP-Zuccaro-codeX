@@ -29,17 +29,17 @@ export function gerarPDFOrdemProducao(op, empresa = {}) {
         <div>Cliente: ${op.cliente_nome} | Pedido: ${op.numero_pedido}</div>
       </div>
       <div class="info-box">
-        <strong>Data Emissão:</strong> ${new Date(op.data_emissao).toLocaleDateString('pt-BR')} | 
-        <strong>Previsão Início:</strong> ${op.data_prevista_inicio ? new Date(op.data_prevista_inicio).toLocaleDateString('pt-BR') : '-'} | 
+        <strong>Data Emissão:</strong> ${new Date(op.data_emissao).toLocaleDateString('pt-BR')} |
+        <strong>Previsão Início:</strong> ${op.data_prevista_inicio ? new Date(op.data_prevista_inicio).toLocaleDateString('pt-BR') : '-'} |
         <strong>Previsão Conclusão:</strong> ${op.data_prevista_conclusao ? new Date(op.data_prevista_conclusao).toLocaleDateString('pt-BR') : '-'}
       </div>
       <div class="info-box">
-        <strong>Setor:</strong> ${op.setor_responsavel || '-'} | 
-        <strong>Operador:</strong> ${op.operador_responsavel || '-'} | 
+        <strong>Setor:</strong> ${op.setor_responsavel || '-'} |
+        <strong>Operador:</strong> ${op.operador_responsavel || '-'} |
         <strong>Prioridade:</strong> ${op.prioridade || 'Normal'}
       </div>
       <h3 style="color: #7c3aed; margin-top: 20px;">ITENS A PRODUZIR</h3>
-      <table>
+      <table aria-label="Itens a produzir">
         <thead>
           <tr><th>Item</th><th>Tipo/Descrição</th><th>Qtd</th><th>Bitola Principal</th><th>Comprimento</th><th>Estribo</th><th>Peso (kg)</th></tr>
         </thead>

@@ -43,7 +43,7 @@ export function gerarPDFNotaFiscal(nfe, empresa = {}) {
         <div>CPF/CNPJ: ${nfe.cliente_cpf_cnpj || '-'}</div>
         ${nfe.cliente_endereco ? `<div>${nfe.cliente_endereco.logradouro}, ${nfe.cliente_endereco.numero} - ${nfe.cliente_endereco.cidade}/${nfe.cliente_endereco.estado}</div>` : ''}
       </div>
-      <table style="margin-top: 10px;">
+      <table aria-label="Itens da nota fiscal" style="margin-top: 10px;">
         <thead>
           <tr><th style="width: 40px;">Item</th><th>Descrição</th><th style="width: 60px;">NCM</th><th style="width: 50px;">Qtd</th><th style="width: 80px;">Valor Unit.</th><th style="width: 100px;">Valor Total</th></tr>
         </thead>

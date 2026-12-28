@@ -49,7 +49,7 @@ export function gerarPDFRomaneio(romaneio, entregas = [], empresa = {}) {
           <div style="font-size: 8pt; color: #64748b;">${romaneio.quantidade_volumes || 0} volumes - ${(romaneio.peso_total_kg || 0).toFixed(0)} kg</div>
         </div>
       </div>
-      <table>
+      <table aria-label="Itens do romaneio">
         <thead>
           <tr>
             <th style="width: 40px;">Seq</th><th>Cliente</th><th>Endereço</th><th>Cidade</th><th style="width: 100px;">Pedido</th><th style="width: 80px;">Volumes</th><th style="width: 120px;">Assinatura</th>

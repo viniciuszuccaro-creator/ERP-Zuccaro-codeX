@@ -79,7 +79,7 @@ export function gerarPDFPedido(pedido, empresa = {}) {
       </div>
       ${pedido.itens_revenda?.length > 0 ? `
         <h3 style="margin-top: 25px; color: #2563eb;">Itens de Revenda</h3>
-        <table>
+        <table aria-label="Itens de revenda do pedido">
           <thead><tr><th style="width: 50px;">Item</th><th>Descrição</th><th style="width: 80px;">Qtd</th><th style="width: 100px;">Valor Unit.</th><th style="width: 120px;">Valor Total</th></tr></thead>
           <tbody>
             ${pedido.itens_revenda.map((item, idx) => `<tr><td class="text-right">${idx + 1}</td><td>${item.descricao}</td><td class="text-right">${item.quantidade} ${item.unidade || 'UN'}</td><td class="text-right">R$ ${item.preco_unitario.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</td><td class="text-right">R$ ${item.valor_item.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</td></tr>`).join('')}
@@ -88,7 +88,7 @@ export function gerarPDFPedido(pedido, empresa = {}) {
       ` : ''}
       ${pedido.itens_producao?.length > 0 ? `
         <h3 style="margin-top: 25px; color: #2563eb;">Itens de Produção</h3>
-        <table>
+        <table aria-label="Itens de produção do pedido">
           <thead><tr><th style="width: 50px;">Item</th><th>Descrição</th><th style="width: 80px;">Qtd</th><th style="width: 100px;">Peso (kg)</th><th style="width: 120px;">Valor Total</th></tr></thead>
           <tbody>
             ${pedido.itens_producao.map((item, idx) => `<tr><td class="text-right">${idx + 1}</td><td>${item.tipo_peca} - ${item.identificador || ''}<br/><small>${item.comprimento || 0}cm x ${item.largura || 0}cm - Bitola: ${item.ferro_principal_bitola || '-'}</small></td><td class="text-right">${item.quantidade}</td><td class="text-right">${(item.peso_total_kg || 0).toFixed(2)}</td><td class="text-right">R$ ${(item.preco_venda_total || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</td></tr>`).join('')}
