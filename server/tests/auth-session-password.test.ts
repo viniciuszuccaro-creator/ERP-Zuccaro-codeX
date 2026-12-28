@@ -206,5 +206,9 @@ test('tenant session: company admin A, group owner A/B, inactive and cross-group
     await db.query("UPDATE empresas SET status='Inativa' WHERE id=$1",[b]);
     assert.deepEqual((await session()).profiles[0].empresas.map(e=>e.id),[a]);
     assert.equal((await access(b)).code,'ACTOR_SCOPE_DENIED');
+    for (const companyId of [b, c]) {
+      await db.query('UPDATE profiles SET empresa_id=$1 WHERE id=$2', [companyId, actor]);
+      await assert.rejects(session(), (error: any) => error?.statusCode === 403);
+    }
   } finally {await db.close();}
 });
