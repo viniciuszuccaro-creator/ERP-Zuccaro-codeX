@@ -108,7 +108,7 @@ export default function DashboardPropagacaoMonitor() {
         </CardHeader>
         <CardContent className="space-y-2 max-h-96 overflow-y-auto">
           {propagacoes.length === 0 ? (
-            <p className="text-sm text-slate-500 text-center py-4">Nenhuma sincronização registrada</p>
+            <p role="status" aria-live="polite" className="text-sm text-slate-500 text-center py-4">Nenhuma sincronização registrada</p>
           ) : (
             propagacoes.map((p, i) => (
               <div key={i} className="p-3 bg-slate-50 rounded border border-slate-200 text-sm space-y-1">
