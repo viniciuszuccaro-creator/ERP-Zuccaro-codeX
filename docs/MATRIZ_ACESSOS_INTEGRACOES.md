@@ -105,7 +105,11 @@ exigem HML com autenticação Supabase, PostgreSQL e contexto multiempresa.
 Para incluir a interface no ensaio local, execute o empacotador com
 `--validation --access-review` e um destino novo fora do checkout. O marcador
 `accessReview` identifica o pacote de validação. A API ainda exige a configuração
-de IA no backend e as permissões do operador.
+de IA no backend e as permissões do operador. No inicializador restrito da VPS,
+configure `accessReview` com `apiKey` e `model` no JSON privado da HML, legível
+apenas pelo proprietário. O inicializador confere o SHA do pacote e limita
+a conexão do adaptador a `POST https://api.openai.com/v1/responses`, com
+redirecionamentos bloqueados. Omitir `accessReview` mantém a integração desligada.
 
 Para interromper o piloto, desative a opção correspondente. Antes de desfazer
 a migração no clone, execute o [roteiro de reversão](../server/schema-candidates/profile_identity_multiempresa_rollback.sql).

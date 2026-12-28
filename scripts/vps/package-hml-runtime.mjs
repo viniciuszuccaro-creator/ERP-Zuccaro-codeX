@@ -113,6 +113,7 @@ export async function packageRuntime(destination, { validation = false, forneced
   fs.copyFileSync(path.join(repository, 'server/package.json'), path.join(api, 'package.json'));
   fs.copyFileSync(path.join(repository, 'scripts/vps/hml-bootstrap.mjs'), path.join(api, 'hml-bootstrap.mjs'));
   if (enableFornecedorRead) fs.writeFileSync(path.join(api, 'fornecedor-read.json'), JSON.stringify({ sha }));
+  if (accessReview) fs.writeFileSync(path.join(api, 'access-review.json'), JSON.stringify({ sha, validation: true }));
   for (const dependency of dependencies) {
     fs.cpSync(dependency.folder, path.join(api, dependency.key), { recursive: true });
   }

@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { execFileSync } from 'node:child_process';
-import { readPackagedFornecedorMode } from '../scripts/vps/hml-bootstrap.mjs';
+import { readPackagedAccessReviewMode, readPackagedFornecedorMode } from '../scripts/vps/hml-bootstrap.mjs';
 import { fileManifest, isPublishedIntegrationSource, packageRuntime, runtimeDependencies } from '../scripts/vps/package-hml-runtime.mjs';
 
 function temporary(fn) {
@@ -92,4 +92,15 @@ test('exact published source survives receipt commits but rejects later runtime 
   git('commit', '-qm', 'runtime renamed to receipt');
   assert.equal(isPublishedIntegrationSource(root, source, git('rev-parse', 'HEAD')), false);
 
+}));
+
+test('HML access review requires a validation marker for the running release', () => temporary(root => {
+  const sha = 'a'.repeat(40);
+  const marker = path.join(root, 'access-review.json');
+  assert.equal(readPackagedAccessReviewMode(root, sha), false);
+  fs.writeFileSync(marker, JSON.stringify({ sha, validation: true }));
+  assert.equal(readPackagedAccessReviewMode(root, sha), true);
+  assert.throws(() => readPackagedAccessReviewMode(root, 'b'.repeat(40)), /HML_ACCESS_REVIEW_RELEASE_MISMATCH/);
+  fs.writeFileSync(marker, JSON.stringify({ sha, validation: false }));
+  assert.throws(() => readPackagedAccessReviewMode(root, sha), /HML_ACCESS_REVIEW_RELEASE_MISMATCH/);
 }));
