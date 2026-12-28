@@ -10,11 +10,20 @@ no repositório.
 | --- | --- |
 | `inspect()` | Lê a identidade efetiva do host, os SHA-256 dos artefatos, os marcadores servidos, a prontidão do banco e os aliases reais de API e web. O cálculo de capacidade usa os volumes efetivos do staging, da extração e do retorno conforme a #958. Esta operação é somente leitura. |
 | `inspectIdentity()` | Lê a identidade efetiva da VPS TESTE por meio de uma fonte administrativa local vinculada ao host. Precisa funcionar com a API, a web e suas sondas indisponíveis. Nunca derive a identidade do valor esperado do plano. O retorno recusa identidade divergente antes de restaurar qualquer serviço. |
+| `inspectArtifacts()` | Confere os artefatos locais e retorna os SHA-256 do candidato e do retorno. O retorno explícito exige que esta operação funcione com as sondas e os contêineres indisponíveis. |
+| `prepareRollback()` | Confere os dois comandos de restauração sob a trava, antes de qualquer alteração em API ou web. |
 | `withLock(run)` | Mantém a trava exclusiva de publicação do host durante a verificação, a troca e eventual retorno. Libera a trava em caso de sucesso ou erro. |
 | `restorationReceipt()` | Lê o recibo do HD para o backup designado. Confere procedência pelo canal autorizado, identidade da janela, SHA-256 do backup e prova da restauração em destino isolado. |
 | `rollbackReceipt()` | Lê o recibo do ensaio operacional no destino autorizado. Confere o par, os hashes, API e web na versão de retorno, os aliases e as respostas de saúde e prontidão. |
 | `activate(service, sha, aliases)` | Ativa somente o serviço indicado com o artefato já conferido. Conserva os aliases daquele serviço. |
 | `restore(service, sha, aliases)` | Recupera o serviço indicado a partir do retorno conferido. Pode ser chamado após falha parcial ou após a outra recuperação falhar. |
+
+No retorno explícito, o executor confere identidade, artefatos e comandos
+antes de consultar o runtime. Se a consulta inicial estiver indisponível,
+usa os aliases aprovados no plano. Se a consulta retornar marcadores
+inválidos, aliases ausentes ou revisão fora da janela, interrompe a
+operação. O retorno só é confirmado após conferir a revisão servida pelos
+dois serviços, os aliases, a saúde e a prontidão do banco.
 
 Carregue o plano e os recibos pela via privada aprovada. Para a janela vigente,
 o plano vincula o destino TESTE, o candidato `aabbdf09`, o retorno
