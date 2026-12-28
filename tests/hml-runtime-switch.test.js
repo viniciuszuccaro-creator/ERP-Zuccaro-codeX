@@ -83,6 +83,17 @@ for (const failure of ['api', 'web', 'health']) {
   });
 }
 
+test('recibo do ensaio exige listas de aliases e reserva erp-api à API', async () => {
+  for (const web of ['erp-web web-local', ['erp-web', 'web-local', 'erp-api']]) {
+    const { plan, actions, host } = fixture();
+    const receipt = await host.rollbackReceipt();
+    host.rollbackReceipt = async () => ({ ...receipt, aliases: { ...receipt.aliases, web } });
+
+    await assert.rejects(executeRuntimeSwitch('switch', plan, host), /HML_REHEARSAL_REQUIRED/);
+    assert.deepEqual(actions, []);
+  }
+});
+
 test('troca e retorno explícito preservam aliases e marcadores', async () => {
   const { plan, observed, host } = fixture();
   assert.equal((await executeRuntimeSwitch('switch', plan, host)).sha, plan.candidateSha);

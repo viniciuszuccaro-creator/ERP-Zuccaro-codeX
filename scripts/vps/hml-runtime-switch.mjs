@@ -114,7 +114,9 @@ export async function executeRuntimeSwitch(operation, plan, host) {
       rehearsal.rollbackDigest === plan.rollbackDigest &&
       rehearsal.apiSha === baseline && rehearsal.webSha === baseline &&
       rehearsal.healthOk === true && rehearsal.databaseOk === true &&
-      services.every(service => aliases[service].every(alias => rehearsal.aliases?.[service]?.includes(alias))), 'HML_REHEARSAL_REQUIRED');
+      services.every(service => Array.isArray(rehearsal.aliases?.[service]) &&
+        aliases[service].every(alias => rehearsal.aliases[service].includes(alias))) &&
+      !rehearsal.aliases.web.includes('erp-api'), 'HML_REHEARSAL_REQUIRED');
 
     await host.prepareSwitch?.();
     try {
