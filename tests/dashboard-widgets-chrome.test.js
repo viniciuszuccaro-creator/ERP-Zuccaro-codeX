@@ -139,7 +139,7 @@ test('dashboard widgets (IAInsights, MetasProgress, MultiempresaStatus, ERPHealt
   assert.match(dom, /R\$(?:&nbsp;|\s)*8\.900,50/);
 });
 
-test('falha no carregamento do mapa preserva os demais painéis do Dashboard', async () => {
+test('ErrorBoundary local preserva os demais painéis quando o carregamento e a auditoria falham', async () => {
   const dom = await renderInChrome(`
     import React, { lazy, Suspense } from 'react';
     import { createRoot } from 'react-dom/client';

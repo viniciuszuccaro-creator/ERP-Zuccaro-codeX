@@ -53,7 +53,7 @@ const PainelOperacoes3D = React.lazy(() => import("../components/dashboard/Paine
 const GamificacaoOperacoes = React.lazy(() => import("../components/dashboard/GamificacaoOperacoes"));
 const DashboardTempoReal = React.lazy(() => import('../components/dashboard/DashboardTempoReal'));
 const DashboardOperacionalBI = React.lazy(() => import("@/components/dashboard/DashboardOperacionalBI"));
-const MapaTempoReal = React.lazy(() => import("@/components/expedicao/MapaTempoReal"));
+import MapaTempoReal from "@/components/expedicao/MapaTempoReal";
 const DashboardPerformance = React.lazy(() => import("@/components/sistema/DashboardPerformance"));
 import { Tabs, TabsContent } from '@/components/ui/tabs';
 import DashboardTabsNav from "@/components/dashboard/DashboardTabsNav";
@@ -1169,11 +1169,9 @@ export default function Dashboard({ aggregateOverride = null } = {}) {
             <ProtectedSection module="Expedição" action="ver" hideInstead>
               <Card className="bg-white/80 backdrop-blur-sm rounded-md shadow-sm">
                 <CardContent>
-                  <ErrorBoundary fallback={<p role="status" className="p-3 text-sm text-slate-600">Mapa em tempo real indisponível. Recarregue a página para tentar novamente.</p>}>
-                    <Suspense fallback={<div className="h-40 rounded-md bg-slate-100 animate-pulse" />}>
-                      <MapaTempoReal />
-                    </Suspense>
-                  </ErrorBoundary>
+                  <Suspense fallback={<div className="h-40 rounded-md bg-slate-100 animate-pulse" />}>
+                    <MapaTempoReal />
+                  </Suspense>
                 </CardContent>
               </Card>
             </ProtectedSection>
