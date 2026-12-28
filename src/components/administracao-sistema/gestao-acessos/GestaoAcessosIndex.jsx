@@ -316,7 +316,7 @@ export default function GestaoAcessosIndex() {
               <section className="space-y-3 p-3">
                 <h3 className="font-semibold">Vínculos de acesso</h3>
                 {!podeConsultarVinculos && <p>Selecione um contexto com sessão ativa.</p>}
-                {podeConsultarVinculos && vinculos.isLoading && <p>Carregando vínculos…</p>}
+                {podeConsultarVinculos && vinculos.isLoading && <p role="status">Carregando vínculos…</p>}
                 {podeConsultarVinculos && vinculos.isError && <p role="alert">Não foi possível consultar os vínculos neste contexto.</p>}
                 {podeConsultarVinculos && vinculos.isSuccess && (
                   <>
@@ -325,7 +325,7 @@ export default function GestaoAcessosIndex() {
                         {resumoVinculos.ativos} ativos · {resumoVinculos.inativos} inativos
                       </p>
                     )}
-                    {!vinculos.data.pages[0].data.length && <p>Nenhum vínculo encontrado.</p>}
+                    {!vinculos.data.pages[0].data.length && <p role="status">Nenhum vínculo encontrado.</p>}
                     <ul className="divide-y">
                       {vinculos.data.pages.flatMap((page) => page.data).map((vinculo) => (
                         <li key={`${groupId}:${empresaId ?? "grupo"}:${actorId}:${vinculo.id}`} className="py-2 text-sm">
@@ -382,7 +382,7 @@ export default function GestaoAcessosIndex() {
               <section className="space-y-3 p-3">
                 <h3 className="font-semibold">Resumo de vínculos de acesso</h3>
                 {!podeConsultarVinculos && <p>Selecione um contexto com sessão ativa.</p>}
-                {podeConsultarVinculos && vinculos.isLoading && <p>Carregando resumo…</p>}
+                {podeConsultarVinculos && vinculos.isLoading && <p role="status">Carregando resumo…</p>}
                 {podeConsultarVinculos && vinculos.isError && (
                   <p role="alert">Não foi possível consultar o resumo neste contexto.</p>
                 )}
