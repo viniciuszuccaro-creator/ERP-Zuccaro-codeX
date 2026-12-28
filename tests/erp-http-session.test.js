@@ -1420,6 +1420,24 @@ test('switch and refresh select a company-specific profile over a group profile'
   assert.deepEqual(refreshed.permissoes, companyProfile.permissoes);
 
   const empresaA = { ...empresa, id: EMPRESA_A, razao_social: 'A' };
+  const groupWithBoth = { ...groupProfile, empresas: [empresaA, empresa] };
+  const revalidatedProfiles = [groupWithBoth, companyProfile];
+  const companyUser = buildHttpSessionUser({ ...refreshed, profiles: revalidatedProfiles });
+  assert.equal(companyUser.pode_operar_em_grupo, true);
+  assert.deepEqual(companyUser.empresas_vinculadas.map(e => e.empresa_id), [EMPRESA_B]);
+  assert.deepEqual(companyUser.empresas_para_troca.map(e => e.id).sort(), [EMPRESA_A, EMPRESA_B].sort());
+  assert.throws(() => switchErpHttpSessionEmpresa({
+    empresaId: null, profiles: [companyProfile], storage,
+  }), /sem autorização/);
+  const backToGroup = switchErpHttpSessionEmpresa({ empresaId: null, profiles: revalidatedProfiles, storage });
+  assert.equal(backToGroup.actorId, ACTOR);
+  assert.equal(backToGroup.profileEmpresaId, null);
+  assert.equal(backToGroup.scopeType, 'grupo');
+  switchErpHttpSessionEmpresa({ empresaId: EMPRESA_B, profiles: revalidatedProfiles, storage });
+  const directToA = switchErpHttpSessionEmpresa({ empresaId: EMPRESA_A, profiles: revalidatedProfiles, storage });
+  assert.equal(directToA.actorId, ACTOR);
+  assert.equal(directToA.empresaId, EMPRESA_A);
+
   const profileA = { ...companyProfile, id: ACTOR, empresa_id: EMPRESA_A, empresas: [empresaA] };
   const verifiedUser = buildHttpSessionUser({
     ...refreshed, actorId: ACTOR, empresaId: EMPRESA_A, profileEmpresaId: EMPRESA_A,

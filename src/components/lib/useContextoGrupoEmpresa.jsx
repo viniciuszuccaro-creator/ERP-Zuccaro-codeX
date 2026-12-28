@@ -163,7 +163,7 @@ export function useContextoGrupoEmpresa() {
         if (!serverUser?.pode_operar_em_grupo || session.groupId !== grupoId) {
           throw new Error('Grupo não autorizado para este perfil');
         }
-        switchErpHttpSessionEmpresa({ empresaId: null });
+        switchErpHttpSessionEmpresa({ empresaId: null, profiles: session.profiles });
         return { id: grupoId, nome_do_grupo: session.groupName, status: 'Ativo' };
       }
       const grupos = await base44.entities.GrupoEmpresarial.filter({ id: grupoId });
@@ -229,6 +229,8 @@ export function useContextoGrupoEmpresa() {
           }
           const empresa = session.empresas?.find(e => e.id === empresaId)
             ?? session.profiles?.find(p => p.group_id === session.groupId && p.empresa_id === empresaId)
+              ?.empresas?.find(e => e.id === empresaId)
+            ?? session.profiles?.find(p => p.group_id === session.groupId && p.empresa_id === null)
               ?.empresas?.find(e => e.id === empresaId);
           if (!empresa) throw new Error('Empresa selecionada nao consta nas autorizacoes atuais deste perfil.');
           if (empresa.group_id !== session.groupId || empresa.status !== 'Ativa') {
