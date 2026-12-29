@@ -236,7 +236,12 @@ export function browserFormBoundaryRemainder(file,source){
     for(const field of fields[file])source=replace(source,`formErrorMessage(errors.${field}.message)`,`errors.${field}.message`);
   }
   if(file==='src/components/sistema/ConfigGlobal.jsx')source=replace(source,'const [savingField, setSavingField] = useState(/** @returns {Record<string, boolean>} */ () => ({}));','const [savingField, setSavingField] = useState({});');
-  if(file==='src/components/lib/WindowManager.jsx')source=replace(source,'const WindowContext = createContext(undefined);','const WindowContext = createContext();');
+  if(file==='src/components/lib/WindowManager.jsx'){
+    source=replace(source,"const WindowContext = createContext(undefined);","const WindowContext = createContext();");
+    source=replace(source,"  // Maximizar/Restaurar janela","  // Restaurar janela minimizada\n  const restoreWindow = useCallback((windowId) => {\n    setWindows(prev => prev.map(w => \n      w.id === windowId ? { ...w, isMinimized: false } : w\n    ));\n    setActiveWindowId(windowId);\n  }, []);\n\n  // Maximizar/Restaurar janela");
+    source=replace(source,"      const width = Math.min(requestedW, viewportW, Math.max(480, viewportW - 24));\n      const height = Math.min(requestedH, viewportH, Math.max(320, viewportH - 24));","      const width = Math.min(requestedW, Math.max(480, viewportW - 24));\n      const height = Math.min(requestedH, Math.max(320, viewportH - 24));");
+    source=replace(source,"    restoreWindow: bringToFront,","    restoreWindow,");
+  }
   if(file==='src/lib/AuthContext.jsx')source=replace(source,'const AuthContext = createContext(undefined);','const AuthContext = createContext();');
   return source;
 }
