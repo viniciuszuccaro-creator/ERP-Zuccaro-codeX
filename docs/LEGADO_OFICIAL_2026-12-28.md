@@ -49,6 +49,20 @@ Inventário e comprovação da restauração na [issue #1146](https://github.com
 | TEMP | 38 | 37 | 1 | 0 | 1 |
 | **Total** | **4.655** | **4.054** | **601** | **16** | **585** |
 
+## Área de trabalho local, homologação na VPS
+
+O ERP e o PostgreSQL de homologação permanecem na **VPS TESTE**. A extração, a análise e as cópias de trabalho do legado passam para o computador local depois de validadas. A fonte continua sendo exclusivamente o backup de 28/12/2026.
+
+| Etapa | Evidência necessária para avançar |
+| --- | --- |
+| Preparar o computador local | Confirmar o SHA-256 da cópia oficial e capacidade. Preparar ambiente isolado com SQL Server autorizado para anexar cópias e ferramentas PostgreSQL compatíveis com o dump de recuperação. |
+| Preservar evidências | Guardar o inventário, manifestos, exportações privadas, o dump de recuperação da homologação, os recibos e as chaves de conciliação em cópia cifrada. Conferir integridade e acesso. Registrar o caminho no localizador privado. |
+| Validar a retomada local | Extrair cópias do arquivo oficial e validar a leitura de EMP03 e EXETPS em modo somente leitura. Conferir as contagens de 777 e 990 tabelas e repetir a conferência por código de cliente, fornecedor e material. Validar a restauração do dump em instância isolada compatível. |
+| Transferir a área do legado | Depois do aceite local, verificar contêineres, montagens e outras dependências na VPS. Desativar apenas a área de trabalho isolada do legado e medir o espaço recuperado. Preservar o ERP, seu PostgreSQL, a cópia oficial e o ponto de recuperação. |
+| Voltar ao trabalho | Sincronizar o repositório, consultar o quadro de retomada e abrir o localizador privado. Ler o último recibo e confirmar a origem, o ambiente ativo, a localização do pacote, a evidência de validação e o próximo lote. |
+
+O dump da VPS TESTE já foi restaurado em ensaio isolado na própria VPS. A verificação local independente é a próxima evidência. Os dados brutos e as diferenças por registro ficam no armazenamento autorizado. O repositório recebe procedimentos, estado e contagens agregadas. Se o pacote local usar proteção vinculada ao perfil Windows, mantenha uma rota de recuperação autorizada para outro computador antes de desativar a área da VPS.
+
 ## Lotes de entrada no ERP
 
 Preservar as 601 tabelas com dados no acervo consultável do legado, com acesso por grupo e empresa. As 16 tabelas com destino identificado entram primeiro na conferência de carga. As 585 restantes entram no ERP operacional conforme o mapeamento de campos, chaves, vínculos e regras de negócio for validado. Usar a fila por volume como critério de desempate entre tabelas com dependências já atendidas. EXETPS, EMP03 e EMP01 concentram 508 das 585 decisões.

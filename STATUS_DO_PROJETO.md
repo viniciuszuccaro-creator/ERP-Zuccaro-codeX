@@ -1,5 +1,9 @@
 # Histórico do projeto
 
+## Capacidade da VPS TESTE e retomada local do legado
+
+A partição principal chegou a 98%, com cerca de 2,7 GB livres. O proprietário aprovou manter o ERP de homologação na VPS e preparar a área de trabalho do legado em disco local. O original local de 28/12/2026 foi conferido por tamanho e SHA-256. O [procedimento de retomada local](docs/LEGADO_OFICIAL_2026-12-28.md#área-de-trabalho-local-homologação-na-vps) define a cópia cifrada, a restauração isolada e as evidências antes de liberar espaço na VPS. Alteração documental verificada com `git diff --check`.
+
 ## Fonte oficial do ERP legado e plano de transferência
 
 Por decisão do proprietário, o backup de 28/12/2026 é a única fonte autorizada para a migração. Inventário concluído na VPS TESTE com 1.377 arquivos e 4.655 tabelas em nove bases. Consulte a [fonte oficial e plano de transferência](docs/LEGADO_OFICIAL_2026-12-28.md), inclusive para retomar em outro computador. [Evidência na issue #1146](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/issues/1146#issuecomment-8195015913). Alteração documental validada com `git diff --check`.
