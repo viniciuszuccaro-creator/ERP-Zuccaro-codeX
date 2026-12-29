@@ -89,12 +89,12 @@ export default function PainelGovernanca({ empresaId, grupoId }) {
   // KPIs de Governança
   const loginsHoje = auditoriaAcessos.filter(a => 
     a.tipo_acao === 'Login' && 
-    a.sucesso &&
+    a.sucesso === true &&
     new Date(a.data_hora).toDateString() === new Date().toDateString()
   ).length;
 
   const tentativasFalhas = auditoriaAcessos.filter(a => 
-    !a.sucesso &&
+    a.sucesso === false &&
     new Date(a.data_hora).toDateString() === new Date().toDateString()
   ).length;
 
@@ -102,7 +102,7 @@ export default function PainelGovernanca({ empresaId, grupoId }) {
     a.nivel_risco === 'Alto' || a.nivel_risco === 'Crítico'
   ).length;
 
-  const alertasIA = auditoriaGlobal.filter(a => a.alerta_ia_gerado).length;
+  const alertasIA = auditoriaGlobal.filter(a => a.alerta_ia_gerado === true).length;
 
   return (
     <div className="space-y-6">
@@ -157,7 +157,7 @@ export default function PainelGovernanca({ empresaId, grupoId }) {
         </Card>
       </div>
 
-      {/* Configuração de Governança */}
+      {!governanca && <p role="status">Nenhuma política de governança registrada neste contexto.</p>}
       {governanca && (
         <Card>
           <CardHeader className="bg-blue-50 border-b">
@@ -167,7 +167,7 @@ export default function PainelGovernanca({ empresaId, grupoId }) {
             </CardTitle>
           </CardHeader>
           <CardContent className="p-6">
-            <div className="grid grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
               <div>
                 <p className="text-sm text-slate-600">Nível de Conformidade</p>
                 <Badge className="mt-1 bg-blue-600">
@@ -177,25 +177,27 @@ export default function PainelGovernanca({ empresaId, grupoId }) {
               <div>
                 <p className="text-sm text-slate-600">Auditoria Automática</p>
                 <Badge className={governanca.auditoria_automatica ? 'bg-green-600' : 'bg-slate-600'}>
-                  {governanca.auditoria_automatica ? 'Ativa' : 'Inativa'}
+                  {governanca.auditoria_automatica === true ? 'Habilitada na política' : governanca.auditoria_automatica === false ? 'Desabilitada na política' : 'Não informada'}
                 </Badge>
               </div>
               <div>
                 <p className="text-sm text-slate-600">IA de Segurança</p>
                 <Badge className={governanca.ia_seguranca_ativa ? 'bg-purple-600' : 'bg-slate-600'}>
-                  {governanca.ia_seguranca_ativa ? 'Ativa' : 'Inativa'}
+                  {governanca.ia_seguranca_ativa === true ? 'Habilitada na política' : governanca.ia_seguranca_ativa === false ? 'Desabilitada na política' : 'Não informada'}
                 </Badge>
               </div>
               <div>
                 <p className="text-sm text-slate-600">Backup Automático</p>
                 <p className="font-semibold text-slate-900">
-                  {governanca.backup_automatico ? `A cada ${governanca.backup_periodo_dias} dia(s)` : 'Desativado'}
+                  {governanca.backup_automatico === true
+                    ? (governanca.backup_periodo_dias == null ? 'Período não informado' : `A cada ${governanca.backup_periodo_dias} dia(s)`)
+                    : governanca.backup_automatico === false ? 'Desativado na política' : 'Não informado'}
                 </p>
               </div>
               <div>
                 <p className="text-sm text-slate-600">Retenção de Logs</p>
                 <p className="font-semibold text-slate-900">
-                  {governanca.retencao_logs_dias} dias
+                  {governanca.retencao_logs_dias == null ? "Não informada" : `${governanca.retencao_logs_dias} dias`}
                 </p>
               </div>
               <div>
@@ -256,8 +258,8 @@ export default function PainelGovernanca({ empresaId, grupoId }) {
                         {log.entidade_afetada || '-'}
                       </TableCell>
                       <TableCell>
-                        <Badge variant={log.sucesso ? 'default' : 'destructive'} className="text-xs">
-                          {log.sucesso ? 'Sucesso' : 'Falha'}
+                        <Badge variant={log.sucesso === true ? 'default' : log.sucesso === false ? 'destructive' : 'outline'} className="text-xs">
+                          {log.sucesso === true ? 'Sucesso' : log.sucesso === false ? 'Falha' : 'Sem resultado'}
                         </Badge>
                       </TableCell>
                       <TableCell>
@@ -314,8 +316,8 @@ export default function PainelGovernanca({ empresaId, grupoId }) {
                         {acesso.dispositivo_tipo}
                       </TableCell>
                       <TableCell>
-                        <Badge variant={acesso.sucesso ? 'default' : 'destructive'} className="text-xs">
-                          {acesso.sucesso ? 'Sucesso' : 'Falha'}
+                        <Badge variant={acesso.sucesso === true ? 'default' : acesso.sucesso === false ? 'destructive' : 'outline'} className="text-xs">
+                          {acesso.sucesso === true ? 'Sucesso' : acesso.sucesso === false ? 'Falha' : 'Sem resultado'}
                         </Badge>
                       </TableCell>
                     </TableRow>

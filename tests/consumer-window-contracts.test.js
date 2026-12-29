@@ -14,7 +14,7 @@ const read=file=>fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n');
 const hashes={
  'src/components/sistema/ConfigCenter.jsx':'cd2c7836440164434ad5d8c325907dc177ce51cda3d308cdefd1779531941d45',
  'src/components/administracao-sistema/configuracoes-gerais/IAPanel.jsx':'57862b5edd396dc889aba28d80aed5bb487e22d3be62704c85a30c33fb4fafcb',
- 'src/components/governanca/PainelGovernanca.jsx':'ed6c6885b69e9280f8febeec61c9a86b411bfaebd61831351ea2403b474f0166',
+ 'src/components/governanca/PainelGovernanca.jsx':'10641e8a6aa9611758d09f1ef86de0a308fd9d28f833e491f31e65dc19ccf565',
  'src/components/integracoes/TesteGoogleMaps.jsx':'f1724c7be971b0051efdf10330c155a827c28a4fd7eb3fb5afebecd1e3ceb0d6',
  'src/components/financeiro/contas-receber/TabelaReceber.jsx':'08ed6638cff8e41c858ffea4dec28ede0c4d6e0dbbb40a42252636556afee4a3',
  'src/components/cadastros/openCadastroWindow.js':'453624c5a33c0e3d0e8017a854cd41ddd6ae0a792d18928b98b9b4698c6ee5db',
