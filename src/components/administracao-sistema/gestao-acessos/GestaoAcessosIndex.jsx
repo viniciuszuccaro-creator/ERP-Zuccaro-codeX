@@ -1,3 +1,4 @@
+import { loadScopedAccessProfiles } from "@/components/sistema/central-perfis-acesso/loadScopedAccessProfiles";
 import React, { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
@@ -16,7 +17,6 @@ import { accessMembershipApi } from "@/api/accessMembershipHttp";
 import { HTTP_CONTEXT_CHANGED, readErpHttpSession } from "@/api/erpHttpSession";
 import { resolveErpBackendMode } from "@/api/runtimeBackend";
 import { Button } from "@/components/ui/button";
-import { perfilNoEscopo } from "@/components/sistema/central-perfis-acesso/rbacScopeUtils";
 import { isUserInAccessScope, normalizeEmpresaIds } from "./accessScope";
 import SoDChecker from "@/components/administracao-sistema/gestao-acessos/SoDChecker";
 import UsuariosTab from "@/components/administracao-sistema/gestao-acessos/UsuariosTab";
@@ -38,13 +38,6 @@ export default function GestaoAcessosIndex() {
   const scopeKey = [user?.id ?? null, contexto, groupId, contexto === 'grupo' ? null : empresaAtual?.id ?? null];
   const contextoValido = Boolean(user?.id && escopoValido && !carregandoContexto && !carregandoPermissoes);
   const podeConsultarLegado = podeVer && contextoValido && Boolean(user?.id);
-  const registroNoEscopo = (perfil) => perfilNoEscopo({
-    perfil,
-    contexto,
-    grupoAtivoId: groupId,
-    empresaAtivaId: empresaAtual?.id,
-    empresasGrupoIds: empresasDoGrupo.map((empresa) => empresa.id).filter(Boolean),
-  });
 
   const vinculosViaApi = resolveErpBackendMode() === 'http'
     && import.meta.env.VITE_ERP_HTTP_ACCESS_MEMBERSHIPS === 'true';
@@ -166,24 +159,12 @@ export default function GestaoAcessosIndex() {
   // Hooks SEMPRE antes de qualquer return condicional
   const consultaPerfis = useQuery({
     queryKey: ['perfis-acesso', scopeKey],
-    queryFn: async () => {
-      const scoped = await filterInContext('PerfilAcesso', {}, '-updated_date', 500);
-      if (scoped.length) return scoped.filter(registroNoEscopo);
-      const rows = await base44.entities.PerfilAcesso.list('-updated_date', 500);
-      const filtrados = rows.filter(registroNoEscopo);
-      void auditarGestaoAcessos({
-        acao: 'Fallback consulta perfis RBAC',
-        descricao: 'Consulta de perfis usou fallback direto e filtragem de escopo no cliente.',
-        dadosNovos: {
-          total_bruto: rows.length,
-          total_no_escopo: filtrados.length,
-          motivo: 'filterInContext_sem_resultado',
-        },
-        sucesso: true,
-        tipo: 'seguranca',
-      });
-      return filtrados;
-    },
+    queryFn: () => loadScopedAccessProfiles({
+      contexto,
+      grupoAtivoId: groupId,
+      empresaAtivaId: empresaAtual?.id,
+      empresasGrupoIds: empresasDoGrupo.map(empresa => empresa.id).filter(Boolean),
+    }),
     enabled: !vinculosViaApi && podeConsultarLegado,
   });
   const consultaUsuarios = useQuery({

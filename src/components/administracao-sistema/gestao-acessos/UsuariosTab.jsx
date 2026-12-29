@@ -1,3 +1,4 @@
+import { loadScopedAccessProfiles } from "@/components/sistema/central-perfis-acesso/loadScopedAccessProfiles";
 import React, { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
@@ -12,7 +13,6 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Search, UserCog, Mail, Shield, Building2 } from "lucide-react";
 import GestaoUsuariosAvancada from "@/components/sistema/GestaoUsuariosAvancada";
 import usePermissions from "@/components/lib/usePermissions";
-import { perfilNoEscopo } from "@/components/sistema/central-perfis-acesso/rbacScopeUtils";
 import { isUserInAccessScope } from "./accessScope";
 import { toast } from "sonner";
 
@@ -44,13 +44,6 @@ export default function UsuariosTab() {
     contexto_valido: contextoValido,
     empresas_grupo_ids: contexto === "grupo" ? empresasDoGrupo.map((empresa) => empresa.id).filter(Boolean) : [],
     ...extras
-  });
-  const registroNoEscopo = (perfil) => perfilNoEscopo({
-    perfil,
-    contexto,
-    grupoAtivoId: grupoAtivoId,
-    empresaAtivaId: empresaAtual?.id,
-    empresasGrupoIds: empresasDoGrupo.map((empresa) => empresa.id).filter(Boolean),
   });
 
   const auditarUsuario = async ({ acao, descricao, dadosNovos, sucesso = true }) => {
@@ -89,12 +82,12 @@ export default function UsuariosTab() {
 
   const { data: perfis = [] } = useQuery({
     queryKey: ["perfis-acesso", scopeKey, "seletor"],
-    queryFn: async () => {
-      const scoped = contextoValido ? await filterInContext("PerfilAcesso", {}, "-updated_date", 500) : [];
-      if (scoped.length) return scoped.filter(registroNoEscopo);
-      const rows = await base44.entities.PerfilAcesso.list("-updated_date", 500);
-      return rows.filter(registroNoEscopo);
-    },
+    queryFn: () => loadScopedAccessProfiles({
+      contexto,
+      grupoAtivoId: grupoAtivoId,
+      empresaAtivaId: empresaAtual?.id,
+      empresasGrupoIds: empresasDoGrupo.map(empresa => empresa.id).filter(Boolean),
+    }),
     enabled: podeConsultar,
   });
 

@@ -1,3 +1,4 @@
+import { loadScopedAccessProfiles } from "@/components/sistema/central-perfis-acesso/loadScopedAccessProfiles";
 import React, { useState, useMemo } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -34,7 +35,6 @@ import {
   filterPerfisByBusca,
   normalizeEmpresaIds,
   normalizeSetoresPerfil,
-  perfilNoEscopo,
   PERFIL_FORM_DEFAULT,
   toggleGlobalPermissoesState,
   toggleModuloPermissoesState,
@@ -83,30 +83,7 @@ export default function CentralPerfisAcesso() {
 
   const { data: perfis = [], isPending: perfisPendentes, isError: erroPerfis, refetch: recarregarPerfis } = useQuery({
     queryKey: ['perfis-acesso', scopeKey],
-    queryFn: async () => {
-      const scoped = contextoValido ? await filterInContext('PerfilAcesso', {}, '-updated_date', 500) : [];
-      const noEscopo = (perfil) => perfilNoEscopo({
-        perfil,
-        contexto,
-        grupoAtivoId,
-        empresaAtivaId,
-        empresasGrupoIds,
-      });
-      if (scoped.length) return scoped.filter(noEscopo);
-      const rows = await base44.entities.PerfilAcesso.list('-updated_date', 500);
-      const filtrados = rows.filter(noEscopo);
-      void auditarPerfil({
-        acao: 'Fallback consulta perfis RBAC',
-        descricao: 'Consulta de perfis usou fallback direto com filtro de escopo no cliente.',
-        dadosNovos: {
-          total_bruto: rows.length,
-          total_no_escopo: filtrados.length,
-          motivo: 'filterInContext_sem_resultado',
-        },
-        sucesso: true,
-      });
-      return filtrados;
-    },
+    queryFn: () => loadScopedAccessProfiles({ contexto, grupoAtivoId, empresaAtivaId, empresasGrupoIds }),
     enabled: contextoValido,
   });
 
@@ -180,7 +157,7 @@ export default function CentralPerfisAcesso() {
   });
 
   const excluirPerfilMutation = useMutation({
-    mutationFn: async (id) => {
+    mutationFn: async (/** @type {string} */ id) => {
       const bloqueio = buildPerfilDeleteBlock({
         contexto,
         contextoValido,

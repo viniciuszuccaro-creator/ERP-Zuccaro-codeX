@@ -16,6 +16,10 @@ const reviewedScopeEdits = {
     ["  const perfilGroupId = perfil.group_id || perfil.grupo_id || perfil.groupId || perfil.grupoId;\n  const perfilEmpresaId = perfil.empresa_id || perfil.empresaId || perfil.empresa_atual_id;\n  if (perfilGroupId && perfilGroupId !== grupoAtivoId) return false;\n  if (contexto === \"grupo\") {\n    return perfilGroupId === grupoAtivoId\n      || empresasGrupoIds.includes(perfilEmpresaId)\n      || vinculadas.some((id) => empresasGrupoIds.includes(id));\n  }\n\n  if (!empresaAtivaId) return false;\n  if (perfilEmpresaId || vinculadas.length) {\n    return perfilEmpresaId === empresaAtivaId || vinculadas.includes(empresaAtivaId);\n  }\n  return perfilGroupId === grupoAtivoId;\n};\n\nexport const usuarioNoEscopo = ({ usuario, contexto, grupoAtivoId, empresaAtivaId, empresasGrupoIds = [] }) => {\n  if (!usuario || !grupoAtivoId) return false;\n\n  const grupoUsuario = usuario.group_id || usuario.grupo_id || usuario.grupo_atual_id;\n  if (grupoUsuario && grupoUsuario !== grupoAtivoId) return false;\n\n  const vinculadas = normalizeEmpresaIds(\n    (Array.isArray(usuario.empresas_vinculadas) ? usuario.empresas_vinculadas : [])\n      .filter((vinculo) => vinculo && vinculo.ativo !== false)\n  );\n  if (contexto === \"grupo\") {\n    return grupoUsuario === grupoAtivoId ||\n      empresasGrupoIds.includes(usuario.empresa_id) ||\n      empresasGrupoIds.includes(usuario.empresa_atual_id) ||\n      vinculadas.some((id) => empresasGrupoIds.includes(id));\n  }\n\n  return Boolean(empresaAtivaId && (\n    usuario.empresa_id === empresaAtivaId ||\n    usuario.empresa_atual_id === empresaAtivaId ||\n    vinculadas.includes(empresaAtivaId)\n  ));\n};\n\n", "  const perfilGroupId = perfil.group_id || perfil.grupo_id || perfil.groupId || perfil.grupoId;\n  const perfilEmpresaId = perfil.empresa_id || perfil.empresaId || perfil.empresa_atual_id;\n  const temMarcacaoEscopo = Boolean(perfilGroupId || perfilEmpresaId || vinculadas.length);\n\n  if (!temMarcacaoEscopo) return false;\n  if (contexto === \"grupo\") {\n    return perfilGroupId === grupoAtivoId || vinculadas.some((id) => empresasGrupoIds.includes(id));\n  }\n\n  return perfilGroupId === grupoAtivoId || perfilEmpresaId === empresaAtivaId || vinculadas.includes(empresaAtivaId);\n};\n\nexport const usuarioNoEscopo = ({ usuario, contexto, grupoAtivoId, empresaAtivaId, empresasGrupoIds = [] }) => {\n  if (!usuario) return false;\n\n  const vinculadas = normalizeEmpresaIds(usuario.empresas_vinculadas);\n  const temMarcacaoEscopo = Boolean(\n    usuario.group_id ||\n    usuario.grupo_id ||\n    usuario.grupo_atual_id ||\n    usuario.empresa_id ||\n    usuario.empresa_atual_id ||\n    vinculadas.length\n  );\n\n  if (!temMarcacaoEscopo) return true;\n  if (contexto === \"grupo\") {\n    return usuario.group_id === grupoAtivoId ||\n      usuario.grupo_id === grupoAtivoId ||\n      usuario.grupo_atual_id === grupoAtivoId ||\n      vinculadas.some((id) => empresasGrupoIds.includes(id));\n  }\n\n  return usuario.empresa_id === empresaAtivaId ||\n    usuario.empresa_atual_id === empresaAtivaId ||\n    vinculadas.includes(empresaAtivaId);\n};\n\n"],
   ],
   [central]: [
+    ["    mutationFn: async (/** @type {string} */ id) => {", "    mutationFn: async (id) => {"],
+    ["  normalizeSetoresPerfil,\n", "  normalizeSetoresPerfil,\n  perfilNoEscopo,\n"],
+    ["import { loadScopedAccessProfiles } from \"@/components/sistema/central-perfis-acesso/loadScopedAccessProfiles\";\n", ""],
+    ["    queryFn: () => loadScopedAccessProfiles({ contexto, grupoAtivoId, empresaAtivaId, empresasGrupoIds }),\n", "    queryFn: async () => {\n      const scoped = contextoValido ? await filterInContext('PerfilAcesso', {}, '-updated_date', 500) : [];\n      const noEscopo = (perfil) => perfilNoEscopo({\n        perfil,\n        contexto,\n        grupoAtivoId,\n        empresaAtivaId,\n        empresasGrupoIds,\n      });\n      if (scoped.length) return scoped.filter(noEscopo);\n      const rows = await base44.entities.PerfilAcesso.list('-updated_date', 500);\n      const filtrados = rows.filter(noEscopo);\n      void auditarPerfil({\n        acao: 'Fallback consulta perfis RBAC',\n        descricao: 'Consulta de perfis usou fallback direto com filtro de escopo no cliente.',\n        dadosNovos: {\n          total_bruto: rows.length,\n          total_no_escopo: filtrados.length,\n          motivo: 'filterInContext_sem_resultado',\n        },\n        sucesso: true,\n      });\n      return filtrados;\n    },\n"],
     ["      <div className=\"relative\">", "      {!contextoValido && (\n        <Alert className=\"border-amber-200 bg-amber-50\">\n          <AlertTriangle className=\"w-4 h-4 text-amber-600\" />\n          <AlertDescription className=\"text-xs text-amber-800\">\n            {contexto === 'grupo'\n              ? 'Selecione um grupo para criar, editar ou excluir perfis de acesso no escopo correto.'\n              : 'Selecione uma empresa vinculada a um grupo para criar, editar ou excluir perfis de acesso no escopo correto.'}\n          </AlertDescription>\n        </Alert>\n      )}\n\n      <div className=\"relative\">"],
     ["  Trash2, RefreshCw, CheckSquare, Info", "  Trash2, AlertTriangle, RefreshCw, CheckSquare, Info"],
     ["  const { contexto, contextoCanonico, contextoValido: escopoValido, isLoading: carregandoContexto, empresasDoGrupo = [], filterInContext, createInContext, updateInContext, deleteInContext } = useContextoVisual();\n  const { hasPermission, isAdmin, user, isLoading: carregandoPermissoes } = usePermissions();\n  const { groupId: grupoAtivoId, empresaId: empresaAtivaId } = contextoCanonico;\n  const empresasGrupoIds = normalizeEmpresaIds(empresasDoGrupo);\n  const scopeKey = [user?.id ?? null, contexto, grupoAtivoId, empresaAtivaId ?? null];\n  const contextoValido = Boolean(user?.id && escopoValido && !carregandoContexto && !carregandoPermissoes);\n", "  const { contexto, empresaAtual, grupoAtual, empresasDoGrupo = [], filterInContext, createInContext, updateInContext, deleteInContext } = useContextoVisual();\n  const { hasPermission, isAdmin, user } = usePermissions();\n  const grupoAtivoId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || (() => {\n    try { return localStorage.getItem('group_atual_id'); } catch { return null; }\n  })();\n  const empresaAtivaId = contexto === 'grupo' ? null : empresaAtual?.id;\n  const empresasGrupoIds = normalizeEmpresaIds(empresasDoGrupo);\n  const scopeKey = [user?.id ?? null, contexto, grupoAtivoId, empresaAtivaId ?? null];\n  const contextoValido = contexto === 'grupo' ? Boolean(grupoAtivoId) : Boolean(grupoAtivoId && empresaAtivaId);\n"],
@@ -42,11 +46,11 @@ for(const [file,hash] of [
   assert.equal(crypto.createHash('sha256').update(emitted).digest('hex'),hash);
 });
 
-test('historical profile comparison rejects a missing or repeated company filter', () => {
+test('historical profile comparison rejects a missing or repeated scoped profile lookup', () => {
   const source = fs.readFileSync(central, 'utf8');
-  const filter = 'if (scoped.length) return scoped.filter(noEscopo);';
+  const filter = 'loadScopedAccessProfiles({ contexto, grupoAtivoId, empresaAtivaId, empresasGrupoIds })';
   assert.equal(source.split(filter).length, 2);
-  assert.throws(() => historicalProfileRuntime(central, source.replace(filter, 'if (scoped.length) return scoped;')));
+  assert.throws(() => historicalProfileRuntime(central, source.replace(filter, 'base44.entities.PerfilAcesso.list()')));
   assert.throws(() => historicalProfileRuntime(central, source.replace(filter, filter + filter)));
 });
 
@@ -136,4 +140,20 @@ test('actual profile save propagates failed writes and audit errors without clai
   await assert.rejects(bind(write.bindings)({}),/synthetic write failure/);assert.equal(write.audits.length,0);
   const audit=deps({auditarPerfil:async()=>{throw new Error('synthetic audit failure');}});
   await assert.rejects(bind(audit.bindings)({}),/synthetic audit failure/);assert.equal(audit.writes.length,1);
+});
+
+
+test('profile administration shares a group-filtered loader with no global list fallback', () => {
+  const loader = fs.readFileSync('src/components/sistema/central-perfis-acesso/loadScopedAccessProfiles.js', 'utf8');
+  assert.match(loader, /\$or: \[\{ group_id: grupoAtivoId \}, \{ grupo_id: grupoAtivoId \}\]/);
+  assert.match(loader, /perfilNoEscopo\(\{ perfil, contexto, grupoAtivoId, empresaAtivaId, empresasGrupoIds \}\)/);
+  for (const file of [
+    central,
+    'src/components/administracao-sistema/gestao-acessos/GestaoAcessosIndex.jsx',
+    'src/components/administracao-sistema/gestao-acessos/UsuariosTab.jsx',
+  ]) {
+    const source = fs.readFileSync(file, 'utf8');
+    assert.match(source, /queryFn: \(\) => loadScopedAccessProfiles/);
+    assert.doesNotMatch(source, /PerfilAcesso\.list/);
+  }
 });
