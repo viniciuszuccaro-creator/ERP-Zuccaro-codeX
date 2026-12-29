@@ -88,15 +88,12 @@ export async function loadScopedConfiguracaoSistema({ empresaId, grupoId, limit 
 }
 
 /**
- * useToggleConfig v9 — Salva via upsertConfig e mantém confirmedMap
- * para não perder o valor confirmado pelo banco após invalidate/refetch.
+ * Usa o valor otimista durante a gravação e o cache da consulta após a confirmação.
  */
 export function useToggleConfig(empresaId, grupoId, queryKey) {
   const [saving, setSaving] = useState({});
   // optimisticMap: valor durante o request (antes de confirmar)
   const [optimisticMap, setOptimisticMap] = useState({});
-  // confirmedMap: valor confirmado pelo backend (sobrescreve dados da query enquanto não há novo fetch limpo)
-  const [confirmedMap, setConfirmedMap] = useState({});
   const queryClient = useQueryClient();
   const pendingRef = useRef({});
   const { hasPermission, user } = usePermissions();
@@ -105,7 +102,6 @@ export function useToggleConfig(empresaId, grupoId, queryKey) {
   useLayoutEffect(() => {
     setSaving({});
     setOptimisticMap({});
-    setConfirmedMap({});
     pendingRef.current = {};
     return () => { pendingRef.current = {}; };
   }, [empresaId, grupoId, user?.id]);
@@ -209,8 +205,6 @@ export function useToggleConfig(empresaId, grupoId, queryKey) {
         updated_date: record?.updated_date || new Date().toISOString(),
       };
 
-      setConfirmedMap(prev => ({ ...prev, [chave]: backendValue }));
-
       if (queryKey) {
         queryClient.setQueryData(queryKey, (old = []) => {
           const list = Array.isArray(old) ? old : [];
@@ -242,7 +236,7 @@ export function useToggleConfig(empresaId, grupoId, queryKey) {
           empresa_id: scope.empresa_id || null,
           group_id: scope.group_id || null,
           descricao: `Toggle ${chave} ${backendValue ? 'ativado' : 'desativado'}`,
-          dados_novos: savedRecord,
+          dados_novos: { chave, ativa: backendValue },
           sucesso: true,
           data_hora: new Date().toISOString()
         });
@@ -270,18 +264,9 @@ export function useToggleConfig(empresaId, grupoId, queryKey) {
   const getToggleValue = useCallback((configs, chave) => {
     // Prioridade 1: valor otimístico local (clique imediato)
     if (chave in optimisticMap) return optimisticMap[chave];
-    // Prioridade 2: valor confirmado pelo backend (após salvar, antes do refetch)
-    if (chave in confirmedMap) return confirmedMap[chave];
-    // Prioridade 3: valor da query (banco)
     const match = findMatchingRecord(configs, chave);
-    if (match && typeof match.ativa === 'boolean') return match.ativa;
-    // Prioridade 4: fallback global
-    if (Array.isArray(configs)) {
-      const global = configs.find(c => c.chave === chave && !c.empresa_id && !c.group_id);
-      if (global && typeof global.ativa === 'boolean') return global.ativa;
-    }
-    return false;
-  }, [optimisticMap, confirmedMap, findMatchingRecord]);
+    return typeof match?.ativa === 'boolean' ? match.ativa : false;
+  }, [optimisticMap, findMatchingRecord]);
 
   return {
     saving,
