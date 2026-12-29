@@ -5,7 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { canFallbackConfigToLocalEntity } from '../src/components/lib/configPersistPolicy.js';
+import { canFallbackConfigToLocalEntity, selectScopedConfigRecord } from '../src/components/lib/configPersistPolicy.js';
 
 test('HTTP mode: não permite fallback entity após falha de upsertConfig', () => {
   assert.equal(canFallbackConfigToLocalEntity({ localOnly: false, httpMode: true }), false);
@@ -29,4 +29,14 @@ test('useToggleConfig propaga falha fora do modo local (sem catch silencioso gen
     src,
     /Fallback direto abaixo mantém o toggle funcional quando a função estiver indisponível/,
   );
+});
+
+test('configuration reads inherit group values and writes require the exact scope', () => {
+  const sibling = { chave: 'parametro', group_id: 'grupo', empresa_id: 'outra' };
+  const formerGroup = { chave: 'parametro', group_id: 'outro', empresa_id: 'cpa' };
+  const group = { chave: 'parametro', group_id: 'grupo' };
+  const records = [sibling, formerGroup, group];
+  assert.equal(selectScopedConfigRecord(records, 'parametro', { grupoId: 'grupo' }), group);
+  assert.equal(selectScopedConfigRecord(records, 'parametro', { empresaId: 'cpa', grupoId: 'grupo' }), group);
+  assert.equal(selectScopedConfigRecord(records, 'parametro', { empresaId: 'cpa', grupoId: 'grupo', exact: true }), null);
 });

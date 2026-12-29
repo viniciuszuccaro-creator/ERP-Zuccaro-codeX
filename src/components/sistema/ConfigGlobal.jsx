@@ -12,6 +12,7 @@ import { FileText, Bell, RefreshCw, CheckCircle2, AlertCircle, Shield } from 'lu
 import { Textarea } from '@/components/ui/textarea';
 import { useContextoVisual } from '@/components/lib/useContextoVisual';
 import { canEditConfigByPermission, getConfigPermissionKey, loadScopedConfiguracaoSistema, useToggleConfig } from '@/components/lib/useToggleConfig';
+import { selectScopedConfigRecord } from '@/components/lib/configPersistPolicy.js';
 import ToggleRow from '@/components/sistema/ToggleRow';
 import usePermissions from '@/components/lib/usePermissions';
 
@@ -66,14 +67,8 @@ export default function ConfigGlobal({ empresaId, grupoId }) {
   const getFieldPermission = useCallback((chave, categoria) => getConfigPermissionKey(chave, categoria), []);
 
   // Valores de campo de texto (não-toggle)
-  const getConfig = useCallback((chave) => {
-    const list = (configs || []).filter(c => c.chave === chave);
-    if (!list.length) return null;
-    if (gId && eId) { const e = list.find(c => c.group_id === gId && c.empresa_id === eId); if (e) return e; }
-    if (eId) { const e = list.find(c => c.empresa_id === eId); if (e) return e; }
-    if (gId) { const e = list.find(c => c.group_id === gId); if (e) return e; }
-    return list.find(c => !c.empresa_id && !c.group_id) || list[0] || null;
-  }, [configs, gId, eId]);
+  const getConfig = useCallback((chave) =>
+    selectScopedConfigRecord(configs, chave, { empresaId: eId, grupoId: gId }), [configs, gId, eId]);
 
   const [savingField, setSavingField] = useState(/** @returns {Record<string, boolean>} */ () => ({}));
   const handleSaveField = useCallback(async (chave, categoria, dados) => {

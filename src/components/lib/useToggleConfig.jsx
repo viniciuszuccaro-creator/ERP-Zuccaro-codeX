@@ -3,7 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { base44, isLocalOnlyMode, isHttpBackendMode } from '@/api/base44Client';
 import { toast } from 'sonner';
 import usePermissions from '@/components/lib/usePermissions';
-import { canFallbackConfigToLocalEntity as canFallbackConfigToLocalEntityPolicy } from '@/components/lib/configPersistPolicy.js';
+import { canFallbackConfigToLocalEntity as canFallbackConfigToLocalEntityPolicy, selectScopedConfigRecord } from '@/components/lib/configPersistPolicy.js';
 
 export { canFallbackConfigToLocalEntityPolicy as canFallbackConfigToLocalEntity };
 
@@ -112,37 +112,15 @@ export function useToggleConfig(empresaId, grupoId, queryKey) {
 
   const sameId = (a, b) => String(a || '') === String(b || '');
 
-  const sortByNewest = (items) => {
-    return [...items].sort((a, b) => {
-      const dateA = new Date(a?.updated_date || a?.created_date || 0).getTime();
-      const dateB = new Date(b?.updated_date || b?.created_date || 0).getTime();
-      return dateB - dateA;
-    });
-  };
-
-  const findMatchingRecord = useCallback((list, chave) => {
-    if (!Array.isArray(list)) return null;
-    const candidates = sortByNewest(list.filter(c => c.chave === chave));
-    if (!candidates.length) return null;
-    if (empresaId && grupoId) {
-      const exact = candidates.find(c => sameId(c.empresa_id, empresaId) && sameId(c.group_id, grupoId));
-      if (exact) return exact;
-    }
-    if (empresaId) {
-      const byE = candidates.find(c => sameId(c.empresa_id, empresaId));
-      if (byE) return byE;
-    }
-    if (grupoId) {
-      const byG = candidates.find(c => sameId(c.group_id, grupoId));
-      if (byG) return byG;
-    }
-    return candidates[0] || null;
-  }, [empresaId, grupoId]);
+  const findMatchingRecord = useCallback((list, chave) =>
+    selectScopedConfigRecord(list, chave, { empresaId, grupoId }), [empresaId, grupoId]);
 
   const saveDirectConfig = useCallback(async (chave, categoria, ativa, scope) => {
     const filter = { chave, ...scope };
     const existentes = await base44.entities.ConfiguracaoSistema.filter(filter, '-updated_date', 20);
-    const latest = findMatchingRecord(existentes, chave);
+    const latest = selectScopedConfigRecord(existentes, chave, {
+      empresaId: scope.empresa_id, grupoId: scope.group_id, exact: true,
+    });
     const payload = {
       chave,
       categoria: categoria || 'Sistema',
@@ -156,7 +134,7 @@ export function useToggleConfig(empresaId, grupoId, queryKey) {
     }
 
     return await base44.entities.ConfiguracaoSistema.create(payload);
-  }, [findMatchingRecord]);
+  }, []);
 
   const persistToggle = useCallback(async (chave, categoria, newValue, scope) => {
     const allowLocalEntityFallback = canFallbackConfigToLocalEntity();
@@ -166,7 +144,9 @@ export function useToggleConfig(empresaId, grupoId, queryKey) {
         data: { chave, categoria: categoria || 'Sistema', ativa: newValue },
         scope,
       });
-      const record = res?.data?.record;
+      const record = selectScopedConfigRecord([(res?.data ?? res)?.record], chave, {
+        empresaId: scope.empresa_id, grupoId: scope.group_id, exact: true,
+      });
       if (record && typeof record.ativa === 'boolean' && record.ativa === newValue) {
         return record;
       }
