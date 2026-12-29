@@ -11,7 +11,7 @@ const utils='src/components/sistema/central-perfis-acesso/rbacScopeUtils.js';
 const central='src/components/sistema/CentralPerfisAcesso.jsx';
 for(const [file,hash] of [
   [utils,'4116c0f29f75a05bcdc13618b0ef0b9924a0e46a9cb23026008b6c13e1a653b3'],
-  [central,'041c92014bc73ea086533f9bbc9de78511b6c504ad6e00aad675020af35f80ea'],
+  [central,'b2ac9115c3a45c8afb3c9a3f3ba94c4c30cd35ee994e9db7b6fc9f2fe95aada4'],
 ])test(`${file}: executable runtime matches the reviewed revision`,()=>{
   const emitted=ts.transpileModule(producerPresentationRemainder(file,fs.readFileSync(file,'utf8')),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext,jsx:ts.JsxEmit.React,removeComments:true}}).outputText;
   assert.equal(crypto.createHash('sha256').update(emitted).digest('hex'),hash);

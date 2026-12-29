@@ -38,7 +38,7 @@ export default function PermissoesAccordion({
           return (
             <AccordionItem key={modId} value={modId} className="border-b">
               <div className="flex items-center gap-2">
-                <AccordionTrigger className="px-3 py-2 hover:bg-white/50 flex-1">
+                <AccordionTrigger className="min-h-11 px-3 py-2 hover:bg-white/50 flex-1">
                   <div className="flex items-center gap-2 flex-1">
                     <div
                       className={`w-4 h-4 ${COR_CLASS[mod.cor] || "text-gray-600"}`}
@@ -56,7 +56,8 @@ export default function PermissoesAccordion({
                   type="button"
                   variant="ghost"
                   size="sm"
-                  className="mr-2 h-5 px-2 text-xs shrink-0"
+                  className="mr-2 min-h-11 min-w-11 shrink-0 px-2 text-xs"
+                  aria-label={`Alternar todas as permissões de ${mod.nome}`}
                   disabled={disabled}
                   data-action={`RBAC.Permissoes.modulo.${modId}`}
                   onClick={(e) => {
@@ -95,7 +96,8 @@ export default function PermissoesAccordion({
                                 type="button"
                                 size="sm"
                                 variant="ghost"
-                                className="h-5 px-2 text-xs"
+                                className="min-h-11 min-w-11 px-2 text-xs"
+                                aria-label={`Alternar todas as permissões de ${sec.nome}`}
                                 disabled={disabled}
                                 data-action={`RBAC.Permissoes.secao.${modId}.${secId}`}
                                 onClick={() => onToggleSecao(modId, secId)}
