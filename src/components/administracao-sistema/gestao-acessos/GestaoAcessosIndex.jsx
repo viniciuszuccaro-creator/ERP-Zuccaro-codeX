@@ -1,3 +1,4 @@
+import { loadScopedAccessUsers } from "@/components/sistema/central-perfis-acesso/loadScopedAccessUsers";
 import { loadScopedAccessProfiles } from "@/components/sistema/central-perfis-acesso/loadScopedAccessProfiles";
 import React, { useState } from "react";
 import { useSearchParams } from "react-router-dom";
@@ -5,7 +6,6 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import usePermissions from "@/components/lib/usePermissions";
 import CentralPerfisAcesso from "@/components/sistema/CentralPerfisAcesso";
 import RelatorioPermissoes from "@/components/sistema/RelatorioPermissoes";
-import { base44 } from "@/api/base44Client";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
 import { useUser } from "@/components/lib/UserContext";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
@@ -17,7 +17,6 @@ import { accessMembershipApi } from "@/api/accessMembershipHttp";
 import { HTTP_CONTEXT_CHANGED, readErpHttpSession } from "@/api/erpHttpSession";
 import { resolveErpBackendMode } from "@/api/runtimeBackend";
 import { Button } from "@/components/ui/button";
-import { isUserInAccessScope, normalizeEmpresaIds } from "./accessScope";
 import SoDChecker from "@/components/administracao-sistema/gestao-acessos/SoDChecker";
 import UsuariosTab from "@/components/administracao-sistema/gestao-acessos/UsuariosTab";
 import { Shield, Users, BarChart3, AlertTriangle, CheckCircle2 } from "lucide-react";
@@ -169,36 +168,12 @@ export default function GestaoAcessosIndex() {
   });
   const consultaUsuarios = useQuery({
     queryKey: ['usuarios', scopeKey],
-    queryFn: async () => {
-      const rows = await base44.entities.User.list();
-      const scope = { contextoValido, groupId, empresasIds: empresasDoGrupo.map((e) => e.id).filter(Boolean) };
-      let usuariosSemMarcadorEscopo = 0;
-      const filtrados = rows.filter((u) => {
-        const empresasVinculadas = normalizeEmpresaIds(u.empresas_vinculadas);
-        const temMarcadorEscopo = Boolean(
-          u.group_id || u.grupo_id || u.grupo_atual_id || u.empresa_id || u.empresa_atual_id || empresasVinculadas.length
-        );
-        if (!temMarcadorEscopo) {
-          usuariosSemMarcadorEscopo += 1;
-          return false;
-        }
-        return isUserInAccessScope(u, scope, contexto, empresaAtual);
-      });
-      if (usuariosSemMarcadorEscopo > 0) {
-        void auditarGestaoAcessos({
-          acao: 'Alerta usuarios sem escopo',
-          descricao: 'Consulta de usuarios encontrou registros sem marcador multiempresa explicito. Registros omitidos da consulta por escopo.',
-          dadosNovos: {
-            total_bruto: rows.length,
-            total_no_escopo: filtrados.length,
-            usuarios_sem_marcador_escopo: usuariosSemMarcadorEscopo,
-          },
-          sucesso: false,
-          tipo: 'seguranca',
-        });
-      }
-      return filtrados;
-    },
+    queryFn: () => loadScopedAccessUsers({
+      contexto,
+      grupoAtivoId: groupId,
+      empresaAtivaId: empresaAtual?.id,
+      empresasGrupoIds: empresasDoGrupo.map(empresa => empresa.id).filter(Boolean),
+    }),
     enabled: !vinculosViaApi && podeConsultarLegado,
   });
   const consultaEmpresas = useQuery({

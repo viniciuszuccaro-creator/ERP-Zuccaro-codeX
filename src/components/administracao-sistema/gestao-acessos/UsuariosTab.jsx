@@ -1,3 +1,4 @@
+import { loadScopedAccessUsers } from "@/components/sistema/central-perfis-acesso/loadScopedAccessUsers";
 import { loadScopedAccessProfiles } from "@/components/sistema/central-perfis-acesso/loadScopedAccessProfiles";
 import React, { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -13,7 +14,6 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Search, UserCog, Mail, Shield, Building2 } from "lucide-react";
 import GestaoUsuariosAvancada from "@/components/sistema/GestaoUsuariosAvancada";
 import usePermissions from "@/components/lib/usePermissions";
-import { isUserInAccessScope } from "./accessScope";
 import { toast } from "sonner";
 
 export default function UsuariosTab() {
@@ -68,15 +68,12 @@ export default function UsuariosTab() {
 
   const { data: usuarios = [], isLoading: loadingUsers, isError: usersError, refetch: refetchUsers } = useQuery({
     queryKey: ["usuarios-gestao", scopeKey],
-    queryFn: async () => {
-      const rows = await base44.entities.User.list();
-      const scope = {
-        contextoValido,
-        groupId: grupoAtivoId,
-        empresasIds: empresasDoGrupo.map((empresa) => empresa.id).filter(Boolean),
-      };
-      return rows.filter((usuario) => isUserInAccessScope(usuario, scope, contexto, empresaAtual));
-    },
+    queryFn: () => loadScopedAccessUsers({
+      contexto,
+      grupoAtivoId: grupoAtivoId,
+      empresaAtivaId: empresaAtual?.id,
+      empresasGrupoIds: empresasDoGrupo.map(empresa => empresa.id).filter(Boolean),
+    }),
     enabled: podeConsultar,
   });
 

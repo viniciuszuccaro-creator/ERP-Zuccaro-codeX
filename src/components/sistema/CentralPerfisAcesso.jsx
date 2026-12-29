@@ -1,6 +1,6 @@
+import { loadScopedAccessUsers } from "@/components/sistema/central-perfis-acesso/loadScopedAccessUsers";
 import { loadScopedAccessProfiles } from "@/components/sistema/central-perfis-acesso/loadScopedAccessProfiles";
 import React, { useState, useMemo } from "react";
-import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -39,8 +39,7 @@ import {
   toggleGlobalPermissoesState,
   toggleModuloPermissoesState,
   togglePermissaoState,
-  toggleSecaoPermissoesState,
-  usuarioNoEscopo
+  toggleSecaoPermissoesState
 } from "@/components/sistema/central-perfis-acesso/rbacScopeUtils";
 
 export default function CentralPerfisAcesso() {
@@ -89,16 +88,7 @@ export default function CentralPerfisAcesso() {
 
   const { data: usuarios = [], isSuccess: usuariosConferidos, isError: erroUsuarios, refetch: recarregarUsuarios } = useQuery({
     queryKey: ['usuarios', scopeKey],
-    queryFn: async () => {
-      const rows = await base44.entities.User.list();
-      return rows.filter((usuario) => usuarioNoEscopo({
-        usuario,
-        contexto,
-        grupoAtivoId,
-        empresaAtivaId,
-        empresasGrupoIds,
-      }));
-    },
+    queryFn: () => loadScopedAccessUsers({ contexto, grupoAtivoId, empresaAtivaId, empresasGrupoIds }),
     enabled: contextoValido,
   });
 
