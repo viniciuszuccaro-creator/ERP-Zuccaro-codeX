@@ -2,6 +2,8 @@
 
 ## Comece aqui
 
+Para qualquer trabalho com dados do ERP legado, use exclusivamente o backup oficial de 28/12/2026. Consulte a [fonte oficial, o procedimento para outro computador e o plano de carga](docs/LEGADO_OFICIAL_2026-12-28.md).
+
 Confirme o repositório, a branch e o SHA. Consulte o quadro de retomada em
 [HANDOFF_ATUAL](docs/HANDOFF_ATUAL.md) e a seção aplicável de
 [PLANO_GO_LIVE](PLANO_GO_LIVE.md). Use o [STATUS](STATUS_DO_PROJETO.md) para
