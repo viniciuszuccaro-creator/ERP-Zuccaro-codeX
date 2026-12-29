@@ -8,7 +8,7 @@
  *
  * - Escopo empresa_id / group_id injetado automaticamente
  * - queryKey inclui contexto (reativo a troca de empresa)
- * - staleTime padrão de 2 min
+ * - staleTime padrão de 15 segundos
  *
  * Uso:
  *   const { data: pedidos, isLoading } = useRLSQuery('Pedido', { status: 'Aberto' });
@@ -16,6 +16,7 @@
  */
 import { useQuery } from '@tanstack/react-query';
 import { useContextoVisual } from './useContextoVisual';
+import { useUser } from './UserContext';
 
 /**
  * @param {string} entityName       Nome da entidade (ex: 'Pedido')
@@ -31,9 +32,11 @@ export function useRLSQuery(
   limit = 100,
   queryOptions = {}
 ) {
-  const { filterInContext, empresaAtual, grupoAtual, contexto } = useContextoVisual();
-
-  const scopeKey = `${empresaAtual?.id || 'all'}:${grupoAtual?.id || 'nogroup'}:${contexto}`;
+  const { user } = useUser();
+  const { filterInContext, contextoCanonico, contextoValido } = useContextoVisual();
+  const { groupId, empresaId, scopeType } = contextoCanonico;
+  const canRead = Boolean(user?.id && contextoValido);
+  const scopeKey = JSON.stringify([user?.id ?? null, user?.perfil_acesso_id ?? null, groupId, empresaId, scopeType]);
   const criteriosKey = JSON.stringify(criterios);
   // Paginação real: skip repassado ao entityListSorted (6º parâmetro do filterInContext)
   const { skip: skipOpt, search, ...queryOptionsRest } = queryOptions;
@@ -41,18 +44,25 @@ export function useRLSQuery(
   const termoBusca = typeof search === 'string' && search.trim() ? search.trim() : '';
 
   return useQuery({
-    queryKey: [entityName, scopeKey, criteriosKey, order, limit, skip, termoBusca],
-    queryFn: () => filterInContext(entityName, criterios, order, limit, undefined, skip, termoBusca || null),
-    staleTime: queryOptions.staleTime ?? 15_000,
-    gcTime: queryOptions.gcTime ?? 300_000,
-    enabled: queryOptions.enabled !== undefined
-      ? queryOptions.enabled
-      : !!(empresaAtual?.id || grupoAtual?.id || contexto === 'grupo'),
+    staleTime: 15_000,
+    gcTime: 300_000,
     retry: 1,
     refetchOnMount: true,
     refetchOnWindowFocus: false,
-    placeholderData: (prev) => prev, // Mantém dados anteriores durante refetch — impede reset
     ...queryOptionsRest,
+    queryKey: [entityName, scopeKey, criteriosKey, order, limit, skip, termoBusca],
+    queryFn: () => canRead
+      ? filterInContext(entityName, criterios, order, limit, undefined, skip, termoBusca || null)
+      : Promise.resolve([]),
+    enabled: canRead && (queryOptions.enabled ?? true),
+    placeholderData: (previousData, previousQuery) => {
+      const previousKey = previousQuery?.queryKey;
+      if (!canRead || previousKey?.[0] !== entityName || previousKey?.[1] !== scopeKey) return undefined;
+      const placeholder = queryOptions.placeholderData;
+      return typeof placeholder === 'function'
+        ? placeholder(previousData, previousQuery)
+        : placeholder === undefined ? previousData : placeholder;
+    },
   });
 }
 
