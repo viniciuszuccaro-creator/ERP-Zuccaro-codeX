@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { base44, isHttpBackendMode } from "@/api/base44Client";
+import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { FileEdit, FilePlus, Trash2, Clock, User, Calendar } from "lucide-react";
@@ -14,25 +16,36 @@ import usePermissions from "@/components/lib/usePermissions";
  * Regra-Mãe: Transparência Total + Rastreabilidade Completa
  */
 export default function GlobalAuditLog({ limite = 20, mostrarFiltros = true }) {
-  const { contexto, empresaAtual, grupoAtual, filterInContext } = useContextoVisual();
-  const { isAdmin, hasPermission } = usePermissions();
-  const scopeId = empresaAtual?.id || grupoAtual?.id || 'sem-contexto';
-  const contextoValido = scopeId !== 'sem-contexto';
+  const { contexto, empresaAtual, grupoAtual } = useContextoVisual();
+  const { isAdmin, hasPermission, user } = usePermissions();
+  const grupoId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id;
+  const empresaId = contexto === 'grupo' ? null : empresaAtual?.id;
+  const contextoValido = Boolean(grupoId && (contexto === 'grupo' || empresaId));
   const canViewAudit = isAdmin() || hasPermission('Sistema', 'Auditoria', 'visualizar') || hasPermission('Sistema', 'Logs', 'visualizar');
   const [filtroEntidade, setFiltroEntidade] = useState('todas');
   const [filtroAcao, setFiltroAcao] = useState('todas');
 
-  const { data: logs = [], isLoading } = useQuery({
-    queryKey: ['audit-logs-global', limite, scopeId, contexto],
-    queryFn: () => filterInContext('AuditLog', {}, '-created_date', limite),
-    enabled: contextoValido && canViewAudit,
+  const { data: logs = [], isLoading, isError, refetch, isFetching } = useQuery({
+    queryKey: ['audit-logs-global', user?.id, limite, grupoId, empresaId, contexto],
+    queryFn: async () => {
+      const filtro = empresaId ? { group_id: grupoId, empresa_id: empresaId } : { group_id: grupoId };
+      const rows = await base44.entities.AuditLog.filter(filtro, '-created_date', limite);
+      if (!Array.isArray(rows)) throw new Error('Resposta de auditoria inválida.');
+      return rows.filter(log => log?.group_id === grupoId && (!empresaId || log.empresa_id === empresaId));
+    },
+    enabled: contextoValido && canViewAudit && !isHttpBackendMode,
   });
+
+  if (!canViewAudit) return <p role="status">Acesso restrito à auditoria.</p>;
+  if (!contextoValido) return <p role="status">Selecione um grupo ou uma empresa vinculada ao grupo.</p>;
+  if (isHttpBackendMode) return <p role="status">A API ainda não disponibiliza a trilha de auditoria global.</p>;
 
   const normalizarAcao = (acao) => {
     const valor = String(acao || '').toLowerCase();
     if (['criacao', 'criação', 'create', 'convite', 'seed'].some((v) => valor.includes(v))) return 'create';
     if (['exclusao', 'exclusão', 'delete', 'remocao', 'remoção'].some((v) => valor.includes(v))) return 'delete';
-    return 'update';
+    if (['edicao', 'edição', 'update', 'alteração'].some((v) => valor.includes(v))) return 'update';
+    return 'other';
   };
 
   const logsProcessados = logs.map(log => {
@@ -92,7 +105,7 @@ export default function GlobalAuditLog({ limite = 20, mostrarFiltros = true }) {
   return (
     <Card className="border-2 border-slate-300 w-full h-full" data-permission="Sistema.Auditoria.visualizar">
       <CardHeader className="bg-gradient-to-r from-slate-50 to-slate-100 border-b pb-3">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <CardTitle className="text-base flex items-center gap-2">
             <Clock className="w-5 h-5 text-slate-600" />
             Global Audit Log - Últimas {limite} Alterações
@@ -132,6 +145,13 @@ export default function GlobalAuditLog({ limite = 20, mostrarFiltros = true }) {
           <div className="p-4 space-y-3">
             {isLoading ? (
               <p className="text-center text-slate-500 py-8" role="status" aria-live="polite" aria-busy="true">Carregando logs...</p>
+            ) : isError ? (
+              <div className="space-y-2">
+                <p role="alert">Não foi possível consultar os registros de auditoria.</p>
+                <Button type="button" variant="outline" disabled={isFetching} onClick={() => void refetch()}>
+                  Tentar novamente
+                </Button>
+              </div>
             ) : logsFiltrados.length === 0 ? (
               <p className="text-center text-slate-500 py-8" role="status" aria-live="polite">Nenhum log encontrado</p>
             ) : (
@@ -141,9 +161,9 @@ export default function GlobalAuditLog({ limite = 20, mostrarFiltros = true }) {
                     {getIconeAcao(log.acao)}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 mb-1">
+                    <div className="flex flex-wrap items-center gap-2 mb-1">
                       <Badge className={getCorAcao(log.acao)}>
-                        {log.acao === 'create' ? 'Criação' : log.acao === 'update' ? 'Edição' : 'Exclusão'}
+                        {log.acao === 'create' ? 'Criação' : log.acao === 'update' ? 'Edição' : log.acao === 'delete' ? 'Exclusão' : 'Evento'}
                       </Badge>
                       {log.acaoOriginal && log.acaoOriginal !== log.acao && (
                         <Badge variant="outline" className="text-xs">{log.acaoOriginal}</Badge>
