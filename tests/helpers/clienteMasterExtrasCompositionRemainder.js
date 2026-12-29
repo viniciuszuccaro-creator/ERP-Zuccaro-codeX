@@ -21,7 +21,52 @@ const countOnlyHunks = {
   ],
 };
 
+const reviewedContactSchemaHunks = {
+  "server/src/repositories/clienteTypes.ts": [
+    [
+      "\nexport const clienteContatosSchema = z.array(clienteContatoSchema).max(200);\nconst clienteContatosVersionSchema = z.string().regex(/^[a-f0-9]{64}$/);\n\nexport const clienteContatosReplaceSchema = z.object({\n  expectedVersion: clienteContatosVersionSchema,\n  contatos: clienteContatosSchema.optional(),\n}).strict().superRefine((command, ctx) => {\n",
+      "\nexport const clienteContatosReplaceSchema = z.object({\n  expectedVersion: z.string().regex(/^[a-f0-9]{64}$/),\n  contatos: z.array(clienteContatoSchema).max(200).optional(),\n}).strict().superRefine((command, ctx) => {\n"
+    ],
+    [
+      "export const clienteContatoItemSchema = clienteContatoSchema;\nexport const CLIENTE_CONTATOS_MAX = 200;\n",
+      "export const clienteContatoItemSchema = clienteContatoSchema;\nexport const clienteContatosSchema = z.array(clienteContatoSchema).max(200);\nexport const CLIENTE_CONTATOS_MAX = 200;\n"
+    ],
+    [
+      "  celular: z.string().trim().max(40).optional().nullable(),\n  contatos: clienteContatosSchema.optional(),\n  expectedVersion: clienteContatosVersionSchema.optional(),\n  status: z.string().trim().max(40).optional(),\n",
+      "  celular: z.string().trim().max(40).optional().nullable(),\n  contatos: clienteContatosReplaceSchema.innerType().shape.contatos,\n  expectedVersion: clienteContatosReplaceSchema.innerType().shape.expectedVersion.optional(),\n  status: z.string().trim().max(40).optional(),\n"
+    ],
+    [
+      "    });\n    if (!result.success) result.error.issues.forEach((issue) => ctx.addIssue({ ...issue }));\n  }\n",
+      "    });\n    if (!result.success) result.error.issues.forEach((issue) => ctx.addIssue(issue));\n  }\n"
+    ]
+  ],
+  "server/src/services/clienteLegacyNameCorrection.ts": [
+    [
+      "import { clienteContatosReplaceSchema, clienteContatosSchema } from '../repositories/clienteTypes.js';\n",
+      "import { clienteContatosReplaceSchema } from '../repositories/clienteTypes.js';\n"
+    ],
+    [
+      "    contatos: clienteContatosSchema.optional(), sourceProof: ndjsonProof,\n",
+      "    contatos: clienteContatosReplaceSchema.innerType().shape.contatos, sourceProof: ndjsonProof,\n"
+    ],
+    [
+      "  snapshot: z.object({ contatos: clienteContatosSchema.nullable() }).passthrough(),\n",
+      "  snapshot: z.object({ contatos: clienteContatosReplaceSchema.innerType().shape.contatos.unwrap().nullable() }).passthrough(),\n"
+    ]
+  ]
+};
+
+export function restoreReviewedContactSchemas(file, text) {
+  for (const [after, before] of reviewedContactSchemaHunks[file] ?? []) {
+    if (!text.includes(after)) continue;
+    assert.equal(text.split(after).length, 2, `${file}: exact contact schema hunk`);
+    text = text.replace(after, () => before);
+  }
+  return text;
+}
+
 export function clienteMasterExtrasRemainder(file, text) {
+  text = restoreReviewedContactSchemas(file, text);
   const entry = clienteMasterExtrasComposition.entries[file];
   const newline = text.includes('\r\n') ? '\r\n' : '\n';
   for (const [after, before] of countOnlyHunks[file] ?? []) {
