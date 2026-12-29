@@ -40,7 +40,7 @@ export default function ConfigGlobal({ empresaId, grupoId }) {
     queryFn: async () => {
       return loadScopedConfiguracaoSistema({ empresaId: eId, grupoId: gId, limit: 500, includeGlobal: true });
     },
-    enabled: hasValidScope,
+    enabled: hasValidScope && !isHttpBackendMode,
     staleTime: 0,
     gcTime: 30000,
     refetchOnMount: 'always',
@@ -50,6 +50,7 @@ export default function ConfigGlobal({ empresaId, grupoId }) {
 
   // Subscription em tempo real
   React.useEffect(() => {
+    if (isHttpBackendMode || !hasValidScope) return;
     const unsub = base44.entities.ConfiguracaoSistema.subscribe((evt) => {
       if (evt.type === 'create' || evt.type === 'update') {
         const d = evt.data || {};
@@ -58,7 +59,7 @@ export default function ConfigGlobal({ empresaId, grupoId }) {
       }
     });
     return () => { if (typeof unsub === 'function') unsub(); };
-  }, [eId, gId]);
+  }, [eId, gId, hasValidScope]);
 
   // Hook unificado de toggles
   const { saving, handleToggle, getToggleValue } = useToggleConfig(eId, gId, queryKey);
@@ -126,7 +127,7 @@ export default function ConfigGlobal({ empresaId, grupoId }) {
             {eId ? `Empresa: ${empresaAtual?.nome_fantasia || eId}` : `Grupo: ${grupoAtual?.nome_do_grupo || gId}`}
           </p>
         </div>
-        <Button variant="outline" size="sm" disabled={isFetching || !hasValidScope} data-permission="Sistema.Configuracoes.visualizar" data-action="ConfigGlobal.atualizar"
+        <Button variant="outline" size="sm" disabled={isFetching || !hasValidScope || isHttpBackendMode} data-permission="Sistema.Configuracoes.visualizar" data-action="ConfigGlobal.atualizar"
           onClick={() => void refetch()}>
           <RefreshCw className={`w-4 h-4 mr-1.5 ${isFetching ? 'animate-spin' : ''}`} />
           {isFetching ? 'Atualizando…' : 'Atualizar'}
@@ -134,12 +135,12 @@ export default function ConfigGlobal({ empresaId, grupoId }) {
       </div>
 
       {!hasValidScope && <p role="status">Selecione um grupo ou uma empresa vinculada ao grupo.</p>}
-      {hasValidScope && isError && <p role="alert">Não foi possível carregar os parâmetros. Use Atualizar para tentar novamente.</p>}
-      {hasValidScope && !isSuccess && !isError && <p role="status">Carregando parâmetros…</p>}
-      {hasValidScope && isSuccess && !gravacaoDisponivel && (
-        <p role="status">Parâmetros disponíveis para consulta. A gravação pela API ainda está indisponível.</p>
+      {!isHttpBackendMode && hasValidScope && isError && <p role="alert">Não foi possível carregar os parâmetros. Use Atualizar para tentar novamente.</p>}
+      {!isHttpBackendMode && hasValidScope && !isSuccess && !isError && <p role="status">Carregando parâmetros…</p>}
+      {isHttpBackendMode && hasValidScope && (
+        <p role="status">A API ainda não disponibiliza os parâmetros deste contexto para consulta ou edição.</p>
       )}
-      {hasValidScope && isSuccess && <Tabs value={activeTab} onValueChange={setActiveTab}>
+      {!isHttpBackendMode && hasValidScope && isSuccess && <Tabs value={activeTab} onValueChange={setActiveTab}>
         <div className="overflow-x-auto">
           <TabsList className="inline-flex flex-nowrap min-w-max bg-white border shadow-sm" aria-label="Abas de configuração global">
             <TabsTrigger value="fiscal"><FileText className="w-4 h-4 mr-1.5" />Fiscal</TabsTrigger>
