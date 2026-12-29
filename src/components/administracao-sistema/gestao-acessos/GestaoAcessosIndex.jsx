@@ -13,7 +13,7 @@ import { buildAccessReviewFindings } from "./accessReviewFindings";
 import AccessMembershipHistory from "./AccessMembershipHistory";
 import AlterarStatusVinculoForm from "./AlterarStatusVinculoForm";
 import { accessMembershipApi } from "@/api/accessMembershipHttp";
-import { readErpHttpSession } from "@/api/erpHttpSession";
+import { HTTP_CONTEXT_CHANGED, readErpHttpSession } from "@/api/erpHttpSession";
 import { resolveErpBackendMode } from "@/api/runtimeBackend";
 import { Button } from "@/components/ui/button";
 import { perfilNoEscopo } from "@/components/sistema/central-perfis-acesso/rbacScopeUtils";
@@ -49,6 +49,13 @@ export default function GestaoAcessosIndex() {
   const vinculosViaApi = resolveErpBackendMode() === 'http'
     && import.meta.env.VITE_ERP_HTTP_ACCESS_MEMBERSHIPS === 'true';
   const empresaId = contexto === 'grupo' ? null : empresaAtual?.id;
+  const [versaoSessaoVinculos, setVersaoSessaoVinculos] = useState(0);
+  React.useEffect(() => {
+    if (!vinculosViaApi) return;
+    const revalidarSessao = () => setVersaoSessaoVinculos((versao) => versao + 1);
+    window.addEventListener(HTTP_CONTEXT_CHANGED, revalidarSessao);
+    return () => window.removeEventListener(HTTP_CONTEXT_CHANGED, revalidarSessao);
+  }, [vinculosViaApi]);
   const sessaoVinculos = vinculosViaApi ? readErpHttpSession() : null;
   const actorId = sessaoVinculos?.actorId;
   const podeConsultarVinculos = vinculosViaApi && podeVer && contextoValido && !!actorId
@@ -66,7 +73,7 @@ export default function GestaoAcessosIndex() {
   const podeRevogarLeitura = podeConsultarVinculos && !!empresaId
     && hasPermission('Sistema', ['Controle de Acesso'], 'revogar');
   const vinculos = useInfiniteQuery({
-    queryKey: ['vinculos-acesso-http', groupId, empresaId, actorId],
+    queryKey: ['vinculos-acesso-http', groupId, empresaId, actorId, versaoSessaoVinculos],
     initialPageParam: undefined,
     enabled: podeConsultarVinculos && (tab === 'usuarios' || tab === 'relatorios'),
     refetchInterval: 30_000,
