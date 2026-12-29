@@ -10,6 +10,9 @@ test('AdminTabs nomeia lista e abas icon-only no mobile', () => {
   assert.match(src, /aria-label="Navegação da administração do sistema"/);
   assert.match(src, /aria-label=\{label\}/);
   assert.match(src, /aria-label=\{FERRAMENTAS_TAB\.label\}/);
+  assert.match(src, /min-h-11 min-w-11/);
+  assert.match(src, /className=\{triggerClass\(color\)\}/);
+  assert.match(src, /className=\{triggerClass\("orange"\)\}/);
   assert.match(src, /<Icon className="w-4 h-4 shrink-0" aria-hidden \/>/);
   assert.match(src, /<Wrench className="w-4 h-4 shrink-0" aria-hidden \/>/);
 });

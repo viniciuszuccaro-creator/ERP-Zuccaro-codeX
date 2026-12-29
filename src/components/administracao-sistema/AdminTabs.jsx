@@ -184,10 +184,14 @@ export default function AdminTabs({
     ? activeTab
     : firstAllowedTab;
 
-  const triggerClass = (color) =>
-    color === "purple"
-      ? "data-[state=active]:bg-purple-600 data-[state=active]:text-white"
-      : "data-[state=active]:bg-blue-600 data-[state=active]:text-white";
+  const triggerClass = (color) => {
+    const activeBackground = {
+      purple: "data-[state=active]:bg-purple-600",
+      orange: "data-[state=active]:bg-orange-600",
+    }[color] || "data-[state=active]:bg-blue-600";
+
+    return `flex min-h-11 min-w-11 items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-all data-[state=active]:text-white ${activeBackground}`;
+  };
 
   return (
     <Tabs value={resolvedTab} onValueChange={handleTabChange} className="w-full h-full">
@@ -204,7 +208,7 @@ export default function AdminTabs({
             aria-label={label}
             data-action={`AdminTabs.${value}`}
             data-permission={getTabPermissionKey(tab)}
-            className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-all ${triggerClass(color)}`}
+            className={triggerClass(color)}
           >
             <Icon className="w-4 h-4 shrink-0" aria-hidden />
             <span className="hidden sm:inline">{label}</span>
@@ -217,7 +221,7 @@ export default function AdminTabs({
             aria-label={FERRAMENTAS_TAB.label}
             data-action="AdminTabs.ferramentas"
             data-permission={getTabPermissionKey(FERRAMENTAS_TAB)}
-            className="flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium data-[state=active]:bg-orange-600 data-[state=active]:text-white"
+            className={triggerClass("orange")}
           >
             <Wrench className="w-4 h-4 shrink-0" aria-hidden />
             <span className="hidden sm:inline">Ferramentas</span>
