@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { base44 } from '@/api/base44Client';
+import { base44, isHttpBackendMode } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -39,16 +39,16 @@ import { normalizeSecurityConfig, validateSecurityConfig } from './configuracao-
 export default function ConfiguracaoSeguranca({ empresaId, grupoId }) {
   const [salvando, setSalvando] = useState(false);
   const queryClient = useQueryClient();
-  const { empresaAtual, grupoAtual, createInContext, updateInContext } = useContextoVisual();
+  const { empresaAtual, grupoAtual, estaNoGrupo, createInContext, updateInContext } = useContextoVisual();
   const { isAdmin, hasPermission } = usePermissions();
   const { user } = useUser();
   const grupoAtivoId = grupoId || grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || (() => {
     try { return localStorage.getItem('group_atual_id'); } catch { return null; }
   })();
-  const empresaAtivaId = empresaId || empresaAtual?.id || null;
-  const scopeId = empresaAtivaId || grupoAtivoId || 'sem-contexto';
-  const scope = empresaAtivaId ? { empresa_id: empresaAtivaId } : grupoAtivoId ? { group_id: grupoAtivoId } : {};
-  const contextoValido = scopeId !== 'sem-contexto';
+  const empresaAtivaId = estaNoGrupo ? null : (empresaId || empresaAtual?.id || null);
+  const scopeKey = [user?.id ?? null, grupoAtivoId, empresaAtivaId];
+  const scope = { group_id: grupoAtivoId, ...(empresaAtivaId && { empresa_id: empresaAtivaId }) };
+  const contextoValido = Boolean(grupoAtivoId && (estaNoGrupo || empresaAtivaId));
   const podeEditarSeguranca = isAdmin() || hasPermission('Sistema', 'Segurança', 'editar') || hasPermission('Sistema', 'Seguranca', 'editar');
   const controlesDesabilitados = !contextoValido || !podeEditarSeguranca;
 
@@ -73,14 +73,15 @@ export default function ConfiguracaoSeguranca({ empresaId, grupoId }) {
     }
   };
 
-  const { data: config, isLoading } = useQuery({
-    queryKey: ['config-seguranca', scopeId],
+  const { data: config, isLoading, isSuccess, isError, refetch, isFetching } = useQuery({
+    queryKey: ['config-seguranca', scopeKey],
     queryFn: async () => {
       const configs = await base44.entities.ConfiguracaoSeguranca.filter(scope);
       
-      if (configs.length > 0) {
-        return normalizeSecurityConfig(configs[0]);
-      }
+      if (!Array.isArray(configs)) throw new Error("Resposta inválida da configuração de segurança.");
+      const configEscopo = configs.find(item => item?.group_id === grupoAtivoId
+        && (item.empresa_id || null) === empresaAtivaId);
+      if (configEscopo) return normalizeSecurityConfig(configEscopo);
       
       // Config padrão
       return normalizeSecurityConfig({
@@ -122,7 +123,7 @@ export default function ConfiguracaoSeguranca({ empresaId, grupoId }) {
         }
       });
     },
-    enabled: contextoValido,
+    enabled: contextoValido && !isHttpBackendMode,
   });
 
   const [formData, setFormData] = useState(normalizeSecurityConfig(config || {}));
@@ -161,6 +162,9 @@ export default function ConfiguracaoSeguranca({ empresaId, grupoId }) {
   const salvarMutation = useMutation({
     /** @param {SecurityConfig} data */
     mutationFn: async (data) => {
+      if (!contextoValido || isHttpBackendMode || !isSuccess || !podeEditarSeguranca) {
+        throw new Error("A edição de segurança está indisponível no contexto atual.");
+      }
       const clean = normalizeSecurityConfig(data);
       const stamped = {
         ...clean,
@@ -188,7 +192,7 @@ export default function ConfiguracaoSeguranca({ empresaId, grupoId }) {
       return result;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['config-seguranca', scopeId] });
+      queryClient.invalidateQueries({ queryKey: ['config-seguranca', scopeKey] });
       queryClient.invalidateQueries({ queryKey: ['config-center-v2'] });
       queryClient.invalidateQueries({ queryKey: ['config-global'] });
       toast.success('✅ Configuração salva com sucesso!');
@@ -225,6 +229,7 @@ export default function ConfiguracaoSeguranca({ empresaId, grupoId }) {
       toast.error(issues[0]);
       return;
     }
+    if (isHttpBackendMode || !isSuccess || salvando) return;
     if (!window.confirm('Regra-Mãe: confirma salvar configurações de segurança para o contexto atual? Esta ação sensível será auditada.')) {
       return;
     }
@@ -232,7 +237,17 @@ export default function ConfiguracaoSeguranca({ empresaId, grupoId }) {
     salvarMutation.mutate(clean);
   };
 
-  if (isLoading) {
+  if (!contextoValido) return <p role="status">Selecione um grupo ou uma empresa vinculada ao grupo.</p>;
+  if (isHttpBackendMode) return <p role="status">A API ainda não disponibiliza estas políticas de segurança para consulta ou edição.</p>;
+  if (isError) return (
+    <div className="space-y-2">
+      <p role="alert">Não foi possível consultar as políticas de segurança.</p>
+      <Button type="button" variant="outline" disabled={isFetching} onClick={() => void refetch()}>
+        Tentar novamente
+      </Button>
+    </div>
+  );
+  if (isLoading || !isSuccess) {
     return (
       <div className="flex items-center justify-center py-12">
         <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin" />

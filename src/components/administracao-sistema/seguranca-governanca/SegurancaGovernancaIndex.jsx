@@ -16,8 +16,10 @@ import HerancaConfigNotice from "@/components/administracao-sistema/common/Heran
 
 export default function SegurancaGovernancaIndex() {
   const { isAdmin, hasPermission } = usePermissions();
-  const { empresaAtual, grupoAtual, createInContext } = useContextoVisual();
+  const { empresaAtual, grupoAtual, estaNoGrupo, createInContext } = useContextoVisual();
   const { user } = useUser();
+  const empresaId = estaNoGrupo ? null : empresaAtual?.id || null;
+  const grupoId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
   const params = new URLSearchParams(window.location.search);
   const segTab = params.get('segTab') || 'politicas';
   const [activeTab, setActiveTab] = React.useState(segTab);
@@ -36,8 +38,8 @@ export default function SegurancaGovernancaIndex() {
       void createInContext('AuditLog', {
         usuario: user?.full_name || user?.email || "Usuário local",
         usuario_id: user?.id || null,
-        empresa_id: empresaAtual?.id || null,
-        group_id: grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null,
+        empresa_id: empresaId,
+        group_id: grupoId,
         acao: "Visualizacao",
         modulo: "Sistema",
         entidade: "Seguranca",
@@ -65,7 +67,7 @@ export default function SegurancaGovernancaIndex() {
             <CardContent className="p-4">
               <ContextoConfigBanner />
               <HerancaConfigNotice />
-              <ConfiguracaoSeguranca empresaId={empresaAtual?.id || null} grupoId={grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null} />
+              <ConfiguracaoSeguranca key={JSON.stringify([user?.id, grupoId, empresaId, estaNoGrupo])} empresaId={empresaId} grupoId={grupoId} />
               <SegurancaDashboard />
             </CardContent>
           </Card>
