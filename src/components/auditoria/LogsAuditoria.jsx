@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useLayoutEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -52,6 +52,14 @@ export default function LogsAuditoria() {
   const [filtroUsuario, setFiltroUsuario] = useState("");
   const [periodoInicio, setPeriodoInicio] = useState("");
   const [periodoFim, setPeriodoFim] = useState("");
+  const escopoExportacao = useRef(null);
+  const exportacaoEmCurso = useRef(false);
+  const [exportando, setExportando] = useState(false);
+  useLayoutEffect(() => {
+    escopoExportacao.current = Symbol();
+    return () => { escopoExportacao.current = null; };
+  }, [user?.id, grupoId, empresaId, contexto, podeConsultar, canExportAudit]);
+
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(50);
 
@@ -109,6 +117,9 @@ export default function LogsAuditoria() {
       return;
     }
 
+    if (exportacaoEmCurso.current || !escopoExportacao.current || !user?.id || !logsFiltrados.length) return;
+    const escopoInicial = escopoExportacao.current;
+
     const colunas = ['data_hora', 'usuario', 'empresa', 'modulo', 'acao', 'entidade', 'descricao', 'status', 'ip'];
     const linhas = logsFiltrados.map((log) => ({
       data_hora: log.data_hora || log.created_date || '',
@@ -122,19 +133,13 @@ export default function LogsAuditoria() {
       ip: log.ip_address || '',
     }));
     const csv = serializeReportCsv(linhas, colunas);
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `logs-auditoria-${new Date().toISOString().slice(0, 10)}.csv`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
+    exportacaoEmCurso.current = true;
+    setExportando(true);
 
     try {
       const me = await base44.auth.me();
-      await base44.entities.AuditLog.create({
+      if (me?.id !== user.id || escopoExportacao.current !== escopoInicial) return;
+      const recibo = await base44.entities.AuditLog.create({
         usuario: me?.full_name || me?.email || 'Usuario',
         usuario_id: me?.id || null,
         empresa_id: empresaId || null,
@@ -142,7 +147,7 @@ export default function LogsAuditoria() {
         acao: 'Exportacao',
         modulo: 'Auditoria',
         entidade: 'AuditLog',
-        descricao: `Exportacao CSV de logs de auditoria (${logsFiltrados.length} registros)`,
+        descricao: `Solicitação de exportação CSV de logs de auditoria (${logsFiltrados.length} registros)`,
         dados_novos: {
           quantidade: logsFiltrados.length,
           filtro_modulo: filtroModulo,
@@ -155,8 +160,24 @@ export default function LogsAuditoria() {
         sucesso: true,
         data_hora: new Date().toISOString()
       });
-    } catch (error) {
-      console.warn('Falha ao auditar exportacao de logs:', error);
+      if (!recibo?.id) throw new Error("Registro de auditoria indisponível.");
+      if (escopoExportacao.current !== escopoInicial) return;
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `logs-auditoria-${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    } catch {
+      if (escopoExportacao.current === escopoInicial) {
+        toast.error("Não foi possível registrar ou concluir a exportação dos logs.");
+      }
+    } finally {
+      exportacaoEmCurso.current = false;
+      if (escopoExportacao.current) setExportando(false);
     }
   };
 
@@ -329,14 +350,14 @@ export default function LogsAuditoria() {
                 size="sm"
                 variant="outline"
                 onClick={exportarLogsCSV}
-                disabled={!podeConsultar || !canExportAudit || isFetching || logsFiltrados.length === 0}
+                disabled={!podeConsultar || !canExportAudit || isFetching || exportando || logsFiltrados.length === 0}
                 data-action="LogsAuditoria.exportarCSV"
                 data-permission="Sistema.Auditoria.exportar"
                 data-context-required="group-or-company"
                 data-sensitive="true"
               >
                 <Download className="w-4 h-4 mr-2" />
-                CSV
+                {exportando ? "Registrando…" : "CSV"}
               </Button>
             </div>
           </div>
