@@ -70,6 +70,32 @@ As contagens abaixo foram conferidas no banco e no esquema servidos pela API da 
 
 Os 2.368 códigos de produto são o universo conciliado no banco. Os 273 ativos são o catálogo operacional atual. Revise os 2.095 inativos separadamente antes de decidir qualquer ativação. Os 810 fornecedores representam o cadastro completo. A primeira validação local deve repetir os dois recortes e testar a listagem pela aplicação.
 
+## Lotes de entrada no ERP
+
+Preservar as 601 tabelas com dados no acervo consultável do legado, com acesso por grupo e empresa. As 16 tabelas com destino identificado entram primeiro na conferência de carga. As 585 restantes entram no ERP operacional conforme o mapeamento de campos, chaves, vínculos e regras de negócio for validado. Usar a fila por volume como critério de desempate entre tabelas com dependências já atendidas. EXETPS, EMP03 e EMP01 concentram 508 das 585 decisões.
+
+| Lote | Escopo | Critério de aceite |
+|---|---|---|
+| 0 | Fixar a origem, versões e ambiente. Criar o ponto de recuperação e conferir a restauração em instância isolada. | Recibo de restauração, SHA-256 do pacote e lista de versões registrados. |
+| 1 | Mapas de grupo e empresa, clientes, fornecedores, endereços, produtos e unidades. Priorizar os vínculos usados pelos lotes seguintes. | Chaves legadas preservadas, vínculos por empresa conferidos e edição de endereço validada em sessão autenticada. |
+| 2 | Saldos de abertura, movimentos e transferências de estoque. | Saldos conciliados por produto e estabelecimento. Movimentos históricos consultáveis sem reaplicação sobre o saldo de abertura. |
+| 3 | Compras e fiscal, com cabeçalhos, itens e referências de anexos. Manter os documentos faltantes na fila de recuperação. | Itens ligados aos cabeçalhos corretos, totais conciliados por empresa e período, documentos históricos sem reemissão. |
+| 4 | Contas a pagar e a receber, ajustes e históricos de baixa. | Chaves e valores conciliados por empresa, situação e vencimento. Sem geração de pagamentos, cobranças ou lançamentos operacionais a partir do histórico. |
+| 5 | Produção, propostas, pedidos, romaneios, auditoria e demais cadastros auxiliares. | Destino definido por família. Os 32.010 itens sem cabeçalho identificado ficam disponíveis no acervo com a exceção registrada, até que o vínculo seja comprovado. |
+| 6 | Anexos recuperados, dados posteriores ao backup e conferência integrada. | Procedência e integridade dos arquivos verificadas. Alterações posteriores aplicadas apenas após conciliação com uma fonte autorizada. |
+
+### Execução e recuperação por lote
+
+- Registrar origem, empresa, chave de deduplicação, destino, contagens esperadas e critérios de aceite antes de rodar a carga.
+- Executar primeiro na homologação local. Registrar quantos registros foram inseridos, atualizados, rejeitados ou já estavam conciliados. Reexecutar o mesmo lote e confirmar que não gera duplicatas.
+- Conferir uma amostra pela interface e verificar valores agregados e diferenças por chave. Validar permissões de consulta e edição com o perfil de homologação.
+- Em caso de divergência, suspender o lote seguinte e preservar o relatório. Reverter o lote por identificador quando a operação permitir. Se for necessário restaurar o ponto de recuperação, validar o banco e a aplicação antes de retomar.
+- O aceite da homologação local precede qualquer publicação em produção. A validação e a autorização de produção são etapas posteriores do plano.
+
+### Primeira execução proposta
+
+Executar os lotes 0 e 1 na homologação local, começando pela conferência dos cadastros que já existem. Resolver as diferenças de grupo, empresa e chaves de cliente, fornecedor e material antes de habilitar os lotes de estoque, fiscal e financeiro.
+
 ### Limpeza autorizada do ensaio antigo da EMP03
 
 Em 29/12/2026, o proprietário autorizou a exclusão somente dos dois arquivos de banco de um ensaio antigo da EMP03. O contêiner do ensaio estava parado e a verificação das montagens Docker não encontrou uso ativo dos arquivos. A checagem auxiliar de processos abertos não produziu um resultado válido. A recuperação imediata dos blocos confirmou que os arquivos excluídos não permaneceram retidos em uso.
