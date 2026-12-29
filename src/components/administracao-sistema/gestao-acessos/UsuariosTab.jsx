@@ -77,7 +77,7 @@ export default function UsuariosTab() {
     }
   };
 
-  const { data: usuarios = [], isLoading: loadingUsers } = useQuery({
+  const { data: usuarios = [], isLoading: loadingUsers, isError: usersError, refetch: refetchUsers } = useQuery({
     queryKey: ["usuarios-gestao", scopeKey],
     queryFn: async () => {
       const rows = await base44.entities.User.list();
@@ -145,12 +145,13 @@ export default function UsuariosTab() {
     }
 
     try {
-      await base44.functions.invoke("adminInviteUser", {
+      const result = await base44.functions.invoke("adminInviteUser", {
         email,
         role: "user",
         group_id: grupoAtivoId,
         empresa_id: contexto === "grupo" ? null : empresaAtual?.id || null,
       });
+      if (result?.data?.ok !== true) throw new Error("Convite sem confirmação.");
       toast.success("Convite enviado com sucesso.");
       qc.invalidateQueries({ queryKey: ["usuarios-gestao", scopeKey] });
     } catch (e) {
@@ -216,6 +217,13 @@ export default function UsuariosTab() {
 
       {loadingUsers ? (
         <div className="text-sm text-slate-500 p-4" role="status" aria-live="polite" aria-busy="true">Carregando...</div>
+      ) : usersError ? (
+        <div className="flex flex-wrap items-center gap-3 p-4">
+          <p role="alert" className="text-sm text-slate-700">Não foi possível carregar os usuários.</p>
+          <Button type="button" variant="outline" onClick={() => void refetchUsers()}>
+            Tentar novamente
+          </Button>
+        </div>
       ) : (
         <div className="grid gap-2 min-h-0">
           {filtered.length === 0 && (
