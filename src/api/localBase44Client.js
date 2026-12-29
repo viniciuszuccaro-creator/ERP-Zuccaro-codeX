@@ -1,3 +1,4 @@
+import { resolveErpBackendMode } from './runtimeBackend.js';
 import {
   buildMultiempresaReadFilter,
   entityRequiresEmpresaOnWrite,
@@ -2347,6 +2348,9 @@ const createEntityApi = (entityName) => ({
   },
 
   async delete(id) {
+    if (entityName === 'PerfilAcesso' && resolveErpBackendMode() === 'http') {
+      throw new Error('A API HTTP ainda não disponibiliza exclusão de perfis.');
+    }
     return runLocalEntityDeletePipeline({
       entityName,
       id,
