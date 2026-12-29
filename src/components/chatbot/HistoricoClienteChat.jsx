@@ -6,10 +6,6 @@ import {
   MessageCircle,
   Package,
   DollarSign,
-  TrendingUp,
-  Calendar,
-  FileText,
-  Phone,
   User
 } from "lucide-react";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
@@ -23,45 +19,56 @@ import usePermissions from "@/components/lib/usePermissions";
  */
 export default function HistoricoClienteChat({ clienteId }) {
   const { empresaAtual, grupoAtual, filterInContext } = useContextoVisual();
-  const { hasPermission } = usePermissions();
+  const { hasPermission, user } = usePermissions();
   const empresaId = empresaAtual?.id;
   const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id;
-  const contextKey = empresaId || groupId || 'sem-contexto';
-  const contextoValido = contextKey !== 'sem-contexto';
+  const contextKey = JSON.stringify([user?.id, groupId, empresaId]);
+  const contextoValido = Boolean(user?.id && (empresaId || groupId));
   const canViewHistorico = hasPermission('CRM', 'Atendimento', 'visualizar') ||
     hasPermission('CRM', 'Clientes', 'visualizar') ||
     hasPermission('Comercial', 'Clientes', 'visualizar');
 
+  const podeConsultar = Boolean(clienteId && contextoValido && canViewHistorico);
+
   // Buscar dados do cliente
-  const { data: cliente } = useQuery({
-    queryKey: ['cliente-chat', clienteId, contextKey],
+  const { data: cliente, isPending: carregandoCliente, isError: erroCliente } = useQuery({
+    queryKey: ['historico-cliente-chat', clienteId, contextKey],
     queryFn: async () => {
+      if (!podeConsultar) return null;
       const clientes = await filterInContext('Cliente', { id: clienteId }, 'nome', 1);
-      return clientes[0];
+      return clientes[0] ?? null;
     },
-    enabled: !!clienteId && contextoValido && canViewHistorico
+    enabled: podeConsultar
   });
 
+  const clienteDisponivel = podeConsultar && !erroCliente && Boolean(cliente);
+
   // Buscar pedidos recentes
-  const { data: pedidos = [] } = useQuery({
+  const { data: pedidos = [], isPending: carregandoPedidos, isError: erroPedidos } = useQuery({
     queryKey: ['pedidos-cliente-chat', clienteId, contextKey],
-    queryFn: () => filterInContext('Pedido', { cliente_id: clienteId }, '-data_pedido', 5),
-    enabled: !!clienteId && contextoValido && canViewHistorico
+    queryFn: () => clienteDisponivel ? filterInContext('Pedido', { cliente_id: clienteId }, '-data_pedido', 5) : [],
+    enabled: clienteDisponivel
   });
 
   // Buscar conversas anteriores
-  const { data: conversasAnteriores = [] } = useQuery({
+  const { data: conversasAnteriores = [], isPending: carregandoConversas, isError: erroConversas } = useQuery({
     queryKey: ['conversas-anteriores', clienteId, contextKey],
-    queryFn: () => filterInContext('ConversaOmnicanal', { cliente_id: clienteId, status: 'Resolvida' }, '-data_finalizacao', 10),
-    enabled: !!clienteId && contextoValido && canViewHistorico
+    queryFn: () => clienteDisponivel ? filterInContext('ConversaOmnicanal', { cliente_id: clienteId, status: 'Resolvida' }, '-data_finalizacao', 10) : [],
+    enabled: clienteDisponivel
   });
 
-  if (!clienteId || !cliente) {
+  if (!clienteDisponivel) {
+    let mensagem = 'Selecione uma conversa para ver o histórico do cliente';
+    if (clienteId && !podeConsultar) mensagem = 'Histórico indisponível no contexto atual.';
+    if (podeConsultar && carregandoCliente) mensagem = 'Carregando histórico do cliente…';
+    if (podeConsultar && erroCliente) mensagem = 'Não foi possível carregar o cliente.';
+    if (podeConsultar && !carregandoCliente && !erroCliente) mensagem = 'Cliente não encontrado no contexto atual.';
+
     return (
       <Card className="w-full h-full" data-permission="CRM.Atendimento.visualizar" data-context-required="group-or-company">
         <CardContent className="p-6 text-center text-slate-400">
           <User className="w-12 h-12 mx-auto mb-3 opacity-30" />
-          <p>Selecione uma conversa para ver o histórico do cliente</p>
+          <p role="status">{mensagem}</p>
         </CardContent>
       </Card>
     );
@@ -83,7 +90,7 @@ export default function HistoricoClienteChat({ clienteId }) {
             <p className="text-xs text-slate-600">{cliente.cpf || cliente.cnpj}</p>
           </div>
           
-          {cliente.contatos && cliente.contatos.length > 0 && (
+          {Array.isArray(cliente.contatos) && cliente.contatos.length > 0 && (
             <div className="space-y-1">
               {cliente.contatos.slice(0, 3).map((contato, idx) => (
                 <p key={idx} className="text-xs text-slate-600">
@@ -145,7 +152,11 @@ export default function HistoricoClienteChat({ clienteId }) {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-2">
-          {pedidos.length === 0 ? (
+          {erroPedidos ? (
+            <p role="alert" className="text-xs text-slate-500">Não foi possível carregar os pedidos.</p>
+          ) : carregandoPedidos ? (
+            <p role="status" className="text-xs text-slate-500">Carregando pedidos…</p>
+          ) : pedidos.length === 0 ? (
             <p className="text-xs text-slate-500" role="status" aria-live="polite">Nenhum pedido</p>
           ) : (
             pedidos.map((pedido) => (
@@ -175,7 +186,11 @@ export default function HistoricoClienteChat({ clienteId }) {
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-2">
-          {conversasAnteriores.length === 0 ? (
+          {erroConversas ? (
+            <p role="alert" className="text-xs text-slate-500">Não foi possível carregar as conversas anteriores.</p>
+          ) : carregandoConversas ? (
+            <p role="status" className="text-xs text-slate-500">Carregando conversas anteriores…</p>
+          ) : conversasAnteriores.length === 0 ? (
             <p className="text-xs text-slate-500" role="status" aria-live="polite">Nenhuma conversa anterior</p>
           ) : (
             conversasAnteriores.slice(0, 5).map((conv) => (
@@ -197,7 +212,7 @@ export default function HistoricoClienteChat({ clienteId }) {
       </Card>
 
       {/* Tags e Assuntos */}
-      {cliente.tags && cliente.tags.length > 0 && (
+      {Array.isArray(cliente.tags) && cliente.tags.length > 0 && (
         <Card>
           <CardHeader className="pb-3">
             <CardTitle className="text-sm">Tags</CardTitle>
