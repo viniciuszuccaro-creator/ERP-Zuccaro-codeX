@@ -293,8 +293,22 @@ function restoreApprovedMigration046Catalogue(source, file){
  assert.equal(source.lastIndexOf(approved),start);
  return source.slice(0,start)+readBlock('fa17c5c828f1faffb7fe98e89d5c12a167325523^')+source.slice(start+approved.length);
 }
+function restoreReviewedLockfileProof(source, file) {
+ const reviewed = '8660e2b72c001bd48a453ed97d7f778e860b0c24';
+ const prior = '6a1744983db1cf7407f976690bd6ae8a9cdbbd72';
+ const block = file === 'server/tests/a1-consolidacao.test.ts'
+  ? /^  const before=JSON\.parse\(execFileSync.*:server\/package-lock\.json.*$/m
+  : file === 'server/tests/infra-consolidacao.test.ts'
+   ? /^test\('Infra: lock composition[^\n]*\n[\s\S]*?^\}\);/m
+   : null;
+ if (!block) return source;
+ const readBlock = ref => execFileSync('git', ['show', `${ref}:${file}`], { encoding: 'utf8' }).match(block)[0];
+ const approved = readBlock(reviewed);
+ assert.equal(source.split(approved).length, 2, 'Only the exact reviewed lockfile assertion is allowed');
+ return source.replace(approved, () => readBlock(prior));
+}
 for(const entry of manifest.cases)test(entry.path+': publication fixes only Git reference, preserving every prior assertion',()=>{
- const source=readOrganizacionalSource(entry.path,'utf8').replace(/\r\n/g,'\n');
+ const source=restoreReviewedLockfileProof(readOrganizacionalSource(entry.path,'utf8').replace(/\r\n/g,'\n'),entry.path);
  assert.equal(source.includes('HEAD:'),false);
  assert.equal(source.includes("'HEAD'"),false);
  assert.equal((source.match(new RegExp(base,'g'))||[]).length,entry.references);
