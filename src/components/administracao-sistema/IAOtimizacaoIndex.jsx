@@ -25,6 +25,14 @@ const IA_CONFIGS_PADRAO = [
   { modulo: "Seguranca", funcionalidade: "Deteccao de Anomalias", modelo_base: "local-seguranca", limite_tokens: 1200 },
 ];
 
+const LIMITE_CONFIGS_IA = 999;
+
+const normalizarRotulo = (value) => String(value ?? "")
+  .normalize("NFD").replace(/\p{Diacritic}/gu, "").trim().replace(/\s+/g, " ").toLowerCase();
+
+const identidadeConfig = ({ modulo, funcionalidade }) =>
+  JSON.stringify([normalizarRotulo(modulo), normalizarRotulo(funcionalidade)]);
+
 export default function IAOtimizacaoIndex({ initialTab }) {
   const { empresaAtual, grupoAtual, estaNoGrupo, filterInContext, createInContext } = useContextoVisual();
   const { user } = useUser();
@@ -136,12 +144,17 @@ export default function IAOtimizacaoIndex({ initialTab }) {
         }
       };
       conferirContexto();
-      const existentes = await filterInContext('IAConfig', {}, '-created_date', 999);
-      const existentesKeys = new Set((existentes || []).map((cfg) => `${cfg.modulo}::${cfg.funcionalidade}`));
+      const filtros = eId ? { group_id: gId, empresa_id: eId } : { group_id: gId };
+      const existentes = await base44.entities.IAConfig.filter(filtros, '-created_date', LIMITE_CONFIGS_IA);
+      if (!Array.isArray(existentes) || existentes.length >= LIMITE_CONFIGS_IA) {
+        throw new Error("Não foi possível conferir todos os registros existentes.");
+      }
+      const noEscopo = (cfg) => cfg?.group_id === gId && (cfg.empresa_id || null) === (eId || null);
+      const existentesKeys = new Set(existentes.filter(noEscopo).map(identidadeConfig));
       const criadas = [];
 
       for (const cfg of IA_CONFIGS_PADRAO) {
-        const key = `${cfg.modulo}::${cfg.funcionalidade}`;
+        const key = identidadeConfig(cfg);
         if (existentesKeys.has(key)) continue;
         conferirContexto();
         const created = await createInContext('IAConfig', {
@@ -152,6 +165,10 @@ export default function IAOtimizacaoIndex({ initialTab }) {
           origem_configuracao: eId ? "empresa" : "grupo",
           criado_por: user?.email || user?.full_name || "Sistema",
         });
+        if (!created?.id || !noEscopo(created) || identidadeConfig(created) !== key) {
+          throw new Error("A configuração criada não foi confirmada no contexto esperado.");
+        }
+        existentesKeys.add(key);
         criadas.push(created);
       }
 
