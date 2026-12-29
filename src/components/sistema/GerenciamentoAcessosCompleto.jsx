@@ -344,6 +344,7 @@ export default function GerenciamentoAcessosCompleto() {
   const [recomendacoesIA, setRecomendacoesIA] = useState(null);
   const analiseIAAtiva = useRef(null);
   const concessaoContextoAtual = useRef(null);
+  const concessaoSalvando = useRef(false);
   const [permissoesGranularesContext, setPermissoesGranularesContext] = useState(null);
   const [perfilParaGranular, setPerfilParaGranular] = useState(null);
   const [gestaoUsuarioContext, setGestaoUsuarioContext] = useState(null);
@@ -570,38 +571,46 @@ export default function GerenciamentoAcessosCompleto() {
         || !["Nenhum", "Visualizar", "Editar", "Criar", "Excluir", "Aprovar"].includes(data.nivel_acesso)) {
         throw new Error("Selecione um módulo e um nível de acesso válidos.");
       }
-      const contextoDaConcessao = concessaoContextoAtual.current;
-      const existentes = await base44.entities.PermissaoEmpresaModulo.filter({
-        usuario_id: usuario.id,
-        empresa_id: empresa.id,
-        modulo: data.modulo,
-        ativo: true,
-      });
-      if (!contextoDaConcessao || concessaoContextoAtual.current !== contextoDaConcessao) {
-        throw new Error("O contexto de acesso mudou. Reabra o formulário para continuar.");
+      if (concessaoSalvando.current) {
+        throw new Error("Aguarde o salvamento da permissão em andamento.");
       }
-      const regrasModulo = existentes.filter((regra) => regra.usuario_id === usuario.id
-        && regra.empresa_id === empresa.id && regra.modulo === data.modulo && regra.ativo === true
-        && (!regra.group_id || regra.group_id === grupoAtivoId) && !regra.submodulo && !regra.aba);
-      if (regrasModulo.length > 1) {
-        throw new Error("Há permissões duplicadas neste módulo. Resolva o conflito antes de alterar a concessão.");
-      }
+      concessaoSalvando.current = true;
+      try {
+        const contextoDaConcessao = concessaoContextoAtual.current;
+        const existentes = await base44.entities.PermissaoEmpresaModulo.filter({
+          usuario_id: usuario.id,
+          empresa_id: empresa.id,
+          modulo: data.modulo,
+          ativo: true,
+        });
+        if (!contextoDaConcessao || concessaoContextoAtual.current !== contextoDaConcessao) {
+          throw new Error("O contexto de acesso mudou. Reabra o formulário para continuar.");
+        }
+        const regrasModulo = existentes.filter((regra) => regra.usuario_id === usuario.id
+          && regra.empresa_id === empresa.id && regra.modulo === data.modulo && regra.ativo === true
+          && (!regra.group_id || regra.group_id === grupoAtivoId) && !regra.submodulo && !regra.aba);
+        if (regrasModulo.length > 1) {
+          throw new Error("Há permissões duplicadas neste módulo. Resolva o conflito antes de alterar a concessão.");
+        }
 
-      const [regraAtual] = regrasModulo;
-      if (regraAtual ? !podeEditarPerfil : !podeCriarPerfil) {
-        throw new Error("Sem permissão para gravar esta concessão.");
+        const [regraAtual] = regrasModulo;
+        if (regraAtual ? !podeEditarPerfil : !podeCriarPerfil) {
+          throw new Error("Sem permissão para gravar esta concessão.");
+        }
+        const permissao = {
+          ...data,
+          usuario_nome: usuario.full_name,
+          empresa_id: empresa.id,
+          empresa_nome: empresa.nome_fantasia || empresa.razao_social,
+          group_id: grupoAtivoId,
+        };
+        if (regraAtual) {
+          return await updateInContext('PermissaoEmpresaModulo', regraAtual.id, permissao);
+        }
+        return await createInContext('PermissaoEmpresaModulo', permissao);
+      } finally {
+        concessaoSalvando.current = false;
       }
-      const permissao = {
-        ...data,
-        usuario_nome: usuario.full_name,
-        empresa_id: empresa.id,
-        empresa_nome: empresa.nome_fantasia || empresa.razao_social,
-        group_id: grupoAtivoId,
-      };
-      if (regraAtual) {
-        return updateInContext('PermissaoEmpresaModulo', regraAtual.id, permissao);
-      }
-      return createInContext('PermissaoEmpresaModulo', permissao);
     },
     onSuccess: async (result, variables) => {
       queryClient.invalidateQueries({ queryKey: ['permissoes-empresa', scopeKey] });
