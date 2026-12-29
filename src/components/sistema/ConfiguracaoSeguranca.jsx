@@ -16,6 +16,7 @@ import {
   Save
 } from 'lucide-react';
 import { toast } from 'sonner';
+import { selectScopedConfigRecord } from '@/components/lib/configPersistPolicy.js';
 import { persistOperationalAudit } from '@/components/lib/uiAudit';
 import { useContextoVisual } from '@/components/lib/useContextoVisual';
 import usePermissions from '@/components/lib/usePermissions';
@@ -163,16 +164,22 @@ export default function ConfiguracaoSeguranca({ empresaId, grupoId }) {
       ['seg_auditoria_detalhada', true],
     ];
 
-    await Promise.all(mirrorConfigs.map(([chave, ativa]) => base44.functions.invoke('upsertConfig', {
-      chave,
-      data: {
+    const resultados = await Promise.allSettled(mirrorConfigs.map(async ([chave, ativa]) => {
+      const resposta = await base44.functions.invoke('upsertConfig', {
         chave,
-        categoria: 'Seguranca',
-        ativa: Boolean(ativa),
-        origem: 'ConfiguracaoSeguranca',
-      },
-      scope,
-    })));
+        data: { chave, categoria: 'Seguranca', ativa: Boolean(ativa), origem: 'ConfiguracaoSeguranca' },
+        scope,
+      });
+      const registro = selectScopedConfigRecord([(resposta?.data ?? resposta)?.record], chave, {
+        grupoId: grupoAtivoId, empresaId: empresaAtivaId, exact: true,
+      });
+      if (!registro?.id || registro.ativa !== Boolean(ativa)) {
+        throw new Error('Parâmetro associado não confirmado.');
+      }
+    }));
+    if (resultados.some(resultado => resultado.status === 'rejected')) {
+      throw new Error('A sincronização das políticas de segurança ficou incompleta.');
+    }
   };
 
   const salvarMutation = useMutation({
@@ -192,12 +199,15 @@ export default function ConfiguracaoSeguranca({ empresaId, grupoId }) {
       const result = config?.id
         ? await updateInContext('ConfiguracaoSeguranca', config.id, stamped)
         : await createInContext('ConfiguracaoSeguranca', stamped);
+      if (!result?.id || result.group_id !== grupoAtivoId || (result.empresa_id || null) !== empresaAtivaId) {
+        throw new Error("A política gravada não foi confirmada no contexto atual.");
+      }
       await syncSecurityMirrorConfigs(stamped);
       await persistOperationalAudit({
         acao: config?.id ? 'Edicao' : 'Criacao',
         modulo: 'Seguranca',
         entidade: 'ConfiguracaoSeguranca',
-        registro_id: result?.id || config?.id,
+        registro_id: result.id,
         empresa_id: empresaAtivaId || null,
         group_id: grupoAtivoId || null,
         descricao: 'Configuracao de seguranca atualizada',
@@ -207,17 +217,22 @@ export default function ConfiguracaoSeguranca({ empresaId, grupoId }) {
       });
       return result;
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['config-seguranca', scopeKey] });
-      queryClient.invalidateQueries({ queryKey: ['config-center-v2'] });
-      queryClient.invalidateQueries({ queryKey: ['config-global'] });
-      toast.success('✅ Configuração salva com sucesso!');
+    onSuccess: () => toast.success('Configuração de segurança salva com sucesso.'),
+    onError: () => {
+      toast.error('A gravação ou sincronização ficou incompleta. Confira os valores atualizados antes de tentar novamente.');
     },
-    onError: (error) => {
-      console.error('Erro ao salvar:', error);
-      toast.error('❌ Erro ao salvar configuração');
+    onSettled: async () => {
+      try {
+        await Promise.all([
+          queryClient.invalidateQueries({ queryKey: ['config-seguranca', scopeKey] }),
+          queryClient.invalidateQueries({ queryKey: ['config-center-v2'] }),
+          queryClient.invalidateQueries({ queryKey: ['config-global'] }),
+          queryClient.invalidateQueries({ queryKey: ['config-ia-toggles'] }),
+        ]);
+      } finally {
+        setSalvando(false);
+      }
     },
-    onSettled: () => setSalvando(false)
   });
 
   const handleSalvar = () => {
