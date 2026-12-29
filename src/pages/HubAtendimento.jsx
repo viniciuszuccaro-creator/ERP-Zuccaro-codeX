@@ -133,10 +133,15 @@ export default function HubAtendimento() {
   const podeEditarAtendimento = isAdmin() || hasPermission('chatbot', null, 'editar') || hasPermission('CRM', 'Atendimento', 'editar');
   const podeUsarAnexos = podeEditarAtendimento || hasPermission('CRM', 'Atendimento', 'anexar');
 
+  const podeConsultarFila = Boolean(user?.id && contextoValido && podeAtenderTransbordo);
+
   // Buscar conversas
-  const { data: conversas = [], isLoading } = useQuery({
+  const {
+    data: conversas = [], isLoading, isError: erroFila, isFetching: buscandoFila, refetch: recarregarFila
+  } = useQuery({
     queryKey: ['conversas-omnicanal', filtroStatus, filtroCanal, contextKey, user?.id, podeVerTodasConversas],
     queryFn: async () => {
+      if (!podeConsultarFila) return [];
       let filtros = {};
       
       if (filtroStatus !== "Todas") {
@@ -162,7 +167,7 @@ export default function HubAtendimento() {
         !conversa.atendente_id
       );
     },
-    enabled: contextoValido && podeAtenderTransbordo,
+    enabled: podeConsultarFila,
     refetchInterval: 5000 // Atualizar a cada 5 segundos
   });
 
@@ -192,10 +197,13 @@ export default function HubAtendimento() {
   }, [conversaSelecionadaId]);
 
   // Buscar mensagens da conversa selecionada
-  const { data: mensagens = [] } = useQuery({
+  const {
+    data: mensagens = [], isLoading: carregandoMensagens, isError: erroMensagens,
+    isFetching: buscandoMensagens, refetch: recarregarMensagens
+  } = useQuery({
     queryKey: ['mensagens-conversa', conversaSelecionada?.id, contextKey],
     queryFn: async () => {
-      if (!conversaSelecionada) return [];
+      if (!podeConsultarFila || !conversaSelecionada) return [];
       return await filterInContext(
         'MensagemOmnicanal',
         { conversa_id: conversaSelecionada.id },
@@ -203,7 +211,7 @@ export default function HubAtendimento() {
         200
       );
     },
-    enabled: !!conversaSelecionada && contextoValido && podeAtenderTransbordo,
+    enabled: Boolean(conversaSelecionada && podeConsultarFila),
     refetchInterval: 3000
   });
 
@@ -844,7 +852,16 @@ export default function HubAtendimento() {
             </CardHeader>
             <CardContent className="p-0 flex-1">
               <div className="h-[500px] lg:h-[600px] overflow-y-auto">
-                {isLoading ? (
+                {!podeConsultarFila ? (
+                  <p className="p-4 text-sm text-slate-600" role="status">Fila indisponível no contexto atual.</p>
+                ) : erroFila ? (
+                  <div className="space-y-2 p-4">
+                    <p className="text-sm text-slate-600" role="alert">Não foi possível carregar a fila de atendimento.</p>
+                    <Button type="button" variant="outline" disabled={buscandoFila} onClick={() => recarregarFila()}>
+                      Recarregar fila
+                    </Button>
+                  </div>
+                ) : isLoading ? (
                   <div className="p-4 text-center text-slate-500" role="status" aria-live="polite" aria-busy="true">Carregando...</div>
                 ) : conversasFiltradas.length === 0 ? (
                   <div className="p-4 text-center text-slate-500" role="status" aria-live="polite">Nenhuma conversa encontrada</div>
@@ -1008,7 +1025,19 @@ export default function HubAtendimento() {
 
                 {/* Mensagens */}
                 <CardContent className="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50">
-                  {mensagens.map((msg) => {
+                  {erroMensagens ? (
+                    <div className="space-y-2">
+                      <p className="text-sm text-slate-600" role="alert">Não foi possível carregar as mensagens.</p>
+                      <Button type="button" variant="outline" disabled={buscandoMensagens} onClick={() => recarregarMensagens()}>
+                        Recarregar mensagens
+                      </Button>
+                    </div>
+                  ) : carregandoMensagens ? (
+                    <p className="text-sm text-slate-600" role="status">Carregando mensagens…</p>
+                  ) : mensagens.length === 0 && (
+                    <p className="text-sm text-slate-600" role="status">Nenhuma mensagem nesta conversa.</p>
+                  )}
+                  {!erroMensagens && mensagens.map((msg) => {
                     const isCliente = msg.tipo_remetente === 'Cliente';
                     
                     return (
