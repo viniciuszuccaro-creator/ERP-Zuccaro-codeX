@@ -176,7 +176,7 @@ export const clienteUpdateSchema = z.object({
   nome_social: z.string().trim().max(300).optional().nullable(),
   inscricao_estadual: inscricaoEstadualSchema,
   inscricao_municipal: z.string().trim().max(40).optional().nullable(),
-  email: z.string().trim().email().max(180).optional().nullable().or(z.literal('')).transform((v) => (v === '' ? null : v)),
+  email: z.string().trim().email().max(180).nullable().or(z.literal('')).transform((v) => (v === '' ? null : v)).optional(),
   telefone: z.string().trim().max(40).optional().nullable(),
   celular: z.string().trim().max(40).optional().nullable(),
   contatos: clienteContatosSchema.optional(),
