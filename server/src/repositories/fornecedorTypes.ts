@@ -32,12 +32,31 @@ function validate(v: z.infer<typeof base>, ctx: z.RefinementCtx) {
     ctx.addIssue({ code: 'custom', path: ['nome'], message: 'NAME_REQUIRED' });
   }
 }
-export const fornecedorPatchFields = base.pick({
-  nome: true, razao_social: true, nome_fantasia: true,
-  email: true, telefone: true, whatsapp: true, contato_responsavel: true,
-  endereco: true, bairro: true, cidade: true, estado: true, cep: true,
-  tipo_fornecedor: true, categoria: true,
-}).partial().extend({ endereco_cobranca: address.partial().nullable().optional() });
+const addressPatch = z.object({
+  endereco: address.shape.endereco.removeDefault(),
+  bairro: address.shape.bairro.removeDefault(),
+  cidade: address.shape.cidade.removeDefault(),
+  estado: address.shape.estado.removeDefault(),
+  cep: address.shape.cep.removeDefault(),
+}).strict().partial();
+
+export const fornecedorPatchFields = z.object({
+  nome: fields.nome.removeDefault(),
+  razao_social: fields.razao_social.removeDefault(),
+  nome_fantasia: fields.nome_fantasia.removeDefault(),
+  email: fields.email.removeDefault(),
+  telefone: fields.telefone.removeDefault(),
+  whatsapp: fields.whatsapp.removeDefault(),
+  contato_responsavel: fields.contato_responsavel.removeDefault(),
+  endereco: fields.endereco.removeDefault(),
+  bairro: fields.bairro.removeDefault(),
+  cidade: fields.cidade.removeDefault(),
+  estado: fields.estado.removeDefault(),
+  cep: fields.cep.removeDefault(),
+  tipo_fornecedor: fields.tipo_fornecedor.removeDefault(),
+  categoria: fields.categoria.removeDefault(),
+  endereco_cobranca: addressPatch.nullable(),
+}).strict().partial();
 export const fornecedorPatchSchema = z.object({
   expectedRevision: z.number().int().positive().safe(),
   changes: fornecedorPatchFields.refine(value => Object.keys(value).length > 0 &&

@@ -9,6 +9,7 @@ import assert from 'node:assert/strict';
 import {realCrmFixture} from './helpers/crmPostgresFixture.ts';
 import {localCrmFixture,ROLE} from './helpers/crmFixture.ts';
 import {MarcaService} from '../src/services/marcaService.ts';
+import { marcaCreateSchema, marcaUpdateSchema } from '../src/repositories/marcaTypes.ts';
 import {PostgresMarcaRepository} from '../src/repositories/postgresMarcaRepository.ts';
 import {PostgresAuditRepository} from '../src/audit/auditRepository.ts';
 import {PostgresTenantGuard} from '../src/db/tenantGuard.ts';
@@ -250,3 +251,10 @@ async function proveHttp(f:any,role:string) {
   await f.exec(`DROP OWNED BY ${authRole};DROP ROLE ${authRole}`);
  }
 }
+
+
+test('brand patch does not reactivate a brand or clear certifications by omission', () => {
+  assert.deepEqual(marcaUpdateSchema.parse({ nome_marca: ' Marca ' }), { nome_marca: 'Marca' });
+  assert.deepEqual(marcaUpdateSchema.parse({ ativo: false, certificacoes: [] }), { ativo: false, certificacoes: [] });
+  assert.deepEqual(marcaCreateSchema.parse({ nome_marca: 'Marca' }), { nome_marca: 'Marca', ativo: true, certificacoes: [] });
+});
