@@ -16,6 +16,7 @@ import usePermissions from "@/components/lib/usePermissions";
 import { base44, isHttpBackendMode } from "@/api/base44Client";
 import { readScopedAuditLogs } from "@/components/auditoria/auditReadScope";
 import { toast } from "sonner";
+import { serializeReportCsv } from "../../../base44/functions/_lib/security/entityReadPolicy/csv.js";
 
 const isCriticalAuditLog = (log = {}) => {
   const text = [log.acao, log.entidade, log.modulo, log.tipo_auditoria, log.descricao]
@@ -109,20 +110,18 @@ export default function LogsAuditoria() {
     }
 
     const colunas = ['data_hora', 'usuario', 'empresa', 'modulo', 'acao', 'entidade', 'descricao', 'status', 'ip'];
-    const linhas = logsFiltrados.map((log) => [
-      log.data_hora || log.created_date || '',
-      log.usuario || '',
-      obterNomeEmpresa(log.empresa_id),
-      log.modulo || '',
-      log.acao || '',
-      log.entidade || '',
-      log.descricao || '',
-      log.sucesso !== false ? 'sucesso' : 'erro',
-      log.ip_address || ''
-    ]);
-    const csv = [colunas, ...linhas]
-      .map((row) => row.map((value) => JSON.stringify(String(value ?? ''))).join(';'))
-      .join('\n');
+    const linhas = logsFiltrados.map((log) => ({
+      data_hora: log.data_hora || log.created_date || '',
+      usuario: log.usuario || '',
+      empresa: obterNomeEmpresa(log.empresa_id),
+      modulo: log.modulo || '',
+      acao: log.acao || '',
+      entidade: log.entidade || '',
+      descricao: log.descricao || '',
+      status: log.sucesso !== false ? 'sucesso' : 'erro',
+      ip: log.ip_address || '',
+    }));
+    const csv = serializeReportCsv(linhas, colunas);
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
