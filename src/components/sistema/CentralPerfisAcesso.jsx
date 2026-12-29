@@ -437,14 +437,16 @@ export default function CentralPerfisAcesso() {
                       const qtd = countPermissoesModulo(formPerfil.permissoes, modId);
                       return (
                         <AccordionItem key={modId} value={modId} className="border-b">
-                          <AccordionTrigger className="px-3 py-2 hover:bg-white/50">
-                            <div className="flex items-center gap-2 flex-1">
-                              <Icone className={`w-4 h-4 ${COR_CLASS[mod.cor] || 'text-gray-600'}`} />
-                              <span className="text-sm font-medium">{mod.nome}</span>
-                              {qtd > 0 && <Badge className="bg-blue-100 text-blue-700 text-xs">{qtd}</Badge>}
-                              <Button type="button" variant="ghost" size="sm" className="ml-auto h-5 px-2 text-xs" disabled={!canManageOpenProfile} data-action={`RBAC.Permissoes.modulo.${modId}`} data-permission={perfilAberto?.novo ? "Sistema.Controle de Acesso.criar" : "Sistema.Controle de Acesso.editar"} data-sensitive="true" onClick={(e) => { e.stopPropagation(); selecionarTudoModulo(modId); }}><CheckSquare className="w-3 h-3 mr-1" />Tudo</Button>
-                            </div>
-                          </AccordionTrigger>
+                          <div className="flex items-center gap-2">
+                            <AccordionTrigger className="px-3 py-2 hover:bg-white/50 flex-1">
+                              <div className="flex items-center gap-2 flex-1">
+                                <Icone className={`w-4 h-4 ${COR_CLASS[mod.cor] || 'text-gray-600'}`} />
+                                <span className="text-sm font-medium">{mod.nome}</span>
+                                {qtd > 0 && <Badge className="bg-blue-100 text-blue-700 text-xs">{qtd}</Badge>}
+                              </div>
+                            </AccordionTrigger>
+                            <Button type="button" variant="ghost" size="sm" className="mr-2 h-9 shrink-0 px-2 text-xs" disabled={!canManageOpenProfile} data-action={`RBAC.Permissoes.modulo.${modId}`} data-permission={perfilAberto?.novo ? "Sistema.Controle de Acesso.criar" : "Sistema.Controle de Acesso.editar"} data-sensitive="true" aria-label={`Alternar todas as permissões de ${mod.nome}`} onClick={() => selecionarTudoModulo(modId)}><CheckSquare className="w-3 h-3 mr-1" />Tudo</Button>
+                          </div>
                           <AccordionContent className="px-3 pb-3">
                             <div className="space-y-2">
                               {Object.entries(mod.secoes).map(([secId, sec]) => {
@@ -459,7 +461,7 @@ export default function CentralPerfisAcesso() {
                                         </div>
                                         <div className="flex items-center gap-1">
                                           {qtdSec > 0 && <Badge className="bg-green-100 text-green-700 text-xs">{qtdSec}</Badge>}
-                                          <Button type="button" size="sm" variant="ghost" className="h-5 px-2 text-xs" disabled={!canManageOpenProfile} data-action={`RBAC.Permissoes.secao.${modId}.${secId}`} data-permission={perfilAberto?.novo ? "Sistema.Controle de Acesso.criar" : "Sistema.Controle de Acesso.editar"} data-sensitive="true" onClick={() => selecionarTudoSecao(modId, secId)}><CheckSquare className="w-3 h-3" /></Button>
+                                          <Button type="button" size="sm" variant="ghost" className="h-9 px-2 text-xs" aria-label={`Alternar todas as permissões de ${sec.nome}`} disabled={!canManageOpenProfile} data-action={`RBAC.Permissoes.secao.${modId}.${secId}`} data-permission={perfilAberto?.novo ? "Sistema.Controle de Acesso.criar" : "Sistema.Controle de Acesso.editar"} data-sensitive="true" onClick={() => selecionarTudoSecao(modId, secId)}><CheckSquare className="w-3 h-3" /></Button>
                                         </div>
                                       </div>
                                     </CardHeader>
