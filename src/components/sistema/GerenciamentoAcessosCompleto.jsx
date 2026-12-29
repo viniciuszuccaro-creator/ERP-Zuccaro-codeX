@@ -343,6 +343,7 @@ export default function GerenciamentoAcessosCompleto() {
   const [analisandoIA, setAnalisandoIA] = useState(false);
   const [recomendacoesIA, setRecomendacoesIA] = useState(null);
   const analiseIAAtiva = useRef(null);
+  const concessaoContextoAtual = useRef(null);
   const [permissoesGranularesContext, setPermissoesGranularesContext] = useState(null);
   const [perfilParaGranular, setPerfilParaGranular] = useState(null);
   const [gestaoUsuarioContext, setGestaoUsuarioContext] = useState(null);
@@ -367,7 +368,8 @@ export default function GerenciamentoAcessosCompleto() {
   const scopeKey = (contexto === 'grupo' ? grupoAtivoId : empresaAtivaId) || 'sem-contexto';
   const perfilContextKey = JSON.stringify([user?.id, contexto, grupoAtivoId, empresaAtivaId]);
   const perfilDialogOpen = contextoValido && perfilDialogContext === perfilContextKey;
-  const permissaoDialogOpen = contextoValido && podeCriarPerfil && permissaoDialogContext === perfilContextKey;
+  const podeConfigurarPermissaoEmpresa = contextoValido && (podeCriarPerfil || podeEditarPerfil);
+  const permissaoDialogOpen = podeConfigurarPermissaoEmpresa && permissaoDialogContext === perfilContextKey;
   const permissoesGranularesOpen = contextoValido && permissoesGranularesContext === perfilContextKey;
   const clonarPerfilOpen = contextoValido && clonarPerfilContext === perfilContextKey;
   const gestaoUsuarioOpen = contextoValido && gestaoUsuarioContext === perfilContextKey;
@@ -399,6 +401,11 @@ export default function GerenciamentoAcessosCompleto() {
     setAnalisandoIA(false);
     return () => { analiseIAAtiva.current = null; };
   }, [perfilContextKey]);
+
+  useLayoutEffect(() => {
+    concessaoContextoAtual.current = { perfilContextKey, permissaoDialogOpen, podeCriarPerfil, podeEditarPerfil };
+    return () => { concessaoContextoAtual.current = null; };
+  }, [perfilContextKey, permissaoDialogOpen, podeCriarPerfil, podeEditarPerfil]);
 
   const registrarAuditoriaAcesso = async ({ acao, entidade = "PerfilAcesso", registro_id, descricao, dados_anteriores, dados_novos }) => {
     try {
@@ -552,13 +559,38 @@ export default function GerenciamentoAcessosCompleto() {
         || !["Nenhum", "Visualizar", "Editar", "Criar", "Excluir", "Aprovar"].includes(data.nivel_acesso)) {
         throw new Error("Selecione um módulo e um nível de acesso válidos.");
       }
-      return createInContext('PermissaoEmpresaModulo', {
+      const contextoDaConcessao = concessaoContextoAtual.current;
+      const existentes = await base44.entities.PermissaoEmpresaModulo.filter({
+        usuario_id: usuario.id,
+        empresa_id: empresa.id,
+        modulo: data.modulo,
+        ativo: true,
+      });
+      if (!contextoDaConcessao || concessaoContextoAtual.current !== contextoDaConcessao) {
+        throw new Error("O contexto de acesso mudou. Reabra o formulário para continuar.");
+      }
+      const regrasModulo = existentes.filter((regra) => regra.usuario_id === usuario.id
+        && regra.empresa_id === empresa.id && regra.modulo === data.modulo && regra.ativo === true
+        && (!regra.group_id || regra.group_id === grupoAtivoId) && !regra.submodulo && !regra.aba);
+      if (regrasModulo.length > 1) {
+        throw new Error("Há permissões duplicadas neste módulo. Resolva o conflito antes de alterar a concessão.");
+      }
+
+      const [regraAtual] = regrasModulo;
+      if (regraAtual ? !podeEditarPerfil : !podeCriarPerfil) {
+        throw new Error("Sem permissão para gravar esta concessão.");
+      }
+      const permissao = {
         ...data,
         usuario_nome: usuario.full_name,
         empresa_id: empresa.id,
         empresa_nome: empresa.nome_fantasia || empresa.razao_social,
         group_id: grupoAtivoId,
-      });
+      };
+      if (regraAtual) {
+        return updateInContext('PermissaoEmpresaModulo', regraAtual.id, permissao);
+      }
+      return createInContext('PermissaoEmpresaModulo', permissao);
     },
     onSuccess: async (result, variables) => {
       queryClient.invalidateQueries({ queryKey: ['permissoes-empresa', scopeKey] });
@@ -1980,11 +2012,11 @@ Forneça recomendações práticas de segurança.`,
               <CardTitle className="text-lg">
                 Permissões Específicas por Empresa ({permissoesEmpresa.length})
               </CardTitle>
-              <Dialog open={permissaoDialogOpen} onOpenChange={(open) => setPermissaoDialogContext(open && contextoValido && podeCriarPerfil ? perfilContextKey : null)}>
+              <Dialog open={permissaoDialogOpen} onOpenChange={(open) => setPermissaoDialogContext(open && podeConfigurarPermissaoEmpresa ? perfilContextKey : null)}>
                 <DialogTrigger asChild>
-                  <Button className="bg-green-600 hover:bg-green-700" disabled={!contextoValido || !podeCriarPerfil}>
+                  <Button className="bg-green-600 hover:bg-green-700" disabled={!podeConfigurarPermissaoEmpresa}>
                     <Plus className="w-4 h-4 mr-2" />
-                    Nova Permissão
+                    Configurar Permissão
                   </Button>
                 </DialogTrigger>
                 <DialogContent className="max-w-2xl">
@@ -2085,7 +2117,7 @@ Forneça recomendações práticas de segurança.`,
                         Cancelar
                       </Button>
                       <Button type="submit" disabled={!permissaoDialogOpen || salvarPermissaoEmpresaMutation.isPending}>
-                        Criar Permissão
+                        Salvar Permissão
                       </Button>
                     </div>
                   </form>
