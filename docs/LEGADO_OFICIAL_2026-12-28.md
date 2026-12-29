@@ -49,6 +49,27 @@ Inventário e comprovação da restauração na [issue #1146](https://github.com
 | TEMP | 38 | 37 | 1 | 0 | 1 |
 | **Total** | **4.655** | **4.054** | **601** | **16** | **585** |
 
+## Homologação local e VPS reservada ao ERP final
+
+Por decisão do proprietário, o destino de toda a homologação é o computador local. A VPS será reservada ao ERP final após o aceite da homologação local. Durante a transição, a homologação remota permanece disponível para recuperação e conferência.
+
+1. Preparar o disco local autorizado, PostgreSQL compatível com o dump e SQL Server isolado para ler cópias do backup oficial de 28/12/2026. Conferir o espaço, o SHA-256 do original e o acesso ao pacote privado.
+2. Restaurar o PostgreSQL em instância local isolada, subir a API e a interface e validar login, permissões de grupo e empresa, cadastros, edição de endereços e recuperação.
+3. Fazer as cargas-piloto na homologação local e registrar resultados. Preservar a cópia recuperável e a rota de retomada em outro computador.
+4. Com o aceite local, parar os serviços de homologação remotos e comprovar que a equipe consegue trabalhar localmente. A retirada dos volumes remotos requer confirmação de que pertencem exclusivamente à homologação e de que o retorno está disponível. A publicação do ERP final segue a etapa própria de aceite.
+
+### Linha de base dos cadastros da homologação
+
+As contagens abaixo foram conferidas no banco e no esquema servidos pela API da VPS TESTE. A conciliação por código legado anterior incluiu ativos e inativos. Use o recorte ativo para a carga operacional e preserve a situação cadastral na restauração.
+
+| Cadastro | Total no banco | Ativos | Inativos |
+| --- | ---: | ---: | ---: |
+| Clientes | 18.697 | 18.657 | 40 |
+| Produtos | 2.368 | 273 | 2.095 |
+| Fornecedores | 810 | 789 | 21 |
+
+Os 2.368 códigos de produto são o universo conciliado no banco. Os 273 ativos são o catálogo operacional atual. Revise os 2.095 inativos separadamente antes de decidir qualquer ativação. Os 810 fornecedores representam o cadastro completo. A primeira validação local deve repetir os dois recortes e testar a listagem pela aplicação.
+
 ## Lotes de entrada no ERP
 
 Preservar as 601 tabelas com dados no acervo consultável do legado, com acesso por grupo e empresa. As 16 tabelas com destino identificado entram primeiro na conferência de carga. As 585 restantes entram no ERP operacional conforme o mapeamento de campos, chaves, vínculos e regras de negócio for validado. Usar a fila por volume como critério de desempate entre tabelas com dependências já atendidas. EXETPS, EMP03 e EMP01 concentram 508 das 585 decisões.
@@ -66,11 +87,17 @@ Preservar as 601 tabelas com dados no acervo consultável do legado, com acesso 
 ### Execução e recuperação por lote
 
 - Registrar origem, empresa, chave de deduplicação, destino, contagens esperadas e critérios de aceite antes de rodar a carga.
-- Executar primeiro na VPS TESTE. Registrar quantos registros foram inseridos, atualizados, rejeitados ou já estavam conciliados. Reexecutar o mesmo lote e confirmar que não gera duplicatas.
+- Executar primeiro na homologação local. Registrar quantos registros foram inseridos, atualizados, rejeitados ou já estavam conciliados. Reexecutar o mesmo lote e confirmar que não gera duplicatas.
 - Conferir uma amostra pela interface e verificar valores agregados e diferenças por chave. Validar permissões de consulta e edição com o perfil de homologação.
 - Em caso de divergência, suspender o lote seguinte e preservar o relatório. Reverter o lote por identificador quando a operação permitir. Se for necessário restaurar o ponto de recuperação, validar o banco e a aplicação antes de retomar.
-- O aceite da VPS TESTE precede qualquer publicação em produção. A validação e a autorização de produção são etapas posteriores do plano.
+- O aceite da homologação local precede qualquer publicação em produção. A validação e a autorização de produção são etapas posteriores do plano.
 
 ### Primeira execução proposta
 
-Executar os lotes 0 e 1 na VPS TESTE, começando pela conferência dos cadastros que já existem. Resolver as diferenças de grupo, empresa e chaves de cliente, fornecedor e material antes de habilitar os lotes de estoque, fiscal e financeiro.
+Executar os lotes 0 e 1 na homologação local, começando pela conferência dos cadastros que já existem. Resolver as diferenças de grupo, empresa e chaves de cliente, fornecedor e material antes de habilitar os lotes de estoque, fiscal e financeiro.
+
+### Limpeza autorizada do ensaio antigo da EMP03
+
+Em 29/12/2026, o proprietário autorizou a exclusão somente dos dois arquivos de banco de um ensaio antigo da EMP03. O contêiner do ensaio estava parado e a verificação das montagens Docker não encontrou uso ativo dos arquivos. A checagem auxiliar de processos abertos não produziu um resultado válido. A recuperação imediata dos blocos confirmou que os arquivos excluídos não permaneceram retidos em uso.
+
+Foram removidos apenas o MDF e o LDF desse ensaio. Os hashes dos 18 relatórios e arquivos de evidência, do backup oficial de 28/12/2026 e do dump de recuperação do ERP novo foram conferidos após a exclusão. O espaço livre na partição principal subiu de 2.711.580.672 para 11.012.898.816 bytes, um ganho medido de 8.301.318.144 bytes. O ERP de homologação segue ativo. A retomada local da área de trabalho vigente ainda precisa ser validada antes de qualquer desativação adicional.
