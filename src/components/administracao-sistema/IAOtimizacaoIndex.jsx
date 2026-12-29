@@ -7,7 +7,7 @@ import IAPanel from "@/components/administracao-sistema/configuracoes-gerais/IAP
 import ContextoConfigBanner from "@/components/administracao-sistema/common/ContextoConfigBanner";
 import HerancaConfigNotice from "@/components/administracao-sistema/common/HerancaConfigNotice";
 import { Brain, Zap, RefreshCw } from "lucide-react";
-import { base44 } from "@/api/base44Client";
+import { base44, isHttpBackendMode } from "@/api/base44Client";
 import { useUser } from "@/components/lib/UserContext";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -26,18 +26,19 @@ const IA_CONFIGS_PADRAO = [
 ];
 
 export default function IAOtimizacaoIndex({ initialTab }) {
-  const { empresaAtual, grupoAtual, filterInContext, createInContext } = useContextoVisual();
+  const { empresaAtual, grupoAtual, estaNoGrupo, filterInContext, createInContext } = useContextoVisual();
   const { user } = useUser();
   const { isAdmin, hasPermission } = usePermissions();
   const [tab, setTab] = React.useState(initialTab || 'ia');
 
-  const eId = empresaAtual?.id;
+  const eId = estaNoGrupo ? null : empresaAtual?.id;
   const gId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || (() => {
     try { return localStorage.getItem('group_atual_id'); } catch { return null; }
   })();
 
   const iaQueryKey = ['config-ia-toggles', eId ?? 'sem', gId ?? 'sem'];
-  const contextoValido = !!(eId || gId);
+  const contextoValido = Boolean(gId && (estaNoGrupo || eId));
+  const podeConsultarConfiguracoes = contextoValido && !isHttpBackendMode;
   const podeEditarIA = isAdmin() || hasPermission("Sistema", "IA", "editar") || hasPermission("Sistema", "IA e Otimização", "editar") || hasPermission("Sistema", "IA e Otimizacao", "editar");
   const podeCriarIA = isAdmin() || hasPermission("Sistema", "IA", "criar") || hasPermission("Sistema", "IA e Otimização", "criar") || hasPermission("Sistema", "IA e Otimizacao", "criar");
 
@@ -46,7 +47,7 @@ export default function IAOtimizacaoIndex({ initialTab }) {
     queryFn: async () => {
       return loadScopedConfiguracaoSistema({ empresaId: eId, grupoId: gId, limit: 200 });
     },
-    enabled: contextoValido,
+    enabled: podeConsultarConfiguracoes,
     staleTime: 0,
     gcTime: 0,
     refetchOnMount: 'always',
@@ -58,6 +59,7 @@ export default function IAOtimizacaoIndex({ initialTab }) {
 
   // Subscription em tempo real: refetch quando ConfiguracaoSistema muda em outro contexto
   React.useEffect(() => {
+    if (!podeConsultarConfiguracoes) return;
     const unsub = base44.entities.ConfiguracaoSistema.subscribe((evt) => {
       if (evt.type === 'create' || evt.type === 'update') {
         const d = evt.data || {};
@@ -66,7 +68,7 @@ export default function IAOtimizacaoIndex({ initialTab }) {
       }
     });
     return () => { if (typeof unsub === 'function') unsub(); };
-  }, [eId, gId]);
+  }, [eId, gId, podeConsultarConfiguracoes]);
 
   // IAToggleRow agora usa o ToggleRow compartilhado com accentColor purple
   const IAToggleRow = ({ chave, label, desc }) => (
@@ -92,7 +94,7 @@ export default function IAOtimizacaoIndex({ initialTab }) {
       void createInContext('AuditLog', {
         usuario: user?.full_name || user?.email || 'UsuÃ¡rio',
         usuario_id: user?.id,
-        empresa_id: empresaAtual?.id || null,
+        empresa_id: eId || null,
         group_id: gId || null,
         acao: 'VisualizaÃ§Ã£o',
         modulo: 'Sistema',
@@ -109,16 +111,16 @@ export default function IAOtimizacaoIndex({ initialTab }) {
 
   React.useEffect(() => { if (initialTab) setTab(initialTab); }, [initialTab]);
 
-  const { data: configsIA = [] } = useQuery({
+  const { data: configsIA = [], isSuccess: configsConfirmadas, isError: erroConfigs, refetch: recarregarConfigs } = useQuery({
     queryKey: ['configs-ia', eId ?? 'sem', gId ?? 'sem'],
     queryFn: () => filterInContext('IAConfig', {}, '-created_date', 999),
-    enabled: contextoValido,
+    enabled: podeConsultarConfiguracoes,
   });
 
   const criarConfigsPadraoMutation = useMutation({
     mutationFn: async () => {
-      if (!contextoValido) {
-        throw new Error("Selecione um grupo ou empresa antes de criar configuracoes de IA.");
+      if (!podeConsultarConfiguracoes || !podeCriarIA || !configsConfirmadas) {
+        throw new Error("Confirme o contexto, o carregamento e a permissão antes de criar configurações de IA.");
       }
 
       const existentes = await filterInContext('IAConfig', {}, '-created_date', 999);
@@ -197,7 +199,9 @@ export default function IAOtimizacaoIndex({ initialTab }) {
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="p-3 space-y-2">
-                    {(eId || gId) ? (
+                    {isHttpBackendMode ? (
+                      <p role="status">A configuração por módulo ainda está indisponível pela API.</p>
+                    ) : contextoValido ? (
                       <>
                         <IAToggleRow chave="ia_leitura_projetos" label="IA Leitura de Projetos" desc="AnÃ¡lise automÃ¡tica de projetos de engenharia" />
                         <IAToggleRow chave="ia_preditiva_vendas" label="IA Preditiva de Vendas" desc="PrevisÃ£o de demanda e detecÃ§Ã£o de churn" />
@@ -223,7 +227,7 @@ export default function IAOtimizacaoIndex({ initialTab }) {
                       type="button"
                       size="sm"
                       variant="outline"
-                      disabled={!contextoValido || !podeCriarIA || criarConfigsPadraoMutation.isPending}
+                      disabled={!podeConsultarConfiguracoes || !configsConfirmadas || !podeCriarIA || criarConfigsPadraoMutation.isPending}
                       onClick={() => criarConfigsPadraoMutation.mutate()}
                       data-action="IAOtimizacao.configsPadrao.criar"
                       data-permission="Sistema.IA e Otimizacao.criar"
@@ -236,7 +240,20 @@ export default function IAOtimizacaoIndex({ initialTab }) {
                   </div>
                 </CardHeader>
                 <CardContent className="p-4 max-h-80 overflow-y-auto">
-                  {configsIA.length > 0 ? (
+                  {isHttpBackendMode ? (
+                    <p role="status">A API ainda não disponibiliza os modelos cadastrados neste contexto.</p>
+                  ) : !contextoValido ? (
+                    <p role="status">Selecione um grupo ou uma empresa vinculada ao grupo.</p>
+                  ) : erroConfigs ? (
+                    <div className="space-y-2">
+                      <p role="alert">Não foi possível consultar as configurações de IA.</p>
+                      <Button type="button" variant="outline" onClick={() => void recarregarConfigs()}>
+                        Tentar novamente
+                      </Button>
+                    </div>
+                  ) : !configsConfirmadas ? (
+                    <p role="status">Carregando configurações…</p>
+                  ) : configsIA.length > 0 ? (
                     <div className="space-y-2">
                       {configsIA.map((cfg) => (
                         <div key={cfg.id} className="flex items-center justify-between p-3 border rounded-lg">
