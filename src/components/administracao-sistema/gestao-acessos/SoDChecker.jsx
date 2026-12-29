@@ -76,6 +76,8 @@ export default function SoDChecker() {
   }, [podeExecutar, groupId, empresaId]);
 
   const executarAnalise = async () => {
+    if (loading || persistindo) return;
+    setResultado(null);
     setLoading(true);
     setErro(null);
     try {
@@ -101,7 +103,7 @@ export default function SoDChecker() {
         throw new Error(mensagemContextoObrigatorio);
       }
 
-      const { data } = await base44.functions.invoke("sodValidator", {
+      const response = await base44.functions.invoke("sodValidator", {
         scope: contextoLabel,
         group_id: groupId || undefined,
         empresa_id: empresaId || undefined,
@@ -109,6 +111,10 @@ export default function SoDChecker() {
         requested_by: user?.id,
       });
 
+      const data = response?.data ?? response;
+      if (!Array.isArray(data?.conflicts)) {
+        throw new Error("A análise SoD por escopo está indisponível neste ambiente.");
+      }
       setResultado(data);
       await audit({
         acao: "Visualizacao",
@@ -135,7 +141,7 @@ export default function SoDChecker() {
   };
 
   const persistirConflitos = async () => {
-    if (!resultado) return;
+    if (!resultado || loading || persistindo) return;
     setPersistindo(true);
     setErro(null);
     try {
@@ -231,12 +237,12 @@ export default function SoDChecker() {
             <h3 className="font-semibold text-slate-800">Analise de Segregacao de Funcoes (SoD)</h3>
             <p className="text-xs text-slate-500">Verifica conflitos de permissoes nos perfis de acesso.</p>
           </div>
-          <div className="flex items-center gap-2">
-            <Button onClick={executarAnalise} disabled={loading || !hasValidScope || !podeExecutar} data-action="SoD.analisar" data-permission="Sistema.Controle de Acesso.editar" data-context-required="group-or-company" data-sensitive="true">
+          <div className="flex flex-wrap items-center gap-2">
+            <Button onClick={executarAnalise} disabled={loading || persistindo || !hasValidScope || !podeExecutar} data-action="SoD.analisar" data-permission="Sistema.Controle de Acesso.editar" data-context-required="group-or-company" data-sensitive="true">
               {loading ? "Analisando..." : "Executar Analise"}
             </Button>
             {resultado && (
-              <Button onClick={persistirConflitos} disabled={persistindo || !hasValidScope || !podeExecutar} variant="outline" data-action="SoD.persistir" data-permission="Sistema.Controle de Acesso.editar" data-context-required="group-or-company" data-sensitive="true">
+              <Button onClick={persistirConflitos} disabled={loading || persistindo || !hasValidScope || !podeExecutar} variant="outline" data-action="SoD.persistir" data-permission="Sistema.Controle de Acesso.editar" data-context-required="group-or-company" data-sensitive="true">
                 {persistindo ? "Salvando..." : "Persistir Conflitos"}
               </Button>
             )}
@@ -251,7 +257,7 @@ export default function SoDChecker() {
       )}
 
       {erro && (
-        <div className="text-sm text-red-600">{erro}</div>
+        <div role="alert" className="text-sm text-red-600">{erro}</div>
       )}
 
       {resultado && (
