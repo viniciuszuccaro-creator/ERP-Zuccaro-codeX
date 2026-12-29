@@ -66,9 +66,12 @@ export const clienteContatoSchema = z.object({
   }
 });
 
+export const clienteContatosSchema = z.array(clienteContatoSchema).max(200);
+const clienteContatosVersionSchema = z.string().regex(/^[a-f0-9]{64}$/);
+
 export const clienteContatosReplaceSchema = z.object({
-  expectedVersion: z.string().regex(/^[a-f0-9]{64}$/),
-  contatos: z.array(clienteContatoSchema).max(200).optional(),
+  expectedVersion: clienteContatosVersionSchema,
+  contatos: clienteContatosSchema.optional(),
 }).strict().superRefine((command, ctx) => {
   const ids = new Set<string>();
   let principals = 0;
@@ -87,7 +90,6 @@ export type ClienteContato = z.infer<typeof clienteContatoSchema>;
 /** Alias legado dos peels — mesmo shape canônico. */
 export type ClienteContatoItem = ClienteContato;
 export const clienteContatoItemSchema = clienteContatoSchema;
-export const clienteContatosSchema = z.array(clienteContatoSchema).max(200);
 export const CLIENTE_CONTATOS_MAX = 200;
 export const CLIENTE_CONTATO_OBS_MAX = 2000;
 
@@ -175,8 +177,8 @@ export const clienteUpdateSchema = z.object({
   email: z.string().trim().email().max(180).optional().nullable().or(z.literal('')).transform((v) => (v === '' ? null : v)),
   telefone: z.string().trim().max(40).optional().nullable(),
   celular: z.string().trim().max(40).optional().nullable(),
-  contatos: clienteContatosReplaceSchema.innerType().shape.contatos,
-  expectedVersion: clienteContatosReplaceSchema.innerType().shape.expectedVersion.optional(),
+  contatos: clienteContatosSchema.optional(),
+  expectedVersion: clienteContatosVersionSchema.optional(),
   status: z.string().trim().max(40).optional(),
   origem: z.enum(CLIENTE_ORIGENS).optional(),
   codigo_legado: z.string().trim().min(1).max(80).optional().nullable(),
@@ -190,7 +192,7 @@ export const clienteUpdateSchema = z.object({
       contatos: command.contatos,
       expectedVersion: command.expectedVersion,
     });
-    if (!result.success) result.error.issues.forEach((issue) => ctx.addIssue(issue));
+    if (!result.success) result.error.issues.forEach((issue) => ctx.addIssue({ ...issue }));
   }
 });
 
