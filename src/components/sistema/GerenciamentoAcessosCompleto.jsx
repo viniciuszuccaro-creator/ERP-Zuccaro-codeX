@@ -555,13 +555,27 @@ export default function GerenciamentoAcessosCompleto() {
   });
 
   const atualizarUsuarioMutation = useMutation({
-    mutationFn: async ({ id, data }) => {
-      return await updateInContext('User', id, data);
+    mutationFn: async ({ id, perfilId }) => {
+      if (!contextoValido || !podeEditarPerfil) {
+        throw new Error("Sem permissão para alterar o perfil do usuário neste contexto.");
+      }
+      if (!usuarios.some((usuario) => usuario.id === id)) {
+        throw new Error("O usuário não está disponível no contexto ativo.");
+      }
+      const perfil = perfilId === null ? null : perfis.find((item) => item.id === perfilId && item.ativo !== false);
+      if (perfilId !== null && !perfil) {
+        throw new Error("Selecione um perfil ativo disponível neste contexto.");
+      }
+      return updateInContext('User', id, {
+        perfil_acesso_id: perfil?.id ?? null,
+        perfil_acesso_nome: perfil?.nome_perfil ?? null,
+      });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['usuarios', scopeKey] });
       toast.success("Usuário atualizado!");
-    }
+    },
+    onError: (error) => toast.error(error.message),
   });
 
   const excluirPerfilMutation = useMutation({
@@ -1872,23 +1886,18 @@ Forneça recomendações práticas de segurança.`,
                         <TableCell>{usuario.email}</TableCell>
                         <TableCell>
                           <Select
-                            value={usuario.perfil_acesso_id || ""}
-                            onValueChange={(v) => {
-                              const perfilSelecionado = perfis.find(p => p.id === v);
-                              atualizarUsuarioMutation.mutate({
-                                id: usuario.id,
-                                data: {
-                                  perfil_acesso_id: v,
-                                  perfil_acesso_nome: perfilSelecionado?.nome_perfil
-                                }
-                              });
-                            }}
+                            value={usuario.perfil_acesso_id || "sem-perfil"}
+                            disabled={!contextoValido || !podeEditarPerfil || atualizarUsuarioMutation.isPending}
+                            onValueChange={(value) => atualizarUsuarioMutation.mutate({
+                              id: usuario.id,
+                              perfilId: value === "sem-perfil" ? null : value,
+                            })}
                           >
                             <SelectTrigger className="w-[180px]" aria-label="Selecionar perfil">
                               <SelectValue placeholder="Selecionar perfil" />
                             </SelectTrigger>
                             <SelectContent>
-                              <SelectItem value={null}>Sem perfil</SelectItem>
+                              <SelectItem value="sem-perfil">Sem perfil</SelectItem>
                               {perfis.filter(p => p.ativo !== false).map(p => (
                                 <SelectItem key={p.id} value={p.id}>
                                   {p.nome_perfil}
@@ -2403,6 +2412,7 @@ Forneça recomendações práticas de segurança.`,
             <div className="flex-1 overflow-auto">
               <GestaoUsuariosAvancada
                 usuario={usuarioSelecionado}
+                canEdit={podeEditarPerfil && gestaoUsuarioOpen && usuarios.some((usuario) => usuario.id === usuarioSelecionado.id)}
                 perfis={perfis}
                 empresas={empresas}
                 onClose={() => setGestaoUsuarioContext(null)}
