@@ -87,12 +87,20 @@ export default function ConfigGlobal({ empresaId, grupoId }) {
     setSavingField(prev => ({ ...prev, [chave]: true }));
     try {
       const scope = { ...(gId && { group_id: gId }), ...(eId && { empresa_id: eId }) };
-      await base44.functions.invoke('upsertConfig', { chave, data: { chave, categoria, ...dados }, scope });
+      const resposta = await base44.functions.invoke('upsertConfig', { chave, data: { chave, categoria, ...dados }, scope });
+      const registro = (resposta?.data ?? resposta)?.record;
+      if (!registro?.id || registro.chave !== chave || (registro.group_id || null) !== (gId || null)
+          || (registro.empresa_id || null) !== (eId || null)
+          || Object.entries(dados).some(([campo, valor]) => registro[campo] !== valor)) {
+        throw new Error('O servidor não confirmou os parâmetros gravados no contexto atual.');
+      }
       await queryClient.invalidateQueries({ queryKey, exact: true });
       await refetch();
       toast.success('✅ Configuração salva!');
     } catch (err) {
-      toast.error('Erro ao salvar: ' + String(err?.message || err));
+      toast.error(err?.code === 'UPSERT_CONFIG_HTTP_UNAVAILABLE'
+        ? 'Este ambiente ainda não permite gravar parâmetros pela API.'
+        : 'Não foi possível confirmar a gravação. Atualize os parâmetros antes de tentar novamente.');
     } finally {
       setSavingField(prev => { const n = { ...prev }; delete n[chave]; return n; });
     }
