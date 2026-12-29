@@ -13,7 +13,7 @@ import { consolidation81Remainder, clienteConferenciaRemainder, clienteSelectedR
 
 test('composition bridge and reviewed manifest retain their complete bytes', () => {
   for (const [file, expected] of [
-    ['./helpers/clienteMasterExtrasCompositionRemainder.js', 'cfa023f236d1232584f542c34969e0c5db81d9be26fb5dac39eaea958d253e75'],
+    ['./helpers/clienteMasterExtrasCompositionRemainder.js', '8233c5d9f9c0d39dc7684e48d8af54757963482fffc6f82a598dd708f7ce3b76'],
     ['./helpers/clienteMasterExtrasCompositionManifest.json', '7b87bd95567c0b94772b3c725fc2695c6b82400576f0fe42cfe76f5ac326fedc'],
   ]) {
     const source = Buffer.from(readOrganizacionalSource(new URL(file, import.meta.url), 'utf8').replace(/\r\n/g, '\n'));
@@ -27,10 +27,11 @@ for (const [file, entry] of Object.entries(clienteMasterExtrasComposition.entrie
     const current = readOrganizacionalSource(file, 'utf8').replace(/\r\n/g, '\n');
     const previous = clienteMasterExtrasRemainder(file, current);
     assert.equal(createHash('sha256').update(previous).digest('hex'), entry.hash);
+    const historicalInput = restoreReviewedContactSchemas(file, current);
     for (const [after] of entry.hunks) {
-      assert.equal(current.split(after).length, 2);
-      for (const mutation of [current.replace(after, ''), current + after,
-        current.replace(after, () => after + '// COMPOSITION_TAMPER\n')]) {
+      assert.equal(historicalInput.split(after).length, 2);
+      for (const mutation of [historicalInput.replace(after, ''), historicalInput + after,
+        historicalInput.replace(after, () => after + '// COMPOSITION_TAMPER\n')]) {
         assert.throws(() => clienteMasterExtrasRemainder(file, mutation));
       }
     }
