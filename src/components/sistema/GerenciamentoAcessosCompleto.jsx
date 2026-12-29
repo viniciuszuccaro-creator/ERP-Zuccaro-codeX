@@ -335,7 +335,7 @@ export default function GerenciamentoAcessosCompleto() {
   const [activeTab, setActiveTab] = useState("dashboard");
   const [perfilDialogContext, setPerfilDialogContext] = useState(null);
   const [editingPerfil, setEditingPerfil] = useState(null);
-  const [permissaoDialogOpen, setPermissaoDialogOpen] = useState(false);
+  const [permissaoDialogContext, setPermissaoDialogContext] = useState(null);
   const [busca, setBusca] = useState("");
   const [filtroNivel, setFiltroNivel] = useState("todos");
   const [moduloExpandido, setModuloExpandido] = useState([]);
@@ -367,6 +367,7 @@ export default function GerenciamentoAcessosCompleto() {
   const scopeKey = (contexto === 'grupo' ? grupoAtivoId : empresaAtivaId) || 'sem-contexto';
   const perfilContextKey = JSON.stringify([user?.id, contexto, grupoAtivoId, empresaAtivaId]);
   const perfilDialogOpen = contextoValido && perfilDialogContext === perfilContextKey;
+  const permissaoDialogOpen = contextoValido && podeCriarPerfil && permissaoDialogContext === perfilContextKey;
   const permissoesGranularesOpen = contextoValido && permissoesGranularesContext === perfilContextKey;
   const clonarPerfilOpen = contextoValido && clonarPerfilContext === perfilContextKey;
   const gestaoUsuarioOpen = contextoValido && gestaoUsuarioContext === perfilContextKey;
@@ -382,6 +383,7 @@ export default function GerenciamentoAcessosCompleto() {
 
 
   useEffect(() => {
+    setPermissaoDialogContext(null);
     setPermissoesGranularesContext(null);
     setPerfilParaGranular(null);
     setClonarPerfilContext(null);
@@ -531,13 +533,25 @@ export default function GerenciamentoAcessosCompleto() {
 
   const salvarPermissaoEmpresaMutation = useMutation({
     mutationFn: async (data) => {
-      if (!contextoValido) {
-        throw new Error("Selecione um grupo ou empresa antes de configurar permissões.");
+      if (!permissaoDialogOpen) {
+        throw new Error("Sem permissão para configurar acessos neste contexto.");
       }
-      return await createInContext('PermissaoEmpresaModulo', {
+      const empresa = empresas.find((item) => item.id === data.empresa_id);
+      const usuario = usuarios.find((item) => item.id === data.usuario_id);
+      const empresaNoEscopo = empresa && (contexto === 'grupo' || empresa.id === empresaAtivaId);
+      if (!empresaNoEscopo || !usuario) {
+        throw new Error("Selecione um usuário e uma empresa disponíveis no contexto ativo.");
+      }
+      if (!Object.values(ESTRUTURA_SISTEMA).some((modulo) => modulo.nome === data.modulo)
+        || !["Nenhum", "Visualizar", "Editar", "Criar", "Excluir", "Aprovar"].includes(data.nivel_acesso)) {
+        throw new Error("Selecione um módulo e um nível de acesso válidos.");
+      }
+      return createInContext('PermissaoEmpresaModulo', {
         ...data,
-        empresa_id: data.empresa_id || empresaAtivaId || null,
-        group_id: grupoAtivoId || null
+        usuario_nome: usuario.full_name,
+        empresa_id: empresa.id,
+        empresa_nome: empresa.nome_fantasia || empresa.razao_social,
+        group_id: grupoAtivoId,
       });
     },
     onSuccess: async (_result, variables) => {
@@ -549,9 +563,10 @@ export default function GerenciamentoAcessosCompleto() {
         descricao: "Configuração de permissão por empresa/módulo",
         dados_novos: variables,
       });
-      setPermissaoDialogOpen(false);
+      setPermissaoDialogContext(null);
       toast.success("Permissão configurada!");
-    }
+    },
+    onError: (error) => toast.error(error.message),
   });
 
   const atualizarUsuarioMutation = useMutation({
@@ -1958,9 +1973,9 @@ Forneça recomendações práticas de segurança.`,
               <CardTitle className="text-lg">
                 Permissões Específicas por Empresa ({permissoesEmpresa.length})
               </CardTitle>
-              <Dialog open={permissaoDialogOpen} onOpenChange={setPermissaoDialogOpen}>
+              <Dialog open={permissaoDialogOpen} onOpenChange={(open) => setPermissaoDialogContext(open && contextoValido && podeCriarPerfil ? perfilContextKey : null)}>
                 <DialogTrigger asChild>
-                  <Button className="bg-green-600 hover:bg-green-700">
+                  <Button className="bg-green-600 hover:bg-green-700" disabled={!contextoValido || !podeCriarPerfil}>
                     <Plus className="w-4 h-4 mr-2" />
                     Nova Permissão
                   </Button>
@@ -1972,7 +1987,8 @@ Forneça recomendações práticas de segurança.`,
                   <form
                     onSubmit={(e) => {
                       e.preventDefault();
-                      const formData = new FormData(e.target);
+                      if (!permissaoDialogOpen || salvarPermissaoEmpresaMutation.isPending) return;
+                      const formData = new FormData(e.currentTarget);
                       
                       const usuario = usuarios.find(u => u.id === formData.get('usuario'));
                       const empresa = empresas.find(emp => emp.id === formData.get('empresa'));
@@ -2014,7 +2030,7 @@ Forneça recomendações práticas de segurança.`,
                             <SelectValue placeholder="Selecione…" />
                           </SelectTrigger>
                           <SelectContent>
-                            {empresas.map(emp => (
+                            {empresas.filter((empresa) => contexto === "grupo" || empresa.id === empresaAtivaId).map(emp => (
                               <SelectItem key={emp.id} value={emp.id}>
                                 {emp.nome_fantasia || emp.razao_social}
                               </SelectItem>
@@ -2058,10 +2074,10 @@ Forneça recomendações práticas de segurança.`,
                     </div>
 
                     <div className="flex justify-end gap-3 pt-4 border-t">
-                      <Button type="button" variant="outline" onClick={() => setPermissaoDialogOpen(false)}>
+                      <Button type="button" variant="outline" onClick={() => setPermissaoDialogContext(null)}>
                         Cancelar
                       </Button>
-                      <Button type="submit" disabled={salvarPermissaoEmpresaMutation.isPending}>
+                      <Button type="submit" disabled={!permissaoDialogOpen || salvarPermissaoEmpresaMutation.isPending}>
                         Criar Permissão
                       </Button>
                     </div>
