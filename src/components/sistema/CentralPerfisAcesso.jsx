@@ -8,10 +8,9 @@ import { Label } from "@/components/ui/label";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
-import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import PermissoesAccordion from "@/components/administracao-sistema/gestao-acessos/PermissoesAccordion";
 import { toast } from "sonner";
 import {
   Shield, CheckCircle, XCircle, Plus, Edit, Search,
@@ -29,7 +28,6 @@ import {
   buildPerfilSaveBlock,
   buildPerfilStats,
   buildPerfilFormState,
-  countPermissoesModulo,
   countPermissoesTotal,
   filterPerfisByBusca,
   normalizeEmpresaIds,
@@ -267,8 +265,6 @@ export default function CentralPerfisAcesso() {
     }));
   };
 
-  const temPermissao = (modulo, secao, acao) => formPerfil.permissoes?.[modulo]?.[secao]?.includes(acao) || false;
-
   const abrirEdicaoPerfil = (perfil) => {
     setPerfilAberto(perfil);
     setFormPerfil(buildPerfilFormState(perfil));
@@ -430,66 +426,19 @@ export default function CentralPerfisAcesso() {
                   <Button type="button" variant="outline" size="sm" disabled={!canManageOpenProfile} onClick={selecionarTudoGlobal} data-action="RBAC.Permissoes.tudoNada" data-permission={perfilAberto?.novo ? "Sistema.Controle de Acesso.criar" : "Sistema.Controle de Acesso.editar"} data-sensitive="true"><CheckSquare className="w-3 h-3 mr-1" />Tudo/Nada</Button>
                 </div>
                 <Alert className="mb-3 border-blue-200 bg-blue-50 py-2"><Info className="w-3 h-3 text-blue-600" /><AlertDescription className="text-xs text-blue-800">{countPermissoesTotal(formPerfil.permissoes)} permissões selecionadas</AlertDescription></Alert>
-                <div className="border rounded-lg bg-slate-50 max-h-[50vh] overflow-auto">
-                  <Accordion type="multiple" value={modulosExpandidos} onValueChange={setModulosExpandidos}>
-                    {Object.entries(ESTRUTURA_SISTEMA).map(([modId, mod]) => {
-                      const Icone = mod.icone;
-                      const qtd = countPermissoesModulo(formPerfil.permissoes, modId);
-                      return (
-                        <AccordionItem key={modId} value={modId} className="border-b">
-                          <div className="flex items-center gap-2">
-                            <AccordionTrigger className="min-h-11 px-3 py-2 hover:bg-white/50 flex-1">
-                              <div className="flex items-center gap-2 flex-1">
-                                <Icone className={`w-4 h-4 ${COR_CLASS[mod.cor] || 'text-gray-600'}`} />
-                                <span className="text-sm font-medium">{mod.nome}</span>
-                                {qtd > 0 && <Badge className="bg-blue-100 text-blue-700 text-xs">{qtd}</Badge>}
-                              </div>
-                            </AccordionTrigger>
-                            <Button type="button" variant="ghost" size="sm" className="mr-2 min-h-11 min-w-11 shrink-0 px-2 text-xs" disabled={!canManageOpenProfile} data-action={`RBAC.Permissoes.modulo.${modId}`} data-permission={perfilAberto?.novo ? "Sistema.Controle de Acesso.criar" : "Sistema.Controle de Acesso.editar"} data-sensitive="true" aria-label={`Alternar todas as permissões de ${mod.nome}`} onClick={() => selecionarTudoModulo(modId)}><CheckSquare className="w-3 h-3 mr-1" />Tudo</Button>
-                          </div>
-                          <AccordionContent className="px-3 pb-3">
-                            <div className="space-y-2">
-                              {Object.entries(mod.secoes).map(([secId, sec]) => {
-                                const qtdSec = formPerfil.permissoes?.[modId]?.[secId]?.length || 0;
-                                return (
-                                  <Card key={secId} className="border bg-white">
-                                    <CardHeader className="bg-slate-50 border-b py-2 px-3">
-                                      <div className="flex items-center justify-between">
-                                        <div>
-                                          <p className="text-xs font-semibold">{sec.nome}</p>
-                                          {sec.abas?.length > 0 && <p className="text-xs text-slate-400">{sec.abas.join(", ")}</p>}
-                                        </div>
-                                        <div className="flex items-center gap-1">
-                                          {qtdSec > 0 && <Badge className="bg-green-100 text-green-700 text-xs">{qtdSec}</Badge>}
-                                          <Button type="button" size="sm" variant="ghost" className="min-h-11 min-w-11 px-2 text-xs" aria-label={`Alternar todas as permissões de ${sec.nome}`} disabled={!canManageOpenProfile} data-action={`RBAC.Permissoes.secao.${modId}.${secId}`} data-permission={perfilAberto?.novo ? "Sistema.Controle de Acesso.criar" : "Sistema.Controle de Acesso.editar"} data-sensitive="true" onClick={() => selecionarTudoSecao(modId, secId)}><CheckSquare className="w-3 h-3" /></Button>
-                                        </div>
-                                      </div>
-                                    </CardHeader>
-                                    <CardContent className="p-2">
-                                      <div className="flex flex-wrap gap-1">
-                                        {ACOES.map(acao => {
-                                          const marcado = temPermissao(modId, secId, acao.id);
-                                          const IconeAcao = acao.icone;
-                                          return (
-                                            <label key={acao.id} className={`flex items-center gap-1 cursor-pointer px-2 py-1 rounded border text-xs transition-all ${marcado ? 'bg-blue-100 border-blue-300 text-blue-700 font-semibold' : 'bg-white border-slate-200 hover:bg-slate-50'}`}>
-                                              <Checkbox checked={marcado} disabled={!canManageOpenProfile} data-permission={perfilAberto?.novo ? "Sistema.Controle de Acesso.criar" : "Sistema.Controle de Acesso.editar"} data-action={`RBAC.Permissao.${modId}.${secId}.${acao.id}`} data-sensitive="true" onCheckedChange={() => togglePermissao(modId, secId, acao.id)} aria-label={acao.nome} />
-                                              <IconeAcao className="w-3 h-3" />
-                                              {acao.nome}
-                                            </label>
-                                          );
-                                        })}
-                                      </div>
-                                    </CardContent>
-                                  </Card>
-                                );
-                              })}
-                            </div>
-                          </AccordionContent>
-                        </AccordionItem>
-                      );
-                    })}
-                  </Accordion>
-                </div>
+                <PermissoesAccordion
+                  formPermissoes={formPerfil.permissoes}
+                  estruturaSistema={ESTRUTURA_SISTEMA}
+                  acoes={ACOES}
+                  cores={COR_CLASS}
+                  permissaoEdicao={perfilAberto?.novo ? "Sistema.Controle de Acesso.criar" : "Sistema.Controle de Acesso.editar"}
+                  onTogglePermissao={togglePermissao}
+                  onToggleSecao={selecionarTudoSecao}
+                  onToggleModulo={selecionarTudoModulo}
+                  modulosExpandidos={modulosExpandidos}
+                  onModulosExpandidosChange={setModulosExpandidos}
+                  disabled={!canManageOpenProfile}
+                />
               </div>
 
               <div className="flex justify-between items-center pt-3 border-t">
