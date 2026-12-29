@@ -45,7 +45,7 @@ export function canEditConfigByPermission(hasPermission, chave, categoria) {
   });
 }
 
-export async function loadScopedConfiguracaoSistema({ empresaId, grupoId, limit = 500, includeGlobal = false }) {
+export async function loadScopedConfiguracaoSistema({ empresaId, grupoId, limit = 500, includeGlobal = false, exigirConsultaCompleta = false }) {
   const queries = [];
 
   if (grupoId && empresaId) {
@@ -62,6 +62,11 @@ export async function loadScopedConfiguracaoSistema({ empresaId, grupoId, limit 
   }
 
   const results = await Promise.allSettled(queries);
+  if (exigirConsultaCompleta && results.some(result =>
+    result.status !== 'fulfilled' || !Array.isArray(result.value) || result.value.length >= limit
+  )) {
+    throw new Error('Não foi possível consultar todos os parâmetros neste contexto.');
+  }
   const merged = [];
   const seen = new Set();
 
