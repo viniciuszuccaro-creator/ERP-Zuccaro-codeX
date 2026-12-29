@@ -242,7 +242,9 @@ test('integration status enforces scope, RBAC and credential-free results', asyn
   assert.match(buttonsSource, /empresa_id: empresaId, group_id: groupId \|\| null/);
   assert.match(buttonsSource, /data-permission="Sistema\.Integracoes\.executar"/);
   assert.match(buttonsSource, /Sistema\.Integracoes\.criar\|Sistema\.Integracoes\.editar/);
-  assert.match(buttonsSource, /operacao === 'editar' \? podeEditar : podeCriar/);
+  assert.match(buttonsSource, /operacao === 'editar' \? permissoesAtuais.current.podeEditar : permissoesAtuais.current.podeCriar/);
+  assert.match(buttonsSource, /\[contextoValido, user\?\.id, groupId, empresaId\]/);
+  assert.match(buttonsSource, /const existentes = await filterInContext\([^\n]+\);\s*if \(!continuaNoContexto\(\)\)/);
   assert.match(buttonsSource, /updateInContext\('ConfiguracaoSistema', existentes\[0\]\.id, payload\)/);
   assert.doesNotMatch(buttonsSource, /\.\.\.existentes\[0\]|description: error\.message/);
   assert.match(statusSource, /summarizeIntegrationStatus/);

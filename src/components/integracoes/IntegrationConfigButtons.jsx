@@ -6,6 +6,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useToast } from '@/components/ui/use-toast';
 import { useContextoVisual } from '@/components/lib/useContextoVisual';
 import usePermissions from '@/components/lib/usePermissions';
+import { useUser } from '@/components/lib/UserContext';
 import ConfiguracaoNFeForm from '@/components/cadastros/ConfiguracaoNFeForm';
 import ConfiguracaoBoletosForm from '@/components/cadastros/ConfiguracaoBoletosForm';
 import ConfiguracaoWhatsAppForm from '@/components/cadastros/ConfiguracaoWhatsAppForm';
@@ -15,14 +16,27 @@ export default function IntegrationConfigButtons({ integracao, empresaId, groupI
   const { openWindow } = useWindow();
   const queryClient = useQueryClient();
   const { toast } = useToast();
-  const { filterInContext, createInContext, updateInContext } = useContextoVisual();
+  const { contextoCanonico, contextoValido: escopoValido, isLoading, filterInContext, createInContext, updateInContext } = useContextoVisual();
+  const { user } = useUser();
   const { isAdmin, hasPermission } = usePermissions();
   const scopeId = empresaId || groupId || null;
   const scope = empresaId ? { empresa_id: empresaId, group_id: groupId || null } : groupId ? { group_id: groupId } : {};
-  const contextoValido = !!groupId;
+  const contextoValido = Boolean(user?.id && escopoValido && !isLoading && groupId
+    && contextoCanonico.groupId === groupId
+    && (contextoCanonico.empresaId || null) === (empresaId || null));
   const podeExecutar = isAdmin() || hasPermission('Sistema', 'Integracoes', 'executar') || hasPermission('Sistema', 'Integrações', 'executar');
   const podeCriar = isAdmin() || hasPermission('Sistema', 'Integracoes', 'criar') || hasPermission('Sistema', 'Integrações', 'criar');
   const podeEditar = isAdmin() || hasPermission('Sistema', 'Integracoes', 'editar') || hasPermission('Sistema', 'Integrações', 'editar');
+
+  const janelaAtiva = React.useRef(null);
+  const permissoesAtuais = React.useRef({ podeCriar, podeEditar });
+  React.useLayoutEffect(() => {
+    permissoesAtuais.current = { podeCriar, podeEditar };
+  }, [podeCriar, podeEditar]);
+  React.useLayoutEffect(() => {
+    janelaAtiva.current = contextoValido ? Symbol() : null;
+    return () => { janelaAtiva.current = null; };
+  }, [contextoValido, user?.id, groupId, empresaId]);
 
   const handleConfigurar = () => {
     if (!contextoValido || (!podeCriar && !podeEditar)) {
@@ -55,17 +69,28 @@ export default function IntegrationConfigButtons({ integracao, empresaId, groupI
     const cfg = entityMap[integracao.id];
     if (!cfg) return;
 
+    const contextoAbertura = janelaAtiva.current;
+    const continuaNoContexto = () => contextoAbertura && janelaAtiva.current === contextoAbertura;
+    const avisarMudancaDeContexto = () => toast({
+      title: 'Contexto alterado',
+      description: 'Reabra a configuração no contexto ativo.',
+      variant: 'destructive',
+    });
+
     const handleSubmit = async (data) => {
       try {
-        if (!contextoValido) {
-          toast({ title: 'Contexto invalido', variant: 'destructive' });
-          await onAudit({ acao: 'Bloqueio sem contexto', integracao: integracao.id, sucesso: false });
+        if (!continuaNoContexto()) {
+          avisarMudancaDeContexto();
           return;
         }
         const chave = `integracoes_${scopeId}`;
         const existentes = await filterInContext('ConfiguracaoSistema', { chave, ...scope }, undefined, 1);
+        if (!continuaNoContexto()) {
+          avisarMudancaDeContexto();
+          return;
+        }
         const operacao = existentes?.length ? 'editar' : 'criar';
-        const permitido = operacao === 'editar' ? podeEditar : podeCriar;
+        const permitido = operacao === 'editar' ? permissoesAtuais.current.podeEditar : permissoesAtuais.current.podeCriar;
         if (!permitido) {
           toast({ title: 'Acesso negado', description: `Seu perfil não permite ${operacao} esta integração.`, variant: 'destructive' });
           await onAudit({ acao: 'Bloqueio por permissão', integracao: integracao.id, sucesso: false, operacao });
@@ -77,11 +102,13 @@ export default function IntegrationConfigButtons({ integracao, empresaId, groupI
         } else {
           await createInContext('ConfiguracaoSistema', payload);
         }
+        if (!continuaNoContexto()) return;
         await onAudit({ acao: 'Configuracao salva', integracao: integracao.id, sucesso: true, operacao });
         toast({ title: operacao === 'editar' ? 'Integração atualizada!' : 'Integração criada!' });
         queryClient.invalidateQueries({ queryKey: [cfg.queryKey] });
         queryClient.invalidateQueries({ queryKey: ['status-integracoes', groupId || null, empresaId || null] });
       } catch (error) {
+        if (!continuaNoContexto()) return;
         console.warn('[StatusIntegracoes] Falha ao salvar configuracao:', error);
         await onAudit({ acao: 'Erro ao salvar configuracao', integracao: integracao.id, sucesso: false });
         toast({ title: 'Erro ao salvar integração.', variant: 'destructive' });
