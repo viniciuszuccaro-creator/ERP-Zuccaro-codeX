@@ -169,7 +169,10 @@ export default function GestaoUsuariosAvancada({
         throw new Error("Sem permissão para alterar acesso de usuário.");
       }
       const perfilId = data.perfil_acesso_id === "sem-perfil" ? null : data.perfil_acesso_id;
-      const perfilSelecionado = perfis.find(p => p.id === perfilId);
+      const perfilSelecionado = perfis.find(p => p.id === perfilId && p.ativo !== false);
+      if (perfilId && !perfilSelecionado) {
+        throw new Error("O perfil vinculado está indisponível neste escopo. Confira o vínculo antes de salvar.");
+      }
       const escopoAcesso = data.nivel_acesso_contexto || "empresa";
       const acessoGrupo = escopoAcesso === "grupo" || escopoAcesso === "grupo_empresa";
       const acessoEmpresas = escopoAcesso === "empresa" || escopoAcesso === "grupo_empresa" || escopoAcesso === "setores";

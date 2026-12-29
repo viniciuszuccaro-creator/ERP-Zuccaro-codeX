@@ -154,6 +154,10 @@ export default function UserAccessFormSections({ usuario, formData, setFormData,
       </SelectTrigger>
       <SelectContent>
       <SelectItem value="sem-perfil">Sem perfil</SelectItem>
+      {formData.perfil_acesso_id !== "sem-perfil"
+        && !perfis.some(p => p.id === formData.perfil_acesso_id && p.ativo !== false) && (
+        <SelectItem value={formData.perfil_acesso_id} disabled>Perfil atual indisponível</SelectItem>
+      )}
       {perfis.filter(p => p.ativo !== false).map(p => (
       <SelectItem key={p.id} value={p.id}>
       <div className="flex items-center gap-2">
