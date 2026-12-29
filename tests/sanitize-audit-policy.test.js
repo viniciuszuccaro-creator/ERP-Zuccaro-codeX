@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import {
+  camposEditaveisSeguranca,
   mesmaRevisaoSeguranca,
+  mesmosValoresSeguranca,
   normalizeSecurityConfig,
   validateSecurityConfig,
 } from '../src/components/sistema/configuracao-seguranca/configuracaoSegurancaPolicy.js';
@@ -159,4 +161,13 @@ test('security policy revision detects a concurrent creation or update before sa
   assert.equal(mesmaRevisaoSeguranca(current, { ...current, exigir_mfa: true }), false);
   assert.equal(mesmaRevisaoSeguranca({}, current), false);
   assert.equal(mesmaRevisaoSeguranca(current, { ...current, updated_date: '2026-12-29T14:30:00Z' }), false);
+});
+
+test('security policy updates omit provider metadata and verify the saved values', () => {
+  const loaded = { id: 'policy', group_id: 'g1', updated_date: 'old', estatisticas: {}, exigir_mfa: true };
+  const editable = camposEditaveisSeguranca(loaded);
+  assert.equal(editable.exigir_mfa, true);
+  for (const key of ['id', 'group_id', 'updated_date', 'estatisticas']) assert.equal(Object.hasOwn(editable, key), false);
+  assert.equal(mesmosValoresSeguranca(editable, { ...loaded, updated_date: 'new' }), true);
+  assert.equal(mesmosValoresSeguranca(editable, { ...loaded, exigir_mfa: false }), false);
 });

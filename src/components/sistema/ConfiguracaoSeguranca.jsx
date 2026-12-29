@@ -26,7 +26,7 @@ import SessionsSecurityTab from './configuracao-seguranca/SessionsSecurityTab';
 import MfaSecurityTab from './configuracao-seguranca/MfaSecurityTab';
 import PasswordSecurityTab from './configuracao-seguranca/PasswordSecurityTab';
 
-import { mesmaRevisaoSeguranca, normalizeSecurityConfig, validateSecurityConfig } from './configuracao-seguranca/configuracaoSegurancaPolicy';
+import { camposEditaveisSeguranca, mesmaRevisaoSeguranca, mesmosValoresSeguranca, normalizeSecurityConfig, validateSecurityConfig } from './configuracao-seguranca/configuracaoSegurancaPolicy';
 
 /**
  * @typedef {ReturnType<typeof normalizeSecurityConfig>} SecurityConfig
@@ -202,7 +202,7 @@ export default function ConfiguracaoSeguranca({ empresaId, grupoId }) {
         }
       };
       conferirContexto();
-      const clean = normalizeSecurityConfig(data);
+      const clean = camposEditaveisSeguranca(data);
       const stamped = {
         ...clean,
         empresa_id: empresaAtivaId || null,
@@ -221,7 +221,8 @@ export default function ConfiguracaoSeguranca({ empresaId, grupoId }) {
       const result = config?.id
         ? await updateInContext('ConfiguracaoSeguranca', config.id, stamped)
         : await createInContext('ConfiguracaoSeguranca', stamped);
-      if (!result?.id || result.group_id !== grupoAtivoId || (result.empresa_id || null) !== empresaAtivaId) {
+      if (!result?.id || result.group_id !== grupoAtivoId || (result.empresa_id || null) !== empresaAtivaId
+          || !mesmosValoresSeguranca(stamped, result)) {
         throw new Error("A política gravada não foi confirmada no contexto atual.");
       }
       conferirContexto();

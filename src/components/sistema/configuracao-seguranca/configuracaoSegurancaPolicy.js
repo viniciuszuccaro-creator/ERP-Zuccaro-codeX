@@ -120,14 +120,22 @@ export const validateSecurityConfig = (data) => {
   return issues;
 };
 
+/** @param {Parameters<typeof normalizeSecurityConfig>[0]} data */
+export function camposEditaveisSeguranca(data) {
+  const normalizado = normalizeSecurityConfig(data);
+  return /** @type {typeof DEFAULT_SECURITY_CONFIG} */ (Object.fromEntries(
+    Object.keys(DEFAULT_SECURITY_CONFIG).map(campo => [campo, normalizado[campo]]),
+  ));
+}
+
+export function mesmosValoresSeguranca(carregada, atual) {
+  return JSON.stringify(camposEditaveisSeguranca(carregada)) === JSON.stringify(camposEditaveisSeguranca(atual));
+}
+
 /** Compara a revisão carregada com a política relida imediatamente antes da gravação. */
 export function mesmaRevisaoSeguranca(carregada, atual) {
   if ((carregada?.id || null) !== (atual?.id || null)) return false;
   if (!atual?.id) return true;
   if (carregada.updated_date !== atual.updated_date) return false;
-  const snapshot = (value) => {
-    const normalizado = normalizeSecurityConfig(value);
-    return Object.keys(DEFAULT_SECURITY_CONFIG).map(campo => normalizado[campo]);
-  };
-  return JSON.stringify(snapshot(carregada)) === JSON.stringify(snapshot(atual));
+  return mesmosValoresSeguranca(carregada, atual);
 }
