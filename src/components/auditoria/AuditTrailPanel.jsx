@@ -1,5 +1,6 @@
 import React, { useEffect, useLayoutEffect, useMemo, useState } from "react";
 import { base44, isHttpBackendMode } from "@/api/base44Client";
+import { readScopedAuditLogs } from "@/components/auditoria/auditReadScope";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
@@ -71,11 +72,9 @@ export default function AuditTrailPanel({ modulo = null, limit = 50, entidade = 
 
   const { data: logs = [], isLoading, isError, refetch, isFetching } = useQuery({
     queryKey: ["audit-logs", filtro, limit, scopeKey],
-    queryFn: async () => {
-      const rows = await base44.entities.AuditLog.filter(filtro, "-data_hora", limit);
-      if (!Array.isArray(rows)) throw new Error("Resposta de auditoria inválida.");
-      return rows.filter(row => row && Object.entries(filtro).every(([key, value]) => row[key] === value));
-    },
+    queryFn: () => readScopedAuditLogs(
+      (...args) => base44.entities.AuditLog.filter(...args), filtro, "-data_hora", limit,
+    ),
     enabled: podeConsultar,
     staleTime: 3000,
   });

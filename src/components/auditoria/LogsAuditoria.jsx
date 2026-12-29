@@ -14,6 +14,7 @@ import PaginationControls from "@/components/ui/PaginationControls";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
 import usePermissions from "@/components/lib/usePermissions";
 import { base44, isHttpBackendMode } from "@/api/base44Client";
+import { readScopedAuditLogs } from "@/components/auditoria/auditReadScope";
 import { toast } from "sonner";
 
 const isCriticalAuditLog = (log = {}) => {
@@ -54,13 +55,13 @@ export default function LogsAuditoria() {
   const [itemsPerPage, setItemsPerPage] = useState(50);
 
   const { data: logs = [], isLoading, isError, isFetching, refetch } = useQuery({
-    queryKey: ['audit-logs-full', scopeKey],
-    queryFn: async () => {
-      const filtro = empresaId ? { group_id: grupoId, empresa_id: empresaId } : { group_id: grupoId };
-      const rows = await base44.entities.AuditLog.filter(filtro, '-created_date', 500);
-      if (!Array.isArray(rows)) throw new Error('Resposta de auditoria inválida.');
-      return rows.filter(log => log?.group_id === grupoId && (!empresaId || log.empresa_id === empresaId));
-    },
+    queryKey: ['audit-logs', '-created_date', 500, ...scopeKey],
+    queryFn: () => readScopedAuditLogs(
+      (...args) => base44.entities.AuditLog.filter(...args),
+      empresaId ? { group_id: grupoId, empresa_id: empresaId } : { group_id: grupoId },
+      '-created_date',
+      500,
+    ),
     enabled: podeConsultar,
   });
 

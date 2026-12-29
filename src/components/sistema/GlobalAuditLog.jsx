@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { base44, isHttpBackendMode } from "@/api/base44Client";
+import { readScopedAuditLogs } from "@/components/auditoria/auditReadScope";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -26,13 +27,13 @@ export default function GlobalAuditLog({ limite = 20, mostrarFiltros = true }) {
   const [filtroAcao, setFiltroAcao] = useState('todas');
 
   const { data: logs = [], isLoading, isError, refetch, isFetching } = useQuery({
-    queryKey: ['audit-logs-global', user?.id, limite, grupoId, empresaId, contexto],
-    queryFn: async () => {
-      const filtro = empresaId ? { group_id: grupoId, empresa_id: empresaId } : { group_id: grupoId };
-      const rows = await base44.entities.AuditLog.filter(filtro, '-created_date', limite);
-      if (!Array.isArray(rows)) throw new Error('Resposta de auditoria inválida.');
-      return rows.filter(log => log?.group_id === grupoId && (!empresaId || log.empresa_id === empresaId));
-    },
+    queryKey: ['audit-logs', '-created_date', limite, user?.id ?? null, grupoId, empresaId, contexto],
+    queryFn: () => readScopedAuditLogs(
+      (...args) => base44.entities.AuditLog.filter(...args),
+      empresaId ? { group_id: grupoId, empresa_id: empresaId } : { group_id: grupoId },
+      '-created_date',
+      limite,
+    ),
     enabled: contextoValido && canViewAudit && !isHttpBackendMode,
   });
 

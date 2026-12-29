@@ -1,3 +1,4 @@
+import { readScopedAuditLogs } from '../src/components/auditoria/auditReadScope.js';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
@@ -138,4 +139,15 @@ test('sidebar keeps its public controls typed after internal decomposition', asy
   assert.match(menu, /TooltipContent/);
   assert.match(shell, /<SidebarProvider>/);
   assert.doesNotMatch(shell, /ComponentType<any>/);
+});
+
+test('audit reading keeps group, company and actor restrictions after the provider responds', async () => {
+  const scope = { group_id: 'g1', empresa_id: 'e1', usuario_id: 'u1' };
+  const row = { id: 'log', ...scope };
+  const read = async (filter, order, limit) => {
+    assert.deepEqual([filter, order, limit], [scope, '-data_hora', 20]);
+    return [row, { ...row, group_id: 'g2' }, { ...row, empresa_id: 'e2' }, { ...row, usuario_id: 'u2' }];
+  };
+  assert.deepEqual(await readScopedAuditLogs(read, scope, '-data_hora', 20), [row]);
+  await assert.rejects(readScopedAuditLogs(read, { empresa_id: 'e1' }, '-data_hora', 20), /Grupo obrigatório/);
 });
