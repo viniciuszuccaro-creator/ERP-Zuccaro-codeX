@@ -1,4 +1,5 @@
 import React from "react";
+import { useSearchParams } from "react-router-dom";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Card, CardContent } from "@/components/ui/card";
 import usePermissions from "@/components/lib/usePermissions";
@@ -7,7 +8,7 @@ import SegurancaDashboard from "@/components/administracao-sistema/seguranca-gov
 
 import IAGovernancaComplianceSection from "@/components/administracao-sistema/seguranca-governanca/IAGovernancaComplianceSection";
 import MonitoramentoManutencaoIndex from "@/components/administracao-sistema/MonitoramentoManutencaoIndex";
-import ConfiguracaoSeguranca from "@/components/sistema/ConfiguracaoSeguranca";
+import ConfiguracaoSeguranca, { getSecurityPolicyTab } from "@/components/sistema/ConfiguracaoSeguranca";
 
 
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
@@ -20,20 +21,20 @@ export default function SegurancaGovernancaIndex() {
   const { user } = useUser();
   const empresaId = estaNoGrupo ? null : empresaAtual?.id || null;
   const grupoId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
-  const params = new URLSearchParams(window.location.search);
-  const segTab = params.get('segTab') || 'politicas';
-  const [activeTab, setActiveTab] = React.useState(segTab);
+  const [params, setParams] = useSearchParams();
+  const segTab = params.get("segTab");
+  const activeTab = !getSecurityPolicyTab(params.get("tab")) && ["manutencao", "compliance"].includes(segTab)
+    ? segTab : "politicas";
   const canViewSecurity =
     isAdmin() ||
     hasPermission('Sistema', 'Seguranca', 'visualizar') ||
     hasPermission('Sistema', 'Segurança', 'visualizar');
 
   const handleTabChange = (value) => {
-    setActiveTab(value);
     const nextParams = new URLSearchParams(window.location.search);
     nextParams.set('tab', 'seguranca');
     nextParams.set('segTab', value);
-    window.history.replaceState(null, '', `${window.location.pathname}?${nextParams.toString()}`);
+    setParams(nextParams, { replace: true });
     try {
       void createInContext('AuditLog', {
         usuario: user?.full_name || user?.email || "Usuário local",
@@ -56,10 +57,10 @@ export default function SegurancaGovernancaIndex() {
   return (
     <div className="w-full h-full min-h-0 flex flex-col overflow-auto">
       <Tabs value={activeTab} onValueChange={handleTabChange} className="w-full h-full min-h-0">
-        <TabsList className="flex flex-wrap gap-2" aria-label="Abas de segurança e governança">
-          <TabsTrigger value="politicas" data-action="Seguranca.tab.politicas" data-permission="Sistema.Seguranca.visualizar" data-context-required="group-or-company">Políticas</TabsTrigger>
-          <TabsTrigger value="manutencao" data-action="Seguranca.tab.manutencao" data-permission="Sistema.Seguranca.visualizar" data-context-required="group-or-company">Monitoramento & Manutenção</TabsTrigger>
-          <TabsTrigger value="compliance" data-action="Seguranca.tab.compliance" data-permission="Sistema.Seguranca.visualizar" data-context-required="group-or-company">Compliance IA</TabsTrigger>
+        <TabsList className="flex h-auto flex-wrap gap-2" aria-label="Abas de segurança e governança">
+          <TabsTrigger className="min-h-11 sm:min-h-0" value="politicas" data-action="Seguranca.tab.politicas" data-permission="Sistema.Seguranca.visualizar" data-context-required="group-or-company">Políticas</TabsTrigger>
+          <TabsTrigger className="min-h-11 sm:min-h-0" value="manutencao" data-action="Seguranca.tab.manutencao" data-permission="Sistema.Seguranca.visualizar" data-context-required="group-or-company">Monitoramento & Manutenção</TabsTrigger>
+          <TabsTrigger className="min-h-11 sm:min-h-0" value="compliance" data-action="Seguranca.tab.compliance" data-permission="Sistema.Seguranca.visualizar" data-context-required="group-or-company">Compliance IA</TabsTrigger>
         </TabsList>
 
         <TabsContent value="politicas" className="mt-4 w-full h-full min-h-0">

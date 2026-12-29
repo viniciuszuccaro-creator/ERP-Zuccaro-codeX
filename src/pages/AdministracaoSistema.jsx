@@ -24,7 +24,7 @@ const TAB_MAP = {
   perfis: 'acessos', rbac: 'acessos', permissoes: 'acessos',
   // Segurança
   seguranca: 'seguranca', governanca: 'seguranca', segurança: 'seguranca',
-  politicas: 'seguranca', jwt: 'seguranca', mfa: 'seguranca', sessoes: 'seguranca',
+  politicas: 'seguranca', jwt: 'seguranca', mfa: 'seguranca', sessoes: 'seguranca', senhas: 'seguranca',
   // IA
   ia: 'ia', tecnologia: 'ia', 'tecnologia-ia-parametros': 'ia',
   apis: 'ia', webhooks: 'ia', 'chatbot-intents': 'ia', otimizacao: 'ia', modelos: 'ia',

@@ -12,6 +12,7 @@ import IntegracoesIndex, { getIntegrationTab } from "@/components/administracao-
 import AuditoriaLogsIndex, { getLegacyAuditTab } from "@/components/administracao-sistema/auditoria-logs/AuditoriaLogsIndex";
 import SegurancaGovernancaIndex from "@/components/administracao-sistema/seguranca-governanca/SegurancaGovernancaIndex";
 import IAOtimizacaoIndex from "@/components/administracao-sistema/IAOtimizacaoIndex";
+import { getSecurityPolicyTab } from "@/components/sistema/ConfiguracaoSeguranca";
 import AdminFerramentas from "@/components/administracao-sistema/AdminFerramentas";
 
 const GestaoAcessosIndex = lazy(() => import("@/components/administracao-sistema/gestao-acessos/GestaoAcessosIndex"));
@@ -99,6 +100,13 @@ export default function AdminTabs({
       if (tab === "auditoria") {
         const legacyTab = getLegacyAuditTab(url.searchParams.get("tab"));
         if (legacyTab) url.searchParams.set("auditoria", legacyTab);
+      }
+      if (tab === "seguranca") {
+        const policyTab = getSecurityPolicyTab(url.searchParams.get("tab"));
+        if (policyTab) {
+          url.searchParams.set("segTab", "politicas");
+          url.searchParams.set("politica", policyTab);
+        }
       }
       url.searchParams.set("tab", tab);
       window.history.replaceState(window.history.state, "", url.toString());
