@@ -140,7 +140,7 @@ export function validarOrcamentoProjetoIA(response) {
 
 const priceSuggestionSchema = z.object({
   markup_sugerido_geral: z.number().finite(),
-  markup_por_setor: z.record(z.number().finite()),
+  markup_por_setor: z.record(z.string(), z.number().finite()),
   produtos_promocao: z.array(z.string().min(1).max(2000)).max(500),
   estrategia: text.optional(), observacoes: text.optional(),
 }).passthrough();
@@ -237,7 +237,7 @@ const deliveryRouteSchema = z.object({
   distancia_total_km: z.number().finite().nonnegative().optional(),
   tempo_total_minutos: z.number().finite().nonnegative().optional(),
   custo_estimado: z.number().finite().nonnegative().optional(),
-  economia_vs_manual: z.record(z.unknown()).optional(),
+  economia_vs_manual: z.record(z.string(), z.unknown()).optional(),
 }).passthrough();
 
 /** @param {unknown} response @param {ReadonlyArray<{id?: unknown}>} entregas */

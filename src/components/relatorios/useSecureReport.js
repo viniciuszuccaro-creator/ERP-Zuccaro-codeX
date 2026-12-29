@@ -11,10 +11,10 @@ import { useUser } from '@/components/lib/UserContext';
 let sequence = 0;
 const scalar = z.union([z.string(),z.number().finite(),z.boolean(),z.null()]);
 const pageSchema = z.object({
-  contract:z.literal('secure-report-v1'),data:z.array(z.record(scalar)),fields:z.array(z.string().regex(/^[a-z_]+$/)),
+  contract:z.literal('secure-report-v1'),data:z.array(z.record(z.string(), scalar)),fields:z.array(z.string().regex(/^[a-z_]+$/)),
   meta:z.object({ offset:z.number().int().nonnegative(),limit:z.number().int().nonnegative(),hasMore:z.boolean(),total:z.number().int().nonnegative().nullable(),coverage:z.enum(['page','complete']) }),
   scope:z.object({ groupId:z.string(),empresaId:z.string().nullable(),scopeType:z.enum(['grupo','empresa']) }),
-  capabilities:z.record(z.boolean()).optional(),csv:z.string().optional(),
+  capabilities:z.record(z.string(), z.boolean()).optional(),csv:z.string().optional(),
 });
 export function parseSecureReportPage(value, scope) {
   const parsed = pageSchema.safeParse(value);
