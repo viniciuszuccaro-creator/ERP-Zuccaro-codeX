@@ -34,7 +34,7 @@ export function getIntegrationTab(value) {
 }
 
 export default function IntegracoesIndex({ initialTab }) {
-  const { empresaAtual, grupoAtual, createInContext } = useContextoVisual();
+  const { contextoCanonico, contextoValido: escopoValido, isLoading: carregandoContexto, createInContext } = useContextoVisual();
   const { user } = useUser();
   const { isAdmin, hasPermission } = usePermissions();
   const queryClient = useQueryClient();
@@ -49,24 +49,18 @@ export default function IntegracoesIndex({ initialTab }) {
   const [criandoBase, setCriandoBase] = useState(false);
   const [testandoWebhook, setTestandoWebhook] = useState(null);
 
-  const grupoAtivoId = grupoAtual?.id
-    || empresaAtual?.group_id
-    || empresaAtual?.grupo_id
-    || user?.grupo_atual_id
-    || user?.grupo_padrao_id
-    || (() => {
-      try { return localStorage.getItem('group_atual_id'); } catch { return null; }
-    })();
-  const scopeId = empresaAtual?.id || grupoAtivoId || null;
-  const scope = empresaAtual?.id
-    ? { empresa_id: empresaAtual.id, group_id: grupoAtivoId || null }
+  const contextoValido = Boolean(user?.id && escopoValido && !carregandoContexto);
+  const grupoAtivoId = contextoValido ? contextoCanonico.groupId : null;
+  const empresaAtivaId = contextoValido ? contextoCanonico.empresaId : null;
+  const scopeId = empresaAtivaId || grupoAtivoId;
+  const scope = empresaAtivaId
+    ? { empresa_id: empresaAtivaId, group_id: grupoAtivoId }
     : grupoAtivoId
       ? { group_id: grupoAtivoId }
       : {};
-  const scopeLabel = empresaAtual?.id ? "empresa atual" : grupoAtivoId ? "grupo atual" : "contexto atual";
+  const scopeLabel = empresaAtivaId ? "empresa atual" : grupoAtivoId ? "grupo atual" : "contexto atual";
   const integracoesKey = scopeId ? `integracoes_${scopeId}` : null;
-  const integracoesQueryKey = ["configuracaoSistema", "integracoes", scopeId || "sem-contexto"];
-  const contextoValido = !!grupoAtivoId;
+  const integracoesQueryKey = ["configuracaoSistema", "integracoes", user?.id, grupoAtivoId, empresaAtivaId];
   const podeEditarIntegracoes = isAdmin() || hasPermission("Sistema", "Integrações", "editar") || hasPermission("Sistema", "Integracoes", "editar");
   const podeCriarIntegracoes = isAdmin() || hasPermission("Sistema", "Integrações", "criar") || hasPermission("Sistema", "Integracoes", "criar");
 
@@ -75,7 +69,7 @@ export default function IntegracoesIndex({ initialTab }) {
       await createInContext("AuditLog", {
         usuario: user?.full_name || user?.email || "Usuário local",
         usuario_id: user?.id || null,
-        empresa_id: empresaAtual?.id || null,
+        empresa_id: empresaAtivaId || null,
         group_id: grupoAtivoId || null,
         grupo_id: grupoAtivoId || null,
         acao: sanitizeAuditText(acao, 120),
@@ -100,7 +94,7 @@ export default function IntegracoesIndex({ initialTab }) {
     });
   };
 
-  const { data: configuracao } = useQuery({
+  const { data: configuracao, isSuccess: consultaConfirmada, isError: erroConsulta, isFetching: consultando, refetch: consultarNovamente } = useQuery({
     queryKey: integracoesQueryKey,
     queryFn: async () => {
       if (!integracoesKey) return null;
@@ -108,11 +102,12 @@ export default function IntegracoesIndex({ initialTab }) {
         const res = await base44.functions.invoke('getEntityRecord', {
           entityName: 'ConfiguracaoSistema',
           group_id: grupoAtivoId || null,
-          empresa_id: empresaAtual?.id || null,
+          empresa_id: empresaAtivaId || null,
           filter: { chave: integracoesKey, ...scope },
           limit: 1,
         });
-        const list = Array.isArray(res?.data) ? res.data : [];
+        const list = Array.isArray(res?.data) ? res.data : res?.data?.data;
+        if (!Array.isArray(list)) throw new Error("Resposta de configuração inválida.");
         return list[0] || null;
       } catch (error) {
         console.warn("[IntegracoesIndex] Falha ao consultar configuracao:", error);
@@ -121,13 +116,14 @@ export default function IntegracoesIndex({ initialTab }) {
           descricao: "Falha ao consultar configuracao de integracoes.",
           dadosNovos: { operacao: "consultar_configuracao" },
         });
-        return null;
+        throw error;
       }
     },
     enabled: contextoValido && !!integracoesKey,
     staleTime: 60000,
   });
 
+  const baseAusente = consultaConfirmada && !consultando && configuracao === null;
   const nfeOk = !!configuracao?.integracao_nfe?.api_key;
   const boletosOk = !!configuracao?.integracao_boletos?.api_key;
   const webhookUrl = `${window?.location?.origin || ''}/functions/legacyIntegrationsMirror`;
@@ -151,6 +147,8 @@ export default function IntegracoesIndex({ initialTab }) {
       });
       return;
     }
+
+    if (!baseAusente || criandoBase) return;
 
     setCriandoBase(true);
     try {
@@ -337,7 +335,7 @@ export default function IntegracoesIndex({ initialTab }) {
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
                     <h3 className="font-semibold mb-2">Checklist de Implantacao ({scopeLabel})</h3>
-                    {!configuracao && (
+                    {baseAusente && (
                       <Button
                         variant="outline"
                         onClick={handleCriarBase}
@@ -350,6 +348,14 @@ export default function IntegracoesIndex({ initialTab }) {
                       </Button>
                     )}
                   </div>
+                  {erroConsulta && (
+                    <div className="mb-3">
+                      <p role="alert">Não foi possível consultar a configuração de integrações.</p>
+                      <Button type="button" variant="outline" disabled={consultando} onClick={() => void consultarNovamente()}>
+                        Tentar novamente
+                      </Button>
+                    </div>
+                  )}
                   <ul className="space-y-2 text-sm">
                     <li className="flex items-center gap-2">
                       {nfeOk ? (
@@ -408,7 +414,7 @@ export default function IntegracoesIndex({ initialTab }) {
         </TabsContent>
 
         <TabsContent value="status" className="mt-4">
-          <Card className="w-full"><CardContent className="p-4"><StatusIntegracoes empresaId={empresaAtual?.id} groupId={grupoAtivoId} /></CardContent></Card>
+          <Card className="w-full"><CardContent className="p-4"><StatusIntegracoes empresaId={empresaAtivaId} groupId={grupoAtivoId} /></CardContent></Card>
         </TabsContent>
         <TabsContent value="nfe" className="mt-4">
           <Card className="w-full"><CardContent className="p-4"><TesteNFe configuracao={configuracao} /></CardContent></Card>
@@ -417,7 +423,7 @@ export default function IntegracoesIndex({ initialTab }) {
           <Card className="w-full"><CardContent className="p-4"><TesteBoletos configuracao={configuracao} /></CardContent></Card>
         </TabsContent>
         <TabsContent value="whatsapp" className="mt-4">
-          <Card className="w-full"><CardContent className="p-4"><ConfigWhatsAppBusiness empresaId={empresaAtual?.id} /></CardContent></Card>
+          <Card className="w-full"><CardContent className="p-4"><ConfigWhatsAppBusiness empresaId={empresaAtivaId} /></CardContent></Card>
         </TabsContent>
         <TabsContent value="transportadoras" className="mt-4">
           <Card className="w-full"><CardContent className="p-4"><TesteTransportadoras configuracao={configuracao} /></CardContent></Card>

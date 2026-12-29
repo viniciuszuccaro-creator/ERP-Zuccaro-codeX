@@ -213,10 +213,14 @@ test('integration administration keeps explicit context and summarized audits', 
 
   assert.match(source, /sanitizeAuditPayload/);
   assert.match(source, /sanitizeOnWrite/);
-  assert.match(source, /empresa_id: empresaAtual.id, group_id: grupoAtivoId \|\| null/);
-  assert.match(source, /const contextoValido = !!grupoAtivoId/);
+  assert.match(source, /empresa_id: empresaAtivaId, group_id: grupoAtivoId/);
+  assert.match(source, /Boolean\(user\?\.id && escopoValido && !carregandoContexto\)/);
   assert.match(source, /enabled: contextoValido && !!integracoesKey/);
-  assert.match(source, /group_id: grupoAtivoId \|\| null,[\s\S]*?empresa_id: empresaAtual\?\.id \|\| null,[\s\S]*?filter: \{ chave: integracoesKey, \.\.\.scope \}/);
+  assert.match(source, /consultaConfirmada && !consultando && configuracao === null/);
+  assert.match(source, /if \(!baseAusente \|\| criandoBase\) return/);
+  assert.doesNotMatch(source, /group_atual_id|grupo_padrao_id/);
+  assert.match(source, /integracoesQueryKey = \["configuracaoSistema", "integracoes", user\?\.id, grupoAtivoId, empresaAtivaId\]/);
+  assert.match(source, /group_id: grupoAtivoId \|\| null,[\s\S]*?empresa_id: empresaAtivaId \|\| null,[\s\S]*?filter: \{ chave: integracoesKey, \.\.\.scope \}/);
   assert.doesNotMatch(source, /\.catch\(\(\) => null\)|catch \{\}|catch \(_\)/);
   assert.doesNotMatch(source, /dadosNovos: payload|dadosNovos: \{ webhookUrl: text \}/);
   assert.match(source, /dadosNovos: \{ operacao: "criar_base", categoria: "Integracoes"/);
