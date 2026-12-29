@@ -16,7 +16,7 @@ import { readErpHttpSession } from "@/api/erpHttpSession";
 import { resolveErpBackendMode } from "@/api/runtimeBackend";
 import { Button } from "@/components/ui/button";
 import { perfilNoEscopo } from "@/components/sistema/central-perfis-acesso/rbacScopeUtils";
-import { isUserInAccessScope } from "./accessScope";
+import { isUserInAccessScope, normalizeEmpresaIds } from "./accessScope";
 import SoDChecker from "@/components/administracao-sistema/gestao-acessos/SoDChecker";
 import UsuariosTab from "@/components/administracao-sistema/gestao-acessos/UsuariosTab";
 import { Shield, Users, BarChart3, AlertTriangle, CheckCircle2 } from "lucide-react";
@@ -32,9 +32,6 @@ export default function GestaoAcessosIndex() {
   const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
   const scopeKey = contexto === 'grupo' ? (groupId || 'sem-grupo') : (empresaAtual?.id || groupId || 'sem-contexto');
   const contextoValido = contexto === 'grupo' ? Boolean(groupId) : Boolean(groupId && empresaAtual?.id);
-  const normalizeEmpresaIds = (values = []) => (Array.isArray(values) ? values : [])
-    .map((item) => (typeof item === 'string' ? item : item?.empresa_id || item?.id))
-    .filter(Boolean);
   const registroNoEscopo = (perfil) => perfilNoEscopo({
     perfil,
     contexto,
