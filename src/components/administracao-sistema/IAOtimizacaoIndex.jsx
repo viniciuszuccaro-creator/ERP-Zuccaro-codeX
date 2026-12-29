@@ -34,18 +34,16 @@ const identidadeConfig = ({ modulo, funcionalidade }) =>
   JSON.stringify([normalizarRotulo(modulo), normalizarRotulo(funcionalidade)]);
 
 export default function IAOtimizacaoIndex({ initialTab }) {
-  const { empresaAtual, grupoAtual, estaNoGrupo, filterInContext, createInContext } = useContextoVisual();
+  const { contextoCanonico, contextoValido: escopoValido, isLoading: carregandoContexto, filterInContext, createInContext } = useContextoVisual();
   const { user } = useUser();
   const { isAdmin, hasPermission } = usePermissions();
   const [tab, setTab] = React.useState(initialTab || 'ia');
 
-  const eId = estaNoGrupo ? null : empresaAtual?.id;
-  const gId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || (() => {
-    try { return localStorage.getItem('group_atual_id'); } catch { return null; }
-  })();
+  const { empresaId: eId, groupId: gId } = contextoCanonico;
 
-  const iaQueryKey = ['config-ia-toggles', user?.id ?? null, eId ?? 'sem', gId ?? 'sem'];
-  const contextoValido = Boolean(gId && (estaNoGrupo || eId));
+  const userId = user?.id ?? null;
+  const iaQueryKey = React.useMemo(() => ['config-ia-toggles', userId, eId ?? 'sem', gId ?? 'sem'], [userId, eId, gId]);
+  const contextoValido = Boolean(userId && escopoValido && !carregandoContexto);
   const podeConsultarConfiguracoes = contextoValido && !isHttpBackendMode;
   const podeEditarIA = isAdmin() || hasPermission("Sistema", "IA", "editar") || hasPermission("Sistema", "IA e Otimização", "editar") || hasPermission("Sistema", "IA e Otimizacao", "editar");
   const podeCriarIA = isAdmin() || hasPermission("Sistema", "IA", "criar") || hasPermission("Sistema", "IA e Otimização", "criar") || hasPermission("Sistema", "IA e Otimizacao", "criar");
@@ -82,7 +80,7 @@ export default function IAOtimizacaoIndex({ initialTab }) {
       }
     });
     return () => { if (typeof unsub === 'function') unsub(); };
-  }, [eId, gId, podeConsultarConfiguracoes]);
+  }, [eId, gId, iaQueryKey, podeConsultarConfiguracoes, queryClient]);
 
   // IAToggleRow agora usa o ToggleRow compartilhado com accentColor purple
   const IAToggleRow = ({ chave, label, desc }) => (
