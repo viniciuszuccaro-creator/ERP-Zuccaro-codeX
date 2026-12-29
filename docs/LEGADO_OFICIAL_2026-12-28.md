@@ -88,3 +88,9 @@ Preservar as 601 tabelas com dados no acervo consultável do legado, com acesso 
 ### Primeira execução proposta
 
 Executar os lotes 0 e 1 na VPS TESTE, começando pela conferência dos cadastros que já existem. Resolver as diferenças de grupo, empresa e chaves de cliente, fornecedor e material antes de habilitar os lotes de estoque, fiscal e financeiro.
+
+### Limpeza autorizada do ensaio antigo da EMP03
+
+Em 29/12/2026, o proprietário autorizou a exclusão somente dos dois arquivos de banco de um ensaio antigo da EMP03. O contêiner do ensaio estava parado e a verificação das montagens Docker não encontrou uso ativo dos arquivos. A checagem auxiliar de processos abertos não produziu um resultado válido. A recuperação imediata dos blocos confirmou que os arquivos excluídos não permaneceram retidos em uso.
+
+Foram removidos apenas o MDF e o LDF desse ensaio. Os hashes dos 18 relatórios e arquivos de evidência, do backup oficial de 28/12/2026 e do dump de recuperação do ERP novo foram conferidos após a exclusão. O espaço livre na partição principal subiu de 2.711.580.672 para 11.012.898.816 bytes, um ganho medido de 8.301.318.144 bytes. O ERP de homologação segue ativo. A retomada local da área de trabalho vigente ainda precisa ser validada antes de qualquer desativação adicional.
