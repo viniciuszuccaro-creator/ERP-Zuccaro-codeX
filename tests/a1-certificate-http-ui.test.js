@@ -96,6 +96,10 @@ test('request A1 usa snapshot do contexto autenticado, nao segunda leitura para 
 test('formulario fiscal usa validade backend e nao serializa senha/arquivo em configuracao ou novo historico', async () => {
   const path = 'src/components/fiscal/ConfigFiscalAutomatica.jsx';
   const source = readFileSync(path, 'utf8');
+  assert.match(source, /empresaId === contextoCanonico\.empresaId/);
+  assert.match(source, /JSON\.stringify\(\[user\?\.id, grupoAtivoId, empresaConfirmada\]\)/);
+  assert.match(source, /<ConfigFiscalEmpresa key=\{scopeKey\}/);
+  assert.match(source, /disabled=\{salvarMutation\.isPending \|\| !empresaId \|\| !configConfirmada \|\| consultandoConfig\}/);
   const ast = ts.createSourceFile(path, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.JSX);
   let initial, derived, mutation;
   function visit(node) {

@@ -12,6 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { useToast } from "@/components/ui/use-toast";
 import { useUser } from "@/components/lib/UserContext";
+import { useContextoVisual } from "@/components/lib/useContextoVisual";
 import useCertificadoA1 from './useCertificadoA1';
 import { sanitizeAuditPayload } from "@/components/lib/sanitizeOnWrite";
 import CertificadoA1Panel from "./CertificadoA1Panel";
@@ -31,12 +32,23 @@ import {
  * Certificado, Séries, Alíquotas, Provedor NF-e
  */
 export default function ConfigFiscalAutomatica({ empresaId, groupId }) {
+  const { user } = useUser();
+  const { contextoCanonico, contextoValido, isLoading } = useContextoVisual();
+  const grupoAtivoId = contextoCanonico.groupId;
+  const empresaConfirmada = user?.id && contextoValido && !isLoading
+    && empresaId === contextoCanonico.empresaId && (!groupId || groupId === grupoAtivoId)
+    ? empresaId : null;
+  const scopeKey = JSON.stringify([user?.id, grupoAtivoId, empresaConfirmada]);
+  return <ConfigFiscalEmpresa key={scopeKey} empresaId={empresaConfirmada} groupId={grupoAtivoId} />;
+}
+
+function ConfigFiscalEmpresa({ empresaId, groupId }) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { user } = useUser();
 
   const { data: empresa } = useQuery({
-    queryKey: ['empresa', empresaId],
+    queryKey: ['empresa', empresaId, groupId, user?.id],
     queryFn: async () => {
       const empresas = await base44.entities.Empresa.list();
       return empresas.find(e => e.id === empresaId);
@@ -44,8 +56,8 @@ export default function ConfigFiscalAutomatica({ empresaId, groupId }) {
     enabled: !!empresaId,
   });
 
-  const { data: config } = useQuery({
-    queryKey: ['config-fiscal', empresaId],
+  const { data: config, isSuccess: configConfirmada, isFetching: consultandoConfig, isError: erroConfig, refetch: consultarConfig } = useQuery({
+    queryKey: ['config-fiscal', empresaId, groupId, user?.id],
     queryFn: async () => {
       const configs = await base44.entities.ConfigFiscalEmpresa.filter({
         empresa_id: empresaId
@@ -211,6 +223,23 @@ export default function ConfigFiscalAutomatica({ empresaId, groupId }) {
       toast({ title: "Erro ao salvar configuração fiscal", description: String(error?.message || error), variant: "destructive" });
     },
   });
+
+  if (empresaId && erroConfig) {
+    return (
+      <Card>
+        <CardContent className="space-y-3 p-4">
+          <p role="alert">Não foi possível carregar a configuração fiscal desta empresa.</p>
+          <Button type="button" variant="outline" disabled={consultandoConfig} onClick={() => void consultarConfig()}>
+            Tentar novamente
+          </Button>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  if (empresaId && !configConfirmada) {
+    return <p role="status">Carregando configuração fiscal…</p>;
+  }
 
   if (!empresaId) {
     return (
@@ -669,7 +698,7 @@ export default function ConfigFiscalAutomatica({ empresaId, groupId }) {
       <div className="flex justify-end gap-3 pt-4 border-t">
         <Button
           type="submit"
-          disabled={salvarMutation.isPending || !empresaId}
+          disabled={salvarMutation.isPending || !empresaId || !configConfirmada || consultandoConfig}
           className="bg-green-600 hover:bg-green-700 min-w-[200px]"
           data-action="Fiscal.ConfigFiscal.salvar"
         >
