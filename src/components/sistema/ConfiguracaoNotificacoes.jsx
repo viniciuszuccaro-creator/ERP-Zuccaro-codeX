@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { base44 } from '@/api/base44Client';
+import { base44, isHttpBackendMode } from '@/api/base44Client';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -26,30 +26,45 @@ export default function ConfiguracaoNotificacoes({ empresaId, grupoId }) {
   const queryClient = useQueryClient();
   const [salvando, setSalvando] = useState(false);
   const [regras, setRegras] = useState(cloneRegrasPadrao);
-  const { empresaAtual, grupoAtual, createInContext, updateInContext } = useContextoVisual();
-  const { isAdmin, hasPermission } = usePermissions();
+  const { empresaAtual, grupoAtual, estaNoGrupo, createInContext, updateInContext } = useContextoVisual();
+  const { isAdmin, hasPermission, user } = usePermissions();
   const grupoAtivoId = grupoId || grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
-  const empresaAtivaId = empresaId || empresaAtual?.id || null;
+  const empresaAtivaId = estaNoGrupo ? null : empresaId || empresaAtual?.id || null;
   const scopeId = empresaAtivaId || grupoAtivoId || 'sem-contexto';
   const scope = empresaAtivaId ? { empresa_id: empresaAtivaId, group_id: grupoAtivoId } : grupoAtivoId ? { group_id: grupoAtivoId } : {};
   const chave = `notificacoes_${scopeId}`;
-  const contextoValido = scopeId !== 'sem-contexto';
+  const contextoValido = Boolean(grupoAtivoId && (estaNoGrupo || empresaAtivaId));
   const podeEditarNotificacoes = isAdmin() || hasPermission('Sistema', 'Notificacoes', 'editar') || hasPermission('Sistema', 'Notificações', 'editar') || hasPermission('Sistema', 'Configuracoes', 'editar') || hasPermission('Sistema', 'Configurações', 'editar');
   const podeVerNotificacoes = isAdmin() || hasPermission('Sistema', 'Notificacoes', 'visualizar') || hasPermission('Sistema', 'Notificações', 'visualizar') || hasPermission('Sistema', 'Configuracoes', 'visualizar') || hasPermission('Sistema', 'Configurações', 'visualizar') || podeEditarNotificacoes;
 
-  const { data: config } = useQuery({
-    queryKey: ['config-notificacoes', scopeId],
+  const queryKey = ['config-notificacoes', scopeId, grupoAtivoId, user?.id ?? null];
+  const gravacao = React.useRef(null);
+  const contextoGravacao = React.useRef(null);
+  React.useLayoutEffect(() => {
+    contextoGravacao.current = Symbol();
+    gravacao.current = null;
+    setSalvando(false);
+    return () => { contextoGravacao.current = null; };
+  }, [user?.id, grupoAtivoId, empresaAtivaId, podeEditarNotificacoes, podeVerNotificacoes]);
+  const noEscopo = record => record?.chave === chave && record.group_id === grupoAtivoId
+    && (record.empresa_id || null) === empresaAtivaId;
+
+  const { data: config, isSuccess, isError, isFetching, refetch } = useQuery({
+    queryKey,
     queryFn: async () => {
-      const existentes = await base44.entities.ConfiguracaoSistema.filter({ chave, ...scope }, undefined, 1);
-      return existentes?.[0] || null;
+      const existentes = await base44.entities.ConfiguracaoSistema.filter({ chave, ...scope }, '-updated_date', 20);
+      if (!Array.isArray(existentes) || existentes.length >= 20) throw new Error("Consulta de notificações incompleta.");
+      const registros = existentes.filter(noEscopo);
+      if (registros.length > 1) throw new Error("Há mais de uma configuração no mesmo escopo.");
+      return registros[0] || null;
     },
-    enabled: contextoValido,
+    enabled: contextoValido && podeVerNotificacoes && !isHttpBackendMode,
   });
 
   React.useEffect(() => {
     const regrasSalvas = config?.configuracoes_sistema?.regras;
     setRegras(regrasSalvas ? { ...cloneRegrasPadrao(), ...regrasSalvas } : cloneRegrasPadrao());
-  }, [config?.id]);
+  }, [config, chave]);
 
   const toggleRegra = (id) => {
     setRegras(prev => {
@@ -79,7 +94,7 @@ export default function ConfiguracaoNotificacoes({ empresaId, grupoId }) {
   };
 
   const handleSalvar = async () => {
-    if (!scopeId || scopeId === 'sem-contexto') {
+    if (!contextoValido || isHttpBackendMode || !isSuccess) {
       toast({
         title: 'Selecione um grupo ou empresa',
         description: 'As regras de notificacao precisam de um contexto para salvar.',
@@ -96,6 +111,9 @@ export default function ConfiguracaoNotificacoes({ empresaId, grupoId }) {
       return;
     }
 
+    const contextoInicial = contextoGravacao.current;
+    if (!contextoInicial || gravacao.current) return;
+    gravacao.current = contextoInicial;
     setSalvando(true);
     try {
       const payload = {
@@ -109,11 +127,14 @@ export default function ConfiguracaoNotificacoes({ empresaId, grupoId }) {
         }
       };
       const result = config?.id
-        ? await updateInContext('ConfiguracaoSistema', config.id, { ...config, ...payload })
+        ? await updateInContext('ConfiguracaoSistema', config.id, payload)
         : await createInContext('ConfiguracaoSistema', payload);
 
+      if (!result?.id || !noEscopo(result)) throw new Error("Gravação não confirmada no escopo atual.");
+      if (contextoGravacao.current !== contextoInicial) return;
       try {
         const me = await base44.auth.me();
+        if (contextoGravacao.current !== contextoInicial) return;
         await createInContext('AuditLog', {
           usuario: me?.full_name || me?.email || 'Usuario',
           usuario_id: me?.id || null,
@@ -124,7 +145,7 @@ export default function ConfiguracaoNotificacoes({ empresaId, grupoId }) {
           empresa_id: empresaAtivaId || null,
           group_id: grupoAtivoId || null,
           descricao: 'Regras de notificacao atualizadas',
-          dados_novos: payload,
+          dados_novos: { chave, total_regras: Object.keys(regras).length },
           sucesso: true,
           data_hora: new Date().toISOString()
         });
@@ -132,24 +153,30 @@ export default function ConfiguracaoNotificacoes({ empresaId, grupoId }) {
         console.warn('Falha ao auditar configuracao de notificacoes:', error);
       }
 
-      await queryClient.invalidateQueries({ queryKey: ['config-notificacoes', scopeId] });
+      await queryClient.invalidateQueries({ queryKey, exact: true });
+      if (contextoGravacao.current !== contextoInicial) return;
       
       toast({
         title: '✅ Configurações Salvas!',
         description: 'Regras de notificação atualizadas com sucesso'
       });
-    } catch (error) {
+    } catch {
+      if (contextoGravacao.current !== contextoInicial) return;
       toast({
         title: '❌ Erro ao salvar',
-        description: error.message,
+        description: 'Não foi possível confirmar a gravação das regras de notificação.',
         variant: 'destructive'
       });
     } finally {
-      setSalvando(false);
+      if (gravacao.current === contextoInicial) {
+        gravacao.current = null;
+        setSalvando(false);
+      }
     }
   };
 
   const handleRestaurarPadroes = () => {
+    if (gravacao.current) return;
     if (!contextoValido) {
       toast({
         title: 'Selecione um grupo ou empresa',
@@ -208,6 +235,15 @@ export default function ConfiguracaoNotificacoes({ empresaId, grupoId }) {
       </div>
     );
   }
+
+  if (isHttpBackendMode) return <p role="status">A API ainda não disponibiliza as regras de notificações deste contexto.</p>;
+  if (isError) return (
+    <div className="space-y-2">
+      <p role="alert">Não foi possível consultar as regras de notificações.</p>
+      <Button type="button" variant="outline" disabled={isFetching} onClick={() => void refetch()}>Tentar novamente</Button>
+    </div>
+  );
+  if (!isSuccess) return <p role="status">Carregando regras de notificações…</p>;
 
   return (
     <div className="space-y-6">
@@ -297,7 +333,7 @@ export default function ConfiguracaoNotificacoes({ empresaId, grupoId }) {
                         <Switch
                           checked={regra.ativo}
                           onCheckedChange={() => toggleRegra(regra.id)}
-                          disabled={!contextoValido || !podeEditarNotificacoes}
+                          disabled={salvando || !contextoValido || !podeEditarNotificacoes}
                           data-action={`Notificacoes.${regra.id}.ativo`}
                           aria-label={regra.nome}
                         />
@@ -318,7 +354,7 @@ export default function ConfiguracaoNotificacoes({ empresaId, grupoId }) {
                             variant="ghost"
                             size="sm"
                             onClick={() => toggleCanal(regra.id, 'email')}
-                            disabled={!contextoValido || !podeEditarNotificacoes}
+                            disabled={salvando || !contextoValido || !podeEditarNotificacoes}
                             className={`h-auto flex items-center gap-1 px-3 py-1 rounded-full text-xs transition-colors ${
                               regra.canais.includes('email')
                                 ? 'bg-blue-600 text-white'
@@ -335,7 +371,7 @@ export default function ConfiguracaoNotificacoes({ empresaId, grupoId }) {
                             variant="ghost"
                             size="sm"
                             onClick={() => toggleCanal(regra.id, 'whatsapp')}
-                            disabled={!contextoValido || !podeEditarNotificacoes}
+                            disabled={salvando || !contextoValido || !podeEditarNotificacoes}
                             className={`h-auto flex items-center gap-1 px-3 py-1 rounded-full text-xs transition-colors ${
                               regra.canais.includes('whatsapp')
                                 ? 'bg-emerald-600 text-white'
@@ -352,7 +388,7 @@ export default function ConfiguracaoNotificacoes({ empresaId, grupoId }) {
                             variant="ghost"
                             size="sm"
                             onClick={() => toggleCanal(regra.id, 'sistema')}
-                            disabled={!contextoValido || !podeEditarNotificacoes}
+                            disabled={salvando || !contextoValido || !podeEditarNotificacoes}
                             className={`h-auto flex items-center gap-1 px-3 py-1 rounded-full text-xs transition-colors ${
                               regra.canais.includes('sistema')
                                 ? 'bg-purple-600 text-white'
@@ -383,7 +419,7 @@ export default function ConfiguracaoNotificacoes({ empresaId, grupoId }) {
       ))}
 
       <div className="flex justify-end gap-3">
-        <Button variant="outline" onClick={handleRestaurarPadroes} disabled={!contextoValido || !podeEditarNotificacoes} data-action="Notificacoes.restaurarPadroes" data-permission="Sistema.Notificacoes.editar" data-sensitive="true">
+        <Button variant="outline" onClick={handleRestaurarPadroes} disabled={salvando || !contextoValido || !podeEditarNotificacoes} data-action="Notificacoes.restaurarPadroes" data-permission="Sistema.Notificacoes.editar" data-sensitive="true">
           Restaurar Padrões
         </Button>
         <Button
