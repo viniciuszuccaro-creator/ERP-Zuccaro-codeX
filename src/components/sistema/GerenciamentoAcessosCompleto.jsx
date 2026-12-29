@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { buildPerfilDeleteBlock, buildPerfilSaveBlock, toggleGlobalPermissoesState, togglePermissaoState } from "./central-perfis-acesso/rbacScopeUtils";
+import { buildPerfilDeleteBlock, buildPerfilSaveBlock, normalizeEmpresaIds, toggleGlobalPermissoesState, togglePermissaoState } from "./central-perfis-acesso/rbacScopeUtils";
 import React, { useState, useMemo, useEffect, useLayoutEffect, useRef } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -419,23 +419,17 @@ export default function GerenciamentoAcessosCompleto() {
     }
   };
 
-  const usuarioNoEscopo = (u) => {
-    if (!u) return false;
-    const vinculadas = (Array.isArray(u.empresas_vinculadas) ? u.empresas_vinculadas : [])
-      .map((item) => (typeof item === 'string' ? item : item?.empresa_id || item?.id))
-      .filter(Boolean);
-    const temMarcacaoEscopo = u.group_id || u.grupo_id || u.grupo_atual_id || u.empresa_id || u.empresa_atual_id || vinculadas.length > 0;
-    if (!temMarcacaoEscopo) return true;
-    if (contexto === 'grupo') {
-      const empresasIds = empresasDoGrupo.map((e) => e.id);
-      return u.group_id === grupoAtivoId ||
-        u.grupo_id === grupoAtivoId ||
-        u.grupo_atual_id === grupoAtivoId ||
-        vinculadas.some((id) => empresasIds.includes(id));
-    }
-    return u.empresa_id === empresaAtivaId ||
-      u.empresa_atual_id === empresaAtivaId ||
-      vinculadas.includes(empresaAtivaId);
+  const usuarioNoEscopo = (usuario) => {
+    const vinculadas = normalizeEmpresaIds(usuario?.empresas_vinculadas);
+    const empresasUsuario = normalizeEmpresaIds([
+      usuario?.empresa_id, usuario?.empresa_atual_id, ...vinculadas,
+    ]);
+    const grupoUsuario = usuario?.group_id || usuario?.grupo_id || usuario?.grupo_atual_id;
+    if (!contextoValido || (grupoUsuario && grupoUsuario !== grupoAtivoId)) return false;
+    if (contexto === 'empresa') return empresasUsuario.includes(empresaAtivaId);
+
+    const empresasGrupo = normalizeEmpresaIds(empresasDoGrupo);
+    return grupoUsuario === grupoAtivoId || empresasUsuario.some((id) => empresasGrupo.includes(id));
   };
 
   // Queries
@@ -448,7 +442,7 @@ export default function GerenciamentoAcessosCompleto() {
   const { data: usuarios = [], isLoading: loadingUsuarios } = useQuery({
     queryKey: ['usuarios', scopeKey, perfilContextKey],
     queryFn: async () => {
-      const rows = await base44.entities.User.list();
+      const rows = await filterInContext('User', {}, 'full_name', 500);
       return rows.filter(usuarioNoEscopo);
     },
     enabled: contextoValido,
