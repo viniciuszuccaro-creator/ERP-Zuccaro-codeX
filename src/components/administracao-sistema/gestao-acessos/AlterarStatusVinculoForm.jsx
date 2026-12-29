@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { HTTP_CONTEXT_CHANGED } from "@/api/erpHttpSession";
 import { inactivateAccessMembership, restoreAccessMembership, grantAccessMembershipRead, revokeAccessMembershipRead } from "@/api/accessMembershipHttp";
 
 const actions = {
@@ -16,27 +17,47 @@ export default function AlterarStatusVinculoForm({ action, vinculo, groupId, emp
   const [expectedVersion, setExpectedVersion] = useState(null);
   const versionChanged = expectedVersion !== vinculo.version;
   const [reason, setReason] = useState("");
+  const contextoAtivo = React.useRef(false);
+  const enviando = React.useRef(false);
+  React.useLayoutEffect(() => {
+    contextoAtivo.current = true;
+    const invalidar = () => { contextoAtivo.current = false; };
+    window.addEventListener(HTTP_CONTEXT_CHANGED, invalidar);
+    return () => {
+      invalidar();
+      window.removeEventListener(HTTP_CONTEXT_CHANGED, invalidar);
+    };
+  }, []);
+
   const mutation = useMutation({
-    mutationFn: () => run({ id: vinculo.id, groupId, empresaId, actorId, reason, expectedVersion }),
+    mutationFn: () => {
+      if (!contextoAtivo.current) throw new Error("Contexto de acesso alterado.");
+      return run({ id: vinculo.id, groupId, empresaId, actorId, reason, expectedVersion });
+    },
     onSuccess: async () => {
+      if (!contextoAtivo.current) return;
       await onChanged();
+      if (!contextoAtivo.current) return;
       setExpectedVersion(null);
       setReason("");
     },
-    onError: () => onChanged(),
+    onError: () => contextoAtivo.current ? onChanged() : undefined,
+    onSettled: () => { enviando.current = false; },
     retry: false,
   });
 
   const podeConfirmar = !versionChanged && Boolean(reason.trim()) && !mutation.isPending && !mutation.isError;
 
   if (expectedVersion === null) {
-    return <Button type="button" className="ml-2 min-h-11 sm:min-h-0" size="sm" variant="outline" disabled={!vinculo.version} onClick={() => setExpectedVersion(vinculo.version)}>{label}</Button>;
+    return <Button type="button" className="ml-2 min-h-11" size="sm" variant="outline" disabled={!vinculo.version} onClick={() => setExpectedVersion(vinculo.version)}>{label}</Button>;
   }
 
   return (
     <form className="mt-2 space-y-2" onSubmit={(event) => {
       event.preventDefault();
-      if (podeConfirmar) mutation.mutate();
+      if (!podeConfirmar || !contextoAtivo.current || enviando.current) return;
+      enviando.current = true;
+      mutation.mutate();
     }}>
       <label className="block">
         Justificativa
@@ -46,10 +67,10 @@ export default function AlterarStatusVinculoForm({ action, vinculo, groupId, emp
       {versionChanged && <p role="alert">O vínculo mudou. Cancele e revise a versão atual antes de confirmar.</p>}
       {mutation.isError && <p role="alert">Não foi possível confirmar a alteração. Cancele e confira o estado atual na lista antes de tentar novamente.</p>}
       <div className="flex flex-wrap gap-2">
-        <Button size="sm" type="submit" variant={variant} disabled={!podeConfirmar}>
+        <Button className="min-h-11" size="sm" type="submit" variant={variant} disabled={!podeConfirmar}>
           {mutation.isPending ? "Salvando…" : label}
         </Button>
-        <Button size="sm" type="button" variant="outline" disabled={mutation.isPending} onClick={() => {
+        <Button className="min-h-11" size="sm" type="button" variant="outline" disabled={mutation.isPending} onClick={() => {
           mutation.reset();
           setReason("");
           setExpectedVersion(null);

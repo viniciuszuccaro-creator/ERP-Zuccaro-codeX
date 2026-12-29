@@ -111,6 +111,11 @@ test('Gestão de Acessos separates the legacy caches and remounts the editor by 
     assert.deepEqual(scope({ id: 'actor-a' }, 'grupo', 'group-a', { id: 'company-a' }),
       ['actor-a', 'grupo', 'group-a', null]);
   }
+  const form = await readFile(new URL('AlterarStatusVinculoForm.jsx', root), 'utf8');
+  assert.match(index, /\$\{actorId\}:\$\{versaoSessaoVinculos\}:\$\{vinculo.id\}/);
+  assert.match(form, /addEventListener\(HTTP_CONTEXT_CHANGED, invalidar\)/);
+  assert.match(form, /mutationFn: \(\) => \{\s*if \(!contextoAtivo.current\)/);
+  assert.match(form, /!contextoAtivo.current \|\| enviando.current/);
   assert.match(index, /actorId === user.id/);
   assert.match(index, /escopoValido && !carregandoContexto && !carregandoPermissoes/);
   assert.match(index, /const resumoVinculos = vinculosDisponiveis \?/);
