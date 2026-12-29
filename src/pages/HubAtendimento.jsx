@@ -102,7 +102,7 @@ export default function HubAtendimento() {
   const [filtroCanal, setFiltroCanal] = useState("Todos");
   const [filtroPrioridade, setFiltroPrioridade] = useState("Todas");
   const [buscaTexto, setBuscaTexto] = useState("");
-  const [conversaSelecionada, setConversaSelecionada] = useState(null);
+  const [selecao, setSelecao] = useState(null);
   const [mensagemAtendente, setMensagemAtendente] = useState("");
   const [exibirPainelLateral, setExibirPainelLateral] = useState(true);
   const [painelLateralConteudo, setPainelLateralConteudo] = useState('info');
@@ -116,13 +116,8 @@ export default function HubAtendimento() {
   const queryClient = useQueryClient();
   const { hasPermission, user, isAdmin } = usePermissions();
   const { empresaAtual, grupoAtual, filterInContext, createInContext, updateInContext } = useContextoVisual();
-  const contextKey = empresaAtual?.id || grupoAtual?.id || 'sem-contexto';
-  const contextoValido = contextKey !== 'sem-contexto';
-
-  // Auto-scroll para última mensagem
-  useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [conversaSelecionada]);
+  const contextoValido = Boolean(empresaAtual?.id || grupoAtual?.id);
+  const contextKey = JSON.stringify([grupoAtual?.id, empresaAtual?.id, user?.id]);
 
   // Notificação sonora para novas mensagens
   useEffect(() => {
@@ -169,6 +164,23 @@ export default function HubAtendimento() {
     enabled: contextoValido && podeAtenderTransbordo,
     refetchInterval: 5000 // Atualizar a cada 5 segundos
   });
+
+  const conversaSelecionada =
+    contextoValido && podeAtenderTransbordo && selecao?.contextKey === contextKey
+      ? conversas.find((conversa) => conversa.id === selecao.id) ?? null
+      : null;
+  const conversaSelecionadaId = conversaSelecionada?.id;
+
+  useEffect(() => {
+    setSelecao(null);
+    setMensagemAtendente("");
+    setArquivoAnexo(null);
+    setExibirTransferir(false);
+  }, [contextKey, podeAtenderTransbordo, podeVerTodasConversas]);
+
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [conversaSelecionadaId]);
 
   // Buscar mensagens da conversa selecionada
   const { data: mensagens = [] } = useQuery({
@@ -401,7 +413,7 @@ export default function HubAtendimento() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['conversas-omnicanal'] });
       queryClient.invalidateQueries({ queryKey: ['fila-espera'] });
-      setConversaSelecionada(null);
+      setSelecao(null);
       toast.success("Conversa resolvida!");
     },
     onError: (error) => {
@@ -802,7 +814,7 @@ export default function HubAtendimento() {
                   conversasFiltradas.map((conversa) => (
                     <motion.button
                       key={conversa.id}
-                      onClick={() => setConversaSelecionada(conversa)}
+                      onClick={() => setSelecao({ id: conversa.id, contextKey })}
                       whileHover={{ scale: 1.02 }}
                       className={`w-full text-left p-4 border-b hover:bg-slate-50 transition-colors ${
                         conversaSelecionada?.id === conversa.id ? 'bg-blue-50 border-l-4 border-l-blue-600' : ''
@@ -877,7 +889,7 @@ export default function HubAtendimento() {
                       </CardTitle>
                       <div className="flex items-center gap-3 mt-2">
                         <p className="text-xs text-slate-600">
-                          Sessão: {conversaSelecionada.sessao_id.substring(0, 16)}...
+                          Sessão: {conversaSelecionada.sessao_id?.substring(0, 16)}...
                         </p>
                         {conversaSelecionada.intent_principal && (
                           <Badge variant="outline" className="text-xs">
@@ -1299,7 +1311,7 @@ export default function HubAtendimento() {
                     conversa={conversaSelecionada}
                     onTransferido={() => {
                       setPainelLateralConteudo('info');
-                      setConversaSelecionada(null);
+                      setSelecao(null);
                     }}
                   />
                 )}
@@ -1329,7 +1341,7 @@ export default function HubAtendimento() {
                   conversa={conversaSelecionada}
                   onTransferido={() => {
                     setExibirTransferir(false);
-                    setConversaSelecionada(null);
+                    setSelecao(null);
                     queryClient.invalidateQueries({ queryKey: ['conversas-omnicanal'] });
                   }}
                 />
