@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
+import { Button } from "@/components/ui/button";
 import { readAccessMembershipHistory } from "@/api/accessMembershipHttp";
 
 export default function AccessMembershipHistory({ id, version, groupId, empresaId, actorId }) {
@@ -15,9 +16,16 @@ export default function AccessMembershipHistory({ id, version, groupId, empresaI
 
   return (
     <details className="mt-2" onToggle={(event) => setOpen(event.currentTarget.open)}>
-      <summary className="cursor-pointer font-medium">Histórico de acesso</summary>
+      <summary className="cursor-pointer py-3 font-medium sm:py-1">Histórico de acesso</summary>
       {open && history.isLoading && <p role="status">Carregando histórico…</p>}
-      {open && history.isError && <p role="alert">Não foi possível consultar o histórico neste contexto.</p>}
+      {open && history.isError && (
+        <div className="flex flex-wrap items-center gap-3">
+          <p role="alert">Não foi possível consultar o histórico neste contexto.</p>
+          <Button type="button" variant="outline" disabled={history.isFetching} onClick={() => void history.refetch()}>
+            Tentar novamente
+          </Button>
+        </div>
+      )}
       {open && history.isSuccess && (
         <>
           {!history.data.data.length && <p role="status">Nenhuma alteração registrada neste contexto.</p>}
@@ -29,7 +37,7 @@ export default function AccessMembershipHistory({ id, version, groupId, empresaI
                   <time dateTime={entry.created_at}>{new Date(entry.created_at).toLocaleString("pt-BR")}</time>
                 </p>
                 <p>Operador {entry.actor_id}</p>
-                {entry.reason && <p>Justificativa: {entry.reason}</p>}
+                {entry.reason && <p className="break-words">Justificativa: {entry.reason}</p>}
               </li>
             ))}
           </ul>
