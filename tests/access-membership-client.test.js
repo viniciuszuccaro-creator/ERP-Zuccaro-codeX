@@ -63,7 +63,7 @@ test('inactivation sends the justification only for the matching company session
   assert.equal(fetchMock.mock.callCount(), 1);
 });
 
-test('history response must match the active group and company', async t => {
+test('history response must match the requested membership and active scope', async t => {
   const id = n => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
   const scope = { actorId: id(1), groupId: id(2), empresaId: id(3), token: 'fixture-token' };
   const browser = new EventTarget();
@@ -75,7 +75,12 @@ test('history response must match the active group and company', async t => {
 
   t.mock.method(globalThis, 'fetch', async () => Response.json(page));
   assert.deepEqual(await readAccessMembershipHistory({ ...scope, id: id(5) }), page);
-  page = { ...page, data: [{ ...row, group_id: id(6) }] };
+  page = { ...page, meta: { ...page.meta, membershipId: id(5) } };
+  assert.deepEqual(await readAccessMembershipHistory({ ...scope, id: id(5) }), page);
+  page = { ...page, meta: { ...page.meta, membershipId: id(7) } };
+  await assert.rejects(readAccessMembershipHistory({ ...scope, id: id(5) }), /histórico inválida/);
+
+  page = { data: [{ ...row, group_id: id(6) }], meta: { hasMore: false, membershipId: id(5) } };
   await assert.rejects(readAccessMembershipHistory({ ...scope, id: id(5) }), /histórico inválida/);
 });
 

@@ -59,7 +59,10 @@ async function changeAccessMembership(input, route) {
 export async function readAccessMembershipHistory(input) {
   const history = await requestAccessApi(input, `${membershipsPath}/${encodeURIComponent(input.id)}/historico`, {},
     response => response.json());
-  if (!Array.isArray(history?.data) || typeof history.meta?.hasMore !== 'boolean' ||
+  // Older API revisions omit membershipId during a staged rollout.
+  if (!Array.isArray(history?.data) || history.data.length > 50 ||
+      typeof history.meta?.hasMore !== 'boolean' ||
+      (Object.hasOwn(history.meta, 'membershipId') && history.meta.membershipId !== input.id.toLowerCase()) ||
       history.data.some(row => row?.group_id !== input.groupId ||
         (input.empresaId && row.empresa_id !== input.empresaId))) {
     throw new Error('Resposta de histórico inválida.');

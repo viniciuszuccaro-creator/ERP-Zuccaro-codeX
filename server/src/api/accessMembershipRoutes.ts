@@ -161,7 +161,7 @@ export function mountAccessMembershipRoutes(app: Express, db: DbClient, rbac: Rb
            LIMIT $4`,
           [id.data.toLowerCase(), groupId, empresaId, limit + 1],
         );
-        return { data: rows.slice(0, limit), meta: { hasMore: rows.length > limit } };
+        return { data: rows.slice(0, limit), meta: { membershipId: id.data.toLowerCase(), hasMore: rows.length > limit } };
       }, { readOnlySnapshot: true });
       res.json(history);
     } catch (error) {

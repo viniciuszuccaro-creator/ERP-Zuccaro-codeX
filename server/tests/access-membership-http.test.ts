@@ -151,6 +151,7 @@ test('access membership changes, history and AI review enforce company scope', a
   assert.match(historyResponse.headers.get('cache-control') ?? '', /no-store/);
   const history = await historyResponse.json();
   assert.equal(history.meta.hasMore, false);
+  assert.equal(history.meta.membershipId, id(14));
   assert.equal(history.data.length, 1);
   assert.equal(history.data[0].actor_id, actor);
   assert.equal(history.data[0].reason, 'Revisão periódica');
