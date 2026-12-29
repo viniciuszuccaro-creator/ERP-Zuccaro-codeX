@@ -95,3 +95,17 @@ test('company permission consumer rejects stale rows and chooses the most restri
   assert.equal(switching.isLoading, true);
   assert.equal(switching.podeVisualizar('Comercial'), false);
 });
+
+test('protected button closes on permission errors and only accepts explicit approval', async () => {
+  const source = await readFile(new URL('../src/components/ui/button.jsx', import.meta.url), 'utf8');
+  const start = source.indexOf('  let isAllowed =');
+  const end = source.indexOf('  const passProps =', start);
+  assert.ok(start >= 0 && end > start);
+  const check = new Function('perm', 'hasPermissionKey', source.slice(start, end) + '\nreturn isAllowed;');
+
+  assert.equal(check('Sistema.Controle de Acesso.editar', () => true), true);
+  assert.equal(check('Sistema.Controle de Acesso.editar', () => false), false);
+  assert.equal(check('Sistema.Controle de Acesso.editar', () => undefined), false);
+  assert.equal(check('Sistema.Controle de Acesso.editar', () => { throw Error('Permissões indisponíveis'); }), false);
+  assert.equal(check(undefined, () => { throw Error('O botão comum não consulta permissões'); }), true);
+});

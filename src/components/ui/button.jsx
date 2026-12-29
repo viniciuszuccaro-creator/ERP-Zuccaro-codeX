@@ -58,7 +58,7 @@ const Button = React.forwardRef(({ className, variant, size, asChild = false, ..
   const perm = props?.['data-permission'];
   let isAllowed = true;
   if (perm) {
-    try { isAllowed = hasPermissionKey(perm); } catch { isAllowed = true; }
+    try { isAllowed = hasPermissionKey(perm) === true; } catch { isAllowed = false; }
   }
   const passProps = {
     ...props,
