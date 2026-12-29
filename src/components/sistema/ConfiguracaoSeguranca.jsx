@@ -305,41 +305,40 @@ export default function ConfiguracaoSeguranca({ empresaId, grupoId }) {
   );
   if (isLoading || !isSuccess) {
     return (
-      <div className="flex items-center justify-center py-12">
-        <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin" />
+      <div className="flex items-center justify-center gap-3 py-12" role="status">
+        <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin" aria-hidden="true" />
+        <span>Carregando políticas de segurança…</span>
       </div>
     );
   }
 
   return (
     <div className="w-full h-full space-y-6">
-      {/* Status Banner */}
-      <Alert className={formData.jwt_ativo ? 'border-green-300 bg-green-50' : 'border-orange-300 bg-orange-50'}>
-        <Shield className={`w-5 h-5 ${formData.jwt_ativo ? 'text-green-600' : 'text-orange-600'}`} />
-        <AlertDescription>
-          <div className="flex items-center justify-between">
-            <div>
-              <p className={`font-semibold ${formData.jwt_ativo ? 'text-green-900' : 'text-orange-900'}`}>
-                {formData.jwt_ativo ? '✅ JWT e Controle de Sessões Ativo' : '⚠️ Autenticação JWT Desativada'}
-              </p>
-              <p className="text-sm text-slate-700 mt-1">
-                {formData.jwt_ativo 
-                  ? `Access: ${formData.jwt_validade_access_minutos}min • Refresh: ${formData.jwt_validade_refresh_dias}dias • Max: ${formData.sessoes_simultaneas_max} sessões`
-                  : 'Ative JWT para maior segurança'
-                }
-              </p>
+      {config?.id ? (
+        <Alert>
+          <Shield className="w-5 h-5 text-slate-600" />
+          <AlertDescription>
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <p className="font-semibold">Política registrada neste contexto</p>
+                <p className="mt-1 text-sm text-slate-700">
+                  {config.jwt_ativo
+                    ? `JWT habilitado na política · acesso: ${config.jwt_validade_access_minutos} min · renovação: ${config.jwt_validade_refresh_dias} dias · limite: ${config.sessoes_simultaneas_max} sessões`
+                    : 'JWT desabilitado na política registrada.'}
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {config.exigir_mfa && <Badge variant="outline">MFA exigido na política</Badge>}
+                {config.detectar_anomalias_ia && <Badge variant="outline">Detecção de anomalias configurada</Badge>}
+              </div>
             </div>
-            <div className="flex gap-2">
-              {formData.exigir_mfa && (
-                <Badge className="bg-purple-600">MFA Ativo</Badge>
-              )}
-              {formData.detectar_anomalias_ia && (
-                <Badge className="bg-blue-600">IA Segurança</Badge>
-              )}
-            </div>
-          </div>
-        </AlertDescription>
-      </Alert>
+          </AlertDescription>
+        </Alert>
+      ) : (
+        <p role="status" className="text-sm text-slate-600">
+          Sem política registrada neste contexto. O formulário mostra os valores iniciais para configuração.
+        </p>
+      )}
 
       <Tabs value={policyTab} onValueChange={handlePolicyTabChange} className="w-full">
         <TabsList className="grid w-full h-auto grid-cols-2 sm:grid-cols-4" aria-label="Abas de configuração de segurança">
