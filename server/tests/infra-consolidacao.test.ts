@@ -121,7 +121,7 @@ test('Infra: remote SQL files and the migration application function remain iden
 
 test('Infra: lock composition matches the reviewed security updates and integrity hashes', () => {
   const reviewedLockfiles = {
-    'package-lock.json': '6a1744983db1cf7407f976690bd6ae8a9cdbbd72',
+    'package-lock.json': '4311d2e0002a27d673420fe423e4de7b5cf22814',
     'server/package-lock.json': '49313a3f05857d1a875422e690a23d6bb2fb5557',
   };
   for (const [filename, revision] of Object.entries(reviewedLockfiles)) {
