@@ -94,7 +94,7 @@ export default function EntregaListaView({ minhasEntregas, localizacao, isOfflin
         {minhasEntregas.length === 0 && (
           <div className="text-center py-12">
             <Truck className="w-16 h-16 mx-auto mb-4 opacity-30" />
-            <p className="text-slate-500">Nenhuma entrega pendente</p>
+            <p role="status" className="text-slate-500">Nenhuma entrega pendente</p>
           </div>
         )}
       </div>

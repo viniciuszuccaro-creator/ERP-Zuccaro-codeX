@@ -281,7 +281,7 @@ export default function SecurityMetricsPanel() {
               </Button>
             </CardHeader>
             <CardContent className="px-4 pb-4 overflow-y-auto max-h-72">
-              {historico.length === 0 && <p className="text-sm text-slate-400 text-center py-4">Nenhum evento encontrado.</p>}
+              {historico.length === 0 && <p role="status" className="text-sm text-slate-400 text-center py-4">Nenhum evento encontrado.</p>}
               {historico.map((l, i) => <HistoricoRow key={i} log={l} />)}
             </CardContent>
           </Card>

@@ -5,7 +5,7 @@ const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899'
 
 export default function RelatorioVisualizacao({ tipo, dados, dadosGrafico, camposExibir, isLoading }) {
   if (isLoading) return <div className="text-center py-12">Carregando dados...</div>;
-  if (!dados.length) return <div className="text-center py-12 text-slate-500">Nenhum dado encontrado</div>;
+  if (!dados.length) return <div role="status" className="text-center py-12 text-slate-500">Nenhum dado encontrado</div>;
 
   switch (tipo) {
     case 'tabela':

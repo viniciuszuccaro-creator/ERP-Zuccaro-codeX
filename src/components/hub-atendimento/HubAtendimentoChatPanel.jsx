@@ -120,7 +120,7 @@ export default function HubAtendimentoChatPanel({
           </div>
         )}
         <div className="flex gap-2">
-          <input ref={fileInputRef} type="file" className="hidden"
+          <input ref={fileInputRef} type="file" aria-label="Anexar arquivo à conversa" className="hidden"
             onChange={(e) => { const f = e.target.files?.[0]; if (f) { setArquivoAnexo(f); toast.success("Arquivo anexado!"); } }}
             accept="image/*,.pdf,.doc,.docx,.xls,.xlsx"
           />

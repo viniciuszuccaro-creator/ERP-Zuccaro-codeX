@@ -14,7 +14,7 @@ export default function PontosHojeList({ pontosHoje }) {
       </CardHeader>
       <CardContent>
         {pontosHoje.length === 0 ? (
-          <div className="text-center py-8 text-slate-500">
+          <div role="status" className="text-center py-8 text-slate-500">
             Nenhum ponto registrado hoje
           </div>
         ) : (

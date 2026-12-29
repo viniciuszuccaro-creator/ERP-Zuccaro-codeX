@@ -71,7 +71,7 @@ export default function AccessAuditTimeline({ auditorias = [] }) {
         </div>
 
         {paginated.length === 0 ? (
-          <div className="rounded-lg border border-dashed border-slate-200 p-4 text-sm text-slate-500 text-center">
+          <div role="status" className="rounded-lg border border-dashed border-slate-200 p-4 text-sm text-slate-500 text-center">
             Nenhum evento encontrado no escopo atual.
           </div>
         ) : (

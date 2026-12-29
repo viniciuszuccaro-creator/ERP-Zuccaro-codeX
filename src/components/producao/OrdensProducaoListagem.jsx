@@ -127,7 +127,7 @@ export default function OrdensProducaoListagem() {
           {!isLoading && filtered.length === 0 && (
             <div className="text-center py-16 text-slate-400">
               <Factory className="w-12 h-12 mx-auto mb-3 opacity-30" />
-              <p>Nenhuma ordem de produção encontrada</p>
+              <p role="status">Nenhuma ordem de produção encontrada</p>
             </div>
           )}
         </CardContent>
