@@ -182,8 +182,9 @@ test('generic read callers send canonical group and company context', async () =
   const viewerSource = await readFile(new URL('../src/components/cadastros/VisualizadorUniversalEntidadeV24.jsx', import.meta.url), 'utf8');
 
   assert.match(layoutSource, /getEntityRecord'[\s\S]*?group_id: empresaAtual\?\.group_id[\s\S]*?empresa_id: empresaAtual\?\.id/);
-  assert.match(statusSource, /getEntityRecord"[\s\S]*?group_id: gId \|\| null,[\s\S]*?empresa_id: eId \|\| null/);
-  assert.doesNotMatch(statusSource, /catch \(_\)/);
+  assert.match(statusSource, /loadScopedConfiguracaoSistema\(\{ empresaId, grupoId,/);
+  assert.match(statusSource, /selectScopedConfigRecord\(consulta.data, chave, \{ empresaId, grupoId \}\)/);
+  assert.doesNotMatch(statusSource, /api_key|Saúde:/);
   assert.match(sortedHookSource, /entityListSorted"[\s\S]*?group_id: grupoAtual\?\.id[\s\S]*?empresa_id: empresaAtual\?\.id/);
   assert.equal((viewerSource.match(/entityListSorted"/g) || []).length >= 2, true);
   assert.equal((viewerSource.match(/group_id: groupId,/g) || []).length >= 2, true);
