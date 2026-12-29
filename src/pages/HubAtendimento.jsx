@@ -112,6 +112,7 @@ export default function HubAtendimento() {
   const [notificacoesAudio, setNotificacoesAudio] = useState(true);
   const messagesEndRef = useRef(null);
   const fileInputRef = useRef(null);
+  const composerScopeRef = useRef(null);
   
   const queryClient = useQueryClient();
   const { hasPermission, user, isAdmin } = usePermissions();
@@ -170,6 +171,14 @@ export default function HubAtendimento() {
       ? conversas.find((conversa) => conversa.id === selecao.id) ?? null
       : null;
   const conversaSelecionadaId = conversaSelecionada?.id;
+  const composerScope = JSON.stringify([contextKey, conversaSelecionadaId]);
+
+  useEffect(() => {
+    composerScopeRef.current = composerScope;
+    setMensagemAtendente("");
+    setArquivoAnexo(null);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  }, [composerScope]);
 
   useEffect(() => {
     setSelecao(null);
@@ -239,9 +248,12 @@ export default function HubAtendimento() {
   // Enviar mensagem do atendente
   const enviarMensagemMutation = useMutation({
     mutationFn: async (/** @type {{mensagem: string, arquivo?: File | null}} */ { mensagem, arquivo }) => {
-      if (!conversaSelecionada) return;
-      if (!contextoValido || !podeEditarAtendimento) {
+      if (!conversaSelecionada || !contextoValido || !podeEditarAtendimento) {
         throw new Error('Selecione grupo/empresa e confirme permissão de atendimento antes de enviar mensagem.');
+      }
+
+      if (!mensagem.trim() && !arquivo) {
+        throw new Error('Digite uma mensagem ou selecione um anexo.');
       }
 
       let arquivoUrl = null;
@@ -319,15 +331,30 @@ export default function HubAtendimento() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['mensagens-conversa'] });
       queryClient.invalidateQueries({ queryKey: ['conversas-omnicanal'] });
-      setMensagemAtendente("");
-      setArquivoAnexo(null);
-      if (fileInputRef.current) fileInputRef.current.value = "";
       toast.success("Mensagem enviada!");
     },
     onError: (error) => {
       toast.error(error?.message || "Nao foi possivel enviar a mensagem.");
     }
   });
+
+  function limparAnexo() {
+    setArquivoAnexo(null);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  }
+
+  function enviarRascunho() {
+    if (!conversaSelecionada || !podeEditarAtendimento || enviarMensagemMutation.isPending) return;
+    if (!mensagemAtendente.trim() && !arquivoAnexo) return;
+
+    enviarMensagemMutation.mutate({ mensagem: mensagemAtendente, arquivo: arquivoAnexo }, {
+      onSuccess: () => {
+        if (composerScopeRef.current !== composerScope) return;
+        setMensagemAtendente("");
+        limparAnexo();
+      }
+    });
+  }
 
   // Assumir conversa
   const assumirConversaMutation = useMutation({
@@ -1030,7 +1057,8 @@ export default function HubAtendimento() {
                       <span className="flex-1 truncate">{arquivoAnexo.name}</span>
                       <button
                         type="button"
-                        onClick={() => setArquivoAnexo(null)}
+                        onClick={limparAnexo}
+                        disabled={enviarMensagemMutation.isPending}
                         className="text-red-600 hover:text-red-700"
                         aria-label="Remover anexo"
                       >
@@ -1069,7 +1097,7 @@ export default function HubAtendimento() {
                       variant="outline"
                       size="icon"
                       onClick={() => fileInputRef.current?.click()}
-                      disabled={!podeUsarAnexos || atendimentoBloqueado}
+                      disabled={!podeUsarAnexos || atendimentoBloqueado || enviarMensagemMutation.isPending}
                       title="Anexar arquivo"
                       aria-label="Anexar arquivo"
                       data-action="HubAtendimento.anexarArquivo"
@@ -1088,12 +1116,9 @@ export default function HubAtendimento() {
                       value={mensagemAtendente}
                       onChange={(e) => setMensagemAtendente(e.target.value)}
                       onKeyPress={(e) => {
-                        if (e.key === 'Enter' && !e.shiftKey) {
+                        if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) {
                           e.preventDefault();
-                          if (mensagemAtendente.trim() || arquivoAnexo) {
-                            enviarMensagemMutation.mutate({ mensagem: mensagemAtendente, arquivo: arquivoAnexo });
-                            setArquivoAnexo(null);
-                          }
+                          enviarRascunho();
                         }
                       }}
                       placeholder="Digite sua mensagem… (Enter para enviar)"
@@ -1116,12 +1141,7 @@ export default function HubAtendimento() {
                     </Button>
                     
                     <Button
-                      onClick={() => {
-                        if (mensagemAtendente.trim() || arquivoAnexo) {
-                          enviarMensagemMutation.mutate({ mensagem: mensagemAtendente, arquivo: arquivoAnexo });
-                          setArquivoAnexo(null);
-                        }
-                      }}
+                      onClick={enviarRascunho}
                       disabled={(!mensagemAtendente.trim() && !arquivoAnexo) || enviarMensagemMutation.isPending || atendimentoBloqueado}
                       className="bg-blue-600 hover:bg-blue-700"
                       data-action="HubAtendimento.enviarMensagem"
