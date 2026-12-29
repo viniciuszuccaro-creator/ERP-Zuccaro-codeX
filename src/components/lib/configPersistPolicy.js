@@ -14,7 +14,12 @@ export function canFallbackConfigToLocalEntity({
   return Boolean(localOnly) && !httpMode;
 }
 
-/** Seleciona um registro ordenado do mais recente, respeitando a herança do contexto. */
+/**
+ * Seleciona um registro ordenado do mais recente, respeitando a herança do contexto.
+ * @param {unknown} records
+ * @param {string} chave
+ * @param {{ empresaId?: string | null, grupoId?: string | null, exact?: boolean }} [options]
+ */
 export function selectScopedConfigRecord(records, chave, { empresaId, grupoId, exact = false } = {}) {
   const candidates = (Array.isArray(records) ? records : []).filter(record => record?.chave === chave);
   const sameScope = (record, empresa, grupo) =>

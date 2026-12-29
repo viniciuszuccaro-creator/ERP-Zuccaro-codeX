@@ -59,6 +59,7 @@ export default function AuditTrailPanel({ modulo = null, limit = 50, entidade = 
   };
 
   const filtro = useMemo(() => {
+    /** @type {Record<string, string>} */
     const f = { group_id: grupoAtivoId, ...(empresaAtivaId && { empresa_id: empresaAtivaId }) };
     if (modulo) f.modulo = modulo;
     if (entidade) f.entidade = entidade;

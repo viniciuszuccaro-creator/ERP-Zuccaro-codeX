@@ -268,7 +268,7 @@ export default function UsuariosTab() {
               <DialogDescription>Revise o perfil e os vínculos de acesso deste usuário.</DialogDescription>
             </DialogHeader>
             <GestaoUsuariosAvancada
-              usuario={selectedUser}
+              usuario={{ ...selectedUser, id: selectedUser.id }}
               perfis={perfis}
               empresas={empresas}
               canEdit={podeEditarUsuarios}

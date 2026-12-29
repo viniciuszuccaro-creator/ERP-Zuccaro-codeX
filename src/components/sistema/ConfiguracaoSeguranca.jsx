@@ -37,12 +37,13 @@ import { camposEditaveisSeguranca, mesmaRevisaoSeguranca, mesmosValoresSeguranca
 /**
  * Configuração de Segurança e Sessões
  */
-/** @param {ConfiguracaoSegurancaProps} props */
+/** @param {string | null} value */
 export function getSecurityPolicyTab(value) {
   const tab = value?.trim().toLowerCase();
   return ['jwt', 'sessoes', 'mfa', 'senhas'].includes(tab) ? tab : null;
 }
 
+/** @param {ConfiguracaoSegurancaProps} props */
 export default function ConfiguracaoSeguranca({ empresaId, grupoId }) {
   const [searchParams, setSearchParams] = useSearchParams();
   const policyTab = getSecurityPolicyTab(searchParams.get("tab"))
@@ -161,6 +162,7 @@ export default function ConfiguracaoSeguranca({ empresaId, grupoId }) {
 
   /** @param {SecurityConfig} data */
   const syncSecurityMirrorConfigs = async (data) => {
+    /** @type {Array<[string, boolean]>} */
     const mirrorConfigs = [
       ['cc_exigir_mfa', data.exigir_mfa],
       ['seg_login_duplo_fator', data.exigir_mfa],
@@ -247,7 +249,7 @@ export default function ConfiguracaoSeguranca({ empresaId, grupoId }) {
     },
     onError: (erro, { contextoInicial }) => {
       if (contextoGravacao.current === contextoInicial) {
-        toast.error(erro?.code === 'POLITICA_SEGURANCA_ALTERADA'
+        toast.error(erro && 'code' in erro && erro.code === 'POLITICA_SEGURANCA_ALTERADA'
           ? 'A política mudou desde a consulta. Confira os valores atualizados antes de salvar.'
           : 'A gravação ou sincronização ficou incompleta. Confira os valores atualizados antes de tentar novamente.');
       }
