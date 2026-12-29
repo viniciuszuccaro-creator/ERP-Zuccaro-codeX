@@ -51,7 +51,7 @@ const hashes=[
   ['src/components/compras/CotacaoForm.jsx','d5d9cbc5ea0afb5c81e9486bb8a6b30de4f83a585479506f45d1138b6e161b19'],
   ['src/components/compras/OrdemCompraForm.jsx','2bee39ea21a374649ec6b51493ce053c752cbf56bc6ed733aea98fe21b93a4bd'],
   ['src/components/compras/SolicitacaoCompraForm.jsx','a8c7e30a7d98b6e399d62b568d92578de2f2ea8700c948656c411b7f2f47eac4'],
-  ['src/components/sistema/ConfigGlobal.jsx','f475c6b946f9e12028252814461901d9272077248d8ad9faa39189649b6b94f2'],
+  ['src/components/sistema/ConfigGlobal.jsx','f59268c8bd506116c194b27916ce068498114524476833f9bd3c2f2a7246be21'],
   ['src/components/lib/WindowManager.jsx','4da37059fb021726aca9fc418f1fe137aa4113e84250e11e7c2eceffb09df381'],
   ['src/lib/AuthContext.jsx','33a39b4e72980a336006d1b9b04c975d84c40f2419f80a88524f096a86906521'],
 ];
@@ -240,4 +240,15 @@ test('window provider fits a narrow viewport and restores the minimized window a
   const restored = windows.find(window => window.id === first);
   assert.equal(restored.isMinimized, false);
   assert.ok(restored.zIndex > windows.find(window => window.id === second).zIndex);
+});
+
+test('global configuration omits company scope in group mode and preserves zero tax rates', () => {
+  const source = read('src/components/sistema/ConfigGlobal.jsx');
+  assert.match(source, /const eId = estaNoGrupo \? null :/);
+  assert.match(source, /hasValidScope && isSuccess && <Tabs/);
+  for (const tax of ['icms', 'pis', 'cofins']) {
+    const fallback = source.match(new RegExp(`getConfig\\('fiscal_aliq_${tax}'\\)\\?\\.numero (\\?\\? \\[?\\d+(?:\\.\\d+)?)`));
+    assert.ok(fallback);
+    assert.equal(new Function('config', `return config?.numero ${fallback[1]}`)({ numero: 0 }), 0);
+  }
 });

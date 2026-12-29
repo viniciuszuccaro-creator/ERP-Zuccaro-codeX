@@ -22,19 +22,19 @@ import usePermissions from '@/components/lib/usePermissions';
  */
 export default function ConfigGlobal({ empresaId, grupoId }) {
   const [activeTab, setActiveTab] = useState('fiscal');
-  const { empresaAtual, grupoAtual } = useContextoVisual();
+  const { empresaAtual, grupoAtual, estaNoGrupo } = useContextoVisual();
   const { hasPermission } = usePermissions();
 
-  const eId = empresaId || empresaAtual?.id;
+  const eId = estaNoGrupo ? null : empresaId || empresaAtual?.id;
   const gId = grupoId || grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || (() => {
     try { return localStorage.getItem('group_atual_id'); } catch { return null; }
   })();
 
   const queryClient = useQueryClient();
   const queryKey = ['config-global', eId ?? 'sem', gId ?? 'sem'];
-  const hasValidScope = Boolean(eId || gId);
+  const hasValidScope = Boolean(gId && (estaNoGrupo || eId));
 
-  const { data: configs = [], refetch, isFetching } = useQuery({
+  const { data: configs = [], refetch, isFetching, isSuccess, isError } = useQuery({
     queryKey,
     queryFn: async () => {
       return loadScopedConfiguracaoSistema({ empresaId: eId, grupoId: gId, limit: 500, includeGlobal: true });
@@ -114,13 +114,16 @@ export default function ConfigGlobal({ empresaId, grupoId }) {
           </p>
         </div>
         <Button variant="outline" size="sm" disabled={isFetching || !hasValidScope} data-permission="Sistema.Configuracoes.visualizar" data-action="ConfigGlobal.atualizar"
-          onClick={() => { queryClient.invalidateQueries({ queryKey }); refetch(); }}>
+          onClick={() => void refetch()}>
           <RefreshCw className={`w-4 h-4 mr-1.5 ${isFetching ? 'animate-spin' : ''}`} />
           {isFetching ? 'Atualizando…' : 'Atualizar'}
         </Button>
       </div>
 
-      <Tabs value={activeTab} onValueChange={setActiveTab}>
+      {!hasValidScope && <p role="status">Selecione um grupo ou uma empresa vinculada ao grupo.</p>}
+      {hasValidScope && isError && <p role="alert">Não foi possível carregar os parâmetros. Use Atualizar para tentar novamente.</p>}
+      {hasValidScope && !isSuccess && !isError && <p role="status">Carregando parâmetros…</p>}
+      {hasValidScope && isSuccess && <Tabs value={activeTab} onValueChange={setActiveTab}>
         <div className="overflow-x-auto">
           <TabsList className="inline-flex flex-nowrap min-w-max bg-white border shadow-sm" aria-label="Abas de configuração global">
             <TabsTrigger value="fiscal"><FileText className="w-4 h-4 mr-1.5" />Fiscal</TabsTrigger>
@@ -149,17 +152,17 @@ export default function ConfigGlobal({ empresaId, grupoId }) {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
                   <Label htmlFor="configglobal-aliquota-icms">Alíquota ICMS (%)</Label>
-                  <Input id="configglobal-aliquota-icms" type="number" inputMode="decimal" key={`icms-${eId}-${gId}`} defaultValue={getConfig('fiscal_aliq_icms')?.numero || 18}
+                  <Input id="configglobal-aliquota-icms" type="number" inputMode="decimal" key={`icms-${eId}-${gId}`} defaultValue={getConfig('fiscal_aliq_icms')?.numero ?? 18}
                     disabled={!hasValidScope || !!savingField.fiscal_aliq_icms} data-permission={getFieldPermission('fiscal_aliq_icms', 'Fiscal')} data-action="ConfigGlobal.Fiscal.icms" onBlur={(e) => handleFieldBlur('fiscal_aliq_icms', 'Fiscal', { numero: e.target.value === '' ? 18 : Number(e.target.value) }, getConfig('fiscal_aliq_icms') || { numero: 18 })} />
                 </div>
                 <div>
                   <Label htmlFor="configglobal-aliquota-pis">Alíquota PIS (%)</Label>
-                  <Input id="configglobal-aliquota-pis" type="number" inputMode="decimal" key={`pis-${eId}-${gId}`} defaultValue={getConfig('fiscal_aliq_pis')?.numero || 1.65}
+                  <Input id="configglobal-aliquota-pis" type="number" inputMode="decimal" key={`pis-${eId}-${gId}`} defaultValue={getConfig('fiscal_aliq_pis')?.numero ?? 1.65}
                     disabled={!hasValidScope || !!savingField.fiscal_aliq_pis} data-permission={getFieldPermission('fiscal_aliq_pis', 'Fiscal')} data-action="ConfigGlobal.Fiscal.pis" onBlur={(e) => handleFieldBlur('fiscal_aliq_pis', 'Fiscal', { numero: e.target.value === '' ? 1.65 : Number(e.target.value) }, getConfig('fiscal_aliq_pis') || { numero: 1.65 })} />
                 </div>
                 <div>
                   <Label htmlFor="configglobal-aliquota-cofins">Alíquota COFINS (%)</Label>
-                  <Input id="configglobal-aliquota-cofins" type="number" inputMode="decimal" key={`cofins-${eId}-${gId}`} defaultValue={getConfig('fiscal_aliq_cofins')?.numero || 7.6}
+                  <Input id="configglobal-aliquota-cofins" type="number" inputMode="decimal" key={`cofins-${eId}-${gId}`} defaultValue={getConfig('fiscal_aliq_cofins')?.numero ?? 7.6}
                     disabled={!hasValidScope || !!savingField.fiscal_aliq_cofins} data-permission={getFieldPermission('fiscal_aliq_cofins', 'Fiscal')} data-action="ConfigGlobal.Fiscal.cofins" onBlur={(e) => handleFieldBlur('fiscal_aliq_cofins', 'Fiscal', { numero: e.target.value === '' ? 7.6 : Number(e.target.value) }, getConfig('fiscal_aliq_cofins') || { numero: 7.6 })} />
                 </div>
               </div>
@@ -229,7 +232,7 @@ export default function ConfigGlobal({ empresaId, grupoId }) {
             </CardContent>
           </Card>
         </TabsContent>
-      </Tabs>
+      </Tabs>}
     </div>
   );
 }
