@@ -103,12 +103,15 @@ test('Matriz início de uso RecordState: identidade updated_at ?? updated_date',
   }
 });
 
-test('Boletos e WhatsApp preservam o escopo da abertura ao salvar a configuração', async () => {
-  for (const tipo of ['Boletos', 'WhatsApp']) {
+test('Configurações de integração preservam o escopo da abertura ao salvar', async () => {
+  const guard = await readFile(new URL('../src/components/cadastros/hooks/useConfiguracaoIntegracaoScope.js', import.meta.url), 'utf8');
+  assert.match(guard, /\[empresaSolicitada, registro\?\.empresa_id\]/);
+  assert.match(guard, /atorInicial\.current === user\.id/);
+  for (const tipo of ['Boletos', 'WhatsApp', 'Integracao']) {
     const source = await readFile(new URL(`../src/components/cadastros/Configuracao${tipo}Form.jsx`, import.meta.url), 'utf8');
-    assert.match(source, /if \(!contextoValido \|\| !isCurrent\(\)\)/);
-    assert.match(source, /\[empresaSolicitada, dadosIniciais\?\.empresa_id\]/);
-    assert.match(source, /group_id: groupId,\s*empresa_id: empresaId \|\| null/);
+    assert.match(source, /if \(!contextoValido (?:\|\| !empresaId )?\|\| !isCurrent\(\)\)/);
+    assert.match(source, /useConfiguracaoIntegracaoScope\(dadosIniciais/);
+    assert.match(source, /group_id: groupId,\s*empresa_id: empresaId(?: \|\| null)?/);
     assert.doesNotMatch(source, /group_id: groupId \|\| formData\.group_id/);
   }
 });

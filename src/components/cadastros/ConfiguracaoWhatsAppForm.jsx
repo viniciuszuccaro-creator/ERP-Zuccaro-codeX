@@ -1,5 +1,5 @@
 import useCadastroRecordState from './useCadastroRecordState';
-import React, { useRef } from "react";
+import React from "react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -9,9 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { MessageCircle, Save } from "lucide-react";
 import usePermissions from "@/components/lib/usePermissions";
-import { useContextoVisual } from "@/components/lib/useContextoVisual";
-import { useUser } from "@/components/lib/UserContext";
-import useCadastroFormScopeGuard from "./hooks/useCadastroFormScopeGuard";
+import useConfiguracaoIntegracaoScope from "./hooks/useConfiguracaoIntegracaoScope";
 
 const sanitizeText = (value, max = 500) => String(value ?? "").replace(/[<>]/g, "").slice(0, max).trim();
 const sanitizeSecret = (value) => String(value ?? "").replace(/[<>]/g, "").slice(0, 1200).trim();
@@ -21,16 +19,9 @@ const toInteger = (value, fallback = 0) => Number.isFinite(Number(value)) ? pars
 export default function ConfiguracaoWhatsAppForm({ config, item, data, initialData, defaultValues, onSubmit, isSubmitting, windowMode = false, groupId: grupoSolicitado, empresaId: empresaSolicitada, scope }) {
   const dadosIniciais = item || data || initialData || defaultValues || config;
   const { canCreate, canEdit } = usePermissions();
-  const { user } = useUser();
-  const { contextoCanonico, contextoValido: escopoValido, isLoading } = useContextoVisual();
-  const { groupId, empresaId } = contextoCanonico;
-  const { isCurrent } = useCadastroFormScopeGuard(isLoading ? null : groupId, empresaId);
-  const atorInicial = useRef(null);
-  if (user?.id && escopoValido && !isLoading && !atorInicial.current) atorInicial.current = user.id;
-  const contextoValido = Boolean(user?.id && atorInicial.current === user.id && escopoValido && !isLoading
-    && [grupoSolicitado, scope?.group_id, dadosIniciais?.group_id, dadosIniciais?.grupo_id].every(id => id == null || id === groupId)
-    && [empresaSolicitada, dadosIniciais?.empresa_id].every(id => id == null || id === empresaId)
-    && (!scope || (scope.empresa_id || null) === (empresaId || null)));
+  const { contextoValido, isCurrent, actorId, groupId, empresaId } = useConfiguracaoIntegracaoScope(dadosIniciais, {
+    grupoSolicitado, empresaSolicitada, scope,
+  });
   const podeCriar = canCreate("Cadastros", "ConfiguracaoWhatsApp") || canCreate("Sistema", "WhatsApp") || canCreate("Comercial", "WhatsApp") || canCreate("Cadastros", null);
   const podeEditar = canEdit("Cadastros", "ConfiguracaoWhatsApp") || canEdit("Sistema", "WhatsApp") || canEdit("Comercial", "WhatsApp") || canEdit("Cadastros", null);
   const podeSalvar = dadosIniciais?.id ? podeEditar : podeCriar;
@@ -52,7 +43,7 @@ export default function ConfiguracaoWhatsAppForm({ config, item, data, initialDa
     template_cobranca: "",
     ativo: true,
     observacoes: ""
-  }, JSON.stringify([dadosIniciais?.id ?? null, dadosIniciais?.updated_at ?? dadosIniciais?.updated_date ?? null, user?.id, groupId, empresaId]));
+  }, JSON.stringify([dadosIniciais?.id ?? null, dadosIniciais?.updated_at ?? dadosIniciais?.updated_date ?? null, actorId, groupId, empresaId]));
 
   const handleSubmit = async (e) => {
     e.preventDefault();

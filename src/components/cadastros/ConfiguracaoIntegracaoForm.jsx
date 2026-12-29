@@ -1,5 +1,5 @@
 import useCadastroRecordState from './useCadastroRecordState';
-import React, { useState } from "react";
+import React from "react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -9,18 +9,18 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Link2, Save } from "lucide-react";
 import usePermissions from "@/components/lib/usePermissions";
-import { useContextoVisual } from "@/components/lib/useContextoVisual";
+import useConfiguracaoIntegracaoScope from "./hooks/useConfiguracaoIntegracaoScope";
 
 const sanitizeText = (value, max = 500) => String(value ?? "").replace(/[<>]/g, "").slice(0, max).trim();
 const sanitizeSecret = (value) => String(value ?? "").replace(/[<>]/g, "").slice(0, 1200).trim();
 const toNumber = (value, fallback = 0) => Number.isFinite(Number(value)) ? Number(value) : fallback;
 
-export default function ConfiguracaoIntegracaoForm({ config, item, data, initialData, defaultValues, onSubmit, isSubmitting, windowMode = false }) {
+export default function ConfiguracaoIntegracaoForm({ config, item, data, initialData, defaultValues, onSubmit, isSubmitting, windowMode = false, groupId: grupoSolicitado, empresaId: empresaSolicitada, scope }) {
   const dadosIniciais = item || data || initialData || defaultValues || config;
   const { canCreate, canEdit } = usePermissions();
-  const { empresaAtual, grupoAtual, contexto } = useContextoVisual();
-  const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || dadosIniciais?.group_id || null;
-  const contextoValido = Boolean(empresaAtual?.id && groupId);
+  const { contextoValido, isCurrent, actorId, groupId, empresaId } = useConfiguracaoIntegracaoScope(dadosIniciais, {
+    grupoSolicitado, empresaSolicitada, scope,
+  });
   const podeCriar = canCreate("Cadastros", "ConfiguracaoIntegracao") || canCreate("Sistema", "Integracoes") || canCreate("Cadastros", null);
   const podeEditar = canEdit("Cadastros", "ConfiguracaoIntegracao") || canEdit("Sistema", "Integracoes") || canEdit("Cadastros", null);
   const podeSalvar = dadosIniciais?.id ? podeEditar : podeCriar;
@@ -36,7 +36,7 @@ export default function ConfiguracaoIntegracaoForm({ config, item, data, initial
     max_tentativas_retry: 3,
     ativo: true,
     observacoes: ""
-  }, JSON.stringify([dadosIniciais?.id ?? null, dadosIniciais?.updated_at ?? dadosIniciais?.updated_date ?? null, grupoAtual?.id ?? null, empresaAtual?.id ?? null, contexto]));
+  }, JSON.stringify([dadosIniciais?.id ?? null, dadosIniciais?.updated_at ?? dadosIniciais?.updated_date ?? null, actorId, groupId, empresaId]));
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -44,13 +44,8 @@ export default function ConfiguracaoIntegracaoForm({ config, item, data, initial
       alert(dadosIniciais?.id ? "Sem permissão para editar integracoes." : "Sem permissão para criar integracoes.");
       return;
     }
-    if (!contextoValido) {
-      alert("Selecione grupo e empresa antes de salvar.");
-      return;
-    }
-    const empresaId = empresaAtual?.id || formData.empresa_id || dadosIniciais?.empresa_id;
-    if (!empresaId) {
-      alert("Empresa obrigatória para configuração de marketplace.");
+    if (!contextoValido || !empresaId || !isCurrent()) {
+      alert("Reabra a configuração na empresa ativa antes de salvar.");
       return;
     }
     const payload = {
@@ -65,7 +60,7 @@ export default function ConfiguracaoIntegracaoForm({ config, item, data, initial
       timeout_segundos: toNumber(formData.timeout_segundos, 30),
       max_tentativas_retry: toNumber(formData.max_tentativas_retry, 3),
       observacoes: sanitizeText(formData.observacoes, 1000),
-      group_id: groupId || formData.group_id,
+      group_id: groupId,
       empresa_id: empresaId,
     };
     if (!payload.marketplace && !payload.nome_integracao) {
@@ -74,6 +69,10 @@ export default function ConfiguracaoIntegracaoForm({ config, item, data, initial
     }
     await onSubmit(payload);
   };
+
+  if (!contextoValido || !empresaId || !isCurrent()) {
+    return <p role="status">Reabra a configuração na empresa ativa.</p>;
+  }
 
   const form = (
     <form onSubmit={handleSubmit} className="space-y-6">
