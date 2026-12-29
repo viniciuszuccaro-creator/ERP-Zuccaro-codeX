@@ -1,4 +1,4 @@
-const DEFAULT_SECURITY_CONFIG = {
+export const DEFAULT_SECURITY_CONFIG = {
   jwt_ativo: true,
   jwt_algoritmo: 'HS256',
   jwt_validade_access_minutos: 15,
@@ -53,9 +53,9 @@ const DEFAULT_SECURITY_CONFIG = {
  */
 
 /** @param {unknown} value @param {boolean} fallback */
-const toBool = (value, fallback = false) => typeof value === 'boolean' ? value : fallback;
+export const toBool = (value, fallback = false) => typeof value === 'boolean' ? value : fallback;
 /** @param {unknown} value @param {number} fallback */
-const toInt = (value, fallback) => Number.isFinite(Number(value)) ? Number(value) : fallback;
+export const toInt = (value, fallback) => Number.isFinite(Number(value)) ? Number(value) : fallback;
 
 /**
  * @param {Partial<SecurityConfig> & Record<string, unknown>} data
