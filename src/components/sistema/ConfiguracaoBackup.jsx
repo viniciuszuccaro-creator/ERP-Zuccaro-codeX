@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { base44 } from '@/api/base44Client';
+import { base44, isHttpBackendMode } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -35,22 +35,22 @@ import { VIRADA_CHECKLIST, resolveConfigBackupInScope, stampViradaChecklistOnWri
 export default function ConfiguracaoBackup({ empresaId, grupoId }) {
   const [salvando, setSalvando] = useState(false);
   const queryClient = useQueryClient();
-  const { empresaAtual, grupoAtual, createInContext, updateInContext, filterInContext } = useContextoVisual();
+  const { empresaAtual, grupoAtual, estaNoGrupo, createInContext, updateInContext, filterInContext } = useContextoVisual();
   const { isAdmin, hasPermission } = usePermissions();
   const grupoAtivoId = grupoId || grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || (() => {
     try { return localStorage.getItem('group_atual_id'); } catch { return null; }
   })();
-  const empresaAtivaId = empresaId || empresaAtual?.id || null;
+  const empresaAtivaId = estaNoGrupo ? null : empresaId || empresaAtual?.id || null;
   const scopeId = empresaAtivaId || grupoAtivoId || 'sem-contexto';
-  const contextoValido = Boolean(grupoAtivoId);
+  const contextoValido = Boolean(grupoAtivoId) && Boolean(estaNoGrupo || empresaAtivaId);
   const podeEditarBackup = isAdmin() || hasPermission('Sistema', 'Configurações', 'editar') || hasPermission('Sistema', 'Configuracoes', 'editar') || hasPermission('Sistema', 'Backup', 'editar');
   const podeExecutarBackup = isAdmin() || hasPermission('Sistema', 'Configurações', 'executar') || hasPermission('Sistema', 'Configuracoes', 'executar') || hasPermission('Sistema', 'Backup', 'executar');
 
-  const { data: config, isLoading } = useQuery({
-    queryKey: ['config-backup', scopeId],
+  const { data: config, isLoading, isSuccess, isError, isFetching, refetch } = useQuery({
+    queryKey: ['config-backup', scopeId, grupoAtivoId],
     queryFn: async () => {
       const rows = await filterInContext('ConfiguracaoBackup', {}, undefined, 20);
-      const scoped = resolveConfigBackupInScope(rows, {
+      const scoped = resolveConfigBackupInScope(empresaAtivaId ? rows : rows.filter(row => !row?.empresa_id), {
         groupId: grupoAtivoId,
         empresaId: empresaAtivaId,
       });
@@ -94,7 +94,7 @@ export default function ConfiguracaoBackup({ empresaId, grupoId }) {
         contingencia_definida: false,
       };
     },
-    enabled: contextoValido,
+    enabled: contextoValido && !isHttpBackendMode,
   });
 
   const [formData, setFormData] = useState(config || {});
@@ -108,6 +108,9 @@ export default function ConfiguracaoBackup({ empresaId, grupoId }) {
   const salvarMutation = useMutation({
     mutationFn: async (/** @type {Record<string, unknown>} */ data) => {
       if (!grupoAtivoId) throw new Error('Selecione o grupo para configurar backup/virada.');
+      if (!contextoValido || isHttpBackendMode || !podeEditarBackup || !isSuccess) {
+        throw new Error('Configuração de backup indisponível no contexto atual.');
+      }
       const me = await base44.auth.me();
       const stamped = stampViradaChecklistOnWrite({
         record: { ...data, empresa_id: empresaAtivaId || null, group_id: grupoAtivoId || null },
@@ -116,7 +119,8 @@ export default function ConfiguracaoBackup({ empresaId, grupoId }) {
       const result = config?.id
         ? await updateInContext('ConfiguracaoBackup', config.id, stamped)
         : await createInContext('ConfiguracaoBackup', stamped);
-      const janelaRows = await filterInContext('ConfiguracaoSistema', { chave: 'janela_migracao_congelada' }, undefined, 1);
+      const janelaRows = await filterInContext('ConfiguracaoSistema', { chave: 'janela_migracao_congelada' }, undefined, 20);
+      const janela = janelaRows.find(row => row?.group_id === grupoAtivoId && (row.empresa_id || null) === empresaAtivaId);
       const janelaPayload = {
         chave: 'janela_migracao_congelada',
         categoria: 'Sistema',
@@ -126,7 +130,7 @@ export default function ConfiguracaoBackup({ empresaId, grupoId }) {
         group_id: grupoAtivoId || null,
         empresa_id: empresaAtivaId || null,
       };
-      if (janelaRows?.[0]?.id) await updateInContext('ConfiguracaoSistema', janelaRows[0].id, janelaPayload);
+      if (janela?.id) await updateInContext('ConfiguracaoSistema', janela.id, janelaPayload);
       else await createInContext('ConfiguracaoSistema', janelaPayload);
       try {
         await createInContext('AuditLog', {
@@ -139,7 +143,7 @@ export default function ConfiguracaoBackup({ empresaId, grupoId }) {
           empresa_id: empresaAtivaId || null,
           group_id: grupoAtivoId || null,
           descricao: 'Configuracao de backup atualizada',
-          dados_novos: stamped,
+          dados_novos: { ativo: stamped.ativo, frequencia: stamped.frequencia, janela_migracao_congelada: stamped.janela_migracao_congelada },
           sucesso: true,
           data_hora: new Date().toISOString()
         });
@@ -150,7 +154,7 @@ export default function ConfiguracaoBackup({ empresaId, grupoId }) {
       return result;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['config-backup', scopeId] });
+      queryClient.invalidateQueries({ queryKey: ['config-backup', scopeId, grupoAtivoId] });
       toast.success('✅ Configuração salva com sucesso!');
     },
     onError: (error) => {
@@ -162,6 +166,9 @@ export default function ConfiguracaoBackup({ empresaId, grupoId }) {
 
   const executarBackupManualMutation = useMutation({
     mutationFn: async () => {
+      if (!contextoValido || isHttpBackendMode || !podeExecutarBackup || !isSuccess) {
+        throw new Error('Backup manual indisponível no contexto atual.');
+      }
       const backup = await createInContext('BackupAutomatico', {
         group_id: grupoAtivoId,
         empresa_id: empresaAtivaId,
@@ -243,7 +250,15 @@ export default function ConfiguracaoBackup({ empresaId, grupoId }) {
     executarBackupManualMutation.mutate();
   };
 
-  if (isLoading) {
+  if (!contextoValido) return <p role="status">Selecione um grupo ou uma empresa vinculada ao grupo.</p>;
+  if (isHttpBackendMode) return <p role="status">A API ainda não disponibiliza esta configuração ou a execução manual de backups.</p>;
+  if (isError) return (
+    <div className="space-y-2">
+      <p role="alert">Não foi possível consultar a configuração de backup.</p>
+      <Button type="button" variant="outline" disabled={isFetching} onClick={() => void refetch()}>Tentar novamente</Button>
+    </div>
+  );
+  if (isLoading || !isSuccess) {
     return (
       <div className="flex items-center justify-center py-12">
         <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin" />

@@ -391,7 +391,7 @@ const reviewedPresentation = new Map([
 
 for(const [file,hash] of [
   [report,'9a82460dfe4943f24497ee134b980934fad2d5f67dedc496ad030edf1d521d0f'],
-  [backup,'5df6765b7cdb241db299b5a0069f7a4f3a6c6021f749eefa86472bae71d605bf'],
+  [backup,'918f9ad1b620c195a1448efcffc11c09801b2313407f1ae139f9a55fb3e016ee'],
   [monitor,'5a87ca5d2df7f7023171bf36131c6b0d0241abc94c1dcc1424f5083b4184cf97'],
   // #591: onError toast em updateMe — hash atualizado sem enfraquecer demais pins.
   [preferences,'f4586e4309672ef5419260ca92746778aad2d8a38793173b820bd5dd231aff4b'],
