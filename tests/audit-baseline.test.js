@@ -272,7 +272,7 @@ test('technical integration tests require execution permission and safe auditing
   const sources = await Promise.all(files.map((file) => readFile(new URL(`../src/components/integracoes/${file}`, import.meta.url), 'utf8')));
 
   for (const source of sources) {
-    assert.match(source, /const contextoValido = Boolean\(groupId(?: && empresaId)?\)/);
+    assert.match(source, /const contextoValido = Boolean\((?:groupId(?: && empresaId)?|user\?\.id && escopoValido && !isLoading)\)/);
     assert.match(source, /hasPermission\("Sistema", "Integracoes", "executar"\)/);
     assert.match(source, /data-permission="Sistema\.Integracoes\.executar"/);
     assert.match(source, /sucesso: !\/\^\(Bloqueio\|Erro\)\//);
@@ -284,8 +284,9 @@ test('technical integration tests require execution permission and safe auditing
   assert.match(nfe, /onClick=\{\(\) => abrirDocumento\(resultado\.xml_url, 'xml'\)\}/);
   assert.match(nfe, /onClick=\{\(\) => abrirDocumento\(resultado\.pdf_url, 'danfe'\)\}/);
   assert.doesNotMatch(nfe, /pedido_teste: pedidoTeste/);
-  assert.match(boletos, /onClick=\{abrirBoleto\}/);
-  assert.match(boletos, /await navigator\.clipboard\.writeText/);
+  assert.match(boletos, /resultado\?\.scopeKey === scopeKey/);
+  assert.match(boletos, /simulacao: true/);
+  assert.doesNotMatch(boletos, /window\.open|clipboard\.writeText|linha_digitavel|copia_cola|id_cobranca/);
   assert.doesNotMatch(boletos, /cliente_teste: clienteTeste|cliente: boletoSimulado\.cliente/);
   assert.match(transportadoras, /origem_informada: Boolean\(cepOrigem\)/);
   assert.match(maps, /endereco_informado: Boolean\(enderecoTeste\)/);
