@@ -1,3 +1,4 @@
+import { erp1228ReviewedDelta } from './helpers/erp1228ReviewedDelta.js';
 import {financialCommandPresentationRemainder} from './helpers/financialCommandPresentationRemainder.js';
 import {numericPresentationRemainder} from './helpers/numericPresentationRemainder.js';
 import test from 'node:test';
@@ -47,7 +48,8 @@ const reviewedPresentation = {
   ],
 };
 for(const [file,beforeHash] of hashes)test(`${file}: stage45 runtime retained outside exact numeric DOM attributes`,()=>{
-  const current = file === 'src/api/localBase44Client.js' ? httpGroupScopeRemainder(read(file)) : read(file);
+  const reviewedSource = erp1228ReviewedDelta(file, read(file));
+  const current = file === 'src/api/localBase44Client.js' ? httpGroupScopeRemainder(reviewedSource) : reviewedSource;
   const reviewed = numericPresentationRemainder(file,financialCommandPresentationRemainder(file==='src/components/financeiro/CartoesACompensar.jsx'?'CartoesACompensar':'',current));
   const guarded = file === 'src/components/comercial/FechamentoFinanceiroTab.jsx' ? financialUiBoundaryRemainder(file,reviewed) : reviewed;
   let source=nativeDomAttributeRemainder(file,iaResponseValidationRemainder(file,guarded));

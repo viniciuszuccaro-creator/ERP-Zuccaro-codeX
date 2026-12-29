@@ -1,3 +1,4 @@
+import { erp1228ReviewedDelta } from './helpers/erp1228ReviewedDelta.js';
 import {portalDocumentsPresentationRemainder} from './helpers/portalDocumentsPresentationRemainder.js';
 import test from 'node:test';
 import {assertPortalTituloDoCliente,buildPortalDocumentoLinks} from '../src/components/lib/portalClientePolicy.js';
@@ -10,7 +11,7 @@ import React from 'react';
 import {openCadastroEntityWindow} from '../src/components/cadastros/openCadastroWindow.js';
 import {consumerWindowPresentationRemainder,consumerWindowHunks,consumerWindowRemainder} from './helpers/consumerWindowRemainder.js';
 
-const read=file=>fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n');
+const read=file=>erp1228ReviewedDelta(file,fs.readFileSync(file,'utf8'));
 const hashes={
  'src/components/sistema/ConfigCenter.jsx':'cd2c7836440164434ad5d8c325907dc177ce51cda3d308cdefd1779531941d45',
  'src/components/administracao-sistema/configuracoes-gerais/IAPanel.jsx':'57862b5edd396dc889aba28d80aed5bb487e22d3be62704c85a30c33fb4fafcb',

@@ -1,5 +1,6 @@
+import { erp1228ReviewedDelta } from './helpers/erp1228ReviewedDelta.js';
 import { organizacionalSourceForPath } from './helpers/organizacionalRemainder.js';
-const readOrganizacionalSource = (file, ...args) => organizacionalSourceForPath(file, fs.readFileSync(file, ...args));
+const readOrganizacionalSource = (file, ...args) => organizacionalSourceForPath(file, erp1228ReviewedDelta(file, fs.readFileSync(file, ...args)));
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';

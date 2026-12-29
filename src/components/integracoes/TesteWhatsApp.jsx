@@ -216,7 +216,7 @@ export default function TesteWhatsApp({ configuracao, windowMode = false }) {
                   Simulação concluída
                 </div>
                 <div className="text-sm text-green-800 space-y-1">
-                  <p>Nenhuma mensagem foi enviada ao provedor.</p>
+                  <p role="status">Nenhuma mensagem foi enviada ao provedor.</p>
                   <p><strong>Simulado em:</strong> {new Date(resultado.simulado_em).toLocaleString('pt-BR')}</p>
                 </div>
               </CardContent>

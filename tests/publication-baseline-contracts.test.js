@@ -1,6 +1,7 @@
+import { erp1228ReviewedDelta } from './helpers/erp1228ReviewedDelta.js';
 import {publicationProofRemainder} from './helpers/publicationProofRemainder.js';
 import { organizacionalSourceForPath } from './helpers/organizacionalRemainder.js';
-const readOrganizacionalSource = (file, ...args) => organizacionalSourceForPath(file, fs.readFileSync(file, ...args));
+const readOrganizacionalSource = (file, ...args) => organizacionalSourceForPath(file, erp1228ReviewedDelta(file, fs.readFileSync(file, ...args)));
 import { clienteConferenciaRemainder } from './helpers/consolidation81Remainder.js';
 import {
   PUBLICATION_BASE,

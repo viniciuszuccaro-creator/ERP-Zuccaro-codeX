@@ -1,3 +1,4 @@
+import { erp1228ReviewedDelta } from './helpers/erp1228ReviewedDelta.js';
 import { organizacionalSourceForPath } from './helpers/organizacionalRemainder.js';
 const readOrganizacionalSource = (file, ...args) => organizacionalSourceForPath(file, readFileSync(file, ...args));
 import test from 'node:test';
@@ -35,7 +36,7 @@ test('remote Expedicao CRM and Central HTTP contracts retain emitted behavior', 
   for (const name of ['isHttpExpedicaoEnabled', 'isHttpExpedicaoMode']) {
     assert.equal(declaration(read(facade), name), declaration(head(facade), name));
   }
-  assert.equal(httpMirrorAnnotationRemainder(read('src/api/localBase44Client.js')), head('src/api/localBase44Client.js'));
+  assert.equal(httpMirrorAnnotationRemainder(erp1228ReviewedDelta('src/api/localBase44Client.js', read('src/api/localBase44Client.js'))), head('src/api/localBase44Client.js'));
 });
 
 test('existing Base44 facade statements and imports remain intact outside new IA entry', () => {

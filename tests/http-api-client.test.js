@@ -1,3 +1,4 @@
+import { erp1228ReviewedDelta } from './helpers/erp1228ReviewedDelta.js';
 import { cadastroKpiRemainder } from './helpers/cadastroKpiRemainder.js';
 import { organizacionalSourceForPath } from './helpers/organizacionalRemainder.js';
 test('CANAL selected reference preserves previous hashes and rejects mutations inside outside omitted duplicated hunks', async () => {
@@ -805,7 +806,7 @@ test('CANAL integrity rejects unregistered changes inside and outside approved h
  const {readFile}=await import('node:fs/promises');
  for(const path of Object.keys(clienteConferenciaHunks)){
   const current=(await readFile(path,'utf8')).replace(/\r\n/g,'\n');
-  const raw=organizacionalSourceForPath(path,current);
+  const raw=organizacionalSourceForPath(path,erp1228ReviewedDelta(path,current));
   assert.ok(clienteConferenciaRemainder(path,raw));
   const source=clienteSelectedReferenceRemainder(path,raw);
   assert.ok(clienteConferenciaHistoricalRemainder(path,source));
