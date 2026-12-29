@@ -32,14 +32,15 @@ export default function GestaoAcessosIndex() {
   const accessTab = searchParams.get("acesso")?.trim().toLowerCase();
   const legacyUsersTab = searchParams.get("tab")?.trim().toLowerCase() === "usuarios";
   const validAccessTab = ["perfis", "usuarios", "sod", "relatorios"].includes(accessTab);
-  const tab = legacyUsersTab ? "usuarios" : validAccessTab ? accessTab : "perfis";
+  const modoHttp = resolveErpBackendMode() === 'http';
+  const vinculosViaApi = modoHttp && import.meta.env.VITE_ERP_HTTP_ACCESS_MEMBERSHIPS === 'true';
+  const abaPadrao = vinculosViaApi ? "usuarios" : "perfis";
+  const tab = legacyUsersTab ? "usuarios" : validAccessTab ? accessTab : abaPadrao;
   const { groupId, empresaId } = contextoCanonico;
   const scopeKey = [user?.id ?? null, contexto, groupId, contexto === 'grupo' ? null : empresaAtual?.id ?? null];
   const contextoValido = Boolean(user?.id && escopoValido && !carregandoContexto && !carregandoPermissoes);
-  const podeConsultarLegado = podeVer && contextoValido && Boolean(user?.id);
+  const podeConsultarLegado = !modoHttp && podeVer && contextoValido;
 
-  const vinculosViaApi = resolveErpBackendMode() === 'http'
-    && import.meta.env.VITE_ERP_HTTP_ACCESS_MEMBERSHIPS === 'true';
   const [versaoSessaoVinculos, setVersaoSessaoVinculos] = useState(0);
   React.useEffect(() => {
     if (!vinculosViaApi) return;
@@ -164,7 +165,7 @@ export default function GestaoAcessosIndex() {
       empresaAtivaId: empresaAtual?.id,
       empresasGrupoIds: empresasDoGrupo.map(empresa => empresa.id).filter(Boolean),
     }),
-    enabled: !vinculosViaApi && podeConsultarLegado,
+    enabled: podeConsultarLegado,
   });
   const consultaUsuarios = useQuery({
     queryKey: ['usuarios', scopeKey],
@@ -174,12 +175,12 @@ export default function GestaoAcessosIndex() {
       empresaAtivaId: empresaAtual?.id,
       empresasGrupoIds: empresasDoGrupo.map(empresa => empresa.id).filter(Boolean),
     }),
-    enabled: !vinculosViaApi && podeConsultarLegado,
+    enabled: podeConsultarLegado,
   });
   const consultaEmpresas = useQuery({
     queryKey: ['empresas-ga', scopeKey],
     queryFn: () => filterInContext('Empresa', {}, 'nome_fantasia', 500),
-    enabled: !vinculosViaApi && podeConsultarLegado,
+    enabled: podeConsultarLegado,
   });
 
   if (carregandoPermissoes || carregandoContexto) {
@@ -287,7 +288,9 @@ export default function GestaoAcessosIndex() {
 
         <TabsContent value="perfis" className="mt-3 w-full flex-1 min-h-0 overflow-auto">
           <div className="w-full h-full overflow-x-auto">
-            <CentralPerfisAcesso key={JSON.stringify([...scopeKey, versaoSessaoVinculos])} />
+            {modoHttp ? (
+              <p className="p-3" role="status">A API ainda não disponibiliza a consulta de perfis RBAC.</p>
+            ) : <CentralPerfisAcesso key={JSON.stringify(scopeKey)} />}
           </div>
         </TabsContent>
 
@@ -352,13 +355,17 @@ export default function GestaoAcessosIndex() {
                   </>
                 )}
               </section>
+            ) : modoHttp ? (
+              <p className="p-3" role="status">A consulta de vínculos pela API está indisponível neste ambiente.</p>
             ) : podeConsultarLegado ? <UsuariosTab key={JSON.stringify(scopeKey)} /> : null}
           </div>
         </TabsContent>
 
         <TabsContent value="sod" className="mt-3 w-full flex-1 min-h-0 overflow-auto">
           <div className="w-full h-full overflow-x-auto">
-            <SoDChecker key={JSON.stringify([...scopeKey, versaoSessaoVinculos])} />
+            {modoHttp ? (
+              <p className="p-3" role="status">A API ainda não disponibiliza a análise de segregação de funções.</p>
+            ) : <SoDChecker key={JSON.stringify(scopeKey)} />}
           </div>
         </TabsContent>
 
@@ -415,6 +422,8 @@ export default function GestaoAcessosIndex() {
                     groupId={groupId} empresaId={empresaId} actorId={actorId} />
                 )}
               </section>
+            ) : modoHttp ? (
+              <p className="p-3" role="status">O relatório de vínculos pela API está indisponível neste ambiente.</p>
             ) : (
               <section className="space-y-3 p-3">
                 {!podeConsultarLegado && <p>Selecione um contexto com sessão ativa.</p>}
