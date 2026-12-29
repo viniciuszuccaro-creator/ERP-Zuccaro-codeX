@@ -24,13 +24,14 @@ export default function TesteTransportadoras({ configuracao, windowMode = false 
 
   const { toast } = useToast();
   const { user } = useUser();
-  const { empresaAtual, grupoAtual, createInContext } = useContextoVisual();
+  const { contextoCanonico, contextoValido: escopoValido, isLoading, createInContext } = useContextoVisual();
   const { isAdmin, hasPermission } = usePermissions();
 
-  const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || user?.grupo_atual_id || user?.grupo_padrao_id || null;
-  const empresaId = empresaAtual?.id || null;
-  const contextoValido = Boolean(groupId);
+  const { groupId, empresaId } = contextoCanonico;
+  const contextoValido = Boolean(user?.id && escopoValido && !isLoading);
   const podeTestar = isAdmin() || hasPermission("Sistema", "Integracoes", "executar") || hasPermission("Sistema", "Integrações", "executar");
+  const scopeKey = JSON.stringify([user?.id, groupId, empresaId, contextoValido, podeTestar]);
+  React.useEffect(() => { setResultado(null); }, [scopeKey]);
 
   const auditarTeste = async (acao, descricao, dadosNovos = null) => {
     try {
@@ -85,7 +86,6 @@ export default function TesteTransportadoras({ configuracao, windowMode = false 
 
     try {
       // Simular consulta de frete
-      await new Promise(resolve => setTimeout(resolve, 2000));
 
       const fretes = [
         {
@@ -115,13 +115,15 @@ export default function TesteTransportadoras({ configuracao, windowMode = false 
       ];
 
       setResultado({
-        status: 'success',
+        scopeKey,
+        status: 'simulado',
         opcoes: fretes.sort((a, b) => a.valor - b.valor),
         cep_origem: cepOrigem,
         cep_destino: cepDestino,
         peso_kg: parseFloat(peso)
       });
       await auditarTeste("Teste Transportadoras", "Teste simulado de cotacao de frete executado.", {
+        simulacao: true,
         origem_informada: Boolean(cepOrigem),
         destino_informado: Boolean(cepDestino),
         peso_kg: parseFloat(peso),
@@ -129,12 +131,12 @@ export default function TesteTransportadoras({ configuracao, windowMode = false 
       });
 
       toast({
-        title: "✅ Cotação Realizada!",
-        description: `${fretes.length} opções de frete encontradas`
+        title: "Simulação concluída",
+        description: "Nenhuma transportadora foi consultada."
       });
     } catch (error) {
       console.warn("[TesteTransportadoras] Falha na simulacao:", error);
-      setResultado({ status: 'error', mensagem: 'Não foi possível concluir o teste de frete.' });
+      setResultado({ status: 'error', scopeKey, mensagem: 'Não foi possível concluir o teste de frete.' });
       await auditarTeste("Erro Teste Transportadoras", "Falha no teste simulado de transportadoras.", { origem_informada: Boolean(cepOrigem), destino_informado: Boolean(cepDestino), peso_informado: Boolean(peso), tipo_erro: error?.name || 'Error' });
       toast({
         title: "Erro na cotação de teste",
@@ -223,7 +225,7 @@ export default function TesteTransportadoras({ configuracao, windowMode = false 
           <Button
             onClick={executarTeste}
             disabled={testando || !contextoValido || !podeTestar}
-            className="w-full bg-orange-600 hover:bg-orange-700"
+            className="min-h-11 w-full bg-orange-600 hover:bg-orange-700"
             data-action="Integracoes.TesteTransportadoras.executar"
             data-permission="Sistema.Integracoes.executar"
             data-context-required="group-or-company"
@@ -232,21 +234,21 @@ export default function TesteTransportadoras({ configuracao, windowMode = false 
             {testando ? (
               <>
                 <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />
-                Calculando Frete...
+                Simulando…
               </>
             ) : (
               <>
                 <Send className="w-4 h-4 mr-2" />
-                Calcular Frete
+                Simular frete
               </>
             )}
           </Button>
 
-          {resultado && resultado.status === 'success' && (
+          {contextoValido && podeTestar && resultado?.scopeKey === scopeKey && resultado.status === 'simulado' && (
             <div className="space-y-2">
               <div className="flex items-center gap-2 text-green-900 font-semibold mb-2">
                 <CheckCircle className="w-5 h-5" />
-                Opções de Frete Disponíveis
+                Opções simuladas de frete
               </div>
 
               {resultado.opcoes.map((opcao, idx) => (
@@ -281,7 +283,7 @@ export default function TesteTransportadoras({ configuracao, windowMode = false 
             </div>
           )}
 
-          {resultado && resultado.status === 'error' && (
+          {contextoValido && podeTestar && resultado?.scopeKey === scopeKey && resultado.status === 'error' && (
             <Card className="bg-red-50 border-red-200">
               <CardContent className="p-4">
                 <div className="flex items-center gap-2 text-red-900">

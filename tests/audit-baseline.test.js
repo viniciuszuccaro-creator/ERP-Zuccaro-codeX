@@ -293,6 +293,12 @@ test('technical integration tests require execution permission and safe auditing
   assert.doesNotMatch(boletos, /cliente_teste: clienteTeste|cliente: boletoSimulado\.cliente/);
   assert.match(transportadoras, /origem_informada: Boolean\(cepOrigem\)/);
   assert.match(maps, /endereco_informado: Boolean\(enderecoTeste\)/);
+  for (const source of [transportadoras, maps]) {
+    assert.match(source, /resultado\?\.scopeKey === scopeKey/);
+    assert.match(source, /simulacao: true/);
+    assert.doesNotMatch(source, /setTimeout|grupo_padrao_id|grupo_atual_id/);
+  }
+  assert.doesNotMatch(maps, /link_maps|rota_calculada: true/);
 });
 
 
