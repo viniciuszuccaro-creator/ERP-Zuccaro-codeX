@@ -3,9 +3,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { FileText, CheckCircle, AlertCircle, Send, Eye } from "lucide-react";
+import { FileText, AlertCircle, Send } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
 import { useUser } from "@/components/lib/UserContext";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
@@ -23,14 +22,17 @@ export default function TesteNFe({ configuracao, windowMode = false }) {
 
   const { toast } = useToast();
   const { user } = useUser();
-  const { empresaAtual, grupoAtual, createInContext } = useContextoVisual();
+  const { contextoCanonico, contextoValido: escopoValido, isLoading, createInContext } = useContextoVisual();
   const { isAdmin, hasPermission } = usePermissions();
 
-  const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || user?.grupo_atual_id || user?.grupo_padrao_id || null;
-  const empresaId = empresaAtual?.id || null;
-  const contextoValido = Boolean(groupId && empresaId);
+  const { groupId, empresaId } = contextoCanonico;
+  const contextoValido = Boolean(user?.id && escopoValido && !isLoading && empresaId);
   const podeTestar = isAdmin() || hasPermission("Sistema", "Integracoes", "executar") || hasPermission("Sistema", "Integrações", "executar");
-  const podeVisualizar = isAdmin() || hasPermission("Sistema", "Integracoes", "visualizar") || hasPermission("Sistema", "Integrações", "visualizar");
+  const scopeKey = JSON.stringify([user?.id, groupId, empresaId, contextoValido, podeTestar]);
+  React.useEffect(() => {
+    setResultado(null);
+    setPedidoTeste("");
+  }, [scopeKey]);
 
   const auditarTeste = async (acao, descricao, dadosNovos = null) => {
     try {
@@ -88,64 +90,26 @@ export default function TesteNFe({ configuracao, windowMode = false }) {
         throw new Error('Teste simulado so e permitido em homologacao.');
       }
 
-      await new Promise(resolve => setTimeout(resolve, 2000));
-
-      const nfeSimulada = {
-        status: 'success',
-        numero: Math.floor(Math.random() * 1000000),
-        serie: configuracao?.parametros_fiscais?.serie_nfe || '1',
-        chave_acesso: Array(44).fill(0).map(() => Math.floor(Math.random() * 10)).join(''),
-        protocolo: `${Date.now()}`,
-        data_autorizacao: new Date().toISOString(),
-        ambiente: configuracao?.parametros_fiscais?.ambiente_nfe || 'Homologação',
-        xml_url: 'https://exemplo.com/nfe.xml',
-        pdf_url: 'https://exemplo.com/nfe.pdf',
-        mensagem_sefaz: '100 - Autorizado o uso da NF-e',
-        codigo_status: '100'
-      };
-
-      setResultado(nfeSimulada);
+      const serie = configuracao?.parametros_fiscais?.serie_nfe || '1';
+      setResultado({ status: 'simulado', serie, ambiente, scopeKey });
+      toast({ title: "Simulação concluída", description: "Nenhuma NF-e foi emitida." });
       await auditarTeste("Teste NF-e", "Teste simulado de emissao NF-e executado.", {
-        numero: nfeSimulada.numero,
-        serie: nfeSimulada.serie,
-        ambiente: nfeSimulada.ambiente,
-        codigo_status: nfeSimulada.codigo_status,
-      });
-
-      toast({
-        title: "✅ NF-e Autorizada!",
-        description: `Nota fiscal ${nfeSimulada.numero} emitida com sucesso`
+        simulacao: true,
+        serie,
+        ambiente,
+        pedido_informado: Boolean(pedidoTeste),
       });
     } catch (error) {
       console.warn("[TesteNFe] Falha na simulacao:", error);
-      setResultado({ status: 'error', mensagem: 'Não foi possível concluir o teste de NF-e.' });
+      setResultado({ status: 'error', scopeKey, mensagem: 'Não foi possível concluir o teste de NF-e.' });
       await auditarTeste("Erro Teste NF-e", "Falha no teste simulado de NF-e.", { pedido_informado: Boolean(pedidoTeste), tipo_erro: error?.name || 'Error' });
       toast({
-        title: "Erro na emissão de teste",
+        title: "Erro na simulação de NF-e",
         description: "Não foi possível concluir o teste de NF-e.",
         variant: "destructive"
       });
     } finally {
       setTestando(false);
-    }
-  };
-
-  const abrirDocumento = async (url, tipo) => {
-    if (!contextoValido || !podeVisualizar) {
-      await auditarTeste(contextoValido ? "Bloqueio por permissão" : "Bloqueio sem contexto", "Tentativa de abrir documento fiscal de teste.", { tipo });
-      toast({ title: "Ação bloqueada", variant: "destructive" });
-      return;
-    }
-    try {
-      const destino = new URL(url);
-      if (destino.protocol !== 'https:') throw new Error('protocolo_invalido');
-      const novaJanela = window.open(destino.toString(), '_blank', 'noopener,noreferrer');
-      if (novaJanela) novaJanela.opener = null;
-      await auditarTeste("Visualizacao documento", "Documento fiscal de teste aberto.", { tipo });
-    } catch (error) {
-      console.warn("[TesteNFe] Falha ao abrir documento:", error);
-      await auditarTeste("Erro Visualizacao documento", "Falha ao abrir documento fiscal de teste.", { tipo, tipo_erro: error?.name || 'Error' });
-      toast({ title: "Não foi possível abrir o documento.", variant: "destructive" });
     }
   };
 
@@ -198,7 +162,7 @@ export default function TesteNFe({ configuracao, windowMode = false }) {
           <Button
             onClick={executarTeste}
             disabled={testando || !contextoValido || !podeTestar}
-            className="w-full bg-blue-600 hover:bg-blue-700"
+            className="min-h-11 w-full bg-blue-600 hover:bg-blue-700"
             data-action="Integracoes.TesteNFe.executar"
             data-permission="Sistema.Integracoes.executar"
             data-context-required="group-or-company"
@@ -207,49 +171,25 @@ export default function TesteNFe({ configuracao, windowMode = false }) {
             {testando ? (
               <>
                 <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />
-                Emitindo NF-e...
+                Simulando…
               </>
             ) : (
               <>
                 <Send className="w-4 h-4 mr-2" />
-                Emitir NF-e de Teste
+                Simular NF-e
               </>
             )}
           </Button>
 
-          {resultado && resultado.status === 'success' && (
-            <Card className="bg-green-50 border-green-200">
-              <CardContent className="p-4">
-                <div className="space-y-2">
-                  <div className="flex items-center gap-2 text-green-900 font-semibold mb-3">
-                    <CheckCircle className="w-5 h-5" />
-                    NF-e Autorizada com Sucesso!
-                  </div>
-                  <div className="text-sm text-green-800 space-y-1">
-                    <p><strong>Número:</strong> {resultado.numero}</p>
-                    <p><strong>Série:</strong> {resultado.serie}</p>
-                    <p><strong>Chave de Acesso:</strong> {resultado.chave_acesso}</p>
-                    <p><strong>Protocolo:</strong> {resultado.protocolo}</p>
-                    <p><strong>Ambiente:</strong> {resultado.ambiente}</p>
-                    <p><strong>Autorizado em:</strong> {new Date(resultado.data_autorizacao).toLocaleString('pt-BR')}</p>
-                    <p className="text-xs text-green-700 mt-2">{resultado.mensagem_sefaz}</p>
-                  </div>
-                  <div className="flex gap-2 mt-3">
-                    <Button size="sm" variant="outline" onClick={() => abrirDocumento(resultado.xml_url, 'xml')} disabled={!contextoValido || !podeVisualizar} data-action="Integracoes.TesteNFe.verXml" data-permission="Sistema.Integracoes.visualizar" data-context-required="group-or-company" data-sensitive="true">
-                      <Eye className="w-4 h-4 mr-1" />
-                      Ver XML
-                    </Button>
-                    <Button size="sm" variant="outline" onClick={() => abrirDocumento(resultado.pdf_url, 'danfe')} disabled={!contextoValido || !podeVisualizar} data-action="Integracoes.TesteNFe.verDanfe" data-permission="Sistema.Integracoes.visualizar" data-context-required="group-or-company" data-sensitive="true">
-                      <FileText className="w-4 h-4 mr-1" />
-                      Ver DANFE
-                    </Button>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
+          {contextoValido && podeTestar && resultado?.scopeKey === scopeKey && resultado.status === 'simulado' && (
+            <div role="status" className="space-y-1 rounded border border-blue-200 bg-blue-50 p-3 text-sm text-blue-900">
+              <p><strong>Simulação concluída.</strong> Nenhuma NF-e foi emitida.</p>
+              <p><strong>Série:</strong> {resultado.serie}</p>
+              <p><strong>Ambiente:</strong> {resultado.ambiente}</p>
+            </div>
           )}
 
-          {resultado && resultado.status === 'error' && (
+          {contextoValido && podeTestar && resultado?.scopeKey === scopeKey && resultado.status === 'error' && (
             <Card className="bg-red-50 border-red-200">
               <CardContent className="p-4">
                 <div className="flex items-center gap-2 text-red-900">
