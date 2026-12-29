@@ -165,3 +165,18 @@ test('EmpresaSwitcher serializes context changes and unlocks after a failure', a
   assert.deepEqual(calls, [['empresa', 'b'], ['grupo', 'c'], ['busca', '']]);
   assert.equal(deps.trocaEmCurso.current, false);
 });
+
+test('mobile header keeps company selection and universal search available by touch', () => {
+  const layout = readFileSync('src/components/layout/AppLayoutShell.jsx', 'utf8');
+  const switcher = readFileSync('src/components/EmpresaSwitcher.jsx', 'utf8');
+  const company = layout.match(/<div className="([^"]+)"><EmpresaSwitcher \/><\/div>/);
+  assert.ok(company);
+  assert.match(company[1], /order-last w-full sm:order-none/);
+  assert.doesNotMatch(company[1], /\bhidden\b/);
+  const search = layout.match(/<button\b(?:(?!<button)[\s\S])*?data-action="layout-pesquisa-universal"/)?.[0];
+  assert.ok(search);
+  assert.match(search, /min-h-11 min-w-11/);
+  assert.doesNotMatch(search, /\bhidden\b/);
+  assert.match(switcher, /min-h-11 w-full sm:w-64/);
+  assert.match(switcher, /--radix-select-trigger-width/);
+});

@@ -159,7 +159,7 @@ export default function EmpresaSwitcher() {
     <div className="relative">
       <Select disabled={trocando} value={valorAtual} onValueChange={handleSelecaoContexto} open={open} onOpenChange={setOpen}>
         <SelectTrigger
-          className="w-64 md:w-72 lg:w-[280px] bg-white border-slate-300 hover:bg-slate-50 transition-colors"
+          className="min-h-11 w-full sm:w-64 md:w-72 lg:w-[280px] bg-white border-slate-300 hover:bg-slate-50 transition-colors"
           data-action="empresa-switcher"
           aria-label="Seletor de grupo ou empresa"
           aria-busy={trocando}
@@ -182,7 +182,7 @@ export default function EmpresaSwitcher() {
           </div>
         </SelectTrigger>
         
-        <SelectContent className="w-64 md:w-72 lg:w-[280px]">
+        <SelectContent className="w-[var(--radix-select-trigger-width)]">
            <div className="p-2 sticky top-0 bg-white border-b border-slate-200">
              <Input
                type="search"
