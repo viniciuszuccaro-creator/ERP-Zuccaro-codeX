@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -21,6 +21,7 @@ export default function PerfilFormModal({
   isSaving = false,
   canManage = true,
 }) {
+  const fieldPrefix = useId();
   const [modulosExpandidos, setModulosExpandidos] = useState([]);
 
   const contarPermissoesTotal = () =>
@@ -149,8 +150,8 @@ export default function PerfilFormModal({
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <Label className="text-xs">Nome *</Label>
-              <Input
+              <Label className="text-xs" htmlFor={`${fieldPrefix}-nome`}>Nome *</Label>
+              <Input id={`${fieldPrefix}-nome`}
                 value={formPerfil.nome_perfil}
                 onChange={(e) =>
                   setFormPerfil({ ...formPerfil, nome_perfil: e.target.value })
@@ -162,14 +163,14 @@ export default function PerfilFormModal({
               />
             </div>
             <div>
-              <Label className="text-xs">Nível</Label>
+              <Label className="text-xs" htmlFor={`${fieldPrefix}-nivel`}>Nível</Label>
               <Select
                 value={formPerfil.nivel_perfil}
                 onValueChange={(v) =>
                   setFormPerfil({ ...formPerfil, nivel_perfil: v })
                 }
               >
-                <SelectTrigger className="mt-1" disabled={!canManage}>
+                <SelectTrigger id={`${fieldPrefix}-nivel`} className="mt-1" disabled={!canManage}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -199,8 +200,8 @@ export default function PerfilFormModal({
           </div>
 
           <div>
-            <Label className="text-xs">Descrição</Label>
-            <Textarea
+            <Label className="text-xs" htmlFor={`${fieldPrefix}-descricao`}>Descrição</Label>
+            <Textarea id={`${fieldPrefix}-descricao`}
               value={formPerfil.descricao}
               onChange={(e) =>
                 setFormPerfil({ ...formPerfil, descricao: e.target.value })

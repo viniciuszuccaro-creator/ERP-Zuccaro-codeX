@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useId } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,6 +18,7 @@ export default function ApontamentoFormView({
   isSaving,
   podeApontar
 }) {
+  const fieldPrefix = useId();
   return (
     <div className="w-full h-full overflow-auto min-h-screen bg-gradient-to-br from-slate-800 to-slate-900 p-4">
       <div className="max-w-2xl mx-auto space-y-4">
@@ -46,9 +47,9 @@ export default function ApontamentoFormView({
             </CardHeader>
             <CardContent className="p-6 space-y-5">
               <div>
-                <Label className="text-base mb-2 block">Setor *</Label>
+                <Label className="text-base mb-2 block" htmlFor={`${fieldPrefix}-setor`}>Setor *</Label>
                 <Select value={apontamento.setor || undefined} onValueChange={(v) => setApontamento({ ...apontamento, setor: v })} disabled={!podeApontar}>
-                  <SelectTrigger className="h-14 text-lg"><SelectValue placeholder="Selecione o setor" /></SelectTrigger>
+                  <SelectTrigger id={`${fieldPrefix}-setor`} className="h-14 text-lg"><SelectValue placeholder="Selecione o setor" /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="Em Corte" className="text-lg py-3">🔪 Corte</SelectItem>
                     <SelectItem value="Em Dobra" className="text-lg py-3">🔧 Dobra</SelectItem>
@@ -59,8 +60,8 @@ export default function ApontamentoFormView({
               </div>
 
               <div>
-                <Label className="text-base mb-2 block">Quantidade Produzida *</Label>
-                <Input
+                <Label className="text-base mb-2 block" htmlFor={`${fieldPrefix}-quantidade-produzida`}>Quantidade Produzida *</Label>
+                <Input id={`${fieldPrefix}-quantidade-produzida`}
                   type="number"
                   value={apontamento.quantidade_produzida}
                   onChange={(e) => setApontamento({ ...apontamento, quantidade_produzida: parseInt(e.target.value, 10) || 0 })}
@@ -73,8 +74,8 @@ export default function ApontamentoFormView({
               </div>
 
               <div>
-                <Label className="text-base mb-2 block">Peso Produzido (kg)</Label>
-                <Input
+                <Label className="text-base mb-2 block" htmlFor={`${fieldPrefix}-peso-produzido-kg`}>Peso Produzido (kg)</Label>
+                <Input id={`${fieldPrefix}-peso-produzido-kg`}
                   type="number" step="0.1"
                   value={apontamento.peso_produzido_kg}
                   onChange={(e) => setApontamento({ ...apontamento, peso_produzido_kg: parseFloat(e.target.value) || 0 })}
@@ -86,8 +87,8 @@ export default function ApontamentoFormView({
               </div>
 
               <div>
-                <Label className="text-base mb-2 block">Tempo Gasto (minutos)</Label>
-                <Input
+                <Label className="text-base mb-2 block" htmlFor={`${fieldPrefix}-tempo-gasto-minutos`}>Tempo Gasto (minutos)</Label>
+                <Input id={`${fieldPrefix}-tempo-gasto-minutos`}
                   type="number"
                   value={apontamento.tempo_minutos}
                   onChange={(e) => setApontamento({ ...apontamento, tempo_minutos: parseInt(e.target.value, 10) || 0 })}
@@ -98,8 +99,8 @@ export default function ApontamentoFormView({
               </div>
 
               <div>
-                <Label className="text-base mb-2 block">Observações</Label>
-                <Textarea
+                <Label className="text-base mb-2 block" htmlFor={`${fieldPrefix}-observacoes`}>Observações</Label>
+                <Textarea id={`${fieldPrefix}-observacoes`}
                   value={apontamento.observacoes}
                   onChange={(e) => setApontamento({ ...apontamento, observacoes: e.target.value })}
                   className="min-h-24 text-base"

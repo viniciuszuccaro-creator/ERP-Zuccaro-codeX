@@ -182,7 +182,7 @@ export default function FeriasTab() {
         </CardHeader>
         <CardContent className="p-0">
           <div className="overflow-auto">
-            <Table>
+            <Table aria-label="Registros de férias">
               <TableHeader>
                 <TableRow className="text-xs">
                   <TableHead>Colaborador</TableHead>

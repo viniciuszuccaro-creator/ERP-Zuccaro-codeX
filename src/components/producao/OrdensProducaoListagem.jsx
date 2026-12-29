@@ -83,7 +83,7 @@ export default function OrdensProducaoListagem() {
 
       <Card className="flex-1 overflow-auto">
         <CardContent className="p-0">
-          <Table>
+          <Table aria-label="Ordens de produção">
             <TableHeader>
               <TableRow>
                 <TableHead>Nº OP</TableHead>

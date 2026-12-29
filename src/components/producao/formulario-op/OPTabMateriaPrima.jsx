@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -11,6 +12,7 @@ export default function OPTabMateriaPrima({
   seletorProdutoAberto, setSeletorProdutoAberto,
   adicionarProduto, atualizarQuantidadeItem, removerItem,
 }) {
+  const fieldPrefix = useId();
   return (
     <div className="space-y-4">
       <Alert className="border-orange-300 bg-orange-50">
@@ -85,8 +87,8 @@ export default function OPTabMateriaPrima({
                         <p className="text-xs text-slate-600">SKU: {item.codigo}</p>
                       </div>
                       <div className="w-32">
-                        <Label className="text-xs">Quantidade</Label>
-                        <Input type="number" inputMode="decimal" step="0.01" value={item.quantidade}
+                        <Label className="text-xs" htmlFor={`${fieldPrefix}-quantidade-${idx}`}>Quantidade</Label>
+                        <Input id={`${fieldPrefix}-quantidade-${idx}`} type="number" inputMode="decimal" step="0.01" value={item.quantidade}
                           onChange={(e) => atualizarQuantidadeItem(idx, e.target.value)} className="text-sm" />
                       </div>
                       <div className="text-right min-w-[100px]">

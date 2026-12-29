@@ -11,7 +11,7 @@ export default function RelatorioVisualizacao({ tipo, dados, dadosGrafico, campo
     case 'tabela':
       return (
         <div className="rounded-lg border">
-          <Table>
+          <Table aria-label="Dados do relatório personalizado">
             <TableHeader>
               <TableRow>
                 {camposExibir.map(campo => <TableHead key={campo} className="capitalize">{campo.replace(/_/g, ' ')}</TableHead>)}
