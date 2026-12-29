@@ -36,8 +36,8 @@ export default function TransferirConversa({ conversa, onTransferido }) {
   const { user, hasPermission } = usePermissions();
   const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || conversa?.group_id || conversa?.grupo_id || null;
   const empresaId = empresaAtual?.id || conversa?.empresa_id || null;
-  const contextKey = empresaId || groupId || 'sem-contexto';
-  const contextoValido = contextKey !== 'sem-contexto';
+  const contextoValido = Boolean(user?.id && (empresaAtual?.id || grupoAtual?.id));
+  const contextKey = JSON.stringify([user?.id, grupoAtual?.id, empresaAtual?.id]);
   const canTransferir = hasPermission('CRM', 'Atendimento', 'editar') || hasPermission('Sistema', 'Integracoes', 'editar');
   const contextoPayload = {
     ...(groupId ? { group_id: groupId, grupo_id: groupId } : {}),
@@ -45,9 +45,10 @@ export default function TransferirConversa({ conversa, onTransferido }) {
   };
 
   // Buscar atendentes disponíveis
-  const { data: atendentes = [] } = useQuery({
+  const { data: atendentes = [], isPending: carregandoAtendentes, isError: erroAtendentes } = useQuery({
     queryKey: ['atendentes-disponiveis', contextKey],
     queryFn: async () => {
+      if (!contextoValido || !canTransferir) return [];
       const usuarios = await filterInContext('User', {}, 'full_name', 500);
       return usuarios.filter(u => u.id !== user?.id);
     },
@@ -62,6 +63,13 @@ export default function TransferirConversa({ conversa, onTransferido }) {
     { id: 'Técnico', nome: 'Técnico', icone: '⚙️' }
   ];
 
+  const atendenteSelecionado = tipo === 'atendente' && contextoValido && canTransferir && !erroAtendentes
+    ? atendentes.find((atendente) => atendente.id === destinoId)
+    : null;
+  const destinoValido = tipo === 'fila' ||
+    (tipo === 'atendente' && Boolean(atendenteSelecionado)) ||
+    (tipo === 'departamento' && departamentos.some((departamento) => departamento.id === destinoId));
+
   const transferirMutation = useMutation({
     mutationFn: async () => {
       if (!contextoValido) {
@@ -71,29 +79,30 @@ export default function TransferirConversa({ conversa, onTransferido }) {
         throw new Error('Usuario sem permissão para transferir conversa.');
       }
 
-      const atendente = tipo === 'atendente' ? atendentes.find(a => a.id === destinoId) : null;
+      if (!destinoValido) {
+        throw new Error('Selecione um destino disponível para transferir a conversa.');
+      }
       const decision = buildTransferirConversa({
         conversa,
         user,
         tipo,
         destinoId,
-        destinoNome: atendente?.full_name,
+        destinoNome: atendenteSelecionado?.full_name,
         departamento: destinoId,
         nota,
         empresaId,
       });
 
-      if (!decision.reuse) {
-        await updateInContext('ConversaOmnicanal', conversa.id, {
+      if (decision.reuse) return decision;
+
+      await updateInContext('ConversaOmnicanal', conversa.id, {
+        ...decision.patch,
+      });
+      if (decision.systemMessage) {
+        await createInContext('MensagemOmnicanal', {
           ...contextoPayload,
-          ...decision.patch,
+          ...decision.systemMessage,
         });
-        if (decision.systemMessage) {
-          await createInContext('MensagemOmnicanal', {
-            ...contextoPayload,
-            ...decision.systemMessage,
-          });
-        }
       }
 
       // Notificar novo atendente
@@ -135,10 +144,12 @@ export default function TransferirConversa({ conversa, onTransferido }) {
 
       return decision;
     },
+    onSettled: () => Promise.all([
+      queryClient.invalidateQueries({ queryKey: ['conversas-omnicanal'] }),
+      queryClient.invalidateQueries({ queryKey: ['fila-espera'] })
+    ]),
     onSuccess: () => {
       toast.success('Conversa transferida!');
-      queryClient.invalidateQueries({ queryKey: ['conversas-omnicanal'] });
-      queryClient.invalidateQueries({ queryKey: ['fila-espera'] });
       onTransferido?.();
     },
     onError: (error) => {
@@ -209,9 +220,14 @@ export default function TransferirConversa({ conversa, onTransferido }) {
         </div>
 
         {/* Seleção de destino */}
-        {tipo === 'atendente' && (
+        {tipo === 'atendente' && contextoValido && canTransferir && (
           <div className="space-y-2 max-h-40 overflow-y-auto">
-            {atendentes.map(atendente => (
+            {carregandoAtendentes && <p role="status">Carregando atendentes…</p>}
+            {erroAtendentes && <p role="alert">Não foi possível carregar os atendentes.</p>}
+            {!carregandoAtendentes && !erroAtendentes && atendentes.length === 0 && (
+              <p role="status">Nenhum atendente disponível.</p>
+            )}
+            {!erroAtendentes && atendentes.map(atendente => (
               <button
                 key={atendente.id}
                 onClick={() => setDestinoId(atendente.id)}
@@ -281,7 +297,7 @@ export default function TransferirConversa({ conversa, onTransferido }) {
         {/* Botão transferir */}
         <Button
           onClick={() => transferirMutation.mutate()}
-          disabled={transferirMutation.isPending || !contextoValido || !canTransferir || (tipo !== 'fila' && !destinoId)}
+          disabled={transferirMutation.isPending || !contextoValido || !canTransferir || !destinoValido}
           className="w-full bg-blue-600 hover:bg-blue-700"
           data-action="transferir-conversa"
           data-permission="CRM.Atendimento.editar"
