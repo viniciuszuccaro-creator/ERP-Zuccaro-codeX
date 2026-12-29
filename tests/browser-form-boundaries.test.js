@@ -51,7 +51,7 @@ const hashes=[
   ['src/components/compras/CotacaoForm.jsx','d5d9cbc5ea0afb5c81e9486bb8a6b30de4f83a585479506f45d1138b6e161b19'],
   ['src/components/compras/OrdemCompraForm.jsx','2bee39ea21a374649ec6b51493ce053c752cbf56bc6ed733aea98fe21b93a4bd'],
   ['src/components/compras/SolicitacaoCompraForm.jsx','a8c7e30a7d98b6e399d62b568d92578de2f2ea8700c948656c411b7f2f47eac4'],
-  ['src/components/sistema/ConfigGlobal.jsx','b87de838447e2a9bbacecdfaadb71f118b5108766c8eb8bdd34caac1be648769'],
+  ['src/components/sistema/ConfigGlobal.jsx','eac915df09529850e9319a3e4852226f07065ac392f3dc378f7b269e3aba72db'],
   ['src/components/lib/WindowManager.jsx','4da37059fb021726aca9fc418f1fe137aa4113e84250e11e7c2eceffb09df381'],
   ['src/lib/AuthContext.jsx','33a39b4e72980a336006d1b9b04c975d84c40f2419f80a88524f096a86906521'],
 ];
@@ -184,9 +184,9 @@ test('saving flag initializer remains empty and actual config handler retains co
   const file='src/components/sistema/ConfigGlobal.jsx',state=variable(file,'[savingField, setSavingField]'),init=state.node.arguments[0];
   assert.ok(ts.isArrowFunction(init));assert.deepEqual(new Function(`return (${init.getText(state.tree)})();`)(),{});
   const command=variable(file,'handleSaveField'),fn=command.node.arguments[0];
-  for(const mode of ['success','failure','wrong-scope','missing-receipt','denied','no-context','busy']){
+  for(const mode of ['success','failure','wrong-scope','missing-receipt','read-only','denied','no-context','busy']){
     let flags=mode==='busy'?{field:true,other:true}:{other:true};const writes=[],events=[];
-    const deps={hasValidScope:mode!=='no-context',canEditConfigByPermission:()=>mode!=='denied',hasPermission:()=>false,savingField:flags,setSavingField:update=>{flags=update(flags);},gId:'synthetic-group',eId:'synthetic-company',queryKey:['synthetic'],queryClient:{invalidateQueries:async()=>{}},refetch:async()=>{},toast:{error:value=>events.push(value),success:value=>events.push(value)},base44:{functions:{invoke:async(name,input)=>{writes.push({name,input});if(mode==='failure')throw new Error('synthetic failure');if(mode==='missing-receipt')return {};return {data:{record:{id:'synthetic-record',...input.scope,...input.data,...(mode==='wrong-scope'?{empresa_id:'other-company'}:{})}}};}}}};
+    const deps={hasValidScope:mode!=='no-context',gravacaoDisponivel:mode!=='read-only',canEditConfigByPermission:()=>mode!=='denied',hasPermission:()=>false,savingField:flags,setSavingField:update=>{flags=update(flags);},gId:'synthetic-group',eId:'synthetic-company',queryKey:['synthetic'],queryClient:{invalidateQueries:async()=>{}},refetch:async()=>{},toast:{error:value=>events.push(value),success:value=>events.push(value)},base44:{functions:{invoke:async(name,input)=>{writes.push({name,input});if(mode==='failure')throw new Error('synthetic failure');if(mode==='missing-receipt')return {};return {data:{record:{id:'synthetic-record',...input.scope,...input.data,...(mode==='wrong-scope'?{empresa_id:'other-company'}:{})}}};}}}};
     const action=new Function(...Object.keys(deps),`return (${fn.getText(command.tree)});`)(...Object.values(deps));await action('field','Synthetic',{valor:'synthetic'});
     assert.equal(writes.length,['success','failure','wrong-scope','missing-receipt'].includes(mode)?1:0);assert.equal(flags.other,true);if(mode!=='busy')assert.equal(flags.field,undefined);
     assert.equal(events.some(event => event.includes('Configuração salva')), mode==='success');
