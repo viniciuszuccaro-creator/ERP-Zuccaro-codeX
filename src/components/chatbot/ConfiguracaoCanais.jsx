@@ -31,6 +31,7 @@ import { toast } from "sonner";
 import { motion } from "framer-motion";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
 import usePermissions from "@/components/lib/usePermissions";
+import { useUser } from "@/components/lib/UserContext";
 import RoteamentoInteligente from "./RoteamentoInteligente";
 import NotificacoesCanal from "./NotificacoesCanal";
 import AutomacaoFluxos from "./AutomacaoFluxos";
@@ -51,14 +52,14 @@ import WebhooksTester from "./WebhooksTester";
  */
 export default function ConfiguracaoCanais() {
   const queryClient = useQueryClient();
-  const { empresaAtual, grupoAtual, filterInContext, createInContext, updateInContext } = useContextoVisual();
+  const { contextoCanonico, contextoValido: escopoValido, filterInContext, createInContext, updateInContext } = useContextoVisual();
+  const { user } = useUser();
   const { hasPermission } = usePermissions();
   const [canalSelecionado, setCanalSelecionado] = useState("WhatsApp");
   const [abaAtiva, setAbaAtiva] = useState("basico");
-  const empresaId = empresaAtual?.id;
-  const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id;
-  const contextKey = empresaId || groupId || "sem-contexto";
-  const contextoValido = contextKey !== "sem-contexto";
+  const { groupId, empresaId, scopeType } = contextoCanonico;
+  const contextKey = JSON.stringify([user?.id ?? null, groupId, empresaId, scopeType]);
+  const contextoValido = Boolean(user?.id && escopoValido);
   const canViewConfig = hasPermission("Sistema", "Integracoes", "visualizar") ||
     hasPermission("CRM", "Atendimento", "visualizar");
   const canEditConfig = hasPermission("Sistema", "Integracoes", "editar") ||
@@ -77,7 +78,7 @@ export default function ConfiguracaoCanais() {
   ];
 
   // Buscar configurações
-  const { data: configs = [], isLoading } = useQuery({
+  const { data: configsConsultadas = [], isLoading, isSuccess } = useQuery({
     queryKey: ['config-canais', contextKey],
     queryFn: async () => {
       return await filterInContext("ConfiguracaoCanal", {}, "canal", 100);
@@ -85,12 +86,15 @@ export default function ConfiguracaoCanais() {
     enabled: contextoValido && canViewConfig
   });
 
+  const configs = contextoValido && canViewConfig ? configsConsultadas : [];
   const configAtual = configs.find(c => c.canal === canalSelecionado);
+  const formKey = JSON.stringify([contextKey, canalSelecionado, configAtual?.id ?? null]);
+  const canSaveConfig = contextoValido && canViewConfig && canEditConfig && isSuccess;
 
   // Salvar configuração
   const salvarConfigMutation = useMutation({
     mutationFn: async (/** @type {Record<string, unknown>} */ dados) => {
-      if (!contextoValido || !canEditConfig) {
+      if (!canSaveConfig) {
         throw new Error("Contexto ou permissao insuficiente para salvar configuracao de canal");
       }
 
@@ -180,7 +184,7 @@ export default function ConfiguracaoCanais() {
         </div>
 
         {/* Abas de Configuração */}
-        <TabsUI.Tabs value={abaAtiva} onValueChange={setAbaAtiva} className="w-full">
+        <TabsUI.Tabs key={formKey} value={abaAtiva} onValueChange={setAbaAtiva} className="w-full">
           <TabsUI.TabsList className="grid grid-cols-5 w-full max-w-2xl">
             <TabsUI.TabsTrigger value="basico" className="text-xs">
               <Settings className="w-3 h-3 mr-1" />
@@ -220,7 +224,7 @@ export default function ConfiguracaoCanais() {
                     config={configAtual}
                     onSave={(dados) => salvarConfigMutation.mutate(dados)}
                     isSaving={salvarConfigMutation.isPending}
-                    canEdit={contextoValido && canEditConfig}
+                    canEdit={canSaveConfig}
                   />
                 </CardContent>
               </Card>
@@ -238,7 +242,7 @@ export default function ConfiguracaoCanais() {
               config={configAtual}
               onSave={(dados) => salvarConfigMutation.mutate(dados)}
               isSaving={salvarConfigMutation.isPending}
-              canEdit={contextoValido && canEditConfig}
+              canEdit={canSaveConfig}
             />
           </TabsUI.TabsContent>
 
@@ -248,7 +252,7 @@ export default function ConfiguracaoCanais() {
               config={configAtual}
               onSave={(dados) => salvarConfigMutation.mutate(dados)}
               isSaving={salvarConfigMutation.isPending}
-              canEdit={contextoValido && canEditConfig}
+              canEdit={canSaveConfig}
             />
           </TabsUI.TabsContent>
 
@@ -258,7 +262,7 @@ export default function ConfiguracaoCanais() {
               config={configAtual}
               onSave={(dados) => salvarConfigMutation.mutate(dados)}
               isSaving={salvarConfigMutation.isPending}
-              canEdit={contextoValido && canEditConfig}
+              canEdit={canSaveConfig}
             />
           </TabsUI.TabsContent>
 

@@ -20,6 +20,14 @@ const reviewedPresentation = new Map([
     ],
   ]],
   [config, [
+    ["import usePermissions from \"@/components/lib/usePermissions\";\nimport { useUser } from \"@/components/lib/UserContext\";\nimport RoteamentoInteligente from \"./RoteamentoInteligente\";\n", "import usePermissions from \"@/components/lib/usePermissions\";\nimport RoteamentoInteligente from \"./RoteamentoInteligente\";\n"],
+    ["  const queryClient = useQueryClient();\n  const { contextoCanonico, contextoValido: escopoValido, filterInContext, createInContext, updateInContext } = useContextoVisual();\n  const { user } = useUser();\n  const { hasPermission } = usePermissions();\n", "  const queryClient = useQueryClient();\n  const { empresaAtual, grupoAtual, filterInContext, createInContext, updateInContext } = useContextoVisual();\n  const { hasPermission } = usePermissions();\n"],
+    ["  const [abaAtiva, setAbaAtiva] = useState(\"basico\");\n  const { groupId, empresaId, scopeType } = contextoCanonico;\n  const contextKey = JSON.stringify([user?.id ?? null, groupId, empresaId, scopeType]);\n  const contextoValido = Boolean(user?.id && escopoValido);\n  const canViewConfig = hasPermission(\"Sistema\", \"Integracoes\", \"visualizar\") ||\n", "  const [abaAtiva, setAbaAtiva] = useState(\"basico\");\n  const empresaId = empresaAtual?.id;\n  const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id;\n  const contextKey = empresaId || groupId || \"sem-contexto\";\n  const contextoValido = contextKey !== \"sem-contexto\";\n  const canViewConfig = hasPermission(\"Sistema\", \"Integracoes\", \"visualizar\") ||\n"],
+    ["  // Buscar configurações\n  const { data: configsConsultadas = [], isLoading, isSuccess } = useQuery({\n    queryKey: ['config-canais', contextKey],\n", "  // Buscar configurações\n  const { data: configs = [], isLoading } = useQuery({\n    queryKey: ['config-canais', contextKey],\n"],
+    ["\n  const configs = contextoValido && canViewConfig ? configsConsultadas : [];\n  const configAtual = configs.find(c => c.canal === canalSelecionado);\n  const formKey = JSON.stringify([contextKey, canalSelecionado, configAtual?.id ?? null]);\n  const canSaveConfig = contextoValido && canViewConfig && canEditConfig && isSuccess;\n\n", "\n  const configAtual = configs.find(c => c.canal === canalSelecionado);\n\n"],
+    ["    mutationFn: async (/** @type {Record<string, unknown>} */ dados) => {\n      if (!canSaveConfig) {\n        throw new Error(\"Contexto ou permissao insuficiente para salvar configuracao de canal\");\n", "    mutationFn: async (/** @type {Record<string, unknown>} */ dados) => {\n      if (!contextoValido || !canEditConfig) {\n        throw new Error(\"Contexto ou permissao insuficiente para salvar configuracao de canal\");\n"],
+    ["        {/* Abas de Configuração */}\n        <TabsUI.Tabs key={formKey} value={abaAtiva} onValueChange={setAbaAtiva} className=\"w-full\">\n          <TabsUI.TabsList className=\"grid grid-cols-5 w-full max-w-2xl\">\n", "        {/* Abas de Configuração */}\n        <TabsUI.Tabs value={abaAtiva} onValueChange={setAbaAtiva} className=\"w-full\">\n          <TabsUI.TabsList className=\"grid grid-cols-5 w-full max-w-2xl\">\n"],
+    ['canEdit={canSaveConfig}', 'canEdit={contextoValido && canEditConfig}', 4],
     [
       "            <AlertDescription className=\"text-amber-800\">\n              Selecione grupo/empresa e confirme permissão para configurar canais de atendimento.\n            </AlertDescription>",
       "            <AlertDescription className=\"text-amber-800\">\n              Selecione grupo/empresa e confirme permissao para configurar canais de atendimento.\n            </AlertDescription>",
@@ -198,9 +206,9 @@ for(const [file,hash] of [
   [knowledge,'19f78b512602af947d422027d0701a8c6464d9dd7523c3c1f4c9e242cb003995'],
 ])test(`${file}: complete runtime unchanged by command contracts`,()=>{
   let source = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
-  for (const [current, previous] of reviewedPresentation.get(file)) {
-    assert.equal(source.split(current).length, 2, current);
-    source = source.replace(current, () => previous);
+  for (const [current, previous, count = 1] of reviewedPresentation.get(file)) {
+    assert.equal(source.split(current).length - 1, count, current);
+    source = source.split(current).join(previous);
   }
   const emitted=ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext,jsx:ts.JsxEmit.React,removeComments:true}}).outputText;
   assert.equal(crypto.createHash('sha256').update(emitted).digest('hex'),hash);
@@ -244,7 +252,7 @@ test('five actual command parameter contracts accept existing payloads and rejec
 
 function dependencies(overrides={}){
   const calls=[];
-  return {calls,deps:{contextoValido:true,canEditCanais:true,canEditConfig:true,canEditTemplates:true,canEditBase:true,
+  return {calls,deps:{contextoValido:true,canEditCanais:true,canEditConfig:true,canSaveConfig:true,canEditTemplates:true,canEditBase:true,
     configsCanais:[],configAtual:null,canalSelecionado:'Portal',templateEditando:null,editando:null,
     filterInContext:async(...args)=>{calls.push(['filter',...args]);return [];},
     createInContext:async(...args)=>{calls.push(['create',...args]);return {id:'synthetic-config',...args[1]};},
@@ -252,13 +260,13 @@ function dependencies(overrides={}){
 }
 const commands=[
   [multi,'toggleCanalMutation','canEditCanais',()=>({canalId:'Portal',ativo:false})],
-  [config,'salvarConfigMutation','canEditConfig',()=>({ativo:false})],
+  [config,'salvarConfigMutation','canSaveConfig',()=>({ativo:false})],
   [template,'salvarTemplateMutation','canEditTemplates',newTemplate],
   [template,'excluirTemplateMutation','canEditTemplates',()=>({canal_config_id:'synthetic-config',template_id:'synthetic-template'})],
   [knowledge,'salvarMutation','canEditBase',newKnowledge],
 ];
 test('all five actual commands deny missing context or edit permission before any read/write',async()=>{
-  for(const [file,name,permission,payload] of commands)for(const override of [{contextoValido:false},{[permission]:false}]){
+  for(const [file,name,permission,payload] of commands)for(const override of [{contextoValido:false,canSaveConfig:false},{[permission]:false}]){
     const {calls,deps}=dependencies(override);await assert.rejects(bind(file,name,deps)(payload()));assert.deepEqual(calls,[]);
   }
 });
@@ -323,4 +331,18 @@ test('all five actual commands propagate storage failures',async()=>{
     const {deps}=dependencies({createInContext:fail,updateInContext:fail,filterInContext:fail});
     await assert.rejects(bind(file,name,deps)(payload()),/synthetic storage failure/);
   }
+});
+
+test('channel form starts fresh for an unconfigured channel or a different tenant', () => {
+  const source = fs.readFileSync(config, 'utf8');
+  const expression = source.match(/const formKey = (JSON\.stringify\(\[[^\n]+\]\));/)?.[1];
+  assert.ok(expression);
+  const formKey = new Function('contextKey', 'canalSelecionado', 'configAtual', `return ${expression};`);
+  const current = formKey('tenant-a', 'WhatsApp', { id: 'config-a' });
+  assert.equal(formKey('tenant-a', 'WhatsApp', { id: 'config-a' }), current);
+  assert.notEqual(formKey('tenant-a', 'Email', undefined), current);
+  assert.notEqual(formKey('tenant-b', 'WhatsApp', { id: 'config-a' }), current);
+  assert.notEqual(formKey('tenant-a', 'WhatsApp', undefined), current);
+  assert.match(source, /<TabsUI\.Tabs key=\{formKey\}/);
+  assert.match(source, /const canSaveConfig = contextoValido && canViewConfig && canEditConfig && isSuccess;/);
 });
