@@ -39,16 +39,19 @@ const sanitizePromptText = (value, max = 1200) => String(value ?? '')
  */
 export default function SugestoesIA({ conversa, mensagens = [] }) {
   const { empresaAtual, grupoAtual, createInContext } = useContextoVisual();
-  const { hasPermission } = usePermissions();
+  const { hasPermission, user } = usePermissions();
   const empresaId = conversa?.empresa_id || empresaAtual?.id;
   const groupId = conversa?.group_id || conversa?.grupo_id || grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id;
-  const contextKey = empresaId || groupId || 'sem-contexto';
-  const contextoValido = contextKey !== 'sem-contexto';
+  const contextoValido = Boolean(user?.id && (empresaAtual?.id || grupoAtual?.id) &&
+    (!empresaAtual?.id || !conversa?.empresa_id || empresaAtual.id === conversa.empresa_id) &&
+    (!grupoAtual?.id || grupoAtual.id === groupId));
+  const contextKey = JSON.stringify([user?.id, grupoAtual?.id, empresaAtual?.id, groupId, empresaId]);
+  const ultimaMensagem = mensagens.slice(-5).filter((mensagem) => mensagem.tipo_remetente === 'Cliente').at(-1);
   const canUseIA = hasPermission('CRM', 'Atendimento', 'visualizar') ||
     hasPermission('Sistema', 'Integracoes', 'visualizar');
 
   const { data: sugestoes, isLoading, refetch } = useQuery({
-    queryKey: ['sugestoes-ia', conversa?.id, mensagens.length, contextKey],
+    queryKey: ['sugestoes-ia', conversa?.id, contextKey, ultimaMensagem?.id, ultimaMensagem?.updated_date, ultimaMensagem?.data_envio],
     queryFn: async () => {
       if (!conversa || mensagens.length < 1 || !contextoValido || !canUseIA) return null;
 
@@ -72,8 +75,6 @@ export default function SugestoesIA({ conversa, mensagens = [] }) {
 "${mensagemCliente}"
 
 CONTEXTO DA CONVERSA:
-- GroupId: ${groupId || 'sem-grupo'}
-- EmpresaId: ${empresaId || 'sem-empresa'}
 - Canal: ${sanitizePromptText(conversa.canal, 80)}
 - Sentimento detectado: ${sanitizePromptText(conversa.sentimento_geral || 'Neutro', 80)}
 - Intent principal: ${sanitizePromptText(conversa.intent_principal || 'não identificado', 120)}
@@ -129,10 +130,11 @@ Também sugira 2 ações que o atendente deve considerar.`,
         }).catch(() => null);
 
         return resultado;
-      } catch (err) {
-        console.warn('Erro ao gerar sugestões IA:', err);
+      } catch {
+        // A indisponibilidade é exibida sem detalhes internos do provedor.
         // Retornar sugestões fallback
         return {
+          fallback: true,
           respostas_sugeridas: [
             { texto: 'Olá! Como posso ajudar você hoje?', tom: 'amigavel' },
             { texto: 'Entendo sua solicitação. Vou verificar isso para você.', tom: 'formal' },
@@ -150,17 +152,22 @@ Também sugira 2 ações que o atendente deve considerar.`,
         };
       }
     },
-    enabled: !!conversa && mensagens.length >= 1 && contextoValido && canUseIA,
+    enabled: !!conversa && !!ultimaMensagem && contextoValido && canUseIA,
+    refetchOnWindowFocus: false,
     staleTime: 30000,
     retry: 1
   });
 
   const copiarResposta = async (texto) => {
-    await navigator.clipboard.writeText(texto);
-    toast.success('Resposta copiada!');
+    try {
+      await navigator.clipboard.writeText(texto);
+      toast.success('Resposta copiada!');
+    } catch {
+      toast.error('Não foi possível copiar a resposta.');
+    }
   };
 
-  if (!conversa) return null;
+  if (!conversa || !contextoValido || !canUseIA) return null;
 
   if (isLoading) {
     return (
@@ -195,6 +202,9 @@ Também sugira 2 ações que o atendente deve considerar.`,
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
+        {sugestoes.fallback && (
+          <p role="status" className="text-xs text-slate-600">IA indisponível. Exibindo respostas padrão.</p>
+        )}
         {/* Alerta se houver */}
         {sugestoes.alerta?.tem_alerta && (
           <motion.div
@@ -227,15 +237,19 @@ Também sugira 2 ações que o atendente deve considerar.`,
                   initial={{ opacity: 0, x: -10 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: idx * 0.1 }}
-                  className="group p-2 bg-white rounded-lg border hover:border-yellow-400 transition-colors cursor-pointer"
+                  className="group p-2 bg-white rounded-lg border hover:border-yellow-400 transition-colors"
                   data-action="SugestoesIA.copiarResposta"
                   data-permission="CRM.Atendimento.visualizar"
                   data-context-required="group-or-company"
-                  onClick={() => copiarResposta(resp.texto)}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <p className="text-xs text-slate-700 flex-1">{resp.texto}</p>
-                    <button className="opacity-0 group-hover:opacity-100 transition-opacity" aria-label="Copiar">
+                    <button
+                      type="button"
+                      className="inline-flex min-h-11 min-w-11 items-center justify-center"
+                      aria-label="Copiar resposta"
+                      onClick={() => copiarResposta(resp.texto)}
+                    >
                       <Copy className="w-3 h-3 text-slate-400" />
                     </button>
                   </div>

@@ -14,7 +14,7 @@ const entries = {
   quote: ['site/OrcamentoAutomaticoIA', 'bb5a5b347a1e9e0f1c621d187837daad06b2b3d1339641c9e282d4879e5f3c23', 'processarComIA'],
   price: ['cadastros/TabelaPrecoFormCompleto', 'c14257497523df4afd8d1450b3597fa0aeb31455435eca35b3c9c8b124b3a7c4', 'handleSugerirPrecosIA'],
   production: ['cadastros/ConversaoProducaoMassa', 'c9fd2adcd6ee64ad24bd200782e183db672ccb919f753f3823ff1bb6a016259f', 'analisarComIA'],
-  support: ['chatbot/SugestoesIA', '43dfba1d6549778d6fb465d47972ad0a32fb9f1f11f08ffc886dd10dea05c675', null],
+  support: ['chatbot/SugestoesIA', 'f5cab4c605490d2a83b5f7acf5d9183869632fd906772d0d6eb0655c3833ab07', null],
 };
 const file = key => 'src/components/' + entries[key][0] + '.jsx';
 const read = key => fs.readFileSync(file(key), 'utf8').replace(/\r\n/g, '\n');
@@ -221,14 +221,10 @@ const reviewedPresentation = {
       "- Sentimento detectado: ${sanitizePromptText(conversa.sentimento_geral || 'Neutro', 80)}\n- Intent principal: ${sanitizePromptText(conversa.intent_principal || 'não identificado', 120)}\n- Status: ${sanitizePromptText(conversa.status, 80)}",
       "- Sentimento detectado: ${sanitizePromptText(conversa.sentimento_geral || 'Neutro', 80)}\n- Intent principal: ${sanitizePromptText(conversa.intent_principal || 'nao identificado', 120)}\n- Status: ${sanitizePromptText(conversa.status, 80)}",
     ],
-    [
-      "                    <p className=\"text-xs text-slate-700 flex-1\">{resp.texto}</p>\n                    <button className=\"opacity-0 group-hover:opacity-100 transition-opacity\" aria-label=\"Copiar\">\n                      <Copy className=\"w-3 h-3 text-slate-400\" />",
-      "                    <p className=\"text-xs text-slate-700 flex-1\">{resp.texto}</p>\n                    <button className=\"opacity-0 group-hover:opacity-100 transition-opacity\">\n                      <Copy className=\"w-3 h-3 text-slate-400\" />",
-    ],
   ],
 };
 
-for (const [key, [,hash]] of Object.entries(entries)) test(`${key}: only exact validator boundary and grounded price sample; rest of executable code preserved`, () => {
+for (const [key, [,hash]] of Object.entries(entries)) test(`${key}: executable matches reviewed response consumer`, () => {
   let source = read(key);
   for (const [current, previous] of reviewedPresentation[key]) {
     assert.equal(source.split(current).length, 2, current);
@@ -317,7 +313,7 @@ test('production retains context/permission gates and blocks invalid or unsent s
 });
 test('support query validates before success audit; existing canned failure fallback remains distinct from provider success', async () => {
   const e=environment(JSON.stringify(support()));assert.deepEqual(await bind('support',e.deps)(),support());assert.equal(e.writes[0][0],'AuditLog');
-  const invalid=environment({respostas_sugeridas:'invalid'});const fallback=await bind('support',invalid.deps)();assert.equal(fallback.respostas_sugeridas.length,3);assert.deepEqual(invalid.writes,[]);
+  const invalid=environment({respostas_sugeridas:'invalid'});const fallback=await bind('support',invalid.deps)();assert.equal(fallback.fallback,true);assert.equal(fallback.respostas_sugeridas.length,3);assert.deepEqual(invalid.writes,[]);
   const denied=environment(support(),{canUseIA:false});assert.equal(await bind('support',denied.deps)(),null);assert.deepEqual(denied.requests,[]);
 });
 test('provider rejection cannot create site records or apply cut/price/production suggestions; support preserves its old canned fallback', async () => {
