@@ -1,7 +1,9 @@
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { base44 } from '@/api/base44Client';
+import { base44, isHttpBackendMode } from '@/api/base44Client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { readScopedAuditLogs } from '@/components/auditoria/auditReadScope';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { 
@@ -26,42 +28,63 @@ import usePermissions from '@/components/lib/usePermissions';
 /** @param {{empresaId?: string, grupoId?: string}} props */
 export default function PainelGovernanca({ empresaId, grupoId }) {
   const [periodo, setPeriodo] = useState('hoje');
-  const { empresaAtual, grupoAtual, filterInContext } = useContextoVisual();
-  const { isAdmin, hasPermission } = usePermissions();
+  const { empresaAtual, grupoAtual, estaNoGrupo } = useContextoVisual();
+  const { isAdmin, hasPermission, user } = usePermissions();
   const groupId = grupoId || grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
-  const empresaAtivaId = empresaId || empresaAtual?.id || null;
-  const scopeKey = empresaAtivaId || groupId || 'sem-contexto';
+  const empresaAtivaId = estaNoGrupo ? null : empresaId || empresaAtual?.id || null;
+  const scopeKey = [user?.id ?? null, groupId, empresaAtivaId];
   const scope = {
     ...(groupId ? { group_id: groupId } : {}),
     ...(empresaAtivaId ? { empresa_id: empresaAtivaId } : {}),
   };
-  const contextoValido = scopeKey !== 'sem-contexto';
+  const contextoValido = Boolean(groupId && (estaNoGrupo || empresaAtivaId));
   const podeVerGovernanca = isAdmin() || hasPermission('Sistema', 'Seguranca', 'visualizar') || hasPermission('Sistema', 'Segurança', 'visualizar');
 
-  const { data: auditoriaGlobal = [] } = useQuery({
+  const podeConsultar = contextoValido && podeVerGovernanca && !isHttpBackendMode;
+  const consultaGlobal = useQuery({
     queryKey: ['auditoria-global', scopeKey],
-    queryFn: () => filterInContext('AuditoriaGlobal', {}, '-data_hora', 100),
-    enabled: contextoValido && podeVerGovernanca,
+    queryFn: () => readScopedAuditLogs((...args) => base44.entities.AuditoriaGlobal.filter(...args), scope, '-data_hora', 100),
+    enabled: podeConsultar,
   });
 
-  const { data: auditoriaAcessos = [] } = useQuery({
+  const consultaAcessos = useQuery({
     queryKey: ['auditoria-acessos', scopeKey],
-    queryFn: () => filterInContext('AuditoriaAcesso', {}, '-data_hora', 50),
-    enabled: contextoValido && podeVerGovernanca,
+    queryFn: () => readScopedAuditLogs((...args) => base44.entities.AuditoriaAcesso.filter(...args), scope, '-data_hora', 50),
+    enabled: podeConsultar,
   });
 
-  const { data: governanca } = useQuery({
+  const consultaPolitica = useQuery({
     queryKey: ['governanca-empresa', scopeKey],
     queryFn: async () => {
       const configs = await base44.entities.GovernancaEmpresa.filter(scope);
-      return configs[0];
+      if (!Array.isArray(configs)) throw new Error("Consulta de governança inválida.");
+      const scoped = configs.filter(item => item?.group_id === groupId && (item.empresa_id || null) === empresaAtivaId);
+      if (scoped.length > 1) throw new Error("Há políticas de governança duplicadas no contexto.");
+      return scoped[0] ?? null;
     },
-    enabled: contextoValido && podeVerGovernanca
+    enabled: podeConsultar,
   });
 
   if (!podeVerGovernanca) {
     return <div className="p-4 text-sm text-slate-500">Sem permissão para visualizar governanca.</div>;
   }
+
+  if (!contextoValido) return <p role="status">Selecione um grupo ou uma empresa vinculada ao grupo.</p>;
+  if (isHttpBackendMode) return <p role="status">A API ainda não disponibiliza os registros deste painel de governança.</p>;
+
+  const consultas = [consultaGlobal, consultaAcessos, consultaPolitica];
+  if (consultas.some(consulta => consulta.isError)) return (
+    <div className="space-y-2">
+      <p role="alert">Não foi possível consultar todos os dados de governança.</p>
+      <Button type="button" variant="outline" onClick={() => void Promise.all(consultas.map(consulta => consulta.refetch()))}>
+        Tentar novamente
+      </Button>
+    </div>
+  );
+  if (!consultas.every(consulta => consulta.isSuccess)) return <p role="status">Carregando dados de governança…</p>;
+  const { data: auditoriaGlobal = [] } = consultaGlobal;
+  const { data: auditoriaAcessos = [] } = consultaAcessos;
+  const { data: governanca } = consultaPolitica;
 
   // KPIs de Governança
   const loginsHoje = auditoriaAcessos.filter(a => 
@@ -83,8 +106,8 @@ export default function PainelGovernanca({ empresaId, grupoId }) {
 
   return (
     <div className="space-y-6">
-      {/* KPIs de Segurança */}
-      <div className="grid grid-cols-4 gap-4">
+      <p className="text-sm text-slate-600">Indicadores dos 100 eventos e 50 acessos mais recentes do contexto.</p>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Card className="border-green-200 bg-green-50">
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
