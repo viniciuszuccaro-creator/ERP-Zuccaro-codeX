@@ -358,12 +358,13 @@ export default function GerenciamentoAcessosCompleto() {
   const podeEditarPerfil = isAdmin() || hasPermission('Sistema', ['Controle de Acesso'], 'editar');
   const podeExcluirPerfil = isAdmin() || hasPermission('Sistema', ['Controle de Acesso'], 'excluir');
 
-  const grupoAtivoId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || (() => {
-    try { return localStorage.getItem('group_atual_id'); } catch { return null; }
-  })();
-  const empresaAtivaId = contexto === 'grupo' ? null : empresaAtual?.id;
-  const scopeKey = empresaAtivaId || grupoAtivoId || 'sem-contexto';
-  const contextoValido = scopeKey !== 'sem-contexto';
+  const empresaAtivaId = contexto === 'empresa' ? empresaAtual?.id : null;
+  const grupoAtivoId = contexto === 'grupo'
+    ? grupoAtual?.id
+    : (empresaAtual?.group_id || empresaAtual?.grupo_id || grupoAtual?.id);
+  const contextoValido = Boolean(user?.id && grupoAtivoId
+    && (contexto === 'grupo' || (contexto === 'empresa' && empresaAtivaId)));
+  const scopeKey = (contexto === 'grupo' ? grupoAtivoId : empresaAtivaId) || 'sem-contexto';
   const perfilContextKey = JSON.stringify([user?.id, contexto, grupoAtivoId, empresaAtivaId]);
   const perfilDialogOpen = contextoValido && perfilDialogContext === perfilContextKey;
   const permissoesGranularesOpen = contextoValido && permissoesGranularesContext === perfilContextKey;
@@ -439,13 +440,13 @@ export default function GerenciamentoAcessosCompleto() {
 
   // Queries
   const { data: perfis = [], isLoading: loadingPerfis } = useQuery({
-    queryKey: ['perfis-acesso', scopeKey],
+    queryKey: ['perfis-acesso', scopeKey, perfilContextKey],
     queryFn: () => filterInContext('PerfilAcesso', {}, '-updated_date', 500),
     enabled: contextoValido,
   });
 
   const { data: usuarios = [], isLoading: loadingUsuarios } = useQuery({
-    queryKey: ['usuarios', scopeKey],
+    queryKey: ['usuarios', scopeKey, perfilContextKey],
     queryFn: async () => {
       const rows = await base44.entities.User.list();
       return rows.filter(usuarioNoEscopo);
@@ -454,19 +455,19 @@ export default function GerenciamentoAcessosCompleto() {
   });
 
   const { data: empresas = [] } = useQuery({
-    queryKey: ['empresas-acesso', scopeKey],
+    queryKey: ['empresas-acesso', scopeKey, perfilContextKey],
     queryFn: () => filterInContext('Empresa', {}, 'nome_fantasia', 500),
     enabled: contextoValido,
   });
 
   const { data: permissoesEmpresa = [] } = useQuery({
-    queryKey: ['permissoes-empresa', scopeKey],
+    queryKey: ['permissoes-empresa', scopeKey, perfilContextKey],
     queryFn: () => filterInContext('PermissaoEmpresaModulo', {}, '-updated_date', 500),
     enabled: contextoValido,
   });
 
   const { data: auditoriaAcessos = [] } = useQuery({
-    queryKey: ['auditoria-acessos', scopeKey],
+    queryKey: ['auditoria-acessos', scopeKey, perfilContextKey],
     queryFn: () => filterInContext('AuditoriaAcesso', {}, '-created_date', 100),
     enabled: contextoValido,
   });
@@ -492,6 +493,9 @@ export default function GerenciamentoAcessosCompleto() {
       });
       if (bloqueio) throw new Error(bloqueio.mensagem);
       const perfilAnterior = perfilId ? perfis.find((perfil) => perfil.id === perfilId) : null;
+      if (perfilId && !perfilAnterior) {
+        throw new Error("O perfil não está disponível no contexto ativo.");
+      }
       data = {
         ...data,
         id: undefined,
@@ -570,7 +574,8 @@ export default function GerenciamentoAcessosCompleto() {
     mutationFn: async (id) => {
       const bloqueio = buildPerfilDeleteBlock({ contexto, contextoValido, podeExcluirPerfil, perfilId: id });
       if (bloqueio) throw new Error(bloqueio.mensagem);
-      const perfil = perfis.find((p) => p.id === id) || null;
+      const perfil = perfis.find((p) => p.id === id);
+      if (!perfil) throw new Error("O perfil não está disponível no contexto ativo.");
       const deleted = await deleteInContext('PerfilAcesso', id);
       return { deleted, perfil, id };
     },
