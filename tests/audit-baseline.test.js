@@ -251,6 +251,10 @@ test('integration status enforces scope, RBAC and credential-free results', asyn
   assert.match(buttonsSource, /updateInContext\('ConfiguracaoSistema', existentes\[0\]\.id, payload\)/);
   assert.doesNotMatch(buttonsSource, /\.\.\.existentes\[0\]|description: error\.message/);
   assert.match(statusSource, /summarizeIntegrationStatus/);
+  assert.match(statusSource, /JSON.stringify\(\[user\?\.id, groupId, empresaId, podeExecutarIntegracoes\]\)/);
+  assert.match(statusSource, /<StatusIntegracoesNoContexto key=\{scopeKey\}/);
+  assert.match(statusSource, /if \(!continuaNoContexto\(\)\) return;\s*const statusSeguro/);
+  assert.doesNotMatch(statusSource, /conectado: configurado/);
   assert.match(statusSource, /setStatusNFe\(null\)[\s\S]*?setStatusBoleto\(null\)[\s\S]*?setStatusWhatsApp\(null\)/);
   assert.match(statusSource, /className="w-full h-full space-y-6"/);
 

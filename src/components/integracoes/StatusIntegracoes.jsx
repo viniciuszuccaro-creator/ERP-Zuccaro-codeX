@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -42,6 +41,14 @@ const summarizeIntegrationStatus = (resultado = {}) => {
 };
 
 export default function StatusIntegracoes({ empresaId, groupId }) {
+  const { user } = useUser();
+  const { isAdmin, hasPermission } = usePermissions();
+  const podeExecutarIntegracoes = isAdmin() || hasPermission('Sistema', 'Integracoes', 'executar') || hasPermission('Sistema', 'Integrações', 'executar');
+  const scopeKey = JSON.stringify([user?.id, groupId, empresaId, podeExecutarIntegracoes]);
+  return <StatusIntegracoesNoContexto key={scopeKey} empresaId={empresaId} groupId={groupId} podeExecutarIntegracoes={podeExecutarIntegracoes} />;
+}
+
+function StatusIntegracoesNoContexto({ empresaId, groupId, podeExecutarIntegracoes }) {
   const [verificandoNFe, setVerificandoNFe] = useState(false);
   const [verificandoBoleto, setVerificandoBoleto] = useState(false);
   const [verificandoWhatsApp, setVerificandoWhatsApp] = useState(false);
@@ -51,11 +58,18 @@ export default function StatusIntegracoes({ empresaId, groupId }) {
   const [statusWhatsApp, setStatusWhatsApp] = useState(null);
   const { filterInContext, createInContext } = useContextoVisual();
   const { user } = useUser();
-  const { isAdmin, hasPermission } = usePermissions();
   const scopeId = empresaId || groupId || null;
   const scope = empresaId ? { empresa_id: empresaId, group_id: groupId || null } : groupId ? { group_id: groupId } : {};
-  const contextoValido = !!groupId;
-  const podeExecutarIntegracoes = isAdmin() || hasPermission('Sistema', 'Integracoes', 'executar') || hasPermission('Sistema', 'Integrações', 'executar');
+  const contextoValido = Boolean(user?.id && groupId);
+  const ativo = React.useRef(false);
+  const verificacoes = React.useRef(new Map());
+  React.useLayoutEffect(() => {
+    ativo.current = true;
+    return () => {
+      ativo.current = false;
+      verificacoes.current.clear();
+    };
+  }, []);
 
   const auditStatus = async ({ acao, integracao, sucesso, operacao = null, configurado = null, conectado = null }) => {
     try {
@@ -85,69 +99,45 @@ export default function StatusIntegracoes({ empresaId, groupId }) {
     const rows = await filterInContext('ConfiguracaoSistema', { chave, ...scope }, undefined, 1);
     const cfg = rows?.[0]?.[key];
     const configurado = !!(cfg?.ativo || cfg?.api_key || cfg?.api_url || cfg?.provedor);
-    return summarizeIntegrationStatus({ configurado, conectado: configurado, integracao: { provedor: cfg?.provedor || null } });
+    return summarizeIntegrationStatus({ configurado, conectado: false, integracao: { provedor: cfg?.provedor || null } });
   };
 
-  const podeVerificar = async (integracao, setStatus) => {
-    if (contextoValido && podeExecutarIntegracoes) return true;
-    setStatus(summarizeIntegrationStatus({ erro: true }));
-    await auditStatus({ acao: contextoValido ? 'Bloqueio por permissão' : 'Bloqueio sem contexto', integracao, sucesso: false });
-    return false;
-  };
+  const verificar = async (integracao, consultarEmpresa, setStatus, setVerificando) => {
+    if (!ativo.current || verificacoes.current.has(integracao)) return;
+    if (!contextoValido || !podeExecutarIntegracoes) {
+      setStatus(summarizeIntegrationStatus({ erro: true }));
+      await auditStatus({ acao: contextoValido ? 'Bloqueio por permissão' : 'Bloqueio sem contexto', integracao, sucesso: false });
+      return;
+    }
 
-  // Verificar NFe
-  const handleVerificarNFe = async () => {
-    if (!await podeVerificar('nfe', setStatusNFe)) return;
-    setVerificandoNFe(true);
+    const operacao = Symbol();
+    verificacoes.current.set(integracao, operacao);
+    const continuaNoContexto = () => ativo.current && verificacoes.current.get(integracao) === operacao;
+    setVerificando(true);
     try {
-      const resultado = empresaId ? await integracaoNFe.verificarConfiguracao(empresaId, groupId) : await verificarConfigLocal('integracao_nfe');
+      const resultado = empresaId
+        ? await consultarEmpresa(empresaId, groupId)
+        : await verificarConfigLocal(`integracao_${integracao === 'boleto' ? 'boletos' : integracao}`);
+      if (!continuaNoContexto()) return;
       const statusSeguro = summarizeIntegrationStatus(resultado);
-      setStatusNFe(statusSeguro);
-      await auditStatus({ acao: 'Verificacao', integracao: 'nfe', sucesso: true, configurado: statusSeguro.configurado });
+      setStatus(statusSeguro);
+      await auditStatus({ acao: 'Verificacao', integracao, sucesso: true, configurado: statusSeguro.configurado, conectado: statusSeguro.conectado });
     } catch (error) {
-      console.warn('[StatusIntegracoes] Falha ao verificar NFe:', error);
-      setStatusNFe(summarizeIntegrationStatus({ erro: true }));
-      await auditStatus({ acao: 'Erro na verificacao', integracao: 'nfe', sucesso: false });
+      if (!continuaNoContexto()) return;
+      console.warn('[StatusIntegracoes] Falha ao verificar integração:', error);
+      setStatus(summarizeIntegrationStatus({ erro: true }));
+      await auditStatus({ acao: 'Erro na verificacao', integracao, sucesso: false });
     } finally {
-      setVerificandoNFe(false);
+      if (continuaNoContexto()) {
+        verificacoes.current.delete(integracao);
+        setVerificando(false);
+      }
     }
   };
 
-  // Verificar Boletos
-  const handleVerificarBoleto = async () => {
-    if (!await podeVerificar('boleto', setStatusBoleto)) return;
-    setVerificandoBoleto(true);
-    try {
-      const resultado = empresaId ? await integracaoBoletos.verificarConfiguracao(empresaId, groupId) : await verificarConfigLocal('integracao_boletos');
-      const statusSeguro = summarizeIntegrationStatus(resultado);
-      setStatusBoleto(statusSeguro);
-      await auditStatus({ acao: 'Verificacao', integracao: 'boleto', sucesso: true, configurado: statusSeguro.configurado });
-    } catch (error) {
-      console.warn('[StatusIntegracoes] Falha ao verificar boleto:', error);
-      setStatusBoleto(summarizeIntegrationStatus({ erro: true }));
-      await auditStatus({ acao: 'Erro na verificacao', integracao: 'boleto', sucesso: false });
-    } finally {
-      setVerificandoBoleto(false);
-    }
-  };
-
-  // Verificar WhatsApp
-  const handleVerificarWhatsApp = async () => {
-    if (!await podeVerificar('whatsapp', setStatusWhatsApp)) return;
-    setVerificandoWhatsApp(true);
-    try {
-      const resultado = empresaId ? await integracaoWhatsApp.verificarConexao(empresaId, groupId) : await verificarConfigLocal('integracao_whatsapp');
-      const statusSeguro = summarizeIntegrationStatus(resultado);
-      setStatusWhatsApp(statusSeguro);
-      await auditStatus({ acao: 'Verificacao', integracao: 'whatsapp', sucesso: true, conectado: statusSeguro.conectado });
-    } catch (error) {
-      console.warn('[StatusIntegracoes] Falha ao verificar WhatsApp:', error);
-      setStatusWhatsApp(summarizeIntegrationStatus({ erro: true }));
-      await auditStatus({ acao: 'Erro na verificacao', integracao: 'whatsapp', sucesso: false });
-    } finally {
-      setVerificandoWhatsApp(false);
-    }
-  };
+  const handleVerificarNFe = () => verificar('nfe', (empresa, grupo) => integracaoNFe.verificarConfiguracao(empresa, grupo), setStatusNFe, setVerificandoNFe);
+  const handleVerificarBoleto = () => verificar('boleto', (empresa, grupo) => integracaoBoletos.verificarConfiguracao(empresa, grupo), setStatusBoleto, setVerificandoBoleto);
+  const handleVerificarWhatsApp = () => verificar('whatsapp', (empresa, grupo) => integracaoWhatsApp.verificarConexao(empresa, grupo), setStatusWhatsApp, setVerificandoWhatsApp);
 
   useEffect(() => {
     setStatusNFe(null);
