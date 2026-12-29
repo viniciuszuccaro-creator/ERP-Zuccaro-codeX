@@ -126,3 +126,14 @@ test('Gestão de Acessos separates the legacy caches and remounts the editor by 
   assert.match(users, /Boolean\(user\?\.id && escopoValido && !carregandoContexto\)/);
   assert.match(users, /podeConsultar && !usersError \? usuarios : \[\]/);
 });
+
+
+test('Histórico de acesso observa a consulta somente enquanto está aberto', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const source = await readFile(new URL('../src/components/administracao-sistema/gestao-acessos/AccessMembershipHistory.jsx', import.meta.url), 'utf8');
+  assert.match(source, /open && <AccessMembershipHistoryContent/);
+  assert.match(source, /function AccessMembershipHistoryContent[\s\S]*?const history = useQuery/);
+  assert.match(source, /readAccessMembershipHistory\(\{ id, groupId, empresaId, actorId, signal \}\)/);
+  assert.match(source, /gcTime: 0/);
+  assert.match(source, /history.isSuccess && history.isFetchedAfterMount/);
+});

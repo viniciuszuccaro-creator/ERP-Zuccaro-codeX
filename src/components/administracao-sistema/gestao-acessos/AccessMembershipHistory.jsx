@@ -5,20 +5,28 @@ import { readAccessMembershipHistory } from "@/api/accessMembershipHttp";
 
 export default function AccessMembershipHistory({ id, version, groupId, empresaId, actorId }) {
   const [open, setOpen] = useState(false);
+  return (
+    <details className="mt-2" onToggle={(event) => setOpen(event.currentTarget.open)}>
+      <summary className="min-h-11 cursor-pointer py-3 font-medium">Histórico de acesso</summary>
+      {open && <AccessMembershipHistoryContent {...{ id, version, groupId, empresaId, actorId }} />}
+    </details>
+  );
+}
+
+function AccessMembershipHistoryContent({ id, version, groupId, empresaId, actorId }) {
   const history = useQuery({
     queryKey: ["historico-vinculo-http", groupId, empresaId, actorId, id, version],
     queryFn: ({ signal }) => readAccessMembershipHistory({ id, groupId, empresaId, actorId, signal }),
-    enabled: open,
+    refetchOnMount: "always",
     refetchInterval: 30_000,
     gcTime: 0,
     retry: false,
   });
 
   return (
-    <details className="mt-2" onToggle={(event) => setOpen(event.currentTarget.open)}>
-      <summary className="min-h-11 cursor-pointer py-3 font-medium">Histórico de acesso</summary>
-      {open && history.isLoading && <p role="status">Carregando histórico…</p>}
-      {open && history.isError && (
+    <>
+      {(history.isLoading || (history.isFetching && !history.isFetchedAfterMount)) && <p role="status">Carregando histórico…</p>}
+      {history.isError && (
         <div className="flex flex-wrap items-center gap-3">
           <p role="alert">Não foi possível consultar o histórico neste contexto.</p>
           <Button type="button" variant="outline" className="min-h-11" disabled={history.isFetching} onClick={() => void history.refetch()}>
@@ -26,7 +34,7 @@ export default function AccessMembershipHistory({ id, version, groupId, empresaI
           </Button>
         </div>
       )}
-      {open && history.isSuccess && (
+      {history.isSuccess && history.isFetchedAfterMount && (
         <>
           {!history.data.data.length && <p role="status">Nenhuma alteração registrada neste contexto.</p>}
           <ul className="space-y-2">
@@ -44,6 +52,6 @@ export default function AccessMembershipHistory({ id, version, groupId, empresaI
           {history.data.meta.hasMore && <p>Exibindo as 50 alterações mais recentes.</p>}
         </>
       )}
-    </details>
+    </>
   );
 }
