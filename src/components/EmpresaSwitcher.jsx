@@ -15,6 +15,7 @@ import { Building2, Users, ChevronDown } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import useContextoGrupoEmpresa from "@/components/lib/useContextoGrupoEmpresa";
+import { normalizeCadastroSearch } from "@/components/cadastros/cadastrosSearchFilter";
 
 /**
  * Componente seletor de contexto: GRUPO ou EMPRESA
@@ -109,17 +110,15 @@ export default function EmpresaSwitcher() {
     enabled: !!user,
   });
 
-   // Filtro e ordenação local de empresas (UX)
-   const empresasListadas = (isHttpBackendMode && !httpBound ? [] : empresasDisponiveis || [])
-     .filter((e) => {
-       if (!termo) return true;
-       const t = termo.toLowerCase();
-       return (
-         (e.nome_fantasia || e.razao_social || "").toLowerCase().includes(t) ||
-         (e.cnpj || "").toLowerCase().includes(t)
-       );
-     })
-     .sort((a, b) => (a.nome_fantasia || a.razao_social || "").localeCompare(b.nome_fantasia || b.razao_social || ""));
+  const termoNormalizado = normalizeCadastroSearch(termo);
+  const empresasListadas = (isHttpBackendMode && !httpBound ? [] : empresasDisponiveis || [])
+    .filter((empresa) => empresa?.id && (
+      !termoNormalizado
+      || normalizeCadastroSearch(empresa.nome_fantasia || empresa.razao_social).includes(termoNormalizado)
+      || normalizeCadastroSearch(empresa.cnpj).includes(termoNormalizado)
+    ))
+    .sort((a, b) => String(a.nome_fantasia || a.razao_social || "")
+      .localeCompare(String(b.nome_fantasia || b.razao_social || ""), 'pt-BR'));
 
    if (isLoading || !user) {
     return (

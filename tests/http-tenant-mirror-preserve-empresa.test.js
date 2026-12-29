@@ -132,6 +132,7 @@ test('EmpresaSwitcher renderiza o nome do Grupo sem prefixo e preserva IDs', asy
         let contents;
         if (a.path.endsWith('useContextoGrupoEmpresa')) contents = 'export default()=>globalThis.__switcherRender;';
         else if (a.path === '@tanstack/react-query') contents = "export const useQuery=options=>{globalThis.__switcherQueries.push(options);return {data:options.queryKey[0]==='grupos-usuario'?[globalThis.__switcherRender.grupoAtual]:[]};};";
+        else if (a.path.endsWith('cadastrosSearchFilter')) contents = 'export const normalizeCadastroSearch = value => String(value ?? "").toLowerCase();';
         else if (a.path.endsWith('base44Client')) contents = 'export const base44={},isHttpBackendMode=true;';
         else if (a.path.endsWith('erpHttpSession')) contents = 'export const readErpHttpSession=()=>globalThis.__switcherSession;';
         else contents = `import React from 'react'; const Box=({children,...p})=>React.createElement('div',{'data-scope':p['data-scope'],'data-group-id':p['data-group-id'],'data-value':p.value},children);

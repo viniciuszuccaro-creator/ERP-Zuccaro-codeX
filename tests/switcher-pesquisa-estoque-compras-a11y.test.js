@@ -180,3 +180,26 @@ test('mobile header keeps company selection and universal search available by to
   assert.match(switcher, /min-h-11 w-full sm:w-64/);
   assert.match(switcher, /--radix-select-trigger-width/);
 });
+
+test('EmpresaSwitcher searches numeric legacy CNPJ and preserves the HTTP context gate', async () => {
+  const { default: ts } = await import('typescript');
+  const { normalizeCadastroSearch } = await import('../src/components/cadastros/cadastrosSearchFilter.js');
+  const source = readFileSync('src/components/EmpresaSwitcher.jsx', 'utf8');
+  const ast = ts.createSourceFile('EmpresaSwitcher.jsx', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.JSX);
+  let filter;
+  function visit(node) {
+    if (ts.isVariableDeclaration(node) && node.name.getText(ast) === 'empresasListadas') {
+      filter = node.initializer.getText(ast);
+    }
+    ts.forEachChild(node, visit);
+  }
+  visit(ast);
+  assert.ok(filter);
+  const list = new Function('isHttpBackendMode', 'httpBound', 'empresasDisponiveis',
+    'termoNormalizado', 'normalizeCadastroSearch', `return (${filter});`);
+  const numeric = { id: 'a', nome_fantasia: 'Árvore', cnpj: 123456 };
+  const rows = [null, numeric, { id: 'b', nome_fantasia: 'Barra', cnpj: '987654' }];
+  assert.deepEqual(list(true, true, rows, '123', normalizeCadastroSearch), [numeric]);
+  assert.deepEqual(list(true, true, rows, 'arvore', normalizeCadastroSearch), [numeric]);
+  assert.deepEqual(list(true, false, rows, '123', normalizeCadastroSearch), []);
+});
