@@ -22,7 +22,7 @@ export default function HubAtendimentoFiltros({
             <Input aria-label="Buscar cliente ou assunto" placeholder="Buscar cliente, assunto…" value={buscaTexto} onChange={(e) => setBuscaTexto(e.target.value)} className="pl-9 w-full" />
           </div>
 
-          <select value={filtroStatus} onChange={(e) => setFiltroStatus(e.target.value)} className="px-3 py-2 border rounded-md text-sm bg-white">
+          <select aria-label="Filtrar conversas por status" value={filtroStatus} onChange={(e) => setFiltroStatus(e.target.value)} className="px-3 py-2 border rounded-md text-sm bg-white">
             <option value="Todas">Todos Status</option>
             <option value="Em Progresso">Em Progresso</option>
             <option value="Aguardando">Aguardando</option>
@@ -30,7 +30,7 @@ export default function HubAtendimentoFiltros({
             <option value="Resolvida">Resolvidas</option>
           </select>
 
-          <select value={filtroCanal} onChange={(e) => setFiltroCanal(e.target.value)} className="px-3 py-2 border rounded-md text-sm bg-white">
+          <select aria-label="Filtrar conversas por canal" value={filtroCanal} onChange={(e) => setFiltroCanal(e.target.value)} className="px-3 py-2 border rounded-md text-sm bg-white">
             <option value="Todos">Todos Canais</option>
             <option value="WhatsApp">WhatsApp</option>
             <option value="Instagram">Instagram</option>
@@ -42,7 +42,7 @@ export default function HubAtendimentoFiltros({
             <option value="SMS">SMS</option>
           </select>
 
-          <select value={filtroPrioridade} onChange={(e) => setFiltroPrioridade(e.target.value)} className="px-3 py-2 border rounded-md text-sm bg-white">
+          <select aria-label="Filtrar conversas por prioridade" value={filtroPrioridade} onChange={(e) => setFiltroPrioridade(e.target.value)} className="px-3 py-2 border rounded-md text-sm bg-white">
             <option value="Todas">Todas Prioridades</option>
             <option value="Urgente">🔴 Urgente</option>
             <option value="Alta">🟠 Alta</option>

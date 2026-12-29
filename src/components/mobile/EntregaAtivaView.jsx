@@ -84,7 +84,7 @@ export default function EntregaAtivaView({
           <summary className="p-4 cursor-pointer font-medium text-sm">🔁 Logística Reversa</summary>
           <div className="p-4 pt-0 space-y-3">
             <label className="text-xs text-slate-600">Motivo</label>
-            <select className="w-full border rounded p-2" value={reversaMotivo} onChange={(e) => setReversaMotivo(e.target.value)} disabled={!podeEditarEntrega}>
+            <select aria-label="Motivo da devolução" className="w-full border rounded p-2" value={reversaMotivo} onChange={(e) => setReversaMotivo(e.target.value)} disabled={!podeEditarEntrega}>
               <option value="Recusa Total">Recusa Total</option>
               <option value="Recusa Parcial">Recusa Parcial</option>
               <option value="Avaria">Avaria</option>

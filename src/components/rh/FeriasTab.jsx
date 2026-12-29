@@ -157,7 +157,7 @@ export default function FeriasTab() {
           <Input aria-label="Buscar colaborador" placeholder="Buscar colaborador…" value={search} onChange={e => setSearch(e.target.value)} className="pl-9 h-9" />
         </div>
         <Select value={filtroStatus || undefined} onValueChange={setFiltroStatus}>
-          <SelectTrigger className="w-36 h-9"><SelectValue /></SelectTrigger>
+          <SelectTrigger aria-label="Filtrar férias por status" className="w-36 h-9"><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value="todos">Todos</SelectItem>
             <SelectItem value="Solicitada">Solicitadas</SelectItem>

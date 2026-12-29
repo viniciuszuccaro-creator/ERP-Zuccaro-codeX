@@ -183,9 +183,11 @@ export default function PerfilFormModal({
               </Select>
             </div>
             <div>
-              <Label className="text-xs">Status</Label>
+              <Label className="text-xs" htmlFor={`${fieldPrefix}-ativo`}>Status</Label>
               <div className="flex items-center gap-2 mt-2">
                 <Switch
+                  id={`${fieldPrefix}-ativo`}
+                  aria-label="Perfil ativo"
                   checked={formPerfil.ativo}
                   disabled={!canManage}
                   onCheckedChange={(v) =>

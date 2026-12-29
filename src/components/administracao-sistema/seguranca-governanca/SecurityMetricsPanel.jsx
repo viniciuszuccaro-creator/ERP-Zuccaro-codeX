@@ -221,7 +221,7 @@ export default function SecurityMetricsPanel() {
       </div>
 
       <Tabs defaultValue="alertas" className="flex-1 flex flex-col min-h-0">
-        <TabsList className="h-8 w-fit">
+        <TabsList aria-label="Indicadores de segurança" className="h-8 w-fit">
           <TabsTrigger value="alertas" className="text-xs gap-1">
             <AlertTriangle className="w-3 h-3" />
             Alertas {alerts.length > 0 && <Badge className="ml-1 bg-red-500 text-white text-xs px-1">{alerts.length}</Badge>}

@@ -18,14 +18,14 @@ export default function OPTabGeral({
           <Input id={`${fieldPrefix}-numero-op`} value={formData.numero_op} onChange={(e) => setFormData({ ...formData, numero_op: e.target.value })} placeholder="OP-2025-001" required />
         </div>
         <div>
-          <Label>Tipo de Produção *</Label>
-          <select value={formData.tipo_producao} onChange={(e) => setFormData({ ...formData, tipo_producao: e.target.value })} className="w-full px-3 py-2 border rounded-lg">
+          <Label htmlFor={`${fieldPrefix}-tipo`}>Tipo de Produção *</Label>
+          <select aria-label="Tipo de Produção" id={`${fieldPrefix}-tipo`} value={formData.tipo_producao} onChange={(e) => setFormData({ ...formData, tipo_producao: e.target.value })} className="w-full px-3 py-2 border rounded-lg">
             <option>Armado Padrão</option><option>Corte e Dobra</option><option>Produção Sob Medida</option><option>Misto</option>
           </select>
         </div>
         <div>
-          <Label>Pedido Origem</Label>
-          <select value={formData.pedido_id}
+          <Label htmlFor={`${fieldPrefix}-pedido`}>Pedido Origem</Label>
+          <select aria-label="Pedido Origem" id={`${fieldPrefix}-pedido`} value={formData.pedido_id}
             onChange={(e) => {
               const pedido = pedidos.find(p => p.id === e.target.value);
               setFormData({ ...formData, pedido_id: e.target.value, numero_pedido: pedido?.numero_pedido, cliente_id: pedido?.cliente_id, cliente_nome: pedido?.cliente_nome });
@@ -40,8 +40,8 @@ export default function OPTabGeral({
           <Input id={`${fieldPrefix}-cliente`} value={formData.cliente_nome} onChange={(e) => setFormData({ ...formData, cliente_nome: e.target.value })} placeholder="Nome do cliente" />
         </div>
         <div>
-          <Label>Empresa Produção</Label>
-          <select value={formData.empresa_id} onChange={(e) => setFormData({ ...formData, empresa_id: e.target.value })} className="w-full px-3 py-2 border rounded-lg">
+          <Label htmlFor={`${fieldPrefix}-empresa`}>Empresa Produção</Label>
+          <select aria-label="Empresa Produção" id={`${fieldPrefix}-empresa`} value={formData.empresa_id} onChange={(e) => setFormData({ ...formData, empresa_id: e.target.value })} className="w-full px-3 py-2 border rounded-lg">
             <option value="">Selecione...</option>
             {empresas.map(emp => <option key={emp.id} value={emp.id}>{emp.nome_fantasia || emp.razao_social}</option>)}
           </select>
@@ -51,14 +51,14 @@ export default function OPTabGeral({
           <Input id={`${fieldPrefix}-peso-total-kg`} type="number" value={formData.peso_total_kg} onChange={(e) => setFormData({ ...formData, peso_total_kg: parseFloat(e.target.value) })} />
         </div>
         <div>
-          <Label>Prioridade</Label>
-          <select value={formData.prioridade} onChange={(e) => setFormData({ ...formData, prioridade: e.target.value })} className="w-full px-3 py-2 border rounded-lg">
+          <Label htmlFor={`${fieldPrefix}-prioridade`}>Prioridade</Label>
+          <select aria-label="Prioridade" id={`${fieldPrefix}-prioridade`} value={formData.prioridade} onChange={(e) => setFormData({ ...formData, prioridade: e.target.value })} className="w-full px-3 py-2 border rounded-lg">
             <option>Baixa</option><option>Normal</option><option>Alta</option><option>Urgente</option>
           </select>
         </div>
         <div>
-          <Label>Status</Label>
-          <select value={formData.status} onChange={(e) => setFormData({ ...formData, status: e.target.value })} className="w-full px-3 py-2 border rounded-lg">
+          <Label htmlFor={`${fieldPrefix}-status`}>Status</Label>
+          <select aria-label="Status" id={`${fieldPrefix}-status`} value={formData.status} onChange={(e) => setFormData({ ...formData, status: e.target.value })} className="w-full px-3 py-2 border rounded-lg">
             <option>Planejada</option><option>Aguardando Matéria-Prima</option><option>Em Corte</option><option>Em Dobra</option><option>Em Montagem</option><option>Inspeção</option><option>Pronto para Expedição</option><option>Concluída</option>
           </select>
         </div>

@@ -73,7 +73,7 @@ export default function OrdensProducaoListagem() {
           <Input className="pl-9" aria-label="Buscar ordem de produção" placeholder="Buscar OP…" value={search} onChange={e => setSearch(e.target.value)} />
         </div>
         <Select value={filtroStatus || undefined} onValueChange={setFiltroStatus}>
-          <SelectTrigger className="w-44"><SelectValue /></SelectTrigger>
+          <SelectTrigger aria-label="Filtrar ordens por status" className="w-44"><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value="todos">Todos status</SelectItem>
             {Object.keys(STATUS_COLORS).map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
