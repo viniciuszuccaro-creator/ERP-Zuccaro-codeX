@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -19,14 +19,25 @@ import { FileText, Sparkles, AlertCircle, Loader2 } from "lucide-react";
  * V21.1.2 - WINDOW MODE READY - Preparado para integração REAL com Azure OpenAI
  */
 export default function IALeituraProjeto({ configuracao, windowMode = false }) {
-  const { toast } = useToast();
   const { user } = useUser();
-  const { empresaAtual, grupoAtual, createInContext } = useContextoVisual();
+  const contexto = useContextoVisual();
   const { isAdmin, hasPermission } = usePermissions();
-  const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || user?.grupo_atual_id || user?.grupo_padrao_id || null;
-  const empresaId = empresaAtual?.id || null;
-  const contextoValido = Boolean(groupId);
+  const { groupId, empresaId } = contexto.contextoCanonico;
+  const contextoValido = Boolean(user?.id && contexto.contextoValido && !contexto.isLoading);
   const podeProcessar = isAdmin() || hasPermission("Sistema", "Integracoes", "executar");
+  const scopeKey = JSON.stringify([user?.id, groupId, empresaId, contextoValido, podeProcessar]);
+  return <LeituraProjetoNoContexto key={scopeKey} {...{ configuracao, windowMode, user, contexto, groupId, empresaId, contextoValido, podeProcessar }} />;
+}
+
+function LeituraProjetoNoContexto({ configuracao, windowMode, user, contexto, groupId, empresaId, contextoValido, podeProcessar }) {
+  const { toast } = useToast();
+  const { createInContext } = contexto;
+  const ativo = React.useRef(false);
+  const emProcessamento = React.useRef(false);
+  React.useLayoutEffect(() => {
+    ativo.current = true;
+    return () => { ativo.current = false; };
+  }, []);
 
   const auditarLeituraProjeto = async (acao, descricao, dadosNovos = null) => {
     try {
@@ -52,11 +63,6 @@ export default function IALeituraProjeto({ configuracao, windowMode = false }) {
   const [processando, setProcessando] = useState(false);
   const [resultado, setResultado] = useState(null);
   const [modoLeitura, setModoLeitura] = useState('leitura_mista');
-  useEffect(() => {
-    setArquivo(null);
-    setResultado(null);
-  }, [groupId, empresaId]);
-
   const resumoArquivo = () => ({
     tipo_arquivo: arquivo?.type || arquivo?.name?.split('.').pop()?.toLowerCase() || 'desconhecido',
     tamanho_mb: arquivo?.size ? Number((arquivo.size / 1024 / 1024).toFixed(2)) : null,
@@ -64,6 +70,7 @@ export default function IALeituraProjeto({ configuracao, windowMode = false }) {
   });
 
   const processarArquivo = async () => {
+    if (!ativo.current || emProcessamento.current) return;
     if (!arquivo) {
       toast({
         title: "⚠️ Selecione um arquivo",
@@ -85,6 +92,7 @@ export default function IALeituraProjeto({ configuracao, windowMode = false }) {
       return;
     }
 
+    emProcessamento.current = true;
     setProcessando(true);
     setResultado(null);
 
@@ -99,6 +107,7 @@ export default function IALeituraProjeto({ configuracao, windowMode = false }) {
         await processarSimulado();
       }
     } catch (error) {
+      if (!ativo.current) return;
       console.warn("Falha tecnica ao processar projeto com IA:", error);
       await auditarLeituraProjeto('Erro ao Processar Projeto com IA', 'A leitura de projeto falhou por erro tecnico.', {
         ...resumoArquivo(),
@@ -110,12 +119,14 @@ export default function IALeituraProjeto({ configuracao, windowMode = false }) {
         variant: "destructive"
       });
     } finally {
-      setProcessando(false);
+      emProcessamento.current = false;
+      if (ativo.current) setProcessando(false);
     }
   };
 
   const processarComIAReal = async () => {
     const { file_url } = await base44.integrations.Core.UploadFile({ file: arquivo });
+    if (!ativo.current) return;
     if (!file_url) throw new Error('InvalidUploadResponse');
 
     const promptIA = `
@@ -133,6 +144,7 @@ Forneça as dimensões em milímetros (mm) e espaçamento de estribos em centím
       response_json_schema: PROJECT_READING_SCHEMA
     });
 
+    if (!ativo.current) return;
     const respostaNormalizada = normalizeProjectReadingResponse(resposta);
     const totalConfianca = respostaNormalizada.elementos_identificados.reduce((sum, el) => sum + el.confianca, 0);
     const confiancaGeral = respostaNormalizada.elementos_identificados.length > 0
@@ -152,6 +164,7 @@ Forneça as dimensões em milímetros (mm) e espaçamento de estribos em centím
       confianca_geral: Number(confiancaGeral.toFixed(2))
     });
 
+    if (!ativo.current) return;
     toast({
       title: "✅ Sucesso na leitura com IA!",
       description: `${respostaNormalizada.elementos_identificados.length} elementos identificados pela IA!`,
@@ -160,8 +173,6 @@ Forneça as dimensões em milímetros (mm) e espaçamento de estribos em centím
   };
 
   const processarSimulado = async () => {
-    await new Promise(resolve => setTimeout(resolve, 3000));
-
     const resultadoSimulado = createSimulatedProjectReading();
     const elementosIdentificados = resultadoSimulado.elementos_identificados;
     const confiancaGeral = resultadoSimulado.confianca_geral;
@@ -174,6 +185,7 @@ Forneça as dimensões em milímetros (mm) e espaçamento de estribos em centím
       confianca_geral: Number(confiancaGeral.toFixed(2))
     });
 
+    if (!ativo.current) return;
     toast({
       title: "✨ Projeto processado com IA (simulação)!",
       description: `${elementosIdentificados.length} elementos detectados. Confiança média: ${confiancaGeral.toFixed(0)}%`
@@ -181,6 +193,7 @@ Forneça as dimensões em milímetros (mm) e espaçamento de estribos em centím
   };
 
   const handleUpload = (e) => {
+    if (!ativo.current || emProcessamento.current || !contextoValido || !podeProcessar) return;
     const file = e.target.files[0];
     if (!file) return;
 
@@ -245,7 +258,7 @@ Forneça as dimensões em milímetros (mm) e espaçamento de estribos em centím
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             <div>
               <Label htmlFor="modoLeitura">Modo de Leitura</Label>
-              <Select value={modoLeitura} onValueChange={setModoLeitura} disabled={!contextoValido || !podeProcessar}>
+              <Select value={modoLeitura} onValueChange={setModoLeitura} disabled={processando || !contextoValido || !podeProcessar}>
                 <SelectTrigger id="modoLeitura">
                   <SelectValue placeholder="Selecione o modo de leitura" />
                 </SelectTrigger>
@@ -264,7 +277,7 @@ Forneça as dimensões em milímetros (mm) e espaçamento de estribos em centím
                 type="file"
                 accept=".pdf,.dwg,.dxf,.png,.jpg,.jpeg"
                 onChange={handleUpload}
-                disabled={!contextoValido || !podeProcessar}
+                disabled={processando || !contextoValido || !podeProcessar}
                 data-permission="Sistema.Integracoes.executar"
                 data-context-required="group"
               />

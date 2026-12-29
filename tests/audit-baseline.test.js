@@ -366,7 +366,10 @@ test('project reading and logistics AI enforce scoped execution with safe audits
   const leituraData = await readFile(new URL('../src/components/integracoes/iaLeituraProjetoData.js', import.meta.url), 'utf8');
   const previsao = await readFile(new URL('../src/components/integracoes/IAPrevisaoLogistica.jsx', import.meta.url), 'utf8');
 
-  assert.match(leitura, /const contextoValido = Boolean\(groupId\)/);
+  assert.match(leitura, /Boolean\(user\?\.id && contexto.contextoValido && !contexto.isLoading\)/);
+  assert.match(leitura, /<LeituraProjetoNoContexto key=\{scopeKey\}/);
+  assert.match(leitura, /UploadFile\([^\n]+\);\s*if \(!ativo.current\) return/);
+  assert.match(leitura, /if \(!ativo.current\) return;\s*const respostaNormalizada/);
   assert.match(leitura, /hasPermission\("Sistema", "Integracoes", "executar"\)/);
   assert.equal((leitura.match(/data-permission="Sistema\.Integracoes\.executar"/g) || []).length, 2);
   assert.match(leitura, /sucesso: !\/\^\(Bloqueio\|Erro\)\//);
