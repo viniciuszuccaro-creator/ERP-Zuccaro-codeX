@@ -119,3 +119,15 @@ export const validateSecurityConfig = (data) => {
   if (data.tentativas_login_max < 3) issues.push('Tentativas maximas de login deve ser no minimo 3.');
   return issues;
 };
+
+/** Compara a revisão carregada com a política relida imediatamente antes da gravação. */
+export function mesmaRevisaoSeguranca(carregada, atual) {
+  if ((carregada?.id || null) !== (atual?.id || null)) return false;
+  if (!atual?.id) return true;
+  if (carregada.updated_date !== atual.updated_date) return false;
+  const snapshot = (value) => {
+    const normalizado = normalizeSecurityConfig(value);
+    return Object.keys(DEFAULT_SECURITY_CONFIG).map(campo => normalizado[campo]);
+  };
+  return JSON.stringify(snapshot(carregada)) === JSON.stringify(snapshot(atual));
+}
