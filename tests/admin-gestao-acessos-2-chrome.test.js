@@ -50,6 +50,7 @@ test('gestao-acessos parte 2 renderiza em Chrome real', async () => {
         });
         save(companyA);
         let attemptsInCompanyB = 0;
+        let attemptsInCompanyA = 0;
         window.fetch = async (url, options) => {
           if (!String(url).endsWith('/api/v1/ia/revisao-acessos')) return originalFetch(url, options);
           const headers = new Headers(options.headers);
@@ -59,6 +60,17 @@ test('gestao-acessos parte 2 renderiza em Chrome real', async () => {
               return Response.json({ error: { message: 'Detalhe privado do provedor simulado' } }, { status: 503 });
             }
             return Response.json({ data: { resumo: 'Resumo do novo contexto sintético.' } });
+          }
+          attemptsInCompanyA += 1;
+          if (attemptsInCompanyA > 1) {
+            return new Promise(resolve => {
+              setTimeout(() => {
+                const cancel = [...scope.querySelectorAll('button')].find(button => button.textContent.includes('Cancelar explicação'));
+                cancel?.click();
+                scope.dataset.manualAbort = String(options.signal.aborted);
+                resolve(Response.json({ data: { resumo: 'Resumo cancelado sintético.' } }));
+              }, 30);
+            });
           }
           return new Promise(resolve => {
             setTimeout(() => {
@@ -88,6 +100,7 @@ test('gestao-acessos parte 2 renderiza em Chrome real', async () => {
             save(companyA);
             window.dispatchEvent(new Event(HTTP_CONTEXT_CHANGED));
             setEmpresaId(companyA);
+            setTimeout(() => scope.querySelector('button').click(), 80);
           }
         });
         observeReview.observe(scope, { childList: true, subtree: true, characterData: true });
@@ -179,6 +192,8 @@ test('gestao-acessos parte 2 renderiza em Chrome real', async () => {
     assert.match(stdout, /data-previous-aborted="true"/);
     assert.match(stdout, /data-provider-error-sanitized="true"/);
     assert.match(stdout, /data-current-summary-seen="true"/);
+    assert.match(stdout, /data-manual-abort="true"/);
+    assert.doesNotMatch(stdout, /Resumo cancelado sintético/);
     assert.doesNotMatch(stdout, /Resumo do novo contexto sintético/);
     assert.doesNotMatch(stdout, /Resumo atrasado do contexto anterior/);
     assert.match(stdout, /Matriz de Risco de Acessos/);
