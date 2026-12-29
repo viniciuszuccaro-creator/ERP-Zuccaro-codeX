@@ -205,3 +205,39 @@ test('counted remainder rejects missing/duplicated boundary edits and does not h
   assert.throws(()=>browserFormBoundaryRemainder(file,source+'\nconst urlStr = typeof input === \'string\' ? input : '+marker+';'));
   const changed=source.replace('const MAX_RETRIES = 3','const MAX_RETRIES = 99');assert.ok(browserFormBoundaryRemainder(file,changed).includes('const MAX_RETRIES = 99'));
 });
+
+test('window provider fits a narrow viewport and restores the minimized window above others', () => {
+  const file = 'src/components/lib/WindowManager.jsx';
+  const rendered = ts.transpileModule(read(file), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.React, esModuleInterop: true },
+  }).outputText;
+  let windows = [];
+  const react = {
+    createContext: () => ({ Provider: 'provider' }),
+    createElement: (_, props) => props.value,
+    useState: initial => initial === null
+      ? [null, () => {}]
+      : [windows, update => { windows = update(windows); }],
+    useCallback: callback => callback,
+    useRef: current => ({ current }),
+  };
+  const context = {
+    exports: {},
+    require: name => { assert.equal(name, 'react'); return react; },
+    window: { innerWidth: 360, innerHeight: 280 },
+  };
+  vm.runInNewContext(rendered, context);
+  const manager = context.exports.WindowProvider({});
+  const first = manager.openWindow(() => null, {}, { width: 900, height: 600 });
+  assert.equal(windows[0].width, 360);
+  assert.equal(windows[0].height, 280);
+  assert.equal(windows[0].x, 0);
+  assert.equal(windows[0].y, 0);
+
+  manager.minimizeWindow(first);
+  const second = manager.openWindow(() => null);
+  manager.restoreWindow(first);
+  const restored = windows.find(window => window.id === first);
+  assert.equal(restored.isMinimized, false);
+  assert.ok(restored.zIndex > windows.find(window => window.id === second).zIndex);
+});
