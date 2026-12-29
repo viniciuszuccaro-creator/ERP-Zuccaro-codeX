@@ -94,11 +94,11 @@ export default function EntregaAtivaView({
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="text-xs text-slate-600">Quantidade Devolvida</label>
-                <input type="number" className="w-full border rounded p-2" value={reversaQtd} onChange={(e) => setReversaQtd(parseFloat(e.target.value) || 0)} disabled={!podeEditarEntrega} />
+                <input type="number" inputMode="decimal" className="w-full border rounded p-2" value={reversaQtd} onChange={(e) => setReversaQtd(parseFloat(e.target.value) || 0)} disabled={!podeEditarEntrega} />
               </div>
               <div>
                 <label className="text-xs text-slate-600">Valor Devolvido (R$)</label>
-                <input type="number" step="0.01" className="w-full border rounded p-2" value={reversaValor} onChange={(e) => setReversaValor(parseFloat(e.target.value) || 0)} disabled={!podeEditarEntrega} />
+                <input type="number" inputMode="decimal" step="0.01" className="w-full border rounded p-2" value={reversaValor} onChange={(e) => setReversaValor(parseFloat(e.target.value) || 0)} disabled={!podeEditarEntrega} />
               </div>
             </div>
             <Button disabled={!podeEditarEntrega} variant="outline" className="w-full border-red-300 text-red-700" onClick={registrarReversa}>Registrar Reversa</Button>

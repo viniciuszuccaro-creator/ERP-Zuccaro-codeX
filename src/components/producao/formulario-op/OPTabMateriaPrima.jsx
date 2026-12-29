@@ -86,7 +86,7 @@ export default function OPTabMateriaPrima({
                       </div>
                       <div className="w-32">
                         <Label className="text-xs">Quantidade</Label>
-                        <Input type="number" step="0.01" value={item.quantidade}
+                        <Input type="number" inputMode="decimal" step="0.01" value={item.quantidade}
                           onChange={(e) => atualizarQuantidadeItem(idx, e.target.value)} className="text-sm" />
                       </div>
                       <div className="text-right min-w-[100px]">

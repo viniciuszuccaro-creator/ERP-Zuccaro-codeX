@@ -110,11 +110,11 @@ export default function OrdensProducaoListagem() {
                   </TableCell>
                   <TableCell>
                     <div className="flex gap-1">
-                      <Button variant="ghost" size="icon" onClick={() => openWindow(FormularioOrdemProducao, { op, windowMode: true, onSuccess: () => qc.invalidateQueries({ queryKey: ['ops-listagem'] }) }, { title: `Editar OP: ${op.numero_op || ''}`, width: 1200, height: 750 })}>
+                      <Button variant="ghost" size="icon" aria-label="Editar ordem de produção" onClick={() => openWindow(FormularioOrdemProducao, { op, windowMode: true, onSuccess: () => qc.invalidateQueries({ queryKey: ['ops-listagem'] }) }, { title: `Editar OP: ${op.numero_op || ''}`, width: 1200, height: 750 })}>
                         <Edit className="w-4 h-4" />
                       </Button>
                       {podeExcluir && (
-                        <Button variant="ghost" size="icon" className="text-red-600" onClick={() => setItemParaExcluir(op)}>
+                        <Button variant="ghost" size="icon" aria-label="Excluir ordem de produção" className="text-red-600" onClick={() => setItemParaExcluir(op)}>
                           <Trash2 className="w-4 h-4" />
                         </Button>
                       )}

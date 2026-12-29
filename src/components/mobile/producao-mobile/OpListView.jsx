@@ -39,7 +39,7 @@ export default function OpListView({ user, ops, isLoading, onSelectOp, onEscanea
             <Card className="bg-white/90">
               <CardContent className="p-8 text-center">
                 <div className="animate-spin w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full mx-auto mb-4"></div>
-                <p className="text-slate-600">Carregando ordens...</p>
+                <p className="text-slate-600" role="status">Carregando ordens…</p>
               </CardContent>
             </Card>
           ) : ops.length === 0 ? (
