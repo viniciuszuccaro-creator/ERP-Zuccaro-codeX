@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Search, UserCog, Mail, Shield, Building2 } from "lucide-react";
 import GestaoUsuariosAvancada from "@/components/sistema/GestaoUsuariosAvancada";
 import usePermissions from "@/components/lib/usePermissions";
@@ -24,7 +24,7 @@ export default function UsuariosTab() {
   const podeEditarUsuarios = isAdmin() || hasPermission("Sistema", "Controle de Acesso", "editar");
   const qc = useQueryClient();
   const [search, setSearch] = useState("");
-  const [selectedUser, setSelectedUser] = useState(null);
+  const [selectedUserId, setSelectedUserId] = useState(null);
   const [roleFilter, setRoleFilter] = useState("todos");
   const grupoAtivoId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || (() => {
     try { return localStorage.getItem("group_atual_id"); } catch { return null; }
@@ -165,6 +165,7 @@ export default function UsuariosTab() {
     }
   };
 
+  const selectedUser = usersError ? null : usuarios.find((usuario) => usuario.id === selectedUserId);
   const filtered = usuarios.filter((u) => {
     const text = `${u.full_name || ""} ${u.email || ""}`.toLowerCase();
     const matchSearch = !search || text.includes(search.toLowerCase());
@@ -250,7 +251,7 @@ export default function UsuariosTab() {
                     )}
                   </div>
                 </div>
-                <Button size="sm" variant="outline" disabled={!contextoValido || !podeEditarUsuarios} onClick={() => setSelectedUser(u)} data-action="RBAC.Usuario.configurar" data-permission="Sistema.Controle de Acesso.editar" data-context-required="group-or-company" data-sensitive="true">
+                <Button size="sm" variant="outline" disabled={!contextoValido || !podeEditarUsuarios} onClick={() => setSelectedUserId(u.id)} className="min-h-11 sm:min-h-0" data-action="RBAC.Usuario.configurar" data-permission="Sistema.Controle de Acesso.editar" data-context-required="group-or-company" data-sensitive="true">
                   Configurar
                 </Button>
               </CardContent>
@@ -260,18 +261,19 @@ export default function UsuariosTab() {
       )}
 
       {podeConsultar && podeEditarUsuarios && selectedUser && (
-        <Dialog open={!!selectedUser} onOpenChange={() => setSelectedUser(null)}>
+        <Dialog open={!!selectedUser} onOpenChange={() => setSelectedUserId(null)}>
           <DialogContent className="max-w-2xl max-h-[90vh] overflow-auto">
             <DialogHeader>
-              <DialogTitle>Configurar Usuario - {selectedUser.full_name}</DialogTitle>
+              <DialogTitle>Configurar usuário — {selectedUser.full_name}</DialogTitle>
+              <DialogDescription>Revise o perfil e os vínculos de acesso deste usuário.</DialogDescription>
             </DialogHeader>
             <GestaoUsuariosAvancada
               usuario={selectedUser}
               perfis={perfis}
               empresas={empresas}
               canEdit={podeEditarUsuarios}
-              onClose={() => setSelectedUser(null)}
-              onSuccess={() => { setSelectedUser(null); qc.invalidateQueries({ queryKey: ["usuarios-gestao", scopeKey] }); }}
+              onClose={() => setSelectedUserId(null)}
+              onSuccess={() => { setSelectedUserId(null); qc.invalidateQueries({ queryKey: ["usuarios-gestao", scopeKey] }); }}
             />
           </DialogContent>
         </Dialog>
