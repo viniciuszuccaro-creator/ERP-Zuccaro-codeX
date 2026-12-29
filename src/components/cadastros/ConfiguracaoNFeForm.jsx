@@ -9,14 +9,46 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { FileText, Save, Upload } from "lucide-react";
 import { useToast } from "@/components/ui/use-toast";
+import { useUser } from "@/components/lib/UserContext";
 import useContextoVisual from "@/components/lib/useContextoVisual";
 import usePermissions from "@/components/lib/usePermissions";
 import { requireAutomacaoHumanConfirm } from "@/components/lib/automacaoAvancadaPolicy";
 
-export default function ConfiguracaoNFeForm({ config: configProp = undefined, item = undefined, data = undefined, initialData = undefined, defaultValues = undefined, onSubmit, isSubmitting, windowMode = false, empresaId, groupId, scope: scopeProp }) {
-  const config = configProp || item || data || initialData || defaultValues || null;
+export default function ConfiguracaoNFeForm(props) {
+  const { user } = useUser();
+  const contexto = useContextoVisual();
+  const { groupId, empresaId } = contexto.contextoCanonico;
+  const config = props.config || props.item || props.data || props.initialData || props.defaultValues || null;
+  const escopoCompativel = [props.groupId, props.scope?.group_id, config?.group_id, config?.grupo_id]
+    .every(id => id == null || id === groupId)
+    && [props.empresaId, config?.empresa_id]
+      .every(id => id == null || id === empresaId)
+    && (!props.scope || props.scope.empresa_id === empresaId);
+
+  if (!user?.id || contexto.isLoading || !contexto.contextoValido || !empresaId || !escopoCompativel) {
+    return <p role="status">Abra a configuração de NF-e no contexto da empresa emitente.</p>;
+  }
+
+  return <ConfiguracaoNFeNoContexto
+    key={JSON.stringify([user.id, groupId, empresaId, config?.id ?? null])}
+    config={config}
+    contexto={contexto}
+    groupId={groupId}
+    empresaId={empresaId}
+    onSubmit={props.onSubmit}
+    isSubmitting={props.isSubmitting}
+    windowMode={props.windowMode}
+  />;
+}
+
+function ConfiguracaoNFeNoContexto({ config, contexto, onSubmit, isSubmitting, windowMode = false, empresaId, groupId }) {
   const { toast } = useToast();
-  const { empresaAtual, grupoAtual, filterInContext, createInContext, updateInContext } = useContextoVisual();
+  const { filterInContext, createInContext, updateInContext } = contexto;
+  const ativo = React.useRef(false);
+  React.useLayoutEffect(() => {
+    ativo.current = true;
+    return () => { ativo.current = false; };
+  }, []);
   const { canCreate, canEdit, hasPermission } = usePermissions();
   const [localSubmitting, setLocalSubmitting] = useState(false);
   const [formData, setFormData] = useCadastroRecordState(config || {
@@ -33,11 +65,9 @@ export default function ConfiguracaoNFeForm({ config: configProp = undefined, it
     ativo: true,
     autoriza_emissao_producao: false,
     observacoes: ""
-  }, JSON.stringify([config?.id ?? null, config?.updated_at ?? config?.updated_date ?? null, grupoAtual?.id ?? null, empresaAtual?.id ?? null, groupId, empresaId]));
-  const grupoIdAtual = groupId || grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
-  const empresaIdAtual = empresaId || empresaAtual?.id || null;
-  const scope = scopeProp || (empresaIdAtual ? { empresa_id: empresaIdAtual, group_id: grupoIdAtual } : null);
-  const contextoValido = Boolean(empresaIdAtual && (grupoIdAtual || scope?.group_id));
+  }, JSON.stringify([config?.id ?? null, config?.updated_at ?? config?.updated_date ?? null, groupId, empresaId]));
+  const scope = { empresa_id: empresaId, group_id: groupId };
+  const contextoValido = Boolean(empresaId && groupId);
   const salvando = !!isSubmitting || localSubmitting;
   const podeSalvar = config?.id
     ? (canEdit("Fiscal", "ConfiguracaoNFe") || canEdit("Fiscal", "NF-e") || canEdit("Fiscal", "NotaFiscal"))
@@ -49,7 +79,7 @@ export default function ConfiguracaoNFeForm({ config: configProp = undefined, it
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!contextoValido) {
+    if (!contextoValido || !ativo.current) {
       toast({ title: "Selecione a empresa emitente antes de salvar NF-e.", variant: "destructive" });
       return;
     }
@@ -62,7 +92,7 @@ export default function ConfiguracaoNFeForm({ config: configProp = undefined, it
       return;
     }
 
-    const payload = { ...formData, nome: formData.nome || (formData.provedor + ' - ' + formData.ambiente), ...scope, empresa_id: empresaIdAtual, group_id: grupoIdAtual || scope?.group_id };
+    const payload = { ...formData, nome: formData.nome || (formData.provedor + ' - ' + formData.ambiente), ...scope };
 
     if (onSubmit) {
       await onSubmit(payload);
@@ -74,13 +104,14 @@ export default function ConfiguracaoNFeForm({ config: configProp = undefined, it
       const existentes = config?.id
         ? []
         : await filterInContext('ConfiguracaoNFe', { nome: payload.nome, ...scope }, undefined, 1);
+      if (!ativo.current) return;
       const result = config?.id
         ? await updateInContext('ConfiguracaoNFe', config.id, payload)
         : existentes?.[0]?.id
           ? await updateInContext('ConfiguracaoNFe', existentes[0].id, { ...existentes[0], ...payload })
           : await createInContext('ConfiguracaoNFe', payload);
 
-      toast({ title: "Configuração NF-e salva!" });
+      if (ativo.current) toast({ title: "Configuração NF-e salva!" });
     } catch (error) {
       toast({ title: "Erro ao salvar NF-e", description: String(error?.message || error), variant: "destructive" });
     } finally {

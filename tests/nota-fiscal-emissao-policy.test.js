@@ -212,7 +212,10 @@ test('commercial send no longer forges production auth and EventosNFe requires c
   assert.match(eventos, /cancelarNFe/);
   assert.match(eventos, /Sem permissão para cancelar NF-e/);
   assert.doesNotMatch(config, /canEdit\("Cadastros", null\)/);
-  assert.match(config, /empresa_id: empresaIdAtual/);
+  assert.match(config, /const scope = \{ empresa_id: empresaId, group_id: groupId \}/);
+  assert.match(config, /props.scope.empresa_id === empresaId/);
+  assert.match(config, /key=\{JSON.stringify\(\[user.id, groupId, empresaId, config\?\.id/);
+  assert.match(config, /if \(!ativo.current\) return;/);
   assert.doesNotMatch(fechamento, /NotaFiscal', 'criar'/);
   assert.doesNotMatch(pedidos, /NotaFiscal', 'criar'/);
   assert.match(pedidos, /Auditoria obrigatória falhou para pedido/);
