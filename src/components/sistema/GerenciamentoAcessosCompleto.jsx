@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { toggleGlobalPermissoesState, togglePermissaoState } from "./central-perfis-acesso/rbacScopeUtils";
+import { buildPerfilDeleteBlock, buildPerfilSaveBlock, toggleGlobalPermissoesState, togglePermissaoState } from "./central-perfis-acesso/rbacScopeUtils";
 import React, { useState, useMemo, useEffect, useLayoutEffect, useRef } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -354,6 +354,10 @@ export default function GerenciamentoAcessosCompleto() {
   const queryClient = useQueryClient();
   const { contexto, empresaAtual, grupoAtual, empresasDoGrupo = [], estaNoGrupo, filterInContext, createInContext, updateInContext, deleteInContext } = useContextoVisual();
   const { hasPermission, isAdmin, user } = usePermissions();
+  const podeCriarPerfil = isAdmin() || hasPermission('Sistema', ['Controle de Acesso'], 'criar');
+  const podeEditarPerfil = isAdmin() || hasPermission('Sistema', ['Controle de Acesso'], 'editar');
+  const podeExcluirPerfil = isAdmin() || hasPermission('Sistema', ['Controle de Acesso'], 'excluir');
+
   const grupoAtivoId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || (() => {
     try { return localStorage.getItem('group_atual_id'); } catch { return null; }
   })();
@@ -482,10 +486,11 @@ export default function GerenciamentoAcessosCompleto() {
   // Mutations
   const salvarPerfilMutation = useMutation({
     mutationFn: async (data) => {
-      if (!contextoValido) {
-        throw new Error("Selecione um grupo ou empresa antes de salvar o perfil.");
-      }
       const perfilId = data?.id;
+      const bloqueio = buildPerfilSaveBlock({
+        data, contexto, contextoValido, perfilId, criando: !perfilId, podeCriarPerfil, podeEditarPerfil,
+      });
+      if (bloqueio) throw new Error(bloqueio.mensagem);
       const perfilAnterior = perfilId ? perfis.find((perfil) => perfil.id === perfilId) : null;
       data = {
         ...data,
@@ -563,9 +568,8 @@ export default function GerenciamentoAcessosCompleto() {
 
   const excluirPerfilMutation = useMutation({
     mutationFn: async (id) => {
-      if (!contextoValido) {
-        throw new Error("Selecione um grupo ou empresa antes de excluir o perfil.");
-      }
+      const bloqueio = buildPerfilDeleteBlock({ contexto, contextoValido, podeExcluirPerfil, perfilId: id });
+      if (bloqueio) throw new Error(bloqueio.mensagem);
       const perfil = perfis.find((p) => p.id === id) || null;
       const deleted = await deleteInContext('PerfilAcesso', id);
       return { deleted, perfil, id };
@@ -1191,7 +1195,7 @@ Forneça recomendações práticas de segurança.`,
               <CardContent className="p-4 space-y-3">
                 <Button
                   className="w-full justify-start bg-blue-600 hover:bg-blue-700"
-                  disabled={!contextoValido}
+                  disabled={!contextoValido || !podeCriarPerfil}
                   onClick={() => {
                     setEditingPerfil(null);
                     resetFormPerfil();
@@ -1428,7 +1432,7 @@ Forneça recomendações práticas de segurança.`,
                 resetFormPerfil();
               }}>
                 <DialogTrigger asChild>
-                  <Button className="bg-blue-600 hover:bg-blue-700" disabled={!contextoValido}>
+                  <Button className="bg-blue-600 hover:bg-blue-700" disabled={!contextoValido || !podeCriarPerfil}>
                     <Plus className="w-4 h-4 mr-2" />
                     Novo Perfil
                   </Button>
@@ -1658,7 +1662,7 @@ Forneça recomendações práticas de segurança.`,
                       </Button>
                       <Button
                         type="submit"
-                        disabled={salvarPerfilMutation.isPending || conflitosSOD.some(c => c.severidade === "Crítica")}
+                        disabled={!(editingPerfil ? podeEditarPerfil : podeCriarPerfil) || salvarPerfilMutation.isPending || conflitosSOD.some(c => c.severidade === "Crítica")}
                         className="bg-blue-600 hover:bg-blue-700"
                       >
                         {salvarPerfilMutation.isPending ? (
@@ -1815,7 +1819,7 @@ Forneça recomendações práticas de segurança.`,
                               }}
                               title={usuariosDoPerfil.length > 0 ? "Perfil em uso, não pode ser excluído" : "Excluir perfil"}
                               className="text-red-600 hover:text-red-700 hover:bg-red-50"
-                              disabled={!contextoValido || excluirPerfilMutation.isPending}
+                              disabled={!contextoValido || !podeExcluirPerfil || excluirPerfilMutation.isPending}
                               data-action="RBAC.Perfil.excluir"
                             >
                               <Trash2 className="w-4 h-4" />
@@ -2381,7 +2385,7 @@ Forneça recomendações práticas de segurança.`,
         open={permissoesGranularesOpen}
         onOpenChange={(open) => setPermissoesGranularesContext(open ? perfilContextKey : null)}
         perfil={perfilParaGranular}
-        disabled={!contextoValido}
+        disabled={!contextoValido || !podeEditarPerfil}
         onSave={(perfilAtualizado) => {
           if (!permissoesGranularesOpen || salvarPerfilMutation.isPending) return;
           salvarPerfilMutation.mutate(perfilAtualizado);
@@ -2417,7 +2421,7 @@ Forneça recomendações práticas de segurança.`,
         open={clonarPerfilOpen}
         onOpenChange={(open) => setClonarPerfilContext(open ? perfilContextKey : null)}
         perfilOriginal={perfilParaClonar}
-        disabled={!contextoValido}
+        disabled={!contextoValido || !podeCriarPerfil}
         onClonar={(novoPerfil) => {
           if (!clonarPerfilOpen || salvarPerfilMutation.isPending) return;
           salvarPerfilMutation.mutate({
