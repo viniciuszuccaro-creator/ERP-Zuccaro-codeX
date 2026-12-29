@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { base44 } from '@/api/base44Client';
+import { base44, isHttpBackendMode } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -33,21 +33,34 @@ export default function HistoricoBackups({ empresaId, grupoId }) {
   const [detalhesOpen, setDetalhesOpen] = useState(false);
   const [backupSelecionado, setBackupSelecionado] = useState(null);
   const queryClient = useQueryClient();
-  const { empresaAtual, grupoAtual, createInContext, updateInContext } = useContextoVisual();
-  const { hasPermission } = usePermissions();
+  const { empresaAtual, grupoAtual, estaNoGrupo, createInContext, updateInContext } = useContextoVisual();
+  const { hasPermission, isAdmin } = usePermissions();
   const { user } = useUser();
   const grupoAtivoId = grupoId || grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
-  const empresaAtivaId = empresaId || empresaAtual?.id || null;
+  const empresaAtivaId = estaNoGrupo ? null : empresaId || empresaAtual?.id || null;
   const scopeId = empresaAtivaId || grupoAtivoId || 'sem-contexto';
-  const contextoValido = scopeId !== 'sem-contexto';
+  const contextoValido = Boolean(grupoAtivoId && (estaNoGrupo || empresaAtivaId));
+  const podeVer = isAdmin() || hasPermission('Sistema', 'Backup', 'visualizar')
+    || hasPermission('Sistema', ['Segurança', 'Backup'], 'visualizar')
+    || hasPermission('Sistema', ['Seguranca', 'Backup'], 'visualizar');
+  const podeConsultar = contextoValido && podeVer && !isHttpBackendMode;
+  const noEscopo = (backup) => backup?.group_id === grupoAtivoId
+    && (!empresaAtivaId || backup.empresa_id === empresaAtivaId);
+  const noEscopoDeOperacao = (backup) => noEscopo(backup) && (backup.empresa_id || null) === empresaAtivaId;
+
+  React.useLayoutEffect(() => {
+    setDetalhesOpen(false);
+    setBackupSelecionado(null);
+  }, [user?.id, grupoAtivoId, empresaAtivaId, podeConsultar]);
+
   const canRestaurar = hasPermission('Sistema', 'Backup', 'restaurar') || hasPermission('Sistema', 'Backup', 'executar') || hasPermission('Seguranca', 'Backup', 'restaurar');
   const canExpirar = hasPermission('Sistema', 'Backup', 'excluir') || hasPermission('Sistema', 'Backup', 'editar') || hasPermission('Seguranca', 'Backup', 'excluir');
 
-  const { data: backups = [], isLoading } = useQuery({
-    queryKey: ['backups', scopeId],
+  const { data: backups = [], isLoading, isError, isFetching, refetch } = useQuery({
+    queryKey: ['backups', scopeId, grupoAtivoId, empresaAtivaId, user?.id],
     queryFn: async () => {
       const filter = empresaAtivaId 
-        ? { empresa_id: empresaAtivaId }
+        ? { group_id: grupoAtivoId, empresa_id: empresaAtivaId }
         : { group_id: grupoAtivoId };
       
       const result = await base44.entities.BackupAutomatico.filter(
@@ -55,9 +68,10 @@ export default function HistoricoBackups({ empresaId, grupoId }) {
         '-data_hora_inicio',
         50
       );
-      return result;
+      if (!Array.isArray(result)) throw new Error("Resposta inválida do histórico de backups.");
+      return result.filter(noEscopo);
     },
-    enabled: contextoValido,
+    enabled: podeConsultar,
   });
 
   const auditBackup = async ({ acao, sucesso = true, motivo = null, detalhes = {}, registroId = null }) => {
@@ -84,8 +98,8 @@ export default function HistoricoBackups({ empresaId, grupoId }) {
 
   const restaurarMutation = useMutation({
     mutationFn: async (/** @type {import('@/components/lib/viradaProducaoPolicy').ViradaRecord} */ backup) => {
-      if (!contextoValido) {
-        throw new Error('Selecione um grupo ou empresa antes de restaurar backup.');
+      if (!podeConsultar || !noEscopoDeOperacao(backup)) {
+        throw new Error("Abra o histórico no contexto do backup antes de restaurar.");
       }
       if (!canRestaurar) {
         await auditBackup({
@@ -165,8 +179,8 @@ export default function HistoricoBackups({ empresaId, grupoId }) {
 
   const excluirMutation = useMutation({
     mutationFn: async (/** @type {string} */ backupId) => {
-      if (!contextoValido) {
-        throw new Error('Selecione um grupo ou empresa antes de expirar backup.');
+      if (!podeConsultar || !backups.some(backup => backup.id === backupId && noEscopoDeOperacao(backup))) {
+        throw new Error("Abra o histórico no contexto do backup antes de expirar.");
       }
       if (!canExpirar) {
         await auditBackup({
@@ -189,7 +203,7 @@ export default function HistoricoBackups({ empresaId, grupoId }) {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['backups', scopeId] });
-      toast.success('✅ Backup excluído');
+      toast.success('Backup marcado como expirado.');
     },
     onError: (error) => {
       console.error('Erro ao expirar backup:', error);
@@ -197,6 +211,17 @@ export default function HistoricoBackups({ empresaId, grupoId }) {
     },
   });
 
+  if (!podeVer) return <p role="status">Acesso restrito ao histórico de backups.</p>;
+  if (!contextoValido) return <p role="status">Selecione um grupo ou uma empresa vinculada ao grupo.</p>;
+  if (isHttpBackendMode) return <p role="status">A API ainda não disponibiliza este histórico de backups.</p>;
+  if (isError) return (
+    <div className="space-y-2">
+      <p role="alert">Não foi possível consultar o histórico de backups.</p>
+      <Button type="button" variant="outline" disabled={isFetching} onClick={() => void refetch()}>
+        Tentar novamente
+      </Button>
+    </div>
+  );
   if (isLoading) {
     return (
       <div className="flex items-center justify-center py-12">
@@ -374,7 +399,7 @@ export default function HistoricoBackups({ empresaId, grupoId }) {
                             title="Restaurar"
                             className="text-blue-600 hover:text-blue-700"
                             data-action="Backup.Historico.restaurar"
-                            disabled={restaurarMutation.isPending || !contextoValido || !canRestaurar}
+                            disabled={restaurarMutation.isPending || !noEscopoDeOperacao(backup) || !canRestaurar}
                            aria-label="Restaurar">
                             <RefreshCw className="w-4 h-4"  aria-hidden />
                           </Button>
@@ -389,7 +414,7 @@ export default function HistoricoBackups({ empresaId, grupoId }) {
                             title="Excluir"
                             className="text-red-600 hover:text-red-700"
                             data-action="Backup.Historico.expirar"
-                            disabled={excluirMutation.isPending || !contextoValido || !canExpirar}
+                            disabled={excluirMutation.isPending || !noEscopoDeOperacao(backup) || !canExpirar}
                            aria-label="Excluir">
                             <Trash2 className="w-4 h-4"  aria-hidden />
                           </Button>
@@ -626,7 +651,7 @@ export default function HistoricoBackups({ empresaId, grupoId }) {
                         restaurarMutation.mutate(backupSelecionado);
                       }
                     }}
-                    disabled={restaurarMutation.isPending || !contextoValido || !canRestaurar}
+                    disabled={restaurarMutation.isPending || !noEscopoDeOperacao(backupSelecionado) || !canRestaurar}
                     className="bg-orange-600 hover:bg-orange-700"
                   >
                     {restaurarMutation.isPending ? (
