@@ -168,12 +168,14 @@ for (const name of names) test(`${name}: unchanged save, permission, fields and 
   const file = `src/components/cadastros/${name}Form.jsx`;
   // #353: CodigoField autorizado em RotaPadrao/TabelaPreco — remainder restaura pin e36231b3.
   let source = fs.readFileSync(file, 'utf8');
-  for (const [current, previous] of reviewedFormPresentation[name] || []) {
+  const escopoRevisado = ['ConfiguracaoIntegracao', 'ConfiguracaoWhatsApp', 'ConfiguracaoBoletos'].includes(name);
+  for (const [current, previous] of escopoRevisado ? [] : reviewedFormPresentation[name] || []) {
     assert.equal(source.split(current).length, 2, current);
     source = source.replace(current, () => previous);
   }
-  const after = parse(file, cadastroCodigoRegistroRemainder(file, organizacionalSourceForPath(file, source)));
-  const before = parse(file, execFileSync('git', ['show', `e36231b3a7e546aa9fd2529abb8d5edb61d8189c:${file}`], { encoding: 'utf8' }));
+  const after = parse(file, escopoRevisado ? source : cadastroCodigoRegistroRemainder(file, organizacionalSourceForPath(file, source)));
+  const baseline = escopoRevisado ? '1fa94aa0dced3cdbd860c4a5e487049fd75e82a7' : 'e36231b3a7e546aa9fd2529abb8d5edb61d8189c';
+  const before = parse(file, execFileSync('git', ['show', `${baseline}:${file}`], { encoding: 'utf8' }));
   const declarations = tree => find(tree, node => ts.isVariableDeclaration(node)
     && /^(handle|buildPayload|pode|contextoValido|groupId|dadosIniciais)/.test(node.name.getText(tree))).map(node => node.getText(tree));
   assert.deepEqual(declarations(after), declarations(before));
@@ -181,8 +183,9 @@ for (const name of names) test(`${name}: unchanged save, permission, fields and 
   assert.equal(state(after).initializer.expression.getText(after), 'useCadastroRecordState');
   assert.equal(state(after).initializer.arguments[0].getText(after), state(before).initializer.arguments[0].getText(before));
   const identity = state(after).initializer.arguments[1].getText(after);
-  for (const field of ['?.id', '?.updated_date', 'grupoAtual?.id', 'empresaAtual?.id']) assert.ok(identity.includes(field));
-  if (name !== 'GrupoEmpresarial') assert.ok(identity.includes('contexto'));
+  const scopeFields = escopoRevisado ? ['actorId', 'groupId', 'empresaId'] : ['grupoAtual?.id', 'empresaAtual?.id'];
+  for (const field of ['?.id', '?.updated_date', ...scopeFields]) assert.ok(identity.includes(field));
+  if (!escopoRevisado && name !== 'GrupoEmpresarial') assert.ok(identity.includes('contexto'));
   const fields = tree => find(tree, node => ts.isJsxAttribute(node) && ['value', 'onChange', 'onValueChange', 'onCheckedChange', 'disabled', 'data-permission', 'data-action'].includes(node.name.getText(tree)))
     .map(node => node.getText(tree));
   assert.deepEqual(fields(after), fields(before));

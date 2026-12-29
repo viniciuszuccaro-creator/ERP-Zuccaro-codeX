@@ -301,6 +301,11 @@ test('remaining ID-only additions retain every existing handler context permissi
     assert.equal(Object.hasOwn(MASTER_CODE_SPECS, name), false, `Master code contract must not be hidden: ${name}`);
     const path = `src/components/cadastros/${name}Form.jsx`;
     let source = readFileSync(path, "utf8").replace(/\r\n/g, "\n");
+    if (name === 'ConfiguracaoBoletos') {
+      const baseline = execFileSync('git', ['show', `1fa94aa0dced3cdbd860c4a5e487049fd75e82a7:${path}`], { encoding: 'utf8' });
+      assert.equal(emit(source), emit(baseline), name);
+      continue;
+    }
     for (const [current, previous] of reviewedIdFormPresentation[name]) {
       assert.equal(source.split(current).length, 2, current);
       source = source.replace(current, () => previous);

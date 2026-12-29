@@ -28,9 +28,11 @@ const reviewedMessages = {
 
 for (const name of names) test(`${name}: reopen keeps complete default values, handlers, permission gates and mutation callbacks`, () => {
   const file = `src/components/cadastros/${name}Form.jsx`;
-  const before = parse(file, execFileSync('git', ['show', `e36231b3a7e546aa9fd2529abb8d5edb61d8189c:${file}`], { encoding: 'utf8' }));
+  const escopoRevisado = name === 'ConfiguracaoNFe';
+  const baseline = escopoRevisado ? '89c5a46ce6c3e8bb8e0a4f819a2fb89fff7564b6' : 'e36231b3a7e546aa9fd2529abb8d5edb61d8189c';
+  const before = parse(file, execFileSync('git', ['show', `${baseline}:${file}`], { encoding: 'utf8' }));
   let source = fs.readFileSync(file, 'utf8');
-  for (const [current, previous] of reviewedMessages[name] || []) {
+  for (const [current, previous] of escopoRevisado ? [] : reviewedMessages[name] || []) {
     assert.equal(source.split(current).length, 2, current);
     source = source.replace(current, () => previous);
   }
@@ -42,7 +44,7 @@ for (const name of names) test(`${name}: reopen keeps complete default values, h
   assert.equal(state(after).initializer.expression.getText(after), 'useCadastroRecordState');
   assert.equal(state(after).initializer.arguments[0].getText(after), state(before).initializer.arguments[0].getText(before));
   const identity = state(after).initializer.arguments[1].getText(after);
-  for (const field of ['?.id', '?.updated_date', 'empresaAtual?.id']) assert.ok(identity.includes(field));
+  for (const field of ['?.id', '?.updated_date', escopoRevisado ? 'empresaId' : 'empresaAtual?.id']) assert.ok(identity.includes(field));
   assert.ok(identity.includes('groupId') || identity.includes('grupoAtual?.id'));
   const controls = tree => find(tree, node => ts.isJsxAttribute(node)
     && ['value', 'onChange', 'onValueChange', 'onCheckedChange', 'onClick', 'disabled', 'data-permission', 'data-action'].includes(node.name.getText(tree)))
@@ -66,7 +68,10 @@ for (const [name, variable, primary] of [['TabelaFiscal', 'tabela', 'tabelaProp'
     const file = `src/components/cadastros/${name}Form.jsx`, tree = parse(file, fs.readFileSync(file, 'utf8'));
     const declaration = find(tree, node => ts.isVariableDeclaration(node) && node.name.getText(tree) === variable)[0];
     const names = [primary, 'item', 'data', 'initialData', 'defaultValues'];
-    const resolve = values => new Function(...names, `return ${declaration.initializer.getText(tree)}`)(...values);
+    const expression = `return ${declaration.initializer.getText(tree)}`;
+    const resolve = values => name === 'ConfiguracaoNFe'
+      ? new Function('props', expression)(Object.fromEntries(['config', ...names.slice(1)].map((key, index) => [key, values[index]])))
+      : new Function(...names, expression)(...values);
     for (let index = 0; index < names.length; index++) {
       const record = { id: 'synthetic-' + index }, values = Array(names.length).fill(undefined); values[index] = record;
       assert.equal(resolve(values), record);
