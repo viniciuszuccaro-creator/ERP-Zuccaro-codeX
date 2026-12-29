@@ -76,7 +76,7 @@ export default function AgendarRelatorioDialog({ open, onOpenChange, selectedRep
               {methods.watch('frequencia') === 'Mensal' && (
                 <div>
                   <Label htmlFor="dia_mes">Dia do Mês</Label>
-                  <Input id="dia_mes" type="number" min="1" max="28" {...methods.register('dia_mes')} />
+                  <Input id="dia_mes" type="number" inputMode="numeric" min="1" max="28" {...methods.register('dia_mes')} />
                 </div>
               )}
 

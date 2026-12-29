@@ -42,3 +42,13 @@ test('ContratoForm SelectTrigger ids alinhados ao htmlFor', () => {
     assert.match(src, new RegExp(`id="${id}"`));
   }
 });
+
+test('Produção associa as caixas de estoque aos rótulos da mesma instância', () => {
+  const src = readFileSync('src/components/producao/ProducaoTabEstoque.jsx', 'utf8');
+  const input = src.match(/<input type="checkbox" id=(\{`[^`]+`\})/);
+  const label = src.match(/<label htmlFor=(\{`[^`]+`\})/);
+  assert.ok(input);
+  assert.ok(label);
+  assert.equal(input[1], label[1]);
+  assert.equal(input[1], '{`${fieldPrefix}-${id}`}');
+});

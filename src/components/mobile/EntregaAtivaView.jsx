@@ -57,7 +57,7 @@ export default function EntregaAtivaView({
           <AlertDescription className="text-sm text-amber-800">
             Sem conexão: envie sua posição via SMS.
             <div className="mt-2 grid grid-cols-1 md:grid-cols-3 gap-2">
-              <Input placeholder="Número do gateway SMS" value={smsNumero} onChange={(e) => setSmsNumero(e.target.value)} />
+              <Input aria-label="Número do gateway SMS" placeholder="Número do gateway SMS" value={smsNumero} onChange={(e) => setSmsNumero(e.target.value)} />
               <Button variant="outline" onClick={() => {
                 const lat = localizacao?.latitude?.toFixed(6) || "LAT";
                 const lng = localizacao?.longitude?.toFixed(6) || "LNG";
@@ -84,7 +84,7 @@ export default function EntregaAtivaView({
           <summary className="p-4 cursor-pointer font-medium text-sm">🔁 Logística Reversa</summary>
           <div className="p-4 pt-0 space-y-3">
             <label className="text-xs text-slate-600">Motivo</label>
-            <select className="w-full border rounded p-2" value={reversaMotivo} onChange={(e) => setReversaMotivo(e.target.value)} disabled={!podeEditarEntrega}>
+            <select aria-label="Motivo da devolução" className="w-full border rounded p-2" value={reversaMotivo} onChange={(e) => setReversaMotivo(e.target.value)} disabled={!podeEditarEntrega}>
               <option value="Recusa Total">Recusa Total</option>
               <option value="Recusa Parcial">Recusa Parcial</option>
               <option value="Avaria">Avaria</option>
@@ -94,11 +94,11 @@ export default function EntregaAtivaView({
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="text-xs text-slate-600">Quantidade Devolvida</label>
-                <input type="number" className="w-full border rounded p-2" value={reversaQtd} onChange={(e) => setReversaQtd(parseFloat(e.target.value) || 0)} disabled={!podeEditarEntrega} />
+                <input type="number" inputMode="decimal" className="w-full border rounded p-2" value={reversaQtd} onChange={(e) => setReversaQtd(parseFloat(e.target.value) || 0)} disabled={!podeEditarEntrega} />
               </div>
               <div>
                 <label className="text-xs text-slate-600">Valor Devolvido (R$)</label>
-                <input type="number" step="0.01" className="w-full border rounded p-2" value={reversaValor} onChange={(e) => setReversaValor(parseFloat(e.target.value) || 0)} disabled={!podeEditarEntrega} />
+                <input type="number" inputMode="decimal" step="0.01" className="w-full border rounded p-2" value={reversaValor} onChange={(e) => setReversaValor(parseFloat(e.target.value) || 0)} disabled={!podeEditarEntrega} />
               </div>
             </div>
             <Button disabled={!podeEditarEntrega} variant="outline" className="w-full border-red-300 text-red-700" onClick={registrarReversa}>Registrar Reversa</Button>

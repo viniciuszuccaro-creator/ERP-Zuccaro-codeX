@@ -5,6 +5,9 @@ import {
   buildPerfilCardInfo,
   buildPerfilDeleteBlock,
   perfilNoEscopo,
+  toggleGlobalPermissoesState,
+  togglePermissaoState,
+  toggleSecaoPermissoesState,
 } from '../src/components/sistema/central-perfis-acesso/rbacScopeUtils.js';
 
 test('perfilNoEscopo rejects an unscoped profile', () => {
@@ -62,4 +65,35 @@ test('profile card keeps permission and linked-user totals consistent', () => {
   assert.equal(card.permissoesTotal, 2);
   assert.equal(card.usuariosVinculadosTotal, 1);
   assert.equal(card.nome, 'Operador');
+});
+
+test('permission toggles preserve the previous profile draft', () => {
+  const pedidos = Object.freeze(['visualizar']);
+  const comercial = Object.freeze({ pedidos });
+  const permissoes = Object.freeze({ comercial });
+  const target = { permissoes, modulo: 'comercial', secao: 'pedidos' };
+
+  assert.deepEqual(togglePermissaoState({ ...target, acao: 'editar' }), {
+    comercial: { pedidos: ['visualizar', 'editar'] },
+  });
+  assert.deepEqual(toggleSecaoPermissoesState({ ...target, acoes: [{ id: 'visualizar' }] }), {
+    comercial: { pedidos: [] },
+  });
+  assert.deepEqual(permissoes, { comercial: { pedidos: ['visualizar'] } });
+});
+
+test('global toggle checks catalog membership before clearing permissions', () => {
+  const options = {
+    estruturaSistema: { comercial: { secoes: { pedidos: {} } } },
+    acoes: [{ id: 'visualizar' }, { id: 'editar' }],
+  };
+  const permissoes = toggleGlobalPermissoesState({
+    ...options,
+    permissoes: { comercial: { pedidos: ['visualizar', 'acao-legada'] } },
+  });
+
+  assert.deepEqual(permissoes, { comercial: { pedidos: ['visualizar', 'editar'] } });
+  assert.deepEqual(toggleGlobalPermissoesState({ ...options, permissoes }), {
+    comercial: { pedidos: [] },
+  });
 });

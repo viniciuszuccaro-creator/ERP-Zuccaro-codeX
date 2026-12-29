@@ -1,81 +1,49 @@
-import { useState, useEffect } from "react";
+import { useUser } from "./UserContext";
+import { useContextoVisual } from "./useContextoVisual";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
+
+const NIVEIS_ACESSO = ['Nenhum', 'Visualizar', 'Editar', 'Criar', 'Excluir', 'Aprovar'];
+const ACOES_POR_NIVEL = ['visualizar', 'editar', 'criar', 'excluir', 'aprovar'];
 
 /**
  * Hook para verificar permissões contextuais baseadas em empresa, módulo e ação
  * Substitui o usePermissions com suporte multi-empresa
  */
 export function usePermissoesEmpresa() {
-  const [user, setUser] = useState(null);
-  const [empresaAtual, setEmpresaAtual] = useState(null);
+  const { user } = useUser();
+  const { contextoCanonico, contextoValido, isLoading: carregandoContexto } = useContextoVisual();
+  const empresaAtual = contextoCanonico.scopeType === 'empresa' ? contextoCanonico.empresaId : null;
+  const grupoAtual = contextoCanonico.groupId;
+  const consultaAtiva = Boolean(user?.id && empresaAtual && grupoAtual && contextoValido && !carregandoContexto);
 
-  useEffect(() => {
-    base44.auth.me().then(u => {
-      setUser(u);
-      setEmpresaAtual(u?.empresa_atual_id || u?.empresa_padrao_id);
-    }).catch(() => {});
-  }, []);
-
-  // Buscar permissões específicas do usuário para a empresa atual
-  const { data: permissoes = [] } = useQuery({
-    queryKey: ['permissoes-empresa', user?.id, empresaAtual],
+  const consulta = useQuery({
+    queryKey: ['permissoes-empresa', user?.id, empresaAtual, grupoAtual],
     queryFn: () => base44.entities.PermissaoEmpresaModulo.filter({
       usuario_id: user.id,
       empresa_id: empresaAtual,
       ativo: true
     }),
-    enabled: !!user && !!empresaAtual,
+    enabled: consultaAtiva,
   });
+  const permissoes = consultaAtiva && consulta.isSuccess
+    ? consulta.data.filter((item) => item.usuario_id === user.id && item.empresa_id === empresaAtual
+      && item.ativo === true && (!item.group_id || item.group_id === grupoAtual))
+    : [];
 
-  /**
-   * Verifica se o usuário tem permissão para uma ação específica
-   * @param {string} modulo - Nome do módulo (ex: "Comercial e Vendas")
-   * @param {string} acao - Tipo de ação (visualizar, criar, editar, excluir, aprovar)
-   * @param {string} submodulo - (opcional) Submódulo específico
-   * @param {string} aba - (opcional) Aba específica
-   * @returns {boolean}
-   */
+  const obterNivelAcesso = (modulo, submodulo = null, aba = null) => {
+    const regras = permissoes.filter((regra) => regra.modulo === modulo
+      && (regra.submodulo || null) === submodulo && (regra.aba || null) === aba);
+    if (regras.length === 0) return NIVEIS_ACESSO[0];
+
+    const nivel = Math.min(...regras.map((regra) => Math.max(0, NIVEIS_ACESSO.indexOf(regra.nivel_acesso))));
+    return NIVEIS_ACESSO[nivel];
+  };
+
   const temPermissao = (modulo, acao, submodulo = null, aba = null) => {
     // Fail-closed: role admin / acesso_consolidado nao bypassam matriz
-    if (!user) return false;
-
-    if (!permissoes || permissoes.length === 0) {
-      return false;
-    }
-
-    // Buscar permissão específica
-    let permissaoEncontrada = permissoes.find(p => {
-      let match = p.modulo === modulo;
-      
-      if (submodulo) {
-        match = match && p.submodulo === submodulo;
-      }
-      
-      if (aba) {
-        match = match && p.aba === aba;
-      }
-      
-      return match;
-    });
-
-    if (!permissaoEncontrada) {
-      return false;
-    }
-
-    // Mapear níveis de acesso
-    const hierarquiaAcesso = {
-      'Nenhum': [],
-      'Visualizar': ['visualizar'],
-      'Editar': ['visualizar', 'editar'],
-      'Criar': ['visualizar', 'editar', 'criar'],
-      'Excluir': ['visualizar', 'editar', 'criar', 'excluir'],
-      'Aprovar': ['visualizar', 'editar', 'criar', 'excluir', 'aprovar']
-    };
-
-    const acoesPermitidas = hierarquiaAcesso[permissaoEncontrada.nivel_acesso] || [];
-    
-    return acoesPermitidas.includes(acao.toLowerCase());
+    const indiceAcao = ACOES_POR_NIVEL.indexOf(acao.toLowerCase());
+    return indiceAcao >= 0 && indiceAcao < NIVEIS_ACESSO.indexOf(obterNivelAcesso(modulo, submodulo, aba));
   };
 
   /**
@@ -114,23 +82,10 @@ export function usePermissoesEmpresa() {
   };
 
   /**
-   * Obtém o nível de acesso para um módulo
-   */
-  const obterNivelAcesso = (modulo, submodulo = null, aba = null) => {
-    const permissao = permissoes.find(p => {
-      let match = p.modulo === modulo;
-      if (submodulo) match = match && p.submodulo === submodulo;
-      if (aba) match = match && p.aba === aba;
-      return match;
-    });
-
-    return permissao?.nivel_acesso || 'Nenhum';
-  };
-
-  /**
    * Registrar log de auditoria automaticamente
    */
   const registrarLog = async (acao, modulo, entidade = null, registroId = null, detalhes = null) => {
+    if (!consultaAtiva) return;
     try {
       await base44.entities.AuditLog.create({
         usuario: user?.full_name || user?.email,
@@ -165,7 +120,7 @@ export function usePermissoesEmpresa() {
     podeAprovar,
     obterNivelAcesso,
     registrarLog,
-    isLoading: !user
+    isLoading: carregandoContexto || (consultaAtiva && consulta.isPending)
   };
 }
 

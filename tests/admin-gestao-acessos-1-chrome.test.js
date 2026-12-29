@@ -17,7 +17,7 @@ test('gestao-acessos parte 1 renderiza em Chrome real', async () => {
   const outJs = path.join(tmpDir, 'bundle.js');
 
   fs.writeFileSync(entryPath, `
-    import React, { useState } from 'react';
+    import React, { useEffect, useState } from 'react';
     import { createRoot } from 'react-dom/client';
     import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
     import { UserProvider } from '@/components/lib/UserContext';
@@ -26,6 +26,57 @@ test('gestao-acessos parte 1 renderiza em Chrome real', async () => {
     import PerfilCard from '@/components/administracao-sistema/gestao-acessos/PerfilCard';
     import PerfilFormModal from '@/components/administracao-sistema/gestao-acessos/PerfilFormModal';
     import RBACDashboard from '@/components/administracao-sistema/gestao-acessos/RBACDashboard';
+    import PermissoesAccordion from '@/components/administracao-sistema/gestao-acessos/PermissoesAccordion';
+
+    const catalogo = {
+      teste: { nome: 'Catálogo restrito', cor: 'blue', icone: 'Shield', secoes: { ficha: { nome: 'Ficha' } } },
+    };
+    const acoes = [{ id: 'visualizar', nome: 'Visualizar ficha', icone: 'Eye' }];
+    const permissaoEdicao = "Sistema.Controle de Acesso.editar";
+
+    function EditorFixture({ disabled, protegido = false }) {
+      const [chamadas, setChamadas] = useState(0);
+      const [abertos, setAbertos] = useState(['teste']);
+      const contar = () => setChamadas((valor) => valor + 1);
+
+      return <section data-editor={protegido ? 'protegido' : disabled ? 'leitura' : 'edicao'} data-chamadas={chamadas}>
+        <PermissoesAccordion
+          estruturaSistema={catalogo}
+          acoes={acoes}
+          permissaoEdicao={protegido ? permissaoEdicao : undefined}
+          formPermissoes={{}}
+          modulosExpandidos={abertos}
+          onModulosExpandidosChange={setAbertos}
+          onToggleModulo={contar}
+          onToggleSecao={contar}
+          onTogglePermissao={contar}
+          disabled={disabled}
+        />
+      </section>;
+    }
+
+    function EditorCheck() {
+      useEffect(() => {
+        const timer = setTimeout(() => {
+          for (const modo of ['edicao', 'leitura']) {
+            const painel = document.querySelector('[data-editor="' + modo + '"]');
+            const controles = [...painel.querySelectorAll('[data-action^="RBAC.Permiss"]')];
+            const expansao = painel.querySelector('[aria-expanded]');
+            const correto = controles.length === 3 && expansao?.getAttribute('aria-expanded') === 'true'
+              && controles.every((controle) => controle.disabled === (modo === 'leitura'));
+            controles.forEach((controle) => controle.click());
+            setTimeout(() => {
+              painel.dataset.resultado = correto
+                && expansao.getAttribute('aria-expanded') === 'true'
+                && painel.dataset.chamadas === (modo === 'leitura' ? '0' : '3') ? 'ok' : 'erro';
+            }, 100);
+          }
+        }, 100);
+        return () => clearTimeout(timer);
+      }, []);
+      return <><EditorFixture disabled={false} /><EditorFixture disabled /><EditorFixture disabled={false} protegido /></>;
+    }
+
 
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, enabled: false } } });
 
@@ -49,6 +100,7 @@ test('gestao-acessos parte 1 renderiza em Chrome real', async () => {
           <RBACStatsBar perfis={[formPerfil]} usuarios={[{ id: 'u1', email: 'v@z.com' }]} usuariosPerfil={[{ usuario_id: 'u1', ativo: true }]} />
           <PerfilCard perfil={formPerfil} usuariosCount={1} onEdit={() => {}} onDelete={() => {}} />
           <RBACDashboard />
+          <EditorCheck />
           <PerfilFormModal
             perfilAberto={{ novo: false, nome_perfil: 'Vendedor Padrão' }}
             formPerfil={formPerfil}
@@ -98,7 +150,7 @@ test('gestao-acessos parte 1 renderiza em Chrome real', async () => {
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const { port } = server.address();
   try {
-    const { stdout } = await execFileAsync('/usr/bin/google-chrome', [
+    const { stdout, stderr } = await execFileAsync(process.env.CHROME_BIN || '/usr/bin/google-chrome', [
       '--headless',
       '--no-sandbox',
       '--disable-gpu',
@@ -106,10 +158,14 @@ test('gestao-acessos parte 1 renderiza em Chrome real', async () => {
       '--dump-dom',
       `http://127.0.0.1:${port}/`,
     ]);
+    assert.doesNotMatch(stderr, /Uncaught[^\n]+/);
     assert.match(stdout, /Escopo de Governança/);
     assert.match(stdout, /Perfis RBAC/);
     assert.match(stdout, /Mapa de Permissões RBAC/);
     assert.match(stdout, /Editar: Vendedor Padrão/);
+    assert.match(stdout, /data-editor="edicao"[^>]*data-resultado="ok"/);
+    assert.match(stdout, /data-editor="leitura"[^>]*data-resultado="ok"/);
+    assert.match(stdout, /data-editor="protegido"/);
   } finally {
     server.closeAllConnections?.();
     server.close();
