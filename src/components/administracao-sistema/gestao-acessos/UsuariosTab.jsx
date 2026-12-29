@@ -92,7 +92,7 @@ export default function UsuariosTab() {
   });
 
   const { data: perfis = [] } = useQuery({
-    queryKey: ["perfis-acesso-tab", scopeKey],
+    queryKey: ["perfis-acesso", scopeKey, "seletor"],
     queryFn: async () => {
       const scoped = contextoValido ? await filterInContext("PerfilAcesso", {}, "-updated_date", 500) : [];
       if (scoped.length) return scoped.filter(registroNoEscopo);

@@ -173,10 +173,11 @@ export default function CentralPerfisAcesso() {
       return resultado;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['perfis-acesso', scopeKey] });
+      queryClient.invalidateQueries({ queryKey: ['perfis-acesso'] });
       const foiCriacao = perfilAberto?.novo;
       toast.success(foiCriacao ? "Perfil criado com sucesso!" : "Perfil atualizado com sucesso!");
-      setTimeout(() => { setPerfilAberto(null); resetForm(); }, 300);
+      setPerfilAberto(null);
+      resetForm();
     },
     onError: (error) => toast.error("Erro ao salvar: " + error.message),
   });
@@ -216,7 +217,7 @@ export default function CentralPerfisAcesso() {
       return resultado;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['perfis-acesso', scopeKey] });
+      queryClient.invalidateQueries({ queryKey: ['perfis-acesso'] });
       toast.success("Perfil excluido!");
     },
     onError: (error) => toast.error("Erro: " + error.message),
