@@ -3,7 +3,6 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Switch } from '@/components/ui/switch';
-import { Badge } from '@/components/ui/badge';
 import { 
   Bell, 
   Mail, 
@@ -11,13 +10,13 @@ import {
   Smartphone,
   Volume2,
   VolumeX,
-  Settings,
   Check,
   AlertTriangle
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useContextoVisual } from '@/components/lib/useContextoVisual';
 import usePermissions from '@/components/lib/usePermissions';
+import { useUser } from '@/components/lib/UserContext';
 
 /**
  * V21.6 - CONFIGURAÇÃO DE NOTIFICAÇÕES
@@ -29,15 +28,14 @@ import usePermissions from '@/components/lib/usePermissions';
  * ✅ Suporte multi-empresa
  */
 export default function NotificacoesCanal({ canalConfig }) {
-  // Compatibilidade - aceita canalConfig ou canalId
   const canalId = canalConfig?.id;
-  const { empresaAtual, grupoAtual, filterInContext, updateInContext } = useContextoVisual();
+  const { contextoCanonico, contextoValido: escopoValido, filterInContext, updateInContext } = useContextoVisual();
+  const { user } = useUser();
   const { hasPermission } = usePermissions();
   const queryClient = useQueryClient();
-  const empresaId = empresaAtual?.id;
-  const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id;
-  const contextKey = empresaId || groupId || 'sem-contexto';
-  const contextoValido = contextKey !== 'sem-contexto';
+  const { groupId, empresaId, scopeType } = contextoCanonico;
+  const contextKey = [user?.id ?? null, groupId, empresaId, scopeType];
+  const contextoValido = Boolean(user?.id && escopoValido);
   const canViewNotificacoes = hasPermission('Sistema', 'Integracoes', 'visualizar') ||
     hasPermission('CRM', 'Atendimento', 'visualizar');
   const canEditNotificacoes = hasPermission('Sistema', 'Integracoes', 'editar') ||
@@ -57,19 +55,17 @@ export default function NotificacoesCanal({ canalConfig }) {
     { id: 'push', label: 'Push', icone: Smartphone }
   ];
 
-  // Buscar configuração
-  const { data: config } = useQuery({
-    queryKey: ['config-notificacoes', canalId || 'primeiro-ativo', contextKey],
+  const podeConsultar = Boolean(canalId && contextoValido && canViewNotificacoes);
+  const { data: config, isSuccess } = useQuery({
+    queryKey: ['config-notificacoes', canalId, contextKey],
     queryFn: async () => {
-      if (!canalId) {
-        const configs = await filterInContext('ConfiguracaoCanal', { ativo: true }, 'canal', 10);
-        return configs[0];
-      }
+      if (!podeConsultar) return null;
       const configs = await filterInContext('ConfiguracaoCanal', { id: canalId }, 'canal', 1);
-      return configs[0];
+      return configs.find(item => item?.id === canalId) ?? null;
     },
-    enabled: contextoValido && canViewNotificacoes
+    enabled: podeConsultar,
   });
+  const podeSalvar = podeConsultar && canEditNotificacoes && isSuccess && config?.id === canalId;
 
   const [configLocal, setConfigLocal] = useState({
     nova_mensagem: true,
@@ -88,24 +84,26 @@ export default function NotificacoesCanal({ canalConfig }) {
         transbordo: config.notificacoes.transbordo ?? true,
         sla_alerta: config.notificacoes.sla_alerta ?? true,
         cliente_insatisfeito: config.notificacoes.cliente_insatisfeito ?? true,
-        canais: config.notificacoes.canais || ['sistema'],
-        som_ativado: true
+        canais: Array.isArray(config.notificacoes.canais) ? config.notificacoes.canais : ['sistema'],
+        som_ativado: config.notificacoes.som_ativado ?? true
       });
     }
   }, [config]);
 
   const salvarMutation = useMutation({
     mutationFn: async () => {
-      if (!config?.id || !contextoValido || !canEditNotificacoes) return;
+      if (!podeSalvar) throw new Error("Configuração do canal indisponível para edição.");
       
       await updateInContext('ConfiguracaoCanal', config.id, {
         notificacoes: configLocal
       });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['config-notificacoes'] });
+      queryClient.invalidateQueries({ queryKey: ['config-notificacoes', canalId, contextKey] });
+      queryClient.invalidateQueries({ queryKey: ['config-canais', JSON.stringify(contextKey)] });
       toast.success('Configurações de notificação salvas!');
-    }
+    },
+    onError: () => toast.error('Não foi possível salvar as notificações do canal.'),
   });
 
   const toggleTipo = (tipoId) => {
@@ -133,6 +131,11 @@ export default function NotificacoesCanal({ canalConfig }) {
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-6">
+        {!canalId && (
+          <p className="text-sm text-slate-600" role="status">
+            Salve a configuração do canal selecionado antes de editar as notificações.
+          </p>
+        )}
         {/* Tipos de Notificação */}
         <div>
           <h3 className="text-sm font-semibold text-slate-700 mb-3">
@@ -149,7 +152,7 @@ export default function NotificacoesCanal({ canalConfig }) {
                   </div>
                   <Switch
                     checked={configLocal[tipo.id]}
-                    disabled={!contextoValido || !canEditNotificacoes || !config?.id}
+                    disabled={!podeSalvar}
                     data-action="NotificacoesCanal.toggleTipo"
                     data-permission="Sistema.Integracoes.editar"
                     data-context-required="group-or-company"
@@ -174,8 +177,10 @@ export default function NotificacoesCanal({ canalConfig }) {
               return (
                 <button
                   key={canal.id}
+                  type="button"
+                  aria-pressed={ativo}
                   onClick={() => toggleCanal(canal.id)}
-                  disabled={!contextoValido || !canEditNotificacoes || !config?.id}
+                  disabled={!podeSalvar}
                   data-action="NotificacoesCanal.toggleCanal"
                   data-permission="Sistema.Integracoes.editar"
                   data-context-required="group-or-company"
@@ -206,7 +211,7 @@ export default function NotificacoesCanal({ canalConfig }) {
           </div>
           <Switch
             checked={configLocal.som_ativado}
-            disabled={!contextoValido || !canEditNotificacoes || !config?.id}
+            disabled={!podeSalvar}
             data-action="NotificacoesCanal.toggleSom"
             data-permission="Sistema.Integracoes.editar"
             data-context-required="group-or-company"
@@ -217,7 +222,7 @@ export default function NotificacoesCanal({ canalConfig }) {
         {/* Salvar */}
         <Button
           onClick={() => salvarMutation.mutate()}
-          disabled={salvarMutation.isPending || !contextoValido || !canEditNotificacoes || !config?.id}
+          disabled={salvarMutation.isPending || !podeSalvar}
           className="w-full bg-blue-600 hover:bg-blue-700"
           data-action="NotificacoesCanal.salvar"
           data-permission="Sistema.Integracoes.editar"
