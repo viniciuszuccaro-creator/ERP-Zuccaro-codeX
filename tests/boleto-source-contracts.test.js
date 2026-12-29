@@ -24,13 +24,13 @@ function bind(text,name,deps={},callback){
  new Function(...Object.keys(deps),'exports',ts.transpileModule('exports.callback='+value.getText(ast),{compilerOptions:options}).outputText)(...Object.values(deps),exports);
  return exports.callback;
 }
-test('complete previous source retained outside exactly five bounded hunks, including UI and all other handlers',()=>{
- assert.equal(crypto.createHash('sha256').update(previous).digest('hex'),'6b18921b5a3307e4edeac03e6f563bc84e2451cb909cc02a70d1257e06bf668d');
+test('reviewed source and historical artifact-generation differences',()=>{
+ assert.equal(crypto.createHash('sha256').update(previous).digest('hex'),'10e91926d04bc4053f2fda4947fb119aa6773d03cabc17248038a143d14781e3');
  for(const [after] of boletoSourceHunks){assert.throws(()=>boletoSourceRemainder(boletoSourceFile,source.replace(after,'')));assert.throws(()=>boletoSourceRemainder(boletoSourceFile,source.replace(after,after+after)));}
 });
 function harness({before=false,context=true,company='synthetic-company',permission=true,confirmed=true,writeFailure=false,auditFailure=false}={}){
  const text=before?previous:source,writes=[],audits=[],confirmations=[];
- const deps={contextoValido:context,empresaId:company,groupId:'synthetic-group',podeGerarBoleto:permission,
+ const deps={contextoValido:context,clienteId:"synthetic-client",empresaId:company,groupId:'synthetic-group',podeGerarBoleto:permission,
   conversa:{id:'synthetic-conversation',acoes_automaticas_executadas:[]},
   window:{confirm:message=>{confirmations.push(message);return confirmed;}},
   auditBoletoChat:async(...args)=>{audits.push(args);if(auditFailure)throw Error('synthetic audit failure');},
@@ -42,7 +42,7 @@ function harness({before=false,context=true,company='synthetic-company',permissi
  deps.withContext=bind(text,'withContext',deps);
  return {writes,audits,confirmations,run:bind(text,'enviarBoletoMutation',deps,'mutationFn')};
 }
-const title=patch=>({id:'synthetic-title',valor:1,linha_digitavel:'123.45',url_boleto_pdf:'https://synthetic.invalid/boleto.pdf',...patch});
+const title=patch=>({id:'synthetic-title',empresa_id:'synthetic-company',cliente_id:'synthetic-client',valor:1,linha_digitavel:'123.45',url_boleto_pdf:'https://synthetic.invalid/boleto.pdf',...patch});
 test('counterproof: missing bank artifacts previously fabricated values and persisted them; now no business write occurs',async()=>{
  const old=harness({before:true}),current=harness();
  const result=await old.run(title({linha_digitavel:undefined,url_boleto_pdf:undefined}));
@@ -90,13 +90,13 @@ test('write failure and unavailable-artifact audit failure do not become success
  const write=harness({writeFailure:true});await assert.rejects(()=>write.run(title()),/synthetic persistence failure/);assert.equal(write.writes.length,1);assert.deepEqual(write.audits,[]);
  const audit=harness({auditFailure:true});await assert.rejects(()=>audit.run(title({linha_digitavel:''})),/synthetic audit failure/);assert.deepEqual(audit.writes,[]);
 });
-test('success copy describes availability, not a bank issuance, while preserving callback and invalidation',()=>{
+test('success reports availability and refreshes financial queries',()=>{
  const calls=[],payload=title();
  bind(source,'enviarBoletoMutation',{
-  toast:{success:message=>calls.push(['message',message])},setTituloSelecionado:value=>calls.push(['selected',value]),
-  queryClient:{invalidateQueries:query=>calls.push(['invalidate',query])},onBoletoEnviado:value=>calls.push(['callback',value]),
+  toast:{success:message=>calls.push(['message',message])},
+  queryClient:{invalidateQueries:query=>calls.push(['invalidate',query])},
  },'onSuccess')(payload);
- assert.equal(calls[0][1],'Boleto existente disponibilizado.');assert.equal(calls[1][1],payload);assert.equal(calls.at(-1)[1],payload);
+ assert.equal(calls[0][1],'Boleto existente disponibilizado.');
  assert.equal(calls.filter(([kind])=>kind==='invalidate').length,2);
 });
 test('real TypeScript caller contract remains unknown-valued metadata, rejects non-record command and supports guarded identity',()=>{
@@ -108,4 +108,13 @@ test('real TypeScript caller contract remains unknown-valued metadata, rejects n
  const host=ts.createCompilerHost(config),read=host.readFile;host.readFile=file=>path.resolve(file)===filename?input:read(file);
  const errors=ts.getPreEmitDiagnostics(ts.createProgram([filename],config,host));assert.equal(errors.length,1);assert.equal(errors[0].code,2345);
  assert.equal(errors[0].file.getLineAndCharacterOfPosition(errors[0].start).line,input.trimEnd().split('\n').length-1);
+});
+
+test('foreign company or client titles are rejected before confirmation or persistence', async () => {
+ for (const patch of [{empresa_id:'other-company'},{cliente_id:'other-client'}]) {
+  const h=harness();
+  await assert.rejects(h.run(title(patch)),/não pertence/);
+  assert.deepEqual(h.confirmations,[]);
+  assert.deepEqual(h.writes,[]);
+ }
 });

@@ -10,7 +10,7 @@ import {QueryClient} from '@tanstack/react-query';
 const hashes={
   'src/components/chatbot/ChatbotWidget.jsx':'799369856b23b2243ffc25888ff5595b34ee4f90d129b8a1803cacd710bc44e7',
   'src/components/chatbot/ChatbotWidgetAvancado.jsx':'9db0674af24a161ea3dc9f3a5178ab6f7a917e54b03440b0889a9065fdd56dd5',
-  'src/pages/HubAtendimento.jsx':'ee04e4ad8f1d827260b6f56a2218469d79dec60764e3bee4a5ffd227b6af5519',
+  'src/pages/HubAtendimento.jsx':'1715e9bb33df53af06b854a442ba39f93ec96d34bb4c4f0175852825b0c8ebcb',
   'src/components/portal/ChatCliente.jsx':'f4e04036c7135376e86e928770a98a4c3d8e1c08195e9641c95bd71a8869ceaf',
   'src/components/portal/ChatVendedor.jsx':'160258c0126beb1a158c129c3fac569ccc041d76804ff92cb656bc572ce18b86',
   'src/components/comercial/BadgeOrigemPedido.jsx':'734d90c115c16fd8092355bee7fe92431e1ff4f382cdc5ec2f018c33b1c96547',

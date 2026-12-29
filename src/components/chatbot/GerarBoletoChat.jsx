@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -35,21 +35,32 @@ const isSafeUrl = (value) => {
 };
 
 export default function GerarBoletoChat({ conversa, clienteId, onBoletoEnviado }) {
-  const [tituloSelecionado, setTituloSelecionado] = useState(null);
+  const [tituloId, setTituloId] = useState(null);
   const [copiado, setCopiado] = useState(false);
   const queryClient = useQueryClient();
   const { user } = useUser();
-  const { empresaAtual, grupoAtual, filterInContext, updateInContext, createInContext } = useContextoVisual();
+  const { contextoCanonico, contextoValido: contextoAtivo, filterInContext, updateInContext, createInContext } = useContextoVisual();
   const { hasPermission } = usePermissions();
 
-  const groupId = conversa?.group_id || conversa?.grupo_id || grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
-  const empresaId = conversa?.empresa_id || empresaAtual?.id || null;
-  const contextoValido = Boolean(groupId || empresaId);
+  const { groupId, empresaId: empresaAtivaId } = contextoCanonico;
+  const empresaId = conversa?.empresa_id || empresaAtivaId;
+  const grupoConversaId = conversa?.group_id || conversa?.grupo_id;
+  const contextoValido = Boolean(contextoAtivo && user?.id && conversa?.id && empresaId &&
+    clienteId && clienteId === conversa.cliente_id &&
+    (!empresaAtivaId || empresaAtivaId === empresaId) &&
+    (!grupoConversaId || grupoConversaId === groupId));
   const podeGerarBoleto = hasPermission("Financeiro", "Contas a Receber", "editar")
     || hasPermission("Financeiro", "ContaReceber", "editar")
     || hasPermission("Financeiro", "Boleto", "criar")
     || hasPermission("CRM", "Atendimento", "editar")
     || hasPermission("Financeiro", null, "editar");
+
+  const scopeKey = JSON.stringify([user?.id, groupId, empresaAtivaId, empresaId, conversa?.id, clienteId]);
+  const bloqueado = !contextoValido || !podeGerarBoleto;
+  useEffect(() => {
+    setTituloId(null);
+    setCopiado(false);
+  }, [scopeKey, bloqueado]);
 
   const auditBoletoChat = async (acao, sucesso, detalhes = {}) => {
     try {
@@ -62,7 +73,7 @@ export default function GerarBoletoChat({ conversa, clienteId, onBoletoEnviado }
         acao,
         modulo: "Financeiro",
         entidade: "ContaReceber",
-        registro_id: detalhes?.titulo_id || tituloSelecionado?.id || null,
+        registro_id: detalhes?.titulo_id || null,
         tipo_auditoria: sucesso ? "entidade" : "seguranca",
         descricao: `Boleto no chat: ${acao}`,
         sucesso,
@@ -80,17 +91,21 @@ export default function GerarBoletoChat({ conversa, clienteId, onBoletoEnviado }
     ...(empresaId || titulo?.empresa_id ? { empresa_id: empresaId || titulo?.empresa_id } : {})
   });
 
-  const { data: titulos = [], isLoading } = useQuery({
-    queryKey: ["titulos-cliente", clienteId, groupId, empresaId],
+  const { data: titulosConsultados = [], isLoading, isError } = useQuery({
+    queryKey: ["titulos-cliente", scopeKey],
     queryFn: async () => {
       if (!clienteId || !contextoValido || !podeGerarBoleto) return [];
       return await filterInContext("ContaReceber", {
         cliente_id: clienteId,
+        empresa_id: empresaId,
         status: { $in: ["Pendente", "Atrasado"] }
       }, "data_vencimento", 100);
     },
     enabled: Boolean(clienteId && contextoValido && podeGerarBoleto)
   });
+
+  const titulos = bloqueado || isError ? [] : titulosConsultados;
+  const tituloSelecionado = titulos.find((titulo) => titulo.id === tituloId);
 
   const enviarBoletoMutation = useMutation({
     mutationFn: async (/** @type {Record<string, unknown>} */ titulo) => {
@@ -103,6 +118,9 @@ export default function GerarBoletoChat({ conversa, clienteId, onBoletoEnviado }
       if (!podeGerarBoleto) {
         await auditBoletoChat("bloqueado_sem_permissao", false, { titulo_id: titulo.id, permissao: "Financeiro.ContaReceber.editar" });
         throw new Error("Sem permissão para gerar boleto pelo chat.");
+      }
+      if (titulo.empresa_id !== empresaId || titulo.cliente_id !== clienteId) {
+        throw new Error("O título selecionado não pertence à empresa e ao cliente da conversa.");
       }
       const confirmado = window.confirm("Disponibilizar boleto existente e registrar na conversa? Esta ação será auditada.");
       if (!confirmado) {
@@ -126,8 +144,7 @@ export default function GerarBoletoChat({ conversa, clienteId, onBoletoEnviado }
         linha_digitavel: linhaDigitavel,
         url_boleto_pdf: urlBoleto,
         status_cobranca: "gerada",
-        forma_cobranca: "Boleto",
-        data_envio_cobranca: new Date().toISOString()
+        forma_cobranca: "Boleto"
       }, titulo));
 
       if (conversa?.id) {
@@ -138,7 +155,7 @@ export default function GerarBoletoChat({ conversa, clienteId, onBoletoEnviado }
             {
               acao: "gerar_boleto",
               data: new Date().toISOString(),
-              resultado: `Boleto R$ ${Number(titulo.valor || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2 })} enviado`,
+              resultado: `Boleto R$ ${Number(titulo.valor || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2 })} disponibilizado`,
               sucesso: true,
               group_id: groupId,
               empresa_id: empresaId
@@ -160,12 +177,10 @@ export default function GerarBoletoChat({ conversa, clienteId, onBoletoEnviado }
         url_boleto_pdf: urlBoleto
       };
     },
-    onSuccess: (data) => {
+    onSuccess: () => {
       toast.success("Boleto existente disponibilizado.");
-      setTituloSelecionado(data);
       queryClient.invalidateQueries({ queryKey: ["titulos-cliente"] });
       queryClient.invalidateQueries({ queryKey: ["contasReceber"] });
-      onBoletoEnviado?.(data);
     },
     onError: (error) => {
       toast.error(error.message || "Erro ao gerar boleto");
@@ -175,7 +190,12 @@ export default function GerarBoletoChat({ conversa, clienteId, onBoletoEnviado }
   const copiarLinhaDigitavel = async () => {
     const linha = sanitizeLinhaDigitavel(tituloSelecionado?.linha_digitavel);
     if (!linha) return;
-    await navigator.clipboard.writeText(linha);
+    try {
+      await navigator.clipboard.writeText(linha);
+    } catch {
+      toast.error("Não foi possível copiar a linha digitável.");
+      return;
+    }
     setCopiado(true);
     toast.success("Linha digitavel copiada!");
     setTimeout(() => setCopiado(false), 2000);
@@ -195,7 +215,6 @@ export default function GerarBoletoChat({ conversa, clienteId, onBoletoEnviado }
   };
 
   const valorTotal = titulos.reduce((sum, t) => sum + (Number(t.valor) || 0), 0);
-  const bloqueado = !contextoValido || !empresaId || !podeGerarBoleto;
 
   if (isLoading) {
     return (
@@ -233,7 +252,9 @@ export default function GerarBoletoChat({ conversa, clienteId, onBoletoEnviado }
           </div>
         )}
 
-        {titulos.length === 0 ? (
+        {bloqueado ? null : isError ? (
+          <p role="alert" className="text-sm text-slate-600">Não foi possível carregar os títulos.</p>
+        ) : titulos.length === 0 ? (
           <div className="text-center py-6 text-slate-400">
             <DollarSign className="w-10 h-10 mx-auto mb-2 opacity-30" />
             <p className="text-sm" role="status" aria-live="polite">Nenhum titulo em aberto</p>
@@ -256,16 +277,19 @@ export default function GerarBoletoChat({ conversa, clienteId, onBoletoEnviado }
                 const descricao = sanitizeText(titulo.descricao || titulo.numero_documento || titulo.id);
 
                 return (
-                  <div
+                  <button
                     key={titulo.id}
-                    className={`p-3 rounded-lg border-2 transition-all cursor-pointer ${
+                    type="button"
+                    aria-pressed={selecionado}
+                    disabled={enviarBoletoMutation.isPending}
+                    className={`w-full text-left p-3 rounded-lg border-2 transition-all cursor-pointer ${
                       selecionado
                         ? "border-blue-500 bg-blue-50"
                         : atraso > 0
                         ? "border-red-200 bg-red-50 hover:border-red-400"
                         : "border-slate-200 bg-white hover:border-blue-300"
                     }`}
-                    onClick={() => setTituloSelecionado(titulo)}
+                    onClick={() => { setTituloId(titulo.id); setCopiado(false); }}
                   >
                     <div className="flex items-start justify-between">
                       <div>
@@ -287,7 +311,7 @@ export default function GerarBoletoChat({ conversa, clienteId, onBoletoEnviado }
                         </Badge>
                       </div>
                     </div>
-                  </div>
+                  </button>
                 );
               })}
             </div>
@@ -314,7 +338,7 @@ export default function GerarBoletoChat({ conversa, clienteId, onBoletoEnviado }
 
                 <div className="grid grid-cols-2 gap-2">
                   <Button
-                    onClick={() => enviarBoletoMutation.mutate(tituloSelecionado)}
+                    onClick={() => enviarBoletoMutation.mutate(tituloSelecionado, { onSuccess: onBoletoEnviado })}
                     disabled={enviarBoletoMutation.isPending || bloqueado}
                     className="bg-green-600 hover:bg-green-700"
                     data-action="gerar-boleto-chat"

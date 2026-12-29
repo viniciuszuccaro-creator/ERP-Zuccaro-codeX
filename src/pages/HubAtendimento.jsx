@@ -1298,11 +1298,12 @@ export default function HubAtendimento() {
                     <Button asChild variant="outline">
                       <Link to={createPageUrl("Comercial")}>Abrir Comercial para iniciar pedido</Link>
                     </Button>
-                    <Suspense fallback={<div className="h-32 rounded-md bg-slate-100 animate-pulse" />}><GerarBoletoChat 
+                    <Suspense fallback={<div className="h-32 rounded-md bg-slate-100 animate-pulse" />}><GerarBoletoChat
+                      key={JSON.stringify([contextKey, conversaSelecionada.id])}
                       conversa={conversaSelecionada}
                       clienteId={conversaSelecionada.cliente_id}
                       onBoletoEnviado={(boleto) => {
-                        setMensagemAtendente(`📄 Boleto gerado!\n\nValor: R$ ${boleto.valor?.toLocaleString('pt-BR')}\nVencimento: ${new Date(boleto.data_vencimento).toLocaleDateString('pt-BR')}\n\nLinha digitável:\n${boleto.linha_digitavel || 'Disponível no link'}`);
+                        setMensagemAtendente(`📄 Segunda via do boleto\n\nValor: R$ ${boleto.valor?.toLocaleString('pt-BR')}\nVencimento: ${new Date(boleto.data_vencimento).toLocaleDateString('pt-BR')}\n\nLinha digitável:\n${boleto.linha_digitavel || 'Disponível no link'}`);
                         setPainelLateralConteudo('info');
                       }}
                     /></Suspense>

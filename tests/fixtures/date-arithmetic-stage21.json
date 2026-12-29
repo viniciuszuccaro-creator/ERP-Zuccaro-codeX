@@ -31,7 +31,7 @@
   },
   {
     "file": "src/components/chatbot/GerarBoletoChat.jsx",
-    "emittedBeforeSha256": "bf5566dec1d2502a6758fae69bbeb2a2379e5c963a709ac4fb35f6be86dbd9f0",
+    "emittedBeforeSha256": "a116024458fac57caed3a74a26c4e2fced7d94dd92ebe0e749dea17a08b0bf1b",
     "operands": 2,
     "lines": [
       {
