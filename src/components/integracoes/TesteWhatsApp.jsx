@@ -21,11 +21,10 @@ export default function TesteWhatsApp({ configuracao, windowMode = false }) {
 
   const { toast } = useToast();
   const { user } = useUser();
-  const { empresaAtual, grupoAtual, createInContext } = useContextoVisual();
+  const { contextoCanonico, contextoValido: escopoValido, isLoading, createInContext } = useContextoVisual();
   const { isAdmin, hasPermission } = usePermissions();
-  const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || user?.grupo_atual_id || user?.grupo_padrao_id || null;
-  const empresaId = empresaAtual?.id || null;
-  const contextoValido = Boolean(groupId);
+  const { groupId, empresaId } = contextoCanonico;
+  const contextoValido = Boolean(user?.id && escopoValido && !isLoading);
   const podeTestar = isAdmin() || hasPermission("Sistema", "Integracoes", "executar") || hasPermission("Sistema", "Integrações", "executar");
   const configuracaoAtiva = Boolean(configuracao?.integracao_whatsapp?.ativo ?? configuracao?.integracao_whatsapp?.ativa);
   const provedor = configuracao?.integracao_whatsapp?.provedor || 'Não configurado';
@@ -33,7 +32,7 @@ export default function TesteWhatsApp({ configuracao, windowMode = false }) {
   useEffect(() => {
     setTelefone('');
     setResultado(null);
-  }, [groupId, empresaId]);
+  }, [groupId, empresaId, user?.id, contextoValido, podeTestar]);
 
   const auditarWhatsApp = async (acao, descricao, dadosNovos = null) => {
     try {
@@ -77,35 +76,23 @@ export default function TesteWhatsApp({ configuracao, windowMode = false }) {
     setResultado(null);
 
     try {
-      await new Promise(resolve => setTimeout(resolve, 1500));
-
-      const resposta = {
-        status: 'success',
-        message_id: `msg_${Date.now()}`,
-        telefone: telefoneNormalizado,
-        enviado_em: new Date().toISOString(),
-        entregue: true
-      };
-
+      const resposta = { simulado_em: new Date().toISOString() };
       setResultado(resposta);
+      toast({ title: "Simulação concluída", description: "Nenhuma mensagem foi enviada." });
 
-      await auditarWhatsApp('Enviar Teste WhatsApp', 'Mensagem de teste WhatsApp simulada com escopo multiempresa.', {
-        message_id: resposta.message_id,
+      await auditarWhatsApp('Simular Teste WhatsApp', 'Mensagem de teste WhatsApp simulada com escopo multiempresa.', {
+        simulacao: true,
         telefone_informado: Boolean(telefoneNormalizado),
         tamanho_mensagem: mensagem.length,
         provedor_configurado: provedor !== 'Não configurado',
         configuracao_ativa: configuracaoAtiva
       });
 
-      toast({
-        title: "✅ Mensagem Enviada!",
-        description: `WhatsApp enviado para ${telefone}`
-      });
     } catch (error) {
       console.warn('Falha ao executar teste WhatsApp:', error);
       await auditarWhatsApp('Erro Teste WhatsApp', 'Falha ao executar teste WhatsApp.', { tipo_erro: error?.name || 'Error' });
       toast({
-        title: "❌ Erro no Envio",
+        title: "Erro na simulação",
         description: 'Não foi possível concluir o teste.',
         variant: "destructive"
       });
@@ -144,7 +131,7 @@ export default function TesteWhatsApp({ configuracao, windowMode = false }) {
               <strong>Provedor:</strong> {provedor}
             </p>
             <p className="text-sm text-green-900">
-              <strong>Status:</strong> {configuracaoAtiva ? '✓ Conectado' : '⚠️ Desconectado'}
+              <strong>Status:</strong> {configuracaoAtiva ? 'Configuração ativa' : 'Configuração inativa'}
             </p>
           </div>
 
@@ -202,7 +189,7 @@ export default function TesteWhatsApp({ configuracao, windowMode = false }) {
           <Button
             onClick={enviarMensagem}
             disabled={testando || !telefone || !mensagem || !contextoValido || !podeTestar}
-            className="w-full bg-green-600 hover:bg-green-700"
+            className="min-h-11 w-full bg-green-600 hover:bg-green-700"
             data-action="Integracoes.TesteWhatsApp.enviar"
             data-permission="Sistema.Integracoes.executar"
             data-context-required="group-or-company"
@@ -211,28 +198,26 @@ export default function TesteWhatsApp({ configuracao, windowMode = false }) {
             {testando ? (
               <>
                 <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin mr-2" />
-                Enviando...
+                Simulando…
               </>
             ) : (
               <>
                 <Send className="w-4 h-4 mr-2" />
-                Enviar Mensagem de Teste
+                Simular mensagem de teste
               </>
             )}
           </Button>
 
-          {resultado && (
+          {contextoValido && podeTestar && resultado && (
             <Card className="bg-green-50 border-green-200">
               <CardContent className="p-4">
                 <div className="flex items-center gap-2 text-green-900 font-semibold mb-2">
                   <CheckCircle className="w-5 h-5" />
-                  Mensagem Enviada com Sucesso!
+                  Simulação concluída
                 </div>
                 <div className="text-sm text-green-800 space-y-1">
-                  <p><strong>ID:</strong> {resultado.message_id}</p>
-                  <p><strong>Para:</strong> {resultado.telefone}</p>
-                  <p><strong>Enviado:</strong> {new Date(resultado.enviado_em).toLocaleString('pt-BR')}</p>
-                  <p><strong>Status:</strong> {resultado.entregue ? '✓ Entregue' : 'Enviando...'}</p>
+                  <p>Nenhuma mensagem foi enviada ao provedor.</p>
+                  <p><strong>Simulado em:</strong> {new Date(resultado.simulado_em).toLocaleString('pt-BR')}</p>
                 </div>
               </CardContent>
             </Card>

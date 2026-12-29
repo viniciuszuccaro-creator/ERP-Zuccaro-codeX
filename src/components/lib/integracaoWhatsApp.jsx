@@ -113,11 +113,11 @@ async function enviarArquivoEvolution(numero, arquivoUrl, legenda, config) {
 }
 
 /**
- * Verificar Status da Conexão
+ * Consulta cadastral. A conexão exige confirmação do provedor.
  */
 async function verificarConexao(empresaId, groupId) {
   const resultado = await verificarConfiguracao(empresaId, groupId);
-  return { ...resultado, conectado: resultado.configurado === true };
+  return { ...resultado, conectado: false };
 }
 
 /**

@@ -263,6 +263,7 @@ test('integration status enforces scope, RBAC and credential-free results', asyn
     assert.match(source, /empresa_id: scopedEmpresaId, group_id: scopedGroupId/);
   }
   assert.match(whatsappSource, /verificarConexao\(empresaId, groupId\)[\s\S]*?verificarConfiguracao\(empresaId, groupId\)/);
+  assert.doesNotMatch(whatsappSource, /conectado: resultado.configurado/);
   assert.doesNotMatch(whatsappSource, /invoke\('whatsappSend', \{ action: 'status'/);
 });
 
@@ -325,10 +326,12 @@ test('remaining WhatsApp and marketplace controls persist safely with action RBA
   const whatsapp = await readFile(new URL('../src/components/integracoes/TesteWhatsApp.jsx', import.meta.url), 'utf8');
   const marketplace = await readFile(new URL('../src/components/integracoes/SincronizacaoMarketplaces.jsx', import.meta.url), 'utf8');
 
-  assert.match(whatsapp, /const contextoValido = Boolean\(groupId\)/);
+  assert.match(whatsapp, /const contextoValido = Boolean\(user\?\.id && escopoValido && !isLoading\)/);
   assert.match(whatsapp, /hasPermission\("Sistema", "Integracoes", "executar"\)/);
   assert.equal((whatsapp.match(/data-permission="Sistema\.Integracoes\.executar"/g) || []).length, 4);
   assert.match(whatsapp, /telefone_informado: Boolean\(telefoneNormalizado\)/);
+  assert.match(whatsapp, /simulacao: true/);
+  assert.doesNotMatch(whatsapp, /Mensagem Enviada|entregue: true|✓ Conectado/);
   assert.match(whatsapp, /setTelefone\(''\)[\s\S]*?setResultado\(null\)/);
   assert.match(whatsapp, /w-full h-full space-y-4/);
   assert.doesNotMatch(whatsapp, /auditarWhatsApp\([^;]*telefone: telefoneNormalizado|description: error\.message/);
