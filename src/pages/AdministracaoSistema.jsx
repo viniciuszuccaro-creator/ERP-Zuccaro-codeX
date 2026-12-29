@@ -1,4 +1,5 @@
 import React, { useEffect } from "react";
+import { useLocation } from "react-router-dom";
 import ModuleLayout from "@/components/layout/ModuleLayout";
 import ModuleContent from "@/components/layout/ModuleContent";
 import usePermissions from "@/components/lib/usePermissions";
@@ -12,7 +13,7 @@ import AdminTabs from "@/components/administracao-sistema/AdminTabs";
 const TAB_MAP = {
   // Parâmetros Gerais
   gerais: 'gerais', parametros: 'gerais', 'parametros-gerais': 'gerais', geral: 'gerais',
-  configuracoes: 'gerais', fiscal: 'gerais', notificacoes: 'gerais',
+  config: 'gerais', configuracoes: 'gerais', configurações: 'gerais', fiscal: 'gerais', notificacoes: 'gerais',
   // Integrações
   integracoes: 'integracoes', connectors: 'integracoes', apps: 'integracoes',
   'apps-externos': 'integracoes', integracao: 'integracoes', integração: 'integracoes',
@@ -39,10 +40,11 @@ export default function AdministracaoSistema() {
   const { user } = useUser();
   const { empresaAtual, grupoAtual, createInContext } = useContextoVisual();
 
-  const params = new URLSearchParams(window.location.search);
+  const { search } = useLocation();
+  const params = new URLSearchParams(search);
   const rawTab = (params.get("tab") || "gerais").toLowerCase().trim();
-  const initialTab = TAB_MAP[rawTab] || 'gerais';
-  const isRequestedTabValid = Boolean(TAB_MAP[rawTab]);
+  const isRequestedTabValid = Object.hasOwn(TAB_MAP, rawTab);
+  const initialTab = isRequestedTabValid ? TAB_MAP[rawTab] : 'gerais';
   const isAdminUser = isAdmin();
   const canViewSystem = isAdminUser || (!isLoading && hasPermission('Sistema', null, 'visualizar'));
   const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
