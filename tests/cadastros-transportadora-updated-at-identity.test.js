@@ -102,3 +102,13 @@ test('Matriz início de uso RecordState: identidade updated_at ?? updated_date',
     assert.match(src, re, name);
   }
 });
+
+test('Boletos e WhatsApp preservam o escopo da abertura ao salvar a configuração', async () => {
+  for (const tipo of ['Boletos', 'WhatsApp']) {
+    const source = await readFile(new URL(`../src/components/cadastros/Configuracao${tipo}Form.jsx`, import.meta.url), 'utf8');
+    assert.match(source, /if \(!contextoValido \|\| !isCurrent\(\)\)/);
+    assert.match(source, /\[empresaSolicitada, dadosIniciais\?\.empresa_id\]/);
+    assert.match(source, /group_id: groupId,\s*empresa_id: empresaId \|\| null/);
+    assert.doesNotMatch(source, /group_id: groupId \|\| formData\.group_id/);
+  }
+});

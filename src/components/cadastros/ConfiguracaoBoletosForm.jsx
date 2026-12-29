@@ -1,5 +1,5 @@
 import useCadastroRecordState from './useCadastroRecordState';
-import React, { useState } from "react";
+import React, { useRef } from "react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -10,6 +10,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { DollarSign, Save } from "lucide-react";
 import usePermissions from "@/components/lib/usePermissions";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
+import { useUser } from "@/components/lib/UserContext";
+import useCadastroFormScopeGuard from "./hooks/useCadastroFormScopeGuard";
 import CadastroCodigoRegistroField from "@/components/cadastros/CadastroCodigoRegistroField";
 
 const sanitizeText = (value, max = 500) => String(value ?? "").replace(/[<>]/g, "").slice(0, max).trim();
@@ -17,12 +19,19 @@ const sanitizeSecret = (value) => String(value ?? "").replace(/[<>]/g, "").slice
 const toNumber = (value, fallback = 0) => Number.isFinite(Number(value)) ? Number(value) : fallback;
 const toInteger = (value, fallback = 0) => Number.isFinite(Number(value)) ? parseInt(value, 10) : fallback;
 
-export default function ConfiguracaoBoletosForm({ config, item, data, initialData, defaultValues, onSubmit, isSubmitting, windowMode = false }) {
+export default function ConfiguracaoBoletosForm({ config, item, data, initialData, defaultValues, onSubmit, isSubmitting, windowMode = false, groupId: grupoSolicitado, empresaId: empresaSolicitada, scope }) {
   const dadosIniciais = item || data || initialData || defaultValues || config;
   const { canCreate, canEdit } = usePermissions();
-  const { empresaAtual, grupoAtual, contexto } = useContextoVisual();
-  const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || dadosIniciais?.group_id || null;
-  const contextoValido = Boolean(empresaAtual?.id || groupId || dadosIniciais?.empresa_id || dadosIniciais?.group_id);
+  const { user } = useUser();
+  const { contextoCanonico, contextoValido: escopoValido, isLoading } = useContextoVisual();
+  const { groupId, empresaId } = contextoCanonico;
+  const { isCurrent } = useCadastroFormScopeGuard(isLoading ? null : groupId, empresaId);
+  const atorInicial = useRef(null);
+  if (user?.id && escopoValido && !isLoading && !atorInicial.current) atorInicial.current = user.id;
+  const contextoValido = Boolean(user?.id && atorInicial.current === user.id && escopoValido && !isLoading
+    && [grupoSolicitado, scope?.group_id, dadosIniciais?.group_id, dadosIniciais?.grupo_id].every(id => id == null || id === groupId)
+    && [empresaSolicitada, dadosIniciais?.empresa_id].every(id => id == null || id === empresaId)
+    && (!scope || (scope.empresa_id || null) === (empresaId || null)));
   const podeCriar = canCreate("Cadastros", "ConfiguracaoBoletos") || canCreate("Sistema", "Boletos") || canCreate("Financeiro", "Boletos") || canCreate("Cadastros", null);
   const podeEditar = canEdit("Cadastros", "ConfiguracaoBoletos") || canEdit("Sistema", "Boletos") || canEdit("Financeiro", "Boletos") || canEdit("Cadastros", null);
   const podeSalvar = dadosIniciais?.id ? podeEditar : podeCriar;
@@ -43,7 +52,7 @@ export default function ConfiguracaoBoletosForm({ config, item, data, initialDat
     webhook_url: "",
     ativo: true,
     observacoes: ""
-  }, JSON.stringify([dadosIniciais?.id ?? null, dadosIniciais?.updated_at ?? dadosIniciais?.updated_date ?? null, grupoAtual?.id ?? null, empresaAtual?.id ?? null, contexto]));
+  }, JSON.stringify([dadosIniciais?.id ?? null, dadosIniciais?.updated_at ?? dadosIniciais?.updated_date ?? null, user?.id, groupId, empresaId]));
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -51,7 +60,7 @@ export default function ConfiguracaoBoletosForm({ config, item, data, initialDat
       alert(dadosIniciais?.id ? "Sem permissão para editar configuracao de boletos." : "Sem permissão para criar configuracao de boletos.");
       return;
     }
-    if (!contextoValido) {
+    if (!contextoValido || !isCurrent()) {
       alert("Selecione um grupo ou empresa antes de salvar.");
       return;
     }
@@ -70,8 +79,8 @@ export default function ConfiguracaoBoletosForm({ config, item, data, initialDat
       desconto_antecipacao_percentual: toNumber(formData.desconto_antecipacao_percentual, 0),
       webhook_url: sanitizeText(formData.webhook_url, 500),
       observacoes: sanitizeText(formData.observacoes, 1000),
-      group_id: groupId || formData.group_id,
-      empresa_id: contexto === "empresa" ? empresaAtual?.id : formData.empresa_id
+      group_id: groupId,
+      empresa_id: empresaId || null
     };
 
     if (!payload.provedor || !payload.api_key) {
@@ -81,6 +90,10 @@ export default function ConfiguracaoBoletosForm({ config, item, data, initialDat
 
     await onSubmit(payload);
   };
+
+  if (!contextoValido || !isCurrent()) {
+    return <p role="status">Reabra a configuração no grupo ou na empresa ativa.</p>;
+  }
 
   const form = (
     <form onSubmit={handleSubmit} className="space-y-6">

@@ -1,5 +1,5 @@
 import useCadastroRecordState from './useCadastroRecordState';
-import React, { useState } from "react";
+import React, { useRef } from "react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -10,18 +10,27 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { MessageCircle, Save } from "lucide-react";
 import usePermissions from "@/components/lib/usePermissions";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
+import { useUser } from "@/components/lib/UserContext";
+import useCadastroFormScopeGuard from "./hooks/useCadastroFormScopeGuard";
 
 const sanitizeText = (value, max = 500) => String(value ?? "").replace(/[<>]/g, "").slice(0, max).trim();
 const sanitizeSecret = (value) => String(value ?? "").replace(/[<>]/g, "").slice(0, 1200).trim();
 const sanitizePhone = (value) => String(value ?? "").replace(/[^0-9+()\-\s]/g, "").slice(0, 30).trim();
 const toInteger = (value, fallback = 0) => Number.isFinite(Number(value)) ? parseInt(value, 10) : fallback;
 
-export default function ConfiguracaoWhatsAppForm({ config, item, data, initialData, defaultValues, onSubmit, isSubmitting, windowMode = false }) {
+export default function ConfiguracaoWhatsAppForm({ config, item, data, initialData, defaultValues, onSubmit, isSubmitting, windowMode = false, groupId: grupoSolicitado, empresaId: empresaSolicitada, scope }) {
   const dadosIniciais = item || data || initialData || defaultValues || config;
   const { canCreate, canEdit } = usePermissions();
-  const { empresaAtual, grupoAtual, contexto } = useContextoVisual();
-  const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || dadosIniciais?.group_id || null;
-  const contextoValido = Boolean(empresaAtual?.id || groupId || dadosIniciais?.empresa_id || dadosIniciais?.group_id);
+  const { user } = useUser();
+  const { contextoCanonico, contextoValido: escopoValido, isLoading } = useContextoVisual();
+  const { groupId, empresaId } = contextoCanonico;
+  const { isCurrent } = useCadastroFormScopeGuard(isLoading ? null : groupId, empresaId);
+  const atorInicial = useRef(null);
+  if (user?.id && escopoValido && !isLoading && !atorInicial.current) atorInicial.current = user.id;
+  const contextoValido = Boolean(user?.id && atorInicial.current === user.id && escopoValido && !isLoading
+    && [grupoSolicitado, scope?.group_id, dadosIniciais?.group_id, dadosIniciais?.grupo_id].every(id => id == null || id === groupId)
+    && [empresaSolicitada, dadosIniciais?.empresa_id].every(id => id == null || id === empresaId)
+    && (!scope || (scope.empresa_id || null) === (empresaId || null)));
   const podeCriar = canCreate("Cadastros", "ConfiguracaoWhatsApp") || canCreate("Sistema", "WhatsApp") || canCreate("Comercial", "WhatsApp") || canCreate("Cadastros", null);
   const podeEditar = canEdit("Cadastros", "ConfiguracaoWhatsApp") || canEdit("Sistema", "WhatsApp") || canEdit("Comercial", "WhatsApp") || canEdit("Cadastros", null);
   const podeSalvar = dadosIniciais?.id ? podeEditar : podeCriar;
@@ -43,7 +52,7 @@ export default function ConfiguracaoWhatsAppForm({ config, item, data, initialDa
     template_cobranca: "",
     ativo: true,
     observacoes: ""
-  }, JSON.stringify([dadosIniciais?.id ?? null, dadosIniciais?.updated_at ?? dadosIniciais?.updated_date ?? null, grupoAtual?.id ?? null, empresaAtual?.id ?? null, contexto]));
+  }, JSON.stringify([dadosIniciais?.id ?? null, dadosIniciais?.updated_at ?? dadosIniciais?.updated_date ?? null, user?.id, groupId, empresaId]));
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -51,7 +60,7 @@ export default function ConfiguracaoWhatsAppForm({ config, item, data, initialDa
       alert(dadosIniciais?.id ? "Sem permissão para editar configuracao do WhatsApp." : "Sem permissão para criar configuracao do WhatsApp.");
       return;
     }
-    if (!contextoValido) {
+    if (!contextoValido || !isCurrent()) {
       alert("Selecione um grupo ou empresa antes de salvar.");
       return;
     }
@@ -71,8 +80,8 @@ export default function ConfiguracaoWhatsAppForm({ config, item, data, initialDa
       template_entrega_concluida: sanitizeText(formData.template_entrega_concluida, 2000),
       template_cobranca: sanitizeText(formData.template_cobranca, 2000),
       observacoes: sanitizeText(formData.observacoes, 1000),
-      group_id: groupId || formData.group_id,
-      empresa_id: contexto === "empresa" ? empresaAtual?.id : formData.empresa_id
+      group_id: groupId,
+      empresa_id: empresaId || null
     };
 
     if (!payload.provedor || !payload.numero_whatsapp) {
@@ -82,6 +91,10 @@ export default function ConfiguracaoWhatsAppForm({ config, item, data, initialDa
 
     await onSubmit(payload);
   };
+
+  if (!contextoValido || !isCurrent()) {
+    return <p role="status">Reabra a configuração no grupo ou na empresa ativa.</p>;
+  }
 
   const form = (
     <form onSubmit={handleSubmit} className="space-y-6">
