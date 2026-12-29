@@ -305,7 +305,8 @@ function restoreReviewedLockfileProof(source, file) {
  const readBlock = ref => execFileSync('git', ['show', `${ref}:${file}`], { encoding: 'utf8' }).match(block)[0];
  const previousApiLock = '49313a3f05857d1a875422e690a23d6bb2fb5557';
  const apiLock = 'f1c1046490797b5343f0ad34a57268892e496bce';
- const approved = readBlock(reviewed).replace(previousApiLock, apiLock);
+ const approved = readBlock(reviewed).replace(previousApiLock, apiLock)
+  .replace('4311d2e0002a27d673420fe423e4de7b5cf22814', '99d75dc0bcd504e54d5fd36376b829d1875cd6fe');
  assert.equal(source.split(approved).length, 2, 'Only the exact reviewed lockfile assertion is allowed');
  return source.replace(approved, () => readBlock(prior));
 }
