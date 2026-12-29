@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -15,18 +15,29 @@ import { requireIaHumanConfirm } from "@/components/lib/iaTransversalPolicy";
  * V21.1.2 - WINDOW MODE READY
  */
 export default function IAPrevisaoLogistica({ windowMode = false }) {
+  const { user } = useUser();
+  const contexto = useContextoVisual();
+  const { isAdmin, hasPermission } = usePermissions();
+  const { groupId, empresaId } = contexto.contextoCanonico;
+  const contextoValido = Boolean(user?.id && contexto.contextoValido && !contexto.isLoading && empresaId);
+  const podeExecutarIA = isAdmin() || hasPermission("Sistema", "Integracoes", "executar");
+  const scopeKey = JSON.stringify([user?.id, groupId, empresaId, contextoValido, podeExecutarIA]);
+
+  return <PrevisaoLogisticaNoContexto key={scopeKey} {...{ windowMode, user, contexto, groupId, empresaId, contextoValido, podeExecutarIA }} />;
+}
+
+function PrevisaoLogisticaNoContexto({ windowMode, user, contexto, groupId, empresaId, contextoValido, podeExecutarIA }) {
   const [analisando, setAnalisando] = useState(false);
   const [previsao, setPrevisao] = useState(null);
   const [otimizacoesAplicadas, setOtimizacoesAplicadas] = useState(() => new Set());
 
   const { toast } = useToast();
-  const { user } = useUser();
-  const { empresaAtual, grupoAtual, createInContext, filterInContext } = useContextoVisual();
-  const { isAdmin, hasPermission } = usePermissions();
-  const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || user?.grupo_atual_id || user?.grupo_padrao_id || null;
-  const empresaId = empresaAtual?.id || null;
-  const contextoValido = Boolean(groupId && empresaId);
-  const podeExecutarIA = isAdmin() || hasPermission("Sistema", "Integracoes", "executar");
+  const { createInContext, filterInContext } = contexto;
+  const ativo = React.useRef(false);
+  React.useLayoutEffect(() => {
+    ativo.current = true;
+    return () => { ativo.current = false; };
+  }, []);
 
   const auditarPrevisao = async (acao, descricao, dadosNovos = null) => {
     try {
@@ -49,11 +60,6 @@ export default function IAPrevisaoLogistica({ windowMode = false }) {
     }
   };
 
-  useEffect(() => {
-    setPrevisao(null);
-    setOtimizacoesAplicadas(new Set());
-  }, [groupId, empresaId]);
-
   const gerarPrevisao = async () => {
     if (!contextoValido) {
       await auditarPrevisao('Bloqueio sem contexto', 'Tentativa de gerar previsão logística sem grupo e empresa.');
@@ -74,8 +80,6 @@ export default function IAPrevisaoLogistica({ windowMode = false }) {
         title: "🤖 IA Analisando...",
         description: "Processando dados históricos e padrões logísticos"
       });
-
-      await new Promise(resolve => setTimeout(resolve, 800));
 
       let realAggregates = null;
       try {
@@ -100,6 +104,7 @@ export default function IAPrevisaoLogistica({ windowMode = false }) {
         realAggregates = null;
       }
 
+      if (!ativo.current) return;
       const resultado = createLogisticsForecastSimulation(realAggregates);
 
       setPrevisao(resultado);
@@ -114,11 +119,13 @@ export default function IAPrevisaoLogistica({ windowMode = false }) {
         sugestoes: resultado.sugestoes_ia.length
       });
 
+      if (!ativo.current) return;
       toast({
         title: "Previsão simulada gerada",
         description: `${resultado.proximo_mes.entregas_previstas} entregas previstas (fonte simulação — não altera operação)`
       });
     } catch (error) {
+      if (!ativo.current) return;
       console.warn('Falha técnica ao gerar previsão logística:', error);
       await auditarPrevisao('Erro ao Gerar Previsão Logística', 'A previsão logística falhou por erro técnico.', {
         tipo_erro: error?.name || 'Error'
@@ -129,7 +136,7 @@ export default function IAPrevisaoLogistica({ windowMode = false }) {
         variant: "destructive"
       });
     } finally {
-      setAnalisando(false);
+      if (ativo.current) setAnalisando(false);
     }
   };
 
@@ -152,6 +159,7 @@ export default function IAPrevisaoLogistica({ windowMode = false }) {
     await auditarPrevisao('Aplicar Otimização Logística', 'Sugestao simulada marcada como aplicada (sem efeito operacional).', {
       alerta_tipo: alerta?.tipo || 'desconhecido', indice, fonte: 'simulacao', modo: 'sugestao'
     });
+    if (!ativo.current) return;
     setOtimizacoesAplicadas((atuais) => new Set(atuais).add(indice));
     toast({ title: "Sugestao registrada", description: "Marcacao local apenas — operação real permanece inalterada." });
   };

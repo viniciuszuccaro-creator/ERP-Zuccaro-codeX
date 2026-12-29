@@ -377,7 +377,10 @@ test('project reading and logistics AI enforce scoped execution with safe audits
   assert.match(leituraData, /slice\(0, 500\)/);
   assert.match(leituraData, /Math\.min\(100, Math\.max\(0,/);
 
-  assert.match(previsao, /const contextoValido = Boolean\(groupId && empresaId\)/);
+  assert.match(previsao, /Boolean\(user\?\.id && contexto.contextoValido && !contexto.isLoading && empresaId\)/);
+  assert.match(previsao, /<PrevisaoLogisticaNoContexto key=\{scopeKey\}/);
+  assert.match(previsao, /if \(!ativo.current\) return;\s*const resultado = createLogisticsForecastSimulation/);
+  assert.doesNotMatch(previsao, /grupo_padrao_id|setTimeout/);
   assert.match(previsao, /hasPermission\("Sistema", "Integracoes", "executar"\)/);
   assert.equal((previsao.match(/data-permission="Sistema\.Integracoes\.executar"/g) || []).length, 2);
   assert.match(previsao, /sucesso: !\/\^\(Bloqueio\|Erro\)\//);
