@@ -67,9 +67,10 @@ export default function ConfiguracaoSeguranca({ empresaId, grupoId }) {
   const scope = { group_id: grupoAtivoId, ...(empresaAtivaId && { empresa_id: empresaAtivaId }) };
   const contextoValido = Boolean(grupoAtivoId && (estaNoGrupo || empresaAtivaId));
   const podeEditarSeguranca = isAdmin() || hasPermission('Sistema', 'Segurança', 'editar') || hasPermission('Sistema', 'Seguranca', 'editar');
-  const controlesDesabilitados = !contextoValido || !podeEditarSeguranca;
+  const controlesDesabilitados = salvando || !contextoValido || !podeEditarSeguranca;
 
   const contextoGravacao = React.useRef(null);
+  const gravacaoEmCurso = React.useRef(false);
   React.useLayoutEffect(() => {
     contextoGravacao.current = Symbol();
     return () => { contextoGravacao.current = null; };
@@ -254,12 +255,14 @@ export default function ConfiguracaoSeguranca({ empresaId, grupoId }) {
           queryClient.invalidateQueries({ queryKey: ['config-ia-toggles'] }),
         ]);
       } finally {
+        gravacaoEmCurso.current = false;
         if (contextoGravacao.current) setSalvando(false);
       }
     },
   });
 
   const handleSalvar = () => {
+    if (gravacaoEmCurso.current) return;
     if (!contextoValido) {
       toast.error('Selecione um grupo ou empresa antes de salvar.');
       auditarSeguranca({
@@ -289,6 +292,7 @@ export default function ConfiguracaoSeguranca({ empresaId, grupoId }) {
       return;
     }
     if (!contextoGravacao.current) return;
+    gravacaoEmCurso.current = true;
     setSalvando(true);
     salvarMutation.mutate({ data: clean, contextoInicial: contextoGravacao.current });
   };
@@ -313,7 +317,7 @@ export default function ConfiguracaoSeguranca({ empresaId, grupoId }) {
   }
 
   return (
-    <div className="w-full h-full space-y-6">
+    <div className="w-full h-full space-y-6" aria-busy={salvando}>
       {config?.id ? (
         <Alert>
           <Shield className="w-5 h-5 text-slate-600" />
@@ -392,9 +396,10 @@ export default function ConfiguracaoSeguranca({ empresaId, grupoId }) {
       {/* Ações */}
       <div className="flex justify-end gap-3">
         <Button
+          type="button"
           onClick={handleSalvar}
-          disabled={salvando || salvarMutation.isPending || controlesDesabilitados}
-          className="bg-blue-600 hover:bg-blue-700"
+          disabled={salvarMutation.isPending || controlesDesabilitados}
+          className="min-h-11 sm:min-h-0 bg-blue-600 hover:bg-blue-700"
           data-action="Seguranca.Configuracao.salvar"
           data-permission="Sistema.Seguranca.editar"
           data-context-required="group-or-company"
