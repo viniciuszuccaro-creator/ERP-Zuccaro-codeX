@@ -50,7 +50,7 @@ export default function AccessAuditTimeline({ auditorias = [] }) {
             <Search className="absolute left-2.5 top-2.5 w-3.5 h-3.5 text-slate-400" />
             <Input
               className="pl-8 h-8 text-xs"
-              placeholder="Buscar evento..."
+              aria-label="Buscar evento de auditoria" placeholder="Buscar evento…"
               value={search}
               onChange={(e) => { setSearch(e.target.value); setPage(0); }}
             />

@@ -24,7 +24,7 @@ export default function RelatorioConfigPanel({
         <div>
           <Label htmlFor={`${fieldPrefix}-entidade`}>Entidade</Label>
           <Select value={config.entidade || undefined} onValueChange={(v) => setConfig({ ...config, entidade: v, campos: [], filtros: {} })}>
-            <SelectTrigger id={`${fieldPrefix}-entidade`}><SelectValue placeholder="Selecione..." /></SelectTrigger>
+            <SelectTrigger id={`${fieldPrefix}-entidade`}><SelectValue placeholder="Selecione…" /></SelectTrigger>
             <SelectContent>
               {entidadesDisponiveis.map(ent => <SelectItem key={ent.value} value={ent.value}>{ent.label}</SelectItem>)}
             </SelectContent>
@@ -34,7 +34,7 @@ export default function RelatorioConfigPanel({
         <div>
           <Label htmlFor={`${fieldPrefix}-tipo-de-visualizacao`}>Tipo de Visualização</Label>
           <Select value={config.tipo_visualizacao || undefined} onValueChange={(v) => setConfig({ ...config, tipo_visualizacao: v })}>
-            <SelectTrigger id={`${fieldPrefix}-tipo-de-visualizacao`}><SelectValue placeholder="Selecione..." /></SelectTrigger>
+            <SelectTrigger id={`${fieldPrefix}-tipo-de-visualizacao`}><SelectValue placeholder="Selecione…" /></SelectTrigger>
             <SelectContent>
               {visOptions.map(o => {
                 const Icon = o.icon;
@@ -48,7 +48,7 @@ export default function RelatorioConfigPanel({
           <div>
             <Label htmlFor={`${fieldPrefix}-agrupar-por`}>Agrupar por</Label>
             <Select value={config.agrupamento || undefined} onValueChange={(v) => setConfig({ ...config, agrupamento: v })}>
-              <SelectTrigger id={`${fieldPrefix}-agrupar-por`}><SelectValue placeholder="Selecione..." /></SelectTrigger>
+              <SelectTrigger id={`${fieldPrefix}-agrupar-por`}><SelectValue placeholder="Selecione…" /></SelectTrigger>
               <SelectContent>
                 {entidadeAtual?.campos.map(campo => <SelectItem key={campo} value={campo}>{campo.replace(/_/g, ' ')}</SelectItem>)}
               </SelectContent>

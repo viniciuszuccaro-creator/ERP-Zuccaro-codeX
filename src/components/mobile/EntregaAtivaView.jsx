@@ -57,7 +57,7 @@ export default function EntregaAtivaView({
           <AlertDescription className="text-sm text-amber-800">
             Sem conexão: envie sua posição via SMS.
             <div className="mt-2 grid grid-cols-1 md:grid-cols-3 gap-2">
-              <Input placeholder="Número do gateway SMS" value={smsNumero} onChange={(e) => setSmsNumero(e.target.value)} />
+              <Input aria-label="Número do gateway SMS" placeholder="Número do gateway SMS" value={smsNumero} onChange={(e) => setSmsNumero(e.target.value)} />
               <Button variant="outline" onClick={() => {
                 const lat = localizacao?.latitude?.toFixed(6) || "LAT";
                 const lng = localizacao?.longitude?.toFixed(6) || "LNG";

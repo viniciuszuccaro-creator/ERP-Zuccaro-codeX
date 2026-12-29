@@ -127,9 +127,9 @@ export default function HubAtendimentoChatPanel({
           <Button variant="outline" size="icon" onClick={() => fileInputRef.current?.click()} title="Anexar arquivo" aria-label="Anexar arquivo" disabled={!podeEditarHub}>
             <Paperclip className="w-4 h-4" />
           </Button>
-          <Input value={mensagemAtendente} onChange={(e) => setMensagemAtendente(e.target.value)}
+          <Input aria-label="Mensagem ao cliente" value={mensagemAtendente} onChange={(e) => setMensagemAtendente(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handleSend(); } }}
-            placeholder="Digite sua mensagem... (Enter para enviar)" disabled={!podeEditarHub || enviarMensagemMutation.isPending} className="flex-1"
+            placeholder="Digite sua mensagem… (Enter para enviar)" disabled={!podeEditarHub || enviarMensagemMutation.isPending} className="flex-1"
           />
           <Button variant="outline" size="icon" onClick={() => { setExibirPainelLateral(true); setPainelLateralConteudo("respostas"); }} title="Respostas Rápidas" aria-label="Abrir respostas rápidas">
             <MessageCircle className="w-4 h-4" />

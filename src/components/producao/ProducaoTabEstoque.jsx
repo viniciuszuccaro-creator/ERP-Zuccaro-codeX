@@ -17,7 +17,7 @@ export default function ProducaoTabEstoque({ formData, setFormData, isDisabled, 
           <div>
             <Label className="text-base mb-3 block" htmlFor={`${fieldPrefix}-modo-de-integracao-com-estoque`}>Modo de Integração com Estoque *</Label>
             <Select value={formData.modo_integracao_estoque || undefined} onValueChange={(v) => setFormData({ ...formData, modo_integracao_estoque: v })} disabled={isDisabled}>
-              <SelectTrigger id={`${fieldPrefix}-modo-de-integracao-com-estoque`} className="mt-2"><SelectValue placeholder="Selecione o modo de integração..." /></SelectTrigger>
+              <SelectTrigger id={`${fieldPrefix}-modo-de-integracao-com-estoque`} className="mt-2"><SelectValue placeholder="Selecione o modo de integração…" /></SelectTrigger>
               <SelectContent>
                 <SelectItem value="reserva"><div className="py-1"><p className="font-semibold">Somente Reserva</p><p className="text-xs text-slate-600">Reserva material mas não baixa automaticamente.</p></div></SelectItem>
                 <SelectItem value="reserva_baixa"><div className="py-1"><p className="font-semibold">Reserva + Baixa na Conclusão</p><p className="text-xs text-slate-600">Reserva ao criar e baixa quando concluir OP.</p></div></SelectItem>
@@ -33,7 +33,7 @@ export default function ProducaoTabEstoque({ formData, setFormData, isDisabled, 
             <div key={id}>
               <Label htmlFor={`${fieldPrefix}-${id}`}>{label}</Label>
               <Select value={formData[id] || undefined} onValueChange={(v) => setFormData({ ...formData, [id]: v })} disabled={isDisabled}>
-                <SelectTrigger id={`${fieldPrefix}-${id}`} className="mt-2"><SelectValue placeholder="Selecione o produto..." /></SelectTrigger>
+                <SelectTrigger id={`${fieldPrefix}-${id}`} className="mt-2"><SelectValue placeholder="Selecione o produto…" /></SelectTrigger>
                 <SelectContent>
                   {produtos.filter((p) => p.descricao?.toLowerCase().includes(filter) || (filterAlt && p.descricao?.toLowerCase().includes(filterAlt))).map((p) => (
                     <SelectItem key={p.id} value={p.id}>{p.codigo ? `${p.codigo} - ` : ""}{p.descricao}</SelectItem>

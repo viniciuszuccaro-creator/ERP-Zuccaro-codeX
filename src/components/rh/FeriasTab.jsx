@@ -154,7 +154,7 @@ export default function FeriasTab() {
       <div className="flex flex-wrap gap-3 items-center">
         <div className="relative flex-1 min-w-40">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-          <Input placeholder="Buscar colaborador..." value={search} onChange={e => setSearch(e.target.value)} className="pl-9 h-9" />
+          <Input aria-label="Buscar colaborador" placeholder="Buscar colaborador…" value={search} onChange={e => setSearch(e.target.value)} className="pl-9 h-9" />
         </div>
         <Select value={filtroStatus || undefined} onValueChange={setFiltroStatus}>
           <SelectTrigger className="w-36 h-9"><SelectValue /></SelectTrigger>

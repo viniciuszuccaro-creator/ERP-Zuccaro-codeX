@@ -70,7 +70,7 @@ export default function OrdensProducaoListagem() {
       <div className="flex gap-3 flex-wrap">
         <div className="relative flex-1 min-w-40">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-          <Input className="pl-9" placeholder="Buscar OP..." value={search} onChange={e => setSearch(e.target.value)} />
+          <Input className="pl-9" aria-label="Buscar ordem de produção" placeholder="Buscar OP…" value={search} onChange={e => setSearch(e.target.value)} />
         </div>
         <Select value={filtroStatus || undefined} onValueChange={setFiltroStatus}>
           <SelectTrigger className="w-44"><SelectValue /></SelectTrigger>

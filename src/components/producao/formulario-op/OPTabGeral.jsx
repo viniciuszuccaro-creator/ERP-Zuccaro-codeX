@@ -65,7 +65,7 @@ export default function OPTabGeral({
       </div>
       <div>
         <Label htmlFor={`${fieldPrefix}-observacoes`}>Observações</Label>
-        <Textarea id={`${fieldPrefix}-observacoes`} value={formData.observacoes} onChange={(e) => setFormData({ ...formData, observacoes: e.target.value })} rows={4} placeholder="Observações sobre a ordem de produção..." />
+        <Textarea id={`${fieldPrefix}-observacoes`} value={formData.observacoes} onChange={(e) => setFormData({ ...formData, observacoes: e.target.value })} rows={4} placeholder="Observações sobre a ordem de produção…" />
       </div>
       {formData.pedido_id && (
         <Card>
