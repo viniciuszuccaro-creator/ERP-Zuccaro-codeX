@@ -49,45 +49,26 @@ Inventário e comprovação da restauração na [issue #1146](https://github.com
 | TEMP | 38 | 37 | 1 | 0 | 1 |
 | **Total** | **4.655** | **4.054** | **601** | **16** | **585** |
 
-## Área de trabalho local, homologação na VPS
+## Homologação local e VPS reservada ao ERP final
 
-O ERP e o PostgreSQL de homologação permanecem na **VPS TESTE**. A extração, a análise e as cópias de trabalho do legado passam para o computador local depois de validadas. A fonte continua sendo exclusivamente o backup de 28/12/2026.
+Por decisão do proprietário, o destino de toda a homologação é o computador local. A VPS será reservada ao ERP final após o aceite da homologação local. Durante a transição, a homologação remota permanece disponível para recuperação e conferência.
 
-| Etapa | Evidência necessária para avançar |
-| --- | --- |
-| Preparar o computador local | Confirmar o SHA-256 da cópia oficial e capacidade. Preparar ambiente isolado com SQL Server autorizado para anexar cópias e ferramentas PostgreSQL compatíveis com o dump de recuperação. |
-| Preservar evidências | Guardar o inventário, manifestos, exportações privadas, o dump de recuperação da homologação, os recibos e as chaves de conciliação em cópia cifrada. Conferir integridade e acesso. Registrar o caminho no localizador privado. |
-| Validar a retomada local | Extrair cópias do arquivo oficial e validar a leitura de EMP03 e EXETPS em modo somente leitura. Conferir as contagens de 777 e 990 tabelas e repetir a conferência por código de cliente, fornecedor e material. Validar a restauração do dump em instância isolada compatível. |
-| Transferir a área do legado | Depois do aceite local, verificar contêineres, montagens e outras dependências na VPS. Desativar apenas a área de trabalho isolada do legado e medir o espaço recuperado. Preservar o ERP, seu PostgreSQL, a cópia oficial e o ponto de recuperação. |
-| Voltar ao trabalho | Sincronizar o repositório, consultar o quadro de retomada e abrir o localizador privado. Ler o último recibo e confirmar a origem, o ambiente ativo, a localização do pacote, a evidência de validação e o próximo lote. |
+1. Preparar o disco local autorizado, PostgreSQL compatível com o dump e SQL Server isolado para ler cópias do backup oficial de 28/12/2026. Conferir o espaço, o SHA-256 do original e o acesso ao pacote privado.
+2. Restaurar o PostgreSQL em instância local isolada, subir a API e a interface e validar login, permissões de grupo e empresa, cadastros, edição de endereços e recuperação.
+3. Fazer as cargas-piloto na homologação local e registrar resultados. Preservar a cópia recuperável e a rota de retomada em outro computador.
+4. Com o aceite local, parar os serviços de homologação remotos e comprovar que a equipe consegue trabalhar localmente. A retirada dos volumes remotos requer confirmação de que pertencem exclusivamente à homologação e de que o retorno está disponível. A publicação do ERP final segue a etapa própria de aceite.
 
-O dump da VPS TESTE já foi restaurado em ensaio isolado na própria VPS. A verificação local independente é a próxima evidência. Os dados brutos e as diferenças por registro ficam no armazenamento autorizado. O repositório recebe procedimentos, estado e contagens agregadas. Se o pacote local usar proteção vinculada ao perfil Windows, mantenha uma rota de recuperação autorizada para outro computador antes de desativar a área da VPS.
+### Linha de base dos cadastros da homologação
 
-## Lotes de entrada no ERP
+As contagens abaixo foram conferidas no banco e no esquema servidos pela API da VPS TESTE. A conciliação por código legado anterior incluiu ativos e inativos. Use o recorte ativo para a carga operacional e preserve a situação cadastral na restauração.
 
-Preservar as 601 tabelas com dados no acervo consultável do legado, com acesso por grupo e empresa. As 16 tabelas com destino identificado entram primeiro na conferência de carga. As 585 restantes entram no ERP operacional conforme o mapeamento de campos, chaves, vínculos e regras de negócio for validado. Usar a fila por volume como critério de desempate entre tabelas com dependências já atendidas. EXETPS, EMP03 e EMP01 concentram 508 das 585 decisões.
+| Cadastro | Total no banco | Ativos | Inativos |
+| --- | ---: | ---: | ---: |
+| Clientes | 18.697 | 18.657 | 40 |
+| Produtos | 2.368 | 273 | 2.095 |
+| Fornecedores | 810 | 789 | 21 |
 
-| Lote | Escopo | Critério de aceite |
-|---|---|---|
-| 0 | Fixar a origem, versões e ambiente. Criar o ponto de recuperação e conferir a restauração em instância isolada. | Recibo de restauração, SHA-256 do pacote e lista de versões registrados. |
-| 1 | Mapas de grupo e empresa, clientes, fornecedores, endereços, produtos e unidades. Priorizar os vínculos usados pelos lotes seguintes. | Chaves legadas preservadas, vínculos por empresa conferidos e edição de endereço validada em sessão autenticada. |
-| 2 | Saldos de abertura, movimentos e transferências de estoque. | Saldos conciliados por produto e estabelecimento. Movimentos históricos consultáveis sem reaplicação sobre o saldo de abertura. |
-| 3 | Compras e fiscal, com cabeçalhos, itens e referências de anexos. Manter os documentos faltantes na fila de recuperação. | Itens ligados aos cabeçalhos corretos, totais conciliados por empresa e período, documentos históricos sem reemissão. |
-| 4 | Contas a pagar e a receber, ajustes e históricos de baixa. | Chaves e valores conciliados por empresa, situação e vencimento. Sem geração de pagamentos, cobranças ou lançamentos operacionais a partir do histórico. |
-| 5 | Produção, propostas, pedidos, romaneios, auditoria e demais cadastros auxiliares. | Destino definido por família. Os 32.010 itens sem cabeçalho identificado ficam disponíveis no acervo com a exceção registrada, até que o vínculo seja comprovado. |
-| 6 | Anexos recuperados, dados posteriores ao backup e conferência integrada. | Procedência e integridade dos arquivos verificadas. Alterações posteriores aplicadas apenas após conciliação com uma fonte autorizada. |
-
-### Execução e recuperação por lote
-
-- Registrar origem, empresa, chave de deduplicação, destino, contagens esperadas e critérios de aceite antes de rodar a carga.
-- Executar primeiro na VPS TESTE. Registrar quantos registros foram inseridos, atualizados, rejeitados ou já estavam conciliados. Reexecutar o mesmo lote e confirmar que não gera duplicatas.
-- Conferir uma amostra pela interface e verificar valores agregados e diferenças por chave. Validar permissões de consulta e edição com o perfil de homologação.
-- Em caso de divergência, suspender o lote seguinte e preservar o relatório. Reverter o lote por identificador quando a operação permitir. Se for necessário restaurar o ponto de recuperação, validar o banco e a aplicação antes de retomar.
-- O aceite da VPS TESTE precede qualquer publicação em produção. A validação e a autorização de produção são etapas posteriores do plano.
-
-### Primeira execução proposta
-
-Executar os lotes 0 e 1 na VPS TESTE, começando pela conferência dos cadastros que já existem. Resolver as diferenças de grupo, empresa e chaves de cliente, fornecedor e material antes de habilitar os lotes de estoque, fiscal e financeiro.
+Os 2.368 códigos de produto são o universo conciliado no banco. Os 273 ativos são o catálogo operacional atual. Revise os 2.095 inativos separadamente antes de decidir qualquer ativação. Os 810 fornecedores representam o cadastro completo. A primeira validação local deve repetir os dois recortes e testar a listagem pela aplicação.
 
 ### Limpeza autorizada do ensaio antigo da EMP03
 

@@ -1,5 +1,9 @@
 # Histórico do projeto
 
+## Homologação local e correção da linha de base dos cadastros
+
+O proprietário confirmou que toda a homologação passará para o computador local, com a VPS reservada ao ERP final após o aceite. Na VPS TESTE, a API usa um banco com 18.697 clientes, 2.368 produtos e 810 fornecedores no total. O recorte ativo é 18.657 clientes, 273 produtos e 789 fornecedores. O [plano operacional](docs/LEGADO_OFICIAL_2026-12-28.md#homologação-local-e-vps-reservada-ao-erp-final) preserva os dois recortes na restauração e prevê aceite antes de desligar a homologação remota. Alteração documental validada com `git diff --check`.
+
 ## Capacidade da VPS TESTE e retomada local do legado
 
 A partição principal chegou a 98%, com cerca de 2,7 GB livres. O proprietário aprovou manter o ERP de homologação na VPS e preparar a área de trabalho do legado em disco local. O original local de 28/12/2026 foi conferido por tamanho e SHA-256. O [procedimento de retomada local](docs/LEGADO_OFICIAL_2026-12-28.md#área-de-trabalho-local-homologação-na-vps) define a cópia cifrada, a restauração isolada e as evidências antes de liberar espaço na VPS. Alteração documental verificada com `git diff --check`.
