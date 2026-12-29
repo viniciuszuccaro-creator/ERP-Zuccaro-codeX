@@ -59,6 +59,7 @@ export default function CentralPerfisAcesso() {
   const podeCriarPerfil = isAdmin() || hasPermission('Sistema', ['Controle de Acesso'], 'criar');
   const podeEditarPerfil = isAdmin() || hasPermission('Sistema', ['Controle de Acesso'], 'editar');
   const podeExcluirPerfil = isAdmin() || hasPermission('Sistema', ['Controle de Acesso'], 'excluir');
+  const podeConferirExclusao = contextoValido && contexto === 'grupo';
 
 
   const auditarPerfil = async ({ acao, descricao, dadosNovos = {}, sucesso = true }) => {
@@ -148,6 +149,9 @@ export default function CentralPerfisAcesso() {
 
   const excluirPerfilMutation = useMutation({
     mutationFn: async (/** @type {string} */ id) => {
+      if (contextoValido && !podeConferirExclusao) {
+        throw new Error("Selecione o grupo para conferir todos os vínculos antes de excluir o perfil.");
+      }
       const bloqueio = buildPerfilDeleteBlock({
         contexto,
         contextoValido,
@@ -332,7 +336,7 @@ export default function CentralPerfisAcesso() {
                         <Button size="sm" variant="outline" className="min-h-11 sm:min-h-0 sm:h-7 px-2 text-xs" disabled={!contextoValido || !podeEditarPerfil} onClick={() => abrirEdicaoPerfil(perfil)} data-action="RBAC.Perfil.editar" data-permission="Sistema.Controle de Acesso.editar" data-context-required="group-or-company" data-sensitive="true">
                           <Edit className="w-3 h-3 mr-1" />Editar
                         </Button>
-                        <Button size="sm" variant="destructive" aria-label="Excluir perfil" className="min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 sm:h-7 px-2" disabled={!usuariosConferidos || excluirPerfilMutation.isPending || !contextoValido || !podeExcluirPerfil} data-action="RBAC.Perfil.excluir" data-permission="Sistema.Controle de Acesso.excluir" data-sensitive="true" onClick={() => {
+                        <Button size="sm" variant="destructive" aria-label="Excluir perfil" className="min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 sm:h-7 px-2" disabled={!usuariosConferidos || excluirPerfilMutation.isPending || !podeConferirExclusao || !podeExcluirPerfil} title={!podeConferirExclusao ? "Selecione o grupo para conferir todos os vínculos antes de excluir." : undefined} data-action="RBAC.Perfil.excluir" data-permission="Sistema.Controle de Acesso.excluir" data-sensitive="true" onClick={() => {
                           const using = cardInfo.usuariosVinculados;
                           if (using.length > 0) { toast.error(`❌ ${using.length} usuário(s) usando este perfil`); return; }
                           if (confirm(`Regra-Mae: confirma exclusao do perfil "${cardInfo.nome}"? Esta acao sensivel sera auditada e nao pode remover funcionalidades do sistema.`)) excluirPerfilMutation.mutate(perfil.id);
