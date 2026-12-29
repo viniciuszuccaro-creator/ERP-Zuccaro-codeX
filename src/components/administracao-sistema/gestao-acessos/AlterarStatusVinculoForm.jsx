@@ -18,22 +18,25 @@ export default function AlterarStatusVinculoForm({ action, vinculo, groupId, emp
   const [reason, setReason] = useState("");
   const mutation = useMutation({
     mutationFn: () => run({ id: vinculo.id, groupId, empresaId, actorId, reason, expectedVersion }),
-    onSuccess: () => {
+    onSuccess: async () => {
+      await onChanged();
       setExpectedVersion(null);
       setReason("");
-      onChanged();
     },
+    onError: () => onChanged(),
     retry: false,
   });
 
+  const podeConfirmar = !versionChanged && Boolean(reason.trim()) && !mutation.isPending && !mutation.isError;
+
   if (expectedVersion === null) {
-    return <Button className="ml-2" size="sm" variant="outline" disabled={!vinculo.version} onClick={() => setExpectedVersion(vinculo.version)}>{label}</Button>;
+    return <Button type="button" className="ml-2 min-h-11 sm:min-h-0" size="sm" variant="outline" disabled={!vinculo.version} onClick={() => setExpectedVersion(vinculo.version)}>{label}</Button>;
   }
 
   return (
     <form className="mt-2 space-y-2" onSubmit={(event) => {
       event.preventDefault();
-      if (!versionChanged && reason.trim() && !mutation.isPending) mutation.mutate();
+      if (podeConfirmar) mutation.mutate();
     }}>
       <label className="block">
         Justificativa
@@ -41,9 +44,9 @@ export default function AlterarStatusVinculoForm({ action, vinculo, groupId, emp
           onChange={(event) => setReason(event.target.value)} />
       </label>
       {versionChanged && <p role="alert">O vínculo mudou. Cancele e revise a versão atual antes de confirmar.</p>}
-      {mutation.isError && <p role="alert">Não foi possível confirmar a alteração. Atualize a lista antes de tentar novamente.</p>}
+      {mutation.isError && <p role="alert">Não foi possível confirmar a alteração. Cancele e confira o estado atual na lista antes de tentar novamente.</p>}
       <div className="flex flex-wrap gap-2">
-        <Button size="sm" type="submit" variant={variant} disabled={versionChanged || !reason.trim() || mutation.isPending}>
+        <Button size="sm" type="submit" variant={variant} disabled={!podeConfirmar}>
           {mutation.isPending ? "Salvando…" : label}
         </Button>
         <Button size="sm" type="button" variant="outline" disabled={mutation.isPending} onClick={() => {
