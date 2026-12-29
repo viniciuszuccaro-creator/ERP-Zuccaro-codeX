@@ -25,18 +25,18 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 
 export default function GestaoAcessosIndex() {
-  const { hasPermission, isAdmin } = usePermissions();
+  const { hasPermission, isAdmin, isLoading: carregandoPermissoes } = usePermissions();
   const podeVer = isAdmin() || hasPermission('Sistema', ['Controle de Acesso'], 'visualizar');
-  const { filterInContext, createInContext, empresaAtual, grupoAtual, contexto, empresasDoGrupo = [] } = useContextoVisual();
+  const { filterInContext, createInContext, empresaAtual, contextoCanonico, contextoValido: escopoValido, isLoading: carregandoContexto, contexto, empresasDoGrupo = [] } = useContextoVisual();
   const { user } = useUser();
   const [searchParams, setSearchParams] = useSearchParams();
   const accessTab = searchParams.get("acesso")?.trim().toLowerCase();
   const legacyUsersTab = searchParams.get("tab")?.trim().toLowerCase() === "usuarios";
   const validAccessTab = ["perfis", "usuarios", "sod", "relatorios"].includes(accessTab);
   const tab = legacyUsersTab ? "usuarios" : validAccessTab ? accessTab : "perfis";
-  const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
+  const { groupId, empresaId } = contextoCanonico;
   const scopeKey = [user?.id ?? null, contexto, groupId, contexto === 'grupo' ? null : empresaAtual?.id ?? null];
-  const contextoValido = contexto === 'grupo' ? Boolean(groupId) : Boolean(groupId && empresaAtual?.id);
+  const contextoValido = Boolean(user?.id && escopoValido && !carregandoContexto && !carregandoPermissoes);
   const podeConsultarLegado = podeVer && contextoValido && Boolean(user?.id);
   const registroNoEscopo = (perfil) => perfilNoEscopo({
     perfil,
@@ -48,7 +48,6 @@ export default function GestaoAcessosIndex() {
 
   const vinculosViaApi = resolveErpBackendMode() === 'http'
     && import.meta.env.VITE_ERP_HTTP_ACCESS_MEMBERSHIPS === 'true';
-  const empresaId = contexto === 'grupo' ? null : empresaAtual?.id;
   const [versaoSessaoVinculos, setVersaoSessaoVinculos] = useState(0);
   React.useEffect(() => {
     if (!vinculosViaApi) return;
@@ -59,6 +58,7 @@ export default function GestaoAcessosIndex() {
   const sessaoVinculos = vinculosViaApi ? readErpHttpSession() : null;
   const actorId = sessaoVinculos?.actorId;
   const podeConsultarVinculos = vinculosViaApi && podeVer && contextoValido && !!actorId
+    && actorId === user.id
     && sessaoVinculos.groupId === groupId
     && (sessaoVinculos.empresaId || null) === (empresaId || null);
   const podeExplicarAcessos = podeConsultarVinculos
@@ -96,8 +96,8 @@ export default function GestaoAcessosIndex() {
     </div>
   );
 
-  const resumoVinculos = vinculos.data?.pages[0]?.meta.summary;
-  const atividadeVinculos = vinculos.data?.pages[0]?.meta.activity;
+  const resumoVinculos = vinculosDisponiveis ? vinculos.data.pages[0]?.meta.summary : undefined;
+  const atividadeVinculos = vinculosDisponiveis ? vinculos.data.pages[0]?.meta.activity : undefined;
   const revisaoAcessos = buildAccessReviewFindings(resumoVinculos, atividadeVinculos);
 
   const getDadosContexto = () => ({
@@ -136,14 +136,14 @@ export default function GestaoAcessosIndex() {
   };
 
   React.useEffect(() => {
-    if (podeVer) return;
+    if (podeVer || carregandoPermissoes || carregandoContexto) return;
     void auditarGestaoAcessos({
       acao: 'Bloqueio por permissão',
       descricao: 'Tentativa de acessar Gestao de Acessos sem permissão de visualizacao.',
       dadosNovos: { motivo: 'permissao_negada' },
       sucesso: false,
     });
-  }, [podeVer, groupId, empresaAtual?.id]);
+  }, [podeVer, carregandoPermissoes, carregandoContexto, groupId, empresaAtual?.id]);
 
   const handleTabChange = (next) => {
     const params = new URLSearchParams(window.location.search);
@@ -225,6 +225,10 @@ export default function GestaoAcessosIndex() {
     queryFn: () => filterInContext('Empresa', {}, 'nome_fantasia', 500),
     enabled: !vinculosViaApi && podeConsultarLegado,
   });
+
+  if (carregandoPermissoes || carregandoContexto) {
+    return <p role="status">Carregando contexto e permissões de acesso…</p>;
+  }
 
   if (!podeVer) {
     return (
@@ -451,7 +455,7 @@ export default function GestaoAcessosIndex() {
                   </section>
                 )}
                 {podeExplicarAcessos && vinculosDisponiveis && (
-                  <AccessReviewExplanation key={JSON.stringify([groupId, empresaId, actorId])}
+                  <AccessReviewExplanation key={JSON.stringify([groupId, empresaId, actorId, versaoSessaoVinculos])}
                     groupId={groupId} empresaId={empresaId} actorId={actorId} />
                 )}
               </section>

@@ -111,6 +111,9 @@ test('Gestão de Acessos separates the legacy caches and remounts the editor by 
     assert.deepEqual(scope({ id: 'actor-a' }, 'grupo', 'group-a', { id: 'company-a' }),
       ['actor-a', 'grupo', 'group-a', null]);
   }
+  assert.match(index, /actorId === user.id/);
+  assert.match(index, /escopoValido && !carregandoContexto && !carregandoPermissoes/);
+  assert.match(index, /const resumoVinculos = vinculosDisponiveis \?/);
   assert.match(index, /podeConsultarLegado \? <UsuariosTab key=\{JSON\.stringify\(scopeKey\)\}/);
   assert.match(users, /podeConsultar && podeEditarUsuarios && selectedUser/);
   assert.doesNotMatch(users, /group_atual_id/);
