@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { toggleGlobalPermissoesState, togglePermissaoState } from "./central-perfis-acesso/rbacScopeUtils";
 import React, { useState, useMemo, useEffect, useLayoutEffect, useRef } from "react";
 import { base44 } from "@/api/base44Client";
@@ -316,6 +317,19 @@ const NIVEIS_PERFIL = [
   { id: "Consulta", nome: "Consulta", descricao: "Apenas visualização" },
   { id: "Personalizado", nome: "Personalizado", descricao: "Permissões customizadas" }
 ];
+
+const analiseAcessosSchema = z.object({
+  score_seguranca: z.number().finite().min(0).max(100),
+  nivel_risco: z.enum(["Baixo", "Médio", "Alto", "Crítico"]),
+  resumo: z.string().trim().min(1),
+  alertas: z.array(z.string()).optional(),
+  recomendacoes: z.array(z.object({
+    titulo: z.string(),
+    descricao: z.string(),
+    prioridade: z.enum(["Alta", "Média", "Baixa"]),
+    acao: z.string().optional(),
+  })).optional(),
+});
 
 export default function GerenciamentoAcessosCompleto() {
   const [activeTab, setActiveTab] = useState("dashboard");
@@ -938,13 +952,15 @@ ESTATÍSTICAS:
 Forneça recomendações práticas de segurança.`,
         response_json_schema: {
           type: "object",
+          required: ["score_seguranca", "nivel_risco", "resumo"],
           properties: {
-            score_seguranca: { type: "number", description: "Score de 0 a 100" },
+            score_seguranca: { type: "number", minimum: 0, maximum: 100 },
             nivel_risco: { type: "string", enum: ["Baixo", "Médio", "Alto", "Crítico"] },
             recomendacoes: {
               type: "array",
               items: {
                 type: "object",
+                required: ["titulo", "descricao", "prioridade"],
                 properties: {
                   titulo: { type: "string" },
                   descricao: { type: "string" },
@@ -959,7 +975,7 @@ Forneça recomendações práticas de segurança.`,
         }
       });
       if (analiseIAAtiva.current !== solicitacao) return;
-      setRecomendacoesIA(resultado);
+      setRecomendacoesIA(analiseAcessosSchema.parse(resultado));
       toast.success("Análise IA concluída!");
     } catch {
       if (analiseIAAtiva.current === solicitacao) {
