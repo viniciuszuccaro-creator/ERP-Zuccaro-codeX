@@ -164,7 +164,7 @@ export default function GestaoAcessosIndex() {
   };
 
   // Hooks SEMPRE antes de qualquer return condicional
-  const { data: perfis = [] } = useQuery({
+  const consultaPerfis = useQuery({
     queryKey: ['perfis-acesso', scopeKey],
     queryFn: async () => {
       const scoped = await filterInContext('PerfilAcesso', {}, '-updated_date', 500);
@@ -186,7 +186,7 @@ export default function GestaoAcessosIndex() {
     },
     enabled: !vinculosViaApi && podeConsultarLegado,
   });
-  const { data: usuarios = [] } = useQuery({
+  const consultaUsuarios = useQuery({
     queryKey: ['usuarios', scopeKey],
     queryFn: async () => {
       const rows = await base44.entities.User.list();
@@ -220,7 +220,7 @@ export default function GestaoAcessosIndex() {
     },
     enabled: !vinculosViaApi && podeConsultarLegado,
   });
-  const { data: empresas = [] } = useQuery({
+  const consultaEmpresas = useQuery({
     queryKey: ['empresas-ga', scopeKey],
     queryFn: () => filterInContext('Empresa', {}, 'nome_fantasia', 500),
     enabled: !vinculosViaApi && podeConsultarLegado,
@@ -236,6 +236,14 @@ export default function GestaoAcessosIndex() {
     );
   }
 
+  const { data: perfis = [] } = consultaPerfis;
+  const { data: usuarios = [] } = consultaUsuarios;
+  const { data: empresas = [] } = consultaEmpresas;
+  const indicadoresConfirmados = podeConsultarLegado && consultaPerfis.isSuccess && consultaUsuarios.isSuccess;
+  const consultasRelatorio = [consultaPerfis, consultaUsuarios, consultaEmpresas];
+  const relatorioConfirmado = podeConsultarLegado && consultasRelatorio.every((consulta) => consulta.isSuccess);
+  const falhaRelatorio = consultasRelatorio.some((consulta) => consulta.isError);
+
   // Estatísticas rápidas para o banner de status do RBAC
   const usuariosNoEscopo = usuarios;
   const usuariosSemPerfil = usuariosNoEscopo.filter(u => !u.perfil_acesso_id && u.role !== 'admin').length;
@@ -244,7 +252,7 @@ export default function GestaoAcessosIndex() {
   return (
     <div className="w-full h-full flex flex-col gap-3 min-h-0 overflow-hidden">
       {/* Banner RBAC com estatísticas */}
-      {!vinculosViaApi && <div className="w-full grid grid-cols-1 sm:grid-cols-3 gap-3">
+      {!vinculosViaApi && indicadoresConfirmados && <div className="w-full grid grid-cols-1 sm:grid-cols-3 gap-3">
         <Card className="border-blue-200 bg-blue-50">
           <CardContent className="p-3 flex items-center gap-3">
             <Shield className="w-8 h-8 text-blue-600 flex-shrink-0" />
@@ -281,7 +289,7 @@ export default function GestaoAcessosIndex() {
       </div>}
 
       {/* Aviso se há usuários sem perfil */}
-      {!vinculosViaApi && usuariosSemPerfil > 0 && (
+      {!vinculosViaApi && indicadoresConfirmados && usuariosSemPerfil > 0 && (
         <div className="flex items-start gap-2 px-3 py-2 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-800 w-full">
           <AlertTriangle className="w-4 h-4 flex-shrink-0 text-amber-600 mt-0.5" />
           <span>
@@ -297,12 +305,12 @@ export default function GestaoAcessosIndex() {
             <TabsTrigger value="perfis" data-action="RBAC.tab.perfis" data-permission="Sistema.Controle de Acesso.visualizar" className="min-h-11 sm:min-h-0 text-xs px-2.5 sm:px-4 py-1.5 whitespace-nowrap rounded-md data-[state=active]:bg-blue-600 data-[state=active]:text-white">
               <Shield className="w-3.5 h-3.5 mr-1" />
               Perfis RBAC
-              {!vinculosViaApi && <Badge className="ml-1.5 text-[9px] bg-blue-100 text-blue-700 px-1">{perfisAtivos}</Badge>}
+              {!vinculosViaApi && indicadoresConfirmados && <Badge className="ml-1.5 text-[9px] bg-blue-100 text-blue-700 px-1">{perfisAtivos}</Badge>}
             </TabsTrigger>
             <TabsTrigger value="usuarios" data-action="RBAC.tab.usuarios" data-permission="Sistema.Controle de Acesso.visualizar" className="min-h-11 sm:min-h-0 text-xs px-2.5 sm:px-4 py-1.5 whitespace-nowrap rounded-md data-[state=active]:bg-blue-600 data-[state=active]:text-white">
               <Users className="w-3.5 h-3.5 mr-1" />
               Usuários
-              {!vinculosViaApi && usuariosSemPerfil > 0 && (
+              {!vinculosViaApi && indicadoresConfirmados && usuariosSemPerfil > 0 && (
                 <Badge className="ml-1.5 text-[9px] bg-amber-100 text-amber-700 px-1">{usuariosSemPerfil} pendentes</Badge>
               )}
             </TabsTrigger>
@@ -447,7 +455,26 @@ export default function GestaoAcessosIndex() {
                     groupId={groupId} empresaId={empresaId} actorId={actorId} />
                 )}
               </section>
-            ) : <RelatorioPermissoes perfis={perfis} usuarios={usuariosNoEscopo} empresas={empresas} />}
+            ) : (
+              <section className="space-y-3 p-3">
+                {!podeConsultarLegado && <p>Selecione um contexto com sessão ativa.</p>}
+                {podeConsultarLegado && falhaRelatorio && (
+                  <div className="flex flex-wrap items-center gap-3">
+                    <p role="alert">Não foi possível carregar todos os dados do relatório.</p>
+                    <Button type="button" variant="outline"
+                      disabled={consultasRelatorio.some((consulta) => consulta.isFetching)}
+                      onClick={() => void Promise.all(consultasRelatorio.filter((consulta) => consulta.isError)
+                        .map((consulta) => consulta.refetch()))}>
+                      Tentar novamente
+                    </Button>
+                  </div>
+                )}
+                {podeConsultarLegado && !falhaRelatorio && !relatorioConfirmado && (
+                  <p role="status">Carregando relatório…</p>
+                )}
+                {relatorioConfirmado && <RelatorioPermissoes perfis={perfis} usuarios={usuariosNoEscopo} empresas={empresas} />}
+              </section>
+            )}
           </div>
         </TabsContent>
       </Tabs>
