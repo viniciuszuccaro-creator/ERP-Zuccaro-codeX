@@ -493,48 +493,19 @@ export default function GerenciamentoAcessosCompleto() {
         empresa_id: empresaAtivaId || null,
         group_id: grupoAtivoId || null
       };
-      // Contar total de permissões
-      let totalAcoes = 0;
-      let totalSecoes = 0;
-      Object.values(data.permissoes || {}).forEach(mod => {
-        Object.values(mod || {}).forEach(sec => {
-          totalSecoes++;
-          totalAcoes += sec?.length || 0;
-        });
-      });
-
-      console.log("📝 SALVANDO PERFIL:");
-      console.log("  Nome:", data.nome_perfil);
-      console.log("  Módulos:", Object.keys(data.permissoes || {}).length);
-      console.log("  Seções:", totalSecoes);
-      console.log("  Ações:", totalAcoes);
-      console.log("  Estrutura:", JSON.stringify(data.permissoes, null, 2));
-
       if (perfilId) {
-        console.log("  Modo: UPDATE (ID:", perfilId, ")");
+
         const resultado = await updateInContext('PerfilAcesso', perfilId, data);
-        console.log("✅ UPDATE concluído:", resultado);
+
         return { ...resultado, __auditAction: "Edicao", __auditRegistroId: perfilId, __auditDadosAnteriores: perfilAnterior || null };
       } else {
-        console.log("  Modo: CREATE");
+
         const resultado = await createInContext('PerfilAcesso', data);
-        console.log("✅ CREATE concluído:", resultado);
+
         return { ...resultado, __auditAction: data.origem_configuracao === "importacao" ? "Importacao" : data.origem_configuracao === "template" ? "Template" : data.origem_configuracao === "clone" ? "Clonagem" : "Criacao" };
       }
     },
     onSuccess: async (result, variables) => {
-      console.log("✅✅✅ PERFIL SALVO COM SUCESSO!");
-      console.log("  Resultado:", result);
-      
-      // Verificar quantas permissões foram salvas
-      let totalSalvo = 0;
-      Object.values(result.permissoes || {}).forEach(mod => {
-        Object.values(mod || {}).forEach(sec => {
-          totalSalvo += sec?.length || 0;
-        });
-      });
-      console.log("  Total ações salvas:", totalSalvo);
-      
       queryClient.invalidateQueries({ queryKey: ['perfis-acesso', scopeKey] });
       queryClient.invalidateQueries({ queryKey: ['audit-config'] });
       await registrarAuditoriaAcesso({
@@ -716,7 +687,6 @@ export default function GerenciamentoAcessosCompleto() {
         }
       }
 
-      console.log(`🔄 marcarTodoModulo(${modulo}, ${marcar}):`, novasPermissoes[modulo]);
       validarSOD(novasPermissoes);
       return { ...prev, permissoes: novasPermissoes };
     });
@@ -731,7 +701,6 @@ export default function GerenciamentoAcessosCompleto() {
 
       novasPermissoes[modulo][secao] = marcar ? [...ACOES.map(a => a.id)] : [];
 
-      console.log(`🔄 marcarTodoSecao(${modulo}.${secao}, ${marcar}):`, novasPermissoes[modulo][secao]);
       validarSOD(novasPermissoes);
       return { ...prev, permissoes: novasPermissoes };
     });
@@ -753,8 +722,6 @@ export default function GerenciamentoAcessosCompleto() {
   // Aplicar template de nível
   const aplicarTemplateNivel = (nivel) => {
     let permissoes = {};
-    let totalAcoes = 0;
-    let totalSecoes = 0;
 
     switch (nivel) {
       case "Administrador":
@@ -763,8 +730,6 @@ export default function GerenciamentoAcessosCompleto() {
           permissoes[modulo] = {};
           Object.keys(ESTRUTURA_SISTEMA[modulo].secoes).forEach(secao => {
             permissoes[modulo][secao] = [...ACOES.map(a => a.id)];
-            totalSecoes++;
-            totalAcoes += ACOES.length;
           });
         });
         break;
@@ -775,8 +740,6 @@ export default function GerenciamentoAcessosCompleto() {
           permissoes[modulo] = {};
           Object.keys(ESTRUTURA_SISTEMA[modulo].secoes).forEach(secao => {
             permissoes[modulo][secao] = ["visualizar", "criar", "editar", "aprovar", "exportar"];
-            totalSecoes++;
-            totalAcoes += 5;
           });
         });
         break;
@@ -787,8 +750,6 @@ export default function GerenciamentoAcessosCompleto() {
           permissoes[modulo] = {};
           Object.keys(ESTRUTURA_SISTEMA[modulo].secoes).forEach(secao => {
             permissoes[modulo][secao] = ["visualizar", "criar", "editar"];
-            totalSecoes++;
-            totalAcoes += 3;
           });
         });
         break;
@@ -799,8 +760,6 @@ export default function GerenciamentoAcessosCompleto() {
           permissoes[modulo] = {};
           Object.keys(ESTRUTURA_SISTEMA[modulo].secoes).forEach(secao => {
             permissoes[modulo][secao] = ["visualizar"];
-            totalSecoes++;
-            totalAcoes++;
           });
         });
         break;
@@ -810,10 +769,9 @@ export default function GerenciamentoAcessosCompleto() {
         break;
     }
 
-    console.log(`🎨 Template ${nivel} aplicado:`);
-    console.log(`  Módulos: ${Object.keys(permissoes).length}`);
-    console.log(`  Seções: ${totalSecoes}`);
-    console.log(`  Ações: ${totalAcoes}`);
+
+
+
 
     setFormPerfil(prev => ({ ...prev, nivel_perfil: nivel, permissoes }));
     validarSOD(permissoes);
@@ -837,15 +795,6 @@ export default function GerenciamentoAcessosCompleto() {
       return;
     }
 
-    // Contar total antes de enviar
-    let totalAntes = 0;
-    Object.values(formPerfil.permissoes || {}).forEach(mod => {
-      Object.values(mod || {}).forEach(sec => {
-        totalAntes += sec?.length || 0;
-      });
-    });
-    console.log("💾 handleSubmitPerfil: Total ações antes de enviar:", totalAntes);
-
     const dados = {
       id: editingPerfil?.id,
       nome_perfil: formPerfil.nome_perfil,
@@ -862,17 +811,6 @@ export default function GerenciamentoAcessosCompleto() {
 
   // Abrir edição de perfil
   const abrirEdicaoPerfil = (perfil) => {
-    console.log("📂 Abrindo edição:", perfil.nome_perfil);
-    console.log("  Permissões carregadas:", perfil.permissoes);
-    
-    let totalCarregado = 0;
-    Object.values(perfil.permissoes || {}).forEach(mod => {
-      Object.values(mod || {}).forEach(sec => {
-        totalCarregado += sec?.length || 0;
-      });
-    });
-    console.log("  Total ações carregadas:", totalCarregado);
-    
     setEditingPerfil(perfil);
     setFormPerfil({
       nome_perfil: perfil.nome_perfil || "",
