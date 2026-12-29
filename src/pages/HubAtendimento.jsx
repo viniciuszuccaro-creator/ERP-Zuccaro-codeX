@@ -393,9 +393,13 @@ export default function HubAtendimento() {
         });
       }
     },
+    onSettled: () => {
+      return Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['conversas-omnicanal'] }),
+        queryClient.invalidateQueries({ queryKey: ['fila-espera'] })
+      ]);
+    },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['conversas-omnicanal'] });
-      queryClient.invalidateQueries({ queryKey: ['fila-espera'] });
       toast.success("Conversa assumida!");
     },
     onError: (error) => {
@@ -437,10 +441,16 @@ export default function HubAtendimento() {
         });
       }
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['conversas-omnicanal'] });
-      queryClient.invalidateQueries({ queryKey: ['fila-espera'] });
-      setSelecao(null);
+    onSettled: () => {
+      return Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['conversas-omnicanal'] }),
+        queryClient.invalidateQueries({ queryKey: ['fila-espera'] })
+      ]);
+    },
+    onSuccess: (_, conversaId) => {
+      setSelecao((atual) =>
+        atual?.id === conversaId && atual.contextKey === contextKey ? null : atual
+      );
       toast.success("Conversa resolvida!");
     },
     onError: (error) => {
@@ -448,6 +458,7 @@ export default function HubAtendimento() {
     }
   });
 
+  const alterandoConversa = assumirConversaMutation.isPending || resolverConversaMutation.isPending;
   const atendimentoBloqueado = !contextoValido || !podeEditarAtendimento;
 
   if (!podeAtenderTransbordo) {
@@ -943,7 +954,7 @@ export default function HubAtendimento() {
                         <Button
                           size="sm"
                           onClick={() => assumirConversaMutation.mutate(conversaSelecionada.id)}
-                          disabled={assumirConversaMutation.isPending || atendimentoBloqueado}
+                          disabled={alterandoConversa || atendimentoBloqueado}
                           className="bg-green-600 hover:bg-green-700"
                           data-action="HubAtendimento.assumirConversa"
                           data-permission="CRM.Atendimento.editar"
@@ -973,7 +984,7 @@ export default function HubAtendimento() {
                         size="sm"
                         variant="outline"
                         onClick={() => resolverConversaMutation.mutate(conversaSelecionada.id)}
-                        disabled={resolverConversaMutation.isPending || atendimentoBloqueado}
+                        disabled={alterandoConversa || atendimentoBloqueado}
                         className="text-green-600 hover:text-green-700"
                         data-action="HubAtendimento.resolverConversa"
                         data-permission="CRM.Atendimento.editar"
