@@ -92,3 +92,25 @@ test('user scope ignores inactive links and rejects a different group', () => {
   } }), false);
   assert.equal(usuarioNoEscopo({ ...empresa, usuario: { group_id: 'g2', empresa_id: 'e1' } }), false);
 });
+
+test('Gestão de Acessos separates the legacy caches and remounts the editor by active identity and scope', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const root = new URL('../src/components/administracao-sistema/gestao-acessos/', import.meta.url);
+  const index = await readFile(new URL('GestaoAcessosIndex.jsx', root), 'utf8');
+  const users = await readFile(new URL('UsuariosTab.jsx', root), 'utf8');
+
+  for (const [source, groupVariable] of [[index, 'groupId'], [users, 'grupoAtivoId']]) {
+    const expression = source.match(/const scopeKey = (\[[^\n]+\]);/)?.[1];
+    assert.ok(expression);
+    const scope = new Function('user', 'contexto', groupVariable, 'empresaAtual', `return ${expression};`);
+    const current = scope({ id: 'actor-a' }, 'empresa', 'group-a', { id: 'company-a' });
+    assert.deepEqual(current, ['actor-a', 'empresa', 'group-a', 'company-a']);
+    assert.notDeepEqual(scope({ id: 'actor-b' }, 'empresa', 'group-a', { id: 'company-a' }), current);
+    assert.notDeepEqual(scope({ id: 'actor-a' }, 'empresa', 'group-b', { id: 'company-a' }), current);
+    assert.notDeepEqual(scope({ id: 'actor-a' }, 'empresa', 'group-a', { id: 'company-b' }), current);
+    assert.deepEqual(scope({ id: 'actor-a' }, 'grupo', 'group-a', { id: 'company-a' }),
+      ['actor-a', 'grupo', 'group-a', null]);
+  }
+  assert.match(index, /podeConsultarLegado \? <UsuariosTab key=\{JSON\.stringify\(scopeKey\)\}/);
+  assert.match(users, /podeConsultar && podeEditarUsuarios && selectedUser/);
+});

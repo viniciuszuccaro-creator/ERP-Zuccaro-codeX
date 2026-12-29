@@ -32,9 +32,8 @@ export default function UsuariosTab() {
   const contextoValido = contexto === "grupo"
     ? Boolean(grupoAtivoId)
     : Boolean(grupoAtivoId && empresaAtual?.id);
-  const scopeKey = contextoValido
-    ? (contexto === "grupo" ? grupoAtivoId : empresaAtual?.id)
-    : "sem-contexto";
+  const scopeKey = [user?.id ?? null, contexto, grupoAtivoId, contexto === "grupo" ? null : empresaAtual?.id ?? null];
+  const podeConsultar = contextoValido && Boolean(user?.id);
   const sanitizeEmail = (value) => String(value || "")
     .replace(/[<>"'`;\\]/g, "")
     .replace(/\s+/g, "")
@@ -89,7 +88,7 @@ export default function UsuariosTab() {
       };
       return rows.filter((usuario) => isUserInAccessScope(usuario, scope, contexto, empresaAtual));
     },
-    enabled: contextoValido,
+    enabled: podeConsultar,
   });
 
   const { data: perfis = [] } = useQuery({
@@ -100,13 +99,13 @@ export default function UsuariosTab() {
       const rows = await base44.entities.PerfilAcesso.list("-updated_date", 500);
       return rows.filter(registroNoEscopo);
     },
-    enabled: contextoValido,
+    enabled: podeConsultar,
   });
 
   const { data: empresas = [] } = useQuery({
     queryKey: ["empresas-gestao", scopeKey],
     queryFn: () => filterInContext("Empresa", {}, "nome_fantasia", 500),
-    enabled: contextoValido,
+    enabled: podeConsultar,
   });
 
   const handleInvite = async () => {
@@ -252,7 +251,7 @@ export default function UsuariosTab() {
         </div>
       )}
 
-      {selectedUser && (
+      {podeConsultar && podeEditarUsuarios && selectedUser && (
         <Dialog open={!!selectedUser} onOpenChange={() => setSelectedUser(null)}>
           <DialogContent className="max-w-2xl max-h-[90vh] overflow-auto">
             <DialogHeader>

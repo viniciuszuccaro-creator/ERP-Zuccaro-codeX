@@ -30,8 +30,9 @@ export default function GestaoAcessosIndex() {
   const { user } = useUser();
   const [tab, setTab] = React.useState('perfis');
   const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
-  const scopeKey = contexto === 'grupo' ? (groupId || 'sem-grupo') : (empresaAtual?.id || groupId || 'sem-contexto');
+  const scopeKey = [user?.id ?? null, contexto, groupId, contexto === 'grupo' ? null : empresaAtual?.id ?? null];
   const contextoValido = contexto === 'grupo' ? Boolean(groupId) : Boolean(groupId && empresaAtual?.id);
+  const podeConsultarLegado = podeVer && contextoValido && Boolean(user?.id);
   const registroNoEscopo = (perfil) => perfilNoEscopo({
     perfil,
     contexto,
@@ -157,7 +158,7 @@ export default function GestaoAcessosIndex() {
       });
       return filtrados;
     },
-    enabled: !vinculosViaApi && podeVer && contextoValido,
+    enabled: !vinculosViaApi && podeConsultarLegado,
   });
   const { data: usuarios = [] } = useQuery({
     queryKey: ['usuarios', scopeKey],
@@ -191,12 +192,12 @@ export default function GestaoAcessosIndex() {
       }
       return filtrados;
     },
-    enabled: !vinculosViaApi && podeVer && contextoValido,
+    enabled: !vinculosViaApi && podeConsultarLegado,
   });
   const { data: empresas = [] } = useQuery({
     queryKey: ['empresas-ga', scopeKey],
     queryFn: () => filterInContext('Empresa', {}, 'nome_fantasia', 500),
-    enabled: !vinculosViaApi && podeVer && !!scopeKey,
+    enabled: !vinculosViaApi && podeConsultarLegado,
   });
 
   if (!podeVer) {
@@ -204,7 +205,7 @@ export default function GestaoAcessosIndex() {
       <div className="p-6 flex flex-col items-center gap-3 text-center">
         <AlertTriangle className="w-10 h-10 text-amber-500" />
         <p className="font-semibold text-slate-800">Acesso Restrito</p>
-        <p className="text-sm text-slate-500">VocÃª nÃ£o tem permissÃ£o para acessar a GestÃ£o de Acessos.</p>
+        <p className="text-sm text-slate-500">Você não tem permissão para acessar a Gestão de Acessos.</p>
       </div>
     );
   }
@@ -363,7 +364,7 @@ export default function GestaoAcessosIndex() {
                   </>
                 )}
               </section>
-            ) : <UsuariosTab />}
+            ) : podeConsultarLegado ? <UsuariosTab key={JSON.stringify(scopeKey)} /> : null}
           </div>
         </TabsContent>
 
