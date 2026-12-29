@@ -1,4 +1,5 @@
 import { loadScopedAccessUsers } from "@/components/sistema/central-perfis-acesso/loadScopedAccessUsers";
+import { HTTP_CONTEXT_CHANGED } from "@/api/erpHttpSession";
 import { loadScopedAccessProfiles } from "@/components/sistema/central-perfis-acesso/loadScopedAccessProfiles";
 import React, { useState, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -60,6 +61,16 @@ export default function CentralPerfisAcesso() {
   const podeEditarPerfil = isAdmin() || hasPermission('Sistema', ['Controle de Acesso'], 'editar');
   const podeExcluirPerfil = isAdmin() || hasPermission('Sistema', ['Controle de Acesso'], 'excluir');
   const podeConferirExclusao = contextoValido && contexto === 'grupo';
+  const contextoExclusao = React.useRef(null);
+  React.useLayoutEffect(() => {
+    contextoExclusao.current = podeConferirExclusao && podeExcluirPerfil ? Symbol() : null;
+    const invalidar = () => { contextoExclusao.current = null; };
+    window.addEventListener(HTTP_CONTEXT_CHANGED, invalidar);
+    return () => {
+      invalidar();
+      window.removeEventListener(HTTP_CONTEXT_CHANGED, invalidar);
+    };
+  }, [user?.id, grupoAtivoId, empresaAtivaId, podeConferirExclusao, podeExcluirPerfil]);
 
 
   const auditarPerfil = async ({ acao, descricao, dadosNovos = {}, sucesso = true }) => {
@@ -169,8 +180,16 @@ export default function CentralPerfisAcesso() {
         throw new Error(bloqueio.mensagem);
       }
       const perfil = perfis.find((item) => item.id === id);
-      if (!usuariosConferidos || !perfil || usuarios.some((usuario) => usuario.perfil_acesso_id === id)) {
+      const contextoInicial = contextoExclusao.current;
+      if (!usuariosConferidos || !perfil || !contextoInicial) {
         throw new Error("Confira os vínculos de usuários antes de excluir o perfil.");
+      }
+      const usuariosAtuais = await loadScopedAccessUsers({ contexto, grupoAtivoId, empresaAtivaId, empresasGrupoIds });
+      if (contextoExclusao.current !== contextoInicial) {
+        throw new Error("O contexto ou a permissão mudou. Revise o perfil antes de tentar novamente.");
+      }
+      if (usuariosAtuais.some(usuario => usuario.perfil_acesso_id === id)) {
+        throw new Error("O perfil ainda está vinculado a usuários.");
       }
       const resultado = await deleteInContext('PerfilAcesso', id);
       await auditarPerfil({
