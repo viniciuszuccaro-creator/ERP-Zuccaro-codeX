@@ -17,7 +17,7 @@ import { isUserInAccessScope } from "./accessScope";
 import { toast } from "sonner";
 
 export default function UsuariosTab() {
-  const { contexto, filterInContext, createInContext, empresaAtual, grupoAtual, empresasDoGrupo = [] } = useContextoVisual();
+  const { contexto, contextoCanonico, contextoValido: escopoValido, isLoading: carregandoContexto, filterInContext, createInContext, empresaAtual, empresasDoGrupo = [] } = useContextoVisual();
   const { user } = useUser();
   const { hasPermission, isAdmin } = usePermissions();
   const podeConvidar = isAdmin() || hasPermission("Sistema", "Controle de Acesso", "criar");
@@ -26,14 +26,10 @@ export default function UsuariosTab() {
   const [search, setSearch] = useState("");
   const [selectedUserId, setSelectedUserId] = useState(null);
   const [roleFilter, setRoleFilter] = useState("todos");
-  const grupoAtivoId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || (() => {
-    try { return localStorage.getItem("group_atual_id"); } catch { return null; }
-  })();
-  const contextoValido = contexto === "grupo"
-    ? Boolean(grupoAtivoId)
-    : Boolean(grupoAtivoId && empresaAtual?.id);
+  const grupoAtivoId = contextoCanonico.groupId;
+  const contextoValido = Boolean(user?.id && escopoValido && !carregandoContexto);
   const scopeKey = [user?.id ?? null, contexto, grupoAtivoId, contexto === "grupo" ? null : empresaAtual?.id ?? null];
-  const podeConsultar = contextoValido && Boolean(user?.id);
+  const podeConsultar = contextoValido;
   const sanitizeEmail = (value) => String(value || "")
     .replace(/[<>"'`;\\]/g, "")
     .replace(/\s+/g, "")
@@ -166,7 +162,7 @@ export default function UsuariosTab() {
   };
 
   const selectedUser = usersError ? null : usuarios.find((usuario) => usuario.id === selectedUserId);
-  const filtered = usuarios.filter((u) => {
+  const filtered = (podeConsultar && !usersError ? usuarios : []).filter((u) => {
     const text = `${u.full_name || ""} ${u.email || ""}`.toLowerCase();
     const matchSearch = !search || text.includes(search.toLowerCase());
     const matchRole = roleFilter === "todos" || u.role === roleFilter;
@@ -210,7 +206,7 @@ export default function UsuariosTab() {
           </Select>
         </div>
         {podeConvidar && (
-          <Button onClick={handleInvite} disabled={!contextoValido || !podeConvidar} className="bg-blue-600 hover:bg-blue-700" data-action="RBAC.Usuario.convidar" data-permission="Sistema.Controle de Acesso.criar" data-context-required="group-or-company" data-sensitive="true">
+          <Button onClick={handleInvite} disabled={!contextoValido || !podeConvidar} className="min-h-11 bg-blue-600 hover:bg-blue-700" data-action="RBAC.Usuario.convidar" data-permission="Sistema.Controle de Acesso.criar" data-context-required="group-or-company" data-sensitive="true">
             <UserCog className="w-4 h-4 mr-2" />Convidar Usuário
           </Button>
         )}

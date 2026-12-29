@@ -113,4 +113,7 @@ test('Gestão de Acessos separates the legacy caches and remounts the editor by 
   }
   assert.match(index, /podeConsultarLegado \? <UsuariosTab key=\{JSON\.stringify\(scopeKey\)\}/);
   assert.match(users, /podeConsultar && podeEditarUsuarios && selectedUser/);
+  assert.doesNotMatch(users, /group_atual_id/);
+  assert.match(users, /Boolean\(user\?\.id && escopoValido && !carregandoContexto\)/);
+  assert.match(users, /podeConsultar && !usersError \? usuarios : \[\]/);
 });
