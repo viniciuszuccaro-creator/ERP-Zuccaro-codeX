@@ -9,6 +9,7 @@ import { Settings2, Users, TrendingUp, Settings, Brain } from 'lucide-react';
 import { toast } from 'sonner';
 import { useContextoVisual } from '@/components/lib/useContextoVisual';
 import usePermissions from '@/components/lib/usePermissions';
+import { useUser } from '@/components/lib/UserContext';
 import { selecionarAtendenteRoteamento } from '@/components/lib/atendimentoConversaPolicy';
 
 /**
@@ -25,12 +26,11 @@ import { selecionarAtendenteRoteamento } from '@/components/lib/atendimentoConve
  */
 export default function RoteamentoInteligente({ canalConfig }) {
   const queryClient = useQueryClient();
-  const { empresaAtual, grupoAtual, filterInContext, updateInContext } = useContextoVisual();
+  const { contextoCanonico, contextoValido, filterInContext, updateInContext } = useContextoVisual();
+  const { user } = useUser();
   const { hasPermission } = usePermissions();
-  const empresaId = empresaAtual?.id;
-  const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id;
-  const contextKey = empresaId || groupId || 'sem-contexto';
-  const contextoValido = contextKey !== 'sem-contexto';
+  const { groupId, empresaId, scopeType } = contextoCanonico;
+  const contextKey = JSON.stringify([user?.id ?? null, groupId, empresaId, scopeType]);
   const canViewRoteamento = hasPermission('CRM', 'Atendimento', 'visualizar') ||
     hasPermission('Sistema', 'Integracoes', 'visualizar');
   const canEditRoteamento = hasPermission('CRM', 'Atendimento', 'editar') ||
@@ -56,20 +56,25 @@ export default function RoteamentoInteligente({ canalConfig }) {
     }));
   }, [canalConfig?.id, canalConfig?.updated_date]);
 
-  const { data: atendentes = [] } = useQuery({
-    queryKey: ['atendentes-equipe', contextKey, canalConfig?.id],
+  const podeConsultar = Boolean(canalConfig?.id && user?.id && contextoValido && canViewRoteamento);
+  const podeSalvar = podeConsultar && canEditRoteamento;
+  const equipeIds = Array.isArray(canalConfig?.equipe_atendimento_ids) ? canalConfig.equipe_atendimento_ids : [];
+  const equipeKey = JSON.stringify(equipeIds);
+  const { data: equipeConsultada = [] } = useQuery({
+    queryKey: ['atendentes-equipe', contextKey, canalConfig?.id, equipeKey],
     queryFn: async () => {
+      if (!podeConsultar || equipeIds.length === 0) return [];
       const usuarios = await filterInContext('User', {}, 'full_name', 500);
-      return usuarios.filter(u => 
-        canalConfig?.equipe_atendimento_ids?.includes(u.id)
-      );
+      return usuarios.filter(u => equipeIds.includes(u.id));
     },
-    enabled: !!canalConfig && contextoValido && canViewRoteamento
+    enabled: podeConsultar && equipeIds.length > 0,
   });
+  const atendentes = podeConsultar ? equipeConsultada : [];
 
-  const { data: estatisticas = [] } = useQuery({
-    queryKey: ['estatisticas-atendentes', contextKey, canalConfig?.id],
+  const { data: estatisticasConsultadas = [] } = useQuery({
+    queryKey: ['estatisticas-atendentes', contextKey, canalConfig?.id, equipeKey, regras.max_conversas_simultaneas],
     queryFn: async () => {
+      if (!podeConsultar || atendentes.length === 0) return [];
       const conversas = await filterInContext('ConversaOmnicanal', {}, '-data_inicio', 1000);
       
       return atendentes.map(atendente => {
@@ -95,21 +100,23 @@ export default function RoteamentoInteligente({ canalConfig }) {
         };
       });
     },
-    enabled: atendentes.length > 0 && contextoValido && canViewRoteamento
+    enabled: podeConsultar && atendentes.length > 0,
   });
+  const estatisticas = podeConsultar && atendentes.length > 0 ? estatisticasConsultadas : [];
 
   const salvarRegrasMutation = useMutation({
     mutationFn: async () => {
-      if (!canalConfig?.id || !contextoValido || !canEditRoteamento) return;
-      
+      if (!podeSalvar) throw new Error("Configuração de roteamento indisponível para edição.");
+
       await updateInContext('ConfiguracaoCanal', canalConfig.id, {
         regras_roteamento: regras
       });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['config-canal'] });
+      queryClient.invalidateQueries({ queryKey: ['config-canais', contextKey] });
       toast.success('Regras de roteamento atualizadas!');
-    }
+    },
+    onError: () => toast.error('Não foi possível salvar o roteamento do canal.'),
   });
 
   const selecionarProximoAtendente = async (conversaId) => {
@@ -186,7 +193,7 @@ export default function RoteamentoInteligente({ canalConfig }) {
             <Label>Priorizar último atendente</Label>
             <Switch
               checked={regras.priorizar_ultimo_atendente}
-              disabled={!contextoValido || !canEditRoteamento || !canalConfig?.id}
+              disabled={!podeSalvar}
               data-action="RoteamentoInteligente.toggleUltimoAtendente"
               data-permission="CRM.Atendimento.editar"
               data-context-required="group-or-company"
@@ -198,7 +205,7 @@ export default function RoteamentoInteligente({ canalConfig }) {
             <Label>Considerar carga de trabalho</Label>
             <Switch
               checked={regras.considerar_carga_trabalho}
-              disabled={!contextoValido || !canEditRoteamento || !canalConfig?.id}
+              disabled={!podeSalvar}
               data-action="RoteamentoInteligente.toggleCarga"
               data-permission="CRM.Atendimento.editar"
               data-context-required="group-or-company"
@@ -215,7 +222,7 @@ export default function RoteamentoInteligente({ canalConfig }) {
             </Label>
             <Switch
               checked={regras.usar_ia_matching}
-              disabled={!contextoValido || !canEditRoteamento || !canalConfig?.id}
+              disabled={!podeSalvar}
               data-action="RoteamentoInteligente.toggleIA"
               data-permission="CRM.Atendimento.editar"
               data-context-required="group-or-company"
@@ -238,7 +245,7 @@ export default function RoteamentoInteligente({ canalConfig }) {
 
           <Button
             onClick={() => salvarRegrasMutation.mutate()}
-            disabled={salvarRegrasMutation.isPending || !contextoValido || !canEditRoteamento || !canalConfig?.id}
+            disabled={salvarRegrasMutation.isPending || !podeSalvar}
             className="w-full bg-blue-600 hover:bg-blue-700"
             data-action="RoteamentoInteligente.salvarRegras"
             data-permission="CRM.Atendimento.editar"
