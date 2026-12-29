@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import {
+  mesmaRevisaoSeguranca,
   normalizeSecurityConfig,
   validateSecurityConfig,
 } from '../src/components/sistema/configuracao-seguranca/configuracaoSegurancaPolicy.js';
@@ -150,4 +151,12 @@ test('audit reading keeps group, company and actor restrictions after the provid
   };
   assert.deepEqual(await readScopedAuditLogs(read, scope, '-data_hora', 20), [row]);
   await assert.rejects(readScopedAuditLogs(read, { empresa_id: 'e1' }, '-data_hora', 20), /Grupo obrigatório/);
+});
+
+test('security policy revision detects a concurrent creation or update before save', () => {
+  const current = { id: 'policy', exigir_mfa: false };
+  assert.equal(mesmaRevisaoSeguranca(normalizeSecurityConfig(current), current), true);
+  assert.equal(mesmaRevisaoSeguranca(current, { ...current, exigir_mfa: true }), false);
+  assert.equal(mesmaRevisaoSeguranca({}, current), false);
+  assert.equal(mesmaRevisaoSeguranca(current, { ...current, updated_date: '2026-12-29T14:30:00Z' }), false);
 });

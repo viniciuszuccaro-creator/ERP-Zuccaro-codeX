@@ -26,7 +26,7 @@ import SessionsSecurityTab from './configuracao-seguranca/SessionsSecurityTab';
 import MfaSecurityTab from './configuracao-seguranca/MfaSecurityTab';
 import PasswordSecurityTab from './configuracao-seguranca/PasswordSecurityTab';
 
-import { normalizeSecurityConfig, validateSecurityConfig } from './configuracao-seguranca/configuracaoSegurancaPolicy';
+import { mesmaRevisaoSeguranca, normalizeSecurityConfig, validateSecurityConfig } from './configuracao-seguranca/configuracaoSegurancaPolicy';
 
 /**
  * @typedef {ReturnType<typeof normalizeSecurityConfig>} SecurityConfig
@@ -209,10 +209,13 @@ export default function ConfiguracaoSeguranca({ empresaId, grupoId }) {
         group_id: grupoAtivoId || null,
         origem_configuracao: empresaAtivaId ? 'empresa' : 'grupo',
       };
-      const before = config?.id ? await base44.entities.ConfiguracaoSeguranca.get(config.id) : null;
-      if (config?.id && (before?.id !== config.id || before.group_id !== grupoAtivoId
-          || (before.empresa_id || null) !== empresaAtivaId)) {
-        throw new Error("A política atual não foi confirmada no contexto selecionado.");
+      const atuais = await base44.entities.ConfiguracaoSeguranca.filter(scope);
+      if (!Array.isArray(atuais)) throw new Error("Não foi possível conferir a política registrada.");
+      const mesmasPoliticas = atuais.filter(item => item?.group_id === grupoAtivoId
+        && (item.empresa_id || null) === empresaAtivaId);
+      const before = mesmasPoliticas[0] || null;
+      if (mesmasPoliticas.length > 1 || !mesmaRevisaoSeguranca(config, before)) {
+        throw Object.assign(new Error("A política registrada mudou desde a consulta."), { code: "POLITICA_SEGURANCA_ALTERADA" });
       }
       conferirContexto();
       const result = config?.id
@@ -241,9 +244,11 @@ export default function ConfiguracaoSeguranca({ empresaId, grupoId }) {
     onSuccess: (_resultado, { contextoInicial }) => {
       if (contextoGravacao.current === contextoInicial) toast.success('Configuração de segurança salva com sucesso.');
     },
-    onError: (_erro, { contextoInicial }) => {
+    onError: (erro, { contextoInicial }) => {
       if (contextoGravacao.current === contextoInicial) {
-        toast.error('A gravação ou sincronização ficou incompleta. Confira os valores atualizados antes de tentar novamente.');
+        toast.error(erro?.code === 'POLITICA_SEGURANCA_ALTERADA'
+          ? 'A política mudou desde a consulta. Confira os valores atualizados antes de salvar.'
+          : 'A gravação ou sincronização ficou incompleta. Confira os valores atualizados antes de tentar novamente.');
       }
     },
     onSettled: async () => {
