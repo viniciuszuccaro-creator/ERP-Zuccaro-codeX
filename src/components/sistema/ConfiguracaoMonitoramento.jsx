@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { base44 } from '@/api/base44Client';
+import { base44, isHttpBackendMode } from '@/api/base44Client';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -28,25 +28,25 @@ import usePermissions from '@/components/lib/usePermissions';
 export default function ConfiguracaoMonitoramento({ empresaId, grupoId }) {
   const [salvando, setSalvando] = useState(false);
   const queryClient = useQueryClient();
-  const { empresaAtual, grupoAtual, createInContext, updateInContext } = useContextoVisual();
-  const { isAdmin, hasPermission } = usePermissions();
+  const { empresaAtual, grupoAtual, estaNoGrupo, createInContext, updateInContext } = useContextoVisual();
+  const { isAdmin, hasPermission, user } = usePermissions();
   const grupoAtivoId = grupoId || grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || (() => {
     try { return localStorage.getItem('group_atual_id'); } catch { return null; }
   })();
-  const empresaAtivaId = empresaId || empresaAtual?.id || null;
-  const scopeId = empresaAtivaId || grupoAtivoId || 'sem-contexto';
-  const scope = empresaAtivaId ? { empresa_id: empresaAtivaId } : grupoAtivoId ? { group_id: grupoAtivoId } : {};
-  const contextoValido = scopeId !== 'sem-contexto';
+  const empresaAtivaId = estaNoGrupo ? null : empresaId || empresaAtual?.id || null;
+  const queryKey = ['config-monitoramento', grupoAtivoId, empresaAtivaId, user?.id ?? null];
+  const scope = { group_id: grupoAtivoId, ...(empresaAtivaId && { empresa_id: empresaAtivaId }) };
+  const contextoValido = Boolean(grupoAtivoId && (estaNoGrupo || empresaAtivaId));
   const podeEditarMonitoramento = isAdmin() || hasPermission('Sistema', 'Configurações', 'editar') || hasPermission('Sistema', 'Configuracoes', 'editar') || hasPermission('Sistema', 'Monitoramento', 'editar');
 
-  const { data: config, isLoading } = useQuery({
-    queryKey: ['config-monitoramento', scopeId],
+  const { data: config, isLoading, isSuccess, isError, isFetching, refetch } = useQuery({
+    queryKey,
     queryFn: async () => {
       const configs = await base44.entities.ConfiguracaoMonitoramento.filter(scope);
       
-      if (configs.length > 0) {
-        return configs[0];
-      }
+      if (!Array.isArray(configs)) throw new Error("Resposta inválida da configuração de monitoramento.");
+      const atual = configs.find(item => item?.group_id === grupoAtivoId && (item.empresa_id || null) === empresaAtivaId);
+      if (atual) return atual;
       
       // Config padrão
       return {
@@ -85,7 +85,7 @@ export default function ConfiguracaoMonitoramento({ empresaId, grupoId }) {
         taxa_amostragem_percent: 100
       };
     },
-    enabled: contextoValido,
+    enabled: contextoValido && !isHttpBackendMode,
   });
 
   const [formData, setFormData] = useState(config || {});
@@ -98,10 +98,16 @@ export default function ConfiguracaoMonitoramento({ empresaId, grupoId }) {
 
   const salvarMutation = useMutation({
     mutationFn: async (/** @type {Record<string, unknown>} */ data) => {
+      if (!contextoValido || !podeEditarMonitoramento || !isSuccess || isHttpBackendMode) {
+        throw new Error("A configuração de monitoramento está indisponível no contexto atual.");
+      }
       const stamped = { ...data, empresa_id: empresaAtivaId || null, group_id: grupoAtivoId || null };
       const result = config?.id
         ? await updateInContext('ConfiguracaoMonitoramento', config.id, stamped)
         : await createInContext('ConfiguracaoMonitoramento', stamped);
+      if (!result?.id || result.group_id !== grupoAtivoId || (result.empresa_id || null) !== empresaAtivaId) {
+        throw new Error("Gravação de monitoramento não confirmada no escopo atual.");
+      }
       try {
         const me = await base44.auth.me();
         await createInContext('AuditLog', {
@@ -124,7 +130,7 @@ export default function ConfiguracaoMonitoramento({ empresaId, grupoId }) {
       return result;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['config-monitoramento', scopeId] });
+      queryClient.invalidateQueries({ queryKey, exact: true });
       toast.success('✅ Configuração salva!');
     },
     onError: (error) => {
@@ -143,11 +149,20 @@ export default function ConfiguracaoMonitoramento({ empresaId, grupoId }) {
       toast.error('Sem permissão para editar configurações de monitoramento.');
       return;
     }
+    if (salvando || !isSuccess || isHttpBackendMode) return;
     setSalvando(true);
     salvarMutation.mutate(formData);
   };
 
-  if (isLoading) {
+  if (!contextoValido) return <p role="status">Selecione um grupo ou uma empresa vinculada ao grupo.</p>;
+  if (isHttpBackendMode) return <p role="status">A API ainda não disponibiliza a configuração de monitoramento.</p>;
+  if (isError) return (
+    <div className="space-y-2">
+      <p role="alert">Não foi possível consultar a configuração de monitoramento.</p>
+      <Button type="button" variant="outline" disabled={isFetching} onClick={() => void refetch()}>Tentar novamente</Button>
+    </div>
+  );
+  if (isLoading || !isSuccess) {
     return (
       <div className="flex items-center justify-center py-12">
         <div className="w-8 h-8 border-4 border-blue-600 border-t-transparent rounded-full animate-spin" />
@@ -158,17 +173,17 @@ export default function ConfiguracaoMonitoramento({ empresaId, grupoId }) {
   return (
     <div className="space-y-6">
       {/* Status Banner */}
-      <Alert className={formData.ativo ? 'border-green-300 bg-green-50' : 'border-orange-300 bg-orange-50'}>
+      <Alert className="border-slate-200 bg-slate-50">
         <Activity className={`w-5 h-5 ${formData.ativo ? 'text-green-600' : 'text-orange-600'}`} />
         <AlertDescription>
           <div className="flex items-center justify-between">
             <div>
               <p className={`font-semibold ${formData.ativo ? 'text-green-900' : 'text-orange-900'}`}>
-                {formData.ativo ? '✅ Monitoramento de Performance Ativo' : '⚠️ Monitoramento Desativado'}
+                {config?.id ? (config.ativo ? 'Monitoramento habilitado na configuração' : 'Monitoramento desabilitado na configuração') : 'Valores iniciais de monitoramento'}
               </p>
               <p className="text-sm text-slate-700 mt-1">
-                {formData.ativo 
-                  ? `Nível: ${formData.nivel_monitoramento} • Coleta a cada ${formData.intervalo_coleta_segundos}s`
+                {config?.ativo
+                  ? `Nível: ${config?.nivel_monitoramento} • Coleta a cada ${config?.intervalo_coleta_segundos}s`
                   : 'Ative o monitoramento para rastrear performance'
                 }
               </p>

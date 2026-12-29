@@ -392,7 +392,7 @@ const reviewedPresentation = new Map([
 for(const [file,hash] of [
   [report,'9a82460dfe4943f24497ee134b980934fad2d5f67dedc496ad030edf1d521d0f'],
   [backup,'918f9ad1b620c195a1448efcffc11c09801b2313407f1ae139f9a55fb3e016ee'],
-  [monitor,'5a87ca5d2df7f7023171bf36131c6b0d0241abc94c1dcc1424f5083b4184cf97'],
+  [monitor,'ac7c53b7029286cac5c54b3b57effcd71d0716a3efcd6e24c7cc7d62e83f264c'],
   // #591: onError toast em updateMe — hash atualizado sem enfraquecer demais pins.
   [preferences,'f4586e4309672ef5419260ca92746778aad2d8a38793173b820bd5dd231aff4b'],
 ])test(`${file}: full executable runtime unchanged by annotations`,()=>{
@@ -496,13 +496,14 @@ test('backup command keeps mandatory group guard before authentication or writes
 
 test('monitor configuration preserves context stamping and create/update branches',async()=>{
   for(const existing of [false,true]){
-    const calls=[];const write=async(...args)=>{calls.push(args);return {id:'synthetic-monitor'};};
+    const calls=[];const write=async(...args)=>{calls.push(args);return {id:'synthetic-monitor',empresa_id:'synthetic-a',group_id:'synthetic-group'};};
     const run=bind(monitor,'salvarMutation','mutationFn',{
+      contextoValido:true,podeEditarMonitoramento:true,isSuccess:true,isHttpBackendMode:false,
       empresaAtivaId:'synthetic-a',grupoAtivoId:'synthetic-group',config:existing?{id:'synthetic-old'}:null,
       createInContext:write,updateInContext:write,base44:{auth:{me:async()=>({id:'synthetic-user'})}},
     });
     const data={ativo:false,thresholds:{query_lenta_ms:123}};
-    assert.deepEqual(await run(data),{id:'synthetic-monitor'});
+    assert.deepEqual(await run(data),{id:'synthetic-monitor',empresa_id:'synthetic-a',group_id:'synthetic-group'});
     assert.equal(calls.length,2);assert.equal(calls[0][0],'ConfiguracaoMonitoramento');
     assert.deepEqual(calls[0].at(-1),{...data,empresa_id:'synthetic-a',group_id:'synthetic-group'});
     assert.equal(calls[1][0],'AuditLog');assert.equal(calls[1].at(-1).usuario_id,'synthetic-user');
