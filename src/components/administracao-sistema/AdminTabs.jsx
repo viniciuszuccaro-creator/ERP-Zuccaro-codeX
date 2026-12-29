@@ -9,7 +9,7 @@ import { useContextoVisual } from "@/components/lib/useContextoVisual";
 import AdminStatusBar from "@/components/administracao-sistema/AdminStatusBar";
 import ConfiguracoesGeraisIndex from "@/components/administracao-sistema/configuracoes-gerais/ConfiguracoesGeraisIndex";
 import IntegracoesIndex, { getIntegrationTab } from "@/components/administracao-sistema/IntegracoesIndex";
-import AuditoriaLogsIndex from "@/components/administracao-sistema/auditoria-logs/AuditoriaLogsIndex";
+import AuditoriaLogsIndex, { getLegacyAuditTab } from "@/components/administracao-sistema/auditoria-logs/AuditoriaLogsIndex";
 import SegurancaGovernancaIndex from "@/components/administracao-sistema/seguranca-governanca/SegurancaGovernancaIndex";
 import IAOtimizacaoIndex from "@/components/administracao-sistema/IAOtimizacaoIndex";
 import AdminFerramentas from "@/components/administracao-sistema/AdminFerramentas";
@@ -95,6 +95,10 @@ export default function AdminTabs({
       }
       if (tab === "acessos" && url.searchParams.get("tab")?.trim().toLowerCase() === "usuarios") {
         url.searchParams.set("acesso", "usuarios");
+      }
+      if (tab === "auditoria") {
+        const legacyTab = getLegacyAuditTab(url.searchParams.get("tab"));
+        if (legacyTab) url.searchParams.set("auditoria", legacyTab);
       }
       url.searchParams.set("tab", tab);
       window.history.replaceState(window.history.state, "", url.toString());

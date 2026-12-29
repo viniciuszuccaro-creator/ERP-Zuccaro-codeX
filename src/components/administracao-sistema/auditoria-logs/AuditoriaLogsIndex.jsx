@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Card, CardContent } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -7,7 +8,22 @@ import LogsAuditoria from "@/components/auditoria/LogsAuditoria";
 import GlobalAuditLog from "@/components/sistema/GlobalAuditLog";
 import usePermissions from "@/components/lib/usePermissions";
 
+export function getLegacyAuditTab(value) {
+  const tab = value?.trim().toLowerCase();
+  return tab === "logs" || tab === "global" ? tab : null;
+}
+
 export default function AuditoriaLogsIndex() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tab = getLegacyAuditTab(searchParams.get("tab")) || getLegacyAuditTab(searchParams.get("auditoria")) || "painel";
+
+  const handleTabChange = (next) => {
+    const params = new URLSearchParams(window.location.search);
+    params.set("tab", "auditoria");
+    params.set("auditoria", next);
+    setSearchParams(params, { replace: true });
+  };
+
   const [entidade, setEntidade] = useState('todas');
   const { isAdmin, hasPermission } = usePermissions();
   const canViewAudit =
@@ -21,11 +37,11 @@ export default function AuditoriaLogsIndex() {
 
   return (
     <div className="w-full h-full flex flex-col" data-permission="Sistema.Auditoria.visualizar">
-      <Tabs defaultValue="painel" className="w-full h-full">
-        <TabsList className="flex flex-wrap gap-2" aria-label="Abas de auditoria e logs">
-          <TabsTrigger value="painel" data-action="AuditoriaLogs.tab.painel" data-permission="Sistema.Auditoria.visualizar">Painel</TabsTrigger>
-          <TabsTrigger value="logs" data-action="AuditoriaLogs.tab.logs" data-permission="Sistema.Auditoria.visualizar">Logs</TabsTrigger>
-          <TabsTrigger value="global" data-action="AuditoriaLogs.tab.global" data-permission="Sistema.Auditoria.visualizar">Global</TabsTrigger>
+      <Tabs value={tab} onValueChange={handleTabChange} className="w-full h-full">
+        <TabsList className="flex h-auto flex-wrap gap-2" aria-label="Abas de auditoria e logs">
+          <TabsTrigger className="min-h-11 sm:min-h-0" value="painel" data-action="AuditoriaLogs.tab.painel" data-permission="Sistema.Auditoria.visualizar">Painel</TabsTrigger>
+          <TabsTrigger className="min-h-11 sm:min-h-0" value="logs" data-action="AuditoriaLogs.tab.logs" data-permission="Sistema.Auditoria.visualizar">Logs</TabsTrigger>
+          <TabsTrigger className="min-h-11 sm:min-h-0" value="global" data-action="AuditoriaLogs.tab.global" data-permission="Sistema.Auditoria.visualizar">Global</TabsTrigger>
         </TabsList>
 
         <TabsContent value="painel" className="mt-4 h-full">
