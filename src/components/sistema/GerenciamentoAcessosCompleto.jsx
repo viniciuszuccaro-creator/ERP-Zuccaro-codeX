@@ -1,3 +1,4 @@
+import { toggleGlobalPermissoesState, togglePermissaoState } from "./central-perfis-acesso/rbacScopeUtils";
 import React, { useState, useMemo, useEffect } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
@@ -643,31 +644,10 @@ export default function GerenciamentoAcessosCompleto() {
   // Toggle permissão no formulário
   const togglePermissao = (modulo, secao, acao) => {
     setFormPerfil(prev => {
-      const novasPermissoes = { ...prev.permissoes };
-      
-      if (!novasPermissoes[modulo]) {
-        novasPermissoes[modulo] = {};
-      }
-      if (!novasPermissoes[modulo][secao]) {
-        novasPermissoes[modulo][secao] = [];
-      }
-
-      const acoesAtuais = [...novasPermissoes[modulo][secao]];
-      const index = acoesAtuais.indexOf(acao);
-      
-      if (index > -1) {
-        acoesAtuais.splice(index, 1);
-      } else {
-        acoesAtuais.push(acao);
-      }
-      
-      novasPermissoes[modulo][secao] = acoesAtuais;
-
-      // Validar SoD após cada mudança
+      const novasPermissoes = togglePermissaoState({
+        permissoes: prev.permissoes, modulo, secao, acao
+      });
       validarSOD(novasPermissoes);
-
-      console.log(`🔄 Toggle: ${modulo}.${secao}.${acao} →`, novasPermissoes[modulo][secao]);
-
       return { ...prev, permissoes: novasPermissoes };
     });
   };
@@ -678,7 +658,7 @@ export default function GerenciamentoAcessosCompleto() {
       const novasPermissoes = { ...prev.permissoes };
       
       if (marcar) {
-        if (!novasPermissoes[modulo]) novasPermissoes[modulo] = {};
+        novasPermissoes[modulo] = { ...novasPermissoes[modulo] };
         Object.keys(ESTRUTURA_SISTEMA[modulo].secoes).forEach(secao => {
           novasPermissoes[modulo][secao] = [...ACOES.map(a => a.id)];
         });
@@ -699,9 +679,7 @@ export default function GerenciamentoAcessosCompleto() {
     setFormPerfil(prev => {
       const novasPermissoes = { ...prev.permissoes };
       
-      if (!novasPermissoes[modulo]) {
-        novasPermissoes[modulo] = {};
-      }
+      novasPermissoes[modulo] = { ...novasPermissoes[modulo] };
 
       novasPermissoes[modulo][secao] = marcar ? [...ACOES.map(a => a.id)] : [];
 
@@ -713,37 +691,12 @@ export default function GerenciamentoAcessosCompleto() {
 
   // Selecionar tudo global
   const selecionarTudoGlobal = () => {
-    const todasAcoes = [...ACOES.map(a => a.id)];
-    
     setFormPerfil(prev => {
-      // Verificar se está tudo marcado
-      const algumVazio = Object.keys(ESTRUTURA_SISTEMA).some(modId => {
-        const perms = prev.permissoes?.[modId];
-        if (!perms) return true;
-        return Object.keys(ESTRUTURA_SISTEMA[modId].secoes).some(secaoId => {
-          return !perms[secaoId] || perms[secaoId].length < todasAcoes.length;
-        });
+      const novasPermissoes = toggleGlobalPermissoesState({
+        permissoes: prev.permissoes,
+        estruturaSistema: ESTRUTURA_SISTEMA,
+        acoes: ACOES
       });
-
-      const novasPermissoes = {};
-      let totalAcoes = 0;
-      let totalSecoes = 0;
-      
-      Object.keys(ESTRUTURA_SISTEMA).forEach(modId => {
-        novasPermissoes[modId] = {};
-        Object.keys(ESTRUTURA_SISTEMA[modId].secoes).forEach(secaoId => {
-          novasPermissoes[modId][secaoId] = algumVazio ? [...todasAcoes] : [];
-          totalSecoes++;
-          if (algumVazio) totalAcoes += todasAcoes.length;
-        });
-      });
-
-      console.log(`🌐 selecionarTudoGlobal: ${algumVazio ? 'MARCANDO TUDO' : 'DESMARCANDO TUDO'}`);
-      console.log(`📊 Total módulos: ${Object.keys(novasPermissoes).length}`);
-      console.log(`📊 Total seções: ${totalSecoes}`);
-      console.log(`📊 Total ações: ${totalAcoes}`);
-      console.log(`📊 Estrutura completa:`, novasPermissoes);
-
       validarSOD(novasPermissoes);
       return { ...prev, permissoes: novasPermissoes };
     });
