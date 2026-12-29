@@ -351,7 +351,7 @@ export default function GestaoAcessosIndex() {
                       </p>
                     )}
                     {!vinculos.data.pages[0].data.length && <p role="status">Nenhum vínculo encontrado.</p>}
-                    <ul className="divide-y">
+                    <ul className="divide-y" aria-busy={vinculos.isFetching}>
                       {vinculos.data.pages.flatMap((page) => page.data).map((vinculo) => (
                         <li key={`${groupId}:${empresaId ?? "grupo"}:${actorId}:${versaoSessaoVinculos}:${vinculo.id}`} className="py-2 text-sm">
                           <span className="font-medium">{vinculo.full_name || 'Usuário sem nome'}</span>
@@ -386,8 +386,8 @@ export default function GestaoAcessosIndex() {
                       <p role="alert">Não foi possível carregar a próxima página.</p>
                     )}
                     {vinculos.hasNextPage && (
-                      <Button variant="outline" disabled={vinculos.isFetchingNextPage}
-                        onClick={() => void vinculos.fetchNextPage()}>
+                      <Button type="button" variant="outline" className="min-h-11" disabled={vinculos.isFetching}
+                        onClick={() => void vinculos.fetchNextPage({ cancelRefetch: false })}>
                         {vinculos.isFetchingNextPage
                           ? 'Carregando…'
                           : vinculos.isFetchNextPageError ? 'Tentar próxima página novamente' : 'Carregar mais'}

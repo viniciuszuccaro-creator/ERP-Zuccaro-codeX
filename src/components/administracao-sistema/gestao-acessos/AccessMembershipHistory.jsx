@@ -16,12 +16,12 @@ export default function AccessMembershipHistory({ id, version, groupId, empresaI
 
   return (
     <details className="mt-2" onToggle={(event) => setOpen(event.currentTarget.open)}>
-      <summary className="cursor-pointer py-3 font-medium sm:py-1">Histórico de acesso</summary>
+      <summary className="min-h-11 cursor-pointer py-3 font-medium">Histórico de acesso</summary>
       {open && history.isLoading && <p role="status">Carregando histórico…</p>}
       {open && history.isError && (
         <div className="flex flex-wrap items-center gap-3">
           <p role="alert">Não foi possível consultar o histórico neste contexto.</p>
-          <Button type="button" variant="outline" disabled={history.isFetching} onClick={() => void history.refetch()}>
+          <Button type="button" variant="outline" className="min-h-11" disabled={history.isFetching} onClick={() => void history.refetch()}>
             Tentar novamente
           </Button>
         </div>
