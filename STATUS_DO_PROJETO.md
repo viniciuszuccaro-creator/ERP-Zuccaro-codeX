@@ -1,5 +1,9 @@
 # Histórico do projeto
 
+## Fonte oficial do ERP legado e plano de transferência
+
+Por decisão do proprietário, o backup de 28/12/2026 é a única fonte autorizada para a migração. Inventário concluído na VPS TESTE com 1.377 arquivos e 4.655 tabelas em nove bases. Consulte a [fonte oficial e plano de transferência](docs/LEGADO_OFICIAL_2026-12-28.md), inclusive para retomar em outro computador. [Evidência na issue #1146](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/issues/1146#issuecomment-8195015913). Alteração documental validada com `git diff --check`.
+
 Consulte o [quadro de retomada](docs/HANDOFF_ATUAL.md#quadro-de-retomada) para
 a posição de trabalho. As entradas abaixo preservam o estado observado em
 cada rodada. O coordenador consolida novos recibos, referenciando a evidência

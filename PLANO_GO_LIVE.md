@@ -1187,6 +1187,8 @@ Ações críticas exigem confirmação humana e revalidação backend.
 
 ## Migração e conciliação do legado
 
+A fonte vigente é exclusivamente o backup oficial de 28/12/2026. A [referência do legado e o plano de transferência](docs/LEGADO_OFICIAL_2026-12-28.md) registram como localizar o arquivo, conferir a origem e executar os lotes no novo ERP.
+
 - Inventarie fontes, variantes, tabelas, arquivos e anexos. Preserve o
   original e use cópia isolada autorizada. Conte por empresa e família.
 - Comprove corte transacional e titularidade por vínculo nativo. Registre
