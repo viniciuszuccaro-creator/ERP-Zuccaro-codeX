@@ -42,22 +42,28 @@ const sanitizePromptText = (value, max = 1200) => String(value ?? '')
  * ✅ Análise de risco de churn
  */
 export default function IAConversacional({ conversa, mensagens = [], clienteId }) {
-  const { empresaAtual, grupoAtual, createInContext } = useContextoVisual();
+  const { contextoCanonico, contextoValido: contextoAtivo, createInContext } = useContextoVisual();
   const { hasPermission, user } = usePermissions();
-  const empresaId = conversa?.empresa_id || empresaAtual?.id;
-  const groupId = conversa?.group_id || conversa?.grupo_id || grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id;
-  const contextKey = empresaId || groupId || 'sem-contexto';
-  const contextoValido = contextKey !== 'sem-contexto';
+  const { groupId, empresaId: empresaAtivaId } = contextoCanonico;
+  const empresaId = conversa?.empresa_id || empresaAtivaId;
+  const grupoConversaId = conversa?.group_id || conversa?.grupo_id;
+  const contextoValido = Boolean(contextoAtivo && user?.id &&
+    (!empresaAtivaId || empresaAtivaId === empresaId) &&
+    (!grupoConversaId || grupoConversaId === groupId));
   const canUseIA = hasPermission('CRM', 'Atendimento', 'visualizar') ||
     hasPermission('Sistema', 'Integracoes', 'visualizar');
 
-  // Buscar análise da IA
-  const { data: analise, isLoading, isError, error, refetch } = useQuery({
-    queryKey: ['ia-analise-conversa', user?.id, groupId, empresaId, conversa?.id, contextKey],
-    queryFn: async () => {
-      if (!conversa || mensagens.length < 2 || !contextoValido || !canUseIA) return null;
+  const mensagensDaConversa = mensagens.filter((mensagem) => mensagem.conversa_id === conversa?.id).slice(-10);
+  const revisaoMensagens = mensagensDaConversa.map(({ id, updated_date, data_envio }) => [id, updated_date, data_envio]);
+  const podeAnalisar = Boolean(conversa?.id && contextoValido && canUseIA && mensagensDaConversa.length >= 2);
 
-      const ultimasMensagens = mensagens.slice(-10).map(m => ({
+  // Buscar análise da IA
+  const { data: analise, isLoading, isFetching, isError, refetch } = useQuery({
+    queryKey: ['ia-analise-conversa', user?.id, groupId, empresaId, empresaAtivaId, conversa?.id, revisaoMensagens],
+    queryFn: async () => {
+      if (!podeAnalisar) return null;
+
+      const ultimasMensagens = mensagensDaConversa.map(m => ({
         remetente: sanitizePromptText(m.tipo_remetente, 80),
         mensagem: sanitizePromptText(m.mensagem, 1200),
         sentimento: sanitizePromptText(m.sentimento, 80)
@@ -73,8 +79,6 @@ CONVERSA:
 ${ultimasMensagens.map(m => `[${m.remetente}]: ${m.mensagem}`).join('\n')}
 
 CONTEXTO:
-- GroupId: ${groupId || 'sem-grupo'}
-- EmpresaId: ${empresaId || 'sem-empresa'}
 - Canal: ${sanitizePromptText(conversa.canal, 80)}
 - Status: ${sanitizePromptText(conversa.status, 80)}
 - Sentimento atual: ${sanitizePromptText(conversa.sentimento_geral, 80)}
@@ -159,13 +163,15 @@ Forneça:
         throw err;
       }
     },
-    enabled: !!conversa && mensagens.length >= 2 && contextoValido && canUseIA,
+    enabled: podeAnalisar,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
     staleTime: 0,
     gcTime: 0,
     retry: false
   });
 
-  if (!conversa) return null;
+  if (!conversa || !contextoValido || !canUseIA) return null;
 
   if (isLoading) {
     return (
@@ -175,6 +181,19 @@ Forneça:
             <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-purple-600" />
             <span className="text-sm text-slate-600">Analisando conversa com IA...</span>
           </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  if (isError) {
+    return (
+      <Card className="w-full h-full">
+        <CardContent className="space-y-3 p-4">
+          <p role="alert" className="text-sm text-slate-600">Não foi possível analisar a conversa.</p>
+          <Button type="button" variant="outline" disabled={isFetching} onClick={() => refetch()}>
+            Tentar novamente
+          </Button>
         </CardContent>
       </Card>
     );
@@ -320,8 +339,9 @@ Forneça:
         <Button 
           variant="outline" 
           size="sm" 
-          onClick={() => refetch()} 
-          className="w-full"
+          onClick={() => refetch()}
+          disabled={isFetching}
+          className="w-full min-h-11"
         >
           <Brain className="w-4 h-4 mr-2" />
           Reanalisar Conversa
