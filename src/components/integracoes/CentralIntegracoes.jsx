@@ -28,30 +28,26 @@ import {
 export default function CentralIntegracoes() {
   const queryClient = useQueryClient();
   const { toast } = useToast();
-  const { empresaAtual, grupoAtual, filterInContext, createInContext, updateInContext } = useContextoVisual();
+  const { contextoCanonico, contextoValido: escopoValido, isLoading, filterInContext, createInContext, updateInContext } = useContextoVisual();
   const { user } = useUser();
   const { openWindow } = useWindow();
   const { isAdmin, hasPermission } = usePermissions();
   const [salvandoKey, setSalvandoKey] = React.useState(null);
 
-  const grupoAtivoId = grupoAtual?.id
-    || empresaAtual?.group_id
-    || empresaAtual?.grupo_id
-    || user?.grupo_atual_id
-    || user?.grupo_padrao_id
-    || (() => {
-      try { return localStorage.getItem("group_atual_id"); } catch { return null; }
-    })();
-
-  const scopeId = empresaAtual?.id || grupoAtivoId || null;
-  const scope = empresaAtual?.id
-    ? { empresa_id: empresaAtual.id }
-    : grupoAtivoId
-      ? { group_id: grupoAtivoId }
-      : {};
-  const scopeLabel = empresaAtual?.id ? "empresa atual" : grupoAtivoId ? "grupo atual" : "contexto atual";
+  const contextoValido = Boolean(user?.id && escopoValido && !isLoading);
+  const grupoAtivoId = contextoValido ? contextoCanonico.groupId : null;
+  const empresaAtivaId = contextoValido ? contextoCanonico.empresaId : null;
+  const scopeId = empresaAtivaId || grupoAtivoId;
+  const scope = { group_id: grupoAtivoId, empresa_id: empresaAtivaId };
+  const scopeLabel = empresaAtivaId ? "empresa atual" : grupoAtivoId ? "grupo atual" : "contexto atual";
   const chaveIntegracoes = scopeId ? `integracoes_${scopeId}` : null;
-  const contextoValido = Boolean(scopeId);
+  const scopeKey = [user?.id, grupoAtivoId, empresaAtivaId];
+  const contextoAtual = React.useRef(null);
+  React.useLayoutEffect(() => {
+    contextoAtual.current = contextoValido ? Symbol() : null;
+    setSalvandoKey(null);
+    return () => { contextoAtual.current = null; };
+  }, [contextoValido, user?.id, grupoAtivoId, empresaAtivaId]);
   const podeVisualizarIntegracoes = isAdmin() || hasPermission("Sistema", "Integrações", "visualizar") || hasPermission("Sistema", "Integracoes", "visualizar");
   const podeEditarIntegracoes = isAdmin() || hasPermission("Sistema", "Integrações", "editar") || hasPermission("Sistema", "Integracoes", "editar");
   const podeCriarIntegracoes = isAdmin() || hasPermission("Sistema", "Integrações", "criar") || hasPermission("Sistema", "Integracoes", "criar");
@@ -79,13 +75,13 @@ export default function CentralIntegracoes() {
   };
 
   const { data: configs = [] } = useQuery({
-    queryKey: ["configuracao-integracao-marketplace", scopeId || "sem-contexto"],
+    queryKey: ["configuracao-integracao-marketplace", ...scopeKey],
     enabled: !!scopeId,
     queryFn: () => filterInContext("ConfiguracaoIntegracaoMarketplace", {}, undefined, 500),
   });
 
   const { data: cfgIntegracoes } = useQuery({
-    queryKey: ["cfg-integracoes", chaveIntegracoes, scopeId || "sem-contexto"],
+    queryKey: ["cfg-integracoes", chaveIntegracoes, ...scopeKey],
     enabled: !!chaveIntegracoes,
     queryFn: async () => {
       const existentes = await filterInContext("ConfiguracaoSistema", { chave: chaveIntegracoes }, undefined, 1);
@@ -117,9 +113,11 @@ export default function CentralIntegracoes() {
       return;
     }
 
+    const contextoInicial = contextoAtual.current;
     setSalvandoKey(key);
     try {
       const existentes = await filterInContext("ConfiguracaoSistema", { chave: chaveIntegracoes }, undefined, 1);
+      if (!contextoInicial || contextoAtual.current !== contextoInicial) return;
       const operacao = existentes?.length ? "editar" : "criar";
       const permitido = operacao === "editar" ? podeEditarIntegracoes : podeCriarIntegracoes;
       if (!permitido) {
@@ -141,6 +139,7 @@ export default function CentralIntegracoes() {
         await createInContext("ConfiguracaoSistema", payload);
       }
 
+      if (contextoAtual.current !== contextoInicial) return;
       await auditarIntegracao({
         acao: ativo ? "Ativacao" : "Desativacao",
         descricao: `${ativo ? "Ativacao" : "Desativacao"} de integracao no ${scopeLabel}`,
@@ -149,14 +148,15 @@ export default function CentralIntegracoes() {
       });
 
       toast({ title: ativo ? `Integracao ativada no ${scopeLabel}` : `Integracao desativada no ${scopeLabel}` });
-      await queryClient.invalidateQueries({ queryKey: ["cfg-integracoes", chaveIntegracoes, scopeId || "sem-contexto"] });
+      await queryClient.invalidateQueries({ queryKey: ["cfg-integracoes", chaveIntegracoes, ...scopeKey] });
       await queryClient.invalidateQueries({ queryKey: ["configuracaoSistema"] });
     } catch (error) {
+      if (contextoAtual.current !== contextoInicial) return;
       console.warn("[CentralIntegracoes] Falha ao salvar toggle:", error);
       await auditarIntegracao({ acao: "Erro ao salvar", descricao: "Falha ao persistir estado da integracao.", integracao: key, sucesso: false, dadosNovos: { ativo } });
       toast({ title: "Erro ao salvar integração", variant: "destructive" });
     } finally {
-      setSalvandoKey(null);
+      if (contextoAtual.current === contextoInicial) setSalvandoKey(null);
     }
   };
 
@@ -193,7 +193,7 @@ export default function CentralIntegracoes() {
         integracao.cmp,
         {
           windowMode: true,
-          empresaId: empresaAtual?.id || null,
+          empresaId: empresaAtivaId,
           groupId: grupoAtivoId || null,
           scope,
         },

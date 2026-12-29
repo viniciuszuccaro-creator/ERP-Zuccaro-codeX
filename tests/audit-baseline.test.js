@@ -197,6 +197,9 @@ test('generic read callers send canonical group and company context', async () =
 test('integration toggles reflect persisted state and enforce the real write permission', async () => {
   const source = await readFile(new URL('../src/components/integracoes/CentralIntegracoes.jsx', import.meta.url), 'utf8');
 
+  assert.doesNotMatch(source, /group_atual_id|grupo_padrao_id/);
+  assert.match(source, /scopeKey = \[user\?\.id, grupoAtivoId, empresaAtivaId\]/);
+  assert.match(source, /filterInContext\("ConfiguracaoSistema", \{ chave: chaveIntegracoes \}, undefined, 1\);\s*if \(!contextoInicial \|\| contextoAtual.current !== contextoInicial\)/);
   assert.match(source, /operacao = existentes\?\.length \? "editar" : "criar"/);
   assert.match(source, /operacao === "editar" \? podeEditarIntegracoes : podeCriarIntegracoes/);
   assert.match(source, /updateInContext\("ConfiguracaoSistema", existentes\[0\]\.id, payload\)/);
