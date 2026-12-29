@@ -43,3 +43,53 @@ test('TimelineCliente + Movimentacoes + Compras + Auditoria: buscas tipadas', ()
   assert.match(logs, /type="search"/);
   assert.match(logs, /placeholder="Buscar…"/);
 });
+
+test('PesquisaUniversal drops pending results once the term or context is abandoned', async () => {
+  const { default: ts } = await import('typescript');
+  const { runInNewContext } = await import('node:vm');
+  const source = readFileSync('src/components/PesquisaUniversal.jsx', 'utf8');
+  const { outputText } = ts.transpileModule(source + '\nexport { PesquisaNoEscopo };', {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.React, esModuleInterop: true },
+  });
+  const updates = [];
+  let cleanup;
+  let executeSearch;
+  let stateIndex = 0;
+  let reads = 0;
+  let finish;
+  const pending = new Promise(resolve => { finish = resolve; });
+  const modules = {
+    react: {
+      createElement: () => null,
+      useState(initial) {
+        const index = stateIndex++;
+        return [index === 0 ? 'cliente' : initial, value => updates.push([index, value])];
+      },
+      useEffect(effect) { cleanup = effect(); },
+    },
+    '@/api/base44Client': {
+      base44: {
+        entities: new Proxy({}, { get: () => ({ list: () => { reads++; return pending; } }) }),
+      },
+    },
+    'react-router-dom': { useNavigate: () => () => {} },
+  };
+  const context = {
+    exports: {},
+    require: name => modules[name] || {},
+    setTimeout: callback => { executeSearch = callback; },
+    clearTimeout: () => {},
+  };
+  runInNewContext(outputText, context);
+  context.exports.PesquisaNoEscopo({
+    open: true,
+    podeBuscar: true,
+    filtrarPorContexto: () => assert.fail('A resposta antiga não deve chegar ao filtro.'),
+  });
+  executeSearch();
+  assert.ok(reads > 0);
+  cleanup();
+  finish([]);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(updates, []);
+});

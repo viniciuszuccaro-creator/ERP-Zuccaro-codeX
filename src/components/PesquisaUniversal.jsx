@@ -25,6 +25,7 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { useContextoVisual } from '@/components/lib/useContextoVisual';
+import { useUser } from '@/components/lib/UserContext';
 
 /**
  * Pesquisa Universal (Ctrl+K)
@@ -32,29 +33,48 @@ import { useContextoVisual } from '@/components/lib/useContextoVisual';
  * V21.7: Integrada com sistema multiempresa + Debounce para evitar rate limit
  */
 export default function PesquisaUniversal({ open, onOpenChange }) {
+  const { user } = useUser();
+  const { contexto, contextoValido, grupoAtual, empresaAtual, filtrarPorContexto, estaNoGrupo } = useContextoVisual();
+  const scopeKey = JSON.stringify([
+    user?.id ?? null, contexto, contextoValido, grupoAtual?.id ?? empresaAtual?.group_id ?? empresaAtual?.grupo_id ?? null,
+    contexto === 'grupo' ? null : empresaAtual?.id ?? null,
+  ]);
+
+  if (!open) return null;
+
+  return (
+    <PesquisaNoEscopo
+      key={scopeKey}
+      open={open}
+      onOpenChange={onOpenChange}
+      podeBuscar={Boolean(user?.id && contextoValido)}
+      filtrarPorContexto={filtrarPorContexto}
+      estaNoGrupo={estaNoGrupo}
+      empresaAtual={empresaAtual}
+    />
+  );
+}
+
+function PesquisaNoEscopo({ open, onOpenChange, podeBuscar, filtrarPorContexto, estaNoGrupo, empresaAtual }) {
   const [query, setQuery] = useState('');
   const [resultados, setResultados] = useState([]);
   const [buscando, setBuscando] = useState(false);
   const navigate = useNavigate();
-  const { filtrarPorContexto, estaNoGrupo, empresaAtual } = useContextoVisual();
 
   useEffect(() => {
+    if (!podeBuscar || query.trim().length < 2) return;
+    let active = true;
     const handler = setTimeout(() => {
-      if (query.length >= 2) {
-        buscar();
-      } else {
-        setResultados([]);
-      }
-    }, 400); // Debounce de 400ms para evitar rate limit
+      void buscar(() => active);
+    }, 400);
 
     return () => {
+      active = false;
       clearTimeout(handler);
     };
-  }, [query]);
+  }, [podeBuscar, query]);
 
-  const buscar = async () => {
-    setBuscando(true);
-
+  const buscar = async (isActive) => {
     try {
       const q = query.toLowerCase();
 
@@ -89,6 +109,8 @@ export default function PesquisaUniversal({ open, onOpenChange }) {
         base44.entities.Representante.list('-created_date', 100).catch(() => []),
         base44.entities.CentroCusto.list('-created_date', 100).catch(() => [])
       ]);
+
+      if (!isActive()) return;
 
       // Filtrar por contexto empresa/grupo - TODAS AS ENTIDADES
       const clientesFiltrados = filtrarPorContexto(clientesRaw, 'empresa_id');
@@ -873,13 +895,14 @@ export default function PesquisaUniversal({ open, onOpenChange }) {
       setResultados(todosResultados);
 
     } catch (error) {
-      console.error('Erro ao buscar:', error);
+      if (isActive()) console.error('Erro ao buscar:', error);
     } finally {
-      setBuscando(false);
+      if (isActive()) setBuscando(false);
     }
   };
 
   const handleSelect = (resultado) => {
+    if (!podeBuscar) return;
     navigate(resultado.url);
     onOpenChange(false);
     setQuery('');
@@ -909,7 +932,13 @@ export default function PesquisaUniversal({ open, onOpenChange }) {
               aria-label="Pesquisa universal em todos os módulos"
               aria-busy={buscando ? 'true' : 'false'}
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              disabled={!podeBuscar}
+              onChange={(e) => {
+                const next = e.target.value;
+                setResultados([]);
+                setBuscando(next.trim().length >= 2);
+                setQuery(next);
+              }}
               placeholder="Pesquisar em TODOS os módulos: nome, CPF, CNPJ, email, telefone, descrição…"
               className="pl-10 text-lg border-0 focus-visible:ring-0"
               autoFocus
@@ -922,12 +951,15 @@ export default function PesquisaUniversal({ open, onOpenChange }) {
         </div>
 
         <div className="max-h-96 overflow-y-auto p-2">
-          {resultados.length > 0 ? (
+          {!podeBuscar ? (
+            <p className="p-4 text-sm text-slate-600" role="status">Selecione um contexto válido para pesquisar.</p>
+          ) : resultados.length > 0 ? (
             <div className="space-y-1">
               {resultados.map((resultado, idx) => {
                 const Icon = resultado.icone;
                 return (
                   <button
+                    type="button"
                     key={idx}
                     onClick={() => handleSelect(resultado)}
                     className="w-full text-left p-3 rounded-lg hover:bg-slate-100 transition-colors flex items-center gap-3"
