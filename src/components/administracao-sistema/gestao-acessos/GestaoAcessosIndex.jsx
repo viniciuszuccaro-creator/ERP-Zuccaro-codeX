@@ -323,8 +323,15 @@ export default function GestaoAcessosIndex() {
                 <h3 className="font-semibold">Vínculos de acesso</h3>
                 {!podeConsultarVinculos && <p>Selecione um contexto com sessão ativa.</p>}
                 {podeConsultarVinculos && vinculos.isLoading && <p role="status">Carregando vínculos…</p>}
-                {podeConsultarVinculos && vinculos.isError && <p role="alert">Não foi possível consultar os vínculos neste contexto.</p>}
-                {podeConsultarVinculos && vinculos.isSuccess && (
+                {podeConsultarVinculos && vinculos.isError && !vinculos.isFetchNextPageError && (
+                  <div className="flex flex-wrap items-center gap-3">
+                    <p role="alert">Não foi possível consultar os vínculos neste contexto.</p>
+                    <Button variant="outline" disabled={vinculos.isFetching} onClick={() => void vinculos.refetch()}>
+                      Tentar novamente
+                    </Button>
+                  </div>
+                )}
+                {podeConsultarVinculos && vinculos.data && (vinculos.isSuccess || vinculos.isFetchNextPageError) && (
                   <>
                     {resumoVinculos && (
                       <p className="text-sm text-slate-600">
@@ -363,10 +370,15 @@ export default function GestaoAcessosIndex() {
                         </li>
                       ))}
                     </ul>
+                    {vinculos.isFetchNextPageError && (
+                      <p role="alert">Não foi possível carregar a próxima página.</p>
+                    )}
                     {vinculos.hasNextPage && (
                       <Button variant="outline" disabled={vinculos.isFetchingNextPage}
-                        onClick={() => vinculos.fetchNextPage()}>
-                        {vinculos.isFetchingNextPage ? 'Carregando…' : 'Carregar mais'}
+                        onClick={() => void vinculos.fetchNextPage()}>
+                        {vinculos.isFetchingNextPage
+                          ? 'Carregando…'
+                          : vinculos.isFetchNextPageError ? 'Tentar próxima página novamente' : 'Carregar mais'}
                       </Button>
                     )}
                   </>
