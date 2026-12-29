@@ -58,8 +58,8 @@ export default function CentralPerfisAcesso() {
   const empresasGrupoIds = normalizeEmpresaIds(empresasDoGrupo);
   const scopeKey = [user?.id ?? null, contexto, grupoAtivoId, empresaAtivaId ?? null];
   const contextoValido = Boolean(user?.id && escopoValido && !carregandoContexto && !carregandoPermissoes);
-  const podeCriarPerfil = isAdmin() || hasPermission('Sistema', ['Controle de Acesso'], 'criar');
-  const podeEditarPerfil = isAdmin() || hasPermission('Sistema', ['Controle de Acesso'], 'editar');
+  const podeCriarPerfil = !isHttpBackendMode && (isAdmin() || hasPermission('Sistema', ['Controle de Acesso'], 'criar'));
+  const podeEditarPerfil = !isHttpBackendMode && (isAdmin() || hasPermission('Sistema', ['Controle de Acesso'], 'editar'));
   const podeExcluirPerfil = isAdmin() || hasPermission('Sistema', ['Controle de Acesso'], 'excluir');
   const podeConferirExclusao = contextoValido && contexto === 'grupo' && !isHttpBackendMode;
   const contextoExclusao = React.useRef(null);
@@ -285,6 +285,11 @@ export default function CentralPerfisAcesso() {
 
   return (
     <div className="w-full h-full min-h-0 space-y-4">
+      {isHttpBackendMode && (
+        <p role="status" className="text-sm text-slate-600">
+          A API ainda não disponibiliza criação, edição ou exclusão de perfis.
+        </p>
+      )}
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div className="flex items-center gap-2">
           <Shield className="w-5 h-5 text-blue-600" />

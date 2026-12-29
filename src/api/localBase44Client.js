@@ -1500,6 +1500,9 @@ const auditLocalTotpAttempt = ({ success, reason, groupId, empresaId, sessionId 
 
 const assertLocalMutationAllowed = (entityName, action, recordId = null) => {
   if (entityName === 'AuditLog') return;
+  if (entityName === 'PerfilAcesso' && resolveErpBackendMode() === 'http') {
+    throw new Error('A API HTTP ainda não disponibiliza alterações de perfis.');
+  }
   // #229/#226: mestres Empresa/GrupoEmpresarial usam só Cadastros.Organizacional
   // (ENTITY_PERMISSION_SCOPE) — sem aliases Sistema.Empresas/Grupos.
   const scope = getEntityPermissionScope(entityName);
@@ -2348,9 +2351,6 @@ const createEntityApi = (entityName) => ({
   },
 
   async delete(id) {
-    if (entityName === 'PerfilAcesso' && resolveErpBackendMode() === 'http') {
-      throw new Error('A API HTTP ainda não disponibiliza exclusão de perfis.');
-    }
     return runLocalEntityDeletePipeline({
       entityName,
       id,
