@@ -93,8 +93,11 @@ export default function AdminTabs({
         const requestedIntegration = getIntegrationTab(url.searchParams.get("tab"));
         if (requestedIntegration) url.searchParams.set("integracao", requestedIntegration);
       }
+      if (tab === "acessos" && url.searchParams.get("tab")?.trim().toLowerCase() === "usuarios") {
+        url.searchParams.set("acesso", "usuarios");
+      }
       url.searchParams.set("tab", tab);
-      window.history.replaceState({}, "", url.toString());
+      window.history.replaceState(window.history.state, "", url.toString());
     } catch (error) {
       console.warn("[AdminTabs] Falha ao sincronizar aba na URL:", error);
     }

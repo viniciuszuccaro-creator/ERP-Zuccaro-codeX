@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import usePermissions from "@/components/lib/usePermissions";
 import CentralPerfisAcesso from "@/components/sistema/CentralPerfisAcesso";
@@ -28,7 +29,11 @@ export default function GestaoAcessosIndex() {
   const podeVer = isAdmin() || hasPermission('Sistema', ['Controle de Acesso'], 'visualizar');
   const { filterInContext, createInContext, empresaAtual, grupoAtual, contexto, empresasDoGrupo = [] } = useContextoVisual();
   const { user } = useUser();
-  const [tab, setTab] = React.useState('perfis');
+  const [searchParams, setSearchParams] = useSearchParams();
+  const accessTab = searchParams.get("acesso")?.trim().toLowerCase();
+  const legacyUsersTab = searchParams.get("tab")?.trim().toLowerCase() === "usuarios";
+  const validAccessTab = ["perfis", "usuarios", "sod", "relatorios"].includes(accessTab);
+  const tab = legacyUsersTab ? "usuarios" : validAccessTab ? accessTab : "perfis";
   const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
   const scopeKey = [user?.id ?? null, contexto, groupId, contexto === 'grupo' ? null : empresaAtual?.id ?? null];
   const contextoValido = contexto === 'grupo' ? Boolean(groupId) : Boolean(groupId && empresaAtual?.id);
@@ -123,7 +128,10 @@ export default function GestaoAcessosIndex() {
   }, [podeVer, groupId, empresaAtual?.id]);
 
   const handleTabChange = (next) => {
-    setTab(next);
+    const params = new URLSearchParams(window.location.search);
+    params.set("tab", "acessos");
+    params.set("acesso", next);
+    setSearchParams(params, { replace: true });
     void auditarGestaoAcessos({
       acao: contextoValido ? 'Visualizacao' : 'Alerta contexto incompleto',
       descricao: `Aba visualizada: ${next}`,
