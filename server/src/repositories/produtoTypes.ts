@@ -5,7 +5,7 @@ export const produtoEmpresaSchema=z.object({ativo:z.boolean(),habilitado_operaca
 export type ProdutoEmpresa={id:string;group_id:string;empresa_id:string;produto_id:string;ativo:boolean;habilitado_operacao:boolean;version:number;created_by:string;updated_by:string};
 
 const nonNegativeNumber = z.number().finite().min(0);
-const conversionFactors = z.record(z.number().finite().positive()).optional().default({});
+const conversionFactors = z.record(z.string(), z.number().finite().positive());
 const secondaryUnits = z.array(z.string().trim().min(1).max(40))
   .max(40)
   .transform((values) => {
@@ -16,13 +16,11 @@ const secondaryUnits = z.array(z.string().trim().min(1).max(40))
       seen.add(key);
       return true;
     });
-  })
-  .optional()
-  .default([]);
+  });
 
-const baseCreate = {
+const baseFields = {
   empresa_id: z.string().uuid().optional().nullable(),
-  ativo: z.boolean().optional().default(true),
+  ativo: z.boolean(),
 };
 
 export const PRODUTO_TIPOS_CANONICOS = Object.freeze({
@@ -82,8 +80,8 @@ export function isProdutoTipoCanonico(value: string) {
 }
 
 /** Campos MASTER DATA do Produto (RUNTIME-03). Sem estoque/custo/preço/fiscal operacional. */
-export const produtoCreateSchema = z.object({
-  ...baseCreate,
+const produtoSchema = z.object({
+  ...baseFields,
   origem: z.enum(CLIENTE_ORIGENS).optional().nullable(),
   codigo_legado: z.string().trim().min(1).max(80).optional().nullable(),
   legacy_id: z.string().trim().max(120).optional().nullable(),
@@ -100,16 +98,16 @@ export const produtoCreateSchema = z.object({
   titulo_seo: z.string().trim().max(180).optional().nullable(),
   descricao_seo: z.string().trim().max(500).optional().nullable(),
   embalagem_tipo: z.string().trim().max(120).optional().nullable(),
-  multiplo_venda: z.number().finite().positive().optional().default(1),
-  quantidade_minima_venda: nonNegativeNumber.optional().default(0),
-  permite_fracionamento: z.boolean().optional().default(false),
+  multiplo_venda: z.number().finite().positive(),
+  quantidade_minima_venda: nonNegativeNumber,
+  permite_fracionamento: z.boolean(),
   nome: z.string().trim().max(500).optional().nullable(),
-  tipo_item: z.string().trim().max(80).optional().default('Revenda').transform(normalizeProdutoTipoItem),
+  tipo_item: z.string().trim().max(80).transform(normalizeProdutoTipoItem),
   tipo_aco: z.string().trim().max(40).optional().nullable(),
-  eh_bitola: z.boolean().optional().default(false),
-  peso_teorico_kg_m: nonNegativeNumber.optional().default(0),
-  bitola_diametro_mm: nonNegativeNumber.optional().default(0),
-  comprimento_barra_padrao_m: nonNegativeNumber.optional().default(12),
+  eh_bitola: z.boolean(),
+  peso_teorico_kg_m: nonNegativeNumber,
+  bitola_diametro_mm: nonNegativeNumber,
+  comprimento_barra_padrao_m: nonNegativeNumber,
   unidade_medida_id: z.string().uuid().optional().nullable(),
   unidade_medida: z.string().trim().max(20).optional().nullable(),
   unidade_principal: z.string().trim().max(20).optional().nullable(),
@@ -119,21 +117,40 @@ export const produtoCreateSchema = z.object({
   grupo_legado: z.string().trim().max(120).optional().nullable(),
   marca_id: z.string().uuid().optional().nullable(),
   setor_atividade_id: z.string().uuid().optional().nullable(),
-  peso_liquido_kg: nonNegativeNumber.optional().default(0),
-  peso_bruto_kg: nonNegativeNumber.optional().default(0),
-  altura_cm: nonNegativeNumber.optional().default(0),
-  largura_cm: nonNegativeNumber.optional().default(0),
-  comprimento_cm: nonNegativeNumber.optional().default(0),
-  volume_m3: nonNegativeNumber.optional().default(0),
+  peso_liquido_kg: nonNegativeNumber,
+  peso_bruto_kg: nonNegativeNumber,
+  altura_cm: nonNegativeNumber,
+  largura_cm: nonNegativeNumber,
+  comprimento_cm: nonNegativeNumber,
+  volume_m3: nonNegativeNumber,
   ncm: z.string().trim().max(20).optional().nullable(),
   cest: z.string().trim().max(20).optional().nullable(),
   origem_mercadoria: z.string().trim().max(80).optional().nullable(),
-  status: z.string().trim().max(40).optional().default('Ativo'),
+  status: z.string().trim().max(40),
   foto_produto_url: z.string().trim().max(1000).optional().nullable(),
 }).strict();
 
-export const produtoUpdateSchema = produtoCreateSchema.partial().strict();
-
+export const produtoCreateSchema = produtoSchema.extend({
+  ativo: produtoSchema.shape.ativo.default(true),
+  unidades_secundarias: produtoSchema.shape.unidades_secundarias.default([]),
+  fatores_conversao: produtoSchema.shape.fatores_conversao.default({}),
+  multiplo_venda: produtoSchema.shape.multiplo_venda.default(1),
+  quantidade_minima_venda: produtoSchema.shape.quantidade_minima_venda.default(0),
+  permite_fracionamento: produtoSchema.shape.permite_fracionamento.default(false),
+  tipo_item: produtoSchema.shape.tipo_item.default('Revenda'),
+  eh_bitola: produtoSchema.shape.eh_bitola.default(false),
+  peso_teorico_kg_m: produtoSchema.shape.peso_teorico_kg_m.default(0),
+  bitola_diametro_mm: produtoSchema.shape.bitola_diametro_mm.default(0),
+  comprimento_barra_padrao_m: produtoSchema.shape.comprimento_barra_padrao_m.default(12),
+  peso_liquido_kg: produtoSchema.shape.peso_liquido_kg.default(0),
+  peso_bruto_kg: produtoSchema.shape.peso_bruto_kg.default(0),
+  altura_cm: produtoSchema.shape.altura_cm.default(0),
+  largura_cm: produtoSchema.shape.largura_cm.default(0),
+  comprimento_cm: produtoSchema.shape.comprimento_cm.default(0),
+  volume_m3: produtoSchema.shape.volume_m3.default(0),
+  status: produtoSchema.shape.status.default('Ativo'),
+});
+export const produtoUpdateSchema = produtoSchema.partial();
 export type ProdutoCreate = z.infer<typeof produtoCreateSchema>;
 export type ProdutoUpdate = z.infer<typeof produtoUpdateSchema>;
 
@@ -243,25 +260,32 @@ export type ProdutoMidia = {
 
 /** Campos proibidos no payload Produto (transactional / operacional). */
 
-export const produtoVarianteCreateSchema = z.object({
+const produtoVarianteSchema = z.object({
   sku: z.string().trim().min(1).max(120),
   nome: z.string().trim().min(1).max(240).optional().nullable(),
-  atributos: z.record(z.union([z.string().max(500), z.number().finite(), z.boolean(), z.null()])).optional().default({}),
+  atributos: z.record(z.string(), z.union([z.string().max(500), z.number().finite(), z.boolean(), z.null()])),
 }).strict();
 
-export const produtoVarianteUpdateSchema = produtoVarianteCreateSchema.partial().strict();
+export const produtoVarianteCreateSchema = produtoVarianteSchema.extend({
+  atributos: produtoVarianteSchema.shape.atributos.default({}),
+});
+export const produtoVarianteUpdateSchema = produtoVarianteSchema.partial();
 export type ProdutoVarianteCreate = z.infer<typeof produtoVarianteCreateSchema>;
 export type ProdutoVarianteUpdate = z.infer<typeof produtoVarianteUpdateSchema>;
 
-export const produtoEquivalenteCreateSchema = z.object({
+const produtoEquivalenteSchema = z.object({
   produto_equivalente_id: z.string().uuid(),
-  tipo: z.enum(['EQUIVALENTE', 'SUBSTITUTO']).optional().default('EQUIVALENTE'),
-  direcional: z.boolean().optional().default(false),
-  aprovado: z.boolean().optional().default(false),
+  tipo: z.enum(['EQUIVALENTE', 'SUBSTITUTO']),
+  direcional: z.boolean(),
+  aprovado: z.boolean(),
 }).strict();
 
-export const produtoEquivalenteUpdateSchema = produtoEquivalenteCreateSchema
-  .omit({ produto_equivalente_id: true }).partial().strict();
+export const produtoEquivalenteCreateSchema = produtoEquivalenteSchema.extend({
+  tipo: produtoEquivalenteSchema.shape.tipo.default('EQUIVALENTE'),
+  direcional: produtoEquivalenteSchema.shape.direcional.default(false),
+  aprovado: produtoEquivalenteSchema.shape.aprovado.default(false),
+});
+export const produtoEquivalenteUpdateSchema = produtoEquivalenteSchema.omit({ produto_equivalente_id: true }).partial();
 export type ProdutoEquivalenteCreate = z.infer<typeof produtoEquivalenteCreateSchema>;
 export type ProdutoEquivalenteUpdate = z.infer<typeof produtoEquivalenteUpdateSchema>;
 export const produtoCanalCreateSchema = z.object({
