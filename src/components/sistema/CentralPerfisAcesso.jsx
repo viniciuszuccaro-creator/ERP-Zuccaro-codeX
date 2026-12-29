@@ -58,7 +58,7 @@ export default function CentralPerfisAcesso() {
   })();
   const empresaAtivaId = contexto === 'grupo' ? null : empresaAtual?.id;
   const empresasGrupoIds = normalizeEmpresaIds(empresasDoGrupo);
-  const scopeKey = contexto === 'grupo' ? (grupoAtivoId || 'sem-contexto') : (empresaAtivaId || grupoAtivoId || 'sem-contexto');
+  const scopeKey = [user?.id ?? null, contexto, grupoAtivoId, empresaAtivaId ?? null];
   const contextoValido = contexto === 'grupo' ? Boolean(grupoAtivoId) : Boolean(grupoAtivoId && empresaAtivaId);
   const podeCriarPerfil = isAdmin() || hasPermission('Sistema', ['Controle de Acesso'], 'criar');
   const podeEditarPerfil = isAdmin() || hasPermission('Sistema', ['Controle de Acesso'], 'editar');
@@ -396,11 +396,12 @@ export default function CentralPerfisAcesso() {
               <h3 className="font-bold">{perfilAberto.novo ? 'Novo Perfil' : `Editar: ${perfilAberto.nome_perfil}`}</h3>
               {countPermissoesTotal(formPerfil.permissoes) > 0 && <Badge className="bg-blue-600 text-white">{countPermissoesTotal(formPerfil.permissoes)} perm.</Badge>}
             </div>
-            <Button variant="ghost" size="sm" onClick={() => setPerfilAberto(null)} data-action="RBAC.Perfil.fechar">✕</Button>
+            <Button variant="ghost" size="sm" onClick={() => setPerfilAberto(null)} aria-label="Fechar editor de perfil" data-action="RBAC.Perfil.fechar">✕</Button>
           </div>
           <div className="flex-1 overflow-auto p-4">
             <form onSubmit={(e) => {
               e.preventDefault();
+              if (salvarPerfilMutation.isPending || !contextoValido || !canManageOpenProfile) return;
               if (!formPerfil.nome_perfil) { toast.error("Nome é obrigatório"); return; }
               salvarPerfilMutation.mutate(buildPerfilFormSubmitPayload({
                 formPerfil,

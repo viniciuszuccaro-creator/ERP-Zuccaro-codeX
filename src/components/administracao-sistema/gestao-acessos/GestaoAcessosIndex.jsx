@@ -327,7 +327,7 @@ export default function GestaoAcessosIndex() {
 
         <TabsContent value="perfis" className="mt-3 w-full flex-1 min-h-0 overflow-auto">
           <div className="w-full h-full overflow-x-auto">
-            <CentralPerfisAcesso />
+            <CentralPerfisAcesso key={JSON.stringify([...scopeKey, versaoSessaoVinculos])} />
           </div>
         </TabsContent>
 
