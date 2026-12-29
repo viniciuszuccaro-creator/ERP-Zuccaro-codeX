@@ -12,6 +12,7 @@ import { motion } from 'framer-motion';
 export default function WindowModal({ window, children }) {
   const { closeWindow, minimizeWindow, toggleMaximize, bringToFront, updateWindow } = useWindowManager();
   const windowRef = useRef(null);
+  const activePointer = useRef(null);
   const [isDragging, setIsDragging] = useState(false);
   const [isResizing, setIsResizing] = useState(false);
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
@@ -39,13 +40,15 @@ export default function WindowModal({ window, children }) {
         zIndex: window.zIndex,
       };
 
-  // Iniciar drag - MELHORADO
-  const handleMouseDown = (e) => {
-    if (window.isMaximized || e.target.closest('.window-controls')) return;
+  // Captura o ponteiro para manter o gesto fora do cabeçalho.
+  const handleDragPointerDown = (e) => {
+    if (window.isMaximized || e.target.closest('.window-controls') || e.button !== 0 || activePointer.current !== null) return;
     
     e.preventDefault();
     e.stopPropagation();
     
+    e.currentTarget.setPointerCapture(e.pointerId);
+    activePointer.current = e.pointerId;
     setIsDragging(true);
     setDragStart({
       x: e.clientX - (window.x || 0),
@@ -54,13 +57,14 @@ export default function WindowModal({ window, children }) {
     bringToFront(window.id);
   };
 
-  // Iniciar resize - MELHORADO
-  const handleResizeMouseDown = (e) => {
-    if (window.isMaximized) return;
+  const handleResizePointerDown = (e) => {
+    if (window.isMaximized || e.button !== 0 || activePointer.current !== null) return;
     
     e.preventDefault();
     e.stopPropagation();
     
+    e.currentTarget.setPointerCapture(e.pointerId);
+    activePointer.current = e.pointerId;
     setIsResizing(true);
     setResizeStart({
       x: e.clientX,
@@ -71,9 +75,9 @@ export default function WindowModal({ window, children }) {
     bringToFront(window.id);
   };
 
-  // Movimento do mouse - CORRIGIDO PARA USAR WINDOW GLOBAL
   useEffect(() => {
-    const handleMouseMove = (e) => {
+    const handlePointerMove = (e) => {
+      if (e.pointerId !== activePointer.current) return;
       if (isDragging) {
         e.preventDefault();
         const newX = Math.max(0, Math.min(e.clientX - dragStart.x, globalThis.window.innerWidth - 300));
@@ -89,17 +93,23 @@ export default function WindowModal({ window, children }) {
       }
     };
 
-    const handleMouseUp = () => {
+    const handlePointerEnd = (e) => {
+      if (e.pointerId !== activePointer.current) return;
+      activePointer.current = null;
       setIsDragging(false);
       setIsResizing(false);
     };
 
     if (isDragging || isResizing) {
-      globalThis.window.addEventListener('mousemove', handleMouseMove);
-      globalThis.window.addEventListener('mouseup', handleMouseUp);
+      globalThis.window.addEventListener('pointermove', handlePointerMove);
+      globalThis.window.addEventListener('pointerup', handlePointerEnd);
+      globalThis.window.addEventListener('pointercancel', handlePointerEnd);
+      globalThis.window.addEventListener('lostpointercapture', handlePointerEnd);
       return () => {
-        globalThis.window.removeEventListener('mousemove', handleMouseMove);
-        globalThis.window.removeEventListener('mouseup', handleMouseUp);
+        globalThis.window.removeEventListener('pointermove', handlePointerMove);
+        globalThis.window.removeEventListener('pointerup', handlePointerEnd);
+        globalThis.window.removeEventListener('pointercancel', handlePointerEnd);
+        globalThis.window.removeEventListener('lostpointercapture', handlePointerEnd);
       };
     }
   }, [isDragging, isResizing, dragStart, resizeStart, window.id, window.x, window.y, updateWindow]);
@@ -136,7 +146,7 @@ export default function WindowModal({ window, children }) {
       {/* Header - CURSOR MOVE VISÍVEL */}
       <div
         className="bg-gradient-to-r from-blue-600 to-blue-700 text-white px-4 py-3 flex items-center justify-between cursor-move select-none active:cursor-grabbing"
-        onMouseDown={handleMouseDown}
+        onPointerDown={handleDragPointerDown}
         style={{ touchAction: 'none', userSelect: 'none' }}
       >
         <h3 className="font-semibold text-sm truncate flex-1 pointer-events-none">{window.title}</h3>
@@ -148,7 +158,7 @@ export default function WindowModal({ window, children }) {
               e.stopPropagation();
               minimizeWindow(window.id);
             }}
-            className="p-1.5 hover:bg-blue-800 rounded transition-colors"
+            className="inline-flex h-11 w-11 items-center justify-center hover:bg-blue-800 rounded transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
             title="Minimizar"
             aria-label="Minimizar"
           >
@@ -161,7 +171,7 @@ export default function WindowModal({ window, children }) {
               e.stopPropagation();
               toggleMaximize(window.id);
             }}
-            className="p-1.5 hover:bg-blue-800 rounded transition-colors"
+            className="inline-flex h-11 w-11 items-center justify-center hover:bg-blue-800 rounded transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
             title={window.isMaximized ? 'Restaurar' : 'Maximizar'}
             aria-label={window.isMaximized ? 'Restaurar' : 'Maximizar'}
           >
@@ -173,16 +183,13 @@ export default function WindowModal({ window, children }) {
           </button>
           <button
             type="button"
-            onPointerDown={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-            }}
+            onPointerDown={(e) => e.stopPropagation()}
             onClick={(e) => {
               e.preventDefault();
               e.stopPropagation();
               closeWindow(window.id);
             }}
-            className="p-1.5 hover:bg-red-600 rounded transition-colors relative z-30"
+            className="inline-flex h-11 w-11 items-center justify-center hover:bg-red-600 rounded transition-colors relative z-30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
             title="Fechar"
             aria-label="Fechar janela"
             data-action="window-close"
@@ -201,9 +208,9 @@ export default function WindowModal({ window, children }) {
       {!window.isMaximized && (
         <div
           className="absolute bottom-0 right-0 w-6 h-6 cursor-se-resize hover:bg-blue-200 transition-colors z-50 group"
-          onMouseDown={handleResizeMouseDown}
+          onPointerDown={handleResizePointerDown}
           title="Arrastar para redimensionar"
-          style={{ pointerEvents: 'auto' }}
+          style={{ pointerEvents: 'auto', touchAction: 'none' }}
         >
           <div className="w-full h-full flex items-end justify-end p-0.5">
             <div className="w-4 h-4 border-r-3 border-b-3 border-blue-500 group-hover:border-blue-700 transition-colors rounded-tl-sm" 
