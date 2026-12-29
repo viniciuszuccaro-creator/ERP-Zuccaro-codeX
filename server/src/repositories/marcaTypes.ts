@@ -23,7 +23,7 @@ export type Marca = {
   updated_at: string;
 };
 
-export const marcaCreateSchema = z.object({
+const marcaSchema = z.object({
   nome_marca: z.string().trim().min(1).max(200),
   codigo: z.string().trim().max(64).optional().nullable(),
   codigo_origem: z.string().trim().max(64).optional().nullable(),
@@ -34,12 +34,17 @@ export const marcaCreateSchema = z.object({
   logo_url: z.string().trim().max(1000).optional().nullable(),
   categoria: z.string().trim().max(120).optional().nullable(),
   fornecedor_id: z.string().uuid().optional().nullable(),
-  certificacoes: z.array(z.unknown()).optional().default([]),
-  ativo: z.boolean().optional().default(true),
+  certificacoes: z.array(z.unknown()),
+  ativo: z.boolean(),
   empresa_id: z.string().uuid().optional().nullable(),
 });
 
-export const marcaUpdateSchema = marcaCreateSchema.partial();
+export const marcaCreateSchema = marcaSchema.extend({
+  certificacoes: marcaSchema.shape.certificacoes.default([]),
+  ativo: marcaSchema.shape.ativo.default(true),
+});
+
+export const marcaUpdateSchema = marcaSchema.partial();
 
 export type MarcaCreateInput = z.infer<typeof marcaCreateSchema>;
 export type MarcaUpdateInput = z.infer<typeof marcaUpdateSchema>;
