@@ -38,20 +38,20 @@ export default function CanalTabBasico({ canalSelecionado, configAtual, onSave, 
               <div><Label className="text-base font-semibold">Canal Ativo</Label><p className="text-sm text-slate-600">Habilitar atendimento neste canal</p></div>
               <Switch aria-label="Canal Ativo" checked={formData.ativo} onCheckedChange={(checked) => setFormData({ ...formData, ativo: checked })} />
             </div>
-            <div><Label>Modo de Atendimento</Label>
-              <select value={formData.modo_atendimento} onChange={(e) => setFormData({ ...formData, modo_atendimento: e.target.value })} className="w-full px-3 py-2 border rounded-md mt-1">
+            <div><Label htmlFor="canaltabbasico-modo-atendimento">Modo de Atendimento</Label>
+              <select id="canaltabbasico-modo-atendimento" aria-label="Modo de Atendimento" value={formData.modo_atendimento} onChange={(e) => setFormData({ ...formData, modo_atendimento: e.target.value })} className="w-full px-3 py-2 border rounded-md mt-1">
                 <option value="Apenas Bot">Apenas Bot</option><option value="Bot com Transbordo">Bot com Transbordo (Recomendado)</option>
                 <option value="Apenas Humano">Apenas Humano</option><option value="Híbrido">Híbrido</option><option value="IA Avançada">IA Avançada</option>
               </select>
             </div>
             <div className="grid md:grid-cols-2 gap-4">
-              <div><Label>Mensagem de Boas-Vindas</Label><Textarea value={formData.mensagem_boas_vindas} onChange={(e) => setFormData({ ...formData, mensagem_boas_vindas: e.target.value })} placeholder="Olá! 👋 Como posso ajudar?" className="mt-1 h-20" /></div>
-              <div><Label>Mensagem Fora de Horário</Label><Textarea value={formData.mensagem_ausencia} onChange={(e) => setFormData({ ...formData, mensagem_ausencia: e.target.value })} placeholder="Estamos fora do horário…" className="mt-1 h-20" /></div>
-              <div><Label>Mensagem Fila de Espera</Label><Textarea value={formData.mensagem_fila_espera} onChange={(e) => setFormData({ ...formData, mensagem_fila_espera: e.target.value })} placeholder="Aguarde um momento…" className="mt-1 h-20" /></div>
-              <div><Label>Mensagem de Transferência</Label><Textarea value={formData.mensagem_transferencia} onChange={(e) => setFormData({ ...formData, mensagem_transferencia: e.target.value })} placeholder="Transferindo para um atendente…" className="mt-1 h-20" /></div>
+              <div><Label htmlFor="canaltabbasico-boas-vindas">Mensagem de Boas-Vindas</Label><Textarea id="canaltabbasico-boas-vindas" aria-label="Mensagem de Boas-Vindas" value={formData.mensagem_boas_vindas} onChange={(e) => setFormData({ ...formData, mensagem_boas_vindas: e.target.value })} placeholder="Olá! 👋 Como posso ajudar?" className="mt-1 h-20" /></div>
+              <div><Label htmlFor="canaltabbasico-fora-horario">Mensagem Fora de Horário</Label><Textarea id="canaltabbasico-fora-horario" aria-label="Mensagem Fora de Horário" value={formData.mensagem_ausencia} onChange={(e) => setFormData({ ...formData, mensagem_ausencia: e.target.value })} placeholder="Estamos fora do horário…" className="mt-1 h-20" /></div>
+              <div><Label htmlFor="canaltabbasico-fila-espera">Mensagem Fila de Espera</Label><Textarea id="canaltabbasico-fila-espera" aria-label="Mensagem Fila de Espera" value={formData.mensagem_fila_espera} onChange={(e) => setFormData({ ...formData, mensagem_fila_espera: e.target.value })} placeholder="Aguarde um momento…" className="mt-1 h-20" /></div>
+              <div><Label htmlFor="canaltabbasico-transferencia">Mensagem de Transferência</Label><Textarea id="canaltabbasico-transferencia" aria-label="Mensagem de Transferência" value={formData.mensagem_transferencia} onChange={(e) => setFormData({ ...formData, mensagem_transferencia: e.target.value })} placeholder="Transferindo para um atendente…" className="mt-1 h-20" /></div>
             </div>
-            <div><Label>Mensagem de Encerramento</Label><Textarea value={formData.mensagem_encerramento} onChange={(e) => setFormData({ ...formData, mensagem_encerramento: e.target.value })} placeholder="Obrigado pelo contato! 😊" className="mt-1 h-16" /></div>
-            <div><Label>Tempo de Timeout (minutos)</Label><Input type="number" value={formData.tempo_timeout_minutos} onChange={(e) => setFormData({ ...formData, tempo_timeout_minutos: parseInt(e.target.value) || 30 })} className="mt-1 w-32" /></div>
+            <div><Label htmlFor="canaltabbasico-encerramento">Mensagem de Encerramento</Label><Textarea id="canaltabbasico-encerramento" aria-label="Mensagem de Encerramento" value={formData.mensagem_encerramento} onChange={(e) => setFormData({ ...formData, mensagem_encerramento: e.target.value })} placeholder="Obrigado pelo contato! 😊" className="mt-1 h-16" /></div>
+            <div><Label htmlFor="canaltabbasico-timeout">Tempo de Timeout (minutos)</Label><Input id="canaltabbasico-timeout" aria-label="Tempo de Timeout (minutos)" type="number" value={formData.tempo_timeout_minutos} onChange={(e) => setFormData({ ...formData, tempo_timeout_minutos: parseInt(e.target.value) || 30 })} className="mt-1 w-32" /></div>
             {canalSelecionado === 'WhatsApp' && <Alert className="bg-green-50 border-green-200"><AlertDescription className="text-sm text-green-800">⚠️ Integração WhatsApp Business API requer <strong>Backend Functions</strong></AlertDescription></Alert>}
             <div className="flex justify-end pt-4 border-t">
               <Button type="submit" disabled={isSaving} className="bg-blue-600 hover:bg-blue-700">
