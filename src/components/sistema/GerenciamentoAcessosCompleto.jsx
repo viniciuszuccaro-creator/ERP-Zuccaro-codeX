@@ -328,12 +328,12 @@ export default function GerenciamentoAcessosCompleto() {
   const [usuarioSelecionado, setUsuarioSelecionado] = useState(null);
   const [analisandoIA, setAnalisandoIA] = useState(false);
   const [recomendacoesIA, setRecomendacoesIA] = useState(null);
-  const [permissoesGranularesOpen, setPermissoesGranularesOpen] = useState(false);
+  const [permissoesGranularesContext, setPermissoesGranularesContext] = useState(null);
   const [perfilParaGranular, setPerfilParaGranular] = useState(null);
-  const [gestaoUsuarioOpen, setGestaoUsuarioOpen] = useState(false);
-  const [clonarPerfilOpen, setClonarPerfilOpen] = useState(false);
+  const [gestaoUsuarioContext, setGestaoUsuarioContext] = useState(null);
+  const [clonarPerfilContext, setClonarPerfilContext] = useState(null);
   const [perfilParaClonar, setPerfilParaClonar] = useState(null);
-  const [historicoOpen, setHistoricoOpen] = useState(false);
+  const [historicoContext, setHistoricoContext] = useState(null);
   const [perfilHistorico, setPerfilHistorico] = useState(null);
 
   const queryClient = useQueryClient();
@@ -347,6 +347,10 @@ export default function GerenciamentoAcessosCompleto() {
   const contextoValido = scopeKey !== 'sem-contexto';
   const perfilContextKey = JSON.stringify([user?.id, contexto, grupoAtivoId, empresaAtivaId]);
   const perfilDialogOpen = contextoValido && perfilDialogContext === perfilContextKey;
+  const permissoesGranularesOpen = contextoValido && permissoesGranularesContext === perfilContextKey;
+  const clonarPerfilOpen = contextoValido && clonarPerfilContext === perfilContextKey;
+  const gestaoUsuarioOpen = contextoValido && gestaoUsuarioContext === perfilContextKey;
+  const historicoOpen = contextoValido && historicoContext === perfilContextKey;
 
   useEffect(() => {
     if (perfilDialogContext !== null && !perfilDialogOpen) {
@@ -356,6 +360,17 @@ export default function GerenciamentoAcessosCompleto() {
     }
   }, [perfilDialogContext, perfilDialogOpen]);
 
+
+  useEffect(() => {
+    setPermissoesGranularesContext(null);
+    setPerfilParaGranular(null);
+    setClonarPerfilContext(null);
+    setPerfilParaClonar(null);
+    setGestaoUsuarioContext(null);
+    setUsuarioSelecionado(null);
+    setHistoricoContext(null);
+    setPerfilHistorico(null);
+  }, [perfilContextKey]);
 
   const registrarAuditoriaAcesso = async ({ acao, entidade = "PerfilAcesso", registro_id, descricao, dados_anteriores, dados_novos }) => {
     try {
@@ -1780,7 +1795,7 @@ Forneça recomendações práticas de segurança.`,
                                   return;
                                 }
                                 setPerfilParaGranular(perfil);
-                                setPermissoesGranularesOpen(true);
+                                setPermissoesGranularesContext(perfilContextKey);
                               }}
                               title="Permissões Granulares"
                             >
@@ -1795,7 +1810,7 @@ Forneça recomendações práticas de segurança.`,
                                   return;
                                 }
                                 setPerfilParaClonar(perfil);
-                                setClonarPerfilOpen(true);
+                                setClonarPerfilContext(perfilContextKey);
                               }}
                               title="Clonar Perfil"
                             >
@@ -1806,7 +1821,7 @@ Forneça recomendações práticas de segurança.`,
                               size="sm"
                               onClick={() => {
                                 setPerfilHistorico(perfil);
-                                setHistoricoOpen(true);
+                                setHistoricoContext(perfilContextKey);
                               }}
                               title="Ver Histórico"
                             >
@@ -1933,7 +1948,7 @@ Forneça recomendações práticas de segurança.`,
                             size="sm"
                             onClick={() => {
                               setUsuarioSelecionado(usuario);
-                              setGestaoUsuarioOpen(true);
+                              setGestaoUsuarioContext(perfilContextKey);
                             }}
                           >
                             <Settings className="w-4 h-4" />
@@ -2395,16 +2410,17 @@ Forneça recomendações práticas de segurança.`,
       {/* Modais */}
       <PermissoesGranularesModal
         open={permissoesGranularesOpen}
-        onOpenChange={setPermissoesGranularesOpen}
+        onOpenChange={(open) => setPermissoesGranularesContext(open ? perfilContextKey : null)}
         perfil={perfilParaGranular}
         disabled={!contextoValido}
         onSave={(perfilAtualizado) => {
+          if (!permissoesGranularesOpen || salvarPerfilMutation.isPending) return;
           salvarPerfilMutation.mutate(perfilAtualizado);
         }}
       />
 
       {gestaoUsuarioOpen && usuarioSelecionado && (
-        <Dialog open={gestaoUsuarioOpen} onOpenChange={setGestaoUsuarioOpen}>
+        <Dialog open={gestaoUsuarioOpen} onOpenChange={(open) => setGestaoUsuarioContext(open ? perfilContextKey : null)}>
           <DialogContent className="max-w-4xl max-h-[90vh] w-full overflow-hidden flex flex-col">
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
@@ -2417,9 +2433,9 @@ Forneça recomendações práticas de segurança.`,
                 usuario={usuarioSelecionado}
                 perfis={perfis}
                 empresas={empresas}
-                onClose={() => setGestaoUsuarioOpen(false)}
+                onClose={() => setGestaoUsuarioContext(null)}
                 onSuccess={() => {
-                  setGestaoUsuarioOpen(false);
+                  setGestaoUsuarioContext(null);
                   setUsuarioSelecionado(null);
                 }}
               />
@@ -2430,22 +2446,23 @@ Forneça recomendações práticas de segurança.`,
 
       <ClonarPerfilModal
         open={clonarPerfilOpen}
-        onOpenChange={setClonarPerfilOpen}
+        onOpenChange={(open) => setClonarPerfilContext(open ? perfilContextKey : null)}
         perfilOriginal={perfilParaClonar}
         disabled={!contextoValido}
         onClonar={(novoPerfil) => {
+          if (!clonarPerfilOpen || salvarPerfilMutation.isPending) return;
           salvarPerfilMutation.mutate({
             ...novoPerfil,
             group_id: grupoAtivoId || null,
             empresa_id: empresaAtivaId || null,
             origem_configuracao: "clone",
           });
-          setClonarPerfilOpen(false);
+          setClonarPerfilContext(null);
         }}
       />
 
       {/* Modal Histórico */}
-      <Dialog open={historicoOpen} onOpenChange={setHistoricoOpen}>
+      <Dialog open={historicoOpen} onOpenChange={(open) => setHistoricoContext(open ? perfilContextKey : null)}>
         <DialogContent className="max-w-4xl max-h-[80vh] overflow-hidden flex flex-col">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
