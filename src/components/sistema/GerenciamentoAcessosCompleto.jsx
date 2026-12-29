@@ -1,5 +1,5 @@
 import { toggleGlobalPermissoesState, togglePermissaoState } from "./central-perfis-acesso/rbacScopeUtils";
-import React, { useState, useMemo, useEffect } from "react";
+import React, { useState, useMemo, useEffect, useLayoutEffect, useRef } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -328,6 +328,7 @@ export default function GerenciamentoAcessosCompleto() {
   const [usuarioSelecionado, setUsuarioSelecionado] = useState(null);
   const [analisandoIA, setAnalisandoIA] = useState(false);
   const [recomendacoesIA, setRecomendacoesIA] = useState(null);
+  const analiseIAAtiva = useRef(null);
   const [permissoesGranularesContext, setPermissoesGranularesContext] = useState(null);
   const [perfilParaGranular, setPerfilParaGranular] = useState(null);
   const [gestaoUsuarioContext, setGestaoUsuarioContext] = useState(null);
@@ -370,6 +371,12 @@ export default function GerenciamentoAcessosCompleto() {
     setUsuarioSelecionado(null);
     setHistoricoContext(null);
     setPerfilHistorico(null);
+  }, [perfilContextKey]);
+
+  useLayoutEffect(() => {
+    setRecomendacoesIA(null);
+    setAnalisandoIA(false);
+    return () => { analiseIAAtiva.current = null; };
   }, [perfilContextKey]);
 
   const registrarAuditoriaAcesso = async ({ acao, entidade = "PerfilAcesso", registro_id, descricao, dados_anteriores, dados_novos }) => {
@@ -912,18 +919,18 @@ export default function GerenciamentoAcessosCompleto() {
 
   // Analisar com IA
   const analisarComIA = async () => {
+    if (!contextoValido || !user?.id || analiseIAAtiva.current) return;
+    const solicitacao = {};
+    analiseIAAtiva.current = solicitacao;
+    setRecomendacoesIA(null);
     setAnalisandoIA(true);
     try {
       const resultado = await base44.integrations.Core.InvokeLLM({
         prompt: `Analise a estrutura de controle de acesso a seguir e forneça recomendações de segurança:
 
-PERFIS DE ACESSO:
-${perfis.map(p => `- ${p.nome_perfil} (${p.nivel_perfil}): ${p.conflitos_sod_detectados?.length || 0} conflitos SoD`).join('\n')}
-
-USUÁRIOS:
-${usuarios.map(u => `- ${u.full_name} (${u.role}): ${u.perfil_acesso_id ? 'Com perfil' : 'SEM PERFIL'}`).join('\n')}
-
 ESTATÍSTICAS:
+- ${perfis.length} perfis de acesso
+- ${usuarios.length} usuários no contexto consultado
 - ${estatisticas.usuariosSemPerfil} usuários sem perfil atribuído
 - ${estatisticas.admins} administradores
 - ${estatisticas.conflitosTotal} conflitos de segregação de funções
@@ -951,12 +958,18 @@ Forneça recomendações práticas de segurança.`,
           }
         }
       });
+      if (analiseIAAtiva.current !== solicitacao) return;
       setRecomendacoesIA(resultado);
       toast.success("Análise IA concluída!");
-    } catch (error) {
-      toast.error("Erro na análise IA: " + error.message);
+    } catch {
+      if (analiseIAAtiva.current === solicitacao) {
+        toast.error("Não foi possível concluir a análise de acessos.");
+      }
     } finally {
-      setAnalisandoIA(false);
+      if (analiseIAAtiva.current === solicitacao) {
+        analiseIAAtiva.current = null;
+        setAnalisandoIA(false);
+      }
     }
   };
 
@@ -1257,7 +1270,7 @@ Forneça recomendações práticas de segurança.`,
                   variant="outline"
                   className="w-full justify-start border-purple-200 text-purple-700 hover:bg-purple-50"
                   onClick={analisarComIA}
-                  disabled={analisandoIA}
+                  disabled={analisandoIA || !contextoValido || !user?.id}
                 >
                   {analisandoIA ? (
                     <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
@@ -2264,7 +2277,7 @@ Forneça recomendações práticas de segurança.`,
                   <Button
                     className="w-full bg-purple-600 hover:bg-purple-700"
                     onClick={analisarComIA}
-                    disabled={analisandoIA}
+                    disabled={analisandoIA || !contextoValido || !user?.id}
                   >
                     {analisandoIA ? (
                       <>
