@@ -319,7 +319,7 @@ const NIVEIS_PERFIL = [
 
 export default function GerenciamentoAcessosCompleto() {
   const [activeTab, setActiveTab] = useState("dashboard");
-  const [perfilDialogOpen, setPerfilDialogOpen] = useState(false);
+  const [perfilDialogContext, setPerfilDialogContext] = useState(null);
   const [editingPerfil, setEditingPerfil] = useState(null);
   const [permissaoDialogOpen, setPermissaoDialogOpen] = useState(false);
   const [busca, setBusca] = useState("");
@@ -345,6 +345,17 @@ export default function GerenciamentoAcessosCompleto() {
   const empresaAtivaId = contexto === 'grupo' ? null : empresaAtual?.id;
   const scopeKey = empresaAtivaId || grupoAtivoId || 'sem-contexto';
   const contextoValido = scopeKey !== 'sem-contexto';
+  const perfilContextKey = JSON.stringify([user?.id, contexto, grupoAtivoId, empresaAtivaId]);
+  const perfilDialogOpen = contextoValido && perfilDialogContext === perfilContextKey;
+
+  useEffect(() => {
+    if (perfilDialogContext !== null && !perfilDialogOpen) {
+      setPerfilDialogContext(null);
+      setEditingPerfil(null);
+      setConflitosSOD([]);
+    }
+  }, [perfilDialogContext, perfilDialogOpen]);
+
 
   const registrarAuditoriaAcesso = async ({ acao, entidade = "PerfilAcesso", registro_id, descricao, dados_anteriores, dados_novos }) => {
     try {
@@ -496,7 +507,7 @@ export default function GerenciamentoAcessosCompleto() {
         dados_anteriores: result.__auditDadosAnteriores || null,
         dados_novos: variables,
       });
-      setPerfilDialogOpen(false);
+      setPerfilDialogContext(null);
       setEditingPerfil(null);
       resetFormPerfil();
       toast.success(editingPerfil ? "✅ Perfil atualizado!" : "✅ Perfil criado!");
@@ -774,7 +785,7 @@ export default function GerenciamentoAcessosCompleto() {
   // Submit do formulário de perfil
   const handleSubmitPerfil = (e) => {
     e.preventDefault();
-    if (!contextoValido || salvarPerfilMutation.isPending) return;
+    if (!perfilDialogOpen || salvarPerfilMutation.isPending) return;
 
     if (!formPerfil.nome_perfil) {
       toast.error("Informe o nome do perfil");
@@ -833,7 +844,7 @@ export default function GerenciamentoAcessosCompleto() {
       ativo: perfil.ativo !== false
     });
     validarSOD(perfil.permissoes || {});
-    setPerfilDialogOpen(true);
+    setPerfilDialogContext(perfilContextKey);
   };
 
   // Filtrar perfis
@@ -1196,9 +1207,11 @@ Forneça recomendações práticas de segurança.`,
               <CardContent className="p-4 space-y-3">
                 <Button
                   className="w-full justify-start bg-blue-600 hover:bg-blue-700"
+                  disabled={!contextoValido}
                   onClick={() => {
+                    setEditingPerfil(null);
                     resetFormPerfil();
-                    setPerfilDialogOpen(true);
+                    setPerfilDialogContext(perfilContextKey);
                   }}
                 >
                   <Plus className="w-4 h-4 mr-2" />
@@ -1426,14 +1439,12 @@ Forneça recomendações práticas de segurança.`,
                 Perfis de Acesso ({perfisFiltrados.length})
               </CardTitle>
               <Dialog open={perfilDialogOpen} onOpenChange={(open) => {
-                setPerfilDialogOpen(open);
-                if (!open) {
-                  setEditingPerfil(null);
-                  resetFormPerfil();
-                }
+                setPerfilDialogContext(open && contextoValido ? perfilContextKey : null);
+                setEditingPerfil(null);
+                resetFormPerfil();
               }}>
                 <DialogTrigger asChild>
-                  <Button className="bg-blue-600 hover:bg-blue-700">
+                  <Button className="bg-blue-600 hover:bg-blue-700" disabled={!contextoValido}>
                     <Plus className="w-4 h-4 mr-2" />
                     Novo Perfil
                   </Button>
@@ -1654,7 +1665,7 @@ Forneça recomendações práticas de segurança.`,
                         type="button"
                         variant="outline"
                         onClick={() => {
-                          setPerfilDialogOpen(false);
+                          setPerfilDialogContext(null);
                           setEditingPerfil(null);
                           resetFormPerfil();
                         }}
@@ -2340,6 +2351,7 @@ Forneça recomendações práticas de segurança.`,
                 toast.error("Selecione um grupo ou empresa antes de aplicar template.");
                 return;
               }
+              setEditingPerfil(null);
               setFormPerfil({
                 ...template,
                 group_id: grupoAtivoId || null,
@@ -2347,7 +2359,7 @@ Forneça recomendações práticas de segurança.`,
                 origem_configuracao: "template",
               });
               validarSOD(template.permissoes);
-              setPerfilDialogOpen(true);
+              setPerfilDialogContext(perfilContextKey);
             }}
           />
         </TabsContent>
