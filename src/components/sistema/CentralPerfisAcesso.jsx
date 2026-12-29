@@ -15,7 +15,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 import { toast } from "sonner";
 import {
   Shield, CheckCircle, XCircle, Plus, Edit, Search,
-  Trash2, AlertTriangle, RefreshCw, CheckSquare, Info
+  Trash2, RefreshCw, CheckSquare, Info
 } from "lucide-react";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
 import usePermissions from "@/components/lib/usePermissions";
@@ -51,15 +51,12 @@ export default function CentralPerfisAcesso() {
   const [formPerfil, setFormPerfil] = useState(PERFIL_FORM_DEFAULT);
 
   const queryClient = useQueryClient();
-  const { contexto, empresaAtual, grupoAtual, empresasDoGrupo = [], filterInContext, createInContext, updateInContext, deleteInContext } = useContextoVisual();
-  const { hasPermission, isAdmin, user } = usePermissions();
-  const grupoAtivoId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || (() => {
-    try { return localStorage.getItem('group_atual_id'); } catch { return null; }
-  })();
-  const empresaAtivaId = contexto === 'grupo' ? null : empresaAtual?.id;
+  const { contexto, contextoCanonico, contextoValido: escopoValido, isLoading: carregandoContexto, empresasDoGrupo = [], filterInContext, createInContext, updateInContext, deleteInContext } = useContextoVisual();
+  const { hasPermission, isAdmin, user, isLoading: carregandoPermissoes } = usePermissions();
+  const { groupId: grupoAtivoId, empresaId: empresaAtivaId } = contextoCanonico;
   const empresasGrupoIds = normalizeEmpresaIds(empresasDoGrupo);
   const scopeKey = [user?.id ?? null, contexto, grupoAtivoId, empresaAtivaId ?? null];
-  const contextoValido = contexto === 'grupo' ? Boolean(grupoAtivoId) : Boolean(grupoAtivoId && empresaAtivaId);
+  const contextoValido = Boolean(user?.id && escopoValido && !carregandoContexto && !carregandoPermissoes);
   const podeCriarPerfil = isAdmin() || hasPermission('Sistema', ['Controle de Acesso'], 'criar');
   const podeEditarPerfil = isAdmin() || hasPermission('Sistema', ['Controle de Acesso'], 'editar');
   const podeExcluirPerfil = isAdmin() || hasPermission('Sistema', ['Controle de Acesso'], 'excluir');
@@ -284,6 +281,14 @@ export default function CentralPerfisAcesso() {
   const perfisFiltrados = useMemo(() => filterPerfisByBusca(perfis, busca), [perfis, busca]);
   const canManageOpenProfile = perfilAberto?.novo ? podeCriarPerfil : podeEditarPerfil;
 
+  if (carregandoContexto || carregandoPermissoes) {
+    return <p role="status">Carregando contexto e permissões dos perfis…</p>;
+  }
+
+  if (!contextoValido) {
+    return <p role="status">Selecione um grupo ou empresa para consultar e gerenciar perfis.</p>;
+  }
+
   return (
     <div className="w-full h-full min-h-0 space-y-4">
       <div className="flex items-center justify-between flex-wrap gap-3">
@@ -299,17 +304,6 @@ export default function CentralPerfisAcesso() {
           <Badge className={`px-3 py-1 ${stats.cobertura >= 80 ? 'bg-green-100 text-green-700' : 'bg-orange-100 text-orange-700'}`}>{stats.cobertura}% Cobertura</Badge>
         </div>
       </div>
-
-      {!contextoValido && (
-        <Alert className="border-amber-200 bg-amber-50">
-          <AlertTriangle className="w-4 h-4 text-amber-600" />
-          <AlertDescription className="text-xs text-amber-800">
-            {contexto === 'grupo'
-              ? 'Selecione um grupo para criar, editar ou excluir perfis de acesso no escopo correto.'
-              : 'Selecione uma empresa vinculada a um grupo para criar, editar ou excluir perfis de acesso no escopo correto.'}
-          </AlertDescription>
-        </Alert>
-      )}
 
       <div className="relative">
         <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 w-4 h-4" aria-hidden />
