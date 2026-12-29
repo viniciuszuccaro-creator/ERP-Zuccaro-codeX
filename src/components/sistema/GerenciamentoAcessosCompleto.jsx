@@ -466,11 +466,22 @@ export default function GerenciamentoAcessosCompleto() {
     enabled: contextoValido,
   });
 
-  const { data: permissoesEmpresa = [] } = useQuery({
+  const { data: permissoesEmpresa = [], isLoading: carregandoPermissoesEmpresa, isError: erroPermissoesEmpresa } = useQuery({
     queryKey: ['permissoes-empresa', scopeKey, perfilContextKey],
     queryFn: () => filterInContext('PermissaoEmpresaModulo', {}, '-updated_date', 500),
     enabled: contextoValido,
   });
+
+  const chaveConcessao = (regra) => JSON.stringify([
+    regra.usuario_id, regra.empresa_id, regra.modulo, regra.submodulo || null, regra.aba || null,
+  ]);
+  const concessoesAtivasPorChave = new Map();
+  for (const regra of permissoesEmpresa) {
+    if (regra.ativo === true) {
+      const chave = chaveConcessao(regra);
+      concessoesAtivasPorChave.set(chave, (concessoesAtivasPorChave.get(chave) || 0) + 1);
+    }
+  }
 
   const { data: auditoriaAcessos = [] } = useQuery({
     queryKey: ['auditoria-acessos', scopeKey, perfilContextKey],
@@ -2141,7 +2152,9 @@ Forneça recomendações práticas de segurança.`,
                     <TableRow key={perm.id}>
                       <TableCell className="font-medium">{perm.usuario_nome}</TableCell>
                       <TableCell>{perm.empresa_nome}</TableCell>
-                      <TableCell>{perm.modulo}</TableCell>
+                      <TableCell>
+                        {[perm.modulo, perm.submodulo, perm.aba].filter(Boolean).join(" / ")}
+                      </TableCell>
                       <TableCell>
                         <Badge className={
                           perm.nivel_acesso === 'Aprovar' ? 'bg-purple-600 text-white' :
@@ -2157,18 +2170,24 @@ Forneça recomendações práticas de segurança.`,
                         {new Date(perm.data_concessao).toLocaleDateString('pt-BR')}
                       </TableCell>
                       <TableCell>
-                        {perm.ativo ? (
-                          <CheckCircle className="w-5 h-5 text-green-600" />
-                        ) : (
-                          <XCircle className="w-5 h-5 text-slate-400" />
-                        )}
+                        {perm.ativo === true && concessoesAtivasPorChave.get(chaveConcessao(perm)) > 1 ? (
+                          <Badge variant="outline" className="whitespace-normal border-amber-500 text-amber-800">
+                            Regra duplicada
+                          </Badge>
+                        ) : perm.ativo === true ? "Ativa" : "Inativa"}
                       </TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
               </Table>
 
-              {permissoesEmpresa.length === 0 && (
+              {carregandoPermissoesEmpresa && (
+                <p role="status" className="p-4 text-center text-slate-500">Carregando permissões…</p>
+              )}
+              {erroPermissoesEmpresa && (
+                <p role="alert" className="p-4 text-center text-red-700">Não foi possível consultar as permissões.</p>
+              )}
+              {contextoValido && !carregandoPermissoesEmpresa && !erroPermissoesEmpresa && permissoesEmpresa.length === 0 && (
                 <div className="text-center py-12 text-slate-500">
                   <Building2 className="w-16 h-16 mx-auto mb-4 opacity-30" />
                   <p role="status" aria-live="polite">Nenhuma permissão específica configurada</p>
