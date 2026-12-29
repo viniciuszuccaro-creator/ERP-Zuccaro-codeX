@@ -108,6 +108,13 @@ export default function IAGovernancaCompliance() {
   const consultas = [consultaPerfis, consultaUsuarios, consultaLogs];
   const dadosConfirmados = consultas.every(consulta => consulta.isSuccess);
 
+  const cicloGravacao = React.useRef(null);
+  React.useLayoutEffect(() => {
+    cicloGravacao.current = Symbol();
+    return () => { cicloGravacao.current = null; };
+  }, [scopeKey, podeConsultar, podeExecutar]);
+
+
   const analisarGovernancaMutation = useMutation({
     mutationFn: async () => {
       assertIaUiContext({ groupId, empresaId, scopeType });
@@ -141,7 +148,10 @@ export default function IAGovernancaCompliance() {
       });
 
       setAnalisando(false);
-      return sugestao;
+      return {
+        ...sugestao,
+        revisoes: new Map(perfis.map(perfil => [perfil.id, JSON.stringify([perfil.updated_date, perfil.permissoes])])),
+      };
     },
     onSuccess: (sugestao) => {
       setResultadoAnalise(sugestao);
@@ -164,7 +174,21 @@ export default function IAGovernancaCompliance() {
       if (!requireIaHumanConfirm(`Gravar conflitos SoD em ${lista.length} perfil(is)? Isso altera PerfilAcesso.`)) {
         throw new Error('Gravação cancelada.');
       }
+      const cicloInicial = cicloGravacao.current;
+      const conferirContexto = () => {
+        if (!cicloInicial || cicloGravacao.current !== cicloInicial) throw new Error('O contexto da análise mudou.');
+      };
+      conferirContexto();
+      await Promise.all(lista.map(async (item) => {
+        const atual = await base44.entities.PerfilAcesso.get(item.perfil_id);
+        if (atual?.id !== item.perfil_id || atual.group_id !== groupId
+          || (atual.empresa_id || null) !== escopoRbac.empresaAtivaId
+          || resultadoAnalise.revisoes.get(item.perfil_id) !== JSON.stringify([atual.updated_date, atual.permissoes])) {
+          throw new Error('Um perfil mudou ou pertence a outro escopo. Execute a análise novamente.');
+        }
+      }));
       for (const item of lista) {
+        conferirContexto();
         await updateInContext('PerfilAcesso', item.perfil_id, {
           conflitos_sod_detectados: item.conflitos.map((c) => ({
             ...c,
@@ -172,6 +196,7 @@ export default function IAGovernancaCompliance() {
           })),
           ...scope,
         });
+        conferirContexto();
         await createInContext('LogsIA', stampIaLogSugestao({
           tipo_ia: 'IA_Governanca',
           contexto_execucao: 'Sistema',
@@ -182,6 +207,7 @@ export default function IAGovernancaCompliance() {
           dados_saida: { conflitos: item.conflitos },
         }));
       }
+      conferirContexto();
       await auditarIA({
         acao: 'Gravar SoD',
         descricao: 'Conflitos SoD gravados após confirmação humana.',
@@ -190,11 +216,18 @@ export default function IAGovernancaCompliance() {
       return lista.length;
     },
     onSuccess: (n) => {
-      queryClient.invalidateQueries({ queryKey: ['perfisAcesso', scopeKey] });
-      queryClient.invalidateQueries({ queryKey: ['logsIA', 'governanca', scopeKey] });
+      setResultadoAnalise(null);
       toast.success(`${n} perfil(is) atualizado(s).`);
     },
-    onError: (error) => toast.error(error.message || 'Falha ao gravar conflitos.'),
+    onError: (error) => {
+      setResultadoAnalise(null);
+      toast.error(error.message || 'Falha ao gravar conflitos.');
+    },
+    onSettled: () => Promise.all([
+      queryClient.invalidateQueries({ queryKey: ['perfisAcesso', scopeKey] }),
+      queryClient.invalidateQueries({ queryKey: ['perfis-acesso'] }),
+      queryClient.invalidateQueries({ queryKey: ['logsIA', 'governanca', scopeKey] }),
+    ]),
   });
 
   if (!podeVer) return <p role="status">Acesso restrito ao compliance.</p>;
