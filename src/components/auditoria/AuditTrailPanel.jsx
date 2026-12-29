@@ -1,5 +1,5 @@
-import React, { useEffect, useMemo, useState } from "react";
-import { base44 } from "@/api/base44Client";
+import React, { useEffect, useLayoutEffect, useMemo, useState } from "react";
+import { base44, isHttpBackendMode } from "@/api/base44Client";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import AuditDetailsDialog from "./AuditDetailsDialog";
 
 export default function AuditTrailPanel({ modulo = null, limit = 50, entidade = null }) {
-  const { getFiltroContexto, contexto, empresaAtual, grupoAtual, empresasDoGrupo = [], filterInContext } = useContextoVisual();
+  const { contexto, empresaAtual, grupoAtual, empresasDoGrupo = [] } = useContextoVisual();
   const { isAdmin, user, hasPermission } = usePermissions();
   const queryClient = useQueryClient();
   const [escopo, setEscopo] = useState("meus"); // meus | todos
@@ -23,12 +23,19 @@ export default function AuditTrailPanel({ modulo = null, limit = 50, entidade = 
     hasPermission('Sistema', 'Auditoria', 'visualizar') ||
     hasPermission('Sistema', 'Logs', 'visualizar');
 
-  const filtroBase = getFiltroContexto("empresa_id", true) || {};
   const grupoAtivoId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || (() => {
     try { return localStorage.getItem('group_atual_id'); } catch { return null; }
   })();
   const empresaAtivaId = contexto === 'grupo' ? null : empresaAtual?.id;
-  const scopeKey = empresaAtivaId || grupoAtivoId || 'sem-contexto';
+  const scopeKey = [user?.id, grupoAtivoId, empresaAtivaId, contexto];
+  const contextoValido = Boolean(grupoAtivoId && (contexto === 'grupo' || empresaAtivaId));
+  const podeConsultar = Boolean(user?.id && canViewAudit && contextoValido && !isHttpBackendMode);
+
+  useLayoutEffect(() => {
+    setOpen(false);
+    setSelected(null);
+    setUsuarioId('todos');
+  }, [user?.id, grupoAtivoId, empresaAtivaId, contexto, podeConsultar]);
   const normalizeEmpresaIds = (values = []) => (Array.isArray(values) ? values : [])
     .map((item) => (typeof item === 'string' ? item : item?.empresa_id || item?.id))
     .filter(Boolean);
@@ -37,7 +44,7 @@ export default function AuditTrailPanel({ modulo = null, limit = 50, entidade = 
     if (!u) return false;
     const vinculadas = normalizeEmpresaIds(u.empresas_vinculadas);
     const temMarcacaoEscopo = u.group_id || u.grupo_id || u.grupo_atual_id || u.empresa_id || u.empresa_atual_id || vinculadas.length > 0;
-    if (!temMarcacaoEscopo) return true;
+    if (!temMarcacaoEscopo) return false;
     if (contexto === 'grupo') {
       const empresasIds = empresasDoGrupo.map((e) => e.id);
       return u.group_id === grupoAtivoId ||
@@ -51,7 +58,7 @@ export default function AuditTrailPanel({ modulo = null, limit = 50, entidade = 
   };
 
   const filtro = useMemo(() => {
-    const f = { ...filtroBase };
+    const f = { group_id: grupoAtivoId, ...(empresaAtivaId && { empresa_id: empresaAtivaId }) };
     if (modulo) f.modulo = modulo;
     if (entidade) f.entidade = entidade;
     if (!isAdmin() || escopo === "meus") {
@@ -60,16 +67,16 @@ export default function AuditTrailPanel({ modulo = null, limit = 50, entidade = 
       if (usuarioId && usuarioId !== 'todos') f.usuario_id = usuarioId;
     }
     return f;
-  }, [filtroBase, modulo, entidade, escopo, user, isAdmin, usuarioId]);
+  }, [grupoAtivoId, empresaAtivaId, modulo, entidade, escopo, user, isAdmin, usuarioId]);
 
-  const { data: logs = [] } = useQuery({
-    queryKey: ["audit-logs", filtro, limit, scopeKey, contexto],
+  const { data: logs = [], isLoading, isError, refetch, isFetching } = useQuery({
+    queryKey: ["audit-logs", filtro, limit, scopeKey],
     queryFn: async () => {
-      const { group_id, empresa_id, ...criterios } = filtro;
-      const rows = await filterInContext('AuditLog', criterios, "-data_hora", limit);
-      return rows;
+      const rows = await base44.entities.AuditLog.filter(filtro, "-data_hora", limit);
+      if (!Array.isArray(rows)) throw new Error("Resposta de auditoria inválida.");
+      return rows.filter(row => row && Object.entries(filtro).every(([key, value]) => row[key] === value));
     },
-    enabled: canViewAudit && scopeKey !== 'sem-contexto',
+    enabled: podeConsultar,
     staleTime: 3000,
   });
 
@@ -79,16 +86,21 @@ export default function AuditTrailPanel({ modulo = null, limit = 50, entidade = 
       const rows = await base44.entities.User.list();
       return rows.filter(usuarioNoEscopo);
     },
-    enabled: canViewAudit && isAdmin() && scopeKey !== 'sem-contexto',
+    enabled: podeConsultar && isAdmin() && escopo === 'todos',
     staleTime: 60000,
   });
 
   useEffect(() => {
+    if (!podeConsultar) return;
     const unsubscribe = base44.entities.AuditLog.subscribe(() => {
       queryClient.invalidateQueries({ queryKey: ["audit-logs"] });
     });
     return unsubscribe;
-  }, [queryClient]);
+  }, [queryClient, podeConsultar]);
+
+  if (!canViewAudit) return <p role="status">Acesso restrito à auditoria.</p>;
+  if (!contextoValido || !user?.id) return <p role="status">Selecione um contexto com sessão ativa.</p>;
+  if (isHttpBackendMode) return <p role="status">A API ainda não disponibiliza este painel de eventos.</p>;
 
   return (
     <div className="w-full h-full p-3" data-permission="Sistema.Auditoria.visualizar">
@@ -138,7 +150,20 @@ export default function AuditTrailPanel({ modulo = null, limit = 50, entidade = 
             </TableRow>
           </TableHeader>
           <TableBody>
-            {logs.length === 0 ? (
+            {isError || isLoading ? (
+              <TableRow>
+                <TableCell colSpan={7} className="space-y-2 py-6 text-center">
+                  {isError ? (
+                    <>
+                      <p role="alert">Não foi possível consultar os eventos.</p>
+                      <Button type="button" variant="outline" disabled={isFetching} onClick={() => void refetch()}>
+                        Tentar novamente
+                      </Button>
+                    </>
+                  ) : <p role="status">Carregando eventos…</p>}
+                </TableCell>
+              </TableRow>
+            ) : logs.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={7} className="text-center text-slate-500 py-6">
                   Nenhum evento encontrado.
