@@ -87,19 +87,19 @@ export default function IAOtimizacaoIndex({ initialTab }) {
     />
   );
 
-  const handleTabChange = (next) => {
+  const handleTabChange = async (next) => {
     setTab(next);
     if (!contextoValido) return;
     try {
-      void createInContext('AuditLog', {
-        usuario: user?.full_name || user?.email || 'UsuÃ¡rio',
+      await createInContext('AuditLog', {
+        usuario: user?.full_name || user?.email || 'Usuário',
         usuario_id: user?.id,
         empresa_id: eId || null,
         group_id: gId || null,
-        acao: 'VisualizaÃ§Ã£o',
+        acao: 'Visualização',
         modulo: 'Sistema',
         tipo_auditoria: 'ui',
-        entidade: 'IA e OtimizaÃ§Ã£o',
+        entidade: 'IA e Otimização',
         descricao: `Aba visualizada: ${next}`,
         sucesso: true,
         data_hora: new Date().toISOString(),
@@ -157,19 +157,23 @@ export default function IAOtimizacaoIndex({ initialTab }) {
 
       return criadas;
     },
-    onSuccess: async (criadas) => {
-      await queryClient.invalidateQueries({ queryKey: ['configs-ia'] });
-      await queryClient.invalidateQueries({ queryKey: ['configs-ia-geral'] });
-      toast.success(criadas.length ? `${criadas.length} configuracao(oes) de IA criada(s).` : "Configuracoes de IA ja estavam cadastradas.");
+    onSuccess: (criadas) => {
+      toast.success(criadas.length ? `${criadas.length} configurações de IA criadas.` : "As configurações de IA já estavam cadastradas.");
     },
-    onError: (error) => {
-      toast.error(String(error?.message || error));
+    onError: () => {
+      toast.error("A criação ou a auditoria ficou incompleta. Confira a lista antes de tentar novamente.");
+    },
+    onSettled: async () => {
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['configs-ia'] }),
+        queryClient.invalidateQueries({ queryKey: ['configs-ia-geral'] }),
+      ]);
     },
   });
 
   return (
     <div className="w-full h-full flex flex-col">
-      <Tabs value={tab} onValueChange={handleTabChange} className="w-full h-full">
+      <Tabs value={tab} onValueChange={(next) => void handleTabChange(next)} className="w-full h-full">
         <TabsList className="flex flex-wrap gap-2 h-auto" aria-label="Abas de IA e otimização">
           <TabsTrigger value="ia" data-action="IAOtimizacao.tab.ia"><Brain className="w-4 h-4 mr-2" /> IA e Modelos</TabsTrigger>
           <TabsTrigger value="otimizacao" data-action="IAOtimizacao.tab.otimizacao"><Zap className="w-4 h-4 mr-2" /> OtimizaÃ§Ã£o</TabsTrigger>
