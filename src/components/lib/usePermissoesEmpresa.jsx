@@ -1,4 +1,5 @@
-import { useState, useEffect } from "react";
+import { useUser } from "./UserContext";
+import { useContextoVisual } from "./useContextoVisual";
 import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
 
@@ -7,26 +8,25 @@ import { useQuery } from "@tanstack/react-query";
  * Substitui o usePermissions com suporte multi-empresa
  */
 export function usePermissoesEmpresa() {
-  const [user, setUser] = useState(null);
-  const [empresaAtual, setEmpresaAtual] = useState(null);
+  const { user } = useUser();
+  const { contextoCanonico, contextoValido, isLoading: carregandoContexto } = useContextoVisual();
+  const empresaAtual = contextoCanonico.scopeType === 'empresa' ? contextoCanonico.empresaId : null;
+  const grupoAtual = contextoCanonico.groupId;
+  const consultaAtiva = Boolean(user?.id && empresaAtual && grupoAtual && contextoValido && !carregandoContexto);
 
-  useEffect(() => {
-    base44.auth.me().then(u => {
-      setUser(u);
-      setEmpresaAtual(u?.empresa_atual_id || u?.empresa_padrao_id);
-    }).catch(() => {});
-  }, []);
-
-  // Buscar permissões específicas do usuário para a empresa atual
-  const { data: permissoes = [] } = useQuery({
-    queryKey: ['permissoes-empresa', user?.id, empresaAtual],
+  const consulta = useQuery({
+    queryKey: ['permissoes-empresa', user?.id, empresaAtual, grupoAtual],
     queryFn: () => base44.entities.PermissaoEmpresaModulo.filter({
       usuario_id: user.id,
       empresa_id: empresaAtual,
       ativo: true
     }),
-    enabled: !!user && !!empresaAtual,
+    enabled: consultaAtiva,
   });
+  const permissoes = consultaAtiva && consulta.isSuccess
+    ? consulta.data.filter((item) => item.usuario_id === user.id && item.empresa_id === empresaAtual
+      && item.ativo === true && (!item.group_id || item.group_id === grupoAtual))
+    : [];
 
   /**
    * Verifica se o usuário tem permissão para uma ação específica
@@ -131,6 +131,7 @@ export function usePermissoesEmpresa() {
    * Registrar log de auditoria automaticamente
    */
   const registrarLog = async (acao, modulo, entidade = null, registroId = null, detalhes = null) => {
+    if (!consultaAtiva) return;
     try {
       await base44.entities.AuditLog.create({
         usuario: user?.full_name || user?.email,
@@ -165,7 +166,7 @@ export function usePermissoesEmpresa() {
     podeAprovar,
     obterNivelAcesso,
     registrarLog,
-    isLoading: !user
+    isLoading: carregandoContexto || (consultaAtiva && consulta.isPending)
   };
 }
 
