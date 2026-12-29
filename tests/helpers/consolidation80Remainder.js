@@ -256,6 +256,15 @@ export function consolidation80Remainder(file,text,verify=true){
  text=consolidation81Remainder(file,text,false);
  const entry=consolidation80Hunks[file];if(!entry)return text;
  let source=text.replace(/\r\n/g,'\n');
+ if (file === 'server/src/services/financialMovementService.ts') {
+   const current = 'const before=z.record(z.string(), z.unknown()).parse(result.rows[0].snapshot);';
+   source = source.replace(current, 'const before=z.record(z.unknown()).parse(result.rows[0].snapshot);');
+ }
+
+ if (file === 'server/src/services/iaContextualService.ts') {
+   const current = 'response_json_schema: z.record(z.string(), z.unknown()).optional()';
+   source = source.replace(current, 'response_json_schema: z.record(z.unknown()).optional()');
+ }
  const presentation = reviewedBankPresentation[file];
  if (presentation && source.includes(presentation.marker)) {
   for (const [current, previous] of presentation.hunks) {

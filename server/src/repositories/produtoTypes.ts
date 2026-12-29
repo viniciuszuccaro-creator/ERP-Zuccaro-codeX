@@ -5,7 +5,7 @@ export const produtoEmpresaSchema=z.object({ativo:z.boolean(),habilitado_operaca
 export type ProdutoEmpresa={id:string;group_id:string;empresa_id:string;produto_id:string;ativo:boolean;habilitado_operacao:boolean;version:number;created_by:string;updated_by:string};
 
 const nonNegativeNumber = z.number().finite().min(0);
-const conversionFactors = z.record(z.number().finite().positive()).optional().default({});
+const conversionFactors = z.record(z.string(), z.number().finite().positive()).optional().default({});
 const secondaryUnits = z.array(z.string().trim().min(1).max(40))
   .max(40)
   .transform((values) => {
@@ -246,7 +246,7 @@ export type ProdutoMidia = {
 export const produtoVarianteCreateSchema = z.object({
   sku: z.string().trim().min(1).max(120),
   nome: z.string().trim().min(1).max(240).optional().nullable(),
-  atributos: z.record(z.union([z.string().max(500), z.number().finite(), z.boolean(), z.null()])).optional().default({}),
+  atributos: z.record(z.string(), z.union([z.string().max(500), z.number().finite(), z.boolean(), z.null()])).optional().default({}),
 }).strict();
 
 export const produtoVarianteUpdateSchema = produtoVarianteCreateSchema.partial().strict();

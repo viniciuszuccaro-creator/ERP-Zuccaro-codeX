@@ -107,7 +107,7 @@ export const entregaCreateSchema = z.object({
   data_entrega_solicitada: z.string().datetime().nullable().optional(),
   data_previsao: z.string().datetime().nullable().optional(),
   cidade: z.string().trim().max(120).nullable().optional(),
-  endereco: z.record(z.unknown()).optional(),
+  endereco: z.record(z.string(), z.unknown()).optional(),
   volumes: qty.optional(),
   observacoes: z.string().trim().max(2000).optional(),
   idempotency_key: z.string().trim().min(4).max(120).optional(),

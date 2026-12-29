@@ -161,7 +161,7 @@ export class FinancialMovementService{
       const result=await q.query(`SELECT to_jsonb(l) AS snapshot FROM financial_reconciliation_links l
         WHERE group_id=$1 AND empresa_id=$2 AND id=$3 FOR UPDATE`,[ctx.groupId,ctx.empresaId,command.operationId]);
       if(result.rows.length!==1)return conflict();
-      const before=z.record(z.unknown()).parse(result.rows[0].snapshot);
+      const before=z.record(z.string(), z.unknown()).parse(result.rows[0].snapshot);
       const evidence=z.object({account_id:uuid,movement_id:uuid,movement_revision:z.literal(1),batch_id:uuid,
         identity_hash:hash,content_hash:hash,active:z.boolean()}).parse(before);
       if(!isDeepStrictEqual(evidence,{account_id:command.accountId,movement_id:command.movementId,movement_revision:1,

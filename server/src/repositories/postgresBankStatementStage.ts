@@ -7,8 +7,8 @@ import { bankStatementAccountHash, bankStatementContentHash, bankStatementIdenti
 
 const hash = z.string().regex(/^[a-f0-9]{64}$/);
 export const stagePayload = z.object({ sourceId: z.string().min(1).max(500), postedRaw: z.string(), amountRaw: z.string(),
-  amountMinor: z.string().regex(/^-?\d+$/), identityHash: hash, contentHash: hash, original: z.record(z.unknown()) }).strict();
-const item = z.object({ identityHash: hash, contentHash: hash, disposition: z.enum(['NEW','REPLAY']), snapshot: z.record(z.unknown()) }).strict();
+  amountMinor: z.string().regex(/^-?\d+$/), identityHash: hash, contentHash: hash, original: z.record(z.string(), z.unknown()) }).strict();
+const item = z.object({ identityHash: hash, contentHash: hash, disposition: z.enum(['NEW','REPLAY']), snapshot: z.record(z.string(), z.unknown()) }).strict();
 const account = z.object({ bankId: z.string().min(1).max(500), accountId: z.string().min(1).max(500),
   branchId: z.string().min(1).max(500).optional(), currency: z.literal('BRL') }).strict();
 const batchSchema = z.object({ id: z.string().uuid(), account_hash: hash, account, source_sha256: hash,
@@ -64,7 +64,7 @@ export class PostgresBankStatementStage {
     const result = await q.query(`SELECT to_jsonb(r) AS snapshot FROM bank_statement_stage_rows r
       WHERE group_id=$1 AND empresa_id=$2 AND identity_hash=ANY($3::text[]) ORDER BY identity_hash FOR UPDATE`, [ctx.groupId,ctx.empresaId,ids]);
     return result.rows.map(raw => {
-      const snapshot = z.record(z.unknown()).parse(raw.snapshot);
+      const snapshot = z.record(z.string(), z.unknown()).parse(raw.snapshot);
       const row = z.object({ identity_hash: hash, content_hash: hash, batch_id: z.string().uuid(), payload: stagePayload, reversed: z.boolean() }).parse(snapshot);
       if (row.payload.identityHash !== row.identity_hash || row.payload.contentHash !== row.content_hash
         || bankStatementContentHash(row.payload) !== row.content_hash) throw new AppError(409,'BANK_STAGE_EVIDENCE_INVALID','Staging evidence invalid');
@@ -113,7 +113,7 @@ export class PostgresBankStatementStage {
     if (dependencies.rows.length) throw new AppError(409,'BANK_STAGE_REFERENCED','Another active batch references these staged rows');
     const beforeBatch = await q.query(`SELECT to_jsonb(b) AS snapshot FROM bank_statement_stage_batches b
       WHERE group_id=$1 AND empresa_id=$2 AND id=$3 FOR UPDATE`,[ctx.groupId,ctx.empresaId,batch.id]);
-    const before = z.record(z.unknown()).parse(beforeBatch.rows[0]?.snapshot);
+    const before = z.record(z.string(), z.unknown()).parse(beforeBatch.rows[0]?.snapshot);
     const reversal = { reversed:true,reversed_at:await this.createdAt(q),reversed_by:ctx.actorId,reversal_request_id:ctx.requestId };
     const updated = await q.query(`UPDATE bank_statement_stage_rows SET reversed=true,reversed_at=timezone('utc',now()),reversed_by=$4,reversal_request_id=$5
       WHERE group_id=$1 AND empresa_id=$2 AND batch_id=$3 AND NOT reversed AND identity_hash=ANY($6::text[]) RETURNING to_jsonb(bank_statement_stage_rows) AS snapshot`,
@@ -121,7 +121,7 @@ export class PostgresBankStatementStage {
     if (updated.rowCount !== own.length) throw new AppError(409,'BANK_STAGE_CONFLICT','Staged rows changed');
     const expected = new Map(batch.items.filter(item=>item.disposition==='NEW').map(item=>[item.identityHash,{...item.snapshot,...reversal}]));
     for(const raw of updated.rows) {
-      const snapshot=z.record(z.unknown()).parse(raw.snapshot);
+      const snapshot=z.record(z.string(), z.unknown()).parse(raw.snapshot);
       if(typeof snapshot.identity_hash!=='string' || !isDeepStrictEqual(expected.get(snapshot.identity_hash),snapshot)) {
         throw new AppError(409,'BANK_STAGE_CONFLICT','Staged rows changed');
       }

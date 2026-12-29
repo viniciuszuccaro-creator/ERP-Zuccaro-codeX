@@ -8,7 +8,7 @@ const purposes = ['atendimento_analise', 'atendimento_intencao', 'comercial_prod
 const requestSchema = z.object({
   purpose: z.enum(purposes), prompt: z.string().trim().min(1).max(32000),
   group_id: z.string().uuid(), empresa_id: z.string().uuid().nullable(),
-  response_json_schema: z.record(z.unknown()).optional(),
+  response_json_schema: z.record(z.string(), z.unknown()).optional(),
   tipo_ia: z.literal('previsao_entrega').optional(),
 }).strict();
 export type IaContextualInput = z.infer<typeof requestSchema>;
