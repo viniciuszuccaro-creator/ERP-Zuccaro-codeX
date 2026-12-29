@@ -93,6 +93,8 @@ export const clienteContatoItemSchema = clienteContatoSchema;
 export const CLIENTE_CONTATOS_MAX = 200;
 export const CLIENTE_CONTATO_OBS_MAX = 2000;
 
+export const inscricaoEstadualSchema = z.string().trim().max(40).optional().nullable();
+
 export const clienteCreateSchema = z.object({
   ...clienteMasterExtraFields,
   ...baseCreate,
@@ -103,7 +105,7 @@ export const clienteCreateSchema = z.object({
   razao_social: z.string().trim().max(300).optional().nullable(),
   nome_fantasia: z.string().trim().max(300).optional().nullable(),
   nome_social: z.string().trim().max(300).optional().nullable(),
-  inscricao_estadual: z.string().trim().max(40).optional().nullable(),
+  inscricao_estadual: inscricaoEstadualSchema,
   inscricao_municipal: z.string().trim().max(40).optional().nullable(),
   email: z.string().trim().email().max(180).optional().nullable().or(z.literal('')).transform((v) => (v === '' ? null : v)),
   telefone: z.string().trim().max(40).optional().nullable(),
@@ -172,7 +174,7 @@ export const clienteUpdateSchema = z.object({
   razao_social: z.string().trim().max(300).optional().nullable(),
   nome_fantasia: z.string().trim().max(300).optional().nullable(),
   nome_social: z.string().trim().max(300).optional().nullable(),
-  inscricao_estadual: z.string().trim().max(40).optional().nullable(),
+  inscricao_estadual: inscricaoEstadualSchema,
   inscricao_municipal: z.string().trim().max(40).optional().nullable(),
   email: z.string().trim().email().max(180).optional().nullable().or(z.literal('')).transform((v) => (v === '' ? null : v)),
   telefone: z.string().trim().max(40).optional().nullable(),
