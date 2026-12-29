@@ -1,3 +1,4 @@
+import { detectSodConflicts } from "../../../base44/functions/_lib/security/sodRules/entry.ts";
 import { validarRespostaFiscalIA } from './iaResponsePolicy.js';
 export { validarPosicoesCorteDobraIA } from './iaResponsePolicy.js';
 import { buildFinanceAnomalySuggestions, buildConciliacaoMatchSuggestions, buildFluxoCaixaProjection } from './iaFinancePolicy.js';
@@ -211,33 +212,7 @@ export const buildRecomendacaoFromPedidos = ({ pedidos = [], itensAtuais = [], l
 export const buildSodConflictSuggestions = ({ perfis = [], usuarios = [] } = {}) => {
   const sugestoesPerfis = [];
   (perfis || []).forEach((perfil) => {
-    const permissoes = perfil.permissoes || {};
-    const conflitos = [];
-    if (permissoes.cadastros_gerais?.fornecedores?.includes('incluir')
-      && permissoes.financeiro?.pode_baixar_titulos) {
-      conflitos.push({
-        tipo_conflito: 'SoD - Fornecedor + Pagamento',
-        descricao: 'Perfil permite cadastrar fornecedor E aprovar pagamentos - risco de fraude',
-        severidade: 'Crítica',
-      });
-    }
-    if (permissoes.comercial?.pedidos?.includes('incluir')
-      && permissoes.fiscal?.pode_emitir_nfe
-      && !permissoes.comercial?.pedidos?.includes('aprovar')) {
-      conflitos.push({
-        tipo_conflito: 'SoD - Pedido + NF-e sem Aprovação',
-        descricao: 'Perfil permite criar pedido e emitir NF-e sem aprovação intermediária',
-        severidade: 'Alta',
-      });
-    }
-    if (permissoes.estoque?.movimentacoes?.includes('incluir')
-      && permissoes.estoque?.requisicoes?.includes('aprovar')) {
-      conflitos.push({
-        tipo_conflito: 'SoD - Estoque Próprio',
-        descricao: 'Perfil permite movimentar estoque e aprovar próprias requisições',
-        severidade: 'Média',
-      });
-    }
+    const { conflitos } = detectSodConflicts(perfil.permissoes);
     if (conflitos.length) {
       sugestoesPerfis.push({
         perfil_id: perfil.id,

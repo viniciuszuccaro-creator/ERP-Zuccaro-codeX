@@ -13,6 +13,8 @@ const regras = [
   { modulo: 'Sistema', conflito: ['gerenciar_usuarios', 'aprovar'], severidade: 'Alta', descricao: 'Gerenciar usuários e aprovar processos.' },
 ];
 
+const legacyAllows = (actions, action) => Array.isArray(actions) && actions.includes(action);
+
 export function detectSodConflicts(permissoes) {
   const conflitos = [];
   let severidadeMax = null;
@@ -29,14 +31,39 @@ export function detectSodConflicts(permissoes) {
         tipo_conflito: `${regra.modulo}:${regra.conflito.join('+')}`,
         descricao: regra.descricao,
         severidade: regra.severidade,
-        data_deteccao: new Date().toISOString(),
       });
-      if (!severidadeMax || prioridade(regra.severidade) > prioridade(severidadeMax)) {
-        severidadeMax = regra.severidade;
-      }
     }
   }
-  return { conflitos, severidadeMax };
+  if (legacyAllows(permissoes?.cadastros_gerais?.fornecedores, 'incluir')
+    && permissoes?.financeiro?.pode_baixar_titulos) {
+    conflitos.push({
+      tipo_conflito: 'SoD - Fornecedor + Pagamento',
+      descricao: 'Perfil permite cadastrar fornecedor E aprovar pagamentos - risco de fraude',
+      severidade: 'Crítica',
+    });
+  }
+  if (legacyAllows(permissoes?.comercial?.pedidos, 'incluir')
+    && permissoes?.fiscal?.pode_emitir_nfe
+    && !legacyAllows(permissoes?.comercial?.pedidos, 'aprovar')) {
+    conflitos.push({
+      tipo_conflito: 'SoD - Pedido + NF-e sem Aprovação',
+      descricao: 'Perfil permite criar pedido e emitir NF-e sem aprovação intermediária',
+      severidade: 'Alta',
+    });
+  }
+  if (legacyAllows(permissoes?.estoque?.movimentacoes, 'incluir')
+    && legacyAllows(permissoes?.estoque?.requisicoes, 'aprovar')) {
+    conflitos.push({
+      tipo_conflito: 'SoD - Estoque Próprio',
+      descricao: 'Perfil permite movimentar estoque e aprovar próprias requisições',
+      severidade: 'Média',
+    });
+  }
+  for (const conflito of conflitos) {
+    if (!severidadeMax || prioridade(conflito.severidade) > prioridade(severidadeMax)) severidadeMax = conflito.severidade;
+  }
+  const data_deteccao = new Date().toISOString();
+  return { conflitos: conflitos.map(conflito => ({ ...conflito, data_deteccao })), severidadeMax };
 }
 
 function prioridade(level) {
