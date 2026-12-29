@@ -151,7 +151,7 @@ export default function UsuariosTab() {
         group_id: grupoAtivoId,
         empresa_id: contexto === "grupo" ? null : empresaAtual?.id || null,
       });
-      if (result?.data?.ok !== true) throw new Error("Convite sem confirmação.");
+      if ((result?.data ?? result)?.ok !== true) throw new Error("Convite sem confirmação.");
       toast.success("Convite enviado com sucesso.");
       qc.invalidateQueries({ queryKey: ["usuarios-gestao", scopeKey] });
     } catch (e) {
