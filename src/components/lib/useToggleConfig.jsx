@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect, useRef } from 'react';
+import { useState, useCallback, useLayoutEffect, useRef } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { base44, isLocalOnlyMode, isHttpBackendMode } from '@/api/base44Client';
 import { toast } from 'sonner';
@@ -99,14 +99,16 @@ export function useToggleConfig(empresaId, grupoId, queryKey) {
   const [confirmedMap, setConfirmedMap] = useState({});
   const queryClient = useQueryClient();
   const pendingRef = useRef({});
-  const { hasPermission } = usePermissions();
+  const { hasPermission, user } = usePermissions();
 
   // Reset ao trocar empresa/grupo
-  useEffect(() => {
+  useLayoutEffect(() => {
+    setSaving({});
     setOptimisticMap({});
     setConfirmedMap({});
     pendingRef.current = {};
-  }, [empresaId, grupoId]);
+    return () => { pendingRef.current = {}; };
+  }, [empresaId, grupoId, user?.id]);
 
   const getScope = useCallback(() => {
     const scope = {};
@@ -120,7 +122,7 @@ export function useToggleConfig(empresaId, grupoId, queryKey) {
   const findMatchingRecord = useCallback((list, chave) =>
     selectScopedConfigRecord(list, chave, { empresaId, grupoId }), [empresaId, grupoId]);
 
-  const saveDirectConfig = useCallback(async (chave, categoria, ativa, scope) => {
+  const saveDirectConfig = useCallback(async (chave, categoria, ativa, scope, continuaNoContexto) => {
     const filter = { chave, ...scope };
     const existentes = await base44.entities.ConfiguracaoSistema.filter(filter, '-updated_date', 20);
     const latest = selectScopedConfigRecord(existentes, chave, {
@@ -134,6 +136,7 @@ export function useToggleConfig(empresaId, grupoId, queryKey) {
       updated_date: new Date().toISOString(),
     };
 
+    if (!continuaNoContexto()) return null;
     if (latest?.id) {
       return await base44.entities.ConfiguracaoSistema.update(latest.id, payload);
     }
@@ -141,7 +144,7 @@ export function useToggleConfig(empresaId, grupoId, queryKey) {
     return await base44.entities.ConfiguracaoSistema.create(payload);
   }, []);
 
-  const persistToggle = useCallback(async (chave, categoria, newValue, scope) => {
+  const persistToggle = useCallback(async (chave, categoria, newValue, scope, continuaNoContexto) => {
     const allowLocalEntityFallback = canFallbackConfigToLocalEntity();
     try {
       const res = await base44.functions.invoke('upsertConfig', {
@@ -167,7 +170,8 @@ export function useToggleConfig(empresaId, grupoId, queryKey) {
       }
     }
 
-    return await saveDirectConfig(chave, categoria, newValue, scope);
+    if (!continuaNoContexto()) return null;
+    return await saveDirectConfig(chave, categoria, newValue, scope, continuaNoContexto);
   }, [saveDirectConfig]);
 
   const handleToggle = useCallback(async (chave, categoria, newValue) => {
@@ -184,12 +188,15 @@ export function useToggleConfig(empresaId, grupoId, queryKey) {
       return false;
     }
 
-    pendingRef.current[chave] = true;
+    const operacao = Symbol();
+    pendingRef.current[chave] = operacao;
+    const continuaNoContexto = () => pendingRef.current[chave] === operacao;
     setSaving(prev => ({ ...prev, [chave]: true }));
     setOptimisticMap(prev => ({ ...prev, [chave]: newValue }));
 
     try {
-      const record = await persistToggle(chave, categoria, newValue, scope);
+      const record = await persistToggle(chave, categoria, newValue, scope, continuaNoContexto);
+      if (!continuaNoContexto()) return false;
       const backendValue = typeof record?.ativa === 'boolean'
         ? record.ativa
         : newValue;
@@ -221,8 +228,10 @@ export function useToggleConfig(empresaId, grupoId, queryKey) {
         await queryClient.invalidateQueries({ queryKey, exact: true });
       }
 
+      if (!continuaNoContexto()) return false;
       try {
         const me = await base44.auth.me();
+        if (!continuaNoContexto()) return false;
         await base44.entities.AuditLog.create({
           usuario: me?.full_name || me?.email || 'Usuario',
           usuario_id: me?.id || null,
@@ -243,21 +252,18 @@ export function useToggleConfig(empresaId, grupoId, queryKey) {
 
       return true;
     } catch (err) {
-      setOptimisticMap(prev => {
-        const next = { ...prev };
-        delete next[chave];
-        return next;
-      });
-      toast.error('Erro ao salvar toggle: ' + String(err?.message || err));
+      if (continuaNoContexto()) toast.error('Erro ao salvar toggle: ' + String(err?.message || err));
       return false;
     } finally {
-      setOptimisticMap(prev => {
-        const next = { ...prev };
-        delete next[chave];
-        return next;
-      });
-      setSaving(prev => { const n = { ...prev }; delete n[chave]; return n; });
-      delete pendingRef.current[chave];
+      if (continuaNoContexto()) {
+        setOptimisticMap(prev => {
+          const next = { ...prev };
+          delete next[chave];
+          return next;
+        });
+        setSaving(prev => { const n = { ...prev }; delete n[chave]; return n; });
+        delete pendingRef.current[chave];
+      }
     }
   }, [saving, getScope, queryClient, queryKey, persistToggle, hasPermission]);
 
