@@ -13,7 +13,7 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import PaginationControls from "@/components/ui/PaginationControls";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
 import usePermissions from "@/components/lib/usePermissions";
-import { base44 } from "@/api/base44Client";
+import { base44, isHttpBackendMode } from "@/api/base44Client";
 import { toast } from "sonner";
 
 const isCriticalAuditLog = (log = {}) => {
@@ -36,11 +36,14 @@ const isCriticalAuditLog = (log = {}) => {
  */
 export default function LogsAuditoria() {
   const { contexto, empresaAtual, grupoAtual, filterInContext } = useContextoVisual();
-  const { isAdmin, hasPermission } = usePermissions();
-  const scopeId = empresaAtual?.id || grupoAtual?.id || 'sem-contexto';
-  const contextoValido = scopeId !== 'sem-contexto';
+  const { isAdmin, hasPermission, user } = usePermissions();
+  const grupoId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id;
+  const empresaId = contexto === 'grupo' ? null : empresaAtual?.id;
+  const scopeKey = [user?.id ?? null, grupoId, empresaId, contexto];
+  const contextoValido = Boolean(grupoId && (contexto === 'grupo' || empresaId));
   const canViewAudit = isAdmin() || hasPermission('Sistema', 'Auditoria', 'visualizar') || hasPermission('Sistema', 'Logs', 'visualizar');
   const canExportAudit = isAdmin() || hasPermission('Sistema', 'Auditoria', 'exportar') || hasPermission('Sistema', 'Logs', 'exportar');
+  const podeConsultar = contextoValido && canViewAudit && !isHttpBackendMode;
   const [filtroModulo, setFiltroModulo] = useState("todos");
   const [filtroAcao, setFiltroAcao] = useState("todos");
   const [filtroCritico, setFiltroCritico] = useState(false);
@@ -50,16 +53,21 @@ export default function LogsAuditoria() {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(50);
 
-  const { data: logs = [], isLoading } = useQuery({
-    queryKey: ['audit-logs-full', scopeId, contexto],
-    queryFn: () => filterInContext('AuditLog', {}, '-created_date', 500),
-    enabled: contextoValido && canViewAudit,
+  const { data: logs = [], isLoading, isError, isFetching, refetch } = useQuery({
+    queryKey: ['audit-logs-full', scopeKey],
+    queryFn: async () => {
+      const filtro = empresaId ? { group_id: grupoId, empresa_id: empresaId } : { group_id: grupoId };
+      const rows = await base44.entities.AuditLog.filter(filtro, '-created_date', 500);
+      if (!Array.isArray(rows)) throw new Error('Resposta de auditoria inválida.');
+      return rows.filter(log => log?.group_id === grupoId && (!empresaId || log.empresa_id === empresaId));
+    },
+    enabled: podeConsultar,
   });
 
   const { data: empresas = [] } = useQuery({
-    queryKey: ['empresas-audit', scopeId, contexto],
+    queryKey: ['empresas-audit', scopeKey],
     queryFn: () => filterInContext('Empresa', {}, 'nome_fantasia', 500),
-    enabled: contextoValido,
+    enabled: podeConsultar,
   });
 
   const logsFiltrados = logs.filter(log => {
@@ -67,8 +75,14 @@ export default function LogsAuditoria() {
     if (filtroAcao !== "todos" && log.acao !== filtroAcao) return false;
     if (filtroCritico && !isCriticalAuditLog(log)) return false;
     if (filtroUsuario && !log.usuario?.toLowerCase().includes(filtroUsuario.toLowerCase())) return false;
-    if (periodoInicio && log.data_hora < periodoInicio) return false;
-    if (periodoFim && log.data_hora > periodoFim) return false;
+    const instante = new Date(log.data_hora || log.created_date || "");
+    if ((periodoInicio || periodoFim) && Number.isNaN(instante.getTime())) return false;
+    if (periodoInicio && instante < new Date(`${periodoInicio}T00:00:00`)) return false;
+    if (periodoFim) {
+      const fimExclusivo = new Date(`${periodoFim}T00:00:00`);
+      fimExclusivo.setDate(fimExclusivo.getDate() + 1);
+      if (instante >= fimExclusivo) return false;
+    }
     return true;
   });
 
@@ -88,7 +102,7 @@ export default function LogsAuditoria() {
       toast.error('Selecione um grupo ou empresa antes de exportar logs.');
       return;
     }
-    if (!canExportAudit) {
+    if (!podeConsultar || !canExportAudit || isError || isFetching) {
       toast.error('Sem permissão para exportar logs de auditoria.');
       return;
     }
@@ -123,8 +137,8 @@ export default function LogsAuditoria() {
       await base44.entities.AuditLog.create({
         usuario: me?.full_name || me?.email || 'Usuario',
         usuario_id: me?.id || null,
-        empresa_id: empresaAtual?.id || null,
-        group_id: grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null,
+        empresa_id: empresaId || null,
+        group_id: grupoId,
         acao: 'Exportacao',
         modulo: 'Auditoria',
         entidade: 'AuditLog',
@@ -134,7 +148,7 @@ export default function LogsAuditoria() {
           filtro_modulo: filtroModulo,
           filtro_acao: filtroAcao,
           filtro_critico: filtroCritico,
-          filtro_usuario: filtroUsuario,
+          filtro_usuario_informado: Boolean(filtroUsuario),
           periodo_inicio: periodoInicio,
           periodo_fim: periodoFim
         },
@@ -146,6 +160,18 @@ export default function LogsAuditoria() {
     }
   };
 
+  if (!canViewAudit) return <p role="status">Acesso restrito à auditoria.</p>;
+  if (!contextoValido) return <p role="status">Selecione um grupo ou uma empresa vinculada ao grupo.</p>;
+  if (isHttpBackendMode) return <p role="status">A API ainda não disponibiliza este painel de logs.</p>;
+  if (isError) return (
+    <div className="space-y-2">
+      <p role="alert">Não foi possível consultar os logs.</p>
+      <Button type="button" variant="outline" disabled={isFetching} onClick={() => void refetch()}>
+        Tentar novamente
+      </Button>
+    </div>
+  );
+
   return (
     <div className="space-y-6 w-full h-full" data-permission="Sistema.Auditoria.visualizar" data-context-required="group-or-company">
       <div>
@@ -153,7 +179,7 @@ export default function LogsAuditoria() {
           <Shield className="w-7 h-7 text-blue-600" />
           Logs de Auditoria
         </h2>
-        <p className="text-slate-600">Histórico completo de ações no sistema</p>
+        <p className="text-slate-600">Até 500 eventos recentes do contexto ativo</p>
       </div>
 
       {/* Estatísticas */}
@@ -303,7 +329,7 @@ export default function LogsAuditoria() {
                 size="sm"
                 variant="outline"
                 onClick={exportarLogsCSV}
-                disabled={!contextoValido || !canExportAudit || logsFiltrados.length === 0}
+                disabled={!podeConsultar || !canExportAudit || isFetching || logsFiltrados.length === 0}
                 data-action="LogsAuditoria.exportarCSV"
                 data-permission="Sistema.Auditoria.exportar"
                 data-context-required="group-or-company"
