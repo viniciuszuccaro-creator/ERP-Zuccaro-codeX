@@ -23,7 +23,7 @@ const reviewedUi = {
     ["                <Checkbox checked={showDescricao} onCheckedChange={(checked) => setShowDescricao(checked === true)} data-action=\"LogsAuditoria.colunaDescricao\" data-permission=\"Sistema.Auditoria.visualizar\" aria-label=\"Descrição\" /> Descrição", "                <Checkbox checked={showDescricao} onCheckedChange={(checked) => setShowDescricao(checked === true)} data-action=\"LogsAuditoria.colunaDescricao\" data-permission=\"Sistema.Auditoria.visualizar\" /> Descrição"],
     ["                <Checkbox checked={showIP} onCheckedChange={(checked) => setShowIP(checked === true)} data-action=\"LogsAuditoria.colunaIP\" data-permission=\"Sistema.Auditoria.visualizar\" aria-label=\"IP\" /> IP", "                <Checkbox checked={showIP} onCheckedChange={(checked) => setShowIP(checked === true)} data-action=\"LogsAuditoria.colunaIP\" data-permission=\"Sistema.Auditoria.visualizar\" /> IP"],
     ["            <Table className=\"min-w-[1100px]\" aria-label=\"Tabela Logs Auditoria\">", "            <Table className=\"min-w-[1100px]\">"],
-    ["              <p role=\"status\" aria-live=\"polite\">Nenhum log encontrado</p>", "              <p>Nenhum log encontrado</p>"],
+    ["              <p role=\"status\" aria-live=\"polite\">{isLoading ? \"Carregando logs…\" : \"Nenhum log corresponde aos filtros.\"}</p>", "              <p>{isLoading ? \"Carregando logs…\" : \"Nenhum log corresponde aos filtros.\"}</p>"],
   ],
   'src/components/expedicao/SeparacaoConferencia.jsx': [
     ["        throw new Error(\"Sem permissão para concluir separacao/conferencia.\");", "        throw new Error(\"Sem permissao para concluir separacao/conferencia.\");"],
@@ -129,7 +129,7 @@ const reviewedUi = {
 };
 
 const hashes = [
-  ['src/components/auditoria/LogsAuditoria.jsx','2825d7a2e117c26faabf3167a9aeff0ece912ee59bc01dfa07f6de10063b8483'],
+  ['src/components/auditoria/LogsAuditoria.jsx','6e4dd6cbb3b3de16abeb4ab96e083f75be07c3318fe5b72c0cf51b7a7200799e'],
   ['src/components/expedicao/SeparacaoConferencia.jsx','9af59334bb27c7a5339dde13038db7139e3158f9e971b59470ed1509ed9db0c8'],
   ['src/components/expedicao/painel-logistico/ControlsBar.jsx','a52ba3fde12196a19cbbbb90251bb64ad423af80045ffd2dbb7b374902c00e81'],
   ['src/pages/Agenda.jsx','be2f25c0c25fc4048e9c133f8acd2dfa9c0068432003cd23aad9ec7958f58566'],

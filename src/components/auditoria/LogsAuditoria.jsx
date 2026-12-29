@@ -63,6 +63,11 @@ export default function LogsAuditoria() {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(50);
 
+  useLayoutEffect(() => {
+    setCurrentPage(1);
+  }, [user?.id, grupoId, empresaId, contexto, filtroModulo, filtroAcao, filtroCritico,
+    filtroUsuario, periodoInicio, periodoFim, itemsPerPage]);
+
   const { data: logs = [], isLoading, isError, isFetching, refetch } = useQuery({
     queryKey: ['audit-logs', '-created_date', 500, ...scopeKey],
     queryFn: () => readScopedAuditLogs(
@@ -98,7 +103,8 @@ export default function LogsAuditoria() {
 
   const modulos = [...new Set(logs.map(l => l.modulo))].filter(Boolean);
   const acoes = [...new Set(logs.map(l => l.acao))].filter(Boolean);
-  const paginatedLogs = logsFiltrados.slice((currentPage - 1) * itemsPerPage, currentPage * itemsPerPage);
+  const paginaVisivel = Math.min(currentPage, Math.max(1, Math.ceil(logsFiltrados.length / itemsPerPage)));
+  const paginatedLogs = logsFiltrados.slice((paginaVisivel - 1) * itemsPerPage, paginaVisivel * itemsPerPage);
   const [showDescricao, setShowDescricao] = useState(true);
   const [showIP, setShowIP] = useState(true);
 
@@ -434,17 +440,17 @@ export default function LogsAuditoria() {
           </div>
             <div className="p-4">
               <PaginationControls
-                currentPage={currentPage}
+                currentPage={paginaVisivel}
                 totalItems={logsFiltrados.length}
                 itemsPerPage={itemsPerPage}
                 onPageChange={setCurrentPage}
-                onItemsPerPageChange={(n) => { setItemsPerPage(n); setCurrentPage(1); }}
+                onItemsPerPageChange={setItemsPerPage}
               />
             </div>
           {logsFiltrados.length === 0 && (
             <div className="text-center py-12 text-slate-500">
               <Shield className="w-16 h-16 mx-auto mb-4 opacity-30" />
-              <p role="status" aria-live="polite">Nenhum log encontrado</p>
+              <p role="status" aria-live="polite">{isLoading ? "Carregando logs…" : "Nenhum log corresponde aos filtros."}</p>
             </div>
           )}
         </CardContent>
