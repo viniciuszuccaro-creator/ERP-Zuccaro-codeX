@@ -107,3 +107,26 @@ filtrarPorContexto('SyntheticEntity',{},'-created_date',20,'empresa_dona_id');
     negative.map((_,i)=>({file:filename,line:firstNegative+i})));
   assert.deepEqual(errors.map(error=>error.code),[2769,2339,2345,2339]);
 });
+
+test('local filter rejects divergent groups even when a company link matches', () => {
+  const scope = {
+    estaNoGrupo: true,
+    grupoAtual: { id: 'group-a' },
+    empresasDoGrupo: [{ id: 'company-a' }],
+  };
+  const legacy = { id: 'legacy', empresa_dona_id: 'company-a' };
+  const group = { id: 'group', grupo_id: 'group-a' };
+  const rows = [
+    legacy, group, null,
+    { id: 'other-group', group_id: 'group-b', empresa_dona_id: 'company-a' },
+    { id: 'conflicting-markers', group_id: 'group-a', grupo_id: 'group-b', empresa_id: 'company-a' },
+    { id: 'outside-group', empresa_id: 'company-b' },
+  ];
+  assert.deepEqual(bind(scope)(rows, 'empresa_dona_id'), [legacy, group]);
+  assert.deepEqual(bind({ ...scope, filtroEmpresa: 'company-a' })(rows, 'empresa_dona_id'), [legacy]);
+  assert.deepEqual(bind({ ...scope, filtroEmpresa: 'company-b' })(rows, 'empresa_dona_id'), []);
+  assert.deepEqual(bind({ estaEmEmpresa: true, empresaAtual: { id: 'company-a' } })(rows, 'empresa_dona_id'), []);
+  assert.deepEqual(bind({
+    estaEmEmpresa: true, grupoAtual: scope.grupoAtual, empresaAtual: { id: 'company-a' },
+  })(rows, 'empresa_dona_id'), [legacy]);
+});
