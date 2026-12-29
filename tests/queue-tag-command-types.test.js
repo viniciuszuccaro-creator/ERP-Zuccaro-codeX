@@ -11,6 +11,9 @@ const policy='src/components/lib/atendimentoConversaPolicy.js',tags='src/compone
 const queue='src/components/chatbot/ChatbotFilaEspera.jsx',chat='src/pages/ChatbotAtendimento.jsx';
 const reviewedPresentation = {
   [tags]: [
+    [" text-xs`}", " text-xs cursor-pointer group`}"],
+    ['                  type="button"\n                  onClick={() => removerTag(tag)}', '                  onClick={() => removerTag(tag)}'],
+    ['className="ml-1 inline-flex min-h-11 min-w-11 items-center justify-center rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50"', 'className="ml-1 opacity-0 group-hover:opacity-100 transition-opacity"'],
     ["Contexto ou permissão insuficiente para atualizar tags", "Contexto ou permissao insuficiente para atualizar tags"],
     [' aria-label="Nova tag…" />', '\n            />'],
     [' role="status" aria-live="polite">Nenhuma tag</span>', '>Nenhuma tag</span>'],
