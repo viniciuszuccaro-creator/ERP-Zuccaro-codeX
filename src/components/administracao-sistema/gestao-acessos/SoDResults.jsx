@@ -10,7 +10,7 @@ export default function SoDResults({ resultado }) {
   if (conflicts.length === 0) {
     return (
       <Card className="w-full">
-        <CardContent className="p-4 text-sm text-slate-600">Nenhum conflito encontrado.</CardContent>
+        <CardContent className="p-4 text-sm text-slate-600">{resultado.totalPerfis === 0 ? "Nenhum perfil ativo no escopo consultado." : "Nenhum conflito encontrado nos perfis consultados."}</CardContent>
       </Card>
     );
   }

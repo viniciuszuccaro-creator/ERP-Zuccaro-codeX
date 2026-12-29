@@ -8,6 +8,8 @@ import { useContextoVisual } from "@/components/lib/useContextoVisual";
 import ContextoConfigBanner from "@/components/administracao-sistema/common/ContextoConfigBanner";
 import SoDResults from "@/components/administracao-sistema/gestao-acessos/SoDResults";
 import { toast } from "sonner";
+import { detectSodConflicts } from "../../../../base44/functions/_lib/security/sodRules/entry";
+import { perfilNoEscopo } from "@/components/sistema/central-perfis-acesso/rbacScopeUtils";
 
 export default function SoDChecker() {
   const { isAdmin, hasPermission } = usePermissions();
@@ -103,18 +105,20 @@ export default function SoDChecker() {
         throw new Error(mensagemContextoObrigatorio);
       }
 
-      const response = await base44.functions.invoke("sodValidator", {
-        scope: contextoLabel,
-        group_id: groupId || undefined,
-        empresa_id: empresaId || undefined,
-        empresas_grupo_ids: estaNoGrupo ? empresasGrupoIds : undefined,
-        requested_by: user?.id,
-      });
-
-      const data = response?.data ?? response;
-      if (!Array.isArray(data?.conflicts)) {
-        throw new Error("A análise SoD por escopo está indisponível neste ambiente.");
+      const limite = 500;
+      const perfis = await base44.entities.PerfilAcesso.filter({ group_id: groupId }, "-updated_date", limite);
+      if (!Array.isArray(perfis) || perfis.length >= limite) {
+        throw new Error("A consulta de perfis está incompleta. A análise SoD não foi concluída.");
       }
+      const perfisNoEscopo = perfis.filter((perfil) => perfil.ativo !== false && perfilNoEscopo({
+        perfil, contexto: contextoLabel, grupoAtivoId: groupId, empresaAtivaId: empresaId, empresasGrupoIds,
+      }));
+      const conflicts = perfisNoEscopo.flatMap((perfil) =>
+        detectSodConflicts(perfil.permissoes).conflitos.map((conflito) => ({
+          ...conflito, perfil_id: perfil.id, perfil_nome: perfil.nome_perfil,
+        }))
+      );
+      const data = { conflicts, totalPerfis: perfisNoEscopo.length, somenteConsulta: true };
       setResultado(data);
       await audit({
         acao: "Visualizacao",
@@ -141,7 +145,7 @@ export default function SoDChecker() {
   };
 
   const persistirConflitos = async () => {
-    if (!resultado || loading || persistindo) return;
+    if (!resultado || resultado.somenteConsulta || loading || persistindo) return;
     setPersistindo(true);
     setErro(null);
     try {
@@ -241,7 +245,7 @@ export default function SoDChecker() {
             <Button onClick={executarAnalise} disabled={loading || persistindo || !hasValidScope || !podeExecutar} data-action="SoD.analisar" data-permission="Sistema.Controle de Acesso.editar" data-context-required="group-or-company" data-sensitive="true">
               {loading ? "Analisando..." : "Executar Analise"}
             </Button>
-            {resultado && (
+            {resultado && !resultado.somenteConsulta && (
               <Button onClick={persistirConflitos} disabled={loading || persistindo || !hasValidScope || !podeExecutar} variant="outline" data-action="SoD.persistir" data-permission="Sistema.Controle de Acesso.editar" data-context-required="group-or-company" data-sensitive="true">
                 {persistindo ? "Salvando..." : "Persistir Conflitos"}
               </Button>
