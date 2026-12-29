@@ -116,13 +116,14 @@ export default function TagsCategorizacao({ conversa }) {
           tagsAtuais.map((tag, idx) => (
             <Badge 
               key={idx} 
-              className={`${coresTag[tag] || 'bg-slate-600'} text-xs cursor-pointer group`}
+              className={`${coresTag[tag] || 'bg-slate-600'} text-xs`}
             >
               {tag}
               {editando && (
                 <button
+                  type="button"
                   onClick={() => removerTag(tag)}
-                  className="ml-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                  className="ml-1 inline-flex min-h-11 min-w-11 items-center justify-center rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50"
                   disabled={!contextoValido || !canEditTags || salvarTagsMutation.isPending}
                   data-action="TagsCategorizacao.remover"
                   data-permission="CRM.Atendimento.editar"
