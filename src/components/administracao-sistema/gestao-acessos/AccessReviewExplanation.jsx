@@ -38,8 +38,8 @@ export default function AccessReviewExplanation({ groupId, empresaId, actorId })
 
   return (
     <section className="space-y-2">
-      <Button type="button" variant="outline" size="sm" onClick={explain} disabled={result?.status === "loading"}>
-        {result?.status === "loading" ? "Gerando explicação…" : "Explicar indicadores com IA"}
+      <Button type="button" variant="outline" size="sm" className="min-h-11 max-w-full whitespace-normal sm:min-h-0" onClick={explain} disabled={result?.status === "loading"}>
+        {result?.status === "loading" ? "Gerando explicação…" : result?.status === "error" ? "Tentar explicação novamente" : "Explicar indicadores com IA"}
       </Button>
       <p role="status" className="sr-only">
         {result?.status === "loading" ? "Gerando explicação por IA…" : null}
@@ -48,7 +48,7 @@ export default function AccessReviewExplanation({ groupId, empresaId, actorId })
       {result?.status === "success" && (
         <div className="space-y-1 rounded-lg border p-3 text-sm" role="status">
           <h4 className="font-medium">Sugestão de IA para revisão humana</h4>
-          <p className="whitespace-pre-wrap">{result.text}</p>
+          <p className="whitespace-pre-wrap break-words">{result.text}</p>
         </div>
       )}
     </section>
