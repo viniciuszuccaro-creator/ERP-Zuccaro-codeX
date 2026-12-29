@@ -14,7 +14,8 @@ import { motion } from 'framer-motion';
  * ✅ Busca rápida
  * ✅ Categorização
  */
-export default function RespostasRapidas({ onSelecionarResposta, contextoConversa, disabled = false }) {
+/** @param {{ onSelecionarResposta: (texto: string) => void, contextoConversa?: Record<string, string | number>, disabled?: boolean }} props */
+export default function RespostasRapidas({ onSelecionarResposta, contextoConversa = {}, disabled = false }) {
   const [busca, setBusca] = useState('');
   
   const respostasPadrao = [
