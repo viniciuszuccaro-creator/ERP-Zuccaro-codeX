@@ -14,7 +14,7 @@ import { motion } from 'framer-motion';
  * ✅ Busca rápida
  * ✅ Categorização
  */
-export default function RespostasRapidas({ onSelecionarResposta, contextoConversa }) {
+export default function RespostasRapidas({ onSelecionarResposta, contextoConversa, disabled = false }) {
   const [busca, setBusca] = useState('');
   
   const respostasPadrao = [
@@ -76,13 +76,10 @@ export default function RespostasRapidas({ onSelecionarResposta, contextoConvers
     r.categoria.toLowerCase().includes(busca.toLowerCase())
   );
 
-  const substituirVariaveis = (texto, variaveis) => {
-    let resultado = texto;
-    variaveis.forEach(v => {
-      const valor = contextoConversa?.[v] || `[${v}]`;
-      resultado = resultado.replace(`{{${v}}}`, valor);
-    });
-    return resultado;
+  const temValor = (variavel) => {
+    const valor = contextoConversa?.[variavel];
+    return (typeof valor === 'string' && valor.trim() !== '') ||
+      (typeof valor === 'number' && Number.isFinite(valor));
   };
 
   return (
@@ -105,27 +102,36 @@ export default function RespostasRapidas({ onSelecionarResposta, contextoConvers
       />
 
       <div className="space-y-2 max-h-[400px] overflow-y-auto">
-        {respostasFiltradas.map((resposta, idx) => (
-          <motion.button
-            key={idx}
-            whileHover={{ scale: 1.02 }}
-            whileTap={{ scale: 0.98 }}
-            onClick={() => onSelecionarResposta(substituirVariaveis(resposta.texto, resposta.variaveis))}
-            className="w-full text-left p-3 border-2 border-slate-200 hover:border-blue-500 hover:bg-blue-50 rounded-lg transition-all"
-          >
-            <div className="flex items-center gap-2 mb-1">
-              <Badge className="text-xs bg-blue-600">{resposta.categoria}</Badge>
-              {resposta.variaveis.length > 0 && (
-                <Badge variant="outline" className="text-xs">
-                  {resposta.variaveis.length} variável(is)
-                </Badge>
-              )}
-            </div>
-            <p className="text-sm text-slate-700 line-clamp-2">
-              {resposta.texto}
-            </p>
-          </motion.button>
-        ))}
+        {respostasFiltradas.length === 0 && <p role="status">Nenhuma resposta encontrada.</p>}
+        {respostasFiltradas.map((resposta) => {
+          const faltamDados = resposta.variaveis.some((variavel) => !temValor(variavel));
+          return (
+            <motion.button
+              key={resposta.categoria}
+              type="button"
+              disabled={disabled || faltamDados}
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              onClick={() => {
+                if (disabled || faltamDados) return;
+                onSelecionarResposta(resposta.texto.replace(/{{(\w+)}}/g, (_, variavel) => String(contextoConversa[variavel])));
+              }}
+              className="w-full text-left p-3 border-2 border-slate-200 hover:border-blue-500 hover:bg-blue-50 rounded-lg transition-all disabled:opacity-60"
+            >
+              <div className="flex items-center gap-2 mb-1">
+                <Badge className="text-xs bg-blue-600">{resposta.categoria}</Badge>
+                {resposta.variaveis.length > 0 && (
+                  <Badge variant="outline" className="text-xs">
+                    {faltamDados ? 'Dados indisponíveis' : `${resposta.variaveis.length} variável(is)`}
+                  </Badge>
+                )}
+              </div>
+              <p className="text-sm text-slate-700 line-clamp-2">
+                {resposta.texto}
+              </p>
+            </motion.button>
+          );
+        })}
       </div>
     </div>
   );

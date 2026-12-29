@@ -1289,20 +1289,7 @@ export default function HubAtendimento() {
                       setMensagemAtendente(texto);
                       setPainelLateralConteudo('info');
                     }}
-                    contextoConversa={{
-                      pedido: conversaSelecionada.pedido_gerado_id || 'PED-XXX',
-                      status: 'Em Processamento',
-                      data_entrega: 'DD/MM/AAAA',
-                      endereco: 'Endereço do cliente',
-                      link: '#',
-                      linha_digitavel: 'XXXXX.XXXXX',
-                      vencimento: 'DD/MM/AAAA',
-                      quantidade: '3',
-                      valor_total: 'R$ 5.000,00',
-                      valor: 'R$ 5.000,00',
-                      prazo: '5',
-                      forma_pagamento: 'Boleto'
-                    }}
+                    disabled={atendimentoBloqueado || enviarMensagemMutation.isPending}
                   /></Suspense>
                 )}
 
