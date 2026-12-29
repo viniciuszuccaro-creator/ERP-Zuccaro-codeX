@@ -78,6 +78,17 @@ export default function GestaoAcessosIndex() {
     retry: false,
   });
 
+  const vinculosDisponiveis = podeConsultarVinculos && vinculos.data
+    && (vinculos.isSuccess || vinculos.isFetchNextPageError);
+  const erroConsultaVinculos = podeConsultarVinculos && vinculos.isError && !vinculos.isFetchNextPageError && (
+    <div className="flex flex-wrap items-center gap-3">
+      <p role="alert">Não foi possível consultar os vínculos neste contexto.</p>
+      <Button variant="outline" disabled={vinculos.isFetching} onClick={() => void vinculos.refetch()}>
+        Tentar novamente
+      </Button>
+    </div>
+  );
+
   const resumoVinculos = vinculos.data?.pages[0]?.meta.summary;
   const atividadeVinculos = vinculos.data?.pages[0]?.meta.activity;
   const revisaoAcessos = buildAccessReviewFindings(resumoVinculos, atividadeVinculos);
@@ -323,15 +334,8 @@ export default function GestaoAcessosIndex() {
                 <h3 className="font-semibold">Vínculos de acesso</h3>
                 {!podeConsultarVinculos && <p>Selecione um contexto com sessão ativa.</p>}
                 {podeConsultarVinculos && vinculos.isLoading && <p role="status">Carregando vínculos…</p>}
-                {podeConsultarVinculos && vinculos.isError && !vinculos.isFetchNextPageError && (
-                  <div className="flex flex-wrap items-center gap-3">
-                    <p role="alert">Não foi possível consultar os vínculos neste contexto.</p>
-                    <Button variant="outline" disabled={vinculos.isFetching} onClick={() => void vinculos.refetch()}>
-                      Tentar novamente
-                    </Button>
-                  </div>
-                )}
-                {podeConsultarVinculos && vinculos.data && (vinculos.isSuccess || vinculos.isFetchNextPageError) && (
+                {erroConsultaVinculos}
+                {vinculosDisponiveis && (
                   <>
                     {resumoVinculos && (
                       <p className="text-sm text-slate-600">
@@ -401,10 +405,8 @@ export default function GestaoAcessosIndex() {
                 <h3 className="font-semibold">Resumo de vínculos de acesso</h3>
                 {!podeConsultarVinculos && <p>Selecione um contexto com sessão ativa.</p>}
                 {podeConsultarVinculos && vinculos.isLoading && <p role="status">Carregando resumo…</p>}
-                {podeConsultarVinculos && vinculos.isError && (
-                  <p role="alert">Não foi possível consultar o resumo neste contexto.</p>
-                )}
-                {podeConsultarVinculos && vinculos.isSuccess && (resumoVinculos ? (
+                {erroConsultaVinculos}
+                {vinculosDisponiveis && (resumoVinculos ? (
                   <dl className="grid max-w-sm grid-cols-2 gap-3 rounded-lg border p-3">
                     <div><dt>Ativos</dt><dd className="font-semibold">{resumoVinculos.ativos}</dd></div>
                     <div><dt>Inativos</dt><dd className="font-semibold">{resumoVinculos.inativos}</dd></div>
@@ -416,7 +418,7 @@ export default function GestaoAcessosIndex() {
                     )}
                   </dl>
                 ) : <p role="status">Resumo indisponível neste servidor.</p>)}
-                {podeConsultarVinculos && vinculos.isSuccess && atividadeVinculos && (
+                {vinculosDisponiveis && atividadeVinculos && (
                   <section className="space-y-2">
                     <h4 className="font-medium">Alterações auditadas nos últimos {atividadeVinculos.days} dias</h4>
                     <dl className="grid max-w-sm grid-cols-2 gap-3 rounded-lg border p-3">
@@ -431,7 +433,7 @@ export default function GestaoAcessosIndex() {
                     </dl>
                   </section>
                 )}
-                {podeConsultarVinculos && vinculos.isSuccess && revisaoAcessos.length > 0 && (
+                {vinculosDisponiveis && revisaoAcessos.length > 0 && (
                   <section className="space-y-2">
                     <h4 className="font-medium">Pontos para revisão de acesso</h4>
                     <ul className="space-y-2">
@@ -444,7 +446,7 @@ export default function GestaoAcessosIndex() {
                     </ul>
                   </section>
                 )}
-                {podeExplicarAcessos && vinculos.isSuccess && (
+                {podeExplicarAcessos && vinculosDisponiveis && (
                   <AccessReviewExplanation key={JSON.stringify([groupId, empresaId, actorId])}
                     groupId={groupId} empresaId={empresaId} actorId={actorId} />
                 )}
