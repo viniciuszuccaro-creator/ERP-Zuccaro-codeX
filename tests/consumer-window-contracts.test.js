@@ -12,8 +12,8 @@ import {consumerWindowPresentationRemainder,consumerWindowHunks,consumerWindowRe
 
 const read=file=>fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n');
 const hashes={
- 'src/components/sistema/ConfigCenter.jsx':'3ddfab5dc8b0e278750073b99196d82b9b824664294503fa9b29a224b4f8f17f',
- 'src/components/administracao-sistema/configuracoes-gerais/IAPanel.jsx':'6fbf7e601792a4200599b7a87cc2f456a7abc49cc085ac9586c275f162358e57',
+ 'src/components/sistema/ConfigCenter.jsx':'cd2c7836440164434ad5d8c325907dc177ce51cda3d308cdefd1779531941d45',
+ 'src/components/administracao-sistema/configuracoes-gerais/IAPanel.jsx':'57862b5edd396dc889aba28d80aed5bb487e22d3be62704c85a30c33fb4fafcb',
  'src/components/governanca/PainelGovernanca.jsx':'441e26b4be0430503b0021f4805be396028ec5ae3e409c8ff43a8efbbda678b0',
  'src/components/integracoes/TesteGoogleMaps.jsx':'f1724c7be971b0051efdf10330c155a827c28a4fd7eb3fb5afebecd1e3ceb0d6',
  'src/components/financeiro/contas-receber/TabelaReceber.jsx':'08ed6638cff8e41c858ffea4dec28ede0c4d6e0dbbb40a42252636556afee4a3',
@@ -31,8 +31,8 @@ function load(file,dependencies={},globals={},source=read(file)){
 const reviewedPresentation = {
   "src/components/sistema/ConfigCenter.jsx": [
     [
-      "      <Tabs defaultValue=\"seguranca\" className=\"w-full space-y-4\">\n        <TabsList className=\"bg-white border\" aria-label=\"Abas do centro de configuração\">\n          <TabsTrigger value=\"seguranca\"><Key className=\"w-4 h-4 mr-2\" />Segurança</TabsTrigger>",
-      "      <Tabs defaultValue=\"seguranca\" className=\"w-full space-y-4\">\n        <TabsList className=\"bg-white border\">\n          <TabsTrigger value=\"seguranca\"><Key className=\"w-4 h-4 mr-2\" />Segurança</TabsTrigger>",
+      "      {isSuccess && <Tabs defaultValue=\"seguranca\" className=\"w-full space-y-4\">\n        <TabsList className=\"bg-white border\" aria-label=\"Abas do centro de configuração\">\n          <TabsTrigger value=\"seguranca\"><Key className=\"w-4 h-4 mr-2\" />Segurança</TabsTrigger>",
+      "      {isSuccess && <Tabs defaultValue=\"seguranca\" className=\"w-full space-y-4\">\n        <TabsList className=\"bg-white border\">\n          <TabsTrigger value=\"seguranca\"><Key className=\"w-4 h-4 mr-2\" />Segurança</TabsTrigger>",
     ],
   ],
   "src/components/governanca/PainelGovernanca.jsx": [
@@ -198,6 +198,7 @@ function componentHarness(file,context={},before=false){
   '@/components/lib/usePermissions':()=>({hasPermission:()=>false,isAdmin:()=>false}),
   '@/components/lib/UserContext':{useUser:()=>({user:null})},'@/components/ui/use-toast':{useToast:()=>({toast:noop})},
   '@/components/lib/useToggleConfig':{loadScopedConfiguracaoSistema:noop,useToggleConfig:()=>({saving:false,handleToggle:noop,getToggleValue:()=>false})},
+  '@/components/lib/configPersistPolicy.js':{selectScopedConfigRecord:noop},
   'lucide-react':stubModule,'@/components/sistema/ToggleRow':'SyntheticToggle','@/components/ProtectedAction':stubModule,
   '../EstagiosRecebimentoWidget':'SyntheticEstagios','@/components/ui/erp/DataTable':'SyntheticTable'};
  for(const module of ['card','badge','tabs','table','button','input','label','alert','checkbox'])dependencies['@/components/ui/'+module]=stubModule;
@@ -291,4 +292,17 @@ test('portal document context rejects a changed session before fetching the link
    entities: {Cliente: {filter: () => assert.fail('Should not query a changed session')}},
   });
  await assert.rejects(resolve, /Sessão do portal alterada/);
+});
+
+test('ConfigCenter keeps group configuration separate from the previously selected company', () => {
+  const { component, queries } = componentHarness('src/components/sistema/ConfigCenter.jsx', {
+    estaNoGrupo: true,
+    grupoAtual: { id: 'grupo' },
+    empresaAtual: { id: 'empresa-anterior', group_id: 'grupo' },
+  });
+  component({ empresaId: 'empresa-anterior' });
+  assert.deepEqual(JSON.parse(JSON.stringify(queries.map(query => query.queryKey))), [
+    ['config-center-v2', 'sem', 'grupo'],
+    ['configs-ia-geral', 'sem', 'grupo'],
+  ]);
 });

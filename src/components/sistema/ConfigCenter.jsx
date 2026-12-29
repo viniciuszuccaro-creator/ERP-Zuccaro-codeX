@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Settings, Sparkles, Cloud, Key, CheckCircle } from 'lucide-react';
 import { loadScopedConfiguracaoSistema, useToggleConfig } from '@/components/lib/useToggleConfig';
+import { selectScopedConfigRecord } from '@/components/lib/configPersistPolicy.js';
 import ToggleRow from '@/components/sistema/ToggleRow';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useContextoVisual } from '@/components/lib/useContextoVisual';
@@ -16,21 +17,21 @@ import { useContextoVisual } from '@/components/lib/useContextoVisual';
 /** @param {{empresaId?: string}} props */
 export default function ConfigCenter({ empresaId: empresaIdProp }) {
   const queryClient = useQueryClient();
-  const { empresaAtual, grupoAtual, filterInContext } = useContextoVisual();
-  const eId = empresaIdProp || empresaAtual?.id;
+  const { empresaAtual, grupoAtual, estaNoGrupo, filterInContext } = useContextoVisual();
+  const eId = estaNoGrupo ? null : empresaIdProp || empresaAtual?.id;
   const gId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || (() => {
     try { return localStorage.getItem('group_atual_id'); } catch { return null; }
   })();
-  const canLoad = Boolean(eId || gId);
+  const canLoad = Boolean(gId && (estaNoGrupo || eId));
 
   const queryKey = ['config-center-v2', eId ?? 'sem', gId ?? 'sem'];
   const { saving, handleToggle, getToggleValue } = useToggleConfig(eId, gId, queryKey);
 
   // Carrega configs diretamente por escopo para manter heranca grupo/empresa apos refresh.
-  const { data: configs = [], refetch, isFetching } = useQuery({
+  const { data: configs = [], refetch, isFetching, isSuccess, isError } = useQuery({
     queryKey,
     queryFn: async () => {
-      return loadScopedConfiguracaoSistema({ empresaId: eId, grupoId: gId, limit: 200 });
+      return loadScopedConfiguracaoSistema({ empresaId: eId, grupoId: gId, limit: 200, exigirConsultaCompleta: true });
     },
     enabled: canLoad,
     staleTime: 0,
@@ -45,16 +46,7 @@ export default function ConfigCenter({ empresaId: empresaIdProp }) {
     enabled: canLoad,
   });
 
-  const getConfig = (chave) => {
-    const list = (configs || []).filter(c => c.chave === chave);
-    if (!list.length) return null;
-    if (eId && gId) { const x = list.find(c => c.empresa_id === eId && c.group_id === gId); if (x) return x; }
-    if (eId) { const x = list.find(c => c.empresa_id === eId); if (x) return x; }
-    if (gId) { const x = list.find(c => c.group_id === gId); if (x) return x; }
-    return list[0];
-  };
-
-
+  const getConfig = (chave) => selectScopedConfigRecord(configs, chave, { empresaId: eId, grupoId: gId });
 
   if (!canLoad) {
     return (
@@ -68,7 +60,7 @@ export default function ConfigCenter({ empresaId: empresaIdProp }) {
     if (!acc[c.modulo]) acc[c.modulo] = [];
     acc[c.modulo].push(c);
     return acc;
-  }, {});
+  }, Object.create(null));
 
   return (
     <div className="w-full h-full space-y-6 overflow-auto" data-context-required="true" data-permission="Sistema.Configuracoes.visualizar">
@@ -88,7 +80,9 @@ export default function ConfigCenter({ empresaId: empresaIdProp }) {
         </Button>
       </div>
 
-      <Tabs defaultValue="seguranca" className="w-full space-y-4">
+      {isError && <p role="alert">Não foi possível carregar os parâmetros. Use Atualizar para tentar novamente.</p>}
+      {!isSuccess && !isError && <p role="status">Carregando parâmetros…</p>}
+      {isSuccess && <Tabs defaultValue="seguranca" className="w-full space-y-4">
         <TabsList className="bg-white border" aria-label="Abas do centro de configuração">
           <TabsTrigger value="seguranca"><Key className="w-4 h-4 mr-2" />Segurança</TabsTrigger>
           <TabsTrigger value="ia"><Sparkles className="w-4 h-4 mr-2" />Inteligência Artificial</TabsTrigger>
@@ -174,7 +168,7 @@ export default function ConfigCenter({ empresaId: empresaIdProp }) {
             </CardContent>
           </Card>
         </TabsContent>
-      </Tabs>
+      </Tabs>}
     </div>
   );
 }
