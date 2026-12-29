@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { base44, isHttpBackendMode } from "@/api/base44Client";
 import { readErpHttpSession } from "@/api/erpHttpSession";
 import { useQuery } from "@tanstack/react-query";
@@ -36,6 +36,8 @@ export default function EmpresaSwitcher() {
 
   const [open, setOpen] = useState(false);
   const [termo, setTermo] = useState("");
+  const trocaEmCurso = useRef(false);
+  const trocando = trocarParaGrupo.isPending || trocarParaEmpresa.isPending;
 
   // Buscar grupos disponíveis para o usuário (somente vínculos; sem listagem global)
   const { data: gruposDisponiveis = [] } = useQuery({
@@ -127,21 +129,27 @@ export default function EmpresaSwitcher() {
     );
   }
 
-  const handleSelecaoContexto = (value) => {
-    const [tipo, id] = value.split(':');
-    
-    if (tipo === 'grupo') {
-      trocarParaGrupo.mutate(id);
-    } else if (tipo === 'empresa') {
-      trocarParaEmpresa.mutate(id);
-    }
-    
-    setOpen(false);
-  };
-
-  const valorAtual = contexto === 'grupo' 
-    ? `grupo:${grupoAtual?.id}` 
+  const valorAtual = contexto === 'grupo'
+    ? `grupo:${grupoAtual?.id}`
     : `empresa:${empresaAtual?.id}`;
+
+  const handleSelecaoContexto = async (value) => {
+    if (trocaEmCurso.current || value === valorAtual) return;
+    const [tipo, id] = value.split(':');
+    if (!id || (tipo !== 'grupo' && tipo !== 'empresa')) return;
+
+    const mutation = tipo === 'grupo' ? trocarParaGrupo : trocarParaEmpresa;
+    trocaEmCurso.current = true;
+    setOpen(false);
+    try {
+      await mutation.mutateAsync(id);
+      setTermo('');
+    } catch {
+      // A mutação já apresenta o erro e o valor continua vindo do contexto ativo.
+    } finally {
+      trocaEmCurso.current = false;
+    }
+  };
 
   const nomeAtual = contexto === 'grupo'
     ? grupoAtual?.nome_do_grupo
@@ -149,11 +157,12 @@ export default function EmpresaSwitcher() {
 
   return (
     <div className="relative">
-      <Select value={valorAtual} onValueChange={handleSelecaoContexto} open={open} onOpenChange={setOpen}>
+      <Select disabled={trocando} value={valorAtual} onValueChange={handleSelecaoContexto} open={open} onOpenChange={setOpen}>
         <SelectTrigger
           className="w-64 md:w-72 lg:w-[280px] bg-white border-slate-300 hover:bg-slate-50 transition-colors"
           data-action="empresa-switcher"
           aria-label="Seletor de grupo ou empresa"
+          aria-busy={trocando}
         >
           <div className="flex items-center gap-2 w-full pointer-events-none">
             {contexto === 'grupo' ? (
@@ -166,7 +175,7 @@ export default function EmpresaSwitcher() {
                 {contexto === 'grupo' ? 'Grupo Corporativo' : 'Empresa operacional'}
               </span>
               <span className="text-sm font-medium text-slate-900 truncate w-full">
-                {nomeAtual || '—'}
+                {trocando ? 'Alterando contexto…' : nomeAtual || '—'}
               </span>
             </div>
             <ChevronDown className="w-4 h-4 text-slate-400" aria-hidden />

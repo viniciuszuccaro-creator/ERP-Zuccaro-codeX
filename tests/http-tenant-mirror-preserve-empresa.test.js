@@ -153,7 +153,8 @@ test('EmpresaSwitcher renderiza o nome do Grupo sem prefixo e preserva IDs', asy
       ] };
       globalThis.__switcherRender = { user: { id: 'actor' }, contexto: 'grupo',
         grupoAtual: { id: 'same-group-id', nome_do_grupo: name }, empresasDoGrupo: [],
-        podeOperarEmGrupo: true, isLoading: false };
+        podeOperarEmGrupo: true, isLoading: false,
+        trocarParaGrupo: { isPending: false }, trocarParaEmpresa: { isPending: false } };
       const html = renderToStaticMarkup(React.createElement(module.exports.default));
       assert.equal(html.split(name).length - 1, 2, 'nome original no seletor e na opcao');
       assert.doesNotMatch(html, /Grupo ·/);

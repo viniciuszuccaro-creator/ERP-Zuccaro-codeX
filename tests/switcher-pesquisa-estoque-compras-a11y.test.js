@@ -128,3 +128,40 @@ test('PesquisaUniversal does not list records when normalization leaves an empty
   assert.equal(reads, 0);
   assert.deepEqual(updates, [[2, false]]);
 });
+
+test('EmpresaSwitcher serializes context changes and unlocks after a failure', async () => {
+  const { default: ts } = await import('typescript');
+  const source = readFileSync('src/components/EmpresaSwitcher.jsx', 'utf8');
+  const ast = ts.createSourceFile('EmpresaSwitcher.jsx', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.JSX);
+  let handler;
+  function visit(node) {
+    if (ts.isVariableDeclaration(node) && node.name.getText(ast) === 'handleSelecaoContexto') {
+      handler = node.initializer.getText(ast);
+    }
+    ts.forEachChild(node, visit);
+  }
+  visit(ast);
+  assert.ok(handler);
+  const calls = [];
+  let fail;
+  const pending = new Promise((_, reject) => { fail = reject; });
+  const deps = {
+    trocaEmCurso: { current: false },
+    valorAtual: 'empresa:a',
+    trocarParaEmpresa: { mutateAsync: id => { calls.push(['empresa', id]); return pending; } },
+    trocarParaGrupo: { mutateAsync: async id => { calls.push(['grupo', id]); } },
+    setOpen: () => {},
+    setTermo: value => calls.push(['busca', value]),
+  };
+  const select = new Function(...Object.keys(deps), `return (${handler});`)(...Object.values(deps));
+  const first = select('empresa:b');
+  await select('grupo:c');
+  assert.deepEqual(calls, [['empresa', 'b']]);
+  fail(new Error('falha sintética'));
+  await first;
+  await select('empresa:a');
+  await select('grupo:');
+  await select('grupo:c');
+  assert.deepEqual(calls, [['empresa', 'b'], ['grupo', 'c'], ['busca', '']]);
+  assert.equal(deps.trocaEmCurso.current, false);
+});
