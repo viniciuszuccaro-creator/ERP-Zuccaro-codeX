@@ -36,8 +36,10 @@ export default function PerfilFormModal({
       return;
     }
     setFormPerfil((prev) => {
-      const novasPerms = { ...prev.permissoes };
-      if (!novasPerms[modulo]) novasPerms[modulo] = {};
+      const novasPerms = {
+        ...prev.permissoes,
+        [modulo]: { ...prev.permissoes?.[modulo] },
+      };
       if (!novasPerms[modulo][secao]) novasPerms[modulo][secao] = [];
       const idx = novasPerms[modulo][secao].indexOf(acao);
       novasPerms[modulo][secao] =
@@ -54,8 +56,10 @@ export default function PerfilFormModal({
       return;
     }
     setFormPerfil((prev) => {
-      const novasPerms = { ...prev.permissoes };
-      if (!novasPerms[modulo]) novasPerms[modulo] = {};
+      const novasPerms = {
+        ...prev.permissoes,
+        [modulo]: { ...prev.permissoes?.[modulo] },
+      };
       const todasAcoes = ACOES.map((a) => a.id);
       const temTodas = todasAcoes.every((a) =>
         novasPerms[modulo][secao]?.includes(a)
