@@ -1,3 +1,4 @@
+import { detectSodConflicts } from "../base44/functions/_lib/security/sodRules/entry.ts";
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
@@ -161,4 +162,19 @@ test('AuditLog mutations remain immutable even with wildcard permission', () => 
   assert.equal(result.data.reason, 'audit-log-immutable');
   assert.equal(evaluated, false);
   assert.deepEqual(audits, [['AuditLog', 'excluir', null]]);
+});
+
+
+test("SoD checks nested and inherited permissions using the guard rules", () => {
+  const permissions = {
+    "*": { gerais: ["aprovar"] },
+    Financeiro: { contas: { pagar: ["criar"] } },
+    Compras: ["editar"],
+    Fiscal: { documentos: ["visualizar"] },
+  };
+  const { conflitos } = detectSodConflicts(permissions);
+  assert.deepEqual(conflitos.map(({ tipo_conflito }) => tipo_conflito), [
+    "Financeiro:aprovar+criar",
+    "Compras:aprovar+editar",
+  ]);
 });

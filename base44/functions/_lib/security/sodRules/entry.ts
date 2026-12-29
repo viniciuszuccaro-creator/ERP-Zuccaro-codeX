@@ -1,3 +1,5 @@
+import { resolveGuardPermission } from "../entityGuardPolicy/entry.ts";
+
 // Regras e detecção de Segregação de Funções (SoD)
 
 const regras = [
@@ -16,14 +18,13 @@ export function detectSodConflicts(permissoes) {
   let severidadeMax = null;
 
   for (const regra of regras) {
-    const mod = permissoes?.[regra.modulo];
-    if (!mod) continue;
-    const secoes = Object.values(mod || {});
-    const acoesPresentes = new Set();
-    for (const lista of secoes) {
-      if (Array.isArray(lista)) for (const ac of lista) acoesPresentes.add(String(ac));
-    }
-    if (regra.conflito.every((ac) => acoesPresentes.has(ac))) {
+    const hasConflict = regra.conflito.every((action) => resolveGuardPermission({
+      permissions: permissoes,
+      moduleName: regra.modulo,
+      section: undefined,
+      action,
+    }));
+    if (hasConflict) {
       conflitos.push({
         tipo_conflito: `${regra.modulo}:${regra.conflito.join('+')}`,
         descricao: regra.descricao,
