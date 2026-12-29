@@ -114,7 +114,6 @@ export default function IAGovernancaCompliance() {
     return () => { cicloGravacao.current = null; };
   }, [scopeKey, podeConsultar, podeExecutar]);
 
-
   const analisarGovernancaMutation = useMutation({
     mutationFn: async () => {
       assertIaUiContext({ groupId, empresaId, scopeType });
@@ -127,9 +126,19 @@ export default function IAGovernancaCompliance() {
         });
         throw new Error('Sem permissão para executar análise de governança.');
       }
+      const cicloInicial = cicloGravacao.current;
+      if (!cicloInicial) throw new Error('O contexto da análise mudou.');
+      setResultadoAnalise(null);
       setAnalisando(true);
 
       const sugestao = buildSodConflictSuggestions({ perfis, usuarios });
+      const resumo = {
+        perfis_analisados: sugestao.perfis_analisados,
+        usuarios_analisados: sugestao.usuarios_analisados,
+        total_conflitos: sugestao.total_conflitos,
+        perfis_com_conflitos: sugestao.sugestoes_perfis.length,
+        usuarios_com_alertas: sugestao.alertas_usuarios.length,
+      };
 
       await createInContext('LogsIA', stampIaLogSugestao({
         tipo_ia: 'IA_Governanca',
@@ -138,15 +147,17 @@ export default function IAGovernancaCompliance() {
         acao_sugerida: `Análise SoD: ${sugestao.total_conflitos} conflito(s) sugeridos (sem gravação automática)`,
         ...scope,
         dados_entrada: { perfis: perfis.length, usuarios: usuarios.length },
-        dados_saida: sugestao,
+        dados_saida: resumo,
       }));
 
+      if (cicloGravacao.current !== cicloInicial) throw new Error('O contexto da análise mudou.');
       await auditarIA({
         acao: 'Análise IA Governança',
         descricao: 'Análise de governança gerou sugestões sem alterar PerfilAcesso.',
-        dadosNovos: { ...sugestao, ...scope }
+        dadosNovos: resumo
       });
 
+      if (cicloGravacao.current !== cicloInicial) throw new Error('O contexto da análise mudou.');
       setAnalisando(false);
       return {
         ...sugestao,
@@ -202,9 +213,9 @@ export default function IAGovernancaCompliance() {
           contexto_execucao: 'Sistema',
           entidade_relacionada: 'PerfilAcesso',
           entidade_id: item.perfil_id,
-          acao_sugerida: `Conflitos SoD gravados no perfil "${item.nome_perfil}" após confirmação`,
+          acao_sugerida: "Conflitos SoD gravados no perfil após confirmação",
           ...scope,
-          dados_saida: { conflitos: item.conflitos },
+          dados_saida: { total_conflitos: item.conflitos.length },
         }));
       }
       conferirContexto();
