@@ -187,19 +187,22 @@ test('troca real distingue falha de sessao e descarta contexto antigo, inclusive
       switchErpHttpSessionEmpresa: ({ empresaId }) => selected.push(empresaId) },
   }, { window: { addEventListener: (_, fn) => listeners.add(fn), removeEventListener: (_, fn) => listeners.delete(fn) } });
   hooks.useContextoGrupoEmpresa();
-  const mutation = mutations[1];
-  result = null;
-  await assert.rejects(mutation.mutationFn(EMPRESA_A), /revalidar a sessao/);
-  assert.equal(listeners.size, 0);
-  for (const change of ['actorId', 'groupId', 'token', 'empresaId', 'roundtrip']) {
-    active = initial; result = initial; deferred = true;
-    const pending = mutation.mutationFn(EMPRESA_A);
-    if (change === 'roundtrip') { listeners.forEach(fn => fn()); active = { ...initial }; }
-    else active = { ...initial, [change]: 'changed' };
-    release(initial);
-    await assert.rejects(pending, /Contexto alterado/);
+  for (const [mutation, target] of [[mutations[0], GROUP], [mutations[1], EMPRESA_A]]) {
+    deferred = false;
+    result = null;
+    await assert.rejects(mutation.mutationFn(target), /revalidar a sessao/);
     assert.equal(listeners.size, 0);
+    for (const change of ['actorId', 'groupId', 'token', 'empresaId', 'roundtrip']) {
+      active = initial; result = initial; deferred = true;
+      const pending = mutation.mutationFn(target);
+      if (change === 'roundtrip') { listeners.forEach(fn => fn()); active = { ...initial }; }
+      else active = { ...initial, [change]: 'changed' };
+      release(initial);
+      await assert.rejects(pending, /Contexto alterado/);
+      assert.equal(listeners.size, 0);
+    }
   }
+  const mutation = mutations[1];
   deferred = false; active = initial;
   result = { ...initial, empresas: [] };
   await assert.rejects(mutation.mutationFn(EMPRESA_A), /nao consta/);
@@ -1081,6 +1084,24 @@ test('loginErpHttpSession persiste expires_in e monta admin/comum conforme role 
   }
 });
 
+test('login refuses profiles whose company is inactive or belongs to another group', async () => {
+  for (const empresa of [
+    { id: EMPRESA_A, group_id: GROUP, status: 'Inativa' },
+    { id: EMPRESA_A, group_id: EMPRESA_B, status: 'Ativa' },
+  ]) {
+    await assert.rejects(loginErpHttpSession({
+      email: 'operator@example.invalid',
+      password: 'fixture-password',
+      baseUrl: '',
+      fetchImpl: async () => Response.json({ data: {
+        access_token: 'fixture-token',
+        expires_in: 3600,
+        profiles: [{ id: ACTOR, group_id: GROUP, empresa_id: EMPRESA_A, empresas: [empresa] }],
+      } }),
+    }), /Login sem perfil ativo no ERP/);
+  }
+});
+
 test('login novo invalida carga antiga; tentativa substituída não persiste nem emite evento', async () => {
   const storage = memoryStorage();
   const originalStorage = globalThis.localStorage;
@@ -1227,6 +1248,19 @@ test('resolveRefreshEmpresaId: perfil de grupo só preserva preferência autoriz
   }), null);
 });
 
+test('refresh does not restore an explicitly inactive or foreign company', () => {
+  for (const empresa of [
+    { id: EMPRESA_B, group_id: GROUP, status: 'Inativa' },
+    { id: EMPRESA_B, group_id: EMPRESA_A, status: 'Ativa' },
+  ]) {
+    const profile = { group_id: GROUP, empresa_id: EMPRESA_B, empresas: [empresa] };
+    assert.equal(resolveRefreshEmpresaId({ profile, profiles: [profile], preferredEmpresaId: EMPRESA_B }), null);
+    assert.equal(resolveRefreshEmpresaId({
+      profile: { ...profile, empresa_id: null }, profiles: [profile], preferredEmpresaId: EMPRESA_B,
+    }), null);
+  }
+});
+
 test('refresh: reassociação A→B ignora empresa local revogada', async () => {
   const storage = memoryStorage();
   persistErpHttpSession({
@@ -1350,4 +1384,68 @@ test('revalidações simultâneas compartilham leitura sem guardar permissões p
   assert.equal(requests, 1);
   await refreshErpHttpSessionFromServer(options);
   assert.equal(requests, 2);
+});
+
+test('switch and refresh select a company-specific profile over a group profile', async () => {
+  const storage = memoryStorage();
+  const companyActor = '77777777-7777-4777-8777-777777777777';
+  const empresa = { id: EMPRESA_B, group_id: GROUP, razao_social: 'B', status: 'Ativa' };
+  const groupProfile = { id: ACTOR, group_id: GROUP, empresa_id: null, role: 'admin', empresas: [empresa] };
+  const companyProfile = { id: companyActor, group_id: GROUP, empresa_id: EMPRESA_B,
+    role: 'user', empresas: [empresa], permissoes: { CRM: { interacoes: ['visualizar'] } } };
+  const profiles = [groupProfile, companyProfile];
+  const persistGroup = () => persistErpHttpSession({
+    accessToken: 'fixture-identity', groupId: GROUP, empresaId: EMPRESA_B,
+    actorId: ACTOR, role: 'admin', empresas: [empresa], storage,
+  });
+
+  persistGroup();
+  assert.throws(() => switchErpHttpSessionEmpresa({
+    empresaId: EMPRESA_B, profiles: [...profiles, { ...companyProfile, id: EMPRESA_A }], storage,
+  }), /mais de um perfil/);
+  for (const unavailable of [{ ...empresa, status: 'Inativa' }, { ...empresa, group_id: EMPRESA_A }]) {
+    assert.throws(() => switchErpHttpSessionEmpresa({
+      empresaId: EMPRESA_B, profiles: [groupProfile, { ...companyProfile, empresas: [unavailable] }], storage,
+    }), /não autorizada/);
+    assert.equal(readErpHttpSession(storage).actorId, ACTOR);
+  }
+  const switched = switchErpHttpSessionEmpresa({ empresaId: EMPRESA_B, profiles, storage });
+  assert.equal(switched.actorId, companyActor);
+  assert.equal(switched.role, 'user');
+  assert.equal(switched.profileEmpresaId, EMPRESA_B);
+
+  persistGroup();
+  const refreshed = await refreshErpHttpSessionFromServer({
+    storage, baseUrl: '', fetchImpl: async () => Response.json({ data: { profiles } }),
+  });
+  assert.equal(refreshed.actorId, companyActor);
+  assert.equal(refreshed.empresaId, EMPRESA_B);
+  assert.deepEqual(refreshed.permissoes, companyProfile.permissoes);
+
+  const empresaA = { ...empresa, id: EMPRESA_A, razao_social: 'A' };
+  const groupWithBoth = { ...groupProfile, empresas: [empresaA, empresa] };
+  const revalidatedProfiles = [groupWithBoth, companyProfile];
+  const companyUser = buildHttpSessionUser({ ...refreshed, profiles: revalidatedProfiles });
+  assert.equal(companyUser.pode_operar_em_grupo, true);
+  assert.deepEqual(companyUser.empresas_vinculadas.map(e => e.empresa_id), [EMPRESA_B]);
+  assert.deepEqual(companyUser.empresas_para_troca.map(e => e.id).sort(), [EMPRESA_A, EMPRESA_B].sort());
+  assert.throws(() => switchErpHttpSessionEmpresa({
+    empresaId: null, profiles: [companyProfile], storage,
+  }), /sem autorização/);
+  const backToGroup = switchErpHttpSessionEmpresa({ empresaId: null, profiles: revalidatedProfiles, storage });
+  assert.equal(backToGroup.actorId, ACTOR);
+  assert.equal(backToGroup.profileEmpresaId, null);
+  assert.equal(backToGroup.scopeType, 'grupo');
+  switchErpHttpSessionEmpresa({ empresaId: EMPRESA_B, profiles: revalidatedProfiles, storage });
+  const directToA = switchErpHttpSessionEmpresa({ empresaId: EMPRESA_A, profiles: revalidatedProfiles, storage });
+  assert.equal(directToA.actorId, ACTOR);
+  assert.equal(directToA.empresaId, EMPRESA_A);
+
+  const profileA = { ...companyProfile, id: ACTOR, empresa_id: EMPRESA_A, empresas: [empresaA] };
+  const verifiedUser = buildHttpSessionUser({
+    ...refreshed, actorId: ACTOR, empresaId: EMPRESA_A, profileEmpresaId: EMPRESA_A,
+    empresas: [empresaA], profiles: [profileA, companyProfile],
+  });
+  assert.deepEqual(verifiedUser.empresas_vinculadas.map(e => e.empresa_id), [EMPRESA_A]);
+  assert.deepEqual(verifiedUser.empresas_para_troca.map(e => e.id), [EMPRESA_A, EMPRESA_B]);
 });

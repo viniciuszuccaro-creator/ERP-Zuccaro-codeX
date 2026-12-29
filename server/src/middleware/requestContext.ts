@@ -84,19 +84,25 @@ export function createSupabaseAuthMiddleware({
     let profileId: string | undefined;
     let resolveAuthorizedPedidoEmpresas: (() => Promise<readonly string[]>) | undefined;
     try {
-      const lookup = (q: DbQueryExecutor) => q.query<{ id: string }>(
-        `SELECT p.id
+      const lookup = (q: DbQueryExecutor) => q.query<{ id: string; empresa_id: string | null }>(
+        `SELECT p.id, p.empresa_id
          FROM profiles p
          WHERE p.auth_user_id = $1 AND p.ativo = true AND p.group_id = $2
            AND (($3::uuid IS NULL AND p.empresa_id IS NULL)
              OR ($3::uuid IS NOT NULL AND (p.empresa_id IS NULL OR p.empresa_id = $3)
                AND EXISTS (SELECT 1 FROM empresas e WHERE e.id = $3 AND e.group_id = $2 AND e.status = 'Ativa')))
-         LIMIT 1`,
+         ORDER BY p.empresa_id NULLS LAST, p.id
+         LIMIT 2`,
         [id, groupId, empresaId || null],
       );
       if (requireAuthContext && !db.withAuthIdentity) throw new Error('AUTH_IDENTITY_CONTEXT_REQUIRED');
       const result = requireAuthContext ? await db.withAuthIdentity!(id, lookup) : await lookup(db);
-      profileId = result.rows[0]?.id;
+      const [selected, other] = result.rows;
+      if (selected && other && selected.empresa_id === other.empresa_id) {
+        next(new AppError(403, 'ACTOR_SCOPE_AMBIGUOUS', 'Multiple active profiles for this scope'));
+        return;
+      }
+      profileId = selected?.id;
       if (!empresaId && req.method === 'GET' && req.path === '/api/v1/pedidos'
         && req.query.incluir_resumo === 'true' && req.query.limit === '0'
         && requireAuthContext && db.withAuthIdentity) {
@@ -108,7 +114,7 @@ export function createSupabaseAuthMiddleware({
           try {
             return await db.withAuthIdentity!(id, async q => {
               const current = await lookup(q);
-              if (!boundProfile || current.rows[0]?.id !== boundProfile) {
+              if (!boundProfile || current.rows.length !== 1 || current.rows[0]?.id !== boundProfile) {
                 throw new AppError(403, 'ACTOR_SCOPE_DENIED', 'User is not authorized for this scope');
               }
               return (await loadEmpresasForProfile(q, { groupId }, null, true)).map(row => row.id);

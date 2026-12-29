@@ -191,6 +191,7 @@ async function loadActiveProfiles(
     for (let i = 0; i < mapped.length; i += 1) {
       const raw = result.rows.find((row) => row.id === mapped[i].id && row.group_id === mapped[i].groupId);
       const empresas = await loadEmpresasForProfile(db, mapped[i], raw?.empresa_id_raw ?? null);
+      if (raw?.empresa_id_raw && !empresas.some(empresa => empresa.id === raw.empresa_id_raw)) continue;
       enriched.push({ ...mapped[i], empresas });
     }
     return enriched;

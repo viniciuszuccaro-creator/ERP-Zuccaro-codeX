@@ -55,6 +55,10 @@ import { TenantCrudService } from './services/tenantCrudService.js';
 import { OrganizacionalService } from './services/organizacionalService.js';
 import type { A1VaultService } from './services/a1VaultService.js';
 import { createApiRouter } from './api/router.js';
+import { accessReviewPath, mountIaContextualRoutes } from './api/iaContextualRoutes.js';
+import { IaContextualService, type IaProvider } from './services/iaContextualService.js';
+import { readAccessMembershipOverview } from './services/accessMembershipOverview.js';
+import { mountAccessMembershipRoutes } from './api/accessMembershipRoutes.js';
 import { InMemoryTabelaPrecoRepository } from './repositories/inMemoryTabelaPrecoRepository.js';
 import { PostgresTabelaPrecoRepository } from './repositories/postgresTabelaPrecoRepository.js';
 import { InMemoryCondicaoPagamentoRepository } from './repositories/inMemoryCondicaoPagamentoRepository.js';
@@ -81,6 +85,7 @@ import type { ComercialAlcadaConfigPort } from './services/comercialCondicaoAvis
 import type { MalwareScanPort, StoragePort } from './services/storagePort.js';
 
 export type CreateAppOptions = {
+  accessReviewProvider?: Required<Pick<IaProvider, 'explainAccessReview'>>;
   a1VaultService?: Pick<A1VaultService, 'upload' | 'metadata' | 'revoke' | 'rotate'>;
   expedicaoPedidoPort?: ExpedicaoPedidoSideEffectPort;
   expedicaoEstoquePort?: ExpedicaoEstoquePort;
@@ -263,6 +268,12 @@ export function createApp(options: CreateAppOptions) {
     },
     credentials: true,
   }));
+  if (options.accessReviewProvider) {
+    app.post(accessReviewPath, (_req, res, next) => {
+      res.setHeader('Cache-Control', 'no-store');
+      next();
+    });
+  }
   app.use(express.json({ limit: config.bodyLimit }));
   app.use(rateLimit({
     windowMs: config.rateLimitWindowMs,
@@ -321,6 +332,18 @@ export function createApp(options: CreateAppOptions) {
   if (!useMemory && config.authMode === 'supabase_user' && options.tenantContextEnabled === true) mountLegacyClientReviewRead(app, db, rbacGuard);
   if (!useMemory && config.authMode === 'supabase_user' && options.tenantContextEnabled === true && options.pedidoFinanceiroEnabled === true) mountPedidoFinanceiroRoutes(app, db, rbacGuard);
   if (!useMemory && config.erpEnv === 'hml' && config.authMode === 'supabase_user' && options.tenantContextEnabled === true && options.supplierSettlementHistoryEnabled === true) mountSupplierSettlementHistoryRead(app, db, rbacGuard);
+  if (!useMemory && config.erpEnv === 'hml' && config.authMode === 'supabase_user' && options.tenantContextEnabled === true) {
+    mountAccessMembershipRoutes(app, db, rbacGuard, config.accessMembershipProvisioningEnabled === true);
+    if (options.accessReviewProvider) {
+      const service = new IaContextualService(auditRepo, tenantGuard, rbacGuard, options.accessReviewProvider,
+        ctx => db.withTransaction(async executor => {
+          await rbacGuard.assertAllowed(ctx, 'Sistema', ['Controle de Acesso'], 'visualizar', { allowGlobalWildcard: false, executor });
+          await rbacGuard.assertAllowed(ctx, 'IA', 'acessos_revisao', 'visualizar', { allowGlobalWildcard: false, executor });
+          return readAccessMembershipOverview(executor, ctx);
+        }, { readOnlySnapshot: true }));
+      mountIaContextualRoutes(app, service, true);
+    }
+  }
   app.use(notFoundHandler);
   app.use(createErrorHandler(config));
 

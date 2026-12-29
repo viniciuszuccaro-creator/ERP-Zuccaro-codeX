@@ -4,7 +4,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { setorRbacRemainder } from './helpers/setorRbacRemainder.js';
+import { accessManagementRemainder, setorRbacRemainder } from './helpers/setorRbacRemainder.js';
 import { fornecedorHttpRemainder } from './helpers/fornecedorHttpRemainder.js';
 
 const file = 'server/src/app.ts';
@@ -25,4 +25,12 @@ test('Setor peel rejects unrelated changes and malformed or repeated authorizati
     assert.throws(() => setorRbacRemainder(file, changed));
     assert.throws(() => fornecedorHttpRemainder(file, changed));
   }
+});
+
+test('access wiring projection rejects altered or repeated feature flags', () => {
+  const current = fs.readFileSync(file, 'utf8');
+  const flag = 'config.accessMembershipProvisioningEnabled === true';
+  assert.equal(current.split(flag).length, 2);
+  assert.throws(() => accessManagementRemainder(file, current.replace(flag, 'true')), /exact opt-in/);
+  assert.throws(() => accessManagementRemainder(file, current.replace(flag, flag + ' && ' + flag)), /exact opt-in/);
 });

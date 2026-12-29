@@ -49,3 +49,22 @@ test('other identical function payloads still share one in-flight request', asyn
   const first=invoke(module,'entityListSorted',payload,transport),second=invoke(module,'entityListSorted',payload,transport);
   assert.equal(pending.length,1);pending[0]('ok');assert.deepEqual(await Promise.all([first,second]),['ok','ok']);
 });
+
+test('Layout recreates the window provider only when the active operator or tenant scope changes', async () => {
+  const source = await readFile(new URL('../src/Layout.jsx', import.meta.url), 'utf8');
+  const expression = source.match(/const windowScope = (JSON\.stringify\(\[[\s\S]*?\]\));/)?.[1];
+  assert.ok(expression);
+  const key = new Function('user', 'contexto', 'grupoAtual', 'empresaAtual', `return ${expression};`);
+  const actor = { id: 'actor-a' };
+  const group = { id: 'group-a' };
+  const company = { id: 'company-a', group_id: 'group-a' };
+  const active = key(actor, 'empresa', group, company);
+  assert.equal(key({ ...actor, full_name: 'Novo nome' }, 'empresa', { ...group }, { ...company }), active);
+  assert.equal(key(actor, 'empresa', null, company), active);
+  assert.notEqual(key({ id: 'actor-b' }, 'empresa', group, company), active);
+  assert.notEqual(key(actor, 'empresa', { id: 'group-b' }, company), active);
+  assert.notEqual(key(actor, 'empresa', group, { ...company, id: 'company-b' }), active);
+  assert.notEqual(key(actor, 'grupo', group, null), active);
+  assert.notEqual(key(null, 'empresa', null, null), active);
+  assert.match(source, /<WindowProvider key=\{windowScope\}>\{content\}<\/WindowProvider>/);
+});

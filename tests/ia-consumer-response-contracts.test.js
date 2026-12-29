@@ -14,7 +14,7 @@ const entries = {
   quote: ['site/OrcamentoAutomaticoIA', 'bb5a5b347a1e9e0f1c621d187837daad06b2b3d1339641c9e282d4879e5f3c23', 'processarComIA'],
   price: ['cadastros/TabelaPrecoFormCompleto', 'c14257497523df4afd8d1450b3597fa0aeb31455435eca35b3c9c8b124b3a7c4', 'handleSugerirPrecosIA'],
   production: ['cadastros/ConversaoProducaoMassa', 'c9fd2adcd6ee64ad24bd200782e183db672ccb919f753f3823ff1bb6a016259f', 'analisarComIA'],
-  support: ['chatbot/SugestoesIA', 'f5cab4c605490d2a83b5f7acf5d9183869632fd906772d0d6eb0655c3833ab07', null],
+  support: ['chatbot/SugestoesIA', '0d6d300c5a9d76fa05f41f218b6ebdccc15af7e3c436b2749624294e641c3d3a', null],
 };
 const file = key => 'src/components/' + entries[key][0] + '.jsx';
 const read = key => fs.readFileSync(file(key), 'utf8').replace(/\r\n/g, '\n');
@@ -217,6 +217,10 @@ const reviewedPresentation = {
     ],
   ],
   support: [
+    [
+      "                <motion.button\n                  key={idx}\n                  type=\"button\"\n                  aria-label={`Copiar resposta sugerida: ${resp.texto}`}\n                  initial={{ opacity: 0, x: -10 }}\n                  animate={{ opacity: 1, x: 0 }}\n                  transition={{ delay: idx * 0.1 }}\n                  className=\"block min-h-11 w-full rounded-lg border bg-white p-2 text-left transition-colors hover:border-yellow-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-yellow-600\"\n                  data-action=\"SugestoesIA.copiarResposta\"\n                  data-permission=\"CRM.Atendimento.visualizar\"\n                  data-context-required=\"group-or-company\"\n                  onClick={() => copiarResposta(resp.texto)}\n                >\n                  <span className=\"flex items-start justify-between gap-2\">\n                    <span className=\"flex-1 text-xs text-slate-700\">{resp.texto}</span>\n                    <Copy className=\"h-4 w-4 shrink-0 text-slate-500\" aria-hidden=\"true\" />\n                  </span>\n                  <span className=\"mt-1 inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold capitalize\">\n                    {resp.tom}\n                  </span>\n                </motion.button>",
+      "                <motion.div\n                  key={idx}\n                  initial={{ opacity: 0, x: -10 }}\n                  animate={{ opacity: 1, x: 0 }}\n                  transition={{ delay: idx * 0.1 }}\n                  className=\"group p-2 bg-white rounded-lg border hover:border-yellow-400 transition-colors cursor-pointer\"\n                  data-action=\"SugestoesIA.copiarResposta\"\n                  data-permission=\"CRM.Atendimento.visualizar\"\n                  data-context-required=\"group-or-company\"\n                  onClick={() => copiarResposta(resp.texto)}\n                >\n                  <div className=\"flex items-start justify-between gap-2\">\n                    <p className=\"text-xs text-slate-700 flex-1\">{resp.texto}</p>\n                    <button className=\"opacity-0 group-hover:opacity-100 transition-opacity\" aria-label=\"Copiar\">\n                      <Copy className=\"w-3 h-3 text-slate-400\" />\n                    </button>\n                  </div>\n                  <Badge variant=\"outline\" className=\"text-xs mt-1 capitalize\">\n                    {resp.tom}\n                  </Badge>\n                </motion.div>",
+    ],
     [
       "- Sentimento detectado: ${sanitizePromptText(conversa.sentimento_geral || 'Neutro', 80)}\n- Intent principal: ${sanitizePromptText(conversa.intent_principal || 'não identificado', 120)}\n- Status: ${sanitizePromptText(conversa.status, 80)}",
       "- Sentimento detectado: ${sanitizePromptText(conversa.sentimento_geral || 'Neutro', 80)}\n- Intent principal: ${sanitizePromptText(conversa.intent_principal || 'nao identificado', 120)}\n- Status: ${sanitizePromptText(conversa.status, 80)}",

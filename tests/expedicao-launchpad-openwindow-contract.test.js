@@ -36,3 +36,43 @@ test('Expedicao launchpad: card clique → handleModuleClick → openWindow', as
   assert.match(hydrate, /preservedTenantContext/);
   assert.match(hydrate, /if \(allowedEntities\)/);
 });
+
+test('window callbacks close on success, preserve rejected saves and isolate each module', async () => {
+  const { default: ts } = await import('typescript');
+  const { runInNewContext } = await import('node:vm');
+  const source = await readFile(new URL('../src/components/lib/WindowRenderer.jsx', import.meta.url), 'utf8');
+  const { outputText } = ts.transpileModule(source, {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.React, esModuleInterop: true },
+  });
+
+  const closed = [];
+  const failure = new Error('synthetic save failure');
+  const rejected = Promise.reject(failure);
+  const successful = Promise.resolve('saved');
+  const windows = [
+    { id: 'failed', component: 'form', props: { onSubmit: () => rejected } },
+    { id: 'saved', component: 'form', props: { onSuccess: () => successful } },
+    { id: 'sync', component: 'form', props: { onSubmit: () => 'saved' } },
+  ];
+  const modules = {
+    react: { createElement: (type, props, children) => ({ type, props, children }) },
+    './WindowManager': { useWindowManager: () => ({ windows, closeWindow: id => closed.push(id) }) },
+    './WindowModal': 'modal',
+    './ErrorBoundary': 'boundary',
+    'framer-motion': { AnimatePresence: 'presence' },
+  };
+  const context = { exports: {}, Promise, require: name => modules[name] };
+  runInNewContext(outputText, context);
+  const rendered = context.exports.default();
+  assert.equal(rendered.children.length, 3);
+  assert.ok(rendered.children.every(modal => modal.children.type === 'boundary'));
+
+  const [failed, saved, sync] = Array.from(rendered.children, modal => modal.children.children.props);
+  assert.equal(failed.onSubmit(), rejected);
+  await assert.rejects(rejected, error => error === failure);
+  assert.deepEqual(closed, []);
+  assert.equal(saved.onSuccess(), successful);
+  await successful;
+  assert.equal(sync.onSubmit(), 'saved');
+  assert.deepEqual(closed, ['saved', 'sync']);
+});

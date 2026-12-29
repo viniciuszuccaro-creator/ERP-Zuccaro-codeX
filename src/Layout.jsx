@@ -1340,15 +1340,15 @@ function LayoutContent({ children, currentPageName }) {
     publico: itemsFiltrados.filter(item => item.group === "publico"),
   };
 
-  if (isMobilePage) {
-    return (
-      <>
-        <div className="w-full h-full min-h-screen">{children}</div>
-      </>
-    );
-  }
-
-  return (
+  const windowScope = JSON.stringify([
+    user?.id ?? null,
+    contexto,
+    grupoAtual?.id ?? empresaAtual?.group_id ?? empresaAtual?.grupo_id ?? null,
+    contexto === 'grupo' ? null : empresaAtual?.id ?? null,
+  ]);
+  const content = isMobilePage ? (
+    <div className="w-full h-full min-h-screen">{children}</div>
+  ) : (
     <AppLayoutShell
       currentPageName={currentPageName}
       moduleName={moduleName}
@@ -1371,6 +1371,8 @@ function LayoutContent({ children, currentPageName }) {
       {children}
     </AppLayoutShell>
   );
+
+  return <WindowProvider key={windowScope}>{content}</WindowProvider>;
 }
 
 
@@ -1378,13 +1380,11 @@ export default function Layout({ children, currentPageName }) {
   return (
     <QueryClientProvider client={queryClient}>
       <UserProvider>
-      <WindowProvider>
         <ZIndexGuard>
           <GlobalNetworkErrorHandler />
           <GlobalContextStamp />
           <LayoutContent children={children} currentPageName={currentPageName} />
         </ZIndexGuard>
-      </WindowProvider>
       </UserProvider>
     </QueryClientProvider>
   );

@@ -245,10 +245,22 @@ export function readErpHttpSession(storage = null, options = {}) {
   }
 }
 
+function findExactCompanyProfile(profiles, groupId, empresaId) {
+  if (!isUuid(empresaId)) return [];
+  return (Array.isArray(profiles) ? profiles : []).filter(p =>
+    p?.group_id === groupId && p?.empresa_id === empresaId && isUuid(p?.id));
+}
+
+function findGroupProfiles(profiles, groupId) {
+  return (Array.isArray(profiles) ? profiles : []).filter(p =>
+    p?.group_id === groupId && p.empresa_id === null && isUuid(p.id));
+}
+
 /**
- * Atualiza somente a empresa da sessão HTTP (troca de contexto), preservando token/expiração.
+ * Atualiza o contexto da sessão HTTP, preservando token e expiração.
  * @param {{
  *   empresaId: string | null,
+ *   profiles?: Array<any>,
  *   storage?: Storage | null,
  * }} input
  */
@@ -262,31 +274,33 @@ export function switchErpHttpSessionEmpresa(input) {
   if (empresaId && !isUuid(empresaId)) {
     throw new Error('empresaId inválido na troca de contexto');
   }
-  // Visão Grupo: só perfis com empresa_id NULL no servidor (autorização explícita
-  // do próprio grupo). Não exige role admin — e não libera grupos alheios.
-  if (!empresaId && current.profileEmpresaId) {
+  const groupProfiles = findGroupProfiles(input.profiles, current.groupId);
+  const exact = findExactCompanyProfile(input.profiles, current.groupId, empresaId);
+  if (exact.length > 1) throw new Error('Há mais de um perfil autorizado para esta empresa.');
+  const groupProfile = groupProfiles.length === 1 ? groupProfiles[0] : null;
+  if (!empresaId && !groupProfile && (current.profileEmpresaId || Array.isArray(input.profiles))) {
     throw new Error('Perfil sem autorização para operar no Grupo');
   }
-  // Só permite empresa listada pelo servidor na sessão (anti-fabricação no browser).
-  const authorized = Array.isArray(current.empresas) ? current.empresas : [];
+  const profile = empresaId
+    ? exact[0] ?? (current.profileEmpresaId ? groupProfile : null)
+    : groupProfile;
+  const authorized = profile ? authorizedRefreshCompanies(profile) : current.empresas ?? [];
   if (empresaId) {
-    const allowed = authorized.some((e) => String(e?.id || '') === empresaId)
-      || (authorized.length === 0 && current.empresaId === empresaId);
-    if (!allowed) {
-      throw new Error('Empresa não autorizada para este perfil. Faça login novamente.');
-    }
+    const allowed = authorized.some((e) => e?.id === empresaId && e.group_id === current.groupId && e.status === 'Ativa')
+      || (!profile && authorized.length === 0 && current.empresaId === empresaId);
+    if (!allowed) throw new Error('Empresa não autorizada para este perfil. Faça login novamente.');
   }
   persistErpHttpSession({
     accessToken: current.token,
     groupId: current.groupId,
     empresaId: empresaId || null,
-    actorId: current.actorId,
+    actorId: profile?.id ?? current.actorId,
     email: current.email || undefined,
-    role: current.role,
-    fullName: current.fullName,
-    groupName: current.groupName,
-    empresas: current.empresas,
-    profileEmpresaId: current.profileEmpresaId,
+    role: profile ? profile.role === 'admin' ? 'admin' : 'user' : current.role,
+    fullName: profile ? profile.full_name : current.fullName,
+    groupName: profile?.group_name ?? current.groupName,
+    empresas: authorized,
+    profileEmpresaId: profile ? profile.empresa_id : current.profileEmpresaId,
     scopeType: empresaId ? 'empresa' : 'grupo',
     expiresAt: current.expiresAt,
     storage,
@@ -310,6 +324,7 @@ export function switchErpHttpSessionEmpresa(input) {
  *   fullName?: string | null,
  *   groupName?: string | null,
  *   empresas?: Array<{ id: string, group_id?: string, razao_social?: string, nome_fantasia?: string | null, cnpj?: string | null, status?: string }>,
+ *   profiles?: Array<{ id: string, group_id: string, empresa_id?: string | null, empresas?: Array<{ id: string, group_id?: string, status?: string }> }>,
  *   permissoes?: Record<string, unknown>,
  * }} session
  */
@@ -341,6 +356,19 @@ export function buildHttpSessionUser(session) {
     ? empresaId
     : (empresasVinculadas[0]?.empresa_id || null);
   const perfilAcessoId = `http_perfil_${actorId}`;
+  const empresasParaTroca = new Map(empresasServer
+    .filter(e => e?.group_id === groupId && e.status === 'Ativa').map(e => [e.id, e]));
+  const groupProfiles = findGroupProfiles(session.profiles, groupId);
+  if (groupProfiles.length === 1) {
+    for (const empresa of authorizedRefreshCompanies(groupProfiles[0])) {
+      if (empresa.group_id === groupId && empresa.status === 'Ativa') empresasParaTroca.set(empresa.id, empresa);
+    }
+  }
+  for (const profile of session.profiles ?? []) {
+    if (profile?.group_id !== groupId || !isUuid(profile.empresa_id) || !isUuid(profile.id)) continue;
+    const empresa = profile.empresas?.find(e => e.id === profile.empresa_id && e.group_id === groupId && e.status === 'Ativa');
+    if (empresa) empresasParaTroca.set(empresa.id, empresa);
+  }
   return {
     id: actorId,
     email: email || 'usuario@erp.local',
@@ -359,9 +387,10 @@ export function buildHttpSessionUser(session) {
     empresa_padrao_id: empresaAtual,
     // empresa_id NULL no perfil = autorização explícita do servidor para o próprio Grupo.
     // Não promover user a admin nem conceder grupos fora da sessão.
-    pode_operar_em_grupo: !session.profileEmpresaId,
+    pode_operar_em_grupo: Array.isArray(session.profiles) ? groupProfiles.length === 1 : !session.profileEmpresaId,
     pode_ver_todas_empresas: isAdmin || empresasVinculadas.length > 1,
     empresas_vinculadas: empresasVinculadas,
+    empresas_para_troca: [...empresasParaTroca.values()],
     grupos_vinculados: [{ grupo_id: groupId, ativo: true }],
     group_name: session?.groupName || null,
   };
@@ -469,7 +498,8 @@ export async function loginErpHttpSession(input) {
   const accessToken = String(data.access_token || '').trim();
   const expiresIn = typeof data.expires_in === 'number' ? data.expires_in : 0;
   const profiles = Array.isArray(data.profiles) ? data.profiles : [];
-  const profile = profiles.find((p) => p?.group_id && p?.id) || profiles[0];
+  const profile = profiles.find(p => isUuid(p?.group_id) && isUuid(p?.id) &&
+    (!p.empresa_id || resolveRefreshEmpresaId({ profile: p, profiles }) === p.empresa_id));
   if (!accessToken || !profile?.id || !profile?.group_id) {
     throw new Error('Login sem perfil ativo no ERP');
   }
@@ -486,7 +516,7 @@ export async function loginErpHttpSession(input) {
   const groupName = typeof profile.group_name === 'string' && profile.group_name.trim()
     ? profile.group_name.trim()
     : null;
-  const empresas = Array.isArray(profile.empresas) ? profile.empresas : [];
+  const empresas = authorizedRefreshCompanies(profile);
   const session = {
     accessToken,
     groupId: String(profile.group_id),
@@ -536,6 +566,7 @@ export async function loginErpHttpSession(input) {
     permissoes,
     profileEmpresaId: session.profileEmpresaId,
     scopeType: session.scopeType,
+    profiles,
   });
   return {
     ...session,
@@ -636,10 +667,18 @@ export async function refreshErpHttpSessionFromServer(input = {}) {
   const profiles = Array.isArray(data.profiles) ? data.profiles : [];
   const preferredActor = String((contextChanged ? active.actorId : input.preferredActorId) || active.actorId || '').trim();
   const preferredGroup = String((contextChanged ? active.groupId : input.preferredGroupId) || active.groupId || '').trim();
+  const rawPreferred = contextChanged ? active.empresaId : input.preferredEmpresaId !== undefined
+    ? input.preferredEmpresaId
+    : active.empresaId;
+  const exact = findExactCompanyProfile(profiles, preferredGroup, rawPreferred);
+  if (exact.length > 1) {
+    if (initialContextStillCurrent()) clearErpHttpSession(storage);
+    return null;
+  }
   const matchedSameGroup = profiles.find(
     (p) => String(p?.id) === preferredActor && String(p?.group_id) === preferredGroup,
   );
-  const profile = matchedSameGroup
+  const profile = exact[0] || matchedSameGroup
     || profiles.find((p) => String(p?.id) === preferredActor)
     || profiles.find((p) => p?.group_id && p?.id)
     || profiles[0];
@@ -657,17 +696,18 @@ export async function refreshErpHttpSessionFromServer(input = {}) {
   const groupName = typeof profile.group_name === 'string' && profile.group_name.trim()
     ? profile.group_name.trim()
     : null;
-  const empresas = Array.isArray(profile.empresas) ? profile.empresas : [];
+  const empresas = authorizedRefreshCompanies(profile);
   // Preferência de empresa só vale no mesmo grupo do perfil escolhido (nunca misturar tenant).
   const sameGroupAsPreference = String(profile.group_id) === preferredGroup;
-  const rawPreferred = contextChanged ? active.empresaId : input.preferredEmpresaId !== undefined
-    ? input.preferredEmpresaId
-    : active.empresaId;
   let empresaId = resolveRefreshEmpresaId({
     profile,
     profiles,
     preferredEmpresaId: sameGroupAsPreference ? rawPreferred : null,
   });
+  if (profile.empresa_id && !empresaId) {
+    if (initialContextStillCurrent()) clearErpHttpSession(storage);
+    return null;
+  }
   // Se o servidor listou empresas e a preferência/perfil não bate, usa a primeira autorizada.
   // Restaura visão Grupo quando o perfil é de grupo e a sessão ativa já está em grupo.
   const groupView = !profile.empresa_id && active.scopeType === 'grupo';
@@ -724,6 +764,13 @@ export async function refreshErpHttpSessionFromServer(input = {}) {
   };
 }
 
+function authorizedRefreshCompanies(profile) {
+  return (Array.isArray(profile?.empresas) ? profile.empresas : []).filter(empresa =>
+    isUuid(empresa?.id) && (!empresa.group_id || empresa.group_id === profile.group_id)
+    && (!empresa.status || empresa.status === 'Ativa'),
+  );
+}
+
 /**
  * Resolve empresa no restore de sessão (fail-closed).
  * - Perfil com `empresa_id` explícito → exclusivo (ignora preferência local revogada).
@@ -731,7 +778,7 @@ export async function refreshErpHttpSessionFromServer(input = {}) {
  *   evidência de autorização no mesmo grupo (outro perfil do grupo com essa empresa).
  * - Preferência incompatível → contexto autorizado do perfil ou null; nunca mistura.
  * @param {{
- *   profile: { group_id?: string, empresa_id?: string | null, empresas?: Array<{ id?: string }> },
+ *   profile: { group_id?: string, empresa_id?: string | null, empresas?: Array<{ id?: string, group_id?: string, status?: string }> },
  *   profiles: Array<{ group_id?: string, empresa_id?: string | null }>,
  *   preferredEmpresaId?: string | null,
  * }} input
@@ -740,14 +787,12 @@ export async function refreshErpHttpSessionFromServer(input = {}) {
 export function resolveRefreshEmpresaId(input) {
   const profileEmpresa = input?.profile?.empresa_id ? String(input.profile.empresa_id).trim() : '';
   const empresas = Array.isArray(input?.profile?.empresas) ? input.profile.empresas : [];
-  const authorizedIds = new Set(
-    empresas.map((e) => String(e?.id || '').trim()).filter((id) => isUuid(id)),
-  );
+  const authorizedIds = new Set(authorizedRefreshCompanies(input.profile).map(empresa => empresa.id));
 
   if (profileEmpresa) {
     if (!isUuid(profileEmpresa)) return null;
     // Se o servidor listou empresas, o vínculo explícito também precisa estar na lista.
-    if (authorizedIds.size > 0 && !authorizedIds.has(profileEmpresa)) {
+    if (empresas.length > 0 && !authorizedIds.has(profileEmpresa)) {
       return [...authorizedIds][0] || null;
     }
     return profileEmpresa;
@@ -756,7 +801,7 @@ export function resolveRefreshEmpresaId(input) {
   const preferred = input?.preferredEmpresaId ? String(input.preferredEmpresaId).trim() : '';
   if (!preferred || !isUuid(preferred)) return null;
 
-  if (authorizedIds.size > 0) {
+  if (empresas.length > 0) {
     return authorizedIds.has(preferred) ? preferred : null;
   }
 

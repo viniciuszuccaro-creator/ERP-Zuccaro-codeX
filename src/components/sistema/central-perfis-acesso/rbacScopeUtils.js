@@ -3,47 +3,49 @@ export const normalizeEmpresaIds = (values = []) => (Array.isArray(values) ? val
   .filter(Boolean);
 
 export const perfilNoEscopo = ({ perfil, contexto, grupoAtivoId, empresaAtivaId, empresasGrupoIds = [] }) => {
-  if (!perfil) return false;
+  if (!perfil || !grupoAtivoId) return false;
 
   const vinculadas = normalizeEmpresaIds(
     perfil.empresas_vinculadas || perfil.empresas || perfil.empresas_ids || perfil.empresas_grupo_ids
   );
   const perfilGroupId = perfil.group_id || perfil.grupo_id || perfil.groupId || perfil.grupoId;
   const perfilEmpresaId = perfil.empresa_id || perfil.empresaId || perfil.empresa_atual_id;
-  const temMarcacaoEscopo = Boolean(perfilGroupId || perfilEmpresaId || vinculadas.length);
-
-  if (!temMarcacaoEscopo) return false;
+  if (perfilGroupId && perfilGroupId !== grupoAtivoId) return false;
   if (contexto === "grupo") {
-    return perfilGroupId === grupoAtivoId || vinculadas.some((id) => empresasGrupoIds.includes(id));
+    return perfilGroupId === grupoAtivoId
+      || empresasGrupoIds.includes(perfilEmpresaId)
+      || vinculadas.some((id) => empresasGrupoIds.includes(id));
   }
 
-  return perfilGroupId === grupoAtivoId || perfilEmpresaId === empresaAtivaId || vinculadas.includes(empresaAtivaId);
+  if (!empresaAtivaId) return false;
+  if (perfilEmpresaId || vinculadas.length) {
+    return perfilEmpresaId === empresaAtivaId || vinculadas.includes(empresaAtivaId);
+  }
+  return perfilGroupId === grupoAtivoId;
 };
 
 export const usuarioNoEscopo = ({ usuario, contexto, grupoAtivoId, empresaAtivaId, empresasGrupoIds = [] }) => {
-  if (!usuario) return false;
+  if (!usuario || !grupoAtivoId) return false;
 
-  const vinculadas = normalizeEmpresaIds(usuario.empresas_vinculadas);
-  const temMarcacaoEscopo = Boolean(
-    usuario.group_id ||
-    usuario.grupo_id ||
-    usuario.grupo_atual_id ||
-    usuario.empresa_id ||
-    usuario.empresa_atual_id ||
-    vinculadas.length
+  const grupoUsuario = usuario.group_id || usuario.grupo_id || usuario.grupo_atual_id;
+  if (grupoUsuario && grupoUsuario !== grupoAtivoId) return false;
+
+  const vinculadas = normalizeEmpresaIds(
+    (Array.isArray(usuario.empresas_vinculadas) ? usuario.empresas_vinculadas : [])
+      .filter((vinculo) => vinculo && vinculo.ativo !== false)
   );
-
-  if (!temMarcacaoEscopo) return true;
   if (contexto === "grupo") {
-    return usuario.group_id === grupoAtivoId ||
-      usuario.grupo_id === grupoAtivoId ||
-      usuario.grupo_atual_id === grupoAtivoId ||
+    return grupoUsuario === grupoAtivoId ||
+      empresasGrupoIds.includes(usuario.empresa_id) ||
+      empresasGrupoIds.includes(usuario.empresa_atual_id) ||
       vinculadas.some((id) => empresasGrupoIds.includes(id));
   }
 
-  return usuario.empresa_id === empresaAtivaId ||
+  return Boolean(empresaAtivaId && (
+    usuario.empresa_id === empresaAtivaId ||
     usuario.empresa_atual_id === empresaAtivaId ||
-    vinculadas.includes(empresaAtivaId);
+    vinculadas.includes(empresaAtivaId)
+  ));
 };
 
 export const PERFIL_FORM_DEFAULT = {

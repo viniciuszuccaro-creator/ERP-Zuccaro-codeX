@@ -11,6 +11,9 @@ const policy='src/components/lib/atendimentoConversaPolicy.js',tags='src/compone
 const queue='src/components/chatbot/ChatbotFilaEspera.jsx',chat='src/pages/ChatbotAtendimento.jsx';
 const reviewedPresentation = {
   [tags]: [
+    [" text-xs`}", " text-xs cursor-pointer group`}"],
+    ['                  type="button"\n                  onClick={() => removerTag(tag)}', '                  onClick={() => removerTag(tag)}'],
+    ['className="ml-1 inline-flex min-h-11 min-w-11 items-center justify-center rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 disabled:opacity-50"', 'className="ml-1 opacity-0 group-hover:opacity-100 transition-opacity"'],
     ["Contexto ou permissão insuficiente para atualizar tags", "Contexto ou permissao insuficiente para atualizar tags"],
     [' aria-label="Nova tag…" />', '\n            />'],
     [' role="status" aria-live="polite">Nenhuma tag</span>', '>Nenhuma tag</span>'],
@@ -35,7 +38,7 @@ const reviewedPresentation = {
 };
 for(const [file,hash] of [
   [policy,'205bfcc4ae90b8a0665f8e1896b6e33812e2c5e5c39dd7f0dc0e320cf4c18d51'],
-  [tags,'a5016bc012967f8e881cbdca25db639b25e29d65c4f61319e6c5b859ac8ab489'],
+  [tags,'4731db4c9797a905f6d33d8cb315db1024b4842fc6b3cb0dd744e11c0628fba9'],
   [queue,'4273dc5de415d4f5ca704329853b051da2b6b4cebd86708f495c0f36f99e2e6a'],
   // Hash atualizado: ProtectedSection CRM/Atendimento no export default (recuperação menu).
   [chat,'b7ba9be65de5705690bd8e6a7d9ef2b79a6a6d159dc8b840c8aa89bb66532c50'],

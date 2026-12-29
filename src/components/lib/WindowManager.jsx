@@ -41,14 +41,6 @@ export function WindowProvider({ children }) {
     ));
   }, []);
 
-  // Restaurar janela minimizada
-  const restoreWindow = useCallback((windowId) => {
-    setWindows(prev => prev.map(w => 
-      w.id === windowId ? { ...w, isMinimized: false } : w
-    ));
-    setActiveWindowId(windowId);
-  }, []);
-
   // Maximizar/Restaurar janela
   const toggleMaximize = useCallback((windowId) => {
     setWindows(prev => prev.map(w => 
@@ -125,8 +117,8 @@ export function WindowProvider({ children }) {
         : 800;
       const requestedW = options.width || 900;
       const requestedH = options.height || 600;
-      const width = Math.min(requestedW, Math.max(480, viewportW - 24));
-      const height = Math.min(requestedH, Math.max(320, viewportH - 24));
+      const width = Math.min(requestedW, viewportW, Math.max(480, viewportW - 24));
+      const height = Math.min(requestedH, viewportH, Math.max(320, viewportH - 24));
       const rawX = options.x !== undefined ? options.x : 100 + cascade;
       const rawY = options.y !== undefined ? options.y : 80 + cascade;
       const x = Math.max(0, Math.min(rawX, Math.max(0, viewportW - width)));
@@ -168,7 +160,7 @@ export function WindowProvider({ children }) {
     openWindow,
     closeWindow,
     minimizeWindow,
-    restoreWindow,
+    restoreWindow: bringToFront,
     toggleMaximize,
     bringToFront,
     updateWindow,

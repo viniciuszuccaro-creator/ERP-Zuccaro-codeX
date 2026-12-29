@@ -1,6 +1,7 @@
 import { createApp } from './app.js';
 import { loadConfig } from './config/env.js';
 import { createRuntimeDbClients } from './db/client.js';
+import { createOpenAiAccessReviewProvider } from './services/openAiAccessReviewProvider.js';
 
 async function main() {
   const config = loadConfig();
@@ -8,7 +9,10 @@ async function main() {
   const { db, authDb } = clients;
   let app: ReturnType<typeof createApp>['app'];
   try { app = createApp({ config, db, authDb, tenantContextEnabled: config.tenantContextEnabled,
-    pedidoFinanceiroEnabled: config.pedidoFinanceiroEnabled }).app; }
+    pedidoFinanceiroEnabled: config.pedidoFinanceiroEnabled,
+    accessReviewProvider: config.openAiAccessReview
+      ? createOpenAiAccessReviewProvider(config.openAiAccessReview) : undefined,
+  }).app; }
   catch (error) { await clients.end(); throw error; }
 
   const server = app.listen(config.port, () => {

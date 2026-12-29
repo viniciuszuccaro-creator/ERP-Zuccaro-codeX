@@ -5,6 +5,7 @@ import {
   buildPerfilCardInfo,
   buildPerfilDeleteBlock,
   perfilNoEscopo,
+  usuarioNoEscopo,
 } from '../src/components/sistema/central-perfis-acesso/rbacScopeUtils.js';
 
 test('perfilNoEscopo rejects an unscoped profile', () => {
@@ -62,4 +63,54 @@ test('profile card keeps permission and linked-user totals consistent', () => {
   assert.equal(card.permissoesTotal, 2);
   assert.equal(card.usuariosVinculadosTotal, 1);
   assert.equal(card.nome, 'Operador');
+});
+
+test('user scope requires a matching group or company link', () => {
+  const empresa = { contexto: 'empresa', grupoAtivoId: 'g1', empresaAtivaId: 'e1' };
+  const grupo = { contexto: 'grupo', grupoAtivoId: 'g1', empresasGrupoIds: ['e1', 'e2'] };
+
+  assert.equal(usuarioNoEscopo({ ...empresa, usuario: { id: 'legacy' } }), false);
+  assert.equal(usuarioNoEscopo({ ...grupo, usuario: { id: 'legacy' } }), false);
+  assert.equal(usuarioNoEscopo({ ...empresa, usuario: { group_id: 'g1', empresa_id: 'e2' } }), false);
+  assert.equal(usuarioNoEscopo({ ...grupo, usuario: { empresa_id: 'e2' } }), true);
+  assert.equal(usuarioNoEscopo({ ...empresa, usuario: { empresas_vinculadas: [{ empresa_id: 'e1' }] } }), true);
+  assert.equal(usuarioNoEscopo({ ...empresa, empresaAtivaId: null, usuario: { empresa_id: 'e1' } }), false);
+});
+
+test('company profiles stay restricted to their assigned company', () => {
+  const contexto = { contexto: 'empresa', grupoAtivoId: 'g1', empresaAtivaId: 'e1' };
+  assert.equal(perfilNoEscopo({ ...contexto, perfil: { group_id: 'g1', empresa_id: 'e2' } }), false);
+  assert.equal(perfilNoEscopo({ ...contexto, perfil: { group_id: 'g1', empresa_id: 'e1' } }), true);
+  assert.equal(perfilNoEscopo({ ...contexto, perfil: { group_id: 'g2', empresa_id: 'e1' } }), false);
+  assert.equal(perfilNoEscopo({ ...contexto, perfil: { group_id: 'g1' } }), true);
+});
+
+test('user scope ignores inactive links and rejects a different group', () => {
+  const empresa = { contexto: 'empresa', grupoAtivoId: 'g1', empresaAtivaId: 'e1' };
+  assert.equal(usuarioNoEscopo({ ...empresa, usuario: {
+    empresas_vinculadas: [{ empresa_id: 'e1', ativo: false }],
+  } }), false);
+  assert.equal(usuarioNoEscopo({ ...empresa, usuario: { group_id: 'g2', empresa_id: 'e1' } }), false);
+});
+
+test('Gestão de Acessos separates the legacy caches and remounts the editor by active identity and scope', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const root = new URL('../src/components/administracao-sistema/gestao-acessos/', import.meta.url);
+  const index = await readFile(new URL('GestaoAcessosIndex.jsx', root), 'utf8');
+  const users = await readFile(new URL('UsuariosTab.jsx', root), 'utf8');
+
+  for (const [source, groupVariable] of [[index, 'groupId'], [users, 'grupoAtivoId']]) {
+    const expression = source.match(/const scopeKey = (\[[^\n]+\]);/)?.[1];
+    assert.ok(expression);
+    const scope = new Function('user', 'contexto', groupVariable, 'empresaAtual', `return ${expression};`);
+    const current = scope({ id: 'actor-a' }, 'empresa', 'group-a', { id: 'company-a' });
+    assert.deepEqual(current, ['actor-a', 'empresa', 'group-a', 'company-a']);
+    assert.notDeepEqual(scope({ id: 'actor-b' }, 'empresa', 'group-a', { id: 'company-a' }), current);
+    assert.notDeepEqual(scope({ id: 'actor-a' }, 'empresa', 'group-b', { id: 'company-a' }), current);
+    assert.notDeepEqual(scope({ id: 'actor-a' }, 'empresa', 'group-a', { id: 'company-b' }), current);
+    assert.deepEqual(scope({ id: 'actor-a' }, 'grupo', 'group-a', { id: 'company-a' }),
+      ['actor-a', 'grupo', 'group-a', null]);
+  }
+  assert.match(index, /podeConsultarLegado \? <UsuariosTab key=\{JSON\.stringify\(scopeKey\)\}/);
+  assert.match(users, /podeConsultar && podeEditarUsuarios && selectedUser/);
 });

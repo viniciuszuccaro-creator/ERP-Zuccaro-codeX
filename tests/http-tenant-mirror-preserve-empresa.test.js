@@ -132,6 +132,7 @@ test('EmpresaSwitcher renderiza o nome do Grupo sem prefixo e preserva IDs', asy
         let contents;
         if (a.path.endsWith('useContextoGrupoEmpresa')) contents = 'export default()=>globalThis.__switcherRender;';
         else if (a.path === '@tanstack/react-query') contents = "export const useQuery=options=>{globalThis.__switcherQueries.push(options);return {data:options.queryKey[0]==='grupos-usuario'?[globalThis.__switcherRender.grupoAtual]:[]};};";
+        else if (a.path.endsWith('cadastrosSearchFilter')) contents = 'export const normalizeCadastroSearch = value => String(value ?? "").toLowerCase();';
         else if (a.path.endsWith('base44Client')) contents = 'export const base44={},isHttpBackendMode=true;';
         else if (a.path.endsWith('erpHttpSession')) contents = 'export const readErpHttpSession=()=>globalThis.__switcherSession;';
         else contents = `import React from 'react'; const Box=({children,...p})=>React.createElement('div',{'data-scope':p['data-scope'],'data-group-id':p['data-group-id'],'data-value':p.value},children);
@@ -153,7 +154,8 @@ test('EmpresaSwitcher renderiza o nome do Grupo sem prefixo e preserva IDs', asy
       ] };
       globalThis.__switcherRender = { user: { id: 'actor' }, contexto: 'grupo',
         grupoAtual: { id: 'same-group-id', nome_do_grupo: name }, empresasDoGrupo: [],
-        podeOperarEmGrupo: true, isLoading: false };
+        podeOperarEmGrupo: true, isLoading: false,
+        trocarParaGrupo: { isPending: false }, trocarParaEmpresa: { isPending: false } };
       const html = renderToStaticMarkup(React.createElement(module.exports.default));
       assert.equal(html.split(name).length - 1, 2, 'nome original no seletor e na opcao');
       assert.doesNotMatch(html, /Grupo ·/);

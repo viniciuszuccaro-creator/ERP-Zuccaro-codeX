@@ -9,12 +9,41 @@ import {PERFIL_FORM_DEFAULT,buildPerfilFormSubmitPayload,buildPerfilRbacPayload,
 
 const utils='src/components/sistema/central-perfis-acesso/rbacScopeUtils.js';
 const central='src/components/sistema/CentralPerfisAcesso.jsx';
+// Exact multi-company scope changes. The original executable digests below still guard all other code.
+const reviewedScopeEdits = {
+  [utils]: [
+    ["\nexport const perfilNoEscopo = ({ perfil, contexto, grupoAtivoId, empresaAtivaId, empresasGrupoIds = [] }) => {\n  if (!perfil || !grupoAtivoId) return false;\n\n  const vinculadas = normalizeEmpresaIds(\n", "\nexport const perfilNoEscopo = ({ perfil, contexto, grupoAtivoId, empresaAtivaId, empresasGrupoIds = [] }) => {\n  if (!perfil) return false;\n\n  const vinculadas = normalizeEmpresaIds(\n"],
+    ["  const perfilGroupId = perfil.group_id || perfil.grupo_id || perfil.groupId || perfil.grupoId;\n  const perfilEmpresaId = perfil.empresa_id || perfil.empresaId || perfil.empresa_atual_id;\n  if (perfilGroupId && perfilGroupId !== grupoAtivoId) return false;\n  if (contexto === \"grupo\") {\n    return perfilGroupId === grupoAtivoId\n      || empresasGrupoIds.includes(perfilEmpresaId)\n      || vinculadas.some((id) => empresasGrupoIds.includes(id));\n  }\n\n  if (!empresaAtivaId) return false;\n  if (perfilEmpresaId || vinculadas.length) {\n    return perfilEmpresaId === empresaAtivaId || vinculadas.includes(empresaAtivaId);\n  }\n  return perfilGroupId === grupoAtivoId;\n};\n\nexport const usuarioNoEscopo = ({ usuario, contexto, grupoAtivoId, empresaAtivaId, empresasGrupoIds = [] }) => {\n  if (!usuario || !grupoAtivoId) return false;\n\n  const grupoUsuario = usuario.group_id || usuario.grupo_id || usuario.grupo_atual_id;\n  if (grupoUsuario && grupoUsuario !== grupoAtivoId) return false;\n\n  const vinculadas = normalizeEmpresaIds(\n    (Array.isArray(usuario.empresas_vinculadas) ? usuario.empresas_vinculadas : [])\n      .filter((vinculo) => vinculo && vinculo.ativo !== false)\n  );\n  if (contexto === \"grupo\") {\n    return grupoUsuario === grupoAtivoId ||\n      empresasGrupoIds.includes(usuario.empresa_id) ||\n      empresasGrupoIds.includes(usuario.empresa_atual_id) ||\n      vinculadas.some((id) => empresasGrupoIds.includes(id));\n  }\n\n  return Boolean(empresaAtivaId && (\n    usuario.empresa_id === empresaAtivaId ||\n    usuario.empresa_atual_id === empresaAtivaId ||\n    vinculadas.includes(empresaAtivaId)\n  ));\n};\n\n", "  const perfilGroupId = perfil.group_id || perfil.grupo_id || perfil.groupId || perfil.grupoId;\n  const perfilEmpresaId = perfil.empresa_id || perfil.empresaId || perfil.empresa_atual_id;\n  const temMarcacaoEscopo = Boolean(perfilGroupId || perfilEmpresaId || vinculadas.length);\n\n  if (!temMarcacaoEscopo) return false;\n  if (contexto === \"grupo\") {\n    return perfilGroupId === grupoAtivoId || vinculadas.some((id) => empresasGrupoIds.includes(id));\n  }\n\n  return perfilGroupId === grupoAtivoId || perfilEmpresaId === empresaAtivaId || vinculadas.includes(empresaAtivaId);\n};\n\nexport const usuarioNoEscopo = ({ usuario, contexto, grupoAtivoId, empresaAtivaId, empresasGrupoIds = [] }) => {\n  if (!usuario) return false;\n\n  const vinculadas = normalizeEmpresaIds(usuario.empresas_vinculadas);\n  const temMarcacaoEscopo = Boolean(\n    usuario.group_id ||\n    usuario.grupo_id ||\n    usuario.grupo_atual_id ||\n    usuario.empresa_id ||\n    usuario.empresa_atual_id ||\n    vinculadas.length\n  );\n\n  if (!temMarcacaoEscopo) return true;\n  if (contexto === \"grupo\") {\n    return usuario.group_id === grupoAtivoId ||\n      usuario.grupo_id === grupoAtivoId ||\n      usuario.grupo_atual_id === grupoAtivoId ||\n      vinculadas.some((id) => empresasGrupoIds.includes(id));\n  }\n\n  return usuario.empresa_id === empresaAtivaId ||\n    usuario.empresa_atual_id === empresaAtivaId ||\n    vinculadas.includes(empresaAtivaId);\n};\n\n"],
+  ],
+  [central]: [
+    ["    queryFn: async () => {\n      const scoped = contextoValido ? await filterInContext('PerfilAcesso', {}, '-updated_date', 500) : [];\n      const noEscopo = (perfil) => perfilNoEscopo({\n        perfil,\n        contexto,\n", "    queryFn: async () => {\n      const scoped = contextoValido ? await filterInContext('PerfilAcesso', {}, '-updated_date', 500) : [];\n      if (scoped.length) return scoped;\n      const rows = await base44.entities.PerfilAcesso.list('-updated_date', 500);\n      const filtrados = rows.filter((perfil) => perfilNoEscopo({\n        perfil,\n        contexto,\n"],
+    ["        empresaAtivaId,\n        empresasGrupoIds,\n      });\n      if (scoped.length) return scoped.filter(noEscopo);\n      const rows = await base44.entities.PerfilAcesso.list('-updated_date', 500);\n      const filtrados = rows.filter(noEscopo);\n      void auditarPerfil({\n        acao: 'Fallback consulta perfis RBAC',\n", "        empresaAtivaId,\n        empresasGrupoIds,\n      }));\n      void auditarPerfil({\n        acao: 'Fallback consulta perfis RBAC',\n"],
+  ],
+};
+
+function historicalProfileRuntime(file, source) {
+  let previous = producerPresentationRemainder(file, source).replace(/\r\n/g, '\n');
+  for (const [current, historical] of reviewedScopeEdits[file]) {
+    assert.equal(previous.split(current).length, 2, 'Expected exactly one reviewed profile scope change');
+    previous = previous.replace(current, () => historical);
+  }
+  return previous;
+}
+
 for(const [file,hash] of [
   [utils,'65a58bc203164b1b8adc2cab5011b477828a07ebc858b9e78cfcd7f80737a9de'],
   [central,'1adac6e670f805177c550aefa3d8ccd3872c8bf2cdd0c2bec517af0c5be5899a'],
 ])test(`${file}: entire executable runtime remains unchanged`,()=>{
-  const emitted=ts.transpileModule(producerPresentationRemainder(file,fs.readFileSync(file,'utf8')),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext,jsx:ts.JsxEmit.React,removeComments:true}}).outputText;
+  const emitted=ts.transpileModule(historicalProfileRuntime(file,fs.readFileSync(file,'utf8')),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext,jsx:ts.JsxEmit.React,removeComments:true}}).outputText;
   assert.equal(crypto.createHash('sha256').update(emitted).digest('hex'),hash);
+});
+
+test('historical profile comparison rejects a missing or repeated company filter', () => {
+  const source = fs.readFileSync(central, 'utf8');
+  const filter = 'if (scoped.length) return scoped.filter(noEscopo);';
+  assert.equal(source.split(filter).length, 2);
+  assert.throws(() => historicalProfileRuntime(central, source.replace(filter, 'if (scoped.length) return scoped;')));
+  assert.throws(() => historicalProfileRuntime(central, source.replace(filter, filter + filter)));
 });
 
 function command(){

@@ -39,6 +39,18 @@ function replaceExact(text, after, before, count = 1) {
 // Exact UI changes reviewed against 79e5a061. Dashboard composition is enumerated separately.
 const reviewedPresentation = {
   modal: [
+    ["  const { closeWindow, minimizeWindow, toggleMaximize, bringToFront, updateWindow } = useWindowManager();\n  const windowRef = useRef(null);\n  const activePointer = useRef(null);\n  const [isDragging, setIsDragging] = useState(false);\n  const [isResizing, setIsResizing] = useState(false);\n", "  const { closeWindow, minimizeWindow, toggleMaximize, bringToFront, updateWindow } = useWindowManager();\n  const windowRef = useRef(null);\n  const [isDragging, setIsDragging] = useState(false);\n  const [isResizing, setIsResizing] = useState(false);\n"],
+    ["      };\n\n  // Captura o ponteiro para manter o gesto fora do cabeçalho.\n  const handleDragPointerDown = (e) => {\n    if (window.isMaximized || e.target.closest('.window-controls') || e.button !== 0 || activePointer.current !== null) return;\n    \n    e.preventDefault();\n    e.stopPropagation();\n    \n    e.currentTarget.setPointerCapture(e.pointerId);\n    activePointer.current = e.pointerId;\n    setIsDragging(true);\n    setDragStart({\n", "      };\n\n  // Iniciar drag - MELHORADO\n  const handleMouseDown = (e) => {\n    if (window.isMaximized || e.target.closest('.window-controls')) return;\n    \n    e.preventDefault();\n    e.stopPropagation();\n    \n    setIsDragging(true);\n    setDragStart({\n"],
+    ["  };\n\n  const handleResizePointerDown = (e) => {\n    if (window.isMaximized || e.button !== 0 || activePointer.current !== null) return;\n    \n    e.preventDefault();\n    e.stopPropagation();\n    \n    e.currentTarget.setPointerCapture(e.pointerId);\n    activePointer.current = e.pointerId;\n    setIsResizing(true);\n    setResizeStart({\n", "  };\n\n  // Iniciar resize - MELHORADO\n  const handleResizeMouseDown = (e) => {\n    if (window.isMaximized) return;\n    \n    e.preventDefault();\n    e.stopPropagation();\n    \n    setIsResizing(true);\n    setResizeStart({\n"],
+    ["  };\n\n  useEffect(() => {\n    const handlePointerMove = (e) => {\n      if (e.pointerId !== activePointer.current) return;\n      if (isDragging) {\n        e.preventDefault();\n", "  };\n\n  // Movimento do mouse - CORRIGIDO PARA USAR WINDOW GLOBAL\n  useEffect(() => {\n    const handleMouseMove = (e) => {\n      if (isDragging) {\n        e.preventDefault();\n"],
+    ["    };\n\n    const handlePointerEnd = (e) => {\n      if (e.pointerId !== activePointer.current) return;\n      activePointer.current = null;\n      setIsDragging(false);\n      setIsResizing(false);\n", "    };\n\n    const handleMouseUp = () => {\n      setIsDragging(false);\n      setIsResizing(false);\n"],
+    ["\n    if (isDragging || isResizing) {\n      globalThis.window.addEventListener('pointermove', handlePointerMove);\n      globalThis.window.addEventListener('pointerup', handlePointerEnd);\n      globalThis.window.addEventListener('pointercancel', handlePointerEnd);\n      globalThis.window.addEventListener('lostpointercapture', handlePointerEnd);\n      return () => {\n        globalThis.window.removeEventListener('pointermove', handlePointerMove);\n        globalThis.window.removeEventListener('pointerup', handlePointerEnd);\n        globalThis.window.removeEventListener('pointercancel', handlePointerEnd);\n        globalThis.window.removeEventListener('lostpointercapture', handlePointerEnd);\n      };\n    }\n", "\n    if (isDragging || isResizing) {\n      globalThis.window.addEventListener('mousemove', handleMouseMove);\n      globalThis.window.addEventListener('mouseup', handleMouseUp);\n      return () => {\n        globalThis.window.removeEventListener('mousemove', handleMouseMove);\n        globalThis.window.removeEventListener('mouseup', handleMouseUp);\n      };\n    }\n"],
+    ["      <div\n        className=\"bg-gradient-to-r from-blue-600 to-blue-700 text-white px-4 py-3 flex items-center justify-between cursor-move select-none active:cursor-grabbing\"\n        onPointerDown={handleDragPointerDown}\n        style={{ touchAction: 'none', userSelect: 'none' }}\n      >\n", "      <div\n        className=\"bg-gradient-to-r from-blue-600 to-blue-700 text-white px-4 py-3 flex items-center justify-between cursor-move select-none active:cursor-grabbing\"\n        onMouseDown={handleMouseDown}\n        style={{ touchAction: 'none', userSelect: 'none' }}\n      >\n"],
+    ["              minimizeWindow(window.id);\n            }}\n            className=\"inline-flex h-11 w-11 items-center justify-center hover:bg-blue-800 rounded transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-white\"\n            title=\"Minimizar\"\n            aria-label=\"Minimizar\"\n", "              minimizeWindow(window.id);\n            }}\n            className=\"p-1.5 hover:bg-blue-800 rounded transition-colors\"\n            title=\"Minimizar\"\n            aria-label=\"Minimizar\"\n"],
+    ["              toggleMaximize(window.id);\n            }}\n            className=\"inline-flex h-11 w-11 items-center justify-center hover:bg-blue-800 rounded transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-white\"\n            title={window.isMaximized ? 'Restaurar' : 'Maximizar'}\n            aria-label={window.isMaximized ? 'Restaurar' : 'Maximizar'}\n", "              toggleMaximize(window.id);\n            }}\n            className=\"p-1.5 hover:bg-blue-800 rounded transition-colors\"\n            title={window.isMaximized ? 'Restaurar' : 'Maximizar'}\n            aria-label={window.isMaximized ? 'Restaurar' : 'Maximizar'}\n"],
+    ["          <button\n            type=\"button\"\n            onPointerDown={(e) => e.stopPropagation()}\n            onClick={(e) => {\n              e.preventDefault();\n", "          <button\n            type=\"button\"\n            onPointerDown={(e) => {\n              e.preventDefault();\n              e.stopPropagation();\n            }}\n            onClick={(e) => {\n              e.preventDefault();\n"],
+    ["              closeWindow(window.id);\n            }}\n            className=\"inline-flex h-11 w-11 items-center justify-center hover:bg-red-600 rounded transition-colors relative z-30 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white\"\n            title=\"Fechar\"\n            aria-label=\"Fechar janela\"\n", "              closeWindow(window.id);\n            }}\n            className=\"p-1.5 hover:bg-red-600 rounded transition-colors relative z-30\"\n            title=\"Fechar\"\n            aria-label=\"Fechar janela\"\n"],
+    ["        <div\n          className=\"absolute bottom-0 right-0 w-6 h-6 cursor-se-resize hover:bg-blue-200 transition-colors z-50 group\"\n          onPointerDown={handleResizePointerDown}\n          title=\"Arrastar para redimensionar\"\n          style={{ pointerEvents: 'auto', touchAction: 'none' }}\n        >\n          <div className=\"w-full h-full flex items-end justify-end p-0.5\">\n", "        <div\n          className=\"absolute bottom-0 right-0 w-6 h-6 cursor-se-resize hover:bg-blue-200 transition-colors z-50 group\"\n          onMouseDown={handleResizeMouseDown}\n          title=\"Arrastar para redimensionar\"\n          style={{ pointerEvents: 'auto' }}\n        >\n          <div className=\"w-full h-full flex items-end justify-end p-0.5\">\n"],
     [
       "            title=\"Minimizar\"\n            aria-label=\"Minimizar\"\n          >\n            <Minus className=\"w-4 h-4\" aria-hidden />\n          </button>",
       "            title=\"Minimizar\"\n          >\n            <Minus className=\"w-4 h-4\" />\n          </button>",
@@ -372,4 +384,43 @@ test('Dashboard uses the canonical inadimplencia key for indicator state and rep
   assert.match(dashboard, /drillDownUrl: dashboardViewModel\.drillDownUrls\.inadimplencia,/);
   assert.match(dashboard, /tab: 'financeiro', kpi: 'inadimplencia'/);
   assert.doesNotMatch(dashboard, /(?:vmStates|drillDownUrls)\.inadimplência/);
+});
+
+test('window drag captures the initiating pointer and ignores other contacts until cancellation', () => {
+  const activePointer = { current: null };
+  const window = { id: 'window-1', x: 12, y: 18 };
+  const calls = [];
+  const start = bind('modal', 'handleDragPointerDown', {
+    window,
+    activePointer,
+    setIsDragging: value => calls.push(['drag', value]),
+    setDragStart: value => calls.push(['start', value]),
+    bringToFront: id => calls.push(['front', id]),
+  });
+  const end = bind('modal', 'handlePointerEnd', {
+    activePointer,
+    setIsDragging: value => calls.push(['drag', value]),
+    setIsResizing: value => calls.push(['resize', value]),
+  });
+  const event = {
+    button: 0,
+    pointerId: 7,
+    clientX: 30,
+    clientY: 50,
+    target: { closest: () => null },
+    currentTarget: { setPointerCapture: id => calls.push(['capture', id]) },
+    preventDefault() {},
+    stopPropagation() {},
+  };
+
+  start(event);
+  start({ ...event, pointerId: 8 });
+  end({ pointerId: 8 });
+  assert.equal(activePointer.current, 7);
+  assert.deepEqual(calls, [
+    ['capture', 7], ['drag', true], ['start', { x: 18, y: 32 }], ['front', 'window-1'],
+  ]);
+  end({ pointerId: 7 });
+  assert.equal(activePointer.current, null);
+  assert.deepEqual(calls.slice(-2), [['drag', false], ['resize', false]]);
 });

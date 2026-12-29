@@ -358,19 +358,19 @@ export default function TemplatesMensagens({ onSelecionarTemplate }) {
                 initial={{ opacity: 0, scale: 0.9 }}
                 animate={{ opacity: 1, scale: 1 }}
               >
-                <Card className="h-full hover:shadow-lg transition-shadow group">
+                <Card className="h-full hover:shadow-lg transition-shadow">
                   <CardHeader className="pb-2">
-                    <div className="flex items-start justify-between">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
                       <div>
                         <CardTitle className="text-sm">{template.nome}</CardTitle>
                         <Badge className="mt-1 text-xs">{template.categoria}</Badge>
                       </div>
                       
-                      <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <div className="flex shrink-0 gap-1">
                         <Button
                           variant="ghost"
                           size="icon"
-                          className="h-7 w-7"
+                          className="h-11 w-11"
                           onClick={() => handleCopiar(template.conteudo)}
                           data-action="TemplatesMensagens.copiar"
                           data-permission="CRM.Atendimento.visualizar"
@@ -381,7 +381,7 @@ export default function TemplatesMensagens({ onSelecionarTemplate }) {
                         <Button
                           variant="ghost"
                           size="icon"
-                          className="h-7 w-7"
+                          className="h-11 w-11"
                           onClick={() => handleEditar(template)}
                           disabled={!contextoValido || !canEditTemplates}
                           data-action="TemplatesMensagens.editar"
@@ -393,7 +393,7 @@ export default function TemplatesMensagens({ onSelecionarTemplate }) {
                         <Button
                           variant="ghost"
                           size="icon"
-                          className="h-7 w-7 text-red-600"
+                          className="h-11 w-11 text-red-600"
                           disabled={!contextoValido || !canEditTemplates || excluirTemplateMutation.isPending}
                           data-action="TemplatesMensagens.excluir"
                           data-permission="CRM.Atendimento.editar"

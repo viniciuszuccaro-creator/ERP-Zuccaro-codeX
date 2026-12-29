@@ -144,34 +144,33 @@ export function useContextoVisual() {
       return filterInContext(entityName, criterios, order, limit, contextoCampo);
     }
 
-    // Caso 2: lista local (array) => mantém filtro por contexto (retrocompatibilidade)
+    // Caso 2: lista local (array) com vínculo legado para registros sem grupo explícito.
     const dados = Array.isArray(arg) ? arg : [];
-    if (!dados || dados.length === 0) return [];
+    const gid = grupoAtual?.id || (!estaNoGrupo && (empresaAtual?.group_id || empresaAtual?.grupo_id));
+    // Sem contexto valido: fail-closed (nao devolver lista crua)
+    if (!gid || dados.length === 0) return [];
+
+    const pertenceAoEscopo = (item) => item && typeof item === 'object'
+      && ![item.group_id, item.grupo_id, item.grupo_empresarial_id].some(group => group && group !== gid);
 
     if (estaNoGrupo) {
-      if (!grupoAtual?.id) return [];
+      const empresasPermitidas = new Set(empresasDoGrupo.map(empresa => empresa?.id).filter(Boolean));
       if (filtroEmpresa !== 'todas') {
-        return dados.filter(item => (
-          (item[campo] === filtroEmpresa || item.empresa_id === filtroEmpresa)
-          && (!item.group_id || item.group_id === grupoAtual.id)
-        ));
+        if (!empresasPermitidas.has(filtroEmpresa)) return [];
+        return dados.filter(item => pertenceAoEscopo(item)
+          && (item[campo] === filtroEmpresa || item.empresa_id === filtroEmpresa));
       }
-      return dados.filter(item =>
-        item.group_id === grupoAtual.id ||
-        empresasDoGrupo.some(emp => emp.id === item[campo] || emp.id === item.empresa_id)
-      );
+      return dados.filter(item => pertenceAoEscopo(item) && (
+        item.group_id === gid || item.grupo_id === gid || item.grupo_empresarial_id === gid
+        || empresasPermitidas.has(item[campo]) || empresasPermitidas.has(item.empresa_id)
+      ));
     }
 
     if (estaEmEmpresa && empresaAtual?.id) {
-      const gid = grupoAtual?.id || empresaAtual.group_id || empresaAtual.grupo_id;
-      return dados.filter(item => {
-        const recordGroup = item.group_id || item.grupo_id;
-        if (gid && recordGroup && recordGroup !== gid) return false;
-        return item[campo] === empresaAtual.id || item.empresa_id === empresaAtual.id;
-      });
+      return dados.filter(item => pertenceAoEscopo(item)
+        && (item[campo] === empresaAtual.id || item.empresa_id === empresaAtual.id));
     }
 
-    // Sem contexto valido: fail-closed (nao devolver lista crua)
     return [];
   };
 

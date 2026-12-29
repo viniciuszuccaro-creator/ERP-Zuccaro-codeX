@@ -1,6 +1,7 @@
 import React from 'react';
 import { useWindowManager } from './WindowManager';
 import WindowModal from './WindowModal';
+import ErrorBoundary from './ErrorBoundary';
 import { AnimatePresence } from 'framer-motion';
 
 /**
@@ -22,24 +23,16 @@ export default function WindowRenderer() {
           <WindowModal key={window.id} window={window}>
             {(() => {
               const injectedProps = { ...window.props };
-              if (typeof injectedProps.onSubmit === 'function') {
-                const originalOnSubmit = injectedProps.onSubmit;
-                injectedProps.onSubmit = (...args) => {
-                  const result = originalOnSubmit(...args);
+              for (const event of ['onSubmit', 'onSuccess']) {
+                const handler = injectedProps[event];
+                if (typeof handler !== 'function') continue;
+                injectedProps[event] = (...args) => {
+                  const result = handler(...args);
                   if (result && typeof result.then === 'function') {
-                    result.finally(() => closeWindow(window.id));
-                  } else {
-                    closeWindow(window.id);
-                  }
-                  return result;
-                };
-              }
-              if (typeof injectedProps.onSuccess === 'function') {
-                const originalOnSuccess = injectedProps.onSuccess;
-                injectedProps.onSuccess = (...args) => {
-                  const result = originalOnSuccess(...args);
-                  if (result && typeof result.then === 'function') {
-                    result.finally(() => closeWindow(window.id));
+                    Promise.resolve(result).then(
+                      () => closeWindow(window.id),
+                      () => {}, // A rejeição original continua disponível ao formulário.
+                    );
                   } else {
                     closeWindow(window.id);
                   }
@@ -47,11 +40,13 @@ export default function WindowRenderer() {
                 };
               }
               return (
-                <Component
-                  {...injectedProps}
-                  windowId={window.id}
-                  closeSelf={() => closeWindow(window.id)}
-                />
+                <ErrorBoundary>
+                  <Component
+                    {...injectedProps}
+                    windowId={window.id}
+                    closeSelf={() => closeWindow(window.id)}
+                  />
+                </ErrorBoundary>
               );
             })()}
           </WindowModal>

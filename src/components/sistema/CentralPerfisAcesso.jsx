@@ -88,15 +88,16 @@ export default function CentralPerfisAcesso() {
     queryKey: ['perfis-acesso', scopeKey],
     queryFn: async () => {
       const scoped = contextoValido ? await filterInContext('PerfilAcesso', {}, '-updated_date', 500) : [];
-      if (scoped.length) return scoped;
-      const rows = await base44.entities.PerfilAcesso.list('-updated_date', 500);
-      const filtrados = rows.filter((perfil) => perfilNoEscopo({
+      const noEscopo = (perfil) => perfilNoEscopo({
         perfil,
         contexto,
         grupoAtivoId,
         empresaAtivaId,
         empresasGrupoIds,
-      }));
+      });
+      if (scoped.length) return scoped.filter(noEscopo);
+      const rows = await base44.entities.PerfilAcesso.list('-updated_date', 500);
+      const filtrados = rows.filter(noEscopo);
       void auditarPerfil({
         acao: 'Fallback consulta perfis RBAC',
         descricao: 'Consulta de perfis usou fallback direto com filtro de escopo no cliente.',

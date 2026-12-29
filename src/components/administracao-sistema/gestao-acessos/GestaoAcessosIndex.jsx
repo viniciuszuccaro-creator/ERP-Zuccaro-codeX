@@ -6,7 +6,17 @@ import RelatorioPermissoes from "@/components/sistema/RelatorioPermissoes";
 import { base44 } from "@/api/base44Client";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
 import { useUser } from "@/components/lib/UserContext";
-import { useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import AccessReviewExplanation from "./AccessReviewExplanation";
+import { buildAccessReviewFindings } from "./accessReviewFindings";
+import AccessMembershipHistory from "./AccessMembershipHistory";
+import AlterarStatusVinculoForm from "./AlterarStatusVinculoForm";
+import { accessMembershipApi } from "@/api/accessMembershipHttp";
+import { readErpHttpSession } from "@/api/erpHttpSession";
+import { resolveErpBackendMode } from "@/api/runtimeBackend";
+import { Button } from "@/components/ui/button";
+import { perfilNoEscopo } from "@/components/sistema/central-perfis-acesso/rbacScopeUtils";
+import { isUserInAccessScope, normalizeEmpresaIds } from "./accessScope";
 import SoDChecker from "@/components/administracao-sistema/gestao-acessos/SoDChecker";
 import UsuariosTab from "@/components/administracao-sistema/gestao-acessos/UsuariosTab";
 import { Shield, Users, BarChart3, AlertTriangle, CheckCircle2 } from "lucide-react";
@@ -20,26 +30,52 @@ export default function GestaoAcessosIndex() {
   const { user } = useUser();
   const [tab, setTab] = React.useState('perfis');
   const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
-  const scopeKey = contexto === 'grupo' ? (groupId || 'sem-grupo') : (empresaAtual?.id || groupId || 'sem-contexto');
+  const scopeKey = [user?.id ?? null, contexto, groupId, contexto === 'grupo' ? null : empresaAtual?.id ?? null];
   const contextoValido = contexto === 'grupo' ? Boolean(groupId) : Boolean(groupId && empresaAtual?.id);
-  const normalizeEmpresaIds = (values = []) => (Array.isArray(values) ? values : [])
-    .map((item) => (typeof item === 'string' ? item : item?.empresa_id || item?.id))
-    .filter(Boolean);
-  const registroNoEscopo = (registro) => {
-    const empresasVinculadas = normalizeEmpresaIds(registro.empresas_vinculadas || registro.empresas || registro.empresas_ids);
-    const registroGroupId = registro.group_id || registro.grupo_id || registro.groupId || registro.grupoId;
-    const registroEmpresaId = registro.empresa_id || registro.empresaId || registro.empresa_atual_id;
-    const temMarcadorEscopo = Boolean(registroGroupId || registroEmpresaId || empresasVinculadas.length);
+  const podeConsultarLegado = podeVer && contextoValido && Boolean(user?.id);
+  const registroNoEscopo = (perfil) => perfilNoEscopo({
+    perfil,
+    contexto,
+    grupoAtivoId: groupId,
+    empresaAtivaId: empresaAtual?.id,
+    empresasGrupoIds: empresasDoGrupo.map((empresa) => empresa.id).filter(Boolean),
+  });
 
-    if (!temMarcadorEscopo) return false;
-    if (contexto === 'grupo') {
-      const empresasIds = empresasDoGrupo.map((e) => e.id);
-      return registroGroupId === groupId || empresasVinculadas.some((id) => empresasIds.includes(id));
-    }
-    return registroGroupId === groupId
-      || registroEmpresaId === empresaAtual?.id
-      || empresasVinculadas.includes(empresaAtual?.id);
-  };
+  const vinculosViaApi = resolveErpBackendMode() === 'http'
+    && import.meta.env.VITE_ERP_HTTP_ACCESS_MEMBERSHIPS === 'true';
+  const empresaId = contexto === 'grupo' ? null : empresaAtual?.id;
+  const sessaoVinculos = vinculosViaApi ? readErpHttpSession() : null;
+  const actorId = sessaoVinculos?.actorId;
+  const podeConsultarVinculos = vinculosViaApi && podeVer && contextoValido && !!actorId
+    && sessaoVinculos.groupId === groupId
+    && (sessaoVinculos.empresaId || null) === (empresaId || null);
+  const podeExplicarAcessos = podeConsultarVinculos
+    && import.meta.env.VITE_ERP_HTTP_ACCESS_REVIEW_AI === 'true'
+    && hasPermission('IA', ['acessos_revisao'], 'visualizar');
+  const podeInativarVinculos = podeConsultarVinculos && !!empresaId
+    && hasPermission('Sistema', ['Controle de Acesso'], 'inativar');
+  const podeReativarVinculos = podeConsultarVinculos && !!empresaId
+    && hasPermission('Sistema', ['Controle de Acesso'], 'restaurar');
+  const podeConcederLeitura = podeConsultarVinculos && !!empresaId
+    && hasPermission('Sistema', ['Controle de Acesso'], 'criar');
+  const podeRevogarLeitura = podeConsultarVinculos && !!empresaId
+    && hasPermission('Sistema', ['Controle de Acesso'], 'revogar');
+  const vinculos = useInfiniteQuery({
+    queryKey: ['vinculos-acesso-http', groupId, empresaId, actorId],
+    initialPageParam: undefined,
+    enabled: podeConsultarVinculos && (tab === 'usuarios' || tab === 'relatorios'),
+    refetchInterval: 30_000,
+    queryFn: ({ pageParam, signal }) => accessMembershipApi({
+      groupId, empresaId, actorId, after: pageParam, signal,
+    }),
+    getNextPageParam: (page) => page.meta.nextCursor ?? undefined,
+    gcTime: 0,
+    retry: false,
+  });
+
+  const resumoVinculos = vinculos.data?.pages[0]?.meta.summary;
+  const atividadeVinculos = vinculos.data?.pages[0]?.meta.activity;
+  const revisaoAcessos = buildAccessReviewFindings(resumoVinculos, atividadeVinculos);
 
   const getDadosContexto = () => ({
     contexto: contexto || 'sem-contexto',
@@ -106,7 +142,7 @@ export default function GestaoAcessosIndex() {
     queryKey: ['perfis-acesso', scopeKey],
     queryFn: async () => {
       const scoped = await filterInContext('PerfilAcesso', {}, '-updated_date', 500);
-      if (scoped.length) return scoped;
+      if (scoped.length) return scoped.filter(registroNoEscopo);
       const rows = await base44.entities.PerfilAcesso.list('-updated_date', 500);
       const filtrados = rows.filter(registroNoEscopo);
       void auditarGestaoAcessos({
@@ -122,12 +158,13 @@ export default function GestaoAcessosIndex() {
       });
       return filtrados;
     },
-    enabled: podeVer,
+    enabled: !vinculosViaApi && podeConsultarLegado,
   });
   const { data: usuarios = [] } = useQuery({
     queryKey: ['usuarios', scopeKey],
     queryFn: async () => {
       const rows = await base44.entities.User.list();
+      const scope = { contextoValido, groupId, empresasIds: empresasDoGrupo.map((e) => e.id).filter(Boolean) };
       let usuariosSemMarcadorEscopo = 0;
       const filtrados = rows.filter((u) => {
         const empresasVinculadas = normalizeEmpresaIds(u.empresas_vinculadas);
@@ -136,23 +173,14 @@ export default function GestaoAcessosIndex() {
         );
         if (!temMarcadorEscopo) {
           usuariosSemMarcadorEscopo += 1;
-          return true;
+          return false;
         }
-        if (contexto === 'grupo') {
-          const empresasIds = empresasDoGrupo.map((e) => e.id);
-          return u.group_id === groupId
-            || u.grupo_id === groupId
-            || u.grupo_atual_id === groupId
-            || empresasVinculadas.some((id) => empresasIds.includes(id));
-        }
-        return u.empresa_id === empresaAtual?.id
-          || u.empresa_atual_id === empresaAtual?.id
-          || empresasVinculadas.includes(empresaAtual?.id);
+        return isUserInAccessScope(u, scope, contexto, empresaAtual);
       });
       if (usuariosSemMarcadorEscopo > 0) {
         void auditarGestaoAcessos({
           acao: 'Alerta usuarios sem escopo',
-          descricao: 'Consulta de usuarios encontrou registros sem marcador multiempresa explicito. Fluxo preservado para revisao gradual.',
+          descricao: 'Consulta de usuarios encontrou registros sem marcador multiempresa explicito. Registros omitidos da consulta por escopo.',
           dadosNovos: {
             total_bruto: rows.length,
             total_no_escopo: filtrados.length,
@@ -164,12 +192,12 @@ export default function GestaoAcessosIndex() {
       }
       return filtrados;
     },
-    enabled: podeVer && scopeKey !== 'sem-contexto',
+    enabled: !vinculosViaApi && podeConsultarLegado,
   });
   const { data: empresas = [] } = useQuery({
     queryKey: ['empresas-ga', scopeKey],
     queryFn: () => filterInContext('Empresa', {}, 'nome_fantasia', 500),
-    enabled: podeVer && !!scopeKey,
+    enabled: !vinculosViaApi && podeConsultarLegado,
   });
 
   if (!podeVer) {
@@ -177,7 +205,7 @@ export default function GestaoAcessosIndex() {
       <div className="p-6 flex flex-col items-center gap-3 text-center">
         <AlertTriangle className="w-10 h-10 text-amber-500" />
         <p className="font-semibold text-slate-800">Acesso Restrito</p>
-        <p className="text-sm text-slate-500">VocÃª nÃ£o tem permissÃ£o para acessar a GestÃ£o de Acessos.</p>
+        <p className="text-sm text-slate-500">Você não tem permissão para acessar a Gestão de Acessos.</p>
       </div>
     );
   }
@@ -190,7 +218,7 @@ export default function GestaoAcessosIndex() {
   return (
     <div className="w-full h-full flex flex-col gap-3 min-h-0 overflow-hidden">
       {/* Banner RBAC com estatÃ­sticas */}
-      <div className="w-full grid grid-cols-1 sm:grid-cols-3 gap-3">
+      {!vinculosViaApi && <div className="w-full grid grid-cols-1 sm:grid-cols-3 gap-3">
         <Card className="border-blue-200 bg-blue-50">
           <CardContent className="p-3 flex items-center gap-3">
             <Shield className="w-8 h-8 text-blue-600 flex-shrink-0" />
@@ -224,10 +252,10 @@ export default function GestaoAcessosIndex() {
             </div>
           </CardContent>
         </Card>
-      </div>
+      </div>}
 
       {/* Aviso se hÃ¡ usuÃ¡rios sem perfil */}
-      {usuariosSemPerfil > 0 && (
+      {!vinculosViaApi && usuariosSemPerfil > 0 && (
         <div className="flex items-start gap-2 px-3 py-2 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-800 w-full">
           <AlertTriangle className="w-4 h-4 flex-shrink-0 text-amber-600 mt-0.5" />
           <span>
@@ -254,12 +282,12 @@ export default function GestaoAcessosIndex() {
             <TabsTrigger value="perfis" data-action="RBAC.tab.perfis" data-permission="Sistema.Controle de Acesso.visualizar" className="text-xs px-2.5 sm:px-4 py-1.5 whitespace-nowrap rounded-md data-[state=active]:bg-blue-600 data-[state=active]:text-white">
               <Shield className="w-3.5 h-3.5 mr-1" />
               Perfis RBAC
-              <Badge className="ml-1.5 text-[9px] bg-blue-100 text-blue-700 px-1">{perfisAtivos}</Badge>
+              {!vinculosViaApi && <Badge className="ml-1.5 text-[9px] bg-blue-100 text-blue-700 px-1">{perfisAtivos}</Badge>}
             </TabsTrigger>
             <TabsTrigger value="usuarios" data-action="RBAC.tab.usuarios" data-permission="Sistema.Controle de Acesso.visualizar" className="text-xs px-2.5 sm:px-4 py-1.5 whitespace-nowrap rounded-md data-[state=active]:bg-blue-600 data-[state=active]:text-white">
               <Users className="w-3.5 h-3.5 mr-1" />
               Usuarios
-              {usuariosSemPerfil > 0 && (
+              {!vinculosViaApi && usuariosSemPerfil > 0 && (
                 <Badge className="ml-1.5 text-[9px] bg-amber-100 text-amber-700 px-1">{usuariosSemPerfil} pendentes</Badge>
               )}
             </TabsTrigger>
@@ -282,7 +310,61 @@ export default function GestaoAcessosIndex() {
 
         <TabsContent value="usuarios" className="mt-3 w-full flex-1 min-h-0 overflow-auto">
           <div className="w-full h-full">
-            <UsuariosTab />
+            {vinculosViaApi ? (
+              <section className="space-y-3 p-3">
+                <h3 className="font-semibold">Vínculos de acesso</h3>
+                {!podeConsultarVinculos && <p>Selecione um contexto com sessão ativa.</p>}
+                {podeConsultarVinculos && vinculos.isLoading && <p role="status">Carregando vínculos…</p>}
+                {podeConsultarVinculos && vinculos.isError && <p role="alert">Não foi possível consultar os vínculos neste contexto.</p>}
+                {podeConsultarVinculos && vinculos.isSuccess && (
+                  <>
+                    {resumoVinculos && (
+                      <p className="text-sm text-slate-600">
+                        {resumoVinculos.ativos} ativos · {resumoVinculos.inativos} inativos
+                      </p>
+                    )}
+                    {!vinculos.data.pages[0].data.length && <p role="status">Nenhum vínculo encontrado.</p>}
+                    <ul className="divide-y">
+                      {vinculos.data.pages.flatMap((page) => page.data).map((vinculo) => (
+                        <li key={`${groupId}:${empresaId ?? "grupo"}:${actorId}:${vinculo.id}`} className="py-2 text-sm">
+                          <span className="font-medium">{vinculo.full_name || 'Usuário sem nome'}</span>
+                          <span className="ml-2">{vinculo.role} · {vinculo.ativo ? 'Ativo' : 'Inativo'}</span>
+                          <span className="ml-2">
+                            {vinculo.empresa_id
+                              ? empresasDoGrupo.find((empresa) => empresa.id === vinculo.empresa_id)?.nome_fantasia
+                                || (vinculo.empresa_id === empresaId ? empresaAtual?.nome_fantasia : null)
+                                || vinculo.empresa_id
+                              : 'Grupo'}
+                          </span>
+                          {vinculo.temPermissaoEditarAcessos === true && (
+                            <Badge variant="outline" className="ml-2">Permissão para editar acessos</Badge>
+                          )}
+                          {((podeInativarVinculos && vinculo.elegivelParaInativacao === true) ||
+                            (podeReativarVinculos && vinculo.elegivelParaReativacao === true)) && (
+                            <AlterarStatusVinculoForm key={String(vinculo.ativo)} action={vinculo.ativo ? "inativar" : "restaurar"} vinculo={vinculo} groupId={groupId} empresaId={empresaId}
+                              actorId={actorId} onChanged={() => vinculos.refetch()} />
+                          )}
+                          {((podeConcederLeitura && vinculo.elegivelParaConcederLeitura === true) ||
+                            (podeRevogarLeitura && vinculo.elegivelParaRevogarLeitura === true)) && (
+                            <AlterarStatusVinculoForm key={vinculo.elegivelParaRevogarLeitura ? "revogar-leitura" : "conceder-leitura"}
+                              action={vinculo.elegivelParaRevogarLeitura ? "revogar" : "conceder"}
+                              vinculo={vinculo} groupId={groupId} empresaId={empresaId}
+                              actorId={actorId} onChanged={() => vinculos.refetch()} />
+                          )}
+                          <AccessMembershipHistory id={vinculo.id} version={vinculo.version} groupId={groupId} empresaId={empresaId} actorId={actorId} />
+                        </li>
+                      ))}
+                    </ul>
+                    {vinculos.hasNextPage && (
+                      <Button variant="outline" disabled={vinculos.isFetchingNextPage}
+                        onClick={() => vinculos.fetchNextPage()}>
+                        {vinculos.isFetchingNextPage ? 'Carregando…' : 'Carregar mais'}
+                      </Button>
+                    )}
+                  </>
+                )}
+              </section>
+            ) : podeConsultarLegado ? <UsuariosTab key={JSON.stringify(scopeKey)} /> : null}
           </div>
         </TabsContent>
 
@@ -294,7 +376,60 @@ export default function GestaoAcessosIndex() {
 
         <TabsContent value="relatorios" className="mt-3 w-full flex-1 min-h-0 overflow-auto">
           <div className="w-full h-full overflow-x-auto">
-            <RelatorioPermissoes perfis={perfis} usuarios={usuariosNoEscopo} empresas={empresas} />
+            {vinculosViaApi ? (
+              <section className="space-y-3 p-3">
+                <h3 className="font-semibold">Resumo de vínculos de acesso</h3>
+                {!podeConsultarVinculos && <p>Selecione um contexto com sessão ativa.</p>}
+                {podeConsultarVinculos && vinculos.isLoading && <p role="status">Carregando resumo…</p>}
+                {podeConsultarVinculos && vinculos.isError && (
+                  <p role="alert">Não foi possível consultar o resumo neste contexto.</p>
+                )}
+                {podeConsultarVinculos && vinculos.isSuccess && (resumoVinculos ? (
+                  <dl className="grid max-w-sm grid-cols-2 gap-3 rounded-lg border p-3">
+                    <div><dt>Ativos</dt><dd className="font-semibold">{resumoVinculos.ativos}</dd></div>
+                    <div><dt>Inativos</dt><dd className="font-semibold">{resumoVinculos.inativos}</dd></div>
+                    {Number.isInteger(resumoVinculos.administradoresAtivos) && (
+                      <div className="col-span-2">
+                        <dt>Vínculos administrativos ativos</dt>
+                        <dd className="font-semibold">{resumoVinculos.administradoresAtivos}</dd>
+                      </div>
+                    )}
+                  </dl>
+                ) : <p role="status">Resumo indisponível neste servidor.</p>)}
+                {podeConsultarVinculos && vinculos.isSuccess && atividadeVinculos && (
+                  <section className="space-y-2">
+                    <h4 className="font-medium">Alterações auditadas nos últimos {atividadeVinculos.days} dias</h4>
+                    <dl className="grid max-w-sm grid-cols-2 gap-3 rounded-lg border p-3">
+                      <div><dt>Inativações</dt><dd className="font-semibold">{atividadeVinculos.inativacoes}</dd></div>
+                      <div><dt>Reativações</dt><dd className="font-semibold">{atividadeVinculos.reativacoes}</dd></div>
+                      {Number.isInteger(atividadeVinculos.concessoesLeitura) && Number.isInteger(atividadeVinculos.revogacoesLeitura) && (
+                        <>
+                          <div><dt>Concessões de leitura</dt><dd className="font-semibold">{atividadeVinculos.concessoesLeitura}</dd></div>
+                          <div><dt>Revogações de leitura</dt><dd className="font-semibold">{atividadeVinculos.revogacoesLeitura}</dd></div>
+                        </>
+                      )}
+                    </dl>
+                  </section>
+                )}
+                {podeConsultarVinculos && vinculos.isSuccess && revisaoAcessos.length > 0 && (
+                  <section className="space-y-2">
+                    <h4 className="font-medium">Pontos para revisão de acesso</h4>
+                    <ul className="space-y-2">
+                      {revisaoAcessos.map(({ key, evidence, review }) => (
+                        <li key={key} className="rounded-lg border p-3 text-sm">
+                          <p className="font-medium">{evidence}</p>
+                          <p>{review}</p>
+                        </li>
+                      ))}
+                    </ul>
+                  </section>
+                )}
+                {podeExplicarAcessos && vinculos.isSuccess && (
+                  <AccessReviewExplanation key={JSON.stringify([groupId, empresaId, actorId])}
+                    groupId={groupId} empresaId={empresaId} actorId={actorId} />
+                )}
+              </section>
+            ) : <RelatorioPermissoes perfis={perfis} usuarios={usuariosNoEscopo} empresas={empresas} />}
           </div>
         </TabsContent>
       </Tabs>

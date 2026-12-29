@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Settings, Users, Shield, FileText, Wrench, Brain, Plug } from "lucide-react";
 import usePermissions from "@/components/lib/usePermissions";
@@ -6,15 +6,15 @@ import ProtectedSection from "@/components/security/ProtectedSection";
 import { useUser } from "@/components/lib/UserContext";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
 
-// Lazy sub-modules para não carregar tudo ao mesmo tempo
 import AdminStatusBar from "@/components/administracao-sistema/AdminStatusBar";
 import ConfiguracoesGeraisIndex from "@/components/administracao-sistema/configuracoes-gerais/ConfiguracoesGeraisIndex";
 import IntegracoesIndex from "@/components/administracao-sistema/IntegracoesIndex";
 import AuditoriaLogsIndex from "@/components/administracao-sistema/auditoria-logs/AuditoriaLogsIndex";
 import SegurancaGovernancaIndex from "@/components/administracao-sistema/seguranca-governanca/SegurancaGovernancaIndex";
 import IAOtimizacaoIndex from "@/components/administracao-sistema/IAOtimizacaoIndex";
-import GestaoAcessosIndex from "@/components/administracao-sistema/gestao-acessos/GestaoAcessosIndex";
 import AdminFerramentas from "@/components/administracao-sistema/AdminFerramentas";
+
+const GestaoAcessosIndex = lazy(() => import("@/components/administracao-sistema/gestao-acessos/GestaoAcessosIndex"));
 
 const TAB_DEFS = [
   { value: "gerais",      label: "Parâmetros Gerais",     icon: Settings,  perm: "Configurações",    color: "blue" },
@@ -248,7 +248,9 @@ export default function AdminTabs({
           fallback={<p className="p-4 text-sm text-slate-500">Acesso restrito à Gestão de Acessos.</p>}
         >
           <div className="w-full h-full overflow-hidden">
-            <GestaoAcessosIndex />
+            <Suspense fallback={<p role="status" className="p-4 text-sm">Carregando Gestão de Acessos…</p>}>
+              <GestaoAcessosIndex />
+            </Suspense>
           </div>
         </ProtectedSection>
       </TabsContent>

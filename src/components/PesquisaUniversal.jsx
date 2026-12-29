@@ -25,6 +25,27 @@ import {
 import { useNavigate } from 'react-router-dom';
 import { createPageUrl } from '@/utils';
 import { useContextoVisual } from '@/components/lib/useContextoVisual';
+import { useUser } from '@/components/lib/UserContext';
+import { normalizeCadastroSearch } from '@/components/cadastros/cadastrosSearchFilter';
+
+function textoPesquisavel(value) {
+  return typeof value === 'string' || (typeof value === 'number' && Number.isFinite(value))
+    ? normalizeCadastroSearch(String(value))
+    : '';
+}
+
+function algumItem(values, predicate) {
+  return Array.isArray(values) && values.some(predicate);
+}
+
+async function listarParaPesquisa(entidade) {
+  try {
+    const rows = await base44.entities[entidade].list('-created_date', 100);
+    return Array.isArray(rows) ? rows.filter(row => row && typeof row === 'object' && !Array.isArray(row)) : [];
+  } catch {
+    return [];
+  }
+}
 
 /**
  * Pesquisa Universal (Ctrl+K)
@@ -32,31 +53,52 @@ import { useContextoVisual } from '@/components/lib/useContextoVisual';
  * V21.7: Integrada com sistema multiempresa + Debounce para evitar rate limit
  */
 export default function PesquisaUniversal({ open, onOpenChange }) {
+  const { user } = useUser();
+  const { contexto, contextoValido, grupoAtual, empresaAtual, filtrarPorContexto, estaNoGrupo } = useContextoVisual();
+  const scopeKey = JSON.stringify([
+    user?.id ?? null, contexto, contextoValido, grupoAtual?.id ?? empresaAtual?.group_id ?? empresaAtual?.grupo_id ?? null,
+    contexto === 'grupo' ? null : empresaAtual?.id ?? null,
+  ]);
+
+  if (!open) return null;
+
+  return (
+    <PesquisaNoEscopo
+      key={scopeKey}
+      open={open}
+      onOpenChange={onOpenChange}
+      podeBuscar={Boolean(user?.id && contextoValido)}
+      filtrarPorContexto={filtrarPorContexto}
+      estaNoGrupo={estaNoGrupo}
+      empresaAtual={empresaAtual}
+    />
+  );
+}
+
+function PesquisaNoEscopo({ open, onOpenChange, podeBuscar, filtrarPorContexto, estaNoGrupo, empresaAtual }) {
   const [query, setQuery] = useState('');
   const [resultados, setResultados] = useState([]);
   const [buscando, setBuscando] = useState(false);
   const navigate = useNavigate();
-  const { filtrarPorContexto, estaNoGrupo, empresaAtual } = useContextoVisual();
 
   useEffect(() => {
+    if (!podeBuscar || query.trim().length < 2) return;
+    let active = true;
     const handler = setTimeout(() => {
-      if (query.length >= 2) {
-        buscar();
-      } else {
-        setResultados([]);
-      }
-    }, 400); // Debounce de 400ms para evitar rate limit
+      void buscar(() => active);
+    }, 400);
 
     return () => {
+      active = false;
       clearTimeout(handler);
     };
-  }, [query]);
+  }, [podeBuscar, query]);
 
-  const buscar = async () => {
-    setBuscando(true);
-
+  const buscar = async (isActive) => {
     try {
-      const q = query.toLowerCase();
+      const q = normalizeCadastroSearch(query);
+      if (!q) return;
+      const contem = (value) => textoPesquisavel(value).includes(q);
 
       // Buscar em paralelo em TODAS as entidades do sistema - 100% COMPLETO
       const [
@@ -66,29 +108,31 @@ export default function PesquisaUniversal({ open, onOpenChange }) {
         comissoesRaw, campanhasRaw, eventosRaw, contratosRaw, solicitacoesCompraRaw,
         movimentacoesRaw, representantesRaw, centroCustoRaw
       ] = await Promise.all([
-        base44.entities.Cliente.list('-created_date', 100).catch(() => []),
-        base44.entities.Pedido.list('-created_date', 100).catch(() => []),
-        base44.entities.Produto.list('-created_date', 100).catch(() => []),
-        base44.entities.Entrega.list('-created_date', 100).catch(() => []),
-        base44.entities.Fornecedor.list('-created_date', 100).catch(() => []),
-        base44.entities.OrdemProducao.list('-created_date', 100).catch(() => []),
-        base44.entities.Colaborador.list('-created_date', 100).catch(() => []),
-        base44.entities.ContaPagar.list('-created_date', 100).catch(() => []),
-        base44.entities.ContaReceber.list('-created_date', 100).catch(() => []),
-        base44.entities.Oportunidade.list('-created_date', 100).catch(() => []),
-        base44.entities.Transportadora.list('-created_date', 100).catch(() => []),
-        base44.entities.NotaFiscal.list('-created_date', 100).catch(() => []),
-        base44.entities.OrdemCompra.list('-created_date', 100).catch(() => []),
-        base44.entities.Interacao.list('-created_date', 100).catch(() => []),
-        base44.entities.Comissao.list('-created_date', 100).catch(() => []),
-        base44.entities.Campanha.list('-created_date', 100).catch(() => []),
-        base44.entities.Evento.list('-created_date', 100).catch(() => []),
-        base44.entities.Contrato.list('-created_date', 100).catch(() => []),
-        base44.entities.SolicitacaoCompra.list('-created_date', 100).catch(() => []),
-        base44.entities.MovimentacaoEstoque.list('-created_date', 100).catch(() => []),
-        base44.entities.Representante.list('-created_date', 100).catch(() => []),
-        base44.entities.CentroCusto.list('-created_date', 100).catch(() => [])
+        listarParaPesquisa('Cliente'),
+        listarParaPesquisa('Pedido'),
+        listarParaPesquisa('Produto'),
+        listarParaPesquisa('Entrega'),
+        listarParaPesquisa('Fornecedor'),
+        listarParaPesquisa('OrdemProducao'),
+        listarParaPesquisa('Colaborador'),
+        listarParaPesquisa('ContaPagar'),
+        listarParaPesquisa('ContaReceber'),
+        listarParaPesquisa('Oportunidade'),
+        listarParaPesquisa('Transportadora'),
+        listarParaPesquisa('NotaFiscal'),
+        listarParaPesquisa('OrdemCompra'),
+        listarParaPesquisa('Interacao'),
+        listarParaPesquisa('Comissao'),
+        listarParaPesquisa('Campanha'),
+        listarParaPesquisa('Evento'),
+        listarParaPesquisa('Contrato'),
+        listarParaPesquisa('SolicitacaoCompra'),
+        listarParaPesquisa('MovimentacaoEstoque'),
+        listarParaPesquisa('Representante'),
+        listarParaPesquisa('CentroCusto')
       ]);
+
+      if (!isActive()) return;
 
       // Filtrar por contexto empresa/grupo - TODAS AS ENTIDADES
       const clientesFiltrados = filtrarPorContexto(clientesRaw, 'empresa_id');
@@ -116,557 +160,554 @@ export default function PesquisaUniversal({ open, onOpenChange }) {
 
       // Função helper para buscar em arrays de objetos
       const buscarEmArray = (array, campos) => {
-        if (!Array.isArray(array)) return false;
-        return array.some(item => 
-          campos.some(campo => item[campo]?.toLowerCase().includes(q))
-        );
+        return algumItem(array, item => campos.some(campo => contem(item?.[campo])));
       };
 
       // Aplicar busca textual UNIVERSAL em múltiplos campos - 100% COMPLETO
       const clientes = clientesFiltrados.filter(c => 
-        c.nome?.toLowerCase().includes(q) ||
-        c.razao_social?.toLowerCase().includes(q) ||
-        c.nome_fantasia?.toLowerCase().includes(q) ||
-        c.cnpj?.includes(q) ||
-        c.cpf?.includes(q) ||
-        c.rg?.includes(q) ||
-        c.inscricao_estadual?.includes(q) ||
-        c.inscricao_municipal?.includes(q) ||
-        c.cnae_principal?.includes(q) ||
-        c.ramo_atividade?.toLowerCase().includes(q) ||
-        c.porte_empresa?.toLowerCase().includes(q) ||
-        c.segmento_cliente_id?.toLowerCase().includes(q) ||
-        c.regiao_atendimento_nome?.toLowerCase().includes(q) ||
-        c.vendedor_responsavel?.toLowerCase().includes(q) ||
-        c.indicador_nome?.toLowerCase().includes(q) ||
-        c.tipo_indicador?.toLowerCase().includes(q) ||
-        c.representante_id?.includes(q) ||
-        c.tipo?.toLowerCase().includes(q) ||
-        c.status?.toLowerCase().includes(q) ||
-        c.status_fiscal_receita?.toLowerCase().includes(q) ||
-        c.status_validacao_kyc?.toLowerCase().includes(q) ||
-        c.classificacao_abc?.toLowerCase().includes(q) ||
-        c.origem_cadastro?.toLowerCase().includes(q) ||
-        c.canal_preferencial?.toLowerCase().includes(q) ||
-        c.endereco_principal?.logradouro?.toLowerCase().includes(q) ||
-        c.endereco_principal?.bairro?.toLowerCase().includes(q) ||
-        c.endereco_principal?.cidade?.toLowerCase().includes(q) ||
-        c.endereco_principal?.estado?.toLowerCase().includes(q) ||
-        c.endereco_principal?.cep?.includes(q) ||
-        c.locais_entrega?.some(l => 
-          l?.apelido?.toLowerCase().includes(q) ||
-          l?.cidade?.toLowerCase().includes(q) ||
-          l?.bairro?.toLowerCase().includes(q) ||
-          l?.cep?.includes(q)
+        contem(c.nome) ||
+        contem(c.razao_social) ||
+        contem(c.nome_fantasia) ||
+        contem(c.cnpj) ||
+        contem(c.cpf) ||
+        contem(c.rg) ||
+        contem(c.inscricao_estadual) ||
+        contem(c.inscricao_municipal) ||
+        contem(c.cnae_principal) ||
+        contem(c.ramo_atividade) ||
+        contem(c.porte_empresa) ||
+        contem(c.segmento_cliente_id) ||
+        contem(c.regiao_atendimento_nome) ||
+        contem(c.vendedor_responsavel) ||
+        contem(c.indicador_nome) ||
+        contem(c.tipo_indicador) ||
+        contem(c.representante_id) ||
+        contem(c.tipo) ||
+        contem(c.status) ||
+        contem(c.status_fiscal_receita) ||
+        contem(c.status_validacao_kyc) ||
+        contem(c.classificacao_abc) ||
+        contem(c.origem_cadastro) ||
+        contem(c.canal_preferencial) ||
+        contem(c.endereco_principal?.logradouro) ||
+        contem(c.endereco_principal?.bairro) ||
+        contem(c.endereco_principal?.cidade) ||
+        contem(c.endereco_principal?.estado) ||
+        contem(c.endereco_principal?.cep) ||
+        algumItem(c.locais_entrega, l =>
+          contem(l?.apelido) ||
+          contem(l?.cidade) ||
+          contem(l?.bairro) ||
+          contem(l?.cep)
         ) ||
-        c.observacoes?.toLowerCase().includes(q) ||
+        contem(c.observacoes) ||
         buscarEmArray(c.contatos, ['nome', 'cargo', 'valor'])
       ).slice(0, 5);
 
       const pedidos = pedidosFiltrados.filter(p =>
-        p.numero_pedido?.toLowerCase().includes(q) ||
-        p.codigo_interno?.toLowerCase().includes(q) ||
-        p.cliente_nome?.toLowerCase().includes(q) ||
-        p.cliente_cpf_cnpj?.includes(q) ||
-        p.vendedor?.toLowerCase().includes(q) ||
-        p.indicador_nome?.toLowerCase().includes(q) ||
-        p.obra_destino_nome?.toLowerCase().includes(q) ||
-        p.tipo?.toLowerCase().includes(q) ||
-        p.tipo_pedido?.toLowerCase().includes(q) ||
-        p.origem_pedido?.toLowerCase().includes(q) ||
-        p.origem_externa_id?.includes(q) ||
-        p.canal_preferencial?.toLowerCase().includes(q) ||
-        p.tipo_frete?.toLowerCase().includes(q) ||
-        p.forma_pagamento?.toLowerCase().includes(q) ||
-        p.status?.toLowerCase().includes(q) ||
-        p.status_aprovacao?.toLowerCase().includes(q) ||
-        p.prioridade?.toLowerCase().includes(q) ||
-        p.usuario_solicitante_id?.includes(q) ||
-        p.usuario_aprovador_id?.includes(q) ||
-        p.endereco_entrega_principal?.cidade?.toLowerCase().includes(q) ||
-        p.endereco_entrega_principal?.bairro?.toLowerCase().includes(q) ||
-        p.endereco_entrega_principal?.cep?.includes(q) ||
-        p.itens_revenda?.some(i => 
-          i?.produto_descricao?.toLowerCase().includes(q) ||
-          i?.descricao?.toLowerCase().includes(q)
+        contem(p.numero_pedido) ||
+        contem(p.codigo_interno) ||
+        contem(p.cliente_nome) ||
+        contem(p.cliente_cpf_cnpj) ||
+        contem(p.vendedor) ||
+        contem(p.indicador_nome) ||
+        contem(p.obra_destino_nome) ||
+        contem(p.tipo) ||
+        contem(p.tipo_pedido) ||
+        contem(p.origem_pedido) ||
+        contem(p.origem_externa_id) ||
+        contem(p.canal_preferencial) ||
+        contem(p.tipo_frete) ||
+        contem(p.forma_pagamento) ||
+        contem(p.status) ||
+        contem(p.status_aprovacao) ||
+        contem(p.prioridade) ||
+        contem(p.usuario_solicitante_id) ||
+        contem(p.usuario_aprovador_id) ||
+        contem(p.endereco_entrega_principal?.cidade) ||
+        contem(p.endereco_entrega_principal?.bairro) ||
+        contem(p.endereco_entrega_principal?.cep) ||
+        algumItem(p.itens_revenda, i =>
+          contem(i?.produto_descricao) ||
+          contem(i?.descricao)
         ) ||
-        p.itens_armado_padrao?.some(i => i?.produto_descricao?.toLowerCase().includes(q)) ||
-        p.itens_corte_dobra?.some(i => i?.produto_descricao?.toLowerCase().includes(q)) ||
-        p.observacoes_publicas?.toLowerCase().includes(q) ||
-        p.observacoes_internas?.toLowerCase().includes(q) ||
-        p.observacoes_nfe?.toLowerCase().includes(q)
+        algumItem(p.itens_armado_padrao, i => contem(i?.produto_descricao)) ||
+        algumItem(p.itens_corte_dobra, i => contem(i?.produto_descricao)) ||
+        contem(p.observacoes_publicas) ||
+        contem(p.observacoes_internas) ||
+        contem(p.observacoes_nfe)
       ).slice(0, 5);
 
       const produtos = produtosFiltrados.filter(p =>
-        p.descricao?.toLowerCase().includes(q) ||
-        p.descricao_seo?.toLowerCase().includes(q) ||
-        p.codigo?.toLowerCase().includes(q) ||
-        p.codigo_barras?.includes(q) ||
-        p.ncm?.includes(q) ||
-        p.cest?.includes(q) ||
-        p.cfop_padrao_compra?.includes(q) ||
-        p.cfop_padrao_venda?.includes(q) ||
-        p.grupo?.toLowerCase().includes(q) ||
-        p.grupo_produto_nome?.toLowerCase().includes(q) ||
-        p.marca_nome?.toLowerCase().includes(q) ||
-        p.setor_atividade_nome?.toLowerCase().includes(q) ||
-        p.subgrupo?.toLowerCase().includes(q) ||
-        p.tipo_item?.toLowerCase().includes(q) ||
-        p.tipo_aco?.toLowerCase().includes(q) ||
-        p.origem_mercadoria?.toLowerCase().includes(q) ||
-        p.fornecedor_principal?.toLowerCase().includes(q) ||
-        p.localizacao?.toLowerCase().includes(q) ||
-        p.localizacao_fisica?.corredor?.toLowerCase().includes(q) ||
-        p.localizacao_fisica?.rua?.toLowerCase().includes(q) ||
-        p.localizacao_fisica?.prateleira?.toLowerCase().includes(q) ||
-        p.localizacao_fisica?.posicao?.toLowerCase().includes(q) ||
-        p.classificacao_abc?.toLowerCase().includes(q) ||
-        p.unidade_principal?.toLowerCase().includes(q) ||
-        p.unidade_medida?.toLowerCase().includes(q) ||
-        p.modo_cadastro?.toLowerCase().includes(q) ||
-        p.tags_busca_ia?.some(t => t?.toLowerCase().includes(q)) ||
-        p.lotes?.some(l => 
-          l?.numero_lote?.toLowerCase().includes(q) ||
-          l?.fornecedor?.toLowerCase().includes(q) ||
-          l?.nota_fiscal?.toLowerCase().includes(q)
+        contem(p.descricao) ||
+        contem(p.descricao_seo) ||
+        contem(p.codigo) ||
+        contem(p.codigo_barras) ||
+        contem(p.ncm) ||
+        contem(p.cest) ||
+        contem(p.cfop_padrao_compra) ||
+        contem(p.cfop_padrao_venda) ||
+        contem(p.grupo) ||
+        contem(p.grupo_produto_nome) ||
+        contem(p.marca_nome) ||
+        contem(p.setor_atividade_nome) ||
+        contem(p.subgrupo) ||
+        contem(p.tipo_item) ||
+        contem(p.tipo_aco) ||
+        contem(p.origem_mercadoria) ||
+        contem(p.fornecedor_principal) ||
+        contem(p.localizacao) ||
+        contem(p.localizacao_fisica?.corredor) ||
+        contem(p.localizacao_fisica?.rua) ||
+        contem(p.localizacao_fisica?.prateleira) ||
+        contem(p.localizacao_fisica?.posicao) ||
+        contem(p.classificacao_abc) ||
+        contem(p.unidade_principal) ||
+        contem(p.unidade_medida) ||
+        contem(p.modo_cadastro) ||
+        algumItem(p.tags_busca_ia, t => contem(t)) ||
+        algumItem(p.lotes, l =>
+          contem(l?.numero_lote) ||
+          contem(l?.fornecedor) ||
+          contem(l?.nota_fiscal)
         ) ||
-        p.status?.toLowerCase().includes(q) ||
-        p.observacoes?.toLowerCase().includes(q)
+        contem(p.status) ||
+        contem(p.observacoes)
       ).slice(0, 5);
 
       const entregas = entregasFiltradas.filter(e =>
-        e.cliente_nome?.toLowerCase().includes(q) ||
-        e.numero_pedido?.toLowerCase().includes(q) ||
-        e.pedido_id?.includes(q) ||
-        e.op_id?.includes(q) ||
-        e.nfe_id?.includes(q) ||
-        e.qr_code?.toLowerCase().includes(q) ||
-        e.codigo_rastreamento?.includes(q) ||
-        e.link_publico_rastreamento?.includes(q) ||
-        e.regiao_entrega_nome?.toLowerCase().includes(q) ||
-        e.motorista?.toLowerCase().includes(q) ||
-        e.motorista_telefone?.includes(q) ||
-        e.transportadora?.toLowerCase().includes(q) ||
-        e.placa?.includes(q) ||
-        e.veiculo?.toLowerCase().includes(q) ||
-        e.tipo_frete?.toLowerCase().includes(q) ||
-        e.prioridade?.toLowerCase().includes(q) ||
-        e.romaneio_id?.includes(q) ||
-        e.rota_id?.includes(q) ||
-        e.endereco_entrega_completo?.logradouro?.toLowerCase().includes(q) ||
-        e.endereco_entrega_completo?.numero?.includes(q) ||
-        e.endereco_entrega_completo?.bairro?.toLowerCase().includes(q) ||
-        e.endereco_entrega_completo?.cidade?.toLowerCase().includes(q) ||
-        e.endereco_entrega_completo?.estado?.toLowerCase().includes(q) ||
-        e.endereco_entrega_completo?.cep?.includes(q) ||
-        e.endereco_entrega_completo?.referencia?.toLowerCase().includes(q) ||
-        e.contato_entrega?.nome?.toLowerCase().includes(q) ||
-        e.contato_entrega?.telefone?.includes(q) ||
-        e.contato_entrega?.whatsapp?.includes(q) ||
-        e.contato_entrega?.email?.toLowerCase().includes(q) ||
-        e.status?.toLowerCase().includes(q) ||
-        e.usuario_responsavel?.toLowerCase().includes(q) ||
-        e.comprovante_entrega?.nome_recebedor?.toLowerCase().includes(q) ||
-        e.entrega_frustrada?.motivo?.toLowerCase().includes(q) ||
-        e.observacoes?.toLowerCase().includes(q)
+        contem(e.cliente_nome) ||
+        contem(e.numero_pedido) ||
+        contem(e.pedido_id) ||
+        contem(e.op_id) ||
+        contem(e.nfe_id) ||
+        contem(e.qr_code) ||
+        contem(e.codigo_rastreamento) ||
+        contem(e.link_publico_rastreamento) ||
+        contem(e.regiao_entrega_nome) ||
+        contem(e.motorista) ||
+        contem(e.motorista_telefone) ||
+        contem(e.transportadora) ||
+        contem(e.placa) ||
+        contem(e.veiculo) ||
+        contem(e.tipo_frete) ||
+        contem(e.prioridade) ||
+        contem(e.romaneio_id) ||
+        contem(e.rota_id) ||
+        contem(e.endereco_entrega_completo?.logradouro) ||
+        contem(e.endereco_entrega_completo?.numero) ||
+        contem(e.endereco_entrega_completo?.bairro) ||
+        contem(e.endereco_entrega_completo?.cidade) ||
+        contem(e.endereco_entrega_completo?.estado) ||
+        contem(e.endereco_entrega_completo?.cep) ||
+        contem(e.endereco_entrega_completo?.referencia) ||
+        contem(e.contato_entrega?.nome) ||
+        contem(e.contato_entrega?.telefone) ||
+        contem(e.contato_entrega?.whatsapp) ||
+        contem(e.contato_entrega?.email) ||
+        contem(e.status) ||
+        contem(e.usuario_responsavel) ||
+        contem(e.comprovante_entrega?.nome_recebedor) ||
+        contem(e.entrega_frustrada?.motivo) ||
+        contem(e.observacoes)
       ).slice(0, 4);
 
       const fornecedores = fornecedoresFiltrados.filter(f =>
-        f.nome?.toLowerCase().includes(q) ||
-        f.razao_social?.toLowerCase().includes(q) ||
-        f.nome_fantasia?.toLowerCase().includes(q) ||
-        f.cnpj?.includes(q) ||
-        f.cpf?.includes(q) ||
-        f.inscricao_estadual?.includes(q) ||
-        f.inscricao_municipal?.includes(q) ||
-        f.cnae_principal?.includes(q) ||
-        f.ramo_atividade?.toLowerCase().includes(q) ||
-        f.categoria?.toLowerCase().includes(q) ||
-        f.tipo_fornecedor?.toLowerCase().includes(q) ||
-        f.status_fornecedor?.toLowerCase().includes(q) ||
-        f.status_fiscal_receita?.toLowerCase().includes(q) ||
-        f.aprovado_por?.toLowerCase().includes(q) ||
-        f.motivo_bloqueio?.toLowerCase().includes(q) ||
-        f.contato_responsavel?.toLowerCase().includes(q) ||
-        f.whatsapp?.includes(q) ||
-        f.endereco_principal?.logradouro?.toLowerCase().includes(q) ||
-        f.endereco_principal?.bairro?.toLowerCase().includes(q) ||
-        f.endereco_principal?.cidade?.toLowerCase().includes(q) ||
-        f.endereco_principal?.estado?.toLowerCase().includes(q) ||
-        f.endereco_principal?.cep?.includes(q) ||
-        f.condicoes_compra?.prazo_pagamento_padrao?.toLowerCase().includes(q) ||
-        f.condicoes_compra?.forma_pagamento_padrao?.toLowerCase().includes(q) ||
-        f.observacoes?.toLowerCase().includes(q) ||
+        contem(f.nome) ||
+        contem(f.razao_social) ||
+        contem(f.nome_fantasia) ||
+        contem(f.cnpj) ||
+        contem(f.cpf) ||
+        contem(f.inscricao_estadual) ||
+        contem(f.inscricao_municipal) ||
+        contem(f.cnae_principal) ||
+        contem(f.ramo_atividade) ||
+        contem(f.categoria) ||
+        contem(f.tipo_fornecedor) ||
+        contem(f.status_fornecedor) ||
+        contem(f.status_fiscal_receita) ||
+        contem(f.aprovado_por) ||
+        contem(f.motivo_bloqueio) ||
+        contem(f.contato_responsavel) ||
+        contem(f.whatsapp) ||
+        contem(f.endereco_principal?.logradouro) ||
+        contem(f.endereco_principal?.bairro) ||
+        contem(f.endereco_principal?.cidade) ||
+        contem(f.endereco_principal?.estado) ||
+        contem(f.endereco_principal?.cep) ||
+        contem(f.condicoes_compra?.prazo_pagamento_padrao) ||
+        contem(f.condicoes_compra?.forma_pagamento_padrao) ||
+        contem(f.observacoes) ||
         buscarEmArray(f.emails, ['email']) ||
         buscarEmArray(f.telefones, ['numero']) ||
         buscarEmArray(f.dados_bancarios, ['banco', 'conta', 'pix_chave', 'favorecido'])
       ).slice(0, 4);
 
       const ops = opsFiltradas.filter(op =>
-        op.numero_op?.toLowerCase().includes(q) ||
-        op.pedido_numero?.toLowerCase().includes(q) ||
-        op.pedido_id?.includes(q) ||
-        op.cliente_nome?.toLowerCase().includes(q) ||
-        op.tipo_producao?.toLowerCase().includes(q) ||
-        op.descricao_produto?.toLowerCase().includes(q) ||
-        op.tipo_peca?.toLowerCase().includes(q) ||
-        op.setor_producao?.toLowerCase().includes(q) ||
-        op.linha_producao?.toLowerCase().includes(q) ||
-        op.operador_responsavel?.toLowerCase().includes(q) ||
-        op.responsavel_producao?.toLowerCase().includes(q) ||
-        op.turno?.toLowerCase().includes(q) ||
-        op.prioridade?.toLowerCase().includes(q) ||
-        op.status?.toLowerCase().includes(q) ||
-        op.status_qualidade?.toLowerCase().includes(q) ||
-        op.motivo_refugo?.toLowerCase().includes(q) ||
-        op.itens?.some(i => 
-          i?.descricao?.toLowerCase().includes(q) ||
-          i?.bitola?.toLowerCase().includes(q) ||
-          i?.tipo_aco?.toLowerCase().includes(q)
+        contem(op.numero_op) ||
+        contem(op.pedido_numero) ||
+        contem(op.pedido_id) ||
+        contem(op.cliente_nome) ||
+        contem(op.tipo_producao) ||
+        contem(op.descricao_produto) ||
+        contem(op.tipo_peca) ||
+        contem(op.setor_producao) ||
+        contem(op.linha_producao) ||
+        contem(op.operador_responsavel) ||
+        contem(op.responsavel_producao) ||
+        contem(op.turno) ||
+        contem(op.prioridade) ||
+        contem(op.status) ||
+        contem(op.status_qualidade) ||
+        contem(op.motivo_refugo) ||
+        algumItem(op.itens, i =>
+          contem(i?.descricao) ||
+          contem(i?.bitola) ||
+          contem(i?.tipo_aco)
         ) ||
-        op.observacoes_producao?.toLowerCase().includes(q) ||
-        op.observacoes?.toLowerCase().includes(q)
+        contem(op.observacoes_producao) ||
+        contem(op.observacoes)
       ).slice(0, 4);
 
       const colaboradores = colaboradoresFiltrados.filter(c =>
-        c.nome_completo?.toLowerCase().includes(q) ||
-        c.cpf?.includes(q) ||
-        c.rg?.includes(q) ||
-        c.email?.toLowerCase().includes(q) ||
-        c.email_corporativo?.toLowerCase().includes(q) ||
-        c.telefone?.includes(q) ||
-        c.whatsapp?.includes(q) ||
-        c.cargo?.toLowerCase().includes(q) ||
-        c.departamento?.toLowerCase().includes(q) ||
-        c.centro_custo_nome?.toLowerCase().includes(q) ||
-        c.turno_id?.includes(q) ||
-        c.tipo_contrato?.toLowerCase().includes(q) ||
-        c.cnh_numero?.includes(q) ||
-        c.cnh_categoria?.toLowerCase().includes(q) ||
-        c.endereco?.toLowerCase().includes(q) ||
-        c.vincular_a_usuario_id?.includes(q) ||
-        c.competencias?.some(comp => comp?.toLowerCase().includes(q)) ||
-        c.dados_bancarios?.banco?.toLowerCase().includes(q) ||
-        c.dados_bancarios?.conta?.includes(q) ||
-        c.dados_bancarios?.pix_chave?.includes(q) ||
-        c.status?.toLowerCase().includes(q) ||
-        c.observacoes?.toLowerCase().includes(q)
+        contem(c.nome_completo) ||
+        contem(c.cpf) ||
+        contem(c.rg) ||
+        contem(c.email) ||
+        contem(c.email_corporativo) ||
+        contem(c.telefone) ||
+        contem(c.whatsapp) ||
+        contem(c.cargo) ||
+        contem(c.departamento) ||
+        contem(c.centro_custo_nome) ||
+        contem(c.turno_id) ||
+        contem(c.tipo_contrato) ||
+        contem(c.cnh_numero) ||
+        contem(c.cnh_categoria) ||
+        contem(c.endereco) ||
+        contem(c.vincular_a_usuario_id) ||
+        algumItem(c.competencias, comp => contem(comp)) ||
+        contem(c.dados_bancarios?.banco) ||
+        contem(c.dados_bancarios?.conta) ||
+        contem(c.dados_bancarios?.pix_chave) ||
+        contem(c.status) ||
+        contem(c.observacoes)
       ).slice(0, 3);
 
       const contasPagar = contasPagarFiltradas.filter(c =>
-        c.descricao?.toLowerCase().includes(q) ||
-        c.fornecedor?.toLowerCase().includes(q) ||
-        c.favorecido_cpf_cnpj?.includes(q) ||
-        c.numero_documento?.toLowerCase().includes(q) ||
-        c.numero_parcela?.includes(q) ||
-        c.nota_fiscal_id?.includes(q) ||
-        c.ordem_compra_id?.includes(q) ||
-        c.categoria?.toLowerCase().includes(q) ||
-        c.centro_custo?.toLowerCase().includes(q) ||
-        c.projeto_obra?.toLowerCase().includes(q) ||
-        c.origem_tipo?.toLowerCase().includes(q) ||
-        c.canal_origem?.toLowerCase().includes(q) ||
-        c.marketplace_origem?.toLowerCase().includes(q) ||
-        c.forma_pagamento?.toLowerCase().includes(q) ||
-        c.aprovado_por?.toLowerCase().includes(q) ||
-        c.rejeitado_por?.toLowerCase().includes(q) ||
-        c.motivo_rejeicao?.toLowerCase().includes(q) ||
-        c.comprovante_pagamento_url?.includes(q) ||
-        c.detalhes_pagamento?.bandeira_cartao?.toLowerCase().includes(q) ||
-        c.detalhes_pagamento?.numero_autorizacao?.includes(q) ||
-        c.status?.toLowerCase().includes(q) ||
-        c.status_pagamento?.toLowerCase().includes(q) ||
-        c.observacoes?.toLowerCase().includes(q)
+        contem(c.descricao) ||
+        contem(c.fornecedor) ||
+        contem(c.favorecido_cpf_cnpj) ||
+        contem(c.numero_documento) ||
+        contem(c.numero_parcela) ||
+        contem(c.nota_fiscal_id) ||
+        contem(c.ordem_compra_id) ||
+        contem(c.categoria) ||
+        contem(c.centro_custo) ||
+        contem(c.projeto_obra) ||
+        contem(c.origem_tipo) ||
+        contem(c.canal_origem) ||
+        contem(c.marketplace_origem) ||
+        contem(c.forma_pagamento) ||
+        contem(c.aprovado_por) ||
+        contem(c.rejeitado_por) ||
+        contem(c.motivo_rejeicao) ||
+        contem(c.comprovante_pagamento_url) ||
+        contem(c.detalhes_pagamento?.bandeira_cartao) ||
+        contem(c.detalhes_pagamento?.numero_autorizacao) ||
+        contem(c.status) ||
+        contem(c.status_pagamento) ||
+        contem(c.observacoes)
       ).slice(0, 3);
 
       const contasReceber = contasReceberFiltradas.filter(c =>
-        c.descricao?.toLowerCase().includes(q) ||
-        c.cliente?.toLowerCase().includes(q) ||
-        c.cliente_id?.includes(q) ||
-        c.numero_documento?.toLowerCase().includes(q) ||
-        c.numero_parcela?.includes(q) ||
-        c.pedido_id?.includes(q) ||
-        c.nota_fiscal_id?.includes(q) ||
-        c.centro_custo?.toLowerCase().includes(q) ||
-        c.projeto_obra?.toLowerCase().includes(q) ||
-        c.origem_tipo?.toLowerCase().includes(q) ||
-        c.canal_origem?.toLowerCase().includes(q) ||
-        c.marketplace_origem?.toLowerCase().includes(q) ||
-        c.forma_recebimento?.toLowerCase().includes(q) ||
-        c.forma_cobranca?.toLowerCase().includes(q) ||
-        c.id_cobranca_externa?.includes(q) ||
-        c.gateway_usado_nome?.toLowerCase().includes(q) ||
-        c.boleto_id_integracao?.includes(q) ||
-        c.pix_id_integracao?.includes(q) ||
-        c.linha_digitavel?.includes(q) ||
-        c.boleto_linha_digitavel?.includes(q) ||
-        c.codigo_barras?.includes(q) ||
-        c.pix_copia_cola?.includes(q) ||
-        c.pix_qrcode?.includes(q) ||
-        c.nosso_numero?.includes(q) ||
-        c.codigo_ocorrencia_retorno?.includes(q) ||
-        c.detalhes_pagamento?.bandeira_cartao?.toLowerCase().includes(q) ||
-        c.detalhes_pagamento?.numero_autorizacao?.includes(q) ||
-        c.status?.toLowerCase().includes(q) ||
-        c.status_cobranca?.toLowerCase().includes(q) ||
-        c.status_integracao?.toLowerCase().includes(q) ||
-        c.observacoes?.toLowerCase().includes(q)
+        contem(c.descricao) ||
+        contem(c.cliente) ||
+        contem(c.cliente_id) ||
+        contem(c.numero_documento) ||
+        contem(c.numero_parcela) ||
+        contem(c.pedido_id) ||
+        contem(c.nota_fiscal_id) ||
+        contem(c.centro_custo) ||
+        contem(c.projeto_obra) ||
+        contem(c.origem_tipo) ||
+        contem(c.canal_origem) ||
+        contem(c.marketplace_origem) ||
+        contem(c.forma_recebimento) ||
+        contem(c.forma_cobranca) ||
+        contem(c.id_cobranca_externa) ||
+        contem(c.gateway_usado_nome) ||
+        contem(c.boleto_id_integracao) ||
+        contem(c.pix_id_integracao) ||
+        contem(c.linha_digitavel) ||
+        contem(c.boleto_linha_digitavel) ||
+        contem(c.codigo_barras) ||
+        contem(c.pix_copia_cola) ||
+        contem(c.pix_qrcode) ||
+        contem(c.nosso_numero) ||
+        contem(c.codigo_ocorrencia_retorno) ||
+        contem(c.detalhes_pagamento?.bandeira_cartao) ||
+        contem(c.detalhes_pagamento?.numero_autorizacao) ||
+        contem(c.status) ||
+        contem(c.status_cobranca) ||
+        contem(c.status_integracao) ||
+        contem(c.observacoes)
       ).slice(0, 3);
 
       const oportunidades = oportunidadesFiltradas.filter(o =>
-        o.titulo?.toLowerCase().includes(q) ||
-        o.descricao?.toLowerCase().includes(q) ||
-        o.cliente_id?.includes(q) ||
-        o.cliente_nome?.toLowerCase().includes(q) ||
-        o.cliente_email?.toLowerCase().includes(q) ||
-        o.cliente_telefone?.includes(q) ||
-        o.responsavel?.toLowerCase().includes(q) ||
-        o.responsavel_id?.includes(q) ||
-        o.origem?.toLowerCase().includes(q) ||
-        o.etapa?.toLowerCase().includes(q) ||
-        o.temperatura?.toLowerCase().includes(q) ||
-        o.concorrente?.toLowerCase().includes(q) ||
-        o.motivo_perda?.toLowerCase().includes(q) ||
-        o.produtos_interesse?.some(p => p?.toLowerCase().includes(q)) ||
-        o.necessidades?.toLowerCase().includes(q) ||
-        o.proxima_acao?.toLowerCase().includes(q) ||
-        o.prazo_decisao?.toLowerCase().includes(q) ||
-        o.pedido_gerado_id?.includes(q) ||
-        o.orcamento_gerado_id?.includes(q) ||
-        o.status?.toLowerCase().includes(q) ||
-        o.observacoes?.toLowerCase().includes(q)
+        contem(o.titulo) ||
+        contem(o.descricao) ||
+        contem(o.cliente_id) ||
+        contem(o.cliente_nome) ||
+        contem(o.cliente_email) ||
+        contem(o.cliente_telefone) ||
+        contem(o.responsavel) ||
+        contem(o.responsavel_id) ||
+        contem(o.origem) ||
+        contem(o.etapa) ||
+        contem(o.temperatura) ||
+        contem(o.concorrente) ||
+        contem(o.motivo_perda) ||
+        algumItem(o.produtos_interesse, p => contem(p)) ||
+        contem(o.necessidades) ||
+        contem(o.proxima_acao) ||
+        contem(o.prazo_decisao) ||
+        contem(o.pedido_gerado_id) ||
+        contem(o.orcamento_gerado_id) ||
+        contem(o.status) ||
+        contem(o.observacoes)
       ).slice(0, 3);
 
       const transportadoras = transportadorasFiltradas.filter(t =>
-        t.razao_social?.toLowerCase().includes(q) ||
-        t.nome_fantasia?.toLowerCase().includes(q) ||
-        t.cnpj?.includes(q) ||
-        t.inscricao_estadual?.includes(q) ||
-        t.rntrc?.includes(q) ||
-        t.contato_responsavel?.toLowerCase().includes(q) ||
-        t.whatsapp?.includes(q) ||
-        t.endereco?.toLowerCase().includes(q) ||
-        t.cidade?.toLowerCase().includes(q) ||
-        t.estado?.toLowerCase().includes(q) ||
-        t.cep?.includes(q) ||
-        t.tipos_veiculo?.some(v => v?.toLowerCase().includes(q)) ||
-        t.regioes_atendimento?.some(r => r?.toLowerCase().includes(q)) ||
-        t.tipos_carga_permitidos?.some(tc => tc?.toLowerCase().includes(q)) ||
-        t.areas_atendimento?.toLowerCase().includes(q) ||
-        t.integracao_rastreamento?.api_url?.includes(q) ||
-        t.integracao_rastreamento?.modelo_integracao?.toLowerCase().includes(q) ||
-        t.tabela_frete_padrao?.tipo_cobranca?.toLowerCase().includes(q) ||
-        t.status?.toLowerCase().includes(q) ||
-        t.status_fiscal_receita?.toLowerCase().includes(q) ||
-        t.observacoes?.toLowerCase().includes(q) ||
+        contem(t.razao_social) ||
+        contem(t.nome_fantasia) ||
+        contem(t.cnpj) ||
+        contem(t.inscricao_estadual) ||
+        contem(t.rntrc) ||
+        contem(t.contato_responsavel) ||
+        contem(t.whatsapp) ||
+        contem(t.endereco) ||
+        contem(t.cidade) ||
+        contem(t.estado) ||
+        contem(t.cep) ||
+        algumItem(t.tipos_veiculo, v => contem(v)) ||
+        algumItem(t.regioes_atendimento, r => contem(r)) ||
+        algumItem(t.tipos_carga_permitidos, tc => contem(tc)) ||
+        contem(t.areas_atendimento) ||
+        contem(t.integracao_rastreamento?.api_url) ||
+        contem(t.integracao_rastreamento?.modelo_integracao) ||
+        contem(t.tabela_frete_padrao?.tipo_cobranca) ||
+        contem(t.status) ||
+        contem(t.status_fiscal_receita) ||
+        contem(t.observacoes) ||
         buscarEmArray(t.emails, ['email']) ||
         buscarEmArray(t.telefones, ['numero'])
       ).slice(0, 2);
 
       const notasFiscais = notasFiscaisFiltradas.filter(n =>
-        n.numero?.toLowerCase().includes(q) ||
-        n.serie?.toLowerCase().includes(q) ||
-        n.cliente_fornecedor?.toLowerCase().includes(q) ||
-        n.cliente_fornecedor_id?.includes(q) ||
-        n.cliente_cpf_cnpj?.includes(q) ||
-        n.pedido_id?.includes(q) ||
-        n.numero_pedido?.toLowerCase().includes(q) ||
-        n.chave_acesso?.includes(q) ||
-        n.protocolo_autorizacao?.includes(q) ||
-        n.numero_lote?.includes(q) ||
-        n.recibo_lote?.includes(q) ||
-        n.tipo?.toLowerCase().includes(q) ||
-        n.modelo?.includes(q) ||
-        n.natureza_operacao?.toLowerCase().includes(q) ||
-        n.cfop?.includes(q) ||
-        n.finalidade?.toLowerCase().includes(q) ||
-        n.ambiente?.toLowerCase().includes(q) ||
-        n.codigo_status_sefaz?.includes(q) ||
-        n.mensagem_sefaz?.toLowerCase().includes(q) ||
-        n.motivo_rejeicao?.toLowerCase().includes(q) ||
-        n.transportadora?.nome?.toLowerCase().includes(q) ||
-        n.transportadora?.cpf_cnpj?.includes(q) ||
-        n.transportadora?.placa_veiculo?.includes(q) ||
-        n.cliente_endereco?.cidade?.toLowerCase().includes(q) ||
-        n.cliente_endereco?.cep?.includes(q) ||
-        n.itens?.some(i => 
-          i?.descricao?.toLowerCase().includes(q) ||
-          i?.codigo_produto?.toLowerCase().includes(q) ||
-          i?.ncm?.includes(q) ||
-          i?.cest?.includes(q) ||
-          i?.cfop?.includes(q)
+        contem(n.numero) ||
+        contem(n.serie) ||
+        contem(n.cliente_fornecedor) ||
+        contem(n.cliente_fornecedor_id) ||
+        contem(n.cliente_cpf_cnpj) ||
+        contem(n.pedido_id) ||
+        contem(n.numero_pedido) ||
+        contem(n.chave_acesso) ||
+        contem(n.protocolo_autorizacao) ||
+        contem(n.numero_lote) ||
+        contem(n.recibo_lote) ||
+        contem(n.tipo) ||
+        contem(n.modelo) ||
+        contem(n.natureza_operacao) ||
+        contem(n.cfop) ||
+        contem(n.finalidade) ||
+        contem(n.ambiente) ||
+        contem(n.codigo_status_sefaz) ||
+        contem(n.mensagem_sefaz) ||
+        contem(n.motivo_rejeicao) ||
+        contem(n.transportadora?.nome) ||
+        contem(n.transportadora?.cpf_cnpj) ||
+        contem(n.transportadora?.placa_veiculo) ||
+        contem(n.cliente_endereco?.cidade) ||
+        contem(n.cliente_endereco?.cep) ||
+        algumItem(n.itens, i =>
+          contem(i?.descricao) ||
+          contem(i?.codigo_produto) ||
+          contem(i?.ncm) ||
+          contem(i?.cest) ||
+          contem(i?.cfop)
         ) ||
-        n.duplicatas?.some(d => d?.numero?.toLowerCase().includes(q)) ||
-        n.status?.toLowerCase().includes(q) ||
-        n.observacoes?.toLowerCase().includes(q) ||
-        n.informacoes_complementares?.toLowerCase().includes(q)
+        algumItem(n.duplicatas, d => contem(d?.numero)) ||
+        contem(n.status) ||
+        contem(n.observacoes) ||
+        contem(n.informacoes_complementares)
       ).slice(0, 3);
 
       const ordensCompra = ordensCompraFiltradas.filter(oc =>
-        oc.numero_oc?.toLowerCase().includes(q) ||
-        oc.fornecedor_id?.includes(q) ||
-        oc.fornecedor_nome?.toLowerCase().includes(q) ||
-        oc.solicitacao_compra_id?.includes(q) ||
-        oc.solicitante?.toLowerCase().includes(q) ||
-        oc.aprovador?.toLowerCase().includes(q) ||
-        oc.centro_custo?.toLowerCase().includes(q) ||
-        oc.centro_custo_id?.includes(q) ||
-        oc.condicao_pagamento?.toLowerCase().includes(q) ||
-        oc.forma_pagamento?.toLowerCase().includes(q) ||
-        oc.nota_fiscal_entrada?.toLowerCase().includes(q) ||
-        oc.itens?.some(i => 
-          i?.descricao?.toLowerCase().includes(q) ||
-          i?.codigo_sku?.toLowerCase().includes(q) ||
-          i?.produto_id?.includes(q)
+        contem(oc.numero_oc) ||
+        contem(oc.fornecedor_id) ||
+        contem(oc.fornecedor_nome) ||
+        contem(oc.solicitacao_compra_id) ||
+        contem(oc.solicitante) ||
+        contem(oc.aprovador) ||
+        contem(oc.centro_custo) ||
+        contem(oc.centro_custo_id) ||
+        contem(oc.condicao_pagamento) ||
+        contem(oc.forma_pagamento) ||
+        contem(oc.nota_fiscal_entrada) ||
+        algumItem(oc.itens, i =>
+          contem(i?.descricao) ||
+          contem(i?.codigo_sku) ||
+          contem(i?.produto_id)
         ) ||
-        oc.historico?.some(h => 
-          h?.usuario?.toLowerCase().includes(q) ||
-          h?.observacao?.toLowerCase().includes(q)
+        algumItem(oc.historico, h =>
+          contem(h?.usuario) ||
+          contem(h?.observacao)
         ) ||
-        oc.status?.toLowerCase().includes(q) ||
-        oc.observacoes?.toLowerCase().includes(q)
+        contem(oc.status) ||
+        contem(oc.observacoes)
       ).slice(0, 2);
 
       const interacoes = interacoesFiltradas.filter(i =>
-        i.titulo?.toLowerCase().includes(q) ||
-        i.descricao?.toLowerCase().includes(q) ||
-        i.cliente_nome?.toLowerCase().includes(q) ||
-        i.tipo?.toLowerCase().includes(q) ||
-        i.responsavel?.toLowerCase().includes(q) ||
-        i.resultado?.toLowerCase().includes(q) ||
-        i.proxima_acao?.toLowerCase().includes(q) ||
-        i.observacoes?.toLowerCase().includes(q)
+        contem(i.titulo) ||
+        contem(i.descricao) ||
+        contem(i.cliente_nome) ||
+        contem(i.tipo) ||
+        contem(i.responsavel) ||
+        contem(i.resultado) ||
+        contem(i.proxima_acao) ||
+        contem(i.observacoes)
       ).slice(0, 2);
 
       const comissoes = comissoesFiltradas.filter(c =>
-        c.vendedor?.toLowerCase().includes(q) ||
-        c.numero_pedido?.toLowerCase().includes(q) ||
-        c.cliente?.toLowerCase().includes(q) ||
-        c.status?.toLowerCase().includes(q) ||
-        c.aprovador?.toLowerCase().includes(q) ||
-        c.observacoes?.toLowerCase().includes(q)
+        contem(c.vendedor) ||
+        contem(c.numero_pedido) ||
+        contem(c.cliente) ||
+        contem(c.status) ||
+        contem(c.aprovador) ||
+        contem(c.observacoes)
       ).slice(0, 2);
 
       const campanhas = campanhasFiltradas.filter(c =>
-        c.nome?.toLowerCase().includes(q) ||
-        c.titulo?.toLowerCase().includes(q) ||
-        c.descricao?.toLowerCase().includes(q) ||
-        c.tipo?.toLowerCase().includes(q) ||
-        c.canal?.toLowerCase().includes(q) ||
-        c.status?.toLowerCase().includes(q) ||
-        c.responsavel?.toLowerCase().includes(q)
+        contem(c.nome) ||
+        contem(c.titulo) ||
+        contem(c.descricao) ||
+        contem(c.tipo) ||
+        contem(c.canal) ||
+        contem(c.status) ||
+        contem(c.responsavel)
       ).slice(0, 2);
 
       const eventos = eventosFiltrados.filter(e =>
-        e.titulo?.toLowerCase().includes(q) ||
-        e.descricao?.toLowerCase().includes(q) ||
-        e.tipo?.toLowerCase().includes(q) ||
-        e.cliente_nome?.toLowerCase().includes(q) ||
-        e.participantes?.some(p => p?.toLowerCase().includes(q)) ||
-        e.responsavel?.toLowerCase().includes(q) ||
-        e.local?.toLowerCase().includes(q)
+        contem(e.titulo) ||
+        contem(e.descricao) ||
+        contem(e.tipo) ||
+        contem(e.cliente_nome) ||
+        algumItem(e.participantes, p => contem(p)) ||
+        contem(e.responsavel) ||
+        contem(e.local)
       ).slice(0, 2);
 
       const contratos = contratosFiltrados.filter(c =>
-        c.numero_contrato?.toLowerCase().includes(q) ||
-        c.titulo?.toLowerCase().includes(q) ||
-        c.parte_contratante?.toLowerCase().includes(q) ||
-        c.parte_contratante_id?.includes(q) ||
-        c.cliente_nome?.toLowerCase().includes(q) ||
-        c.fornecedor_nome?.toLowerCase().includes(q) ||
-        c.objeto?.toLowerCase().includes(q) ||
-        c.descricao?.toLowerCase().includes(q) ||
-        c.tipo?.toLowerCase().includes(q) ||
-        c.indice_reajuste?.toLowerCase().includes(q) ||
-        c.forma_pagamento?.toLowerCase().includes(q) ||
-        c.responsavel_empresa?.toLowerCase().includes(q) ||
-        c.responsavel?.toLowerCase().includes(q) ||
-        c.assinatura_digital?.nome_completo?.toLowerCase().includes(q) ||
-        c.assinatura_digital?.ip_address?.includes(q) ||
-        c.status?.toLowerCase().includes(q) ||
-        c.observacoes?.toLowerCase().includes(q)
+        contem(c.numero_contrato) ||
+        contem(c.titulo) ||
+        contem(c.parte_contratante) ||
+        contem(c.parte_contratante_id) ||
+        contem(c.cliente_nome) ||
+        contem(c.fornecedor_nome) ||
+        contem(c.objeto) ||
+        contem(c.descricao) ||
+        contem(c.tipo) ||
+        contem(c.indice_reajuste) ||
+        contem(c.forma_pagamento) ||
+        contem(c.responsavel_empresa) ||
+        contem(c.responsavel) ||
+        contem(c.assinatura_digital?.nome_completo) ||
+        contem(c.assinatura_digital?.ip_address) ||
+        contem(c.status) ||
+        contem(c.observacoes)
       ).slice(0, 2);
 
       const solicitacoesCompra = solicitacoesCompraFiltradas.filter(s =>
-        s.numero_solicitacao?.toLowerCase().includes(q) ||
-        s.produto_id?.includes(q) ||
-        s.produto_descricao?.toLowerCase().includes(q) ||
-        s.produto_nome?.toLowerCase().includes(q) ||
-        s.solicitante?.toLowerCase().includes(q) ||
-        s.setor?.toLowerCase().includes(q) ||
-        s.aprovador?.toLowerCase().includes(q) ||
-        s.ordem_compra_id?.includes(q) ||
-        s.unidade_medida?.toLowerCase().includes(q) ||
-        s.justificativa?.toLowerCase().includes(q) ||
-        s.prioridade?.toLowerCase().includes(q) ||
-        s.status?.toLowerCase().includes(q) ||
-        s.observacoes?.toLowerCase().includes(q)
+        contem(s.numero_solicitacao) ||
+        contem(s.produto_id) ||
+        contem(s.produto_descricao) ||
+        contem(s.produto_nome) ||
+        contem(s.solicitante) ||
+        contem(s.setor) ||
+        contem(s.aprovador) ||
+        contem(s.ordem_compra_id) ||
+        contem(s.unidade_medida) ||
+        contem(s.justificativa) ||
+        contem(s.prioridade) ||
+        contem(s.status) ||
+        contem(s.observacoes)
       ).slice(0, 2);
 
       const movimentacoes = movimentacoesFiltradas.filter(m =>
-        m.produto_id?.includes(q) ||
-        m.produto_descricao?.toLowerCase().includes(q) ||
-        m.codigo_produto?.toLowerCase().includes(q) ||
-        m.tipo_movimento?.toLowerCase().includes(q) ||
-        m.origem_movimento?.toLowerCase().includes(q) ||
-        m.origem_documento_id?.includes(q) ||
-        m.documento?.toLowerCase().includes(q) ||
-        m.responsavel?.toLowerCase().includes(q) ||
-        m.responsavel_id?.includes(q) ||
-        m.lote?.toLowerCase().includes(q) ||
-        m.centro_custo_nome?.toLowerCase().includes(q) ||
-        m.centro_custo_id?.includes(q) ||
-        m.localizacao_origem?.toLowerCase().includes(q) ||
-        m.localizacao_destino?.toLowerCase().includes(q) ||
-        m.empresa_origem_id?.includes(q) ||
-        m.empresa_destino_id?.includes(q) ||
-        m.transferencia_id?.includes(q) ||
-        m.aprovador?.toLowerCase().includes(q) ||
-        m.unidade_medida?.toLowerCase().includes(q) ||
-        m.motivo?.toLowerCase().includes(q) ||
-        m.observacoes?.toLowerCase().includes(q)
+        contem(m.produto_id) ||
+        contem(m.produto_descricao) ||
+        contem(m.codigo_produto) ||
+        contem(m.tipo_movimento) ||
+        contem(m.origem_movimento) ||
+        contem(m.origem_documento_id) ||
+        contem(m.documento) ||
+        contem(m.responsavel) ||
+        contem(m.responsavel_id) ||
+        contem(m.lote) ||
+        contem(m.centro_custo_nome) ||
+        contem(m.centro_custo_id) ||
+        contem(m.localizacao_origem) ||
+        contem(m.localizacao_destino) ||
+        contem(m.empresa_origem_id) ||
+        contem(m.empresa_destino_id) ||
+        contem(m.transferencia_id) ||
+        contem(m.aprovador) ||
+        contem(m.unidade_medida) ||
+        contem(m.motivo) ||
+        contem(m.observacoes)
       ).slice(0, 2);
 
       const representantes = representantesFiltrados.filter(r =>
-        r.nome?.toLowerCase().includes(q) ||
-        r.razao_social?.toLowerCase().includes(q) ||
-        r.nome_fantasia?.toLowerCase().includes(q) ||
-        r.cpf?.includes(q) ||
-        r.cnpj?.includes(q) ||
-        r.rg?.includes(q) ||
-        r.inscricao_estadual?.includes(q) ||
-        r.telefone?.includes(q) ||
-        r.whatsapp?.includes(q) ||
-        r.email?.toLowerCase().includes(q) ||
-        r.tipo?.toLowerCase().includes(q) ||
-        r.categoria?.toLowerCase().includes(q) ||
-        r.especialidade?.toLowerCase().includes(q) ||
-        r.regiao_atuacao?.toLowerCase().includes(q) ||
-        r.endereco?.toLowerCase().includes(q) ||
-        r.cidade?.toLowerCase().includes(q) ||
-        r.estado?.toLowerCase().includes(q) ||
-        r.cep?.includes(q) ||
-        r.banco?.toLowerCase().includes(q) ||
-        r.agencia?.includes(q) ||
-        r.conta?.includes(q) ||
-        r.pix_chave?.includes(q) ||
-        r.status?.toLowerCase().includes(q) ||
-        r.observacoes?.toLowerCase().includes(q)
+        contem(r.nome) ||
+        contem(r.razao_social) ||
+        contem(r.nome_fantasia) ||
+        contem(r.cpf) ||
+        contem(r.cnpj) ||
+        contem(r.rg) ||
+        contem(r.inscricao_estadual) ||
+        contem(r.telefone) ||
+        contem(r.whatsapp) ||
+        contem(r.email) ||
+        contem(r.tipo) ||
+        contem(r.categoria) ||
+        contem(r.especialidade) ||
+        contem(r.regiao_atuacao) ||
+        contem(r.endereco) ||
+        contem(r.cidade) ||
+        contem(r.estado) ||
+        contem(r.cep) ||
+        contem(r.banco) ||
+        contem(r.agencia) ||
+        contem(r.conta) ||
+        contem(r.pix_chave) ||
+        contem(r.status) ||
+        contem(r.observacoes)
       ).slice(0, 2);
 
       const centrosCusto = centroCustoFiltrados.filter(cc =>
-        cc.codigo?.toLowerCase().includes(q) ||
-        cc.descricao?.toLowerCase().includes(q) ||
-        cc.tipo?.toLowerCase().includes(q) ||
-        cc.categoria?.toLowerCase().includes(q) ||
-        cc.responsavel?.toLowerCase().includes(q) ||
-        cc.responsavel_id?.includes(q) ||
-        cc.centro_custo_pai_id?.includes(q) ||
-        cc.filial_vinculada_id?.includes(q) ||
-        cc.conta_contabil_padrao_id?.includes(q) ||
-        cc.origem_escopo?.toLowerCase().includes(q) ||
-        cc.status?.toLowerCase().includes(q) ||
-        cc.observacoes?.toLowerCase().includes(q)
+        contem(cc.codigo) ||
+        contem(cc.descricao) ||
+        contem(cc.tipo) ||
+        contem(cc.categoria) ||
+        contem(cc.responsavel) ||
+        contem(cc.responsavel_id) ||
+        contem(cc.centro_custo_pai_id) ||
+        contem(cc.filial_vinculada_id) ||
+        contem(cc.conta_contabil_padrao_id) ||
+        contem(cc.origem_escopo) ||
+        contem(cc.status) ||
+        contem(cc.observacoes)
       ).slice(0, 2);
 
       const todosResultados = [
@@ -873,13 +914,14 @@ export default function PesquisaUniversal({ open, onOpenChange }) {
       setResultados(todosResultados);
 
     } catch (error) {
-      console.error('Erro ao buscar:', error);
+      if (isActive()) console.error('Erro ao buscar:', error);
     } finally {
-      setBuscando(false);
+      if (isActive()) setBuscando(false);
     }
   };
 
   const handleSelect = (resultado) => {
+    if (!podeBuscar) return;
     navigate(resultado.url);
     onOpenChange(false);
     setQuery('');
@@ -909,7 +951,13 @@ export default function PesquisaUniversal({ open, onOpenChange }) {
               aria-label="Pesquisa universal em todos os módulos"
               aria-busy={buscando ? 'true' : 'false'}
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              disabled={!podeBuscar}
+              onChange={(e) => {
+                const next = e.target.value;
+                setResultados([]);
+                setBuscando(next.trim().length >= 2);
+                setQuery(next);
+              }}
               placeholder="Pesquisar em TODOS os módulos: nome, CPF, CNPJ, email, telefone, descrição…"
               className="pl-10 text-lg border-0 focus-visible:ring-0"
               autoFocus
@@ -922,12 +970,15 @@ export default function PesquisaUniversal({ open, onOpenChange }) {
         </div>
 
         <div className="max-h-96 overflow-y-auto p-2">
-          {resultados.length > 0 ? (
+          {!podeBuscar ? (
+            <p className="p-4 text-sm text-slate-600" role="status">Selecione um contexto válido para pesquisar.</p>
+          ) : resultados.length > 0 ? (
             <div className="space-y-1">
               {resultados.map((resultado, idx) => {
                 const Icon = resultado.icone;
                 return (
                   <button
+                    type="button"
                     key={idx}
                     onClick={() => handleSelect(resultado)}
                     className="w-full text-left p-3 rounded-lg hover:bg-slate-100 transition-colors flex items-center gap-3"

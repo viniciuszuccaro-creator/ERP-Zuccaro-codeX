@@ -1,0 +1,57 @@
+import React, { useState } from "react";
+import { useMutation } from "@tanstack/react-query";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { inactivateAccessMembership, restoreAccessMembership, grantAccessMembershipRead, revokeAccessMembershipRead } from "@/api/accessMembershipHttp";
+
+const actions = {
+  inativar: { label: "Inativar vínculo", run: inactivateAccessMembership, variant: "destructive" },
+  restaurar: { label: "Reativar vínculo", run: restoreAccessMembership, variant: "default" },
+  conceder: { label: "Conceder leitura da Gestão de Acessos", run: grantAccessMembershipRead, variant: "default" },
+  revogar: { label: "Revogar leitura da Gestão de Acessos", run: revokeAccessMembershipRead, variant: "destructive" },
+};
+
+export default function AlterarStatusVinculoForm({ action, vinculo, groupId, empresaId, actorId, onChanged }) {
+  const { label, run, variant } = actions[action];
+  const [expectedVersion, setExpectedVersion] = useState(null);
+  const versionChanged = expectedVersion !== vinculo.version;
+  const [reason, setReason] = useState("");
+  const mutation = useMutation({
+    mutationFn: () => run({ id: vinculo.id, groupId, empresaId, actorId, reason, expectedVersion }),
+    onSuccess: () => {
+      setExpectedVersion(null);
+      setReason("");
+      onChanged();
+    },
+    retry: false,
+  });
+
+  if (expectedVersion === null) {
+    return <Button className="ml-2" size="sm" variant="outline" disabled={!vinculo.version} onClick={() => setExpectedVersion(vinculo.version)}>{label}</Button>;
+  }
+
+  return (
+    <form className="mt-2 space-y-2" onSubmit={(event) => {
+      event.preventDefault();
+      if (!versionChanged && reason.trim() && !mutation.isPending) mutation.mutate();
+    }}>
+      <label className="block">
+        Justificativa
+        <Input required maxLength={500} value={reason} disabled={mutation.isPending}
+          onChange={(event) => setReason(event.target.value)} />
+      </label>
+      {versionChanged && <p role="alert">O vínculo mudou. Cancele e revise a versão atual antes de confirmar.</p>}
+      {mutation.isError && <p role="alert">Não foi possível confirmar a alteração. Atualize a lista antes de tentar novamente.</p>}
+      <div className="flex flex-wrap gap-2">
+        <Button size="sm" type="submit" variant={variant} disabled={versionChanged || !reason.trim() || mutation.isPending}>
+          {mutation.isPending ? "Salvando…" : label}
+        </Button>
+        <Button size="sm" type="button" variant="outline" disabled={mutation.isPending} onClick={() => {
+          mutation.reset();
+          setReason("");
+          setExpectedVersion(null);
+        }}>Cancelar</Button>
+      </div>
+    </form>
+  );
+}

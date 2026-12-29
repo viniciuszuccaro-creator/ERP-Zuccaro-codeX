@@ -155,3 +155,93 @@ test('canonical app keeps prepared IA route unmounted during consolidation', asy
     assert.equal(response.status, 404);
   } finally { server.closeAllConnections(); await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve())); await db.end(); }
 });
+
+test('access review accepts only scoped identifiers and sends only server aggregates to the provider', async t => {
+  const audit = new InMemoryAuditRepository();
+  const tenant = new InMemoryTenantGuard();
+  tenant.link(E, G);
+  const rbac = new InMemoryRbacGuard();
+  const access = { Sistema: { 'Controle de Acesso': ['visualizar'] } };
+  const allowed = { ...access, IA: { acessos_revisao: ['visualizar'] } };
+  const request = { purpose: 'acessos_revisao', group_id: G, empresa_id: E };
+  let calls = 0;
+  let revokeDuringReview = false;
+  let denyAggregateRead = false;
+  const service = new IaContextualService(audit, tenant, rbac, {
+    invoke: async () => assert.fail('free-text provider should not receive an access review'),
+    explainAccessReview: async (facts) => {
+      calls++;
+      assert.deepEqual(facts, {
+        ativos: 4, inativos: 2, administradoresAtivos: 1, inativacoes: 3, reativacoes: 2, concessoesLeitura: 5, revogacoesLeitura: 1, days: 30,
+      });
+      if (revokeDuringReview) {
+        rbac.link({ actorId: P, groupId: G, empresaId: E, permissions: access });
+      }
+      return { resumo: 'Revise os vínculos administrativos e as reativações.' };
+    },
+  }, async verified => {
+    if (denyAggregateRead) throw new AppError(403, 'PERMISSION_DENIED', 'Permission denied');
+    assert.equal(verified.actorId, P);
+    assert.equal(verified.groupId, G);
+    assert.equal(verified.empresaId, E);
+    return {
+      summary: { ativos: 4, inativos: 2, administradoresAtivos: 1 },
+      activity: { inativacoes: 3, reativacoes: 2, concessoesLeitura: 5, revogacoesLeitura: 1, days: 30 },
+    };
+  });
+
+  rbac.link({ actorId: P, groupId: G, empresaId: E, permissions: access });
+  await assert.rejects(service.invoke(ctx, request), code('PERMISSION_DENIED'));
+  rbac.link({ actorId: P, groupId: G, empresaId: E, permissions: allowed });
+  await assert.rejects(service.invoke(ctx, { ...request, prompt: 'texto livre' }), code('IA_INPUT_INVALID'));
+  await assert.rejects(service.invoke(ctx, { ...request, empresa_id: null }), code('IA_SCOPE_DENIED'));
+  await assert.rejects(new IaContextualService(audit, tenant, rbac).invoke(ctx, request), code('IA_PROVIDER_NOT_CONFIGURED'));
+  assert.equal(calls, 0);
+  assert.deepEqual(await service.invoke(ctx, request), { resumo: 'Revise os vínculos administrativos e as reativações.' });
+  assert.equal(calls, 1);
+  const app = express();
+  app.use(express.json(), requestIdMiddleware, scopeMiddleware);
+  app.use((req, _res, next) => {
+    req.authVerified = req.header('authorization') === 'Bearer synthetic-session';
+    next();
+  });
+  mountIaContextualRoutes(app, service, true);
+  app.use((error: unknown, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+    res.status(error instanceof AppError ? error.statusCode : 500).end();
+  });
+  const server = app.listen(0, '127.0.0.1');
+  t.after(() => { server.closeAllConnections(); server.close(); });
+  await new Promise<void>(resolve => server.once('listening', resolve));
+  const address = server.address();
+  assert(address && typeof address !== 'string');
+  const base = `http://127.0.0.1:${address.port}/api/v1/ia`;
+  const headers = { 'content-type': 'application/json', 'x-group-id': G, 'x-empresa-id': E, 'x-actor-id': P };
+  const post = (path: string, body: unknown, verified = true) => fetch(base + path, {
+    method: 'POST',
+    headers: { ...headers, ...(verified && { authorization: 'Bearer synthetic-session' }) },
+    body: JSON.stringify(body),
+  });
+  assert.equal((await post('/invocations', input)).status, 404);
+  assert.equal((await post('/revisao-acessos', {}, false)).status, 401);
+  assert.equal((await post('/revisao-acessos', { prompt: 'texto livre' })).status, 422);
+  const result = await post('/revisao-acessos', {});
+  assert.equal(result.status, 200);
+  assert.equal(result.headers.get('cache-control'), 'no-store');
+  assert.deepEqual(await result.json(), { data: { resumo: 'Revise os vínculos administrativos e as reativações.' } });
+  assert.equal(calls, 2);
+  denyAggregateRead = true;
+  const blockedBeforeSend = await post('/revisao-acessos', {});
+  assert.equal(blockedBeforeSend.status, 403);
+  assert.equal(calls, 2);
+  assert.equal(audit.entries.at(-1)?.action, 'block');
+  denyAggregateRead = false;
+  revokeDuringReview = true;
+  const revoked = await post('/revisao-acessos', {});
+  assert.equal(revoked.status, 403);
+  assert.equal(await revoked.text(), '');
+  assert.equal(calls, 3);
+  const blocked = audit.entries.at(-1);
+  assert.equal(blocked?.action, 'block');
+  assert.deepEqual(blocked?.afterData, { purpose: 'acessos_revisao', status: 'denied', mode: 'suggestion_only' });
+  assert.doesNotMatch(JSON.stringify(audit.entries), /texto livre|administradoresAtivos|Revise os vínculos/);
+});

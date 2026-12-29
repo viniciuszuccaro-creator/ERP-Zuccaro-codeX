@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { base44, isHttpBackendMode } from "@/api/base44Client";
 import { readErpHttpSession } from "@/api/erpHttpSession";
 import { useQuery } from "@tanstack/react-query";
@@ -15,6 +15,7 @@ import { Building2, Users, ChevronDown } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import useContextoGrupoEmpresa from "@/components/lib/useContextoGrupoEmpresa";
+import { normalizeCadastroSearch } from "@/components/cadastros/cadastrosSearchFilter";
 
 /**
  * Componente seletor de contexto: GRUPO ou EMPRESA
@@ -36,6 +37,8 @@ export default function EmpresaSwitcher() {
 
   const [open, setOpen] = useState(false);
   const [termo, setTermo] = useState("");
+  const trocaEmCurso = useRef(false);
+  const trocando = trocarParaGrupo.isPending || trocarParaEmpresa.isPending;
 
   // Buscar grupos disponíveis para o usuário (somente vínculos; sem listagem global)
   const { data: gruposDisponiveis = [] } = useQuery({
@@ -67,7 +70,7 @@ export default function EmpresaSwitcher() {
   const httpSession = isHttpBackendMode ? readErpHttpSession() : null;
   const httpGroupId = user?.grupo_atual_id || grupoAtual?.id;
   const httpBound = Boolean(httpSession && httpSession.actorId === user?.id && httpSession.groupId === httpGroupId);
-  const httpCompaniesKey = JSON.stringify(httpSession?.empresas?.map(e => [e.id, e.group_id, e.status]) || []);
+  const httpCompaniesKey = JSON.stringify(user?.empresas_para_troca ?? httpSession?.empresas ?? []);
   // Empresas disponíveis: somente empresas_vinculadas do usuario (sem Empresa.list global)
   const { data: empresasDisponiveis = [] } = useQuery({
     queryKey: ['empresas-usuario', user?.id, user?.grupo_atual_id,
@@ -77,7 +80,7 @@ export default function EmpresaSwitcher() {
         const active = readErpHttpSession();
         if (!active || active.actorId !== user?.id || active.groupId !== httpGroupId) return [];
         // Empty/revoked server membership must never revive an older mirror.
-        return (active.empresas || []).filter(e => e.group_id === active.groupId && e.status === 'Ativa');
+        return (user?.empresas_para_troca ?? active.empresas ?? []).filter(e => e.group_id === active.groupId && e.status === 'Ativa');
       }
       if (user?.empresas_vinculadas && user.empresas_vinculadas.length > 0) {
         const empresas = [];
@@ -107,17 +110,15 @@ export default function EmpresaSwitcher() {
     enabled: !!user,
   });
 
-   // Filtro e ordenação local de empresas (UX)
-   const empresasListadas = (isHttpBackendMode && !httpBound ? [] : empresasDisponiveis || [])
-     .filter((e) => {
-       if (!termo) return true;
-       const t = termo.toLowerCase();
-       return (
-         (e.nome_fantasia || e.razao_social || "").toLowerCase().includes(t) ||
-         (e.cnpj || "").toLowerCase().includes(t)
-       );
-     })
-     .sort((a, b) => (a.nome_fantasia || a.razao_social || "").localeCompare(b.nome_fantasia || b.razao_social || ""));
+  const termoNormalizado = normalizeCadastroSearch(termo);
+  const empresasListadas = (isHttpBackendMode && !httpBound ? [] : empresasDisponiveis || [])
+    .filter((empresa) => empresa?.id && (
+      !termoNormalizado
+      || normalizeCadastroSearch(empresa.nome_fantasia || empresa.razao_social).includes(termoNormalizado)
+      || normalizeCadastroSearch(empresa.cnpj).includes(termoNormalizado)
+    ))
+    .sort((a, b) => String(a.nome_fantasia || a.razao_social || "")
+      .localeCompare(String(b.nome_fantasia || b.razao_social || ""), 'pt-BR'));
 
    if (isLoading || !user) {
     return (
@@ -127,21 +128,27 @@ export default function EmpresaSwitcher() {
     );
   }
 
-  const handleSelecaoContexto = (value) => {
-    const [tipo, id] = value.split(':');
-    
-    if (tipo === 'grupo') {
-      trocarParaGrupo.mutate(id);
-    } else if (tipo === 'empresa') {
-      trocarParaEmpresa.mutate(id);
-    }
-    
-    setOpen(false);
-  };
-
-  const valorAtual = contexto === 'grupo' 
-    ? `grupo:${grupoAtual?.id}` 
+  const valorAtual = contexto === 'grupo'
+    ? `grupo:${grupoAtual?.id}`
     : `empresa:${empresaAtual?.id}`;
+
+  const handleSelecaoContexto = async (value) => {
+    if (trocaEmCurso.current || value === valorAtual) return;
+    const [tipo, id] = value.split(':');
+    if (!id || (tipo !== 'grupo' && tipo !== 'empresa')) return;
+
+    const mutation = tipo === 'grupo' ? trocarParaGrupo : trocarParaEmpresa;
+    trocaEmCurso.current = true;
+    setOpen(false);
+    try {
+      await mutation.mutateAsync(id);
+      setTermo('');
+    } catch {
+      // A mutação já apresenta o erro e o valor continua vindo do contexto ativo.
+    } finally {
+      trocaEmCurso.current = false;
+    }
+  };
 
   const nomeAtual = contexto === 'grupo'
     ? grupoAtual?.nome_do_grupo
@@ -149,11 +156,12 @@ export default function EmpresaSwitcher() {
 
   return (
     <div className="relative">
-      <Select value={valorAtual} onValueChange={handleSelecaoContexto} open={open} onOpenChange={setOpen}>
+      <Select disabled={trocando} value={valorAtual} onValueChange={handleSelecaoContexto} open={open} onOpenChange={setOpen}>
         <SelectTrigger
-          className="w-64 md:w-72 lg:w-[280px] bg-white border-slate-300 hover:bg-slate-50 transition-colors"
+          className="min-h-11 w-full sm:w-64 md:w-72 lg:w-[280px] bg-white border-slate-300 hover:bg-slate-50 transition-colors"
           data-action="empresa-switcher"
           aria-label="Seletor de grupo ou empresa"
+          aria-busy={trocando}
         >
           <div className="flex items-center gap-2 w-full pointer-events-none">
             {contexto === 'grupo' ? (
@@ -166,14 +174,14 @@ export default function EmpresaSwitcher() {
                 {contexto === 'grupo' ? 'Grupo Corporativo' : 'Empresa operacional'}
               </span>
               <span className="text-sm font-medium text-slate-900 truncate w-full">
-                {nomeAtual || '—'}
+                {trocando ? 'Alterando contexto…' : nomeAtual || '—'}
               </span>
             </div>
             <ChevronDown className="w-4 h-4 text-slate-400" aria-hidden />
           </div>
         </SelectTrigger>
         
-        <SelectContent className="w-64 md:w-72 lg:w-[280px]">
+        <SelectContent className="w-[var(--radix-select-trigger-width)]">
            <div className="p-2 sticky top-0 bg-white border-b border-slate-200">
              <Input
                type="search"
