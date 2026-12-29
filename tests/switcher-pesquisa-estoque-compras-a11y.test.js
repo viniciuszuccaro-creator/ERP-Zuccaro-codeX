@@ -44,9 +44,10 @@ test('TimelineCliente + Movimentacoes + Compras + Auditoria: buscas tipadas', ()
   assert.match(logs, /placeholder="Buscar…"/);
 });
 
-test('PesquisaUniversal drops pending results once the term or context is abandoned', async () => {
+async function startSearch({ query, list, filtrarPorContexto }) {
   const { default: ts } = await import('typescript');
   const { runInNewContext } = await import('node:vm');
+  const filters = await import('../src/components/cadastros/cadastrosSearchFilter.js');
   const source = readFileSync('src/components/PesquisaUniversal.jsx', 'utf8');
   const { outputText } = ts.transpileModule(source + '\nexport { PesquisaNoEscopo };', {
     compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.React, esModuleInterop: true },
@@ -55,23 +56,20 @@ test('PesquisaUniversal drops pending results once the term or context is abando
   let cleanup;
   let executeSearch;
   let stateIndex = 0;
-  let reads = 0;
-  let finish;
-  const pending = new Promise(resolve => { finish = resolve; });
   const modules = {
     react: {
       createElement: () => null,
       useState(initial) {
         const index = stateIndex++;
-        return [index === 0 ? 'cliente' : initial, value => updates.push([index, value])];
+        return [index === 0 ? query : initial, value => updates.push([index, value])];
       },
       useEffect(effect) { cleanup = effect(); },
     },
     '@/api/base44Client': {
-      base44: {
-        entities: new Proxy({}, { get: () => ({ list: () => { reads++; return pending; } }) }),
-      },
+      base44: { entities: new Proxy({}, { get: (_, entity) => ({ list: () => list(entity) }) }) },
     },
+    '@/components/cadastros/cadastrosSearchFilter': filters,
+    '@/utils': { createPageUrl: page => '/' + page },
     'react-router-dom': { useNavigate: () => () => {} },
   };
   const context = {
@@ -81,15 +79,52 @@ test('PesquisaUniversal drops pending results once the term or context is abando
     clearTimeout: () => {},
   };
   runInNewContext(outputText, context);
-  context.exports.PesquisaNoEscopo({
-    open: true,
-    podeBuscar: true,
+  context.exports.PesquisaNoEscopo({ open: true, podeBuscar: true, filtrarPorContexto });
+  executeSearch();
+  return { cleanup, updates };
+}
+
+test('PesquisaUniversal drops pending results once the term or context is abandoned', async () => {
+  let reads = 0;
+  let finish;
+  const pending = new Promise(resolve => { finish = resolve; });
+  const { cleanup, updates } = await startSearch({
+    query: 'cliente',
+    list: () => { reads++; return pending; },
     filtrarPorContexto: () => assert.fail('A resposta antiga não deve chegar ao filtro.'),
   });
-  executeSearch();
   assert.ok(reads > 0);
   cleanup();
   finish([]);
   await new Promise(resolve => setImmediate(resolve));
   assert.deepEqual(updates, []);
+});
+
+test('PesquisaUniversal tolerates legacy field shapes while retaining the company filter', async () => {
+  const rows = [
+    null,
+    { id: 'malformed', empresa_id: 'active', nome: {}, locais_entrega: { cidade: 'outside' }, contatos: [null] },
+    { id: 'number', empresa_id: 'active', nome: 'Empresa A', cnpj: 7429 },
+    { id: 'outside', empresa_id: 'other', nome: 'Empresa B', cnpj: 7429 },
+  ];
+  const { updates } = await startSearch({
+    query: '7429',
+    list: async entity => entity === 'Cliente' ? rows : { invalidList: true },
+    filtrarPorContexto: records => records.filter(row => row.empresa_id === 'active'),
+  });
+  await new Promise(resolve => setImmediate(resolve));
+  const results = updates.find(([index]) => index === 1)?.[1];
+  assert.ok(results);
+  assert.deepEqual(Array.from(results, row => row.url), ['/Cadastros?tab=clientes&view=number']);
+});
+
+test('PesquisaUniversal does not list records when normalization leaves an empty query', async () => {
+  let reads = 0;
+  const { updates } = await startSearch({
+    query: '\u0301\u0301',
+    list: () => { reads++; return []; },
+    filtrarPorContexto: records => records,
+  });
+  assert.equal(reads, 0);
+  assert.deepEqual(updates, [[2, false]]);
 });
