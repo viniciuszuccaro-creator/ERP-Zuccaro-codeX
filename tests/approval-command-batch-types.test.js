@@ -12,7 +12,7 @@ import {financialUiBoundaryRemainder} from './helpers/financialUiBoundaryRemaind
 
 const entries={
   notification:{file:'NotificationCenter',hash:'e25a1e6742bc84e8b3e9858bfa6b8b0f02dc410af19ef3260e5c9cc8b2bf5a7b',names:['marcarComoLidaMutation','arquivarMutation']},
-  backup:{file:'sistema/HistoricoBackups',hash:'38b4d8c241861722efab1b624a4aa03be1b6e27407cb92773755fcecdc11f22a',names:['excluirMutation']},
+  backup:{file:'sistema/HistoricoBackups',hash:'f3a32eb3cb63aa003ed4d2716cc058958c24603bc41be163623d76cfa09d528d',names:['excluirMutation']},
   crm:{file:'crm/FunilVendasAvancado',hash:'4863f01a512e1fdc4c62b31a94d9914c8af1c7ceb05443c278f48704c7ff0737',names:['updateEtapaMutation','priorizarIAMutation']},
   pdv:{file:'financeiro/CaixaPDVCompleto',hash:'9fe62f62709098a9e800e4aa92f8993b564171eaeb7784ba8e83fcde642bbaee',names:['abrirCaixa','liquidarTitulo'],state:'saldoInicial'},
   retirada:{file:'comercial/PedidosRetiradaTab',hash:'59b05bce4cb0cce1126e0815e6fb91e4bf290dbaa671a62a55ddcbc4c5255cfb',names:['atualizarStatusMutation','confirmarRetiradaMutation']},
@@ -227,6 +227,7 @@ function environment(override={}){
     user:{id:'synthetic-user',full_name:'Synthetic user'},authUser:{id:'synthetic-user',full_name:'Synthetic user'},hasPermission:()=>false,validarLimiteCredito:async()=>({aprovado:true}),
     groupId:'synthetic-group',empresaId:'synthetic-a',empresaContextoId:'synthetic-a',empresaAtual:{id:'synthetic-a'},grupoAtivoId:'synthetic-group',empresaAtivaId:'synthetic-a',effectiveGroupId:'synthetic-group',effectiveEmpresaId:'synthetic-a',
     auditAprovacao:async value=>audits.push(value),auditEntrega:async value=>audits.push(value),auditCaixaAction:async(...args)=>audits.push(args),auditOrdemCompra:async value=>audits.push(value),auditBackup:async value=>audits.push(value),
+    podeConsultar:override.contextoValido !== false,noEscopoDeOperacao:()=>true,backups:[{id:"synthetic-backup"},{id:"synthetic-record"}],
     pedidos:[record()],entregas:[],fornecedores:[],withContextData:data=>data,window:{confirm:()=>true},
     nomeRecebedor:'Synthetic recipient',docRecebedor:'synthetic-document',observacoes:'Synthetic note',hoje:'2026-10-20',isStatusBackupConcluido,toast:{success:()=>{}},...override};
   return {writes,audits,lookups,deps};

@@ -1179,23 +1179,20 @@ test('Timeline lazy loader uses the actual default export, retaining separate Re
 });
 
 const dashboard = 'src/components/administracao-sistema/seguranca-governanca/SegurancaDashboard.jsx';
-test('Dashboard stage48 source retained except five exact query-read hunks', () => {
-  let source = once(read(dashboard), 'const { data } = useQuery({', 'const { data = {} } = useQuery({');
-  for (const field of ['estatisticas', 'perfis', 'usuarios', 'auditoriaAcessos']) source = once(source, `data?.${field} ||`, `data.${field} ||`);
-  assert.equal(createHash('sha256').update(source).digest('hex'), '59a7d00ec09641022de0d1703611ffed85391bc0588d9dd65f2f3d7e52ffea09');
-});
-test('Dashboard query absent/present data renders unchanged fallbacks without authorizing a query', () => {
+test('security dashboard renders only confirmed data and gates queries by scope and backend', () => {
+  const source = read(dashboard);
   const tree = parse(dashboard);
   const fields = ['estatisticas', 'perfis', 'usuarios', 'auditoriaAcessos'];
   const attrs = nodes(tree, node => ts.isJsxAttribute(node) && fields.includes(node.name.getText(tree)));
   assert.equal(attrs.length, 4);
-  const evaluate = data => attrs.map(attr => new Function('data', `return (${attr.initializer.expression.getText(tree)});`)(data));
-  assert.deepEqual(evaluate(undefined), [{ cobertura: 0, totalUsuarios: 0, conflitosTotal: 0 }, [], [], []]);
+  assert.ok(source.indexOf('if (!data) return') < attrs[0].getStart(tree));
   const data = { estatisticas: { cobertura: 50 }, perfis: [{ id: 'profile-a' }], usuarios: [{ id: 'user-a' }], auditoriaAcessos: [{ id: 'audit-a' }] };
-  assert.deepEqual(evaluate(data), Object.values(data));
+  assert.deepEqual(attrs.map(attr => new Function('data', `return (${attr.initializer.expression.getText(tree)});`)(data)), Object.values(data));
+  const gate = nodes(tree, node => ts.isVariableDeclaration(node) && node.name.getText(tree) === 'podeConsultar')[0];
   const query = nodes(tree, node => ts.isCallExpression(node) && node.expression.getText(tree) === 'useQuery')[0];
-  const enabled = query.arguments[0].properties.find(node => node.name?.getText(tree) === 'enabled').initializer.getText(tree);
-  for (const canView of [false, true]) for (const contextoValido of [false, true]) {
-    assert.equal(new Function('canView', 'contextoValido', `return (${enabled});`)(canView, contextoValido), canView && contextoValido);
+  assert.equal(query.arguments[0].properties.find(node => node.name?.getText(tree) === 'enabled').initializer.getText(tree), 'podeConsultar');
+  const allowed = new Function('canView', 'contextoValido', 'isHttpBackendMode', `return (${gate.initializer.getText(tree)});`);
+  for (const canView of [false, true]) for (const contextoValido of [false, true]) for (const http of [false, true]) {
+    assert.equal(allowed(canView, contextoValido, http), canView && contextoValido && !http);
   }
 });

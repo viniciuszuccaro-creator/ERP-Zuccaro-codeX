@@ -14,8 +14,8 @@ const reviewedPresentation = [
   ["          registroId: backupId,\n        });\n        throw new Error('Sem permissão para expirar backup.');\n      }\n\n", "          registroId: backupId,\n        });\n        throw new Error('Sem permissao para expirar backup.');\n      }\n\n"],
   ["        </CardHeader>\n        <CardContent className=\"p-0\">\n          <Table aria-label=\"Tabela de histórico de backups\">\n            <TableHeader>\n              <TableRow className=\"bg-slate-50\">\n", "        </CardHeader>\n        <CardContent className=\"p-0\">\n          <Table>\n            <TableHeader>\n              <TableRow className=\"bg-slate-50\">\n"],
   ["                        title=\"Ver detalhes\"\n                        data-action=\"Backup.Historico.verDetalhes\"\n                       aria-label=\"Ver detalhes\">\n                        <Eye className=\"w-4 h-4\"  aria-hidden />\n                      </Button>\n                      {isStatusBackupConcluido(backup.status) && (\n", "                        title=\"Ver detalhes\"\n                        data-action=\"Backup.Historico.verDetalhes\"\n                      >\n                        <Eye className=\"w-4 h-4\" />\n                      </Button>\n                      {isStatusBackupConcluido(backup.status) && (\n"],
-  ["                            data-action=\"Backup.Historico.restaurar\"\n                            disabled={restaurarMutation.isPending || !contextoValido || !canRestaurar}\n                           aria-label=\"Restaurar\">\n                            <RefreshCw className=\"w-4 h-4\"  aria-hidden />\n                          </Button>\n                          <Button\n", "                            data-action=\"Backup.Historico.restaurar\"\n                            disabled={restaurarMutation.isPending || !contextoValido || !canRestaurar}\n                          >\n                            <RefreshCw className=\"w-4 h-4\" />\n                          </Button>\n                          <Button\n"],
-  ["                            data-action=\"Backup.Historico.expirar\"\n                            disabled={excluirMutation.isPending || !contextoValido || !canExpirar}\n                           aria-label=\"Excluir\">\n                            <Trash2 className=\"w-4 h-4\"  aria-hidden />\n                          </Button>\n                        </>\n", "                            data-action=\"Backup.Historico.expirar\"\n                            disabled={excluirMutation.isPending || !contextoValido || !canExpirar}\n                          >\n                            <Trash2 className=\"w-4 h-4\" />\n                          </Button>\n                        </>\n"],
+  ["                            data-action=\"Backup.Historico.restaurar\"\n                            disabled={restaurarMutation.isPending || !noEscopoDeOperacao(backup) || !canRestaurar}\n                           aria-label=\"Restaurar\">\n                            <RefreshCw className=\"w-4 h-4\"  aria-hidden />\n                          </Button>\n                          <Button\n", "                            data-action=\"Backup.Historico.restaurar\"\n                            disabled={restaurarMutation.isPending || !noEscopoDeOperacao(backup) || !canRestaurar}\n                          >\n                            <RefreshCw className=\"w-4 h-4\" />\n                          </Button>\n                          <Button\n"],
+  ["                            data-action=\"Backup.Historico.expirar\"\n                            disabled={excluirMutation.isPending || !noEscopoDeOperacao(backup) || !canExpirar}\n                           aria-label=\"Excluir\">\n                            <Trash2 className=\"w-4 h-4\"  aria-hidden />\n                          </Button>\n                        </>\n", "                            data-action=\"Backup.Historico.expirar\"\n                            disabled={excluirMutation.isPending || !noEscopoDeOperacao(backup) || !canExpirar}\n                          >\n                            <Trash2 className=\"w-4 h-4\" />\n                          </Button>\n                        </>\n"],
   ["            <div className=\"text-center py-12 text-slate-500\">\n              <Database className=\"w-16 h-16 mx-auto mb-4 opacity-30\" />\n              <p role=\"status\" aria-live=\"polite\">Nenhum backup realizado</p>\n            </div>\n          )}\n", "            <div className=\"text-center py-12 text-slate-500\">\n              <Database className=\"w-16 h-16 mx-auto mb-4 opacity-30\" />\n              <p>Nenhum backup realizado</p>\n            </div>\n          )}\n"],
 ];
 
@@ -46,17 +46,17 @@ function bind(deps, text = source) {
 function environment({api, context = true, allowed = true, auditFailure = false} = {}) {
   const calls = [], audits = [], notices = [];
   const service = api === undefined ? {async restore(id, options) { assert.equal(this, service); calls.push([id, options]); return {backup: {id}, summary: {Synthetic: {created: 1}}}; }} : api;
-  const deps = {base44: {entities: {BackupAutomatico: service}}, contextoValido: context, canRestaurar: allowed,
+  const deps = {base44: {entities: {BackupAutomatico: service}}, contextoValido: context, podeConsultar: context, noEscopoDeOperacao: row => row?.group_id === "synthetic-group" && row?.empresa_id === "synthetic-a", canRestaurar: allowed,
     isStatusBackupConcluido, grupoAtivoId: 'synthetic-group', empresaAtivaId: 'synthetic-a',
     toast: {success: (...args) => notices.push(args)},
     auditBackup: async row => { audits.push(row); if (auditFailure) throw Error('synthetic audit failure'); },
   };
   return {deps, calls, audits, notices, run: bind(deps)};
 }
-const backup = {id: 'synthetic-backup', status: 'Concluido', numero_backup: 'SYNTHETIC'};
+const backup = {id: 'synthetic-backup', status: 'Concluido', numero_backup: 'SYNTHETIC', group_id: 'synthetic-group', empresa_id: 'synthetic-a'};
 
 test('whole stage72 backup source retained outside exact capability and reviewed presentation hunks', () => {
-  assert.equal(digest(previous), 'a532b5f8fed213b93176620436c5bcdf2544f29e838b268caefd06faad595731');
+  assert.equal(digest(previous), '193553f75178230905a0933da406b6a0f2b887d19b5130162e1a50e0599788ef');
   for (const [after, before] of hunks) {
     assert.throws(() => historicalSource(source.replace(after, before)));
     assert.throws(() => historicalSource(source.replace(after, after + after)));
@@ -71,7 +71,7 @@ test('capability is an existing local factory method delegating to the existing 
   const object = factory.body.expression || factory.body;
   const restore = object.properties.find(p => p.name?.getText(ast) === 'restore'); assert.ok(restore);
   assert.ok(restore.getText(ast).includes('runLocalBackupRestorePipeline({'));
-  assert.ok(!source.includes('fetch('));
+  assert.doesNotMatch(source, /\bfetch\(/);
   assert.doesNotMatch(command().fn.getText(command().ast), /['"]\/api\//);
 });
 test('counterproof: absent SDK capability used to throw a TypeError; now fails explicitly before announcing start', async () => {
@@ -177,4 +177,11 @@ test('actual restoration parameter reuses canonical ViradaRecord contract withou
   const host = ts.createCompilerHost(options), original = host.readFile; host.readFile = file => path.resolve(file) === filename ? lines.join('\n') : original(file);
   const errors = ts.createProgram([filename], options, host).getSemanticDiagnostics().filter(e => e.file && path.resolve(e.file.fileName) === filename);
   assert.deepEqual(errors.map(e => e.file.getLineAndCharacterOfPosition(e.start).line), [4, 5], JSON.stringify(errors.map(e => ts.flattenDiagnosticMessageText(e.messageText, '\n'))));
+});
+
+test('backup from another company cannot start restoration in the selected context', async () => {
+  const h = environment();
+  await assert.rejects(h.run({ ...backup, empresa_id: 'another-company' }), /contexto do backup/);
+  assert.deepEqual(h.calls, []);
+  assert.deepEqual(h.notices, []);
 });
