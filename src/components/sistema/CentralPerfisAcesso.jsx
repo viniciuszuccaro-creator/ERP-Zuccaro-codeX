@@ -84,7 +84,7 @@ export default function CentralPerfisAcesso() {
     }
   };
 
-  const { data: perfis = [] } = useQuery({
+  const { data: perfis = [], isPending: perfisPendentes, isError: erroPerfis, refetch: recarregarPerfis } = useQuery({
     queryKey: ['perfis-acesso', scopeKey],
     queryFn: async () => {
       const scoped = contextoValido ? await filterInContext('PerfilAcesso', {}, '-updated_date', 500) : [];
@@ -113,7 +113,7 @@ export default function CentralPerfisAcesso() {
     enabled: contextoValido,
   });
 
-  const { data: usuarios = [] } = useQuery({
+  const { data: usuarios = [], isSuccess: usuariosConferidos, isError: erroUsuarios, refetch: recarregarUsuarios } = useQuery({
     queryKey: ['usuarios', scopeKey],
     queryFn: async () => {
       const rows = await base44.entities.User.list();
@@ -200,6 +200,9 @@ export default function CentralPerfisAcesso() {
         throw new Error(bloqueio.mensagem);
       }
       const perfil = perfis.find((item) => item.id === id);
+      if (!usuariosConferidos || !perfil || usuarios.some((usuario) => usuario.perfil_acesso_id === id)) {
+        throw new Error("Confira os vínculos de usuários antes de excluir o perfil.");
+      }
       const resultado = await deleteInContext('PerfilAcesso', id);
       await auditarPerfil({
         acao: 'Exclusao',
@@ -329,8 +332,18 @@ export default function CentralPerfisAcesso() {
               <Plus className="w-4 h-4 mr-2" />Novo Perfil
             </Button>
           </div>
+          {contextoValido && perfisPendentes && <p role="status">Carregando perfis…</p>}
+          {contextoValido && (erroPerfis || erroUsuarios) && (
+            <div className="flex flex-wrap items-center gap-3">
+              <p role="alert">{erroPerfis ? "Não foi possível carregar os perfis." : "Não foi possível conferir os usuários vinculados."}</p>
+              <Button type="button" variant="outline" onClick={() => {
+                if (erroPerfis) void recarregarPerfis();
+                if (erroUsuarios) void recarregarUsuarios();
+              }}>Tentar novamente</Button>
+            </div>
+          )}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            {perfisFiltrados.map(perfil => {
+            {!erroPerfis && perfisFiltrados.map(perfil => {
               const cardInfo = buildPerfilCardInfo({ perfil, usuarios });
               return (
                 <Card key={perfil.id} className="hover:shadow-md transition-all">
@@ -352,12 +365,12 @@ export default function CentralPerfisAcesso() {
                   <CardContent className="p-3">
                     {perfil.descricao && <p className="text-xs text-slate-600 mb-2">{perfil.descricao}</p>}
                     <div className="flex items-center justify-between flex-wrap gap-2">
-                      <Badge className="bg-purple-100 text-purple-700 text-xs">{cardInfo.usuariosVinculadosTotal} usuários</Badge>
+                      <Badge className="bg-purple-100 text-purple-700 text-xs">{usuariosConferidos ? `${cardInfo.usuariosVinculadosTotal} usuários` : "Vínculos a conferir"}</Badge>
                       <div className="flex gap-1">
-                        <Button size="sm" variant="outline" className="h-7 px-2 text-xs" disabled={!contextoValido || !podeEditarPerfil} onClick={() => abrirEdicaoPerfil(perfil)} data-action="RBAC.Perfil.editar" data-permission="Sistema.Controle de Acesso.editar" data-context-required="group-or-company" data-sensitive="true">
+                        <Button size="sm" variant="outline" className="min-h-11 sm:min-h-0 sm:h-7 px-2 text-xs" disabled={!contextoValido || !podeEditarPerfil} onClick={() => abrirEdicaoPerfil(perfil)} data-action="RBAC.Perfil.editar" data-permission="Sistema.Controle de Acesso.editar" data-context-required="group-or-company" data-sensitive="true">
                           <Edit className="w-3 h-3 mr-1" />Editar
                         </Button>
-                        <Button size="sm" variant="destructive" className="h-7 px-2" disabled={excluirPerfilMutation.isPending || !contextoValido || !podeExcluirPerfil} data-action="RBAC.Perfil.excluir" data-permission="Sistema.Controle de Acesso.excluir" data-sensitive="true" onClick={() => {
+                        <Button size="sm" variant="destructive" aria-label="Excluir perfil" className="min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 sm:h-7 px-2" disabled={!usuariosConferidos || excluirPerfilMutation.isPending || !contextoValido || !podeExcluirPerfil} data-action="RBAC.Perfil.excluir" data-permission="Sistema.Controle de Acesso.excluir" data-sensitive="true" onClick={() => {
                           const using = cardInfo.usuariosVinculados;
                           if (using.length > 0) { toast.error(`❌ ${using.length} usuário(s) usando este perfil`); return; }
                           if (confirm(`Regra-Mae: confirma exclusao do perfil "${cardInfo.nome}"? Esta acao sensivel sera auditada e nao pode remover funcionalidades do sistema.`)) excluirPerfilMutation.mutate(perfil.id);
@@ -371,7 +384,7 @@ export default function CentralPerfisAcesso() {
               );
             })}
           </div>
-          {perfisFiltrados.length === 0 && <div className="text-center py-8 text-slate-500"><Shield className="w-12 h-12 mx-auto mb-2 opacity-30" /><p className="text-sm" role="status" aria-live="polite">Nenhum perfil encontrado</p></div>}
+          {contextoValido && !perfisPendentes && !erroPerfis && perfisFiltrados.length === 0 && <div className="text-center py-8 text-slate-500"><Shield className="w-12 h-12 mx-auto mb-2 opacity-30" /><p className="text-sm" role="status" aria-live="polite">Nenhum perfil encontrado</p></div>}
       </div>
 
       {/* MODAL: CRIAR/EDITAR PERFIL */}
