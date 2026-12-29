@@ -127,3 +127,34 @@ test('guards especializados sao aplicados somente a sua familia de entidade', ()
     assert.deepEqual(calls, [expected]);
   }
 });
+
+
+test('perfil vinculado em outra empresa não é excluído nem marcado, mesmo com usuário inativo', () => {
+  const profile = { id: 'profile-a', group_id: 'group-a' };
+  const users = [
+    { id: 'user-b', empresa_id: 'company-b', ativo: false, perfil_acesso_id: profile.id },
+    { id: 'user-c', empresa_id: 'company-c', ativo: true, perfil_acesso_id: 'other-profile' },
+  ];
+  const profiles = [profile];
+  const writes = [];
+  const dependencies = createDependencies([], {
+    loadDb: () => ({ entities: { PerfilAcesso: profiles, User: users } }),
+    markRecordDeleted: () => writes.push('mark'),
+    saveDb: () => writes.push('save'),
+    notify: () => writes.push('notify'),
+    auditMutation: () => writes.push('audit'),
+  });
+
+  assert.throws(() => runLocalEntityDeletePipeline({
+    entityName: 'PerfilAcesso', id: profile.id, dependencies,
+  }), /perfil ainda está vinculado/);
+  assert.deepEqual(profiles, [profile]);
+  assert.deepEqual(writes, []);
+
+  users[0].perfil_acesso_id = null;
+  assert.deepEqual(runLocalEntityDeletePipeline({
+    entityName: 'PerfilAcesso', id: profile.id, dependencies,
+  }), { success: true });
+  assert.deepEqual(profiles, []);
+  assert.deepEqual(writes, ['mark', 'save', 'notify', 'audit']);
+});
