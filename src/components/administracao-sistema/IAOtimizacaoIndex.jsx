@@ -36,11 +36,17 @@ export default function IAOtimizacaoIndex({ initialTab }) {
     try { return localStorage.getItem('group_atual_id'); } catch { return null; }
   })();
 
-  const iaQueryKey = ['config-ia-toggles', eId ?? 'sem', gId ?? 'sem'];
+  const iaQueryKey = ['config-ia-toggles', user?.id ?? null, eId ?? 'sem', gId ?? 'sem'];
   const contextoValido = Boolean(gId && (estaNoGrupo || eId));
   const podeConsultarConfiguracoes = contextoValido && !isHttpBackendMode;
   const podeEditarIA = isAdmin() || hasPermission("Sistema", "IA", "editar") || hasPermission("Sistema", "IA e Otimização", "editar") || hasPermission("Sistema", "IA e Otimizacao", "editar");
   const podeCriarIA = isAdmin() || hasPermission("Sistema", "IA", "criar") || hasPermission("Sistema", "IA e Otimização", "criar") || hasPermission("Sistema", "IA e Otimizacao", "criar");
+
+  const contextoCriacao = React.useRef(null);
+  React.useLayoutEffect(() => {
+    contextoCriacao.current = Symbol();
+    return () => { contextoCriacao.current = null; };
+  }, [user?.id, eId, gId, podeCriarIA, podeConsultarConfiguracoes]);
 
   const { data: configsToggle = [], isFetching: isFetchingToggle } = useQuery({
     queryKey: iaQueryKey,
@@ -112,7 +118,7 @@ export default function IAOtimizacaoIndex({ initialTab }) {
   React.useEffect(() => { if (initialTab) setTab(initialTab); }, [initialTab]);
 
   const { data: configsIA = [], isSuccess: configsConfirmadas, isError: erroConfigs, refetch: recarregarConfigs } = useQuery({
-    queryKey: ['configs-ia', eId ?? 'sem', gId ?? 'sem'],
+    queryKey: ['configs-ia', user?.id ?? null, eId ?? 'sem', gId ?? 'sem'],
     queryFn: () => filterInContext('IAConfig', {}, '-created_date', 999),
     enabled: podeConsultarConfiguracoes,
   });
@@ -123,6 +129,13 @@ export default function IAOtimizacaoIndex({ initialTab }) {
         throw new Error("Confirme o contexto, o carregamento e a permissão antes de criar configurações de IA.");
       }
 
+      const contextoInicial = contextoCriacao.current;
+      const conferirContexto = () => {
+        if (!contextoInicial || contextoCriacao.current !== contextoInicial) {
+          throw new Error("O contexto mudou durante a criação de configurações de IA.");
+        }
+      };
+      conferirContexto();
       const existentes = await filterInContext('IAConfig', {}, '-created_date', 999);
       const existentesKeys = new Set((existentes || []).map((cfg) => `${cfg.modulo}::${cfg.funcionalidade}`));
       const criadas = [];
@@ -130,6 +143,7 @@ export default function IAOtimizacaoIndex({ initialTab }) {
       for (const cfg of IA_CONFIGS_PADRAO) {
         const key = `${cfg.modulo}::${cfg.funcionalidade}`;
         if (existentesKeys.has(key)) continue;
+        conferirContexto();
         const created = await createInContext('IAConfig', {
           ...cfg,
           ativo: true,
@@ -141,6 +155,7 @@ export default function IAOtimizacaoIndex({ initialTab }) {
         criadas.push(created);
       }
 
+      conferirContexto();
       await createInContext('AuditLog', {
         usuario: user?.full_name || user?.email || 'Usuario',
         usuario_id: user?.id || null,
