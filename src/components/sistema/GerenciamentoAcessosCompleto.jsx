@@ -464,7 +464,8 @@ export default function GerenciamentoAcessosCompleto() {
       if (!contextoValido) {
         throw new Error("Selecione um grupo ou empresa antes de salvar o perfil.");
       }
-      const perfilId = editingPerfil?.id || data?.id;
+      const perfilId = data?.id;
+      const perfilAnterior = perfilId ? perfis.find((perfil) => perfil.id === perfilId) : null;
       data = {
         ...data,
         id: undefined,
@@ -492,7 +493,7 @@ export default function GerenciamentoAcessosCompleto() {
         console.log("  Modo: UPDATE (ID:", perfilId, ")");
         const resultado = await updateInContext('PerfilAcesso', perfilId, data);
         console.log("✅ UPDATE concluído:", resultado);
-        return { ...resultado, __auditAction: "Edicao", __auditRegistroId: perfilId, __auditDadosAnteriores: editingPerfil || null };
+        return { ...resultado, __auditAction: "Edicao", __auditRegistroId: perfilId, __auditDadosAnteriores: perfilAnterior || null };
       } else {
         console.log("  Modo: CREATE");
         const resultado = await createInContext('PerfilAcesso', data);
@@ -525,7 +526,7 @@ export default function GerenciamentoAcessosCompleto() {
       setPerfilDialogContext(null);
       setEditingPerfil(null);
       resetFormPerfil();
-      toast.success(editingPerfil ? "✅ Perfil atualizado!" : "✅ Perfil criado!");
+      toast.success(result.__auditAction === "Edicao" ? "✅ Perfil atualizado!" : "✅ Perfil criado!");
     },
     onError: (error) => {
       console.error("❌❌❌ ERRO AO SALVAR:", error);
@@ -825,6 +826,7 @@ export default function GerenciamentoAcessosCompleto() {
     console.log("💾 handleSubmitPerfil: Total ações antes de enviar:", totalAntes);
 
     const dados = {
+      id: editingPerfil?.id,
       nome_perfil: formPerfil.nome_perfil,
       descricao: formPerfil.descricao,
       nivel_perfil: formPerfil.nivel_perfil,
@@ -2453,6 +2455,7 @@ Forneça recomendações práticas de segurança.`,
           if (!clonarPerfilOpen || salvarPerfilMutation.isPending) return;
           salvarPerfilMutation.mutate({
             ...novoPerfil,
+            id: undefined,
             group_id: grupoAtivoId || null,
             empresa_id: empresaAtivaId || null,
             origem_configuracao: "clone",
