@@ -26,29 +26,36 @@ const sanitizeFerramentaPayload = (value) => {
   return typeof value === "string" ? sanitizeFerramentaText(value, 500) : value;
 };
 
-export default function AdminFerramentas({ empresaAtual, grupoAtual }) {
+export default function AdminFerramentas() {
+  const { user } = useUser();
+  const { empresaAtual, grupoAtual, estaNoGrupo } = useContextoVisual();
+  const grupoId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
+  const empresaId = estaNoGrupo ? null : empresaAtual?.id || null;
+  const contextoKey = JSON.stringify([user?.id, grupoId, empresaId, estaNoGrupo]);
+
+  return <FerramentasNoContexto key={contextoKey} {...{ empresaAtual, grupoAtual, estaNoGrupo, grupoId, empresaId }} />;
+}
+
+function FerramentasNoContexto({ empresaAtual, grupoAtual, estaNoGrupo, grupoId, empresaId }) {
   const { user } = useUser();
   const { createInContext } = useContextoVisual();
   const { isAdmin, hasPermission } = usePermissions();
   const [loadingSeed, setLoadingSeed] = useState(false);
   const [loadingBackfillDry, setLoadingBackfillDry] = useState(false);
   const [loadingBackfillApply, setLoadingBackfillApply] = useState(false);
-  const [ultimoDryRunContexto, setUltimoDryRunContexto] = useState(null);
-  const grupoId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
-  const empresaId = empresaAtual?.id || null;
-  const contextoValido = !!grupoId;
-  const contextoKey = grupoId ? grupoId + ":" + (empresaId || "grupo") : null;
+  const [dryRunValidado, setDryRunValidado] = useState(false);
+  const contextoValido = Boolean(user?.id && grupoId && (estaNoGrupo || empresaId));
   const isAdminUser = typeof isAdmin === "function" ? isAdmin() : false;
   const podeExecutarFerramenta = isAdminUser || hasPermission("Sistema", "Ferramentas", "executar");
   const podeEditarFerramenta = isAdminUser || hasPermission("Sistema", "Ferramentas", "editar");
 
   const dadosContextoFerramenta = () => ({
-    contexto: grupoAtual?.id ? "grupo" : empresaAtual?.id ? "empresa" : "sem-contexto",
+    contexto: contextoValido ? (estaNoGrupo ? "grupo" : "empresa") : "sem-contexto",
     contexto_valido: contextoValido,
     groupId: grupoId,
     empresaId,
     grupo_nome: grupoAtual?.nome || grupoAtual?.nome_grupo || null,
-    empresa_nome: empresaAtual?.nome_fantasia || empresaAtual?.razao_social || null,
+    empresa_nome: empresaId && (empresaAtual?.nome_fantasia || empresaAtual?.razao_social || null),
   });
 
   const auditFerramenta = async ({ acao, descricao, dadosNovos, sucesso = true, erro = null }) => {
@@ -74,6 +81,15 @@ export default function AdminFerramentas({ empresaAtual, grupoAtual }) {
       });
     } catch (error) {
       console.warn("Falha ao auditar ferramenta administrativa:", error);
+    }
+  };
+
+  const validarBackfill = (data, dryRun) => {
+    if (data?.ok !== true || data.dryRun !== dryRun || data.apply !== !dryRun
+        || data.group_id !== grupoId || data.empresa_id !== empresaId
+        || !Array.isArray(data.summary) || data.summary.length === 0
+        || !data.summary.every(item => item?.errors === 0)) {
+      throw new Error("Recibo de backfill inválido ou com erros.");
     }
   };
 
@@ -107,6 +123,14 @@ export default function AdminFerramentas({ empresaAtual, grupoAtual }) {
         multiCompany: !empresaId,
       };
       const res = await base44.functions.invoke('seedData', payload);
+      const data = res?.data;
+      const seedConfirmado = empresaId
+        ? data?.scope?.group_id === grupoId && data?.scope?.empresa_id === empresaId && Boolean(data?.created)
+        : data?.group_id === grupoId && Array.isArray(data?.results) && data.results.length > 0
+          && data.results.every(item => item?.empresa_id && item.created && !item.failed);
+      if (data?.status !== 'ok' || !seedConfirmado) {
+        throw new Error("Seed sem recibo completo.");
+      }
       await auditFerramenta({
         acao: "Seed",
         descricao: "Seed leve executado em ferramentas administrativas",
@@ -127,7 +151,7 @@ export default function AdminFerramentas({ empresaAtual, grupoAtual }) {
         sucesso: false,
         erro: err?.message
       });
-      toast.error('Erro no seed: ' + err?.message);
+      toast.error("Seed sem confirmação completa. Confira a auditoria antes de tentar novamente.");
     } finally {
       setLoadingSeed(false);
     }
@@ -154,11 +178,13 @@ export default function AdminFerramentas({ empresaAtual, grupoAtual }) {
       });
       return;
     }
+    setDryRunValidado(false);
     setLoadingBackfillDry(true);
     try {
       const payload = { dryRun: true, apply: false, limitPerEntity: 1000, group_id: grupoId, empresa_id: empresaId };
       const res = await base44.functions.invoke('backfillGroupEmpresa', payload);
-      setUltimoDryRunContexto(contextoKey);
+      validarBackfill(res?.data, true);
+      setDryRunValidado(true);
       await auditFerramenta({
         acao: "Backfill Dry-run",
         descricao: "Dry-run de backfill multiempresa executado",
@@ -179,7 +205,7 @@ export default function AdminFerramentas({ empresaAtual, grupoAtual }) {
         sucesso: false,
         erro: err?.message
       });
-      toast.error('Erro: ' + err?.message);
+      toast.error("Backfill sem confirmação completa. Confira a auditoria antes de tentar novamente.");
     } finally {
       setLoadingBackfillDry(false);
     }
@@ -206,7 +232,7 @@ export default function AdminFerramentas({ empresaAtual, grupoAtual }) {
       });
       return;
     }
-    if (ultimoDryRunContexto !== contextoKey) {
+    if (!dryRunValidado) {
       toast.error("Execute o dry-run neste mesmo Grupo/Empresa antes de aplicar.");
       await auditFerramenta({
         acao: "Bloqueio sem dry-run",
@@ -225,10 +251,12 @@ export default function AdminFerramentas({ empresaAtual, grupoAtual }) {
       });
       return;
     }
+    setDryRunValidado(false);
     setLoadingBackfillApply(true);
     try {
       const payload = { dryRun: false, apply: true, limitPerEntity: 1000, group_id: grupoId, empresa_id: empresaId };
       const res = await base44.functions.invoke('backfillGroupEmpresa', payload);
+      validarBackfill(res?.data, false);
       await auditFerramenta({
         acao: "Backfill Aplicado",
         descricao: "Backfill multiempresa aplicado",
@@ -239,7 +267,6 @@ export default function AdminFerramentas({ empresaAtual, grupoAtual }) {
           total_erros: (res?.data?.summary || []).reduce((total, item) => total + Number(item?.errors || 0), 0),
         }
       });
-      setUltimoDryRunContexto(null);
       const totalAtualizado = (res?.data?.summary || []).reduce((total, item) => total + Number(item?.updated || 0), 0);
       toast.success("Backfill aplicado: " + totalAtualizado + " registro(s) atualizado(s).");
     } catch (err) {
@@ -250,7 +277,7 @@ export default function AdminFerramentas({ empresaAtual, grupoAtual }) {
         sucesso: false,
         erro: err?.message
       });
-      toast.error('Erro: ' + err?.message);
+      toast.error("Backfill sem confirmação completa. Confira a auditoria antes de tentar novamente.");
     } finally {
       setLoadingBackfillApply(false);
     }
@@ -282,13 +309,13 @@ export default function AdminFerramentas({ empresaAtual, grupoAtual }) {
             <h3 className="font-semibold text-slate-900">Backfill Multiempresa</h3>
             <p className="text-xs text-slate-500">Dry-run valida e lista correções de group_id/empresa_id; Aplicar executa somente casos inequívocos.</p>
             <div className="flex flex-wrap gap-2">
-              <Button variant="outline" onClick={runBackfillDry} disabled={loadingBackfillDry || !contextoValido || !podeExecutarFerramenta} data-action="AdminFerramentas.backfillDryRun" data-permission="Sistema.Ferramentas.executar" data-context-required="group-or-company">
+              <Button variant="outline" onClick={runBackfillDry} disabled={loadingBackfillDry || loadingBackfillApply || !contextoValido || !podeExecutarFerramenta} data-action="AdminFerramentas.backfillDryRun" data-permission="Sistema.Ferramentas.executar" data-context-required="group-or-company">
                 {loadingBackfillDry ? 'Analisando…' : 'Dry-run (visualizar)'}
               </Button>
               <Button
                 className="bg-orange-600 hover:bg-orange-700 text-white"
                 onClick={runBackfillApply}
-                disabled={loadingBackfillApply || !contextoValido || !podeEditarFerramenta || ultimoDryRunContexto !== contextoKey}
+                disabled={loadingBackfillApply || loadingBackfillDry || !contextoValido || !podeEditarFerramenta || !dryRunValidado}
                 data-action="AdminFerramentas.backfillAplicar"
                 data-permission="Sistema.Ferramentas.editar"
                 data-context-required="group-or-company"

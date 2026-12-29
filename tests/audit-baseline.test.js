@@ -147,7 +147,10 @@ test('administrative tools align granular RBAC, group propagation and dry-run sa
   assert.match(adminSource, /podeExecutarFerramenta = isAdminUser \|\| hasPermission\("Sistema", "Ferramentas", "executar"\)/);
   assert.match(adminSource, /podeEditarFerramenta = isAdminUser \|\| hasPermission\("Sistema", "Ferramentas", "editar"\)/);
   assert.match(adminSource, /multiCompany: !empresaId/);
-  assert.match(adminSource, /ultimoDryRunContexto !== contextoKey/);
+  assert.match(adminSource, /JSON.stringify\(\[user\?\.id, grupoId, empresaId, estaNoGrupo\]\)/);
+  assert.match(adminSource, /<FerramentasNoContexto key=\{contextoKey\}/);
+  assert.match(adminSource, /validarBackfill\(res\?\.data, true\);\s*setDryRunValidado\(true\)/);
+  assert.match(adminSource, /if \(!dryRunValidado\)/);
   assert.match(adminSource, /data-permission="Sistema\.Ferramentas\.editar"/);
   assert.doesNotMatch(adminSource, /dadosNovos: \{ payload, summary:/);
   assert.doesNotMatch(seedSource, /user && user\.role !== 'admin'/);

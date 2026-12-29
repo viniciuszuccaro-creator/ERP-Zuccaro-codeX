@@ -313,7 +313,7 @@ export default function AdminTabs({
       {/* ── FERRAMENTAS (admin only) ── */}
       {canAccessFerramentas && (
         <TabsContent value="ferramentas" className="mt-4">
-          <AdminFerramentas empresaAtual={empresaAtual} grupoAtual={grupoAtual} />
+          <AdminFerramentas />
         </TabsContent>
       )}
     </Tabs>
