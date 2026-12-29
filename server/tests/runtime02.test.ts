@@ -570,3 +570,16 @@ async function fetchOk(app: ReturnType<typeof createApp>['app'], path: string, i
   assert.ok(res.statusCode >= 200 && res.statusCode < 300, JSON.stringify(res.body));
   return res.body;
 }
+
+
+test('cadastro updates preserve omitted fields and explicit false, null and zero', () => {
+  assert.deepEqual(unidadeUpdateSchema.parse({ nome_completo: ' KG ', ativo: false }), {
+    nome_completo: 'KG', ativo: false,
+  });
+  assert.deepEqual(grupoProdutoUpdateSchema.parse({ margem_sugerida: null }), { margem_sugerida: null });
+  assert.deepEqual(grupoProdutoUpdateSchema.parse({ margem_sugerida: 0 }), { margem_sugerida: 0 });
+  assert.deepEqual(setorUpdateSchema.parse({ nome: 'Expedição' }), { nome: 'Expedição' });
+  for (const schema of [unidadeUpdateSchema, grupoProdutoUpdateSchema, setorUpdateSchema]) {
+    assert.deepEqual(schema.parse({}), {});
+  }
+});
