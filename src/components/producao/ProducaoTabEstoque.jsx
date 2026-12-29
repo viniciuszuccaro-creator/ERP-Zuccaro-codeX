@@ -50,7 +50,7 @@ export default function ProducaoTabEstoque({ formData, setFormData, isDisabled, 
             { id: "baixa-maior", key: "permitir_baixa_maior_teorico", box: "bg-purple-50 border-purple-200", check: "text-purple-600 focus:ring-purple-500", title: "text-purple-900", descClass: "text-purple-700", label: "Permitir baixa de estoque maior que o teórico", desc: "Permite consumo real maior que o planejado (útil para retrabalhos)." },
           ].map(({ id, key, box, check, title, descClass, label, desc }) => (
             <div key={id} className={`flex items-center gap-3 p-4 ${box} rounded border`}>
-              <input type="checkbox" id={id} checked={formData[key]} onChange={(e) => setFormData({ ...formData, [key]: e.target.checked })}
+              <input type="checkbox" id={`${fieldPrefix}-${id}`} checked={formData[key]} onChange={(e) => setFormData({ ...formData, [key]: e.target.checked })}
                 disabled={isDisabled} className={`w-4 h-4 ${check} bg-gray-100 border-gray-300 rounded`} />
               <div>
                 <label htmlFor={`${fieldPrefix}-${id}`} className={`font-semibold ${title} cursor-pointer`}>{label}</label>
