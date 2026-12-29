@@ -70,15 +70,15 @@ export default function RelatorioConfigPanel({
           <Label className="mb-3 block">Campos para Exibir</Label>
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
             {entidadeAtual?.campos.map(campo => (
-              <div key={campo} className="flex items-center gap-2">
-                <Checkbox checked={config.campos.includes(campo)} onCheckedChange={() => {
+              <label key={campo} className="flex cursor-pointer items-center gap-2">
+                <Checkbox aria-label={campo.replace(/_/g, ' ')} checked={config.campos.includes(campo)} onCheckedChange={() => {
                   setConfig(prev => ({
                     ...prev,
                     campos: prev.campos.includes(campo) ? prev.campos.filter(c => c !== campo) : [...prev.campos, campo],
                   }));
                 }} />
-                <Label className="capitalize cursor-pointer">{campo.replace(/_/g, ' ')}</Label>
-              </div>
+                <span className="capitalize">{campo.replace(/_/g, ' ')}</span>
+              </label>
             ))}
           </div>
         </div>
