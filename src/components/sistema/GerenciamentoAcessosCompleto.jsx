@@ -421,11 +421,14 @@ export default function GerenciamentoAcessosCompleto() {
     }
   };
 
+  const empresasDoUsuario = (usuario) => normalizeEmpresaIds([
+    usuario?.empresa_id,
+    usuario?.empresa_atual_id,
+    ...normalizeEmpresaIds(usuario?.empresas_vinculadas),
+  ]);
+
   const usuarioNoEscopo = (usuario) => {
-    const vinculadas = normalizeEmpresaIds(usuario?.empresas_vinculadas);
-    const empresasUsuario = normalizeEmpresaIds([
-      usuario?.empresa_id, usuario?.empresa_atual_id, ...vinculadas,
-    ]);
+    const empresasUsuario = empresasDoUsuario(usuario);
     const grupoUsuario = usuario?.group_id || usuario?.grupo_id || usuario?.grupo_atual_id;
     if (!contextoValido || (grupoUsuario && grupoUsuario !== grupoAtivoId)) return false;
     if (contexto === 'empresa') return empresasUsuario.includes(empresaAtivaId);
@@ -542,6 +545,9 @@ export default function GerenciamentoAcessosCompleto() {
       if (!empresaNoEscopo || !usuario) {
         throw new Error("Selecione um usuário e uma empresa disponíveis no contexto ativo.");
       }
+      if (!empresasDoUsuario(usuario).includes(empresa.id)) {
+        throw new Error("O usuário precisa estar vinculado à empresa selecionada.");
+      }
       if (!Object.values(ESTRUTURA_SISTEMA).some((modulo) => modulo.nome === data.modulo)
         || !["Nenhum", "Visualizar", "Editar", "Criar", "Excluir", "Aprovar"].includes(data.nivel_acesso)) {
         throw new Error("Selecione um módulo e um nível de acesso válidos.");
@@ -554,14 +560,15 @@ export default function GerenciamentoAcessosCompleto() {
         group_id: grupoAtivoId,
       });
     },
-    onSuccess: async (_result, variables) => {
+    onSuccess: async (result, variables) => {
       queryClient.invalidateQueries({ queryKey: ['permissoes-empresa', scopeKey] });
+      queryClient.invalidateQueries({ queryKey: ['permissoes-empresa', variables.usuario_id, variables.empresa_id] });
       await registrarAuditoriaAcesso({
         acao: "Permissão por Empresa",
         entidade: "PermissaoEmpresaModulo",
-        registro_id: variables?.id,
+        registro_id: result?.id,
         descricao: "Configuração de permissão por empresa/módulo",
-        dados_novos: variables,
+        dados_novos: result,
       });
       setPermissaoDialogContext(null);
       toast.success("Permissão configurada!");
