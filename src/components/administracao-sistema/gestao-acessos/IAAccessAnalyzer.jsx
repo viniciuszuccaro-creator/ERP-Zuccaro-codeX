@@ -1,3 +1,4 @@
+import { accessRiskSeverityClass } from "./accessRiskSeverity";
 import React, { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -5,20 +6,21 @@ import { Badge } from "@/components/ui/badge";
 import { base44 } from "@/api/base44Client";
 import usePermissions from "@/components/lib/usePermissions";
 import { Sparkles, AlertTriangle, CheckCircle2, Shield, RefreshCw, TrendingUp, Info } from "lucide-react";
-import { toast } from "sonner";
 
 export default function IAAccessAnalyzer({ perfis = [], usuarios = [] }) {
   const { hasPermission, isLoading: permissionsLoading } = usePermissions();
   const [analisando, setAnalisando] = useState(false);
   const [resultado, setResultado] = useState(null);
+  const [erro, setErro] = useState(null);
 
   const podeAnalisar = !permissionsLoading && (hasPermission?.("Sistema.Acessos.visualizar") || hasPermission?.("Administracao.Acessos.visualizar"));
 
   const analisarRiscos = async () => {
     if (!podeAnalisar) {
-      toast.error("Sem permissão para analisar riscos de acesso.");
+      setErro("Sem permissão para analisar riscos de acesso.");
       return;
     }
+    setErro(null);
     setResultado(null);
     setAnalisando(true);
     try {
@@ -64,7 +66,7 @@ export default function IAAccessAnalyzer({ perfis = [], usuarios = [] }) {
         },
       });
       if (res?.local === true) {
-        toast.error("A análise de riscos por IA está indisponível neste ambiente.");
+        setErro("A análise de riscos por IA está indisponível neste ambiente.");
         return;
       }
 
@@ -85,23 +87,16 @@ export default function IAAccessAnalyzer({ perfis = [], usuarios = [] }) {
           )
         )
       ) {
-        toast.error("A análise de riscos por IA retornou um resultado inválido.");
+        setErro("A análise de riscos por IA retornou um resultado inválido.");
         return;
       }
       setResultado(analise);
     } catch {
-      toast.error("Não foi possível concluir a análise de riscos por IA.");
+      setErro("Não foi possível concluir a análise de riscos por IA.");
     } finally {
       setAnalisando(false);
     }
   };
-
-  const corSeveridade = (s) =>
-    s === "alta"
-      ? "bg-red-100 text-red-700 border-red-200"
-      : s === "media"
-      ? "bg-amber-100 text-amber-700 border-amber-200"
-      : "bg-green-100 text-green-700 border-green-200";
 
   const corPontuacao = (p) =>
     p >= 80
@@ -122,6 +117,11 @@ export default function IAAccessAnalyzer({ perfis = [], usuarios = [] }) {
         </CardTitle>
       </CardHeader>
       <CardContent className="p-4 space-y-4">
+        {erro && (
+          <p role="alert" className="rounded border border-red-200 bg-red-50 p-3 text-sm text-red-800">
+            {erro}
+          </p>
+        )}
         {!resultado && (
           <div className="text-center py-4">
             <Shield className="w-10 h-10 mx-auto mb-3 text-purple-300" />
@@ -181,7 +181,7 @@ export default function IAAccessAnalyzer({ perfis = [], usuarios = [] }) {
                 </p>
                 <div className="space-y-2">
                   {resultado.riscos.map((risco, i) => (
-                    <div key={i} className={`p-2 rounded-lg border text-xs ${corSeveridade(risco.severidade)}`}>
+                    <div key={i} className={`p-2 rounded-lg border text-xs ${accessRiskSeverityClass(risco.severidade)}`}>
                       <div className="flex items-center gap-2 mb-1">
                         <Badge variant="outline" className="text-xs border-current">{risco.severidade}</Badge>
                         <span className="font-semibold">{risco.tipo}</span>
