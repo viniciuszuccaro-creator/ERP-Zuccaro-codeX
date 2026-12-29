@@ -774,6 +774,7 @@ export default function GerenciamentoAcessosCompleto() {
   // Submit do formulário de perfil
   const handleSubmitPerfil = (e) => {
     e.preventDefault();
+    if (!contextoValido || salvarPerfilMutation.isPending) return;
 
     if (!formPerfil.nome_perfil) {
       toast.error("Informe o nome do perfil");
@@ -781,7 +782,8 @@ export default function GerenciamentoAcessosCompleto() {
     }
 
     // Verificar conflitos críticos
-    const temCritico = conflitosSOD.some(c => c.severidade === "Crítica");
+    const conflitosAtuais = validarSOD(formPerfil.permissoes || {});
+    const temCritico = conflitosAtuais.some(c => c.severidade === "Crítica");
     if (temCritico) {
       toast.error("Existem conflitos críticos de Segregação de Funções. Ajuste as permissões.");
       return;
@@ -803,7 +805,7 @@ export default function GerenciamentoAcessosCompleto() {
       permissoes: formPerfil.permissoes,
       ativo: formPerfil.ativo,
       group_id: empresaAtual?.group_id,
-      conflitos_sod_detectados: conflitosSOD
+      conflitos_sod_detectados: conflitosAtuais
     };
 
     salvarPerfilMutation.mutate(dados);

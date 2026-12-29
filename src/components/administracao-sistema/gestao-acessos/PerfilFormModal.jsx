@@ -82,6 +82,11 @@ export default function PerfilFormModal({
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    if (isSaving) return;
+    if (!canManage) {
+      toast.error("Sem permissão para salvar este perfil.");
+      return;
+    }
     if (!formPerfil.nome_perfil) {
       toast.error("Nome é obrigatório");
       return;
