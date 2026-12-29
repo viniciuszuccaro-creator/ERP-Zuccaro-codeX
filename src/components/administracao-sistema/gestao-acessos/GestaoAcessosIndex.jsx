@@ -10,7 +10,7 @@ import { useContextoVisual } from "@/components/lib/useContextoVisual";
 import { useUser } from "@/components/lib/UserContext";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import AccessReviewExplanation from "./AccessReviewExplanation";
-import { buildAccessReviewFindings } from "./accessReviewFindings";
+import { buildAccessReviewFindings, readAccessReviewOverview } from "./accessReviewFindings";
 import AccessMembershipHistory from "./AccessMembershipHistory";
 import AlterarStatusVinculoForm from "./AlterarStatusVinculoForm";
 import { accessMembershipApi } from "@/api/accessMembershipHttp";
@@ -89,8 +89,9 @@ export default function GestaoAcessosIndex() {
     </div>
   );
 
-  const resumoVinculos = vinculosDisponiveis ? vinculos.data.pages[0]?.meta.summary : undefined;
-  const atividadeVinculos = vinculosDisponiveis ? vinculos.data.pages[0]?.meta.activity : undefined;
+  const { summary: resumoVinculos, activity: atividadeVinculos } = readAccessReviewOverview(
+    vinculosDisponiveis ? vinculos.data.pages[0]?.meta : undefined,
+  );
   const revisaoAcessos = buildAccessReviewFindings(resumoVinculos, atividadeVinculos);
 
   const getDadosContexto = () => ({
@@ -417,7 +418,7 @@ export default function GestaoAcessosIndex() {
                     </ul>
                   </section>
                 )}
-                {podeExplicarAcessos && vinculosDisponiveis && (
+                {podeExplicarAcessos && resumoVinculos && atividadeVinculos && (
                   <AccessReviewExplanation key={JSON.stringify([groupId, empresaId, actorId, versaoSessaoVinculos])}
                     groupId={groupId} empresaId={empresaId} actorId={actorId} />
                 )}

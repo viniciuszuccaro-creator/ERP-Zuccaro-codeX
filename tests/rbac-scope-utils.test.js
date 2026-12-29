@@ -121,7 +121,7 @@ test('Gestão de Acessos separates the legacy caches and remounts the editor by 
   assert.match(index, /modoHttp \? \(\s*<p[^>]+>A API ainda não disponibiliza a consulta de perfis RBAC/);
   assert.match(index, /modoHttp \? \(\s*<p[^>]+>A API ainda não disponibiliza a análise de segregação de funções/);
   assert.match(index, /escopoValido && !carregandoContexto && !carregandoPermissoes/);
-  assert.match(index, /const resumoVinculos = vinculosDisponiveis \?/);
+  assert.match(index, /readAccessReviewOverview\(\s*vinculosDisponiveis \?/);
   assert.match(index, /disabled=\{vinculos.isFetching\}\s+onClick=\{\(\) => void vinculos.fetchNextPage\(\{ cancelRefetch: false \}\)\}/);
   assert.match(index, /podeConsultarLegado \? <UsuariosTab key=\{JSON\.stringify\(scopeKey\)\}/);
   assert.match(users, /podeConsultar && podeEditarUsuarios && selectedUser/);

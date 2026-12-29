@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { buildAccessReviewFindings } from '../src/components/administracao-sistema/gestao-acessos/accessReviewFindings.js';
+import { buildAccessReviewFindings, readAccessReviewOverview } from '../src/components/administracao-sistema/gestao-acessos/accessReviewFindings.js';
 
 test('review findings use only verified counts and ignore attached personal fields', () => {
   const findings = buildAccessReviewFindings(
@@ -24,4 +24,17 @@ test('missing, inconsistent or empty counts produce no review findings', () => {
     { ativos: 2, administradoresAtivos: 0 },
     { days: 30, inativacoes: 0, reativacoes: 0 },
   ), []);
+});
+
+test('access overview preserves confirmed zero counts and rejects malformed indicators', () => {
+  const summary = { ativos: 0, inativos: 0 };
+  const activity = { days: 30, inativacoes: 0, reativacoes: 0 };
+  assert.deepEqual(readAccessReviewOverview({ summary, activity }), { summary, activity });
+  assert.deepEqual(readAccessReviewOverview(), { summary: undefined, activity: undefined });
+  assert.deepEqual(readAccessReviewOverview({
+    summary: { ...summary, administradoresAtivos: 1 },
+    activity: { ...activity, revogacoesLeitura: -1 },
+  }), { summary: undefined, activity: undefined });
+  assert.equal(readAccessReviewOverview({ summary: { ativos: "0", inativos: 0 } }).summary, undefined);
+  assert.equal(readAccessReviewOverview({ activity: { ...activity, days: 7 } }).activity, undefined);
 });

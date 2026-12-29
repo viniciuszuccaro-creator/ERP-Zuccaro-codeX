@@ -1,5 +1,20 @@
 const validCount = (value) => Number.isSafeInteger(value) && value >= 0;
 
+export function readAccessReviewOverview(meta) {
+  const { summary, activity } = meta ?? {};
+  const validSummary = validCount(summary?.ativos) && validCount(summary?.inativos)
+    && (summary.administradoresAtivos === undefined
+      || (validCount(summary.administradoresAtivos) && summary.administradoresAtivos <= summary.ativos));
+  const validActivity = activity?.days === 30 && validCount(activity.inativacoes)
+    && validCount(activity.reativacoes)
+    && ((activity.concessoesLeitura === undefined && activity.revogacoesLeitura === undefined)
+      || (validCount(activity.concessoesLeitura) && validCount(activity.revogacoesLeitura)));
+  return {
+    summary: validSummary ? summary : undefined,
+    activity: validActivity ? activity : undefined,
+  };
+}
+
 export function buildAccessReviewFindings(summary, activity) {
   const findings = [];
   if (validCount(summary?.ativos) && validCount(summary?.administradoresAtivos) &&
