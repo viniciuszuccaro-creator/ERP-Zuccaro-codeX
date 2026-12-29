@@ -222,27 +222,27 @@ Também sugira 2 ações que o atendente deve considerar.`,
             </p>
             <div className="space-y-2">
               {sugestoes.respostas_sugeridas.map((resp, idx) => (
-                <motion.div
+                <motion.button
                   key={idx}
+                  type="button"
+                  aria-label={`Copiar resposta sugerida: ${resp.texto}`}
                   initial={{ opacity: 0, x: -10 }}
                   animate={{ opacity: 1, x: 0 }}
                   transition={{ delay: idx * 0.1 }}
-                  className="group p-2 bg-white rounded-lg border hover:border-yellow-400 transition-colors cursor-pointer"
+                  className="block min-h-11 w-full rounded-lg border bg-white p-2 text-left transition-colors hover:border-yellow-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-yellow-600"
                   data-action="SugestoesIA.copiarResposta"
                   data-permission="CRM.Atendimento.visualizar"
                   data-context-required="group-or-company"
                   onClick={() => copiarResposta(resp.texto)}
                 >
-                  <div className="flex items-start justify-between gap-2">
-                    <p className="text-xs text-slate-700 flex-1">{resp.texto}</p>
-                    <button className="opacity-0 group-hover:opacity-100 transition-opacity" aria-label="Copiar">
-                      <Copy className="w-3 h-3 text-slate-400" />
-                    </button>
-                  </div>
-                  <Badge variant="outline" className="text-xs mt-1 capitalize">
+                  <span className="flex items-start justify-between gap-2">
+                    <span className="flex-1 text-xs text-slate-700">{resp.texto}</span>
+                    <Copy className="h-4 w-4 shrink-0 text-slate-500" aria-hidden="true" />
+                  </span>
+                  <span className="mt-1 inline-flex rounded-full border px-2.5 py-0.5 text-xs font-semibold capitalize">
                     {resp.tom}
-                  </Badge>
-                </motion.div>
+                  </span>
+                </motion.button>
               ))}
             </div>
           </div>
