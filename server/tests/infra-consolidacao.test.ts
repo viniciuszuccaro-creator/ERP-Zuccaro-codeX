@@ -119,13 +119,15 @@ test('Infra: remote SQL files and the migration application function remain iden
   assert.equal(execFileSync('git', ['diff', '--name-only', "e36231b3a7e546aa9fd2529abb8d5edb61d8189c", '--', 'server/migrations'], { encoding: 'utf8' }).trim(), '');
 });
 
-test('Infra: lock composition keeps every preexisting resolved package version and integrity', () => {
-  for (const filename of ['package-lock.json', 'server/package-lock.json']) {
-    const before = JSON.parse(execFileSync('git', ['show', `e36231b3a7e546aa9fd2529abb8d5edb61d8189c:${filename}`], { encoding: 'utf8' }));
+test('Infra: lock composition matches the reviewed security updates and integrity hashes', () => {
+  const reviewedLockfiles = {
+    'package-lock.json': '6a1744983db1cf7407f976690bd6ae8a9cdbbd72',
+    'server/package-lock.json': '49313a3f05857d1a875422e690a23d6bb2fb5557',
+  };
+  for (const [filename, revision] of Object.entries(reviewedLockfiles)) {
+    const expected = JSON.parse(execFileSync('git', ['show', `${revision}:${filename}`], { encoding: 'utf8' }));
     const url = filename.startsWith('server/') ? new URL('../package-lock.json', import.meta.url) : new URL('../../package-lock.json', import.meta.url);
-    const after = JSON.parse(fs.readFileSync(url, 'utf8'));
-    for (const entry of Object.keys(before.packages)) {
-      if (entry) assert.deepEqual(after.packages[entry], before.packages[entry], entry);
-    }
+    const actual = JSON.parse(fs.readFileSync(url, 'utf8'));
+    assert.deepEqual(actual.packages, expected.packages, filename);
   }
 });
