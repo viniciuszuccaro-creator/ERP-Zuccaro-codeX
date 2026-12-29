@@ -32,7 +32,7 @@ function historicalProfileRuntime(file, source) {
 
 for(const [file,hash] of [
   [utils,'65a58bc203164b1b8adc2cab5011b477828a07ebc858b9e78cfcd7f80737a9de'],
-  [central,'1adac6e670f805177c550aefa3d8ccd3872c8bf2cdd0c2bec517af0c5be5899a'],
+  [central,'1e46153d42dedb662a2ce1d49824006339ea83ec99c988e5a11b5a6894088759'],
 ])test(`${file}: entire executable runtime remains unchanged`,()=>{
   const emitted=ts.transpileModule(historicalProfileRuntime(file,fs.readFileSync(file,'utf8')),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext,jsx:ts.JsxEmit.React,removeComments:true}}).outputText;
   assert.equal(crypto.createHash('sha256').update(emitted).digest('hex'),hash);

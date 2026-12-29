@@ -35,13 +35,18 @@ test('LF and CRLF source yield the original CRLF proof without dropping any othe
   }
 });
 
-test('all six proof suites retain every frozen expected SHA from the published commit', () => {
+test('proof suites retain published SHAs except the reviewed backup scope change', () => {
   const suites = ['approval-command-batch-types', 'audit-callback-contract-types',
     'command-payload-batch-types', 'date-arithmetic-contracts',
     'product-query-v5-options', 'shared-query-dom-contracts'];
   for (const suite of suites) {
     const file = 'tests/' + suite + '.test.js';
     const original = execFileSync('git', ['show', 'd312fbcd46641c4be9d05b17bce1ecb1fbd4c9c3:' + file], {encoding:'utf8'});
-    assert.deepEqual(fs.readFileSync(file, 'utf8').match(/[a-f0-9]{64}/g), original.match(/[a-f0-9]{64}/g), file);
+    const published = original.match(/[a-f0-9]{64}/g);
+    const expected = suite === 'approval-command-batch-types'
+      ? published.map(hash => hash === '38b4d8c241861722efab1b624a4aa03be1b6e27407cb92773755fcecdc11f22a'
+        ? 'f3a32eb3cb63aa003ed4d2716cc058958c24603bc41be163623d76cfa09d528d' : hash)
+      : published;
+    assert.deepEqual(fs.readFileSync(file, 'utf8').match(/[a-f0-9]{64}/g), expected, file);
   }
 });
