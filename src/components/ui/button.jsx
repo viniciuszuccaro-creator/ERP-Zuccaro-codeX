@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils"
 import { base44 } from "@/api/base44Client";
 import { toast } from "sonner";
 import usePermissions from "@/components/lib/usePermissions";
-import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { buildSensitiveGuardRequest, getSensitiveGuardState, isSensitiveGuardAllowed } from "@/components/lib/sensitiveActionGuardPolicy";
 
 const buttonVariants = cva(
@@ -74,18 +74,20 @@ const Button = React.forwardRef(({ className, variant, size, asChild = false, ..
 
   if (perm && !isAllowed) {
     return (
-      <Tooltip>
-        <TooltipTrigger asChild>
-          <button
-            className={cn(buttonVariants({ variant: "outline", size }), "pointer-events-none opacity-50 cursor-not-allowed")}
-            aria-disabled="true"
-            type="button"
-          >
-            Acesso negado
-          </button>
-        </TooltipTrigger>
-        <TooltipContent>Acesso negado • ação auditada</TooltipContent>
-      </Tooltip>
+      <TooltipProvider>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <button
+              className={cn(buttonVariants({ variant: "outline", size }), "pointer-events-none opacity-50 cursor-not-allowed")}
+              aria-disabled="true"
+              type="button"
+            >
+              Acesso negado
+            </button>
+          </TooltipTrigger>
+          <TooltipContent>Acesso negado • ação auditada</TooltipContent>
+        </Tooltip>
+      </TooltipProvider>
     );
   }
 

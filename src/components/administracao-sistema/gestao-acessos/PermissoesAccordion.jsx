@@ -4,7 +4,6 @@ import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { TooltipProvider } from "@/components/ui/tooltip";
 import { CheckSquare } from "lucide-react";
 import { ESTRUTURA_SISTEMA, ACOES, COR_CLASS } from "./permissionsConfig";
 
@@ -54,7 +53,6 @@ export default function PermissoesAccordion({
 
   return (
     <div className="border rounded-lg bg-slate-50 max-h-[50vh] overflow-auto">
-      <TooltipProvider>
       <Accordion
         type="multiple"
         value={modulosExpandidos}
@@ -181,7 +179,6 @@ export default function PermissoesAccordion({
           );
         })}
       </Accordion>
-      </TooltipProvider>
     </div>
   );
 }
