@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -23,12 +24,28 @@ import SincronizacaoMarketplacesAtiva from "@/components/integracoes/Sincronizac
 import usePermissions from "@/components/lib/usePermissions";
 import { sanitizeAuditPayload, sanitizeAuditText } from "@/components/lib/sanitizeOnWrite";
 
+const integrationTabs = new Set([
+  "gerenciamento", "status", "nfe", "boletos", "whatsapp", "transportadoras", "maps", "marketplaces",
+]);
+
+export function getIntegrationTab(value) {
+  const tab = typeof value === "string" ? value.trim().toLowerCase() : "";
+  return integrationTabs.has(tab) ? tab : null;
+}
+
 export default function IntegracoesIndex({ initialTab }) {
   const { empresaAtual, grupoAtual, createInContext } = useContextoVisual();
   const { user } = useUser();
   const { hasPermission } = usePermissions();
   const queryClient = useQueryClient();
-  const [tab, setTab] = useState(initialTab || "gerenciamento");
+  const { search } = useLocation();
+  const params = new URLSearchParams(search);
+  const requestedTab = getIntegrationTab(params.get("integracao"))
+    || getIntegrationTab(params.get("tab"))
+    || getIntegrationTab(initialTab)
+    || "gerenciamento";
+  const [tab, setTab] = useState(requestedTab);
+  useEffect(() => setTab(requestedTab), [requestedTab]);
   const [criandoBase, setCriandoBase] = useState(false);
   const [testandoWebhook, setTestandoWebhook] = useState(null);
 
