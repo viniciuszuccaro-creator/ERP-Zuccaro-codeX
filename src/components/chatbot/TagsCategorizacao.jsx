@@ -62,20 +62,26 @@ export default function TagsCategorizacao({ conversa }) {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['conversas-omnicanal'] });
       toast.success('Tags atualizadas!');
+    },
+    onError: () => {
+      toast.error('Não foi possível atualizar as tags.');
     }
   });
 
   const adicionarTag = (tag) => {
-    if (!tag.trim()) return;
+    if (!contextoValido || !canEditTags || salvarTagsMutation.isPending) return;
+    const tagNormalizada = tag.trim();
+    if (!tagNormalizada) return;
     
     const tagsAtuais = conversa.tags || [];
-    if (tagsAtuais.includes(tag)) {
+    if (tagsAtuais.includes(tagNormalizada)) {
       toast.error('Tag já existe');
       return;
     }
     
-    salvarTagsMutation.mutate([...tagsAtuais, tag]);
-    setNovaTag('');
+    salvarTagsMutation.mutate([...tagsAtuais, tagNormalizada], {
+      onSuccess: () => setNovaTag('')
+    });
   };
 
   const removerTag = (tagRemover) => {
@@ -99,7 +105,9 @@ export default function TagsCategorizacao({ conversa }) {
           size="sm"
           onClick={() => setEditando(!editando)}
           disabled={!contextoValido || !canEditTags}
-          className="text-xs"
+          className="min-h-11 min-w-11 text-xs"
+          aria-label={editando ? 'Concluir edição de tags' : 'Editar tags'}
+          aria-expanded={editando}
           data-action="TagsCategorizacao.editar"
           data-permission="CRM.Atendimento.editar"
           data-context-required="group-or-company"
@@ -122,7 +130,8 @@ export default function TagsCategorizacao({ conversa }) {
               {editando && (
                 <button
                   onClick={() => removerTag(tag)}
-                  className="ml-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                  type="button"
+                  className="ml-1 inline-flex min-h-11 min-w-11 items-center justify-center"
                   disabled={!contextoValido || !canEditTags || salvarTagsMutation.isPending}
                   data-action="TagsCategorizacao.remover"
                   data-permission="CRM.Atendimento.editar"
@@ -146,13 +155,19 @@ export default function TagsCategorizacao({ conversa }) {
               value={novaTag}
               onChange={(e) => setNovaTag(e.target.value)}
               placeholder="Nova tag…"
-              className="text-xs h-7"
-              onKeyPress={(e) => e.key === 'Enter' && adicionarTag(novaTag)} aria-label="Nova tag…" />
+              className="min-h-11 text-xs"
+              disabled={!contextoValido || !canEditTags || salvarTagsMutation.isPending}
+              onKeyDown={(e) => {
+                if (e.key !== 'Enter' || e.nativeEvent.isComposing) return;
+                e.preventDefault();
+                adicionarTag(novaTag);
+              }} aria-label="Nova tag…" />
             <Button
               size="sm"
               onClick={() => adicionarTag(novaTag)}
               disabled={!novaTag.trim() || !contextoValido || !canEditTags || salvarTagsMutation.isPending}
-              className="h-7 px-2"
+              className="min-h-11 min-w-11 px-2"
+              aria-label="Adicionar tag"
               data-action="TagsCategorizacao.adicionar"
               data-permission="CRM.Atendimento.editar"
               data-context-required="group-or-company"
@@ -172,13 +187,14 @@ export default function TagsCategorizacao({ conversa }) {
                 .map((tag, idx) => (
                   <button
                     key={idx}
+                    type="button"
                     onClick={() => adicionarTag(tag)}
                     disabled={!contextoValido || !canEditTags || salvarTagsMutation.isPending}
                     data-action="TagsCategorizacao.adicionarSugerida"
                     data-permission="CRM.Atendimento.editar"
                     data-context-required="group-or-company"
                     data-sensitive="true"
-                    className={`${coresTag[tag] || 'bg-slate-400'} text-white text-xs px-2 py-0.5 rounded-full hover:opacity-80 transition-opacity`}
+                    className={`${coresTag[tag] || 'bg-slate-400'} min-h-11 text-white text-xs px-3 rounded-full hover:opacity-80 transition-opacity`}
                   >
                     + {tag}
                   </button>

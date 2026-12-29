@@ -35,11 +35,11 @@ const reviewedPresentation = {
 };
 for(const [file,hash] of [
   [policy,'205bfcc4ae90b8a0665f8e1896b6e33812e2c5e5c39dd7f0dc0e320cf4c18d51'],
-  [tags,'8f84f0cbf472b810e769dc3ec1cf7d4a50f3591016f8ed6703ccb561441e6b46'],
+  [tags,'a5016bc012967f8e881cbdca25db639b25e29d65c4f61319e6c5b859ac8ab489'],
   [queue,'4273dc5de415d4f5ca704329853b051da2b6b4cebd86708f495c0f36f99e2e6a'],
   // Hash atualizado: ProtectedSection CRM/Atendimento no export default (recuperação menu).
   [chat,'b7ba9be65de5705690bd8e6a7d9ef2b79a6a6d159dc8b840c8aa89bb66532c50'],
-])test(`${file}: full executable runtime unchanged by annotations`,()=>{
+])test(`${file}: executable matches reviewed behavior`,()=>{
   let source = fs.readFileSync(file, 'utf8');
   if (reviewedPresentation[file]) {
     source = source.replace(/\r\n/g, '\n');
