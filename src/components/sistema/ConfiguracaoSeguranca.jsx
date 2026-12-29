@@ -69,6 +69,13 @@ export default function ConfiguracaoSeguranca({ empresaId, grupoId }) {
   const podeEditarSeguranca = isAdmin() || hasPermission('Sistema', 'Segurança', 'editar') || hasPermission('Sistema', 'Seguranca', 'editar');
   const controlesDesabilitados = !contextoValido || !podeEditarSeguranca;
 
+  const contextoGravacao = React.useRef(null);
+  React.useLayoutEffect(() => {
+    contextoGravacao.current = Symbol();
+    return () => { contextoGravacao.current = null; };
+  }, [user?.id, grupoAtivoId, empresaAtivaId, podeEditarSeguranca, contextoValido]);
+
+
   /** @param {SecurityAuditOptions} options */
   const auditarSeguranca = async ({ acao, descricao, dadosNovos = null, dadosAnteriores = null }) => {
     try {
@@ -183,11 +190,17 @@ export default function ConfiguracaoSeguranca({ empresaId, grupoId }) {
   };
 
   const salvarMutation = useMutation({
-    /** @param {SecurityConfig} data */
-    mutationFn: async (data) => {
+    /** @param {{ data: SecurityConfig, contextoInicial: symbol }} input */
+    mutationFn: async ({ data, contextoInicial }) => {
       if (!contextoValido || isHttpBackendMode || !isSuccess || !podeEditarSeguranca) {
         throw new Error("A edição de segurança está indisponível no contexto atual.");
       }
+      const conferirContexto = () => {
+        if (contextoGravacao.current !== contextoInicial) {
+          throw new Error("O contexto mudou durante a gravação da política de segurança.");
+        }
+      };
+      conferirContexto();
       const clean = normalizeSecurityConfig(data);
       const stamped = {
         ...clean,
@@ -195,14 +208,21 @@ export default function ConfiguracaoSeguranca({ empresaId, grupoId }) {
         group_id: grupoAtivoId || null,
         origem_configuracao: empresaAtivaId ? 'empresa' : 'grupo',
       };
-      const before = config?.id ? await base44.entities.ConfiguracaoSeguranca.get(config.id).catch(() => null) : null;
+      const before = config?.id ? await base44.entities.ConfiguracaoSeguranca.get(config.id) : null;
+      if (config?.id && (before?.id !== config.id || before.group_id !== grupoAtivoId
+          || (before.empresa_id || null) !== empresaAtivaId)) {
+        throw new Error("A política atual não foi confirmada no contexto selecionado.");
+      }
+      conferirContexto();
       const result = config?.id
         ? await updateInContext('ConfiguracaoSeguranca', config.id, stamped)
         : await createInContext('ConfiguracaoSeguranca', stamped);
       if (!result?.id || result.group_id !== grupoAtivoId || (result.empresa_id || null) !== empresaAtivaId) {
         throw new Error("A política gravada não foi confirmada no contexto atual.");
       }
+      conferirContexto();
       await syncSecurityMirrorConfigs(stamped);
+      conferirContexto();
       await persistOperationalAudit({
         acao: config?.id ? 'Edicao' : 'Criacao',
         modulo: 'Seguranca',
@@ -217,9 +237,13 @@ export default function ConfiguracaoSeguranca({ empresaId, grupoId }) {
       });
       return result;
     },
-    onSuccess: () => toast.success('Configuração de segurança salva com sucesso.'),
-    onError: () => {
-      toast.error('A gravação ou sincronização ficou incompleta. Confira os valores atualizados antes de tentar novamente.');
+    onSuccess: (_resultado, { contextoInicial }) => {
+      if (contextoGravacao.current === contextoInicial) toast.success('Configuração de segurança salva com sucesso.');
+    },
+    onError: (_erro, { contextoInicial }) => {
+      if (contextoGravacao.current === contextoInicial) {
+        toast.error('A gravação ou sincronização ficou incompleta. Confira os valores atualizados antes de tentar novamente.');
+      }
     },
     onSettled: async () => {
       try {
@@ -230,7 +254,7 @@ export default function ConfiguracaoSeguranca({ empresaId, grupoId }) {
           queryClient.invalidateQueries({ queryKey: ['config-ia-toggles'] }),
         ]);
       } finally {
-        setSalvando(false);
+        if (contextoGravacao.current) setSalvando(false);
       }
     },
   });
@@ -264,8 +288,9 @@ export default function ConfiguracaoSeguranca({ empresaId, grupoId }) {
     if (!window.confirm('Regra-Mãe: confirma salvar configurações de segurança para o contexto atual? Esta ação sensível será auditada.')) {
       return;
     }
+    if (!contextoGravacao.current) return;
     setSalvando(true);
-    salvarMutation.mutate(clean);
+    salvarMutation.mutate({ data: clean, contextoInicial: contextoGravacao.current });
   };
 
   if (!contextoValido) return <p role="status">Selecione um grupo ou uma empresa vinculada ao grupo.</p>;
