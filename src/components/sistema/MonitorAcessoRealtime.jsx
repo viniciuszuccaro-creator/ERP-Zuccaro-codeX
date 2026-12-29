@@ -1,11 +1,14 @@
-import React, { useState, useEffect } from "react";
+import React, { useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Progress } from "@/components/ui/progress";
 import { useQuery } from "@tanstack/react-query";
-import { base44 } from "@/api/base44Client";
+import { base44, isHttpBackendMode } from "@/api/base44Client";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
+import { Button } from "@/components/ui/button";
+import { readScopedAuditLogs } from "@/components/auditoria/auditReadScope";
+import { usuarioNoEscopo } from "@/components/sistema/central-perfis-acesso/rbacScopeUtils";
 import usePermissions from "@/components/lib/usePermissions";
 import {
   Activity,
@@ -25,15 +28,13 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContaine
 const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899'];
 
 export default function MonitorAcessoRealtime() {
-  const [tempoReal, setTempoReal] = useState(new Date());
-  const { contexto, empresaAtual, grupoAtual, empresasDoGrupo = [], filterInContext, createInContext } = useContextoVisual();
+  const { contexto, empresaAtual, grupoAtual, empresasDoGrupo = [], createInContext } = useContextoVisual();
   const { user, isAdmin, hasPermission } = usePermissions();
   const grupoAtivoId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || (() => {
     try { return localStorage.getItem('group_atual_id'); } catch { return null; }
   })();
   const empresaAtivaId = contexto === 'grupo' ? null : empresaAtual?.id;
-  const scopeKey = empresaAtivaId || grupoAtivoId || 'sem-contexto';
-  const contextoValido = scopeKey !== 'sem-contexto';
+  const contextoValido = Boolean(grupoAtivoId && (contexto === "grupo" || empresaAtivaId));
   const podeVisualizarMonitor = isAdmin() ||
     hasPermission('Sistema', ['Seguranca', 'Monitoramento', 'AcessoRealtime'], 'visualizar') ||
     hasPermission('Sistema', ['Segurança', 'Monitoramento', 'AcessoRealtime'], 'visualizar') ||
@@ -41,37 +42,10 @@ export default function MonitorAcessoRealtime() {
     hasPermission('Sistema', 'Seguranca', 'visualizar') ||
     hasPermission('Sistema', 'Segurança', 'visualizar') ||
     hasPermission('Sistema', 'AcessoRealtime', 'visualizar');
-  const normalizeEmpresaIds = (values = []) => (Array.isArray(values) ? values : [])
-    .map((item) => (typeof item === 'string' ? item : item?.empresa_id || item?.id))
-    .filter(Boolean);
-
-  const usuarioNoEscopo = (u) => {
-    if (!u) return false;
-    const vinculadas = normalizeEmpresaIds(u.empresas_vinculadas);
-    const temMarcacaoEscopo = u.group_id || u.grupo_id || u.grupo_atual_id || u.empresa_id || u.empresa_atual_id || vinculadas.length > 0;
-    if (!temMarcacaoEscopo) return true;
-    if (contexto === 'grupo') {
-      const empresasIds = empresasDoGrupo.map((e) => e.id);
-      return u.group_id === grupoAtivoId ||
-        u.grupo_id === grupoAtivoId ||
-        u.grupo_atual_id === grupoAtivoId ||
-        vinculadas.some((id) => empresasIds.includes(id));
-    }
-    return u.empresa_id === empresaAtivaId ||
-      u.empresa_atual_id === empresaAtivaId ||
-      vinculadas.includes(empresaAtivaId);
-  };
+  const podeConsultar = contextoValido && podeVisualizarMonitor && !isHttpBackendMode;
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      setTempoReal(new Date());
-    }, 30000); // Atualiza a cada 30s
-
-    return () => clearInterval(interval);
-  }, []);
-
-  useEffect(() => {
-    if (contextoValido && podeVisualizarMonitor) return;
+    if (isHttpBackendMode || (contextoValido && podeVisualizarMonitor)) return;
     createInContext('AuditLog', {
       usuario: user?.full_name || user?.email || 'Usuário local',
       usuario_id: user?.id || null,
@@ -87,40 +61,60 @@ export default function MonitorAcessoRealtime() {
         : 'Monitor de acesso bloqueado por ausencia de permissao',
       sucesso: false,
       data_hora: new Date().toISOString(),
-    }).catch(() => {});
+    }).catch(() => console.warn("[MonitorAcessoRealtime] Falha ao auditar bloqueio de acesso."));
   }, [contextoValido, podeVisualizarMonitor, user?.id, user?.email, user?.full_name, empresaAtivaId, grupoAtivoId]);
 
-  const { data: usuarios = [] } = useQuery({
-    queryKey: ['usuarios-monitor', scopeKey],
+  const consulta = useQuery({
+    queryKey: ['auditoria-realtime', user?.id ?? null, grupoAtivoId, empresaAtivaId, contexto],
+    enabled: podeConsultar,
+    refetchInterval: 30000,
     queryFn: async () => {
-      const rows = await base44.entities.User.list();
-      return rows.filter(usuarioNoEscopo);
+      const grupo = { group_id: grupoAtivoId };
+      const filtro = empresaAtivaId ? { ...grupo, empresa_id: empresaAtivaId } : grupo;
+      const [rows, auditoriaRecente] = await Promise.all([
+        base44.entities.User.filter(grupo, "-updated_date", 500),
+        readScopedAuditLogs((...args) => base44.entities.AuditoriaAcesso.filter(...args), filtro, '-created_date', 100),
+      ]);
+      if (!Array.isArray(rows) || rows.length >= 500) throw new Error("Consulta de usuários incompleta.");
+      const empresasGrupoIds = empresasDoGrupo.map(empresa => empresa.id);
+      const usuarios = rows.filter(usuario => usuarioNoEscopo({
+        usuario, contexto, grupoAtivoId, empresaAtivaId, empresasGrupoIds,
+      }));
+      return { usuarios, auditoriaRecente };
     },
-    enabled: contextoValido && podeVisualizarMonitor,
   });
 
-  const { data: auditoriaRecente = [] } = useQuery({
-    queryKey: ['auditoria-realtime', scopeKey, tempoReal],
-    queryFn: () => filterInContext('AuditoriaAcesso', {}, '-created_date', 100),
-    enabled: contextoValido && podeVisualizarMonitor,
-  });
+  if (!contextoValido) return <p role="status">Selecione um grupo ou uma empresa vinculada ao grupo.</p>;
+  if (!podeVisualizarMonitor) return <p role="status">Acesso restrito ao monitoramento de segurança.</p>;
+  if (isHttpBackendMode) return <p role="status">A API ainda não disponibiliza este monitor de acessos.</p>;
+  if (consulta.isError) return (
+    <div className="space-y-2">
+      <p role="alert">Não foi possível consultar os indicadores de acesso.</p>
+      <Button type="button" variant="outline" disabled={consulta.isFetching} onClick={() => void consulta.refetch()}>
+        Tentar novamente
+      </Button>
+    </div>
+  );
+  if (!consulta.data) return <p role="status">Carregando indicadores de acesso…</p>;
+  const { usuarios, auditoriaRecente } = consulta.data;
+  const agora = Date.now();
 
   const getDataEvento = (evento) => evento?.data_hora || evento?.created_date || evento?.updated_date;
 
   // Usuários Online (últimos 5 minutos)
   const usuariosOnline = usuarios.filter(u => {
     if (!u.ultimo_acesso) return false;
-    const diff = Date.now() - new Date(u.ultimo_acesso).getTime();
-    return diff < 5 * 60 * 1000; // 5 minutos
+    const diff = agora - new Date(u.ultimo_acesso).getTime();
+    return diff >= 0 && diff < 5 * 60 * 1000; // 5 minutos
   });
 
   // Acessos negados nas últimas 24h
   const acessosNegados24h = auditoriaRecente.filter(a => {
     const dataEvento = getDataEvento(a);
     if (!dataEvento) return false;
-    const diff = Date.now() - new Date(dataEvento).getTime();
+    const diff = agora - new Date(dataEvento).getTime();
     const status = String(a.status || a.resultado || '').toLowerCase();
-    return diff < 24 * 60 * 60 * 1000 && ['negado', 'bloqueado', 'falha'].includes(status);
+    return diff >= 0 && diff < 24 * 60 * 60 * 1000 && ['negado', 'bloqueado', 'falha'].includes(status);
   });
 
   // Tentativas de login falhas
@@ -133,15 +127,14 @@ export default function MonitorAcessoRealtime() {
 
   // Atividades por hora (últimas 24h)
   const atividadesPorHora = Array.from({ length: 24 }, (_, i) => {
-    const hora = new Date();
+    const hora = new Date(agora);
     hora.setHours(hora.getHours() - (23 - i), 0, 0, 0);
     
     const count = auditoriaRecente.filter(a => {
       const dataEvento = getDataEvento(a);
       if (!dataEvento) return false;
       const aHora = new Date(dataEvento);
-      return aHora.getHours() === hora.getHours() &&
-             aHora.getDate() === hora.getDate();
+      return aHora >= hora && aHora.getTime() < hora.getTime() + 3600000;
     }).length;
 
     return {
@@ -155,28 +148,12 @@ export default function MonitorAcessoRealtime() {
     const acao = a.acao || 'outros';
     acc[acao] = (acc[acao] || 0) + 1;
     return acc;
-  }, {});
+  }, Object.create(null));
 
   const dadosAcoes = Object.entries(acoesComuns)
     .map(([acao, quantidade]) => ({ acao, quantidade }))
     .sort((a, b) => b.quantidade - a.quantidade)
     .slice(0, 6);
-
-  if (!contextoValido) {
-    return (
-      <div className="w-full h-full rounded border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
-        Selecione um grupo ou empresa para visualizar o monitoramento de acesso.
-      </div>
-    );
-  }
-
-  if (!podeVisualizarMonitor) {
-    return (
-      <div className="w-full h-full rounded border border-slate-200 bg-slate-50 p-4 text-sm text-slate-600">
-        Acesso restrito ao monitoramento de seguranca.
-      </div>
-    );
-  }
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 w-full h-full" data-permission="Sistema.Seguranca.Monitoramento.AcessoRealtime.visualizar" data-context-required="true">
@@ -187,7 +164,7 @@ export default function MonitorAcessoRealtime() {
             <Activity className="w-5 h-5 text-blue-600 animate-pulse" />
             Monitor de Acesso em Tempo Real
             <Badge className="bg-green-600 text-white ml-auto">
-              Atualizado: {tempoReal.toLocaleTimeString('pt-BR')}
+              Atualizado: {new Date(consulta.dataUpdatedAt).toLocaleTimeString('pt-BR')}
             </Badge>
           </CardTitle>
         </CardHeader>
@@ -196,7 +173,7 @@ export default function MonitorAcessoRealtime() {
             <div className="text-center p-4 border rounded-lg bg-green-50" data-action="MonitorAcessoRealtime.metric.online">
               <Users className="w-8 h-8 text-green-600 mx-auto mb-2" />
               <p className="text-3xl font-bold text-green-700">{usuariosOnline.length}</p>
-              <p className="text-xs text-green-600">Online Agora</p>
+              <p className="text-xs text-green-600">Acesso nos últimos 5 min</p>
             </div>
 
             <div className="text-center p-4 border rounded-lg bg-blue-50" data-action="MonitorAcessoRealtime.metric.acoes">
@@ -272,7 +249,7 @@ export default function MonitorAcessoRealtime() {
         <CardHeader className="bg-blue-50 border-b">
           <CardTitle className="text-base flex items-center gap-2">
             <TrendingUp className="w-4 h-4 text-blue-600" />
-            Atividades nas Últimas 24h
+            Atividades nas últimas 24h · amostra de até 100 eventos
           </CardTitle>
         </CardHeader>
         <CardContent className="p-4">
