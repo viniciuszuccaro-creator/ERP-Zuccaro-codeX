@@ -85,7 +85,7 @@ export default function SegurancaGovernancaIndex() {
         <TabsContent value="compliance" className="mt-4 w-full h-full min-h-0">
           <Card className="w-full h-full">
             <CardContent className="p-4">
-              <IAGovernancaComplianceSection />
+              <IAGovernancaComplianceSection key={JSON.stringify([user?.id, grupoId, empresaId, estaNoGrupo])} />
             </CardContent>
           </Card>
         </TabsContent>

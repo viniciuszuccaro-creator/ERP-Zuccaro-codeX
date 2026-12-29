@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
-import { base44 } from '@/api/base44Client';
+import { base44, isHttpBackendMode } from '@/api/base44Client';
+import { perfilNoEscopo, usuarioNoEscopo } from '@/components/sistema/central-perfis-acesso/rbacScopeUtils';
+import { readScopedAuditLogs } from '@/components/auditoria/auditReadScope';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -21,7 +23,7 @@ export default function IAGovernancaCompliance() {
   const [analisando, setAnalisando] = useState(false);
   const [resultadoAnalise, setResultadoAnalise] = useState(null);
   const queryClient = useQueryClient();
-  const { contexto, empresaAtual, grupoAtual, empresasDoGrupo = [], filterInContext, createInContext, updateInContext, estaNoGrupo } = useContextoVisual();
+  const { contexto, empresaAtual, grupoAtual, empresasDoGrupo = [], createInContext, updateInContext, estaNoGrupo } = useContextoVisual();
   const { user } = useUser();
   const { isAdmin, hasPermission } = usePermissions();
   const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
@@ -34,29 +36,20 @@ export default function IAGovernancaCompliance() {
   } catch {
     hasValidScope = false;
   }
-  const scopeKey = `${groupId || 'sem-grupo'}|${empresaId || 'sem-empresa'}|${scopeType}`;
+  const scopeKey = JSON.stringify([user?.id ?? null, groupId, scopeType === 'grupo' ? null : empresaId, scopeType]);
   const scope = {
     ...(groupId ? { group_id: groupId } : {}),
     ...(scopeType !== 'grupo' && empresaId ? { empresa_id: empresaId } : {}),
   };
   const podeExecutar = isAdmin() || hasPermission('Sistema', 'Seguranca', 'editar') || hasPermission('Sistema', 'Segurança', 'editar');
-  const normalizeEmpresaIds = (values = []) => (Array.isArray(values) ? values : [])
-    .map((item) => (typeof item === 'string' ? item : item?.empresa_id || item?.id))
-    .filter(Boolean);
-  const usuarioNoEscopo = (usuario) => {
-    const vinculadas = normalizeEmpresaIds(usuario?.empresas_vinculadas);
-    const temMarcadorEscopo = Boolean(usuario?.group_id || usuario?.grupo_id || usuario?.grupo_atual_id || usuario?.empresa_id || usuario?.empresa_atual_id || vinculadas.length);
-    if (!temMarcadorEscopo) return false;
-    if (scopeType === 'grupo') {
-      const empresasIds = empresasDoGrupo.map((empresa) => empresa.id);
-      return usuario.group_id === groupId ||
-        usuario.grupo_id === groupId ||
-        usuario.grupo_atual_id === groupId ||
-        vinculadas.some((id) => empresasIds.includes(id));
-    }
-    return usuario.empresa_id === empresaId ||
-      usuario.empresa_atual_id === empresaId ||
-      vinculadas.includes(empresaId);
+  const podeVer = podeExecutar || hasPermission('Sistema', 'Segurança', 'visualizar')
+    || hasPermission('Sistema', 'Seguranca', 'visualizar');
+  const podeConsultar = podeVer && hasValidScope && !isHttpBackendMode;
+  const escopoRbac = {
+    contexto: scopeType,
+    grupoAtivoId: groupId,
+    empresaAtivaId: scopeType === 'grupo' ? null : empresaId,
+    empresasGrupoIds: empresasDoGrupo.map(empresa => empresa.id),
   };
 
   const auditarIA = async ({ acao, descricao, dadosNovos = null }) => {
@@ -79,33 +72,46 @@ export default function IAGovernancaCompliance() {
     }
   };
 
-  const { data: perfis = [] } = useQuery({
+  const consultaPerfis = useQuery({
     queryKey: ['perfisAcesso', scopeKey],
-    queryFn: () => filterInContext('PerfilAcesso', {}, '-updated_date', 500),
-    enabled: hasValidScope,
+    queryFn: async () => {
+      const rows = await base44.entities.PerfilAcesso.filter({ group_id: groupId }, '-updated_date', 500);
+      if (!Array.isArray(rows) || rows.length >= 500) throw new Error('Consulta de perfis incompleta.');
+      return rows.filter(perfil => perfilNoEscopo({ perfil, ...escopoRbac }));
+    },
+    enabled: podeConsultar,
   });
 
-  const { data: usuarios = [] } = useQuery({
+  const consultaUsuarios = useQuery({
     queryKey: ['usuarios', scopeKey],
     queryFn: async () => {
-      const rows = await filterInContext('User', {}, '-updated_date', 500).catch(async () => {
-        const all = await base44.entities.User.list();
-        return all.filter(usuarioNoEscopo);
-      });
-      return (rows || []).filter(usuarioNoEscopo);
+      const rows = await base44.entities.User.filter({ group_id: groupId }, '-updated_date', 500);
+      if (!Array.isArray(rows) || rows.length >= 500) throw new Error('Consulta de usuários incompleta.');
+      return rows.filter(usuario => usuarioNoEscopo({ usuario, ...escopoRbac }));
     },
-    enabled: hasValidScope,
+    enabled: podeConsultar,
   });
 
-  const { data: logs = [] } = useQuery({
+  const consultaLogs = useQuery({
     queryKey: ['logsIA', 'governanca', scopeKey],
-    queryFn: () => filterInContext('LogsIA', { tipo_ia: 'IA_Governanca' }, '-created_date', 50),
-    enabled: hasValidScope,
+    queryFn: () => readScopedAuditLogs(
+      (...args) => base44.entities.LogsIA.filter(...args),
+      { ...scope, tipo_ia: 'IA_Governanca' },
+      '-created_date', 50,
+    ),
+    enabled: podeConsultar,
   });
+
+  const { data: perfis = [] } = consultaPerfis;
+  const { data: usuarios = [] } = consultaUsuarios;
+  const { data: logs = [] } = consultaLogs;
+  const consultas = [consultaPerfis, consultaUsuarios, consultaLogs];
+  const dadosConfirmados = consultas.every(consulta => consulta.isSuccess);
 
   const analisarGovernancaMutation = useMutation({
     mutationFn: async () => {
       assertIaUiContext({ groupId, empresaId, scopeType });
+      if (!podeConsultar || !dadosConfirmados) throw new Error('Confirme os dados do contexto antes de prosseguir.');
       if (!podeExecutar) {
         await auditarIA({
           acao: 'Bloqueio por permissão',
@@ -123,7 +129,6 @@ export default function IAGovernancaCompliance() {
         contexto_execucao: 'Sistema',
         entidade_relacionada: 'PerfilAcesso',
         acao_sugerida: `Análise SoD: ${sugestao.total_conflitos} conflito(s) sugeridos (sem gravação automática)`,
-        confianca_ia: 95,
         ...scope,
         dados_entrada: { perfis: perfis.length, usuarios: usuarios.length },
         dados_saida: sugestao,
@@ -141,7 +146,7 @@ export default function IAGovernancaCompliance() {
     onSuccess: (sugestao) => {
       setResultadoAnalise(sugestao);
       queryClient.invalidateQueries({ queryKey: ['logsIA', 'governanca', scopeKey] });
-      toast.success(`IA sugeriu ${sugestao.total_conflitos} conflito(s). Confirme para gravar nos perfis.`);
+      toast.success(`A análise por regras sugeriu ${sugestao.total_conflitos} conflito(s). Confirme para gravar nos perfis.`);
     },
     onError: (error) => {
       setAnalisando(false);
@@ -152,6 +157,7 @@ export default function IAGovernancaCompliance() {
   const gravarConflitosMutation = useMutation({
     mutationFn: async () => {
       assertIaUiContext({ groupId, empresaId, scopeType });
+      if (!podeConsultar || !dadosConfirmados) throw new Error('Confirme os dados do contexto antes de prosseguir.');
       if (!podeExecutar) throw new Error('Sem permissão para gravar conflitos SoD.');
       const lista = resultadoAnalise?.sugestoes_perfis || [];
       if (!lista.length) throw new Error('Nenhuma sugestao para gravar.');
@@ -172,7 +178,6 @@ export default function IAGovernancaCompliance() {
           entidade_relacionada: 'PerfilAcesso',
           entidade_id: item.perfil_id,
           acao_sugerida: `Conflitos SoD gravados no perfil "${item.nome_perfil}" após confirmação`,
-          confianca_ia: 95,
           ...scope,
           dados_saida: { conflitos: item.conflitos },
         }));
@@ -191,6 +196,19 @@ export default function IAGovernancaCompliance() {
     },
     onError: (error) => toast.error(error.message || 'Falha ao gravar conflitos.'),
   });
+
+  if (!podeVer) return <p role="status">Acesso restrito ao compliance.</p>;
+  if (!hasValidScope) return <p role="status">Selecione um grupo ou uma empresa vinculada ao grupo.</p>;
+  if (isHttpBackendMode) return <p role="status">A API ainda não disponibiliza os dados deste painel de compliance.</p>;
+  if (consultas.some(consulta => consulta.isError)) return (
+    <div className="space-y-2">
+      <p role="alert">Não foi possível consultar todos os dados de compliance.</p>
+      <Button type="button" variant="outline" onClick={() => void Promise.all(consultas.map(consulta => consulta.refetch()))}>
+        Tentar novamente
+      </Button>
+    </div>
+  );
+  if (!dadosConfirmados) return <p role="status">Carregando dados de compliance…</p>;
 
   const conflitosDetectados = (resultadoAnalise?.total_conflitos
     ?? perfis.reduce((acc, p) => acc + (p.conflitos_sod_detectados?.length || 0), 0));
@@ -398,7 +416,7 @@ export default function IAGovernancaCompliance() {
                 <div className="flex-1">
                   <p className="text-sm font-medium text-slate-900">{log.acao_sugerida}</p>
                   <p className="text-xs text-slate-500 mt-1">
-                    {new Date(log.created_date).toLocaleString('pt-BR')} • Confiança: {log.confianca_ia}%
+                    {new Date(log.created_date).toLocaleString('pt-BR')}
                   </p>
                 </div>
                 <Badge className={`
