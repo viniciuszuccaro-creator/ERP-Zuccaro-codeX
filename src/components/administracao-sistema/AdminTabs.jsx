@@ -8,7 +8,7 @@ import { useContextoVisual } from "@/components/lib/useContextoVisual";
 
 import AdminStatusBar from "@/components/administracao-sistema/AdminStatusBar";
 import ConfiguracoesGeraisIndex from "@/components/administracao-sistema/configuracoes-gerais/ConfiguracoesGeraisIndex";
-import IntegracoesIndex from "@/components/administracao-sistema/IntegracoesIndex";
+import IntegracoesIndex, { getIntegrationTab } from "@/components/administracao-sistema/IntegracoesIndex";
 import AuditoriaLogsIndex from "@/components/administracao-sistema/auditoria-logs/AuditoriaLogsIndex";
 import SegurancaGovernancaIndex from "@/components/administracao-sistema/seguranca-governanca/SegurancaGovernancaIndex";
 import IAOtimizacaoIndex from "@/components/administracao-sistema/IAOtimizacaoIndex";
@@ -89,6 +89,10 @@ export default function AdminTabs({
   const syncTabUrl = useCallback((tab) => {
     try {
       const url = new URL(window.location.href);
+      if (tab === "integracoes" && !getIntegrationTab(url.searchParams.get("integracao"))) {
+        const requestedIntegration = getIntegrationTab(url.searchParams.get("tab"));
+        if (requestedIntegration) url.searchParams.set("integracao", requestedIntegration);
+      }
       url.searchParams.set("tab", tab);
       window.history.replaceState({}, "", url.toString());
     } catch (error) {

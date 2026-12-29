@@ -17,7 +17,7 @@ const TAB_MAP = {
   integracoes: 'integracoes', connectors: 'integracoes', apps: 'integracoes',
   'apps-externos': 'integracoes', integracao: 'integracoes', integração: 'integracoes',
   nfe: 'integracoes', boletos: 'integracoes', whatsapp: 'integracoes', maps: 'integracoes',
-  marketplaces: 'integracoes',
+  marketplaces: 'integracoes', transportadoras: 'integracoes',
   // Acessos
   acessos: 'acessos', usuarios: 'acessos', 'controle-acesso': 'acessos', acesso: 'acessos',
   perfis: 'acessos', rbac: 'acessos', permissoes: 'acessos',
