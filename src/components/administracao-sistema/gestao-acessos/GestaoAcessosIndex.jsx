@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { normalizeEmpresaIds, usuarioNoEscopo } from "@/components/sistema/central-perfis-acesso/rbacScopeUtils";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import usePermissions from "@/components/lib/usePermissions";
@@ -27,7 +27,8 @@ export default function GestaoAcessosIndex() {
   const podeVer = hasPermission('Sistema', ['Controle de Acesso'], 'visualizar');
   const { filterInContext, createInContext, empresaAtual, contextoCanonico, contextoValido: contextoVisualValido, isLoading: carregandoContexto, empresasDoGrupo = [] } = useContextoVisual();
   const { user } = useUser();
-  const { search } = useLocation();
+  const { search, state } = useLocation();
+  const navigate = useNavigate();
   const requestedTab = resolveAccessTab(search);
   const [tab, setTab] = useState(requestedTab);
   React.useLayoutEffect(() => {
@@ -87,7 +88,7 @@ export default function GestaoAcessosIndex() {
     const url = new URL(window.location.href);
     url.searchParams.set("tab", "acessos");
     url.searchParams.set("acesso", next);
-    window.history.replaceState(window.history.state, "", url.toString());
+    navigate({ search: url.search, hash: url.hash }, { replace: true, state, preventScrollReset: true });
     void auditarGestaoAcessos({
       acao: contextoValido ? 'Visualizacao' : 'Alerta contexto incompleto',
       descricao: `Aba visualizada: ${next}`,
