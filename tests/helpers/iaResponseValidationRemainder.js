@@ -350,6 +350,11 @@ export default function VisualizadorProdutos(props) {
       assert.equal(source.split(reviewed).length, 2, 'Exact manual price guard');
       source = source.replace(reviewed, () => historical);
     }
+    const reviewedAiPriceGuard = "      if (itensAtualizados.some(item => !Number.isFinite(item.preco) || item.preco < 0 || !Number.isFinite(item.margem_percentual))) {\n        toast.error('A sugestão gerou preços ou margens inválidos. Revise os custos e percentuais antes de tentar novamente.');\n        return;\n      }\n";
+    if (source.includes(reviewedAiPriceGuard)) {
+      assert.equal(source.split(reviewedAiPriceGuard).length, 2, 'Exact AI price validity guard');
+      source = source.replace(reviewedAiPriceGuard, '');
+    }
     const reviewedMargin = 'const margem = custoBase > 0 ? ((novoPreco - custoBase) / custoBase * 100) : 0;';
     const reviewedAiCalculation = 'const novoPreco = custoBase * (1 + markupSetor / 100);\n        ' + reviewedMargin;
     if (source.includes(reviewedAiCalculation)) {

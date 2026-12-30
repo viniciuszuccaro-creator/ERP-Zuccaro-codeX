@@ -326,6 +326,10 @@ RETORNE:
         };
       });
 
+      if (itensAtualizados.some(item => !Number.isFinite(item.preco) || item.preco < 0 || !Number.isFinite(item.margem_percentual))) {
+        toast.error('A sugestão gerou preços ou margens inválidos. Revise os custos e percentuais antes de tentar novamente.');
+        return;
+      }
       setItensTabela(itensAtualizados);
       toast.success(`✨ IA PriceBrain 3.0: ${resultado.estrategia}`);
       

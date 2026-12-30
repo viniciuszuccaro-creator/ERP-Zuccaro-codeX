@@ -386,3 +386,16 @@ test('recalculation preserves the whole table when any sector has an invalid mar
   const [, items] = allowed.states.find(([name]) => name === 'setItensTabela');
   assert.deepEqual(items.map(item => item.preco), [100, 125]);
 });
+
+test('price discards the entire AI suggestion if a resulting price is negative or nonfinite', async () => {
+  for (const [custo, markup] of [[10, -101], [Number.MAX_VALUE, 100]]) {
+    const e = environment({ ...price(), markup_por_setor: { Invalid: markup } }, { itensTabela: [
+      { produto_id: 'synthetic-product', custo_base: 10, preco: 12, setor_atividade_nome: 'General' },
+      { produto_id: 'synthetic-invalid', custo_base: custo, preco: 45, setor_atividade_nome: 'Invalid' },
+    ] });
+    await bind('price', e.deps)();
+    assert.equal(e.states.some(([name]) => ['setItensTabela', 'setRegraCalculo'].includes(name)), false);
+    assert.deepEqual(e.states.at(-1), ['setCalculando', false]);
+    assert.match(e.notices.at(-1), /preços ou margens inválidos/);
+  }
+});
