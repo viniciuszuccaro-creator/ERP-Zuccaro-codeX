@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { FilePickerButton } from '@/components/ui/file-picker-button';
 import { base44 } from '@/api/base44Client';
 import { validarPosicoesCorteDobraIA } from '@/components/lib/iaResponsePolicy';
 import { useQuery } from '@tanstack/react-query';
@@ -250,31 +251,20 @@ Retorne APENAS posições claramente identificadas.`,
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <input
-              type="file"
-              accept=".pdf,.dwg,.dxf"
-              onChange={handleUploadIA}
-              className="hidden"
-              id="upload-ia"
-              disabled={processandoIA}
-            />
-            <label htmlFor="upload-ia">
-              <Button asChild className="w-full bg-purple-600 hover:bg-purple-700" disabled={processandoIA}>
-                <span>
-                  {processandoIA ? (
-                    <>
-                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2" />
-                      Processando IA...
-                    </>
-                  ) : (
-                    <>
-                      <Upload className="w-4 h-4 mr-2" />
-                      Selecionar Arquivo (IA Automática)
-                    </>
-                  )}
-                </span>
-              </Button>
-            </label>
+            <FilePickerButton accept=".pdf,.dwg,.dxf" onChange={handleUploadIA}
+              disabled={processandoIA} className="w-full bg-purple-600 hover:bg-purple-700">
+              {processandoIA ? (
+                <>
+                  <span className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2" aria-hidden />
+                  Processando IA...
+                </>
+              ) : (
+                <>
+                  <Upload className="w-4 h-4 mr-2" aria-hidden />
+                  Selecionar Arquivo (IA Automática)
+                </>
+              )}
+            </FilePickerButton>
             <p className="text-xs text-purple-700 mt-2 text-center">
               A IA extrairá automaticamente posições + etapas da obra
             </p>

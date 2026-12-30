@@ -1,3 +1,4 @@
+import {filePickerConsumerRemainder} from './helpers/filePickerConsumerRemainder.js';
 import {cnabPresentationHunks} from './helpers/cnabPresentationHunks.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -192,7 +193,7 @@ const reviewedPresentation = new Map([
 ]);
 
 for(const file of Object.keys(hashes))test(`${file}: whole stage61 source retained outside exact command/audit hunks`,()=>{
- let source=read(file);
+ let source=filePickerConsumerRemainder(file,read(file));
  for (const [current, previous] of reviewedPresentation.get(file)) {
   assert.equal(source.split(current).length, 2, current);
   source = source.replace(current, () => previous);

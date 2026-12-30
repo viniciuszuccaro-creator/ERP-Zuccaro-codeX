@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { FilePickerButton } from '@/components/ui/file-picker-button';
 import { base44 } from '@/api/base44Client';
 import { useMutation, useQueryClient, useQuery } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -584,31 +585,20 @@ export default function ImportarXMLNFe({ empresaId }) {
               Envie o XML da Nota Fiscal de Entrada para processar automaticamente
             </p>
             
-            <input
-              type="file"
-              accept=".xml"
-              onChange={handleFileUpload}
-              className="hidden"
-              id="xml-upload"
-              disabled={processando || !contextoValido || !canImportarXML}
-            />
-            <label htmlFor="xml-upload">
-              <Button asChild disabled={processando || !contextoValido || !canImportarXML} className="bg-blue-600 hover:bg-blue-700">
-                <span>
-                  {processando ? (
-                    <>
-                      <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2" />
-                      Processando XML...
-                    </>
-                  ) : (
-                    <>
-                      <FileText className="w-4 h-4 mr-2" />
-                      Selecionar Arquivo XML
-                    </>
-                  )}
-                </span>
-              </Button>
-            </label>
+            <FilePickerButton accept=".xml" onChange={handleFileUpload}
+              disabled={processando || !contextoValido || !canImportarXML} className="bg-blue-600 hover:bg-blue-700">
+              {processando ? (
+                <>
+                  <span className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2" aria-hidden />
+                  Processando XML...
+                </>
+              ) : (
+                <>
+                  <FileText className="w-4 h-4 mr-2" aria-hidden />
+                  Selecionar Arquivo XML
+                </>
+              )}
+            </FilePickerButton>
 
             {arquivo && (
               <p className="text-xs text-blue-600 mt-3">

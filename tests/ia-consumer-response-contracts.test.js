@@ -1,3 +1,4 @@
+import {filePickerConsumerRemainder} from './helpers/filePickerConsumerRemainder.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -234,7 +235,7 @@ for (const [key, [,hash]] of Object.entries(entries)) test(`${key}: only exact v
     assert.equal(source.split(current).length, 2, current);
     source = source.replace(current, () => previous);
   }
-  source = iaResponseValidationRemainder(file(key), source);
+  source = iaResponseValidationRemainder(file(key), filePickerConsumerRemainder(file(key), source));
   const output = ts.transpileModule(source, {compilerOptions: {target: ts.ScriptTarget.ES2022,module: ts.ModuleKind.ESNext,jsx: ts.JsxEmit.React,removeComments: true}}).outputText;
   assert.equal(crypto.createHash('sha256').update(output).digest('hex'), hash);
 });
