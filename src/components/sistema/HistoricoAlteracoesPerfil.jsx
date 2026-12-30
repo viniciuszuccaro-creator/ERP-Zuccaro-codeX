@@ -26,11 +26,19 @@ export default function HistoricoAlteracoesPerfil({ perfilId }) {
   const { data = [], isPending, isError } = useQuery({
     queryKey: ['auditoria-perfil', perfilId, user?.id, groupId, empresaId, scopeType],
     queryFn: async () => {
-      const logs = await filterInContext('AuditLog', {}, '-created_date', 200);
+      const entityFields = ['entity_type', 'entidade', 'entity_name'];
+      const profileFields = ['entity_id', 'entidade_id', 'registro_id'];
+      const criteria = {
+        $and: [
+          { $or: entityFields.map((field) => ({ [field]: 'PerfilAcesso' })) },
+          { $or: profileFields.map((field) => ({ [field]: perfilId })) },
+        ],
+      };
+      const logs = await filterInContext('AuditLog', criteria, '-created_date', 50);
       return (Array.isArray(logs) ? logs : []).filter((log) => (
-        (log.entity_type === 'PerfilAcesso' || log.entidade === 'PerfilAcesso' || log.entity_name === 'PerfilAcesso') &&
-        (log.entity_id === perfilId || log.entidade_id === perfilId || log.registro_id === perfilId)
-      )).slice(0, 50);
+        entityFields.some((field) => log[field] === 'PerfilAcesso') &&
+        profileFields.some((field) => log[field] === perfilId)
+      ));
     },
     enabled: canRead
   });

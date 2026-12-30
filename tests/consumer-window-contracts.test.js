@@ -411,3 +411,24 @@ test('profile history scopes cached audit details and hides them when permission
  assert.match(JSON.stringify(normalized(allowed.component({ perfilId: 'p' }))), /Detalhe de auditoria em cache/);
  assert.deepEqual(allowed.queries[0].queryKey, ['auditoria-perfil', 'p', 'synthetic-user', 'g', 'e', 'empresa']);
 });
+
+test('profile history queries matching profile events before limiting results', async () => {
+ const file = 'src/components/sistema/HistoricoAlteracoesPerfil.jsx';
+ const matching = { id: 'ok', entidade: 'PerfilAcesso', registro_id: 'profile' };
+ const view = componentHarness(file, {
+  contextoValido: true,
+  contextoCanonico: { groupId: 'g', empresaId: 'e', scopeType: 'empresa' },
+  filterInContext: async (entity, criteria, sort, limit) => {
+   assert.equal(entity, 'AuditLog');
+   assert.equal(sort, '-created_date');
+   assert.equal(limit, 50);
+   assert.deepEqual(criteria, { $and: [
+    { $or: [{ entity_type: 'PerfilAcesso' }, { entidade: 'PerfilAcesso' }, { entity_name: 'PerfilAcesso' }] },
+    { $or: [{ entity_id: 'profile' }, { entidade_id: 'profile' }, { registro_id: 'profile' }] },
+   ] });
+   return [matching, { ...matching, registro_id: 'other' }, { ...matching, entidade: 'User' }];
+  },
+ }, false, () => true);
+ view.component({ perfilId: 'profile' });
+ assert.deepEqual(await view.queries[0].queryFn(), [matching]);
+});
