@@ -16,7 +16,9 @@ import {
   resolvePortalClienteVinculado,
   sanitizePortalClienteId,
   calcularSaldoPortal,
+  filtrarTitulosPortal,
 } from "@/components/lib/portalClientePolicy";
+import { portalOrdersScope, selectPortalScopeRows } from "./portalOrdersScope";
 import BoletosList from "@/components/portal/BoletosList";
 
 function PortalSessionScreen({ session }) {
@@ -100,13 +102,17 @@ export default function DashboardCliente({ clienteId: propClienteId, adminMode =
     enabled: !!cliente
   });
 
-  const { data: contasReceber = [] } = useQuery({
-    queryKey: ['minhas-contas', cliente?.id],
-    queryFn: () => base44.entities.ContaReceber.filter({ 
-      cliente_id: cliente?.id 
-    }, '-data_vencimento', 50),
-    enabled: !!cliente
+  const escopoContas = portalOrdersScope(cliente, user?.id);
+  const { data: contasReceber = [], isPending: contasPendentes, isError: erroContas } = useQuery({
+    queryKey: ['minhas-contas', cliente?.id, user?.id, escopoContas],
+    queryFn: async () => {
+      if (!escopoContas) return [];
+      const rows = await base44.entities.ContaReceber.filter(escopoContas, '-data_vencimento', 100);
+      return filtrarTitulosPortal(selectPortalScopeRows(rows, escopoContas), escopoContas.cliente_id);
+    },
+    enabled: !!escopoContas,
   });
+  const saldoDisponivel = !!escopoContas && !contasPendentes && !erroContas;
 
 
   const { data: chamados = [] } = useQuery({
@@ -180,11 +186,19 @@ export default function DashboardCliente({ clienteId: propClienteId, adminMode =
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-slate-600">Contas Abertas</p>
-                <p className="text-3xl font-bold text-orange-600">{saldoPortal.quantidade}</p>
-                <p className="text-xs text-slate-500 mt-1">
-                  R$ {saldoPortal.aberto.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
-                  {saldoPortal.atrasado > 0 ? ` • atrasado R$ ${saldoPortal.atrasado.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}` : ''}
-                </p>
+                {saldoDisponivel ? (
+                  <>
+                    <p className="text-3xl font-bold text-orange-600">{saldoPortal.quantidade}</p>
+                    <p className="text-xs text-slate-500 mt-1">
+                      R$ {saldoPortal.aberto.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}
+                      {saldoPortal.atrasado > 0 ? ` • atrasado R$ ${saldoPortal.atrasado.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}` : ''}
+                    </p>
+                  </>
+                ) : (
+                  <p role="status" className="text-xs text-slate-500 mt-1">
+                    {escopoContas && contasPendentes ? 'Carregando saldo…' : 'Saldo indisponível'}
+                  </p>
+                )}
               </div>
               <DollarSign className="w-10 h-10 text-orange-200" />
             </div>
@@ -204,7 +218,7 @@ export default function DashboardCliente({ clienteId: propClienteId, adminMode =
         </Card>
       </div>
 
-      {contasAtrasadas.length > 0 && (
+      {saldoDisponivel && contasAtrasadas.length > 0 && (
         <Alert className="border-red-300 bg-red-50">
           <AlertCircle className="w-5 h-5 text-red-600" />
           <AlertDescription>

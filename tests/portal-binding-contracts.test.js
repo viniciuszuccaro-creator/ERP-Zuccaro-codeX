@@ -4,11 +4,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import ts from 'typescript';
 import {resolvePortalClienteId,resolvePortalClienteVinculado,assertPortalClienteScope,resolvePortalSessionState,applyPortalReadScope} from '../src/components/lib/portalClientePolicy.js';
-import {consolidation82Hunks,consolidation82Remainder} from './helpers/consolidation82Remainder.js';
+import {consolidation82Hunks,consolidation82Remainder,restoreDashboardFinanceSource} from './helpers/consolidation82Remainder.js';
 import {consolidation83Hunks} from './helpers/consolidation83Remainder.js';
 import {consolidation84Hunks} from './helpers/consolidation84Remainder.js';
 import {filtrarTitulosPortal} from '../src/components/lib/portalClientePolicy.js';
-import {selectPortalScopeRows} from '../src/components/portal/portalOrdersScope.js';
+import {portalOrdersScope,selectPortalScopeRows} from '../src/components/portal/portalOrdersScope.js';
 import {applyLocalEntityUpdateTransitions} from '../src/api/localEntityUpdateTransitions.js';
 
 const user={id:'synthetic-user'},client={id:'synthetic-client',portal_usuario_id:user.id};
@@ -40,6 +40,7 @@ for(const file of Object.keys(consolidation82Hunks))test(file+': complete prior 
  }
  consolidation82Remainder(file,source);
  assert.throws(()=>consolidation82Remainder(file,source+'\n// unrelated'));
+ source=restoreDashboardFinanceSource(file,source);
  for(const [historical] of consolidation82Hunks[file].hunks){const after=[historical,...(consolidation83Hunks[file]?.hunks||[]).map(h=>h[0]),...(consolidation84Hunks[file]?.hunks||[]).map(h=>h[0])].find(h=>source.includes(h));assert.ok(after);assert.throws(()=>consolidation82Remainder(file,source.replace(after,'')));assert.throws(()=>consolidation82Remainder(file,source+after));}
 });
 test('unique binding preserves canonical ID; absence remains absence for internal callers',()=>{
@@ -136,4 +137,29 @@ test('document queries require the linked company and reject records outside the
     const otherCompany = { ...deps, escopoDocumentos: { ...scope, empresa_id: 'company-two' } };
     assert.notDeepEqual(bind(query.queryKey, deps), bind(query.queryKey, otherCompany));
   }
+});
+
+test('Dashboard finance query keeps bank titles and its cache within the linked company', async () => {
+ const query = queries(files[1]).find(option => option.queryKey.includes("'minhas-contas'"));
+ const keys = [];
+ const seen = [];
+ for (const company of ['EMP01', 'EMP03', null]) {
+  const cliente = { id: 'shared-customer', group_id: 'group', empresa_id: company };
+  const user = { id: 'dashboard-user' };
+  const escopoContas = portalOrdersScope(cliente, user.id);
+  const base44 = { entities: { ContaReceber: { filter: async scope => {
+   seen.push(scope);
+   return [
+    { ...scope, id: 'visible', visivel_no_portal: true },
+    { ...scope, id: 'foreign', visivel_no_portal: true, empresa_id: 'unscoped' },
+    { ...scope, id: 'hidden', visivel_no_portal: false },
+   ];
+  } } } };
+  keys.push(bind(query.queryKey, { cliente, user, escopoContas }));
+  assert.equal(bind(query.enabled, { escopoContas }), Boolean(company));
+  const result = await bind(query.queryFn, { escopoContas, base44, selectPortalScopeRows, filtrarTitulosPortal })();
+  assert.deepEqual(result.map(row => row.id), company ? ['visible'] : []);
+ }
+ assert.notDeepEqual(keys[0], keys[1]);
+ assert.deepEqual(seen.map(scope => scope.empresa_id), ['EMP01', 'EMP03']);
 });

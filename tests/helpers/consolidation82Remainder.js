@@ -205,7 +205,40 @@ export function restorePortalOrdersSource(file, text) {
  return text;
 }
 
+const dashboardFinanceEdits = [
+  [
+    "  calcularSaldoPortal,\n  filtrarTitulosPortal,\n} from \"@/components/lib/portalClientePolicy\";\nimport { portalOrdersScope, selectPortalScopeRows } from \"./portalOrdersScope\";\nimport BoletosList from \"@/components/portal/BoletosList\";",
+    "  calcularSaldoPortal,\n} from \"@/components/lib/portalClientePolicy\";\nimport BoletosList from \"@/components/portal/BoletosList\";"
+  ],
+  [
+    "\n  const escopoContas = portalOrdersScope(cliente, user?.id);\n  const { data: contasReceber = [], isPending: contasPendentes, isError: erroContas } = useQuery({\n    queryKey: ['minhas-contas', cliente?.id, user?.id, escopoContas],\n    queryFn: async () => {\n      if (!escopoContas) return [];\n      const rows = await base44.entities.ContaReceber.filter(escopoContas, '-data_vencimento', 100);\n      return filtrarTitulosPortal(selectPortalScopeRows(rows, escopoContas), escopoContas.cliente_id);\n    },\n    enabled: !!escopoContas,\n  });\n  const saldoDisponivel = !!escopoContas && !contasPendentes && !erroContas;\n",
+    "\n  const { data: contasReceber = [] } = useQuery({\n    queryKey: ['minhas-contas', cliente?.id],\n    queryFn: () => base44.entities.ContaReceber.filter({ \n      cliente_id: cliente?.id \n    }, '-data_vencimento', 50),\n    enabled: !!cliente\n  });\n"
+  ],
+  [
+    "                <p className=\"text-sm text-slate-600\">Contas Abertas</p>\n                {saldoDisponivel ? (\n                  <>\n                    <p className=\"text-3xl font-bold text-orange-600\">{saldoPortal.quantidade}</p>\n                    <p className=\"text-xs text-slate-500 mt-1\">\n                      R$ {saldoPortal.aberto.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}\n                      {saldoPortal.atrasado > 0 ? ` • atrasado R$ ${saldoPortal.atrasado.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}` : ''}\n                    </p>\n                  </>\n                ) : (\n                  <p role=\"status\" className=\"text-xs text-slate-500 mt-1\">\n                    {escopoContas && contasPendentes ? 'Carregando saldo…' : 'Saldo indisponível'}\n                  </p>\n                )}\n              </div>",
+    "                <p className=\"text-sm text-slate-600\">Contas Abertas</p>\n                <p className=\"text-3xl font-bold text-orange-600\">{saldoPortal.quantidade}</p>\n                <p className=\"text-xs text-slate-500 mt-1\">\n                  R$ {saldoPortal.aberto.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}\n                  {saldoPortal.atrasado > 0 ? ` • atrasado R$ ${saldoPortal.atrasado.toLocaleString('pt-BR', { minimumFractionDigits: 2 })}` : ''}\n                </p>\n              </div>"
+  ],
+  [
+    "\n      {saldoDisponivel && contasAtrasadas.length > 0 && (\n        <Alert className=\"border-red-300 bg-red-50\">\n",
+    "\n      {contasAtrasadas.length > 0 && (\n        <Alert className=\"border-red-300 bg-red-50\">\n"
+  ]
+];
+
+export function restoreDashboardFinanceSource(file, text) {
+ if (file === 'src/components/portal/DashboardCliente.jsx' && text.includes('const escopoContas')) {
+   const eol = text.includes('\r\n') ? '\r\n' : '\n';
+   for (const [after, before] of dashboardFinanceEdits) {
+     const reviewed = after.replace(/\n/g, eol);
+     assert.equal(text.split(reviewed).length, 2, 'Exact Dashboard finance scope change');
+     text = text.replace(reviewed, () => before.replace(/\n/g, eol));
+   }
+ }
+
+ return text;
+}
+
 export function consolidation82Remainder(file,text,verify=true){
+ text = restoreDashboardFinanceSource(file, text);
  if (file === 'src/pages/PortalCliente.jsx' && text.includes('<DocumentosCliente clienteId={cliente.id} />')) {
    const reviewed = '<DocumentosCliente clienteId={cliente.id} />';
    assert.equal(text.split(reviewed).length, 2, 'Exact linked Portal documents entry');
