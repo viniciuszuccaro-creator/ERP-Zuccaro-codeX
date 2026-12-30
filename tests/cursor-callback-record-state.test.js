@@ -1,4 +1,3 @@
-import {integrationConfigScopeRemainder} from './helpers/integrationConfigScopeRemainder.js';
 import {empresaFormPresentationRemainder} from './helpers/empresaFormPresentationRemainder.js';
 import { organizacionalSourceForPath } from './helpers/organizacionalRemainder.js';
 const readOrganizacionalSource = (file, ...args) => organizacionalSourceForPath(file, fs.readFileSync(file, ...args));
@@ -168,7 +167,7 @@ const reviewedFormPresentation = {
 for (const name of names) test(`${name}: unchanged save, permission, fields and defaults; scoped reopen identity`, () => {
   const file = `src/components/cadastros/${name}Form.jsx`;
   // #353: CodigoField autorizado em RotaPadrao/TabelaPreco — remainder restaura pin e36231b3.
-  let source = integrationConfigScopeRemainder(file, fs.readFileSync(file, 'utf8'));
+  let source = fs.readFileSync(file, 'utf8');
   for (const [current, previous] of reviewedFormPresentation[name] || []) {
     assert.equal(source.split(current).length, 2, current);
     source = source.replace(current, () => previous);

@@ -1,4 +1,3 @@
-import {integrationConfigScopeRemainder} from './helpers/integrationConfigScopeRemainder.js';
 import { clienteConferenciaRemainder } from './helpers/consolidation81Remainder.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -301,7 +300,7 @@ test('remaining ID-only additions retain every existing handler context permissi
   for (const name of forms) {
     assert.equal(Object.hasOwn(MASTER_CODE_SPECS, name), false, `Master code contract must not be hidden: ${name}`);
     const path = `src/components/cadastros/${name}Form.jsx`;
-    let source = integrationConfigScopeRemainder(path, readFileSync(path, "utf8").replace(/\r\n/g, "\n"));
+    let source = readFileSync(path, "utf8").replace(/\r\n/g, "\n");
     for (const [current, previous] of reviewedIdFormPresentation[name]) {
       assert.equal(source.split(current).length, 2, current);
       source = source.replace(current, () => previous);

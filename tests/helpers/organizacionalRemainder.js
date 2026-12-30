@@ -1,3 +1,4 @@
+import { integrationConfigScopeRemainder } from './integrationConfigScopeRemainder.js';
 import { cadastroKpiRemainder } from './cadastroKpiRemainder.js';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
@@ -945,6 +946,11 @@ export function organizacionalSourceForPath(file, source) {
    assert.equal(source.split(reviewed).length, 2);
    source = source.replace(reviewed, `const podeEditarCodigoLegado = isAdmin() || ${expression}`);
   }
+ }
+ if (source.includes('useIntegrationConfigScope')) {
+  const integrationForm = ['ConfiguracaoBoletosForm.jsx', 'ConfiguracaoWhatsAppForm.jsx']
+    .find(form => name.endsWith('/' + form));
+  if (integrationForm) source = integrationConfigScopeRemainder('src/components/cadastros/' + integrationForm, source);
  }
  if (key === 'server/src/repositories/postgresClienteRepository.ts') source = clienteEmpresaPatchRemainder(source);
  return key?organizacionalRemainder(key,source):source;
