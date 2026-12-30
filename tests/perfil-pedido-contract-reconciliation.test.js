@@ -166,3 +166,19 @@ test('segregação de funções acompanha as permissões atuais e libera após r
   assert.equal(avaliar(permissoes).length, 0);
   assert.equal(avaliar(undefined).length, 0);
 });
+
+test('Gestão de Acessos exige leitura e a ação explícita para administrar perfis', () => {
+  const vars = variables(parse('src/components/sistema/GerenciamentoAcessosCompleto.jsx'));
+  for (const [flag, action] of [
+    ['podeCriarPerfil', 'criar'],
+    ['podeEditarPerfil', 'editar'],
+    ['podeExcluirPerfil', 'excluir'],
+  ]) {
+    const expression = vars.get(flag).getText();
+    const hasPermission = (module, section, requested) =>
+      module === 'Sistema' && section[0] === 'Controle de Acesso' && requested === action;
+    assert.equal(evaluate(expression, { podeVisualizarAcessos: true, hasPermission }), true);
+    assert.equal(evaluate(expression, { podeVisualizarAcessos: false, hasPermission }), false);
+    assert.equal(evaluate(expression, { podeVisualizarAcessos: true, hasPermission: () => false }), false);
+  }
+});

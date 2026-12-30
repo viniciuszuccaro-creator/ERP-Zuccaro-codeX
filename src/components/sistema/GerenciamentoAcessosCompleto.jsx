@@ -354,18 +354,17 @@ export default function GerenciamentoAcessosCompleto() {
   const [perfilHistorico, setPerfilHistorico] = useState(null);
 
   const queryClient = useQueryClient();
-  const { contexto, empresaAtual, grupoAtual, empresasDoGrupo = [], estaNoGrupo, filterInContext, createInContext, updateInContext, deleteInContext } = useContextoVisual();
-  const { hasPermission, isAdmin, user } = usePermissions();
-  const podeCriarPerfil = isAdmin() || hasPermission('Sistema', ['Controle de Acesso'], 'criar');
-  const podeEditarPerfil = isAdmin() || hasPermission('Sistema', ['Controle de Acesso'], 'editar');
-  const podeExcluirPerfil = isAdmin() || hasPermission('Sistema', ['Controle de Acesso'], 'excluir');
-
-  const empresaAtivaId = contexto === 'empresa' ? empresaAtual?.id : null;
-  const grupoAtivoId = contexto === 'grupo'
-    ? grupoAtual?.id
-    : (empresaAtual?.group_id || empresaAtual?.grupo_id || grupoAtual?.id);
-  const contextoValido = Boolean(user?.id && grupoAtivoId
-    && (contexto === 'grupo' || (contexto === 'empresa' && empresaAtivaId)));
+  const {
+    contextoCanonico, contextoValido: contextoVisualValido, isLoading: carregandoContexto,
+    empresaAtual, empresasDoGrupo = [], filterInContext, createInContext, updateInContext, deleteInContext,
+  } = useContextoVisual();
+  const { hasPermission, isLoading: carregandoPermissoes, user } = usePermissions();
+  const { scopeType: contexto, empresaId: empresaAtivaId, groupId: grupoAtivoId } = contextoCanonico;
+  const podeVisualizarAcessos = !carregandoPermissoes && hasPermission('Sistema', ['Controle de Acesso'], 'visualizar');
+  const podeCriarPerfil = podeVisualizarAcessos && hasPermission('Sistema', ['Controle de Acesso'], 'criar');
+  const podeEditarPerfil = podeVisualizarAcessos && hasPermission('Sistema', ['Controle de Acesso'], 'editar');
+  const podeExcluirPerfil = podeVisualizarAcessos && hasPermission('Sistema', ['Controle de Acesso'], 'excluir');
+  const contextoValido = contextoVisualValido && !carregandoContexto && !carregandoPermissoes && Boolean(user?.id);
   const scopeKey = (contexto === 'grupo' ? grupoAtivoId : empresaAtivaId) || 'sem-contexto';
   const perfilContextKey = JSON.stringify([user?.id, contexto, grupoAtivoId, empresaAtivaId]);
   const perfilDialogOpen = contextoValido && perfilDialogContext === perfilContextKey;
@@ -449,7 +448,7 @@ export default function GerenciamentoAcessosCompleto() {
   const { data: perfis = [], isLoading: loadingPerfis } = useQuery({
     queryKey: ['perfis-acesso', scopeKey, perfilContextKey],
     queryFn: () => filterInContext('PerfilAcesso', {}, '-updated_date', 500),
-    enabled: contextoValido,
+    enabled: contextoValido && podeVisualizarAcessos,
   });
 
   const { data: usuarios = [], isLoading: loadingUsuarios } = useQuery({
@@ -458,19 +457,19 @@ export default function GerenciamentoAcessosCompleto() {
       const rows = await filterInContext('User', {}, 'full_name', 500);
       return rows.filter(usuarioNoEscopo);
     },
-    enabled: contextoValido,
+    enabled: contextoValido && podeVisualizarAcessos,
   });
 
   const { data: empresas = [] } = useQuery({
     queryKey: ['empresas-acesso', scopeKey, perfilContextKey],
     queryFn: () => filterInContext('Empresa', {}, 'nome_fantasia', 500),
-    enabled: contextoValido,
+    enabled: contextoValido && podeVisualizarAcessos,
   });
 
   const { data: permissoesEmpresa = [], isLoading: carregandoPermissoesEmpresa, isError: erroPermissoesEmpresa } = useQuery({
     queryKey: ['permissoes-empresa', scopeKey, perfilContextKey],
     queryFn: () => filterInContext('PermissaoEmpresaModulo', {}, '-updated_date', 500),
-    enabled: contextoValido,
+    enabled: contextoValido && podeVisualizarAcessos,
   });
 
   const chaveConcessao = (regra) => JSON.stringify([
@@ -487,7 +486,7 @@ export default function GerenciamentoAcessosCompleto() {
   const { data: auditoriaAcessos = [] } = useQuery({
     queryKey: ['auditoria-acessos', scopeKey, perfilContextKey],
     queryFn: () => filterInContext('AuditoriaAcesso', {}, '-created_date', 100),
-    enabled: contextoValido,
+    enabled: contextoValido && podeVisualizarAcessos,
   });
 
   // Estado do formulário de perfil
@@ -1038,6 +1037,9 @@ Forneça recomendações práticas de segurança.`,
     });
     return total;
   };
+
+  if (carregandoContexto || carregandoPermissoes) return <p role="status">Carregando contexto de acesso…</p>;
+  if (!podeVisualizarAcessos) return <p role="status">Seu perfil não pode visualizar a Gestão de Acessos.</p>;
 
   return (
     <div className="w-full h-full space-y-6">
