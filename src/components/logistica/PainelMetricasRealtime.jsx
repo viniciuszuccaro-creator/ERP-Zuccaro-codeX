@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -17,13 +17,10 @@ import {
  * Escopo por grupo/empresa; meta derivada do dia (fail-closed sem contexto).
  */
 export default function PainelMetricasRealtime({ windowMode = false }) {
-  const [ultimaAtualizacao, setUltimaAtualizacao] = useState(new Date());
-  const { empresaAtual, grupoAtual, estaNoGrupo, filterInContext } = useContextoVisual();
-  const { hasPermission, user } = usePermissions();
-  const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
-  const empresaId = empresaAtual?.id || null;
-  const scopeType = estaNoGrupo ? "grupo" : "empresa";
-  const contextoValido = Boolean(groupId && (scopeType === "grupo" || empresaId));
+  const { contextoCanonico, contextoValido: contextoVisualValido, isLoading: carregandoContexto, filterInContext } = useContextoVisual();
+  const { hasPermission, user, isLoading: carregandoPermissoes } = usePermissions();
+  const { groupId, empresaId, scopeType } = contextoCanonico;
+  const contextoValido = contextoVisualValido && !carregandoContexto && !carregandoPermissoes && Boolean(user?.id);
   const canView =
     hasPermission("Dashboard", null, "visualizar") ||
     hasPermission("Dashboard", null, "ver") ||
@@ -33,36 +30,27 @@ export default function PainelMetricasRealtime({ windowMode = false }) {
     hasPermission("Logística", null, "ver");
   const contextKey = buildDashboardQueryKey({
     prefix: "painel-metricas",
-    userId: user?.id || user?.email,
+    userId: user?.id,
     groupId,
     empresaId,
     scopeType,
   });
 
-  const { data: pedidos = [], refetch: refetchPedidos } = useQuery({
+  const { data: pedidos = [], dataUpdatedAt: pedidosAtualizadosEm, isPending: pedidosCarregando, isError: erroPedidos } = useQuery({
     queryKey: ["painel-metricas-pedidos", ...contextKey],
     queryFn: () => filterInContext("Pedido", {}, "-created_date", DASHBOARD_REALTIME_LIMIT),
     refetchInterval: 30000,
     enabled: contextoValido && canView,
   });
 
-  const { data: entregas = [], refetch: refetchEntregas } = useQuery({
+  const { data: entregas = [], dataUpdatedAt: entregasAtualizadasEm, isPending: entregasCarregando, isError: erroEntregas } = useQuery({
     queryKey: ["painel-metricas-entregas", ...contextKey],
     queryFn: () => filterInContext("Entrega", {}, "-created_date", DASHBOARD_REALTIME_LIMIT),
     refetchInterval: 30000,
     enabled: contextoValido && canView,
   });
 
-  useEffect(() => {
-    if (!contextoValido || !canView) return undefined;
-    const interval = setInterval(() => {
-      setUltimaAtualizacao(new Date());
-      refetchPedidos();
-      refetchEntregas();
-    }, 30000);
-
-    return () => clearInterval(interval);
-  }, [contextoValido, canView, refetchPedidos, refetchEntregas]);
+  const ultimaAtualizacao = new Date(Math.min(pedidosAtualizadosEm, entregasAtualizadasEm));
 
   const metricasHoje = useMemo(() => {
     const empty = {
@@ -107,6 +95,8 @@ export default function PainelMetricasRealtime({ windowMode = false }) {
 
   const containerClass = windowMode ? "w-full h-full flex flex-col overflow-auto" : "space-y-6";
 
+  if (carregandoContexto || carregandoPermissoes) return <p role="status">Carregando contexto da logística…</p>;
+
   if (!contextoValido) {
     return (
       <div className={containerClass}>
@@ -126,6 +116,9 @@ export default function PainelMetricasRealtime({ windowMode = false }) {
       </div>
     );
   }
+
+  if (erroPedidos || erroEntregas) return <p role="alert">Não foi possível atualizar as métricas logísticas.</p>;
+  if (pedidosCarregando || entregasCarregando) return <p role="status">Carregando métricas logísticas…</p>;
 
   return (
     <div className={containerClass}>
