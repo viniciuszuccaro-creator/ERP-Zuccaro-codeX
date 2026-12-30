@@ -16,20 +16,19 @@ import usePermissions from "@/components/lib/usePermissions";
 import { toast } from "sonner";
 
 export default function UsuariosTab() {
-  const { contexto, filterInContext, createInContext, empresaAtual, grupoAtual, empresasDoGrupo = [] } = useContextoVisual();
+  const { contextoCanonico, contextoValido: contextoVisualValido, isLoading: carregandoContexto, filterInContext, createInContext, empresaAtual, empresasDoGrupo = [] } = useContextoVisual();
   const { user } = useUser();
   const { hasPermission, isLoading: permissionsLoading } = usePermissions();
   const podeConvidar = !permissionsLoading && hasPermission("Sistema", "Controle de Acesso", "criar");
   const podeEditarUsuarios = !permissionsLoading && hasPermission("Sistema", "Controle de Acesso", "editar");
   const qc = useQueryClient();
   const [search, setSearch] = useState("");
-  const [selectedUserId, setSelectedUserId] = useState(null);
+  const [selecaoUsuario, setSelecaoUsuario] = useState(null);
   const [roleFilter, setRoleFilter] = useState("todos");
-  const grupoAtivoId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
-  const contextoValido = contexto === "grupo"
-    ? Boolean(grupoAtivoId)
-    : Boolean(grupoAtivoId && empresaAtual?.id);
-  const scopeKey = JSON.stringify([user?.id, contexto, grupoAtivoId, empresaAtual?.id]);
+  const { scopeType: contexto, groupId: grupoAtivoId, empresaId } = contextoCanonico;
+  const contextoValido = contextoVisualValido && !carregandoContexto && !permissionsLoading && Boolean(user?.id);
+  const scopeKey = JSON.stringify([user?.id, contexto, grupoAtivoId, empresaId]);
+  if (selecaoUsuario && selecaoUsuario.scopeKey !== scopeKey) setSelecaoUsuario(null);
   const sanitizeEmail = (value) => String(value || "")
     .replace(/[<>"'`;\\]/g, "")
     .replace(/\s+/g, "")
@@ -97,7 +96,9 @@ export default function UsuariosTab() {
     enabled: contextoValido,
   });
 
-  const selectedUser = usuarios.find((usuario) => usuario.id === selectedUserId);
+  const selectedUser = selecaoUsuario?.scopeKey === scopeKey
+    ? usuarios.find((usuario) => usuario.id === selecaoUsuario.id)
+    : null;
 
   const { data: perfis = [] } = useQuery({
     queryKey: ["perfis-acesso-tab", scopeKey],
@@ -250,7 +251,7 @@ export default function UsuariosTab() {
                     )}
                   </div>
                 </div>
-                <Button size="sm" variant="outline" className="min-h-11 min-w-11" disabled={!contextoValido || !podeEditarUsuarios} onClick={() => setSelectedUserId(u.id)} data-action="RBAC.Usuario.configurar" data-permission="Sistema.Controle de Acesso.editar" data-context-required="group-or-company" data-sensitive="true">
+                <Button size="sm" variant="outline" className="min-h-11 min-w-11" disabled={!contextoValido || !podeEditarUsuarios} onClick={() => setSelecaoUsuario({ id: u.id, scopeKey })} data-action="RBAC.Usuario.configurar" data-permission="Sistema.Controle de Acesso.editar" data-context-required="group-or-company" data-sensitive="true">
                   Configurar
                 </Button>
               </CardContent>
@@ -260,7 +261,7 @@ export default function UsuariosTab() {
       )}
 
       {contextoValido && podeEditarUsuarios && typeof selectedUser?.id === "string" && (
-        <Dialog open={!!selectedUser} onOpenChange={() => setSelectedUserId(null)}>
+        <Dialog open={!!selectedUser} onOpenChange={() => setSelecaoUsuario(null)}>
           <DialogContent className="max-w-2xl max-h-[90vh] overflow-auto">
             <DialogHeader>
               <DialogTitle>Configurar Usuario - {selectedUser.full_name}</DialogTitle>
@@ -270,8 +271,8 @@ export default function UsuariosTab() {
               perfis={perfis}
               empresas={empresas}
               canEdit={podeEditarUsuarios}
-              onClose={() => setSelectedUserId(null)}
-              onSuccess={() => { setSelectedUserId(null); qc.invalidateQueries({ queryKey: ["usuarios-gestao", scopeKey] }); }}
+              onClose={() => setSelecaoUsuario(null)}
+              onSuccess={() => { setSelecaoUsuario(null); qc.invalidateQueries({ queryKey: ["usuarios-gestao", scopeKey] }); }}
             />
           </DialogContent>
         </Dialog>

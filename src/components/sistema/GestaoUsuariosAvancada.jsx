@@ -55,11 +55,14 @@ export default function GestaoUsuariosAvancada({
   onSuccess 
 }) {
   const queryClient = useQueryClient();
-  const { empresaAtual, grupoAtual, contexto, updateInContext, createInContext } = useContextoVisual();
+  const { empresaAtual, contextoCanonico, contextoValido: contextoVisualValido, isLoading: carregandoContexto, updateInContext, createInContext } = useContextoVisual();
   const { user } = useUser();
-  const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
-  const empresaId = contexto === "grupo" ? null : empresaAtual?.id || null;
-  const contextoValido = contexto === "grupo" ? !!groupId : !!(groupId && empresaId);
+  const { groupId, empresaId, scopeType: contexto } = contextoCanonico;
+  const origem = JSON.stringify([user?.id, groupId, empresaId, contexto, usuario.id]);
+  const contextoDisponivel = contextoVisualValido && !carregandoContexto && Boolean(user?.id);
+  const [origemInicial, setOrigemInicial] = useState(() => contextoDisponivel ? origem : null);
+  if (origemInicial === null && contextoDisponivel) setOrigemInicial(origem);
+  const contextoValido = contextoDisponivel && origemInicial === origem;
   const controlesDesabilitados = !contextoValido || !canEdit;
   /** @param {ResolveEmpresasOptions} options */
   const resolveEmpresasVinculadas = ({ escopoAcesso, empresasSelecionadas, empresasPermitidas, acessoEmpresas }) => {
@@ -298,6 +301,9 @@ export default function GestaoUsuariosAvancada({
     }
     atualizarUsuarioMutation.mutate(formData);
   };
+
+  if (carregandoContexto) return <p role="status">Carregando contexto de acesso…</p>;
+  if (!contextoValido) return <p role="status">Reabra a edição do usuário no contexto ativo.</p>;
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6 w-full h-full overflow-auto p-6">
