@@ -132,8 +132,8 @@ test('aplica preparadores na ordem piloto, backup e referencia legada', () => {
 });
 
 test('edição local de usuário exige escopo de grupo para mudar o acesso global', () => {
-  const before = { id: 'user', escopo_acesso: 'empresa', acesso_grupo: false };
-  const company = createDependencies({ getCurrentContext: () => ({ contexto: 'empresa', groupId: 'g1' }) });
+  const before = { id: 'user', group_id: 'g1', empresa_id: 'e1', escopo_acesso: 'empresa', acesso_grupo: false };
+  const company = createDependencies({ getCurrentContext: () => ({ contexto: 'empresa', groupId: 'g1', empresaId: 'e1' }) });
   for (const patch of [
     { nivel_acesso_contexto: 'grupo_empresa' },
     { escopo_acesso: 'grupo' },
@@ -151,7 +151,7 @@ test('edição local de usuário exige escopo de grupo para mudar o acesso globa
 
 test('edição local no escopo de empresa preserva vínculos e metadados externos', () => {
   const external = { empresa_id: 'e2', ativo: false, observacao: 'Registro anterior' };
-  const before = { id: 'user', empresas_vinculadas: ['e1', external] };
+  const before = { id: 'user', group_id: 'g1', empresas_vinculadas: ['e1', external] };
   const deps = createDependencies({
     getCurrentContext: () => ({ contexto: 'empresa', groupId: 'g1', empresaId: 'e1' }),
   });
@@ -165,7 +165,7 @@ test('edição local no escopo de empresa preserva vínculos e metadados externo
 
 test('edição local no grupo preserva vínculos externos e altera somente empresas cadastradas no grupo', () => {
   const external = { empresa_id: 'e3', ativo: false };
-  const before = { id: 'user', empresas_vinculadas: ['e1', external] };
+  const before = { id: 'user', group_id: 'g1', empresas_vinculadas: ['e1', external] };
   const deps = createDependencies({
     getCurrentContext: () => ({ contexto: 'grupo', groupId: 'g1' }),
     getStore: (_db, entity) => {
@@ -180,7 +180,7 @@ test('edição local no grupo preserva vínculos externos e altera somente empre
 });
 
 test('gravação local aceita novo perfil ativo somente no grupo e empresa autorizados', () => {
-  const before = { id: 'user', perfil_acesso_id: 'legado', perfil_acesso_nome: 'Legado' };
+  const before = { id: 'user', group_id: 'g1', empresa_id: 'e1', perfil_acesso_id: 'legado', perfil_acesso_nome: 'Legado' };
   const profiles = [
     { id: 'grupo', group_id: 'g1', ativo: true, nome_perfil: 'Comercial' },
     { id: 'inativo', group_id: 'g1', ativo: false },
@@ -201,4 +201,20 @@ test('gravação local aceita novo perfil ativo somente no grupo e empresa autor
   assert.equal(saved.payload.perfil_acesso_nome, 'Comercial');
   assert.equal(run('User', deps, { perfil_acesso_id: 'legado' }, before).payload.perfil_acesso_nome, 'Legado');
   assert.equal(run('User', deps, { perfil_acesso_id: null }, before).payload.perfil_acesso_nome, null);
+});
+
+test('gravação local valida o usuário de destino pelo registro persistido', () => {
+  const deps = createDependencies({
+    getCurrentContext: () => ({ contexto: 'empresa', groupId: 'g1', empresaId: 'e1' }),
+    getStore: () => [{ id: 'e1', group_id: 'g1' }],
+  });
+  for (const before of [
+    { id: 'r1', group_id: 'g2', empresa_id: 'e1' },
+    { id: 'r1', group_id: 'g1', empresa_id: 'e2' },
+    { id: 'r1', group_id: 'g1', empresas_vinculadas: [{ empresa_id: 'e1', ativo: false }] },
+  ]) {
+    assert.throws(() => run('User', deps, { group_id: 'g1', empresa_id: 'e1', cargo: 'Compras' }, before),
+      /usuário não está disponível/);
+  }
+  assert.equal(run('User', deps, { cargo: 'Compras' }, { id: 'r1', empresa_id: 'e1' }).payload.cargo, 'Compras');
 });

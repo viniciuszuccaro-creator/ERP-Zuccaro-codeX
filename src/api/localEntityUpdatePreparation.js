@@ -65,6 +65,25 @@ export const prepareLocalEntityUpdate = ({
   dependencies.assertSupplierFieldsAllowed(entityName, data);
 
   const userContext = entityName === 'User' ? dependencies.getCurrentContext() : null;
+  if (userContext) {
+    const targetGroupId = normalizeIdentifier(before.group_id || before.grupo_id || before.grupo_empresarial_id
+      || before.grupo_atual_id || before.grupo_padrao_id);
+    const targetCompanyIds = normalizeEmpresaIds([
+      ...[before.empresa_id, before.empresa_atual_id, before.empresa_padrao_id].map(normalizeIdentifier),
+      ...(Array.isArray(before.empresas_vinculadas)
+        ? before.empresas_vinculadas.filter(link => link?.ativo !== false) : []),
+    ]);
+    const groupId = normalizeIdentifier(userContext.groupId);
+    const groupMatch = groupId && (targetGroupId
+      ? targetGroupId === groupId
+      : dependencies.getStore(db, 'Empresa').some(company => empresaPertenceAoGrupo(company, groupId)
+        && targetCompanyIds.includes(normalizeIdentifier(company.id))));
+    const companyMatch = userContext.contexto === 'grupo'
+      || targetCompanyIds.includes(normalizeIdentifier(userContext.empresaId));
+    if (!groupMatch || !companyMatch) {
+      throw new Error('O usuário não está disponível no contexto ativo.');
+    }
+  }
   if (userContext && userContext.contexto !== 'grupo') {
     const existingAccessType = before.nivel_acesso_contexto || before.escopo_acesso || 'empresa';
     const changesAccessType = ['nivel_acesso_contexto', 'escopo_acesso'].some(field => (
