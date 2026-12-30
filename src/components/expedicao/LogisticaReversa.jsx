@@ -14,7 +14,7 @@ import { useUser } from "@/components/lib/UserContext";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
 import usePermissions from "@/components/lib/usePermissions";
 import { assertEntregaOnUpdate } from "@/components/lib/expedicaoEntregaPolicy";
-import { PERSISTENCIA_EXPEDICAO } from "@/components/lib/expedicaoFluxoOperacionalPolicy";
+import { isEntregaElegivelLogisticaReversa, PERSISTENCIA_EXPEDICAO } from "@/components/lib/expedicaoFluxoOperacionalPolicy";
 
 const sanitizeText = (value) => String(value || "")
   .replace(/<\s*script[^>]*>[\s\S]*?<\s*\/\s*script\s*>/gi, "")
@@ -27,22 +27,31 @@ const sanitizeText = (value) => String(value || "")
  */
 export default function LogisticaReversa({ entrega, onConcluido }) {
   const { user } = useUser();
-  const { empresaAtual, grupoAtual, filterInContext, updateInContext, createInContext } = useContextoVisual();
-  const { hasPermission } = usePermissions();
+  const { contextoCanonico, contextoValido: contextoVisualValido, isLoading: carregandoContexto, filterInContext, updateInContext, createInContext } = useContextoVisual();
+  const { hasPermission, isLoading: carregandoPermissoes } = usePermissions();
   const [motivo, setMotivo] = useState("");
   const [detalhes, setDetalhes] = useState("");
   const [acao, setAcao] = useState("");
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  const effectiveEmpresaId = entrega?.empresa_id || empresaAtual?.id || null;
-  const effectiveGroupId = entrega?.group_id || entrega?.grupo_id || grupoAtual?.id || empresaAtual?.group_id || null;
-  const contextoValido = Boolean(entrega?.id && effectiveEmpresaId && effectiveGroupId);
+  const { groupId: effectiveGroupId, empresaId: empresaAtivaId, scopeType } = contextoCanonico;
+  const effectiveEmpresaId = entrega?.empresa_id || empresaAtivaId;
+  const grupoEntrega = entrega?.group_id || entrega?.grupo_id;
+  const escopoAtual = JSON.stringify([user?.id, effectiveGroupId, empresaAtivaId, scopeType]);
+  const contextoDisponivel = contextoVisualValido && !carregandoContexto && Boolean(user?.id);
+  const [escopoInicial, setEscopoInicial] = useState(() => contextoDisponivel ? escopoAtual : null);
+  if (escopoInicial === null && contextoDisponivel) setEscopoInicial(escopoAtual);
+  const contextoValido = contextoDisponivel && !carregandoPermissoes && escopoInicial === escopoAtual
+    && Boolean(entrega?.id && effectiveEmpresaId)
+    && (!grupoEntrega || grupoEntrega === effectiveGroupId)
+    && (scopeType === "grupo" || effectiveEmpresaId === empresaAtivaId);
   const canProcess = hasPermission("Expedicao", "Logistica Reversa", "editar")
     || hasPermission("Expedicao", "Entregas", "editar")
     || hasPermission("Expedicao", "Painel Logistico", "editar");
 
   const auditReversa = async ({ acao: acaoAudit, sucesso = true, motivo: motivoAudit = null, detalhes: detalhesAudit = {}, failClosed = false }) => {
+    if (!contextoValido) return;
     try {
       await base44.entities.AuditLog.create({
         acao: acaoAudit,
@@ -77,6 +86,7 @@ export default function LogisticaReversa({ entrega, onConcluido }) {
         await auditReversa({ acao: "Entrega.logisticaReversa.processar.bloqueado", sucesso: false, motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada" });
         throw new Error("Contexto e permissao sao obrigatorios para processar logistica reversa.");
       }
+      if (!isEntregaElegivelLogisticaReversa(entrega.status)) throw new Error("A entrega não está elegível para devolução.");
       if (!motivoLimpo || !acao) throw new Error("Motivo e acao sao obrigatorios.");
 
       const confirmado = window.confirm("Confirma processar a logística reversa desta entrega? Esta ação altera entrega, financeiro e estoque quando aplicável.");
@@ -245,6 +255,9 @@ export default function LogisticaReversa({ entrega, onConcluido }) {
       toast({ title: "Erro ao processar devolução", description: formatExpedicaoHttpError(error), variant: "destructive" });
     }
   });
+
+  if (carregandoContexto || carregandoPermissoes) return <p role="status">Carregando contexto da entrega…</p>;
+  if (!contextoValido) return <p role="status">Reabra a logística reversa no contexto ativo.</p>;
 
   return (
     <Card className="border-orange-300 bg-orange-50" data-permission="Expedicao.LogisticaReversa.visualizar" data-context-required="true" data-testid="logistica-reversa-panel">
