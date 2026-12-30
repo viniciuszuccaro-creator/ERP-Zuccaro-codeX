@@ -2,6 +2,7 @@ import React from 'react';
 import { toast } from 'sonner';
 import { isSafeHttpUrl } from '@/lib/utils';
 import { usePortalDeliveries } from './usePortalDeliveries';
+import { selectPortalTracking } from './portalOrdersScope';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -17,11 +18,9 @@ import { format } from 'date-fns';
  * ✅ Endereço completo
  * ✅ w-full h-full responsivo
  */
-export default function RastreamentoRealtime({ cliente }) {
+export default function RastreamentoRealtime({ cliente, deliveryId, onClearDelivery }) {
   const { scope, query, entregas } = usePortalDeliveries(cliente, { refreshInterval: 30000 });
-  const entregasAtivas = entregas.filter(entrega =>
-    !['Entregue', 'Cancelado', 'Aguardando Separação'].includes(entrega.status)
-  );
+  const entregasVisiveis = selectPortalTracking(entregas, deliveryId);
   const ultimaAtualizacao = query.dataUpdatedAt
     ? new Date(query.dataUpdatedAt).toLocaleTimeString('pt-BR')
     : 'Ainda não consultado';
@@ -31,6 +30,7 @@ export default function RastreamentoRealtime({ cliente }) {
     'Pronto para Expedir': { color: 'bg-blue-100 text-blue-800', icon: CheckCircle2, progress: 40 },
     'Saiu para Entrega': { color: 'bg-purple-100 text-purple-800', icon: Truck, progress: 60 },
     'Em Trânsito': { color: 'bg-orange-100 text-orange-800', icon: Navigation, progress: 80 },
+    'Entregue': { color: 'bg-green-100 text-green-800', icon: CheckCircle2, progress: 100 },
   };
 
   if (!scope) return <p role="status">Rastreamento indisponível para o cliente vinculado.</p>;
@@ -70,13 +70,19 @@ export default function RastreamentoRealtime({ cliente }) {
         </CardContent>
       </Card>
 
-      {/* Entregas em Andamento */}
+      {deliveryId && (
+        <Button type="button" variant="outline" className="min-h-11" onClick={onClearDelivery}>
+          Ver todas as entregas em andamento
+        </Button>
+      )}
+
+      {/* Entregas */}
       <div className="grid gap-6 w-full">
-        {entregasAtivas.map((entrega) => {
+        {entregasVisiveis.map((entrega) => {
           const statusDetail = statusInfo[entrega.status] || { 
             color: 'bg-gray-100 text-gray-800', 
             icon: Truck, 
-            progress: 50 
+            progress: null
           };
           const StatusIcon = statusDetail.icon;
 
@@ -101,8 +107,7 @@ export default function RastreamentoRealtime({ cliente }) {
                   </Badge>
                 </div>
 
-                {/* Barra de Progresso */}
-                <div className="mt-4">
+                {statusDetail.progress !== null && <div className="mt-4">
                   <div className="flex items-center justify-between text-sm mb-2">
                     <span className="text-slate-600">Progresso da Entrega</span>
                     <span className="font-bold text-blue-600">{statusDetail.progress}%</span>
@@ -113,7 +118,7 @@ export default function RastreamentoRealtime({ cliente }) {
                       style={{ width: `${statusDetail.progress}%` }}
                     />
                   </div>
-                </div>
+                </div>}
               </CardHeader>
 
               <CardContent className="p-6 space-y-4">
@@ -201,13 +206,13 @@ export default function RastreamentoRealtime({ cliente }) {
           );
         })}
 
-        {entregasAtivas.length === 0 && (
+        {entregasVisiveis.length === 0 && (
           <Card>
             <CardContent className="p-16 text-center">
               <Truck className="w-20 h-20 text-slate-300 mx-auto mb-4" />
-              <p className="text-lg font-medium text-slate-600" role="status" aria-live="polite">Nenhuma entrega em andamento</p>
+              <p className="text-lg font-medium text-slate-600" role="status" aria-live="polite">{deliveryId ? "Entrega indisponível neste contexto" : "Nenhuma entrega em andamento"}</p>
               <p className="text-sm text-slate-500 mt-2">
-                Quando houver entregas em trânsito, você poderá rastreá-las aqui em tempo real
+                {deliveryId ? "Volte para a lista para consultar as entregas disponíveis." : "Quando houver entregas em trânsito, você poderá rastreá-las aqui em tempo real."}
               </p>
             </CardContent>
           </Card>

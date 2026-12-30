@@ -237,6 +237,31 @@ export function primitiveUiBoundaryRemainder(file, source) {
       source = source.replace(reviewed, () => historical);
     }
   }
+  if (file === 'src/pages/Agenda.jsx' && source.includes('parseAgendaEventDate')) {
+    const legacyDateChanges = [
+      ['formatAgendaEventDate, formatAgendaDate, parseAgendaDate, parseAgendaEventDate', 'formatAgendaDate, parseAgendaDate', 1],
+      ['parseAgendaEventDate(e.data_inicio)', 'new Date(e.data_inicio)', 6],
+      ['parseAgendaEventDate(evento.data_inicio)', 'new Date(evento.data_inicio)', 1],
+      ['parseAgendaEventDate(evento.data_fim)', 'new Date(evento.data_fim)', 1],
+      ["formatAgendaEventDate(visualizandoEvento.data_inicio, visualizandoEvento.dia_inteiro)", "new Date(visualizandoEvento.data_inicio).toLocaleString('pt-BR')", 1],
+      ["formatAgendaEventDate(visualizandoEvento.data_fim, visualizandoEvento.dia_inteiro)", "new Date(visualizandoEvento.data_fim).toLocaleString('pt-BR')", 1],
+    ];
+    for (const [reviewed, historical, count] of legacyDateChanges) {
+      assert.equal(source.split(reviewed).length - 1, count, 'Exact Agenda date parsing change required');
+      source = source.replaceAll(reviewed, () => historical);
+    }
+  }
+
+  if (file === 'src/pages/Agenda.jsx') {
+    const current = "          {!contextoValido ? <p role=\"status\">Selecione um contexto autorizado para consultar a Agenda.</p>\n            : consultaEventos.isPending ? <p role=\"status\">Carregando eventos…</p>\n              : consultaEventos.isError ? (\n                <div className=\"space-y-2\">\n                  <p role=\"alert\">Não foi possível carregar os eventos da Agenda.</p>\n                  <Button type=\"button\" variant=\"outline\" disabled={consultaEventos.isFetching}\n                    onClick={() => void consultaEventos.refetch()}>Tentar novamente</Button>\n                </div>\n              ) : (\n                <>\n                  {visualizacao === 'mes' && renderCalendarioMensal()}\n                  {visualizacao === 'semana' && renderVisaoSemanal()}\n                  {visualizacao === 'dia' && renderVisaoDiaria()}\n                  {visualizacao === 'lista' && <AgendaListaView eventos={filteredEventos} onEventoClick={setVisualizandoEvento} statusColors={statusColors} />}\n                </>\n              )}\n";
+    const previous = "          {visualizacao === 'mes' && renderCalendarioMensal()}\n          {visualizacao === 'semana' && renderVisaoSemanal()}\n          {visualizacao === 'dia' && renderVisaoDiaria()}\n          {visualizacao === 'lista' && (\n            !contextoValido ? <p role=\"status\">Selecione um contexto autorizado para consultar a Agenda.</p>\n              : consultaEventos.isPending ? <p role=\"status\">Carregando eventos…</p>\n                : consultaEventos.isError ? (\n                  <div className=\"space-y-2\">\n                    <p role=\"alert\">Não foi possível carregar os eventos da Agenda.</p>\n                    <Button type=\"button\" variant=\"outline\" disabled={consultaEventos.isFetching}\n                      onClick={() => void consultaEventos.refetch()}>Tentar novamente</Button>\n                  </div>\n                ) : <AgendaListaView eventos={filteredEventos} onEventoClick={setVisualizandoEvento} statusColors={statusColors} />\n          )}\n";
+    if (source.includes(current)) {
+      assert.equal(source.split(current).length, 2, 'Exact Agenda query status change required');
+      source = source.replace(current, () => previous);
+      source = source.replace("      {/* KPIs */}\n      {contextoValido && consultaEventos.isSuccess && <div className=\"grid grid-cols-1 md:grid-cols-4 gap-6\">", "      {/* KPIs */}\n      <div className=\"grid grid-cols-1 md:grid-cols-4 gap-6\">");
+      source = source.replace("      </div>}\n\n      {/* Calendário */}", "      </div>\n\n      {/* Calendário */}");
+    }
+  }
   if (file === 'src/pages/Agenda.jsx' && source.includes('import AgendaListaView')) {
     for (const [reviewed, historical] of agendaListEdits) {
       assert.equal(source.split(reviewed).length, 2, 'Exact Agenda list change required');

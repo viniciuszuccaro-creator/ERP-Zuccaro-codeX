@@ -30,7 +30,7 @@ import { useToast } from "@/components/ui/use-toast";
 import { Switch } from "@/components/ui/switch";
 import EventoForm from "@/components/agenda/EventoForm";
 import AgendaListaView from "@/components/agenda/AgendaListaView";
-import { formatAgendaDate, parseAgendaDate } from "@/components/agenda/agendaLocalDate";
+import { formatAgendaEventDate, formatAgendaDate, parseAgendaDate, parseAgendaEventDate } from "@/components/agenda/agendaLocalDate";
 import { useWindow } from "@/components/lib/useWindow";
 import ErrorBoundary from "@/components/lib/ErrorBoundary";
 import ProtectedSection from "@/components/security/ProtectedSection";
@@ -374,8 +374,8 @@ function AgendaContextual({ contexto, user }) {
   };
 
   const handleEdit = (evento) => {
-    const dataInicio = new Date(evento.data_inicio);
-    const dataFim = new Date(evento.data_fim);
+    const dataInicio = parseAgendaEventDate(evento.data_inicio);
+    const dataFim = parseAgendaEventDate(evento.data_fim);
 
     setEditingEvento(evento);
     setEventoForm({
@@ -461,7 +461,7 @@ function AgendaContextual({ contexto, user }) {
     }
 
     return filteredEventos.filter(e => {
-      const dataEvento = new Date(e.data_inicio);
+      const dataEvento = parseAgendaEventDate(e.data_inicio);
       return dataEvento >= inicio && dataEvento <= fim;
     });
   }, [filteredEventos, dataAtual, visualizacao]);
@@ -507,7 +507,7 @@ function AgendaContextual({ contexto, user }) {
 
               const dataDia = new Date(dataAtual.getFullYear(), dataAtual.getMonth(), dia);
               const eventosDia = eventosVisiveis.filter(e => {
-                const dataEvento = new Date(e.data_inicio);
+                const dataEvento = parseAgendaEventDate(e.data_inicio);
                 return dataEvento.getDate() === dia &&
                        dataEvento.getMonth() === dataAtual.getMonth() &&
                        dataEvento.getFullYear() === dataAtual.getFullYear();
@@ -605,7 +605,7 @@ function AgendaContextual({ contexto, user }) {
               </div>
               {diasSemana.map((dia, diaIdx) => {
                 const eventosDaHora = eventosVisiveis.filter(e => {
-                  const dataEvento = new Date(e.data_inicio);
+                  const dataEvento = parseAgendaEventDate(e.data_inicio);
                   return dataEvento.getDate() === dia.getDate() &&
                          dataEvento.getMonth() === dia.getMonth() &&
                          dataEvento.getFullYear() === dia.getFullYear() &&
@@ -661,7 +661,7 @@ function AgendaContextual({ contexto, user }) {
       <div className="space-y-2">
         {horas.map(hora => {
           const eventosDaHora = eventosDoDia.filter(e => {
-            const dataEvento = new Date(e.data_inicio);
+            const dataEvento = parseAgendaEventDate(e.data_inicio);
             return dataEvento.getHours() === hora;
           });
 
@@ -736,14 +736,14 @@ function AgendaContextual({ contexto, user }) {
   // KPIs
   const eventosHoje = eventos.filter(e => {
     const hoje = new Date();
-    const dataEvento = new Date(e.data_inicio);
+    const dataEvento = parseAgendaEventDate(e.data_inicio);
     return dataEvento.toDateString() === hoje.toDateString();
   }).length;
 
   const eventosProximaSemana = eventos.filter(e => {
     const hoje = new Date();
     const proximaSemana = new Date(hoje.getTime() + 7 * 24 * 60 * 60 * 1000);
-    const dataEvento = new Date(e.data_inicio);
+    const dataEvento = parseAgendaEventDate(e.data_inicio);
     return dataEvento >= hoje && dataEvento <= proximaSemana;
   }).length;
 
@@ -790,7 +790,7 @@ function AgendaContextual({ contexto, user }) {
       </div>
 
       {/* KPIs */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+      {contextoValido && consultaEventos.isSuccess && <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
         <Card className="border-0 shadow-md">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium text-slate-600">Hoje</CardTitle>
@@ -834,7 +834,7 @@ function AgendaContextual({ contexto, user }) {
             <p className="text-xs text-slate-500 mt-1">eventos cadastrados</p>
           </CardContent>
         </Card>
-      </div>
+      </div>}
 
       {/* Calendário */}
       <ErrorBoundary>
@@ -1237,20 +1237,22 @@ function AgendaContextual({ contexto, user }) {
         </CardHeader>
 
         <CardContent className="p-6">
-          {visualizacao === 'mes' && renderCalendarioMensal()}
-          {visualizacao === 'semana' && renderVisaoSemanal()}
-          {visualizacao === 'dia' && renderVisaoDiaria()}
-          {visualizacao === 'lista' && (
-            !contextoValido ? <p role="status">Selecione um contexto autorizado para consultar a Agenda.</p>
-              : consultaEventos.isPending ? <p role="status">Carregando eventos…</p>
-                : consultaEventos.isError ? (
-                  <div className="space-y-2">
-                    <p role="alert">Não foi possível carregar os eventos da Agenda.</p>
-                    <Button type="button" variant="outline" disabled={consultaEventos.isFetching}
-                      onClick={() => void consultaEventos.refetch()}>Tentar novamente</Button>
-                  </div>
-                ) : <AgendaListaView eventos={filteredEventos} onEventoClick={setVisualizandoEvento} statusColors={statusColors} />
-          )}
+          {!contextoValido ? <p role="status">Selecione um contexto autorizado para consultar a Agenda.</p>
+            : consultaEventos.isPending ? <p role="status">Carregando eventos…</p>
+              : consultaEventos.isError ? (
+                <div className="space-y-2">
+                  <p role="alert">Não foi possível carregar os eventos da Agenda.</p>
+                  <Button type="button" variant="outline" disabled={consultaEventos.isFetching}
+                    onClick={() => void consultaEventos.refetch()}>Tentar novamente</Button>
+                </div>
+              ) : (
+                <>
+                  {visualizacao === 'mes' && renderCalendarioMensal()}
+                  {visualizacao === 'semana' && renderVisaoSemanal()}
+                  {visualizacao === 'dia' && renderVisaoDiaria()}
+                  {visualizacao === 'lista' && <AgendaListaView eventos={filteredEventos} onEventoClick={setVisualizandoEvento} statusColors={statusColors} />}
+                </>
+              )}
         </CardContent>
       </Card>
       </ErrorBoundary>
@@ -1286,13 +1288,13 @@ function AgendaContextual({ contexto, user }) {
                 <div>
                   <p className="text-sm text-slate-500">Data/Hora Início</p>
                   <p className="font-semibold">
-                    {new Date(visualizandoEvento.data_inicio).toLocaleString('pt-BR')}
+                    {formatAgendaEventDate(visualizandoEvento.data_inicio, visualizandoEvento.dia_inteiro)}
                   </p>
                 </div>
                 <div>
                   <p className="text-sm text-slate-500">Data/Hora Fim</p>
                   <p className="font-semibold">
-                    {new Date(visualizandoEvento.data_fim).toLocaleString('pt-BR')}
+                    {formatAgendaEventDate(visualizandoEvento.data_fim, visualizandoEvento.dia_inteiro)}
                   </p>
                 </div>
               </div>

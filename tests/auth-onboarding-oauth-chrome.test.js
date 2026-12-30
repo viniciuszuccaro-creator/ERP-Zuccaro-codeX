@@ -3,12 +3,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import http from 'node:http';
-import { execFile } from 'node:child_process';
-import { promisify } from 'node:util';
+import { renderChromeDom } from './helpers/adminChrome.js';
 import esbuild from 'esbuild';
 
-const execFileAsync = promisify(execFile);
 const ROOT = process.cwd();
 
 test('AuthLayout, EmpresaOnboarding e OAuthConsent renderizam em Chrome real', async () => {
@@ -61,34 +58,17 @@ test('AuthLayout, EmpresaOnboarding e OAuthConsent renderizam em Chrome real', a
     },
   });
 
-  const jsCode = fs.readFileSync(outJs, 'utf8');
-  const server = http.createServer((req, res) => {
-    if (req.url === '/bundle.js') {
-      res.writeHead(200, { 'Content-Type': 'application/javascript' });
-      res.end(jsCode);
-      return;
-    }
-    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-    res.end('<!doctype html><html><body><div id="root"></div><script type="module" src="/bundle.js"></script></body></html>');
+  const dom = await renderChromeDom({
+    bundle: fs.readFileSync(outJs, 'utf8'),
+    readySelector: '#root',
+    readyText: 'This authorization link is invalid or has expired',
+    tmpDir,
   });
-
-  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-  const { port } = server.address();
-  try {
-    const { stdout } = await execFileAsync(process.env.CHROME_BIN || '/usr/bin/google-chrome', [
-      '--headless',
-      '--no-sandbox',
-      '--disable-gpu',
-      '--virtual-time-budget=3000',
-      '--dump-dom',
-      `http://127.0.0.1:${port}/`,
-    ]);
-    assert.match(stdout, /AuthLayout Teste/);
-    assert.match(stdout, /Bem-vindo ao ERP Zuccaro/);
-    assert.match(stdout, /This authorization link is invalid or has expired/);
-  } finally {
-    server.closeAllConnections?.();
-    server.close();
-    fs.rmSync(tmpDir, { recursive: true, force: true });
-  }
+  assert.match(dom, /AuthLayout Teste/);
+  assert.match(dom, /Bem-vindo ao ERP Zuccaro/);
+  assert.match(dom, /<label for="razao_social"/);
+  assert.match(dom, /<label for="cnpj"/);
+  assert.match(dom, /<button[^>]*disabled[^>]*>Próximo<\/button>/);
+  assert.match(dom, /href="\/Documentacao"/);
+  assert.match(dom, /This authorization link is invalid or has expired/);
 });

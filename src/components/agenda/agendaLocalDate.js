@@ -13,3 +13,19 @@ export function parseAgendaDate(value) {
   const date = new Date(`${value}T00:00:00`);
   return formatAgendaDate(date) === value ? date : new Date(NaN);
 }
+
+/** @param {string | null | undefined} value */
+export function parseAgendaEventDate(value) {
+  if (typeof value !== 'string' || !value.trim()) return new Date(NaN);
+  return /^\d{4}-\d{2}-\d{2}$/.test(value) ? parseAgendaDate(value) : new Date(value);
+}
+
+/** @param {string | null | undefined} value @param {boolean} [allDay] */
+export function formatAgendaEventDate(value, allDay = false) {
+  const date = parseAgendaEventDate(value);
+  if (!Number.isFinite(date.getTime())) return 'Data indisponível';
+  const day = date.toLocaleDateString('pt-BR');
+  if (allDay || /^\d{4}-\d{2}-\d{2}$/.test(value)) return day;
+  const time = date.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+  return `${day} · ${time}`;
+}

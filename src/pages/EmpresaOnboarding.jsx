@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Building2, Zap } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'sonner';
 import { sanitizeOnWrite } from '@/components/lib/sanitizeOnWrite';
 import { useContextoVisual } from '@/components/lib/useContextoVisual';
@@ -17,11 +17,12 @@ export default function EmpresaOnboarding() {
     nome_fantasia: '',
     cnpj: '',
   });
+  const camposObrigatoriosPreenchidos = Boolean(empresa.razao_social.trim() && empresa.cnpj.trim());
   const navigate = useNavigate();
   const { grupoAtual } = useContextoVisual();
 
   const handleCreateEmpresa = async () => {
-    if (!empresa.razao_social || !empresa.cnpj) {
+    if (!camposObrigatoriosPreenchidos) {
       toast.error('Razão social e CNPJ são obrigatórios');
       return;
     }
@@ -35,16 +36,19 @@ export default function EmpresaOnboarding() {
       });
       const res = await base44.entities.Empresa.create(payload);
 
-      if (res?.id) {
-        await base44.auth.updateMe({
-          ultima_empresa_id: res.id,
-        });
-
-        toast.success('Empresa criada com sucesso!');
-        setTimeout(() => navigate('/'), 500);
+      if (!res?.id) {
+        throw new Error('Cadastro sem identificador confirmado');
       }
-    } catch (err) {
-      toast.error(`Erro ao criar empresa: ${err.message}`);
+
+      try {
+        await base44.auth.updateMe({ ultima_empresa_id: res.id });
+        toast.success('Empresa criada com sucesso!');
+      } catch {
+        toast.warning('Empresa criada. Selecione a empresa no seletor para continuar.');
+      }
+      navigate('/', { replace: true });
+    } catch {
+      toast.error('Não foi possível confirmar o cadastro. Confira em Empresas e Grupos antes de tentar novamente.');
     } finally {
       setLoading(false);
     }
@@ -75,8 +79,9 @@ export default function EmpresaOnboarding() {
             {step === 1 ? (
               <div className="space-y-4">
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">Razão Social *</label>
+                  <label htmlFor="razao_social" className="block text-sm font-medium text-slate-700 mb-1">Razão Social *</label>
                   <Input
+                    id="razao_social" required
                     placeholder="Ex: Zuccaro Distribuidora Ltda"
                     value={empresa.razao_social}
                     onChange={(e) => setEmpresa((p) => ({ ...p, razao_social: e.target.value }))}
@@ -85,8 +90,9 @@ export default function EmpresaOnboarding() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">Nome Fantasia (Opcional)</label>
+                  <label htmlFor="nome_fantasia" className="block text-sm font-medium text-slate-700 mb-1">Nome Fantasia (Opcional)</label>
                   <Input
+                    id="nome_fantasia"
                     placeholder="Ex: Zuccaro"
                     value={empresa.nome_fantasia}
                     onChange={(e) => setEmpresa((p) => ({ ...p, nome_fantasia: e.target.value }))}
@@ -95,8 +101,9 @@ export default function EmpresaOnboarding() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1">CNPJ *</label>
+                  <label htmlFor="cnpj" className="block text-sm font-medium text-slate-700 mb-1">CNPJ *</label>
                   <Input
+                    id="cnpj" required inputMode="numeric"
                     placeholder="Ex: 12.345.678/0001-00"
                     value={empresa.cnpj}
                     onChange={(e) => setEmpresa((p) => ({ ...p, cnpj: e.target.value }))}
@@ -110,6 +117,7 @@ export default function EmpresaOnboarding() {
 
                 <Button
                   onClick={() => setStep(2)}
+                  disabled={!camposObrigatoriosPreenchidos}
                   className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700"
                 >
                   Próximo
@@ -130,12 +138,13 @@ export default function EmpresaOnboarding() {
                 </div>
 
                 <div className="bg-green-50 border border-green-200 rounded-lg p-3 text-sm text-green-800">
-                  <strong>✅ Confirmar criação?</strong> Após isso, você terá acesso completo ao sistema.
+                  <strong>✅ Confirmar criação?</strong> A empresa será cadastrada com as permissões da sua conta.
                 </div>
 
                 <div className="flex gap-3">
                   <Button
                     onClick={() => setStep(1)}
+                    disabled={loading}
                     variant="outline"
                     className="flex-1"
                   >
@@ -155,7 +164,7 @@ export default function EmpresaOnboarding() {
         </Card>
 
         <p className="text-center text-sm text-slate-500 mt-6">
-          Precisa de ajuda? Consulte a <a href="#ajuda" className="text-blue-600 hover:underline">documentação</a>
+          Precisa de ajuda? Consulte a <Link to="/Documentacao" className="text-blue-600 hover:underline">documentação</Link>
         </p>
       </div>
     </div>

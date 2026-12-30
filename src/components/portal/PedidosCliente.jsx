@@ -16,7 +16,7 @@ import { Progress } from '@/components/ui/progress';
  * ✅ Modal detalhes responsivo
  * ✅ w-full h-full
  */
-export default function PedidosCliente({ cliente }) {
+export default function PedidosCliente({ cliente, onTrackDelivery }) {
   const { pedidos, scope, scopeKey, pending, failed } = usePortalOrders(cliente);
   const [searchTerm, setSearchTerm] = useState('');
   const [selection, setSelection] = useState(null);
@@ -146,11 +146,11 @@ export default function PedidosCliente({ cliente }) {
                     <Eye className="w-4 h-4" />
                     Ver Detalhes
                   </Button>
-                  {entrega && entrega.qr_code && (
+                  {entrega?.id && (
                     <Button
                       size="sm"
                       variant="outline"
-                      onClick={() => window.open(`/rastreamento/${encodeURIComponent(entrega.qr_code)}`, '_blank', 'noopener,noreferrer')}
+                      onClick={() => onTrackDelivery(entrega.id)}
                       className="flex items-center gap-2"
                     >
                       <MapPin className="w-4 h-4" />
