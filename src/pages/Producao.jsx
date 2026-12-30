@@ -31,14 +31,12 @@ const DocumentosProducao = React.lazy(() => import("../components/producao/Docum
 
 export default function Producao() {
   const { hasPermission, isLoading: loadingPermissions } = usePermissions();
-  const { filtrarPorContexto, getFiltroContexto, empresaAtual, grupoAtual } = useContextoVisual();
+  const { filtrarPorContexto, contextoCanonico, contextoValido, isLoading: carregandoContexto } = useContextoVisual();
   const { openWindow } = useWindow();
   const { user } = useUser();
   const { toast } = useToast();
-  const groupId = grupoAtual?.id || empresaAtual?.group_id || null;
-  const empresaId = empresaAtual?.id || null;
-  const contextoValido = Boolean(groupId || empresaId);
-  const contextKey = groupId ? `grupo:${groupId}` : `empresa:${empresaId || 'sem-empresa'}`;
+  const { groupId, empresaId, scopeType } = contextoCanonico;
+  const contextKey = JSON.stringify([groupId, empresaId, scopeType, user?.id]);
   const canSeeProducao = hasPermission('Produção', null, 'visualizar') || hasPermission('Produção', null, 'ver') || hasPermission('Producao', null, 'visualizar') || hasPermission('Producao', null, 'ver');
   const canCreateOP = hasPermission('Produção', 'Ordens Produção', 'criar') || hasPermission('Produção', 'OrdemProducao', 'criar') || hasPermission('Producao', 'Ordens Produção', 'criar') || hasPermission('Producao', 'OrdemProducao', 'criar');
 
@@ -54,25 +52,7 @@ export default function Producao() {
     },
     staleTime: 30000,
     retry: 2,
-    enabled: canSeeProducao && contextoValido
-  });
-
-  const { data: totalOrdensProducao = 0 } = useQuery({
-    queryKey: ['ordens-producao-count', contextKey],
-    queryFn: async () => {
-      try {
-        const response = await base44.functions.invoke('countEntities', {
-          entityName: 'OrdemProducao',
-          filter: getFiltroContexto('empresa_id', true)
-        });
-        return response.data?.count || ordensProducao.length;
-      } catch {
-        return ordensProducao.length;
-      }
-    },
-    staleTime: 60000,
-    retry: 1,
-    enabled: canSeeProducao && contextoValido
+    enabled: canSeeProducao && contextoValido && !loadingPermissions && !carregandoContexto
   });
 
   const totalOPs = ordensProducao.length;
@@ -82,7 +62,7 @@ export default function Producao() {
   ).length;
   const opsFinalizadas = ordensProducao.filter(op => op.status === "Finalizada").length;
 
-  if (loadingPermissions) {
+  if (loadingPermissions || carregandoContexto) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-orange-600"></div>
@@ -156,7 +136,7 @@ export default function Producao() {
       windowTitle: '🤖 Dashboard Refugo IA',
       width: 1400,
       height: 800,
-      props: { empresaId: empresaAtual?.id, windowMode: true },
+      props: { empresaId, windowMode: true },
       sectionKey: 'Dashboard IA',
       permission: 'Producao.Dashboard IA.visualizar',
       action: 'abrir-dashboard-ia-producao'
@@ -170,7 +150,7 @@ export default function Producao() {
       windowTitle: '📊 Dashboard Realtime',
       width: 1500,
       height: 850,
-      props: { empresaId: empresaAtual?.id, windowMode: true },
+      props: { empresaId, windowMode: true },
       sectionKey: 'Dashboard Realtime',
       permission: 'Producao.Dashboard Realtime.visualizar',
       action: 'abrir-dashboard-realtime-producao'
@@ -372,7 +352,7 @@ export default function Producao() {
       <ModuleLayout
         title="Produção"
         subtitle="Chão de fábrica, OPs e desempenho"
-        actions={<div className="flex items-center gap-2"><Button size="sm" onClick={handleNovaOP} disabled={!contextoValido || !empresaId || !canCreateOP} data-permission="Producao.OrdensProducao.criar" data-action="Producao.criar_ordem_producao" data-context-required="true">Nova OP</Button></div>}
+        actions={<div className="flex items-center gap-2"><Button size="sm" className="min-h-11" onClick={handleNovaOP} disabled={!contextoValido || !empresaId || !canCreateOP} data-permission="Producao.OrdensProducao.criar" data-action="Producao.criar_ordem_producao" data-context-required="true">Nova OP</Button></div>}
       >
         <ModuleKPIs>
           <KPIsProducao

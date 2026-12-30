@@ -68,3 +68,10 @@ describe('Recorte 99 — produção/régua/reposição pt-BR', () => {
     }
   });
 });
+
+test('Produção separa a consulta de ordens por empresa, grupo, modo e usuário', () => {
+  const source = readFileSync('src/pages/Producao.jsx', 'utf8');
+  assert.match(source, /const contextKey = JSON\.stringify\(\[groupId, empresaId, scopeType, user\?\.id\]\)/);
+  assert.match(source, /queryKey: \['ordens-producao', contextKey\]/);
+  assert.match(source, /enabled: canSeeProducao && contextoValido && !loadingPermissions && !carregandoContexto/);
+});
