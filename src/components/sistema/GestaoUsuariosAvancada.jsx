@@ -50,7 +50,7 @@ export default function GestaoUsuariosAvancada({
   usuario, 
   perfis = [], 
   empresas = [],
-  canEdit = true,
+  canEdit = false,
   onClose,
   onSuccess 
 }) {
@@ -64,6 +64,8 @@ export default function GestaoUsuariosAvancada({
   if (origemInicial === null && contextoDisponivel) setOrigemInicial(origem);
   const contextoValido = contextoDisponivel && origemInicial === origem;
   const controlesDesabilitados = !contextoValido || !canEdit;
+  const revisaoEdicao = React.useRef(0);
+  React.useLayoutEffect(() => () => { revisaoEdicao.current += 1; }, [origem, contextoValido, canEdit]);
   /** @param {ResolveEmpresasOptions} options */
   const resolveEmpresasVinculadas = ({ escopoAcesso, empresasSelecionadas, empresasPermitidas, acessoEmpresas }) => {
     if (!acessoEmpresas) return [];
@@ -163,6 +165,7 @@ export default function GestaoUsuariosAvancada({
   const [formData, setFormData] = useState(() => createInitialUserAccessForm(usuario));
 
   const atualizarUsuarioMutation = useMutation({
+    onMutate: () => revisaoEdicao.current,
     /** @param {ReturnType<typeof createInitialUserAccessForm>} data */
     mutationFn: async (data) => {
       if (!contextoValido) {
@@ -172,7 +175,11 @@ export default function GestaoUsuariosAvancada({
         throw new Error("Sem permissão para alterar acesso de usuário.");
       }
       const perfilId = data.perfil_acesso_id === "sem-perfil" ? null : data.perfil_acesso_id;
-      const perfilSelecionado = perfis.find(p => p.id === perfilId);
+      const perfilSelecionado = perfis.find(p => p.id === perfilId && p.ativo !== false);
+      const mantendoPerfilOriginal = perfilId === (usuario.perfil_acesso_id || null);
+      if (perfilId && !perfilSelecionado && !mantendoPerfilOriginal) {
+        throw new Error("Selecione um perfil ativo disponível neste contexto.");
+      }
       const escopoAcesso = data.nivel_acesso_contexto || "empresa";
       const acessoGrupo = escopoAcesso === "grupo" || escopoAcesso === "grupo_empresa";
       const acessoEmpresas = escopoAcesso === "empresa" || escopoAcesso === "grupo_empresa" || escopoAcesso === "setores";
@@ -206,7 +213,7 @@ export default function GestaoUsuariosAvancada({
         acesso_grupo: acessoGrupo,
         acesso_empresas: acessoEmpresas,
         perfil_acesso_id: perfilId,
-        perfil_acesso_nome: perfilSelecionado?.nome_perfil || null,
+        perfil_acesso_nome: perfilSelecionado?.nome_perfil || (perfilId && mantendoPerfilOriginal ? usuario.perfil_acesso_nome : null) || null,
         empresas_vinculadas: acessoEmpresas ? empresasVinculadas : [],
         empresas_vinculadas_nomes: acessoEmpresas ? empresasNomes : [],
         propagacao_grupo_empresas: escopoAcesso === "grupo_empresa",
@@ -219,15 +226,16 @@ export default function GestaoUsuariosAvancada({
       await auditarAlteracaoUsuario({ antes, depois: auditSnapshot(payload) });
       return result;
     },
-    onSuccess: () => {
+    onSuccess: (_result, _variables, revisao) => {
       queryClient.invalidateQueries({ queryKey: ['usuarios'] });
-      queryClient.invalidateQueries({ queryKey: ['usuarios-gestao'] });
       queryClient.invalidateQueries({ queryKey: ['perfil-acesso'] });
+      if (revisao !== revisaoEdicao.current) return;
       toast.success("Usuário atualizado com sucesso!");
       if (onSuccess) onSuccess();
       if (onClose) onClose();
     },
-    onError: (error) => {
+    onError: (error, _variables, revisao) => {
+      if (revisao !== revisaoEdicao.current) return;
       toast.error("Erro ao atualizar: " + error.message);
     }
   });

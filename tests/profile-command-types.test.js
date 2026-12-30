@@ -130,3 +130,18 @@ test('users tab reuses the authorized panel lists and refreshes the shared users
  assert.doesNotMatch(users, /\buseQuery\(|\.entities\.(?:User|PerfilAcesso)\.list/);
  assert.match(users, /invalidateQueries\(\{ queryKey: \["usuarios", scopeKey\]/);
 });
+
+test('advanced user editor rejects assigning an inactive or missing profile', async () => {
+ const source = fs.readFileSync('src/components/sistema/GestaoUsuariosAvancada.jsx', 'utf8');
+ const start = source.indexOf('    mutationFn: async (data) => {');
+ const end = source.indexOf('      const escopoAcesso', start);
+ assert.ok(start >= 0 && end > start);
+ const check = new Function('contextoValido', 'canEdit', 'perfis', 'usuario',
+  'return ({' + source.slice(start, end) + '\nreturn perfilSelecionado; }}).mutationFn;');
+ const validate = check(true, true, [{ id: 'inactive', ativo: false }, { id: 'active', ativo: true }], { perfil_acesso_id: 'legacy' });
+ await assert.rejects(validate({ perfil_acesso_id: 'inactive' }), /perfil ativo disponível/);
+ await assert.rejects(validate({ perfil_acesso_id: 'missing' }), /perfil ativo disponível/);
+ assert.equal((await validate({ perfil_acesso_id: 'active' })).id, 'active');
+ await assert.doesNotReject(validate({ perfil_acesso_id: 'legacy' }));
+ assert.match(source, /canEdit = false/);
+});
