@@ -142,8 +142,12 @@ export default function IAOtimizacaoIndex({ initialTab }) {
       };
       const criadas = [];
       try {
-        const existentes = await filterInContext('IAConfig', {}, '-created_date', 999);
-        const existentesKeys = new Set((existentes || []).map((cfg) => `${cfg.modulo}::${cfg.funcionalidade}`));
+        const empresaId = eId || null;
+        const campoContexto = empresaId ? 'empresa_id' : 'group_id';
+        const existentes = await filterInContext('IAConfig', { group_id: gId, empresa_id: empresaId }, '-created_date', 999);
+        const existentesKeys = new Set((existentes || [])
+          .filter((cfg) => cfg.group_id === gId && (cfg.empresa_id || null) === empresaId)
+          .map((cfg) => `${cfg.modulo}::${cfg.funcionalidade}`));
 
         for (const cfg of IA_CONFIGS_PADRAO) {
           const key = `${cfg.modulo}::${cfg.funcionalidade}`;
@@ -152,15 +156,18 @@ export default function IAOtimizacaoIndex({ initialTab }) {
           const created = await createInContext('IAConfig', {
             ...cfg,
             ativo: true,
-            empresa_id: eId || null,
-            group_id: gId || null,
+            empresa_id: empresaId,
+            group_id: gId,
             origem_configuracao: eId ? "empresa" : "grupo",
             criado_por: user?.email || user?.full_name || "Sistema",
-          });
+          }, campoContexto);
+          existentesKeys.add(key);
           criadas.push(created);
         }
 
         exigirContextoAtual();
+        if (!criadas.length) return { criadas, queryKey: iaConfigQueryKey };
+
         await createInContext('AuditLog', {
           usuario: user?.full_name || user?.email || 'Usuario',
           usuario_id: user?.id || null,
@@ -173,7 +180,7 @@ export default function IAOtimizacaoIndex({ initialTab }) {
           dados_novos: { quantidade: criadas.length, configuracoes: criadas.map((c) => ({ id: c.id, modulo: c.modulo, funcionalidade: c.funcionalidade })) },
           sucesso: true,
           data_hora: new Date().toISOString(),
-        });
+        }, campoContexto);
 
         exigirContextoAtual();
         return { criadas, queryKey: iaConfigQueryKey };

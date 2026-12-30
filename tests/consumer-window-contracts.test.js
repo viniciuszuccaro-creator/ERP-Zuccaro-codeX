@@ -360,18 +360,24 @@ test('IA default creation stops after a context change and refreshes the partial
  const invalidations = [];
  const scopeKey = buildIaConfigQueryKey('e', 'g', 'user', 'company');
  const mutation = build(
-  options => options, true, true, version, async () => [],
+  options => options, true, true, version, async (_entity, criteria) => {
+   assert.deepEqual(criteria, { group_id: 'g', empresa_id: 'e' });
+   return [
+    { modulo: 'Já aplicado', funcionalidade: 'Padrao', group_id: 'g', empresa_id: 'e' },
+    { modulo: 'A', funcionalidade: 'A', group_id: 'g', empresa_id: 'outra' },
+   ];
+  },
   async (entity, payload) => {
-   writes.push([entity, payload.empresa_id]);
+   writes.push([entity, payload.empresa_id, payload.modulo]);
    version.current += 1;
    return { id: 'fixture', ...payload };
   },
-  [{ modulo: 'A', funcionalidade: 'A' }, { modulo: 'B', funcionalidade: 'B' }],
+  [{ modulo: 'Já aplicado', funcionalidade: 'Padrao' }, { modulo: 'A', funcionalidade: 'A' }, { modulo: 'B', funcionalidade: 'B' }],
   'e', 'g', { id: 'user' },
   { invalidateQueries: async ({ queryKey }) => invalidations.push(queryKey) }, scopeKey,
  );
  await assert.rejects(mutation.mutationFn(), /contexto de IA mudou/);
- assert.deepEqual(writes, [['IAConfig', 'e']]);
+ assert.deepEqual(writes, [['IAConfig', 'e', 'A']]);
  assert.deepEqual(invalidations, [scopeKey]);
 });
 
