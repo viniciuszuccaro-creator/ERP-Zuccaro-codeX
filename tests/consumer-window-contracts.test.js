@@ -14,8 +14,8 @@ import {consumerWindowPresentationRemainder,consumerWindowHunks,consumerWindowRe
 
 const read=file=>fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n');
 const hashes={
- 'src/components/sistema/ConfigCenter.jsx':'b761a3a1f04493af5b9ae635e22a809b8242d5df98a4f8ff2ddeca3ec80347b6',
- 'src/components/administracao-sistema/configuracoes-gerais/IAPanel.jsx':'6fbf7e601792a4200599b7a87cc2f456a7abc49cc085ac9586c275f162358e57',
+ 'src/components/sistema/ConfigCenter.jsx':'4eb6e91900c795d33e28cebdcb5baaa891f2c41a2c36f0f57f3c1ec348fb051f',
+ 'src/components/administracao-sistema/configuracoes-gerais/IAPanel.jsx':'44f20eae0cb43517e884bdbaabe991948419117365e0ecf9e480d7323ded9a4b',
  'src/components/governanca/PainelGovernanca.jsx':'e97a5f5cd274f1ae5375bca6422b1bd23dbc4017844ece91c4155a6b34481353',
  'src/components/integracoes/TesteGoogleMaps.jsx':'f1724c7be971b0051efdf10330c155a827c28a4fd7eb3fb5afebecd1e3ceb0d6',
  'src/components/financeiro/contas-receber/TabelaReceber.jsx':'08ed6638cff8e41c858ffea4dec28ede0c4d6e0dbbb40a42252636556afee4a3',
@@ -373,4 +373,20 @@ test('IA default creation stops after a context change and refreshes the partial
  await assert.rejects(mutation.mutationFn(), /contexto de IA mudou/);
  assert.deepEqual(writes, [['IAConfig', 'e']]);
  assert.deepEqual(invalidations, [scopeKey]);
+});
+
+test('embedded ConfigCenter omits the second IAConfig list and keeps IA toggles read-only without edit permission', () => {
+ const context = {
+  contextoValido: true,
+  contextoCanonico: { groupId: 'g', empresaId: 'e', scopeType: 'company' },
+ };
+ const cache = key => key[0] === 'configs-ia'
+  ? [{ id: 'cached', modulo: 'Comercial', funcionalidade: 'Lista já exibida no painel' }]
+  : [];
+ const view = componentHarness('src/components/sistema/ConfigCenter.jsx', context, false,
+  (_module, _section, action) => action === 'visualizar', cache);
+ const rendered = JSON.stringify(normalized(view.component({ showIaConfigList: false })));
+ assert.deepEqual(view.queries.map(q => q.enabled), [true, false]);
+ assert.doesNotMatch(rendered, /Lista já exibida no painel/);
+ assert.match(rendered, /"chave":"cc_ia_preditiva_vendas"[^}]*"disabled":true/);
 });

@@ -15,8 +15,8 @@ import { useContextoVisual } from '@/components/lib/useContextoVisual';
  * ConfigCenter — usa ConfiguracaoSistema (via upsertConfig) para toggles,
  * evitando o erro 422 de empresa_id obrigatório no GovernancaEmpresa.
  */
-/** @param {{empresaId?: string}} props */
-export default function ConfigCenter({ empresaId: empresaIdProp }) {
+/** @param {{empresaId?: string, showIaConfigList?: boolean}} props */
+export default function ConfigCenter({ empresaId: empresaIdProp, showIaConfigList = true }) {
   const queryClient = useQueryClient();
   const { contextoCanonico, contextoValido, isLoading, filterInContext } = useContextoVisual();
   const { user, hasPermission, isLoading: loadingPermissions } = usePermissions();
@@ -25,6 +25,8 @@ export default function ConfigCenter({ empresaId: empresaIdProp }) {
     && (!empresaIdProp || empresaIdProp === eId)
     && hasPermission('Sistema', 'Configuracoes', 'visualizar');
   const canLoadIA = canLoad && hasPermission('Sistema', 'IA', 'visualizar');
+  const canEditIA = canLoadIA && hasPermission('Sistema', 'IA', 'editar');
+  const canListIA = canLoadIA && showIaConfigList;
 
   const queryKey = ['config-center-v2', eId ?? 'sem', gId ?? 'sem', user?.id, scopeType];
   const { saving, handleToggle, getToggleValue } = useToggleConfig(eId, gId, queryKey);
@@ -45,7 +47,7 @@ export default function ConfigCenter({ empresaId: empresaIdProp }) {
   const { data: configsIA = [] } = useQuery({
     queryKey: [...buildIaConfigQueryKey(eId, gId, user?.id, scopeType), '-updated_date', 500],
     queryFn: () => filterInContext('IAConfig', {}, '-updated_date', 500),
-    enabled: Boolean(canLoadIA),
+    enabled: Boolean(canListIA),
   });
 
   const getConfig = (chave) => {
@@ -71,7 +73,7 @@ export default function ConfigCenter({ empresaId: empresaIdProp }) {
     );
   }
 
-  const modulosIA = (canLoadIA ? configsIA : []).reduce((acc, c) => {
+  const modulosIA = (canListIA ? configsIA : []).reduce((acc, c) => {
     if (!acc[c.modulo]) acc[c.modulo] = [];
     acc[c.modulo].push(c);
     return acc;
@@ -127,10 +129,10 @@ export default function ConfigCenter({ empresaId: empresaIdProp }) {
                 </CardTitle>
               </CardHeader>
               <CardContent className="p-6 space-y-4">
-                <ToggleRow configs={configs} chave="cc_ia_preditiva_vendas" categoria="Sistema" label="IA Preditiva de Vendas" desc="Previsão de demanda e churn de clientes" saving={saving} isFetching={isFetching} onToggle={handleToggle} getToggleValue={getToggleValue} accentColor="purple" disabled={!canLoad} />
-                <ToggleRow configs={configs} chave="cc_ia_conciliacao" categoria="Sistema" label="IA Conciliação Bancária" desc="Conciliação automática de extratos" saving={saving} isFetching={isFetching} onToggle={handleToggle} getToggleValue={getToggleValue} accentColor="purple" disabled={!canLoad} />
-                <ToggleRow configs={configs} chave="cc_ia_producao" categoria="Sistema" label="IA Produção" desc="Otimização de ordens de produção" saving={saving} isFetching={isFetching} onToggle={handleToggle} getToggleValue={getToggleValue} accentColor="purple" disabled={!canLoad} />
-                <ToggleRow configs={configs} chave="cc_ia_leitura_projetos" categoria="Sistema" label="IA Leitura de Projetos" desc="Análise automática de projetos de engenharia" saving={saving} isFetching={isFetching} onToggle={handleToggle} getToggleValue={getToggleValue} accentColor="purple" disabled={!canLoad} />
+                <ToggleRow configs={configs} chave="cc_ia_preditiva_vendas" categoria="Sistema" label="IA Preditiva de Vendas" desc="Previsão de demanda e churn de clientes" saving={saving} isFetching={isFetching} onToggle={handleToggle} getToggleValue={getToggleValue} accentColor="purple" disabled={!canEditIA} />
+                <ToggleRow configs={configs} chave="cc_ia_conciliacao" categoria="Sistema" label="IA Conciliação Bancária" desc="Conciliação automática de extratos" saving={saving} isFetching={isFetching} onToggle={handleToggle} getToggleValue={getToggleValue} accentColor="purple" disabled={!canEditIA} />
+                <ToggleRow configs={configs} chave="cc_ia_producao" categoria="Sistema" label="IA Produção" desc="Otimização de ordens de produção" saving={saving} isFetching={isFetching} onToggle={handleToggle} getToggleValue={getToggleValue} accentColor="purple" disabled={!canEditIA} />
+                <ToggleRow configs={configs} chave="cc_ia_leitura_projetos" categoria="Sistema" label="IA Leitura de Projetos" desc="Análise automática de projetos de engenharia" saving={saving} isFetching={isFetching} onToggle={handleToggle} getToggleValue={getToggleValue} accentColor="purple" disabled={!canEditIA} />
 
                 {Object.keys(modulosIA).length > 0 && (
                   <div className="mt-4 space-y-3">
