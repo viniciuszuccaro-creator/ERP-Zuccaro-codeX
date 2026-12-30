@@ -211,6 +211,21 @@ const agendaSessionEdits = [
 ];
 
 export function primitiveUiBoundaryRemainder(file, source) {
+  if (file === 'src/pages/Agenda.jsx' && source.includes('parseAgendaEventDate')) {
+    const legacyDateChanges = [
+      ['formatAgendaDate, parseAgendaDate, parseAgendaEventDate', 'formatAgendaDate, parseAgendaDate', 1],
+      ['parseAgendaEventDate(e.data_inicio)', 'new Date(e.data_inicio)', 6],
+      ['parseAgendaEventDate(evento.data_inicio)', 'new Date(evento.data_inicio)', 2],
+      ['parseAgendaEventDate(evento.data_fim)', 'new Date(evento.data_fim)', 1],
+      ['parseAgendaEventDate(visualizandoEvento.data_inicio)', 'new Date(visualizandoEvento.data_inicio)', 1],
+      ['parseAgendaEventDate(visualizandoEvento.data_fim)', 'new Date(visualizandoEvento.data_fim)', 1],
+    ];
+    for (const [reviewed, historical, count] of legacyDateChanges) {
+      assert.equal(source.split(reviewed).length - 1, count, 'Exact Agenda date parsing change required');
+      source = source.replaceAll(reviewed, () => historical);
+    }
+  }
+
   if (file === 'src/pages/Agenda.jsx' && source.includes('function AgendaContextual')) {
     for (const [reviewed, historical] of agendaSessionEdits) {
       assert.equal(source.split(reviewed).length, 2, 'Exact Agenda session change required');

@@ -1,11 +1,12 @@
 import React from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { parseAgendaEventDate } from "./agendaLocalDate";
 
 export default function AgendaListaView({ eventos, onEventoClick, statusColors }) {
   if (!eventos.length) return <p role="status">Nenhum evento encontrado.</p>;
 
-  const ordered = eventos.map((evento) => ({ evento, date: new Date(evento.data_inicio ?? NaN) }));
+  const ordered = eventos.map((evento) => ({ evento, date: parseAgendaEventDate(evento.data_inicio) }));
   ordered.sort((a, b) => {
     const first = a.date.getTime();
     const second = b.date.getTime();

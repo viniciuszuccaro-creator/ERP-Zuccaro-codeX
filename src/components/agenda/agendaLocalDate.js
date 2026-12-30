@@ -13,3 +13,9 @@ export function parseAgendaDate(value) {
   const date = new Date(`${value}T00:00:00`);
   return formatAgendaDate(date) === value ? date : new Date(NaN);
 }
+
+/** @param {string | null | undefined} value */
+export function parseAgendaEventDate(value) {
+  if (typeof value !== 'string' || !value.trim()) return new Date(NaN);
+  return /^\d{4}-\d{2}-\d{2}$/.test(value) ? parseAgendaDate(value) : new Date(value);
+}
