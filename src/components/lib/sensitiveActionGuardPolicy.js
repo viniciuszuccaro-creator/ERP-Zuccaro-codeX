@@ -11,6 +11,7 @@ const PAGE_MODULES = {
 };
 
 const fallbackGuardState = {};
+const subscribedGuardHosts = new WeakSet();
 
 const readStorage = (storage, key) => {
   try {
@@ -81,9 +82,17 @@ export const isSensitiveGuardAllowed = (response) => response?.data?.allowed ===
  *   __entityGuardCache?: Map<string, {allowed: boolean, ts: number}>,
  *   __entityGuardInflight?: Map<string, Promise<boolean>>
  * })|null} host
+ * @param {string} [contextChangedEvent]
  */
-export function getSensitiveGuardState(host = typeof window !== 'undefined' ? window : null) {
+export function getSensitiveGuardState(host = typeof window !== 'undefined' ? window : null, contextChangedEvent) {
   const target = host || fallbackGuardState;
+  if (contextChangedEvent && host?.addEventListener && !subscribedGuardHosts.has(host)) {
+    subscribedGuardHosts.add(host);
+    host.addEventListener(contextChangedEvent, () => {
+      target.__entityGuardCache = new Map();
+      target.__entityGuardInflight = new Map();
+    });
+  }
   target.__entityGuardCache ||= new Map();
   target.__entityGuardInflight ||= new Map();
   return {

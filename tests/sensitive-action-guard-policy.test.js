@@ -83,3 +83,19 @@ test('sensitive guard keeps group and company decisions in separate cache entrie
   assert.equal(group.key, otherGroupRequest.key);
   assert.deepEqual(group.payload, otherGroupRequest.payload);
 });
+
+test('context change detaches cached and pending decisions from the next session', () => {
+  const host = new EventTarget();
+  const eventName = 'test-context-changed';
+  const original = getSensitiveGuardState(host, eventName);
+  original.cache.set('key', { allowed: true, ts: 1 });
+  original.inflight.set('key', Promise.resolve(true));
+
+  host.dispatchEvent(new Event(eventName));
+  const current = getSensitiveGuardState(host, eventName);
+
+  assert.notEqual(original.cache, current.cache);
+  assert.notEqual(original.inflight, current.inflight);
+  assert.equal(current.cache.size, 0);
+  assert.equal(current.inflight.size, 0);
+});

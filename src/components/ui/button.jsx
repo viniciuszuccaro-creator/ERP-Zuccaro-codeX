@@ -4,6 +4,7 @@ import { cva } from "class-variance-authority";
 
 import { cn } from "@/lib/utils"
 import { base44 } from "@/api/base44Client";
+import { HTTP_CONTEXT_CHANGED } from "@/api/erpHttpSession";
 import { toast } from "sonner";
 import usePermissions from "@/components/lib/usePermissions";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
@@ -109,10 +110,10 @@ function withUIAudit(props) {
   const isSensitive = !!(props?.__sensitive || props?.__perm);
 
   // Reuso de cache/dedupe global do entityGuard (se existir)
-  const { cache: __guardCache, inflight: __guardInflight } = getSensitiveGuardState();
   const GUARD_TTL_MS = 120_000;
   const wrapIfDenied = (onClick) => async (e) => {
     if (isSensitive) {
+      const { cache: __guardCache, inflight: __guardInflight } = getSensitiveGuardState(undefined, HTTP_CONTEXT_CHANGED);
       const request = buildSensitiveGuardRequest({
         permission: props?.__perm,
         actionName: props?.['data-action'],
@@ -136,9 +137,15 @@ function withUIAudit(props) {
               .catch(() => false);
             __guardInflight.set(request.key, pending);
           }
-          allowed = await pending;
-          __guardCache.set(request.key, { allowed, ts: Date.now() });
-          __guardInflight.delete(request.key);
+          const approved = await pending;
+          const sameContext = getSensitiveGuardState(undefined, HTTP_CONTEXT_CHANGED).cache === __guardCache;
+          allowed = sameContext && approved;
+          if (__guardInflight.get(request.key) === pending) {
+            __guardInflight.delete(request.key);
+            if (sameContext) {
+              __guardCache.set(request.key, { allowed, ts: Date.now() });
+            }
+          }
         }
       }
 
