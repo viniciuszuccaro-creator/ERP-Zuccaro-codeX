@@ -2073,7 +2073,8 @@ export const hydrateLocalBase44FromSnapshot = async ({ force = false, includeAud
 
   const snapshotEntities = snapshot?.entities;
   if (!snapshotEntities || typeof snapshotEntities !== 'object' || Array.isArray(snapshotEntities)
-    || Object.values(snapshotEntities).some((rows) => !Array.isArray(rows))) {
+    || Object.values(snapshotEntities).some((rows) => !Array.isArray(rows)
+      || rows.some((row) => !row || typeof row !== 'object' || Array.isArray(row)))) {
     return { imported: false, reason: 'invalid-snapshot' };
   }
 

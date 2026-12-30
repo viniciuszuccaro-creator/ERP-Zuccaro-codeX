@@ -682,8 +682,15 @@ test('snapshot malformado é recusado antes de carregar o banco local', async ()
     source.slice(start, end).replace('export const', 'const')
       + 'return { imported: true }; }; return hydrateLocalBase44FromSnapshot;'
   )({ setTimeout, clearTimeout }, async (snapshot) => ({ ok: true, json: async () => snapshot }));
-  for (const snapshot of [{ error: 'backup indisponível' }, { entities: [] }, { entities: { Cliente: {} } }]) {
+  for (const snapshot of [
+    { error: 'backup indisponível' },
+    { entities: [] },
+    { entities: { Cliente: {} } },
+    { entities: { Cliente: [null] } },
+    { entities: { Cliente: ['cliente'] } },
+    { entities: { Cliente: [[]] } },
+  ]) {
     assert.deepEqual(await hydrate({ sourceUrl: snapshot }), { imported: false, reason: 'invalid-snapshot' });
   }
-  assert.deepEqual(await hydrate({ sourceUrl: { entities: { Cliente: [] } } }), { imported: true });
+  assert.deepEqual(await hydrate({ sourceUrl: { entities: { Cliente: [], Produto: [{ id: 'p1' }] } } }), { imported: true });
 });
