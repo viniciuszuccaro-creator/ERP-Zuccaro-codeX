@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { base44 } from "@/api/base44Client";
+import { subscribeErpHttpContext } from "@/api/erpHttpSession";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
@@ -17,6 +17,7 @@ import { Link2, Copy, Check, QrCode, AlertTriangle } from "lucide-react";
 import { useUser } from "@/components/lib/UserContext";
 import useContextoVisual from "@/components/lib/useContextoVisual";
 import usePermissions from "@/components/lib/usePermissions";
+import { pertenceAEmpresa } from "@/components/lib/financeiroTituloPolicy";
 import { persistOperationalAudit } from "@/components/lib/uiAudit";
 import { toast } from "sonner";
 
@@ -45,8 +46,8 @@ const allowedGateways = new Set(["asaas", "mercadopago", "pagseguro"]);
 export default function GeradorLinkPagamento({ titulo, pedido, onClose }) {
   const { user } = useUser();
   const queryClient = useQueryClient();
-  const { empresaAtual, grupoAtual, createInContext, updateInContext } = useContextoVisual();
-  const { hasPermission } = usePermissions();
+  const { contextoCanonico, contextoValido, isLoading: contextoCarregando, createInContext, updateInContext } = useContextoVisual();
+  const { hasPermission, isLoading: permissoesCarregando } = usePermissions();
   const [linkGerado, setLinkGerado] = useState(null);
   const [copiado, setCopiado] = useState(false);
   const [config, setConfig] = useState({
@@ -57,16 +58,33 @@ export default function GeradorLinkPagamento({ titulo, pedido, onClose }) {
   });
 
   const origem = titulo || pedido || {};
-  const groupId = origem?.group_id || origem?.grupo_id || grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
-  const empresaId = origem?.empresa_id || empresaAtual?.id || null;
-  const contextoValido = Boolean(groupId || empresaId);
+  const { groupId, empresaId } = contextoCanonico;
+  const contextoPronto = Boolean(user?.id && contextoValido && groupId && empresaId && !contextoCarregando);
+  const origemNoEscopo = Boolean(origem.id && pertenceAEmpresa(origem, groupId, empresaId)
+    && (!pedido || (pedido.id && pertenceAEmpresa(pedido, groupId, empresaId))));
   const podeGerarLink = hasPermission("Financeiro", "Contas a Receber", "editar")
     || hasPermission("Financeiro", "ContaReceber", "editar")
     || hasPermission("Financeiro", "Cobranca", "criar")
     || hasPermission("Financeiro", null, "editar");
   const valor = Number(titulo?.valor_total || titulo?.valor || pedido?.valor_total || pedido?.valor || 0);
   const clienteNome = sanitizeText(titulo?.cliente_nome || titulo?.cliente || pedido?.cliente_nome || pedido?.cliente);
-  const bloqueado = !contextoValido || !empresaId || !podeGerarLink;
+  const bloqueado = !contextoPronto || !origemNoEscopo || permissoesCarregando || !podeGerarLink;
+
+  const operacaoAtual = React.useRef(0);
+  React.useLayoutEffect(() => {
+    const invalidate = () => { operacaoAtual.current += 1; };
+    setLinkGerado(null);
+    setCopiado(false);
+    const unsubscribe = subscribeErpHttpContext(() => {
+      invalidate();
+      setLinkGerado(null);
+      setCopiado(false);
+    });
+    return () => {
+      invalidate();
+      unsubscribe();
+    };
+  }, [user?.id, groupId, empresaId, titulo?.id, pedido?.id, bloqueado]);
 
   const withContext = (payload = {}) => ({
     ...payload,
@@ -89,10 +107,13 @@ export default function GeradorLinkPagamento({ titulo, pedido, onClose }) {
   };
 
   const gerarLink = useMutation({
-    mutationFn: async () => {
-      if (!contextoValido || !empresaId) {
-        await auditLink("bloqueado_sem_contexto", false, { titulo_id: titulo?.id, pedido_id: pedido?.id });
-        throw new Error("Selecione uma empresa do grupo antes de gerar o link.");
+    mutationFn: async (/** @type {number} */ versao) => {
+      const verificarOperacao = () => {
+        if (versao !== operacaoAtual.current) throw new Error("A sessão ou empresa mudou durante a geração.");
+      };
+      verificarOperacao();
+      if (!contextoPronto || !origemNoEscopo || permissoesCarregando) {
+        throw new Error("Confirme a empresa ativa e selecione um título ou pedido dessa empresa.");
       }
       if (!podeGerarLink) {
         await auditLink("bloqueado_sem_permissao", false, { permissao: "Financeiro.ContaReceber.editar" });
@@ -110,6 +131,7 @@ export default function GeradorLinkPagamento({ titulo, pedido, onClose }) {
         throw new Error("Geracao cancelada pelo usuario.");
       }
 
+      verificarOperacao();
       const pagamento = await createInContext("PagamentoOmnichannel", withContext({
         origem_pagamento: "Link Pagamento",
         id_pedido_vinculado: pedido?.id || null,
@@ -129,9 +151,11 @@ export default function GeradorLinkPagamento({ titulo, pedido, onClose }) {
       const link = `https://pag.erp-integra.com.br/${gateway}/${encodeURIComponent(pagamento.id)}`;
       if (!isSafeUrl(link)) throw new Error("Link de pagamento inválido.");
 
+      verificarOperacao();
       await updateInContext("PagamentoOmnichannel", pagamento.id, withContext({ link_pagamento: link }));
 
       if (titulo?.id) {
+        verificarOperacao();
         await updateInContext("ContaReceber", titulo.id, withContext({
           link_pagamento_gerado: link,
           url_fatura: link,
@@ -142,6 +166,7 @@ export default function GeradorLinkPagamento({ titulo, pedido, onClose }) {
         }));
       }
 
+      verificarOperacao();
       await createInContext("CaixaOrdemLiquidacao", withContext({
         tipo_operacao: "Recebimento",
         origem: "Omnichannel",
@@ -162,6 +187,7 @@ export default function GeradorLinkPagamento({ titulo, pedido, onClose }) {
         pedido_omnichannel_id: pedido?.id || null
       }));
 
+      verificarOperacao();
       await auditLink("link_pagamento_gerado", true, {
         pagamento_id: pagamento.id,
         valor,
@@ -173,25 +199,36 @@ export default function GeradorLinkPagamento({ titulo, pedido, onClose }) {
 
       return { link, pagamento };
     },
-    onSuccess: (data) => {
-      setLinkGerado(data.link);
+    onSuccess: (data, versao) => {
       queryClient.invalidateQueries({ queryKey: ["contas-receber"] });
       queryClient.invalidateQueries({ queryKey: ["contasReceber"] });
       queryClient.invalidateQueries({ queryKey: ["pagamentos-omnichannel"] });
       queryClient.invalidateQueries({ queryKey: ["ordens-liquidacao"] });
+      if (versao !== operacaoAtual.current) return;
+      setLinkGerado(data.link);
       toast.success("Link de pagamento gerado com sucesso!");
     },
-    onError: (error) => {
+    onError: (error, versao) => {
+      if (versao !== operacaoAtual.current) return;
       toast.error(error.message || "Erro ao gerar link de pagamento");
     }
   });
 
-  const copiarLink = () => {
-    if (!linkGerado || !isSafeUrl(linkGerado)) return;
-    navigator.clipboard.writeText(linkGerado);
+  const copiarLink = async () => {
+    if (bloqueado || !linkGerado || !isSafeUrl(linkGerado)) return;
+    const versao = operacaoAtual.current;
+    try {
+      await navigator.clipboard.writeText(linkGerado);
+    } catch (error) {
+      if (versao === operacaoAtual.current) toast.error("Não foi possível copiar o link.");
+      return;
+    }
+    if (versao !== operacaoAtual.current) return;
     setCopiado(true);
     toast.success("Link copiado!");
-    setTimeout(() => setCopiado(false), 2000);
+    setTimeout(() => {
+      if (versao === operacaoAtual.current) setCopiado(false);
+    }, 2000);
   };
 
   return (
@@ -203,7 +240,20 @@ export default function GeradorLinkPagamento({ titulo, pedido, onClose }) {
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-6 pt-6">
-        {!linkGerado ? (
+        {bloqueado ? (
+          <Alert className="border-amber-300 bg-amber-50">
+            <AlertTriangle className="w-4 h-4 text-amber-600" />
+            <AlertDescription className="text-amber-900">
+              {contextoCarregando || permissoesCarregando
+                ? "Verificando empresa e permissões."
+                : !contextoPronto
+                  ? "Selecione uma empresa do grupo antes de gerar o link."
+                  : !origemNoEscopo
+                    ? "Selecione um título ou pedido da empresa ativa."
+                    : "Seu perfil não tem permissão para gerar link de pagamento."}
+            </AlertDescription>
+          </Alert>
+        ) : !linkGerado ? (
           <>
             <div className="p-4 bg-slate-50 rounded-lg">
               <div className="flex justify-between mb-2">
@@ -217,17 +267,6 @@ export default function GeradorLinkPagamento({ titulo, pedido, onClose }) {
                 </span>
               </div>
             </div>
-
-            {bloqueado && (
-              <Alert className="border-amber-300 bg-amber-50">
-                <AlertTriangle className="w-4 h-4 text-amber-600" />
-                <AlertDescription className="text-amber-900">
-                  {!contextoValido || !empresaId
-                    ? "Selecione uma empresa do grupo antes de gerar o link."
-                    : "Seu perfil não tem permissão para gerar link de pagamento."}
-                </AlertDescription>
-              </Alert>
-            )}
 
             <div>
               <Label htmlFor="geradorlinkpagam-gateway-de-pagamento">Gateway de Pagamento</Label>
@@ -258,7 +297,7 @@ export default function GeradorLinkPagamento({ titulo, pedido, onClose }) {
             </div>
 
             <Button
-              onClick={() => gerarLink.mutate()}
+              onClick={() => gerarLink.mutate(operacaoAtual.current)}
               className="w-full bg-blue-600 hover:bg-blue-700"
               disabled={gerarLink.isPending || bloqueado}
               data-action="gerar-link-pagamento-omnichannel"

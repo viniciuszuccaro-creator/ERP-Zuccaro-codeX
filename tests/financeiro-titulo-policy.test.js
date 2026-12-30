@@ -7,6 +7,7 @@ import {
   assertTituloOnDelete,
   assertTituloOnUpdate,
   findDuplicateTitulo,
+  pertenceAEmpresa,
   tituloIdempotencyKey,
   tituloSettlementPermissionActions,
 } from '../src/components/lib/financeiroTituloPolicy.js';
@@ -136,4 +137,17 @@ test('finance persistence blocks delete of settled titles and closes caixa/conci
   assert.match(payment, /assertFinanceSettlementPermission/);
   assert.match(payment, /Estorno deve preservar historico/);
   assert.match(guard, /'baixar'/);
+});
+
+test('escopo de cobrança exige empresa exata e rejeita grupos contraditórios', () => {
+  const empresa = 'empresa-a';
+  const grupo = 'grupo-a';
+  const escopo = { empresa_id: empresa, grupo_id: grupo };
+  assert.equal(pertenceAEmpresa(escopo, grupo, empresa), true);
+  assert.equal(pertenceAEmpresa({ empresa_id: empresa }, grupo, empresa), true);
+  assert.equal(pertenceAEmpresa({ ...escopo, group_id: 'grupo-b' }, grupo, empresa), false);
+  assert.equal(pertenceAEmpresa({ ...escopo, grupo_empresarial_id: 'grupo-b' }, grupo, empresa), false);
+  assert.equal(pertenceAEmpresa(escopo, grupo, 'empresa-b'), false);
+  assert.equal(pertenceAEmpresa({ group_id: grupo }, grupo, empresa), false);
+  assert.equal(pertenceAEmpresa(escopo, grupo, null), false);
 });
