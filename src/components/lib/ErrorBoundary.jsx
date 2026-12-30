@@ -33,6 +33,7 @@ export default class ErrorBoundary extends React.Component {
 
   render() {
     if (this.state.hasError) {
+      if (this.props.fallback !== undefined) return this.props.fallback;
       const error = this.state.error;
       const loadFailed = error?.name === 'ChunkLoadError'
         || /failed to fetch dynamically imported module|error loading dynamically imported module|importing a module script failed|unable to preload css/i.test(String(error?.message || error));
