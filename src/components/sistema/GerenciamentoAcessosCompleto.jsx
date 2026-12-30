@@ -344,6 +344,7 @@ export default function GerenciamentoAcessosCompleto() {
   const [recomendacoesIA, setRecomendacoesIA] = useState(null);
   const analiseIAAtiva = useRef(null);
   const concessaoContextoAtual = useRef(null);
+  const revisaoPerfil = useRef(0);
   const concessaoSalvando = useRef(false);
   const [permissoesGranularesContext, setPermissoesGranularesContext] = useState(null);
   const [perfilParaGranular, setPerfilParaGranular] = useState(null);
@@ -406,6 +407,8 @@ export default function GerenciamentoAcessosCompleto() {
     concessaoContextoAtual.current = { perfilContextKey, permissaoDialogOpen, podeCriarPerfil, podeEditarPerfil };
     return () => { concessaoContextoAtual.current = null; };
   }, [perfilContextKey, permissaoDialogOpen, podeCriarPerfil, podeEditarPerfil]);
+
+  useLayoutEffect(() => () => { revisaoPerfil.current += 1; }, [perfilContextKey]);
 
   const registrarAuditoriaAcesso = async ({ acao, entidade = "PerfilAcesso", registro_id, descricao, dados_anteriores, dados_novos }) => {
     try {
@@ -515,6 +518,7 @@ export default function GerenciamentoAcessosCompleto() {
 
   // Mutations
   const salvarPerfilMutation = useMutation({
+    onMutate: () => revisaoPerfil.current,
     mutationFn: async (data) => {
       const perfilId = data?.id;
       const bloqueio = buildPerfilSaveBlock({
@@ -547,15 +551,17 @@ export default function GerenciamentoAcessosCompleto() {
       });
       return { registroId, acao };
     },
-    onSuccess: ({ registroId, acao }) => {
+    onSuccess: ({ registroId, acao }, _variables, revisao) => {
       void invalidarConsultasPerfil(registroId);
       queryClient.invalidateQueries({ queryKey: ['audit-config'] });
+      if (revisao !== revisaoPerfil.current) return;
       setPerfilDialogContext(null);
       setEditingPerfil(null);
       resetFormPerfil();
       toast.success(acao === "Edicao" ? "✅ Perfil atualizado!" : "✅ Perfil criado!");
     },
-    onError: (error) => {
+    onError: (error, _variables, revisao) => {
+      if (revisao !== revisaoPerfil.current) return;
       console.error("❌❌❌ ERRO AO SALVAR:", error);
       toast.error("Erro ao salvar perfil: " + error.message);
     }
@@ -661,6 +667,7 @@ export default function GerenciamentoAcessosCompleto() {
   });
 
   const excluirPerfilMutation = useMutation({
+    onMutate: () => revisaoPerfil.current,
     mutationFn: async (id) => {
       const bloqueio = buildPerfilDeleteBlock({ contexto, contextoValido, podeExcluirPerfil, perfilId: id });
       if (bloqueio) throw new Error(bloqueio.mensagem);
@@ -675,11 +682,13 @@ export default function GerenciamentoAcessosCompleto() {
       });
       return { deleted, id };
     },
-    onSuccess: ({ id }) => {
+    onSuccess: ({ id }, _variables, revisao) => {
       void invalidarConsultasPerfil(id);
+      if (revisao !== revisaoPerfil.current) return;
       toast.success("🗑️ Perfil excluído com sucesso!");
     },
-    onError: (error) => {
+    onError: (error, _variables, revisao) => {
+      if (revisao !== revisaoPerfil.current) return;
       toast.error("❌ Erro ao excluir: " + error.message);
     }
   });

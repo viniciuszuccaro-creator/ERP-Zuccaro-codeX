@@ -458,3 +458,31 @@ test('profile audit refreshes its scoped history after the audit write completes
   exact: true,
  });
 });
+
+test('old profile save completion refreshes data without closing the new context form', () => {
+ const source = read('src/components/sistema/GerenciamentoAcessosCompleto.jsx');
+ const start = source.indexOf('  const salvarPerfilMutation = useMutation(');
+ const end = source.indexOf('  const salvarPermissaoEmpresaMutation', start);
+ assert.ok(start >= 0 && end > start);
+ const build = new Function(
+  'useMutation', 'revisaoPerfil', 'invalidarConsultasPerfil', 'queryClient',
+  'setPerfilDialogContext', 'setEditingPerfil', 'resetFormPerfil', 'toast',
+  source.slice(start, end) + '\nreturn salvarPerfilMutation;',
+ );
+ const revision = { current: 1 };
+ const calls = [];
+ const options = build(
+  value => value, revision, id => calls.push(['refresh', id]),
+  { invalidateQueries: () => calls.push('refresh-audit') },
+  () => calls.push('close'), () => calls.push('clear'), () => calls.push('reset'),
+  { success: () => calls.push('success'), error: () => calls.push('error') },
+ );
+ const originalRevision = options.onMutate();
+ revision.current += 1;
+ options.onSuccess({ registroId: 'p', acao: 'Edicao' }, {}, originalRevision);
+ options.onError(new Error('old context'), {}, originalRevision);
+ assert.deepEqual(calls, [['refresh', 'p'], 'refresh-audit']);
+
+ options.onSuccess({ registroId: 'p2', acao: 'Criacao' }, {}, options.onMutate());
+ assert.deepEqual(calls.slice(-4), ['close', 'clear', 'reset', 'success']);
+});
