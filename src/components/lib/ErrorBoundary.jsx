@@ -12,10 +12,10 @@ export default class ErrorBoundary extends React.Component {
     return { hasError: true, error };
   }
 
-  componentDidCatch(error, info) {
+  async componentDidCatch(error, info) {
     console.error("ErrorBoundary caught:", error, info);
     try {
-      base44.entities?.AuditLog?.create?.({
+      await base44.entities?.AuditLog?.create?.({
         usuario: 'UI',
         acao: 'Visualização',
         modulo: 'Sistema',
@@ -37,22 +37,29 @@ export default class ErrorBoundary extends React.Component {
 
   render() {
     if (this.state.hasError) {
+      const error = this.state.error;
+      const loadFailed = error?.name === 'ChunkLoadError'
+        || /failed to fetch dynamically imported module|error loading dynamically imported module|importing a module script failed|unable to preload css/i.test(String(error?.message || error));
       return (
         <div className="w-full h-full min-h-[50vh] flex items-center justify-center p-6">
-          <div className="max-w-md w-full bg-white border rounded-xl shadow-sm p-6 text-center">
+          <div className="max-w-md w-full bg-white border rounded-xl shadow-sm p-6 text-center" role="alert">
             <div className="mx-auto mb-3 w-12 h-12 rounded-full bg-red-50 flex items-center justify-center">
               <AlertTriangle className="w-6 h-6 text-red-600" />
             </div>
-            <h2 className="text-lg font-semibold text-slate-900">Ocorreu um erro inesperado</h2>
-            <p className="text-slate-600 text-sm mt-1">Tente novamente. Se persistir, recarregue a página.</p>
+            <h2 className="text-lg font-semibold text-slate-900">{loadFailed ? 'Não foi possível carregar esta tela' : 'Ocorreu um erro inesperado'}</h2>
+            <p className="text-slate-600 text-sm mt-1">{loadFailed ? 'Recarregue a página para carregar a versão atual do ERP.' : 'Tente novamente. Se persistir, recarregue a página.'}</p>
             <div className="mt-4 flex gap-2 justify-center">
+              {!loadFailed && (
+                <button
+                  type="button"
+                  className="px-4 py-2 rounded-md bg-slate-800 text-white text-sm hover:bg-slate-700"
+                  onClick={this.handleRetry}
+                >
+                  Tentar novamente
+                </button>
+              )}
               <button
-                className="px-4 py-2 rounded-md bg-slate-800 text-white text-sm hover:bg-slate-700"
-                onClick={this.handleRetry}
-              >
-                Tentar novamente
-              </button>
-              <button
+                type="button"
                 className="px-4 py-2 rounded-md border text-sm hover:bg-slate-50"
                 onClick={() => window.location.reload()}
               >
