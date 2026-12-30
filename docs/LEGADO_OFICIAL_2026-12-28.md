@@ -113,3 +113,15 @@ O piloto de fornecedores conciliou 21 candidatos ativos da EXETPS. Foram cadastr
 O ERP local passou de 810 para 828 fornecedores, dos quais 807 ativos. A API autenticada confirmou criação, reenvio idempotente, recusa sem sessão, isolamento de grupo e conflito para alteração da identidade legada. O ponto de recuperação da homologação após o lote 01 foi restaurado em banco temporário, com 822 fornecedores e auditoria verificada. O ponto após o lote 02 também passou em restauração integral, com 828 fornecedores, 807 ativos e os 18 cadastros importados no escopo do grupo. A auditoria recuperada registrou 12 criações e 24 reenvios do lote 01 e seis criações e seis reenvios do lote 02. O dump, o SHA-256 e o recibo estão na área privada de recuperação local. [Recibo do preparo das bases](https://github.com/viniciuszuccaro-creator/ERP-Zuccaro-codeX/issues/1146#issuecomment-8203482101)
 
 A VPS TESTE continua disponível até o aceite local. Os dados, arquivos de banco, manifestos nominais e segredos ficam no acervo privado.
+
+## Conferência local após o terceiro lote
+
+As nove bases do backup oficial foram abertas para consulta local. As contagens por base conferiram com o inventário de 4.655 tabelas, das quais 601 contêm dados. A consulta complementar em AUDITORIA e TEMP não confirmou a origem dos três fornecedores pendentes nem do candidato a cliente. Esses quatro cadastros seguem em revisão.
+
+A conciliação de 3.073 vínculos Produto–Fornecedor encontrou 2.591 coincidências de cadastro por código e documento. Entre os vínculos sem correspondência, sete referenciam um único fornecedor ativo com documento válido. Entradas e pedidos da EMP03 confirmaram origem operacional no Grupo CPA. A API local gravou o cadastro no escopo de grupo e reutilizou o registro no reenvio. A homologação passou a 829 fornecedores, 808 ativos. Os vínculos de materiais e as referências financeiras ficaram no acervo de evidência.
+
+Os 2.368 produtos do legado coincidem por código com o ERP local. A situação difere em 2.069 itens. Dos 2.068 rascunhos ativos na origem e desabilitados no ERP, 1.042 têm saldo positivo na empresa e vínculos ativos de unidade e grupo de produto. Cruzando os preços SCI com notas emitidas da EMP03, 55 itens têm uma única tabela positiva observada, com empresa e unidade conciliadas. As cinco tabelas propostas e os 55 itens passaram no contrato da API. A planilha privada aguarda decisão comercial. Um ensaio sintético confirmou a reversão conjunta de produto, preço e auditoria em caso de falha e o bloqueio de duplicidade no reenvio. Nenhum dos 55 produtos foi habilitado.
+
+O dump após o lote 03 foi restaurado integralmente em banco temporário. A conferência recuperou os 829 fornecedores, os 808 ativos e os 19 cadastros importados no escopo do grupo. A auditoria dos três lotes também conferiu, com 19 criações e 31 reenvios.
+
+A homologação remota segue disponível até o aceite local. A planilha, os extratos, os dumps e os manifestos com dados ficam na área privada de trabalho.
