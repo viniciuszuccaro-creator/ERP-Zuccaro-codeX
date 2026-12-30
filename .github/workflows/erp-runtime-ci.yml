@@ -348,7 +348,10 @@ jobs:
 
   hml-runtime-package:
     # Packaging only. Deployment still requires the private HML gates.
-    if: github.event_name == 'push' && github.ref == 'refs/heads/codex/casa-fechamento-hml-20261114'
+    if: >-
+      github.event_name == 'push' &&
+      (github.ref == 'refs/heads/codex/casa-fechamento-hml-20261114' ||
+       github.ref == 'refs/heads/codex/hml-aprovadas-pacote-local')
     needs: [a1-native-runtime, frontend, backend, expedicao-comercial-compose]
     runs-on: ubuntu-24.04
     permissions:
@@ -418,7 +421,12 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          node scripts/vps/package-hml-runtime.mjs "$HML_PACKAGE_DIR" --integration
+          if [ "$GITHUB_REF" = "refs/heads/codex/hml-aprovadas-pacote-local" ]; then
+            git switch --create codex/hml-aprovadas-pacote-local "$GITHUB_SHA"
+            node scripts/vps/package-hml-runtime.mjs "$HML_PACKAGE_DIR"
+          else
+            node scripts/vps/package-hml-runtime.mjs "$HML_PACKAGE_DIR" --integration
+          fi
           HML_TABELA_PRECO_HTTP="$(git show -s --format='%(trailers:key=HML-Tabela-Preco-Http,valueonly,unfold)' "$GITHUB_SHA")" node --input-type=module <<'NODE'
           import assert from 'node:assert/strict';
           import fs from 'node:fs';
