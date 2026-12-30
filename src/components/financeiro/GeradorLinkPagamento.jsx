@@ -1,6 +1,6 @@
-import React, { useState } from "react";
+import React, { useCallback, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { subscribeErpHttpContext } from "@/api/erpHttpSession";
+import useCobrancaOperationVersion from "./useCobrancaOperationVersion";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
@@ -70,21 +70,14 @@ export default function GeradorLinkPagamento({ titulo, pedido, onClose }) {
   const clienteNome = sanitizeText(titulo?.cliente_nome || titulo?.cliente || pedido?.cliente_nome || pedido?.cliente);
   const bloqueado = !contextoPronto || !origemNoEscopo || permissoesCarregando || !podeGerarLink;
 
-  const operacaoAtual = React.useRef(0);
-  React.useLayoutEffect(() => {
-    const invalidate = () => { operacaoAtual.current += 1; };
+  const limparResultado = useCallback(() => {
     setLinkGerado(null);
     setCopiado(false);
-    const unsubscribe = subscribeErpHttpContext(() => {
-      invalidate();
-      setLinkGerado(null);
-      setCopiado(false);
-    });
-    return () => {
-      invalidate();
-      unsubscribe();
-    };
-  }, [user?.id, groupId, empresaId, titulo?.id, pedido?.id, bloqueado]);
+  }, []);
+  const operacaoAtual = useCobrancaOperationVersion(
+    JSON.stringify([user?.id, groupId, empresaId, titulo?.id, pedido?.id, bloqueado]),
+    limparResultado,
+  );
 
   const withContext = (payload = {}) => ({
     ...payload,
