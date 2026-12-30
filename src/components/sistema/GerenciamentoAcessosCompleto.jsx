@@ -422,7 +422,13 @@ export default function GerenciamentoAcessosCompleto() {
         dados_anteriores,
         dados_novos,
         sucesso: true,
-      });
+      }, entidade === 'PerfilAcesso' && contexto === 'grupo' ? 'group_id' : 'empresa_id');
+      if (entidade === 'PerfilAcesso' && registro_id) {
+        void queryClient.invalidateQueries({
+          queryKey: ['auditoria-perfil', registro_id, user?.id, grupoAtivoId, empresaAtivaId, contexto],
+          exact: true,
+        });
+      }
     } catch (error) {
       console.warn("[RBAC] Falha ao registrar auditoria local:", error);
     }
@@ -519,38 +525,35 @@ export default function GerenciamentoAcessosCompleto() {
       if (perfilId && !perfilAnterior) {
         throw new Error("O perfil não está disponível no contexto ativo.");
       }
-      data = {
+      const payload = {
         ...data,
         id: undefined,
         empresa_id: empresaAtivaId || null,
         group_id: grupoAtivoId || null
       };
-      if (perfilId) {
-
-        const resultado = await updateInContext('PerfilAcesso', perfilId, data);
-
-        return { ...resultado, __auditAction: "Edicao", __auditRegistroId: perfilId, __auditDadosAnteriores: perfilAnterior || null };
-      } else {
-
-        const resultado = await createInContext('PerfilAcesso', data);
-
-        return { ...resultado, __auditAction: data.origem_configuracao === "importacao" ? "Importacao" : data.origem_configuracao === "template" ? "Template" : data.origem_configuracao === "clone" ? "Clonagem" : "Criacao" };
-      }
-    },
-    onSuccess: async (result, variables) => {
-      void invalidarConsultasPerfil(result.__auditRegistroId || result.id || variables?.id);
-      queryClient.invalidateQueries({ queryKey: ['audit-config'] });
+      const resultado = perfilId
+        ? await updateInContext('PerfilAcesso', perfilId, payload)
+        : await createInContext('PerfilAcesso', payload);
+      const registroId = perfilId || resultado?.id;
+      const acao = perfilId ? "Edicao" : ({
+        importacao: "Importacao", template: "Template", clone: "Clonagem",
+      }[data.origem_configuracao] || "Criacao");
       await registrarAuditoriaAcesso({
-        acao: result.__auditAction || (variables?.id ? "Edicao" : "Criacao"),
-        registro_id: result.__auditRegistroId || result.id || variables?.id,
-        descricao: `${result.__auditAction || (variables?.id ? "Edicao" : "Criacao")} do perfil "${result.nome_perfil || variables?.nome_perfil}"`,
-        dados_anteriores: result.__auditDadosAnteriores || null,
-        dados_novos: variables,
+        acao,
+        registro_id: registroId,
+        descricao: `${acao} do perfil "${resultado?.nome_perfil || data.nome_perfil}"`,
+        dados_anteriores: perfilAnterior || null,
+        dados_novos: data,
       });
+      return { registroId, acao };
+    },
+    onSuccess: ({ registroId, acao }) => {
+      void invalidarConsultasPerfil(registroId);
+      queryClient.invalidateQueries({ queryKey: ['audit-config'] });
       setPerfilDialogContext(null);
       setEditingPerfil(null);
       resetFormPerfil();
-      toast.success(result.__auditAction === "Edicao" ? "✅ Perfil atualizado!" : "✅ Perfil criado!");
+      toast.success(acao === "Edicao" ? "✅ Perfil atualizado!" : "✅ Perfil criado!");
     },
     onError: (error) => {
       console.error("❌❌❌ ERRO AO SALVAR:", error);
@@ -664,16 +667,16 @@ export default function GerenciamentoAcessosCompleto() {
       const perfil = perfis.find((p) => p.id === id);
       if (!perfil) throw new Error("O perfil não está disponível no contexto ativo.");
       const deleted = await deleteInContext('PerfilAcesso', id);
-      return { deleted, perfil, id };
-    },
-    onSuccess: async (result) => {
-      void invalidarConsultasPerfil(result.id);
       await registrarAuditoriaAcesso({
         acao: "Exclusao",
-        registro_id: result?.id,
-        descricao: `Exclusao do perfil "${result?.perfil?.nome_perfil || result?.id}"`,
-        dados_anteriores: result?.perfil || null,
+        registro_id: id,
+        descricao: `Exclusao do perfil "${perfil.nome_perfil || id}"`,
+        dados_anteriores: perfil,
       });
+      return { deleted, id };
+    },
+    onSuccess: ({ id }) => {
+      void invalidarConsultasPerfil(id);
       toast.success("🗑️ Perfil excluído com sucesso!");
     },
     onError: (error) => {

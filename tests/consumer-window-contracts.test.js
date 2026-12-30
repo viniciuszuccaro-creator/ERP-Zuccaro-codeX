@@ -432,3 +432,29 @@ test('profile history queries matching profile events before limiting results', 
  view.component({ perfilId: 'profile' });
  assert.deepEqual(await view.queries[0].queryFn(), [matching]);
 });
+
+test('profile audit refreshes its scoped history after the audit write completes', async () => {
+ const source = read('src/components/sistema/GerenciamentoAcessosCompleto.jsx');
+ const start = source.indexOf('  const registrarAuditoriaAcesso =');
+ const end = source.indexOf('  const empresasDoUsuario =', start);
+ assert.ok(start >= 0 && end > start);
+ const build = new Function('createInContext', 'user', 'empresaAtivaId', 'grupoAtivoId', 'contexto',
+  'queryClient', source.slice(start, end) + '\nreturn registrarAuditoriaAcesso;');
+ const calls = [];
+ let completeWrite;
+ const write = new Promise(resolve => { completeWrite = resolve; });
+ const audit = build((entity, record, scopeField) => {
+  calls.push([entity, record.registro_id, scopeField]);
+  return write;
+ }, { id: 'actor' }, null, 'g', 'grupo', {
+  invalidateQueries: options => calls.push(options),
+ });
+ const pending = audit({ acao: 'Edicao', registro_id: 'p' });
+ assert.deepEqual(calls, [['AuditLog', 'p', 'group_id']]);
+ completeWrite();
+ await pending;
+ assert.deepEqual(calls[1], {
+  queryKey: ['auditoria-perfil', 'p', 'actor', 'g', null, 'grupo'],
+  exact: true,
+ });
+});
