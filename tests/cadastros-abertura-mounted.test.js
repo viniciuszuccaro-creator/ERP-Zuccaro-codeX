@@ -12,7 +12,7 @@ const baseline = process.env.CADASTROS_COMPARE_BASE;
 for (const mode of baseline ? ['baseline', 'local', 'supplier-http'] : ['local', 'supplier-http']) {
 const before = mode === 'baseline';
 const supplierHttp = mode === 'supplier-http';
-test(`Cadastros no Chrome: ${before ? 'referencia antes do ajuste' : supplierHttp ? 'Fornecedores usa resumo oficial sem abrir lista' : 'menu e categoria sem leitura antes de selecionar entidade'}`, { timeout: 75000 }, async t => {
+test(`Cadastros no Chrome: ${before ? 'referencia antes do ajuste' : supplierHttp ? 'Fornecedores carrega resumo e abre lista HTTP' : 'menu e categoria sem leitura antes de selecionar entidade'}`, { timeout: 75000 }, async t => {
   const cache = join(homedir(), '.cache', 'ms-playwright');
   const installed = existsSync(cache) ? readdirSync(cache).filter(name => /^chromium-\d+$/.test(name))
     .flatMap(name => ['chrome-linux/chrome', 'chrome-linux64/chrome'].map(file => join(cache, name, file))) : [];
@@ -90,6 +90,13 @@ test(`Cadastros no Chrome: ${before ? 'referencia antes do ajuste' : supplierHtt
         clientButton().click();
       }
       await wait(()=>window.probe.lists===1&&window.probe.counts>0,'read after click');
+      if (${supplierHttp}) {
+        const guardCalls = window.probe.guard.length;
+        window.probe.guardAllowed = false;
+        root.querySelector('button[data-action="Cadastros.Fornecedor.abrir"]').click();
+        await wait(()=>window.probe.lists===2,'supplier list opens without legacy guard');
+        assert(window.probe.guard.length===guardCalls,'supplier contacted legacy guard');
+      }
       assert(!window.probe.quickLists,'global quick actions read while closed');
       const pageProbeMs=performance.now()-clicked;
       const quick=root.querySelector('[data-action="acoes-rapidas-novo"]');
@@ -158,7 +165,7 @@ test(`Cadastros no Chrome: ${before ? 'referencia antes do ajuste' : supplierHtt
   try{
     const result=await report;
     assert.equal(result.error,undefined,JSON.stringify(result));
-    assert.equal(result.lists,1);
+    assert.equal(result.lists,supplierHttp ? 2 : 1);
     assert.ok(result.counts>0);
     assert.equal(result.quickLists,0);
     assert.equal(result.countsBeforeClick>0,before);

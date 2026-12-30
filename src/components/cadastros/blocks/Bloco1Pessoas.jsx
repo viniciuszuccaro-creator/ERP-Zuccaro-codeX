@@ -248,6 +248,8 @@ export default function Bloco1Pessoas({ allCounts, isLoading, searchTerm = "", m
                 falha quando o perfil só tem Cadastros.visualizar / Cadastros.pessoas, enquanto
                 canViewEntity (acima) libera — o Button virava "Acesso negado" e o cartão parecia morto.
                 O gate real permanece em canViewEntity + disabled={bloqueado}.
+                A consulta HTTP de fornecedores aplica RBAC e escopo na API. O entityGuard
+                do Base44 continua atendendo aos botões de consulta do fluxo legado.
               */}
               <Button
                 type="button"
@@ -261,7 +263,7 @@ export default function Bloco1Pessoas({ allCounts, isLoading, searchTerm = "", m
                 data-empresa-id={contexto === "grupo" ? null : empresaId}
                 data-scope-type={contexto === "grupo" ? "group" : "company"}
                 data-action={`Cadastros.${k}.abrir`}
-                data-sensitive="true"
+                data-sensitive={!(fornecedorHttp && k === "Fornecedor")}
                 data-context-required="group-or-company"
                 data-tile-state={tileState}
               >
