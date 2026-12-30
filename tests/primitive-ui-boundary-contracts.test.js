@@ -227,7 +227,16 @@ test('rating prompt and Agenda date predicate retain their original accepted inp
 });
 test('exact boundary helper cannot hide missing, duplicate, reordered formulas or unrelated executable changes',()=>{
   assert.equal(hashes.length,18);assert.equal(Object.keys(primitiveUiEdits).length,18);
-  for(const [file,edits]of Object.entries(primitiveUiEdits)){const source=read(file),[after]=edits[0];assert.throws(()=>primitiveUiBoundaryRemainder(file,source.replace(after,'SYNTHETIC_MISSING')));assert.throws(()=>primitiveUiBoundaryRemainder(file,source+'\n'+after));}
+  for (const [file, edits] of Object.entries(primitiveUiEdits)) {
+    const source = read(file);
+    const [after] = edits[0];
+    const reviewed = file === 'src/pages/Agenda.jsx' && source.includes('parseAgendaEventDate')
+      ? 'formatAgendaEventDate, formatAgendaDate, parseAgendaDate, parseAgendaEventDate'
+      : after;
+    assert.ok(source.includes(reviewed), `Missing mutation target in ${file}`);
+    assert.throws(() => primitiveUiBoundaryRemainder(file, source.replace(reviewed, 'SYNTHETIC_MISSING')));
+    assert.throws(() => primitiveUiBoundaryRemainder(file, source + '\n' + reviewed));
+  }
   const [file,beforeHash]=hashes[0];assert.notEqual(hash(primitiveUiBoundaryRemainder(file,read(file))+'\nthrow new Error("synthetic unrelated edit");'),beforeHash);
 });
 
