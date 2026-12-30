@@ -353,16 +353,35 @@ export default function HubAtendimento() {
     }
   });
 
+  const chaveAcao = contextoValido && podeEditarAtendimento
+    ? JSON.stringify([contextKey, podeVerTodasConversas])
+    : null;
+  const acaoAtiva = useRef(null);
+  React.useLayoutEffect(() => {
+    acaoAtiva.current = chaveAcao;
+    return () => { acaoAtiva.current = null; };
+  }, [chaveAcao]);
+
+  const carregarConversaParaAcao = async (conversaId) => {
+    if (!chaveAcao || acaoAtiva.current !== chaveAcao || !conversas.some((item) => item.id === conversaId)) {
+      throw new Error('Conversa indisponível no contexto ativo.');
+    }
+    const rows = await filterInContext('ConversaOmnicanal', { id: conversaId }, undefined, 1);
+    if (acaoAtiva.current !== chaveAcao) throw new Error('O contexto mudou antes de concluir a ação.');
+    const conversa = rows.find((item) => item.id === conversaId);
+    if (!conversa || (!podeVerTodasConversas && conversa.atendente_id && conversa.atendente_id !== user.id)) {
+      throw new Error('Conversa indisponível para este atendente.');
+    }
+    return conversa;
+  };
+
   // Assumir conversa
   const assumirConversaMutation = useMutation({
     mutationFn: async (conversaId) => {
       if (!contextoValido || !podeEditarAtendimento) {
         throw new Error('Selecione grupo/empresa e confirme permissão antes de assumir conversa.');
       }
-      const atual = conversaSelecionada?.id === conversaId
-        ? conversaSelecionada
-        : (conversas || []).find((item) => item.id === conversaId);
-      if (!atual) throw new Error('Conversa nao encontrada no contexto.');
+      const atual = await carregarConversaParaAcao(conversaId);
       if (atual?.atendente_id && atual.atendente_id !== user.id && !podeVerTodasConversas) {
         throw new Error('Conversa ja atribuida a outro atendente.');
       }
@@ -406,10 +425,7 @@ export default function HubAtendimento() {
       if (!contextoValido || !podeEditarAtendimento) {
         throw new Error('Selecione grupo/empresa e confirme permissão antes de resolver conversa.');
       }
-      const atual = conversaSelecionada?.id === conversaId
-        ? conversaSelecionada
-        : (conversas || []).find((item) => item.id === conversaId);
-      if (!atual) throw new Error('Conversa nao encontrada no contexto.');
+      const atual = await carregarConversaParaAcao(conversaId);
       const decision = buildFecharConversa({
         conversa: atual,
         user,
@@ -433,10 +449,12 @@ export default function HubAtendimento() {
           sucesso: true
         });
       }
+      return { conversaId, chave: chaveAcao };
     },
-    onSuccess: () => {
+    onSuccess: ({ conversaId, chave }) => {
       queryClient.invalidateQueries({ queryKey: ['conversas-omnicanal'] });
       queryClient.invalidateQueries({ queryKey: ['fila-espera'] });
+      if (acaoAtiva.current !== chave || conversaSelecionada?.id !== conversaId) return;
       setConversaSelecionada(null);
       toast.success("Conversa resolvida!");
     },
@@ -940,8 +958,9 @@ export default function HubAtendimento() {
                         <Button
                           size="sm"
                           onClick={() => assumirConversaMutation.mutate(conversaSelecionada.id)}
-                          disabled={assumirConversaMutation.isPending || atendimentoBloqueado}
-                          className="bg-green-600 hover:bg-green-700"
+                          disabled={assumirConversaMutation.isPending || resolverConversaMutation.isPending || atendimentoBloqueado}
+                          className="min-h-11 min-w-11 bg-green-600 hover:bg-green-700"
+                          aria-label="Assumir conversa"
                           data-action="HubAtendimento.assumirConversa"
                           data-permission="CRM.Atendimento.editar"
                           data-context-required="group-or-company"
@@ -970,8 +989,9 @@ export default function HubAtendimento() {
                         size="sm"
                         variant="outline"
                         onClick={() => resolverConversaMutation.mutate(conversaSelecionada.id)}
-                        disabled={resolverConversaMutation.isPending || atendimentoBloqueado}
-                        className="text-green-600 hover:text-green-700"
+                        disabled={resolverConversaMutation.isPending || assumirConversaMutation.isPending || atendimentoBloqueado}
+                        className="min-h-11 min-w-11 text-green-600 hover:text-green-700"
+                        aria-label="Resolver conversa"
                         data-action="HubAtendimento.resolverConversa"
                         data-permission="CRM.Atendimento.editar"
                         data-context-required="group-or-company"
