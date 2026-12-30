@@ -211,6 +211,12 @@ const agendaSessionEdits = [
 ];
 
 export function primitiveUiBoundaryRemainder(file, source) {
+  if (file === 'src/pages/Agenda.jsx' && source.includes('function AgendaContextual')) {
+    for (const [reviewed, historical] of agendaSessionEdits) {
+      assert.equal(source.split(reviewed).length, 2, 'Exact Agenda session change required');
+      source = source.replace(reviewed, () => historical);
+    }
+  }
   if (file === 'src/pages/Agenda.jsx' && source.includes('parseAgendaEventDate')) {
     const legacyDateChanges = [
       ['formatAgendaEventDate, formatAgendaDate, parseAgendaDate, parseAgendaEventDate', 'formatAgendaDate, parseAgendaDate', 1],
@@ -226,12 +232,6 @@ export function primitiveUiBoundaryRemainder(file, source) {
     }
   }
 
-  if (file === 'src/pages/Agenda.jsx' && source.includes('function AgendaContextual')) {
-    for (const [reviewed, historical] of agendaSessionEdits) {
-      assert.equal(source.split(reviewed).length, 2, 'Exact Agenda session change required');
-      source = source.replace(reviewed, () => historical);
-    }
-  }
   if (file === 'src/pages/Agenda.jsx' && source.includes('import AgendaListaView')) {
     for (const [reviewed, historical] of agendaListEdits) {
       assert.equal(source.split(reviewed).length, 2, 'Exact Agenda list change required');
