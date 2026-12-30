@@ -109,3 +109,32 @@ test('protected button closes on permission errors and only accepts explicit app
   assert.equal(check('Sistema.Controle de Acesso.editar', () => { throw Error('Permissões indisponíveis'); }), false);
   assert.equal(check(undefined, () => { throw Error('O botão comum não consulta permissões'); }), true);
 });
+
+test('protected click cancels the browser default before awaiting authorization', async () => {
+  const source = await readFile(new URL('../src/components/ui/button.jsx', import.meta.url), 'utf8');
+  const start = source.indexOf('function withUIAudit(');
+  const end = source.indexOf('export { Button,', start);
+  const state = { cache: new Map(), inflight: new Map() };
+  let resolvePermission;
+  const permission = new Promise(resolve => { resolvePermission = resolve; });
+  const buildWrapper = new Function(
+    'getSensitiveGuardState', 'HTTP_CONTEXT_CHANGED', 'buildSensitiveGuardRequest',
+    'base44', 'isSensitiveGuardAllowed', 'uiAuditWrap', 'toast',
+    source.slice(start, end) + '\nreturn withUIAudit;',
+  );
+  const wrap = buildWrapper(
+    () => state, 'test-context-change', () => ({ valid: true, key: 'test', payload: {} }),
+    { functions: { invoke: () => permission } }, response => response.allowed,
+    (_action, handler) => handler, { error: () => {} },
+  );
+  let clicks = 0;
+  let cancelled = false;
+  const event = { preventDefault: () => { cancelled = true; } };
+  const result = wrap({ __sensitive: true, onClick: () => { clicks++; } }).onClick(event);
+
+  assert.equal(cancelled, true);
+  assert.equal(clicks, 0);
+  resolvePermission({ allowed: true });
+  await result;
+  assert.equal(clicks, 1);
+});

@@ -113,6 +113,8 @@ function withUIAudit(props) {
   const GUARD_TTL_MS = 120_000;
   const wrapIfDenied = (onClick) => async (e) => {
     if (isSensitive) {
+      // O navegador aplica a ação padrão sem aguardar a consulta de acesso.
+      e?.preventDefault?.();
       const { cache: __guardCache, inflight: __guardInflight } = getSensitiveGuardState(undefined, HTTP_CONTEXT_CHANGED);
       const request = buildSensitiveGuardRequest({
         permission: props?.__perm,
@@ -150,7 +152,6 @@ function withUIAudit(props) {
       }
 
       if (!allowed) {
-        e?.preventDefault?.();
         e?.stopPropagation?.();
         toast.error(request.valid ? 'Permissão negada ou indisponível' : 'Selecione Grupo e Empresa');
         return;
