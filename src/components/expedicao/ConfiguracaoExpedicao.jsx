@@ -61,17 +61,34 @@ const defaultGeral = {
  * Configuracao de integracoes e regras da Expedicao.
  */
 export default function ConfiguracaoExpedicao({ empresaId }) {
-  const { toast } = useToast();
-  const queryClient = useQueryClient();
   const { user } = useUser();
-  const { empresaAtual, grupoAtual, filterInContext, createInContext, updateInContext } = useContextoVisual();
+  const contexto = useContextoVisual();
+  const { empresaAtual, grupoAtual } = contexto;
   const { hasPermission } = usePermissions();
 
-  const effectiveEmpresaId = empresaId || empresaAtual?.id || null;
-  const effectiveGroupId = grupoAtual?.id || empresaAtual?.group_id || null;
-  const contextoValido = Boolean(effectiveGroupId);
+  const effectiveEmpresaId = empresaAtual?.id || null;
+  const effectiveGroupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
+  const contextoValido = Boolean(effectiveGroupId && user?.id && (!empresaId || empresaId === effectiveEmpresaId));
   const canViewConfig = hasPermission("Expedicao", "Configuracoes", "visualizar") || hasPermission("Expedicao", "Painel Logistico", "visualizar");
   const canEditConfig = hasPermission("Expedicao", "Configuracoes", "editar") || hasPermission("Expedicao", "Painel Logistico", "editar");
+
+  if (!contextoValido || !canViewConfig) {
+    return (
+      <div role="status" className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
+        {!contextoValido ? "Abra as configurações no contexto atual de grupo ou empresa." : "Seu perfil não tem permissão para visualizar configurações de expedição."}
+      </div>
+    );
+  }
+
+  const scopeKey = JSON.stringify([user.id, effectiveGroupId, effectiveEmpresaId]);
+  return <ConfiguracaoExpedicaoForm key={scopeKey} scopeKey={scopeKey} user={user} contexto={contexto}
+    effectiveGroupId={effectiveGroupId} effectiveEmpresaId={effectiveEmpresaId} canEditConfig={canEditConfig} />;
+}
+
+function ConfiguracaoExpedicaoForm({ scopeKey, user, contexto, effectiveGroupId, effectiveEmpresaId, canEditConfig }) {
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const { filterInContext, createInContext, updateInContext } = contexto;
   const configKey = effectiveEmpresaId ? `expedicao_${effectiveEmpresaId}` : `expedicao_grupo_${effectiveGroupId || "sem_contexto"}`;
 
   const [configTransportadora, setConfigTransportadora] = useState(defaultTransportadora);
@@ -101,13 +118,12 @@ export default function ConfiguracaoExpedicao({ empresaId }) {
     }
   };
 
-  const { data: config, isLoading } = useQuery({
-    queryKey: ["config-expedicao", configKey, effectiveGroupId, effectiveEmpresaId],
+  const { data: config, isPending, isError } = useQuery({
+    queryKey: ["config-expedicao", scopeKey, configKey],
     queryFn: async () => {
       const configs = await filterInContext("ConfiguracaoSistema", { chave: configKey, categoria: "Integracoes" }, undefined, 1);
       return configs[0] || null;
     },
-    enabled: contextoValido && canViewConfig
   });
 
   useEffect(() => {
@@ -120,8 +136,8 @@ export default function ConfiguracaoExpedicao({ empresaId }) {
 
   const salvarMutation = useMutation({
     mutationFn: async () => {
-      if (!contextoValido || !canEditConfig) {
-        await auditConfig({ acao: "ConfiguracaoExpedicao.salvar.bloqueado", sucesso: false, motivo: !contextoValido ? "contexto_obrigatorio" : "permissao_negada" });
+      if (!canEditConfig || isPending || isError) {
+        await auditConfig({ acao: "ConfiguracaoExpedicao.salvar.bloqueado", sucesso: false, motivo: !canEditConfig ? "permissao_negada" : "configuracao_indisponivel" });
         throw new Error("Contexto e permissão são obrigatórios para salvar configurações de expedição.");
       }
       const confirmado = window.confirm("Confirma salvar as configurações de expedição para o contexto atual?");
@@ -157,19 +173,18 @@ export default function ConfiguracaoExpedicao({ empresaId }) {
     }
   });
 
-  const disabled = isLoading || !contextoValido || !canEditConfig || salvarMutation.isPending;
+  const disabled = isPending || isError || !canEditConfig || salvarMutation.isPending;
   const updateTransportadora = (patch) => setConfigTransportadora((prev) => ({ ...prev, ...sanitizeObject(patch) }));
   const updateWhatsApp = (patch) => setConfigWhatsApp((prev) => ({ ...prev, ...sanitizeObject(patch) }));
   const updateEmail = (patch) => setConfigEmail((prev) => ({ ...prev, ...sanitizeObject(patch) }));
   const updateGeral = (patch) => setConfigGeral((prev) => ({ ...prev, ...sanitizeObject(patch) }));
 
+  if (isPending || isError) {
+    return <p role="status">{isError ? "Configurações de expedição indisponíveis." : "Carregando configurações de expedição…"}</p>;
+  }
+
   return (
     <div className="w-full h-full space-y-6" data-permission="Expedicao.Configuracoes.visualizar" data-context-required="true">
-      {(!contextoValido || !canViewConfig) && (
-        <div className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">
-          {!contextoValido ? "Selecione grupo/empresa para visualizar configuracoes de expedicao." : "Seu perfil não tem permissão para visualizar configurações de expedição."}
-        </div>
-      )}
       <Tabs defaultValue="transportadora">
         <TabsList className="bg-white border shadow-sm" aria-label="Abas de configuração de expedição">
           <TabsTrigger value="transportadora"><Truck className="w-4 h-4 mr-2" />Transportadoras</TabsTrigger>
