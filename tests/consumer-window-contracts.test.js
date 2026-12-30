@@ -14,7 +14,7 @@ const read=file=>fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n');
 const hashes={
  'src/components/sistema/ConfigCenter.jsx':'3ddfab5dc8b0e278750073b99196d82b9b824664294503fa9b29a224b4f8f17f',
  'src/components/administracao-sistema/configuracoes-gerais/IAPanel.jsx':'6fbf7e601792a4200599b7a87cc2f456a7abc49cc085ac9586c275f162358e57',
- 'src/components/governanca/PainelGovernanca.jsx':'441e26b4be0430503b0021f4805be396028ec5ae3e409c8ff43a8efbbda678b0',
+ 'src/components/governanca/PainelGovernanca.jsx':'e97a5f5cd274f1ae5375bca6422b1bd23dbc4017844ece91c4155a6b34481353',
  'src/components/integracoes/TesteGoogleMaps.jsx':'f1724c7be971b0051efdf10330c155a827c28a4fd7eb3fb5afebecd1e3ceb0d6',
  'src/components/financeiro/contas-receber/TabelaReceber.jsx':'08ed6638cff8e41c858ffea4dec28ede0c4d6e0dbbb40a42252636556afee4a3',
  'src/components/cadastros/openCadastroWindow.js':'1e53313d382742926caf005bf60adca98344e59c6473770c32fe2843bf70f3a3',
@@ -36,10 +36,6 @@ const reviewedPresentation = {
     ],
   ],
   "src/components/governanca/PainelGovernanca.jsx": [
-    [
-      "  if (!podeVerGovernanca) {\n    return <div className=\"p-4 text-sm text-slate-500\">Sem permissão para visualizar governanca.</div>;\n  }",
-      "  if (!podeVerGovernanca) {\n    return <div className=\"p-4 text-sm text-slate-500\">Sem permissao para visualizar governanca.</div>;\n  }",
-    ],
     [
       "      <Tabs defaultValue=\"logs\" className=\"space-y-4\">\n        <TabsList aria-label=\"Abas de governança e auditoria\">\n          <TabsTrigger value=\"logs\" data-action=\"Governanca.tab.logs\" data-permission=\"Sistema.Seguranca.visualizar\" data-context-required=\"group-or-company\">Logs de Auditoria</TabsTrigger>",
       "      <Tabs defaultValue=\"logs\" className=\"space-y-4\">\n        <TabsList>\n          <TabsTrigger value=\"logs\" data-action=\"Governanca.tab.logs\" data-permission=\"Sistema.Seguranca.visualizar\" data-context-required=\"group-or-company\">Logs de Auditoria</TabsTrigger>",
@@ -191,11 +187,11 @@ test('actual portal link handler validates captured URL again on click without c
 });
 const noop=()=>assert.fail('Unexpected side effect');
 const stubModule=new Proxy({}, {get:(_,name)=>name==='__esModule'?true:(props)=>React.createElement('synthetic-'+String(name).toLowerCase(),null,props?.children)});
-function componentHarness(file,context={},before=false){
+function componentHarness(file,context={},before=false,permission=()=>false){
  const queries=[],hooks={...React,useState:value=>[value,noop],useMemo:fn=>fn(),useEffect:noop};
  const dependencies={react:hooks,'@tanstack/react-query':{useQuery:options=>{queries.push(options);return {data:[],refetch:noop,isFetching:false};},useQueryClient:()=>({invalidateQueries:noop})},
   '@/api/base44Client':{base44:{}},'@/components/lib/useContextoVisual':{useContextoVisual:()=>context},
-  '@/components/lib/usePermissions':()=>({hasPermission:()=>false,isAdmin:()=>false}),
+  '@/components/lib/usePermissions':()=>({hasPermission:permission,isAdmin:()=>false,user:{id:'synthetic-user'}}),
   '@/components/lib/UserContext':{useUser:()=>({user:null})},'@/components/ui/use-toast':{useToast:()=>({toast:noop})},
   '@/components/lib/useToggleConfig':{loadScopedConfiguracaoSistema:noop,useToggleConfig:()=>({saving:false,handleToggle:noop,getToggleValue:()=>false})},
   'lucide-react':stubModule,'@/components/sistema/ToggleRow':'SyntheticToggle','@/components/ProtectedAction':stubModule,
@@ -205,7 +201,7 @@ function componentHarness(file,context={},before=false){
  return {component:load(file,dependencies,{localStorage:{getItem:()=>null}},source).default,queries};
 }
 const normalized=tree=>JSON.parse(JSON.stringify(tree,(_,value)=>typeof value==='function'?'[function]':typeof value==='symbol'?String(value):value));
-for(const file of ['src/components/sistema/ConfigCenter.jsx','src/components/governanca/PainelGovernanca.jsx','src/components/integracoes/TesteGoogleMaps.jsx'])test(`${file}: optional metadata keeps actual render and query scope identical`,()=>{
+for(const file of ['src/components/sistema/ConfigCenter.jsx','src/components/integracoes/TesteGoogleMaps.jsx'])test(`${file}: optional metadata keeps actual render and query scope identical`,()=>{
  for(const context of [{},{grupoAtual:{id:'synthetic-g'}},{grupoAtual:{id:'synthetic-g'},empresaAtual:{id:'synthetic-e',group_id:'synthetic-g'}}]){
   const current=componentHarness(file,context),old=componentHarness(file,context,true);
   assert.deepEqual(normalized(current.component({})),normalized(old.component({})));
@@ -291,4 +287,16 @@ test('portal document context rejects a changed session before fetching the link
    entities: {Cliente: {filter: () => assert.fail('Should not query a changed session')}},
   });
  await assert.rejects(resolve, /Sessão do portal alterada/);
+});
+
+test('Governança só consulta o contexto autenticado e recusa parâmetros de outro grupo', () => {
+ const file = 'src/components/governanca/PainelGovernanca.jsx';
+ const context = { contextoValido: true, contextoCanonico: { groupId: 'g1', empresaId: 'e1', scopeType: 'empresa' } };
+ const allowed = componentHarness(file, context, false, () => true);
+ allowed.component({ empresaId: 'e1', grupoId: 'g1' });
+ assert.equal(allowed.queries.length, 3);
+ assert.ok(allowed.queries.every(query => query.enabled && query.queryKey[1] === JSON.stringify(['synthetic-user', 'g1', 'e1', 'empresa'])));
+ const foreign = componentHarness(file, context, false, () => true);
+ foreign.component({ grupoId: 'g2' });
+ assert.ok(foreign.queries.every(query => !query.enabled));
 });

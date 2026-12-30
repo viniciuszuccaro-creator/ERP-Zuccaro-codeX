@@ -1180,9 +1180,9 @@ test('Timeline lazy loader uses the actual default export, retaining separate Re
 
 const dashboard = 'src/components/administracao-sistema/seguranca-governanca/SegurancaDashboard.jsx';
 test('Dashboard stage48 source retained except five exact query-read hunks', () => {
-  let source = once(read(dashboard), 'const { data } = useQuery({', 'const { data = {} } = useQuery({');
+  let source = once(read(dashboard), 'const { data, isPending, isError } = useQuery({', 'const { data = {}, isPending, isError } = useQuery({');
   for (const field of ['estatisticas', 'perfis', 'usuarios', 'auditoriaAcessos']) source = once(source, `data?.${field} ||`, `data.${field} ||`);
-  assert.equal(createHash('sha256').update(source).digest('hex'), '59a7d00ec09641022de0d1703611ffed85391bc0588d9dd65f2f3d7e52ffea09');
+  assert.equal(createHash('sha256').update(source).digest('hex'), 'bd179b0668309e1cebdadbbbb28029cea586f82a0ed1d2c6e6e4e5649abdd050');
 });
 test('Dashboard query absent/present data renders unchanged fallbacks without authorizing a query', () => {
   const tree = parse(dashboard);

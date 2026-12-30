@@ -1,46 +1,29 @@
 import React from "react";
-import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
 import DashboardSeguranca from "@/components/sistema/DashboardSeguranca";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
 import usePermissions from "@/components/lib/usePermissions";
+import { usuarioNoEscopo } from "@/components/sistema/central-perfis-acesso/rbacScopeUtils";
 
 export default function SegurancaDashboard() {
-  const { filterInContext, createInContext, contexto, empresasDoGrupo = [], empresaAtual, grupoAtual } = useContextoVisual();
-  const { isAdmin, hasPermission } = usePermissions();
-  const canView =
-    isAdmin() ||
-    hasPermission("Sistema", "Seguranca", "visualizar") ||
-    hasPermission("Sistema", "Segurança", "visualizar");
-  const scopeKey = empresaAtual?.id || grupoAtual?.id || "sem-contexto";
-  const contextoValido = scopeKey !== "sem-contexto";
+  const { filterInContext, createInContext, contextoCanonico, contextoValido: contextoVisualValido, isLoading: carregandoContexto, empresasDoGrupo = [] } = useContextoVisual();
+  const { user, hasPermission, isLoading: carregandoPermissoes } = usePermissions();
+  const canView = hasPermission("Sistema", "Segurança", "visualizar");
+  const { groupId: grupoAtivoId, empresaId: empresaAtivaId, scopeType: contexto } = contextoCanonico;
+  const scopeKey = JSON.stringify([user?.id, grupoAtivoId, empresaAtivaId, contexto]);
+  const contextoValido = contextoVisualValido && !carregandoContexto && !carregandoPermissoes && Boolean(user?.id);
 
-  const usuarioNoEscopo = React.useCallback((usuario = {}) => {
-    if (!usuario) return false;
-    if (contexto === "grupo") {
-      const empresasIds = empresasDoGrupo.map((empresa) => empresa.id).filter(Boolean);
-      const vinculadas = Array.isArray(usuario.empresas_vinculadas) ? usuario.empresas_vinculadas : [];
-      return usuario.group_id === grupoAtual?.id ||
-        usuario.grupo_id === grupoAtual?.id ||
-        usuario.grupo_atual_id === grupoAtual?.id ||
-        vinculadas.some((v) => empresasIds.includes(v?.empresa_id || v?.id || v));
-    }
-    return !empresaAtual?.id ||
-      usuario.empresa_id === empresaAtual.id ||
-      usuario.empresa_atual_id === empresaAtual.id ||
-      (Array.isArray(usuario.empresas_vinculadas) && usuario.empresas_vinculadas.some((v) => (v?.empresa_id || v?.id || v) === empresaAtual.id));
-  }, [contexto, empresasDoGrupo, empresaAtual?.id, grupoAtual?.id]);
-
-  const { data } = useQuery({
+  const { data, isPending, isError } = useQuery({
     queryKey: ["seguranca-dashboard-real", scopeKey],
     enabled: canView && contextoValido,
     queryFn: async () => {
       const [usuariosRaw, perfis, auditoriaAcessos] = await Promise.all([
-        filterInContext("User", {}, "-updated_date", 500).catch(() => base44.entities.User.list("-updated_date", 500)),
+        filterInContext("User", {}, "-updated_date", 500),
         filterInContext("PerfilAcesso", {}, "-updated_date", 500),
         filterInContext("AuditLog", {}, "-data_hora", 100),
       ]);
-      const usuarios = (usuariosRaw || []).filter(usuarioNoEscopo);
+      const empresasGrupoIds = empresasDoGrupo.map((empresa) => empresa.id);
+      const usuarios = usuariosRaw.filter((usuario) => usuarioNoEscopo({ usuario, contexto, grupoAtivoId, empresaAtivaId, empresasGrupoIds }));
       const usuariosComPerfil = usuarios.filter((usuario) => usuario.perfil_acesso_id).length;
       return {
         usuarios,
@@ -57,7 +40,7 @@ export default function SegurancaDashboard() {
 
   React.useEffect(() => {
     const acao = canView ? "visualizar_dashboard_seguranca" : "bloqueio_dashboard_seguranca";
-    if (!contextoValido && canView) return;
+    if (!contextoValido) return;
     void createInContext("AuditLog", {
       acao,
       entidade: "DashboardSeguranca",
@@ -66,16 +49,18 @@ export default function SegurancaDashboard() {
         : "Bloqueio de acesso ao dashboard de seguranca por RBAC",
       severidade: canView ? "info" : "warning",
       sucesso: canView,
-      group_id: grupoAtual?.id || null,
-      grupo_id: grupoAtual?.id || null,
-      empresa_id: empresaAtual?.id || null,
+      group_id: grupoAtivoId,
+      grupo_id: grupoAtivoId,
+      empresa_id: empresaAtivaId,
       dados_novos: {
         contexto: contexto || "indefinido",
         escopo: scopeKey,
         permissao: "Sistema.Seguranca.visualizar",
       },
     }).catch(() => {});
-  }, [canView, contexto, contextoValido, createInContext, empresaAtual?.id, grupoAtual?.id, scopeKey]);
+  }, [canView, contexto, contextoValido, createInContext, empresaAtivaId, grupoAtivoId, scopeKey]);
+
+  if (carregandoContexto || carregandoPermissoes) return <p role="status">Carregando contexto de segurança…</p>;
 
   if (!canView) {
     return <div className="w-full h-full p-4 text-sm text-slate-500">Acesso restrito.</div>;
@@ -88,6 +73,9 @@ export default function SegurancaDashboard() {
       </div>
     );
   }
+
+  if (isError) return <p role="alert">Não foi possível carregar os indicadores de segurança.</p>;
+  if (isPending) return <p role="status">Carregando indicadores de segurança…</p>;
 
   return (
     <div className="w-full h-full" data-permission="Sistema.Seguranca.visualizar">
