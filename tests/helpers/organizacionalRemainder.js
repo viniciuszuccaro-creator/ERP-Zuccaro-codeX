@@ -1,3 +1,4 @@
+import { gatewayCompanyScopeRemainder } from './gatewayCompanyScopeRemainder.js';
 import { integrationConfigScopeRemainder } from './integrationConfigScopeRemainder.js';
 import { cadastroKpiRemainder } from './cadastroKpiRemainder.js';
 import assert from 'node:assert/strict';
@@ -952,6 +953,7 @@ export function organizacionalSourceForPath(file, source) {
     .find(form => name.endsWith('/' + form));
   if (integrationForm) source = integrationConfigScopeRemainder('src/components/cadastros/' + integrationForm, source);
  }
+ if (name.endsWith('/GatewayPagamentoForm.jsx') && source.includes('const podeListarEmpresas')) source = gatewayCompanyScopeRemainder(source);
  if (key === 'server/src/repositories/postgresClienteRepository.ts') source = clienteEmpresaPatchRemainder(source);
  return key?organizacionalRemainder(key,source):source;
 }

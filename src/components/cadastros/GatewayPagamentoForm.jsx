@@ -1,5 +1,5 @@
 import useCadastroRecordState from './useCadastroRecordState';
-import React, { useState, useEffect } from "react";
+import React from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,19 +14,39 @@ import { CreditCard, Globe, Lock, BarChart3, Settings } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import useContextoVisual from "@/components/lib/useContextoVisual";
 import usePermissions from "@/components/lib/usePermissions";
+import { useUser } from "@/components/lib/UserContext";
+import useCadastroFormScopeGuard from "./hooks/useCadastroFormScopeGuard";
+import { normalizeIdentifier, recordMatchesGroupScope } from "@/components/lib/contextoMultiempresaPolicy";
 
 export default function GatewayPagamentoForm({ gateway, windowMode = false, onSubmit }) {
-  const { empresaAtual, grupoAtual, contexto, filterInContext } = useContextoVisual();
-  const { canCreate, canEdit } = usePermissions();
-  const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || gateway?.group_id || null;
-  const contextoValido = Boolean(groupId || empresaAtual?.id || gateway?.empresa_id);
+  const { empresaAtual, contextoCanonico, contextoValido: contextoConfirmado, isLoading: contextLoading, filterInContext } = useContextoVisual();
+  const { user } = useUser();
+  const { canCreate, canEdit, isLoading: permissionsLoading } = usePermissions();
+  const { groupId, empresaId, scopeType } = contextoCanonico;
+  const gatewayGroup = normalizeIdentifier(gateway?.group_id || gateway?.grupo_id);
+  const gatewayEmpresa = normalizeIdentifier(gateway?.empresa_id);
+  const { isCurrent } = useCadastroFormScopeGuard(contextoConfirmado && !contextLoading ? groupId : null, empresaId);
+  const contextoValido = contextoConfirmado && !contextLoading && Boolean(user?.id)
+    && (!gatewayGroup || gatewayGroup === groupId)
+    && (!empresaId || !gatewayEmpresa || gatewayEmpresa === empresaId)
+    && isCurrent();
   const podeCriar = canCreate("Cadastros", "GatewayPagamento") || canCreate("Financeiro", "GatewayPagamento") || canCreate("Cadastros", null);
   const podeEditar = canEdit("Cadastros", "GatewayPagamento") || canEdit("Financeiro", "GatewayPagamento") || canEdit("Cadastros", null);
-  const podeSalvar = gateway?.id ? podeEditar : podeCriar;
-  const { data: empresas = [] } = useQuery({
-    queryKey: ['empresas-gateway-pagamento', groupId, empresaAtual?.id],
-    queryFn: () => filterInContext('Empresa', {}, 'nome_fantasia', 500),
-    enabled: contextoValido,
+  const podeSalvar = typeof onSubmit === "function" && !permissionsLoading && (gateway?.id ? podeEditar : podeCriar);
+  const currentActor = React.useRef(null);
+  currentActor.current = user?.id;
+  const isActorCurrent = () => Boolean(user?.id) && currentActor.current === user.id;
+  const podeListarEmpresas = contextoValido && podeSalvar && scopeType === "grupo";
+  const consultaEmpresas = useQuery({
+    queryKey: ['empresas-gateway-pagamento', user?.id, groupId, empresaId],
+    queryFn: async () => {
+      if (!podeListarEmpresas || !isActorCurrent() || !isCurrent()) return [];
+      const results = await filterInContext('Empresa', {}, 'nome_fantasia', 500);
+      if (!isActorCurrent() || !isCurrent()) return [];
+      if (!Array.isArray(results)) throw new Error("Resposta inválida das empresas.");
+      return results.filter(row => row?.id && recordMatchesGroupScope(row, groupId));
+    },
+    enabled: podeListarEmpresas,
   });
 
   const [formData, setFormData] = useCadastroRecordState(gateway || {
@@ -55,15 +75,18 @@ export default function GatewayPagamentoForm({ gateway, windowMode = false, onSu
     tipos_pagamento_suportados: ["PIX", "Boleto", "Cartão Crédito"],
     ativo: true,
     prioridade: 1
-  }, JSON.stringify([gateway?.id ?? null, gateway?.updated_at ?? gateway?.updated_date ?? null, grupoAtual?.id ?? null, empresaAtual?.id ?? null, contexto]));
+  }, JSON.stringify([gateway?.id ?? null, gateway?.updated_at ?? gateway?.updated_date ?? null, user?.id ?? null, groupId, empresaId, scopeType]));
 
-  const [tiposSelecionados, setTiposSelecionados] = useState(
-    formData.tipos_pagamento_suportados || ["PIX", "Boleto"]
-  );
+  const tiposSelecionados = formData.tipos_pagamento_suportados || ["PIX", "Boleto"];
+  const empresas = scopeType === "empresa"
+    ? (empresaAtual?.id === empresaId ? [empresaAtual] : [])
+    : (consultaEmpresas.isSuccess ? consultaEmpresas.data : []);
+  const empresaSelecionada = empresaId || (gateway?.id && gatewayEmpresa) || formData.empresa_id || "";
+  const empresaAutorizada = empresas.some(empresa => empresa.id === empresaSelecionada);
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    if (!contextoValido) {
+    if (!contextoValido || !isActorCurrent() || !isCurrent()) {
       alert('Selecione um grupo ou empresa antes de salvar.');
       return;
     }
@@ -71,11 +94,15 @@ export default function GatewayPagamentoForm({ gateway, windowMode = false, onSu
       alert('Sem permissão para salvar gateways de pagamento.');
       return;
     }
+    if (!empresaAutorizada) {
+      alert("Selecione uma empresa autorizada antes de salvar.");
+      return;
+    }
     onSubmit?.({
       ...formData,
       tipos_pagamento_suportados: tiposSelecionados,
-      group_id: groupId || formData.group_id,
-      empresa_id: contexto === "empresa" ? empresaAtual?.id : formData.empresa_id,
+      group_id: groupId,
+      empresa_id: empresaSelecionada,
     });
   };
 
@@ -87,6 +114,10 @@ export default function GatewayPagamentoForm({ gateway, windowMode = false, onSu
     "Transferência",
     "Link de Pagamento"
   ];
+
+  if (!contextoValido || (gatewayEmpresa && scopeType === "grupo" && consultaEmpresas.isSuccess && !empresaAutorizada)) {
+    return <p role="status">Reabra o gateway no contexto autorizado.</p>;
+  }
 
   return (
     <div className={windowMode ? "w-full h-full flex flex-col" : ""}>
@@ -116,7 +147,8 @@ export default function GatewayPagamentoForm({ gateway, windowMode = false, onSu
               <div>
                 <Label htmlFor="gatewaypagamento-empresa">Empresa *</Label>
                 <Select
-                  value={formData.empresa_id || ''}
+                  value={empresaSelecionada}
+                  disabled={scopeType === "empresa" || Boolean(gateway?.id && gatewayEmpresa) || !podeSalvar || !consultaEmpresas.isSuccess}
                   onValueChange={(v) => setFormData({ ...formData, empresa_id: v })}
                   required
                 >
@@ -129,6 +161,13 @@ export default function GatewayPagamentoForm({ gateway, windowMode = false, onSu
                     ))}
                   </SelectContent>
                 </Select>
+                {podeListarEmpresas && consultaEmpresas.isError && (
+                  <div className="mt-2 space-y-1">
+                    <p role="alert">Não foi possível carregar as empresas.</p>
+                    <Button type="button" variant="outline" disabled={consultaEmpresas.isFetching}
+                      onClick={() => { void consultaEmpresas.refetch(); }}>Tentar novamente</Button>
+                  </div>
+                )}
               </div>
 
               <div className="grid grid-cols-2 gap-4">
@@ -197,14 +236,16 @@ export default function GatewayPagamentoForm({ gateway, windowMode = false, onSu
                     <div key={tipo} className="flex items-center space-x-2">
                       <Checkbox
                         checked={tiposSelecionados.includes(tipo)}
-                        onCheckedChange={(checked) => {
-                          if (checked) {
-                            setTiposSelecionados([...tiposSelecionados, tipo]);
-                          } else {
-                            setTiposSelecionados(tiposSelecionados.filter(t => t !== tipo));
-                          }
-                        }}
-                        aria-label="Gateway Ativo" />
+                        onCheckedChange={(checked) => setFormData(previous => {
+                          const tipos = previous.tipos_pagamento_suportados || ["PIX", "Boleto"];
+                          return {
+                            ...previous,
+                            tipos_pagamento_suportados: checked === true
+                              ? [...new Set([...tipos, tipo])]
+                              : tipos.filter(value => value !== tipo),
+                          };
+                        })}
+                        aria-label={tipo} />
                       <label className="text-sm">{tipo}</label>
                     </div>
                   ))}
@@ -405,7 +446,7 @@ export default function GatewayPagamentoForm({ gateway, windowMode = false, onSu
 
         <div className={windowMode ? "border-t bg-slate-50 p-4" : "mt-6"}>
           <div className="flex justify-end gap-3">
-            <Button type="submit" className="bg-blue-600 hover:bg-blue-700" disabled={!contextoValido || !podeSalvar} data-permission="Cadastros.GatewayPagamento.salvar" data-action="salvar-gateway-pagamento" data-sensitive>
+            <Button type="submit" className="bg-blue-600 hover:bg-blue-700" disabled={!contextoValido || !podeSalvar || !empresaAutorizada} data-permission="Cadastros.GatewayPagamento.salvar" data-action="salvar-gateway-pagamento" data-sensitive>
               <CreditCard className="w-4 h-4 mr-2" />
               {gateway ? 'Atualizar Gateway' : 'Cadastrar Gateway'}
             </Button>
