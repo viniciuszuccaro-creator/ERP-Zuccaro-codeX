@@ -203,3 +203,23 @@ test('shared error audit requires a persisted receipt and rejects a local simula
   await assert.doesNotReject(send(payload));
   assert.deepEqual(calls, Array.from({ length: 3 }, () => ['auditError', payload]));
 });
+
+test('shared error audit discards an event if its context changes during authentication', async () => {
+  const source = await readFile(new URL('../src/components/lib/errorAudit.js', import.meta.url), 'utf8');
+  const start = source.indexOf('async function sendErrorAudit(');
+  assert.ok(start >= 0);
+  const build = new Function('base44', source.slice(start) + '\nreturn sendErrorAudit;');
+  let resolveAuthentication;
+  let invocations = 0;
+  const auth = new Promise(resolve => { resolveAuthentication = resolve; });
+  const send = build({
+    auth: { isAuthenticated: () => auth },
+    functions: { invoke: async () => { invocations++; return { data: { ok: true } }; } },
+  });
+  let isCurrent = true;
+  const pending = send({ group_id: 'original' }, () => isCurrent);
+  isCurrent = false;
+  resolveAuthentication(true);
+  await pending;
+  assert.equal(invocations, 0);
+});

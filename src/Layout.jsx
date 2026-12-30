@@ -20,6 +20,7 @@ import {
         Bot
       } from "lucide-react";
 import { base44 } from "@/api/base44Client";
+import { HTTP_CONTEXT_CHANGED } from "@/api/erpHttpSession";
 import { QueryClient, QueryClientProvider, useQueryClient } from "@tanstack/react-query";
 import usePermissions from "@/components/lib/usePermissions";
 import { UserProvider, useUser } from "@/components/lib/UserContext";
@@ -130,8 +131,30 @@ function LayoutContent({ children, currentPageName }) {
         const { logout } = useAuth();
         const { empresaAtual, filterInContext, grupoAtual, contexto } = useContextoVisual();
         const { hasPermission } = usePermissions();
-        const contextRef = React.useRef({ user, empresaAtual, grupoAtual, contexto, moduleName });
-        contextRef.current = { user, empresaAtual, grupoAtual, contexto, moduleName };
+        const contextRef = React.useRef({ user, empresaAtual, grupoAtual, contexto, moduleName, currentPageName });
+        contextRef.current = { user, empresaAtual, grupoAtual, contexto, moduleName, currentPageName };
+        const auditContextRevision = React.useRef(0);
+        React.useLayoutEffect(() => {
+          const invalidate = () => { auditContextRevision.current++; };
+          window.addEventListener(HTTP_CONTEXT_CHANGED, invalidate);
+          return () => {
+            invalidate();
+            window.removeEventListener(HTTP_CONTEXT_CHANGED, invalidate);
+          };
+        }, [user?.id, empresaAtual?.id, grupoAtual?.id, contexto]);
+
+        const sendScopedLayoutError = React.useCallback((payload) => {
+          const origin = contextRef.current;
+          const revision = auditContextRevision.current;
+          return sendErrorAudit({
+            ...payload,
+            module: origin.moduleName || 'Sistema',
+            page: origin.currentPageName,
+            empresa_id: origin.contexto === 'grupo' ? null : origin.empresaAtual?.id || null,
+            group_id: origin.grupoAtual?.id || null,
+          }, () => auditContextRevision.current === revision);
+        }, []);
+
 
 
         const [pesquisaOpen, setPesquisaOpen] = useState(false);
@@ -185,12 +208,8 @@ function LayoutContent({ children, currentPageName }) {
             if (error?.name === 'AbortError' || error?.code === 'ERR_CANCELED' || /aborted|abort|canceled|cancelled/i.test(message)) return;
             if (status === 429 || /rate limit/i.test(message)) return;
             try {
-              await sendErrorAudit({
-                module: moduleName || 'Sistema',
+              await sendScopedLayoutError({
                 message: source === 'query' ? 'Falha de consulta' : 'Falha de gravação',
-                page: currentPageName,
-                empresa_id: empresaAtual?.id || null,
-                group_id: grupoAtual?.id || null,
                 metadata: { source, ...(Number.isInteger(status) ? { status } : {}), ...(typeof reference === 'number' ? { reference: String(reference) } : {}) },
               });
             } catch (auditError) {
@@ -212,49 +231,23 @@ function LayoutContent({ children, currentPageName }) {
             queryUnsubscribe();
             mutationUnsubscribe();
           };
-        }, [queryClient, user?.id, empresaAtual?.id, grupoAtual?.id, moduleName, currentPageName]);
+        }, [queryClient, sendScopedLayoutError]);
 
-        const prefetchForItem = (title) => {
-                        try {
-                          switch (title) {
-                            case 'Dashboard':
-                              queryClient.prefetchQuery({
-                                queryKey: ['dash', 'kpis', empresaAtual?.id, grupoAtual?.id, contexto],
-                                queryFn: () => filterInContext('AuditLog', {}, '-data_hora', 5),
-                              });
-                              queryClient.prefetchQuery({
-                                queryKey: ['dash', 'groupConsolidation', empresaAtual?.id, grupoAtual?.id, contexto],
-                                queryFn: async () => {
-                                  const res = await base44.functions.invoke('groupConsolidation', { filtros: {} });
-                                  return res?.data;
-                                }
-                              });
-                              break;
-                            case 'CRM - Relacionamento':
-                              queryClient.prefetchQuery({ queryKey: ['crm', 'clientes'], queryFn: () => filterInContext('Cliente', {}, '-updated_date', 10) });
-                              queryClient.prefetchQuery({ queryKey: ['crm', 'oportunidades'], queryFn: () => filterInContext('Oportunidade', {}, '-updated_date', 10) });
-                              break;
-                            case 'Comercial e Vendas':
-                              queryClient.prefetchQuery({ queryKey: ['comercial', 'pedidos'], queryFn: () => filterInContext('Pedido', {}, '-updated_date', 10) });
-                              break;
-                            case 'Estoque e Almoxarifado':
-                              queryClient.prefetchQuery({ queryKey: ['estoque', 'produtos'], queryFn: () => filterInContext('Produto', {}, '-updated_date', 10) });
-                              break;
-                            case 'Compras e Suprimentos':
-                              queryClient.prefetchQuery({ queryKey: ['compras', 'ocs'], queryFn: () => filterInContext('OrdemCompra', {}, '-updated_date', 10) });
-                              break;
-                            case 'Financeiro e Contábil':
-                              queryClient.prefetchQuery({ queryKey: ['fin', 'pagar'], queryFn: () => filterInContext('ContaPagar', {}, '-updated_date', 10) });
-                              queryClient.prefetchQuery({ queryKey: ['fin', 'receber'], queryFn: () => filterInContext('ContaReceber', {}, '-updated_date', 10) });
-                              break;
-                            case 'Expedição e Logística':
-                              queryClient.prefetchQuery({ queryKey: ['log', 'entregas'], queryFn: () => filterInContext('Entrega', {}, '-updated_date', 10) });
-                              break;
-                            default:
-                              break;
-                          }
-                        } catch (error) { reportLayoutFailure('Falha no prefetch do menu', error, { title }); }
-                        };
+        const prefetchDashboard = () => {
+          if (!user?.id || !grupoAtual?.id || !hasPermission('Dashboard', null, 'visualizar')) return;
+          const scopeKey = [empresaAtual?.id, grupoAtual.id, contexto, user.id];
+          void queryClient.prefetchQuery({
+            queryKey: ['dash', 'kpis', ...scopeKey],
+            queryFn: () => filterInContext('AuditLog', {}, '-data_hora', 5),
+          });
+          void queryClient.prefetchQuery({
+            queryKey: ['dash', 'groupConsolidation', ...scopeKey],
+            queryFn: async () => {
+              const res = await base44.functions.invoke('groupConsolidation', { filtros: {} });
+              return res?.data;
+            },
+          });
+        };
 
                         // pageToModule/moduleName já declarados acima (remoção da duplicata para evitar TDZ)
 
@@ -509,12 +502,8 @@ function LayoutContent({ children, currentPageName }) {
                                       if (status === 429 || /rate limit/i.test(String(msg))) { return; }
                             (async () => {
                               try {
-                                await sendErrorAudit({
-                                  module: moduleName || 'Sistema',
+                                await sendScopedLayoutError({
                                   message: 'Erro não tratado na interface',
-                                  page: currentPageName,
-                                  empresa_id: empresaAtual?.id || null,
-                                  group_id: grupoAtual?.id || null,
                                   metadata: { source: 'window-error', ...(Number.isInteger(status) ? { status } : {}) }
                                 });
                               } catch (auditError) { reportLayoutFailure('Falha ao auditar erro global', auditError); }
@@ -531,12 +520,8 @@ function LayoutContent({ children, currentPageName }) {
                                       if (status === 429 || /rate limit/i.test(String(msg))) { return; }
                             (async () => {
                               try {
-                                await sendErrorAudit({
-                                  module: moduleName || 'Sistema',
+                                await sendScopedLayoutError({
                                   message: 'Operação assíncrona rejeitada',
-                                  page: currentPageName,
-                                  empresa_id: empresaAtual?.id || null,
-                                  group_id: grupoAtual?.id || null,
                                   metadata: { source: 'unhandled-rejection', ...(Number.isInteger(status) ? { status } : {}) }
                                 });
                               } catch (auditError) { reportLayoutFailure('Falha ao auditar promise rejeitada', auditError); }
@@ -549,7 +534,7 @@ function LayoutContent({ children, currentPageName }) {
       window.removeEventListener('error', onError);
       window.removeEventListener('unhandledrejection', onUnhandled);
     };
-  }, []);
+  }, [sendScopedLayoutError]);
 
   useEffect(() => {
     if (!user) return;
@@ -1356,8 +1341,8 @@ function LayoutContent({ children, currentPageName }) {
       canViewSystem={hasPermission('Sistema', null, 'ver')}
       onLogout={() => logout(true)}
       onPrefetch={(item) => {
-        prefetchForItem(item.title);
-        prefetchModule(item.title);
+        if (item.title === "Dashboard") prefetchDashboard();
+        else prefetchModule(item.title);
       }}
     >
       {children}
