@@ -14,7 +14,7 @@ const entries = {
   purchase:['compras/SolicitacoesCompraTab','aebd4dfc9c1fd5aaa78de56cba53cb10510cfe30c21d185e85d2defe25204b1a','sugerirComprasIA'],
   ncm:['estoque/ImportadorProdutosPlanilha','662fff9f0c0fbcb56de2da4e37a4c396484e4ec19cc247fac430e7f73b0464f3','sugerirNCMsIA'],
   delivery:['expedicao/RoteirizacaoInteligente','ce20175d9c9f9d0351014998eaa1c1b410a0c975b903ea15dc10fe5b64e4a79e','gerarRotaIAMutation'],
-  picking:['expedicao/SeparacaoConferenciaIA','8f4ab01069ad29defa751b24bbde4d6d19b36d0ce15adb577da9e93775718cd3','otimizarRotaMutation'],
+  picking:['expedicao/SeparacaoConferenciaIA','eaeb550844812947bf58070674084f6f21dc6a5eb1aaa4623512bf50bd21c9b1','otimizarRotaMutation'],
 };
 const file=key=>'src/components/'+entries[key][0]+'.jsx';
 const read=key=>fs.readFileSync(file(key),'utf8').replace(/\r\n/g,'\n');
