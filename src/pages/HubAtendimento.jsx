@@ -74,6 +74,9 @@ const TransferirConversa = React.lazy(() => import("@/components/chatbot/Transfe
 const RelatoriosAtendimento = React.lazy(() => import("@/components/chatbot/RelatoriosAtendimento"));
 const ChatbotMulticanal = React.lazy(() => import("@/components/chatbot/ChatbotMulticanal"));
 const BaseConhecimento = React.lazy(() => import("@/components/chatbot/BaseConhecimento"));
+const ChatbotIntentsSimulator = React.lazy(() =>
+  import("@/pages/ChatbotAtendimento").then((m) => ({ default: m.ChatbotIntentsSimulator }))
+);
 
 const MAX_ATTACHMENT_SIZE_BYTES = 10 * 1024 * 1024;
 const sanitizeAttachmentText = (value, max = 180) => String(value || "")
@@ -96,8 +99,8 @@ const sanitizeAttachmentText = (value, max = 180) => String(value || "")
  * ✅ Integração com ERP (criar pedidos, consultar dados, etc)
  * ✅ Controle de acesso por perfil
  */
-export default function HubAtendimento() {
-  const [abaAtiva, setAbaAtiva] = useState("atendimento");
+export default function HubAtendimento({ initialTab = "atendimento" } = {}) {
+  const [abaAtiva, setAbaAtiva] = useState(initialTab);
   const [filtroStatus, setFiltroStatus] = useState("Todas");
   const [filtroCanal, setFiltroCanal] = useState("Todos");
   const [filtroPrioridade, setFiltroPrioridade] = useState("Todas");
@@ -571,6 +574,15 @@ export default function HubAtendimento() {
               <span className="hidden lg:inline">Base IA</span>
             </Button>
             <Button
+              variant={abaAtiva === "bot-intents" ? "default" : "outline"}
+              onClick={() => setAbaAtiva("bot-intents")}
+              size="sm"
+              className={abaAtiva === "bot-intents" ? "bg-indigo-600" : ""}
+            >
+              <Bot className="w-4 h-4 lg:mr-2" />
+              <span className="hidden lg:inline">Bot & Intents</span>
+            </Button>
+            <Button
               variant="outline"
               size="sm"
               onClick={() => setLayoutExpandido(!layoutExpandido)}
@@ -610,6 +622,7 @@ export default function HubAtendimento() {
         {abaAtiva === "relatorios" && (<Suspense fallback={<div className="h-40 rounded-md bg-slate-100 animate-pulse" />}><RelatoriosAtendimento /></Suspense>)}
         {abaAtiva === "multicanal" && (<Suspense fallback={<div className="h-40 rounded-md bg-slate-100 animate-pulse" />}><ChatbotMulticanal /></Suspense>)}
         {abaAtiva === "base" && (<Suspense fallback={<div className="h-40 rounded-md bg-slate-100 animate-pulse" />}><BaseConhecimento /></Suspense>)}
+        {abaAtiva === "bot-intents" && (<Suspense fallback={<div className="h-40 rounded-md bg-slate-100 animate-pulse" />}><ChatbotIntentsSimulator /></Suspense>)}
         
         {/* Aba de Atendimento */}
         {abaAtiva === "atendimento" && (

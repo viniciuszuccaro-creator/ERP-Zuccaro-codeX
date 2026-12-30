@@ -70,8 +70,6 @@ const navigationItems = [
   
   
   { title: "Hub de Atendimento", url: createPageUrl("HubAtendimento"), icon: MessageCircle, group: "principal" },
-  // Página canônica do bot (complementar ao Hub — matriz keep both); estava só em pages.config.
-  { title: "Chatbot de Atendimento", url: createPageUrl("ChatbotAtendimento"), icon: Bot, group: "principal" },
   ];
 
 // React Query client centralizado (padrões seguros + performance)

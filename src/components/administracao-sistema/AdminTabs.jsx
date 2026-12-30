@@ -96,7 +96,20 @@ export default function AdminTabs({
     }
   }, []);
 
-  const canAccess = (perm) => isAdminUser || hasPermission('Sistema', perm, 'visualizar');
+  const permAliases = {
+    "Configurações": ["Configurações", "Configuracoes", "Gerais"],
+    "Integrações": ["Integrações", "Integracoes"],
+    "Segurança": ["Segurança", "Seguranca"],
+    "Controle de Acesso": ["Controle de Acesso", "ControleAcesso", "Acessos"],
+    "IA": ["IA", "IA e Otimização", "IA e Otimizacao"],
+    "Auditoria": ["Auditoria", "Logs"],
+    "Ferramentas": ["Ferramentas"],
+  };
+  const canAccess = (perm) => {
+    if (isAdminUser) return true;
+    const candidates = permAliases[perm] || [perm];
+    return candidates.some((section) => hasPermission('Sistema', section, 'visualizar'));
+  };
 
   const visibleTabs = TAB_DEFS.filter(t => canAccess(t.perm));
   const canAccessFerramentas = canAccess(FERRAMENTAS_TAB.perm);
@@ -220,7 +233,7 @@ export default function AdminTabs({
       {/* ── PARÂMETROS GERAIS ── */}
       <TabsContent value="gerais" className="mt-4">
         <ProtectedSection
-          module="Sistema" section={["Configurações"]} action="visualizar"
+          module="Sistema" section={permAliases["Configurações"]} action="visualizar"
           fallback={<p className="p-4 text-sm text-slate-500">Acesso restrito às Configurações.</p>}
         >
           <div className="w-full h-full overflow-auto">
@@ -232,7 +245,7 @@ export default function AdminTabs({
       {/* ── INTEGRAÇÕES ── */}
       <TabsContent value="integracoes" className="mt-4">
         <ProtectedSection
-          module="Sistema" section={["Integrações"]} action="visualizar"
+          module="Sistema" section={permAliases["Integrações"]} action="visualizar"
           fallback={<p className="p-4 text-sm text-slate-500">Acesso restrito às Integrações.</p>}
         >
           <div className="w-full h-full">
@@ -244,7 +257,7 @@ export default function AdminTabs({
       {/* ── GESTÃO DE ACESSOS ── */}
       <TabsContent value="acessos" className="mt-4">
         <ProtectedSection
-          module="Sistema" section={["Controle de Acesso"]} action="visualizar"
+          module="Sistema" section={permAliases["Controle de Acesso"]} action="visualizar"
           fallback={<p className="p-4 text-sm text-slate-500">Acesso restrito à Gestão de Acessos.</p>}
         >
           <div className="w-full h-full overflow-hidden">
@@ -256,7 +269,7 @@ export default function AdminTabs({
       {/* ── SEGURANÇA & GOVERNANÇA ── */}
       <TabsContent value="seguranca" className="mt-4">
         <ProtectedSection
-          module="Sistema" section={["Segurança"]} action="visualizar"
+          module="Sistema" section={permAliases["Segurança"]} action="visualizar"
           fallback={<p className="p-4 text-sm text-slate-500">Acesso restrito à Segurança.</p>}
         >
           <div className="w-full h-full">
@@ -268,7 +281,7 @@ export default function AdminTabs({
       {/* ── IA & OTIMIZAÇÃO ── */}
       <TabsContent value="ia" className="mt-4">
         <ProtectedSection
-          module="Sistema" section={["IA"]} action="visualizar"
+          module="Sistema" section={permAliases["IA"]} action="visualizar"
           fallback={<p className="p-4 text-sm text-slate-500">Acesso restrito às configurações de IA.</p>}
         >
           <div className="w-full h-full">
@@ -280,7 +293,7 @@ export default function AdminTabs({
       {/* ── AUDITORIA E LOGS ── */}
       <TabsContent value="auditoria" className="mt-4">
         <ProtectedSection
-          module="Sistema" section={["Auditoria"]} action="visualizar"
+          module="Sistema" section={permAliases["Auditoria"]} action="visualizar"
           fallback={<p className="p-4 text-sm text-slate-500">Acesso restrito à Auditoria.</p>}
         >
           <div className="w-full h-full">
