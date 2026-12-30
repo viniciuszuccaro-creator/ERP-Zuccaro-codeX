@@ -116,7 +116,8 @@ test('layout audits React Query v5 cache failures without exposing request paylo
 
   assert.match(layout, /getQueryCache\(\)\.subscribe/);
   assert.match(layout, /getMutationCache\(\)\.subscribe/);
-  assert.match(layout, /event\.query\.queryHash/);
+  assert.match(layout, /auditCacheError\(event\.action\.error, 'query'\)/);
+  assert.doesNotMatch(layout, /event\.query\.queryHash/);
   assert.match(layout, /event\.mutation\.mutationId/);
   assert.match(layout, /AppLayoutShell/);
   assert.doesNotMatch(layout, /auditCacheError\([^\n]+queryKey/);

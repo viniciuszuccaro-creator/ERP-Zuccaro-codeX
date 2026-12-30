@@ -176,7 +176,7 @@ function LayoutContent({ children, currentPageName }) {
 
         // React Query v5 notifica falhas pelos caches de queries e mutations.
         React.useEffect(() => {
-          /** @param {unknown} rawError @param {'query' | 'mutation'} source @param {string | number} reference */
+          /** @param {unknown} rawError @param {'query' | 'mutation'} source @param {number} [reference] */
           const auditCacheError = async (rawError, source, reference) => {
             const error = /** @type {Error & { code?: string, status?: number, response?: { status?: number } }} */ (rawError);
             const message = String(error?.message || error || 'Erro desconhecido');
@@ -192,7 +192,7 @@ function LayoutContent({ children, currentPageName }) {
                   page: currentPageName,
                   empresa_id: empresaAtual?.id || null,
                   group_id: grupoAtual?.id || null,
-                  metadata: { source, reference: String(reference || 'unknown').slice(0, 120) },
+                  metadata: { source, ...(typeof reference === 'number' ? { reference: String(reference) } : {}) },
                 });
               }
             } catch (auditError) {
@@ -201,7 +201,8 @@ function LayoutContent({ children, currentPageName }) {
           };
           const queryUnsubscribe = queryClient.getQueryCache().subscribe((event) => {
             if (event?.type === 'updated' && event.action?.type === 'error') {
-              void auditCacheError(event.action.error, 'query', event.query.queryHash);
+              // queryHash pode conter a chave serializada com filtros e identificadores.
+              void auditCacheError(event.action.error, 'query');
             }
           });
           const mutationUnsubscribe = queryClient.getMutationCache().subscribe((event) => {
