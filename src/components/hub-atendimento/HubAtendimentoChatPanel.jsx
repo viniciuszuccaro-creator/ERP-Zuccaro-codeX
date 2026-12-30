@@ -120,18 +120,18 @@ export default function HubAtendimentoChatPanel({
           </div>
         )}
         <div className="flex gap-2">
-          <input ref={fileInputRef} type="file" className="hidden"
+          <input ref={fileInputRef} type="file" aria-label="Anexar arquivo à conversa" className="hidden"
             onChange={(e) => { const f = e.target.files?.[0]; if (f) { setArquivoAnexo(f); toast.success("Arquivo anexado!"); } }}
             accept="image/*,.pdf,.doc,.docx,.xls,.xlsx"
           />
-          <Button variant="outline" size="icon" onClick={() => fileInputRef.current?.click()} title="Anexar arquivo" disabled={!podeEditarHub}>
+          <Button variant="outline" size="icon" onClick={() => fileInputRef.current?.click()} title="Anexar arquivo" aria-label="Anexar arquivo" disabled={!podeEditarHub}>
             <Paperclip className="w-4 h-4" />
           </Button>
-          <Input value={mensagemAtendente} onChange={(e) => setMensagemAtendente(e.target.value)}
+          <Input aria-label="Mensagem ao cliente" value={mensagemAtendente} onChange={(e) => setMensagemAtendente(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handleSend(); } }}
-            placeholder="Digite sua mensagem... (Enter para enviar)" disabled={!podeEditarHub || enviarMensagemMutation.isPending} className="flex-1"
+            placeholder="Digite sua mensagem… (Enter para enviar)" disabled={!podeEditarHub || enviarMensagemMutation.isPending} className="flex-1"
           />
-          <Button variant="outline" size="icon" onClick={() => { setExibirPainelLateral(true); setPainelLateralConteudo("respostas"); }} title="Respostas Rápidas">
+          <Button variant="outline" size="icon" onClick={() => { setExibirPainelLateral(true); setPainelLateralConteudo("respostas"); }} title="Respostas Rápidas" aria-label="Abrir respostas rápidas">
             <MessageCircle className="w-4 h-4" />
           </Button>
           <Button onClick={handleSend}

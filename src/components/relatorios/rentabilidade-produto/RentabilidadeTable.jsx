@@ -12,7 +12,7 @@ export default function RentabilidadeTable({ top20 }) {
       </CardHeader>
       <CardContent>
         <div className="overflow-x-auto">
-          <Table>
+          <Table aria-label="Rentabilidade por produto">
             <TableHeader>
               <TableRow className="bg-slate-50">
                 {headers.map((h, i) => (
