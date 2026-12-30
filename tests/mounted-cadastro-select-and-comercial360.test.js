@@ -586,6 +586,10 @@ test("Chrome real: CadastroEntitySelect (ID fora da pagina, homonimo, indisponiv
             httpSession: `
               import { __getTestState } from '@/components/lib/useContextoVisual';
               export const HTTP_CONTEXT_CHANGED = 'erp-http-context-changed';
+              export const subscribeErpHttpContext = (listener) => {
+                window.addEventListener(HTTP_CONTEXT_CHANGED, listener);
+                return () => window.removeEventListener(HTTP_CONTEXT_CHANGED, listener);
+              };
               export const readErpHttpSession = () => {
                 const s = __getTestState();
                 if (s.sessionRevoked) return null;
@@ -1343,6 +1347,10 @@ test("Chrome real: PedidoTitulosHttp + PedidoTimelineFluxo via contrato oficial 
           return {
             contents: `
               export const HTTP_CONTEXT_CHANGED = 'erp-http-context-changed';
+              export const subscribeErpHttpContext = (listener) => {
+                window.addEventListener(HTTP_CONTEXT_CHANGED, listener);
+                return () => window.removeEventListener(HTTP_CONTEXT_CHANGED, listener);
+              };
               let currentSession = { groupId: 'grp-cpa', empresaId: 'emp-cpa', actorId: 'actor-a', token: 'tok-b618' };
               export const readErpHttpSession = () => currentSession;
               export const __setSession = (next) => { currentSession = next; };
@@ -1792,6 +1800,10 @@ test("Chrome real: CentralVendas360Shell completo (Revenda com parcela planejada
           return {
             contents: `
               export const HTTP_CONTEXT_CHANGED = 'erp-http-context-changed';
+              export const subscribeErpHttpContext = (listener) => {
+                window.addEventListener(HTTP_CONTEXT_CHANGED, listener);
+                return () => window.removeEventListener(HTTP_CONTEXT_CHANGED, listener);
+              };
               let currentSession = { groupId: 'grp-cpa', empresaId: 'emp-cpa', actorId: 'actor-sintetico', token: 'tok-shell-360' };
               export const readErpHttpSession = () => currentSession;
               export const __setSession = (next) => { currentSession = next; };
@@ -2282,6 +2294,10 @@ test("Chrome real: PedidoTitulosHttp (modalidade, boleto/cartao aberto, parcial,
           const modules = {
             session: `
               export const HTTP_CONTEXT_CHANGED = "erp-http-context-changed";
+              export const subscribeErpHttpContext = (listener) => {
+                window.addEventListener(HTTP_CONTEXT_CHANGED, listener);
+                return () => window.removeEventListener(HTTP_CONTEXT_CHANGED, listener);
+              };
               const sess = { token: "tok-fin", actorId: "act-1", groupId: "grp-cpa", empresaId: "emp-cpa" };
               export const readErpHttpSession = () => sess;
               export const getErpHttpSession = () => sess;
