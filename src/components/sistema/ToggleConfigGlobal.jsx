@@ -39,7 +39,7 @@ export default function ToggleConfigGlobal({
   const { saving: savingSelf, handleToggle: handleToggleSelf, getToggleValue: getToggleValueSelf } = useToggleConfig(eId, gId, queryKeySelf);
 
   const hasScope = Boolean(user?.id && (eId || gId));
-  const { data: configsSelf, isFetching: isFetchingSelf } = useQuery({
+  const { data: configsSelf, isFetching: isFetchingSelf, isError: isErrorSelf } = useQuery({
     queryKey: queryKeySelf,
     queryFn: () => loadScopedConfiguracaoSistema({ empresaId: eId, grupoId: gId, limit: 200, includeGlobal: true }),
     enabled: !onToggleProp && !getToggleValueProp && hasScope,
@@ -77,7 +77,7 @@ export default function ToggleConfigGlobal({
           aria-label={label}
           checked={checked}
           onCheckedChange={() => onToggle && onToggle(chaveFinal, categoria, !checked)}
-          disabled={disabled || isSaving || (!isManaged && (!hasScope || !configsSelf))}
+          disabled={disabled || isSaving || (!isManaged && (!hasScope || !configsSelf || isErrorSelf))}
         />
       </div>
     </div>
