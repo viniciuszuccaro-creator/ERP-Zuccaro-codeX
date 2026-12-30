@@ -172,3 +172,27 @@ test('Agenda isolates cached results when the previous scope responds late', asy
   }
   client.clear();
 });
+
+test('Agenda shares load failure and retry before rendering any view', () => {
+  const start = source.indexOf('{!contextoValido ? <p role="status">Selecione um contexto autorizado para consultar a Agenda.</p>');
+  const end = source.indexOf('        </CardContent>', start);
+  assert.ok(start >= 0 && end > start);
+  const jsx = '<>' + source.slice(start, end) + '</>';
+  const emitted = ts.transpileModule(`const rendered = ${jsx};`, {
+    compilerOptions: { jsx: ts.JsxEmit.React },
+  }).outputText;
+  const evaluate = new Function('React', 'contextoValido', 'consultaEventos', 'Button', 'visualizacao',
+    'renderCalendarioMensal', 'renderVisaoSemanal', 'renderVisaoDiaria', emitted + '\nreturn rendered;');
+  const react = { createElement: (type, props, ...children) => ({ type, props, children }) };
+  let retries = 0;
+  let renders = 0;
+  const render = () => { renders++; };
+  for (const view of ['mes', 'semana', 'dia', 'lista']) {
+    const result = evaluate(react, true, { isError: true, refetch: () => { retries++; } },
+      'button', view, render, render, render);
+    assert.equal(result.children[0].children[0].props.role, 'alert');
+    result.children[0].children[1].props.onClick();
+  }
+  assert.equal(retries, 4);
+  assert.equal(renders, 0);
+});

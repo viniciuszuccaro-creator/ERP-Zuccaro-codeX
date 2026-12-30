@@ -766,7 +766,7 @@ function AgendaContextual({ contexto, user }) {
       </div>
 
       {/* KPIs */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+      {contextoValido && consultaEventos.isSuccess && <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
         <Card className="border-0 shadow-md">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium text-slate-600">Hoje</CardTitle>
@@ -810,7 +810,7 @@ function AgendaContextual({ contexto, user }) {
             <p className="text-xs text-slate-500 mt-1">eventos cadastrados</p>
           </CardContent>
         </Card>
-      </div>
+      </div>}
 
       {/* Calendário */}
       <ErrorBoundary>
@@ -1213,20 +1213,22 @@ function AgendaContextual({ contexto, user }) {
         </CardHeader>
 
         <CardContent className="p-6">
-          {visualizacao === 'mes' && renderCalendarioMensal()}
-          {visualizacao === 'semana' && renderVisaoSemanal()}
-          {visualizacao === 'dia' && renderVisaoDiaria()}
-          {visualizacao === 'lista' && (
-            !contextoValido ? <p role="status">Selecione um contexto autorizado para consultar a Agenda.</p>
-              : consultaEventos.isPending ? <p role="status">Carregando eventos…</p>
-                : consultaEventos.isError ? (
-                  <div className="space-y-2">
-                    <p role="alert">Não foi possível carregar os eventos da Agenda.</p>
-                    <Button type="button" variant="outline" disabled={consultaEventos.isFetching}
-                      onClick={() => void consultaEventos.refetch()}>Tentar novamente</Button>
-                  </div>
-                ) : <AgendaListaView eventos={filteredEventos} onEventoClick={setVisualizandoEvento} statusColors={statusColors} />
-          )}
+          {!contextoValido ? <p role="status">Selecione um contexto autorizado para consultar a Agenda.</p>
+            : consultaEventos.isPending ? <p role="status">Carregando eventos…</p>
+              : consultaEventos.isError ? (
+                <div className="space-y-2">
+                  <p role="alert">Não foi possível carregar os eventos da Agenda.</p>
+                  <Button type="button" variant="outline" disabled={consultaEventos.isFetching}
+                    onClick={() => void consultaEventos.refetch()}>Tentar novamente</Button>
+                </div>
+              ) : (
+                <>
+                  {visualizacao === 'mes' && renderCalendarioMensal()}
+                  {visualizacao === 'semana' && renderVisaoSemanal()}
+                  {visualizacao === 'dia' && renderVisaoDiaria()}
+                  {visualizacao === 'lista' && <AgendaListaView eventos={filteredEventos} onEventoClick={setVisualizandoEvento} statusColors={statusColors} />}
+                </>
+              )}
         </CardContent>
       </Card>
       </ErrorBoundary>
