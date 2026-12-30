@@ -1,8 +1,9 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useLayoutEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Progress } from "@/components/ui/progress";
+import { subscribeErpHttpContext } from "@/api/erpHttpSession";
 import { useQuery } from "@tanstack/react-query";
 import { usuarioNoEscopo } from "@/components/sistema/central-perfis-acesso/rbacScopeUtils";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
@@ -25,11 +26,14 @@ import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContaine
 const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899'];
 
 export default function MonitorAcessoRealtime() {
-  const [tempoReal, setTempoReal] = useState(new Date());
+  const [sessionRevision, setSessionRevision] = useState(0);
+  useLayoutEffect(() => subscribeErpHttpContext(() => {
+    setSessionRevision(revision => revision + 1);
+  }), []);
   const { contextoCanonico, contextoValido: contextoVisualValido, empresasDoGrupo = [], filterInContext, createInContext } = useContextoVisual();
   const { user, isAdmin, hasPermission } = usePermissions();
   const { scopeType: contexto, groupId: grupoAtivoId, empresaId: empresaAtivaId } = contextoCanonico;
-  const scopeKey = JSON.stringify([grupoAtivoId, empresaAtivaId]);
+  const scopeKey = JSON.stringify([grupoAtivoId, empresaAtivaId, contexto, user?.id, sessionRevision]);
   const contextoValido = contextoVisualValido && Boolean(user?.id);
   const podeVisualizarMonitor = isAdmin() ||
     hasPermission('Sistema', ['Seguranca', 'Monitoramento', 'AcessoRealtime'], 'visualizar') ||
@@ -38,14 +42,6 @@ export default function MonitorAcessoRealtime() {
     hasPermission('Sistema', 'Seguranca', 'visualizar') ||
     hasPermission('Sistema', 'Segurança', 'visualizar') ||
     hasPermission('Sistema', 'AcessoRealtime', 'visualizar');
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setTempoReal(new Date());
-    }, 30000); // Atualiza a cada 30s
-
-    return () => clearInterval(interval);
-  }, []);
 
   useEffect(() => {
     if (contextoValido && podeVisualizarMonitor) return;
@@ -68,7 +64,7 @@ export default function MonitorAcessoRealtime() {
   }, [contextoValido, podeVisualizarMonitor, user?.id, user?.email, user?.full_name, empresaAtivaId, grupoAtivoId]);
 
   const { data: usuarios = [] } = useQuery({
-    queryKey: ['usuarios-monitor', scopeKey, contexto, user?.id],
+    queryKey: ['usuarios-monitor', scopeKey],
     queryFn: async () => {
       const rows = await filterInContext('User', {}, 'full_name', 500);
       const empresasGrupoIds = empresasDoGrupo.map(empresa => empresa.id);
@@ -77,12 +73,16 @@ export default function MonitorAcessoRealtime() {
       }));
     },
     enabled: contextoValido && podeVisualizarMonitor,
+    refetchInterval: 30000,
+    gcTime: 0,
   });
 
-  const { data: auditoriaRecente = [] } = useQuery({
-    queryKey: ['auditoria-realtime', scopeKey, contexto, user?.id, tempoReal],
+  const { data: auditoriaRecente = [], dataUpdatedAt } = useQuery({
+    queryKey: ['auditoria-realtime', scopeKey],
     queryFn: () => filterInContext('AuditoriaAcesso', {}, '-created_date', 100),
     enabled: contextoValido && podeVisualizarMonitor,
+    refetchInterval: 30000,
+    gcTime: 0,
   });
 
   const getDataEvento = (evento) => evento?.data_hora || evento?.created_date || evento?.updated_date;
@@ -167,7 +167,7 @@ export default function MonitorAcessoRealtime() {
             <Activity className="w-5 h-5 text-blue-600 animate-pulse" />
             Monitor de Acesso em Tempo Real
             <Badge className="bg-green-600 text-white ml-auto">
-              Atualizado: {tempoReal.toLocaleTimeString('pt-BR')}
+              {dataUpdatedAt ? `Atualizado às ${new Date(dataUpdatedAt).toLocaleTimeString('pt-BR')}` : 'Aguardando atualização'}
             </Badge>
           </CardTitle>
         </CardHeader>
