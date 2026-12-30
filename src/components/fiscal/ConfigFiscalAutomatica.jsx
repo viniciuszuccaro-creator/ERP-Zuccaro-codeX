@@ -85,7 +85,8 @@ export default function ConfigFiscalAutomatica({ empresaId, groupId }) {
     permite_emissao_sem_estoque: config?.permite_emissao_sem_estoque || false
   });
   const formData = { ...fiscalFormData, data_validade_certificado: fiscalFormData.certificado_tipo === 'A1'
-    ? certificate?.validTo || '' : fiscalFormData.data_validade_certificado };
+    ? (certificateQuery.isSuccess && !certificateQuery.isFetching && certificate?.state === 'ACTIVE' ? certificate.validTo : '')
+    : fiscalFormData.data_validade_certificado };
 
   React.useEffect(() => {
     if (config) {
@@ -140,10 +141,10 @@ export default function ConfigFiscalAutomatica({ empresaId, groupId }) {
         });
       }
 
-      if (!certificate && formData.certificado_tipo === "A1") {
+      if (formData.certificado_tipo === "A1" && certificate?.state !== "ACTIVE") {
         alertas.push({
           tipo: "configuracao_incompleta",
-          mensagem: "Certificado A1 não enviado",
+          mensagem: "Nenhum certificado A1 ativo no cofre",
           data: new Date().toISOString()
         });
       }
