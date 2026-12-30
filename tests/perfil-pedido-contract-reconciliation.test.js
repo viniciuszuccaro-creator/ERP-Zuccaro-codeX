@@ -155,3 +155,14 @@ test('Pedidos tab keeps separate canonical routing and preserves all mutation ha
   assert.ok(source.includes('pedidoLegacyStatusLabel(p.status).toLowerCase().includes(searchLower)'));
   assert.ok(source.includes('canGerarOP && (isPedidoLegacyProducaoSobMedida(pedido.tipo_pedido)'));
 });
+
+test('segregação de funções acompanha as permissões atuais e libera após remover o conflito', () => {
+  const ast = parse('src/components/cadastros/PerfilAcessoForm.jsx');
+  const fn = ast.statements.find(node => ts.isFunctionDeclaration(node) && node.name.text === 'avaliarConflitosSoD');
+  const avaliar = evaluate(fn.getText(ast).replace('export ', ''), {});
+  const permissoes = { cadastros: { criar_fornecedor: true }, financeiro: { aprovar_pagamentos: true } };
+  assert.equal(avaliar(permissoes).some(conflito => conflito.tipo === 'CRÍTICO'), true);
+  permissoes.financeiro.aprovar_pagamentos = false;
+  assert.equal(avaliar(permissoes).length, 0);
+  assert.equal(avaliar(undefined).length, 0);
+});
