@@ -1,6 +1,6 @@
 import React from "react";
 import { AlertTriangle } from "lucide-react";
-import { base44 } from "@/api/base44Client";
+import { sendErrorAudit } from "@/components/lib/errorAudit";
 
 export default class ErrorBoundary extends React.Component {
   constructor(props) {
@@ -15,15 +15,11 @@ export default class ErrorBoundary extends React.Component {
   async componentDidCatch(error, info) {
     console.error("ErrorBoundary caught:", error, info);
     try {
-      await base44.entities?.AuditLog?.create?.({
-        usuario: 'UI',
-        acao: 'Visualização',
-        modulo: 'Sistema',
-        tipo_auditoria: 'ui',
-        entidade: 'ErrorBoundary',
-        descricao: String(error?.message || error),
-        dados_novos: { info },
-        data_hora: new Date().toISOString(),
+      await sendErrorAudit({
+        module: 'Sistema',
+        page: 'ErrorBoundary',
+        message: 'Falha na renderização da interface',
+        metadata: { source: 'render-error' },
       });
     } catch (error) {
       console.error('[ErrorBoundary] Falha ao registrar erro da interface', error);

@@ -5,6 +5,7 @@ import { evaluateMfaScopeAccess } from './_lib/security/totpVerificationPolicy.j
 const ERROR_LABELS = {
   query: 'Falha de consulta',
   mutation: 'Falha de gravação',
+  'render-error': 'Falha na renderização da interface',
   'window-error': 'Erro não tratado na interface',
   'unhandled-rejection': 'Operação assíncrona rejeitada',
 };

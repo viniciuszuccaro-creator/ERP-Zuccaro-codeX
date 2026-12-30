@@ -155,6 +155,7 @@ test('error audit preserves diagnostic categories without persisting raw error t
   assert.deepEqual(summarize(fixture), {
     source: 'query', status: 403, messageLength: fixture.message.length, stackLength: fixture.stack.length,
   });
+  assert.equal(summarize({ metadata: { source: 'render-error' } }).source, 'render-error');
   assert.equal(summarize({ metadata: { source: 'informação privada' } }).source, null);
   assert.doesNotMatch(worker, /descricao:.*body\?\.message|dados_novos:.*body\?\.stack/);
 });
@@ -185,12 +186,11 @@ test('error audit writes only after verifying the requested tenant membership', 
   assert.equal(writes[0].empresa_id, 'e1');
 });
 
-test('layout requires a persisted audit receipt and rejects the local simulation receipt', async () => {
-  const layout = await readFile(new URL('../src/Layout.jsx', import.meta.url), 'utf8');
-  const start = layout.indexOf('async function sendLayoutErrorAudit(');
-  const end = layout.indexOf('const navigationItems', start);
-  assert.ok(start >= 0 && end > start);
-  const build = new Function('base44', layout.slice(start, end) + '\nreturn sendLayoutErrorAudit;');
+test('shared error audit requires a persisted receipt and rejects a local simulation', async () => {
+  const source = await readFile(new URL('../src/components/lib/errorAudit.js', import.meta.url), 'utf8');
+  const start = source.indexOf('async function sendErrorAudit(');
+  assert.ok(start >= 0);
+  const build = new Function('base44', source.slice(start) + '\nreturn sendErrorAudit;');
   const results = [{ data: { ok: true, local: true } }, { data: { ok: false } }, { data: { ok: true } }];
   const calls = [];
   const send = build({

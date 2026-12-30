@@ -1,3 +1,4 @@
+import { sendErrorAudit } from "@/components/lib/errorAudit";
 import React, { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { createPageUrl } from "@/utils";
@@ -44,15 +45,6 @@ const reportLayoutFailure = (operation, error, context = {}) => {
     ...context,
   });
 };
-
-async function sendLayoutErrorAudit(payload) {
-  if (!await base44.auth.isAuthenticated()) return;
-  const response = await base44.functions.invoke('auditError', payload);
-  const receipt = response?.data ?? response;
-  if (receipt?.ok !== true || receipt.local === true) {
-    throw new Error('A auditoria de erro não confirmou a gravação.');
-  }
-}
 
 const navigationItems = [
         { title: "Dashboard", url: createPageUrl("Dashboard"), icon: LayoutDashboard, group: "principal" },
@@ -193,7 +185,7 @@ function LayoutContent({ children, currentPageName }) {
             if (error?.name === 'AbortError' || error?.code === 'ERR_CANCELED' || /aborted|abort|canceled|cancelled/i.test(message)) return;
             if (status === 429 || /rate limit/i.test(message)) return;
             try {
-              await sendLayoutErrorAudit({
+              await sendErrorAudit({
                 module: moduleName || 'Sistema',
                 message: source === 'query' ? 'Falha de consulta' : 'Falha de gravação',
                 page: currentPageName,
@@ -517,7 +509,7 @@ function LayoutContent({ children, currentPageName }) {
                                       if (status === 429 || /rate limit/i.test(String(msg))) { return; }
                             (async () => {
                               try {
-                                await sendLayoutErrorAudit({
+                                await sendErrorAudit({
                                   module: moduleName || 'Sistema',
                                   message: 'Erro não tratado na interface',
                                   page: currentPageName,
@@ -539,7 +531,7 @@ function LayoutContent({ children, currentPageName }) {
                                       if (status === 429 || /rate limit/i.test(String(msg))) { return; }
                             (async () => {
                               try {
-                                await sendLayoutErrorAudit({
+                                await sendErrorAudit({
                                   module: moduleName || 'Sistema',
                                   message: 'Operação assíncrona rejeitada',
                                   page: currentPageName,
