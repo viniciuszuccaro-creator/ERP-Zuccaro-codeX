@@ -2014,10 +2014,17 @@ const normalizeSnapshotRecord = (entityName, raw, topology) => {
     return record;
   }
 
-  if (!record.group_id && !record.grupo_id && !record.grupo_empresarial_id && record.empresa_id) {
+  const declaredGroups = new Set([record.group_id, record.grupo_id, record.grupo_empresarial_id]
+    .filter(Boolean).map(String));
+  if (declaredGroups.size > 1) return null;
+  if (record.empresa_id) {
     const company = topology.companiesById?.get(String(record.empresa_id));
-    const groupId = company?.group_id || company?.grupo_id || company?.grupo_empresarial_id;
-    if (groupId) record.group_id = groupId;
+    const companyGroups = new Set([company?.group_id, company?.grupo_id, company?.grupo_empresarial_id]
+      .filter(Boolean).map(String));
+    if (companyGroups.size > 1) return null;
+    const [groupId] = companyGroups;
+    if (groupId && declaredGroups.size && !declaredGroups.has(groupId)) return null;
+    if (groupId && !declaredGroups.size) record.group_id = groupId;
   }
 
   if (entityName === 'Colaborador') return stripSegredosMigracao(record);
@@ -2081,10 +2088,19 @@ export const hydrateLocalBase44FromSnapshot = async ({ force = false, includeAud
       };
       return;
     }
+    let scopeConflicts = 0;
     const normalizedRows = Array.isArray(rows)
-      ? rows.map((row) => normalizeSnapshotRecord(entityName, row, snapshotTopology))
+      ? rows.flatMap((row) => {
+          const normalized = normalizeSnapshotRecord(entityName, row, snapshotTopology);
+          if (normalized) return [normalized];
+          scopeConflicts++;
+          return [];
+        })
       : rows;
-    summary[entityName] = mergeSnapshotRecords(db, entityName, normalizedRows);
+    summary[entityName] = {
+      ...mergeSnapshotRecords(db, entityName, normalizedRows),
+      ...(scopeConflicts ? { scopeConflicts } : {}),
+    };
   });
 
   const topology = selectImportedTopology(db);

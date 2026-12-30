@@ -570,3 +570,15 @@ test('índice da carga usa somente empresas incluídas e mantém os campos exist
   assert.equal(build(stored, []).get('e1').nome, undefined);
   assert.match(source, /buildSnapshotCompanyIndex\(getEntityStore\(db, 'Empresa'\), rowsForImport\('Empresa'\)\)/);
 });
+
+test('carga local descarta cadastros com grupo conflitante sem reatribuir o registro', async () => {
+  const source = await readFile(new URL('../src/api/localBase44Client.js', import.meta.url), 'utf8');
+  const start = source.indexOf('const normalizeSnapshotRecord =');
+  const end = source.indexOf('export const hydrateLocalBase44FromSnapshot', start);
+  const normalize = new Function(source.slice(start, end) + '\nreturn normalizeSnapshotRecord;')();
+  const topology = { companiesById: new Map([['e2', { group_id: 'g2' }]]) };
+  assert.equal(normalize('Produto', { id: 'p', empresa_id: 'e2', group_id: 'g1' }, topology), null);
+  assert.equal(normalize('Produto', { id: 'p', grupo_id: 'g2', group_id: 'g1' }, topology), null);
+  assert.deepEqual(normalize('Produto', { id: 'p', empresa_id: 'e2', grupo_id: 'g2' }, topology),
+    { id: 'p', empresa_id: 'e2', grupo_id: 'g2' });
+});
