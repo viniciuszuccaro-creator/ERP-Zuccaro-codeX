@@ -1,7 +1,7 @@
-import React, { useState } from "react";
-import { base44 } from "@/api/base44Client";
+import React from "react";
 import useCadastroRecordState from './useCadastroRecordState';
 import { useQuery } from "@tanstack/react-query";
+import useCadastroFormScopeGuard from './hooks/useCadastroFormScopeGuard';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -18,18 +18,24 @@ import CadastroCodigoRegistroField from "@/components/cadastros/CadastroCodigoRe
 
 const sanitizeText = (value, max = 255) => String(value ?? "").replace(/[<>]/g, "").slice(0, max).trim();
 const sanitizeEndereco = (endereco = {}) => Object.fromEntries(Object.entries(endereco || {}).map(([key, value]) => [key, sanitizeText(value, 180)]));
+const sanitizeCoordinate = (value) => {
+  if (value == null || String(value).trim() === "") return null;
+  const coordinate = Number(value);
+  return Number.isFinite(coordinate) ? coordinate : null;
+};
 const sanitizeGeo = (geo = {}) => ({
-  latitude: Number.isFinite(Number(geo?.latitude)) ? Number(geo.latitude) : null,
-  longitude: Number.isFinite(Number(geo?.longitude)) ? Number(geo.longitude) : null,
+  latitude: sanitizeCoordinate(geo?.latitude),
+  longitude: sanitizeCoordinate(geo?.longitude),
   google_maps_url: sanitizeText(geo?.google_maps_url, 500)
 });
 
 export default function CentroOperacaoForm({ centro, item, data, initialData, defaultValues, onSubmit, isSubmitting, windowMode = false }) {
   const dadosIniciais = item || data || initialData || defaultValues || centro;
-  const { canCreate, canEdit } = usePermissions();
-  const { empresaAtual, grupoAtual, contexto } = useContextoVisual();
+  const { canCreate, canEdit, user } = usePermissions();
+  const { empresaAtual, grupoAtual, contexto, contextoCanonico, contextoValido: contextoAutorizado, filterInContext } = useContextoVisual();
   const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || dadosIniciais?.group_id || null;
-  const contextoValido = Boolean(empresaAtual?.id || groupId || dadosIniciais?.empresa_id || dadosIniciais?.group_id);
+  const { isCurrent } = useCadastroFormScopeGuard(contextoCanonico?.groupId, contextoCanonico?.empresaId);
+  const contextoValido = contextoAutorizado && isCurrent();
   const podeCriar = canCreate("Cadastros", "CentroOperacao") || canCreate("Logistica", "CentroOperacao") || canCreate("Cadastros", null);
   const podeEditar = canEdit("Cadastros", "CentroOperacao") || canEdit("Logistica", "CentroOperacao") || canEdit("Cadastros", null);
   const podeSalvar = dadosIniciais?.id ? podeEditar : podeCriar;
@@ -43,30 +49,29 @@ export default function CentroOperacaoForm({ centro, item, data, initialData, de
     ...dadosIniciais
   }, JSON.stringify([dadosIniciais?.id ?? null, dadosIniciais?.updated_at ?? dadosIniciais?.updated_date ?? null, grupoAtual?.id ?? null, empresaAtual?.id ?? null, contexto]));
 
+  const podeConsultarResponsaveis = contextoValido && podeSalvar && Boolean(user?.id);
   const { data: colaboradores = [] } = useQuery({
-    queryKey: ['colaboradores-centro-operacao', groupId, empresaAtual?.id],
-    queryFn: () => base44.entities.Colaborador.list(),
-    enabled: contextoValido,
+    queryKey: ['colaboradores-centro-operacao', contextoCanonico?.scopeType, contextoCanonico?.groupId, contextoCanonico?.empresaId, user?.id],
+    queryFn: () => filterInContext('Colaborador', contextoCanonico.scopeType === 'empresa' ? { empresa_alocada_id: contextoCanonico.empresaId } : {}, 'nome_completo', 200),
+    enabled: podeConsultarResponsaveis,
   });
 
-  const handleCEPFound = async (endereco) => {
-    if (!podeSalvar) return;
+  const handleCEPFound = (endereco) => {
+    if (!podeSalvar || !contextoValido || !isCurrent()) return;
     const enderecoLimpo = sanitizeEndereco(endereco);
-    setFormData({ ...formData, endereco: enderecoLimpo });
-    const enderecoCompleto = enderecoLimpo.logradouro + ", " + (enderecoLimpo.numero || "s/n") + " - " + enderecoLimpo.cidade + ", " + enderecoLimpo.estado;
-    toast.info('IA buscando coordenadas GPS...');
-    setTimeout(() => {
-      setFormData(prev => ({
-        ...prev,
-        geolocalizacao: {
-          latitude: -23.550520,
-          longitude: -46.633308,
-          google_maps_url: "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(enderecoCompleto)
-        }
-      }));
-      toast.success('Coordenadas GPS salvas automaticamente');
-    }, 1000);
+    const busca = [enderecoLimpo.logradouro, enderecoLimpo.numero, enderecoLimpo.cidade, enderecoLimpo.estado, enderecoLimpo.cep]
+      .filter(Boolean).join(", ");
+    setFormData(prev => ({
+      ...prev,
+      endereco: enderecoLimpo,
+      geolocalizacao: {
+        latitude: null,
+        longitude: null,
+        google_maps_url: busca ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(busca) : ""
+      }
+    }));
   };
+  const { latitude, longitude } = sanitizeGeo(formData.geolocalizacao);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -74,8 +79,8 @@ export default function CentroOperacaoForm({ centro, item, data, initialData, de
       toast.error(dadosIniciais?.id ? 'Sem permissão para editar centro de operacao.' : 'Sem permissão para criar centro de operacao.');
       return;
     }
-    if (!contextoValido) {
-      toast.error('Selecione um grupo ou empresa antes de salvar.');
+    if (!contextoValido || !isCurrent()) {
+      toast.error('Reabra o cadastro no grupo ou empresa ativos antes de salvar.');
       return;
     }
     const payload = {
@@ -97,6 +102,10 @@ export default function CentroOperacaoForm({ centro, item, data, initialData, de
     }
     onSubmit(payload);
   };
+
+  if (!contextoValido) {
+    return <p role="status">Selecione um contexto autorizado e reabra o cadastro.</p>;
+  }
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
@@ -130,15 +139,15 @@ export default function CentroOperacaoForm({ centro, item, data, initialData, de
         <Select value={formData.responsavel_id} onValueChange={(value) => { const colab = colaboradores.find(c => c.id === value); setFormData({ ...formData, responsavel_id: value, responsavel_nome: colab?.nome_completo }); }} disabled={!podeSalvar || !contextoValido}>
           <SelectTrigger data-permission="Cadastros.CentroOperacao.editar" data-action="selecionar-responsavel-centro-operacao" data-sensitive id="centrooperacao-responsavel"><SelectValue placeholder="Selecione o responsavel" /></SelectTrigger>
           <SelectContent>
-            {colaboradores.map(c => (<SelectItem key={c.id} value={c.id}>{c.nome_completo}</SelectItem>))}
+            {(podeConsultarResponsaveis ? colaboradores : []).map(c => (<SelectItem key={c.id} value={c.id}>{c.nome_completo}</SelectItem>))}
           </SelectContent>
         </Select>
       </div>
 
       <BuscaCEP onEnderecoEncontrado={handleCEPFound} />
 
-      {formData.geolocalizacao?.latitude && (
-        <Card className="border-green-200 bg-green-50"><CardContent className="p-3"><div className="flex items-center gap-2"><MapPin className="w-4 h-4 text-green-600" /><p className="text-sm"><strong>GPS:</strong> {formData.geolocalizacao.latitude.toFixed(6)}, {formData.geolocalizacao.longitude.toFixed(6)}</p></div></CardContent></Card>
+      {latitude !== null && longitude !== null && (
+        <Card className="border-green-200 bg-green-50"><CardContent className="p-3"><div className="flex items-center gap-2"><MapPin className="w-4 h-4 text-green-600" /><p className="text-sm"><strong>GPS:</strong> {latitude.toFixed(6)}, {longitude.toFixed(6)}</p></div></CardContent></Card>
       )}
 
       <div className="flex items-center space-x-2 p-3 border rounded-lg">
