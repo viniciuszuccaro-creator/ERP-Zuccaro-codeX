@@ -148,8 +148,8 @@ test('success callbacks await audit before invalidation and UI reset; audit erro
 
 test('Agenda isolates cached results when the previous scope responds late', async () => {
   const client = new QueryClient();
-  const scope = (contextoCanonico) =>
-    new Function('contextoCanonico', `return ${find('queryScope').initializer.getText(ast)}`)(contextoCanonico);
+  const scope = (contextoCanonico, user = { id: 'actor-one' }) =>
+    new Function('contextoCanonico', 'user', `return ${find('queryScope').initializer.getText(ast)}`)(contextoCanonico, user);
   const contexts = [
     { groupId: 'cpa', scopeType: 'grupo', empresaId: 'cpa' },
     { groupId: 'cpa', scopeType: 'empresa', empresaId: 'cpa' },
@@ -159,6 +159,8 @@ test('Agenda isolates cached results when the previous scope responds late', asy
   for (const name of ['consultaEventos', 'clientes', 'pedidos']) {
     const keys = contexts.map(context => bind(name, 'queryKey', { queryScope: scope(context) }));
     assert.equal(new Set(keys.map(JSON.stringify)).size, contexts.length);
+    const otherActorKey = bind(name, 'queryKey', { queryScope: scope(contexts[0], { id: 'actor-two' }) });
+    assert.notDeepEqual(otherActorKey, keys[0]);
     assert.equal(bind(name, 'enabled', { contextoValido: false }), false);
     let finish;
     const pending = client.fetchQuery({ queryKey: keys[0], queryFn: () => new Promise(resolve => { finish = resolve; }) });

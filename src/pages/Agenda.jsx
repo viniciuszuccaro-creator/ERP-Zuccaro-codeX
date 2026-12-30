@@ -35,9 +35,22 @@ import { useWindow } from "@/components/lib/useWindow";
 import ErrorBoundary from "@/components/lib/ErrorBoundary";
 import ProtectedSection from "@/components/security/ProtectedSection";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
+import { useUser } from "@/components/lib/UserContext";
 
 
 function Agenda() {
+  const contexto = useContextoVisual();
+  const { user, isLoading } = useUser();
+  const { groupId, scopeType, empresaId } = contexto.contextoCanonico;
+  const key = JSON.stringify([user?.id, groupId, scopeType, empresaId]);
+  if (isLoading) return <p role="status">Carregando sessão…</p>;
+  if (!user?.id || !contexto.contextoValido) {
+    return <p role="status">Selecione um contexto autorizado para consultar a Agenda.</p>;
+  }
+  return <AgendaContextual key={key} contexto={contexto} user={user} />;
+}
+
+function AgendaContextual({ contexto, user }) {
   const [visualizacao, setVisualizacao] = useState("mes");
   const [dataAtual, setDataAtual] = useState(new Date());
   const [eventoDialogOpen, setEventoDialogOpen] = useState(false);
@@ -83,7 +96,7 @@ function Agenda() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { openWindow } = useWindow();
-  const { filterInContext, carimbarContexto, updateInContext, empresaAtual, contextoCanonico, contextoValido } = useContextoVisual();
+  const { filterInContext, carimbarContexto, updateInContext, empresaAtual, contextoCanonico, contextoValido } = contexto;
 
   const [eventoForm, setEventoForm] = useState({
     titulo: "",
@@ -109,7 +122,7 @@ function Agenda() {
     notificar_whatsapp: false // New field
   });
 
-  const queryScope = [contextoCanonico.groupId, contextoCanonico.scopeType, contextoCanonico.empresaId];
+  const queryScope = [user.id, contextoCanonico.groupId, contextoCanonico.scopeType, contextoCanonico.empresaId];
 
   const consultaEventos = useQuery({
     queryKey: ['eventos', ...queryScope],
@@ -117,11 +130,6 @@ function Agenda() {
     queryFn: () => filterInContext('Evento', {}, '-data_inicio'),
   });
   const { data: eventos = [] } = consultaEventos;
-
-  const { data: user } = useQuery({
-    queryKey: ['user'],
-    queryFn: () => base44.auth.me(),
-  });
 
   const { data: clientes = [] } = useQuery({
     queryKey: ['clientes', ...queryScope],

@@ -202,7 +202,21 @@ const agendaListEdits = [
   ["          {visualizacao === 'dia' && renderVisaoDiaria()}\n          {visualizacao === 'lista' && (\n            !contextoValido ? <p role=\"status\">Selecione um contexto autorizado para consultar a Agenda.</p>\n              : consultaEventos.isPending ? <p role=\"status\">Carregando eventos…</p>\n                : consultaEventos.isError ? (\n                  <div className=\"space-y-2\">\n                    <p role=\"alert\">Não foi possível carregar os eventos da Agenda.</p>\n                    <Button type=\"button\" variant=\"outline\" disabled={consultaEventos.isFetching}\n                      onClick={() => void consultaEventos.refetch()}>Tentar novamente</Button>\n                  </div>\n                ) : <AgendaListaView eventos={filteredEventos} onEventoClick={setVisualizandoEvento} statusColors={statusColors} />\n          )}\n        </CardContent>\n", "          {visualizacao === 'dia' && renderVisaoDiaria()}\n        </CardContent>\n"],
 ];
 
+const agendaSessionEdits = [
+  ["import { useUser } from \"@/components/lib/UserContext\";\n", ""],
+  ["function Agenda() {\n  const contexto = useContextoVisual();\n  const { user, isLoading } = useUser();\n  const { groupId, scopeType, empresaId } = contexto.contextoCanonico;\n  const key = JSON.stringify([user?.id, groupId, scopeType, empresaId]);\n  if (isLoading) return <p role=\"status\">Carregando sessão…</p>;\n  if (!user?.id || !contexto.contextoValido) {\n    return <p role=\"status\">Selecione um contexto autorizado para consultar a Agenda.</p>;\n  }\n  return <AgendaContextual key={key} contexto={contexto} user={user} />;\n}\n\nfunction AgendaContextual({ contexto, user }) {\n", "function Agenda() {\n"],
+  ["empresaAtual, contextoCanonico, contextoValido } = contexto;", "empresaAtual, contextoCanonico, contextoValido } = useContextoVisual();"],
+  ["const queryScope = [user.id, contextoCanonico.groupId", "const queryScope = [contextoCanonico.groupId"],
+  ["  const { data: eventos = [] } = consultaEventos;\n\n", "  const { data: eventos = [] } = consultaEventos;\n\n  const { data: user } = useQuery({\n    queryKey: ['user'],\n    queryFn: () => base44.auth.me(),\n  });\n\n"],
+];
+
 export function primitiveUiBoundaryRemainder(file, source) {
+  if (file === 'src/pages/Agenda.jsx' && source.includes('function AgendaContextual')) {
+    for (const [reviewed, historical] of agendaSessionEdits) {
+      assert.equal(source.split(reviewed).length, 2, 'Exact Agenda session change required');
+      source = source.replace(reviewed, () => historical);
+    }
+  }
   if (file === 'src/pages/Agenda.jsx' && source.includes('import AgendaListaView')) {
     for (const [reviewed, historical] of agendaListEdits) {
       assert.equal(source.split(reviewed).length, 2, 'Exact Agenda list change required');
