@@ -15,16 +15,18 @@ import usePermissions from "@/components/lib/usePermissions";
  */
 
 /** @type {React.ForwardRefExoticComponent<SwitchProps & React.RefAttributes<HTMLButtonElement>>} */
-const Switch = React.forwardRef(({ className, checked, onCheckedChange, disabled, ...props }, ref) => {
+const Switch = React.forwardRef(({ className, checked, onCheckedChange, onClick, disabled, ...props }, ref) => {
   const isChecked = Boolean(checked);
-  const handleClick = () => {
-    if (!disabled && onCheckedChange) {
-      onCheckedChange(!isChecked);
-    }
+  /** @type {React.MouseEventHandler<HTMLButtonElement>} */
+  const handleClick = (event) => {
+    if (disabled) return;
+    onClick?.(event);
+    if (!event.defaultPrevented) onCheckedChange?.(!isChecked);
   };
 
   return (
     <button
+      {...props}
       type="button"
       role="switch"
       aria-checked={isChecked}
@@ -36,7 +38,6 @@ const Switch = React.forwardRef(({ className, checked, onCheckedChange, disabled
         isChecked ? "bg-blue-600" : "bg-slate-200",
         className
       )}
-      {...props}
     >
       <span
         className={cn(
