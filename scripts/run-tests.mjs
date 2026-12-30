@@ -21,8 +21,14 @@ export function testEnvironment(env, platform = process.platform, exists = fs.ex
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
+  const env = testEnvironment(process.env);
+  if (process.platform === 'linux' && !env.CHROME_BIN) {
+    const browsers = ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'];
+    const browser = browsers.find(candidate => fs.existsSync(candidate));
+    if (browser) env.CHROME_BIN = browser;
+  }
   const child = spawn(process.execPath, ['--test', ...(args.length ? args : ['tests/**/*.test.js'])], {
-    env: testEnvironment(process.env), stdio: 'inherit', windowsHide: true,
+    env, stdio: 'inherit', windowsHide: true,
   });
   child.on('error', error => { console.error('Unable to start test runner:', error.code); process.exitCode = 1; });
   child.on('exit', (code, signal) => { process.exitCode = signal ? 1 : code ?? 1; });
