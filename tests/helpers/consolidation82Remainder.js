@@ -150,6 +150,7 @@ const portalOrderEdits = {
     ]
   ],
   "src/pages/PortalCliente.jsx": [
+    ["            <PedidosCliente cliente={cliente} />\n", "            <PedidosCliente />\n"],
     [
       "            <AnalyticsPortalCliente cliente={cliente} />\n",
       "            <AnalyticsPortalCliente />\n"
@@ -167,6 +168,7 @@ export function restorePortalOrdersSource(file, text) {
    const eol = text.includes('\r\n') ? '\r\n' : '\n';
    for (const [after, before] of orderEdits) {
      const reviewed = after.replace(/\n/g, eol);
+     if (reviewed.includes('<PedidosCliente cliente={cliente} />') && text.includes('<PedidosCliente />')) continue;
      assert.equal(text.split(reviewed).length, 2, 'Exact scoped portal orders change');
      text = text.replace(reviewed, () => before.replace(/\n/g, eol));
    }

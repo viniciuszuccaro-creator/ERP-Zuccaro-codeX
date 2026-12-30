@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { base44 } from '@/api/base44Client';
-import { useUser } from '@/components/lib/UserContext';
+import { usePortalOrders } from './usePortalOrders';
+import { selectPortalScopeRows } from './portalOrdersScope';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -17,40 +18,21 @@ import { Progress } from '@/components/ui/progress';
  * ✅ Modal detalhes responsivo
  * ✅ w-full h-full
  */
-export default function PedidosCliente() {
-  const { user } = useUser();
+export default function PedidosCliente({ cliente }) {
+  const { pedidos, scope, scopeKey, pending, failed } = usePortalOrders(cliente);
   const [searchTerm, setSearchTerm] = useState('');
-  const [selectedPedido, setSelectedPedido] = useState(null);
-  const [detailsOpen, setDetailsOpen] = useState(false);
-
-  const { data: pedidos = [], isLoading } = useQuery({
-    queryKey: ['meus-pedidos', user?.id],
-    queryFn: async () => {
-      const user = await base44.auth.me();
-      const clientes = await base44.entities.Cliente.filter({ portal_usuario_id: user.id });
-      const cliente = clientes[0];
-      
-      if (!cliente) return [];
-      
-      return await base44.entities.Pedido.filter({ 
-        cliente_id: cliente.id,
-        pode_ver_no_portal: true,
-        empresa_id: cliente.empresa_id || undefined,
-        group_id: cliente.group_id || undefined
-      }, '-data_pedido', 50);
-    },
-  });
+  const [selection, setSelection] = useState(null);
+  const selectedPedido = scope && selection?.scopeKey === scopeKey
+    ? pedidos.find(pedido => pedido.id === selection.id)
+    : null;
 
   const { data: entregas = [] } = useQuery({
-    queryKey: ['minhas-entregas', user?.id],
+    queryKey: ['portal-entregas-pedidos', scopeKey],
+    enabled: Boolean(scope),
     queryFn: async () => {
-      const user = await base44.auth.me();
-      const clientes = await base44.entities.Cliente.filter({ portal_usuario_id: user.id });
-      const cliente = clientes[0];
-      
-      if (!cliente) return [];
-      
-      return await base44.entities.Entrega.filter({ cliente_id: cliente.id, empresa_id: cliente.empresa_id || undefined, group_id: cliente.group_id || undefined }, '-data_previsao', 50);
+      if (!scope) return [];
+      const rows = await base44.entities.Entrega.filter(scope, '-data_previsao', 50);
+      return selectPortalScopeRows(rows, scope);
     },
   });
 
@@ -82,17 +64,18 @@ export default function PedidosCliente() {
     return statusMap[status] || 0;
   };
 
-  const filteredPedidos = pedidos.filter(p =>
-    p.numero_pedido?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    p.cliente_nome?.toLowerCase().includes(searchTerm.toLowerCase())
+  const filteredPedidos = pedidos.slice(0, 50).filter(p =>
+    String(p.numero_pedido ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+    String(p.cliente_nome ?? '').toLowerCase().includes(searchTerm.toLowerCase())
   );
 
   const handleViewDetails = (pedido) => {
-    setSelectedPedido(pedido);
-    setDetailsOpen(true);
+    setSelection({ id: pedido.id, scopeKey });
   };
 
-  if (isLoading) {
+  if (!scope) return <p role="status">O cliente vinculado precisa ter grupo e empresa identificados.</p>;
+  if (failed) return <p role="alert">Não foi possível carregar os pedidos deste cliente.</p>;
+  if (pending) {
     return <div className="p-6" role="status" aria-live="polite" aria-busy="true">Carregando pedidos...</div>;
   }
 
@@ -201,7 +184,7 @@ export default function PedidosCliente() {
       </div>
 
       {/* Dialog de Detalhes */}
-      <Dialog open={detailsOpen} onOpenChange={setDetailsOpen}>
+      <Dialog open={Boolean(selectedPedido)} onOpenChange={open => { if (!open) setSelection(null); }}>
         <DialogContent className="max-w-3xl max-h-[80vh] overflow-y-auto w-full">
           <DialogHeader>
             <DialogTitle>Detalhes do Pedido {selectedPedido?.numero_pedido}</DialogTitle>

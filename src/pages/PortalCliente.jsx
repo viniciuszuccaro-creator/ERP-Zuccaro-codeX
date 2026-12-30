@@ -178,7 +178,7 @@ export default function PortalCliente({ clienteId: propClienteId, adminMode = fa
             <DashboardCliente clienteId={propClienteId} adminMode={adminMode} />
           </TabsContent>
           <TabsContent value="meus-pedidos" className="mt-0 w-full">
-            <PedidosCliente />
+            <PedidosCliente cliente={cliente} />
           </TabsContent>
           <TabsContent value="rastreamento" className="mt-0 w-full">
             <RastreamentoRealtime />

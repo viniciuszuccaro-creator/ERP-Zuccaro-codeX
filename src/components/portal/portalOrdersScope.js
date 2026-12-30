@@ -8,7 +8,7 @@ export function portalOrdersScope(cliente, actorId) {
   return { cliente_id: clienteId, group_id: groupId, empresa_id: empresaId };
 }
 
-export function selectPortalOrders(rows, scope) {
+export function selectPortalScopeRows(rows, scope) {
   if (!scope) return [];
   if (!Array.isArray(rows)) throw new Error('Resposta de pedidos do portal inválida');
   return rows.filter(row => row?.cliente_id === scope.cliente_id
