@@ -9,7 +9,11 @@ const scope=z.object({groupId:z.string().uuid(),empresaId:z.string().uuid(),acto
 /** Shared extraction of the existing bank-account boundary; authentication still belongs to canonical middleware. */
 export function bankHttpBoundary(context:(req:Request)=>RequestContext,options:{
   inputCode:string;unavailableCode:string;permittedErrors:ReadonlyMap<string,number>;
-}){
+}): {
+  verified: RequestHandler;
+  run: (operation: (req: Request, ctx: RequestContext) => Promise<unknown>, status: number) => RequestHandler;
+  invalid: () => AppError;
+} {
   const contexts=new WeakMap<Request,RequestContext>();
   const invalid=()=>new AppError(422,options.inputCode,'Invalid banking request');
   const unavailable=()=>new AppError(503,options.unavailableCode,'Banking operation unavailable');
