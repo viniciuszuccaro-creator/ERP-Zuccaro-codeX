@@ -1223,3 +1223,18 @@ test('Fornecedor exige permissão por campo mesmo para administrador', () => {
   visit(tree);
   assert.equal(checked.size, flags.size);
 });
+
+test('códigos legados de colaborador e tabelas de preço exigem permissão explícita', () => {
+  for (const [file, section, entity, field] of [
+    ['rh/ColaboradorForm.jsx', 'Pessoas', 'Colaborador', 'codigo_vendedor_legado'],
+    ['cadastros/TabelaPrecoForm.jsx', 'Produtos', 'TabelaPreco', 'codigo_tabela_legado'],
+    ['cadastros/TabelaPrecoFormCompleto.jsx', 'Produtos', 'TabelaPreco', 'codigo_tabela_legado'],
+  ]) {
+    const source = fs.readFileSync('src/components/' + file, 'utf8');
+    const expression = source.match(/const podeEditarCodigoLegado = ([^;]+);/)?.[1];
+    assert.ok(expression, file);
+    const evaluate = new Function('hasFieldPermission', 'isAdmin', `return (${expression});`);
+    assert.equal(evaluate(() => false, () => true), false, file);
+    assert.equal(evaluate((...args) => args.join('.') === ['Cadastros', section, entity, field, 'editar'].join('.')), true, file);
+  }
+});
