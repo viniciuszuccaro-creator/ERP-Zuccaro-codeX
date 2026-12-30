@@ -6,14 +6,12 @@ import { normalizeGuardAction } from "../../../base44/functions/_lib/security/en
 export default function usePermissions() {
   const { user, isLoading: loadingUser } = useUser();
 
-  // Buscar perfil de acesso completo
-  const { data: perfilAcesso, isLoading: loadingPerfil } = useQuery({
-    queryKey: ['perfil-acesso', user?.perfil_acesso_id],
-    queryFn: async () => {
-      if (!user?.perfil_acesso_id) return null;
-      return await base44.entities.PerfilAcesso.get(user.perfil_acesso_id);
-    },
-    enabled: !isHttpBackendMode && !!(user?.perfil_acesso_id && user.perfil_acesso_id !== ""),
+  const perfilId = user?.perfil_acesso_id;
+  const usaPerfilLocal = !isHttpBackendMode && Boolean(perfilId);
+  const { data: perfilAcesso, isLoading: loadingPerfil, isError: erroPerfil } = useQuery({
+    queryKey: ['perfil-acesso', perfilId, user?.id, user?.grupo_atual_id, user?.empresa_atual_id || user?.empresa_id],
+    queryFn: () => base44.entities.PerfilAcesso.get(perfilId),
+    enabled: usaPerfilLocal && !loadingUser && Boolean(user?.id),
     staleTime: 300000,  // 5 min — evita re-fetches que causam flicker no RBAC
     gcTime: 600000,
     retry: 1,
@@ -204,8 +202,9 @@ export default function usePermissions() {
     if (!user) return false;
     // Fail-closed: admin HTTP/ERP usa a árvore explícita do perfil (sem bypass de role).
     // Apenas mestre local DEV mantém acesso total na UI local-only.
-    if (user.mestre_local === true && (user.role === "admin" || user._app_role === "admin")) return true;
-    const perms = isHttpBackendMode ? user?.permissoes : (perfilAcesso?.permissoes || user?.permissoes);
+    if (!isHttpBackendMode && user.mestre_local === true && (user.role === "admin" || user._app_role === "admin")) return true;
+    if (usaPerfilLocal && (!user.id || loadingUser || loadingPerfil || erroPerfil)) return false;
+    const perms = usaPerfilLocal ? perfilAcesso?.permissoes : user?.permissoes;
     if (!perms) return false;
     if (!section && typeof module === "string" && module.includes(".")) {
       const parsed = parsePermissionKey(module, action);

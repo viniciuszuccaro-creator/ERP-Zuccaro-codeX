@@ -1351,3 +1351,37 @@ test('revalidações simultâneas compartilham leitura sem guardar permissões p
   await refreshErpHttpSessionFromServer(options);
   assert.equal(requests, 2);
 });
+
+test('perfil local explícito separa o cache e bloqueia permissões durante falha ou carregamento', async () => {
+  const permissoes = { Comercial: { pedido: ['visualizar'] } };
+  let resultado = { isLoading: true };
+  const hook = await loadRealHook('../src/components/lib/usePermissions.jsx', {
+    './UserContext': { useUser: () => ({ user: {
+      id: ACTOR, perfil_acesso_id: 'perfil-teste', grupo_atual_id: 'grupo-teste',
+      empresa_atual_id: 'empresa-teste', permissoes,
+    } }) },
+    '@tanstack/react-query': { useQuery: options => {
+      assert.equal(options.enabled, true);
+      assert.deepEqual(Array.from(options.queryKey), ['perfil-acesso', 'perfil-teste', ACTOR, 'grupo-teste', 'empresa-teste']);
+      return resultado;
+    } },
+    '@/api/base44Client': { isHttpBackendMode: false },
+    '../../../base44/functions/_lib/security/entityGuardPolicy/entry.ts': { normalizeGuardAction: action => action },
+  });
+  const podeVer = () => hook.default().hasPermission('Comercial', 'pedido', 'visualizar');
+  assert.equal(podeVer(), false);
+  resultado = { isError: true, data: { permissoes } };
+  assert.equal(podeVer(), false);
+  resultado = { data: { permissoes } };
+  assert.equal(podeVer(), true);
+});
+
+test('sessão HTTP exige permissão explícita mesmo com a marca de mestre local', async () => {
+  const hook = await loadRealHook('../src/components/lib/usePermissions.jsx', {
+    './UserContext': { useUser: () => ({ user: { id: ACTOR, role: 'admin', mestre_local: true, permissoes: {} } }) },
+    '@tanstack/react-query': { useQuery: () => ({}) },
+    '@/api/base44Client': { isHttpBackendMode: true },
+    '../../../base44/functions/_lib/security/entityGuardPolicy/entry.ts': { normalizeGuardAction: action => action },
+  });
+  assert.equal(hook.default().hasPermission('Sistema', 'Acessos', 'editar'), false);
+});
