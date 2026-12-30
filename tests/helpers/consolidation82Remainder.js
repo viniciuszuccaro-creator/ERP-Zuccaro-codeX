@@ -76,8 +76,40 @@ export const consolidation82Hunks={
     ]
   }
 };
+const chatNotificationEdits = {
+  "src/components/portal/ChatVendedor.jsx": [
+    [
+      "      // 1. Criar interação de chat\n      await base44.entities.ChatbotInteracao.create({\n        cliente_id: clienteId,",
+      "      // 1. Criar interação de chat\n      const interacao = await base44.entities.ChatbotInteracao.create({\n        cliente_id: clienteId,"
+    ],
+    [
+      "\n      const podeNotificar = cliente?.id === clienteId\n        && [cliente.vendedor_responsavel_id, cliente.group_id, cliente.empresa_id]\n          .every(value => typeof value === 'string' && value.trim());\n      let vendedorNotificado = false;\n      if (podeNotificar) {\n        try {\n          const receipt = await base44.entities.Notificacao.create({\n            usuario_id: cliente.vendedor_responsavel_id,\n            group_id: cliente.group_id,\n            empresa_id: cliente.empresa_id,\n            tipo: 'chat_cliente',\n            titulo: `💬 Nova mensagem de ${cliente.nome}`,\n            mensagem: mensagemTexto.substring(0, 100),\n            link_acao: '/HubAtendimento',\n            prioridade: 'alta',\n          });\n          vendedorNotificado = Boolean(receipt?.id);\n        } catch {\n          vendedorNotificado = false;\n        }\n      }\n\n      return { vendedorNotificado };\n    },\n    onSuccess: (resultado) => {\n      queryClient.invalidateQueries({ queryKey: ['chat-cliente', clienteId] });\n      setMensagem('');\n      toast.success(resultado?.vendedorNotificado ? 'Mensagem enviada e notificação registrada.' : 'Mensagem enviada.');\n    }\n",
+      "\n      // 2. Notificar vendedor responsável\n      if (cliente?.vendedor_responsavel_id) {\n        await base44.entities.Notificacao.create({\n          usuario_id: cliente.vendedor_responsavel_id,\n          tipo: 'chat_cliente',\n          titulo: `💬 Nova mensagem de ${cliente.nome}`,\n          mensagem: mensagemTexto.substring(0, 100),\n          link: `/chatbot?cliente_id=${clienteId}`,\n          prioridade: 'alta'\n        });\n      }\n\n      return interacao;\n    },\n    onSuccess: () => {\n      queryClient.invalidateQueries({ queryKey: ['chat-cliente', clienteId] });\n      setMensagem('');\n      toast.success('Mensagem enviada! Vendedor será notificado.');\n    }\n"
+    ]
+  ],
+  "src/pages/PortalCliente.jsx": [
+    [
+      "          <TabsContent value=\"chat\" className=\"mt-0 w-full\">\n            <ChatVendedor clienteId={cliente.id} />\n          </TabsContent>\n",
+      "          <TabsContent value=\"chat\" className=\"mt-0 w-full\">\n            <ChatVendedor />\n          </TabsContent>\n"
+    ]
+  ]
+};
+
+export function portalNotificationRemainder(file, text) {
+ const notificationEdits = chatNotificationEdits[file];
+ if (notificationEdits && (text.includes('const podeNotificar') || text.includes('<ChatVendedor clienteId={cliente.id} />'))) {
+   const eol = text.includes('\r\n') ? '\r\n' : '\n';
+   for (const [after, before] of notificationEdits) {
+     const reviewed = after.replace(/\n/g, eol);
+     assert.equal(text.split(reviewed).length, 2, 'Exact portal notification change');
+     text = text.replace(reviewed, () => before.replace(/\n/g, eol));
+   }
+ }
+ return text;
+}
+
 export function consolidation82Remainder(file,text,verify=true){
- text=consolidation83Remainder(file,text,false);
+ text=consolidation83Remainder(file,portalNotificationRemainder(file,text),false);
  const entry=consolidation82Hunks[file];if(!entry)return text;
  let source=text.replace(/\r\n/g,'\n');
  for(const [after,before] of entry.hunks){assert.equal(source.split(after).length,2,file+': exact identity/checksum hunk');source=source.replace(after,before);}
