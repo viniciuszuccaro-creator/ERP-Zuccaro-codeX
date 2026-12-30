@@ -10,7 +10,7 @@ import {iaResponseValidationRemainder} from './helpers/iaResponseValidationRemai
 const entries = {
   product:['cadastros/ProdutoFormV22_Completo','c26ca71d17bf6867e58d364e0736df4e23ccf6701ed20a05dd798ff5ab94af3c','analisarDescricaoIA'],
   crm:['crm/FunilComercialInteligente','eea7009e3489fbf51e01dce0177e5511c7d510d2d2befc34804aa33bd52f2f41','priorizarIAMutation'],
-  production:['producao/FormularioOrdemProducao','48e3a21004e5ca4d9c91f509681193247fc617d31d94050225bbecbfd1da678b','handleGerarIA'],
+  production:['producao/FormularioOrdemProducao','b6755cee04fce99fe24888aa4fea29ed292a183713dcb8dae1d74f8d057f8d9e','handleGerarIA'],
   purchase:['compras/SolicitacoesCompraTab','aebd4dfc9c1fd5aaa78de56cba53cb10510cfe30c21d185e85d2defe25204b1a','sugerirComprasIA'],
   ncm:['estoque/ImportadorProdutosPlanilha','662fff9f0c0fbcb56de2da4e37a4c396484e4ec19cc247fac430e7f73b0464f3','sugerirNCMsIA'],
   delivery:['expedicao/RoteirizacaoInteligente','30c1fe08a8a41af00ef9cd6f3b0f2b3a57f591792b3f126571523754ec51fc98','gerarRotaIAMutation'],

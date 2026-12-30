@@ -78,7 +78,7 @@ test('fluxo existente nao usa relogio no numero da OP e fecha fail-open de edita
   assert.match(client, /assertOpOnDelete/);
   assert.match(kanban, /filterInContext\('OrdemProducao'/);
   assert.match(kanban, /Sem permissão para alterar OP no Kanban/);
-  assert.match(form, /groupId && empresaId/);
+  assert.match(form, /contextoInicial === contextKey/);
   assert.match(form, /canAprovarOP/);
   assert.match(pedidos, /Producao', 'OrdemProducao', 'criar'/);
 });
