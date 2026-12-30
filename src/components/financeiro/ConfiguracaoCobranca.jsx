@@ -1,4 +1,5 @@
 import React from "react";
+import { base44 } from "@/api/base44Client";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
 import { useUser } from "@/components/lib/UserContext";
 import usePermissions from "@/components/lib/usePermissions";
@@ -54,7 +55,7 @@ export default function ConfiguracaoCobranca({ empresas = [], windowMode = false
 function CobrancaEmpresaAtiva({ contexto, empresas, windowMode, actorId }) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const { filterInContext, createInContext, updateInContext, empresaAtual } = contexto;
+  const { filterInContext, empresaAtual } = contexto;
   const { groupId, empresaId, canUseScope } = useIntegrationConfigScope(null);
   const { canCreate, canEdit, hasPermission, isLoading: permissoesCarregando } = usePermissions();
 
@@ -93,8 +94,8 @@ function CobrancaEmpresaAtiva({ contexto, empresas, windowMode, actorId }) {
         status_conexao: config.ativo ? "configurado" : "nao_configurado"
       };
       return existente
-        ? updateInContext("ConfiguracaoCobrancaEmpresa", existente.id, dadosConfig)
-        : createInContext("ConfiguracaoCobrancaEmpresa", dadosConfig);
+        ? base44.entities.ConfiguracaoCobrancaEmpresa.update(existente.id, dadosConfig)
+        : base44.entities.ConfiguracaoCobrancaEmpresa.create(dadosConfig);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['configs-cobranca'] });
