@@ -71,6 +71,9 @@ test('dashboard widgets (IAInsights, MetasProgress, MultiempresaStatus, ERPHealt
                 initialGrupo={{ id: 'g1', nome_do_grupo: 'Grupo Zuccaro' }}
                 initialStats={{ ativas: 2, inativas: 0, propagacoes: 4, operacoes: 18, erros: 0, integridade: 100 }}
               />
+              <section id="auditoria-sem-dados">
+                <DashboardMultiempresaStatus autoLoad={false} initialGrupo={{ id: 'g1' }} />
+              </section>
               <DashboardIAInsightsStrip
                 anomaliasIA={{ details: [{ severity: 'alto' }] }}
                 previsoesIA={{ previsoes: [{ risco_ruptura: 'alto' }] }}
@@ -95,6 +98,11 @@ test('dashboard widgets (IAInsights, MetasProgress, MultiempresaStatus, ERPHealt
 
   assert.match(dom, /Grupo Zuccaro/);
   assert.match(dom, /100% íntegro/);
+  const auditoriaSemDados = dom.match(/<section id="auditoria-sem-dados">([\s\S]*?)<\/section>/)?.[1];
+  assert.ok(auditoriaSemDados);
+  assert.match(auditoriaSemDados, /Auditoria indisponível/);
+  assert.doesNotMatch(auditoriaSemDados, /íntegro|Sem erros na amostra/);
+
   assert.match(dom, /1 detectada/);
   assert.match(dom, /1 produto em risco/);
   const rupturas = dom.match(/<section id="estoque-previsao-fixture">([\s\S]*?)<\/section>/)?.[1];

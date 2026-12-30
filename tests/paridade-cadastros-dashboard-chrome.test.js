@@ -3,15 +3,12 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import http from 'node:http';
-import { execFile } from 'node:child_process';
-import { promisify } from 'node:util';
+import { renderChromeDom } from './helpers/adminChrome.js';
 import esbuild from 'esbuild';
 
-const execFileAsync = promisify(execFile);
 const ROOT = process.cwd();
 
-test('Paridade Base44: Cadastros Gerais (6 blocos) e Dashboard (azul claro, KPIs, troca de empresa e perfil restrito) em 1280x800', async () => {
+test('Paridade Base44: Cadastros Gerais (6 blocos) e Dashboard (azul claro, KPIs, troca de empresa) em 1280x800', async () => {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'paridade-cad-dash-'));
   const entryPath = path.join(tmpDir, 'entry.jsx');
   const outJs = path.join(tmpDir, 'bundle.js');
@@ -124,43 +121,20 @@ test('Paridade Base44: Cadastros Gerais (6 blocos) e Dashboard (azul claro, KPIs
     },
   });
 
-  const jsCode = fs.readFileSync(outJs, 'utf8');
-  const server = http.createServer((req, res) => {
-    if (req.url === '/bundle.js') {
-      res.writeHead(200, { 'Content-Type': 'application/javascript' });
-      res.end(jsCode);
-      return;
-    }
-    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-    res.end('<!doctype html><html><body><div id="root"></div><script type="module" src="/bundle.js"></script></body></html>');
+  const dom = await renderChromeDom({
+    bundle: fs.readFileSync(outJs, 'utf8'),
+    readySelector: '[data-empresa-ativa="e-3z"] [data-cadastros-blocos="6"]',
+    readyText: 'Empresa Sintética 3Z',
+    tmpDir,
+    windowSize: '1280,800',
   });
-
-  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-  const { port } = server.address();
-  const chromeBin = process.env.CHROME_BIN || ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser', 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'].find((c) => fs.existsSync(c));
-  assert.ok(chromeBin, 'Chrome/Chromium binary not found; set CHROME_BIN to run browser test');
-  try {
-    const { stdout } = await execFileAsync(chromeBin, [
-      '--headless',
-      '--no-sandbox',
-      '--disable-gpu',
-      '--window-size=1280,800',
-      '--virtual-time-budget=3000',
-      '--dump-dom',
-      `http://127.0.0.1:${port}/`,
-    ]);
-    assert.match(stdout, /from-slate-50 to-blue-50/);
-    assert.match(stdout, /Dashboard Executivo/);
-    assert.match(stdout, /Empresa Sintética 3Z/);
-    assert.match(stdout, /data-empresa-ativa="e-3z"/);
-    assert.match(stdout, /data-total-vendas="1000"/);
-    assert.match(stdout, /Clientes/);
-    assert.match(stdout, /Fornecedores/);
-    assert.match(stdout, /Produtos/);
-    assert.match(stdout, /Bancos/);
-  } finally {
-    server.closeAllConnections?.();
-    server.close();
-    fs.rmSync(tmpDir, { recursive: true, force: true });
-  }
+  assert.match(dom, /from-slate-50 to-blue-50/);
+  assert.match(dom, /Dashboard Executivo/);
+  assert.match(dom, /Empresa Sintética 3Z/);
+  assert.match(dom, /data-empresa-ativa="e-3z"/);
+  assert.match(dom, /data-total-vendas="1000"/);
+  assert.match(dom, /Clientes/);
+  assert.match(dom, /Fornecedores/);
+  assert.match(dom, /Produtos/);
+  assert.match(dom, /Bancos/);
 });
