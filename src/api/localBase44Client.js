@@ -2058,16 +2058,17 @@ export const hydrateLocalBase44FromSnapshot = async ({ force = false, includeAud
   if (!sourceUrl) return { imported: false, reason: 'snapshot-source-required' };
 
   let snapshot;
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), 8000);
   try {
-    const controller = new AbortController();
-    const timeout = window.setTimeout(() => controller.abort(), 8000);
     const response = await fetch(sourceUrl, { cache: 'no-store', signal: controller.signal });
-    window.clearTimeout(timeout);
     if (!response.ok) return { imported: false, reason: 'snapshot-not-found' };
     snapshot = await response.json();
   } catch (error) {
     console.warn('[base44-local] Snapshot local indisponivel:', error?.message || error);
     return { imported: false, reason: 'snapshot-error' };
+  } finally {
+    window.clearTimeout(timeout);
   }
 
   const snapshotId = snapshot?.exported_at || snapshot?.id || 'snapshot';

@@ -643,3 +643,32 @@ test('importação com conflitos continua disponível para reprocessamento', asy
   record(storage, 'import-key', 'snapshot', 1);
   assert.equal(values.has('import-key'), false);
 });
+
+test('download do snapshot mantém o timeout durante a leitura do corpo e libera o timer', async () => {
+  const source = await readFile(new URL('../src/api/localBase44Client.js', import.meta.url), 'utf8');
+  const start = source.indexOf('export const hydrateLocalBase44FromSnapshot');
+  const end = source.indexOf('  const snapshotId', start);
+  assert.ok(start >= 0 && end > start);
+  const download = source.slice(start, end).replace('export const', 'const');
+  let expire;
+  let cleared = false;
+  const window = {
+    setTimeout: callback => { expire = callback; return 1; },
+    clearTimeout: handle => { assert.equal(handle, 1); cleared = true; },
+  };
+  const fetch = async (_, { signal }) => ({
+    ok: true,
+    json: async () => {
+      assert.equal(cleared, false);
+      expire();
+      signal.throwIfAborted();
+    },
+  });
+  const hydrate = new Function('window', 'fetch', 'console',
+    download + 'return { imported: true }; }; return hydrateLocalBase44FromSnapshot;'
+  )(window, fetch, { warn() {} });
+  assert.deepEqual(await hydrate({ sourceUrl: '/backup.json' }), {
+    imported: false, reason: 'snapshot-error',
+  });
+  assert.equal(cleared, true);
+});
