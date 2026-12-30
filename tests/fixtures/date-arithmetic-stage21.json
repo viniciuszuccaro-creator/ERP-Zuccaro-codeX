@@ -280,7 +280,7 @@
   },
   {
     "file": "src/components/producao/ApontamentoProducao.jsx",
-    "emittedBeforeSha256": "b460a9b99902b37c9aa18c3946be748912ec07941ef0de2d992d67372a730a49",
+    "emittedBeforeSha256": "78d88f540317014b9062ca973315b5077c496d86cf31e832badbf664f72f5cad",
     "operands": 2,
     "lines": [
       {
