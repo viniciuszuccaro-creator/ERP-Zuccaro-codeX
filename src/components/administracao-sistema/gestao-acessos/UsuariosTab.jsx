@@ -1,6 +1,5 @@
 import React, { useState } from "react";
-import { normalizeEmpresaIds, usuarioNoEscopo } from "@/components/sistema/central-perfis-acesso/rbacScopeUtils";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
 import { useUser } from "@/components/lib/UserContext";
@@ -15,8 +14,8 @@ import GestaoUsuariosAvancada from "@/components/sistema/GestaoUsuariosAvancada"
 import usePermissions from "@/components/lib/usePermissions";
 import { toast } from "sonner";
 
-export default function UsuariosTab() {
-  const { contextoCanonico, contextoValido: contextoVisualValido, isLoading: carregandoContexto, filterInContext, createInContext, empresaAtual, empresasDoGrupo = [] } = useContextoVisual();
+export default function UsuariosTab({ usuarios = [], perfis = [], empresas = [] } = {}) {
+  const { contextoCanonico, contextoValido: contextoVisualValido, isLoading: carregandoContexto, createInContext, empresaAtual, empresasDoGrupo = [] } = useContextoVisual();
   const { user } = useUser();
   const { hasPermission, isLoading: permissionsLoading } = usePermissions();
   const podeConvidar = !permissionsLoading && hasPermission("Sistema", "Controle de Acesso", "criar");
@@ -44,22 +43,6 @@ export default function UsuariosTab() {
     empresas_grupo_ids: contexto === "grupo" ? empresasDoGrupo.map((empresa) => empresa.id).filter(Boolean) : [],
     ...extras
   });
-  const registroNoEscopo = (registro) => {
-    const empresasVinculadas = normalizeEmpresaIds(registro.empresas_vinculadas || registro.empresas || registro.empresas_ids);
-    const registroGroupId = registro.group_id || registro.grupo_id || registro.groupId || registro.grupoId;
-    const registroEmpresaId = registro.empresa_id || registro.empresaId || registro.empresa_atual_id;
-    const temMarcadorEscopo = Boolean(registroGroupId || registroEmpresaId || empresasVinculadas.length);
-
-    if (!temMarcadorEscopo) return false;
-    if (contexto === "grupo") {
-      const empresasIds = empresasDoGrupo.map((e) => e.id);
-      return registroGroupId === grupoAtivoId || empresasVinculadas.some((id) => empresasIds.includes(id));
-    }
-    return registroGroupId === grupoAtivoId
-      || registroEmpresaId === empresaAtual?.id
-      || empresasVinculadas.includes(empresaAtual?.id);
-  };
-
   const auditarUsuario = async ({ acao, descricao, dadosNovos, sucesso = true }) => {
     try {
       await createInContext('AuditLog', {
@@ -80,42 +63,9 @@ export default function UsuariosTab() {
     }
   };
 
-  const { data: usuarios = [], isLoading: loadingUsers } = useQuery({
-    queryKey: ["usuarios-gestao", scopeKey],
-    queryFn: async () => {
-      const rows = await base44.entities.User.list();
-      const empresasGrupoIds = empresasDoGrupo.map((empresa) => empresa.id);
-      return rows.filter((usuario) => usuarioNoEscopo({
-        usuario,
-        contexto,
-        grupoAtivoId: grupoAtivoId,
-        empresaAtivaId: empresaAtual?.id,
-        empresasGrupoIds,
-      }));
-    },
-    enabled: contextoValido,
-  });
-
   const selectedUser = selecaoUsuario?.scopeKey === scopeKey
     ? usuarios.find((usuario) => usuario.id === selecaoUsuario.id)
     : null;
-
-  const { data: perfis = [] } = useQuery({
-    queryKey: ["perfis-acesso-tab", scopeKey],
-    queryFn: async () => {
-      const scoped = contextoValido ? await filterInContext("PerfilAcesso", {}, "-updated_date", 500) : [];
-      if (scoped.length) return scoped;
-      const rows = await base44.entities.PerfilAcesso.list("-updated_date", 500);
-      return rows.filter(registroNoEscopo);
-    },
-    enabled: contextoValido,
-  });
-
-  const { data: empresas = [] } = useQuery({
-    queryKey: ["empresas-gestao", scopeKey],
-    queryFn: () => filterInContext("Empresa", {}, "nome_fantasia", 500),
-    enabled: contextoValido,
-  });
 
   const handleInvite = async () => {
     if (!podeConvidar) {
@@ -161,7 +111,7 @@ export default function UsuariosTab() {
         empresa_id: contexto === "grupo" ? null : empresaAtual?.id || null,
       });
       toast.success("Convite enviado com sucesso.");
-      qc.invalidateQueries({ queryKey: ["usuarios-gestao", scopeKey] });
+      qc.invalidateQueries({ queryKey: ["usuarios", scopeKey] });
     } catch (e) {
       await auditarUsuario({
         acao: "Falha no convite",
@@ -223,7 +173,7 @@ export default function UsuariosTab() {
         )}
       </div>
 
-      {loadingUsers ? (
+      {carregandoContexto ? (
         <div className="text-sm text-slate-500 p-4" role="status" aria-live="polite" aria-busy="true">Carregando...</div>
       ) : (
         <div className="grid gap-2 min-h-0">
@@ -272,7 +222,7 @@ export default function UsuariosTab() {
               empresas={empresas}
               canEdit={podeEditarUsuarios}
               onClose={() => setSelecaoUsuario(null)}
-              onSuccess={() => { setSelecaoUsuario(null); qc.invalidateQueries({ queryKey: ["usuarios-gestao", scopeKey] }); }}
+              onSuccess={() => { setSelecaoUsuario(null); qc.invalidateQueries({ queryKey: ["usuarios", scopeKey] }); }}
             />
           </DialogContent>
         </Dialog>

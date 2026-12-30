@@ -120,3 +120,13 @@ test('profile center uses scoped parent lists and requires explicit read and edi
   [false, ['profile'], ['user']]);
  assert.deepEqual(build(true, () => true, ['profile'], ['user']), [true, ['profile'], ['user']]);
 });
+
+test('users tab reuses the authorized panel lists and refreshes the shared users query', () => {
+ const root = 'src/components/administracao-sistema/gestao-acessos';
+ const panel = fs.readFileSync(`${root}/GestaoAcessosIndex.jsx`, 'utf8');
+ const users = fs.readFileSync(`${root}/UsuariosTab.jsx`, 'utf8');
+ assert.match(panel, /<UsuariosTab key=\{scopeKey\} usuarios=\{usuariosNoEscopo\} perfis=\{perfis\} empresas=\{empresas\}/);
+ assert.match(panel, /role="alert">Falha ao carregar os dados da Gestão de Acessos/);
+ assert.doesNotMatch(users, /\buseQuery\(|\.entities\.(?:User|PerfilAcesso)\.list/);
+ assert.match(users, /invalidateQueries\(\{ queryKey: \["usuarios", scopeKey\]/);
+});

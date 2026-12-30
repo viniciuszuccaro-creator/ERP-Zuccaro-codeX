@@ -10,6 +10,7 @@ import { useQuery } from "@tanstack/react-query";
 import SoDChecker from "@/components/administracao-sistema/gestao-acessos/SoDChecker";
 import UsuariosTab from "@/components/administracao-sistema/gestao-acessos/UsuariosTab";
 import { Shield, Users, BarChart3, AlertTriangle, CheckCircle2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 
@@ -84,12 +85,12 @@ export default function GestaoAcessosIndex() {
   };
 
   // Hooks SEMPRE antes de qualquer return condicional
-  const { data: perfis = [] } = useQuery({
+  const consultaPerfis = useQuery({
     queryKey: ['perfis-acesso', scopeKey],
     queryFn: () => filterInContext('PerfilAcesso', {}, '-updated_date', 500),
     enabled: !carregandoPermissoes && podeVer && contextoValido,
   });
-  const { data: usuarios = [] } = useQuery({
+  const consultaUsuarios = useQuery({
     queryKey: ['usuarios', scopeKey],
     queryFn: async () => {
       const rows = await filterInContext('User', {}, 'full_name', 500);
@@ -129,7 +130,7 @@ export default function GestaoAcessosIndex() {
     },
     enabled: !carregandoPermissoes && podeVer && contextoValido,
   });
-  const { data: empresas = [] } = useQuery({
+  const consultaEmpresas = useQuery({
     queryKey: ['empresas-ga', scopeKey],
     queryFn: () => filterInContext('Empresa', {}, 'nome_fantasia', 500),
     enabled: !carregandoPermissoes && podeVer && contextoValido,
@@ -146,6 +147,27 @@ export default function GestaoAcessosIndex() {
       </div>
     );
   }
+
+  if (!contextoValido) return <p role="status">Selecione um contexto autorizado para consultar a Gestão de Acessos.</p>;
+
+  const consultas = [consultaPerfis, consultaUsuarios, consultaEmpresas];
+  const falhas = consultas.filter((consulta) => consulta.isError);
+  if (falhas.length) {
+    return (
+      <div className="space-y-2">
+        <p role="alert">Falha ao carregar os dados da Gestão de Acessos.</p>
+        <Button type="button" disabled={falhas.some((consulta) => consulta.isFetching)}
+          onClick={() => { void Promise.all(falhas.map((consulta) => consulta.refetch())); }}>
+          Tentar novamente
+        </Button>
+      </div>
+    );
+  }
+  if (consultas.some((consulta) => consulta.isPending)) return <p role="status">Carregando dados da Gestão de Acessos…</p>;
+
+  const { data: perfis = [] } = consultaPerfis;
+  const { data: usuarios = [] } = consultaUsuarios;
+  const { data: empresas = [] } = consultaEmpresas;
 
   // EstatÃ­sticas rÃ¡pidas para o banner de status do RBAC
   const usuariosNoEscopo = usuarios;
@@ -247,7 +269,7 @@ export default function GestaoAcessosIndex() {
 
         <TabsContent value="usuarios" className="mt-3 w-full flex-1 min-h-0 overflow-auto">
           <div className="w-full h-full">
-            <UsuariosTab key={scopeKey} />
+            <UsuariosTab key={scopeKey} usuarios={usuariosNoEscopo} perfis={perfis} empresas={empresas} />
           </div>
         </TabsContent>
 
