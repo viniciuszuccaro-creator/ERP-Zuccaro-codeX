@@ -48,6 +48,7 @@ export default function CRMPage() {
   };
 
   const groupId = contextoCanonico?.groupId || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
+  const escopoJanelaIA = JSON.stringify([user?.id, contextoCanonico?.groupId, contextoCanonico?.empresaId, contextoCanonico?.scopeType]);
   const scopeKey = [groupId, empresaAtual?.id, estaNoGrupo ? 'grupo' : 'empresa', user?.id];
 
   const { data: oportunidades = [] } = useQuery({
@@ -208,7 +209,7 @@ export default function CRMPage() {
       windowTitle: '🤖 IA Leads',
       width: 1400,
       height: 800,
-      props: { oportunidades: oportunidadesFiltradas, windowMode: true }
+      props: { oportunidades: oportunidadesFiltradas, windowMode: true, origem: escopoJanelaIA }
     },
     {
       title: 'IA Churn',
@@ -219,7 +220,7 @@ export default function CRMPage() {
       windowTitle: '⚠️ IA Churn',
       width: 1400,
       height: 800,
-      props: { clientes, windowMode: true, origem: JSON.stringify([user?.id, contextoCanonico?.groupId, contextoCanonico?.empresaId, contextoCanonico?.scopeType]) }
+      props: { clientes, windowMode: true, origem: escopoJanelaIA }
     },
   ];
 
