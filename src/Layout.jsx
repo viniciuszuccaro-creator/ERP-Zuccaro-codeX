@@ -187,12 +187,11 @@ function LayoutContent({ children, currentPageName }) {
               if (await base44.auth.isAuthenticated()) {
                 await base44.functions.invoke('auditError', {
                   module: moduleName || 'Sistema',
-                  message: `${source === 'query' ? 'Query' : 'Mutation'} error: ${message}`,
-                  stack: error?.stack || null,
+                  message: source === 'query' ? 'Falha de consulta' : 'Falha de gravação',
                   page: currentPageName,
                   empresa_id: empresaAtual?.id || null,
                   group_id: grupoAtual?.id || null,
-                  metadata: { source, ...(typeof reference === 'number' ? { reference: String(reference) } : {}) },
+                  metadata: { source, ...(Number.isInteger(status) ? { status } : {}), ...(typeof reference === 'number' ? { reference: String(reference) } : {}) },
                 });
               }
             } catch (auditError) {
@@ -509,18 +508,16 @@ function LayoutContent({ children, currentPageName }) {
                                       const status = e?.error?.response?.status || e?.error?.status;
                                       if (name === 'AbortError' || code === 'ERR_CANCELED' || /aborted|abort|canceled|cancelled/i.test(String(msg))) { return; }
                                       if (status === 429 || /rate limit/i.test(String(msg))) { return; }
-                            const stack = e?.error?.stack || null;
                             (async () => {
                               try {
                                 if (await base44.auth.isAuthenticated()) {
                                   await base44.functions.invoke('auditError', {
                                     module: moduleName || 'Sistema',
-                                    message: `Erro não tratado: ${msg}`,
-                                    stack,
+                                    message: 'Erro não tratado na interface',
                                     page: currentPageName,
                                     empresa_id: empresaAtual?.id || null,
                                     group_id: grupoAtual?.id || null,
-                                    metadata: { source: e?.filename, lineno: e?.lineno, colno: e?.colno }
+                                    metadata: { source: 'window-error', ...(Number.isInteger(status) ? { status } : {}) }
                                   });
                                 }
                               } catch (auditError) { reportLayoutFailure('Falha ao auditar erro global', auditError); }
@@ -540,12 +537,11 @@ function LayoutContent({ children, currentPageName }) {
                                 if (await base44.auth.isAuthenticated()) {
                                   await base44.functions.invoke('auditError', {
                                     module: moduleName || 'Sistema',
-                                    message: `Promise rejeitada: ${msg}`,
-                                    stack: e?.reason?.stack || null,
+                                    message: 'Operação assíncrona rejeitada',
                                     page: currentPageName,
                                     empresa_id: empresaAtual?.id || null,
                                     group_id: grupoAtual?.id || null,
-                                    metadata: { reason: e?.reason }
+                                    metadata: { source: 'unhandled-rejection', ...(Number.isInteger(status) ? { status } : {}) }
                                   });
                                 }
                               } catch (auditError) { reportLayoutFailure('Falha ao auditar promise rejeitada', auditError); }

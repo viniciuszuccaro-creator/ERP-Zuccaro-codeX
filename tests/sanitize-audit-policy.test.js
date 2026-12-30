@@ -140,3 +140,21 @@ test('sidebar keeps its public controls typed after internal decomposition', asy
   assert.match(shell, /<SidebarProvider>/);
   assert.doesNotMatch(shell, /ComponentType<any>/);
 });
+
+test('error audit preserves diagnostic categories without persisting raw error text or stack', async () => {
+  const worker = await readFile(new URL('../base44/functions/auditError/entry.ts', import.meta.url), 'utf8');
+  const start = worker.indexOf('const ERROR_LABELS');
+  const end = worker.indexOf('// Centraliza', start);
+  assert.ok(start >= 0 && end > start);
+  const summarize = new Function(worker.slice(start, end) + '\nreturn summarizeError;')();
+  const fixture = {
+    message: 'erro com informação privada',
+    stack: 'stack com informação privada',
+    metadata: { source: 'query', status: 403, reason: { detail: 'informação privada' } },
+  };
+  assert.deepEqual(summarize(fixture), {
+    source: 'query', status: 403, messageLength: fixture.message.length, stackLength: fixture.stack.length,
+  });
+  assert.equal(summarize({ metadata: { source: 'informação privada' } }).source, null);
+  assert.doesNotMatch(worker, /descricao:.*body\?\.message|dados_novos:.*body\?\.stack/);
+});
