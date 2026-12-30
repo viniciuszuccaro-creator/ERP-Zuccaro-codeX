@@ -582,3 +582,24 @@ test('carga local descarta cadastros com grupo conflitante sem reatribuir o regi
   assert.deepEqual(normalize('Produto', { id: 'p', empresa_id: 'e2', grupo_id: 'g2' }, topology),
     { id: 'p', empresa_id: 'e2', grupo_id: 'g2' });
 });
+
+test('carga parcial valida o registro final antes de substituir o cadastro salvo', async () => {
+  const source = await readFile(new URL('../src/api/localBase44Client.js', import.meta.url), 'utf8');
+  const merge = source.slice(source.indexOf('const mergeSnapshotRecords ='), source.indexOf('const selectImportedTopology ='));
+  const normalize = source.slice(source.indexOf('const normalizeSnapshotRecord ='), source.indexOf('export const hydrateLocalBase44FromSnapshot'));
+  const run = new Function('getEntityStore', 'isRecordDeletedLocally', 'now',
+    merge + normalize + '\nreturn { mergeSnapshotRecords, normalizeSnapshotRecord };')(
+    (db, name) => db[name], () => false, () => '2026-01-01',
+  );
+  const before = { id: 'p', empresa_id: 'e2', group_id: 'g2', nome: 'Original' };
+  const db = { Produto: [before] };
+  const topology = { companiesById: new Map([['e2', { group_id: 'g2' }]]) };
+  const prepare = (row, stored) => run.normalizeSnapshotRecord('Produto', row, topology, stored);
+  assert.deepEqual(run.mergeSnapshotRecords(db, 'Produto', [{ id: 'p', group_id: 'g1' }], prepare),
+    { created: 0, updated: 0, scopeConflicts: 1 });
+  assert.deepEqual(db.Produto[0], before);
+  assert.deepEqual(run.mergeSnapshotRecords(db, 'Produto', [{ id: 'p', nome: 'Atualizado' }], prepare),
+    { created: 0, updated: 1 });
+  assert.equal(db.Produto[0].group_id, 'g2');
+  assert.equal(db.Produto[0].nome, 'Atualizado');
+});

@@ -1943,24 +1943,30 @@ const applyLocalPortalReadScope = (db, entityName, records) => {
   return applyPortalReadScope({ entityName, records, portalClienteId });
 };
 
-const mergeSnapshotRecords = (db, entityName, incoming = []) => {
+const mergeSnapshotRecords = (db, entityName, incoming = [], prepareRecord = (raw, _before) => raw) => {
   if (!Array.isArray(incoming) || incoming.length === 0) return { created: 0, updated: 0 };
   const records = getEntityStore(db, entityName);
   let created = 0;
   let updated = 0;
+  let scopeConflicts = 0;
 
   incoming.forEach((raw) => {
     if (!raw || typeof raw !== 'object') return;
     if (raw.id && isRecordDeletedLocally(entityName, raw.id)) return;
+    const index = raw.id ? records.findIndex((item) => String(item.id) === String(raw.id)) : -1;
+    const prepared = prepareRecord(raw, index >= 0 ? records[index] : undefined);
+    if (!prepared) {
+      scopeConflicts++;
+      return;
+    }
     const record = {
-      ...raw,
+      ...prepared,
       id: raw.id || makeId(entityName.toLowerCase()),
       imported_from_base44: true,
       imported_at: raw.imported_at || now(),
       created_date: raw.created_date || now(),
       updated_date: raw.updated_date || raw.created_date || now(),
     };
-    const index = records.findIndex((item) => String(item.id) === String(record.id));
     if (index >= 0) {
       records[index] = { ...records[index], ...record, id: records[index].id };
       updated += 1;
@@ -1970,7 +1976,7 @@ const mergeSnapshotRecords = (db, entityName, incoming = []) => {
     }
   });
 
-  return { created, updated };
+  return { created, updated, ...(scopeConflicts ? { scopeConflicts } : {}) };
 };
 
 const selectImportedTopology = (db) => {
@@ -1999,7 +2005,7 @@ const buildSnapshotCompanyIndex = (storedCompanies, incomingCompanies) => {
   return byId;
 };
 
-const normalizeSnapshotRecord = (entityName, raw, topology) => {
+const normalizeSnapshotRecord = (entityName, raw, topology, before = {}) => {
   const canonicalGroupId = topology.groupId;
   const record = { ...raw };
 
@@ -2014,11 +2020,12 @@ const normalizeSnapshotRecord = (entityName, raw, topology) => {
     return record;
   }
 
-  const declaredGroups = new Set([record.group_id, record.grupo_id, record.grupo_empresarial_id]
+  const merged = { ...before, ...record };
+  const declaredGroups = new Set([merged.group_id, merged.grupo_id, merged.grupo_empresarial_id]
     .filter(Boolean).map(String));
   if (declaredGroups.size > 1) return null;
-  if (record.empresa_id) {
-    const company = topology.companiesById?.get(String(record.empresa_id));
+  if (merged.empresa_id) {
+    const company = topology.companiesById?.get(String(merged.empresa_id));
     const companyGroups = new Set([company?.group_id, company?.grupo_id, company?.grupo_empresarial_id]
       .filter(Boolean).map(String));
     if (companyGroups.size > 1) return null;
@@ -2088,19 +2095,9 @@ export const hydrateLocalBase44FromSnapshot = async ({ force = false, includeAud
       };
       return;
     }
-    let scopeConflicts = 0;
-    const normalizedRows = Array.isArray(rows)
-      ? rows.flatMap((row) => {
-          const normalized = normalizeSnapshotRecord(entityName, row, snapshotTopology);
-          if (normalized) return [normalized];
-          scopeConflicts++;
-          return [];
-        })
-      : rows;
-    summary[entityName] = {
-      ...mergeSnapshotRecords(db, entityName, normalizedRows),
-      ...(scopeConflicts ? { scopeConflicts } : {}),
-    };
+    summary[entityName] = mergeSnapshotRecords(db, entityName, rows, (row, before) => (
+      normalizeSnapshotRecord(entityName, row, snapshotTopology, before)
+    ));
   });
 
   const topology = selectImportedTopology(db);
