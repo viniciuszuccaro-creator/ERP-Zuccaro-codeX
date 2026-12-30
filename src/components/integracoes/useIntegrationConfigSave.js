@@ -5,7 +5,7 @@ import { useUser } from '@/components/lib/UserContext';
 import usePermissions from '@/components/lib/usePermissions';
 import { useContextoVisual } from '@/components/lib/useContextoVisual';
 import { subscribeErpHttpContext } from '@/api/erpHttpSession';
-import { saveIntegrationConfig } from './integrationConfigSave';
+import { loadIntegrationConfig, saveIntegrationConfig } from './integrationConfigSave';
 
 export default function useIntegrationConfigSave() {
   const queryClient = useQueryClient();
@@ -37,10 +37,10 @@ export default function useIntegrationConfigSave() {
         || expectedGroupId !== groupId || expectedEmpresaId !== empresaId) return null;
       const has = action => active.permissions.hasPermission('Sistema', 'Integracoes', action)
         || active.permissions.hasPermission('Sistema', 'Integrações', action);
-      return { podeCriar: has('criar'), podeEditar: has('editar') };
+      return { podeVisualizar: has('visualizar'), podeCriar: has('criar'), podeEditar: has('editar') };
     };
     let saving = false;
-    return async (data) => {
+    const submit = async (data) => {
       if (saving) return;
       saving = true;
       try {
@@ -68,6 +68,28 @@ export default function useIntegrationConfigSave() {
       } finally {
         saving = false;
       }
+    };
+    return {
+      submit,
+      async load() {
+        try {
+          const result = await loadIntegrationConfig({ groupId, empresaId, key, getAccess, filterInContext });
+          if (result.status !== 'ready' || !getAccess()?.podeVisualizar) {
+            toast({ title: 'Reabra a integração no contexto ativo.', variant: 'destructive' });
+            return null;
+          }
+          const config = result.config;
+          return {
+            config,
+            onSubmit: config
+              ? ({ id, ...payload }) => submit(payload)
+              : submit,
+          };
+        } catch {
+          toast({ title: 'Falha ao carregar as configurações da integração.', variant: 'destructive' });
+          return null;
+        }
+      },
     };
   };
 }

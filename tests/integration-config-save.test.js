@@ -1,16 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { saveIntegrationConfig } from '../src/components/integracoes/integrationConfigSave.js';
+import { loadIntegrationConfig, saveIntegrationConfig } from '../src/components/integracoes/integrationConfigSave.js';
 
 const source = path => readFileSync(`src/components/integracoes/${path}`, 'utf8');
 
 test('Central and Status use the same checked persistence routine for both configuration windows', () => {
   const central = source('CentralIntegracoes.jsx');
   assert.match(central, /configKey === "integracao_boletos" \|\| configKey === "integracao_whatsapp"/);
-  assert.match(central, /needsSaveHandler \? bindSave\(/);
-  assert.match(central, /needsSaveHandler \? \{ onSubmit \} : \{\}/);
-  assert.match(source('IntegrationConfigButtons.jsx'), /const handleSubmit = bindSave\(/);
+  assert.match(central, /needsSaveHandler \? await bindSave\(/);
+  assert.match(central, /\.\.\.configProps/);
+  assert.match(source('IntegrationConfigButtons.jsx'), /const configWindow = bindSave\(/);
   assert.match(source('useIntegrationConfigSave.js'), /await saveIntegrationConfig\(/);
 });
 
@@ -71,7 +71,7 @@ test('double submission through one integration window shares the in-progress sa
   };
   const useSave = new Function(...Object.keys(deps),
     hook + '\nreturn useIntegrationConfigSave;')(...Object.values(deps));
-  const submit = useSave()({
+  const { submit } = useSave()({
     key: 'integracao_whatsapp', expectedGroupId: 'group', expectedEmpresaId: null, onAudit() {},
   });
   const first = submit({ ativo: true });
@@ -81,4 +81,26 @@ test('double submission through one integration window shares the in-progress sa
   await first;
   await submit({ ativo: false });
   assert.equal(calls, 2);
+});
+
+test('existing integration settings load under the selected scope and are discarded after a switch', async () => {
+  for (const switched of [false, true]) {
+    let current = true;
+    const config = { provedor: 'test-provider', ativo: false };
+    const result = await loadIntegrationConfig({
+      groupId: 'group',
+      empresaId: 'EMP03',
+      key: 'integracao_whatsapp',
+      getAccess: () => current ? { podeVisualizar: true } : null,
+      filterInContext: async (entity, criteria) => {
+        assert.equal(entity, 'ConfiguracaoSistema');
+        assert.deepEqual(criteria, { chave: 'integracoes_EMP03', group_id: 'group', empresa_id: 'EMP03' });
+        if (switched) current = false;
+        return [{ id: 'cfg', integracao_whatsapp: config }];
+      },
+    });
+    assert.deepEqual(result, switched ? { status: 'blocked' } : {
+      status: 'ready', config: { ...config, id: 'cfg', group_id: 'group', empresa_id: 'EMP03' },
+    });
+  }
 });

@@ -193,17 +193,18 @@ export default function CentralIntegracoes() {
       });
       const configKey = integracao.key;
       const needsSaveHandler = configKey === "integracao_boletos" || configKey === "integracao_whatsapp";
-      const onSubmit = needsSaveHandler ? bindSave({
+      const configProps = needsSaveHandler ? await bindSave({
         key: configKey, expectedGroupId: grupoAtivoId, expectedEmpresaId: empresaAtual?.id || null,
         onAudit: ({ acao, sucesso, operacao }) => auditarIntegracao({
           acao, sucesso, integracao: configKey, descricao: acao, dadosNovos: { operacao },
         }),
-      }) : undefined;
+      }).load() : {};
+      if (!configProps) return;
       openWindow(
         integracao.cmp,
         {
           windowMode: true,
-          ...(needsSaveHandler ? { onSubmit } : {}),
+          ...configProps,
           empresaId: empresaAtual?.id || null,
           groupId: grupoAtivoId || null,
           scope,

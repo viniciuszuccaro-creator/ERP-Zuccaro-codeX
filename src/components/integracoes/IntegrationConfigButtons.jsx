@@ -21,7 +21,7 @@ export default function IntegrationConfigButtons({ integracao, empresaId, groupI
   const podeCriar = hasPermission('Sistema', 'Integracoes', 'criar') || hasPermission('Sistema', 'Integrações', 'criar');
   const podeEditar = hasPermission('Sistema', 'Integracoes', 'editar') || hasPermission('Sistema', 'Integrações', 'editar');
 
-  const handleConfigurar = () => {
+  const handleConfigurar = async () => {
     if (!contextoValido || (!podeCriar && !podeEditar)) {
       toast({ title: 'Acesso negado', description: 'Selecione um contexto válido e confirme sua permissão.', variant: 'destructive' });
       void onAudit({ acao: 'Bloqueio Configuracao', integracao: integracao.id, sucesso: false });
@@ -49,14 +49,18 @@ export default function IntegrationConfigButtons({ integracao, empresaId, groupI
     const cfg = entityMap[integracao.id];
     if (!cfg) return;
 
-    const handleSubmit = bindSave({
+    const configWindow = bindSave({
       key: cfg.key, expectedGroupId: groupId, expectedEmpresaId: empresaId,
       onAudit: event => onAudit({ ...event, integracao: integracao.id }),
     });
 
-    openWindow(cfg.form, { 
+    const configProps = cfg.key === 'integracao_nfe'
+      ? { onSubmit: configWindow.submit }
+      : await configWindow.load();
+    if (!configProps) return;
+    openWindow(cfg.form, {
       windowMode: true,
-      onSubmit: handleSubmit,
+      ...configProps,
       empresaId: empresaId || null,
       groupId: groupId || null,
       scope,
