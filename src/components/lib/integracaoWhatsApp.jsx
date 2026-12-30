@@ -117,7 +117,7 @@ async function enviarArquivoEvolution(numero, arquivoUrl, legenda, config) {
  */
 async function verificarConexao(empresaId, groupId) {
   const resultado = await verificarConfiguracao(empresaId, groupId);
-  return { ...resultado, conectado: resultado.configurado === true };
+  return { ...resultado, conectado: null };
 }
 
 /**

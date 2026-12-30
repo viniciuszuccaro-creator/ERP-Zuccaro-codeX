@@ -29,3 +29,21 @@ test('invalid integration reads cannot be interpreted as inactive records', () =
   assert.match(source, /!integracoes\.isSuccess \|\| integracoes\.isFetching/);
   assert.match(source, /typeof value === "boolean" \? \(value \? "Ativo" : "Inativo"\)/);
 });
+
+test('configuration checks require active settings and credentials without reporting provider connectivity', async () => {
+  const { readIntegrationConfiguration } = await import('../src/components/integracoes/integrationStatusRead.js');
+  const make = config => [{ id: 'row', integracao_whatsapp: config }];
+  for (const config of [
+    { ativo: false, api_key: 'fixture', instance_id: 'fixture' },
+    { ativo: true, api_key: ' ', instance_id: 'fixture' },
+    { ativo: true, api_key: 'fixture', instance_id: ' ' },
+  ]) assert.equal(readIntegrationConfiguration(make(config), 'integracao_whatsapp').configurado, false);
+
+  const result = readIntegrationConfiguration(make({
+    ativo: true, api_key: 'fixture-token', instance_id: 'fixture-instance', provedor: 'Evolution API',
+  }), 'integracao_whatsapp');
+  assert.deepEqual(result, { ativo: true, configurado: true, provedor: 'Evolution API' });
+  assert.equal(readIntegrationConfiguration([], 'integracao_nfe').configurado, false);
+  assert.throws(() => readIntegrationConfiguration({}, 'integracao_nfe'), /inválida/);
+  assert.doesNotMatch(JSON.stringify(result), /fixture|conectado/);
+});

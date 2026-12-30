@@ -13,9 +13,7 @@ import {
   MessageCircle,
   Zap
 } from 'lucide-react';
-import integracaoNFe from '../lib/integracaoNFe';
-import integracaoBoletos from '../lib/integracaoBoletos';
-import integracaoWhatsApp from '../lib/integracaoWhatsApp';
+import { readIntegrationConfiguration } from './integrationStatusRead';
 import { useContextoVisual } from '@/components/lib/useContextoVisual';
 import usePermissions from '@/components/lib/usePermissions';
 import { useUser } from '@/components/lib/UserContext';
@@ -25,22 +23,12 @@ import IntegrationConfigButtons from '@/components/integracoes/IntegrationConfig
  * Painel de Status das Integrações Reais
  * Mostra status de NF-e, Boletos/PIX e WhatsApp
  */
-const summarizeIntegrationStatus = (resultado = {}) => {
-  const provedor = resultado?.integracao?.provedor || resultado?.whatsapp?.provedor || null;
-  const qrcode = typeof resultado?.qrcode === 'string'
-    && (/^https:\/\//i.test(resultado.qrcode) || /^data:image\/(png|jpeg|webp);base64,/i.test(resultado.qrcode))
-    ? resultado.qrcode
-    : null;
-
-  return {
-    configurado: resultado?.configurado === true,
-    conectado: resultado?.conectado === true,
-    erro: resultado?.erro ? 'Configuracao pendente ou conexao indisponivel.' : null,
-    integracao: provedor ? { provedor } : null,
-    whatsapp: provedor ? { provedor } : null,
-    qrcode,
-  };
-};
+const summarizeIntegrationStatus = (resultado = {}) => ({
+  configurado: resultado.configurado === true,
+  ativo: resultado.ativo ?? null,
+  provedor: resultado.erro ? null : (resultado.provedor || null),
+  erro: resultado.erro ? 'Não foi possível consultar a configuração.' : null,
+});
 
 export default function StatusIntegracoes({ empresaId, groupId }) {
   const { contextoCanonico, contextoValido, isLoading: contextLoading } = useContextoVisual();
@@ -92,7 +80,7 @@ function IntegrationStatusPanel({ empresaId, groupId, podeExecutarIntegracoes })
     };
   }, []);
 
-  const auditStatus = async ({ acao, integracao, sucesso, operacao = null, configurado = null, conectado = null }) => {
+  const auditStatus = async ({ acao, integracao, sucesso, operacao = null, configurado = null }) => {
     try {
       await createInContext('AuditLog', {
         usuario: user?.full_name || user?.email || 'Usuário local',
@@ -105,7 +93,7 @@ function IntegrationStatusPanel({ empresaId, groupId, podeExecutarIntegracoes })
         entidade: 'ConfiguracaoSistema',
         registro_id: scopeId ? `integracoes_${scopeId}` : null,
         descricao: `${acao} na integracao ${integracao}`,
-        dados_novos: { integracao, operacao, configurado, conectado },
+        dados_novos: { integracao, operacao, configurado },
         sucesso,
         data_hora: new Date().toISOString(),
       });
@@ -114,13 +102,10 @@ function IntegrationStatusPanel({ empresaId, groupId, podeExecutarIntegracoes })
     }
   };
 
-  const verificarConfigLocal = async (key) => {
+  const consultarConfiguracao = async (key) => {
     const chave = `integracoes_${scopeId}`;
-    const rows = await filterInContext('ConfiguracaoSistema', { chave, ...scope }, undefined, 1);
-    if (!Array.isArray(rows) || (rows.length > 0 && !rows[0]?.id)) throw new Error('Resposta inválida das integrações.');
-    const cfg = rows[0]?.[key];
-    const configurado = !!(cfg?.ativo || cfg?.api_key || cfg?.api_url || cfg?.provedor);
-    return { configurado, integracao: { provedor: cfg?.provedor || null } };
+    const rows = await filterInContext('ConfiguracaoSistema', { chave, categoria: 'Integracoes', ...scope }, undefined, 1);
+    return readIntegrationConfiguration(rows, key);
   };
 
   const verificar = async (integracao, read, setStatus, setVerificando) => {
@@ -139,14 +124,14 @@ function IntegrationStatusPanel({ empresaId, groupId, podeExecutarIntegracoes })
       const resultado = await read();
       if (!isCurrent()) return;
       if (!resultado || (!resultado.erro
-        && typeof resultado.configurado !== 'boolean' && typeof resultado.conectado !== 'boolean')) {
+        && typeof resultado.configurado !== 'boolean')) {
         throw new Error('Resposta inválida das integrações.');
       }
       const statusSeguro = summarizeIntegrationStatus(resultado);
       setStatus(statusSeguro);
       await auditStatus({
         acao: 'Verificacao', integracao, sucesso: !statusSeguro.erro,
-        configurado: statusSeguro.configurado, conectado: statusSeguro.conectado,
+        configurado: statusSeguro.configurado,
       });
     } catch {
       if (!isCurrent()) return;
@@ -161,13 +146,13 @@ function IntegrationStatusPanel({ empresaId, groupId, podeExecutarIntegracoes })
   };
 
   const handleVerificarNFe = () => verificar('nfe',
-    () => empresaId ? integracaoNFe.verificarConfiguracao(empresaId, groupId) : verificarConfigLocal('integracao_nfe'),
+    () => consultarConfiguracao('integracao_nfe'),
     setStatusNFe, setVerificandoNFe);
   const handleVerificarBoleto = () => verificar('boleto',
-    () => empresaId ? integracaoBoletos.verificarConfiguracao(empresaId, groupId) : verificarConfigLocal('integracao_boletos'),
+    () => consultarConfiguracao('integracao_boletos'),
     setStatusBoleto, setVerificandoBoleto);
   const handleVerificarWhatsApp = () => verificar('whatsapp',
-    () => empresaId ? integracaoWhatsApp.verificarConexao(empresaId, groupId) : verificarConfigLocal('integracao_whatsapp'),
+    () => consultarConfiguracao('integracao_whatsapp'),
     setStatusWhatsApp, setVerificandoWhatsApp);
 
   useEffect(() => {
@@ -188,7 +173,7 @@ function IntegrationStatusPanel({ empresaId, groupId, podeExecutarIntegracoes })
       verificando: verificandoNFe,
       onVerificar: handleVerificarNFe,
       provedores: ['eNotas', 'NFe.io', 'Focus NFe'],
-      provedor_atual: statusNFe?.integracao?.provedor
+      provedor_atual: statusNFe?.provedor
     },
     {
       id: 'boleto',
@@ -200,7 +185,7 @@ function IntegrationStatusPanel({ empresaId, groupId, podeExecutarIntegracoes })
       verificando: verificandoBoleto,
       onVerificar: handleVerificarBoleto,
       provedores: ['Asaas', 'Juno', 'Mercado Pago'],
-      provedor_atual: statusBoleto?.integracao?.provedor
+      provedor_atual: statusBoleto?.provedor
     },
     {
       id: 'whatsapp',
@@ -212,7 +197,7 @@ function IntegrationStatusPanel({ empresaId, groupId, podeExecutarIntegracoes })
       verificando: verificandoWhatsApp,
       onVerificar: handleVerificarWhatsApp,
       provedores: ['Evolution API', 'Baileys', 'WPPCONNECT'],
-      provedor_atual: statusWhatsApp?.whatsapp?.provedor
+      provedor_atual: statusWhatsApp?.provedor
     }
   ];
 
@@ -222,11 +207,11 @@ function IntegrationStatusPanel({ empresaId, groupId, podeExecutarIntegracoes })
         <Zap className="w-5 h-5 text-blue-600" />
         <AlertDescription>
           <p className="font-semibold text-blue-900 mb-1">
-            🚀 Integrações Reais Implementadas!
+            Configuração das integrações
           </p>
           <p className="text-sm text-blue-800">
-            Sistema pronto para conectar com APIs reais de <strong>NF-e</strong>, <strong>Boletos/PIX</strong> e <strong>WhatsApp</strong>.
-            Configure as credenciais para ativar.
+            A verificação consulta as configurações de <strong>NF-e</strong>, <strong>Boletos/PIX</strong> e <strong>WhatsApp</strong> salvas no ERP.
+            A disponibilidade do provedor precisa ser confirmada no próprio serviço.
           </p>
         </AlertDescription>
       </Alert>
@@ -235,11 +220,13 @@ function IntegrationStatusPanel({ empresaId, groupId, podeExecutarIntegracoes })
         {integracoes.map((integracao) => {
           const Icon = integracao.icon;
           const status = integracao.status;
-          const configurado = !status?.erro && (status?.configurado || status?.conectado);
+          const configurado = !status?.erro && status?.configurado;
           const statusLabel = integracao.verificando ? 'Consultando…'
             : status?.erro ? 'Consulta indisponível'
               : !status ? 'Aguardando verificação'
-                : configurado ? 'Configurado' : 'Não Configurado';
+                : configurado ? 'Configuração local completa'
+                  : status.ativo === false ? 'Desativado'
+                    : status.ativo === true ? 'Configuração incompleta' : 'Não configurado';
           
           return (
             <Card key={integracao.id} className={`border-2 ${
@@ -275,14 +262,6 @@ function IntegrationStatusPanel({ empresaId, groupId, podeExecutarIntegracoes })
                 {status?.erro && (
                   <div className="p-2 bg-orange-50 rounded text-xs text-orange-700 border border-orange-200">
                     {status.erro}
-                  </div>
-                )}
-
-                {/* WhatsApp: QR Code */}
-                {integracao.id === 'whatsapp' && status?.qrcode && (
-                  <div className="text-center">
-                    <p className="text-xs text-slate-600 mb-2">Escaneie para conectar:</p>
-                    <img src={status.qrcode} alt="QR Code" className="w-32 h-32 mx-auto border" />
                   </div>
                 )}
 
