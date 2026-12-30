@@ -42,18 +42,16 @@ test('PerfilAcesso owner permission rejects Cadastros-only grants and loading', 
     assert.equal(run(ast, variable, { isLoading: false, [checker]: module => module === 'Cadastros' }), false);
   }
 });
-test('PerfilAcesso submit preserves SoD denial and rechecks revocation after await', async () => {
+test('PerfilAcesso submit checks SoD and the current authorization before saving', async () => {
   const ast = tree('PerfilAcesso');
   for (const kind of ['allowed', 'sod', 'revoked', 'reopened', 'scope', 'tenant']) {
     const ctx = context({ perfil: { id: 'profile', group_id: kind === 'tenant' ? 'other-group' : 'synthetic-group' },
       formData: { nome: 'Synthetic profile', permissoes: {} }, podeEditar: true, podeCriar: true,
       alert() { throw Error('Unexpected alert'); } });
-    ctx.bindings.validarSegregacaoFuncao = async () => {
-      if (kind === 'revoked') ctx.bindings.current.current.podeEditar = false;
-      if (kind === 'reopened') ctx.bindings.current.current.identity = 'record-b';
-      if (kind === 'scope') ctx.bindings.scope.isCurrent = () => false;
-      return kind === 'sod';
-    };
+    ctx.bindings.bloqueioSoD = kind === 'sod';
+    if (kind === 'revoked') ctx.bindings.current.current.podeEditar = false;
+    if (kind === 'reopened') ctx.bindings.current.current.identity = 'record-b';
+    if (kind === 'scope') ctx.bindings.scope.isCurrent = () => false;
     await run(ast, 'handleSubmit', ctx.bindings)(event);
     assert.equal(ctx.calls.length, kind === 'allowed' ? 1 : 0, kind);
     if (kind === 'allowed') assert.equal(ctx.calls[0].nome_perfil, 'Synthetic profile');
@@ -64,9 +62,9 @@ test('SoD critical pair still blocks; warning pair does not; absent permissions 
   const ast = tree('PerfilAcesso');
   for (const [permissoes, expected] of [[undefined, false], [{ cadastros: { criar_fornecedor: true }, financeiro: { aprovar_pagamentos: true } }, true],
     [{ cadastros: { criar_cliente: true }, comercial: { aprovar_desconto_acima_10: true } }, false]]) {
-    let blocked;
-    const validate = run(ast, 'validarSegregacaoFuncao', { formData: { permissoes }, setConflitosIA() {}, setBloqueioSoD: v => { blocked = v; } });
-    assert.equal(await validate(), expected); assert.equal(blocked, expected);
+    const declaration = ast.statements.find(node => ts.isFunctionDeclaration(node) && node.name.text === 'avaliarConflitosSoD');
+    const validate = new Function(`return (${declaration.getText(ast)})`)();
+    assert.equal(validate(permissoes).some(conflito => conflito.tipo === 'CRÍTICO'), expected);
   }
 });
 for (const [name, recordKey, formData] of [

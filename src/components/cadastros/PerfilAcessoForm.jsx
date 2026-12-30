@@ -95,11 +95,11 @@ export default function PerfilAcessoForm({ perfil, onSubmit, isSubmitting, windo
       toast.error('Perfil fora do contexto ativo.');
       return;
     }
-    if (perfil && !podeEditar) {
+    if (perfil && !current.current.podeEditar) {
       toast.error('Seu perfil não permite editar perfis de acesso.');
       return;
     }
-    if (!perfil && !podeCriar) {
+    if (!perfil && !current.current.podeCriar) {
       toast.error('Seu perfil não permite criar perfis de acesso.');
       return;
     }
