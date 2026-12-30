@@ -32,10 +32,7 @@ function historicalEvidenceSource(path, source) {
 }
 
 for(const [path,hash,hunks] of [[file,'61eeef9aef6a63bb442d78433d5b2b82d21a6f3cc489c0ace873714e1b5e7503',biometricEvidenceHunks],[policy,'fc4a1e07da5b30c8180c5b7b2f4fc70ba2180559d33d6d529422c27b3b81da32',[[pointValidatorAddition,'']]]])test(`${path}: full prior source retained outside exact evidence/validator hunks`,()=>{
- const current=read(path);
- const source=path===policy ? current
-  .replace('markup_por_setor: z.record(z.string(), z.number().finite())', 'markup_por_setor: z.record(z.number().finite())')
-  .replace('economia_vs_manual: z.record(z.string(), z.unknown())', 'economia_vs_manual: z.record(z.unknown())') : current;
+ const source=read(path);
  assert.equal(crypto.createHash('sha256').update(historicalEvidenceSource(path,source)).digest('hex'),hash);
  const comparisonSource = evidencePresentationRemainder(path, source);
  for (const [after] of hunks) {
