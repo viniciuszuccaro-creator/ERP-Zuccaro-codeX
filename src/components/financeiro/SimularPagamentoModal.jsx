@@ -48,7 +48,7 @@ function SimulacaoNoContexto({ isOpen, onClose, contaReceber, contexto, user }) 
   const [pago, setPago] = useState(false);
   const [dadosSimulacao, setDadosSimulacao] = useState({
     forma_pagamento: formasSimuladas.has(contaReceber?.forma_cobranca) ? contaReceber.forma_cobranca : 'PIX',
-    valor_pago: contaReceber?.valor || 0,
+    valor_pago: Number(contaReceber?.valor ?? contaReceber?.valor_total ?? 0),
     data_pagamento: new Date().toISOString().split('T')[0]
   });
 
@@ -83,6 +83,14 @@ function SimulacaoNoContexto({ isOpen, onClose, contaReceber, contexto, user }) 
       if (tituloAtual?.id !== contaReceber.id || !pertenceAEmpresa(tituloAtual, groupId, empresaId)
         || tituloAtual.status_cobranca !== "gerada_simulada" || !["Pendente", "Atrasado"].includes(tituloAtual.status)) {
         throw new Error("O título já mudou ou está fora do contexto ativo.");
+      }
+
+      const valorAtual = Number(tituloAtual.valor ?? tituloAtual.valor_total);
+      const valorJaRecebido = Number(tituloAtual.valor_recebido ?? 0);
+      const centavos = Math.round(valorAtual * 100);
+      if (!Number.isSafeInteger(centavos) || centavos <= 0
+        || valorAtual !== centavos / 100 || valor !== valorAtual || valorJaRecebido !== 0) {
+        throw new Error("A simulação exige o valor integral atualizado e um título sem recebimento anterior.");
       }
 
       const simulacoesExistentes = await base44.entities.PagamentoOmnichannel.filter({
@@ -278,7 +286,7 @@ function SimulacaoNoContexto({ isOpen, onClose, contaReceber, contexto, user }) 
               <Alert className="border-blue-300 bg-blue-50">
                 <AlertDescription className="text-sm text-blue-900">
                   <strong>ℹ️ Modo Simulação:</strong> Esta ação simula um webhook do gateway de pagamento,
-                  criando todo o fluxo: PagamentoOmnichannel → Baixa CR → Ordem Caixa → Histórico Cliente
+                  criando o recebimento integral do título e os registros relacionados.
                 </AlertDescription>
               </Alert>
 
@@ -308,10 +316,7 @@ function SimulacaoNoContexto({ isOpen, onClose, contaReceber, contexto, user }) 
                       type="number" inputMode="decimal"
                       step="0.01"
                       value={dadosSimulacao.valor_pago}
-                      onChange={(e) => setDadosSimulacao({
-                        ...dadosSimulacao, 
-                        valor_pago: parseFloat(e.target.value) || 0
-                      })}
+                      readOnly
                     />
                   </div>
                 </div>

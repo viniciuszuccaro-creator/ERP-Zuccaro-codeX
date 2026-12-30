@@ -107,6 +107,22 @@ const reviewedPresentation = {
   ],
   "SimularPagamentoModal": [
     [
+        "    forma_pagamento: formasSimuladas.has(contaReceber?.forma_cobranca) ? contaReceber.forma_cobranca : 'PIX',\n    valor_pago: Number(contaReceber?.valor ?? contaReceber?.valor_total ?? 0),\n    data_pagamento: new Date().toISOString().split('T')[0]",
+        "    forma_pagamento: formasSimuladas.has(contaReceber?.forma_cobranca) ? contaReceber.forma_cobranca : 'PIX',\n    valor_pago: contaReceber?.valor || 0,\n    data_pagamento: new Date().toISOString().split('T')[0]"
+    ],
+    [
+        "\n      const valorAtual = Number(tituloAtual.valor ?? tituloAtual.valor_total);\n      const valorJaRecebido = Number(tituloAtual.valor_recebido ?? 0);\n      const centavos = Math.round(valorAtual * 100);\n      if (!Number.isSafeInteger(centavos) || centavos <= 0\n        || valorAtual !== centavos / 100 || valor !== valorAtual || valorJaRecebido !== 0) {\n        throw new Error(\"A simulação exige o valor integral atualizado e um título sem recebimento anterior.\");\n      }\n\n      const simulacoesExistentes = await base44.entities.PagamentoOmnichannel.filter({",
+        "\n      const simulacoesExistentes = await base44.entities.PagamentoOmnichannel.filter({"
+    ],
+    [
+        "                  <strong>ℹ️ Modo Simulação:</strong> Esta ação simula um webhook do gateway de pagamento,\n                  criando o recebimento integral do título e os registros relacionados.\n                </AlertDescription>",
+        "                  <strong>ℹ️ Modo Simulação:</strong> Esta ação simula um webhook do gateway de pagamento,\n                  criando todo o fluxo: PagamentoOmnichannel → Baixa CR → Ordem Caixa → Histórico Cliente\n                </AlertDescription>"
+    ],
+    [
+        "                      value={dadosSimulacao.valor_pago}\n                      readOnly\n                    />",
+        "                      value={dadosSimulacao.valor_pago}\n                      onChange={(e) => setDadosSimulacao({\n                        ...dadosSimulacao, \n                        valor_pago: parseFloat(e.target.value) || 0\n                      })}\n                    />"
+    ],
+    [
         "  const simularPagamentoMutation = useMutation({\n    scope: { id: JSON.stringify([\"simular-pagamento\", groupId, empresaId, contaReceber?.id]) },\n    mutationFn: async (/** @type {number} */ versao) => {",
         "  const simularPagamentoMutation = useMutation({\n    mutationFn: async (/** @type {number} */ versao) => {"
     ],

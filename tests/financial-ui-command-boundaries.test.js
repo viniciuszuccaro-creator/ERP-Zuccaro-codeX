@@ -178,12 +178,16 @@ test('actual order mutation blocks context/action/title permissions and propagat
 
 test('simulation rechecks ownership and status before writes and stops subsequent writes on session change', async () => {
   const file = prefix + 'SimularPagamentoModal.jsx';
-  const title = { id: 'synthetic-title', group_id: 'group-a', empresa_id: 'company-a', status: 'Pendente', status_cobranca: 'gerada_simulada' };
+  const title = { id: 'synthetic-title', group_id: 'group-a', empresa_id: 'company-a', valor: 30, status: 'Pendente', status_cobranca: 'gerada_simulada' };
   const cases = [
     { podeEnviar: false, error: /indisponível/ },
     { current: { ...title, empresa_id: 'company-b' }, error: /fora do contexto/ },
     { current: { ...title, status: 'Recebido' }, error: /já mudou/ },
     { date: '2027-02-30', error: /forma, o valor e a data/ },
+    { amount: 29.99, error: /valor integral atualizado/ },
+    { amount: 30.01, error: /valor integral atualizado/ },
+    { current: { ...title, valor: 31 }, error: /valor integral atualizado/ },
+    { current: { ...title, valor_recebido: 10 }, error: /sem recebimento anterior/ },
     { existing: [{ id: 'previous-simulation' }], error: /Já existe pagamento simulado/ },
     { existing: null, error: /verificar simulações anteriores/ },
     { rotateBeforeWrite: true, error: /sessão ou empresa mudou/ },
@@ -194,7 +198,7 @@ test('simulation rechecks ownership and status before writes and stops subsequen
     const operacaoAtual = { current: 0 };
     const run = callback(file, 'simularPagamentoMutation', 'mutationFn', {
       operacaoAtual, podeEnviar: scenario.podeEnviar ?? true, contaReceber: title,
-      dadosSimulacao: { forma_pagamento: 'PIX', valor_pago: 30, data_pagamento: scenario.date ?? '2027-01-01' },
+      dadosSimulacao: { forma_pagamento: 'PIX', valor_pago: scenario.amount ?? 30, data_pagamento: scenario.date ?? '2027-01-01' },
       formasSimuladas: new Set(['PIX']), groupId: 'group-a', empresaId: 'company-a',
       pertenceAEmpresa: (record, group, company) => record?.group_id === group && record?.empresa_id === company,
       getInContext: async () => scenario.current ?? title,
@@ -219,6 +223,33 @@ test('simulation rechecks ownership and status before writes and stops subsequen
     await assert.rejects(run(0), scenario.error);
     assert.deepEqual(effects, scenario.rotateDuringWrite ? ['pagamento'] : []);
   }
+});
+
+test('simulation records the confirmed full amount across payment, receipt and settlement', async () => {
+  const file = prefix + 'SimularPagamentoModal.jsx';
+  const title = { id: 'title', group_id: 'g', empresa_id: 'e', valor: '30.01', valor_recebido: 0, status: 'Pendente', status_cobranca: 'gerada_simulada' };
+  const results = {};
+  const run = callback(file, 'simularPagamentoMutation', 'mutationFn', {
+    operacaoAtual: { current: 0 }, podeEnviar: true, contaReceber: title,
+    dadosSimulacao: { forma_pagamento: 'PIX', valor_pago: 30.01, data_pagamento: '2027-01-01' },
+    formasSimuladas: new Set(['PIX']), groupId: 'g', empresaId: 'e',
+    pertenceAEmpresa: (record, group, company) => record.group_id === group && record.empresa_id === company,
+    getInContext: async () => title,
+    setProcessando() {},
+    user: { id: 'actor' },
+    base44: { entities: {
+      PagamentoOmnichannel: { filter: async () => [], create: async (row) => { results.payment = row; return { id: 'payment' }; } },
+      ContaReceber: { update: async (id, row) => { assert.equal(id, title.id); results.receipt = row; } },
+      CaixaOrdemLiquidacao: { create: async (row) => { results.settlement = row; } },
+      LogCobranca: { create: async (row) => { results.log = row; } },
+    } },
+  });
+  assert.deepEqual(await run(0), { id: 'payment' });
+  assert.equal(results.payment.valor_bruto, 30.01);
+  assert.equal(results.receipt.valor_recebido, 30.01);
+  assert.equal(results.receipt.status, 'Recebido');
+  assert.equal(results.settlement.valor_total, 30.01);
+  assert.equal(results.log.valor_operacao, 30.01);
 });
 
 test('simulation scope serializes attempts for the same title in one query client', async () => {
