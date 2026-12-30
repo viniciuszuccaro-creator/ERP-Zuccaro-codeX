@@ -17,7 +17,7 @@ const hashes={
  'src/components/governanca/PainelGovernanca.jsx':'441e26b4be0430503b0021f4805be396028ec5ae3e409c8ff43a8efbbda678b0',
  'src/components/integracoes/TesteGoogleMaps.jsx':'f1724c7be971b0051efdf10330c155a827c28a4fd7eb3fb5afebecd1e3ceb0d6',
  'src/components/financeiro/contas-receber/TabelaReceber.jsx':'08ed6638cff8e41c858ffea4dec28ede0c4d6e0dbbb40a42252636556afee4a3',
- 'src/components/cadastros/openCadastroWindow.js':'453624c5a33c0e3d0e8017a854cd41ddd6ae0a792d18928b98b9b4698c6ee5db',
+ 'src/components/cadastros/openCadastroWindow.js':'1e53313d382742926caf005bf60adca98344e59c6473770c32fe2843bf70f3a3',
  'src/components/lib/exportacaoPDF.jsx':'b1e40e79cb6481e9de877b08092575013fc5e61993f2edb0c01c191117b361e9',
  'src/components/portal/DocumentosCliente.jsx':'0e4848aa60436a8ecca32feaa1d5758214261e57bca597915e7c80ba6aeae95c',
 };
