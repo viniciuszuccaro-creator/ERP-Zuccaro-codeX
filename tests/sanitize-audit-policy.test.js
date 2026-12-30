@@ -184,3 +184,22 @@ test('error audit writes only after verifying the requested tenant membership', 
   assert.equal(writes[0].group_id, 'g1');
   assert.equal(writes[0].empresa_id, 'e1');
 });
+
+test('layout requires a persisted audit receipt and rejects the local simulation receipt', async () => {
+  const layout = await readFile(new URL('../src/Layout.jsx', import.meta.url), 'utf8');
+  const start = layout.indexOf('async function sendLayoutErrorAudit(');
+  const end = layout.indexOf('const navigationItems', start);
+  assert.ok(start >= 0 && end > start);
+  const build = new Function('base44', layout.slice(start, end) + '\nreturn sendLayoutErrorAudit;');
+  const results = [{ data: { ok: true, local: true } }, { data: { ok: false } }, { data: { ok: true } }];
+  const calls = [];
+  const send = build({
+    auth: { isAuthenticated: async () => true },
+    functions: { invoke: async (name, payload) => { calls.push([name, payload]); return results.shift(); } },
+  });
+  const payload = { metadata: { source: 'query' } };
+  await assert.rejects(send(payload), /não confirmou a gravação/);
+  await assert.rejects(send(payload), /não confirmou a gravação/);
+  await assert.doesNotReject(send(payload));
+  assert.deepEqual(calls, Array.from({ length: 3 }, () => ['auditError', payload]));
+});

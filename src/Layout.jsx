@@ -45,6 +45,15 @@ const reportLayoutFailure = (operation, error, context = {}) => {
   });
 };
 
+async function sendLayoutErrorAudit(payload) {
+  if (!await base44.auth.isAuthenticated()) return;
+  const response = await base44.functions.invoke('auditError', payload);
+  const receipt = response?.data ?? response;
+  if (receipt?.ok !== true || receipt.local === true) {
+    throw new Error('A auditoria de erro não confirmou a gravação.');
+  }
+}
+
 const navigationItems = [
         { title: "Dashboard", url: createPageUrl("Dashboard"), icon: LayoutDashboard, group: "principal" },
         { title: "Dashboard Corporativo", url: createPageUrl("DashboardCorporativo"), icon: BarChart3, group: "principal" },
@@ -184,16 +193,14 @@ function LayoutContent({ children, currentPageName }) {
             if (error?.name === 'AbortError' || error?.code === 'ERR_CANCELED' || /aborted|abort|canceled|cancelled/i.test(message)) return;
             if (status === 429 || /rate limit/i.test(message)) return;
             try {
-              if (await base44.auth.isAuthenticated()) {
-                await base44.functions.invoke('auditError', {
-                  module: moduleName || 'Sistema',
-                  message: source === 'query' ? 'Falha de consulta' : 'Falha de gravação',
-                  page: currentPageName,
-                  empresa_id: empresaAtual?.id || null,
-                  group_id: grupoAtual?.id || null,
-                  metadata: { source, ...(Number.isInteger(status) ? { status } : {}), ...(typeof reference === 'number' ? { reference: String(reference) } : {}) },
-                });
-              }
+              await sendLayoutErrorAudit({
+                module: moduleName || 'Sistema',
+                message: source === 'query' ? 'Falha de consulta' : 'Falha de gravação',
+                page: currentPageName,
+                empresa_id: empresaAtual?.id || null,
+                group_id: grupoAtual?.id || null,
+                metadata: { source, ...(Number.isInteger(status) ? { status } : {}), ...(typeof reference === 'number' ? { reference: String(reference) } : {}) },
+              });
             } catch (auditError) {
               reportLayoutFailure('Falha ao auditar erro do React Query', auditError, { source });
             }
@@ -510,16 +517,14 @@ function LayoutContent({ children, currentPageName }) {
                                       if (status === 429 || /rate limit/i.test(String(msg))) { return; }
                             (async () => {
                               try {
-                                if (await base44.auth.isAuthenticated()) {
-                                  await base44.functions.invoke('auditError', {
-                                    module: moduleName || 'Sistema',
-                                    message: 'Erro não tratado na interface',
-                                    page: currentPageName,
-                                    empresa_id: empresaAtual?.id || null,
-                                    group_id: grupoAtual?.id || null,
-                                    metadata: { source: 'window-error', ...(Number.isInteger(status) ? { status } : {}) }
-                                  });
-                                }
+                                await sendLayoutErrorAudit({
+                                  module: moduleName || 'Sistema',
+                                  message: 'Erro não tratado na interface',
+                                  page: currentPageName,
+                                  empresa_id: empresaAtual?.id || null,
+                                  group_id: grupoAtual?.id || null,
+                                  metadata: { source: 'window-error', ...(Number.isInteger(status) ? { status } : {}) }
+                                });
                               } catch (auditError) { reportLayoutFailure('Falha ao auditar erro global', auditError); }
                             })();
                 } catch (error) { reportLayoutFailure('Falha ao processar erro global', error); }
@@ -534,16 +539,14 @@ function LayoutContent({ children, currentPageName }) {
                                       if (status === 429 || /rate limit/i.test(String(msg))) { return; }
                             (async () => {
                               try {
-                                if (await base44.auth.isAuthenticated()) {
-                                  await base44.functions.invoke('auditError', {
-                                    module: moduleName || 'Sistema',
-                                    message: 'Operação assíncrona rejeitada',
-                                    page: currentPageName,
-                                    empresa_id: empresaAtual?.id || null,
-                                    group_id: grupoAtual?.id || null,
-                                    metadata: { source: 'unhandled-rejection', ...(Number.isInteger(status) ? { status } : {}) }
-                                  });
-                                }
+                                await sendLayoutErrorAudit({
+                                  module: moduleName || 'Sistema',
+                                  message: 'Operação assíncrona rejeitada',
+                                  page: currentPageName,
+                                  empresa_id: empresaAtual?.id || null,
+                                  group_id: grupoAtual?.id || null,
+                                  metadata: { source: 'unhandled-rejection', ...(Number.isInteger(status) ? { status } : {}) }
+                                });
                               } catch (auditError) { reportLayoutFailure('Falha ao auditar promise rejeitada', auditError); }
                             })();
                 } catch (error) { reportLayoutFailure('Falha ao processar promise rejeitada', error); }
