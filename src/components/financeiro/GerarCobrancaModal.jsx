@@ -11,6 +11,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import GeradorLinkPagamento from "./GeradorLinkPagamento";
 import useContextoVisual from "@/components/lib/useContextoVisual";
+import { useUser } from "@/components/lib/UserContext";
 import usePermissions from "@/components/lib/usePermissions";
 import { persistOperationalAudit } from "@/components/lib/uiAudit";
 
@@ -31,24 +32,33 @@ const isSafeUrl = (value) => {
 };
 
 export default function GerarCobrancaModal({ isOpen, onClose, contaReceber }) {
+  const contexto = useContextoVisual();
+  const { user } = useUser();
+  const { groupId, empresaId } = contexto.contextoCanonico;
+  const scopeKey = JSON.stringify([user?.id, groupId, empresaId, contaReceber?.id]);
+  if (!isOpen) return null;
+
+  return <CobrancaNoContexto key={scopeKey} {...{ onClose, contaReceber, contexto, actorId: user?.id }} />;
+}
+
+function pertenceAEmpresa(record, groupId, empresaId) {
+  return Boolean(empresaId && record?.empresa_id === empresaId
+    && (!record.group_id || record.group_id === groupId)
+    && (!record.grupo_id || record.grupo_id === groupId)
+    && (!record.grupo_empresarial_id || record.grupo_empresarial_id === groupId));
+}
+
+function CobrancaNoContexto({ onClose, contaReceber, contexto, actorId }) {
   const queryClient = useQueryClient();
   const [tipoCobranca, setTipoCobranca] = useState("pix");
   const [gerando, setGerando] = useState(false);
   const [cobrancaGerada, setCobrancaGerada] = useState(null);
   const [gatewayHintDismissed, setGatewayHintDismissed] = useState(false);
-  const {
-    empresaAtual,
-    grupoAtual,
-    filterInContext,
-    createInContext,
-    updateInContext
-  } = useContextoVisual();
-  const { canCreate, canEdit, hasPermission } = usePermissions();
-
-  const groupId = contaReceber?.group_id || contaReceber?.grupo_id || grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
-  const empresaId = contaReceber?.empresa_id || empresaAtual?.id || null;
-  const contextKey = empresaId || groupId || "sem-contexto";
-  const contextoValido = contextKey !== "sem-contexto";
+  const { contextoCanonico, contextoValido, isLoading: contextoCarregando, filterInContext, createInContext, updateInContext } = contexto;
+  const { groupId, empresaId } = contextoCanonico;
+  const { canCreate, canEdit, hasPermission, isLoading: permissoesCarregando } = usePermissions();
+  const tituloNoEscopo = Boolean(contaReceber?.id && pertenceAEmpresa(contaReceber, groupId, empresaId));
+  const contextoPronto = Boolean(actorId && contextoValido && groupId && empresaId && !contextoCarregando);
   const valorTitulo = Number(contaReceber?.valor || contaReceber?.valor_total || 0);
   const clienteNome = sanitizeText(contaReceber?.cliente || contaReceber?.cliente_nome);
   const podeGerarCobranca = canCreate("Financeiro", "Cobranca")
@@ -56,7 +66,14 @@ export default function GerarCobrancaModal({ isOpen, onClose, contaReceber }) {
     || canEdit("Financeiro", "Contas a Receber")
     || canEdit("Financeiro", "ContaReceber")
     || hasPermission("Financeiro", null, "editar");
-  const bloqueado = !contextoValido || !empresaId || !podeGerarCobranca;
+  const bloqueado = !contextoPronto || !tituloNoEscopo || permissoesCarregando || !podeGerarCobranca;
+  const motivoBloqueio = contextoCarregando || permissoesCarregando
+    ? "Verificando empresa e permissões."
+    : !contextoPronto
+      ? "Selecione uma empresa do grupo antes de gerar cobrança."
+      : !tituloNoEscopo
+        ? "O título está fora da empresa selecionada."
+        : "Seu perfil não tem permissão para gerar cobranças.";
 
   const withContext = (payload = {}) => ({
     ...payload,
@@ -80,10 +97,7 @@ export default function GerarCobrancaModal({ isOpen, onClose, contaReceber }) {
 
   const validarAcaoSensivel = async (tipo) => {
     if (!contaReceber?.id) throw new Error("Título financeiro não informado.");
-    if (!contextoValido || !empresaId) {
-      await auditCobranca(`bloqueado_${tipo}_sem_contexto`, false, { tipo });
-      throw new Error("Selecione uma empresa do grupo antes de gerar cobrança.");
-    }
+    if (!contextoPronto || !tituloNoEscopo || permissoesCarregando) throw new Error(motivoBloqueio);
     if (!podeGerarCobranca) {
       await auditCobranca(`bloqueado_${tipo}_sem_permissao`, false, { tipo, permissao: "Financeiro.ContaReceber.editar" });
       throw new Error("Seu perfil não permite gerar cobranças.");
@@ -99,26 +113,36 @@ export default function GerarCobrancaModal({ isOpen, onClose, contaReceber }) {
     }
   };
 
-  const { data: configsCobranca = [] } = useQuery({
-    queryKey: ["configs-cobranca", contextKey],
-    queryFn: () => filterInContext("ConfiguracaoCobrancaEmpresa", {}, "-created_date", 50),
-    enabled: contextoValido,
-  });
-
-  // Orientação de gateway (equivalente ao WizardGateway da referência integra-novo):
-  // sem módulo paralelo — consulta mestres já existentes no escopo multiempresa.
-  const { data: gatewaysAtivos = [] } = useQuery({
-    queryKey: ["gateways-pagamento-cobranca", contextKey, empresaId],
+  const configuracao = useQuery({
+    queryKey: ["configs-cobranca", actorId, groupId, empresaId],
     queryFn: async () => {
-      const rows = await filterInContext("GatewayPagamento", { ativo: true }, "-created_date", 10);
-      return Array.isArray(rows) ? rows : [];
+      const rows = await filterInContext("ConfiguracaoCobrancaEmpresa", { empresa_id: empresaId }, "-created_date", 50);
+      const row = rows.find((item) => pertenceAEmpresa(item, groupId, empresaId));
+      if (!row) return null;
+      return {
+        habilitar_pix: row.habilitar_pix,
+        habilitar_boleto: row.habilitar_boleto,
+        multa_pos_vencimento_percent: row.multa_pos_vencimento_percent,
+        juros_ao_dia_percent: row.juros_ao_dia_percent,
+        temProvedor: Boolean(row.provedor_cobranca || row.integracao_boletos?.api_key),
+      };
     },
-    enabled: contextoValido && Boolean(empresaId),
+    enabled: !bloqueado,
   });
 
-  const config = configsCobranca.find((c) => c.empresa_id === empresaId) || configsCobranca[0] || {};
-  const temGatewayCadastro = gatewaysAtivos.some((g) => !empresaId || g.empresa_id === empresaId || !g.empresa_id);
-  const temProvedorConfig = Boolean(config?.provedor_cobranca || config?.integracao_boletos?.api_key);
+  const gateways = useQuery({
+    queryKey: ["gateways-pagamento-cobranca", actorId, groupId, empresaId],
+    queryFn: async () => {
+      const rows = await filterInContext("GatewayPagamento", { ativo: true, empresa_id: empresaId }, "-created_date", 10);
+      return rows.some((row) => row.ativo === true && pertenceAEmpresa(row, groupId, empresaId));
+    },
+    enabled: !bloqueado,
+  });
+
+  const config = configuracao.data;
+  const consultaConcluida = configuracao.isSuccess && gateways.isSuccess;
+  const temGatewayCadastro = gateways.data === true;
+  const temProvedorConfig = config?.temProvedor === true;
   const gatewayCadastrado = temGatewayCadastro || temProvedorConfig;
   // Geração neste modal ainda é sempre simulada (retornoMock) — cadastro ≠ produção (Codex P2 #4404832162).
   const geracaoOperacionalValidada = false;
@@ -243,8 +267,6 @@ export default function GerarCobrancaModal({ isOpen, onClose, contaReceber }) {
     }
   });
 
-  if (!isOpen) return null;
-
   return (
     <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50 p-4">
       <Card className="w-full max-w-3xl max-h-[90vh] overflow-y-auto">
@@ -260,7 +282,7 @@ export default function GerarCobrancaModal({ isOpen, onClose, contaReceber }) {
           </div>
         </CardHeader>
         <CardContent className="space-y-6 pt-6">
-          <Card className="bg-slate-50">
+          {!bloqueado && <Card className="bg-slate-50">
             <CardContent className="p-4">
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
@@ -281,20 +303,24 @@ export default function GerarCobrancaModal({ isOpen, onClose, contaReceber }) {
                 </div>
               </div>
             </CardContent>
-          </Card>
+          </Card>}
 
           {bloqueado && (
             <Alert className="border-amber-300 bg-amber-50">
               <AlertTriangle className="w-4 h-4 text-amber-600" />
               <AlertDescription className="text-amber-900">
-                {!contextoValido || !empresaId
-                  ? "Selecione uma empresa do grupo antes de gerar cobrança."
-                  : "Seu perfil não tem permissão para gerar cobranças."}
+                {motivoBloqueio}
               </AlertDescription>
             </Alert>
           )}
 
-          {!bloqueado && gatewayCadastrado && !geracaoOperacionalValidada && (
+          {!bloqueado && (configuracao.isError || gateways.isError) && (
+            <Alert>
+              <AlertDescription>Não foi possível verificar o gateway da empresa.</AlertDescription>
+            </Alert>
+          )}
+
+          {!bloqueado && consultaConcluida && gatewayCadastrado && !geracaoOperacionalValidada && (
             <Alert className="border-amber-300 bg-amber-50" data-action="cobranca-gateway-simulacao">
               <AlertTriangle className="w-4 h-4 text-amber-600" />
               <AlertDescription className="text-amber-900 text-sm">
@@ -315,7 +341,7 @@ export default function GerarCobrancaModal({ isOpen, onClose, contaReceber }) {
             </div>
           )}
 
-          {!bloqueado && !gatewayCadastrado && !gatewayHintDismissed && (
+          {!bloqueado && consultaConcluida && !gatewayCadastrado && !gatewayHintDismissed && (
             <Alert className="border-amber-300 bg-amber-50" data-action="cobranca-gateway-orientacao">
               <CreditCard className="h-4 w-4 text-amber-600" />
               <AlertDescription>
@@ -369,14 +395,14 @@ export default function GerarCobrancaModal({ isOpen, onClose, contaReceber }) {
             </Alert>
           )}
 
-          {!cobrancaGerada ? (
+          {!bloqueado && (!cobrancaGerada ? (
             <Tabs value={tipoCobranca} onValueChange={setTipoCobranca}>
               <TabsList className="grid grid-cols-3 w-full" aria-label="Abas de geração de cobrança">
-                <TabsTrigger value="pix" disabled={(!config?.habilitar_pix && configsCobranca.length > 0) || bloqueado}>
+                <TabsTrigger value="pix" disabled={(!config?.habilitar_pix && Boolean(config)) || bloqueado}>
                   <QrCode className="w-4 h-4 mr-2" />
                   PIX
                 </TabsTrigger>
-                <TabsTrigger value="boleto" disabled={(!config?.habilitar_boleto && configsCobranca.length > 0) || bloqueado}>
+                <TabsTrigger value="boleto" disabled={(!config?.habilitar_boleto && Boolean(config)) || bloqueado}>
                   <CreditCard className="w-4 h-4 mr-2" />
                   Boleto
                 </TabsTrigger>
@@ -394,7 +420,7 @@ export default function GerarCobrancaModal({ isOpen, onClose, contaReceber }) {
                 </Alert>
                 <Button
                   onClick={() => gerarPixMutation.mutate()}
-                  disabled={gerando || bloqueado}
+                  disabled={gerando || bloqueado || !configuracao.isSuccess}
                   className="w-full bg-green-600 hover:bg-green-700"
                   data-action="gerar-pix-cobranca"
                   data-permission="Financeiro.ContaReceber.editar"
@@ -414,7 +440,7 @@ export default function GerarCobrancaModal({ isOpen, onClose, contaReceber }) {
                 </Alert>
                 <Button
                   onClick={() => gerarBoletoMutation.mutate()}
-                  disabled={gerando || bloqueado}
+                  disabled={gerando || bloqueado || !configuracao.isSuccess}
                   className="w-full bg-orange-600 hover:bg-orange-700"
                   data-action="gerar-boleto-cobranca"
                   data-permission="Financeiro.ContaReceber.editar"
@@ -427,7 +453,7 @@ export default function GerarCobrancaModal({ isOpen, onClose, contaReceber }) {
               </TabsContent>
 
               <TabsContent value="link" className="space-y-4">
-                <GeradorLinkPagamento titulo={contaReceber} onClose={onClose} />
+                {!bloqueado && <GeradorLinkPagamento titulo={contaReceber} onClose={onClose} />}
               </TabsContent>
             </Tabs>
           ) : (
@@ -507,7 +533,7 @@ export default function GerarCobrancaModal({ isOpen, onClose, contaReceber }) {
 
               <Button onClick={onClose} className="w-full">Fechar</Button>
             </div>
-          )}
+          ))}
         </CardContent>
       </Card>
     </div>
