@@ -5,6 +5,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
 import { useUser } from "@/components/lib/UserContext";
 import { HTTP_CONTEXT_CHANGED, readErpHttpSession } from "@/api/erpHttpSession.js";
+import { central360SessionKey } from "@/api/httpApiClient";
 
 const normalizeQuery = (value) =>
   String(value || "")
@@ -102,7 +103,7 @@ export default function CadastroEntitySelect(/** @type {any} */ {
   );
 
   const actorKey = String(user?.id || session?.user?.id || "anon");
-  const sessionKey = hasBearerToken ? String(session.token).slice(-12) : "local";
+  const sessionKey = hasBearerToken ? central360SessionKey(session.token) : "local";
   const normalizedValueId = valueId ? String(valueId).trim() : "";
 
   const { data: records = [], isLoading, isError, refetch } = useQuery({
