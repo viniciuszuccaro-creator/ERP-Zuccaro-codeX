@@ -10,6 +10,8 @@ import { Download, FileText, FileSpreadsheet } from "lucide-react";
 import usePermissions from "@/components/lib/usePermissions";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
 import { base44 } from "@/api/base44Client";
+import { subscribeErpHttpContext } from "@/api/erpHttpSession";
+import { useUser } from "@/components/lib/UserContext";
 
 const sanitizeCell = (value) => String(value ?? "")
   .replace(/<\s*script[^>]*>[\s\S]*?<\s*\/\s*script\s*>/gi, "")
@@ -44,13 +46,21 @@ export default function ExportMenu({
   onBeforeExport,
   onExport,
 }) {
-  const { hasPermission } = usePermissions();
-  const { empresaAtual, grupoAtual } = useContextoVisual();
-  const empresaId = empresaAtual?.id || null;
-  const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
-  const contextoValido = Boolean(groupId || empresaId);
+  const { hasPermission, isLoading: permissionLoading } = usePermissions();
+  const { user } = useUser();
+  const { contextoCanonico, contextoValido, isLoading: contextLoading } = useContextoVisual();
+  const { groupId, empresaId, scopeType } = contextoCanonico;
   const allowed = hasPermission(module, section, "exportar") || hasPermission(module, null, "exportar");
-  const blocked = disabled || !allowed || !contextoValido;
+  const blocked = disabled || contextLoading || permissionLoading || !user?.id || !allowed || !contextoValido;
+  const exportVersion = React.useRef(0);
+  React.useLayoutEffect(() => {
+    const invalidate = () => { exportVersion.current += 1; };
+    const unsubscribe = subscribeErpHttpContext(invalidate);
+    return () => {
+      invalidate();
+      unsubscribe();
+    };
+  }, [user?.id, groupId, empresaId, scopeType, module, section, blocked]);
   const safeData = Array.isArray(data) ? data : [];
   const resolvedColumns = Array.isArray(columns) && columns.length > 0
     ? columns
@@ -108,7 +118,8 @@ export default function ExportMenu({
   };
 
   const exportToExcel = async () => {
-    if (!(await ensureCanExport("CSV"))) return;
+    const version = exportVersion.current;
+    if (!(await ensureCanExport("CSV")) || version !== exportVersion.current) return;
     const csvContent = [
       resolvedColumns.map((column) => sanitizeCell(column.header || column.accessor)).join(";"),
       ...safeData.map((row) => resolvedColumns
@@ -128,7 +139,8 @@ export default function ExportMenu({
   };
 
   const exportToPDF = async () => {
-    if (!(await ensureCanExport("PDF"))) return;
+    const version = exportVersion.current;
+    if (!(await ensureCanExport("PDF")) || version !== exportVersion.current) return;
     const htmlTable = `
       <html>
         <head>
@@ -192,11 +204,11 @@ export default function ExportMenu({
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent>
-        <DropdownMenuItem onClick={exportToExcel} disabled={blocked}>
+        <DropdownMenuItem onSelect={exportToExcel} disabled={blocked}>
           <FileSpreadsheet className="w-4 h-4 mr-2 text-green-600" aria-hidden />
           Exportar Excel (CSV)
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={exportToPDF} disabled={blocked}>
+        <DropdownMenuItem onSelect={exportToPDF} disabled={blocked}>
           <FileText className="w-4 h-4 mr-2 text-red-600" aria-hidden />
           Exportar PDF (Imprimir)
         </DropdownMenuItem>

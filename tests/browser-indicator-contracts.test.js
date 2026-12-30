@@ -36,6 +36,33 @@ function replaceExact(text, after, before, count = 1) {
   assert.equal(text.split(after).length - 1, count, after);
   return text.split(after).join(before);
 }
+const exportContextEdits = [
+  [
+    "import { base44 } from \"@/api/base44Client\";\nimport { subscribeErpHttpContext } from \"@/api/erpHttpSession\";\nimport { useUser } from \"@/components/lib/UserContext\";\n",
+    "import { base44 } from \"@/api/base44Client\";\n"
+  ],
+  [
+    "}) {\n  const { hasPermission, isLoading: permissionLoading } = usePermissions();\n  const { user } = useUser();\n  const { contextoCanonico, contextoValido, isLoading: contextLoading } = useContextoVisual();\n  const { groupId, empresaId, scopeType } = contextoCanonico;\n  const allowed = hasPermission(module, section, \"exportar\") || hasPermission(module, null, \"exportar\");\n  const blocked = disabled || contextLoading || permissionLoading || !user?.id || !allowed || !contextoValido;\n  const exportVersion = React.useRef(0);\n  React.useLayoutEffect(() => {\n    const invalidate = () => { exportVersion.current += 1; };\n    const unsubscribe = subscribeErpHttpContext(invalidate);\n    return () => {\n      invalidate();\n      unsubscribe();\n    };\n  }, [user?.id, groupId, empresaId, scopeType, module, section, blocked]);\n  const safeData = Array.isArray(data) ? data : [];",
+    "}) {\n  const { hasPermission } = usePermissions();\n  const { empresaAtual, grupoAtual } = useContextoVisual();\n  const empresaId = empresaAtual?.id || null;\n  const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;\n  const contextoValido = Boolean(groupId || empresaId);\n  const allowed = hasPermission(module, section, \"exportar\") || hasPermission(module, null, \"exportar\");\n  const blocked = disabled || !allowed || !contextoValido;\n  const safeData = Array.isArray(data) ? data : [];"
+  ],
+  [
+    "  const exportToExcel = async () => {\n    const version = exportVersion.current;\n    if (!(await ensureCanExport(\"CSV\")) || version !== exportVersion.current) return;\n    const csvContent = [",
+    "  const exportToExcel = async () => {\n    if (!(await ensureCanExport(\"CSV\"))) return;\n    const csvContent = ["
+  ],
+  [
+    "  const exportToPDF = async () => {\n    const version = exportVersion.current;\n    if (!(await ensureCanExport(\"PDF\")) || version !== exportVersion.current) return;\n    const htmlTable = `",
+    "  const exportToPDF = async () => {\n    if (!(await ensureCanExport(\"PDF\"))) return;\n    const htmlTable = `"
+  ],
+  [
+    "      <DropdownMenuContent>\n        <DropdownMenuItem onSelect={exportToExcel} disabled={blocked}>\n          <FileSpreadsheet className=\"w-4 h-4 mr-2 text-green-600\" aria-hidden />",
+    "      <DropdownMenuContent>\n        <DropdownMenuItem onClick={exportToExcel} disabled={blocked}>\n          <FileSpreadsheet className=\"w-4 h-4 mr-2 text-green-600\" aria-hidden />"
+  ],
+  [
+    "        </DropdownMenuItem>\n        <DropdownMenuItem onSelect={exportToPDF} disabled={blocked}>\n          <FileText className=\"w-4 h-4 mr-2 text-red-600\" aria-hidden />\n",
+    "        </DropdownMenuItem>\n        <DropdownMenuItem onClick={exportToPDF} disabled={blocked}>\n          <FileText className=\"w-4 h-4 mr-2 text-red-600\" aria-hidden />\n"
+  ]
+];
+
 // Exact UI changes reviewed against 79e5a061. Dashboard composition is enumerated separately.
 const reviewedPresentation = {
   modal: [
@@ -201,6 +228,9 @@ const reviewedPresentation = {
 for (const [key, [,hash]] of Object.entries(files)) test(`${key}: only enumerated browser boundary edits; all other executable code unchanged`, () => {
   let text = source(key);
   if (key === 'dashboard') text = restoreDashboardIaAvailability(text);
+  if (key === 'export') {
+    for (const [current, previous] of exportContextEdits) text = replaceExact(text, current, previous);
+  }
   for (const [current, previous] of reviewedPresentation[key] || []) {
     text = replaceExact(text, current, previous);
   }
@@ -372,4 +402,44 @@ test('Dashboard uses the canonical inadimplencia key for indicator state and rep
   assert.match(dashboard, /drillDownUrl: dashboardViewModel\.drillDownUrls\.inadimplencia,/);
   assert.match(dashboard, /tab: 'financeiro', kpi: 'inadimplencia'/);
   assert.doesNotMatch(dashboard, /(?:vmStates|drillDownUrls)\.inadimplência/);
+});
+
+test('CSV and PDF only produce output if the context remains current after approval', async () => {
+  for (const [handler, format] of [['exportToExcel', 'CSV'], ['exportToPDF', 'PDF']]) {
+    for (const contextChanged of [false, true]) {
+      const outputs = [];
+      const exportVersion = { current: 0 };
+      let approve;
+      const approval = new Promise(resolve => { approve = resolve; });
+      const run = bind('export', handler, {
+        exportVersion,
+        ensureCanExport: requested => {
+          assert.equal(requested, format);
+          return approval;
+        },
+        resolvedColumns: [{accessor: 'value'}],
+        safeData: [{value: 'test'}],
+        fileName: 'synthetic',
+        section: 'Synthetic',
+        title: 'Synthetic',
+        sanitizeCell: String,
+        escapeHtml: String,
+        document: {createElement: () => ({click: () => outputs.push('CSV')})},
+        URL: {createObjectURL: () => 'blob:synthetic', revokeObjectURL() {}},
+        window: {open: () => ({document: {write() {}, close() {}}, print: () => outputs.push('PDF')})},
+        audit: async () => outputs.push('audit'),
+        onExport: () => outputs.push('notification'),
+      });
+      const pending = run();
+      if (contextChanged) exportVersion.current += 1;
+      approve(true);
+      await pending;
+      assert.deepEqual(outputs, contextChanged ? [] : [format, 'audit', 'notification']);
+    }
+  }
+  const raw = source('export');
+  assert.match(raw, /subscribeErpHttpContext\(invalidate\)/);
+  assert.match(raw, /\[user\?\.id, groupId, empresaId, scopeType, module, section, blocked\]/);
+  assert.match(raw, /<DropdownMenuItem onSelect=\{exportToExcel\} disabled=\{blocked\}>/);
+  assert.match(raw, /<DropdownMenuItem onSelect=\{exportToPDF\} disabled=\{blocked\}>/);
 });
