@@ -857,6 +857,7 @@ test("Dashboard montado no Chrome: Grupo, troca CPA -> 3Z, perfil restrito, erro
                   isLoading: false,
                   isAdmin: () => all,
                   hasPermission: (mod) => all || allowed.has(mod),
+                  hasPermissionKey: (key) => all || allowed.has(String(key).split('.')[0]),
                 };
               }
             `,
@@ -1632,6 +1633,7 @@ test("Dashboard montado no Chrome com cliente oficial real (Dashboard -> dashboa
                   isLoading: false,
                   isAdmin: () => all,
                   hasPermission: (mod) => all || allowed.has(mod),
+                  hasPermissionKey: (key) => all || allowed.has(String(key).split('.')[0]),
                 };
               }
               export default usePermissions;
@@ -1906,7 +1908,7 @@ test("Dashboard montado no Chrome: troca de empresa exibe estado de carregamento
       setup(b) {
         b.onResolve({ filter: /^@\/components\/lib\/usePermissions$/ }, () => ({ path: "perms", namespace: "dbm" }));
         b.onLoad({ filter: /.*/, namespace: "dbm" }, () => ({
-          contents: "export default () => ({ hasPermission: () => true, isLoading: false, isAdmin: () => true });",
+          contents: "export default () => ({ hasPermission: () => true, hasPermissionKey: () => true, isLoading: false, isAdmin: () => true });",
         }));
       },
     }],
