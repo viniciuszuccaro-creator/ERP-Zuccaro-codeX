@@ -132,14 +132,19 @@ test('protected click cancels the browser default before awaiting authorization'
   let clicks = 0;
   let cancelled = false;
   const event = { preventDefault: () => { cancelled = true; } };
-  const result = wrap({ __sensitive: true, onClick: () => { clicks++; } }).onClick(event);
+  const props = { __sensitive: true, onClick: () => { clicks++; } };
+  const pendingClick = { current: false };
+  const result = wrap(props, pendingClick).onClick(event);
+  const repeated = wrap(props, pendingClick).onClick(event);
+  assert.equal(pendingDecisions.length, 1);
 
   assert.equal(cancelled, true);
   assert.equal(clicks, 0);
   pendingDecisions.shift()({ allowed: true });
-  await result;
+  await Promise.all([result, repeated]);
   assert.equal(clicks, 1);
   assert.equal(auditedClicks, 1);
+  assert.equal(pendingClick.current, false);
 
   state.cache.clear();
   cancelled = false;

@@ -55,6 +55,7 @@ const buttonVariants = cva(
 /** @type {React.ForwardRefExoticComponent<ButtonProps & React.RefAttributes<HTMLButtonElement>>} */
 const Button = React.forwardRef(({ className, variant, size, asChild = false, ...props }, ref) => {
   const Comp = asChild ? Slot : "button";
+  const pendingClick = React.useRef(false);
   const { hasPermissionKey } = usePermissions();
   const perm = props?.['data-permission'];
   let isAllowed = true;
@@ -96,7 +97,7 @@ const Button = React.forwardRef(({ className, variant, size, asChild = false, ..
     <Comp
       className={cn(buttonVariants({ variant, size, className }))}
       ref={ref}
-      {...withUIAudit(passProps)}
+      {...withUIAudit(passProps, pendingClick)}
     />
   );
 })
@@ -105,7 +106,7 @@ Button.displayName = "Button"
 import { uiAuditWrap } from "@/components/lib/uiAudit";
 
 // HOC to wrap onClick with audit (non-invasive)
-function withUIAudit(props) {
+function withUIAudit(props, pendingClick = { current: false }) {
   // Política híbrida: só bloquear ações sensíveis (data-sensitive ou perm); demais apenas auditar
   const isSensitive = !!(props?.__sensitive || props?.__perm);
 
@@ -115,6 +116,7 @@ function withUIAudit(props) {
     if (isSensitive) {
       // O navegador aplica a ação padrão sem aguardar a consulta de acesso.
       e?.preventDefault?.();
+      if (pendingClick.current) return;
       const { cache: __guardCache, inflight: __guardInflight } = getSensitiveGuardState(undefined, HTTP_CONTEXT_CHANGED);
       const request = buildSensitiveGuardRequest({
         permission: props?.__perm,
@@ -139,7 +141,13 @@ function withUIAudit(props) {
               .catch(() => false);
             __guardInflight.set(request.key, pending);
           }
-          const approved = await pending;
+          pendingClick.current = true;
+          let approved;
+          try {
+            approved = await pending;
+          } finally {
+            pendingClick.current = false;
+          }
           const sameContext = getSensitiveGuardState(undefined, HTTP_CONTEXT_CHANGED).cache === __guardCache;
           allowed = sameContext && approved;
           if (__guardInflight.get(request.key) === pending) {
