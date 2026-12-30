@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { normalizeEmpresaIds, usuarioNoEscopo } from "@/components/sistema/central-perfis-acesso/rbacScopeUtils";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import usePermissions from "@/components/lib/usePermissions";
@@ -14,17 +15,25 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 
+function resolveAccessTab(search) {
+  const params = new URLSearchParams(search);
+  if (params.get("tab")?.trim().toLowerCase() === "usuarios") return "usuarios";
+  const requested = params.get("acesso")?.trim().toLowerCase();
+  return ["perfis", "usuarios", "sod", "relatorios"].includes(requested) ? requested : "perfis";
+}
+
 export default function GestaoAcessosIndex() {
   const { hasPermission, isLoading: carregandoPermissoes } = usePermissions();
   const podeVer = hasPermission('Sistema', ['Controle de Acesso'], 'visualizar');
   const { filterInContext, createInContext, empresaAtual, contextoCanonico, contextoValido: contextoVisualValido, isLoading: carregandoContexto, empresasDoGrupo = [] } = useContextoVisual();
   const { user } = useUser();
-  const [tab, setTab] = useState(() => {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("tab")?.trim().toLowerCase() === "usuarios") return "usuarios";
-    const requested = params.get("acesso")?.trim().toLowerCase();
-    return ["perfis", "usuarios", "sod", "relatorios"].includes(requested) ? requested : "perfis";
-  });
+  const { search, state } = useLocation();
+  const navigate = useNavigate();
+  const requestedTab = resolveAccessTab(search);
+  const [tab, setTab] = useState(requestedTab);
+  React.useLayoutEffect(() => {
+    setTab(requestedTab);
+  }, [search, requestedTab]);
   const { groupId, empresaId, scopeType: contexto } = contextoCanonico;
   const scopeKey = JSON.stringify([user?.id, contexto, groupId, empresaId]);
   const contextoValido = contextoVisualValido && !carregandoContexto && Boolean(user?.id);
@@ -79,7 +88,7 @@ export default function GestaoAcessosIndex() {
     const url = new URL(window.location.href);
     url.searchParams.set("tab", "acessos");
     url.searchParams.set("acesso", next);
-    window.history.replaceState(window.history.state, "", url.toString());
+    navigate({ search: url.search, hash: url.hash }, { replace: true, state, preventScrollReset: true });
     void auditarGestaoAcessos({
       acao: contextoValido ? 'Visualizacao' : 'Alerta contexto incompleto',
       descricao: `Aba visualizada: ${next}`,
@@ -254,7 +263,7 @@ export default function GestaoAcessosIndex() {
             </TabsTrigger>
             <TabsTrigger value="usuarios" data-action="RBAC.tab.usuarios" data-permission="Sistema.Controle de Acesso.visualizar" className="min-h-11 text-xs px-2.5 sm:px-4 py-1.5 whitespace-nowrap rounded-md data-[state=active]:bg-blue-600 data-[state=active]:text-white">
               <Users className="w-3.5 h-3.5 mr-1" />
-              Usuarios
+              Usuários
               {usuariosSemPerfil > 0 && (
                 <Badge className="ml-1.5 text-[9px] bg-amber-100 text-amber-700 px-1">{usuariosSemPerfil} pendentes</Badge>
               )}

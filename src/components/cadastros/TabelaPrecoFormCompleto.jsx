@@ -218,6 +218,7 @@ export default function TabelaPrecoFormCompleto({ tabela, onSubmit, windowMode =
           novoPreco = custoBase * (1 + markup / 100);
           break;
         case 'margem':
+          if (markup >= 100) return null;
           novoPreco = custoBase / (1 - markup / 100);
           break;
         case 'valor_fixo':
@@ -226,6 +227,7 @@ export default function TabelaPrecoFormCompleto({ tabela, onSubmit, windowMode =
       }
 
       const margem = custoBase > 0 ? ((novoPreco - custoBase) / custoBase * 100) : 0;
+      if (!Number.isFinite(novoPreco) || novoPreco < 0 || !Number.isFinite(margem)) return null;
 
       return {
         ...item,
@@ -235,8 +237,12 @@ export default function TabelaPrecoFormCompleto({ tabela, onSubmit, windowMode =
       };
     });
 
-    setItensTabela(itensAtualizados);
     setCalculando(false);
+    if (itensAtualizados.some(item => item === null)) {
+      toast.error('Revise os custos e percentuais. A margem precisa ser menor que 100% e o preço não pode ser negativo.');
+      return;
+    }
+    setItensTabela(itensAtualizados);
     toast.success(`✅ ${itensAtualizados.length} preços recalculados`);
   };
 
@@ -306,7 +312,7 @@ RETORNE:
         const custoBase = item.custo_base;
         const markupSetor = resultado.markup_por_setor[item.setor_atividade_nome] ?? resultado.markup_sugerido_geral;
         const novoPreco = custoBase * (1 + markupSetor / 100);
-        const margem = ((novoPreco - custoBase) / custoBase * 100);
+        const margem = custoBase > 0 ? ((novoPreco - custoBase) / custoBase * 100) : 0;
 
         return {
           ...item,
@@ -320,6 +326,10 @@ RETORNE:
         };
       });
 
+      if (itensAtualizados.some(item => !Number.isFinite(item.preco) || item.preco < 0 || !Number.isFinite(item.margem_percentual))) {
+        toast.error('A sugestão gerou preços ou margens inválidos. Revise os custos e percentuais antes de tentar novamente.');
+        return;
+      }
       setItensTabela(itensAtualizados);
       toast.success(`✨ IA PriceBrain 3.0: ${resultado.estrategia}`);
       

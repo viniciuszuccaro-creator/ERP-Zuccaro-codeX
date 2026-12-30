@@ -182,3 +182,46 @@ test('company context cannot change the global access type in the user editor', 
  assert.equal(await group({ nivel_acesso_contexto: 'grupo_empresa' }), 'grupo_empresa');
  assert.match(source, /contexto === "grupo" \? \{ acesso_grupo: acessoGrupo, propagacao_grupo_empresas:/);
 });
+
+test('Gestão de Acessos sincroniza novos links com o painel já aberto', () => {
+  const file = 'src/components/administracao-sistema/gestao-acessos/GestaoAcessosIndex.jsx';
+  const source = fs.readFileSync(file, 'utf8');
+  const tree = ts.createSourceFile(file, source, ts.ScriptTarget.Latest, true, ts.ScriptKind.JSX);
+  const resolver = tree.statements.find(node => ts.isFunctionDeclaration(node) && node.name?.text === 'resolveAccessTab');
+  const declarations = source.slice(source.indexOf('  const { search, state } = useLocation();'), source.indexOf('  const { groupId, empresaId'));
+  const renderTab = new Function('useLocation', 'useNavigate', 'useState', 'React', resolver.getText(tree) + '\n' + declarations);
+  let tab;
+  let previousDeps = [];
+  const render = search => {
+    renderTab(() => ({ search }), () => {}, initial => {
+      tab ??= initial;
+      return [tab, next => { tab = next; }];
+    }, { useLayoutEffect(effect, deps) {
+      if (deps.some((value, index) => value !== previousDeps[index])) effect();
+      previousDeps = deps;
+    } });
+    return tab;
+  };
+  assert.equal(render('?tab=usuarios'), 'usuarios');
+  assert.equal(render('?tab=acessos&acesso=sod'), 'sod');
+  assert.equal(render('?tab=acessos&acesso=outro'), 'perfis');
+  assert.equal(render('?tab=acessos&acesso=relatorios'), 'relatorios');
+});
+
+test('seleção de aba mantém o estado, o fragmento e outros parâmetros da rota', () => {
+  const source = fs.readFileSync('src/components/administracao-sistema/gestao-acessos/GestaoAcessosIndex.jsx', 'utf8');
+  const tree = ts.createSourceFile('GestaoAcessosIndex.jsx', source, ts.ScriptTarget.Latest, true, ts.ScriptKind.JSX);
+  const component = tree.statements.find(node => ts.isFunctionDeclaration(node) && node.name?.text === 'GestaoAcessosIndex');
+  const handler = component.body.statements.flatMap(node => node.declarationList?.declarations ?? [])
+    .find(node => node.name.getText(tree) === 'handleTabChange');
+  const bind = new Function('window', 'setTab', 'navigate', 'state', 'auditarGestaoAcessos', 'contextoValido', 'tab',
+    'return ' + handler.initializer.getText(tree));
+  const calls = [];
+  const state = { origem: 'atalho' };
+  bind({ location: { href: 'http://localhost/Admin?tab=usuarios&origem=menu#painel' } },
+    () => {}, (...args) => calls.push(args), state, () => {}, true, 'usuarios')('sod');
+  assert.deepEqual(calls, [[
+    { search: '?tab=acessos&origem=menu&acesso=sod', hash: '#painel' },
+    { replace: true, state, preventScrollReset: true },
+  ]]);
+});
