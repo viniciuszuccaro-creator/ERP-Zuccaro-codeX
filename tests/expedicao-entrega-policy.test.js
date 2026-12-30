@@ -72,7 +72,7 @@ test('consulta de entrega rejeita ID ou tenant diferente mesmo em cache', async 
     id: 'ent1', groupId: 'g2', empresaId: 'e1',
   }), null);
   const source = await readFile(new URL('../src/components/expedicao/SeparacaoConferencia.jsx', import.meta.url), 'utf8');
-  assert.match(source, /queryKey: \['entrega', entregaId, baseGroupId, baseEmpresaId\]/);
+  assert.match(source, /queryKey: \['entrega', entregaId, baseGroupId, baseEmpresaId, user\?\.id\]/);
   assert.match(source, /selecionarEntregaConferencia\(entregas/);
 });
 
