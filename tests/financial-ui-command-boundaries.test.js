@@ -1,3 +1,4 @@
+import { tituloAdmiteSimulacao } from '../src/components/lib/financeiroTituloPolicy.js';
 import {financialCommandPresentationRemainder} from './helpers/financialCommandPresentationRemainder.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -187,7 +188,7 @@ test('simulation rechecks ownership and status before writes and stops subsequen
     { amount: 29.99, error: /valor integral atualizado/ },
     { amount: 30.01, error: /valor integral atualizado/ },
     { current: { ...title, valor: 31 }, error: /valor integral atualizado/ },
-    { current: { ...title, valor_recebido: 10 }, error: /sem recebimento anterior/ },
+    { current: { ...title, valor_recebido: 10 }, error: /recebimento anterior/ },
     { existing: [{ id: 'previous-simulation' }], error: /Já existe pagamento simulado/ },
     { existing: null, error: /verificar simulações anteriores/ },
     { rotateBeforeWrite: true, error: /sessão ou empresa mudou/ },
@@ -201,6 +202,7 @@ test('simulation rechecks ownership and status before writes and stops subsequen
       dadosSimulacao: { forma_pagamento: 'PIX', valor_pago: scenario.amount ?? 30, data_pagamento: scenario.date ?? '2027-01-01' },
       formasSimuladas: new Set(['PIX']), groupId: 'group-a', empresaId: 'company-a',
       pertenceAEmpresa: (record, group, company) => record?.group_id === group && record?.empresa_id === company,
+      tituloAdmiteSimulacao,
       getInContext: async () => scenario.current ?? title,
       setProcessando() {},
       base44: { entities: {
@@ -234,6 +236,7 @@ test('simulation records the confirmed full amount across payment, receipt and s
     dadosSimulacao: { forma_pagamento: 'PIX', valor_pago: 30.01, data_pagamento: '2027-01-01' },
     formasSimuladas: new Set(['PIX']), groupId: 'g', empresaId: 'e',
     pertenceAEmpresa: (record, group, company) => record.group_id === group && record.empresa_id === company,
+    tituloAdmiteSimulacao,
     getInContext: async () => title,
     setProcessando() {},
     user: { id: 'actor' },

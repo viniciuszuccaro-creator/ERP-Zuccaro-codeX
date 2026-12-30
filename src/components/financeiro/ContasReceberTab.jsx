@@ -26,7 +26,7 @@ import TabelaReceber from "./contas-receber/TabelaReceber";
 import useEntityListSorted from "@/components/lib/useEntityListSorted";
 import useBackendPagination from "@/components/lib/useBackendPagination";
 import usePersistedSort from "@/components/lib/usePersistedSort";
-import { resumirConfiguracoesCobranca, tituloCobrancaNoEscopo } from "@/components/lib/financeiroTituloPolicy";
+import { podeSimularBaixaReceber, resumirConfiguracoesCobranca, tituloAdmiteSimulacao, tituloCobrancaNoEscopo } from "@/components/lib/financeiroTituloPolicy";
 import { isSafeHttpUrl } from "@/lib/utils";
 import {
   buildFinanceiroQueryScopeKey,
@@ -343,6 +343,12 @@ export default function ContasReceberTab({
   const obterTituloCobranca = (id) => !permissionsLoading && authUser?.id && podeVisualizarReceber
     ? tituloCobrancaNoEscopo(contasList, id, groupId, empresaId)
     : null;
+  const podeSimularRecebimento = Boolean(empresaId && podeSimularBaixaReceber(hasPermission));
+  const obterTituloSimulavel = (id) => {
+    if (!podeSimularRecebimento) return null;
+    const titulo = obterTituloCobranca(id);
+    return tituloAdmiteSimulacao(titulo) ? titulo : null;
+  };
   const notificarCobrancaIndisponivel = () => toast({ title: 'Cobrança indisponível no contexto atual.', variant: 'destructive' });
 
   const enviarWhatsAppMutation = useMutation({
@@ -613,8 +619,11 @@ export default function ContasReceberTab({
           if (versao === versaoCobranca.current) toast({ title: 'PIX copiado!' });
         }}
         onEnviarWhatsApp={(conta) => enviarWhatsAppMutation.mutate({ id: conta.id, versao: versaoCobranca.current })}
+        podeSimularPagamento={(conta) => Boolean(obterTituloSimulavel(conta?.id))}
         onSimularPagamento={(conta) => {
-          setContaParaSimulacao(conta);
+          const titulo = obterTituloSimulavel(conta?.id);
+          if (!titulo) { notificarCobrancaIndisponivel(); return; }
+          setContaParaSimulacao(titulo);
           setSimularPagamentoDialogOpen(true);
         }}
         onBaixar={handleBaixar}

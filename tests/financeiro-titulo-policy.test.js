@@ -9,6 +9,8 @@ import {
   canaisCobrancaDisponiveis,
   findDuplicateTitulo,
   pertenceAEmpresa,
+  podeSimularBaixaReceber,
+  tituloAdmiteSimulacao,
   resumirConfiguracoesCobranca,
   tituloCobrancaNoEscopo,
   tituloIdempotencyKey,
@@ -188,4 +190,18 @@ test('ação de cobrança usa o título da lista atual e rejeita outra empresa o
   assert.equal(tituloCobrancaNoEscopo(rows, 'b', 'grupo', 'um'), null);
   assert.equal(tituloCobrancaNoEscopo(rows, 'c', 'grupo', 'um'), null);
   assert.equal(tituloCobrancaNoEscopo(rows, 'ausente', 'grupo', 'um'), null);
+});
+
+test('simulação exige permissões de simular e baixar, e um título simulado sem recebimento', () => {
+  const permissao = (acoes) => (modulo, secao, acao) =>
+    modulo === 'Financeiro' && secao === 'ContaReceber' && acoes.includes(acao);
+  assert.equal(podeSimularBaixaReceber(permissao(['simular_pagamento'])), false);
+  assert.equal(podeSimularBaixaReceber(permissao(['baixar'])), false);
+  assert.equal(podeSimularBaixaReceber(permissao(['simular_pagamento', 'liquidar'])), true);
+  const titulo = { status_cobranca: 'gerada_simulada', status: 'Pendente', valor_recebido: 0 };
+  assert.equal(tituloAdmiteSimulacao(titulo), true);
+  assert.equal(tituloAdmiteSimulacao({ ...titulo, valor_recebido: 10 }), false);
+  assert.equal(tituloAdmiteSimulacao({ ...titulo, status: 'Recebido' }), false);
+  assert.equal(tituloAdmiteSimulacao({ ...titulo, status_cobranca: 'gerada' }), false);
+  assert.equal(tituloAdmiteSimulacao(null), false);
 });

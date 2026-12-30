@@ -107,6 +107,18 @@ const reviewedPresentation = {
   ],
   "SimularPagamentoModal": [
     [
+        "import usePermissions from \"@/components/lib/usePermissions\";\nimport { pertenceAEmpresa, podeSimularBaixaReceber, tituloAdmiteSimulacao } from \"@/components/lib/financeiroTituloPolicy\";\nimport useCobrancaOperationVersion from \"./useCobrancaOperationVersion\";",
+        "import usePermissions from \"@/components/lib/usePermissions\";\nimport { pertenceAEmpresa } from \"@/components/lib/financeiroTituloPolicy\";\nimport useCobrancaOperationVersion from \"./useCobrancaOperationVersion\";"
+    ],
+    [
+        "  const { hasPermission, isLoading: permissoesCarregando } = usePermissions();\n  const contextoApto = Boolean(isOpen && user?.id && contextoValido && groupId && empresaId\n    && !contextoCarregando && !permissoesCarregando && podeSimularBaixaReceber(hasPermission)\n    && contaReceber?.id && pertenceAEmpresa(contaReceber, groupId, empresaId));\n  const podeEnviar = contextoApto && tituloAdmiteSimulacao(contaReceber);\n",
+        "  const { hasPermission, isLoading: permissoesCarregando } = usePermissions();\n  const podeSimular = hasPermission(\"Financeiro\", \"ContaReceber\", \"simular_pagamento\")\n    || hasPermission(\"Financeiro\", \"Contas a Receber\", \"simular_pagamento\");\n  const podeBaixar = [\"baixar\", \"receber\", \"liquidar\"].some((acao) => hasPermission(\"Financeiro\", \"ContaReceber\", acao));\n  const contextoApto = Boolean(isOpen && user?.id && contextoValido && groupId && empresaId\n    && !contextoCarregando && !permissoesCarregando && podeSimular && podeBaixar\n    && contaReceber?.id && pertenceAEmpresa(contaReceber, groupId, empresaId));\n  const podeEnviar = contextoApto && contaReceber.status_cobranca === \"gerada_simulada\"\n    && [\"Pendente\", \"Atrasado\"].includes(contaReceber.status);\n"
+    ],
+    [
+        "      if (tituloAtual?.id !== contaReceber.id || !pertenceAEmpresa(tituloAtual, groupId, empresaId)\n        || !tituloAdmiteSimulacao(tituloAtual)) {\n        throw new Error(\"O título já mudou, possui recebimento anterior ou está fora do contexto ativo.\");\n      }",
+        "      if (tituloAtual?.id !== contaReceber.id || !pertenceAEmpresa(tituloAtual, groupId, empresaId)\n        || tituloAtual.status_cobranca !== \"gerada_simulada\" || ![\"Pendente\", \"Atrasado\"].includes(tituloAtual.status)) {\n        throw new Error(\"O título já mudou ou está fora do contexto ativo.\");\n      }"
+    ],
+    [
         "    forma_pagamento: formasSimuladas.has(contaReceber?.forma_cobranca) ? contaReceber.forma_cobranca : 'PIX',\n    valor_pago: Number(contaReceber?.valor ?? contaReceber?.valor_total ?? 0),\n    data_pagamento: new Date().toISOString().split('T')[0]",
         "    forma_pagamento: formasSimuladas.has(contaReceber?.forma_cobranca) ? contaReceber.forma_cobranca : 'PIX',\n    valor_pago: contaReceber?.valor || 0,\n    data_pagamento: new Date().toISOString().split('T')[0]"
     ],

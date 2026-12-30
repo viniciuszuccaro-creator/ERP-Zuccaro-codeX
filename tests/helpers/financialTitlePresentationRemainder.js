@@ -104,6 +104,18 @@ const reviewedFinancialUiHunks = {
   ],
   "src/components/financeiro/ContasReceberTab.jsx": [
     [
+        "import usePersistedSort from \"@/components/lib/usePersistedSort\";\nimport { podeSimularBaixaReceber, resumirConfiguracoesCobranca, tituloAdmiteSimulacao, tituloCobrancaNoEscopo } from \"@/components/lib/financeiroTituloPolicy\";\nimport { isSafeHttpUrl } from \"@/lib/utils\";",
+        "import usePersistedSort from \"@/components/lib/usePersistedSort\";\nimport { resumirConfiguracoesCobranca, tituloCobrancaNoEscopo } from \"@/components/lib/financeiroTituloPolicy\";\nimport { isSafeHttpUrl } from \"@/lib/utils\";"
+    ],
+    [
+        "    : null;\n  const podeSimularRecebimento = Boolean(empresaId && podeSimularBaixaReceber(hasPermission));\n  const obterTituloSimulavel = (id) => {\n    if (!podeSimularRecebimento) return null;\n    const titulo = obterTituloCobranca(id);\n    return tituloAdmiteSimulacao(titulo) ? titulo : null;\n  };\n  const notificarCobrancaIndisponivel = () => toast({ title: 'Cobrança indisponível no contexto atual.', variant: 'destructive' });",
+        "    : null;\n  const notificarCobrancaIndisponivel = () => toast({ title: 'Cobrança indisponível no contexto atual.', variant: 'destructive' });"
+    ],
+    [
+        "        onEnviarWhatsApp={(conta) => enviarWhatsAppMutation.mutate({ id: conta.id, versao: versaoCobranca.current })}\n        podeSimularPagamento={(conta) => Boolean(obterTituloSimulavel(conta?.id))}\n        onSimularPagamento={(conta) => {\n          const titulo = obterTituloSimulavel(conta?.id);\n          if (!titulo) { notificarCobrancaIndisponivel(); return; }\n          setContaParaSimulacao(titulo);\n          setSimularPagamentoDialogOpen(true);",
+        "        onEnviarWhatsApp={(conta) => enviarWhatsAppMutation.mutate({ id: conta.id, versao: versaoCobranca.current })}\n        onSimularPagamento={(conta) => {\n          setContaParaSimulacao(conta);\n          setSimularPagamentoDialogOpen(true);"
+    ],
+    [
         "import React, { useState, useEffect, useRef, useCallback } from \"react\";\nimport { base44 } from \"@/api/base44Client\";",
         "import React, { useState, useEffect, useRef } from \"react\";\nimport { base44 } from \"@/api/base44Client\";"
     ],

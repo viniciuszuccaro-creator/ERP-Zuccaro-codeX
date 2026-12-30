@@ -297,3 +297,17 @@ export function tituloCobrancaNoEscopo(titulos, id, groupId, empresaId) {
   if (!pertenceAEmpresa(titulo, groupId, empresaId || titulo?.empresa_id)) return null;
   return empresaId || recordMatchesGroupScope(titulo, groupId) ? titulo : null;
 }
+
+/** @param {(modulo: string, secao: string, acao: string) => boolean} hasPermission */
+export function podeSimularBaixaReceber(hasPermission) {
+  const podeSimular = hasPermission("Financeiro", "ContaReceber", "simular_pagamento")
+    || hasPermission("Financeiro", "Contas a Receber", "simular_pagamento");
+  return podeSimular && ["baixar", "receber", "liquidar"]
+    .some((acao) => hasPermission("Financeiro", "ContaReceber", acao));
+}
+
+export function tituloAdmiteSimulacao(titulo) {
+  return Boolean(titulo?.status_cobranca === "gerada_simulada"
+    && ["Pendente", "Atrasado"].includes(titulo.status)
+    && Number(titulo.valor_recebido ?? 0) === 0);
+}

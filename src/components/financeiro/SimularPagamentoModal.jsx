@@ -10,7 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Zap, CheckCircle2, X, CreditCard, QrCode } from "lucide-react";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
 import usePermissions from "@/components/lib/usePermissions";
-import { pertenceAEmpresa } from "@/components/lib/financeiroTituloPolicy";
+import { pertenceAEmpresa, podeSimularBaixaReceber, tituloAdmiteSimulacao } from "@/components/lib/financeiroTituloPolicy";
 import useCobrancaOperationVersion from "./useCobrancaOperationVersion";
 import { useUser } from "@/components/lib/UserContext";
 import { toast } from "sonner";
@@ -34,14 +34,10 @@ function SimulacaoNoContexto({ isOpen, onClose, contaReceber, contexto, user }) 
   const { contextoCanonico, contextoValido, isLoading: contextoCarregando, getInContext } = contexto;
   const { groupId, empresaId } = contextoCanonico;
   const { hasPermission, isLoading: permissoesCarregando } = usePermissions();
-  const podeSimular = hasPermission("Financeiro", "ContaReceber", "simular_pagamento")
-    || hasPermission("Financeiro", "Contas a Receber", "simular_pagamento");
-  const podeBaixar = ["baixar", "receber", "liquidar"].some((acao) => hasPermission("Financeiro", "ContaReceber", acao));
   const contextoApto = Boolean(isOpen && user?.id && contextoValido && groupId && empresaId
-    && !contextoCarregando && !permissoesCarregando && podeSimular && podeBaixar
+    && !contextoCarregando && !permissoesCarregando && podeSimularBaixaReceber(hasPermission)
     && contaReceber?.id && pertenceAEmpresa(contaReceber, groupId, empresaId));
-  const podeEnviar = contextoApto && contaReceber.status_cobranca === "gerada_simulada"
-    && ["Pendente", "Atrasado"].includes(contaReceber.status);
+  const podeEnviar = contextoApto && tituloAdmiteSimulacao(contaReceber);
 
   const queryClient = useQueryClient();
   const [processando, setProcessando] = useState(false);
@@ -81,8 +77,8 @@ function SimulacaoNoContexto({ isOpen, onClose, contaReceber, contexto, user }) 
       const tituloAtual = await getInContext("ContaReceber", contaReceber.id);
       verificarOperacao();
       if (tituloAtual?.id !== contaReceber.id || !pertenceAEmpresa(tituloAtual, groupId, empresaId)
-        || tituloAtual.status_cobranca !== "gerada_simulada" || !["Pendente", "Atrasado"].includes(tituloAtual.status)) {
-        throw new Error("O título já mudou ou está fora do contexto ativo.");
+        || !tituloAdmiteSimulacao(tituloAtual)) {
+        throw new Error("O título já mudou, possui recebimento anterior ou está fora do contexto ativo.");
       }
 
       const valorAtual = Number(tituloAtual.valor ?? tituloAtual.valor_total);

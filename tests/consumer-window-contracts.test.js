@@ -579,3 +579,28 @@ test('configuração multiempresa distingue falha total de uma lista vazia', asy
   filterResults.push(() => [existing], fail);
   assert.deepEqual(await loadScopedConfiguracaoSistema({ ...company, includeGlobal: true }), [existing]);
 });
+
+test('TabelaReceber only offers simulation when the current parent scope permits the title', () => {
+  const file = 'src/components/financeiro/contas-receber/TabelaReceber.jsx';
+  const row = { id: 'title', status: 'Pendente', status_cobranca: 'gerada_simulada', empresa_id: 'company-a' };
+  const effects = [];
+  const props = {
+    contas: [row], empresas: [], statusColors: {}, contasSelecionadas: [], configsCobranca: [],
+    toggleSelecao: noop, onSimularPagamento: (titulo) => effects.push(titulo),
+  };
+  function find(tree, predicate) {
+    if (!tree || typeof tree !== 'object') return undefined;
+    if (predicate(tree)) return tree;
+    return [tree.props?.children].flat(Infinity).map(child => find(child, predicate)).find(Boolean);
+  }
+  const { component } = componentHarness(file);
+  for (const permitted of [false, true]) {
+    const table = find(component({ ...props, podeSimularPagamento: (titulo) => permitted && titulo === row }),
+      element => element.type === 'SyntheticTable');
+    const actions = table.props.columns.find(column => column.key === 'actions').render(row);
+    const button = find(actions, element => element.props?.['data-permission'] === 'Financeiro.ContasReceber.simular_pagamento');
+    assert.equal(Boolean(button), permitted);
+    if (button) button.props.onClick();
+  }
+  assert.deepEqual(effects, [row]);
+});
