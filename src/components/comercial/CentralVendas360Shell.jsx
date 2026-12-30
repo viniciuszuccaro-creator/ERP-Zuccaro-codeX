@@ -44,6 +44,7 @@ import {
   CENTRAL_PERIOD_OPTIONS,
   buildCentralPendencias,
 } from './centralVendas360Flow';
+import { formatCentral360Money } from './centralCliente360Money';
 import PedidoTimelineFluxo from './PedidoTimelineFluxo';
 
 const OrcamentosTab = React.lazy(() => import('./OrcamentosTab'));
@@ -52,20 +53,7 @@ const CentralCliente360Panel = React.lazy(() => import('./CentralCliente360Panel
 const CentralAprovacoesManager = React.lazy(() => import('./CentralAprovacoesManager'));
 const PedidosEntregaTab = React.lazy(() => import('./PedidosEntregaTab'));
 
-const money = (value) => {
-  const n = Number(value);
-  if (!Number.isFinite(n)) return '—';
-  return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(n);
-};
-
-const dateLabel = (value) => {
-  if (!value) return '—';
-  try {
-    return new Intl.DateTimeFormat('pt-BR').format(new Date(value));
-  } catch {
-    return '—';
-  }
-};
+const money = (value) => formatCentral360Money(value, '—');
 
 function GradesSimultaneas({ itens, hasSelection = false }) {
   const list = Array.isArray(itens) ? itens : [];
@@ -506,7 +494,7 @@ export default function CentralVendas360Shell({
           <span>
             Total:{' '}
             <strong className="font-mono text-sky-900">
-              {selectionForView.total == null && selectionForView.total !== 0 ? '—' : money(selectionForView.total)}
+              {money(selectionForView.total)}
             </strong>
             {selectionForView.total == null && selectionForView.total !== 0 ? (
               <span className="text-amber-800"> · total não hidratado (≠ zero)</span>
