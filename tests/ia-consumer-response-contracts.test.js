@@ -278,7 +278,7 @@ function environment(response, overrides={}) {
   const states=[],writes=[],requests=[],notices=[];
   const setters={};for(const name of ['setProcessandoIA','setFormData','setProcessando','setErro','setEtapa','setOrcamentoGerado','setItensTabela','setRegraCalculo','setCalculando','setAnalisandoIA','setProdutosSelecionados'])setters[name]=value=>states.push([name,value]);
   const toast=Object.assign(value=>notices.push(value),{success:value=>notices.push(value),error:value=>notices.push(value),info:value=>notices.push(value)});
-  const deps={...setters,toast,console:{error(){},warn(){}},setTimeout(){throw new Error('Unexpected delayed callback');},
+  const deps={...setters,toast,calculando:false,revisaoPrecificacao:{current:0},console:{error(){},warn(){}},setTimeout(){throw new Error('Unexpected delayed callback');},
     base44:{integrations:{Core:{UploadFile:async()=>({file_url:'synthetic-file-url'}),InvokeLLM:async request=>{requests.push(request);return response;}}}},
     validarPosicoesCorteDobraIA,validarOrcamentoProjetoIA,validarPrecificacaoTabelaIA,validarSelecaoProducaoIA,validarSugestoesAtendimentoIA,
     bitolas:[],calcularPesoPosicao:()=>4,etapasObra:[],
@@ -398,4 +398,17 @@ test('price discards the entire AI suggestion if a resulting price is negative o
     assert.deepEqual(e.states.at(-1), ['setCalculando', false]);
     assert.match(e.notices.at(-1), /preços ou margens inválidos/);
   }
+});
+
+test('price drops an AI response when the table was changed while waiting', async () => {
+  const e = environment(null);
+  let finish;
+  e.deps.base44.integrations.Core.InvokeLLM = () => new Promise(resolve => { finish = resolve; });
+  const pending = bind('price', e.deps)();
+  e.deps.revisaoPrecificacao.current++;
+  finish(price());
+  await pending;
+  assert.equal(e.states.some(([name]) => ['setItensTabela', 'setRegraCalculo'].includes(name)), false);
+  assert.deepEqual(e.states.at(-1), ['setCalculando', false]);
+  assert.deepEqual(e.notices, []);
 });

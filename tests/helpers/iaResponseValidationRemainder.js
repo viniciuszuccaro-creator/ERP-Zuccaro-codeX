@@ -322,6 +322,21 @@ export default function VisualizadorProdutos(props) {
   visit(tree); assert.equal(calls.length, 1);
   for (const edit of edits.sort((a,b) => b.start - a.start)) source = source.slice(0, edit.start) + edit.text + source.slice(edit.end);
   if (file.endsWith('TabelaPrecoFormCompleto.jsx')) {
+    const reviewedPricingRevision = [
+      ["import React, { useState, useEffect, useLayoutEffect, useRef } from \"react\";", "import React, { useState, useEffect } from \"react\";"],
+      ["  const revisaoPrecificacao = useRef(0);\n  useLayoutEffect(() => {\n    return () => { revisaoPrecificacao.current += 1; };\n  }, [contextKey, tabela?.id, formData, itensTabela, regraCalculo]);\n\n  const handleAdicionarProdutoIndividual = (produto) => {", "  const handleAdicionarProdutoIndividual = (produto) => {"],
+      ["  const handleSugerirPrecosIA = async () => {\n    if (calculando) return;\n    if (itensTabela.length === 0)", "  const handleSugerirPrecosIA = async () => {\n    if (itensTabela.length === 0)"],
+      ["    const revisao = revisaoPrecificacao.current;\n    setCalculando(true);\n\n    try {\n      const amostra", "    setCalculando(true);\n\n    try {\n      const amostra"],
+      ["      if (revisaoPrecificacao.current !== revisao) return;\n      const itensAtualizados", "      const itensAtualizados"],
+      ["      if (resultado.observacoes) {\n        toast.info(`💡 ${resultado.observacoes}`);\n      }", "      if (resultado.observacoes) {\n        setTimeout(() => {\n          toast.info(`💡 ${resultado.observacoes}`);\n        }, 1500);\n      }"],
+      ["      if (revisaoPrecificacao.current === revisao) toast.error('❌ Erro ao consultar IA: ' + error.message);", "      toast.error('❌ Erro ao consultar IA: ' + error.message);"],
+    ];
+    for (const [reviewed, historical] of reviewedPricingRevision) {
+      if (!source.includes(reviewed)) continue;
+      assert.equal(source.split(reviewed).length, 2, 'Exact pricing revision guard');
+      source = source.replace(reviewed, () => historical);
+    }
+
     const eol = source.includes('\r\n') ? '\r\n' : '\n';
     const norm = (text) => text.replace(/\n/g, eol);
     const atomicHunks = [

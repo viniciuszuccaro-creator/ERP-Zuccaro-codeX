@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useLayoutEffect, useRef } from "react";
 import { base44, isHttpBackendMode } from "@/api/base44Client";
 import { createTabelaPrecoAtomicHttp, updateTabelaPrecoAtomicHttp } from "@/api/tabelaPrecoHttp";
 import { buildTabelaPrecoCreateAtomicPayload, buildTabelaPrecoUpdateAtomicPayload } from "./tabelaPreco/tabelaPrecoHttpPolicy";
@@ -130,6 +130,11 @@ export default function TabelaPrecoFormCompleto({ tabela, onSubmit, windowMode =
     markup_por_setor: {}
   });
 
+  const revisaoPrecificacao = useRef(0);
+  useLayoutEffect(() => {
+    return () => { revisaoPrecificacao.current += 1; };
+  }, [contextKey, tabela?.id, formData, itensTabela, regraCalculo]);
+
   const handleAdicionarProdutoIndividual = (produto) => {
     if (itensTabela.some(i => i.produto_id === produto.id)) {
       toast.error('Produto já incluído na tabela');
@@ -247,11 +252,13 @@ export default function TabelaPrecoFormCompleto({ tabela, onSubmit, windowMode =
   };
 
   const handleSugerirPrecosIA = async () => {
+    if (calculando) return;
     if (itensTabela.length === 0) {
       toast.error('Adicione produtos à tabela primeiro');
       return;
     }
 
+    const revisao = revisaoPrecificacao.current;
     setCalculando(true);
 
     try {
@@ -308,6 +315,7 @@ RETORNE:
         }
       }), amostra);
 
+      if (revisaoPrecificacao.current !== revisao) return;
       const itensAtualizados = itensTabela.map(item => {
         const custoBase = item.custo_base;
         const markupSetor = resultado.markup_por_setor[item.setor_atividade_nome] ?? resultado.markup_sugerido_geral;
@@ -334,9 +342,7 @@ RETORNE:
       toast.success(`✨ IA PriceBrain 3.0: ${resultado.estrategia}`);
       
       if (resultado.observacoes) {
-        setTimeout(() => {
-          toast.info(`💡 ${resultado.observacoes}`);
-        }, 1500);
+        toast.info(`💡 ${resultado.observacoes}`);
       }
 
       setRegraCalculo(prev => ({
@@ -345,7 +351,7 @@ RETORNE:
         markup_por_setor: resultado.markup_por_setor
       }));
     } catch (error) {
-      toast.error('❌ Erro ao consultar IA: ' + error.message);
+      if (revisaoPrecificacao.current === revisao) toast.error('❌ Erro ao consultar IA: ' + error.message);
     } finally {
       setCalculando(false);
     }
