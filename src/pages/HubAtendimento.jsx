@@ -102,7 +102,7 @@ export default function HubAtendimento() {
   const [filtroCanal, setFiltroCanal] = useState("Todos");
   const [filtroPrioridade, setFiltroPrioridade] = useState("Todas");
   const [buscaTexto, setBuscaTexto] = useState("");
-  const [conversaSelecionada, setConversaSelecionada] = useState(null);
+  const [selecao, setSelecao] = useState(null);
   const [mensagemAtendente, setMensagemAtendente] = useState("");
   const [exibirPainelLateral, setExibirPainelLateral] = useState(true);
   const [painelLateralConteudo, setPainelLateralConteudo] = useState('info');
@@ -114,15 +114,17 @@ export default function HubAtendimento() {
   const fileInputRef = useRef(null);
   
   const queryClient = useQueryClient();
-  const { hasPermission, user, isAdmin } = usePermissions();
-  const { empresaAtual, grupoAtual, filterInContext, createInContext, updateInContext } = useContextoVisual();
-  const contextKey = empresaAtual?.id || grupoAtual?.id || 'sem-contexto';
-  const contextoValido = contextKey !== 'sem-contexto';
-
-  // Auto-scroll para última mensagem
-  useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [conversaSelecionada]);
+  const { hasPermission, user, isLoading: carregandoPermissoes } = usePermissions();
+  const { empresaAtual, grupoAtual, contextoCanonico, contextoValido: contextoVisualValido, isLoading: carregandoContexto, filterInContext, createInContext, updateInContext } = useContextoVisual();
+  const { groupId, empresaId, scopeType } = contextoCanonico;
+  const contextKey = JSON.stringify([user?.id, groupId, empresaId, scopeType]);
+  const contextoValido = contextoVisualValido && !carregandoContexto && !carregandoPermissoes && Boolean(user?.id);
+  if (selecao && selecao.contextKey !== contextKey) {
+    setSelecao(null);
+    setMensagemAtendente("");
+    setArquivoAnexo(null);
+    setExibirTransferir(false);
+  }
 
   // Notificação sonora para novas mensagens
   useEffect(() => {
@@ -132,9 +134,9 @@ export default function HubAtendimento() {
   }, []);
 
   // Verificar permissão
-  const podeAtenderTransbordo = isAdmin() || hasPermission('chatbot', null, 'ver') || hasPermission('CRM', null, 'ver') || hasPermission('CRM', 'Atendimento', 'visualizar');
-  const podeVerTodasConversas = isAdmin() || hasPermission('chatbot', 'ver_todas_conversas') || hasPermission('CRM', 'Atendimento', 'visualizar_todas');
-  const podeEditarAtendimento = isAdmin() || hasPermission('chatbot', null, 'editar') || hasPermission('CRM', 'Atendimento', 'editar');
+  const podeAtenderTransbordo = hasPermission('chatbot', null, 'ver') || hasPermission('CRM', null, 'ver') || hasPermission('CRM', 'Atendimento', 'visualizar');
+  const podeVerTodasConversas = hasPermission('chatbot', 'ver_todas_conversas') || hasPermission('CRM', 'Atendimento', 'visualizar_todas');
+  const podeEditarAtendimento = hasPermission('chatbot', null, 'editar') || hasPermission('CRM', 'Atendimento', 'editar');
   const podeUsarAnexos = podeEditarAtendimento || hasPermission('CRM', 'Atendimento', 'anexar');
 
   // Buscar conversas
@@ -170,9 +172,24 @@ export default function HubAtendimento() {
     refetchInterval: 5000 // Atualizar a cada 5 segundos
   });
 
+  const conversaSelecionada = contextoValido && podeAtenderTransbordo && selecao?.contextKey === contextKey
+    ? conversas.find((conversa) => conversa.id === selecao.id) || null
+    : null;
+  const setConversaSelecionada = (conversa) => {
+    if (conversa?.id === selecao?.id && selecao?.contextKey === contextKey) return;
+    setSelecao(conversa ? { id: conversa.id, contextKey } : null);
+    setMensagemAtendente("");
+    setArquivoAnexo(null);
+    setExibirTransferir(false);
+  };
+
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [conversaSelecionada?.id]);
+
   // Buscar mensagens da conversa selecionada
   const { data: mensagens = [] } = useQuery({
-    queryKey: ['mensagens-conversa', conversaSelecionada?.id, contextKey],
+    queryKey: ['mensagens-conversa', conversaSelecionada?.id, contextKey, podeVerTodasConversas],
     queryFn: async () => {
       if (!conversaSelecionada) return [];
       return await filterInContext(
@@ -188,9 +205,10 @@ export default function HubAtendimento() {
 
   // Buscar métricas
   const { data: metricas } = useQuery({
-    queryKey: ['metricas-atendimento', contextKey],
+    queryKey: ['metricas-atendimento', contextKey, podeVerTodasConversas],
     queryFn: async () => {
-      const todasConversas = await filterInContext('ConversaOmnicanal', {}, '-data_ultima_mensagem', 500);
+      const rows = await filterInContext('ConversaOmnicanal', {}, '-data_ultima_mensagem', 500);
+      const todasConversas = podeVerTodasConversas ? rows : rows.filter((conversa) => !conversa.atendente_id || conversa.atendente_id === user?.id);
 
       return {
         total: todasConversas.length,
