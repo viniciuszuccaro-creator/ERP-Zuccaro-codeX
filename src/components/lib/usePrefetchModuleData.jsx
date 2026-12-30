@@ -11,17 +11,17 @@ import { useContextoVisual } from '@/components/lib/useContextoVisual';
 
 // Mapa: título da sidebar → entidades para prefetch (limite leve, sem sobrecarregar)
 const MODULE_PREFETCH = {
-  'CRM - Relacionamento':      [{ e: 'Cliente',        s: 'nome',         d: 'asc'  },
-                                { e: 'Oportunidade',   s: 'updated_date', d: 'desc' }],
-  'Comercial e Vendas':        [{ e: 'Pedido',         s: 'data_pedido',  d: 'desc' }],
-  'Estoque e Almoxarifado':    [{ e: 'Produto',        s: 'descricao',    d: 'asc'  }],
-  'Compras e Suprimentos':     [{ e: 'OrdemCompra',    s: 'data_solicitacao', d: 'desc' },
-                                { e: 'Fornecedor',     s: 'nome',         d: 'asc'  }],
-  'Financeiro e Contábil':     [{ e: 'ContaReceber',   s: 'data_vencimento', d: 'asc' },
-                                { e: 'ContaPagar',     s: 'data_vencimento', d: 'asc' }],
-  'Expedição e Logística':     [{ e: 'Entrega',        s: 'updated_date', d: 'desc' }],
-  'Fiscal e Tributário':       [{ e: 'NotaFiscal',     s: 'data_emissao', d: 'desc' }],
-  'Recursos Humanos':          [{ e: 'Colaborador',    s: 'nome_completo', d: 'asc' }],
+  'CRM - Relacionamento':      [{ e: 'Cliente', p: ['Cadastros', 'Pessoas'],        s: 'nome',         d: 'asc'  },
+                                { e: 'Oportunidade', p: ['CRM', 'Oportunidade'],   s: 'updated_date', d: 'desc' }],
+  'Comercial e Vendas':        [{ e: 'Pedido', p: ['Comercial', 'Pedido'],         s: 'data_pedido',  d: 'desc' }],
+  'Estoque e Almoxarifado':    [{ e: 'Produto', p: ['Estoque', 'Produtos'],        s: 'descricao',    d: 'asc'  }],
+  'Compras e Suprimentos':     [{ e: 'OrdemCompra', p: ['Compras', 'OrdemCompra'],    s: 'data_solicitacao', d: 'desc' },
+                                { e: 'Fornecedor', p: ['Cadastros', 'Pessoas'],     s: 'nome',         d: 'asc'  }],
+  'Financeiro e Contábil':     [{ e: 'ContaReceber', p: ['Financeiro', 'ContaReceber'],   s: 'data_vencimento', d: 'asc' },
+                                { e: 'ContaPagar', p: ['Financeiro', 'ContaPagar'],     s: 'data_vencimento', d: 'asc' }],
+  'Expedição e Logística':     [{ e: 'Entrega', p: ['Expedicao', 'Entrega'],        s: 'updated_date', d: 'desc' }],
+  'Fiscal e Tributário':       [{ e: 'NotaFiscal', p: ['Fiscal', 'NotaFiscal'],     s: 'data_emissao', d: 'desc' }],
+  'Recursos Humanos':          [{ e: 'Colaborador', p: ['Cadastros', 'Pessoas'],    s: 'nome_completo', d: 'asc' }],
 };
 
 // TTL do prefetch: não refaz se dado tiver menos de 60s
@@ -32,18 +32,19 @@ const PREFETCH_LIMIT = 20;
 export function usePrefetchModuleData() {
   const queryClient = useQueryClient();
   const { contextoCanonico, contextoValido, isLoading: loadingContext } = useContextoVisual();
-  const { user, isLoading: loadingPermissions } = usePermissions();
+  const { user, hasPermission, isLoading: loadingPermissions } = usePermissions();
   const { groupId, empresaId, scopeType } = contextoCanonico;
   const actorId = user?.id;
 
   const prefetch = useCallback((moduleTitle) => {
     const specs = MODULE_PREFETCH[moduleTitle];
-    if (!specs || !specs.length) return;
+    if (!Array.isArray(specs)) return;
 
     if (loadingContext || loadingPermissions || !actorId || !contextoValido) return;
     const ctxFilter = scopeType === 'grupo' ? { group_id: groupId } : { group_id: groupId, empresa_id: empresaId };
 
-    specs.forEach(({ e: entityName, s: sortField, d: sortDirection }) => {
+    specs.forEach(({ e: entityName, s: sortField, d: sortDirection, p: [module, section] }) => {
+      if (hasPermission(module, section, 'visualizar') !== true) return;
       const qKey = ['entityListSorted', entityName,
         JSON.stringify(ctxFilter), sortField, sortDirection,
         PREFETCH_LIMIT, 1, PREFETCH_LIMIT, actorId, scopeType];
@@ -67,7 +68,7 @@ export function usePrefetchModuleData() {
         staleTime: PREFETCH_STALE_MS,
       });
     });
-  }, [queryClient, groupId, empresaId, scopeType, contextoValido, actorId, loadingContext, loadingPermissions]);
+  }, [queryClient, groupId, empresaId, scopeType, contextoValido, actorId, loadingContext, loadingPermissions, hasPermission]);
 
   return { prefetch };
 }

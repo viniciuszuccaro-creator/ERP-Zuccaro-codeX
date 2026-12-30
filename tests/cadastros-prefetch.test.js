@@ -9,12 +9,16 @@ test('prefetch skips Cadastros Gerais after an Empresa switch', async () => {
     .replace('export function usePrefetchModuleData', 'function usePrefetchModuleData')
     .replace('export default usePrefetchModuleData;', 'usePrefetchModuleData;');
   let empresaId = 'CPA';
+  let canReadProducts = false;
   const requests = [];
   const pending = [];
   const usePrefetchModuleData = vm.runInNewContext(source, {
     useCallback: fn => fn,
     useContextoVisual: () => ({ contextoValido: true, contextoCanonico: { groupId: 'grupo-cpa', empresaId, scopeType: 'empresa' } }),
-    usePermissions: () => ({ user: { id: 'actor' } }),
+    usePermissions: () => ({
+      user: { id: 'actor' },
+      hasPermission: (module, section, action) => canReadProducts && module === 'Estoque' && section === 'Produtos' && action === 'visualizar',
+    }),
     useQueryClient: () => ({
       getQueryState: () => undefined,
       prefetchQuery: ({ queryFn, queryKey }) => { assert.equal(queryKey.at(-2), 'actor'); pending.push(queryFn()); },
@@ -32,6 +36,11 @@ test('prefetch skips Cadastros Gerais after an Empresa switch', async () => {
   await Promise.all(pending);
   assert.deepEqual(requests, []);
 
+  prefetch('Estoque e Almoxarifado');
+  await Promise.all(pending);
+  assert.deepEqual(requests, []);
+
+  canReadProducts = true;
   prefetch('Estoque e Almoxarifado');
   await Promise.all(pending);
   assert.equal(requests.length, 1);
