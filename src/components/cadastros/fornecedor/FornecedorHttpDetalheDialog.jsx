@@ -8,7 +8,11 @@ export default function FornecedorHttpDetalheDialog({ open, onClose, isPending, 
 
   return (
     <Dialog open onOpenChange={(nextOpen) => { if (!nextOpen && onClose) onClose(); }}>
-      <DialogContent className="w-full max-w-2xl max-h-[85vh] overflow-y-auto">
+      <DialogContent
+        className="w-full max-w-2xl max-h-[85vh] overflow-y-auto"
+        style={{ zIndex: 1000000000 }}
+        overlayStyle={{ zIndex: 999999999 }}
+      >
         <DialogHeader>
           <DialogTitle>Fornecedor</DialogTitle>
         </DialogHeader>
