@@ -318,7 +318,7 @@ test('production retains context/permission gates and blocks invalid or unsent s
 });
 test('support query validates before success audit; existing canned failure fallback remains distinct from provider success', async () => {
   const e=environment(JSON.stringify(support()));assert.deepEqual(await bind('support',e.deps)(),support());assert.equal(e.writes[0][0],'AuditLog');
-  const invalid=environment({respostas_sugeridas:'invalid'});const fallback=await bind('support',invalid.deps)();assert.equal(fallback.respostas_sugeridas.length,3);assert.deepEqual(invalid.writes,[]);
+  const invalid=environment({respostas_sugeridas:'invalid'});const fallback=await bind('support',invalid.deps)();assert.equal(fallback.respostas_sugeridas.length,3);assert.equal(fallback.respostasProntas,true);assert.deepEqual(invalid.writes,[]);
   const denied=environment(support(),{canUseIA:false});assert.equal(await bind('support',denied.deps)(),null);assert.deepEqual(denied.requests,[]);
 });
 test('provider rejection cannot create site records or apply cut/price/production suggestions; support preserves its old canned fallback', async () => {
