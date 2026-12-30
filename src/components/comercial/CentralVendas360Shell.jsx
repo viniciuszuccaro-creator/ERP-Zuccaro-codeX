@@ -1,4 +1,4 @@
-import React, { Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
   Bot,
@@ -44,6 +44,7 @@ import {
   CENTRAL_PERIOD_OPTIONS,
   buildCentralPendencias,
 } from './centralVendas360Flow';
+import { formatCentral360Money } from './centralCliente360Money';
 import PedidoTimelineFluxo from './PedidoTimelineFluxo';
 
 const OrcamentosTab = React.lazy(() => import('./OrcamentosTab'));
@@ -52,20 +53,7 @@ const CentralCliente360Panel = React.lazy(() => import('./CentralCliente360Panel
 const CentralAprovacoesManager = React.lazy(() => import('./CentralAprovacoesManager'));
 const PedidosEntregaTab = React.lazy(() => import('./PedidosEntregaTab'));
 
-const money = (value) => {
-  const n = Number(value);
-  if (!Number.isFinite(n)) return '—';
-  return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(n);
-};
-
-const dateLabel = (value) => {
-  if (!value) return '—';
-  try {
-    return new Intl.DateTimeFormat('pt-BR').format(new Date(value));
-  } catch {
-    return '—';
-  }
-};
+const money = (value) => formatCentral360Money(value, '—');
 
 function GradesSimultaneas({ itens, hasSelection = false }) {
   const list = Array.isArray(itens) ? itens : [];
@@ -201,6 +189,8 @@ export default function CentralVendas360Shell({
     return map;
   }, [authorizedEmpresas, empresaAtual]);
 
+  const situacoesId = useId();
+  const clientePanelId = useId();
   const situacao = situacaoById(proposalMode ? CENTRAL_VENDAS360_DEFAULT_SITUACAO : situacaoId);
   const canViewDocument = situacao.kind === 'orcamento'
     ? canUseOrcamentoAction(hasPermission, 'visualizar')
@@ -257,10 +247,24 @@ export default function CentralVendas360Shell({
     setSelectedClienteId(null);
     setFinanceiroSnapshotsByPedido({});
   }, []);
-  const contextoLabel = empresaAtual?.nome_fantasia
-    || empresaAtual?.razao_social
-    || grupoAtual?.nome
-    || (contexto === 'grupo' ? 'Grupo' : 'Empresa');
+  /** @type {React.KeyboardEventHandler<HTMLDivElement>} */
+  const navegarSituacoes = (event) => {
+    const { key } = event;
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(key)) return;
+    const abas = Array.from(event.currentTarget.querySelectorAll('button[role="tab"]:not(:disabled)'));
+    const atual = abas.findIndex(aba => aba === event.target);
+    if (atual < 0) return;
+    event.preventDefault();
+    const passo = key === 'ArrowRight' ? 1 : -1;
+    const destino = key === 'Home' ? 0 : key === 'End' ? abas.length - 1 : (atual + passo + abas.length) % abas.length;
+    if (destino === atual) return;
+    const aba = /** @type {HTMLButtonElement} */ (abas[destino]);
+    aba.focus();
+    aba.click();
+  };
+  const contextoLabel = scopeType === 'grupo'
+    ? (grupoAtual?.nome_do_grupo || grupoAtual?.nome || 'Grupo')
+    : (empresaAtual?.nome_fantasia || empresaAtual?.razao_social || empresaAtual?.nome || 'Empresa');
 
   const onSelectDocument = useCallback((row, meta = {}) => {
     if (!canViewDocumentRef.current) return;
@@ -489,7 +493,7 @@ export default function CentralVendas360Shell({
           <span>
             Total:{' '}
             <strong className="font-mono text-sky-900">
-              {selectionForView.total == null && selectionForView.total !== 0 ? '—' : money(selectionForView.total)}
+              {money(selectionForView.total)}
             </strong>
             {selectionForView.total == null && selectionForView.total !== 0 ? (
               <span className="text-amber-800"> · total não hidratado (≠ zero)</span>
@@ -653,12 +657,15 @@ export default function CentralVendas360Shell({
           type="button"
           variant="outline"
           size="sm"
-          className="border-sky-200"
+          className="min-h-11 min-w-11 border-sky-200"
           onClick={() => setClientePanelOpen((v) => !v)}
           data-action="central360-toggle-cliente360"
+          aria-label="Painel Cliente 360°"
+          aria-expanded={clientePanelOpen}
+          aria-controls={clientePanelOpen ? clientePanelId : undefined}
           title={clientePanelOpen ? 'Recolher Cliente360' : 'Expandir Cliente360'}
         >
-          {clientePanelOpen ? <PanelRightClose className="w-4 h-4" /> : <PanelRightOpen className="w-4 h-4" />}
+          {clientePanelOpen ? <PanelRightClose className="w-4 h-4" aria-hidden /> : <PanelRightOpen className="w-4 h-4" aria-hidden />}
           <span className="ml-1 hidden sm:inline">Cliente360</span>
         </Button>
       </header>
@@ -822,7 +829,7 @@ export default function CentralVendas360Shell({
       )}
 
       {/* Situações */}
-      <div className="flex flex-wrap items-center gap-1.5 mb-2" role="tablist" aria-label="Situações" data-block="central360-situacoes">
+      <div className="flex flex-wrap items-center gap-1.5 mb-2" role="tablist" aria-label="Situações" data-block="central360-situacoes" onKeyDown={navegarSituacoes}>
         {CENTRAL_VENDAS360_SITUACOES.map((s) => {
           const active = situacao.id === s.id;
           const blocked = proposalMode && s.id !== CENTRAL_VENDAS360_DEFAULT_SITUACAO;
@@ -835,6 +842,9 @@ export default function CentralVendas360Shell({
               className={active ? 'bg-sky-700 hover:bg-sky-800' : 'bg-white border-sky-100'}
               role="tab"
               aria-selected={active}
+              id={`${situacoesId}-${s.id}`}
+              aria-controls={`${situacoesId}-painel`}
+              tabIndex={active ? 0 : -1}
               disabled={blocked}
               data-action={`central360-situacao-${s.id}`}
               onClick={() => {
@@ -853,7 +863,8 @@ export default function CentralVendas360Shell({
       </div>
 
       {/* Centro + Cliente360 */}
-      <div className="flex-1 min-h-0">
+      <div className="flex-1 min-h-0" role="tabpanel" id={`${situacoesId}-painel`}
+        aria-labelledby={`${situacoesId}-${situacao.id}`}>
         <ResizablePanelGroup direction="horizontal" className="w-full h-full rounded-md border border-sky-100 bg-white">
           <ResizablePanel defaultSize={clientePanelOpen ? 72 : 100} minSize={45}>
             <div className="h-full overflow-hidden p-2">{mainPanel}</div>
@@ -862,7 +873,7 @@ export default function CentralVendas360Shell({
             <>
               <ResizableHandle withHandle className="bg-sky-50" />
               <ResizablePanel defaultSize={28} minSize={18} maxSize={42}>
-                <aside className="h-full overflow-auto border-l border-sky-100 bg-white" data-block="central360-cliente-panel">
+                <aside id={clientePanelId} aria-label="Cliente 360°" className="h-full overflow-auto border-l border-sky-100 bg-white" data-block="central360-cliente-panel">
                   <div className="px-3 py-2 border-b border-sky-100 flex items-center justify-between bg-sky-50">
                     <h3 className="text-sm font-semibold text-sky-950">Cliente 360°</h3>
                     <ChevronRight className="w-4 h-4 text-sky-600" aria-hidden />
