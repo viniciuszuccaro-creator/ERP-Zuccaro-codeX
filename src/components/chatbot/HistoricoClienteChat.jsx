@@ -18,12 +18,11 @@ import usePermissions from "@/components/lib/usePermissions";
  * durante o atendimento
  */
 export default function HistoricoClienteChat({ clienteId }) {
-  const { empresaAtual, grupoAtual, filterInContext } = useContextoVisual();
-  const { hasPermission, user } = usePermissions();
-  const empresaId = empresaAtual?.id;
-  const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id;
-  const contextKey = JSON.stringify([user?.id, groupId, empresaId]);
-  const contextoValido = Boolean(user?.id && (empresaId || groupId));
+  const { contextoCanonico, contextoValido: escopoValido, isLoading: carregandoContexto, filterInContext } = useContextoVisual();
+  const { hasPermission, user, isLoading: carregandoPermissoes } = usePermissions();
+  const { groupId, empresaId, scopeType } = contextoCanonico;
+  const contextKey = JSON.stringify([user?.id, groupId, empresaId, scopeType]);
+  const contextoValido = Boolean(user?.id && escopoValido && !carregandoContexto && !carregandoPermissoes);
   const canViewHistorico = hasPermission('CRM', 'Atendimento', 'visualizar') ||
     hasPermission('CRM', 'Clientes', 'visualizar') ||
     hasPermission('Comercial', 'Clientes', 'visualizar');
@@ -36,7 +35,7 @@ export default function HistoricoClienteChat({ clienteId }) {
     queryFn: async () => {
       if (!podeConsultar) return null;
       const clientes = await filterInContext('Cliente', { id: clienteId }, 'nome', 1);
-      return clientes[0] ?? null;
+      return clientes.find((registro) => registro.id === clienteId) ?? null;
     },
     enabled: podeConsultar
   });
