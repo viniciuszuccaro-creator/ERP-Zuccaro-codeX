@@ -29,6 +29,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { useToast } from "@/components/ui/use-toast";
 import { Switch } from "@/components/ui/switch";
 import EventoForm from "@/components/agenda/EventoForm";
+import { formatAgendaDate, parseAgendaDate } from "@/components/agenda/agendaLocalDate";
 import { useWindow } from "@/components/lib/useWindow";
 import ErrorBoundary from "@/components/lib/ErrorBoundary";
 import ProtectedSection from "@/components/security/ProtectedSection";
@@ -54,9 +55,9 @@ function Agenda() {
     if (!d) { try { d = localStorage.getItem('Agenda_date') || null; } catch (error) { console.warn('[Agenda] Falha ao restaurar data', error); } }
     if (!u) { try { u = localStorage.getItem('Agenda_user') || null; } catch (error) { console.warn('[Agenda] Falha ao restaurar filtro de usuario', error); } }
 
-    if (v) setVisualizacao(v);
+    if (['mes', 'semana', 'dia'].includes(v)) setVisualizacao(v);
     if (d) {
-      const parsed = new Date(d);
+      const parsed = d.includes('T') ? new Date(d) : parseAgendaDate(d);
       if (!Number.isNaN(parsed.getTime())) setDataAtual(parsed);
     }
     if (u) setFiltroUsuario(u);
@@ -66,12 +67,12 @@ function Agenda() {
   useEffect(() => {
     const url = new URL(window.location.href);
     url.searchParams.set('view', visualizacao);
-    url.searchParams.set('date', dataAtual.toISOString().split('T')[0]);
+    url.searchParams.set('date', formatAgendaDate(dataAtual));
     url.searchParams.set('user', filtroUsuario);
     window.history.replaceState({}, '', url.toString());
     try {
       localStorage.setItem('Agenda_view', visualizacao);
-      localStorage.setItem('Agenda_date', dataAtual.toISOString());
+      localStorage.setItem('Agenda_date', formatAgendaDate(dataAtual));
       localStorage.setItem('Agenda_user', filtroUsuario);
     } catch (error) {
       console.warn('[Agenda] Falha ao persistir preferencias', error);
@@ -345,9 +346,9 @@ function Agenda() {
     setEditingEvento(evento);
     setEventoForm({
       ...evento,
-      data_inicio: dataInicio.toISOString().split('T')[0],
+      data_inicio: formatAgendaDate(dataInicio),
       hora_inicio: dataInicio.toTimeString().substring(0, 5),
-      data_fim: dataFim.toISOString().split('T')[0],
+      data_fim: formatAgendaDate(dataFim),
       hora_fim: dataFim.toTimeString().substring(0, 5)
     });
     setEventoDialogOpen(true);
@@ -490,8 +491,8 @@ function Agenda() {
                   onClick={() => {
                     setEventoForm({
                       ...eventoForm,
-                      data_inicio: dataDia.toISOString().split('T')[0],
-                      data_fim: dataDia.toISOString().split('T')[0]
+                      data_inicio: formatAgendaDate(dataDia),
+                      data_fim: formatAgendaDate(dataDia)
                     });
                     setEventoDialogOpen(true);
                   }}
@@ -586,9 +587,9 @@ function Agenda() {
                       dataHora.setHours(hora, 0, 0, 0);
                       setEventoForm({
                         ...eventoForm,
-                        data_inicio: dataHora.toISOString().split('T')[0],
+                        data_inicio: formatAgendaDate(dataHora),
                         hora_inicio: `${hora.toString().padStart(2, '0')}:00`,
-                        data_fim: dataHora.toISOString().split('T')[0],
+                        data_fim: formatAgendaDate(dataHora),
                         hora_fim: `${(hora + 1).toString().padStart(2, '0')}:00`
                       });
                       setEventoDialogOpen(true);
@@ -641,9 +642,9 @@ function Agenda() {
                   dataHora.setHours(hora, 0, 0, 0);
                   setEventoForm({
                     ...eventoForm,
-                    data_inicio: dataHora.toISOString().split('T')[0],
+                    data_inicio: formatAgendaDate(dataHora),
                     hora_inicio: `${hora.toString().padStart(2, '0')}:00`,
-                    data_fim: dataHora.toISOString().split('T')[0],
+                    data_fim: formatAgendaDate(dataHora),
                     hora_fim: `${(hora + 1).toString().padStart(2, '0')}:00`
                   });
                   setEventoDialogOpen(true);

@@ -11,6 +11,12 @@ export const primitiveUiEdits = {
   [component('expedicao/SeparacaoConferencia')]: ['quantidade','qualidade','embalagem','etiquetas','documentos'].map(field => [`conferiu_${field}: v === true`, `conferiu_${field}: v`, 1]),
   [component('expedicao/painel-logistico/ControlsBar')]: [["React.useState(/** @returns {boolean|'sim'} */ () => false)", 'React.useState(false)', 1]],
   'src/pages/Agenda.jsx': [
+    ['import { formatAgendaDate, parseAgendaDate } from "@/components/agenda/agendaLocalDate";\n', '', 1],
+    ["const parsed = d.includes('T') ? new Date(d) : parseAgendaDate(d);", 'const parsed = new Date(d);', 1],
+    ["if (['mes', 'semana', 'dia'].includes(v)) setVisualizacao(v);", 'if (v) setVisualizacao(v);', 1],
+    ["localStorage.setItem('Agenda_date', formatAgendaDate(dataAtual));", "localStorage.setItem('Agenda_date', dataAtual.toISOString());", 1],
+    ...Object.entries({ dataAtual: 1, dataInicio: 1, dataFim: 1, dataDia: 2, dataHora: 4 }).map(([name, count]) =>
+      [`formatAgendaDate(${name})`, `${name}.toISOString().split('T')[0]`, count]),
     ['!Number.isNaN(parsed.getTime())', '!isNaN(parsed)', 1],
     ...['dia_inteiro','lembrete','notificar_email','notificar_whatsapp'].map(field => [`${field}: checked === true`, `${field}: checked`, 1]),
   ],
