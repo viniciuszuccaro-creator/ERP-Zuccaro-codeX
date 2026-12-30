@@ -14,6 +14,16 @@ function find(tree, predicate) {
 // Project only explicitly reviewed changes for comparison with the historical form.
 const reviewedChanges = {
   TabelaFiscal: [
+    ["import useCadastroRecordState from './useCadastroRecordState';\nimport useCadastroFormScopeGuard from './hooks/useCadastroFormScopeGuard';", "import useCadastroRecordState from './useCadastroRecordState';"],
+    ["const { empresaAtual, grupoAtual, contexto, contextoCanonico, contextoValido: contextoAutorizado } = useContextoVisual();\n  const { isCurrent } = useCadastroFormScopeGuard(contextoCanonico?.groupId, contextoCanonico?.empresaId);", "const { empresaAtual, grupoAtual, contexto } = useContextoVisual();"],
+    ["const contextoValido = contextoAutorizado && isCurrent();", "const contextoValido = Boolean(empresaAtual?.id || groupId || tabela?.empresa_id || tabela?.group_id);"],
+    ["  const handleValidarIA = async () => {\n    if (!contextoValido || !isCurrent()) return;\n    if (!podeUsarIA)", "  const handleValidarIA = async () => {\n    if (!podeUsarIA)"],
+    ["      if (!isCurrent()) return;\n      setSugestaoIA(resultado);", "      setSugestaoIA(resultado);"],
+    ["      if (isCurrent()) toast.error(\"Erro na validação IA: \" + error.message);", "      toast.error(\"Erro na validação IA: \" + error.message);"],
+    ["    if (!sugestaoIA || !contextoValido || !isCurrent()) return;", "    if (!sugestaoIA) return;"],
+    ["    if (!contextoValido || !isCurrent()) {", "    if (!contextoValido) {"],
+    ["          {contextoValido && sugestaoIA && (", "          {sugestaoIA && ("],
+    ["disabled={validandoIA || !podeUsarIA || !contextoValido}", "disabled={validandoIA || !podeUsarIA}"],
     ["sugestaoIA.icms_aliquota_sugerida ?? prev.icms_aliquota", "sugestaoIA.icms_aliquota_sugerida || prev.icms_aliquota"],
     ["sugestaoIA.pis_aliquota_sugerida ?? prev.pis_aliquota", "sugestaoIA.pis_aliquota_sugerida || prev.pis_aliquota"],
     ["sugestaoIA.cofins_aliquota_sugerida ?? prev.cofins_aliquota", "sugestaoIA.cofins_aliquota_sugerida || prev.cofins_aliquota"],
@@ -99,13 +109,14 @@ test('Tabela Fiscal aplica alíquota zero e preserva alíquota sem sugestão', (
   const tree = parse(file, fs.readFileSync(file, 'utf8'));
   const handler = find(tree, node => ts.isVariableDeclaration(node)
     && node.name.getText(tree) === 'handleAplicarSugestaoIA')[0];
-  const apply = new Function('sugestaoIA', 'podeSalvar', 'setFormData', 'toast',
+  const apply = new Function('sugestaoIA', 'podeSalvar', 'setFormData', 'toast', 'contextoValido', 'isCurrent',
     `return (${handler.initializer.getText(tree)})();`);
   const previous = { icms_aliquota: 18, pis_aliquota: 1.65, cofins_aliquota: 7.6 };
   let result;
   apply({ icms_aliquota_sugerida: 0, pis_aliquota_sugerida: null, cofins_aliquota_sugerida: 0 },
-    true, update => { result = update(previous); }, { success() {} });
+    true, update => { result = update(previous); }, { success() {} }, true, () => true);
   assert.equal(result.icms_aliquota, 0);
   assert.equal(result.pis_aliquota, 1.65);
   assert.equal(result.cofins_aliquota, 0);
+  apply({ icms_aliquota_sugerida: 9 }, true, () => assert.fail('empresa alterada'), {}, true, () => false);
 });

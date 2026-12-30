@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Button } from "@/components/ui/button";
 import useCadastroRecordState from './useCadastroRecordState';
+import useCadastroFormScopeGuard from './hooks/useCadastroFormScopeGuard';
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -30,9 +31,10 @@ export default function TabelaFiscalForm({
 }) {
   const tabela = tabelaProp || item || data || initialData || defaultValues || null;
   const { hasPermission } = usePermissions();
-  const { empresaAtual, grupoAtual, contexto } = useContextoVisual();
+  const { empresaAtual, grupoAtual, contexto, contextoCanonico, contextoValido: contextoAutorizado } = useContextoVisual();
+  const { isCurrent } = useCadastroFormScopeGuard(contextoCanonico?.groupId, contextoCanonico?.empresaId);
   const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || tabela?.group_id || null;
-  const contextoValido = Boolean(empresaAtual?.id || groupId || tabela?.empresa_id || tabela?.group_id);
+  const contextoValido = contextoAutorizado && isCurrent();
   const podeCriar = hasPermission?.("Cadastros.TabelaFiscal.criar") || hasPermission?.("Financeiro.TabelaFiscal.criar");
   const podeEditar = hasPermission?.("Cadastros.TabelaFiscal.editar") || hasPermission?.("Financeiro.TabelaFiscal.editar");
   const podeUsarIA = hasPermission?.("Cadastros.TabelaFiscal.ia") || hasPermission?.("Financeiro.TabelaFiscal.ia") || podeEditar || podeCriar;
@@ -71,6 +73,7 @@ export default function TabelaFiscalForm({
   const [sugestaoIA, setSugestaoIA] = useState(null);
 
   const handleValidarIA = async () => {
+    if (!contextoValido || !isCurrent()) return;
     if (!podeUsarIA) {
       toast.error("Sem permissão para validar tabela fiscal com IA.");
       return;
@@ -114,17 +117,18 @@ Seja preciso e cite a legislação aplicável.`,
         }
       });
 
+      if (!isCurrent()) return;
       setSugestaoIA(resultado);
       toast.success("✨ IA analisou a configuração fiscal");
     } catch (error) {
-      toast.error("Erro na validação IA: " + error.message);
+      if (isCurrent()) toast.error("Erro na validação IA: " + error.message);
     } finally {
       setValidandoIA(false);
     }
   };
 
   const handleAplicarSugestaoIA = () => {
-    if (!sugestaoIA) return;
+    if (!sugestaoIA || !contextoValido || !isCurrent()) return;
     if (!podeSalvar) {
       toast.error("Sem permissão para aplicar sugestões na tabela fiscal.");
       return;
@@ -153,7 +157,7 @@ Seja preciso e cite a legislação aplicável.`,
       toast.error("Preencha os campos obrigatórios");
       return;
     }
-    if (!contextoValido) {
+    if (!contextoValido || !isCurrent()) {
       toast.error("Selecione um grupo ou empresa antes de salvar.");
       return;
     }
@@ -185,7 +189,7 @@ Seja preciso e cite a legislação aplicável.`,
       <div className={contentClass}>
         <form onSubmit={handleSubmitForm} className="space-y-6">
           {/* SUGESTÃO IA */}
-          {sugestaoIA && (
+          {contextoValido && sugestaoIA && (
             <Alert className="border-purple-300 bg-purple-50">
               <Sparkles className="w-4 h-4 text-purple-600" />
               <AlertDescription className="text-sm">
@@ -530,7 +534,7 @@ Seja preciso e cite a legislação aplicável.`,
                   <Button
                     type="button"
                     onClick={handleValidarIA}
-                    disabled={validandoIA || !podeUsarIA}
+                    disabled={validandoIA || !podeUsarIA || !contextoValido}
                     data-permission="Cadastros.TabelaFiscal.ia"
                     data-sensitive="true"
                     className="w-full"
