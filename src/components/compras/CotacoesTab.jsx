@@ -16,7 +16,6 @@ import CotacaoForm from "./CotacaoForm";
 import { useWindow } from "@/components/lib/useWindow";
 import usePermissions from "@/components/lib/usePermissions";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
-import { toast as sonnerToast } from "sonner";
 
 export default function CotacoesTab({ windowMode = false }) {
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -115,7 +114,7 @@ export default function CotacoesTab({ windowMode = false }) {
       resetForm();
       toast({
         title: "Cotação criada",
-        description: "Cotação criada e enviada aos fornecedores"
+        description: "Cotação registrada com sucesso"
       });
     },
     onError: (error) => {
@@ -228,6 +227,18 @@ export default function CotacoesTab({ windowMode = false }) {
     return cores[status] || 'bg-slate-100 text-slate-700';
   };
 
+  const abrirNovaCotacao = () => {
+    if (!contextoValido || !canViewCotacao || !canCreateCotacao) return;
+    openWindow(CotacaoForm, {
+      windowMode: true,
+      onSubmit: (data) => criarCotacaoMutation.mutateAsync(data),
+    }, {
+      title: '📊 Nova Cotação de Compras',
+      width: 1100,
+      height: 700,
+    });
+  };
+
   const content = (
     <div className="space-y-2 w-full h-full" data-permission="Compras.Cotacao.visualizar" data-context-required="group-and-company" data-context-mode={contexto}>
       {(!contextoValido || !canViewCotacao) && (
@@ -245,25 +256,11 @@ export default function CotacoesTab({ windowMode = false }) {
         {canCreateCotacao && (
           <Button
             className="bg-cyan-600 hover:bg-cyan-700"
-            disabled={!contextoValido || !canCreateCotacao}
+            disabled={!contextoValido || !canViewCotacao || !canCreateCotacao}
             data-permission="Compras.Cotacao.criar"
             data-action="Compras.Cotacao.abrirJanela"
             data-context-required="group-and-company"
-            onClick={() => openWindow(CotacaoForm, {
-              windowMode: true,
-              onSubmit: async (data) => {
-                try {
-                  await criarCotacaoMutation.mutateAsync(data);
-                  sonnerToast.success("✅ Cotação criada e enviada!");
-                } catch (error) {
-                  sonnerToast.error("Erro ao criar cotação");
-                }
-              }
-            }, {
-              title: '📊 Nova Cotação de Compras',
-              width: 1100,
-              height: 700
-            })}
+            onClick={abrirNovaCotacao}
           >
             <Plus className="w-4 h-4 mr-2" />
             Nova Cotação
@@ -601,7 +598,8 @@ export default function CotacoesTab({ windowMode = false }) {
               </p>
               <Button
                 size="sm"
-                onClick={() => setDialogOpen(true)}
+                onClick={abrirNovaCotacao}
+                disabled={!contextoValido || !canViewCotacao || !canCreateCotacao}
                 className="bg-cyan-600 hover:bg-cyan-700"
                 data-permission="Compras.Cotacao.criar"
                 data-action="Compras.Cotacao.criarVazio"
