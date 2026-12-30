@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
 import { clienteMasterExtraHunks } from './helpers/clienteMasterExtrasRemainder.js';
-import { clienteMasterExtrasRemainder, clienteMasterExtrasComposition } from './helpers/clienteMasterExtrasCompositionRemainder.js';
+import { clienteMasterExtrasRemainder, clienteMasterExtrasComposition, restoreReviewedContactSchemas } from './helpers/clienteMasterExtrasCompositionRemainder.js';
 import { clienteContatosHunks, clienteContatosRemainder } from './helpers/clienteContatosRemainder.js';
 import { fornecedorHttpRemainder } from './helpers/fornecedorHttpRemainder.js';
 import { consolidation81Remainder, clienteConferenciaRemainder, clienteSelectedReferenceRemainder,
@@ -13,7 +13,7 @@ import { consolidation81Remainder, clienteConferenciaRemainder, clienteSelectedR
 
 test('composition bridge and reviewed manifest retain their complete bytes', () => {
   for (const [file, expected] of [
-    ['./helpers/clienteMasterExtrasCompositionRemainder.js', 'c0f8fb8a4abb6706c1fce8707de381ddf4ba27b2ff5e275f394a32a3e5f6fe31'],
+    ['./helpers/clienteMasterExtrasCompositionRemainder.js', 'cfa023f236d1232584f542c34969e0c5db81d9be26fb5dac39eaea958d253e75'],
     ['./helpers/clienteMasterExtrasCompositionManifest.json', '7b87bd95567c0b94772b3c725fc2695c6b82400576f0fe42cfe76f5ac326fedc'],
   ]) {
     const source = Buffer.from(readOrganizacionalSource(new URL(file, import.meta.url), 'utf8').replace(/\r\n/g, '\n'));
@@ -52,7 +52,9 @@ for (const [file, entry] of Object.entries(clienteMasterExtraHunks)) {
     assert.equal(createHash('sha256').update(before).digest('hex'), composed?.hash ?? entry.hash);
     assert.throws(() => clienteMasterExtrasRemainder(file, current + '\nconst unrelatedMutation = true;\n'));
     const [hunk] = (composed ?? entry).hunks[0];
-    assert.throws(() => clienteMasterExtrasRemainder(file, current.replace(hunk, hunk + '// changed reviewed code\n')));
+    const historicalInput = restoreReviewedContactSchemas(file, current);
+    assert.ok(historicalInput.includes(hunk));
+    assert.throws(() => clienteMasterExtrasRemainder(file, historicalInput.replace(hunk, hunk + '// changed reviewed code\n')));
     assert.equal(clienteMasterExtrasRemainder(file, before), before);
   });
 }

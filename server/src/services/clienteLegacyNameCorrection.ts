@@ -6,7 +6,7 @@ import type { AuditRepository, RequestContext } from '../audit/types.js';
 import type { RbacGuard, RbacAction } from '../db/rbacGuard.js';
 import type { DbQueryExecutor } from '../db/client.js';
 import type { ClienteRepository } from '../repositories/inMemoryClienteRepository.js';
-import { clienteContatosReplaceSchema } from '../repositories/clienteTypes.js';
+import { clienteContatosReplaceSchema, clienteContatosSchema } from '../repositories/clienteTypes.js';
 import { canonicalClienteJson, assertContactReferences } from './clienteContatos.js';
 import { clienteMasterExtrasSchema, type ClienteMasterExtras } from '../repositories/clienteMasterExtras.js';
 
@@ -196,7 +196,7 @@ const ndjsonProof = z.object({ fileSha256: hashSchema, rowSha256: hashSchema,
   parser: z.literal('ndjson-v1') }).strict();
 const contactsCommand = z.discriminatedUnion('mode', [
   z.object({ ...fields, mode: z.literal('apply'),
-    contatos: clienteContatosReplaceSchema.innerType().shape.contatos, sourceProof: ndjsonProof,
+    contatos: clienteContatosSchema.optional(), sourceProof: ndjsonProof,
     masterFields: clienteMasterExtrasSchema.refine(value => Object.keys(value).length > 0
       && Object.values(value).every(v => typeof v === 'string' && v.length > 0)).optional() }).strict(),
   z.object({ ...fields, mode: z.literal('reverse'), originalOperationId: z.string().uuid() }).strict(),
@@ -206,7 +206,7 @@ const contactsReceipt = z.object({ kind: z.literal('legacy_contacts_enrichment')
   fingerprint: hashSchema, sourceProof: ndjsonProof,
   changedMasterFields: z.array(z.enum(['rg', 'numero_caixa_postal', 'cep_caixa_postal',
     'caixa_postal_cobranca', 'inscricao_produtor_rural'])).max(5).optional(),
-  snapshot: z.object({ contatos: clienteContatosReplaceSchema.innerType().shape.contatos.unwrap().nullable() }).passthrough(),
+  snapshot: z.object({ contatos: clienteContatosSchema.nullable() }).passthrough(),
 }).strict();
 
 export const legacyContactsFingerprint = (snapshot: unknown) =>
