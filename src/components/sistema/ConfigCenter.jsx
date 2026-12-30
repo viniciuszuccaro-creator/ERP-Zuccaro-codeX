@@ -70,7 +70,7 @@ export default function ConfigCenter({ empresaId: empresaIdProp }) {
     );
   }
 
-  const modulosIA = configsIA.reduce((acc, c) => {
+  const modulosIA = (canLoadIA ? configsIA : []).reduce((acc, c) => {
     if (!acc[c.modulo]) acc[c.modulo] = [];
     acc[c.modulo].push(c);
     return acc;
@@ -97,7 +97,7 @@ export default function ConfigCenter({ empresaId: empresaIdProp }) {
       <Tabs defaultValue="seguranca" className="w-full space-y-4">
         <TabsList className="bg-white border" aria-label="Abas do centro de configuração">
           <TabsTrigger value="seguranca"><Key className="w-4 h-4 mr-2" />Segurança</TabsTrigger>
-          <TabsTrigger value="ia"><Sparkles className="w-4 h-4 mr-2" />Inteligência Artificial</TabsTrigger>
+          {canLoadIA && <TabsTrigger value="ia"><Sparkles className="w-4 h-4 mr-2" />Inteligência Artificial</TabsTrigger>}
           <TabsTrigger value="backup"><Cloud className="w-4 h-4 mr-2" />Backup & Logs</TabsTrigger>
         </TabsList>
 
@@ -117,43 +117,45 @@ export default function ConfigCenter({ empresaId: empresaIdProp }) {
         </TabsContent>
 
         {/* Tab IA */}
-        <TabsContent value="ia">
-          <Card>
-            <CardHeader className="bg-purple-50 border-b">
-              <CardTitle className="text-base flex items-center gap-2">
-                <Sparkles className="w-5 h-5 text-purple-600" />Módulos de IA Ativos
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="p-6 space-y-4">
-              <ToggleRow configs={configs} chave="cc_ia_preditiva_vendas" categoria="Sistema" label="IA Preditiva de Vendas" desc="Previsão de demanda e churn de clientes" saving={saving} isFetching={isFetching} onToggle={handleToggle} getToggleValue={getToggleValue} accentColor="purple" disabled={!canLoad} />
-              <ToggleRow configs={configs} chave="cc_ia_conciliacao" categoria="Sistema" label="IA Conciliação Bancária" desc="Conciliação automática de extratos" saving={saving} isFetching={isFetching} onToggle={handleToggle} getToggleValue={getToggleValue} accentColor="purple" disabled={!canLoad} />
-              <ToggleRow configs={configs} chave="cc_ia_producao" categoria="Sistema" label="IA Produção" desc="Otimização de ordens de produção" saving={saving} isFetching={isFetching} onToggle={handleToggle} getToggleValue={getToggleValue} accentColor="purple" disabled={!canLoad} />
-              <ToggleRow configs={configs} chave="cc_ia_leitura_projetos" categoria="Sistema" label="IA Leitura de Projetos" desc="Análise automática de projetos de engenharia" saving={saving} isFetching={isFetching} onToggle={handleToggle} getToggleValue={getToggleValue} accentColor="purple" disabled={!canLoad} />
+        {canLoadIA && (
+          <TabsContent value="ia">
+            <Card>
+              <CardHeader className="bg-purple-50 border-b">
+                <CardTitle className="text-base flex items-center gap-2">
+                  <Sparkles className="w-5 h-5 text-purple-600" />Módulos de IA Ativos
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="p-6 space-y-4">
+                <ToggleRow configs={configs} chave="cc_ia_preditiva_vendas" categoria="Sistema" label="IA Preditiva de Vendas" desc="Previsão de demanda e churn de clientes" saving={saving} isFetching={isFetching} onToggle={handleToggle} getToggleValue={getToggleValue} accentColor="purple" disabled={!canLoad} />
+                <ToggleRow configs={configs} chave="cc_ia_conciliacao" categoria="Sistema" label="IA Conciliação Bancária" desc="Conciliação automática de extratos" saving={saving} isFetching={isFetching} onToggle={handleToggle} getToggleValue={getToggleValue} accentColor="purple" disabled={!canLoad} />
+                <ToggleRow configs={configs} chave="cc_ia_producao" categoria="Sistema" label="IA Produção" desc="Otimização de ordens de produção" saving={saving} isFetching={isFetching} onToggle={handleToggle} getToggleValue={getToggleValue} accentColor="purple" disabled={!canLoad} />
+                <ToggleRow configs={configs} chave="cc_ia_leitura_projetos" categoria="Sistema" label="IA Leitura de Projetos" desc="Análise automática de projetos de engenharia" saving={saving} isFetching={isFetching} onToggle={handleToggle} getToggleValue={getToggleValue} accentColor="purple" disabled={!canLoad} />
 
-              {Object.keys(modulosIA).length > 0 && (
-                <div className="mt-4 space-y-3">
-                  <p className="text-sm font-semibold text-slate-700">Configurações por Módulo (IAConfig)</p>
-                  {Object.entries(modulosIA).map(([modulo, cfgs]) => (
-                    <div key={modulo} className="p-4 border rounded-lg">
-                      <p className="font-semibold mb-2 text-sm">{modulo}</p>
-                      <div className="space-y-1">
-                        {cfgs.map((c) => (
-                          <div key={c.id} className="flex items-center justify-between text-sm p-2 bg-slate-50 rounded">
-                            <div>
-                              <p className="font-medium">{c.funcionalidade}</p>
-                              <p className="text-xs text-slate-600">Modelo: {c.modelo_base} | Limite: {c.limite_tokens} tokens</p>
+                {Object.keys(modulosIA).length > 0 && (
+                  <div className="mt-4 space-y-3">
+                    <p className="text-sm font-semibold text-slate-700">Configurações por Módulo (IAConfig)</p>
+                    {Object.entries(modulosIA).map(([modulo, cfgs]) => (
+                      <div key={modulo} className="p-4 border rounded-lg">
+                        <p className="font-semibold mb-2 text-sm">{modulo}</p>
+                        <div className="space-y-1">
+                          {cfgs.map((c) => (
+                            <div key={c.id} className="flex items-center justify-between text-sm p-2 bg-slate-50 rounded">
+                              <div>
+                                <p className="font-medium">{c.funcionalidade}</p>
+                                <p className="text-xs text-slate-600">Modelo: {c.modelo_base} | Limite: {c.limite_tokens} tokens</p>
+                              </div>
+                              <Badge className={c.ativo ? 'bg-green-600' : 'bg-slate-600'}>{c.ativo ? 'Ativo' : 'Inativo'}</Badge>
                             </div>
-                            <Badge className={c.ativo ? 'bg-green-600' : 'bg-slate-600'}>{c.ativo ? 'Ativo' : 'Inativo'}</Badge>
-                          </div>
-                        ))}
+                          ))}
+                        </div>
                       </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </CardContent>
-          </Card>
-        </TabsContent>
+                    ))}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+          </TabsContent>
+        )}
 
         {/* Tab Backup */}
         <TabsContent value="backup">

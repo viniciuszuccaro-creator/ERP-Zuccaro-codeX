@@ -12,7 +12,7 @@ import {consumerWindowPresentationRemainder,consumerWindowHunks,consumerWindowRe
 
 const read=file=>fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n');
 const hashes={
- 'src/components/sistema/ConfigCenter.jsx':'4d7873e5db4c0ad78acffb6bf42661d77f6d75c98b77aafed2cc9e23db4044e6',
+ 'src/components/sistema/ConfigCenter.jsx':'1f51b7cadb80bab8b1c01954abe54fcbdd086d23124503a6df1c6bbb5949acde',
  'src/components/administracao-sistema/configuracoes-gerais/IAPanel.jsx':'6fbf7e601792a4200599b7a87cc2f456a7abc49cc085ac9586c275f162358e57',
  'src/components/governanca/PainelGovernanca.jsx':'e97a5f5cd274f1ae5375bca6422b1bd23dbc4017844ece91c4155a6b34481353',
  'src/components/integracoes/TesteGoogleMaps.jsx':'f1724c7be971b0051efdf10330c155a827c28a4fd7eb3fb5afebecd1e3ceb0d6',
@@ -187,9 +187,9 @@ test('actual portal link handler validates captured URL again on click without c
 });
 const noop=()=>assert.fail('Unexpected side effect');
 const stubModule=new Proxy({}, {get:(_,name)=>name==='__esModule'?true:(props)=>React.createElement('synthetic-'+String(name).toLowerCase(),null,props?.children)});
-function componentHarness(file,context={},before=false,permission=()=>false){
+function componentHarness(file,context={},before=false,permission=()=>false,queryData=()=>[]){
  const queries=[],hooks={...React,useState:value=>[value,noop],useMemo:fn=>fn(),useEffect:noop};
- const dependencies={react:hooks,'@tanstack/react-query':{useQuery:options=>{queries.push(options);return {data:[],refetch:noop,isFetching:false};},useQueryClient:()=>({invalidateQueries:noop})},
+ const dependencies={react:hooks,'@tanstack/react-query':{useQuery:options=>{queries.push(options);return {data:queryData(options.queryKey),refetch:noop,isFetching:false};},useQueryClient:()=>({invalidateQueries:noop})},
   '@/api/base44Client':{base44:{}},'@/components/lib/useContextoVisual':{useContextoVisual:()=>context},
   '@/components/lib/usePermissions':()=>({hasPermission:permission,isAdmin:()=>false,user:{id:'synthetic-user'}}),
   '@/components/lib/UserContext':{useUser:()=>({user:null})},'@/components/ui/use-toast':{useToast:()=>({toast:noop})},
@@ -307,12 +307,16 @@ test('ConfigCenter scopes IA reads to the authorized actor, group and company', 
   contextoValido: true,
   contextoCanonico: { groupId: 'g', empresaId: 'e', scopeType: 'company' },
  };
- const restricted = componentHarness(file, context, false, (_module, section) => section === 'Configuracoes');
- restricted.component({});
+ const cachedIA = key => key[0] === 'configs-ia-geral'
+  ? [{ id: 'cached', modulo: 'Comercial', funcionalidade: 'Configuração anteriormente autorizada' }]
+  : [];
+ const restricted = componentHarness(file, context, false, (_module, section) => section === 'Configuracoes', cachedIA);
+ const restrictedTree = JSON.stringify(normalized(restricted.component({})));
+ assert.doesNotMatch(restrictedTree, /Configuração anteriormente autorizada|IA Preditiva de Vendas/);
  assert.deepEqual(restricted.queries.map(q => q.enabled), [true, false]);
 
- const allowed = componentHarness(file, context, false, () => true);
- allowed.component({});
+ const allowed = componentHarness(file, context, false, () => true, cachedIA);
+ assert.match(JSON.stringify(normalized(allowed.component({}))), /Configuração anteriormente autorizada/);
  assert.deepEqual(allowed.queries.map(q => q.enabled), [true, true]);
  assert.deepEqual(allowed.queries[1].queryKey, ['configs-ia-geral', 'e', 'g', 'synthetic-user', 'company']);
 
