@@ -241,47 +241,21 @@ function LayoutContent({ children, currentPageName }) {
           };
         }, [queryClient, sendScopedLayoutError]);
 
-        const prefetchForItem = (title) => {
-                        try {
-                          switch (title) {
-                            case 'Dashboard':
-                              queryClient.prefetchQuery({
-                                queryKey: ['dash', 'kpis', empresaAtual?.id, grupoAtual?.id, contexto],
-                                queryFn: () => filterInContext('AuditLog', {}, '-data_hora', 5),
-                              });
-                              queryClient.prefetchQuery({
-                                queryKey: ['dash', 'groupConsolidation', empresaAtual?.id, grupoAtual?.id, contexto],
-                                queryFn: async () => {
-                                  const res = await base44.functions.invoke('groupConsolidation', { filtros: {} });
-                                  return res?.data;
-                                }
-                              });
-                              break;
-                            case 'CRM - Relacionamento':
-                              queryClient.prefetchQuery({ queryKey: ['crm', 'clientes'], queryFn: () => filterInContext('Cliente', {}, '-updated_date', 10) });
-                              queryClient.prefetchQuery({ queryKey: ['crm', 'oportunidades'], queryFn: () => filterInContext('Oportunidade', {}, '-updated_date', 10) });
-                              break;
-                            case 'Comercial e Vendas':
-                              queryClient.prefetchQuery({ queryKey: ['comercial', 'pedidos'], queryFn: () => filterInContext('Pedido', {}, '-updated_date', 10) });
-                              break;
-                            case 'Estoque e Almoxarifado':
-                              queryClient.prefetchQuery({ queryKey: ['estoque', 'produtos'], queryFn: () => filterInContext('Produto', {}, '-updated_date', 10) });
-                              break;
-                            case 'Compras e Suprimentos':
-                              queryClient.prefetchQuery({ queryKey: ['compras', 'ocs'], queryFn: () => filterInContext('OrdemCompra', {}, '-updated_date', 10) });
-                              break;
-                            case 'Financeiro e Contábil':
-                              queryClient.prefetchQuery({ queryKey: ['fin', 'pagar'], queryFn: () => filterInContext('ContaPagar', {}, '-updated_date', 10) });
-                              queryClient.prefetchQuery({ queryKey: ['fin', 'receber'], queryFn: () => filterInContext('ContaReceber', {}, '-updated_date', 10) });
-                              break;
-                            case 'Expedição e Logística':
-                              queryClient.prefetchQuery({ queryKey: ['log', 'entregas'], queryFn: () => filterInContext('Entrega', {}, '-updated_date', 10) });
-                              break;
-                            default:
-                              break;
-                          }
-                        } catch (error) { reportLayoutFailure('Falha no prefetch do menu', error, { title }); }
-                        };
+        const prefetchDashboard = () => {
+          if (!user?.id || !grupoAtual?.id || !hasPermission('Dashboard', null, 'visualizar')) return;
+          const scopeKey = [empresaAtual?.id, grupoAtual.id, contexto, user.id];
+          void queryClient.prefetchQuery({
+            queryKey: ['dash', 'kpis', ...scopeKey],
+            queryFn: () => filterInContext('AuditLog', {}, '-data_hora', 5),
+          });
+          void queryClient.prefetchQuery({
+            queryKey: ['dash', 'groupConsolidation', ...scopeKey],
+            queryFn: async () => {
+              const res = await base44.functions.invoke('groupConsolidation', { filtros: {} });
+              return res?.data;
+            },
+          });
+        };
 
                         // pageToModule/moduleName já declarados acima (remoção da duplicata para evitar TDZ)
 
@@ -1375,8 +1349,8 @@ function LayoutContent({ children, currentPageName }) {
       canViewSystem={hasPermission('Sistema', null, 'ver')}
       onLogout={() => logout(true)}
       onPrefetch={(item) => {
-        prefetchForItem(item.title);
-        prefetchModule(item.title);
+        if (item.title === "Dashboard") prefetchDashboard();
+        else prefetchModule(item.title);
       }}
     >
       {children}

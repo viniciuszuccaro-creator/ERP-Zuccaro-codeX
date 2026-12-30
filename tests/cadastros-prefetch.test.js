@@ -13,10 +13,11 @@ test('prefetch skips Cadastros Gerais after an Empresa switch', async () => {
   const pending = [];
   const usePrefetchModuleData = vm.runInNewContext(source, {
     useCallback: fn => fn,
-    useContextoVisual: () => ({ empresaAtual: { id: empresaId } }),
+    useContextoVisual: () => ({ contextoValido: true, contextoCanonico: { groupId: 'grupo-cpa', empresaId, scopeType: 'empresa' } }),
+    usePermissions: () => ({ user: { id: 'actor' } }),
     useQueryClient: () => ({
       getQueryState: () => undefined,
-      prefetchQuery: ({ queryFn }) => pending.push(queryFn()),
+      prefetchQuery: ({ queryFn, queryKey }) => { assert.equal(queryKey.at(-2), 'actor'); pending.push(queryFn()); },
     }),
     base44: { functions: { invoke: async (method, params) => {
       requests.push({ method, ...params });
@@ -36,4 +37,5 @@ test('prefetch skips Cadastros Gerais after an Empresa switch', async () => {
   assert.equal(requests.length, 1);
   assert.equal(requests[0].entityName, 'Produto');
   assert.equal(requests[0].filter.empresa_id, '3Z');
+  assert.equal(requests[0].filter.group_id, 'grupo-cpa');
 });
