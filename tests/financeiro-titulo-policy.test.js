@@ -10,6 +10,7 @@ import {
   findDuplicateTitulo,
   pertenceAEmpresa,
   resumirConfiguracoesCobranca,
+  tituloCobrancaNoEscopo,
   tituloIdempotencyKey,
   tituloSettlementPermissionActions,
 } from '../src/components/lib/financeiroTituloPolicy.js';
@@ -175,4 +176,16 @@ test('tabela recebe apenas resumo das configurações autorizadas de cobrança',
     { empresa_id: 'a', ativo: true }, { empresa_id: 'b', ativo: false },
   ]);
   assert.deepEqual(resumirConfiguracoesCobranca(rows, null, 'a'), []);
+});
+
+test('ação de cobrança usa o título da lista atual e rejeita outra empresa ou grupo', () => {
+  const a = { id: 'a', empresa_id: 'um', group_id: 'grupo' };
+  const b = { id: 'b', empresa_id: 'dois', group_id: 'grupo' };
+  const c = { id: 'c', empresa_id: 'um', group_id: 'grupo', grupo_id: 'outro' };
+  const rows = [a, b, c];
+  assert.equal(tituloCobrancaNoEscopo(rows, 'a', 'grupo', 'um'), a);
+  assert.equal(tituloCobrancaNoEscopo(rows, 'b', 'grupo', null), b);
+  assert.equal(tituloCobrancaNoEscopo(rows, 'b', 'grupo', 'um'), null);
+  assert.equal(tituloCobrancaNoEscopo(rows, 'c', 'grupo', 'um'), null);
+  assert.equal(tituloCobrancaNoEscopo(rows, 'ausente', 'grupo', 'um'), null);
 });

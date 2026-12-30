@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import { base44 } from "@/api/base44Client";
 import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -9,6 +9,7 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/components/ui/use-toast";
 import { ImprimirBoleto } from "@/components/lib/ImprimirBoleto";
+import useCobrancaOperationVersion from "./useCobrancaOperationVersion";
 import GerarCobrancaModal from "./GerarCobrancaModal";
 import SimularPagamentoModal from "./SimularPagamentoModal";
 import GerarLinkPagamentoModal from "./GerarLinkPagamentoModal";
@@ -25,7 +26,7 @@ import TabelaReceber from "./contas-receber/TabelaReceber";
 import useEntityListSorted from "@/components/lib/useEntityListSorted";
 import useBackendPagination from "@/components/lib/useBackendPagination";
 import usePersistedSort from "@/components/lib/usePersistedSort";
-import { resumirConfiguracoesCobranca } from "@/components/lib/financeiroTituloPolicy";
+import { resumirConfiguracoesCobranca, tituloCobrancaNoEscopo } from "@/components/lib/financeiroTituloPolicy";
 import { isSafeHttpUrl } from "@/lib/utils";
 import {
   buildFinanceiroQueryScopeKey,
@@ -332,15 +333,36 @@ export default function ContasReceberTab({
     }
   });
 
+  const podeSimularWhatsApp = hasPermission('Financeiro', 'ContaReceber', 'enviar_cobranca_whatsapp')
+    || hasPermission('Financeiro', 'Contas a Receber', 'enviar_cobranca_whatsapp');
+  const limparAcaoCobranca = useCallback(() => {}, []);
+  const versaoCobranca = useCobrancaOperationVersion(
+    JSON.stringify([authUser?.id, groupId, empresaId, permissionsLoading, podeVisualizarReceber, podeSimularWhatsApp]),
+    limparAcaoCobranca,
+  );
+  const obterTituloCobranca = (id) => !permissionsLoading && authUser?.id && podeVisualizarReceber
+    ? tituloCobrancaNoEscopo(contasList, id, groupId, empresaId)
+    : null;
+  const notificarCobrancaIndisponivel = () => toast({ title: 'Cobrança indisponível no contexto atual.', variant: 'destructive' });
+
   const enviarWhatsAppMutation = useMutation({
-    mutationFn: async (contaId) => {
-      const conta = contasList.find(c => c.id === contaId);
-      await updateInContext('ContaReceber', contaId, {
+    mutationFn: async (/** @type {{id: string, versao: number}} */ { id, versao }) => {
+      const conta = obterTituloCobranca(id);
+      if (versao !== versaoCobranca.current || !empresaId || !conta || !podeSimularWhatsApp) {
+        throw new Error('Confira a empresa ativa e a permissão de simular o envio.');
+      }
+      await updateInContext('ContaReceber', conta.id, {
+        group_id: groupId,
+        empresa_id: empresaId,
         data_envio_cobranca: new Date().toISOString()
       });
-      return { sucesso: true };
     },
-    onSuccess: () => toast({ title: "✅ WhatsApp enviado (simulação)!" })
+    onSuccess: (_, { versao }) => {
+      if (versao === versaoCobranca.current) toast({ title: 'Envio de WhatsApp simulado.' });
+    },
+    onError: (_, { versao }) => {
+      if (versao === versaoCobranca.current) notificarCobrancaIndisponivel();
+    },
   });
 
   const filteredContas = contasList
@@ -573,14 +595,24 @@ export default function ContasReceberTab({
           setGerarLinkDialogOpen(true);
         }}
         onVerBoleto={(conta) => {
-          if (!isSafeUrl(conta?.boleto_url)) { toast({ title: 'URL do boleto invalida ou insegura', variant: 'destructive' }); return; }
-          window.open(conta.boleto_url, '_blank', 'noopener,noreferrer');
+          const atual = obterTituloCobranca(conta?.id);
+          const url = [atual?.url_boleto_pdf, atual?.boleto_url].find((value) => isSafeUrl(value));
+          if (!url) { notificarCobrancaIndisponivel(); return; }
+          window.open(url, '_blank', 'noopener,noreferrer');
         }}
-        onCopiarPix={(conta) => {
-          navigator.clipboard.writeText(conta.pix_copia_cola);
-          toast({ title: "📋 PIX copiado!" });
+        onCopiarPix={async (conta) => {
+          const pix = obterTituloCobranca(conta?.id)?.pix_copia_cola;
+          if (typeof pix !== 'string' || !pix.trim()) { notificarCobrancaIndisponivel(); return; }
+          const versao = versaoCobranca.current;
+          try {
+            await navigator.clipboard.writeText(pix);
+          } catch (error) {
+            if (versao === versaoCobranca.current) toast({ title: 'Não foi possível copiar o PIX.', variant: 'destructive' });
+            return;
+          }
+          if (versao === versaoCobranca.current) toast({ title: 'PIX copiado!' });
         }}
-        onEnviarWhatsApp={(conta) => enviarWhatsAppMutation.mutate(conta.id)}
+        onEnviarWhatsApp={(conta) => enviarWhatsAppMutation.mutate({ id: conta.id, versao: versaoCobranca.current })}
         onSimularPagamento={(conta) => {
           setContaParaSimulacao(conta);
           setSimularPagamentoDialogOpen(true);

@@ -15,6 +15,18 @@ export const consumerWindowHunks = {
     ['/** @param {{configuracao?: {integracao_maps?: {api_key?: string, ativa?: boolean}}, windowMode?: boolean}} props */\nexport default function TesteGoogleMaps', 'export default function TesteGoogleMaps'],
   ],
   'src/components/financeiro/contas-receber/TabelaReceber.jsx': [
+    [
+        "                )}\n                {(r.url_boleto_pdf || r.boleto_url) && (\n                  <Button variant=\"ghost\" size=\"sm\" onClick={() => onVerBoleto(r)} className=\"justify-start h-6 px-2 text-xs\">",
+        "                )}\n                {r.boleto_url && (\n                  <Button variant=\"ghost\" size=\"sm\" onClick={() => onVerBoleto(r)} className=\"justify-start h-6 px-2 text-xs\">"
+    ],
+    [
+        "                )}\n                {(r.url_boleto_pdf || r.boleto_url || r.pix_copia_cola) && (\n                  <Button data-permission=\"Financeiro.ContasReceber.enviar_cobranca_whatsapp\" variant=\"ghost\" size=\"sm\" onClick={() => onEnviarWhatsApp(r)} className=\"justify-start h-6 px-2 text-xs\">",
+        "                )}\n                {(r.boleto_url || r.pix_copia_cola) && (\n                  <Button data-permission=\"Financeiro.ContasReceber.enviar_cobranca_whatsapp\" variant=\"ghost\" size=\"sm\" onClick={() => onEnviarWhatsApp(r)} className=\"justify-start h-6 px-2 text-xs\">"
+    ],
+    [
+        "    }\n  ], [empresas, statusColors, configsCobranca, contasSelecionadas, onVerBoleto, onCopiarPix, onEnviarWhatsApp]);\n",
+        "    }\n  ], [empresas, statusColors, configsCobranca, contasSelecionadas]);\n"
+    ],
     ['  sortField = undefined,\n  sortDirection = undefined,\n  onSortChange = undefined', '  sortField,\n  sortDirection,\n  onSortChange'],
   ],
   'src/components/cadastros/openCadastroWindow.js': [

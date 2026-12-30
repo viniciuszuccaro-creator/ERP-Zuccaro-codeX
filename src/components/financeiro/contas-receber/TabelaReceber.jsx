@@ -101,7 +101,7 @@ export default function TabelaReceber({
                     </Button>
                   </>
                 )}
-                {r.boleto_url && (
+                {(r.url_boleto_pdf || r.boleto_url) && (
                   <Button variant="ghost" size="sm" onClick={() => onVerBoleto(r)} className="justify-start h-6 px-2 text-xs">
                     <FileText className="w-3 h-3 mr-1" /> Boleto
                   </Button>
@@ -111,7 +111,7 @@ export default function TabelaReceber({
                     <QrCode className="w-3 h-3 mr-1" /> PIX
                   </Button>
                 )}
-                {(r.boleto_url || r.pix_copia_cola) && (
+                {(r.url_boleto_pdf || r.boleto_url || r.pix_copia_cola) && (
                   <Button data-permission="Financeiro.ContasReceber.enviar_cobranca_whatsapp" variant="ghost" size="sm" onClick={() => onEnviarWhatsApp(r)} className="justify-start h-6 px-2 text-xs">
                     <MessageSquare className="w-3 h-3 mr-1" /> WhatsApp
                   </Button>
@@ -133,7 +133,7 @@ export default function TabelaReceber({
         );
       }
     }
-  ], [empresas, statusColors, configsCobranca, contasSelecionadas]);
+  ], [empresas, statusColors, configsCobranca, contasSelecionadas, onVerBoleto, onCopiarPix, onEnviarWhatsApp]);
 
   return (
     <Card className="border-0 shadow-md flex-1 overflow-hidden flex flex-col">

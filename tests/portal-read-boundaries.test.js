@@ -110,11 +110,51 @@ test('actual financial boleto callback blocks unsafe links before open', () => {
   }
   visit(tree); assert.ok(callback);
   const calls = [], errors = [];
-  const fn = new Function('isSafeUrl', 'window', 'toast', `return (${callback.getText(tree)});`)(safe, { open: (...args) => calls.push(args) }, value => errors.push(value));
-  fn({ boleto_url: 'data:text/html,synthetic' }); fn({});
+  const rows = new Map([
+    ['old', { boleto_url: 'data:text/html,synthetic' }],
+    ['canonical', { url_boleto_pdf: 'https://example.invalid/new.pdf', boleto_url: 'data:text/html,synthetic' }],
+    ['legacy', { url_boleto_pdf: 'data:text/html,synthetic', boleto_url: 'https://example.invalid/synthetic.pdf' }],
+  ]);
+  const fn = new Function('isSafeUrl', 'window', 'obterTituloCobranca', 'notificarCobrancaIndisponivel', `return (${callback.getText(tree)});`)(
+    safe, { open: (...args) => calls.push(args) }, id => rows.get(id), () => errors.push('blocked'));
+  fn({ id: 'old' }); fn({ id: 'missing', boleto_url: 'https://example.invalid/foreign.pdf' });
   assert.equal(errors.length, 2); assert.deepEqual(calls, []);
-  fn({ boleto_url: 'https://example.invalid/synthetic.pdf' });
-  assert.deepEqual(calls, [['https://example.invalid/synthetic.pdf', '_blank', 'noopener,noreferrer']]);
+  fn({ id: 'canonical' }); fn({ id: 'legacy' });
+  assert.deepEqual(calls, [
+    ['https://example.invalid/new.pdf', '_blank', 'noopener,noreferrer'],
+    ['https://example.invalid/synthetic.pdf', '_blank', 'noopener,noreferrer'],
+  ]);
+});
+test('actual financial PIX callback uses the current title and awaits the clipboard', async () => {
+  const tree = ts.createSourceFile('ContasReceberTab.jsx', read('src/components/financeiro/ContasReceberTab.jsx'), ts.ScriptTarget.Latest, true, ts.ScriptKind.JSX);
+  let callback;
+  function visit(node) {
+    if (ts.isJsxAttribute(node) && node.name.getText(tree) === 'onCopiarPix') callback = node.initializer.expression;
+    ts.forEachChild(node, visit);
+  }
+  visit(tree);
+  assert.ok(callback);
+  const mensagens = [], copias = [];
+  let clipboardBloqueado = true;
+  const fn = new Function('obterTituloCobranca', 'notificarCobrancaIndisponivel', 'versaoCobranca', 'navigator', 'toast',
+    `return (${callback.getText(tree)});`)(
+    (id) => id === 'autorizado' ? { pix_copia_cola: 'PIX-sintetico' } : null,
+    () => mensagens.push({ title: 'bloqueado' }),
+    { current: 0 },
+    { clipboard: { writeText: async (pix) => {
+      copias.push(pix);
+      if (clipboardBloqueado) throw new Error('clipboard indisponível');
+    } } },
+    (mensagem) => mensagens.push(mensagem),
+  );
+  await fn({ id: 'alheio', pix_copia_cola: 'dado-alheio' });
+  assert.deepEqual(copias, []);
+  await fn({ id: 'autorizado', pix_copia_cola: 'dado-antigo' });
+  assert.equal(mensagens.at(-1).variant, 'destructive');
+  clipboardBloqueado = false;
+  await fn({ id: 'autorizado' });
+  assert.equal(mensagens.at(-1).title, 'PIX copiado!');
+  assert.deepEqual(copias, ['PIX-sintetico', 'PIX-sintetico']);
 });
 test('document action surfaces guard actual URL fields without changing mutation commands', () => {
   const source = read(docs), boletos = read('src/components/portal/BoletosList.jsx');

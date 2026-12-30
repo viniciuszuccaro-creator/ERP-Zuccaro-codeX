@@ -289,3 +289,11 @@ export function resumirConfiguracoesCobranca(rows, groupId, empresaId) {
       && (empresaId || recordMatchesGroupScope(row, groupId)))
     .map((row) => ({ empresa_id: row.empresa_id, ativo: row.ativo === true }));
 }
+
+/** Seleciona o título atual antes de ler ou escrever artefatos de cobrança. */
+export function tituloCobrancaNoEscopo(titulos, id, groupId, empresaId) {
+  if (!groupId || typeof id !== 'string' || !id.trim()) return null;
+  const titulo = titulos.find((item) => item?.id === id);
+  if (!pertenceAEmpresa(titulo, groupId, empresaId || titulo?.empresa_id)) return null;
+  return empresaId || recordMatchesGroupScope(titulo, groupId) ? titulo : null;
+}
