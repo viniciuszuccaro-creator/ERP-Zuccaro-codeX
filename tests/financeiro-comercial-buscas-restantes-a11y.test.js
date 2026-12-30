@@ -37,15 +37,13 @@ test('Comercial: Revenda, TabelaPreço itens e Histórico com busca tipada', () 
   assert.match(hist, /placeholder="Buscar por código…"/);
 });
 
-test('Cadastros: TabelaPrecoCompleto + VisualizadorUniversal busca tipada', () => {
+test('Cadastros: busca de produtos rotulada e caminho legado aponta para o visualizador canônico', () => {
   const tabela = readFileSync('src/components/cadastros/TabelaPrecoFormCompleto.jsx', 'utf8');
-  const vis = readFileSync('src/components/cadastros/VisualizadorUniversalEntidade.jsx', 'utf8');
+  const legacy = readFileSync('src/components/cadastros/VisualizadorUniversalEntidade.jsx', 'utf8');
+  assert.ok(legacy.includes('export { default } from "./VisualizadorUniversalEntidadeV24"'));
   assert.match(tabela, /type="search"/);
   assert.match(tabela, /aria-label="Buscar produto para incluir na tabela de preço"/);
   assert.match(tabela, /placeholder="Digite para buscar…"/);
-  assert.match(vis, /type="search"/);
-  assert.match(vis, /aria-label=\{`Buscar \$\{TITULO\}`\}/);
-  assert.match(vis, /placeholder=\{`Buscar \$\{TITULO\}…`\}/);
 });
 
 test('SearchInputIsolado: type=search + aria-label padrão', () => {
