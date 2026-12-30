@@ -151,7 +151,7 @@ function AgendaContextual({ contexto, user }) {
       for (const evento of eventos) {
         if (!evento.lembrete || evento.status === 'Concluído' || evento.status === 'Cancelado') continue;
 
-        const dataEvento = parseAgendaEventDate(evento.data_inicio);
+        const dataEvento = new Date(evento.data_inicio);
         const tempoLembrete = evento.tempo_lembrete || 30;
         const dataLembrete = new Date(dataEvento.getTime() - tempoLembrete * 60000);
 
