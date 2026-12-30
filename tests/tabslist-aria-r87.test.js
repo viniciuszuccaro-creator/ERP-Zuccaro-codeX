@@ -1,5 +1,5 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execSync } from 'node:child_process';
@@ -38,7 +38,7 @@ describe('Recorte 87 — TabsList aria-label (lote restante)', () => {
     const bad = [];
     for (const f of files) {
       if (f.includes('VisualizadorUniversalEntidadeV24')) continue;
-      if (f.endsWith('/Relatorios.jsx') || f.endsWith('/Expedicao.jsx')) continue;
+      if (['Relatorios.jsx', 'Expedicao.jsx'].includes(basename(f))) continue;
       const source = ts.createSourceFile(f, readFileSync(f, 'utf8'), ts.ScriptTarget.Latest, true);
       function inspect(node) {
         if ((ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) &&
