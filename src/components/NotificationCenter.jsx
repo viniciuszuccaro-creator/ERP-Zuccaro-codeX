@@ -3,6 +3,9 @@ import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Bell, X, Check, AlertTriangle, Info, CheckCircle2, XCircle, Target } from "lucide-react";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
+import { useUser } from "@/components/lib/UserContext";
+import { isSafeHttpUrl } from "@/lib/utils";
+import { notificationFilter, visibleNotifications } from "./notificationScope";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -17,20 +20,22 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 export default function NotificationCenter() {
   const [open, setOpen] = useState(false);
   const queryClient = useQueryClient();
-  const { empresaAtual, estaNoGrupo } = useContextoVisual();
+  const { contextoCanonico, contextoValido } = useContextoVisual();
+  const { user, isLoading } = useUser();
+  const scope = contextoValido ? notificationFilter(contextoCanonico) : null;
+  const canRead = !isLoading && Boolean(scope && user?.id && user?.email);
 
-  const { data: notificacoes = [], refetch } = useQuery({
-    queryKey: ['notificacoes', empresaAtual?.id],
+  const { data: scopedNotifications = [], refetch } = useQuery({
+    queryKey: ['notificacoes', user?.id, user?.email, scope],
     queryFn: async () => {
-      const user = await base44.auth.me();
-      // Preferir filtro no servidor para respeitar multiempresa
-      const filtroSrv = (!estaNoGrupo && empresaAtual) ? { empresa_id: empresaAtual.id } : {};
-      const todas = await base44.entities.Notificacao.filter(filtroSrv, '-created_date', 100);
-      const visiveis = todas.filter(n => !n.arquivada && (!n.destinatario_email || n.destinatario_email === user.email));
-      return visiveis;
+      if (!canRead || !scope) return [];
+      const rows = await base44.entities.Notificacao.filter(scope, '-created_date', 100);
+      return visibleNotifications(rows, scope, user.email);
     },
-    refetchInterval: 30000, // Atualiza a cada 30 segundos
+    enabled: canRead,
+    refetchInterval: 30000,
   });
+  const notificacoes = canRead ? scopedNotifications : [];
 
   // Separar notificações
   const naoLidas = notificacoes.filter(n => !n.lida);
@@ -87,9 +92,14 @@ export default function NotificationCenter() {
     if (!notificacao.lida) {
       marcarComoLidaMutation.mutate(notificacao.id);
     }
-    if (notificacao.link_acao) {
-      window.location.href = notificacao.link_acao;
+    if (typeof notificacao.link_acao !== 'string' || !notificacao.link_acao.trim()) return;
+    let target;
+    try {
+      target = new URL(notificacao.link_acao, window.location.href).href;
+    } catch {
+      return;
     }
+    if (isSafeHttpUrl(target)) window.location.href = target;
   };
 
   return (

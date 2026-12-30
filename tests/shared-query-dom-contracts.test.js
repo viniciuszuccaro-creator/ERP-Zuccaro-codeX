@@ -1,3 +1,4 @@
+import {notificationScopeRemainder} from './helpers/notificationScopeRemainder.js';
 import test from 'node:test';
 import {runtimeProofSource} from './helpers/runtimeProofSource.js';
 import assert from 'node:assert/strict';
@@ -9,7 +10,7 @@ import {queryFilterPresentationRemainder,queryKeyMigrationCalls,queryKeyMigratio
 import {consumerWindowPresentationRemainder,consumerWindowRemainder} from './helpers/consumerWindowRemainder.js';
 
 const read=file=>runtimeProofSource(file);
-const filterRemainder=(file,source)=>queryKeyMigrationRemainder(file,queryFilterPresentationRemainder(file,source));
+const filterRemainder=(file,source)=>queryKeyMigrationRemainder(file,queryFilterPresentationRemainder(file,notificationScopeRemainder(file,source)));
 const options={target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext,jsx:ts.JsxEmit.React,removeComments:true};
 const hash=source=>crypto.createHash('sha256').update(ts.transpileModule(source,{compilerOptions:options}).outputText).digest('hex');
 function load(file,dependencies={},globals={}){
