@@ -1,7 +1,7 @@
 import test from 'node:test';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
-import { portalOrdersScope, selectPortalScopeRows } from '../src/components/portal/portalOrdersScope.js';
+import { portalOrdersScope, selectPortalScopeRows, selectPortalTracking } from '../src/components/portal/portalOrdersScope.js';
 
 const customer = { id: 'customer', group_id: 'group', empresa_id: 'company' };
 
@@ -76,4 +76,31 @@ test('Pedidos and tracking share the same scoped deliveries query', async () => 
   assert.deepEqual(keys[1], keys[2]);
   assert.notDeepEqual(keys[0], keys[1]);
   assert.deepEqual(calls, [[scope, '-data_previsao', 50], [scope, '-data_previsao', 50]]);
+});
+
+test('Rastrear selects the linked delivery within the Portal and removes selection when requested', () => {
+  const portal = fs.readFileSync('src/pages/PortalCliente.jsx', 'utf8');
+  const handler = portal.match(/const abrirRastreamento = (\(id\) => \{[\s\S]*?\n  \});/)[1];
+  const changes = [];
+  const open = new Function('searchParams', 'setSearchParams', `return (${handler});`)(
+    new URLSearchParams({ tab: 'meus-pedidos', entrega: 'old', filtro: 'existing' }),
+    params => changes.push(Object.fromEntries(params)),
+  );
+  open('delivery-one');
+  open(null);
+  assert.deepEqual(changes, [
+    { tab: 'rastreamento', entrega: 'delivery-one', filtro: 'existing' },
+    { tab: 'rastreamento', filtro: 'existing' },
+  ]);
+});
+
+test('a tracking URL can only select one of the deliveries already visible in scope', () => {
+  const deliveries = [
+    { id: 'active', status: 'Em Trânsito' },
+    { id: 'finished', status: 'Entregue' },
+    { id: 'cancelled', status: 'Cancelado' },
+  ];
+  assert.deepEqual(selectPortalTracking(deliveries, 'finished'), [deliveries[1]]);
+  assert.deepEqual(selectPortalTracking(deliveries, 'outside-scope'), []);
+  assert.deepEqual(selectPortalTracking(deliveries, null), [deliveries[0]]);
 });

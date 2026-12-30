@@ -152,6 +152,14 @@ export default function PortalCliente({ clienteId: propClienteId, adminMode = fa
   }
 
   const cliente = session.cliente;
+  const deliveryId = searchParams.get('entrega');
+  const abrirRastreamento = (id) => {
+    const params = new URLSearchParams(searchParams);
+    params.set('tab', 'rastreamento');
+    if (id) params.set('entrega', id);
+    else params.delete('entrega');
+    setSearchParams(params);
+  };
 
   return (
     <div className="w-full h-full overflow-auto p-4 space-y-4" data-portal-state="pronto" data-portal-shell="true">
@@ -162,6 +170,7 @@ export default function PortalCliente({ clienteId: propClienteId, adminMode = fa
         onValueChange={(next) => {
           const params = new URLSearchParams(searchParams);
           params.set('tab', next);
+          params.delete('entrega');
           setSearchParams(params, { replace: true });
         }}
         className="w-full space-y-4"
@@ -178,10 +187,10 @@ export default function PortalCliente({ clienteId: propClienteId, adminMode = fa
             <DashboardCliente clienteId={propClienteId} adminMode={adminMode} />
           </TabsContent>
           <TabsContent value="meus-pedidos" className="mt-0 w-full">
-            <PedidosCliente cliente={cliente} />
+            <PedidosCliente cliente={cliente} onTrackDelivery={abrirRastreamento} />
           </TabsContent>
           <TabsContent value="rastreamento" className="mt-0 w-full">
-            <RastreamentoRealtime cliente={cliente} />
+            <RastreamentoRealtime cliente={cliente} deliveryId={deliveryId} onClearDelivery={() => abrirRastreamento(null)} />
           </TabsContent>
           <TabsContent value="documentos-novos" className="mt-0 w-full">
             <DocumentosCliente />

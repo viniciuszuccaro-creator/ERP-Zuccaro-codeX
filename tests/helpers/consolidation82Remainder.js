@@ -163,7 +163,34 @@ const portalOrderEdits = {
   ]
 };
 
+const trackingNavigationEdits = [
+  [
+    "  const deliveryId = searchParams.get('entrega');\n  const abrirRastreamento = (id) => {\n    const params = new URLSearchParams(searchParams);\n    params.set('tab', 'rastreamento');\n    if (id) params.set('entrega', id);\n    else params.delete('entrega');\n    setSearchParams(params);\n  };\n",
+    ""
+  ],
+  [
+    "          params.delete('entrega');\n",
+    ""
+  ],
+  [
+    "            <PedidosCliente cliente={cliente} onTrackDelivery={abrirRastreamento} />\n",
+    "            <PedidosCliente cliente={cliente} />\n"
+  ],
+  [
+    "            <RastreamentoRealtime cliente={cliente} deliveryId={deliveryId} onClearDelivery={() => abrirRastreamento(null)} />\n",
+    "            <RastreamentoRealtime cliente={cliente} />\n"
+  ]
+];
+
 export function restorePortalOrdersSource(file, text) {
+ if (file === 'src/pages/PortalCliente.jsx' && text.includes('const abrirRastreamento')) {
+   const eol = text.includes('\r\n') ? '\r\n' : '\n';
+   for (const [after, before] of trackingNavigationEdits) {
+     const reviewed = after.replace(/\n/g, eol);
+     assert.equal(text.split(reviewed).length, 2, 'Exact Portal tracking navigation change');
+     text = text.replace(reviewed, () => before.replace(/\n/g, eol));
+   }
+ }
  const orderEdits = portalOrderEdits[file];
  if (orderEdits && (text.includes('const { pedidos, scope, pending, failed }') || text.includes('<AnalyticsPortalCliente cliente={cliente} />'))) {
    const eol = text.includes('\r\n') ? '\r\n' : '\n';

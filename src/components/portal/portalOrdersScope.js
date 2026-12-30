@@ -14,3 +14,10 @@ export function selectPortalScopeRows(rows, scope) {
   return rows.filter(row => row?.cliente_id === scope.cliente_id
     && row.group_id === scope.group_id && row.empresa_id === scope.empresa_id);
 }
+
+export function selectPortalTracking(deliveries, deliveryId) {
+  if (deliveryId) return deliveries.filter(delivery => delivery.id === deliveryId);
+  return deliveries.filter(delivery =>
+    !['Entregue', 'Cancelado', 'Aguardando Separação'].includes(delivery.status)
+  );
+}
