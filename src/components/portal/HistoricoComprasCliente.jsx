@@ -1,11 +1,9 @@
 import React from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { base44 } from '@/api/base44Client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Calendar, Package, TrendingUp, Award } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
-import { isPortalClienteIdentificado } from '@/components/lib/portalClientePolicy';
+import { usePortalOrders } from './usePortalOrders';
 
 /**
  * V21.5 - Histórico de Compras Inteligente
@@ -14,19 +12,8 @@ import { isPortalClienteIdentificado } from '@/components/lib/portalClientePolic
  * ✅ Sugestões personalizadas IA
  * ✅ Fidelidade e cashback
  */
-/** @param {{clienteId?: string}} props */
-export default function HistoricoComprasCliente({ clienteId }) {
-  const { data: cliente } = useQuery({
-    queryKey: ['cliente-historico', clienteId],
-    queryFn: () => isPortalClienteIdentificado(clienteId) ? base44.entities.Cliente.filter({ id: clienteId }).then(r => r[0]) : Promise.resolve(null),
-    enabled: isPortalClienteIdentificado(clienteId),
-  });
-
-  const { data: pedidos = [] } = useQuery({
-    queryKey: ['historico-pedidos', clienteId, cliente?.empresa_id, cliente?.group_id],
-    queryFn: () => isPortalClienteIdentificado(clienteId) ? base44.entities.Pedido.filter({ cliente_id: clienteId, empresa_id: cliente?.empresa_id || undefined, group_id: cliente?.group_id || undefined }, '-data_pedido', 100) : Promise.resolve([]),
-    enabled: isPortalClienteIdentificado(clienteId),
-  });
+export default function HistoricoComprasCliente({ cliente }) {
+  const { pedidos, scope, pending, failed } = usePortalOrders(cliente);
 
   // Produtos mais comprados
   const produtosFrequencia = {};
@@ -50,11 +37,13 @@ export default function HistoricoComprasCliente({ clienteId }) {
     .slice(0, 10);
 
   const dadosGrafico = topProdutos.map(p => ({
-    produto: p.descricao.substring(0, 20),
+    produto: String(p.descricao || 'Produto').substring(0, 20),
     quantidade: p.quantidade,
   }));
 
-  if (!isPortalClienteIdentificado(clienteId)) return <p role="status">Cliente do portal não identificado. Operações indisponíveis.</p>;
+  if (!scope) return <p role="status">O cliente vinculado precisa ter grupo e empresa identificados. Operações indisponíveis.</p>;
+  if (pending) return <p role="status">Carregando compras…</p>;
+  if (failed) return <p role="alert">Não foi possível carregar as compras deste cliente.</p>;
   return (
     <div className="space-y-6 w-full h-full">
       {/* KPIs de Fidelidade */}

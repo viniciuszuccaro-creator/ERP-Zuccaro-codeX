@@ -1,10 +1,8 @@
 import React from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { base44 } from '@/api/base44Client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, LineChart, Line } from 'recharts';
 import { TrendingUp, Package, DollarSign, Calendar } from 'lucide-react';
-import { isPortalClienteIdentificado } from '@/components/lib/portalClientePolicy';
+import { usePortalOrders } from './usePortalOrders';
 
 /**
  * V21.5 - Analytics Portal Cliente
@@ -14,13 +12,8 @@ import { isPortalClienteIdentificado } from '@/components/lib/portalClientePolic
  * ✅ Métricas de relacionamento
  * ✅ 100% Responsivo
  */
-/** @param {{clienteId?: string}} props */
-export default function AnalyticsPortalCliente({ clienteId }) {
-  const { data: pedidos = [] } = useQuery({
-    queryKey: ['analytics-pedidos', clienteId],
-    queryFn: () => isPortalClienteIdentificado(clienteId) ? base44.entities.Pedido.filter({ cliente_id: clienteId }, '-data_pedido', 100) : Promise.resolve([]),
-    enabled: isPortalClienteIdentificado(clienteId),
-  });
+export default function AnalyticsPortalCliente({ cliente }) {
+  const { pedidos, scope, pending, failed } = usePortalOrders(cliente);
 
   // Agregar pedidos por mês
   const pedidosPorMes = pedidos.reduce((acc, pedido) => {
@@ -59,7 +52,9 @@ export default function AnalyticsPortalCliente({ clienteId }) {
 
   const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4'];
 
-  if (!isPortalClienteIdentificado(clienteId)) return <p role="status">Cliente do portal não identificado. Operações indisponíveis.</p>;
+  if (!scope) return <p role="status">O cliente vinculado precisa ter grupo e empresa identificados. Operações indisponíveis.</p>;
+  if (pending) return <p role="status">Carregando compras…</p>;
+  if (failed) return <p role="alert">Não foi possível carregar as compras deste cliente.</p>;
   return (
     <div className="space-y-6 w-full h-full">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 w-full">

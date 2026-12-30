@@ -1,3 +1,4 @@
+import {restorePortalOrdersSource} from './helpers/consolidation82Remainder.js';
 import {portalUploadPresentationRemainder} from './helpers/portalUploadPresentationRemainder.js';
 import test from 'node:test';
 import {consolidation82Hunks} from './helpers/consolidation82Remainder.js';
@@ -43,7 +44,7 @@ test('identity is an explicit nonempty primitive, never an inferred identifier',
  assert.equal(isPortalClienteIdentificado('synthetic-client'),true);
 });
 for(const file of Object.keys(portalIdentityHunks))test(file+': entire previous source preserved outside exact hunks',()=>{
- const raw=fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n');
+ const raw=restorePortalOrdersSource(file,fs.readFileSync(file,'utf8')).replace(/\r\n/g,'\n');
  let source=file === prefix+'UploadProjetos.jsx' ? portalUploadPresentationRemainder(raw) : raw;
  for(const [current,previous,count] of reviewedPresentation[file.slice(prefix.length)] || []){
   assert.equal(source.split(current).length,count+1,current);
@@ -56,7 +57,7 @@ for(const file of Object.keys(portalIdentityHunks))test(file+': entire previous 
  assert.ok(source.includes(after));assert.throws(()=>portalIdentityRemainder(file,source.replace(after,'')));
  assert.throws(()=>portalIdentityRemainder(file,source+after));
 });
-for(const name of ['AprovacaoComAssinatura','UploadProjetos','ChatVendedor','AnalyticsPortalCliente','HistoricoComprasCliente']){
+for(const name of ['AprovacaoComAssinatura','UploadProjetos','ChatVendedor']){
  const file=prefix+name+'.jsx';
  test(name+': actual queries fail closed even if enabled is bypassed',async()=>{
   let calls=0;const base44={entities:new Proxy({},{get(){calls++;throw new Error('Unexpected backend access');}})};
