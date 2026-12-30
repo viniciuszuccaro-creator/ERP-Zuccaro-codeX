@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect, useRef } from 'react';
+import { useState, useCallback, useLayoutEffect, useRef } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { base44, isLocalOnlyMode, isHttpBackendMode } from '@/api/base44Client';
 import { toast } from 'sonner';
@@ -94,14 +94,18 @@ export function useToggleConfig(empresaId, grupoId, queryKey) {
   const [confirmedMap, setConfirmedMap] = useState({});
   const queryClient = useQueryClient();
   const pendingRef = useRef({});
-  const { hasPermission } = usePermissions();
+  const { hasPermission, user } = usePermissions();
+  const revisaoContexto = useRef(0);
 
   // Reset ao trocar empresa/grupo
-  useEffect(() => {
+  useLayoutEffect(() => {
+    revisaoContexto.current += 1;
+    setSaving({});
     setOptimisticMap({});
     setConfirmedMap({});
     pendingRef.current = {};
-  }, [empresaId, grupoId]);
+    return () => { revisaoContexto.current += 1; };
+  }, [empresaId, grupoId, user?.id]);
 
   const getScope = useCallback(() => {
     const scope = {};
@@ -193,6 +197,7 @@ export function useToggleConfig(empresaId, grupoId, queryKey) {
       return false;
     }
 
+    const revisao = revisaoContexto.current;
     const scope = getScope();
     if (!scope.empresa_id && !scope.group_id) {
       toast.error('Selecione um grupo ou empresa antes de alterar esta configuração.');
@@ -217,9 +222,11 @@ export function useToggleConfig(empresaId, grupoId, queryKey) {
         updated_date: record?.updated_date || new Date().toISOString(),
       };
 
-      setConfirmedMap(prev => ({ ...prev, [chave]: backendValue }));
+      if (revisaoContexto.current === revisao) {
+        setConfirmedMap(prev => ({ ...prev, [chave]: backendValue }));
+      }
 
-      if (queryKey) {
+      if (queryKey && revisaoContexto.current === revisao) {
         queryClient.setQueryData(queryKey, (old = []) => {
           const list = Array.isArray(old) ? old : [];
           const isSameScope = (item) => {
@@ -237,10 +244,9 @@ export function useToggleConfig(empresaId, grupoId, queryKey) {
       }
 
       try {
-        const me = await base44.auth.me();
         await base44.entities.AuditLog.create({
-          usuario: me?.full_name || me?.email || 'Usuario',
-          usuario_id: me?.id || null,
+          usuario: user?.full_name || user?.email || 'Usuario',
+          usuario_id: user?.id || null,
           acao: 'Toggle',
           modulo: categoria || 'Sistema',
           entidade: 'ConfiguracaoSistema',
@@ -258,23 +264,20 @@ export function useToggleConfig(empresaId, grupoId, queryKey) {
 
       return true;
     } catch (err) {
-      setOptimisticMap(prev => {
-        const next = { ...prev };
-        delete next[chave];
-        return next;
-      });
       toast.error('Erro ao salvar toggle: ' + String(err?.message || err));
       return false;
     } finally {
-      setOptimisticMap(prev => {
-        const next = { ...prev };
-        delete next[chave];
-        return next;
-      });
-      setSaving(prev => { const n = { ...prev }; delete n[chave]; return n; });
-      delete pendingRef.current[chave];
+      if (revisaoContexto.current === revisao) {
+        setOptimisticMap(prev => {
+          const next = { ...prev };
+          delete next[chave];
+          return next;
+        });
+        setSaving(prev => { const n = { ...prev }; delete n[chave]; return n; });
+        delete pendingRef.current[chave];
+      }
     }
-  }, [saving, getScope, queryClient, queryKey, persistToggle, hasPermission]);
+  }, [saving, getScope, queryClient, queryKey, persistToggle, hasPermission, user]);
 
   const getToggleValue = useCallback((configs, chave) => {
     // Prioridade 1: valor otimístico local (clique imediato)
