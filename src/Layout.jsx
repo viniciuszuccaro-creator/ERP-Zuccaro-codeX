@@ -19,6 +19,7 @@ import {
         Bot
       } from "lucide-react";
 import { base44 } from "@/api/base44Client";
+import { HTTP_CONTEXT_CHANGED } from "@/api/erpHttpSession";
 import { QueryClient, QueryClientProvider, useQueryClient } from "@tanstack/react-query";
 import usePermissions from "@/components/lib/usePermissions";
 import { UserProvider, useUser } from "@/components/lib/UserContext";
@@ -45,8 +46,8 @@ const reportLayoutFailure = (operation, error, context = {}) => {
   });
 };
 
-async function sendLayoutErrorAudit(payload) {
-  if (!await base44.auth.isAuthenticated()) return;
+async function sendLayoutErrorAudit(payload, isCurrent = () => true) {
+  if (!isCurrent() || !await base44.auth.isAuthenticated() || !isCurrent()) return;
   const response = await base44.functions.invoke('auditError', payload);
   const receipt = response?.data ?? response;
   if (receipt?.ok !== true || receipt.local === true) {
@@ -138,8 +139,30 @@ function LayoutContent({ children, currentPageName }) {
         const { logout } = useAuth();
         const { empresaAtual, filterInContext, grupoAtual, contexto } = useContextoVisual();
         const { hasPermission } = usePermissions();
-        const contextRef = React.useRef({ user, empresaAtual, grupoAtual, contexto, moduleName });
-        contextRef.current = { user, empresaAtual, grupoAtual, contexto, moduleName };
+        const contextRef = React.useRef({ user, empresaAtual, grupoAtual, contexto, moduleName, currentPageName });
+        contextRef.current = { user, empresaAtual, grupoAtual, contexto, moduleName, currentPageName };
+        const auditContextRevision = React.useRef(0);
+        React.useLayoutEffect(() => {
+          const invalidate = () => { auditContextRevision.current++; };
+          window.addEventListener(HTTP_CONTEXT_CHANGED, invalidate);
+          return () => {
+            invalidate();
+            window.removeEventListener(HTTP_CONTEXT_CHANGED, invalidate);
+          };
+        }, [user?.id, empresaAtual?.id, grupoAtual?.id, contexto]);
+
+        const sendScopedLayoutError = React.useCallback((payload) => {
+          const origin = contextRef.current;
+          const revision = auditContextRevision.current;
+          return sendLayoutErrorAudit({
+            ...payload,
+            module: origin.moduleName || 'Sistema',
+            page: origin.currentPageName,
+            empresa_id: origin.contexto === 'grupo' ? null : origin.empresaAtual?.id || null,
+            group_id: origin.grupoAtual?.id || null,
+          }, () => auditContextRevision.current === revision);
+        }, []);
+
 
 
         const [pesquisaOpen, setPesquisaOpen] = useState(false);
@@ -193,12 +216,8 @@ function LayoutContent({ children, currentPageName }) {
             if (error?.name === 'AbortError' || error?.code === 'ERR_CANCELED' || /aborted|abort|canceled|cancelled/i.test(message)) return;
             if (status === 429 || /rate limit/i.test(message)) return;
             try {
-              await sendLayoutErrorAudit({
-                module: moduleName || 'Sistema',
+              await sendScopedLayoutError({
                 message: source === 'query' ? 'Falha de consulta' : 'Falha de gravação',
-                page: currentPageName,
-                empresa_id: empresaAtual?.id || null,
-                group_id: grupoAtual?.id || null,
                 metadata: { source, ...(Number.isInteger(status) ? { status } : {}), ...(typeof reference === 'number' ? { reference: String(reference) } : {}) },
               });
             } catch (auditError) {
@@ -220,7 +239,7 @@ function LayoutContent({ children, currentPageName }) {
             queryUnsubscribe();
             mutationUnsubscribe();
           };
-        }, [queryClient, user?.id, empresaAtual?.id, grupoAtual?.id, moduleName, currentPageName]);
+        }, [queryClient, sendScopedLayoutError]);
 
         const prefetchForItem = (title) => {
                         try {
@@ -517,12 +536,8 @@ function LayoutContent({ children, currentPageName }) {
                                       if (status === 429 || /rate limit/i.test(String(msg))) { return; }
                             (async () => {
                               try {
-                                await sendLayoutErrorAudit({
-                                  module: moduleName || 'Sistema',
+                                await sendScopedLayoutError({
                                   message: 'Erro não tratado na interface',
-                                  page: currentPageName,
-                                  empresa_id: empresaAtual?.id || null,
-                                  group_id: grupoAtual?.id || null,
                                   metadata: { source: 'window-error', ...(Number.isInteger(status) ? { status } : {}) }
                                 });
                               } catch (auditError) { reportLayoutFailure('Falha ao auditar erro global', auditError); }
@@ -539,12 +554,8 @@ function LayoutContent({ children, currentPageName }) {
                                       if (status === 429 || /rate limit/i.test(String(msg))) { return; }
                             (async () => {
                               try {
-                                await sendLayoutErrorAudit({
-                                  module: moduleName || 'Sistema',
+                                await sendScopedLayoutError({
                                   message: 'Operação assíncrona rejeitada',
-                                  page: currentPageName,
-                                  empresa_id: empresaAtual?.id || null,
-                                  group_id: grupoAtual?.id || null,
                                   metadata: { source: 'unhandled-rejection', ...(Number.isInteger(status) ? { status } : {}) }
                                 });
                               } catch (auditError) { reportLayoutFailure('Falha ao auditar promise rejeitada', auditError); }
@@ -557,7 +568,7 @@ function LayoutContent({ children, currentPageName }) {
       window.removeEventListener('error', onError);
       window.removeEventListener('unhandledrejection', onUnhandled);
     };
-  }, []);
+  }, [sendScopedLayoutError]);
 
   useEffect(() => {
     if (!user) return;

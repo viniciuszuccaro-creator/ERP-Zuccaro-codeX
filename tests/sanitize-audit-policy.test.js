@@ -203,3 +203,23 @@ test('layout requires a persisted audit receipt and rejects the local simulation
   await assert.doesNotReject(send(payload));
   assert.deepEqual(calls, Array.from({ length: 3 }, () => ['auditError', payload]));
 });
+
+test('layout discards an audit event if its context changes during authentication', async () => {
+  const layout = await readFile(new URL('../src/Layout.jsx', import.meta.url), 'utf8');
+  const start = layout.indexOf('async function sendLayoutErrorAudit(');
+  const end = layout.indexOf('const navigationItems', start);
+  const build = new Function('base44', layout.slice(start, end) + '\nreturn sendLayoutErrorAudit;');
+  let resolveAuthentication;
+  let invocations = 0;
+  const auth = new Promise(resolve => { resolveAuthentication = resolve; });
+  const send = build({
+    auth: { isAuthenticated: () => auth },
+    functions: { invoke: async () => { invocations++; return { data: { ok: true } }; } },
+  });
+  let isCurrent = true;
+  const pending = send({ group_id: 'original' }, () => isCurrent);
+  isCurrent = false;
+  resolveAuthentication(true);
+  await pending;
+  assert.equal(invocations, 0);
+});
