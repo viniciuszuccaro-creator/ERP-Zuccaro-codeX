@@ -57,15 +57,28 @@ export default function FormularioEntrega({
   const queryClient = useQueryClient();
   const { toast: toastHook } = useToast();
   const { user: authUser } = useUser();
-  const { empresaAtual, grupoAtual, createInContext, updateInContext } = useContextoVisual();
-  const { hasPermission } = usePermissions();
+  const { empresaAtual, grupoAtual, contextoCanonico, contextoValido: contextoVisualValido, isLoading: carregandoContexto, createInContext, updateInContext } = useContextoVisual();
+  const { hasPermission, isLoading: carregandoPermissoes } = usePermissions();
 
-  const { groupId, empresaId, empresaPertence, contextoValido } = resolveEntregaContext({
+  const { groupId, empresaId, empresaPertence, contextoValido: destinoValido } = resolveEntregaContext({
     grupoAtual, empresaAtual, empresaSelecionadaId: formData.empresa_id, empresasDoGrupo, estaNoGrupo,
   });
+  const escopoAtual = JSON.stringify([authUser?.id, contextoCanonico.groupId, contextoCanonico.empresaId, contextoCanonico.scopeType]);
+  const contextoDisponivel = contextoVisualValido && !carregandoContexto && Boolean(authUser?.id);
+  const [escopoInicial, setEscopoInicial] = useState(() => contextoDisponivel ? escopoAtual : null);
+  if (escopoInicial === null && contextoDisponivel) {
+    setEscopoInicial(escopoAtual);
+  }
+  const origemValida = contextoDisponivel && escopoInicial === escopoAtual
+    && estaNoGrupo === (contextoCanonico.scopeType === 'grupo');
+  const registroCompativel = !isEditing || (
+    (!formData.empresa_id || formData.empresa_id === empresaId)
+    && (!formData.group_id || formData.group_id === groupId)
+  );
+  const contextoValido = origemValida && destinoValido && registroCompativel;
   const canCreateEntrega = hasPermission('Expedicao', 'Entrega', 'criar') || hasPermission('Expedicao', 'Entregas', 'criar');
   const canEditEntrega = hasPermission('Expedicao', 'Entrega', 'editar') || hasPermission('Expedicao', 'Entregas', 'editar');
-  const canSaveEntrega = isEditing ? canEditEntrega : canCreateEntrega;
+  const canSaveEntrega = !carregandoPermissoes && (isEditing ? canEditEntrega : canCreateEntrega);
 
   /** @param {{acao: string, sucesso?: boolean, motivo?: string|null, dadosAnteriores?: object|null, dadosNovos?: object|null, registroId?: string|null}} input */
   const auditEntrega = async ({ acao, sucesso = true, motivo = null, dadosAnteriores = null, dadosNovos = null, registroId = null }) => {
@@ -121,7 +134,7 @@ export default function FormularioEntrega({
   };
 
   const aplicarPrevisaoIA = async () => {
-    if (!previsaoIA?.data_prevista || !window.confirm('Aplicar a data prevista sugerida pela IA no formulario de entrega?')) return;
+    if (!contextoValido || !canSaveEntrega || !previsaoIA?.data_prevista || !window.confirm('Aplicar a data prevista sugerida pela IA no formulario de entrega?')) return;
     setFormData((previous) => ({ ...previous, data_previsao: String(previsaoIA.data_prevista) }));
     await auditEntrega({ acao: 'Entrega.previsao_ia.aplicar', dadosNovos: { data_previsao_aplicada: true } });
     sonnerToast.success('Data prevista aplicada após confirmação.');
@@ -142,6 +155,7 @@ export default function FormularioEntrega({
   const createMutation = useMutation({
     /** @param {EntregaFormData} data */
     mutationFn: async (data) => {
+      if (!contextoValido || !canSaveEntrega) throw new Error("Contexto ou permissão de entrega inválidos.");
       const stamped = stampPayload(data);
       if (isHttpExpedicaoMode) {
         return httpApiClient.expedicao.createEntrega(mapEntregaFormToHttpCreate(stamped));
@@ -161,6 +175,7 @@ export default function FormularioEntrega({
   const updateMutation = useMutation({
     /** @param {{id: string, data: EntregaFormData}} input */
     mutationFn: async ({ id, data }) => {
+      if (!contextoValido || !canSaveEntrega) throw new Error("Contexto ou permissão de entrega inválidos.");
       const stamped = stampPayload(data);
       if (isHttpExpedicaoMode) {
         return httpApiClient.expedicao.patchEntrega(id, {
@@ -215,6 +230,10 @@ export default function FormularioEntrega({
       await rejectAction(isEditing ? 'Entrega.editar.bloqueado' : 'Entrega.criar.bloqueado', 'permissao_negada', 'Seu perfil não pode salvar entregas.');
       return;
     }
+    if (isEditing && !formData.id) {
+      sonnerToast.error('Reabra a entrega para editar um registro válido.');
+      return;
+    }
     if (!formData.cliente_id) {
       await rejectAction('Entrega.salvar.bloqueado', 'cliente_obrigatorio', 'Selecione o cliente da entrega.');
       return;
@@ -248,6 +267,9 @@ export default function FormularioEntrega({
       sonnerToast.error('Erro ao buscar coordenadas.');
     }
   };
+
+  if (carregandoContexto || carregandoPermissoes) return <p role="status">Carregando contexto da entrega…</p>;
+  if (!origemValida || !registroCompativel) return <p role="status">Reabra a entrega no contexto ativo.</p>;
 
   return <EntregaFormSections
     formData={formData} setFormData={setFormData} clientes={clientes} pedidos={pedidos}

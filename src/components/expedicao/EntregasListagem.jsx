@@ -422,7 +422,7 @@ export default function EntregasListagem({ entregas, clientes, pedidos, empresas
                     <Button
                       variant="ghost"
                       size="icon"
-                      onClick={async () => { await auditListagem({ acao: 'Entrega.editar.abrir', detalhes: { entrega_id: e.id, numero_pedido: e.numero_pedido } }); openWindow(FormularioEntrega, { formData: e, windowMode: true, isEditing: true }, { title: `Editar ${e.numero_pedido}`, width: 1100, height: 650 }); }}
+                      onClick={async () => { await auditListagem({ acao: 'Entrega.editar.abrir', detalhes: { entrega_id: e.id, numero_pedido: e.numero_pedido } }); openWindow(FormularioEntrega, { formData: e, empresasDoGrupo, estaNoGrupo, windowMode: true, isEditing: true }, { title: `Editar ${e.numero_pedido}`, width: 1100, height: 650 }); }}
                       className="h-7 w-7"
                       data-permission="Expedicao.Entrega.editar" data-context-required="true" data-sensitive="true"
                       data-action="Entrega.editar"
@@ -560,7 +560,7 @@ export default function EntregasListagem({ entregas, clientes, pedidos, empresas
                           <Button
                             variant="ghost"
                             size="icon"
-                            onClick={() => openWindow(FormularioEntrega, { formData: entrega, windowMode: true, isEditing: true }, { title: `Editar ${entrega.numero_pedido}`, width: 1100, height: 650 })}
+                            onClick={() => openWindow(FormularioEntrega, { formData: entrega, empresasDoGrupo, estaNoGrupo, windowMode: true, isEditing: true }, { title: `Editar ${entrega.numero_pedido}`, width: 1100, height: 650 })}
                             className="h-7 w-7"
                             data-action="Entrega.editar"
                             data-permission="Expedicao.Entrega.editar"
