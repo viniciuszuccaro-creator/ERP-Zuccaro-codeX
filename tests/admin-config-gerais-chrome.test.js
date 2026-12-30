@@ -20,6 +20,7 @@ test('ParametrosGeraisPanel e ToggleConfigGlobal renderizam em Chrome real', asy
     import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
     import { UserProvider } from '@/components/lib/UserContext';
     import ParametrosGeraisPanel from '@/components/administracao-sistema/configuracoes-gerais/ParametrosGeraisPanel';
+    import { Switch } from '@/components/ui/switch';
     import ToggleConfigGlobal from '@/components/sistema/ToggleConfigGlobal';
 
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, enabled: false } } });
@@ -29,6 +30,7 @@ test('ParametrosGeraisPanel e ToggleConfigGlobal renderizam em Chrome real', asy
         <UserProvider>
           <div className="p-4 space-y-6">
             <ParametrosGeraisPanel />
+            <Switch id="switch-sem-valor" aria-label="Configuração sem valor" />
             <ToggleConfigGlobal configKey="teste_chrome" label="Toggle Isolado Chrome" description="Descrição teste" defaultValue={true} />
           </div>
         </UserProvider>
@@ -69,6 +71,8 @@ test('ParametrosGeraisPanel e ToggleConfigGlobal renderizam em Chrome real', asy
     assert.match(stdout, /Configurações Globais do Sistema/);
     assert.match(stdout, /Segurança &amp; RBAC/);
     assert.match(stdout, /Toggle Isolado Chrome/);
+    const unsetSwitch = stdout.match(/<button[^>]*id="switch-sem-valor"[^>]*>/)?.[0];
+    assert.match(unsetSwitch ?? '', /aria-checked="false"/);
   } finally {
     server.closeAllConnections?.();
     server.close();
