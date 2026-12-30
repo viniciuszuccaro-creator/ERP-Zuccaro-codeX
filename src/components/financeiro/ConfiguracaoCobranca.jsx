@@ -1,5 +1,9 @@
-import React, { useState } from "react";
-import { base44 } from "@/api/base44Client";
+import React from "react";
+import { useContextoVisual } from "@/components/lib/useContextoVisual";
+import { useUser } from "@/components/lib/UserContext";
+import usePermissions from "@/components/lib/usePermissions";
+import useIntegrationConfigScope from "@/components/cadastros/hooks/useIntegrationConfigScope";
+import { pertenceAEmpresa } from "@/components/lib/financeiroTituloPolicy";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -12,83 +16,116 @@ import { useToast } from "@/components/ui/use-toast";
 import { CreditCard, DollarSign, Building2, CheckCircle, AlertCircle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 
-/**
- * Configuração de Cobrança (Boletos/PIX) por Empresa
- */
-export default function ConfiguracaoCobranca({ empresas, windowMode = false }) {
+const configPadrao = {
+  ativo: false,
+  provedor_cobranca: "Nenhum",
+  api_url: "",
+  api_key: "",
+  api_token: "",
+  client_id: "",
+  client_secret: "",
+  conta_id: "",
+  habilitar_boleto: true,
+  habilitar_pix: true,
+  habilitar_cartao: false,
+  dias_vencimento_padrao: 3,
+  multa_pos_vencimento_percent: 2,
+  juros_ao_dia_percent: 0.033,
+  desconto_antecipacao_percent: 0,
+  mensagem_padrao_boleto: "Não receber após o vencimento. Sujeito a multa e juros.",
+  mensagem_padrao_pix: "PIX válido por 24h",
+  pix_chave: "",
+  pix_tipo: "CNPJ",
+  enviar_email_automatico: true,
+  enviar_whatsapp_automatico: false,
+  modo_simulacao: true,
+  webhook_url: "",
+  webhook_token: ""
+};
+
+export default function ConfiguracaoCobranca({ empresas = [], windowMode = false }) {
+  const contexto = useContextoVisual();
+  const { user } = useUser();
+  const { groupId, empresaId } = contexto.contextoCanonico;
+  const key = JSON.stringify([user?.id, groupId, empresaId]);
+  return <CobrancaEmpresaAtiva key={key} {...{ contexto, empresas, windowMode, actorId: user?.id }} />;
+}
+
+function CobrancaEmpresaAtiva({ contexto, empresas, windowMode, actorId }) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
+  const { filterInContext, createInContext, updateInContext, empresaAtual } = contexto;
+  const { groupId, empresaId, canUseScope } = useIntegrationConfigScope(null);
+  const { canCreate, canEdit, hasPermission, isLoading: permissoesCarregando } = usePermissions();
 
   const [empresaSelecionada, setEmpresaSelecionada] = React.useState(null);
-  const [config, setConfig] = React.useState({
-    ativo: false,
-    provedor_cobranca: "Nenhum",
-    api_url: "",
-    api_key: "",
-    api_token: "",
-    client_id: "",
-    client_secret: "",
-    conta_id: "",
-    habilitar_boleto: true,
-    habilitar_pix: true,
-    habilitar_cartao: false,
-    dias_vencimento_padrao: 3,
-    multa_pos_vencimento_percent: 2,
-    juros_ao_dia_percent: 0.033,
-    desconto_antecipacao_percent: 0,
-    mensagem_padrao_boleto: "Não receber após o vencimento. Sujeito a multa e juros.",
-    mensagem_padrao_pix: "PIX válido por 24h",
-    pix_chave: "",
-    pix_tipo: "CNPJ",
-    enviar_email_automatico: true,
-    enviar_whatsapp_automatico: false,
-    modo_simulacao: true,
-    webhook_url: "",
-    webhook_token: ""
-  });
+  const [config, setConfig] = React.useState(configPadrao);
+  const empresa = empresas.find((item) => item?.id === empresaId) || empresaAtual;
+  const empresaNoEscopo = empresa?.id === empresaId
+    && pertenceAEmpresa({ ...empresa, empresa_id: empresa?.id }, groupId, empresaId);
+  const empresasDisponiveis = empresaNoEscopo ? [empresa] : [];
+  const podeCriar = canCreate("Sistema", "ConfiguracaoCobrancaEmpresa");
+  const podeEditar = canEdit("Sistema", "ConfiguracaoCobrancaEmpresa");
+  const podeLer = hasPermission("Sistema", "ConfiguracaoCobrancaEmpresa", "visualizar") || podeCriar || podeEditar;
+  const podeConsultar = !permissoesCarregando && podeLer && empresaNoEscopo && canUseScope();
 
-  const { data: configsExistentes = [] } = useQuery({
-    queryKey: ['configs-cobranca'],
-    queryFn: () => base44.entities.ConfiguracaoCobrancaEmpresa.list(),
+  const consulta = useQuery({
+    queryKey: ['configs-cobranca', 'edicao', actorId, groupId, empresaId],
+    queryFn: async () => {
+      const rows = await filterInContext('ConfiguracaoCobrancaEmpresa', { empresa_id: empresaId }, '-created_date');
+      return rows.find((row) => pertenceAEmpresa(row, groupId, empresaId)) || null;
+    },
+    enabled: podeConsultar,
   });
+  const existente = consulta.data;
+  const podeSalvar = podeConsultar && consulta.isSuccess && empresaSelecionada?.id === empresaId
+    && (existente ? podeEditar && Boolean(existente.id) : podeCriar);
 
   const salvarMutation = useMutation({
     mutationFn: async () => {
+      if (!podeSalvar || !canUseScope()) throw new Error("Confira a empresa ativa e a permissão de configuração.");
       const dadosConfig = {
-        group_id: empresaSelecionada.grupo_id,
-        empresa_id: empresaSelecionada.id,
-        empresa_nome: empresaSelecionada.nome_fantasia || empresaSelecionada.razao_social,
         ...config,
+        group_id: groupId,
+        grupo_id: groupId,
+        empresa_id: empresaId,
+        empresa_nome: empresa.nome_fantasia || empresa.razao_social,
         status_conexao: config.ativo ? "configurado" : "nao_configurado"
       };
-
-      const existente = configsExistentes.find(c => c.empresa_id === empresaSelecionada.id);
-
-      if (existente) {
-        return await base44.entities.ConfiguracaoCobrancaEmpresa.update(existente.id, dadosConfig);
-      } else {
-        return await base44.entities.ConfiguracaoCobrancaEmpresa.create(dadosConfig);
-      }
+      return existente
+        ? updateInContext("ConfiguracaoCobrancaEmpresa", existente.id, dadosConfig)
+        : createInContext("ConfiguracaoCobrancaEmpresa", dadosConfig);
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['configs-cobranca'] });
-      toast({ title: "✅ Configuração de cobrança salva!" });
+      if (canUseScope()) toast({ title: "Configuração de cobrança salva." });
+    },
+    onError: () => {
+      if (canUseScope()) toast({ title: "Não foi possível salvar a configuração de cobrança.", variant: 'destructive' });
     },
   });
 
-  const carregarConfig = (empresa) => {
-    setEmpresaSelecionada(empresa);
-    const existente = configsExistentes.find(c => c.empresa_id === empresa.id);
-    if (existente) {
-      setConfig(existente);
-    } else {
-      setConfig({
-        ...config,
-        pix_chave: empresa.cnpj,
-        pix_tipo: "CNPJ"
-      });
-    }
+  const carregarConfig = (selecionada) => {
+    if (!podeConsultar || !consulta.isSuccess || selecionada.id !== empresaId || !canUseScope()) return;
+    setEmpresaSelecionada(selecionada);
+    const valoresExistentes = Object.fromEntries(
+      Object.keys(configPadrao)
+        .filter((campo) => existente?.[campo] != null)
+        .map((campo) => [campo, existente[campo]]),
+    );
+    setConfig({
+      ...configPadrao,
+      pix_chave: selecionada.cnpj || "",
+      ...valoresExistentes,
+    });
   };
+
+  if (!podeConsultar) {
+    return <p role="status">Selecione uma empresa autorizada para acessar a configuração de cobrança.</p>;
+  }
+  if (!consulta.isSuccess) {
+    return <p role="status">{consulta.isError ? "Não foi possível carregar a configuração de cobrança." : "Carregando configuração de cobrança…"}</p>;
+  }
 
   return (
     <div className={windowMode ? "w-full h-full flex flex-col overflow-auto" : "space-y-6"}>
@@ -100,9 +137,8 @@ export default function ConfiguracaoCobranca({ empresas, windowMode = false }) {
         </CardHeader>
         <CardContent className="p-6">
           <div className="grid gap-3">
-            {empresas.map(empresa => {
-              const config = configsExistentes.find(c => c.empresa_id === empresa.id);
-              const estaConfigurada = config && config.ativo;
+            {empresasDisponiveis.map(empresa => {
+              const estaConfigurada = existente?.ativo;
 
               return (
                 <Card
@@ -114,7 +150,15 @@ export default function ConfiguracaoCobranca({ empresas, windowMode = false }) {
                         ? 'border-2 border-green-300 hover:border-green-500'
                         : 'border hover:border-slate-300'
                   }`}
+                  role="button"
+                  tabIndex={0}
+                  aria-pressed={empresaSelecionada?.id === empresa.id}
                   onClick={() => carregarConfig(empresa)}
+                  onKeyDown={(event) => {
+                    if (event.key !== "Enter" && event.key !== " ") return;
+                    event.preventDefault();
+                    carregarConfig(empresa);
+                  }}
                 >
                   <CardContent className="p-4">
                     <div className="flex justify-between items-start">
@@ -413,7 +457,7 @@ export default function ConfiguracaoCobranca({ empresas, windowMode = false }) {
           <div className="flex justify-end">
             <Button
               type="submit"
-              disabled={salvarMutation.isPending}
+              disabled={!podeSalvar || salvarMutation.isPending}
               className="bg-blue-600 hover:bg-blue-700"
             >
               {salvarMutation.isPending ? 'Salvando...' : 'Salvar Configuração'}
