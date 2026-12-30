@@ -31,7 +31,7 @@ const CampanhasLista = React.lazy(() => import("@/components/crm/CampanhasLista"
 
 export default function CRMPage() {
   const { hasPermission, isLoading: loadingPermissions } = usePermissions();
-  const { filtrarPorContexto, getFiltroContexto, empresaAtual, estaNoGrupo, updateInContext } = useContextoVisual();
+  const { filtrarPorContexto, getFiltroContexto, empresaAtual, estaNoGrupo, updateInContext, contextoCanonico } = useContextoVisual();
   const bloqueadoSemEmpresa = !estaNoGrupo && !empresaAtual;
   const { openWindow } = useWindow();
   const { user } = useUser();
@@ -47,8 +47,8 @@ export default function CRMPage() {
     }
   };
 
-  const groupId = empresaAtual?.group_id || empresaAtual?.grupo_id || null;
-  const scopeKey = [groupId, empresaAtual?.id, estaNoGrupo ? 'grupo' : 'empresa'];
+  const groupId = contextoCanonico?.groupId || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
+  const scopeKey = [groupId, empresaAtual?.id, estaNoGrupo ? 'grupo' : 'empresa', user?.id];
 
   const { data: oportunidades = [] } = useQuery({
     queryKey: ['oportunidades', ...scopeKey],
@@ -219,7 +219,7 @@ export default function CRMPage() {
       windowTitle: '⚠️ IA Churn',
       width: 1400,
       height: 800,
-      props: { clientes, windowMode: true }
+      props: { clientes, windowMode: true, origem: JSON.stringify([user?.id, contextoCanonico?.groupId, contextoCanonico?.empresaId, contextoCanonico?.scopeType]) }
     },
   ];
 
@@ -270,7 +270,7 @@ export default function CRMPage() {
           title: module.windowTitle,
           width: module.width,
           height: module.height,
-          uniqueKey: `crm-${module.title.toLowerCase().replace(/\s/g, '-')}`
+          uniqueKey: `crm-${module.title.toLowerCase().replace(/\s/g, '-')}${module.props?.origem ? `-${module.props.origem}` : ''}`
         }
       );
     });
