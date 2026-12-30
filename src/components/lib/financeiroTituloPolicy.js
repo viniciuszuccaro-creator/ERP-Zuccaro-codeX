@@ -260,3 +260,10 @@ export const assertTituloOnDelete = (record = {}) => {
     throw error;
   }
 };
+
+export function pertenceAEmpresa(record, groupId, empresaId) {
+  return Boolean(empresaId && record?.empresa_id === empresaId
+    && (!record.group_id || record.group_id === groupId)
+    && (!record.grupo_id || record.grupo_id === groupId)
+    && (!record.grupo_empresarial_id || record.grupo_empresarial_id === groupId));
+}

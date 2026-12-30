@@ -13,6 +13,7 @@ import GeradorLinkPagamento from "./GeradorLinkPagamento";
 import useContextoVisual from "@/components/lib/useContextoVisual";
 import { useUser } from "@/components/lib/UserContext";
 import usePermissions from "@/components/lib/usePermissions";
+import { pertenceAEmpresa } from "@/components/lib/financeiroTituloPolicy";
 import { persistOperationalAudit } from "@/components/lib/uiAudit";
 
 const sanitizeText = (value) => String(value || "")
@@ -39,13 +40,6 @@ export default function GerarCobrancaModal({ isOpen, onClose, contaReceber }) {
   if (!isOpen) return null;
 
   return <CobrancaNoContexto key={scopeKey} {...{ onClose, contaReceber, contexto, actorId: user?.id }} />;
-}
-
-function pertenceAEmpresa(record, groupId, empresaId) {
-  return Boolean(empresaId && record?.empresa_id === empresaId
-    && (!record.group_id || record.group_id === groupId)
-    && (!record.grupo_id || record.grupo_id === groupId)
-    && (!record.grupo_empresarial_id || record.grupo_empresarial_id === groupId));
 }
 
 function CobrancaNoContexto({ onClose, contaReceber, contexto, actorId }) {
