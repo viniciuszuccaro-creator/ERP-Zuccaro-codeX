@@ -22,11 +22,15 @@ export default function UsuariosTab({ usuarios = [], perfis = [], empresas = [] 
   const podeEditarUsuarios = !permissionsLoading && hasPermission("Sistema", "Controle de Acesso", "editar");
   const qc = useQueryClient();
   const [search, setSearch] = useState("");
+  const [convidando, setConvidando] = useState(false);
+  const convitePendente = React.useRef(false);
+  const revisaoConvite = React.useRef(0);
   const [selecaoUsuario, setSelecaoUsuario] = useState(null);
   const [roleFilter, setRoleFilter] = useState("todos");
   const { scopeType: contexto, groupId: grupoAtivoId, empresaId } = contextoCanonico;
   const contextoValido = contextoVisualValido && !carregandoContexto && !permissionsLoading && Boolean(user?.id);
   const scopeKey = JSON.stringify([user?.id, contexto, grupoAtivoId, empresaId]);
+  React.useLayoutEffect(() => () => { revisaoConvite.current += 1; }, [scopeKey, podeConvidar]);
   if (selecaoUsuario && selecaoUsuario.scopeKey !== scopeKey) setSelecaoUsuario(null);
   const sanitizeEmail = (value) => String(value || "")
     .replace(/[<>"'`;\\]/g, "")
@@ -68,6 +72,7 @@ export default function UsuariosTab({ usuarios = [], perfis = [], empresas = [] 
     : null;
 
   const handleInvite = async () => {
+    if (convitePendente.current) return;
     if (!podeConvidar) {
       toast.error("Sem permissão para convidar usuário.");
       await auditarUsuario({
@@ -103,23 +108,36 @@ export default function UsuariosTab({ usuarios = [], perfis = [], empresas = [] 
       return;
     }
 
+    const revisao = revisaoConvite.current;
+    const empresaIdConvite = contexto === "grupo" ? null : empresaId;
+    convitePendente.current = true;
+    setConvidando(true);
     try {
-      await base44.functions.invoke("adminInviteUser", {
+      const response = await base44.functions.invoke("adminInviteUser", {
         email,
         role: "user",
         group_id: grupoAtivoId,
-        empresa_id: contexto === "grupo" ? null : empresaAtual?.id || null,
+        empresa_id: empresaIdConvite,
       });
-      toast.success("Convite enviado com sucesso.");
-      qc.invalidateQueries({ queryKey: ["usuarios", scopeKey] });
+      const resultado = response?.data ?? response;
+      if (resultado?.ok !== true || resultado.group_id !== grupoAtivoId
+        || (resultado.empresa_id ?? null) !== empresaIdConvite) {
+        throw new Error("Convite sem confirmação para o contexto solicitado.");
+      }
+      void qc.invalidateQueries({ queryKey: ["usuarios", scopeKey] });
+      if (revisaoConvite.current === revisao) toast.success("Convite enviado com sucesso.");
     } catch (e) {
+      if (revisaoConvite.current !== revisao) return;
       await auditarUsuario({
         acao: "Falha no convite",
         descricao: "Falha ao convidar usuário pelo fluxo protegido.",
         dadosNovos: dadosContextoConvite({ erro_tipo: e?.name || "Error" }),
         sucesso: false
       });
-      toast.error("Não foi possível enviar o convite.");
+      if (revisaoConvite.current === revisao) toast.error("Não foi possível confirmar o convite.");
+    } finally {
+      convitePendente.current = false;
+      setConvidando(false);
     }
   };
 
@@ -167,7 +185,7 @@ export default function UsuariosTab({ usuarios = [], perfis = [], empresas = [] 
           </Select>
         </div>
         {podeConvidar && (
-          <Button onClick={handleInvite} disabled={!contextoValido || !podeConvidar} className="min-h-11 bg-blue-600 hover:bg-blue-700" data-action="RBAC.Usuario.convidar" data-permission="Sistema.Controle de Acesso.criar" data-context-required="group-or-company" data-sensitive="true">
+          <Button onClick={handleInvite} disabled={!contextoValido || !podeConvidar || convidando} aria-busy={convidando || undefined} className="min-h-11 bg-blue-600 hover:bg-blue-700" data-action="RBAC.Usuario.convidar" data-permission="Sistema.Controle de Acesso.criar" data-context-required="group-or-company" data-sensitive="true">
             <UserCog className="w-4 h-4 mr-2" />Convidar Usuário
           </Button>
         )}

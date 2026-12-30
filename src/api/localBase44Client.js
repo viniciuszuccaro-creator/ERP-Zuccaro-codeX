@@ -2678,7 +2678,8 @@ const functions = {
         }
 
         const groupId = String(payload.group_id || payload.grupo_id || getCurrentGroupId() || '').trim();
-        const empresaId = String(payload.empresa_id || getCurrentEmpresaId() || '').trim() || null;
+        const empresaSolicitada = Object.hasOwn(payload, 'empresa_id') ? payload.empresa_id : getCurrentEmpresaId();
+        const empresaId = String(empresaSolicitada ?? '').trim() || null;
         const guard = runLocalEntityGuard({
           module: 'Sistema',
           section: 'Controle de Acesso',

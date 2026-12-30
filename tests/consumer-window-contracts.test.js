@@ -517,3 +517,34 @@ test('late access mutations invalidate the originating company without altering 
   ['usuarios', 'empresa-origem'],
  ]);
 });
+
+test('invitation requires backend confirmation for its original company and suppresses stale feedback', async () => {
+ const source = read('src/components/administracao-sistema/gestao-acessos/UsuariosTab.jsx');
+ const start = source.indexOf('  const handleInvite =');
+ const end = source.indexOf('  const filtered =', start);
+ assert.ok(start >= 0 && end > start);
+ const build = new Function('convitePendente', 'podeConvidar', 'contextoValido',
+  'toast', 'auditarUsuario', 'dadosContextoConvite', 'prompt', 'sanitizeEmail',
+  'isValidEmail', 'revisaoConvite', 'contexto', 'empresaId', 'setConvidando', 'base44',
+  'grupoAtivoId', 'qc', 'scopeKey', source.slice(start, end) + '\nreturn handleInvite;');
+ const calls = [];
+ const inflight = { current: false };
+ const revision = { current: 0 };
+ const run = (invoke) => build(inflight, true, true,
+  { success: () => calls.push('success'), error: () => calls.push('error') },
+  async () => calls.push('audit'), x => x, () => 'fixture@example.test', x => x,
+  () => true, revision, 'empresa', 'e', () => {}, { functions: { invoke } }, 'g',
+  { invalidateQueries: ({ queryKey }) => calls.push(queryKey) }, 'original-scope')();
+
+ await run(async () => ({ data: { ok: true, group_id: 'g', empresa_id: 'outside' } }));
+ assert.deepEqual(calls, ['audit', 'error']);
+ assert.equal(inflight.current, false);
+
+ calls.length = 0;
+ await run(async () => {
+  revision.current++;
+  return { data: { ok: true, group_id: 'g', empresa_id: 'e' } };
+ });
+ assert.deepEqual(calls, [['usuarios', 'original-scope']]);
+ assert.equal(inflight.current, false);
+});
