@@ -568,6 +568,7 @@ export default function GerenciamentoAcessosCompleto() {
   });
 
   const salvarPermissaoEmpresaMutation = useMutation({
+    onMutate: () => ({ revisao: revisaoPerfil.current, scopeKey }),
     mutationFn: async (data) => {
       if (!permissaoDialogOpen) {
         throw new Error("Sem permissão para configurar acessos neste contexto.");
@@ -618,31 +619,36 @@ export default function GerenciamentoAcessosCompleto() {
           empresa_nome: empresa.nome_fantasia || empresa.razao_social,
           group_id: grupoAtivoId,
         };
-        if (regraAtual) {
-          return await updateInContext('PermissaoEmpresaModulo', regraAtual.id, permissao);
-        }
-        return await createInContext('PermissaoEmpresaModulo', permissao);
+        const result = regraAtual
+          ? await updateInContext('PermissaoEmpresaModulo', regraAtual.id, permissao)
+          : await createInContext('PermissaoEmpresaModulo', permissao);
+        await registrarAuditoriaAcesso({
+          acao: "Permissão por Empresa",
+          entidade: "PermissaoEmpresaModulo",
+          registro_id: result?.id,
+          descricao: "Configuração de permissão por empresa/módulo",
+          dados_novos: result,
+        });
+        return result;
       } finally {
         concessaoSalvando.current = false;
       }
     },
-    onSuccess: async (result, variables) => {
-      queryClient.invalidateQueries({ queryKey: ['permissoes-empresa', scopeKey] });
+    onSuccess: (_result, variables, origem) => {
+      if (!origem) return;
+      queryClient.invalidateQueries({ queryKey: ['permissoes-empresa', origem.scopeKey] });
       queryClient.invalidateQueries({ queryKey: ['permissoes-empresa', variables.usuario_id, variables.empresa_id] });
-      await registrarAuditoriaAcesso({
-        acao: "Permissão por Empresa",
-        entidade: "PermissaoEmpresaModulo",
-        registro_id: result?.id,
-        descricao: "Configuração de permissão por empresa/módulo",
-        dados_novos: result,
-      });
+      if (origem.revisao !== revisaoPerfil.current) return;
       setPermissaoDialogContext(null);
       toast.success("Permissão configurada!");
     },
-    onError: (error) => toast.error(error.message),
+    onError: (error, _variables, origem) => {
+      if (origem?.revisao === revisaoPerfil.current) toast.error(error.message);
+    },
   });
 
   const atualizarUsuarioMutation = useMutation({
+    onMutate: () => ({ revisao: revisaoPerfil.current, scopeKey }),
     mutationFn: async ({ id, perfilId }) => {
       if (!contextoValido || !podeEditarPerfil) {
         throw new Error("Sem permissão para alterar o perfil do usuário neste contexto.");
@@ -659,11 +665,15 @@ export default function GerenciamentoAcessosCompleto() {
         perfil_acesso_nome: perfil?.nome_perfil ?? null,
       });
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['usuarios', scopeKey] });
+    onSuccess: (_result, _variables, origem) => {
+      if (!origem) return;
+      queryClient.invalidateQueries({ queryKey: ['usuarios', origem.scopeKey] });
+      if (origem.revisao !== revisaoPerfil.current) return;
       toast.success("Usuário atualizado!");
     },
-    onError: (error) => toast.error(error.message),
+    onError: (error, _variables, origem) => {
+      if (origem?.revisao === revisaoPerfil.current) toast.error(error.message);
+    },
   });
 
   const excluirPerfilMutation = useMutation({

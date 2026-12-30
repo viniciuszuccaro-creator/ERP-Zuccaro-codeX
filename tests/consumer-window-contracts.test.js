@@ -486,3 +486,34 @@ test('old profile save completion refreshes data without closing the new context
  options.onSuccess({ registroId: 'p2', acao: 'Criacao' }, {}, options.onMutate());
  assert.deepEqual(calls.slice(-4), ['close', 'clear', 'reset', 'success']);
 });
+
+test('late access mutations invalidate the originating company without altering the current form', () => {
+ const source = read('src/components/sistema/GerenciamentoAcessosCompleto.jsx');
+ const start = source.indexOf('  const salvarPermissaoEmpresaMutation =');
+ const end = source.indexOf('  const excluirPerfilMutation =', start);
+ assert.ok(start >= 0 && end > start);
+ const build = new Function('useMutation', 'revisaoPerfil', 'scopeKey', 'queryClient',
+  'setPermissaoDialogContext', 'toast',
+  source.slice(start, end) + '\nreturn [salvarPermissaoEmpresaMutation, atualizarUsuarioMutation];');
+ const calls = [];
+ const revision = { current: 1 };
+ const dependencies = [
+  { invalidateQueries: ({ queryKey }) => calls.push(queryKey) },
+  () => calls.push('close'),
+  { success: () => calls.push('success'), error: () => calls.push('error') },
+ ];
+ const past = build(options => options, revision, 'empresa-origem', ...dependencies);
+ const origins = past.map(options => options.onMutate());
+ revision.current++;
+ const current = build(options => options, revision, 'empresa-atual', ...dependencies);
+ const input = { usuario_id: 'user', empresa_id: 'empresa-origem' };
+ current.forEach((options, index) => {
+  options.onSuccess({}, input, origins[index]);
+  options.onError(new Error('resposta anterior'), input, origins[index]);
+ });
+ assert.deepEqual(calls, [
+  ['permissoes-empresa', 'empresa-origem'],
+  ['permissoes-empresa', 'user', 'empresa-origem'],
+  ['usuarios', 'empresa-origem'],
+ ]);
+});
