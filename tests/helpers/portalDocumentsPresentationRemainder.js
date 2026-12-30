@@ -50,7 +50,7 @@ const scopedDocumentEdits = [
     "    onSuccess: () => {\n      qc.invalidateQueries({ queryKey: ['meus-boletos', clienteId] });\n      toast.success('Dados existentes disponibilizados no portal');\n"
   ],
   [
-    "\n  if (contextFailed) return <p role=\"alert\">Não foi possível verificar o vínculo de documentos do Portal.</p>;\n\n  if (!escopoDocumentos) {\n    return <div className=\"p-6 text-sm text-amber-700\" role=\"status\">Documentos indisponíveis para o cliente e a empresa vinculados.</div>;\n  }\n",
+    "\n  if (contextFailed) return <p role=\"alert\">Não foi possível verificar o vínculo de documentos do Portal.</p>;\n\n  if (!clienteId) {\n    return <div className=\"p-6 text-sm text-amber-700\" role=\"status\">Usuário sem vínculo de cliente no portal.</div>;\n  }\n\n  if (!escopoDocumentos) {\n    return <div className=\"p-6 text-sm text-amber-700\" role=\"status\">Documentos indisponíveis para o cliente e a empresa vinculados.</div>;\n  }\n",
     "\n  if (!clienteId) {\n    return <div className=\"p-6 text-sm text-amber-700\">Usuário sem vínculo de cliente no portal.</div>;\n  }\n"
   ],
   [

@@ -172,6 +172,10 @@ export default function DocumentosCliente({ clienteId: clienteIdVinculado }) {
 
   if (contextFailed) return <p role="alert">Não foi possível verificar o vínculo de documentos do Portal.</p>;
 
+  if (!clienteId) {
+    return <div className="p-6 text-sm text-amber-700" role="status">Usuário sem vínculo de cliente no portal.</div>;
+  }
+
   if (!escopoDocumentos) {
     return <div className="p-6 text-sm text-amber-700" role="status">Documentos indisponíveis para o cliente e a empresa vinculados.</div>;
   }
