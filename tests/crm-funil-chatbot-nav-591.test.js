@@ -48,3 +48,11 @@ test('V24 Cliente HTTP: sem piloto ≠ lista local; estados distintos', () => {
   assert.match(src, /data-fonte-estado=\{debouncedSearch \? "busca-vazia" : "lista-vazia"\}/);
   assert.match(src, /sem fallback local\/sintético/);
 });
+
+test('Janelas do CRM mantêm o escopo original e revalidam a leitura', () => {
+  const src = read('src/pages/CRM.jsx');
+  assert.match(src, /if \(!contextoValido \|\| escopo !== origem\)/);
+  assert.match(src, /hasPermission\('CRM', sectionKey, 'visualizar'\)/);
+  assert.match(src, /openWindow\(\s*JanelaCRM,\s*\{[^}]*origem: escopoJanela/s);
+  assert.doesNotMatch(src, /openWindow\(OportunidadesLista,/);
+});

@@ -29,6 +29,25 @@ const OportunidadesLista = React.lazy(() => import("@/components/crm/Oportunidad
 const InteracoesLista = React.lazy(() => import("@/components/crm/InteracoesLista"));
 const CampanhasLista = React.lazy(() => import("@/components/crm/CampanhasLista"));
 
+function JanelaCRM({ component: Component, componentProps, origem, sectionKey }) {
+  const { user } = useUser();
+  const { contextoCanonico, contextoValido, isLoading: carregandoContexto } = useContextoVisual();
+  const { hasPermission, isLoading: carregandoPermissoes } = usePermissions();
+  const escopo = JSON.stringify([user?.id, contextoCanonico?.groupId, contextoCanonico?.empresaId, contextoCanonico?.scopeType]);
+
+  if (carregandoContexto || carregandoPermissoes) {
+    return <p role="status">Carregando contexto e permissões do CRM…</p>;
+  }
+  if (!contextoValido || escopo !== origem) {
+    return <p role="status">Reabra esta janela no contexto atual.</p>;
+  }
+  if (!hasPermission('CRM', sectionKey, 'ver') && !hasPermission('CRM', sectionKey, 'visualizar')) {
+    return <p role="status">Sem permissão para visualizar esta seção do CRM.</p>;
+  }
+
+  return <Component {...componentProps} windowMode />;
+}
+
 export default function CRMPage() {
   const { hasPermission, isLoading: loadingPermissions } = usePermissions();
   const { filtrarPorContexto, getFiltroContexto, empresaAtual, estaNoGrupo, updateInContext, contextoCanonico } = useContextoVisual();
@@ -48,7 +67,7 @@ export default function CRMPage() {
   };
 
   const groupId = contextoCanonico?.groupId || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
-  const escopoJanelaIA = JSON.stringify([user?.id, contextoCanonico?.groupId, contextoCanonico?.empresaId, contextoCanonico?.scopeType]);
+  const escopoJanela = JSON.stringify([user?.id, contextoCanonico?.groupId, contextoCanonico?.empresaId, contextoCanonico?.scopeType]);
   const scopeKey = [groupId, empresaAtual?.id, estaNoGrupo ? 'grupo' : 'empresa', user?.id];
 
   const { data: oportunidades = [] } = useQuery({
@@ -209,7 +228,7 @@ export default function CRMPage() {
       windowTitle: '🤖 IA Leads',
       width: 1400,
       height: 800,
-      props: { oportunidades: oportunidadesFiltradas, windowMode: true, origem: escopoJanelaIA }
+      props: { oportunidades: oportunidadesFiltradas, windowMode: true, origem: escopoJanela }
     },
     {
       title: 'IA Churn',
@@ -220,7 +239,7 @@ export default function CRMPage() {
       windowTitle: '⚠️ IA Churn',
       width: 1400,
       height: 800,
-      props: { clientes, windowMode: true, origem: escopoJanelaIA }
+      props: { clientes, windowMode: true, origem: escopoJanela }
     },
   ];
 
@@ -262,16 +281,18 @@ export default function CRMPage() {
         data_hora: new Date().toISOString(),
       });
       openWindow(
-        module.component,
-        { 
-          ...(module.props || {}),
-          windowMode: true 
+        JanelaCRM,
+        {
+          component: module.component,
+          componentProps: module.props,
+          origem: escopoJanela,
+          sectionKey: module.sectionKey ?? null,
         },
         {
           title: module.windowTitle,
           width: module.width,
           height: module.height,
-          uniqueKey: `crm-${module.title.toLowerCase().replace(/\s/g, '-')}${module.props?.origem ? `-${module.props.origem}` : ''}`
+          uniqueKey: `crm-${module.title.toLowerCase().replace(/\s/g, '-')}-${escopoJanela}`
         }
       );
     });
@@ -280,7 +301,7 @@ export default function CRMPage() {
   return (
     <ProtectedSection module="CRM" action="visualizar">
     <ErrorBoundary>
-      <ModuleLayout title="CRM - Relacionamento" subtitle="Relacionamento, funil e campanhas" actions={<div className="flex items-center gap-2"><Button size="sm" onClick={() => openWindow(OportunidadesLista, { oportunidades: oportunidadesFiltradas, windowMode: true }, { title: '📊 Oportunidades', width: 1500, height: 850, uniqueKey: 'crm-oportunidades-nova' })}>Novo</Button></div>}>
+      <ModuleLayout title="CRM - Relacionamento" subtitle="Relacionamento, funil e campanhas" actions={<div className="flex items-center gap-2"><Button size="sm" disabled={loadingPermissions || !canViewCrmModule({ sectionKey: 'oportunidades' })} onClick={() => handleModuleClick(modules.find((module) => module.component === OportunidadesLista))}>Novo</Button></div>}>
         <ModuleKPIs>
           <KPIsCRM
             oportunidadesAbertas={oportunidadesAbertas}
