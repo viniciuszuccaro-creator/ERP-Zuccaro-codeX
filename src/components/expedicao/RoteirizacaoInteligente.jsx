@@ -18,14 +18,25 @@ export default function RoteirizacaoInteligente({ windowMode = false }) {
   const [dataRota, setDataRota] = useState(new Date().toISOString().split('T')[0]);
   const [motoristaSelecionado, setMotoristaSelecionado] = useState("");
   const [veiculoSelecionado, setVeiculoSelecionado] = useState("");
-  const { empresaAtual, grupoAtual, filterInContext, createInContext, updateInContext } = useContextoVisual();
-  const { hasPermission } = usePermissions();
+  const { empresaAtual, contextoCanonico, contextoValido: contextoVisualValido, isLoading: carregandoContexto, filterInContext, createInContext, updateInContext } = useContextoVisual();
+  const { hasPermission, isLoading: carregandoPermissoes } = usePermissions();
   const { user } = useUser();
-  const groupId = grupoAtual?.id || empresaAtual?.group_id || null;
-  const empresaId = empresaAtual?.id || null;
-  const contextoValido = Boolean(groupId && empresaId);
+  const { groupId, empresaId, scopeType } = contextoCanonico;
+  const escopo = JSON.stringify([user?.id, groupId, empresaId, scopeType]);
+  const contextoDisponivel = contextoVisualValido && !carregandoContexto && Boolean(user?.id);
+  const [escopoInicial, setEscopoInicial] = useState(() => contextoDisponivel ? escopo : null);
+  if (escopoInicial === null && contextoDisponivel) setEscopoInicial(escopo);
+  const contextoValido = contextoDisponivel && !carregandoPermissoes && escopoInicial === escopo
+    && scopeType === "empresa" && Boolean(empresaId);
   const canViewRoteirizacao = hasPermission("Expedicao", "Roteirizacao", "visualizar") || hasPermission("Expedicao", "Rotas", "visualizar") || hasPermission("Expedicao", "Rotas", "ver");
   const canGenerateRoteirizacao = hasPermission("Expedicao", "Roteirizacao", "criar") || hasPermission("Expedicao", "Rotas", "criar") || hasPermission("Expedicao", "Rotas", "editar");
+
+  const podeGravarRota = contextoValido && canViewRoteirizacao && canGenerateRoteirizacao;
+  const rotaAtiva = React.useRef(false);
+  React.useLayoutEffect(() => {
+    rotaAtiva.current = podeGravarRota;
+    return () => { rotaAtiva.current = false; };
+  }, [escopo, podeGravarRota]);
 
   const auditIA = async ({ acao, sucesso = true, motivo = null, detalhes = {} }) => {
     await base44.entities.AuditLog.create({
@@ -38,25 +49,25 @@ export default function RoteirizacaoInteligente({ windowMode = false }) {
     });
   };
   const { data: entregas = [] } = useQuery({
-    queryKey: ["entregas", groupId, empresaId],
+    queryKey: ["entregas", user?.id, groupId, empresaId, scopeType, "roteirizacao-ia"],
     queryFn: () => filterInContext("Entrega", {}, "-created_date", 500),
     enabled: contextoValido && canViewRoteirizacao,
   });
 
   const { data: motoristas = [] } = useQuery({
-    queryKey: ["motoristas", groupId, empresaId],
+    queryKey: ["motoristas", user?.id, groupId, empresaId, scopeType, "roteirizacao-ia"],
     queryFn: () => filterInContext("Motorista", {}, "nome", 200),
     enabled: contextoValido && canViewRoteirizacao,
   });
 
   const { data: veiculos = [] } = useQuery({
-    queryKey: ["veiculos", groupId, empresaId],
+    queryKey: ["veiculos", user?.id, groupId, empresaId, scopeType, "roteirizacao-ia"],
     queryFn: () => filterInContext("Veiculo", {}, "placa", 200),
     enabled: contextoValido && canViewRoteirizacao,
   });
 
   const { data: rotas = [] } = useQuery({
-    queryKey: ["roteirizacao-inteligente", groupId, empresaId],
+    queryKey: ["roteirizacao-inteligente", user?.id, groupId, empresaId, scopeType, "roteirizacao-ia"],
     queryFn: () => filterInContext("RoteirizacaoInteligente", {}, "-created_date", 200),
     enabled: contextoValido && canViewRoteirizacao,
   });
@@ -138,6 +149,7 @@ Retorne a melhor sequência de entregas, distância total, tempo estimado e cust
         .filter(Boolean);
       const pontosFinais = entregasOrdenadas.length ? entregasOrdenadas : fallback.pontos;
 
+      if (!rotaAtiva.current) throw new Error("O contexto da rota mudou durante a análise. Reabra o roteirizador.");
       const rotaCriada = await createInContext("RoteirizacaoInteligente", {
         group_id: groupId,
         grupo_id: groupId,
@@ -218,6 +230,10 @@ Retorne a melhor sequência de entregas, distância total, tempo estimado e cust
   );
 
   const containerClass = windowMode ? "w-full h-full flex flex-col overflow-auto" : "space-y-6";
+
+  if (carregandoContexto || carregandoPermissoes) return <p role="status">Carregando contexto da roteirização…</p>;
+  if (!contextoValido) return <p role="status">Reabra a roteirização em uma empresa ativa.</p>;
+  if (!canViewRoteirizacao) return <p role="status">Seu perfil não pode visualizar rotas.</p>;
 
   return (
     <div className={containerClass} data-permission="Expedicao.Rotas.visualizar" data-context-required="true">

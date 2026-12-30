@@ -13,7 +13,7 @@ const entries = {
   production:['producao/FormularioOrdemProducao','b6755cee04fce99fe24888aa4fea29ed292a183713dcb8dae1d74f8d057f8d9e','handleGerarIA'],
   purchase:['compras/SolicitacoesCompraTab','aebd4dfc9c1fd5aaa78de56cba53cb10510cfe30c21d185e85d2defe25204b1a','sugerirComprasIA'],
   ncm:['estoque/ImportadorProdutosPlanilha','662fff9f0c0fbcb56de2da4e37a4c396484e4ec19cc247fac430e7f73b0464f3','sugerirNCMsIA'],
-  delivery:['expedicao/RoteirizacaoInteligente','30c1fe08a8a41af00ef9cd6f3b0f2b3a57f591792b3f126571523754ec51fc98','gerarRotaIAMutation'],
+  delivery:['expedicao/RoteirizacaoInteligente','ce20175d9c9f9d0351014998eaa1c1b410a0c975b903ea15dc10fe5b64e4a79e','gerarRotaIAMutation'],
   picking:['expedicao/SeparacaoConferenciaIA','565a41b245980e05df70d4acefe76eeae9572ee8adf84c9aae14d133ad205391','otimizarRotaMutation'],
 };
 const file=key=>'src/components/'+entries[key][0]+'.jsx';
@@ -148,13 +148,20 @@ test('actual delivery handler sends literal IDs and discards invalid AI referenc
   for(const ids of [['delivery-b','delivery-a'],['outside','delivery-a']]){
     const h=environment({...delivery(),sequencia_otimizada:ids}),writes=[],audit=[];
     const source=deliveries.map(item=>({...item,endereco_entrega_completo:{logradouro:'Synthetic',numero:'1'}}));
-    const result=await bind('delivery',{...h.deps,contextoValido:true,canGenerateRoteirizacao:true,entregas:source,motoristas:[{id:'synthetic-driver'}],veiculos:[{id:'synthetic-vehicle'}],empresaAtual:{},dataRota:'2026-01-01',groupId:'synthetic-group',empresaId:'synthetic-company',user:{id:'synthetic-actor'},auditIA:async value=>audit.push(value),resolveCoordenadas:()=>({latitude:1,longitude:2}),otimizarRotaAvancada:()=>({pontos:source,distancia_total_km:2,tempo_estimado_minutos:3,algoritmo:'synthetic-local',alertas:[]}),createInContext:async(entity,data)=>{writes.push({entity,data});return{id:'synthetic-route'};},updateInContext:async(entity,id,data)=>writes.push({entity,id,data}),stampEntregaAtribuicaoRota:({sequencia})=>({sequencia})})({entregasIds:deliveries.map(item=>item.id),motoristaId:'synthetic-driver',veiculoId:'synthetic-vehicle'});
+    const rotaAtiva = { current: true };
+    const run = bind('delivery',{...h.deps,contextoValido:true,canGenerateRoteirizacao:true,rotaAtiva,entregas:source,motoristas:[{id:'synthetic-driver'}],veiculos:[{id:'synthetic-vehicle'}],empresaAtual:{},dataRota:'2026-01-01',groupId:'synthetic-group',empresaId:'synthetic-company',user:{id:'synthetic-actor'},auditIA:async value=>audit.push(value),resolveCoordenadas:()=>({latitude:1,longitude:2}),otimizarRotaAvancada:()=>({pontos:source,distancia_total_km:2,tempo_estimado_minutos:3,algoritmo:'synthetic-local',alertas:[]}),createInContext:async(entity,data)=>{writes.push({entity,data});return{id:'synthetic-route'};},updateInContext:async(entity,id,data)=>writes.push({entity,id,data}),stampEntregaAtribuicaoRota:({sequencia})=>({sequencia})});
+    const input = {entregasIds:deliveries.map(item=>item.id),motoristaId:'synthetic-driver',veiculoId:'synthetic-vehicle'};
+    const result = await run(input);
     assert.equal(result.id,'synthetic-route');assert.equal(writes.length,3);
     assert.equal(writes[0].data.group_id,'synthetic-group');assert.equal(writes[0].data.empresa_id,'synthetic-company');
     assert.deepEqual(writes[0].data.entregas_ids,ids[0]==='outside'?['delivery-a','delivery-b']:ids);
     assert.equal(writes[0].data.otimizacao_ia.llm_fallback,ids[0]==='outside');
     for(const id of deliveries.map(item=>item.id))assert.ok(h.calls[0].prompt.includes(`"entrega_id":"${id}"`));
     if(ids[0]==='outside')assert.ok(audit.some(item=>item.acao==='RoteirizacaoIA.llm.fallback'&&item.sucesso===false));
+    const pending = run(input);
+    rotaAtiva.current = false;
+    await assert.rejects(pending, /contexto da rota mudou/);
+    assert.equal(writes.length, 3);
   }
 });
 test('exact consumer normalizer rejects missing/duplicated validator, changed grounding, or missing sent IDs',()=>{
