@@ -199,11 +199,11 @@ export default function usePermissions() {
   };
 
   const hasPermission = (module, section, action = "visualizar") => {
-    if (!user) return false;
+    if (!user || loadingUser) return false;
     // Fail-closed: admin HTTP/ERP usa a árvore explícita do perfil (sem bypass de role).
     // Apenas mestre local DEV mantém acesso total na UI local-only.
     if (!isHttpBackendMode && user.mestre_local === true && (user.role === "admin" || user._app_role === "admin")) return true;
-    if (usaPerfilLocal && (!user.id || loadingUser || loadingPerfil || erroPerfil)) return false;
+    if (usaPerfilLocal && (!user.id || loadingPerfil || erroPerfil)) return false;
     const perms = usaPerfilLocal ? perfilAcesso?.permissoes : user?.permissoes;
     if (!perms) return false;
     if (!section && typeof module === "string" && module.includes(".")) {

@@ -107,6 +107,7 @@ test('fachada Base44 real em HTTP encaminha entityGuard somente ao BFF, sem fall
 test('ProtectedSection real revalida HTTP e não reaproveita aprovação entre perfis/empresas', async () => {
   let user = { id: ACTOR, permissoes: { Comercial: { pedido: ['visualizar'] } } };
   let company = EMPRESA_A;
+  let allowed = true;
   const states = []; let cursor = 0; const effects = [];
   const pending = []; const calls = []; const cache = new Map(); const inflight = new Map();
   const react = { createElement: (type, props, ...children) => ({ type, props, children }),
@@ -116,19 +117,23 @@ test('ProtectedSection real revalida HTTP e não reaproveita aprovação entre p
   };
   const hook = await loadRealHook('../src/components/security/ProtectedSection.jsx', {
     react: { ...react, default: react },
-    '@/components/lib/usePermissions': { default: () => ({ isLoading: false, hasPermission: () => true }) },
+    '@/components/lib/usePermissions': { default: () => ({ isLoading: false, hasPermission: () => allowed }) },
     '@/api/base44Client': { isHttpBackendMode: true, base44: { functions: { invoke: (name, body) => { assert.equal(name, 'entityGuard'); calls.push(body); return new Promise(resolve => pending.push(resolve)); } }, entities: { AuditLog: { create() {} } } } },
     '@/components/lib/useContextoVisual': { useContextoVisual: () => ({ empresaAtual: { id: company }, grupoAtual: { id: GROUP } }) },
     '@/components/lib/UserContext': { useUser: () => ({ user }) },
     '@/components/ui/dialog': {}, '@/components/ui/button': {},
     '@/components/lib/sensitiveActionGuardPolicy': { getSensitiveGuardState: () => ({ cache, inflight }), isSensitiveGuardAllowed: value => value.data.allowed === true },
   });
-  const render = () => { cursor = 0; effects.length = 0; return hook.default({ module: 'Comercial', children: 'PRIVATE' }); };
+  const render = (options = {}) => { cursor = 0; effects.length = 0; return hook.default({ module: 'Comercial', children: 'PRIVATE', ...options }); };
   const flush = async () => { for (let i = 0; i < 5; i++) await Promise.resolve(); };
   assert.ok(render().props['data-ps-loading'] === true);
   const cleanup = effects[0]();
   pending.shift()({ data: { allowed: true } }); await flush();
   assert.equal(render().children[0], 'PRIVATE');
+  allowed = false;
+  assert.equal(render({ hideInstead: true, fallback: 'BLOCKED' }), 'BLOCKED');
+  allowed = true;
+  render();
   const secondCleanup = effects[0](); assert.equal(calls.length, 2); // HTTP never consumes completed TTL approval.
   company = EMPRESA_B; user = { ...user, id: 'another-profile' };
   assert.ok(render().props['data-ps-loading'] === true);

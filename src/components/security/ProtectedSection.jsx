@@ -33,7 +33,7 @@ export default function ProtectedSection({
   const allowed = !isLoading && hasPermission(modulo, section, action);
   const key = `${user?.id || '-'}|${user?.role || '-'}|${user?.empresa_id || '-'}|${JSON.stringify(user?.permissoes || {})}|${getGuardKey(modulo, section, action, empresaAtual?.id, grupoAtual?.id)}`;
   const [guardResult, setGuardResult] = useState(null);
-  const allowedFinal = guardResult?.key === key ? guardResult.allowed : null;
+  const allowedFinal = !allowed ? false : guardResult?.key === key ? guardResult.allowed : null;
 
   useEffect(() => {
     const setAllowedFinal = (value) => setGuardResult({ key, allowed: value });
