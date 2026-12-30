@@ -1,5 +1,9 @@
 # Histórico do projeto
 
+## Destino vigente para entregas
+
+Por decisão do proprietário, a homologação recebe novas entregas exclusivamente em `D:\ERP-Zuccaro-Homologacao-Local`. A VPS fica reservada à versão final, mediante OK explícito após o aceite local. O [handoff](docs/HANDOFF_ATUAL.md#quadro-de-retomada) rege a continuidade. Os registros abaixo são históricos.
+
 ## Homologação local e correção da linha de base dos cadastros
 
 O proprietário confirmou que toda a homologação passará para o computador local, com a VPS reservada ao ERP final após o aceite. Na VPS TESTE, a API usa um banco com 18.697 clientes, 2.368 produtos e 810 fornecedores no total. O recorte ativo é 18.657 clientes, 273 produtos e 789 fornecedores. O [plano operacional](docs/LEGADO_OFICIAL_2026-12-28.md#homologação-local-e-vps-reservada-ao-erp-final) preserva os dois recortes na restauração e prevê aceite antes de desligar a homologação remota. Alteração documental validada com `git diff --check`.
