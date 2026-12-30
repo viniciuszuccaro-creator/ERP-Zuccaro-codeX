@@ -27,12 +27,11 @@ import { isProdutoMateriaPrima } from "@/components/cadastros/produto/produtoTip
  * @param {{onSelecionarProduto: (produto: Record<string, unknown>) => void, quantidadeNecessaria?: number}} props
  */
 export default function SeletorProdutosProducao({ onSelecionarProduto, quantidadeNecessaria }) {
-  const { empresaAtual, grupoAtual, filterInContext } = useContextoVisual();
+  const { contextoCanonico, contextoValido: contextoVisualValido, isLoading: carregandoContexto, filterInContext } = useContextoVisual();
   const { hasPermission } = usePermissions();
   const { user } = useUser();
-  const empresaId = empresaAtual?.id || null;
-  const groupId = grupoAtual?.id || empresaAtual?.group_id || null;
-  const contextoValido = Boolean(groupId || empresaId);
+  const { groupId, empresaId, scopeType } = contextoCanonico;
+  const contextoValido = contextoVisualValido && !carregandoContexto && Boolean(user?.id);
   const canViewProdutos = hasPermission('Estoque', 'Produtos', 'visualizar') ||
     hasPermission('Estoque', 'Produtos', 'ver') ||
     hasPermission('Producao', 'Produtos', 'visualizar') ||
@@ -54,7 +53,7 @@ export default function SeletorProdutosProducao({ onSelecionarProduto, quantidad
   const [filtroTipoAco, setFiltroTipoAco] = useState('todos');
 
   const { data: produtos = [], isLoading } = useQuery({
-    queryKey: ['produtos-producao-ativas', groupId, empresaId],
+    queryKey: ['produtos-producao-ativas', groupId, empresaId, scopeType, user?.id],
     queryFn: async () => {
       const all = await filterInContext('Produto', {}, 'descricao', 1000);
       return all.filter(p =>

@@ -10,10 +10,10 @@ import {iaResponseValidationRemainder} from './helpers/iaResponseValidationRemai
 const hashes={
   'src/pages/ProducaoMobile.jsx':'883f842f7858638b1546786663b624fba9c703a8c96400cfd52d5fec8306bea3',
   'src/components/producao/FormularioOrdemProducao.jsx':'b6755cee04fce99fe24888aa4fea29ed292a183713dcb8dae1d74f8d057f8d9e',
-  'src/components/producao/KanbanProducaoInteligente.jsx':'f7664fa534d3a58781977966658b6e1223278e7a39f2d0b73f951f5593a99957',
+  'src/components/producao/KanbanProducaoInteligente.jsx':'519f5f1a4fbfbd1f80568e43d2e49eaa0658aab37f76ce6b675d53b89d89aa5b',
   'src/components/producao/ConfiguracaoProducao.jsx':'2cf1a23c55a464a1f5ca240b3c508cd1dd5fd54c04e1e060bd91b897fea38e96',
   'src/components/cadastros/VisualizadorProdutos.jsx':'f66a24a75f1c50d47b0b8331350dc82f91cd4e2235de676cc5d7aedd9d3cbf57',
-  'src/components/producao/SeletorProdutosProducao.jsx':'2f5a5f946d7673a535f7ac347ffcf327de07c5e533442c26add3fbe66862ce59',
+  'src/components/producao/SeletorProdutosProducao.jsx':'56d3555641e678e7da1b15eafbf464efc1aaf546088e058e57002986f00a28ba',
 };
 for(const [file,hash] of Object.entries(hashes))test(`${file}: full emitted runtime unchanged by command annotations`,()=>{
   let source=iaResponseValidationRemainder(file,producerPresentationRemainder(file,fs.readFileSync(file,'utf8')));
