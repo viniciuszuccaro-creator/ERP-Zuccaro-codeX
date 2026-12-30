@@ -1,4 +1,4 @@
-import { empresaPertenceAoGrupo } from '../components/lib/contextoMultiempresaPolicy.js';
+import { empresaPertenceAoGrupo, normalizeIdentifier, recordMatchesGroupScope } from '../components/lib/contextoMultiempresaPolicy.js';
 import { normalizeEmpresaIds } from '../components/sistema/gestao-usuarios/gestaoUsuarioPolicy.js';
 
 /** @typedef {Record<string, unknown>} LocalRecord */
@@ -100,6 +100,28 @@ export const prepareLocalEntityUpdate = ({
       throw new Error(groupMode ? 'Edite apenas os vínculos das empresas do grupo ativo.' : 'Edite apenas os vínculos da empresa ativa.');
     }
     data = { ...data, empresas_vinculadas: [...externalLinks, ...data.empresas_vinculadas.filter(isEditable)] };
+  }
+
+  if (userContext && Object.hasOwn(data, 'perfil_acesso_id')) {
+    const perfilId = normalizeIdentifier(data.perfil_acesso_id);
+    const existingProfileId = normalizeIdentifier(before.perfil_acesso_id);
+    if (!perfilId) {
+      data = { ...data, perfil_acesso_id: null, perfil_acesso_nome: null };
+    } else {
+      const profile = dependencies.getStore(db, 'PerfilAcesso').find(record => normalizeIdentifier(record.id) === perfilId);
+      if (perfilId !== existingProfileId) {
+        const profileCompanyId = normalizeIdentifier(profile?.empresa_id);
+        const allowedCompany = !profileCompanyId || (userContext.contexto === 'grupo'
+          ? dependencies.getStore(db, 'Empresa').some(company => normalizeIdentifier(company.id) === profileCompanyId
+            && empresaPertenceAoGrupo(company, userContext.groupId))
+          : profileCompanyId === normalizeIdentifier(userContext.empresaId));
+        if (!profile || profile.ativo === false || !recordMatchesGroupScope(profile, userContext.groupId) || !allowedCompany) {
+          throw new Error('Selecione um perfil ativo disponível neste contexto.');
+        }
+      }
+      const profileName = perfilId === existingProfileId ? before.perfil_acesso_nome : (profile?.nome_perfil ?? profile?.nome);
+      data = { ...data, perfil_acesso_id: perfilId, perfil_acesso_nome: profileName ?? null };
+    }
   }
 
   let payload = dependencies.stampRecordContext(entityName, data);

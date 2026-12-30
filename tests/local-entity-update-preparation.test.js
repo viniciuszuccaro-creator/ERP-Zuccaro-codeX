@@ -178,3 +178,27 @@ test('edição local no grupo preserva vínculos externos e altera somente empre
   const updated = run('User', deps, { empresas_vinculadas: ['e2', { empresa_id: 'e3', ativo: true }] }, before);
   assert.deepEqual(updated.payload.empresas_vinculadas, [external, 'e2']);
 });
+
+test('gravação local aceita novo perfil ativo somente no grupo e empresa autorizados', () => {
+  const before = { id: 'user', perfil_acesso_id: 'legado', perfil_acesso_nome: 'Legado' };
+  const profiles = [
+    { id: 'grupo', group_id: 'g1', ativo: true, nome_perfil: 'Comercial' },
+    { id: 'inativo', group_id: 'g1', ativo: false },
+    { id: 'empresa-externa', group_id: 'g1', empresa_id: 'e2' },
+    { id: 'grupo-externo', group_id: 'g2', empresa_id: 'e1' },
+  ];
+  const deps = createDependencies({
+    getCurrentContext: () => ({ contexto: 'empresa', groupId: 'g1', empresaId: 'e1' }),
+    getStore: (_db, entity) => {
+      assert.equal(entity, 'PerfilAcesso');
+      return profiles;
+    },
+  });
+  for (const id of ['inativo', 'empresa-externa', 'grupo-externo', 'inexistente']) {
+    assert.throws(() => run('User', deps, { perfil_acesso_id: id }, before), /perfil ativo disponível/);
+  }
+  const saved = run('User', deps, { perfil_acesso_id: 'grupo', perfil_acesso_nome: 'Ignorado' }, before);
+  assert.equal(saved.payload.perfil_acesso_nome, 'Comercial');
+  assert.equal(run('User', deps, { perfil_acesso_id: 'legado' }, before).payload.perfil_acesso_nome, 'Legado');
+  assert.equal(run('User', deps, { perfil_acesso_id: null }, before).payload.perfil_acesso_nome, null);
+});
