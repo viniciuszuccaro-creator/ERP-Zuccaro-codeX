@@ -1,6 +1,8 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import usePermissions from "@/components/lib/usePermissions";
 import { base44, isHttpBackendMode } from "@/api/base44Client";
+import { readErpHttpSession, subscribeErpHttpContext } from "@/api/erpHttpSession";
+import { central360SessionKey } from "@/api/httpApiClient";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
 import { useUser } from "@/components/lib/UserContext";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
@@ -10,6 +12,7 @@ import { getSensitiveGuardState, isSensitiveGuardAllowed } from "@/components/li
 // Cache / dedupe global para entityGuard (TTL 120s)
 const { cache: __guardCache, inflight: __guardInflight } = getSensitiveGuardState();
 const GUARD_TTL_MS = 120_000;
+const readSessionToken = () => isHttpBackendMode ? readErpHttpSession()?.token || null : null;
 const getGuardKey = (module, section, action, empresaId, groupId) => `${module || '-'}|${section || '-'}|${action || '-'}|${empresaId || '-'}|${groupId || '-'}`;
 
 export default function ProtectedSection({
@@ -27,9 +30,11 @@ export default function ProtectedSection({
   const ultimoBloqueioAuditado = useRef(null);
   const [openDenied, setOpenDenied] = useState(false);
 
+  const token = useSyncExternalStore(subscribeErpHttpContext, readSessionToken, () => null);
+
   // Sem bypass de role=admin: árvore explícita + entityGuard (fail-closed).
-  const allowed = !isLoading && hasPermission(modulo, section, action);
-  const key = `${user?.id || '-'}|${user?.role || '-'}|${user?.empresa_id || '-'}|${JSON.stringify(user?.permissoes || {})}|${getGuardKey(modulo, section, action, empresaAtual?.id, grupoAtual?.id)}`;
+  const allowed = !isLoading && (!isHttpBackendMode || Boolean(token)) && hasPermission(modulo, section, action);
+  const key = `${central360SessionKey(token)}|${user?.id || '-'}|${user?.role || '-'}|${user?.empresa_id || '-'}|${JSON.stringify(user?.permissoes || {})}|${getGuardKey(modulo, section, action, empresaAtual?.id, grupoAtual?.id)}`;
   const [guardResult, setGuardResult] = useState(null);
   const allowedFinal = !allowed ? false : guardResult?.key === key ? guardResult.allowed : null;
 
@@ -39,7 +44,7 @@ export default function ProtectedSection({
     if (!modulo) { setAllowedFinal(allowed); return; }
 
     let active = true;
-    const commitAllowed = (value) => { if (active) setAllowedFinal(value); };
+    const commitAllowed = (value) => { if (active && readSessionToken() === token) setAllowedFinal(value); };
     const now = Date.now();
     const cached = __guardCache.get(key);
     if (!isHttpBackendMode && cached && (now - cached.ts < GUARD_TTL_MS)) {
@@ -85,7 +90,7 @@ export default function ProtectedSection({
       __guardInflight.delete(key);
     });
     return () => { active = false; };
-  }, [isLoading, allowed, modulo, section, action, empresaAtual?.id, grupoAtual?.id, user?.id, user?.permissoes, key]);
+  }, [isLoading, allowed, modulo, section, action, empresaAtual?.id, grupoAtual?.id, user?.id, user?.permissoes, key, token]);
 
   useEffect(() => {
     if (isLoading) return;
