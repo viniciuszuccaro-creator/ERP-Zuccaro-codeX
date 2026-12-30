@@ -344,3 +344,33 @@ test('IAConfig invalidation refreshes both views only for the mutation scope', a
  assert.equal(client.getQueryState(otherCompanyList).isInvalidated, false);
  client.clear();
 });
+
+test('IA default creation stops after a context change and refreshes the partially written scope', async () => {
+ const source = read('src/components/administracao-sistema/IAOtimizacaoIndex.jsx');
+ const start = source.indexOf('  const criarConfigsPadraoMutation = useMutation(');
+ const end = source.indexOf('  if (carregandoContexto || carregandoPermissoes)', start);
+ assert.ok(start >= 0 && end > start);
+ const build = new Function(
+  'useMutation', 'contextoValido', 'podeCriarIA', 'versaoCriacao', 'filterInContext',
+  'createInContext', 'IA_CONFIGS_PADRAO', 'eId', 'gId', 'user', 'queryClient', 'iaConfigQueryKey',
+  source.slice(start, end) + '\nreturn criarConfigsPadraoMutation;',
+ );
+ const version = { current: 1 };
+ const writes = [];
+ const invalidations = [];
+ const scopeKey = buildIaConfigQueryKey('e', 'g', 'user', 'company');
+ const mutation = build(
+  options => options, true, true, version, async () => [],
+  async (entity, payload) => {
+   writes.push([entity, payload.empresa_id]);
+   version.current += 1;
+   return { id: 'fixture', ...payload };
+  },
+  [{ modulo: 'A', funcionalidade: 'A' }, { modulo: 'B', funcionalidade: 'B' }],
+  'e', 'g', { id: 'user' },
+  { invalidateQueries: async ({ queryKey }) => invalidations.push(queryKey) }, scopeKey,
+ );
+ await assert.rejects(mutation.mutationFn(), /contexto de IA mudou/);
+ assert.deepEqual(writes, [['IAConfig', 'e']]);
+ assert.deepEqual(invalidations, [scopeKey]);
+});

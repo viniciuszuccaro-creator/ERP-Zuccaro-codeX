@@ -8,6 +8,7 @@ import ContextoConfigBanner from "@/components/administracao-sistema/common/Cont
 import HerancaConfigNotice from "@/components/administracao-sistema/common/HerancaConfigNotice";
 import { Brain, Zap, RefreshCw } from "lucide-react";
 import { base44 } from "@/api/base44Client";
+import { HTTP_CONTEXT_CHANGED } from "@/api/erpHttpSession";
 import { useUser } from "@/components/lib/UserContext";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -115,6 +116,16 @@ export default function IAOtimizacaoIndex({ initialTab }) {
     enabled: podeConsultarIA,
   });
 
+  const versaoCriacao = React.useRef(0);
+  React.useLayoutEffect(() => {
+    const invalidarCriacao = () => { versaoCriacao.current += 1; };
+    window.addEventListener(HTTP_CONTEXT_CHANGED, invalidarCriacao);
+    return () => {
+      invalidarCriacao();
+      window.removeEventListener(HTTP_CONTEXT_CHANGED, invalidarCriacao);
+    };
+  }, [eId, gId, user?.id, scopeType, podeCriarIA]);
+
   const criarConfigsPadraoMutation = useMutation({
     mutationFn: async () => {
       if (!contextoValido) {
@@ -123,39 +134,53 @@ export default function IAOtimizacaoIndex({ initialTab }) {
 
       if (!podeCriarIA) throw new Error("Sem permissão para criar configurações de IA.");
 
-      const existentes = await filterInContext('IAConfig', {}, '-created_date', 999);
-      const existentesKeys = new Set((existentes || []).map((cfg) => `${cfg.modulo}::${cfg.funcionalidade}`));
+      const versao = versaoCriacao.current;
+      const exigirContextoAtual = () => {
+        if (versaoCriacao.current !== versao) {
+          throw new Error("O contexto de IA mudou. A criação das configurações padrão foi interrompida.");
+        }
+      };
       const criadas = [];
+      try {
+        const existentes = await filterInContext('IAConfig', {}, '-created_date', 999);
+        const existentesKeys = new Set((existentes || []).map((cfg) => `${cfg.modulo}::${cfg.funcionalidade}`));
 
-      for (const cfg of IA_CONFIGS_PADRAO) {
-        const key = `${cfg.modulo}::${cfg.funcionalidade}`;
-        if (existentesKeys.has(key)) continue;
-        const created = await createInContext('IAConfig', {
-          ...cfg,
-          ativo: true,
+        for (const cfg of IA_CONFIGS_PADRAO) {
+          const key = `${cfg.modulo}::${cfg.funcionalidade}`;
+          if (existentesKeys.has(key)) continue;
+          exigirContextoAtual();
+          const created = await createInContext('IAConfig', {
+            ...cfg,
+            ativo: true,
+            empresa_id: eId || null,
+            group_id: gId || null,
+            origem_configuracao: eId ? "empresa" : "grupo",
+            criado_por: user?.email || user?.full_name || "Sistema",
+          });
+          criadas.push(created);
+        }
+
+        exigirContextoAtual();
+        await createInContext('AuditLog', {
+          usuario: user?.full_name || user?.email || 'Usuario',
+          usuario_id: user?.id || null,
           empresa_id: eId || null,
           group_id: gId || null,
-          origem_configuracao: eId ? "empresa" : "grupo",
-          criado_por: user?.email || user?.full_name || "Sistema",
+          acao: "Criacao",
+          modulo: "Sistema",
+          entidade: "IAConfig",
+          descricao: "Criacao de configuracoes padrao de IA no escopo selecionado",
+          dados_novos: { quantidade: criadas.length, configuracoes: criadas.map((c) => ({ id: c.id, modulo: c.modulo, funcionalidade: c.funcionalidade })) },
+          sucesso: true,
+          data_hora: new Date().toISOString(),
         });
-        criadas.push(created);
+
+        exigirContextoAtual();
+        return { criadas, queryKey: iaConfigQueryKey };
+      } catch (error) {
+        if (criadas.length) await queryClient.invalidateQueries({ queryKey: iaConfigQueryKey });
+        throw error;
       }
-
-      await createInContext('AuditLog', {
-        usuario: user?.full_name || user?.email || 'Usuario',
-        usuario_id: user?.id || null,
-        empresa_id: eId || null,
-        group_id: gId || null,
-        acao: "Criacao",
-        modulo: "Sistema",
-        entidade: "IAConfig",
-        descricao: "Criacao de configuracoes padrao de IA no escopo selecionado",
-        dados_novos: { quantidade: criadas.length, configuracoes: criadas.map((c) => ({ id: c.id, modulo: c.modulo, funcionalidade: c.funcionalidade })) },
-        sucesso: true,
-        data_hora: new Date().toISOString(),
-      });
-
-      return { criadas, queryKey: iaConfigQueryKey };
     },
     onSuccess: async ({ criadas, queryKey }) => {
       await queryClient.invalidateQueries({ queryKey });
