@@ -4,11 +4,9 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import http from 'node:http';
-import { execFile } from 'node:child_process';
-import { promisify } from 'node:util';
+import { readAdminPageInChrome } from './helpers/adminChrome.js';
 import esbuild from 'esbuild';
 
-const execFileAsync = promisify(execFile);
 const ROOT = process.cwd();
 
 test('seguranca-governanca cards e SecurityMetricsPanel renderizam em Chrome real', async () => {
@@ -75,14 +73,7 @@ test('seguranca-governanca cards e SecurityMetricsPanel renderizam em Chrome rea
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const { port } = server.address();
   try {
-    const { stdout } = await execFileAsync(process.env.CHROME_BIN || '/usr/bin/google-chrome', [
-      '--headless',
-      '--no-sandbox',
-      '--disable-gpu',
-      '--virtual-time-budget=3000',
-      '--dump-dom',
-      `http://127.0.0.1:${port}/`,
-    ]);
+    const { stdout } = await readAdminPageInChrome(port, tmpDir);
     assert.match(stdout, /Fase 1 — Segurança &amp; RBAC/);
     assert.match(stdout, /Fase 2 — Multi-empresa/);
     assert.match(stdout, /Fase 3 — Orquestração de Módulos/);

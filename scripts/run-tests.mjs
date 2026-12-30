@@ -19,12 +19,18 @@ export function testEnvironment(env, platform = process.platform, exists = fs.ex
   return { ...env, [key]: [bin, path.win32.join(root, 'usr', 'bin'), env[key] || ''].join(';') };
 }
 
+export function findTestBrowser(env = process.env, platform = process.platform, exists = fs.existsSync) {
+  const browsers = platform === 'win32'
+    ? ['C:/Program Files/Google/Chrome/Application/chrome.exe']
+    : ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'];
+  return env.CHROME_BIN || browsers.find(exists);
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const args = process.argv.slice(2);
   const env = testEnvironment(process.env);
-  if (process.platform === 'linux' && !env.CHROME_BIN) {
-    const browsers = ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'];
-    const browser = browsers.find(candidate => fs.existsSync(candidate));
+  if (!env.CHROME_BIN) {
+    const browser = findTestBrowser(env);
     if (browser) env.CHROME_BIN = browser;
   }
   const child = spawn(process.execPath, ['--test', ...(args.length ? args : ['tests/**/*.test.js'])], {
