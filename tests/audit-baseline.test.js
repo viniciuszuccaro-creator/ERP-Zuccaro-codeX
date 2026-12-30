@@ -184,7 +184,7 @@ test('generic read callers send canonical group and company context', async () =
   assert.match(layoutSource, /getEntityRecord'[\s\S]*?group_id: empresaAtual\?\.group_id[\s\S]*?empresa_id: empresaAtual\?\.id/);
   assert.match(statusSource, /getEntityRecord"[\s\S]*?group_id: gId \|\| null,[\s\S]*?empresa_id: eId \|\| null/);
   assert.doesNotMatch(statusSource, /catch \(_\)/);
-  assert.match(sortedHookSource, /entityListSorted"[\s\S]*?group_id: grupoAtual\?\.id[\s\S]*?empresa_id: empresaAtual\?\.id/);
+  assert.match(sortedHookSource, /entityListSorted"[\s\S]*?group_id: groupId[\s\S]*?empresa_id: empresaId/);
   assert.equal((viewerSource.match(/entityListSorted"/g) || []).length >= 2, true);
   assert.equal((viewerSource.match(/group_id: groupId,/g) || []).length >= 2, true);
   assert.equal((viewerSource.match(/empresa_id: empresaId,/g) || []).length >= 2, true);
