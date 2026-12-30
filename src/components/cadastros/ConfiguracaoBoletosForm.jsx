@@ -9,7 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { DollarSign, Save } from "lucide-react";
 import usePermissions from "@/components/lib/usePermissions";
-import { useContextoVisual } from "@/components/lib/useContextoVisual";
+import useIntegrationConfigScope from "./hooks/useIntegrationConfigScope";
 import CadastroCodigoRegistroField from "@/components/cadastros/CadastroCodigoRegistroField";
 
 const sanitizeText = (value, max = 500) => String(value ?? "").replace(/[<>]/g, "").slice(0, max).trim();
@@ -17,15 +17,14 @@ const sanitizeSecret = (value) => String(value ?? "").replace(/[<>]/g, "").slice
 const toNumber = (value, fallback = 0) => Number.isFinite(Number(value)) ? Number(value) : fallback;
 const toInteger = (value, fallback = 0) => Number.isFinite(Number(value)) ? parseInt(value, 10) : fallback;
 
-export default function ConfiguracaoBoletosForm({ config, item, data, initialData, defaultValues, onSubmit, isSubmitting, windowMode = false }) {
+export default function ConfiguracaoBoletosForm({ config, item, data, initialData, defaultValues, onSubmit, isSubmitting, windowMode = false, groupId: expectedGroupId = undefined, empresaId: expectedEmpresaId = undefined }) {
   const dadosIniciais = item || data || initialData || defaultValues || config;
-  const { canCreate, canEdit } = usePermissions();
-  const { empresaAtual, grupoAtual, contexto } = useContextoVisual();
-  const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || dadosIniciais?.group_id || null;
-  const contextoValido = Boolean(empresaAtual?.id || groupId || dadosIniciais?.empresa_id || dadosIniciais?.group_id);
+  const { canCreate, canEdit, isLoading: permissionsLoading } = usePermissions();
+  const { groupId, empresaId, canUseScope } = useIntegrationConfigScope(dadosIniciais, expectedGroupId, expectedEmpresaId);
   const podeCriar = canCreate("Cadastros", "ConfiguracaoBoletos") || canCreate("Sistema", "Boletos") || canCreate("Financeiro", "Boletos") || canCreate("Cadastros", null);
   const podeEditar = canEdit("Cadastros", "ConfiguracaoBoletos") || canEdit("Sistema", "Boletos") || canEdit("Financeiro", "Boletos") || canEdit("Cadastros", null);
-  const podeSalvar = dadosIniciais?.id ? podeEditar : podeCriar;
+  const hasSaveHandler = typeof onSubmit === "function";
+  const podeSalvar = hasSaveHandler && !permissionsLoading && (dadosIniciais?.id ? podeEditar : podeCriar);
   const [formData, setFormData] = useCadastroRecordState(dadosIniciais || {
     provedor: "Asaas",
     api_url: "",
@@ -43,7 +42,7 @@ export default function ConfiguracaoBoletosForm({ config, item, data, initialDat
     webhook_url: "",
     ativo: true,
     observacoes: ""
-  }, JSON.stringify([dadosIniciais?.id ?? null, dadosIniciais?.updated_at ?? dadosIniciais?.updated_date ?? null, grupoAtual?.id ?? null, empresaAtual?.id ?? null, contexto]));
+  }, JSON.stringify([dadosIniciais?.id ?? null, dadosIniciais?.updated_at ?? dadosIniciais?.updated_date ?? null, groupId, empresaId]));
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -51,8 +50,8 @@ export default function ConfiguracaoBoletosForm({ config, item, data, initialDat
       alert(dadosIniciais?.id ? "Sem permissão para editar configuracao de boletos." : "Sem permissão para criar configuracao de boletos.");
       return;
     }
-    if (!contextoValido) {
-      alert("Selecione um grupo ou empresa antes de salvar.");
+    if (!canUseScope()) {
+      alert("O contexto da integração está indisponível. Reabra a configuração no grupo ou empresa correto.");
       return;
     }
 
@@ -70,8 +69,8 @@ export default function ConfiguracaoBoletosForm({ config, item, data, initialDat
       desconto_antecipacao_percentual: toNumber(formData.desconto_antecipacao_percentual, 0),
       webhook_url: sanitizeText(formData.webhook_url, 500),
       observacoes: sanitizeText(formData.observacoes, 1000),
-      group_id: groupId || formData.group_id,
-      empresa_id: contexto === "empresa" ? empresaAtual?.id : formData.empresa_id
+      group_id: groupId,
+      empresa_id: empresaId
     };
 
     if (!payload.provedor || !payload.api_key) {
@@ -82,8 +81,11 @@ export default function ConfiguracaoBoletosForm({ config, item, data, initialDat
     await onSubmit(payload);
   };
 
+  if (!canUseScope()) return <p role="status">Reabra a configuração no grupo ou empresa correto.</p>;
+
   const form = (
     <form onSubmit={handleSubmit} className="space-y-6">
+      {!hasSaveHandler && <p role="status">Abra esta configuração pelo status da integração para salvar alterações.</p>}
       <CadastroCodigoRegistroField
             idOnly
             hasId={Boolean(dadosIniciais?.id)}
