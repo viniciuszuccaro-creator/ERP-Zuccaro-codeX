@@ -50,7 +50,7 @@ export default function CentroOperacaoForm({ centro, item, data, initialData, de
   const podeConsultarResponsaveis = contextoAutorizado && podeSalvar && Boolean(user?.id);
   const { data: colaboradores = [] } = useQuery({
     queryKey: ['colaboradores-centro-operacao', contextoCanonico?.scopeType, contextoCanonico?.groupId, contextoCanonico?.empresaId, user?.id],
-    queryFn: () => filterInContext('Colaborador', {}, 'nome_completo', 200),
+    queryFn: () => filterInContext('Colaborador', contextoCanonico.scopeType === 'empresa' ? { empresa_alocada_id: contextoCanonico.empresaId } : {}, 'nome_completo', 200),
     enabled: podeConsultarResponsaveis,
   });
 
