@@ -130,7 +130,7 @@ const reviewedUi = {
 
 const hashes = [
   ['src/components/auditoria/LogsAuditoria.jsx','f53b4b621ff640917f6563bdebfa30776622e938d95bac5b51955817d8a79468'],
-  ['src/components/expedicao/SeparacaoConferencia.jsx','39a2fbea027752da1ad606cbf77979094654426348ae1d954d6380d0ea7918d0'],
+  ['src/components/expedicao/SeparacaoConferencia.jsx','b7547df396903af2ed542c18186891c8b6e5932d915f6677db700d9d7b76f70e'],
   ['src/components/expedicao/painel-logistico/ControlsBar.jsx','a52ba3fde12196a19cbbbb90251bb64ad423af80045ffd2dbb7b374902c00e81'],
   ['src/pages/Agenda.jsx','be2f25c0c25fc4048e9c133f8acd2dfa9c0068432003cd23aad9ec7958f58566'],
   ['src/pages/Relatorios.jsx','77f4036cb1c0fa5fdaefb96bff7483b2fc11d607be97139aa138891a80e7d4ee'],

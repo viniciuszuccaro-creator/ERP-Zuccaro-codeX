@@ -152,14 +152,22 @@ export default function SeparacaoConferencia({
     }
   }, [dadosParaSeparacao, entregaId, pedido, isLoading, toast]);
 
-  const [checklist, setChecklist] = useState({
+  const checklistInicial = {
     conferiu_quantidade: false,
     conferiu_qualidade: false,
     conferiu_embalagem: false,
     conferiu_etiquetas: false,
     conferiu_documentos: false,
     observacoes_checklist: ""
-  });
+  };
+
+  const [checklist, setChecklist] = useState(checklistInicial);
+  const pedidoOperacaoId = pedidoOperacao?.id || null;
+
+  React.useLayoutEffect(() => {
+    setChecklist(checklistInicial);
+    setActiveTab("scanner");
+  }, [entregaId, pedidoOperacaoId]);
 
   const criarSeparacaoMutation = useMutation({
     mutationFn: async () => {
@@ -503,14 +511,15 @@ export default function SeparacaoConferencia({
             <div className="space-y-2 max-h-[60vh] overflow-auto">
               {candidatas.map((e) => {
                 const pedidoRel = (Array.isArray(pedidosCandidatos) ? pedidosCandidatos : [])
-                  .find((p) => p?.id && (p.id === e.pedido_id || p.id === e.pedidoId));
+                  .find((p) => p?.id && (p.id === e.pedido_id || p.id === e.pedidoId)
+                    && p.empresa_id === baseEmpresaId && (p.group_id || p.grupo_id) === baseGroupId);
                 const label = e.numero_entrega || e.numero_pedido || e.id;
                 return (
                   <Button
                     key={e.id}
                     type="button"
                     variant="outline"
-                    className="w-full justify-start"
+                    className="min-h-11 w-full justify-start"
                     disabled={!contextoBaseValido || !canConcluirSeparacao}
                     data-action="separacao-selecionar-entrega"
                     onClick={() => setEntregaIdSelecionada(e.id)}
