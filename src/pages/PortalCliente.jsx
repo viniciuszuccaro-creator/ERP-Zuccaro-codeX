@@ -193,7 +193,7 @@ export default function PortalCliente({ clienteId: propClienteId, adminMode = fa
             <RastreamentoRealtime cliente={cliente} deliveryId={deliveryId} onClearDelivery={() => abrirRastreamento(null)} />
           </TabsContent>
           <TabsContent value="documentos-novos" className="mt-0 w-full">
-            <DocumentosCliente />
+            <DocumentosCliente clienteId={cliente.id} />
           </TabsContent>
           <TabsContent value="solicitar-orcamento" className="mt-0 w-full">
             <SolicitarOrcamento />

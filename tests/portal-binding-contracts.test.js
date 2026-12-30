@@ -7,6 +7,8 @@ import {resolvePortalClienteId,resolvePortalClienteVinculado,assertPortalCliente
 import {consolidation82Hunks,consolidation82Remainder} from './helpers/consolidation82Remainder.js';
 import {consolidation83Hunks} from './helpers/consolidation83Remainder.js';
 import {consolidation84Hunks} from './helpers/consolidation84Remainder.js';
+import {filtrarTitulosPortal} from '../src/components/lib/portalClientePolicy.js';
+import {selectPortalScopeRows} from '../src/components/portal/portalOrdersScope.js';
 import {applyLocalEntityUpdateTransitions} from '../src/api/localEntityUpdateTransitions.js';
 
 const user={id:'synthetic-user'},client={id:'synthetic-client',portal_usuario_id:user.id};
@@ -103,5 +105,35 @@ for(const file of files)test(file+': real binding callback guards auth, rejects 
 });
 test('document query cache is actor-bound and disabled query callbacks do not read unrestricted data',async()=>{
  const [context,...children]=queries(files[3]);assert.notDeepEqual(bind(context.queryKey,{sessionUser:user}),bind(context.queryKey,{sessionUser:{id:'other'}}));
- for(const query of children){const deps={clienteId:null,sessionUser:user,base44:{entities:new Proxy({},{get(){assert.fail('unrestricted query');}})}};assert.equal(bind(query.enabled,deps),false);assert.deepEqual(await bind(query.queryFn,deps)(),[]);assert.notDeepEqual(bind(query.queryKey,deps),bind(query.queryKey,{...deps,sessionUser:{id:'other'}}));}
+ for(const query of children){const deps={clienteId:null,escopoDocumentos:null,sessionUser:user,base44:{entities:new Proxy({},{get(){assert.fail('unrestricted query');}})}};assert.equal(bind(query.enabled,deps),false);assert.deepEqual(await bind(query.queryFn,deps)(),[]);assert.notDeepEqual(bind(query.queryKey,deps),bind(query.queryKey,{...deps,sessionUser:{id:'other'}}));}
+});
+
+test('document queries require the linked company and reject records outside the three-part scope', async () => {
+  const [, notes, titles] = queries(files[3]);
+  const scope = { cliente_id: client.id, group_id: 'group-one', empresa_id: 'company-one' };
+  const calls = [];
+  const rows = [
+    { ...scope, id: 'valid', cliente_fornecedor_id: client.id, visivel_no_portal: true },
+    { ...scope, id: 'other-group', group_id: 'group-two', cliente_fornecedor_id: client.id, visivel_no_portal: true },
+    { ...scope, id: 'other-company', empresa_id: 'company-two', cliente_fornecedor_id: client.id, visivel_no_portal: true },
+    { ...scope, id: 'other-customer', cliente_id: 'another', cliente_fornecedor_id: 'another', visivel_no_portal: true },
+  ];
+  const deps = {
+    clienteId: client.id, sessionUser: user, escopoDocumentos: scope,
+    selectPortalScopeRows, applyPortalReadScope, filtrarTitulosPortal,
+    base44: { entities: {
+      NotaFiscal: { filter: async (...args) => { calls.push(args); return [...rows, { ...rows[0], id: 'conflict', cliente_fornecedor_id: 'another' }]; } },
+      ContaReceber: { filter: async (...args) => { calls.push(args); return rows; } },
+    } },
+  };
+  assert.deepEqual((await bind(notes.queryFn, deps)()).map(item => item.id), ['valid']);
+  assert.deepEqual((await bind(titles.queryFn, deps)()).map(item => item.id), ['valid']);
+  assert.deepEqual(calls, [
+    [{ cliente_fornecedor_id: client.id, group_id: scope.group_id, empresa_id: scope.empresa_id }, '-data_emissao', 100],
+    [scope, '-data_vencimento', 100],
+  ]);
+  for (const query of [notes, titles]) {
+    const otherCompany = { ...deps, escopoDocumentos: { ...scope, empresa_id: 'company-two' } };
+    assert.notDeepEqual(bind(query.queryKey, deps), bind(query.queryKey, otherCompany));
+  }
 });

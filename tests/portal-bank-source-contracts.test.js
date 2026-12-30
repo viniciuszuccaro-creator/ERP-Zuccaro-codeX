@@ -95,7 +95,7 @@ for(const file of [boletos,docs]){
   await assert.rejects(()=>consumer(file,{fail:true}).fn(title({linha_digitavel:'synthetic-existing-line'})),/synthetic storage failure/);
  });
  test(`${file}: success copy no longer claims issuance and preserves cache invalidation`,()=>{
-  const messages=[],queries=[];bind(file,{toast:{success:value=>messages.push(value)},qc:{invalidateQueries:value=>queries.push(value)},cliente:client,clienteId:client.id},'onSuccess')();
+  const messages=[],queries=[];bind(file,{toast:{success:value=>messages.push(value)},qc:{invalidateQueries:value=>queries.push(value)},cliente:client,clienteId:client.id,sessionUser:{id:'synthetic-actor'},escopoDocumentos:{cliente_id:client.id,group_id:'synthetic-group',empresa_id:'synthetic-company'}},'onSuccess')();
   assert.deepEqual(messages,['Dados existentes disponibilizados no portal']);assert.equal(queries.length,file===boletos?3:1);
  });
 }

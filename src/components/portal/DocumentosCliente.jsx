@@ -10,6 +10,7 @@ import { FileText, Download, Search, CreditCard, Eye, Calendar } from 'lucide-re
 import { toast } from 'sonner';
 import { displayScalar, isSafeHttpUrl } from '@/lib/utils';
 import { useUser } from '@/components/lib/UserContext';
+import { portalOrdersScope, selectPortalScopeRows } from './portalOrdersScope';
 import {
   applyPortalReadScope,
   assertPortalTituloDoCliente,
@@ -27,12 +28,12 @@ import {
  * ✅ Alertas de vencimento
  * ✅ w-full h-full
  */
-export default function DocumentosCliente() {
+export default function DocumentosCliente({ clienteId: clienteIdVinculado }) {
   const { user: sessionUser, isLoading: authLoading, error: authError } = useUser();
   const [searchTerm, setSearchTerm] = useState('');
   const qc = useQueryClient();
 
-  const { data: contexto, isLoading: loadingCtx } = useQuery({
+  const { data: contexto, isLoading: loadingCtx, isError: contextFailed } = useQuery({
     queryKey: ['portal-docs-contexto', sessionUser?.id],
     enabled: !!sessionUser?.id && !authLoading && !authError,
     queryFn: async () => {
@@ -46,31 +47,39 @@ export default function DocumentosCliente() {
   });
 
   const cliente = !authLoading && !authError && contexto?.user?.id === sessionUser?.id ? contexto?.cliente : null;
-  const clienteId = cliente?.id;
+  const clienteId = cliente?.id === clienteIdVinculado ? cliente?.id : null;
+  const escopoDocumentos = clienteId ? portalOrdersScope(cliente, sessionUser?.id) : null;
 
-  const { data: notasFiscais = [], isLoading: loadingNFe } = useQuery({
-    queryKey: ['minhas-nfes', clienteId, sessionUser?.id],
-    enabled: !!clienteId,
+  const { data: notasFiscais = [], isLoading: loadingNFe, isError: nfeFailed } = useQuery({
+    queryKey: ['minhas-nfes', clienteId, sessionUser?.id, escopoDocumentos],
+    enabled: !!escopoDocumentos,
     queryFn: async () => {
-      if (!clienteId) return [];
+      if (!escopoDocumentos) return [];
       const list = await base44.entities.NotaFiscal.filter({
         cliente_fornecedor_id: clienteId,
+        group_id: escopoDocumentos.group_id,
+        empresa_id: escopoDocumentos.empresa_id,
       }, '-data_emissao', 100);
+      if (!Array.isArray(list)) throw new Error('Resposta de notas fiscais inválida.');
       return applyPortalReadScope({
         entityName: 'NotaFiscal',
         portalClienteId: clienteId,
-        records: list.map((item) => ({ ...item, cliente_id: item.cliente_id || item.cliente_fornecedor_id })),
+        records: selectPortalScopeRows(
+          list.filter(item => item && (item.cliente_fornecedor_id == null || item.cliente_fornecedor_id === clienteId))
+            .map(item => ({ ...item, cliente_id: item.cliente_id ?? item.cliente_fornecedor_id })),
+          escopoDocumentos,
+        ),
       });
     },
   });
 
-  const { data: contasReceber = [], isLoading: loadingBoletos } = useQuery({
-    queryKey: ['meus-boletos', clienteId, sessionUser?.id],
-    enabled: !!clienteId,
+  const { data: contasReceber = [], isLoading: loadingBoletos, isError: boletoFailed } = useQuery({
+    queryKey: ['meus-boletos', clienteId, sessionUser?.id, escopoDocumentos],
+    enabled: !!escopoDocumentos,
     queryFn: async () => {
-      if (!clienteId) return [];
-      const list = await base44.entities.ContaReceber.filter({ cliente_id: clienteId }, '-data_vencimento', 100);
-      return filtrarTitulosPortal(list, clienteId);
+      if (!escopoDocumentos) return [];
+      const list = await base44.entities.ContaReceber.filter(escopoDocumentos, '-data_vencimento', 100);
+      return filtrarTitulosPortal(selectPortalScopeRows(list, escopoDocumentos), clienteId);
     },
   });
 
@@ -90,7 +99,7 @@ export default function DocumentosCliente() {
       });
     },
     onSuccess: () => {
-      qc.invalidateQueries({ queryKey: ['meus-boletos', clienteId] });
+      qc.invalidateQueries({ queryKey: ['meus-boletos', clienteId, sessionUser?.id, escopoDocumentos] });
       toast.success('Dados existentes disponibilizados no portal');
     },
     onError: (error) => toast.error(error?.message || 'Falha na 2ª via'),
@@ -161,8 +170,10 @@ export default function DocumentosCliente() {
     return <div className="p-6 text-sm text-slate-500" role="status" aria-live="polite" aria-busy="true">Carregando documentos do portal...</div>;
   }
 
-  if (!clienteId) {
-    return <div className="p-6 text-sm text-amber-700">Usuário sem vínculo de cliente no portal.</div>;
+  if (contextFailed) return <p role="alert">Não foi possível verificar o vínculo de documentos do Portal.</p>;
+
+  if (!escopoDocumentos) {
+    return <div className="p-6 text-sm text-amber-700" role="status">Documentos indisponíveis para o cliente e a empresa vinculados.</div>;
   }
 
   return (
@@ -199,6 +210,8 @@ export default function DocumentosCliente() {
         <TabsContent value="nfes" className="space-y-4 mt-6 w-full">
           {loadingNFe ? (
             <p role="status" aria-live="polite" aria-busy="true">Carregando notas fiscais...</p>
+          ) : nfeFailed ? (
+            <p role="alert">Não foi possível consultar as notas fiscais deste cliente.</p>
           ) : (
             <div className="grid gap-4 w-full">
               {filteredNFes.map((nfe) => (
@@ -275,6 +288,8 @@ export default function DocumentosCliente() {
         <TabsContent value="boletos" className="space-y-4 mt-6 w-full">
           {loadingBoletos ? (
             <p role="status" aria-live="polite" aria-busy="true">Carregando boletos...</p>
+          ) : boletoFailed ? (
+            <p role="alert">Não foi possível consultar os boletos deste cliente.</p>
           ) : (
             <div className="grid gap-4 w-full">
               {filteredBoletos.map((conta) => {

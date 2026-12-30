@@ -206,6 +206,11 @@ export function restorePortalOrdersSource(file, text) {
 }
 
 export function consolidation82Remainder(file,text,verify=true){
+ if (file === 'src/pages/PortalCliente.jsx' && text.includes('<DocumentosCliente clienteId={cliente.id} />')) {
+   const reviewed = '<DocumentosCliente clienteId={cliente.id} />';
+   assert.equal(text.split(reviewed).length, 2, 'Exact linked Portal documents entry');
+   text = text.replace(reviewed, '<DocumentosCliente />');
+ }
  text=consolidation83Remainder(file,portalNotificationRemainder(file,restorePortalOrdersSource(file,text)),false);
  const entry=consolidation82Hunks[file];if(!entry)return text;
  let source=text.replace(/\r\n/g,'\n');
