@@ -253,7 +253,7 @@ test("Chrome montado: Layout + AcoesRapidasGlobal + Cadastros Gerais + Paginatio
               export const useWindowManager = useWindow;
             `,
             base44: `export const isHttpBackendMode = false; export const base44 = {};`,
-            httpSession: `export const readErpHttpSession = () => ({ token: 'tok-synthetic', actorId: 'actor-cad-1' });`,
+            httpSession: `export const HTTP_CONTEXT_CHANGED = 'erp-http-context-changed'; export const readErpHttpSession = () => ({ token: 'tok-synthetic', actorId: 'actor-cad-1' });`,
             httpApi: `export const central360SessionKey = (t) => t || 'local';`,
             noopComp: `import React from 'react'; export default function Noop() { return null; }`,
             blockComp: `import React from 'react'; export default function BlockMock({ searchTerm }) { return <div data-block-mock="true">{searchTerm || 'ok'}</div>; }`,

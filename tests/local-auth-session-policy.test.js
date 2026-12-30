@@ -414,3 +414,205 @@ test('local auth stack binds session and refuses api-key browser bypass', async 
   assert.doesNotMatch(sessoes, /localStorage\.getItem\('group_atual_id'\)/);
   assert.match(sessoes, /filterInContext/);
 });
+
+test('autoedição local aceita preferências e seleção de contexto e preserva atributos de autorização', async () => {
+  const { selectLocalSelfUpdateFields } = await import('../src/api/localAuthSessionPolicy.js');
+  const allowed = {
+    preferencias_notificacoes: { som_notificacao: false }, configuracoes_sistema: { tema: 'Escuro' },
+    contexto_atual: 'empresa', grupo_atual_id: 'g1', empresa_atual_id: 'e1', ultima_empresa_id: 'e1',
+  };
+  assert.deepEqual(selectLocalSelfUpdateFields({
+    ...allowed, id: 'outro', role: 'admin', mestre_local: true,
+    perfil_acesso_id: 'privilegiado', empresas_vinculadas: ['e2'],
+  }), allowed);
+  assert.deepEqual(selectLocalSelfUpdateFields(null), {});
+});
+
+test('seleção de contexto local exige vínculos registrados para grupo e empresa', async () => {
+  const { assertLocalSelfUpdateContext } = await import('../src/api/localAuthSessionPolicy.js');
+  const user = {
+    grupo_atual_id: 'g1', contexto_atual: 'empresa', empresa_atual_id: 'e1',
+    empresas_vinculadas: [{ empresa_id: 'e2', ativo: false }, 'e3'],
+  };
+  const companies = [
+    { id: 'e1', group_id: 'g1' }, { id: 'e2', group_id: 'g1' }, { id: 'e3', group_id: 'g1' },
+    { id: 'e4', group_id: 'g2' },
+  ];
+  assert.throws(() => assertLocalSelfUpdateContext({ contexto_atual: 'grupo', grupo_atual_id: 'g2' }, user, companies), /não autorizado/);
+  assert.throws(() => assertLocalSelfUpdateContext({ empresa_atual_id: 'e2' }, user, companies), /não autorizada/);
+  assert.throws(() => assertLocalSelfUpdateContext({ empresa_atual_id: 'e4' }, user, companies), /não autorizada/);
+  assert.doesNotThrow(() => assertLocalSelfUpdateContext({ contexto_atual: 'empresa', empresa_atual_id: 'e3' }, user, companies));
+  assert.doesNotThrow(() => assertLocalSelfUpdateContext({ configuracoes_sistema: {} }, user, companies));
+});
+
+test('contexto local de grupo ignora a empresa anterior e seu valor padrão', async () => {
+  const source = await readFile(new URL('../src/api/localBase44Client.js', import.meta.url), 'utf8');
+  const start = source.indexOf('const getCurrentEmpresaId =');
+  const end = source.indexOf('const getCurrentContext', start);
+  assert.ok(start >= 0 && end > start);
+  const storage = new Map([['contexto_atual', 'grupo'], ['empresa_atual_id', 'anterior']]);
+  const getCompany = new Function('safeStorage', 'readUser', source.slice(start, end) + '\nreturn getCurrentEmpresaId;')(
+    { getItem: key => storage.get(key) },
+    () => ({ empresa_atual_id: 'anterior', empresa_padrao_id: 'padrao' }),
+  );
+  assert.equal(getCompany(), null);
+  storage.set('contexto_atual', 'empresa');
+  assert.equal(getCompany(), 'anterior');
+  assert.match(source, /patch.contexto_atual === 'grupo'\) safeStorage.removeItem\('empresa_atual_id'\)/);
+});
+
+test('normalização da conta comum preserva vínculos inativos sem herdar defaults administrativos', async () => {
+  const source = await readFile(new URL('../src/api/localBase44Client.js', import.meta.url), 'utf8');
+  const start = source.indexOf('const normalizeLocalUser =');
+  const end = source.indexOf('const ensureLocalTopology', start);
+  assert.ok(start >= 0 && end > start);
+  const normalize = new Function('isMasterLocalUser', 'localApiUser', 'uniqueByString',
+    source.slice(start, end) + '\nreturn normalizeLocalUser;')(
+    user => user.id === 'master', { id: 'master', _app_role: 'admin' },
+    values => Array.from(new Set(values.filter(Boolean))),
+  );
+  const result = normalize({
+    id: 'fixture', group_id: 'g', empresa_id: 'e',
+    empresas_vinculadas: [{ id: 'e2', ativo: false }],
+    grupos_vinculados: [{ id: 'g2', ativo: false }],
+  });
+  assert.equal(result._app_role, undefined);
+  assert.equal(result.pode_ver_todas_empresas, false);
+  assert.equal(result.pode_operar_em_grupo, false);
+  assert.equal(result.grupo_atual_id, 'g');
+  assert.deepEqual(result.empresas_vinculadas.map(({ empresa_id, ativo }) => [empresa_id, ativo]), [['e2', false]]);
+  assert.deepEqual(result.grupos_vinculados.map(({ grupo_id, ativo }) => [grupo_id, ativo]), [['g2', false]]);
+  assert.equal(normalize({ id: 'master' }).pode_ver_todas_empresas, true);
+});
+
+test('carga local preserva o escopo explícito e os vínculos inativos de usuários importados', async () => {
+  const source = await readFile(new URL('../src/api/localBase44Client.js', import.meta.url), 'utf8');
+  const start = source.indexOf('const normalizeSnapshotRecord =');
+  const end = source.indexOf('export const hydrateLocalBase44FromSnapshot', start);
+  assert.ok(start >= 0 && end > start);
+  const normalize = new Function('stripSegredosMigracao', source.slice(start, end) + '\nreturn normalizeSnapshotRecord;')(
+    ({ senha_hash: _secret, ...record }) => record,
+  );
+  const user = { id: 'fixture', group_id: 'g2', empresas_vinculadas: [{ empresa_id: 'e2', ativo: false }] };
+  const topology = { groupId: 'g1', groupIds: ['g1', 'g2'], empresaIds: ['e1', 'e2'] };
+  assert.deepEqual(normalize('User', { ...user, senha_hash: 'omitido' }, topology), user);
+  assert.deepEqual(normalize('User', { id: 'sem-escopo' }, topology), { id: 'sem-escopo' });
+  assert.match(source, /normalizeLocalUser\(isMasterLocalUser\(currentStoredUser\) \? /);
+});
+
+test('normalização da carga mantém cada perfil no grupo declarado na origem', async () => {
+  const source = await readFile(new URL('../src/api/localBase44Client.js', import.meta.url), 'utf8');
+  const start = source.indexOf('const normalizeSnapshotRecord =');
+  const end = source.indexOf('export const hydrateLocalBase44FromSnapshot', start);
+  const normalize = new Function(source.slice(start, end) + '\nreturn normalizeSnapshotRecord;')();
+  const topology = { groupId: 'g1', groupIds: ['g1', 'g2'] };
+  const profile = { id: 'fixture', nome_perfil: 'Comercial', grupo_id: 'g2', ativo: false };
+  assert.deepEqual(normalize('PerfilAcesso', profile, topology), { ...profile, nome: 'Comercial' });
+  const legacy = { id: 'legado', nome: 'Legado', group_id: 'grupo_001' };
+  assert.deepEqual(normalize('PerfilAcesso', legacy, topology), legacy);
+  assert.deepEqual(normalize('PerfilAcesso', { id: 'sem-grupo' }, topology), { id: 'sem-grupo', nome: undefined });
+});
+
+test('empresas importadas mantêm o grupo informado sem herdar o grupo principal', async () => {
+  const source = await readFile(new URL('../src/api/localBase44Client.js', import.meta.url), 'utf8');
+  const start = source.indexOf('const normalizeSnapshotRecord =');
+  const end = source.indexOf('export const hydrateLocalBase44FromSnapshot', start);
+  const normalize = new Function(source.slice(start, end) + '\nreturn normalizeSnapshotRecord;')();
+  const topology = { groupId: 'g1', groupIds: ['g1', 'g2'] };
+  const company = { id: 'e2', group_id: 'g2', grupo_id: 'g2' };
+  assert.deepEqual(normalize('Empresa', company, topology), company);
+  assert.deepEqual(normalize('Empresa', { id: 'sem-grupo' }, topology), { id: 'sem-grupo' });
+});
+
+test('topologia importada escolhe empresas somente no grupo selecionado', async () => {
+  const source = await readFile(new URL('../src/api/localBase44Client.js', import.meta.url), 'utf8');
+  const start = source.indexOf('const selectImportedTopology =');
+  const end = source.indexOf('const normalizeSnapshotRecord', start);
+  const select = new Function('getEntityStore', 'empresaPertenceAoGrupo',
+    source.slice(start, end) + '\nreturn selectImportedTopology;')(
+    (db, key) => db[key],
+    (company, groupId) => company.group_id === groupId,
+  );
+  const groups = [{ id: 'g1', imported_from_base44: true }, { id: 'g2', imported_from_base44: true }];
+  const otherCompany = { id: 'e2', group_id: 'g2', imported_from_base44: true };
+  const ownCompany = { id: 'e1', group_id: 'g1', imported_from_base44: true };
+  const topology = select({ GrupoEmpresarial: groups, Empresa: [otherCompany, ownCompany] });
+  assert.equal(topology.empresaId, 'e1');
+  assert.deepEqual(topology.empresaIds, ['e1']);
+  assert.equal(select({ GrupoEmpresarial: groups, Empresa: [otherCompany] }).empresaId, null);
+});
+
+test('carga local deriva grupo apenas da empresa identificada e preserva escopos declarados', async () => {
+  const source = await readFile(new URL('../src/api/localBase44Client.js', import.meta.url), 'utf8');
+  const start = source.indexOf('const normalizeSnapshotRecord =');
+  const end = source.indexOf('export const hydrateLocalBase44FromSnapshot', start);
+  const normalize = new Function(source.slice(start, end) + '\nreturn normalizeSnapshotRecord;')();
+  const topology = { groupId: 'g1', companiesById: new Map([['e2', { grupo_id: 'g2' }]]) };
+  assert.deepEqual(normalize('Produto', { id: 'p', empresa_id: 'e2' }, topology),
+    { id: 'p', empresa_id: 'e2', group_id: 'g2' });
+  assert.deepEqual(normalize('Produto', { id: 'p', empresa_id: 'desconhecida' }, topology),
+    { id: 'p', empresa_id: 'desconhecida' });
+  assert.deepEqual(normalize('Produto', { id: 'p', grupo_id: 'grupo_legado' }, topology),
+    { id: 'p', grupo_id: 'grupo_legado' });
+});
+
+test('índice da carga usa somente empresas incluídas e mantém os campos existentes em atualizações parciais', async () => {
+  const source = await readFile(new URL('../src/api/localBase44Client.js', import.meta.url), 'utf8');
+  const start = source.indexOf('const buildSnapshotCompanyIndex =');
+  const end = source.indexOf('const normalizeSnapshotRecord', start);
+  const build = new Function('isRecordDeletedLocally', source.slice(start, end) + '\nreturn buildSnapshotCompanyIndex;')(
+    (_entity, id) => id === 'removida',
+  );
+  const stored = [{ id: 'e1', group_id: 'g1' }];
+  const incoming = [{ id: 'e1', nome: 'Atualizada' }, { id: 'removida', group_id: 'g2' }];
+  assert.deepEqual(build(stored, incoming).get('e1'), { id: 'e1', group_id: 'g1', nome: 'Atualizada' });
+  assert.equal(build(stored, incoming).has('removida'), false);
+  assert.equal(build(stored, []).get('e1').nome, undefined);
+  assert.match(source, /buildSnapshotCompanyIndex\(getEntityStore\(db, 'Empresa'\), rowsForImport\('Empresa'\)\)/);
+});
+
+test('carga local descarta cadastros com grupo conflitante sem reatribuir o registro', async () => {
+  const source = await readFile(new URL('../src/api/localBase44Client.js', import.meta.url), 'utf8');
+  const start = source.indexOf('const normalizeSnapshotRecord =');
+  const end = source.indexOf('export const hydrateLocalBase44FromSnapshot', start);
+  const normalize = new Function(source.slice(start, end) + '\nreturn normalizeSnapshotRecord;')();
+  const topology = { companiesById: new Map([['e2', { group_id: 'g2' }]]) };
+  assert.equal(normalize('Produto', { id: 'p', empresa_id: 'e2', group_id: 'g1' }, topology), null);
+  assert.equal(normalize('Produto', { id: 'p', grupo_id: 'g2', group_id: 'g1' }, topology), null);
+  assert.deepEqual(normalize('Produto', { id: 'p', empresa_id: 'e2', grupo_id: 'g2' }, topology),
+    { id: 'p', empresa_id: 'e2', grupo_id: 'g2' });
+});
+
+test('carga parcial valida o registro final antes de substituir o cadastro salvo', async () => {
+  const source = await readFile(new URL('../src/api/localBase44Client.js', import.meta.url), 'utf8');
+  const merge = source.slice(source.indexOf('const mergeSnapshotRecords ='), source.indexOf('const selectImportedTopology ='));
+  const normalize = source.slice(source.indexOf('const normalizeSnapshotRecord ='), source.indexOf('export const hydrateLocalBase44FromSnapshot'));
+  const run = new Function('getEntityStore', 'isRecordDeletedLocally', 'now',
+    merge + normalize + '\nreturn { mergeSnapshotRecords, normalizeSnapshotRecord };')(
+    (db, name) => db[name], () => false, () => '2026-01-01',
+  );
+  const before = { id: 'p', empresa_id: 'e2', group_id: 'g2', nome: 'Original' };
+  const db = { Produto: [before] };
+  const topology = { companiesById: new Map([['e2', { group_id: 'g2' }]]) };
+  const prepare = (row, stored) => run.normalizeSnapshotRecord('Produto', row, topology, stored);
+  assert.deepEqual(run.mergeSnapshotRecords(db, 'Produto', [{ id: 'p', group_id: 'g1' }], prepare),
+    { created: 0, updated: 0, scopeConflicts: 1 });
+  assert.deepEqual(db.Produto[0], before);
+  assert.deepEqual(run.mergeSnapshotRecords(db, 'Produto', [{ id: 'p', nome: 'Atualizado' }], prepare),
+    { created: 0, updated: 1 });
+  assert.equal(db.Produto[0].group_id, 'g2');
+  assert.equal(db.Produto[0].nome, 'Atualizado');
+});
+
+test('carga local valida o campo de empresa específico do cadastro', async () => {
+  const source = await readFile(new URL('../src/api/localBase44Client.js', import.meta.url), 'utf8');
+  const start = source.indexOf('const normalizeSnapshotRecord =');
+  const end = source.indexOf('export const hydrateLocalBase44FromSnapshot', start);
+  const normalize = new Function(source.slice(start, end) + '\nreturn normalizeSnapshotRecord;')();
+  const topology = { companiesById: new Map([['e1', { group_id: 'g1' }], ['e2', { group_id: 'g2' }]]) };
+  const supplier = { id: 'f', empresa_dona_id: 'e2' };
+  assert.deepEqual(normalize('Fornecedor', supplier, topology, {}, 'empresa_dona_id'),
+    { ...supplier, group_id: 'g2' });
+  assert.equal(normalize('Fornecedor', { ...supplier, empresa_id: 'e1' }, topology, {}, 'empresa_dona_id'), null);
+  assert.equal(normalize('Fornecedor', { ...supplier, group_id: 'g1' }, topology, {}, 'empresa_dona_id'), null);
+});

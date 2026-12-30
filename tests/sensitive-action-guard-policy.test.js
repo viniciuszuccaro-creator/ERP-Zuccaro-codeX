@@ -64,3 +64,38 @@ test('sensitive wrappers share one boolean cache and one inflight request map', 
   assert.equal(second.inflight.get('guard-key'), pending);
   assert.deepEqual(second.cache.get('guard-key'), { allowed: true, ts: 1 });
 });
+
+test('sensitive guard keeps group and company decisions in separate cache entries', () => {
+  const context = {
+    permission: 'comercial.pedido.aprovar',
+    groupId: 'grupo-cpa',
+    empresaId: 'cpa-ferro-aco',
+  };
+  const company = buildSensitiveGuardRequest({ ...context, scopeType: 'company' });
+  const group = buildSensitiveGuardRequest({ ...context, scopeType: 'group' });
+  const otherGroupRequest = buildSensitiveGuardRequest({
+    ...context, scopeType: 'group', empresaId: 'outra-empresa-do-grupo',
+  });
+
+  assert.equal(company.valid, true);
+  assert.equal(group.valid, true);
+  assert.notEqual(company.key, group.key);
+  assert.equal(group.key, otherGroupRequest.key);
+  assert.deepEqual(group.payload, otherGroupRequest.payload);
+});
+
+test('context change detaches cached and pending decisions from the next session', () => {
+  const host = new EventTarget();
+  const eventName = 'test-context-changed';
+  const original = getSensitiveGuardState(host, eventName);
+  original.cache.set('key', { allowed: true, ts: 1 });
+  original.inflight.set('key', Promise.resolve(true));
+
+  host.dispatchEvent(new Event(eventName));
+  const current = getSensitiveGuardState(host, eventName);
+
+  assert.notEqual(original.cache, current.cache);
+  assert.notEqual(original.inflight, current.inflight);
+  assert.equal(current.cache.size, 0);
+  assert.equal(current.inflight.size, 0);
+});

@@ -28,3 +28,8 @@ test('recuperação: página com ProtectedSection CRM/Atendimento', () => {
   assert.match(page, /action="visualizar"/);
   assert.match(page, /buildEscalarParaHub/);
 });
+
+test('troca de grupo ou empresa desmonta o atendimento anterior e separa o histórico', () => {
+  assert.match(page, /<ChatbotAtendimentoContent\s+key=\{JSON\.stringify\(\[groupId, empresaId\]\)\}/);
+  assert.match(page, /queryKey: \['chatbot-interacoes', sessaoAtual, empresaId, groupId\]/);
+});

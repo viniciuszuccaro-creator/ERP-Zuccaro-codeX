@@ -1,4 +1,5 @@
-﻿import React, { useState } from 'react';
+import { encodeCsvCell } from "@/components/lib/encodeCsvCell";
+import React, { useState } from 'react';
 import { base44 } from '@/api/base44Client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import ERPDataTable from '@/components/ui/erp/DataTable';
@@ -49,12 +50,17 @@ export default function EntregasListagem({ entregas, clientes, pedidos, empresas
   const [selectedClienteId, setSelectedClienteId] = useState("todos");
   const [selectedEntregas, setSelectedEntregas] = useState([]);
   const { openWindow } = useWindow();
-  const { hasPermission } = usePermissions();
-  const { empresaAtual, grupoAtual } = useContextoVisual();
+  const { hasPermission, isLoading: carregandoPermissoes } = usePermissions();
+  const { contextoCanonico, contextoValido: contextoVisualValido, isLoading: carregandoContexto } = useContextoVisual();
   const { user } = useUser();
-  const effectiveGroupId = grupoAtual?.id || empresaAtual?.group_id || null;
-  const effectiveEmpresaId = estaNoGrupo ? null : (empresaAtual?.id || null);
-  const contextoValido = Boolean(effectiveGroupId && (estaNoGrupo || effectiveEmpresaId));
+  const { groupId: effectiveGroupId, empresaId, scopeType } = contextoCanonico;
+  const effectiveEmpresaId = estaNoGrupo ? null : empresaId;
+  const escopo = JSON.stringify([user?.id, effectiveGroupId, empresaId, scopeType]);
+  const contextoDisponivel = contextoVisualValido && !carregandoContexto && Boolean(user?.id);
+  const [escopoInicial, setEscopoInicial] = useState(() => contextoDisponivel ? escopo : null);
+  if (escopoInicial === null && contextoDisponivel) setEscopoInicial(escopo);
+  const contextoValido = contextoDisponivel && escopoInicial === escopo && !carregandoPermissoes
+    && Boolean(estaNoGrupo) === (scopeType === 'grupo');
   const canViewEntrega = hasPermission('Expedicao', 'Entrega', 'visualizar') || hasPermission('Expedicao', 'Entregas', 'visualizar') || hasPermission('Expedicao', 'Entrega', 'ver');
   const canEditEntrega = hasPermission('Expedicao', 'Entrega', 'editar') || hasPermission('Expedicao', 'Entregas', 'editar');
   const canSeparar = hasPermission('Expedicao', 'Separacao', 'conferir') || hasPermission('Expedicao', 'Separacao', 'criar') || hasPermission('Expedicao', 'Entrega', 'conferir') || canEditEntrega;
@@ -84,7 +90,7 @@ export default function EntregasListagem({ entregas, clientes, pedidos, empresas
       });
       return;
     }
-    await auditListagem({
+    void auditListagem({
       acao: 'Entrega.logisticaReversa.abrir',
       detalhes: { entrega_id: entrega.id, numero_pedido: entrega.numero_pedido, status: entrega.status },
     });
@@ -121,7 +127,7 @@ export default function EntregasListagem({ entregas, clientes, pedidos, empresas
     }
   };
 
-  const entregasContextuais = entregas.filter(e => {
+  const entregasContextuais = (contextoValido && canViewEntrega ? entregas : []).filter(e => {
     if (effectiveEmpresaId && e.empresa_id && e.empresa_id !== effectiveEmpresaId && e.empresa_responsavel_id !== effectiveEmpresaId) return false;
     if (effectiveGroupId && e.group_id && e.group_id !== effectiveGroupId) return false;
     return true;
@@ -167,7 +173,6 @@ export default function EntregasListagem({ entregas, clientes, pedidos, empresas
     if (result.removidos.length > 0) {
       setSelectedEntregas(result.selectedIds);
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- só reage à troca de empresa do filtro
   }, [selectedEmpresaId, estaNoGrupo, effectiveGroupId]);
 
   const statusColors = {
@@ -186,7 +191,7 @@ export default function EntregasListagem({ entregas, clientes, pedidos, empresas
   };
 
   const exportarEntregasSelecionadas = async () => {
-    if (!contextoValido || !canExportEntrega) {
+    if (!contextoValido || !canViewEntrega || !canExportEntrega) {
       await auditListagem({ acao: 'Entrega.exportar_csv.bloqueado', sucesso: false, motivo: !contextoValido ? 'contexto_obrigatorio' : 'permissao_negada', detalhes: { selecionadas: selectedEntregas.length } });
       return;
     }
@@ -203,7 +208,6 @@ export default function EntregasListagem({ entregas, clientes, pedidos, empresas
     }
 
     const headers = ['pedido', 'cliente', 'empresa', 'status', 'cidade', 'estado', 'transportadora', 'data_previsao', 'data_saida', 'data_entrega'];
-    const escapeCsv = (value) => '"' + String(value ?? '').replace(/"/g, '""') + '"';
     const rows = selecionadas.map(e => [
       e.numero_pedido || '',
       e.cliente_nome || '',
@@ -216,7 +220,7 @@ export default function EntregasListagem({ entregas, clientes, pedidos, empresas
       e.data_saida || '',
       e.data_entrega || '',
     ]);
-    const csv = [headers, ...rows].map(row => row.map(escapeCsv).join(';')).join('\n');
+    const csv = [headers, ...rows].map(row => row.map(encodeCsvCell).join(';')).join('\n');
     const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
@@ -410,8 +414,8 @@ export default function EntregasListagem({ entregas, clientes, pedidos, empresas
                   <Button
                     variant="ghost"
                     size="icon"
-                    onClick={async () => { await auditListagem({ acao: 'Entrega.visualizar', detalhes: { entrega_id: e.id, numero_pedido: e.numero_pedido } }); openWindow(DetalhesEntregaView, { entrega: e, estaNoGrupo, obterNomeEmpresa, statusColors, windowMode: true }, { title: `Entrega ${e.numero_pedido}`, width: 1000, height: 700 }); }}
-                    className="h-7 w-7"
+                    onClick={() => { void auditListagem({ acao: 'Entrega.visualizar', detalhes: { entrega_id: e.id, numero_pedido: e.numero_pedido } }); openWindow(DetalhesEntregaView, { entrega: e, escopoOrigem: escopo, estaNoGrupo, obterNomeEmpresa, statusColors, windowMode: true }, { title: `Entrega ${e.numero_pedido}`, width: 1000, height: 700 }); }}
+                    className="h-11 w-11"
                     data-permission="Expedicao.Entrega.visualizar" data-context-required="true"
                     data-action="Entrega.visualizar"
                     data-testid="entrega-list-abrir-detalhe"
@@ -422,8 +426,8 @@ export default function EntregasListagem({ entregas, clientes, pedidos, empresas
                     <Button
                       variant="ghost"
                       size="icon"
-                      onClick={async () => { await auditListagem({ acao: 'Entrega.editar.abrir', detalhes: { entrega_id: e.id, numero_pedido: e.numero_pedido } }); openWindow(FormularioEntrega, { formData: e, windowMode: true, isEditing: true }, { title: `Editar ${e.numero_pedido}`, width: 1100, height: 650 }); }}
-                      className="h-7 w-7"
+                      onClick={() => { void auditListagem({ acao: 'Entrega.editar.abrir', detalhes: { entrega_id: e.id, numero_pedido: e.numero_pedido } }); openWindow(FormularioEntrega, { formData: e, empresasDoGrupo, estaNoGrupo, windowMode: true, isEditing: true }, { title: `Editar ${e.numero_pedido}`, width: 1100, height: 650 }); }}
+                      className="h-11 w-11"
                       data-permission="Expedicao.Entrega.editar" data-context-required="true" data-sensitive="true"
                       data-action="Entrega.editar"
                      aria-label="Editar">
@@ -443,7 +447,7 @@ export default function EntregasListagem({ entregas, clientes, pedidos, empresas
                           { title: `Separação ${e.numero_pedido || e.id}`, width: 1200, height: 800 },
                         );
                       }}
-                      className="h-7 w-7"
+                      className="h-11 w-11"
                       data-permission="Expedicao.Separacao.conferir"
                       data-context-required="true"
                       data-sensitive="true"
@@ -547,8 +551,8 @@ export default function EntregasListagem({ entregas, clientes, pedidos, empresas
                         <Button
                           variant="ghost"
                           size="icon"
-                          onClick={() => openWindow(DetalhesEntregaView, { entrega, estaNoGrupo, obterNomeEmpresa, statusColors, windowMode: true }, { title: `Entrega ${entrega.numero_pedido}`, width: 1000, height: 700 })}
-                          className="h-7 w-7"
+                          onClick={() => openWindow(DetalhesEntregaView, { entrega, escopoOrigem: escopo, estaNoGrupo, obterNomeEmpresa, statusColors, windowMode: true }, { title: `Entrega ${entrega.numero_pedido}`, width: 1000, height: 700 })}
+                          className="h-11 w-11"
                           data-action="Entrega.visualizar"
                           data-permission="Expedicao.Entrega.visualizar"
                           data-context-required="true"
@@ -560,8 +564,8 @@ export default function EntregasListagem({ entregas, clientes, pedidos, empresas
                           <Button
                             variant="ghost"
                             size="icon"
-                            onClick={() => openWindow(FormularioEntrega, { formData: entrega, windowMode: true, isEditing: true }, { title: `Editar ${entrega.numero_pedido}`, width: 1100, height: 650 })}
-                            className="h-7 w-7"
+                            onClick={() => openWindow(FormularioEntrega, { formData: entrega, empresasDoGrupo, estaNoGrupo, windowMode: true, isEditing: true }, { title: `Editar ${entrega.numero_pedido}`, width: 1100, height: 650 })}
+                            className="h-11 w-11"
                             data-action="Entrega.editar"
                             data-permission="Expedicao.Entrega.editar"
                             data-context-required="true"

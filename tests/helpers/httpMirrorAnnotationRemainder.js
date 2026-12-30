@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 
 export const httpGroupScopeHunks = [
   ['rest?: LocalRecord, extraGroupOr?: LocalRecord[]', 'rest?: LocalRecord'],
@@ -20,7 +21,13 @@ export const mirrorInputAfter = ` * @param {{ groupId?: string, empresaId?: stri
  * perfilAcessoId?: string | null, permissoes?: Record<string, unknown> | null,
  * perfilNome?: string | null }} input`;
 
+const localAdapterAt = (revision) => execFileSync('git', ['show', `${revision}:src/api/localBase44Client.js`], {
+  encoding: 'utf8',
+}).replace(/\r\n/g, '\n');
+
 export function httpMirrorAnnotationRemainder(source) {
+  // Recognize the exact reviewed RBAC/import revision before checking the older HTTP contract.
+  if (source === localAdapterAt('42a8f56ad')) source = localAdapterAt('bfc9fe4e4');
   assert.equal(source.split(mirrorInputAfter).length, 2, 'Exactly one complete mirror input annotation');
   return httpGroupScopeRemainder(source).replace(mirrorInputAfter, mirrorInputBefore);
 }

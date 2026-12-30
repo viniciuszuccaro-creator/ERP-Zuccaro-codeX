@@ -1,3 +1,5 @@
+import { empresaPertenceAoGrupo, normalizeIdentifier, userTemAcessoEmpresa, userTemAcessoGrupo } from '../components/lib/contextoMultiempresaPolicy.js';
+
 const INACTIVE_STATUSES = new Set(['inativo', 'desligado', 'bloqueado', 'inativa', 'suspenso', 'suspensa']);
 const AUTH_DENIAL_REASONS = new Set([
   'unauthenticated',
@@ -457,3 +459,39 @@ export const assertInteractiveAuthAllowed = ({
   }
   return { allowed: true, reason: null };
 };
+
+const SELF_UPDATE_FIELDS = new Set([
+  'preferencias_notificacoes', 'configuracoes_sistema',
+  'contexto_atual', 'grupo_atual_id', 'empresa_atual_id', 'ultima_empresa_id',
+]);
+
+export function selectLocalSelfUpdateFields(updates) {
+  return Object.fromEntries(Object.entries(updates ?? {}).filter(([key]) => SELF_UPDATE_FIELDS.has(key)));
+}
+
+
+export function assertLocalSelfUpdateContext(patch, user, companies) {
+  const contextKeys = ['contexto_atual', 'grupo_atual_id', 'empresa_atual_id', 'ultima_empresa_id'];
+  if (!contextKeys.some(key => Object.hasOwn(patch, key))) return;
+
+  const groupId = normalizeIdentifier(Object.hasOwn(patch, 'grupo_atual_id') ? patch.grupo_atual_id : user?.grupo_atual_id ?? user?.grupo_padrao_id ?? user?.group_id);
+  const scope = Object.hasOwn(patch, 'contexto_atual') ? patch.contexto_atual : user?.contexto_atual ?? 'empresa';
+  if (!userTemAcessoGrupo(user, groupId) || !['grupo', 'empresa'].includes(scope)
+    || (scope === 'grupo' && Object.hasOwn(patch, 'contexto_atual') && user?.pode_operar_em_grupo === false)) {
+    throw new Error('Grupo ou contexto não autorizado.');
+  }
+
+  if (Object.hasOwn(patch, 'empresa_atual_id')
+    || (scope === 'empresa' && (Object.hasOwn(patch, 'contexto_atual') || Object.hasOwn(patch, 'grupo_atual_id')))) {
+    const companyId = normalizeIdentifier(Object.hasOwn(patch, 'empresa_atual_id') ? patch.empresa_atual_id : user?.empresa_atual_id ?? user?.empresa_padrao_id);
+    const company = companies.find(record => normalizeIdentifier(record.id) === companyId);
+    if (!company || !userTemAcessoEmpresa({ ...user, grupo_atual_id: groupId }, company)) {
+      throw new Error('Empresa não autorizada para este usuário.');
+    }
+  }
+  if (Object.hasOwn(patch, 'ultima_empresa_id')) {
+    const companyId = normalizeIdentifier(patch.ultima_empresa_id);
+    const company = companies.find(record => normalizeIdentifier(record.id) === companyId);
+    if (!company || !empresaPertenceAoGrupo(company, groupId)) throw new Error('Empresa fora do grupo ativo.');
+  }
+}

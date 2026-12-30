@@ -94,7 +94,7 @@
   },
   {
     "file": "src/components/crm/FunilComercialInteligente.jsx",
-    "emittedBeforeSha256": "9fbb6c9e03f0f6746e6c41650e1caea3a0b1f74542a82c3a80d123b9d9ed9eb3",
+    "emittedBeforeSha256": "098ef3bca50f2642474167347c7b5c6980fac757cec7310b822c0cbc8656b212",
     "operands": 2,
     "lines": [
       {
@@ -142,7 +142,7 @@
   },
   {
     "file": "src/components/expedicao/DetalhesEntregaView.jsx",
-    "emittedBeforeSha256": "a11ed2f9b593725c566580ba3dc3a10a20acc5bc816a5c26030e64c5b584bba3",
+    "emittedBeforeSha256": "154739850eb7f9704459204c5eb5f96c154bd6e90a0163efeecfb52da65de06d",
     "operands": 4,
     "lines": [
       {
@@ -280,7 +280,7 @@
   },
   {
     "file": "src/components/producao/ApontamentoProducao.jsx",
-    "emittedBeforeSha256": "b460a9b99902b37c9aa18c3946be748912ec07941ef0de2d992d67372a730a49",
+    "emittedBeforeSha256": "78d88f540317014b9062ca973315b5077c496d86cf31e832badbf664f72f5cad",
     "operands": 2,
     "lines": [
       {

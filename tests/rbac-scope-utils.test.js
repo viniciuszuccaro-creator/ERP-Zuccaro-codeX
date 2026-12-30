@@ -5,6 +5,7 @@ import {
   buildPerfilCardInfo,
   buildPerfilDeleteBlock,
   perfilNoEscopo,
+  usuarioNoEscopo,
   toggleGlobalPermissoesState,
   togglePermissaoState,
   toggleSecaoPermissoesState,
@@ -96,4 +97,12 @@ test('global toggle checks catalog membership before clearing permissions', () =
   assert.deepEqual(toggleGlobalPermissoesState({ ...options, permissoes }), {
     comercial: { pedidos: [] },
   });
+});
+
+test('usuários exigem contexto válido e vínculo com a empresa selecionada', () => {
+  const escopo = { contexto: 'empresa', grupoAtivoId: 'G', empresaAtivaId: 'A' };
+  assert.equal(usuarioNoEscopo({ ...escopo, usuario: { id: 'sem-vinculo' } }), false);
+  assert.equal(usuarioNoEscopo({ ...escopo, usuario: { group_id: 'G', empresa_id: 'B' } }), false);
+  assert.equal(usuarioNoEscopo({ ...escopo, usuario: { empresas_vinculadas: [{ empresa_id: 'A' }] } }), true);
+  assert.equal(usuarioNoEscopo({ ...escopo, empresaAtivaId: undefined, usuario: { group_id: 'G' } }), false);
 });

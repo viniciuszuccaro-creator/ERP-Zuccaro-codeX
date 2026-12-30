@@ -1,13 +1,12 @@
 /// <reference path="./browserRuntimeContracts.d.ts" />
 import { useQuery } from "@tanstack/react-query";
-import { useEffect, useRef } from "react";
-import { base44 } from "@/api/base44Client";
+import { base44, isHttpBackendMode } from "@/api/base44Client";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
-import { idbGet, idbSet } from "@/components/lib/useIndexedDBCache";
+import { useUser } from "@/components/lib/UserContext";
+import { readErpHttpSession } from "@/api/erpHttpSession";
+import { central360SessionKey } from "@/api/httpApiClient";
 
-// In-flight dedupe + tiny backoff for 429 on entityListSorted
-const __elsInflight = (typeof window !== 'undefined' ? (window.__elsInflight || (window.__elsInflight = new Map())) : new Map());
-const __elsCache = (typeof window !== 'undefined' ? (window.__elsCache || (window.__elsCache = new Map())) : new Map());
+// Controle de frequência e backoff para respostas 429
 const __elsLastCallAt = (typeof window !== 'undefined' ? (window.__elsLastCallAt || (window.__elsLastCallAt = new Map())) : new Map());
 const __elsCooldownUntil = (typeof window !== 'undefined' ? (window.__elsCooldownUntil || (window.__elsCooldownUntil = new Map())) : new Map());
 const __elsEntityBusy = (typeof window !== 'undefined' ? (window.__elsEntityBusy || (window.__elsEntityBusy = new Map())) : new Map());
@@ -92,28 +91,28 @@ export default function useEntityListSorted(entityName, criterios = {}, options 
     (filtroContextOutside && (filtroContextOutside.group_id || filtroContextOutside[campo]))
   );
 
-  // Chave estável da query para SWR placeholderData + IDB
-  const cacheKey = stableStringify({ entityName, filtroFinal, finalSortField, finalSortDirection, limit, page, pageSize });
-  const idbKey = `els_${entityName}_${cacheKey}`.slice(0, 200);
-
-  // Fase 3: carrega IDB de forma assíncrona no ref para placeholder síncrono
-  const idbRef = useRef(undefined);
-  useEffect(() => {
-    idbGet(idbKey).then((v) => { if (Array.isArray(v)) idbRef.current = v; }).catch(() => {});
-  }, [idbKey]);
+  const { user } = useUser();
+  const session = readErpHttpSession();
+  const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
+  const empresaId = empresaAtual?.id || null;
+  const actorId = isHttpBackendMode ? session?.actorId : user?.id;
+  const scope = [groupId, empresaId, actorId, central360SessionKey(session?.token)];
+  const queryKey = ["entityListSorted", entityName, stableStringify(filtroFinal || {}), finalSortField, finalSortDirection, limit, page, pageSize, ...scope];
 
   return useQuery({
-    queryKey: ["entityListSorted", entityName, stableStringify(filtroFinal || {}), finalSortField, finalSortDirection, limit, page, pageSize],
-    queryFn: async () => {
+    queryKey,
+    queryFn: async ({ signal }) => {
+      const assertCurrentScope = () => {
+        const current = readErpHttpSession();
+        if (signal.aborted || (isHttpBackendMode && (
+          current?.token !== session?.token || current?.actorId !== actorId ||
+          current?.groupId !== groupId || (current?.empresaId || null) !== empresaId
+        ))) throw new Error('CONTEXT_CHANGED');
+      };
       const filtro = filtroFinal;
 
       const effLimit = Math.max(1, Math.min((typeof limit === 'number' && limit > 0) ? limit : pageSize, 500));
       const effSkip = (typeof page === 'number' && typeof pageSize === 'number') ? Math.max(0, (Math.max(1, page) - 1) * pageSize) : 0;
-
-      const key = stableStringify({ entityName, filtro, finalSortField, finalSortDirection, limit: effLimit, skip: effSkip });
-      if (__elsInflight.has(key)) {
-        return __elsInflight.get(key);
-      }
 
       const exec = async () => {
         // Serializa por entidade para evitar bursts concorrentes
@@ -139,23 +138,22 @@ export default function useEntityListSorted(entityName, criterios = {}, options 
         let attempt = 0;
         while (true) {
           try {
+            assertCurrentScope();
             const res = await base44.functions.invoke("entityListSorted", {
               entityName,
               filter: filtro,
-              group_id: grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null,
-              empresa_id: empresaAtual?.id || null,
+              group_id: groupId,
+              empresa_id: empresaId,
               sortField: finalSortField,
               sortDirection: finalSortDirection,
               limit: effLimit,
               skip: effSkip,
               __headers: { 'Accept-Encoding': 'gzip' },
             });
+            assertCurrentScope();
             const out = Array.isArray(res?.data) ? res.data : [];
-            __elsCache.set(key, out);
             __elsLastCallAt.set(entityName, Date.now());
             __elsStrikeCount.set(entityName, 0);
-            // Fase 3: persiste no IDB (TTL 10 min) para cache entre recarregamentos
-            idbSet(idbKey, out, 10 * 60 * 1000).catch(() => {});
             return out;
           } catch (err) {
             const status = err?.response?.status || err?.status;
@@ -171,53 +169,30 @@ export default function useEntityListSorted(entityName, criterios = {}, options 
                 attempt++;
                 continue;
               }
-              if (__elsCache.has(key)) {
-                __elsCooldownUntil.set(entityName, Date.now() + 5000);
-                return __elsCache.get(key);
-              }
-              // Fase 3: fallback IDB no 429 sem cache em memória
-              try {
-                const idbFallback = await idbGet(idbKey);
-                if (Array.isArray(idbFallback)) return idbFallback;
-              } catch (fallbackError) {
-                console.warn('[useEntityListSorted] Cache IndexedDB indisponivel', fallbackError);
-              }
-            }
-            // Fallback a cache em memória (nunca deixa UI vazia)
-            if (__elsCache.has(key)) return __elsCache.get(key);
-            // Fase 3: último recurso — tenta IDB
-            try {
-              const idbFallback = await idbGet(idbKey);
-              if (Array.isArray(idbFallback)) return idbFallback;
-            } catch (fallbackError) {
-              console.warn('[useEntityListSorted] Cache IndexedDB indisponivel', fallbackError);
+              __elsCooldownUntil.set(entityName, Date.now() + 5000);
             }
             throw err;
           }
         }
       };
 
-      const p = exec().finally(() => {
-        __elsInflight.delete(key);
+      return exec().finally(() => {
         __elsEntityBusy.set(entityName, false);
       });
-      __elsInflight.set(key, p);
-      return p;
     },
     staleTime: 90_000,
     gcTime: 300_000,
-    placeholderData: (prev) => {
-      if (prev !== undefined) return prev;
-      if (__elsCache.has(cacheKey)) return __elsCache.get(cacheKey);
-      // Fase 3: IDB pré-carregado via ref (síncrono)
-      if (idbRef.current !== undefined) return idbRef.current;
-      return undefined;
-    },
     refetchOnWindowFocus: false,
     refetchOnMount: false,
     refetchOnReconnect: false,
-    retry: 3,
+    retry: (failureCount, error) => {
+      const transportError = /** @type {Error & { status?: number, response?: { status?: number } }} */ (error);
+      const status = transportError?.response?.status || transportError?.status;
+      return failureCount < 3 && error?.message !== 'CONTEXT_CHANGED' && status !== 401 && status !== 403;
+    },
     retryDelay: (attempt) => Math.min(800 * Math.pow(2, attempt), 6000),
-    enabled: enabledFlag,
+    enabled: enabledFlag && Boolean(actorId) && (!isHttpBackendMode || Boolean(
+      session?.token && session.groupId === groupId && (session.empresaId || null) === empresaId
+    )),
   });
 }

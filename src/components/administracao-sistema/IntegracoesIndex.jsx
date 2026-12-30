@@ -26,7 +26,7 @@ import { sanitizeAuditPayload, sanitizeAuditText } from "@/components/lib/saniti
 export default function IntegracoesIndex({ initialTab }) {
   const { empresaAtual, grupoAtual, createInContext } = useContextoVisual();
   const { user } = useUser();
-  const { isAdmin, hasPermission } = usePermissions();
+  const { hasPermission } = usePermissions();
   const queryClient = useQueryClient();
   const [tab, setTab] = useState(initialTab || "gerenciamento");
   const [criandoBase, setCriandoBase] = useState(false);
@@ -50,8 +50,8 @@ export default function IntegracoesIndex({ initialTab }) {
   const integracoesKey = scopeId ? `integracoes_${scopeId}` : null;
   const integracoesQueryKey = ["configuracaoSistema", "integracoes", scopeId || "sem-contexto"];
   const contextoValido = !!grupoAtivoId;
-  const podeEditarIntegracoes = isAdmin() || hasPermission("Sistema", "Integrações", "editar") || hasPermission("Sistema", "Integracoes", "editar");
-  const podeCriarIntegracoes = isAdmin() || hasPermission("Sistema", "Integrações", "criar") || hasPermission("Sistema", "Integracoes", "criar");
+  const podeEditarIntegracoes = hasPermission("Sistema", "Integrações", "editar") || hasPermission("Sistema", "Integracoes", "editar");
+  const podeCriarIntegracoes = hasPermission("Sistema", "Integrações", "criar") || hasPermission("Sistema", "Integracoes", "criar");
 
   const auditIntegracao = async ({ acao, descricao, dadosNovos }) => {
     try {

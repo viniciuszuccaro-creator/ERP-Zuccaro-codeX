@@ -10,7 +10,7 @@ import {componentContractRemainder} from './helpers/componentContractRemainder.j
 const runtimeHashes = {
   'base44/functions/_lib/security/entityGuardPolicy/entry.ts': '273c55877cfd3715c817b7bd7ea97512b2036088277a505157457114285be093',
   'src/components/lib/contextoMultiempresaPolicy.js': 'ec585b48fd0d3009812d1a3f78a67a0f8454a6b0cdb0629bb75f224fa84faf5a',
-  'src/components/lib/sensitiveActionGuardPolicy.js': '0d2f9b0a361616bf0f9ca6e248eb04c0c2b9d5ad9149d7cc697166ed38342f80',
+  'src/components/lib/sensitiveActionGuardPolicy.js': 'f60f1febc80eb07bb879dc67e129eb4d404cc9844c36da7f485c445b1fc9ffd0',
   'src/components/lib/agenteAutorizacaoPolicy.js': 'a3d6cd0e9c9798713a18f5a4c6fce0552855f87044a53e653b9a07156f4cb71c',
   'src/components/lib/automacaoAvancadaPolicy.js': '1192097485ae27e6ec0b5027e5eeb8e94a24f35e93d90f9578c19380142e912c',
   'src/components/comercial/pedidoUiPolicy.js': 'e1e14abd4935483d2f2175a844f4b97da013827dd7009123f8accff7cfe0383d',

@@ -1,6 +1,5 @@
 import React, { useState, useMemo } from "react";
-import { base44 } from "@/api/base44Client";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -32,16 +31,14 @@ import {
   filterPerfisByBusca,
   normalizeEmpresaIds,
   normalizeSetoresPerfil,
-  perfilNoEscopo,
   PERFIL_FORM_DEFAULT,
   toggleGlobalPermissoesState,
   toggleModuloPermissoesState,
   togglePermissaoState,
-  toggleSecaoPermissoesState,
-  usuarioNoEscopo
+  toggleSecaoPermissoesState
 } from "@/components/sistema/central-perfis-acesso/rbacScopeUtils";
 
-export default function CentralPerfisAcesso() {
+export default function CentralPerfisAcesso({ perfis: perfisDoPainel = [], usuarios: usuariosDoPainel = [] } = {}) {
   const [perfilAberto, setPerfilAberto] = useState(null);
   const [usuarioAberto, setUsuarioAberto] = useState(null);
   const [busca, setBusca] = useState("");
@@ -49,19 +46,19 @@ export default function CentralPerfisAcesso() {
   const [formPerfil, setFormPerfil] = useState(PERFIL_FORM_DEFAULT);
 
   const queryClient = useQueryClient();
-  const { contexto, empresaAtual, grupoAtual, empresasDoGrupo = [], filterInContext, createInContext, updateInContext, deleteInContext } = useContextoVisual();
-  const { hasPermission, isAdmin, user } = usePermissions();
-  const grupoAtivoId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || (() => {
-    try { return localStorage.getItem('group_atual_id'); } catch { return null; }
-  })();
-  const empresaAtivaId = contexto === 'grupo' ? null : empresaAtual?.id;
+  const { contextoCanonico, contextoValido: contextoVisualValido, isLoading: carregandoContexto,
+    empresasDoGrupo = [], createInContext, updateInContext, deleteInContext } = useContextoVisual();
+  const { hasPermission, isLoading: carregandoPermissoes, user } = usePermissions();
+  const { scopeType: contexto, groupId: grupoAtivoId, empresaId: empresaAtivaId } = contextoCanonico;
   const empresasGrupoIds = normalizeEmpresaIds(empresasDoGrupo);
-  const scopeKey = contexto === 'grupo' ? (grupoAtivoId || 'sem-contexto') : (empresaAtivaId || grupoAtivoId || 'sem-contexto');
-  const contextoValido = contexto === 'grupo' ? Boolean(grupoAtivoId) : Boolean(grupoAtivoId && empresaAtivaId);
-  const podeCriarPerfil = isAdmin() || hasPermission('Sistema', ['Controle de Acesso'], 'criar');
-  const podeEditarPerfil = isAdmin() || hasPermission('Sistema', ['Controle de Acesso'], 'editar');
-  const podeExcluirPerfil = isAdmin() || hasPermission('Sistema', ['Controle de Acesso'], 'excluir');
-
+  const scopeKey = JSON.stringify([user?.id, contexto, grupoAtivoId, empresaAtivaId]);
+  const contextoValido = contextoVisualValido && !carregandoContexto && !carregandoPermissoes && Boolean(user?.id);
+  const podeVer = contextoValido && hasPermission('Sistema', ['Controle de Acesso'], 'visualizar');
+  const podeCriarPerfil = podeVer && hasPermission('Sistema', ['Controle de Acesso'], 'criar');
+  const podeEditarPerfil = podeVer && hasPermission('Sistema', ['Controle de Acesso'], 'editar');
+  const podeExcluirPerfil = podeVer && hasPermission('Sistema', ['Controle de Acesso'], 'excluir');
+  const perfis = podeVer ? perfisDoPainel : [];
+  const usuarios = podeVer ? usuariosDoPainel : [];
 
   const auditarPerfil = async ({ acao, descricao, dadosNovos = {}, sucesso = true }) => {
     try {
@@ -81,49 +78,6 @@ export default function CentralPerfisAcesso() {
       console.warn('[RBAC] Falha ao auditar perfil de acesso:', error);
     }
   };
-
-  const { data: perfis = [] } = useQuery({
-    queryKey: ['perfis-acesso', scopeKey],
-    queryFn: async () => {
-      const scoped = contextoValido ? await filterInContext('PerfilAcesso', {}, '-updated_date', 500) : [];
-      if (scoped.length) return scoped;
-      const rows = await base44.entities.PerfilAcesso.list('-updated_date', 500);
-      const filtrados = rows.filter((perfil) => perfilNoEscopo({
-        perfil,
-        contexto,
-        grupoAtivoId,
-        empresaAtivaId,
-        empresasGrupoIds,
-      }));
-      void auditarPerfil({
-        acao: 'Fallback consulta perfis RBAC',
-        descricao: 'Consulta de perfis usou fallback direto com filtro de escopo no cliente.',
-        dadosNovos: {
-          total_bruto: rows.length,
-          total_no_escopo: filtrados.length,
-          motivo: 'filterInContext_sem_resultado',
-        },
-        sucesso: true,
-      });
-      return filtrados;
-    },
-    enabled: contextoValido,
-  });
-
-  const { data: usuarios = [] } = useQuery({
-    queryKey: ['usuarios', scopeKey],
-    queryFn: async () => {
-      const rows = await base44.entities.User.list();
-      return rows.filter((usuario) => usuarioNoEscopo({
-        usuario,
-        contexto,
-        grupoAtivoId,
-        empresaAtivaId,
-        empresasGrupoIds,
-      }));
-    },
-    enabled: contextoValido,
-  });
 
   const salvarPerfilMutation = useMutation({
     mutationFn: async (/** @type {import('./central-perfis-acesso/rbacScopeUtils').PerfilFormInput} */ data) => {

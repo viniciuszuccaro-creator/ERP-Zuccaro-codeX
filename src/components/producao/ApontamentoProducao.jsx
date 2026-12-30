@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { base44 } from "@/api/base44Client";
-import { useMutation, useQueryClient, useQuery } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -22,12 +22,22 @@ import { concluirOPCompleto } from "@/components/lib/useFluxoPedido";
 export default function ApontamentoProducao({ opId, op, onApontamentoSalvo }) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const { getFiltroContexto, empresaAtual, grupoAtual } = useContextoVisual();
-  const { hasPermission } = usePermissions();
-  const groupId = op?.group_id || grupoAtual?.id || empresaAtual?.group_id || null;
-  const empresaId = op?.empresa_id || empresaAtual?.id || null;
+  const { contextoCanonico, contextoValido: contextoVisualValido, isLoading: carregandoContexto } = useContextoVisual();
+  const { hasPermission, isLoading: carregandoPermissoes } = usePermissions();
+  const { user: operador } = useUser();
+  const { groupId, empresaId: empresaAtivaId, scopeType } = contextoCanonico;
+  const empresaId = scopeType === "grupo" ? (op?.empresa_id || empresaAtivaId) : empresaAtivaId;
   const ordemId = opId || op?.id || null;
-  const contextoValido = Boolean(groupId && empresaId);
+  const contextKey = JSON.stringify([groupId, empresaAtivaId, scopeType, operador?.id]);
+  const contextoDisponivel = contextoVisualValido && !carregandoContexto && Boolean(operador?.id);
+  const [contextoInicial, setContextoInicial] = useState(() => contextoDisponivel ? contextKey : null);
+  if (contextoInicial === null && contextoDisponivel) {
+    setContextoInicial(contextKey);
+  }
+  const contextoValido = contextoDisponivel && !carregandoPermissoes && contextoInicial === contextKey
+    && Boolean(empresaId)
+    && (!op?.group_id || op.group_id === groupId)
+    && (!op?.empresa_id || op.empresa_id === empresaId);
   const canApontar = hasPermission("Produção", "Apontamento", "criar") ||
     hasPermission("Produção", "Apontamento", "apontar") ||
     hasPermission("Producao", "Apontamento", "criar") ||
@@ -41,19 +51,11 @@ export default function ApontamentoProducao({ opId, op, onApontamentoSalvo }) {
     hasPermission("Produção", "OrdemProducao", "liberar") ||
     hasPermission("Producao", "OrdemProducao", "liberar");
 
-  // Assuming the first collaborator is the current user for this context.
-  // In a real application, you might use a dedicated authentication hook like `useUser`.
-  const { data: colaboradores = [] } = useQuery({
-    queryKey: ['colaboradores', getFiltroContexto('empresa_id')],
-    queryFn: () => base44.entities.Colaborador.filter(getFiltroContexto('empresa_id')),
-  });
-  const { user: authUser } = useUser();
-  const operador = authUser || null;
-  const fallbackColab = colaboradores[0];
-  const operadorNome = (operador?.full_name || operador?.email || fallbackColab?.nome_completo || "Operador");
-  const operadorId = (operador?.id || fallbackColab?.id || null);
+  const operadorNome = operador?.full_name || operador?.email || "Operador";
+  const operadorId = operador?.id || null;
 
   const auditarApontamento = async ({ acao, descricao, sucesso = true, dadosNovos = null, dadosAnteriores = null }) => {
+    if (!contextoValido) return;
     try {
       await base44.entities.AuditLog.create({
         empresa_id: empresaId || null,

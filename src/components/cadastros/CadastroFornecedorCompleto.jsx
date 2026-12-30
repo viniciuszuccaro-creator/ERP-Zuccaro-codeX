@@ -63,19 +63,19 @@ export default function CadastroFornecedorCompleto({ fornecedor: fornecedorProp,
     updateInContext,
     deleteInContext
   } = useContextoVisual();
-  const { canCreate, canEdit, canDelete, hasFieldPermission, isAdmin } = usePermissions();
+  const { canCreate, canEdit, canDelete, hasFieldPermission } = usePermissions();
   const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || fornecedor?.group_id || null;
   const { isCurrent: isFormScopeCurrent, assertCurrent: assertFormScopeCurrent } = useCadastroFormScopeGuard(groupId, empresaAtual?.id);
   const contextoValido = Boolean(empresaAtual?.id || groupId || fornecedor?.empresa_id || fornecedor?.empresa_dona_id || fornecedor?.group_id);
   const podeCriar = canCreate("Cadastros", "Fornecedor") || canCreate("Cadastros", null);
   const podeEditar = canEdit("Cadastros", "Fornecedor") || canEdit("Cadastros", null);
   const podeExcluir = canDelete("Cadastros", "Fornecedor") || canDelete("Cadastros", null);
-  const podeEditarDocumento = isAdmin() || hasFieldPermission("Cadastros", "Pessoas", "Fornecedor", "documento", "editar");
-  const podeEditarContato = isAdmin() || hasFieldPermission("Cadastros", "Pessoas", "Fornecedor", "contato", "editar");
-  const podeEditarEnderecoCobranca = isAdmin() || hasFieldPermission("Cadastros", "Pessoas", "Fornecedor", "endereco_cobranca", "editar");
-  const podeEditarRg = isAdmin() || hasFieldPermission("Cadastros", "Pessoas", "Fornecedor", "rg", "editar");
-  const podeEditarSimplesNacional = isAdmin() || hasFieldPermission("Cadastros", "Pessoas", "Fornecedor", "simples_nacional", "editar");
-  const podeEditarDadosBancarios = isAdmin() || hasFieldPermission("Cadastros", "Pessoas", "Fornecedor", "dados_bancarios", "editar");
+  const podeEditarDocumento = hasFieldPermission("Cadastros", "Pessoas", "Fornecedor", "documento", "editar");
+  const podeEditarContato = hasFieldPermission("Cadastros", "Pessoas", "Fornecedor", "contato", "editar");
+  const podeEditarEnderecoCobranca = hasFieldPermission("Cadastros", "Pessoas", "Fornecedor", "endereco_cobranca", "editar");
+  const podeEditarRg = hasFieldPermission("Cadastros", "Pessoas", "Fornecedor", "rg", "editar");
+  const podeEditarSimplesNacional = hasFieldPermission("Cadastros", "Pessoas", "Fornecedor", "simples_nacional", "editar");
+  const podeEditarDadosBancarios = hasFieldPermission("Cadastros", "Pessoas", "Fornecedor", "dados_bancarios", "editar");
   const [saveError, setSaveError] = useState(null);
 
   const [formData, setFormData] = useState(fornecedor || {

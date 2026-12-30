@@ -102,7 +102,7 @@ export default function HubAtendimento() {
   const [filtroCanal, setFiltroCanal] = useState("Todos");
   const [filtroPrioridade, setFiltroPrioridade] = useState("Todas");
   const [buscaTexto, setBuscaTexto] = useState("");
-  const [conversaSelecionada, setConversaSelecionada] = useState(null);
+  const [selecao, setSelecao] = useState(null);
   const [mensagemAtendente, setMensagemAtendente] = useState("");
   const [exibirPainelLateral, setExibirPainelLateral] = useState(true);
   const [painelLateralConteudo, setPainelLateralConteudo] = useState('info');
@@ -114,15 +114,17 @@ export default function HubAtendimento() {
   const fileInputRef = useRef(null);
   
   const queryClient = useQueryClient();
-  const { hasPermission, user, isAdmin } = usePermissions();
-  const { empresaAtual, grupoAtual, filterInContext, createInContext, updateInContext } = useContextoVisual();
-  const contextKey = empresaAtual?.id || grupoAtual?.id || 'sem-contexto';
-  const contextoValido = contextKey !== 'sem-contexto';
-
-  // Auto-scroll para última mensagem
-  useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [conversaSelecionada]);
+  const { hasPermission, user, isLoading: carregandoPermissoes } = usePermissions();
+  const { empresaAtual, grupoAtual, contextoCanonico, contextoValido: contextoVisualValido, isLoading: carregandoContexto, filterInContext, createInContext, updateInContext } = useContextoVisual();
+  const { groupId, empresaId, scopeType } = contextoCanonico;
+  const contextKey = JSON.stringify([user?.id, groupId, empresaId, scopeType]);
+  const contextoValido = contextoVisualValido && !carregandoContexto && !carregandoPermissoes && Boolean(user?.id);
+  if (selecao && selecao.contextKey !== contextKey) {
+    setSelecao(null);
+    setMensagemAtendente("");
+    setArquivoAnexo(null);
+    setExibirTransferir(false);
+  }
 
   // Notificação sonora para novas mensagens
   useEffect(() => {
@@ -132,9 +134,9 @@ export default function HubAtendimento() {
   }, []);
 
   // Verificar permissão
-  const podeAtenderTransbordo = isAdmin() || hasPermission('chatbot', null, 'ver') || hasPermission('CRM', null, 'ver') || hasPermission('CRM', 'Atendimento', 'visualizar');
-  const podeVerTodasConversas = isAdmin() || hasPermission('chatbot', 'ver_todas_conversas') || hasPermission('CRM', 'Atendimento', 'visualizar_todas');
-  const podeEditarAtendimento = isAdmin() || hasPermission('chatbot', null, 'editar') || hasPermission('CRM', 'Atendimento', 'editar');
+  const podeAtenderTransbordo = hasPermission('chatbot', null, 'ver') || hasPermission('CRM', null, 'ver') || hasPermission('CRM', 'Atendimento', 'visualizar');
+  const podeVerTodasConversas = hasPermission('chatbot', 'ver_todas_conversas') || hasPermission('CRM', 'Atendimento', 'visualizar_todas');
+  const podeEditarAtendimento = hasPermission('chatbot', null, 'editar') || hasPermission('CRM', 'Atendimento', 'editar');
   const podeUsarAnexos = podeEditarAtendimento || hasPermission('CRM', 'Atendimento', 'anexar');
 
   // Buscar conversas
@@ -170,9 +172,24 @@ export default function HubAtendimento() {
     refetchInterval: 5000 // Atualizar a cada 5 segundos
   });
 
+  const conversaSelecionada = contextoValido && podeAtenderTransbordo && selecao?.contextKey === contextKey
+    ? conversas.find((conversa) => conversa.id === selecao.id) || null
+    : null;
+  const setConversaSelecionada = (conversa) => {
+    if (conversa?.id === selecao?.id && selecao?.contextKey === contextKey) return;
+    setSelecao(conversa ? { id: conversa.id, contextKey } : null);
+    setMensagemAtendente("");
+    setArquivoAnexo(null);
+    setExibirTransferir(false);
+  };
+
+  useEffect(() => {
+    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+  }, [conversaSelecionada?.id]);
+
   // Buscar mensagens da conversa selecionada
   const { data: mensagens = [] } = useQuery({
-    queryKey: ['mensagens-conversa', conversaSelecionada?.id, contextKey],
+    queryKey: ['mensagens-conversa', conversaSelecionada?.id, contextKey, podeVerTodasConversas],
     queryFn: async () => {
       if (!conversaSelecionada) return [];
       return await filterInContext(
@@ -188,9 +205,10 @@ export default function HubAtendimento() {
 
   // Buscar métricas
   const { data: metricas } = useQuery({
-    queryKey: ['metricas-atendimento', contextKey],
+    queryKey: ['metricas-atendimento', contextKey, podeVerTodasConversas],
     queryFn: async () => {
-      const todasConversas = await filterInContext('ConversaOmnicanal', {}, '-data_ultima_mensagem', 500);
+      const rows = await filterInContext('ConversaOmnicanal', {}, '-data_ultima_mensagem', 500);
+      const todasConversas = podeVerTodasConversas ? rows : rows.filter((conversa) => !conversa.atendente_id || conversa.atendente_id === user?.id);
 
       return {
         total: todasConversas.length,
@@ -224,12 +242,25 @@ export default function HubAtendimento() {
     staleTime: 60000,
   });
 
+  const destinoEnvio = contextoValido && podeEditarAtendimento && conversaSelecionada
+    ? JSON.stringify([contextKey, conversaSelecionada.id, podeUsarAnexos])
+    : null;
+  const envioAtivo = useRef(null);
+  React.useLayoutEffect(() => {
+    envioAtivo.current = destinoEnvio;
+    return () => { envioAtivo.current = null; };
+  }, [destinoEnvio]);
+
   // Enviar mensagem do atendente
   const enviarMensagemMutation = useMutation({
     mutationFn: async (/** @type {{mensagem: string, arquivo?: File | null}} */ { mensagem, arquivo }) => {
       if (!conversaSelecionada) return;
       if (!contextoValido || !podeEditarAtendimento) {
         throw new Error('Selecione grupo/empresa e confirme permissão de atendimento antes de enviar mensagem.');
+      }
+
+      if (!destinoEnvio || envioAtivo.current !== destinoEnvio) {
+        throw new Error('Selecione uma conversa no contexto ativo antes de enviar.');
       }
 
       let arquivoUrl = null;
@@ -248,6 +279,10 @@ export default function HubAtendimento() {
         arquivoTipo = sanitizeAttachmentText(arquivo.type || 'application/octet-stream', 120);
         arquivoTamanho = Math.round(arquivo.size / 1024);
         arquivoNome = sanitizeAttachmentText(arquivo.name, 180);
+      }
+
+      if (envioAtivo.current !== destinoEnvio) {
+        throw new Error('A conversa ou a permissão mudou durante o envio.');
       }
 
       // Criar mensagem
@@ -302,11 +337,12 @@ export default function HubAtendimento() {
         tipo_atendimento: 'Humano'
       });
 
-      return novaMensagem;
+      return { destino: destinoEnvio };
     },
-    onSuccess: () => {
+    onSuccess: (resultado) => {
       queryClient.invalidateQueries({ queryKey: ['mensagens-conversa'] });
       queryClient.invalidateQueries({ queryKey: ['conversas-omnicanal'] });
+      if (!resultado || envioAtivo.current !== resultado.destino) return;
       setMensagemAtendente("");
       setArquivoAnexo(null);
       if (fileInputRef.current) fileInputRef.current.value = "";
@@ -317,16 +353,35 @@ export default function HubAtendimento() {
     }
   });
 
+  const chaveAcao = contextoValido && podeEditarAtendimento
+    ? JSON.stringify([contextKey, podeVerTodasConversas])
+    : null;
+  const acaoAtiva = useRef(null);
+  React.useLayoutEffect(() => {
+    acaoAtiva.current = chaveAcao;
+    return () => { acaoAtiva.current = null; };
+  }, [chaveAcao]);
+
+  const carregarConversaParaAcao = async (conversaId) => {
+    if (!chaveAcao || acaoAtiva.current !== chaveAcao || !conversas.some((item) => item.id === conversaId)) {
+      throw new Error('Conversa indisponível no contexto ativo.');
+    }
+    const rows = await filterInContext('ConversaOmnicanal', { id: conversaId }, undefined, 1);
+    if (acaoAtiva.current !== chaveAcao) throw new Error('O contexto mudou antes de concluir a ação.');
+    const conversa = rows.find((item) => item.id === conversaId);
+    if (!conversa || (!podeVerTodasConversas && conversa.atendente_id && conversa.atendente_id !== user.id)) {
+      throw new Error('Conversa indisponível para este atendente.');
+    }
+    return conversa;
+  };
+
   // Assumir conversa
   const assumirConversaMutation = useMutation({
     mutationFn: async (conversaId) => {
       if (!contextoValido || !podeEditarAtendimento) {
         throw new Error('Selecione grupo/empresa e confirme permissão antes de assumir conversa.');
       }
-      const atual = conversaSelecionada?.id === conversaId
-        ? conversaSelecionada
-        : (conversas || []).find((item) => item.id === conversaId);
-      if (!atual) throw new Error('Conversa nao encontrada no contexto.');
+      const atual = await carregarConversaParaAcao(conversaId);
       if (atual?.atendente_id && atual.atendente_id !== user.id && !podeVerTodasConversas) {
         throw new Error('Conversa ja atribuida a outro atendente.');
       }
@@ -370,10 +425,7 @@ export default function HubAtendimento() {
       if (!contextoValido || !podeEditarAtendimento) {
         throw new Error('Selecione grupo/empresa e confirme permissão antes de resolver conversa.');
       }
-      const atual = conversaSelecionada?.id === conversaId
-        ? conversaSelecionada
-        : (conversas || []).find((item) => item.id === conversaId);
-      if (!atual) throw new Error('Conversa nao encontrada no contexto.');
+      const atual = await carregarConversaParaAcao(conversaId);
       const decision = buildFecharConversa({
         conversa: atual,
         user,
@@ -397,10 +449,12 @@ export default function HubAtendimento() {
           sucesso: true
         });
       }
+      return { conversaId, chave: chaveAcao };
     },
-    onSuccess: () => {
+    onSuccess: ({ conversaId, chave }) => {
       queryClient.invalidateQueries({ queryKey: ['conversas-omnicanal'] });
       queryClient.invalidateQueries({ queryKey: ['fila-espera'] });
+      if (acaoAtiva.current !== chave || conversaSelecionada?.id !== conversaId) return;
       setConversaSelecionada(null);
       toast.success("Conversa resolvida!");
     },
@@ -904,8 +958,9 @@ export default function HubAtendimento() {
                         <Button
                           size="sm"
                           onClick={() => assumirConversaMutation.mutate(conversaSelecionada.id)}
-                          disabled={assumirConversaMutation.isPending || atendimentoBloqueado}
-                          className="bg-green-600 hover:bg-green-700"
+                          disabled={assumirConversaMutation.isPending || resolverConversaMutation.isPending || atendimentoBloqueado}
+                          className="min-h-11 min-w-11 bg-green-600 hover:bg-green-700"
+                          aria-label="Assumir conversa"
                           data-action="HubAtendimento.assumirConversa"
                           data-permission="CRM.Atendimento.editar"
                           data-context-required="group-or-company"
@@ -934,8 +989,9 @@ export default function HubAtendimento() {
                         size="sm"
                         variant="outline"
                         onClick={() => resolverConversaMutation.mutate(conversaSelecionada.id)}
-                        disabled={resolverConversaMutation.isPending || atendimentoBloqueado}
-                        className="text-green-600 hover:text-green-700"
+                        disabled={resolverConversaMutation.isPending || assumirConversaMutation.isPending || atendimentoBloqueado}
+                        className="min-h-11 min-w-11 text-green-600 hover:text-green-700"
+                        aria-label="Resolver conversa"
                         data-action="HubAtendimento.resolverConversa"
                         data-permission="CRM.Atendimento.editar"
                         data-context-required="group-or-company"

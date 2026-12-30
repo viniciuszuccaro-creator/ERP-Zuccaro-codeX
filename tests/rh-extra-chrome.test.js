@@ -101,7 +101,7 @@ test('FeriasTab, RHIAPanel, BiometriaValidation e PontosHojeList renderizam em C
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const { port } = server.address();
   try {
-    const { stdout } = await execFileAsync('/usr/bin/google-chrome', [
+    const { stdout } = await execFileAsync(process.env.CHROME_BIN || '/usr/bin/google-chrome', [
       '--headless',
       '--no-sandbox',
       '--disable-gpu',

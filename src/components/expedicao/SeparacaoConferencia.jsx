@@ -42,11 +42,16 @@ export default function SeparacaoConferencia({
   const { user } = useUser();
   const { toast } = useToast();
   const queryClient = useQueryClient();
-  const { empresaAtual, grupoAtual, filterInContext, createInContext, updateInContext } = useContextoVisual();
-  const { hasPermission } = usePermissions();
-  const baseGroupId = grupoAtual?.id || empresaAtual?.group_id || null;
-  const baseEmpresaId = empresaId || empresaAtual?.id || null;
-  const contextoBaseValido = Boolean(baseGroupId && baseEmpresaId);
+  const { contextoCanonico, contextoValido: contextoVisualValido, isLoading: carregandoContexto, filterInContext, createInContext, updateInContext } = useContextoVisual();
+  const { hasPermission, isLoading: carregandoPermissoes } = usePermissions();
+  const { groupId: baseGroupId, empresaId: baseEmpresaId, scopeType } = contextoCanonico;
+  const escopo = JSON.stringify([user?.id, baseGroupId, baseEmpresaId, scopeType]);
+  const contextoDisponivel = contextoVisualValido && !carregandoContexto && Boolean(user?.id);
+  const [escopoInicial, setEscopoInicial] = useState(() => contextoDisponivel ? escopo : null);
+  if (escopoInicial === null && contextoDisponivel) setEscopoInicial(escopo);
+  const contextoBaseValido = contextoDisponivel && escopoInicial === escopo && !carregandoPermissoes
+    && scopeType === "empresa" && Boolean(baseGroupId && baseEmpresaId)
+    && (!empresaId || empresaId === baseEmpresaId);
   const canConcluirSeparacao = hasPermission("Expedicao", "Separacao", "conferir") ||
     hasPermission("Expedicao", "Entrega", "conferir") ||
     hasPermission("Expedicao", "Separacao", "criar") ||
@@ -60,7 +65,7 @@ export default function SeparacaoConferencia({
 
   // Fetch the delivery details (only if entregaId provided and no pedido)
   const { data: entrega, isLoading, isError, error } = useQuery({
-    queryKey: ['entrega', entregaId, baseGroupId, baseEmpresaId],
+    queryKey: ['entrega', entregaId, baseGroupId, baseEmpresaId, user?.id],
     queryFn: async () => {
       const entregas = await filterInContext("Entrega", { id: entregaId }, undefined, 1);
       return selecionarEntregaConferencia(entregas, {
@@ -71,7 +76,7 @@ export default function SeparacaoConferencia({
   });
 
   const { data: pedidoDaEntrega, isLoading: pedidoLoading } = useQuery({
-    queryKey: ['pedido-da-entrega', entrega?.pedido_id, baseGroupId, baseEmpresaId],
+    queryKey: ['pedido-da-entrega', entrega?.pedido_id, baseGroupId, baseEmpresaId, user?.id],
     queryFn: async () => {
       const pedidos = await filterInContext("Pedido", { id: entrega.pedido_id }, undefined, 1);
       return pedidos.find((item) => item.id === entrega.pedido_id
@@ -86,12 +91,12 @@ export default function SeparacaoConferencia({
   const pedidoOperacao = pedido || pedidoDaEntrega;
   // Use pedido if provided, otherwise use entrega
   const dadosParaSeparacao = pedido || pedidoDaEntrega || entrega;
-  const effectiveEmpresaId = dadosParaSeparacao?.empresa_id || empresaId || empresaAtual?.id || null;
-  const effectiveGroupId = dadosParaSeparacao?.group_id || dadosParaSeparacao?.grupo_id || grupoAtual?.id || empresaAtual?.group_id || null;
+  const effectiveEmpresaId = dadosParaSeparacao?.empresa_id || baseEmpresaId;
+  const effectiveGroupId = dadosParaSeparacao?.group_id || dadosParaSeparacao?.grupo_id || baseGroupId;
   const vinculoValido = !entregaId || (entrega?.id === entregaId
     && (!pedidoOperacao || entrega.pedido_id === pedidoOperacao.id)
     && (!entrega.pedido_id || pedidoOperacao?.id === entrega.pedido_id));
-  const contextoValido = Boolean(effectiveGroupId && effectiveEmpresaId
+  const contextoValido = contextoBaseValido && Boolean(effectiveGroupId && effectiveEmpresaId
     && effectiveGroupId === baseGroupId && effectiveEmpresaId === baseEmpresaId && vinculoValido);
 
   const auditarSeparacao = async ({ acao, descricao, sucesso = true, dadosNovos = {}, dadosAnteriores = null, registroId = null }) => {
@@ -134,7 +139,10 @@ export default function SeparacaoConferencia({
         observacao_item: "",
       }));
       setItens(initialItens);
-    } else if ((entregaId || pedido) && !isLoading && !dadosParaSeparacao) {
+      return;
+    }
+    setItens([]);
+    if ((entregaId || pedido) && !isLoading && !dadosParaSeparacao) {
       // If no delivery found or items array is empty
       toast({
         title: "Nenhum dado encontrado",
@@ -144,18 +152,28 @@ export default function SeparacaoConferencia({
     }
   }, [dadosParaSeparacao, entregaId, pedido, isLoading, toast]);
 
-  const [checklist, setChecklist] = useState({
+  const checklistInicial = {
     conferiu_quantidade: false,
     conferiu_qualidade: false,
     conferiu_embalagem: false,
     conferiu_etiquetas: false,
     conferiu_documentos: false,
     observacoes_checklist: ""
-  });
+  };
+
+  const [checklist, setChecklist] = useState(checklistInicial);
+  const pedidoOperacaoId = pedidoOperacao?.id || null;
+
+  React.useLayoutEffect(() => {
+    setChecklist(checklistInicial);
+    setActiveTab("scanner");
+  }, [entregaId, pedidoOperacaoId]);
 
   const criarSeparacaoMutation = useMutation({
     mutationFn: async () => {
-      if (!dadosParaSeparacao) {
+      if (dadosParaSeparacao && !contextoValido) return <p role="status">Pedido e entrega devem pertencer ao contexto ativo.</p>;
+
+  if (!dadosParaSeparacao) {
         throw new Error("Dados não disponíveis para criar separação.");
       }
       if (!contextoValido) {
@@ -457,6 +475,10 @@ export default function SeparacaoConferencia({
 
   const itensDivergentes = itens.filter(i => i.divergencia);
 
+  if (carregandoContexto || carregandoPermissoes) return <p role="status">Carregando contexto da conferência…</p>;
+  if (!contextoBaseValido) return <p role="status">Reabra a conferência em uma empresa ativa.</p>;
+  if (!canConcluirSeparacao) return <p role="status">Seu perfil não pode conferir entregas.</p>;
+
   if (isLoading || pedidoLoading) {
     return <p role="status" aria-live="polite" aria-busy="true">Carregando dados da entrega...</p>;
   }
@@ -465,8 +487,11 @@ export default function SeparacaoConferencia({
     return <p className="text-red-500">Erro ao carregar entrega: {error?.message}</p>;
   }
 
+  if (dadosParaSeparacao && !contextoValido) return <p role="status">Pedido e entrega devem pertencer ao contexto ativo.</p>;
+
   if (!dadosParaSeparacao) {
-    const candidatas = Array.isArray(entregasCandidatas) ? entregasCandidatas.filter((e) => e?.id) : [];
+    const candidatas = Array.isArray(entregasCandidatas) ? entregasCandidatas.filter((e) => e?.id && e.empresa_id === baseEmpresaId
+      && (e.group_id || e.grupo_id) === baseGroupId) : [];
     return (
       <div className={containerClass} data-permission="Expedicao.Separacao.criar" data-context-required="true">
         <div className={windowMode ? "p-6 space-y-4" : "space-y-4"}>
@@ -486,14 +511,15 @@ export default function SeparacaoConferencia({
             <div className="space-y-2 max-h-[60vh] overflow-auto">
               {candidatas.map((e) => {
                 const pedidoRel = (Array.isArray(pedidosCandidatos) ? pedidosCandidatos : [])
-                  .find((p) => p?.id && (p.id === e.pedido_id || p.id === e.pedidoId));
+                  .find((p) => p?.id && (p.id === e.pedido_id || p.id === e.pedidoId)
+                    && p.empresa_id === baseEmpresaId && (p.group_id || p.grupo_id) === baseGroupId);
                 const label = e.numero_entrega || e.numero_pedido || e.id;
                 return (
                   <Button
                     key={e.id}
                     type="button"
                     variant="outline"
-                    className="w-full justify-start"
+                    className="min-h-11 w-full justify-start"
                     disabled={!contextoBaseValido || !canConcluirSeparacao}
                     data-action="separacao-selecionar-entrega"
                     onClick={() => setEntregaIdSelecionada(e.id)}

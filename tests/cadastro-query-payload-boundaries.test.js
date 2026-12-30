@@ -886,7 +886,7 @@ function fornecedorLegacyAndReadOnlyRemainder(source) {
 // previousHash: stage48 + P1 reopen + boundId coorte (#353 Banco/Cargo/+; switch-reject).
 const forms = [
   ['CadastroClienteCompleto', 'cliente', 'Cliente', 'ca11c17b05ad058b0b490214694da82c2c9aa73ba978732ab4fa7905a43412a3'], // #591 contatos[] MASTER (a) + cadastral≠entrega
-  ['CadastroFornecedorCompleto', 'fornecedor', 'Fornecedor', 'b8def9d66502f8dba814f1ecf457e40b59215cbdc2d31866590fad491db587fb'],
+  ['CadastroFornecedorCompleto', 'fornecedor', 'Fornecedor', '2a8db7e8ddc65c9c9806c68685e43e65566e213eb80403b1dd2298eb7e150f19'],
   ['RepresentanteFormCompleto', 'representante', 'Representante', '961a1d5e46395bad4e738f9671c6a86051a27ed8076346a87457ead41a9dc910'],
 ];
 const reviewedFormPresentation = {
@@ -1180,9 +1180,9 @@ test('Timeline lazy loader uses the actual default export, retaining separate Re
 
 const dashboard = 'src/components/administracao-sistema/seguranca-governanca/SegurancaDashboard.jsx';
 test('Dashboard stage48 source retained except five exact query-read hunks', () => {
-  let source = once(read(dashboard), 'const { data } = useQuery({', 'const { data = {} } = useQuery({');
+  let source = once(read(dashboard), 'const { data, isPending, isError } = useQuery({', 'const { data = {}, isPending, isError } = useQuery({');
   for (const field of ['estatisticas', 'perfis', 'usuarios', 'auditoriaAcessos']) source = once(source, `data?.${field} ||`, `data.${field} ||`);
-  assert.equal(createHash('sha256').update(source).digest('hex'), '59a7d00ec09641022de0d1703611ffed85391bc0588d9dd65f2f3d7e52ffea09');
+  assert.equal(createHash('sha256').update(source).digest('hex'), 'bd179b0668309e1cebdadbbbb28029cea586f82a0ed1d2c6e6e4e5649abdd050');
 });
 test('Dashboard query absent/present data renders unchanged fallbacks without authorizing a query', () => {
   const tree = parse(dashboard);
@@ -1197,5 +1197,44 @@ test('Dashboard query absent/present data renders unchanged fallbacks without au
   const enabled = query.arguments[0].properties.find(node => node.name?.getText(tree) === 'enabled').initializer.getText(tree);
   for (const canView of [false, true]) for (const contextoValido of [false, true]) {
     assert.equal(new Function('canView', 'contextoValido', `return (${enabled});`)(canView, contextoValido), canView && contextoValido);
+  }
+});
+
+test('Fornecedor exige permissão por campo mesmo para administrador', () => {
+  const file = 'src/components/cadastros/CadastroFornecedorCompleto.jsx';
+  const tree = ts.createSourceFile(file, fs.readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true, ts.ScriptKind.JSX);
+  const flags = new Map([
+    ['podeEditarDocumento', 'documento'], ['podeEditarContato', 'contato'],
+    ['podeEditarEnderecoCobranca', 'endereco_cobranca'], ['podeEditarRg', 'rg'],
+    ['podeEditarSimplesNacional', 'simples_nacional'], ['podeEditarDadosBancarios', 'dados_bancarios'],
+  ]);
+  const checked = new Set();
+  function visit(node) {
+    if (ts.isVariableDeclaration(node) && flags.has(node.name.getText(tree))) {
+      const name = node.name.getText(tree);
+      const evaluate = new Function('hasFieldPermission', 'isAdmin', `return (${node.initializer.getText(tree)});`);
+      assert.equal(evaluate(() => false, () => true), false, name);
+      assert.equal(evaluate((module, section, entity, field, action) => module === 'Cadastros'
+        && section === 'Pessoas' && entity === 'Fornecedor' && field === flags.get(name) && action === 'editar'), true, name);
+      checked.add(name);
+    }
+    ts.forEachChild(node, visit);
+  }
+  visit(tree);
+  assert.equal(checked.size, flags.size);
+});
+
+test('códigos legados de colaborador e tabelas de preço exigem permissão explícita', () => {
+  for (const [file, section, entity, field] of [
+    ['rh/ColaboradorForm.jsx', 'Pessoas', 'Colaborador', 'codigo_vendedor_legado'],
+    ['cadastros/TabelaPrecoForm.jsx', 'Produtos', 'TabelaPreco', 'codigo_tabela_legado'],
+    ['cadastros/TabelaPrecoFormCompleto.jsx', 'Produtos', 'TabelaPreco', 'codigo_tabela_legado'],
+  ]) {
+    const source = fs.readFileSync('src/components/' + file, 'utf8');
+    const expression = source.match(/const podeEditarCodigoLegado = ([^;]+);/)?.[1];
+    assert.ok(expression, file);
+    const evaluate = new Function('hasFieldPermission', 'isAdmin', `return (${expression});`);
+    assert.equal(evaluate(() => false, () => true), false, file);
+    assert.equal(evaluate((...args) => args.join('.') === ['Cadastros', section, entity, field, 'editar'].join('.')), true, file);
   }
 });

@@ -3,10 +3,10 @@ import {portalBankSourceRemainder} from './portalBankSourceRemainder.js';
 
 export const consumerWindowHunks = {
   'src/components/sistema/ConfigCenter.jsx': [
-    ['/** @param {{empresaId?: string}} props */\nexport default function ConfigCenter', 'export default function ConfigCenter'],
+    ['/** @param {{empresaId?: string, showIaConfigList?: boolean}} props */\nexport default function ConfigCenter', 'export default function ConfigCenter'],
   ],
   'src/components/administracao-sistema/configuracoes-gerais/IAPanel.jsx': [
-    ['<ConfigCenter />', '<ConfigCenter scope="ia" />'],
+    ['<ConfigCenter showIaConfigList={false} />', '<ConfigCenter scope="ia" showIaConfigList={false} />'],
   ],
   'src/components/governanca/PainelGovernanca.jsx': [
     ['/** @param {{empresaId?: string, grupoId?: string}} props */\nexport default function PainelGovernanca', 'export default function PainelGovernanca'],

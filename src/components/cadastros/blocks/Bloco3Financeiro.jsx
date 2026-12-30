@@ -218,7 +218,7 @@ export default function Bloco3Financeiro({ allCounts, isLoading, searchTerm = ""
               <Button
                 type="button"
                 size="sm"
-                className="bg-sky-600 hover:bg-sky-700 rounded-sm text-xs h-7 shrink-0"
+                className="bg-sky-600 hover:bg-sky-700 rounded-sm text-xs min-h-11 shrink-0"
                 onClick={(e) => { e.stopPropagation(); if (!bloqueado) handleOpen(); }}
                 disabled={bloqueado}
                 aria-busy={tileState === "carregando" ? "true" : undefined}

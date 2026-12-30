@@ -50,33 +50,46 @@ export default function GestaoUsuariosAvancada({
   usuario, 
   perfis = [], 
   empresas = [],
-  canEdit = true,
+  canEdit = false,
   onClose,
   onSuccess 
 }) {
   const queryClient = useQueryClient();
-  const { empresaAtual, grupoAtual, contexto, updateInContext, createInContext } = useContextoVisual();
+  const { empresaAtual, contextoCanonico, contextoValido: contextoVisualValido, isLoading: carregandoContexto, updateInContext, createInContext } = useContextoVisual();
   const { user } = useUser();
-  const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
-  const empresaId = contexto === "grupo" ? null : empresaAtual?.id || null;
-  const contextoValido = contexto === "grupo" ? !!groupId : !!(groupId && empresaId);
+  const { groupId, empresaId, scopeType: contexto } = contextoCanonico;
+  const origem = JSON.stringify([user?.id, groupId, empresaId, contexto, usuario.id]);
+  const contextoDisponivel = contextoVisualValido && !carregandoContexto && Boolean(user?.id);
+  const [origemInicial, setOrigemInicial] = useState(() => contextoDisponivel ? origem : null);
+  if (origemInicial === null && contextoDisponivel) setOrigemInicial(origem);
+  const contextoValido = contextoDisponivel && origemInicial === origem;
   const controlesDesabilitados = !contextoValido || !canEdit;
+  const empresasNoEscopo = contexto === "grupo" ? empresas : empresas.filter((empresa) => empresa.id === empresaId);
+  const revisaoEdicao = React.useRef(0);
+  React.useLayoutEffect(() => () => { revisaoEdicao.current += 1; }, [origem, contextoValido, canEdit]);
   /** @param {ResolveEmpresasOptions} options */
   const resolveEmpresasVinculadas = ({ escopoAcesso, empresasSelecionadas, empresasPermitidas, acessoEmpresas }) => {
-    if (!acessoEmpresas) return [];
-
-    const empresasFiltradas = empresasSelecionadas.filter((id) => empresasPermitidas.has(id));
-    if (empresasFiltradas.length) return empresasFiltradas;
-
-    if (contexto === "grupo" && escopoAcesso === "grupo_empresa") {
-      return [...empresasPermitidas];
+    const existentes = normalizeEmpresaIds(usuario.empresas_vinculadas);
+    const foraDoEscopo = existentes.filter((id) => !empresasPermitidas.has(id));
+    if (!acessoEmpresas) {
+      if (foraDoEscopo.length) {
+        throw new Error("Altere o tipo de acesso em um contexto que inclua todas as empresas vinculadas.");
+      }
+      return [];
     }
 
-    if (contexto !== "grupo" && empresaAtual?.id && (escopoAcesso === "empresa" || escopoAcesso === "setores" || escopoAcesso === "grupo_empresa")) {
-      return empresasPermitidas.has(empresaAtual.id) ? [empresaAtual.id] : [];
+    if (empresasSelecionadas.some((id) => !empresasPermitidas.has(id) && !foraDoEscopo.includes(id))) {
+      throw new Error("Revise as empresas vinculadas: há uma empresa indisponível no contexto atual.");
+    }
+    const selecionadasNoEscopo = empresasSelecionadas.filter((id) => empresasPermitidas.has(id));
+    if (selecionadasNoEscopo.length || foraDoEscopo.length) return [...selecionadasNoEscopo, ...foraDoEscopo];
+
+    if (contexto !== "grupo" && empresaAtual?.id && empresasPermitidas.has(empresaAtual.id)
+      && (escopoAcesso === "empresa" || escopoAcesso === "setores")) {
+      return [empresaAtual.id];
     }
 
-    return [];
+    throw new Error("Selecione explicitamente as empresas que o usuário poderá acessar.");
   };
   /** @param {Partial<UserRecord> & Record<string, unknown>} data */
   const auditSnapshot = (data = {}) => ({
@@ -160,6 +173,7 @@ export default function GestaoUsuariosAvancada({
   const [formData, setFormData] = useState(() => createInitialUserAccessForm(usuario));
 
   const atualizarUsuarioMutation = useMutation({
+    onMutate: () => revisaoEdicao.current,
     /** @param {ReturnType<typeof createInitialUserAccessForm>} data */
     mutationFn: async (data) => {
       if (!contextoValido) {
@@ -169,8 +183,16 @@ export default function GestaoUsuariosAvancada({
         throw new Error("Sem permissão para alterar acesso de usuário.");
       }
       const perfilId = data.perfil_acesso_id === "sem-perfil" ? null : data.perfil_acesso_id;
-      const perfilSelecionado = perfis.find(p => p.id === perfilId);
-      const escopoAcesso = data.nivel_acesso_contexto || "empresa";
+      const perfilSelecionado = perfis.find(p => p.id === perfilId && p.ativo !== false);
+      const mantendoPerfilOriginal = perfilId === (usuario.perfil_acesso_id || null);
+      if (perfilId && !perfilSelecionado && !mantendoPerfilOriginal) {
+        throw new Error("Selecione um perfil ativo disponível neste contexto.");
+      }
+      const escopoOriginal = usuario.nivel_acesso_contexto || usuario.escopo_acesso || "empresa";
+      const escopoAcesso = data.nivel_acesso_contexto || escopoOriginal;
+      if (contexto !== "grupo" && escopoAcesso !== escopoOriginal) {
+        throw new Error("Altere o tipo de acesso no contexto do grupo.");
+      }
       const acessoGrupo = escopoAcesso === "grupo" || escopoAcesso === "grupo_empresa";
       const acessoEmpresas = escopoAcesso === "empresa" || escopoAcesso === "grupo_empresa" || escopoAcesso === "setores";
       const restricoesSanitizadas = {
@@ -179,7 +201,7 @@ export default function GestaoUsuariosAvancada({
         departamentos_permitidos: sanitizeList(data.restricoes_adicionais?.departamentos_permitidos),
         centros_custo_permitidos: sanitizeList(data.restricoes_adicionais?.centros_custo_permitidos)
       };
-      const empresasPermitidas = new Set(empresas.map((empresa) => empresa.id).filter(Boolean));
+      const empresasPermitidas = new Set(empresasNoEscopo.map((empresa) => empresa.id).filter(Boolean));
       const empresasSelecionadas = normalizeEmpresaIds(data.empresas_vinculadas);
       const empresasVinculadas = resolveEmpresasVinculadas({
         escopoAcesso,
@@ -200,31 +222,31 @@ export default function GestaoUsuariosAvancada({
         restricoes_adicionais: restricoesSanitizadas,
         nivel_acesso_contexto: escopoAcesso,
         escopo_acesso: escopoAcesso,
-        acesso_grupo: acessoGrupo,
+        ...(contexto === "grupo" ? { acesso_grupo: acessoGrupo, propagacao_grupo_empresas: escopoAcesso === "grupo_empresa" } : {}),
         acesso_empresas: acessoEmpresas,
         perfil_acesso_id: perfilId,
-        perfil_acesso_nome: perfilSelecionado?.nome_perfil || null,
+        perfil_acesso_nome: perfilSelecionado?.nome_perfil || (perfilId && mantendoPerfilOriginal ? usuario.perfil_acesso_nome : null) || null,
         empresas_vinculadas: acessoEmpresas ? empresasVinculadas : [],
         empresas_vinculadas_nomes: acessoEmpresas ? empresasNomes : [],
-        propagacao_grupo_empresas: escopoAcesso === "grupo_empresa",
         origem_contexto: contexto,
         ...(groupId ? { group_id: groupId } : {}),
         ...(empresaId ? { empresa_id: empresaId } : {}),
         ...stampUsuarioPiloto({}, /** @type {{ piloto?: boolean }} */ ({ piloto: data.usuario_piloto === true, papel: data.papel_piloto })),
       };
       const result = await updateInContext('User', usuario.id, payload);
-      await auditarAlteracaoUsuario({ antes, depois: auditSnapshot(payload) });
+      await auditarAlteracaoUsuario({ antes, depois: auditSnapshot({ ...usuario, ...payload }) });
       return result;
     },
-    onSuccess: () => {
+    onSuccess: (_result, _variables, revisao) => {
       queryClient.invalidateQueries({ queryKey: ['usuarios'] });
-      queryClient.invalidateQueries({ queryKey: ['usuarios-gestao'] });
       queryClient.invalidateQueries({ queryKey: ['perfil-acesso'] });
+      if (revisao !== revisaoEdicao.current) return;
       toast.success("Usuário atualizado com sucesso!");
       if (onSuccess) onSuccess();
       if (onClose) onClose();
     },
-    onError: (error) => {
+    onError: (error, _variables, revisao) => {
+      if (revisao !== revisaoEdicao.current) return;
       toast.error("Erro ao atualizar: " + error.message);
     }
   });
@@ -299,6 +321,9 @@ export default function GestaoUsuariosAvancada({
     atualizarUsuarioMutation.mutate(formData);
   };
 
+  if (carregandoContexto) return <p role="status">Carregando contexto de acesso…</p>;
+  if (!contextoValido) return <p role="status">Reabra a edição do usuário no contexto ativo.</p>;
+
   return (
     <form onSubmit={handleSubmit} className="space-y-6 w-full h-full overflow-auto p-6">
       <UserAccessFormSections
@@ -306,8 +331,9 @@ export default function GestaoUsuariosAvancada({
         formData={formData}
         setFormData={setFormData}
         controlesDesabilitados={controlesDesabilitados}
+        podeAlterarTipoAcesso={contexto === "grupo"}
         perfis={perfis}
-        empresas={empresas}
+        empresas={empresasNoEscopo}
         toggleEmpresa={toggleEmpresa}
         setRestricaoLista={setRestricaoLista}
         onClose={onClose}

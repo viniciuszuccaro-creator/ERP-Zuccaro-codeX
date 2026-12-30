@@ -20,7 +20,8 @@ test('janela Pedido captura sessao canonica sem inventar token e separa cache po
   assert.equal(resolve(undefined,()=>current),null);
   assert.match(panel,/token:sessionIdentity/);
   assert.match(panel,/actorEmail,sessionIdentity\]\)/);
-  assert.match(panel,/queryKey:\['pedidos-http',groupId,empresaId,actorId,sessionIdentity,/);
+  assert.match(panel,/queryKey:\['pedidos-http',groupId,empresaId,actorId,sessionCacheKey,/);
+  assert.match(panel,/const sessionCacheKey=central360SessionKey\(sessionIdentity\)/);
   assert.doesNotMatch(panel,/token:sessionToken/);
 });
 

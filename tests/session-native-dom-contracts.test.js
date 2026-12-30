@@ -14,7 +14,7 @@ import {iaResponseValidationRemainder} from './helpers/iaResponseValidationRemai
 import {financialUiBoundaryRemainder} from './helpers/financialUiBoundaryRemainder.js';
 
 const hashes = [
-  ['src/api/localBase44Client.js','81a4ef9c0c06d920bf967c86b3d6897f060948f65326c7ee1f1bc2ac21768968'],
+  ['src/api/localBase44Client.js','74051cda3f1784947a306529db4ebfcf0e30c029d7f1d10fa93458e9317741e8'],
   ['src/components/crm/crmFormSubmission.js','41b4092ed7321ec1e1aad4d1d2b76ae094426ef5392a3fdb3aeaa164503b2d3f'],
   ['src/components/expedicao/EnvioMensagemAutomatica.jsx','f77697326d67d533d9f6f20c1893694da0f7f7f814a00992ef74de2c7a57ed91'],
   ['src/components/expedicao/painel-logistico/DriverChat.jsx','3d3fc9c650c1285b30305559753a851da0cff19744d811c9f913f0ee94d18ac2'],
@@ -24,7 +24,7 @@ const hashes = [
   ['src/components/financeiro/CartoesACompensar.jsx','a852813df03f95e6a4f37ccda51a93da4aa8f9cd2162926d776b6aa56e4bbe0a'],
   ['src/components/integracoes/TesteTransportadoras.jsx','5ca03813177ce9d914c7c971e18015cf971dddfae5517638a5528f06a71832d5'],
   ['src/components/producao/DocumentosProducao.jsx','3f15f67af0b13b3cf83205646384aba26a4858e4d71e0ec39fcb5beb89247cf2'],
-  ['src/components/expedicao/RoteirizacaoInteligente.jsx','b5f8670a896979bf15ce6e15af09b58ba440df1886985f46714829a65dfc5a65'],
+  ['src/components/expedicao/RoteirizacaoInteligente.jsx','e1d24decc0c518eee74ac220c554cb6b1cb276a9e9f7e2392e5690e87ac9a22e'],
 ];
 const read=file=>fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n');
 const emit=source=>ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext,jsx:ts.JsxEmit.React,removeComments:true}}).outputText;

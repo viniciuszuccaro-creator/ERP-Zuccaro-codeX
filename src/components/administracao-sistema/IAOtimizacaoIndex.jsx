@@ -8,12 +8,14 @@ import ContextoConfigBanner from "@/components/administracao-sistema/common/Cont
 import HerancaConfigNotice from "@/components/administracao-sistema/common/HerancaConfigNotice";
 import { Brain, Zap, RefreshCw } from "lucide-react";
 import { base44 } from "@/api/base44Client";
+import { HTTP_CONTEXT_CHANGED } from "@/api/erpHttpSession";
 import { useUser } from "@/components/lib/UserContext";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { loadScopedConfiguracaoSistema, useToggleConfig } from "@/components/lib/useToggleConfig";
 import ToggleRow from "@/components/sistema/ToggleRow";
 import { toast } from "sonner";
+import { buildIaConfigQueryKey } from '@/components/lib/iaInvocationPolicy';
 import usePermissions from "@/components/lib/usePermissions";
 
 const IA_CONFIGS_PADRAO = [
@@ -26,27 +28,24 @@ const IA_CONFIGS_PADRAO = [
 ];
 
 export default function IAOtimizacaoIndex({ initialTab }) {
-  const { empresaAtual, grupoAtual, filterInContext, createInContext } = useContextoVisual();
+  const { contextoCanonico, contextoValido: contextoVisualValido, isLoading: carregandoContexto, filterInContext, createInContext } = useContextoVisual();
   const { user } = useUser();
-  const { isAdmin, hasPermission } = usePermissions();
+  const { hasPermission, isLoading: carregandoPermissoes } = usePermissions();
   const [tab, setTab] = React.useState(initialTab || 'ia');
 
-  const eId = empresaAtual?.id;
-  const gId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || (() => {
-    try { return localStorage.getItem('group_atual_id'); } catch { return null; }
-  })();
-
-  const iaQueryKey = ['config-ia-toggles', eId ?? 'sem', gId ?? 'sem'];
-  const contextoValido = !!(eId || gId);
-  const podeEditarIA = isAdmin() || hasPermission("Sistema", "IA", "editar") || hasPermission("Sistema", "IA e Otimização", "editar") || hasPermission("Sistema", "IA e Otimizacao", "editar");
-  const podeCriarIA = isAdmin() || hasPermission("Sistema", "IA", "criar") || hasPermission("Sistema", "IA e Otimização", "criar") || hasPermission("Sistema", "IA e Otimizacao", "criar");
+  const { empresaId: eId, groupId: gId, scopeType } = contextoCanonico;
+  const iaQueryKey = React.useMemo(() => ['config-ia-toggles', eId ?? 'sem', gId ?? 'sem', user?.id, scopeType], [eId, gId, user?.id, scopeType]);
+  const contextoValido = contextoVisualValido && !carregandoContexto && !carregandoPermissoes && Boolean(user?.id);
+  const podeConsultarIA = contextoValido && hasPermission("Sistema", "IA", "visualizar");
+  const podeEditarIA = podeConsultarIA && hasPermission("Sistema", "IA", "editar");
+  const podeCriarIA = podeConsultarIA && hasPermission("Sistema", "IA", "criar");
 
   const { data: configsToggle = [], isFetching: isFetchingToggle } = useQuery({
     queryKey: iaQueryKey,
     queryFn: async () => {
       return loadScopedConfiguracaoSistema({ empresaId: eId, grupoId: gId, limit: 200 });
     },
-    enabled: contextoValido,
+    enabled: podeConsultarIA,
     staleTime: 0,
     gcTime: 0,
     refetchOnMount: 'always',
@@ -58,6 +57,7 @@ export default function IAOtimizacaoIndex({ initialTab }) {
 
   // Subscription em tempo real: refetch quando ConfiguracaoSistema muda em outro contexto
   React.useEffect(() => {
+    if (!podeConsultarIA) return;
     const unsub = base44.entities.ConfiguracaoSistema.subscribe((evt) => {
       if (evt.type === 'create' || evt.type === 'update') {
         const d = evt.data || {};
@@ -66,7 +66,7 @@ export default function IAOtimizacaoIndex({ initialTab }) {
       }
     });
     return () => { if (typeof unsub === 'function') unsub(); };
-  }, [eId, gId]);
+  }, [eId, gId, podeConsultarIA, queryClient, iaQueryKey]);
 
   // IAToggleRow agora usa o ToggleRow compartilhado com accentColor purple
   const IAToggleRow = ({ chave, label, desc }) => (
@@ -92,7 +92,7 @@ export default function IAOtimizacaoIndex({ initialTab }) {
       void createInContext('AuditLog', {
         usuario: user?.full_name || user?.email || 'UsuÃ¡rio',
         usuario_id: user?.id,
-        empresa_id: empresaAtual?.id || null,
+        empresa_id: eId || null,
         group_id: gId || null,
         acao: 'VisualizaÃ§Ã£o',
         modulo: 'Sistema',
@@ -109,11 +109,22 @@ export default function IAOtimizacaoIndex({ initialTab }) {
 
   React.useEffect(() => { if (initialTab) setTab(initialTab); }, [initialTab]);
 
+  const iaConfigQueryKey = buildIaConfigQueryKey(eId, gId, user?.id, scopeType);
   const { data: configsIA = [] } = useQuery({
-    queryKey: ['configs-ia', eId ?? 'sem', gId ?? 'sem'],
+    queryKey: [...iaConfigQueryKey, '-created_date', 999],
     queryFn: () => filterInContext('IAConfig', {}, '-created_date', 999),
-    enabled: contextoValido,
+    enabled: podeConsultarIA,
   });
+
+  const versaoCriacao = React.useRef(0);
+  React.useLayoutEffect(() => {
+    const invalidarCriacao = () => { versaoCriacao.current += 1; };
+    window.addEventListener(HTTP_CONTEXT_CHANGED, invalidarCriacao);
+    return () => {
+      invalidarCriacao();
+      window.removeEventListener(HTTP_CONTEXT_CHANGED, invalidarCriacao);
+    };
+  }, [eId, gId, user?.id, scopeType, podeCriarIA]);
 
   const criarConfigsPadraoMutation = useMutation({
     mutationFn: async () => {
@@ -121,49 +132,74 @@ export default function IAOtimizacaoIndex({ initialTab }) {
         throw new Error("Selecione um grupo ou empresa antes de criar configuracoes de IA.");
       }
 
-      const existentes = await filterInContext('IAConfig', {}, '-created_date', 999);
-      const existentesKeys = new Set((existentes || []).map((cfg) => `${cfg.modulo}::${cfg.funcionalidade}`));
-      const criadas = [];
+      if (!podeCriarIA) throw new Error("Sem permissão para criar configurações de IA.");
 
-      for (const cfg of IA_CONFIGS_PADRAO) {
-        const key = `${cfg.modulo}::${cfg.funcionalidade}`;
-        if (existentesKeys.has(key)) continue;
-        const created = await createInContext('IAConfig', {
-          ...cfg,
-          ativo: true,
+      const versao = versaoCriacao.current;
+      const exigirContextoAtual = () => {
+        if (versaoCriacao.current !== versao) {
+          throw new Error("O contexto de IA mudou. A criação das configurações padrão foi interrompida.");
+        }
+      };
+      const criadas = [];
+      try {
+        const empresaId = eId || null;
+        const campoContexto = empresaId ? 'empresa_id' : 'group_id';
+        const existentes = await filterInContext('IAConfig', { group_id: gId, empresa_id: empresaId }, '-created_date', 999);
+        const existentesKeys = new Set((existentes || [])
+          .filter((cfg) => cfg.group_id === gId && (cfg.empresa_id || null) === empresaId)
+          .map((cfg) => `${cfg.modulo}::${cfg.funcionalidade}`));
+
+        for (const cfg of IA_CONFIGS_PADRAO) {
+          const key = `${cfg.modulo}::${cfg.funcionalidade}`;
+          if (existentesKeys.has(key)) continue;
+          exigirContextoAtual();
+          const created = await createInContext('IAConfig', {
+            ...cfg,
+            ativo: true,
+            empresa_id: empresaId,
+            group_id: gId,
+            origem_configuracao: eId ? "empresa" : "grupo",
+            criado_por: user?.email || user?.full_name || "Sistema",
+          }, campoContexto);
+          existentesKeys.add(key);
+          criadas.push(created);
+        }
+
+        exigirContextoAtual();
+        if (!criadas.length) return { criadas, queryKey: iaConfigQueryKey };
+
+        await createInContext('AuditLog', {
+          usuario: user?.full_name || user?.email || 'Usuario',
+          usuario_id: user?.id || null,
           empresa_id: eId || null,
           group_id: gId || null,
-          origem_configuracao: eId ? "empresa" : "grupo",
-          criado_por: user?.email || user?.full_name || "Sistema",
-        });
-        criadas.push(created);
+          acao: "Criacao",
+          modulo: "Sistema",
+          entidade: "IAConfig",
+          descricao: "Criacao de configuracoes padrao de IA no escopo selecionado",
+          dados_novos: { quantidade: criadas.length, configuracoes: criadas.map((c) => ({ id: c.id, modulo: c.modulo, funcionalidade: c.funcionalidade })) },
+          sucesso: true,
+          data_hora: new Date().toISOString(),
+        }, campoContexto);
+
+        exigirContextoAtual();
+        return { criadas, queryKey: iaConfigQueryKey };
+      } catch (error) {
+        if (criadas.length) await queryClient.invalidateQueries({ queryKey: iaConfigQueryKey });
+        throw error;
       }
-
-      await createInContext('AuditLog', {
-        usuario: user?.full_name || user?.email || 'Usuario',
-        usuario_id: user?.id || null,
-        empresa_id: eId || null,
-        group_id: gId || null,
-        acao: "Criacao",
-        modulo: "Sistema",
-        entidade: "IAConfig",
-        descricao: "Criacao de configuracoes padrao de IA no escopo selecionado",
-        dados_novos: { quantidade: criadas.length, configuracoes: criadas.map((c) => ({ id: c.id, modulo: c.modulo, funcionalidade: c.funcionalidade })) },
-        sucesso: true,
-        data_hora: new Date().toISOString(),
-      });
-
-      return criadas;
     },
-    onSuccess: async (criadas) => {
-      await queryClient.invalidateQueries({ queryKey: ['configs-ia'] });
-      await queryClient.invalidateQueries({ queryKey: ['configs-ia-geral'] });
+    onSuccess: async ({ criadas, queryKey }) => {
+      await queryClient.invalidateQueries({ queryKey });
       toast.success(criadas.length ? `${criadas.length} configuracao(oes) de IA criada(s).` : "Configuracoes de IA ja estavam cadastradas.");
     },
     onError: (error) => {
       toast.error(String(error?.message || error));
     },
   });
+
+  if (carregandoContexto || carregandoPermissoes) return <p role="status">Carregando contexto de IA…</p>;
+  if (!podeConsultarIA) return <p role="status">Selecione um contexto autorizado para consultar as configurações de IA.</p>;
 
   return (
     <div className="w-full h-full flex flex-col">

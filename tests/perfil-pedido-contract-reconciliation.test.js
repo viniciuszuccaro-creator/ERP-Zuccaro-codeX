@@ -155,3 +155,30 @@ test('Pedidos tab keeps separate canonical routing and preserves all mutation ha
   assert.ok(source.includes('pedidoLegacyStatusLabel(p.status).toLowerCase().includes(searchLower)'));
   assert.ok(source.includes('canGerarOP && (isPedidoLegacyProducaoSobMedida(pedido.tipo_pedido)'));
 });
+
+test('segregação de funções acompanha as permissões atuais e libera após remover o conflito', () => {
+  const ast = parse('src/components/cadastros/PerfilAcessoForm.jsx');
+  const fn = ast.statements.find(node => ts.isFunctionDeclaration(node) && node.name.text === 'avaliarConflitosSoD');
+  const avaliar = evaluate(fn.getText(ast).replace('export ', ''), {});
+  const permissoes = { cadastros: { criar_fornecedor: true }, financeiro: { aprovar_pagamentos: true } };
+  assert.equal(avaliar(permissoes).some(conflito => conflito.tipo === 'CRÍTICO'), true);
+  permissoes.financeiro.aprovar_pagamentos = false;
+  assert.equal(avaliar(permissoes).length, 0);
+  assert.equal(avaliar(undefined).length, 0);
+});
+
+test('Gestão de Acessos exige leitura e a ação explícita para administrar perfis', () => {
+  const vars = variables(parse('src/components/sistema/GerenciamentoAcessosCompleto.jsx'));
+  for (const [flag, action] of [
+    ['podeCriarPerfil', 'criar'],
+    ['podeEditarPerfil', 'editar'],
+    ['podeExcluirPerfil', 'excluir'],
+  ]) {
+    const expression = vars.get(flag).getText();
+    const hasPermission = (module, section, requested) =>
+      module === 'Sistema' && section[0] === 'Controle de Acesso' && requested === action;
+    assert.equal(evaluate(expression, { podeVisualizarAcessos: true, hasPermission }), true);
+    assert.equal(evaluate(expression, { podeVisualizarAcessos: false, hasPermission }), false);
+    assert.equal(evaluate(expression, { podeVisualizarAcessos: true, hasPermission: () => false }), false);
+  }
+});

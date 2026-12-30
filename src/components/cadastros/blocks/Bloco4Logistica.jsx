@@ -230,7 +230,7 @@ export default function Bloco4Logistica({ allCounts, isLoading, searchTerm = "",
                     type="button"
                     variant="outline"
                     size="sm"
-                    className="rounded-sm text-xs h-7"
+                    className="rounded-sm text-xs min-h-11"
                     onClick={() => { if (!bloqueado) openAppMotorista(); }}
                     disabled={bloqueado}
                     aria-busy={tileState === "carregando" ? "true" : undefined}
@@ -246,7 +246,7 @@ export default function Bloco4Logistica({ allCounts, isLoading, searchTerm = "",
                 <Button
                   type="button"
                   size="sm"
-                  className="bg-sky-600 hover:bg-sky-700 rounded-sm text-xs h-7"
+                  className="bg-sky-600 hover:bg-sky-700 rounded-sm text-xs min-h-11"
                   onClick={() => { if (!bloqueado) handleOpen(); }}
                   disabled={bloqueado}
                   aria-busy={tileState === "carregando" ? "true" : undefined}

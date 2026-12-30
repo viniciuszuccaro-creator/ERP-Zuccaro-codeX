@@ -19,7 +19,7 @@ test('Expedicao launchpad: card clique → handleModuleClick → openWindow', as
 
   assert.match(expedicao, /const \{ openWindow \} = useWindow/);
   assert.match(expedicao, /const handleModuleClick = \(module\) =>/);
-  assert.match(expedicao, /openWindow\(\s*module\.component/);
+  assert.match(expedicao, /openWindow\(\s*JanelaExpedicao,\s*\{\s*component: module\.component/);
   assert.match(expedicao, /ModulosGridExpedicao modules=\{allowedModules\} onModuleClick=\{handleModuleClick\}/);
   assert.match(expedicao, /isPedidoStatusElegivelRomaneio/);
   assert.match(grid, /onClick=\{\(\) => onModuleClick\(module\)\}/);

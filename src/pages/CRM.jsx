@@ -29,10 +29,30 @@ const OportunidadesLista = React.lazy(() => import("@/components/crm/Oportunidad
 const InteracoesLista = React.lazy(() => import("@/components/crm/InteracoesLista"));
 const CampanhasLista = React.lazy(() => import("@/components/crm/CampanhasLista"));
 
+function JanelaCRM({ component: Component, componentProps, origem, sectionKey }) {
+  const { user } = useUser();
+  const { contextoCanonico, contextoValido, isLoading: carregandoContexto } = useContextoVisual();
+  const { hasPermission, isLoading: carregandoPermissoes } = usePermissions();
+  const escopo = JSON.stringify([user?.id, contextoCanonico?.groupId, contextoCanonico?.empresaId, contextoCanonico?.scopeType]);
+
+  if (carregandoContexto || carregandoPermissoes) {
+    return <p role="status">Carregando contexto e permissões do CRM…</p>;
+  }
+  if (!contextoValido || escopo !== origem) {
+    return <p role="status">Reabra esta janela no contexto atual.</p>;
+  }
+  if (!hasPermission('CRM', sectionKey, 'ver') && !hasPermission('CRM', sectionKey, 'visualizar')) {
+    return <p role="status">Sem permissão para visualizar esta seção do CRM.</p>;
+  }
+
+  return <Component {...componentProps} windowMode />;
+}
+
 export default function CRMPage() {
   const { hasPermission, isLoading: loadingPermissions } = usePermissions();
-  const { filtrarPorContexto, getFiltroContexto, empresaAtual, estaNoGrupo, updateInContext } = useContextoVisual();
-  const bloqueadoSemEmpresa = !estaNoGrupo && !empresaAtual;
+  const { filtrarPorContexto, updateInContext, contextoCanonico, contextoValido, isLoading: carregandoContexto } = useContextoVisual();
+  const podeConsultar = contextoValido && !carregandoContexto && !loadingPermissions
+    && (hasPermission('CRM', null, 'visualizar') || hasPermission('CRM', null, 'ver'));
   const { openWindow } = useWindow();
   const { user } = useUser();
   const queryClient = useQueryClient();
@@ -47,15 +67,16 @@ export default function CRMPage() {
     }
   };
 
-  const groupId = empresaAtual?.group_id || empresaAtual?.grupo_id || null;
-  const scopeKey = [groupId, empresaAtual?.id, estaNoGrupo ? 'grupo' : 'empresa'];
+  const { groupId, empresaId, scopeType } = contextoCanonico;
+  const escopoJanela = JSON.stringify([user?.id, contextoCanonico?.groupId, contextoCanonico?.empresaId, contextoCanonico?.scopeType]);
+  const scopeKey = [groupId, empresaId, scopeType, user?.id];
 
   const { data: oportunidades = [] } = useQuery({
     queryKey: ['oportunidades', ...scopeKey],
     queryFn: async () => filtrarPorContexto('Oportunidade', {}, '-created_date', 100),
     staleTime: 30000,
     retry: 2,
-    enabled: !bloqueadoSemEmpresa
+    enabled: podeConsultar
   });
 
   const { data: interacoes = [] } = useQuery({
@@ -63,7 +84,7 @@ export default function CRMPage() {
     queryFn: async () => filtrarPorContexto('Interacao', {}, '-created_date', 100),
     staleTime: 30000,
     retry: 1,
-    enabled: !bloqueadoSemEmpresa
+    enabled: podeConsultar
   });
 
   const { data: campanhas = [] } = useQuery({
@@ -71,7 +92,7 @@ export default function CRMPage() {
     queryFn: async () => filtrarPorContexto('Campanha', {}, '-created_date', 50, 'empresa_dona_id'),
     staleTime: 30000,
     retry: 1,
-    enabled: !bloqueadoSemEmpresa
+    enabled: podeConsultar
   });
 
   const { data: clientes = [] } = useQuery({
@@ -79,21 +100,7 @@ export default function CRMPage() {
     queryFn: async () => filtrarPorContexto('Cliente', {}, '-created_date', 100),
     staleTime: 30000,
     retry: 1,
-    enabled: !bloqueadoSemEmpresa
-  });
-
-  const { data: totalClientes = 0 } = useQuery({
-    queryKey: ['clientes-count-crm', ...scopeKey],
-    queryFn: async () => {
-      const response = await base44.functions.invoke('countEntities', {
-        entityName: 'Cliente',
-        filter: getFiltroContexto('empresa_id')
-      });
-      return response.data?.count ?? 0;
-    },
-    staleTime: 60000,
-    retry: 1,
-    enabled: !bloqueadoSemEmpresa
+    enabled: podeConsultar
   });
 
   // Dados já vêm filtrados do servidor
@@ -103,7 +110,7 @@ export default function CRMPage() {
 
   const { totalOportunidades, oportunidadesAbertas, valorPipeline, valorPonderado, taxaConversao } = useCRMDerivedData({ oportunidades: oportunidadesFiltradas });
 
-  if (loadingPermissions) {
+  if (loadingPermissions || carregandoContexto) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
@@ -111,7 +118,7 @@ export default function CRMPage() {
     );
   }
 
-  if (bloqueadoSemEmpresa) {
+  if (!contextoValido) {
     return (
       <ProtectedSection module="CRM" action="visualizar">
         <div className="w-full h-full flex items-center justify-center p-6">
@@ -208,7 +215,7 @@ export default function CRMPage() {
       windowTitle: '🤖 IA Leads',
       width: 1400,
       height: 800,
-      props: { oportunidades: oportunidadesFiltradas, windowMode: true }
+      props: { oportunidades: oportunidadesFiltradas, windowMode: true, origem: escopoJanela }
     },
     {
       title: 'IA Churn',
@@ -219,7 +226,7 @@ export default function CRMPage() {
       windowTitle: '⚠️ IA Churn',
       width: 1400,
       height: 800,
-      props: { clientes, windowMode: true }
+      props: { clientes, windowMode: true, origem: escopoJanela }
     },
   ];
 
@@ -234,7 +241,7 @@ export default function CRMPage() {
   const allowedModules = modules.filter(canViewCrmModule);
 
   const handleModuleClick = (module) => {
-    if (!canViewCrmModule(module)) {
+    if (!podeConsultar || !canViewCrmModule(module)) {
       toast.error('Sem permissão para abrir este módulo do CRM.');
       try {
         base44.entities.AuditLog.create({
@@ -261,16 +268,18 @@ export default function CRMPage() {
         data_hora: new Date().toISOString(),
       });
       openWindow(
-        module.component,
-        { 
-          ...(module.props || {}),
-          windowMode: true 
+        JanelaCRM,
+        {
+          component: module.component,
+          componentProps: module.props,
+          origem: escopoJanela,
+          sectionKey: module.sectionKey ?? null,
         },
         {
           title: module.windowTitle,
           width: module.width,
           height: module.height,
-          uniqueKey: `crm-${module.title.toLowerCase().replace(/\s/g, '-')}`
+          uniqueKey: `crm-${module.title.toLowerCase().replace(/\s/g, '-')}-${escopoJanela}`
         }
       );
     });
@@ -279,7 +288,7 @@ export default function CRMPage() {
   return (
     <ProtectedSection module="CRM" action="visualizar">
     <ErrorBoundary>
-      <ModuleLayout title="CRM - Relacionamento" subtitle="Relacionamento, funil e campanhas" actions={<div className="flex items-center gap-2"><Button size="sm" onClick={() => openWindow(OportunidadesLista, { oportunidades: oportunidadesFiltradas, windowMode: true }, { title: '📊 Oportunidades', width: 1500, height: 850, uniqueKey: 'crm-oportunidades-nova' })}>Novo</Button></div>}>
+      <ModuleLayout title="CRM - Relacionamento" subtitle="Relacionamento, funil e campanhas" actions={<div className="flex items-center gap-2"><Button size="sm" disabled={loadingPermissions || !canViewCrmModule({ sectionKey: 'oportunidades' })} onClick={() => handleModuleClick(modules.find((module) => module.component === OportunidadesLista))}>Novo</Button></div>}>
         <ModuleKPIs>
           <KPIsCRM
             oportunidadesAbertas={oportunidadesAbertas}

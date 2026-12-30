@@ -14,18 +14,18 @@ import usePermissions from "@/components/lib/usePermissions";
  * Regra-Mãe: Transparência Total + Rastreabilidade Completa
  */
 export default function GlobalAuditLog({ limite = 20, mostrarFiltros = true }) {
-  const { contexto, empresaAtual, grupoAtual, filterInContext } = useContextoVisual();
-  const { isAdmin, hasPermission } = usePermissions();
-  const scopeId = empresaAtual?.id || grupoAtual?.id || 'sem-contexto';
-  const contextoValido = scopeId !== 'sem-contexto';
-  const canViewAudit = isAdmin() || hasPermission('Sistema', 'Auditoria', 'visualizar') || hasPermission('Sistema', 'Logs', 'visualizar');
+  const { contextoCanonico, contextoValido, isLoading: carregandoContexto, filterInContext } = useContextoVisual();
+  const { user, hasPermission, isLoading: carregandoPermissoes } = usePermissions();
+  const { groupId, empresaId, scopeType } = contextoCanonico;
+  const podeConsultar = contextoValido && !carregandoContexto && !carregandoPermissoes && Boolean(user?.id)
+    && (hasPermission('Sistema', 'Auditoria', 'visualizar') || hasPermission('Sistema', 'Logs', 'visualizar'));
   const [filtroEntidade, setFiltroEntidade] = useState('todas');
   const [filtroAcao, setFiltroAcao] = useState('todas');
 
-  const { data: logs = [], isLoading } = useQuery({
-    queryKey: ['audit-logs-global', limite, scopeId, contexto],
+  const { data: logs = [], isLoading, isError } = useQuery({
+    queryKey: ['audit-logs-global', user?.id, groupId, empresaId, scopeType, limite],
     queryFn: () => filterInContext('AuditLog', {}, '-created_date', limite),
-    enabled: contextoValido && canViewAudit,
+    enabled: podeConsultar,
   });
 
   const normalizarAcao = (acao) => {
@@ -89,18 +89,21 @@ export default function GlobalAuditLog({ limite = 20, mostrarFiltros = true }) {
     }
   };
 
+  if (carregandoContexto || carregandoPermissoes) return <p role="status">Carregando contexto da auditoria…</p>;
+  if (!podeConsultar) return <p role="status">Selecione um contexto autorizado para consultar a auditoria.</p>;
+
   return (
     <Card className="border-2 border-slate-300 w-full h-full" data-permission="Sistema.Auditoria.visualizar">
       <CardHeader className="bg-gradient-to-r from-slate-50 to-slate-100 border-b pb-3">
         <div className="flex items-center justify-between">
           <CardTitle className="text-base flex items-center gap-2">
             <Clock className="w-5 h-5 text-slate-600" />
-            Global Audit Log - Últimas {limite} Alterações
+            Auditoria do contexto ativo · Últimos {limite} eventos
           </CardTitle>
           {mostrarFiltros && (
             <div className="flex gap-2 flex-wrap">
               <Select value={filtroEntidade} onValueChange={setFiltroEntidade}>
-                <SelectTrigger className="w-32 h-8" data-action="GlobalAuditLog.filtroEntidade" data-permission="Sistema.Auditoria.visualizar" aria-label="Filtro do log global">
+                <SelectTrigger className="w-32 min-h-11" data-action="GlobalAuditLog.filtroEntidade" data-permission="Sistema.Auditoria.visualizar" aria-label="Filtrar auditoria por entidade">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -113,7 +116,7 @@ export default function GlobalAuditLog({ limite = 20, mostrarFiltros = true }) {
               </Select>
 
               <Select value={filtroAcao} onValueChange={setFiltroAcao}>
-                <SelectTrigger className="w-32 h-8" data-action="GlobalAuditLog.filtroAcao" data-permission="Sistema.Auditoria.visualizar" aria-label="Filtro do log global (2)">
+                <SelectTrigger className="w-32 min-h-11" data-action="GlobalAuditLog.filtroAcao" data-permission="Sistema.Auditoria.visualizar" aria-label="Filtrar auditoria por ação">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -130,7 +133,9 @@ export default function GlobalAuditLog({ limite = 20, mostrarFiltros = true }) {
       <CardContent className="p-0">
         <ScrollArea className="h-[400px]">
           <div className="p-4 space-y-3">
-            {isLoading ? (
+            {isError ? (
+              <p className="text-center text-slate-500 py-8" role="alert">Não foi possível carregar os logs.</p>
+            ) : isLoading ? (
               <p className="text-center text-slate-500 py-8" role="status" aria-live="polite" aria-busy="true">Carregando logs...</p>
             ) : logsFiltrados.length === 0 ? (
               <p className="text-center text-slate-500 py-8" role="status" aria-live="polite">Nenhum log encontrado</p>

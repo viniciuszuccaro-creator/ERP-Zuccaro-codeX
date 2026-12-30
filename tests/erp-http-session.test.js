@@ -107,6 +107,7 @@ test('fachada Base44 real em HTTP encaminha entityGuard somente ao BFF, sem fall
 test('ProtectedSection real revalida HTTP e não reaproveita aprovação entre perfis/empresas', async () => {
   let user = { id: ACTOR, permissoes: { Comercial: { pedido: ['visualizar'] } } };
   let company = EMPRESA_A;
+  let allowed = true;
   const states = []; let cursor = 0; const effects = [];
   const pending = []; const calls = []; const cache = new Map(); const inflight = new Map();
   const react = { createElement: (type, props, ...children) => ({ type, props, children }),
@@ -116,19 +117,27 @@ test('ProtectedSection real revalida HTTP e não reaproveita aprovação entre p
   };
   const hook = await loadRealHook('../src/components/security/ProtectedSection.jsx', {
     react: { ...react, default: react },
-    '@/components/lib/usePermissions': { default: () => ({ isLoading: false, hasPermission: () => true }) },
+    '@/components/lib/usePermissions': { default: () => ({ isLoading: false, hasPermission: () => allowed }) },
     '@/api/base44Client': { isHttpBackendMode: true, base44: { functions: { invoke: (name, body) => { assert.equal(name, 'entityGuard'); calls.push(body); return new Promise(resolve => pending.push(resolve)); } }, entities: { AuditLog: { create() {} } } } },
     '@/components/lib/useContextoVisual': { useContextoVisual: () => ({ empresaAtual: { id: company }, grupoAtual: { id: GROUP } }) },
     '@/components/lib/UserContext': { useUser: () => ({ user }) },
     '@/components/ui/dialog': {}, '@/components/ui/button': {},
     '@/components/lib/sensitiveActionGuardPolicy': { getSensitiveGuardState: () => ({ cache, inflight }), isSensitiveGuardAllowed: value => value.data.allowed === true },
   });
-  const render = () => { cursor = 0; effects.length = 0; return hook.default({ module: 'Comercial', children: 'PRIVATE' }); };
+  const render = (options = {}) => { cursor = 0; effects.length = 0; return hook.default({ module: 'Comercial', children: 'PRIVATE', ...options }); };
   const flush = async () => { for (let i = 0; i < 5; i++) await Promise.resolve(); };
   assert.ok(render().props['data-ps-loading'] === true);
   const cleanup = effects[0]();
   pending.shift()({ data: { allowed: true } }); await flush();
   assert.equal(render().children[0], 'PRIVATE');
+  allowed = false;
+  assert.equal(render({ hideInstead: true, fallback: 'BLOCKED' }), 'BLOCKED');
+  const disabled = render({ disableInstead: true });
+  assert.equal(disabled.props['aria-disabled'], 'true');
+  assert.equal(disabled.children[0].props.role, 'status');
+  assert.deepEqual(Array.from(disabled.children[0].children), ['Sem permissão para esta ação.']);
+  allowed = true;
+  render();
   const secondCleanup = effects[0](); assert.equal(calls.length, 2); // HTTP never consumes completed TTL approval.
   company = EMPRESA_B; user = { ...user, id: 'another-profile' };
   assert.ok(render().props['data-ps-loading'] === true);
@@ -1350,4 +1359,38 @@ test('revalidações simultâneas compartilham leitura sem guardar permissões p
   assert.equal(requests, 1);
   await refreshErpHttpSessionFromServer(options);
   assert.equal(requests, 2);
+});
+
+test('perfil local explícito separa o cache e bloqueia permissões durante falha ou carregamento', async () => {
+  const permissoes = { Comercial: { pedido: ['visualizar'] } };
+  let resultado = { isLoading: true };
+  const hook = await loadRealHook('../src/components/lib/usePermissions.jsx', {
+    './UserContext': { useUser: () => ({ user: {
+      id: ACTOR, perfil_acesso_id: 'perfil-teste', grupo_atual_id: 'grupo-teste',
+      empresa_atual_id: 'empresa-teste', permissoes,
+    } }) },
+    '@tanstack/react-query': { useQuery: options => {
+      assert.equal(options.enabled, true);
+      assert.deepEqual(Array.from(options.queryKey), ['perfil-acesso', 'perfil-teste', ACTOR, 'grupo-teste', 'empresa-teste']);
+      return resultado;
+    } },
+    '@/api/base44Client': { isHttpBackendMode: false },
+    '../../../base44/functions/_lib/security/entityGuardPolicy/entry.ts': { normalizeGuardAction: action => action },
+  });
+  const podeVer = () => hook.default().hasPermission('Comercial', 'pedido', 'visualizar');
+  assert.equal(podeVer(), false);
+  resultado = { isError: true, data: { permissoes } };
+  assert.equal(podeVer(), false);
+  resultado = { data: { permissoes } };
+  assert.equal(podeVer(), true);
+});
+
+test('sessão HTTP exige permissão explícita mesmo com a marca de mestre local', async () => {
+  const hook = await loadRealHook('../src/components/lib/usePermissions.jsx', {
+    './UserContext': { useUser: () => ({ user: { id: ACTOR, role: 'admin', mestre_local: true, permissoes: {} } }) },
+    '@tanstack/react-query': { useQuery: () => ({}) },
+    '@/api/base44Client': { isHttpBackendMode: true },
+    '../../../base44/functions/_lib/security/entityGuardPolicy/entry.ts': { normalizeGuardAction: action => action },
+  });
+  assert.equal(hook.default().hasPermission('Sistema', 'Acessos', 'editar'), false);
 });

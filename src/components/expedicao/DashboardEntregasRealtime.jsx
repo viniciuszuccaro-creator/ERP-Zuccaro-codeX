@@ -13,38 +13,39 @@ import {
 } from "lucide-react";
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
+import { useUser } from "@/components/lib/UserContext";
 import usePermissions from "@/components/lib/usePermissions";
 
 /**
  * ETAPA 6: Dashboard de entregas em tempo real V21.4.
  * Consolidacao e melhoria do modulo de expedicao.
  */
-function DashboardEntregasRealtime({ empresaId, windowMode = false }) {
-  const { contexto, filterInContext, empresaAtual, grupoAtual } = useContextoVisual();
-  const { hasPermission } = usePermissions();
-
-  const effectiveEmpresaId = empresaId || empresaAtual?.id || null;
-  const effectiveGroupId = grupoAtual?.id || empresaAtual?.group_id || null;
-  const contextoValido = contexto === 'grupo'
-    ? Boolean(effectiveGroupId)
-    : Boolean(effectiveGroupId && effectiveEmpresaId);
-  const canViewDashboard = hasPermission("Expedicao", "Dashboard", "visualizar")
+function DashboardEntregasRealtime({ windowMode = false }) {
+  const { filterInContext, contextoCanonico, contextoValido, isLoading: carregandoContexto } = useContextoVisual();
+  const { user } = useUser();
+  const { hasPermission, isLoading: carregandoPermissoes } = usePermissions();
+  const { groupId, empresaId, scopeType } = contextoCanonico;
+  const escopo = [user?.id, groupId, empresaId, scopeType];
+  const canViewDashboard = hasPermission("Expedicao", "Dashboard Entregas", "visualizar")
+    || hasPermission("Expedicao", "Dashboard", "visualizar")
     || hasPermission("Expedicao", "Entregas", "visualizar")
     || hasPermission("Expedicao", "Painel Logistico", "visualizar");
 
-  const { data: entregas = [] } = useQuery({
-    queryKey: ["dashboard-entregas-realtime", effectiveGroupId, effectiveEmpresaId],
+  const podeConsultar = contextoValido && !carregandoContexto && !carregandoPermissoes && Boolean(user?.id) && canViewDashboard;
+
+  const { data: entregas = [], isPending: entregasCarregando, isError: erroEntregas } = useQuery({
+    queryKey: ["dashboard-entregas-realtime", ...escopo],
     queryFn: () => filterInContext("Entrega", {}, "-updated_date", 500),
-    enabled: contextoValido && canViewDashboard,
+    enabled: podeConsultar,
     staleTime: 15000,
     refetchInterval: 30000,
     refetchIntervalInBackground: false
   });
 
-  const { data: rotas = [] } = useQuery({
-    queryKey: ["dashboard-rotas-realtime", effectiveGroupId, effectiveEmpresaId],
+  const { data: rotas = [], isPending: rotasCarregando, isError: erroRotas } = useQuery({
+    queryKey: ["dashboard-rotas-realtime", ...escopo],
     queryFn: () => filterInContext("RoteirizacaoInteligente", {}, "-updated_date", 300),
-    enabled: contextoValido && canViewDashboard,
+    enabled: podeConsultar,
     staleTime: 15000,
     refetchInterval: 30000,
     refetchIntervalInBackground: false
@@ -96,13 +97,15 @@ function DashboardEntregasRealtime({ empresaId, windowMode = false }) {
 
   const containerClass = windowMode ? "w-full h-full flex flex-col overflow-auto" : "w-full h-full space-y-6";
 
-  if (!contextoValido || !canViewDashboard) {
+  if (carregandoContexto || carregandoPermissoes) return <p role="status">Carregando contexto das entregas…</p>;
+
+  if (!podeConsultar) {
     return (
       <div className={containerClass} data-permission="Expedicao.Dashboard.visualizar" data-context-required="group-or-company">
         <Card className="border-yellow-200 bg-yellow-50" data-permission="Expedicao.Dashboard.visualizar" data-context-required="group-or-company">
           <CardContent className="p-4 text-sm text-yellow-800">
             {!contextoValido
-              ? (contexto === 'grupo'
+              ? (scopeType === 'grupo'
                 ? 'Selecione um grupo para visualizar o dashboard de entregas.'
                 : 'Selecione uma empresa vinculada a um grupo para visualizar o dashboard de entregas.')
               : 'Seu perfil não possui permissão para visualizar o dashboard de entregas.'}
@@ -112,6 +115,9 @@ function DashboardEntregasRealtime({ empresaId, windowMode = false }) {
     );
   }
 
+  if (erroEntregas || erroRotas) return <p role="alert">Não foi possível carregar os indicadores de entregas.</p>;
+  if (entregasCarregando || rotasCarregando) return <p role="status">Carregando indicadores de entregas…</p>;
+
   return (
     <div className={containerClass} data-permission="Expedicao.Dashboard.visualizar" data-context-required="group-or-company">
       <div className={windowMode ? "p-6 space-y-6 flex-1 overflow-auto" : "space-y-6"}>
@@ -119,13 +125,13 @@ function DashboardEntregasRealtime({ empresaId, windowMode = false }) {
           <Card><CardHeader className="pb-3"><CardTitle className="text-sm font-medium text-slate-600">Entregas Hoje</CardTitle></CardHeader><CardContent><div className="flex items-center gap-2"><Truck className="w-5 h-5 text-blue-600" /><span className="text-2xl font-bold">{metricas.entregasHoje}</span></div></CardContent></Card>
           <Card><CardHeader className="pb-3"><CardTitle className="text-sm font-medium text-slate-600">No Prazo</CardTitle></CardHeader><CardContent><div className="flex items-center gap-2"><CheckCircle className="w-5 h-5 text-green-600" /><span className="text-2xl font-bold text-green-600">{metricas.entregasPrazo}</span></div></CardContent></Card>
           <Card><CardHeader className="pb-3"><CardTitle className="text-sm font-medium text-slate-600">Atrasadas</CardTitle></CardHeader><CardContent><div className="flex items-center gap-2"><AlertCircle className="w-5 h-5 text-red-600" /><span className="text-2xl font-bold text-red-600">{metricas.entregasAtrasadas}</span></div></CardContent></Card>
-          <Card><CardHeader className="pb-3"><CardTitle className="text-sm font-medium text-slate-600">Taxa Sucesso</CardTitle></CardHeader><CardContent><div className="flex items-center gap-2"><TrendingUp className="w-5 h-5 text-green-600" /><span className="text-2xl font-bold">{metricas.taxaSucesso}%</span></div></CardContent></Card>
-          <Card><CardHeader className="pb-3"><CardTitle className="text-sm font-medium text-slate-600">Tempo Medio</CardTitle></CardHeader><CardContent><div className="flex items-center gap-2"><Clock className="w-5 h-5 text-purple-600" /><span className="text-2xl font-bold">{metricas.tempoMedioEntrega}</span><span className="text-sm text-slate-600">min</span></div></CardContent></Card>
-          <Card><CardHeader className="pb-3"><CardTitle className="text-sm font-medium text-slate-600">KM Rodado Hoje</CardTitle></CardHeader><CardContent><div className="flex items-center gap-2"><MapPin className="w-5 h-5 text-orange-600" /><span className="text-2xl font-bold">{metricas.kmRodadoHoje}</span><span className="text-sm text-slate-600">km</span></div></CardContent></Card>
+          <Card><CardHeader className="pb-3"><CardTitle className="text-sm font-medium text-slate-600">Entregas no Prazo</CardTitle></CardHeader><CardContent><div className="flex items-center gap-2"><TrendingUp className="w-5 h-5 text-green-600" /><span className="text-2xl font-bold">{metricas.taxaSucesso}%</span></div></CardContent></Card>
+          <Card><CardHeader className="pb-3"><CardTitle className="text-sm font-medium text-slate-600">Tempo Médio</CardTitle></CardHeader><CardContent><div className="flex items-center gap-2"><Clock className="w-5 h-5 text-purple-600" /><span className="text-2xl font-bold">{metricas.tempoMedioEntrega}</span><span className="text-sm text-slate-600">min</span></div></CardContent></Card>
+          <Card><CardHeader className="pb-3"><CardTitle className="text-sm font-medium text-slate-600">Quilometragem das Rotas de Hoje</CardTitle></CardHeader><CardContent><div className="flex items-center gap-2"><MapPin className="w-5 h-5 text-orange-600" /><span className="text-2xl font-bold">{metricas.kmRodadoHoje}</span><span className="text-sm text-slate-600">km</span></div></CardContent></Card>
         </div>
 
         <Card>
-          <CardHeader><CardTitle className="text-sm">Entregas nos Ultimos 7 Dias</CardTitle></CardHeader>
+          <CardHeader><CardTitle className="text-sm">Entregas nos Últimos 7 Dias</CardTitle></CardHeader>
           <CardContent>
             <ResponsiveContainer width="100%" height={250}>
               <LineChart data={dadosEntregasPorDia}>

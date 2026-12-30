@@ -168,7 +168,7 @@ export default function PedidoCanonicoPanel({ groupId, empresaId, actorId, actor
   const ready=Boolean(groupId&&empresaId&&actorId);
   const http=useMemo(()=>createHttpApiClient({getScope:()=>({groupId,empresaId,actorId,actorEmail,token:sessionIdentity})}),[groupId,empresaId,actorId,actorEmail,sessionIdentity]);
   const api=http.pedidos;
-  const list=useQuery({queryKey:['pedidos-http',groupId,empresaId,actorId,sessionIdentity,page,pageSize,applied],queryFn:({signal})=>api.list({limit:pageSize,offset:(page-1)*pageSize,search:applied.search||undefined,status:applied.status==='TODOS'?undefined:applied.status,clienteEmpresaId:applied.clienteEmpresaId==='TODOS'?undefined:applied.clienteEmpresaId,tipoOperacao:applied.tipoOperacao==='TODOS'?undefined:applied.tipoOperacao,signal}),enabled:ready&&canView&&!detailOnly,retry:1});
+  const list=useQuery({queryKey:['pedidos-http',groupId,empresaId,actorId,sessionCacheKey,page,pageSize,applied],queryFn:({signal})=>api.list({limit:pageSize,offset:(page-1)*pageSize,search:applied.search||undefined,status:applied.status==='TODOS'?undefined:applied.status,clienteEmpresaId:applied.clienteEmpresaId==='TODOS'?undefined:applied.clienteEmpresaId,tipoOperacao:applied.tipoOperacao==='TODOS'?undefined:applied.tipoOperacao,signal}),enabled:ready&&canView&&!detailOnly,retry:1});
   const master=useQuery({
     queryKey:['pedido-masters',groupId,empresaId,actorId,sessionCacheKey,clienteQuery,produtoQuery],
     queryFn:async({signal})=>resolveComercialMasterPages(await http.comercialMasters.list({

@@ -25,8 +25,8 @@ function ColaboradorForm({ colaborador: colaboradorProp, item, data, onSubmit, o
   // Sync form when editing existing record
   const [_syncKey, _setSyncKey] = React.useState(colaborador?.id || 'new');
   const { carimbarContexto, grupoAtual, empresaAtual, contexto } = useContextoVisual();
-  const { hasFieldPermission, isAdmin } = usePermissions();
-  const podeEditarCodigoLegado = isAdmin() || hasFieldPermission('Cadastros', 'Pessoas', 'Colaborador', 'codigo_vendedor_legado', 'editar');
+  const { hasFieldPermission } = usePermissions();
+  const podeEditarCodigoLegado = hasFieldPermission('Cadastros', 'Pessoas', 'Colaborador', 'codigo_vendedor_legado', 'editar');
   const [formData, setFormData] = useCadastroRecordState(colaborador || {
     nome_completo: '',
     codigo_vendedor_legado: '',

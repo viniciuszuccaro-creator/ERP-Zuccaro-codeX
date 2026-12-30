@@ -7,9 +7,9 @@ export default function ModulosGridExpedicao({ modules, onModuleClick }) {
     <Card className="border-0 shadow-sm flex-1" data-permission="Expedicao.visualizar" data-context-required="true">
       <CardContent className="p-2">
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2">
-          {modules.map((module, idx) => (
+          {modules.map((module) => (
             <LaunchpadCard
-              key={idx}
+              key={module.title}
               title={module.title}
               description={module.description}
               icon={module.icon}

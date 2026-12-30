@@ -3,7 +3,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import { central360SessionKey, createHttpApiClient, isHttpApiError } from "@/api/httpApiClient";
 import { readErpHttpSession } from "@/api/erpHttpSession";
 import { base44 } from "@/api/base44Client";
-import { useInfiniteQuery, useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { Truck, Package, FileText, Route, Activity, BarChart3, Settings, Map, MessageCircle, Camera, Scan, Building2 } from "lucide-react";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
 import usePermissions from "@/components/lib/usePermissions";
@@ -13,20 +13,13 @@ import ErrorBoundary from "@/components/lib/ErrorBoundary";
 import ProtectedSection from "@/components/security/ProtectedSection";
 import { useToast } from "@/components/ui/use-toast";
 import { Badge } from "@/components/ui/badge";
-import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from "@/components/ui/resizable";
 import ModuleLayout from "@/components/layout/ModuleLayout";
 import ModuleKPIs from "@/components/layout/ModuleKPIs";
 import ModuleContent from "@/components/layout/ModuleContent";
 import ModuleTabs from "@/components/layout/ModuleTabs";
 import { Button } from "@/components/ui/button";
-import HeaderExpedicaoCompacto from "@/components/expedicao/expedicao-launchpad/HeaderExpedicaoCompacto";
 import KPIsExpedicao from "@/components/expedicao/expedicao-launchpad/KPIsExpedicao";
 import ModulosGridExpedicao from "@/components/expedicao/expedicao-launchpad/ModulosGridExpedicao";
-import { useRealtimeEntregas } from '@/components/lib/useRealtimeData';
-import { Dialog, DialogContent } from "@/components/ui/dialog";
-import NotificadorAutomaticoEntrega from "../components/logistica/NotificadorAutomaticoEntrega";
-import ComprovanteEntregaDigital from "../components/logistica/ComprovanteEntregaDigital";
-import RegistroOcorrenciaLogistica from "../components/logistica/RegistroOcorrenciaLogistica";
 import IntegracaoRomaneio from "../components/logistica/IntegracaoRomaneio";
 import {
   isPedidoStatusElegivelRomaneio,
@@ -45,10 +38,27 @@ const RelatoriosLogistica = React.lazy(() => import("../components/expedicao/Rel
 const ConfiguracaoExpedicao = React.lazy(() => import("../components/expedicao/ConfiguracaoExpedicao"));
 const MapaRoteirizacaoIA = React.lazy(() => import("../components/logistica/MapaRoteirizacaoIA"));
 const RoteirizacaoMapa = React.lazy(() => import("../components/expedicao/RoteirizacaoMapa"));
-const ComprovanteDigital = React.lazy(() => import("../components/expedicao/ComprovanteDigital"));
 const LogisticaFinanceiroPanel = React.lazy(() => import("../components/expedicao/financeiro/LogisticaFinanceiroPanel"));
 const ConfigFinanceiroLogistica = React.lazy(() => import("../components/expedicao/financeiro/ConfigFinanceiroLogistica"));
 const RelatorioFinanceiroLogistica = React.lazy(() => import("../components/expedicao/financeiro/RelatorioFinanceiroLogistica"));
+
+function JanelaExpedicao({ component: Component, componentProps, origem, secao, acao = 'visualizar' }) {
+  const { user } = useUser();
+  const { contextoCanonico, contextoValido, isLoading: carregandoContexto } = useContextoVisual();
+  const { groupId, empresaId, scopeType } = contextoCanonico;
+  const escopoAtual = JSON.stringify([groupId, empresaId, scopeType, user?.id]);
+
+  if (carregandoContexto) return <p role="status">Carregando contexto da Expedição…</p>;
+  if (!contextoValido || !user?.id || escopoAtual !== origem) {
+    return <p role="status">Reabra esta janela no contexto atual.</p>;
+  }
+
+  return (
+    <ProtectedSection module="Expedição" section={secao} action={acao}>
+      <Component {...componentProps} windowMode />
+    </ProtectedSection>
+  );
+}
 
 export default function Expedicao() {
   const { hasPermission, isLoading: loadingPermissions } = usePermissions();
@@ -56,12 +66,15 @@ export default function Expedicao() {
   const { openWindow } = useWindow();
   const { user } = useUser();
   const { toast } = useToast();
-  const queryClient = useQueryClient();
-  const { estaNoGrupo, empresaAtual, empresasDoGrupo, filtrarPorContexto, getFiltroContexto, grupoAtual } = useContextoVisual();
-  const groupId = grupoAtual?.id || empresaAtual?.group_id || null;
-  const empresaId = empresaAtual?.id || null;
-  const contextoValido = Boolean(groupId || empresaId);
-  const contextKey = estaNoGrupo ? `grupo:${groupId || 'sem-grupo'}` : `empresa:${empresaId || 'sem-empresa'}`;
+  const {
+    estaNoGrupo, empresaAtual, empresasDoGrupo, filtrarPorContexto, getFiltroContexto,
+    contextoCanonico, contextoValido: contextoVisualValido, isLoading: carregandoContexto,
+  } = useContextoVisual();
+  const { groupId, empresaId, scopeType } = contextoCanonico;
+  const contextoValido = contextoVisualValido && !carregandoContexto && Boolean(user?.id);
+  const podeConsultar = canSeeExpedicao && !loadingPermissions && contextoValido;
+  const queryScope = [user?.id, groupId, empresaId, scopeType];
+  const contextKey = JSON.stringify([groupId, empresaId, scopeType, user?.id]);
 
   const [searchParams] = useSearchParams();
   const pedidoId = searchParams.get("pedido_id");
@@ -79,37 +92,32 @@ export default function Expedicao() {
     (!linkEmpresaId || linkEmpresaId === empresaId) &&
     session?.groupId === groupId && session?.empresaId === empresaId && session?.token
   );
+  const podeConsultarPedido = Boolean(pedidoId && podeConsultar && canViewEntrega && pedidoNoContexto);
   const entregaPedidoQuery = useInfiniteQuery({
     queryKey: ["entregas", user?.id, groupId, empresaId, "por-pedido", pedidoId, central360SessionKey(session?.token)],
     initialPageParam: 0,
     queryFn: ({ signal, pageParam }) => createHttpApiClient({ getScope: () => session || {} })
       .expedicao.listEntregas({ pedidoId, limit: 50, offset: pageParam, signal }),
     getNextPageParam: (page) => page.meta?.hasMore ? page.meta.offset + page.data.length : undefined,
-    enabled: Boolean(pedidoId && !loadingPermissions && canViewEntrega && pedidoNoContexto),
+    enabled: podeConsultarPedido,
   });
 
   const erroEntregasDoPedido = entregaPedidoQuery.error;
   const acessoEntregasRestrito = isHttpApiError(erroEntregasDoPedido) && erroEntregasDoPedido.status === 403;
-  const entregasDoPedido = entregaPedidoQuery.data?.pages.flatMap((page) => page.data) || [];
-
-  const [comprovanteModal, setComprovanteModal] = React.useState(null);
-  const [entregaSelecionada, setEntregaSelecionada] = React.useState(null);
-  const [notificadorOpen, setNotificadorOpen] = React.useState(false);
-  const [comprovanteOpen, setComprovanteOpen] = React.useState(false);
-  const [ocorrenciaOpen, setOcorrenciaOpen] = React.useState(false);
+  const entregasDoPedido = podeConsultarPedido ? (entregaPedidoQuery.data?.pages.flatMap((page) => page.data) || []) : [];
 
   // Erro/negativa ≠ lista vazia nem KPI 0. Auxiliares isolados: falha de um não zera o restante.
   const { data: entregas, isError: isErrorEntregas, isLoading: isLoadingEntregas } = useQuery({
-    queryKey: ['entregas', contextKey],
+    queryKey: ['entregas', ...queryScope, 'expedicao'],
     queryFn: () => filtrarPorContexto('Entrega', {}, '-created_date', 100),
     staleTime: 30000,
     retry: 2,
-    enabled: canSeeExpedicao && contextoValido
+    enabled: podeConsultar
   });
 
   // Contagem auxiliar isolada — falha aqui não zera KPIs de status nem lista.
   useQuery({
-    queryKey: ['entregas-count', contextKey],
+    queryKey: ['entregas-count', ...queryScope, 'expedicao'],
     queryFn: async () => {
       const response = await base44.functions.invoke('countEntities', {
         entityName: 'Entrega',
@@ -123,48 +131,47 @@ export default function Expedicao() {
     },
     staleTime: 60000,
     retry: 1,
-    enabled: canSeeExpedicao && contextoValido
+    enabled: podeConsultar
   });
 
   const { data: clientes } = useQuery({
-    queryKey: ['clientes', contextKey],
+    queryKey: ['clientes', ...queryScope, 'expedicao'],
     queryFn: () => filtrarPorContexto('Cliente', {}, '-created_date', 100),
     staleTime: 30000,
     retry: 1,
-    enabled: canSeeExpedicao && contextoValido
+    enabled: podeConsultar
   });
 
   const { data: pedidos } = useQuery({
-    queryKey: ['pedidos', contextKey],
+    queryKey: ['pedidos', ...queryScope, 'expedicao'],
     queryFn: () => filtrarPorContexto('Pedido', {}, '-created_date', 100),
     staleTime: 30000,
     retry: 1,
-    enabled: canSeeExpedicao && contextoValido
+    enabled: podeConsultar
   });
 
   // Romaneios/rotas: consumidores próprios nas janelas; falha isolada (sem default []).
   useQuery({
-    queryKey: ['romaneios', contextKey],
+    queryKey: ['romaneios', ...queryScope, 'expedicao'],
     queryFn: () => filtrarPorContexto('Romaneio', {}, '-created_date', 50),
     staleTime: 30000,
     retry: 1,
-    enabled: canSeeExpedicao && contextoValido
+    enabled: podeConsultar
   });
 
   useQuery({
-    queryKey: ['rotas', contextKey],
+    queryKey: ['rotas', ...queryScope, 'expedicao'],
     queryFn: () => filtrarPorContexto('Rota', {}, '-created_date', 50),
     staleTime: 30000,
     retry: 1,
-    enabled: canSeeExpedicao && contextoValido
+    enabled: podeConsultar
   });
 
-  const entregasFiltradas = Array.isArray(entregas) ? entregas : [];
-  const clientesLista = Array.isArray(clientes) ? clientes : [];
-  const pedidosLista = Array.isArray(pedidos) ? pedidos : [];
+  const entregasFiltradas = podeConsultar && Array.isArray(entregas) ? entregas : [];
+  const clientesLista = podeConsultar && Array.isArray(clientes) ? clientes : [];
+  const pedidosLista = podeConsultar && Array.isArray(pedidos) ? pedidos : [];
   // Erro de listagem ≠ loading; loading não inventa zero confirmado.
   const kpisUnavailable = Boolean(isErrorEntregas);
-  useRealtimeEntregas(empresaAtual?.id);
 
   const statusCounts = kpisUnavailable
     ? {
@@ -199,7 +206,7 @@ export default function Expedicao() {
         unavailable: false,
       };
 
-  if (loadingPermissions) {
+  if (loadingPermissions || carregandoContexto) {
     return <div className="flex items-center justify-center min-h-screen"><div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div></div>;
   }
 
@@ -216,8 +223,10 @@ export default function Expedicao() {
       props: { entregas: entregasFiltradas, clientes: clientesLista, pedidos: pedidosLista, empresasDoGrupo, estaNoGrupo }
     },
     {
-      title: 'Separação',
-      description: 'Picking de pedidos',
+      title: 'Separação por IA',
+      sectionKey: 'Separação',
+      exigeEmpresa: true,
+      description: 'Picking com sugestões de rota',
       icon: Package,
       color: 'blue',
       component: SeparacaoConferenciaIA,
@@ -228,8 +237,9 @@ export default function Expedicao() {
     // Matriz keep both curto: clássica permanece disponível (não só a variante IA).
     // Sem entregaId pré-selecionado: componente lista candidatas (não tela vazia).
     {
-      title: 'Separação Conferência',
+      title: 'Separação e Conferência',
       sectionKey: 'Separação',
+      exigeEmpresa: true,
       description: 'Conferência operacional',
       icon: Package,
       color: 'blue',
@@ -273,6 +283,8 @@ export default function Expedicao() {
     },
     {
       title: 'Roteirização IA',
+      sectionKey: 'Roteirizacao',
+      exigeEmpresa: true,
       description: 'Otimização automática',
       icon: Route,
       color: 'blue',
@@ -429,6 +441,8 @@ export default function Expedicao() {
     }
   };
 
+  const canCreateEntrega = hasPermission('Expedição', 'Entregas', 'criar') || hasPermission('Expedição', 'Entregas', 'incluir') || hasPermission('Expedicao', 'Entregas', 'criar') || hasPermission('Expedicao', 'Entregas', 'incluir');
+
   const handlePrimaryAction = async () => {
     if (!contextoValido) {
       await auditExpedicaoAction('nova_entrega_bloqueada', { title: 'Nova Entrega' }, {
@@ -444,7 +458,6 @@ export default function Expedicao() {
       return;
     }
 
-    const canCreateEntrega = hasPermission('Expedição', 'Entregas', 'criar') || hasPermission('Expedição', 'Entregas', 'incluir') || hasPermission('Expedicao', 'Entregas', 'criar') || hasPermission('Expedicao', 'Entregas', 'incluir');
     if (!canCreateEntrega) {
       await auditExpedicaoAction('nova_entrega_bloqueada', { title: 'Nova Entrega' }, {
         sucesso: false,
@@ -459,27 +472,26 @@ export default function Expedicao() {
       return;
     }
 
-    await auditExpedicaoAction('nova_entrega', { title: 'Nova Entrega' }, {
+    void auditExpedicaoAction('nova_entrega', { title: 'Nova Entrega' }, {
       descricao: 'Acionamento do comando principal de nova entrega.',
     });
     base44.analytics.track({ eventName: 'expedicao_primary_action' });
     // Reutiliza FormularioEntrega existente (HTTP canônico quando VITE_ERP_HTTP_EXPEDICAO).
     React.startTransition(() => {
       openWindow(
-        FormularioEntrega,
+        JanelaExpedicao,
         {
-          clientes: clientesLista,
-          pedidos: pedidosLista,
-          empresasDoGrupo,
-          estaNoGrupo,
-          windowMode: true,
-          isEditing: false,
+          component: FormularioEntrega,
+          componentProps: { clientes: clientesLista, pedidos: pedidosLista, empresasDoGrupo, estaNoGrupo, isEditing: false },
+          origem: contextKey,
+          secao: 'Entregas',
+          acao: 'criar',
         },
         {
           title: 'Nova Entrega',
           width: 1100,
           height: 650,
-          uniqueKey: 'expedicao-nova-entrega',
+          uniqueKey: `expedicao-nova-entrega:${contextKey}`,
         },
       );
     });
@@ -513,18 +525,32 @@ export default function Expedicao() {
       return;
     }
 
+    if (module.exigeEmpresa && scopeType !== 'empresa') {
+      toast({
+        title: 'Empresa obrigatória',
+        description: 'Selecione uma empresa para abrir esta operação.',
+        variant: 'destructive',
+      });
+      return;
+    }
+
     React.startTransition(() => {
       auditExpedicaoAction('abrir_secao', module, {
         descricao: `Abrir seção: ${module.title}`,
       });
       openWindow(
-         module.component,
-        { ...(module.props || {}), windowMode: true },
+        JanelaExpedicao,
+        {
+          component: module.component,
+          componentProps: module.props || {},
+          origem: contextKey,
+          secao: module.sectionKey || module.title,
+        },
         {
           title: module.windowTitle,
           width: module.width,
           height: module.height,
-          uniqueKey: `expedicao-${module.title.toLowerCase().replace(/\s/g, '-')}`
+          uniqueKey: `expedicao-${module.title.toLowerCase().replace(/\s/g, '-')}:${contextKey}`
         }
       );
     });
@@ -533,7 +559,7 @@ export default function Expedicao() {
     <ProtectedSection module="Expedição" action="visualizar">
     <ErrorBoundary>
       <div className="w-full h-full" data-permission="Expedicao.visualizar" data-context-required="true">
-      <ModuleLayout title="Expedição e Logística" subtitle="Entregas, romaneios e rotas" actions={<div className="flex items-center gap-2"><Button size="sm" onClick={handlePrimaryAction} data-permission="Expedicao.Entregas.criar" data-action="Expedicao.nova_entrega">Nova Entrega</Button></div>}>
+      <ModuleLayout title="Expedição e Logística" subtitle="Entregas, romaneios e rotas" actions={<div className="flex items-center gap-2"><Button size="sm" className="min-h-11" disabled={!podeConsultar || !canCreateEntrega} onClick={handlePrimaryAction} data-permission="Expedicao.Entregas.criar" data-action="Expedicao.nova_entrega">Nova Entrega</Button></div>}>
         <ModuleKPIs>
           <KPIsExpedicao statusCounts={statusCounts} />
           {kpisUnavailable && (
@@ -567,7 +593,7 @@ export default function Expedicao() {
                 ) : (
                   <Suspense fallback={<p role="status">Carregando lista de entregas…</p>}>
                     <EntregasListagem
-                      key={`${groupId}:${empresaId}:${pedidoId}`}
+                      key={JSON.stringify([contextKey, pedidoId, central360SessionKey(session?.token)])}
                       entregas={entregasDoPedido}
                       clientes={clientesLista}
                       pedidos={pedidosLista}
@@ -578,7 +604,7 @@ export default function Expedicao() {
                       <p role="alert">Não foi possível carregar mais entregas.</p>
                     )}
                     {entregaPedidoQuery.hasNextPage && (
-                      <Button variant="outline" disabled={entregaPedidoQuery.isFetching}
+                      <Button variant="outline" className="min-h-11" disabled={entregaPedidoQuery.isFetching}
                         onClick={() => entregaPedidoQuery.fetchNextPage()}>
                         Carregar mais entregas
                       </Button>
@@ -592,51 +618,6 @@ export default function Expedicao() {
       </ModuleLayout>
       </div>
 
-      <Dialog open={notificadorOpen} onOpenChange={setNotificadorOpen}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-auto">
-          {entregaSelecionada && (
-            <NotificadorAutomaticoEntrega
-              pedido={pedidosLista.find(p => p.id === entregaSelecionada.pedido_id)}
-              entrega={entregaSelecionada}
-              onClose={() => setNotificadorOpen(false)}
-            />
-          )}
-        </DialogContent>
-      </Dialog>
-
-      <Dialog open={comprovanteOpen} onOpenChange={setComprovanteOpen}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-auto">
-          {entregaSelecionada && (
-            <ComprovanteEntregaDigital
-              pedido={pedidosLista.find(p => p.id === entregaSelecionada.pedido_id)}
-              entrega={entregaSelecionada}
-              onSuccess={() => setComprovanteOpen(false)}
-            />
-          )}
-        </DialogContent>
-      </Dialog>
-
-      <Dialog open={ocorrenciaOpen} onOpenChange={setOcorrenciaOpen}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-auto">
-          {entregaSelecionada && (
-            <RegistroOcorrenciaLogistica
-              pedido={pedidosLista.find(p => p.id === entregaSelecionada.pedido_id)}
-              entrega={entregaSelecionada}
-              onClose={() => setOcorrenciaOpen(false)}
-            />
-          )}
-        </DialogContent>
-      </Dialog>
-
-      {comprovanteModal && (
-        <Suspense fallback={<div className="h-[400px] w-full bg-white/60 animate-pulse rounded" />}> 
-          <ComprovanteDigital
-            entrega={comprovanteModal}
-            isOpen={!!comprovanteModal}
-            onClose={() => setComprovanteModal(null)}
-          />
-        </Suspense>
-      )}
     </ErrorBoundary>
     </ProtectedSection>
   );

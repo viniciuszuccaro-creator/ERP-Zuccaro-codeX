@@ -10,8 +10,8 @@ import {PERFIL_FORM_DEFAULT,buildPerfilFormSubmitPayload,buildPerfilRbacPayload,
 const utils='src/components/sistema/central-perfis-acesso/rbacScopeUtils.js';
 const central='src/components/sistema/CentralPerfisAcesso.jsx';
 for(const [file,hash] of [
-  [utils,'4116c0f29f75a05bcdc13618b0ef0b9924a0e46a9cb23026008b6c13e1a653b3'],
-  [central,'3ba964ac34bac2014dda7ecf16e44d0cfd2fb83328da23c297ac36d9660e3761'],
+  [utils,'a167d9fb89ecd5867d8a36f5499efbd46d97c96a2f63f1255ebabcc03eeef4c0'],
+  [central,'0ad76eeba940a6c4371357623449a32201eb618253c7df98a126c2ce1e7b4b48'],
 ])test(`${file}: executable runtime matches the reviewed revision`,()=>{
   const emitted=ts.transpileModule(producerPresentationRemainder(file,fs.readFileSync(file,'utf8')),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext,jsx:ts.JsxEmit.React,removeComments:true}}).outputText;
   assert.equal(crypto.createHash('sha256').update(emitted).digest('hex'),hash);
@@ -103,4 +103,82 @@ test('actual profile save propagates failed writes and audit errors without clai
   await assert.rejects(bind(write.bindings)({}),/synthetic write failure/);assert.equal(write.audits.length,0);
   const audit=deps({auditarPerfil:async()=>{throw new Error('synthetic audit failure');}});
   await assert.rejects(bind(audit.bindings)({}),/synthetic audit failure/);assert.equal(audit.writes.length,1);
+});
+
+test('profile center uses scoped parent lists and requires explicit read and edit permissions', () => {
+ const source = fs.readFileSync(central, 'utf8');
+ const panel = fs.readFileSync('src/components/administracao-sistema/gestao-acessos/GestaoAcessosIndex.jsx', 'utf8');
+ assert.match(panel, /<CentralPerfisAcesso key=\{scopeKey\} perfis=\{perfis\} usuarios=\{usuariosNoEscopo\}/);
+ assert.doesNotMatch(source, /\.entities\.(?:User|PerfilAcesso)\.list|\bisAdmin\(/);
+ const start = source.indexOf('  const podeVer =');
+ const end = source.indexOf('  const auditarPerfil', start);
+ assert.ok(start >= 0 && end > start);
+ const build = new Function('contextoValido', 'hasPermission', 'perfisDoPainel', 'usuariosDoPainel',
+  source.slice(start, end) + '\nreturn [podeEditarPerfil, perfis, usuarios];');
+ assert.deepEqual(build(true, () => false, ['profile'], ['user']), [false, [], []]);
+ assert.deepEqual(build(true, (_module, _section, action) => action === 'visualizar', ['profile'], ['user']),
+  [false, ['profile'], ['user']]);
+ assert.deepEqual(build(true, () => true, ['profile'], ['user']), [true, ['profile'], ['user']]);
+});
+
+test('users tab reuses the authorized panel lists and refreshes the shared users query', () => {
+ const root = 'src/components/administracao-sistema/gestao-acessos';
+ const panel = fs.readFileSync(`${root}/GestaoAcessosIndex.jsx`, 'utf8');
+ const users = fs.readFileSync(`${root}/UsuariosTab.jsx`, 'utf8');
+ assert.match(panel, /<UsuariosTab key=\{scopeKey\} usuarios=\{usuariosNoEscopo\} perfis=\{perfis\} empresas=\{empresas\}/);
+ assert.match(panel, /role="alert">Falha ao carregar os dados da Gestão de Acessos/);
+ assert.doesNotMatch(users, /\buseQuery\(|\.entities\.(?:User|PerfilAcesso)\.list/);
+ assert.match(users, /invalidateQueries\(\{ queryKey: \["usuarios", scopeKey\]/);
+});
+
+test('advanced user editor rejects assigning an inactive or missing profile', async () => {
+ const source = fs.readFileSync('src/components/sistema/GestaoUsuariosAvancada.jsx', 'utf8');
+ const start = source.indexOf('    mutationFn: async (data) => {');
+ const end = source.indexOf('      const escopoOriginal', start);
+ assert.ok(start >= 0 && end > start);
+ const check = new Function('contextoValido', 'canEdit', 'perfis', 'usuario',
+  'return ({' + source.slice(start, end) + '\nreturn perfilSelecionado; }}).mutationFn;');
+ const validate = check(true, true, [{ id: 'inactive', ativo: false }, { id: 'active', ativo: true }], { perfil_acesso_id: 'legacy' });
+ await assert.rejects(validate({ perfil_acesso_id: 'inactive' }), /perfil ativo disponível/);
+ await assert.rejects(validate({ perfil_acesso_id: 'missing' }), /perfil ativo disponível/);
+ assert.equal((await validate({ perfil_acesso_id: 'active' })).id, 'active');
+ await assert.doesNotReject(validate({ perfil_acesso_id: 'legacy' }));
+ assert.match(source, /canEdit = false/);
+});
+
+test('advanced user editor requires explicit company links for group-level company access', () => {
+ const source = fs.readFileSync('src/components/sistema/GestaoUsuariosAvancada.jsx', 'utf8');
+ const start = source.indexOf('  const resolveEmpresasVinculadas =');
+ const end = source.indexOf('  /** @param {Partial<UserRecord>', start);
+ assert.ok(start >= 0 && end > start);
+ const build = new Function('contexto', 'empresaAtual', 'usuario', 'normalizeEmpresaIds', source.slice(start, end) + '\nreturn resolveEmpresasVinculadas;');
+ const options = { escopoAcesso: 'grupo_empresa', empresasPermitidas: new Set(['a', 'b']), acessoEmpresas: true };
+ const group = build('grupo', null, {}, ids => ids ?? []);
+ assert.throws(() => group({ ...options, empresasSelecionadas: [] }), /Selecione explicitamente/);
+ assert.throws(() => group({ ...options, empresasSelecionadas: ['a', 'outra'] }), /empresa indisponível/);
+ assert.deepEqual(group({ ...options, empresasSelecionadas: ['a'] }), ['a']);
+ assert.deepEqual(group({ ...options, empresasSelecionadas: [], acessoEmpresas: false }), []);
+ const company = build('empresa', { id: 'a' }, {}, ids => ids ?? []);
+ assert.deepEqual(company({ ...options, escopoAcesso: 'empresa', empresasSelecionadas: [] }), ['a']);
+ const existing = build('empresa', { id: 'a' }, { empresas_vinculadas: ['a', 'preservada'] }, ids => ids ?? []);
+ const scoped = { ...options, empresasPermitidas: new Set(['a']) };
+ assert.deepEqual(existing({ ...scoped, empresasSelecionadas: ['a'] }), ['a', 'preservada']);
+ assert.throws(() => existing({ ...scoped, empresasSelecionadas: ['a', 'nova'] }), /empresa indisponível/);
+ assert.throws(() => existing({ ...scoped, empresasSelecionadas: [], acessoEmpresas: false }), /todas as empresas vinculadas/);
+});
+
+test('company context cannot change the global access type in the user editor', async () => {
+ const source = fs.readFileSync('src/components/sistema/GestaoUsuariosAvancada.jsx', 'utf8');
+ const start = source.indexOf('    mutationFn: async (data) => {');
+ const end = source.indexOf('      const acessoGrupo', start);
+ assert.ok(start >= 0 && end > start);
+ const check = new Function('contextoValido', 'canEdit', 'perfis', 'usuario', 'contexto',
+  'return ({' + source.slice(start, end) + '\nreturn escopoAcesso; }}).mutationFn;');
+ const user = { nivel_acesso_contexto: 'empresa' };
+ const company = check(true, true, [], user, 'empresa');
+ const group = check(true, true, [], user, 'grupo');
+ await assert.rejects(company({ nivel_acesso_contexto: 'grupo_empresa' }), /contexto do grupo/);
+ assert.equal(await company({ nivel_acesso_contexto: 'empresa' }), 'empresa');
+ assert.equal(await group({ nivel_acesso_contexto: 'grupo_empresa' }), 'grupo_empresa');
+ assert.match(source, /contexto === "grupo" \? \{ acesso_grupo: acessoGrupo, propagacao_grupo_empresas:/);
 });
