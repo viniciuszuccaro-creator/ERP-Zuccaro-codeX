@@ -3,8 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import http from 'node:http';
-import { readAdminPageInChrome } from './helpers/adminChrome.js';
+import { renderChromeDom } from './helpers/adminChrome.js';
 import esbuild from 'esbuild';
 
 const ROOT = process.cwd();
@@ -53,29 +52,15 @@ test('ParametrosGeraisPanel e ToggleConfigGlobal renderizam em Chrome real', asy
     },
   });
 
-  const jsCode = fs.readFileSync(outJs, 'utf8');
-  const server = http.createServer((req, res) => {
-    if (req.url === '/bundle.js') {
-      res.writeHead(200, { 'Content-Type': 'application/javascript' });
-      res.end(jsCode);
-      return;
-    }
-    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-    res.end('<!doctype html><html><body><div id="root"></div><script type="module" src="/bundle.js"></script></body></html>');
+  const dom = await renderChromeDom({
+    bundle: fs.readFileSync(outJs, 'utf8'),
+    readySelector: '#switch-sem-valor',
+    tmpDir,
   });
-
-  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-  const { port } = server.address();
-  try {
-    const { stdout } = await readAdminPageInChrome(port, tmpDir);
-    assert.match(stdout, /Configurações Globais do Sistema/);
-    assert.match(stdout, /Segurança &amp; RBAC/);
-    assert.match(stdout, /Toggle Isolado Chrome/);
-    const unsetSwitch = stdout.match(/<button[^>]*id="switch-sem-valor"[^>]*>/)?.[0];
-    assert.match(unsetSwitch ?? '', /aria-checked="false"/);
-  } finally {
-    server.closeAllConnections?.();
-    server.close();
-    fs.rmSync(tmpDir, { recursive: true, force: true });
-  }
+  assert.match(dom, /Configurações Globais do Sistema/);
+  assert.match(dom, /Segurança &amp; RBAC/);
+  const unsetSwitch = dom.match(/<button[^>]*id="switch-sem-valor"[^>]*>/)?.[0];
+  assert.match(unsetSwitch ?? '', /aria-checked="false"/);
+  const scopedSwitch = dom.match(/<button[^>]*aria-label="Toggle Isolado Chrome"[^>]*>/)?.[0];
+  assert.match(scopedSwitch ?? '', /\sdisabled(?:=""|[\s>])/);
 });
