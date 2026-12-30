@@ -49,6 +49,24 @@ const LogisticaFinanceiroPanel = React.lazy(() => import("../components/expedica
 const ConfigFinanceiroLogistica = React.lazy(() => import("../components/expedicao/financeiro/ConfigFinanceiroLogistica"));
 const RelatorioFinanceiroLogistica = React.lazy(() => import("../components/expedicao/financeiro/RelatorioFinanceiroLogistica"));
 
+function JanelaExpedicao({ component: Component, componentProps, origem, secao, acao = 'visualizar' }) {
+  const { user } = useUser();
+  const { contextoCanonico, contextoValido, isLoading: carregandoContexto } = useContextoVisual();
+  const { groupId, empresaId, scopeType } = contextoCanonico;
+  const escopoAtual = JSON.stringify([groupId, empresaId, scopeType, user?.id]);
+
+  if (carregandoContexto) return <p role="status">Carregando contexto da Expedição…</p>;
+  if (!contextoValido || !user?.id || escopoAtual !== origem) {
+    return <p role="status">Reabra esta janela no contexto atual.</p>;
+  }
+
+  return (
+    <ProtectedSection module="Expedição" section={secao} action={acao}>
+      <Component {...componentProps} windowMode />
+    </ProtectedSection>
+  );
+}
+
 export default function Expedicao() {
   const { hasPermission, isLoading: loadingPermissions } = usePermissions();
   const canSeeExpedicao = hasPermission('Expedição', null, 'ver') || hasPermission('Expedição', null, 'visualizar') || hasPermission('Expedicao', null, 'ver') || hasPermission('Expedicao', null, 'visualizar');
@@ -63,6 +81,7 @@ export default function Expedicao() {
   const { groupId, empresaId, scopeType } = contextoCanonico;
   const contextoValido = contextoVisualValido && !carregandoContexto && Boolean(user?.id);
   const podeConsultar = canSeeExpedicao && !loadingPermissions && contextoValido;
+  const queryScope = [user?.id, groupId, empresaId, scopeType];
   const contextKey = JSON.stringify([groupId, empresaId, scopeType, user?.id]);
 
   const [searchParams] = useSearchParams();
@@ -103,7 +122,7 @@ export default function Expedicao() {
 
   // Erro/negativa ≠ lista vazia nem KPI 0. Auxiliares isolados: falha de um não zera o restante.
   const { data: entregas, isError: isErrorEntregas, isLoading: isLoadingEntregas } = useQuery({
-    queryKey: ['entregas', contextKey],
+    queryKey: ['entregas', ...queryScope, 'expedicao'],
     queryFn: () => filtrarPorContexto('Entrega', {}, '-created_date', 100),
     staleTime: 30000,
     retry: 2,
@@ -112,7 +131,7 @@ export default function Expedicao() {
 
   // Contagem auxiliar isolada — falha aqui não zera KPIs de status nem lista.
   useQuery({
-    queryKey: ['entregas-count', contextKey],
+    queryKey: ['entregas-count', ...queryScope, 'expedicao'],
     queryFn: async () => {
       const response = await base44.functions.invoke('countEntities', {
         entityName: 'Entrega',
@@ -130,7 +149,7 @@ export default function Expedicao() {
   });
 
   const { data: clientes } = useQuery({
-    queryKey: ['clientes', contextKey],
+    queryKey: ['clientes', ...queryScope, 'expedicao'],
     queryFn: () => filtrarPorContexto('Cliente', {}, '-created_date', 100),
     staleTime: 30000,
     retry: 1,
@@ -138,7 +157,7 @@ export default function Expedicao() {
   });
 
   const { data: pedidos } = useQuery({
-    queryKey: ['pedidos', contextKey],
+    queryKey: ['pedidos', ...queryScope, 'expedicao'],
     queryFn: () => filtrarPorContexto('Pedido', {}, '-created_date', 100),
     staleTime: 30000,
     retry: 1,
@@ -147,7 +166,7 @@ export default function Expedicao() {
 
   // Romaneios/rotas: consumidores próprios nas janelas; falha isolada (sem default []).
   useQuery({
-    queryKey: ['romaneios', contextKey],
+    queryKey: ['romaneios', ...queryScope, 'expedicao'],
     queryFn: () => filtrarPorContexto('Romaneio', {}, '-created_date', 50),
     staleTime: 30000,
     retry: 1,
@@ -155,7 +174,7 @@ export default function Expedicao() {
   });
 
   useQuery({
-    queryKey: ['rotas', contextKey],
+    queryKey: ['rotas', ...queryScope, 'expedicao'],
     queryFn: () => filtrarPorContexto('Rota', {}, '-created_date', 50),
     staleTime: 30000,
     retry: 1,
@@ -461,27 +480,26 @@ export default function Expedicao() {
       return;
     }
 
-    await auditExpedicaoAction('nova_entrega', { title: 'Nova Entrega' }, {
+    void auditExpedicaoAction('nova_entrega', { title: 'Nova Entrega' }, {
       descricao: 'Acionamento do comando principal de nova entrega.',
     });
     base44.analytics.track({ eventName: 'expedicao_primary_action' });
     // Reutiliza FormularioEntrega existente (HTTP canônico quando VITE_ERP_HTTP_EXPEDICAO).
     React.startTransition(() => {
       openWindow(
-        FormularioEntrega,
+        JanelaExpedicao,
         {
-          clientes: clientesLista,
-          pedidos: pedidosLista,
-          empresasDoGrupo,
-          estaNoGrupo,
-          windowMode: true,
-          isEditing: false,
+          component: FormularioEntrega,
+          componentProps: { clientes: clientesLista, pedidos: pedidosLista, empresasDoGrupo, estaNoGrupo, isEditing: false },
+          origem: contextKey,
+          secao: 'Entregas',
+          acao: 'criar',
         },
         {
           title: 'Nova Entrega',
           width: 1100,
           height: 650,
-          uniqueKey: 'expedicao-nova-entrega',
+          uniqueKey: `expedicao-nova-entrega:${contextKey}`,
         },
       );
     });
@@ -520,13 +538,18 @@ export default function Expedicao() {
         descricao: `Abrir seção: ${module.title}`,
       });
       openWindow(
-         module.component,
-        { ...(module.props || {}), windowMode: true },
+        JanelaExpedicao,
+        {
+          component: module.component,
+          componentProps: module.props || {},
+          origem: contextKey,
+          secao: module.sectionKey || module.title,
+        },
         {
           title: module.windowTitle,
           width: module.width,
           height: module.height,
-          uniqueKey: `expedicao-${module.title.toLowerCase().replace(/\s/g, '-')}`
+          uniqueKey: `expedicao-${module.title.toLowerCase().replace(/\s/g, '-')}:${contextKey}`
         }
       );
     });
