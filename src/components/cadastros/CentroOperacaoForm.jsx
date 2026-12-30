@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import { base44 } from "@/api/base44Client";
 import useCadastroRecordState from './useCadastroRecordState';
 import { useQuery } from "@tanstack/react-query";
@@ -18,9 +18,14 @@ import CadastroCodigoRegistroField from "@/components/cadastros/CadastroCodigoRe
 
 const sanitizeText = (value, max = 255) => String(value ?? "").replace(/[<>]/g, "").slice(0, max).trim();
 const sanitizeEndereco = (endereco = {}) => Object.fromEntries(Object.entries(endereco || {}).map(([key, value]) => [key, sanitizeText(value, 180)]));
+const sanitizeCoordinate = (value) => {
+  if (value == null || String(value).trim() === "") return null;
+  const coordinate = Number(value);
+  return Number.isFinite(coordinate) ? coordinate : null;
+};
 const sanitizeGeo = (geo = {}) => ({
-  latitude: Number.isFinite(Number(geo?.latitude)) ? Number(geo.latitude) : null,
-  longitude: Number.isFinite(Number(geo?.longitude)) ? Number(geo.longitude) : null,
+  latitude: sanitizeCoordinate(geo?.latitude),
+  longitude: sanitizeCoordinate(geo?.longitude),
   google_maps_url: sanitizeText(geo?.google_maps_url, 500)
 });
 
@@ -49,24 +54,22 @@ export default function CentroOperacaoForm({ centro, item, data, initialData, de
     enabled: contextoValido,
   });
 
-  const handleCEPFound = async (endereco) => {
+  const handleCEPFound = (endereco) => {
     if (!podeSalvar) return;
     const enderecoLimpo = sanitizeEndereco(endereco);
-    setFormData({ ...formData, endereco: enderecoLimpo });
-    const enderecoCompleto = enderecoLimpo.logradouro + ", " + (enderecoLimpo.numero || "s/n") + " - " + enderecoLimpo.cidade + ", " + enderecoLimpo.estado;
-    toast.info('IA buscando coordenadas GPS...');
-    setTimeout(() => {
-      setFormData(prev => ({
-        ...prev,
-        geolocalizacao: {
-          latitude: -23.550520,
-          longitude: -46.633308,
-          google_maps_url: "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(enderecoCompleto)
-        }
-      }));
-      toast.success('Coordenadas GPS salvas automaticamente');
-    }, 1000);
+    const busca = [enderecoLimpo.logradouro, enderecoLimpo.numero, enderecoLimpo.cidade, enderecoLimpo.estado, enderecoLimpo.cep]
+      .filter(Boolean).join(", ");
+    setFormData(prev => ({
+      ...prev,
+      endereco: enderecoLimpo,
+      geolocalizacao: {
+        latitude: null,
+        longitude: null,
+        google_maps_url: busca ? "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(busca) : ""
+      }
+    }));
   };
+  const { latitude, longitude } = sanitizeGeo(formData.geolocalizacao);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -137,8 +140,8 @@ export default function CentroOperacaoForm({ centro, item, data, initialData, de
 
       <BuscaCEP onEnderecoEncontrado={handleCEPFound} />
 
-      {formData.geolocalizacao?.latitude && (
-        <Card className="border-green-200 bg-green-50"><CardContent className="p-3"><div className="flex items-center gap-2"><MapPin className="w-4 h-4 text-green-600" /><p className="text-sm"><strong>GPS:</strong> {formData.geolocalizacao.latitude.toFixed(6)}, {formData.geolocalizacao.longitude.toFixed(6)}</p></div></CardContent></Card>
+      {latitude !== null && longitude !== null && (
+        <Card className="border-green-200 bg-green-50"><CardContent className="p-3"><div className="flex items-center gap-2"><MapPin className="w-4 h-4 text-green-600" /><p className="text-sm"><strong>GPS:</strong> {latitude.toFixed(6)}, {longitude.toFixed(6)}</p></div></CardContent></Card>
       )}
 
       <div className="flex items-center space-x-2 p-3 border rounded-lg">
