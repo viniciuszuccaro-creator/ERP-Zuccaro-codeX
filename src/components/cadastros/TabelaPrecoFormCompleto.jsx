@@ -208,7 +208,7 @@ export default function TabelaPrecoFormCompleto({ tabela, onSubmit, windowMode =
       let markup = regraCalculo.valor;
       
       if (regraCalculo.aplicar_por_setor && item.setor_atividade_nome) {
-        markup = regraCalculo.markup_por_setor[item.setor_atividade_nome] || regraCalculo.valor;
+        markup = regraCalculo.markup_por_setor[item.setor_atividade_nome] ?? regraCalculo.valor;
       }
 
       let novoPreco = custoBase;
@@ -304,7 +304,7 @@ RETORNE:
 
       const itensAtualizados = itensTabela.map(item => {
         const custoBase = item.custo_base;
-        const markupSetor = resultado.markup_por_setor[item.setor_atividade_nome] || resultado.markup_sugerido_geral;
+        const markupSetor = resultado.markup_por_setor[item.setor_atividade_nome] ?? resultado.markup_sugerido_geral;
         const novoPreco = custoBase * (1 + markupSetor / 100);
         const margem = ((novoPreco - custoBase) / custoBase * 100);
 
