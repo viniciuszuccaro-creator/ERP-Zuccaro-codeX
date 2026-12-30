@@ -17,29 +17,29 @@ export default function DashboardMultiempresaStatus({
   initialStats = null,
   initialGrupo = null,
 }) {
-  const { grupoAtual: ctxGrupo, empresasDoGrupo = [], filterInContext } = useContextoVisual();
-  const { user } = usePermissions();
+  const { grupoAtual: ctxGrupo, empresasDoGrupo = [], contextoCanonico, contextoValido, filterInContext } = useContextoVisual();
+  const { user, hasPermission } = usePermissions();
   const grupoAtual = initialGrupo || ctxGrupo;
   const userId = user?.id || null;
+  const podeConsultar = Boolean(autoLoad && userId && contextoValido
+    && contextoCanonico?.scopeType === 'grupo' && contextoCanonico?.groupId === grupoAtual?.id
+    && (hasPermission('Sistema', 'Auditoria', 'visualizar') || hasPermission('Sistema', 'Logs', 'visualizar')));
 
   const { data: empresasCache = [] } = useQuery({
     queryKey: ["multiempresa-status-empresas", userId, grupoAtual?.id || null],
     queryFn: () => filterInContext("Empresa", {}, "-created_date", 50),
-    enabled: Boolean(autoLoad && grupoAtual?.id),
+    enabled: podeConsultar,
     staleTime: 300000,
   });
 
-  const { data: stats = initialStats, isFetching, refetch } = useQuery({
+  const { data: stats, isFetching, isError, refetch } = useQuery({
     queryKey: ["multiempresa-status-v2", userId, grupoAtual?.id || null],
     queryFn: async () => {
       if (!grupoAtual?.id) return null;
       const since = Date.now() - 24 * 60 * 60 * 1000;
 
-      const [logsRes] = await Promise.allSettled([
-        filterInContext("AuditLog", {}, "-data_hora", 100),
-      ]);
-
-      const allLogs = logsRes.status === "fulfilled" ? logsRes.value || [] : [];
+      const allLogs = await filterInContext("AuditLog", {}, "-data_hora", 100);
+      if (!Array.isArray(allLogs)) throw new Error("Resposta de auditoria inválida.");
       const allEmps = Array.isArray(empresasCache) ? empresasCache : [];
 
       const recent = allLogs.filter(
@@ -56,9 +56,6 @@ export default function DashboardMultiempresaStatus({
       const ativas = allEmps.filter((e) => e.status === "Ativa" || !e.status).length;
       const inativas = allEmps.length - ativas;
 
-      const deductions = Math.min(erros * 5, 40);
-      const integridade = Math.max(0, 100 - deductions);
-
       return {
         propagacoes,
         erros,
@@ -66,19 +63,18 @@ export default function DashboardMultiempresaStatus({
         ativas,
         inativas,
         total: allEmps.length,
-        integridade,
       };
     },
-    enabled: Boolean(autoLoad && grupoAtual?.id),
-    initialData: initialStats,
+    enabled: podeConsultar,
     staleTime: 300000,
     refetchInterval: 600000,
   });
 
   if (!grupoAtual?.id) return null;
 
-  const s = stats;
-  const intOk = !s || s.integridade >= 80;
+  const s = autoLoad ? (podeConsultar && !isError ? stats : null) : initialStats;
+  const temIntegridadeConfirmada = Number.isFinite(s?.integridade);
+  const intOk = s && (temIntegridadeConfirmada ? s.integridade >= 80 : s.erros === 0);
 
   return (
     <div
@@ -127,7 +123,7 @@ export default function DashboardMultiempresaStatus({
             <span>ops 24h</span>
           </span>
 
-          {s && (
+          {temIntegridadeConfirmada && (
             <>
               <span className="text-slate-300">·</span>
               <span
@@ -141,7 +137,9 @@ export default function DashboardMultiempresaStatus({
             </>
           )}
 
-          {s?.erros > 0 ? (
+          {!s ? (
+            <span role="status">{podeConsultar && isFetching ? "Consultando auditoria…" : "Auditoria indisponível"}</span>
+          ) : s.erros > 0 ? (
             <span className="inline-flex items-center gap-1 rounded bg-red-50 text-red-700 border border-red-200 px-1.5 py-0.5 text-[10px]">
               <AlertCircle className="w-2.5 h-2.5" />
               {s.erros} erro(s)
@@ -149,13 +147,14 @@ export default function DashboardMultiempresaStatus({
           ) : (
             <span className="inline-flex items-center gap-1 rounded bg-green-50 text-green-700 border border-green-200 px-1.5 py-0.5 text-[10px]">
               <CheckCircle2 className="w-2.5 h-2.5" />
-              OK
+              Sem erros na amostra
             </span>
           )}
 
           <button
             type="button"
-            onClick={() => refetch()}
+            disabled={!podeConsultar || isFetching}
+            onClick={() => { if (podeConsultar) void refetch(); }}
             className="p-0.5 rounded hover:bg-slate-100"
             title="Atualizar"
           >
