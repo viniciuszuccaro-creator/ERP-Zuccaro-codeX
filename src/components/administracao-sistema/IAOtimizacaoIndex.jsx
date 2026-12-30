@@ -26,27 +26,24 @@ const IA_CONFIGS_PADRAO = [
 ];
 
 export default function IAOtimizacaoIndex({ initialTab }) {
-  const { empresaAtual, grupoAtual, filterInContext, createInContext } = useContextoVisual();
+  const { contextoCanonico, contextoValido: contextoVisualValido, isLoading: carregandoContexto, filterInContext, createInContext } = useContextoVisual();
   const { user } = useUser();
-  const { hasPermission } = usePermissions();
+  const { hasPermission, isLoading: carregandoPermissoes } = usePermissions();
   const [tab, setTab] = React.useState(initialTab || 'ia');
 
-  const eId = empresaAtual?.id;
-  const gId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || (() => {
-    try { return localStorage.getItem('group_atual_id'); } catch { return null; }
-  })();
-
-  const iaQueryKey = ['config-ia-toggles', eId ?? 'sem', gId ?? 'sem'];
-  const contextoValido = !!(eId || gId);
-  const podeEditarIA = hasPermission("Sistema", "IA", "editar") || hasPermission("Sistema", "IA e Otimização", "editar") || hasPermission("Sistema", "IA e Otimizacao", "editar");
-  const podeCriarIA = hasPermission("Sistema", "IA", "criar") || hasPermission("Sistema", "IA e Otimização", "criar") || hasPermission("Sistema", "IA e Otimizacao", "criar");
+  const { empresaId: eId, groupId: gId, scopeType } = contextoCanonico;
+  const iaQueryKey = React.useMemo(() => ['config-ia-toggles', eId ?? 'sem', gId ?? 'sem', user?.id, scopeType], [eId, gId, user?.id, scopeType]);
+  const contextoValido = contextoVisualValido && !carregandoContexto && !carregandoPermissoes && Boolean(user?.id);
+  const podeConsultarIA = contextoValido && hasPermission("Sistema", "IA", "visualizar");
+  const podeEditarIA = podeConsultarIA && hasPermission("Sistema", "IA", "editar");
+  const podeCriarIA = podeConsultarIA && hasPermission("Sistema", "IA", "criar");
 
   const { data: configsToggle = [], isFetching: isFetchingToggle } = useQuery({
     queryKey: iaQueryKey,
     queryFn: async () => {
       return loadScopedConfiguracaoSistema({ empresaId: eId, grupoId: gId, limit: 200 });
     },
-    enabled: contextoValido,
+    enabled: podeConsultarIA,
     staleTime: 0,
     gcTime: 0,
     refetchOnMount: 'always',
@@ -58,6 +55,7 @@ export default function IAOtimizacaoIndex({ initialTab }) {
 
   // Subscription em tempo real: refetch quando ConfiguracaoSistema muda em outro contexto
   React.useEffect(() => {
+    if (!podeConsultarIA) return;
     const unsub = base44.entities.ConfiguracaoSistema.subscribe((evt) => {
       if (evt.type === 'create' || evt.type === 'update') {
         const d = evt.data || {};
@@ -66,7 +64,7 @@ export default function IAOtimizacaoIndex({ initialTab }) {
       }
     });
     return () => { if (typeof unsub === 'function') unsub(); };
-  }, [eId, gId]);
+  }, [eId, gId, podeConsultarIA, queryClient, iaQueryKey]);
 
   // IAToggleRow agora usa o ToggleRow compartilhado com accentColor purple
   const IAToggleRow = ({ chave, label, desc }) => (
@@ -92,7 +90,7 @@ export default function IAOtimizacaoIndex({ initialTab }) {
       void createInContext('AuditLog', {
         usuario: user?.full_name || user?.email || 'UsuÃ¡rio',
         usuario_id: user?.id,
-        empresa_id: empresaAtual?.id || null,
+        empresa_id: eId || null,
         group_id: gId || null,
         acao: 'VisualizaÃ§Ã£o',
         modulo: 'Sistema',
@@ -110,9 +108,9 @@ export default function IAOtimizacaoIndex({ initialTab }) {
   React.useEffect(() => { if (initialTab) setTab(initialTab); }, [initialTab]);
 
   const { data: configsIA = [] } = useQuery({
-    queryKey: ['configs-ia', eId ?? 'sem', gId ?? 'sem'],
+    queryKey: ['configs-ia', eId ?? 'sem', gId ?? 'sem', user?.id, scopeType],
     queryFn: () => filterInContext('IAConfig', {}, '-created_date', 999),
-    enabled: contextoValido,
+    enabled: podeConsultarIA,
   });
 
   const criarConfigsPadraoMutation = useMutation({
@@ -120,6 +118,8 @@ export default function IAOtimizacaoIndex({ initialTab }) {
       if (!contextoValido) {
         throw new Error("Selecione um grupo ou empresa antes de criar configuracoes de IA.");
       }
+
+      if (!podeCriarIA) throw new Error("Sem permissão para criar configurações de IA.");
 
       const existentes = await filterInContext('IAConfig', {}, '-created_date', 999);
       const existentesKeys = new Set((existentes || []).map((cfg) => `${cfg.modulo}::${cfg.funcionalidade}`));
@@ -164,6 +164,9 @@ export default function IAOtimizacaoIndex({ initialTab }) {
       toast.error(String(error?.message || error));
     },
   });
+
+  if (carregandoContexto || carregandoPermissoes) return <p role="status">Carregando contexto de IA…</p>;
+  if (!podeConsultarIA) return <p role="status">Selecione um contexto autorizado para consultar as configurações de IA.</p>;
 
   return (
     <div className="w-full h-full flex flex-col">
