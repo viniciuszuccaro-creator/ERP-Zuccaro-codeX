@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Progress } from "@/components/ui/progress";
 import { useQuery } from "@tanstack/react-query";
-import { base44 } from "@/api/base44Client";
+import { usuarioNoEscopo } from "@/components/sistema/central-perfis-acesso/rbacScopeUtils";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
 import usePermissions from "@/components/lib/usePermissions";
 import {
@@ -26,14 +26,11 @@ const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899'
 
 export default function MonitorAcessoRealtime() {
   const [tempoReal, setTempoReal] = useState(new Date());
-  const { contexto, empresaAtual, grupoAtual, empresasDoGrupo = [], filterInContext, createInContext } = useContextoVisual();
+  const { contextoCanonico, contextoValido: contextoVisualValido, empresasDoGrupo = [], filterInContext, createInContext } = useContextoVisual();
   const { user, isAdmin, hasPermission } = usePermissions();
-  const grupoAtivoId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || (() => {
-    try { return localStorage.getItem('group_atual_id'); } catch { return null; }
-  })();
-  const empresaAtivaId = contexto === 'grupo' ? null : empresaAtual?.id;
-  const scopeKey = empresaAtivaId || grupoAtivoId || 'sem-contexto';
-  const contextoValido = scopeKey !== 'sem-contexto';
+  const { scopeType: contexto, groupId: grupoAtivoId, empresaId: empresaAtivaId } = contextoCanonico;
+  const scopeKey = JSON.stringify([grupoAtivoId, empresaAtivaId]);
+  const contextoValido = contextoVisualValido && Boolean(user?.id);
   const podeVisualizarMonitor = isAdmin() ||
     hasPermission('Sistema', ['Seguranca', 'Monitoramento', 'AcessoRealtime'], 'visualizar') ||
     hasPermission('Sistema', ['Segurança', 'Monitoramento', 'AcessoRealtime'], 'visualizar') ||
@@ -41,26 +38,6 @@ export default function MonitorAcessoRealtime() {
     hasPermission('Sistema', 'Seguranca', 'visualizar') ||
     hasPermission('Sistema', 'Segurança', 'visualizar') ||
     hasPermission('Sistema', 'AcessoRealtime', 'visualizar');
-  const normalizeEmpresaIds = (values = []) => (Array.isArray(values) ? values : [])
-    .map((item) => (typeof item === 'string' ? item : item?.empresa_id || item?.id))
-    .filter(Boolean);
-
-  const usuarioNoEscopo = (u) => {
-    if (!u) return false;
-    const vinculadas = normalizeEmpresaIds(u.empresas_vinculadas);
-    const temMarcacaoEscopo = u.group_id || u.grupo_id || u.grupo_atual_id || u.empresa_id || u.empresa_atual_id || vinculadas.length > 0;
-    if (!temMarcacaoEscopo) return true;
-    if (contexto === 'grupo') {
-      const empresasIds = empresasDoGrupo.map((e) => e.id);
-      return u.group_id === grupoAtivoId ||
-        u.grupo_id === grupoAtivoId ||
-        u.grupo_atual_id === grupoAtivoId ||
-        vinculadas.some((id) => empresasIds.includes(id));
-    }
-    return u.empresa_id === empresaAtivaId ||
-      u.empresa_atual_id === empresaAtivaId ||
-      vinculadas.includes(empresaAtivaId);
-  };
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -91,16 +68,19 @@ export default function MonitorAcessoRealtime() {
   }, [contextoValido, podeVisualizarMonitor, user?.id, user?.email, user?.full_name, empresaAtivaId, grupoAtivoId]);
 
   const { data: usuarios = [] } = useQuery({
-    queryKey: ['usuarios-monitor', scopeKey],
+    queryKey: ['usuarios-monitor', scopeKey, contexto, user?.id],
     queryFn: async () => {
-      const rows = await base44.entities.User.list();
-      return rows.filter(usuarioNoEscopo);
+      const rows = await filterInContext('User', {}, 'full_name', 500);
+      const empresasGrupoIds = empresasDoGrupo.map(empresa => empresa.id);
+      return rows.filter(usuario => usuarioNoEscopo({
+        usuario, contexto, grupoAtivoId, empresaAtivaId, empresasGrupoIds,
+      }));
     },
     enabled: contextoValido && podeVisualizarMonitor,
   });
 
   const { data: auditoriaRecente = [] } = useQuery({
-    queryKey: ['auditoria-realtime', scopeKey, tempoReal],
+    queryKey: ['auditoria-realtime', scopeKey, contexto, user?.id, tempoReal],
     queryFn: () => filterInContext('AuditoriaAcesso', {}, '-created_date', 100),
     enabled: contextoValido && podeVisualizarMonitor,
   });
