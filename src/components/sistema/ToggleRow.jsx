@@ -3,7 +3,7 @@ import { Switch } from '@/components/ui/switch';
 import { Badge } from '@/components/ui/badge';
 import { RefreshCw } from 'lucide-react';
 import usePermissions from '@/components/lib/usePermissions';
-import { canEditConfigByPermission, getConfigPermissionKey } from '@/components/lib/useToggleConfig';
+import { canEditConfigByPermission } from '@/components/lib/useToggleConfig';
 
 /**
  * ToggleRow — componente reutilizável para configurações on/off.
@@ -13,9 +13,8 @@ export default function ToggleRow({ configs, chave, categoria, label, desc, savi
   const descriptionId = useId();
   const val = getToggleValue(configs, chave);
   const isSaving = !!saving[chave];
-  const { hasPermission } = usePermissions();
-  const canEdit = canEditConfigByPermission(hasPermission, chave, categoria);
-  const permissionKey = getConfigPermissionKey(chave, categoria);
+  const { hasPermission, isLoading } = usePermissions();
+  const canEdit = !isLoading && canEditConfigByPermission(hasPermission, chave, categoria);
   const blocked = disabled || !canEdit || isSaving || isFetching;
 
   const badgeClass = isSaving
@@ -43,9 +42,8 @@ export default function ToggleRow({ configs, chave, categoria, label, desc, savi
           aria-label={label}
           aria-describedby={desc ? descriptionId : undefined}
           className="relative after:absolute after:inset-x-0 after:-inset-y-3 after:content-['']"
-          data-permission={permissionKey}
           data-action={`ConfigToggle.${chave}`}
-          onCheckedChange={(checked) => onToggle(chave, categoria, checked)}
+          onCheckedChange={(checked) => !blocked && onToggle(chave, categoria, checked)}
         />
       </div>
     </div>

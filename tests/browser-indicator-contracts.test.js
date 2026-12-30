@@ -13,7 +13,7 @@ const files = {
   modal: ['src/components/lib/WindowModal.jsx', '07f332c08bb465c50b3f4baaf74d93a7edddde99fbcf3597afb457426d069373'],
   driver: ['src/components/mobile/AppEntregasMotorista.jsx', 'ef9273614d17281d675643ab484faee93a78ea762afccdbcca582ab9dd039532'],
   dre: ['src/components/relatorios/DREComparativo.jsx', '7d9cc13ab4c7c13dd4190cfbf9a3b57f9e170f52f6a0219958225a74d8bb7434'],
-  export: ['src/components/ui/ExportMenu.jsx', 'ea9ec90fcaddc2b5a461443bd95a288c8ca4627b2bdc7411040ecb4f91f0f3bf'],
+  export: ['src/components/ui/ExportMenu.jsx', '01f604816d8ca464ef4fd32dd5474f94bade4c23101b90bdbdc9488f0d5fda68'],
   dashboard: ['src/pages/Dashboard.jsx', '5b8ddf19ed369ceb076cd9a80cbc08ae7009eb30fd0a40ffe277135c3f01d00a'],
   quote: ['src/pages/OrcamentoSite.jsx', 'c8a2db58e48fe10416f1b270f48701f36f2ba90124c4ae59094edfb22754525b'],
 };
@@ -372,4 +372,26 @@ test('Dashboard uses the canonical inadimplencia key for indicator state and rep
   assert.match(dashboard, /drillDownUrl: dashboardViewModel\.drillDownUrls\.inadimplencia,/);
   assert.match(dashboard, /tab: 'financeiro', kpi: 'inadimplencia'/);
   assert.doesNotMatch(dashboard, /(?:vmStates|drillDownUrls)\.inadimplência/);
+});
+
+test('CSV and PDF abandon an approved export when the session changed during confirmation', async () => {
+  for (const [handler, format] of [['exportToExcel', 'CSV'], ['exportToPDF', 'PDF']]) {
+    const exportRevision = { current: 0 };
+    const calls = [];
+    let approve;
+    const confirmation = new Promise(resolve => { approve = resolve; });
+    const fn = bind('export', handler, {
+      exportRevision,
+      ensureCanExport: value => { calls.push(value); return confirmation; },
+      document: { createElement: () => assert.fail('A previous session must not download a file') },
+      window: { open: () => assert.fail('A previous session must not open a print window') },
+      audit: () => assert.fail('A cancelled export must not record success'),
+      onExport: () => assert.fail('A cancelled export must not notify the consumer'),
+    });
+    const pending = fn();
+    exportRevision.current++;
+    approve(true);
+    await pending;
+    assert.deepEqual(calls, [format]);
+  }
 });

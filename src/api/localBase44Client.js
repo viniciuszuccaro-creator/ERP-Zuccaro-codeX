@@ -540,7 +540,7 @@ const normalizeLocalUser = (user = {}) => {
     pode_operar_em_grupo: user.pode_operar_em_grupo ?? master,
     pode_ver_todas_empresas: user.pode_ver_todas_empresas ?? master,
     empresas_vinculadas: linkedEmpresaIds.map((empresaId) => {
-      const match = existingEmpresas.find((item) => typeof item !== 'string' && (item?.empresa_id || item?.id) === empresaId);
+      const match = existingEmpresas.find(item => typeof item !== 'string' && (item?.empresa_id || item?.id) === empresaId);
       const vinculo = typeof match === 'object' ? match : undefined;
       return {
         ...vinculo,
@@ -551,9 +551,8 @@ const normalizeLocalUser = (user = {}) => {
       };
     }),
     grupos_vinculados: linkedGroupIds.map((gid) => {
-      const match = existingGrupos.find((item) => (
-        typeof item !== 'string' && (item?.grupo_id === gid || item?.group_id === gid || item?.id === gid)
-      ));
+      const match = existingGrupos.find(item => typeof item !== 'string'
+        && (item?.grupo_id === gid || item?.group_id === gid || item?.id === gid));
       const vinculo = typeof match === 'object' ? match : undefined;
       return {
         ...vinculo,
@@ -1997,7 +1996,7 @@ const selectImportedTopology = (db) => {
 };
 
 const buildSnapshotCompanyIndex = (storedCompanies, incomingCompanies) => {
-  const byId = new Map(storedCompanies.filter((company) => company?.id)
+  const byId = new Map(storedCompanies.filter((company) => company?.id && !isRecordDeletedLocally('Empresa', company.id))
     .map((company) => [String(company.id), company]));
   for (const company of incomingCompanies) {
     if (!company?.id || isRecordDeletedLocally('Empresa', company.id)) continue;
@@ -2023,10 +2022,14 @@ const normalizeSnapshotRecord = (entityName, raw, topology, before = {}, company
   }
 
   const merged = { ...before, ...record };
-  const declaredGroups = new Set([merged.group_id, merged.grupo_id, merged.grupo_empresarial_id]
-    .filter(Boolean).map(String));
+  const declaredGroups = new Set([
+    before.group_id, before.grupo_id, before.grupo_empresarial_id,
+    merged.group_id, merged.grupo_id, merged.grupo_empresarial_id,
+  ].filter(Boolean).map(String));
   if (declaredGroups.size > 1) return null;
-  const companyIds = new Set([merged.empresa_id, merged[companyField]].filter(Boolean).map(String));
+  const companyIds = new Set([
+    before.empresa_id, before[companyField], merged.empresa_id, merged[companyField],
+  ].filter(Boolean).map(String));
   for (const companyId of companyIds) {
     const company = topology.companiesById?.get(companyId);
     const companyGroups = new Set([company?.group_id, company?.grupo_id, company?.grupo_empresarial_id]
@@ -2043,6 +2046,11 @@ const normalizeSnapshotRecord = (entityName, raw, topology, before = {}, company
   if (entityName === 'Colaborador') return stripSegredosMigracao(record);
 
   return record;
+};
+
+const recordSnapshotCompletion = (storage, importKey, snapshotId, scopeConflicts) => {
+  if (!scopeConflicts) storage.setItem(importKey, snapshotId);
+  else if (storage.getItem(importKey) === snapshotId) storage.removeItem(importKey);
 };
 
 export const hydrateLocalBase44FromSnapshot = async ({ force = false, includeAuditLog = false, sourceUrl = null, onlyEntities = null } = {}) => {
@@ -2106,11 +2114,13 @@ export const hydrateLocalBase44FromSnapshot = async ({ force = false, includeAud
     ));
   });
 
+  const scopeConflicts = Object.values(summary).reduce((total, entity) => total + (entity.scopeConflicts || 0), 0);
+  const conflictSummary = scopeConflicts ? { scopeConflicts } : {};
   const topology = selectImportedTopology(db);
   if (allowedEntities) {
     saveDb(ensureLocalTopology(db));
-    safeStorage.setItem(importKey, snapshotId);
-    return { imported: true, snapshotId, summary, preservedTenantContext: true };
+    recordSnapshotCompletion(safeStorage, importKey, snapshotId, scopeConflicts);
+    return { imported: true, snapshotId, summary, preservedTenantContext: true, ...conflictSummary };
   }
   const currentStoredUser = readUser();
   const preserveContexto = (() => {
@@ -2150,7 +2160,7 @@ export const hydrateLocalBase44FromSnapshot = async ({ force = false, includeAud
   else safeStorage.removeItem('empresa_atual_id');
   if (currentUser.grupo_atual_id) safeStorage.setItem('group_atual_id', currentUser.grupo_atual_id);
   else safeStorage.removeItem('group_atual_id');
-  safeStorage.setItem(importKey, snapshotId);
+  recordSnapshotCompletion(safeStorage, importKey, snapshotId, scopeConflicts);
 
   try {
     await entities.AuditLog.create({
@@ -2166,7 +2176,7 @@ export const hydrateLocalBase44FromSnapshot = async ({ force = false, includeAud
     });
   } catch (error) { reportLocalClientFailure('Falha ao auditar importacao do snapshot', error, { snapshotId }); }
 
-  return { imported: true, snapshotId, summary };
+  return { imported: true, snapshotId, summary, ...conflictSummary };
 };
 
 const createEntityApi = (entityName) => ({

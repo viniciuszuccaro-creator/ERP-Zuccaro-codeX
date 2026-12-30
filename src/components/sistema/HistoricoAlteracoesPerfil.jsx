@@ -1,4 +1,5 @@
-import React from "react";
+import React, { useLayoutEffect, useState } from "react";
+import { subscribeErpHttpContext } from "@/api/erpHttpSession";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -20,11 +21,15 @@ export default function HistoricoAlteracoesPerfil({ perfilId }) {
   const { contextoCanonico, contextoValido, isLoading: carregandoContexto, filterInContext } = useContextoVisual();
   const { user, hasPermission, isLoading: carregandoPermissoes } = usePermissions();
   const { groupId, empresaId, scopeType } = contextoCanonico;
+  const [sessionRevision, setSessionRevision] = useState(0);
+  useLayoutEffect(() => subscribeErpHttpContext(() => {
+    setSessionRevision(revision => revision + 1);
+  }), []);
   const canRead = Boolean(perfilId && contextoValido && user?.id && !carregandoContexto && !carregandoPermissoes
     && hasPermission('Sistema', ['Controle de Acesso'], 'visualizar'));
 
   const { data = [], isPending, isError } = useQuery({
-    queryKey: ['auditoria-perfil', perfilId, user?.id, groupId, empresaId, scopeType],
+    queryKey: ['auditoria-perfil', perfilId, user?.id, groupId, empresaId, scopeType, sessionRevision],
     queryFn: async () => {
       const entityFields = ['entity_type', 'entidade', 'entity_name'];
       const profileFields = ['entity_id', 'entidade_id', 'registro_id'];

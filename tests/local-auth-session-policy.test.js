@@ -443,6 +443,9 @@ test('seleção de contexto local exige vínculos registrados para grupo e empre
   assert.throws(() => assertLocalSelfUpdateContext({ empresa_atual_id: 'e4' }, user, companies), /não autorizada/);
   assert.doesNotThrow(() => assertLocalSelfUpdateContext({ contexto_atual: 'empresa', empresa_atual_id: 'e3' }, user, companies));
   assert.doesNotThrow(() => assertLocalSelfUpdateContext({ configuracoes_sistema: {} }, user, companies));
+  const restricted = { ...user, contexto_atual: 'grupo', pode_operar_em_grupo: false };
+  assert.throws(() => assertLocalSelfUpdateContext({ grupo_atual_id: 'g1' }, restricted, companies), /não autorizado/);
+  assert.doesNotThrow(() => assertLocalSelfUpdateContext({ contexto_atual: 'empresa', empresa_atual_id: 'e3' }, restricted, companies));
 });
 
 test('contexto local de grupo ignora a empresa anterior e seu valor padrão', async () => {
@@ -563,7 +566,7 @@ test('índice da carga usa somente empresas incluídas e mantém os campos exist
   const build = new Function('isRecordDeletedLocally', source.slice(start, end) + '\nreturn buildSnapshotCompanyIndex;')(
     (_entity, id) => id === 'removida',
   );
-  const stored = [{ id: 'e1', group_id: 'g1' }];
+  const stored = [{ id: 'e1', group_id: 'g1' }, { id: 'removida', group_id: 'g1' }];
   const incoming = [{ id: 'e1', nome: 'Atualizada' }, { id: 'removida', group_id: 'g2' }];
   assert.deepEqual(build(stored, incoming).get('e1'), { id: 'e1', group_id: 'g1', nome: 'Atualizada' });
   assert.equal(build(stored, incoming).has('removida'), false);
@@ -598,6 +601,10 @@ test('carga parcial valida o registro final antes de substituir o cadastro salvo
   assert.deepEqual(run.mergeSnapshotRecords(db, 'Produto', [{ id: 'p', group_id: 'g1' }], prepare),
     { created: 0, updated: 0, scopeConflicts: 1 });
   assert.deepEqual(db.Produto[0], before);
+  assert.deepEqual(run.mergeSnapshotRecords(db, 'Produto', [
+    { id: 'p', empresa_id: 'e1', group_id: 'g1', nome: 'Outro grupo' },
+  ], prepare), { created: 0, updated: 0, scopeConflicts: 1 });
+  assert.deepEqual(db.Produto[0], before);
   assert.deepEqual(run.mergeSnapshotRecords(db, 'Produto', [{ id: 'p', nome: 'Atualizado' }], prepare),
     { created: 0, updated: 1 });
   assert.equal(db.Produto[0].group_id, 'g2');
@@ -615,4 +622,24 @@ test('carga local valida o campo de empresa específico do cadastro', async () =
     { ...supplier, group_id: 'g2' });
   assert.equal(normalize('Fornecedor', { ...supplier, empresa_id: 'e1' }, topology, {}, 'empresa_dona_id'), null);
   assert.equal(normalize('Fornecedor', { ...supplier, group_id: 'g1' }, topology, {}, 'empresa_dona_id'), null);
+});
+
+test('importação com conflitos continua disponível para reprocessamento', async () => {
+  const source = await readFile(new URL('../src/api/localBase44Client.js', import.meta.url), 'utf8');
+  const start = source.indexOf('const recordSnapshotCompletion =');
+  const end = source.indexOf('export const hydrateLocalBase44FromSnapshot', start);
+  assert.ok(start >= 0 && end > start);
+  const record = new Function(source.slice(start, end) + '\nreturn recordSnapshotCompletion;')();
+  const values = new Map();
+  const storage = {
+    setItem: (key, value) => values.set(key, value),
+    getItem: key => values.get(key),
+    removeItem: key => values.delete(key),
+  };
+  record(storage, 'import-key', 'snapshot', 0);
+  assert.equal(values.get('import-key'), 'snapshot');
+  record(storage, 'import-key', 'outro-snapshot', 1);
+  assert.equal(values.get('import-key'), 'snapshot');
+  record(storage, 'import-key', 'snapshot', 1);
+  assert.equal(values.has('import-key'), false);
 });

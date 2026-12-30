@@ -1,3 +1,4 @@
+import { subscribeErpHttpContext } from "@/api/erpHttpSession";
 import React, { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
@@ -14,7 +15,7 @@ import GestaoUsuariosAvancada from "@/components/sistema/GestaoUsuariosAvancada"
 import usePermissions from "@/components/lib/usePermissions";
 import { toast } from "sonner";
 
-export default function UsuariosTab({ usuarios = [], perfis = [], empresas = [] } = {}) {
+export default function UsuariosTab({ usuarios = [], perfis = [], empresas = [], scopeKey: scopeKeyDoPainel = "" } = {}) {
   const { contextoCanonico, contextoValido: contextoVisualValido, isLoading: carregandoContexto, createInContext, empresaAtual, empresasDoGrupo = [] } = useContextoVisual();
   const { user } = useUser();
   const { hasPermission, isLoading: permissionsLoading } = usePermissions();
@@ -29,9 +30,21 @@ export default function UsuariosTab({ usuarios = [], perfis = [], empresas = [] 
   const [roleFilter, setRoleFilter] = useState("todos");
   const { scopeType: contexto, groupId: grupoAtivoId, empresaId } = contextoCanonico;
   const contextoValido = contextoVisualValido && !carregandoContexto && !permissionsLoading && Boolean(user?.id);
-  const scopeKey = JSON.stringify([user?.id, contexto, grupoAtivoId, empresaId]);
-  React.useLayoutEffect(() => () => { revisaoConvite.current += 1; }, [scopeKey, podeConvidar]);
-  if (selecaoUsuario && selecaoUsuario.scopeKey !== scopeKey) setSelecaoUsuario(null);
+  const scopeKey = scopeKeyDoPainel || JSON.stringify([user?.id, contexto, grupoAtivoId, empresaId]);
+  React.useLayoutEffect(() => {
+    const reset = () => {
+      revisaoConvite.current += 1;
+      convitePendente.current = false;
+      setConvidando(false);
+      setSelecaoUsuario(null);
+    };
+    reset();
+    const unsubscribe = subscribeErpHttpContext(reset);
+    return () => {
+      revisaoConvite.current += 1;
+      unsubscribe();
+    };
+  }, [scopeKey, podeConvidar, contextoValido]);
   const sanitizeEmail = (value) => String(value || "")
     .replace(/[<>"'`;\\]/g, "")
     .replace(/\s+/g, "")
@@ -124,7 +137,10 @@ export default function UsuariosTab({ usuarios = [], perfis = [], empresas = [] 
         || (resultado.empresa_id ?? null) !== empresaIdConvite) {
         throw new Error("Convite sem confirmação para o contexto solicitado.");
       }
-      void qc.invalidateQueries({ queryKey: ["usuarios", scopeKey] });
+      void qc.invalidateQueries({
+        queryKey: ["usuarios", scopeKey],
+        refetchType: revisaoConvite.current === revisao ? "active" : "none",
+      });
       if (revisaoConvite.current === revisao) toast.success("Convite enviado com sucesso.");
     } catch (e) {
       if (revisaoConvite.current !== revisao) return;
@@ -136,8 +152,10 @@ export default function UsuariosTab({ usuarios = [], perfis = [], empresas = [] 
       });
       if (revisaoConvite.current === revisao) toast.error("Não foi possível confirmar o convite.");
     } finally {
-      convitePendente.current = false;
-      setConvidando(false);
+      if (revisaoConvite.current === revisao) {
+        convitePendente.current = false;
+        setConvidando(false);
+      }
     }
   };
 

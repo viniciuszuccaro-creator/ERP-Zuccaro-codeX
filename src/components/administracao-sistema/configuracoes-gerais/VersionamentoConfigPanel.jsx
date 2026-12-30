@@ -40,10 +40,11 @@ export default function VersionamentoConfigPanel() {
       if (!registroId) {
         throw new Error('Historico sem registro vinculado para restaurar.');
       }
-      if (!logs.some((item) => item.id === log.id && item.registro_id === registroId)) {
+      const registroHistorico = logs.find((item) => item.id === log.id && item.registro_id === registroId);
+      if (!registroHistorico) {
         throw new Error('Histórico fora do contexto ativo.');
       }
-      const snapshot = log?.dados_anteriores || log?.dados_antigos;
+      const snapshot = registroHistorico.dados_anteriores || registroHistorico.dados_antigos;
       if (!snapshot) {
         throw new Error('Historico sem snapshot restauravel.');
       }
@@ -61,7 +62,7 @@ export default function VersionamentoConfigPanel() {
         entidade: 'ConfiguracaoSistema',
         registro_id: registroId,
         descricao: `Restauracao de configuracao pelo historico: ${payload.chave || registroId}`,
-        dados_antigos: log,
+        dados_antigos: registroHistorico,
         dados_novos: result || payload,
         data_hora: new Date().toISOString()
       });
@@ -77,6 +78,9 @@ export default function VersionamentoConfigPanel() {
       toast.error(error?.message || 'Nao foi possivel restaurar a configuracao.');
     }
   });
+
+  if (carregandoPermissoes) return <p role="status">Verificando permissões…</p>;
+  if (!podeConsultar) return <p role="status">Seu perfil não pode consultar estas configurações.</p>;
 
   return (
     <div className="space-y-3">

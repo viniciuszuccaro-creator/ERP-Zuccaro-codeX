@@ -1,5 +1,6 @@
-import React, { useState, useCallback, useEffect } from 'react';
+import React, { useState, useCallback, useLayoutEffect, useRef } from 'react';
 import { base44 } from '@/api/base44Client';
+import { subscribeErpHttpContext } from '@/api/erpHttpSession';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -23,7 +24,7 @@ import usePermissions from '@/components/lib/usePermissions';
 export default function ConfigGlobal({ empresaId, grupoId }) {
   const [activeTab, setActiveTab] = useState('fiscal');
   const { empresaAtual, grupoAtual } = useContextoVisual();
-  const { hasPermission } = usePermissions();
+  const { hasPermission, user } = usePermissions();
 
   const eId = empresaId || empresaAtual?.id;
   const gId = grupoId || grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || (() => {
@@ -31,10 +32,11 @@ export default function ConfigGlobal({ empresaId, grupoId }) {
   })();
 
   const queryClient = useQueryClient();
-  const queryKey = ['config-global', eId ?? 'sem', gId ?? 'sem'];
+  const [geracaoSessao, setGeracaoSessao] = useState(0);
+  const queryKey = ['config-global', eId ?? 'sem', gId ?? 'sem', user?.id ?? null, geracaoSessao];
   const hasValidScope = Boolean(eId || gId);
 
-  const { data: configs = [], refetch, isFetching } = useQuery({
+  const { data: configs = [], refetch, isFetching, isSuccess: configConfirmada, isError: erroConsulta } = useQuery({
     queryKey,
     queryFn: async () => {
       return loadScopedConfiguracaoSistema({ empresaId: eId, grupoId: gId, limit: 500, includeGlobal: true });
@@ -57,7 +59,7 @@ export default function ConfigGlobal({ empresaId, grupoId }) {
       }
     });
     return () => { if (typeof unsub === 'function') unsub(); };
-  }, [eId, gId]);
+  }, [eId, gId, user?.id, geracaoSessao, queryClient]);
 
   // Hook unificado de toggles
   const { saving, handleToggle, getToggleValue } = useToggleConfig(eId, gId, queryKey);
@@ -74,29 +76,58 @@ export default function ConfigGlobal({ empresaId, grupoId }) {
   }, [configs, gId, eId]);
 
   const [savingField, setSavingField] = useState(/** @returns {Record<string, boolean>} */ () => ({}));
+  const revisaoContexto = useRef(0);
+  const camposPendentes = useRef(new Set());
+  useLayoutEffect(() => {
+    const reset = () => {
+      revisaoContexto.current += 1;
+      camposPendentes.current.clear();
+      setSavingField({});
+    };
+    reset();
+    const unsubscribe = subscribeErpHttpContext(() => {
+      reset();
+      setGeracaoSessao((geracao) => geracao + 1);
+    });
+    return () => {
+      unsubscribe();
+      revisaoContexto.current += 1;
+    };
+  }, [eId, gId, user?.id]);
+
   const handleSaveField = useCallback(async (chave, categoria, dados) => {
     if (!hasValidScope) {
       toast.error('Selecione um grupo ou empresa para salvar configurações.');
       return;
     }
+    if (!configConfirmada || isFetching) return;
     if (!canEditConfigByPermission(hasPermission, chave, categoria)) {
       toast.error('Sem permissão para editar esta configuração.');
       return;
     }
-    if (savingField[chave]) return;
+    if (Object.hasOwn(dados, 'numero') && (!Number.isFinite(dados.numero) || dados.numero < 0 || dados.numero > 100)) {
+      toast.error('Informe uma alíquota entre 0 e 100%.');
+      return;
+    }
+    if (camposPendentes.current.has(chave)) return;
+    const revisao = revisaoContexto.current;
+    camposPendentes.current.add(chave);
     setSavingField(prev => ({ ...prev, [chave]: true }));
     try {
       const scope = { ...(gId && { group_id: gId }), ...(eId && { empresa_id: eId }) };
       await base44.functions.invoke('upsertConfig', { chave, data: { chave, categoria, ...dados }, scope });
+      if (revisaoContexto.current !== revisao) return;
       await queryClient.invalidateQueries({ queryKey, exact: true });
-      await refetch();
-      toast.success('✅ Configuração salva!');
+      if (revisaoContexto.current === revisao) toast.success('✅ Configuração salva!');
     } catch (err) {
-      toast.error('Erro ao salvar: ' + String(err?.message || err));
+      if (revisaoContexto.current === revisao) toast.error('Erro ao salvar: ' + String(err?.message || err));
     } finally {
-      setSavingField(prev => { const n = { ...prev }; delete n[chave]; return n; });
+      if (revisaoContexto.current === revisao) {
+        camposPendentes.current.delete(chave);
+        setSavingField(prev => { const n = { ...prev }; delete n[chave]; return n; });
+      }
     }
-  }, [savingField, queryClient, queryKey, gId, eId, refetch, hasValidScope, hasPermission]);
+  }, [queryClient, queryKey, gId, eId, hasValidScope, hasPermission, configConfirmada, isFetching]);
 
   const handleFieldBlur = useCallback((chave, categoria, dados, atual = {}) => {
     const mudou = Object.entries(dados).some(([key, value]) => atual?.[key] !== value);
@@ -113,14 +144,17 @@ export default function ConfigGlobal({ empresaId, grupoId }) {
             {eId ? `Empresa: ${empresaAtual?.nome_fantasia || eId}` : `Grupo: ${grupoAtual?.nome_do_grupo || gId}`}
           </p>
         </div>
-        <Button variant="outline" size="sm" disabled={isFetching || !hasValidScope} data-permission="Sistema.Configuracoes.visualizar" data-action="ConfigGlobal.atualizar"
-          onClick={() => { queryClient.invalidateQueries({ queryKey }); refetch(); }}>
+        <Button type="button" variant="outline" size="sm" className="min-h-11" aria-busy={isFetching} disabled={isFetching || !hasValidScope} data-permission="Sistema.Configuracoes.visualizar" data-action="ConfigGlobal.atualizar"
+          onClick={() => { void refetch({ cancelRefetch: false }); }}>
           <RefreshCw className={`w-4 h-4 mr-1.5 ${isFetching ? 'animate-spin' : ''}`} />
           {isFetching ? 'Atualizando…' : 'Atualizar'}
         </Button>
       </div>
 
-      <Tabs value={activeTab} onValueChange={setActiveTab}>
+      {erroConsulta && <p role="alert">Não foi possível consultar os parâmetros globais. Use Atualizar para tentar novamente.</p>}
+      {isFetching && !configConfirmada && <p role="status">Carregando parâmetros globais…</p>}
+      {configConfirmada && hasValidScope && (
+      <Tabs key={JSON.stringify(queryKey)} value={activeTab} onValueChange={setActiveTab}>
         <div className="overflow-x-auto">
           <TabsList className="inline-flex flex-nowrap min-w-max bg-white border shadow-sm" aria-label="Abas de configuração global">
             <TabsTrigger value="fiscal"><FileText className="w-4 h-4 mr-1.5" />Fiscal</TabsTrigger>
@@ -138,29 +172,29 @@ export default function ConfigGlobal({ empresaId, grupoId }) {
                 <div>
                   <Label htmlFor="configglobal-cfop-padrao-dentro-do-estado">CFOP Padrão — Dentro do Estado</Label>
                   <Input id="configglobal-cfop-padrao-dentro-do-estado" key={`cfop-int-${eId}-${gId}`} defaultValue={getConfig('fiscal_cfop_interno')?.valor || '5102'}
-                    placeholder="5102" disabled={!hasValidScope || !!savingField.fiscal_cfop_interno} data-permission={getFieldPermission('fiscal_cfop_interno', 'Fiscal')} data-action="ConfigGlobal.Fiscal.cfopInterno" onBlur={(e) => handleFieldBlur('fiscal_cfop_interno', 'Fiscal', { valor: e.target.value }, getConfig('fiscal_cfop_interno') || { valor: '5102' })} />
+                    placeholder="5102" disabled={isFetching || !!savingField.fiscal_cfop_interno} data-permission={getFieldPermission('fiscal_cfop_interno', 'Fiscal')} data-action="ConfigGlobal.Fiscal.cfopInterno" onBlur={(e) => handleFieldBlur('fiscal_cfop_interno', 'Fiscal', { valor: e.target.value }, getConfig('fiscal_cfop_interno') || { valor: '5102' })} />
                 </div>
                 <div>
                   <Label htmlFor="configglobal-cfop-padrao-fora-do-estado">CFOP Padrão — Fora do Estado</Label>
                   <Input id="configglobal-cfop-padrao-fora-do-estado" key={`cfop-ext-${eId}-${gId}`} defaultValue={getConfig('fiscal_cfop_externo')?.valor || '6102'}
-                    placeholder="6102" disabled={!hasValidScope || !!savingField.fiscal_cfop_externo} data-permission={getFieldPermission('fiscal_cfop_externo', 'Fiscal')} data-action="ConfigGlobal.Fiscal.cfopExterno" onBlur={(e) => handleFieldBlur('fiscal_cfop_externo', 'Fiscal', { valor: e.target.value }, getConfig('fiscal_cfop_externo') || { valor: '6102' })} />
+                    placeholder="6102" disabled={isFetching || !!savingField.fiscal_cfop_externo} data-permission={getFieldPermission('fiscal_cfop_externo', 'Fiscal')} data-action="ConfigGlobal.Fiscal.cfopExterno" onBlur={(e) => handleFieldBlur('fiscal_cfop_externo', 'Fiscal', { valor: e.target.value }, getConfig('fiscal_cfop_externo') || { valor: '6102' })} />
                 </div>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
                   <Label htmlFor="configglobal-aliquota-icms">Alíquota ICMS (%)</Label>
-                  <Input id="configglobal-aliquota-icms" type="number" inputMode="decimal" key={`icms-${eId}-${gId}`} defaultValue={getConfig('fiscal_aliq_icms')?.numero || 18}
-                    disabled={!hasValidScope || !!savingField.fiscal_aliq_icms} data-permission={getFieldPermission('fiscal_aliq_icms', 'Fiscal')} data-action="ConfigGlobal.Fiscal.icms" onBlur={(e) => handleFieldBlur('fiscal_aliq_icms', 'Fiscal', { numero: e.target.value === '' ? 18 : Number(e.target.value) }, getConfig('fiscal_aliq_icms') || { numero: 18 })} />
+                  <Input id="configglobal-aliquota-icms" type="number" inputMode="decimal" key={`icms-${eId}-${gId}`} defaultValue={getConfig('fiscal_aliq_icms')?.numero ?? 18}
+                    disabled={isFetching || !!savingField.fiscal_aliq_icms} data-permission={getFieldPermission('fiscal_aliq_icms', 'Fiscal')} data-action="ConfigGlobal.Fiscal.icms" onBlur={(e) => handleFieldBlur('fiscal_aliq_icms', 'Fiscal', { numero: e.target.value === '' ? 18 : Number(e.target.value) }, getConfig('fiscal_aliq_icms') || { numero: 18 })} />
                 </div>
                 <div>
                   <Label htmlFor="configglobal-aliquota-pis">Alíquota PIS (%)</Label>
-                  <Input id="configglobal-aliquota-pis" type="number" inputMode="decimal" key={`pis-${eId}-${gId}`} defaultValue={getConfig('fiscal_aliq_pis')?.numero || 1.65}
-                    disabled={!hasValidScope || !!savingField.fiscal_aliq_pis} data-permission={getFieldPermission('fiscal_aliq_pis', 'Fiscal')} data-action="ConfigGlobal.Fiscal.pis" onBlur={(e) => handleFieldBlur('fiscal_aliq_pis', 'Fiscal', { numero: e.target.value === '' ? 1.65 : Number(e.target.value) }, getConfig('fiscal_aliq_pis') || { numero: 1.65 })} />
+                  <Input id="configglobal-aliquota-pis" type="number" inputMode="decimal" key={`pis-${eId}-${gId}`} defaultValue={getConfig('fiscal_aliq_pis')?.numero ?? 1.65}
+                    disabled={isFetching || !!savingField.fiscal_aliq_pis} data-permission={getFieldPermission('fiscal_aliq_pis', 'Fiscal')} data-action="ConfigGlobal.Fiscal.pis" onBlur={(e) => handleFieldBlur('fiscal_aliq_pis', 'Fiscal', { numero: e.target.value === '' ? 1.65 : Number(e.target.value) }, getConfig('fiscal_aliq_pis') || { numero: 1.65 })} />
                 </div>
                 <div>
                   <Label htmlFor="configglobal-aliquota-cofins">Alíquota COFINS (%)</Label>
-                  <Input id="configglobal-aliquota-cofins" type="number" inputMode="decimal" key={`cofins-${eId}-${gId}`} defaultValue={getConfig('fiscal_aliq_cofins')?.numero || 7.6}
-                    disabled={!hasValidScope || !!savingField.fiscal_aliq_cofins} data-permission={getFieldPermission('fiscal_aliq_cofins', 'Fiscal')} data-action="ConfigGlobal.Fiscal.cofins" onBlur={(e) => handleFieldBlur('fiscal_aliq_cofins', 'Fiscal', { numero: e.target.value === '' ? 7.6 : Number(e.target.value) }, getConfig('fiscal_aliq_cofins') || { numero: 7.6 })} />
+                  <Input id="configglobal-aliquota-cofins" type="number" inputMode="decimal" key={`cofins-${eId}-${gId}`} defaultValue={getConfig('fiscal_aliq_cofins')?.numero ?? 7.6}
+                    disabled={isFetching || !!savingField.fiscal_aliq_cofins} data-permission={getFieldPermission('fiscal_aliq_cofins', 'Fiscal')} data-action="ConfigGlobal.Fiscal.cofins" onBlur={(e) => handleFieldBlur('fiscal_aliq_cofins', 'Fiscal', { numero: e.target.value === '' ? 7.6 : Number(e.target.value) }, getConfig('fiscal_aliq_cofins') || { numero: 7.6 })} />
                 </div>
               </div>
               <div>
@@ -169,7 +203,7 @@ export default function ConfigGlobal({ empresaId, grupoId }) {
                   defaultValue={getConfig('fiscal_obs_nfe')?.valor || ''}
                   data-permission={getFieldPermission('fiscal_obs_nfe', 'Fiscal')}
                   data-action="ConfigGlobal.Fiscal.obsNfe"
-                  disabled={!hasValidScope || !!savingField.fiscal_obs_nfe}
+                  disabled={isFetching || !!savingField.fiscal_obs_nfe}
                   onBlur={(e) => handleFieldBlur('fiscal_obs_nfe', 'Fiscal', { valor: e.target.value }, getConfig('fiscal_obs_nfe') || { valor: '' })} />
               </div>
               {/* Status rápido das integrações */}
@@ -205,12 +239,12 @@ export default function ConfigGlobal({ empresaId, grupoId }) {
           <Card>
             <CardHeader><CardTitle className="text-base flex items-center gap-2"><Bell className="w-4 h-4" />Notificações Automáticas</CardTitle></CardHeader>
             <CardContent className="space-y-2">
-              <ToggleRow configs={configs} chave="notif_pedido_aprovado" categoria="Notificacoes" label="Pedido Aprovado" desc="Notifica cliente quando pedido for aprovado" saving={saving} isFetching={isFetching} onToggle={handleToggle} getToggleValue={getToggleValue} disabled={!hasValidScope} />
-              <ToggleRow configs={configs} chave="notif_entrega_transporte" categoria="Notificacoes" label="Entrega Saiu para Transporte" desc="Envia link de rastreamento ao cliente" saving={saving} isFetching={isFetching} onToggle={handleToggle} getToggleValue={getToggleValue} disabled={!hasValidScope} />
-              <ToggleRow configs={configs} chave="notif_boleto_gerado" categoria="Notificacoes" label="Boleto/PIX Gerado" desc="Envia boleto por WhatsApp e e-mail" saving={saving} isFetching={isFetching} onToggle={handleToggle} getToggleValue={getToggleValue} disabled={!hasValidScope} />
-              <ToggleRow configs={configs} chave="notif_titulo_vencido" categoria="Notificacoes" label="Título Vencido" desc="Alerta de inadimplência" saving={saving} isFetching={isFetching} onToggle={handleToggle} getToggleValue={getToggleValue} disabled={!hasValidScope} />
-              <ToggleRow configs={configs} chave="notif_op_atrasada" categoria="Notificacoes" label="OP Atrasada" desc="Alerta para gerente de produção" saving={saving} isFetching={isFetching} onToggle={handleToggle} getToggleValue={getToggleValue} disabled={!hasValidScope} />
-              <ToggleRow configs={configs} chave="notif_estoque_baixo" categoria="Notificacoes" label="Estoque Baixo" desc="Alerta quando produto abaixo do mínimo" saving={saving} isFetching={isFetching} onToggle={handleToggle} getToggleValue={getToggleValue} disabled={!hasValidScope} />
+              <ToggleRow configs={configs} chave="notif_pedido_aprovado" categoria="Notificacoes" label="Pedido Aprovado" desc="Notifica cliente quando pedido for aprovado" saving={saving} isFetching={isFetching} onToggle={handleToggle} getToggleValue={getToggleValue} disabled={isFetching} />
+              <ToggleRow configs={configs} chave="notif_entrega_transporte" categoria="Notificacoes" label="Entrega Saiu para Transporte" desc="Envia link de rastreamento ao cliente" saving={saving} isFetching={isFetching} onToggle={handleToggle} getToggleValue={getToggleValue} disabled={isFetching} />
+              <ToggleRow configs={configs} chave="notif_boleto_gerado" categoria="Notificacoes" label="Boleto/PIX Gerado" desc="Envia boleto por WhatsApp e e-mail" saving={saving} isFetching={isFetching} onToggle={handleToggle} getToggleValue={getToggleValue} disabled={isFetching} />
+              <ToggleRow configs={configs} chave="notif_titulo_vencido" categoria="Notificacoes" label="Título Vencido" desc="Alerta de inadimplência" saving={saving} isFetching={isFetching} onToggle={handleToggle} getToggleValue={getToggleValue} disabled={isFetching} />
+              <ToggleRow configs={configs} chave="notif_op_atrasada" categoria="Notificacoes" label="OP Atrasada" desc="Alerta para gerente de produção" saving={saving} isFetching={isFetching} onToggle={handleToggle} getToggleValue={getToggleValue} disabled={isFetching} />
+              <ToggleRow configs={configs} chave="notif_estoque_baixo" categoria="Notificacoes" label="Estoque Baixo" desc="Alerta quando produto abaixo do mínimo" saving={saving} isFetching={isFetching} onToggle={handleToggle} getToggleValue={getToggleValue} disabled={isFetching} />
             </CardContent>
           </Card>
         </TabsContent>
@@ -220,16 +254,17 @@ export default function ConfigGlobal({ empresaId, grupoId }) {
           <Card>
             <CardHeader><CardTitle className="text-base flex items-center gap-2"><Shield className="w-4 h-4" />Segurança & Acesso</CardTitle></CardHeader>
             <CardContent className="space-y-2">
-              <ToggleRow configs={configs} chave="seg_login_duplo_fator" categoria="Seguranca" label="Autenticação em Dois Fatores (MFA)" desc="Exige código adicional no login" saving={saving} isFetching={isFetching} onToggle={handleToggle} getToggleValue={getToggleValue} disabled={!hasValidScope} />
-              <ToggleRow configs={configs} chave="seg_bloquear_ip_suspeito" categoria="Seguranca" label="Bloqueio de IP Suspeito" desc="Bloqueia IPs com muitas tentativas falhas" saving={saving} isFetching={isFetching} onToggle={handleToggle} getToggleValue={getToggleValue} disabled={!hasValidScope} />
-              <ToggleRow configs={configs} chave="seg_sessao_unica" categoria="Seguranca" label="Sessão Única por Usuário" desc="Impede múltiplos logins simultâneos" saving={saving} isFetching={isFetching} onToggle={handleToggle} getToggleValue={getToggleValue} disabled={!hasValidScope} />
-              <ToggleRow configs={configs} chave="seg_auditoria_detalhada" categoria="Seguranca" label="Auditoria Detalhada de Ações" desc="Registra todas as operações no AuditLog" saving={saving} isFetching={isFetching} onToggle={handleToggle} getToggleValue={getToggleValue} disabled={!hasValidScope} />
-              <ToggleRow configs={configs} chave="seg_notif_novo_dispositivo" categoria="Seguranca" label="Notificar Novo Dispositivo" desc="Alerta o usuário ao logar em novo dispositivo" saving={saving} isFetching={isFetching} onToggle={handleToggle} getToggleValue={getToggleValue} disabled={!hasValidScope} />
-              <ToggleRow configs={configs} chave="seg_lgpd_anonimizacao" categoria="Seguranca" label="Anonimização LGPD Automática" desc="Anonimiza dados de clientes inativos após 2 anos" saving={saving} isFetching={isFetching} onToggle={handleToggle} getToggleValue={getToggleValue} disabled={!hasValidScope} />
+              <ToggleRow configs={configs} chave="seg_login_duplo_fator" categoria="Seguranca" label="Autenticação em Dois Fatores (MFA)" desc="Exige código adicional no login" saving={saving} isFetching={isFetching} onToggle={handleToggle} getToggleValue={getToggleValue} disabled={isFetching} />
+              <ToggleRow configs={configs} chave="seg_bloquear_ip_suspeito" categoria="Seguranca" label="Bloqueio de IP Suspeito" desc="Bloqueia IPs com muitas tentativas falhas" saving={saving} isFetching={isFetching} onToggle={handleToggle} getToggleValue={getToggleValue} disabled={isFetching} />
+              <ToggleRow configs={configs} chave="seg_sessao_unica" categoria="Seguranca" label="Sessão Única por Usuário" desc="Impede múltiplos logins simultâneos" saving={saving} isFetching={isFetching} onToggle={handleToggle} getToggleValue={getToggleValue} disabled={isFetching} />
+              <ToggleRow configs={configs} chave="seg_auditoria_detalhada" categoria="Seguranca" label="Auditoria Detalhada de Ações" desc="Registra todas as operações no AuditLog" saving={saving} isFetching={isFetching} onToggle={handleToggle} getToggleValue={getToggleValue} disabled={isFetching} />
+              <ToggleRow configs={configs} chave="seg_notif_novo_dispositivo" categoria="Seguranca" label="Notificar Novo Dispositivo" desc="Alerta o usuário ao logar em novo dispositivo" saving={saving} isFetching={isFetching} onToggle={handleToggle} getToggleValue={getToggleValue} disabled={isFetching} />
+              <ToggleRow configs={configs} chave="seg_lgpd_anonimizacao" categoria="Seguranca" label="Anonimização LGPD Automática" desc="Anonimiza dados de clientes inativos após 2 anos" saving={saving} isFetching={isFetching} onToggle={handleToggle} getToggleValue={getToggleValue} disabled={isFetching} />
             </CardContent>
           </Card>
         </TabsContent>
       </Tabs>
+      )}
     </div>
   );
 }

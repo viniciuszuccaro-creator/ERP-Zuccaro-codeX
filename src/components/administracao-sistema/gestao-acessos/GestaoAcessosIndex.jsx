@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import { subscribeErpHttpContext } from "@/api/erpHttpSession";
+import React, { useLayoutEffect, useState } from "react";
 import { normalizeEmpresaIds, usuarioNoEscopo } from "@/components/sistema/central-perfis-acesso/rbacScopeUtils";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import usePermissions from "@/components/lib/usePermissions";
@@ -21,7 +22,11 @@ export default function GestaoAcessosIndex() {
   const { user } = useUser();
   const [tab, setTab] = React.useState('perfis');
   const { groupId, empresaId, scopeType: contexto } = contextoCanonico;
-  const scopeKey = JSON.stringify([user?.id, contexto, groupId, empresaId]);
+  const [sessionRevision, setSessionRevision] = useState(0);
+  useLayoutEffect(() => subscribeErpHttpContext(() => {
+    setSessionRevision(revision => revision + 1);
+  }), []);
+  const scopeKey = JSON.stringify([user?.id, contexto, groupId, empresaId, sessionRevision]);
   const contextoValido = contextoVisualValido && !carregandoContexto && Boolean(user?.id);
 
   const getDadosContexto = () => ({
@@ -263,13 +268,13 @@ export default function GestaoAcessosIndex() {
 
         <TabsContent value="perfis" className="mt-3 w-full flex-1 min-h-0 overflow-auto">
           <div className="w-full h-full overflow-x-auto">
-            <CentralPerfisAcesso key={scopeKey} perfis={perfis} usuarios={usuariosNoEscopo} />
+            <CentralPerfisAcesso key={scopeKey} perfis={perfis} usuarios={usuariosNoEscopo} scopeKey={scopeKey} />
           </div>
         </TabsContent>
 
         <TabsContent value="usuarios" className="mt-3 w-full flex-1 min-h-0 overflow-auto">
           <div className="w-full h-full">
-            <UsuariosTab key={scopeKey} usuarios={usuariosNoEscopo} perfis={perfis} empresas={empresas} />
+            <UsuariosTab key={scopeKey} usuarios={usuariosNoEscopo} perfis={perfis} empresas={empresas} scopeKey={scopeKey} />
           </div>
         </TabsContent>
 

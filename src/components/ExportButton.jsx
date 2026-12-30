@@ -1,4 +1,8 @@
+import { baixarCSV, encodeCsvCell, nomeArquivoComData } from "@/components/lib/exportacao-excel/csvCore";
 import React from "react";
+import { useExportRevision } from "@/components/lib/useExportRevision";
+import { useContextoVisual } from "@/components/lib/useContextoVisual";
+import { useUser } from "@/components/lib/UserContext";
 import { Button } from "@/components/ui/button";
 import { Download, FileText } from "lucide-react";
 import {
@@ -36,58 +40,47 @@ const normalizeExportRows = (rows = [], columns = null) => {
 };
 
 export default function ExportButton({ data = [], filename = "export", columns = null, disabled = false, onBeforeExport, ...buttonProps }) {
-  
-  const exportToCSV = async () => {
+
+  const { contextoCanonico } = useContextoVisual();
+  const { user } = useUser();
+  const { empresaId, groupId, scopeType } = contextoCanonico || {};
+  const exportRevision = useExportRevision(JSON.stringify([empresaId, groupId, scopeType, user?.id]), disabled);
+
+  const canExport = async (format) => {
     if (disabled) {
       toast.error('Exportação bloqueada por permissão ou contexto');
-      return;
+      return false;
     }
-
-    if (onBeforeExport) {
-      const permitido = await onBeforeExport('csv');
-      if (permitido === false) return;
-    }
-
+    if (onBeforeExport && await onBeforeExport(format) === false) return false;
     if (!data || data.length === 0) {
       toast.error('Nenhum dado para exportar');
-      return;
+      return false;
     }
+    return true;
+  };
+
+  const exportToCSV = async () => {
+    const revision = exportRevision.current;
+    if (!(await canExport('csv')) || revision !== exportRevision.current) return;
 
     const dadosExport = normalizeExportRows(data, columns);
 
     const headers = Object.keys(dadosExport[0]);
     const csvContent = [
-      headers.join(';'),
+      headers.map(encodeCsvCell).join(';'),
       ...dadosExport.map(row => 
-        headers.map(h => `"${(row[h] || '').toString().replace(/"/g, '""')}"`).join(';')
+        headers.map(h => encodeCsvCell(row[h])).join(';')
       )
     ].join('\n');
 
-    const blob = new Blob(['\ufeff' + csvContent], { type: 'text/csv;charset=utf-8;' });
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
-    link.download = `${filename}_${new Date().toISOString().split('T')[0]}.csv`;
-    link.click();
-    URL.revokeObjectURL(link.href);
+    baixarCSV(nomeArquivoComData(filename), csvContent);
 
     toast.success(`✅ ${data.length} registros exportados para CSV!`);
   };
 
   const exportToJSON = async () => {
-    if (disabled) {
-      toast.error('Exportação bloqueada por permissão ou contexto');
-      return;
-    }
-
-    if (onBeforeExport) {
-      const permitido = await onBeforeExport('json');
-      if (permitido === false) return;
-    }
-
-    if (!data || data.length === 0) {
-      toast.error('Nenhum dado para exportar');
-      return;
-    }
+    const revision = exportRevision.current;
+    if (!(await canExport('json')) || revision !== exportRevision.current) return;
 
     const dadosExport = normalizeExportRows(data, columns);
 
@@ -117,11 +110,11 @@ export default function ExportButton({ data = [], filename = "export", columns =
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuItem onClick={exportToCSV}>
+        <DropdownMenuItem onClick={exportToCSV} disabled={disabled}>
           <FileText className="w-4 h-4 mr-2 text-green-600" aria-hidden />
           CSV (Excel)
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={exportToJSON}>
+        <DropdownMenuItem onClick={exportToJSON} disabled={disabled}>
           <FileText className="w-4 h-4 mr-2 text-blue-600" aria-hidden />
           JSON
         </DropdownMenuItem>

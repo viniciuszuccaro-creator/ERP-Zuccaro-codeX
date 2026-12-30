@@ -8,7 +8,7 @@ import ContextoConfigBanner from "@/components/administracao-sistema/common/Cont
 import HerancaConfigNotice from "@/components/administracao-sistema/common/HerancaConfigNotice";
 import { Brain, Zap, RefreshCw } from "lucide-react";
 import { base44 } from "@/api/base44Client";
-import { HTTP_CONTEXT_CHANGED } from "@/api/erpHttpSession";
+import { subscribeErpHttpContext } from "@/api/erpHttpSession";
 import { useUser } from "@/components/lib/UserContext";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -32,15 +32,17 @@ export default function IAOtimizacaoIndex({ initialTab }) {
   const { user } = useUser();
   const { hasPermission, isLoading: carregandoPermissoes } = usePermissions();
   const [tab, setTab] = React.useState(initialTab || 'ia');
+  const [revisaoSessao, setRevisaoSessao] = React.useState(0);
+  React.useLayoutEffect(() => subscribeErpHttpContext(() => setRevisaoSessao((revisao) => revisao + 1)), []);
 
   const { empresaId: eId, groupId: gId, scopeType } = contextoCanonico;
-  const iaQueryKey = React.useMemo(() => ['config-ia-toggles', eId ?? 'sem', gId ?? 'sem', user?.id, scopeType], [eId, gId, user?.id, scopeType]);
+  const iaQueryKey = React.useMemo(() => ['config-ia-toggles', eId ?? 'sem', gId ?? 'sem', user?.id, scopeType, revisaoSessao], [eId, gId, user?.id, scopeType, revisaoSessao]);
   const contextoValido = contextoVisualValido && !carregandoContexto && !carregandoPermissoes && Boolean(user?.id);
   const podeConsultarIA = contextoValido && hasPermission("Sistema", "IA", "visualizar");
   const podeEditarIA = podeConsultarIA && hasPermission("Sistema", "IA", "editar");
   const podeCriarIA = podeConsultarIA && hasPermission("Sistema", "IA", "criar");
 
-  const { data: configsToggle = [], isFetching: isFetchingToggle } = useQuery({
+  const { data: configsToggle = [], isFetching: isFetchingToggle, isSuccess: togglesConfirmados, isError: erroToggles } = useQuery({
     queryKey: iaQueryKey,
     queryFn: async () => {
       return loadScopedConfiguracaoSistema({ empresaId: eId, grupoId: gId, limit: 200 });
@@ -59,11 +61,12 @@ export default function IAOtimizacaoIndex({ initialTab }) {
   React.useEffect(() => {
     if (!podeConsultarIA) return;
     const unsub = base44.entities.ConfiguracaoSistema.subscribe((evt) => {
-      if (evt.type === 'create' || evt.type === 'update') {
-        const d = evt.data || {};
-        const relevante = (eId && d.empresa_id === eId) || (gId && d.group_id === gId);
-        if (relevante) queryClient.invalidateQueries({ queryKey: iaQueryKey, exact: true });
-      }
+      if (!['create', 'update', 'delete'].includes(evt.type)) return;
+      const d = evt.data || {};
+      const grupoEvento = d.group_id || d.grupo_id;
+      const relevante = (eId && d.empresa_id === eId) || (gId && grupoEvento === gId);
+      const exclusaoSemEscopo = evt.type === 'delete' && !grupoEvento && !d.empresa_id;
+      if (relevante || exclusaoSemEscopo) queryClient.invalidateQueries({ queryKey: iaQueryKey, exact: true });
     });
     return () => { if (typeof unsub === 'function') unsub(); };
   }, [eId, gId, podeConsultarIA, queryClient, iaQueryKey]);
@@ -81,7 +84,7 @@ export default function IAOtimizacaoIndex({ initialTab }) {
       onToggle={handleToggle}
       getToggleValue={getToggleValue}
       accentColor="purple"
-      disabled={!contextoValido || !podeEditarIA}
+      disabled={!contextoValido || !podeEditarIA || !togglesConfirmados}
     />
   );
 
@@ -110,8 +113,9 @@ export default function IAOtimizacaoIndex({ initialTab }) {
   React.useEffect(() => { if (initialTab) setTab(initialTab); }, [initialTab]);
 
   const iaConfigQueryKey = buildIaConfigQueryKey(eId, gId, user?.id, scopeType);
-  const { data: configsIA = [] } = useQuery({
-    queryKey: [...iaConfigQueryKey, '-created_date', 999],
+  const { data: configsIA = [], isSuccess: configsConfirmadas, isLoading: carregandoConfigs, isError: erroConfigs } = useQuery({
+    queryKey: [...iaConfigQueryKey, '-created_date', 999, revisaoSessao],
+    gcTime: 0,
     queryFn: () => filterInContext('IAConfig', {}, '-created_date', 999),
     enabled: podeConsultarIA,
   });
@@ -119,27 +123,28 @@ export default function IAOtimizacaoIndex({ initialTab }) {
   const versaoCriacao = React.useRef(0);
   React.useLayoutEffect(() => {
     const invalidarCriacao = () => { versaoCriacao.current += 1; };
-    window.addEventListener(HTTP_CONTEXT_CHANGED, invalidarCriacao);
+    const unsubscribe = subscribeErpHttpContext(invalidarCriacao);
     return () => {
       invalidarCriacao();
-      window.removeEventListener(HTTP_CONTEXT_CHANGED, invalidarCriacao);
+      unsubscribe();
     };
   }, [eId, gId, user?.id, scopeType, podeCriarIA]);
 
   const criarConfigsPadraoMutation = useMutation({
-    mutationFn: async () => {
+    mutationFn: async (/** @type {number} */ versao) => {
       if (!contextoValido) {
         throw new Error("Selecione um grupo ou empresa antes de criar configuracoes de IA.");
       }
 
       if (!podeCriarIA) throw new Error("Sem permissão para criar configurações de IA.");
+      if (!configsConfirmadas) throw new Error("Aguarde a consulta das configurações de IA.");
 
-      const versao = versaoCriacao.current;
       const exigirContextoAtual = () => {
         if (versaoCriacao.current !== versao) {
           throw new Error("O contexto de IA mudou. A criação das configurações padrão foi interrompida.");
         }
       };
+      exigirContextoAtual();
       const criadas = [];
       try {
         const empresaId = eId || null;
@@ -185,15 +190,25 @@ export default function IAOtimizacaoIndex({ initialTab }) {
         exigirContextoAtual();
         return { criadas, queryKey: iaConfigQueryKey };
       } catch (error) {
-        if (criadas.length) await queryClient.invalidateQueries({ queryKey: iaConfigQueryKey });
+        if (criadas.length) {
+          await queryClient.invalidateQueries({
+            queryKey: iaConfigQueryKey,
+            refetchType: versaoCriacao.current === versao ? 'active' : 'none',
+          });
+        }
         throw error;
       }
     },
-    onSuccess: async ({ criadas, queryKey }) => {
-      await queryClient.invalidateQueries({ queryKey });
+    onSuccess: async ({ criadas, queryKey }, versao) => {
+      await queryClient.invalidateQueries({
+        queryKey,
+        refetchType: versaoCriacao.current === versao ? 'active' : 'none',
+      });
+      if (versaoCriacao.current !== versao) return;
       toast.success(criadas.length ? `${criadas.length} configuracao(oes) de IA criada(s).` : "Configuracoes de IA ja estavam cadastradas.");
     },
-    onError: (error) => {
+    onError: (error, versao) => {
+      if (versaoCriacao.current !== versao) return;
       toast.error(String(error?.message || error));
     },
   });
@@ -233,7 +248,7 @@ export default function IAOtimizacaoIndex({ initialTab }) {
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="p-3 space-y-2">
-                    {(eId || gId) ? (
+                    {erroToggles ? <p role="alert">Não foi possível consultar as opções de IA.</p> : (eId || gId) ? (
                       <>
                         <IAToggleRow chave="ia_leitura_projetos" label="IA Leitura de Projetos" desc="AnÃ¡lise automÃ¡tica de projetos de engenharia" />
                         <IAToggleRow chave="ia_preditiva_vendas" label="IA Preditiva de Vendas" desc="PrevisÃ£o de demanda e detecÃ§Ã£o de churn" />
@@ -259,8 +274,8 @@ export default function IAOtimizacaoIndex({ initialTab }) {
                       type="button"
                       size="sm"
                       variant="outline"
-                      disabled={!contextoValido || !podeCriarIA || criarConfigsPadraoMutation.isPending}
-                      onClick={() => criarConfigsPadraoMutation.mutate()}
+                      disabled={!contextoValido || !podeCriarIA || !configsConfirmadas || criarConfigsPadraoMutation.isPending}
+                      onClick={() => criarConfigsPadraoMutation.mutate(versaoCriacao.current)}
                       data-action="IAOtimizacao.configsPadrao.criar"
                       data-permission="Sistema.IA e Otimizacao.criar"
                       data-sensitive="true"
@@ -272,7 +287,9 @@ export default function IAOtimizacaoIndex({ initialTab }) {
                   </div>
                 </CardHeader>
                 <CardContent className="p-4 max-h-80 overflow-y-auto">
-                  {configsIA.length > 0 ? (
+                  {erroConfigs ? <p role="alert">Não foi possível consultar as configurações de IA.</p>
+                    : carregandoConfigs ? <p role="status">Carregando configurações de IA…</p>
+                    : configsIA.length > 0 ? (
                     <div className="space-y-2">
                       {configsIA.map((cfg) => (
                         <div key={cfg.id} className="flex items-center justify-between p-3 border rounded-lg">

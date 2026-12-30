@@ -127,6 +127,10 @@ export const prepareLocalEntityUpdate = ({
     data = { ...data, empresas_vinculadas: [...externalLinks, ...data.empresas_vinculadas.filter(isEditable)] };
   }
 
+  if (userContext && Object.hasOwn(data, 'perfil_acesso_nome') && !Object.hasOwn(data, 'perfil_acesso_id')) {
+    data = { ...data, perfil_acesso_nome: before.perfil_acesso_id ? before.perfil_acesso_nome ?? null : null };
+  }
+
   if (userContext && Object.hasOwn(data, 'perfil_acesso_id')) {
     const perfilId = normalizeIdentifier(data.perfil_acesso_id);
     const existingProfileId = normalizeIdentifier(before.perfil_acesso_id);

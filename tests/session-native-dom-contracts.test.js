@@ -9,12 +9,12 @@ import ts from 'typescript';
 import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {nativeDomEdits,nativeDomAttributeRemainder} from './helpers/nativeDomAttributeRemainder.js';
-import {mirrorInputAfter,httpMirrorAnnotationRemainder,httpGroupScopeRemainder,httpGroupScopeHunks} from './helpers/httpMirrorAnnotationRemainder.js';
+import {mirrorInputAfter,httpMirrorAnnotationRemainder,httpGroupScopeRemainder,httpGroupScopeHunks,localInviteScopeRemainder,localSelfUpdateRemainder} from './helpers/httpMirrorAnnotationRemainder.js';
 import {iaResponseValidationRemainder} from './helpers/iaResponseValidationRemainder.js';
 import {financialUiBoundaryRemainder} from './helpers/financialUiBoundaryRemainder.js';
 
 const hashes = [
-  ['src/api/localBase44Client.js','74051cda3f1784947a306529db4ebfcf0e30c029d7f1d10fa93458e9317741e8'],
+  ['src/api/localBase44Client.js','81a4ef9c0c06d920bf967c86b3d6897f060948f65326c7ee1f1bc2ac21768968'],
   ['src/components/crm/crmFormSubmission.js','41b4092ed7321ec1e1aad4d1d2b76ae094426ef5392a3fdb3aeaa164503b2d3f'],
   ['src/components/expedicao/EnvioMensagemAutomatica.jsx','f77697326d67d533d9f6f20c1893694da0f7f7f814a00992ef74de2c7a57ed91'],
   ['src/components/expedicao/painel-logistico/DriverChat.jsx','3d3fc9c650c1285b30305559753a851da0cff19744d811c9f913f0ee94d18ac2'],
@@ -47,7 +47,7 @@ const reviewedPresentation = {
   ],
 };
 for(const [file,beforeHash] of hashes)test(`${file}: stage45 runtime retained outside exact numeric DOM attributes`,()=>{
-  const current = file === 'src/api/localBase44Client.js' ? httpGroupScopeRemainder(read(file)) : read(file);
+  const current = file === 'src/api/localBase44Client.js' ? localSelfUpdateRemainder(localInviteScopeRemainder(httpGroupScopeRemainder(read(file)))) : read(file);
   const reviewed = numericPresentationRemainder(file,financialCommandPresentationRemainder(file==='src/components/financeiro/CartoesACompensar.jsx'?'CartoesACompensar':'',current));
   const guarded = file === 'src/components/comercial/FechamentoFinanceiroTab.jsx' ? financialUiBoundaryRemainder(file,reviewed) : reviewed;
   let source=nativeDomAttributeRemainder(file,iaResponseValidationRemainder(file,guarded));

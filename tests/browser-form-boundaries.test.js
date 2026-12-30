@@ -51,7 +51,7 @@ const hashes=[
   ['src/components/compras/CotacaoForm.jsx','d5d9cbc5ea0afb5c81e9486bb8a6b30de4f83a585479506f45d1138b6e161b19'],
   ['src/components/compras/OrdemCompraForm.jsx','2bee39ea21a374649ec6b51493ce053c752cbf56bc6ed733aea98fe21b93a4bd'],
   ['src/components/compras/SolicitacaoCompraForm.jsx','a8c7e30a7d98b6e399d62b568d92578de2f2ea8700c948656c411b7f2f47eac4'],
-  ['src/components/sistema/ConfigGlobal.jsx','f475c6b946f9e12028252814461901d9272077248d8ad9faa39189649b6b94f2'],
+  ['src/components/sistema/ConfigGlobal.jsx','35594d4aa13c85c7a9b8cb5d5cccb54b7937ed197f16956ab190e37abc850a80'],
   ['src/components/lib/WindowManager.jsx','4da37059fb021726aca9fc418f1fe137aa4113e84250e11e7c2eceffb09df381'],
   ['src/lib/AuthContext.jsx','33a39b4e72980a336006d1b9b04c975d84c40f2419f80a88524f096a86906521'],
 ];
@@ -184,11 +184,13 @@ test('saving flag initializer remains empty and actual config handler retains co
   const file='src/components/sistema/ConfigGlobal.jsx',state=variable(file,'[savingField, setSavingField]'),init=state.node.arguments[0];
   assert.ok(ts.isArrowFunction(init));assert.deepEqual(new Function(`return (${init.getText(state.tree)})();`)(),{});
   const command=variable(file,'handleSaveField'),fn=command.node.arguments[0];
-  for(const mode of ['success','failure','denied','no-context','busy']){
+  for(const mode of ['success','failure','denied','no-context','busy','loading','unconfirmed','stale','invalid']){
     let flags=mode==='busy'?{field:true,other:true}:{other:true};const writes=[],events=[];
-    const deps={hasValidScope:mode!=='no-context',canEditConfigByPermission:()=>mode!=='denied',hasPermission:()=>false,savingField:flags,setSavingField:update=>{flags=update(flags);},gId:'synthetic-group',eId:'synthetic-company',queryKey:['synthetic'],queryClient:{invalidateQueries:async()=>{}},refetch:async()=>{},toast:{error:value=>events.push(value),success:value=>events.push(value)},base44:{functions:{invoke:async(name,input)=>{writes.push({name,input});if(mode==='failure')throw new Error('synthetic failure');}}}};
-    const action=new Function(...Object.keys(deps),`return (${fn.getText(command.tree)});`)(...Object.values(deps));await action('field','Synthetic',{valor:'synthetic'});
-    assert.equal(writes.length,['success','failure'].includes(mode)?1:0);assert.equal(flags.other,true);if(mode!=='busy')assert.equal(flags.field,undefined);
+    const deps={hasValidScope:mode!=='no-context',canEditConfigByPermission:()=>mode!=='denied',hasPermission:()=>false,isFetching:mode==='loading',configConfirmada:mode!=='unconfirmed',camposPendentes:{current:new Set(mode==='busy'?['field']:[])},revisaoContexto:{current:0},setSavingField:update=>{flags=update(flags);},gId:'synthetic-group',eId:'synthetic-company',queryKey:['synthetic'],queryClient:{invalidateQueries:async()=>{}},refetch:async()=>{},toast:{error:value=>events.push(value),success:value=>events.push(value)},base44:{functions:{invoke:async(name,input)=>{writes.push({name,input});if(mode==='stale')deps.revisaoContexto.current++;if(mode==='failure')throw new Error('synthetic failure');}}}};
+    const action=new Function(...Object.keys(deps),`return (${fn.getText(command.tree)});`)(...Object.values(deps));await action('field','Synthetic',mode==='invalid'?{numero:101}:{valor:'synthetic'});
+    assert.equal(writes.length,['success','failure','stale'].includes(mode)?1:0);assert.equal(flags.other,true);
+    if(!['busy','stale'].includes(mode))assert.equal(flags.field,undefined);
+    if(mode==='stale')assert.deepEqual(events,[]);
     if(writes.length)assert.deepEqual(writes[0].input.scope,{group_id:'synthetic-group',empresa_id:'synthetic-company'});
   }
 });
@@ -204,4 +206,16 @@ test('counted remainder rejects missing/duplicated boundary edits and does not h
   assert.throws(()=>browserFormBoundaryRemainder(file,source.replace(marker,"''")));
   assert.throws(()=>browserFormBoundaryRemainder(file,source+'\nconst urlStr = typeof input === \'string\' ? input : '+marker+';'));
   const changed=source.replace('const MAX_RETRIES = 3','const MAX_RETRIES = 99');assert.ok(browserFormBoundaryRemainder(file,changed).includes('const MAX_RETRIES = 99'));
+});
+
+test('alíquotas fiscais preservam zero e usam o padrão quando o valor está ausente', () => {
+  const source = read('src/components/sistema/ConfigGlobal.jsx');
+  for (const [key, fallback] of [['icms', 18], ['pis', 1.65], ['cofins', 7.6]]) {
+    const expression = source.match(new RegExp(`defaultValue=\\{(getConfig\\('fiscal_aliq_${key}'\\)[^}]+)\\}`))?.[1];
+    assert.ok(expression, `Valor inicial ausente para ${key}`);
+    const getInitialValue = new Function('getConfig', `return ${expression}`);
+    assert.equal(getInitialValue(() => ({ numero: 0 })), 0);
+    assert.equal(getInitialValue(() => ({ numero: null })), fallback);
+    assert.equal(getInitialValue(() => null), fallback);
+  }
 });

@@ -154,6 +154,9 @@ export default function HerancaOverridesPanel() {
     );
   };
 
+  if (carregandoPermissoes) return <p role="status">Verificando permissões…</p>;
+  if (!podeConsultar) return <p role="status">Seu perfil não pode consultar estas configurações.</p>;
+
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">

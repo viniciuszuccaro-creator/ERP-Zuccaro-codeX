@@ -1,3 +1,4 @@
+import { subscribeErpHttpContext } from "@/api/erpHttpSession";
 import { z } from "zod";
 import { buildPerfilDeleteBlock, buildPerfilSaveBlock, normalizeEmpresaIds, toggleGlobalPermissoesState, togglePermissaoState } from "./central-perfis-acesso/rbacScopeUtils";
 import React, { useState, useMemo, useEffect, useLayoutEffect, useRef } from "react";
@@ -362,12 +363,20 @@ export default function GerenciamentoAcessosCompleto() {
   const { hasPermission, isLoading: carregandoPermissoes, user } = usePermissions();
   const { scopeType: contexto, empresaId: empresaAtivaId, groupId: grupoAtivoId } = contextoCanonico;
   const podeVisualizarAcessos = !carregandoPermissoes && hasPermission('Sistema', ['Controle de Acesso'], 'visualizar');
+  const podeAnalisarIA = podeVisualizarAcessos && hasPermission('Sistema', 'IA', 'visualizar') === true;
   const podeCriarPerfil = podeVisualizarAcessos && hasPermission('Sistema', ['Controle de Acesso'], 'criar');
   const podeEditarPerfil = podeVisualizarAcessos && hasPermission('Sistema', ['Controle de Acesso'], 'editar');
   const podeExcluirPerfil = podeVisualizarAcessos && hasPermission('Sistema', ['Controle de Acesso'], 'excluir');
   const contextoValido = contextoVisualValido && !carregandoContexto && !carregandoPermissoes && Boolean(user?.id);
   const scopeKey = (contexto === 'grupo' ? grupoAtivoId : empresaAtivaId) || 'sem-contexto';
-  const perfilContextKey = JSON.stringify([user?.id, contexto, grupoAtivoId, empresaAtivaId]);
+  const [sessionRevision, setSessionRevision] = useState(0);
+  useLayoutEffect(() => subscribeErpHttpContext(() => {
+    revisaoPerfil.current += 1;
+    concessaoContextoAtual.current = null;
+    analiseIAAtiva.current = null;
+    setSessionRevision(revision => revision + 1);
+  }), []);
+  const perfilContextKey = JSON.stringify([user?.id, contexto, grupoAtivoId, empresaAtivaId, sessionRevision]);
   const perfilDialogOpen = contextoValido && perfilDialogContext === perfilContextKey;
   const podeConfigurarPermissaoEmpresa = contextoValido && (podeCriarPerfil || podeEditarPerfil);
   const permissaoDialogOpen = podeConfigurarPermissaoEmpresa && permissaoDialogContext === perfilContextKey;
@@ -401,7 +410,7 @@ export default function GerenciamentoAcessosCompleto() {
     setRecomendacoesIA(null);
     setAnalisandoIA(false);
     return () => { analiseIAAtiva.current = null; };
-  }, [perfilContextKey]);
+  }, [perfilContextKey, podeAnalisarIA]);
 
   useLayoutEffect(() => {
     concessaoContextoAtual.current = { perfilContextKey, permissaoDialogOpen, podeCriarPerfil, podeEditarPerfil };
@@ -411,6 +420,7 @@ export default function GerenciamentoAcessosCompleto() {
   useLayoutEffect(() => () => { revisaoPerfil.current += 1; }, [perfilContextKey]);
 
   const registrarAuditoriaAcesso = async ({ acao, entidade = "PerfilAcesso", registro_id, descricao, dados_anteriores, dados_novos }) => {
+    const revisao = revisaoPerfil.current;
     try {
       await createInContext('AuditLog', {
         usuario: user?.full_name || user?.email || "Sistema",
@@ -429,7 +439,7 @@ export default function GerenciamentoAcessosCompleto() {
       if (entidade === 'PerfilAcesso' && registro_id) {
         void queryClient.invalidateQueries({
           queryKey: ['auditoria-perfil', registro_id, user?.id, grupoAtivoId, empresaAtivaId, contexto],
-          exact: true,
+          refetchType: revisaoPerfil.current === revisao ? 'active' : 'none',
         });
       }
     } catch (error) {
@@ -454,13 +464,13 @@ export default function GerenciamentoAcessosCompleto() {
   };
 
   // Queries
-  const { data: perfis = [], isLoading: loadingPerfis } = useQuery({
+  const { data: perfis = [], isLoading: loadingPerfis, isSuccess: perfisConfirmados, isFetching: atualizandoPerfis } = useQuery({
     queryKey: ['perfis-acesso', scopeKey, perfilContextKey],
     queryFn: () => filterInContext('PerfilAcesso', {}, '-updated_date', 500),
     enabled: contextoValido && podeVisualizarAcessos,
   });
 
-  const { data: usuarios = [], isLoading: loadingUsuarios } = useQuery({
+  const { data: usuarios = [], isLoading: loadingUsuarios, isSuccess: usuariosConfirmados, isFetching: atualizandoUsuarios } = useQuery({
     queryKey: ['usuarios', scopeKey, perfilContextKey],
     queryFn: async () => {
       const rows = await filterInContext('User', {}, 'full_name', 500);
@@ -510,11 +520,14 @@ export default function GerenciamentoAcessosCompleto() {
   // Conflitos de SoD detectados
   const [conflitosSOD, setConflitosSOD] = useState([]);
 
-  const invalidarConsultasPerfil = (perfilId) => Promise.all([
-    queryClient.invalidateQueries({ queryKey: ['perfis-acesso'] }),
-    queryClient.invalidateQueries({ queryKey: ['perfis-acesso-tab'] }),
-    queryClient.invalidateQueries({ queryKey: perfilId ? ['perfil-acesso', perfilId] : ['perfil-acesso'] }),
-  ]);
+  const invalidarConsultasPerfil = (perfilId, contextoAtual) => {
+    const refetchType = contextoAtual ? "active" : "none";
+    return Promise.all([
+      queryClient.invalidateQueries({ queryKey: ['perfis-acesso'], refetchType }),
+      queryClient.invalidateQueries({ queryKey: ['perfis-acesso-tab'], refetchType }),
+      queryClient.invalidateQueries({ queryKey: perfilId ? ['perfil-acesso', perfilId] : ['perfil-acesso'], refetchType }),
+    ]);
+  };
 
   // Mutations
   const salvarPerfilMutation = useMutation({
@@ -535,6 +548,7 @@ export default function GerenciamentoAcessosCompleto() {
         empresa_id: empresaAtivaId || null,
         group_id: grupoAtivoId || null
       };
+      const revisaoDaGravacao = revisaoPerfil.current;
       const resultado = perfilId
         ? await updateInContext('PerfilAcesso', perfilId, payload)
         : await createInContext('PerfilAcesso', payload);
@@ -542,6 +556,7 @@ export default function GerenciamentoAcessosCompleto() {
       const acao = perfilId ? "Edicao" : ({
         importacao: "Importacao", template: "Template", clone: "Clonagem",
       }[data.origem_configuracao] || "Criacao");
+      if (revisaoPerfil.current !== revisaoDaGravacao) return { registroId, acao };
       await registrarAuditoriaAcesso({
         acao,
         registro_id: registroId,
@@ -552,9 +567,10 @@ export default function GerenciamentoAcessosCompleto() {
       return { registroId, acao };
     },
     onSuccess: ({ registroId, acao }, _variables, revisao) => {
-      void invalidarConsultasPerfil(registroId);
-      queryClient.invalidateQueries({ queryKey: ['audit-config'] });
-      if (revisao !== revisaoPerfil.current) return;
+      const contextoAtual = revisao === revisaoPerfil.current;
+      void invalidarConsultasPerfil(registroId, contextoAtual);
+      queryClient.invalidateQueries({ queryKey: ['audit-config'], refetchType: contextoAtual ? 'active' : 'none' });
+      if (!contextoAtual) return;
       setPerfilDialogContext(null);
       setEditingPerfil(null);
       resetFormPerfil();
@@ -592,6 +608,7 @@ export default function GerenciamentoAcessosCompleto() {
       concessaoSalvando.current = true;
       try {
         const contextoDaConcessao = concessaoContextoAtual.current;
+        const revisaoDaConcessao = revisaoPerfil.current;
         const existentes = await base44.entities.PermissaoEmpresaModulo.filter({
           usuario_id: usuario.id,
           empresa_id: empresa.id,
@@ -622,6 +639,7 @@ export default function GerenciamentoAcessosCompleto() {
         const result = regraAtual
           ? await updateInContext('PermissaoEmpresaModulo', regraAtual.id, permissao)
           : await createInContext('PermissaoEmpresaModulo', permissao);
+        if (revisaoPerfil.current !== revisaoDaConcessao) return result;
         await registrarAuditoriaAcesso({
           acao: "Permissão por Empresa",
           entidade: "PermissaoEmpresaModulo",
@@ -636,9 +654,11 @@ export default function GerenciamentoAcessosCompleto() {
     },
     onSuccess: (_result, variables, origem) => {
       if (!origem) return;
-      queryClient.invalidateQueries({ queryKey: ['permissoes-empresa', origem.scopeKey] });
-      queryClient.invalidateQueries({ queryKey: ['permissoes-empresa', variables.usuario_id, variables.empresa_id] });
-      if (origem.revisao !== revisaoPerfil.current) return;
+      const contextoAtual = origem.revisao === revisaoPerfil.current;
+      const refetchType = contextoAtual ? 'active' : 'none';
+      queryClient.invalidateQueries({ queryKey: ['permissoes-empresa', origem.scopeKey], refetchType });
+      queryClient.invalidateQueries({ queryKey: ['permissoes-empresa', variables.usuario_id, variables.empresa_id], refetchType });
+      if (!contextoAtual) return;
       setPermissaoDialogContext(null);
       toast.success("Permissão configurada!");
     },
@@ -667,8 +687,12 @@ export default function GerenciamentoAcessosCompleto() {
     },
     onSuccess: (_result, _variables, origem) => {
       if (!origem) return;
-      queryClient.invalidateQueries({ queryKey: ['usuarios', origem.scopeKey] });
-      if (origem.revisao !== revisaoPerfil.current) return;
+      const contextoAtual = origem.revisao === revisaoPerfil.current;
+      queryClient.invalidateQueries({
+        queryKey: ['usuarios', origem.scopeKey],
+        refetchType: contextoAtual ? 'active' : 'none',
+      });
+      if (!contextoAtual) return;
       toast.success("Usuário atualizado!");
     },
     onError: (error, _variables, origem) => {
@@ -683,7 +707,9 @@ export default function GerenciamentoAcessosCompleto() {
       if (bloqueio) throw new Error(bloqueio.mensagem);
       const perfil = perfis.find((p) => p.id === id);
       if (!perfil) throw new Error("O perfil não está disponível no contexto ativo.");
+      const revisaoDaExclusao = revisaoPerfil.current;
       const deleted = await deleteInContext('PerfilAcesso', id);
+      if (revisaoPerfil.current !== revisaoDaExclusao) return { deleted, id };
       await registrarAuditoriaAcesso({
         acao: "Exclusao",
         registro_id: id,
@@ -693,8 +719,9 @@ export default function GerenciamentoAcessosCompleto() {
       return { deleted, id };
     },
     onSuccess: ({ id }, _variables, revisao) => {
-      void invalidarConsultasPerfil(id);
-      if (revisao !== revisaoPerfil.current) return;
+      const contextoAtual = revisao === revisaoPerfil.current;
+      void invalidarConsultasPerfil(id, contextoAtual);
+      if (!contextoAtual) return;
       toast.success("🗑️ Perfil excluído com sucesso!");
     },
     onError: (error, _variables, revisao) => {
@@ -987,9 +1014,12 @@ export default function GerenciamentoAcessosCompleto() {
     };
   }, [perfis, usuarios]);
 
+  const analiseIADisponivel = contextoValido && podeAnalisarIA
+    && perfisConfirmados && usuariosConfirmados && !atualizandoPerfis && !atualizandoUsuarios;
+
   // Analisar com IA
   const analisarComIA = async () => {
-    if (!contextoValido || !user?.id || analiseIAAtiva.current) return;
+    if (!analiseIADisponivel || analiseIAAtiva.current) return;
     const solicitacao = {};
     analiseIAAtiva.current = solicitacao;
     setRecomendacoesIA(null);
@@ -1345,7 +1375,7 @@ Forneça recomendações práticas de segurança.`,
                   variant="outline"
                   className="w-full justify-start border-purple-200 text-purple-700 hover:bg-purple-50"
                   onClick={analisarComIA}
-                  disabled={analisandoIA || !contextoValido || !user?.id}
+                  disabled={analisandoIA || !analiseIADisponivel}
                 >
                   {analisandoIA ? (
                     <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
@@ -1476,7 +1506,7 @@ Forneça recomendações práticas de segurança.`,
           </div>
 
           {/* Recomendações da IA */}
-          {recomendacoesIA && (
+          {podeAnalisarIA && recomendacoesIA && (
             <Card className="border-purple-200 bg-purple-50/50">
               <CardHeader className="border-b border-purple-200">
                 <CardTitle className="text-lg flex items-center gap-2 text-purple-700">
@@ -2356,7 +2386,7 @@ Forneça recomendações práticas de segurança.`,
                   <Button
                     className="w-full bg-purple-600 hover:bg-purple-700"
                     onClick={analisarComIA}
-                    disabled={analisandoIA || !contextoValido || !user?.id}
+                    disabled={analisandoIA || !analiseIADisponivel}
                   >
                     {analisandoIA ? (
                       <>
@@ -2414,7 +2444,7 @@ Forneça recomendações práticas de segurança.`,
               </div>
 
               {/* Resultado da Análise IA */}
-              {recomendacoesIA && (
+              {podeAnalisarIA && recomendacoesIA && (
                 <div className="mt-6 p-4 border rounded-lg bg-purple-50/50">
                   <div className="flex items-center gap-3 mb-4">
                     <div className={`w-16 h-16 rounded-full flex items-center justify-center ${

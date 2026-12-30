@@ -1,3 +1,4 @@
+import { subscribeErpHttpContext } from "@/api/erpHttpSession";
 import React, { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -58,7 +59,8 @@ export default function GestaoUsuariosAvancada({
   const { empresaAtual, contextoCanonico, contextoValido: contextoVisualValido, isLoading: carregandoContexto, updateInContext, createInContext } = useContextoVisual();
   const { user } = useUser();
   const { groupId, empresaId, scopeType: contexto } = contextoCanonico;
-  const origem = JSON.stringify([user?.id, groupId, empresaId, contexto, usuario.id]);
+  const [sessionRevision, setSessionRevision] = useState(0);
+  const origem = JSON.stringify([user?.id, groupId, empresaId, contexto, usuario.id, sessionRevision]);
   const contextoDisponivel = contextoVisualValido && !carregandoContexto && Boolean(user?.id);
   const [origemInicial, setOrigemInicial] = useState(() => contextoDisponivel ? origem : null);
   if (origemInicial === null && contextoDisponivel) setOrigemInicial(origem);
@@ -66,7 +68,16 @@ export default function GestaoUsuariosAvancada({
   const controlesDesabilitados = !contextoValido || !canEdit;
   const empresasNoEscopo = contexto === "grupo" ? empresas : empresas.filter((empresa) => empresa.id === empresaId);
   const revisaoEdicao = React.useRef(0);
-  React.useLayoutEffect(() => () => { revisaoEdicao.current += 1; }, [origem, contextoValido, canEdit]);
+  React.useLayoutEffect(() => {
+    const unsubscribe = subscribeErpHttpContext(() => {
+      revisaoEdicao.current += 1;
+      setSessionRevision(revision => revision + 1);
+    });
+    return () => {
+      unsubscribe();
+      revisaoEdicao.current += 1;
+    };
+  }, [origem, contextoValido, canEdit]);
   /** @param {ResolveEmpresasOptions} options */
   const resolveEmpresasVinculadas = ({ escopoAcesso, empresasSelecionadas, empresasPermitidas, acessoEmpresas }) => {
     const existentes = normalizeEmpresaIds(usuario.empresas_vinculadas);
@@ -233,14 +244,18 @@ export default function GestaoUsuariosAvancada({
         ...(empresaId ? { empresa_id: empresaId } : {}),
         ...stampUsuarioPiloto({}, /** @type {{ piloto?: boolean }} */ ({ piloto: data.usuario_piloto === true, papel: data.papel_piloto })),
       };
+      const revisao = revisaoEdicao.current;
       const result = await updateInContext('User', usuario.id, payload);
+      if (revisaoEdicao.current !== revisao) return result;
       await auditarAlteracaoUsuario({ antes, depois: auditSnapshot({ ...usuario, ...payload }) });
       return result;
     },
     onSuccess: (_result, _variables, revisao) => {
-      queryClient.invalidateQueries({ queryKey: ['usuarios'] });
-      queryClient.invalidateQueries({ queryKey: ['perfil-acesso'] });
-      if (revisao !== revisaoEdicao.current) return;
+      const contextoAtual = revisao === revisaoEdicao.current;
+      const refetchType = contextoAtual ? 'active' : 'none';
+      queryClient.invalidateQueries({ queryKey: ['usuarios'], refetchType });
+      queryClient.invalidateQueries({ queryKey: ['perfil-acesso'], refetchType });
+      if (!contextoAtual) return;
       toast.success("Usuário atualizado com sucesso!");
       if (onSuccess) onSuccess();
       if (onClose) onClose();

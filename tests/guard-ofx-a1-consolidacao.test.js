@@ -6,7 +6,6 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import ts from 'typescript';
-import { httpMirrorAnnotationRemainder } from './helpers/httpMirrorAnnotationRemainder.js';
 import { bankSourceHostRemainder } from './helpers/bankSourceHostRemainder.js';
 import { financialUiBoundaryRemainder } from './helpers/financialUiBoundaryRemainder.js';
 import { createHttpApiClient } from '../src/api/httpApiClient.js';
@@ -40,7 +39,6 @@ test('read access requires all account and source PII permissions independently 
 
 test('operational app router and Cursor recovery remain unchanged', () => {
   for (const path of ['server/src/app.ts', 'server/src/api/router.ts']) assert.equal(clienteConferenciaRemainder(path, read(path)), head(path));
-  assert.equal(httpMirrorAnnotationRemainder(read('src/api/localBase44Client.js')), head('src/api/localBase44Client.js'));
 });
 
 const expected = { groupId: '11111111-1111-4111-8111-111111111111', empresaId: '22222222-2222-4222-8222-222222222222', actorId: '33333333-3333-4333-8333-333333333333' };

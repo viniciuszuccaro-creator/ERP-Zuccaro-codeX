@@ -52,7 +52,7 @@ Switch.displayName = "Switch"
 
 /** @type {React.ForwardRefExoticComponent<SwitchProps & React.RefAttributes<HTMLButtonElement>>} */
 const AuditedSwitch = React.forwardRef(({ onCheckedChange, ...props }, ref) => {
-  const { hasPermissionKey } = usePermissions();
+  const { hasPermissionKey, isLoading } = usePermissions();
   const actionName = props?.['data-action'] || 'Switch.onCheckedChange';
   const toastSuccess = props?.['data-toast-success'] === true || props?.['data-toast-success'] === 'true';
   const audited = typeof onCheckedChange === 'function'
@@ -65,14 +65,15 @@ const AuditedSwitch = React.forwardRef(({ onCheckedChange, ...props }, ref) => {
   if ('data-toast-success' in cleanProps) delete cleanProps['data-toast-success'];
 
   if (perm) {
-    const allowed = hasPermissionKey(perm);
+    const allowed = !isLoading && hasPermissionKey(perm);
     if (!allowed) {
       return (
         <span
           className="inline-flex h-6 min-w-11 items-center justify-center rounded-full border border-dashed px-2 text-[10px] text-slate-400 select-none"
           aria-disabled="true"
+          aria-busy={isLoading || undefined}
         >
-          Bloq.
+          {isLoading ? "Verificando acesso…" : "Bloq."}
         </span>
       );
     }

@@ -3,8 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import http from 'node:http';
-import { readAdminPageInChrome } from './helpers/adminChrome.js';
+import { renderChromeDom } from './helpers/adminChrome.js';
 import esbuild from 'esbuild';
 
 const ROOT = process.cwd();
@@ -134,32 +133,17 @@ test('gestao-acessos parte 1 renderiza em Chrome real', async () => {
     },
   });
 
-  const jsCode = fs.readFileSync(outJs, 'utf8');
-  const server = http.createServer((req, res) => {
-    if (req.url === '/bundle.js') {
-      res.writeHead(200, { 'Content-Type': 'application/javascript' });
-      res.end(jsCode);
-      return;
-    }
-    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-    res.end('<!doctype html><html><body><div id="root"></div><script type="module" src="/bundle.js"></script></body></html>');
+  const dom = await renderChromeDom({
+    bundle: fs.readFileSync(outJs, 'utf8'),
+    readySelector: '[data-editor="edicao"][data-resultado="ok"]',
+    readyText: 'Mapa de Permissões RBAC',
+    tmpDir,
   });
-
-  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-  const { port } = server.address();
-  try {
-    const { stdout, stderr } = await readAdminPageInChrome(port, tmpDir);
-    assert.doesNotMatch(stderr, /Uncaught[^\n]+/);
-    assert.match(stdout, /Escopo de Governança/);
-    assert.match(stdout, /Perfis RBAC/);
-    assert.match(stdout, /Mapa de Permissões RBAC/);
-    assert.match(stdout, /Editar: Vendedor Padrão/);
-    assert.match(stdout, /data-editor="edicao"[^>]*data-resultado="ok"/);
-    assert.match(stdout, /data-editor="leitura"[^>]*data-resultado="ok"/);
-    assert.match(stdout, /data-editor="protegido"/);
-  } finally {
-    server.closeAllConnections?.();
-    server.close();
-    fs.rmSync(tmpDir, { recursive: true, force: true });
-  }
+  assert.match(dom, /Escopo de Governança/);
+  assert.match(dom, /Perfis RBAC/);
+  assert.match(dom, /Mapa de Permissões RBAC/);
+  assert.match(dom, /Editar: Vendedor Padrão/);
+  assert.match(dom, /data-editor="edicao"[^>]*data-resultado="ok"/);
+  assert.match(dom, /data-editor="leitura"[^>]*data-resultado="ok"/);
+  assert.match(dom, /data-editor="protegido"/);
 });

@@ -1,4 +1,6 @@
+import { baixarCSV, encodeCsvCell, nomeArquivoComData } from "@/components/lib/exportacao-excel/csvCore";
 import React from "react";
+import { useExportRevision } from "@/components/lib/useExportRevision";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -44,13 +46,16 @@ export default function ExportMenu({
   onBeforeExport,
   onExport,
 }) {
-  const { hasPermission } = usePermissions();
+  const { hasPermission, isLoading: permissionsLoading, user } = usePermissions();
   const { empresaAtual, grupoAtual } = useContextoVisual();
   const empresaId = empresaAtual?.id || null;
   const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
   const contextoValido = Boolean(groupId || empresaId);
-  const allowed = hasPermission(module, section, "exportar") || hasPermission(module, null, "exportar");
+  const allowed = !permissionsLoading && (hasPermission(module, section, "exportar") === true
+    || hasPermission(module, null, "exportar") === true);
   const blocked = disabled || !allowed || !contextoValido;
+  const exportRevision = useExportRevision(JSON.stringify([empresaId, groupId, user?.id, module, section]), blocked);
+
   const safeData = Array.isArray(data) ? data : [];
   const resolvedColumns = Array.isArray(columns) && columns.length > 0
     ? columns
@@ -108,27 +113,23 @@ export default function ExportMenu({
   };
 
   const exportToExcel = async () => {
-    if (!(await ensureCanExport("CSV"))) return;
+    const revision = exportRevision.current;
+    if (!(await ensureCanExport("CSV")) || exportRevision.current !== revision) return;
     const csvContent = [
-      resolvedColumns.map((column) => sanitizeCell(column.header || column.accessor)).join(";"),
+      resolvedColumns.map((column) => encodeCsvCell(sanitizeCell(column.header || column.accessor))).join(";"),
       ...safeData.map((row) => resolvedColumns
-        .map((column) => JSON.stringify(sanitizeCell(row[column.accessor] ?? "")))
+        .map((column) => encodeCsvCell(typeof row[column.accessor] === "number" ? row[column.accessor] : sanitizeCell(row[column.accessor])))
         .join(";"))
     ].join("\n");
 
-    const blob = new Blob(["\uFEFF" + csvContent], { type: "text/csv;charset=utf-8;" });
-    const link = document.createElement("a");
-    const url = URL.createObjectURL(blob);
-    link.href = url;
-    link.download = `${fileName}_${new Date().toISOString().split("T")[0]}.csv`;
-    link.click();
-    URL.revokeObjectURL(url);
+    baixarCSV(nomeArquivoComData(fileName), csvContent);
     await audit({ acao: "Exportacao", descricao: `Exportar CSV (${section})`, formato: "CSV" });
-    if (typeof onExport === "function") await onExport({ formato: "CSV", quantidade: safeData.length });
+    if (exportRevision.current === revision && typeof onExport === "function") await onExport({ formato: "CSV", quantidade: safeData.length });
   };
 
   const exportToPDF = async () => {
-    if (!(await ensureCanExport("PDF"))) return;
+    const revision = exportRevision.current;
+    if (!(await ensureCanExport("PDF")) || exportRevision.current !== revision) return;
     const htmlTable = `
       <html>
         <head>
@@ -172,7 +173,7 @@ export default function ExportMenu({
     printWindow.document.close();
     printWindow.print();
     await audit({ acao: "Exportacao", descricao: `Exportar PDF (${section})`, formato: "PDF" });
-    if (typeof onExport === "function") await onExport({ formato: "PDF", quantidade: safeData.length });
+    if (exportRevision.current === revision && typeof onExport === "function") await onExport({ formato: "PDF", quantidade: safeData.length });
   };
 
   return (

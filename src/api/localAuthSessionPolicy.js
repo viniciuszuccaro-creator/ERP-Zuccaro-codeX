@@ -477,7 +477,7 @@ export function assertLocalSelfUpdateContext(patch, user, companies) {
   const groupId = normalizeIdentifier(Object.hasOwn(patch, 'grupo_atual_id') ? patch.grupo_atual_id : user?.grupo_atual_id ?? user?.grupo_padrao_id ?? user?.group_id);
   const scope = Object.hasOwn(patch, 'contexto_atual') ? patch.contexto_atual : user?.contexto_atual ?? 'empresa';
   if (!userTemAcessoGrupo(user, groupId) || !['grupo', 'empresa'].includes(scope)
-    || (scope === 'grupo' && Object.hasOwn(patch, 'contexto_atual') && user?.pode_operar_em_grupo === false)) {
+    || (scope === 'grupo' && user?.pode_operar_em_grupo === false)) {
     throw new Error('Grupo ou contexto não autorizado.');
   }
 

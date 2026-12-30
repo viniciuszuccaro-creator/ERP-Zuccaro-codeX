@@ -247,3 +247,16 @@ test('edição administrativa comum preserva identidade e permissões reservadas
   }, before);
   assert.deepEqual(initialRecord, { cargo: 'Compras' });
 });
+
+
+test('gravação local preserva nome do perfil ao receber uma atualização sem identificador', () => {
+  const deps = createDependencies({
+    getCurrentContext: () => ({ contexto: 'empresa', groupId: 'g1', empresaId: 'e1' }),
+  });
+  const saved = run('User', deps, { perfil_acesso_nome: 'Nome informado', cargo: 'Vendas' }, {
+    id: "user", group_id: "g1", empresa_id: "e1", perfil_acesso_id: "p1", perfil_acesso_nome: "Comercial",
+  });
+  assert.equal(saved.payload.perfil_acesso_nome, 'Comercial');
+  assert.equal(saved.payload.cargo, 'Vendas');
+  assert.equal(run('User', deps, { perfil_acesso_nome: 'Nome informado' }, { id: "user", group_id: "g1", empresa_id: "e1" }).payload.perfil_acesso_nome, null);
+});

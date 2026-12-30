@@ -1,4 +1,5 @@
-import React, { useState, useMemo } from "react";
+import { subscribeErpHttpContext } from "@/api/erpHttpSession";
+import React, { useState, useMemo, useLayoutEffect, useRef } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -38,7 +39,7 @@ import {
   toggleSecaoPermissoesState
 } from "@/components/sistema/central-perfis-acesso/rbacScopeUtils";
 
-export default function CentralPerfisAcesso({ perfis: perfisDoPainel = [], usuarios: usuariosDoPainel = [] } = {}) {
+export default function CentralPerfisAcesso({ perfis: perfisDoPainel = [], usuarios: usuariosDoPainel = [], scopeKey: scopeKeyDoPainel = "" } = {}) {
   const [perfilAberto, setPerfilAberto] = useState(null);
   const [usuarioAberto, setUsuarioAberto] = useState(null);
   const [busca, setBusca] = useState("");
@@ -51,7 +52,7 @@ export default function CentralPerfisAcesso({ perfis: perfisDoPainel = [], usuar
   const { hasPermission, isLoading: carregandoPermissoes, user } = usePermissions();
   const { scopeType: contexto, groupId: grupoAtivoId, empresaId: empresaAtivaId } = contextoCanonico;
   const empresasGrupoIds = normalizeEmpresaIds(empresasDoGrupo);
-  const scopeKey = JSON.stringify([user?.id, contexto, grupoAtivoId, empresaAtivaId]);
+  const scopeKey = scopeKeyDoPainel || JSON.stringify([user?.id, contexto, grupoAtivoId, empresaAtivaId]);
   const contextoValido = contextoVisualValido && !carregandoContexto && !carregandoPermissoes && Boolean(user?.id);
   const podeVer = contextoValido && hasPermission('Sistema', ['Controle de Acesso'], 'visualizar');
   const podeCriarPerfil = podeVer && hasPermission('Sistema', ['Controle de Acesso'], 'criar');
@@ -59,6 +60,16 @@ export default function CentralPerfisAcesso({ perfis: perfisDoPainel = [], usuar
   const podeExcluirPerfil = podeVer && hasPermission('Sistema', ['Controle de Acesso'], 'excluir');
   const perfis = podeVer ? perfisDoPainel : [];
   const usuarios = podeVer ? usuariosDoPainel : [];
+
+  const revisaoSessao = useRef(0);
+  useLayoutEffect(() => {
+    const invalidar = () => { revisaoSessao.current += 1; };
+    const unsubscribe = subscribeErpHttpContext(invalidar);
+    return () => {
+      invalidar();
+      unsubscribe();
+    };
+  }, [scopeKey, podeCriarPerfil, podeEditarPerfil, podeExcluirPerfil]);
 
   const auditarPerfil = async ({ acao, descricao, dadosNovos = {}, sucesso = true }) => {
     try {
@@ -80,6 +91,7 @@ export default function CentralPerfisAcesso({ perfis: perfisDoPainel = [], usuar
   };
 
   const salvarPerfilMutation = useMutation({
+    onMutate: () => revisaoSessao.current,
     mutationFn: async (/** @type {import('./central-perfis-acesso/rbacScopeUtils').PerfilFormInput} */ data) => {
       const perfilId = perfilAberto?.id;
       const criando = !perfilId || perfilAberto?.novo;
@@ -105,10 +117,12 @@ export default function CentralPerfisAcesso({ perfis: perfisDoPainel = [], usuar
 
       const payload = buildPerfilRbacPayload({ data, contexto, contextoValido, grupoAtivoId, empresaAtivaId, empresasGrupoIds });
 
+      const revisao = revisaoSessao.current;
       const resultado = criando
         ? await createInContext('PerfilAcesso', payload)
         : await updateInContext('PerfilAcesso', perfilId, payload);
 
+      if (revisaoSessao.current !== revisao) return resultado;
       await auditarPerfil({
         acao: criando ? 'Criacao' : 'Edicao',
         descricao: criando ? 'Perfil RBAC criado com escopo multiempresa.' : 'Perfil RBAC atualizado com escopo multiempresa.',
@@ -123,16 +137,25 @@ export default function CentralPerfisAcesso({ perfis: perfisDoPainel = [], usuar
 
       return resultado;
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['perfis-acesso', scopeKey] });
+    onSuccess: (_resultado, _variaveis, revisao) => {
+      const contextoAtual = revisao === revisaoSessao.current;
+      queryClient.invalidateQueries({
+        queryKey: ['perfis-acesso', scopeKey],
+        refetchType: contextoAtual ? 'active' : 'none',
+      });
+      if (!contextoAtual) return;
       const foiCriacao = perfilAberto?.novo;
       toast.success(foiCriacao ? "Perfil criado com sucesso!" : "Perfil atualizado com sucesso!");
-      setTimeout(() => { setPerfilAberto(null); resetForm(); }, 300);
+      setPerfilAberto(null);
+      resetForm();
     },
-    onError: (error) => toast.error("Erro ao salvar: " + error.message),
+    onError: (error, _variaveis, revisao) => {
+      if (revisao === revisaoSessao.current) toast.error("Erro ao salvar: " + error.message);
+    },
   });
 
   const excluirPerfilMutation = useMutation({
+    onMutate: () => revisaoSessao.current,
     mutationFn: async (id) => {
       const bloqueio = buildPerfilDeleteBlock({
         contexto,
@@ -151,7 +174,10 @@ export default function CentralPerfisAcesso({ perfis: perfisDoPainel = [], usuar
         throw new Error(bloqueio.mensagem);
       }
       const perfil = perfis.find((item) => item.id === id);
+      if (!perfil) throw new Error('O perfil não está disponível no contexto ativo.');
+      const revisao = revisaoSessao.current;
       const resultado = await deleteInContext('PerfilAcesso', id);
+      if (revisaoSessao.current !== revisao) return resultado;
       await auditarPerfil({
         acao: 'Exclusao',
         descricao: 'Perfil RBAC excluido apos validacao de escopo e permissao.',
@@ -163,11 +189,18 @@ export default function CentralPerfisAcesso({ perfis: perfisDoPainel = [], usuar
       });
       return resultado;
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['perfis-acesso', scopeKey] });
+    onSuccess: (_resultado, _variaveis, revisao) => {
+      const contextoAtual = revisao === revisaoSessao.current;
+      queryClient.invalidateQueries({
+        queryKey: ['perfis-acesso', scopeKey],
+        refetchType: contextoAtual ? 'active' : 'none',
+      });
+      if (!contextoAtual) return;
       toast.success("Perfil excluido!");
     },
-    onError: (error) => toast.error("Erro: " + error.message),
+    onError: (error, _variaveis, revisao) => {
+      if (revisao === revisaoSessao.current) toast.error("Erro: " + error.message);
+    },
   });
 
 

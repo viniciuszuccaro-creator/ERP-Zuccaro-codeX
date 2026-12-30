@@ -11,7 +11,7 @@ const utils='src/components/sistema/central-perfis-acesso/rbacScopeUtils.js';
 const central='src/components/sistema/CentralPerfisAcesso.jsx';
 for(const [file,hash] of [
   [utils,'a167d9fb89ecd5867d8a36f5499efbd46d97c96a2f63f1255ebabcc03eeef4c0'],
-  [central,'0ad76eeba940a6c4371357623449a32201eb618253c7df98a126c2ce1e7b4b48'],
+  [central,'20483f5555f6b30c5f0633eb255da1b13a91e1ee3b2f92cadf04f126754368d9'],
 ])test(`${file}: executable runtime matches the reviewed revision`,()=>{
   const emitted=ts.transpileModule(producerPresentationRemainder(file,fs.readFileSync(file,'utf8')),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext,jsx:ts.JsxEmit.React,removeComments:true}}).outputText;
   assert.equal(crypto.createHash('sha256').update(emitted).digest('hex'),hash);
@@ -73,7 +73,7 @@ test('profile card preserves default rendering, exact action counts and linked-u
 
 function deps(overrides={}){
   const writes=[],audits=[];
-  return {writes,audits,bindings:{perfilAberto:null,contexto:'empresa',contextoValido:true,podeCriarPerfil:true,podeEditarPerfil:true,
+  return {writes,audits,bindings:{revisaoSessao:{current:0},perfilAberto:null,contexto:'empresa',contextoValido:true,podeCriarPerfil:true,podeEditarPerfil:true,
     grupoAtivoId:'synthetic-group',empresaAtivaId:'synthetic-a',empresasGrupoIds:['synthetic-a'],
     buildPerfilSaveBlock,buildPerfilRbacPayload,countPermissoesTotal,
     auditarPerfil:async p=>audits.push(p),createInContext:async(...args)=>{writes.push(['create',...args]);return {id:'synthetic-profile'};},
@@ -111,7 +111,7 @@ test('profile center uses scoped parent lists and requires explicit read and edi
  assert.match(panel, /<CentralPerfisAcesso key=\{scopeKey\} perfis=\{perfis\} usuarios=\{usuariosNoEscopo\}/);
  assert.doesNotMatch(source, /\.entities\.(?:User|PerfilAcesso)\.list|\bisAdmin\(/);
  const start = source.indexOf('  const podeVer =');
- const end = source.indexOf('  const auditarPerfil', start);
+ const end = source.indexOf('  const revisaoSessao', start);
  assert.ok(start >= 0 && end > start);
  const build = new Function('contextoValido', 'hasPermission', 'perfisDoPainel', 'usuariosDoPainel',
   source.slice(start, end) + '\nreturn [podeEditarPerfil, perfis, usuarios];');
@@ -181,4 +181,37 @@ test('company context cannot change the global access type in the user editor', 
  assert.equal(await company({ nivel_acesso_contexto: 'empresa' }), 'empresa');
  assert.equal(await group({ nivel_acesso_contexto: 'grupo_empresa' }), 'grupo_empresa');
  assert.match(source, /contexto === "grupo" \? \{ acesso_grupo: acessoGrupo, propagacao_grupo_empresas:/);
+});
+
+test('profile center does not send an audit through a session that changed during the write', async () => {
+ const revisaoSessao = { current: 0 };
+ const { bindings, audits } = deps({
+  revisaoSessao,
+  createInContext: async () => {
+   revisaoSessao.current++;
+   return { id: 'perfil-salvo' };
+  },
+ });
+ assert.deepEqual(await bind(bindings)({ nome_perfil: 'Sintético' }), { id: 'perfil-salvo' });
+ assert.deepEqual(audits, []);
+});
+
+test('advanced user editor does not refresh or close the new session after an old write', () => {
+ const source = fs.readFileSync('src/components/sistema/GestaoUsuariosAvancada.jsx', 'utf8');
+ const start = source.indexOf('    onSuccess: (_result, _variables, revisao)');
+ const end = source.indexOf('    onError:', start);
+ assert.ok(start >= 0 && end > start);
+ const calls = [];
+ const success = new Function('queryClient', 'revisaoEdicao', 'toast', 'onSuccess', 'onClose',
+  'return ({' + source.slice(start, end) + '}).onSuccess;')(
+  { invalidateQueries: options => calls.push(options) }, { current: 1 },
+  { success: () => assert.fail('Notificação indevida') },
+  () => assert.fail('Callback de outra sessão'),
+  () => assert.fail('Fechamento indevido'),
+ );
+ success({}, {}, 0);
+ assert.deepEqual(calls, [
+  { queryKey: ['usuarios'], refetchType: 'none' },
+  { queryKey: ['perfil-acesso'], refetchType: 'none' },
+ ]);
 });
