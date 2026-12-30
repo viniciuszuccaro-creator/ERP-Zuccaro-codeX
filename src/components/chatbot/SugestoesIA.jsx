@@ -135,9 +135,9 @@ Também sugira 2 ações que o atendente deve considerar.`,
         return resultado;
       } catch (err) {
         if (signal?.aborted) return null;
-        console.warn('Erro ao gerar sugestões IA:', err);
-        // Retornar sugestões fallback
+        // A falha do provedor mantém disponíveis as respostas prontas.
         return {
+          respostasProntas: true,
           respostas_sugeridas: [
             { texto: 'Olá! Como posso ajudar você hoje?', tom: 'amigavel' },
             { texto: 'Entendo sua solicitação. Vou verificar isso para você.', tom: 'formal' },
@@ -204,6 +204,11 @@ Também sugira 2 ações que o atendente deve considerar.`,
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
+        {'respostasProntas' in sugestoes && sugestoes.respostasProntas && (
+          <p role="status" className="text-xs text-slate-700">
+            IA indisponível. As respostas abaixo são modelos prontos.
+          </p>
+        )}
         {/* Alerta se houver */}
         {sugestoes.alerta?.tem_alerta && (
           <motion.div
