@@ -31,7 +31,7 @@ export default function CentralIntegracoes() {
   const { empresaAtual, grupoAtual, filterInContext, createInContext, updateInContext } = useContextoVisual();
   const { user } = useUser();
   const { openWindow } = useWindow();
-  const { isAdmin, hasPermission } = usePermissions();
+  const { hasPermission } = usePermissions();
   const [salvandoKey, setSalvandoKey] = React.useState(null);
 
   const grupoAtivoId = grupoAtual?.id
@@ -52,9 +52,9 @@ export default function CentralIntegracoes() {
   const scopeLabel = empresaAtual?.id ? "empresa atual" : grupoAtivoId ? "grupo atual" : "contexto atual";
   const chaveIntegracoes = scopeId ? `integracoes_${scopeId}` : null;
   const contextoValido = Boolean(scopeId);
-  const podeVisualizarIntegracoes = isAdmin() || hasPermission("Sistema", "Integrações", "visualizar") || hasPermission("Sistema", "Integracoes", "visualizar");
-  const podeEditarIntegracoes = isAdmin() || hasPermission("Sistema", "Integrações", "editar") || hasPermission("Sistema", "Integracoes", "editar");
-  const podeCriarIntegracoes = isAdmin() || hasPermission("Sistema", "Integrações", "criar") || hasPermission("Sistema", "Integracoes", "criar");
+  const podeVisualizarIntegracoes = hasPermission("Sistema", "Integrações", "visualizar") || hasPermission("Sistema", "Integracoes", "visualizar");
+  const podeEditarIntegracoes = hasPermission("Sistema", "Integrações", "editar") || hasPermission("Sistema", "Integracoes", "editar");
+  const podeCriarIntegracoes = hasPermission("Sistema", "Integrações", "criar") || hasPermission("Sistema", "Integracoes", "criar");
 
   const auditarIntegracao = async ({ acao, descricao, integracao, sucesso = true, dadosNovos = null }) => {
     try {

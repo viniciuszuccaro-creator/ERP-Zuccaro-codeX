@@ -10,10 +10,10 @@ import SoDResults from "@/components/administracao-sistema/gestao-acessos/SoDRes
 import { toast } from "sonner";
 
 export default function SoDChecker() {
-  const { isAdmin, hasPermission } = usePermissions();
+  const { hasPermission } = usePermissions();
   const { user } = useUser();
   const { empresaAtual, grupoAtual, estaNoGrupo, empresasDoGrupo = [], createInContext, updateInContext } = useContextoVisual();
-  const podeExecutar = isAdmin() || hasPermission("Sistema", "Controle de Acesso", "editar");
+  const podeExecutar = hasPermission("Sistema", "Controle de Acesso", "editar");
   const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
   const empresaId = estaNoGrupo ? null : empresaAtual?.id || null;
   const empresasGrupoIds = (empresasDoGrupo.length ? empresasDoGrupo : grupoAtual?.empresas || [])

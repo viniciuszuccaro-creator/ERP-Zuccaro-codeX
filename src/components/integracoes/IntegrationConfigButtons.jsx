@@ -16,13 +16,13 @@ export default function IntegrationConfigButtons({ integracao, empresaId, groupI
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const { filterInContext, createInContext, updateInContext } = useContextoVisual();
-  const { isAdmin, hasPermission } = usePermissions();
+  const { hasPermission } = usePermissions();
   const scopeId = empresaId || groupId || null;
   const scope = empresaId ? { empresa_id: empresaId, group_id: groupId || null } : groupId ? { group_id: groupId } : {};
   const contextoValido = !!groupId;
-  const podeExecutar = isAdmin() || hasPermission('Sistema', 'Integracoes', 'executar') || hasPermission('Sistema', 'Integrações', 'executar');
-  const podeCriar = isAdmin() || hasPermission('Sistema', 'Integracoes', 'criar') || hasPermission('Sistema', 'Integrações', 'criar');
-  const podeEditar = isAdmin() || hasPermission('Sistema', 'Integracoes', 'editar') || hasPermission('Sistema', 'Integrações', 'editar');
+  const podeExecutar = hasPermission('Sistema', 'Integracoes', 'executar') || hasPermission('Sistema', 'Integrações', 'executar');
+  const podeCriar = hasPermission('Sistema', 'Integracoes', 'criar') || hasPermission('Sistema', 'Integrações', 'criar');
+  const podeEditar = hasPermission('Sistema', 'Integracoes', 'editar') || hasPermission('Sistema', 'Integrações', 'editar');
 
   const handleConfigurar = () => {
     if (!contextoValido || (!podeCriar && !podeEditar)) {

@@ -4,7 +4,6 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import usePermissions from "@/components/lib/usePermissions";
 import CentralPerfisAcesso from "@/components/sistema/CentralPerfisAcesso";
 import RelatorioPermissoes from "@/components/sistema/RelatorioPermissoes";
-import { base44 } from "@/api/base44Client";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
 import { useUser } from "@/components/lib/UserContext";
 import { useQuery } from "@tanstack/react-query";
@@ -15,29 +14,14 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 
 export default function GestaoAcessosIndex() {
-  const { hasPermission, isAdmin } = usePermissions();
-  const podeVer = isAdmin() || hasPermission('Sistema', ['Controle de Acesso'], 'visualizar');
-  const { filterInContext, createInContext, empresaAtual, grupoAtual, contexto, empresasDoGrupo = [] } = useContextoVisual();
+  const { hasPermission, isLoading: carregandoPermissoes } = usePermissions();
+  const podeVer = hasPermission('Sistema', ['Controle de Acesso'], 'visualizar');
+  const { filterInContext, createInContext, empresaAtual, contextoCanonico, contextoValido: contextoVisualValido, isLoading: carregandoContexto, empresasDoGrupo = [] } = useContextoVisual();
   const { user } = useUser();
   const [tab, setTab] = React.useState('perfis');
-  const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
-  const scopeKey = JSON.stringify([user?.id, contexto, groupId, empresaAtual?.id]);
-  const contextoValido = contexto === 'grupo' ? Boolean(groupId) : Boolean(groupId && empresaAtual?.id);
-  const registroNoEscopo = (registro) => {
-    const empresasVinculadas = normalizeEmpresaIds(registro.empresas_vinculadas || registro.empresas || registro.empresas_ids);
-    const registroGroupId = registro.group_id || registro.grupo_id || registro.groupId || registro.grupoId;
-    const registroEmpresaId = registro.empresa_id || registro.empresaId || registro.empresa_atual_id;
-    const temMarcadorEscopo = Boolean(registroGroupId || registroEmpresaId || empresasVinculadas.length);
-
-    if (!temMarcadorEscopo) return false;
-    if (contexto === 'grupo') {
-      const empresasIds = empresasDoGrupo.map((e) => e.id);
-      return registroGroupId === groupId || empresasVinculadas.some((id) => empresasIds.includes(id));
-    }
-    return registroGroupId === groupId
-      || registroEmpresaId === empresaAtual?.id
-      || empresasVinculadas.includes(empresaAtual?.id);
-  };
+  const { groupId, empresaId, scopeType: contexto } = contextoCanonico;
+  const scopeKey = JSON.stringify([user?.id, contexto, groupId, empresaId]);
+  const contextoValido = contextoVisualValido && !carregandoContexto && Boolean(user?.id);
 
   const getDadosContexto = () => ({
     contexto: contexto || 'sem-contexto',
@@ -75,14 +59,14 @@ export default function GestaoAcessosIndex() {
   };
 
   React.useEffect(() => {
-    if (podeVer) return;
+    if (carregandoPermissoes || !contextoValido || podeVer) return;
     void auditarGestaoAcessos({
       acao: 'Bloqueio por permissão',
       descricao: 'Tentativa de acessar Gestao de Acessos sem permissão de visualizacao.',
       dadosNovos: { motivo: 'permissao_negada' },
       sucesso: false,
     });
-  }, [podeVer, groupId, empresaAtual?.id]);
+  }, [carregandoPermissoes, contextoValido, podeVer, groupId, empresaAtual?.id]);
 
   const handleTabChange = (next) => {
     setTab(next);
@@ -102,30 +86,13 @@ export default function GestaoAcessosIndex() {
   // Hooks SEMPRE antes de qualquer return condicional
   const { data: perfis = [] } = useQuery({
     queryKey: ['perfis-acesso', scopeKey],
-    queryFn: async () => {
-      const scoped = await filterInContext('PerfilAcesso', {}, '-updated_date', 500);
-      if (scoped.length) return scoped;
-      const rows = await base44.entities.PerfilAcesso.list('-updated_date', 500);
-      const filtrados = rows.filter(registroNoEscopo);
-      void auditarGestaoAcessos({
-        acao: 'Fallback consulta perfis RBAC',
-        descricao: 'Consulta de perfis usou fallback direto e filtragem de escopo no cliente.',
-        dadosNovos: {
-          total_bruto: rows.length,
-          total_no_escopo: filtrados.length,
-          motivo: 'filterInContext_sem_resultado',
-        },
-        sucesso: true,
-        tipo: 'seguranca',
-      });
-      return filtrados;
-    },
+    queryFn: () => filterInContext('PerfilAcesso', {}, '-updated_date', 500),
     enabled: podeVer && contextoValido,
   });
   const { data: usuarios = [] } = useQuery({
     queryKey: ['usuarios', scopeKey],
     queryFn: async () => {
-      const rows = await base44.entities.User.list();
+      const rows = await filterInContext('User', {}, 'full_name', 500);
       const empresasGrupoIds = empresasDoGrupo.map((empresa) => empresa.id);
       let usuariosSemMarcadorEscopo = 0;
       const filtrados = rows.filter((u) => {
@@ -167,6 +134,8 @@ export default function GestaoAcessosIndex() {
     queryFn: () => filterInContext('Empresa', {}, 'nome_fantasia', 500),
     enabled: podeVer && contextoValido,
   });
+
+  if (carregandoContexto || carregandoPermissoes) return <p role="status">Carregando contexto de acesso…</p>;
 
   if (!podeVer) {
     return (

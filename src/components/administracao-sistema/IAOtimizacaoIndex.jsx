@@ -28,7 +28,7 @@ const IA_CONFIGS_PADRAO = [
 export default function IAOtimizacaoIndex({ initialTab }) {
   const { empresaAtual, grupoAtual, filterInContext, createInContext } = useContextoVisual();
   const { user } = useUser();
-  const { isAdmin, hasPermission } = usePermissions();
+  const { hasPermission } = usePermissions();
   const [tab, setTab] = React.useState(initialTab || 'ia');
 
   const eId = empresaAtual?.id;
@@ -38,8 +38,8 @@ export default function IAOtimizacaoIndex({ initialTab }) {
 
   const iaQueryKey = ['config-ia-toggles', eId ?? 'sem', gId ?? 'sem'];
   const contextoValido = !!(eId || gId);
-  const podeEditarIA = isAdmin() || hasPermission("Sistema", "IA", "editar") || hasPermission("Sistema", "IA e Otimização", "editar") || hasPermission("Sistema", "IA e Otimizacao", "editar");
-  const podeCriarIA = isAdmin() || hasPermission("Sistema", "IA", "criar") || hasPermission("Sistema", "IA e Otimização", "criar") || hasPermission("Sistema", "IA e Otimizacao", "criar");
+  const podeEditarIA = hasPermission("Sistema", "IA", "editar") || hasPermission("Sistema", "IA e Otimização", "editar") || hasPermission("Sistema", "IA e Otimizacao", "editar");
+  const podeCriarIA = hasPermission("Sistema", "IA", "criar") || hasPermission("Sistema", "IA e Otimização", "criar") || hasPermission("Sistema", "IA e Otimizacao", "criar");
 
   const { data: configsToggle = [], isFetching: isFetchingToggle } = useQuery({
     queryKey: iaQueryKey,
