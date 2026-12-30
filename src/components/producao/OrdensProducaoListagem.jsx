@@ -70,10 +70,10 @@ export default function OrdensProducaoListagem() {
       <div className="flex gap-3 flex-wrap">
         <div className="relative flex-1 min-w-40">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-          <Input className="pl-9" placeholder="Buscar OP..." value={search} onChange={e => setSearch(e.target.value)} />
+          <Input className="pl-9" aria-label="Buscar ordem de produção" placeholder="Buscar OP…" value={search} onChange={e => setSearch(e.target.value)} />
         </div>
         <Select value={filtroStatus || undefined} onValueChange={setFiltroStatus}>
-          <SelectTrigger className="w-44"><SelectValue /></SelectTrigger>
+          <SelectTrigger aria-label="Filtrar ordens por status" className="w-44"><SelectValue /></SelectTrigger>
           <SelectContent>
             <SelectItem value="todos">Todos status</SelectItem>
             {Object.keys(STATUS_COLORS).map(s => <SelectItem key={s} value={s}>{s}</SelectItem>)}
@@ -83,7 +83,7 @@ export default function OrdensProducaoListagem() {
 
       <Card className="flex-1 overflow-auto">
         <CardContent className="p-0">
-          <Table>
+          <Table aria-label="Ordens de produção">
             <TableHeader>
               <TableRow>
                 <TableHead>Nº OP</TableHead>
@@ -110,11 +110,11 @@ export default function OrdensProducaoListagem() {
                   </TableCell>
                   <TableCell>
                     <div className="flex gap-1">
-                      <Button variant="ghost" size="icon" onClick={() => openWindow(FormularioOrdemProducao, { op, windowMode: true, onSuccess: () => qc.invalidateQueries({ queryKey: ['ops-listagem'] }) }, { title: `Editar OP: ${op.numero_op || ''}`, width: 1200, height: 750 })}>
+                      <Button variant="ghost" size="icon" aria-label="Editar ordem de produção" onClick={() => openWindow(FormularioOrdemProducao, { op, windowMode: true, onSuccess: () => qc.invalidateQueries({ queryKey: ['ops-listagem'] }) }, { title: `Editar OP: ${op.numero_op || ''}`, width: 1200, height: 750 })}>
                         <Edit className="w-4 h-4" />
                       </Button>
                       {podeExcluir && (
-                        <Button variant="ghost" size="icon" className="text-red-600" onClick={() => setItemParaExcluir(op)}>
+                        <Button variant="ghost" size="icon" aria-label="Excluir ordem de produção" className="text-red-600" onClick={() => setItemParaExcluir(op)}>
                           <Trash2 className="w-4 h-4" />
                         </Button>
                       )}
@@ -127,7 +127,7 @@ export default function OrdensProducaoListagem() {
           {!isLoading && filtered.length === 0 && (
             <div className="text-center py-16 text-slate-400">
               <Factory className="w-12 h-12 mx-auto mb-3 opacity-30" />
-              <p>Nenhuma ordem de produção encontrada</p>
+              <p role="status">Nenhuma ordem de produção encontrada</p>
             </div>
           )}
         </CardContent>

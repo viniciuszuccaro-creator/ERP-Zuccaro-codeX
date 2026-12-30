@@ -134,8 +134,7 @@ export const buildPerfilFormSubmitPayload = ({ formPerfil = {}, grupoAtivoId, em
 });
 
 export const togglePermissaoState = ({ permissoes = {}, modulo, secao, acao }) => {
-  const novasPerms = { ...permissoes };
-  if (!novasPerms[modulo]) novasPerms[modulo] = {};
+  const novasPerms = { ...permissoes, [modulo]: { ...permissoes?.[modulo] } };
   if (!novasPerms[modulo][secao]) novasPerms[modulo][secao] = [];
 
   const marcada = novasPerms[modulo][secao].includes(acao);
@@ -147,8 +146,7 @@ export const togglePermissaoState = ({ permissoes = {}, modulo, secao, acao }) =
 };
 
 export const toggleSecaoPermissoesState = ({ permissoes = {}, modulo, secao, acoes = [] }) => {
-  const novasPerms = { ...permissoes };
-  if (!novasPerms[modulo]) novasPerms[modulo] = {};
+  const novasPerms = { ...permissoes, [modulo]: { ...permissoes?.[modulo] } };
 
   const todasAcoes = acoes.map((item) => item.id);
   const temTodas = todasAcoes.every((acao) => novasPerms[modulo][secao]?.includes(acao));
@@ -174,7 +172,7 @@ export const toggleModuloPermissoesState = ({ permissoes = {}, modulo, estrutura
 export const toggleGlobalPermissoesState = ({ permissoes = {}, estruturaSistema = {}, acoes = [] }) => {
   const todasAcoes = acoes.map((item) => item.id);
   const algumVazio = Object.keys(estruturaSistema).some((modulo) => Object.keys(estruturaSistema[modulo].secoes)
-    .some((secao) => !permissoes?.[modulo]?.[secao] || permissoes[modulo][secao].length < todasAcoes.length));
+    .some((secao) => !todasAcoes.every((acao) => permissoes?.[modulo]?.[secao]?.includes(acao))));
   const novasPerms = {};
 
   Object.keys(estruturaSistema).forEach((modulo) => {

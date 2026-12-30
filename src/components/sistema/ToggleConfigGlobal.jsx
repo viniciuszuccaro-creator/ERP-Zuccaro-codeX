@@ -74,6 +74,7 @@ export default function ToggleConfigGlobal({
       <div className="flex items-center gap-2">
         {(isSaving || isFetching) && <Loader2 className="w-3 h-3 animate-spin text-slate-400" />}
         <Switch
+          aria-label={label}
           checked={checked}
           onCheckedChange={() => onToggle && onToggle(chaveFinal, categoria, !checked)}
           disabled={disabled || isSaving}

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useId, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -9,6 +9,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Shield, CheckCircle, RefreshCw, CheckSquare, Info } from "lucide-react";
 import { ACOES, ESTRUTURA_SISTEMA, NIVEIS_PERFIL } from "./permissionsConfig";
+import {
+  togglePermissaoState,
+  toggleSecaoPermissoesState,
+  toggleModuloPermissoesState,
+  toggleGlobalPermissoesState,
+} from "@/components/sistema/central-perfis-acesso/rbacScopeUtils";
 import PermissoesAccordion from "./PermissoesAccordion";
 import { toast } from "sonner";
 
@@ -21,6 +27,7 @@ export default function PerfilFormModal({
   isSaving = false,
   canManage = true,
 }) {
+  const fieldPrefix = useId();
   const [modulosExpandidos, setModulosExpandidos] = useState([]);
 
   const contarPermissoesTotal = () =>
@@ -34,17 +41,10 @@ export default function PerfilFormModal({
       toast.error("Sem permissão para alterar permissões deste perfil.");
       return;
     }
-    setFormPerfil((prev) => {
-      const novasPerms = { ...prev.permissoes };
-      if (!novasPerms[modulo]) novasPerms[modulo] = {};
-      if (!novasPerms[modulo][secao]) novasPerms[modulo][secao] = [];
-      const idx = novasPerms[modulo][secao].indexOf(acao);
-      novasPerms[modulo][secao] =
-        idx > -1
-          ? novasPerms[modulo][secao].filter((a) => a !== acao)
-          : [...novasPerms[modulo][secao], acao];
-      return { ...prev, permissoes: novasPerms };
-    });
+    setFormPerfil((prev) => ({
+      ...prev,
+      permissoes: togglePermissaoState({ permissoes: prev.permissoes, modulo, secao, acao }),
+    }));
   };
 
   const toggleSecao = (modulo, secao) => {
@@ -52,16 +52,10 @@ export default function PerfilFormModal({
       toast.error("Sem permissão para alterar permissões deste perfil.");
       return;
     }
-    setFormPerfil((prev) => {
-      const novasPerms = { ...prev.permissoes };
-      if (!novasPerms[modulo]) novasPerms[modulo] = {};
-      const todasAcoes = ACOES.map((a) => a.id);
-      const temTodas = todasAcoes.every((a) =>
-        novasPerms[modulo][secao]?.includes(a)
-      );
-      novasPerms[modulo][secao] = temTodas ? [] : [...todasAcoes];
-      return { ...prev, permissoes: novasPerms };
-    });
+    setFormPerfil((prev) => ({
+      ...prev,
+      permissoes: toggleSecaoPermissoesState({ permissoes: prev.permissoes, modulo, secao, acoes: ACOES }),
+    }));
   };
 
   const toggleModulo = (modulo) => {
@@ -69,19 +63,10 @@ export default function PerfilFormModal({
       toast.error("Sem permissão para alterar permissões deste perfil.");
       return;
     }
-    setFormPerfil((prev) => {
-      const novasPerms = { ...prev.permissoes };
-      const todasAcoes = ACOES.map((a) => a.id);
-      const secoes = Object.keys(ESTRUTURA_SISTEMA[modulo].secoes);
-      const tudoMarcado = secoes.every((s) =>
-        todasAcoes.every((a) => novasPerms[modulo]?.[s]?.includes(a))
-      );
-      novasPerms[modulo] = {};
-      secoes.forEach((s) => {
-        novasPerms[modulo][s] = tudoMarcado ? [] : [...todasAcoes];
-      });
-      return { ...prev, permissoes: novasPerms };
-    });
+    setFormPerfil((prev) => ({
+      ...prev,
+      permissoes: toggleModuloPermissoesState({ permissoes: prev.permissoes, modulo, estruturaSistema: ESTRUTURA_SISTEMA, acoes: ACOES }),
+    }));
   };
 
   const selecionarTudoGlobal = () => {
@@ -89,28 +74,19 @@ export default function PerfilFormModal({
       toast.error("Sem permissão para alterar permissões deste perfil.");
       return;
     }
-    setFormPerfil((prev) => {
-      const todasAcoes = ACOES.map((a) => a.id);
-      const algumVazio = Object.keys(ESTRUTURA_SISTEMA).some((m) =>
-        Object.keys(ESTRUTURA_SISTEMA[m].secoes).some(
-          (s) =>
-            !prev.permissoes?.[m]?.[s] ||
-            prev.permissoes[m][s].length < todasAcoes.length
-        )
-      );
-      const novasPerms = {};
-      Object.keys(ESTRUTURA_SISTEMA).forEach((m) => {
-        novasPerms[m] = {};
-        Object.keys(ESTRUTURA_SISTEMA[m].secoes).forEach((s) => {
-          novasPerms[m][s] = algumVazio ? [...todasAcoes] : [];
-        });
-      });
-      return { ...prev, permissoes: novasPerms };
-    });
+    setFormPerfil((prev) => ({
+      ...prev,
+      permissoes: toggleGlobalPermissoesState({ permissoes: prev.permissoes, estruturaSistema: ESTRUTURA_SISTEMA, acoes: ACOES }),
+    }));
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    if (isSaving) return;
+    if (!canManage) {
+      toast.error("Sem permissão para salvar este perfil.");
+      return;
+    }
     if (!formPerfil.nome_perfil) {
       toast.error("Nome é obrigatório");
       return;
@@ -149,8 +125,8 @@ export default function PerfilFormModal({
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             <div>
-              <Label className="text-xs">Nome *</Label>
-              <Input
+              <Label className="text-xs" htmlFor={`${fieldPrefix}-nome`}>Nome *</Label>
+              <Input id={`${fieldPrefix}-nome`}
                 value={formPerfil.nome_perfil}
                 onChange={(e) =>
                   setFormPerfil({ ...formPerfil, nome_perfil: e.target.value })
@@ -162,14 +138,14 @@ export default function PerfilFormModal({
               />
             </div>
             <div>
-              <Label className="text-xs">Nível</Label>
+              <Label className="text-xs" htmlFor={`${fieldPrefix}-nivel`}>Nível</Label>
               <Select
                 value={formPerfil.nivel_perfil}
                 onValueChange={(v) =>
                   setFormPerfil({ ...formPerfil, nivel_perfil: v })
                 }
               >
-                <SelectTrigger className="mt-1" disabled={!canManage}>
+                <SelectTrigger id={`${fieldPrefix}-nivel`} className="mt-1" disabled={!canManage}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -182,9 +158,11 @@ export default function PerfilFormModal({
               </Select>
             </div>
             <div>
-              <Label className="text-xs">Status</Label>
+              <Label className="text-xs" htmlFor={`${fieldPrefix}-ativo`}>Status</Label>
               <div className="flex items-center gap-2 mt-2">
                 <Switch
+                  id={`${fieldPrefix}-ativo`}
+                  aria-label="Perfil ativo"
                   checked={formPerfil.ativo}
                   disabled={!canManage}
                   onCheckedChange={(v) =>
@@ -199,8 +177,8 @@ export default function PerfilFormModal({
           </div>
 
           <div>
-            <Label className="text-xs">Descrição</Label>
-            <Textarea
+            <Label className="text-xs" htmlFor={`${fieldPrefix}-descricao`}>Descrição</Label>
+            <Textarea id={`${fieldPrefix}-descricao`}
               value={formPerfil.descricao}
               onChange={(e) =>
                 setFormPerfil({ ...formPerfil, descricao: e.target.value })

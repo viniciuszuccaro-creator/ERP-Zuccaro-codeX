@@ -1,3 +1,4 @@
+import { useId } from "react";
 import { CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -9,6 +10,7 @@ import { Filter, BarChart3, Table as TableIcon } from 'lucide-react';
 export default function RelatorioConfigPanel({
   config, setConfig, entidadeAtual, entidadesDisponiveis = [], onGerar,
 }) {
+  const fieldPrefix = useId();
   const visOptions = [
     { v: 'tabela', l: 'Tabela', icon: TableIcon },
     { v: 'grafico_barras', l: 'Gráfico de Barras', icon: BarChart3 },
@@ -20,9 +22,9 @@ export default function RelatorioConfigPanel({
     <CardContent className="space-y-4">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         <div>
-          <Label>Entidade</Label>
+          <Label htmlFor={`${fieldPrefix}-entidade`}>Entidade</Label>
           <Select value={config.entidade || undefined} onValueChange={(v) => setConfig({ ...config, entidade: v, campos: [], filtros: {} })}>
-            <SelectTrigger><SelectValue placeholder="Selecione..." /></SelectTrigger>
+            <SelectTrigger id={`${fieldPrefix}-entidade`}><SelectValue placeholder="Selecione…" /></SelectTrigger>
             <SelectContent>
               {entidadesDisponiveis.map(ent => <SelectItem key={ent.value} value={ent.value}>{ent.label}</SelectItem>)}
             </SelectContent>
@@ -30,9 +32,9 @@ export default function RelatorioConfigPanel({
         </div>
 
         <div>
-          <Label>Tipo de Visualização</Label>
+          <Label htmlFor={`${fieldPrefix}-tipo-de-visualizacao`}>Tipo de Visualização</Label>
           <Select value={config.tipo_visualizacao || undefined} onValueChange={(v) => setConfig({ ...config, tipo_visualizacao: v })}>
-            <SelectTrigger><SelectValue placeholder="Selecione..." /></SelectTrigger>
+            <SelectTrigger id={`${fieldPrefix}-tipo-de-visualizacao`}><SelectValue placeholder="Selecione…" /></SelectTrigger>
             <SelectContent>
               {visOptions.map(o => {
                 const Icon = o.icon;
@@ -44,9 +46,9 @@ export default function RelatorioConfigPanel({
 
         {config.tipo_visualizacao !== 'tabela' && (
           <div>
-            <Label>Agrupar por</Label>
+            <Label htmlFor={`${fieldPrefix}-agrupar-por`}>Agrupar por</Label>
             <Select value={config.agrupamento || undefined} onValueChange={(v) => setConfig({ ...config, agrupamento: v })}>
-              <SelectTrigger><SelectValue placeholder="Selecione..." /></SelectTrigger>
+              <SelectTrigger id={`${fieldPrefix}-agrupar-por`}><SelectValue placeholder="Selecione…" /></SelectTrigger>
               <SelectContent>
                 {entidadeAtual?.campos.map(campo => <SelectItem key={campo} value={campo}>{campo.replace(/_/g, ' ')}</SelectItem>)}
               </SelectContent>
@@ -55,13 +57,13 @@ export default function RelatorioConfigPanel({
         )}
 
         <div>
-          <Label>Data Início</Label>
-          <Input type="date" value={config.data_inicio} onChange={(e) => setConfig({ ...config, data_inicio: e.target.value })} />
+          <Label htmlFor={`${fieldPrefix}-data-inicio`}>Data Início</Label>
+          <Input id={`${fieldPrefix}-data-inicio`} type="date" value={config.data_inicio} onChange={(e) => setConfig({ ...config, data_inicio: e.target.value })} />
         </div>
 
         <div>
-          <Label>Data Fim</Label>
-          <Input type="date" value={config.data_fim} onChange={(e) => setConfig({ ...config, data_fim: e.target.value })} />
+          <Label htmlFor={`${fieldPrefix}-data-fim`}>Data Fim</Label>
+          <Input id={`${fieldPrefix}-data-fim`} type="date" value={config.data_fim} onChange={(e) => setConfig({ ...config, data_fim: e.target.value })} />
         </div>
       </div>
 
@@ -70,15 +72,15 @@ export default function RelatorioConfigPanel({
           <Label className="mb-3 block">Campos para Exibir</Label>
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3">
             {entidadeAtual?.campos.map(campo => (
-              <div key={campo} className="flex items-center gap-2">
-                <Checkbox checked={config.campos.includes(campo)} onCheckedChange={() => {
+              <label key={campo} className="flex cursor-pointer items-center gap-2">
+                <Checkbox aria-label={campo.replace(/_/g, ' ')} checked={config.campos.includes(campo)} onCheckedChange={() => {
                   setConfig(prev => ({
                     ...prev,
                     campos: prev.campos.includes(campo) ? prev.campos.filter(c => c !== campo) : [...prev.campos, campo],
                   }));
                 }} />
-                <Label className="capitalize cursor-pointer">{campo.replace(/_/g, ' ')}</Label>
-              </div>
+                <span className="capitalize">{campo.replace(/_/g, ' ')}</span>
+              </label>
             ))}
           </div>
         </div>

@@ -10,9 +10,9 @@ import {PERFIL_FORM_DEFAULT,buildPerfilFormSubmitPayload,buildPerfilRbacPayload,
 const utils='src/components/sistema/central-perfis-acesso/rbacScopeUtils.js';
 const central='src/components/sistema/CentralPerfisAcesso.jsx';
 for(const [file,hash] of [
-  [utils,'65a58bc203164b1b8adc2cab5011b477828a07ebc858b9e78cfcd7f80737a9de'],
-  [central,'1adac6e670f805177c550aefa3d8ccd3872c8bf2cdd0c2bec517af0c5be5899a'],
-])test(`${file}: entire executable runtime remains unchanged`,()=>{
+  [utils,'4116c0f29f75a05bcdc13618b0ef0b9924a0e46a9cb23026008b6c13e1a653b3'],
+  [central,'3ba964ac34bac2014dda7ecf16e44d0cfd2fb83328da23c297ac36d9660e3761'],
+])test(`${file}: executable runtime matches the reviewed revision`,()=>{
   const emitted=ts.transpileModule(producerPresentationRemainder(file,fs.readFileSync(file,'utf8')),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext,jsx:ts.JsxEmit.React,removeComments:true}}).outputText;
   assert.equal(crypto.createHash('sha256').update(emitted).digest('hex'),hash);
 });

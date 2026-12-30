@@ -54,3 +54,58 @@ test('P0.2 RBAC residual: admin bypass e fail-open removidos', async () => {
   assert.doesNotMatch(local, /modulo-fallback/);
   assert.match(button, /__groupId/);
 });
+
+test('company permission consumer rejects stale rows and chooses the most restrictive exact rule', async () => {
+  const source = await readFile(new URL('../src/components/lib/usePermissoesEmpresa.jsx', import.meta.url), 'utf8');
+  const constants = source.slice(source.indexOf('const NIVEIS_ACESSO'), source.indexOf('/**'));
+  const hook = source.slice(source.indexOf('export function usePermissoesEmpresa'), source.indexOf('/**\n * Componente para proteger'));
+  const build = new Function('useUser', 'useContextoVisual', 'useQuery', constants + hook.replace('export function', 'function') + '\nreturn usePermissoesEmpresa();');
+  const valid = { usuario_id: 'usuario-a', empresa_id: 'empresa-a', group_id: 'grupo', ativo: true };
+  const rules = [
+    { ...valid, modulo: 'Comercial', nivel_acesso: 'Aprovar' },
+    { ...valid, modulo: 'Comercial', nivel_acesso: 'Visualizar' },
+    { ...valid, modulo: 'Financeiro', submodulo: 'Receber', nivel_acesso: 'Aprovar' },
+    { ...valid, empresa_id: 'empresa-b', modulo: 'Cadastros', nivel_acesso: 'Aprovar' },
+    { ...valid, usuario_id: 'usuario-b', modulo: 'Cadastros', nivel_acesso: 'Aprovar' },
+  ];
+  const context = {
+    contextoCanonico: { scopeType: 'empresa', empresaId: 'empresa-a', groupId: 'grupo' },
+    contextoValido: true,
+    isLoading: false,
+  };
+  const user = () => ({ user: { id: 'usuario-a', role: 'admin' } });
+  for (const data of [rules, [...rules].reverse()]) {
+    const permissions = build(user, () => context, ({ queryKey, enabled }) => {
+      assert.deepEqual(queryKey, ['permissoes-empresa', 'usuario-a', 'empresa-a', 'grupo']);
+      assert.equal(enabled, true);
+      return { data, isSuccess: true };
+    });
+    assert.equal(permissions.obterNivelAcesso('Comercial'), 'Visualizar');
+    assert.equal(permissions.podeVisualizar('Comercial'), true);
+    assert.equal(permissions.podeEditar('Comercial'), false);
+    assert.equal(permissions.podeAprovar('Financeiro'), false);
+    assert.equal(permissions.podeAprovar('Financeiro', 'Receber'), true);
+    assert.equal(permissions.podeVisualizar('Cadastros'), false);
+  }
+
+  const switching = build(user, () => ({ ...context, isLoading: true }), ({ enabled }) => {
+    assert.equal(enabled, false);
+    return { data: rules, isSuccess: true };
+  });
+  assert.equal(switching.isLoading, true);
+  assert.equal(switching.podeVisualizar('Comercial'), false);
+});
+
+test('protected button closes on permission errors and only accepts explicit approval', async () => {
+  const source = await readFile(new URL('../src/components/ui/button.jsx', import.meta.url), 'utf8');
+  const start = source.indexOf('  let isAllowed =');
+  const end = source.indexOf('  const passProps =', start);
+  assert.ok(start >= 0 && end > start);
+  const check = new Function('perm', 'hasPermissionKey', source.slice(start, end) + '\nreturn isAllowed;');
+
+  assert.equal(check('Sistema.Controle de Acesso.editar', () => true), true);
+  assert.equal(check('Sistema.Controle de Acesso.editar', () => false), false);
+  assert.equal(check('Sistema.Controle de Acesso.editar', () => undefined), false);
+  assert.equal(check('Sistema.Controle de Acesso.editar', () => { throw Error('Permissões indisponíveis'); }), false);
+  assert.equal(check(undefined, () => { throw Error('O botão comum não consulta permissões'); }), true);
+});

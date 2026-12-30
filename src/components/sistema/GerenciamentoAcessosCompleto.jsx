@@ -1,4 +1,6 @@
-import React, { useState, useMemo, useEffect } from "react";
+import { z } from "zod";
+import { buildPerfilDeleteBlock, buildPerfilSaveBlock, normalizeEmpresaIds, toggleGlobalPermissoesState, togglePermissaoState } from "./central-perfis-acesso/rbacScopeUtils";
+import React, { useState, useMemo, useEffect, useLayoutEffect, useRef } from "react";
 import { base44 } from "@/api/base44Client";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -316,34 +318,95 @@ const NIVEIS_PERFIL = [
   { id: "Personalizado", nome: "Personalizado", descricao: "Permissões customizadas" }
 ];
 
+const analiseAcessosSchema = z.object({
+  score_seguranca: z.number().finite().min(0).max(100),
+  nivel_risco: z.enum(["Baixo", "Médio", "Alto", "Crítico"]),
+  resumo: z.string().trim().min(1),
+  alertas: z.array(z.string()).optional(),
+  recomendacoes: z.array(z.object({
+    titulo: z.string(),
+    descricao: z.string(),
+    prioridade: z.enum(["Alta", "Média", "Baixa"]),
+    acao: z.string().optional(),
+  })).optional(),
+});
+
 export default function GerenciamentoAcessosCompleto() {
   const [activeTab, setActiveTab] = useState("dashboard");
-  const [perfilDialogOpen, setPerfilDialogOpen] = useState(false);
+  const [perfilDialogContext, setPerfilDialogContext] = useState(null);
   const [editingPerfil, setEditingPerfil] = useState(null);
-  const [permissaoDialogOpen, setPermissaoDialogOpen] = useState(false);
+  const [permissaoDialogContext, setPermissaoDialogContext] = useState(null);
   const [busca, setBusca] = useState("");
   const [filtroNivel, setFiltroNivel] = useState("todos");
   const [moduloExpandido, setModuloExpandido] = useState([]);
   const [usuarioSelecionado, setUsuarioSelecionado] = useState(null);
   const [analisandoIA, setAnalisandoIA] = useState(false);
   const [recomendacoesIA, setRecomendacoesIA] = useState(null);
-  const [permissoesGranularesOpen, setPermissoesGranularesOpen] = useState(false);
+  const analiseIAAtiva = useRef(null);
+  const concessaoContextoAtual = useRef(null);
+  const concessaoSalvando = useRef(false);
+  const [permissoesGranularesContext, setPermissoesGranularesContext] = useState(null);
   const [perfilParaGranular, setPerfilParaGranular] = useState(null);
-  const [gestaoUsuarioOpen, setGestaoUsuarioOpen] = useState(false);
-  const [clonarPerfilOpen, setClonarPerfilOpen] = useState(false);
+  const [gestaoUsuarioContext, setGestaoUsuarioContext] = useState(null);
+  const [clonarPerfilContext, setClonarPerfilContext] = useState(null);
   const [perfilParaClonar, setPerfilParaClonar] = useState(null);
-  const [historicoOpen, setHistoricoOpen] = useState(false);
+  const [historicoContext, setHistoricoContext] = useState(null);
   const [perfilHistorico, setPerfilHistorico] = useState(null);
 
   const queryClient = useQueryClient();
   const { contexto, empresaAtual, grupoAtual, empresasDoGrupo = [], estaNoGrupo, filterInContext, createInContext, updateInContext, deleteInContext } = useContextoVisual();
   const { hasPermission, isAdmin, user } = usePermissions();
-  const grupoAtivoId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || (() => {
-    try { return localStorage.getItem('group_atual_id'); } catch { return null; }
-  })();
-  const empresaAtivaId = contexto === 'grupo' ? null : empresaAtual?.id;
-  const scopeKey = empresaAtivaId || grupoAtivoId || 'sem-contexto';
-  const contextoValido = scopeKey !== 'sem-contexto';
+  const podeCriarPerfil = isAdmin() || hasPermission('Sistema', ['Controle de Acesso'], 'criar');
+  const podeEditarPerfil = isAdmin() || hasPermission('Sistema', ['Controle de Acesso'], 'editar');
+  const podeExcluirPerfil = isAdmin() || hasPermission('Sistema', ['Controle de Acesso'], 'excluir');
+
+  const empresaAtivaId = contexto === 'empresa' ? empresaAtual?.id : null;
+  const grupoAtivoId = contexto === 'grupo'
+    ? grupoAtual?.id
+    : (empresaAtual?.group_id || empresaAtual?.grupo_id || grupoAtual?.id);
+  const contextoValido = Boolean(user?.id && grupoAtivoId
+    && (contexto === 'grupo' || (contexto === 'empresa' && empresaAtivaId)));
+  const scopeKey = (contexto === 'grupo' ? grupoAtivoId : empresaAtivaId) || 'sem-contexto';
+  const perfilContextKey = JSON.stringify([user?.id, contexto, grupoAtivoId, empresaAtivaId]);
+  const perfilDialogOpen = contextoValido && perfilDialogContext === perfilContextKey;
+  const podeConfigurarPermissaoEmpresa = contextoValido && (podeCriarPerfil || podeEditarPerfil);
+  const permissaoDialogOpen = podeConfigurarPermissaoEmpresa && permissaoDialogContext === perfilContextKey;
+  const permissoesGranularesOpen = contextoValido && permissoesGranularesContext === perfilContextKey;
+  const clonarPerfilOpen = contextoValido && clonarPerfilContext === perfilContextKey;
+  const gestaoUsuarioOpen = contextoValido && gestaoUsuarioContext === perfilContextKey;
+  const historicoOpen = contextoValido && historicoContext === perfilContextKey;
+
+  useEffect(() => {
+    if (perfilDialogContext !== null && !perfilDialogOpen) {
+      setPerfilDialogContext(null);
+      setEditingPerfil(null);
+      setConflitosSOD([]);
+    }
+  }, [perfilDialogContext, perfilDialogOpen]);
+
+
+  useEffect(() => {
+    setPermissaoDialogContext(null);
+    setPermissoesGranularesContext(null);
+    setPerfilParaGranular(null);
+    setClonarPerfilContext(null);
+    setPerfilParaClonar(null);
+    setGestaoUsuarioContext(null);
+    setUsuarioSelecionado(null);
+    setHistoricoContext(null);
+    setPerfilHistorico(null);
+  }, [perfilContextKey]);
+
+  useLayoutEffect(() => {
+    setRecomendacoesIA(null);
+    setAnalisandoIA(false);
+    return () => { analiseIAAtiva.current = null; };
+  }, [perfilContextKey]);
+
+  useLayoutEffect(() => {
+    concessaoContextoAtual.current = { perfilContextKey, permissaoDialogOpen, podeCriarPerfil, podeEditarPerfil };
+    return () => { concessaoContextoAtual.current = null; };
+  }, [perfilContextKey, permissaoDialogOpen, podeCriarPerfil, podeEditarPerfil]);
 
   const registrarAuditoriaAcesso = async ({ acao, entidade = "PerfilAcesso", registro_id, descricao, dados_anteriores, dados_novos }) => {
     try {
@@ -366,55 +429,63 @@ export default function GerenciamentoAcessosCompleto() {
     }
   };
 
-  const usuarioNoEscopo = (u) => {
-    if (!u) return false;
-    const vinculadas = (Array.isArray(u.empresas_vinculadas) ? u.empresas_vinculadas : [])
-      .map((item) => (typeof item === 'string' ? item : item?.empresa_id || item?.id))
-      .filter(Boolean);
-    const temMarcacaoEscopo = u.group_id || u.grupo_id || u.grupo_atual_id || u.empresa_id || u.empresa_atual_id || vinculadas.length > 0;
-    if (!temMarcacaoEscopo) return true;
-    if (contexto === 'grupo') {
-      const empresasIds = empresasDoGrupo.map((e) => e.id);
-      return u.group_id === grupoAtivoId ||
-        u.grupo_id === grupoAtivoId ||
-        u.grupo_atual_id === grupoAtivoId ||
-        vinculadas.some((id) => empresasIds.includes(id));
-    }
-    return u.empresa_id === empresaAtivaId ||
-      u.empresa_atual_id === empresaAtivaId ||
-      vinculadas.includes(empresaAtivaId);
+  const empresasDoUsuario = (usuario) => normalizeEmpresaIds([
+    usuario?.empresa_id,
+    usuario?.empresa_atual_id,
+    ...normalizeEmpresaIds(usuario?.empresas_vinculadas),
+  ]);
+
+  const usuarioNoEscopo = (usuario) => {
+    const empresasUsuario = empresasDoUsuario(usuario);
+    const grupoUsuario = usuario?.group_id || usuario?.grupo_id || usuario?.grupo_atual_id;
+    if (!contextoValido || (grupoUsuario && grupoUsuario !== grupoAtivoId)) return false;
+    if (contexto === 'empresa') return empresasUsuario.includes(empresaAtivaId);
+
+    const empresasGrupo = normalizeEmpresaIds(empresasDoGrupo);
+    return grupoUsuario === grupoAtivoId || empresasUsuario.some((id) => empresasGrupo.includes(id));
   };
 
   // Queries
   const { data: perfis = [], isLoading: loadingPerfis } = useQuery({
-    queryKey: ['perfis-acesso', scopeKey],
+    queryKey: ['perfis-acesso', scopeKey, perfilContextKey],
     queryFn: () => filterInContext('PerfilAcesso', {}, '-updated_date', 500),
     enabled: contextoValido,
   });
 
   const { data: usuarios = [], isLoading: loadingUsuarios } = useQuery({
-    queryKey: ['usuarios', scopeKey],
+    queryKey: ['usuarios', scopeKey, perfilContextKey],
     queryFn: async () => {
-      const rows = await base44.entities.User.list();
+      const rows = await filterInContext('User', {}, 'full_name', 500);
       return rows.filter(usuarioNoEscopo);
     },
     enabled: contextoValido,
   });
 
   const { data: empresas = [] } = useQuery({
-    queryKey: ['empresas-acesso', scopeKey],
+    queryKey: ['empresas-acesso', scopeKey, perfilContextKey],
     queryFn: () => filterInContext('Empresa', {}, 'nome_fantasia', 500),
     enabled: contextoValido,
   });
 
-  const { data: permissoesEmpresa = [] } = useQuery({
-    queryKey: ['permissoes-empresa', scopeKey],
+  const { data: permissoesEmpresa = [], isLoading: carregandoPermissoesEmpresa, isError: erroPermissoesEmpresa } = useQuery({
+    queryKey: ['permissoes-empresa', scopeKey, perfilContextKey],
     queryFn: () => filterInContext('PermissaoEmpresaModulo', {}, '-updated_date', 500),
     enabled: contextoValido,
   });
 
+  const chaveConcessao = (regra) => JSON.stringify([
+    regra.usuario_id, regra.empresa_id, regra.modulo, regra.submodulo || null, regra.aba || null,
+  ]);
+  const concessoesAtivasPorChave = new Map();
+  for (const regra of permissoesEmpresa) {
+    if (regra.ativo === true) {
+      const chave = chaveConcessao(regra);
+      concessoesAtivasPorChave.set(chave, (concessoesAtivasPorChave.get(chave) || 0) + 1);
+    }
+  }
+
   const { data: auditoriaAcessos = [] } = useQuery({
-    queryKey: ['auditoria-acessos', scopeKey],
+    queryKey: ['auditoria-acessos', scopeKey, perfilContextKey],
     queryFn: () => filterInContext('AuditoriaAcesso', {}, '-created_date', 100),
     enabled: contextoValido,
   });
@@ -434,58 +505,34 @@ export default function GerenciamentoAcessosCompleto() {
   // Mutations
   const salvarPerfilMutation = useMutation({
     mutationFn: async (data) => {
-      if (!contextoValido) {
-        throw new Error("Selecione um grupo ou empresa antes de salvar o perfil.");
+      const perfilId = data?.id;
+      const bloqueio = buildPerfilSaveBlock({
+        data, contexto, contextoValido, perfilId, criando: !perfilId, podeCriarPerfil, podeEditarPerfil,
+      });
+      if (bloqueio) throw new Error(bloqueio.mensagem);
+      const perfilAnterior = perfilId ? perfis.find((perfil) => perfil.id === perfilId) : null;
+      if (perfilId && !perfilAnterior) {
+        throw new Error("O perfil não está disponível no contexto ativo.");
       }
-      const perfilId = editingPerfil?.id || data?.id;
       data = {
         ...data,
         id: undefined,
         empresa_id: empresaAtivaId || null,
         group_id: grupoAtivoId || null
       };
-      // Contar total de permissões
-      let totalAcoes = 0;
-      let totalSecoes = 0;
-      Object.values(data.permissoes || {}).forEach(mod => {
-        Object.values(mod || {}).forEach(sec => {
-          totalSecoes++;
-          totalAcoes += sec?.length || 0;
-        });
-      });
-
-      console.log("📝 SALVANDO PERFIL:");
-      console.log("  Nome:", data.nome_perfil);
-      console.log("  Módulos:", Object.keys(data.permissoes || {}).length);
-      console.log("  Seções:", totalSecoes);
-      console.log("  Ações:", totalAcoes);
-      console.log("  Estrutura:", JSON.stringify(data.permissoes, null, 2));
-
       if (perfilId) {
-        console.log("  Modo: UPDATE (ID:", perfilId, ")");
+
         const resultado = await updateInContext('PerfilAcesso', perfilId, data);
-        console.log("✅ UPDATE concluído:", resultado);
-        return { ...resultado, __auditAction: "Edicao", __auditRegistroId: perfilId, __auditDadosAnteriores: editingPerfil || null };
+
+        return { ...resultado, __auditAction: "Edicao", __auditRegistroId: perfilId, __auditDadosAnteriores: perfilAnterior || null };
       } else {
-        console.log("  Modo: CREATE");
+
         const resultado = await createInContext('PerfilAcesso', data);
-        console.log("✅ CREATE concluído:", resultado);
+
         return { ...resultado, __auditAction: data.origem_configuracao === "importacao" ? "Importacao" : data.origem_configuracao === "template" ? "Template" : data.origem_configuracao === "clone" ? "Clonagem" : "Criacao" };
       }
     },
     onSuccess: async (result, variables) => {
-      console.log("✅✅✅ PERFIL SALVO COM SUCESSO!");
-      console.log("  Resultado:", result);
-      
-      // Verificar quantas permissões foram salvas
-      let totalSalvo = 0;
-      Object.values(result.permissoes || {}).forEach(mod => {
-        Object.values(mod || {}).forEach(sec => {
-          totalSalvo += sec?.length || 0;
-        });
-      });
-      console.log("  Total ações salvas:", totalSalvo);
-      
       queryClient.invalidateQueries({ queryKey: ['perfis-acesso', scopeKey] });
       queryClient.invalidateQueries({ queryKey: ['audit-config'] });
       await registrarAuditoriaAcesso({
@@ -495,10 +542,10 @@ export default function GerenciamentoAcessosCompleto() {
         dados_anteriores: result.__auditDadosAnteriores || null,
         dados_novos: variables,
       });
-      setPerfilDialogOpen(false);
+      setPerfilDialogContext(null);
       setEditingPerfil(null);
       resetFormPerfil();
-      toast.success(editingPerfil ? "✅ Perfil atualizado!" : "✅ Perfil criado!");
+      toast.success(result.__auditAction === "Edicao" ? "✅ Perfil atualizado!" : "✅ Perfil criado!");
     },
     onError: (error) => {
       console.error("❌❌❌ ERRO AO SALVAR:", error);
@@ -508,45 +555,109 @@ export default function GerenciamentoAcessosCompleto() {
 
   const salvarPermissaoEmpresaMutation = useMutation({
     mutationFn: async (data) => {
-      if (!contextoValido) {
-        throw new Error("Selecione um grupo ou empresa antes de configurar permissões.");
+      if (!permissaoDialogOpen) {
+        throw new Error("Sem permissão para configurar acessos neste contexto.");
       }
-      return await createInContext('PermissaoEmpresaModulo', {
-        ...data,
-        empresa_id: data.empresa_id || empresaAtivaId || null,
-        group_id: grupoAtivoId || null
-      });
+      const empresa = empresas.find((item) => item.id === data.empresa_id);
+      const usuario = usuarios.find((item) => item.id === data.usuario_id);
+      const empresaNoEscopo = empresa && (contexto === 'grupo' || empresa.id === empresaAtivaId);
+      if (!empresaNoEscopo || !usuario) {
+        throw new Error("Selecione um usuário e uma empresa disponíveis no contexto ativo.");
+      }
+      if (!empresasDoUsuario(usuario).includes(empresa.id)) {
+        throw new Error("O usuário precisa estar vinculado à empresa selecionada.");
+      }
+      if (!Object.values(ESTRUTURA_SISTEMA).some((modulo) => modulo.nome === data.modulo)
+        || !["Nenhum", "Visualizar", "Editar", "Criar", "Excluir", "Aprovar"].includes(data.nivel_acesso)) {
+        throw new Error("Selecione um módulo e um nível de acesso válidos.");
+      }
+      if (concessaoSalvando.current) {
+        throw new Error("Aguarde o salvamento da permissão em andamento.");
+      }
+      concessaoSalvando.current = true;
+      try {
+        const contextoDaConcessao = concessaoContextoAtual.current;
+        const existentes = await base44.entities.PermissaoEmpresaModulo.filter({
+          usuario_id: usuario.id,
+          empresa_id: empresa.id,
+          modulo: data.modulo,
+          ativo: true,
+        });
+        if (!contextoDaConcessao || concessaoContextoAtual.current !== contextoDaConcessao) {
+          throw new Error("O contexto de acesso mudou. Reabra o formulário para continuar.");
+        }
+        const regrasModulo = existentes.filter((regra) => regra.usuario_id === usuario.id
+          && regra.empresa_id === empresa.id && regra.modulo === data.modulo && regra.ativo === true
+          && (!regra.group_id || regra.group_id === grupoAtivoId) && !regra.submodulo && !regra.aba);
+        if (regrasModulo.length > 1) {
+          throw new Error("Há permissões duplicadas neste módulo. Resolva o conflito antes de alterar a concessão.");
+        }
+
+        const [regraAtual] = regrasModulo;
+        if (regraAtual ? !podeEditarPerfil : !podeCriarPerfil) {
+          throw new Error("Sem permissão para gravar esta concessão.");
+        }
+        const permissao = {
+          ...data,
+          usuario_nome: usuario.full_name,
+          empresa_id: empresa.id,
+          empresa_nome: empresa.nome_fantasia || empresa.razao_social,
+          group_id: grupoAtivoId,
+        };
+        if (regraAtual) {
+          return await updateInContext('PermissaoEmpresaModulo', regraAtual.id, permissao);
+        }
+        return await createInContext('PermissaoEmpresaModulo', permissao);
+      } finally {
+        concessaoSalvando.current = false;
+      }
     },
-    onSuccess: async (_result, variables) => {
+    onSuccess: async (result, variables) => {
       queryClient.invalidateQueries({ queryKey: ['permissoes-empresa', scopeKey] });
+      queryClient.invalidateQueries({ queryKey: ['permissoes-empresa', variables.usuario_id, variables.empresa_id] });
       await registrarAuditoriaAcesso({
         acao: "Permissão por Empresa",
         entidade: "PermissaoEmpresaModulo",
-        registro_id: variables?.id,
+        registro_id: result?.id,
         descricao: "Configuração de permissão por empresa/módulo",
-        dados_novos: variables,
+        dados_novos: result,
       });
-      setPermissaoDialogOpen(false);
+      setPermissaoDialogContext(null);
       toast.success("Permissão configurada!");
-    }
+    },
+    onError: (error) => toast.error(error.message),
   });
 
   const atualizarUsuarioMutation = useMutation({
-    mutationFn: async ({ id, data }) => {
-      return await updateInContext('User', id, data);
+    mutationFn: async ({ id, perfilId }) => {
+      if (!contextoValido || !podeEditarPerfil) {
+        throw new Error("Sem permissão para alterar o perfil do usuário neste contexto.");
+      }
+      if (!usuarios.some((usuario) => usuario.id === id)) {
+        throw new Error("O usuário não está disponível no contexto ativo.");
+      }
+      const perfil = perfilId === null ? null : perfis.find((item) => item.id === perfilId && item.ativo !== false);
+      if (perfilId !== null && !perfil) {
+        throw new Error("Selecione um perfil ativo disponível neste contexto.");
+      }
+      return updateInContext('User', id, {
+        perfil_acesso_id: perfil?.id ?? null,
+        perfil_acesso_nome: perfil?.nome_perfil ?? null,
+      });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['usuarios', scopeKey] });
       toast.success("Usuário atualizado!");
-    }
+    },
+    onError: (error) => toast.error(error.message),
   });
 
   const excluirPerfilMutation = useMutation({
     mutationFn: async (id) => {
-      if (!contextoValido) {
-        throw new Error("Selecione um grupo ou empresa antes de excluir o perfil.");
-      }
-      const perfil = perfis.find((p) => p.id === id) || null;
+      const bloqueio = buildPerfilDeleteBlock({ contexto, contextoValido, podeExcluirPerfil, perfilId: id });
+      if (bloqueio) throw new Error(bloqueio.mensagem);
+      const perfil = perfis.find((p) => p.id === id);
+      if (!perfil) throw new Error("O perfil não está disponível no contexto ativo.");
       const deleted = await deleteInContext('PerfilAcesso', id);
       return { deleted, perfil, id };
     },
@@ -643,31 +754,10 @@ export default function GerenciamentoAcessosCompleto() {
   // Toggle permissão no formulário
   const togglePermissao = (modulo, secao, acao) => {
     setFormPerfil(prev => {
-      const novasPermissoes = { ...prev.permissoes };
-      
-      if (!novasPermissoes[modulo]) {
-        novasPermissoes[modulo] = {};
-      }
-      if (!novasPermissoes[modulo][secao]) {
-        novasPermissoes[modulo][secao] = [];
-      }
-
-      const acoesAtuais = [...novasPermissoes[modulo][secao]];
-      const index = acoesAtuais.indexOf(acao);
-      
-      if (index > -1) {
-        acoesAtuais.splice(index, 1);
-      } else {
-        acoesAtuais.push(acao);
-      }
-      
-      novasPermissoes[modulo][secao] = acoesAtuais;
-
-      // Validar SoD após cada mudança
+      const novasPermissoes = togglePermissaoState({
+        permissoes: prev.permissoes, modulo, secao, acao
+      });
       validarSOD(novasPermissoes);
-
-      console.log(`🔄 Toggle: ${modulo}.${secao}.${acao} →`, novasPermissoes[modulo][secao]);
-
       return { ...prev, permissoes: novasPermissoes };
     });
   };
@@ -678,7 +768,7 @@ export default function GerenciamentoAcessosCompleto() {
       const novasPermissoes = { ...prev.permissoes };
       
       if (marcar) {
-        if (!novasPermissoes[modulo]) novasPermissoes[modulo] = {};
+        novasPermissoes[modulo] = { ...novasPermissoes[modulo] };
         Object.keys(ESTRUTURA_SISTEMA[modulo].secoes).forEach(secao => {
           novasPermissoes[modulo][secao] = [...ACOES.map(a => a.id)];
         });
@@ -688,7 +778,6 @@ export default function GerenciamentoAcessosCompleto() {
         }
       }
 
-      console.log(`🔄 marcarTodoModulo(${modulo}, ${marcar}):`, novasPermissoes[modulo]);
       validarSOD(novasPermissoes);
       return { ...prev, permissoes: novasPermissoes };
     });
@@ -699,13 +788,10 @@ export default function GerenciamentoAcessosCompleto() {
     setFormPerfil(prev => {
       const novasPermissoes = { ...prev.permissoes };
       
-      if (!novasPermissoes[modulo]) {
-        novasPermissoes[modulo] = {};
-      }
+      novasPermissoes[modulo] = { ...novasPermissoes[modulo] };
 
       novasPermissoes[modulo][secao] = marcar ? [...ACOES.map(a => a.id)] : [];
 
-      console.log(`🔄 marcarTodoSecao(${modulo}.${secao}, ${marcar}):`, novasPermissoes[modulo][secao]);
       validarSOD(novasPermissoes);
       return { ...prev, permissoes: novasPermissoes };
     });
@@ -713,37 +799,12 @@ export default function GerenciamentoAcessosCompleto() {
 
   // Selecionar tudo global
   const selecionarTudoGlobal = () => {
-    const todasAcoes = [...ACOES.map(a => a.id)];
-    
     setFormPerfil(prev => {
-      // Verificar se está tudo marcado
-      const algumVazio = Object.keys(ESTRUTURA_SISTEMA).some(modId => {
-        const perms = prev.permissoes?.[modId];
-        if (!perms) return true;
-        return Object.keys(ESTRUTURA_SISTEMA[modId].secoes).some(secaoId => {
-          return !perms[secaoId] || perms[secaoId].length < todasAcoes.length;
-        });
+      const novasPermissoes = toggleGlobalPermissoesState({
+        permissoes: prev.permissoes,
+        estruturaSistema: ESTRUTURA_SISTEMA,
+        acoes: ACOES
       });
-
-      const novasPermissoes = {};
-      let totalAcoes = 0;
-      let totalSecoes = 0;
-      
-      Object.keys(ESTRUTURA_SISTEMA).forEach(modId => {
-        novasPermissoes[modId] = {};
-        Object.keys(ESTRUTURA_SISTEMA[modId].secoes).forEach(secaoId => {
-          novasPermissoes[modId][secaoId] = algumVazio ? [...todasAcoes] : [];
-          totalSecoes++;
-          if (algumVazio) totalAcoes += todasAcoes.length;
-        });
-      });
-
-      console.log(`🌐 selecionarTudoGlobal: ${algumVazio ? 'MARCANDO TUDO' : 'DESMARCANDO TUDO'}`);
-      console.log(`📊 Total módulos: ${Object.keys(novasPermissoes).length}`);
-      console.log(`📊 Total seções: ${totalSecoes}`);
-      console.log(`📊 Total ações: ${totalAcoes}`);
-      console.log(`📊 Estrutura completa:`, novasPermissoes);
-
       validarSOD(novasPermissoes);
       return { ...prev, permissoes: novasPermissoes };
     });
@@ -752,8 +813,6 @@ export default function GerenciamentoAcessosCompleto() {
   // Aplicar template de nível
   const aplicarTemplateNivel = (nivel) => {
     let permissoes = {};
-    let totalAcoes = 0;
-    let totalSecoes = 0;
 
     switch (nivel) {
       case "Administrador":
@@ -762,8 +821,6 @@ export default function GerenciamentoAcessosCompleto() {
           permissoes[modulo] = {};
           Object.keys(ESTRUTURA_SISTEMA[modulo].secoes).forEach(secao => {
             permissoes[modulo][secao] = [...ACOES.map(a => a.id)];
-            totalSecoes++;
-            totalAcoes += ACOES.length;
           });
         });
         break;
@@ -774,8 +831,6 @@ export default function GerenciamentoAcessosCompleto() {
           permissoes[modulo] = {};
           Object.keys(ESTRUTURA_SISTEMA[modulo].secoes).forEach(secao => {
             permissoes[modulo][secao] = ["visualizar", "criar", "editar", "aprovar", "exportar"];
-            totalSecoes++;
-            totalAcoes += 5;
           });
         });
         break;
@@ -786,8 +841,6 @@ export default function GerenciamentoAcessosCompleto() {
           permissoes[modulo] = {};
           Object.keys(ESTRUTURA_SISTEMA[modulo].secoes).forEach(secao => {
             permissoes[modulo][secao] = ["visualizar", "criar", "editar"];
-            totalSecoes++;
-            totalAcoes += 3;
           });
         });
         break;
@@ -798,8 +851,6 @@ export default function GerenciamentoAcessosCompleto() {
           permissoes[modulo] = {};
           Object.keys(ESTRUTURA_SISTEMA[modulo].secoes).forEach(secao => {
             permissoes[modulo][secao] = ["visualizar"];
-            totalSecoes++;
-            totalAcoes++;
           });
         });
         break;
@@ -809,10 +860,9 @@ export default function GerenciamentoAcessosCompleto() {
         break;
     }
 
-    console.log(`🎨 Template ${nivel} aplicado:`);
-    console.log(`  Módulos: ${Object.keys(permissoes).length}`);
-    console.log(`  Seções: ${totalSecoes}`);
-    console.log(`  Ações: ${totalAcoes}`);
+
+
+
 
     setFormPerfil(prev => ({ ...prev, nivel_perfil: nivel, permissoes }));
     validarSOD(permissoes);
@@ -821,6 +871,7 @@ export default function GerenciamentoAcessosCompleto() {
   // Submit do formulário de perfil
   const handleSubmitPerfil = (e) => {
     e.preventDefault();
+    if (!perfilDialogOpen || salvarPerfilMutation.isPending) return;
 
     if (!formPerfil.nome_perfil) {
       toast.error("Informe o nome do perfil");
@@ -828,29 +879,22 @@ export default function GerenciamentoAcessosCompleto() {
     }
 
     // Verificar conflitos críticos
-    const temCritico = conflitosSOD.some(c => c.severidade === "Crítica");
+    const conflitosAtuais = validarSOD(formPerfil.permissoes || {});
+    const temCritico = conflitosAtuais.some(c => c.severidade === "Crítica");
     if (temCritico) {
       toast.error("Existem conflitos críticos de Segregação de Funções. Ajuste as permissões.");
       return;
     }
 
-    // Contar total antes de enviar
-    let totalAntes = 0;
-    Object.values(formPerfil.permissoes || {}).forEach(mod => {
-      Object.values(mod || {}).forEach(sec => {
-        totalAntes += sec?.length || 0;
-      });
-    });
-    console.log("💾 handleSubmitPerfil: Total ações antes de enviar:", totalAntes);
-
     const dados = {
+      id: editingPerfil?.id,
       nome_perfil: formPerfil.nome_perfil,
       descricao: formPerfil.descricao,
       nivel_perfil: formPerfil.nivel_perfil,
       permissoes: formPerfil.permissoes,
       ativo: formPerfil.ativo,
       group_id: empresaAtual?.group_id,
-      conflitos_sod_detectados: conflitosSOD
+      conflitos_sod_detectados: conflitosAtuais
     };
 
     salvarPerfilMutation.mutate(dados);
@@ -858,17 +902,6 @@ export default function GerenciamentoAcessosCompleto() {
 
   // Abrir edição de perfil
   const abrirEdicaoPerfil = (perfil) => {
-    console.log("📂 Abrindo edição:", perfil.nome_perfil);
-    console.log("  Permissões carregadas:", perfil.permissoes);
-    
-    let totalCarregado = 0;
-    Object.values(perfil.permissoes || {}).forEach(mod => {
-      Object.values(mod || {}).forEach(sec => {
-        totalCarregado += sec?.length || 0;
-      });
-    });
-    console.log("  Total ações carregadas:", totalCarregado);
-    
     setEditingPerfil(perfil);
     setFormPerfil({
       nome_perfil: perfil.nome_perfil || "",
@@ -878,7 +911,7 @@ export default function GerenciamentoAcessosCompleto() {
       ativo: perfil.ativo !== false
     });
     validarSOD(perfil.permissoes || {});
-    setPerfilDialogOpen(true);
+    setPerfilDialogContext(perfilContextKey);
   };
 
   // Filtrar perfis
@@ -929,18 +962,18 @@ export default function GerenciamentoAcessosCompleto() {
 
   // Analisar com IA
   const analisarComIA = async () => {
+    if (!contextoValido || !user?.id || analiseIAAtiva.current) return;
+    const solicitacao = {};
+    analiseIAAtiva.current = solicitacao;
+    setRecomendacoesIA(null);
     setAnalisandoIA(true);
     try {
       const resultado = await base44.integrations.Core.InvokeLLM({
         prompt: `Analise a estrutura de controle de acesso a seguir e forneça recomendações de segurança:
 
-PERFIS DE ACESSO:
-${perfis.map(p => `- ${p.nome_perfil} (${p.nivel_perfil}): ${p.conflitos_sod_detectados?.length || 0} conflitos SoD`).join('\n')}
-
-USUÁRIOS:
-${usuarios.map(u => `- ${u.full_name} (${u.role}): ${u.perfil_acesso_id ? 'Com perfil' : 'SEM PERFIL'}`).join('\n')}
-
 ESTATÍSTICAS:
+- ${perfis.length} perfis de acesso
+- ${usuarios.length} usuários no contexto consultado
 - ${estatisticas.usuariosSemPerfil} usuários sem perfil atribuído
 - ${estatisticas.admins} administradores
 - ${estatisticas.conflitosTotal} conflitos de segregação de funções
@@ -948,13 +981,15 @@ ESTATÍSTICAS:
 Forneça recomendações práticas de segurança.`,
         response_json_schema: {
           type: "object",
+          required: ["score_seguranca", "nivel_risco", "resumo"],
           properties: {
-            score_seguranca: { type: "number", description: "Score de 0 a 100" },
+            score_seguranca: { type: "number", minimum: 0, maximum: 100 },
             nivel_risco: { type: "string", enum: ["Baixo", "Médio", "Alto", "Crítico"] },
             recomendacoes: {
               type: "array",
               items: {
                 type: "object",
+                required: ["titulo", "descricao", "prioridade"],
                 properties: {
                   titulo: { type: "string" },
                   descricao: { type: "string" },
@@ -968,12 +1003,18 @@ Forneça recomendações práticas de segurança.`,
           }
         }
       });
-      setRecomendacoesIA(resultado);
+      if (analiseIAAtiva.current !== solicitacao) return;
+      setRecomendacoesIA(analiseAcessosSchema.parse(resultado));
       toast.success("Análise IA concluída!");
-    } catch (error) {
-      toast.error("Erro na análise IA: " + error.message);
+    } catch {
+      if (analiseIAAtiva.current === solicitacao) {
+        toast.error("Não foi possível concluir a análise de acessos.");
+      }
     } finally {
-      setAnalisandoIA(false);
+      if (analiseIAAtiva.current === solicitacao) {
+        analiseIAAtiva.current = null;
+        setAnalisandoIA(false);
+      }
     }
   };
 
@@ -1241,9 +1282,11 @@ Forneça recomendações práticas de segurança.`,
               <CardContent className="p-4 space-y-3">
                 <Button
                   className="w-full justify-start bg-blue-600 hover:bg-blue-700"
+                  disabled={!contextoValido || !podeCriarPerfil}
                   onClick={() => {
+                    setEditingPerfil(null);
                     resetFormPerfil();
-                    setPerfilDialogOpen(true);
+                    setPerfilDialogContext(perfilContextKey);
                   }}
                 >
                   <Plus className="w-4 h-4 mr-2" />
@@ -1272,7 +1315,7 @@ Forneça recomendações práticas de segurança.`,
                   variant="outline"
                   className="w-full justify-start border-purple-200 text-purple-700 hover:bg-purple-50"
                   onClick={analisarComIA}
-                  disabled={analisandoIA}
+                  disabled={analisandoIA || !contextoValido || !user?.id}
                 >
                   {analisandoIA ? (
                     <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
@@ -1471,14 +1514,12 @@ Forneça recomendações práticas de segurança.`,
                 Perfis de Acesso ({perfisFiltrados.length})
               </CardTitle>
               <Dialog open={perfilDialogOpen} onOpenChange={(open) => {
-                setPerfilDialogOpen(open);
-                if (!open) {
-                  setEditingPerfil(null);
-                  resetFormPerfil();
-                }
+                setPerfilDialogContext(open && contextoValido ? perfilContextKey : null);
+                setEditingPerfil(null);
+                resetFormPerfil();
               }}>
                 <DialogTrigger asChild>
-                  <Button className="bg-blue-600 hover:bg-blue-700">
+                  <Button className="bg-blue-600 hover:bg-blue-700" disabled={!contextoValido || !podeCriarPerfil}>
                     <Plus className="w-4 h-4 mr-2" />
                     Novo Perfil
                   </Button>
@@ -1699,7 +1740,7 @@ Forneça recomendações práticas de segurança.`,
                         type="button"
                         variant="outline"
                         onClick={() => {
-                          setPerfilDialogOpen(false);
+                          setPerfilDialogContext(null);
                           setEditingPerfil(null);
                           resetFormPerfil();
                         }}
@@ -1708,7 +1749,7 @@ Forneça recomendações práticas de segurança.`,
                       </Button>
                       <Button
                         type="submit"
-                        disabled={salvarPerfilMutation.isPending || conflitosSOD.some(c => c.severidade === "Crítica")}
+                        disabled={!(editingPerfil ? podeEditarPerfil : podeCriarPerfil) || salvarPerfilMutation.isPending || conflitosSOD.some(c => c.severidade === "Crítica")}
                         className="bg-blue-600 hover:bg-blue-700"
                       >
                         {salvarPerfilMutation.isPending ? (
@@ -1814,7 +1855,7 @@ Forneça recomendações práticas de segurança.`,
                                   return;
                                 }
                                 setPerfilParaGranular(perfil);
-                                setPermissoesGranularesOpen(true);
+                                setPermissoesGranularesContext(perfilContextKey);
                               }}
                               title="Permissões Granulares"
                             >
@@ -1829,7 +1870,7 @@ Forneça recomendações práticas de segurança.`,
                                   return;
                                 }
                                 setPerfilParaClonar(perfil);
-                                setClonarPerfilOpen(true);
+                                setClonarPerfilContext(perfilContextKey);
                               }}
                               title="Clonar Perfil"
                             >
@@ -1840,7 +1881,7 @@ Forneça recomendações práticas de segurança.`,
                               size="sm"
                               onClick={() => {
                                 setPerfilHistorico(perfil);
-                                setHistoricoOpen(true);
+                                setHistoricoContext(perfilContextKey);
                               }}
                               title="Ver Histórico"
                             >
@@ -1865,7 +1906,7 @@ Forneça recomendações práticas de segurança.`,
                               }}
                               title={usuariosDoPerfil.length > 0 ? "Perfil em uso, não pode ser excluído" : "Excluir perfil"}
                               className="text-red-600 hover:text-red-700 hover:bg-red-50"
-                              disabled={!contextoValido || excluirPerfilMutation.isPending}
+                              disabled={!contextoValido || !podeExcluirPerfil || excluirPerfilMutation.isPending}
                               data-action="RBAC.Perfil.excluir"
                             >
                               <Trash2 className="w-4 h-4" />
@@ -1919,23 +1960,18 @@ Forneça recomendações práticas de segurança.`,
                         <TableCell>{usuario.email}</TableCell>
                         <TableCell>
                           <Select
-                            value={usuario.perfil_acesso_id || ""}
-                            onValueChange={(v) => {
-                              const perfilSelecionado = perfis.find(p => p.id === v);
-                              atualizarUsuarioMutation.mutate({
-                                id: usuario.id,
-                                data: {
-                                  perfil_acesso_id: v,
-                                  perfil_acesso_nome: perfilSelecionado?.nome_perfil
-                                }
-                              });
-                            }}
+                            value={usuario.perfil_acesso_id || "sem-perfil"}
+                            disabled={!contextoValido || !podeEditarPerfil || atualizarUsuarioMutation.isPending}
+                            onValueChange={(value) => atualizarUsuarioMutation.mutate({
+                              id: usuario.id,
+                              perfilId: value === "sem-perfil" ? null : value,
+                            })}
                           >
                             <SelectTrigger className="w-[180px]" aria-label="Selecionar perfil">
                               <SelectValue placeholder="Selecionar perfil" />
                             </SelectTrigger>
                             <SelectContent>
-                              <SelectItem value={null}>Sem perfil</SelectItem>
+                              <SelectItem value="sem-perfil">Sem perfil</SelectItem>
                               {perfis.filter(p => p.ativo !== false).map(p => (
                                 <SelectItem key={p.id} value={p.id}>
                                   {p.nome_perfil}
@@ -1967,7 +2003,7 @@ Forneça recomendações práticas de segurança.`,
                             size="sm"
                             onClick={() => {
                               setUsuarioSelecionado(usuario);
-                              setGestaoUsuarioOpen(true);
+                              setGestaoUsuarioContext(perfilContextKey);
                             }}
                           >
                             <Settings className="w-4 h-4" />
@@ -1996,11 +2032,11 @@ Forneça recomendações práticas de segurança.`,
               <CardTitle className="text-lg">
                 Permissões Específicas por Empresa ({permissoesEmpresa.length})
               </CardTitle>
-              <Dialog open={permissaoDialogOpen} onOpenChange={setPermissaoDialogOpen}>
+              <Dialog open={permissaoDialogOpen} onOpenChange={(open) => setPermissaoDialogContext(open && podeConfigurarPermissaoEmpresa ? perfilContextKey : null)}>
                 <DialogTrigger asChild>
-                  <Button className="bg-green-600 hover:bg-green-700">
+                  <Button className="bg-green-600 hover:bg-green-700" disabled={!podeConfigurarPermissaoEmpresa}>
                     <Plus className="w-4 h-4 mr-2" />
-                    Nova Permissão
+                    Configurar Permissão
                   </Button>
                 </DialogTrigger>
                 <DialogContent className="max-w-2xl">
@@ -2010,7 +2046,8 @@ Forneça recomendações práticas de segurança.`,
                   <form
                     onSubmit={(e) => {
                       e.preventDefault();
-                      const formData = new FormData(e.target);
+                      if (!permissaoDialogOpen || salvarPermissaoEmpresaMutation.isPending) return;
+                      const formData = new FormData(e.currentTarget);
                       
                       const usuario = usuarios.find(u => u.id === formData.get('usuario'));
                       const empresa = empresas.find(emp => emp.id === formData.get('empresa'));
@@ -2052,7 +2089,7 @@ Forneça recomendações práticas de segurança.`,
                             <SelectValue placeholder="Selecione…" />
                           </SelectTrigger>
                           <SelectContent>
-                            {empresas.map(emp => (
+                            {empresas.filter((empresa) => contexto === "grupo" || empresa.id === empresaAtivaId).map(emp => (
                               <SelectItem key={emp.id} value={emp.id}>
                                 {emp.nome_fantasia || emp.razao_social}
                               </SelectItem>
@@ -2096,11 +2133,11 @@ Forneça recomendações práticas de segurança.`,
                     </div>
 
                     <div className="flex justify-end gap-3 pt-4 border-t">
-                      <Button type="button" variant="outline" onClick={() => setPermissaoDialogOpen(false)}>
+                      <Button type="button" variant="outline" onClick={() => setPermissaoDialogContext(null)}>
                         Cancelar
                       </Button>
-                      <Button type="submit" disabled={salvarPermissaoEmpresaMutation.isPending}>
-                        Criar Permissão
+                      <Button type="submit" disabled={!permissaoDialogOpen || salvarPermissaoEmpresaMutation.isPending}>
+                        Salvar Permissão
                       </Button>
                     </div>
                   </form>
@@ -2124,7 +2161,9 @@ Forneça recomendações práticas de segurança.`,
                     <TableRow key={perm.id}>
                       <TableCell className="font-medium">{perm.usuario_nome}</TableCell>
                       <TableCell>{perm.empresa_nome}</TableCell>
-                      <TableCell>{perm.modulo}</TableCell>
+                      <TableCell>
+                        {[perm.modulo, perm.submodulo, perm.aba].filter(Boolean).join(" / ")}
+                      </TableCell>
                       <TableCell>
                         <Badge className={
                           perm.nivel_acesso === 'Aprovar' ? 'bg-purple-600 text-white' :
@@ -2140,18 +2179,24 @@ Forneça recomendações práticas de segurança.`,
                         {new Date(perm.data_concessao).toLocaleDateString('pt-BR')}
                       </TableCell>
                       <TableCell>
-                        {perm.ativo ? (
-                          <CheckCircle className="w-5 h-5 text-green-600" />
-                        ) : (
-                          <XCircle className="w-5 h-5 text-slate-400" />
-                        )}
+                        {perm.ativo === true && concessoesAtivasPorChave.get(chaveConcessao(perm)) > 1 ? (
+                          <Badge variant="outline" className="whitespace-normal border-amber-500 text-amber-800">
+                            Regra duplicada
+                          </Badge>
+                        ) : perm.ativo === true ? "Ativa" : "Inativa"}
                       </TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
               </Table>
 
-              {permissoesEmpresa.length === 0 && (
+              {carregandoPermissoesEmpresa && (
+                <p role="status" className="p-4 text-center text-slate-500">Carregando permissões…</p>
+              )}
+              {erroPermissoesEmpresa && (
+                <p role="alert" className="p-4 text-center text-red-700">Não foi possível consultar as permissões.</p>
+              )}
+              {contextoValido && !carregandoPermissoesEmpresa && !erroPermissoesEmpresa && permissoesEmpresa.length === 0 && (
                 <div className="text-center py-12 text-slate-500">
                   <Building2 className="w-16 h-16 mx-auto mb-4 opacity-30" />
                   <p role="status" aria-live="polite">Nenhuma permissão específica configurada</p>
@@ -2281,7 +2326,7 @@ Forneça recomendações práticas de segurança.`,
                   <Button
                     className="w-full bg-purple-600 hover:bg-purple-700"
                     onClick={analisarComIA}
-                    disabled={analisandoIA}
+                    disabled={analisandoIA || !contextoValido || !user?.id}
                   >
                     {analisandoIA ? (
                       <>
@@ -2385,6 +2430,7 @@ Forneça recomendações práticas de segurança.`,
                 toast.error("Selecione um grupo ou empresa antes de aplicar template.");
                 return;
               }
+              setEditingPerfil(null);
               setFormPerfil({
                 ...template,
                 group_id: grupoAtivoId || null,
@@ -2392,7 +2438,7 @@ Forneça recomendações práticas de segurança.`,
                 origem_configuracao: "template",
               });
               validarSOD(template.permissoes);
-              setPerfilDialogOpen(true);
+              setPerfilDialogContext(perfilContextKey);
             }}
           />
         </TabsContent>
@@ -2428,16 +2474,17 @@ Forneça recomendações práticas de segurança.`,
       {/* Modais */}
       <PermissoesGranularesModal
         open={permissoesGranularesOpen}
-        onOpenChange={setPermissoesGranularesOpen}
+        onOpenChange={(open) => setPermissoesGranularesContext(open ? perfilContextKey : null)}
         perfil={perfilParaGranular}
-        disabled={!contextoValido}
+        disabled={!contextoValido || !podeEditarPerfil}
         onSave={(perfilAtualizado) => {
+          if (!permissoesGranularesOpen || salvarPerfilMutation.isPending) return;
           salvarPerfilMutation.mutate(perfilAtualizado);
         }}
       />
 
       {gestaoUsuarioOpen && usuarioSelecionado && (
-        <Dialog open={gestaoUsuarioOpen} onOpenChange={setGestaoUsuarioOpen}>
+        <Dialog open={gestaoUsuarioOpen} onOpenChange={(open) => setGestaoUsuarioContext(open ? perfilContextKey : null)}>
           <DialogContent className="max-w-4xl max-h-[90vh] w-full overflow-hidden flex flex-col">
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
@@ -2448,11 +2495,12 @@ Forneça recomendações práticas de segurança.`,
             <div className="flex-1 overflow-auto">
               <GestaoUsuariosAvancada
                 usuario={usuarioSelecionado}
+                canEdit={podeEditarPerfil && gestaoUsuarioOpen && usuarios.some((usuario) => usuario.id === usuarioSelecionado.id)}
                 perfis={perfis}
                 empresas={empresas}
-                onClose={() => setGestaoUsuarioOpen(false)}
+                onClose={() => setGestaoUsuarioContext(null)}
                 onSuccess={() => {
-                  setGestaoUsuarioOpen(false);
+                  setGestaoUsuarioContext(null);
                   setUsuarioSelecionado(null);
                 }}
               />
@@ -2463,22 +2511,24 @@ Forneça recomendações práticas de segurança.`,
 
       <ClonarPerfilModal
         open={clonarPerfilOpen}
-        onOpenChange={setClonarPerfilOpen}
+        onOpenChange={(open) => setClonarPerfilContext(open ? perfilContextKey : null)}
         perfilOriginal={perfilParaClonar}
-        disabled={!contextoValido}
+        disabled={!contextoValido || !podeCriarPerfil}
         onClonar={(novoPerfil) => {
+          if (!clonarPerfilOpen || salvarPerfilMutation.isPending) return;
           salvarPerfilMutation.mutate({
             ...novoPerfil,
+            id: undefined,
             group_id: grupoAtivoId || null,
             empresa_id: empresaAtivaId || null,
             origem_configuracao: "clone",
           });
-          setClonarPerfilOpen(false);
+          setClonarPerfilContext(null);
         }}
       />
 
       {/* Modal Histórico */}
-      <Dialog open={historicoOpen} onOpenChange={setHistoricoOpen}>
+      <Dialog open={historicoOpen} onOpenChange={(open) => setHistoricoContext(open ? perfilContextKey : null)}>
         <DialogContent className="max-w-4xl max-h-[80vh] overflow-hidden flex flex-col">
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">

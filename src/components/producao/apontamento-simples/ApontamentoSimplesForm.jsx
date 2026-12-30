@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useId } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Clock } from "lucide-react";
 
 export default function ApontamentoSimplesForm({ form, setForm, itensDisponiveis = [], onSubmit, isPending }) {
+  const fieldPrefix = useId();
   return (
     <Card className="border-0 shadow-md">
       <CardHeader className="bg-blue-50 border-b">
@@ -20,9 +21,9 @@ export default function ApontamentoSimplesForm({ form, setForm, itensDisponiveis
         <form onSubmit={onSubmit} className="space-y-4">
           <div className="grid grid-cols-2 gap-4">
             <div>
-              <Label>Item / Elemento *</Label>
+              <Label htmlFor={`${fieldPrefix}-item-elemento`}>Item / Elemento *</Label>
               <Select value={form.item_elemento || undefined} onValueChange={(v) => setForm({ ...form, item_elemento: v })} required>
-                <SelectTrigger><SelectValue placeholder="Selecione o item" /></SelectTrigger>
+                <SelectTrigger id={`${fieldPrefix}-item-elemento`}><SelectValue placeholder="Selecione o item" /></SelectTrigger>
                 <SelectContent>
                   {itensDisponiveis.filter((i) => i?.elemento).map((item, idx) => (
                     <SelectItem key={idx} value={item.elemento}>
@@ -34,9 +35,9 @@ export default function ApontamentoSimplesForm({ form, setForm, itensDisponiveis
               </Select>
             </div>
             <div>
-              <Label>Setor *</Label>
+              <Label htmlFor={`${fieldPrefix}-setor`}>Setor *</Label>
               <Select value={form.setor || undefined} onValueChange={(v) => setForm({ ...form, setor: v })}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectTrigger id={`${fieldPrefix}-setor`}><SelectValue /></SelectTrigger>
                 <SelectContent>
                   <SelectItem value="Em Corte">Corte</SelectItem>
                   <SelectItem value="Em Dobra">Dobra</SelectItem>
@@ -46,26 +47,26 @@ export default function ApontamentoSimplesForm({ form, setForm, itensDisponiveis
               </Select>
             </div>
             <div>
-              <Label>Quantidade Produzida *</Label>
-              <Input type="number" value={form.quantidade_produzida} onChange={(e) => setForm({ ...form, quantidade_produzida: parseInt(e.target.value, 10) || 0 })} required />
+              <Label htmlFor={`${fieldPrefix}-quantidade-produzida`}>Quantidade Produzida *</Label>
+              <Input id={`${fieldPrefix}-quantidade-produzida`} type="number" value={form.quantidade_produzida} onChange={(e) => setForm({ ...form, quantidade_produzida: parseInt(e.target.value, 10) || 0 })} required />
             </div>
             <div>
-              <Label>Peso Produzido (kg) *</Label>
-              <Input type="number" step="0.01" value={form.peso_produzido_kg} onChange={(e) => setForm({ ...form, peso_produzido_kg: parseFloat(e.target.value) || 0 })} required />
+              <Label htmlFor={`${fieldPrefix}-peso-produzido-kg`}>Peso Produzido (kg) *</Label>
+              <Input id={`${fieldPrefix}-peso-produzido-kg`} type="number" step="0.01" value={form.peso_produzido_kg} onChange={(e) => setForm({ ...form, peso_produzido_kg: parseFloat(e.target.value) || 0 })} required />
             </div>
             <div>
-              <Label>Quantidade Refugada</Label>
-              <Input type="number" value={form.quantidade_refugada} onChange={(e) => setForm({ ...form, quantidade_refugada: parseInt(e.target.value, 10) || 0 })} />
+              <Label htmlFor={`${fieldPrefix}-quantidade-refugada`}>Quantidade Refugada</Label>
+              <Input id={`${fieldPrefix}-quantidade-refugada`} type="number" value={form.quantidade_refugada} onChange={(e) => setForm({ ...form, quantidade_refugada: parseInt(e.target.value, 10) || 0 })} />
             </div>
             <div>
-              <Label>Peso Refugado (kg)</Label>
-              <Input type="number" step="0.01" value={form.peso_refugado_kg} onChange={(e) => setForm({ ...form, peso_refugado_kg: parseFloat(e.target.value) || 0 })} />
+              <Label htmlFor={`${fieldPrefix}-peso-refugado-kg`}>Peso Refugado (kg)</Label>
+              <Input id={`${fieldPrefix}-peso-refugado-kg`} type="number" step="0.01" value={form.peso_refugado_kg} onChange={(e) => setForm({ ...form, peso_refugado_kg: parseFloat(e.target.value) || 0 })} />
             </div>
             {form.quantidade_refugada > 0 && (
               <div className="col-span-2">
-                <Label>Motivo do Refugo</Label>
+                <Label htmlFor={`${fieldPrefix}-motivo-do-refugo`}>Motivo do Refugo</Label>
                 <Select value={form.motivo_refugo || undefined} onValueChange={(v) => setForm({ ...form, motivo_refugo: v })}>
-                  <SelectTrigger><SelectValue placeholder="Selecione o motivo" /></SelectTrigger>
+                  <SelectTrigger id={`${fieldPrefix}-motivo-do-refugo`}><SelectValue placeholder="Selecione o motivo" /></SelectTrigger>
                   <SelectContent>
                     <SelectItem value="Corte Errado">Corte Errado</SelectItem>
                     <SelectItem value="Dobra Errada">Dobra Errada</SelectItem>
@@ -80,20 +81,20 @@ export default function ApontamentoSimplesForm({ form, setForm, itensDisponiveis
               </div>
             )}
             <div>
-              <Label>Tempo em Minutos</Label>
-              <Input type="number" value={form.tempo_minutos} onChange={(e) => setForm({ ...form, tempo_minutos: parseInt(e.target.value, 10) || 0 })} />
+              <Label htmlFor={`${fieldPrefix}-tempo-em-minutos`}>Tempo em Minutos</Label>
+              <Input id={`${fieldPrefix}-tempo-em-minutos`} type="number" value={form.tempo_minutos} onChange={(e) => setForm({ ...form, tempo_minutos: parseInt(e.target.value, 10) || 0 })} />
             </div>
             <div>
-              <Label>Hora Início</Label>
-              <Input type="time" value={form.hora_inicio} onChange={(e) => setForm({ ...form, hora_inicio: e.target.value })} />
+              <Label htmlFor={`${fieldPrefix}-hora-inicio`}>Hora Início</Label>
+              <Input id={`${fieldPrefix}-hora-inicio`} type="time" value={form.hora_inicio} onChange={(e) => setForm({ ...form, hora_inicio: e.target.value })} />
             </div>
             <div>
-              <Label>Hora Fim</Label>
-              <Input type="time" value={form.hora_fim} onChange={(e) => setForm({ ...form, hora_fim: e.target.value })} />
+              <Label htmlFor={`${fieldPrefix}-hora-fim`}>Hora Fim</Label>
+              <Input id={`${fieldPrefix}-hora-fim`} type="time" value={form.hora_fim} onChange={(e) => setForm({ ...form, hora_fim: e.target.value })} />
             </div>
             <div className="col-span-2">
-              <Label>Observações</Label>
-              <Textarea value={form.observacoes} onChange={(e) => setForm({ ...form, observacoes: e.target.value })} rows={3} />
+              <Label htmlFor={`${fieldPrefix}-observacoes`}>Observações</Label>
+              <Textarea id={`${fieldPrefix}-observacoes`} value={form.observacoes} onChange={(e) => setForm({ ...form, observacoes: e.target.value })} rows={3} />
             </div>
           </div>
           <div className="flex justify-end gap-3 pt-4 border-t">
