@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
 import { useUser } from "@/components/lib/UserContext";
 import { useToast } from "@/components/ui/use-toast";
+import { readIntegrationFlags } from "./integrationStatusRead";
 import useIntegrationConfigSave from "./useIntegrationConfigSave";
 import { useWindow } from "@/components/lib/useWindow";
 import usePermissions from "@/components/lib/usePermissions";
@@ -28,32 +29,19 @@ import {
 
 export default function CentralIntegracoes() {
   const { toast } = useToast();
-  const { empresaAtual, grupoAtual, filterInContext, createInContext } = useContextoVisual();
+  const { contextoCanonico, contextoValido, isLoading: contextLoading, filterInContext, createInContext } = useContextoVisual();
   const { user } = useUser();
   const { openWindow } = useWindow();
   const bindSave = useIntegrationConfigSave();
-  const { hasPermission } = usePermissions();
+  const { hasPermission, isLoading: permissionsLoading } = usePermissions();
   const [salvandoKey, setSalvandoKey] = React.useState(null);
   const salvandoRef = React.useRef(false);
 
-  const grupoAtivoId = grupoAtual?.id
-    || empresaAtual?.group_id
-    || empresaAtual?.grupo_id
-    || user?.grupo_atual_id
-    || user?.grupo_padrao_id
-    || (() => {
-      try { return localStorage.getItem("group_atual_id"); } catch { return null; }
-    })();
-
-  const scopeId = empresaAtual?.id || grupoAtivoId || null;
-  const scope = empresaAtual?.id
-    ? { empresa_id: empresaAtual.id }
-    : grupoAtivoId
-      ? { group_id: grupoAtivoId }
-      : {};
-  const scopeLabel = empresaAtual?.id ? "empresa atual" : grupoAtivoId ? "grupo atual" : "contexto atual";
-  const chaveIntegracoes = scopeId ? `integracoes_${scopeId}` : null;
-  const contextoValido = Boolean(scopeId);
+  const { groupId: grupoAtivoId, empresaId } = contextoCanonico;
+  const scopeId = empresaId || grupoAtivoId;
+  const scope = { group_id: grupoAtivoId, ...(empresaId ? { empresa_id: empresaId } : {}) };
+  const scopeLabel = empresaId ? "empresa atual" : "grupo atual";
+  const chaveIntegracoes = contextoValido ? `integracoes_${scopeId}` : null;
   const podeVisualizarIntegracoes = hasPermission("Sistema", "Integrações", "visualizar") || hasPermission("Sistema", "Integracoes", "visualizar");
   const podeEditarIntegracoes = hasPermission("Sistema", "Integrações", "editar") || hasPermission("Sistema", "Integracoes", "editar");
   const podeCriarIntegracoes = hasPermission("Sistema", "Integrações", "criar") || hasPermission("Sistema", "Integracoes", "criar");
@@ -80,28 +68,37 @@ export default function CentralIntegracoes() {
     }
   };
 
-  const { data: configs = [] } = useQuery({
-    queryKey: ["configuracao-integracao-marketplace", scopeId || "sem-contexto"],
-    enabled: !!scopeId,
-    queryFn: () => filterInContext("ConfiguracaoIntegracaoMarketplace", {}, undefined, 500),
-  });
-
-  const { data: cfgIntegracoes } = useQuery({
-    queryKey: ["cfg-integracoes", chaveIntegracoes, scopeId || "sem-contexto"],
-    enabled: !!chaveIntegracoes,
+  const podeConsultar = contextoValido && !!user?.id && !contextLoading && !permissionsLoading && podeVisualizarIntegracoes;
+  const identity = [user?.id, grupoAtivoId, empresaId];
+  const marketplaces = useQuery({
+    queryKey: ["configuracao-integracao-marketplace", ...identity],
+    enabled: podeConsultar,
     queryFn: async () => {
-      const existentes = await filterInContext("ConfiguracaoSistema", { chave: chaveIntegracoes }, undefined, 1);
-      return existentes?.[0] || null;
+      if (!podeConsultar) return 0;
+      const rows = await filterInContext("ConfiguracaoIntegracaoMarketplace", scope, undefined, 500);
+      if (!Array.isArray(rows)) throw new Error("Resposta inválida dos marketplaces.");
+      return rows.length;
     },
   });
 
+  const integracoes = useQuery({
+    queryKey: ["cfg-integracoes", ...identity],
+    enabled: podeConsultar,
+    queryFn: async () => {
+      if (!podeConsultar) return null;
+      const rows = await filterInContext("ConfiguracaoSistema", { chave: chaveIntegracoes, ...scope }, undefined, 1);
+      return readIntegrationFlags(rows);
+    },
+  });
+  const { data: cfgIntegracoes } = integracoes;
+
   const setAtivo = async (key, ativo) => {
-    if (salvandoRef.current) return;
+    if (!podeConsultar || !integracoes.isSuccess || integracoes.isFetching || salvandoRef.current) return;
     salvandoRef.current = true;
     setSalvandoKey(key);
     try {
       const { submit } = bindSave({
-        key, expectedGroupId: grupoAtivoId, expectedEmpresaId: empresaAtual?.id || null,
+        key, expectedGroupId: grupoAtivoId, expectedEmpresaId: empresaId,
         activeOnly: true,
         onAudit: ({ acao, sucesso, operacao }) => {
           const movimento = acao === "Configuração salva" ? (ativo ? "Ativacao" : "Desativacao") : acao;
@@ -117,7 +114,7 @@ export default function CentralIntegracoes() {
     }
   };
 
-  const isAtivo = (key) => Boolean(cfgIntegracoes?.[key]?.ativo);
+  const isAtivo = (key) => cfgIntegracoes?.[key] === true;
 
   const abrirConfiguracao = async (integracao) => {
     if (!chaveIntegracoes) {
@@ -149,7 +146,7 @@ export default function CentralIntegracoes() {
       const configKey = integracao.key;
       const needsSaveHandler = configKey === "integracao_boletos" || configKey === "integracao_whatsapp";
       const configProps = needsSaveHandler ? await bindSave({
-        key: configKey, expectedGroupId: grupoAtivoId, expectedEmpresaId: empresaAtual?.id || null,
+        key: configKey, expectedGroupId: grupoAtivoId, expectedEmpresaId: empresaId,
         onAudit: ({ acao, sucesso, operacao }) => auditarIntegracao({
           acao, sucesso, integracao: configKey, descricao: acao, dadosNovos: { operacao },
         }),
@@ -160,7 +157,7 @@ export default function CentralIntegracoes() {
         {
           windowMode: true,
           ...configProps,
-          empresaId: empresaAtual?.id || null,
+          empresaId: empresaId,
           groupId: grupoAtivoId || null,
           scope,
         },
@@ -211,7 +208,7 @@ export default function CentralIntegracoes() {
     {
       nome: "Marketplaces",
       tipo: "E-commerce",
-      status: configs.length > 0 ? "Ativo" : "Inativo",
+      status: marketplaces.isError ? "Indisponível" : !marketplaces.isSuccess ? "Consultando…" : marketplaces.data > 0 ? "Configurado" : "Inativo",
       icon: ShoppingCart,
       cor: "text-purple-600",
       descricao: "Mercado Livre, Shopee, Amazon",
@@ -232,27 +229,34 @@ export default function CentralIntegracoes() {
     },
   ];
 
-  const getStatusIcon = (integracao) => {
-    const active = integracao.key && isAtivo(integracao.key);
-    if (active || integracao.status === "Ativo" || integracao.status === "Configurado") {
-      return <CheckCircle className="w-5 h-5 text-green-600" />;
-    }
-    if (integracao.status === "Inativo") return <XCircle className="w-5 h-5 text-red-600" />;
-    return <Loader2 className="w-5 h-5 text-yellow-600 animate-spin" />;
+  const getBadgeLabel = (integracao) => {
+    const value = integracao.key ? cfgIntegracoes?.[integracao.key] : null;
+    return typeof value === "boolean" ? (value ? "Ativo" : "Inativo") : integracao.status;
   };
-
-  const getBadgeClass = (integracao) => {
-    if ((integracao.key && isAtivo(integracao.key)) || integracao.status === "Ativo" || integracao.status === "Configurado") {
-      return "bg-green-100 text-green-800";
-    }
-    if (integracao.status === "Inativo") return "bg-red-100 text-red-800";
+  const getStatusIcon = (status) => {
+    if (status === "Ativo" || status === "Configurado") return <CheckCircle className="w-5 h-5 text-green-600" aria-hidden />;
+    if (status === "Inativo") return <XCircle className="w-5 h-5 text-red-600" aria-hidden />;
+    return status === "Consultando…" ? <Loader2 className="w-5 h-5 text-yellow-600 animate-spin" aria-hidden /> : null;
+  };
+  const getBadgeClass = (status) => {
+    if (status === "Ativo" || status === "Configurado") return "bg-green-100 text-green-800";
+    if (status === "Inativo") return "bg-red-100 text-red-800";
     return "bg-yellow-100 text-yellow-800";
   };
 
-  const getBadgeLabel = (integracao) => {
-    if (integracao.key && isAtivo(integracao.key)) return "Ativo";
-    return integracao.status;
-  };
+  if (contextLoading || permissionsLoading) return <p role="status">Carregando contexto das integrações…</p>;
+  if (!podeConsultar) return <p role="status">Selecione um grupo ou empresa com acesso às integrações.</p>;
+  if (integracoes.isError) {
+    return (
+      <div className="space-y-2">
+        <p role="alert">Não foi possível consultar o estado das integrações.</p>
+        <Button type="button" disabled={integracoes.isFetching} onClick={() => { void integracoes.refetch(); }}>
+          Tentar novamente
+        </Button>
+      </div>
+    );
+  }
+  if (!integracoes.isSuccess) return <p role="status">Consultando o estado das integrações…</p>;
 
   return (
     <div className="w-full h-full space-y-6">
@@ -266,6 +270,7 @@ export default function CentralIntegracoes() {
           const Icon = integracao.icon;
           const ativo = integracao.key ? isAtivo(integracao.key) : false;
           const salvando = salvandoKey === integracao.key;
+          const status = getBadgeLabel(integracao);
 
           return (
             <Card key={integracao.key || integracao.nome} className="hover:shadow-lg transition-shadow">
@@ -281,7 +286,7 @@ export default function CentralIntegracoes() {
                     </div>
                   </div>
 
-                  {getStatusIcon(integracao)}
+                  {getStatusIcon(status)}
                 </div>
               </CardHeader>
 
@@ -289,8 +294,8 @@ export default function CentralIntegracoes() {
                 <p className="text-sm text-slate-600 mb-3">{integracao.descricao}</p>
 
                 <div className="flex items-center gap-2">
-                  <Badge className={getBadgeClass(integracao)}>
-                    {getBadgeLabel(integracao)}
+                  <Badge className={getBadgeClass(status)}>
+                    {status}
                   </Badge>
 
                   {integracao.key && (
@@ -298,7 +303,7 @@ export default function CentralIntegracoes() {
                       size="sm"
                       variant="outline"
                       onClick={() => setAtivo(integracao.key, !ativo)}
-                      disabled={!contextoValido || Boolean(salvandoKey) || (cfgIntegracoes ? !podeEditarIntegracoes : !podeCriarIntegracoes)}
+                      disabled={integracoes.isFetching || Boolean(salvandoKey) || (cfgIntegracoes ? !podeEditarIntegracoes : !podeCriarIntegracoes)}
                       data-action={`Integracoes.${integracao.key}.toggle`}
                       data-permission={cfgIntegracoes ? "Sistema.Integracoes.editar" : "Sistema.Integracoes.criar"}
                       data-context-required="group-or-company"
