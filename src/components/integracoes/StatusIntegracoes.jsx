@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { readErpHttpSession, subscribeErpHttpContext } from '@/api/erpHttpSession';
+import { isHttpBackendMode } from '@/api/base44Client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -42,6 +43,23 @@ const summarizeIntegrationStatus = (resultado = {}) => {
 };
 
 export default function StatusIntegracoes({ empresaId, groupId }) {
+  const { contextoCanonico, contextoValido, isLoading: contextLoading } = useContextoVisual();
+  const { user, isLoading: userLoading } = useUser();
+  const { hasPermission, isLoading: permissionsLoading } = usePermissions();
+  const podeVisualizar = hasPermission('Sistema', 'Integracoes', 'visualizar') || hasPermission('Sistema', 'Integrações', 'visualizar');
+  const podeExecutarIntegracoes = hasPermission('Sistema', 'Integracoes', 'executar') || hasPermission('Sistema', 'Integrações', 'executar');
+  const empresa = empresaId || null;
+  if (contextLoading || permissionsLoading || userLoading) return <p role="status">Carregando contexto das integrações…</p>;
+  if (!contextoValido || !user?.id || !podeVisualizar
+    || groupId !== contextoCanonico.groupId || empresa !== contextoCanonico.empresaId) {
+    return <p role="status">Selecione um grupo ou empresa com acesso às integrações.</p>;
+  }
+
+  return <IntegrationStatusPanel key={JSON.stringify([user.id, groupId, empresa, podeExecutarIntegracoes])}
+    empresaId={empresa} groupId={groupId} podeExecutarIntegracoes={podeExecutarIntegracoes} />;
+}
+
+function IntegrationStatusPanel({ empresaId, groupId, podeExecutarIntegracoes }) {
   const [verificandoNFe, setVerificandoNFe] = useState(false);
   const [verificandoBoleto, setVerificandoBoleto] = useState(false);
   const [verificandoWhatsApp, setVerificandoWhatsApp] = useState(false);
@@ -51,11 +69,28 @@ export default function StatusIntegracoes({ empresaId, groupId }) {
   const [statusWhatsApp, setStatusWhatsApp] = useState(null);
   const { filterInContext, createInContext } = useContextoVisual();
   const { user } = useUser();
-  const { isAdmin, hasPermission } = usePermissions();
-  const scopeId = empresaId || groupId || null;
-  const scope = empresaId ? { empresa_id: empresaId, group_id: groupId || null } : groupId ? { group_id: groupId } : {};
-  const contextoValido = !!groupId;
-  const podeExecutarIntegracoes = isAdmin() || hasPermission('Sistema', 'Integracoes', 'executar') || hasPermission('Sistema', 'Integrações', 'executar');
+  const scopeId = empresaId || groupId;
+  const scope = empresaId ? { empresa_id: empresaId, group_id: groupId || null } : { group_id: groupId };
+  const requests = useRef(new Map());
+  const mounted = useRef(false);
+
+  useLayoutEffect(() => {
+    mounted.current = true;
+    const unsubscribe = subscribeErpHttpContext(() => {
+      requests.current.clear();
+      setStatusNFe(null);
+      setStatusBoleto(null);
+      setStatusWhatsApp(null);
+      setVerificandoNFe(false);
+      setVerificandoBoleto(false);
+      setVerificandoWhatsApp(false);
+    });
+    return () => {
+      mounted.current = false;
+      requests.current.clear();
+      unsubscribe();
+    };
+  }, []);
 
   const auditStatus = async ({ acao, integracao, sucesso, operacao = null, configurado = null, conectado = null }) => {
     try {
@@ -80,85 +115,67 @@ export default function StatusIntegracoes({ empresaId, groupId }) {
   };
 
   const verificarConfigLocal = async (key) => {
-    if (!contextoValido) return summarizeIntegrationStatus({ erro: true });
     const chave = `integracoes_${scopeId}`;
     const rows = await filterInContext('ConfiguracaoSistema', { chave, ...scope }, undefined, 1);
-    const cfg = rows?.[0]?.[key];
+    if (!Array.isArray(rows) || (rows.length > 0 && !rows[0]?.id)) throw new Error('Resposta inválida das integrações.');
+    const cfg = rows[0]?.[key];
     const configurado = !!(cfg?.ativo || cfg?.api_key || cfg?.api_url || cfg?.provedor);
-    return summarizeIntegrationStatus({ configurado, conectado: configurado, integracao: { provedor: cfg?.provedor || null } });
+    return { configurado, integracao: { provedor: cfg?.provedor || null } };
   };
 
-  const podeVerificar = async (integracao, setStatus) => {
-    if (contextoValido && podeExecutarIntegracoes) return true;
-    setStatus(summarizeIntegrationStatus({ erro: true }));
-    await auditStatus({ acao: contextoValido ? 'Bloqueio por permissão' : 'Bloqueio sem contexto', integracao, sucesso: false });
-    return false;
-  };
-
-  // Verificar NFe
-  const handleVerificarNFe = async () => {
-    if (!await podeVerificar('nfe', setStatusNFe)) return;
-    setVerificandoNFe(true);
+  const verificar = async (integracao, read, setStatus, setVerificando) => {
+    if (!podeExecutarIntegracoes || !mounted.current || requests.current.has(integracao)) return;
+    if (isHttpBackendMode) {
+      const session = readErpHttpSession();
+      if (!session || session.groupId !== groupId || (session.empresaId || null) !== empresaId
+        || session.actorId !== user?.id) return;
+    }
+    const request = Symbol();
+    requests.current.set(integracao, request);
+    const isCurrent = () => requests.current.get(integracao) === request;
+    setStatus(null);
+    setVerificando(true);
     try {
-      const resultado = empresaId ? await integracaoNFe.verificarConfiguracao(empresaId, groupId) : await verificarConfigLocal('integracao_nfe');
+      const resultado = await read();
+      if (!isCurrent()) return;
+      if (!resultado || (!resultado.erro
+        && typeof resultado.configurado !== 'boolean' && typeof resultado.conectado !== 'boolean')) {
+        throw new Error('Resposta inválida das integrações.');
+      }
       const statusSeguro = summarizeIntegrationStatus(resultado);
-      setStatusNFe(statusSeguro);
-      await auditStatus({ acao: 'Verificacao', integracao: 'nfe', sucesso: true, configurado: statusSeguro.configurado });
-    } catch (error) {
-      console.warn('[StatusIntegracoes] Falha ao verificar NFe:', error);
-      setStatusNFe(summarizeIntegrationStatus({ erro: true }));
-      await auditStatus({ acao: 'Erro na verificacao', integracao: 'nfe', sucesso: false });
+      setStatus(statusSeguro);
+      await auditStatus({
+        acao: 'Verificacao', integracao, sucesso: !statusSeguro.erro,
+        configurado: statusSeguro.configurado, conectado: statusSeguro.conectado,
+      });
+    } catch {
+      if (!isCurrent()) return;
+      setStatus(summarizeIntegrationStatus({ erro: true }));
+      await auditStatus({ acao: 'Erro na verificacao', integracao, sucesso: false });
     } finally {
-      setVerificandoNFe(false);
+      if (isCurrent()) {
+        requests.current.delete(integracao);
+        setVerificando(false);
+      }
     }
   };
 
-  // Verificar Boletos
-  const handleVerificarBoleto = async () => {
-    if (!await podeVerificar('boleto', setStatusBoleto)) return;
-    setVerificandoBoleto(true);
-    try {
-      const resultado = empresaId ? await integracaoBoletos.verificarConfiguracao(empresaId, groupId) : await verificarConfigLocal('integracao_boletos');
-      const statusSeguro = summarizeIntegrationStatus(resultado);
-      setStatusBoleto(statusSeguro);
-      await auditStatus({ acao: 'Verificacao', integracao: 'boleto', sucesso: true, configurado: statusSeguro.configurado });
-    } catch (error) {
-      console.warn('[StatusIntegracoes] Falha ao verificar boleto:', error);
-      setStatusBoleto(summarizeIntegrationStatus({ erro: true }));
-      await auditStatus({ acao: 'Erro na verificacao', integracao: 'boleto', sucesso: false });
-    } finally {
-      setVerificandoBoleto(false);
-    }
-  };
-
-  // Verificar WhatsApp
-  const handleVerificarWhatsApp = async () => {
-    if (!await podeVerificar('whatsapp', setStatusWhatsApp)) return;
-    setVerificandoWhatsApp(true);
-    try {
-      const resultado = empresaId ? await integracaoWhatsApp.verificarConexao(empresaId, groupId) : await verificarConfigLocal('integracao_whatsapp');
-      const statusSeguro = summarizeIntegrationStatus(resultado);
-      setStatusWhatsApp(statusSeguro);
-      await auditStatus({ acao: 'Verificacao', integracao: 'whatsapp', sucesso: true, conectado: statusSeguro.conectado });
-    } catch (error) {
-      console.warn('[StatusIntegracoes] Falha ao verificar WhatsApp:', error);
-      setStatusWhatsApp(summarizeIntegrationStatus({ erro: true }));
-      await auditStatus({ acao: 'Erro na verificacao', integracao: 'whatsapp', sucesso: false });
-    } finally {
-      setVerificandoWhatsApp(false);
-    }
-  };
+  const handleVerificarNFe = () => verificar('nfe',
+    () => empresaId ? integracaoNFe.verificarConfiguracao(empresaId, groupId) : verificarConfigLocal('integracao_nfe'),
+    setStatusNFe, setVerificandoNFe);
+  const handleVerificarBoleto = () => verificar('boleto',
+    () => empresaId ? integracaoBoletos.verificarConfiguracao(empresaId, groupId) : verificarConfigLocal('integracao_boletos'),
+    setStatusBoleto, setVerificandoBoleto);
+  const handleVerificarWhatsApp = () => verificar('whatsapp',
+    () => empresaId ? integracaoWhatsApp.verificarConexao(empresaId, groupId) : verificarConfigLocal('integracao_whatsapp'),
+    setStatusWhatsApp, setVerificandoWhatsApp);
 
   useEffect(() => {
-    setStatusNFe(null);
-    setStatusBoleto(null);
-    setStatusWhatsApp(null);
-    if (contextoValido && podeExecutarIntegracoes) {
-      void handleVerificarNFe();
-      void handleVerificarBoleto();
-      void handleVerificarWhatsApp();
-    }
-  }, [scopeId, groupId, podeExecutarIntegracoes]);
+    if (!podeExecutarIntegracoes) return;
+    void handleVerificarNFe();
+    void handleVerificarBoleto();
+    void handleVerificarWhatsApp();
+  }, [podeExecutarIntegracoes]);
 
   const integracoes = [
     {
@@ -195,7 +212,7 @@ export default function StatusIntegracoes({ empresaId, groupId }) {
       verificando: verificandoWhatsApp,
       onVerificar: handleVerificarWhatsApp,
       provedores: ['Evolution API', 'Baileys', 'WPPCONNECT'],
-      provedor_atual: statusWhatsApp?.whatsapp?.provedor || 'Evolution API'
+      provedor_atual: statusWhatsApp?.whatsapp?.provedor
     }
   ];
 
@@ -218,7 +235,11 @@ export default function StatusIntegracoes({ empresaId, groupId }) {
         {integracoes.map((integracao) => {
           const Icon = integracao.icon;
           const status = integracao.status;
-          const configurado = status?.configurado || status?.conectado;
+          const configurado = !status?.erro && (status?.configurado || status?.conectado);
+          const statusLabel = integracao.verificando ? 'Consultando…'
+            : status?.erro ? 'Consulta indisponível'
+              : !status ? 'Aguardando verificação'
+                : configurado ? 'Configurado' : 'Não Configurado';
           
           return (
             <Card key={integracao.id} className={`border-2 ${
@@ -233,18 +254,11 @@ export default function StatusIntegracoes({ empresaId, groupId }) {
               </CardHeader>
               <CardContent className="p-4 space-y-4">
                 {/* Status */}
-                <div className="flex items-center gap-2">
-                  {configurado ? (
-                    <>
-                      <CheckCircle2 className="w-5 h-5 text-green-600" />
-                      <span className="text-sm font-semibold text-green-700">Configurado</span>
-                    </>
-                  ) : (
-                    <>
-                      <XCircle className="w-5 h-5 text-orange-600" />
-                      <span className="text-sm font-semibold text-orange-700">Não Configurado</span>
-                    </>
-                  )}
+                <div className="flex items-center gap-2" role="status">
+                  {configurado
+                    ? <CheckCircle2 className="w-5 h-5 text-green-600" aria-hidden />
+                    : <XCircle className="w-5 h-5 text-orange-600" aria-hidden />}
+                  <span className="text-sm font-semibold">{statusLabel}</span>
                 </div>
 
                 {/* Provedor */}
