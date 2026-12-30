@@ -47,3 +47,9 @@ test('ConfiguracaoDespesaRecorrenteForm: selects com …', () => {
   assert.match(src, /placeholder="Herda do Tipo ou selecione…"/);
   assert.doesNotMatch(src, /placeholder="Selecione\.\.\."/);
 });
+
+test('CadastrosTableUniversal: ordenação com botão nativo e estado no cabeçalho', () => {
+  const src = readFileSync('src/components/cadastros/CadastrosTableUniversal.jsx', 'utf8');
+  assert.match(src, /<th\s+key=\{col.field\}\s+scope="col"\s+aria-sort=/);
+  assert.match(src, /<button\s+type="button"\s+className="[^"]*min-h-11[^"]*"\s+onClick=\{\(\) => handleSort\(col.field\)\}/);
+});

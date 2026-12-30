@@ -196,30 +196,37 @@ export default function CadastrosTableUniversal({
               <table className="w-full text-sm" aria-label="Tabela Cadastros Table Universal">
                 <thead className="bg-slate-50 border-b border-slate-200 sticky top-0">
                   <tr>
-                    {columns.map((col) => (
-                      <th
-                        key={col.field}
-                        className="px-4 py-3 text-left font-medium text-slate-700 cursor-pointer hover:bg-slate-100 transition-colors"
-                        onClick={() => col.sortable !== false && handleSort(col.field)}
-                      >
-                        <div className="flex items-center gap-2 w-full justify-between">
-                          <span>{col.label}</span>
-                          {col.sortable !== false && (
-                            <span className="text-xs">
-                              {sortField.replace(/^-/, "") === col.field ? (
-                                sortField.startsWith("-") ? (
-                                  <ChevronDown className="w-4 h-4 inline" />
-                                ) : (
-                                  <ChevronUp className="w-4 h-4 inline" />
-                                )
+                    {columns.map((col) => {
+                      const ordenada = sortField.replace(/^-/, "") === col.field;
+                      const descendente = sortField.startsWith("-");
+                      const SortIcon = descendente ? ChevronDown : ChevronUp;
+
+                      return (
+                        <th
+                          key={col.field}
+                          scope="col"
+                          aria-sort={ordenada ? (descendente ? "descending" : "ascending") : undefined}
+                          className="text-left font-medium text-slate-700"
+                        >
+                          {col.sortable === false ? (
+                            <span className="block px-4 py-3">{col.label}</span>
+                          ) : (
+                            <button
+                              type="button"
+                              className="flex min-h-11 w-full items-center justify-between gap-2 px-4 py-2 text-left hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2"
+                              onClick={() => handleSort(col.field)}
+                            >
+                              {col.label}
+                              {ordenada ? (
+                                <SortIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
                               ) : (
-                                <span className="w-4 h-4 inline opacity-20">⟨⟩</span>
+                                <span className="shrink-0 text-slate-500" aria-hidden="true">⟨⟩</span>
                               )}
-                            </span>
+                            </button>
                           )}
-                        </div>
-                      </th>
-                    ))}
+                        </th>
+                      );
+                    })}
                     <th className="px-4 py-3 text-center font-medium text-slate-700 w-24">Ações</th>
                   </tr>
                 </thead>
