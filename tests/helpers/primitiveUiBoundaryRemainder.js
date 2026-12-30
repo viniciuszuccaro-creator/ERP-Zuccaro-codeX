@@ -213,12 +213,12 @@ const agendaSessionEdits = [
 export function primitiveUiBoundaryRemainder(file, source) {
   if (file === 'src/pages/Agenda.jsx' && source.includes('parseAgendaEventDate')) {
     const legacyDateChanges = [
-      ['formatAgendaDate, parseAgendaDate, parseAgendaEventDate', 'formatAgendaDate, parseAgendaDate', 1],
+      ['formatAgendaEventDate, formatAgendaDate, parseAgendaDate, parseAgendaEventDate', 'formatAgendaDate, parseAgendaDate', 1],
       ['parseAgendaEventDate(e.data_inicio)', 'new Date(e.data_inicio)', 6],
       ['parseAgendaEventDate(evento.data_inicio)', 'new Date(evento.data_inicio)', 2],
       ['parseAgendaEventDate(evento.data_fim)', 'new Date(evento.data_fim)', 1],
-      ['parseAgendaEventDate(visualizandoEvento.data_inicio)', 'new Date(visualizandoEvento.data_inicio)', 1],
-      ['parseAgendaEventDate(visualizandoEvento.data_fim)', 'new Date(visualizandoEvento.data_fim)', 1],
+      ["formatAgendaEventDate(visualizandoEvento.data_inicio, visualizandoEvento.dia_inteiro)", "new Date(visualizandoEvento.data_inicio).toLocaleString('pt-BR')", 1],
+      ["formatAgendaEventDate(visualizandoEvento.data_fim, visualizandoEvento.dia_inteiro)", "new Date(visualizandoEvento.data_fim).toLocaleString('pt-BR')", 1],
     ];
     for (const [reviewed, historical, count] of legacyDateChanges) {
       assert.equal(source.split(reviewed).length - 1, count, 'Exact Agenda date parsing change required');

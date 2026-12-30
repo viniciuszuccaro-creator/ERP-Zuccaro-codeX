@@ -30,7 +30,7 @@ import { useToast } from "@/components/ui/use-toast";
 import { Switch } from "@/components/ui/switch";
 import EventoForm from "@/components/agenda/EventoForm";
 import AgendaListaView from "@/components/agenda/AgendaListaView";
-import { formatAgendaDate, parseAgendaDate, parseAgendaEventDate } from "@/components/agenda/agendaLocalDate";
+import { formatAgendaEventDate, formatAgendaDate, parseAgendaDate, parseAgendaEventDate } from "@/components/agenda/agendaLocalDate";
 import { useWindow } from "@/components/lib/useWindow";
 import ErrorBoundary from "@/components/lib/ErrorBoundary";
 import ProtectedSection from "@/components/security/ProtectedSection";
@@ -1262,13 +1262,13 @@ function AgendaContextual({ contexto, user }) {
                 <div>
                   <p className="text-sm text-slate-500">Data/Hora Início</p>
                   <p className="font-semibold">
-                    {parseAgendaEventDate(visualizandoEvento.data_inicio).toLocaleString('pt-BR')}
+                    {formatAgendaEventDate(visualizandoEvento.data_inicio, visualizandoEvento.dia_inteiro)}
                   </p>
                 </div>
                 <div>
                   <p className="text-sm text-slate-500">Data/Hora Fim</p>
                   <p className="font-semibold">
-                    {parseAgendaEventDate(visualizandoEvento.data_fim).toLocaleString('pt-BR')}
+                    {formatAgendaEventDate(visualizandoEvento.data_fim, visualizandoEvento.dia_inteiro)}
                   </p>
                 </div>
               </div>

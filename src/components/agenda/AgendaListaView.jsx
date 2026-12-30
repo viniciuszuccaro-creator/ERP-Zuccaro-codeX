@@ -1,7 +1,7 @@
 import React from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { parseAgendaEventDate } from "./agendaLocalDate";
+import { formatAgendaEventDate, parseAgendaEventDate } from "./agendaLocalDate";
 
 export default function AgendaListaView({ eventos, onEventoClick, statusColors }) {
   if (!eventos.length) return <p role="status">Nenhum evento encontrado.</p>;
@@ -16,8 +16,7 @@ export default function AgendaListaView({ eventos, onEventoClick, statusColors }
   });
   return (
     <ul aria-label="Eventos da agenda" className="divide-y">
-      {ordered.map(({ evento, date }) => {
-        const validDate = Number.isFinite(date.getTime());
+      {ordered.map(({ evento }) => {
         return (
           <li key={evento.id}>
             <Button type="button" variant="ghost" onClick={() => onEventoClick(evento)}
@@ -25,8 +24,8 @@ export default function AgendaListaView({ eventos, onEventoClick, statusColors }
               <span className="min-w-0 break-words">
                 <span className="block font-semibold">{evento.titulo}</span>
                 <span className="block text-sm text-slate-600">
-                  {validDate ? date.toLocaleDateString("pt-BR") : "Data indisponível"}
-                  {evento.dia_inteiro ? " · Dia inteiro" : validDate && ` · ${date.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}`}
+                  {formatAgendaEventDate(evento.data_inicio, evento.dia_inteiro)}
+                  {evento.dia_inteiro && " · Dia inteiro"}
                   {evento.local && ` · ${evento.local}`}
                 </span>
               </span>
