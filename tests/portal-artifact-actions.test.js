@@ -2,10 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import ts from 'typescript';
-import {assertPortalTituloDoCliente} from '../src/components/lib/portalClientePolicy.js';
+import {assertPortalTituloDoCliente,filtrarTitulosPortal} from '../src/components/lib/portalClientePolicy.js';
 import {consolidation84Hunks,consolidation84Remainder} from './helpers/consolidation84Remainder.js';
 import {portalBoletosPresentationRemainder} from './helpers/portalBoletosPresentationRemainder.js';
 import {portalDocumentsPresentationRemainder} from './helpers/portalDocumentsPresentationRemainder.js';
+import {portalOrdersScope,selectPortalScopeRows} from '../src/components/portal/portalOrdersScope.js';
 const docs='src/components/portal/DocumentosCliente.jsx',boletos='src/components/portal/BoletosList.jsx';
 const title={id:'synthetic-title',cliente_id:'synthetic-client',pix_copia_cola:'synthetic-existing-pix'};
 function callback(file,name,previous=false){
@@ -53,9 +54,52 @@ test('inline invoice callback checks title ownership before opening',()=>{
 test('clipboard failure reports failure without a success claim',async()=>{
  for(const [file,name] of [[docs,'handleCopiarPix'],[boletos,'copiarPix']]){const f=fixture();f.deps.navigator.clipboard.writeText=async()=>{throw Error('synthetic clipboard denial');};await bind(callback(file,name),f.deps)(title);assert.deepEqual(f.events,[['error']]);}
 });
-test('actual boleto query refuses missing or malformed customer even when enabled is bypassed',async()=>{
- const ast=ts.createSourceFile(boletos,fs.readFileSync(boletos,'utf8'),ts.ScriptTarget.Latest,true,ts.ScriptKind.JSX);let query;
- const visit=node=>{if(ts.isCallExpression(node)&&node.expression.getText(ast)==='useQuery')query=node.arguments[0].properties.find(p=>p.name?.getText(ast)==='queryFn').initializer.getText(ast);ts.forEachChild(node,visit);};visit(ast);assert.ok(query);
- for(const cliente of [null,{}, {id:[]},{id:{}},{id:' '},{id:Infinity}]){let calls=0;const run=bind(query,{cliente,base44:{entities:{ContaReceber:{filter:()=>{calls++;throw Error('unexpected read');}}}}});if(!cliente?.id)assert.deepEqual(await run(),[]);else await assert.rejects(run());assert.equal(calls,0);}
- for(const id of ['synthetic-client',23]){const run=bind(query,{cliente:{id},base44:{entities:{ContaReceber:{filter:async(filter,sort,limit)=>{assert.deepEqual(filter,{cliente_id:id});assert.equal(sort,'-data_vencimento');assert.equal(limit,100);return[title];}}}}});assert.deepEqual(await run(),[title]);}
+test('actual boleto query isolates tenants and skips incomplete or unauthorized sessions', async () => {
+ const source = fs.readFileSync(boletos,'utf8');
+ const ast = ts.createSourceFile(boletos,source,ts.ScriptTarget.Latest,true,ts.ScriptKind.JSX);
+ let options;
+ const visit = node => {
+  if (ts.isCallExpression(node) && node.expression.getText(ast)==='useQuery') {
+   options = node.arguments[0].getText(ast);
+  }
+  ts.forEachChild(node,visit);
+ };
+ visit(ast);
+ const baseClient = { id: title.cliente_id, group_id: 'group', empresa_id: 'EMP01' };
+ const seen = [];
+ const base44 = {entities:{ContaReceber:{filter:async (scope,sort,limit) => {
+  assert.equal(sort,'-data_vencimento');
+  assert.equal(limit,100);
+  seen.push(scope);
+  return [
+   {...title,...scope,visivel_no_portal:true},
+   {...title,...scope,id:'foreign',empresa_id:'other',visivel_no_portal:true},
+   {...title,...scope,id:'hidden',visivel_no_portal:false},
+  ];
+ }}}};
+ const makeOptions = (cliente,user,authLoading=false,authError=null) => {
+  const scope = bind(callback(boletos,'scope'),{cliente,user,authLoading,authError,portalOrdersScope});
+  return bind(options,{cliente,user,scope,base44,selectPortalScopeRows,filtrarTitulosPortal});
+ };
+ const actor = {id:'actor-one'};
+ for (const invalid of [null,{}, {...baseClient,id:[]}, {...baseClient,group_id:' '}, {...baseClient,empresa_id:Infinity}]) {
+  const {enabled,queryFn} = makeOptions(invalid,actor);
+  assert.equal(enabled,false);
+  assert.deepEqual(await queryFn(),[]);
+ }
+ for (const config of [makeOptions(baseClient,null),makeOptions(baseClient,actor,true),makeOptions(baseClient,actor,false,Error())]) {
+  assert.equal(config.enabled,false);
+  assert.deepEqual(await config.queryFn(),[]);
+ }
+ assert.deepEqual(seen,[]);
+ const first = makeOptions(baseClient,actor);
+ const second = makeOptions({...baseClient,empresa_id:'EMP03'},actor);
+ const otherActor = makeOptions(baseClient,{id:'actor-two'});
+ assert.notDeepEqual(first.queryKey,second.queryKey);
+ assert.notDeepEqual(first.queryKey,otherActor.queryKey);
+ for (const config of [first,second]) {
+  assert.equal(config.enabled,true);
+  assert.deepEqual((await config.queryFn()).map(row=>row.id),[title.id]);
+ }
+ assert.deepEqual(seen.map(scope=>scope.empresa_id),['EMP01','EMP03']);
 });

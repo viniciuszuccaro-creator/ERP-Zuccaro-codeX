@@ -5,6 +5,8 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Receipt, Clipboard, RefreshCw } from 'lucide-react';
+import { useUser } from '@/components/lib/UserContext';
+import { portalOrdersScope, selectPortalScopeRows } from './portalOrdersScope';
 import { toast } from 'sonner';
 import { displayScalar, isSafeHttpUrl } from '@/lib/utils';
 import {
@@ -16,18 +18,19 @@ import {
 
 export default function BoletosList({ cliente }) {
   const qc = useQueryClient();
-  const { data: boletosRaw = [] } = useQuery({
-    queryKey: ['portal-boletos', cliente?.id],
-    enabled: !!cliente?.id,
+  const { user, isLoading: authLoading, error: authError } = useUser();
+  const scope = !authLoading && !authError ? portalOrdersScope(cliente, user?.id) : null;
+  const { data: boletos = [], isPending, isError } = useQuery({
+    queryKey: ['portal-boletos', cliente?.id, user?.id, scope],
+    enabled: !!scope,
     queryFn: async () => {
-      if (!cliente?.id) return [];
-      if (!(typeof cliente.id === 'string' && cliente.id.trim()) && !(typeof cliente.id === 'number' && Number.isFinite(cliente.id))) throw new Error('Cliente do portal invalido.');
-      return base44.entities.ContaReceber.filter({ cliente_id: cliente.id }, '-data_vencimento', 100);
+      if (!scope) return [];
+      const records = await base44.entities.ContaReceber.filter(scope, '-data_vencimento', 100);
+      return filtrarTitulosPortal(selectPortalScopeRows(records, scope), scope.cliente_id);
     },
   });
 
-  const boletos = filtrarTitulosPortal(boletosRaw, cliente?.id);
-  const saldo = calcularSaldoPortal(boletosRaw, cliente?.id);
+  const saldo = calcularSaldoPortal(boletos, scope?.cliente_id);
 
   const emitir = useMutation({
     mutationFn: async (/** @type {import('../lib/portalClientePolicy').PortalRecord} */ titulo) => {
@@ -64,6 +67,13 @@ export default function BoletosList({ cliente }) {
       toast.error('Não foi possível copiar o PIX');
     }
   };
+
+  if (authLoading || (scope && isPending)) {
+    return <p role="status" className="text-sm text-muted-foreground">Carregando boletos…</p>;
+  }
+  if (!scope || isError) {
+    return <p role="status" className="text-sm text-muted-foreground">Boletos indisponíveis.</p>;
+  }
 
   return (
     <div className="space-y-3">
