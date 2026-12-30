@@ -57,6 +57,9 @@ test('configuração exige uma autorização booleana explícita', () => {
   const source = readFileSync('src/components/lib/useToggleConfig.jsx', 'utf8');
   const policy = source.slice(source.indexOf('const CONFIG_PERMISSION_RULES'), source.indexOf('export async function loadScopedConfiguracaoSistema'));
   const canEdit = new Function(`${policy.replaceAll('export ', '')}\nreturn canEditConfigByPermission;`)();
+  const canEditGeneral = (key) => key === 'Sistema.Configuracoes.editar';
+  assert.equal(canEdit(canEditGeneral, 'qualquer_config', 'Segurança'), false);
+  assert.equal(canEdit(key => key === 'Sistema.Seguranca.editar', 'qualquer_config', 'Segurança'), true);
   assert.equal(canEdit(() => 'true', 'fiscal_teste', 'Fiscal'), false);
   assert.equal(canEdit(() => true, 'fiscal_teste', 'Fiscal'), true);
   assert.equal(canEdit((module, section) => module === 'Sistema' && section === 'Fiscal', 'fiscal_teste', 'Fiscal'), true);

@@ -17,27 +17,27 @@ function canFallbackConfigToLocalEntity(flags) {
 }
 
 const CONFIG_PERMISSION_RULES = [
-  { match: (chave, categoria) => String(categoria || '').toLowerCase().includes('seguranca') || String(chave || '').startsWith('seg_'), permissions: [['Sistema', 'Seguranca', 'editar'], ['Sistema', 'Segurança', 'editar']] },
-  { match: (chave, categoria) => String(categoria || '').toLowerCase().includes('notific'), permissions: [['Sistema', 'Notificacoes', 'editar'], ['Sistema', 'Configurações', 'editar'], ['Sistema', 'Configuracoes', 'editar']] },
-  { match: (chave, categoria) => String(categoria || '').toLowerCase().includes('fiscal') || String(chave || '').startsWith('fiscal_'), permissions: [['Sistema', 'Fiscal', 'editar'], ['Sistema', 'Configurações', 'editar'], ['Sistema', 'Configuracoes', 'editar']] },
-  { match: (chave) => String(chave || '').startsWith('ia_') || String(chave || '').startsWith('cc_ia_'), permissions: [['Sistema', 'IA e Otimização', 'editar'], ['Sistema', 'IA e Otimizacao', 'editar'], ['Sistema', 'Configurações', 'editar']] },
-  { match: () => true, permissions: [['Sistema', 'Configurações', 'editar'], ['Sistema', 'Configuracoes', 'editar'], ['Sistema', 'Sistema', 'editar']] },
+  { key: 'Sistema.Seguranca.editar', match: (chave, categoria) => categoria.includes('seguranca') || chave.startsWith('seg_'), permissions: [['Sistema', 'Seguranca', 'editar'], ['Sistema', 'Segurança', 'editar']] },
+  { key: 'Sistema.Notificacoes.editar', match: (chave, categoria) => categoria.includes('notific'), permissions: [['Sistema', 'Notificacoes', 'editar'], ['Sistema', 'Configurações', 'editar'], ['Sistema', 'Configuracoes', 'editar']] },
+  { key: 'Sistema.Fiscal.editar', match: (chave, categoria) => categoria.includes('fiscal') || chave.startsWith('fiscal_'), permissions: [['Sistema', 'Fiscal', 'editar'], ['Sistema', 'Configurações', 'editar'], ['Sistema', 'Configuracoes', 'editar']] },
+  { key: 'Sistema.IA e Otimizacao.editar', match: (chave) => chave.startsWith('ia_') || chave.startsWith('cc_ia_'), permissions: [['Sistema', 'IA e Otimização', 'editar'], ['Sistema', 'IA e Otimizacao', 'editar'], ['Sistema', 'Configurações', 'editar']] },
+  { key: 'Sistema.Configuracoes.editar', match: () => true, permissions: [['Sistema', 'Configurações', 'editar'], ['Sistema', 'Configuracoes', 'editar'], ['Sistema', 'Sistema', 'editar']] },
 ];
 
-export function getConfigPermissionKey(chave, categoria) {
+function getConfigPermissionRule(chave, categoria) {
   const key = String(chave || '');
-  const cat = String(categoria || '').toLowerCase();
-  if (cat.includes('seguranca') || key.startsWith('seg_')) return 'Sistema.Seguranca.editar';
-  if (cat.includes('notific')) return 'Sistema.Notificacoes.editar';
-  if (cat.includes('fiscal') || key.startsWith('fiscal_')) return 'Sistema.Fiscal.editar';
-  if (key.startsWith('ia_') || key.startsWith('cc_ia_')) return 'Sistema.IA e Otimizacao.editar';
-  return 'Sistema.Configuracoes.editar';
+  const category = String(categoria || '').normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+  return CONFIG_PERMISSION_RULES.find(rule => rule.match(key, category));
+}
+
+export function getConfigPermissionKey(chave, categoria) {
+  return getConfigPermissionRule(chave, categoria)?.key;
 }
 
 export function canEditConfigByPermission(hasPermission, chave, categoria) {
-  const rule = CONFIG_PERMISSION_RULES.find(item => item.match(chave, categoria));
+  const rule = getConfigPermissionRule(chave, categoria);
   try {
-    if (hasPermission(getConfigPermissionKey(chave, categoria)) === true) return true;
+    if (rule && hasPermission(rule.key) === true) return true;
   } catch (error) {
     console.warn('[useToggleConfig] Permissao granular indisponivel', error);
   }
