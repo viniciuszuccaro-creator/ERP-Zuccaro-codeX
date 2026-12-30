@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useCallback, useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
@@ -8,6 +8,10 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Zap, CheckCircle2, X, CreditCard, QrCode } from "lucide-react";
+import { useContextoVisual } from "@/components/lib/useContextoVisual";
+import usePermissions from "@/components/lib/usePermissions";
+import { pertenceAEmpresa } from "@/components/lib/financeiroTituloPolicy";
+import useCobrancaOperationVersion from "./useCobrancaOperationVersion";
 import { useUser } from "@/components/lib/UserContext";
 import { toast } from "sonner";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -16,127 +20,184 @@ import { Alert, AlertDescription } from "@/components/ui/alert";
  * ETAPA 4 - Simulador de Pagamento
  * Simula webhook de gateway para testar fluxo completo
  */
+const formasSimuladas = new Set(["PIX", "Boleto", "Cartão Crédito", "Cartão Débito"]);
+
 export default function SimularPagamentoModal({ isOpen, onClose, contaReceber }) {
   const { user } = useUser();
+  const contexto = useContextoVisual();
+  const { groupId, empresaId } = contexto.contextoCanonico;
+  return <SimulacaoNoContexto key={JSON.stringify([user?.id, groupId, empresaId, contaReceber?.id])}
+    {...{ isOpen, onClose, contaReceber, contexto, user }} />;
+}
+
+function SimulacaoNoContexto({ isOpen, onClose, contaReceber, contexto, user }) {
+  const { contextoCanonico, contextoValido, isLoading: contextoCarregando, getInContext } = contexto;
+  const { groupId, empresaId } = contextoCanonico;
+  const { hasPermission, isLoading: permissoesCarregando } = usePermissions();
+  const podeSimular = hasPermission("Financeiro", "ContaReceber", "simular_pagamento")
+    || hasPermission("Financeiro", "Contas a Receber", "simular_pagamento");
+  const podeBaixar = ["baixar", "receber", "liquidar"].some((acao) => hasPermission("Financeiro", "ContaReceber", acao));
+  const contextoApto = Boolean(isOpen && user?.id && contextoValido && groupId && empresaId
+    && !contextoCarregando && !permissoesCarregando && podeSimular && podeBaixar
+    && contaReceber?.id && pertenceAEmpresa(contaReceber, groupId, empresaId));
+  const podeEnviar = contextoApto && contaReceber.status_cobranca === "gerada_simulada"
+    && ["Pendente", "Atrasado"].includes(contaReceber.status);
+
   const queryClient = useQueryClient();
   const [processando, setProcessando] = useState(false);
   const [pago, setPago] = useState(false);
   const [dadosSimulacao, setDadosSimulacao] = useState({
-    forma_pagamento: contaReceber?.forma_cobranca || 'PIX',
+    forma_pagamento: formasSimuladas.has(contaReceber?.forma_cobranca) ? contaReceber.forma_cobranca : 'PIX',
     valor_pago: contaReceber?.valor || 0,
     data_pagamento: new Date().toISOString().split('T')[0]
   });
 
+  const limparResultado = useCallback(() => {
+    setPago(false);
+    setProcessando(false);
+  }, []);
+  const operacaoAtual = useCobrancaOperationVersion(
+    JSON.stringify([user?.id, groupId, empresaId, contaReceber?.id, contextoApto]),
+    limparResultado,
+  );
+
   const simularPagamentoMutation = useMutation({
-    mutationFn: async () => {
+    mutationFn: async (/** @type {number} */ versao) => {
+      const verificarOperacao = () => {
+        if (versao !== operacaoAtual.current) throw new Error("A sessão ou empresa mudou durante a simulação.");
+      };
+      verificarOperacao();
+      if (!podeEnviar) throw new Error("Simulação indisponível para este título no contexto atual.");
+      const valor = Number(dadosSimulacao.valor_pago);
+      const data = dadosSimulacao.data_pagamento;
+      const dataValidada = new Date(`${data}T00:00:00Z`);
+      if (!Number.isFinite(valor) || valor <= 0 || !formasSimuladas.has(dadosSimulacao.forma_pagamento)
+        || !/^\d{4}-\d{2}-\d{2}$/.test(data) || !Number.isFinite(dataValidada.getTime())
+        || dataValidada.toISOString().slice(0, 10) !== data) {
+        throw new Error("Confira a forma, o valor e a data do pagamento.");
+      }
       setProcessando(true);
+      const tituloAtual = await getInContext("ContaReceber", contaReceber.id);
+      verificarOperacao();
+      if (tituloAtual?.id !== contaReceber.id || !pertenceAEmpresa(tituloAtual, groupId, empresaId)
+        || tituloAtual.status_cobranca !== "gerada_simulada" || !["Pendente", "Atrasado"].includes(tituloAtual.status)) {
+        throw new Error("O título já mudou ou está fora do contexto ativo.");
+      }
 
       // 1. Criar Pagamento Omnichannel
       const pagamento = await base44.entities.PagamentoOmnichannel.create({
-        group_id: contaReceber.group_id,
-        empresa_id: contaReceber.empresa_id,
+        group_id: groupId,
+        empresa_id: empresaId,
         origem_pagamento: "Simulação Manual",
-        id_cliente: contaReceber.cliente_id,
-        cliente_nome: contaReceber.cliente,
-        cliente_cpf_cnpj: contaReceber.cliente_cpf_cnpj,
-        valor_bruto: dadosSimulacao.valor_pago,
-        valor_liquido: dadosSimulacao.valor_pago,
+        id_cliente: tituloAtual.cliente_id,
+        cliente_nome: tituloAtual.cliente,
+        cliente_cpf_cnpj: tituloAtual.cliente_cpf_cnpj,
+        valor_bruto: valor,
+        valor_liquido: valor,
         forma_pagamento: dadosSimulacao.forma_pagamento,
-        gateway_utilizado: contaReceber.provedor_pagamento || 'Asaas',
+        gateway_utilizado: tituloAtual.provedor_pagamento || 'Asaas',
         status_transacao: "Aprovado",
         status_conferencia: "Pendente",
         data_transacao: dadosSimulacao.data_pagamento,
         id_transacao_gateway: `sim_${Date.now()}`,
-        conta_receber_id: contaReceber.id,
+        conta_receber_id: tituloAtual.id,
         webhook_recebido: true,
         webhook_payload: {
           simulado: true,
           event: 'PAYMENT_RECEIVED',
           payment: {
-            id: contaReceber.id_cobranca_externa,
+            id: tituloAtual.id_cobranca_externa,
             status: 'RECEIVED',
-            value: dadosSimulacao.valor_pago
+            value: valor
           }
         }
       });
 
+      verificarOperacao();
       // 2. Baixar Conta a Receber
-      await base44.entities.ContaReceber.update(contaReceber.id, {
+      await base44.entities.ContaReceber.update(tituloAtual.id, {
+        group_id: groupId,
+        empresa_id: empresaId,
         status: 'Recebido',
         data_recebimento: dadosSimulacao.data_pagamento,
-        valor_recebido: dadosSimulacao.valor_pago,
+        valor_recebido: valor,
         forma_recebimento: dadosSimulacao.forma_pagamento,
         data_retorno_pagamento: new Date().toISOString(),
         status_cobranca: 'paga',
         webhook_status: 'pago'
       });
 
+      verificarOperacao();
       // 3. Criar Ordem de Liquidação para Caixa
       await base44.entities.CaixaOrdemLiquidacao.create({
-        group_id: contaReceber.group_id,
-        empresa_id: contaReceber.empresa_id,
+        group_id: groupId,
+        empresa_id: empresaId,
         tipo_operacao: 'Recebimento',
         origem: 'Simulação Gateway',
-        valor_total: dadosSimulacao.valor_pago,
+        valor_total: valor,
         forma_pagamento_pretendida: dadosSimulacao.forma_pagamento,
         status: 'Pendente',
         titulos_vinculados: [{
-          titulo_id: contaReceber.id,
-          numero_titulo: contaReceber.numero_documento || contaReceber.descricao,
-          cliente_fornecedor_nome: contaReceber.cliente,
-          valor_titulo: dadosSimulacao.valor_pago,
-          data_vencimento: contaReceber.data_vencimento
+          titulo_id: tituloAtual.id,
+          numero_titulo: tituloAtual.numero_documento || tituloAtual.descricao,
+          cliente_fornecedor_nome: tituloAtual.cliente,
+          valor_titulo: valor,
+          data_vencimento: tituloAtual.data_vencimento
         }],
         pagamento_omnichannel_id: pagamento.id,
         usuario_solicitante_id: user?.id
       });
 
+      verificarOperacao();
       // 4. Criar Histórico Cliente
-      if (contaReceber.cliente_id) {
+      if (tituloAtual.cliente_id) {
         await base44.entities.HistoricoCliente.create({
-          group_id: contaReceber.group_id,
-          empresa_id: contaReceber.empresa_id,
-          cliente_id: contaReceber.cliente_id,
-          cliente_nome: contaReceber.cliente,
+          group_id: groupId,
+          empresa_id: empresaId,
+          cliente_id: tituloAtual.cliente_id,
+          cliente_nome: tituloAtual.cliente,
           modulo_origem: "Financeiro",
-          referencia_id: contaReceber.id,
+          referencia_id: tituloAtual.id,
           referencia_tipo: "ContaReceber",
           tipo_evento: "Recebimento",
           titulo_evento: `Recebimento via ${dadosSimulacao.forma_pagamento}`,
-          descricao_detalhada: `Simulação de pagamento - R$ ${dadosSimulacao.valor_pago.toFixed(2)}`,
+          descricao_detalhada: `Simulação de pagamento - R$ ${valor.toFixed(2)}`,
           usuario_responsavel: user?.full_name || "Sistema",
           data_evento: dadosSimulacao.data_pagamento,
-          valor_relacionado: dadosSimulacao.valor_pago,
+          valor_relacionado: valor,
           resolvido: true
         });
       }
 
+      verificarOperacao();
       // 5. Log de Cobrança
       await base44.entities.LogCobranca.create({
-        group_id: contaReceber.group_id,
-        empresa_id: contaReceber.empresa_id,
-        conta_receber_id: contaReceber.id,
+        group_id: groupId,
+        empresa_id: empresaId,
+        conta_receber_id: tituloAtual.id,
         tipo_operacao: "webhook_pagamento",
-        provedor: contaReceber.provedor_pagamento || "Simulação",
+        provedor: tituloAtual.provedor_pagamento || "Simulação",
         data_hora: new Date().toISOString(),
         status_operacao: "simulado",
         mensagem: "Pagamento simulado manualmente",
-        valor_operacao: dadosSimulacao.valor_pago,
+        valor_operacao: valor,
         usuario_nome: user?.full_name || "Sistema"
       });
 
       return pagamento;
     },
-    onSuccess: () => {
+    onSuccess: (_, versao) => {
       queryClient.invalidateQueries({ queryKey: ['contasReceber'] });
       queryClient.invalidateQueries({ queryKey: ['pagamentos-omnichannel'] });
       queryClient.invalidateQueries({ queryKey: ['caixa-ordens-liquidacao'] });
       queryClient.invalidateQueries({ queryKey: ['historico-cliente'] });
+      if (versao !== operacaoAtual.current) return;
       setPago(true);
       setProcessando(false);
       toast.success("✅ Pagamento simulado com sucesso!");
     },
-    onError: (error) => {
+    onError: (error, versao) => {
+      if (versao !== operacaoAtual.current) return;
       setProcessando(false);
       toast.error("Erro ao simular pagamento: " + error.message);
     }
@@ -159,7 +220,9 @@ export default function SimularPagamentoModal({ isOpen, onClose, contaReceber })
           </div>
         </CardHeader>
         <CardContent className="space-y-6 pt-6">
-          {!pago ? (
+          {(!contextoApto || (!pago && !podeEnviar)) ? (
+            <Alert><AlertDescription>Simulação indisponível para este título no contexto atual.</AlertDescription></Alert>
+          ) : !pago ? (
             <>
               {/* INFO CONTA */}
               <Card className="bg-slate-50 border-slate-200">
@@ -261,9 +324,9 @@ export default function SimularPagamentoModal({ isOpen, onClose, contaReceber })
                   Cancelar
                 </Button>
                 <Button
-                  onClick={() => simularPagamentoMutation.mutate()}
+                  onClick={() => simularPagamentoMutation.mutate(operacaoAtual.current)}
                   className="flex-1 bg-green-600 hover:bg-green-700"
-                  disabled={processando}
+                  disabled={processando || simularPagamentoMutation.isPending}
                 >
                   <Zap className="w-4 h-4 mr-2" />
                   {processando ? "Processando..." : "Simular Pagamento"}

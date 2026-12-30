@@ -175,3 +175,33 @@ test('actual order mutation blocks context/action/title permissions and propagat
   await assert.rejects(callback(orders, 'liquidarOrdemMutation', 'mutationFn', h.env)(orderCommand()), value => value === error);
   assert.deepEqual(h.events, []); assert.deepEqual(h.audits, []);
 });
+
+test('simulation rechecks ownership and status before writes and stops subsequent writes on session change', async () => {
+  const file = prefix + 'SimularPagamentoModal.jsx';
+  const title = { id: 'synthetic-title', group_id: 'group-a', empresa_id: 'company-a', status: 'Pendente', status_cobranca: 'gerada_simulada' };
+  const cases = [
+    { podeEnviar: false, error: /indisponível/ },
+    { current: { ...title, empresa_id: 'company-b' }, error: /fora do contexto/ },
+    { current: { ...title, status: 'Recebido' }, error: /já mudou/ },
+    { date: '2027-02-30', error: /forma, o valor e a data/ },
+    { rotateDuringWrite: true, error: /sessão ou empresa mudou/ },
+  ];
+  for (const scenario of cases) {
+    const effects = [];
+    const operacaoAtual = { current: 0 };
+    const run = callback(file, 'simularPagamentoMutation', 'mutationFn', {
+      operacaoAtual, podeEnviar: scenario.podeEnviar ?? true, contaReceber: title,
+      dadosSimulacao: { forma_pagamento: 'PIX', valor_pago: 30, data_pagamento: scenario.date ?? '2027-01-01' },
+      formasSimuladas: new Set(['PIX']), groupId: 'group-a', empresaId: 'company-a',
+      pertenceAEmpresa: (record, group, company) => record?.group_id === group && record?.empresa_id === company,
+      getInContext: async () => scenario.current ?? title,
+      setProcessando() {},
+      base44: { entities: {
+        PagamentoOmnichannel: { create: async () => { effects.push('pagamento'); operacaoAtual.current += 1; return { id: 'payment' }; } },
+        ContaReceber: { update: async () => effects.push('baixa') },
+      } },
+    });
+    await assert.rejects(run(0), scenario.error);
+    assert.deepEqual(effects, scenario.rotateDuringWrite ? ['pagamento'] : []);
+  }
+});

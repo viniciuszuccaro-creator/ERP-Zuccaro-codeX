@@ -107,6 +107,86 @@ const reviewedPresentation = {
   ],
   "SimularPagamentoModal": [
     [
+        "import React, { useCallback, useState } from \"react\";\nimport { useMutation, useQueryClient } from \"@tanstack/react-query\";",
+        "import React, { useState } from \"react\";\nimport { useMutation, useQueryClient } from \"@tanstack/react-query\";"
+    ],
+    [
+        "import { Zap, CheckCircle2, X, CreditCard, QrCode } from \"lucide-react\";\nimport { useContextoVisual } from \"@/components/lib/useContextoVisual\";\nimport usePermissions from \"@/components/lib/usePermissions\";\nimport { pertenceAEmpresa } from \"@/components/lib/financeiroTituloPolicy\";\nimport useCobrancaOperationVersion from \"./useCobrancaOperationVersion\";\nimport { useUser } from \"@/components/lib/UserContext\";",
+        "import { Zap, CheckCircle2, X, CreditCard, QrCode } from \"lucide-react\";\nimport { useUser } from \"@/components/lib/UserContext\";"
+    ],
+    [
+        " */\nconst formasSimuladas = new Set([\"PIX\", \"Boleto\", \"Cartão Crédito\", \"Cartão Débito\"]);\n\nexport default function SimularPagamentoModal({ isOpen, onClose, contaReceber }) {\n  const { user } = useUser();\n  const contexto = useContextoVisual();\n  const { groupId, empresaId } = contexto.contextoCanonico;\n  return <SimulacaoNoContexto key={JSON.stringify([user?.id, groupId, empresaId, contaReceber?.id])}\n    {...{ isOpen, onClose, contaReceber, contexto, user }} />;\n}\n\nfunction SimulacaoNoContexto({ isOpen, onClose, contaReceber, contexto, user }) {\n  const { contextoCanonico, contextoValido, isLoading: contextoCarregando, getInContext } = contexto;\n  const { groupId, empresaId } = contextoCanonico;\n  const { hasPermission, isLoading: permissoesCarregando } = usePermissions();\n  const podeSimular = hasPermission(\"Financeiro\", \"ContaReceber\", \"simular_pagamento\")\n    || hasPermission(\"Financeiro\", \"Contas a Receber\", \"simular_pagamento\");\n  const podeBaixar = [\"baixar\", \"receber\", \"liquidar\"].some((acao) => hasPermission(\"Financeiro\", \"ContaReceber\", acao));\n  const contextoApto = Boolean(isOpen && user?.id && contextoValido && groupId && empresaId\n    && !contextoCarregando && !permissoesCarregando && podeSimular && podeBaixar\n    && contaReceber?.id && pertenceAEmpresa(contaReceber, groupId, empresaId));\n  const podeEnviar = contextoApto && contaReceber.status_cobranca === \"gerada_simulada\"\n    && [\"Pendente\", \"Atrasado\"].includes(contaReceber.status);\n\n  const queryClient = useQueryClient();",
+        " */\nexport default function SimularPagamentoModal({ isOpen, onClose, contaReceber }) {\n  const { user } = useUser();\n  const queryClient = useQueryClient();"
+    ],
+    [
+        "  const [dadosSimulacao, setDadosSimulacao] = useState({\n    forma_pagamento: formasSimuladas.has(contaReceber?.forma_cobranca) ? contaReceber.forma_cobranca : 'PIX',\n    valor_pago: contaReceber?.valor || 0,",
+        "  const [dadosSimulacao, setDadosSimulacao] = useState({\n    forma_pagamento: contaReceber?.forma_cobranca || 'PIX',\n    valor_pago: contaReceber?.valor || 0,"
+    ],
+    [
+        "\n  const limparResultado = useCallback(() => {\n    setPago(false);\n    setProcessando(false);\n  }, []);\n  const operacaoAtual = useCobrancaOperationVersion(\n    JSON.stringify([user?.id, groupId, empresaId, contaReceber?.id, contextoApto]),\n    limparResultado,\n  );\n\n  const simularPagamentoMutation = useMutation({\n    mutationFn: async (/** @type {number} */ versao) => {\n      const verificarOperacao = () => {\n        if (versao !== operacaoAtual.current) throw new Error(\"A sessão ou empresa mudou durante a simulação.\");\n      };\n      verificarOperacao();\n      if (!podeEnviar) throw new Error(\"Simulação indisponível para este título no contexto atual.\");\n      const valor = Number(dadosSimulacao.valor_pago);\n      const data = dadosSimulacao.data_pagamento;\n      const dataValidada = new Date(`${data}T00:00:00Z`);\n      if (!Number.isFinite(valor) || valor <= 0 || !formasSimuladas.has(dadosSimulacao.forma_pagamento)\n        || !/^\\d{4}-\\d{2}-\\d{2}$/.test(data) || !Number.isFinite(dataValidada.getTime())\n        || dataValidada.toISOString().slice(0, 10) !== data) {\n        throw new Error(\"Confira a forma, o valor e a data do pagamento.\");\n      }\n      setProcessando(true);\n      const tituloAtual = await getInContext(\"ContaReceber\", contaReceber.id);\n      verificarOperacao();\n      if (tituloAtual?.id !== contaReceber.id || !pertenceAEmpresa(tituloAtual, groupId, empresaId)\n        || tituloAtual.status_cobranca !== \"gerada_simulada\" || ![\"Pendente\", \"Atrasado\"].includes(tituloAtual.status)) {\n        throw new Error(\"O título já mudou ou está fora do contexto ativo.\");\n      }\n",
+        "\n  const simularPagamentoMutation = useMutation({\n    mutationFn: async () => {\n      setProcessando(true);\n"
+    ],
+    [
+        "      const pagamento = await base44.entities.PagamentoOmnichannel.create({\n        group_id: groupId,\n        empresa_id: empresaId,\n        origem_pagamento: \"Simulação Manual\",\n        id_cliente: tituloAtual.cliente_id,\n        cliente_nome: tituloAtual.cliente,\n        cliente_cpf_cnpj: tituloAtual.cliente_cpf_cnpj,\n        valor_bruto: valor,\n        valor_liquido: valor,\n        forma_pagamento: dadosSimulacao.forma_pagamento,\n        gateway_utilizado: tituloAtual.provedor_pagamento || 'Asaas',\n        status_transacao: \"Aprovado\",",
+        "      const pagamento = await base44.entities.PagamentoOmnichannel.create({\n        group_id: contaReceber.group_id,\n        empresa_id: contaReceber.empresa_id,\n        origem_pagamento: \"Simulação Manual\",\n        id_cliente: contaReceber.cliente_id,\n        cliente_nome: contaReceber.cliente,\n        cliente_cpf_cnpj: contaReceber.cliente_cpf_cnpj,\n        valor_bruto: dadosSimulacao.valor_pago,\n        valor_liquido: dadosSimulacao.valor_pago,\n        forma_pagamento: dadosSimulacao.forma_pagamento,\n        gateway_utilizado: contaReceber.provedor_pagamento || 'Asaas',\n        status_transacao: \"Aprovado\","
+    ],
+    [
+        "        id_transacao_gateway: `sim_${Date.now()}`,\n        conta_receber_id: tituloAtual.id,\n        webhook_recebido: true,",
+        "        id_transacao_gateway: `sim_${Date.now()}`,\n        conta_receber_id: contaReceber.id,\n        webhook_recebido: true,"
+    ],
+    [
+        "          payment: {\n            id: tituloAtual.id_cobranca_externa,\n            status: 'RECEIVED',\n            value: valor\n          }",
+        "          payment: {\n            id: contaReceber.id_cobranca_externa,\n            status: 'RECEIVED',\n            value: dadosSimulacao.valor_pago\n          }"
+    ],
+    [
+        "\n      verificarOperacao();\n      // 2. Baixar Conta a Receber\n      await base44.entities.ContaReceber.update(tituloAtual.id, {\n        group_id: groupId,\n        empresa_id: empresaId,\n        status: 'Recebido',\n        data_recebimento: dadosSimulacao.data_pagamento,\n        valor_recebido: valor,\n        forma_recebimento: dadosSimulacao.forma_pagamento,",
+        "\n      // 2. Baixar Conta a Receber\n      await base44.entities.ContaReceber.update(contaReceber.id, {\n        status: 'Recebido',\n        data_recebimento: dadosSimulacao.data_pagamento,\n        valor_recebido: dadosSimulacao.valor_pago,\n        forma_recebimento: dadosSimulacao.forma_pagamento,"
+    ],
+    [
+        "\n      verificarOperacao();\n      // 3. Criar Ordem de Liquidação para Caixa\n      await base44.entities.CaixaOrdemLiquidacao.create({\n        group_id: groupId,\n        empresa_id: empresaId,\n        tipo_operacao: 'Recebimento',\n        origem: 'Simulação Gateway',\n        valor_total: valor,\n        forma_pagamento_pretendida: dadosSimulacao.forma_pagamento,",
+        "\n      // 3. Criar Ordem de Liquidação para Caixa\n      await base44.entities.CaixaOrdemLiquidacao.create({\n        group_id: contaReceber.group_id,\n        empresa_id: contaReceber.empresa_id,\n        tipo_operacao: 'Recebimento',\n        origem: 'Simulação Gateway',\n        valor_total: dadosSimulacao.valor_pago,\n        forma_pagamento_pretendida: dadosSimulacao.forma_pagamento,"
+    ],
+    [
+        "        titulos_vinculados: [{\n          titulo_id: tituloAtual.id,\n          numero_titulo: tituloAtual.numero_documento || tituloAtual.descricao,\n          cliente_fornecedor_nome: tituloAtual.cliente,\n          valor_titulo: valor,\n          data_vencimento: tituloAtual.data_vencimento\n        }],",
+        "        titulos_vinculados: [{\n          titulo_id: contaReceber.id,\n          numero_titulo: contaReceber.numero_documento || contaReceber.descricao,\n          cliente_fornecedor_nome: contaReceber.cliente,\n          valor_titulo: dadosSimulacao.valor_pago,\n          data_vencimento: contaReceber.data_vencimento\n        }],"
+    ],
+    [
+        "\n      verificarOperacao();\n      // 4. Criar Histórico Cliente\n      if (tituloAtual.cliente_id) {\n        await base44.entities.HistoricoCliente.create({\n          group_id: groupId,\n          empresa_id: empresaId,\n          cliente_id: tituloAtual.cliente_id,\n          cliente_nome: tituloAtual.cliente,\n          modulo_origem: \"Financeiro\",\n          referencia_id: tituloAtual.id,\n          referencia_tipo: \"ContaReceber\",",
+        "\n      // 4. Criar Histórico Cliente\n      if (contaReceber.cliente_id) {\n        await base44.entities.HistoricoCliente.create({\n          group_id: contaReceber.group_id,\n          empresa_id: contaReceber.empresa_id,\n          cliente_id: contaReceber.cliente_id,\n          cliente_nome: contaReceber.cliente,\n          modulo_origem: \"Financeiro\",\n          referencia_id: contaReceber.id,\n          referencia_tipo: \"ContaReceber\","
+    ],
+    [
+        "          titulo_evento: `Recebimento via ${dadosSimulacao.forma_pagamento}`,\n          descricao_detalhada: `Simulação de pagamento - R$ ${valor.toFixed(2)}`,\n          usuario_responsavel: user?.full_name || \"Sistema\",\n          data_evento: dadosSimulacao.data_pagamento,\n          valor_relacionado: valor,\n          resolvido: true",
+        "          titulo_evento: `Recebimento via ${dadosSimulacao.forma_pagamento}`,\n          descricao_detalhada: `Simulação de pagamento - R$ ${dadosSimulacao.valor_pago.toFixed(2)}`,\n          usuario_responsavel: user?.full_name || \"Sistema\",\n          data_evento: dadosSimulacao.data_pagamento,\n          valor_relacionado: dadosSimulacao.valor_pago,\n          resolvido: true"
+    ],
+    [
+        "\n      verificarOperacao();\n      // 5. Log de Cobrança\n      await base44.entities.LogCobranca.create({\n        group_id: groupId,\n        empresa_id: empresaId,\n        conta_receber_id: tituloAtual.id,\n        tipo_operacao: \"webhook_pagamento\",\n        provedor: tituloAtual.provedor_pagamento || \"Simulação\",\n        data_hora: new Date().toISOString(),",
+        "\n      // 5. Log de Cobrança\n      await base44.entities.LogCobranca.create({\n        group_id: contaReceber.group_id,\n        empresa_id: contaReceber.empresa_id,\n        conta_receber_id: contaReceber.id,\n        tipo_operacao: \"webhook_pagamento\",\n        provedor: contaReceber.provedor_pagamento || \"Simulação\",\n        data_hora: new Date().toISOString(),"
+    ],
+    [
+        "        mensagem: \"Pagamento simulado manualmente\",\n        valor_operacao: valor,\n        usuario_nome: user?.full_name || \"Sistema\"",
+        "        mensagem: \"Pagamento simulado manualmente\",\n        valor_operacao: dadosSimulacao.valor_pago,\n        usuario_nome: user?.full_name || \"Sistema\""
+    ],
+    [
+        "    },\n    onSuccess: (_, versao) => {\n      queryClient.invalidateQueries({ queryKey: ['contasReceber'] });",
+        "    },\n    onSuccess: () => {\n      queryClient.invalidateQueries({ queryKey: ['contasReceber'] });"
+    ],
+    [
+        "      queryClient.invalidateQueries({ queryKey: ['historico-cliente'] });\n      if (versao !== operacaoAtual.current) return;\n      setPago(true);",
+        "      queryClient.invalidateQueries({ queryKey: ['historico-cliente'] });\n      setPago(true);"
+    ],
+    [
+        "    },\n    onError: (error, versao) => {\n      if (versao !== operacaoAtual.current) return;\n      setProcessando(false);",
+        "    },\n    onError: (error) => {\n      setProcessando(false);"
+    ],
+    [
+        "        <CardContent className=\"space-y-6 pt-6\">\n          {(!contextoApto || (!pago && !podeEnviar)) ? (\n            <Alert><AlertDescription>Simulação indisponível para este título no contexto atual.</AlertDescription></Alert>\n          ) : !pago ? (\n            <>",
+        "        <CardContent className=\"space-y-6 pt-6\">\n          {!pago ? (\n            <>"
+    ],
+    [
+        "                <Button\n                  onClick={() => simularPagamentoMutation.mutate(operacaoAtual.current)}\n                  className=\"flex-1 bg-green-600 hover:bg-green-700\"\n                  disabled={processando || simularPagamentoMutation.isPending}\n                >",
+        "                <Button\n                  onClick={() => simularPagamentoMutation.mutate()}\n                  className=\"flex-1 bg-green-600 hover:bg-green-700\"\n                  disabled={processando}\n                >"
+    ],
+    [
       "            </CardTitle>\n            <Button variant=\"ghost\" size=\"icon\" onClick={onClose} aria-label=\"Fechar simulação de pagamento\">\n              <X className=\"w-4 h-4\" aria-hidden />\n            </Button>",
       "            </CardTitle>\n            <Button variant=\"ghost\" size=\"icon\" onClick={onClose}>\n              <X className=\"w-4 h-4\" />\n            </Button>",
     ],
