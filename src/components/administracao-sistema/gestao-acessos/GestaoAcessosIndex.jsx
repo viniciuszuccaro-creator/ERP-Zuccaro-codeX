@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { normalizeEmpresaIds, usuarioNoEscopo } from "@/components/sistema/central-perfis-acesso/rbacScopeUtils";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import usePermissions from "@/components/lib/usePermissions";
 import CentralPerfisAcesso from "@/components/sistema/CentralPerfisAcesso";
@@ -20,11 +21,8 @@ export default function GestaoAcessosIndex() {
   const { user } = useUser();
   const [tab, setTab] = React.useState('perfis');
   const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
-  const scopeKey = contexto === 'grupo' ? (groupId || 'sem-grupo') : (empresaAtual?.id || groupId || 'sem-contexto');
+  const scopeKey = JSON.stringify([user?.id, contexto, groupId, empresaAtual?.id]);
   const contextoValido = contexto === 'grupo' ? Boolean(groupId) : Boolean(groupId && empresaAtual?.id);
-  const normalizeEmpresaIds = (values = []) => (Array.isArray(values) ? values : [])
-    .map((item) => (typeof item === 'string' ? item : item?.empresa_id || item?.id))
-    .filter(Boolean);
   const registroNoEscopo = (registro) => {
     const empresasVinculadas = normalizeEmpresaIds(registro.empresas_vinculadas || registro.empresas || registro.empresas_ids);
     const registroGroupId = registro.group_id || registro.grupo_id || registro.groupId || registro.grupoId;
@@ -122,12 +120,13 @@ export default function GestaoAcessosIndex() {
       });
       return filtrados;
     },
-    enabled: podeVer,
+    enabled: podeVer && contextoValido,
   });
   const { data: usuarios = [] } = useQuery({
     queryKey: ['usuarios', scopeKey],
     queryFn: async () => {
       const rows = await base44.entities.User.list();
+      const empresasGrupoIds = empresasDoGrupo.map((empresa) => empresa.id);
       let usuariosSemMarcadorEscopo = 0;
       const filtrados = rows.filter((u) => {
         const empresasVinculadas = normalizeEmpresaIds(u.empresas_vinculadas);
@@ -136,23 +135,20 @@ export default function GestaoAcessosIndex() {
         );
         if (!temMarcadorEscopo) {
           usuariosSemMarcadorEscopo += 1;
-          return true;
+          return false;
         }
-        if (contexto === 'grupo') {
-          const empresasIds = empresasDoGrupo.map((e) => e.id);
-          return u.group_id === groupId
-            || u.grupo_id === groupId
-            || u.grupo_atual_id === groupId
-            || empresasVinculadas.some((id) => empresasIds.includes(id));
-        }
-        return u.empresa_id === empresaAtual?.id
-          || u.empresa_atual_id === empresaAtual?.id
-          || empresasVinculadas.includes(empresaAtual?.id);
+        return usuarioNoEscopo({
+          usuario: u,
+          contexto,
+          grupoAtivoId: groupId,
+          empresaAtivaId: empresaAtual?.id,
+          empresasGrupoIds,
+        });
       });
       if (usuariosSemMarcadorEscopo > 0) {
         void auditarGestaoAcessos({
           acao: 'Alerta usuarios sem escopo',
-          descricao: 'Consulta de usuarios encontrou registros sem marcador multiempresa explicito. Fluxo preservado para revisao gradual.',
+          descricao: 'Consulta de usuarios encontrou registros sem marcador multiempresa explicito. Registros sem escopo foram excluidos da visualizacao.',
           dadosNovos: {
             total_bruto: rows.length,
             total_no_escopo: filtrados.length,
@@ -164,12 +160,12 @@ export default function GestaoAcessosIndex() {
       }
       return filtrados;
     },
-    enabled: podeVer && scopeKey !== 'sem-contexto',
+    enabled: podeVer && contextoValido,
   });
   const { data: empresas = [] } = useQuery({
     queryKey: ['empresas-ga', scopeKey],
     queryFn: () => filterInContext('Empresa', {}, 'nome_fantasia', 500),
-    enabled: podeVer && !!scopeKey,
+    enabled: podeVer && contextoValido,
   });
 
   if (!podeVer) {
@@ -282,7 +278,7 @@ export default function GestaoAcessosIndex() {
 
         <TabsContent value="usuarios" className="mt-3 w-full flex-1 min-h-0 overflow-auto">
           <div className="w-full h-full">
-            <UsuariosTab />
+            <UsuariosTab key={scopeKey} />
           </div>
         </TabsContent>
 

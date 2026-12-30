@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { normalizeEmpresaIds, usuarioNoEscopo } from "@/components/sistema/central-perfis-acesso/rbacScopeUtils";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { base44 } from "@/api/base44Client";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
@@ -17,25 +18,18 @@ import { toast } from "sonner";
 export default function UsuariosTab() {
   const { contexto, filterInContext, createInContext, empresaAtual, grupoAtual, empresasDoGrupo = [] } = useContextoVisual();
   const { user } = useUser();
-  const { hasPermission, isAdmin } = usePermissions();
-  const podeConvidar = isAdmin() || hasPermission("Sistema", "Controle de Acesso", "criar");
-  const podeEditarUsuarios = isAdmin() || hasPermission("Sistema", "Controle de Acesso", "editar");
+  const { hasPermission, isLoading: permissionsLoading } = usePermissions();
+  const podeConvidar = !permissionsLoading && hasPermission("Sistema", "Controle de Acesso", "criar");
+  const podeEditarUsuarios = !permissionsLoading && hasPermission("Sistema", "Controle de Acesso", "editar");
   const qc = useQueryClient();
   const [search, setSearch] = useState("");
-  const [selectedUser, setSelectedUser] = useState(null);
+  const [selectedUserId, setSelectedUserId] = useState(null);
   const [roleFilter, setRoleFilter] = useState("todos");
-  const grupoAtivoId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || (() => {
-    try { return localStorage.getItem("group_atual_id"); } catch { return null; }
-  })();
+  const grupoAtivoId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
   const contextoValido = contexto === "grupo"
     ? Boolean(grupoAtivoId)
     : Boolean(grupoAtivoId && empresaAtual?.id);
-  const scopeKey = contextoValido
-    ? (contexto === "grupo" ? grupoAtivoId : empresaAtual?.id)
-    : "sem-contexto";
-  const normalizeEmpresaIds = (values = []) => (Array.isArray(values) ? values : [])
-    .map((item) => (typeof item === "string" ? item : item?.empresa_id || item?.id))
-    .filter(Boolean);
+  const scopeKey = JSON.stringify([user?.id, contexto, grupoAtivoId, empresaAtual?.id]);
   const sanitizeEmail = (value) => String(value || "")
     .replace(/[<>"'`;\\]/g, "")
     .replace(/\s+/g, "")
@@ -87,32 +81,23 @@ export default function UsuariosTab() {
     }
   };
 
-  const usuarioNoEscopo = (u) => {
-    const empresasVinculadas = normalizeEmpresaIds(u.empresas_vinculadas);
-    const temMarcadorEscopo = Boolean(
-      u.group_id || u.grupo_id || u.grupo_atual_id || u.empresa_id || u.empresa_atual_id || empresasVinculadas.length
-    );
-    if (!temMarcadorEscopo) return true;
-    if (contexto === "grupo") {
-      const empresasIds = empresasDoGrupo.map((e) => e.id);
-      return u.group_id === grupoAtivoId
-        || u.grupo_id === grupoAtivoId
-        || u.grupo_atual_id === grupoAtivoId
-        || empresasVinculadas.some((id) => empresasIds.includes(id));
-    }
-    return u.empresa_id === empresaAtual?.id
-      || u.empresa_atual_id === empresaAtual?.id
-      || empresasVinculadas.includes(empresaAtual?.id);
-  };
-
   const { data: usuarios = [], isLoading: loadingUsers } = useQuery({
     queryKey: ["usuarios-gestao", scopeKey],
     queryFn: async () => {
       const rows = await base44.entities.User.list();
-      return rows.filter(usuarioNoEscopo);
+      const empresasGrupoIds = empresasDoGrupo.map((empresa) => empresa.id);
+      return rows.filter((usuario) => usuarioNoEscopo({
+        usuario,
+        contexto,
+        grupoAtivoId: grupoAtivoId,
+        empresaAtivaId: empresaAtual?.id,
+        empresasGrupoIds,
+      }));
     },
     enabled: contextoValido,
   });
+
+  const selectedUser = usuarios.find((usuario) => usuario.id === selectedUserId);
 
   const { data: perfis = [] } = useQuery({
     queryKey: ["perfis-acesso-tab", scopeKey],
@@ -122,7 +107,7 @@ export default function UsuariosTab() {
       const rows = await base44.entities.PerfilAcesso.list("-updated_date", 500);
       return rows.filter(registroNoEscopo);
     },
-    enabled: true,
+    enabled: contextoValido,
   });
 
   const { data: empresas = [] } = useQuery({
@@ -231,7 +216,7 @@ export default function UsuariosTab() {
           </Select>
         </div>
         {podeConvidar && (
-          <Button onClick={handleInvite} disabled={!contextoValido || !podeConvidar} className="bg-blue-600 hover:bg-blue-700" data-action="RBAC.Usuario.convidar" data-permission="Sistema.Controle de Acesso.criar" data-context-required="group-or-company" data-sensitive="true">
+          <Button onClick={handleInvite} disabled={!contextoValido || !podeConvidar} className="min-h-11 bg-blue-600 hover:bg-blue-700" data-action="RBAC.Usuario.convidar" data-permission="Sistema.Controle de Acesso.criar" data-context-required="group-or-company" data-sensitive="true">
             <UserCog className="w-4 h-4 mr-2" />Convidar Usuário
           </Button>
         )}
@@ -265,7 +250,7 @@ export default function UsuariosTab() {
                     )}
                   </div>
                 </div>
-                <Button size="sm" variant="outline" disabled={!contextoValido || !podeEditarUsuarios} onClick={() => setSelectedUser(u)} data-action="RBAC.Usuario.configurar" data-permission="Sistema.Controle de Acesso.editar" data-context-required="group-or-company" data-sensitive="true">
+                <Button size="sm" variant="outline" className="min-h-11 min-w-11" disabled={!contextoValido || !podeEditarUsuarios} onClick={() => setSelectedUserId(u.id)} data-action="RBAC.Usuario.configurar" data-permission="Sistema.Controle de Acesso.editar" data-context-required="group-or-company" data-sensitive="true">
                   Configurar
                 </Button>
               </CardContent>
@@ -274,19 +259,19 @@ export default function UsuariosTab() {
         </div>
       )}
 
-      {selectedUser && (
-        <Dialog open={!!selectedUser} onOpenChange={() => setSelectedUser(null)}>
+      {contextoValido && podeEditarUsuarios && typeof selectedUser?.id === "string" && (
+        <Dialog open={!!selectedUser} onOpenChange={() => setSelectedUserId(null)}>
           <DialogContent className="max-w-2xl max-h-[90vh] overflow-auto">
             <DialogHeader>
               <DialogTitle>Configurar Usuario - {selectedUser.full_name}</DialogTitle>
             </DialogHeader>
             <GestaoUsuariosAvancada
-              usuario={selectedUser}
+              usuario={{ ...selectedUser, id: selectedUser.id }}
               perfis={perfis}
               empresas={empresas}
               canEdit={podeEditarUsuarios}
-              onClose={() => setSelectedUser(null)}
-              onSuccess={() => { setSelectedUser(null); qc.invalidateQueries({ queryKey: ["usuarios-gestao", scopeKey] }); }}
+              onClose={() => setSelectedUserId(null)}
+              onSuccess={() => { setSelectedUserId(null); qc.invalidateQueries({ queryKey: ["usuarios-gestao", scopeKey] }); }}
             />
           </DialogContent>
         </Dialog>

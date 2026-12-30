@@ -37,16 +37,13 @@ import ProtectedSection from "@/components/security/ProtectedSection";
  * ✅ Layout responsivo w-full h-full
  * Recuperação: reconectado ao menu Layout (antes só em pages.config).
  */
-function ChatbotAtendimentoContent() {
+function ChatbotAtendimentoContent({ groupId, empresaId, createInContext, filterInContext }) {
   const [mensagem, setMensagem] = useState('');
   const [sessaoAtual, setSessaoAtual] = useState(null);
   const [clienteAutenticado, setClienteAutenticado] = useState(null);
   const [vendedorAtendendo, setVendedorAtendendo] = useState(null);
   const queryClient = useQueryClient();
-  const { empresaAtual, grupoAtual, createInContext, filterInContext } = useContextoVisual();
   const { hasPermission, isAdmin } = usePermissions();
-  const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
-  const empresaId = empresaAtual?.id || null;
   const contextoValido = Boolean(groupId && empresaId);
   const canUseChatbot =
     hasPermission('CRM', 'Atendimento', 'visualizar')
@@ -62,7 +59,7 @@ function ChatbotAtendimentoContent() {
   });
 
   const { data: interacoes = [] } = useQuery({
-    queryKey: ['chatbot-interacoes', sessaoAtual, empresaId],
+    queryKey: ['chatbot-interacoes', sessaoAtual, empresaId, groupId],
     queryFn: () => {
       if (!sessaoAtual || !empresaId) return [];
       return filterInContext(
@@ -614,10 +611,19 @@ function ChatbotAtendimentoContent() {
 }
 
 export default function ChatbotAtendimento() {
+  const { empresaAtual, grupoAtual, createInContext, filterInContext } = useContextoVisual();
+  const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
+  const empresaId = empresaAtual?.id || null;
   return (
     <ProtectedSection module="CRM" section="Atendimento" action="visualizar">
       <div className="w-full h-full" data-permission="CRM.Atendimento.visualizar">
-        <ChatbotAtendimentoContent />
+        <ChatbotAtendimentoContent
+          key={JSON.stringify([groupId, empresaId])}
+          groupId={groupId}
+          empresaId={empresaId}
+          createInContext={createInContext}
+          filterInContext={filterInContext}
+        />
       </div>
     </ProtectedSection>
   );

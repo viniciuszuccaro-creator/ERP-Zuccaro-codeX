@@ -21,7 +21,7 @@ export const perfilNoEscopo = ({ perfil, contexto, grupoAtivoId, empresaAtivaId,
 };
 
 export const usuarioNoEscopo = ({ usuario, contexto, grupoAtivoId, empresaAtivaId, empresasGrupoIds = [] }) => {
-  if (!usuario) return false;
+  if (!usuario || !grupoAtivoId || (contexto !== "grupo" && !empresaAtivaId)) return false;
 
   const vinculadas = normalizeEmpresaIds(usuario.empresas_vinculadas);
   const temMarcacaoEscopo = Boolean(
@@ -33,7 +33,7 @@ export const usuarioNoEscopo = ({ usuario, contexto, grupoAtivoId, empresaAtivaI
     vinculadas.length
   );
 
-  if (!temMarcacaoEscopo) return true;
+  if (!temMarcacaoEscopo) return false;
   if (contexto === "grupo") {
     return usuario.group_id === grupoAtivoId ||
       usuario.grupo_id === grupoAtivoId ||
