@@ -397,6 +397,7 @@ export class ClienteLocalService {
   async restore(ctx: RequestContext, clienteId: string, localId: string) {
     await this.prepare(ctx, clienteId, 'restaurar', localId);
     const updated = await this.withTransaction(async (executor) => {
+      await this.repo.lockScope(this.scope(ctx, clienteId), executor);
       const before = await this.repo.get(this.scope(ctx, clienteId), localId, executor);
       if (!before || before.ativo) this.notFound();
       if (before.endereco_incompleto) throw new AppError(409, 'MIGRATION_REVIEW_REQUIRED', 'Complete and review the address before restoring it');
@@ -407,7 +408,7 @@ export class ClienteLocalService {
       if (!after) this.notFound();
       await this.appendAudit(ctx, 'restore', before, after, executor);
       return after;
-    });
+    }).catch(error => { this.rethrowDuplicate(error); throw error; });
     return publicLocal(updated);
   }
 
