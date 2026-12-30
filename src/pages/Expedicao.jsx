@@ -223,8 +223,10 @@ export default function Expedicao() {
       props: { entregas: entregasFiltradas, clientes: clientesLista, pedidos: pedidosLista, empresasDoGrupo, estaNoGrupo }
     },
     {
-      title: 'Separação',
-      description: 'Picking de pedidos',
+      title: 'Separação por IA',
+      sectionKey: 'Separação',
+      exigeEmpresa: true,
+      description: 'Picking com sugestões de rota',
       icon: Package,
       color: 'blue',
       component: SeparacaoConferenciaIA,
@@ -235,8 +237,9 @@ export default function Expedicao() {
     // Matriz keep both curto: clássica permanece disponível (não só a variante IA).
     // Sem entregaId pré-selecionado: componente lista candidatas (não tela vazia).
     {
-      title: 'Separação Conferência',
+      title: 'Separação e Conferência',
       sectionKey: 'Separação',
+      exigeEmpresa: true,
       description: 'Conferência operacional',
       icon: Package,
       color: 'blue',
@@ -280,6 +283,8 @@ export default function Expedicao() {
     },
     {
       title: 'Roteirização IA',
+      sectionKey: 'Roteirizacao',
+      exigeEmpresa: true,
       description: 'Otimização automática',
       icon: Route,
       color: 'blue',
@@ -515,6 +520,15 @@ export default function Expedicao() {
       toast({
         title: 'Acesso negado',
         description: 'Seu perfil não possui permissão para esta seção de Expedição.',
+        variant: 'destructive',
+      });
+      return;
+    }
+
+    if (module.exigeEmpresa && scopeType !== 'empresa') {
+      toast({
+        title: 'Empresa obrigatória',
+        description: 'Selecione uma empresa para abrir esta operação.',
         variant: 'destructive',
       });
       return;
