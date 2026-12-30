@@ -217,6 +217,11 @@ export default function HubAtendimento() {
       const rows = await filterInContext('ConversaOmnicanal', {}, '-data_ultima_mensagem', 500);
       const todasConversas = podeVerTodasConversas ? rows : rows.filter((conversa) => !conversa.atendente_id || conversa.atendente_id === user?.id);
 
+      const tempos = todasConversas.map((conversa) => conversa.tempo_primeira_resposta_minutos)
+        .filter((tempo) => typeof tempo === 'number' && Number.isFinite(tempo) && tempo >= 0);
+      const resolvidasBot = todasConversas.filter((conversa) =>
+        conversa.tipo_atendimento === 'Bot' && conversa.resolvido === true).length;
+
       return {
         total: todasConversas.length,
         emProgresso: todasConversas.filter(c => c.status === 'Em Progresso').length,
@@ -227,8 +232,8 @@ export default function HubAtendimento() {
           const hoje = new Date().toDateString();
           return new Date(c.data_finalizacao).toDateString() === hoje;
         }).length,
-        tempoMedioResposta: 2.5, // TODO: calcular real
-        taxaResolucaoBot: 78 // TODO: calcular real
+        tempoMedioResposta: tempos.length ? (tempos.reduce((total, tempo) => total + tempo, 0) / tempos.length).toFixed(1) : null,
+        taxaResolucaoBot: todasConversas.length ? Math.round(100 * resolvidasBot / todasConversas.length) : null
       };
     },
     enabled: contextoValido && podeAtenderTransbordo,
@@ -236,16 +241,25 @@ export default function HubAtendimento() {
   });
 
   // KPIs SLA 24h (Chatbot)
-  const { data: botSla = { chats: 0, sla_ok: 0, sla_total: 0 } } = useQuery({
-    queryKey: ['bot-sla-24h', contextKey],
+  const podeConsultarSla = contextoValido && podeAtenderTransbordo && podeVerTodasConversas;
+  const { data: botSla, isError: slaIndisponivel } = useQuery({
+    queryKey: ['bot-sla-24h', contextKey, podeConsultarSla],
     queryFn: async () => {
-      const since = Date.now() - 24 * 60 * 60 * 1000;
-      const items = await filterInContext('ChatbotInteracao', {}, '-created_date', 500);
-      const within = (items || []).filter(i => new Date(i?.created_date || Date.now()).getTime() >= since);
-      const acc = within.reduce((a,i)=>{ const ms=Number(i?.tempo_primeira_resposta_ms||0); if(!isNaN(ms)){a.total++; if(ms<=60000) a.ok++;} return a; }, {ok:0,total:0});
-      return { chats: within.length, sla_ok: acc.ok, sla_total: acc.total };
+      const agora = Date.now();
+      const desde = agora - 24 * 60 * 60 * 1000;
+      const interacoes = await filterInContext('ChatbotInteracao', {}, '-created_date', 500);
+      const recentes = interacoes.filter((interacao) => {
+        const data = Date.parse(interacao.created_date);
+        return data >= desde && data <= agora;
+      });
+      const tempos = recentes.map((interacao) => interacao.tempo_primeira_resposta_ms)
+        .filter((tempo) => typeof tempo === 'number' && Number.isFinite(tempo) && tempo >= 0);
+      return {
+        chats: recentes.length,
+        percentual: tempos.length ? Math.round(100 * tempos.filter((tempo) => tempo <= 60000).length / tempos.length) : null
+      };
     },
-    enabled: contextoValido && podeAtenderTransbordo,
+    enabled: podeConsultarSla,
     staleTime: 60000,
   });
 
@@ -734,7 +748,7 @@ export default function HubAtendimento() {
                   <TrendingUp className="w-4 h-4" />
                   Tempo Médio
                 </div>
-                <p className="text-2xl font-bold text-purple-600">{metricas.tempoMedioResposta}min</p>
+                <p className="text-2xl font-bold text-purple-600">{metricas.tempoMedioResposta === null ? "—" : `${metricas.tempoMedioResposta} min`}</p>
               </CardContent>
             </Card>
 
@@ -744,24 +758,30 @@ export default function HubAtendimento() {
                   <Bot className="w-4 h-4" />
                   Resolução Bot
                 </div>
-                <p className="text-2xl font-bold text-indigo-600">{metricas.taxaResolucaoBot}%</p>
+                <p className="text-2xl font-bold text-indigo-600">{metricas.taxaResolucaoBot === null ? "—" : `${metricas.taxaResolucaoBot}%`}</p>
               </CardContent>
             </Card>
           </div>
         )}
 
-        <Card className="mt-4">
-          <CardContent className="p-3 lg:p-4">
-            <div className="flex items-center gap-4 flex-wrap">
-              <div className="text-sm text-slate-600">Conversas 24h:</div>
-              <Badge variant="outline" className="text-xs">{botSla.chats}</Badge>
-              <div className="text-sm text-slate-600 ml-4">SLA 1ª resp ≤ 60s:</div>
-              <Badge className={(botSla.sla_total ? Math.round(100*(botSla.sla_ok/(botSla.sla_total||1))) : 0) >= 80 ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}>
-                {botSla.sla_total ? Math.round(100*(botSla.sla_ok/(botSla.sla_total||1))) : 0}%
-              </Badge>
-            </div>
-          </CardContent>
-        </Card>
+        {podeConsultarSla && (
+          <Card className="mt-4">
+            <CardContent className="p-3 lg:p-4">
+              {slaIndisponivel ? (
+                <p role="status" className="text-sm text-slate-600">SLA do chatbot indisponível.</p>
+              ) : botSla ? (
+                <div className="flex items-center gap-4 flex-wrap">
+                  <div className="text-sm text-slate-600">Conversas 24h:</div>
+                  <Badge variant="outline" className="text-xs">{botSla.chats}</Badge>
+                  <div className="text-sm text-slate-600 ml-4">SLA 1ª resp ≤ 60s:</div>
+                  <Badge variant="outline">{botSla.percentual === null ? "—" : `${botSla.percentual}%`}</Badge>
+                </div>
+              ) : (
+                <p role="status" className="text-sm text-slate-600">Carregando SLA do chatbot…</p>
+              )}
+            </CardContent>
+          </Card>
+        )}
 
         {/* Filtros Avançados */}
         <Card>
