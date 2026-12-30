@@ -25,6 +25,7 @@ import TabelaReceber from "./contas-receber/TabelaReceber";
 import useEntityListSorted from "@/components/lib/useEntityListSorted";
 import useBackendPagination from "@/components/lib/useBackendPagination";
 import usePersistedSort from "@/components/lib/usePersistedSort";
+import { resumirConfiguracoesCobranca } from "@/components/lib/financeiroTituloPolicy";
 import { isSafeHttpUrl } from "@/lib/utils";
 import {
   buildFinanceiroQueryScopeKey,
@@ -41,7 +42,7 @@ export default function ContasReceberTab({
   initialSearchTerm = '',
   deepLinkFocus = null,
 }) {
-  const { createInContext, updateInContext, empresaAtual, grupoAtual } = useContextoVisual();
+  const { createInContext, updateInContext, filterInContext, empresaAtual, grupoAtual } = useContextoVisual();
   const { user: authUser } = useUser();
   const { hasPermission, isLoading: permissionsLoading } = usePermissions();
   const empresaId = empresaAtual?.id || null;
@@ -133,9 +134,13 @@ export default function ContasReceberTab({
   });
 
   const { data: configsCobranca = [] } = useQuery({
-    queryKey: ['configs-cobranca', scopeKey],
-    queryFn: () => base44.entities.ConfiguracaoCobrancaEmpresa.list(),
-    enabled: contextoValido,
+    queryKey: ['configs-cobranca', scopeKey, 'acoes-titulos', authUser?.id],
+    queryFn: async () => {
+      const filtro = empresaId ? { empresa_id: empresaId } : { group_id: groupId };
+      const rows = await filterInContext('ConfiguracaoCobrancaEmpresa', filtro, '-created_date');
+      return resumirConfiguracoesCobranca(rows, groupId, empresaId);
+    },
+    enabled: contextoValido && Boolean(groupId && authUser?.id) && !permissionsLoading && podeVisualizarReceber,
   });
 
   const empresasData = empresas.length > 0 ? empresas : empresasQuery;

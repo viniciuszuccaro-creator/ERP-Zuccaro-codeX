@@ -104,6 +104,18 @@ const reviewedFinancialUiHunks = {
   ],
   "src/components/financeiro/ContasReceberTab.jsx": [
     [
+        "import useBackendPagination from \"@/components/lib/useBackendPagination\";\nimport usePersistedSort from \"@/components/lib/usePersistedSort\";\nimport { resumirConfiguracoesCobranca } from \"@/components/lib/financeiroTituloPolicy\";\nimport { isSafeHttpUrl } from \"@/lib/utils\";\nimport {",
+        "import useBackendPagination from \"@/components/lib/useBackendPagination\";\nimport usePersistedSort from \"@/components/lib/usePersistedSort\";\nimport { isSafeHttpUrl } from \"@/lib/utils\";\nimport {"
+    ],
+    [
+        "  deepLinkFocus = null,\n}) {\n  const { createInContext, updateInContext, filterInContext, empresaAtual, grupoAtual } = useContextoVisual();\n  const { user: authUser } = useUser();\n  const { hasPermission, isLoading: permissionsLoading } = usePermissions();",
+        "  deepLinkFocus = null,\n}) {\n  const { createInContext, updateInContext, empresaAtual, grupoAtual } = useContextoVisual();\n  const { user: authUser } = useUser();\n  const { hasPermission, isLoading: permissionsLoading } = usePermissions();"
+    ],
+    [
+        "\n  const { data: configsCobranca = [] } = useQuery({\n    queryKey: ['configs-cobranca', scopeKey, 'acoes-titulos', authUser?.id],\n    queryFn: async () => {\n      const filtro = empresaId ? { empresa_id: empresaId } : { group_id: groupId };\n      const rows = await filterInContext('ConfiguracaoCobrancaEmpresa', filtro, '-created_date');\n      return resumirConfiguracoesCobranca(rows, groupId, empresaId);\n    },\n    enabled: contextoValido && Boolean(groupId && authUser?.id) && !permissionsLoading && podeVisualizarReceber,\n  });\n",
+        "\n  const { data: configsCobranca = [] } = useQuery({\n    queryKey: ['configs-cobranca', scopeKey],\n    queryFn: () => base44.entities.ConfiguracaoCobrancaEmpresa.list(),\n    enabled: contextoValido,\n  });\n"
+    ],
+    [
       "  cancelFinanceiroQueriesOnScopeSwitch,\n  contaReceberMatchesDeepLinkSearch,\n  buildFinanceiroDeepLinkEmptyMessage,\n} from \"@/components/financeiro/financeiroLaunchpadAccess\";\n\nexport default function ContasReceberTab({\n  contas,\n  empresas = [],\n  windowMode = false,\n  initialSearchTerm = '',\n  deepLinkFocus = null,\n}) {\n  const { createInContext, updateInContext, empresaAtual, grupoAtual } = useContextoVisual();",
       "  cancelFinanceiroQueriesOnScopeSwitch,\n} from \"@/components/financeiro/financeiroLaunchpadAccess\";\n\nexport default function ContasReceberTab({ contas, empresas = [], windowMode = false }) {\n  const { createInContext, updateInContext, empresaAtual, grupoAtual } = useContextoVisual();",
     ],

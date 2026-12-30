@@ -9,6 +9,7 @@ import {
   canaisCobrancaDisponiveis,
   findDuplicateTitulo,
   pertenceAEmpresa,
+  resumirConfiguracoesCobranca,
   tituloIdempotencyKey,
   tituloSettlementPermissionActions,
 } from '../src/components/lib/financeiroTituloPolicy.js';
@@ -159,4 +160,19 @@ test('canais de cobrança respeitam os toggles e distinguem consulta pendente de
   assert.deepEqual(canaisCobrancaDisponiveis(config, true), { pix: false, boleto: true, link: true });
   assert.deepEqual(canaisCobrancaDisponiveis({ habilitar_pix: "false" }, true), { pix: false, boleto: false, link: true });
   assert.deepEqual(canaisCobrancaDisponiveis(null, true), { pix: true, boleto: true, link: true });
+});
+
+test('tabela recebe apenas resumo das configurações autorizadas de cobrança', () => {
+  const rows = [
+    { empresa_id: 'a', group_id: 'g', ativo: true, api_key: 'sintético' },
+    { empresa_id: 'b', grupo_id: 'g', ativo: false, client_secret: 'sintético' },
+    { empresa_id: 'a', group_id: 'g', grupo_id: 'outro', ativo: true },
+    { empresa_id: 'c', group_id: 'outro', ativo: true },
+    { empresa_id: 'd', ativo: true },
+  ];
+  assert.deepEqual(resumirConfiguracoesCobranca(rows, 'g', 'a'), [{ empresa_id: 'a', ativo: true }]);
+  assert.deepEqual(resumirConfiguracoesCobranca(rows, 'g', null), [
+    { empresa_id: 'a', ativo: true }, { empresa_id: 'b', ativo: false },
+  ]);
+  assert.deepEqual(resumirConfiguracoesCobranca(rows, null, 'a'), []);
 });

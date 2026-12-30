@@ -1,3 +1,4 @@
+import { recordMatchesGroupScope } from './contextoMultiempresaPolicy.js';
 import { isPendingManualReconciliation } from './migracaoErpPolicy.js';
 
 /**
@@ -278,4 +279,13 @@ export function canaisCobrancaDisponiveis(config, consultaConcluida) {
     boleto: consultaConcluida && (config === null || config?.habilitar_boleto === true),
     link: true,
   };
+}
+
+/** Retém somente os campos usados pelas ações da tabela de contas a receber. */
+export function resumirConfiguracoesCobranca(rows, groupId, empresaId) {
+  if (!groupId || !Array.isArray(rows)) return [];
+  return rows
+    .filter((row) => pertenceAEmpresa(row, groupId, empresaId || row?.empresa_id)
+      && (empresaId || recordMatchesGroupScope(row, groupId)))
+    .map((row) => ({ empresa_id: row.empresa_id, ativo: row.ativo === true }));
 }
