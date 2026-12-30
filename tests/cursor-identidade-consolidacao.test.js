@@ -375,6 +375,12 @@ test('remaining ID-only additions retain every existing handler context permissi
           ["  const { data: colaboradores = [] } = useQuery({\n", "  const podeConsultarResponsaveis = contextoAutorizado && podeSalvar && Boolean(user?.id);\n  const { data: colaboradores = [] } = useQuery({\n"],
           ["    queryKey: ['colaboradores-centro-operacao', groupId, empresaAtual?.id],\n    queryFn: () => base44.entities.Colaborador.list(),\n    enabled: contextoValido,\n", "    queryKey: ['colaboradores-centro-operacao', contextoCanonico?.scopeType, contextoCanonico?.groupId, contextoCanonico?.empresaId, user?.id],\n    queryFn: () => filterInContext('Colaborador', contextoCanonico.scopeType === 'empresa' ? { empresa_alocada_id: contextoCanonico.empresaId } : {}, 'nome_completo', 200),\n    enabled: podeConsultarResponsaveis,\n"],
           ["            {colaboradores.map(c => (<SelectItem key={c.id} value={c.id}>{c.nome_completo}</SelectItem>))}\n", "            {(podeConsultarResponsaveis ? colaboradores : []).map(c => (<SelectItem key={c.id} value={c.id}>{c.nome_completo}</SelectItem>))}\n"],
+          ["import { useQuery } from \"@tanstack/react-query\";", "import { useQuery } from \"@tanstack/react-query\";\nimport useCadastroFormScopeGuard from './hooks/useCadastroFormScopeGuard';"],
+          ["  const contextoValido = Boolean(empresaAtual?.id || groupId || dadosIniciais?.empresa_id || dadosIniciais?.group_id);", "  const { isCurrent } = useCadastroFormScopeGuard(contextoCanonico?.groupId, contextoCanonico?.empresaId);\n  const contextoValido = contextoAutorizado && isCurrent();"],
+          ["const podeConsultarResponsaveis = contextoAutorizado &&", "const podeConsultarResponsaveis = contextoValido &&"],
+          ["    if (!podeSalvar) return;", "    if (!podeSalvar || !contextoValido || !isCurrent()) return;"],
+          ["    if (!contextoValido) {\n      toast.error('Selecione um grupo ou empresa antes de salvar.');", "    if (!contextoValido || !isCurrent()) {\n      toast.error('Reabra o cadastro no grupo ou empresa ativos antes de salvar.');"],
+          ["  return (\n    <form onSubmit={handleSubmit}", "  if (!contextoValido) {\n    return <p role=\"status\">Selecione um contexto autorizado e reabra o cadastro.</p>;\n  }\n\n  return (\n    <form onSubmit={handleSubmit}"],
         ]) {
           assert.equal(expected.split(before).length, 2, 'Trecho histórico do Centro de Operação ausente');
           expected = expected.replace(before, after);

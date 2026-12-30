@@ -1,6 +1,7 @@
 import React from "react";
 import useCadastroRecordState from './useCadastroRecordState';
 import { useQuery } from "@tanstack/react-query";
+import useCadastroFormScopeGuard from './hooks/useCadastroFormScopeGuard';
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -33,7 +34,8 @@ export default function CentroOperacaoForm({ centro, item, data, initialData, de
   const { canCreate, canEdit, user } = usePermissions();
   const { empresaAtual, grupoAtual, contexto, contextoCanonico, contextoValido: contextoAutorizado, filterInContext } = useContextoVisual();
   const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || dadosIniciais?.group_id || null;
-  const contextoValido = Boolean(empresaAtual?.id || groupId || dadosIniciais?.empresa_id || dadosIniciais?.group_id);
+  const { isCurrent } = useCadastroFormScopeGuard(contextoCanonico?.groupId, contextoCanonico?.empresaId);
+  const contextoValido = contextoAutorizado && isCurrent();
   const podeCriar = canCreate("Cadastros", "CentroOperacao") || canCreate("Logistica", "CentroOperacao") || canCreate("Cadastros", null);
   const podeEditar = canEdit("Cadastros", "CentroOperacao") || canEdit("Logistica", "CentroOperacao") || canEdit("Cadastros", null);
   const podeSalvar = dadosIniciais?.id ? podeEditar : podeCriar;
@@ -47,7 +49,7 @@ export default function CentroOperacaoForm({ centro, item, data, initialData, de
     ...dadosIniciais
   }, JSON.stringify([dadosIniciais?.id ?? null, dadosIniciais?.updated_at ?? dadosIniciais?.updated_date ?? null, grupoAtual?.id ?? null, empresaAtual?.id ?? null, contexto]));
 
-  const podeConsultarResponsaveis = contextoAutorizado && podeSalvar && Boolean(user?.id);
+  const podeConsultarResponsaveis = contextoValido && podeSalvar && Boolean(user?.id);
   const { data: colaboradores = [] } = useQuery({
     queryKey: ['colaboradores-centro-operacao', contextoCanonico?.scopeType, contextoCanonico?.groupId, contextoCanonico?.empresaId, user?.id],
     queryFn: () => filterInContext('Colaborador', contextoCanonico.scopeType === 'empresa' ? { empresa_alocada_id: contextoCanonico.empresaId } : {}, 'nome_completo', 200),
@@ -55,7 +57,7 @@ export default function CentroOperacaoForm({ centro, item, data, initialData, de
   });
 
   const handleCEPFound = (endereco) => {
-    if (!podeSalvar) return;
+    if (!podeSalvar || !contextoValido || !isCurrent()) return;
     const enderecoLimpo = sanitizeEndereco(endereco);
     const busca = [enderecoLimpo.logradouro, enderecoLimpo.numero, enderecoLimpo.cidade, enderecoLimpo.estado, enderecoLimpo.cep]
       .filter(Boolean).join(", ");
@@ -77,8 +79,8 @@ export default function CentroOperacaoForm({ centro, item, data, initialData, de
       toast.error(dadosIniciais?.id ? 'Sem permissão para editar centro de operacao.' : 'Sem permissão para criar centro de operacao.');
       return;
     }
-    if (!contextoValido) {
-      toast.error('Selecione um grupo ou empresa antes de salvar.');
+    if (!contextoValido || !isCurrent()) {
+      toast.error('Reabra o cadastro no grupo ou empresa ativos antes de salvar.');
       return;
     }
     const payload = {
@@ -100,6 +102,10 @@ export default function CentroOperacaoForm({ centro, item, data, initialData, de
     }
     onSubmit(payload);
   };
+
+  if (!contextoValido) {
+    return <p role="status">Selecione um contexto autorizado e reabra o cadastro.</p>;
+  }
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
