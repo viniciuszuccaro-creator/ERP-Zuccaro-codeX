@@ -162,11 +162,9 @@ function withUIAudit(props) {
 
   const p = { ...props };
   if (typeof p.onClick === 'function' && !p.__wrapped_audit) {
-    p.onClick = wrapIfDenied(p.onClick);
-
     const toastSuccess = p.__toastSuccess === true || p.__toastSuccess === 'true';
     const meta = { kind: 'button', toastSuccess, successMessage: p.__successMessage };
-    p.onClick = uiAuditWrap(p['data-action'] || 'Button.onClick', p.onClick, meta);
+    p.onClick = wrapIfDenied(uiAuditWrap(p['data-action'] || 'Button.onClick', p.onClick, meta));
     p.__wrapped_audit = true;
   }
   // Remover flags internas/atributos não-dom

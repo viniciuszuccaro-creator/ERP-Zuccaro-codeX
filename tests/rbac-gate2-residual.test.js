@@ -115,17 +115,19 @@ test('protected click cancels the browser default before awaiting authorization'
   const start = source.indexOf('function withUIAudit(');
   const end = source.indexOf('export { Button,', start);
   const state = { cache: new Map(), inflight: new Map() };
-  let resolvePermission;
-  const permission = new Promise(resolve => { resolvePermission = resolve; });
+  const pendingDecisions = [];
   const buildWrapper = new Function(
     'getSensitiveGuardState', 'HTTP_CONTEXT_CHANGED', 'buildSensitiveGuardRequest',
     'base44', 'isSensitiveGuardAllowed', 'uiAuditWrap', 'toast',
     source.slice(start, end) + '\nreturn withUIAudit;',
   );
+  let auditedClicks = 0;
   const wrap = buildWrapper(
     () => state, 'test-context-change', () => ({ valid: true, key: 'test', payload: {} }),
-    { functions: { invoke: () => permission } }, response => response.allowed,
-    (_action, handler) => handler, { error: () => {} },
+    { functions: { invoke: () => new Promise(resolve => pendingDecisions.push(resolve)) } },
+    response => response.allowed,
+    (_action, handler) => (...args) => { auditedClicks++; return handler(...args); },
+    { error: () => {} },
   );
   let clicks = 0;
   let cancelled = false;
@@ -134,7 +136,17 @@ test('protected click cancels the browser default before awaiting authorization'
 
   assert.equal(cancelled, true);
   assert.equal(clicks, 0);
-  resolvePermission({ allowed: true });
+  pendingDecisions.shift()({ allowed: true });
   await result;
   assert.equal(clicks, 1);
+  assert.equal(auditedClicks, 1);
+
+  state.cache.clear();
+  cancelled = false;
+  const denied = wrap({ __sensitive: true, onClick: () => { clicks++; } }).onClick(event);
+  assert.equal(cancelled, true);
+  pendingDecisions.shift()({ allowed: false });
+  await denied;
+  assert.equal(clicks, 1);
+  assert.equal(auditedClicks, 1);
 });
