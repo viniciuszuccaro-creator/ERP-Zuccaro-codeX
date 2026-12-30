@@ -96,7 +96,11 @@ test('create preserves stamped payload, date defaults and notification opt-in br
     assert.equal(writes[0].data_inicio,'2026-01-02T00:00:00');assert.equal(writes[0].data_fim,'2026-01-02T23:59:00');
     assert.equal(writes[0].responsavel_id,'synthetic-user');
     assert.equal(notifications.length,Object.keys(flags).length?1:0);
-    if(notifications.length)assert.equal(notifications[0].registro_id,'synthetic-event');
+    if (notifications.length) {
+      assert.equal(notifications[0].registro_id, 'synthetic-event');
+      assert.equal(notifications[0].group_id, 'synthetic-group');
+      assert.equal(notifications[0].empresa_id, 'synthetic-a');
+    }
   }
 });
 
@@ -171,4 +175,33 @@ test('Agenda isolates cached results when the previous scope responds late', asy
     assert.deepEqual(keys.map(key => client.getQueryData(key)), [['Grupo CPA'], ['CPA'], ['3Z'], undefined]);
   }
   client.clear();
+});
+
+test('Agenda sends one scoped reminder to the selected actor in the mounted session', async () => {
+  const now = Date.now();
+  const event = {
+    id: 'event-one', titulo: 'Synthetic event', group_id: 'g1', empresa_id: 'e1',
+    responsavel_id: 'actor-one', lembrete: true, tempo_lembrete: 30,
+    data_inicio: new Date(now + 30 * 60_000).toISOString(),
+  };
+  const events = [
+    event,
+    { ...event, id: 'other-company', empresa_id: 'e2' },
+    { ...event, id: 'other-actor', responsavel_id: 'actor-two' },
+    { ...event, id: 'other-group', group_id: 'g2' },
+  ];
+  const receipts = [];
+  const deps = {
+    cancelado: false, eventos: events,
+    user: { id: 'actor-one', email: 'actor@example.invalid' },
+    groupId: 'g1', scopeType: 'empresa', empresaId: 'e1',
+    lembretesEnviados: { current: new Set() },
+    base44: { entities: { Notificacao: { create: async payload => receipts.push(payload) } } },
+    window: { location: { href: 'https://example.invalid/agenda' } }, toast: () => {},
+  };
+  const callback = find('verificarLembretes').initializer.getText(ast);
+  const run = new Function(...Object.keys(deps), `return (${callback});`)(...Object.values(deps));
+  await Promise.all([run(), run()]);
+  assert.deepEqual(receipts.map(({ registro_id, group_id, empresa_id, destinatario_email }) =>
+    [registro_id, group_id, empresa_id, destinatario_email]), [['event-one', 'g1', 'e1', 'actor@example.invalid']]);
 });

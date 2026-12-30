@@ -30,7 +30,7 @@ export default function NotificationCenter() {
     queryFn: async () => {
       if (!canRead || !scope) return [];
       const rows = await base44.entities.Notificacao.filter(scope, '-created_date', 100);
-      return visibleNotifications(rows, scope, user.email);
+      return visibleNotifications(rows, scope, user);
     },
     enabled: canRead,
     refetchInterval: 30000,

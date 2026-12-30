@@ -11,14 +11,15 @@ test('notification reads always select a group and require a company in company 
 
 test('notification display excludes other groups, companies, recipients and unscoped records', () => {
   const scope = { group_id: 'g1', empresa_id: 'e1' };
-  const email = 'actor@example.invalid';
+  const user = { id: 'user1', email: 'actor@example.invalid' };
+  const { email } = user;
   const row = (id, fields = {}) => ({ id, ...scope, destinatario_email: email, ...fields });
   const rows = [
     row('mine'), row('general', { destinatario_email: null }), row('other', { destinatario_email: 'another@example.invalid' }),
-    row('archived', { arquivada: true }), row('other-group', { group_id: 'g2' }),
+    row('other-user', { usuario_id: 'user2' }), row('archived', { arquivada: true }), row('other-group', { group_id: 'g2' }),
     row('other-company', { empresa_id: 'e2' }), row('unscoped', { group_id: null }),
   ];
-  assert.deepEqual(visibleNotifications(rows, scope, email).map(item => item.id), ['mine', 'general']);
-  assert.deepEqual(visibleNotifications(rows, null, email), []);
-  assert.deepEqual(visibleNotifications(rows, scope, ''), []);
+  assert.deepEqual(visibleNotifications(rows, scope, user).map(item => item.id), ['mine', 'general']);
+  assert.deepEqual(visibleNotifications(rows, null, user), []);
+  assert.deepEqual(visibleNotifications(rows, scope, { id: user.id }), []);
 });
