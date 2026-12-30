@@ -11,8 +11,13 @@ function find(tree, predicate) {
   function visit(node) { if (predicate(node)) found.push(node); ts.forEachChild(node, visit); }
   visit(tree); return found;
 }
-// Only reviewed user-facing message changes are projected to the historical wording.
-const reviewedMessages = {
+// Project only explicitly reviewed changes for comparison with the historical form.
+const reviewedChanges = {
+  TabelaFiscal: [
+    ["sugestaoIA.icms_aliquota_sugerida ?? prev.icms_aliquota", "sugestaoIA.icms_aliquota_sugerida || prev.icms_aliquota"],
+    ["sugestaoIA.pis_aliquota_sugerida ?? prev.pis_aliquota", "sugestaoIA.pis_aliquota_sugerida || prev.pis_aliquota"],
+    ["sugestaoIA.cofins_aliquota_sugerida ?? prev.cofins_aliquota", "sugestaoIA.cofins_aliquota_sugerida || prev.cofins_aliquota"],
+  ],
   CentroOperacao: [
     ["toast.error(dadosIniciais?.id ? 'Sem permissão para editar centro de operacao.' : 'Sem permissão para criar centro de operacao.');", "toast.error(dadosIniciais?.id ? 'Sem permissao para editar centro de operacao.' : 'Sem permissao para criar centro de operacao.');"],
   ],
@@ -30,7 +35,7 @@ for (const name of names) test(`${name}: reopen keeps complete default values, h
   const file = `src/components/cadastros/${name}Form.jsx`;
   const before = parse(file, execFileSync('git', ['show', `e36231b3a7e546aa9fd2529abb8d5edb61d8189c:${file}`], { encoding: 'utf8' }));
   let source = fs.readFileSync(file, 'utf8');
-  for (const [current, previous] of reviewedMessages[name] || []) {
+  for (const [current, previous] of reviewedChanges[name] || []) {
     assert.equal(source.split(current).length, 2, current);
     source = source.replace(current, () => previous);
   }
@@ -87,4 +92,20 @@ test('V24 formerly optional inputs remain runtime-equivalent while declaring opt
     { entityName: 'Cliente', columns: [{ field: 'nome' }], pageSize: 20, statusColors: { Ativo: 'green' } }]) {
     assert.deepEqual(select(after, input), select(before, input));
   }
+});
+
+test('Tabela Fiscal aplica alíquota zero e preserva alíquota sem sugestão', () => {
+  const file = 'src/components/cadastros/TabelaFiscalForm.jsx';
+  const tree = parse(file, fs.readFileSync(file, 'utf8'));
+  const handler = find(tree, node => ts.isVariableDeclaration(node)
+    && node.name.getText(tree) === 'handleAplicarSugestaoIA')[0];
+  const apply = new Function('sugestaoIA', 'podeSalvar', 'setFormData', 'toast',
+    `return (${handler.initializer.getText(tree)})();`);
+  const previous = { icms_aliquota: 18, pis_aliquota: 1.65, cofins_aliquota: 7.6 };
+  let result;
+  apply({ icms_aliquota_sugerida: 0, pis_aliquota_sugerida: null, cofins_aliquota_sugerida: 0 },
+    true, update => { result = update(previous); }, { success() {} });
+  assert.equal(result.icms_aliquota, 0);
+  assert.equal(result.pis_aliquota, 1.65);
+  assert.equal(result.cofins_aliquota, 0);
 });
