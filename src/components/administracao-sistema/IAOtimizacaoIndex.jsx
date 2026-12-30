@@ -88,19 +88,19 @@ export default function IAOtimizacaoIndex({ initialTab }) {
     />
   );
 
-  const handleTabChange = (next) => {
+  const handleTabChange = async (next) => {
     setTab(next);
     if (!contextoValido) return;
     try {
-      void createInContext('AuditLog', {
-        usuario: user?.full_name || user?.email || 'UsuÃ¡rio',
+      await createInContext('AuditLog', {
+        usuario: user?.full_name || user?.email || 'Usuário',
         usuario_id: user?.id,
         empresa_id: eId || null,
         group_id: gId || null,
-        acao: 'VisualizaÃ§Ã£o',
+        acao: 'Visualização',
         modulo: 'Sistema',
         tipo_auditoria: 'ui',
-        entidade: 'IA e OtimizaÃ§Ã£o',
+        entidade: 'IA e Otimização',
         descricao: `Aba visualizada: ${next}`,
         sucesso: true,
         data_hora: new Date().toISOString(),
@@ -221,7 +221,7 @@ export default function IAOtimizacaoIndex({ initialTab }) {
       <Tabs value={tab} onValueChange={handleTabChange} className="w-full h-full">
         <TabsList className="flex flex-wrap gap-2 h-auto" aria-label="Abas de IA e otimização">
           <TabsTrigger value="ia" data-action="IAOtimizacao.tab.ia"><Brain className="w-4 h-4 mr-2" /> IA e Modelos</TabsTrigger>
-          <TabsTrigger value="otimizacao" data-action="IAOtimizacao.tab.otimizacao"><Zap className="w-4 h-4 mr-2" /> OtimizaÃ§Ã£o</TabsTrigger>
+          <TabsTrigger value="otimizacao" data-action="IAOtimizacao.tab.otimizacao"><Zap className="w-4 h-4 mr-2" /> Otimização</TabsTrigger>
         </TabsList>
 
         <TabsContent value="ia" className="mt-4">
@@ -233,28 +233,28 @@ export default function IAOtimizacaoIndex({ initialTab }) {
               </div>
               <div className="col-span-full">
                 <div className="p-3 bg-cyan-50 border border-cyan-200 rounded-lg text-sm text-cyan-800">
-                  ð¡ <strong>APIs Externas, Webhooks e Chatbot Intents</strong> estÃ£o centralizados em <strong>Cadastros Gerais â Tecnologia, IA & ParÃ¢metros</strong>.
+                  💡 <strong>APIs Externas, Webhooks e Chatbot Intents</strong> estão centralizados em <strong>Cadastros Gerais → Tecnologia, IA & Parâmetros</strong>.
                 </div>
               </div>
 
               <div className="col-span-full 2xl:col-span-1 space-y-3">
                 <IAPanel />
-                {/* Toggles de IA por mÃ³dulo â centralizados aqui (removidos do ConfigGlobal) */}
+                {/* Toggles de IA por módulo — centralizados aqui (removidos do ConfigGlobal) */}
                 <Card>
                   <CardHeader className="bg-purple-50 border-b pb-3 pt-4">
                     <CardTitle className="text-sm flex items-center gap-2">
                       <Zap className="w-4 h-4 text-purple-600" />
-                      Ativar/Desativar IA por MÃ³dulo
+                      Ativar/Desativar IA por Módulo
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="p-3 space-y-2">
                     {erroToggles ? <p role="alert">Não foi possível consultar as opções de IA.</p> : (eId || gId) ? (
                       <>
-                        <IAToggleRow chave="ia_leitura_projetos" label="IA Leitura de Projetos" desc="AnÃ¡lise automÃ¡tica de projetos de engenharia" />
-                        <IAToggleRow chave="ia_preditiva_vendas" label="IA Preditiva de Vendas" desc="PrevisÃ£o de demanda e detecÃ§Ã£o de churn" />
-                        <IAToggleRow chave="ia_conciliacao" label="IA ConciliaÃ§Ã£o BancÃ¡ria" desc="ConciliaÃ§Ã£o automÃ¡tica de extratos" />
-                        <IAToggleRow chave="ia_producao" label="IA ProduÃ§Ã£o" desc="OtimizaÃ§Ã£o de ordens de produÃ§Ã£o" />
-                        <IAToggleRow chave="ia_recomendacao_produtos" label="IA RecomendaÃ§Ã£o de Produtos" desc="SugestÃµes inteligentes no checkout" />
+                        <IAToggleRow chave="ia_leitura_projetos" label="IA Leitura de Projetos" desc="Análise automática de projetos de engenharia" />
+                        <IAToggleRow chave="ia_preditiva_vendas" label="IA Preditiva de Vendas" desc="Previsão de demanda e detecção de churn" />
+                        <IAToggleRow chave="ia_conciliacao" label="IA Conciliação Bancária" desc="Conciliação automática de extratos" />
+                        <IAToggleRow chave="ia_producao" label="IA Produção" desc="Otimização de ordens de produção" />
+                        <IAToggleRow chave="ia_recomendacao_produtos" label="IA Recomendação de Produtos" desc="Sugestões inteligentes no checkout" />
                         <IAToggleRow chave="ia_anomalia_financeira" label="IA Detector de Anomalias Financeiras" desc="Detecta pagamentos suspeitos e duplicados" />
                       </>
                     ) : (
@@ -269,7 +269,7 @@ export default function IAOtimizacaoIndex({ initialTab }) {
               <Card className="col-span-full 2xl:col-span-1">
                 <CardHeader className="bg-purple-50 border-b">
                   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-                    <CardTitle className="text-base flex items-center gap-2"><Brain className="w-5 h-5 text-purple-600" /> ConfiguraÃ§Ãµes por MÃ³dulo</CardTitle>
+                    <CardTitle className="text-base flex items-center gap-2"><Brain className="w-5 h-5 text-purple-600" /> Configurações por Módulo</CardTitle>
                     <Button
                       type="button"
                       size="sm"
@@ -306,7 +306,7 @@ export default function IAOtimizacaoIndex({ initialTab }) {
                   ) : (
                     <div className="text-center py-10 text-slate-500">
                       <Zap className="w-10 h-10 mx-auto mb-2 opacity-30" />
-                      <p role="status" aria-live="polite">Nenhuma configuraÃ§Ã£o de IA cadastrada ainda.</p>
+                      <p role="status" aria-live="polite">Nenhuma configuração de IA cadastrada ainda.</p>
                       <p className="text-xs mt-1">Use "Criar Padroes" para iniciar a configuracao local deste escopo.</p>
                     </div>
                   )}
@@ -322,14 +322,14 @@ export default function IAOtimizacaoIndex({ initialTab }) {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="text-center py-10 text-slate-500 border rounded-lg">
                   <Zap className="w-10 h-10 mx-auto mb-2 opacity-30" />
-                  <p className="font-medium" role="status" aria-live="polite">Nenhuma otimizaÃ§Ã£o ativa no momento</p>
-                  <p className="text-sm mt-1">Ative PriceBrain e ChurnDetection nos mÃ³dulos e defina modelos na aba âIA e Modelosâ.</p>
+                  <p className="font-medium" role="status" aria-live="polite">Nenhuma otimização ativa no momento</p>
+                  <p className="text-sm mt-1">Ative PriceBrain e ChurnDetection nos módulos e defina modelos na aba “IA e Modelos”.</p>
                 </div>
                 <div className="p-4 border rounded-lg bg-slate-50">
-                  <p className="text-sm text-slate-700 font-medium">Como comeÃ§ar</p>
+                  <p className="text-sm text-slate-700 font-medium">Como começar</p>
                   <ul className="mt-2 list-disc list-inside text-sm text-slate-600 space-y-1">
                     <li>Acesse IA e Modelos e selecione o modelo base</li>
-                    <li>Habilite otimizaÃ§Ãµes por mÃ³dulo conforme a necessidade</li>
+                    <li>Habilite otimizações por módulo conforme a necessidade</li>
                     <li>Monitore resultados na Auditoria e Logs</li>
                   </ul>
                 </div>
