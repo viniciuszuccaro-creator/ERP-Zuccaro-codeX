@@ -193,14 +193,16 @@ test('generic read callers send canonical group and company context', async () =
 test('integration toggles reflect persisted state and enforce the real write permission', async () => {
   const source = await readFile(new URL('../src/components/integracoes/CentralIntegracoes.jsx', import.meta.url), 'utf8');
 
-  assert.match(source, /operacao = existentes\?\.length \? "editar" : "criar"/);
-  assert.match(source, /operacao === "editar" \? podeEditarIntegracoes : podeCriarIntegracoes/);
-  assert.match(source, /updateInContext\("ConfiguracaoSistema", existentes\[0\]\.id, payload\)/);
-  assert.doesNotMatch(source, /updateInContext\("ConfiguracaoSistema", existentes\[0\]\.id, \{ \.\.\.existentes\[0\]/);
+  const saveSource = await readFile(new URL('../src/components/integracoes/integrationConfigSave.js', import.meta.url), 'utf8');
+  assert.match(source, /activeOnly: true/);
+  assert.match(source, /await submit\(\{ ativo \}\)/);
+  assert.match(saveSource, /operacao = existentes\.length > 0 \? 'editar' : 'criar'/);
+  assert.match(saveSource, /operacao === 'editar' \? access\.podeEditar : access\.podeCriar/);
+  assert.match(saveSource, /config = \{ \.\.\.existingConfig, ativo: data\.ativo \}/);
   assert.match(source, /cfgIntegracoes \? !podeEditarIntegracoes : !podeCriarIntegracoes/);
   assert.match(source, /data-permission=\{cfgIntegracoes \? "Sistema\.Integracoes\.editar" : "Sistema\.Integracoes\.criar"\}/);
   assert.equal((source.match(/status: "Inativo"/g) || []).length >= 3, true);
-  assert.match(source, /auditarIntegracao\(\{ acao: "Erro ao salvar"/);
+  assert.match(source, /acao: movimento, sucesso, integracao: key/);
   assert.doesNotMatch(source, /Erro ao salvar integracao", description: String\(error/);
 });
 

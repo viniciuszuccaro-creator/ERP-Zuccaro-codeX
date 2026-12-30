@@ -1,5 +1,5 @@
 import React from "react";
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -27,14 +27,14 @@ import {
 } from "lucide-react";
 
 export default function CentralIntegracoes() {
-  const queryClient = useQueryClient();
   const { toast } = useToast();
-  const { empresaAtual, grupoAtual, filterInContext, createInContext, updateInContext } = useContextoVisual();
+  const { empresaAtual, grupoAtual, filterInContext, createInContext } = useContextoVisual();
   const { user } = useUser();
   const { openWindow } = useWindow();
   const bindSave = useIntegrationConfigSave();
   const { hasPermission } = usePermissions();
   const [salvandoKey, setSalvandoKey] = React.useState(null);
+  const salvandoRef = React.useRef(false);
 
   const grupoAtivoId = grupoAtual?.id
     || empresaAtual?.group_id
@@ -96,68 +96,23 @@ export default function CentralIntegracoes() {
   });
 
   const setAtivo = async (key, ativo) => {
-    if (!chaveIntegracoes) {
-      toast({ title: "Selecione um grupo ou empresa", variant: "destructive" });
-      await auditarIntegracao({
-        acao: "Bloqueio sem contexto",
-        descricao: "Tentativa de alternar integracao sem grupo ou empresa.",
-        integracao: key,
-        sucesso: false,
-        dadosNovos: { ativo },
-      });
-      return;
-    }
-    if (!podeEditarIntegracoes && !podeCriarIntegracoes) {
-      toast({ title: "Acesso negado", description: "Seu perfil não permite alterar integrações.", variant: "destructive" });
-      await auditarIntegracao({
-        acao: "Bloqueio por permissão",
-        descricao: "Tentativa de alternar integracao sem permissão.",
-        integracao: key,
-        sucesso: false,
-        dadosNovos: { ativo },
-      });
-      return;
-    }
-
+    if (salvandoRef.current) return;
+    salvandoRef.current = true;
     setSalvandoKey(key);
     try {
-      const existentes = await filterInContext("ConfiguracaoSistema", { chave: chaveIntegracoes }, undefined, 1);
-      const operacao = existentes?.length ? "editar" : "criar";
-      const permitido = operacao === "editar" ? podeEditarIntegracoes : podeCriarIntegracoes;
-      if (!permitido) {
-        await auditarIntegracao({ acao: "Bloqueio por permissão", descricao: "Permissao incompativel com a operacao real da integracao.", integracao: key, sucesso: false, dadosNovos: { ativo, operacao } });
-        toast({ title: "Acesso negado", description: "Seu perfil não permite " + operacao + " esta integração.", variant: "destructive" });
-        return;
-      }
-
-      const payload = {
-        chave: chaveIntegracoes,
-        categoria: "Integracoes",
-        ...scope,
-        [key]: { ...(existentes?.[0]?.[key] || {}), ativo },
-      };
-
-      if (existentes && existentes.length > 0) {
-        await updateInContext("ConfiguracaoSistema", existentes[0].id, payload);
-      } else {
-        await createInContext("ConfiguracaoSistema", payload);
-      }
-
-      await auditarIntegracao({
-        acao: ativo ? "Ativacao" : "Desativacao",
-        descricao: `${ativo ? "Ativacao" : "Desativacao"} de integracao no ${scopeLabel}`,
-        integracao: key,
-        dadosNovos: { chave: key, ativo, registro_id: existentes?.[0]?.id || null },
+      const { submit } = bindSave({
+        key, expectedGroupId: grupoAtivoId, expectedEmpresaId: empresaAtual?.id || null,
+        activeOnly: true,
+        onAudit: ({ acao, sucesso, operacao }) => {
+          const movimento = acao === "Configuração salva" ? (ativo ? "Ativacao" : "Desativacao") : acao;
+          return auditarIntegracao({
+            acao: movimento, sucesso, integracao: key, descricao: movimento, dadosNovos: { ativo, operacao },
+          });
+        },
       });
-
-      toast({ title: ativo ? `Integracao ativada no ${scopeLabel}` : `Integracao desativada no ${scopeLabel}` });
-      await queryClient.invalidateQueries({ queryKey: ["cfg-integracoes", chaveIntegracoes, scopeId || "sem-contexto"] });
-      await queryClient.invalidateQueries({ queryKey: ["configuracaoSistema"] });
-    } catch (error) {
-      console.warn("[CentralIntegracoes] Falha ao salvar toggle:", error);
-      await auditarIntegracao({ acao: "Erro ao salvar", descricao: "Falha ao persistir estado da integracao.", integracao: key, sucesso: false, dadosNovos: { ativo } });
-      toast({ title: "Erro ao salvar integração", variant: "destructive" });
+      await submit({ ativo });
     } finally {
+      salvandoRef.current = false;
       setSalvandoKey(null);
     }
   };
@@ -343,7 +298,7 @@ export default function CentralIntegracoes() {
                       size="sm"
                       variant="outline"
                       onClick={() => setAtivo(integracao.key, !ativo)}
-                      disabled={!contextoValido || salvando || (cfgIntegracoes ? !podeEditarIntegracoes : !podeCriarIntegracoes)}
+                      disabled={!contextoValido || Boolean(salvandoKey) || (cfgIntegracoes ? !podeEditarIntegracoes : !podeCriarIntegracoes)}
                       data-action={`Integracoes.${integracao.key}.toggle`}
                       data-permission={cfgIntegracoes ? "Sistema.Integracoes.editar" : "Sistema.Integracoes.criar"}
                       data-context-required="group-or-company"

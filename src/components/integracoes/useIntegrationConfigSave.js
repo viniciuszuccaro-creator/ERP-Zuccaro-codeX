@@ -29,7 +29,7 @@ export default function useIntegrationConfigSave() {
     return () => { invalidate(); off(); };
   }, [identity]);
 
-  return ({ key, expectedGroupId, expectedEmpresaId, onAudit }) => {
+  return ({ key, expectedGroupId, expectedEmpresaId, onAudit, activeOnly = false }) => {
     const openedVersion = version.current;
     const getAccess = () => {
       const active = current.current;
@@ -45,7 +45,7 @@ export default function useIntegrationConfigSave() {
       saving = true;
       try {
         const result = await saveIntegrationConfig({
-          groupId, empresaId, key, data, getAccess, filterInContext, updateInContext, createInContext,
+          groupId, empresaId, key, data, activeOnly, getAccess, filterInContext, updateInContext, createInContext,
         });
         if (result.status === 'context') {
           toast({ title: 'Reabra a integração no contexto ativo.', variant: 'destructive' });
@@ -58,10 +58,14 @@ export default function useIntegrationConfigSave() {
         }
         queryClient.invalidateQueries({ queryKey: ['configs-integracoes'] });
         queryClient.invalidateQueries({ queryKey: ['cfg-integracoes'] });
+        if (activeOnly) queryClient.invalidateQueries({ queryKey: ['configuracaoSistema'] });
         queryClient.invalidateQueries({ queryKey: ['status-integracoes', groupId, empresaId] });
         if (!getAccess()) return;
         await onAudit({ acao: 'Configuração salva', sucesso: true, operacao: result.operacao });
-        toast({ title: result.operacao === 'editar' ? 'Integração atualizada!' : 'Integração criada!' });
+        const title = activeOnly
+          ? (data.ativo ? 'Integração ativada!' : 'Integração desativada!')
+          : (result.operacao === 'editar' ? 'Integração atualizada!' : 'Integração criada!');
+        toast({ title });
       } catch {
         if (getAccess()) await onAudit({ acao: 'Erro ao salvar configuração', sucesso: false });
         toast({ title: 'Erro ao salvar integração.', variant: 'destructive' });

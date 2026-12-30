@@ -104,3 +104,20 @@ test('existing integration settings load under the selected scope and are discar
     });
   }
 });
+
+test('integration toggle preserves the stored fields and refuses malformed state', async () => {
+  const writes = [];
+  const provider = { provedor: 'fixture', ativo: true, enviar_cobranca: false };
+  const deps = {
+    groupId: 'group', empresaId: 'EMP01', key: 'integracao_whatsapp', activeOnly: true,
+    getAccess: () => ({ podeCriar: true, podeEditar: true }),
+    filterInContext: async () => [{ id: 'row', integracao_whatsapp: provider }],
+    updateInContext: (...args) => writes.push(args),
+    createInContext: () => assert.fail('existing configuration must be updated'),
+  };
+  await saveIntegrationConfig({ ...deps, data: { ativo: false, provedor: 'unexpected' } });
+  assert.equal(writes.length, 1);
+  assert.deepEqual(writes[0].at(-1).integracao_whatsapp, { ...provider, ativo: false });
+  await assert.rejects(saveIntegrationConfig({ ...deps, data: { ativo: 'false' } }), /inválida/);
+  assert.equal(writes.length, 1);
+});

@@ -23,7 +23,7 @@ export async function loadIntegrationConfig({
 }
 
 export async function saveIntegrationConfig({
-  groupId, empresaId, key, data, getAccess, filterInContext, updateInContext, createInContext,
+  groupId, empresaId, key, data, activeOnly = false, getAccess, filterInContext, updateInContext, createInContext,
 }) {
   if (!groupId || !getAccess()) return { status: 'context' };
 
@@ -39,7 +39,17 @@ export async function saveIntegrationConfig({
     return { status: 'denied', operacao };
   }
 
-  const payload = { chave, categoria: 'Integracoes', ...scope, [key]: data };
+  let config = data;
+  if (activeOnly) {
+    const existingConfig = existentes[0]?.[key];
+    if (typeof data?.ativo !== 'boolean'
+      || (existingConfig != null && (typeof existingConfig !== 'object' || Array.isArray(existingConfig)))) {
+      throw new Error('Configuração inválida para alternar o estado.');
+    }
+    config = { ...existingConfig, ativo: data.ativo };
+  }
+
+  const payload = { chave, categoria: 'Integracoes', ...scope, [key]: config };
   if (operacao === 'editar') {
     if (!existentes[0]?.id) throw new Error('Configuração existente sem identificador.');
     await updateInContext('ConfiguracaoSistema', existentes[0].id, payload);
