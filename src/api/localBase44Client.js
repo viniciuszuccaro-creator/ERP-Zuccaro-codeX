@@ -531,7 +531,7 @@ const normalizeLocalUser = (user = {}) => {
     perfil_acesso_id: master ? 'local_perfil_admin' : (user.perfil_acesso_id || null),
     mestre_local: master ? true : Boolean(user.mestre_local),
     contexto_atual: user.contexto_atual || 'empresa',
-    empresa_atual_id: user.empresa_atual_id || empresaIds[0],
+    empresa_atual_id: user.contexto_atual === 'grupo' ? null : (user.empresa_atual_id || empresaIds[0]),
     empresa_padrao_id: user.empresa_padrao_id || empresaIds[0],
     grupo_atual_id: user.grupo_atual_id || groupId,
     grupo_padrao_id: user.grupo_padrao_id || groupId,
@@ -1057,12 +1057,10 @@ const getCurrentGroupId = () => {
 
 const getCurrentEmpresaId = () => {
   try {
-    return (
-      safeStorage.getItem('empresa_atual_id') ||
-      readUser()?.empresa_atual_id ||
-      readUser()?.empresa_padrao_id ||
-      null
-    );
+    const user = readUser();
+    const contexto = safeStorage.getItem('contexto_atual') || user?.contexto_atual;
+    if (contexto === 'grupo') return null;
+    return safeStorage.getItem('empresa_atual_id') || user?.empresa_atual_id || user?.empresa_padrao_id || null;
   } catch {
     return null;
   }
@@ -1075,7 +1073,7 @@ const getCurrentContext = () => {
     contexto: safeStorage.getItem('contexto_atual') || user?.contexto_atual || 'empresa',
     // Fail-closed: nunca inventar groupId padrao (ex.: local_grupo_cpa)
     groupId: getCurrentGroupId() || user?.grupo_atual_id || user?.grupo_padrao_id || null,
-    empresaId: getCurrentEmpresaId() || user?.empresa_atual_id || user?.empresa_padrao_id || null,
+    empresaId: getCurrentEmpresaId(),
   };
 };
 
@@ -2962,10 +2960,12 @@ export const localBase44 = {
     async updateMe(updates = {}) {
       const patch = selectLocalSelfUpdateFields(updates);
       assertLocalSelfUpdateContext(patch, readUser(), getEntityStore(loadDb(), 'Empresa'));
+      if (patch.contexto_atual === 'grupo') patch.empresa_atual_id = null;
       const user = writeUser(patch);
       try {
         if (patch.contexto_atual) safeStorage.setItem('contexto_atual', patch.contexto_atual);
-        if (patch.empresa_atual_id) safeStorage.setItem('empresa_atual_id', patch.empresa_atual_id);
+        if (patch.contexto_atual === 'grupo') safeStorage.removeItem('empresa_atual_id');
+        else if (patch.empresa_atual_id) safeStorage.setItem('empresa_atual_id', patch.empresa_atual_id);
         if (patch.grupo_atual_id) safeStorage.setItem('group_atual_id', patch.grupo_atual_id);
       } catch (error) { reportLocalClientFailure('Falha ao atualizar contexto do usuario local', error, { user_id: user?.id }); }
       return user;

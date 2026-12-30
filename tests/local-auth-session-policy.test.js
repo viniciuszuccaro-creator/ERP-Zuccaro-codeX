@@ -444,3 +444,19 @@ test('seleção de contexto local exige vínculos registrados para grupo e empre
   assert.doesNotThrow(() => assertLocalSelfUpdateContext({ contexto_atual: 'empresa', empresa_atual_id: 'e3' }, user, companies));
   assert.doesNotThrow(() => assertLocalSelfUpdateContext({ configuracoes_sistema: {} }, user, companies));
 });
+
+test('contexto local de grupo ignora a empresa anterior e seu valor padrão', async () => {
+  const source = await readFile(new URL('../src/api/localBase44Client.js', import.meta.url), 'utf8');
+  const start = source.indexOf('const getCurrentEmpresaId =');
+  const end = source.indexOf('const getCurrentContext', start);
+  assert.ok(start >= 0 && end > start);
+  const storage = new Map([['contexto_atual', 'grupo'], ['empresa_atual_id', 'anterior']]);
+  const getCompany = new Function('safeStorage', 'readUser', source.slice(start, end) + '\nreturn getCurrentEmpresaId;')(
+    { getItem: key => storage.get(key) },
+    () => ({ empresa_atual_id: 'anterior', empresa_padrao_id: 'padrao' }),
+  );
+  assert.equal(getCompany(), null);
+  storage.set('contexto_atual', 'empresa');
+  assert.equal(getCompany(), 'anterior');
+  assert.match(source, /patch.contexto_atual === 'grupo'\) safeStorage.removeItem\('empresa_atual_id'\)/);
+});
