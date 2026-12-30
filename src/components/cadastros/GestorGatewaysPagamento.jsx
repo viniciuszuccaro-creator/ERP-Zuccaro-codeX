@@ -1,5 +1,8 @@
 import React, { useState } from "react";
-import { base44 } from "@/api/base44Client";
+import { readErpHttpSession, subscribeErpHttpContext } from "@/api/erpHttpSession";
+import { isHttpBackendMode } from "@/api/base44Client";
+import { normalizeIdentifier, recordMatchesGroupScope } from "@/components/lib/contextoMultiempresaPolicy";
+import { useUser } from "@/components/lib/UserContext";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -10,7 +13,7 @@ import { useToast } from "@/components/ui/use-toast";
 import { useWindow } from "@/components/lib/useWindow";
 import useContextoVisual from "@/components/lib/useContextoVisual";
 import usePermissions from "@/components/lib/usePermissions";
-import { CreditCard, Plus, Edit2, Trash2, Play, Pause, BarChart3, Zap } from "lucide-react";
+import { CreditCard, Plus, Edit2, Trash2, Play, Pause } from "lucide-react";
 import GatewayPagamentoForm from "./GatewayPagamentoForm";
 
 /**
@@ -23,43 +26,107 @@ export default function GestorGatewaysPagamento({ windowMode = false }) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { openWindow } = useWindow();
-  const { empresaAtual, grupoAtual, filterInContext, createInContext, updateInContext, deleteInContext } = useContextoVisual();
-  const { canCreate, canEdit, canDelete } = usePermissions();
+  const { contextoCanonico, contextoValido: contextoConfirmado, isLoading: contextLoading,
+    filterInContext, createInContext, updateInContext, deleteInContext } = useContextoVisual();
+  const { user } = useUser();
+  const { canCreate, canEdit, canDelete, hasPermission, isLoading: permissionsLoading } = usePermissions();
   const [searchTerm, setSearchTerm] = useState("");
-  const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
-  const contextKey = empresaAtual?.id || groupId || "sem-contexto";
-  const contextoValido = contextKey !== "sem-contexto";
+  const { groupId, empresaId } = contextoCanonico;
+  const identity = JSON.stringify([user?.id, groupId, empresaId]);
+  const contextoValido = contextoConfirmado && !contextLoading && !permissionsLoading && Boolean(user?.id);
+  const podeVisualizar = hasPermission("Cadastros", "GatewayPagamento", "visualizar")
+    || hasPermission("Cadastros", null, "visualizar");
   const podeCriar = canCreate("Cadastros", "GatewayPagamento") || canCreate("Cadastros", null);
   const podeEditar = canEdit("Cadastros", "GatewayPagamento") || canEdit("Cadastros", null);
   const podeExcluir = canDelete("Cadastros", "GatewayPagamento") || canDelete("Cadastros", null);
+  const podeConsultar = contextoValido && podeVisualizar;
+  const live = React.useRef(null);
+  const version = React.useRef(0);
+  live.current = { identity, podeConsultar, podeCriar, podeEditar, podeExcluir };
+  React.useLayoutEffect(() => {
+    const invalidate = () => { version.current += 1; };
+    const unsubscribe = subscribeErpHttpContext(invalidate);
+    return () => { invalidate(); unsubscribe(); };
+  }, [identity, podeConsultar]);
 
-  const { data: gateways = [] } = useQuery({
-    queryKey: ['gateways-pagamento', contextKey],
-    queryFn: () => filterInContext('GatewayPagamento', {}, '-created_date', 200),
-    enabled: contextoValido,
+  const captureAccess = (permission) => {
+    const requestVersion = version.current;
+    return () => {
+      if (version.current !== requestVersion || live.current.identity !== identity
+        || !live.current.podeConsultar || (permission && !live.current[permission])) return false;
+      if (!isHttpBackendMode) return true;
+      const session = readErpHttpSession();
+      return session?.actorId === user?.id && session?.groupId === groupId
+        && (session?.empresaId || null) === empresaId;
+    };
+  };
+  const recordIsInScope = record => record?.id && recordMatchesGroupScope(record, groupId)
+    && (!empresaId || normalizeIdentifier(record.empresa_id) === empresaId);
+
+  const gatewaysQuery = useQuery({
+    queryKey: ['gateways-pagamento', user?.id, groupId, empresaId],
+    queryFn: async () => {
+      const isCurrent = captureAccess();
+      if (!isCurrent()) return [];
+      const rows = await filterInContext('GatewayPagamento', {}, '-created_date', 200);
+      if (!isCurrent()) return [];
+      if (!Array.isArray(rows)) throw new Error("Resposta inválida ao consultar gateways.");
+      return rows.filter(recordIsInScope);
+    },
+    enabled: podeConsultar,
   });
+  const { data: gateways = [] } = gatewaysQuery;
+
+  const refresh = () => queryClient.invalidateQueries({ queryKey: ['gateways-pagamento'] });
+  const onWriteError = () => toast({ title: "Não foi possível alterar o gateway.", variant: "destructive" });
+  const assertWrite = (isCurrent, record) => {
+    if (!isCurrent() || (record && !recordIsInScope(record))) {
+      throw new Error("Reabra o cadastro no contexto autorizado.");
+    }
+  };
 
   const toggleAtivoMutation = useMutation({
-    mutationFn: async ({ id, ativo }) => {
-      if (!contextoValido || !podeEditar) throw new Error("Sem contexto ou permissÃ£o para alterar.");
-      await updateInContext('GatewayPagamento', id, { ativo: !ativo });
+    mutationFn: async ({ gateway, isCurrent }) => {
+      assertWrite(isCurrent, gateway);
+      await updateInContext('GatewayPagamento', gateway.id, { ativo: !gateway.ativo });
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['gateways-pagamento'] });
-      toast({ title: "✅ Status alterado!" });
-    }
+    onSuccess: (_, { isCurrent }) => {
+      refresh();
+      if (isCurrent()) toast({ title: "Status alterado!" });
+    },
+    onError: onWriteError,
   });
 
   const deleteMutation = useMutation({
-    mutationFn: (id) => {
-      if (!podeExcluir) throw new Error("Sem permissÃ£o para excluir.");
-      return deleteInContext('GatewayPagamento', id);
+    mutationFn: ({ gateway, isCurrent }) => {
+      assertWrite(isCurrent, gateway);
+      return deleteInContext('GatewayPagamento', gateway.id);
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['gateways-pagamento'] });
-      toast({ title: "✅ Gateway excluído!" });
-    }
+    onSuccess: (_, { isCurrent }) => {
+      refresh();
+      if (isCurrent()) toast({ title: "Gateway excluído!" });
+    },
+    onError: onWriteError,
   });
+
+  const abrirGateway = (gateway) => {
+    const isCurrent = captureAccess(gateway ? "podeEditar" : "podeCriar");
+    if (!isCurrent() || (gateway && !recordIsInScope(gateway))) return;
+    openWindow(GatewayPagamentoForm, {
+      gateway, windowMode: true,
+      onSubmit: async (data) => {
+        try {
+          assertWrite(isCurrent, gateway);
+          if (gateway) await updateInContext('GatewayPagamento', gateway.id, data);
+          else await createInContext('GatewayPagamento', data);
+          refresh();
+          if (isCurrent()) toast({ title: gateway ? "Gateway atualizado!" : "Gateway cadastrado!" });
+        } catch {
+          onWriteError();
+        }
+      },
+    }, { title: gateway ? `Editar: ${gateway.nome}` : "Novo Gateway de Pagamento", width: 900, height: 600 });
+  };
 
   const gatewaysFiltrados = gateways.filter(g =>
     g.nome?.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -68,6 +135,20 @@ export default function GestorGatewaysPagamento({ windowMode = false }) {
 
   const totalAtivos = gateways.filter(g => g.ativo).length;
   const totalProcessado = gateways.reduce((sum, g) => sum + (g.estatisticas?.total_valor_processado || 0), 0);
+
+  if (contextLoading || permissionsLoading) return <p role="status">Carregando contexto dos gateways…</p>;
+  if (!podeConsultar) return <p role="status">Selecione um contexto autorizado para consultar gateways.</p>;
+  if (gatewaysQuery.isError) {
+    return (
+      <div className="space-y-2">
+        <p role="alert">Não foi possível carregar os gateways de pagamento.</p>
+        <Button type="button" disabled={gatewaysQuery.isFetching} onClick={() => { void gatewaysQuery.refetch(); }}>
+          Tentar novamente
+        </Button>
+      </div>
+    );
+  }
+  if (!gatewaysQuery.isSuccess) return <p role="status">Carregando gateways…</p>;
 
   return (
     <div className={windowMode ? "w-full h-full flex flex-col overflow-auto" : "space-y-4"}><div className={windowMode ? "p-6 space-y-4 flex-1" : "space-y-4"}>
@@ -120,23 +201,7 @@ export default function GestorGatewaysPagamento({ windowMode = false }) {
                 data-action="cadastros-gateways-busca"
               />
               <Button
-                onClick={() => openWindow(GatewayPagamentoForm, {
-                  windowMode: true,
-                  onSubmit: async (data) => {
-                    try {
-                      if (!contextoValido || !podeCriar) throw new Error("Sem contexto ou permissÃ£o para criar.");
-                      await createInContext('GatewayPagamento', data);
-                      queryClient.invalidateQueries({ queryKey: ['gateways-pagamento'] });
-                      toast({ title: "✅ Gateway cadastrado!" });
-                    } catch (error) {
-                      toast({ title: "❌ Erro", description: error.message, variant: "destructive" });
-                    }
-                  }
-                }, {
-                  title: '💳 Novo Gateway de Pagamento',
-                  width: 900,
-                  height: 600
-                })}
+                onClick={() => abrirGateway(null)}
                 disabled={!contextoValido || !podeCriar}
                 className="bg-blue-600 hover:bg-blue-700"
               >
@@ -204,7 +269,7 @@ export default function GestorGatewaysPagamento({ windowMode = false }) {
                       <Button
                         variant="ghost"
                         size="icon"
-                        onClick={() => toggleAtivoMutation.mutate({ id: gateway.id, ativo: gateway.ativo })}
+                        onClick={() => toggleAtivoMutation.mutate({ gateway, isCurrent: captureAccess("podeEditar") })}
                         disabled={!contextoValido || !podeEditar || toggleAtivoMutation.isPending}
                         title={gateway.ativo ? "Desativar" : "Ativar"}
                        aria-label={gateway.ativo ? "Desativar" : "Ativar"}>
@@ -217,24 +282,7 @@ export default function GestorGatewaysPagamento({ windowMode = false }) {
                       <Button
                         variant="ghost"
                         size="icon"
-                        onClick={() => openWindow(GatewayPagamentoForm, {
-                          gateway,
-                          windowMode: true,
-                          onSubmit: async (data) => {
-                            try {
-                              if (!contextoValido || !podeEditar) throw new Error("Sem contexto ou permissÃ£o para editar.");
-                              await updateInContext('GatewayPagamento', gateway.id, data);
-                              queryClient.invalidateQueries({ queryKey: ['gateways-pagamento'] });
-                              toast({ title: "✅ Gateway atualizado!" });
-                            } catch (error) {
-                              toast({ title: "❌ Erro", description: error.message, variant: "destructive" });
-                            }
-                          }
-                        }, {
-                          title: `✏️ Editar: ${gateway.nome}`,
-                          width: 900,
-                          height: 600
-                        })}
+                        onClick={() => abrirGateway(gateway)}
                         disabled={!contextoValido || !podeEditar}
                         title="Editar"
                        aria-label="Editar">
@@ -244,8 +292,9 @@ export default function GestorGatewaysPagamento({ windowMode = false }) {
                         variant="ghost"
                         size="icon"
                         onClick={() => {
-                          if (confirm('Deseja realmente excluir este gateway?')) {
-                            deleteMutation.mutate(gateway.id);
+                          const isCurrent = captureAccess("podeExcluir");
+                          if (isCurrent() && confirm('Deseja realmente excluir este gateway?')) {
+                            deleteMutation.mutate({ gateway, isCurrent });
                           }
                         }}
                         disabled={!podeExcluir || deleteMutation.isPending}
