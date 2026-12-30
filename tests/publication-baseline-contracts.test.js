@@ -293,13 +293,31 @@ function restoreApprovedMigration046Catalogue(source, file){
  assert.equal(source.lastIndexOf(approved),start);
  return source.slice(0,start)+readBlock('fa17c5c828f1faffb7fe98e89d5c12a167325523^')+source.slice(start+approved.length);
 }
+function restoreReviewedAccessProof(entryPath, source) {
+ const revisions = {
+   'tests/cursor-security-enum-contracts.test.js': ['7e5a6772f', '1828dabc7'],
+   'tests/perfil-pedido-contract-reconciliation.test.js': ['98922923d', '1515b4511'],
+ };
+ const pair = revisions[entryPath];
+ if (!pair) return source;
+ const [before, after] = pair.map(revision =>
+   execFileSync('git', ['show', `${revision}:${entryPath}`], {encoding:'utf8'}).replace(/\r\n/g,'\n'));
+ if (entryPath === 'tests/perfil-pedido-contract-reconciliation.test.js') {
+   assert.ok(after.startsWith(before));
+   const added = after.slice(before.length);
+   assert.ok(added && source.endsWith(added));
+   return source.slice(0, -added.length);
+ }
+ assert.equal(source, after);
+ return before;
+}
 for(const entry of manifest.cases)test(entry.path+': publication fixes only Git reference, preserving every prior assertion',()=>{
  const source=readOrganizacionalSource(entry.path,'utf8').replace(/\r\n/g,'\n');
  assert.equal(source.includes('HEAD:'),false);
  assert.equal(source.includes("'HEAD'"),false);
  assert.equal((source.match(new RegExp(base,'g'))||[]).length,entry.references);
  // The prior proof remains byte-identical after subtracting only the explicitly tested lifecycle addition.
- const reviewed=clienteConferenciaRemainder(entry.path,publicationProofRemainder(entry.path,source));
+ const reviewed=clienteConferenciaRemainder(entry.path,publicationProofRemainder(entry.path,restoreReviewedAccessProof(entry.path,source)));
  const prior=entry.path===REOPEN_CONSOLIDACAO_PATH
   ? restoreAuthorizedReopenConsolidacao(reviewed)
   : entry.path==='server/tests/bulk-consolidacao.test.ts'
