@@ -26,6 +26,10 @@ import { normalizeEmpresaIds } from '../components/sistema/gestao-usuarios/gesta
 
 const SENSITIVE_CONTEXT_ENTITIES = ['OrdemProducao', 'Entrega', 'OrdemCompra', 'Oportunidade'];
 const IMMUTABLE_COMPANY_ENTITIES = ['Entrega', 'OrdemCompra', 'OrdemProducao'];
+const USER_CONTEXT_FIELDS = new Set([
+  'group_id', 'grupo_id', 'grupo_empresarial_id', 'grupo_atual_id', 'grupo_padrao_id',
+  'empresa_id', 'empresa_atual_id', 'empresa_padrao_id', 'contexto_atual',
+]);
 const FORNECEDOR_DOCUMENT_FIELDS = ['tipo_pessoa', 'cpf_cnpj', 'cpf', 'cnpj'];
 
 /**
@@ -144,6 +148,11 @@ export const prepareLocalEntityUpdate = ({
   }
 
   let payload = dependencies.stampRecordContext(entityName, data);
+  if (userContext) {
+    // A edição administrativa atualiza vínculos. O proprietário e a sessão têm fluxos próprios.
+    payload = Object.fromEntries(Object.entries(payload).filter(([field]) => !USER_CONTEXT_FIELDS.has(field)));
+  }
+
   if (entityName === 'Fornecedor') {
     const { groupId: currentGroupId } = dependencies.getCurrentContext();
     const hasDocumentPatch = FORNECEDOR_DOCUMENT_FIELDS.some((field) => (

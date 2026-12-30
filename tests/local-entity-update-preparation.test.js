@@ -218,3 +218,16 @@ test('gravação local valida o usuário de destino pelo registro persistido', (
   }
   assert.equal(run('User', deps, { cargo: 'Compras' }, { id: 'r1', empresa_id: 'e1' }).payload.cargo, 'Compras');
 });
+
+test('edição local de usuário mantém a empresa de origem e o contexto de sessão', () => {
+  const before = { id: 'r1', group_id: 'g1', empresa_id: 'e2', empresas_vinculadas: ['e1', 'e2'] };
+  const deps = createDependencies({
+    getCurrentContext: () => ({ contexto: 'empresa', groupId: 'g1', empresaId: 'e1' }),
+    stampRecordContext: (_entity, patch) => ({ ...patch, group_id: 'g1', empresa_id: 'e1' }),
+  });
+  const { initialRecord } = run('User', deps, {
+    cargo: 'Compras', grupo_id: 'outro', empresa_padrao_id: 'e1', contexto_atual: 'grupo',
+  }, before);
+  assert.deepEqual(initialRecord, { cargo: 'Compras' });
+  assert.deepEqual({ ...before, ...initialRecord }, { ...before, cargo: 'Compras' });
+});
