@@ -7,6 +7,7 @@ import { Settings, Sparkles, Cloud, Key, CheckCircle } from 'lucide-react';
 import { loadScopedConfiguracaoSistema, useToggleConfig } from '@/components/lib/useToggleConfig';
 import ToggleRow from '@/components/sistema/ToggleRow';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import usePermissions from '@/components/lib/usePermissions';
 import { useContextoVisual } from '@/components/lib/useContextoVisual';
 
 /**
@@ -16,14 +17,15 @@ import { useContextoVisual } from '@/components/lib/useContextoVisual';
 /** @param {{empresaId?: string}} props */
 export default function ConfigCenter({ empresaId: empresaIdProp }) {
   const queryClient = useQueryClient();
-  const { empresaAtual, grupoAtual, filterInContext } = useContextoVisual();
-  const eId = empresaIdProp || empresaAtual?.id;
-  const gId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || (() => {
-    try { return localStorage.getItem('group_atual_id'); } catch { return null; }
-  })();
-  const canLoad = Boolean(eId || gId);
+  const { contextoCanonico, contextoValido, isLoading, filterInContext } = useContextoVisual();
+  const { user, hasPermission, isLoading: loadingPermissions } = usePermissions();
+  const { empresaId: eId, groupId: gId, scopeType } = contextoCanonico || {};
+  const canLoad = contextoValido && !isLoading && !loadingPermissions && Boolean(user?.id)
+    && (!empresaIdProp || empresaIdProp === eId)
+    && hasPermission('Sistema', 'Configuracoes', 'visualizar');
+  const canLoadIA = canLoad && hasPermission('Sistema', 'IA', 'visualizar');
 
-  const queryKey = ['config-center-v2', eId ?? 'sem', gId ?? 'sem'];
+  const queryKey = ['config-center-v2', eId ?? 'sem', gId ?? 'sem', user?.id, scopeType];
   const { saving, handleToggle, getToggleValue } = useToggleConfig(eId, gId, queryKey);
 
   // Carrega configs diretamente por escopo para manter heranca grupo/empresa apos refresh.
@@ -32,7 +34,7 @@ export default function ConfigCenter({ empresaId: empresaIdProp }) {
     queryFn: async () => {
       return loadScopedConfiguracaoSistema({ empresaId: eId, grupoId: gId, limit: 200 });
     },
-    enabled: canLoad,
+    enabled: Boolean(canLoad),
     staleTime: 0,
     gcTime: 0,
     refetchOnMount: 'always',
@@ -40,9 +42,9 @@ export default function ConfigCenter({ empresaId: empresaIdProp }) {
 
   // IA configs para listagem
   const { data: configsIA = [] } = useQuery({
-    queryKey: ['configs-ia-geral', eId ?? 'sem', gId ?? 'sem'],
+    queryKey: ['configs-ia-geral', eId ?? 'sem', gId ?? 'sem', user?.id, scopeType],
     queryFn: () => filterInContext('IAConfig', {}, '-updated_date', 500),
-    enabled: canLoad,
+    enabled: Boolean(canLoadIA),
   });
 
   const getConfig = (chave) => {
@@ -59,7 +61,11 @@ export default function ConfigCenter({ empresaId: empresaIdProp }) {
   if (!canLoad) {
     return (
       <div className="w-full h-full p-4 text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-lg" data-context-required="true">
-        ⚠️ Selecione uma empresa ou grupo para carregar as configurações.
+        {isLoading || loadingPermissions
+          ? 'Carregando configurações…'
+          : !contextoValido || (empresaIdProp && empresaIdProp !== eId)
+            ? 'Selecione uma empresa ou grupo autorizado para carregar as configurações.'
+            : 'Sem permissão para visualizar configurações.'}
       </div>
     );
   }

@@ -12,7 +12,7 @@ import {consumerWindowPresentationRemainder,consumerWindowHunks,consumerWindowRe
 
 const read=file=>fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n');
 const hashes={
- 'src/components/sistema/ConfigCenter.jsx':'3ddfab5dc8b0e278750073b99196d82b9b824664294503fa9b29a224b4f8f17f',
+ 'src/components/sistema/ConfigCenter.jsx':'4d7873e5db4c0ad78acffb6bf42661d77f6d75c98b77aafed2cc9e23db4044e6',
  'src/components/administracao-sistema/configuracoes-gerais/IAPanel.jsx':'6fbf7e601792a4200599b7a87cc2f456a7abc49cc085ac9586c275f162358e57',
  'src/components/governanca/PainelGovernanca.jsx':'e97a5f5cd274f1ae5375bca6422b1bd23dbc4017844ece91c4155a6b34481353',
  'src/components/integracoes/TesteGoogleMaps.jsx':'f1724c7be971b0051efdf10330c155a827c28a4fd7eb3fb5afebecd1e3ceb0d6',
@@ -299,4 +299,24 @@ test('Governança só consulta o contexto autenticado e recusa parâmetros de ou
  const foreign = componentHarness(file, context, false, () => true);
  foreign.component({ grupoId: 'g2' });
  assert.ok(foreign.queries.every(query => !query.enabled));
+});
+
+test('ConfigCenter scopes IA reads to the authorized actor, group and company', () => {
+ const file = 'src/components/sistema/ConfigCenter.jsx';
+ const context = {
+  contextoValido: true,
+  contextoCanonico: { groupId: 'g', empresaId: 'e', scopeType: 'company' },
+ };
+ const restricted = componentHarness(file, context, false, (_module, section) => section === 'Configuracoes');
+ restricted.component({});
+ assert.deepEqual(restricted.queries.map(q => q.enabled), [true, false]);
+
+ const allowed = componentHarness(file, context, false, () => true);
+ allowed.component({});
+ assert.deepEqual(allowed.queries.map(q => q.enabled), [true, true]);
+ assert.deepEqual(allowed.queries[1].queryKey, ['configs-ia-geral', 'e', 'g', 'synthetic-user', 'company']);
+
+ const mismatched = componentHarness(file, context, false, () => true);
+ mismatched.component({ empresaId: 'outra' });
+ assert.deepEqual(mismatched.queries.map(q => q.enabled), [false, false]);
 });
