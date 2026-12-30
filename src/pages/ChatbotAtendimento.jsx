@@ -47,10 +47,13 @@ function ChatbotAtendimentoContent() {
   const { hasPermission, isAdmin } = usePermissions();
   const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
   const empresaId = empresaAtual?.id || null;
-  const contextoValido = Boolean(groupId && empresaId);
+  const contextoValido = Boolean(groupId || empresaId);
+  const scopeId = empresaId || groupId;
   const canUseChatbot =
-    hasPermission('CRM', 'Atendimento', 'visualizar')
+    isAdmin?.()
+    || hasPermission('CRM', 'Atendimento', 'visualizar')
     || hasPermission('CRM', 'Atendimento', 'ver')
+    || hasPermission('CRM', null, 'visualizar')
     || hasPermission('CRM', null, 'ver')
     || hasPermission('Sistema', 'Integracoes', 'visualizar');
 
@@ -62,12 +65,12 @@ function ChatbotAtendimentoContent() {
   });
 
   const { data: interacoes = [] } = useQuery({
-    queryKey: ['chatbot-interacoes', sessaoAtual, empresaId],
+    queryKey: ['chatbot-interacoes', sessaoAtual, scopeId],
     queryFn: () => {
-      if (!sessaoAtual || !empresaId) return [];
+      if (!sessaoAtual || !scopeId) return [];
       return filterInContext(
         'ChatbotInteracao',
-        { sessao_id: sessaoAtual, empresa_id: empresaId },
+        empresaId ? { sessao_id: sessaoAtual, empresa_id: empresaId } : { sessao_id: sessaoAtual, group_id: groupId },
         '-data_hora',
         50
       );
@@ -77,10 +80,10 @@ function ChatbotAtendimentoContent() {
 
   // Inicializar sessão
   useEffect(() => {
-    if (!sessaoAtual && empresaId) {
-      setSessaoAtual(resolveSessaoEstavel({ canal: 'Portal', empresaId, clienteId: clienteAutenticado?.id }));
+    if (!sessaoAtual && scopeId) {
+      setSessaoAtual(resolveSessaoEstavel({ canal: 'Portal', empresaId: scopeId, clienteId: clienteAutenticado?.id }));
     }
-  }, [empresaId, clienteAutenticado?.id]);
+  }, [scopeId, clienteAutenticado?.id]);
 
   const enviarMensagemMutation = useMutation({
     mutationFn: async (/** @type {string} */ msg) => {
@@ -613,12 +616,20 @@ function ChatbotAtendimentoContent() {
   );
 }
 
-export default function ChatbotAtendimento() {
+const HubAtendimento = React.lazy(() => import("@/pages/HubAtendimento"));
+
+export function ChatbotIntentsSimulator() {
   return (
-    <ProtectedSection module="CRM" section="Atendimento" action="visualizar">
-      <div className="w-full h-full" data-permission="CRM.Atendimento.visualizar">
-        <ChatbotAtendimentoContent />
-      </div>
-    </ProtectedSection>
+    <div className="w-full h-full" data-permission="CRM.Atendimento.visualizar">
+      <ChatbotAtendimentoContent />
+    </div>
+  );
+}
+
+export default function ChatbotAtendimento(props) {
+  return (
+    <React.Suspense fallback={<div className="p-6 text-sm text-slate-500">Carregando Hub de Atendimento…</div>}>
+      <HubAtendimento {...props} initialTab="bot-intents" />
+    </React.Suspense>
   );
 }

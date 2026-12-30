@@ -52,7 +52,7 @@ export default function Cadastros() {
     countsUnavailable,
     countsPartial,
     missing: countsMissing,
-  } = useCadastrosAllCounts(podeVerCadastros && cadastroSelecionado && abaGerenciamento === "cadastros" ? acordeonAberto : [], entidadeSelecionada);
+  } = useCadastrosAllCounts(podeVerCadastros && abaGerenciamento === "cadastros" ? acordeonAberto : [], entidadeSelecionada);
   const { empresaAtual, grupoAtual, contexto, isLoading: loadingContexto = false, createInContext, contextoValido: contextoInformado } = useContextoVisual();
   const contextoAtivo = typeof contextoInformado === "boolean"
     ? contextoInformado

@@ -1142,8 +1142,10 @@ const convertToPedido = async () => {
         </DropdownMenu>
         {canCreate && (
           <Button
+            type="button"
             onClick={openCreate}
             disabled={!contextReady || (proposalMode && proposalStage === 'acompanhamento')}
+            title={!empresaId ? 'Selecione uma empresa específica no filtro acima para criar Orçamento' : undefined}
             data-permission="Comercial.orcamento.criar"
             data-action={proposalMode ? 'proposta-nova-negociacao' : 'central360-novo-orcamento'}
             className="bg-sky-700 hover:bg-sky-800"

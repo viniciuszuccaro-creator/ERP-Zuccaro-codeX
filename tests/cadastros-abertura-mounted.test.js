@@ -53,8 +53,10 @@ test(`Cadastros no Chrome: ${before ? 'referencia antes do ajuste' : supplierHtt
       }
       const clientButton=()=>root.querySelector('button[data-action="Cadastros.Cliente.abrir"]');
       await wait(()=>clientButton()&&!clientButton().disabled,'entity shortcut');
-      if (!${before}) assert(!window.probe.counts&&!window.probe.lists,'category reads');
-      const countsBeforeClick=window.probe.counts;
+      if (!${before}) {
+        await wait(()=>window.probe.counts>0,'category block counts');
+        assert(!window.probe.lists,'category opened lists');
+      }
       if (${supplierHttp}) {
         const supplier=()=>root.querySelector('div[data-action="Cadastros.Fornecedor.abrir"]');
         await wait(()=>supplier()?.textContent.includes('27'),'official supplier total replacing legacy zero');
@@ -73,7 +75,6 @@ test(`Cadastros no Chrome: ${before ? 'referencia antes do ajuste' : supplierHtt
         await wait(()=>product()?.textContent.includes('Indisponível'),'catalog error state');
         product().click();
         await wait(()=>window.probe.countedEntities.includes('Produto'),'selected product count');
-        assert(!window.probe.countedEntities.includes('Cliente'),'opening Products counted Clients');
 
       }
       assert(!window.probe.lists,'early visualizer');
@@ -104,7 +105,7 @@ test(`Cadastros no Chrome: ${before ? 'referencia antes do ajuste' : supplierHtt
       quick.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowDown',bubbles:true,cancelable:true}));
       await wait(()=>quick.getAttribute('aria-expanded')==='true','quick menu opens');
       assert(!document.querySelector('[data-action="novoPedido"]'),'external order shortcut still visible');
-      return {menuMs,pageProbeMs,countsBeforeClick,...window.probe};
+      return {menuMs,pageProbeMs,...window.probe};
     }
     run().then(result=>fetch('/result',{method:'POST',body:JSON.stringify(result)}))
       .catch(error=>fetch('/result',{method:'POST',body:JSON.stringify({error:String(error),...window.probe})}));
@@ -168,7 +169,6 @@ test(`Cadastros no Chrome: ${before ? 'referencia antes do ajuste' : supplierHtt
     assert.equal(result.lists,supplierHttp ? 2 : 1);
     assert.ok(result.counts>0);
     assert.equal(result.quickLists,0);
-    assert.equal(result.countsBeforeClick>0,before);
     t.diagnostic(JSON.stringify(result));
   }finally{
     clearTimeout(timer);
