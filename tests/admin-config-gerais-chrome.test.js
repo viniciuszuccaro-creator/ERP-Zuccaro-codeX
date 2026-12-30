@@ -24,11 +24,22 @@ test('ParametrosGeraisPanel e ToggleConfigGlobal renderizam em Chrome real', asy
 
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, enabled: false } } });
 
+    function SwitchProbe() {
+      const button = React.useRef(null);
+      const [checked, setChecked] = React.useState(false);
+      const [clicks, setClicks] = React.useState(0);
+      React.useEffect(() => { button.current.click(); }, []);
+      return <Switch ref={button} id="switch-com-clique" aria-label="Configuração clicável"
+        checked={checked} onCheckedChange={setChecked} onClick={() => setClicks(value => value + 1)}
+        data-clicks={clicks} />;
+    }
+
     createRoot(document.getElementById('root')).render(
       <QueryClientProvider client={queryClient}>
         <UserProvider>
           <div className="p-4 space-y-6">
             <ParametrosGeraisPanel />
+            <SwitchProbe />
             <Switch id="switch-sem-valor" aria-label="Configuração sem valor" />
             <ToggleConfigGlobal configKey="teste_chrome" label="Toggle Isolado Chrome" description="Descrição teste" defaultValue={true} />
           </div>
@@ -54,7 +65,7 @@ test('ParametrosGeraisPanel e ToggleConfigGlobal renderizam em Chrome real', asy
 
   const dom = await renderChromeDom({
     bundle: fs.readFileSync(outJs, 'utf8'),
-    readySelector: '#root [role="switch"]',
+    readySelector: '#switch-com-clique[aria-checked="true"][data-clicks="1"]',
     tmpDir,
   });
 
@@ -63,4 +74,5 @@ test('ParametrosGeraisPanel e ToggleConfigGlobal renderizam em Chrome real', asy
   assert.match(dom, /Toggle Isolado Chrome/);
   const unsetSwitch = dom.match(/<button[^>]*id="switch-sem-valor"[^>]*>/)?.[0];
   assert.match(unsetSwitch ?? "", /aria-checked="false"/);
+  assert.match(dom, /id="switch-com-clique"[^>]*data-clicks="1"[^>]*aria-checked="true"/);
 });
