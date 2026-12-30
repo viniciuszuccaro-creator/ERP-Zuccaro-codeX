@@ -418,7 +418,7 @@ export default function EntregasListagem({ entregas, clientes, pedidos, empresas
                   <Button
                     variant="ghost"
                     size="icon"
-                    onClick={() => { void auditListagem({ acao: 'Entrega.visualizar', detalhes: { entrega_id: e.id, numero_pedido: e.numero_pedido } }); openWindow(DetalhesEntregaView, { entrega: e, estaNoGrupo, obterNomeEmpresa, statusColors, windowMode: true }, { title: `Entrega ${e.numero_pedido}`, width: 1000, height: 700 }); }}
+                    onClick={() => { void auditListagem({ acao: 'Entrega.visualizar', detalhes: { entrega_id: e.id, numero_pedido: e.numero_pedido } }); openWindow(DetalhesEntregaView, { entrega: e, escopoOrigem: escopo, estaNoGrupo, obterNomeEmpresa, statusColors, windowMode: true }, { title: `Entrega ${e.numero_pedido}`, width: 1000, height: 700 }); }}
                     className="h-11 w-11"
                     data-permission="Expedicao.Entrega.visualizar" data-context-required="true"
                     data-action="Entrega.visualizar"
@@ -555,7 +555,7 @@ export default function EntregasListagem({ entregas, clientes, pedidos, empresas
                         <Button
                           variant="ghost"
                           size="icon"
-                          onClick={() => openWindow(DetalhesEntregaView, { entrega, estaNoGrupo, obterNomeEmpresa, statusColors, windowMode: true }, { title: `Entrega ${entrega.numero_pedido}`, width: 1000, height: 700 })}
+                          onClick={() => openWindow(DetalhesEntregaView, { entrega, escopoOrigem: escopo, estaNoGrupo, obterNomeEmpresa, statusColors, windowMode: true }, { title: `Entrega ${entrega.numero_pedido}`, width: 1000, height: 700 })}
                           className="h-11 w-11"
                           data-action="Entrega.visualizar"
                           data-permission="Expedicao.Entrega.visualizar"
