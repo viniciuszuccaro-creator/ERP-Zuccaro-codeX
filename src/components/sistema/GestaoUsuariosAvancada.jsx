@@ -64,16 +64,25 @@ export default function GestaoUsuariosAvancada({
   if (origemInicial === null && contextoDisponivel) setOrigemInicial(origem);
   const contextoValido = contextoDisponivel && origemInicial === origem;
   const controlesDesabilitados = !contextoValido || !canEdit;
+  const empresasNoEscopo = contexto === "grupo" ? empresas : empresas.filter((empresa) => empresa.id === empresaId);
   const revisaoEdicao = React.useRef(0);
   React.useLayoutEffect(() => () => { revisaoEdicao.current += 1; }, [origem, contextoValido, canEdit]);
   /** @param {ResolveEmpresasOptions} options */
   const resolveEmpresasVinculadas = ({ escopoAcesso, empresasSelecionadas, empresasPermitidas, acessoEmpresas }) => {
-    if (!acessoEmpresas) return [];
+    const existentes = normalizeEmpresaIds(usuario.empresas_vinculadas);
+    const foraDoEscopo = existentes.filter((id) => !empresasPermitidas.has(id));
+    if (!acessoEmpresas) {
+      if (foraDoEscopo.length) {
+        throw new Error("Altere o tipo de acesso em um contexto que inclua todas as empresas vinculadas.");
+      }
+      return [];
+    }
 
-    if (empresasSelecionadas.some((id) => !empresasPermitidas.has(id))) {
+    if (empresasSelecionadas.some((id) => !empresasPermitidas.has(id) && !foraDoEscopo.includes(id))) {
       throw new Error("Revise as empresas vinculadas: há uma empresa indisponível no contexto atual.");
     }
-    if (empresasSelecionadas.length) return empresasSelecionadas;
+    const selecionadasNoEscopo = empresasSelecionadas.filter((id) => empresasPermitidas.has(id));
+    if (selecionadasNoEscopo.length || foraDoEscopo.length) return [...selecionadasNoEscopo, ...foraDoEscopo];
 
     if (contexto !== "grupo" && empresaAtual?.id && empresasPermitidas.has(empresaAtual.id)
       && (escopoAcesso === "empresa" || escopoAcesso === "setores")) {
@@ -188,7 +197,7 @@ export default function GestaoUsuariosAvancada({
         departamentos_permitidos: sanitizeList(data.restricoes_adicionais?.departamentos_permitidos),
         centros_custo_permitidos: sanitizeList(data.restricoes_adicionais?.centros_custo_permitidos)
       };
-      const empresasPermitidas = new Set(empresas.map((empresa) => empresa.id).filter(Boolean));
+      const empresasPermitidas = new Set(empresasNoEscopo.map((empresa) => empresa.id).filter(Boolean));
       const empresasSelecionadas = normalizeEmpresaIds(data.empresas_vinculadas);
       const empresasVinculadas = resolveEmpresasVinculadas({
         escopoAcesso,
@@ -320,7 +329,7 @@ export default function GestaoUsuariosAvancada({
         setFormData={setFormData}
         controlesDesabilitados={controlesDesabilitados}
         perfis={perfis}
-        empresas={empresas}
+        empresas={empresasNoEscopo}
         toggleEmpresa={toggleEmpresa}
         setRestricaoLista={setRestricaoLista}
         onClose={onClose}
