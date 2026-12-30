@@ -340,6 +340,16 @@ export default function VisualizadorProdutos(props) {
         source = source.replace(reviewed, () => historical);
       }
     }
+    const sectorMarkupFallbacks = [
+      ['regraCalculo.markup_por_setor[item.setor_atividade_nome]', 'regraCalculo.valor'],
+      ['resultado.markup_por_setor[item.setor_atividade_nome]', 'resultado.markup_sugerido_geral'],
+    ];
+    for (const [sector, fallback] of sectorMarkupFallbacks) {
+      const reviewed = `${sector} ?? ${fallback};`;
+      if (!source.includes(reviewed)) continue;
+      assert.equal(source.split(reviewed).length, 2, 'Exact sector markup fallback');
+      source = source.replace(reviewed, () => `${sector} || ${fallback};`);
+    }
     const added = /        produto_id: i\.produto_id,\r?\n/g;
     assert.equal([...source.matchAll(added)].length, 1); source = source.replace(added, '');
   }
