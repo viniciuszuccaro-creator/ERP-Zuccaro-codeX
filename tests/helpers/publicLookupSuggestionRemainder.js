@@ -84,6 +84,15 @@ export function publicLookupSuggestionRemainder(file, text) {
  const hunks = file === publicSuggestionFile ? publicSuggestionHunks : file === publicSuggestionPolicy ? [[publicSuggestionAddition, '']] : null;
  if (!hunks) return text;
  let source = text.replace(/\r\n/g, '\n');
+ if (file === publicSuggestionPolicy) {
+   for (const [atual, anterior] of [
+     ['markup_por_setor: z.record(z.string(), z.number().finite())', 'markup_por_setor: z.record(z.number().finite())'],
+     ['economia_vs_manual: z.record(z.string(), z.unknown())', 'economia_vs_manual: z.record(z.unknown())'],
+   ]) {
+     assert.equal(source.split(atual).length, 2, file + ': one exact explicit record key');
+     source = source.replace(atual, anterior);
+   }
+ }
  for (const [after, before] of hunks) { assert.equal(source.split(after).length, 2, file + ': one exact unverified suggestion hunk'); source = source.replace(after, before); }
  return text.includes('\r\n') ? source.replace(/\n/g, '\r\n') : source;
 }

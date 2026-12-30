@@ -284,11 +284,11 @@ test('contrato HTTP: BFF aceita contatos[] jsonb; adapter espelha escalares (Wha
   assert.match(types, /clienteContatosSchema/);
   assert.match(
     types.slice(types.indexOf('clienteUpdateSchema'), types.indexOf('clienteUpdateSchema') + 2000),
-    /\bcontatos:\s*clienteContatosReplaceSchema/,
+    /\bcontatos:\s*clienteContatosSchema\.optional\(\)/,
   );
   assert.match(
     types.slice(types.indexOf('clienteUpdateSchema'), types.indexOf('clienteUpdateSchema') + 2000),
-    /\bexpectedVersion:\s*clienteContatosReplaceSchema/,
+    /\bexpectedVersion:\s*clienteContatosVersionSchema\.optional\(\)/,
   );
   assert.match(service, /clienteUpdateSchema\.safeParse/);
   // Adapter: grava contatos[] + espelho escalar; WhatsApp ≠ celular.
