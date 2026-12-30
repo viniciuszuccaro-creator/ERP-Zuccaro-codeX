@@ -140,7 +140,7 @@ export default function HubAtendimento() {
   const podeUsarAnexos = podeEditarAtendimento || hasPermission('CRM', 'Atendimento', 'anexar');
 
   // Buscar conversas
-  const { data: conversas = [], isLoading } = useQuery({
+  const { data: conversasConsultadas = [], isLoading, isError: conversasIndisponiveis } = useQuery({
     queryKey: ['conversas-omnicanal', filtroStatus, filtroCanal, contextKey, user?.id, podeVerTodasConversas],
     queryFn: async () => {
       let filtros = {};
@@ -172,6 +172,7 @@ export default function HubAtendimento() {
     refetchInterval: 5000 // Atualizar a cada 5 segundos
   });
 
+  const conversas = conversasIndisponiveis ? [] : conversasConsultadas;
   const conversaSelecionada = contextoValido && podeAtenderTransbordo && selecao?.contextKey === contextKey
     ? conversas.find((conversa) => conversa.id === selecao.id) || null
     : null;
@@ -840,7 +841,7 @@ export default function HubAtendimento() {
           <Card className="lg:col-span-1 flex flex-col">
             <CardHeader className="border-b p-3 lg:p-4">
               <CardTitle className="text-base lg:text-lg flex items-center justify-between">
-                <span>Conversas ({conversasFiltradas.length})</span>
+                <span>{conversasIndisponiveis ? "Conversas" : `Conversas (${conversasFiltradas.length})`}</span>
                 <Badge variant="outline" className="text-xs">
                   {metricas?.naoAtribuidas || 0} novas
                 </Badge>
@@ -850,6 +851,8 @@ export default function HubAtendimento() {
               <div className="h-[500px] lg:h-[600px] overflow-y-auto">
                 {isLoading ? (
                   <div className="p-4 text-center text-slate-500" role="status" aria-live="polite" aria-busy="true">Carregando...</div>
+                ) : conversasIndisponiveis ? (
+                  <div className="p-4 text-center text-slate-600" role="status">Não foi possível consultar as conversas.</div>
                 ) : conversasFiltradas.length === 0 ? (
                   <div className="p-4 text-center text-slate-500" role="status" aria-live="polite">Nenhuma conversa encontrada</div>
                 ) : (

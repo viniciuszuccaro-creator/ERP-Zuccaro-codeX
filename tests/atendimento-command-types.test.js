@@ -69,8 +69,21 @@ const reviewedPresentation = {
   ],
 };
 
+const hubReadStateHunks = [
+  ["  const podeUsarAnexos = podeEditarAtendimento || hasPermission('CRM', 'Atendimento', 'anexar');\n\n  // Buscar conversas\n  const { data: conversasConsultadas = [], isLoading, isError: conversasIndisponiveis } = useQuery({\n    queryKey: ['conversas-omnicanal', filtroStatus, filtroCanal, contextKey, user?.id, podeVerTodasConversas],\n    queryFn: async () => {\n      let filtros = {};\n", "  const podeUsarAnexos = podeEditarAtendimento || hasPermission('CRM', 'Atendimento', 'anexar');\n\n  // Buscar conversas\n  const { data: conversas = [], isLoading } = useQuery({\n    queryKey: ['conversas-omnicanal', filtroStatus, filtroCanal, contextKey, user?.id, podeVerTodasConversas],\n    queryFn: async () => {\n      let filtros = {};\n"],
+  ["    refetchInterval: 5000 // Atualizar a cada 5 segundos\n  });\n\n  const conversas = conversasIndisponiveis ? [] : conversasConsultadas;\n  const conversaSelecionada = contextoValido && podeAtenderTransbordo && selecao?.contextKey === contextKey\n    ? conversas.find((conversa) => conversa.id === selecao.id) || null\n    : null;\n", "    refetchInterval: 5000 // Atualizar a cada 5 segundos\n  });\n\n  const conversaSelecionada = contextoValido && podeAtenderTransbordo && selecao?.contextKey === contextKey\n    ? conversas.find((conversa) => conversa.id === selecao.id) || null\n    : null;\n"],
+  ["          <Card className=\"lg:col-span-1 flex flex-col\">\n            <CardHeader className=\"border-b p-3 lg:p-4\">\n              <CardTitle className=\"text-base lg:text-lg flex items-center justify-between\">\n                <span>{conversasIndisponiveis ? \"Conversas\" : `Conversas (${conversasFiltradas.length})`}</span>\n                <Badge variant=\"outline\" className=\"text-xs\">\n                  {metricas?.naoAtribuidas || 0} novas\n                </Badge>\n", "          <Card className=\"lg:col-span-1 flex flex-col\">\n            <CardHeader className=\"border-b p-3 lg:p-4\">\n              <CardTitle className=\"text-base lg:text-lg flex items-center justify-between\">\n                <span>Conversas ({conversasFiltradas.length})</span>\n                <Badge variant=\"outline\" className=\"text-xs\">\n                  {metricas?.naoAtribuidas || 0} novas\n                </Badge>\n"],
+  ["              <div className=\"h-[500px] lg:h-[600px] overflow-y-auto\">\n                {isLoading ? (\n                  <div className=\"p-4 text-center text-slate-500\" role=\"status\" aria-live=\"polite\" aria-busy=\"true\">Carregando...</div>\n                ) : conversasIndisponiveis ? (\n                  <div className=\"p-4 text-center text-slate-600\" role=\"status\">Não foi possível consultar as conversas.</div>\n                ) : conversasFiltradas.length === 0 ? (\n                  <div className=\"p-4 text-center text-slate-500\" role=\"status\" aria-live=\"polite\">Nenhuma conversa encontrada</div>\n                ) : (\n", "              <div className=\"h-[500px] lg:h-[600px] overflow-y-auto\">\n                {isLoading ? (\n                  <div className=\"p-4 text-center text-slate-500\" role=\"status\" aria-live=\"polite\" aria-busy=\"true\">Carregando...</div>\n                ) : conversasFiltradas.length === 0 ? (\n                  <div className=\"p-4 text-center text-slate-500\" role=\"status\" aria-live=\"polite\">Nenhuma conversa encontrada</div>\n                ) : (\n"],
+];
+
 for(const [file,hash] of Object.entries(hashes))test(`${file}: unchanged executable except two exact query-filter conversions`,()=>{
   let source = fs.readFileSync(file, 'utf8');
+  if (file === 'src/pages/HubAtendimento.jsx') {
+    for (const [current, prior] of hubReadStateHunks) {
+      assert.equal(source.split(current).length, 2);
+      source = source.replace(current, () => prior);
+    }
+  }
   for (const [current, previous] of reviewedPresentation[file] ?? []) {
     assert.equal(source.split(current).length - 1, 1, `Exact attendance presentation change: ${file}`);
     source = source.replace(current, () => previous);
@@ -222,4 +235,15 @@ test('Hub rejeita gravar a mensagem quando o destino muda durante o upload', asy
   };
   const enviar = new Function(...Object.keys(dependencias), `return (${fn.getText(ast)})`)(...Object.values(dependencias));
   await assert.rejects(enviar({ mensagem: 'teste', arquivo: { size: 1, name: 'teste.txt' } }), /mudou durante o envio/);
+});
+
+test('Hub de atendimento descarta conversas em cache quando a leitura falha', () => {
+  const file = 'src/pages/HubAtendimento.jsx';
+  const source = fs.readFileSync(file, 'utf8');
+  const expression = source.match(/const conversas = (.+);/)[1];
+  const visible = new Function('conversasIndisponiveis', 'conversasConsultadas', `return ${expression}`);
+  const cached = [{ id: 'cached' }];
+  assert.deepEqual(visible(true, cached), []);
+  assert.equal(visible(false, cached), cached);
+  assert.ok(source.indexOf('Não foi possível consultar as conversas.') < source.indexOf('Nenhuma conversa encontrada'));
 });
