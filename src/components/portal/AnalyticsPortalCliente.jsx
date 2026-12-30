@@ -52,7 +52,7 @@ export default function AnalyticsPortalCliente({ cliente }) {
 
   const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#06b6d4'];
 
-  if (!scope) return <p role="status">O cliente vinculado precisa ter grupo e empresa identificados.</p>;
+  if (!scope) return <p role="status">O cliente vinculado precisa ter grupo e empresa identificados. Operações indisponíveis.</p>;
   if (pending) return <p role="status">Carregando compras…</p>;
   if (failed) return <p role="alert">Não foi possível carregar as compras deste cliente.</p>;
   return (

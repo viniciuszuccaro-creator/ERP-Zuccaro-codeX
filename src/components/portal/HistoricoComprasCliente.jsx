@@ -41,7 +41,7 @@ export default function HistoricoComprasCliente({ cliente }) {
     quantidade: p.quantidade,
   }));
 
-  if (!scope) return <p role="status">O cliente vinculado precisa ter grupo e empresa identificados.</p>;
+  if (!scope) return <p role="status">O cliente vinculado precisa ter grupo e empresa identificados. Operações indisponíveis.</p>;
   if (pending) return <p role="status">Carregando compras…</p>;
   if (failed) return <p role="alert">Não foi possível carregar as compras deste cliente.</p>;
   return (

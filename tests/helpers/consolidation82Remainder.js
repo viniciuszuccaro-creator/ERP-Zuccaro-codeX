@@ -123,7 +123,7 @@ const portalOrderEdits = {
       "/** @param {{clienteId?: string}} props */\nexport default function AnalyticsPortalCliente({ clienteId }) {\n  const { data: pedidos = [] } = useQuery({\n    queryKey: ['analytics-pedidos', clienteId],\n    queryFn: () => isPortalClienteIdentificado(clienteId) ? base44.entities.Pedido.filter({ cliente_id: clienteId }, '-data_pedido', 100) : Promise.resolve([]),\n    enabled: isPortalClienteIdentificado(clienteId),\n  });\n"
     ],
     [
-      "  if (!scope) return <p role=\"status\">O cliente vinculado precisa ter grupo e empresa identificados.</p>;\n  if (pending) return <p role=\"status\">Carregando compras…</p>;\n  if (failed) return <p role=\"alert\">Não foi possível carregar as compras deste cliente.</p>;\n",
+      "  if (!scope) return <p role=\"status\">O cliente vinculado precisa ter grupo e empresa identificados. Operações indisponíveis.</p>;\n  if (pending) return <p role=\"status\">Carregando compras…</p>;\n  if (failed) return <p role=\"alert\">Não foi possível carregar as compras deste cliente.</p>;\n",
       "  if (!isPortalClienteIdentificado(clienteId)) return <p role=\"status\">Cliente do portal não identificado. Operações indisponíveis.</p>;\n"
     ]
   ],
@@ -145,7 +145,7 @@ const portalOrderEdits = {
       "    produto: p.descricao.substring(0, 20),\n"
     ],
     [
-      "  if (!scope) return <p role=\"status\">O cliente vinculado precisa ter grupo e empresa identificados.</p>;\n  if (pending) return <p role=\"status\">Carregando compras…</p>;\n  if (failed) return <p role=\"alert\">Não foi possível carregar as compras deste cliente.</p>;\n",
+      "  if (!scope) return <p role=\"status\">O cliente vinculado precisa ter grupo e empresa identificados. Operações indisponíveis.</p>;\n  if (pending) return <p role=\"status\">Carregando compras…</p>;\n  if (failed) return <p role=\"alert\">Não foi possível carregar as compras deste cliente.</p>;\n",
       "  if (!isPortalClienteIdentificado(clienteId)) return <p role=\"status\">Cliente do portal não identificado. Operações indisponíveis.</p>;\n"
     ]
   ],
