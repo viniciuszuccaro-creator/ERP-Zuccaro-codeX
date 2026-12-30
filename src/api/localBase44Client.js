@@ -1,6 +1,7 @@
 import {
   buildMultiempresaReadFilter,
   entityRequiresEmpresaOnWrite,
+  empresaPertenceAoGrupo,
   resolveEmpresaIdOnWrite,
   toEntityScope,
   validateMultiempresaContext,
@@ -501,6 +502,7 @@ const normalizeLocalUser = (user = {}) => {
   const master = isMasterLocalUser(user);
   const groupId = 'local_grupo_cpa';
   const empresaIds = ['local_empresa_3z', 'local_empresa_cpa'];
+  const seedCompany = master && (!user.grupo_atual_id || user.grupo_atual_id === groupId) ? empresaIds[0] : null;
   const existingEmpresas = /** @type {Array<string | { empresa_id?: string, id?: string, nivel_acesso?: string, ativo?: boolean }>} */ (
     Array.isArray(user.empresas_vinculadas) ? user.empresas_vinculadas : []
   );
@@ -531,8 +533,8 @@ const normalizeLocalUser = (user = {}) => {
     perfil_acesso_id: master ? 'local_perfil_admin' : (user.perfil_acesso_id || null),
     mestre_local: master ? true : Boolean(user.mestre_local),
     contexto_atual: user.contexto_atual || 'empresa',
-    empresa_atual_id: user.contexto_atual === 'grupo' ? null : (user.empresa_atual_id || user.empresa_id || (master ? empresaIds[0] : null)),
-    empresa_padrao_id: user.empresa_padrao_id || user.empresa_id || (master ? empresaIds[0] : null),
+    empresa_atual_id: user.contexto_atual === 'grupo' ? null : (user.empresa_atual_id || user.empresa_id || seedCompany),
+    empresa_padrao_id: user.empresa_padrao_id || user.empresa_id || seedCompany,
     grupo_atual_id: user.grupo_atual_id || user.group_id || user.grupo_id || (master ? groupId : null),
     grupo_padrao_id: user.grupo_padrao_id || user.group_id || user.grupo_id || (master ? groupId : null),
     pode_operar_em_grupo: user.pode_operar_em_grupo ?? master,
@@ -590,6 +592,7 @@ const ensureLocalTopology = (db) => {
     group;
   const canonicalGroupId = canonicalGroup?.id || group.id;
   const canonicalEmpresaIds = (importedEmpresas.length > 0 ? importedEmpresas : (db.Empresa || []))
+    .filter((empresa) => empresaPertenceAoGrupo(empresa, canonicalGroupId))
     .map((empresa) => empresa?.id)
     .filter(Boolean);
 
@@ -1971,13 +1974,17 @@ const mergeSnapshotRecords = (db, entityName, incoming = []) => {
 };
 
 const selectImportedTopology = (db) => {
-  const importedGroups = getEntityStore(db, 'GrupoEmpresarial').filter((g) => g.imported_from_base44);
-  const importedEmpresas = getEntityStore(db, 'Empresa').filter((e) => e.imported_from_base44);
+  const groups = getEntityStore(db, 'GrupoEmpresarial');
+  const importedGroups = groups.filter((group) => group.imported_from_base44);
+  const groupId = importedGroups[0]?.id || groups[0]?.id || 'local_grupo_cpa';
+  const companies = getEntityStore(db, 'Empresa').filter((company) => empresaPertenceAoGrupo(company, groupId));
+  const importedCompanies = companies.filter((company) => company.imported_from_base44);
+  const scopedCompanies = importedCompanies.length ? importedCompanies : companies;
   return {
-    groupId: importedGroups[0]?.id || getEntityStore(db, 'GrupoEmpresarial')[0]?.id || 'local_grupo_cpa',
-    empresaId: importedEmpresas[0]?.id || getEntityStore(db, 'Empresa')[0]?.id || 'local_empresa_3z',
-    empresaIds: importedEmpresas.map((e) => e.id).filter(Boolean),
-    groupIds: importedGroups.map((g) => g.id).filter(Boolean),
+    groupId,
+    empresaId: scopedCompanies[0]?.id || null,
+    empresaIds: scopedCompanies.map((company) => company.id).filter(Boolean),
+    groupIds: importedGroups.map((group) => group.id).filter(Boolean),
   };
 };
 
@@ -2049,12 +2056,9 @@ export const hydrateLocalBase44FromSnapshot = async ({ force = false, includeAud
   }
 
   const snapshotGroups = Array.isArray(snapshot?.entities?.GrupoEmpresarial) ? snapshot.entities.GrupoEmpresarial : [];
-  const snapshotEmpresas = Array.isArray(snapshot?.entities?.Empresa) ? snapshot.entities.Empresa : [];
   const snapshotTopology = {
     groupId: snapshotGroups[0]?.id || selectImportedTopology(db).groupId,
     groupIds: snapshotGroups.map((g) => g.id).filter(Boolean),
-    empresaId: snapshotEmpresas[0]?.id || selectImportedTopology(db).empresaId,
-    empresaIds: snapshotEmpresas.map((e) => e.id).filter(Boolean),
   };
   const summary = {};
   const allowedEntities = Array.isArray(onlyEntities) && onlyEntities.length ? new Set(onlyEntities) : null;
@@ -2074,10 +2078,7 @@ export const hydrateLocalBase44FromSnapshot = async ({ force = false, includeAud
     summary[entityName] = mergeSnapshotRecords(db, entityName, normalizedRows);
   });
 
-  const topology = {
-    ...selectImportedTopology(db),
-    ...snapshotTopology,
-  };
+  const topology = selectImportedTopology(db);
   if (allowedEntities) {
     saveDb(ensureLocalTopology(db));
     safeStorage.setItem(importKey, snapshotId);
@@ -2093,22 +2094,16 @@ export const hydrateLocalBase44FromSnapshot = async ({ force = false, includeAud
     } catch { /* storage indisponível */ }
     return 'grupo';
   })();
-  const preserveEmpresaId = (() => {
-    try {
-      return currentStoredUser?.empresa_atual_id
-        || safeStorage.getItem('empresa_atual_id')
-        || topology.empresaId;
-    } catch {
-      return topology.empresaId;
-    }
-  })();
+  const storedCompanyId = currentStoredUser?.empresa_atual_id || safeStorage.getItem('empresa_atual_id');
+  const preserveEmpresaId = topology.empresaIds.includes(storedCompanyId) ? storedCompanyId : topology.empresaId;
+  const defaultCompanyId = currentStoredUser?.empresa_padrao_id;
   const currentUser = normalizeLocalUser(isMasterLocalUser(currentStoredUser) ? {
     ...currentStoredUser,
     contexto_atual: preserveContexto,
     grupo_atual_id: topology.groupId,
     grupo_padrao_id: topology.groupId,
     empresa_atual_id: preserveEmpresaId,
-    empresa_padrao_id: currentStoredUser?.empresa_padrao_id || topology.empresaId,
+    empresa_padrao_id: topology.empresaIds.includes(defaultCompanyId) ? defaultCompanyId : topology.empresaId,
     empresas_vinculadas: [
       ...(currentStoredUser?.empresas_vinculadas || []),
       ...topology.empresaIds.map((empresa_id) => ({ empresa_id, ativo: true, nivel_acesso: 'Administrador' })),

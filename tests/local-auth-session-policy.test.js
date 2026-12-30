@@ -523,3 +523,21 @@ test('empresas importadas mantêm o grupo informado sem herdar o grupo principal
   assert.deepEqual(normalize('Empresa', company, topology), company);
   assert.deepEqual(normalize('Empresa', { id: 'sem-grupo' }, topology), { id: 'sem-grupo' });
 });
+
+test('topologia importada escolhe empresas somente no grupo selecionado', async () => {
+  const source = await readFile(new URL('../src/api/localBase44Client.js', import.meta.url), 'utf8');
+  const start = source.indexOf('const selectImportedTopology =');
+  const end = source.indexOf('const isLegacyGroupId', start);
+  const select = new Function('getEntityStore', 'empresaPertenceAoGrupo',
+    source.slice(start, end) + '\nreturn selectImportedTopology;')(
+    (db, key) => db[key],
+    (company, groupId) => company.group_id === groupId,
+  );
+  const groups = [{ id: 'g1', imported_from_base44: true }, { id: 'g2', imported_from_base44: true }];
+  const otherCompany = { id: 'e2', group_id: 'g2', imported_from_base44: true };
+  const ownCompany = { id: 'e1', group_id: 'g1', imported_from_base44: true };
+  const topology = select({ GrupoEmpresarial: groups, Empresa: [otherCompany, ownCompany] });
+  assert.equal(topology.empresaId, 'e1');
+  assert.deepEqual(topology.empresaIds, ['e1']);
+  assert.equal(select({ GrupoEmpresarial: groups, Empresa: [otherCompany] }).empresaId, null);
+});
