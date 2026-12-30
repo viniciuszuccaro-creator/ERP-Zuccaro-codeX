@@ -19,7 +19,12 @@ export default function GestaoAcessosIndex() {
   const podeVer = hasPermission('Sistema', ['Controle de Acesso'], 'visualizar');
   const { filterInContext, createInContext, empresaAtual, contextoCanonico, contextoValido: contextoVisualValido, isLoading: carregandoContexto, empresasDoGrupo = [] } = useContextoVisual();
   const { user } = useUser();
-  const [tab, setTab] = React.useState('perfis');
+  const [tab, setTab] = useState(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("tab")?.trim().toLowerCase() === "usuarios") return "usuarios";
+    const requested = params.get("acesso")?.trim().toLowerCase();
+    return ["perfis", "usuarios", "sod", "relatorios"].includes(requested) ? requested : "perfis";
+  });
   const { groupId, empresaId, scopeType: contexto } = contextoCanonico;
   const scopeKey = JSON.stringify([user?.id, contexto, groupId, empresaId]);
   const contextoValido = contextoVisualValido && !carregandoContexto && Boolean(user?.id);
@@ -71,6 +76,10 @@ export default function GestaoAcessosIndex() {
 
   const handleTabChange = (next) => {
     setTab(next);
+    const url = new URL(window.location.href);
+    url.searchParams.set("tab", "acessos");
+    url.searchParams.set("acesso", next);
+    window.history.replaceState(window.history.state, "", url.toString());
     void auditarGestaoAcessos({
       acao: contextoValido ? 'Visualizacao' : 'Alerta contexto incompleto',
       descricao: `Aba visualizada: ${next}`,
