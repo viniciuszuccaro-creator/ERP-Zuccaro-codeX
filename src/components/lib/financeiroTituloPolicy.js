@@ -267,3 +267,15 @@ export function pertenceAEmpresa(record, groupId, empresaId) {
     && (!record.grupo_id || record.grupo_id === groupId)
     && (!record.grupo_empresarial_id || record.grupo_empresarial_id === groupId));
 }
+
+/**
+ * @param {{habilitar_pix?: unknown, habilitar_boleto?: unknown} | null | undefined} config
+ * @param {boolean} consultaConcluida
+ */
+export function canaisCobrancaDisponiveis(config, consultaConcluida) {
+  return {
+    pix: consultaConcluida && (config === null || config?.habilitar_pix === true),
+    boleto: consultaConcluida && (config === null || config?.habilitar_boleto === true),
+    link: true,
+  };
+}

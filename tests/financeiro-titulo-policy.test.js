@@ -6,6 +6,7 @@ import {
   assertTituloOnCreate,
   assertTituloOnDelete,
   assertTituloOnUpdate,
+  canaisCobrancaDisponiveis,
   findDuplicateTitulo,
   pertenceAEmpresa,
   tituloIdempotencyKey,
@@ -150,4 +151,12 @@ test('escopo de cobrança exige empresa exata e rejeita grupos contraditórios',
   assert.equal(pertenceAEmpresa(escopo, grupo, 'empresa-b'), false);
   assert.equal(pertenceAEmpresa({ group_id: grupo }, grupo, empresa), false);
   assert.equal(pertenceAEmpresa(escopo, grupo, null), false);
+});
+
+test('canais de cobrança respeitam os toggles e distinguem consulta pendente de ausência de configuração', () => {
+  const config = { habilitar_pix: false, habilitar_boleto: true };
+  assert.deepEqual(canaisCobrancaDisponiveis(config, false), { pix: false, boleto: false, link: true });
+  assert.deepEqual(canaisCobrancaDisponiveis(config, true), { pix: false, boleto: true, link: true });
+  assert.deepEqual(canaisCobrancaDisponiveis({ habilitar_pix: "false" }, true), { pix: false, boleto: false, link: true });
+  assert.deepEqual(canaisCobrancaDisponiveis(null, true), { pix: true, boleto: true, link: true });
 });

@@ -13,7 +13,7 @@ import GeradorLinkPagamento from "./GeradorLinkPagamento";
 import useContextoVisual from "@/components/lib/useContextoVisual";
 import { useUser } from "@/components/lib/UserContext";
 import usePermissions from "@/components/lib/usePermissions";
-import { pertenceAEmpresa } from "@/components/lib/financeiroTituloPolicy";
+import { canaisCobrancaDisponiveis, pertenceAEmpresa } from "@/components/lib/financeiroTituloPolicy";
 import { persistOperationalAudit } from "@/components/lib/uiAudit";
 
 const sanitizeText = (value) => String(value || "")
@@ -44,7 +44,7 @@ export default function GerarCobrancaModal({ isOpen, onClose, contaReceber }) {
 
 function CobrancaNoContexto({ onClose, contaReceber, contexto, actorId }) {
   const queryClient = useQueryClient();
-  const [tipoCobranca, setTipoCobranca] = useState("pix");
+  const [tipoSelecionado, setTipoCobranca] = useState("pix");
   const [gerando, setGerando] = useState(false);
   const [cobrancaGerada, setCobrancaGerada] = useState(null);
   const [gatewayHintDismissed, setGatewayHintDismissed] = useState(false);
@@ -73,10 +73,6 @@ function CobrancaNoContexto({ onClose, contaReceber, contexto, actorId }) {
     setGerando(false);
     setCobrancaGerada(null);
   }, []);
-  const operacaoAtual = useCobrancaOperationVersion(
-    JSON.stringify([actorId, groupId, empresaId, contaReceber?.id, bloqueado]),
-    limparResultado,
-  );
   const verificarOperacao = (/** @type {number} */ versao) => {
     if (versao !== operacaoAtual.current) throw new Error("A sessão ou empresa mudou durante a geração.");
   };
@@ -120,7 +116,8 @@ function CobrancaNoContexto({ onClose, contaReceber, contexto, actorId }) {
       await auditCobranca(`bloqueado_${tipo}_sem_permissao`, false, { tipo, permissao: "Financeiro.ContaReceber.editar" });
       throw new Error("Seu perfil não permite gerar cobranças.");
     }
-    if (!valorTitulo || valorTitulo <= 0) {
+    if (!canais[tipo]) throw new Error("Este meio de cobrança está indisponível para a empresa ativa.");
+    if (!Number.isFinite(valorTitulo) || valorTitulo <= 0) {
       await auditCobranca(`bloqueado_${tipo}_valor_invalido`, false, { tipo, valor: valorTitulo });
       throw new Error("Título sem valor válido para cobrança.");
     }
@@ -159,6 +156,14 @@ function CobrancaNoContexto({ onClose, contaReceber, contexto, actorId }) {
   });
 
   const config = configuracao.data;
+  const canais = canaisCobrancaDisponiveis(config, configuracao.isSuccess);
+  const tipoCobranca = configuracao.isPending || canais[tipoSelecionado]
+    ? tipoSelecionado
+    : canais.pix ? "pix" : canais.boleto ? "boleto" : "link";
+  const operacaoAtual = useCobrancaOperationVersion(
+    JSON.stringify([actorId, groupId, empresaId, contaReceber?.id, bloqueado, canais.pix, canais.boleto]),
+    limparResultado,
+  );
   const consultaConcluida = configuracao.isSuccess && gateways.isSuccess;
   const temGatewayCadastro = gateways.data === true;
   const temProvedorConfig = config?.temProvedor === true;
@@ -429,15 +434,15 @@ function CobrancaNoContexto({ onClose, contaReceber, contexto, actorId }) {
           {!bloqueado && (!cobrancaGerada ? (
             <Tabs value={tipoCobranca} onValueChange={setTipoCobranca}>
               <TabsList className="grid grid-cols-3 w-full" aria-label="Abas de geração de cobrança">
-                <TabsTrigger value="pix" disabled={(!config?.habilitar_pix && Boolean(config)) || bloqueado}>
+                <TabsTrigger value="pix" disabled={!canais.pix || gerando}>
                   <QrCode className="w-4 h-4 mr-2" />
                   PIX
                 </TabsTrigger>
-                <TabsTrigger value="boleto" disabled={(!config?.habilitar_boleto && Boolean(config)) || bloqueado}>
+                <TabsTrigger value="boleto" disabled={!canais.boleto || gerando}>
                   <CreditCard className="w-4 h-4 mr-2" />
                   Boleto
                 </TabsTrigger>
-                <TabsTrigger value="link" disabled={bloqueado}>
+                <TabsTrigger value="link" disabled={gerando}>
                   <Link2 className="w-4 h-4 mr-2" />
                   Link
                 </TabsTrigger>
@@ -451,7 +456,7 @@ function CobrancaNoContexto({ onClose, contaReceber, contexto, actorId }) {
                 </Alert>
                 <Button
                   onClick={() => gerarPixMutation.mutate(operacaoAtual.current)}
-                  disabled={gerando || bloqueado || !configuracao.isSuccess}
+                  disabled={gerando || bloqueado || !canais.pix}
                   className="w-full bg-green-600 hover:bg-green-700"
                   data-action="gerar-pix-cobranca"
                   data-permission="Financeiro.ContaReceber.editar"
@@ -471,7 +476,7 @@ function CobrancaNoContexto({ onClose, contaReceber, contexto, actorId }) {
                 </Alert>
                 <Button
                   onClick={() => gerarBoletoMutation.mutate(operacaoAtual.current)}
-                  disabled={gerando || bloqueado || !configuracao.isSuccess}
+                  disabled={gerando || bloqueado || !canais.boleto}
                   className="w-full bg-orange-600 hover:bg-orange-700"
                   data-action="gerar-boleto-cobranca"
                   data-permission="Financeiro.ContaReceber.editar"
