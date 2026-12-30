@@ -30,7 +30,7 @@ test('complete previous source retained outside exactly five bounded hunks, incl
 });
 function harness({before=false,context=true,company='synthetic-company',permission=true,confirmed=true,writeFailure=false,auditFailure=false}={}){
  const text=before?previous:source,writes=[],audits=[],confirmations=[];
- const deps={contextoValido:context,empresaId:company,groupId:'synthetic-group',podeGerarBoleto:permission,
+ const deps={contextoValido:context,empresaId:company,clienteId:'synthetic-client',groupId:'synthetic-group',podeGerarBoleto:permission,
   conversa:{id:'synthetic-conversation',acoes_automaticas_executadas:[]},
   window:{confirm:message=>{confirmations.push(message);return confirmed;}},
   auditBoletoChat:async(...args)=>{audits.push(args);if(auditFailure)throw Error('synthetic audit failure');},
@@ -42,7 +42,7 @@ function harness({before=false,context=true,company='synthetic-company',permissi
  deps.withContext=bind(text,'withContext',deps);
  return {writes,audits,confirmations,run:bind(text,'enviarBoletoMutation',deps,'mutationFn')};
 }
-const title=patch=>({id:'synthetic-title',valor:1,linha_digitavel:'123.45',url_boleto_pdf:'https://synthetic.invalid/boleto.pdf',...patch});
+const title=patch=>({id:'synthetic-title',empresa_id:'synthetic-company',cliente_id:'synthetic-client',valor:1,linha_digitavel:'123.45',url_boleto_pdf:'https://synthetic.invalid/boleto.pdf',...patch});
 test('counterproof: missing bank artifacts previously fabricated values and persisted them; now no business write occurs',async()=>{
  const old=harness({before:true}),current=harness();
  const result=await old.run(title({linha_digitavel:undefined,url_boleto_pdf:undefined}));
@@ -93,7 +93,7 @@ test('write failure and unavailable-artifact audit failure do not become success
 test('success copy describes availability, not a bank issuance, while preserving callback and invalidation',()=>{
  const calls=[],payload=title();
  bind(source,'enviarBoletoMutation',{
-  toast:{success:message=>calls.push(['message',message])},setTituloSelecionado:value=>calls.push(['selected',value]),
+  toast:{success:message=>calls.push(['message',message])},escopoAtivo:{current:'scope'},scopeKey:'scope',setSelecaoTitulo:value=>calls.push(['selected',value.titulo]),
   queryClient:{invalidateQueries:query=>calls.push(['invalidate',query])},onBoletoEnviado:value=>calls.push(['callback',value]),
  },'onSuccess')(payload);
  assert.equal(calls[0][1],'Boleto existente disponibilizado.');assert.equal(calls[1][1],payload);assert.equal(calls.at(-1)[1],payload);
@@ -108,4 +108,13 @@ test('real TypeScript caller contract remains unknown-valued metadata, rejects n
  const host=ts.createCompilerHost(config),read=host.readFile;host.readFile=file=>path.resolve(file)===filename?input:read(file);
  const errors=ts.getPreEmitDiagnostics(ts.createProgram([filename],config,host));assert.equal(errors.length,1);assert.equal(errors[0].code,2345);
  assert.equal(errors[0].file.getLineAndCharacterOfPosition(errors[0].start).line,input.trimEnd().split('\n').length-1);
+});
+
+test('chat refuses a title from another company or customer before confirmation', async () => {
+  for (const patch of [{ empresa_id: 'other-company' }, { cliente_id: 'other-client' }]) {
+    const h = harness();
+    await assert.rejects(() => h.run(title(patch)), /não pertence/);
+    assert.deepEqual(h.confirmations, []);
+    assert.deepEqual(h.writes, []);
+  }
 });
