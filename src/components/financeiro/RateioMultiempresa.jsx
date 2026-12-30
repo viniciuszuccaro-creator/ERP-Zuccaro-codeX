@@ -85,23 +85,23 @@ export default function RateioMultiempresa({ empresas, grupoId, windowMode = fal
             observacoes: `Rateio do grupo - ${dist.observacao}`
           });
 
-          titulosCriados.push(titulo);
+          titulosCriados.push({ titulo, dist });
         }
       }
 
       // 3. Atualizar rateio com distribuição realizada
       await base44.entities.RateioFinanceiro.update(rateio.id, {
-        distribuicao_realizada: titulosCriados.map((t, idx) => ({
-          empresa_id: dados.distribuicao[idx].empresa_id,
-          empresa_nome: dados.distribuicao[idx].empresa_nome,
-          titulo_id: t.id,
-          valor: t.valor,
-          percentual: t.percentual_rateio,
-          status: t.status
+        distribuicao_realizada: titulosCriados.map(({ titulo, dist }) => ({
+          empresa_id: dist.empresa_id,
+          empresa_nome: dist.empresa_nome,
+          titulo_id: titulo.id,
+          valor: titulo.valor,
+          percentual: titulo.percentual_rateio,
+          status: titulo.status
         }))
       });
 
-      return { rateio, titulos: titulosCriados };
+      return { rateio, titulos: titulosCriados.map(({ titulo }) => titulo) };
     },
     onSuccess: (resultado) => {
       queryClient.invalidateQueries({ queryKey: ['rateios'] });
