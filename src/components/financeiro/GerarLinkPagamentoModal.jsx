@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useCallback, useState } from "react";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -6,7 +6,9 @@ import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Copy, Link2, CheckCircle2, Loader2, AlertTriangle } from "lucide-react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { base44 } from "@/api/base44Client";
+import { useUser } from "@/components/lib/UserContext";
+import { pertenceAEmpresa } from "@/components/lib/financeiroTituloPolicy";
+import useCobrancaOperationVersion from "./useCobrancaOperationVersion";
 import { persistOperationalAudit } from "@/components/lib/uiAudit";
 import { toast } from "sonner";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
@@ -29,16 +31,26 @@ const isSafeUrl = (value) => {
 export default function GerarLinkPagamentoModal({ isOpen, onClose, contaReceber }) {
   const queryClient = useQueryClient();
   const [linkGerado, setLinkGerado] = useState(null);
-  const { empresaAtual, grupoAtual, createInContext, updateInContext } = useContextoVisual();
-  const { hasPermission } = usePermissions();
-
-  const groupId = contaReceber?.group_id || contaReceber?.grupo_id || grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
-  const empresaId = contaReceber?.empresa_id || empresaAtual?.id || null;
-  const contextoValido = Boolean(groupId || empresaId);
+  const { contextoCanonico, contextoValido, isLoading: contextoCarregando, createInContext, updateInContext } = useContextoVisual();
+  const { user } = useUser();
+  const { hasPermission, isLoading: permissoesCarregando } = usePermissions();
+  const { groupId, empresaId } = contextoCanonico;
+  const contextoPronto = Boolean(user?.id && contextoValido && groupId && empresaId && !contextoCarregando);
+  const tituloNoEscopo = Boolean(contaReceber?.id && pertenceAEmpresa(contaReceber, groupId, empresaId));
   const podeGerarLink = hasPermission("Financeiro", "Contas a Receber", "editar")
     || hasPermission("Financeiro", "ContaReceber", "editar")
     || hasPermission("Financeiro", "Cobranca", "criar")
     || hasPermission("Financeiro", null, "editar");
+  const bloqueado = !isOpen || !contextoPronto || !tituloNoEscopo || permissoesCarregando || !podeGerarLink;
+  const limparResultado = useCallback(() => setLinkGerado(null), []);
+  const operacaoAtual = useCobrancaOperationVersion(
+    JSON.stringify([user?.id, groupId, empresaId, contaReceber?.id, bloqueado]),
+    limparResultado,
+  );
+  const verificarOperacao = (/** @type {number} */ versao) => {
+    if (versao !== operacaoAtual.current) throw new Error("A sessão ou empresa mudou durante a geração.");
+  };
+
 
   const auditLinkPagamento = async (acao, sucesso, detalhes = {}) => {
     await persistOperationalAudit({
@@ -61,17 +73,20 @@ export default function GerarLinkPagamentoModal({ isOpen, onClose, contaReceber 
   });
 
   const gerarLinkMutation = useMutation({
-    mutationFn: async () => {
+    mutationFn: async (/** @type {number} */ versao) => {
+      verificarOperacao(versao);
       if (!contaReceber?.id) {
         throw new Error("Título financeiro não informado.");
       }
-      if (!contextoValido || !empresaId) {
-        await auditLinkPagamento("bloqueado_sem_contexto", false, { motivo: "Grupo/empresa obrigatorios" });
-        throw new Error("Selecione um grupo e uma empresa antes de gerar o link.");
+      if (!isOpen || !contextoPronto || !tituloNoEscopo || permissoesCarregando) {
+        throw new Error("Confirme a empresa ativa antes de gerar o link para este título.");
       }
       if (!podeGerarLink) {
         await auditLinkPagamento("bloqueado_sem_permissao", false, { permissao: "Financeiro.ContaReceber.editar" });
         throw new Error("Sem permissão para gerar link de pagamento.");
+      }
+      if (!Number.isFinite(valor) || valor <= 0) {
+        throw new Error("Informe um título com valor válido para gerar o link.");
       }
       const confirmado = window.confirm("Gerar link de pagamento para este título? Esta ação será auditada.");
       if (!confirmado) {
@@ -84,6 +99,7 @@ export default function GerarLinkPagamentoModal({ isOpen, onClose, contaReceber 
         throw new Error("Link de pagamento inválido.");
       }
 
+      verificarOperacao(versao);
       const pagamento = await createInContext("PagamentoOmnichannel", withContext({
         origem_pagamento: "Link Pagamento",
         cliente_nome: sanitizeText(contaReceber.cliente || contaReceber.cliente_nome),
@@ -99,6 +115,7 @@ export default function GerarLinkPagamentoModal({ isOpen, onClose, contaReceber 
         data_transacao: new Date().toISOString()
       }));
 
+      verificarOperacao(versao);
       await updateInContext("ContaReceber", contaReceber.id, withContext({
         url_fatura: linkSimulado,
         link_pagamento_gerado: linkSimulado,
@@ -108,6 +125,7 @@ export default function GerarLinkPagamentoModal({ isOpen, onClose, contaReceber 
         pagamento_omnichannel_id: pagamento?.id || null
       }));
 
+      verificarOperacao(versao);
       await auditLinkPagamento("link_pagamento_gerado", true, {
         valor: Number(contaReceber.valor || contaReceber.valor_total || 0),
         pagamento_omnichannel_id: pagamento?.id || null,
@@ -116,28 +134,35 @@ export default function GerarLinkPagamentoModal({ isOpen, onClose, contaReceber 
 
       return linkSimulado;
     },
-    onSuccess: (link) => {
-      setLinkGerado(link);
+    onSuccess: (link, versao) => {
       queryClient.invalidateQueries({ queryKey: ["contasReceber"] });
       queryClient.invalidateQueries({ queryKey: ["contas-receber"] });
       queryClient.invalidateQueries({ queryKey: ["pagamentos-omnichannel"] });
+      if (versao !== operacaoAtual.current) return;
+      setLinkGerado(link);
       toast.success("Link de pagamento gerado!");
     },
-    onError: (error) => {
+    onError: (error, versao) => {
+      if (versao !== operacaoAtual.current) return;
       toast.error(error.message || "Erro ao gerar link de pagamento");
     }
   });
 
-  const copiarLink = () => {
-    if (!linkGerado || !isSafeUrl(linkGerado)) return;
-    navigator.clipboard.writeText(linkGerado);
-    toast.success("Link copiado!");
+  const copiarLink = async () => {
+    if (bloqueado || !linkGerado || !isSafeUrl(linkGerado)) return;
+    const versao = operacaoAtual.current;
+    try {
+      await navigator.clipboard.writeText(linkGerado);
+    } catch (error) {
+      if (versao === operacaoAtual.current) toast.error("Não foi possível copiar o link.");
+      return;
+    }
+    if (versao === operacaoAtual.current) toast.success("Link copiado!");
   };
 
   const cliente = sanitizeText(contaReceber?.cliente || contaReceber?.cliente_nome);
   const valor = Number(contaReceber?.valor || contaReceber?.valor_total || 0);
   const vencimento = contaReceber?.data_vencimento ? new Date(contaReceber.data_vencimento).toLocaleDateString("pt-BR") : "-";
-  const bloqueado = !contextoValido || !empresaId || !podeGerarLink;
 
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
@@ -147,13 +172,13 @@ export default function GerarLinkPagamentoModal({ isOpen, onClose, contaReceber 
         </DialogHeader>
 
         <div className="space-y-4 py-4">
-          <Alert>
+          {!bloqueado && <Alert>
             <AlertDescription>
               <p className="font-semibold mb-2">Cliente: {cliente || "-"}</p>
               <p>Valor: R$ {valor.toLocaleString("pt-BR", { minimumFractionDigits: 2 })}</p>
               <p className="text-xs text-slate-500 mt-1">Vencimento: {vencimento}</p>
             </AlertDescription>
-          </Alert>
+          </Alert>}
 
           {bloqueado && (
             <Alert className="border-amber-300 bg-amber-50">
@@ -166,9 +191,9 @@ export default function GerarLinkPagamentoModal({ isOpen, onClose, contaReceber 
             </Alert>
           )}
 
-          {!linkGerado ? (
+          {!bloqueado && (!linkGerado ? (
             <Button
-              onClick={() => gerarLinkMutation.mutate()}
+              onClick={() => gerarLinkMutation.mutate(operacaoAtual.current)}
               disabled={gerarLinkMutation.isPending || bloqueado}
               className="w-full bg-blue-600 hover:bg-blue-700"
               size="lg"
@@ -222,7 +247,7 @@ export default function GerarLinkPagamentoModal({ isOpen, onClose, contaReceber 
 
               <Button onClick={onClose} className="w-full">Fechar</Button>
             </div>
-          )}
+          ))}
         </div>
       </DialogContent>
     </Dialog>
