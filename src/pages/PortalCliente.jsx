@@ -208,10 +208,10 @@ export default function PortalCliente({ clienteId: propClienteId, adminMode = fa
             />
           </TabsContent>
           <TabsContent value="analytics" className="mt-0 w-full">
-            <AnalyticsPortalCliente />
+            <AnalyticsPortalCliente cliente={cliente} />
           </TabsContent>
           <TabsContent value="historico" className="mt-0 w-full">
-            <HistoricoComprasCliente />
+            <HistoricoComprasCliente cliente={cliente} />
           </TabsContent>
           <TabsContent value="configuracoes" className="mt-0 w-full">
             <ConfiguracoesPortal />

@@ -108,8 +108,74 @@ export function portalNotificationRemainder(file, text) {
  return text;
 }
 
+const portalOrderEdits = {
+  "src/components/portal/AnalyticsPortalCliente.jsx": [
+    [
+      "import React from 'react';\n",
+      "import React from 'react';\nimport { useQuery } from '@tanstack/react-query';\nimport { base44 } from '@/api/base44Client';\n"
+    ],
+    [
+      "import { usePortalOrders } from './usePortalOrders';\n",
+      "import { isPortalClienteIdentificado } from '@/components/lib/portalClientePolicy';\n"
+    ],
+    [
+      "export default function AnalyticsPortalCliente({ cliente }) {\n  const { pedidos, scope, pending, failed } = usePortalOrders(cliente);\n",
+      "/** @param {{clienteId?: string}} props */\nexport default function AnalyticsPortalCliente({ clienteId }) {\n  const { data: pedidos = [] } = useQuery({\n    queryKey: ['analytics-pedidos', clienteId],\n    queryFn: () => isPortalClienteIdentificado(clienteId) ? base44.entities.Pedido.filter({ cliente_id: clienteId }, '-data_pedido', 100) : Promise.resolve([]),\n    enabled: isPortalClienteIdentificado(clienteId),\n  });\n"
+    ],
+    [
+      "  if (!scope) return <p role=\"status\">O cliente vinculado precisa ter grupo e empresa identificados.</p>;\n  if (pending) return <p role=\"status\">Carregando compras…</p>;\n  if (failed) return <p role=\"alert\">Não foi possível carregar as compras deste cliente.</p>;\n",
+      "  if (!isPortalClienteIdentificado(clienteId)) return <p role=\"status\">Cliente do portal não identificado. Operações indisponíveis.</p>;\n"
+    ]
+  ],
+  "src/components/portal/HistoricoComprasCliente.jsx": [
+    [
+      "import React from 'react';\n",
+      "import React from 'react';\nimport { useQuery } from '@tanstack/react-query';\nimport { base44 } from '@/api/base44Client';\n"
+    ],
+    [
+      "import { usePortalOrders } from './usePortalOrders';\n",
+      "import { isPortalClienteIdentificado } from '@/components/lib/portalClientePolicy';\n"
+    ],
+    [
+      "export default function HistoricoComprasCliente({ cliente }) {\n  const { pedidos, scope, pending, failed } = usePortalOrders(cliente);\n",
+      "/** @param {{clienteId?: string}} props */\nexport default function HistoricoComprasCliente({ clienteId }) {\n  const { data: cliente } = useQuery({\n    queryKey: ['cliente-historico', clienteId],\n    queryFn: () => isPortalClienteIdentificado(clienteId) ? base44.entities.Cliente.filter({ id: clienteId }).then(r => r[0]) : Promise.resolve(null),\n    enabled: isPortalClienteIdentificado(clienteId),\n  });\n\n  const { data: pedidos = [] } = useQuery({\n    queryKey: ['historico-pedidos', clienteId, cliente?.empresa_id, cliente?.group_id],\n    queryFn: () => isPortalClienteIdentificado(clienteId) ? base44.entities.Pedido.filter({ cliente_id: clienteId, empresa_id: cliente?.empresa_id || undefined, group_id: cliente?.group_id || undefined }, '-data_pedido', 100) : Promise.resolve([]),\n    enabled: isPortalClienteIdentificado(clienteId),\n  });\n"
+    ],
+    [
+      "    produto: String(p.descricao || 'Produto').substring(0, 20),\n",
+      "    produto: p.descricao.substring(0, 20),\n"
+    ],
+    [
+      "  if (!scope) return <p role=\"status\">O cliente vinculado precisa ter grupo e empresa identificados.</p>;\n  if (pending) return <p role=\"status\">Carregando compras…</p>;\n  if (failed) return <p role=\"alert\">Não foi possível carregar as compras deste cliente.</p>;\n",
+      "  if (!isPortalClienteIdentificado(clienteId)) return <p role=\"status\">Cliente do portal não identificado. Operações indisponíveis.</p>;\n"
+    ]
+  ],
+  "src/pages/PortalCliente.jsx": [
+    [
+      "            <AnalyticsPortalCliente cliente={cliente} />\n",
+      "            <AnalyticsPortalCliente />\n"
+    ],
+    [
+      "            <HistoricoComprasCliente cliente={cliente} />\n",
+      "            <HistoricoComprasCliente />\n"
+    ]
+  ]
+};
+
+export function restorePortalOrdersSource(file, text) {
+ const orderEdits = portalOrderEdits[file];
+ if (orderEdits && (text.includes('const { pedidos, scope, pending, failed }') || text.includes('<AnalyticsPortalCliente cliente={cliente} />'))) {
+   const eol = text.includes('\r\n') ? '\r\n' : '\n';
+   for (const [after, before] of orderEdits) {
+     const reviewed = after.replace(/\n/g, eol);
+     assert.equal(text.split(reviewed).length, 2, 'Exact scoped portal orders change');
+     text = text.replace(reviewed, () => before.replace(/\n/g, eol));
+   }
+ }
+ return text;
+}
+
 export function consolidation82Remainder(file,text,verify=true){
- text=consolidation83Remainder(file,portalNotificationRemainder(file,text),false);
+ text=consolidation83Remainder(file,portalNotificationRemainder(file,restorePortalOrdersSource(file,text)),false);
  const entry=consolidation82Hunks[file];if(!entry)return text;
  let source=text.replace(/\r\n/g,'\n');
  for(const [after,before] of entry.hunks){assert.equal(source.split(after).length,2,file+': exact identity/checksum hunk');source=source.replace(after,before);}
