@@ -53,31 +53,35 @@ Switch.displayName = "Switch"
 
 /** @type {React.ForwardRefExoticComponent<SwitchProps & React.RefAttributes<HTMLButtonElement>>} */
 const AuditedSwitch = React.forwardRef(({ onCheckedChange, ...props }, ref) => {
-  const { hasPermissionKey } = usePermissions();
-  const actionName = props?.['data-action'] || 'Switch.onCheckedChange';
-  const toastSuccess = props?.['data-toast-success'] === true || props?.['data-toast-success'] === 'true';
-  const audited = typeof onCheckedChange === 'function'
-    ? uiAuditWrap(actionName, onCheckedChange, { kind: 'switch', toastSuccess })
-    : undefined;
-  const { __wrapped_audit, ...cleanProps } = props;
-  const perm = cleanProps?.['data-permission'];
+  const { hasPermissionKey, isLoading } = usePermissions();
+  const {
+    'data-permission': permission,
+    'data-toast-success': success,
+    __wrapped_audit,
+    ...cleanProps
+  } = props;
 
-  if ('data-permission' in cleanProps) delete cleanProps['data-permission'];
-  if ('data-toast-success' in cleanProps) delete cleanProps['data-toast-success'];
-
-  if (perm) {
-    const allowed = hasPermissionKey(perm);
-    if (!allowed) {
-      return (
-        <span
-          className="inline-flex h-6 min-w-11 items-center justify-center rounded-full border border-dashed px-2 text-[10px] text-slate-400 select-none"
-          aria-disabled="true"
-        >
-          Bloq.
-        </span>
-      );
-    }
+  const permissionPending = Boolean(permission && isLoading);
+  if (permission && (permissionPending || !hasPermissionKey(permission))) {
+    return (
+      <Switch
+        ref={ref}
+        id={cleanProps.id}
+        className={cleanProps.className}
+        checked={cleanProps.checked}
+        disabled
+        aria-label={cleanProps['aria-label']}
+        aria-labelledby={cleanProps['aria-labelledby']}
+        aria-busy={permissionPending || undefined}
+        title={permissionPending ? 'Verificando permissão' : 'Acesso negado'}
+      />
+    );
   }
+
+  const actionName = cleanProps['data-action'] || 'Switch.onCheckedChange';
+  const audited = typeof onCheckedChange === 'function'
+    ? uiAuditWrap(actionName, onCheckedChange, { kind: 'switch', toastSuccess: success === true || success === 'true' })
+    : undefined;
 
   return <Switch ref={ref} onCheckedChange={audited} {...cleanProps} />;
 });

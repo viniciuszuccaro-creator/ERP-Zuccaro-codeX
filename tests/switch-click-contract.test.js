@@ -11,6 +11,7 @@ const { outputText } = ts.transpileModule(source, {
 test('Switch compõe o clique com a mudança auditada e respeita cancelamento, desabilitação e RBAC', () => {
   const calls = [];
   let allowed = true;
+  let isLoading = false;
   const dependencies = {
     react: {
       forwardRef: render => render,
@@ -24,7 +25,7 @@ test('Switch compõe o clique com a mudança auditada e respeita cancelamento, d
       },
     },
     '@/components/lib/usePermissions': {
-      default: () => ({ hasPermissionKey: () => allowed }),
+      default: () => ({ hasPermissionKey: () => allowed, isLoading }),
     },
   };
   const exports = {};
@@ -51,9 +52,24 @@ test('Switch compõe o clique com a mudança auditada e respeita cancelamento, d
   const event = { defaultPrevented: false };
   render({ onClick: e => { e.defaultPrevented = true; } }).props.onClick(event);
   render({ disabled: true }).props.onClick({ defaultPrevented: false });
+  const props = { id: 'test-switch', 'aria-label': 'Configuração', onClick: () => calls.push('clique') };
+  isLoading = true;
+  const pending = render(props);
+  assert.equal(pending.props.disabled, true);
+  assert.equal(pending.props['aria-busy'], true);
+  pending.props.onClick({ defaultPrevented: false });
+  const unrestricted = render({ 'data-permission': undefined });
+  assert.equal(unrestricted.props.disabled, undefined);
+  isLoading = false;
   allowed = false;
-  const denied = render();
-  assert.equal(denied.type, 'span');
-  assert.equal(denied.props.onClick, undefined);
+  const denied = render(props);
+  assert.equal(denied.type, 'button');
+  assert.equal(denied.props.role, 'switch');
+  assert.equal(denied.props.disabled, true);
+  assert.equal(denied.props.id, 'test-switch');
+  assert.equal(denied.props['aria-label'], 'Configuração');
+  assert.equal(denied.props['aria-checked'], true);
+  assert.equal(denied.props['aria-busy'], undefined);
+  denied.props.onClick({ defaultPrevented: false });
   assert.deepEqual(calls, []);
 });
