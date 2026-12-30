@@ -1988,6 +1988,17 @@ const selectImportedTopology = (db) => {
   };
 };
 
+const buildSnapshotCompanyIndex = (storedCompanies, incomingCompanies) => {
+  const byId = new Map(storedCompanies.filter((company) => company?.id)
+    .map((company) => [String(company.id), company]));
+  for (const company of incomingCompanies) {
+    if (!company?.id || isRecordDeletedLocally('Empresa', company.id)) continue;
+    const id = String(company.id);
+    byId.set(id, { ...byId.get(id), ...company });
+  }
+  return byId;
+};
+
 const normalizeSnapshotRecord = (entityName, raw, topology) => {
   const canonicalGroupId = topology.groupId;
   const record = { ...raw };
@@ -2049,16 +2060,17 @@ export const hydrateLocalBase44FromSnapshot = async ({ force = false, includeAud
     return { imported: false, reason: 'already-imported', snapshotId };
   }
 
-  const snapshotGroups = Array.isArray(snapshot?.entities?.GrupoEmpresarial) ? snapshot.entities.GrupoEmpresarial : [];
+  const allowedEntities = Array.isArray(onlyEntities) && onlyEntities.length ? new Set(onlyEntities) : null;
+  const rowsForImport = (entityName) => {
+    const rows = snapshot?.entities?.[entityName];
+    return (!allowedEntities || allowedEntities.has(entityName)) && Array.isArray(rows) ? rows : [];
+  };
+  const snapshotGroups = rowsForImport('GrupoEmpresarial');
   const snapshotTopology = {
     groupId: snapshotGroups[0]?.id || selectImportedTopology(db).groupId,
-    companiesById: new Map([
-      ...getEntityStore(db, 'Empresa'),
-      ...(Array.isArray(snapshot?.entities?.Empresa) ? snapshot.entities.Empresa : []),
-    ].filter(company => company?.id).map(company => [String(company.id), company])),
+    companiesById: buildSnapshotCompanyIndex(getEntityStore(db, 'Empresa'), rowsForImport('Empresa')),
   };
   const summary = {};
-  const allowedEntities = Array.isArray(onlyEntities) && onlyEntities.length ? new Set(onlyEntities) : null;
   Object.entries(snapshot?.entities || {}).forEach(([entityName, rows]) => {
     if (allowedEntities && !allowedEntities.has(entityName)) return;
     if (!includeAuditLog && AUTO_IMPORT_EXCLUDED_ENTITIES.has(entityName)) {

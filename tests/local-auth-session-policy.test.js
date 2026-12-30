@@ -555,3 +555,18 @@ test('carga local deriva grupo apenas da empresa identificada e preserva escopos
   assert.deepEqual(normalize('Produto', { id: 'p', grupo_id: 'grupo_legado' }, topology),
     { id: 'p', grupo_id: 'grupo_legado' });
 });
+
+test('índice da carga usa somente empresas incluídas e mantém os campos existentes em atualizações parciais', async () => {
+  const source = await readFile(new URL('../src/api/localBase44Client.js', import.meta.url), 'utf8');
+  const start = source.indexOf('const buildSnapshotCompanyIndex =');
+  const end = source.indexOf('const normalizeSnapshotRecord', start);
+  const build = new Function('isRecordDeletedLocally', source.slice(start, end) + '\nreturn buildSnapshotCompanyIndex;')(
+    (_entity, id) => id === 'removida',
+  );
+  const stored = [{ id: 'e1', group_id: 'g1' }];
+  const incoming = [{ id: 'e1', nome: 'Atualizada' }, { id: 'removida', group_id: 'g2' }];
+  assert.deepEqual(build(stored, incoming).get('e1'), { id: 'e1', group_id: 'g1', nome: 'Atualizada' });
+  assert.equal(build(stored, incoming).has('removida'), false);
+  assert.equal(build(stored, []).get('e1').nome, undefined);
+  assert.match(source, /buildSnapshotCompanyIndex\(getEntityStore\(db, 'Empresa'\), rowsForImport\('Empresa'\)\)/);
+});
