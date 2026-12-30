@@ -16,6 +16,63 @@ const reviewedPresentation = [
 export function boletoSourceRemainder(file,text){
  if(file!==boletoSourceFile)return text;
  let source=text.replace(/\r\n/g,'\n');
+ for (const [after, before] of [
+  [
+    "\n  if (isLoading) {",
+    "  const bloqueado = !contextoValido || !empresaId || !podeGerarBoleto;\n\n  if (isLoading) {"
+  ],
+  [
+    "onClick={() => setSelecaoTitulo({ scopeKey, titulo })}",
+    "onClick={() => setTituloSelecionado(titulo)}"
+  ],
+  [
+    "        {bloqueado ? null : isError ? (\n          <p role=\"alert\" className=\"text-sm text-slate-600\">Não foi possível consultar os boletos.</p>\n        ) : titulos.length === 0 ? (",
+    "        {titulos.length === 0 ? ("
+  ],
+  [
+    "      if (escopoAtivo.current !== scopeKey) return;\n      toast.success(\"Boleto existente disponibilizado.\");\n      setSelecaoTitulo({ scopeKey, titulo: data });",
+    "      toast.success(\"Boleto existente disponibilizado.\");\n      setTituloSelecionado(data);"
+  ],
+  [
+    "      if (titulo.empresa_id !== empresaId || titulo.cliente_id !== clienteId) {\n        throw new Error(\"O título não pertence à empresa e ao cliente da conversa.\");\n      }\n      const confirmado = window.confirm",
+    "      const confirmado = window.confirm"
+  ],
+  [
+    "  const titulos = bloqueado || isError ? [] : titulosConsultados;\n  const tituloSelecionado = !bloqueado && !isError && selecaoTitulo?.scopeKey === scopeKey\n    ? selecaoTitulo.titulo : null;\n\n  const enviarBoletoMutation = useMutation({",
+    "  const enviarBoletoMutation = useMutation({"
+  ],
+  [
+    "      const rows = await filterInContext(\"ContaReceber\", {\n        cliente_id: clienteId,\n        empresa_id: empresaId,\n        status: { $in: [\"Pendente\", \"Atrasado\"] }\n      }, \"data_vencimento\", 100);\n      return rows.filter((titulo) => titulo.empresa_id === empresaId && titulo.cliente_id === clienteId);",
+    "      return await filterInContext(\"ContaReceber\", {\n        cliente_id: clienteId,\n        status: { $in: [\"Pendente\", \"Atrasado\"] }\n      }, \"data_vencimento\", 100);"
+  ],
+  [
+    "  const { data: titulosConsultados = [], isLoading, isError } = useQuery({\n    queryKey: [\"titulos-cliente\", scopeKey],",
+    "  const { data: titulos = [], isLoading } = useQuery({\n    queryKey: [\"titulos-cliente\", clienteId, groupId, empresaId],"
+  ],
+  [
+    "registro_id: detalhes?.titulo_id || null,",
+    "registro_id: detalhes?.titulo_id || tituloSelecionado?.id || null,"
+  ],
+  [
+    "  const bloqueado = !contextoValido || !podeGerarBoleto;\n  const scopeKey = JSON.stringify([user?.id, groupId, empresaAtivaId, empresaId, clienteId, conversa?.id]);\n  const escopoAtivo = useRef(null);\n  useLayoutEffect(() => {\n    escopoAtivo.current = bloqueado ? null : scopeKey;\n    return () => { escopoAtivo.current = null; };\n  }, [bloqueado, scopeKey]);\n\n  const auditBoletoChat = async",
+    "  const auditBoletoChat = async"
+  ],
+  [
+    "  const { contextoCanonico, contextoValido: escopoValido, isLoading: carregandoContexto, filterInContext, updateInContext, createInContext } = useContextoVisual();\n  const { hasPermission, isLoading: carregandoPermissoes } = usePermissions();\n\n  const { groupId, empresaId: empresaAtivaId } = contextoCanonico;\n  const empresaId = conversa?.empresa_id || empresaAtivaId;\n  const grupoConversaId = conversa?.group_id || conversa?.grupo_id;\n  const contextoValido = Boolean(escopoValido && !carregandoContexto && !carregandoPermissoes &&\n    user?.id && conversa?.id && clienteId && clienteId === conversa.cliente_id && empresaId &&\n    (!empresaAtivaId || empresaAtivaId === empresaId) &&\n    (!grupoConversaId || grupoConversaId === groupId));",
+    "  const { empresaAtual, grupoAtual, filterInContext, updateInContext, createInContext } = useContextoVisual();\n  const { hasPermission } = usePermissions();\n\n  const groupId = conversa?.group_id || conversa?.grupo_id || grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;\n  const empresaId = conversa?.empresa_id || empresaAtual?.id || null;\n  const contextoValido = Boolean(groupId || empresaId);"
+  ],
+  [
+    "  const [selecaoTitulo, setSelecaoTitulo] = useState(null);",
+    "  const [tituloSelecionado, setTituloSelecionado] = useState(null);"
+  ],
+  [
+    "import React, { useLayoutEffect, useRef, useState }",
+    "import React, { useState }"
+  ]
+]) {
+  assert.equal(source.split(after).length,2,'exact boleto context edit');
+  source=source.replace(after,()=>before);
+ }
  for(const [after,before] of [...reviewedPresentation,...boletoSourceHunks]){
   assert.equal(source.split(after).length,2,'exactly one approved boleto source hunk');source=source.replace(after,before);
  }

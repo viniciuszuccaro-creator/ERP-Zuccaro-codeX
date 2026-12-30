@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useLayoutEffect, useRef, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -35,21 +35,33 @@ const isSafeUrl = (value) => {
 };
 
 export default function GerarBoletoChat({ conversa, clienteId, onBoletoEnviado }) {
-  const [tituloSelecionado, setTituloSelecionado] = useState(null);
+  const [selecaoTitulo, setSelecaoTitulo] = useState(null);
   const [copiado, setCopiado] = useState(false);
   const queryClient = useQueryClient();
   const { user } = useUser();
-  const { empresaAtual, grupoAtual, filterInContext, updateInContext, createInContext } = useContextoVisual();
-  const { hasPermission } = usePermissions();
+  const { contextoCanonico, contextoValido: escopoValido, isLoading: carregandoContexto, filterInContext, updateInContext, createInContext } = useContextoVisual();
+  const { hasPermission, isLoading: carregandoPermissoes } = usePermissions();
 
-  const groupId = conversa?.group_id || conversa?.grupo_id || grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
-  const empresaId = conversa?.empresa_id || empresaAtual?.id || null;
-  const contextoValido = Boolean(groupId || empresaId);
+  const { groupId, empresaId: empresaAtivaId } = contextoCanonico;
+  const empresaId = conversa?.empresa_id || empresaAtivaId;
+  const grupoConversaId = conversa?.group_id || conversa?.grupo_id;
+  const contextoValido = Boolean(escopoValido && !carregandoContexto && !carregandoPermissoes &&
+    user?.id && conversa?.id && clienteId && clienteId === conversa.cliente_id && empresaId &&
+    (!empresaAtivaId || empresaAtivaId === empresaId) &&
+    (!grupoConversaId || grupoConversaId === groupId));
   const podeGerarBoleto = hasPermission("Financeiro", "Contas a Receber", "editar")
     || hasPermission("Financeiro", "ContaReceber", "editar")
     || hasPermission("Financeiro", "Boleto", "criar")
     || hasPermission("CRM", "Atendimento", "editar")
     || hasPermission("Financeiro", null, "editar");
+
+  const bloqueado = !contextoValido || !podeGerarBoleto;
+  const scopeKey = JSON.stringify([user?.id, groupId, empresaAtivaId, empresaId, clienteId, conversa?.id]);
+  const escopoAtivo = useRef(null);
+  useLayoutEffect(() => {
+    escopoAtivo.current = bloqueado ? null : scopeKey;
+    return () => { escopoAtivo.current = null; };
+  }, [bloqueado, scopeKey]);
 
   const auditBoletoChat = async (acao, sucesso, detalhes = {}) => {
     try {
@@ -62,7 +74,7 @@ export default function GerarBoletoChat({ conversa, clienteId, onBoletoEnviado }
         acao,
         modulo: "Financeiro",
         entidade: "ContaReceber",
-        registro_id: detalhes?.titulo_id || tituloSelecionado?.id || null,
+        registro_id: detalhes?.titulo_id || null,
         tipo_auditoria: sucesso ? "entidade" : "seguranca",
         descricao: `Boleto no chat: ${acao}`,
         sucesso,
@@ -80,17 +92,23 @@ export default function GerarBoletoChat({ conversa, clienteId, onBoletoEnviado }
     ...(empresaId || titulo?.empresa_id ? { empresa_id: empresaId || titulo?.empresa_id } : {})
   });
 
-  const { data: titulos = [], isLoading } = useQuery({
-    queryKey: ["titulos-cliente", clienteId, groupId, empresaId],
+  const { data: titulosConsultados = [], isLoading, isError } = useQuery({
+    queryKey: ["titulos-cliente", scopeKey],
     queryFn: async () => {
       if (!clienteId || !contextoValido || !podeGerarBoleto) return [];
-      return await filterInContext("ContaReceber", {
+      const rows = await filterInContext("ContaReceber", {
         cliente_id: clienteId,
+        empresa_id: empresaId,
         status: { $in: ["Pendente", "Atrasado"] }
       }, "data_vencimento", 100);
+      return rows.filter((titulo) => titulo.empresa_id === empresaId && titulo.cliente_id === clienteId);
     },
     enabled: Boolean(clienteId && contextoValido && podeGerarBoleto)
   });
+
+  const titulos = bloqueado || isError ? [] : titulosConsultados;
+  const tituloSelecionado = !bloqueado && !isError && selecaoTitulo?.scopeKey === scopeKey
+    ? selecaoTitulo.titulo : null;
 
   const enviarBoletoMutation = useMutation({
     mutationFn: async (/** @type {Record<string, unknown>} */ titulo) => {
@@ -103,6 +121,9 @@ export default function GerarBoletoChat({ conversa, clienteId, onBoletoEnviado }
       if (!podeGerarBoleto) {
         await auditBoletoChat("bloqueado_sem_permissao", false, { titulo_id: titulo.id, permissao: "Financeiro.ContaReceber.editar" });
         throw new Error("Sem permissão para gerar boleto pelo chat.");
+      }
+      if (titulo.empresa_id !== empresaId || titulo.cliente_id !== clienteId) {
+        throw new Error("O título não pertence à empresa e ao cliente da conversa.");
       }
       const confirmado = window.confirm("Disponibilizar boleto existente e registrar na conversa? Esta ação será auditada.");
       if (!confirmado) {
@@ -161,8 +182,9 @@ export default function GerarBoletoChat({ conversa, clienteId, onBoletoEnviado }
       };
     },
     onSuccess: (data) => {
+      if (escopoAtivo.current !== scopeKey) return;
       toast.success("Boleto existente disponibilizado.");
-      setTituloSelecionado(data);
+      setSelecaoTitulo({ scopeKey, titulo: data });
       queryClient.invalidateQueries({ queryKey: ["titulos-cliente"] });
       queryClient.invalidateQueries({ queryKey: ["contasReceber"] });
       onBoletoEnviado?.(data);
@@ -195,7 +217,6 @@ export default function GerarBoletoChat({ conversa, clienteId, onBoletoEnviado }
   };
 
   const valorTotal = titulos.reduce((sum, t) => sum + (Number(t.valor) || 0), 0);
-  const bloqueado = !contextoValido || !empresaId || !podeGerarBoleto;
 
   if (isLoading) {
     return (
@@ -233,7 +254,9 @@ export default function GerarBoletoChat({ conversa, clienteId, onBoletoEnviado }
           </div>
         )}
 
-        {titulos.length === 0 ? (
+        {bloqueado ? null : isError ? (
+          <p role="alert" className="text-sm text-slate-600">Não foi possível consultar os boletos.</p>
+        ) : titulos.length === 0 ? (
           <div className="text-center py-6 text-slate-400">
             <DollarSign className="w-10 h-10 mx-auto mb-2 opacity-30" />
             <p className="text-sm" role="status" aria-live="polite">Nenhum titulo em aberto</p>
@@ -265,7 +288,7 @@ export default function GerarBoletoChat({ conversa, clienteId, onBoletoEnviado }
                         ? "border-red-200 bg-red-50 hover:border-red-400"
                         : "border-slate-200 bg-white hover:border-blue-300"
                     }`}
-                    onClick={() => setTituloSelecionado(titulo)}
+                    onClick={() => setSelecaoTitulo({ scopeKey, titulo })}
                   >
                     <div className="flex items-start justify-between">
                       <div>
