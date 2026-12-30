@@ -158,3 +158,29 @@ test('error audit preserves diagnostic categories without persisting raw error t
   assert.equal(summarize({ metadata: { source: 'informação privada' } }).source, null);
   assert.doesNotMatch(worker, /descricao:.*body\?\.message|dados_novos:.*body\?\.stack/);
 });
+
+test('error audit writes only after verifying the requested tenant membership', async () => {
+  const { validateGuardContext } = await import('../base44/functions/_lib/security/entityGuardPolicy/entry.ts');
+  const { evaluateMfaScopeAccess } = await import('../base44/functions/_lib/security/totpVerificationPolicy/entry.ts');
+  const source = await readFile(new URL('../base44/functions/auditError/entry.ts', import.meta.url), 'utf8');
+  const writes = [];
+  let handler;
+  const entities = {
+    GrupoEmpresarial: { filter: async ({ id }) => [{ id }] },
+    Empresa: { filter: async ({ id }) => [{ id, group_id: id === 'elsewhere' ? 'g2' : 'g1' }] },
+    AuditLog: { create: async record => writes.push(record) },
+  };
+  new Function('createClientFromRequest', 'validateGuardContext', 'evaluateMfaScopeAccess', 'Deno',
+    source.slice(source.indexOf('const ERROR_LABELS')))(
+    () => ({ auth: { me: async () => ({ id: 'actor', grupo_atual_id: 'g1', empresa_atual_id: 'e1' }) }, asServiceRole: { entities } }),
+    validateGuardContext, evaluateMfaScopeAccess, { serve: callback => { handler = callback; } },
+  );
+  const send = (body) => handler(new Request('http://example.test', { method: 'POST', body: JSON.stringify(body) }));
+  assert.equal((await send({ group_id: 'g2' })).status, 403);
+  assert.equal((await send({ group_id: 'g1', empresa_id: 'elsewhere' })).status, 403);
+  assert.equal((await send({ group_id: 'g1', empresa_id: { id: 'e1' } })).status, 400);
+  assert.equal(writes.length, 0);
+  assert.equal((await send({ group_id: 'g1', empresa_id: 'e1' })).status, 200);
+  assert.equal(writes[0].group_id, 'g1');
+  assert.equal(writes[0].empresa_id, 'e1');
+});
