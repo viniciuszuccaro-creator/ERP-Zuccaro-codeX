@@ -189,7 +189,13 @@ export default function HubAtendimento() {
   }, [conversaSelecionada?.id]);
 
   // Buscar mensagens da conversa selecionada
-  const { data: mensagens = [] } = useQuery({
+  const {
+    data: mensagens = [],
+    isPending: carregandoMensagens,
+    isError: erroMensagens,
+    isFetching: buscandoMensagens,
+    refetch: recarregarMensagens
+  } = useQuery({
     queryKey: ['mensagens-conversa', conversaSelecionada?.id, contextKey, podeVerTodasConversas],
     queryFn: async () => {
       if (!conversaSelecionada) return [];
@@ -1017,7 +1023,19 @@ export default function HubAtendimento() {
 
                 {/* Mensagens */}
                 <CardContent className="flex-1 overflow-y-auto p-4 space-y-3 bg-slate-50">
-                  {mensagens.map((msg) => {
+                  {erroMensagens ? (
+                    <div className="space-y-2">
+                      <p className="text-sm text-slate-600" role="alert">Não foi possível carregar as mensagens.</p>
+                      <Button type="button" variant="outline" disabled={buscandoMensagens} onClick={() => void recarregarMensagens()}>
+                        Recarregar mensagens
+                      </Button>
+                    </div>
+                  ) : carregandoMensagens ? (
+                    <p className="text-sm text-slate-600" role="status">Carregando mensagens…</p>
+                  ) : mensagens.length === 0 && (
+                    <p className="text-sm text-slate-600" role="status">Nenhuma mensagem nesta conversa.</p>
+                  )}
+                  {!erroMensagens && mensagens.map((msg) => {
                     const isCliente = msg.tipo_remetente === 'Cliente';
                     
                     return (
