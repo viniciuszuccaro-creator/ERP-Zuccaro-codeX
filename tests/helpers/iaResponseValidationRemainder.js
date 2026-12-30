@@ -340,6 +340,13 @@ export default function VisualizadorProdutos(props) {
         source = source.replace(reviewed, () => historical);
       }
     }
+    const reviewedMargin = 'const margem = custoBase > 0 ? ((novoPreco - custoBase) / custoBase * 100) : 0;';
+    const reviewedAiCalculation = 'const novoPreco = custoBase * (1 + markupSetor / 100);\n        ' + reviewedMargin;
+    if (source.includes(reviewedAiCalculation)) {
+      assert.equal(source.split(reviewedAiCalculation).length, 2, 'Exact AI price margin calculation');
+      source = source.replace(reviewedAiCalculation, reviewedAiCalculation.replace(reviewedMargin,
+        'const margem = ((novoPreco - custoBase) / custoBase * 100);'));
+    }
     const sectorMarkupFallbacks = [
       ['regraCalculo.markup_por_setor[item.setor_atividade_nome]', 'regraCalculo.valor'],
       ['resultado.markup_por_setor[item.setor_atividade_nome]', 'resultado.markup_sugerido_geral'],

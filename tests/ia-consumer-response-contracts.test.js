@@ -350,3 +350,17 @@ test('support omits tenant identifiers and discards a cancelled response before 
   assert.deepEqual(e.writes, []);
   assert.doesNotMatch(e.requests[0].prompt, /synthetic-(group|company)/);
 });
+
+test('price applies sector markup zero and keeps the margin finite for zero cost', async () => {
+  const response = { ...price(), markup_por_setor: { Synthetic: 0 } };
+  const e = environment(response, { itensTabela: [
+    { produto_id: 'synthetic-product', custo_base: 10, setor_atividade_nome: 'Synthetic' },
+    { produto_id: 'synthetic-zero', custo_base: 0, setor_atividade_nome: 'Synthetic' },
+    { produto_id: 'synthetic-general', custo_base: 10, setor_atividade_nome: 'Other' },
+  ] });
+  await bind('price', e.deps)();
+  const [, items] = e.states.find(([name]) => name === 'setItensTabela');
+  assert.deepEqual(items.map(item => item.preco), [10, 0, 12]);
+  assert.deepEqual(items.map(item => item.markup_aplicado_ia), [0, 0, 20]);
+  assert.deepEqual(items.map(item => item.margem_percentual), [0, 0, 20]);
+});

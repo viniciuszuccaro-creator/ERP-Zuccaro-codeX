@@ -306,7 +306,7 @@ RETORNE:
         const custoBase = item.custo_base;
         const markupSetor = resultado.markup_por_setor[item.setor_atividade_nome] ?? resultado.markup_sugerido_geral;
         const novoPreco = custoBase * (1 + markupSetor / 100);
-        const margem = ((novoPreco - custoBase) / custoBase * 100);
+        const margem = custoBase > 0 ? ((novoPreco - custoBase) / custoBase * 100) : 0;
 
         return {
           ...item,
