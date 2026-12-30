@@ -2071,6 +2071,12 @@ export const hydrateLocalBase44FromSnapshot = async ({ force = false, includeAud
     window.clearTimeout(timeout);
   }
 
+  const snapshotEntities = snapshot?.entities;
+  if (!snapshotEntities || typeof snapshotEntities !== 'object' || Array.isArray(snapshotEntities)
+    || Object.values(snapshotEntities).some((rows) => !Array.isArray(rows))) {
+    return { imported: false, reason: 'invalid-snapshot' };
+  }
+
   const snapshotId = snapshot?.exported_at || snapshot?.id || 'snapshot';
   const db = loadDb();
   const completenessEntities = Array.isArray(onlyEntities) && onlyEntities.length

@@ -672,3 +672,18 @@ test('download do snapshot mantém o timeout durante a leitura do corpo e libera
   });
   assert.equal(cleared, true);
 });
+
+test('snapshot malformado é recusado antes de carregar o banco local', async () => {
+  const source = await readFile(new URL('../src/api/localBase44Client.js', import.meta.url), 'utf8');
+  const start = source.indexOf('export const hydrateLocalBase44FromSnapshot');
+  const end = source.indexOf('  const db = loadDb();', start);
+  assert.ok(start >= 0 && end > start);
+  const hydrate = new Function('window', 'fetch',
+    source.slice(start, end).replace('export const', 'const')
+      + 'return { imported: true }; }; return hydrateLocalBase44FromSnapshot;'
+  )({ setTimeout, clearTimeout }, async (snapshot) => ({ ok: true, json: async () => snapshot }));
+  for (const snapshot of [{ error: 'backup indisponível' }, { entities: [] }, { entities: { Cliente: {} } }]) {
+    assert.deepEqual(await hydrate({ sourceUrl: snapshot }), { imported: false, reason: 'invalid-snapshot' });
+  }
+  assert.deepEqual(await hydrate({ sourceUrl: { entities: { Cliente: [] } } }), { imported: true });
+});
