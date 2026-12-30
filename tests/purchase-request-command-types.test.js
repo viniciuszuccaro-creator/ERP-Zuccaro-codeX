@@ -27,8 +27,21 @@ function payload(file,name){
   if(name==='gerarOCMutation')return {id:'synthetic-request',produto_id:'synthetic-product',produto_descricao:'Synthetic product',quantidade_solicitada:2,unidade_medida:'UN'};
   return form(file);
 }
+const cotacaoEntryPointReview = [
+  ["import { useWindow } from \"@/components/lib/useWindow\";\nimport usePermissions from \"@/components/lib/usePermissions\";\nimport { useContextoVisual } from \"@/components/lib/useContextoVisual\";\n\nexport default function CotacoesTab({ windowMode = false }) {\n  const [dialogOpen, setDialogOpen] = useState(false);\n", "import { useWindow } from \"@/components/lib/useWindow\";\nimport usePermissions from \"@/components/lib/usePermissions\";\nimport { useContextoVisual } from \"@/components/lib/useContextoVisual\";\nimport { toast as sonnerToast } from \"sonner\";\n\nexport default function CotacoesTab({ windowMode = false }) {\n  const [dialogOpen, setDialogOpen] = useState(false);\n"],
+  ["      resetForm();\n      toast({\n        title: \"Cotação criada\",\n        description: \"Cotação registrada com sucesso\"\n      });\n    },\n    onError: (error) => {\n", "      resetForm();\n      toast({\n        title: \"Cotação criada\",\n        description: \"Cotação criada e enviada aos fornecedores\"\n      });\n    },\n    onError: (error) => {\n"],
+  ["    return cores[status] || 'bg-slate-100 text-slate-700';\n  };\n\n  const abrirNovaCotacao = () => {\n    if (!contextoValido || !canViewCotacao || !canCreateCotacao) return;\n    openWindow(CotacaoForm, {\n      windowMode: true,\n      onSubmit: (data) => criarCotacaoMutation.mutateAsync(data),\n    }, {\n      title: '📊 Nova Cotação de Compras',\n      width: 1100,\n      height: 700,\n    });\n  };\n\n  const content = (\n    <div className=\"space-y-2 w-full h-full\" data-permission=\"Compras.Cotacao.visualizar\" data-context-required=\"group-and-company\" data-context-mode={contexto}>\n      {(!contextoValido || !canViewCotacao) && (\n", "    return cores[status] || 'bg-slate-100 text-slate-700';\n  };\n\n  const content = (\n    <div className=\"space-y-2 w-full h-full\" data-permission=\"Compras.Cotacao.visualizar\" data-context-required=\"group-and-company\" data-context-mode={contexto}>\n      {(!contextoValido || !canViewCotacao) && (\n"],
+  ["        {canCreateCotacao && (\n          <Button\n            className=\"bg-cyan-600 hover:bg-cyan-700\"\n            disabled={!contextoValido || !canViewCotacao || !canCreateCotacao}\n            data-permission=\"Compras.Cotacao.criar\"\n            data-action=\"Compras.Cotacao.abrirJanela\"\n            data-context-required=\"group-and-company\"\n            onClick={abrirNovaCotacao}\n          >\n            <Plus className=\"w-4 h-4 mr-2\" />\n            Nova Cotação\n", "        {canCreateCotacao && (\n          <Button\n            className=\"bg-cyan-600 hover:bg-cyan-700\"\n            disabled={!contextoValido || !canCreateCotacao}\n            data-permission=\"Compras.Cotacao.criar\"\n            data-action=\"Compras.Cotacao.abrirJanela\"\n            data-context-required=\"group-and-company\"\n            onClick={() => openWindow(CotacaoForm, {\n              windowMode: true,\n              onSubmit: async (data) => {\n                try {\n                  await criarCotacaoMutation.mutateAsync(data);\n                  sonnerToast.success(\"✅ Cotação criada e enviada!\");\n                } catch (error) {\n                  sonnerToast.error(\"Erro ao criar cotação\");\n                }\n              }\n            }, {\n              title: '📊 Nova Cotação de Compras',\n              width: 1100,\n              height: 700\n            })}\n          >\n            <Plus className=\"w-4 h-4 mr-2\" />\n            Nova Cotação\n"],
+  ["              </p>\n              <Button\n                size=\"sm\"\n                onClick={abrirNovaCotacao}\n                disabled={!contextoValido || !canViewCotacao || !canCreateCotacao}\n                className=\"bg-cyan-600 hover:bg-cyan-700\"\n                data-permission=\"Compras.Cotacao.criar\"\n                data-action=\"Compras.Cotacao.criarVazio\"\n", "              </p>\n              <Button\n                size=\"sm\"\n                onClick={() => setDialogOpen(true)}\n                className=\"bg-cyan-600 hover:bg-cyan-700\"\n                data-permission=\"Compras.Cotacao.criar\"\n                data-action=\"Compras.Cotacao.criarVazio\"\n"],
+];
 for(const [file,hash] of [[cot,'a47e21080cf561c2a9f9d20038519e90acfdc8cf11d2a4e5be4978f7341b64c9'],[sol,'aebd4dfc9c1fd5aaa78de56cba53cb10510cfe30c21d185e85d2defe25204b1a']])test(`${file}: full executable runtime unchanged`,()=>{
-  const source=fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n');
+  let source=fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n');
+  if (file === cot) {
+    for (const [current, prior] of cotacaoEntryPointReview) {
+      assert.equal(source.split(current).length, 2);
+      source = source.replace(current, () => prior);
+    }
+  }
   const reviewed=file===sol?groundedPresentationRemainder('purchase',source):producerPresentationRemainder(file,source);
   const emitted=ts.transpileModule(iaResponseValidationRemainder(file,reviewed),{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext,jsx:ts.JsxEmit.React,removeComments:true}}).outputText;
   assert.equal(crypto.createHash('sha256').update(emitted).digest('hex'),hash);
@@ -93,4 +106,28 @@ test('write/audit failures propagate where currently enforced without claiming r
   const failure=async()=>{throw new Error('synthetic failure');};
   for(const [file,name] of cases){const env=environment({createInContext:failure,updateInContext:failure});await assert.rejects(bind(file,name,env.deps,true)(payload(file,name)),/synthetic failure/);}
   for(const name of ['criarCotacaoMutation','gerarOrdemCompraMutation']){const env=environment({auditCotacao:failure});await assert.rejects(bind(cot,name,env.deps,true)(payload(cot,name)),/synthetic failure/);assert.equal(env.writes.length,1);}
+});
+
+test('atalhos de cotação usam o mesmo formulário e propagam a falha de gravação', async () => {
+  const source = fs.readFileSync(cot, 'utf8');
+  assert.equal((source.match(/onClick=\{abrirNovaCotacao\}/g) || []).length, 2);
+  const form = () => null;
+  const failure = new Error('synthetic failure');
+  for (const allowed of [true, false]) {
+    let opened;
+    bind(cot, 'abrirNovaCotacao', {
+      contextoValido: true,
+      canViewCotacao: allowed,
+      canCreateCotacao: true,
+      CotacaoForm: form,
+      openWindow: (component, props) => { opened = { component, props }; },
+      criarCotacaoMutation: { mutateAsync: () => Promise.reject(failure) },
+    })();
+    if (!allowed) {
+      assert.equal(opened, undefined);
+      continue;
+    }
+    assert.equal(opened.component, form);
+    await assert.rejects(opened.props.onSubmit({}), error => error === failure);
+  }
 });
