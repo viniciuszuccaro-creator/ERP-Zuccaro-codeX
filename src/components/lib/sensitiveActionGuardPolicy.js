@@ -59,14 +59,15 @@ export function buildSensitiveGuardRequest({
     ? permissionParts.slice(1, -1)
     : actionParts.slice(1, -1);
 
+  const scopedCompanyId = scopeType === 'company' ? empresaId : null;
   return {
     valid: Boolean(groupId && (scopeType === 'group' || empresaId)),
-    key: `${module}|${sectionParts.join('.') || '-'}|${action}|${empresaId || '-'}|${groupId || '-'}`,
+    key: JSON.stringify([module, sectionParts.join('.'), action, scopeType, groupId, scopedCompanyId]),
     payload: {
       module,
       section: sectionParts.join('.') || null,
       action,
-      empresa_id: scopeType === 'company' ? empresaId : null,
+      empresa_id: scopedCompanyId,
       group_id: groupId,
       scope_type: scopeType,
     },
