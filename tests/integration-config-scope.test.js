@@ -11,9 +11,14 @@ const hook = readFileSync('src/components/cadastros/hooks/useIntegrationConfigSc
 test('integration settings require an active scope that matches the record and the opened window', () => {
   let context = { contextoCanonico: { groupId: 'g1', empresaId: 'e1' }, contextoValido: true };
   let isCurrent = true;
-  const build = new Function('useContextoVisual', 'useCadastroFormScopeGuard', 'normalizeIdentifier',
+  let actor = 'operator-one';
+  const build = new Function('useContextoVisual', 'useCadastroFormScopeGuard', 'normalizeIdentifier', 'useUser', 'useRef',
     hook + '\nreturn useIntegrationConfigScope;');
-  const useScope = build(() => context, () => ({ isCurrent: () => isCurrent }), normalizeIdentifier);
+  let refIndex = 0;
+  let refs = [];
+  const runHook = build(() => context, () => ({ isCurrent: () => isCurrent }), normalizeIdentifier,
+    () => ({ user: actor ? { id: actor } : null }), initial => (refs[refIndex++] ??= { current: initial }));
+  const useScope = (...args) => { refIndex = 0; return runHook(...args); };
   const allowed = useScope({ group_id: 'g1', empresa_id: 'e1' }, 'g1', 'e1');
   assert.equal(allowed.canUseScope(), true);
   assert.equal(useScope({ group_id: 'g1', grupo_id: 'g2' }).canUseScope(), false);
@@ -27,6 +32,13 @@ test('integration settings require an active scope that matches the record and t
   context = { contextoCanonico: { groupId: 'g1', empresaId: null }, contextoValido: true };
   assert.equal(useScope({ group_id: 'g1' }, 'g1', null).canUseScope(), true);
   assert.equal(useScope({ group_id: 'g1', empresa_id: 'e1' }, 'g1', null).canUseScope(), false);
+  actor = 'operator-two';
+  assert.equal(useScope(null).canUseScope(), false);
+  assert.equal(allowed.canUseScope(), false);
+  refs = [];
+  assert.equal(useScope(null).canUseScope(), true);
+  actor = null;
+  assert.equal(useScope(null).canUseScope(), false);
 });
 
 for (const kind of ['Boletos', 'WhatsApp']) {
