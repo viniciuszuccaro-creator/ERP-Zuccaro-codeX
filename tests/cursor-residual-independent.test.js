@@ -11,8 +11,8 @@ function find(tree, predicate) {
   function visit(node) { if (predicate(node)) found.push(node); ts.forEachChild(node, visit); }
   visit(tree); return found;
 }
-// Project only explicitly reviewed changes for comparison with the historical form.
-const reviewedChanges = {
+// Only reviewed user-facing message changes are projected to the historical wording.
+const reviewedMessages = {
   TabelaFiscal: [
     ["import React, { useLayoutEffect, useRef, useState } from \"react\";", "import React, { useState } from \"react\";"],
     ["  const [sugestaoIA, setSugestaoIA] = useState(null);\n  const revisaoConsultaIA = useRef(0);\n  const chaveConsultaIA = JSON.stringify([\n    tabela?.id, tabela?.updated_at ?? tabela?.updated_date,\n    contextoCanonico?.groupId, contextoCanonico?.empresaId, contextoValido,\n    formData.regime_tributario, formData.cenario_operacao, formData.ncm,\n    formData.cfop, formData.destino_operacao, formData.tipo_cliente,\n  ]);\n  useLayoutEffect(() => {\n    setSugestaoIA(null);\n    setValidandoIA(false);\n    return () => { revisaoConsultaIA.current += 1; };\n  }, [chaveConsultaIA]);", "  const [sugestaoIA, setSugestaoIA] = useState(null);"],
@@ -51,7 +51,7 @@ for (const name of names) test(`${name}: reopen keeps complete default values, h
   const file = `src/components/cadastros/${name}Form.jsx`;
   const before = parse(file, execFileSync('git', ['show', `e36231b3a7e546aa9fd2529abb8d5edb61d8189c:${file}`], { encoding: 'utf8' }));
   let source = fs.readFileSync(file, 'utf8');
-  for (const [current, previous] of reviewedChanges[name] || []) {
+  for (const [current, previous] of reviewedMessages[name] || []) {
     assert.equal(source.split(current).length, 2, current);
     source = source.replace(current, () => previous);
   }
