@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { lazy, Suspense, useEffect } from "react";
 import ModuleLayout from "@/components/layout/ModuleLayout";
 import ModuleContent from "@/components/layout/ModuleContent";
 import usePermissions from "@/components/lib/usePermissions";
@@ -6,7 +6,8 @@ import { useUser } from "@/components/lib/UserContext";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
 import ProtectedSection from "@/components/security/ProtectedSection";
 import AdminHeader from "@/components/administracao-sistema/AdminHeader";
-import AdminTabs from "@/components/administracao-sistema/AdminTabs";
+
+const AdminTabs = lazy(() => import("@/components/administracao-sistema/AdminTabs"));
 
 // Mapa completo de alias de URL → aba interna
 const TAB_MAP = {
@@ -100,14 +101,16 @@ export default function AdministracaoSistema() {
       <AdminHeader />
       <ModuleContent>
         <div className="p-4 md:p-6 w-full h-full">
-          <AdminTabs
-            initialTab={initialTab}
-            requestedTab={rawTab}
-            isRequestedTabValid={isRequestedTabValid}
-            isAdmin={isAdmin}
-            empresaAtual={empresaAtual}
-            grupoAtual={grupoAtual}
-          />
+          <Suspense fallback={<p role="status" aria-live="polite" aria-busy="true">Carregando administração…</p>}>
+            <AdminTabs
+              initialTab={initialTab}
+              requestedTab={rawTab}
+              isRequestedTabValid={isRequestedTabValid}
+              isAdmin={isAdmin}
+              empresaAtual={empresaAtual}
+              grupoAtual={grupoAtual}
+            />
+          </Suspense>
         </div>
       </ModuleContent>
     </ModuleLayout>
