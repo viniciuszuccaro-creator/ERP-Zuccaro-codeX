@@ -109,8 +109,13 @@ test('formulario fiscal usa validade backend e nao serializa senha/arquivo em co
   const state = new Function('config', `return (${initial});`)(config);
   assert.equal(Object.hasOwn(state, 'senha_certificado'), false);
   assert.equal(Object.hasOwn(state, 'arquivo_certificado'), false);
-  const formData = new Function('fiscalFormData', 'certificate', `return (${derived});`)(state, metadata);
+  const derive = new Function('fiscalFormData', 'certificate', 'certificateQuery', `return (${derived});`);
+  const confirmed = { isSuccess: true, isFetching: false };
+  const formData = derive(state, metadata, confirmed);
   assert.equal(formData.data_validade_certificado, metadata.validTo);
+  assert.equal(derive(state, { ...metadata, state: 'REVOKED' }, confirmed).data_validade_certificado, '');
+  assert.equal(derive(state, metadata, { ...confirmed, isSuccess: false }).data_validade_certificado, '');
+  assert.equal(derive(state, metadata, { ...confirmed, isFetching: true }).data_validade_certificado, '');
   const exports = {};
   new Function('exports', ts.transpileModule(readFileSync('src/components/lib/sanitizeOnWrite.jsx', 'utf8'), {
     compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText)(exports);
