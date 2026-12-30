@@ -69,7 +69,6 @@ export default function IAConversacional({ conversa, mensagens = [], clienteId }
         sentimento: sanitizePromptText(m.sentimento, 80)
       }));
 
-      try {
         const resultado = await invokeErpIa('atendimento_analise', {
           prompt: `Você é um analista de atendimento ao cliente de um ERP industrial.
           
@@ -160,9 +159,6 @@ Forneça:
         });
 
         return analiseValidada;
-      } catch (err) {
-        throw err;
-      }
     },
     enabled: podeAnalisar,
     refetchOnWindowFocus: false,
