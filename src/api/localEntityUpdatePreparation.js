@@ -1,3 +1,5 @@
+import { normalizeEmpresaIds } from '../components/sistema/gestao-usuarios/gestaoUsuarioPolicy.js';
+
 /** @typedef {Record<string, unknown>} LocalRecord */
 
 /**
@@ -8,7 +10,7 @@
  *   assertLegacyFieldAllowed: (entityName: string, data: LocalRecord) => void,
  *   assertSupplierFieldsAllowed: (entityName: string, data: LocalRecord) => void,
  *   stampRecordContext: (entityName: string, data: LocalRecord) => LocalRecord,
- *   getCurrentContext: () => { groupId?: unknown, contexto?: string },
+ *   getCurrentContext: () => { groupId?: unknown, empresaId?: unknown, contexto?: string },
  *   getStore: (db: LocalRecord, entityName: string) => LocalRecord[],
  *   normalizeFornecedorCadastro: (record: LocalRecord) => LocalRecord,
  *   assertFornecedorScope: (options: { record: LocalRecord, before: LocalRecord, currentGroupId?: unknown, companies: LocalRecord[] }) => unknown,
@@ -61,7 +63,8 @@ export const prepareLocalEntityUpdate = ({
   dependencies.assertLegacyFieldAllowed(entityName, data);
   dependencies.assertSupplierFieldsAllowed(entityName, data);
 
-  if (entityName === 'User' && dependencies.getCurrentContext().contexto !== 'grupo') {
+  const userContext = entityName === 'User' ? dependencies.getCurrentContext() : null;
+  if (userContext && userContext.contexto !== 'grupo') {
     const existingAccessType = before.nivel_acesso_contexto || before.escopo_acesso || 'empresa';
     const changesAccessType = ['nivel_acesso_contexto', 'escopo_acesso'].some(field => (
       Object.hasOwn(data, field) && data[field] !== (before[field] || existingAccessType)
@@ -71,6 +74,22 @@ export const prepareLocalEntityUpdate = ({
     ));
     if (changesAccessType || changesGroupAccess) {
       throw new Error('Altere o tipo de acesso no contexto do grupo.');
+    }
+    if (Object.hasOwn(data, 'empresas_vinculadas')) {
+      const activeCompanyId = String(userContext.empresaId || '');
+      if (!activeCompanyId || !Array.isArray(data.empresas_vinculadas)) {
+        throw new Error('Selecione uma empresa válida para editar vínculos de acesso.');
+      }
+      const existingLinks = Array.isArray(before.empresas_vinculadas) ? before.empresas_vinculadas : [];
+      const externalLinks = existingLinks.filter((link) => !normalizeEmpresaIds([link]).includes(activeCompanyId));
+      const existingExternalIds = new Set(normalizeEmpresaIds(externalLinks));
+      const requestedExternalIds = new Set(normalizeEmpresaIds(data.empresas_vinculadas).filter(id => id !== activeCompanyId));
+      if (existingExternalIds.size !== requestedExternalIds.size
+        || [...requestedExternalIds].some(id => !existingExternalIds.has(id))) {
+        throw new Error('Edite apenas os vínculos da empresa ativa.');
+      }
+      const activeLinks = data.empresas_vinculadas.filter((link) => normalizeEmpresaIds([link]).includes(activeCompanyId));
+      data = { ...data, empresas_vinculadas: [...externalLinks, ...activeLinks] };
     }
   }
 

@@ -148,3 +148,17 @@ test('edição local de usuário exige escopo de grupo para mudar o acesso globa
   const group = createDependencies({ getCurrentContext: () => ({ contexto: 'grupo', groupId: 'g1' }) });
   assert.equal(run('User', group, { acesso_grupo: true }, before).payload.acesso_grupo, true);
 });
+
+test('edição local no escopo de empresa preserva vínculos e metadados externos', () => {
+  const external = { empresa_id: 'e2', ativo: false, observacao: 'Registro anterior' };
+  const before = { id: 'user', empresas_vinculadas: ['e1', external] };
+  const deps = createDependencies({
+    getCurrentContext: () => ({ contexto: 'empresa', groupId: 'g1', empresaId: 'e1' }),
+  });
+  assert.throws(() => run('User', deps, { empresas_vinculadas: ['e1'] }, before), /empresa ativa/);
+  assert.throws(() => run('User', deps, { empresas_vinculadas: ['e1', 'e2', 'e3'] }, before), /empresa ativa/);
+
+  const result = run('User', deps, { empresas_vinculadas: [{ empresa_id: 'e2', ativo: true }] }, before);
+  assert.deepEqual(result.payload.empresas_vinculadas, [external]);
+  assert.deepEqual(before.empresas_vinculadas, ['e1', external]);
+});
