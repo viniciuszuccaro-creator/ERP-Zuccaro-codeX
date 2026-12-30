@@ -1,3 +1,4 @@
+import { centroOperacaoReviewedRemainder } from './helpers/centroOperacaoReviewedRemainder.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -30,6 +31,7 @@ for (const name of names) test(`${name}: reopen keeps complete default values, h
   const file = `src/components/cadastros/${name}Form.jsx`;
   const before = parse(file, execFileSync('git', ['show', `e36231b3a7e546aa9fd2529abb8d5edb61d8189c:${file}`], { encoding: 'utf8' }));
   let source = fs.readFileSync(file, 'utf8');
+  if (name === 'CentroOperacao') source = centroOperacaoReviewedRemainder(source.replace(/\r\n/g, '\n'));
   for (const [current, previous] of reviewedMessages[name] || []) {
     assert.equal(source.split(current).length, 2, current);
     source = source.replace(current, () => previous);
