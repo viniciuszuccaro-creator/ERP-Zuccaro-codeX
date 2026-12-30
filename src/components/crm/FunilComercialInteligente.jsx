@@ -23,15 +23,16 @@ const etapasFunil = [
 export default function FunilComercialInteligente({ windowMode = false }) {
   const queryClient = useQueryClient();
   const { openWindow } = useWindow();
-  const { filtrarPorContexto, empresaAtual, estaNoGrupo, updateInContext } = useContextoVisual();
-  const contextoPronto = estaNoGrupo || Boolean(empresaAtual);
-
-  const groupId = empresaAtual?.group_id || empresaAtual?.grupo_id || null;
-  const { data: oportunidades = [], isLoading } = useQuery({
-    queryKey: ["oportunidades", groupId, empresaAtual?.id, estaNoGrupo ? 'grupo' : 'empresa'],
+  const { filtrarPorContexto, contextoCanonico, contextoValido, isLoading: carregandoContexto, updateInContext } = useContextoVisual();
+  const contextoPronto = contextoValido && !carregandoContexto;
+  const { groupId, empresaId, scopeType } = contextoCanonico;
+  const { data: dadosOportunidades = [], isLoading: carregandoOportunidades } = useQuery({
+    queryKey: ["oportunidades", groupId, empresaId, scopeType],
     queryFn: () => filtrarPorContexto('Oportunidade', {}, '-created_date', 200),
     enabled: contextoPronto,
   });
+
+  const oportunidades = contextoPronto ? dadosOportunidades : [];
 
   const updateEtapaMutation = useMutation({
     mutationFn: (/** @type {{id: string, etapa: string}} */ { id, etapa }) => updateInContext('Oportunidade', id, {
@@ -89,7 +90,7 @@ Retorne uma lista priorizada com score e motivo.`,
   });
 
   const handleDragEnd = (result) => {
-    if (!result.destination) return;
+    if (!contextoPronto || !result.destination) return;
     
     const { draggableId, destination } = result;
     const novaEtapa = destination.droppableId;
@@ -105,6 +106,7 @@ Retorne uma lista priorizada com score e motivo.`,
     ? (oportunidades.filter(o => o.status === "Ganho").length / oportunidades.length) * 100
     : 0;
 
+  const isLoading = carregandoContexto || carregandoOportunidades;
   if (isLoading) return <div className="p-6" role="status" aria-live="polite" aria-busy="true">Carregando funil...</div>;
 
   const containerClass = windowMode ? "w-full h-full flex flex-col overflow-hidden" : "h-full flex flex-col bg-gradient-to-br from-slate-50 to-purple-50";
@@ -120,8 +122,8 @@ Retorne uma lista priorizada com score e motivo.`,
 
           <Button 
             onClick={() => priorizarIAMutation.mutate()}
-            disabled={priorizarIAMutation.isPending}
-            className="bg-purple-600 hover:bg-purple-700"
+            disabled={!contextoPronto || oportunidades.length === 0 || priorizarIAMutation.isPending}
+            className="min-h-11 bg-purple-600 hover:bg-purple-700"
           >
             <Zap className="w-4 h-4 mr-2" />
             Priorizar com IA
