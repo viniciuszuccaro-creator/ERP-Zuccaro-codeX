@@ -134,7 +134,7 @@ test('users tab reuses the authorized panel lists and refreshes the shared users
 test('advanced user editor rejects assigning an inactive or missing profile', async () => {
  const source = fs.readFileSync('src/components/sistema/GestaoUsuariosAvancada.jsx', 'utf8');
  const start = source.indexOf('    mutationFn: async (data) => {');
- const end = source.indexOf('      const escopoAcesso', start);
+ const end = source.indexOf('      const escopoOriginal', start);
  assert.ok(start >= 0 && end > start);
  const check = new Function('contextoValido', 'canEdit', 'perfis', 'usuario',
   'return ({' + source.slice(start, end) + '\nreturn perfilSelecionado; }}).mutationFn;');
@@ -165,4 +165,20 @@ test('advanced user editor requires explicit company links for group-level compa
  assert.deepEqual(existing({ ...scoped, empresasSelecionadas: ['a'] }), ['a', 'preservada']);
  assert.throws(() => existing({ ...scoped, empresasSelecionadas: ['a', 'nova'] }), /empresa indisponível/);
  assert.throws(() => existing({ ...scoped, empresasSelecionadas: [], acessoEmpresas: false }), /todas as empresas vinculadas/);
+});
+
+test('company context cannot change the global access type in the user editor', async () => {
+ const source = fs.readFileSync('src/components/sistema/GestaoUsuariosAvancada.jsx', 'utf8');
+ const start = source.indexOf('    mutationFn: async (data) => {');
+ const end = source.indexOf('      const acessoGrupo', start);
+ assert.ok(start >= 0 && end > start);
+ const check = new Function('contextoValido', 'canEdit', 'perfis', 'usuario', 'contexto',
+  'return ({' + source.slice(start, end) + '\nreturn escopoAcesso; }}).mutationFn;');
+ const user = { nivel_acesso_contexto: 'empresa' };
+ const company = check(true, true, [], user, 'empresa');
+ const group = check(true, true, [], user, 'grupo');
+ await assert.rejects(company({ nivel_acesso_contexto: 'grupo_empresa' }), /contexto do grupo/);
+ assert.equal(await company({ nivel_acesso_contexto: 'empresa' }), 'empresa');
+ assert.equal(await group({ nivel_acesso_contexto: 'grupo_empresa' }), 'grupo_empresa');
+ assert.match(source, /contexto === "grupo" \? \{ acesso_grupo: acessoGrupo, propagacao_grupo_empresas:/);
 });

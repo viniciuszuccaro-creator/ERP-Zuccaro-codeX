@@ -188,7 +188,11 @@ export default function GestaoUsuariosAvancada({
       if (perfilId && !perfilSelecionado && !mantendoPerfilOriginal) {
         throw new Error("Selecione um perfil ativo disponível neste contexto.");
       }
-      const escopoAcesso = data.nivel_acesso_contexto || "empresa";
+      const escopoOriginal = usuario.nivel_acesso_contexto || usuario.escopo_acesso || "empresa";
+      const escopoAcesso = data.nivel_acesso_contexto || escopoOriginal;
+      if (contexto !== "grupo" && escopoAcesso !== escopoOriginal) {
+        throw new Error("Altere o tipo de acesso no contexto do grupo.");
+      }
       const acessoGrupo = escopoAcesso === "grupo" || escopoAcesso === "grupo_empresa";
       const acessoEmpresas = escopoAcesso === "empresa" || escopoAcesso === "grupo_empresa" || escopoAcesso === "setores";
       const restricoesSanitizadas = {
@@ -218,20 +222,19 @@ export default function GestaoUsuariosAvancada({
         restricoes_adicionais: restricoesSanitizadas,
         nivel_acesso_contexto: escopoAcesso,
         escopo_acesso: escopoAcesso,
-        acesso_grupo: acessoGrupo,
+        ...(contexto === "grupo" ? { acesso_grupo: acessoGrupo, propagacao_grupo_empresas: escopoAcesso === "grupo_empresa" } : {}),
         acesso_empresas: acessoEmpresas,
         perfil_acesso_id: perfilId,
         perfil_acesso_nome: perfilSelecionado?.nome_perfil || (perfilId && mantendoPerfilOriginal ? usuario.perfil_acesso_nome : null) || null,
         empresas_vinculadas: acessoEmpresas ? empresasVinculadas : [],
         empresas_vinculadas_nomes: acessoEmpresas ? empresasNomes : [],
-        propagacao_grupo_empresas: escopoAcesso === "grupo_empresa",
         origem_contexto: contexto,
         ...(groupId ? { group_id: groupId } : {}),
         ...(empresaId ? { empresa_id: empresaId } : {}),
         ...stampUsuarioPiloto({}, /** @type {{ piloto?: boolean }} */ ({ piloto: data.usuario_piloto === true, papel: data.papel_piloto })),
       };
       const result = await updateInContext('User', usuario.id, payload);
-      await auditarAlteracaoUsuario({ antes, depois: auditSnapshot(payload) });
+      await auditarAlteracaoUsuario({ antes, depois: auditSnapshot({ ...usuario, ...payload }) });
       return result;
     },
     onSuccess: (_result, _variables, revisao) => {
@@ -328,6 +331,7 @@ export default function GestaoUsuariosAvancada({
         formData={formData}
         setFormData={setFormData}
         controlesDesabilitados={controlesDesabilitados}
+        podeAlterarTipoAcesso={contexto === "grupo"}
         perfis={perfis}
         empresas={empresasNoEscopo}
         toggleEmpresa={toggleEmpresa}
