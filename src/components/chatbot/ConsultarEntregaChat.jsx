@@ -11,7 +11,6 @@ import {
   CheckCircle,
   AlertCircle,
   Navigation,
-  Calendar,
   Phone
 } from 'lucide-react';
 import { motion } from 'framer-motion';
@@ -38,47 +37,57 @@ const isSafeUrl = (value) => {
  * ✅ Contato do motorista
  */
 export default function ConsultarEntregaChat({ clienteId, conversa }) {
-  const { empresaAtual, grupoAtual, filterInContext } = useContextoVisual();
-  const { hasPermission } = usePermissions();
-  const groupId = conversa?.group_id || conversa?.grupo_id || grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
-  const empresaId = conversa?.empresa_id || empresaAtual?.id || null;
-  const contextKey = empresaId || groupId || 'sem-contexto';
-  const contextoValido = contextKey !== 'sem-contexto';
+  const { contextoCanonico, contextoValido: contextoAtivo, isLoading: carregandoContexto, filterInContext } = useContextoVisual();
+  const { hasPermission, user, isLoading: carregandoPermissoes } = usePermissions();
+  const { groupId, empresaId: empresaAtivaId } = contextoCanonico;
+  const empresaId = conversa?.empresa_id || empresaAtivaId;
+  const grupoConversaId = conversa?.group_id || conversa?.grupo_id;
+  const contextoValido = Boolean(contextoAtivo && !carregandoContexto && !carregandoPermissoes && user?.id && empresaId &&
+    (!empresaAtivaId || empresaAtivaId === empresaId) &&
+    (!grupoConversaId || grupoConversaId === groupId));
+  const contextKey = JSON.stringify([user?.id, groupId, empresaAtivaId, empresaId]);
   const podeConsultarEntregas = hasPermission('Expedicao', 'Entregas', 'visualizar')
     || hasPermission('Expedição', 'Entregas', 'visualizar')
     || hasPermission('CRM', 'Atendimento', 'visualizar')
     || hasPermission('Comercial', 'Pedidos', 'visualizar');
 
+  const podeConsultar = Boolean(clienteId && clienteId === conversa?.cliente_id && contextoValido && podeConsultarEntregas);
+
   // Buscar entregas do cliente
-  const { data: entregas = [], isLoading } = useQuery({
-    queryKey: ['entregas-cliente', clienteId, contextKey],
+  const { data: entregas = [], isLoading, isError: erroEntregas } = useQuery({
+    queryKey: ['entregas-chat-ativas', clienteId, contextKey],
     queryFn: async () => {
-      if (!clienteId || !contextoValido || !podeConsultarEntregas) return [];
-      return await filterInContext('Entrega', {
+      if (!podeConsultar) return [];
+      const rows = await filterInContext('Entrega', {
         cliente_id: clienteId,
+        empresa_id: empresaId,
         status: { $nin: ['Entregue', 'Cancelado'] }
       }, '-data_previsao');
+      return rows.filter((entrega) => entrega.empresa_id === empresaId && entrega.cliente_id === clienteId);
     },
-    enabled: !!clienteId && contextoValido && podeConsultarEntregas
+    enabled: podeConsultar
   });
 
   // Buscar entregas recentes entregues
-  const { data: entregasRecentes = [] } = useQuery({
-    queryKey: ['entregas-recentes', clienteId, contextKey],
+  const { data: entregasRecentes = [], isLoading: carregandoRecentes, isError: erroRecentes } = useQuery({
+    queryKey: ['entregas-chat-recentes', clienteId, contextKey],
     queryFn: async () => {
-      if (!clienteId || !contextoValido || !podeConsultarEntregas) return [];
+      if (!podeConsultar) return [];
       const todas = await filterInContext('Entrega', {
         cliente_id: clienteId,
+        empresa_id: empresaId,
         status: 'Entregue'
       }, '-data_entrega', 5);
-      return todas;
+      return todas.filter((entrega) => entrega.empresa_id === empresaId && entrega.cliente_id === clienteId);
     },
-    enabled: !!clienteId && contextoValido && podeConsultarEntregas
+    enabled: podeConsultar
   });
 
   const formatarData = (data) => {
     if (!data) return '-';
-    return new Date(data).toLocaleDateString('pt-BR', {
+    const dataEntrega = new Date(data);
+    if (Number.isNaN(dataEntrega.getTime())) return '-';
+    return dataEntrega.toLocaleDateString('pt-BR', {
       day: '2-digit',
       month: '2-digit',
       hour: '2-digit',
@@ -97,7 +106,7 @@ export default function ConsultarEntregaChat({ clienteId, conversa }) {
     'Devolvido': { cor: 'bg-red-600', icone: AlertCircle }
   };
 
-  if (isLoading) {
+  if (podeConsultar && (isLoading || carregandoRecentes)) {
     return (
       <Card className="w-full">
         <CardContent className="p-4">
@@ -122,7 +131,7 @@ export default function ConsultarEntregaChat({ clienteId, conversa }) {
             <Truck className="w-5 h-5 text-blue-600" />
             Entregas
           </span>
-          {entregas.length > 0 && (
+          {podeConsultar && !erroEntregas && entregas.length > 0 && (
             <Badge className="bg-orange-600">
               {entregas.length} em andamento
             </Badge>
@@ -130,7 +139,7 @@ export default function ConsultarEntregaChat({ clienteId, conversa }) {
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        {(!contextoValido || !podeConsultarEntregas) && (
+        {!podeConsultar && (
           <div className="flex items-start gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
             <AlertCircle className="w-4 h-4 mt-0.5" />
             <span>
@@ -139,7 +148,11 @@ export default function ConsultarEntregaChat({ clienteId, conversa }) {
           </div>
         )}
 
-        {entregas.length === 0 && entregasRecentes.length === 0 ? (
+        {podeConsultar && (erroEntregas || erroRecentes) && (
+          <p role="alert" className="text-sm text-slate-600">Não foi possível carregar todas as entregas.</p>
+        )}
+
+        {!podeConsultar ? null : entregas.length === 0 && entregasRecentes.length === 0 && !erroEntregas && !erroRecentes ? (
           <div className="text-center py-6 text-slate-400">
             <Truck className="w-10 h-10 mx-auto mb-2 opacity-30" />
             <p className="text-sm" role="status" aria-live="polite">Nenhuma entrega encontrada</p>
@@ -147,7 +160,7 @@ export default function ConsultarEntregaChat({ clienteId, conversa }) {
         ) : (
           <>
             {/* Entregas em Andamento */}
-            {entregas.length > 0 && (
+            {podeConsultar && !erroEntregas && entregas.length > 0 && (
               <div className="space-y-3">
                 <h4 className="text-sm font-semibold text-slate-700">Em Andamento</h4>
                 {entregas.map((entrega, idx) => {
@@ -230,15 +243,16 @@ export default function ConsultarEntregaChat({ clienteId, conversa }) {
                         <Button
                           variant="outline"
                           size="sm"
-                          className="w-full mt-3"
-                          disabled={!contextoValido || !podeConsultarEntregas}
+                          asChild
+                          className="w-full mt-3 min-h-11"
                           data-action="rastrear-entrega-chat"
                           data-permission="Expedicao.Entregas.visualizar"
                           data-context-required="group_id|empresa_id"
-                          onClick={() => window.open(entrega.link_publico_rastreamento, '_blank')}
                         >
-                          <Navigation className="w-4 h-4 mr-2" />
-                          Rastrear Entrega
+                          <a href={entrega.link_publico_rastreamento} target="_blank" rel="noopener noreferrer">
+                            <Navigation className="w-4 h-4 mr-2" aria-hidden />
+                            Rastrear Entrega
+                          </a>
                         </Button>
                       )}
                     </motion.div>
@@ -248,7 +262,7 @@ export default function ConsultarEntregaChat({ clienteId, conversa }) {
             )}
 
             {/* Entregas Recentes */}
-            {entregasRecentes.length > 0 && (
+            {!erroRecentes && entregasRecentes.length > 0 && (
               <div className="space-y-2">
                 <h4 className="text-sm font-semibold text-slate-700">Últimas Entregas</h4>
                 {entregasRecentes.map(entrega => (
