@@ -124,6 +124,7 @@ function CobrancaNoContexto({ onClose, contaReceber, contexto, actorId }) {
         habilitar_boleto: row.habilitar_boleto,
         multa_pos_vencimento_percent: row.multa_pos_vencimento_percent,
         juros_ao_dia_percent: row.juros_ao_dia_percent,
+        provedor_cobranca: row.provedor_cobranca,
         temProvedor: Boolean(row.provedor_cobranca || row.integracao_boletos?.api_key),
       };
     },
