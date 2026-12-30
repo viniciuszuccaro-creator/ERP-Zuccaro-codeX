@@ -50,8 +50,9 @@ function JanelaCRM({ component: Component, componentProps, origem, sectionKey })
 
 export default function CRMPage() {
   const { hasPermission, isLoading: loadingPermissions } = usePermissions();
-  const { filtrarPorContexto, getFiltroContexto, empresaAtual, estaNoGrupo, updateInContext, contextoCanonico } = useContextoVisual();
-  const bloqueadoSemEmpresa = !estaNoGrupo && !empresaAtual;
+  const { filtrarPorContexto, updateInContext, contextoCanonico, contextoValido, isLoading: carregandoContexto } = useContextoVisual();
+  const podeConsultar = contextoValido && !carregandoContexto && !loadingPermissions
+    && (hasPermission('CRM', null, 'visualizar') || hasPermission('CRM', null, 'ver'));
   const { openWindow } = useWindow();
   const { user } = useUser();
   const queryClient = useQueryClient();
@@ -66,16 +67,16 @@ export default function CRMPage() {
     }
   };
 
-  const groupId = contextoCanonico?.groupId || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
+  const { groupId, empresaId, scopeType } = contextoCanonico;
   const escopoJanela = JSON.stringify([user?.id, contextoCanonico?.groupId, contextoCanonico?.empresaId, contextoCanonico?.scopeType]);
-  const scopeKey = [groupId, empresaAtual?.id, estaNoGrupo ? 'grupo' : 'empresa', user?.id];
+  const scopeKey = [groupId, empresaId, scopeType, user?.id];
 
   const { data: oportunidades = [] } = useQuery({
     queryKey: ['oportunidades', ...scopeKey],
     queryFn: async () => filtrarPorContexto('Oportunidade', {}, '-created_date', 100),
     staleTime: 30000,
     retry: 2,
-    enabled: !bloqueadoSemEmpresa
+    enabled: podeConsultar
   });
 
   const { data: interacoes = [] } = useQuery({
@@ -83,7 +84,7 @@ export default function CRMPage() {
     queryFn: async () => filtrarPorContexto('Interacao', {}, '-created_date', 100),
     staleTime: 30000,
     retry: 1,
-    enabled: !bloqueadoSemEmpresa
+    enabled: podeConsultar
   });
 
   const { data: campanhas = [] } = useQuery({
@@ -91,7 +92,7 @@ export default function CRMPage() {
     queryFn: async () => filtrarPorContexto('Campanha', {}, '-created_date', 50, 'empresa_dona_id'),
     staleTime: 30000,
     retry: 1,
-    enabled: !bloqueadoSemEmpresa
+    enabled: podeConsultar
   });
 
   const { data: clientes = [] } = useQuery({
@@ -99,21 +100,7 @@ export default function CRMPage() {
     queryFn: async () => filtrarPorContexto('Cliente', {}, '-created_date', 100),
     staleTime: 30000,
     retry: 1,
-    enabled: !bloqueadoSemEmpresa
-  });
-
-  const { data: totalClientes = 0 } = useQuery({
-    queryKey: ['clientes-count-crm', ...scopeKey],
-    queryFn: async () => {
-      const response = await base44.functions.invoke('countEntities', {
-        entityName: 'Cliente',
-        filter: getFiltroContexto('empresa_id')
-      });
-      return response.data?.count ?? 0;
-    },
-    staleTime: 60000,
-    retry: 1,
-    enabled: !bloqueadoSemEmpresa
+    enabled: podeConsultar
   });
 
   // Dados já vêm filtrados do servidor
@@ -123,7 +110,7 @@ export default function CRMPage() {
 
   const { totalOportunidades, oportunidadesAbertas, valorPipeline, valorPonderado, taxaConversao } = useCRMDerivedData({ oportunidades: oportunidadesFiltradas });
 
-  if (loadingPermissions) {
+  if (loadingPermissions || carregandoContexto) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
@@ -131,7 +118,7 @@ export default function CRMPage() {
     );
   }
 
-  if (bloqueadoSemEmpresa) {
+  if (!contextoValido) {
     return (
       <ProtectedSection module="CRM" action="visualizar">
         <div className="w-full h-full flex items-center justify-center p-6">
@@ -254,7 +241,7 @@ export default function CRMPage() {
   const allowedModules = modules.filter(canViewCrmModule);
 
   const handleModuleClick = (module) => {
-    if (!canViewCrmModule(module)) {
+    if (!podeConsultar || !canViewCrmModule(module)) {
       toast.error('Sem permissão para abrir este módulo do CRM.');
       try {
         base44.entities.AuditLog.create({
