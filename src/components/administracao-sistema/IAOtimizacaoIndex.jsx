@@ -14,6 +14,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { loadScopedConfiguracaoSistema, useToggleConfig } from "@/components/lib/useToggleConfig";
 import ToggleRow from "@/components/sistema/ToggleRow";
 import { toast } from "sonner";
+import { buildIaConfigQueryKey } from '@/components/lib/iaInvocationPolicy';
 import usePermissions from "@/components/lib/usePermissions";
 
 const IA_CONFIGS_PADRAO = [
@@ -107,8 +108,9 @@ export default function IAOtimizacaoIndex({ initialTab }) {
 
   React.useEffect(() => { if (initialTab) setTab(initialTab); }, [initialTab]);
 
+  const iaConfigQueryKey = buildIaConfigQueryKey(eId, gId, user?.id, scopeType);
   const { data: configsIA = [] } = useQuery({
-    queryKey: ['configs-ia', eId ?? 'sem', gId ?? 'sem', user?.id, scopeType],
+    queryKey: [...iaConfigQueryKey, '-created_date', 999],
     queryFn: () => filterInContext('IAConfig', {}, '-created_date', 999),
     enabled: podeConsultarIA,
   });
@@ -153,11 +155,10 @@ export default function IAOtimizacaoIndex({ initialTab }) {
         data_hora: new Date().toISOString(),
       });
 
-      return criadas;
+      return { criadas, queryKey: iaConfigQueryKey };
     },
-    onSuccess: async (criadas) => {
-      await queryClient.invalidateQueries({ queryKey: ['configs-ia'] });
-      await queryClient.invalidateQueries({ queryKey: ['configs-ia-geral'] });
+    onSuccess: async ({ criadas, queryKey }) => {
+      await queryClient.invalidateQueries({ queryKey });
       toast.success(criadas.length ? `${criadas.length} configuracao(oes) de IA criada(s).` : "Configuracoes de IA ja estavam cadastradas.");
     },
     onError: (error) => {

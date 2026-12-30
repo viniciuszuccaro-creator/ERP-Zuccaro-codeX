@@ -107,3 +107,8 @@ export const stampIaSuggestion = (payload = {}) => ({
   modo: IA_MODO_SUGESTAO,
   fonte: firstText(payload.fonte) || 'ia_local',
 });
+
+/** Query family for IAConfig lists. Order and limit distinguish the consumers. */
+export function buildIaConfigQueryKey(empresaId, groupId, userId, scopeType) {
+  return ['configs-ia', empresaId ?? 'sem', groupId ?? 'sem', userId, scopeType];
+}

@@ -7,6 +7,7 @@ import { Settings, Sparkles, Cloud, Key, CheckCircle } from 'lucide-react';
 import { loadScopedConfiguracaoSistema, useToggleConfig } from '@/components/lib/useToggleConfig';
 import ToggleRow from '@/components/sistema/ToggleRow';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { buildIaConfigQueryKey } from '@/components/lib/iaInvocationPolicy';
 import usePermissions from '@/components/lib/usePermissions';
 import { useContextoVisual } from '@/components/lib/useContextoVisual';
 
@@ -42,7 +43,7 @@ export default function ConfigCenter({ empresaId: empresaIdProp }) {
 
   // IA configs para listagem
   const { data: configsIA = [] } = useQuery({
-    queryKey: ['configs-ia-geral', eId ?? 'sem', gId ?? 'sem', user?.id, scopeType],
+    queryKey: [...buildIaConfigQueryKey(eId, gId, user?.id, scopeType), '-updated_date', 500],
     queryFn: () => filterInContext('IAConfig', {}, '-updated_date', 500),
     enabled: Boolean(canLoadIA),
   });
