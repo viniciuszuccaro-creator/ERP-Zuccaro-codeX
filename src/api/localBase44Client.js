@@ -1988,16 +1988,8 @@ const selectImportedTopology = (db) => {
   };
 };
 
-const isLegacyGroupId = (value, validGroupIds = []) => {
-  if (!value) return true;
-  const text = String(value);
-  if (validGroupIds.includes(text)) return false;
-  return text === 'grupo_001' || text.startsWith('local_') || text.startsWith('grupo_');
-};
-
 const normalizeSnapshotRecord = (entityName, raw, topology) => {
   const canonicalGroupId = topology.groupId;
-  const validGroupIds = topology.groupIds?.length ? topology.groupIds : [canonicalGroupId];
   const record = { ...raw };
 
   if (entityName === 'User') return stripSegredosMigracao(record);
@@ -2011,9 +2003,11 @@ const normalizeSnapshotRecord = (entityName, raw, topology) => {
     return record;
   }
 
-  if (canonicalGroupId && isLegacyGroupId(record.group_id, validGroupIds)) record.group_id = canonicalGroupId;
-  if (canonicalGroupId && isLegacyGroupId(record.grupo_id, validGroupIds)) record.grupo_id = canonicalGroupId;
-  if (canonicalGroupId && isLegacyGroupId(record.grupo_empresarial_id, validGroupIds)) record.grupo_empresarial_id = canonicalGroupId;
+  if (!record.group_id && !record.grupo_id && !record.grupo_empresarial_id && record.empresa_id) {
+    const company = topology.companiesById?.get(String(record.empresa_id));
+    const groupId = company?.group_id || company?.grupo_id || company?.grupo_empresarial_id;
+    if (groupId) record.group_id = groupId;
+  }
 
   if (entityName === 'Colaborador') return stripSegredosMigracao(record);
 
@@ -2058,7 +2052,10 @@ export const hydrateLocalBase44FromSnapshot = async ({ force = false, includeAud
   const snapshotGroups = Array.isArray(snapshot?.entities?.GrupoEmpresarial) ? snapshot.entities.GrupoEmpresarial : [];
   const snapshotTopology = {
     groupId: snapshotGroups[0]?.id || selectImportedTopology(db).groupId,
-    groupIds: snapshotGroups.map((g) => g.id).filter(Boolean),
+    companiesById: new Map([
+      ...getEntityStore(db, 'Empresa'),
+      ...(Array.isArray(snapshot?.entities?.Empresa) ? snapshot.entities.Empresa : []),
+    ].filter(company => company?.id).map(company => [String(company.id), company])),
   };
   const summary = {};
   const allowedEntities = Array.isArray(onlyEntities) && onlyEntities.length ? new Set(onlyEntities) : null;

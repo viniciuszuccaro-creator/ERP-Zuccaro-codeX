@@ -527,7 +527,7 @@ test('empresas importadas mantêm o grupo informado sem herdar o grupo principal
 test('topologia importada escolhe empresas somente no grupo selecionado', async () => {
   const source = await readFile(new URL('../src/api/localBase44Client.js', import.meta.url), 'utf8');
   const start = source.indexOf('const selectImportedTopology =');
-  const end = source.indexOf('const isLegacyGroupId', start);
+  const end = source.indexOf('const normalizeSnapshotRecord', start);
   const select = new Function('getEntityStore', 'empresaPertenceAoGrupo',
     source.slice(start, end) + '\nreturn selectImportedTopology;')(
     (db, key) => db[key],
@@ -540,4 +540,18 @@ test('topologia importada escolhe empresas somente no grupo selecionado', async 
   assert.equal(topology.empresaId, 'e1');
   assert.deepEqual(topology.empresaIds, ['e1']);
   assert.equal(select({ GrupoEmpresarial: groups, Empresa: [otherCompany] }).empresaId, null);
+});
+
+test('carga local deriva grupo apenas da empresa identificada e preserva escopos declarados', async () => {
+  const source = await readFile(new URL('../src/api/localBase44Client.js', import.meta.url), 'utf8');
+  const start = source.indexOf('const normalizeSnapshotRecord =');
+  const end = source.indexOf('export const hydrateLocalBase44FromSnapshot', start);
+  const normalize = new Function(source.slice(start, end) + '\nreturn normalizeSnapshotRecord;')();
+  const topology = { groupId: 'g1', companiesById: new Map([['e2', { grupo_id: 'g2' }]]) };
+  assert.deepEqual(normalize('Produto', { id: 'p', empresa_id: 'e2' }, topology),
+    { id: 'p', empresa_id: 'e2', group_id: 'g2' });
+  assert.deepEqual(normalize('Produto', { id: 'p', empresa_id: 'desconhecida' }, topology),
+    { id: 'p', empresa_id: 'desconhecida' });
+  assert.deepEqual(normalize('Produto', { id: 'p', grupo_id: 'grupo_legado' }, topology),
+    { id: 'p', grupo_id: 'grupo_legado' });
 });
