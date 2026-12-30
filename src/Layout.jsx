@@ -45,6 +45,15 @@ const reportLayoutFailure = (operation, error, context = {}) => {
   });
 };
 
+async function sendLayoutErrorAudit(payload) {
+  if (!await base44.auth.isAuthenticated()) return;
+  const response = await base44.functions.invoke('auditError', payload);
+  const receipt = response?.data ?? response;
+  if (receipt?.ok !== true || receipt.local === true) {
+    throw new Error('A auditoria de erro não confirmou a gravação.');
+  }
+}
+
 const navigationItems = [
         { title: "Dashboard", url: createPageUrl("Dashboard"), icon: LayoutDashboard, group: "principal" },
         { title: "Dashboard Corporativo", url: createPageUrl("DashboardCorporativo"), icon: BarChart3, group: "principal" },
@@ -176,7 +185,7 @@ function LayoutContent({ children, currentPageName }) {
 
         // React Query v5 notifica falhas pelos caches de queries e mutations.
         React.useEffect(() => {
-          /** @param {unknown} rawError @param {'query' | 'mutation'} source @param {string | number} reference */
+          /** @param {unknown} rawError @param {'query' | 'mutation'} source @param {number} [reference] */
           const auditCacheError = async (rawError, source, reference) => {
             const error = /** @type {Error & { code?: string, status?: number, response?: { status?: number } }} */ (rawError);
             const message = String(error?.message || error || 'Erro desconhecido');
@@ -184,24 +193,22 @@ function LayoutContent({ children, currentPageName }) {
             if (error?.name === 'AbortError' || error?.code === 'ERR_CANCELED' || /aborted|abort|canceled|cancelled/i.test(message)) return;
             if (status === 429 || /rate limit/i.test(message)) return;
             try {
-              if (await base44.auth.isAuthenticated()) {
-                await base44.functions.invoke('auditError', {
-                  module: moduleName || 'Sistema',
-                  message: `${source === 'query' ? 'Query' : 'Mutation'} error: ${message}`,
-                  stack: error?.stack || null,
-                  page: currentPageName,
-                  empresa_id: empresaAtual?.id || null,
-                  group_id: grupoAtual?.id || null,
-                  metadata: { source, reference: String(reference || 'unknown').slice(0, 120) },
-                });
-              }
+              await sendLayoutErrorAudit({
+                module: moduleName || 'Sistema',
+                message: source === 'query' ? 'Falha de consulta' : 'Falha de gravação',
+                page: currentPageName,
+                empresa_id: empresaAtual?.id || null,
+                group_id: grupoAtual?.id || null,
+                metadata: { source, ...(Number.isInteger(status) ? { status } : {}), ...(typeof reference === 'number' ? { reference: String(reference) } : {}) },
+              });
             } catch (auditError) {
               reportLayoutFailure('Falha ao auditar erro do React Query', auditError, { source });
             }
           };
           const queryUnsubscribe = queryClient.getQueryCache().subscribe((event) => {
             if (event?.type === 'updated' && event.action?.type === 'error') {
-              void auditCacheError(event.action.error, 'query', event.query.queryHash);
+              // queryHash pode conter a chave serializada com filtros e identificadores.
+              void auditCacheError(event.action.error, 'query');
             }
           });
           const mutationUnsubscribe = queryClient.getMutationCache().subscribe((event) => {
@@ -508,20 +515,16 @@ function LayoutContent({ children, currentPageName }) {
                                       const status = e?.error?.response?.status || e?.error?.status;
                                       if (name === 'AbortError' || code === 'ERR_CANCELED' || /aborted|abort|canceled|cancelled/i.test(String(msg))) { return; }
                                       if (status === 429 || /rate limit/i.test(String(msg))) { return; }
-                            const stack = e?.error?.stack || null;
                             (async () => {
                               try {
-                                if (await base44.auth.isAuthenticated()) {
-                                  await base44.functions.invoke('auditError', {
-                                    module: moduleName || 'Sistema',
-                                    message: `Erro não tratado: ${msg}`,
-                                    stack,
-                                    page: currentPageName,
-                                    empresa_id: empresaAtual?.id || null,
-                                    group_id: grupoAtual?.id || null,
-                                    metadata: { source: e?.filename, lineno: e?.lineno, colno: e?.colno }
-                                  });
-                                }
+                                await sendLayoutErrorAudit({
+                                  module: moduleName || 'Sistema',
+                                  message: 'Erro não tratado na interface',
+                                  page: currentPageName,
+                                  empresa_id: empresaAtual?.id || null,
+                                  group_id: grupoAtual?.id || null,
+                                  metadata: { source: 'window-error', ...(Number.isInteger(status) ? { status } : {}) }
+                                });
                               } catch (auditError) { reportLayoutFailure('Falha ao auditar erro global', auditError); }
                             })();
                 } catch (error) { reportLayoutFailure('Falha ao processar erro global', error); }
@@ -536,17 +539,14 @@ function LayoutContent({ children, currentPageName }) {
                                       if (status === 429 || /rate limit/i.test(String(msg))) { return; }
                             (async () => {
                               try {
-                                if (await base44.auth.isAuthenticated()) {
-                                  await base44.functions.invoke('auditError', {
-                                    module: moduleName || 'Sistema',
-                                    message: `Promise rejeitada: ${msg}`,
-                                    stack: e?.reason?.stack || null,
-                                    page: currentPageName,
-                                    empresa_id: empresaAtual?.id || null,
-                                    group_id: grupoAtual?.id || null,
-                                    metadata: { reason: e?.reason }
-                                  });
-                                }
+                                await sendLayoutErrorAudit({
+                                  module: moduleName || 'Sistema',
+                                  message: 'Operação assíncrona rejeitada',
+                                  page: currentPageName,
+                                  empresa_id: empresaAtual?.id || null,
+                                  group_id: grupoAtual?.id || null,
+                                  metadata: { source: 'unhandled-rejection', ...(Number.isInteger(status) ? { status } : {}) }
+                                });
                               } catch (auditError) { reportLayoutFailure('Falha ao auditar promise rejeitada', auditError); }
                             })();
                 } catch (error) { reportLayoutFailure('Falha ao processar promise rejeitada', error); }
