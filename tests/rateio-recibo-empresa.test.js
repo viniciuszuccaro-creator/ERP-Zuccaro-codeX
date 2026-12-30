@@ -43,3 +43,13 @@ test('recibo do rateio preserva a empresa do título quando há parcelas zeradas
     ]);
   }
 });
+
+test('rateio absorve o centavo residual sem alterar o total nem atribuir a parcela zero', async () => {
+  const { calcularRateio } = await import('../src/components/financeiro/rateioDistribuicao.js');
+  assert.deepEqual(calcularRateio(100, [100 / 3, 0, 100 / 3, 100 / 3]), [33.34, 0, 33.33, 33.33]);
+  assert.deepEqual(calcularRateio(0.01, [50, 50]), [0.01, 0]);
+  assert.deepEqual(calcularRateio(9.99, [18, 82]), [1.8, 8.19]);
+  assert.equal(calcularRateio(0, [100]), null);
+  assert.equal(calcularRateio(100, [110, -10]), null);
+  assert.equal(calcularRateio(100, [40, 40]), null);
+});

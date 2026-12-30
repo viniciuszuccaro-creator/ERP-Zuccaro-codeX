@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/components/ui/use-toast";
 import { Split, Shuffle, Building2, DollarSign, Percent } from "lucide-react";
+import { calcularRateio } from "./rateioDistribuicao.js";
 
 /**
  * Componente de rateio automático de despesas/receitas do GRUPO para as empresas
@@ -139,43 +140,52 @@ export default function RateioMultiempresa({ empresas, grupoId, windowMode = fal
     }
   });
 
-  const handlePercentualChange = (empresaId, percentual) => {
-    const novaDistribuicao = formRateio.distribuicao.map(d => {
-      if (d.empresa_id === empresaId) {
-        const perc = parseFloat(percentual) || 0;
-        const valor = (perc / 100) * formRateio.valor_total;
-        return { ...d, percentual: perc, valor: valor.toFixed(2) };
-      }
-      return d;
+  /** @param {RateioForm} form */
+  const atualizarDistribuicao = (form) => {
+    const valores = calcularRateio(form.valor_total, form.distribuicao.map(item => item.percentual));
+    setFormRateio({
+      ...form,
+      distribuicao: form.distribuicao.map((item, index) => ({
+        ...item,
+        valor: valores?.[index] ?? Number(((item.percentual / 100) * form.valor_total).toFixed(2)),
+      })),
     });
-    setFormRateio({ ...formRateio, distribuicao: novaDistribuicao });
+  };
+
+  const handlePercentualChange = (empresaId, percentual) => {
+    atualizarDistribuicao({
+      ...formRateio,
+      distribuicao: formRateio.distribuicao.map(item =>
+        item.empresa_id === empresaId ? { ...item, percentual: Number(percentual) } : item
+      ),
+    });
   };
 
   const distribuirIgual = () => {
-    const percentualIgual = 100 / empresas.length;
-    const novaDistribuicao = formRateio.distribuicao.map(d => ({
-      ...d,
-      percentual: percentualIgual,
-      valor: ((percentualIgual / 100) * formRateio.valor_total).toFixed(2)
-    }));
-    setFormRateio({ ...formRateio, distribuicao: novaDistribuicao });
+    if (!formRateio.distribuicao.length) return;
+    const percentual = 100 / formRateio.distribuicao.length;
+    atualizarDistribuicao({
+      ...formRateio,
+      distribuicao: formRateio.distribuicao.map(item => ({ ...item, percentual })),
+    });
   };
 
   const handleSubmit = (e) => {
     e.preventDefault();
-
-    const totalPercentual = formRateio.distribuicao.reduce((sum, d) => sum + (parseFloat(String(d.percentual)) || 0), 0);
-    
-    if (Math.abs(totalPercentual - 100) > 0.01) {
+    const valores = calcularRateio(formRateio.valor_total, formRateio.distribuicao.map(item => item.percentual));
+    if (!valores) {
       toast({
-        title: "⚠️ Erro no Rateio",
-        description: `A soma dos percentuais deve ser 100%. Atual: ${totalPercentual.toFixed(2)}%`,
+        title: "Rateio inválido",
+        description: "Informe um valor positivo e percentuais válidos que somem 100%.",
         variant: "destructive"
       });
       return;
     }
 
-    criarRateioMutation.mutate(formRateio);
+    criarRateioMutation.mutate({
+      ...formRateio,
+      distribuicao: formRateio.distribuicao.map((item, index) => ({ ...item, valor: valores[index] })),
+    });
   };
 
   const content = (
@@ -249,17 +259,7 @@ export default function RateioMultiempresa({ empresas, grupoId, windowMode = fal
                 type="number" inputMode="decimal"
                 step="0.01"
                 value={formRateio.valor_total}
-                onChange={(e) => {
-                  const valor = parseFloat(e.target.value) || 0;
-                  setFormRateio({ 
-                    ...formRateio, 
-                    valor_total: valor,
-                    distribuicao: formRateio.distribuicao.map(d => ({
-                      ...d,
-                      valor: ((d.percentual / 100) * valor).toFixed(2)
-                    }))
-                  });
-                }}
+                onChange={(e) => atualizarDistribuicao({ ...formRateio, valor_total: Number(e.target.value) })}
                 required
                 className="mt-2"
               />
