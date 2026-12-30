@@ -427,3 +427,20 @@ test('autoedição local aceita preferências e seleção de contexto e preserva
   }), allowed);
   assert.deepEqual(selectLocalSelfUpdateFields(null), {});
 });
+
+test('seleção de contexto local exige vínculos registrados para grupo e empresa', async () => {
+  const { assertLocalSelfUpdateContext } = await import('../src/api/localAuthSessionPolicy.js');
+  const user = {
+    grupo_atual_id: 'g1', contexto_atual: 'empresa', empresa_atual_id: 'e1',
+    empresas_vinculadas: [{ empresa_id: 'e2', ativo: false }, 'e3'],
+  };
+  const companies = [
+    { id: 'e1', group_id: 'g1' }, { id: 'e2', group_id: 'g1' }, { id: 'e3', group_id: 'g1' },
+    { id: 'e4', group_id: 'g2' },
+  ];
+  assert.throws(() => assertLocalSelfUpdateContext({ contexto_atual: 'grupo', grupo_atual_id: 'g2' }, user, companies), /não autorizado/);
+  assert.throws(() => assertLocalSelfUpdateContext({ empresa_atual_id: 'e2' }, user, companies), /não autorizada/);
+  assert.throws(() => assertLocalSelfUpdateContext({ empresa_atual_id: 'e4' }, user, companies), /não autorizada/);
+  assert.doesNotThrow(() => assertLocalSelfUpdateContext({ contexto_atual: 'empresa', empresa_atual_id: 'e3' }, user, companies));
+  assert.doesNotThrow(() => assertLocalSelfUpdateContext({ configuracoes_sistema: {} }, user, companies));
+});
