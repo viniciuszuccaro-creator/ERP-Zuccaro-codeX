@@ -30,7 +30,7 @@ function functionComponent(file, name, bindings = {}) {
   return new Function('React', ...Object.keys(bindings), `${emit(fn.getText(ast).replace('export default ', '').replace('export ', ''))};return ${name};`)(React, ...Object.values(bindings));
 }
 const hashes = {
-  'src/components/lib/usePermissions.jsx': 'f823038ed70190677d215f36dd77af61c7e3c0d2df85feb05c64836e942a1bc3',
+  'src/components/lib/usePermissions.jsx': 'b8286dfd13807d9fe07ec521c616f7b33d1c34e0b760014fd5554c4af50232cf',
   'src/components/estoque/estoque-launchpad/KPIsEstoque.jsx': '3ab9ddc98e699abbb81458f1ffeba81268b7a05bc49b1aae10f5c68c2ac56f60',
   'src/components/estoque/RelatoriosEstoque.jsx': '304aa6c0cb77fd8c1f4bd107bb463c5ed0aab811669a7be1d3b76559f755de9c',
   'src/components/layout/ModuleHeader.jsx': 'a9a0f2fdbe74006c01814c1883ac3e49c1acb5fcea7a1b87284bad2fbe26f18b',

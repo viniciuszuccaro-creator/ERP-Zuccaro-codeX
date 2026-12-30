@@ -155,3 +155,15 @@ test('protected click cancels the browser default before awaiting authorization'
   assert.equal(clicks, 1);
   assert.equal(auditedClicks, 1);
 });
+
+test('shared permission key resolver fails closed when permission cannot be evaluated', async () => {
+  const source = await readFile(new URL('../src/components/lib/usePermissions.jsx', import.meta.url), 'utf8');
+  const start = source.indexOf('  const hasPermissionKey =');
+  const end = source.indexOf('  const isAdmin =', start);
+  const build = new Function('parsePermissionKey', 'hasPermission', source.slice(start, end) + '\nreturn hasPermissionKey;');
+  const parsed = () => ({ module: 'Estoque', section: 'Produto', action: 'editar' });
+  assert.equal(build(parsed, () => true)('Estoque.Produto.editar'), true);
+  assert.equal(build(parsed, () => 'true')('Estoque.Produto.editar'), false);
+  assert.equal(build(parsed, () => { throw Error('indisponível'); })('Estoque.Produto.editar'), false);
+  assert.equal(build(() => { throw Error('chave inválida'); }, () => true)('inválida'), false);
+});

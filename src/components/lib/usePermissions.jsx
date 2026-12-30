@@ -251,8 +251,12 @@ export default function usePermissions() {
   };
 
   const hasPermissionKey = (permissionKey, fallbackAction = "visualizar") => {
-    const parsed = parsePermissionKey(permissionKey, fallbackAction);
-    return hasPermission(parsed.module, parsed.section, parsed.action);
+    try {
+      const parsed = parsePermissionKey(permissionKey, fallbackAction);
+      return hasPermission(parsed.module, parsed.section, parsed.action) === true;
+    } catch {
+      return false;
+    }
   };
 
   const isAdmin = () => {
