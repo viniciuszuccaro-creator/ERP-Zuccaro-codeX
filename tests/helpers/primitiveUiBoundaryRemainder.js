@@ -190,7 +190,25 @@ const corporateClientEdits = [
   ]
 ];
 
+const agendaListEdits = [
+  ["import EventoForm from \"@/components/agenda/EventoForm\";\nimport AgendaListaView from \"@/components/agenda/AgendaListaView\";\nimport { formatAgendaDate, parseAgendaDate } from \"@/components/agenda/agendaLocalDate\";", "import EventoForm from \"@/components/agenda/EventoForm\";\nimport { formatAgendaDate, parseAgendaDate } from \"@/components/agenda/agendaLocalDate\";"],
+  ["\n    if (['mes', 'semana', 'dia', 'lista'].includes(v)) setVisualizacao(v);\n    if (d) {", "\n    if (['mes', 'semana', 'dia'].includes(v)) setVisualizacao(v);\n    if (d) {"],
+  ["\n  const consultaEventos = useQuery({\n    queryKey: ['eventos', ...queryScope],", "\n  const { data: eventos = [] } = useQuery({\n    queryKey: ['eventos', ...queryScope],"],
+  ["  });\n  const { data: eventos = [] } = consultaEventos;\n", "  });\n"],
+  ["  const getTituloCalendario = () => {\n    if (visualizacao === 'lista') return \"Lista de eventos\";\n    const meses = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',", "  const getTituloCalendario = () => {\n    const meses = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',"],
+  ["            <div className=\"flex items-center gap-3\">\n              {visualizacao !== 'lista' && <div className=\"flex items-center gap-2\">", "            <div className=\"flex items-center gap-3\">\n              <div className=\"flex items-center gap-2\">"],
+  ["                </Button>\n              </div>}\n              <h2 className=\"text-xl font-semibold\">{getTituloCalendario()}</h2>", "                </Button>\n              </div>\n              <h2 className=\"text-xl font-semibold\">{getTituloCalendario()}</h2>"],
+  ["                </Button>\n                <Button\n                  type=\"button\"\n                  variant={visualizacao === 'lista' ? 'default' : 'outline'}\n                  aria-pressed={visualizacao === 'lista'}\n                  className=\"min-h-11\"\n                  onClick={() => setVisualizacao('lista')}\n                >\n                  Lista\n                </Button>\n              </div>", "                </Button>\n              </div>"],
+  ["          {visualizacao === 'dia' && renderVisaoDiaria()}\n          {visualizacao === 'lista' && (\n            !contextoValido ? <p role=\"status\">Selecione um contexto autorizado para consultar a Agenda.</p>\n              : consultaEventos.isPending ? <p role=\"status\">Carregando eventos…</p>\n                : consultaEventos.isError ? (\n                  <div className=\"space-y-2\">\n                    <p role=\"alert\">Não foi possível carregar os eventos da Agenda.</p>\n                    <Button type=\"button\" variant=\"outline\" disabled={consultaEventos.isFetching}\n                      onClick={() => void consultaEventos.refetch()}>Tentar novamente</Button>\n                  </div>\n                ) : <AgendaListaView eventos={filteredEventos} onEventoClick={setVisualizandoEvento} statusColors={statusColors} />\n          )}\n        </CardContent>\n", "          {visualizacao === 'dia' && renderVisaoDiaria()}\n        </CardContent>\n"],
+];
+
 export function primitiveUiBoundaryRemainder(file, source) {
+  if (file === 'src/pages/Agenda.jsx' && source.includes('import AgendaListaView')) {
+    for (const [reviewed, historical] of agendaListEdits) {
+      assert.equal(source.split(reviewed).length, 2, 'Exact Agenda list change required');
+      source = source.replace(reviewed, () => historical);
+    }
+  }
   if (file === 'src/pages/DashboardCorporativo.jsx' && corporateClientEdits.some(([after]) => source.includes(after))) {
     for (const [after, before] of corporateClientEdits) {
       assert.equal(source.split(after).length, 2, 'Exact corporate active customer edit required');

@@ -29,6 +29,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { useToast } from "@/components/ui/use-toast";
 import { Switch } from "@/components/ui/switch";
 import EventoForm from "@/components/agenda/EventoForm";
+import AgendaListaView from "@/components/agenda/AgendaListaView";
 import { formatAgendaDate, parseAgendaDate } from "@/components/agenda/agendaLocalDate";
 import { useWindow } from "@/components/lib/useWindow";
 import ErrorBoundary from "@/components/lib/ErrorBoundary";
@@ -55,7 +56,7 @@ function Agenda() {
     if (!d) { try { d = localStorage.getItem('Agenda_date') || null; } catch (error) { console.warn('[Agenda] Falha ao restaurar data', error); } }
     if (!u) { try { u = localStorage.getItem('Agenda_user') || null; } catch (error) { console.warn('[Agenda] Falha ao restaurar filtro de usuario', error); } }
 
-    if (['mes', 'semana', 'dia'].includes(v)) setVisualizacao(v);
+    if (['mes', 'semana', 'dia', 'lista'].includes(v)) setVisualizacao(v);
     if (d) {
       const parsed = d.includes('T') ? new Date(d) : parseAgendaDate(d);
       if (!Number.isNaN(parsed.getTime())) setDataAtual(parsed);
@@ -110,11 +111,12 @@ function Agenda() {
 
   const queryScope = [contextoCanonico.groupId, contextoCanonico.scopeType, contextoCanonico.empresaId];
 
-  const { data: eventos = [] } = useQuery({
+  const consultaEventos = useQuery({
     queryKey: ['eventos', ...queryScope],
     enabled: contextoValido,
     queryFn: () => filterInContext('Evento', {}, '-data_inicio'),
   });
+  const { data: eventos = [] } = consultaEventos;
 
   const { data: user } = useQuery({
     queryKey: ['user'],
@@ -681,6 +683,7 @@ function Agenda() {
   };
 
   const getTituloCalendario = () => {
+    if (visualizacao === 'lista') return "Lista de eventos";
     const meses = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
                    'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 
@@ -807,7 +810,7 @@ function Agenda() {
         <CardHeader className="border-b bg-slate-50">
           <div className="flex flex-col sm:flex-row justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="flex items-center gap-2">
+              {visualizacao !== 'lista' && <div className="flex items-center gap-2">
                 <Button variant="outline" size="icon" onClick={navegarAnterior} aria-label="Período anterior da agenda">
                   <ChevronLeft className="w-4 h-4" aria-hidden />
                 </Button>
@@ -817,7 +820,7 @@ function Agenda() {
                 <Button variant="outline" size="icon" onClick={navegarProximo} aria-label="Próximo período da agenda">
                   <ChevronRight className="w-4 h-4" aria-hidden />
                 </Button>
-              </div>
+              </div>}
               <h2 className="text-xl font-semibold">{getTituloCalendario()}</h2>
             </div>
 
@@ -855,6 +858,15 @@ function Agenda() {
                   onClick={() => setVisualizacao('dia')}
                 >
                   Dia
+                </Button>
+                <Button
+                  type="button"
+                  variant={visualizacao === 'lista' ? 'default' : 'outline'}
+                  aria-pressed={visualizacao === 'lista'}
+                  className="min-h-11"
+                  onClick={() => setVisualizacao('lista')}
+                >
+                  Lista
                 </Button>
               </div>
 
@@ -1196,6 +1208,17 @@ function Agenda() {
           {visualizacao === 'mes' && renderCalendarioMensal()}
           {visualizacao === 'semana' && renderVisaoSemanal()}
           {visualizacao === 'dia' && renderVisaoDiaria()}
+          {visualizacao === 'lista' && (
+            !contextoValido ? <p role="status">Selecione um contexto autorizado para consultar a Agenda.</p>
+              : consultaEventos.isPending ? <p role="status">Carregando eventos…</p>
+                : consultaEventos.isError ? (
+                  <div className="space-y-2">
+                    <p role="alert">Não foi possível carregar os eventos da Agenda.</p>
+                    <Button type="button" variant="outline" disabled={consultaEventos.isFetching}
+                      onClick={() => void consultaEventos.refetch()}>Tentar novamente</Button>
+                  </div>
+                ) : <AgendaListaView eventos={filteredEventos} onEventoClick={setVisualizandoEvento} statusColors={statusColors} />
+          )}
         </CardContent>
       </Card>
       </ErrorBoundary>

@@ -156,7 +156,7 @@ test('Agenda isolates cached results when the previous scope responds late', asy
     { groupId: 'cpa', scopeType: 'empresa', empresaId: '3z' },
     { groupId: 'other', scopeType: 'empresa', empresaId: '3z' },
   ];
-  for (const name of ['eventos', 'clientes', 'pedidos']) {
+  for (const name of ['consultaEventos', 'clientes', 'pedidos']) {
     const keys = contexts.map(context => bind(name, 'queryKey', { queryScope: scope(context) }));
     assert.equal(new Set(keys.map(JSON.stringify)).size, contexts.length);
     assert.equal(bind(name, 'enabled', { contextoValido: false }), false);
