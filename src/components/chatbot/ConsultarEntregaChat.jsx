@@ -37,12 +37,12 @@ const isSafeUrl = (value) => {
  * ✅ Contato do motorista
  */
 export default function ConsultarEntregaChat({ clienteId, conversa }) {
-  const { contextoCanonico, contextoValido: contextoAtivo, filterInContext } = useContextoVisual();
-  const { hasPermission, user } = usePermissions();
+  const { contextoCanonico, contextoValido: contextoAtivo, isLoading: carregandoContexto, filterInContext } = useContextoVisual();
+  const { hasPermission, user, isLoading: carregandoPermissoes } = usePermissions();
   const { groupId, empresaId: empresaAtivaId } = contextoCanonico;
   const empresaId = conversa?.empresa_id || empresaAtivaId;
   const grupoConversaId = conversa?.group_id || conversa?.grupo_id;
-  const contextoValido = Boolean(contextoAtivo && user?.id && empresaId &&
+  const contextoValido = Boolean(contextoAtivo && !carregandoContexto && !carregandoPermissoes && user?.id && empresaId &&
     (!empresaAtivaId || empresaAtivaId === empresaId) &&
     (!grupoConversaId || grupoConversaId === groupId));
   const contextKey = JSON.stringify([user?.id, groupId, empresaAtivaId, empresaId]);
@@ -58,11 +58,12 @@ export default function ConsultarEntregaChat({ clienteId, conversa }) {
     queryKey: ['entregas-chat-ativas', clienteId, contextKey],
     queryFn: async () => {
       if (!podeConsultar) return [];
-      return await filterInContext('Entrega', {
+      const rows = await filterInContext('Entrega', {
         cliente_id: clienteId,
         empresa_id: empresaId,
         status: { $nin: ['Entregue', 'Cancelado'] }
       }, '-data_previsao');
+      return rows.filter((entrega) => entrega.empresa_id === empresaId && entrega.cliente_id === clienteId);
     },
     enabled: podeConsultar
   });
@@ -77,7 +78,7 @@ export default function ConsultarEntregaChat({ clienteId, conversa }) {
         empresa_id: empresaId,
         status: 'Entregue'
       }, '-data_entrega', 5);
-      return todas;
+      return todas.filter((entrega) => entrega.empresa_id === empresaId && entrega.cliente_id === clienteId);
     },
     enabled: podeConsultar
   });
