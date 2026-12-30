@@ -8,87 +8,63 @@ import { useContextoVisual } from "@/components/lib/useContextoVisual";
 import usePermissions from "@/components/lib/usePermissions";
 import { Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { usuarioNoEscopo } from "@/components/sistema/central-perfis-acesso/rbacScopeUtils";
 import AuditDetailsDialog from "./AuditDetailsDialog";
 
 export default function AuditTrailPanel({ modulo = null, limit = 50, entidade = null }) {
-  const { getFiltroContexto, contexto, empresaAtual, grupoAtual, empresasDoGrupo = [], filterInContext } = useContextoVisual();
-  const { isAdmin, user, hasPermission } = usePermissions();
+  const { contextoCanonico, contextoValido, isLoading: carregandoContexto, empresasDoGrupo = [], filterInContext } = useContextoVisual();
+  const { isAdmin, user, hasPermission, isLoading: carregandoPermissoes } = usePermissions();
   const queryClient = useQueryClient();
-  const [escopo, setEscopo] = useState("meus"); // meus | todos
-  const [open, setOpen] = useState(false);
-  const [selected, setSelected] = useState(null);
+  const [escopo, setEscopo] = useState("meus");
+  const [selecao, setSelecao] = useState(null);
   const [usuarioId, setUsuarioId] = useState('todos');
-  const canViewAudit =
-    isAdmin() ||
-    hasPermission('Sistema', 'Auditoria', 'visualizar') ||
-    hasPermission('Sistema', 'Logs', 'visualizar');
+  const { groupId: grupoAtivoId, empresaId: empresaAtivaId, scopeType: contexto } = contextoCanonico;
+  const podeConsultar = contextoValido && !carregandoContexto && !carregandoPermissoes && Boolean(user?.id)
+    && (hasPermission('Sistema', 'Auditoria', 'visualizar') || hasPermission('Sistema', 'Logs', 'visualizar'));
+  const podeVerTodos = podeConsultar && isAdmin();
+  const todos = podeVerTodos && escopo === 'todos';
+  const scopeKey = JSON.stringify([user?.id, contexto, grupoAtivoId, empresaAtivaId]);
+  if (selecao && selecao.scopeKey !== scopeKey) setSelecao(null);
 
-  const filtroBase = getFiltroContexto("empresa_id", true) || {};
-  const grupoAtivoId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || (() => {
-    try { return localStorage.getItem('group_atual_id'); } catch { return null; }
-  })();
-  const empresaAtivaId = contexto === 'grupo' ? null : empresaAtual?.id;
-  const scopeKey = empresaAtivaId || grupoAtivoId || 'sem-contexto';
-  const normalizeEmpresaIds = (values = []) => (Array.isArray(values) ? values : [])
-    .map((item) => (typeof item === 'string' ? item : item?.empresa_id || item?.id))
-    .filter(Boolean);
+  const filtro = useMemo(() => ({
+    ...(modulo ? { modulo } : {}),
+    ...(entidade ? { entidade } : {}),
+    ...(!todos ? { usuario_id: user?.id } : usuarioId !== 'todos' ? { usuario_id: usuarioId } : {}),
+  }), [modulo, entidade, todos, usuarioId, user?.id]);
 
-  const usuarioNoEscopo = (u) => {
-    if (!u) return false;
-    const vinculadas = normalizeEmpresaIds(u.empresas_vinculadas);
-    const temMarcacaoEscopo = u.group_id || u.grupo_id || u.grupo_atual_id || u.empresa_id || u.empresa_atual_id || vinculadas.length > 0;
-    if (!temMarcacaoEscopo) return true;
-    if (contexto === 'grupo') {
-      const empresasIds = empresasDoGrupo.map((e) => e.id);
-      return u.group_id === grupoAtivoId ||
-        u.grupo_id === grupoAtivoId ||
-        u.grupo_atual_id === grupoAtivoId ||
-        vinculadas.some((id) => empresasIds.includes(id));
-    }
-    return u.empresa_id === empresaAtivaId ||
-      u.empresa_atual_id === empresaAtivaId ||
-      vinculadas.includes(empresaAtivaId);
-  };
-
-  const filtro = useMemo(() => {
-    const f = { ...filtroBase };
-    if (modulo) f.modulo = modulo;
-    if (entidade) f.entidade = entidade;
-    if (!isAdmin() || escopo === "meus") {
-      if (user?.id) f.usuario_id = user.id;
-    } else {
-      if (usuarioId && usuarioId !== 'todos') f.usuario_id = usuarioId;
-    }
-    return f;
-  }, [filtroBase, modulo, entidade, escopo, user, isAdmin, usuarioId]);
-
-  const { data: logs = [] } = useQuery({
-    queryKey: ["audit-logs", filtro, limit, scopeKey, contexto],
-    queryFn: async () => {
-      const { group_id, empresa_id, ...criterios } = filtro;
-      const rows = await filterInContext('AuditLog', criterios, "-data_hora", limit);
-      return rows;
-    },
-    enabled: canViewAudit && scopeKey !== 'sem-contexto',
+  const { data: logs = [], isPending: carregandoLogs, isError: erroLogs } = useQuery({
+    queryKey: ["audit-logs", scopeKey, todos, filtro, limit],
+    queryFn: () => filterInContext('AuditLog', filtro, "-data_hora", limit),
+    enabled: podeConsultar,
     staleTime: 3000,
   });
 
   const { data: users = [] } = useQuery({
-    queryKey: ['admin-users', scopeKey],
+    queryKey: ['admin-users', scopeKey, 'audit-trail'],
     queryFn: async () => {
-      const rows = await base44.entities.User.list();
-      return rows.filter(usuarioNoEscopo);
+      const rows = await filterInContext('User', {}, 'full_name', 500);
+      const empresasGrupoIds = empresasDoGrupo.map((empresa) => empresa.id);
+      return rows.filter((usuario) => usuarioNoEscopo({ usuario, contexto, grupoAtivoId, empresaAtivaId, empresasGrupoIds }));
     },
-    enabled: canViewAudit && isAdmin() && scopeKey !== 'sem-contexto',
+    enabled: todos,
     staleTime: 60000,
   });
 
   useEffect(() => {
-    const unsubscribe = base44.entities.AuditLog.subscribe(() => {
-      queryClient.invalidateQueries({ queryKey: ["audit-logs"] });
+    if (!podeConsultar) return;
+    return base44.entities.AuditLog.subscribe(() => {
+      queryClient.invalidateQueries({ queryKey: ["audit-logs", scopeKey] });
     });
-    return unsubscribe;
-  }, [queryClient]);
+  }, [podeConsultar, queryClient, scopeKey]);
+
+  const selected = podeVerTodos && selecao?.scopeKey === scopeKey
+    ? logs.find((log) => log.id === selecao.id)
+    : null;
+
+  if (carregandoContexto || carregandoPermissoes) return <p role="status">Carregando contexto da auditoria…</p>;
+  if (!podeConsultar) return <p role="status">Selecione um contexto autorizado para consultar a auditoria.</p>;
+  if (erroLogs) return <p role="alert">Não foi possível carregar os eventos de auditoria.</p>;
+  if (carregandoLogs) return <p role="status">Carregando eventos de auditoria…</p>;
 
   return (
     <div className="w-full h-full p-3" data-permission="Sistema.Auditoria.visualizar">
@@ -98,7 +74,7 @@ export default function AuditTrailPanel({ modulo = null, limit = 50, entidade = 
           <span>Eventos recentes</span>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
-          <Select value={escopo} onValueChange={setEscopo} disabled={!isAdmin()}>
+          <Select value={todos ? "todos" : "meus"} onValueChange={setEscopo} disabled={!podeVerTodos}>
             <SelectTrigger className="w-40" data-action="AuditTrail.filtroEscopo" data-permission="Sistema.Auditoria.visualizar" aria-label="Escopo">
               <SelectValue placeholder="Escopo" />
             </SelectTrigger>
@@ -108,7 +84,7 @@ export default function AuditTrailPanel({ modulo = null, limit = 50, entidade = 
             </SelectContent>
           </Select>
 
-          {isAdmin() && escopo === 'todos' && (
+          {todos && (
             <Select value={usuarioId} onValueChange={setUsuarioId}>
               <SelectTrigger className="w-56" data-action="AuditTrail.filtroUsuario" data-permission="Sistema.Auditoria.visualizar" aria-label="Usuário">
                 <SelectValue placeholder="Usuário" />
@@ -154,8 +130,8 @@ export default function AuditTrailPanel({ modulo = null, limit = 50, entidade = 
                   <TableCell className="max-w-[600px] truncate" title={l.descricao}>{l.descricao}</TableCell>
                   <TableCell className="whitespace-nowrap">{l.usuario}</TableCell>
                   <TableCell className="whitespace-nowrap">
-                    {isAdmin() ? (
-                      <Button variant="outline" size="sm" onClick={() => { setSelected(l); setOpen(true); }} data-action="AuditTrail.verDetalhes" data-permission="Sistema.Auditoria.visualizar">
+                    {podeVerTodos ? (
+                      <Button variant="outline" size="sm" className="min-h-11" onClick={() => setSelecao({ id: l.id, scopeKey })} data-action="AuditTrail.verDetalhes" data-permission="Sistema.Auditoria.visualizar">
                         Ver {l?.dados_novos?.__sensitive ? <span className="ml-2 inline-flex items-center text-red-600">• sensível</span> : null}
                       </Button>
                     ) : (
@@ -169,7 +145,7 @@ export default function AuditTrailPanel({ modulo = null, limit = 50, entidade = 
         </Table>
       </div>
 
-      <AuditDetailsDialog open={open} onOpenChange={setOpen} selected={selected} isAdmin={isAdmin()} />
+      {selected && <AuditDetailsDialog open onOpenChange={(open) => !open && setSelecao(null)} selected={selected} isAdmin={podeVerTodos} />}
     </div>
   );
 }

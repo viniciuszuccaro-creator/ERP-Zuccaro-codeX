@@ -9,11 +9,12 @@ import usePermissions from "@/components/lib/usePermissions";
 
 export default function AuditoriaLogsIndex() {
   const [entidade, setEntidade] = useState('todas');
-  const { isAdmin, hasPermission } = usePermissions();
+  const { hasPermission, isLoading } = usePermissions();
   const canViewAudit =
-    isAdmin() ||
     hasPermission('Sistema', 'Auditoria', 'visualizar') ||
     hasPermission('Sistema', 'Logs', 'visualizar');
+
+  if (isLoading) return <p role="status">Carregando permissões de auditoria…</p>;
 
   if (!canViewAudit) {
     return <div className="p-4 text-sm text-slate-500">Acesso restrito.</div>;
