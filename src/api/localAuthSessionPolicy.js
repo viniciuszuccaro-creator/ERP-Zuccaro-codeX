@@ -457,3 +457,12 @@ export const assertInteractiveAuthAllowed = ({
   }
   return { allowed: true, reason: null };
 };
+
+const SELF_UPDATE_FIELDS = new Set([
+  'preferencias_notificacoes', 'configuracoes_sistema',
+  'contexto_atual', 'grupo_atual_id', 'empresa_atual_id', 'ultima_empresa_id',
+]);
+
+export function selectLocalSelfUpdateFields(updates) {
+  return Object.fromEntries(Object.entries(updates ?? {}).filter(([key]) => SELF_UPDATE_FIELDS.has(key)));
+}

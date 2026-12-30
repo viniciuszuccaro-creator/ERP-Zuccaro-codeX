@@ -414,3 +414,16 @@ test('local auth stack binds session and refuses api-key browser bypass', async 
   assert.doesNotMatch(sessoes, /localStorage\.getItem\('group_atual_id'\)/);
   assert.match(sessoes, /filterInContext/);
 });
+
+test('autoedição local aceita preferências e seleção de contexto e preserva atributos de autorização', async () => {
+  const { selectLocalSelfUpdateFields } = await import('../src/api/localAuthSessionPolicy.js');
+  const allowed = {
+    preferencias_notificacoes: { som_notificacao: false }, configuracoes_sistema: { tema: 'Escuro' },
+    contexto_atual: 'empresa', grupo_atual_id: 'g1', empresa_atual_id: 'e1', ultima_empresa_id: 'e1',
+  };
+  assert.deepEqual(selectLocalSelfUpdateFields({
+    ...allowed, id: 'outro', role: 'admin', mestre_local: true,
+    perfil_acesso_id: 'privilegiado', empresas_vinculadas: ['e2'],
+  }), allowed);
+  assert.deepEqual(selectLocalSelfUpdateFields(null), {});
+});

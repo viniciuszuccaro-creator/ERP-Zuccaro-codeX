@@ -6,7 +6,7 @@ import {
   validateMultiempresaContext,
 } from "@/components/lib/contextoMultiempresaPolicy";
 import { sanitizeAuditPayload, sanitizeOnWrite } from "@/components/lib/sanitizeOnWrite";
-import { buildLocalAccessVersion, buildLocalAuthDeniedAuditRecord, buildLocalSingleSessionRevocations, createAuthDeniedError, evaluateLocalUserSession, markLocalLoggedOut, prepareLocalReauthentication, readLocalAuthState, resolveLocalSessionTimeoutConfig, resolveLocalSingleSessionConfig, writeLocalAuthState, LOCAL_SESSION_ID_KEY } from "@/api/localAuthSessionPolicy";
+import { selectLocalSelfUpdateFields, buildLocalAccessVersion, buildLocalAuthDeniedAuditRecord, buildLocalSingleSessionRevocations, createAuthDeniedError, evaluateLocalUserSession, markLocalLoggedOut, prepareLocalReauthentication, readLocalAuthState, resolveLocalSessionTimeoutConfig, resolveLocalSingleSessionConfig, writeLocalAuthState, LOCAL_SESSION_ID_KEY } from "@/api/localAuthSessionPolicy";
 import { createLocalStorageAdapter } from "@/api/localStorageAdapter";
 import { createLocalEntityProxy, createLocalEntityReadApi, runLocalEntityReadFunction } from "@/api/localEntityReadApi";
 import { runLocalEntityCreatePipeline } from "@/api/localEntityCreatePipeline";
@@ -2960,11 +2960,12 @@ export const localBase44 = {
       }
     },
     async updateMe(updates = {}) {
-      const user = writeUser(updates);
+      const patch = selectLocalSelfUpdateFields(updates);
+      const user = writeUser(patch);
       try {
-        if (updates.contexto_atual) safeStorage.setItem('contexto_atual', updates.contexto_atual);
-        if (updates.empresa_atual_id) safeStorage.setItem('empresa_atual_id', updates.empresa_atual_id);
-        if (updates.grupo_atual_id) safeStorage.setItem('group_atual_id', updates.grupo_atual_id);
+        if (patch.contexto_atual) safeStorage.setItem('contexto_atual', patch.contexto_atual);
+        if (patch.empresa_atual_id) safeStorage.setItem('empresa_atual_id', patch.empresa_atual_id);
+        if (patch.grupo_atual_id) safeStorage.setItem('group_atual_id', patch.grupo_atual_id);
       } catch (error) { reportLocalClientFailure('Falha ao atualizar contexto do usuario local', error, { user_id: user?.id }); }
       return user;
     },
