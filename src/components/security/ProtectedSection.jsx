@@ -121,8 +121,8 @@ export default function ProtectedSection({
     if (hideInstead) return fallback;
     if (disableInstead) {
       return (
-        <div className="opacity-50 pointer-events-none w-full h-full">
-          {fallback || children}
+        <div aria-disabled="true" className="opacity-50 pointer-events-none w-full h-full">
+          {fallback ?? <span role="status">Sem permissão para esta ação.</span>}
         </div>
       );
     }

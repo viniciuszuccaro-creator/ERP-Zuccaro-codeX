@@ -132,6 +132,10 @@ test('ProtectedSection real revalida HTTP e não reaproveita aprovação entre p
   assert.equal(render().children[0], 'PRIVATE');
   allowed = false;
   assert.equal(render({ hideInstead: true, fallback: 'BLOCKED' }), 'BLOCKED');
+  const disabled = render({ disableInstead: true });
+  assert.equal(disabled.props['aria-disabled'], 'true');
+  assert.equal(disabled.children[0].props.role, 'status');
+  assert.deepEqual(Array.from(disabled.children[0].children), ['Sem permissão para esta ação.']);
   allowed = true;
   render();
   const secondCleanup = effects[0](); assert.equal(calls.length, 2); // HTTP never consumes completed TTL approval.
