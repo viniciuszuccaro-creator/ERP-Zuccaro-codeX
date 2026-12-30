@@ -2,9 +2,8 @@ import React from 'react';
 import { Button } from '@/components/ui/button';
 import { Settings } from 'lucide-react';
 import { useWindow } from '@/components/lib/useWindow';
-import { useQueryClient } from '@tanstack/react-query';
 import { useToast } from '@/components/ui/use-toast';
-import { useContextoVisual } from '@/components/lib/useContextoVisual';
+import useIntegrationConfigSave from './useIntegrationConfigSave';
 import usePermissions from '@/components/lib/usePermissions';
 import ConfiguracaoNFeForm from '@/components/cadastros/ConfiguracaoNFeForm';
 import ConfiguracaoBoletosForm from '@/components/cadastros/ConfiguracaoBoletosForm';
@@ -13,11 +12,9 @@ import ConfiguracaoWhatsAppForm from '@/components/cadastros/ConfiguracaoWhatsAp
 // Component helper para botões de configuração
 export default function IntegrationConfigButtons({ integracao, empresaId, groupId, onAudit }) {
   const { openWindow } = useWindow();
-  const queryClient = useQueryClient();
+  const bindSave = useIntegrationConfigSave();
   const { toast } = useToast();
-  const { filterInContext, createInContext, updateInContext } = useContextoVisual();
   const { hasPermission } = usePermissions();
-  const scopeId = empresaId || groupId || null;
   const scope = empresaId ? { empresa_id: empresaId, group_id: groupId || null } : groupId ? { group_id: groupId } : {};
   const contextoValido = !!groupId;
   const podeExecutar = hasPermission('Sistema', 'Integracoes', 'executar') || hasPermission('Sistema', 'Integrações', 'executar');
@@ -35,19 +32,16 @@ export default function IntegrationConfigButtons({ integracao, empresaId, groupI
       'nfe': { 
         form: ConfiguracaoNFeForm,
         key: 'integracao_nfe',
-        queryKey: 'configs-integracoes',
         title: '⚙️ Configurar NF-e'
       },
       'boleto': { 
         form: ConfiguracaoBoletosForm,
         key: 'integracao_boletos',
-        queryKey: 'configs-integracoes',
         title: '⚙️ Configurar Boletos & PIX'
       },
       'whatsapp': { 
         form: ConfiguracaoWhatsAppForm,
         key: 'integracao_whatsapp',
-        queryKey: 'configs-integracoes',
         title: '⚙️ Configurar WhatsApp Business'
       }
     };
@@ -55,38 +49,10 @@ export default function IntegrationConfigButtons({ integracao, empresaId, groupI
     const cfg = entityMap[integracao.id];
     if (!cfg) return;
 
-    const handleSubmit = async (data) => {
-      try {
-        if (!contextoValido) {
-          toast({ title: 'Contexto invalido', variant: 'destructive' });
-          await onAudit({ acao: 'Bloqueio sem contexto', integracao: integracao.id, sucesso: false });
-          return;
-        }
-        const chave = `integracoes_${scopeId}`;
-        const existentes = await filterInContext('ConfiguracaoSistema', { chave, ...scope }, undefined, 1);
-        const operacao = existentes?.length ? 'editar' : 'criar';
-        const permitido = operacao === 'editar' ? podeEditar : podeCriar;
-        if (!permitido) {
-          toast({ title: 'Acesso negado', description: `Seu perfil não permite ${operacao} esta integração.`, variant: 'destructive' });
-          await onAudit({ acao: 'Bloqueio por permissão', integracao: integracao.id, sucesso: false, operacao });
-          return;
-        }
-        const payload = { chave, categoria: 'Integracoes', ...scope, [cfg.key]: data };
-        if (existentes?.length) {
-          await updateInContext('ConfiguracaoSistema', existentes[0].id, payload);
-        } else {
-          await createInContext('ConfiguracaoSistema', payload);
-        }
-        await onAudit({ acao: 'Configuracao salva', integracao: integracao.id, sucesso: true, operacao });
-        toast({ title: operacao === 'editar' ? 'Integração atualizada!' : 'Integração criada!' });
-        queryClient.invalidateQueries({ queryKey: [cfg.queryKey] });
-        queryClient.invalidateQueries({ queryKey: ['status-integracoes', groupId || null, empresaId || null] });
-      } catch (error) {
-        console.warn('[StatusIntegracoes] Falha ao salvar configuracao:', error);
-        await onAudit({ acao: 'Erro ao salvar configuracao', integracao: integracao.id, sucesso: false });
-        toast({ title: 'Erro ao salvar integração.', variant: 'destructive' });
-      }
-    };
+    const handleSubmit = bindSave({
+      key: cfg.key, expectedGroupId: groupId, expectedEmpresaId: empresaId,
+      onAudit: event => onAudit({ ...event, integracao: integracao.id }),
+    });
 
     openWindow(cfg.form, { 
       windowMode: true,

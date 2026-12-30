@@ -234,8 +234,10 @@ test('integration status enforces scope, RBAC and credential-free results', asyn
   assert.match(buttonsSource, /empresa_id: empresaId, group_id: groupId \|\| null/);
   assert.match(buttonsSource, /data-permission="Sistema\.Integracoes\.executar"/);
   assert.match(buttonsSource, /Sistema\.Integracoes\.criar\|Sistema\.Integracoes\.editar/);
-  assert.match(buttonsSource, /operacao === 'editar' \? podeEditar : podeCriar/);
-  assert.match(buttonsSource, /updateInContext\('ConfiguracaoSistema', existentes\[0\]\.id, payload\)/);
+  const saveSource = await readFile(new URL('../src/components/integracoes/integrationConfigSave.js', import.meta.url), 'utf8');
+  assert.match(buttonsSource, /bindSave\(/);
+  assert.match(saveSource, /operacao === 'editar' \? access\.podeEditar : access\.podeCriar/);
+  assert.match(saveSource, /updateInContext\('ConfiguracaoSistema', existentes\[0\]\.id, payload\)/);
   assert.doesNotMatch(buttonsSource, /\.\.\.existentes\[0\]|description: error\.message/);
   assert.match(statusSource, /summarizeIntegrationStatus/);
   assert.match(statusSource, /setStatusNFe\(null\)[\s\S]*?setStatusBoleto\(null\)[\s\S]*?setStatusWhatsApp\(null\)/);

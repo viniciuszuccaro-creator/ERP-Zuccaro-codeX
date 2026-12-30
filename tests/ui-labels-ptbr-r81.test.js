@@ -12,7 +12,7 @@ describe('Recorte 81 — labels/aria/title pt-BR', () => {
       ['src/components/logistica/RegistroOcorrenciaLogistica.jsx', /Ação Tomada \/ Resolução/],
       ['src/components/cadastros/produto/ProdutoRelationsDamSection.jsx', /Editar relação/],
       ['src/components/ia/IAVendasPreditivas.jsx', /Ação ainda não conectada/],
-      ['src/components/integracoes/IntegrationConfigButtons.jsx', /Integração atualizada!/],
+      ['src/components/integracoes/useIntegrationConfigSave.js', /Integração atualizada!/],
       ['src/components/expedicao/FormularioEntrega.jsx', /Não foi possível registrar a auditoria/],
     ];
     for (const [file, re] of samples) {

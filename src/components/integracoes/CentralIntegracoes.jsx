@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
 import { useUser } from "@/components/lib/UserContext";
 import { useToast } from "@/components/ui/use-toast";
+import useIntegrationConfigSave from "./useIntegrationConfigSave";
 import { useWindow } from "@/components/lib/useWindow";
 import usePermissions from "@/components/lib/usePermissions";
 import ConfiguracaoNFeForm from "@/components/cadastros/ConfiguracaoNFeForm";
@@ -31,6 +32,7 @@ export default function CentralIntegracoes() {
   const { empresaAtual, grupoAtual, filterInContext, createInContext, updateInContext } = useContextoVisual();
   const { user } = useUser();
   const { openWindow } = useWindow();
+  const bindSave = useIntegrationConfigSave();
   const { hasPermission } = usePermissions();
   const [salvandoKey, setSalvandoKey] = React.useState(null);
 
@@ -189,10 +191,19 @@ export default function CentralIntegracoes() {
         descricao: `Abertura de configuracao de integracao: ${integracao.nome}`,
         integracao: integracao.key || integracao.nome,
       });
+      const configKey = integracao.key;
+      const needsSaveHandler = configKey === "integracao_boletos" || configKey === "integracao_whatsapp";
+      const onSubmit = needsSaveHandler ? bindSave({
+        key: configKey, expectedGroupId: grupoAtivoId, expectedEmpresaId: empresaAtual?.id || null,
+        onAudit: ({ acao, sucesso, operacao }) => auditarIntegracao({
+          acao, sucesso, integracao: configKey, descricao: acao, dadosNovos: { operacao },
+        }),
+      }) : undefined;
       openWindow(
         integracao.cmp,
         {
           windowMode: true,
+          ...(needsSaveHandler ? { onSubmit } : {}),
           empresaId: empresaAtual?.id || null,
           groupId: grupoAtivoId || null,
           scope,
