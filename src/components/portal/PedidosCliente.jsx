@@ -1,8 +1,6 @@
 import React, { useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { base44 } from '@/api/base44Client';
 import { usePortalOrders } from './usePortalOrders';
-import { selectPortalScopeRows } from './portalOrdersScope';
+import { usePortalDeliveries } from './usePortalDeliveries';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -26,15 +24,7 @@ export default function PedidosCliente({ cliente }) {
     ? pedidos.find(pedido => pedido.id === selection.id)
     : null;
 
-  const { data: entregas = [] } = useQuery({
-    queryKey: ['portal-entregas-pedidos', scopeKey],
-    enabled: Boolean(scope),
-    queryFn: async () => {
-      if (!scope) return [];
-      const rows = await base44.entities.Entrega.filter(scope, '-data_previsao', 50);
-      return selectPortalScopeRows(rows, scope);
-    },
-  });
+  const { entregas } = usePortalDeliveries(cliente);
 
   const statusColor = {
     'Rascunho': 'bg-gray-100 text-gray-800',
@@ -160,7 +150,7 @@ export default function PedidosCliente({ cliente }) {
                     <Button
                       size="sm"
                       variant="outline"
-                      onClick={() => window.open(`/rastreamento/${entrega.qr_code}`, '_blank')}
+                      onClick={() => window.open(`/rastreamento/${encodeURIComponent(entrega.qr_code)}`, '_blank', 'noopener,noreferrer')}
                       className="flex items-center gap-2"
                     >
                       <MapPin className="w-4 h-4" />

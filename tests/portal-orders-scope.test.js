@@ -52,17 +52,28 @@ test('shared Portal query isolates cache by actor and sends only the linked scop
   assert.deepEqual(filters, Array(2).fill({ cliente_id: 'customer', group_id: 'group', empresa_id: 'company', pode_ver_no_portal: true }));
 });
 
-test('Pedidos view loads deliveries only for the same scoped customer', async () => {
-  const source = fs.readFileSync('src/components/portal/PedidosCliente.jsx', 'utf8');
-  const query = source.match(/queryKey: \['portal-entregas-pedidos', scopeKey\],[\s\S]*?queryFn: (async \(\) => \{[\s\S]*?\n    \}),/)[1];
+test('Pedidos and tracking share the same scoped deliveries query', async () => {
+  const source = fs.readFileSync('src/components/portal/usePortalDeliveries.js', 'utf8')
+    .replace(/^import .*;$/gm, '').replace('export function', 'function');
+  const build = new Function('useQuery', 'base44', 'useUser', 'portalOrdersScope', 'selectPortalScopeRows',
+    source + '\nreturn usePortalDeliveries;');
   const scope = portalOrdersScope(customer, 'actor');
-  const calls = [];
+  const calls = [], keys = [];
   const base44 = { entities: { Entrega: { filter: async (...args) => {
     calls.push(args);
     return [{ ...scope, id: 'matching' }, { ...scope, empresa_id: 'other', id: 'outside' }];
   } } } };
-  const makeQuery = new Function('scope', 'base44', 'selectPortalScopeRows', `return (${query});`);
-  assert.deepEqual(await makeQuery(null, base44, selectPortalScopeRows)(), []);
-  assert.deepEqual((await makeQuery(scope, base44, selectPortalScopeRows)()).map(row => row.id), ['matching']);
-  assert.deepEqual(calls, [[scope, '-data_previsao', 50]]);
+  for (const [user, refreshInterval] of [[null, false], [{ id: 'actor' }, false], [{ id: 'actor' }, 30000]]) {
+    let options;
+    const usePortalDeliveries = build(config => { options = config; return {}; },
+      base44, () => ({ user }), portalOrdersScope, selectPortalScopeRows);
+    usePortalDeliveries(customer, { refreshInterval });
+    assert.equal(options.enabled, Boolean(user));
+    assert.equal(options.refetchInterval, refreshInterval);
+    keys.push(options.queryKey);
+    assert.deepEqual((await options.queryFn()).map(row => row.id), user ? ['matching'] : []);
+  }
+  assert.deepEqual(keys[1], keys[2]);
+  assert.notDeepEqual(keys[0], keys[1]);
+  assert.deepEqual(calls, [[scope, '-data_previsao', 50], [scope, '-data_previsao', 50]]);
 });

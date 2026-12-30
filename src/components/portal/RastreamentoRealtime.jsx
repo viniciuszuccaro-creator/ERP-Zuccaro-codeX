@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
-import { useQuery } from '@tanstack/react-query';
-import { base44 } from '@/api/base44Client';
+import React from 'react';
+import { toast } from 'sonner';
+import { isSafeHttpUrl } from '@/lib/utils';
+import { usePortalDeliveries } from './usePortalDeliveries';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -16,33 +17,14 @@ import { format } from 'date-fns';
  * ✅ Endereço completo
  * ✅ w-full h-full responsivo
  */
-export default function RastreamentoRealtime() {
-  const [currentTime, setCurrentTime] = useState(new Date());
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setCurrentTime(new Date());
-    }, 30000); // Atualiza a cada 30 segundos
-    return () => clearInterval(interval);
-  }, []);
-
-  const { data: entregas = [], refetch } = useQuery({
-    queryKey: ['rastreamento-realtime', currentTime.getTime()],
-    queryFn: async () => {
-      const user = await base44.auth.me();
-      const entregasData = await base44.entities.Entrega.filter(
-        { cliente_nome: user.full_name },
-        '-data_previsao',
-        50
-      );
-      return entregasData.filter(e => 
-        e.status !== 'Entregue' && 
-        e.status !== 'Cancelado' && 
-        e.status !== 'Aguardando Separação'
-      );
-    },
-    refetchInterval: 30000, // Auto-refresh a cada 30s
-  });
+export default function RastreamentoRealtime({ cliente }) {
+  const { scope, query, entregas } = usePortalDeliveries(cliente, { refreshInterval: 30000 });
+  const entregasAtivas = entregas.filter(entrega =>
+    !['Entregue', 'Cancelado', 'Aguardando Separação'].includes(entrega.status)
+  );
+  const ultimaAtualizacao = query.dataUpdatedAt
+    ? new Date(query.dataUpdatedAt).toLocaleTimeString('pt-BR')
+    : 'Ainda não consultado';
 
   const statusInfo = {
     'Em Separação': { color: 'bg-yellow-100 text-yellow-800', icon: Package, progress: 20 },
@@ -51,27 +33,16 @@ export default function RastreamentoRealtime() {
     'Em Trânsito': { color: 'bg-orange-100 text-orange-800', icon: Navigation, progress: 80 },
   };
 
-  useEffect(() => {
-    // Auto-refresh manual trigger
-    const autoRefresh = setInterval(() => {
-      refetch();
-    }, 30000);
-
-    // Inscrição em tempo real nas atualizações de Entrega
-    let unsubscribe = null;
-    try {
-      unsubscribe = base44.entities.Entrega.subscribe(() => {
-        refetch();
-      });
-    } catch (error) {
-      console.error('[RastreamentoRealtime] Falha ao assinar atualizações da entrega', error);
-    }
-
-    return () => {
-      clearInterval(autoRefresh);
-      if (typeof unsubscribe === 'function') unsubscribe();
-    };
-  }, [refetch]);
+  if (!scope) return <p role="status">Rastreamento indisponível para o cliente vinculado.</p>;
+  if (query.isPending) return <p role="status">Carregando entregas…</p>;
+  if (query.isError) return (
+    <div className="space-y-2">
+      <p role="alert">Não foi possível consultar as atualizações da entrega.</p>
+      <Button type="button" variant="outline" disabled={query.isFetching} onClick={() => void query.refetch()}>
+        Tentar novamente
+      </Button>
+    </div>
+  );
 
   return (
     <div className="space-y-6 w-full h-full">
@@ -83,11 +54,12 @@ export default function RastreamentoRealtime() {
               <h2 className="text-2xl font-bold mb-1">Rastreamento em Tempo Real</h2>
               <p className="text-blue-100 text-sm flex items-center gap-2">
                 <Clock className="w-4 h-4" />
-                Última atualização: {currentTime.toLocaleTimeString('pt-BR')}
+                Última atualização: {ultimaAtualizacao}
               </p>
             </div>
             <Button
-              onClick={() => refetch()}
+              onClick={() => void query.refetch()}
+              disabled={query.isFetching}
               variant="secondary"
               size="sm"
               className="bg-white text-blue-600 hover:bg-blue-50"
@@ -100,7 +72,7 @@ export default function RastreamentoRealtime() {
 
       {/* Entregas em Andamento */}
       <div className="grid gap-6 w-full">
-        {entregas.map((entrega) => {
+        {entregasAtivas.map((entrega) => {
           const statusDetail = statusInfo[entrega.status] || { 
             color: 'bg-gray-100 text-gray-800', 
             icon: Truck, 
@@ -197,22 +169,26 @@ export default function RastreamentoRealtime() {
 
                 {/* Botões de Ação */}
                 <div className="flex flex-col sm:flex-row gap-3 pt-4">
-                  {entrega.link_rastreamento && (
+                  {isSafeHttpUrl(entrega.link_rastreamento) && (
                     <Button
                       className="flex-1 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
-                      onClick={() => window.open(entrega.link_rastreamento, '_blank')}
+                      onClick={() => window.open(entrega.link_rastreamento, '_blank', 'noopener,noreferrer')}
                     >
                       <Navigation className="w-4 h-4 mr-2" />
                       Ver no Mapa (GPS)
                     </Button>
                   )}
-                  {entrega.link_publico_rastreamento && (
+                  {isSafeHttpUrl(entrega.link_publico_rastreamento) && (
                     <Button
                       variant="outline"
                       className="flex-1"
-                      onClick={() => {
-                        navigator.clipboard.writeText(entrega.link_publico_rastreamento);
-                        alert('Link de rastreamento copiado!');
+                      onClick={async () => {
+                        try {
+                          await navigator.clipboard.writeText(entrega.link_publico_rastreamento);
+                          toast.success('Link de rastreamento copiado.');
+                        } catch {
+                          toast.error('Não foi possível copiar o link de rastreamento.');
+                        }
                       }}
                     >
                       <MapPin className="w-4 h-4 mr-2" />
@@ -225,7 +201,7 @@ export default function RastreamentoRealtime() {
           );
         })}
 
-        {entregas.length === 0 && (
+        {entregasAtivas.length === 0 && (
           <Card>
             <CardContent className="p-16 text-center">
               <Truck className="w-20 h-20 text-slate-300 mx-auto mb-4" />
