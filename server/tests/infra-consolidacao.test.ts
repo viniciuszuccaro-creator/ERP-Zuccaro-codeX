@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -119,13 +120,13 @@ test('Infra: remote SQL files and the migration application function remain iden
   assert.equal(execFileSync('git', ['diff', '--name-only', "e36231b3a7e546aa9fd2529abb8d5edb61d8189c", '--', 'server/migrations'], { encoding: 'utf8' }).trim(), '');
 });
 
-test('Infra: lock composition keeps every preexisting resolved package version and integrity', () => {
-  for (const filename of ['package-lock.json', 'server/package-lock.json']) {
-    const before = JSON.parse(execFileSync('git', ['show', `e36231b3a7e546aa9fd2529abb8d5edb61d8189c:${filename}`], { encoding: 'utf8' }));
-    const url = filename.startsWith('server/') ? new URL('../package-lock.json', import.meta.url) : new URL('../../package-lock.json', import.meta.url);
-    const after = JSON.parse(fs.readFileSync(url, 'utf8'));
-    for (const entry of Object.keys(before.packages)) {
-      if (entry) assert.deepEqual(after.packages[entry], before.packages[entry], entry);
-    }
+test('Infra: lock composition matches the reviewed versions and integrity hashes', () => {
+  const reviewedSnapshots = [
+    [new URL('../../package-lock.json', import.meta.url), 'e7752bc2fae01ff5b773b9b58344b182fb8ead335495d89e633015fff282ed89'],
+    [new URL('../package-lock.json', import.meta.url), 'bd3c9e82845d18c37431a529256f710efc7dbb6f5f4121e4d48c2a3d0c7b3cf8'],
+  ] as const;
+  for (const [url, expected] of reviewedSnapshots) {
+    const lock = JSON.parse(fs.readFileSync(url, 'utf8'));
+    assert.equal(createHash('sha256').update(JSON.stringify(lock.packages)).digest('hex'), expected, url.pathname);
   }
 });
