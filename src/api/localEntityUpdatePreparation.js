@@ -1,3 +1,4 @@
+import { empresaPertenceAoGrupo } from '../components/lib/contextoMultiempresaPolicy.js';
 import { normalizeEmpresaIds } from '../components/sistema/gestao-usuarios/gestaoUsuarioPolicy.js';
 
 /** @typedef {Record<string, unknown>} LocalRecord */
@@ -75,22 +76,30 @@ export const prepareLocalEntityUpdate = ({
     if (changesAccessType || changesGroupAccess) {
       throw new Error('Altere o tipo de acesso no contexto do grupo.');
     }
-    if (Object.hasOwn(data, 'empresas_vinculadas')) {
-      const activeCompanyId = String(userContext.empresaId || '');
-      if (!activeCompanyId || !Array.isArray(data.empresas_vinculadas)) {
-        throw new Error('Selecione uma empresa válida para editar vínculos de acesso.');
-      }
-      const existingLinks = Array.isArray(before.empresas_vinculadas) ? before.empresas_vinculadas : [];
-      const externalLinks = existingLinks.filter((link) => !normalizeEmpresaIds([link]).includes(activeCompanyId));
-      const existingExternalIds = new Set(normalizeEmpresaIds(externalLinks));
-      const requestedExternalIds = new Set(normalizeEmpresaIds(data.empresas_vinculadas).filter(id => id !== activeCompanyId));
-      if (existingExternalIds.size !== requestedExternalIds.size
-        || [...requestedExternalIds].some(id => !existingExternalIds.has(id))) {
-        throw new Error('Edite apenas os vínculos da empresa ativa.');
-      }
-      const activeLinks = data.empresas_vinculadas.filter((link) => normalizeEmpresaIds([link]).includes(activeCompanyId));
-      data = { ...data, empresas_vinculadas: [...externalLinks, ...activeLinks] };
+  }
+
+  if (userContext && Object.hasOwn(data, 'empresas_vinculadas')) {
+    const groupMode = userContext.contexto === 'grupo';
+    const activeCompanyId = String(userContext.empresaId || '');
+    if (!(groupMode ? userContext.groupId : activeCompanyId) || !Array.isArray(data.empresas_vinculadas)) {
+      throw new Error('Selecione um contexto válido para editar vínculos de acesso.');
     }
+    const editableCompanyIds = new Set(groupMode
+      ? dependencies.getStore(db, 'Empresa')
+        .filter(company => empresaPertenceAoGrupo(company, userContext.groupId))
+        .map(company => String(company.id || ''))
+        .filter(Boolean)
+      : [activeCompanyId]);
+    const isEditable = link => normalizeEmpresaIds([link]).some(id => editableCompanyIds.has(id));
+    const existingLinks = Array.isArray(before.empresas_vinculadas) ? before.empresas_vinculadas : [];
+    const externalLinks = existingLinks.filter(link => !isEditable(link));
+    const existingExternalIds = new Set(normalizeEmpresaIds(externalLinks));
+    const requestedExternalIds = new Set(normalizeEmpresaIds(data.empresas_vinculadas).filter(id => !editableCompanyIds.has(id)));
+    if (existingExternalIds.size !== requestedExternalIds.size
+      || [...requestedExternalIds].some(id => !existingExternalIds.has(id))) {
+      throw new Error(groupMode ? 'Edite apenas os vínculos das empresas do grupo ativo.' : 'Edite apenas os vínculos da empresa ativa.');
+    }
+    data = { ...data, empresas_vinculadas: [...externalLinks, ...data.empresas_vinculadas.filter(isEditable)] };
   }
 
   let payload = dependencies.stampRecordContext(entityName, data);

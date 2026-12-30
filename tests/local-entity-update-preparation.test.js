@@ -162,3 +162,19 @@ test('edição local no escopo de empresa preserva vínculos e metadados externo
   assert.deepEqual(result.payload.empresas_vinculadas, [external]);
   assert.deepEqual(before.empresas_vinculadas, ['e1', external]);
 });
+
+test('edição local no grupo preserva vínculos externos e altera somente empresas cadastradas no grupo', () => {
+  const external = { empresa_id: 'e3', ativo: false };
+  const before = { id: 'user', empresas_vinculadas: ['e1', external] };
+  const deps = createDependencies({
+    getCurrentContext: () => ({ contexto: 'grupo', groupId: 'g1' }),
+    getStore: (_db, entity) => {
+      assert.equal(entity, 'Empresa');
+      return [{ id: 'e1', group_id: 'g1' }, { id: 'e2', grupo_id: 'g1' }, { id: 'e3', group_id: 'g2' }];
+    },
+  });
+  assert.throws(() => run('User', deps, { empresas_vinculadas: ['e2'] }, before), /grupo ativo/);
+  assert.throws(() => run('User', deps, { empresas_vinculadas: ['e2', 'e3', 'desconhecida'] }, before), /grupo ativo/);
+  const updated = run('User', deps, { empresas_vinculadas: ['e2', { empresa_id: 'e3', ativo: true }] }, before);
+  assert.deepEqual(updated.payload.empresas_vinculadas, [external, 'e2']);
+});
