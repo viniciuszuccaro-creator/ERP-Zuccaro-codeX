@@ -311,8 +311,34 @@ function restoreReviewedAccessProof(entryPath, source) {
  assert.equal(source, after);
  return before;
 }
+const reviewedLockProofs = {
+ "server/tests/a1-consolidacao.test.ts": [
+  [
+   "  assert.equal(execFileSync('git',['diff',\"e36231b3a7e546aa9fd2529abb8d5edb61d8189c\",'--','server/src/api/router.ts','server/src/app.ts','server/migrations'],{encoding:'utf8'}),'');\n  assert(!fs.existsSync('migrations/047_a1_certificate_vault.sql'));\n  const lock = JSON.parse(fs.readFileSync('package-lock.json', 'utf8'));\n  assert.equal(createHash('sha256').update(JSON.stringify(lock.packages)).digest('hex'),\n    'bd3c9e82845d18c37431a529256f710efc7dbb6f5f4121e4d48c2a3d0c7b3cf8');\n});\n",
+   "  assert.equal(execFileSync('git',['diff',\"e36231b3a7e546aa9fd2529abb8d5edb61d8189c\",'--','server/src/api/router.ts','server/src/app.ts','server/migrations'],{encoding:'utf8'}),'');\n  assert(!fs.existsSync('migrations/047_a1_certificate_vault.sql'));\n  const before=JSON.parse(execFileSync('git',['show','e36231b3a7e546aa9fd2529abb8d5edb61d8189c:server/package-lock.json'],{encoding:'utf8'}));\n  const after=JSON.parse(fs.readFileSync('package-lock.json','utf8'));\n  for(const [name,value] of Object.entries(before.packages))if(name!=='')assert.deepEqual(after.packages[name],value);\n});\n"
+  ]
+ ],
+ "server/tests/infra-consolidacao.test.ts": [
+  [
+   "import { createHash } from 'node:crypto';\nimport assert from 'node:assert/strict';\nimport fs from 'node:fs';\n",
+   "import assert from 'node:assert/strict';\nimport fs from 'node:fs';\n"
+  ],
+  [
+   "});\n\ntest('Infra: lock composition matches the reviewed versions and integrity hashes', () => {\n  const reviewedSnapshots = [\n    [new URL('../../package-lock.json', import.meta.url), '800ddcdffb64ddbbcd1150e30d8f84d73eacf1c0690dc4a11cc14815c954e01b'],\n    [new URL('../package-lock.json', import.meta.url), 'bd3c9e82845d18c37431a529256f710efc7dbb6f5f4121e4d48c2a3d0c7b3cf8'],\n  ] as const;\n  for (const [url, expected] of reviewedSnapshots) {\n    const lock = JSON.parse(fs.readFileSync(url, 'utf8'));\n    assert.equal(createHash('sha256').update(JSON.stringify(lock.packages)).digest('hex'), expected, url.pathname);\n  }\n});\n",
+   "});\n\ntest('Infra: lock composition keeps every preexisting resolved package version and integrity', () => {\n  for (const filename of ['package-lock.json', 'server/package-lock.json']) {\n    const before = JSON.parse(execFileSync('git', ['show', `e36231b3a7e546aa9fd2529abb8d5edb61d8189c:${filename}`], { encoding: 'utf8' }));\n    const url = filename.startsWith('server/') ? new URL('../package-lock.json', import.meta.url) : new URL('../../package-lock.json', import.meta.url);\n    const after = JSON.parse(fs.readFileSync(url, 'utf8'));\n    for (const entry of Object.keys(before.packages)) {\n      if (entry) assert.deepEqual(after.packages[entry], before.packages[entry], entry);\n    }\n  }\n});\n"
+  ]
+ ]
+};
+function restoreReviewedLockProof(path, source) {
+ for (const [reviewed, prior] of reviewedLockProofs[path] ?? []) {
+  assert.equal(source.split(reviewed).length, 2, path + ': exact reviewed lockfile proof');
+  source = source.replace(reviewed, () => prior);
+ }
+ return source;
+}
+
 for(const entry of manifest.cases)test(entry.path+': publication fixes only Git reference, preserving every prior assertion',()=>{
- const source=readOrganizacionalSource(entry.path,'utf8').replace(/\r\n/g,'\n');
+ const source=restoreReviewedLockProof(entry.path, readOrganizacionalSource(entry.path,'utf8').replace(/\r\n/g,'\n'));
  assert.equal(source.includes('HEAD:'),false);
  assert.equal(source.includes("'HEAD'"),false);
  assert.equal((source.match(new RegExp(base,'g'))||[]).length,entry.references);

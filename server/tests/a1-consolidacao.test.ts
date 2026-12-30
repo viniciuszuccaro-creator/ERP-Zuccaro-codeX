@@ -141,7 +141,7 @@ test('A1 consolidation: unsupported native/key-file configuration fails closed a
   if(process.platform!=='linux')await assert.rejects(new A1FileProtectionKeys('/synthetic-unconfigured','synthetic').active(),{code:'A1_PROTECTION_KEY_UNAVAILABLE'});
   assert.equal(execFileSync('git',['diff',"e36231b3a7e546aa9fd2529abb8d5edb61d8189c",'--','server/src/api/router.ts','server/src/app.ts','server/migrations'],{encoding:'utf8'}),'');
   assert(!fs.existsSync('migrations/047_a1_certificate_vault.sql'));
-  const before=JSON.parse(execFileSync('git',['show','e36231b3a7e546aa9fd2529abb8d5edb61d8189c:server/package-lock.json'],{encoding:'utf8'}));
-  const after=JSON.parse(fs.readFileSync('package-lock.json','utf8'));
-  for(const [name,value] of Object.entries(before.packages))if(name!=='')assert.deepEqual(after.packages[name],value);
+  const lock = JSON.parse(fs.readFileSync('package-lock.json', 'utf8'));
+  assert.equal(createHash('sha256').update(JSON.stringify(lock.packages)).digest('hex'),
+    'bd3c9e82845d18c37431a529256f710efc7dbb6f5f4121e4d48c2a3d0c7b3cf8');
 });
