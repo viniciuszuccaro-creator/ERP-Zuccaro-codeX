@@ -932,6 +932,20 @@ export function organizacionalSourceForPath(file, source) {
  if(typeof source!=='string') return source;
  const name=decodeURIComponent(String(file)).replaceAll('\\','/');
  const key=Object.keys(entries).find(k=>name===k||name.endsWith('/'+k));
+ const legacyFields = {
+  'src/components/rh/ColaboradorForm.jsx': "'Pessoas', 'Colaborador', 'codigo_vendedor_legado'",
+  'src/components/cadastros/TabelaPrecoForm.jsx': "'Produtos', 'TabelaPreco', 'codigo_tabela_legado'",
+  'src/components/cadastros/TabelaPrecoFormCompleto.jsx': "'Produtos', 'TabelaPreco', 'codigo_tabela_legado'",
+ };
+ const legacyPath = Object.keys(legacyFields).find(path => name === path || name.endsWith('/' + path));
+ if (legacyPath) {
+  const expression = `hasFieldPermission('Cadastros', ${legacyFields[legacyPath]}, 'editar');`;
+  const reviewed = `const podeEditarCodigoLegado = ${expression}`;
+  if (source.includes(reviewed)) {
+   assert.equal(source.split(reviewed).length, 2);
+   source = source.replace(reviewed, `const podeEditarCodigoLegado = isAdmin() || ${expression}`);
+  }
+ }
  if (key === 'server/src/repositories/postgresClienteRepository.ts') source = clienteEmpresaPatchRemainder(source);
  return key?organizacionalRemainder(key,source):source;
 }

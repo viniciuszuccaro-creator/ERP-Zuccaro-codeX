@@ -15,32 +15,34 @@ import usePermissions from "@/components/lib/usePermissions";
  */
 
 /** @type {React.ForwardRefExoticComponent<SwitchProps & React.RefAttributes<HTMLButtonElement>>} */
-const Switch = React.forwardRef(({ className, checked, onCheckedChange, disabled, ...props }, ref) => {
-  const handleClick = () => {
-    if (!disabled && onCheckedChange) {
-      onCheckedChange(!checked);
-    }
+const Switch = React.forwardRef(({ className, checked, onCheckedChange, onClick, disabled, ...props }, ref) => {
+  const isChecked = Boolean(checked);
+  /** @type {React.MouseEventHandler<HTMLButtonElement>} */
+  const handleClick = (event) => {
+    if (disabled) return;
+    onClick?.(event);
+    if (!event.defaultPrevented) onCheckedChange?.(!isChecked);
   };
 
   return (
     <button
+      {...props}
       type="button"
       role="switch"
-      aria-checked={checked}
+      aria-checked={isChecked}
       disabled={disabled}
       onClick={handleClick}
       ref={ref}
       className={cn(
         "peer inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400 focus-visible:ring-offset-2 focus-visible:ring-offset-white disabled:cursor-not-allowed disabled:opacity-50",
-        checked ? "bg-blue-600" : "bg-slate-200",
+        isChecked ? "bg-blue-600" : "bg-slate-200",
         className
       )}
-      {...props}
     >
       <span
         className={cn(
           "pointer-events-none block h-5 w-5 rounded-full bg-white shadow-lg ring-0 transition-transform",
-          checked ? "translate-x-5" : "translate-x-0"
+          isChecked ? "translate-x-5" : "translate-x-0"
         )}
       />
     </button>
@@ -51,7 +53,7 @@ Switch.displayName = "Switch"
 
 /** @type {React.ForwardRefExoticComponent<SwitchProps & React.RefAttributes<HTMLButtonElement>>} */
 const AuditedSwitch = React.forwardRef(({ onCheckedChange, ...props }, ref) => {
-  const { hasPermissionKey } = usePermissions();
+  const { hasPermissionKey, isLoading } = usePermissions();
   const actionName = props?.['data-action'] || 'Switch.onCheckedChange';
   const toastSuccess = props?.['data-toast-success'] === true || props?.['data-toast-success'] === 'true';
   const audited = typeof onCheckedChange === 'function'
@@ -64,14 +66,15 @@ const AuditedSwitch = React.forwardRef(({ onCheckedChange, ...props }, ref) => {
   if ('data-toast-success' in cleanProps) delete cleanProps['data-toast-success'];
 
   if (perm) {
-    const allowed = hasPermissionKey(perm);
+    const allowed = !isLoading && hasPermissionKey(perm);
     if (!allowed) {
       return (
         <span
           className="inline-flex h-6 min-w-11 items-center justify-center rounded-full border border-dashed px-2 text-[10px] text-slate-400 select-none"
           aria-disabled="true"
+          aria-busy={isLoading || undefined}
         >
-          Bloq.
+          {isLoading ? "Verificando acesso…" : "Bloq."}
         </span>
       );
     }

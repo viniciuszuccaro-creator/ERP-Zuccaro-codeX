@@ -216,3 +216,11 @@ test('duas sessões com tokens diferentes de comprimento idêntico invalidam o c
   const queryKeyB = ['cliente-central-360', GROUP_A, EMPRESA_A, ACTOR_A, CLIENTE, keyB];
   assert.notDeepEqual(queryKeyA, queryKeyB);
 });
+
+test('Cadastros e Pedidos usam a chave de cache compartilhada sem incluir a credencial', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const cadastro = await readFile(new URL('../src/components/cadastros/CadastroEntitySelect.jsx', import.meta.url), 'utf8');
+  const pedidos = await readFile(new URL('../src/components/comercial/PedidoCanonicoPanel.jsx', import.meta.url), 'utf8');
+  assert.match(cadastro, /const sessionKey = hasBearerToken \? central360SessionKey\(session.token\)/);
+  assert.match(pedidos, /queryKey:\['pedidos-http',groupId,empresaId,actorId,sessionCacheKey,/);
+});

@@ -38,7 +38,7 @@ for(const [file,hash] of [
   [tags,'8f84f0cbf472b810e769dc3ec1cf7d4a50f3591016f8ed6703ccb561441e6b46'],
   [queue,'4273dc5de415d4f5ca704329853b051da2b6b4cebd86708f495c0f36f99e2e6a'],
   // Hash atualizado: ProtectedSection CRM/Atendimento no export default (recuperação menu).
-  [chat,'b7ba9be65de5705690bd8e6a7d9ef2b79a6a6d159dc8b840c8aa89bb66532c50'],
+  [chat,'4be5420edf8126c8e1f6f7ae75e0cd01baf21b11406bca205f11d3f25240a84a'],
 ])test(`${file}: full executable runtime unchanged by annotations`,()=>{
   let source = fs.readFileSync(file, 'utf8');
   if (reviewedPresentation[file]) {

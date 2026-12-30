@@ -1,4 +1,5 @@
-import React from "react";
+import React, { useLayoutEffect, useState } from "react";
+import { subscribeErpHttpContext } from "@/api/erpHttpSession";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -13,24 +14,46 @@ import {
   CheckCircle,
   FileText
 } from "lucide-react";
+import usePermissions from "@/components/lib/usePermissions";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
 
 export default function HistoricoAlteracoesPerfil({ perfilId }) {
-  const { contexto, empresaAtual, grupoAtual, filterInContext } = useContextoVisual();
-  const scopeId = empresaAtual?.id || grupoAtual?.id || 'sem-contexto';
-  const contextoValido = scopeId !== 'sem-contexto';
+  const { contextoCanonico, contextoValido, isLoading: carregandoContexto, filterInContext } = useContextoVisual();
+  const { user, hasPermission, isLoading: carregandoPermissoes } = usePermissions();
+  const { groupId, empresaId, scopeType } = contextoCanonico;
+  const [sessionRevision, setSessionRevision] = useState(0);
+  useLayoutEffect(() => subscribeErpHttpContext(() => {
+    setSessionRevision(revision => revision + 1);
+  }), []);
+  const canRead = Boolean(perfilId && contextoValido && user?.id && !carregandoContexto && !carregandoPermissoes
+    && hasPermission('Sistema', ['Controle de Acesso'], 'visualizar'));
 
-  const { data: historico = [] } = useQuery({
-    queryKey: ['auditoria-perfil', perfilId, scopeId, contexto],
+  const { data = [], isPending, isError } = useQuery({
+    queryKey: ['auditoria-perfil', perfilId, user?.id, groupId, empresaId, scopeType, sessionRevision],
     queryFn: async () => {
-      const logs = await filterInContext('AuditLog', {}, '-created_date', 200);
-      return logs.filter((log) => (
-        (log.entity_type === 'PerfilAcesso' || log.entidade === 'PerfilAcesso' || log.entity_name === 'PerfilAcesso') &&
-        (log.entity_id === perfilId || log.entidade_id === perfilId || log.registro_id === perfilId)
-      )).slice(0, 50);
+      const entityFields = ['entity_type', 'entidade', 'entity_name'];
+      const profileFields = ['entity_id', 'entidade_id', 'registro_id'];
+      const criteria = {
+        $and: [
+          { $or: entityFields.map((field) => ({ [field]: 'PerfilAcesso' })) },
+          { $or: profileFields.map((field) => ({ [field]: perfilId })) },
+        ],
+      };
+      const logs = await filterInContext('AuditLog', criteria, '-created_date', 50);
+      return (Array.isArray(logs) ? logs : []).filter((log) => (
+        entityFields.some((field) => log[field] === 'PerfilAcesso') &&
+        profileFields.some((field) => log[field] === perfilId)
+      ));
     },
-    enabled: !!perfilId && contextoValido
+    enabled: canRead
   });
+  const historico = canRead && !isError ? data : [];
+  const mensagem = carregandoContexto || carregandoPermissoes || (canRead && isPending)
+    ? 'Carregando histórico…'
+    : !canRead ? 'Histórico indisponível para o contexto ou perfil atual.'
+      : isError ? 'Falha ao carregar o histórico de alterações.'
+        : 'Nenhuma alteração registrada';
+
 
   const normalizarAcao = (log) => String(log?.acao || log?.action || "").toLowerCase();
   const getDataLog = (log) => log?.data_hora || log?.created_date || log?.updated_date;
@@ -114,7 +137,7 @@ export default function HistoricoAlteracoesPerfil({ perfilId }) {
           ) : (
             <div className="text-center py-12 text-slate-500">
               <History className="w-12 h-12 mx-auto mb-3 opacity-30" />
-              <p role="status" aria-live="polite">Nenhuma alteração registrada</p>
+              <p role="status" aria-live="polite">{mensagem}</p>
             </div>
           )}
         </ScrollArea>

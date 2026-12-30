@@ -18,7 +18,7 @@ function load(file,dependencies={},globals={}){
   new Function('require','exports',...Object.keys(globals),output)(require,exports,...Object.values(globals));return exports;
 }
 const hook='src/components/lib/usePersistedSort.jsx',sorted='src/components/lib/useEntityListSorted.jsx',pdf='src/components/lib/exportacaoPDF.jsx',zindex='src/components/lib/ZIndexFix.jsx';
-for(const [file,expected] of [[hook,'8cdee81ea900723e78241d1725120518b6d6a59adeee82ae1d5f3c9029359377'],[sorted,'48fbbcf1c06a1508b0e141bc39fb601b08d63ef34cf429cc12085b5dbc9523c3'],[pdf,'eca2d8924425b9cd50f162c2205d56e6bdae1849a076c4181f2faf9ad5a04a61']])test(`${file}: full executable runtime unchanged outside counted window fixes`,()=>assert.equal(hash(consumerWindowRemainder(file,consumerWindowPresentationRemainder(file,read(file)))),expected));
+for(const [file,expected] of [[hook,'8cdee81ea900723e78241d1725120518b6d6a59adeee82ae1d5f3c9029359377'],[pdf,'eca2d8924425b9cd50f162c2205d56e6bdae1849a076c4181f2faf9ad5a04a61']])test(`${file}: full executable runtime unchanged outside counted window fixes`,()=>assert.equal(hash(consumerWindowRemainder(file,consumerWindowPresentationRemainder(file,read(file)))),expected));
 for(const [file,expected] of [['src/components/compras/OrdensCompraTab.jsx','e647200f64d6e115f479bbed8740244962417e1301f88f7798537975e2904ed3'],['src/components/NotificationCenter.jsx','f0a23db24bb902d98734b707e5c2e7b0116d5c99cace77c2ed63758adf5b8773'],['src/components/portal/AprovacaoComAssinatura.jsx','08aa1572312cd2600e8340e6b5e83f9dacc51981d3e7475ebcad44f50967da0c'],['src/components/portal/SolicitarOrcamento.jsx','eec59444919fdb494bd777efc6d59c1e2ae95729c6e5c555db8e1b16bddce2d1'],['src/components/rh/PontoEletronicoBiometrico.jsx','b5971442075bd17af52ae391afd92f9be1a10ac00713e036cf28a04c08a19c65']])test(`${file}: only exact key/count v5 filter migration changes runtime`,()=>assert.equal(hash(filterRemainder(file,read(file))),expected));
 test('migration remainder refuses unknown keys, added filter properties and missing calls',()=>{
   const file='src/components/portal/SolicitarOrcamento.jsx',source=read(file);
@@ -72,13 +72,65 @@ test('sort hook retains defaults, old/new storage aliases, functional setters an
   const effects=[],warnings=[],mod=load(hook,{react:{useState:value=>[value,()=>{}],useEffect:fn=>effects.push(fn)}},{localStorage:{getItem:()=>{throw new Error('synthetic read failure');},setItem:()=>{throw new Error('synthetic write failure');}},console:{warn:message=>warnings.push(message)}});
   mod.default('Synthetic');for(const fn of effects)fn();assert.equal(warnings.length,2);
 });
-test('list criteria annotation preserves context merging, explicit OR and disabled missing scope',()=>{
-  for(const [criteria,scope,expectedEnabled] of [[{}, {empresa_id:'synthetic-a'},true],[{$or:[{empresa_id:'synthetic-a'},{group_id:'synthetic-group'}]},{empresa_id:'synthetic-other'},true],[{}, {},false]]){
-    let captured,invocations=0;
-    const mod=load(sorted,{'@tanstack/react-query':{useQuery:options=>{captured=options;return options;}},react:{useEffect:()=>{},useRef:value=>({current:value})},'@/api/base44Client':{base44:{functions:{invoke:()=>{invocations++;}}}},'@/components/lib/useContextoVisual':{useContextoVisual:()=>({getFiltroContexto:()=>scope,grupoAtual:{id:'synthetic-group'},empresaAtual:{id:'synthetic-a'}})},'@/components/lib/useIndexedDBCache':{idbGet:async()=>undefined,idbSet:async()=>{}}},{window:undefined,localStorage:{getItem:()=>null}});
-    mod.default('SyntheticEntity',criteria);assert.equal(captured.enabled,expectedEnabled);assert.equal(invocations,0);
-    const filter=JSON.parse(captured.queryKey[2]);if(criteria.$or)assert.deepEqual(filter,criteria);else assert.deepEqual(filter,scope);
-  }
+test('sorted lists isolate cache by company, actor and HTTP session with identical filters', async () => {
+  let captured;
+  let requests = 0;
+  let finishRequest;
+  let company = 'empresa-a';
+  let session = { token: 'session-a', actorId: 'actor-a', groupId: 'grupo', empresaId: company };
+  const mod = load(sorted, {
+    '@tanstack/react-query': { useQuery: options => { captured = options; } },
+    '@/api/base44Client': {
+      isHttpBackendMode: true,
+      base44: { functions: { invoke: () => {
+        requests++;
+        return new Promise(resolve => { finishRequest = resolve; });
+      } } },
+    },
+    '@/api/erpHttpSession': { readErpHttpSession: () => session },
+    '@/api/httpApiClient': { central360SessionKey: token => `key-${token}` },
+    '@/components/lib/UserContext': { useUser: () => ({}) },
+    '@/components/lib/useContextoVisual': { useContextoVisual: () => ({
+      getFiltroContexto: () => ({ empresa_id: company }),
+      grupoAtual: { id: 'grupo' },
+      empresaAtual: { id: company },
+    }) },
+  }, { window: undefined, localStorage: { getItem: () => null } });
+
+  const criteria = { $or: [{ group_id: 'grupo' }] };
+  mod.default('SyntheticEntity', criteria);
+  const first = captured;
+  assert.equal(first.enabled, true);
+  assert.deepEqual(JSON.parse(first.queryKey[2]), criteria);
+  assert.equal(first.placeholderData, undefined);
+
+  company = 'empresa-b';
+  mod.default('SyntheticEntity', criteria);
+  assert.equal(captured.enabled, false);
+  session = { ...session, empresaId: company };
+  mod.default('SyntheticEntity', criteria);
+  assert.equal(captured.enabled, true);
+  assert.notDeepEqual(captured.queryKey, first.queryKey);
+  const companyKey = captured.queryKey;
+
+  session = { ...session, actorId: 'actor-b' };
+  mod.default('SyntheticEntity', criteria);
+  assert.notDeepEqual(captured.queryKey, companyKey);
+  const actorKey = captured.queryKey;
+
+  session = { ...session, token: 'session-b' };
+  mod.default('SyntheticEntity', criteria);
+  assert.notDeepEqual(captured.queryKey, actorKey);
+  await assert.rejects(first.queryFn({ signal: new AbortController().signal }), /CONTEXT_CHANGED/);
+  assert.equal(requests, 0);
+  const pending = captured.queryFn({ signal: new AbortController().signal });
+  assert.equal(requests, 1);
+  session = { ...session, token: 'session-c' };
+  finishRequest({ data: [{ id: 'stale-row' }] });
+  await assert.rejects(pending, /CONTEXT_CHANGED/);
+  assert.equal(captured.retry(0, new Error('CONTEXT_CHANGED')), false);
+  assert.equal(captured.retry(0, { response: { status: 403 } }), false);
+  assert.equal(captured.retry(0, { status: 503 }), true);
 });
 test('PDF option contract keeps escaping and blocked-popup behavior without printing or real documents',()=>{
   let html='',popup=null;

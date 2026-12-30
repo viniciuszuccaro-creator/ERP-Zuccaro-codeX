@@ -11,14 +11,15 @@ import usePermissions from "@/components/lib/usePermissions";
 export default function HerancaOverridesPanel() {
   const { empresaAtual, grupoAtual, contexto, filterInContext, createInContext, updateInContext, deleteInContext } = useContextoVisual();
   const { user } = useUser();
-  const { isAdmin, hasPermission } = usePermissions();
+  const { hasPermission, isLoading: carregandoPermissoes } = usePermissions();
   const queryClient = useQueryClient();
   const scope = React.useMemo(() => ({
     group_id: grupoAtual?.id || null,
     empresa_id: contexto === 'grupo' ? null : (empresaAtual?.id || null)
   }), [empresaAtual?.id, grupoAtual?.id, contexto]);
   const contextoValidoParaOverride = !!scope.group_id && !!scope.empresa_id;
-  const podeEditarOverrides = isAdmin() || hasPermission("Sistema", "Configurações", "editar") || hasPermission("Sistema", "Configuracoes", "editar");
+  const podeConsultar = !carregandoPermissoes && Boolean(user?.id) && hasPermission("Sistema", "Configurações", "visualizar");
+  const podeEditarOverrides = podeConsultar && hasPermission("Sistema", "Configurações", "editar");
 
   const registrarAuditoria = React.useCallback(async ({ acao, chave, registroId, dadosNovos, dadosAntigos }) => {
     try {
@@ -42,14 +43,14 @@ export default function HerancaOverridesPanel() {
   }, [createInContext, scope.empresa_id, scope.group_id, user?.email, user?.full_name, user?.id]);
 
   const { data: cfgGrupo = [] } = useQuery({
-    queryKey: ['cfg-sistema-grupo', scope.group_id],
-    enabled: !!scope.group_id,
+    queryKey: ['cfg-sistema-grupo', scope.group_id, user?.id, contexto],
+    enabled: podeConsultar && Boolean(scope.group_id),
     queryFn: async () => filterInContext('ConfiguracaoSistema', { group_id: scope.group_id, empresa_id: null }, '-updated_date', 200)
   });
 
   const { data: cfgEmpresa = [] } = useQuery({
-    queryKey: ['cfg-sistema-empresa', scope.empresa_id],
-    enabled: contextoValidoParaOverride,
+    queryKey: ['cfg-sistema-empresa', scope.empresa_id, user?.id, contexto],
+    enabled: podeConsultar && contextoValidoParaOverride,
     queryFn: async () => filterInContext('ConfiguracaoSistema', { empresa_id: scope.empresa_id }, '-updated_date', 200)
   });
 
@@ -94,7 +95,7 @@ export default function HerancaOverridesPanel() {
       return created.id;
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['cfg-sistema-empresa', scope.empresa_id] });
+      queryClient.invalidateQueries({ queryKey: ['cfg-sistema-empresa', scope.empresa_id, user?.id, contexto] });
       queryClient.invalidateQueries({ queryKey: ['audit-config'] });
       toast.success('Override salvo para a empresa selecionada.');
     },
@@ -124,7 +125,7 @@ export default function HerancaOverridesPanel() {
       });
     },
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['cfg-sistema-empresa', scope.empresa_id] });
+      queryClient.invalidateQueries({ queryKey: ['cfg-sistema-empresa', scope.empresa_id, user?.id, contexto] });
       queryClient.invalidateQueries({ queryKey: ['audit-config'] });
       toast.success('Override removido da empresa selecionada.');
     },
@@ -152,6 +153,9 @@ export default function HerancaOverridesPanel() {
       </div>
     );
   };
+
+  if (carregandoPermissoes) return <p role="status">Verificando permissões…</p>;
+  if (!podeConsultar) return <p role="status">Seu perfil não pode consultar estas configurações.</p>;
 
   return (
     <div className="space-y-4">

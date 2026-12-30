@@ -3,12 +3,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import http from 'node:http';
-import { execFile } from 'node:child_process';
-import { promisify } from 'node:util';
 import esbuild from 'esbuild';
+import { renderChromeDom } from './helpers/adminChrome.js';
 
-const execFileAsync = promisify(execFile);
 const ROOT = process.cwd();
 
 test('sistema/backup e sistema/monitoramento renderizam em Chrome real', async () => {
@@ -76,41 +73,15 @@ test('sistema/backup e sistema/monitoramento renderizam em Chrome real', async (
     },
   });
 
-  const jsCode = fs.readFileSync(outJs, 'utf8');
-  const server = http.createServer((req, res) => {
-    if (req.url === '/bundle.js') {
-      res.writeHead(200, { 'Content-Type': 'application/javascript' });
-      res.end(jsCode);
-      return;
-    }
-    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-    res.end('<!doctype html><html><body><div id="root"></div><script type="module" src="/bundle.js"></script></body></html>');
+  const dom = await renderChromeDom({
+    bundle: fs.readFileSync(outJs, 'utf8'),
+    readyText: 'Detectar Anomalias com IA',
+    tmpDir,
   });
-
-  const chromeBin = process.env.CHROME_BIN
-    || ['/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser', 'C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe'].find((p) => fs.existsSync(p))
-    || 'google-chrome';
-
-  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-  const { port } = server.address();
-  try {
-    const { stdout } = await execFileAsync(chromeBin, [
-      '--headless',
-      '--no-sandbox',
-      '--disable-gpu',
-      '--virtual-time-budget=3000',
-      '--dump-dom',
-      `http://127.0.0.1:${port}/`,
-    ]);
-    assert.match(stdout, /Backup Automático/);
-    assert.match(stdout, /Provedor de Armazenamento/);
-    assert.match(stdout, /Segurança e Criptografia/);
-    assert.match(stdout, /Limites de Performance/);
-    assert.match(stdout, /Configuração de Alertas/);
-    assert.match(stdout, /Detectar Anomalias com IA/);
-  } finally {
-    server.closeAllConnections?.();
-    server.close();
-    fs.rmSync(tmpDir, { recursive: true, force: true });
-  }
+  assert.match(dom, /Backup Automático/);
+  assert.match(dom, /Provedor de Armazenamento/);
+  assert.match(dom, /Segurança e Criptografia/);
+  assert.match(dom, /Limites de Performance/);
+  assert.match(dom, /Configuração de Alertas/);
+  assert.match(dom, /Detectar Anomalias com IA/);
 });

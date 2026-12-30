@@ -1,14 +1,11 @@
 import assert from 'node:assert/strict';
-import { execFile } from 'node:child_process';
-import http from 'node:http';
 import { tmpdir } from 'node:os';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import test from 'node:test';
-import { promisify } from 'node:util';
 import esbuild from 'esbuild';
+import { renderChromeDom } from './helpers/adminChrome.js';
 
-const execFileAsync = promisify(execFile);
 const ROOT = process.cwd();
 
 async function renderInChrome(entrySource) {
@@ -31,36 +28,12 @@ async function renderInChrome(entrySource) {
     },
   });
 
-  const bundle = await fs.readFile(outPath, 'utf8');
-  const html = '<!doctype html><html><head><meta charset="utf-8"/></head><body><div id="root"></div><script src="/bundle.js"></script></body></html>';
-
-  const server = http.createServer((req, res) => {
-    if (req.url === '/bundle.js') {
-      res.writeHead(200, { 'content-type': 'application/javascript; charset=utf-8' });
-      res.end(bundle);
-      return;
-    }
-    res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
-    res.end(html);
+  return renderChromeDom({
+    bundle: await fs.readFile(outPath, 'utf8'),
+    readySelector: '#estoque-previsao-fixture',
+    readyText: 'Construtora Alfa',
+    tmpDir,
   });
-  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-  const { port } = server.address();
-
-  try {
-    const { stdout } = await execFileAsync(process.env.CHROME_BIN || '/usr/bin/google-chrome', [
-      '--headless',
-      `--user-data-dir=${path.join(tmpDir, 'chrome-profile')}`,
-      '--disable-gpu',
-      '--no-sandbox',
-      '--virtual-time-budget=3000',
-      '--dump-dom',
-      `http://127.0.0.1:${port}/`,
-    ], { timeout: 30000 });
-    return stdout;
-  } finally {
-    server.close();
-    await fs.rm(tmpDir, { recursive: true, force: true });
-  }
 }
 
 test('dashboard widgets (IAInsights, MetasProgress, MultiempresaStatus, ERPHealthBanner, PedidosResumoPanel) renderizam no Chrome', async () => {

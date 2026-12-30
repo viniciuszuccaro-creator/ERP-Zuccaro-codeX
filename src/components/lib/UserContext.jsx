@@ -111,6 +111,7 @@ export function UserProvider({ children }) {
     } catch (err) {
       if (version === loadVersion.current) {
         console.error("Erro ao atualizar usuário:", err);
+        if (isHttpBackendMode) setUser(null);
         setError(err);
       }
       throw err;

@@ -4,7 +4,7 @@
  * - Todos os toggles usam ToggleConfigGlobal (persistência garantida)
  * - Adicionado: propagação por módulo individual, gestão avançada, compras
  */
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import {
   Settings, Shield, Bell, Globe, Zap, Package,
@@ -64,8 +64,8 @@ export default function ParametrosGeraisPanel() {
   const eId = empresaAtual?.id;
   const gId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
   const queryKey = ['toggle-parametros', contexto || 'empresa', eId ?? 'sem', gId ?? 'sem', user?.id ?? 'anon'];
-  const { saving, handleToggle, getToggleValue, syncWithQueryData } = useToggleConfig(eId, gId, queryKey);
-  const { data: configs = [], isFetching } = useQuery({
+  const { saving, handleToggle, getToggleValue } = useToggleConfig(eId, gId, queryKey);
+  const { data: configs = [], isFetching, isSuccess, isError } = useQuery({
     queryKey,
     queryFn: () => loadScopedConfiguracaoSistema({ empresaId: eId, grupoId: gId, limit: 200, includeGlobal: true }),
     enabled: Boolean(eId || gId),
@@ -73,18 +73,16 @@ export default function ParametrosGeraisPanel() {
     refetchOnMount: true,
     retry: 3,
     retryDelay: (attempt) => Math.min(1000 * 2 ** attempt, 8000),
-    placeholderData: (prev) => prev,
+    placeholderData: undefined,
+    gcTime: 0,
   });
 
-  useEffect(() => {
-    if (configs && configs.length) syncWithQueryData(configs);
-  }, [configs, syncWithQueryData]);
-
   const podeEditar = !permissionsLoading && (canEdit("Administracao", "Configuracoes") || canEdit("Sistema", null));
-  const toggleProps = { saving, isFetching, onToggle: handleToggle, getToggleValue, configs, disabled: !podeEditar };
+  const toggleProps = { saving, isFetching, onToggle: handleToggle, getToggleValue, configs: isSuccess ? configs : [], disabled: !podeEditar || !isSuccess };
 
   return (
     <div className="w-full h-full overflow-auto">
+      {isError && <p role="alert">Não foi possível consultar os parâmetros gerais.</p>}
       <div className="flex items-center gap-2 mb-4 px-1">
         <Settings className="w-5 h-5 text-slate-600" />
         <h2 className="text-lg font-bold text-slate-900">Configurações Globais do Sistema</h2>

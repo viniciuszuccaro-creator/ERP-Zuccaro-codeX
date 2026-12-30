@@ -10,7 +10,7 @@ import {QueryClient} from '@tanstack/react-query';
 const hashes={
   'src/components/chatbot/ChatbotWidget.jsx':'799369856b23b2243ffc25888ff5595b34ee4f90d129b8a1803cacd710bc44e7',
   'src/components/chatbot/ChatbotWidgetAvancado.jsx':'9db0674af24a161ea3dc9f3a5178ab6f7a917e54b03440b0889a9065fdd56dd5',
-  'src/pages/HubAtendimento.jsx':'11c82013421eb5d0066d75f06159e620780b557a03b5d3f02a7cddbc2d9e3ef3',
+  'src/pages/HubAtendimento.jsx':'dfa1b9181626e7446c0ad9c046192404483fd0c37fc82c0fc5573e667fc6cb6a',
   'src/components/portal/ChatCliente.jsx':'f4e04036c7135376e86e928770a98a4c3d8e1c08195e9641c95bd71a8869ceaf',
   'src/components/portal/ChatVendedor.jsx':'160258c0126beb1a158c129c3fac569ccc041d76804ff92cb656bc572ce18b86',
   'src/components/comercial/BadgeOrigemPedido.jsx':'734d90c115c16fd8092355bee7fe92431e1ff4f382cdc5ec2f018c33b1c96547',
@@ -40,8 +40,8 @@ const reviewedPresentation = {
   "src/pages/HubAtendimento.jsx": [
     ["      if (!conversaSelecionada) return;\n      if (!contextoValido || !podeEditarAtendimento) {\n        throw new Error('Selecione grupo/empresa e confirme permissão de atendimento antes de enviar mensagem.');\n      }\n\n", "      if (!conversaSelecionada) return;\n      if (!contextoValido || !podeEditarAtendimento) {\n        throw new Error('Selecione grupo/empresa e confirme permissao de atendimento antes de enviar mensagem.');\n      }\n\n"],
     ["      if (arquivo) {\n        if (!podeUsarAnexos) {\n          throw new Error('Seu perfil não tem permissão para anexar arquivos no atendimento.');\n        }\n        if (arquivo.size > MAX_ATTACHMENT_SIZE_BYTES) {\n", "      if (arquivo) {\n        if (!podeUsarAnexos) {\n          throw new Error('Seu perfil nao tem permissao para anexar arquivos no atendimento.');\n        }\n        if (arquivo.size > MAX_ATTACHMENT_SIZE_BYTES) {\n"],
-    ["    mutationFn: async (conversaId) => {\n      if (!contextoValido || !podeEditarAtendimento) {\n        throw new Error('Selecione grupo/empresa e confirme permissão antes de assumir conversa.');\n      }\n      const atual = conversaSelecionada?.id === conversaId\n", "    mutationFn: async (conversaId) => {\n      if (!contextoValido || !podeEditarAtendimento) {\n        throw new Error('Selecione grupo/empresa e confirme permissao antes de assumir conversa.');\n      }\n      const atual = conversaSelecionada?.id === conversaId\n"],
-    ["    mutationFn: async (conversaId) => {\n      if (!contextoValido || !podeEditarAtendimento) {\n        throw new Error('Selecione grupo/empresa e confirme permissão antes de resolver conversa.');\n      }\n      const atual = conversaSelecionada?.id === conversaId\n", "    mutationFn: async (conversaId) => {\n      if (!contextoValido || !podeEditarAtendimento) {\n        throw new Error('Selecione grupo/empresa e confirme permissao antes de resolver conversa.');\n      }\n      const atual = conversaSelecionada?.id === conversaId\n"],
+    ["    mutationFn: async (conversaId) => {\n      if (!contextoValido || !podeEditarAtendimento) {\n        throw new Error('Selecione grupo/empresa e confirme permissão antes de assumir conversa.');\n      }\n      const atual = await carregarConversaParaAcao(conversaId);\n", "    mutationFn: async (conversaId) => {\n      if (!contextoValido || !podeEditarAtendimento) {\n        throw new Error('Selecione grupo/empresa e confirme permissao antes de assumir conversa.');\n      }\n      const atual = await carregarConversaParaAcao(conversaId);\n"],
+    ["    mutationFn: async (conversaId) => {\n      if (!contextoValido || !podeEditarAtendimento) {\n        throw new Error('Selecione grupo/empresa e confirme permissão antes de resolver conversa.');\n      }\n      const atual = await carregarConversaParaAcao(conversaId);\n", "    mutationFn: async (conversaId) => {\n      if (!contextoValido || !podeEditarAtendimento) {\n        throw new Error('Selecione grupo/empresa e confirme permissao antes de resolver conversa.');\n      }\n      const atual = await carregarConversaParaAcao(conversaId);\n"],
     ["            <div className=\"flex flex-wrap items-center gap-2 lg:gap-3\">\n              <div className=\"flex-1 min-w-[180px] relative\">\n                <Search className=\"w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400\" aria-hidden />\n                <Input\n                  type=\"search\"\n                  autoComplete=\"off\"\n                  spellCheck={false}\n                  aria-label=\"Buscar atendimento por cliente ou assunto\"\n                  placeholder=\"Buscar cliente, assunto…\"\n                  value={buscaTexto}\n                  onChange={(e) => setBuscaTexto(e.target.value)}\n                  className=\"pl-9 w-full\"\n                  data-action=\"hub-atendimento-busca\"\n                />\n              </div>\n", "            <div className=\"flex flex-wrap items-center gap-2 lg:gap-3\">\n              <div className=\"flex-1 min-w-[180px] relative\">\n                <Search className=\"w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400\" />\n                <Input\n                  placeholder=\"Buscar cliente, assunto...\"\n                  value={buscaTexto}\n                  onChange={(e) => setBuscaTexto(e.target.value)}\n                  className=\"pl-9 w-full\"\n                />\n              </div>\n"],
     ["                onChange={(e) => setFiltroStatus(e.target.value)}\n                className=\"px-3 py-2 border rounded-md text-sm bg-white\"\n                aria-label=\"Filtrar status do atendimento\"\n              >\n                <option value=\"Todas\">Todos Status</option>\n", "                onChange={(e) => setFiltroStatus(e.target.value)}\n                className=\"px-3 py-2 border rounded-md text-sm bg-white\"\n              >\n                <option value=\"Todas\">Todos Status</option>\n"],
     ["                onChange={(e) => setFiltroCanal(e.target.value)}\n                className=\"px-3 py-2 border rounded-md text-sm bg-white\"\n                aria-label=\"Filtrar canal do atendimento\"\n              >\n                <option value=\"Todos\">Todos Canais</option>\n", "                onChange={(e) => setFiltroCanal(e.target.value)}\n                className=\"px-3 py-2 border rounded-md text-sm bg-white\"\n              >\n                <option value=\"Todos\">Todos Canais</option>\n"],
@@ -204,4 +204,22 @@ test('pedido no atendimento encaminha ao fluxo comercial', () => {
   const intent = engine.slice(engine.indexOf("case 'criar_pedido':"), engine.indexOf("case 'emitir_boleto':"));
   assert.match(intent, /Comercial 360.*Novo Orçamento/);
   assert.doesNotMatch(intent, /Pedido\.create/);
+});
+
+test('Hub rejeita gravar a mensagem quando o destino muda durante o upload', async () => {
+  const { ast, fn } = mutation('src/pages/HubAtendimento.jsx', 'enviarMensagemMutation');
+  const envioAtivo = { current: 'contexto-a' };
+  const dependencias = {
+    conversaSelecionada: { id: 'conversa-a' },
+    contextoValido: true, podeEditarAtendimento: true, podeUsarAnexos: true,
+    destinoEnvio: 'contexto-a', envioAtivo, MAX_ATTACHMENT_SIZE_BYTES: 1024,
+    sanitizeAttachmentText: (valor) => valor,
+    base44: { integrations: { Core: { UploadFile: async () => {
+      envioAtivo.current = 'contexto-b';
+      return { file_url: 'synthetic-attachment' };
+    } } } },
+    createInContext: () => assert.fail('Não deve gravar no contexto alterado'),
+  };
+  const enviar = new Function(...Object.keys(dependencias), `return (${fn.getText(ast)})`)(...Object.values(dependencias));
+  await assert.rejects(enviar({ mensagem: 'teste', arquivo: { size: 1, name: 'teste.txt' } }), /mudou durante o envio/);
 });

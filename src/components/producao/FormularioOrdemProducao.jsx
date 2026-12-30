@@ -27,13 +27,26 @@ import { isProdutoMateriaPrima } from "@/components/cadastros/produto/produtoTip
  */
 export default function FormularioOrdemProducao({ op, onClose }) {
   const queryClient = useQueryClient();
-  const { empresaAtual, grupoAtual, filterInContext, createInContext, updateInContext } = useContextoVisual();
+  const {
+    contextoCanonico,
+    contextoValido: contextoVisualValido,
+    isLoading: carregandoContexto,
+    filterInContext,
+    createInContext,
+    updateInContext,
+  } = useContextoVisual();
   const { hasPermission } = usePermissions();
   const { user } = useUser();
-  const groupId = grupoAtual?.id || empresaAtual?.group_id || op?.group_id || null;
-  const empresaId = op?.empresa_id || empresaAtual?.id || null;
-  const contextoValido = Boolean(groupId && empresaId);
-  const contextKey = groupId ? `grupo:${groupId}` : `empresa:${empresaId || "sem-empresa"}`;
+  const { groupId, empresaId, scopeType } = contextoCanonico;
+  const contextKey = JSON.stringify([groupId, empresaId, scopeType, user?.id]);
+  const contextoDisponivel = contextoVisualValido && !carregandoContexto && Boolean(user?.id);
+  const [contextoInicial, setContextoInicial] = useState(() => contextoDisponivel ? contextKey : null);
+  if (contextoInicial === null && contextoDisponivel) {
+    setContextoInicial(contextKey);
+  }
+  const contextoValido = contextoDisponivel && contextoInicial === contextKey
+    && (!op?.group_id || op.group_id === groupId)
+    && (scopeType !== "empresa" || !op?.empresa_id || op.empresa_id === empresaId);
   const canCreateOP = hasPermission("Produção", "Ordens Produção", "criar") || hasPermission("Produção", "OrdemProducao", "criar") || hasPermission("Producao", "Ordens Producao", "criar") || hasPermission("Producao", "OrdemProducao", "criar");
   const canEditOP = hasPermission("Produção", "Ordens Produção", "editar") || hasPermission("Produção", "OrdemProducao", "editar") || hasPermission("Producao", "Ordens Producao", "editar") || hasPermission("Producao", "OrdemProducao", "editar");
   const canAprovarOP = hasPermission("Produção", "Ordens Produção", "aprovar") || hasPermission("Produção", "OrdemProducao", "aprovar") || hasPermission("Producao", "Ordens Producao", "aprovar") || hasPermission("Producao", "OrdemProducao", "aprovar");
@@ -107,7 +120,7 @@ export default function FormularioOrdemProducao({ op, onClose }) {
         await auditarOP({ acao: "OP.bloqueada", descricao: "Tentativa de salvar OP sem contexto grupo/empresa.", sucesso: false, dadosNovos: data });
         throw new Error("Contexto multiempresa obrigatório.");
       }
-      if (!data.empresa_id) {
+      if (!data.empresa_id || (scopeType === "empresa" && data.empresa_id !== empresaId)) {
         await auditarOP({ acao: "OP.bloqueada", descricao: "Tentativa de salvar OP sem empresa de produção.", sucesso: false, dadosNovos: data });
         throw new Error("Empresa de produção obrigatória.");
       }
@@ -127,8 +140,8 @@ export default function FormularioOrdemProducao({ op, onClose }) {
       const stamped = {
         ...data,
         empresa_id: data.empresa_id || empresaId,
-        group_id: data.group_id || groupId,
-        grupo_id: data.group_id || groupId,
+        group_id: groupId,
+        grupo_id: groupId,
       };
       let result;
       if (op?.id) {
@@ -283,7 +296,7 @@ Retorne sugestões de:
     e.preventDefault();
 
     if (!contextoValido) {
-      toast.error("Selecione o Grupo CPA ou uma empresa antes de salvar OP.");
+      toast.error("Reabra a ordem de produção no contexto ativo antes de salvar.");
       return;
     }
 

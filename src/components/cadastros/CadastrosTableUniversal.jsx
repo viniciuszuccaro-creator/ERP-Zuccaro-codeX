@@ -32,9 +32,10 @@ export default function CadastrosTableUniversal({
   onView = null,
 }) {
   const queryClient = useQueryClient();
-  const { filterInContext, empresaAtual, grupoAtual, contexto } = useContextoVisual();
+  const { filterInContext, empresaAtual, grupoAtual, contexto, contextoValido, isLoading: carregandoContexto } = useContextoVisual();
   const { canEdit, canDelete, hasPermission, user, isLoading: carregandoPermissoes } = usePermissions();
   const podeVisualizar = !carregandoPermissoes && (hasPermission("Cadastros", entityName, "visualizar") || hasPermission("Cadastros", null, "visualizar"));
+  const podeConsultar = podeVisualizar && contextoValido && !carregandoContexto;
   const podeEditar = canEdit("Cadastros", entityName) || canEdit("Cadastros", null);
   const podeExcluir = canDelete("Cadastros", entityName) || canDelete("Cadastros", null);
   const permissaoVisualizar = `Cadastros.${entityName}.visualizar`;
@@ -97,27 +98,28 @@ export default function CadastrosTableUniversal({
         return null;
       }
     },
-    enabled: podeVisualizar,
+    enabled: podeConsultar,
     staleTime: (query) => query.state.data === null ? 0 : 45_000,
     gcTime: 120_000,
     refetchOnWindowFocus: false,
   });
 
-  const paginaConfirmada = podeVisualizar && Boolean(pageData);
+  const paginaConfirmada = podeConsultar && Boolean(pageData);
   const items = paginaConfirmada ? pageData.items : [];
-  const carregandoPagina = podeVisualizar && !paginaConfirmada && isFetching;
-  const aguardandoConexao = podeVisualizar && !paginaConfirmada && isPaused;
+  const carregandoPagina = podeConsultar && !paginaConfirmada && isFetching;
+  const aguardandoConexao = podeConsultar && !paginaConfirmada && isPaused;
   const hasNext = paginaConfirmada && pageData.hasNext;
 
   // Real-time updates
   useEffect(() => {
+    if (!podeConsultar) return;
     const api = base44.entities?.[entityName];
     if (!api?.subscribe) return;
     const unsub = api.subscribe((evt) => {
       queryClient.invalidateQueries({ queryKey: [entityName] });
     });
     return unsub;
-  }, [entityName, queryClient]);
+  }, [entityName, podeConsultar, queryClient]);
 
   const handleSort = (field) => {
     const isCurrentSort = sortField.replace(/^-/, "") === field;
@@ -177,6 +179,10 @@ export default function CadastrosTableUniversal({
             renderLoading()
           ) : !podeVisualizar ? (
             <div className="p-8 text-center text-slate-600">Sem permissão para visualizar os registros.</div>
+          ) : carregandoContexto ? (
+            renderLoading()
+          ) : !contextoValido ? (
+            <div role="status" className="p-8 text-center text-slate-600">Selecione um grupo ou empresa para consultar os registros.</div>
           ) : carregandoPagina ? (
             renderLoading()
           ) : aguardandoConexao ? (
@@ -190,30 +196,37 @@ export default function CadastrosTableUniversal({
               <table className="w-full text-sm" aria-label="Tabela Cadastros Table Universal">
                 <thead className="bg-slate-50 border-b border-slate-200 sticky top-0">
                   <tr>
-                    {columns.map((col) => (
-                      <th
-                        key={col.field}
-                        className="px-4 py-3 text-left font-medium text-slate-700 cursor-pointer hover:bg-slate-100 transition-colors"
-                        onClick={() => col.sortable !== false && handleSort(col.field)}
-                      >
-                        <div className="flex items-center gap-2 w-full justify-between">
-                          <span>{col.label}</span>
-                          {col.sortable !== false && (
-                            <span className="text-xs">
-                              {sortField.replace(/^-/, "") === col.field ? (
-                                sortField.startsWith("-") ? (
-                                  <ChevronDown className="w-4 h-4 inline" />
-                                ) : (
-                                  <ChevronUp className="w-4 h-4 inline" />
-                                )
+                    {columns.map((col) => {
+                      const ordenada = sortField.replace(/^-/, "") === col.field;
+                      const descendente = sortField.startsWith("-");
+                      const SortIcon = descendente ? ChevronDown : ChevronUp;
+
+                      return (
+                        <th
+                          key={col.field}
+                          scope="col"
+                          aria-sort={ordenada ? (descendente ? "descending" : "ascending") : undefined}
+                          className="text-left font-medium text-slate-700"
+                        >
+                          {col.sortable === false ? (
+                            <span className="block px-4 py-3">{col.label}</span>
+                          ) : (
+                            <button
+                              type="button"
+                              className="flex min-h-11 w-full items-center justify-between gap-2 px-4 py-2 text-left hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-2"
+                              onClick={() => handleSort(col.field)}
+                            >
+                              {col.label}
+                              {ordenada ? (
+                                <SortIcon className="h-4 w-4 shrink-0" aria-hidden="true" />
                               ) : (
-                                <span className="w-4 h-4 inline opacity-20">⟨⟩</span>
+                                <span className="shrink-0 text-slate-500" aria-hidden="true">⟨⟩</span>
                               )}
-                            </span>
+                            </button>
                           )}
-                        </div>
-                      </th>
-                    ))}
+                        </th>
+                      );
+                    })}
                     <th className="px-4 py-3 text-center font-medium text-slate-700 w-24">Ações</th>
                   </tr>
                 </thead>
@@ -241,8 +254,8 @@ export default function CadastrosTableUniversal({
                               size="sm"
                               variant="ghost"
                               onClick={() => onView(item)}
-                              className="h-8 w-8 p-0 text-slate-600 hover:text-blue-600 hover:bg-blue-50 rounded-sm"
-                              title="Visualizar"
+                              className="min-h-11 min-w-11 p-0 text-slate-600 hover:text-blue-600 hover:bg-blue-50 rounded-sm"
+                              title="Visualizar" aria-label="Visualizar"
                               data-permission={permissaoVisualizar}
                               data-action={`Cadastros.${entityName}.visualizar`}
                             >
@@ -255,8 +268,8 @@ export default function CadastrosTableUniversal({
                               variant="ghost"
                               onClick={() => onEdit(item)}
                               disabled={!podeEditar}
-                              className="h-8 w-8 p-0 text-slate-600 hover:text-green-600 hover:bg-green-50 rounded-sm"
-                              title="Editar"
+                              className="min-h-11 min-w-11 p-0 text-slate-600 hover:text-green-600 hover:bg-green-50 rounded-sm"
+                              title="Editar" aria-label="Editar"
                               data-permission={permissaoEditar}
                               data-action={`Cadastros.${entityName}.editar`}
                               data-sensitive="true"
@@ -274,8 +287,8 @@ export default function CadastrosTableUniversal({
                                 }
                               }}
                               disabled={!podeExcluir}
-                              className="h-8 w-8 p-0 text-slate-600 hover:text-red-600 hover:bg-red-50 rounded-sm"
-                              title="Deletar"
+                              className="min-h-11 min-w-11 p-0 text-slate-600 hover:text-red-600 hover:bg-red-50 rounded-sm"
+                              title="Deletar" aria-label="Excluir"
                               data-permission={permissaoExcluir}
                               data-action={`Cadastros.${entityName}.excluir`}
                               data-sensitive="true"
@@ -295,7 +308,7 @@ export default function CadastrosTableUniversal({
       </Card>
 
       {/* Pagination */}
-      {podeVisualizar && (currentPage > 1 || items.length > 0) && (
+      {podeConsultar && (currentPage > 1 || items.length > 0) && (
         <div className="flex items-center justify-between px-2">
           <span className="text-xs text-slate-500" aria-live="polite">
             Página {currentPage}
@@ -307,7 +320,7 @@ export default function CadastrosTableUniversal({
               variant="outline"
               onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
               disabled={currentPage === 1}
-              className="h-8 text-xs rounded-sm"
+              className="min-h-11 text-xs rounded-sm"
             >
               ← Anterior
             </Button>
@@ -316,7 +329,7 @@ export default function CadastrosTableUniversal({
               variant="outline"
               onClick={() => setCurrentPage(p => p + 1)}
               disabled={!hasNext}
-              className="h-8 text-xs rounded-sm"
+              className="min-h-11 text-xs rounded-sm"
             >
               Próxima →
             </Button>

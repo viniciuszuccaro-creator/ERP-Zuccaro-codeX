@@ -37,19 +37,26 @@ export default function DetalhesEntregaView({
   obterNomeEmpresa,
   statusColors,
   onStatusChange,
+  escopoOrigem,
   windowMode = false
 }) {
   const containerClass = windowMode ? "w-full h-full flex flex-col overflow-hidden" : "";
   const queryClient = useQueryClient();
   const [showAssinatura, setShowAssinatura] = React.useState(false);
   const [showLogisticaReversa, setShowLogisticaReversa] = React.useState(false);
-  const { empresaAtual, grupoAtual, updateInContext } = useContextoVisual();
-  const { hasPermission } = usePermissions();
+  const { contextoCanonico, contextoValido: contextoVisualValido, isLoading: carregandoContexto, updateInContext } = useContextoVisual();
+  const { hasPermission, isLoading: carregandoPermissoes } = usePermissions();
   const { user } = useUser();
   const { openWindow } = useWindow();
-  const groupId = entrega?.group_id || grupoAtual?.id || empresaAtual?.group_id || null;
-  const empresaId = entrega?.empresa_id || empresaAtual?.id || null;
-  const contextoValido = Boolean(groupId && empresaId);
+  const { groupId, empresaId: empresaAtivaId, scopeType } = contextoCanonico;
+  const empresaId = entrega?.empresa_id || empresaAtivaId;
+  const escopoAtual = JSON.stringify([user?.id, groupId, empresaAtivaId, scopeType]);
+  const contextoValido = contextoVisualValido && !carregandoContexto && !carregandoPermissoes
+    && Boolean(user?.id && empresaId && entrega?.id) && escopoOrigem === escopoAtual
+    && (!entrega?.group_id || entrega.group_id === groupId)
+    && (scopeType === "grupo" || empresaId === empresaAtivaId);
+  const canViewEntrega = hasPermission("Expedicao", "Entrega", "visualizar")
+    || hasPermission("Expedicao", "Entregas", "visualizar") || hasPermission("Expedicao", "Entrega", "ver");
   const dataEntregaCliente = resolveEntregaClienteCalendarDay(entrega);
   const canUpdateEntrega = hasPermission("Expedicao", "Entrega", "editar") || hasPermission("Expedicao", "Entregas", "editar") || hasPermission("Expedicao", "Painel Logistico", "editar");
   const canEntregar = hasPermission("Expedicao", "Entrega", "entregar") || hasPermission("Expedicao", "Entregas", "entregar") || hasPermission("Expedicao", "Entrega", "confirmar");
@@ -95,7 +102,7 @@ export default function DetalhesEntregaView({
         ? canOcorrencia
         : canUpdateEntrega;
 
-    if (!contextoValido || !podeAgir) {
+    if (!contextoValido || !canViewEntrega || !podeAgir) {
       await auditarEntrega({
         acao: "DetalhesEntrega.status_bloqueado",
         descricao: "Tentativa de alterar status da entrega sem contexto ou permissao.",
@@ -249,7 +256,7 @@ export default function DetalhesEntregaView({
       if (!contextoValido) {
         throw new Error("Contexto multiempresa obrigatorio para confirmar entrega.");
       }
-      if (!canEntregar) {
+      if (!canViewEntrega || !canEntregar) {
         throw new Error("Seu perfil nao pode confirmar entregas.");
       }
       const confirmado = window.confirm("Confirma registrar a assinatura digital e marcar esta entrega como entregue?");
@@ -329,6 +336,10 @@ export default function DetalhesEntregaView({
       if (error?.message !== "Confirmacao cancelada pelo usuario.") toast.error(formatExpedicaoHttpError(error));
     }
   });
+
+  if (carregandoContexto || carregandoPermissoes) return <p role="status">Carregando contexto da entrega…</p>;
+  if (!contextoValido) return <p role="status">Reabra a entrega no contexto ativo.</p>;
+  if (!canViewEntrega) return <p role="status">Seu perfil não pode visualizar esta entrega.</p>;
 
   const content = (
     <div className={`${windowMode ? 'p-6 flex-1 overflow-auto' : 'space-y-4'}`}>

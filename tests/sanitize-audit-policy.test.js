@@ -116,7 +116,8 @@ test('layout audits React Query v5 cache failures without exposing request paylo
 
   assert.match(layout, /getQueryCache\(\)\.subscribe/);
   assert.match(layout, /getMutationCache\(\)\.subscribe/);
-  assert.match(layout, /event\.query\.queryHash/);
+  assert.match(layout, /auditCacheError\(event\.action\.error, 'query'\)/);
+  assert.doesNotMatch(layout, /event\.query\.queryHash/);
   assert.match(layout, /event\.mutation\.mutationId/);
   assert.match(layout, /AppLayoutShell/);
   assert.doesNotMatch(layout, /auditCacheError\([^\n]+queryKey/);
@@ -138,4 +139,87 @@ test('sidebar keeps its public controls typed after internal decomposition', asy
   assert.match(menu, /TooltipContent/);
   assert.match(shell, /<SidebarProvider>/);
   assert.doesNotMatch(shell, /ComponentType<any>/);
+});
+
+test('error audit preserves diagnostic categories without persisting raw error text or stack', async () => {
+  const worker = await readFile(new URL('../base44/functions/auditError/entry.ts', import.meta.url), 'utf8');
+  const start = worker.indexOf('const ERROR_LABELS');
+  const end = worker.indexOf('// Centraliza', start);
+  assert.ok(start >= 0 && end > start);
+  const summarize = new Function(worker.slice(start, end) + '\nreturn summarizeError;')();
+  const fixture = {
+    message: 'erro com informação privada',
+    stack: 'stack com informação privada',
+    metadata: { source: 'query', status: 403, reason: { detail: 'informação privada' } },
+  };
+  assert.deepEqual(summarize(fixture), {
+    source: 'query', status: 403, messageLength: fixture.message.length, stackLength: fixture.stack.length,
+  });
+  assert.equal(summarize({ metadata: { source: 'render-error' } }).source, 'render-error');
+  assert.equal(summarize({ metadata: { source: 'informação privada' } }).source, null);
+  assert.doesNotMatch(worker, /descricao:.*body\?\.message|dados_novos:.*body\?\.stack/);
+});
+
+test('error audit writes only after verifying the requested tenant membership', async () => {
+  const { validateGuardContext } = await import('../base44/functions/_lib/security/entityGuardPolicy/entry.ts');
+  const { evaluateMfaScopeAccess } = await import('../base44/functions/_lib/security/totpVerificationPolicy/entry.ts');
+  const source = await readFile(new URL('../base44/functions/auditError/entry.ts', import.meta.url), 'utf8');
+  const writes = [];
+  let handler;
+  const entities = {
+    GrupoEmpresarial: { filter: async ({ id }) => [{ id }] },
+    Empresa: { filter: async ({ id }) => [{ id, group_id: id === 'elsewhere' ? 'g2' : 'g1' }] },
+    AuditLog: { create: async record => writes.push(record) },
+  };
+  new Function('createClientFromRequest', 'validateGuardContext', 'evaluateMfaScopeAccess', 'Deno',
+    source.slice(source.indexOf('const ERROR_LABELS')))(
+    () => ({ auth: { me: async () => ({ id: 'actor', grupo_atual_id: 'g1', empresa_atual_id: 'e1' }) }, asServiceRole: { entities } }),
+    validateGuardContext, evaluateMfaScopeAccess, { serve: callback => { handler = callback; } },
+  );
+  const send = (body) => handler(new Request('http://example.test', { method: 'POST', body: JSON.stringify(body) }));
+  assert.equal((await send({ group_id: 'g2' })).status, 403);
+  assert.equal((await send({ group_id: 'g1', empresa_id: 'elsewhere' })).status, 403);
+  assert.equal((await send({ group_id: 'g1', empresa_id: { id: 'e1' } })).status, 400);
+  assert.equal(writes.length, 0);
+  assert.equal((await send({ group_id: 'g1', empresa_id: 'e1' })).status, 200);
+  assert.equal(writes[0].group_id, 'g1');
+  assert.equal(writes[0].empresa_id, 'e1');
+});
+
+test('shared error audit requires a persisted receipt and rejects a local simulation', async () => {
+  const source = await readFile(new URL('../src/components/lib/errorAudit.js', import.meta.url), 'utf8');
+  const start = source.indexOf('async function sendErrorAudit(');
+  assert.ok(start >= 0);
+  const build = new Function('base44', source.slice(start) + '\nreturn sendErrorAudit;');
+  const results = [{ data: { ok: true, local: true } }, { data: { ok: false } }, { data: { ok: true } }];
+  const calls = [];
+  const send = build({
+    auth: { isAuthenticated: async () => true },
+    functions: { invoke: async (name, payload) => { calls.push([name, payload]); return results.shift(); } },
+  });
+  const payload = { metadata: { source: 'query' } };
+  await assert.rejects(send(payload), /não confirmou a gravação/);
+  await assert.rejects(send(payload), /não confirmou a gravação/);
+  await assert.doesNotReject(send(payload));
+  assert.deepEqual(calls, Array.from({ length: 3 }, () => ['auditError', payload]));
+});
+
+test('shared error audit discards an event if its context changes during authentication', async () => {
+  const source = await readFile(new URL('../src/components/lib/errorAudit.js', import.meta.url), 'utf8');
+  const start = source.indexOf('async function sendErrorAudit(');
+  assert.ok(start >= 0);
+  const build = new Function('base44', source.slice(start) + '\nreturn sendErrorAudit;');
+  let resolveAuthentication;
+  let invocations = 0;
+  const auth = new Promise(resolve => { resolveAuthentication = resolve; });
+  const send = build({
+    auth: { isAuthenticated: () => auth },
+    functions: { invoke: async () => { invocations++; return { data: { ok: true } }; } },
+  });
+  let isCurrent = true;
+  const pending = send({ group_id: 'original' }, () => isCurrent);
+  isCurrent = false;
+  resolveAuthentication(true);
+  await pending;
+  assert.equal(invocations, 0);
 });

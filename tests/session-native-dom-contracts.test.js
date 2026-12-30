@@ -9,7 +9,7 @@ import ts from 'typescript';
 import React from 'react';
 import {renderToStaticMarkup} from 'react-dom/server';
 import {nativeDomEdits,nativeDomAttributeRemainder} from './helpers/nativeDomAttributeRemainder.js';
-import {mirrorInputAfter,httpMirrorAnnotationRemainder,httpGroupScopeRemainder,httpGroupScopeHunks} from './helpers/httpMirrorAnnotationRemainder.js';
+import {mirrorInputAfter,httpMirrorAnnotationRemainder,httpGroupScopeRemainder,httpGroupScopeHunks,localInviteScopeRemainder,localSelfUpdateRemainder} from './helpers/httpMirrorAnnotationRemainder.js';
 import {iaResponseValidationRemainder} from './helpers/iaResponseValidationRemainder.js';
 import {financialUiBoundaryRemainder} from './helpers/financialUiBoundaryRemainder.js';
 
@@ -24,7 +24,7 @@ const hashes = [
   ['src/components/financeiro/CartoesACompensar.jsx','a852813df03f95e6a4f37ccda51a93da4aa8f9cd2162926d776b6aa56e4bbe0a'],
   ['src/components/integracoes/TesteTransportadoras.jsx','5ca03813177ce9d914c7c971e18015cf971dddfae5517638a5528f06a71832d5'],
   ['src/components/producao/DocumentosProducao.jsx','3f15f67af0b13b3cf83205646384aba26a4858e4d71e0ec39fcb5beb89247cf2'],
-  ['src/components/expedicao/RoteirizacaoInteligente.jsx','b5f8670a896979bf15ce6e15af09b58ba440df1886985f46714829a65dfc5a65'],
+  ['src/components/expedicao/RoteirizacaoInteligente.jsx','e1d24decc0c518eee74ac220c554cb6b1cb276a9e9f7e2392e5690e87ac9a22e'],
 ];
 const read=file=>fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n');
 const emit=source=>ts.transpileModule(source,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext,jsx:ts.JsxEmit.React,removeComments:true}}).outputText;
@@ -47,7 +47,7 @@ const reviewedPresentation = {
   ],
 };
 for(const [file,beforeHash] of hashes)test(`${file}: stage45 runtime retained outside exact numeric DOM attributes`,()=>{
-  const current = file === 'src/api/localBase44Client.js' ? httpGroupScopeRemainder(read(file)) : read(file);
+  const current = file === 'src/api/localBase44Client.js' ? localSelfUpdateRemainder(localInviteScopeRemainder(httpGroupScopeRemainder(read(file)))) : read(file);
   const reviewed = numericPresentationRemainder(file,financialCommandPresentationRemainder(file==='src/components/financeiro/CartoesACompensar.jsx'?'CartoesACompensar':'',current));
   const guarded = file === 'src/components/comercial/FechamentoFinanceiroTab.jsx' ? financialUiBoundaryRemainder(file,reviewed) : reviewed;
   let source=nativeDomAttributeRemainder(file,iaResponseValidationRemainder(file,guarded));

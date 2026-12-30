@@ -15,14 +15,13 @@ import ContextoConfigBanner from "@/components/administracao-sistema/common/Cont
 import HerancaConfigNotice from "@/components/administracao-sistema/common/HerancaConfigNotice";
 
 export default function SegurancaGovernancaIndex() {
-  const { isAdmin, hasPermission } = usePermissions();
+  const { hasPermission, isLoading } = usePermissions();
   const { empresaAtual, grupoAtual, createInContext } = useContextoVisual();
   const { user } = useUser();
   const params = new URLSearchParams(window.location.search);
   const segTab = params.get('segTab') || 'politicas';
   const [activeTab, setActiveTab] = React.useState(segTab);
   const canViewSecurity =
-    isAdmin() ||
     hasPermission('Sistema', 'Seguranca', 'visualizar') ||
     hasPermission('Sistema', 'Segurança', 'visualizar');
 
@@ -49,6 +48,7 @@ export default function SegurancaGovernancaIndex() {
     }
   };
 
+  if (isLoading) return <p role="status">Carregando permissões de segurança…</p>;
   if (!canViewSecurity) return <div className="p-4 text-sm text-slate-500">Acesso restrito.</div>;
 
   return (

@@ -21,6 +21,7 @@ import { sanitizeCurrencyLimit, sanitizePhone, sanitizeText } from './gestaoUsua
  *   formData: UserAccessFormData,
  *   setFormData: import('react').Dispatch<import('react').SetStateAction<UserAccessFormData>>,
  *   controlesDesabilitados: boolean,
+ *   podeAlterarTipoAcesso?: boolean,
  *   perfis: ProfileRecord[],
  *   empresas: CompanyRecord[],
  *   toggleEmpresa: (empresaId: string) => void,
@@ -31,7 +32,7 @@ import { sanitizeCurrencyLimit, sanitizePhone, sanitizeText } from './gestaoUsua
  */
 
 /** @param {UserAccessFormSectionsProps} props */
-export default function UserAccessFormSections({ usuario, formData, setFormData, controlesDesabilitados, perfis, empresas, toggleEmpresa, setRestricaoLista, onClose, isPending }) {
+export default function UserAccessFormSections({ usuario, formData, setFormData, controlesDesabilitados, podeAlterarTipoAcesso = false, perfis, empresas, toggleEmpresa, setRestricaoLista, onClose, isPending }) {
   return (
     <>
       {/* Dados do Usuário */}
@@ -182,7 +183,7 @@ export default function UserAccessFormSections({ usuario, formData, setFormData,
       <Label htmlFor="useraccessformse-tipo-de-acesso">Tipo de acesso</Label>
       <Select
       value={formData.nivel_acesso_contexto}
-      disabled={controlesDesabilitados}
+      disabled={controlesDesabilitados || !podeAlterarTipoAcesso}
       onValueChange={(v) => setFormData({ ...formData, nivel_acesso_contexto: v })}
       >
       <SelectTrigger className="mt-1" data-permission="Sistema.Controle de Acesso.editar" data-action="RBAC.Usuario.escopoAcesso" data-context-required="group-or-company" data-sensitive="true" id="useraccessformse-tipo-de-acesso">
@@ -197,7 +198,9 @@ export default function UserAccessFormSections({ usuario, formData, setFormData,
       </Select>
       </div>
       <div className="rounded-md border border-blue-200 bg-blue-50 px-3 py-2 text-xs text-blue-800">
-      Esta liberacao grava o escopo no usuario e limita empresas/setores ao grupo ou empresa atual.
+      {podeAlterarTipoAcesso
+        ? "Esta liberação grava o escopo no usuário e limita empresas e setores ao grupo atual."
+        : "Para alterar o tipo de acesso, selecione o contexto do grupo."}
       </div>
       </CardContent>
       </Card>

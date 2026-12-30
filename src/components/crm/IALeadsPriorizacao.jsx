@@ -1,6 +1,6 @@
-import React, { useState, useEffect } from 'react';
-import { base44 } from '@/api/base44Client';
-import { useQuery } from '@tanstack/react-query';
+import React from 'react';
+import useContextoVisual from '@/components/lib/useContextoVisual';
+import usePermissions from '@/components/lib/usePermissions';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Sparkles, Flame, ThermometerSun, Snowflake, Target } from 'lucide-react';
@@ -10,53 +10,56 @@ import { Progress } from '@/components/ui/progress';
  * IA de Priorização de Leads
  * Analisa taxa de conversão e temperatura dos leads
  */
-export default function IALeadsPriorizacao({ oportunidades = [] }) {
-  const [leadsClassificados, setLeadsClassificados] = useState([]);
+export default function IALeadsPriorizacao({ oportunidades = [], windowMode = false, origem = null }) {
+  const { contextoCanonico, contextoValido, isLoading: carregandoContexto } = useContextoVisual();
+  const { user, hasPermission, isLoading: carregandoPermissoes } = usePermissions();
+  const { groupId, empresaId, scopeType } = contextoCanonico;
+  const escopo = JSON.stringify([user?.id, groupId, empresaId, scopeType]);
 
-  useEffect(() => {
-    analisarLeads();
-  }, [oportunidades]);
+  if (carregandoContexto || carregandoPermissoes) {
+    return <p role="status">Carregando contexto e permissões do CRM…</p>;
+  }
+  if (!contextoValido || (windowMode && origem !== escopo)) {
+    return <p role="status">Reabra a priorização de leads no contexto atual.</p>;
+  }
+  if (!hasPermission('CRM', null, 'ver') && !hasPermission('CRM', null, 'visualizar')) {
+    return <p role="status">Sem permissão para visualizar a priorização de leads.</p>;
+  }
 
-  const analisarLeads = () => {
-    const classificados = oportunidades.map(opp => {
-      let score = opp.score || 50;
-      let temperatura = opp.temperatura || 'Morno';
+  const leadsClassificados = oportunidades.map(opp => {
+    let score = opp.score || 50;
+    let temperatura = ['Quente', 'Morno', 'Frio'].includes(opp.temperatura) ? opp.temperatura : 'Morno';
 
-      // ANÁLISE 1: Valor estimado
-      if (opp.valor_estimado > 50000) score += 20;
-      else if (opp.valor_estimado > 20000) score += 10;
+    // ANÁLISE 1: Valor estimado
+    if (opp.valor_estimado > 50000) score += 20;
+    else if (opp.valor_estimado > 20000) score += 10;
 
-      // ANÁLISE 2: Probabilidade
-      score = Math.min(100, score + (opp.probabilidade || 0) * 0.3);
+    // ANÁLISE 2: Probabilidade
+    score = Math.min(100, score + (opp.probabilidade || 0) * 0.3);
 
-      // ANÁLISE 3: Tempo sem contato
-      const diasSemContato = opp.dias_sem_contato || 0;
-      if (diasSemContato > 15) {
-        score -= 15;
-        temperatura = 'Frio';
-      } else if (diasSemContato <= 3) {
-        score += 10;
-        temperatura = 'Quente';
-      }
+    // ANÁLISE 3: Tempo sem contato
+    const diasSemContato = opp.dias_sem_contato || 0;
+    if (diasSemContato > 15) {
+      score -= 15;
+      temperatura = 'Frio';
+    } else if (diasSemContato <= 3) {
+      score += 10;
+      temperatura = 'Quente';
+    }
 
-      // ANÁLISE 4: Quantidade de interações
-      if (opp.quantidade_interacoes > 5) {
-        score += 10;
-        temperatura = 'Quente';
-      }
+    // ANÁLISE 4: Quantidade de interações
+    if (opp.quantidade_interacoes > 5) {
+      score += 10;
+      temperatura = 'Quente';
+    }
 
-      return {
-        ...opp,
-        score: Math.min(100, Math.max(0, score)),
-        temperatura,
-        prioridade: score > 70 ? 'Alta' : score > 40 ? 'Média' : 'Baixa'
-      };
-    });
-
-    setLeadsClassificados(
-      classificados.sort((a, b) => b.score - a.score)
-    );
-  };
+    return {
+      ...opp,
+      score: Math.min(100, Math.max(0, score)),
+      temperatura,
+      prioridade: score > 70 ? 'Alta' : score > 40 ? 'Média' : 'Baixa'
+    };
+  }).sort((a, b) => b.score - a.score);
 
   const leadsQuentes = leadsClassificados.filter(l => l.temperatura === 'Quente').length;
   const leadsMornos = leadsClassificados.filter(l => l.temperatura === 'Morno').length;

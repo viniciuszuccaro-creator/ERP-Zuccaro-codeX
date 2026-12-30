@@ -1,11 +1,12 @@
-import React, { useState } from "react";
+import React, { useLayoutEffect, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { subscribeErpHttpContext } from "@/api/erpHttpSession";
 import { useQuery } from "@tanstack/react-query";
-import { base44 } from "@/api/base44Client";
+import { usuarioNoEscopo } from "@/components/sistema/central-perfis-acesso/rbacScopeUtils";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
 import usePermissions from "@/components/lib/usePermissions";
 import {
@@ -24,52 +25,59 @@ import {
 import { toast } from "sonner";
 
 export default function ValidadorAcessoCompleto() {
+  const { contextoCanonico, contextoValido, empresasDoGrupo, filterInContext, createInContext } = useContextoVisual();
+  const { user } = usePermissions();
+  const [sessionRevision, setSessionRevision] = useState(0);
+  useLayoutEffect(() => subscribeErpHttpContext(() => {
+    setSessionRevision(revision => revision + 1);
+  }), []);
+  const scopeKey = JSON.stringify([
+    user?.id, contextoCanonico.scopeType, contextoCanonico.groupId, contextoCanonico.empresaId,
+    contextoValido, sessionRevision,
+  ]);
+  return <ValidadorNoEscopo key={scopeKey} scopeKey={scopeKey} contextoCanonico={contextoCanonico}
+    contextoValido={contextoValido && Boolean(user?.id)} empresasDoGrupo={empresasDoGrupo}
+    filterInContext={filterInContext} createInContext={createInContext} user={user} />;
+}
+
+function ValidadorNoEscopo({ scopeKey, contextoCanonico, contextoValido, empresasDoGrupo = [], filterInContext, createInContext, user }) {
   const [validando, setValidando] = useState(false);
   const [resultado, setResultado] = useState(null);
-  const { contexto, empresaAtual, grupoAtual, empresasDoGrupo = [], filterInContext, createInContext } = useContextoVisual();
-  const { user } = usePermissions();
-  const scopeId = empresaAtual?.id || grupoAtual?.id || 'sem-contexto';
-  const contextoValido = scopeId !== 'sem-contexto';
-  const normalizeEmpresaIds = (values = []) => (Array.isArray(values) ? values : [])
-    .map((item) => (typeof item === 'string' ? item : item?.empresa_id || item?.id))
-    .filter(Boolean);
+  const { scopeType: contexto, groupId: grupoAtivoId, empresaId: empresaAtivaId } = contextoCanonico;
 
-  const usuarioNoEscopo = (u) => {
-    if (!u) return false;
-    const vinculadas = normalizeEmpresaIds(u.empresas_vinculadas);
-    const temMarcacaoEscopo = u.group_id || u.grupo_id || u.grupo_atual_id || u.empresa_id || u.empresa_atual_id || vinculadas.length > 0;
-    if (!temMarcacaoEscopo) return true;
-    if (contexto === 'grupo') {
-      const empresasIds = empresasDoGrupo.map((e) => e.id);
-      return u.group_id === grupoAtual?.id || u.grupo_id === grupoAtual?.id || u.grupo_atual_id === grupoAtual?.id || vinculadas.some((id) => empresasIds.includes(id));
-    }
-    return u.empresa_id === empresaAtual?.id || u.empresa_atual_id === empresaAtual?.id || vinculadas.includes(empresaAtual?.id);
-  };
-
-  const { data: perfis = [] } = useQuery({
-    queryKey: ['perfis-validacao', scopeId, contexto],
+  const { data: perfis = [], isSuccess: perfisConfirmados } = useQuery({
+    queryKey: ['perfis-validacao', scopeKey],
     queryFn: () => filterInContext('PerfilAcesso', {}, '-updated_date', 500),
     enabled: contextoValido,
   });
 
-  const { data: usuarios = [] } = useQuery({
-    queryKey: ['usuarios-validacao', scopeId, contexto],
+  const { data: usuarios = [], isSuccess: usuariosConfirmados } = useQuery({
+    queryKey: ['usuarios-validacao', scopeKey],
     queryFn: async () => {
-      const rows = await base44.entities.User.list();
-      return rows.filter(usuarioNoEscopo);
+      const rows = await filterInContext('User', {}, 'full_name', 500);
+      const empresasGrupoIds = empresasDoGrupo.map(empresa => empresa.id);
+      return rows.filter(usuario => usuarioNoEscopo({
+        usuario, contexto, grupoAtivoId, empresaAtivaId, empresasGrupoIds,
+      }));
     },
     enabled: contextoValido,
   });
 
-  const { data: empresas = [] } = useQuery({
-    queryKey: ['empresas-validacao', scopeId, contexto],
+  const { data: empresas = [], isSuccess: empresasConfirmadas } = useQuery({
+    queryKey: ['empresas-validacao', scopeKey],
     queryFn: () => filterInContext('Empresa', {}, 'nome_fantasia', 500),
     enabled: contextoValido,
   });
 
+  const consultasConfirmadas = perfisConfirmados && usuariosConfirmados && empresasConfirmadas;
+
   const executarValidacao = async () => {
     if (!contextoValido) {
       toast.error("Selecione um grupo ou empresa antes de validar.");
+      return;
+    }
+    if (!consultasConfirmadas) {
+      toast.error("Os dados de acesso ainda não foram confirmados.");
       return;
     }
     setValidando(true);
@@ -162,12 +170,13 @@ export default function ValidadorAcessoCompleto() {
 
     setResultado(validacoes);
     setValidando(false);
+    toast.success("Validação completa!");
     try {
       await createInContext('AuditLog', {
         usuario: user?.full_name || user?.email || "Sistema",
         usuario_id: user?.id || null,
-        empresa_id: contexto === "grupo" ? null : empresaAtual?.id || null,
-        group_id: grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null,
+        empresa_id: empresaAtivaId || null,
+        group_id: grupoAtivoId || null,
         acao: "Validacao",
         modulo: "Controle de Acesso",
         entidade: "ValidadorAcesso",
@@ -178,7 +187,6 @@ export default function ValidadorAcessoCompleto() {
     } catch (error) {
       console.warn("[RBAC] Falha ao auditar validacao:", error);
     }
-    toast.success("Validação completa!");
   };
 
   const getCorScore = (score) => {
@@ -211,7 +219,7 @@ export default function ValidadorAcessoCompleto() {
         <CardContent className="p-6">
           <Button
             onClick={executarValidacao}
-            disabled={validando || !contextoValido}
+            disabled={validando || !contextoValido || !consultasConfirmadas}
             data-action="ValidadorAcesso.executar"
             className="w-full bg-purple-600 hover:bg-purple-700 h-12"
           >

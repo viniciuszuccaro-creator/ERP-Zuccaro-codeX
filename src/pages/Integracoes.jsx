@@ -1,6 +1,7 @@
-import React from 'react';
-import IntegracoesIndex from '@/components/administracao-sistema/IntegracoesIndex';
+import React, { lazy, Suspense } from 'react';
 import ProtectedSection from '@/components/security/ProtectedSection';
+
+const IntegracoesIndex = lazy(() => import('@/components/administracao-sistema/IntegracoesIndex'));
 
 /**
  * Página de entrada `/Integracoes`.
@@ -14,7 +15,9 @@ export default function IntegracoesPage() {
   return (
     <ProtectedSection module="Sistema" section="Integracoes" action="visualizar">
       <div className="w-full h-full p-4 md:p-6" data-permission="Sistema.Integracoes.visualizar">
-        <IntegracoesIndex initialTab={null} />
+        <Suspense fallback={<p role="status" aria-live="polite" aria-busy="true">Carregando integrações…</p>}>
+          <IntegracoesIndex initialTab={null} />
+        </Suspense>
       </div>
     </ProtectedSection>
   );

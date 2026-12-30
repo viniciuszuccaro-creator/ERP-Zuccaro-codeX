@@ -3,6 +3,15 @@
  * Regra-Mãe 3: extraído de exportacaoExcel.jsx — comportamento preservado
  */
 
+/** Serializa uma célula e mantém texto como texto ao abrir em planilhas. */
+export function encodeCsvCell(value) {
+  const text = String(value ?? '');
+  const literal = typeof value === 'string' && /^\s*[=+@-]/.test(text)
+    ? `'${text}`
+    : text;
+  return `"${literal.replace(/"/g, '""')}"`;
+}
+
 /**
  * Converte array de objetos para CSV
  * @param {array} dados - Array de objetos
@@ -13,7 +22,7 @@ export function converterParaCSV(dados, colunas) {
   if (!dados || dados.length === 0) return '';
 
   // Cabeçalho
-  const cabecalho = colunas.map(col => `"${col.label}"`).join(',');
+  const cabecalho = colunas.map(col => encodeCsvCell(col.label)).join(',');
 
   // Linhas
   const linhas = dados.map(row => {
@@ -43,9 +52,7 @@ export function converterParaCSV(dados, colunas) {
         valor = valor.toLocaleString('pt-BR');
       }
 
-      // Escapar aspas
-      const valorString = String(valor).replace(/"/g, '""');
-      return `"${valorString}"`;
+      return encodeCsvCell(valor);
     }).join(',');
   }).join('\n');
 
@@ -61,14 +68,19 @@ export function baixarCSV(nomeArquivo, conteudoCSV) {
   const blob = new Blob([BOM + conteudoCSV], { type: 'text/csv;charset=utf-8;' });
   const link = document.createElement('a');
 
-  if (link.download !== undefined) {
-    const url = URL.createObjectURL(blob);
-    link.setAttribute('href', url);
-    link.setAttribute('download', nomeArquivo);
+  if (link.download === undefined) return;
+
+  const url = URL.createObjectURL(blob);
+  try {
+    link.href = url;
+    link.download = nomeArquivo;
     link.style.visibility = 'hidden';
     document.body.appendChild(link);
     link.click();
-    document.body.removeChild(link);
+  } finally {
+    link.remove();
+    // O navegador precisa iniciar o download antes de liberar a URL.
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 }
 

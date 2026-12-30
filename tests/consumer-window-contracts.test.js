@@ -1,3 +1,5 @@
+import { buildIaConfigQueryKey } from '../src/components/lib/iaInvocationPolicy.js';
+import { QueryClient } from '@tanstack/react-query';
 import {portalDocumentsPresentationRemainder} from './helpers/portalDocumentsPresentationRemainder.js';
 import test from 'node:test';
 import {assertPortalTituloDoCliente,buildPortalDocumentoLinks} from '../src/components/lib/portalClientePolicy.js';
@@ -12,12 +14,12 @@ import {consumerWindowPresentationRemainder,consumerWindowHunks,consumerWindowRe
 
 const read=file=>fs.readFileSync(file,'utf8').replace(/\r\n/g,'\n');
 const hashes={
- 'src/components/sistema/ConfigCenter.jsx':'3ddfab5dc8b0e278750073b99196d82b9b824664294503fa9b29a224b4f8f17f',
- 'src/components/administracao-sistema/configuracoes-gerais/IAPanel.jsx':'6fbf7e601792a4200599b7a87cc2f456a7abc49cc085ac9586c275f162358e57',
- 'src/components/governanca/PainelGovernanca.jsx':'441e26b4be0430503b0021f4805be396028ec5ae3e409c8ff43a8efbbda678b0',
+ 'src/components/sistema/ConfigCenter.jsx':'603016bd9f1731ae2d34ffd024cce71d27e24bb24cafc93f1da2fbe297f29f8b',
+ 'src/components/administracao-sistema/configuracoes-gerais/IAPanel.jsx':'44f20eae0cb43517e884bdbaabe991948419117365e0ecf9e480d7323ded9a4b',
+ 'src/components/governanca/PainelGovernanca.jsx':'e97a5f5cd274f1ae5375bca6422b1bd23dbc4017844ece91c4155a6b34481353',
  'src/components/integracoes/TesteGoogleMaps.jsx':'f1724c7be971b0051efdf10330c155a827c28a4fd7eb3fb5afebecd1e3ceb0d6',
  'src/components/financeiro/contas-receber/TabelaReceber.jsx':'08ed6638cff8e41c858ffea4dec28ede0c4d6e0dbbb40a42252636556afee4a3',
- 'src/components/cadastros/openCadastroWindow.js':'453624c5a33c0e3d0e8017a854cd41ddd6ae0a792d18928b98b9b4698c6ee5db',
+ 'src/components/cadastros/openCadastroWindow.js':'1e53313d382742926caf005bf60adca98344e59c6473770c32fe2843bf70f3a3',
  'src/components/lib/exportacaoPDF.jsx':'b1e40e79cb6481e9de877b08092575013fc5e61993f2edb0c01c191117b361e9',
  'src/components/portal/DocumentosCliente.jsx':'0e4848aa60436a8ecca32feaa1d5758214261e57bca597915e7c80ba6aeae95c',
 };
@@ -36,10 +38,6 @@ const reviewedPresentation = {
     ],
   ],
   "src/components/governanca/PainelGovernanca.jsx": [
-    [
-      "  if (!podeVerGovernanca) {\n    return <div className=\"p-4 text-sm text-slate-500\">Sem permissão para visualizar governanca.</div>;\n  }",
-      "  if (!podeVerGovernanca) {\n    return <div className=\"p-4 text-sm text-slate-500\">Sem permissao para visualizar governanca.</div>;\n  }",
-    ],
     [
       "      <Tabs defaultValue=\"logs\" className=\"space-y-4\">\n        <TabsList aria-label=\"Abas de governança e auditoria\">\n          <TabsTrigger value=\"logs\" data-action=\"Governanca.tab.logs\" data-permission=\"Sistema.Seguranca.visualizar\" data-context-required=\"group-or-company\">Logs de Auditoria</TabsTrigger>",
       "      <Tabs defaultValue=\"logs\" className=\"space-y-4\">\n        <TabsList>\n          <TabsTrigger value=\"logs\" data-action=\"Governanca.tab.logs\" data-permission=\"Sistema.Seguranca.visualizar\" data-context-required=\"group-or-company\">Logs de Auditoria</TabsTrigger>",
@@ -191,21 +189,22 @@ test('actual portal link handler validates captured URL again on click without c
 });
 const noop=()=>assert.fail('Unexpected side effect');
 const stubModule=new Proxy({}, {get:(_,name)=>name==='__esModule'?true:(props)=>React.createElement('synthetic-'+String(name).toLowerCase(),null,props?.children)});
-function componentHarness(file,context={},before=false){
- const queries=[],hooks={...React,useState:value=>[value,noop],useMemo:fn=>fn(),useEffect:noop};
- const dependencies={react:hooks,'@tanstack/react-query':{useQuery:options=>{queries.push(options);return {data:[],refetch:noop,isFetching:false};},useQueryClient:()=>({invalidateQueries:noop})},
-  '@/api/base44Client':{base44:{}},'@/components/lib/useContextoVisual':{useContextoVisual:()=>context},
-  '@/components/lib/usePermissions':()=>({hasPermission:()=>false,isAdmin:()=>false}),
-  '@/components/lib/UserContext':{useUser:()=>({user:null})},'@/components/ui/use-toast':{useToast:()=>({toast:noop})},
-  '@/components/lib/useToggleConfig':{loadScopedConfiguracaoSistema:noop,useToggleConfig:()=>({saving:false,handleToggle:noop,getToggleValue:()=>false})},
-  'lucide-react':stubModule,'@/components/sistema/ToggleRow':'SyntheticToggle','@/components/ProtectedAction':stubModule,
+function componentHarness(file,context={},before=false,permission=()=>false,queryData=()=>[],session={}){
+ const queries=[],refetches=[],hooks={...React,useState:value=>[session.revision??value,update=>{session.revision=update(session.revision??value);}],useMemo:fn=>fn(),useEffect:noop,useLayoutEffect:effect=>{if(session.observe&&!session.unsubscribe)session.unsubscribe=effect();}};
+ const dependencies={react:hooks,'@tanstack/react-query':{useQuery:options=>{queries.push(options);return {data:queryData(options.queryKey),refetch:settings=>refetches.push([options.queryKey[0],settings]),isFetching:false};},useQueryClient:()=>({invalidateQueries:noop})},
+  '@/api/erpHttpSession':{subscribeErpHttpContext:listener=>{session.change=listener;return ()=>{delete session.change;};}},'@/api/base44Client':{base44:{}},'@/components/lib/useContextoVisual':{useContextoVisual:()=>context},
+  '@/components/lib/iaInvocationPolicy':{buildIaConfigQueryKey},
+  '@/components/lib/usePermissions':()=>({hasPermission:permission,isAdmin:()=>false,user:session.user??{id:'synthetic-user'}}),
+  '@/components/lib/UserContext':{useUser:()=>({user:session.user??null})},'@/components/ui/use-toast':{useToast:()=>({toast:noop})},
+  '@/components/lib/useToggleConfig':{canEditConfigByPermission:check=>check(),loadScopedConfiguracaoSistema:noop,useToggleConfig:()=>({saving:false,handleToggle:noop,getToggleValue:()=>false})},
+  'lucide-react':stubModule,'@/components/ui/switch':{Switch:'SyntheticSwitch'},'@/components/sistema/ToggleRow':'SyntheticToggle','@/components/ProtectedAction':stubModule,
   '../EstagiosRecebimentoWidget':'SyntheticEstagios','@/components/ui/erp/DataTable':'SyntheticTable'};
- for(const module of ['card','badge','tabs','table','button','input','label','alert','checkbox'])dependencies['@/components/ui/'+module]=stubModule;
+ for(const module of ['card','badge','tabs','table','button','input','label','alert','checkbox','scroll-area'])dependencies['@/components/ui/'+module]=stubModule;
  const source=before?consumerWindowRemainder(file,read(file)):read(file);
- return {component:load(file,dependencies,{localStorage:{getItem:()=>null}},source).default,queries};
+ return {component:load(file,dependencies,{localStorage:{getItem:()=>null}},source).default,queries,refetches};
 }
 const normalized=tree=>JSON.parse(JSON.stringify(tree,(_,value)=>typeof value==='function'?'[function]':typeof value==='symbol'?String(value):value));
-for(const file of ['src/components/sistema/ConfigCenter.jsx','src/components/governanca/PainelGovernanca.jsx','src/components/integracoes/TesteGoogleMaps.jsx'])test(`${file}: optional metadata keeps actual render and query scope identical`,()=>{
+for(const file of ['src/components/sistema/ConfigCenter.jsx','src/components/integracoes/TesteGoogleMaps.jsx'])test(`${file}: optional metadata keeps actual render and query scope identical`,()=>{
  for(const context of [{},{grupoAtual:{id:'synthetic-g'}},{grupoAtual:{id:'synthetic-g'},empresaAtual:{id:'synthetic-e',group_id:'synthetic-g'}}]){
   const current=componentHarness(file,context),old=componentHarness(file,context,true);
   assert.deepEqual(normalized(current.component({})),normalized(old.component({})));
@@ -291,4 +290,385 @@ test('portal document context rejects a changed session before fetching the link
    entities: {Cliente: {filter: () => assert.fail('Should not query a changed session')}},
   });
  await assert.rejects(resolve, /Sessão do portal alterada/);
+});
+
+test('Governança só consulta o contexto autenticado e recusa parâmetros de outro grupo', () => {
+ const file = 'src/components/governanca/PainelGovernanca.jsx';
+ const context = { contextoValido: true, contextoCanonico: { groupId: 'g1', empresaId: 'e1', scopeType: 'empresa' } };
+ const allowed = componentHarness(file, context, false, () => true);
+ allowed.component({ empresaId: 'e1', grupoId: 'g1' });
+ assert.equal(allowed.queries.length, 3);
+ assert.ok(allowed.queries.every(query => query.enabled && query.queryKey[1] === JSON.stringify(['synthetic-user', 'g1', 'e1', 'empresa'])));
+ const foreign = componentHarness(file, context, false, () => true);
+ foreign.component({ grupoId: 'g2' });
+ assert.ok(foreign.queries.every(query => !query.enabled));
+});
+
+test('ConfigCenter scopes IA reads to the authorized actor, group and company', () => {
+ const file = 'src/components/sistema/ConfigCenter.jsx';
+ const context = {
+  contextoValido: true,
+  contextoCanonico: { groupId: 'g', empresaId: 'e', scopeType: 'company' },
+ };
+ const cachedIA = key => key[0] === 'configs-ia'
+  ? [{ id: 'cached', modulo: 'Comercial', funcionalidade: 'Configuração anteriormente autorizada' }]
+  : [];
+ const restricted = componentHarness(file, context, false, (_module, section) => section === 'Configuracoes', cachedIA);
+ const restrictedTree = JSON.stringify(normalized(restricted.component({})));
+ assert.doesNotMatch(restrictedTree, /Configuração anteriormente autorizada|IA Preditiva de Vendas/);
+ assert.deepEqual(restricted.queries.map(q => q.enabled), [true, false]);
+
+ const allowed = componentHarness(file, context, false, () => true, cachedIA);
+ assert.match(JSON.stringify(normalized(allowed.component({}))), /Configuração anteriormente autorizada/);
+ assert.deepEqual(allowed.queries.map(q => q.enabled), [true, true]);
+ assert.deepEqual(allowed.queries[1].queryKey, ['configs-ia', 'e', 'g', 'synthetic-user', 'company', '-updated_date', 500, 0]);
+
+ const mismatched = componentHarness(file, context, false, () => true);
+ mismatched.component({ empresaId: 'outra' });
+ assert.deepEqual(mismatched.queries.map(q => q.enabled), [false, false]);
+});
+
+test('IAConfig invalidation refreshes both views only for the mutation scope', async () => {
+ const client = new QueryClient();
+ const scope = buildIaConfigQueryKey('e', 'g', 'actor', 'company');
+ const adminList = [...scope, '-created_date', 999];
+ const centerList = [...scope, '-updated_date', 500];
+ const otherActorList = [...buildIaConfigQueryKey('e', 'g', 'other', 'company'), '-updated_date', 500];
+ const otherCompanyList = [...buildIaConfigQueryKey('other', 'g', 'actor', 'company'), '-updated_date', 500];
+
+ for (const key of [adminList, centerList, otherActorList, otherCompanyList]) client.setQueryData(key, []);
+ await client.invalidateQueries({ queryKey: scope });
+ assert.equal(client.getQueryState(adminList).isInvalidated, true);
+ assert.equal(client.getQueryState(centerList).isInvalidated, true);
+ assert.equal(client.getQueryState(otherActorList).isInvalidated, false);
+ assert.equal(client.getQueryState(otherCompanyList).isInvalidated, false);
+ client.clear();
+});
+
+test('IA default creation stops after a context change and refreshes the partially written scope', async () => {
+ const source = read('src/components/administracao-sistema/IAOtimizacaoIndex.jsx');
+ const start = source.indexOf('  const criarConfigsPadraoMutation = useMutation(');
+ const end = source.indexOf('  if (carregandoContexto || carregandoPermissoes)', start);
+ assert.ok(start >= 0 && end > start);
+ const build = new Function(
+  'useMutation', 'contextoValido', 'podeCriarIA', 'versaoCriacao', 'filterInContext',
+  'createInContext', 'IA_CONFIGS_PADRAO', 'eId', 'gId', 'user', 'queryClient', 'iaConfigQueryKey', 'configsConfirmadas', 'toast',
+  source.slice(start, end) + '\nreturn criarConfigsPadraoMutation;',
+ );
+ const version = { current: 1 };
+ const writes = [];
+ const invalidations = [];
+ const notifications = [];
+ const scopeKey = buildIaConfigQueryKey('e', 'g', 'user', 'company');
+ const mutation = build(
+  options => options, true, true, version, async (_entity, criteria) => {
+   assert.deepEqual(criteria, { group_id: 'g', empresa_id: 'e' });
+   return [
+    { modulo: 'Já aplicado', funcionalidade: 'Padrao', group_id: 'g', empresa_id: 'e' },
+    { modulo: 'A', funcionalidade: 'A', group_id: 'g', empresa_id: 'outra' },
+   ];
+  },
+  async (entity, payload) => {
+   writes.push([entity, payload.empresa_id, payload.modulo]);
+   version.current += 1;
+   return { id: 'fixture', ...payload };
+  },
+  [{ modulo: 'Já aplicado', funcionalidade: 'Padrao' }, { modulo: 'A', funcionalidade: 'A' }, { modulo: 'B', funcionalidade: 'B' }],
+  'e', 'g', { id: 'user' },
+  { invalidateQueries: async options => invalidations.push(options) }, scopeKey, true,
+  { success: message => notifications.push(message), error: message => notifications.push(message) },
+ );
+ await assert.rejects(mutation.mutationFn(1), /contexto de IA mudou/);
+ assert.deepEqual(writes, [['IAConfig', 'e', 'A']]);
+ assert.deepEqual(invalidations, [{ queryKey: scopeKey, refetchType: 'none' }]);
+ await mutation.onSuccess({ criadas: [{ id: 'fixture' }], queryKey: scopeKey }, 1);
+ mutation.onError(new Error('erro da sessão anterior'), 1);
+ assert.deepEqual(notifications, []);
+ assert.deepEqual(invalidations.at(-1), { queryKey: scopeKey, refetchType: 'none' });
+});
+
+test('embedded ConfigCenter omits the second IAConfig list and keeps IA toggles read-only without edit permission', () => {
+ const context = {
+  contextoValido: true,
+  contextoCanonico: { groupId: 'g', empresaId: 'e', scopeType: 'company' },
+ };
+ const cache = key => key[0] === 'configs-ia'
+  ? [{ id: 'cached', modulo: 'Comercial', funcionalidade: 'Lista já exibida no painel' }]
+  : [];
+ const view = componentHarness('src/components/sistema/ConfigCenter.jsx', context, false,
+  (_module, _section, action) => action === 'visualizar', cache);
+ const rendered = JSON.stringify(normalized(view.component({ showIaConfigList: false })));
+ assert.deepEqual(view.queries.map(q => q.enabled), [true, false]);
+ assert.doesNotMatch(rendered, /Lista já exibida no painel/);
+ assert.match(rendered, /"chave":"cc_ia_preditiva_vendas"[^}]*"disabled":true/);
+});
+
+test('profile history scopes cached audit details and hides them when permission is denied', () => {
+ const file = 'src/components/sistema/HistoricoAlteracoesPerfil.jsx';
+ const context = {
+  contextoValido: true,
+  contextoCanonico: { groupId: 'g', empresaId: 'e', scopeType: 'empresa' },
+ };
+ const cache = () => [{ id: 'audit', descricao: 'Detalhe de auditoria em cache' }];
+ const denied = componentHarness(file, context, false, () => false, cache);
+ assert.doesNotMatch(JSON.stringify(normalized(denied.component({ perfilId: 'p' }))), /Detalhe de auditoria em cache/);
+ assert.equal(denied.queries[0].enabled, false);
+ const allowed = componentHarness(file, context, false, () => true, cache);
+ assert.match(JSON.stringify(normalized(allowed.component({ perfilId: 'p' }))), /Detalhe de auditoria em cache/);
+ assert.deepEqual(allowed.queries[0].queryKey, ['auditoria-perfil', 'p', 'synthetic-user', 'g', 'e', 'empresa', 0]);
+});
+
+test('profile history queries matching profile events before limiting results', async () => {
+ const file = 'src/components/sistema/HistoricoAlteracoesPerfil.jsx';
+ const matching = { id: 'ok', entidade: 'PerfilAcesso', registro_id: 'profile' };
+ const view = componentHarness(file, {
+  contextoValido: true,
+  contextoCanonico: { groupId: 'g', empresaId: 'e', scopeType: 'empresa' },
+  filterInContext: async (entity, criteria, sort, limit) => {
+   assert.equal(entity, 'AuditLog');
+   assert.equal(sort, '-created_date');
+   assert.equal(limit, 50);
+   assert.deepEqual(criteria, { $and: [
+    { $or: [{ entity_type: 'PerfilAcesso' }, { entidade: 'PerfilAcesso' }, { entity_name: 'PerfilAcesso' }] },
+    { $or: [{ entity_id: 'profile' }, { entidade_id: 'profile' }, { registro_id: 'profile' }] },
+   ] });
+   return [matching, { ...matching, registro_id: 'other' }, { ...matching, entidade: 'User' }];
+  },
+ }, false, () => true);
+ view.component({ perfilId: 'profile' });
+ assert.deepEqual(await view.queries[0].queryFn(), [matching]);
+});
+
+test('profile audit refreshes its scoped history after the audit write completes', async () => {
+ const source = read('src/components/sistema/GerenciamentoAcessosCompleto.jsx');
+ const start = source.indexOf('  const registrarAuditoriaAcesso =');
+ const end = source.indexOf('  const empresasDoUsuario =', start);
+ assert.ok(start >= 0 && end > start);
+ const build = new Function('createInContext', 'user', 'empresaAtivaId', 'grupoAtivoId', 'contexto',
+  'queryClient', 'revisaoPerfil', source.slice(start, end) + '\nreturn registrarAuditoriaAcesso;');
+ const calls = [];
+ let completeWrite;
+ const write = new Promise(resolve => { completeWrite = resolve; });
+ const revision = { current: 0 };
+ const audit = build((entity, record, scopeField) => {
+  calls.push([entity, record.registro_id, scopeField]);
+  return write;
+ }, { id: 'actor' }, null, 'g', 'grupo', {
+  invalidateQueries: options => calls.push(options),
+ }, revision);
+ const pending = audit({ acao: 'Edicao', registro_id: 'p' });
+ assert.deepEqual(calls, [['AuditLog', 'p', 'group_id']]);
+ completeWrite();
+ await pending;
+ assert.deepEqual(calls[1], {
+  queryKey: ['auditoria-perfil', 'p', 'actor', 'g', null, 'grupo'],
+  refetchType: 'active',
+ });
+});
+
+test('old profile save completion refreshes data without closing the new context form', () => {
+ const source = read('src/components/sistema/GerenciamentoAcessosCompleto.jsx');
+ const start = source.indexOf('  const salvarPerfilMutation = useMutation(');
+ const end = source.indexOf('  const salvarPermissaoEmpresaMutation', start);
+ assert.ok(start >= 0 && end > start);
+ const build = new Function(
+  'useMutation', 'revisaoPerfil', 'invalidarConsultasPerfil', 'queryClient',
+  'setPerfilDialogContext', 'setEditingPerfil', 'resetFormPerfil', 'toast',
+  source.slice(start, end) + '\nreturn salvarPerfilMutation;',
+ );
+ const revision = { current: 1 };
+ const calls = [];
+ const options = build(
+  value => value, revision, (id, active) => calls.push(['refresh', id, active]),
+  { invalidateQueries: ({ refetchType }) => calls.push(['refresh-audit', refetchType]) },
+  () => calls.push('close'), () => calls.push('clear'), () => calls.push('reset'),
+  { success: () => calls.push('success'), error: () => calls.push('error') },
+ );
+ const originalRevision = options.onMutate();
+ revision.current += 1;
+ options.onSuccess({ registroId: 'p', acao: 'Edicao' }, {}, originalRevision);
+ options.onError(new Error('old context'), {}, originalRevision);
+ assert.deepEqual(calls, [['refresh', 'p', false], ['refresh-audit', 'none']]);
+
+ options.onSuccess({ registroId: 'p2', acao: 'Criacao' }, {}, options.onMutate());
+ assert.deepEqual(calls.slice(-4), ['close', 'clear', 'reset', 'success']);
+});
+
+test('late access mutations invalidate the originating company without altering the current form', () => {
+ const source = read('src/components/sistema/GerenciamentoAcessosCompleto.jsx');
+ const start = source.indexOf('  const salvarPermissaoEmpresaMutation =');
+ const end = source.indexOf('  const excluirPerfilMutation =', start);
+ assert.ok(start >= 0 && end > start);
+ const build = new Function('useMutation', 'revisaoPerfil', 'scopeKey', 'queryClient',
+  'setPermissaoDialogContext', 'toast',
+  source.slice(start, end) + '\nreturn [salvarPermissaoEmpresaMutation, atualizarUsuarioMutation];');
+ const calls = [];
+ const revision = { current: 1 };
+ const dependencies = [
+  { invalidateQueries: options => calls.push(options) },
+  () => calls.push('close'),
+  { success: () => calls.push('success'), error: () => calls.push('error') },
+ ];
+ const past = build(options => options, revision, 'empresa-origem', ...dependencies);
+ const origins = past.map(options => options.onMutate());
+ revision.current++;
+ const current = build(options => options, revision, 'empresa-atual', ...dependencies);
+ const input = { usuario_id: 'user', empresa_id: 'empresa-origem' };
+ current.forEach((options, index) => {
+  options.onSuccess({}, input, origins[index]);
+  options.onError(new Error('resposta anterior'), input, origins[index]);
+ });
+ assert.deepEqual(calls, [
+  { queryKey: ['permissoes-empresa', 'empresa-origem'], refetchType: 'none' },
+  { queryKey: ['permissoes-empresa', 'user', 'empresa-origem'], refetchType: 'none' },
+  { queryKey: ['usuarios', 'empresa-origem'], refetchType: 'none' },
+ ]);
+});
+
+test('invitation requires backend confirmation for its original company and suppresses stale feedback', async () => {
+ const source = read('src/components/administracao-sistema/gestao-acessos/UsuariosTab.jsx');
+ const start = source.indexOf('  const handleInvite =');
+ const end = source.indexOf('  const filtered =', start);
+ assert.ok(start >= 0 && end > start);
+ const build = new Function('convitePendente', 'podeConvidar', 'contextoValido',
+  'toast', 'auditarUsuario', 'dadosContextoConvite', 'prompt', 'sanitizeEmail',
+  'isValidEmail', 'revisaoConvite', 'contexto', 'empresaId', 'setConvidando', 'base44',
+  'grupoAtivoId', 'qc', 'scopeKey', source.slice(start, end) + '\nreturn handleInvite;');
+ const calls = [];
+ const inflight = { current: false };
+ const revision = { current: 0 };
+ const run = (invoke) => build(inflight, true, true,
+  { success: () => calls.push('success'), error: () => calls.push('error') },
+  async () => calls.push('audit'), x => x, () => 'fixture@example.test', x => x,
+  () => true, revision, 'empresa', 'e', () => {}, { functions: { invoke } }, 'g',
+  { invalidateQueries: options => calls.push(options) }, 'original-scope')();
+
+ await run(async () => ({ data: { ok: true, group_id: 'g', empresa_id: 'outside' } }));
+ assert.deepEqual(calls, ['audit', 'error']);
+ assert.equal(inflight.current, false);
+
+ calls.length = 0;
+ await run(async () => {
+  revision.current++;
+  return { data: { ok: true, group_id: 'g', empresa_id: 'e' } };
+ });
+ assert.deepEqual(calls, [{ queryKey: ['usuarios', 'original-scope'], refetchType: 'none' }]);
+ assert.equal(inflight.current, true);
+});
+
+test('ConfigCenter refreshes each active query once and skips IA after access is revoked', () => {
+ const file = 'src/components/sistema/ConfigCenter.jsx';
+ const context = { contextoValido: true, contextoCanonico: { groupId: 'g', empresaId: 'e', scopeType: 'company' } };
+ function refreshButton(node) {
+  if (!node?.props) return undefined;
+  if (node.props['data-action'] === 'ConfigCenter.atualizar') return node;
+  return [node.props.children].flat(Infinity).map(refreshButton).find(Boolean);
+ }
+ for (const allowIA of [false, true]) {
+  const harness = componentHarness(file, context, false, (_module, section) => section === 'Configuracoes' || allowIA);
+  const button = refreshButton(harness.component({}));
+  assert.ok(button);
+  button.props.onClick();
+  const expected = allowIA ? ['config-center-v2', 'configs-ia'] : ['config-center-v2'];
+  assert.deepEqual(harness.refetches, expected.map(key => [key, { cancelRefetch: false }]));
+ }
+});
+
+test('ConfigCenter rekeys configuration and IA reads when the HTTP session changes in the same company', () => {
+ const file = 'src/components/sistema/ConfigCenter.jsx';
+ const context = { contextoValido: true, contextoCanonico: { groupId: 'g', empresaId: 'e', scopeType: 'company' } };
+ const session = { observe: true };
+ const harness = componentHarness(file, context, false, () => true, () => [], session);
+ harness.component({});
+ session.change();
+ harness.component({});
+ assert.deepEqual(harness.queries.map(query => query.queryKey.at(-1)), [0, 0, 1, 1]);
+ session.unsubscribe();
+ assert.equal(session.change, undefined);
+});
+
+test('standalone config toggle drops the previous session query and blocks invalid context', () => {
+ const file = 'src/components/sistema/ToggleConfigGlobal.jsx';
+ const context = { contextoValido: true, contextoCanonico: { groupId: 'g', empresaId: 'e', scopeType: 'empresa' } };
+ const session = { observe: true, user: { id: 'u' } };
+ const harness = componentHarness(file, context, false, () => true, () => [], session);
+ harness.component({ configKey: 'exemplo' });
+ session.change();
+ harness.component({ configKey: 'exemplo' });
+ context.contextoValido = false;
+ harness.component({ configKey: 'exemplo' });
+ assert.deepEqual(harness.queries.map(query => query.enabled), [true, true, false]);
+ assert.deepEqual(harness.queries.map(query => query.queryKey.at(-1)), [0, 1, 1]);
+ assert.deepEqual(harness.queries[1].queryKey.slice(1, -1), ['empresa', 'e', 'g', 'u']);
+ session.unsubscribe();
+});
+
+test('profile history changes cache key when the HTTP session changes in the same company', () => {
+ const context = { contextoValido: true, contextoCanonico: { groupId: 'g', empresaId: 'e', scopeType: 'empresa' } };
+ const session = { observe: true };
+ const harness = componentHarness('src/components/sistema/HistoricoAlteracoesPerfil.jsx', context, false, () => true, () => [], session);
+ harness.component({ perfilId: 'p' });
+ session.change();
+ harness.component({ perfilId: 'p' });
+ assert.deepEqual(harness.queries.map(query => query.queryKey.at(-1)), [0, 1]);
+ session.unsubscribe();
+});
+
+test('profile writes completed after a session change do not send a second audit request', async () => {
+ const source = read('src/components/sistema/GerenciamentoAcessosCompleto.jsx');
+ for (const [name, next, payload] of [
+  ['salvarPerfilMutation', '  const salvarPermissaoEmpresaMutation', { id: 'p', nome_perfil: 'Perfil' }],
+  ['excluirPerfilMutation', '  // Reset form', 'p'],
+ ]) {
+  const start = source.indexOf(`  const ${name} = useMutation`);
+  const end = source.indexOf(next, start);
+  assert.ok(start >= 0 && end > start);
+  const revision = { current: 0 };
+  const audit = [];
+  const completeWrite = async () => {
+   revision.current++;
+   return { id: 'p' };
+  };
+  const deps = {
+   useMutation: options => options, revisaoPerfil: revision, contexto: 'empresa',
+   contextoValido: true, podeCriarPerfil: true, podeEditarPerfil: true, podeExcluirPerfil: true,
+   buildPerfilSaveBlock: () => null, buildPerfilDeleteBlock: () => null,
+   perfis: [{ id: 'p' }], empresaAtivaId: 'e', grupoAtivoId: 'g',
+   updateInContext: completeWrite, deleteInContext: completeWrite,
+   registrarAuditoriaAcesso: entry => audit.push(entry),
+  };
+  const mutation = new Function(...Object.keys(deps), source.slice(start, end) + `\nreturn ${name};`)(...Object.values(deps));
+  const result = await mutation.mutationFn(payload);
+  assert.equal(result.registroId ?? result.id, 'p');
+  assert.deepEqual(audit, []);
+ }
+});
+
+test('access analysis blocks unavailable requests and discards a response from an old context', async () => {
+ const source = read('src/components/sistema/GerenciamentoAcessosCompleto.jsx');
+ const start = source.indexOf('  const analisarComIA =');
+ const end = source.indexOf('  // Verificar se uma permissão', start);
+ assert.ok(start >= 0 && end > start);
+ const build = new Function(
+  'analiseIADisponivel', 'analiseIAAtiva', 'setRecomendacoesIA', 'setAnalisandoIA',
+  'base44', 'perfis', 'usuarios', 'estatisticas', 'analiseAcessosSchema', 'toast',
+  source.slice(start, end) + '\nreturn analisarComIA;',
+ );
+ const active = { current: null };
+ const events = [];
+ let finish;
+ const response = new Promise(resolve => { finish = resolve; });
+ const args = [
+  active, value => events.push(['result', value]), value => events.push(['busy', value]),
+  { integrations: { Core: { InvokeLLM: () => { events.push('request'); return response; } } } },
+  [], [], { usuariosSemPerfil: 0, admins: 0, conflitosTotal: 0 },
+  { parse: value => value }, { success: () => events.push('success'), error: () => events.push('error') },
+ ];
+ await build(false, ...args)();
+ assert.deepEqual(events, []);
+ const pending = build(true, ...args)();
+ active.current = null;
+ finish({ resumo: 'contexto anterior' });
+ await pending;
+ assert.deepEqual(events, [['result', null], ['busy', true], 'request']);
 });

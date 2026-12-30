@@ -24,16 +24,14 @@ export default function ProtectedSection({
   const { isLoading, hasPermission } = usePermissions();
   const { user } = useUser();
   const { empresaAtual, grupoAtual } = useContextoVisual();
-  const loggedRef = useRef(false);
+  const ultimoBloqueioAuditado = useRef(null);
   const [openDenied, setOpenDenied] = useState(false);
-  const [requestingAccess, setRequestingAccess] = useState(false);
-  const [requestedAccess, setRequestedAccess] = useState(false);
 
   // Sem bypass de role=admin: árvore explícita + entityGuard (fail-closed).
   const allowed = !isLoading && hasPermission(modulo, section, action);
   const key = `${user?.id || '-'}|${user?.role || '-'}|${user?.empresa_id || '-'}|${JSON.stringify(user?.permissoes || {})}|${getGuardKey(modulo, section, action, empresaAtual?.id, grupoAtual?.id)}`;
   const [guardResult, setGuardResult] = useState(null);
-  const allowedFinal = guardResult?.key === key ? guardResult.allowed : null;
+  const allowedFinal = !allowed ? false : guardResult?.key === key ? guardResult.allowed : null;
 
   useEffect(() => {
     const setAllowedFinal = (value) => setGuardResult({ key, allowed: value });
@@ -91,12 +89,14 @@ export default function ProtectedSection({
 
   useEffect(() => {
     if (isLoading) return;
-    if (allowedFinal === false && !loggedRef.current) {
-      loggedRef.current = true;
+    if (allowedFinal !== false || !user?.id || ultimoBloqueioAuditado.current === key) return;
+    ultimoBloqueioAuditado.current = key;
+
+    async function auditarBloqueio() {
       try {
-        base44.entities.AuditLog.create({
-          usuario: user?.full_name || user?.email || 'Usuário',
-          usuario_id: user?.id,
+        await base44.entities.AuditLog.create({
+          usuario: user.full_name || user.email || 'Usuário',
+          usuario_id: user.id,
           empresa_id: empresaAtual?.id || null,
           empresa_nome: empresaAtual?.nome_fantasia || empresaAtual?.razao_social || null,
           acao: 'Bloqueio',
@@ -110,7 +110,9 @@ export default function ProtectedSection({
         console.error('[Auditoria] Falha ao registrar acesso negado.', error);
       }
     }
-  }, [isLoading, allowedFinal, action, modulo, section, user?.id, empresaAtual?.id]);
+
+    void auditarBloqueio();
+  }, [isLoading, allowedFinal, action, modulo, section, user, empresaAtual, key]);
 
   useEffect(() => {
     if (!isLoading && allowedFinal === false) setOpenDenied(true);
@@ -121,8 +123,8 @@ export default function ProtectedSection({
     if (hideInstead) return fallback;
     if (disableInstead) {
       return (
-        <div className="opacity-50 pointer-events-none w-full h-full">
-          {fallback || children}
+        <div aria-disabled="true" className="opacity-50 pointer-events-none w-full h-full">
+          {fallback ?? <span role="status">Sem permissão para esta ação.</span>}
         </div>
       );
     }
@@ -142,33 +144,10 @@ export default function ProtectedSection({
               {section && <p><strong>Seção:</strong> {section}</p>}
               <p><strong>Ação:</strong> {action}</p>
             </div>
-            {requestedAccess && (
-              <div className="text-xs text-emerald-600 mt-2">
-                Pedido de acesso enviado para aprovação.
-              </div>
-            )}
+            <p className="text-sm text-slate-600">
+              Contate o administrador do ERP para solicitar essa permissão.
+            </p>
             <DialogFooter>
-              <Button
-                variant="default"
-                disabled={requestingAccess || requestedAccess}
-                onClick={async () => {
-                  try {
-                    setRequestingAccess(true);
-                    await base44.functions.invoke('solicitacoesAprovacao', {
-                      module: modulo || 'Sistema',
-                      section,
-                      action,
-                      empresa_id: empresaAtual?.id || null,
-                      group_id: grupoAtual?.id || null,
-                    });
-                    setRequestedAccess(true);
-                  } finally {
-                    setRequestingAccess(false);
-                  }
-                }}
-              >
-                {requestedAccess ? 'Solicitado' : (requestingAccess ? 'Solicitando…' : 'Solicitar acesso')}
-              </Button>
               <Button variant="outline" onClick={() => setOpenDenied(false)}>Fechar</Button>
             </DialogFooter>
           </DialogContent>

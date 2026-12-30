@@ -1,20 +1,21 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Settings, Users, Shield, FileText, Wrench, Brain, Plug } from "lucide-react";
+import ErrorBoundary from "@/components/lib/ErrorBoundary";
 import usePermissions from "@/components/lib/usePermissions";
 import ProtectedSection from "@/components/security/ProtectedSection";
 import { useUser } from "@/components/lib/UserContext";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
 
-// Lazy sub-modules para não carregar tudo ao mesmo tempo
 import AdminStatusBar from "@/components/administracao-sistema/AdminStatusBar";
-import ConfiguracoesGeraisIndex from "@/components/administracao-sistema/configuracoes-gerais/ConfiguracoesGeraisIndex";
-import IntegracoesIndex from "@/components/administracao-sistema/IntegracoesIndex";
-import AuditoriaLogsIndex from "@/components/administracao-sistema/auditoria-logs/AuditoriaLogsIndex";
-import SegurancaGovernancaIndex from "@/components/administracao-sistema/seguranca-governanca/SegurancaGovernancaIndex";
-import IAOtimizacaoIndex from "@/components/administracao-sistema/IAOtimizacaoIndex";
-import GestaoAcessosIndex from "@/components/administracao-sistema/gestao-acessos/GestaoAcessosIndex";
-import AdminFerramentas from "@/components/administracao-sistema/AdminFerramentas";
+
+const ConfiguracoesGeraisIndex = lazy(() => import("@/components/administracao-sistema/configuracoes-gerais/ConfiguracoesGeraisIndex"));
+const IntegracoesIndex = lazy(() => import("@/components/administracao-sistema/IntegracoesIndex"));
+const AuditoriaLogsIndex = lazy(() => import("@/components/administracao-sistema/auditoria-logs/AuditoriaLogsIndex"));
+const SegurancaGovernancaIndex = lazy(() => import("@/components/administracao-sistema/seguranca-governanca/SegurancaGovernancaIndex"));
+const IAOtimizacaoIndex = lazy(() => import("@/components/administracao-sistema/IAOtimizacaoIndex"));
+const GestaoAcessosIndex = lazy(() => import("@/components/administracao-sistema/gestao-acessos/GestaoAcessosIndex"));
+const AdminFerramentas = lazy(() => import("@/components/administracao-sistema/AdminFerramentas"));
 
 const TAB_DEFS = [
   { value: "gerais",      label: "Parâmetros Gerais",     icon: Settings,  perm: "Configurações",    color: "blue" },
@@ -217,84 +218,88 @@ export default function AdminTabs({
         <AdminStatusBar />
       </div>
 
-      {/* ── PARÂMETROS GERAIS ── */}
-      <TabsContent value="gerais" className="mt-4">
-        <ProtectedSection
-          module="Sistema" section={["Configurações"]} action="visualizar"
-          fallback={<p className="p-4 text-sm text-slate-500">Acesso restrito às Configurações.</p>}
-        >
-          <div className="w-full h-full overflow-auto">
-            <ConfiguracoesGeraisIndex />
-          </div>
-        </ProtectedSection>
-      </TabsContent>
+      <ErrorBoundary key={resolvedTab}>
+        <Suspense fallback={<p className="mt-4 p-4" role="status" aria-live="polite" aria-busy="true">Carregando aba…</p>}>
+          {/* ── PARÂMETROS GERAIS ── */}
+          <TabsContent value="gerais" className="mt-4">
+            <ProtectedSection
+              module="Sistema" section={["Configurações"]} action="visualizar"
+              fallback={<p className="p-4 text-sm text-slate-500">Acesso restrito às Configurações.</p>}
+            >
+              <div className="w-full h-full overflow-auto">
+                <ConfiguracoesGeraisIndex />
+              </div>
+            </ProtectedSection>
+          </TabsContent>
 
-      {/* ── INTEGRAÇÕES ── */}
-      <TabsContent value="integracoes" className="mt-4">
-        <ProtectedSection
-          module="Sistema" section={["Integrações"]} action="visualizar"
-          fallback={<p className="p-4 text-sm text-slate-500">Acesso restrito às Integrações.</p>}
-        >
-          <div className="w-full h-full">
-            <IntegracoesIndex initialTab={null} />
-          </div>
-        </ProtectedSection>
-      </TabsContent>
+          {/* ── INTEGRAÇÕES ── */}
+          <TabsContent value="integracoes" className="mt-4">
+            <ProtectedSection
+              module="Sistema" section={["Integrações"]} action="visualizar"
+              fallback={<p className="p-4 text-sm text-slate-500">Acesso restrito às Integrações.</p>}
+            >
+              <div className="w-full h-full">
+                <IntegracoesIndex initialTab={null} />
+              </div>
+            </ProtectedSection>
+          </TabsContent>
 
-      {/* ── GESTÃO DE ACESSOS ── */}
-      <TabsContent value="acessos" className="mt-4">
-        <ProtectedSection
-          module="Sistema" section={["Controle de Acesso"]} action="visualizar"
-          fallback={<p className="p-4 text-sm text-slate-500">Acesso restrito à Gestão de Acessos.</p>}
-        >
-          <div className="w-full h-full overflow-hidden">
-            <GestaoAcessosIndex />
-          </div>
-        </ProtectedSection>
-      </TabsContent>
+          {/* ── GESTÃO DE ACESSOS ── */}
+          <TabsContent value="acessos" className="mt-4">
+            <ProtectedSection
+              module="Sistema" section={["Controle de Acesso"]} action="visualizar"
+              fallback={<p className="p-4 text-sm text-slate-500">Acesso restrito à Gestão de Acessos.</p>}
+            >
+              <div className="w-full h-full overflow-hidden">
+                <GestaoAcessosIndex />
+              </div>
+            </ProtectedSection>
+          </TabsContent>
 
-      {/* ── SEGURANÇA & GOVERNANÇA ── */}
-      <TabsContent value="seguranca" className="mt-4">
-        <ProtectedSection
-          module="Sistema" section={["Segurança"]} action="visualizar"
-          fallback={<p className="p-4 text-sm text-slate-500">Acesso restrito à Segurança.</p>}
-        >
-          <div className="w-full h-full">
-            <SegurancaGovernancaIndex />
-          </div>
-        </ProtectedSection>
-      </TabsContent>
+          {/* ── SEGURANÇA & GOVERNANÇA ── */}
+          <TabsContent value="seguranca" className="mt-4">
+            <ProtectedSection
+              module="Sistema" section={["Segurança"]} action="visualizar"
+              fallback={<p className="p-4 text-sm text-slate-500">Acesso restrito à Segurança.</p>}
+            >
+              <div className="w-full h-full">
+                <SegurancaGovernancaIndex />
+              </div>
+            </ProtectedSection>
+          </TabsContent>
 
-      {/* ── IA & OTIMIZAÇÃO ── */}
-      <TabsContent value="ia" className="mt-4">
-        <ProtectedSection
-          module="Sistema" section={["IA"]} action="visualizar"
-          fallback={<p className="p-4 text-sm text-slate-500">Acesso restrito às configurações de IA.</p>}
-        >
-          <div className="w-full h-full">
-            <IAOtimizacaoIndex initialTab={null} />
-          </div>
-        </ProtectedSection>
-      </TabsContent>
+          {/* ── IA & OTIMIZAÇÃO ── */}
+          <TabsContent value="ia" className="mt-4">
+            <ProtectedSection
+              module="Sistema" section={["IA"]} action="visualizar"
+              fallback={<p className="p-4 text-sm text-slate-500">Acesso restrito às configurações de IA.</p>}
+            >
+              <div className="w-full h-full">
+                <IAOtimizacaoIndex initialTab={null} />
+              </div>
+            </ProtectedSection>
+          </TabsContent>
 
-      {/* ── AUDITORIA E LOGS ── */}
-      <TabsContent value="auditoria" className="mt-4">
-        <ProtectedSection
-          module="Sistema" section={["Auditoria"]} action="visualizar"
-          fallback={<p className="p-4 text-sm text-slate-500">Acesso restrito à Auditoria.</p>}
-        >
-          <div className="w-full h-full">
-            <AuditoriaLogsIndex />
-          </div>
-        </ProtectedSection>
-      </TabsContent>
+          {/* ── AUDITORIA E LOGS ── */}
+          <TabsContent value="auditoria" className="mt-4">
+            <ProtectedSection
+              module="Sistema" section={["Auditoria"]} action="visualizar"
+              fallback={<p className="p-4 text-sm text-slate-500">Acesso restrito à Auditoria.</p>}
+            >
+              <div className="w-full h-full">
+                <AuditoriaLogsIndex />
+              </div>
+            </ProtectedSection>
+          </TabsContent>
 
-      {/* ── FERRAMENTAS (admin only) ── */}
-      {canAccessFerramentas && (
-        <TabsContent value="ferramentas" className="mt-4">
-          <AdminFerramentas empresaAtual={empresaAtual} grupoAtual={grupoAtual} />
-        </TabsContent>
-      )}
+          {/* ── FERRAMENTAS (admin only) ── */}
+          {canAccessFerramentas && (
+            <TabsContent value="ferramentas" className="mt-4">
+              <AdminFerramentas empresaAtual={empresaAtual} grupoAtual={grupoAtual} />
+            </TabsContent>
+          )}
+        </Suspense>
+      </ErrorBoundary>
     </Tabs>
   );
 }

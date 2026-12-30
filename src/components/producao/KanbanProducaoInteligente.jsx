@@ -28,13 +28,11 @@ export default function KanbanProducaoInteligente({ windowMode = false }) {
   const queryClient = useQueryClient();
   const { openWindow } = useWindow();
   const [filtroEmpresa, setFiltroEmpresa] = useState("todas");
-  const { empresaAtual, grupoAtual, filterInContext, updateInContext } = useContextoVisual();
+  const { contextoCanonico, contextoValido: contextoVisualValido, isLoading: carregandoContexto, filterInContext, updateInContext } = useContextoVisual();
   const { hasPermission } = usePermissions();
   const { user } = useUser();
-  const groupId = grupoAtual?.id || empresaAtual?.group_id || null;
-  const empresaId = empresaAtual?.id || null;
-  const contextoValido = Boolean(groupId && empresaId);
-  const contextKey = groupId ? `grupo:${groupId}` : `empresa:${empresaId || "sem-empresa"}`;
+  const { groupId, empresaId, scopeType } = contextoCanonico;
+  const contextoValido = contextoVisualValido && !carregandoContexto && Boolean(user?.id);
   const canViewKanban = hasPermission("Produção", "Kanban", "visualizar") || hasPermission("Produção", "Kanban", "ver") || hasPermission("Produção", null, "visualizar") || hasPermission("Produção", null, "ver") || hasPermission("Producao", "Kanban", "visualizar") || hasPermission("Producao", null, "visualizar");
   const canEditOP = hasPermission("Produção", "Ordens Produção", "editar") || hasPermission("Produção", "OrdemProducao", "editar") || hasPermission("Producao", "Ordens Producao", "editar") || hasPermission("Producao", "OrdemProducao", "editar");
   const canApontarOP = hasPermission("Produção", "OrdemProducao", "apontar") || hasPermission("Producao", "OrdemProducao", "apontar") || hasPermission("Produção", "Apontamento", "criar") || hasPermission("Producao", "Apontamento", "criar");
@@ -67,13 +65,13 @@ export default function KanbanProducaoInteligente({ windowMode = false }) {
   };
 
   const { data: ops = [], isLoading } = useQuery({
-    queryKey: ["ordens-producao", contextKey],
+    queryKey: ["ordens-producao", "kanban", groupId, empresaId, scopeType, user?.id],
     queryFn: () => filterInContext("OrdemProducao", {}, "-created_date", 500),
     enabled: canViewKanban && contextoValido,
   });
 
   const { data: empresas = [] } = useQuery({
-    queryKey: ["empresas-producao-kanban", contextKey],
+    queryKey: ["empresas-producao-kanban", groupId, empresaId, scopeType, user?.id],
     queryFn: () => filterInContext("Empresa", {}, "nome_fantasia", 500, "id"),
     enabled: canViewKanban && contextoValido,
   });

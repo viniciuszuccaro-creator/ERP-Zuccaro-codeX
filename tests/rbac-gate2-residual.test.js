@@ -109,3 +109,61 @@ test('protected button closes on permission errors and only accepts explicit app
   assert.equal(check('Sistema.Controle de Acesso.editar', () => { throw Error('Permissões indisponíveis'); }), false);
   assert.equal(check(undefined, () => { throw Error('O botão comum não consulta permissões'); }), true);
 });
+
+test('protected click cancels the browser default before awaiting authorization', async () => {
+  const source = await readFile(new URL('../src/components/ui/button.jsx', import.meta.url), 'utf8');
+  const start = source.indexOf('function withUIAudit(');
+  const end = source.indexOf('export { Button,', start);
+  const state = { cache: new Map(), inflight: new Map() };
+  const pendingDecisions = [];
+  const buildWrapper = new Function(
+    'getSensitiveGuardState', 'HTTP_CONTEXT_CHANGED', 'buildSensitiveGuardRequest',
+    'base44', 'isSensitiveGuardAllowed', 'uiAuditWrap', 'toast',
+    source.slice(start, end) + '\nreturn withUIAudit;',
+  );
+  let auditedClicks = 0;
+  const wrap = buildWrapper(
+    () => state, 'test-context-change', () => ({ valid: true, key: 'test', payload: {} }),
+    { functions: { invoke: () => new Promise(resolve => pendingDecisions.push(resolve)) } },
+    response => response.allowed,
+    (_action, handler) => (...args) => { auditedClicks++; return handler(...args); },
+    { error: () => {} },
+  );
+  let clicks = 0;
+  let cancelled = false;
+  const event = { preventDefault: () => { cancelled = true; } };
+  const props = { __sensitive: true, onClick: () => { clicks++; } };
+  const pendingClick = { current: false };
+  const result = wrap(props, pendingClick).onClick(event);
+  const repeated = wrap(props, pendingClick).onClick(event);
+  assert.equal(pendingDecisions.length, 1);
+
+  assert.equal(cancelled, true);
+  assert.equal(clicks, 0);
+  pendingDecisions.shift()({ allowed: true });
+  await Promise.all([result, repeated]);
+  assert.equal(clicks, 1);
+  assert.equal(auditedClicks, 1);
+  assert.equal(pendingClick.current, false);
+
+  state.cache.clear();
+  cancelled = false;
+  const denied = wrap({ __sensitive: true, onClick: () => { clicks++; } }).onClick(event);
+  assert.equal(cancelled, true);
+  pendingDecisions.shift()({ allowed: false });
+  await denied;
+  assert.equal(clicks, 1);
+  assert.equal(auditedClicks, 1);
+});
+
+test('shared permission key resolver fails closed when permission cannot be evaluated', async () => {
+  const source = await readFile(new URL('../src/components/lib/usePermissions.jsx', import.meta.url), 'utf8');
+  const start = source.indexOf('  const hasPermissionKey =');
+  const end = source.indexOf('  const isAdmin =', start);
+  const build = new Function('parsePermissionKey', 'hasPermission', source.slice(start, end) + '\nreturn hasPermissionKey;');
+  const parsed = () => ({ module: 'Estoque', section: 'Produto', action: 'editar' });
+  assert.equal(build(parsed, () => true)('Estoque.Produto.editar'), true);
+  assert.equal(build(parsed, () => 'true')('Estoque.Produto.editar'), false);
+  assert.equal(build(parsed, () => { throw Error('indisponível'); })('Estoque.Produto.editar'), false);
+  assert.equal(build(() => { throw Error('chave inválida'); }, () => true)('inválida'), false);
+});

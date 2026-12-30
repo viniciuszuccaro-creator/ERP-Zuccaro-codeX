@@ -11,19 +11,20 @@ import usePermissions from "@/components/lib/usePermissions";
 export default function VersionamentoConfigPanel() {
   const { contexto, empresaAtual, grupoAtual, filterInContext, updateInContext, createInContext } = useContextoVisual();
   const { user } = useUser();
-  const { isAdmin, hasPermission } = usePermissions();
+  const { hasPermission, isLoading: carregandoPermissoes } = usePermissions();
   const queryClient = useQueryClient();
   const scopeId = empresaAtual?.id || grupoAtual?.id || 'sem-contexto';
   const contextoValido = scopeId !== 'sem-contexto';
-  const podeRestaurarConfig = isAdmin() || hasPermission("Sistema", "Configurações", "editar") || hasPermission("Sistema", "Configuracoes", "editar");
+  const podeConsultar = !carregandoPermissoes && Boolean(user?.id) && hasPermission("Sistema", "Configurações", "visualizar");
+  const podeRestaurarConfig = podeConsultar && hasPermission("Sistema", "Configurações", "editar");
 
   const { data: logs = [], isLoading } = useQuery({
-    queryKey: ['audit-config', scopeId, contexto],
+    queryKey: ['audit-config', scopeId, contexto, user?.id],
     queryFn: async () => {
       const recent = await filterInContext('AuditLog', { entidade: 'ConfiguracaoSistema' }, '-data_hora', 100);
       return recent.filter((log) => log.entidade === 'ConfiguracaoSistema' || log.entity_name === 'ConfiguracaoSistema');
     },
-    enabled: contextoValido,
+    enabled: podeConsultar && contextoValido,
     staleTime: 30000
   });
 
@@ -39,15 +40,17 @@ export default function VersionamentoConfigPanel() {
       if (!registroId) {
         throw new Error('Historico sem registro vinculado para restaurar.');
       }
-      const snapshot = log?.dados_anteriores || log?.dados_antigos || log?.dados_novos;
+      const registroHistorico = logs.find((item) => item.id === log.id && item.registro_id === registroId);
+      if (!registroHistorico) {
+        throw new Error('Histórico fora do contexto ativo.');
+      }
+      const snapshot = registroHistorico.dados_anteriores || registroHistorico.dados_antigos;
       if (!snapshot) {
         throw new Error('Historico sem snapshot restauravel.');
       }
       const payload = { ...snapshot };
       delete payload.id; delete payload.created_date; delete payload.updated_date; delete payload.created_by;
-      // preserva contexto atual se existir
-      if (grupoAtual?.id) payload.group_id = grupoAtual.id;
-      if (empresaAtual?.id) payload.empresa_id = empresaAtual.id;
+      delete payload.group_id; delete payload.grupo_id; delete payload.empresa_id;
       const result = await updateInContext('ConfiguracaoSistema', registroId, payload);
       await createInContext('AuditLog', {
         usuario: user?.full_name || user?.email || 'Usuário local',
@@ -59,7 +62,7 @@ export default function VersionamentoConfigPanel() {
         entidade: 'ConfiguracaoSistema',
         registro_id: registroId,
         descricao: `Restauracao de configuracao pelo historico: ${payload.chave || registroId}`,
-        dados_antigos: log,
+        dados_antigos: registroHistorico,
         dados_novos: result || payload,
         data_hora: new Date().toISOString()
       });
@@ -75,6 +78,9 @@ export default function VersionamentoConfigPanel() {
       toast.error(error?.message || 'Nao foi possivel restaurar a configuracao.');
     }
   });
+
+  if (carregandoPermissoes) return <p role="status">Verificando permissões…</p>;
+  if (!podeConsultar) return <p role="status">Seu perfil não pode consultar estas configurações.</p>;
 
   return (
     <div className="space-y-3">

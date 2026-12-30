@@ -21,7 +21,6 @@ import { useContextoVisual } from "@/components/lib/useContextoVisual";
 import usePermissions from "@/components/lib/usePermissions";
 import {
   assertSeparacaoQuantidades,
-  resolveEmpresaOperacionalExpedicao,
   resolveSeparacaoConclusion,
   selectPedidosParaSeparacao,
   SEPARACAO_PEDIDO_LEGADO_SIDE_EFFECT,
@@ -40,8 +39,8 @@ export default function SeparacaoConferenciaIA({ pedidoId, onClose, windowMode =
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const { user } = useUser();
-  const { empresaAtual, grupoAtual, filterInContext, createInContext, updateInContext } = useContextoVisual();
-  const { hasPermission } = usePermissions();
+  const { contextoCanonico, contextoValido: contextoVisualValido, isLoading: carregandoContexto, filterInContext, createInContext, updateInContext } = useContextoVisual();
+  const { hasPermission, isLoading: carregandoPermissoes } = usePermissions();
 
   const [codigoBarras, setCodigoBarras] = useState("");
   const [entregaSelecionadaId, setEntregaSelecionadaId] = useState("");
@@ -50,8 +49,8 @@ export default function SeparacaoConferenciaIA({ pedidoId, onClose, windowMode =
   const [desempenho, setDesempenho] = useState({ itensPorHora: 0, acuracia: 100 });
   const [pedidoSelecionadoId, setPedidoSelecionadoId] = useState(pedidoId || "");
   const activePedidoId = pedidoId || pedidoSelecionadoId || null;
-  const [separacao, setSeparacao] = useState({
-    pedido_id: pedidoId || "",
+  const criarSeparacao = (id) => ({
+    pedido_id: id || "",
     separador_id: user?.id || "",
     separador_nome: user?.full_name || user?.email || "",
     data_inicio: new Date().toISOString(),
@@ -66,30 +65,34 @@ export default function SeparacaoConferenciaIA({ pedidoId, onClose, windowMode =
     foto_comprovacao_url: "",
     observacoes: ""
   });
+  const [separacao, setSeparacao] = useState(() => criarSeparacao(activePedidoId));
+  const sessaoPedido = React.useRef(null);
 
-  useEffect(() => {
-    if (activePedidoId) {
-      setSeparacao((prev) => ({ ...prev, pedido_id: activePedidoId }));
-    }
-  }, [activePedidoId]);
-
-  const baseEmpresaId = resolveEmpresaOperacionalExpedicao({
-    empresaAtualId: empresaAtual?.id,
-    userEmpresaAtualId: user?.empresa_atual_id,
-    userEmpresaPadraoId: user?.empresa_padrao_id,
-    storedEmpresaId: (() => { try { return localStorage.getItem("empresa_atual_id"); } catch { return null; } })(),
-  });
-  const baseGroupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || user?.grupo_atual_id || (() => {
-    try { return localStorage.getItem("group_atual_id"); } catch { return null; }
-  })() || null;
-  const contextoBaseValido = Boolean(baseGroupId && baseEmpresaId);
+  const { groupId: baseGroupId, empresaId: baseEmpresaId, scopeType } = contextoCanonico;
+  const escopo = JSON.stringify([user?.id, baseGroupId, baseEmpresaId, scopeType]);
+  const contextoDisponivel = contextoVisualValido && !carregandoContexto && Boolean(user?.id);
+  const [escopoInicial, setEscopoInicial] = useState(() => contextoDisponivel ? escopo : null);
+  if (escopoInicial === null && contextoDisponivel) setEscopoInicial(escopo);
+  const contextoBaseValido = contextoDisponivel && escopoInicial === escopo && !carregandoPermissoes
+    && scopeType === "empresa" && Boolean(baseGroupId && baseEmpresaId);
   const canUseSeparacaoIA = hasPermission("Expedicao", "Separacao", "editar") ||
     hasPermission("Expedicao", "Separacao", "criar") ||
     hasPermission("Expedicao", "Separacao", "conferir") ||
     hasPermission("Expedicao", "Entregas", "editar");
 
+  React.useLayoutEffect(() => {
+    const sessao = contextoBaseValido && canUseSeparacaoIA && activePedidoId ? Symbol() : null;
+    sessaoPedido.current = sessao;
+    setSeparacao(criarSeparacao(activePedidoId));
+    setCodigoBarras("");
+    setEntregaSelecionadaId("");
+    setCronometro({ ativo: Boolean(sessao), segundos: 0 });
+    setDesempenho({ itensPorHora: 0, acuracia: 100 });
+    return () => { sessaoPedido.current = null; };
+  }, [activePedidoId, contextoBaseValido, canUseSeparacaoIA]);
+
   const { data: pedidosElegiveis = [] } = useQuery({
-    queryKey: ["pedidos-elegiveis-separacao", baseGroupId, baseEmpresaId],
+    queryKey: ["pedidos-elegiveis-separacao", user?.id, baseGroupId, baseEmpresaId],
     queryFn: async () => {
       const rows = await filterInContext("Pedido", {}, "-created_date", 500);
       return selectPedidosParaSeparacao(rows, {
@@ -101,20 +104,21 @@ export default function SeparacaoConferenciaIA({ pedidoId, onClose, windowMode =
   });
 
   const { data: pedido } = useQuery({
-    queryKey: ["pedido-separacao-ia", activePedidoId, baseGroupId, baseEmpresaId],
+    queryKey: ["pedido-separacao-ia", user?.id, activePedidoId, baseGroupId, baseEmpresaId],
     queryFn: async () => {
       const rows = await filterInContext("Pedido", { id: activePedidoId }, undefined, 1);
-      return rows[0] || null;
+      return rows.find((row) => String(row.id) === String(activePedidoId)
+        && row.empresa_id === baseEmpresaId && (row.group_id || row.grupo_id) === baseGroupId) || null;
     },
     enabled: Boolean(activePedidoId && contextoBaseValido && canUseSeparacaoIA)
   });
 
-  const effectiveEmpresaId = pedido?.empresa_id || baseEmpresaId;
-  const effectiveGroupId = pedido?.group_id || pedido?.grupo_id || baseGroupId;
-  const contextoValido = Boolean(effectiveGroupId && effectiveEmpresaId);
+  const effectiveEmpresaId = baseEmpresaId;
+  const effectiveGroupId = baseGroupId;
+  const contextoValido = contextoBaseValido;
 
   const { data: entregas = [], isLoading: entregasCarregando } = useQuery({
-    queryKey: ["entregas-separacao-ia", activePedidoId, effectiveGroupId, effectiveEmpresaId],
+    queryKey: ["entregas-separacao-ia", user?.id, activePedidoId, effectiveGroupId, effectiveEmpresaId],
     queryFn: async () => {
       const rows = await filterInContext("Entrega", { pedido_id: activePedidoId }, undefined, 101);
       return rows.filter((item) => String(item?.pedido_id) === String(activePedidoId)
@@ -127,13 +131,13 @@ export default function SeparacaoConferenciaIA({ pedidoId, onClose, windowMode =
     : entregas.find((item) => String(item.id) === entregaSelecionadaId) || null;
 
   const { data: produtos = [] } = useQuery({
-    queryKey: ["produtos-separacao-ia", effectiveGroupId, effectiveEmpresaId],
+    queryKey: ["produtos-separacao-ia", user?.id, effectiveGroupId, effectiveEmpresaId],
     queryFn: () => filterInContext("Produto", {}, "descricao", 1000),
     enabled: contextoValido && canUseSeparacaoIA
   });
 
   const { data: colaboradores = [] } = useQuery({
-    queryKey: ["colaboradores-separacao-ia", effectiveGroupId, effectiveEmpresaId],
+    queryKey: ["colaboradores-separacao-ia", user?.id, effectiveGroupId, effectiveEmpresaId],
     queryFn: () => filterInContext("Colaborador", {}, "nome", 500),
     enabled: contextoValido && canUseSeparacaoIA
   });
@@ -472,7 +476,8 @@ Gere uma rota otimizada considerando menor distancia, agrupamento por area/corre
 
   const handleScanCodigoBarras = async () => {
     const codigo = sanitizeText(codigoBarras);
-    if (!codigo || validarIAMutation.isPending) return;
+    const sessao = sessaoPedido.current;
+    if (!codigo || !sessao || validarIAMutation.isPending || finalizarSeparacaoMutation.isPending) return;
 
     if (!contextoValido || !canUseSeparacaoIA) {
       await auditarSeparacaoIA({
@@ -520,10 +525,12 @@ Gere uma rota otimizada considerando menor distancia, agrupamento por area/corre
         try {
           validacao = await validarIAMutation.mutateAsync(novoItem);
         } catch (error) {
+          if (sessaoPedido.current !== sessao) return;
           toast({ title: "Falha na validação IA", description: error?.message || "Tente novamente.", variant: "destructive" });
           return;
         }
 
+        if (sessaoPedido.current !== sessao) return;
         setSeparacao(prev => ({
           ...prev,
           itens_separados: [...prev.itens_separados, novoItem]
@@ -569,10 +576,18 @@ Gere uma rota otimizada considerando menor distancia, agrupamento por area/corre
   };
 
   const handleOtimizarRota = async () => {
-    if (!pedido?.itens_revenda?.length) return;
+    const sessao = sessaoPedido.current;
+    if (!sessao || !pedido?.itens_revenda?.length || finalizarSeparacaoMutation.isPending) return;
 
     toast({ title: "Otimizando rota", description: "IA processando a sequencia de picking." });
-    const resultado = await otimizarRotaMutation.mutateAsync(pedido.itens_revenda);
+    let resultado;
+    try {
+      resultado = await otimizarRotaMutation.mutateAsync(pedido.itens_revenda);
+    } catch {
+      if (sessaoPedido.current === sessao) toast({ title: "Falha ao otimizar rota", variant: "destructive" });
+      return;
+    }
+    if (sessaoPedido.current !== sessao) return;
 
     setSeparacao(prev => ({
       ...prev,
@@ -638,15 +653,8 @@ Gere uma rota otimizada considerando menor distancia, agrupamento por area/corre
               <Label htmlFor="separacao-ia-pedido">Pedido</Label>
               <Select
                 value={pedidoSelecionadoId || undefined}
-                onValueChange={(value) => {
-                  setPedidoSelecionadoId(value);
-                  setSeparacao((prev) => ({
-                    ...prev,
-                    pedido_id: value,
-                    itens_separados: [],
-                    divergencias: [],
-                  }));
-                }}
+                onValueChange={setPedidoSelecionadoId}
+                disabled={finalizarSeparacaoMutation.isPending}
               >
                 <SelectTrigger id="separacao-ia-pedido" data-testid="separacao-ia-pedido-select">
                   <SelectValue placeholder="Escolha um pedido elegível…" />

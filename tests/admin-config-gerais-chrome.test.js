@@ -3,12 +3,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import http from 'node:http';
-import { execFile } from 'node:child_process';
-import { promisify } from 'node:util';
+import { renderChromeDom } from './helpers/adminChrome.js';
 import esbuild from 'esbuild';
 
-const execFileAsync = promisify(execFile);
 const ROOT = process.cwd();
 
 test('ParametrosGeraisPanel e ToggleConfigGlobal renderizam em Chrome real', async () => {
@@ -22,15 +19,28 @@ test('ParametrosGeraisPanel e ToggleConfigGlobal renderizam em Chrome real', asy
     import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
     import { UserProvider } from '@/components/lib/UserContext';
     import ParametrosGeraisPanel from '@/components/administracao-sistema/configuracoes-gerais/ParametrosGeraisPanel';
+    import { Switch } from '@/components/ui/switch';
     import ToggleConfigGlobal from '@/components/sistema/ToggleConfigGlobal';
 
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, enabled: false } } });
+
+    function SwitchProbe() {
+      const button = React.useRef(null);
+      const [checked, setChecked] = React.useState(false);
+      const [clicks, setClicks] = React.useState(0);
+      React.useEffect(() => { button.current.click(); }, []);
+      return <Switch ref={button} id="switch-com-clique" aria-label="Configuração clicável"
+        checked={checked} onCheckedChange={setChecked} onClick={() => setClicks(value => value + 1)}
+        data-clicks={clicks} />;
+    }
 
     createRoot(document.getElementById('root')).render(
       <QueryClientProvider client={queryClient}>
         <UserProvider>
           <div className="p-4 space-y-6">
             <ParametrosGeraisPanel />
+            <SwitchProbe />
+            <Switch id="switch-sem-valor" aria-label="Configuração sem valor" />
             <ToggleConfigGlobal configKey="teste_chrome" label="Toggle Isolado Chrome" description="Descrição teste" defaultValue={true} />
           </div>
         </UserProvider>
@@ -53,34 +63,16 @@ test('ParametrosGeraisPanel e ToggleConfigGlobal renderizam em Chrome real', asy
     },
   });
 
-  const jsCode = fs.readFileSync(outJs, 'utf8');
-  const server = http.createServer((req, res) => {
-    if (req.url === '/bundle.js') {
-      res.writeHead(200, { 'Content-Type': 'application/javascript' });
-      res.end(jsCode);
-      return;
-    }
-    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-    res.end('<!doctype html><html><body><div id="root"></div><script type="module" src="/bundle.js"></script></body></html>');
+  const dom = await renderChromeDom({
+    bundle: fs.readFileSync(outJs, 'utf8'),
+    readySelector: '#switch-com-clique[aria-checked="true"][data-clicks="1"]',
+    tmpDir,
   });
 
-  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-  const { port } = server.address();
-  try {
-    const { stdout } = await execFileAsync('/usr/bin/google-chrome', [
-      '--headless',
-      '--no-sandbox',
-      '--disable-gpu',
-      '--virtual-time-budget=3000',
-      '--dump-dom',
-      `http://127.0.0.1:${port}/`,
-    ]);
-    assert.match(stdout, /Configurações Globais do Sistema/);
-    assert.match(stdout, /Segurança &amp; RBAC/);
-    assert.match(stdout, /Toggle Isolado Chrome/);
-  } finally {
-    server.closeAllConnections?.();
-    server.close();
-    fs.rmSync(tmpDir, { recursive: true, force: true });
-  }
+  assert.match(dom, /Configurações Globais do Sistema/);
+  assert.match(dom, /Segurança &amp; RBAC/);
+  assert.match(dom, /Toggle Isolado Chrome/);
+  const unsetSwitch = dom.match(/<button[^>]*id="switch-sem-valor"[^>]*>/)?.[0];
+  assert.match(unsetSwitch ?? "", /aria-checked="false"/);
+  assert.match(dom, /id="switch-com-clique"[^>]*data-clicks="1"[^>]*aria-checked="true"/);
 });

@@ -15,6 +15,7 @@ import { useContextoVisual } from "@/components/lib/useContextoVisual";
 import usePermissions from "@/components/lib/usePermissions";
 import { base44 } from "@/api/base44Client";
 import { toast } from "sonner";
+import { encodeCsvCell } from "@/components/lib/encodeCsvCell";
 
 const isCriticalAuditLog = (log = {}) => {
   const text = [log.acao, log.entidade, log.modulo, log.tipo_auditoria, log.descricao]
@@ -35,12 +36,13 @@ const isCriticalAuditLog = (log = {}) => {
  * Registra todas as ações dos usuários
  */
 export default function LogsAuditoria() {
-  const { contexto, empresaAtual, grupoAtual, filterInContext } = useContextoVisual();
-  const { isAdmin, hasPermission } = usePermissions();
-  const scopeId = empresaAtual?.id || grupoAtual?.id || 'sem-contexto';
-  const contextoValido = scopeId !== 'sem-contexto';
-  const canViewAudit = isAdmin() || hasPermission('Sistema', 'Auditoria', 'visualizar') || hasPermission('Sistema', 'Logs', 'visualizar');
-  const canExportAudit = isAdmin() || hasPermission('Sistema', 'Auditoria', 'exportar') || hasPermission('Sistema', 'Logs', 'exportar');
+  const { contextoCanonico, contextoValido: contextoVisualValido, isLoading: carregandoContexto, filterInContext } = useContextoVisual();
+  const { user, isLoading: carregandoPermissoes, hasPermission } = usePermissions();
+  const { groupId, empresaId, scopeType } = contextoCanonico;
+  const escopo = [user?.id, groupId, empresaId, scopeType];
+  const contextoValido = contextoVisualValido && !carregandoContexto && !carregandoPermissoes && Boolean(user?.id);
+  const canViewAudit = hasPermission('Sistema', 'Auditoria', 'visualizar') || hasPermission('Sistema', 'Logs', 'visualizar');
+  const canExportAudit = canViewAudit && (hasPermission('Sistema', 'Auditoria', 'exportar') || hasPermission('Sistema', 'Logs', 'exportar'));
   const [filtroModulo, setFiltroModulo] = useState("todos");
   const [filtroAcao, setFiltroAcao] = useState("todos");
   const [filtroCritico, setFiltroCritico] = useState(false);
@@ -50,16 +52,16 @@ export default function LogsAuditoria() {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(50);
 
-  const { data: logs = [], isLoading } = useQuery({
-    queryKey: ['audit-logs-full', scopeId, contexto],
+  const { data: logs = [], isPending: logsCarregando, isError: erroLogs } = useQuery({
+    queryKey: ['audit-logs-full', ...escopo],
     queryFn: () => filterInContext('AuditLog', {}, '-created_date', 500),
     enabled: contextoValido && canViewAudit,
   });
 
   const { data: empresas = [] } = useQuery({
-    queryKey: ['empresas-audit', scopeId, contexto],
+    queryKey: ['empresas-audit', ...escopo],
     queryFn: () => filterInContext('Empresa', {}, 'nome_fantasia', 500),
-    enabled: contextoValido,
+    enabled: contextoValido && canViewAudit,
   });
 
   const logsFiltrados = logs.filter(log => {
@@ -67,8 +69,9 @@ export default function LogsAuditoria() {
     if (filtroAcao !== "todos" && log.acao !== filtroAcao) return false;
     if (filtroCritico && !isCriticalAuditLog(log)) return false;
     if (filtroUsuario && !log.usuario?.toLowerCase().includes(filtroUsuario.toLowerCase())) return false;
-    if (periodoInicio && log.data_hora < periodoInicio) return false;
-    if (periodoFim && log.data_hora > periodoFim) return false;
+    const dia = String(log.data_hora || log.created_date || '').slice(0, 10);
+    if (periodoInicio && (!dia || dia < periodoInicio)) return false;
+    if (periodoFim && (!dia || dia > periodoFim)) return false;
     return true;
   });
 
@@ -106,7 +109,7 @@ export default function LogsAuditoria() {
       log.ip_address || ''
     ]);
     const csv = [colunas, ...linhas]
-      .map((row) => row.map((value) => JSON.stringify(String(value ?? ''))).join(';'))
+      .map((row) => row.map(encodeCsvCell).join(';'))
       .join('\n');
     const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
@@ -119,12 +122,11 @@ export default function LogsAuditoria() {
     URL.revokeObjectURL(url);
 
     try {
-      const me = await base44.auth.me();
       await base44.entities.AuditLog.create({
-        usuario: me?.full_name || me?.email || 'Usuario',
-        usuario_id: me?.id || null,
-        empresa_id: empresaAtual?.id || null,
-        group_id: grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null,
+        usuario: user?.full_name || user?.email || 'Usuario',
+        usuario_id: user?.id || null,
+        empresa_id: empresaId,
+        group_id: groupId,
         acao: 'Exportacao',
         modulo: 'Auditoria',
         entidade: 'AuditLog',
@@ -145,6 +147,11 @@ export default function LogsAuditoria() {
       console.warn('Falha ao auditar exportacao de logs:', error);
     }
   };
+
+  if (carregandoContexto || carregandoPermissoes) return <p role="status">Carregando contexto da auditoria…</p>;
+  if (!contextoValido || !canViewAudit) return <p role="status">Selecione um contexto autorizado para consultar a auditoria.</p>;
+  if (erroLogs) return <p role="alert">Não foi possível carregar os logs de auditoria.</p>;
+  if (logsCarregando) return <p role="status">Carregando logs de auditoria…</p>;
 
   return (
     <div className="space-y-6 w-full h-full" data-permission="Sistema.Auditoria.visualizar" data-context-required="group-or-company">

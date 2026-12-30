@@ -9,7 +9,7 @@ const layout = readFileSync('src/Layout.jsx', 'utf8');
 
 test('recuperação: página Integracoes não está vazia e reusa IntegracoesIndex canônico', () => {
   assert.ok(page.trim().length > 0);
-  assert.match(page, /from '@\/components\/administracao-sistema\/IntegracoesIndex'/);
+  assert.match(page, /lazy\(\(\) => import\('@\/components\/administracao-sistema\/IntegracoesIndex'\)\)/);
   assert.match(page, /w-full h-full/);
   // Não importar shell paralelo legado nesta página
   assert.doesNotMatch(page, /import\s+.*CentralIntegracoes/);

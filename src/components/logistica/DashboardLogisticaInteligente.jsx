@@ -1,5 +1,4 @@
 import React, { useMemo } from "react";
-import { base44 } from "@/api/base44Client";
 import { useQuery } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -17,26 +16,31 @@ import {
 } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, PieChart, Pie, Cell, LineChart, Line } from "recharts";
 import { useContextoVisual } from "@/components/lib/useContextoVisual";
+import { useUser } from "@/components/lib/UserContext";
+import usePermissions from "@/components/lib/usePermissions";
 
 /**
  * 📊 DASHBOARD DE LOGÍSTICA INTELIGENTE V21.5
  * Analytics avançado com IA preditiva
  */
 function DashboardLogisticaInteligente({ windowMode = false }) {
-  const { filterInContext } = useContextoVisual();
-  const { data: pedidos = [] } = useQuery({
-    queryKey: ['pedidos'],
+  const { filterInContext, contextoCanonico, contextoValido, isLoading: carregandoContexto } = useContextoVisual();
+  const { user } = useUser();
+  const { hasPermission, isLoading: carregandoPermissoes } = usePermissions();
+  const { groupId, empresaId, scopeType } = contextoCanonico;
+  const escopo = [user?.id, groupId, empresaId, scopeType];
+  const podeConsultar = contextoValido && !carregandoContexto && !carregandoPermissoes && Boolean(user?.id)
+    && hasPermission('Expedicao', 'Dashboard IA', 'visualizar');
+  const { data: pedidos = [], isPending: pedidosCarregando, isError: erroPedidos } = useQuery({
+    queryKey: ['pedidos', ...escopo, 'dashboard-logistica-ia'],
     queryFn: () => filterInContext('Pedido', {}, '-created_date', 500),
+    enabled: podeConsultar,
   });
 
-  const { data: entregas = [] } = useQuery({
-    queryKey: ['entregas'],
+  const { data: entregas = [], isPending: entregasCarregando, isError: erroEntregas } = useQuery({
+    queryKey: ['entregas', ...escopo, 'dashboard-logistica-ia'],
     queryFn: () => filterInContext('Entrega', {}, '-created_date', 500),
-  });
-
-  const { data: regioes = [] } = useQuery({
-    queryKey: ['regioes'],
-    queryFn: () => filterInContext('RegiaoAtendimento', {}),
+    enabled: podeConsultar,
   });
 
   // 🤖 IA: Análise de Performance
@@ -66,15 +70,15 @@ function DashboardLogisticaInteligente({ windowMode = false }) {
       : 100;
 
     // Pedidos por região
-    const pedidosPorRegiao = {};
+    const pedidosPorRegiao = new Map();
     pedidos.forEach(p => {
       if (['Aprovado', 'Pronto para Faturar', 'Faturado', 'Em Expedição', 'Em Trânsito'].includes(p.status)) {
         const regiao = p.endereco_entrega_principal?.cidade || 'Sem Região';
-        pedidosPorRegiao[regiao] = (pedidosPorRegiao[regiao] || 0) + 1;
+        pedidosPorRegiao.set(regiao, (pedidosPorRegiao.get(regiao) || 0) + 1);
       }
     });
 
-    const topRegioes = Object.entries(pedidosPorRegiao)
+    const topRegioes = Array.from(pedidosPorRegiao)
       .sort((a, b) => b[1] - a[1])
       .slice(0, 5)
       .map(([regiao, quantidade]) => ({ regiao, quantidade }));
@@ -105,6 +109,11 @@ function DashboardLogisticaInteligente({ windowMode = false }) {
   const COLORS = ['#3b82f6', '#8b5cf6', '#ec4899', '#f59e0b', '#10b981', '#06b6d4'];
 
   const containerClass = windowMode ? "w-full h-full flex flex-col overflow-auto" : "w-full h-full space-y-6";
+
+  if (carregandoContexto || carregandoPermissoes) return <p role="status">Carregando contexto da logística…</p>;
+  if (!podeConsultar) return <p role="status">Selecione um contexto autorizado para visualizar o painel.</p>;
+  if (erroPedidos || erroEntregas) return <p role="alert">Não foi possível carregar os indicadores logísticos.</p>;
+  if (pedidosCarregando || entregasCarregando) return <p role="status">Carregando indicadores logísticos…</p>;
 
   return (
     <div className={containerClass}>

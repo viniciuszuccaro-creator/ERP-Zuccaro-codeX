@@ -72,7 +72,7 @@ test('consulta de entrega rejeita ID ou tenant diferente mesmo em cache', async 
     id: 'ent1', groupId: 'g2', empresaId: 'e1',
   }), null);
   const source = await readFile(new URL('../src/components/expedicao/SeparacaoConferencia.jsx', import.meta.url), 'utf8');
-  assert.match(source, /queryKey: \['entrega', entregaId, baseGroupId, baseEmpresaId\]/);
+  assert.match(source, /queryKey: \['entrega', entregaId, baseGroupId, baseEmpresaId, user\?\.id\]/);
   assert.match(source, /selecionarEntregaConferencia\(entregas/);
 });
 
@@ -156,8 +156,8 @@ test('conferencia IA bloqueia pedido incompleto mesmo quando IA nao detecta dive
 
 test('separacao IA exige grupo e empresa antes de consultar ou gravar', async () => {
   const separacaoIA = await readFile(new URL('../src/components/expedicao/SeparacaoConferenciaIA.jsx', import.meta.url), 'utf8');
-  assert.match(separacaoIA, /const contextoBaseValido = Boolean\(baseGroupId && baseEmpresaId\)/);
-  assert.match(separacaoIA, /const contextoValido = Boolean\(effectiveGroupId && effectiveEmpresaId\)/);
+  assert.match(separacaoIA, /scopeType === "empresa" && Boolean\(baseGroupId && baseEmpresaId\)/);
+  assert.match(separacaoIA, /const contextoValido = contextoBaseValido/);
   assert.doesNotMatch(separacaoIA, /Boolean\(baseGroupId \|\| baseEmpresaId\)/);
   assert.doesNotMatch(separacaoIA, /Boolean\(effectiveGroupId \|\| effectiveEmpresaId\)/);
 });

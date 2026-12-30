@@ -12,9 +12,9 @@ import {iaResponseValidationRemainder} from './helpers/iaResponseValidationRemai
 const entries = {
   cut: ['comercial/CorteDobraIATab', '9fdbbbc78b46ad2a3ce3b311ad63c1b25671546ac631ddc7a9b649efbf975f25', 'handleUploadIA'],
   quote: ['site/OrcamentoAutomaticoIA', 'bb5a5b347a1e9e0f1c621d187837daad06b2b3d1339641c9e282d4879e5f3c23', 'processarComIA'],
-  price: ['cadastros/TabelaPrecoFormCompleto', 'c14257497523df4afd8d1450b3597fa0aeb31455435eca35b3c9c8b124b3a7c4', 'handleSugerirPrecosIA'],
+  price: ['cadastros/TabelaPrecoFormCompleto', '21da898394fe93c4ec4b442600cebcfad106ed2801c2e9132f90bf4737303324', 'handleSugerirPrecosIA'],
   production: ['cadastros/ConversaoProducaoMassa', 'c9fd2adcd6ee64ad24bd200782e183db672ccb919f753f3823ff1bb6a016259f', 'analisarComIA'],
-  support: ['chatbot/SugestoesIA', '43dfba1d6549778d6fb465d47972ad0a32fb9f1f11f08ffc886dd10dea05c675', null],
+  support: ['chatbot/SugestoesIA', 'cc18e8d8932ba75e50cda8d86e707762ddc4db7bcb237f347899cfaa7517c83f', null],
 };
 const file = key => 'src/components/' + entries[key][0] + '.jsx';
 const read = key => fs.readFileSync(file(key), 'utf8').replace(/\r\n/g, '\n');
@@ -222,8 +222,8 @@ const reviewedPresentation = {
       "- Sentimento detectado: ${sanitizePromptText(conversa.sentimento_geral || 'Neutro', 80)}\n- Intent principal: ${sanitizePromptText(conversa.intent_principal || 'nao identificado', 120)}\n- Status: ${sanitizePromptText(conversa.status, 80)}",
     ],
     [
-      "                    <p className=\"text-xs text-slate-700 flex-1\">{resp.texto}</p>\n                    <button className=\"opacity-0 group-hover:opacity-100 transition-opacity\" aria-label=\"Copiar\">\n                      <Copy className=\"w-3 h-3 text-slate-400\" />",
-      "                    <p className=\"text-xs text-slate-700 flex-1\">{resp.texto}</p>\n                    <button className=\"opacity-0 group-hover:opacity-100 transition-opacity\">\n                      <Copy className=\"w-3 h-3 text-slate-400\" />",
+      "                    <p className=\"text-xs text-slate-700 flex-1\">{resp.texto}</p>\n                    <button type=\"button\" className=\"min-h-11 min-w-11 inline-flex items-center justify-center rounded hover:bg-yellow-50\" aria-label=\"Copiar resposta\" onClick={() => copiarResposta(resp.texto)}>\n                      <Copy className=\"w-3 h-3 text-slate-400\" />",
+      "                    <p className=\"text-xs text-slate-700 flex-1\">{resp.texto}</p>\n                    <button type=\"button\" className=\"min-h-11 min-w-11 inline-flex items-center justify-center rounded hover:bg-yellow-50\" onClick={() => copiarResposta(resp.texto)}>\n                      <Copy className=\"w-3 h-3 text-slate-400\" />",
     ],
   ],
 };
@@ -335,4 +335,18 @@ test('remainder helper rejects missing validation, changed source scope, duplica
   const restored=iaResponseValidationRemainder(file('production'),source.replace("setProdutosSelecionados(produtosIndicados)","setProdutosSelecionados([])"));
   const output=ts.transpileModule(restored,{compilerOptions:{target:ts.ScriptTarget.ES2022,module:ts.ModuleKind.ESNext,jsx:ts.JsxEmit.React,removeComments:true}}).outputText;
   assert.notEqual(crypto.createHash('sha256').update(output).digest('hex'),entries.production[1]);
+});
+
+test('support omits tenant identifiers and discards a cancelled response before audit', async () => {
+  const abort = new AbortController();
+  const e = environment(support());
+  const invoke = e.deps.base44.integrations.Core.InvokeLLM;
+  e.deps.base44.integrations.Core.InvokeLLM = async (request) => {
+    const result = await invoke(request);
+    abort.abort();
+    return result;
+  };
+  assert.equal(await bind('support', e.deps)({ signal: abort.signal }), null);
+  assert.deepEqual(e.writes, []);
+  assert.doesNotMatch(e.requests[0].prompt, /synthetic-(group|company)/);
 });

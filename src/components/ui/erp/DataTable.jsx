@@ -2,7 +2,7 @@ import React, { useMemo, useRef, useState, useEffect } from "react";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuCheckboxItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuCheckboxItem, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { ContextMenu, ContextMenuContent, ContextMenuItem, ContextMenuTrigger } from "@/components/ui/context-menu";
 import { ChevronDown, ArrowUp, ArrowDown, ArrowUpDown, MoreVertical, SlidersHorizontal } from "lucide-react";
 import usePermissions from "@/components/lib/usePermissions";
@@ -68,20 +68,15 @@ export default function ERPDataTable({
   }, [columns]);
 
   const { hasPermissionKey } = usePermissions();
-  const visibleColumns = useMemo(() =>
-    columns.filter(c => {
-      if (hiddenColumns.has(c.key)) return false;
-      if (c.permission) {
-        try {
-          if (!hasPermissionKey(c.permission)) return false;
-        } catch (error) {
-          console.error('[DataTable] Falha ao validar permissao da coluna', error);
-          return false;
-        }
-      }
-      return true;
-    })
-  , [columns, hiddenColumns]);
+  const allowedColumns = columns.filter(c => {
+    try {
+      return !c.permission || hasPermissionKey(c.permission) === true;
+    } catch (error) {
+      console.error('[DataTable] Falha ao validar permissao da coluna', error);
+      return false;
+    }
+  });
+  const visibleColumns = allowedColumns.filter(c => !hiddenColumns.has(c.key));
 
   // Densidade: controla paddings e alturas (confortável por padrão)
   const padX = density === 'compact' ? 'px-2' : density === 'spacious' ? 'px-4' : 'px-3';
@@ -212,7 +207,7 @@ export default function ERPDataTable({
             <TooltipContent>Configurar colunas</TooltipContent>
           </Tooltip>
           <DropdownMenuContent>
-            {columns.map((c) => (
+            {allowedColumns.map((c) => (
               <DropdownMenuCheckboxItem
                 key={c.key}
                 checked={!hiddenColumns.has(c.key)}
@@ -389,7 +384,7 @@ export default function ERPDataTable({
                             </Tooltip>
                             <DropdownMenuContent align="end">
                               {Array.isArray(rowContextMenuItems?.(row)) && rowContextMenuItems(row).map((it) => (
-                                <button key={it.key} className="w-full text-left px-2 py-1.5 text-sm hover:bg-accent" onClick={it.action}>{it.label}</button>
+                                <DropdownMenuItem key={it.key} onSelect={() => it.action()}>{it.label}</DropdownMenuItem>
                               ))}
                             </DropdownMenuContent>
                           </DropdownMenu>
@@ -406,7 +401,7 @@ export default function ERPDataTable({
                       </ContextMenuTrigger>
                       <ContextMenuContent>
                         {rowContextMenuItems(row)?.map((it) => (
-                          <ContextMenuItem key={`ctx-${row.id}-${it.key}`} onClick={it.action}>
+                          <ContextMenuItem key={`ctx-${row.id}-${it.key}`} onSelect={() => it.action()}>
                             {it.label}
                           </ContextMenuItem>
                         ))}

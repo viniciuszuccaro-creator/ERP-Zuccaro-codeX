@@ -4,6 +4,7 @@ import { cva } from "class-variance-authority";
 
 import { cn } from "@/lib/utils"
 import { base44 } from "@/api/base44Client";
+import { HTTP_CONTEXT_CHANGED } from "@/api/erpHttpSession";
 import { toast } from "sonner";
 import usePermissions from "@/components/lib/usePermissions";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
@@ -54,6 +55,7 @@ const buttonVariants = cva(
 /** @type {React.ForwardRefExoticComponent<ButtonProps & React.RefAttributes<HTMLButtonElement>>} */
 const Button = React.forwardRef(({ className, variant, size, asChild = false, ...props }, ref) => {
   const Comp = asChild ? Slot : "button";
+  const pendingClick = React.useRef(false);
   const { hasPermissionKey } = usePermissions();
   const perm = props?.['data-permission'];
   let isAllowed = true;
@@ -95,7 +97,7 @@ const Button = React.forwardRef(({ className, variant, size, asChild = false, ..
     <Comp
       className={cn(buttonVariants({ variant, size, className }))}
       ref={ref}
-      {...withUIAudit(passProps)}
+      {...withUIAudit(passProps, pendingClick)}
     />
   );
 })
@@ -104,15 +106,18 @@ Button.displayName = "Button"
 import { uiAuditWrap } from "@/components/lib/uiAudit";
 
 // HOC to wrap onClick with audit (non-invasive)
-function withUIAudit(props) {
+function withUIAudit(props, pendingClick = { current: false }) {
   // Política híbrida: só bloquear ações sensíveis (data-sensitive ou perm); demais apenas auditar
   const isSensitive = !!(props?.__sensitive || props?.__perm);
 
   // Reuso de cache/dedupe global do entityGuard (se existir)
-  const { cache: __guardCache, inflight: __guardInflight } = getSensitiveGuardState();
   const GUARD_TTL_MS = 120_000;
   const wrapIfDenied = (onClick) => async (e) => {
     if (isSensitive) {
+      // O navegador aplica a ação padrão sem aguardar a consulta de acesso.
+      e?.preventDefault?.();
+      if (pendingClick.current) return;
+      const { cache: __guardCache, inflight: __guardInflight } = getSensitiveGuardState(undefined, HTTP_CONTEXT_CHANGED);
       const request = buildSensitiveGuardRequest({
         permission: props?.__perm,
         actionName: props?.['data-action'],
@@ -136,14 +141,25 @@ function withUIAudit(props) {
               .catch(() => false);
             __guardInflight.set(request.key, pending);
           }
-          allowed = await pending;
-          __guardCache.set(request.key, { allowed, ts: Date.now() });
-          __guardInflight.delete(request.key);
+          pendingClick.current = true;
+          let approved;
+          try {
+            approved = await pending;
+          } finally {
+            pendingClick.current = false;
+          }
+          const sameContext = getSensitiveGuardState(undefined, HTTP_CONTEXT_CHANGED).cache === __guardCache;
+          allowed = sameContext && approved;
+          if (__guardInflight.get(request.key) === pending) {
+            __guardInflight.delete(request.key);
+            if (sameContext) {
+              __guardCache.set(request.key, { allowed, ts: Date.now() });
+            }
+          }
         }
       }
 
       if (!allowed) {
-        e?.preventDefault?.();
         e?.stopPropagation?.();
         toast.error(request.valid ? 'Permissão negada ou indisponível' : 'Selecione Grupo e Empresa');
         return;
@@ -154,11 +170,9 @@ function withUIAudit(props) {
 
   const p = { ...props };
   if (typeof p.onClick === 'function' && !p.__wrapped_audit) {
-    p.onClick = wrapIfDenied(p.onClick);
-
     const toastSuccess = p.__toastSuccess === true || p.__toastSuccess === 'true';
     const meta = { kind: 'button', toastSuccess, successMessage: p.__successMessage };
-    p.onClick = uiAuditWrap(p['data-action'] || 'Button.onClick', p.onClick, meta);
+    p.onClick = wrapIfDenied(uiAuditWrap(p['data-action'] || 'Button.onClick', p.onClick, meta));
     p.__wrapped_audit = true;
   }
   // Remover flags internas/atributos não-dom

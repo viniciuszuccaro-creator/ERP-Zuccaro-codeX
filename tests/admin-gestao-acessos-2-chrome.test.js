@@ -3,12 +3,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import http from 'node:http';
-import { execFile } from 'node:child_process';
-import { promisify } from 'node:util';
+import { renderChromeDom } from './helpers/adminChrome.js';
 import esbuild from 'esbuild';
 
-const execFileAsync = promisify(execFile);
 const ROOT = process.cwd();
 
 test('gestao-acessos parte 2 renderiza em Chrome real', async () => {
@@ -74,41 +71,19 @@ test('gestao-acessos parte 2 renderiza em Chrome real', async () => {
     },
   });
 
-  const jsCode = fs.readFileSync(outJs, 'utf8');
-  const server = http.createServer((req, res) => {
-    if (req.url === '/bundle.js') {
-      res.writeHead(200, { 'Content-Type': 'application/javascript' });
-      res.end(jsCode);
-      return;
-    }
-    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-    res.end('<!doctype html><html><body><div id="root"></div><script type="module" src="/bundle.js"></script></body></html>');
+  const dom = await renderChromeDom({
+    bundle: fs.readFileSync(outJs, 'utf8'),
+    readyText: 'IA — Análise de Riscos de Acesso',
+    tmpDir,
   });
-
-  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-  const { port } = server.address();
-  try {
-    const { stdout } = await execFileAsync('/usr/bin/google-chrome', [
-      '--headless',
-      '--no-sandbox',
-      '--disable-gpu',
-      '--virtual-time-budget=3000',
-      '--dump-dom',
-      `http://127.0.0.1:${port}/`,
-    ]);
-    assert.match(stdout, /Plano de Ação Operacional/);
-    assert.match(stdout, /Auditoria de Acessos/);
-    assert.match(stdout, /Automação Inteligente de Acessos/);
-    assert.match(stdout, /Mapa de Cobertura RBAC/);
-    assert.match(stdout, /Governança de Acessos/);
-    assert.match(stdout, /Checklist do Plano de Melhoria/);
-    assert.match(stdout, /Roadmap de Maturidade de Acessos/);
-    assert.match(stdout, /Matriz de Risco de Acessos/);
-    assert.match(stdout, /Cobertura RBAC por Empresa/);
-    assert.match(stdout, /IA — Análise de Riscos de Acesso/);
-  } finally {
-    server.closeAllConnections?.();
-    server.close();
-    fs.rmSync(tmpDir, { recursive: true, force: true });
-  }
+  assert.match(dom, /Plano de Ação Operacional/);
+  assert.match(dom, /Auditoria de Acessos/);
+  assert.match(dom, /Automação Inteligente de Acessos/);
+  assert.match(dom, /Mapa de Cobertura RBAC/);
+  assert.match(dom, /Governança de Acessos/);
+  assert.match(dom, /Checklist do Plano de Melhoria/);
+  assert.match(dom, /Roadmap de Maturidade de Acessos/);
+  assert.match(dom, /Matriz de Risco de Acessos/);
+  assert.match(dom, /Cobertura RBAC por Empresa/);
+  assert.match(dom, /IA — Análise de Riscos de Acesso/);
 });

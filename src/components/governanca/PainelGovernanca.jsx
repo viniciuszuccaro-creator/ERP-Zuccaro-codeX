@@ -1,6 +1,5 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { base44 } from '@/api/base44Client';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -25,43 +24,42 @@ import usePermissions from '@/components/lib/usePermissions';
  */
 /** @param {{empresaId?: string, grupoId?: string}} props */
 export default function PainelGovernanca({ empresaId, grupoId }) {
-  const [periodo, setPeriodo] = useState('hoje');
-  const { empresaAtual, grupoAtual, filterInContext } = useContextoVisual();
-  const { isAdmin, hasPermission } = usePermissions();
-  const groupId = grupoId || grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
-  const empresaAtivaId = empresaId || empresaAtual?.id || null;
-  const scopeKey = empresaAtivaId || groupId || 'sem-contexto';
-  const scope = {
-    ...(groupId ? { group_id: groupId } : {}),
-    ...(empresaAtivaId ? { empresa_id: empresaAtivaId } : {}),
-  };
-  const contextoValido = scopeKey !== 'sem-contexto';
-  const podeVerGovernanca = isAdmin() || hasPermission('Sistema', 'Seguranca', 'visualizar') || hasPermission('Sistema', 'Segurança', 'visualizar');
+  const { contextoCanonico, contextoValido: contextoVisualValido, isLoading: carregandoContexto, filterInContext } = useContextoVisual();
+  const { user, hasPermission, isLoading: carregandoPermissoes } = usePermissions();
+  const { groupId, empresaId: empresaAtivaId, scopeType } = contextoCanonico;
+  const scopeKey = JSON.stringify([user?.id, groupId, empresaAtivaId, scopeType]);
+  const contextoValido = contextoVisualValido && !carregandoContexto && !carregandoPermissoes && Boolean(user?.id)
+    && (!grupoId || grupoId === groupId) && (!empresaId || empresaId === empresaAtivaId);
+  const podeVerGovernanca = hasPermission('Sistema', 'Segurança', 'visualizar');
 
-  const { data: auditoriaGlobal = [] } = useQuery({
+  const { data: auditoriaGlobal = [], isPending: carregandoAuditoria, isError: erroAuditoria } = useQuery({
     queryKey: ['auditoria-global', scopeKey],
     queryFn: () => filterInContext('AuditoriaGlobal', {}, '-data_hora', 100),
     enabled: contextoValido && podeVerGovernanca,
   });
 
-  const { data: auditoriaAcessos = [] } = useQuery({
+  const { data: auditoriaAcessos = [], isPending: carregandoAcessos, isError: erroAcessos } = useQuery({
     queryKey: ['auditoria-acessos', scopeKey],
     queryFn: () => filterInContext('AuditoriaAcesso', {}, '-data_hora', 50),
     enabled: contextoValido && podeVerGovernanca,
   });
 
-  const { data: governanca } = useQuery({
+  const { data: governanca, isPending: carregandoGovernanca, isError: erroGovernanca } = useQuery({
     queryKey: ['governanca-empresa', scopeKey],
     queryFn: async () => {
-      const configs = await base44.entities.GovernancaEmpresa.filter(scope);
+      const configs = await filterInContext('GovernancaEmpresa', {}, undefined, 1);
       return configs[0];
     },
     enabled: contextoValido && podeVerGovernanca
   });
 
-  if (!podeVerGovernanca) {
-    return <div className="p-4 text-sm text-slate-500">Sem permissão para visualizar governanca.</div>;
+  if (carregandoContexto || carregandoPermissoes) return <p role="status">Carregando contexto da governança…</p>;
+  if (!contextoValido || !podeVerGovernanca) {
+    return <div className="p-4 text-sm text-slate-500">Selecione um contexto autorizado para visualizar a governança.</div>;
   }
+
+  if (erroAuditoria || erroAcessos || erroGovernanca) return <p role="alert">Não foi possível carregar os dados de governança.</p>;
+  if (carregandoAuditoria || carregandoAcessos || carregandoGovernanca) return <p role="status">Carregando dados de governança…</p>;
 
   // KPIs de Governança
   const loginsHoje = auditoriaAcessos.filter(a => 

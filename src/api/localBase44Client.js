@@ -1,12 +1,13 @@
 import {
   buildMultiempresaReadFilter,
   entityRequiresEmpresaOnWrite,
+  empresaPertenceAoGrupo,
   resolveEmpresaIdOnWrite,
   toEntityScope,
   validateMultiempresaContext,
 } from "@/components/lib/contextoMultiempresaPolicy";
 import { sanitizeAuditPayload, sanitizeOnWrite } from "@/components/lib/sanitizeOnWrite";
-import { buildLocalAccessVersion, buildLocalAuthDeniedAuditRecord, buildLocalSingleSessionRevocations, createAuthDeniedError, evaluateLocalUserSession, markLocalLoggedOut, prepareLocalReauthentication, readLocalAuthState, resolveLocalSessionTimeoutConfig, resolveLocalSingleSessionConfig, writeLocalAuthState, LOCAL_SESSION_ID_KEY } from "@/api/localAuthSessionPolicy";
+import { assertLocalSelfUpdateContext, selectLocalSelfUpdateFields, buildLocalAccessVersion, buildLocalAuthDeniedAuditRecord, buildLocalSingleSessionRevocations, createAuthDeniedError, evaluateLocalUserSession, markLocalLoggedOut, prepareLocalReauthentication, readLocalAuthState, resolveLocalSessionTimeoutConfig, resolveLocalSingleSessionConfig, writeLocalAuthState, LOCAL_SESSION_ID_KEY } from "@/api/localAuthSessionPolicy";
 import { createLocalStorageAdapter } from "@/api/localStorageAdapter";
 import { createLocalEntityProxy, createLocalEntityReadApi, runLocalEntityReadFunction } from "@/api/localEntityReadApi";
 import { runLocalEntityCreatePipeline } from "@/api/localEntityCreatePipeline";
@@ -498,26 +499,27 @@ const buildMasterLocalPermissions = (permissoes = {}) => ({
 });
 
 const normalizeLocalUser = (user = {}) => {
+  const master = isMasterLocalUser(user);
   const groupId = 'local_grupo_cpa';
   const empresaIds = ['local_empresa_3z', 'local_empresa_cpa'];
-  const existingEmpresas = /** @type {Array<string | { empresa_id?: string, id?: string, nivel_acesso?: string }>} */ (
+  const seedCompany = master && (!user.grupo_atual_id || user.grupo_atual_id === groupId) ? empresaIds[0] : null;
+  const existingEmpresas = /** @type {Array<string | { empresa_id?: string, id?: string, nivel_acesso?: string, ativo?: boolean }>} */ (
     Array.isArray(user.empresas_vinculadas) ? user.empresas_vinculadas : []
   );
-  const existingGrupos = /** @type {Array<string | { grupo_id?: string, group_id?: string, id?: string, nivel_acesso?: string }>} */ (
+  const existingGrupos = /** @type {Array<string | { grupo_id?: string, group_id?: string, id?: string, nivel_acesso?: string, ativo?: boolean }>} */ (
     Array.isArray(user.grupos_vinculados) ? user.grupos_vinculados : []
   );
   const linkedEmpresaIds = uniqueByString([
-    ...empresaIds,
+    ...(master ? empresaIds : []),
     ...existingEmpresas.map((v) => (typeof v === 'string' ? v : v?.empresa_id || v?.id)),
   ]);
   const linkedGroupIds = uniqueByString([
-    groupId,
+    ...(master ? [groupId] : []),
     ...existingGrupos.map((v) => (typeof v === 'string' ? v : v?.grupo_id || v?.group_id || v?.id)),
   ]);
-  const master = isMasterLocalUser(user);
 
   return {
-    ...localApiUser,
+    ...(master ? localApiUser : {}),
     ...user,
     id: master ? localApiUser.id : user.id,
     email: master ? (user.email || localApiUser.email) : user.email,
@@ -531,29 +533,32 @@ const normalizeLocalUser = (user = {}) => {
     perfil_acesso_id: master ? 'local_perfil_admin' : (user.perfil_acesso_id || null),
     mestre_local: master ? true : Boolean(user.mestre_local),
     contexto_atual: user.contexto_atual || 'empresa',
-    empresa_atual_id: user.empresa_atual_id || empresaIds[0],
-    empresa_padrao_id: user.empresa_padrao_id || empresaIds[0],
-    grupo_atual_id: user.grupo_atual_id || groupId,
-    grupo_padrao_id: user.grupo_padrao_id || groupId,
-    pode_operar_em_grupo: user.pode_operar_em_grupo ?? true,
-    pode_ver_todas_empresas: user.pode_ver_todas_empresas ?? true,
+    empresa_atual_id: user.contexto_atual === 'grupo' ? null : (user.empresa_atual_id || user.empresa_id || seedCompany),
+    empresa_padrao_id: user.empresa_padrao_id || user.empresa_id || seedCompany,
+    grupo_atual_id: user.grupo_atual_id || user.group_id || user.grupo_id || (master ? groupId : null),
+    grupo_padrao_id: user.grupo_padrao_id || user.group_id || user.grupo_id || (master ? groupId : null),
+    pode_operar_em_grupo: user.pode_operar_em_grupo ?? master,
+    pode_ver_todas_empresas: user.pode_ver_todas_empresas ?? master,
     empresas_vinculadas: linkedEmpresaIds.map((empresaId) => {
-      const vinculo = existingEmpresas.find((item) => typeof item !== 'string' && item?.empresa_id === empresaId);
+      const match = existingEmpresas.find(item => typeof item !== 'string' && (item?.empresa_id || item?.id) === empresaId);
+      const vinculo = typeof match === 'object' ? match : undefined;
       return {
+        ...vinculo,
         empresa_id: empresaId,
-        ativo: true,
-        nivel_acesso: (typeof vinculo !== 'string' && vinculo?.nivel_acesso)
+        ativo: vinculo?.ativo !== false,
+        nivel_acesso: vinculo?.nivel_acesso
           || (master ? 'Administrador' : 'Operacional'),
       };
     }),
     grupos_vinculados: linkedGroupIds.map((gid) => {
-      const vinculo = existingGrupos.find((item) => (
-        typeof item !== 'string' && (item?.grupo_id === gid || item?.group_id === gid)
-      ));
+      const match = existingGrupos.find(item => typeof item !== 'string'
+        && (item?.grupo_id === gid || item?.group_id === gid || item?.id === gid));
+      const vinculo = typeof match === 'object' ? match : undefined;
       return {
+        ...vinculo,
         grupo_id: gid,
-        ativo: true,
-        nivel_acesso: (typeof vinculo !== 'string' && vinculo?.nivel_acesso) || 'Administrador',
+        ativo: vinculo?.ativo !== false,
+        nivel_acesso: vinculo?.nivel_acesso || (master ? 'Administrador' : 'Operacional'),
       };
     }),
   };
@@ -588,6 +593,7 @@ const ensureLocalTopology = (db) => {
     group;
   const canonicalGroupId = canonicalGroup?.id || group.id;
   const canonicalEmpresaIds = (importedEmpresas.length > 0 ? importedEmpresas : (db.Empresa || []))
+    .filter((empresa) => empresaPertenceAoGrupo(empresa, canonicalGroupId))
     .map((empresa) => empresa?.id)
     .filter(Boolean);
 
@@ -637,28 +643,15 @@ const ensureLocalTopology = (db) => {
   }
 
   db.PerfilAcesso = (db.PerfilAcesso || []).map((item) => {
-    const hasScope = Boolean(item.group_id || item.grupo_id || item.empresa_id || item.empresa_atual_id);
-    const legacyGroup = item.group_id === 'grupo_001' || item.grupo_id === 'grupo_001';
-    const isLocalAdminProfile = String(item.id) === 'local_perfil_admin';
-    const permissoes = isLocalAdminProfile
-      ? buildMasterLocalPermissions(item.permissoes)
-      : item.permissoes;
-    if (hasScope && !legacyGroup) {
-      return {
-        ...item,
-        nome: item.nome || item.nome_perfil || (isLocalAdminProfile ? 'Administrador Local' : item.nome),
-        grupo_id: item.grupo_id || item.group_id || canonicalGroupId,
-        permissoes,
-        ativo: isLocalAdminProfile ? true : item.ativo,
-      };
-    }
+    const nome = item.nome || item.nome_perfil;
+    if (String(item.id) !== 'local_perfil_admin') return { ...item, nome };
     return {
       ...item,
-      nome: item.nome || item.nome_perfil || (isLocalAdminProfile ? 'Administrador Local' : item.nome),
+      nome: nome || 'Administrador Local',
       group_id: canonicalGroupId,
       grupo_id: canonicalGroupId,
-      permissoes,
-      ativo: isLocalAdminProfile ? true : item.ativo,
+      permissoes: buildMasterLocalPermissions(item.permissoes),
+      ativo: true,
     };
   });
 
@@ -1057,12 +1050,10 @@ const getCurrentGroupId = () => {
 
 const getCurrentEmpresaId = () => {
   try {
-    return (
-      safeStorage.getItem('empresa_atual_id') ||
-      readUser()?.empresa_atual_id ||
-      readUser()?.empresa_padrao_id ||
-      null
-    );
+    const user = readUser();
+    const contexto = safeStorage.getItem('contexto_atual') || user?.contexto_atual;
+    if (contexto === 'grupo') return null;
+    return safeStorage.getItem('empresa_atual_id') || user?.empresa_atual_id || user?.empresa_padrao_id || null;
   } catch {
     return null;
   }
@@ -1075,7 +1066,7 @@ const getCurrentContext = () => {
     contexto: safeStorage.getItem('contexto_atual') || user?.contexto_atual || 'empresa',
     // Fail-closed: nunca inventar groupId padrao (ex.: local_grupo_cpa)
     groupId: getCurrentGroupId() || user?.grupo_atual_id || user?.grupo_padrao_id || null,
-    empresaId: getCurrentEmpresaId() || user?.empresa_atual_id || user?.empresa_padrao_id || null,
+    empresaId: getCurrentEmpresaId(),
   };
 };
 
@@ -1953,24 +1944,30 @@ const applyLocalPortalReadScope = (db, entityName, records) => {
   return applyPortalReadScope({ entityName, records, portalClienteId });
 };
 
-const mergeSnapshotRecords = (db, entityName, incoming = []) => {
+const mergeSnapshotRecords = (db, entityName, incoming = [], prepareRecord = (raw, _before) => raw) => {
   if (!Array.isArray(incoming) || incoming.length === 0) return { created: 0, updated: 0 };
   const records = getEntityStore(db, entityName);
   let created = 0;
   let updated = 0;
+  let scopeConflicts = 0;
 
   incoming.forEach((raw) => {
     if (!raw || typeof raw !== 'object') return;
     if (raw.id && isRecordDeletedLocally(entityName, raw.id)) return;
+    const index = raw.id ? records.findIndex((item) => String(item.id) === String(raw.id)) : -1;
+    const prepared = prepareRecord(raw, index >= 0 ? records[index] : undefined);
+    if (!prepared) {
+      scopeConflicts++;
+      return;
+    }
     const record = {
-      ...raw,
+      ...prepared,
       id: raw.id || makeId(entityName.toLowerCase()),
       imported_from_base44: true,
       imported_at: raw.imported_at || now(),
       created_date: raw.created_date || now(),
       updated_date: raw.updated_date || raw.created_date || now(),
     };
-    const index = records.findIndex((item) => String(item.id) === String(record.id));
     if (index >= 0) {
       records[index] = { ...records[index], ...record, id: records[index].id };
       updated += 1;
@@ -1980,32 +1977,42 @@ const mergeSnapshotRecords = (db, entityName, incoming = []) => {
     }
   });
 
-  return { created, updated };
+  return { created, updated, ...(scopeConflicts ? { scopeConflicts } : {}) };
 };
 
 const selectImportedTopology = (db) => {
-  const importedGroups = getEntityStore(db, 'GrupoEmpresarial').filter((g) => g.imported_from_base44);
-  const importedEmpresas = getEntityStore(db, 'Empresa').filter((e) => e.imported_from_base44);
+  const groups = getEntityStore(db, 'GrupoEmpresarial');
+  const importedGroups = groups.filter((group) => group.imported_from_base44);
+  const groupId = importedGroups[0]?.id || groups[0]?.id || 'local_grupo_cpa';
+  const companies = getEntityStore(db, 'Empresa').filter((company) => empresaPertenceAoGrupo(company, groupId));
+  const importedCompanies = companies.filter((company) => company.imported_from_base44);
+  const scopedCompanies = importedCompanies.length ? importedCompanies : companies;
   return {
-    groupId: importedGroups[0]?.id || getEntityStore(db, 'GrupoEmpresarial')[0]?.id || 'local_grupo_cpa',
-    empresaId: importedEmpresas[0]?.id || getEntityStore(db, 'Empresa')[0]?.id || 'local_empresa_3z',
-    empresaIds: importedEmpresas.map((e) => e.id).filter(Boolean),
-    groupIds: importedGroups.map((g) => g.id).filter(Boolean),
+    groupId,
+    empresaId: scopedCompanies[0]?.id || null,
+    empresaIds: scopedCompanies.map((company) => company.id).filter(Boolean),
+    groupIds: importedGroups.map((group) => group.id).filter(Boolean),
   };
 };
 
-const isLegacyGroupId = (value, validGroupIds = []) => {
-  if (!value) return true;
-  const text = String(value);
-  if (validGroupIds.includes(text)) return false;
-  return text === 'grupo_001' || text.startsWith('local_') || text.startsWith('grupo_');
+const buildSnapshotCompanyIndex = (storedCompanies, incomingCompanies) => {
+  const byId = new Map(storedCompanies.filter((company) => company?.id && !isRecordDeletedLocally('Empresa', company.id))
+    .map((company) => [String(company.id), company]));
+  for (const company of incomingCompanies) {
+    if (!company?.id || isRecordDeletedLocally('Empresa', company.id)) continue;
+    const id = String(company.id);
+    byId.set(id, { ...byId.get(id), ...company });
+  }
+  return byId;
 };
 
-const normalizeSnapshotRecord = (entityName, raw, topology) => {
+const normalizeSnapshotRecord = (entityName, raw, topology, before = {}, companyField = 'empresa_id') => {
   const canonicalGroupId = topology.groupId;
-  const empresaIds = topology.empresaIds || [];
-  const validGroupIds = topology.groupIds?.length ? topology.groupIds : [canonicalGroupId];
   const record = { ...raw };
+
+  if (entityName === 'User') return stripSegredosMigracao(record);
+  if (entityName === 'Empresa') return record;
+  if (entityName === 'PerfilAcesso') return { ...record, nome: record.nome || record.nome_perfil };
 
   if (entityName === 'GrupoEmpresarial') {
     record.group_id = record.id || canonicalGroupId;
@@ -2014,48 +2021,26 @@ const normalizeSnapshotRecord = (entityName, raw, topology) => {
     return record;
   }
 
-  if (canonicalGroupId && isLegacyGroupId(record.group_id, validGroupIds)) record.group_id = canonicalGroupId;
-  if (canonicalGroupId && isLegacyGroupId(record.grupo_id, validGroupIds)) record.grupo_id = canonicalGroupId;
-  if (canonicalGroupId && isLegacyGroupId(record.grupo_empresarial_id, validGroupIds)) record.grupo_empresarial_id = canonicalGroupId;
-
-  if (entityName === 'Empresa') {
-    record.group_id = canonicalGroupId;
-    record.grupo_id = canonicalGroupId;
-    record.grupo_empresarial_id = canonicalGroupId;
+  const merged = { ...before, ...record };
+  const declaredGroups = new Set([
+    before.group_id, before.grupo_id, before.grupo_empresarial_id,
+    merged.group_id, merged.grupo_id, merged.grupo_empresarial_id,
+  ].filter(Boolean).map(String));
+  if (declaredGroups.size > 1) return null;
+  const companyIds = new Set([
+    before.empresa_id, before[companyField], merged.empresa_id, merged[companyField],
+  ].filter(Boolean).map(String));
+  for (const companyId of companyIds) {
+    const company = topology.companiesById?.get(companyId);
+    const companyGroups = new Set([company?.group_id, company?.grupo_id, company?.grupo_empresarial_id]
+      .filter(Boolean).map(String));
+    if (companyGroups.size > 1) return null;
+    const [groupId] = companyGroups;
+    if (groupId) declaredGroups.add(groupId);
   }
-
-  if (entityName === 'PerfilAcesso') {
-    record.group_id = canonicalGroupId;
-    record.grupo_id = canonicalGroupId;
-    record.nome = record.nome || record.nome_perfil;
-  }
-
-  if (entityName === 'User') {
-    record.group_id = canonicalGroupId;
-    record.grupo_id = canonicalGroupId;
-    record.grupo_atual_id = canonicalGroupId;
-    record.grupo_padrao_id = canonicalGroupId;
-    record.contexto_atual = record.contexto_atual || 'grupo';
-    record.pode_operar_em_grupo = record.pode_operar_em_grupo ?? true;
-    record.pode_ver_todas_empresas = record.pode_ver_todas_empresas ?? true;
-    const atuais = Array.isArray(record.empresas_vinculadas) ? record.empresas_vinculadas : [];
-    record.empresas_vinculadas = uniqueByString([
-      ...atuais.map((v) => (typeof v === 'string' ? v : v?.empresa_id || v?.id)),
-      ...empresaIds,
-    ]).map((empresa_id) => ({
-      ...(atuais.find((v) => v?.empresa_id === empresa_id) || {}),
-      empresa_id,
-      ativo: true,
-    }));
-    record.grupos_vinculados = [{
-      grupo_id: canonicalGroupId,
-      ativo: true,
-      nivel_acesso: record.role === 'admin' ? 'Administrador' : 'Operacional',
-    }];
-    if (!record.empresa_atual_id && empresaIds[0]) record.empresa_atual_id = empresaIds[0];
-    if (!record.empresa_padrao_id && empresaIds[0]) record.empresa_padrao_id = empresaIds[0];
-    // Piloto so por designacao explicita (GestaoUsuarios) — nao auto-marcar admin.
-    return stripSegredosMigracao(record);
+  if (declaredGroups.size > 1) return null;
+  if (!merged.group_id && !merged.grupo_id && !merged.grupo_empresarial_id && declaredGroups.size) {
+    [record.group_id] = declaredGroups;
   }
 
   if (entityName === 'Colaborador') return stripSegredosMigracao(record);
@@ -2063,21 +2048,34 @@ const normalizeSnapshotRecord = (entityName, raw, topology) => {
   return record;
 };
 
+const recordSnapshotCompletion = (storage, importKey, snapshotId, scopeConflicts) => {
+  if (!scopeConflicts) storage.setItem(importKey, snapshotId);
+  else if (storage.getItem(importKey) === snapshotId) storage.removeItem(importKey);
+};
+
 export const hydrateLocalBase44FromSnapshot = async ({ force = false, includeAuditLog = false, sourceUrl = null, onlyEntities = null } = {}) => {
   if (typeof window === 'undefined') return { imported: false, reason: 'server' };
   if (!sourceUrl) return { imported: false, reason: 'snapshot-source-required' };
 
   let snapshot;
+  const controller = new AbortController();
+  const timeout = window.setTimeout(() => controller.abort(), 8000);
   try {
-    const controller = new AbortController();
-    const timeout = window.setTimeout(() => controller.abort(), 8000);
     const response = await fetch(sourceUrl, { cache: 'no-store', signal: controller.signal });
-    window.clearTimeout(timeout);
     if (!response.ok) return { imported: false, reason: 'snapshot-not-found' };
     snapshot = await response.json();
   } catch (error) {
     console.warn('[base44-local] Snapshot local indisponivel:', error?.message || error);
     return { imported: false, reason: 'snapshot-error' };
+  } finally {
+    window.clearTimeout(timeout);
+  }
+
+  const snapshotEntities = snapshot?.entities;
+  if (!snapshotEntities || typeof snapshotEntities !== 'object' || Array.isArray(snapshotEntities)
+    || Object.values(snapshotEntities).some((rows) => !Array.isArray(rows)
+      || rows.some((row) => !row || typeof row !== 'object' || Array.isArray(row)))) {
+    return { imported: false, reason: 'invalid-snapshot' };
   }
 
   const snapshotId = snapshot?.exported_at || snapshot?.id || 'snapshot';
@@ -2098,16 +2096,17 @@ export const hydrateLocalBase44FromSnapshot = async ({ force = false, includeAud
     return { imported: false, reason: 'already-imported', snapshotId };
   }
 
-  const snapshotGroups = Array.isArray(snapshot?.entities?.GrupoEmpresarial) ? snapshot.entities.GrupoEmpresarial : [];
-  const snapshotEmpresas = Array.isArray(snapshot?.entities?.Empresa) ? snapshot.entities.Empresa : [];
+  const allowedEntities = Array.isArray(onlyEntities) && onlyEntities.length ? new Set(onlyEntities) : null;
+  const rowsForImport = (entityName) => {
+    const rows = snapshot?.entities?.[entityName];
+    return (!allowedEntities || allowedEntities.has(entityName)) && Array.isArray(rows) ? rows : [];
+  };
+  const snapshotGroups = rowsForImport('GrupoEmpresarial');
   const snapshotTopology = {
     groupId: snapshotGroups[0]?.id || selectImportedTopology(db).groupId,
-    groupIds: snapshotGroups.map((g) => g.id).filter(Boolean),
-    empresaId: snapshotEmpresas[0]?.id || selectImportedTopology(db).empresaId,
-    empresaIds: snapshotEmpresas.map((e) => e.id).filter(Boolean),
+    companiesById: buildSnapshotCompanyIndex(getEntityStore(db, 'Empresa'), rowsForImport('Empresa')),
   };
   const summary = {};
-  const allowedEntities = Array.isArray(onlyEntities) && onlyEntities.length ? new Set(onlyEntities) : null;
   Object.entries(snapshot?.entities || {}).forEach(([entityName, rows]) => {
     if (allowedEntities && !allowedEntities.has(entityName)) return;
     if (!includeAuditLog && AUTO_IMPORT_EXCLUDED_ENTITIES.has(entityName)) {
@@ -2118,20 +2117,18 @@ export const hydrateLocalBase44FromSnapshot = async ({ force = false, includeAud
       };
       return;
     }
-    const normalizedRows = Array.isArray(rows)
-      ? rows.map((row) => normalizeSnapshotRecord(entityName, row, snapshotTopology))
-      : rows;
-    summary[entityName] = mergeSnapshotRecords(db, entityName, normalizedRows);
+    summary[entityName] = mergeSnapshotRecords(db, entityName, rows, (row, before) => (
+      normalizeSnapshotRecord(entityName, row, snapshotTopology, before, ENTITY_CONTEXT_FIELD_BY_NAME[entityName])
+    ));
   });
 
-  const topology = {
-    ...selectImportedTopology(db),
-    ...snapshotTopology,
-  };
+  const scopeConflicts = Object.values(summary).reduce((total, entity) => total + (entity.scopeConflicts || 0), 0);
+  const conflictSummary = scopeConflicts ? { scopeConflicts } : {};
+  const topology = selectImportedTopology(db);
   if (allowedEntities) {
     saveDb(ensureLocalTopology(db));
-    safeStorage.setItem(importKey, snapshotId);
-    return { imported: true, snapshotId, summary, preservedTenantContext: true };
+    recordSnapshotCompletion(safeStorage, importKey, snapshotId, scopeConflicts);
+    return { imported: true, snapshotId, summary, preservedTenantContext: true, ...conflictSummary };
   }
   const currentStoredUser = readUser();
   const preserveContexto = (() => {
@@ -2143,22 +2140,16 @@ export const hydrateLocalBase44FromSnapshot = async ({ force = false, includeAud
     } catch { /* storage indisponível */ }
     return 'grupo';
   })();
-  const preserveEmpresaId = (() => {
-    try {
-      return currentStoredUser?.empresa_atual_id
-        || safeStorage.getItem('empresa_atual_id')
-        || topology.empresaId;
-    } catch {
-      return topology.empresaId;
-    }
-  })();
-  const currentUser = normalizeLocalUser({
+  const storedCompanyId = currentStoredUser?.empresa_atual_id || safeStorage.getItem('empresa_atual_id');
+  const preserveEmpresaId = topology.empresaIds.includes(storedCompanyId) ? storedCompanyId : topology.empresaId;
+  const defaultCompanyId = currentStoredUser?.empresa_padrao_id;
+  const currentUser = normalizeLocalUser(isMasterLocalUser(currentStoredUser) ? {
     ...currentStoredUser,
     contexto_atual: preserveContexto,
     grupo_atual_id: topology.groupId,
     grupo_padrao_id: topology.groupId,
     empresa_atual_id: preserveEmpresaId,
-    empresa_padrao_id: currentStoredUser?.empresa_padrao_id || topology.empresaId,
+    empresa_padrao_id: topology.empresaIds.includes(defaultCompanyId) ? defaultCompanyId : topology.empresaId,
     empresas_vinculadas: [
       ...(currentStoredUser?.empresas_vinculadas || []),
       ...topology.empresaIds.map((empresa_id) => ({ empresa_id, ativo: true, nivel_acesso: 'Administrador' })),
@@ -2167,15 +2158,17 @@ export const hydrateLocalBase44FromSnapshot = async ({ force = false, includeAud
       ...(currentStoredUser?.grupos_vinculados || []),
       ...topology.groupIds.map((grupo_id) => ({ grupo_id, ativo: true, nivel_acesso: 'Administrador' })),
     ],
-  });
+  } : currentStoredUser);
   db.User = [currentUser, ...getEntityStore(db, 'User').filter((u) => u.id !== currentUser.id)];
   saveDb(ensureLocalTopology(db));
 
   safeStorage.setItem(USER_KEY, JSON.stringify(currentUser));
-  safeStorage.setItem('contexto_atual', preserveContexto);
-  if (preserveEmpresaId) safeStorage.setItem('empresa_atual_id', preserveEmpresaId);
-  safeStorage.setItem('group_atual_id', topology.groupId);
-  safeStorage.setItem(importKey, snapshotId);
+  safeStorage.setItem('contexto_atual', currentUser.contexto_atual);
+  if (currentUser.empresa_atual_id) safeStorage.setItem('empresa_atual_id', currentUser.empresa_atual_id);
+  else safeStorage.removeItem('empresa_atual_id');
+  if (currentUser.grupo_atual_id) safeStorage.setItem('group_atual_id', currentUser.grupo_atual_id);
+  else safeStorage.removeItem('group_atual_id');
+  recordSnapshotCompletion(safeStorage, importKey, snapshotId, scopeConflicts);
 
   try {
     await entities.AuditLog.create({
@@ -2191,7 +2184,7 @@ export const hydrateLocalBase44FromSnapshot = async ({ force = false, includeAud
     });
   } catch (error) { reportLocalClientFailure('Falha ao auditar importacao do snapshot', error, { snapshotId }); }
 
-  return { imported: true, snapshotId, summary };
+  return { imported: true, snapshotId, summary, ...conflictSummary };
 };
 
 const createEntityApi = (entityName) => ({
@@ -2678,7 +2671,8 @@ const functions = {
         }
 
         const groupId = String(payload.group_id || payload.grupo_id || getCurrentGroupId() || '').trim();
-        const empresaId = String(payload.empresa_id || getCurrentEmpresaId() || '').trim() || null;
+        const empresaSolicitada = Object.hasOwn(payload, 'empresa_id') ? payload.empresa_id : getCurrentEmpresaId();
+        const empresaId = String(empresaSolicitada ?? '').trim() || null;
         const guard = runLocalEntityGuard({
           module: 'Sistema',
           section: 'Controle de Acesso',
@@ -2959,11 +2953,15 @@ export const localBase44 = {
       }
     },
     async updateMe(updates = {}) {
-      const user = writeUser(updates);
+      const patch = selectLocalSelfUpdateFields(updates);
+      assertLocalSelfUpdateContext(patch, readUser(), getEntityStore(loadDb(), 'Empresa'));
+      if (patch.contexto_atual === 'grupo') patch.empresa_atual_id = null;
+      const user = writeUser(patch);
       try {
-        if (updates.contexto_atual) safeStorage.setItem('contexto_atual', updates.contexto_atual);
-        if (updates.empresa_atual_id) safeStorage.setItem('empresa_atual_id', updates.empresa_atual_id);
-        if (updates.grupo_atual_id) safeStorage.setItem('group_atual_id', updates.grupo_atual_id);
+        if (patch.contexto_atual) safeStorage.setItem('contexto_atual', patch.contexto_atual);
+        if (patch.contexto_atual === 'grupo') safeStorage.removeItem('empresa_atual_id');
+        else if (patch.empresa_atual_id) safeStorage.setItem('empresa_atual_id', patch.empresa_atual_id);
+        if (patch.grupo_atual_id) safeStorage.setItem('group_atual_id', patch.grupo_atual_id);
       } catch (error) { reportLocalClientFailure('Falha ao atualizar contexto do usuario local', error, { user_id: user?.id }); }
       return user;
     },

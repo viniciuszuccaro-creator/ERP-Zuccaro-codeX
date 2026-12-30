@@ -16,14 +16,14 @@ const sanitizeLegacyCode = (value) => sanitizeText(value, 64).replace(/[^A-Za-z0
 
 export default function TabelaPrecoForm({ tabela, item, data, initialData, defaultValues, onSubmit, isSubmitting, windowMode = false }) {
   const dadosIniciais = item || data || initialData || defaultValues || tabela;
-  const { canCreate, canEdit, hasFieldPermission, isAdmin } = usePermissions();
+  const { canCreate, canEdit, hasFieldPermission } = usePermissions();
   const { empresaAtual, grupoAtual, contexto } = useContextoVisual();
   const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || dadosIniciais?.group_id || null;
   const contextoValido = Boolean(empresaAtual?.id || groupId || dadosIniciais?.empresa_id || dadosIniciais?.group_id);
   const podeCriar = canCreate("Cadastros", "TabelaPreco") || canCreate("Comercial", "TabelaPreco") || canCreate("Cadastros", null);
   const podeEditar = canEdit("Cadastros", "TabelaPreco") || canEdit("Comercial", "TabelaPreco") || canEdit("Cadastros", null);
   const podeSalvar = dadosIniciais?.id ? podeEditar : podeCriar;
-  const podeEditarCodigoLegado = isAdmin() || hasFieldPermission('Cadastros', 'Produtos', 'TabelaPreco', 'codigo_tabela_legado', 'editar');
+  const podeEditarCodigoLegado = hasFieldPermission('Cadastros', 'Produtos', 'TabelaPreco', 'codigo_tabela_legado', 'editar');
   const [formData, setFormData] = useCadastroRecordState(dadosIniciais || {
     nome: '',
     descricao: '',

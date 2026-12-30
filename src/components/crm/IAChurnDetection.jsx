@@ -18,16 +18,38 @@ import {
  * IA de Detecção de Churn (CRM)
  * Sugere oportunidades; grava somente após confirmação humana.
  */
-export default function IAChurnDetection({ clientes = [] }) {
+export default function IAChurnDetection({ clientes = [], windowMode = false, origem = null }) {
+  const contexto = useContextoVisual();
+  const permissions = usePermissions();
+  const { groupId, empresaId, scopeType } = contexto.contextoCanonico;
+
+  if (contexto.isLoading || permissions.isLoading) {
+    return <p role="status">Carregando contexto e permissões do CRM…</p>;
+  }
+
+  const escopo = JSON.stringify([permissions.user?.id, groupId, empresaId, scopeType]);
+  if (windowMode && origem !== escopo) {
+    return <p role="status">Reabra a análise de churn no contexto atual.</p>;
+  }
+
+  return (
+    <IAChurnDetectionContent
+      key={escopo}
+      clientes={clientes}
+      contexto={contexto}
+      permissions={permissions}
+    />
+  );
+}
+
+function IAChurnDetectionContent({ clientes, contexto, permissions }) {
   const [resultado, setResultado] = useState(null);
   const queryClient = useQueryClient();
-  const { empresaAtual, grupoAtual, estaNoGrupo, createInContext, filterInContext } = useContextoVisual();
-  const { hasPermission, isAdmin, user } = usePermissions();
-  const groupId = grupoAtual?.id || empresaAtual?.group_id || empresaAtual?.grupo_id || null;
-  const empresaId = empresaAtual?.id || null;
-  const scopeType = estaNoGrupo ? 'grupo' : 'empresa';
-  const canView = isAdmin?.() || hasPermission('CRM', null, 'ver') || hasPermission('CRM', null, 'visualizar');
-  const canExecutar = isAdmin?.() || hasPermission('CRM', null, 'criar') || hasPermission('CRM', null, 'editar');
+  const { createInContext, filterInContext, contextoValido } = contexto;
+  const { groupId, empresaId, scopeType } = contexto.contextoCanonico;
+  const { hasPermission, user } = permissions;
+  const canView = hasPermission('CRM', null, 'ver') || hasPermission('CRM', null, 'visualizar');
+  const canExecutar = hasPermission('CRM', null, 'criar') || hasPermission('CRM', null, 'editar');
 
   const analisarMutation = useMutation({
     mutationFn: async () => {
@@ -121,7 +143,7 @@ export default function IAChurnDetection({ clientes = [] }) {
     onError: (error) => toast.error(String(error?.message || error)),
   });
 
-  if (!groupId || (scopeType !== 'grupo' && !empresaId)) {
+  if (!contextoValido) {
     return (
       <Card className="border-amber-300 bg-amber-50">
         <CardContent className="p-4 text-sm text-amber-900">
