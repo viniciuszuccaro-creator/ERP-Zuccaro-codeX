@@ -51,12 +51,12 @@ Inventário e comprovação da restauração na [issue #1146](https://github.com
 
 ## Homologação local e VPS reservada ao ERP final
 
-Por decisão do proprietário, o destino de toda a homologação é o computador local. A VPS será reservada ao ERP final após o aceite da homologação local. Durante a transição, a homologação remota permanece disponível para recuperação e conferência.
+Por decisão do proprietário (30/12/2026), a homologação foi retirada da VPS TESTE e centralizada exclusivamente no diretório local **`D:\ERP-Zuccaro-Homologacao-Local`** (branch `codex/casa-fechamento-hml-20261114`). A VPS (`srv1982741`) fica reservada exclusivamente para o **ERP final**, que só será publicado após OK explícito do proprietário depois do aceite local.
 
-1. Preparar o disco local autorizado, PostgreSQL compatível com o dump e SQL Server isolado para ler cópias do backup oficial de 28/12/2026. Conferir o espaço, o SHA-256 do original e o acesso ao pacote privado.
-2. Restaurar o PostgreSQL em instância local isolada, subir a API e a interface e validar login, permissões de grupo e empresa, cadastros, edição de endereços e recuperação.
-3. Fazer as cargas-piloto na homologação local e registrar resultados. Preservar a cópia recuperável e a rota de retomada em outro computador.
-4. Com o aceite local, parar os serviços de homologação remotos e comprovar que a equipe consegue trabalhar localmente. A retirada dos volumes remotos requer confirmação de que pertencem exclusivamente à homologação e de que o retorno está disponível. A publicação do ERP final segue a etapa própria de aceite.
+1. Manter o repositório de homologação exclusivamente em `D:\ERP-Zuccaro-Homologacao-Local` (`git pull --ff-only origin codex/casa-fechamento-hml-20261114`), com PostgreSQL compatível com o dump e SQL Server isolado para ler cópias do backup oficial de 28/12/2026. Conferir o espaço, o SHA-256 do original e o acesso ao pacote privado.
+2. Restaurar o PostgreSQL em instância local isolada, subir a API e a interface a partir de `D:\ERP-Zuccaro-Homologacao-Local` e validar login, permissões de grupo e empresa, cadastros, edição de endereços e recuperação.
+3. Fazer as cargas-piloto na homologação local (`D:\ERP-Zuccaro-Homologacao-Local`) e registrar resultados. Preservar a cópia recuperável e a rota de retomada em outro computador.
+4. Somente após o aceite local completo e o OK explícito do proprietário, publicar o **ERP final** na VPS (`srv1982741`). A retirada de volumes antigos na VPS requer confirmação de que pertencem exclusivamente à homologação e de que o retorno/backup está disponível.
 
 ### Linha de base dos cadastros da homologação
 
