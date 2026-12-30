@@ -51,7 +51,7 @@ export default function OrdensProducaoListagem() {
   });
 
   const deleteMutation = useMutation({
-    mutationFn: ({ id, origem }) => {
+    mutationFn: (/** @type {{id: string, origem: string}} */ { id, origem }) => {
       if (!podeExcluir || origem !== contextKey || !ops.some(op => op.id === id)) {
         throw new Error('A exclusão exige a ordem no contexto ativo.');
       }
