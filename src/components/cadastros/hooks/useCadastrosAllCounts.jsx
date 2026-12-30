@@ -44,7 +44,8 @@ export default function useCadastrosAllCounts(openBlocks = [], selectedEntity) {
   const actorId = readSessionActorId();
   const sessionKey = readSessionCacheKey();
   const contextoValido = Boolean(empresaId || groupId);
-  const entitiesKey = [...new Set(openBlocks.flatMap(block => BLOCOS_ENTITIES[block] || []).filter(entity => entity === selectedEntity))].sort().join(",");
+  const blockEntities = openBlocks.flatMap(block => BLOCOS_ENTITIES[block] || []);
+  const entitiesKey = [...new Set(blockEntities.length ? blockEntities : (selectedEntity ? [selectedEntity] : []))].sort().join(",");
   const enabled = contextoValido && Boolean(entitiesKey);
   const queryClient = useQueryClient();
   const grupoEmpIds = (Array.isArray(empresasDoGrupo) ? empresasDoGrupo : [])
