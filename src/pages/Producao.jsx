@@ -18,6 +18,7 @@ import ModuleTabs from "@/components/layout/ModuleTabs";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/use-toast";
 
+const OrdensProducaoListagem = React.lazy(() => import("@/components/producao/OrdensProducaoListagem"));
 const KanbanProducaoInteligente = React.lazy(() => import("@/components/producao/KanbanProducaoInteligente"));
 const ApontamentoProducao = React.lazy(() => import("@/components/producao/ApontamentoProducao"));
 const FormularioOrdemProducao = React.lazy(() => import("@/components/producao/FormularioOrdemProducao"));
@@ -90,7 +91,7 @@ export default function Producao() {
       description: 'Listagem OPs',
       icon: Factory,
       color: 'blue',
-      component: KanbanProducaoInteligente,
+      component: OrdensProducaoListagem,
       windowTitle: '🏭 Ordens de Produção',
       width: 1500,
       height: 850,

@@ -31,26 +31,36 @@ export default function OrdensProducaoListagem() {
   const [filtroStatus, setFiltroStatus] = useState("todos");
   const [itemParaExcluir, setItemParaExcluir] = useState(null);
   const { user } = useUser();
-  const { empresaAtual, grupoAtual, contexto, filterInContext, deleteInContext } = useContextoVisual();
+  const { contextoCanonico, contextoValido, isLoading: carregandoContexto, filterInContext, deleteInContext } = useContextoVisual();
   const { hasPermission, isLoading: isLoadingPerms } = usePermissions();
-  const podeExcluir = !isLoadingPerms && hasPermission('Producao', null, 'excluir');
+  const { groupId, empresaId, scopeType } = contextoCanonico;
+  const podeExecutar = contextoValido && !carregandoContexto && !isLoadingPerms && Boolean(user?.id);
+  const podeVer = podeExecutar && hasPermission('Producao', 'Ordens Producao', 'visualizar');
+  const podeCriar = podeVer && hasPermission('Producao', 'Ordens Producao', 'criar');
+  const podeEditar = podeVer && hasPermission('Producao', 'Ordens Producao', 'editar');
+  const podeExcluir = podeVer && hasPermission('Producao', 'Ordens Producao', 'excluir');
   const { openWindow } = useWindow();
   const qc = useQueryClient();
-  const contextKey = `${contexto || 'empresa'}:${grupoAtual?.id || 'none'}:${empresaAtual?.id || 'none'}`;
+  const contextKey = JSON.stringify([groupId, empresaId, scopeType, user?.id]);
 
   const { data: ops = [], isLoading } = useQuery({
-    queryKey: ['ops-listagem', user?.id, contextKey],
+    queryKey: ['ordens-producao', 'listagem', contextKey],
     queryFn: () => filterInContext('OrdemProducao', {}, '-created_date', 200),
-    enabled: !!(grupoAtual?.id || empresaAtual?.id),
+    enabled: podeVer,
     staleTime: 30000,
   });
 
   const deleteMutation = useMutation({
-    mutationFn: (id) => deleteInContext('OrdemProducao', id),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['ops-listagem'] })
+    mutationFn: ({ id, origem }) => {
+      if (!podeExcluir || origem !== contextKey || !ops.some(op => op.id === id)) {
+        throw new Error('A exclusão exige a ordem no contexto ativo.');
+      }
+      return deleteInContext('OrdemProducao', id);
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['ordens-producao'] })
   });
 
-  const filtered = ops.filter(op => {
+  const filtered = (podeVer ? ops : []).filter(op => {
     const matchSearch = [op.numero_op, op.cliente_nome, op.tipo_producao, op.status].join(" ").toLowerCase().includes(search.toLowerCase());
     const matchStatus = filtroStatus === "todos" || op.status === filtroStatus;
     return matchSearch && matchStatus;
@@ -62,7 +72,7 @@ export default function OrdensProducaoListagem() {
         <h2 className="text-xl font-bold flex items-center gap-2">
           <Factory className="w-5 h-5 text-orange-600" /> Ordens de Produção
         </h2>
-        <Button size="sm" onClick={() => openWindow(FormularioOrdemProducao, { windowMode: true, onSuccess: () => qc.invalidateQueries({ queryKey: ['ops-listagem'] }) }, { title: 'Nova Ordem de Produção', width: 1200, height: 750 })}>
+        <Button size="sm" className="min-h-11" disabled={!podeCriar} onClick={() => openWindow(FormularioOrdemProducao, { windowMode: true }, { title: 'Nova Ordem de Produção', width: 1200, height: 750 })}>
           <Plus className="w-4 h-4 mr-1" /> Nova OP
         </Button>
       </div>
@@ -110,11 +120,11 @@ export default function OrdensProducaoListagem() {
                   </TableCell>
                   <TableCell>
                     <div className="flex gap-1">
-                      <Button variant="ghost" size="icon" aria-label="Editar ordem de produção" onClick={() => openWindow(FormularioOrdemProducao, { op, windowMode: true, onSuccess: () => qc.invalidateQueries({ queryKey: ['ops-listagem'] }) }, { title: `Editar OP: ${op.numero_op || ''}`, width: 1200, height: 750 })}>
+                      <Button variant="ghost" size="icon" className="min-h-11 min-w-11" disabled={!podeEditar} aria-label="Editar ordem de produção" onClick={() => openWindow(FormularioOrdemProducao, { op, windowMode: true }, { title: `Editar OP: ${op.numero_op || ''}`, width: 1200, height: 750 })}>
                         <Edit className="w-4 h-4" />
                       </Button>
                       {podeExcluir && (
-                        <Button variant="ghost" size="icon" aria-label="Excluir ordem de produção" className="text-red-600" onClick={() => setItemParaExcluir(op)}>
+                        <Button variant="ghost" size="icon" aria-label="Excluir ordem de produção" className="min-h-11 min-w-11 text-red-600" onClick={() => setItemParaExcluir({ id: op.id, origem: contextKey })}>
                           <Trash2 className="w-4 h-4" />
                         </Button>
                       )}
@@ -137,7 +147,7 @@ export default function OrdensProducaoListagem() {
         <Clock className="w-3 h-3" />
         {filtered.length} de {ops.length} OPs exibidas
       </div>
-      <ConfirmDialog open={!!itemParaExcluir} onOpenChange={(open) => !open && setItemParaExcluir(null)} onConfirm={() => { if (itemParaExcluir) deleteMutation.mutate(itemParaExcluir.id); setItemParaExcluir(null); }} title="Confirmar Exclusão" description="Excluir esta ordem de produção? Esta ação não pode ser desfeita." confirmText="Excluir" />
+      <ConfirmDialog open={podeExcluir && itemParaExcluir?.origem === contextKey} onOpenChange={(open) => !open && setItemParaExcluir(null)} onConfirm={() => { if (itemParaExcluir) deleteMutation.mutate(itemParaExcluir); setItemParaExcluir(null); }} title="Confirmar Exclusão" description="Excluir esta ordem de produção? Esta ação não pode ser desfeita." confirmText="Excluir" />
     </div>
   );
 }
