@@ -3,12 +3,9 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import http from 'node:http';
-import { execFile } from 'node:child_process';
-import { promisify } from 'node:util';
 import esbuild from 'esbuild';
 
-const execFileAsync = promisify(execFile);
+import { renderChromeDom } from './helpers/adminChrome.js';
 const ROOT = process.cwd();
 
 test('Componentes de hub-atendimento renderizam em Chrome real', async () => {
@@ -105,34 +102,13 @@ test('Componentes de hub-atendimento renderizam em Chrome real', async () => {
   });
 
   const jsCode = fs.readFileSync(outJs, 'utf8');
-  const server = http.createServer((req, res) => {
-    if (req.url === '/bundle.js') {
-      res.writeHead(200, { 'Content-Type': 'application/javascript' });
-      res.end(jsCode);
-      return;
-    }
-    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-    res.end('<!doctype html><html><body><div id="root"></div><script type="module" src="/bundle.js"></script></body></html>');
+  const dom = await renderChromeDom({
+    bundle: fs.readFileSync(outJs, 'utf8'),
+    readyText: 'Olá, preciso de cotação',
+    tmpDir,
   });
-
-  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
-  const { port } = server.address();
-  try {
-    const { stdout } = await execFileAsync(process.env.CHROME_BIN || '/usr/bin/google-chrome', [
-      '--headless',
-      '--no-sandbox',
-      '--disable-gpu',
-      '--virtual-time-budget=3000',
-      '--dump-dom',
-      `http://127.0.0.1:${port}/`,
-    ]);
-    assert.match(stdout, /Resolução Bot/);
-    assert.match(stdout, /Conversas \(1\)/);
-    assert.match(stdout, /Maria Souza/);
-    assert.match(stdout, /Olá, preciso de cotação/);
-  } finally {
-    server.closeAllConnections?.();
-    server.close();
-    fs.rmSync(tmpDir, { recursive: true, force: true });
-  }
+  assert.match(dom, /Resolução Bot/);
+  assert.match(dom, /Conversas \(1\)/);
+  assert.match(dom, /Maria Souza/);
+  assert.match(dom, /Olá, preciso de cotação/);
 });
