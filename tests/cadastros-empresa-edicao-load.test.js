@@ -468,3 +468,40 @@ test('V24 detecta form self-managed por flag (minify-safe), não só Function.na
   const cliente = await readFile(new URL('../src/components/cadastros/CadastroClienteCompleto.jsx', import.meta.url), 'utf8');
   assert.match(cliente, /isSelfManagedCadastro = true/);
 });
+
+test('Centro de Operação bloqueia o formulário e um submit pendente após troca de empresa', async () => {
+  const source = await readFile(new URL('../src/components/cadastros/CentroOperacaoForm.jsx', import.meta.url), 'utf8');
+  const compiled = ts.transpileModule(source, {
+    compilerOptions: { module: ts.ModuleKind.CommonJS, jsx: ts.JsxEmit.React },
+  }).outputText;
+  const exports = {};
+  let current = true;
+  let written = 0;
+  const context = {
+    empresaAtual: { id: 'empresa-a' },
+    grupoAtual: { id: 'grupo' },
+    contexto: 'empresa',
+    contextoCanonico: { groupId: 'grupo', empresaId: 'empresa-a', scopeType: 'empresa' },
+    contextoValido: true,
+  };
+  const dependencies = {
+    react: { default: { createElement: (type, props) => ({ type, props }) } },
+    '@/components/lib/usePermissions': { default: () => ({ canCreate: () => true, canEdit: () => true, user: { id: 'ator' } }) },
+    '@/components/lib/useContextoVisual': { useContextoVisual: () => context },
+    './hooks/useCadastroFormScopeGuard': { default: () => ({ isCurrent: () => current }) },
+    './useCadastroRecordState': { default: value => [value, () => {}] },
+    '@tanstack/react-query': { useQuery: () => ({ data: [] }) },
+    sonner: { toast: { error: () => {} } },
+  };
+  vm.runInNewContext(compiled, { exports, require: name => dependencies[name] ?? {} });
+  const props = { initialData: { nome_centro: 'Centro A' }, onSubmit: () => { written++; } };
+  const form = exports.default(props);
+  assert.equal(form.type, 'form');
+  form.props.onSubmit({ preventDefault() {} });
+  assert.equal(written, 1);
+
+  current = false;
+  form.props.onSubmit({ preventDefault() {} });
+  assert.equal(written, 1);
+  assert.equal(exports.default(props).props.role, 'status');
+});
